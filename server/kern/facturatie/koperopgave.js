@@ -5,7 +5,8 @@
    blijft openstaan tot de verkoper hem afboekt. Zo spreken twee schermen elkaar niet
    tegen: de handelsketen zegt "voldaan", de factuur "open, de koper meldt voldaan op".
 
-   Alleen de koper van deze factuur kan het melden, en de eerste keer telt. */
+   Alleen de koper van deze factuur kan het melden, en de eerste keer telt. Zegt de
+   verkoper "Toch niet betaald", dan vervalt de melding: hij keek, en het geld is er niet. */
 'use strict';
 const klok = require('../../lib/klok');
 

@@ -43,7 +43,7 @@ const PAGINA_DICHT = 'Deze pagina is gemaakt voordat RTG bijhield uit welke vrag
 const isVragenpagina = (v) => !!(v.bron && v.bron.agent === 'help-docs');
 const zonderBronnen = (v) => isVragenpagina(v) && !Array.isArray(v.uitVoorstellen);
 
-/* De sleutel van een teamdraad noemt haar team: `team:<team>:<bericht>` (opzet/kanalentoegang-post.js).
+/* De sleutel van een teamdraad noemt haar team: `team:<team>:<draad>` (opzet/kanalentoegang-post.js).
    Liet de afzender zich vergeten, dan is zij leeg, en de tekst ook (./balie-vergeten.js): dan valt er
    niets te verbergen, en zou "niet meer gekoppeld" niet kloppen. */
 const teamVan = (v) => (/^team:([^:]+):/.exec(String((v.gastlijn || {}).key || '')) || [])[1] || null;

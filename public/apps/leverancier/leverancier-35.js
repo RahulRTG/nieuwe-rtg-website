@@ -5,16 +5,17 @@
         '<div id="factAiOut" class="h-mt50"></div>'+
         '<div class="s-1stuony"><input id="factAiIn" placeholder="'+T('fact.ai.ph','Vraag of opdracht...')+'" class="s-15cxk9r"><button class="obtn primary" id="factAiGo">'+T('fact.ai.go','Vraag')+'</button></div></div>';
     }
-    html += '<div class="card"><div class="tt-h">'+T('fact.uit','Verstuurde facturen')+' ('+(fact.verkocht||[]).length+')</div>'+
-      ((fact.verkocht||[]).length ? (fact.verkocht||[]).slice(0,60).map(f => factRij(f,'uit')).join('') : '<div class="ds h-mt50">'+T('fact.geenuit','Nog geen facturen. Bij elke kassaverkoop komt hier automatisch een factuur.')+'</div>')+'</div>';
-    if ((fact.gekocht||[]).length) html += '<div class="card"><div class="tt-h">'+T('fact.in','Ontvangen facturen')+' ('+fact.gekocht.length+')</div>'+
-      fact.gekocht.slice(0,60).map(f => factRij(f,'in')).join('')+'</div>';
+    html += '<div class="card"><div class="tt-h">'+T('fact.uit','Verstuurde facturen')+' ('+(st.verkocht||0)+')</div>'+
+      ((fact.verkocht||[]).length ? factLijst(fact.verkocht, 'uit', st.verkocht) : '<div class="ds h-mt50">'+T('fact.geenuit','Nog geen facturen. Bij elke kassaverkoop komt hier automatisch een factuur.')+'</div>')+'</div>';
+    if ((fact.gekocht||[]).length) html += '<div class="card"><div class="tt-h">'+T('fact.in','Ontvangen facturen')+' ('+st.gekocht+')</div>'+
+      factLijst(fact.gekocht, 'in', st.gekocht)+'</div>';
     el.innerHTML = html;
     // het laatste AI-antwoord terugzetten, zodat een tussentijdse herbouw (bijv.
     // door de sync-SSE van de nieuwe factuur) het niet wegveegt
     const outHerstel = $('#factAiOut'); if (outHerstel && factAiAntwoord) outHerstel.innerHTML = factAiAntwoord;
     el.querySelectorAll('[data-factpdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.factpdf }, (b.dataset.nr||'factuur')+'.pdf')));
-    factBetaalWire(el);
+    factBetaalWire(el); factMeerWire(el);
+    const weer = stondOp && el.querySelector(stondOp); if (weer) weer.focus({ preventScroll: true });
     const aiGo = $('#factAiGo'); if (aiGo){
       const doe = async () => { const opdracht = $('#factAiIn').value.trim(); if (!opdracht) return; factAiAntwoord = '<div class="ds">…</div>'; const out = $('#factAiOut'); out.innerHTML = factAiAntwoord;
         try { let r = await API.call('/supplier/facturen/ai', { opdracht });

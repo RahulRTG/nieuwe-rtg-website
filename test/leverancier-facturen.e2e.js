@@ -118,7 +118,8 @@ async function inDeOpslag(doe) {
     ontvang(id, bedragMinor) {
       const r = kern.afwikkelInBundel(klus(id, { versie: 0, soort: 'ontvangst', bedragMinor, referentie: 'BANK-1', datum: '2026-01-01' }));
       assert.equal(r.ok, true, JSON.stringify(r));
-    }
+    },
+    kassabon: () => kern.boek({ soort: 'verkoop', verkoperCode: 'KIKUNOI', regels: [{ omschrijving: 'Koffie', aantal: 1, stuk: 3 }], methode: 'pin' })
   });
   fs.writeFileSync(pad, JSON.stringify(data));
   srv = await startServer({ env });
@@ -181,10 +182,14 @@ test('de zaak en het lid lezen dezelfde stand: open, deels open, betaald, geld t
 test('inkoop bij een andere zaak: de koper meldt voldaan, beide schermen zeggen dat, en de verkoper boekt af', { skip }, async () => {
   const was = (await post('/api/supplier/roster', { code: 'LAVANDA' })).staff.find((s) => s.role === 'manager');
   const wasserij = (await post('/api/supplier/login', { code: 'LAVANDA', staffId: was.id, pin: '1234' })).token;
-  const { id } = (await post('/api/supplier/handel/bestellen', { leverancierCode: 'LAVANDA', titel: 'Servetten', regels: [{ wat: 'servetten', aantal: 500, eenheid: 'stuk' }], prijs: 150 }, manager)).handel;
-  await post('/api/supplier/handel/leveren', { id, bewijs: 'Marta' }, wasserij);
-  const { nummer } = (await post('/api/supplier/handel/factureren', { id, bedrag: 150 }, wasserij)).handel.factuur;
-  await post('/api/supplier/handel/betalen', { id }, manager);
+  const koop = async () => {
+    const { id } = (await post('/api/supplier/handel/bestellen', { leverancierCode: 'LAVANDA', titel: 'Servetten', regels: [{ wat: 'servetten', aantal: 500, eenheid: 'stuk' }], prijs: 150 }, manager)).handel;
+    await post('/api/supplier/handel/leveren', { id, bewijs: 'Marta' }, wasserij);
+    const { nummer } = (await post('/api/supplier/handel/factureren', { id, bedrag: 150 }, wasserij)).handel.factuur;
+    await post('/api/supplier/handel/betalen', { id }, manager);
+    return nummer;
+  };
+  const nummer = await koop(), tweede = await koop();
 
   const koper = await open(manager, 390, 'Ontvangen facturen');
   const bijKoper = koper.page.locator('#factWrap .mitem', { hasText: nummer });
@@ -200,9 +205,51 @@ test('inkoop bij een andere zaak: de koper meldt voldaan, beide schermen zeggen 
   await bijVerkoper.waitFor();
   assert.match(await bijVerkoper.innerText(), /open, te betalen uiterlijk [\d-]+ · de koper meldt voldaan op \d{4}-\d{2}-\d{2}/);
   await bijVerkoper.getByRole('button', { name: 'Betaald', exact: true }).click();
-  await bijVerkoper.getByRole('button', { name: 'Toch niet betaald' }).waitFor();
+  await bijVerkoper.getByRole('button', { name: 'Betaald', exact: true }).waitFor({ state: 'detached' });
   assert.match(await bijVerkoper.innerText(), / · betaald/);
   assert.doesNotMatch(await bijVerkoper.innerText(), /meldt voldaan/, 'afgeboekt: de melding is niet meer nodig');
+  /* Keek de verkoper en is er geen geld, dan zegt hij dat met een klik, ook zonder eerst af te boeken. */
+  const geenGeld = verkoper.page.locator('#factWrap .mitem', { hasText: tweede }), knoppen = geenGeld.locator('[data-factbetaald]');
+  assert.deepEqual(await knoppen.allInnerTexts(), ['Betaald', 'Toch niet betaald']);
+  await geenGeld.getByRole('button', { name: 'Toch niet betaald' }).click();
+  await geenGeld.getByRole('button', { name: 'Toch niet betaald' }).waitFor({ state: 'detached' });
+  assert.deepEqual(await knoppen.allInnerTexts(), ['Betaald']);
+  assert.match(await geenGeld.innerText(), /open, te betalen uiterlijk [\d-]+\n/);
+  assert.equal((await post('/api/supplier/facturen/mijn', {}, manager)).gekocht.find((f) => f.nummer === tweede).stand.voldaanGemeld, null, 'ook bij de koper is de melding weg');
   assert.deepEqual(verkoper.fouten, []);
   await verkoper.ctx.close();
+});
+
+/* Elke kassabon is een factuur. Na zestig verkopen viel een factuur op rekening van dit scherm, en nergens anders
+   kan een zaak hem op betaald zetten; na vijfhonderd stuurde de server hem niet eens meer mee (tot 27 december 2026). */
+test('een open factuur blijft bovenaan, hoeveel er sindsdien ook verkocht is, en de rest komt met Toon meer', { skip }, async () => {
+  const oud = await maak('Catering van vorige week');
+  await inDeOpslag((k) => { for (let i = 0; i < 620; i++) k.kassabon(); });
+  await inloggen();
+  const { ctx, page, fouten } = await open(manager, 390);
+  const rijen = page.locator('#factWrap [data-factkant="uit"] .mitem'), rij = rijen.filter({ hasText: oud.nummer }), meer = page.getByRole('button', { name: /^Toon meer/ });
+  await rij.waitFor();
+  const st = (await post('/api/supplier/facturen/mijn', {}, manager));
+  assert.ok(st.stats.verkocht > 620, 'de server telt ze allemaal');
+  assert.match(await page.locator('#factWrap').innerText(), new RegExp('Verstuurde facturen \\(' + st.stats.verkocht + '\\)', 'i'));
+  assert.equal(await rijen.count(), 60);
+  await rij.getByRole('button', { name: 'Betaald', exact: true }).click();
+  await rij.getByRole('button', { name: 'Toch niet betaald' }).click();   // hij zakt niet meteen weg: een vergissing is hier te herstellen
+  await rij.getByRole('button', { name: 'Betaald', exact: true }).waitFor();
+  assert.equal((await opServer(oud.id)).betaald, false);
+
+  await meer.click();
+  assert.equal(await rijen.count(), 120);
+  assert.equal(await page.evaluate(() => [...document.querySelectorAll('#factWrap [data-factkant="uit"] [data-factpdf]')].indexOf(document.activeElement)), 60, 'het toetsenbord staat op de eerste die erbij kwam');
+  await meer.focus();
+  const nieuw = await maak('Net gemaakt');   // elk seintje van de server bouwt de lijst opnieuw op
+  await rijen.filter({ hasText: nieuw.nummer }).waitFor();
+  assert.equal(await rijen.count(), 120, 'wat was opengeklapt blijft open');
+  assert.match(await page.evaluate(() => document.activeElement.textContent), /^Toon meer/, 'en het toetsenbord staat er nog');
+  while (await meer.count()) await meer.click();
+  assert.equal(await rijen.count(), (await post('/api/supplier/facturen/mijn', {}, manager)).verkocht.length);
+  assert.match(await page.locator('#factWrap').innerText(), /Oudere facturen die hier niet staan: \d+\./);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'niets steekt buiten beeld');
+  assert.deepEqual(fouten, []);
+  await ctx.close();
 });

@@ -375,13 +375,15 @@ test('12b. schrijft de afzender door in dezelfde draad, dan leest de manager dat
   assert.equal(door.status, 200, JSON.stringify(door.body));
   const nee = (await api(beslis, { id: een.id, actie: 'goedkeuren', versie: 2 }, manager)).body.voorstel;
   assert.equal(nee.status, 'wacht');
-  assert.equal(nee.uitgangReden, 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Wijs dit voorstel af en klik op Antwoorden voorstellen');
+  assert.equal(nee.uitgangReden, 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Lees uw antwoord na');
   assert.deepEqual(await terug(), []);
-  assert.equal((await api(beslis, { id: een.id, actie: 'afwijzen' }, manager)).status, 200);
+  /* Zijn vraag staat nu op dezelfde kaart, met spoed; de tekst van de manager bleef staan, en er komt geen tweede kaart. */
   const [twee, ...rest] = await wacht();
-  assert.deepEqual([rest.length, twee.gastlijn.spoed], [0, ['notenallergie']]);
-  await api(beslis, { id: twee.id, actie: 'aanpassen', concept: 'Wij maken voor hem een menu zonder noten.' }, manager);
-  assert.equal((await api(beslis, { id: twee.id, actie: 'goedkeuren', versie: 2 }, manager)).body.voorstel.uitgevoerd, true);
+  assert.deepEqual([rest.length, twee.id, twee.versie, twee.concept, twee.gastlijn.spoed], [0, een.id, 3, 'Ja, dat is prima. Tot dan.', ['notenallergie']]);
+  assert.match(twee.gastlijn.vraag, /zware notenallergie/);
+  assert.equal((await api(beslis, { id: een.id, actie: 'goedkeuren', versie: 2 }, manager)).status, 409, 'een dubbele klik draagt nog de oude versie');
+  await api(beslis, { id: twee.id, actie: 'aanpassen', versie: 3, concept: 'Wij maken voor hem een menu zonder noten.' }, manager);
+  assert.equal((await api(beslis, { id: twee.id, actie: 'goedkeuren', versie: 4 }, manager)).body.voorstel.uitgevoerd, true);
   assert.deepEqual(await terug(), ['Wij maken voor hem een menu zonder noten.']);
 });
 

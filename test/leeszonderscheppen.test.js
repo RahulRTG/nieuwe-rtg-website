@@ -1474,21 +1474,37 @@ test('onderneming en concern: zoeken naar wat er niet is schept geen lijst en ge
   assert.equal(c.entiteitAlle().length, 1, 'en een entiteit ook');
 });
 
-/* -------------------------------------------------------------- facturen */
-test('facturen: het overzicht, een onbekende factuur en afboeken scheppen geen boek; boeken wel', async () => {
-  const db = { data: {} }; let bewaard = 0;
-  const f = require('../server/kern/facturatie').maakFacturatie({ db, save: () => { bewaard++; }, crypto: require('node:crypto'),
-    findSupplier: (code) => ({ code, name: 'De Zaak' }), keyVanCodenaam: async () => null });
+/* Op een verse PostgreSQL-database gaf het scherm Facturen elke zaak en elk lid een fout tot de eerste factuur van
+   het hele huis er was, en Ondernemen in Werk OS tot de eerste betaling (tot 27 december 2026). */
+test('facturen: een lijst, een zoekactie en een weigering scheppen geen register en geen teller', async () => {
+  const db = { data: {} }, zaak = { code: 'KIK', name: 'Kikunoi', type: 'restaurant' };
+  const f = require('../server/kern/facturatie').maakFacturatie({ db, save: () => {}, crypto: require('node:crypto'), findSupplier: (c) => (c === 'KIK' ? zaak : null) });
+  assert.deepEqual([f.voorSupplier('KIK').verkocht, f.voorSupplier('KIK').gekocht, f.voorLid('lid-1').facturen, f.vind('f1')], [[], [], [], null]);
+  assert.match((await f.ai({ supplierCode: 'KIK' }, 'hoeveel btw is het dit jaar?')).antwoord, /0 facturen/);
+  assert.match((await f.ai({ key: 'lid-1' }, 'hoeveel facturen heb ik?')).antwoord, /0 facturen/);
+  assert.equal(f.classificeer('f1', 'lid-1', 'prive').status, 404);
+  assert.equal(f.factuurBetaald('f1', 'KIK', true).status, 404);
+  assert.ok(f.boek({ verkoperCode: 'KIK', regels: [], totaal: 0 }).error, 'zonder bedrag komt er geen factuur');
+  niets(db, 'facturen lezen en weigeren');
 
-  assert.deepEqual([f.voorSupplier('ZAAK').verkocht, f.voorLid('lid-1').facturen, f.vind('f-weg')], [[], [], null]);
-  assert.equal((await f.factuurBetaaldVast('f-weg', 'ZAAK', true)).status, 404);
-  assert.equal(f.classificeer('f-weg', 'lid-1', 'zakelijk').status, 404);
-  assert.deepEqual([db.data, bewaard], [{}, 0], 'lezen en weigeren laten de opslag zoals hij was');
+  const nieuw = f.boek({ verkoperCode: 'KIK', koper: { key: 'lid-1' }, omschrijving: 'Diner', totaal: 85 }).factuur;
+  assert.match(nieuw.nummer, /-000001$/);
+  assert.deepEqual([db.data.facturen.length, db.data.factuurTeller, f.voorSupplier('KIK').stats.omzet, f.voorLid('lid-1').telling], [1, 1, 85, 1], 'tegenproef: boeken landt');
+  assert.equal(f.factuurBetaald(nieuw.id, 'KIK', true).ok, true);
+  assert.equal(db.data.facturen[0].betaald, true, 'en afboeken gaat over de echte rij');
+});
 
-  /* TEGENPROEF: de eerste factuur legt het boek aan, met nummer een, en is daarna te lezen. */
-  const r = f.boek({ soort: 'dienst', verkoperCode: 'ZAAK', koper: { key: 'lid-1', naam: 'Rode Vos' }, regels: [{ omschrijving: 'advies', aantal: 1, stuk: 100 }] });
-  assert.match(r.factuur.nummer, /-000001$/);
-  assert.equal(db.data.facturen.length, 1);
-  assert.equal(f.voorSupplier('ZAAK').verkocht.length, 1);
-  assert.equal(f.voorLid('lid-1').facturen.length, 1);
+test('betaalwaarheid: een betaling opzoeken, tellen of nalopen die er niet is, schept geen kaart', async () => {
+  const db = { data: {} };
+  const w = require('../server/kern/betaalwaarheid')({ d: () => db.data, save: () => {}, crypto: require('node:crypto'), betaal: {} });
+  assert.deepEqual([w.van('BW-1'), w.vanActor('BW-1', 'lid:1')], [null, null]);
+  assert.equal(w.openstaand().aantal, 0);
+  assert.equal((await w.controleAfronden({ betalingId: 'BW-1', door: 'Kantoor', reden: 'nagekeken bij de bank' })).status, 404);
+  assert.equal((await w.ronde()).bekeken, 0);
+  niets(db, 'een betaling zoeken');
+
+  const r = w.maak({ actor: 'lid:1', idem: 'sleutel-1', centen: 1200, bronRef: 'factuur:1' });
+  assert.deepEqual(Object.keys(db.data.betaalWaarheid), [r.id], 'tegenproef: een betaling aanmaken landt');
+  assert.equal(w.van(r.id), r, 'en de lezer geeft daarna de echte rij');
+  assert.equal(w.maak({ actor: 'lid:1', idem: 'sleutel-1', centen: 1200, bronRef: 'factuur:1' }), r, 'twee keer dezelfde sleutel is een betaling');
 });

@@ -30,7 +30,7 @@ const MISLUKT = 'Er ging iets mis bij het uitvoeren. Kijk eerst na of het al is 
 const nee = (error, status = 400, meer) => ({ error, status, ...meer });
 const nu = () => datum().toISOString();
 
-module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvangers, zetVraag }) => {
+module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvangers, zetNu }) => {
   const treffersVan = (code, v, beeld) => [...V.toets(v.concept, dossier.huidig(code), v.soort), ...R.past(v, beeld)];
   const versie = (v) => v.versie || 1;
   const rijVan = (code) => eigen.kijk('marketingbalie')[code] || [];
@@ -68,7 +68,7 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
   }
 
   function aanpassen(code, v, b, wie, ctx) {
-    const concept = R.netjes(v.soort, scho(b.concept, V.GRENZEN.concept));
+    const concept = R.netjes(v.soort, scho(b.concept, V.GRENZEN.concept), v.concept);
     if (!concept) return nee('Een voorstel heeft een concepttekst.');
     const lang = R.teLang(b.concept, V.GRENZEN.concept, 'Een voorstel');
     if (lang) return lang;
@@ -119,7 +119,7 @@ module.exports = ({ eigen, save, scho, uit, bron, stand, dossier, noteer, ontvan
       bezig.delete(sleutel);
       if (x.ok) U.gelukt(n, x, scho); else U.nietGelukt(n, x.error, wie, nu(), scho);
       noteer(code, n, x.ok ? 'goedgekeurd' : 'niet-uitgevoerd', wie);
-      if (x.nieuweVraag) zetVraag(code, n, x.nieuweVraag);
+      zetNu(code, n, x);
       save();
       return { ok: true, voorstel: stand(code)(n) };
     };

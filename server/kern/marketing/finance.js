@@ -17,7 +17,8 @@
    doet een mens daar. Dezelfde factuur krijgt pas na veertien dagen weer een
    voorstel, en niet zolang er een op de balie wacht. Meldde de koper zelf dat hij
    heeft voldaan (`koperVoldaanOp`, een inkoop tussen zaken), dan komt er geen: dat is
-   nog geen bewijs, maar eerst kijkt de verkoper dan na of het geld binnen is.
+   nog geen bewijs, maar eerst kijkt de verkoper dan na of het geld binnen is. Zegt hij
+   "Toch niet betaald", dan vervalt die melding (../facturatie/afboeken.js).
 
    PAYMENT MATCHER. Legt een binnengekomen betaling naast de open facturen; hoe, en
    wanneer niet, staat in ./finance-koppelen.js. INVOICE WRITER staat onderaan.
@@ -44,9 +45,9 @@ function vervallen(f, vandaag) {
   return !som ? null : { bedrag: naarEuro(som), sinds: posten.map((p) => p.vervaldatum).sort()[0] };
 }
 
-/* Waar de verkoper een betaling vastlegt die binnen is. Een factuur met een deelbetaling,
-   afspraak of herinnering weigert de knop bij Facturen (../facturatie/afboeken.js). */
-const waarAfboeken = (f) => (f.historie ? 'leg de betaling dan vast in Werk OS' : 'zet de factuur dan bij Facturen op betaald');
+/* Wat de verkoper kan zeggen als hij heeft nagekeken of het geld binnen is. Een factuur met een
+   deelbetaling, afspraak of herinnering boekt hij af in Werk OS (../facturatie/afboeken.js). */
+const waarAfboeken = (f) => (f.historie ? 'leg dat vast in Werk OS, of kies bij Facturen Toch niet betaald' : 'kies bij Facturen Betaald of Toch niet betaald');
 
 function herinneringTekst(f, vorm, rijp) {
   const u = vorm !== 'je', r = rijp || { bedrag: f.totaal, sinds: f.vervaldatum };
@@ -92,7 +93,7 @@ module.exports = ({ dossier, balie, bron }) => {
         : f.beoordelen ? 'de betaalafspraak eerst opnieuw beoordeeld moet worden (in Werk OS)'
           : recent(f.id) ? 'er al een herinnering wacht of net is goedgekeurd' : null,
       () => balie.voorstel(code, { soort: 'herinnering', uitgang: 'facturen', agent: 'invoice-chaser',
-        concept: herinneringTekst(f, vorm, rijp) }, 'invoice-chaser', { factuur: f.id, nummer: f.nummer, bedrag: rijp.bedrag }));
+        concept: herinneringTekst(f, vorm, rijp) }, 'invoice-chaser', { factuur: f.id, nummer: f.nummer, ...rijp }));
     }
     return { ok: true, ...t.uit(), werkos };
   }

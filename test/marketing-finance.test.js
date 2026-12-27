@@ -34,7 +34,7 @@ test('1. Invoice Chaser: alleen vervallen facturen, in de aanspreekvorm van de z
   assert.equal(v.soort, 'herinnering');
   assert.equal(v.uitgang, 'facturen');
   assert.equal(v.status, 'wacht');
-  assert.deepEqual(v.factuur, { id: 'a', nummer: 'F-1', boeking: null, bedrag: 120 });
+  assert.deepEqual(v.factuur, { id: 'a', nummer: 'F-1', boeking: null, bedrag: 120, sinds: '2026-12-01' });
   assert.equal(v.bron.agent, 'invoice-chaser');
   assert.match(v.concept, /^Hoi,/);
   assert.match(v.concept, /factuur F-1 nog open: € 120,00, te betalen uiterlijk 1-12-2026\./);
@@ -158,6 +158,13 @@ test('10. Invoice Writer: een opdracht wordt een factuurvoorstel; goedkeuren wac
   assert.deepEqual(geboekt, [], 'een voorstel boekt niets');
   const na = m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'aanpassen', concept: r.voorstel.concept.replace('Aantal: 3', 'Aantal: 2') }, 'mgr').voorstel;
   assert.match(na.concept, /\nTotaal inclusief btw: 160,00$/, 'het totaal rekent mee met de aanpassing');
+  /* Alleen het totaal wijzigen boekt geen 2 x 80 achter zijn rug om. `na` is de levende kaart. */
+  const goed = na.concept, pasAan = (concept) => m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'aanpassen', versie: na.versie, concept }, 'mgr');
+  pasAan(goed.replace('160,00', '150,00'));
+  assert.match(na.concept, /\nTotaal inclusief btw: 150,00$/);
+  assert.match(na.treffers[0].regel, /"150,00" als totaal, en 2 x 80,00 is 160,00/);
+  assert.equal(m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', versie: na.versie }, 'mgr').status, 422);
+  assert.deepEqual(pasAan(goed).voorstel.treffers, []);
   const ok = await m.balie.beslis('ZAAK', { id: r.voorstel.id, actie: 'goedkeuren', versie: na.versie }, 'mgr');
   assert.equal(ok.voorstel.uitgevoerd, true);
   assert.equal(ok.voorstel.uitkomst, 'factuur F-9 geboekt');
@@ -220,8 +227,8 @@ test('13. meldde de koper dat hij heeft voldaan, dan krijgt hij geen herinnering
   const r = m.finance.herinneringen('ZAAK', NU);
   assert.deepEqual(balie().map((v) => v.factuur.id), ['2'], 'tegenproef: wie niets meldde wel');
   assert.deepEqual([r.gemaakt, r.overgeslagen], [1, 2]);
-  assert.equal(r.waarom, '2 overgeslagen: 1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en zet de factuur dan bij Facturen op betaald); ' +
-    '1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en leg de betaling dan vast in Werk OS).', 'een factuur met een herinnering uit Werk OS handelt u ook daar af');
+  assert.equal(r.waarom, '2 overgeslagen: 1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en kies bij Facturen Betaald of Toch niet betaald); ' +
+    '1 omdat de koper meldde dat hij heeft voldaan (kijk na of het geld binnen is en leg dat vast in Werk OS, of kies bij Facturen Toch niet betaald).', 'een factuur met een herinnering uit Werk OS handelt u ook daar af');
 });
 
 /* De Payment Matcher met de echte facturatie, de echte ingang en de echte uitgang:
@@ -232,15 +239,15 @@ function kassa() {
   const bron = require('../server/opzet/kanalentoegang-finance')({ db: () => db, facturatie: () => boeken });
   const zaakKanalen = { ...bron, financeStand: (code) => bron.financeStand(code, NU) };
   const m = maak({ db, save: () => {}, uitgangen: require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen }), finance: zaakKanalen.financeStand });
-  const factuur = (datum, stuk = 100) => {
-    const f = boeken.vind(boeken.boekInBundel({ soort: 'dienst', verkoperCode: 'ZAAK', koper: { naam: 'Gouden Vos', codenaam: 'Gouden Vos' }, methode: 'factuur',
+  const factuur = (datum, stuk = 100, koper = { naam: 'Gouden Vos', codenaam: 'Gouden Vos' }) => {
+    const f = boeken.vind(boeken.boekInBundel({ soort: 'dienst', verkoperCode: 'ZAAK', koper, methode: 'factuur',
       regels: [{ omschrijving: 'Abonnement', aantal: 1, stuk, btw: 21 }] }).uit.factuur.id);
     return Object.assign(f, { datum, vervaldatum: '2026-12-31' });
   };
   const betaling = (id, at, oms = '', centen = 10000) => db.data.bankBoekingen.push({ id, van: 'X', naar: 'A', centen, oms, at });
   const wacht = () => m.balie.lijst('ZAAK').voorstellen.filter((v) => v.status === 'wacht').map((v) => v.factuur.boeking + ' op ' + v.factuur.nummer);
   const beslis = (actie) => m.balie.beslis('ZAAK', { id: m.balie.lijst('ZAAK').voorstellen.find((v) => v.status === 'wacht').id, actie }, 'mgr');
-  return { factuur, betaling, wacht, beslis, koppel: () => m.finance.koppelen('ZAAK'), zet: (f, betaald) => assert.equal(boeken.factuurBetaald(f.id, 'ZAAK', betaald).ok, true) };
+  return { m, boeken, factuur, betaling, wacht, beslis, koppel: () => m.finance.koppelen('ZAAK'), zet: (f, betaald) => assert.equal(boeken.factuurBetaald(f.id, 'ZAAK', betaald).ok, true) };
 }
 
 test('14. een betaling van voor de factuurdatum hoort niet op het bedrag alleen bij die factuur', () => {
@@ -314,4 +321,16 @@ test('16. een afgewezen koppeling komt niet terug, ook niet als de echte betalin
   const vol = wereld({ open: [F('a', 'F-1', 50, '2026-12-01')], inkomend: [{ id: 'B1', at: '2026-12-18T09:00:00Z', centen: 5000, oms: 'F-1' }] });
   for (let i = 0; i < V.GRENZEN.open; i++) assert.equal(vol.m.balie.voorstel('ZAAK', { soort: 'post', uitgang: 'website', concept: 'Hallo.' }, 'mgr').ok, true);
   assert.deepEqual(vol.m.finance.koppelen('ZAAK'), { ok: true, gemaakt: 0, nietEenduidig: 0, waarom: 'De balie is vol: handel eerst open voorstellen af.' });
+});
+
+test('17. zegt de verkoper "Toch niet betaald", dan vervalt de melding van de koper en maant de Chaser weer', () => {
+  for (const afgeboekt of [true, false]) {
+    const w = kassa(), f = Object.assign(w.factuur('2026-11-15', 240, { supplierCode: 'BUUR', naam: 'Buur' }), { vervaldatum: '2026-12-01' });
+    const chaser = () => w.m.finance.herinneringen('ZAAK', NU).gemaakt;
+    assert.equal(w.boeken.koperMeldtVoldaan(f.id, 'BUUR'), true);
+    assert.equal(chaser(), 0, 'eerst kijkt de verkoper');
+    if (afgeboekt) w.zet(f, true);
+    w.zet(f, false);
+    assert.equal(chaser(), 1, afgeboekt ? 'afgeboekt en weer opengezet' : 'nooit afgeboekt');
+  }
 });

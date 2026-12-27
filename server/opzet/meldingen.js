@@ -99,7 +99,7 @@ function maak(dest, note, opties) {
      helften zijn is zelf de vondst. ./meldaan.js draagt dezelfde injectie; de
      eerste ronde zette hem alleen daar, en op /api/supplier/facturen/maak sloeg
      hij nooit toe -- die route meldt via DEZE schrijver
-     (kern/facturatie/motor.js roept `notify(f.koper.key, ...)`).
+     (kern/facturatie/seinen.js roept `notify(f.koper.key, ...)`).
 
      Er zijn dus twee wegen naar db.data.notifications, en een injectie in een
      ervan meet de helft terwijl zij de hele grens belooft. Dat de twee wegen

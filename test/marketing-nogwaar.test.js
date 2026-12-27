@@ -5,11 +5,11 @@
    een herinnering met een verkeerd bedrag is erger dan geen herinnering:
      1-3. het open bedrag na een deelbetaling, een betaalafspraak, een betwisting en
           een creditnota (server/opzet/kanalentoegang-finance.js);
-     4-6. vlak voor het klaarzetten: betaald, deels betaald, door Werk OS herinnerd,
-          of een klus die verzet of af is (server/kern/marketing/nogwaar.js);
+     4-6. vlak voor het klaarzetten: betaald, deels betaald, teruggedraaid, door Werk OS
+          herinnerd, of een klus die verzet of af is (server/kern/marketing/nogwaar.js);
      7-8. de telling van een afdeling noemt per reden wat er bleef liggen
           (server/kern/marketing/telling.js);
-     9.   bedragen en dagen in een bericht (server/kern/marketing/woorden.js).
+     9.   bedragen en dagen in een bericht, geschreven en gelezen (server/kern/marketing/woorden.js).
    Draai: node --test test/marketing-nogwaar.test.js */
 'use strict';
 const test = require('node:test');
@@ -19,10 +19,12 @@ const ingang = require('../server/opzet/kanalentoegang-finance');
 const maak = require('../server/kern/marketing');
 const nogWaar = require('../server/kern/marketing/nogwaar');
 const telling = require('../server/kern/marketing/telling');
-const { euro, dag } = require('../server/kern/marketing/woorden');
+const { euro, dag, bedragenIn, dagenIn } = require('../server/kern/marketing/woorden');
 const { vervallen } = require('../server/kern/marketing/finance');
 
 const NU = Date.parse('2026-12-22T10:00:00Z');
+/* De reden waarom een herinnering of klusbericht niet gaat, of null als het mag. */
+const waarom = (weigering) => (weigering ? weigering.error : null);
 
 /* Een factuur zoals de motor hem bewaart, met de echte afwikkeling en betaalafspraak
    eromheen (server/kern/facturatie/afwikkeling.js en betaalregeling.js). */
@@ -139,12 +141,13 @@ test('5. betaalt de klant een deel terwijl het voorstel wacht, dan gaat het oude
 });
 
 test('5b. meldt de koper dat hij heeft voldaan terwijl het voorstel wacht, dan gaat er geen herinnering uit', () => {
-  const meld = (id) => herinnerd(boek(id), (f) => { f.f.koperVoldaanOp = '2026-12-21T23:30:00.000Z'; });
+  const meld = (id, eerst) => herinnerd(boek(id), (f) => { if (eerst) eerst(f); f.f.koperVoldaanOp = '2026-12-21T23:30:00.000Z'; });
   const { r, klaargezet } = meld('8');
-  assert.equal(r.voorstel.uitgangReden, 'de koper meldde op 22-12-2026 dat hij factuur F-8 heeft voldaan; er is niets klaargezet. Kijk na of het geld binnen is en zet de factuur dan bij Facturen op betaald');
+  assert.equal(r.voorstel.uitgangReden, 'de koper meldde op 22-12-2026 dat hij factuur F-8 heeft voldaan; er is niets klaargezet. Kijk na of het geld binnen is en kies bij Facturen Betaald of Toch niet betaald');
   assert.deepEqual([r.voorstel.status, klaargezet], ['wacht', []]);
-  const lang = meld('RTG-2026-0000001').r.voorstel.uitgangReden;
-  assert.match(lang, /bij Facturen op betaald$/, 'ook met een lang nummer past de hele zin op de kaart: ' + lang.length);
+  const lang = (f) => meld('RTG-2026-0000001', f).r.voorstel.uitgangReden;
+  assert.match(lang(), /bij Facturen Betaald of Toch niet betaald$/, 'ook met een lang nummer past de hele zin op de kaart');
+  assert.match(lang((f) => f.doe('ontvangst', 2000)), /heeft voldaan; .* en leg dat vast in Werk OS, of kies bij Facturen Toch niet betaald$/);
 });
 
 /* Tot 27 december 2026 keek de uitgang alleen of het EERSTE bedrag nog in de tekst stond. Had
@@ -168,7 +171,7 @@ test('5c. betaalt de klant na het aanpassen nog een deel, dan gaat ook dat bedra
 
 test('5d. het bedrag mag op elke gewone manier in het bericht staan; een dag of een factuurnummer is geen bedrag', () => {
   const nog = (bedrag) => ({ posten: [{ bedrag, vervaldatum: '2026-12-01' }] }), op = '2026-12-20T10:00:00Z', nu = new Date('2026-12-22T10:00:00Z');
-  const reden = (concept, nuOpen, toen = 300) => nogWaar.herinnering(nog(nuOpen), { op, concept, factuur: { id: 'f', nummer: 'RTG-2026-000100', ...(toen ? { bedrag: toen } : {}) } }, nu);
+  const reden = (concept, nuOpen, toen = 300) => waarom(nogWaar.herinnering(nog(nuOpen), { op, concept, factuur: { id: 'f', nummer: 'RTG-2026-000100', ...(toen ? { bedrag: toen } : {}) } }, nu));
   for (const t of ['€ 100,00', '€100', '€ 100,-', '100,00 euro', '100 euro', 'EUR 100', '100,-', '€\u00a0100,00', 'van de € 300,00 nog € 100,00']) assert.equal(reden('Open: ' + t + '.', 100), null, t);
   for (const t of ['€ 1.250,50', '€ 1250,50', '1.250,50', 'EUR 1250,50']) assert.equal(reden('Open: ' + t + '.', 1250.5), null, t);
   for (const t of ['€ 1.100,00', '€ 100,50', '100 dagen', 'RTG-2026-000100', '€ 1000', '1-12-2026']) assert.match(String(reden('Open: ' + t + '.', 100)), /^van factuur RTG-2026-000100 staat nu € 100,00 vervallen open en dat staat niet in het bericht/, t);
@@ -188,26 +191,103 @@ test('5e. moet de betaalafspraak eerst opnieuw worden beoordeeld, dan gaat er ge
   assert.match(herinnerd(boek('11'), (f) => f.spreek(later)).r.voorstel.uitgangReden, /niets meer vervallen/);
 });
 
+/* Tot 28 december 2026 was het genoeg dat het bedrag van nu ergens in de tekst stond, en werd er niet meer
+   gekeken als er weer openstond wat er bij het voorstel openstond. */
+test('5f. noemt het bericht ook wat al binnen is, dan leest de manager het na zodra het open bedrag verandert', () => {
+  const factuur = boek('12', { totaal: 300 });
+  const { klaargezet, m, v } = herinnerd(factuur, (f) => f.doe('ontvangst', 10000));
+  const doe = (actie, versie, concept) => m.balie.beslis('ZAAK', { id: v.id, actie, versie, concept }, 'mgr');
+  const bericht = (binnen, open) => 'Van factuur F-12 (€ 300,00) ontvingen wij ' + binnen + '; er staat dus nog ' + open + ' open.';
+  const twee = doe('aanpassen', v.versie, bericht('€ 100,00', '€ 200,00')).voorstel.versie;
+  factuur.doe('ontvangst', 10000);
+  const nee = doe('goedkeuren', twee).voorstel;
+  assert.equal(nee.uitgangReden, 'van factuur F-12 staat nu € 100,00 vervallen open, en het bericht noemt ook andere bedragen; er is niets klaargezet. Lees het bericht na');
+  assert.deepEqual([nee.status, klaargezet], ['wacht', []]);
+  assert.equal(doe('goedkeuren', twee).status, 409, 'wie de kaart van daarnet nog open heeft, leest eerst wat er nu openstaat');
+  const na = doe('aanpassen', nee.versie, bericht('€ 200,00', '€ 100,00')).voorstel.versie;
+  assert.equal(doe('goedkeuren', na).voorstel.uitgevoerd, true, 'dezelfde drie bedragen, en nu wist hij wat er openstaat');
+  assert.deepEqual(klaargezet, [bericht('€ 200,00', '€ 100,00')]);
+});
+
+test('5g. staat er weer open wat er bij het voorstel openstond, dan gaat het bedrag van ertussen de deur niet uit', () => {
+  for (const eerstGeweigerd of [true, false]) {
+    const factuur = boek('13', { totaal: 300 }), m = maak({ db: { data: { suppliers: [{ code: 'ZAAK' }] } }, save: () => {}, finance: () => ({ open: stand(factuur.f), inkomend: [] }),
+      uitgangen: require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen: { financeStand: () => ({ open: stand(factuur.f) }), mailConcept: () => assert.fail('dit bericht had niet klaar mogen staan') } }) });
+    m.finance.herinneringen('ZAAK', NU);
+    const v = m.balie.lijst('ZAAK').voorstellen[0], doe = (actie, concept) => m.balie.beslis('ZAAK', { id: v.id, actie, versie: v.versie, concept }, 'mgr').voorstel;
+    factuur.doe('ontvangst', 10000);
+    if (eerstGeweigerd) assert.match(doe('goedkeuren').uitgangReden, /staat nu € 200,00 vervallen open en niet € 300,00/);
+    doe('aanpassen', v.concept.replace('€ 300,00', '€ 200,00'));
+    factuur.doe('herstel', 10000, { correctieVan: factuur.f.afwikkelingen[0].id });
+    assert.equal(doe('goedkeuren').uitgangReden, 'van factuur F-13 staat nu € 300,00 vervallen open en dat staat niet in het bericht; pas het bedrag in het bericht aan');
+  }
+});
+
+test('5h. is er een andere termijn vervallen, dan staat de oude dag niet meer in het bericht, ook als het bedrag hetzelfde is', () => {
+  const na = new Date('2026-12-26T10:00:00Z');
+  const termijnen = (id, een, twee) => { const b = boek(id, { totaal: 300, vervaldatum: '2026-12-20' }); b.spreek([{ datum: '2026-12-21', bedragMinor: een }, { datum: '2026-12-25', bedragMinor: twee }]); b.doe('ontvangst', een); return stand(b.f)[0]; };
+  const v = (id, bedrag, concept) => ({ op: '2026-12-22T10:00:00Z', concept, factuur: { id, nummer: 'F-' + id, bedrag, sinds: '2026-12-21' } });
+  const gelijk = termijnen('14', 15000, 15000), oud = 'Er staat van factuur F-14 nog € 150,00 open, te betalen uiterlijk 21-12-2026.';
+  assert.equal(waarom(nogWaar.herinnering(gelijk, v('14', 150, oud), na)), 'van factuur F-14 staat nu € 150,00 vervallen open, te betalen uiterlijk 25-12-2026, en die dag staat niet in het bericht; pas de dag in het bericht aan');
+  for (const t of [oud.replace('21-12-2026', '25 december'), 'Er staat van factuur F-14 nog € 150,00 open.']) assert.equal(waarom(nogWaar.herinnering(gelijk, v('14', 150, t), na)), null, t);
+  assert.equal(waarom(nogWaar.herinnering(termijnen('15', 10000, 20000), v('15', 100, oud.replace('150,00', '100,00')), na)),
+    'van factuur F-15 staat nu € 200,00 vervallen open en niet € 100,00, te betalen uiterlijk 25-12-2026; pas het bedrag en de dag in het bericht aan');
+  /* Het voorstel zelf onthoudt die dag. */
+  assert.deepEqual(herinnerd(boek('16')).v.factuur, { id: '16', nummer: 'F-16', boeking: null, bedrag: 120, sinds: '2026-12-01' });
+});
+
+const klus = (nog, v) => waarom(nogWaar.klus(nog, v));
+
 test('6. een bericht over een klus: verzet, af, of intussen ingepland', () => {
   const v = (wanneer, concept) => ({ klus: { id: 'k', wanneer }, concept });
   const op = 'In onze agenda staat de klus op 8-1-2027.', zonder = 'We nemen contact met u op om een datum af te spreken.';
-  assert.equal(nogWaar.klus({ stadium: 'ingepland', wanneer: '2027-01-08' }, v('2027-01-08', op)), null);
-  assert.match(nogWaar.klus({ stadium: 'ingepland', wanneer: '2027-01-15' }, v('2027-01-08', op)), /niet meer op 8-1-2027 maar op 15-1-2027/);
-  assert.match(nogWaar.klus({ stadium: 'akkoord', wanneer: null }, v('2027-01-08', op)), /niet meer op 8-1-2027 in de agenda/);
-  assert.match(nogWaar.klus({ stadium: 'ingepland', wanneer: '2027-01-15' }, v(null, zonder)), /intussen in de agenda op 15-1-2027/);
-  assert.equal(nogWaar.klus({ stadium: 'ingepland', wanneer: '2027-01-15' }, v('2027-01-08', 'We zien elkaar op 15-1-2027.')), null, 'de manager zette de nieuwe dag er zelf in');
-  assert.equal(nogWaar.klus({ stadium: 'akkoord', wanneer: null }, v(null, zonder)), null);
-  for (const nog of [null, { stadium: 'uitgevoerd', wanneer: '2027-01-08' }]) assert.match(nogWaar.klus(nog, v('2027-01-08', op)), /loopt niet meer/);
+  assert.equal(klus({ stadium: 'ingepland', wanneer: '2027-01-08' }, v('2027-01-08', op)), null);
+  assert.match(klus({ stadium: 'ingepland', wanneer: '2027-01-15' }, v('2027-01-08', op)), /niet meer op 8-1-2027 maar op 15-1-2027/);
+  assert.match(klus({ stadium: 'akkoord', wanneer: null }, v('2027-01-08', op)), /niet meer op 8-1-2027 in de agenda/);
+  assert.match(klus({ stadium: 'ingepland', wanneer: '2027-01-15' }, v(null, zonder)), /intussen in de agenda op 15-1-2027/);
+  assert.equal(klus({ stadium: 'ingepland', wanneer: '2027-01-15' }, v('2027-01-08', 'We zien elkaar op 15-1-2027.')), null, 'de manager zette de nieuwe dag er zelf in');
+  assert.equal(klus({ stadium: 'akkoord', wanneer: null }, v(null, zonder)), null);
+  for (const nog of [null, { stadium: 'uitgevoerd', wanneer: '2027-01-08' }]) assert.match(klus(nog, v('2027-01-08', op)), /loopt niet meer/);
 });
 
 test('6b. verzet de zaak de klus na het aanpassen nog een keer, dan gaat ook die dag de deur niet uit', () => {
   const v = (wanneer, concept) => ({ klus: { id: 'k', wanneer }, concept }), staat = (wanneer) => ({ stadium: wanneer ? 'ingepland' : 'akkoord', wanneer });
-  assert.equal(nogWaar.klus(staat('2027-01-22'), v('2027-01-08', 'We zien elkaar op 15-1-2027.')), 'de klus staat intussen in de agenda op 22-1-2027; zet die dag in het bericht');
-  assert.equal(nogWaar.klus(staat(null), v('2027-01-08', 'We zien elkaar op 15-1-2027.')), 'de klus staat niet meer in de agenda; haal de dag uit het bericht');
-  assert.equal(nogWaar.klus(staat(null), v('2027-01-08', 'We maken een nieuwe afspraak.')), null);
+  assert.equal(klus(staat('2027-01-22'), v('2027-01-08', 'We zien elkaar op 15-1-2027.')), 'de klus staat intussen in de agenda op 22-1-2027; zet die dag in het bericht');
+  assert.equal(klus(staat(null), v('2027-01-08', 'We zien elkaar op 15-1-2027.')), 'de klus staat niet meer in de agenda; haal de dag uit het bericht');
+  assert.equal(klus(staat(null), v('2027-01-08', 'We maken een nieuwe afspraak.')), null);
   /* 5-1-2027 staat letterlijk in 15-1-2027, en dat is een andere dag. */
-  assert.match(String(nogWaar.klus(staat('2027-01-05'), v('2027-01-08', 'We zien elkaar op 15-1-2027.'))), /intussen in de agenda op 5-1-2027/);
-  assert.equal(nogWaar.klus(staat('2027-01-15'), v('2027-01-05', 'We zien elkaar op 15-1-2027.')), null);
+  assert.match(String(klus(staat('2027-01-05'), v('2027-01-08', 'We zien elkaar op 15-1-2027.'))), /intussen in de agenda op 5-1-2027/);
+  assert.equal(klus(staat('2027-01-15'), v('2027-01-05', 'We zien elkaar op 15-1-2027.')), null);
+});
+
+/* Tot 28 december 2026 kende de uitgang alleen "8-1-2027": met "5 januari" ging de oude dag de deur uit, en
+   "08-01-2027" telde niet als de dag van de agenda. */
+test('6c. de dag telt op elke gewone manier van schrijven, en een verzette klus vraagt altijd om de dag van nu', () => {
+  const v = (concept) => ({ klus: { id: 'k', wanneer: '2027-01-05' }, concept }), nu = { stadium: 'ingepland', wanneer: '2027-01-08' };
+  for (const t of ['8-1-2027', '08-01-2027', '08/01/2027', '8.1.2027', '08-01-27', '2027-01-08', '8 januari 2027', 'vrijdag 8 januari', 'vrijdag 8 jan.', 'vrijdag 8-1']) assert.equal(klus(nu, v('We komen op ' + t + ' langs.')), null, t);
+  for (const t of ['5 januari 2027', 'dinsdag 5 januari', 'dinsdag 5 jan.', '5-1', '05/01/2027', '05-01-27']) assert.equal(klus(nu, v('We komen op ' + t + '.')), 'de klus staat niet meer op 5-1-2027 maar op 8-1-2027; pas de dag in het bericht aan', t);
+  for (const t of ['We komen dinsdag langs.', 'We bellen u over de dag.', 'Het werk duurt 2-3 uur.']) assert.equal(klus(nu, v(t)), 'de klus staat intussen in de agenda op 8-1-2027; zet die dag in het bericht', t);
+  for (const t of ['We komen dinsdag langs.', 'We komen op 5 januari; reageert u voor 2 januari?']) assert.equal(klus({ stadium: 'ingepland', wanneer: '2027-01-05' }, v(t)), null, 'niet verzet: ' + t);
+});
+
+test('6d. springt de klus terug naar de eerste dag, dan gaat het bericht met de dag van ertussen niet uit', () => {
+  const agenda = { id: 'k', klant: 'Rode Vos', omschrijving: 'schilderwerk', stadium: 'ingepland', wanneer: '2027-01-08' }, post = [];
+  const uitgangen = require('../server/routes/supplier/marketing-uitgangen')({ zaakKanalen: { klussen: () => [agenda], mailConcept: (code, stuk) => { post.push(stuk.tekst); return { ok: true, concept: { id: 'c' } }; } } });
+  const { balie } = maak({ db: { data: { suppliers: [{ code: 'ZAAK' }] } }, save: () => {}, uitgangen });
+  const v = balie.voorstel('ZAAK', { soort: 'kickoff', uitgang: 'klussen', agent: 'kickoff-writer', concept: 'De klus staat op 5-1-2027.' }, 'x', { klus: 'k', klant: 'Rode Vos', omschrijving: 'schilderwerk', wanneer: '2027-01-05' }).voorstel;
+  const keur = (concept) => {
+    if (concept) balie.beslis('ZAAK', { id: v.id, actie: 'aanpassen', versie: v.versie, concept }, 'mgr');
+    return balie.beslis('ZAAK', { id: v.id, actie: 'goedkeuren', versie: v.versie }, 'mgr').voorstel;
+  };
+  assert.equal(keur().uitgangReden, 'de klus staat niet meer op 5-1-2027 maar op 8-1-2027; pas de dag in het bericht aan');
+  agenda.wanneer = '2027-01-05';
+  assert.equal(keur('De klus staat op 8-1-2027.').uitgangReden, 'de klus staat intussen in de agenda op 5-1-2027; zet die dag in het bericht');
+  agenda.wanneer = '2027-01-08';
+  const oud = v.versie;
+  assert.equal(keur('De klus gaat van 5-1-2027 naar 8-1-2027.').uitgangReden, 'de klus staat nu in de agenda op 8-1-2027, en het bericht noemt ook een andere dag; er is niets klaargezet. Lees het bericht na');
+  assert.deepEqual([v.versie, post], [oud + 2, []], 'een nieuwe tekst, en een nieuwe dag op de kaart');
+  assert.equal(keur().uitgevoerd, true, 'nu wist de manager het');
+  assert.deepEqual(post, ['De klus gaat van 5-1-2027 naar 8-1-2027.']);
 });
 
 test('7. de telling: gemaakt, en per reden hoeveel er bleef liggen', () => {
@@ -249,4 +329,12 @@ test('8b. wat is afgewezen komt achteraan, het langst geleden afgewezene eerst; 
 test('9. bedragen en dagen zoals een klant ze leest', () => {
   assert.deepEqual([1234567.5, 0.1 + 0.2, 1000, -12.5, 0, 'x'].map(euro), ['€ 1.234.567,50', '€ 0,30', '€ 1.000,00', '-€ 12,50', '€ 0,00', '€ 0,00']);
   assert.deepEqual(['2027-01-05', '2026-12-22T09:00:00Z', '', null, '5-1-2027'].map(dag), ['5-1-2027', '22-12-2026', '', '', '']);
+});
+
+test('9b. en zoals een manager ze schrijft: elk bedrag met euro of centen, elke dag met een maand', () => {
+  for (const t of ['€ 1.200,00', '€1200', '€ 1.200,-', '€ 1 200,00', '€\u00a01\u202f200', '€. 1200', '€: 1200', '€ 1,200.00', '1,200.00', '1.200,00', 'EUR 1.200', '1200€', '1200,00 €', "1200 euro's", '1.200,- euro', 'nog 1200 open', 'nog 1.200 te betalen']) assert.deepEqual(bedragenIn('Er staat ' + t + '.'), [120000], t);
+  for (const t of ['nog 14 dagen', '1200 stuks', 'RTG-2026-001200', '1-12-2026', '12.00 uur', '1200']) assert.deepEqual(bedragenIn('Er staat ' + t + '.'), [], t);
+  assert.deepEqual(bedragenIn('Van € 300,00 is 100 euro binnen. 5 dagen geleden stond er 200,00 €. 5 dagen later niet.'), [30000, 10000, 20000]);
+  assert.deepEqual(dagenIn('Van 5 en 6 januari naar 12-1, of 13/1/27; 2-3 uur werk, bel 06-12-34-56-78 voor 1/2 dag.', '2027-01-08'), ['2027-01-05', '2027-01-06', '2027-01-12', '2027-01-13']);
+  assert.deepEqual([dagenIn('28 december', '2027-01-05'), dagenIn('op 5-1', '2026-12-30'), dagenIn('31 dec 2025', '2027-01-05'), dagenIn('dinsdag, 32-1-2027, 5 maaltijden', '2027-01-05')], [['2026-12-28'], ['2027-01-05'], ['2025-12-31'], []]);
 });

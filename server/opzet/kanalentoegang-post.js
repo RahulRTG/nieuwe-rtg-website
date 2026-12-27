@@ -33,15 +33,16 @@ const wachtendeDraden = (rt, adres, nuMs) => rt.wachtend(adres, nuMs - 30 * 8640
 
 const teamVan = (bronnen, id) => { const t = bronnen.rtmailTeam && bronnen.rtmailTeam(); return t ? t.teamMet(String(id || '')) : null; };
 const tekstVan = (m) => String(m.tekst || '').slice(0, 600);
-/* Waarom op dit bericht geen antwoord meer gaat. `rij` is wat er nu nog wacht. Schreef de
-   afzender door in dezelfde draad, dan is zij niet klaar, en dat staat er dan. Wat hij schreef
-   niet: deze zin blijft op het voorstel, ook als het team niet meer bij de zaak hoort. */
-function wachtNiet(rt, adres, rij, id, opWie) {
-  const oud = rt.postvak(adres, { limit: 200 }).find((m) => m.id === id);
-  return { error: oud && rij.some((m) => m.draad === oud.draad)
-    ? 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Wijs dit voorstel af en klik op Antwoorden voorstellen'
-    : 'deze draad wacht niet (meer) op ' + opWie + '; er is niets gestuurd' };
+/* Het gesprek is de DRAAD, en `laatste` het bericht dat nu op antwoord wacht: zo komt een nieuwe mail op de kaart die er
+   al ligt, net als bij de gastchat (kern/marketing/balie-vraag.js). `eerder` zijn de berichten in die draad. Een voorstel
+   van voor 28 december 2026 heet nog naar het bericht, en wat toen op verzoek is gewist ook (balie-vergeten.js). */
+const draadVan = (m) => m.draad || m.id;
+function alsLijnen(rt, adres, rij, voor, wat) {
+  const bus = rij.length ? rt.postvak(adres, { limit: 200 }) : [];
+  return rij.map((m) => ({ key: voor + draadVan(m), codenaam: m.van, afdeling: wat + m.onderwerp, vraag: tekstVan(m), laatste: m.id,
+    eerder: [...new Set([m, ...bus.filter((x) => draadVan(x) === draadVan(m))].map((x) => voor + x.id))] }));
 }
+const wachtNiet = (opWie) => ({ error: 'deze draad wacht niet (meer) op ' + opWie + '; er is niets gestuurd' });
 /* Het team, of waarom het er niet (meer) bij hoort. Wat niet te vragen is, telt als nee. */
 function teamVoorZaak(bronnen, code, id) {
   const team = teamVan(bronnen, id);
@@ -63,16 +64,15 @@ module.exports = (bronnen) => ({
   teamdraden(code, teamId, nuMs) {
     const rt = bronnen.rtmail(), { team } = teamVoorZaak(bronnen, code, teamId);
     if (!rt || !team) return [];
-    return wachtendeDraden(rt, team.adres, Number.isFinite(nuMs) ? nuMs : Date.now())
-      .filter((m) => !(team.afgehandeld || {})[m.id])
-      .map((m) => ({ key: 'team:' + team.id + ':' + m.id, codenaam: m.van, afdeling: team.naam + ': ' + m.onderwerp, vraag: tekstVan(m) }));
+    return alsLijnen(rt, team.adres, wachtendeDraden(rt, team.adres, Number.isFinite(nuMs) ? nuMs : Date.now())
+      .filter((m) => !(team.afgehandeld || {})[m.id]), 'team:' + team.id + ':', team.naam + ': ');
   },
   teamAntwoord(code, teamId, key, tekst, wie) {
     const rt = bronnen.rtmail(), { team, waarom } = teamVoorZaak(bronnen, code, teamId);
     if (!rt || !team) return { error: (waarom || 'RTMAIL is niet beschikbaar') + '; er is niets gestuurd' };
     const id = String(key || '').replace('team:' + team.id + ':', '');
-    const rij = wachtendeDraden(rt, team.adres, Date.now()).filter((m) => !(team.afgehandeld || {})[m.id]), bron = rij.find((m) => m.id === id);
-    if (!bron) return wachtNiet(rt, team.adres, rij, id, 'het team');
+    const bron = wachtendeDraden(rt, team.adres, Date.now()).find((m) => draadVan(m) === id && !(team.afgehandeld || {})[m.id]);
+    if (!bron) return wachtNiet('het team');
     const m = rt.stuur({ van: team.adres, naar: bron.van, antwoordOp: bron.id, soort: 'team', bron: 'zaak',
       onderwerp: /^re:/i.test(bron.onderwerp) ? bron.onderwerp : 'Re: ' + bron.onderwerp,
       tekst: String(tekst || '') + '\n\n-- ' + (wie || 'de leiding') + ', namens ' + team.naam });
@@ -81,15 +81,14 @@ module.exports = (bronnen) => ({
   postdraden(code, nuMs) {
     const rt = bronnen.rtmail(), adres = adresVoor('zaak', String(code || ''));
     if (!rt || !adres) return [];
-    return wachtendeDraden(rt, adres, Number.isFinite(nuMs) ? nuMs : Date.now())
-      .map((m) => ({ key: 'post:' + m.id, codenaam: m.van, afdeling: m.onderwerp, vraag: tekstVan(m) }));
+    return alsLijnen(rt, adres, wachtendeDraden(rt, adres, Number.isFinite(nuMs) ? nuMs : Date.now()), 'post:', '');
   },
   postAntwoord(code, key, tekst, wie) {
     const rt = bronnen.rtmail(), adres = adresVoor('zaak', String(code || ''));
     if (!rt || !adres) return { error: 'RTMAIL is niet beschikbaar' };
     const id = String(key || '').replace(/^post:/, '');
-    const rij = wachtendeDraden(rt, adres, Date.now()), bron = rij.find((m) => m.id === id);
-    if (!bron) return wachtNiet(rt, adres, rij, id, 'de zaak');
+    const bron = wachtendeDraden(rt, adres, Date.now()).find((m) => draadVan(m) === id);
+    if (!bron) return wachtNiet('de zaak');
     const m = rt.stuur({ van: adres, naar: bron.van, antwoordOp: bron.id, soort: 'antwoord', bron: 'zaak',
       onderwerp: /^re:/i.test(bron.onderwerp) ? bron.onderwerp : 'Re: ' + bron.onderwerp,
       tekst: String(tekst || '') + '\n\n-- ' + (wie || 'de leiding') + ', namens de zaak' });

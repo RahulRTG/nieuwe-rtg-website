@@ -13,6 +13,7 @@
    wacht de draad niet meer, dan gaat er niets de deur uit. De deuren zelf
    staan in ./marketing.js; hier staan de handlers. */
 'use strict';
+const { inDraad } = require('./marketing-uitgangen');
 
 module.exports = (kern, marketing, uitgangen) => {
   const { managerOnly } = kern;
@@ -22,8 +23,8 @@ module.exports = (kern, marketing, uitgangen) => {
     const team = marketing.teampost.team(code);
     const key = String((v.gastlijn || {}).key || '');
     if (!team || !key.startsWith('team:' + team + ':')) return { error: 'dit team is niet (meer) aan de zaak gekoppeld; er is niets gestuurd' };
-    const r = kern.zaakKanalen.teamAntwoord(code, team, key, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null);
-    return r.error ? { error: r.error } : { ok: true, uitkomst: 'als antwoord verstuurd vanuit het teampostvak' };
+    return inDraad(kern.zaakKanalen.teamdraden(code, team), v, 'als antwoord verstuurd vanuit het teampostvak',
+      (draad) => kern.zaakKanalen.teamAntwoord(code, team, draad, v.concept, (aanroep && aanroep.actor && aanroep.actor.name) || null));
   };
 
   /* Help Docs (kern/marketing/support.js): een FAQ-pagina als voorstel op de balie. */

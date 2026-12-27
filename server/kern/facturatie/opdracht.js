@@ -16,8 +16,9 @@
    blijft in de omschrijving staan, waar de manager het ziet. Welk getal wat is, zegt
    ./getallen.js; het plan zelf en de tekst op de balie: ./plan.js. Puur. */
 'use strict';
-const { zonderBtw, inclusiefWeg } = require('./zonderbtw');
+const { zonderBtw, inclusiefIn, inclusiefWeg } = require('./zonderbtw');
 const { eenheidVan, bedragenIn, aantallenIn } = require('./getallen');
+const { twijfel } = require('./twijfel');
 
 const isMaak = (tekst) => /(maak|stuur|schrijf).*(factuur|rekening)/i.test(String(tekst || ''));
 const rond = (n) => Math.round(n * 100) / 100;
@@ -35,50 +36,63 @@ function koperIn(o) {
   return null;
 }
 
+/* Staat er een prijs in de naam, dan mist de komma: "voor Gouden Vos 3 uur consult a 80, ...". Een "A" is
+   geen "a", en de staart van een codenaam is geen prijs, ook niet in kleine letters: "gouden ibis a1b2". */
+const prijsInNaam = (naam) => /€|\d\s?euro?(?!\p{L})/iu.test(naam) || /\s(?![0-9a-f]{4}$)[aà]\s?\d/u.test(naam);
+
+const CREDIT = /^[\s,]*(?:credit(?:ering|nota|factuur)|terugbetaling|restitutie)(?!['\u2019\p{L}])/iu;
+const TUSSEN = /(?<![\p{L}\d])\d[\d.,]*\s*(?:en|of|tot)\s+(?:de\s+)?¤/iu;      // "tussen 80 en 100 euro"
+
 function leesOpdracht(opdracht) {
   const o = String(opdracht || '').slice(0, 400).replace(/\s+/g, ' ');
   const geenBedrag = terug('Ik lees geen bedrag. Schrijf het zo: "... a 80 euro" of "... a 1.200,50 euro".');
   if (!bedragenIn(o).prijzen.length) return geenBedrag;
   const k = koperIn(o);
-  const btw = zonderBtw(k ? o.slice(0, k.van) + ', ' + o.slice(k.tot) : o);
-  if (btw) return terug('Ik lees "' + btw + '". Een prijs op een factuur van RTG is inclusief btw. Noem de prijs met de btw erin en laat die woorden weg.');
+  const zonderNaam = k ? o.slice(0, k.van) + ', ' + o.slice(k.tot) : o, btw = zonderBtw(zonderNaam);
+  /* De raad voor btw-werk staat er alleen als hij helpt (./zonderbtw.js). */
+  if (btw) return terug('Ik lees "' + btw + '". Een prijs op een factuur van RTG is inclusief btw. Noem de prijs met de btw erin en laat die woorden weg.' +
+    (zonderBtw(zonderNaam, true) ? '' : ' Gaat het werk zelf over btw, zet dan "inclusief btw" achter de prijs.'));
   if (!k) return terug('Voor wie is de factuur? Zeg bijv. "maak een factuur voor Gouden Vos, ...".');
-  if (/€|\d\s?euro?(?!\p{L})|\sa\s?\d/iu.test(k.naam)) return terug('Zet een komma achter de naam: "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".');
+  if (prijsInNaam(k.naam)) return terug('Zet een komma achter de naam: "maak een factuur voor Gouden Vos, 3 uur consult a 80 euro".');
 
   /* De opdracht zonder "maak een factuur" en zonder de naam. Alleen woorden gaan eraf, nooit een getal. */
   const zin = o.slice(0, k.van).replace(/^[^\d€]*?(?<!\p{L})(?:factuur|rekening)(?!\p{L})\s*:?/iu, '') + ', ' +
     o.slice(k.tot).replace(/^\s*(?:maak|stuur|schrijf)[^\d€,]*?(?:factuur|rekening)(?!\p{L})\s*:?/iu, '');
   const { t, prijzen, vaag, nog } = bedragenIn(zin);
   if (/(?<!\p{L})korting(?:en)?(?!\p{L})/iu.test(zin)) return terug('Een korting rekent dit voorstel niet uit. Noem de prijs waar de korting al af is.');
-  if (prijzen.length > 1 || (prijzen.length && nog)) return terug('Ik lees meer dan een bedrag, en een voorstel heeft een prijs. Noem een bedrag voor alles samen, bijvoorbeeld "montage en voorrijkosten 195 euro".');
+  if (CREDIT.test(zin)) return terug('Dit voorstel maakt alleen een factuur. Een creditnota hoort bij de factuur zelf, in Werk OS.');
+  if (prijzen.length > 1 || (prijzen.length && (nog || TUSSEN.test(t)))) return terug('Ik lees meer dan een bedrag, en een voorstel heeft een prijs. Noem een bedrag voor alles samen, bijvoorbeeld "montage en voorrijkosten 195 euro".');
   if (vaag || !prijzen.length || !prijzen[0].waarde) return geenBedrag;
   if (/(?<!\p{L})totaal(?:bedrag|prijs)?(?!\p{L})/iu.test(zin)) return niet('Ik lees "totaal".');
   return planUit(zin, prijzen[0], aantallenIn(t), k.naam);
 }
 
 /* Een bedrag en hooguit een aantal: horen die bij elkaar, en wat blijft er als omschrijving over? */
-function planUit(zin, p, { t, aantallen, vooraan, voorPrijs, vaag }, koper) {
+const MAAL = /(?<![\p{L}\d])(?:[x×*]|maal|keer)\s*$/iu;      // "8 uur x 45 euro", "8 uur * 45 euro"
+function planUit(zin, p, r, koper) {
+  const { t, aantallen, vooraan, vaag, half } = r;
   if (vaag) return niet('Ik lees het aantal niet.');
   const n = aantallen[0] || null, ervoor = t.slice(0, p.van), erna = t.slice(p.tot);
   if (aantallen.length > 1 || (n && vooraan.some((x) => x.van < p.van))) return niet('Ik lees meer dan een aantal.');
   const a = p.a || /(?<![\p{L}\d])[aà@]\s*$/iu.test(ervoor);
   const per = /^\s*(?:per\s|\/)\s*(\p{L}[\p{L}\d²]*)/iu.exec(erna) || /(?<!\p{L})per\s+(\p{L}+):?\s*$/iu.exec(ervoor);
+  /* "half uur massage 45 euro" en "2 x halfuur massage a 45 euro" zijn duidelijk. "half uur consult a 80 euro" niet. */
+  if (half && (n ? n.soort !== 'stuk' : a || per)) return niet('Ik lees het aantal niet.');
+  const maal = n && n.tot <= p.van ? MAAL.exec(t.slice(n.tot, p.van)) : null;
   const maat = per && eenheidVan(per[1]), telt = n && per && (maat === n.soort || (n.soort === 'stuk' && maat === 'maat'));
-  if (!n) {
-    const v = (a || maat) && [...vooraan.filter((x) => maat || x.van < p.van), ...voorPrijs].find((x) => x.tekst !== '1');
-    if (!v && maat && maat !== 'periode') return niet('Ik lees een prijs per ' + per[1] + ' en geen aantal.');
-    if (v) return terug('Is ' + v.tekst + ' het aantal? Schrijf dan "' + v.tekst + ' x ...". Hoort het bij de omschrijving, schrijf dan "1 x ' + v.tekst + ' ...".');
-  } else {
+  const nee = twijfel(zin, r, p, n, a, maal);      // "2 shirts, 25 euro elk", "30% van 1500 euro"
+  if (nee) return nee.vraag ? terug(nee.vraag) : niet(nee.waarom);
+  if (n) {
     /* "3 dagen a 80 euro per uur": van uren weten wij niets. "2 x abonnement a 30 euro per maand" kan wel. */
     if (per && !telt && !(n.soort === 'stuk' && a && maat !== 'uur' && maat !== 'dag') && (maat || n.waarde !== 1)) return niet('Het aantal en de prijs tellen niet in dezelfde eenheid.');
-    const direct = n.soort === 'stuk' && !t.slice(n.tot, p.van).trim();      // "3 x 80 euro"
+    const direct = maal || (n.soort === 'stuk' && !t.slice(n.tot, p.van).trim());      // "3 x 80 euro"
     const perStuk = telt || /^\s*(?:elk|ieder)(?!\p{L})/iu.test(erna) || (n.tot <= p.van && (a || direct));
     if (n.waarde !== 1 && !perStuk) return niet('Ik weet niet of dit de prijs per stuk is of het hele bedrag.');
   }
   const heel = !n || Number.isInteger(n.waarde);
-  const kop = /(?:(?<![\p{L}\d])(?:[aà@]|van|voor|tegen)|=)?\s*$/iu.exec(ervoor)[0];
+  const kop = (maal || /(?:(?<![\p{L}\d])(?:[aà@]|van|voor|tegen)|=)?\s*$/iu.exec(ervoor))[0];
   const staart = /^\s*(?:elk|ieder)(?!\p{L})/iu.exec(erna) || (telt && maat !== 'maat' && erna.startsWith(per[0]) ? per : ['']);
-  const weg = [{ van: p.van - kop.length, tot: p.tot + staart[0].length }].concat(n && heel ? n : []);
+  const weg = [{ van: p.van - kop.length, tot: p.tot + staart[0].length }].concat(n && heel ? n : [], inclusiefIn(zin));
   const rest = weg.sort((x, y) => y.van - x.van).reduce((s, x) => s.slice(0, x.van) + ' ' + s.slice(x.tot), zin);
   return { ok: true, plan: { koper, omschrijving: schoneZin(inclusiefWeg(rest)) || 'Dienst',
     aantal: n && heel ? n.waarde : 1, stuk: rond(heel ? p.waarde : p.waarde * n.waarde) } };

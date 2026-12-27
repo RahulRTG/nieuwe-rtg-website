@@ -209,9 +209,10 @@ een goedkeuring ook voor een tekst die een collega net had veranderd. Nu:
 - *Een weigering is geen besluit.* Lukt de uitgang niet, dan wacht het voorstel
   weer, met de reden, en kan het opnieuw. Een besluit dat lukte is een eindpunt.
   Zolang een uitgang bezig is, neemt niemand er een tweede besluit bij.
-- *Een antwoord hoort bij zijn vraag.* Schrijft een gast door, of past een lid zijn
-  vraag in de Mall aan, terwijl het antwoord nog op de balie wacht, dan gaat dat
-  antwoord niet de deur uit. Het voorstel wacht weer, met de nieuwe vraag en haar
+- *Een antwoord hoort bij zijn vraag.* Schrijft een gast door in de chat, schrijft een
+  afzender door in zijn maildraad, of past een lid zijn vraag in de Mall aan, terwijl
+  het antwoord nog op de balie wacht, dan gaat dat antwoord niet de deur uit. Het
+  voorstel wacht weer, met de nieuwe vraag en haar
   spoedwoorden erop, en is een versie verder. De tekst van de manager blijft staan;
   alleen een opzet die nog niemand aanraakte, haalt de nieuwe vraag aan
   (`kern/marketing/balie-vraag.js`). De knop van de afdeling doet hetzelfde en zegt
@@ -355,9 +356,9 @@ verstuurd is, een pagina met zijn vraag erop gaat mee, en een afdeling legt zijn
 mail, klus, offerte of aanvraag bij een volgende druk niet opnieuw neer. Noemt een
 ander voorstel hem, dan staat daar "(verwijderd)", en dat gaat pas de deur uit als
 de zin is aangepast. Zijn berichten in het RTMAIL-postvak van de zaak wist dit niet;
-wat daarmee gebeurt is een apart besluit van RTMAIL. Tot dat er is, kan een mail van
-hem waar nog geen voorstel van was bij de volgende druk op Support alsnog op de balie
-komen.
+wat daarmee gebeurt is een apart besluit van RTMAIL. Tot dat er is, kan een mail van hem
+in een draad waar nog geen voorstel van was bij de volgende druk op Support alsnog op de
+balie komen.
 
 Wat de zaak op De Salon over hem schreef noemt hem ook niet meer
 (`server/kern/salon/vergeten.js`). In een post, een aanbieding of een reactie van de zaak
@@ -649,7 +650,8 @@ pas na een expliciet integratiebesluit.
    (par. 0.7). De marketingochtend meet nu bereik, boekingen en omzet van
    gisteren, uit dezelfde smalle ingang (`dagcijfers` in
    `server/opzet/kanalentoegang.js`): hoe vaak de eigen site werd geopend en in
-   de zoekresultaten stond, hoeveel boekingen en bestellingen binnenkwamen, en
+   de zoekresultaten stond, hoeveel boekingen en bestellingen binnenkwamen (op de dag
+   dat de zaak ze kreeg: wie vooraf moest betalen en dat niet deed, telt niet mee), en
    wat er werd betaald zonder terugbetaald. De bereikregel zegt dat De Salon
    niet per dag telt. Een cijferbron die faalt, zegt dat, en wordt geen nul.
    De Post Analyst (`server/kern/marketing/analyse.js`) zegt per goedgekeurd
@@ -721,16 +723,14 @@ pas na een expliciet integratiebesluit.
      op de klok van de server, dus een uur naast wat de manager koos. Verder dan een
      jaar vooruit plannen kan op de balie en in de PR-kamer niet: dat is een verkeerd
      jaartal. Het logboek van de zaak noemt het moment in de tijd van de zaak. Hetzelfde
-     plan staat er een
-     keer, ook na een dubbele klik of met twee servers
+     plan staat er een keer, ook na een dubbele klik of met twee servers
      (`server/routes/supplier/prplus-plan.js`). Keurt de balie een post goed die de
      PR-kamer al voor dat moment plande, dan blijft het voorstel wachten en zegt de
      kaart dat (`server/routes/supplier/salon/voorbalie.js`). Weghalen uit de planning
      staat in het logboek en verdwijnt meteen bij collega's; was de klok eerder, dan
      zegt het antwoord dat de post al op De Salon staat. Een tegengehouden post kan in
      de PR-kamer opnieuw; het formulier zegt dan dat het zijn nieuwe versie is, en
-     alleen
-     dan gaat de oude uit de lijst. De geplande posts hebben een eigenaar
+     alleen dan gaat de oude uit de lijst. De geplande posts hebben een eigenaar
      (`server/kern/salon/planning.js`).*
    - *Comment & DM Agent: per reactie op een Salon-post van de zaak waarop de
      zaak nog niet antwoordde, een antwoordconcept op de balie, met spoedvlag.
@@ -920,9 +920,10 @@ voorstel gaat terug langs het kanaal waar de vraag binnenkwam (uitgang
   eigen zaakpost en post met een gevaarlijke link of een gebroken zegel krijgen
   geen voorstel. Na goedkeuren gaat het antwoord in dezelfde draad, vanaf het
   zaakadres, met "-- naam, namens de zaak" eronder: het adres is gedeeld, de
-  hand niet (dezelfde regel als `kern/rtmail-teampost.js`). Schreef de afzender
-  intussen door in die draad, dan gaat er niets uit en zegt de kaart dat er een
-  nieuwer bericht is; dat krijgt zijn eigen voorstel. Voor een teampostvak geldt
+  hand niet (dezelfde regel als `kern/rtmail-teampost.js`). Schreef de afzender intussen
+  door in die draad, dan gaat er niets uit en komt zijn nieuwe vraag op dezelfde kaart;
+  de tekst van de manager blijft staan. Er ligt dus hooguit een voorstel per draad te
+  wachten (`opzet/kanalentoegang-post.js`, 27 december 2026). Voor een teampostvak geldt
   hetzelfde.
 - *Tickets.* Lezen en de reactie zetten doet Werk OS zelf
   (`server/bedrijf/service.js`, `zaakTickets` en `zaakReactie`); de balie
@@ -1010,9 +1011,11 @@ per vervallen factuur een herinneringsconcept op de balie, in de
 aanspreekvorm van het merkdossier (zonder dossier de u-vorm). Een herinnering
 met boete, incassokosten of rente wordt niet goedgekeurd (`HERINNERINGSREGEL`
 in `vorm.js`); dezelfde factuur krijgt pas na veertien dagen weer een
-voorstel. Meldde de koper zelf dat hij heeft voldaan (`koperVoldaanOp`, een inkoop
-tussen zaken), dan komt er geen herinnering en zegt het antwoord dat de zaak eerst
-nakijkt of het geld binnen is. Het bedrag is wat er nu vervallen en onbetwist open staat: na een
+voorstel. Meldde de koper zelf dat hij heeft voldaan (`koperVoldaanOp`, een inkoop tussen
+zaken), dan komt er geen herinnering en zegt het antwoord dat de zaak eerst nakijkt of het geld
+binnen is. Kiest zij bij Facturen "Toch niet betaald", dan vervalt die melding en mag de Invoice
+Chaser weer (`kern/facturatie/afboeken.js`). Het bedrag is wat er nu vervallen en onbetwist open
+staat: na een
 deelbetaling de rest, bij een betaalafspraak de termijnen die voorbij zijn. Na goedkeuren staat het concept in het RTMAIL-postvak van de zaak;
 versturen doet een mens. De **Payment Matcher**
 (`POST /api/supplier/marketing/finance/koppelen`) stelt alleen eenduidige
@@ -1025,10 +1028,13 @@ open, dan zoekt hij er opnieuw een betaling bij; een koppeling die is afgewezen 
 teruggedraaid komt niet nog eens. Een factuur met
 een deelbetaling, een betaalafspraak of een herinnering koppelt hij niet: die
 handelt de zaak af in Werk OS, en het antwoord zegt dat. Beide uitgangen
-kijken bij goedkeuren opnieuw of de factuur nog open staat. Een herinnering gaat
-ook niet door als het bedrag dat nu open staat niet in het bericht staat, als de
-betaalafspraak eerst opnieuw moet worden beoordeeld in Werk OS, of als de koper
-intussen meldde dat hij heeft voldaan (`kern/marketing/nogwaar.js`). Een
+kijken bij goedkeuren opnieuw of de factuur nog open staat. Een herinnering gaat ook
+niet door als het bedrag dat nu open staat niet in het bericht staat, als er een andere
+termijn is vervallen dan die in het bericht, als de betaalafspraak eerst opnieuw moet
+worden beoordeeld in Werk OS, of als de koper intussen meldde dat hij heeft voldaan
+(`kern/marketing/nogwaar.js`). De kaart onthoudt welk bedrag zij het laatst noemde:
+verandert het daarna en staan er meer bedragen in de tekst, dan leest de manager het
+bericht eerst na. Een
 financevoorstel komt alleen uit de motor, nooit uit een verzoek, en wordt
 niet hergebruikt als marketing. Op het marketingscherm staan twee knoppen
 ("Herinneringen voorstellen", "Betalingen koppelen") en de voorstellen staan
@@ -1060,9 +1066,10 @@ laatste veertien dagen al herinnerde (besluit par. 6.6a).
   Werk OS heeft geen kanaal naar die klant: na goedkeuren staat het bericht klaar
   om zelf te versturen, en niet in RTMAIL.
 - Een kickoff of weekbericht over een klus wordt na goedkeuren een concept in het
-  RTMAIL-postvak van de zaak met de klant als ontvanger, nadat de uitgang opnieuw
-  heeft gekeken of de klus nog loopt en of de dag in het bericht die van de agenda
-  is. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
+  RTMAIL-postvak van de zaak met de klant als ontvanger, nadat de uitgang opnieuw heeft
+  gekeken of de klus nog loopt en of de dag in het bericht die van de agenda is, op
+  welke manier die ook geschreven staat. Is de klus verzet, dan moet de dag van nu erin
+  staan. Versturen doet een mens. Een kickoff of update kan niet uit een verzoek
   komen en wordt niet hergebruikt als marketing.
 
 ### 6.6a De besluiten van de eigenaar (20 december 2026)
@@ -1092,32 +1099,47 @@ Vraag 2 van par. 6.8 besliste de eigenaar op 21 december 2026: **Werk OS
 **Invoice Writer** op de balie (`kern/facturatie/plan.js`,
 `POST /api/supplier/marketing/finance/factuur`); geboekt wordt pas na
 goedkeuren, en wat er geboekt wordt is het concept zoals het op de balie stond.
-Drie dingen klopten daar niet, en zijn op 22 en 27 december 2026 hersteld:
+Vier dingen klopten daar niet, en zijn op 22 en 27 december 2026 hersteld:
 
 - *De prijs is inclusief btw, en dat staat er ook.* De kaart zei "Totaal zonder
   btw" terwijl dit huis een stukprijs inclusief rekent (`kern/regelsom.js`). Wie
   240 euro zonder btw goedkeurde, stuurde dus een factuur van 240 euro inclusief.
   Een opdracht, een ouder voorstel of een omschrijving op de balie die over een prijs
   zonder btw praat, wordt teruggegeven met die reden, hoe het er ook staat: "excl. 21%
-  btw", "100 euro netto" of "btw komt er nog bij" (`kern/facturatie/zonderbtw.js`,
-  27 december 2026). "1.200 euro" is twaalfhonderd; wat op twee manieren te lezen is
-  ("1 200 euro") wordt niet geraden.
+  btw", "100 euro netto" of "btw komt er nog bij" (`kern/facturatie/zonderbtw.js`, 27
+  december 2026). Werk dat zelf over btw gaat ("aangifte btw 3e kwartaal 150 euro") is
+  een gewone omschrijving. Is dat niet te zien ("80 euro en btw"), dan vraagt de melding
+  er "inclusief btw" bij te zetten. "1.200 euro" is twaalfhonderd; wat op twee manieren
+  te lezen is ("1 200 euro") wordt niet geraden.
 - *Een aantal wordt net zo streng gelezen als een bedrag (27 december 2026).* Elk getal
   voor "dagen" of "uur" was een aantal: 500 euro met een betaaltermijn van 30 dagen werd
   een voorstel van 15.000 euro, en van "2,5 uur" bleef de 5 over. Nu telt een aantal
   alleen als de prijs per stuk is ("3 uur consult a 80 euro", "3 x 80 euro"); anderhalf
-  uur wordt een regel met de prijs van dat anderhalve uur. Wat op twee manieren te lezen
-  is, gaat terug met een zin die zegt hoe het wel moet, en een termijn, datum of tijd
-  blijft in de omschrijving staan (`kern/facturatie/opdracht.js` en `getallen.js`).
+  uur wordt een regel met de prijs van dat anderhalve uur. Is de prijs per stuk ("a",
+  "per les", "p.p.", "25 euro elk"), dan is elk ander getal of telwoord een vraag: "Is
+  twee het aantal? Schrijf dan 2 x ...". Een deel van een bedrag ("30% van 1500 euro")
+  rekent de lezer niet uit (`kern/facturatie/twijfel.js`). Wat op twee manieren te lezen
+  is, gaat terug met een zin die zegt hoe het wel moet, en een termijn, datum, tijd,
+  half uur of halve dag blijft in de omschrijving staan (`kern/facturatie/opdracht.js`
+  en `getallen.js`).
+- *Het totaal op de kaart volgt uit aantal en prijs (27 december 2026).* Wie het aantal of
+  de prijs wijzigt, krijgt het nieuwe totaal erbij. Wie alleen het totaal wijzigt, ziet
+  zijn getal staan met de reden waarom het niet past, en de kaart is dan niet goed te
+  keuren (`kern/facturatie/plan.js`, `bijgewerkt`).
 - *Op rekening is nog niet betaald.* De factuurmotor zag de betaalwijze `factuur`
   als bewijs van betaling, dus elke factuur die een zaak zelf maakte stond meteen
   op betaald en kwam nooit op de debiteurenlijst of bij de Invoice Chaser. Hij
   staat nu open met een uiterste datum, en de klant hoort die datum in zijn RTMAIL,
   op de PDF en bij zijn facturen. Wat voor die dag al op betaald stond, is niet
-  veranderd; de manager kan het op het facturenscherm zelf weer openzetten. Meldt een
+  veranderd; de manager kan het op het facturenscherm zelf weer openzetten. Een open
+  factuur en geld dat nog terug moet staan daar altijd bovenaan, hoeveel er sindsdien
+  ook verkocht is; de rest komt per zestig met "Toon meer" (`kern/facturatie/loket.js`).
+  Meldt een
   andere zaak in de handelsketen dat zij een inkoopfactuur voldaan heeft, dan staat die
   dag op de factuur bij beide zaken; op betaald zet alleen de verkoper haar
-  (`kern/facturatie/koperopgave.js`, 27 december 2026).
+  (`kern/facturatie/koperopgave.js`, 27 december 2026). De verkoper kan de melding ook
+  weerspreken met "Toch niet betaald", ook als de factuur nog openstaat; dan is zij weg
+  bij beide zaken.
 
 De hele weg, van opdracht tot aangekomen herinnering, staat in
 `test/marketing-factuurketen.test.js`; het scherm in `test/leverancier-facturen.e2e.js`.

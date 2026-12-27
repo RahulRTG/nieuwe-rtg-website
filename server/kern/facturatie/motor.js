@@ -4,29 +4,33 @@
    codenaam). Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/facturatie.js. */
 const tijdzone = require('../tijdzone');
+const { aantalVan } = require('../regelsom');
 
 module.exports = (ctx) => {
-  const { db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon,
+  const { db, save, crypto, findSupplier, keyVanCodenaam, notifySupplier, sseToSupplier, factuur, anthropic, schoon,
     SOORTEN, nu, scho, rond } = ctx;
   const publiek = (f) => ctx.publiek(f);
   const factuurSave = () => typeof save.sleutels === 'function'
     ? save.sleutels(['facturen', 'factuurTeller'])
     : save();
-  /* Lezen schept niets: op PostgreSQL is een ongevraagde bak een geweigerd antwoord, en dan gaf
-     "Mijn facturen" een fout totdat iemand in het huis de eerste factuur kreeg. */
-  const store = () => (Array.isArray(db.data.facturen) ? db.data : { facturen: [] });
-  function bak() {
-    if (!Array.isArray(db.data.facturen)) db.data.facturen = [];
+  /* Zoeken en opsommen (lees) maakt niets aan. De lijst en de teller ontstaan bij de eerste boeking (store). */
+  const eigen = require('../eigencollectie')({ db, domein: 'kern/facturatie', bezit: { facturen: 'lijst' } });
+  const lees = () => ({ facturen: eigen.kijk('facturen') });
+  function store() {
+    eigen.bak('facturen');
     if (typeof db.data.factuurTeller !== 'number') db.data.factuurTeller = 0;
     return db.data;
   }
-  function nummer() {
-    const s = bak();
+  /* Nummer, datum en vervaldag gaan over een en hetzelfde moment, op de kalender van hier: een factuur van
+     1 januari 00.30 uur hoort bij het nieuwe jaar en bij het nieuwe btw-kwartaal. */
+  function nummer(at) {
+    const s = store();
     s.factuurTeller += 1;
-    return 'RTG-' + tijdzone.jaarIn() + '-' + String(s.factuurTeller).padStart(6, '0');
+    return 'RTG-' + tijdzone.jaarIn(at) + '-' + String(s.factuurTeller).padStart(6, '0');
   }
   /* Het btw-tarief per factuur en per regel woont in ./btw.js (de fiscale laag). */
   const { standaardBtw, verwerkRegels } = require('./btw')({ db, scho });
+  const seinNaBoeking = require('./seinen')(ctx);
 
   /* De kern: boek EGn transactie -> EGn tweezijdige factuur.
      data: { soort, verkoperCode, verkoperNaam, koper:{key,naam,codenaam,supplierCode},
@@ -40,7 +44,6 @@ module.exports = (ctx) => {
      het RTMAIL-draaiboek) horen NA de commit: boekVast hieronder roept ze pas
      aan als de opslag de factuur heeft bevestigd. */
   function boekStil(data) {
-    const s = bak();
     const verkoper = data.verkoperCode ? findSupplier(data.verkoperCode) : null;
     const btwStd = data.btw != null ? Number(data.btw) : standaardBtw(verkoper);
     let regels = data.regels;
@@ -50,16 +53,17 @@ module.exports = (ctx) => {
        van de boekende laag en niet iets om te overrulen. */
     const v = verwerkRegels(regels, btwStd, data.btw != null ? null : verkoper);
     if (!(v.totaal > 0)) return { uit: { error: 'Geen bedrag om te factureren.' } };
+    const s = store();
     // Retentie mag geen afwikkelings- of creditketen doorknippen. De opgaven
     // kunnen naar een rekeningmutatie verwijzen en blijven herstelbaar;
     // expliciet archiveren gaat vóór een volgende boeking.
     if (s.facturen.length >= 100000 && s.facturen.slice(99999).some(f =>
       f.documentSoort === 'creditnota' || f.afwikkelingen?.length || f.betaalregelingen?.length || f.herinneringen?.length))
       return { uit: { status: 429, error: 'Het bewaarlimiet raakt een afwikkelings- of creditketen. Archiveer gecontroleerd voordat u verder factureert.' } };
-    const koper = data.koper || {};
+    const koper = data.koper || {}, at = nu();
     const f = {
       id: 'f' + crypto.randomBytes(5).toString('hex'),
-      nummer: nummer(),
+      nummer: nummer(at),
       soort: SOORTEN.includes(data.soort) ? data.soort : 'verkoop',
       verkoper: { code: data.verkoperCode || null, naam: scho(data.verkoperNaam || (verkoper && verkoper.name), 80) || 'RTG-partner' },
       koper: {
@@ -71,7 +75,7 @@ module.exports = (ctx) => {
       regels: v.regels, subtotaal: v.subtotaal, btwBedrag: v.btwBedrag, totaal: v.totaal,
       methode: scho(data.methode, 20) || null, ref: scho(data.ref, 60) || null,
       classificatie: data.classificatie === 'zakelijk' ? 'zakelijk' : 'prive',
-      at: nu(), datum: nu().slice(0, 10)
+      at, datum: tijdzone.datumIn(at)
     };
     /* DE BETAALSTATUS. Facturen droegen die niet, dus gold elke factuur
        impliciet als afgedaan en bestond er geen debiteurenlijst.
@@ -90,8 +94,8 @@ module.exports = (ctx) => {
     const termijn = Number(data.betaaltermijn);
     f.betaaltermijn = Number.isFinite(termijn) && termijn > 0 && termijn <= 365 ? Math.round(termijn) : 14;
     f.betaald = data.betaald !== undefined ? !!data.betaald : !!f.methode && f.methode !== 'factuur';
-    f.betaaldAt = f.betaald ? nu() : null;
-    f.vervaldatum = new Date(Date.parse(f.at) + f.betaaltermijn * 86400000).toISOString().slice(0, 10);
+    f.betaaldAt = f.betaald ? at : null;
+    f.vervaldatum = tijdzone.plusDagen(f.datum, f.betaaltermijn);
     s.facturen.unshift(f);
     /* Een slice van de bewaakte lijst draagt de kinderproxies mee terug in
        de opslagarray. Onder de grens is die kopie overbodig en maakt zij elke
@@ -100,22 +104,6 @@ module.exports = (ctx) => {
     if (s.facturen.length > 100000) s.facturen = s.facturen.slice(0, 100000);
     factuurSave();
     return { uit: { ok: true, factuur: publiek(f) }, seinen: () => seinNaBoeking(f) };
-  }
-  function seinNaBoeking(f) {
-    // beide partijen seinen: de verkoper en (indien lid) de koper
-    if (f.verkoper.code && sseToSupplier) sseToSupplier(f.verkoper.code, 'sync', { scope: 'facturen' });
-    if (f.koper.supplierCode && sseToSupplier) sseToSupplier(f.koper.supplierCode, 'sync', { scope: 'facturen' });
-    if (f.koper.key) {
-      if (sseToCustomer) sseToCustomer(f.koper.key, 'sync', { scope: 'facturen' });
-      // De eigen save hierboven omvat de factuur en alle eerdere callerwrites.
-      if (notify) (notify.alleenMelding || notify)(f.koper.key, { icon: 'rekening', title: 'Nieuwe factuur', body: f.verkoper.naam + ': € ' + f.totaal.toFixed(2), scope: 'facturen' });
-    }
-    // facturen-draaiboek: een RTMAIL-seintje naar beide kanten (over de rail)
-    try {
-      if (ctx.automatisering) ctx.automatisering.factuurGeboekt({ verkoperCode: f.verkoper.code, verkoperNaam: f.verkoper.naam,
-        koperCodenaam: f.koper.codenaam, koperZaakCode: f.koper.supplierCode, nummer: f.nummer, totaal: f.totaal,
-        openTot: f.betaald ? null : f.vervaldatum });
-    } catch (e) {}
   }
 
   // Async variant die een codenaam naar een lidsleutel oplost.
@@ -146,6 +134,9 @@ module.exports = (ctx) => {
      crashproef zag het als een dood op het meldmoment ZONDER factuur
      (na-commit-voor-bericht, 18 oktober 2026): het bericht kwam voor de commit. */
   async function boekVast(data, codenaam) {
+    /* Een getypt aantal dat er geen is, wordt niet stil 1 (kern/regelsom.js). */
+    if ((data.regels || []).some((r) => aantalVan(r.aantal) === null))
+      return { status: 400, error: 'Geen geldig aantal om te factureren. Geef een getal boven nul, bijvoorbeeld 1 of 0.5.' };
     await koperBij(data, codenaam);
     if (!ctx.vastleggen) return boek(data);
     let seinen = null;
@@ -153,10 +144,10 @@ module.exports = (ctx) => {
     if (r && r.ok && !r.error && seinen) seinen();
     return r;
   }
-  const { factuurBetaald, factuurBetaaldVast } = require("./afboeken")({ store, nu, factuurSave, sseToSupplier, ctx });
+  const { factuurBetaald, factuurBetaaldVast } = require("./afboeken")({ store: lees, nu, factuurSave, sseToSupplier, ctx });
 
   // Voor een domeinhandeling die factuur EN bronverwijzing in dezelfde duurzame
   // bundel vastlegt. De aanroeper voert seinen uitsluitend na bevestiging uit.
-  return { store, nummer, factuurSave, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
+  return { store, lees, nummer, factuurSave, standaardBtw, verwerkRegels, boek, boekInBundel: boekStil,
     boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast };
 };

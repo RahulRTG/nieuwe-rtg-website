@@ -38,6 +38,7 @@
 const { adresVoor } = require('../kern/rtmail-adres');
 const tijdzone = require('../kern/tijdzone');
 const { BLOKKEN_MAX } = require('../kern/webmaker-ontwerp');
+const { kreegOp } = require('./kanalentoegang-klanten');
 const db = require('../db');
 
 /* De eerste site van een zaak, zoals siteConcept hem ook kiest. */
@@ -71,7 +72,8 @@ module.exports = bronnen => Object.freeze({
       const berichten = (((d && d.data && d.data.tickets) || {})[z] || []).filter((t) => t && String(t.by || '').startsWith('RTG-web') && dagVan(t.at) === dag).length;
       for (const b of [...(db.boekingenVanZaak(z) || []), ...(db.ordersVanZaak(z) || [])]) {
         if (!b) continue;
-        if (dagVan(b.at) === dag) binnen++;
+        // op de dag dat de zaak hem kreeg; wie voor het betalen afhaakte en een spoedbon van het eigen team tellen niet
+        if (!b.intern && dagVan(kreegOp(b)) === dag) binnen++;
         if (b.paid && !b.refunded && dagVan(b.paidAt || b.finishedAt || b.at) === dag) omzet += Number(b.price) || Number(b.total) || 0;
       }
       const web = bronnen.webmaker();

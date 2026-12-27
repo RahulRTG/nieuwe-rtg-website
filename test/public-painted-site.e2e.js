@@ -19,9 +19,14 @@ async function session(width,javaScriptEnabled=true){
  const page=await context.newPage(),errors=[],missing=[];letOpFouten(page, errors);page.on('response',response=>{if(response.url().startsWith(base)&&response.status()>=400&&['stylesheet','script','image','font'].includes(response.request().resourceType()))missing.push(response.status()+' '+response.url());});
  return {context,page,errors,missing};
 }
+// Een luie afbeelding begint pas na het scrollen te laden. Chromium 161 weigert decode() tot dan,
+// dus eerst het laden afwachten; een afbeelding die niet laadt, zakt hier.
+async function geladen(image){
+ await image.evaluate(el=>el.complete?null:new Promise((ok,nee)=>{el.addEventListener('load',ok,{once:true});el.addEventListener('error',()=>nee(new Error('beeld laadt niet: '+el.getAttribute('src'))),{once:true});}));
+}
 async function loadedPictures(page,host){
  for(const image of await page.locator('img:visible').all()){
-  await image.scrollIntoViewIfNeeded();const state=await image.evaluate(async el=>{await el.decode();const r=el.getBoundingClientRect();return {source:el.getAttribute('src'),loaded:el.complete&&el.naturalWidth>0,width:r.width,height:r.height,fit:getComputedStyle(el).objectFit};});
+  await image.scrollIntoViewIfNeeded();await geladen(image);const state=await image.evaluate(async el=>{await el.decode();const r=el.getBoundingClientRect();return {source:el.getAttribute('src'),loaded:el.complete&&el.naturalWidth>0,width:r.width,height:r.height,fit:getComputedStyle(el).objectFit};});
   assert.equal(state.loaded,true,host+' '+state.source);assert.ok(state.width>0&&state.height>0,host+' beeld heeft zichtbare afmetingen');
   if(/rahul-travel-group-logo|rtg-mark\.svg|rtg-ink-artwork|rtg-edge-lips/.test(state.source))assert.equal(state.fit,'contain',host+' hele merkelement blijft zichtbaar');
   if(/rtg-painted-/.test(state.source))await paintedFit(image,host);
@@ -136,7 +141,7 @@ test('geïsoleerde Node-HTML-projectie via echte voorNode laadt kunst en DS met 
    assert.deepEqual(await page.locator('link[rel="stylesheet"]').evaluateAll(links=>links.map(el=>new URL(el.href).pathname)),['/fonts/fonts.css','/ds/rtg-ds.css']);
    const art=page.locator('#magazineHome img[src*="rtg-painted-"]');assert.equal(await art.count(),3);
    for(const image of await art.all()){
-    await image.scrollIntoViewIfNeeded();const state=await image.evaluate(async el=>{await el.decode();return {source:el.getAttribute('src'),loaded:el.complete&&el.naturalWidth>0};});assert.match(state.source,/^\/images\/brand\/rtg-painted-/);assert.equal(state.loaded,true);await paintedFit(image,'Node-projectie');
+    await image.scrollIntoViewIfNeeded();await geladen(image);const state=await image.evaluate(async el=>{await el.decode();return {source:el.getAttribute('src'),loaded:el.complete&&el.naturalWidth>0};});assert.match(state.source,/^\/images\/brand\/rtg-painted-/);assert.equal(state.loaded,true);await paintedFit(image,'Node-projectie');
    }
    assert.equal(await page.locator('[data-app-path="/apps/app.html"]').first().evaluate(el=>el.href),base+'/apps/app.html','de oorspronkelijke app-link blijft na runtimeherleiding op dezelfde origin, ook buiten de cover');
    await page.evaluate(()=>window.RTGPublicApp.open('world:travel'));assert.equal(await page.evaluate(()=>window.RTGExperience.currentWorld()),'travel');assert.equal(await page.locator('body').getAttribute('data-rtg-world'),'living');assert.equal(await page.evaluate(()=>getComputedStyle(document.body).getPropertyValue('--ds-accent').trim().toUpperCase()),'#7F1634');

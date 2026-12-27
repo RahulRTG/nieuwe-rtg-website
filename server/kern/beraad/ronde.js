@@ -12,7 +12,7 @@
       meer (stadsweefsel/besluitvorming.js): wie hem steeds opnieuw telt, laat
       het register meebewegen met wie er later vertrok.
    2. EEN EINDSTAND VERANDERT NOOIT. Heropenen maakt een nieuwe ronde; de oude
-      blijft staan met haar uitslag, haar eindstand en haar terugkoppeling.
+      blijft staan met uitslag, eindstand en terugkoppeling.
    3. EEN STEM STAAT NIET IN DE TIJDLIJN: die zegt DAT er gestemd is, en de dag.
       De stem ligt los van de mens in ./stembus.js.
    4. NA HET SLUITEN IS DE STEMBUS LEEG; de uitslag blijft.

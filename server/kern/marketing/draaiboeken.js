@@ -18,7 +18,7 @@
       in de uitkomst; de codenamen gaan alleen naar RTMAIL. Onder de vijf staat
       er "minder dan 5" (../kleinaantal.js): een klein getal wijst een mens aan.
       Vallen er maar een paar klanten binnen de regel of juist erbuiten, dan staat
-      er helemaal geen aantal: zie `aantalDicht` hieronder.
+      er helemaal geen aantal: zie `aantalDicht` in ./draaiboekregels.js.
    4. DE STAND VAN GISTEREN. De zaak ziet elke bon met codenaam binnenkomen. Telde de
       regel met de aankopen van nu, dan versprong het aantal bij Nurture op het moment
       dat Anna haar tweede bon kreeg, en zei het of zij zich aanmeldde. Een regel kijkt
@@ -32,62 +32,10 @@
 'use strict';
 const klein = require('../kleinaantal');
 const tijdzone = require('../tijdzone');
-const klok = require('../../lib/klok');
-
-const DAGEN = Object.freeze([60, 90, 180]);
-
-const DRAAIBOEKEN = Object.freeze({
-  winback: Object.freeze({
-    naam: 'Win-back',
-    uitleg: 'Aangemelde klanten die al een tijd niets kochten.',
-    /* k: de klantregel uit het klantenboek, of null als het lid nooit kocht */
-    valt: (k, grens) => !!(k && k.laatste && k.laatste <= grens)
-  }),
-  nurture: Object.freeze({
-    naam: 'Nurture',
-    uitleg: 'Aangemelde leden die nog nooit of pas een keer kochten.',
-    valt: (k) => !k || (Number(k.aantal) || 0) <= 1
-  }),
-  /* De Newsletter-agent: dezelfde regel zonder filter -- iedereen die zich
-     aanmeldde, en niemand anders. Volgen op De Salon telt ook hier niet. */
-  nieuwsbrief: Object.freeze({
-    naam: 'Nieuwsbrief',
-    uitleg: 'Alle leden die zich aanmeldden voor post van deze zaak.',
-    iedereen: true,
-    valt: () => true
-  })
-});
-
-const vandaagHuis = () => tijdzone.datumIn(klok.datum());
-const gisterenHuis = () => tijdzone.plusDagen(vandaagHuis(), -1);
-/* k: een klant uit het klantenboek, of null voor een lid dat hier nooit kocht. */
-const valtIn = (regel, k, dag) => DRAAIBOEKEN[regel.draaiboek].valt(k, regel.dagen ? tijdzone.plusDagen(dag, -regel.dagen) : null);
-
-/* MAG DE ZAAK WETEN HOEVEEL AANGEMELDEN ER IN DEZE REGEL VALLEN? Zij kent haar
-   klanten uit haar eigen klantenboek en weet dus zelf wie er binnen de regel valt en
-   wie erbuiten. Zit er in een van die groepen maar een handvol, dan zegt het aantal --
-   ook nul, ook "minder dan 5", en ook naast het totaal -- of die ene zich aanmeldde.
-   Daarom telt hier het HELE klantenboek en niet wie zich aanmeldde: of het aantal
-   dicht is, verklapt dan zelf ook niets. De nieuwsbrief laat niemand weg; haar aantal
-   is het totaal en maakt geen onderscheid. Niet na te gaan is dicht.
-
-   VIJF DIE ZICH KUNNEN AANMELDEN. Dat vraagt een pas, en wie met een gratis account
-   kocht (`gast`, opzet/kanalentoegang-klanten.js) heeft die niet. Vijf gasten en Anna
-   zijn zes klanten, maar het getal gaat dan alleen over Anna. De groep zelf moet ook
-   vijf zijn: een gast kan na zijn laatste bon een pas hebben genomen. */
-function aantalDicht(regel, klanten, dag) {
-  const id = String((regel && regel.draaiboek) || '');
-  if (!Object.hasOwn(DRAAIBOEKEN, id) || !Array.isArray(klanten)) return true;
-  if (DRAAIBOEKEN[id].iedereen) return false;
-  const d = dag || vandaagHuis();
-  const teKlein = (groep) => klein.klein(groep.length) || klein.klein(groep.filter((k) => !k.gast).length);
-  return [true, false].some((binnen) => teKlein(klanten.filter((k) => valtIn(regel, k, d) === binnen)));
-}
+const { DAGEN, DRAAIBOEKEN, vandaagHuis, valtIn, aantalDicht, maat } = require('./draaiboekregels');
 
 const AFMELDREGEL = 'U krijgt dit bericht omdat u zich aanmeldde voor post van deze zaak. ' +
   'Afmelden kan altijd in Mijn Mall, onder Post van zaken.';
-
-const MAX_ONTVANGERS = 1000;
 
 module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag, brief }) => {
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
@@ -109,12 +57,13 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag, brief 
   const boekVan = (code) => (klanten ? klanten(code, tijdzone.plusDagen(dag(), -1)) : null);
   function vallen(regel, aangemeld, klantenboek) {
     const d = dag(), boek = new Map((klantenboek || []).map((k) => [k.codenaam, k]));
-    return aangemeld.filter((c) => valtIn(regel, boek.get(c) || null, d)).slice(0, MAX_ONTVANGERS);
+    return aangemeld.filter((c) => valtIn(regel, boek.get(c) || null, d));
   }
 
   /* Wie krijgt de mail: wie NU aangemeld is en met de aankopen tot en met gisteren in
-     de regel valt. De codenamen verlaten deze module alleen naar de uitgang (via de
-     balie); elk scherm krijgt een telling. */
+     de regel valt. Allemaal; hoeveel er in een keer passen, regelt de uitgang (`max`). De
+     codenamen verlaten deze module alleen naar die uitgang (via de balie); elk scherm
+     krijgt een telling. */
   function ontvangers(code, regel) {
     const r = draaiboekRegel(regel || {});
     return r.error ? [] : vallen(r.regel, aanmelding.aangemeld(code), boekVan(code));
@@ -124,7 +73,8 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag, brief 
   function telling(code, regel) {
     const aangemeld = aanmelding.stand(code), klantenboek = boekVan(code), van = aangemeld.length;
     const n = vallen(regel, aangemeld, klantenboek).length, dicht = aantalDicht(regel, klantenboek, dag());
-    const totaal = klein.woorden(van, 'aangemeld') + ' in totaal.';
+    const vol = maat(regel, { n, dicht, totaal: van, klanten: klantenboek, dag: dag() });
+    const totaal = klein.woorden(van, 'aangemeld') + ' in totaal.' + (vol && ' E' + vol.slice(1) + '.');
     return { aantal: dicht ? null : klein.getal(n), aangemeld: klein.getal(van),
       tekst: !van ? 'Er was gisteren nog niemand aangemeld voor post van uw zaak.'
         : dicht ? 'Wij noemen geen aantal, want ' + klein.TE_WEINIG + '. De mail gaat naar wie zich aanmeldde en in de regel valt. Stand van gisteren: ' + totaal
@@ -178,6 +128,3 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag, brief 
 
 module.exports.AFMELDREGEL = AFMELDREGEL;
 module.exports.aantalDicht = aantalDicht;
-module.exports.gisteren = gisterenHuis;
-module.exports.DRAAIBOEKEN = DRAAIBOEKEN;
-module.exports.DAGEN = DAGEN;

@@ -335,3 +335,46 @@ test('10b. is er niemand om de brief aan te sturen, dan gaat de rem niet lopen',
   assert.match(keur(m, start(m, BRIEF).voorstel.id).uitgangReden, /niemand om deze mail aan te sturen/);
   assert.deepEqual([verstuurd.length, db.data.nieuwsbrieven], [0, undefined]);
 });
+
+/* NIET IEDEREEN PAST IN EEN KEER. Wie na de eerste duizend kwam viel er stil af, ook bij de
+   nieuwsbrief, terwijl de PR-kamer er vijfduizend aankan en het zegt als het er meer zijn. */
+const velen = (db, n, wie = []) => {
+  const rij = { aan: true, op: tijdzone.plusDagen(vandaag, -2) + 'T12:00:00.000Z', af: null };
+  db.data.zaakpost = { ZAAK: Object.fromEntries([...Array.from({ length: n }, (_, i) => 'Lid' + String(i).padStart(4, '0')), ...wie].map((c) => [c, { ...rij }])) };
+};
+test('11. meer aangemelden dan er in een keer passen: de telling en de uitkomst zeggen het', () => {
+  const nurture = { draaiboek: 'nurture' };
+  for (const [regel, n, weg, rest] of [[nurture, 1000, 1000], [nurture, 1500, 1000, '500'], [nurture, 1003, 1000, 'minder dan 5'],
+    [BRIEF, 1500, 1500], [BRIEF, 5000, 5000], [BRIEF, 5003, 5000, 'minder dan 5'], [BRIEF, 5200, 5000, '200']]) {
+    const { db, m, verstuurd } = wereld([], {}), wat = regel.draaiboek + ' met ' + n;
+    velen(db, n);
+    const vol = rest ? 'er passen er hooguit ' + weg + ' in een keer, dus ' + rest + ' aangemelde klanten krijgen deze mail niet' : '';
+    const tekst = 'Stand van gisteren: ' + n + ' aangemelde klanten in deze regel; ' + n + ' aangemeld in totaal.' + (vol && ' E' + vol.slice(1) + '.');
+    assert.equal(m.draaiboeken.tel('ZAAK', regel).tekst, tekst, wat);
+    const s = start(m, regel);
+    assert.deepEqual([s.aantal, s.tekst], [n, tekst], wat);
+    assert.equal(keur(m, s.voorstel.id).uitkomst, 'verstuurd via RTMAIL aan ' + weg + ' aangemelde klanten' + (vol && '; ' + vol), wat);
+    assert.equal(verstuurd[0].codenamen.length, weg, wat);
+  }
+});
+
+test('11b. is het aantal dicht, dan zegt ook deze grens niets over die ene klant', () => {
+  const anna = (aantal, laatste) => [{ codenaam: 'Anna', aantal, laatste }];
+  const zie = (klanten, regel, n, wie) => {
+    const { db, m } = wereld(klanten, {});
+    velen(db, n, wie);
+    const s = start(m, regel);
+    return [m.draaiboeken.tel('ZAAK', regel).tekst, s.tekst, keur(m, s.voorstel.id).uitkomst];
+  };
+  // Anna is een vaste klant en valt buiten nurture: met haar 1000 in de regel, zonder haar 1001
+  const nurture = { draaiboek: 'nurture' }, vast = anna(2, vandaag);
+  const met = zie(vast, nurture, 1000, ['Anna']);
+  assert.deepEqual(met, zie(vast, nurture, 1001));
+  assert.equal(met[0], DICHT + '1001 aangemeld in totaal. Er passen er hooguit 1000 in een keer.');
+  assert.match(met[2], /^verstuurd via RTMAIL aan aangemelde klanten; wij noemen geen aantal, want .*; er passen er hooguit 1000 in een keer$/, 'heel, en niet afgeknipt');
+  assert.equal(zie(vast, nurture, 1000)[0], DICHT + '1000 aangemeld in totaal.', 'past iedereen, dan staat het er niet');
+  // win-back gaat over klanten uit het eigen klantenboek: met een klant in de regel past het altijd
+  const weg = zie(anna(3, lang), { draaiboek: 'winback', dagen: 180 }, 1200, ['Anna']);
+  assert.equal(weg[0], DICHT + '1201 aangemeld in totaal.');
+  assert.equal(/in een keer/.test(weg.join()), false);
+});

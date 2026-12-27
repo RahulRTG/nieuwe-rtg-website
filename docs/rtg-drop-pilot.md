@@ -47,8 +47,16 @@ rolbeelden zijn ongewijzigd hergebruikt. Het gebruikersbeeld is visueel bekeken.
 Daarna slaagt `rtg-drop-continuity-built-browser.log` 1/1: beide werkelijk
 uitgeserveerde controllers zijn byte-voor-byte met de geminificeerde build
 vergeleken en draaien in dezelfde conflict-/toetsenbordproef. Dit kwalificeert
-nog steeds de componentfixture, niet de volledige PWA. Registerheropbouw volgt
-op de vastgelegde broncommit; de eerste rode ronde blijft bewaard.
+nog steeds de componentfixture, niet de volledige PWA. De vijftien bestaande
+registerstappen slagen daarna op broncommit `ff7780bbaa`
+(`rtg-drop-continuity-registers.log`). De 33 gerichte register-/bundel-/
+websitewaarheidtests slagen zonder skips (`rtg-drop-continuity-register-tests.log`).
+De statische vervolgcontrole (`rtg-drop-continuity-static-final.log`) meldt nog
+uitsluitend achterhaald taalbewijs. De bestaande taalbewijsronde slaagt 27/27
+en herbouwt de drie rapporten (`rtg-drop-continuity-language.log`); de gerichte
+actualiteitscontrole slaagt (`rtg-drop-continuity-language-check.log`).
+`productionReady114Languages` blijft false. Dit is geen kwalificatie van de
+nieuwe conflictteksten in alle talen. Beide rode statische rondes blijven bewaard.
 
 Dit blijft een voorwaarde bij de bestaande accountcompositie. Een expliciet
 RXP-checkpointcontract met whitelist, afzender-/doelbevestiging, zelfstandige

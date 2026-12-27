@@ -25,7 +25,7 @@ const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { DatabaseSync } = require('node:sqlite');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, wachtOpWaarde } = require('./helper');
 const { zwaarApi } = require('./zwaarpasskey');
 const { startOidcIdp } = require('./oidc-idp');
 const samlIdp = require('./saml-idp');
@@ -42,7 +42,7 @@ const api = (pad, body, token, methode) => fetch(srv.base + pad, { method: metho
   headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
   body: methode === 'GET' ? undefined : JSON.stringify(body || {}) })
   .then(async r => { const tekst = await r.text(); let j = {}; try { j = JSON.parse(tekst); } catch (e) {} return { status: r.status, body: j, tekst }; });
-const wacht = async (patroon) => { for (let i = 0; i < 60 && !patroon.test(log); i++) await new Promise(r => setTimeout(r, 50)); assert.match(log, patroon); };
+const inLog = (patroon) => wachtOpWaarde(() => patroon.test(log), { wat: patroon + ' in het logboek' });
 
 test.before(async () => {
   idp = await startOidcIdp({ map, klanten: KLANTEN });
@@ -77,7 +77,7 @@ test('1. OIDC: een zwakke sleutel geeft geen sessie, een goede wel', async () =>
     const r = await logIn(org);
     assert.equal(r.status, 401, org + ': ' + r.status + ' ' + r.naar);
     assert.ok(!/bits|curve|sleutel/i.test(r.tekst), 'de bezoeker leest niets over de inrichting: ' + r.tekst);
-    await wacht(new RegExp('sso\\.terug mislukt.*"org":"' + org + '".*' + NEE[org].source));
+    await inLog(new RegExp('sso\\.terug mislukt.*"org":"' + org + '".*' + NEE[org].source));
   }
 });
 
@@ -127,6 +127,6 @@ test('3. SAML: een te korte sleutel wordt bij het instellen geweigerd, en een ou
   const oud = await samlIn(kort.key);
   assert.equal(oud.status, 401, 'een geldige assertie onder de korte sleutel: ' + oud.tekst);
   assert.ok(!/bits|certificaat/i.test(oud.tekst));
-  await wacht(/saml\.acs geweigerd.*RSA-sleutel van 1024 bits/);
+  await inLog(/saml\.acs geweigerd.*RSA-sleutel van 1024 bits/);
   assert.match((await rij()).samlBezwaar, /RSA-sleutel van 1024 bits/, 'de eigenaar ziet in het overzicht waarom');
 });

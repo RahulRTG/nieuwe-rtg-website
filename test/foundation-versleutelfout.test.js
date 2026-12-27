@@ -29,7 +29,7 @@ const crypto = require('node:crypto');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop, stopNet, verwachtServerfout } = require('./helper');
+const { startServer, stop, stopNet, verwachtServerfout, wachtOpWaarde } = require('./helper');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-versleutelfout-'));
 const DATA = path.join(TMP, 'data'), VLAG = path.join(TMP, 'cipher-is-stuk'), STORING = path.join(TMP, 'storing.js');
@@ -62,10 +62,7 @@ function opSchijf(map = DATA) {
     return e.isDirectory() ? opSchijf(p) : fs.readFileSync(p, 'latin1');
   }).join('\n');
 }
-async function totOpSchijf(tekst) {
-  for (let i = 0; i < 200 && !opSchijf().includes(tekst); i++) await new Promise(r => setTimeout(r, 50));
-  assert.ok(opSchijf().includes(tekst), 'de server heeft na de storing weer weggeschreven');
-}
+const totOpSchijf = tekst => wachtOpWaarde(() => opSchijf().includes(tekst), { ms: 10000, wat: 'de eerste schrijfactie na de storing' });
 
 let G = {}, SCHOOL, OPPAS, kind;
 /* Elke route die encS gebruikt, met een eigen woord erin dat nergens anders staat. */

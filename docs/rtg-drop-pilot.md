@@ -27,7 +27,7 @@ van het uitgevoerde bewijs staan in `docs/rtg-drop-link-source.md`.
   `bestanden['lid:' + eigenaar].dropIntents`. De bestaande kluis is de eigenaar.
 - Alle beslissingen lopen door `bewerkCollectie('bestanden', ..., { duurzaam: true })`.
   Ook reads herlezen de autoritatieve stand. Alleen SQLite/PostgreSQL-opslag wordt
-  toegelaten. De gerichte PostgreSQL-opslagproef staat hieronder; dit is nog geen
+  toegelaten. De gerichte PostgreSQL-opslag- en HTTP/auditproeven staan hieronder; dit is nog geen
   volledige PostgreSQL-HTTP- of productiekwalificatie.
 - Geen `gedeeldMet`-grant: de ontvanger krijgt geen toegang tot de bestaande
   download-, versie- of mutatiepoorten van Bestanden.
@@ -110,7 +110,8 @@ Synchrone interne projecties (zoals de levensgraaf) lezen nog geen Drop-grants;
 waarschuwing uitsluitend na een geslaagde actuele bronlezing. Ontvangende partijen
 beheren hun eigen ontvangen overdrachten in Bestanden; Consent Center toont de
 rechten die de broneigenaar heeft aangeboden of verleend.
-Er is nog geen centraal audit/outbox-abonnement, notificatie, onbekende-afzender-
+Het bestaande PostgreSQL-handelingsspoor gaat mee met de broncommit (gerichte
+HTTP-proef hieronder). Er is nog geen Drop-outbox-abonnement, notificatie, onbekende-afzender-
 filter, apart organisatie-/tenantbeleid, back-uprevocation-reconciliatie of
 volledig feature-/releasepolicyprofiel. Geen echte data vrijgeven voordat deze
 poorten zijn aangesloten en beproefd. Het mutatieregister markeert de routes
@@ -311,3 +312,37 @@ De verse index toont een nog niet beoordeeld overlap-paar buiten Drop:
 `apps/living-world.html` en `apps/werk.html` delen de bestaande Experience-preview-
 en uitvoeringspaden. Dat bestaande eigenaarsvraagstuk blijft zichtbaar; er is
 geen norm verhoogd of eigenaarsbesluit verzonnen om de ronde groen te maken.
+
+## Gerichte PostgreSQL-HTTP-keten en atomair auditspoor
+
+`test/bestanden-drop-audit.pg.test.js` start de werkelijke server tegen een eigen
+PostgreSQL-database en gebruikt de bestaande ledenregistratie, Bestanden-upload,
+Link-code-uitgifte en resolver. De geadresseerde ziet uitsluitend inspectie;
+lezen blijft geweigerd totdat het voorstel afzonderlijk is geaccepteerd. Dezelfde
+Link-herhaling levert na acceptatie geen oude aanbodkaart.
+
+De bestaande request-commitpoort schrijft al een regel `vastgelegd` in
+`handelingLog` met de broncollectie. Deze koppeling is hergebruikt, niet vervangen.
+Een tijdelijke database-trigger weigert uitsluitend schrijfacties naar het
+bestaande auditspoor. Acceptatie en intrekking geven dan 503 en de volledige
+bronintent blijft gelijk aan de vooraf gelezen toestand. Na herstel slaagt dezelfde
+opdracht met bronmutatie en auditspoor. Het ontvangstbewijs blijft na intrekking
+bewaard en lezen geeft 410.
+
+De derde deelproef gebruikt het werkelijke Consent Center via HTTP: lezen van de
+Drop-bron, geweigerde relatiesluiting bij auditstoring, herstel en sluiting, daarna
+een nieuw voorstel en herhaling van de oude sluitopdracht. Het nieuwe voorstel
+blijft DRAFT en wordt niet ingetrokken. Ook deze broncommits hebben het bestaande
+handelingsspoor.
+
+Laatste ronde: 4/4 Node-tests (hoofdtest plus drie deelproeven), 0 gefaald en 0
+overgeslagen, Node 26.15.0 / PostgreSQL 16.16. Log buiten de checkout:
+`rtg-drop-pg-link-consent-audit.log`. De eerste uitvoering had geslaagde
+inhoudelijke controles maar faalde op een ongebruikte verwachte-foutregistratie
+in de testhulp; die onjuiste verwachting is verwijderd, de strenge foutcontrole
+zelf is ongewijzigd. De nieuwe proef staat in de verplichte PostgreSQL-testlijst.
+
+Dit is een enkele echte HTTP-instance met synthetische accounts, geen bewijs
+voor een volledige HTTP-cluster, E2EE, fysieke browsermatrix, backupherstel,
+tenantfederatie of productie. Outbox/notificatie en de overige beleids- en
+levenscycluspoorten blijven open.

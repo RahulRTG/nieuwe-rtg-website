@@ -138,3 +138,8 @@ herkomst en volledige routedekking blijven open.
 De opvolgende PostgreSQL-opslagproef en duurzaamheidsreparatie staan in
 `docs/rtg-drop-pilot.md` onder PostgreSQL-opslag. Dit sluit alleen die gerichte
 opslagproef; overige kwalificatiepoorten blijven open.
+
+De daaropvolgende echte PostgreSQL-HTTP-proef omvat ook Link-uitgifte/inspectie
+en Consent Center, inclusief rollback bij een geweigerde auditschrijving.
+Zie de gerichte PostgreSQL-HTTP-keten in `docs/rtg-drop-pilot.md`; dit is geen
+volledige cluster- of releasekwalificatie.

@@ -105,7 +105,7 @@ test('werkruimteconflict en bevestigd checkpoint volgen de bestaande lokale eige
     const draft = await action(b.page, 'Opgeslagen indeling voorbereiden', '/continuity/prepare');
     assert.equal(draft.checkpoint.composition.active, 'travel');
     assert.match(await b.page.locator('#bank').innerText(), /Aangeboden indeling:.*Actief: Reizen/s);
-    await b.page.getByRole('button', { name: 'Paneel sluiten — aanbod blijft bestaan', exact: true }).click();
+    await b.page.getByRole('button', { name: 'Paneel sluiten (aanbod blijft bestaan)', exact: true }).click();
     await b.page.getByRole('button', { name: 'Werkruimte overdragen', exact: true }).click();
     await action(b.page, 'Aanbod opnieuw bekijken', '/continuity/prepare');
     const offered = await action(b.page, 'Dit aanbod bevestigen', '/continuity/offer');

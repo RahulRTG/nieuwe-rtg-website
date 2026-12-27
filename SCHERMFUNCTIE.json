@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-27",
-    "commit": "a9ce5a6518"
+    "commit": "eadcfe601b"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-27",
-      "commit": "a9ce5a6518",
+      "commit": "eadcfe601b",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -1459,8 +1459,10 @@
           "public/shared/interface/workspace-continuity.js",
           "public/shared/interface/workspace-directory.js",
           "public/shared/interface/workspace-drop-flow.js",
+          "public/shared/interface/workspace-drop-panel.js",
           "public/shared/interface/workspace-drop-receiver.js",
           "public/shared/interface/workspace-drop-schema.js",
+          "public/shared/interface/workspace-drop-view.js",
           "public/shared/interface/workspace-empty.js",
           "public/shared/interface/workspace-experience.js",
           "public/shared/interface/workspace-intents.js",
@@ -1469,6 +1471,7 @@
           "public/shared/interface/workspace-navigation.js",
           "public/shared/interface/workspace-orchestrator.js",
           "public/shared/interface/workspace-policy.js",
+          "public/shared/interface/workspace-recovery.js",
           "public/shared/interface/workspace-registries.js",
           "public/shared/interface/workspace-runtime.js",
           "public/shared/interface/workspace-session.js",

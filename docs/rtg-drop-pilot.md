@@ -58,6 +58,16 @@ open als gesloten beschikbaarheidsmelding en no-store op de accountpoort
 (`rtg-drop-workspace-panel-availability.log`). Rondes overlappen en worden
 niet opgeteld.
 
+De eerste statische ronde faalde op twee bestanden met verboden typografische
+streepjes en op de achterlopende bundelindex
+(`rtg-drop-workspace-panel-static.log`). De teksten en index zijn hersteld.
+De benodigde werkruimtescripts zijn opgenomen in de bestaande PWA-schil;
+API-antwoorden en checkpoints worden daar niet gecachet. De volgende build
+`efa4e6cb` slaagt opnieuw met 977 scripts, gevolgd door 1/1 gebouwde
+paneelbrowserproef en 27/27 taalproeven
+(`rtg-drop-workspace-panel-build-final.log`). Dit is geen volledige
+geïnstalleerde PWA- of offlinekwalificatie. Bron van het paneel: `eadcfe601b`.
+
 De remote preflight op basis `1637ff5034` (run 52069946782, mergecandidate
 `906027ca5f1ee50d5305bcd70d12d72f0295d3a1`) slaagt voor de 18
 broncontroles en faalt op vier registertoetsen: financiële herkomst,

@@ -36,7 +36,7 @@
       ['revoke', 'Overdracht intrekken'], ['restart', 'Nieuwe overdracht']].forEach(function (r) {
       buttons[r[0]] = button(r[1], actions[r[0]], panel);
     });
-    var close = button('Paneel sluiten — aanbod blijft bestaan', actions.close, panel);
+    var close = button('Paneel sluiten (aanbod blijft bestaan)', actions.close, panel);
     function describe(c) {
       if (!c) return '';
       function name(id) { var m = runtime.manifests().find(function (x) { return x.id === id; }); return m ? m.title : id || 'geen'; }
@@ -52,7 +52,7 @@
         sessionLabel.textContent = 'Deze inlog: ' + r.huidige + '. Kies op de bron de inlog die op de ontvanger staat.';
         target.replaceChildren();
         (r.sessies || []).filter(function (x) { return x.sid !== r.huidige && /^[A-Za-z0-9_-]{12}$/.test(x.sid); }).slice(0, 100)
-          .forEach(function (x) { var opt = el('option', (x.toestelNaam || 'Eigen inlog') + ' — ' + x.sid, target); opt.value = x.sid; });
+          .forEach(function (x) { var opt = el('option', (x.toestelNaam || 'Eigen inlog') + ': ' + x.sid, target); opt.value = x.sid; });
         if (!target.options.length) { var opt = el('option', 'Geen andere eigen inlog beschikbaar', target); opt.value = ''; }
       },
       message: function (text) { message.textContent = text; },

@@ -1,6 +1,6 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
 /* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-fe43a8c6';
+const CACHE = 'rtg-app-29b0958f';
 const SHELL = [
   '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
   '/shared/edge/communication.js',
@@ -8,6 +8,16 @@ const SHELL = [
   '/images/brand/edge-painted-20261114/texture.jpg',
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
+  '/shared/interface/workspace-directory.js',
+  '/shared/interface/workspace-drop-schema.js',
+  '/shared/interface/workspace-drop-flow.js',
+  '/shared/interface/workspace-drop-receiver.js',
+  '/shared/interface/workspace-drop-view.js',
+  '/shared/interface/workspace-drop-panel.js',
+  '/shared/interface/workspace-recovery.js',
+  '/shared/interface/workspace-continuity.js',
+  '/shared/interface/workspace-composer.js',
+
   '/shared/interface/workspace-registries.js',
   '/shared/interface/workspace-session.js',
   '/shared/experience-intent.js',

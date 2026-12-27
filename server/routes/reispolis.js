@@ -10,7 +10,7 @@ module.exports = (kern) => {
   const zaak = werk => (req, res) => (!db.capsVan(req.supplier).includes('polis') ? res.status(403).json({ error: 'Deze zaak is geen verzekeraar.' })
     : veilig(res, () => werk(req.supplier.code, req.body || {}, req.actor && req.actor.name)));
 
-  app.post('/api/member/reisoverzicht', auth, lid(sess => kern.reisoverzicht(sess)));
+  app.post('/api/member/reisoverzicht', auth, lid(sess => reispolis.reizen(sess)));
   app.post('/api/member/reispolis', auth, lid(sess => reispolis.mijn(sess.key)));
   app.post('/api/member/reispolis/koppel', auth, lid((sess, b) => reispolis.koppel(sess.key, b)));
   app.post('/api/member/reispolis/vraag', auth, lid((sess, b) => reispolis.vraag(sess, b)));

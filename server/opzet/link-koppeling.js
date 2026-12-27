@@ -51,8 +51,8 @@ module.exports = (kern, grens) => {
      meekrijgt (zie de kop van kern/pay/kasinnen.js). */
   kern.linkHandeling(require('../kern/bestanden-drop-link')({ drop: kern.bestanden.drop }));
   const continuity = require('../kern/workspace-continuity-service')({ accounts: kern.accounts, sessieregister: kern.sessieregister });
-  kern.workspaceContinuityInspect = (context, reference) => continuity.execute(context, 'inspect', reference);
+  const workspaceContinuityInspect = (context, reference) => continuity.execute(context, 'inspect', reference);
   kern.linkHandeling(require('../kern/workspace-continuity-link')());
   kern.kasInnen = require('../kern/pay/kasinnen')(kern);
-  require('../routes/link')(grens('link'));
+  require('../routes/link')(grens('link'), { workspaceContinuityInspect });
 };

@@ -13,8 +13,8 @@
    waarom iets niet besteld kan worden. */
 'use strict';
 
-module.exports = (kern) => {
-  const { app, gastInstap, schoon, findSupplier, beleid, sessie, orderlaag, gastAuth, stuur,
+module.exports = (kern, gastInstap) => {
+  const { app, schoon, findSupplier, beleid, sessie, orderlaag, gastAuth, stuur,
     tooManyTries, noteFailedTry, naad } = kern;
   /* Het doorgeefluik naar de hotellaag komt uit routes/gast.js en leest de
      ECHTE kern op het moment van aanroepen; de folio-laag wordt later gemount. */

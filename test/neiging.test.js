@@ -288,3 +288,18 @@ test('opnieuw beginnen haalt de vragen terug en raakt geen enkele neiging aan', 
   assert.equal(r.klaar, false, 'er hoort weer een vraag te komen');
   assert.equal(h.laag.neiging.geheugen('k').neigingen.length, 1, 'opnieuw mag niets wissen');
 });
+
+test('de neigingsmeter: een ander begrip met hetzelfde woord telt niet, een echte voorkeur ernaast wel', () => {
+  const N = require('../scripts/neigingvorm');
+  const { vormen } = require('../scripts/objectmodel').lees();
+  for (const [sleutel, reden] of N.ANDER_BEGRIP) {
+    const [module, veld] = sleutel.split('::');
+    assert.ok(vormen.some(v => v.module === module && v.velden.includes(veld)), sleutel + ' bestaat niet meer; haal de vrijstelling weg');
+    assert.ok(reden.length > 20, sleutel + ' heeft een reden nodig');
+  }
+  const module = 'server/kern/vakwerk/pro.js';
+  const telt = velden => N.voorkeurslaag([{ module, velden }]).metAffiniteit;
+  assert.equal(telt(['id', 'wens', 'prijs']), 0, 'de uitvoerdatum is geen voorkeur');
+  assert.equal(telt(['id', 'wens', 'interesses']), 1, 'een echte voorkeur in hetzelfde bestand blijft tellen');
+  assert.equal(N.voorkeurslaag([{ module: 'server/kern/elders.js', velden: ['id', 'wens'] }]).metAffiniteit, 1, 'de vrijstelling geldt alleen voor haar eigen bestand');
+});

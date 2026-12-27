@@ -20,9 +20,9 @@
    geldige sessie is het 401 -- kern/link/wie.js doet die controle op het token
    zelf en niet op de vorm van de kop. Een lid gaat daarna door de bestaande
    ledenpoort, zodat een domeininspectie de actuele bevoegdheid kan herlezen. */
-module.exports = (kern) => {
+module.exports = (kern, { workspaceContinuityInspect } = {}) => {
   const { app, express, auth, geenGast, liveCodename, supplierAuth, resolveSession, sessionFor,
-          linkLos, linkKoppelingen, linkWieId, linkCapMaak, linkCapAanvaard, linkCapTrek, workspaceContinuityInspect } = kern;
+          linkLos, linkKoppelingen, linkWieId, linkCapMaak, linkCapAanvaard, linkCapTrek } = kern;
   const wieScant = require('../kern/link/wie')({ sessionFor, resolveSession });
   const continuityContext = req => require('../lib/workspace-continuity-link-context')(req, workspaceContinuityInspect);
 

@@ -59,7 +59,7 @@ module.exports = (kern) => {
     const gevonden = sessie.herken(sleutel, { betaalbewijs });
     if (!gevonden) return res.status(401).json({
       error: 'Deze tafelsessie is niet meer geldig. Scan de QR op tafel opnieuw.', code: 'sessie-weg' });
-    const { rekening, deelnemer, zaakcode } = gevonden;
+    const rekening = gevonden.rekening, deelnemer = gevonden.deelnemer, zaakcode = gevonden.zaakcode;
     if (deelnemer.account && !req.gastAccount)
       return res.status(401).json({ error: 'Log in met het account dat aanschoof.', code: 'account-nodig' });
     if (deelnemer.account && deelnemer.account !== naad.handleVan(req.session))
@@ -131,8 +131,8 @@ module.exports = (kern) => {
   const polslaag = require('../kern/horeca/pols')({ save, schoon, horeca });
 
   const ctx = Object.assign({}, kern, { horeca, beleid, sessie, orderlaag, afrekenlaag,
-    buitenshuis, bezorglaag, foodcourtlaag, polslaag, naad, verzoeklaag, gastInstap, gastAuth, stuur, folioBoek, folioVan });
-  require('./gast/tafel')(ctx);     // de QR, aanschuiven, de kaart en het beleid
+    buitenshuis, bezorglaag, foodcourtlaag, polslaag, naad, verzoeklaag, gastAuth, stuur, folioBoek, folioVan });
+  require('./gast/tafel')(ctx, gastInstap);     // de QR, aanschuiven, de kaart en het beleid
   require('./gast/bestellen')(ctx); // bestellen, de rekening lezen, waarom-vragen
   require('./gast/afrekenen')(ctx); // verdelen, fooi, betalen
   require('./gast/bezorgen')(ctx);  // bezorgen en afhalen vanaf de ledenapp

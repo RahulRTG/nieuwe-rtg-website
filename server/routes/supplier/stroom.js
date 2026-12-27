@@ -33,7 +33,7 @@ app.get('/api/supplier/stream', async (req, res) => {
   if (!sess) return res.status(401).end();
   res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache, no-transform', 'Connection': 'keep-alive' });
   res.write('retry: 3000\n\n');
-  const { actor } = sess;
+  const actor = sess.actor;
   const zaak = String(sess.code).toUpperCase(), plek = actor.staffId,
     lid = actor.lid, lidKey = actor.lidKey;
   const client = { sup: sess.code, staffId: plek, manager: actor.manager, res,

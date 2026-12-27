@@ -54,13 +54,13 @@ module.exports = (kern) => {
   app.post('/api/toestemming/relatie/gevolgen', auth, run(req =>
     gevolgenVan(req.session.key, String((req.body || {}).partij || ''), context(req))));
   app.post('/api/toestemming/relatie/sluit', auth, mutatieOntvangst, run(req => {
-    const body = req.body || {}, ctx = context(req);
+    const body = req.body || {}, opdracht = context(req);
     const keys = [req.get('Idempotency-Key'), body.idem, body.idempotentieSleutel, body.idempotencyKey].filter(x => x !== undefined);
     const invalid = Object.keys(body).some(k => !['partij', 'idem', 'idempotentieSleutel', 'idempotencyKey'].includes(k)) ||
       keys.some(k => typeof k !== 'string' || !/^[a-zA-Z0-9_-]{16,100}$/.test(k)) ||
       new Set(keys).size > 1 || typeof body.partij !== 'string';
-    if (invalid) ctx.operationError = { status: 400, error: 'De sluitopdracht bevat ongeldige of tegenstrijdige invoer.' };
-    else ctx.operationId = keys[0];
-    return relatieSluit(req.session.key, String(body.partij || ''), ctx);
+    if (invalid) opdracht.operationError = { status: 400, error: 'De sluitopdracht bevat ongeldige of tegenstrijdige invoer.' };
+    else opdracht.operationId = keys[0];
+    return relatieSluit(req.session.key, String(body.partij || ''), opdracht);
   }));
 };

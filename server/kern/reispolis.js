@@ -107,6 +107,8 @@ function maakReispolis({ kern, db, bewerkCollectie, crypto, schoon, keyVanCodena
 
   const { overzicht, nodigUit, antwoord } = require('./reispolis-zaak')({ kern, schoon, keyVanCodenaam, meldLid: (key, title, body) => meld(notify, key, title, body, 'orders'), DELEN, id, nu, isDag, inEenStap, alle, naam, standVan, vraagBeeld, nieuwste, anders, kostenNu });
   const koppelingen = key => lees(key).polissen.filter(p => p.status === 'gekoppeld').map(p => ({ id: p.id, code: p.code, naam: naam(p.code), tot: p.tot }));
-  return { reispolis: { mijn, koppel, vraag, voorReis, koos, koppelingen, overzicht, nodigUit, antwoord } };
+  /* Het reisoverzicht hangt voor de route aan dezelfde deur: een domein, een ingang. */
+  const reizen = sess => kern.reisoverzicht(sess);
+  return { reispolis: { reizen, mijn, koppel, vraag, voorReis, koos, koppelingen, overzicht, nodigUit, antwoord } };
 }
 module.exports = { maakReispolis, verdeel };

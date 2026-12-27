@@ -17,7 +17,7 @@ async function laadBalie() {
     if (beurt !== LAATST) return; // er is al een latere lijst gevraagd
     const cursor = waarUTypt();
     BALIE = new Map(d.voorstellen.map((v) => [v.id, v]));
-    d.voorstellen.forEach(uwTekstGaatVoor);
+    d.voorstellen.forEach(uwWerkBlijft);
     MAAT = d.lengtes || {}; PLANBAAR = d.planbaar || []; ZELF = d.zelf || [];
     for (const id of [...WERK.keys(), ...UITSLAG.keys()]) if (!BALIE.has(id)) { WERK.delete(id); UITSLAG.delete(id); }
     toonOchtend(d.ochtend); toonStart(d.start);
@@ -58,7 +58,8 @@ async function handel(blok, doe) {
   $('#balieUitslag').textContent = '';
   NET.add(v.id);
   let zin = '', opKaart = true;
-  try { [zin, opKaart] = await doe(v); } catch (e) { zin = zinVan(e.message); }
+  /* Weigerde de server, dan kan ook de lijst met beelden verouderd zijn. */
+  try { [zin, opKaart] = await doe(v); } catch (e) { zin = zinVan(e.message); if (e.status) await laadBeelden(); }
   if (opKaart) UITSLAG.set(v.id, zin); else UITSLAG.delete(v.id);
   BEZIG.delete(v.id);
   await laadBalie();
@@ -73,7 +74,7 @@ const naarKaart = (id) => { const k = document.getElementById('v' + id); if (k) 
 async function bewaar(v) {
   const tekst = tekstVan(v), moment = momentVan(v), b = { id: v.id, actie: 'aanpassen', versie: versieVan(v), concept: tekst };
   if (beeldAnders(v)) b.beeld = beeldVan(v) ? { src: beeldVan(v) } : null;
-  if (PLANBAAR.includes(v.uitgang)) b.moment = moment;
+  if (moment !== (v.moment || null)) b.moment = moment; // ongewijzigd blijft het moment dat er stond
   const nu = (await api(BESLIS, b)).voorstel;
   WERK.delete(v.id);
   return { nu, zin: nu.concept === tekst.trim() ? '' : 'Bewaard, maar anders dan u het typte: ' + (v.soort === 'factuur' ? 'het totaal is nagerekend.' : 'sommige tekens zijn weggelaten.') };
@@ -85,9 +86,12 @@ const DOE = {
     return [(await bewaar(v)).zin || 'De aanpassing is bewaard. Er is nog niets naar buiten.', true];
   },
   async goedkeuren(v) {
-    const moment = momentVan(v), b = anders(v) ? await bewaar(v) : { nu: v, zin: '' };
+    /* Leeg is meteen als u het zelf leeg maakte. Raakte u het veld niet aan, dan houdt de server
+       het moment dat er staat; een collega kan dat net gekozen hebben. */
+    const moment = momentVan(v), mee = PLANBAAR.includes(v.uitgang) && (moment || gekozenMoment(v) !== undefined) ? { moment } : {};
+    const b = anders(v) ? await bewaar(v) : { nu: v, zin: '' };
     if (b.zin) return [b.zin + ' Er is nog niets naar buiten: lees het na en keur het dan goed.', true];
-    const n = (await api(BESLIS, { id: v.id, actie: 'goedkeuren', versie: versieVan(b.nu), ...(PLANBAAR.includes(v.uitgang) ? { moment } : {}) })).voorstel;
+    const n = (await api(BESLIS, { id: v.id, actie: 'goedkeuren', versie: versieVan(b.nu), ...mee })).voorstel;
     WERK.delete(v.id);
     return [n.status === 'wacht' ? 'Niet uitgevoerd. ' + zinVan(n.uitgangReden) + ' Het voorstel wacht weer op u.'
       : n.uitgevoerd || n.gepland ? 'Goedgekeurd. ' + zinVan(n.uitkomst) : 'Goedgekeurd. Kopieer de tekst en ' + (n.uitgang === 'extern' ? 'plaats' : 'verstuur') + ' hem zelf.', false];
@@ -103,14 +107,17 @@ const DOE = {
   },
   async hergebruik(v) {
     const r = await api('/api/supplier/marketing/hergebruik', { id: v.id }), n = r.voorstellen.length;
+    const waar = (o) => ' ' + (UITGANG[o.uitgang] || o.uitgang).split(' (')[0] + (o.formaat ? ', ' + o.formaat.split(',')[0] : '');
     return [n + (n === 1 ? ' nieuw voorstel ligt' : ' nieuwe voorstellen liggen') + ' op de balie; er is nog niets verstuurd.' +
-      r.overgeslagen.map((o) => ' ' + (UITGANG[o.uitgang] || o.uitgang) + ' overgeslagen: ' + zinVan(o.reden)).join(''), false];
+      r.overgeslagen.map((o) => waar(o) + ' overgeslagen: ' + zinVan(o.reden)).join('') +
+      (r.letOp || []).map((o) => waar(o) + ': ' + zinVan(o.reden)).join(''), false];
   }
 };
 function beslis(blok, actie) {
   const m = blok.querySelector('.moment');
   /* Een half ingevuld moment leest de browser als leeg, en leeg is meteen. */
   const half = !!m && m.validity.badInput && ['goedkeuren', 'aanpassen'].includes(actie);
+  leesMoment(blok); // wat er in het veld staat, gaat mee
   return half ? handel(blok, async () => ['Het moment was niet compleet. Er is niets gedaan: vul datum en tijd in, of laat het veld leeg.', true]) : handel(blok, DOE[actie]);
 }
 
@@ -142,14 +149,8 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (k.dataset.kopieer !== undefined) kopieer(blok);
   });
   /* Wat u typt of kiest blijft staan tot u besluit, ook als de lijst intussen ververst. */
-  balie.addEventListener('input', (ev) => {
-    const veld = ['concept', 'moment', 'beeld'].find((n) => ev.target.classList.contains(n)), blok = ev.target.closest('[data-voorstel]');
-    const v = veld && blok && BALIE.get(blok.dataset.voorstel);
-    if (!v) return;
-    WERK.set(v.id, { ...werkVan(v), oud: restVan(v), versie: versieVan(v), [veld]: ev.target.value });
-    blok.querySelector('.teller').textContent = teller(v);
-    if (veld === 'beeld') blok.querySelector('.ds-veldbeeld').outerHTML = voorbeeld(ev.target.value);
-  });
+  balie.addEventListener('input', bijhouden);
+  balie.addEventListener('keyup', (ev) => { if (ev.target.classList.contains('moment')) bijhouden(ev); });
   balie.addEventListener('toggle', (ev) => {
     if (ev.target.id !== 'balieOud' || TOON_OUD === ev.target.open) return;
     TOON_OUD = ev.target.open;

@@ -328,6 +328,279 @@ test('de balie: wat u ziet is wat u goedkeurt, en wat niet lukt blijft wachten',
   } finally { await ctx.close(); }
 });
 
+/* Een Salon-voorstel op de balie, met zijn kaart, en een collega die er intussen iets aan doet. */
+async function salonKaart(page, tekst) {
+  await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled && /wacht/.test(document.querySelector('#balieStand').textContent));
+  await eigenTekst(page, 'salon', tekst);
+  const nu = async () => (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen.find((v) => v.id === id);
+  const id = (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen.find((v) => v.concept === tekst).id;
+  const kaart = page.locator('[data-voorstel="' + id + '"]');
+  await kaart.locator('.beeld').waitFor(); // de lijst ververst na het bewaren
+  const collega = async (b) => assert.equal((await post('/api/supplier/marketing/balie/beslis', { id, actie: 'aanpassen', versie: (await nu()).versie, ...b }, buur)).status, 200);
+  const keur = () => kaart.getByRole('button', { name: 'Goedkeuren' }).click();
+  return { id, kaart, nu, collega, keur };
+}
+const opDeSalon = async () => (await post('/api/supplier/salon/stats', {}, buur)).body.posts || 0;
+
+test('een collega wijzigde de tekst: uw moment en beeld blijven staan, en wat voor later was gaat niet meteen naar buiten', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820), voor = await opDeSalon(), moment = morgen();
+  try {
+    const { kaart, nu, collega, keur } = await salonKaart(page, 'De kelder gaat open.');
+    const beeld = (await kaart.locator('.beeld option').evaluateAll((o) => o.map((x) => x.value).filter(Boolean))).pop();
+    await kaart.locator('.concept').fill('Mijn versie van de kelder.');
+    await kaart.locator('.moment').fill(moment);
+    await kaart.locator('.beeld').selectOption(beeld);
+    await collega({ concept: 'De kelder gaat vrijdag open.' });
+    await keur();
+    await uitslag(page, /intussen gewijzigd/);
+    assert.equal(await kaart.locator('.concept').inputValue(), 'De kelder gaat vrijdag open.');
+    assert.equal(await kaart.locator('.moment').inputValue(), moment);
+    assert.equal(await kaart.locator('.beeld').inputValue(), beeld);
+    assert.match(await kaart.textContent(), /Uw keuze voor het moment en het beeld is blijven staan bij de nieuwe tekst\./);
+    assert.match(await kaart.textContent(), /niet bewaard: Mijn versie van de kelder\./);
+    /* Kiest u zelf iets anders, dan gaat de zin alleen nog over de rest. */
+    await kaart.locator('.beeld').selectOption('');
+    assert.match(await kaart.textContent(), /Uw keuze voor het moment is blijven staan bij de nieuwe tekst\./);
+    await kaart.locator('.beeld').selectOption(beeld);
+    await keur();
+    await uitslag(page, /Goedgekeurd/);
+    const v = await nu();
+    assert.deepEqual([v.concept, v.beeld.src, v.gepland.stand, new Date(v.gepland.op).getTime()], ['De kelder gaat vrijdag open.', beeld, 'gepland', new Date(moment).getTime()]);
+    assert.equal(await opDeSalon(), voor, 'er staat nog niets op De Salon');
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+    await kaart.getByRole('button', { name: 'Afwijzen' }).click();
+    await uitslag(page, /Afgewezen/);
+    assert.deepEqual(fouten.filter((f) => !/409/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('een leeggemaakt moment geldt voor het moment dat er stond; koos een collega een ander, dan staat dat er', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820), voor = await opDeSalon(), moment = morgen();
+  try {
+    const { kaart, nu, collega, keur } = await salonKaart(page, 'De zolder gaat open.');
+    await kaart.locator('.moment').fill(moment);
+    await kaart.getByRole('button', { name: 'Aanpassing bewaren' }).click();
+    await uitslag(page, /aanpassing is bewaard/);
+    await kaart.locator('.moment').fill('');
+    /* Alleen de tekst is anders: leeg blijft leeg, en de kaart zegt wat dat betekent. */
+    await collega({ concept: 'De zolder gaat vrijdag open.' });
+    await keur();
+    await uitslag(page, /intussen gewijzigd/);
+    assert.equal(await kaart.locator('.moment').inputValue(), '');
+    assert.match(await kaart.textContent(), /Uw keuze voor het moment is blijven staan bij de nieuwe tekst\. Het moment is leeg: goedkeuren plaatst meteen\./);
+    /* Een ander moment van een collega is voor later; dat plaatst u niet ongezien meteen. */
+    const later = moment.slice(0, 11) + '10:45';
+    await collega({ concept: 'De zolder gaat zaterdag open.', moment: new Date(later).toISOString() });
+    await keur();
+    await uitslag(page, /intussen gewijzigd/);
+    assert.equal(await kaart.locator('.moment').inputValue(), later);
+    assert.match(await kaart.textContent(), /Intussen is er een ander moment gekozen; dat staat nu in het veld\./);
+    await keur();
+    await uitslag(page, /Goedgekeurd/);
+    const v = await nu();
+    assert.deepEqual([v.gepland.stand, new Date(v.gepland.op).getTime()], ['gepland', new Date(later).getTime()]);
+    assert.equal(await opDeSalon(), voor);
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+    await kaart.getByRole('button', { name: 'Afwijzen' }).click();
+    await uitslag(page, /Afgewezen/);
+    assert.deepEqual(fouten.filter((f) => !/409/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('koos een collega intussen alleen een moment, dan gaat goedkeuren met een onaangeraakt veld niet meteen naar buiten', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820), voor = await opDeSalon(), moment = morgen();
+  try {
+    const { kaart, nu, collega, keur } = await salonKaart(page, 'De orangerie gaat open.');
+    /* De tekst is dezelfde, dus de versie ook: dit scherm weet nog van niets. */
+    await collega({ concept: 'De orangerie gaat open.', moment: new Date(moment).toISOString() });
+    assert.equal(await kaart.locator('.moment').inputValue(), '');
+    await keur();
+    await uitslag(page, /Goedgekeurd\. Ingepland op De Salon voor/);
+    assert.equal(new Date((await nu()).gepland.op).getTime(), new Date(moment).getTime());
+    assert.equal(await opDeSalon(), voor);
+    /* Ook als u de tekst zelf nog wijzigde. */
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+    await collega({ concept: 'De orangerie gaat open.', moment: null });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await kaart.locator('.moment').waitFor();
+    await kaart.locator('.concept').fill('De orangerie gaat vrijdag open.');
+    await collega({ concept: 'De orangerie gaat open.', moment: new Date(moment).toISOString() });
+    await keur();
+    await uitslag(page, /Goedgekeurd\. Ingepland op De Salon voor/);
+    assert.deepEqual([(await nu()).concept, new Date((await nu()).gepland.op).getTime()], ['De orangerie gaat vrijdag open.', new Date(moment).getTime()]);
+    assert.equal(await opDeSalon(), voor);
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+    await kaart.getByRole('button', { name: 'Afwijzen' }).click();
+    await uitslag(page, /Afgewezen/);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('mag het gekozen beeld intussen niet meer, dan zegt de kaart dat en gaat er niets naar buiten', { skip }, async () => {
+  /* Een lijst van daarnet: het eerste beeld is er bij het laden nog, daarna niet meer. */
+  let keer = 0;
+  const { ctx, page, fouten } = await open(buur, 820, (p) => p.route('**/api/supplier/marketing/beeld', async (r) => {
+    const antwoord = await r.fetch(), d = await antwoord.json();
+    if (!keer++) d.beelden.unshift({ src: '/media/net-weggehaald.jpg', naam: null, bron: 'eigen' });
+    await r.fulfill({ response: antwoord, json: d });
+  }));
+  const voor = await opDeSalon();
+  try {
+    const { kaart, nu, collega, keur } = await salonKaart(page, 'De tuin gaat open.');
+    await kaart.locator('.beeld').selectOption('/media/net-weggehaald.jpg');
+    await collega({ concept: 'De tuin gaat vrijdag open.' });
+    await keur();
+    await uitslag(page, /intussen gewijzigd/);
+    assert.equal(await kaart.locator('.beeld').inputValue(), '/media/net-weggehaald.jpg');
+    assert.match(await kaart.textContent(), /Uw keuze voor het beeld is blijven staan bij de nieuwe tekst\. Dat beeld mag niet meer; kies een ander\./);
+    await keur();
+    await uitslag(page, /Dit beeld mag uw zaak niet gebruiken/);
+    assert.equal((await nu()).status, 'wacht');
+    assert.equal(await opDeSalon(), voor);
+    await kaart.getByRole('button', { name: 'Afwijzen' }).click();
+    await uitslag(page, /Afgewezen/);
+    assert.deepEqual(fouten.filter((f) => !/409|400|404/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('een moment dat verstrijkt terwijl de balie openstaat, wordt nooit stil "meteen"', { skip }, async () => {
+  /* De klok van de browser kan vooruit; die van de server loopt gewoon door. */
+  const { ctx, page, fouten } = await open(buur, 820, (p) => p.clock.install());
+  const voor = await opDeSalon(), verzoeken = [];
+  page.on('request', (q) => { if (q.url().endsWith('/balie/beslis')) verzoeken.push(q.postDataJSON()); });
+  const plaatselijk = (iso) => { const d = new Date(iso); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
+  try {
+    const { kaart, nu, collega, keur } = await salonKaart(page, 'De wijnkelder gaat open.');
+    const over = new Date(Date.now() + 10 * 60000).toISOString();
+    await collega({ concept: 'De wijnkelder gaat open.', moment: over });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await kaart.locator('.moment').waitFor();
+    assert.equal(await kaart.locator('.moment').inputValue(), plaatselijk(over));
+
+    /* Een kwartier later staat het er nog. Tekst bewaren raakt het moment niet. */
+    await page.clock.fastForward(15 * 60000);
+    await kaart.locator('.concept').fill('De wijnkelder gaat vrijdag open.');
+    await kaart.getByRole('button', { name: 'Aanpassing bewaren' }).click();
+    await uitslag(page, /aanpassing is bewaard/);
+    assert.equal(verzoeken[0].moment, undefined, 'een moment dat u niet wijzigde gaat niet mee');
+    assert.equal((await nu()).moment, over);
+    assert.equal(await kaart.locator('.moment').inputValue(), plaatselijk(over));
+    assert.match(await kaart.textContent(), /Dit moment is al voorbij\. Kies een later moment, of maak het veld leeg om meteen te plaatsen\./);
+
+    /* Goedkeuren stuurt wat er staat. Voor de server ligt het nog voor ons, dus plant hij; meteen is het nooit. */
+    await keur();
+    await uitslag(page, /Goedgekeurd/);
+    assert.equal(verzoeken[1].moment, over, 'wat er in het veld staat');
+    assert.equal((await nu()).gepland.stand, 'gepland');
+    assert.equal(await opDeSalon(), voor);
+    await kaart.getByRole('button', { name: 'Terug naar de wachtrij' }).click();
+    await uitslag(page, /niet meer in de planning/);
+
+    /* Is het voor de server ook voorbij, dan weigert hij en kiest u zelf. */
+    await kaart.locator('.moment').fill('2026-01-02T10:00');
+    assert.match(await kaart.locator('.keuzezin').textContent(), /al voorbij/, 'het staat er al voordat u klikt');
+    await keur();
+    await uitslag(page, /Dit moment is al voorbij\. Kies een later moment, of laat het leeg om nu te plaatsen\./);
+    assert.equal(await kaart.locator('.moment').inputValue(), '2026-01-02T10:00');
+    assert.equal((await nu()).status, 'wacht');
+    assert.equal(await opDeSalon(), voor);
+
+    /* Een half gewist moment is geen leeg moment, ook niet als de lijst intussen ververst. */
+    await kaart.locator('.moment').fill('2026-01-02T10:00');
+    await kaart.locator('.moment').press('Delete');
+    assert.equal(await kaart.locator('.moment').evaluate((k) => k.value + '|' + k.validity.badInput), '|true');
+    await page.evaluate(() => laadBalie());
+    assert.equal(await kaart.locator('.moment').inputValue(), '2026-01-02T10:00');
+
+    /* Leeg is meteen, en dat is uw eigen keuze; ook als u het stukje voor stukje wist. */
+    await kaart.locator('.moment').focus();
+    for (let i = 0; i < 6; i++) { await page.keyboard.press('Delete'); await page.keyboard.press('ArrowRight'); }
+    assert.equal(await kaart.locator('.moment').evaluate((k) => k.value + '|' + k.validity.badInput), '|false');
+    assert.equal(await kaart.locator('.keuzezin').textContent(), '');
+    await keur();
+    await uitslag(page, /Goedgekeurd\. Geplaatst op De Salon\./);
+    assert.equal(verzoeken.at(-1).moment, null);
+    assert.equal(await opDeSalon(), voor + 1);
+    assert.deepEqual(fouten.filter((f) => !/400/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('hergebruik: het scherm zegt wat er bij welk voorstel af ging', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820);
+  const balie = async () => (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen;
+  try {
+    await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled && /wacht/.test(document.querySelector('#balieStand').textContent));
+    await eigenTekst(page, 'salon', 'Wij koken met wat het land geeft. '.repeat(10) + '\nAanmelden: /apps/mijnmall.html?postvan=HOSHI', 'Nieuws uit de keuken');
+    const bron = (await balie()).find((v) => /^Nieuws uit de keuken/.test(v.concept)), kaart = page.locator('[data-voorstel="' + bron.id + '"]');
+    await kaart.getByRole('button', { name: 'Goedkeuren' }).click();
+    await uitslag(page, /Geplaatst op De Salon/);
+    await kaart.getByRole('button', { name: 'Hergebruik voor Website, RTMAIL en Extern' }).click();
+    await uitslag(page, /4 nieuwe voorstellen liggen op de balie/);
+    const zin = await page.locator('#balieUitslag').textContent();
+    /* Deze installatie heeft geen openbaar adres, dus bij Extern is de regel met de link weg. */
+    assert.match(zin, /Extern, kort bericht: Ingekort, want het stuk is langer dan daar past; de link naar RTG is weggelaten, want het openbare adres van RTG is hier niet bekend\./);
+    assert.match(zin, /Extern, lang bijschrift: De link naar RTG is weggelaten/);
+    assert.doesNotMatch(zin, /Website|RTMAIL/, 'daar ging niets af');
+    /* En het staat op de kaart zelf, ook na een nieuw bezoek. */
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#balie [data-voorstel]');
+    assert.equal(await page.locator('#balie > [data-voorstel]').filter({ hasText: 'zonder de link naar RTG' }).count(), 2);
+    for (const v of (await balie()).filter((x) => x.afgeleidVan === bron.id)) {
+      assert.equal(/\/apps\//.test(v.concept), v.uitgang !== 'extern', v.uitgang);
+      assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, buur)).status, 200);
+    }
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('de gekozen uitgang blijft staan na een fout en na het verversen van het merkdossier', { skip }, async () => {
+  const { ctx, page, fouten } = await open(buur, 820);
+  const uitgang = page.locator('#agentUitgang');
+  try {
+    await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled);
+    await page.locator('#agentId').selectOption('zelf');
+    await uitgang.selectOption('rtmail');
+    await page.locator('#agentKern').fill('Beste klant, uw afspraak staat op dinsdag.');
+    await page.locator('#agentSchrijf').click();
+    await page.waitForFunction(() => /Geef uw mail een onderwerp/.test(document.querySelector('#agentStand').textContent));
+    assert.equal(await uitgang.inputValue(), 'rtmail');
+
+    /* Het merkdossier bewaren vult de lijst opnieuw. Deze uitgang kan nog, dus hij blijft gekozen. */
+    const bewaar = async () => {
+      const versie = await page.locator('#dossierStand').textContent();
+      await page.locator('#dosBewaar').click();
+      await page.waitForFunction((v) => document.querySelector('#dossierStand').textContent !== v && !document.querySelector('#dosBewaar').disabled, versie);
+    };
+    await page.locator('#dosUitgangen [data-uitgang="website"]').click();
+    await bewaar();
+    assert.deepEqual(await uitgang.locator('option').evaluateAll((o) => o.map((x) => x.value)), ['salon', 'extern', 'rtmail']);
+    assert.equal(await uitgang.inputValue(), 'rtmail');
+
+    /* Dus komt de tekst op de balie waar u hem wilde hebben. */
+    await page.locator('#agentOnderwerp').fill('Uw afspraak');
+    await page.locator('#agentSchrijf').click();
+    await page.waitForFunction(() => /Uw tekst ligt op de balie/.test(document.querySelector('#agentStand').textContent));
+    const v = (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen.find((x) => /uw afspraak staat op dinsdag/.test(x.concept));
+    assert.equal(v.uitgang, 'rtmail');
+    assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, buur)).status, 200);
+
+    /* Kan hij niet meer, dan staat er een andere en niet stil de oude; en bij een andere schrijver telt zijn eigen rij. */
+    await page.locator('#dosUitgangen [data-uitgang="rtmail"]').click();
+    await bewaar();
+    assert.equal(await uitgang.inputValue(), 'salon');
+    await uitgang.selectOption('extern');
+    await page.locator('#agentId').selectOption('post');
+    assert.equal(await uitgang.inputValue(), 'extern');
+    for (const u of ['website', 'rtmail']) await page.locator('#dosUitgangen [data-uitgang="' + u + '"]').click();
+    await bewaar();
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
 test('een deel dat niet laadt, neemt de rest van het scherm niet mee', { skip }, async () => {
   const stuk = ['draaiboek', 'beeld', 'teampost', 'analyse'];
   const { ctx, page, fouten } = await open(buur, 820, async (p) => {

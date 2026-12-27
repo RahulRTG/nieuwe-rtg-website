@@ -5,7 +5,8 @@
    Wat hier vast moet staan, in een echte browser tegen een echte server: de kaart op de
    balie wijst naar precies dat concept, wat er in het formulier staat is wat er aankomt,
    een dubbele klik verstuurt een keer, weggooien vraagt het na, en een concept dat er niet
-   meer is wordt zo genoemd. Een andere zaak ziet er niets van.
+   meer is wordt zo genoemd. Teruggaan naar de lijst bewaart wat u wijzigde, en lukt dat niet
+   dan blijft het staan. Een andere zaak ziet er niets van.
    Draai: node --test test/leverancier-rtmail-concepten.e2e.js */
 'use strict';
 const test = require('node:test');
@@ -46,10 +47,11 @@ test.after(async () => {
   finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
 
-async function open(pad, width) {
+async function open(pad, width, voor) {
   const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, manager);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  if (voor) await voor(page);
   await page.goto(srv.base + pad, { waitUntil: 'domcontentloaded' });
   return { ctx, page, fouten };
 }
@@ -118,6 +120,115 @@ test('een concept bewaren, weggooien na een vraag, en het getal op het tabblad',
     await page.waitForFunction(() => /Het concept is weggegooid\.[\s\S]*Er staat niets klaar/.test(document.querySelector('#main').textContent));
     assert.equal(await page.locator('#tabCon').textContent(), 'Concepten');
     assert.deepEqual(await concepten(manager), []);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+/* Een concept dat al klaarstaat, geopend vanuit de lijst; en wat het scherm aan de server vraagt. */
+const maak = async (b) => (await post('/api/supplier/rtmail/concept/bewaar', b, manager)).concept;
+async function openUitLijst(onderwerp, voor) {
+  const s = await open('/apps/leverancier-rtmail.html#concepten', 390, voor), bewaard = [], lijsten = [];
+  await s.page.locator('#main .rij', { hasText: onderwerp }).click();
+  await s.page.waitForSelector('#cTxt');
+  s.page.on('request', (q) => {
+    if (q.url().endsWith('/rtmail/concept/bewaar')) bewaard.push(q.postDataJSON());
+    if (q.url().endsWith('/rtmail/concepten')) lijsten.push(q.url());
+  });
+  return { ...s, bewaard, lijsten };
+}
+const dubbel = (page, kies) => page.evaluate((k) => { const knop = document.querySelector(k); knop.click(); knop.click(); }, kies);
+const tekstVan = (page) => page.locator('#main').innerText();
+
+test('teruggaan naar de lijst bewaart wat u wijzigde, en doet niets als er niets anders is', { skip }, async () => {
+  const c = await maak({ onderwerp: 'Uw vraag', tekst: 'Tekst een.' });
+  const { ctx, page, fouten, bewaard, lijsten } = await openUitLijst('Uw vraag');
+  try {
+    await dubbel(page, '#terug');
+    await page.locator('#main .rij', { hasText: 'Uw vraag' }).click();
+    assert.deepEqual(bewaard, [], 'er was niets gewijzigd');
+    assert.equal(lijsten.length, 1, 'een tweede lijst zou een net geopend concept wegvegen');
+
+    const lang = 'Een heel lang uitgewerkt antwoord dat ik net typte.';
+    await page.fill('#cNaar', lid.naam);
+    await page.fill('#cTxt', lang);
+    await dubbel(page, '#terug');
+    await page.waitForFunction(() => /Uw wijziging is bewaard\./.test(document.querySelector('#main [role="status"]') && document.querySelector('#main [role="status"]').textContent));
+    assert.equal(bewaard.length, 1, 'een dubbele klik bewaart een keer');
+    assert.deepEqual((await concepten(manager)).filter((x) => x.id === c.id).map((x) => [x.onderwerp, x.tekst, x.naar]), [['Uw vraag', lang, lid.naam + '@rtmail']]);
+    await past(page);
+    await page.locator('#main .rij', { hasText: 'Uw vraag' }).click();
+    assert.equal(await page.inputValue('#cTxt'), lang);
+
+    /* Zelf bewaard, dan is er bij teruggaan niets meer te doen. */
+    await page.fill('#cTxt', lang + ' Tot vrijdag.');
+    await page.click('#cBewaar');
+    await page.waitForFunction(() => document.querySelector('#cStand').textContent === 'Bewaard.');
+    await page.click('#terug');
+    await page.locator('#main .rij', { hasText: 'Uw vraag' }).waitFor();
+    assert.equal(bewaard.length, 2);
+    assert.doesNotMatch(await tekstVan(page), /Uw wijziging is bewaard/);
+
+    /* Maakt u het bericht leeg, dan is ook dat bewaard, en dat staat er. */
+    await page.locator('#main .rij', { hasText: 'Uw vraag' }).click();
+    await page.fill('#cTxt', '');
+    await page.click('#terug');
+    await page.waitForFunction(() => /Uw wijziging is bewaard\. Het bericht is leeg\./.test(document.querySelector('#main').textContent));
+    await post('/api/supplier/rtmail/concept/weg', { id: c.id }, manager);
+    assert.deepEqual(fouten, []);
+  } finally { await ctx.close(); }
+});
+
+test('lukt bewaren bij het teruggaan niet, dan blijft het concept open met de reden', { skip }, async () => {
+  const c = await maak({ onderwerp: 'Uw offerte', tekst: 'Tekst een.' });
+  const { ctx, page, fouten } = await openUitLijst('Uw offerte');
+  try {
+    const mijn = 'Wat ik net typte.', zonder = page.getByRole('button', { name: 'Terug zonder te bewaren' });
+    await page.fill('#cTxt', mijn);
+    assert.equal(await zonder.isVisible(), false);
+    await page.route('**/rtmail/concept/bewaar', (r) => r.abort());
+    /* Ook bij een dubbele klik gaat er niets verloren: de uitweg is een eigen knop. */
+    await page.locator('#terug').dblclick();
+    await page.waitForFunction(() => /Er kwam geen antwoord van RTG\. Controleer uw verbinding/.test(document.querySelector('#cFout').textContent));
+    await zonder.waitFor();
+    assert.equal(await page.inputValue('#cTxt'), mijn);
+    assert.equal(await page.locator('#cTxt').isEnabled(), true, 'u kunt verder typen');
+    await page.unroute('**/rtmail/concept/bewaar');
+
+    /* Een collega gooide het intussen weg: bewaren kan niet meer, en dat staat er. */
+    await post('/api/supplier/rtmail/concept/weg', { id: c.id }, manager);
+    await page.click('#terug');
+    await page.waitForFunction(() => /Dit concept bestaat niet in dit postvak/.test(document.querySelector('#cFout').textContent));
+    assert.equal(await page.inputValue('#cTxt'), mijn, 'uw tekst staat er nog, om over te nemen');
+    await past(page);
+    await zonder.click();
+    await page.waitForFunction(() => !document.querySelector('#cTxt') && document.querySelector('#tabCon'));
+    assert.doesNotMatch(await tekstVan(page), /Uw wijziging is bewaard/);
+    assert.equal((await concepten(manager)).filter((x) => x.onderwerp === 'Uw offerte').length, 0);
+    assert.deepEqual(fouten.filter((f) => !/400|Failed to load|ERR_FAILED/.test(f)), []);
+  } finally { await ctx.close(); }
+});
+
+test('een gepland bericht gaat niet half geschreven de deur uit omdat u naar de lijst ging', { skip }, async () => {
+  const plan = new Date(Date.now() + 3600000).toISOString();
+  const c = await maak({ onderwerp: 'Uw reservering', tekst: 'Tekst een.', naar: lid.naam, plan });
+  const nu = async () => (await concepten(manager)).find((x) => x.id === c.id);
+  const { ctx, page, fouten } = await openUitLijst('Uw reservering', (p) => p.clock.install());
+  try {
+    /* Nog niet aan de beurt: het moment blijft staan, en de lijst zegt dat het zo weggaat. */
+    await page.fill('#cTxt', 'Tekst twee.');
+    await page.click('#terug');
+    await page.waitForFunction(() => /Uw wijziging is bewaard\. Dit bericht gaat op .+ zo weg\./.test(document.querySelector('#main').textContent));
+    assert.deepEqual([(await nu()).tekst, (await nu()).plan], ['Tekst twee.', plan]);
+
+    /* Aan de beurt terwijl u nog schrijft: de lijst openen zou het versturen. */
+    await page.locator('#main .rij', { hasText: 'Uw reservering' }).click();
+    await page.fill('#cTxt', 'Tekst drie, nog niet af');
+    await page.clock.fastForward(2 * 3600000);
+    await page.click('#terug');
+    await page.waitForFunction(() => /Uw wijziging is bewaard\. Het bericht stond gepland op .+ en is niet verstuurd, want u was er nog mee bezig\. Verstuur het zelf als het klaar is\./.test(document.querySelector('#main').textContent));
+    assert.deepEqual([(await nu()).tekst, (await nu()).plan], ['Tekst drie, nog niet af', null]);
+    assert.equal((await post('/api/member/rtmail/inbox', {}, lid.token)).berichten.filter((m) => m.onderwerp === 'Uw reservering').length, 0);
+    await post('/api/supplier/rtmail/concept/weg', { id: c.id }, manager);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });

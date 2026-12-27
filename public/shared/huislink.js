@@ -7,42 +7,61 @@
    maakt. Al het andere blijft tekst. Beide schermen schrijven niets bij het openen:
    aanmelden en boeken doet het lid daar zelf.
 
+   MET HET EIGEN DOMEIN ERVOOR IS HET DEZELFDE LINK. Zo toont het scherm van de zaak hem
+   (public/apps/leverancier-marketing-deel3.js) en zo komt hij uit een adresbalk, dus zo
+   staat hij in een stuk. Het telt alleen als het precies de herkomst van deze pagina is;
+   een domein dat erop lijkt niet. De bestemming is altijd het korte adres, dus een klik
+   blijft in dit huis, wat er ook voor stond.
+
    Een adres buiten RTG hoort hier niet. RTMAIL laat dat eerst bevestigen
    (public/apps/rtmail.html, externPoort); De Salon en de RTG-browser openen het niet.
 
-   Levert window.RTGHuislink, en module.exports voor de server en de toets. */
+   Levert window.RTGHuislink, en module.exports voor de server en de toets. Op de server
+   is er geen pagina: daar telt alleen de korte vorm. */
 (function (root) {
   'use strict';
   var CODE = '[A-Za-z0-9_-]{2,40}';
   var VORM = '\\/apps\\/(?:mijnmall\\.html\\?postvan=' + CODE + '|(?:mall|foodcourt)\\.html\\?zaak=' + CODE + '&campagne=[a-z0-9]{8})';
-  var HEEL = new RegExp('^' + VORM + '$');
-  var IN_TEKST = new RegExp('(^|\\s)(' + VORM + ')(?=$|[\\s.,;:!?)])', 'g');
+  var HIER = String((root && root.location && root.location.origin) || '');
+  var EIGEN = /^https?:\/\/[^\/]+$/.test(HIER) ? '(?:' + HIER.replace(/[^A-Za-z0-9]/g, '\\$&') + ')?' : '';
+  var HEEL = new RegExp('^' + EIGEN + '(' + VORM + ')$');
+  var IN_TEKST = new RegExp('(^|\\s)(' + EIGEN + '(' + VORM + '))(?=$|[\\s.,;:!?)])', 'g');
 
-  function is(v) { return HEEL.test(String(v == null ? '' : v)); }
+  /* Het korte adres van een huislink, of '' als het er geen is. */
+  function pad(v) { var m = HEEL.exec(String(v == null ? '' : v)); return m ? m[1] : ''; }
+  function is(v) { return !!pad(v); }
 
-  /* De huislinks in een tekst, in volgorde. */
+  /* De huislinks in een tekst, in volgorde, als kort adres. */
   function alle(tekst) {
     var uit = [];
-    String(tekst == null ? '' : tekst).replace(IN_TEKST, function (heel, voor, link) { uit.push(link); return heel; });
+    String(tekst == null ? '' : tekst).replace(IN_TEKST, function (heel, voor, zoals, link) { uit.push(link); return heel; });
     return uit;
+  }
+
+  /* Dezelfde tekst voor wie hem buiten RTG leest: elke huislink met het hele adres. `basis`
+     is een herkomst zonder schuine streep erachter. */
+  function voluit(tekst, basis) {
+    return String(tekst == null ? '' : tekst).replace(IN_TEKST, function (heel, voor, zoals, link) { return voor + basis + link; });
   }
 
   /* Tekst naar HTML. `maakVeilig` (de esc van het scherm) maakt elk stuk veilig, ook de
      link zelf; alleen een huislink wordt een <a>, met de stijl van
-     public/ds/componenten/huislink.css. `klasse` is een linkstijl van dat scherm erbij. */
-  function html(tekst, maakVeilig, klasse) {
-    var bron = String(tekst == null ? '' : tekst), uit = '', van = 0;
+     public/ds/componenten/huislink.css. `klasse` is een linkstijl van dat scherm erbij.
+     Wil een scherm de tekst tussen de links nog zelf nakijken, dan geeft het `tussen` mee;
+     dat maakt die stukken dan ook veilig. */
+  function html(tekst, maakVeilig, klasse, tussen) {
+    var bron = String(tekst == null ? '' : tekst), uit = '', van = 0, rest = tussen || maakVeilig;
     var kop = '<a data-huislink class="ds-huislink' + (klasse ? ' ' + klasse : '') + '" href="';
-    bron.replace(IN_TEKST, function (heel, voor, link, plek) {
+    bron.replace(IN_TEKST, function (heel, voor, zoals, link, plek) {
       var begin = plek + voor.length;
-      uit += maakVeilig(bron.slice(van, begin)) + kop + maakVeilig(link) + '">' + maakVeilig(link) + '</a>';
-      van = begin + link.length;
+      uit += rest(bron.slice(van, begin)) + kop + maakVeilig(link) + '">' + maakVeilig(zoals) + '</a>';
+      van = begin + zoals.length;
       return heel;
     });
-    return uit + maakVeilig(bron.slice(van));
+    return uit + rest(bron.slice(van));
   }
 
-  var api = { is: is, alle: alle, html: html };
+  var api = { is: is, pad: pad, alle: alle, voluit: voluit, html: html };
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; return; }
   root.RTGHuislink = api;
 })(typeof self !== 'undefined' ? self : this);

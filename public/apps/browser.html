@@ -224,7 +224,7 @@ function tekenBlok(blok,ver){
   else if(t==='kop'){ s.classList.add('b-kop'); s.appendChild(tekst(document.createElement('h2'),T.tekst)); }
   else if(t==='tekst'){ s.classList.add('b-tekst'); const d=document.createElement('div');d.innerHTML=RTGHuislink.html(T.tekst,esc);s.appendChild(d); }
   /* Een knop van een ander opent alleen een adres in het huis (shared/huislink.js); al het andere blijft een opschrift. */
-  else if(t==='knop'){ s.classList.add('b-knoprij'); const a=document.createElement(RTGHuislink.is(T.href)?'a':'span');if(RTGHuislink.is(T.href))a.href=T.href;a.className='b-knop';tekst(a,T.tekst);s.appendChild(a); }
+  else if(t==='knop'){ s.classList.add('b-knoprij'); const naar=RTGHuislink.pad(T.href),a=document.createElement(naar?'a':'span');if(naar)a.href=naar;a.className='b-knop';tekst(a,T.tekst);s.appendChild(a); }
   else if(t==='beeld'){ s.classList.add('b-beeld'); const img=document.createElement('img');img.src=blok.src;img.alt=T.bijschrift||'';s.appendChild(img); if(T.bijschrift){const b=document.createElement('div');b.className='bij';tekst(b,T.bijschrift);s.appendChild(b);} }
   else if(t==='kolommen'){ s.classList.add('b-kol'); [['lk','lt'],['rk','rt']].forEach(([kk,kt])=>{const c=document.createElement('div');c.appendChild(tekst(document.createElement('h3'),T[kk]));const p=document.createElement('div');p.className='kt';tekst(p,T[kt]);c.appendChild(p);s.appendChild(c);}); }
   else if(t==='galerij'){ s.classList.add('b-gal'); (blok.beelden||[]).forEach(src=>{const img=document.createElement('img');img.src=src;img.alt='';s.appendChild(img);}); }

@@ -50,38 +50,6 @@ function modelZin(m) {
 }
 
 /* ---- bij een voorstel op de balie (./leverancier-marketing-balie.js) ---- */
-/* Zolang een besluit loopt ligt de kaart stil, ook de velden: wat u dan nog zou typen, hoort
-   bij een tekst die net wordt bewaard en zou verdwijnen. Ververst de lijst intussen, dan blijft
-   die kaart stil (tekenBalie in ./leverancier-marketing-besluit.js). */
-const BEZIG = new Set(), blokVan = (id) => document.querySelector('#balie [data-voorstel="' + id + '"]');
-function bezig(id, ja) {
-  const blok = blokVan(id);
-  if (!blok) return;
-  blok.setAttribute('aria-busy', ja ? 'true' : 'false');
-  blok.querySelectorAll('button, textarea, select, input').forEach((k) => { k.disabled = ja; });
-}
-/* De lijst kan verversen terwijl u op een kaart typt: het model legt zijn teksten een voor
-   een neer, en een afdeling die klaar is haalt de lijst op. Uw cursor blijft dan staan. */
-function waarUTypt() {
-  const hier = document.activeElement, blok = hier && hier.closest('#balie [data-voorstel]');
-  const veld = blok && ['concept', 'moment', 'beeld'].find((n) => hier.classList.contains(n));
-  const van = veld === 'concept' && [hier.selectionStart, hier.selectionEnd];
-  return () => {
-    const nu = veld && blokVan(blok.dataset.voorstel), k = nu && nu.querySelector('.' + veld);
-    if (!k) return;
-    k.focus({ preventScroll: true });
-    if (van) k.setSelectionRange(...van);
-  };
-}
-/* Herschreef het model een kaart waarop u al bezig was, dan gaat wat u typte of koos voor: het
-   blijft in het veld staan, en de tekst van het model staat eronder. Paste een MENS de tekst
-   aan, dan is het andersom (restVan in ./leverancier-marketing-balie.js). */
-function uwTekstGaatVoor(v) {
-  const w = WERK.get(v.id), n = versieVan(v);
-  if (w && v.status === 'wacht' && w.versie === n - 1 && v.aangepast && v.aangepast.door === 'lokaal model') {
-    WERK.set(v.id, { ...w, versie: n, naast: w.concept !== undefined });
-  }
-}
 /* Wie schreef het: bewaard bij het voorstel, dus ook morgen nog te zien. Een afboeking en
    een factuur zijn boekhouding; daar schrijft nooit een model aan mee. */
 function herkomst(v) {

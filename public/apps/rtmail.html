@@ -232,25 +232,28 @@ function bandVan(m){
   if(m.vertrouwd) return {cls:'ok',t:m.bron==='zaak'?'Geverifieerde RTG-partner':'Geverifieerd RTG-lid'};
   return {cls:'no',t:'Niet-geverifieerde afzender - links en bijlagen zijn geblokkeerd'};
 }
-// Een adres in het huis (shared/huislink.js) opent bij een vertrouwd bericht wel meteen.
 // Veilige body: tekst escapen en elke externe link defangen. Bij een niet-
 // geverifieerd bericht is de link inert (nooit te openen); bij een vertrouwd
 // bericht kan de link alleen na een expliciete bevestiging open in een nieuw
 // tabblad. RTMAIL rendert nooit HTML uit een bericht.
+// Een adres in het huis (shared/huislink.js) opent bij een vertrouwd bericht wel meteen.
+// Dat gaat voor: anders heet een link naar RTG, met ons eigen domein ervoor, "buiten RTG".
 const LINK_RE=/(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>()"']+/gi;
-function veiligBody(raw, vertrouwd){
-  raw=String(raw==null?'':raw); let out='',last=0,mm; const plat=s=>vertrouwd?RTGHuislink.html(s,esc,'lk ok'):esc(s);
+const veiligBody=(raw,vertrouwd)=>vertrouwd?RTGHuislink.html(raw,esc,'lk ok',s=>externeLinks(s,true)):externeLinks(raw,false);
+function externeLinks(raw, vertrouwd){
+  raw=String(raw==null?'':raw); let out='',last=0,mm;
   while((mm=LINK_RE.exec(raw))){
-    out+=plat(raw.slice(last,mm.index));
+    out+=esc(raw.slice(last,mm.index));
     const full=mm[0], u=full.replace(/[.,;:!?)]+$/,''), rest=full.slice(u.length);
     if(vertrouwd) out+='<a href="#" class="lk ok" data-ext="'+esc(u)+'">'+esc(u)+'</a>';
     else out+='<span class="lk no" title="Niet-geverifieerd - geblokkeerd">'+esc(u)+'<span class="lkb">geblokkeerd</span></span>';
     out+=esc(rest); last=mm.index+full.length;
   }
-  out+=plat(raw.slice(last)); LINK_RE.lastIndex=0; return out;
+  out+=esc(raw.slice(last)); LINK_RE.lastIndex=0; return out;
 }
+// Een klik telt op de link zoals hij in de mail staat; zo zoekt de server hem ook op.
 function bindLinks(root,bron){ root.querySelectorAll('a.lk.ok[data-ext]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); externPoort(a.dataset.ext,bron);}));
-  root.querySelectorAll('a[data-huislink]').forEach(a=>a.addEventListener('click',()=>telKlik(bron,a.getAttribute('href')))); }
+  root.querySelectorAll('a[data-huislink]').forEach(a=>a.addEventListener('click',()=>telKlik(bron,a.textContent))); }
 function telKlik(bron,url){ if(bron&&bron.bron==='zaak') api('klik',{bericht:bron.id,url},{keepalive:true}).catch(()=>{}); }
 // Post van een zaak: bij openen telt de zaak een klik op deze mail, nooit wie (kern/marketing/kliks.js).
 function externPoort(url,bron){

@@ -42,7 +42,8 @@ module.exports = function koppelRoutetoegang(kern) {
     atelierweb: kern.atelierweb,
     webmaker: kern.webmaker,
     webmakerAi: kern.webmakerAi,
-    webplatform: kern.webplatform
+    webplatform: kern.webplatform,
+    vakwerk: kern.vakwerk
   }));
   Object.assign(kern, require('./kanalentoegang')({
     rtmailSchrijf: () => kern.rtmailSchrijf, webmaker: () => kern.webmaker,

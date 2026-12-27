@@ -59,7 +59,9 @@ async function teken() {
         ' &middot; ' + a.aantalReacties + (a.aantalReacties === 1 ? ' reactie' : ' reacties') + '</div>' +
       (mijn ? '<div class="ds-sectie ds-sectie--open mijn"><div class="ds-meta oms">' + esc(mijn.tekst) + '</div>' +
         (mijn.prijs ? '<div class="ds-meta meta">' + euro(mijn.prijs) + '</div>' : '') +
-        (mijn.gekozen ? '<div class="ds-meta meta goed">Gekozen. Behandel de aanvraag en leg uw antwoord vast.</div>'
+        (mijn.gekozen ? '<div class="ds-meta meta goed">' + (a.boekingRef ? 'De afspraak staat vast (' + esc(a.boekingRef) + ').'
+          : a.offerteId ? 'De offerte staat klaar in uw zaak-app, bij Kantoor onder Vandaag. Geef daar uw prijs.'
+          : 'Gekozen. Behandel de aanvraag en leg uw antwoord vast.') + '</div>'
           : '<div class="ds-meta meta">Uw reactie staat er; u kunt hem hieronder wijzigen.</div>') + '</div>' : '') +
       '<div class="ds-handelingen aanvraag-acties rij"></div>' +
       (a.resultaat ? '<p>Uw antwoord: ' + esc(a.resultaat.tekst) + '</p>' : '') +

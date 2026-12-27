@@ -49,9 +49,13 @@ module.exports = (kern) => {
       // niet stil overschrijven wat de ondernemer zelf heeft aangepast
       return res.json({ ok: true, bestond: true, design: metWacht(webmaker.haal(key, bestaande[0].id)) });
     }
-    const ontwerp = webplatform.genereer(req.supplier);
+    /* Met een recept (kern/bouwstenen.js) komt er een site met werkende functies;
+       zonder recept de site uit het profiel, zoals altijd. */
+    const recept = (req.body || {}).recept;
+    const ontwerp = recept ? webplatform.recept(req.supplier, recept) : webplatform.genereer(req.supplier);
+    if (ontwerp.error) return stuur(res, ontwerp);
     if (bestaande.length) ontwerp.id = bestaande[0].id;
-    const r = webmaker.bewaar(key, ontwerp, { zaakCode: req.supplier.code, reden: 'opnieuw uit profiel' });
+    const r = webmaker.bewaar(key, ontwerp, { zaakCode: req.supplier.code, reden: recept ? 'opnieuw uit recept' : 'opnieuw uit profiel' });
     if (r.error) return stuur(res, r);
     // meteen online op de bedrijfsnaam; is dat adres van een ander, dan naam-code
     let p = webmaker.publiceer(key, r.design.id, webmaker.slug(req.supplier.name));
@@ -59,7 +63,7 @@ module.exports = (kern) => {
     if (p.error) return stuur(res, p);
     res.json({ ok: true, design: metWacht(webmaker.haal(key, r.design.id)), adres: p.adres });
   });
-  app.post('/api/supplier/site/mijn', supplierAuth, (req, res) => res.json({ lijst: webmaker.mijn(zaakKey(req)) }));
+  app.post('/api/supplier/site/mijn', supplierAuth, (req, res) => res.json({ lijst: webmaker.mijn(zaakKey(req)), recepten: webplatform.recepten(req.supplier) }));
   app.post('/api/supplier/site/haal', supplierAuth, (req, res) => {
     const d = webmaker.haal(zaakKey(req), (req.body || {}).id);
     if (!d) return res.status(404).json({ error: 'Website niet gevonden.' });

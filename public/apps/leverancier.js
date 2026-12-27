@@ -3154,6 +3154,19 @@
     /* Vakwerk Pro, tweede laag: vaste afspraken, wachtlijst, beoordelingen
        en de team-capaciteit -- ook dit elders betaalde functies. */
     if (kantoorSec === 'vandaag' && vakData && !vakData.error && vakPro && vakPro.ok){
+      /* Offertes: de vraag van een klant, uw prijs en waar het op wacht. Vrije
+         tekst van een klant gaat altijd door vpEsc. */
+      const vpEsc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const vpOff = (vakPro.offertes || []).filter(o => ['aangevraagd','aangeboden'].includes(o.status));
+      if (vpOff.length) html += '<div class="tkc h-volbreed"><h3>'+T('vp.offertes','Offertes')+' ('+vpOff.length+')</h3>'+
+        '<div class="tkc-who h-mt0">'+T('vp.offertes.s','Geef een prijs of wijs af. Pas na akkoord van de klant staat de afspraak in uw agenda.')+'</div>'+
+        vpOff.map(o =>
+          '<div class="st-row"><span>'+vpEsc(o.omschrijving)+'<span class="sub">'+vpEsc(o.klant)+(o.wens?' · '+vpEsc(o.wens):'')+
+            (o.budget?' · '+T('vp.budget','budget')+' '+eur(o.budget):'')+(o.indicatie?' · '+T('vp.indicatie','uw indicatie')+' '+eur(o.indicatie):'')+'</span></span>'+
+            (o.status==='aangeboden'?'<span class="acts"><b class="s-i5p02d">'+eur(o.prijs)+'</b><span class="sub">'+T('vp.wachtklant','wacht op de klant')+'</span></span>':'')+'</div>'+
+          (o.status==='aangevraagd'?'<div class="row-gap"><input class="st-in" type="number" min="1" step="0.01" data-vpprijs="'+o.id+'" value="'+(o.indicatie||'')+'" placeholder="'+T('vp.prijs','Prijs')+'" aria-label="'+T('vp.prijsl','Prijs in euro')+'"></div>'+
+            '<div class="row-gap"><input class="st-in h-flex1" maxlength="200" data-vptoel="'+o.id+'" placeholder="'+T('vp.toel','Toelichting')+'" aria-label="'+T('vp.toel','Toelichting')+'"></div>'+
+            '<div class="row-gap"><button class="obtn primary" data-vpbied="'+o.id+'">'+T('vp.bied','Stuur prijs')+'</button><button class="obtn warn" data-vpwei="'+o.id+'">'+T('vp.wijsaf','Wijs af')+'</button></div>':'')).join('')+'</div>';
       // vaste afspraken: het ritme per klant; de motor plant, u bevestigt
       if ((vakPro.ritmes || []).length) html += '<div class="tkc h-volbreed"><h3>'+T('vp.ritmes','Vaste afspraken')+' ('+vakPro.ritmes.length+')</h3>'+
         '<div class="tkc-who h-mt0">'+T('vp.ritmes.s','Terugkerende klussen: de app plant telkens de volgende afspraak als aanvraag in; u bevestigt gewoon. Stoppen kan door beide kanten.')+'</div>'+

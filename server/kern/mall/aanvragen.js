@@ -22,6 +22,8 @@ module.exports = ctx => {
     }, a.plek);
   }
   const { publiek } = require("./aanvraagbeeld")({ levensloop });
+  // een vakzaak die aanvaardt, krijgt meteen een offerte (./aanvraag-offerte.js)
+  const draad = require('./aanvraag-offerte')({ haalVakwerk: ctx.haalVakwerk, kijk, levensloop });
 
   function aanvraagVelden(data) {
     const wat = schoon(data.wat, 300), plaats = schoon(data.plek, 40);
@@ -32,11 +34,12 @@ module.exports = ctx => {
       wanneer: /^\d{4}-\d{2}-\d{2}$/.test(String(data.wanneer || '')) ? data.wanneer : null,
       budget: Math.max(0, Math.round(Number(data.budget) || 0)) || null };
   }
-  async function schrijfAanvraag(a, actor, actie, werk, tekst) {
+  async function schrijfAanvraag(a, actor, actie, werk, tekst, zaak) {
     // PostgreSQL levert een copy-on-write proxy; de bron is uitsluitend JSON-data.
     const voor = JSON.parse(JSON.stringify(a));
-    const fout = await vastleggen(() => { werk(); levensloop.noteer(a, actor, actie, tekst); });
-    if (fout) { for (const k of Object.keys(a)) delete a[k]; Object.assign(a, voor); return fout; }
+    let terug = () => {};
+    const fout = await vastleggen(() => { terug = draad.volg(a, actie, zaak); werk(); levensloop.noteer(a, actor, actie, tekst); });
+    if (fout) { terug(); for (const k of Object.keys(a)) delete a[k]; Object.assign(a, voor); return fout; }
     return { ok: true, aanvraag: publiek(a, actor) };
   }
   async function plaats(key, codename, data = {}) {
@@ -115,9 +118,9 @@ module.exports = ctx => {
       if (actie === 'aanvaard') a.status = 'in_behandeling';
       if (actie === 'afronden') { a.status = 'afgerond'; a.resultaat = { tekst, door: s.name, at: nu() }; }
       if (actie === 'teruggeven') { a.status = 'open'; a.at = nu(); eigen.gekozen = false; eigen.ingetrokken = true; }
-    }, tekst);
+    }, tekst, s);
   }
-  const api = { plaats, mijn, voorZaak, lidActie, zaakActie,
+  const api = { plaats, mijn, voorZaak, lidActie, zaakActie, offerteHaken: draad.haken,
     sluit: (key, id, data, beleid) => lidActie(key, id, 'sluit', data, beleid),
     kies: (key, id, code, data = {}, beleid) => lidActie(key, id, 'kies', { ...data, code }, beleid),
     reageer: (s, id, data, beleid) => zaakActie(s, id, 'reageer', data, beleid),

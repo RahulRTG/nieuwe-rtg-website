@@ -17,7 +17,7 @@ module.exports = (kern) => {
     stuur(res, vak().offertesVanLid(req.session.key));
   });
   app.post('/api/vak/offerte/akkoord', auth, (req, res) => {
-    stuur(res, vak().offerteAkkoord(req.session.key, req.body || {}));
+    stuur(res, vak().offerteAkkoord(req.session.key, req.body || {}, req.session.tier));
   });
   app.post('/api/vak/offerte/intrek', auth, (req, res) => {
     stuur(res, vak().offerteIntrek(req.session.key, req.body || {}));

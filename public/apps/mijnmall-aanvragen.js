@@ -30,9 +30,11 @@ async function tekenAanvragen() {
         ? a.reacties.map((r) =>
             '<div class="regel"><div><b>' + esc(r.zaak) + '</b>' +
             '<div class="oms">' + esc(r.tekst) + '</div>' +
-            (r.prijs ? '<div class="meta">' + euro(r.prijs) + '</div>' : '') +
+            (r.prijs ? '<div class="meta">' + euro(r.prijs) + (r.bovenBudget ? ' &middot; boven uw budget' : '') + '</div>' : '') +
             (r.ingetrokken ? '<div class="meta">Reactie vervallen of ingetrokken.</div>' : '') +
-            (r.gekozen ? '<div class="meta goed">Gekozen; uw aanvraag staat in de werklijst van deze zaak. Er is nog niets geboekt of betaald.</div>' : '') +
+            (r.gekozen ? '<div class="meta goed">' + (a.boekingRef ? 'Uw afspraak staat vast (' + esc(a.boekingRef) + '). Er is nog niets betaald.'
+              : a.offerteId ? 'Deze zaak maakt een offerte. U geeft akkoord onder <a href="/apps/mall.html#offertes">Mijn offertes</a> in de Mall.'
+              : 'Gekozen; uw aanvraag staat in de werklijst van deze zaak. Er is nog niets geboekt of betaald.') + '</div>' : '') +
             '</div><div class="op">' +
             (!r.ingetrokken && (a.acties || []).some(x => x.id === 'kies') ? '<button class="knop kies" data-id="' + esc(a.id) + '" data-code="' + esc(r.code) + '" type="button">Kiezen</button>' : '') +
             '</div></div>').join('')

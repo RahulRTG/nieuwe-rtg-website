@@ -28,6 +28,10 @@
 module.exports = (kern, hulp) => {
   const { DATA_DIR, anthropic, crypto, db, liveCodename, notify, notifySupplier, rtmail, save } = hulp;
 
+/* De Mall (kernlaag2) en vakwerk (kernlaag3) bestaan nu allebei: een offerte die
+   uit een aanvraag kwam, meldt zijn akkoord of zijn einde terug. */
+kern.vakwerk.koppelAanvraag(kern.mall.mallAanvragen.offerteHaken);
+
 /* Het Privékantoor: de ENE app die de veertien premium-apps aan elkaar knoopt.
    Life Graph, Control Tower, delegatie en zaken. Staat NA de twee hierboven
    omdat hij op hun dossiers projecteert; hij schrijft er niets in terug. */

@@ -99,7 +99,9 @@ geen sectorspecifieke betekenis of menselijke bevestiging.
 
 # Uitwerking: het verbonden web (voorstel, 22 december 2026)
 
-**Stand: voorstel, niet gebouwd en niet door de eigenaar vastgesteld.** Par. G
+**Stand: voorstel, op één deel na.** De eigenaar koos op 22 december 2026 voor de
+drie reparaties en het recept *vakman*; die zijn gebouwd (zie de stand in par. G en
+H). De rest is niet gebouwd en niet vastgesteld. Par. G
 bevat de proef die laat zien wat vandaag al werkt en waar het breekt. De
 aanleiding is het concept "RTG NetworkOS": iedere persoon, zaak en plek een
 eigen digitale plek die niet alleen toont maar ook handelt, met de RTG-browser
@@ -281,7 +283,7 @@ Op 22 december 2026 is op een tijdelijke testserver één vraag nagespeeld: *"Ik
 wil mijn woning in Haarlem verduurzamen met maximaal 3000 euro"*, zonder AI. De
 testgegevens bevatten geen Haarlemse zaken; de aanbiederskant is daarom ook op
 Ibiza gespeeld, met een bouwbedrijf en een goudsmid. Het was een handmatige
-proef en er is nog geen vaste toets van.
+proef. Wat er daarna is gerepareerd, staat onder de tabel.
 
 **Uitslag: in elke stap werkt iets, maar als losse stukken. De keten is niet
 rond.**
@@ -294,6 +296,16 @@ rond.**
 | **4. Controleren** | Een reactie draagt prijs, zaak en tijd | Een prijs van 4200 euro op een budget van 3000 krijgt geen signaal. De reactie toont niet wat er over de zaak is gecontroleerd |
 | **5. Uitvoeren** | Vraag, keuze en aanvaarding werken. De losse vakofferte wordt na akkoord een bevestigde boeking in de agenda van de zaak | **De grootste breuk:** een aanvaarde aanvraag wordt geen offerte of boeking. Het lid begint opnieuw in een ander scherm |
 | **6. Herstellen** | Haakt de aannemer af, dan opent de vraag weer en is de andere reactie direct te kiezen | Na annuleren van de boeking blijft de offerte op "akkoord" staan |
+
+**Stand na de eerste bouwronde (zelfde dag).** De tabel hierboven is de meting van
+ervóór en blijft zo staan. Rond zijn nu **Uitvoeren** en **Herstellen** voor
+vakzaken: aanvaarden maakt een offerte (`kern/mall/aanvraag-offerte.js`), akkoord
+maakt de afspraak, en afwijzen, intrekken of annuleren zet de aanvraag weer open
+(`kern/vakwerk/offertelus.js`). Bij **Controleren** is het budgetsignaal er. De
+zaak kon offertes in haar app niet zien; die kaart staat er nu. `test/recept-vakman.test.js`
+houdt dit vast, met een afhaker en een dubbele klik. **Nog open:** Begrijpen
+zonder AI, kiezen op vak in plaats van verdieping, een gezamenlijke offerte, en
+tonen welke controles RTG op een zaak deed.
 
 **Subsidie en financiering horen hier niet als werkend te staan.** De regeling
 "Verduurzaming woning, maximaal 4000 euro" komt uit voorbeeldregels van een
@@ -340,7 +352,7 @@ De functies erachter bestaan grotendeels.
 |---|---|---|
 | Reserveren | `/api/reserveer`, `kern/vakwerk/` | Blok voor zaken; een boekbare agenda voor gewone leden heb ik niet gevonden |
 | Betalen | `kern/pay/`, `kern/commerce/` | Het blok opent de bestaande afrekening en rekent nooit zelf |
-| Winkel | `webplatform-live.js`, bron `winkel` | **Gebouwd maar onbereikbaar:** de maker bewaart het blok stil als "contact" (nagespeeld) |
+| Winkel | `webplatform-live.js`, bron `winkel` | Bron werkt; de maker bewaarde het blok stil als "contact" en dat is hersteld |
 | Gastenlijst | `/api/event/rsvp`, bijeenkomsten in `kern/genootschap/` | Blok, plus een keuze: event van een zaak of bijeenkomst van een groep |
 | Ledenbeheer | `kern/genootschap/`, `kern/clubs/` | Blok "word lid" dat een aanvraag doet; de beheerder laat toe |
 | Onderwijs | `kern/lesmaker.js`, `kern/connect/` | Blok dat een les of leertraject opent; kinderen houden hun eigen regels |
@@ -403,7 +415,16 @@ via die website een afspraak krijgt, en een afhaker of dubbele klik geen verlore
 of dubbele klus oplevert. Daarna het tweede recept (vereniging), dat heel andere
 functies gebruikt. Past dat in hetzelfde contract, dan is het echt Lego.
 
+**Stand:** het register is `kern/bouwstenen.js`, met zeven bouwstenen en het recept
+*vakman* voor acht genres (bouw, hovenier, schoonmaak, zzp, verhuizer, ithulp,
+autogarage, fotograaf). Bewust geen zorggenres. Een zaak kiest het in *Mijn
+RTG-website*. Een gratis account kan ook via het formulier vragen, maar dat wordt
+een bericht in de werklijst en geen offerte; die grens bestond al. Of een vakman
+dit zonder uitleg kiest, is nog niet met echte mensen getoetst.
+
 ### Aangepaste volgorde
+
+Stap 1 en 3 zijn gebouwd; van stap 2 staat de rest onder par. G.
 
 1. Reparaties: de grens van 20.000 sites, het winkelblok en de offerte die na
    annuleren op "akkoord" blijft.

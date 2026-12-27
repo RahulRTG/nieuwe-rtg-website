@@ -3,7 +3,8 @@
    lid mag bladeren, en het enige wat hier binnenkomt is een formulierbericht. */
 module.exports = (kern) => {
   const { app, auth, db, webplatformTaal, findSupplier, addTicket, liveCodename, codenaamVan, sseToCustomer, notify, notifySupplier, save } = kern;
-  const { webmaker, webplatform } = kern.webBezoeker;
+  const { webmaker, webplatform, vakwerk } = kern.webBezoeker;
+  const { mag: magBouwsteen } = require('../kern/bouwstenen');
   const { connectieTussen, verbActief } = kern.sociaalWeb;
   /* Waar een formulier over gaat. De soort bepaalt hoe het bericht bij de
      ontvanger HEET -- een klacht hoort niet als "vraag" in een werklijst te
@@ -62,6 +63,17 @@ module.exports = (kern) => {
     const label = SOORTEN[soort];
     const code = webmaker.zaakVanAdres(b.adres);
     const s = code && findSupplier ? findSupplier(code) : null;
+    /* EEN OFFERTE BIJ EEN VAKZAAK gaat de bestaande offertestroom in: de zaak
+       antwoordt met een prijs en na akkoord staat de afspraak vast. Een gratis
+       account mag daar niet in (zelfde grens als /api/vak/offerte/vraag); dat
+       bericht landt gewoon in de werklijst, zoals bij elke andere zaak. */
+    if (s && soort === 'offerte' && req.session.tier !== 'guest' && magBouwsteen('offerte', s)) {
+      const r = vakwerk.offerteVraag({ key: req.session.key, tier: req.session.tier, codename: liveCodename(req.session) },
+        { supplierCode: s.code, omschrijving: tekst, wens: b.wens, idem: b.idem ? 'web:' + String(b.idem).slice(0, 70) : null });
+      if (r.error) return stuur(res, r);
+      if (!r.herhaald) webmaker.telFormulier(webmaker.idVanAdres(b.adres));
+      return res.json({ ok: true, via: 'offerte', soort, herhaald: !!r.herhaald });
+    }
     if (s) {
       /* DE HERHAALSLEUTEL BIJ EEN ZAAK. Het bericht wordt een klus in de
          werklijst; een herhaling na een afgebroken verbinding of een herstart

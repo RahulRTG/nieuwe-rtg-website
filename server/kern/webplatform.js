@@ -20,10 +20,13 @@
    door de route (die via supplierAuth/findSupplier al weet wie het is). */
 module.exports = ({ db, team }) => {
   const { genereer, genereerPersoon } = require('./webplatform-ontwerpen')({ typeLabel });
+  // recepten: een website uit bestaande RTG-functies (./bouwstenen.js)
+  const bouwstenen = require('./bouwstenen');
+  const recept = (s, id) => bouwstenen.bouw(id, s, typeLabel);
 
   /* `winkel` is een BRON en geen bloktype: COMMERCE.md grens 5 houdt
      commerce-logica uit Webmaker. Geen product-, mand- of afrekenblok. */
-  const BRONNEN = ['menu', 'diensten', 'kamers', 'agenda', 'events', 'vacatures', 'openingstijden', 'team', 'fotos', 'salon', 'reviews', 'contact', 'winkel'];
+  const BRONNEN = require('./webmaker-schoon').ZAAKBRONNEN;
   const DAGEN = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'];
 
   const geld = p => (p == null || p === '' ? '' : '€ ' + p);
@@ -57,7 +60,11 @@ module.exports = ({ db, team }) => {
       /* een formulier heeft een ontvanger nodig: bij een zaak is dat de
          werklijst, bij een lid het gesprek -- zonder ontvanger zou het een
          knop zijn die stilletjes niets doet, dus dan staat hij er niet */
-      if (b.type === 'formulier') { if (magFormulier) blokken.push(b); return; }
+      if (b.type === 'formulier') {
+        // `afspraak`: deze zaak voert een offertestroom, dus de browser mag een wensdatum vragen
+        if (magFormulier) blokken.push(b.soort === 'offerte' && bouwstenen.mag('offerte', s) ? Object.assign({}, b, { afspraak: true }) : b);
+        return;
+      }
       if (b.type !== 'zaakdata') { blokken.push(b); return; }
       /* Salonbeeld is van het huis en niet van een zaak: dat blok lost dus ook
          op een ledensite op. De rest heeft een zaakprofiel nodig. */
@@ -116,5 +123,5 @@ module.exports = ({ db, team }) => {
       .map(s => ({ code: s.code, naam: s.name, stad: s.city || '', typeLabel: typeLabel(s) }));
   }
 
-  return { BRONNEN, genereer, genereerPersoon, los, losSite, zaakInfo, zoekZaken, koppelWinkel: los.koppelWinkel };
+  return { BRONNEN, genereer, genereerPersoon, recept, recepten: bouwstenen.receptenVoor, los, losSite, zaakInfo, zoekZaken, koppelWinkel: los.koppelWinkel };
 };

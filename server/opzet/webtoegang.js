@@ -16,7 +16,9 @@ module.exports = bronnen => Object.freeze({
   }),
   webBezoeker: Object.freeze({
     webmaker: webdienst(bronnen.webmaker, ["adresVanZaak","eigenaarVanAdres","gids","idVanAdres","open","telFormulier","zaakVanAdres","zoek"]),
-    webplatform: webdienst(bronnen.webplatform, ["losSite","zaakInfo","zoekZaken"])
+    webplatform: webdienst(bronnen.webplatform, ["losSite","zaakInfo","zoekZaken"]),
+    // het offerteblok op een site: aanvragen mag, beantwoorden of akkoord geven niet
+    vakwerk: webdienst(bronnen.vakwerk, ["offerteVraag"])
   }),
   webOntwerper: Object.freeze({
     webmaker: webdienst(bronnen.webmaker, ["bewaar","fotoBewaar","fotoHerhaling","fotoWeg","fotos","haal","herstel","mijn","offline","plan","publiceer","slug","spoorVan","versies","verwijder","wacht","zetLive"]),
@@ -29,7 +31,7 @@ module.exports = bronnen => Object.freeze({
   }),
   webZaak: Object.freeze({
     webmaker: webdienst(bronnen.webmaker, ["bewaar","haal","herstel","mijn","offline","plan","publiceer","slug","spoorVan","versies","wacht","zetLive"]),
-    webplatform: webdienst(bronnen.webplatform, ["genereer"]),
+    webplatform: webdienst(bronnen.webplatform, ["genereer","recept","recepten"]),
     webmakerAi: webdienst(bronnen.webmakerAi, ["schrijf"])
   })
 });

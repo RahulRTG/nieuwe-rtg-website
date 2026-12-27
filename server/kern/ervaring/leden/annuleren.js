@@ -8,7 +8,7 @@
    meldWachtlijst() daar aan. */
 module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToSupplier, sseToOffice, sseToCustomer,
-    ticketsVoorSlot, orderMetRef, boekingMetRef, id, nu, payVan } = ctx;
+    ticketsVoorSlot, orderMetRef, boekingMetRef, id, nu, payVan, vakwerkVan } = ctx;
 
   /* GELD TERUG, EN ALLEEN VOOR WAT ECHT IS BETAALD.
 
@@ -110,6 +110,9 @@ module.exports = (ctx) => {
       }
       b.status = 'geweigerd';
       b.geannuleerdDoor = 'lid';
+      // kwam de afspraak uit een offerte, dan is die ook van de baan
+      const vak = typeof vakwerkVan === 'function' ? vakwerkVan() : null;
+      if (vak) vak.boekingVervallen(b, 'lid');
       save();
       notifySupplier(b.supplierCode, { icon: 'betalen', title: (b.kind === 'ticket' ? 'Ticket' : 'Boeking') + ' geannuleerd', body: b.customerCodename + ' annuleerde ' + b.ref + (wasBetaald ? ' (€ ' + b.price + ' retour)' : '') });
       sseToSupplier(b.supplierCode, 'sync', { scope: 'orders' });

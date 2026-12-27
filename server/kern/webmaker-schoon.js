@@ -6,6 +6,11 @@
    ingeperkt. Elke ingang die iets van buiten aanneemt -- de maker, de
    AI-assistent, een sjabloon, een extra pagina -- loopt hier langs, en dat is
    precies de reden om het op EEN plek te houden. */
+// de bronnen die een live zaakdata-blok mag aanwijzen (opgelost in kern/webplatform-live.js).
+// EEN lijst voor de schoonmaak en het oplossen: 'winkel' stond alleen in de tweede,
+// en dan bewaart de maker een winkelblok stil als contactblok.
+const ZAAKBRONNEN = ['menu', 'diensten', 'kamers', 'agenda', 'events', 'vacatures', 'openingstijden', 'team', 'fotos', 'salon', 'reviews', 'contact', 'winkel'];
+
 module.exports = ({ scho, crypto, types }) => {
   const ALLE_TYPES = ['hero', 'kop', 'tekst', 'knop', 'beeld', 'kolommen', 'galerij', 'citaat', 'ruimte', 'voettekst', 'zaakdata', 'formulier', 'faq', 'prijzen'];
   /* EEN AANROEPER MAG DE LIJST VERSMALLEN, NOOIT VERBREDEN.
@@ -26,8 +31,6 @@ module.exports = ({ scho, crypto, types }) => {
      en zou dus als 'tekst' worden afgehandeld terwijl hij anders heet -- een
      blok dat er doorheen glipt met een tak die niemand heeft geschreven. */
   const TYPES = Array.isArray(types) && types.length ? ALLE_TYPES.filter(t => types.includes(t)) : ALLE_TYPES;
-  // de bronnen die een live zaakdata-blok mag aanwijzen (opgelost in kern/webplatform.js)
-  const ZAAKBRONNEN = ['menu', 'diensten', 'kamers', 'agenda', 'events', 'vacatures', 'openingstijden', 'team', 'fotos', 'salon', 'reviews', 'contact'];
   const RIJ_MAX = 12;   // hoeveel vragen of prijsregels een blok mag dragen
   /* Waar een formulier over gaat. De soort bepaalt wat er gevraagd wordt en
      hoe het bericht bij de ontvanger heet -- "Klacht" hoort niet als "Vraag"
@@ -130,3 +133,4 @@ module.exports = ({ scho, crypto, types }) => {
 
   return { TYPES, FORMSOORTEN, slug, schoonBlok, schoonVolgorde, schoonKleuren };
 };
+module.exports.ZAAKBRONNEN = ZAAKBRONNEN;

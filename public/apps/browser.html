@@ -235,7 +235,10 @@ function tekenBlok(blok,ver){
     const ta=document.createElement('textarea');ta.rows=4;ta.maxLength=500;ta.placeholder=(SOORTTEKST[blok.soort||'vraag']||'Uw bericht')+' aan '+(HUIDIGE&&HUIDIGE.zaak?HUIDIGE.zaak.naam:(HUIDIGE&&HUIDIGE.persoon?HUIDIGE.persoon.codenaam:'de maker'))+'…';
     ta.className='ds-webblok__invoer';
     const kn=document.createElement('button');kn.type='submit';kn.className='b-knop ds-webblok__verzend';tekst(kn,T.knop);
-    f.appendChild(ta);f.appendChild(kn);
+    /* Een zaak met een offertestroom mag ook een wensdatum vragen; leeg laten mag. */
+    let wens=null;
+    if(blok.afspraak){ wens=document.createElement('input');wens.type='date';wens.className='ds-webblok__invoer';wens.setAttribute('aria-label','Gewenste datum, niet verplicht'); }
+    f.appendChild(ta);if(wens){const l=document.createElement('label');l.textContent='Gewenste datum (niet verplicht)';l.appendChild(wens);f.appendChild(l);}f.appendChild(kn);
     /* Een herhaalsleutel per bericht, pas na succes een nieuwe: verstuurt het
        lid opnieuw na een afgebroken verbinding, dan komt het een keer aan. */
     let idem='', bezig=false;
@@ -245,13 +248,14 @@ function tekenBlok(blok,ver){
       idem=idem||RTGId('web');
       const sleutel=idem, soort=blok.soort||'vraag';
       bezig=true; kn.disabled=true; f.setAttribute('aria-busy','true');
-      try{ const r=await api('/api/browser/bericht',{adres,tekst:tk,soort,idem:sleutel});
-        if(!r||r.ok!==true||!['chat','werklijst'].includes(r.via)||r.soort!==soort)
+      try{ const r=await api('/api/browser/bericht',Object.assign({adres,tekst:tk,soort,idem:sleutel},wens&&wens.value?{wens:wens.value}:{}));
+        if(!r||r.ok!==true||!['chat','werklijst','offerte'].includes(r.via)||r.soort!==soort)
           throw new Error('De ontvangst is niet bevestigd. Uw tekst is bewaard; probeer opnieuw.');
         if(idem===sleutel)idem='';
         if(!s.isConnected)return;
-        if(ta.value===invoer)ta.value='';
-        meld(r.via==='chat'?'Verstuurd als gesprek in de leden-app, op uw codenaam.':'Verstuurd. Het bedrijf ziet uw bericht in zijn werklijst, op uw codenaam.'); }
+        if(ta.value===invoer){ta.value='';if(wens)wens.value='';}
+        if(r.via==='offerte'&&!f.querySelector('a')){const a=document.createElement('a');a.href='/apps/mall.html#offertes';a.textContent='Bekijk mijn offertes';f.appendChild(a);}
+        meld(r.via==='offerte'?'Verstuurd. De prijs komt in de RTG Mall onder Mijn offertes. Daar geeft u akkoord.':r.via==='chat'?'Verstuurd als gesprek in de leden-app, op uw codenaam.':'Verstuurd. Het bedrijf ziet uw bericht in zijn werklijst, op uw codenaam.'); }
       catch(e){ if(s.isConnected)meld(e.message); }
       finally{ bezig=false; kn.disabled=false; f.setAttribute('aria-busy','false'); }
     });

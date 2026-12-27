@@ -17,7 +17,8 @@ function acties(a, actor) {
       ids.push('wijzig');
       if ((a.reacties || []).some(r => !r.ingetrokken)) ids.push('kies');
     }
-    if (['open', 'gegund', 'in_behandeling'].includes(a.status)) ids.push('sluit');
+    // staat er een afspraak, dan annuleert u die; de aanvraag komt dan vanzelf vrij
+    if (['open', 'gegund', 'in_behandeling'].includes(a.status) && !a.boekingRef) ids.push('sluit');
     if (['gesloten', 'afgerond'].includes(a.status) || verlopen(a)) ids.push('heropen');
   } else if (actor.code) {
     if (a.status === 'open' && !verlopen(a) && actor.past) {
@@ -26,7 +27,7 @@ function acties(a, actor) {
     }
     if (eigenaar(a)?.code === actor.code) {
       if (a.status === 'gegund') ids.push('aanvaard', 'teruggeven');
-      if (a.status === 'in_behandeling') ids.push('afronden', 'teruggeven');
+      if (a.status === 'in_behandeling') { ids.push('afronden'); if (!a.boekingRef) ids.push('teruggeven'); }
     }
   }
   const labels = { wijzig: 'Vraag wijzigen', kies: 'Reactie kiezen', sluit: 'Aanvraag intrekken',

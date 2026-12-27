@@ -553,5 +553,11 @@ module.exports = [
      constanten verschilde; die kopie is opgeheven en samenrtf.js vraagt het
      profiel 'rtf'. De gezins- en vriendschapscontrole blijft in samenrtf.js. */
   { van: 'domein:samenrtf', naar: 'domein:samen-toegang', soort: 'GEDEELDE_PRIMITIEF',
-    reden: 'samenrtf.js gebruikt de levensloop van het deelgeheim uit kern/samen-toegang.js met het profiel rtf (eigen doel, scope, geldigheid en voorvoegsels); een tweede kopie liep uiteen zodra er een van de twee werd gerepareerd' }
+    reden: 'samenrtf.js gebruikt de levensloop van het deelgeheim uit kern/samen-toegang.js met het profiel rtf (eigen doel, scope, geldigheid en voorvoegsels); een tweede kopie liep uiteen zodra er een van de twee werd gerepareerd' },
+  /* RTG BOUWSTENEN (22 december 2026, WORLDNETWORK.md par. H). Een register van
+     bestaande functies; het bezit niets en leest alleen wie iets mag. */
+  { van: 'domein:bouwstenen', naar: 'domein:vakwerk', soort: 'BELEID',
+    reden: 'het register vraagt aan kern/vakwerk/genres.js welke zaken een offertestroom voeren; een eigen genrelijst zou een offerteblok tonen op een zaak die er geen kan beantwoorden' },
+  { van: 'domein:webplatform', naar: 'domein:bouwstenen', soort: 'DOMEINRELATIE',
+    reden: 'webplatform.js stelt een site samen uit een recept en vraagt het register bij elke opening of de zaak de bouwsteen nog mag voeren' }
 ];

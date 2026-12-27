@@ -1459,18 +1459,26 @@ async function tekenOffertes(){
   let d; try { d = await api('/api/vak/offertes/mijn'); } catch(e){ w.innerHTML=''; return; }
   const off = (d.offertes || []).filter(o => o.status !== 'ingetrokken');
   if (!off.length){ w.innerHTML=''; return; }
-  const LBL = { aangevraagd:'wacht op antwoord', aangeboden:'aanbod ontvangen', akkoord:'akkoord · geboekt', afgewezen:'kon niet' };
+  const LBL = { aangevraagd:'wacht op antwoord', aangeboden:'aanbod ontvangen', akkoord:'akkoord · geboekt', afgewezen:'kon niet', geannuleerd:'afspraak geannuleerd' };
   w.innerHTML = '<div class="dp-sub">Mijn offertes <span class="n">· '+off.length+'</span></div>'+
     '<div class="boutieks">'+off.slice(0,6).map(o =>
       '<div class="boutiek s-101m0pp">'+
         '<span class="stad">'+esc(o.zaak)+' · '+esc(LBL[o.status]||o.status)+'</span>'+
         '<span class="tag">'+esc(o.omschrijving)+'</span>'+
         (o.prijs!=null?'<span class="prijs s-oil8rv">'+euro(o.prijs)+(o.toelichting?' <span class="s-1elbo4a">· '+esc(o.toelichting)+'</span>':'')+'</span>':'')+
+        (o.bovenBudget&&o.status==='aangeboden'?'<span class="meta">Let op: hoger dan het budget dat u opgaf.</span>':'')+
         (o.status==='akkoord'&&o.boekingRef?'<span class="meta">boeking '+esc(o.boekingRef)+' · de zaak neemt contact op</span>':'')+
         (o.status==='aangeboden'
           ? '<div class="rij"><button class="knop offok" data-id="'+esc(o.id)+'">Akkoord</button><button class="knop stil offweg" data-id="'+esc(o.id)+'">Intrekken</button></div>'
           : (o.status==='aangevraagd'?'<div class="rij"><button class="knop stil offweg" data-id="'+esc(o.id)+'">Intrekken</button></div>':''))+
       '</div>').join('')+'</div>';
+  /* Wie hier voor zijn offerte komt (#offertes, vanuit de browser of zijn
+     aanvraag), hoort niet eerst de volledige Mall te moeten openklappen. */
+  if (location.hash === '#offertes' && !w.dataset.getoond){
+    w.dataset.getoond = '1';
+    if (!document.body.classList.contains('mall-complete-open')) $('#mallCompleteTrigger')?.click();
+    setTimeout(() => w.scrollIntoView({ block:'start' }), 50);
+  }
   w.querySelectorAll('.offok').forEach(b => b.addEventListener('click', async () => {
     try { const r = await api('/api/vak/offerte/akkoord', { id: b.dataset.id });
       meld('Akkoord; de klus staat als bevestigde boeking klaar ('+r.boeking.ref+').'); tekenOffertes(); }

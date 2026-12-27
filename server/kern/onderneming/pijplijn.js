@@ -45,7 +45,8 @@ const STADIA = {
   aangeboden: { label: 'Bij de klant', wat: 'De prijs ligt er; de klant moet beslissen.', bal: 'klant' },
   akkoord: { label: 'Gewonnen', wat: 'Akkoord, en als bevestigde klus ingeboekt.', bal: null },
   afgewezen: { label: 'Zelf afgewezen', wat: 'U kon de klus niet aannemen.', bal: null },
-  ingetrokken: { label: 'Ingetrokken', wat: 'De klant trok de aanvraag in.', bal: null }
+  ingetrokken: { label: 'Ingetrokken', wat: 'De klant trok de aanvraag in.', bal: null },
+  geannuleerd: { label: 'Alsnog geannuleerd', wat: 'Er was akkoord, maar de afspraak ging niet door. Telt niet als gewonnen.', bal: null }
 };
 
 const dagenGeleden = (iso, nuMs) => {

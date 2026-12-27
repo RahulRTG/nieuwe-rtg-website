@@ -329,6 +329,7 @@
     "public/ds/atelier.html": "test/ds-atelier.e2e.js",
     "public/apps/comm.html": "test/ds-appkamers.e2e.js",
     "public/apps/rtmail.html": "test/ds-appkamers.e2e.js",
-    "public/apps/mall.html": "test/ds-appkamers.e2e.js"
+    "public/apps/mall.html": "test/ds-appkamers.e2e.js",
+    "public/apps/mijnmall.html": "test/ds-appkamers.e2e.js"
   }
 }

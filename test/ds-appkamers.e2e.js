@@ -10,7 +10,7 @@ test.before(async () => {
   browser = await pw.chromium.launch(browserOpties(pw));
 });
 test.after(async () => { if (browser) await browser.close(); if (srv) await stop(srv.child); });
-for (const route of ['/apps/comm.html', '/apps/rtmail.html', '/apps/mall.html']) {
+for (const route of ['/apps/comm.html', '/apps/rtmail.html', '/apps/mall.html', '/apps/mijnmall.html']) {
   test(route + ' gebruikt één DS en Edge in drie modi op mobiel, tablet en desktop', { skip }, async () => {
     const page = await browser.newPage({ serviceWorkers: 'block', reducedMotion: 'reduce' });
     const errors = letOpFouten(page, []);
@@ -87,5 +87,30 @@ test('Mall selecteert en vergelijkt werkelijk aanbod, en houdt de volledige cata
   await page.locator('#zoekKnop').click();
   await page.waitForSelector('#trefWrap:not([hidden])');
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  await page.close();
+});
+
+test('Mijn Mall bewaart een echte lijst via Edge en beperkt acties tot het actieve tabblad', { skip }, async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  const errors = letOpFouten(page, []);
+  const login = await (await fetch(srv.base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier: 'rtg', pasApp: 'rtg' }) })).json();
+  await page.addInitScript(tok => { localStorage.setItem('rtg_member_token', tok); localStorage.setItem('rtg_cookieinfo_v1','1'); }, login.token);
+  await page.goto(srv.base + '/apps/mijnmall.html#bewaard');
+  await page.locator('#nieuwNaam').fill('Mijn rustige reis');
+  const { edgeActies } = require('./helper');
+  await page.waitForSelector('.ds-edge__balk', {state:'attached'});
+  if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+  await edgeActies(page);
+  const saved = page.waitForResponse(r => r.url().endsWith('/api/mall/lijst/nieuw'));
+  await page.locator('#dsEdgeBlad').getByRole('button', {name:'Nieuwe lijst',exact:true}).click();
+  assert.equal((await saved).status(), 200);
+  await page.reload();
+  await page.locator('#lijsten h3').filter({ hasText: 'Mijn rustige reis' }).waitFor();
+  await page.locator('.shop-nav [data-shop="meer"]').click();
+  if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+  await edgeActies(page);
+  assert.equal(await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Nieuwe lijst', exact: true }).count(), 0);
+  assert.equal(await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Vraag plaatsen', exact: true }).count(), 1);
+  assert.deepEqual(errors, [], 'geen browserfouten tijdens bewaren en tabwissel');
   await page.close();
 });

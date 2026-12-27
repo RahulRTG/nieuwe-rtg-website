@@ -223,7 +223,7 @@ weergavevoorkeur bewaard en bij navigatie/herladen teruggezet. Dit slaat geen
 persoonlijke context of autorisatie op. Wereldidentiteit en broninhoud blijven
 bestaan. Foto's zijn geen voorwaarde om een scherm te vullen.
 
-Dekking: de DS-controle telt nu 92 gemigreerde documenten. Ook de echte
+Dekking: de DS-controle telt nu 93 gemigreerde documenten. Ook de echte
 Berichten-, RTmail- en Mall-hosts laden uitsluitend DS en de lokale fonts.
 Hun inline stijlen en oude gedeelde vormlagen zijn vervangen; hun bestaande
 controllers en domeinroutes blijven eigenaar. Dit is geen kwalificatie van alle RTG-applicaties.
@@ -257,3 +257,19 @@ nagebootst; daarmee is geen gesprek tussen twee echte apparaten bewezen.
 Bij de migratie zijn een dubbele postvakweergave na het verplaatsen door de
 wereldwerkruimte en overlap van Edge met de conceptenlijst hersteld.
 Deze controles zijn lokale ontwikkelvalidatie, geen productiekwalificatie.
+
+
+### Vervolg: Mijn Mall
+
+Ook het persoonlijke vervolgscherm gebruikt de gedeelde DS-root, de drie
+weergavemodi en één Edge. De oude inline stijl en losse wereldnavigatie zijn
+verwijderd. Winkelonderdelen staan als rustige, scrollbare tabs boven de inhoud;
+de bestaande hashlinks blijven werken. Lijsten, bewaarde objecten, bestellingen,
+zaakpost en aanvragen behouden hun domeincontrollers en bronstatussen.
+
+Edge biedt Nieuwe lijst en Nieuwe reismand alleen in Bewaard aan, en Vraag
+plaatsen alleen in Meer. De oorspronkelijke knoppen blijven de uitvoering
+bezitten. Het formulier krijgt expliciete toegankelijke veldnamen. De browserproef
+controleert de echte host op drie breedtes en in drie modi, bewaart een lijst
+via Edge, leest haar na herladen terug en controleert de acties na tabwisseling.
+Dit is lokale ontwikkelvalidatie; de open release- en kwalificatiepunten blijven gelden.

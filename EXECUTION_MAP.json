@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-27T16:51:12.672Z",
-   "commit": "c90411a3dc",
+   "op": "2026-12-27T17:14:31.445Z",
+   "commit": "41946e4620",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -39,9 +39,11 @@
      "server/accounts/profiel.js",
      "server/accounts/publiekmail.js",
      "server/accounts/registratie.js",
+     "server/accounts/ringbestand.js",
      "server/accounts/sessiegrens.js",
      "server/accounts/staff-eigenaar.js",
      "server/accounts/staff-lidkoppeling.js",
+     "server/accounts/staff-naam.js",
      "server/accounts/staff-sessie.js",
      "server/accounts/staff.js",
      "server/accounts/state.js",
@@ -69,6 +71,8 @@
      "server/ai.js",
      "server/anthropic.js",
      "server/archief.js",
+     "server/archiefregels.js",
+     "server/backupketenstand.js",
      "server/backupstand.js",
      "server/bedrijf/aansluiting.js",
      "server/bedrijf/bedrijfsprofiel.js",
@@ -268,9 +272,11 @@
      "server/config/productie-motor.js",
      "server/config/productie-opslag.js",
      "server/config/productie-pin.js",
+     "server/config/productie-sleutels.js",
      "server/config/productie.js",
      "server/config/registratie.js",
      "server/config/release-trust.js",
+     "server/config/tls.js",
      "server/config/turn-adres.js",
      "server/config/turn-credential.js",
      "server/config/turn.js",
@@ -683,12 +689,15 @@
      "server/kern/atelierweb.js",
      "server/kern/auditboek/anker.js",
      "server/kern/auditboek/ankersink.js",
+     "server/kern/auditboek/ankerstuk.js",
      "server/kern/auditboek/bewaring.js",
+     "server/kern/auditboek/einduitslag.js",
      "server/kern/auditboek/gebeurtenissen.js",
      "server/kern/auditboek/index.js",
      "server/kern/auditboek/regel.js",
      "server/kern/auditboek/schema.js",
      "server/kern/auditboek/schrijver.js",
+     "server/kern/auditboek/sleutels.js",
      "server/kern/auditboek/verifieer.js",
      "server/kern/auditsporen.js",
      "server/kern/automatisering.js",
@@ -786,7 +795,9 @@
      "server/kern/beraad/leesweergave.js",
      "server/kern/beraad/ronde.js",
      "server/kern/beraad/standen.js",
+     "server/kern/beraad/stembus.js",
      "server/kern/beraad/terugkoppeling.js",
+     "server/kern/beraad/tijdlijn.js",
      "server/kern/beraad/uitvoer.js",
      "server/kern/beraad/zicht.js",
      "server/kern/berichten/ai.js",
@@ -2665,6 +2676,7 @@
      "server/kern/overheid/rechtbankbeeld.js",
      "server/kern/overheid/regio.js",
      "server/kern/overheid/stemrecht.js",
+     "server/kern/overheid/stemregister.js",
      "server/kern/pakketten.js",
      "server/kern/pakketten/catalogus.js",
      "server/kern/partnernetwerk.js",
@@ -3003,6 +3015,7 @@
      "server/kern/rtfos/activiteiten.js",
      "server/kern/rtfos/afspraken.js",
      "server/kern/rtfos/anbi-grondslag.js",
+     "server/kern/rtfos/anoniem.js",
      "server/kern/rtfos/basis.js",
      "server/kern/rtfos/beleid.js",
      "server/kern/rtfos/berichten.js",
@@ -3202,6 +3215,7 @@
      "server/kern/sessiestroom-kijk.js",
      "server/kern/sessiestroom.js",
      "server/kern/settlement.js",
+     "server/kern/sleutelwoorden-kluis.js",
      "server/kern/sleutelwoorden-uitdaging.js",
      "server/kern/sleutelwoorden.js",
      "server/kern/sociaal.js",
@@ -3815,6 +3829,7 @@
      "server/kern/zaakcommand/signalen.js",
      "server/kern/zaakcommand/vak.js",
      "server/kern/zaakdoos/beheer.js",
+     "server/kern/zaakdoos/cloudlijn.js",
      "server/kern/zaakdoos/index.js",
      "server/kern/zaakdoos/journaal.js",
      "server/kern/zaakdoos/kloon.js",
@@ -3862,6 +3877,7 @@
      "server/lib/antwoordspoor.js",
      "server/lib/asn1.js",
      "server/lib/auditwacht.js",
+     "server/lib/backupstandvorm.js",
      "server/lib/beurt.js",
      "server/lib/browser-grepen.js",
      "server/lib/browser-inpage.js",
@@ -3887,7 +3903,9 @@
      "server/lib/eindstatus.js",
      "server/lib/experience-canon.js",
      "server/lib/foutisolatie.js",
+     "server/lib/geheimpaden.js",
      "server/lib/geo.js",
+     "server/lib/haal.js",
      "server/lib/handelingselectie.js",
      "server/lib/handelingsspoor.js",
      "server/lib/handelingwie.js",
@@ -3896,6 +3914,7 @@
      "server/lib/http1-res.js",
      "server/lib/http1.js",
      "server/lib/http2.js",
+     "server/lib/hybride-handtekening.js",
      "server/lib/idem-behouden.js",
      "server/lib/idem-contract-verklaringen.js",
      "server/lib/idem-contract.js",
@@ -4003,6 +4022,7 @@
      "server/lib/idemsleutels-zaakregie.js",
      "server/lib/idemsleutels.js",
      "server/lib/immutable-json.js",
+     "server/lib/interne-host.js",
      "server/lib/jws.js",
      "server/lib/keten-anker.js",
      "server/lib/keten-stukken.js",
@@ -4016,6 +4036,7 @@
      "server/lib/lokaaladres.js",
      "server/lib/lokale-taal.js",
      "server/lib/losvanverzoek.js",
+     "server/lib/losvolgorde.js",
      "server/lib/luisteradres.js",
      "server/lib/mutatiecontracten-aankomst.js",
      "server/lib/mutatiecontracten-abonnementen.js",
@@ -4204,12 +4225,15 @@
      "server/lib/padvorm.js",
      "server/lib/reisketen-antwoord.js",
      "server/lib/releaseidentiteit.js",
+     "server/lib/rsasterkte.js",
      "server/lib/rtgjson.js",
      "server/lib/sleutelbestand.js",
      "server/lib/sni.js",
      "server/lib/sqlite-gelijktijdigheid.js",
      "server/lib/stukgeheugen.js",
      "server/lib/tls-acme.js",
+     "server/lib/tls-beleid.js",
+     "server/lib/tls-uitkomst.js",
      "server/lib/tls.js",
      "server/lib/ui-bronnen.js",
      "server/lib/ui-vertaling.js",
@@ -4250,6 +4274,7 @@
      "server/media/openbare-plekken.js",
      "server/media/prive-leven.js",
      "server/media/proef.js",
+     "server/media/s3-lijst.js",
      "server/media/s3.js",
      "server/media/toegang.js",
      "server/meetpoort.js",
@@ -4451,6 +4476,7 @@
      "server/opzet/standbypoort.js",
      "server/opzet/start.js",
      "server/opzet/startcontrole.js",
+     "server/opzet/stemgeheim-overgang.js",
      "server/opzet/stopspoeling.js",
      "server/opzet/storingenwebhook.js",
      "server/opzet/stroomtoegang.js",
@@ -5268,6 +5294,7 @@
      "server/school/ouderportaal.js",
      "server/school/overdracht.js",
      "server/school/peiling-antwoord.js",
+     "server/school/peiling-telling.js",
      "server/school/peiling.js",
      "server/school/personeel-inlog.js",
      "server/school/personeel-mail.js",
@@ -5319,11 +5346,13 @@
      "server/smtp-in-data.js",
      "server/smtp-in-server.js",
      "server/smtp-in.js",
+     "server/smtp-opmaak.js",
      "server/smtp.js",
      "server/sso/binnenkomst.js",
      "server/sso/clientgeheim-rotatie.js",
      "server/sso/clientgeheim.js",
      "server/sso/haal.js",
+     "server/sso/identiteiten.js",
      "server/sso/index.js",
      "server/sso/jwks.js",
      "server/sso/jwt.js",
@@ -5392,6 +5421,7 @@
      "server/web/routing.js",
      "server/web/verrijk.js",
      "server/webauthn/cbor.js",
+     "server/webauthn/cose-eisen.js",
      "server/webauthn/index.js",
      "server/webpush.js"
     ],
@@ -6724,7 +6754,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "0d74cafdfee59678",
+  "ROUTEBRON.json": "86efa17ae954df37",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6836,7 +6866,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/aanmeldgesprek.js",
-    "regel": 65,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -6849,7 +6879,7 @@
    "rol": "eigen-poort",
    "bronregistratie": {
     "bestand": "server/routes/aanmeldgesprek.js",
-    "regel": 72,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21354,7 +21384,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/peiling.js",
-    "regel": 56,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21367,7 +21397,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/peiling-antwoord.js",
-    "regel": 20,
+    "regel": 22,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21393,7 +21423,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/peiling.js",
-    "regel": 76,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21406,7 +21436,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/peiling.js",
-    "regel": 85,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22342,7 +22372,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/webhook.js",
-    "regel": 108,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22368,7 +22398,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/webhook.js",
-    "regel": 121,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -44922,7 +44952,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/toegang.js",
-    "regel": 156,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -75826,7 +75856,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 52,
+    "regel": 57,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -75865,7 +75895,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 149,
+    "regel": 154,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -75878,7 +75908,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 134,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -75891,7 +75921,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 78,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -75904,7 +75934,7 @@
    "rol": "techniek",
    "bronregistratie": {
     "bestand": "server/routes/techniek/sso.js",
-    "regel": 103,
+    "regel": 108,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

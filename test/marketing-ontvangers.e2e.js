@@ -119,6 +119,67 @@ async function tegengehouden(...teksten) {
 }
 const straks = (dagen) => new Date(Date.now() + dagen * 86400000).toISOString().slice(0, 11) + '12:00';
 
+/* De echte kantoorkamer, met de stroom die haar ververst. */
+async function kantoor(width) {
+  const s = await open('/apps/leverancier.html', { viewport: { width, height: 800 },
+    storageState: { cookies: [], origins: [{ origin: srv.base, localStorage: [{ name: 'rtg_sup_station', value: 'kantoor' }, { name: 'rtg_lang', value: 'nl' }] }] } });
+  await s.page.waitForSelector('[data-ksec="marketing"]', { state: 'visible', timeout: 60000 });
+  await s.page.click('[data-ksec="marketing"]');
+  await s.page.waitForSelector('#prPlanGo', { timeout: 60000 });
+  await s.page.waitForSelector('#mkBio'); // de cijfers van De Salon staan er: de kamer is klaar met opbouwen
+  return s;
+}
+
+/* VERVERSEN MAAKT GEEN VELD LEEG. De app bouwt de kamer opnieuw op bij alles wat er in de zaak
+   gebeurt: een teambericht, een collega die iets plant, een foto erbij. Wie aan een brief
+   schreef, was hem dan kwijt. De lijsten gaan wel mee. */
+test('PR Plus: wat u typt blijft staan als er in de zaak iets gebeurt, en de lijst gaat wel mee', { skip }, async () => {
+  const { ctx, page, fouten } = await kantoor(390);
+  try {
+    const typ = async (velden) => { for (const [id, t] of Object.entries(velden)) await page.fill('#' + id, t); };
+    const staat = (...ids) => page.evaluate((x) => x.map((id) => document.getElementById(id).value), ids);
+    const collega = (tekst) => post('/api/supplier/pr/plan', { tekst, publiceerOp: new Date(Date.now() + 9 * 86400000).toISOString() }, manager);
+    await typ({ kSpText: 'Vanavond live muziek.', prNbOnd: 'Nieuws van het huis', prTitel: 'Lunch', prTekst: 'Een post die nog niet af is.', prNbTekst: 'Een brief waar ik al een kwartier aan schrijf.' });
+    await page.selectOption('#prSoort', 'deal');
+
+    // een collega plant iets: de lijst toont het, en u typt gewoon door waar u was
+    await page.evaluate(() => { const f = document.getElementById('prNbTekst'); f.focus(); f.setSelectionRange(9, 9); });
+    await collega('Post van een collega.');
+    await rijVan(page, 'Post van een collega.').waitFor();
+    await page.keyboard.type('lange ');
+    assert.deepEqual(await staat('kSpText', 'prNbOnd', 'prNbTekst', 'prSoort', 'prTitel', 'prTekst'),
+      ['Vanavond live muziek.', 'Nieuws van het huis', 'Een brieflange  waar ik al een kwartier aan schrijf.', 'deal', 'Lunch', 'Een post die nog niet af is.']);
+
+    // een foto erbij: dan wordt de hele kamer opnieuw opgebouwd, en ook dan
+    await post('/api/supplier/photo/add', { image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' }, manager);
+    await page.waitForSelector('[data-kphd]');
+    await page.keyboard.type('hele ');
+    assert.deepEqual(await staat('prNbTekst', 'prSoort', 'prTekst'), ['Een brieflange hele  waar ik al een kwartier aan schrijf.', 'deal', 'Een post die nog niet af is.']);
+
+    // zelf inplannen: dat formulier wordt leeg, de brief niet
+    await page.fill('#prOp', straks(6));
+    await page.click('#prPlanGo');
+    await rijVan(page, 'Een post die nog niet af is.').waitFor();
+    assert.deepEqual(await staat('prSoort', 'prTitel', 'prTekst', 'prOp', 'prNbOnd'), ['post', '', '', '', 'Nieuws van het huis']);
+
+    // een collega verstuurt de brief van deze week: wat u schreef blijft staan, en de kamer zegt waarom het nu niet kan
+    await page.route('**/api/supplier/pr/overzicht', async (route) => {
+      const echt = await route.fetch(), d = await echt.json();
+      await route.fulfill({ response: echt, json: { ...d, nieuwsbrief: { ...d.nieuwsbrief, magWeer: false } } });
+    });
+    await collega('Nog een post van een collega.');
+    await rijVan(page, 'Nog een post van een collega.').waitFor();
+    await page.getByText('De volgende brief kan 7 dagen na de vorige.').waitFor();
+    assert.equal(await page.locator('#prNbTekst').isVisible(), true);
+    assert.deepEqual(await staat('prNbOnd'), ['Nieuws van het huis']);
+    assert.deepEqual(fouten, []);
+  } finally {
+    await ctx.close();
+    for (const c of (await post('/api/supplier/pr/overzicht', {}, manager)).campagnes) if (c.status === 'gepland') await post('/api/supplier/pr/plan/weg', { id: c.id }, manager);
+    await post('/api/supplier/photo/remove', { index: 0 }, manager);
+  }
+});
+
 test('PR Plus: de nieuwsbriefkaart telt in woorden, voor en na het versturen', { skip }, async () => {
   const { ctx, page, fouten } = await open('/apps/leverancier-rtmail.html');
   try {
@@ -211,13 +272,14 @@ test('PR Plus: een tegengehouden post verdwijnt alleen als het formulier zegt da
       await page.waitForFunction(() => window.MELDINGEN.length && !document.getElementById('prTekst').value);
     };
 
-    // 1. er wordt iets anders weggehaald: het formulier is weer leeg en vervangt dan ook niets meer
+    // 1. er wordt iets anders weggehaald: het formulier blijft staan en zegt nog steeds wat het vervangt
     await opnieuw.click();
     assert.match(await versie.innerText(), /^Dit is de nieuwe versie van .Post A die niet kwijt mag.\. Plant u hem in, dan gaat de oude uit de lijst\./);
     await rijVan(page, 'Post C mag weg.').getByRole('button', { name: 'Haal weg' }).click();
     await page.getByRole('button', { name: 'Ja, haal weg' }).click();
     await rijVan(page, 'Post C mag weg.').waitFor({ state: 'detached' });
-    assert.deepEqual([await page.inputValue('#prTekst'), await versie.innerText()], ['', '']);
+    assert.deepEqual([await page.inputValue('#prTekst'), /nieuwe versie van .Post A/.test(await versie.innerText())], ['Post A die niet kwijt mag.', true]);
+    await page.getByRole('button', { name: 'Laat de oude staan' }).click();
     await planIn('Heel andere post B.', 2);
     assert.deepEqual((await planning()).filter((t) => /Post [AC]|post B/.test(t)).sort(), ['gepland Heel andere post B.', 'tegengehouden Post A die niet kwijt mag.']);
 
@@ -235,6 +297,17 @@ test('PR Plus: een tegengehouden post verdwijnt alleen als het formulier zegt da
     await page.waitForFunction(() => window.MELDINGEN.length === 2);
     assert.equal(await page.evaluate(() => window.MELDINGEN[1]), 'Ingepland; de oude versie is uit de lijst.');
     assert.deepEqual((await planning()).filter((t) => /Post A/.test(t)).sort(), ['gepland Post A, maar dan voor de lunch.', 'gepland Post A, met de tekst van nu.']);
+    assert.deepEqual([await page.inputValue('#prTekst'), await versie.innerText()], ['', ''], 'een verstuurd formulier is leeg en vervangt niets');
+
+    // 4. haalt een collega de oude intussen weg, dan valt er niets meer te vervangen; uw tekst blijft
+    await tegengehouden('Post D van vorige week.');
+    await page.evaluate(() => RTGZaakPR.ververs());
+    await rijVan(page, 'Post D van vorige week.').getByRole('button', { name: 'Plan opnieuw' }).click();
+    const d = (await post('/api/supplier/pr/overzicht', {}, manager)).campagnes.find((c) => c.tekst === 'Post D van vorige week.');
+    await post('/api/supplier/pr/plan/weg', { id: d.id }, manager);
+    await page.evaluate(() => RTGZaakPR.ververs());
+    await rijVan(page, 'Post D van vorige week.').waitFor({ state: 'detached' });
+    assert.deepEqual([await page.inputValue('#prTekst'), await versie.innerText()], ['Post D van vorige week.', '']);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
 });

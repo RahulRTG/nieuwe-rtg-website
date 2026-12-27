@@ -114,8 +114,16 @@
     laadTijdKaart(el);
   }
 
-  async function refresh(){
-    try { applyState((await API.call('/supplier/state')).state); renderAll(); }
+  /* `stroom`: er gebeurde iets in de zaak, en niet door een knop hier. In de marketingkamer komen
+     van de zaak zelf alleen de foto's; de rest haalt zij zelf op. Zijn die nog dezelfde, dan
+     blijft de kamer staan met wat iemand er typt en koos, en werkt de PR-kamer haar lijsten bij. */
+  async function refresh(stroom){
+    const fotos = () => stationMode === 'kantoor' && kantoorSec === 'marketing' && JSON.stringify((state && state.photos) || []);
+    const voor = stroom && fotos();
+    try {
+      applyState((await API.call('/supplier/state')).state);
+      if (!voor || voor !== fotos() || !window.RTGZaakPR || !RTGZaakPR.ververs()) renderAll();
+    }
     catch(e){
       // Een geweigerde algemene lezing bereikt renderStation niet. Alleen
       // de geopende reiswerktafel hercontroleert dan zijn eigen sessiepoort.

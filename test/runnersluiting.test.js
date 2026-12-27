@@ -428,7 +428,7 @@ test('een voorwaarde die de job niet inlost, maakt de rij een andere handeling; 
   assert.ok(!zonder.voorzieningen.includes('programma:turnserver'));
 });
 
-test('de echte keten: de afbouw in de job image is een andere handeling, en telt niet meer als lokaal', () => {
+test('de echte keten: de afbouw in de job image is een andere handeling, en telt niet meer als lokaal', (t) => {
   const afbouw = W.poorten().find(g => g.werkstroom === 'release-image.yml' && g.opdracht === 'npm run afbouw:software');
   const o = W.oordeel(afbouw);
   assert.equal(o.soortReden, 'runnersluiting', o.reden);
@@ -443,11 +443,20 @@ test('de echte keten: de afbouw in de job image is een andere handeling, en telt
   const kw = ms.find(m => m.doel === 'scripts/kwalificatie.js');
   assert.ok(kw.lokaalNiet.some(r => r.rij === 'release-image.yml:' + afbouw.regel && r.soortReden === 'runnersluiting'),
     'de na-controle volgt hier op een andere afbouw: ' + JSON.stringify(kw.lokaalNiet));
-  /* En een replay van de job speelt hem evenmin: dan telde hij via een omweg toch. */
-  const wacht = W.poorten().filter(g => g.werkstroom === 'wacht.yml' && g.job === 'browser');
+  /* En een replay van de job speelt hem evenmin: dan telde hij via een omweg
+     toch. De browserjob van wacht.yml zet coturn sinds 27 december 2026 zelf
+     neer; zonder die stap en als een geheel (zoals hij was) weigert de replay
+     hem om deze reden. */
+  const echt = W.poorten().filter(g => g.werkstroom === 'wacht.yml' && g.job === 'browser');
+  assert.ok(echt.length && echt.every(g => !(g.runnerBeslist || []).length), 'de job zet coturn neer');
+  const tekst = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'wacht.yml'), 'utf8');
+  const zonder = tekst.replace(/ {6}- name: coturn en eSpeak NG[^\n]*\n {8}run: \|\n(?: {10}[^\n]*\n)+/, '');
+  const geheel = zonder.replace(/ {4}strategy:\n {6}fail-fast: false\n {6}matrix:\n {8}deel: \[1, 2, 3, 4, 5\]\n/, '').replaceAll('${{ matrix.deel }}/5', '1/1');
+  assert.ok(zonder !== tekst && geheel !== zonder);
+  const map = boom(t, { 'wacht.yml': geheel });
+  const wacht = W.poorten({ map }).filter(g => g.job === 'browser');
   assert.ok(wacht.some(g => (g.runnerBeslist || []).length));
-  const ws = W.werkstromen().find(x => x.bestand === 'wacht.yml');
-  const m = require('../scripts/lib/jobreplay').herspeelbaar(ws, 'browser', wacht);
+  const m = require('../scripts/lib/jobreplay').herspeelbaar(W.werkstromen(map).find(x => x.bestand === 'wacht.yml'), 'browser', wacht);
   assert.equal(m.ja, false);
   assert.equal(m.soortReden, 'runnersluiting', m.waarom);
 });

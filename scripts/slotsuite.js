@@ -341,11 +341,11 @@ function inrichtingVan(jobs, weiger) {
    niet in het artefact van zijn job schrijft, een artefact dat het patroon mist of dat een
    ander been of een andere upload ook levert, en --delen dat niet het aantal
    benen is. */
-function a11yVanKeten(tekst, ronde) {
+function a11yVanKeten(tekst, ronde, naam = 'ci.yml') {
   const W = require('./lib/werkstroom');
-  const weiger = t => { throw new Error('de a11y-laag van de Slotsuite volgt niet uit ci.yml: ' + t); };
+  const weiger = t => { throw new Error('de a11y-laag van de Slotsuite volgt niet uit ' + naam + ': ' + t); };
   const jobs = W.ontleed(tekst).jobs || {};
-  const poorten = W.poortenVan('ci.yml', tekst);
+  const poorten = W.poortenVan(naam, tekst);
   const { oordeel, wacht } = oordeelUitKeten(W, poorten, jobs, 'scripts/a11y-oordeel.js', weiger);
   const benen = poorten.filter(g => g.job === wacht && g.doel === 'scripts/a11y.js').flatMap(g => W.benen(g));
   if (!benen.length) weiger('de job ' + wacht + ' meet niets met scripts/a11y.js');
@@ -410,6 +410,12 @@ const JOURNAAL = '.schermjournaal';
    nieuw pad in de ronde (RTG_TOETSDUUR), en een been dat er zelf een kiest,
    weigert (kaleAanroep). Het veranderbereik leest ze allemaal. */
 const STANDAARDDUUR = '.toetsduur';
+function schermaanroepen(W, benen, weiger) {
+  const scripts = W.pakketScripts();
+  const draaien = benen.map(g => kaleAanroep(W, scripts, g, ['RTG_SCHERMJOURNAAL', 'RTG_TOETSDUUR'], weiger));
+  if (benen.some(g => g.werkmap)) weiger('een stap draait in de keten in een eigen werkmap');
+  return draaien;
+}
 function schermenVanKeten(tekst, ronde) {
   const W = require('./lib/werkstroom');
   const weiger = t => { throw new Error('de schermlaag van de Slotsuite volgt niet uit ci.yml: ' + t); };
@@ -421,9 +427,8 @@ function schermenVanKeten(tekst, ronde) {
   const gaten = poorten.filter(g => g.job === wacht && g.doel === 'scripts/e2e.js');
   if (gaten.length !== 1) weiger('de job ' + wacht + ' draait de schermtoetsen niet in precies een stap');
   const benen = W.benen(gaten[0], { perBeen: true });
-  const scripts = W.pakketScripts();
-  const draaien = benen.map(g => kaleAanroep(W, scripts, g, ['RTG_SCHERMJOURNAAL', 'RTG_TOETSDUUR'], weiger));
-  if ([oordeel, ...benen].some(g => g.werkmap)) weiger('een stap draait in de keten in een eigen werkmap');
+  const draaien = schermaanroepen(W, benen, weiger);
+  if (oordeel.werkmap) weiger('een stap draait in de keten in een eigen werkmap');
   const ups = acties(jobs[wacht], 'upload-artifact').filter(s => padVan(s) === JOURNAAL);
   if (ups.length !== 1 || ups[0].if) weiger('de benen uploaden hun ' + JOURNAAL + ' niet in precies een artefact van hun job');
   const up = ups[0];
@@ -440,7 +445,40 @@ function schermenVanKeten(tekst, ronde) {
   stappen.push(['schermjournaal samenvoegen', ['bash', ['-e', '-c', blok], {}, ronde]]);
   stappen.push(['schermdekking', [NODE, [oordeel.doel, '--lees', path.join(ronde, JOURNAAL)], W.stapOmgeving(oordeel)], gelijkAan(oordeel)]);
   return { vers: [path.join(ronde, d.path), path.join(ronde, JOURNAAL), path.join(ronde, 'schermduur')], stappen, duurmetingen,
-    eist: inrichtingVan([jobs[wacht], jobs[oordeel.job]], weiger) };
+    eist: inrichtingVan([jobs[wacht], jobs[oordeel.job]], weiger), aanroepen: draaien.map(({ args, env }) => ({ args, env })) };
+}
+
+/* DEZELFDE BENEN IN EEN TWEEDE WERKSTROOM. De browsercanary van wacht.yml
+   draait de schermtoetsen en de a11y-scan in de benen van ci.yml, op een ander
+   moment en op de nieuwste runner. Zijn die benen letterlijk dezelfde (elke
+   opdracht, elke omgeving, het oordeel, en wat de job op zijn machine zet), dan
+   draait de laag die ze uit ci.yml speelt, ook de gaten van wacht.yml in hun
+   vorm; dat gat staat dan in `ook` naast het merk (scripts/lib/ketenmerk.js).
+   Wijkt er een af, of is hij niet af te leiden, dan is het een andere handeling
+   en staat er niets: de rijen van wacht.yml ontbreken dan lokaal, en de
+   bewijsladder zegt dat. test/wachtcanary.test.js zakt als het zover komt. */
+function schermtweeling(naam, tekst) {
+  const W = require('./lib/werkstroom');
+  const weiger = t => { throw new Error('de schermtoetsen van ' + naam + ': ' + t); };
+  const gaten = W.poortenVan(naam, tekst).filter(g => g.doel === 'scripts/e2e.js');
+  if (gaten.length !== 1) weiger(gaten.length + ' stappen in plaats van een');
+  const benen = W.benen(gaten[0], { perBeen: true });
+  return { benen, aanroepen: schermaanroepen(W, benen, weiger).map(({ args, env }) => ({ args, env })),
+    eist: inrichtingVan([(W.ontleed(tekst).jobs || {})[gaten[0].job]], weiger) };
+}
+function tweelingen(naam, tekst, ronde, { a11y, schermen }) {
+  const gelijk = (x, y) => JSON.stringify(x) === JSON.stringify(y);
+  const probeer = lees => { try { return lees(); } catch (e) { return { reden: e.message }; } };
+  const uit = {};
+  const a = probeer(() => a11yVanKeten(tekst, ronde, naam));
+  const kaal = l => [l.vers, l.eist, l.stappen.map(st => [st[0], st[1]])];
+  if (!a.reden && gelijk(kaal(a), kaal(a11y))) a11y.stappen.forEach((st, i) => { st[2].ook = [a.stappen[i][2].keten]; });
+  else uit.a11y = a.reden || 'andere benen, inrichting of oordeel dan ci.yml';
+  const e = probeer(() => schermtweeling(naam, tekst));
+  if (!e.reden && gelijk([e.aanroepen, e.eist], [schermen.aanroepen, schermen.eist]))
+    schermen.stappen.slice(0, e.benen.length).forEach((st, i) => { st[2].ook = [gelijkAan(e.benen[i]).keten]; });
+  else uit.schermen = e.reden || 'andere benen of inrichting dan ci.yml';
+  return uit;
 }
 
 /* DE TESTSUITE IN DE VORM VAN DE KETEN, en de twee meters die haar journaal
@@ -1099,6 +1137,9 @@ function beproevingVanKeten(tekst, scripts, wortel) {
 const CI_YML = fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'ci.yml'), 'utf8');
 const A11Y = a11yVanKeten(CI_YML, RONDE);
 const SCHERMEN = schermenVanKeten(CI_YML, RONDE);
+/* Wat van de canary niet letterlijk dezelfde benen heeft, met de reden. */
+const CANARY_WIJKT_AF = tweelingen('wacht.yml', fs.readFileSync(path.join(WORTEL, '.github', 'workflows', 'wacht.yml'), 'utf8'), RONDE,
+  { a11y: A11Y, schermen: SCHERMEN });
 const TOETSEN = toetsenVanKeten(CI_YML, RONDE);
 const DEKKINGSVLOER = vloerVanKeten(CI_YML, RONDE, TOETSEN);
 const PG = postgresVanKeten(CI_YML, RONDE);
@@ -1864,4 +1905,4 @@ async function verloop(o, lopend) {
 
 if (require.main === module) suite().then(code => { process.exitCode = code; })
   .catch(e => { console.error('[slotsuite] ' + e.message); process.exitCode = e.exitcode || 1; });
-module.exports = { suite, LAGEN, KETENSTAP, RONDE, draai, laagMist, beproevingVanKeten, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };
+module.exports = { suite, LAGEN, CANARY_WIJKT_AF, tweelingen, KETENSTAP, RONDE, draai, laagMist, beproevingVanKeten, a11yVanKeten, schermenVanKeten, toetsenVanKeten, vloerVanKeten, postgresVanKeten, veranderbereikVanKeten };

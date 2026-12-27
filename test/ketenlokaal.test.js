@@ -1417,7 +1417,8 @@ test('de lokale keten en de ladder: de a11y-benen blijven gedekt, en het oordeel
   assert.equal(benen.length, a11y.stappen.length - 1);
   assert.ok(benen.every(r => r.stand === 'gedekt'), 'de Slotsuite draait deze benen al');
   const oordeel = rijen.filter(r => r.doel === 'scripts/a11y-oordeel.js');
-  assert.deepEqual(oordeel.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'artefact']],
+  assert.deepEqual(oordeel.map(r => [r.gat.werkstroom, r.stand, r.oordeel.soortReden]),
+    [['ci.yml', 'niet-lokaal', 'artefact'], ['wacht.yml', 'niet-lokaal', 'artefact']],
     'de lokale keten kan het oordeel zelf niet draaien: zijn metingen komen uit de Slotsuite');
   for (const r of benen.concat(oordeel)) for (const v of r.gat.voorzieningen || [])
     assert.ok(a11y.eist.includes(v), v + ' vraagt de keten hier, en de laag eist het niet');
@@ -1596,16 +1597,12 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   const rijen = ci.plan({ alle: true, register: false, voorziening: () => ({ er: true }) });
   const e2e = rijen.filter(r => r.doel === 'scripts/e2e.js');
   assert.deepEqual([...new Set(e2e.map(r => r.gat.werkstroom))].sort(), ['ci.yml', 'wacht.yml']);
-  /* De benen van ci.yml draait de Slotsuite in hun vorm. De volle ronde van
-     wacht.yml (zonder --deel en zonder RTG_E2E_STRICT) draait zij niet: die
-     vorm is hier een andere handeling, en de ladder zegt dat (lokaalNiet). */
+  /* De benen van ci.yml draait de Slotsuite in hun vorm, en die van de canary
+     in wacht.yml zijn letterlijk dezelfde (tweelingen, scripts/slotsuite.js). */
   const inCi = e2e.filter(r => r.gat.werkstroom === 'ci.yml'), wacht = e2e.filter(r => r.gat.werkstroom === 'wacht.yml');
   assert.ok(inCi.length && inCi.every(r => r.stand === 'gedekt'), 'de Slotsuite draait de schermtoetsen al, en de keten niet nog eens: ' +
     e2e.map(r => r.gat.werkstroom + ':' + r.gat.regel + ' ' + r.stand).join(', '));
-  /* Sinds herstelronde 6 is die vorm al eerder een andere handeling: de job
-     zet geen coturn neer, en test/lib/coturn.js gooit dan onder CI waar hij
-     hier overslaat (scripts/lib/runnersluiting.js). */
-  assert.deepEqual(wacht.map(r => [r.stand, r.soortReden || r.oordeel.soortReden]), [['niet-lokaal', 'runnersluiting']]);
+  assert.ok(wacht.length && wacht.every(r => r.stand === 'gedekt'), wacht.map(r => r.stand + ' ' + r.waarom).join(', '));
   const oordeel = rijen.filter(r => r.doel === 'scripts/schermen.js');
   assert.deepEqual(oordeel.map(r => [r.stand, r.oordeel.soortReden]), [['niet-lokaal', 'artefact']],
     'de lokale keten kan het oordeel zelf niet draaien: zijn journalen komen uit de Slotsuite');
@@ -1616,9 +1613,9 @@ test('de lokale keten en de ladder: de schermtoetsen gedekt, en hun oordeel telt
   assert.equal(m('scripts/schermen.js').lokaal, true, 'het oordeel draait in de Slotsuite');
   assert.deepEqual(m('scripts/schermen.js').lokaalNiet.map(x => [x.rij, x.soortReden]), [['ci.yml:' + oordeel[0].gat.regel, 'checkout']],
     'en het mist daar niets van de keten, behalve dat zijn job ondiep uitcheckt');
-  assert.deepEqual(m('scripts/e2e.js').lokaalNiet.map(x => [x.rij, x.soortReden]), wacht.map(r => ['wacht.yml:' + r.gat.regel, 'runnersluiting'])
-    .concat([...new Set(inCi.map(r => 'ci.yml:' + r.gat.regel))].map(p => [p, 'checkout'])),
-    'de schermtoetsen missen lokaal de volle ronde van wacht.yml, en de job schermen checkt ondiep uit');
+  assert.deepEqual(m('scripts/e2e.js').lokaalNiet.map(x => [x.rij, x.soortReden]),
+    [...new Set(inCi.map(r => 'ci.yml:' + r.gat.regel))].map(p => [p, 'checkout']),
+    'de schermtoetsen missen lokaal alleen dat de job schermen ondiep uitcheckt; de canary haalt de hele geschiedenis op');
   /* Zonder de schermlaag draait de lokale keten de schermtoetsen weer zelf, en
      telt alleen het oordeel weer als keten: de daling komt van precies dat. */
   const zonder = ladder.meet({ lagen: LAGEN.filter(l => l !== laag) });

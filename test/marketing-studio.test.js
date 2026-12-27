@@ -120,6 +120,12 @@ test('Audience Researcher: aantallen, en onder vijf klanten geen verdeling', () 
   assert.deepEqual([genoeg.aangemeld, genoeg.aangemeldTekst], [5, '5 aangemeld voor post (stand van gisteren)']);
   assert.deepEqual(genoeg.verdeling, { eenmalig: 2, terugkerend: 2, vast: 1, actief90: 3 });
   assert.equal(JSON.stringify(genoeg).includes('K1'), false, 'geen codenamen in de uitkomst');
+  /* Weinig klanten en genoeg aanmeldingen: het aantal staat er gewoon, dus de zin eronder zegt niet
+     dat het er niet staat. Zij klopt bij alle drie. */
+  const nieuw = maak({ bron: { klanten: () => [klant(1, 1), klant(2, 2)], aangemeld: () => ['a', 'b', 'c', 'd', 'e', 'f', 'g'] } }).s.publiekLezing('Z', NU);
+  assert.deepEqual([nieuw.aangemeld, nieuw.aangemeldTekst, nieuw.verdeling], [7, '7 aangemeld voor post (stand van gisteren)', null]);
+  for (const r of [weinig, genoeg, nieuw]) assert.equal(r.grens,
+    'Alleen aantallen. Onder 5 klanten tonen wij geen verdeling, en bij 1 tot en met 4 aanmeldingen geen aantal, omdat een klein getal een mens aanwijst.');
 });
 
 test('Lead Magnet: een aanmeldlink op de site, de Salon als er geen site is, anders een fout', () => {

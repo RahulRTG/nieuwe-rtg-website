@@ -102,7 +102,7 @@ module.exports = ({ dossier, balie, bron }) => {
     const uit = { ok: true, klanten: klanten.length, volgers: Number(lees('volgers', code)) || 0,
       aangemeld: klein.getal((lees('aangemeld', code) || []).length), verdeling: null,
       aangemeldTekst: klein.woorden((lees('aangemeld', code) || []).length, 'aangemeld voor post') + ' (stand van gisteren)',
-      grens: 'Alleen aantallen. Onder ' + MIN_KLANTEN + ' klanten toont dit geen verdeling en geen aantal aanmeldingen, omdat een klein getal een mens aanwijst.' };
+      grens: 'Alleen aantallen. Onder ' + MIN_KLANTEN + ' klanten tonen wij geen verdeling, en bij 1 tot en met ' + (klein.MIN - 1) + ' aanmeldingen geen aantal, omdat een klein getal een mens aanwijst.' };
     if (klanten.length < MIN_KLANTEN) return uit;
     const recent = (k) => Number.isFinite(Date.parse(k.laatste)) && Date.parse(k.laatste) >= t - 90 * DAG;
     uit.verdeling = {

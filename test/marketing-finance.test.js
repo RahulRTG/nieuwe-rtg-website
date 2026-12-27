@@ -1,7 +1,8 @@
-/* De Finance-afdeling van een zaak (server/kern/marketing/finance.js,
-   MARKETING.md par. 6.5): de Invoice Chaser en de Payment Matcher leggen
-   alleen voorstellen op de balie, een herinnering dreigt nooit met kosten, en
-   alleen een eenduidige koppeling wordt een afboeking.
+/* De Finance-afdeling van een zaak (server/kern/marketing/finance.js en, voor
+   de Payment Matcher, finance-koppelen.js; MARKETING.md par. 6.5): de Invoice
+   Chaser en de Payment Matcher leggen alleen voorstellen op de balie, een
+   herinnering dreigt nooit met kosten, en alleen een eenduidige koppeling wordt
+   een afboeking.
    Draai: node --test test/marketing-finance.test.js */
 'use strict';
 const test = require('node:test');

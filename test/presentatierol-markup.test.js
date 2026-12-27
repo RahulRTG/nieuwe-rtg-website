@@ -141,7 +141,10 @@ test('alle vaste markup gebruikt native zichtbaarheid in plaats van style.displa
       assert.match(markup, new RegExp('id="' + id + '"[^>]*hidden|hidden[^>]*id="' + id + '"'),
         bestand + ': ' + id + ' begint veilig verborgen');
     }
-    if (bestand !== 'public/apps/notities.html') {
+    if (bestand === 'public/apps/vertaler.html') {
+      assert.match(html, /\/ds\/rtg-ds\.css/, bestand);
+      assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
+    } else if (bestand !== 'public/apps/notities.html') {
       assert.match(html, /\/ds\/componenten\/presentatierol\.css/, bestand);
     }
   }

@@ -463,3 +463,28 @@ bekeken. Modelkwaliteit is hiermee niet gekwalificeerd.
 De repositorycontrole slaagt. De ontwerpsysteemcontrole telt 105 gemigreerde
 schermen zonder schendingen. De volledige migratie, 912 verlopen APPWERKT-bewijzen
 en productiekwalificatie blijven open.
+
+### Vervolg: Vertaler
+
+Vertaler gebruikt de gedeelde DS-root en drie kleurmodi. De taalkeuzes krijgen
+op mobiel voldoende ruimte; Edge biedt talen wisselen, kopiëren en lokaal
+bewaren. Reiszinnen en bewaarde zinnen zijn native knoppen met toetsenbordbediening.
+De bestaande spraakpolicy en domeinroutes blijven behouden. De herkomstmeldingen
+voor woordenboek en handmatige route hebben een eigen kleine presentatiemodule.
+
+Een ingetypte wijziging maakt het vorige resultaat direct onbruikbaar voor
+kopiëren en bewaren. Vertraagde antwoorden van een eerdere invoer worden
+genegeerd. Verbindingsuitval krijgt een zichtbare melding en laat die acties
+geblokkeerd. Zo wordt een oude vertaling niet bij een nieuwe bronzin bewaard.
+
+Elf gerichte browser- en domeintests slagen, plus 25 aanvullende regressies voor
+spraakpolicy, bronmeldingen en presentatierollen. De browserketen gebruikt het
+echte woordenboek, bewaart via Edge, leest terug na herladen en opent een
+reiszin met Enter. Vertraagde antwoorden en netwerkuitval zijn gecontroleerd
+geïnjecteerd; drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve
+stijl- en scriptketen zijn gecontroleerd. Mobiel en desktop zijn visueel bekeken.
+Werkelijke microfoon-, klembord- en spraakuitvoer zijn hiermee niet gekwalificeerd.
+De ontwerpsysteemcontrole telt 106 schermen zonder schendingen. De volledige
+migratie, 912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+
+De definitieve repositorycontrole voor deze stap slaagt.

@@ -53,13 +53,15 @@ test('Agenda labelt een regels- of handmatige route in plaats van een persoonlij
 });
 
 test('Vertaler toont woordenboek en handmatige terugval als herkomst, niet als modelvertaling', () => {
-  const bron = lees('public/apps/vertaler/app.js');
+  const bron = lees('public/apps/vertaler/herkomst.js');
+  const app = lees('public/apps/vertaler/app.js');
+  assert.match(lees('public/apps/vertaler.html'), /herkomst\.js[\s\S]*vertaler\/app\.js/);
   assert.match(bron, /function handmatigeVertaling\(d\)/);
   assert.match(bron, /d\.handmatig === true && d\.werkkaart/);
   assert.match(bron, /Handmatige route:/);
   assert.match(bron, /d\.ai === false && d\.modus === 'woordenboek'/);
   assert.match(bron, /Vaste taalhulp:/);
-  assert.match(bron, /var herkomst = vertaalHerkomst\(r\.body\)/);
+  assert.match(app, /var herkomst = window\.RTGVertaalHerkomst\(r\.body\)/);
 });
 
 test('Rendez-vous en Geld tonen de handmatige of regelbron zichtbaar', () => {

@@ -38,7 +38,7 @@
   "klassen": {
     "kwantumkwetsbaar": {
       "betekenis": "asymmetrisch en klassiek: een kwantumcomputer die groot genoeg is breekt dit",
-      "bestanden": 43,
+      "bestanden": 44,
       "regels": {
         "DH": 1,
         "EC": 22,
@@ -48,13 +48,13 @@
         "ECDSA-SHA384": 2,
         "ECDSA-SHA512": 1,
         "ES256": 5,
-        "Ed25519": 55,
+        "Ed25519": 60,
         "OKP": 1,
         "P-256": 20,
         "P-384": 1,
         "RS256": 3,
-        "RSA": 20,
-        "RSA-OAEP": 1,
+        "RSA": 21,
+        "RSA-OAEP": 2,
         "RSA-PSS": 1,
         "RSA-SHA256": 5,
         "RSA-SHA384": 2,
@@ -65,10 +65,10 @@
     },
     "post-kwantum": {
       "betekenis": "asymmetrisch volgens FIPS 203, 204 of 205",
-      "bestanden": 6,
+      "bestanden": 7,
       "regels": {
-        "ML-DSA-87": 11,
-        "ML-KEM-1024": 13,
+        "ML-DSA-87": 13,
+        "ML-KEM-1024": 14,
         "SLH-DSA-SHA2-256s": 5
       }
     },
@@ -117,15 +117,15 @@
   },
   "eindpunten": {
     "betekenis": "hier spreekt een protocol zelf de sleutel af; welk algoritme dat wordt, staat meestal niet in de bron",
-    "bestanden": 51,
+    "bestanden": 52,
     "regels": {
       "TLS (rol niet opgelost)": 2,
       "TLS door certbot": 5,
       "TLS door cloudflared": 9,
       "TLS door coturn": 3,
       "TLS of SSH door git": 2,
-      "TLS-client": 25,
-      "TLS-server": 5,
+      "TLS-client": 26,
+      "TLS-server": 6,
       "Web Push": 2,
       "WebAuthn": 9,
       "WebRTC": 17
@@ -171,6 +171,7 @@
         "noodserver",
         "post-ontvangen",
         "post-versturen",
+        "pqc-meting",
         "releaseketen",
         "tls-beleid",
         "tls-meting",
@@ -767,6 +768,24 @@
       }
     },
     {
+      "id": "pqc-meting",
+      "doel": "De prestatiemeting zet klassiek met opzet naast hybride, met wegwerpsleutels op de eigen machine. Er gaat niets van RTG overheen.",
+      "dreiging": [
+        "GEEN"
+      ],
+      "fase": "gepland",
+      "actie": "Weghalen als er geen klassieke kant meer is om mee te vergelijken.",
+      "bestanden": {
+        "scripts/pqc-meting.js": {
+          "Ed25519": 5,
+          "RSA": 1,
+          "RSA-OAEP": 1,
+          "TLS-client": 1,
+          "TLS-server": 1
+        }
+      }
+    },
+    {
       "id": "publieke-ca",
       "doel": "Certificaten van een publieke CA voor de voordeur en de relay: de accountsleutel, de aanvraag en de sleutel van het certificaat.",
       "dreiging": [
@@ -1147,6 +1166,14 @@
         "SecP256r1MLKEM768",
         "SecP384r1MLKEM1024",
         "X25519MLKEM768"
+      ]
+    },
+    {
+      "id": "pqc-meting",
+      "bestand": "scripts/pqc-meting.js",
+      "gevonden": [
+        "ML-DSA-87",
+        "ML-KEM-1024"
       ]
     },
     {

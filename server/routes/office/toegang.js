@@ -4,7 +4,7 @@ module.exports = (octx) => {
   const { kern, officeQueryMag } = octx;
   const { OFFICE_CODE, app, archief, crypto, db, loginFails, noteFailedTry, officeAuth, kluisAuth, officeState,
           rememberSession, sessionFor, sseClients, tooManyTries, totpOk, veiligGelijk, logInlog, securityLogKeten,
-          handelingsspoor, sessiestroom } = kern;
+          handelingsspoor, sessiestroom, boardroomWie, magBalie } = kern;
   /* De kantoorstroom opent met een stroomticket (../../kern/sessiestroom.js):
      dezelfde toets als altijd, maar de sessie staat niet meer in het adres. */
   sessiestroom.soort('kantoor', { geldig: raw => officeQueryMag(raw) });
@@ -144,9 +144,10 @@ app.get('/api/office/stream', async (req, res) => {
   res.write('retry: 3000\n\n');
   /* De stroom kent zijn sessie (AUTHORITY.md fase 3): kern/kantoor/intrekking.js
      sluit hem bij een intrekking, en kern/sse.js vraagt voor elk bericht opnieuw
-     of het token nog een kantoortoken is. */
-  const oSess = sessionFor(tok);
-  const client = { office: true, res, sid: (oSess && oSess.sid) || null, geldig: () => officeQueryMag(tok) };
+     of het token nog een kantoortoken is. Op `mens` en `balie` richt die een sein
+     (`alleenVoor`); de gedeelde code is geen mens. */
+  const oSess = sessionFor(tok), mens = boardroomWie({ get: () => 'Bearer ' + tok });
+  const client = { office: true, res, sid: (oSess && oSess.sid) || null, geldig: () => officeQueryMag(tok), mens, balie: () => magBalie(mens) };
   sseClients.push(client);
   const ping = setInterval(() => res.write(': ping\n\n'), 25000);
   req.on('close', () => { clearInterval(ping); const i = sseClients.indexOf(client); if (i >= 0) sseClients.splice(i, 1); });

@@ -35,8 +35,10 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
     bus.publish('sse', { doel: 'sup', match: code, event, data, envelop: { classificatie: 'intern' },
       ...(alleenVoor ? { alleenVoor } : {}) });
   }
-  function sseToOffice(event, data) {
-    bus.publish('sse', { doel: 'office', event, data, envelop: { classificatie: 'intern' } });
+  // Voor het kantoor is `alleenVoor` { balie } (een zetel) en/of { mens } (een persoon); zonder: elke kantoorstroom
+  function sseToOffice(event, data, alleenVoor) {
+    bus.publish('sse', { doel: 'office', event, data, envelop: { classificatie: 'intern' },
+      ...(alleenVoor ? { alleenVoor } : {}) });
   }
 
   const notifySupplier = require('./leveranciersmeldingen')({ meldingen: () => db.data.supplierNotifications, save, crypto, rtgKlok, sseToSupplier });

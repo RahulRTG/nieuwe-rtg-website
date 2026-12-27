@@ -135,8 +135,8 @@ module.exports = (kern) => {
   /* ---------------------------------------------------------- bellen ------ */
   /* De belrij. Alleen wat er NU rinkelt of loopt: een gemiste oproep hoort in de
      zaak thuis en niet in een rij die iemand nog denkt te kunnen aannemen. */
-  app.post('/api/office/service/gesprekken', officeAuth, balieAuth, (req, res) => veilig(res, () =>
-    ({ ok: true, gesprekken: serviceGesprek.rij() })));
+  app.post('/api/office/service/gesprekken', officeAuth, balieAuth, (req, res) => veilig(res, async () =>
+    ({ ok: true, gesprekken: await serviceGesprek.rij() })));
 
   app.post('/api/office/service/gesprek/neem', officeAuth, balieAuth, (req, res) => veilig(res, () =>
     serviceGesprek.neem(kort(lijf(req).gesprek, 40), { mens: req.balieKey })));

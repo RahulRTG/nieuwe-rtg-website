@@ -73,14 +73,31 @@ function waarUTypt() {
     if (van) k.setSelectionRange(...van);
   };
 }
-/* Herschreef het model een kaart waarop u al bezig was, dan gaat wat u typte of koos voor: het
-   blijft in het veld staan, en de tekst van het model staat eronder. Paste een MENS de tekst
-   aan, dan is het andersom (restVan in ./leverancier-marketing-balie.js). */
-function uwTekstGaatVoor(v) {
+/* Er is een nieuwe versie van een kaart waarop u bezig was. Herschreef het MODEL hem, dan gaat
+   wat u typte of koos voor: het blijft in het veld staan, en de tekst van het model staat
+   eronder. Paste een MENS hem aan, dan hoort wat u typte bij de oude tekst (restVan in
+   ./leverancier-marketing-balie.js). Uw moment en uw beeld horen bij geen tekst: die blijven
+   staan. Vielen ze stil weg, dan stond wat voor later was meteen op De Salon. */
+function uwWerkBlijft(v) {
   const w = WERK.get(v.id), n = versieVan(v);
-  if (w && v.status === 'wacht' && w.versie === n - 1 && v.aangepast && v.aangepast.door === 'lokaal model') {
+  if (!w || v.status !== 'wacht' || w.versie === n) return;
+  if (w.versie === n - 1 && v.aangepast && v.aangepast.door === 'lokaal model') {
     WERK.set(v.id, { ...w, versie: n, naast: w.concept !== undefined });
+    return;
   }
+  const bleef = ['moment', 'beeld'].filter((k) => w[k] !== undefined);
+  WERK.set(v.id, { versie: n, oud: w.concept || w.oud, van: w.van, bleef, ...Object.fromEntries(bleef.map((k) => [k, w[k]])) });
+}
+/* Wat u over het moment en het beeld moet weten voordat u goedkeurt; het staat onder die velden. */
+function keuzeZin(v) {
+  const w = werkVan(v), anderMoment = w.moment !== undefined && gekozenMoment(v) === undefined;
+  const bleef = (w.bleef || []).filter((k) => k !== 'moment' || !anderMoment);
+  return [
+    bleef.length && 'Uw keuze voor ' + rij(bleef.map((k) => 'het ' + k)) + ' is blijven staan bij de nieuwe tekst.',
+    bleef.includes('moment') && !w.moment && 'Het moment is leeg: goedkeuren plaatst meteen.',
+    anderMoment && 'Intussen is er een ander moment gekozen; dat staat nu in het veld.',
+    bleef.includes('beeld') && w.beeld && BEELDEN && !BEELDEN.some((b) => b.src === w.beeld) && 'Dat beeld mag niet meer; kies een ander.'
+  ].filter(Boolean).join(' ');
 }
 /* Wie schreef het: bewaard bij het voorstel, dus ook morgen nog te zien. Een afboeking en
    een factuur zijn boekhouding; daar schrijft nooit een model aan mee. */

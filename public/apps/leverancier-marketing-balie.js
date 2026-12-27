@@ -6,7 +6,8 @@
    - wordt wat u typte eerst bewaard. Geeft de server een andere tekst terug (hij rekent
      een factuurtotaal na), dan leest u die voordat u goedkeurt;
    - blijft wat u typte of koos staan als de lijst ververst (WERK), ook op een andere
-     kaart dan die waarover u net besloot;
+     kaart dan die waarover u net besloot. Wijzigde een ander de tekst, dan blijven uw
+     moment en beeld staan en zegt de kaart dat (uwWerkBlijft, keuzeZin);
    - staat de uitkomst op de kaart en boven de lijst, en verdwijnt ze niet vanzelf.
 
    Het scherm beslist niets zelf: hoeveel er past, waar een moment kan, welk beeld mag, wat
@@ -34,7 +35,10 @@ const anders = (v) => tekstVan(v) !== v.concept || beeldAnders(v);
 const restVan = (v) => { const w = WERK.get(v.id), t = !w ? '' : v.status === 'wacht' && w.versie === versieVan(v) ? w.oud : w.concept || w.oud; return t && t !== v.concept ? t : ''; };
 /* Een moment in uw eigen tijd. Een moment dat al voorbij is, staat niet meer in het veld. */
 const plaatselijk = (iso) => { const d = new Date(iso); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); };
-const veldMoment = (v) => (werkVan(v).moment !== undefined ? werkVan(v).moment : v.moment && Date.parse(v.moment) > Date.now() ? plaatselijk(v.moment) : '');
+/* Het moment dat u koos. Leeg maken geldt voor het moment dat er toen stond (`van`): koos een
+   ander intussen een nieuw moment, dan ziet u dat eerst. */
+const gekozenMoment = (v) => { const w = werkVan(v); return w.moment === '' && v.moment && v.moment !== w.van ? undefined : w.moment; };
+const veldMoment = (v) => (gekozenMoment(v) !== undefined ? gekozenMoment(v) : v.moment && Date.parse(v.moment) > Date.now() ? plaatselijk(v.moment) : '');
 const momentVan = (v) => { const m = veldMoment(v), d = new Date(m); return !m ? null : isNaN(d) ? m : d.toISOString(); };
 
 function standVan(v) {
@@ -64,7 +68,8 @@ function beeldVeld(v) {
 }
 /* Een moment alleen waar de uitgang zelf op dat moment plaatst. */
 const momentVeld = (v) => (!PLANBAAR.includes(v.uitgang) ? ''
-  : '<label class="ds-veldlabel">Moment (leeg is meteen na goedkeuren)<input class="ds-invoer moment" type="datetime-local" value="' + esc(veldMoment(v)) + '"></label>');
+  : '<label class="ds-veldlabel">Moment (leeg is meteen na goedkeuren)<input class="ds-invoer moment" type="datetime-local" aria-describedby="k' + esc(v.id) + '" value="' + esc(veldMoment(v)) + '"></label>' +
+    '<p class="ds-meta keuzezin" id="k' + esc(v.id) + '">' + esc(keuzeZin(v)) + '</p>');
 
 function kaart(v) {
   const wacht = v.status === 'wacht', open = wacht && !v.bronDicht, rest = restVan(v), k = 'v' + v.id;

@@ -17,7 +17,7 @@ async function laadBalie() {
     if (beurt !== LAATST) return; // er is al een latere lijst gevraagd
     const cursor = waarUTypt();
     BALIE = new Map(d.voorstellen.map((v) => [v.id, v]));
-    d.voorstellen.forEach(uwTekstGaatVoor);
+    d.voorstellen.forEach(uwWerkBlijft);
     MAAT = d.lengtes || {}; PLANBAAR = d.planbaar || []; ZELF = d.zelf || [];
     for (const id of [...WERK.keys(), ...UITSLAG.keys()]) if (!BALIE.has(id)) { WERK.delete(id); UITSLAG.delete(id); }
     toonOchtend(d.ochtend); toonStart(d.start);
@@ -58,7 +58,8 @@ async function handel(blok, doe) {
   $('#balieUitslag').textContent = '';
   NET.add(v.id);
   let zin = '', opKaart = true;
-  try { [zin, opKaart] = await doe(v); } catch (e) { zin = zinVan(e.message); }
+  /* Weigerde de server, dan kan ook de lijst met beelden verouderd zijn. */
+  try { [zin, opKaart] = await doe(v); } catch (e) { zin = zinVan(e.message); if (e.status) await laadBeelden(); }
   if (opKaart) UITSLAG.set(v.id, zin); else UITSLAG.delete(v.id);
   BEZIG.delete(v.id);
   await laadBalie();
@@ -148,8 +149,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const veld = ['concept', 'moment', 'beeld'].find((n) => ev.target.classList.contains(n)), blok = ev.target.closest('[data-voorstel]');
     const v = veld && blok && BALIE.get(blok.dataset.voorstel);
     if (!v) return;
-    WERK.set(v.id, { ...werkVan(v), oud: restVan(v), versie: versieVan(v), [veld]: ev.target.value });
+    const w = werkVan(v), zin = blok.querySelector('.keuzezin');
+    WERK.set(v.id, { ...w, oud: restVan(v), versie: versieVan(v), [veld]: ev.target.value, van: veld === 'moment' ? v.moment : w.van, bleef: (w.bleef || []).filter((k) => k !== veld) });
     blok.querySelector('.teller').textContent = teller(v);
+    if (zin) zin.textContent = keuzeZin(v);
     if (veld === 'beeld') blok.querySelector('.ds-veldbeeld').outerHTML = voorbeeld(ev.target.value);
   });
   balie.addEventListener('toggle', (ev) => {

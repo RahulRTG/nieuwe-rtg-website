@@ -97,6 +97,7 @@ module.exports = function maakPostgresVerzoeken(o) {
   /* De commit zelf (collecties + deelnemers): ./verzoekcommit.js. */
   const commits = require('./verzoekcommit')({ motor, slot, state,
     gezond: () => gezond, reden: () => reden, ongezond });
+  require('./achtergrondverzoek').koppel({ commits, actief });
 
   function middleware() {
     if (!actief()) return (_req, _res, next) => next();

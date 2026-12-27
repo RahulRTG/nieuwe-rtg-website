@@ -39,9 +39,14 @@ async function kind(rol, datum) {
     process.on('message', () => {}); // houd de gecontroleerde IPC-grens open
     await new Promise(() => {}); // uitsluitend deze worker wordt door de parent gedood
   };
+  const liveCodename = s => s.key.slice(4);
+  const facturatie = require('../server/kern/facturatie').maakFacturatie({ db, save: opslag.save, crypto,
+    findSupplier, bewerkCollectie: opslag.bewerkCollectie });
+  const boekingFactuur = require('../server/kern/lidacties/factuur').maakBoekingFactuur(facturatie, { crypto, pay,
+    liveCodename, bewerkCollectie: opslag.bewerkCollectie });
   const betaal = require('../server/kern/lidacties/boekingen')({
     db, pay, vakwerk: vak, bewerkCollectie: opslag.bewerkCollectie, store: 'sqlite', findSupplier,
-    liveCodename: s => s.key.slice(4), pasTegoedToe: () => 0, ledenvoordeelVoor: () => 0,
+    liveCodename, boekingFactuur, pasTegoedToe: () => 0, ledenvoordeelVoor: () => 0,
     herstelTegoed() {}, boekingMetRef: opslag.boekingMetRef
   }).betaalBoekingVoor;
   if (rol === 'herstart') {

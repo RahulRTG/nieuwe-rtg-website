@@ -65,7 +65,8 @@ function maakFacturatie(opties) {
         return r;
       }, { duurzaam: true });
       for (const sein of seinen) {
-        try { sein(); } catch (e) {
+        // Melding en RTMail schrijven zelf: buiten een verzoek met een eigen commit.
+        try { await require('../db/achtergrondverzoek').voer(sein); } catch (e) {
           require('../log').log.uitzondering(e, { bron: 'factuur-na-commit' });
           uit.waarschuwing = 'De factuur is vastgelegd; de kennisgeving is niet bevestigd.';
         }

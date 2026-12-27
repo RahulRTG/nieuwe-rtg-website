@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T23:07:43.039Z",
-  "commit": "4e15c37c2",
+  "op": "2026-12-27T23:24:40.623Z",
+  "commit": "2fb7f91e9",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -5967,12 +5967,6 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798404090795-2026-12-27"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798404090795-2026-12-27/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798406790411-2026-12-27"
     },
     {
@@ -5983,6 +5977,12 @@
     },
     {
      "pad": "server/data/backups/.weg-1798410466377-2026-12-27/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798413165947-2026-12-27"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798413165947-2026-12-27/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-27"

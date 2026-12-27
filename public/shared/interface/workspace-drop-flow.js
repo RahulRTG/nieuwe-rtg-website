@@ -3,7 +3,7 @@
    this controller stores no grant, token or checkpoint in browser storage. */
 (function (w) {
   'use strict';
-  var routes = { prepare: '/api/ik/workspace/continuity/prepare', offer: '/api/ik/workspace/continuity/offer',
+  var routes = { review: '/api/ik/workspace/continuity/review', prepare: '/api/ik/workspace/continuity/prepare', offer: '/api/ik/workspace/continuity/offer',
     inspect: '/api/ik/workspace/continuity/inspect', accept: '/api/ik/workspace/continuity/accept',
     read: '/api/ik/workspace/continuity/read', status: '/api/ik/workspace/continuity/status',
     revoke: '/api/ik/workspace/continuity/revoke' };
@@ -13,8 +13,8 @@
   function error(code) { return new Error(code); }
   w.RTGWorkspaceDropFlow = function (options) {
     var o = options || {}, session = token(), dead = false, busy = false, generation = 0;
-    var prepared = null, pending = null, intent = null, preview = null, baseline = null, stage = 'EMPTY', failure = null;
-    function clear() { prepared = pending = intent = preview = baseline = null; stage = 'EMPTY'; }
+    var pending = null, intent = null, preview = null, baseline = null, stage = 'EMPTY', failure = null;
+    function clear() { pending = intent = preview = baseline = null; stage = 'EMPTY'; }
     function valid() {
       if (!dead && session && token() === session) return true;
       dead = true; clear(); return false;
@@ -79,12 +79,11 @@
         if (!pending) pending = { operationId: w.crypto.randomUUID(), targetSession: targetSession, expectedRevision: expectedRevision };
         var r = await request(routes.prepare, pending, turn);
         if (r.role !== 'sender' || r.status !== 'DRAFT' || !checkpoint(r.checkpoint, r)) throw error('continuity_response_changed');
-        adopt(r); preview = copy(r.checkpoint); prepared = copy(pending); pending = null; return view();
+        adopt(r); preview = copy(r.checkpoint); pending = null; return view();
       }); },
       review: function () { return run(async function (turn) {
         need('sender', 'DRAFT');
-        if (!prepared) throw error('continuity_preview_required');
-        var r = await request(routes.prepare, prepared, turn);
+        var r = await request(routes.review, reference(), turn);
         if (r.role !== 'sender' || r.status !== 'DRAFT' || !checkpoint(r.checkpoint, r)) throw error('continuity_response_changed');
         adopt(r, reference()); preview = copy(r.checkpoint); return view();
       }); },
@@ -106,6 +105,14 @@
           ref.expectedVersion !== 2 || !ID.test(ref.confirmationDigest)) throw error('continuity_invalid_reference');
         var r = await request(routes.inspect, { intentId: ref.intentId }, turn);
         if (r.role !== 'recipient' || r.status !== 'OFFERED' || r.version !== ref.expectedVersion) throw error('continuity_response_changed');
+        adopt(r, ref); return view();
+      }); },
+      resume: function (ref) { return run(async function (turn) {
+        if (intent || pending) throw error('continuity_close_first');
+        if (!fields(ref, ['intentId', 'expectedVersion', 'confirmationDigest']) || !ID.test(ref.intentId) ||
+          ![1, 2, 3, 4].includes(ref.expectedVersion) || !ID.test(ref.confirmationDigest)) throw error('continuity_invalid_reference');
+        var r = await request(routes.status, { intentId: ref.intentId }, turn);
+        if (r.version < ref.expectedVersion) throw error('continuity_response_changed');
         adopt(r, ref); return view();
       }); },
       accept: function () { return run(async function (turn) {

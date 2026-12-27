@@ -7,6 +7,49 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-herstel na herladen (27 december 2026)
+
+Vanaf basis `84f80f328b38d9c47af211bc54c1757e8af83cff` kan een eigen
+inlog bestaande overdrachten terugvinden via de bestaande accounteigenaar.
+De nieuwe list-route geeft uitsluitend begrensde, gevalideerde metadata van
+intenties voor die exacte sessie; een bronconcept is niet zichtbaar voor de
+ontvanger. Deze beheertoegang blijft bij een gesloten uitvoeringsvlag bestaan.
+De lijst schrijft niets en geeft geen checkpoint of bronreferentie terug.
+Beschadigde opslag of verloren bevoegdheid weigert de hele lezing.
+
+Openen herleest actuele status en bindt dezelfde digest en een niet-teruglopende
+versie. Het opent geen checkpoint en accepteert of past niets automatisch toe.
+De bron kan een bestaand DRAFT via review opnieuw bekijken met exacte versie
+en digest, zonder nieuwe prepare. De ontvanger moet opnieuw een preview halen.
+Er is geen nieuwe browseropslag: de server bewaart de referentie, de bestaande
+werkruimte-eigenaar bewaart de lokale indeling. Een bestaand opslagconflict
+blijft na herladen blokkeren totdat de gebruiker het expliciet oplost.
+
+De eerste eigenaar-/HTTP-ronde haalde 33/35: een te brede negatieve testregex
+zag het onschuldige objecttype workspace-composition als een payloadveld.
+De test controleert nu JSON-veldnamen. De eerste browserketen haalde 48/49:
+zij verwachtte toepassing terwijl het bestaande opslagconflict terecht nog
+blokkeerde. De proef controleert nu eerst weigering en behoud van de lokale
+indeling, daarna expliciet conflictoplossen en opnieuw bekijken/toepassen.
+De definitieve keten slaagt 49/49 zonder skips, inclusief echte page.reload
+in beide ingelogde Chromium-contexten en verse HTTP na transportretry
+(`rtg-drop-workspace-reload-chain-final.log`).
+
+Build `647f825c` slaagt met 977 scripts en worker `rtg-app-fe2929e5`
+(`rtg-drop-workspace-reload-build.log`). De gebouwde browserproef slaagt 1/1
+met vergelijking van de acht controllers tegen de minificatie; taalbewijs
+slaagt 27/27, volledige 114-taalvrijgave blijft false
+(`rtg-drop-workspace-reload-built-language.log`). Dit blijft een kleine
+runtimefixture met echte composer, account-HTTP en opslag, geen volledige
+app-/scanner-, geïnstalleerde PWA- of fysieke meertoestelkwalificatie.
+
+GitHub-run 52072224477 op de vorige head 84f80f328b (mergecandidate
+4c0762051189b0dc83f422f8a29b866537390a88) haalt alle 18 broncontroles en
+807/810 registertests. HANDELINGSKLASSE slaagt nu. De drie resterende fouten
+zijn financiële herkomst (251 tegenover 182), 46 ontbrekende routebewijzen
+en de daarvan afhankelijke kantoorweergave. De vervolgtests zijn overgeslagen.
+Dit is geen volledige CI-vrijgave voor deze nieuwe wijziging.
+
 ### CONTINUITY-bediening in de werkruimte (27 december 2026)
 
 Vanaf basis `1637ff5034c75e4c574e2ee236d9f61108133fd6` laadt de app de

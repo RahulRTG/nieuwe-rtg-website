@@ -7,9 +7,9 @@
   function unavailable() { return new Error('continuity_unavailable'); }
   function create(o) {
     var session = token(), dead = false, generation = 0, working = false, enabled = false, timer = null;
-    var flow, view;
+    var flow, view, ready, managed = false;
     function valid(turn) { return !dead && session && token() === session && turn === generation; }
-    function render() { if (view && flow) view.render(flow.current(), enabled, working, o.receiver.snapshot()); }
+    function render() { if (view && flow) view.render(flow.current(), enabled, working, o.receiver.snapshot(), managed); }
     async function request(url, body, turn) {
       if (!valid(turn)) throw unavailable();
       var r = await w.fetch(url, { method: 'POST', credentials: 'same-origin', cache: 'no-store',
@@ -22,6 +22,14 @@
       var r = await request('/api/ik/workspace', {}, turn);
       enabled = r.continuity && r.continuity.enabled === true;
       if (!enabled) throw new Error('continuity_disabled'); return r.workspace;
+    }
+    async function history(turn, show) {
+      view.history([]);
+      var r = await request('/api/ik/workspace/continuity/list', {}, turn);
+      if (r.ok !== true || !Array.isArray(r.items) || r.items.length > 100 ||
+        !r.items.every(w.RTGWorkspaceDropSchema.intentValid) ||
+        new Set(r.items.map(function (x) { return x.intentId; })).size !== r.items.length) throw unavailable();
+      managed = true; view.history(r.items, show);
     }
     function explain(e) {
       if (e.message === 'continuity_local_changed' || e.message === 'continuity_not_applied')
@@ -49,12 +57,19 @@
       generation += 1; if (timer) w.clearTimeout(timer); timer = null; view.code(''); flow.close();
     }
     async function openReference(ref) {
+      await ready;
       if (dead) throw unavailable();
+      if (working) { view.open(); view.message('Wacht tot de huidige handeling is afgerond en inspecteer de code opnieuw.'); return; }
       if (flow.current().intent) { view.open(); view.message(explain(new Error('continuity_close_first'))); return; }
       if (o.show) o.show(); view.open();
       return run(async function () { await flow.inspect(ref); expireAt(Date.parse(flow.current().intent.expiresAt)); });
     }
     var actions = {
+      history: function () { view.open(); return run(function (turn) { return history(turn, true); }, true); },
+      resume: function (ref) { return run(async function () {
+        if (timer) w.clearTimeout(timer); timer = null; view.conceal(); flow.close();
+        await flow.resume(ref); view.collapseHistory(); expireAt(Date.parse(flow.current().intent.expiresAt));
+      }, true); },
       open: function () { view.open(); return run(async function (turn) { view.sessions(await request('/api/mijn/sessies', {}, turn)); }); },
       prepare: function (sid) { return run(async function (turn, workspace) {
         await flow.prepare(sid, workspace.revision); expireAt(Date.parse(flow.current().intent.expiresAt));
@@ -86,7 +101,8 @@
     } };
     document.addEventListener('visibilitychange', conceal); w.addEventListener('storage', changed); w.addEventListener('focus', changed);
     mounted = api;
-    availability(generation).catch(function () {}).finally(function () { if (!dead) render(); });
+    working = true; render();
+    ready = availability(generation).catch(function () {}).then(function () { return history(generation); }).catch(function () {}).finally(function () { working = false; if (!dead) render(); });
     return api;
   }
   create.open = function (ref) { return mounted ? mounted.open(ref) : Promise.reject(unavailable()); };

@@ -10,7 +10,7 @@ const localPilot = () => ['test', 'development'].includes(process.env.NODE_ENV) 
 const enabled = () => localPilot() && process.env.RTG_DROP_CONTINUITY_PILOT === '1';
 module.exports = ({ accounts, sessieregister }) => {
   async function execute({ token, session, authority }, action, body) {
-    const management = ['status', 'revoke'].includes(action);
+    const management = ['status', 'revoke', 'list'].includes(action);
     if (!management && !enabled()) return fail(403, 'continuity_disabled');
     try {
       if (typeof authority !== 'function' || authority() !== true) return fail(403, 'continuity_denied');
@@ -20,7 +20,7 @@ module.exports = ({ accounts, sessieregister }) => {
       const context = { key: session.key, sid: actor.sid, sourceReference: actor };
       const state = accounts.getMemberState(actor.accountId, { streng: true }) || {};
       let source = actor;
-      if (action !== 'prepare') {
+      if (!['prepare', 'list'].includes(action)) {
         if (typeof body?.intentId !== 'string' || !ID.test(body.intentId)) return fail(400, 'continuity_invalid_input');
         const row = state.interface?.continuityIntents?.[body.intentId];
         if (!row || row.owner !== context.key || ![row.sourceSession, row.targetSession].includes(actor.sid))

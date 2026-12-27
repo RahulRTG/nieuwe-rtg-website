@@ -5,6 +5,8 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { randomUUID } = require('node:crypto');
 const h = require('./helper');
 const routes = {
+  list: '/api/ik/workspace/continuity/list',
+  review: '/api/ik/workspace/continuity/review',
   prepare: '/api/ik/workspace/continuity/prepare',
   offer: '/api/ik/workspace/continuity/offer',
   accept: '/api/ik/workspace/continuity/accept',
@@ -212,4 +214,29 @@ test('de bestaande werkruimtepoort meldt een gesloten pilot zonder overdrachtskn
   assert.equal(result.status, 200); assert.equal(result.headers.get('cache-control'), 'no-store');
   assert.deepEqual((await result.json()).continuity, { enabled: false });
   assert.equal((await post('/api/ik/workspace/continuity/prepare', {}, token)).status, 403);
+});
+
+
+test('herladen vindt eigen actuele intenties zonder checkpoint; een review blijft bij de bron', async () => {
+  const f = await fixture(), third = (await ok('/api/auth/login', { email: f.email, password: f.password })).token;
+  const retryKey = randomUUID(), ref = confirm(f.draft);
+  const before = await api('/api/ik/workspace/continuity/list', {}, f.sender, retryKey);
+  assert.equal(before.status, 200); assert.equal(before.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(before.body.items.map(x => x.intentId), [f.draft.intentId]);
+  assert.doesNotMatch(JSON.stringify(before.body), /"(?:checkpoint|composition|sourceReference|operationId)"\s*:/);
+  assert.deepEqual((await ok('/api/ik/workspace/continuity/list', {}, f.recipient)).items, []);
+  assert.deepEqual((await ok('/api/ik/workspace/continuity/list', {}, third)).items, []);
+  const reviewed = await ok('/api/ik/workspace/continuity/review', ref, f.sender);
+  assert.deepEqual(reviewed.checkpoint, f.draft.checkpoint); assert.equal(reviewed.version, 1);
+  assert.equal((await api('/api/ik/workspace/continuity/review', ref, f.recipient)).status, 404);
+  await ok(routes.offer, ref, f.sender);
+  const offered = await api('/api/ik/workspace/continuity/list', {}, f.sender, retryKey);
+  assert.equal(offered.body.items[0].status, 'OFFERED', 'oude transportkey cachet geen eerdere lijst');
+  assert.equal((await ok('/api/ik/workspace/continuity/list', {}, f.recipient)).items[0].status, 'OFFERED');
+  await ok(routes.revoke, { intentId: f.draft.intentId }, f.recipient);
+  const revoked = await api('/api/ik/workspace/continuity/list', {}, f.sender, retryKey);
+  assert.equal(revoked.body.items[0].status, 'REVOKED');
+  assert.equal((await api('/api/ik/workspace/continuity/review', ref, f.sender)).status, 410);
+  assert.equal((await api('/api/ik/workspace/continuity/list', { tenantId: 'made-up' }, f.sender)).status, 400);
+  assert.equal((await api('/api/ik/workspace/continuity/list', {})).status, 401);
 });

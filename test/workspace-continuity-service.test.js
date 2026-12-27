@@ -35,6 +35,9 @@ test('uitschakelen stopt uitvoering maar behoudt status en intrekking', async ()
   try {
     assert.equal((await f.run('accept', confirm(offered), f.recipient)).code, 'continuity_disabled');
     const ref = { intentId: draft.intentId };
+    const listed = await f.run('list', {}, f.recipient);
+    assert.equal(listed.items.find(x => x.intentId === draft.intentId).status, 'OFFERED');
+    assert.doesNotMatch(JSON.stringify(listed), /checkpoint|sourceReference|revocationHash/);
     assert.equal((await f.run('status', ref, f.recipient)).status, 'OFFERED');
     assert.equal((await f.run('revoke', ref, f.recipient)).status, 'REVOKED');
   } finally { process.env.RTG_DROP_CONTINUITY_PILOT = '1'; }

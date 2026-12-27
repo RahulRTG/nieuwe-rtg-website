@@ -11,16 +11,16 @@ module.exports = function createContinuity({ authorize, enabled, now = klok.nu,
     const b = body || {}, c = context || {};
     if (typeof c.key !== 'string' || typeof c.sid !== 'string' || !/^user-\d+$/.test(c.key) || !SID.test(c.sid))
       return fail(401, 'continuity_session_required');
-    const fields = action === 'prepare' ? ['operationId', 'targetSession', 'expectedRevision'] :
-      ['offer', 'accept'].includes(action) ? ['intentId', 'expectedVersion', 'confirmationDigest'] : ['intentId'];
-    if (!['prepare', 'offer', 'accept', 'inspect', 'read', 'status', 'revoke'].includes(action) || !shape(b, fields))
+    const fields = action === 'list' ? [] : action === 'prepare' ? ['operationId', 'targetSession', 'expectedRevision'] :
+      ['offer', 'accept', 'review'].includes(action) ? ['intentId', 'expectedVersion', 'confirmationDigest'] : ['intentId'];
+    if (!['prepare', 'offer', 'accept', 'inspect', 'read', 'status', 'revoke', 'list', 'review'].includes(action) || !shape(b, fields))
       return fail(400, 'continuity_invalid_input');
-    if (action !== 'prepare' && (typeof b.intentId !== 'string' || !ID.test(b.intentId))) return fail(400, 'continuity_invalid_input');
-    if (['offer', 'accept'].includes(action) && (!revision(b.expectedVersion) ||
+    if (!['prepare', 'list'].includes(action) && (typeof b.intentId !== 'string' || !ID.test(b.intentId))) return fail(400, 'continuity_invalid_input');
+    if (['offer', 'accept', 'review'].includes(action) && (!revision(b.expectedVersion) ||
       typeof b.confirmationDigest !== 'string' || !ID.test(b.confirmationDigest)))
       return fail(400, 'continuity_invalid_confirmation');
     try {
-      if (!['status', 'revoke'].includes(action) && (typeof enabled !== 'function' || enabled() !== true)) return fail(403, 'continuity_disabled');
+      if (!['status', 'revoke', 'list'].includes(action) && (typeof enabled !== 'function' || enabled() !== true)) return fail(403, 'continuity_disabled');
       if (typeof authorize !== 'function' || authorize(c, action, null) !== true) return fail(403, 'continuity_denied');
       const currentTime = now();
       if (!Number.isSafeInteger(currentTime) || currentTime < 0) return fail(503, 'continuity_clock_unavailable');
@@ -30,6 +30,20 @@ module.exports = function createContinuity({ authorize, enabled, now = klok.nu,
       if (records !== undefined && (!records || typeof records !== 'object' || Array.isArray(records)))
         return fail(503, 'continuity_state_unavailable');
       const all = records || {};
+      if (action === 'list') {
+        if (Object.keys(all).length > MAX) return fail(503, 'continuity_state_unavailable');
+        const items = [];
+        for (const [id, row] of Object.entries(all)) {
+          if (!row || row.id !== id || !ID.test(id) || !valid(row, c.key)) return fail(503, 'continuity_state_unavailable');
+          if (![row.sourceSession, row.targetSession].includes(c.sid) ||
+            (row.state === 'DRAFT' && row.sourceSession !== c.sid)) continue;
+          if (authorize(c, action, clone(row)) !== true) return fail(403, 'continuity_denied');
+          items.push({ ok: true, ...view(row, c.sid),
+            status: row.state !== 'REVOKED' && Date.parse(row.expiresAt) <= currentTime ? 'EXPIRED' : row.state });
+        }
+        if (authorize(c, action, null) !== true) return fail(403, 'continuity_denied');
+        return { ok: true, items: items.sort((a, b) => b.expiresAt.localeCompare(a.expiresAt) || a.intentId.localeCompare(b.intentId)) };
+      }
       if (action === 'prepare') {
         if (typeof b.operationId !== 'string' || typeof b.targetSession !== 'string' ||
           !/^[A-Za-z0-9_-]{16,100}$/.test(b.operationId) || !SID.test(b.targetSession) ||
@@ -75,6 +89,11 @@ module.exports = function createContinuity({ authorize, enabled, now = klok.nu,
       }
       const checked = inspect(r); if (checked.error) return checked;
       if (action === 'inspect') return checked;
+      if (action === 'review') {
+        if (c.sid !== r.sourceSession || r.state !== 'DRAFT') return fail(409, 'continuity_wrong_step');
+        if (b.expectedVersion !== r.version || b.confirmationDigest !== r.digest) return fail(409, 'continuity_confirmation_changed');
+        return { ...checked, checkpoint: clone(r.checkpoint) };
+      }
       if (action === 'read') {
         if (c.sid !== r.targetSession || r.state !== 'ACCEPTED') return fail(409, 'continuity_not_accepted');
         return { ...checked, checkpoint: clone(r.checkpoint) };

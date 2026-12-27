@@ -197,3 +197,43 @@ test('een bon op een nog onbevestigde intent maakt geen geldige toestand', () =>
     effect: 'CHECKPOINT_AVAILABLE', appliedOnDevice: false };
   assert.equal(f.run('status', { intentId: record.id }).status, 503);
 });
+
+test('hersteloverzicht is sessiegebonden metadata, ook bij gesloten uitvoering en na verval', () => {
+  const f = fixture(), draft = f.prepare(), before = structuredClone(f.md);
+  assert.deepEqual(f.run('list', {}).items.map(x => x.intentId), [draft.intentId]);
+  assert.deepEqual(f.run('list', {}, receiver).items, [], 'concept blijft bij de bron');
+  assert.deepEqual(f.run('list', {}, { ...sender, sid: 'CCCCCCCCCCCC' }).items, []);
+  assert.deepEqual(f.md, before, 'lezen schrijft geen status of audit');
+  const offered = f.offer(draft); f.control.enabled = false;
+  const visible = f.run('list', {}, receiver);
+  assert.equal(visible.items[0].status, 'OFFERED');
+  assert.doesNotMatch(JSON.stringify(visible), /"(?:checkpoint|composition|sourceReference|operationId)"\s*:/);
+  assert.equal(f.run('list', { actorId: 1 }).status, 400);
+  f.control.time += create.TTL;
+  assert.equal(f.run('list', {}, receiver).items[0].status, 'EXPIRED');
+  assert.equal(f.md.interface.continuityIntents[offered.intentId].state, 'OFFERED');
+  f.run('revoke', { intentId: offered.intentId }, receiver);
+  assert.equal(f.run('list', {}, receiver).items[0].status, 'REVOKED');
+});
+
+test('een hersteld bronconcept vraagt actuele review van dezelfde bevestigingsbetekenis', () => {
+  const f = fixture(), draft = f.prepare(), ref = f.confirm(draft);
+  const before = structuredClone(f.md);
+  assert.deepEqual(f.run('review', ref).checkpoint, draft.checkpoint);
+  assert.deepEqual(f.md, before);
+  assert.equal(f.run('review', ref, receiver).status, 404);
+  assert.equal(f.run('review', { ...ref, confirmationDigest: 'a'.repeat(64) }).status, 409);
+  assert.equal(f.run('review', { ...ref, expectedVersion: 2 }).status, 409);
+  f.control.enabled = false; assert.equal(f.run('review', ref).code, 'continuity_disabled');
+  f.control.enabled = true; f.offer(draft);
+  assert.equal(f.run('review', ref).code, 'continuity_wrong_step');
+});
+
+test('corrupt overzicht en verloren bevoegdheid leveren geen gedeeltelijke lijst op', () => {
+  const f = fixture(); f.prepare();
+  let calls = 0; f.control.authorize = () => ++calls < 3;
+  assert.equal(f.run('list', {}).code, 'continuity_denied');
+  f.control.authorize = () => true;
+  f.md.interface.continuityIntents['a'.repeat(64)] = null;
+  assert.equal(f.run('list', {}).status, 503);
+});

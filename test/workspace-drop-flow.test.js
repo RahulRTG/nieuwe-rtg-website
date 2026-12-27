@@ -156,12 +156,34 @@ test('verbergen tijdens een checkpointread laat een late preview niet herleven',
 });
 
 
-test('bron kan na verbergen hetzelfde concept opnieuw bekijken voor bevestiging', async () => {
+test('bron herleest na verbergen hetzelfde concept zonder nieuwe voorbereiding', async () => {
   const f = fixture(), draft = { ...base, role: 'sender', status: 'DRAFT', version: 1, checkpoint: cp };
   await answer(f, f.client.prepare(base.targetSession, 3), draft);
-  const original = JSON.parse(f.requests[0].opts.body);
   f.client.conceal(); assert.equal(f.client.current().checkpoint, null);
   await answer(f, f.client.review(), draft);
-  assert.deepEqual(JSON.parse(f.requests.at(-1).opts.body), original);
+  assert.equal(f.requests.at(-1).url, '/api/ik/workspace/continuity/review');
+  assert.deepEqual(JSON.parse(f.requests.at(-1).opts.body), { ...ref, expectedVersion: 1 });
   assert.deepEqual(JSON.parse(JSON.stringify(f.client.current().checkpoint)), cp);
+});
+
+
+test('herstel haalt actuele status, zonder checkpoint of automatische acceptatie', async () => {
+  const f = fixture();
+  await answer(f, f.client.resume(ref), { ...accepted, checkpoint: cp });
+  assert.equal(f.requests.at(-1).url, '/api/ik/workspace/continuity/status');
+  assert.equal(f.client.current().stage, 'ACCEPTED');
+  assert.equal(f.client.current().checkpoint, null);
+  await assert.rejects(f.client.apply(), /preview_required/);
+  assert.equal(f.applied.length, 0);
+  f.client.close();
+  await answer(f, f.client.resume(ref), { ...base, status: 'REVOKED', version: 3, epoch: 1 });
+  assert.equal(f.client.current().stage, 'REVOKED');
+  await assert.rejects(f.client.preview(), /wrong_step/);
+});
+
+test('herstel weigert een andere digest en een teruglopende intentversie', async () => {
+  for (const result of [{ ...base, confirmationDigest: 'c'.repeat(64) }, { ...base, version: 1, status: 'DRAFT' }]) {
+    const f = fixture(); await assert.rejects(answer(f, f.client.resume(ref), result), /response_changed/);
+    assert.equal(f.client.current().intent, null); assert.equal(f.applied.length, 0);
+  }
 });

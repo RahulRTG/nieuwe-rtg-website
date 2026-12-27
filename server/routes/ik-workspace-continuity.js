@@ -12,6 +12,8 @@ module.exports = ({ app, auth, accounts, sessieregister }) => {
     if (result.error) res.type('application/problem+json');
     res.status(result.error ? result.status : 200).json(result);
   };
+  app.post('/api/ik/workspace/continuity/list', auth, run('list'));
+  app.post('/api/ik/workspace/continuity/review', auth, run('review'));
   app.post('/api/ik/workspace/continuity/prepare', auth, run('prepare'));
   app.post('/api/ik/workspace/continuity/offer', auth, run('offer'));
   app.post('/api/ik/workspace/continuity/accept', auth, run('accept'));

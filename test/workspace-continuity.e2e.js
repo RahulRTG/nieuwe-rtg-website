@@ -38,6 +38,7 @@ test('werkruimteconflict en bevestigd checkpoint volgen de bestaande lokale eige
         body.continuity = { enabled: false }; await route.fulfill({ response, json: body });
       });
       await page.goto(srv.base + '/apps/continuity-fixture.html');
+      async function mount() {
       for (const file of ['workspace-drop-schema.js', 'workspace-drop-flow.js', 'workspace-drop-receiver.js',
         'workspace-drop-view.js', 'workspace-drop-panel.js', 'workspace-continuity.js', 'workspace-recovery.js', 'workspace-composer.js']) {
         if (process.env.RTG_DROP_REQUIRE_BUILT === '1') {
@@ -61,7 +62,9 @@ test('werkruimteconflict en bevestigd checkpoint volgen de bestaande lokale eige
         for (const id of ids) document.getElementById(id).onclick = () => window.composer.setActive(id, true);
         await window.composer.sync();
       });
-      return { page, errors };
+      }
+      await mount();
+      return { page, errors, reload: async () => { await page.reload(); await mount(); } };
     }
     const a = await surface(aToken), b = await surface(bToken);
     async function choose(page, label) {
@@ -105,9 +108,13 @@ test('werkruimteconflict en bevestigd checkpoint volgen de bestaande lokale eige
     const draft = await action(b.page, 'Opgeslagen indeling voorbereiden', '/continuity/prepare');
     assert.equal(draft.checkpoint.composition.active, 'travel');
     assert.match(await b.page.locator('#bank').innerText(), /Aangeboden indeling:.*Actief: Reizen/s);
-    await b.page.getByRole('button', { name: 'Paneel sluiten (aanbod blijft bestaan)', exact: true }).click();
-    await b.page.getByRole('button', { name: 'Werkruimte overdragen', exact: true }).click();
-    await action(b.page, 'Aanbod opnieuw bekijken', '/continuity/prepare');
+    await b.reload();
+    await action(b.page, 'Bestaande overdrachten', '/continuity/list');
+    const sourceRestore = b.page.waitForResponse(r => r.url().endsWith('/continuity/status'));
+    await b.page.getByRole('button', { name: /^Open aanbod:/ }).click();
+    assert.equal((await sourceRestore).status(), 200);
+    assert.equal(await b.page.getByRole('button', { name: 'Dit aanbod bevestigen', exact: true }).isVisible(), false);
+    await action(b.page, 'Aanbod opnieuw bekijken', '/continuity/review');
     const offered = await action(b.page, 'Dit aanbod bevestigen', '/continuity/offer');
     await action(b.page, 'Overdrachtscode tonen', '/api/link/cap/maak');
     const code = await b.page.getByLabel('Code voor de gekozen inlog').inputValue();
@@ -123,6 +130,23 @@ test('werkruimteconflict en bevestigd checkpoint volgen de bestaande lokale eige
     assert.match(await a.page.locator('#bank').innerText(), /Aangeboden indeling:.*Actief: Reizen.*Huidige indeling hier:.*Actief: Werk/s);
     assert.equal(await a.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     if (process.env.RTG_DROP_SCREEN_DIR) await a.page.screenshot({ path: path.join(process.env.RTG_DROP_SCREEN_DIR, 'continuity-preview.png') });
+    // A genuine reload loses the transient preview. Ordinary account sync still
+    // owns the layout; restoring the transfer itself must not read or apply it.
+    let transferReads = 0;
+    a.page.on('request', r => { if (r.url().endsWith('/continuity/read')) transferReads += 1; });
+    await a.reload();
+    await action(a.page, 'Bestaande overdrachten', '/continuity/list');
+    const targetRestore = a.page.waitForResponse(r => r.url().endsWith('/continuity/status'));
+    await a.page.getByRole('button', { name: /^Open aanbod:/ }).click();
+    assert.equal((await targetRestore).status(), 200);
+    assert.equal(transferReads, 0);
+    assert.equal(await a.page.getByRole('button', { name: 'Deze indeling hier gebruiken', exact: true }).isVisible(), false);
+    await action(a.page, 'Indeling bekijken', '/continuity/read');
+    await action(a.page, 'Deze indeling hier gebruiken', '/continuity/read');
+    await a.page.getByText('De lokale indeling is gewijzigd, nog niet gesynchroniseerd of niet beschikbaar.', { exact: false }).waitFor();
+    assert.equal(await a.page.evaluate(() => window.composer.active()), 'work', 'herstel overschrijft een onopgelost conflict niet');
+    await a.page.getByRole('button', { name: 'Serverindeling gebruiken', exact: true }).click();
+    await action(a.page, 'Indeling bekijken', '/continuity/read');
     await action(a.page, 'Deze indeling hier gebruiken', '/continuity/read');
     await a.page.getByText(/Indeling hier toegepast/).waitFor();
     assert.equal(await a.page.evaluate(() => window.composer.active()), 'travel');
@@ -144,6 +168,11 @@ test('werkruimteconflict en bevestigd checkpoint volgen de bestaande lokale eige
     // A server-closed pilot never offers a transfer button, including on startup.
     const closed = await surface(aToken, true);
     assert.equal(await closed.page.getByRole('button', { name: 'Werkruimte overdragen', exact: true }).isVisible(), false);
+    await action(closed.page, 'Bestaande overdrachten', '/continuity/list');
+    const closedStatus = closed.page.waitForResponse(r => r.url().endsWith('/continuity/status'));
+    await closed.page.getByRole('button', { name: /^Open aanbod:/ }).click();
+    assert.equal((await closedStatus).status(), 200);
+    assert.equal(await closed.page.getByRole('button', { name: 'Deze indeling hier gebruiken', exact: true }).isVisible(), false);
     // Existing mounted UI keeps authorized management accessible when execution closes.
     await a.page.route('**/api/ik/workspace', async route => {
       const response = await route.fetch(); const body = await response.json();

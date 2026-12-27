@@ -16,11 +16,14 @@
     }
     var root = el('section', '', host); root.hidden = true;
     var launch = button('Werkruimte overdragen', actions.open, root);
+    var manage = button('Bestaande overdrachten', actions.history, root);
     var panel = el('section', '', root); panel.hidden = true;
     panel.setAttribute('aria-label', 'Werkruimte overdragen');
     var title = el('h3', 'Werkruimte overdragen', panel); title.tabIndex = -1;
     el('p', 'Pilot: alleen de opgeslagen indeling, zonder inhoud of inloggegevens. Beide inlogs bevestigen afzonderlijk. Een inlog is niet hetzelfde als een fysiek apparaat.', panel);
     var message = el('p', '', panel); message.setAttribute('role', 'status');
+    var history = el('section', '', panel); history.hidden = true;
+    var historyButtons = [];
     var start = el('div', '', panel), sessionLabel = el('p', '', start);
     var target = field('Andere eigen inlog', 'select', start);
     var prepare = button('Opgeslagen indeling voorbereiden', function () { actions.prepare(target.value); }, start);
@@ -47,7 +50,7 @@
       REVOKED: 'Ingetrokken', EXPIRED: 'Verlopen', PREVIEW: 'Indeling ter beoordeling', APPLIED_LOCALLY: 'Indeling hier toegepast' };
     return {
       open: function () { panel.hidden = false; title.focus(); },
-      close: function () { panel.hidden = true; input.value = ''; code.value = ''; code.parentNode.hidden = true; launch.focus(); },
+      close: function () { panel.hidden = true; input.value = ''; code.value = ''; code.parentNode.hidden = true; (launch.parentNode.hidden ? manage : launch).focus(); },
       sessions: function (r) {
         sessionLabel.textContent = 'Deze inlog: ' + r.huidige + '. Kies op de bron de inlog die op de ontvanger staat.';
         target.replaceChildren();
@@ -55,13 +58,29 @@
           .forEach(function (x) { var opt = el('option', (x.toestelNaam || 'Eigen inlog') + ': ' + x.sid, target); opt.value = x.sid; });
         if (!target.options.length) { var opt = el('option', 'Geen andere eigen inlog beschikbaar', target); opt.value = ''; }
       },
+      history: function (items, show) {
+        history.replaceChildren(); historyButtons = []; history.hidden = !show;
+        el('h4', 'Bestaande overdrachten', history);
+        if (!items.length) el('p', 'Geen overdrachten gevonden voor deze inlog.', history);
+        items.forEach(function (item) {
+          var row = el('div', '', history);
+          el('p', (item.role === 'sender' ? 'Naar inlog ' + item.targetSession : 'Van inlog ' + item.sourceSession) +
+            '. Geldig tot: ' + item.expiresAt + '.', row);
+          historyButtons.push(button('Open aanbod: revisie ' + item.object.revision + ', ' + statusNames[item.status], function () {
+            actions.resume({ intentId: item.intentId, expectedVersion: item.version, confirmationDigest: item.confirmationDigest });
+          }, row));
+        });
+      },
+      collapseHistory: function () { history.hidden = true; },
       message: function (text) { message.textContent = text; },
       conceal: function () { input.value = ''; code.value = ''; code.parentNode.hidden = true; },
       code: function (value) { code.value = value || ''; code.parentNode.hidden = !value; },
-      render: function (state, enabled, working, snapshot) {
+      render: function (state, enabled, working, snapshot, managed) {
         var i = state.intent, cp = state.checkpoint, busy = working || state.busy;
-        root.hidden = !enabled && !i; launch.disabled = busy;
-        start.hidden = !!i; prepare.disabled = inspect.disabled = busy || !enabled;
+        root.hidden = !enabled && !i && !managed; launch.disabled = manage.disabled = busy;
+        launch.parentNode.hidden = !enabled; manage.parentNode.hidden = !managed && !enabled && !i;
+        historyButtons.forEach(function (b) { b.disabled = busy; });
+        start.hidden = !!i || !enabled; prepare.disabled = inspect.disabled = busy || !enabled;
         summary.textContent = i ? (statusNames[state.stage] || 'Status onbekend') + '. Broninlog: ' + i.sourceSession +
           '. Doelinlog: ' + i.targetSession + '. Bronrevisie: ' + i.object.revision + '. Geldig tot: ' + i.expiresAt +
           '. Alleen de indeling gaat mee. Intrekken blokkeert nieuw ophalen, maar draait een toegepaste indeling niet terug.' : '';

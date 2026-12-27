@@ -560,3 +560,24 @@ De ontwerpsysteemcontrole telt 109 gemigreerde schermen; volledige migratie,
 Alle 14 gerichte tests slagen zonder overslagen. Mobiel en desktop zijn
 visueel bekeken.
 De definitieve repositorycontrole slaagt.
+
+### Voeding: weekplanning met contextuele Edge
+
+Voeding gebruikt de centrale DS-root, de drie modi en één Edge. Het weekplan,
+maaltijdformulier en de geheugensteun uit het zorgprofiel behouden hun bestaande
+domeineigenaar. De grensinformatie blijft zichtbaar. Edge voert 'Maaltijd
+toevoegen' uit via dezelfde knop en route; tijdens het verzoek is de knop
+uitgeschakeld. Een opslagfout behoudt de ingevoerde tekst. Er worden geen
+voedingsberekeningen, allergenencontroles of nieuwe deelrechten toegevoegd.
+
+Negen gerichte tests slagen zonder overslagen. De browserketen voegt via Edge
+een maaltijd met notitie toe, herlaadt, controleert de behouden gegevens, toont
+een gecontroleerde opslagfout en verwijdert vervolgens de bestaande maaltijd.
+De bestaande domeinproeven bewaken onder meer de planningsperiode, accountgrens
+en het onderscheid tussen een geheugensteun en een veiligheidscontrole.
+Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve DS-laadketen
+zijn gecontroleerd. Mobiel en desktop zijn visueel bekeken.
+
+De ontwerpsysteemcontrole telt 110 gemigreerde schermen. Volledige migratie,
+912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+De repositorycontrole slaagt.

@@ -346,6 +346,7 @@
     "public/apps/vertaler.html": "test/vertaler.e2e.js",
     "public/apps/maison.html": "test/maison-ds.e2e.js",
     "public/apps/doos.html": "test/doos-ds.e2e.js",
-    "public/apps/nieuws.html": "test/nieuws-ds.e2e.js"
+    "public/apps/nieuws.html": "test/nieuws-ds.e2e.js",
+    "public/apps/voeding.html": "test/voeding-scherm.e2e.js"
   }
 }

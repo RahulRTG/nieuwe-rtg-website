@@ -10,19 +10,16 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stopHard, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, stopHard, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 async function openDeel(page, naam) {
-  const knop = page.locator('.rtgdeel-balk button', { hasText: naam });
-  if (await knop.count()) {
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
-  }
+  await page.locator('.rtgdeel-balk').getByRole('button',{name:naam,exact:true}).click();
 }
 
 test('Voeding: een plan in je eigen woorden, zonder cijfer en zonder oordeel',
@@ -48,7 +45,7 @@ test('Voeding: een plan in je eigen woorden, zonder cijfer en zonder oordeel',
     assert.equal(profiel.zorg.delen, false, 'voedingsvoorkeuren delen geen medische context');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
     const paginaFouten = [];
     letOpFouten(page, paginaFouten);
     await page.addInitScript((tok) => {
@@ -77,12 +74,13 @@ test('Voeding: een plan in je eigen woorden, zonder cijfer en zonder oordeel',
     await openDeel(page, 'Een maaltijd erbij');
     await page.selectOption('#vWanneer', 'tussendoor');
     await page.locator('#vWat').fill('Handje noten');
-    const maak = page.locator('#vMaak');
-    await maak.scrollIntoViewIfNeeded();
-    await maak.click();
+    await page.locator('#vNotitie').fill('Voor onderweg');
+    await openActie(page,'Maaltijd toevoegen');
     await page.waitForFunction(() => /Handje noten/.test(document.getElementById('week').textContent),
       { timeout: 10000 });
 
+    await page.reload();await page.locator('#week .maal').waitFor({state:'attached'});
+    assert.match(await page.textContent('#week'),/Voor onderweg/);
     const week = await page.textContent('#week');
     assert.ok(!/let op|waarschuw|pas op|bevat noten|allergisch/i.test(week),
       'geen waarschuwing bij het plan: dat zou een controle beweren die er niet is');
@@ -92,6 +90,17 @@ test('Voeding: een plan in je eigen woorden, zonder cijfer en zonder oordeel',
        weekdeel: het deelmenu houdt alles wat niet open staat op display:none,
        en een knop die niet zichtbaar is, is niet te klikken. */
     await openDeel(page, 'Deze week');
+    await weergaven(page,'voeding-week');
+    await openDeel(page,'Een maaltijd erbij');
+    await weergaven(page,'voeding-invoer');
+    await page.locator('#vWat').fill('Eigen maaltijd');
+    await page.route('**/api/voeding/zet',r=>r.fulfill({status:503,json:{error:'Opslaan is tijdelijk niet beschikbaar.'}}));
+    await openActie(page,'Maaltijd toevoegen');
+    await page.getByText('Opslaan is tijdelijk niet beschikbaar.',{exact:true}).waitFor();
+    assert.equal(await page.locator('#vWat').inputValue(),'Eigen maaltijd');
+    assert.equal(await page.locator('#vMaak').isEnabled(),true);
+    await page.unroute('**/api/voeding/zet');
+    await openDeel(page,'Deze week');
     const weg = page.locator('#week [data-weg]').first();
     await weg.scrollIntoViewIfNeeded();
     await weg.click();

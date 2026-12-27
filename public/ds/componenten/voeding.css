@@ -1,0 +1,20 @@
+/* Eigen maaltijdplanning; profielinformatie blijft een geheugensteun. */
+@layer rtg.component {
+ .ds-voeding__kop { max-inline-size:50rem; margin-inline:auto; padding:var(--ds-ruimte-8) var(--ds-goot) 0; }
+ .ds-voeding .grens { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:1.25rem; margin-block-end:2rem; }
+ .ds-voeding .grens p,.ds-voeding .grens li,.ds-voeding .geheugen { line-height:1.75; font-size:.9rem; color:var(--ds-inkt-zacht); }
+ .ds-voeding .grens p { margin-block-start:.75rem; }
+ .ds-voeding .grens ul { list-style:none; padding:0; margin-block-start:1rem; }
+ .ds-voeding .grens li + li { margin-block-start:.5rem; }
+ .ds-voeding .dag { padding-block:1.25rem; border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-voeding .datum { font-size:.8rem; color:var(--ds-inkt-zacht); }
+ .ds-voeding .dag.nu .datum { color:var(--ds-inkt); border-inline-start:2px solid var(--ds-detail-groen); padding-inline-start:.6rem; }
+ .ds-voeding .maal { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; margin-block-start:.75rem; }
+ .ds-voeding .wanneer { min-inline-size:5rem; }
+ .ds-voeding .wat { flex:1; min-inline-size:8rem; overflow-wrap:anywhere; }
+ .ds-voeding .wat span { display:block; font-size:.85rem; color:var(--ds-inkt-zacht); margin-block-start:.3rem; }
+ .ds-voeding .leeg { font-size:.85rem; color:var(--ds-inkt-zacht); margin-block-start:.5rem; }
+ .ds-voeding select { inline-size:100%; padding:.8rem 1rem; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:var(--ds-oppervlak-sterk); color:var(--ds-inkt); font:inherit; }
+ .ds-voeding .knop.hoofd { margin-block-start:1.5rem; }
+ .ds-voeding .geheugen b { color:var(--ds-inkt); }
+}

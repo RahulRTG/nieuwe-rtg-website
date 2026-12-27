@@ -24,8 +24,8 @@ async function post(pad, body, auth) {
     ...(auth ? { Authorization: 'Bearer ' + auth } : {}) }, body: JSON.stringify(body || {}) });
   return { status: r.status, body: await r.json() };
 }
-async function open(auth, width = 390, voor) {
-  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+async function open(auth, width = 390, voor, meer) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'], ...meer });
   await ctx.addInitScript(t => { if (t) localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, auth);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   if (voor) await voor(page);
@@ -438,6 +438,43 @@ test('koos een collega intussen alleen een moment, dan gaat goedkeuren met een o
     await uitslag(page, /Afgewezen/);
     assert.deepEqual(fouten, []);
   } finally { await ctx.close(); }
+});
+
+/* TIEN UUR OP UW TOESTEL IS NIET ALTIJD TIEN UUR IN UW ZAAK. De balie noemt de tijd van de zaak (Ibiza). Wie
+   vanuit Lima tien uur koos, las daarna een andere tijd zonder uitleg. Loopt het gelijk, dan staat er niets bij. */
+test('staat uw toestel in een andere tijdzone dan uw zaak, dan staan beide tijden er', { skip }, async () => {
+  const dag = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10), hier = dag.split('-').reverse().map(Number).join('-') + ' om 10:00 uur';
+  for (const [zone, tijd] of [['America/Lima', '\\d+-\\d+-\\d{4} om 1[67]:00 uur \\(tijd van uw zaak; op uw toestel ' + hier + '\\)'], ['Europe/Madrid', hier]]) {
+    const { ctx, page, fouten } = await open(buur, 820, null, { timezoneId: zone }), tekst = 'Een post met een moment uit ' + zone;
+    try {
+      await page.waitForFunction(() => !document.querySelector('#agentSchrijf').disabled);
+      await eigenTekst(page, 'salon', tekst);
+      const k = kaartMet(page, tekst);
+      await k.locator('.moment').fill(dag + 'T10:00');
+      await k.getByRole('button', { name: 'Goedkeuren' }).click();
+      await uitslag(page, /Ingepland op De Salon voor/);
+      assert.match(await page.locator('#balieUitslag').textContent(), new RegExp('^Goedgekeurd\\. Ingepland op De Salon voor ' + tijd + '\\.$'));
+      assert.match(await k.locator('.lees').first().textContent(), new RegExp('^Ingepland op De Salon voor ' + tijd + '\\.$'));
+      await page.getByRole('button', { name: 'Planning bekijken' }).click();
+      const regel = page.locator('#stUit [data-regel]', { hasText: tekst });
+      await regel.waitFor();
+      assert.match(await regel.textContent(), new RegExp('^' + tijd + ' · De Salon'));
+
+      /* en keurt u hem nog een keer goed, dan staat hij er al; die reden blijft staan als u een ander moment
+         bewaart, dus daar staat alleen van wie de tijd is */
+      await eigenTekst(page, 'salon', tekst);
+      const dubbel = kaartMet(page, tekst).filter({ has: page.locator('.concept') });
+      await dubbel.locator('.moment').fill(dag + 'T10:00');
+      await dubbel.getByRole('button', { name: 'Goedkeuren' }).click();
+      await uitslag(page, /staat al op de planning/);
+      assert.match(await page.locator('#balieUitslag').textContent(), new RegExp('Deze post staat al op de planning voor ' + tijd.split(' \\(')[0] + ' \\(tijd van uw zaak\\)\\. Het voorstel wacht weer op u\\.$'));
+      assert.deepEqual(fouten, []);
+    } finally { await ctx.close(); }
+    for (const v of (await post('/api/supplier/marketing/balie', {}, buur)).body.voorstellen.filter((x) => x.concept === tekst)) {
+      if (v.gepland) assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'terugnemen' }, buur)).status, 200);
+      assert.equal((await post('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, buur)).status, 200);
+    }
+  }
 });
 
 test('mag het gekozen beeld intussen niet meer, dan zegt de kaart dat en gaat er niets naar buiten', { skip }, async () => {

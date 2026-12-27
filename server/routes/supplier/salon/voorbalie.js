@@ -29,7 +29,7 @@ module.exports = (kern, { teLang }) => {
     const lijst = geplandVan(supplier.code), post = { id: crypto.randomBytes(4).toString('hex'), soort: 'post', tekst,
       titel: null, geldigTot: null, photo: photo || null, photoVan: photoVan || null, publiceerOp: op, status: 'gepland',
       door: (actor && actor.name) || 'manager', at: new Date().toISOString(), balie: balie || null };
-    if (staatAl(lijst, post)) return { error: 'deze post staat al op de planning voor ' + momentTekst(op, supplier) };
+    if (staatAl(lijst, post)) return { error: 'deze post staat al op de planning voor ' + momentTekst(op, supplier) + ' (tijd van uw zaak)' };
     if (lijst.filter((c) => c.status === 'gepland').length >= MAX_GEPLAND) return { error: 'er staan al ' + MAX_GEPLAND + ' Salon-posts gepland' };
     planning.zetErbij(supplier.code, post);
     save();

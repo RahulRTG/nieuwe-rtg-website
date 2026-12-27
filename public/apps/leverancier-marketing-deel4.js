@@ -10,8 +10,8 @@ async function laadBeelden() {
 }
 
 const lijstHtml = (rijen, leeg) => (rijen.length ? rijen.map((r) => '<p class="lees" data-regel>' + r + '</p>').join('') : '<p class="ds-meta">' + esc(leeg) + '</p>');
-/* De tijd staat er zoals de zaak hem kent: de server zet hem in haar eigen tijdzone. */
-const planning = (r) => lijstHtml(r.items.map((i) => esc(i.tijd) + ' &middot; ' + esc(UITGANG[i.kanaal] || i.kanaal) +
+/* De tijd staat er zoals de zaak hem kent: de server zet hem in haar eigen tijdzone (metUwTijd). */
+const planning = (r) => lijstHtml(r.items.map((i) => esc(metUwTijd(i.tijd, i.wanneer)) + ' &middot; ' + esc(UITGANG[i.kanaal] || i.kanaal) +
   ' &middot; ' + esc(i.wat) + ' <span class="ds-meta">(' + esc(i.stand) + ')</span>'), 'Er staat niets gepland.') + leesRegel(r.grens) +
   '<p><a class="ds-knop" href="/apps/leverancier.html#pr-kamer">Open de PR-kamer</a></p>';
 const trends = (r) => lijstHtml(r.trends.map((t) => esc(t.tag) + ': ' + t.leden + ' leden (de ' + r.venster + ' dagen ervoor: ' + t.vorige + ')'),

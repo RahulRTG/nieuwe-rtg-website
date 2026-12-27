@@ -7,6 +7,61 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-clientflow en lokale ontvangst (27 december 2026)
+
+Vanaf basis `8cf6960690913304c273c00674debce8eb7a7fd6` scheiden drie
+clientmodules het gesloten checkpointschema, de HTTP-bevestigingsflow en de
+lokale ontvangst door de bestaande werkruimte. De bron krijgt het exacte
+servercheckpoint vóór offer. De ontvanger krijgt bij inspectie of acceptatie
+geen checkpoint; preview vraagt het afzonderlijk op. Toepassen herleest het
+checkpoint, vergelijkt de getoonde betekenis en de lokale indeling en roept
+pas daarna de bestaande werkruimteopslag aan. Onzekere prepare hergebruikt
+dezelfde operationId met dezelfde betekenis. Sluiten en sessiewisseling
+verwerpen late clientantwoorden; sluiten is geen serverintrekking.
+
+De lokale eigenaar weigert ontvangst tijdens opslag, synchronisatie of een
+onopgelost conflict, bij gewijzigde lokale inhoud en bij ontbrekende modules.
+De runtime weigert ook het verbergen of verplaatsen van vaste modules. De
+ontvangen compositie wordt uitsluitend onder de bestaande sessiegebonden
+lokale sleutel bewaard, zonder nieuwe accountwrite of tweede opslag. Nieuwe
+gebruikersbewerkingen blijven de bestaande server-CAS gebruiken.
+
+De lokale clientstatus kan `APPLIED_LOCALLY` worden; de serverbon blijft
+`CHECKPOINT_AVAILABLE / appliedOnDevice:false`. Er is geen nieuwe deviceclaim,
+remote apply-bon of herstelregister. Intrekking blokkeert nieuwe lezingen en
+toepassingen, maar draait een reeds lokaal gekozen indeling niet terug.
+
+Deze stap is **nog geen vrijgegeven bedieningspaneel**. De drie nieuwe scripts
+zijn gebouwd en in de browserfixture geladen, maar nog niet in `app.html`
+gemonteerd. De composer leent zijn bestaande lokale eigenaar aan de receiver
+wanneer deze geladen is. Zichtbare bron-/doelbevestiging, sessiekeuze en het
+scannervervolg in de volledige app blijven de volgende stap. De bestaande
+werkruimtebediening blijft functioneren zonder deze optionele receiver.
+
+De eerste clientronde slaagde 7/7; na retry- en betekeniscontroles 9/9. De
+gecombineerde client/HTTP/opslagronde slaagde 30/30. Na expliciete bronpreview
+slaagden 18/18 client- en echte HTTP-proeven. De eerste browserproef faalde:
+de afgevuurde synchronisatietimer bleef als actief geregistreerd en blokkeerde
+ontvangst (`rtg-drop-workspace-receiver-browser.log`). De callback maakt de
+timer nu vrij; een regressietoets controleert ontvangst na voltooide opslag.
+Vervolgens slagen 35/35 gerichte tests zonder overslaan
+(`rtg-drop-workspace-receiver-verified.log`), inclusief de echte client via
+account-HTTP en de Chromium-proef met twee zelfstandig ingelogde contexten,
+de echte composer en lokale opslag. De modulehost/runtime is een kleine
+fixture; de transfercontroller wordt rechtstreeks aangeroepen. Dit is geen
+toets van toekomstige knoppen, volledige app, geïnstalleerde PWA of fysieke
+meertoesteloverdracht.
+
+De eerste build maakte de minificatie maar weigerde de achterhaalde
+gebruikersappafbeelding (`rtg-drop-workspace-receiver-build.log`). Na echte
+opname slaagt de build: 974 serveerbare scripts, bouwstempel `c66fe7c3`
+(`rtg-drop-workspace-receiver-build-final.log`). De gebouwde browserproef
+slaagt 1/1 en vergelijkt alle vijf uitgeserveerde controllers byte-voor-byte
+met de minificatie (`rtg-drop-workspace-receiver-built-browser.log`). De
+taalbewijsronde slaagt 27/27; volledige 114-taalvrijgave blijft false
+(`rtg-drop-workspace-receiver-language.log`). Rondes overlappen en worden
+niet opgeteld. Geen PostgreSQL- of volledige kandidaatkwalificatieclaim.
+
 ### CONTINUITY-inspectie via RTG Link (27 december 2026)
 
 Vanaf basis `e67db34ccf017ddf6aa1bd3516dcbd72178a1f61` registreert de

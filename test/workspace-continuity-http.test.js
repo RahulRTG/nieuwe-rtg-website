@@ -162,3 +162,34 @@ test('oude Link-code blijft gesloten na intrekking of uitloggen van de bron', as
     assert.equal((await ok(routes.status, { intentId: offered.intentId }, f.recipient)).receipt, null);
   }
 });
+
+test('de echte clientcontroller doorloopt Link en account-HTTP zonder automatische toepassing', async () => {
+  const f = await fixture(), fs = require('node:fs'), path = require('node:path'), vm = require('node:vm');
+  function client(token) {
+    const applied = [], window = { localStorage: { getItem: () => token }, crypto: { randomUUID },
+      fetch: (url, options) => fetch(srv.base + url, options) };
+    for (const file of ['workspace-drop-schema.js', 'workspace-drop-flow.js'])
+      vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../public/shared/interface', file), 'utf8'), { window });
+    const flow = window.RTGWorkspaceDropFlow({ snapshot: () => ({ active: 'travel', revision: 1 }),
+      apply: cp => { applied.push(cp); return true; } });
+    return { flow, applied };
+  }
+  const source = client(f.sender), target = client(f.recipient);
+  const draft = await source.flow.prepare(f.input.targetSession, f.input.expectedRevision);
+  assert.equal(draft.stage, 'DRAFT'); assert.equal(draft.checkpoint.sourceRevision, f.input.expectedRevision);
+  const offered = await source.flow.offer(), code = await source.flow.code();
+  const card = await ok('/api/link/los', { tekst: code.code }, f.recipient);
+  await target.flow.inspect(card.onderwerp.continuity);
+  assert.equal(target.flow.current().checkpoint, null);
+  await target.flow.accept(); assert.equal(target.applied.length, 0);
+  const viewed = await target.flow.preview(); assert.equal(viewed.checkpoint.sourceRevision, f.input.expectedRevision);
+  assert.equal(target.applied.length, 0);
+  assert.equal((await target.flow.apply()).stage, 'APPLIED_LOCALLY');
+  assert.equal(target.applied.length, 1);
+  assert.equal(target.flow.current().intent.receipt.appliedOnDevice, false);
+  const ref = { intentId: offered.intent.intentId };
+  await target.flow.preview(); await source.flow.revoke();
+  await assert.rejects(target.flow.apply(), /continuity_revoked/);
+  assert.equal(target.applied.length, 1); assert.equal(target.flow.current().checkpoint, null);
+  assert.equal((await ok(routes.status, ref, f.recipient)).status, 'REVOKED');
+});

@@ -10,7 +10,8 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 const { createHash } = require('node:crypto');
-const code = fs.readFileSync(path.join(__dirname, '../public/shared/interface/workspace-continuity.js'), 'utf8');
+const code = ['workspace-drop-schema.js', 'workspace-drop-receiver.js', 'workspace-continuity.js'].map(file =>
+  fs.readFileSync(path.join(__dirname, '../public/shared/interface', file), 'utf8')).join('\n');
 const KEY = 'rtg.interface.workspace.v2';
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const clone = x => JSON.parse(JSON.stringify(x));
@@ -34,7 +35,7 @@ function setup() {
       onConflict: x => conflicts.push(clone(x)) });
     instance.load(['work', 'travel']); return instance;
   }
-  return { data, requests, changes, conflicts, listeners, make,
+  return { data, requests, changes, conflicts, listeners, make, window,
     runTimers() { for (const [id, fn] of [...timers]) { timers.delete(id); fn(); } } };
 }
 
@@ -184,4 +185,37 @@ test('ongebonden legacydata wordt niet geadopteerd en destroy sluit lopende antw
   store.destroy(); x.requests[0].answer(layout('travel')); await p;
   assert.equal(x.changes.length, before);
   assert.equal(x.listeners.size, 0);
+});
+
+test('bewust ontvangen gebruikt de lokale eigenaar zonder een serverwrite of stille projectie', async () => {
+  const x = setup(), store = x.make(); await synced(x, store);
+  const cp = { schemaVersion: 1, routeId: 'workspace.default', sourceRevision: 3,
+    composition: { order: ['work', 'travel'], hidden: [], active: 'travel', density: 'compact' } };
+  const runtime = { ids: () => ['work', 'travel'], manifests: () => [{ id: 'work', pinned: true }, { id: 'travel' }] };
+  const receiver = x.window.RTGWorkspaceDropReceiver({ store, runtime }), baseline = JSON.stringify(receiver.snapshot());
+  assert.equal(receiver.apply({ ...cp, composition: { ...cp.composition, hidden: ['work'] } }, baseline), false);
+  assert.equal(receiver.apply({ ...cp, composition: { ...cp.composition, order: ['travel', 'work'] } }, baseline), false);
+  assert.equal(receiver.apply({ ...cp, composition: { ...cp.composition, order: ['work', 'unknown'] } }, baseline), false);
+  assert.equal(receiver.apply(cp, baseline), true);
+  assert.equal(store.current().active, 'travel'); assert.equal(store.current().revision, 3);
+  x.runTimers(); await tick(); assert.equal(x.requests.length, 1, 'ontvangst schrijft niet naar de accountbron');
+  assert.equal(receiver.apply(cp, baseline), false, 'de oude lokale bevestiging is verbruikt');
+  const local = JSON.parse(x.data.get(KEY)); assert.equal(local.workspace.revision, 3);
+  assert.equal(local.workspace.active, 'travel');
+  assert.equal(JSON.stringify(local).includes('checkpoint'), false);
+});
+
+test('ontvangst weigert een lopende opslag, lokale wijziging of verloren modulebevoegdheid', async () => {
+  const x = setup(), store = x.make(); await synced(x, store);
+  const cp = { schemaVersion: 1, routeId: 'workspace.default', sourceRevision: 1,
+    composition: { order: ['work', 'travel'], hidden: [], active: 'travel', density: 'compact' } };
+  let ids = ['work', 'travel'];
+  const receiver = x.window.RTGWorkspaceDropReceiver({ store, runtime: { ids: () => ids, manifests: () => [] } });
+  const before = JSON.stringify(receiver.snapshot());
+  store.save(layout('travel')); assert.equal(receiver.apply(cp, before), false);
+  x.runTimers(); await tick(); assert.equal(receiver.apply(cp, JSON.stringify(receiver.snapshot())), false);
+  x.requests.at(-1).answer({ ...layout('travel'), revision: 2 }); await tick();
+  assert.equal(receiver.apply({ ...cp, sourceRevision: 2 }, JSON.stringify(receiver.snapshot())), true,
+    'een afgehandelde timer mag ontvangst niet blijvend blokkeren');
+  ids = ['work']; assert.equal(receiver.apply(cp, JSON.stringify(receiver.snapshot())), false);
 });

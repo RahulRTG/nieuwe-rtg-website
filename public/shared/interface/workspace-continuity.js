@@ -96,6 +96,7 @@
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(function () {
+        timer = null;
         if (!geldig() || writing || conflict || onlyLocal || !gesynchroniseerd || huidig.revision === null) return;
         writing = true;
         var verzonden = revision, base = huidig.revision;
@@ -163,12 +164,24 @@
       return bezig;
     }
     function changed() { if (!geldig() && typeof o.onChange === 'function') o.onChange(schoon(null, alle)); }
+    function applyCheckpoint(cp, expected) {
+      var schema = w.RTGWorkspaceDropSchema;
+      if (!geldig() || writing || bezig || timer || conflict || !gesynchroniseerd || !schema ||
+        JSON.stringify(huidig) !== expected || !cp || !Number.isSafeInteger(cp.sourceRevision) || cp.sourceRevision < 0 ||
+        !schema.checkpoint(cp, { object: { revision: cp.sourceRevision } })) return false;
+      var next = schoon(Object.assign({}, cp.composition, { revision: cp.sourceRevision }), alle);
+      if (['order', 'hidden', 'active', 'density'].some(function (key) {
+        return JSON.stringify(next[key]) !== JSON.stringify(cp.composition[key]);
+      })) return false;
+      revision += 1; onlyLocal = true; huidig = next; huidig.updatedAt = new Date().toISOString();
+      lokaalSchrijf(huidig, owner); meld(huidig); return true;
+    }
     if (w.addEventListener) w.addEventListener('storage', changed);
     function destroy() {
       dood = true; clearTimeout(timer); timer = null;
       if (w.removeEventListener) w.removeEventListener('storage', changed);
     }
-    return { load: load, save: bewaar, sync: sync, resolve: resolve,
+    return { load: load, save: bewaar, sync: sync, resolve: resolve, applyCheckpoint: applyCheckpoint,
       current: function () { return geldig() ? huidig : schoon(null, alle); }, destroy: destroy };
   };
 })(window);

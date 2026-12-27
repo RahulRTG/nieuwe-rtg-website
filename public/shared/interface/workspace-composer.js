@@ -132,6 +132,7 @@
       return verwerkt(runtime.blueprints.applyTemplate(id));
     }
     return {
+      drop: w.RTGWorkspaceDropReceiver ? w.RTGWorkspaceDropReceiver({ runtime: runtime, store: continuity }) : null,
       draw: draw, save: save, move: move, hide: hide,
       setDensity: function (x) { layout.density = x === 'compact' ? 'compact' : 'comfortable'; save(); draw(state, editing); },
       setActive: function (id, bewaren) { layout.active = id || null; if (id) runtime.setActive(id); if (bewaren) save(); return layout.active; },

@@ -3,12 +3,14 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-27",
-  "commit": "2efdc0ecc7",
+  "commit": "e2c755fab3",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "ongecommitteInvoer": [
+    "ROUTEBRON.json"
+   ],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -2255,8 +2257,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-27T06:35:45.653Z",
-   "commit": "cad8d7d293",
+   "op": "2026-12-27T07:12:53.357Z",
+   "commit": "e2c755fab3",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -8976,13 +8978,13 @@
     "nodeHoofdversie": 26
    }
   },
-  "bekendePaden": 5737
+  "bekendePaden": 5739
  },
  "gemeten": {
   "schermenMetPad": 543,
   "nietGelezen": 0,
-  "exactePaden": 1980,
-  "verwijzingen": 2329,
+  "exactePaden": 1982,
+  "verwijzingen": 2331,
   "voorvoegsels": 96,
   "basisPaden": 3,
   "doodPad": 0,
@@ -22926,6 +22928,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/ik/workspace/continuity/review",
+   "schermen": [
+    "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/ik/workspace/continuity/revoke",
    "schermen": [
     "public/shared/interface/workspace-drop-flow.js"
@@ -22936,6 +22945,13 @@
    "pad": "/api/ik/workspace/continuity/status",
    "schermen": [
     "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/list",
+   "schermen": [
+    "public/shared/interface/workspace-drop-panel.js"
    ],
    "aantal": 1
   },
@@ -29387,6 +29403,7 @@
     "/api/ik/workspace/continuity/offer",
     "/api/ik/workspace/continuity/prepare",
     "/api/ik/workspace/continuity/read",
+    "/api/ik/workspace/continuity/review",
     "/api/ik/workspace/continuity/revoke",
     "/api/ik/workspace/continuity/status",
     "/api/link/cap/maak"
@@ -29397,6 +29414,7 @@
    "bestand": "public/shared/interface/workspace-drop-panel.js",
    "exact": [
     "/api/ik/workspace",
+    "/api/ik/workspace/continuity/list",
     "/api/link/los",
     "/api/mijn/sessies"
    ],

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-27T06:35:45.653Z",
-  "commit": "cad8d7d293",
+  "op": "2026-12-27T07:12:53.357Z",
+  "commit": "e2c755fab3",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6736,9 +6736,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5759,
+  "routerRoutes": 5761,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5755,
+  "routerRoutesMetBestand": 5757,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -6746,7 +6746,7 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 730,
+  "alleenRouter": 732,
   "alleenBron": 335,
   "toetsbaarPct": 87.3
  },
@@ -8253,9 +8253,11 @@
   "POST /api/ik/workspace/audit/noteer",
   "POST /api/ik/workspace/continuity/accept",
   "POST /api/ik/workspace/continuity/inspect",
+  "POST /api/ik/workspace/continuity/list",
   "POST /api/ik/workspace/continuity/offer",
   "POST /api/ik/workspace/continuity/prepare",
   "POST /api/ik/workspace/continuity/read",
+  "POST /api/ik/workspace/continuity/review",
   "POST /api/ik/workspace/continuity/revoke",
   "POST /api/ik/workspace/continuity/status",
   "POST /api/ik/workspace/rechten",
@@ -20846,7 +20848,7 @@
   {
    "route": "POST /api/ik/vandaag",
    "bestand": "server/routes/ik.js",
-   "regel": 177,
+   "regel": 178,
    "samengesteld": false
   },
   {
@@ -20858,55 +20860,67 @@
   {
    "route": "POST /api/ik/workspace/audit",
    "bestand": "server/routes/ik.js",
-   "regel": 156,
+   "regel": 157,
    "samengesteld": false
   },
   {
    "route": "POST /api/ik/workspace/audit/noteer",
    "bestand": "server/routes/ik.js",
-   "regel": 165,
+   "regel": 166,
    "samengesteld": false
   },
   {
    "route": "POST /api/ik/workspace/continuity/accept",
    "bestand": "server/routes/ik-workspace-continuity.js",
-   "regel": 17,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/ik/workspace/continuity/inspect",
    "bestand": "server/routes/ik-workspace-continuity.js",
-   "regel": 18,
+   "regel": 20,
    "samengesteld": false
   },
   {
-   "route": "POST /api/ik/workspace/continuity/offer",
-   "bestand": "server/routes/ik-workspace-continuity.js",
-   "regel": 16,
-   "samengesteld": false
-  },
-  {
-   "route": "POST /api/ik/workspace/continuity/prepare",
+   "route": "POST /api/ik/workspace/continuity/list",
    "bestand": "server/routes/ik-workspace-continuity.js",
    "regel": 15,
    "samengesteld": false
   },
   {
-   "route": "POST /api/ik/workspace/continuity/read",
+   "route": "POST /api/ik/workspace/continuity/offer",
    "bestand": "server/routes/ik-workspace-continuity.js",
-   "regel": 19,
+   "regel": 18,
    "samengesteld": false
   },
   {
-   "route": "POST /api/ik/workspace/continuity/revoke",
+   "route": "POST /api/ik/workspace/continuity/prepare",
+   "bestand": "server/routes/ik-workspace-continuity.js",
+   "regel": 17,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/ik/workspace/continuity/read",
    "bestand": "server/routes/ik-workspace-continuity.js",
    "regel": 21,
    "samengesteld": false
   },
   {
+   "route": "POST /api/ik/workspace/continuity/review",
+   "bestand": "server/routes/ik-workspace-continuity.js",
+   "regel": 16,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/ik/workspace/continuity/revoke",
+   "bestand": "server/routes/ik-workspace-continuity.js",
+   "regel": 23,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/ik/workspace/continuity/status",
    "bestand": "server/routes/ik-workspace-continuity.js",
-   "regel": 20,
+   "regel": 22,
    "samengesteld": false
   },
   {
@@ -20918,7 +20932,7 @@
   {
    "route": "POST /api/ik/workspace/zet",
    "bestand": "server/routes/ik.js",
-   "regel": 144,
+   "regel": 145,
    "samengesteld": false
   },
   {
@@ -32924,7 +32938,7 @@
   {
    "route": "POST /api/rahul/stemming",
    "bestand": "server/routes/ik.js",
-   "regel": 189,
+   "regel": 190,
    "samengesteld": false
   },
   {

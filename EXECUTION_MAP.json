@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-27T06:35:45.653Z",
-   "commit": "cad8d7d293",
+   "op": "2026-12-27T07:12:53.357Z",
+   "commit": "e2c755fab3",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6728,7 +6728,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "c33f5360ffa96e79",
+  "ROUTEBRON.json": "2ee121314af0dd47",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6810,10 +6810,10 @@
   }
  },
  "telling": {
-  "capabilities": 5648,
+  "capabilities": 5650,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 125,
+  "zonderHerhaalproef": 127,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -24610,7 +24610,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik.js",
-    "regel": 177,
+    "regel": 178,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24636,7 +24636,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik.js",
-    "regel": 156,
+    "regel": 157,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24649,7 +24649,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik.js",
-    "regel": 165,
+    "regel": 166,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24662,7 +24662,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
-    "regel": 17,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24675,7 +24675,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
-    "regel": 18,
+    "regel": 20,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24684,20 +24684,7 @@
    "bereik": "verboden"
   },
   {
-   "pad": "/api/ik/workspace/continuity/offer",
-   "rol": "",
-   "bronregistratie": {
-    "bestand": "server/routes/ik-workspace-continuity.js",
-    "regel": 16,
-    "samengesteld": false
-   },
-   "herhaling": "ongemeten",
-   "bewijs": "ONBEPAALD",
-   "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
-  },
-  {
-   "pad": "/api/ik/workspace/continuity/prepare",
+   "pad": "/api/ik/workspace/continuity/list",
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
@@ -24710,11 +24697,11 @@
    "bereik": "verboden"
   },
   {
-   "pad": "/api/ik/workspace/continuity/read",
+   "pad": "/api/ik/workspace/continuity/offer",
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
-    "regel": 19,
+    "regel": 18,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24723,7 +24710,20 @@
    "bereik": "verboden"
   },
   {
-   "pad": "/api/ik/workspace/continuity/revoke",
+   "pad": "/api/ik/workspace/continuity/prepare",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/ik-workspace-continuity.js",
+    "regel": 17,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/read",
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
@@ -24736,11 +24736,37 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/ik/workspace/continuity/review",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/ik-workspace-continuity.js",
+    "regel": 16,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/ik/workspace/continuity/revoke",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/ik-workspace-continuity.js",
+    "regel": 23,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/ik/workspace/continuity/status",
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
-    "regel": 20,
+    "regel": 22,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -24766,7 +24792,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik.js",
-    "regel": 144,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -50925,7 +50951,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik.js",
-    "regel": 189,
+    "regel": 190,
     "samengesteld": false
    },
    "herhaling": "beschermd",

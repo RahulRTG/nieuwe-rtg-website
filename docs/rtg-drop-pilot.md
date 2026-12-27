@@ -43,6 +43,14 @@ slaagt 27/27, volledige 114-taalvrijgave blijft false
 runtimefixture met echte composer, account-HTTP en opslag, geen volledige
 app-/scanner-, geïnstalleerde PWA- of fysieke meertoestelkwalificatie.
 
+De aanvullende register-/werkruimte-/cache-/Link-ronde slaagt 170/170 zonder
+skips. Ook alle statische huisregels en de deltapoort tegen de PR-basis slagen
+(`rtg-drop-workspace-reload-verification.log`). De routekaart telt 5761 routes;
+5628 schrijfroutes zijn geclassificeerd. De twee nieuwe leesroutes behouden
+expliciet BLOCKED_BY_TEST_FIXTURE voor volledige releasekwalificatie. Deze
+registratie maakt geen ontbrekende runtime-routewaarnemingen aan.
+Bron van het herstel: `e2c755fab3`.
+
 GitHub-run 52072224477 op de vorige head 84f80f328b (mergecandidate
 4c0762051189b0dc83f422f8a29b866537390a88) haalt alle 18 broncontroles en
 807/810 registertests. HANDELINGSKLASSE slaagt nu. De drie resterende fouten

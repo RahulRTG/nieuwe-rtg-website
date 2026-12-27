@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T06:06:11.604Z",
-  "commit": "eb7f9d09a5",
+  "op": "2026-12-27T07:13:01.542Z",
+  "commit": "e2c755fab3",
   "boomVuil": false,
   "boomAnders": 211,
   "instrument": "scripts/mutatiecontract.js",
@@ -3800,6 +3800,7 @@
     "server/kern/woningonderhoud.js",
     "server/kern/workspace-audit.js",
     "server/kern/workspace-continuity-contract.js",
+    "server/kern/workspace-continuity-link.js",
     "server/kern/workspace-continuity-schema.js",
     "server/kern/workspace-continuity-service.js",
     "server/kern/workspace-platform.js",
@@ -4227,6 +4228,7 @@
     "server/lib/volgendid.js",
     "server/lib/voordeuren.js",
     "server/lib/voorlezen-regels.js",
+    "server/lib/workspace-continuity-link-context.js",
     "server/lib/x509-pakket.js",
     "server/lib/x509.js",
     "server/lib/zegel.js",
@@ -6733,18 +6735,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5626,
-  "geclassificeerd": 5626,
+  "totaal": 5628,
+  "geclassificeerd": 5628,
   "perStand": {
-   "BLOCKED_BY_TEST_FIXTURE": 3133,
+   "BLOCKED_BY_TEST_FIXTURE": 3135,
    "NOT_APPLICABLE": 1390,
    "PROTECTED": 830,
    "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2564,
+  "vastgesteldDoorMens": 2566,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4676,
+   "AUTHENTICATED": 4678,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 819,
    "(niet af te leiden -- vraagt een verklaring)": 28,
@@ -6755,7 +6757,7 @@
    "kale ronde: beschermd": 163,
    "kale ronde: onbeschermd": 124,
    "kale ronde: geen uitspraak": 5236,
-   "niet gemeten": 103
+   "niet gemeten": 105
   },
   "voorstellen": {},
   "metingVan": "2026-12-17T08:40:48.644Z"
@@ -43103,6 +43105,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "workspace.continuity.list.pilot1",
+   "route": "POST /api/ik/workspace/continuity/list",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "workspace.continuity.offer.pilot1",
    "route": "POST /api/ik/workspace/continuity/offer",
    "semantiek": {
@@ -43147,6 +43170,27 @@
   {
    "mutatieId": "workspace.continuity.read.pilot1",
    "route": "POST /api/ik/workspace/continuity/read",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "BLOCKED_BY_TEST_FIXTURE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "workspace.continuity.review.pilot1",
+   "route": "POST /api/ik/workspace/continuity/review",
    "semantiek": {
     "klasse": "idempotent"
    },

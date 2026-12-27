@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5755,
-    "mutationContracts": 5626,
+    "routes": 5757,
+    "mutationContracts": 5628,
     "screens": 330
   },
   "classifications": [
@@ -28358,9 +28358,9 @@
         "/api/ik"
       ],
       "behaviourEvidence": {
-        "routeCount": 21,
-        "mutationRoutes": 21,
-        "declaredMutationSemantics": 11,
+        "routeCount": 23,
+        "mutationRoutes": 23,
+        "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
         "kernelDependencyCount": 188,
         "screenCount": 4,

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T06:06:07.547Z",
-  "commit": "eb7f9d09a5",
+  "op": "2026-12-27T07:12:57.456Z",
+  "commit": "e2c755fab3",
   "boomVuil": false,
   "boomAnders": 210,
   "instrument": "scripts/mutatiecontract.js",
@@ -3798,6 +3798,7 @@
     "server/kern/woningonderhoud.js",
     "server/kern/workspace-audit.js",
     "server/kern/workspace-continuity-contract.js",
+    "server/kern/workspace-continuity-link.js",
     "server/kern/workspace-continuity-schema.js",
     "server/kern/workspace-continuity-service.js",
     "server/kern/workspace-platform.js",
@@ -4225,6 +4226,7 @@
     "server/lib/volgendid.js",
     "server/lib/voordeuren.js",
     "server/lib/voorlezen-regels.js",
+    "server/lib/workspace-continuity-link-context.js",
     "server/lib/x509-pakket.js",
     "server/lib/x509.js",
     "server/lib/zegel.js",

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-27T06:06:14.762Z",
-  "commit": "eb7f9d09a5",
+  "op": "2026-12-27T07:13:04.766Z",
+  "commit": "e2c755fab3",
   "boomVuil": false,
   "boomAnders": 212,
   "instrument": "scripts/mutatieinventaris.js",
@@ -3793,6 +3793,7 @@
     "server/kern/woningonderhoud.js",
     "server/kern/workspace-audit.js",
     "server/kern/workspace-continuity-contract.js",
+    "server/kern/workspace-continuity-link.js",
     "server/kern/workspace-continuity-schema.js",
     "server/kern/workspace-continuity-service.js",
     "server/kern/workspace-platform.js",
@@ -4219,6 +4220,7 @@
     "server/lib/volgendid.js",
     "server/lib/voordeuren.js",
     "server/lib/voorlezen-regels.js",
+    "server/lib/workspace-continuity-link-context.js",
     "server/lib/x509-pakket.js",
     "server/lib/x509.js",
     "server/lib/zegel.js",
@@ -6726,17 +6728,17 @@
  "uitleg": "De vijf inventarissen uit EEN bron, met per stap hoeveel er afvallen en waarom. Zonder dit bestand heten vier verschillende getallen allemaal \"het aantal routes\", en is elk percentage dat erop rust niet na te rekenen.",
  "grens": "Dit telt wat de ROUTER kent. Een mutatie die niet over HTTP binnenkomt -- een taak, een achtergrondlus, een migratie -- staat hier niet in en is daarmee niet geteld, niet veilig.",
  "inventarissen": {
-  "route": 5759,
-  "mutatie": 5656,
-  "mutatieBuitenSchakel": 5626,
-  "idempotentieAanroepbaar": 5616,
+  "route": 5761,
+  "mutatie": 5658,
+  "mutatieBuitenSchakel": 5628,
+  "idempotentieAanroepbaar": 5618,
   "werkelijkAangeroepen": 5523,
   "bewijsMetSleutel": 1790,
   "bewijsZonderSleutel": 287,
-  "verklaard": 1014
+  "verklaard": 1016
  },
  "autorisatie": {
-  "rol": 4383,
+  "rol": 4385,
   "(geen bewakerslaag)": 675,
   "eigenrol": 283,
   "geenBewaker": 55,

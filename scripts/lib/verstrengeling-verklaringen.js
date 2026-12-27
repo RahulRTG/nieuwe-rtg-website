@@ -4,6 +4,8 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:consent-lezers', naar: 'domein:care', soort: 'DOMEINRELATIE',
+    reden: 'Het toestemmingsoverzicht van het lid toont zorgdelingen via de projectie die Zorg zelf bezit (care/consentprojectie.js). Die zet alleen het al opgehaalde zorgoverzicht om in overzichtsregels; zij opent geen kluis of opslag, en delen en intrekken blijven bij Zorg' },
   { van: 'domein:experience', naar: 'domein:webplatform-recepten', soort: 'DOMEINRELATIE',
     reden: 'World Network leest de versiegebonden vakmanreceptbeschrijving uit het webplatform, dezelfde bron die de zaakmaker gebruikt. Het netwerk kopieert geen receptadministratie en krijgt geen publicatie-, aanvraag-, offerte- of boekingsbevoegdheid; die blijven bij hun bestaande domeinpoorten.' },
   { van: 'domein:reispolis', naar: 'domein:reisoverzicht', soort: 'GEDEELDE_PRIMITIEF',

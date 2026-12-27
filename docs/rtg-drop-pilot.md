@@ -1402,3 +1402,18 @@ De afzonderlijke PostgreSQL-ronde haalde 21/21 zonder overslaan
 één acceptbinding, REQUEST-antwoord en CONTINUITY-accountreadbinding.
 De CONTINUITY-opslagfixture is geen vrijgave van gedeelde sessieautorisatie.
 Browser- en volledige kandidaatkwalificatie volgen afzonderlijk.
+
+
+Op bron 0eae844ad7 slaagt de gebouwde Chromium-ronde 4/4: SHARE, COPY,
+REQUEST en de volledige CONTINUITY-app. REQUEST controleert de drie werkelijk
+uitgeserveerde controllers tegen de minificatie. Taalbewijs slaagt 27/27;
+volledige 114-taalvrijgave blijft false. Build a079b6ff, 977 scripts,
+worker rtg-app-de6de345 (rtg-drop-files-retry-build.log). Dit kwalificeert
+geen andere browser, camera of geïnstalleerde PWA.
+
+De remote preflight op eerdere head 0ee8b63bcb (run 52078590000,
+mergecandidate e98fdfd34a774405dc865dbe6195e2d1ba94eaf4) slaagt voor
+18 broncontroles en 807/810 registertests. Experience-bronbinding slaagt.
+Financiële herkomst 251 tegenover 182, 48 ontbrekende routebewijzen en
+de afhankelijke kantoorweergave blijven rood; vervolgtests zijn overgeslagen.
+De afzonderlijke Slotsuite-run 52078589979 slaagt.

@@ -20,6 +20,9 @@
      (server/kern/connect/opslag.js, server/kern/gemeente/opslag.js);
    - een lid dat anders heet (van, wie, userId) of pas als tweede komt;
    - een lade een laag dieper (vonk.profielen): zij noemt dan alleen de buitenste naam;
+   - een lijst die in zijn geheel naar een functie gaat, met de sleutel ernaast: het
+     stemregister, heeftGestemd(db.data.rijkStemmen, id, key). Die lijst blijft staan na
+     'verwijder mijn gegevens', zoals de rest van het overheidsdomein;
    - een kaart met twee soorten bewoners. Onder `klok` staan de gewerkte uren van een zaak, met
      een bewaartermijn, en de wekkers van een lid; zo'n naam telt al als bekend;
    - een lade op iets anders dan de kale sleutel: met een voorvoegsel ('lid:', 'mall:'), op de

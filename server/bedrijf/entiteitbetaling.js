@@ -134,7 +134,7 @@ module.exports = (sctx) => {
       const u = uitgaveVan(nuG, b.id), nee = !k.bezwaar && u && !u.betaald && waaromNiet(nuG, u);
       return nee ? { nee: { status: 409, body: nee } } : betaald(nuG, b, r, k.bezwaar);
     });
-    else await kern.bijeen(() => { const na = vers(g); body = betaald({ ...na, l: na.l || g.l }, b, r, k.bezwaar); }, { duurzaam: true });
+    else await kern.bijeen(() => { body = betaald(vers(g), b, r, k.bezwaar); }, { duurzaam: true });
     return body.nee || { status: 200, body };
   }
 

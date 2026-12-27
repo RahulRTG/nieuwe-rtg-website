@@ -100,8 +100,8 @@ module.exports = function maakGegevensuitvoer({ db, stateFor, myApplications, ha
       /* WAT ER ONDER UW SLEUTEL IS GEDAAN. Het handelingsspoor legt elke
          geslaagde schrijfactie vast; hier krijgt de betrokkene de regels die
          onder ZIJN sleutel staan, en niet die van een ander. Het spoor
-         bewaart de body niet, alleen een hash -- dus dit zegt WAT er is
-         gedaan en niet wat erin stond. */
+         bewaart de body niet, en de afdruk ervan blijft binnen (beeld) -- dus
+         dit zegt WAT er is gedaan en niet wat erin stond. */
       handelingen: typeof handelingsspoor === 'object' && handelingsspoor
         ? handelingsspoor.beeld({ over: key, max: 500 }) : null,
       /* Wie er in uw identiteitsdossier heeft gekeken, en waarom -- MET de

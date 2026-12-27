@@ -24,7 +24,7 @@
 
    Draai: DATABASE_URL=postgres://... node --test test/vergeten-samenloop.pg.test.js */
 'use strict';
-const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stopHard, wachtOpWaarde, maakBetaaldRtgTestaccount } = require('./helper');
 process.env.RTG_ENC_KEY = 'k'.repeat(64); // de kluis van dit proces leest wat de productieserver versleuteld bewaart

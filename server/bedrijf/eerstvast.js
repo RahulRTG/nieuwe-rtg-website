@@ -18,7 +18,9 @@
    - hij is synchroon, en wijzigt pas als er niets meer kan misgaan;
    - hij wijzigt alleen deze werkruimte.
    De objecten van voor de aanroep zijn daarna oud, en na elke andere await ook:
-   `vers(g)` zoekt ze opnieuw op. */
+   `vers(g)` zoekt ze opnieuw op, op ELKE opslag: ook op SQLite en JSON kan een ander
+   de werkruimtes intussen hebben vervangen. Wie zelf uit het ledenboek verdween, houdt
+   daarbij zijn naam van toen; zo landt wat er al gebeurd was nog op zijn naam. */
 'use strict';
 const verzoek = require('../db/verzoekcontext');
 
@@ -31,12 +33,13 @@ module.exports = (sctx) => {
     return { ...g, w, l: w ? eigenVeld(w.leden || {}, g.l.id) : null };
   };
 
-  /* Ook op SQLite en JSON kan een andere commit de levende wortel vervangen. */
-  const vers = (g) => (typeof sctx.werkruimtesKijk === 'function' ? zoek(sctx.werkruimtesKijk(), g) : g);
+  /* De stand van nu. Binnen `vast` blijft een verdwenen lid leeg, want daar telt of het nog mag. */
+  const nu = (g) => (typeof sctx.werkruimtesKijk === 'function' ? zoek(sctx.werkruimtesKijk(), g) : g);
+  const vers = (g) => { const na = nu(g); return { ...na, l: na.l || g.l }; };
 
   async function vast(g, doe) {
     let uit, fout = null;
-    if (!laat()) { await kern.bijeen(() => { uit = doe(vers(g)); }, { duurzaam: true }); return uit; }
+    if (!laat()) { await kern.bijeen(() => { uit = doe(nu(g)); }, { duurzaam: true }); return uit; }
     /* Een worp in de transactie zet de opslag voor iedereen dicht; hij gaat er dus
        pas buiten verder. */
     await sctx.bewerkCollectie('werkruimtes', (ruimtes) => {

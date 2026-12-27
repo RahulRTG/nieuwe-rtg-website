@@ -1,16 +1,18 @@
 {
  "stempel": {
-  "op": "2026-12-27T06:03:59.578Z",
-  "commit": "3beb682a69",
+  "op": "2026-12-27T06:06:11.604Z",
+  "commit": "eb7f9d09a5",
   "boomVuil": false,
-  "boomAnders": 222,
+  "boomAnders": 211,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "ongecommitteInvoer": [
+    "MUTATIECONTRACT-AFGELEID.json"
+   ],
    "bestanden": [
     "IDEMBESLUIT.json",
     "IDEMPROEF.json",
@@ -7049,18 +7051,6 @@
   },
   {
    "route": "POST /api/foundation/registratie/catalogus",
-   "bedoeld": "AUTHENTICATED",
-   "waargenomen": "PUBLIC",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
-   "route": "POST /api/gast/aanschuiven",
-   "bedoeld": "AUTHENTICATED",
-   "waargenomen": "PUBLIC",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
-   "route": "POST /api/gast/tafel",
    "bedoeld": "AUTHENTICATED",
    "waargenomen": "PUBLIC",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -38872,7 +38862,7 @@
    "toegang": {
     "waargenomen": "PUBLIC",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "PUBLIC",
     "bewakers": [
      "gastInstap"
     ]
@@ -39655,7 +39645,7 @@
    "toegang": {
     "waargenomen": "PUBLIC",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "PUBLIC",
     "bewakers": [
      "gastInstap"
     ]

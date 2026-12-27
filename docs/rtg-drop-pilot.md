@@ -71,6 +71,19 @@ financiële herkomst 251 tegenover norm 182; twee routedekkingscontroles met
 volledige vervolgtests zijn overgeslagen. Het opgehaalde voorbereidingsrapport
 staat buiten de repository in `rtg-drop-pr811-f9883-preflight`. Dit is geen
 kwalificatie van de nieuwe HTTP-bron.
+CAPABILITEIT en EXPERIENCEWERKT zijn in de registerronde herleid; GROEPVORM
+en PLAATSVORM vervolgens op de schone basis `eb7f9d09a5`, met invoerspoor.
+Hun conclusie blijft een domeinprojectie, geen nieuw algemeen groep- of
+plaatsobject. De gerichte register-/transport-/bestaande Drop-HTTP-ronde
+eindigde 156/157 (`rtg-drop-continuity-http-register-tests.log`): alleen de
+mutatie-inventaris telde de zeven nieuwe routes nog niet. Na afzonderlijk
+afleiden, vastleggen en inventariseren slaagt de contractregistercontrole
+30/30 (`rtg-drop-continuity-http-mutation-tests-final.log`). Dat laatste log
+bevat uitsluitend `mutatiecontract.test.js`; een apart bestand
+`mutatieinventaris.test.js` bestaat niet en levert geen aanvullend bewijs.
+De 3062 afgeleide contracten blijven BLOCKED; hergeneratie actualiseert hun
+bronaftekening en de registratie van twee bestaande gastdeuren, zonder hun
+route-autorisatie te wijzigen. Geen volledige CI- of routedekkingsvrijgave.
 
 ### Accountopslag en sessiereferentie voor CONTINUITY (27 december 2026)
 

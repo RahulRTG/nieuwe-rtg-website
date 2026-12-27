@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T00:32:42.681Z",
-    "commit": "8a62181e4",
+    "op": "2026-12-27T06:05:05.761Z",
+    "commit": "eb7f9d09a5",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 209,
     "instrument": "scripts/groepvorm.js",
     "node": "v26.15.0",
     "invoer": {
@@ -495,9 +495,18 @@
         "server/kern/beschermzaak/voordeur.js",
         "server/kern/beschikbaar.js",
         "server/kern/beslisgeheugen.js",
+        "server/kern/bestanden-bytes.js",
         "server/kern/bestanden-delen.js",
         "server/kern/bestanden-drop-contract.js",
+        "server/kern/bestanden-drop-copy.js",
+        "server/kern/bestanden-drop-effect.js",
+        "server/kern/bestanden-drop-lijst.js",
+        "server/kern/bestanden-drop-link-inspect.js",
+        "server/kern/bestanden-drop-link.js",
+        "server/kern/bestanden-drop-opslag.js",
+        "server/kern/bestanden-drop-request.js",
         "server/kern/bestanden-drop-sluiten.js",
+        "server/kern/bestanden-drop-voorstel.js",
         "server/kern/bestanden-drop.js",
         "server/kern/bestanden-metadata.js",
         "server/kern/bestanden-opslag.js",
@@ -2875,6 +2884,7 @@
         "server/kern/sociaal/pin-tombstone.js",
         "server/kern/sociaal/pin.js",
         "server/kern/sociaal/snaps.js",
+        "server/kern/sociaal/toelating.js",
         "server/kern/sociaal/vrienden.js",
         "server/kern/sociaal/vrienden/contact.js",
         "server/kern/sociaal/vrienden/kindcontacten.js",
@@ -3451,6 +3461,9 @@
         "server/kern/winkelcatalogus.js",
         "server/kern/woningonderhoud.js",
         "server/kern/workspace-audit.js",
+        "server/kern/workspace-continuity-contract.js",
+        "server/kern/workspace-continuity-schema.js",
+        "server/kern/workspace-continuity-service.js",
         "server/kern/workspace-platform.js",
         "server/kern/workspace-rechten.js",
         "server/kern/workspace-voorkeur.js",
@@ -4677,7 +4690,7 @@
       }
     ],
     "vormen": 201,
-    "velden": 370,
+    "velden": 371,
     "perModel": {
       "genootschap": {
         "velden": 28,
@@ -4750,7 +4763,7 @@
         ]
       },
       "reisgezelschap": {
-        "velden": 12,
+        "velden": 13,
         "modules": [
           "server/kern/reisgezelschap-delen.js",
           "server/kern/reisgezelschap-opties.js",
@@ -4766,7 +4779,7 @@
         ]
       },
       "gezin": {
-        "velden": 34,
+        "velden": 35,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinsclaim.js",
@@ -4850,7 +4863,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.5,
+    "inEenModelPct": 89.2,
     "breedGedeeld": [
       {
         "veld": "af",
@@ -5046,6 +5059,18 @@
       },
       {
         "paar": [
+          "reisgezelschap",
+          "gezin"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.043,
+        "velden": [
+          "eigenaar",
+          "rol"
+        ]
+      },
+      {
+        "paar": [
           "rendezvousKring",
           "cercleEntourage"
         ],
@@ -5101,17 +5126,6 @@
         "velden": [
           "rollen"
         ]
-      },
-      {
-        "paar": [
-          "rtfclubs",
-          "school"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.031,
-        "velden": [
-          "af"
-        ]
       }
     ]
   },
@@ -5144,7 +5158,7 @@
       }
     ],
     "vormen": 55,
-    "velden": 118,
+    "velden": 119,
     "perModel": {
       "genootschap": {
         "velden": 9,
@@ -5197,7 +5211,7 @@
         ]
       },
       "reisgezelschap": {
-        "velden": 6,
+        "velden": 7,
         "modules": [
           "server/kern/reisgezelschap.js"
         ]
@@ -5241,7 +5255,7 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 91.5,
+    "inEenModelPct": 91.6,
     "breedGedeeld": [
       {
         "veld": "leden",
@@ -5395,7 +5409,7 @@
           "gezin"
         ],
         "gedeeld": 1,
-        "overlap": 0.053,
+        "overlap": 0.05,
         "velden": [
           "rol"
         ]

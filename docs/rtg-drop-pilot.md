@@ -7,6 +7,55 @@ capabilityprofielen en de vijf ontwikkelfasen zijn hiermee niet afgerond.
 
 ## Wat deze wijziging doet
 
+### CONTINUITY-voorwaarde: clientconflicten en herstel (27 december 2026)
+
+Vervolg op `51b728a12fb785bb4a047e7b8bf7e7c204f51b7e`: de bestaande
+`RTGWorkspaceContinuity` gebruikt nu altijd `expectedRevision` voor serveropslag.
+Het sessiegebonden lokale concept bewaart zijn serverbasis. Een jongere
+clienttijdstempel geeft geen voorrang meer. Bij een afwijkende basis verschijnt
+de eigen indeling naast de actuele serverindeling: volgorde, verborgen modules,
+actieve module en dichtheid. De gebruiker kiest expliciet welke doorgaat.
+De lokale keuze schrijft met precies de getoonde serverrevisie; een volgende
+wijziging elders levert opnieuw een conflict op. De serverkeuze schrijft niets.
+Na een keuze keert toetsenbordfocus terug naar de modulelijst.
+
+Writes worden geserialiseerd. Een nieuwere lokale bewerking overleeft het
+antwoord op een eerdere write en gebruikt daarna de ontvangen revisie. Bij
+onzekere opslag stopt schrijven; de herstelknop leest eerst de actuele bron.
+Een ontbrekende serverrevisie sluit schrijven. Revisie nul is alleen automatisch
+bruikbaar voor een werkelijk nieuwe, lege serverwerkruimte zonder lokale basis;
+een legacy-indeling of teruggezette revisie vraagt eveneens een keuze.
+Logout/accountwisseling sluit ook open conflicten en late antwoorden.
+
+Uitgevoerd: `rtg-drop-continuity-client-final.log` slaagt 23/23, inclusief
+unit-/SQLite-HTTP-/sessiecontroles en de nieuwe echte Chromium-proef. De
+browser gebruikt twee afzonderlijk ingelogde sessies van hetzelfde account en
+de echte account-HTTP-route, met de werkelijke composer/controllerbron in een
+kleine host/runtimefixture. De aparte toetsenbordproef slaagt 1/1
+(`rtg-drop-continuity-keyboard.log`); na aanscherping van revisie nul slagen de
+12 clienttoetsen (`rtg-drop-continuity-zero-revision.log`). Deze rondes overlappen.
+De conflicttekst is op 390×844 visueel bekeken in de minimale fixture, zonder
+horizontale afsnijding. Geen volledige appvormgeving-, geïnstalleerde PWA-,
+fysieke meertoestel- of PostgreSQL-claim voor deze stap.
+
+De eerste statische ronde (`rtg-drop-continuity-client-static.log`) noemt vijf
+problemen: twee verboden lange streepjes in de UI-tekst, achterlopende
+ARCHITECTUUR/BEWIJS/FUNCTIES en een achterhaald appbeeld. De tekst is gecorrigeerd.
+`rtg-drop-continuity-websitebeelden.log` maakt de actuele bouwbytes (971 scripts),
+bouwstempel `8d13731c`, en het nieuwe echte gebruikersappbeeld; de twee overige
+rolbeelden zijn ongewijzigd hergebruikt. Het gebruikersbeeld is visueel bekeken.
+Daarna slaagt `rtg-drop-continuity-built-browser.log` 1/1: beide werkelijk
+uitgeserveerde controllers zijn byte-voor-byte met de geminificeerde build
+vergeleken en draaien in dezelfde conflict-/toetsenbordproef. Dit kwalificeert
+nog steeds de componentfixture, niet de volledige PWA. Registerheropbouw volgt
+op de vastgelegde broncommit; de eerste rode ronde blijft bewaard.
+
+Dit blijft een voorwaarde bij de bestaande accountcompositie. Een expliciet
+RXP-checkpointcontract met whitelist, afzender-/doelbevestiging, zelfstandige
+doelauthenticatie, doelbinding, verval en intrekking is nog niet gebouwd. Andere
+legacyclients van de voorkeurroute blijven zonder revisie kunnen schrijven;
+ook hun wijzigingen verhogen de serverrevisie en worden door deze client gezien.
+
 ### CONTINUITY-voorwaarde: conditionele werkruimteopslag (27 december 2026)
 
 Op basis `17883c475a30f6caf9a90572a30d100e172f7adc` is de bestaande eigenaar
@@ -27,9 +76,10 @@ Bestaande clients mogen voor compatibiliteit nog zonder `expectedRevision`
 schrijven; ook die writes verhogen de teller. Dit is dus **nog geen volledige
 bescherming van alle bestaande clients**, en geen RXP CONTINUITY-capability.
 De toekomstige checkpointadapter moet de revisie verplicht binden, beide
-bevestigingen en zelfstandig ingelogde doelsessie controleren. Clientbediening
-voor vergelijken/herstellen, checkpointwhitelist, doelbinding, verval en
-duurzame intrekking zijn nog te bouwen. Er worden geen tokens geëxporteerd.
+bevestigingen en zelfstandig ingelogde doelsessie controleren. Bij deze eerste
+serverstap ontbrak de clientbediening nog; het vervolg hierboven voegt die toe.
+Checkpointwhitelist, doelbinding, verval en duurzame intrekking blijven open.
+Er worden geen tokens geëxporteerd.
 
 Gericht bewijs: `rtg-drop-continuity-baseline.log` slaagt 11/11 vóór wijziging.
 De eerste CAS-ronde (`rtg-drop-continuity-cas.log`) slaagt 14/15: de test verwachtte

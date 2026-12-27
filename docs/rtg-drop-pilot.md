@@ -46,6 +46,29 @@ PostgreSQL-accounttransactie en slaagt 6/6 zonder skips
 en commit met bon, owneraudit en collectie. Na retry staat precies één
 acceptatiebinding opgeslagen. Gedeelde HTTP-autorisatie blijft ongekwalificeerd.
 
+De gebouwde browserketen op bron `37e390de52` slaagt 2/2: volledige app,
+scannerinspectie, beide bevestigingen, lokale toepassing, mobiele herstelproef
+en intrekking. Build `a079b6ff` bevat 977 scripts, worker `rtg-app-de6de345`.
+Taalbewijs slaagt 27/27; volledige 114-taalvrijgave blijft false
+(`rtg-drop-workspace-retry-build.log`). Service workers, camera en fysieke
+apparaten zijn hiermee niet gekwalificeerd.
+
+De aanvullende ronde slaagt eerst 152/153: uitsluitend EXPERIENCEWERKT.json
+was na de build niet opnieuw aan de bronhash gebonden
+(`rtg-drop-workspace-retry-verification.log`). Na opnieuw afleiden slaagt de
+volledige ervaringsregistertoets 17/17; alle statische huisregels en de
+deltapoort slagen (`rtg-drop-workspace-retry-verification-final.log`). Alleen
+de bronhash is ververst; de bewijsstatus blijft NOT_TESTED. Rondes overlappen
+en zijn geen volledige kandidaatkwalificatie.
+
+Online run 52076484620 op eerdere head `87f8d0d7ca`, mergecandidate
+`f37c4f767005647daf09fec0dca2ae59cbd2254c`, haalt 18 broncontroles en
+760/764 registertests. Open: financiële herkomst 251 tegenover 182,
+48 routebewijzen, afhankelijke kantoorweergave en bronbinding van het
+ervaringsregister op die oudere kandidaat. De daaropvolgende volledige
+suites zijn overgeslagen. Slotsuite-run 52076484384 slaagt afzonderlijk.
+De huidige lokale registerreparatie is geen retroactieve CI-vrijgave.
+
 ### PostgreSQL-accountgrens voor CONTINUITY: schrijvers en lezers
 
 Vanaf basis `45fc5e144462c23698f0c46255e3392c5bef6054` bindt de bestaande

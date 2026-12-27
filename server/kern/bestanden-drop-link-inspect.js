@@ -1,4 +1,4 @@
-/* Unmounted Link inspection seam for the synthetic SHARE pilot.
+/* Link inspection adapter for the synthetic SHARE pilot.
    A reference grants nothing; the existing Bestanden owner supplies the view. */
 'use strict';
 const { POLICY, schema, error, missing } = require('./bestanden-drop-contract');

@@ -6,15 +6,18 @@
   if (!root) return;
   var token = localStorage.getItem('rtg_member_token'), dead = false, busy = false, pending = null, viewedId = null;
   var status = document.getElementById('dropStatus'), rows = document.getElementById('dropRows');
+  var codeBox = document.createElement('div'), codeIntent = null, codeTimer = null;
+  codeBox.hidden = true; root.appendChild(codeBox);
+  function clearCode() { clearTimeout(codeTimer); codeTimer = null; codeIntent = null; codeBox.replaceChildren(); codeBox.hidden = true; }
   function valid() {
     if (!token || dead || localStorage.getItem('rtg_member_token') !== token) {
-      dead = true; pending = null; clearContent(); document.getElementById('dropPanel').hidden = true; rows.replaceChildren(); root.hidden = true; return false;
+      dead = true; pending = null; clearContent(); clearCode(); document.getElementById('dropPanel').hidden = true; rows.replaceChildren(); root.hidden = true; return false;
     }
     return true;
   }
-  function request(action, body) {
+  function request(action, body, route) {
     if (!valid()) return Promise.reject(new Error('Uw sessie is veranderd. Open Bestanden opnieuw.'));
-    return fetch('/api/bestanden/drop/' + action, { method: 'POST', cache: 'no-store',
+    return fetch(route || '/api/bestanden/drop/' + action, { method: 'POST', cache: 'no-store',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {}) }).then(function (res) {
       return res.json().then(function (data) {
@@ -58,6 +61,7 @@
       document.getElementById('dropCreate').hidden = !r.enabled;
       document.getElementById('dropPanel').hidden = !r.enabled;
       if (!r.enabled || (viewedId && !r.items.some(function (i) { return i.intentId === viewedId && i.status === 'COMPLETED'; }))) clearContent();
+      if (!r.enabled || (codeIntent && !r.items.some(function (i) { return i.intentId === codeIntent && i.status === 'OFFERED'; }))) clearCode();
       rows.replaceChildren();
       r.items.forEach(function (item) {
         var row = document.createElement('div'), label = document.createElement('p');
@@ -71,6 +75,22 @@
             });
           }));
         }
+        if (r.enabled && item.role === 'sender' && item.status === 'OFFERED') row.appendChild(button('Toon RTG-code', function () {
+          clearCode();
+          return request(null, { handeling: 'bestanden.inspectie', intentId: item.intentId,
+            expectedVersion: item.version, confirmationDigest: item.confirmationDigest }, '/api/link/cap/maak').then(function (r) {
+            if (!valid()) return;
+            var label = document.createElement('p'), field = document.createElement('textarea');
+            label.textContent = 'Alleen de geadresseerde ontvanger kan deze code inspecteren. De code vervalt binnen twee minuten.';
+            field.readOnly = true; field.value = r.token; field.setAttribute('aria-label', 'RTG-code');
+            field.className = 'ds-invoer';
+            codeBox.appendChild(label);
+            if (w.RTGQRteken) { var qr = w.RTGQRteken.teken(r.token, { schaal: 4 }); qr.setAttribute('aria-label', 'RTG Drop-code'); qr.setAttribute('role', 'img'); codeBox.appendChild(qr); }
+            codeBox.appendChild(field); codeBox.appendChild(button('Sluit code', clearCode));
+            codeIntent = item.intentId; codeBox.hidden = false;
+            codeTimer = setTimeout(clearCode, Math.min(r.ttlMs, 120000)); field.focus(); field.select();
+          });
+        }));
         if (r.enabled && item.role === 'recipient' && item.status === 'OFFERED') row.appendChild(button('Weigeren', function () {
           return request('reject', { intentId: item.intentId, expectedVersion: item.version });
         }));
@@ -109,6 +129,7 @@
     document.getElementById('dropPrepare').click();
   });
   function clearContent() { viewedId = null; var p = document.getElementById('dropContent'); p.textContent = ''; p.hidden = true; }
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { clearContent(); clearCode(); } });
   w.addEventListener('storage', function () { if (!valid()) clearContent(); });
   ['focus', 'online'].forEach(function (event) { w.addEventListener(event, function () {
     clearContent(); if (valid()) load().catch(function (e) { status.textContent = e.message; });

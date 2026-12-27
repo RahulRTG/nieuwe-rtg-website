@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3732 bestanden en 25145 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3735 bestanden en 25151 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3732 |
-| losse beweringen (`test(...)`) | 25145 |
+| toetsbestanden | 3735 |
+| losse beweringen (`test(...)`) | 25151 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 869 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3279 |
 | **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
 | niet te meten (al rood, geen module gevonden, ...) | 197 |
 | alleen in de kop *genoemd*, nog niet gemeten | 22 |
-| niets van beide | 233 |
+| niets van beide | 236 |
 
 Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
 uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
@@ -37,7 +37,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3198 bestanden, 24110 beweringen.
+3201 bestanden, 24116 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -362,6 +362,8 @@ toets omvalt.
 | `bestanden-drop-auth.test.js` | 1 | -- | Real member middleware and Drop route/core; only session/collection I/O is controlled. |
 | `bestanden-drop-close-ui.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop-http.test.js` | 7 | -- | Echte HTTP-keten voor de synthetische Drop-pilot met sessies en SQLite. Controleert afzonderlijke bevestigingen, ontvangerisolatie, intrekking en replaybegrenzing. |
+| `bestanden-drop-link-auth.test.js` | 1 | -- | The actual Link route borrows the member gate and preserves its live authority. Controlled source wait; no private data and no independent identity resolver. |
+| `bestanden-drop-link-http.test.js` | 1 | -- | Real Link code -> source inspection -> separate Bestanden confirmation. SQLite synthetic pilot only; no production/browser qualification. |
 | `bestanden-drop-link-inspect.test.js` | 10 | -- | Link-inspectie projecteert alleen een actueel, geadresseerd aanbod uit Bestanden. Controleert gesloten beleid, minimale kaart en sessiewijziging tijdens wachten. |
 | `bestanden-drop-storage.test.js` | 5 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop.test.js` | 13 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -1457,6 +1459,7 @@ toets omvalt.
 | `linkcap-async-source.test.js` | 7 | -- | RTG Link wacht op de asynchrone broncontrole voordat een kaart of claim ontstaat. Weigering en bronuitval veroorzaken geen uitvoering, hervatting of ontvangstbon. |
 | `linkcap-credential.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | Echte productie-topologieproef voor link.capability_aanvaarden (besluit B15). Twee onafhankelijke instances delen `linkCapToegang` in PostgreSQL. |
 | `linkcap-credential.test.js` | 7 | gezakt op `===->!==#0` | DE RTG LINK-DRAGER ALS CREDENTIAL (link.capability_aanvaarden, besluit B15): server/kern/link/cap-bak.js onder cap.js, cap-in.js en cap-beheer.js. Per control uit CODECREDENTIALS.json een toets: 128 bits, hash-only... |
+| `linkcap-inspect.test.js` | 4 | -- | An inspection capability cannot enter the generic execution/receipt path. |
 | `linkcap-productie.test.js` | 2 | gezakt op `liegpoort /api/` | DE RTG LINK-DRAGER OP EEN ECHTE SERVER (link.capability_aanvaarden, B15). 1. |
 | `linkcap.test.js` | 17 | gezakt op `liegpoort /api/` | RTG LINK, DE CAPABILITY (server/kern/link/cap.js, kern/link/handelingen.js en de eerste handeling in kern/pay/vraagcode.js). Zie LINK.md par. |
 | `linkgezin.test.js` | 7 | gezakt op `liegpoort /api/` | RTG LINK AAN DE GEZINSKANT (server/routes/social/gezinnen/link.js) -- de regel die sinds de eerste plak openstond in kern/link/intenties.js. WAT HIER BEWEZEN MOET WORDEN: 1. |

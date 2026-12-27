@@ -34,6 +34,8 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
       window.RTGBestandenPaneel = { huidig: () => file, sluit: () => document.querySelector('main').inert = false };
     }, { token, file });
     await page.addScriptTag({ url: srv.base + '/shared/linkkaart.js' });
+    await page.addScriptTag({ url: srv.base + '/shared/qr.js' });
+    await page.addScriptTag({ url: srv.base + '/shared/qrteken.js' });
     await page.addScriptTag({ url: srv.base + '/apps/bestanden/drop.js' });
     await page.locator('#dropPilot').waitFor({ state: 'visible' });
     return { page, errors };
@@ -49,7 +51,33 @@ test('sender and recipient operate the actual Drop controls; modal cancellation 
   await sender.page.getByRole('button', { name: 'Bekijken en bevestigen' }).click();
   await sender.page.getByRole('button', { name: 'Aanbieden', exact: true }).click();
   await sender.page.locator('#dropRows').getByText(/OFFERED/).waitFor();
-  await receiver.page.locator('#dropRefresh').click();
+  await sender.page.getByRole('button', { name: 'Toon RTG-code', exact: true }).click();
+  await sender.page.getByRole('textbox', { name: 'RTG-code', exact: true }).waitFor();
+  const linkCode = await sender.page.getByRole('textbox', { name: 'RTG-code', exact: true }).inputValue();
+  assert.ok(linkCode.startsWith('RTG1.'));
+  assert.equal(await sender.page.getByRole('img', { name: 'RTG Drop-code' }).count(), 1);
+  const card = await api('/api/link/los', { tekst: linkCode }, recipient);
+  assert.deepEqual(card.intenties.map(x => x.id), ['drop.inspectie']);
+  assert.equal((await api('/api/bestanden/drop/inspect', { intentId: card.onderwerp.drop.intentId }, recipient)).intent.status, 'OFFERED');
+  await sender.page.getByRole('button', { name: 'Sluit code', exact: true }).click();
+  await sender.page.getByRole('textbox', { name: 'RTG-code', exact: true }).waitFor({ state: 'detached' });
+  // Execute the shipped scanner handler, then enter the actual Bestanden page.
+  await receiver.page.evaluate(token => {
+    window.T = (_, fallback) => fallback;
+    window.toast = message => { throw Error(message); };
+    window.API = { call: async (route, body) => {
+      const response = await fetch('/api' + route, { method: 'POST', headers: {
+        'Content-Type': 'application/json', Authorization: 'Bearer ' + token
+      }, body: JSON.stringify(body) });
+      const data = await response.json(); if (!response.ok) throw Error(data.error); return data;
+    } };
+  }, recipient);
+  await receiver.page.addScriptTag({ url: srv.base + '/apps/app-main/app-main-56b.js' });
+  await receiver.page.evaluate(code => { window.scanPromise = scanRoute(code); }, linkCode);
+  await receiver.page.getByRole('button', { name: 'Open in Bestanden', exact: true }).click();
+  await receiver.page.waitForURL('**/apps/bestanden.html#dropPilot');
+  await receiver.page.locator('#dropPilot').waitFor({ state: 'visible' });
+  assert.equal((await api('/api/bestanden/drop/inspect', { intentId: card.onderwerp.drop.intentId }, recipient)).intent.status, 'OFFERED');
   await receiver.page.getByRole('button', { name: 'Bekijken en bevestigen' }).click();
   await receiver.page.getByRole('button', { name: 'Accepteren', exact: true }).click();
   await receiver.page.getByRole('button', { name: 'Lezen', exact: true }).click();

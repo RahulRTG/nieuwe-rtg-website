@@ -15,8 +15,11 @@ stoppen. Een voltooid ontvangstbewijs blijft zichtbaar na intrekking.
 
 De bestaande RTG Link-bevestigingskaart wordt hergebruikt. Een optionele native
 `dialog` gebruikt de bestaande DS-component, houdt toetsenbordfocus binnen de
-modal en laat annuleren zonder domeineffect. De QR-resolver, scanner en capability-
-handshake zijn nog niet aangesloten; dit is geen claim van volledige Link-integratie.
+modal en laat annuleren zonder domeineffect. De Link-koppeling is vervolgens
+aangebracht via de bestaande capability-drager en ledenpoort: de code inspecteert
+alleen een actueel aanbod voor de exacte ontvanger. De scanner verwijst naar
+Bestanden, waar afzonderlijke bevestiging nodig blijft. Details en de grenzen
+van het uitgevoerde bewijs staan in `docs/rtg-drop-link-source.md`.
 
 ## Eigendom en contract
 

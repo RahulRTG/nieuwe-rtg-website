@@ -49,6 +49,7 @@ module.exports = (kern, grens) => {
      betaalcode binnenkomt. Hij hangt HIER omdat hij de linklaag nodig heeft, en
      hij leest die pas bij de aanroep -- vandaar dat hij `kern` als geheel
      meekrijgt (zie de kop van kern/pay/kasinnen.js). */
+  kern.linkHandeling(require('../kern/bestanden-drop-link')({ drop: kern.bestanden.drop }));
   kern.kasInnen = require('../kern/pay/kasinnen')(kern);
   require('../routes/link')(grens('link'));
 };

@@ -1,6 +1,6 @@
 # Drop-broninspectie voor RTG Link
 
-Status: gebouwd en gericht getoetst, nog niet gemonteerd in de scanner.
+Status: gekoppeld aan Link; gerichte ketenproeven uitgevoerd, brede kwalificatie open.
 Basis: `593b1309d90de98c9eaaf257f04fcd5d9c2d9e7f` van PR #810.
 De uitvoering blijft in deze werkstroom; dit document draagt geen taak over.
 
@@ -23,8 +23,8 @@ acceptatiepoorten blijven eigenaar van het uiteindelijke toegangsbesluit.
 
 Alleen de exacte ontvanger van een actueel OFFERED-aanbod met de verwachte
 versie, digest, protocol en beleidsversie krijgt een minimale kaart. Die bevat
-geen inhoud, namen, bronobject-ID, grant, ontvangstbon, downloadadres of knop
-voor uitvoering. Iedere inspectie leest opnieuw. De context wordt vóór en na
+geen inhoud, namen, bronobject-ID, grant, ontvangstbon of downloadadres. Link
+toont alleen een vervolg naar Bestanden, zonder uitvoeringsknop. Iedere inspectie leest opnieuw. De context wordt vóór en na
 het wachten getoetst. Inspectie bevestigt niets en geeft geen leesrecht.
 
 ## Uitgevoerde proeven
@@ -72,15 +72,49 @@ achterhaalde kantoorweergave. Dit is bewijs op de basiscommit, geen volledige
 CI-uitslag voor PR #811. Het gerichte Drop-routejournaal vervangt de volledige
 routedekkingsmeting niet.
 
-## Nog nodig voor de scanner
+## Montage in Link
 
-De adapter is niet geregistreerd in Link en er is geen nieuwe HTTP-route.
-Voor montage blijven nodig: bestaande ledenauth door de Link-resolverketen,
-een passende code uit de bestaande capabilityeigenaar, actuele ontvangerprojectie
-en expliciete doorgeleiding naar de afzonderlijke Bestanden-bevestiging.
-Een generieke capabilityknop mag die domeinbevestiging niet vervangen.
+Vervolgbasis: `8e0a5fbae0f63d535e189a958a91fcbe3a48a501`.
+Bestanden registreert `bestanden.inspectie` bij de bestaande capabilityeigenaar.
+Alleen de afzender kan voor een bevestigd OFFERED-aanbod met exacte versie en
+digest een twee minuten geldige code uitgeven. De bestaande codeopslag,
+ondertekenaar, uitgifterem en intrekking blijven eigenaar van de drager.
 
-Alle gegevens blijven synthetisch. Geen COPY, transport, E2EE, PostgreSQL- of
-browserkwalificatie, nieuwe autoriteit, productieactivering, merge of deployment.
-De brede CI-blokkades voor financiële herkomst en volledige routedekking blijven
-open; deze deelproef verklaart het platform niet vrijgegeven.
+De ledenrol van `/api/link/los` leent de bestaande ledenpoort. Zij geeft uitsluitend
+servercontext door: actor, sessie-afdruk en de actuele bevoegdheidscontrole voor
+Bestanden. Overige scannerrollen houden hun bestaande poort; zij krijgen geen
+Drop-projectie. De inspectiehook leest telkens de domeinbron. Algemene
+capabilityacceptatie weigert inspectiecodes vóór een claim of domeineffect.
+
+Bestanden toont een QR en een selecteerbare tekstcode. Verbergen van de pagina,
+sessiewisseling, verval en een niet meer aangeboden intent wissen de zichtbare
+code. De scannerhandeling opent eerst de bestaande inspectiepoort en navigeert
+naar Bestanden. Daar moet de ontvanger nog de volledige intentie bekijken en
+expliciet accepteren. Een code is geen grant en geen acceptatiebewijs.
+
+Een echte HTTP-regressie vond dat een transportcache met dezelfde herhaalsleutel
+na acceptatie nog de oude Link-kaart kon tonen (200 in plaats van 404). De
+bestaande `ontvangst-operatiepad`-uitsluiting omvat nu `/api/link/los`, zodat de
+drie voorliggende transportlagen telkens actuele sessie en bron laten toetsen.
+De mislukte ronde staat in `rtg-drop-link-cache-test.log` buiten de checkout.
+
+De eerste gekoppelde ronde telde 132 tests: 131 geslaagd, 0 gefaald en 1
+browserproef overgeslagen wegens een niet gevonden Playwright-runtime. Met de
+reeds geinstalleerde Playwright 1.62.1 en Chromium is die browserproef daarna
+apart uitgevoerd: 1 geslaagd, 0 overgeslagen. Zij bedient echte Drop-controls,
+maakt een QR, inspecteert via HTTP en trekt toegang in via Consent Center.
+Dit is een mobiele Chromium-opstelling met synthetische gegevens, geen fysieke
+camera- of PWA-kwalificatie. Logs: `rtg-drop-link-chain-green.log` en
+`rtg-drop-link-browser.log` buiten de checkout.
+
+De aanvullende ronde slaagde met 14 tests, 0 gefaald en 0 overgeslagen:
+werkelijke scannerbediening, navigatie naar de volledige Bestanden-pagina,
+HTTP-herhaling met body- en headersleutel, vijf sessie/boardroomwijzigingen tijdens
+bronwacht en zeven inspectiecontractproeven. Log: `rtg-drop-link-scanner-browser.log`.
+Deze ronde overlapt de eerdere proeven; de aantallen worden niet opgeteld.
+
+Alle gegevens blijven synthetisch. COPY, transport, E2EE, PostgreSQL-, volledige
+browser- en tenantkwalificatie blijven werk uit de volgende fasen. De volledige
+twintig capabilityprofielen en vijf ontwikkelfasen zijn niet afgerond. Geen
+productieactivering, merge of deployment. De brede CI-blokkades voor financiële
+herkomst en volledige routedekking blijven open.

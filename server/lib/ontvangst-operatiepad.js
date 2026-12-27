@@ -13,6 +13,8 @@ const gastPaden = new Set([
 ]);
 const padVan = pad => String(pad || '').toLowerCase().replace(/\/$/, '');
 const paden = new Set([
+  // Link inspection must re-read source state and session even with a retry key.
+  '/api/link/los',
   // Consent reads and revocation must resolve current source state on every retry.
   '/api/toestemming', '/api/toestemming/intrek', '/api/toestemming/relaties',
   '/api/toestemming/relatie/gevolgen', '/api/toestemming/relatie/sluit',

@@ -35,6 +35,8 @@ module.exports = (kern) => {
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
   const { AFMELDREGEL } = require('../../kern/marketing/draaiboeken');
   const klein = require('../../kern/kleinaantal');
+  // de rem van zeven dagen en de maat, samen met het draaiboek Nieuwsbrief op de balie
+  const nieuwsbrief = require('../../kern/marketing/nieuwsbrief'), brieven = nieuwsbrief({ db, save });
   // de Email Analyst telt kliks per brief, nooit wie klikte (kern/marketing/kliks.js)
   const kliks = require('../../kern/marketing/kliks')({ db, save });
   const aangemeldeAdressen = (code) => aanmelding.aangemeld(code).map((c) => rtmail.normAdres(c)).filter(Boolean);
@@ -51,12 +53,9 @@ module.exports = (kern) => {
       claims: p.deal ? p.deal.claims.length : undefined,
       stemmen: p.poll ? p.poll.opties.reduce((a, o) => a + o.stemmen.length, 0) : undefined
     }));
-    const nb = (db.data.nieuwsbrieven || {})[code] || null;
     const wie = aanmelding.stand(code); // een aantal, van gisteren, nooit namen (kern/kleinaantal.js)
     res.json({ ok: true, campagnes: kijk(code), bereik,
-      nieuwsbrief: { laatste: nb && { ...nb, verstuurd: klein.getal(nb.verstuurd), tekst: klein.woorden(nb.verstuurd, 'keer bezorgd') },
-        volgers: klein.getal(wie.length), tekst: klein.woorden(wie.length, 'aangemeld') + ' (stand van gisteren)',
-        magWeer: !nb || Date.parse(nb.at) < Date.now() - 7 * 86400000 } });
+      nieuwsbrief: { ...brieven.stand(code), volgers: klein.getal(wie.length), tekst: klein.woorden(wie.length, 'aangemeld') + ' (stand van gisteren)' } });
   });
 
   /* INPLANNEN VRAAGT WAT PLAATSEN STRAKS OOK VRAAGT (./salon/mag.js), en een te lange tekst
@@ -109,16 +108,13 @@ module.exports = (kern) => {
   });
 
   /* DE BRIEF GAAT HEEL WEG OF NIET. Te lang is een weigering en geen brief zonder einde. En
-     staat er niemand op de lijst, dan is er niets verstuurd: dan gaat ook de rem van zeven
-     dagen niet lopen. Die rem hield tot 22 december 2026 een zaak een week tegen na een
-     brief die niemand kreeg. */
-  const BRIEF = { onderwerp: 120, tekst: 4000, adressen: 5000 };
+     staat er niemand op de lijst, dan is er niets verstuurd en loopt er ook geen rem. */
+  const BRIEF = { onderwerp: 120, tekst: 4000 };
   app.post('/api/supplier/pr/nieuwsbrief', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     const code = req.supplier.code;
-    const vorige = (db.data.nieuwsbrieven || {})[code];
-    if (vorige && Date.parse(vorige.at) > Date.now() - 7 * 86400000)
-      return res.status(429).json({ error: 'Hoogstens 1 nieuwsbrief per 7 dagen: zo blijft de brief welkom.' });
+    const rem = brieven.rem(code);
+    if (rem) return res.status(rem.status).json({ error: rem.error });
     const heel = { onderwerp: String(req.body.onderwerp || '').trim(), tekst: String(req.body.tekst || '').trim() };
     for (const deel of ['onderwerp', 'tekst']) if (heel[deel].length > BRIEF[deel])
       return res.status(400).json({ error: (deel === 'tekst' ? 'Een brief' : 'Een onderwerp') + ' is hooguit ' + BRIEF[deel] + ' tekens; dit zijn er ' + heel[deel].length + '. Kort hem in.' });
@@ -129,14 +125,12 @@ module.exports = (kern) => {
     if (!adressen.length) return res.status(409).json({ error: 'Er is nog niemand aangemeld voor post van uw zaak. De brief is niet verstuurd; u kunt hem versturen zodra er aanmeldingen zijn.' });
     const brief = tekst + '\n\n-- \n' + AFMELDREGEL;
     /* De brief gaat naar iedereen of naar niemand (kern/rtmail-bezorg.js). */
-    const r = rtmail.mailing({ van, onderwerp, tekst: brief, soort: 'nieuwsbrief', bron: 'zaak' }, adressen.slice(0, BRIEF.adressen));
+    const r = rtmail.mailing({ van, onderwerp, tekst: brief, soort: 'nieuwsbrief', bron: 'zaak' }, adressen.slice(0, nieuwsbrief.MAX));
     if (r.error) return res.status(409).json({ error: r.error });
     const verstuurd = r.bezorgd;
     kliks.telMail(code, 'nieuwsbrief:' + new Date().toISOString(), r, onderwerp);
-    if (!db.data.nieuwsbrieven) db.data.nieuwsbrieven = {};
-    db.data.nieuwsbrieven[code] = { onderwerp, at: new Date().toISOString(), verstuurd: klein.getal(verstuurd), door: req.actor.name };
-    save();
-    const tekstAantal = klein.woorden(verstuurd, 'aangemelde leden') + (adressen.length > BRIEF.adressen ? ' (meer kan niet in een brief)' : '');
+    brieven.verstuurd(code, { onderwerp, aantal: verstuurd, door: req.actor.name });
+    const tekstAantal = klein.woorden(verstuurd, 'aangemelde leden') + (adressen.length > nieuwsbrief.MAX ? ' (meer kan niet in een brief)' : '');
     logActivity(code, req.actor, 'verstuurde een nieuwsbrief aan ' + tekstAantal);
     res.json({ ok: true, verstuurd: klein.getal(verstuurd), volgers: klein.getal(adressen.length), tekst: tekstAantal });
   });

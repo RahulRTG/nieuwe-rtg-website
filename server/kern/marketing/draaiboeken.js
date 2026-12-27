@@ -89,7 +89,7 @@ const AFMELDREGEL = 'U krijgt dit bericht omdat u zich aanmeldde voor post van d
 
 const MAX_ONTVANGERS = 1000;
 
-module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
+module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag, brief }) => {
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n));
   const { teLang } = require('./uitgangregels');
   const dag = vandaag || vandaagHuis;
@@ -131,9 +131,14 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
           : 'Stand van gisteren: ' + klein.woorden(n, 'aangemelde klanten') + ' in deze regel; ' + totaal };
   }
 
+  /* De rem op de nieuwsbrief, samen met de PR-kamer (./nieuwsbrief.js); null als hij niet geldt. */
+  const remVan = (code, regel) => (brief && regel.draaiboek === 'nieuwsbrief' ? brief.rem(code) : null);
+
   function tel(code, body) {
     const r = draaiboekRegel(body);
-    return r.error ? r : { ok: true, regel: r.regel, ...telling(code, r.regel) };
+    if (r.error) return r;
+    const t = telling(code, r.regel), rem = t.aangemeld !== 0 && remVan(code, r.regel);
+    return { ok: true, regel: r.regel, ...t, ...(rem ? { tekst: t.tekst + ' ' + rem.error } : {}) };
   }
 
   /* Een draaiboek starten: een voorstel op de balie, met de regel erop. */
@@ -144,6 +149,8 @@ module.exports = ({ schoon, dossier, balie, aanmelding, klanten, vandaag }) => {
     const d = dossier.huidig(code);
     if (!d) return { error: 'Leg eerst het merkdossier vast: elk voorstel wordt daarop gebouwd.', status: 409 };
     if (!d.uitgangen.includes('rtmail')) return { error: 'Zet RTMAIL eerst aan als uitgang in het merkdossier.', status: 400 };
+    const rem = remVan(code, r.regel);
+    if (rem) return rem;
     const lang = teLang(b.onderwerp, 120, 'Het onderwerp') || teLang(b.kern, 1500, 'De kern van de boodschap');
     if (lang) return lang;
     const onderwerp = scho(b.onderwerp, 120);

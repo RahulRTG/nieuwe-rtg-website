@@ -7,6 +7,7 @@
      - na afmelden valt niemand meer in de regel en wordt er niets verstuurd;
      - een medewerker zonder managerrecht krijgt 403;
      - de PR Plus-nieuwsbrief gaat alleen naar aangemelden, niet naar volgers;
+     - een nieuwsbrief per zeven dagen, uit de PR-kamer en van de balie samen;
      - een klik in de RTMAIL-lezer telt per mail, nooit wie (Email Analyst).
    Draai: node --test test/marketing-draaiboeken-routes.test.js */
 'use strict';
@@ -17,7 +18,7 @@ const os = require('os');
 const path = require('path');
 const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
-let BASE, child, manager, kok, lidA, lidB;
+let BASE, child, manager, kok, lidA, lidB, brief;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-draaiboeken-'));
 
 async function api(pad, body, token) {
@@ -108,6 +109,8 @@ test('5. de PR Plus-nieuwsbrief gaat alleen naar aangemelde leden, niet naar vol
   assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lidA)).status, 200);
   const o = await api('/api/supplier/pr/overzicht', {}, manager);
   assert.equal(o.body.nieuwsbrief.tekst, '0 aangemeld (stand van gisteren)', 'het overzicht telt aangemelden, geen volgers');
+  // er ligt al een nieuwsbrief klaar op de balie; zie 5b
+  brief = (await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nieuwsbrief', onderwerp: 'Nieuws van de balie', kern: 'De winterkaart staat klaar.' }, manager)).body.voorstel;
   const r = await api('/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nieuws uit de keuken', tekst: 'De winterkaart staat klaar.' }, manager);
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.equal(r.body.tekst, 'minder dan 5 aangemelde leden');
@@ -115,6 +118,32 @@ test('5. de PR Plus-nieuwsbrief gaat alleen naar aangemelde leden, niet naar vol
   assert.equal(a.length, 1);
   assert.match(a[0].tekst, /Afmelden kan altijd in Mijn Mall/);
   assert.equal((await brieven(lidB)).length, 0, 'een volger die zich niet aanmeldde krijgt niets');
+});
+
+/* EEN REM VOOR TWEE WEGEN (server/kern/marketing/nieuwsbrief.js). Het zijn dezelfde lezers. */
+test('5b. een nieuwsbrief per zeven dagen, uit de PR-kamer en van de balie samen', async () => {
+  const M = '/api/supplier/marketing/', REM = /Hoogstens 1 nieuwsbrief per 7 dagen: zo blijft de brief welkom\. De volgende kan over 7 dagen\./;
+  const los = { draaiboek: 'nieuwsbrief', onderwerp: 'Nog een', kern: 'De lentekaart staat klaar.' };
+  // de PR-kamer verstuurde er net een: klaarzetten op de balie kan niet, en wat er al klaarlag gaat niet weg
+  let r = await api(M + 'draaiboek/start', los, manager);
+  assert.equal(r.status, 429, JSON.stringify(r.body)); assert.match(r.body.error, REM);
+  r = await api(M + 'balie/beslis', { id: brief.id, actie: 'goedkeuren' }, manager);
+  assert.deepEqual([r.status, r.body.voorstel.status, r.body.voorstel.uitgevoerd], [200, 'wacht', false], JSON.stringify(r.body));
+  assert.match(r.body.voorstel.uitgangReden, REM);
+  assert.equal((await zaakpost(lidA)).filter((m) => m.onderwerp === 'Nieuws van de balie').length, 0);
+
+  // en andersom, bij een andere zaak: een brief van de balie telt voor de PR-kamer
+  const man = (await api('/api/supplier/roster', { code: 'HOSHI' })).body.staff.find((x) => x.role === 'manager');
+  const hoshi = (await api('/api/supplier/login', { code: 'HOSHI', staffId: man.id, pin: '1234' })).body.token;
+  assert.equal((await api(M + 'dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail'] }, hoshi)).status, 200);
+  assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'HOSHI', aan: true }, lidA)).status, 200);
+  const v = (await api(M + 'draaiboek/start', los, hoshi)).body.voorstel;
+  assert.equal((await api(M + 'balie/beslis', { id: v.id, actie: 'goedkeuren' }, hoshi)).body.voorstel.uitgevoerd, true);
+  r = await api('/api/supplier/pr/nieuwsbrief', { onderwerp: 'Uit de PR-kamer', tekst: 'Nog een keer.' }, hoshi);
+  assert.equal(r.status, 429, JSON.stringify(r.body)); assert.match(r.body.error, REM);
+  const o = (await api('/api/supplier/pr/overzicht', {}, hoshi)).body.nieuwsbrief;
+  assert.deepEqual([o.magWeer, o.laatste.onderwerp, o.laatste.verstuurd, o.laatste.tekst], [false, 'Nog een', null, 'minder dan 5 keer bezorgd']);
+  assert.deepEqual((await zaakpost(lidA)).filter((m) => m.onderwerp === 'Nog een').length, 1);
 });
 
 /* De Email Analyst (MARKETING.md par. 6.6a): een klik in de RTMAIL-lezer telt

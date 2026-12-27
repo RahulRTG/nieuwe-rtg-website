@@ -55,7 +55,7 @@ const tekst = p => fs.readFileSync(path.join(root, p), 'utf8');
 const pgImage = tekst('docker-compose.yml').match(/^  postgres:\n\s+image:\s+(\S+)/m)?.[1];
 assert.ok(pgImage, 'Compose moet zijn echte PostgreSQL-image benoemen');
 // De vreemde machine: een kale Debian zonder OpenSSL of PostgreSQL. Het is de basis van het app-image.
-const VREEMDE = tekst('Dockerfile').match(/^FROM (node:\S+-slim@sha256:[a-f0-9]{64})$/m)?.[1];
+const VREEMDE = tekst('Dockerfile').match(/^FROM (node:\S+-slim@sha256:[a-f0-9]{64})(?: AS \S+)?$/m)?.[1];
 assert.ok(VREEMDE, 'de Dockerfile moet zijn Debian-basis met een digest noemen');
 const args = process.argv.slice(2);
 assert.ok(args.length === 0 || (args.length === 1 && /^--image=.+/.test(args[0])), 'gebruik: backupcontainerproef.js [--image=<gebouwde kandidaat>]');
@@ -588,6 +588,8 @@ async function sleutelbaan({ mount, shell, kopieen, sleutel, proefPakket, backup
   await ronde('mislukt', 2);
   await wissel('sc-teken', '/ceremonie/c2/teken');
   await ronde('geslaagd', 3);
+  // De eerste ronde rekende alles na, deze alleen haar eigen set; het bewijsstuk zegt welke van de twee.
+  assert.equal(await shell('grep -h ^controle= $(ls /k/uitvoeringen/*.uitvoering | tail -2)', '1000:1000', mount('sc-backup', '/k', true)), 'controle=volledig\ncontrole=nieuwste-volledig');
   docker(['stop', sc]);
   const gemeld = (await loopt).stderr;
   // De tweede ronde: dat hij mislukte en dat er geen stuk van is, staat allebei nog op stderr.

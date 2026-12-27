@@ -3735,6 +3735,7 @@
       "server/accounts/zelfdemens.js",
       "server/ai-kort.js",
       "server/ai-live-twin.js",
+      "server/backupstand.js",
       "server/bedrijf/besluit-loop.js",
       "server/bedrijf/besluit.js",
       "server/bedrijf/besluitlijst.js",

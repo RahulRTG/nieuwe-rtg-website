@@ -6,7 +6,7 @@
 
      ./afsluiters.js    de nette 404 en de centrale foutafhandeling
      ./opslagstart.js   realtime, Redis, SQLite-sync, Postgres (blijven proberen)
-     ./backup.js        de dagelijkse back-up: wat erin hoort en hoe lang
+     ./backup.js        de back-up van de app: wat erin hoort en hoe lang
      ./bewaarveger.js   wissen op termijn, en tot wanneer iemand lid is
      ./startcontrole.js de eerlijke waarschuwingen bij een productiestart
      ./luister.js       de poort, IMAP, STUN, ACME, en netjes dichtgaan
@@ -43,7 +43,8 @@ module.exports = function start(deps) {
 
   require('./afsluiters')({ app, path, PUBLIC_DIR, log });
 
-  const { backupData } = require('./backup')({
+  const maakBackup = require('./backup');
+  const { backupData } = maakBackup({
     fs, path, DATA_DIR, db, accounts, checkpointSqlite, checkpointGrootboek
   });
 
@@ -95,7 +96,7 @@ module.exports = function start(deps) {
   }
 
   backupData();
-  setInterval(backupData, 24 * 60 * 60 * 1000);
+  setInterval(backupData, maakBackup.RITME_MS);
 
   /* De bewaarveger en de regel eronder (tot wanneer iemand lid is) staan in
      ./bewaarveger.js. Die regel gaat over iemands gegevens en hoorde niet

@@ -22,7 +22,7 @@
    (kern/command/alarm-aanvullend.js), dat bij rood ook naar buiten meldt. */
 const fs = require('fs');
 const klok = require('./lib/klok');
-const { KOP, tijdVan, ontleed } = require('./lib/backupstandvorm');
+const { KOP, tijdVan, ontleed, laatsteProef } = require('./lib/backupstandvorm');
 const { controlegetallen } = require('./lib/sleutelbestand');
 
 const KLOKSPELING_MS = 3600 * 1000;
@@ -31,23 +31,11 @@ const EERSTE_RONDE_MS = 6 * 3600 * 1000;
 
 const uur = ms => Math.max(0, Math.floor(ms / 3600000));
 
-/* De laatste geslaagde herstelproef op de eigen gegevens. live.sh schrijft na
-   elke proef een regel (npm run live:herstelproef). Een back-up waarvan nog
-   nooit iemand heeft gezien dat hij teruggaat, is een aanname.
-
-   Een proef met de herstelkit eindigt op kit=<versie>. Alleen die zegt dat het
-   ook gaat zonder deze server, zonder Docker en zonder register. */
 const PROEF_MAX_DAGEN = 100;
+// Hooguit vier uur gegevensverlies (besluit van de eigenaar, 27 december 2026).
+const AFSPRAAK_MS = 4 * 3600 * 1000;
 // Een maandelijkse ronde beveiligingsupdates, met twee weken speling.
 const BEELD_MAX_DAGEN = 45;
-function laatsteProef(pad, nu) {
-  let tekst;
-  try { tekst = fs.readFileSync(pad, 'utf8').trimEnd(); } catch (e) { return null; }
-  const m = /^(\d{8}T\d{6}Z) stempel=\d{8}T\d{6}Z wijze=proef [^\n]*\bduur-seconden=(\d{1,7}) /.exec(tekst.slice(tekst.lastIndexOf('\n') + 1));
-  const toen = m && tijdVan(m[1]);
-  return toen === null || !m ? null : { dagen: Math.max(0, Math.floor((nu - toen) / 86400000)), seconden: Number(m[2]),
-    kit: / kit=\d{8}T\d{6}Z-[0-9a-f]{12}$/m.test(tekst) };
-}
 
 /* Dekt de laatste sleutelset ook de sleutels uit env.productie? De sidecar kent
    die niet; deze app wel, dus hier wordt vergeleken (alleen controlegetallen).
@@ -100,10 +88,18 @@ function oordeel({ pad = process.env.RTG_BACKUP_STAND_FILE, proefPad = process.e
   if (nu - geslaagd > grens) {
     return { status: 'fout', detail: `${laatste} Afgesproken is hoogstens ${uur(grens)} uur gegevensverlies: de sidecar staat stil of zijn rondes lukken niet.` };
   }
+  /* De kopie die de app aanleverde telt mee: een verse set met oude uploads erin
+     houdt de afspraak ook niet. Een sidecar van voor dit veld noemt het niet. */
+  const appVan = tijdVan(v['app-van']);
+  if (appVan !== null && nu - appVan > grens) {
+    return { status: 'fout', detail: `${laatste} De bestanden van de app daarin zijn van ${uur(nu - appVan)} uur geleden en afgesproken is hoogstens ${uur(grens)} uur: de app levert geen nieuwe kopie aan (zie BAK-01).` };
+  }
   // Een klok die achterloopt maakt een oude back-up jong; dat mag niet groen heten.
   if (geslaagd - nu > KLOKSPELING_MS) return onbekend(laatste + ' Die tijd ligt in de toekomst: de klokken van de app en de sidecar lopen uiteen.');
 
   const let_op = [];
+  if (grens > AFSPRAAK_MS) let_op.push(`De sidecar staat ingesteld op ${uur(grens)} uur gegevensverlies; het besluit is hooguit ${uur(AFSPRAAK_MS)} uur. Zet in deploy/live.env RTG_BACKUP_INTERVAL=10800 en laat RTG_BACKUP_RPO_SECONDS leeg.`);
+  if (v['app-van'] === '-') let_op.push('De bestanden van de app (uploads, media, archief) zitten nog niet in de sets.');
   if (v.envelop === 'geen') let_op.push('De sets zijn NIET versleuteld en bevatten het grootboek van de geldmotor niet.');
   else if (v.envelop === 'klassiek') let_op.push('De sets zijn alleen klassiek versleuteld, dus zonder post-quantumbescherming, en bevatten het grootboek van de geldmotor niet.');
   else if (v.envelop !== 'hybride') let_op.push('Onbekende envelop: ' + (v.envelop || 'niet genoemd') + '.');

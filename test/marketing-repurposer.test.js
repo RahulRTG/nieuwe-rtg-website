@@ -220,6 +220,14 @@ test('14. buiten RTG staat het hele adres bij een link; is dat er niet, dan gaat
   assert.ok(stukVoor(met, 'rtmail').concept.includes('Aanmelden: ' + link), 'binnen RTG blijft het korte adres');
   assert.ok(stukVoor(met, 'salon').concept.endsWith('Aanmelden: ' + link));
   assert.deepEqual(met.letOp, []);
+  /* Ook tussen haakjes of aanhalingstekens: nooit een kort adres naar buiten zonder dat het er staat. */
+  for (const [v, n] of ['()', '""', '‘’']) {
+    const zin = 'Meld u aan ' + v + link + n + ' en hoor het als eerste.', tekst = '# Post\nWij schrijven u een keer per maand.\n' + zin;
+    assert.equal(stukVoor(doe({ APP_URL: 'https://rtg.nl/' }, tekst), 'extern', KORT).concept, 'Post\n\nWij schrijven u een keer per maand.\n' + zin.replace(link, 'https://rtg.nl' + link));
+    const weg = doe({}, tekst);
+    assert.equal(stukVoor(weg, 'extern', KORT).concept, 'Post\n\nWij schrijven u een keer per maand.');
+    assert.deepEqual(weg.letOp.map((o) => /link naar RTG is weggelaten/.test(o.reden)), [true, true]);
+  }
 
   /* Geen adres, of een dat buiten dit huis niets betekent: er wordt geen domein verzonnen. */
   for (const env of [{}, { APP_URL: 'http://localhost:3000' }, { APP_URL: 'http://192.168.1.4:3000' }, { APP_URL: 'https://app.rtg.example' }, { APP_URL: 'geen adres' }, { RTG_DOMAINS: 'member,social' }]) {

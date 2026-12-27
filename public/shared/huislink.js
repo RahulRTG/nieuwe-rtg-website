@@ -25,7 +25,9 @@
   var HIER = String((root && root.location && root.location.origin) || '');
   var EIGEN = /^https?:\/\/[^\/]+$/.test(HIER) ? '(?:' + HIER.replace(/[^A-Za-z0-9]/g, '\\$&') + ')?' : '';
   var HEEL = new RegExp('^' + EIGEN + '(' + VORM + ')$');
-  var IN_TEKST = new RegExp('(^|\\s)(' + EIGEN + '(' + VORM + '))(?=$|[\\s.,;:!?)])', 'g');
+  /* Ook tussen haakjes of aanhalingstekens. Een beletselteken eraan telt niet: dan kan de link zijn
+     afgekapt, en een halve code is die van een ander. */
+  var IN_TEKST = new RegExp('(^|[\\s(\\["\'“„‘«])(' + EIGEN + '(' + VORM + '))(?=$|[\\s.,;:!?)\\]"\'”’»])', 'g');
 
   /* Het korte adres van een huislink, of '' als het er geen is. */
   function pad(v) { var m = HEEL.exec(String(v == null ? '' : v)); return m ? m[1] : ''; }

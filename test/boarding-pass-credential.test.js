@@ -14,7 +14,7 @@ function basis() {
     status: 'inchecken' }], boekingen: [], koffers: [], security: [],
     charters: [], vips: [], lounge: [] };
 }
-function maak(init = basis(), crypto = nodeCrypto) {
+function maak(init = basis(), crypto = nodeCrypto, klok = { nu: () => NU, vandaag: () => '2030-06-04' }) {
   const db = { writable: true, data: { luchthaven: init } };
   const bewerkCollectie = (sleutel, werk) => {
     assert.equal(sleutel, 'luchthaven');
@@ -25,7 +25,7 @@ function maak(init = basis(), crypto = nodeCrypto) {
     return uit;
   };
   const kern = require('../server/kern/luchthaven/boarding-pass')({
-    db, bewerkCollectie, crypto, nu: () => NU, vandaag: () => '2030-06-04'
+    db, bewerkCollectie, crypto, nu: () => klok.nu(), vandaag: () => klok.vandaag()
   });
   return { db, kern };
 }
@@ -186,4 +186,20 @@ test('roteren houdt de reisdag, telt het gebruik door en sluit de oude code', as
   assert.equal(rij.pass_historie.at(-1).intrekreden, 'geroteerd');
   assert.equal((await kern.controleerEnClaim({ code: code1, partnerCode: 'SHOP2' })).geldig, false);
   assert.equal((await kern.controleerEnClaim({ code: r.pass.code, partnerCode: 'SHOP2' })).geldig, true);
+});
+
+/* EEN VERTRAGING OVER MIDDERNACHT, gemeld nadat de pas al was uitgegeven. Het
+   einde van een code is verzegeld en schuift niet mee; daarom loopt de code een
+   dag langer dan de reisdag, en beslist de deur zelf over de dag. Mutatie: een
+   einde op de reisdag zelf laat de pas om half twee weigeren. */
+test('loopt de vlucht uit tot na middernacht, dan werkt de pas die al was uitgegeven gewoon door', async () => {
+  let at = '2030-06-04T18:00:00.000Z', dag = '2030-06-04'; const init = basis(); Object.assign(init.vluchten[0], { tijd: '23:00' });
+  const { db, kern } = maak(init, nodeCrypto, { nu: () => at, vandaag: () => dag }), boek = await kern.boek({ key: 'lid-a', codenaam: 'Kobalt', vluchtId: 'vl_open' });
+  const code = (await kern.incheck({ key: 'lid-a', boekingId: boek.boekingId })).pass.code, deur = async partnerCode => (await kern.controleerEnClaim({ code, partnerCode })).geldig;
+  assert.equal(await deur('A'), true, 'op de avond zelf');
+  at = '2030-06-05T00:30:00.000Z'; dag = '2030-06-05'; assert.equal(await deur('B'), false, 'zonder vertraging is de reisdag voorbij');
+  Object.assign(db.data.luchthaven.vluchten[0], { tijd: '03:00', vertraging: { minuten: 240, van: '23:00', reden: 'mist' } });
+  assert.equal(await deur('C'), true, 'half drie in de nacht, en hij gaat om drie uur');
+  const nieuw = await kern.roteer({ key: 'lid-a', boekingId: boek.boekingId, verwachteRotatie: 1 }); assert.equal(nieuw.status, 200, nieuw.error); assert.equal((await kern.controleerEnClaim({ code: nieuw.pass.code, partnerCode: 'D' })).geldig, true);
+  dag = '2030-06-06'; at = '2030-06-05T23:00:00.000Z'; assert.equal((await kern.controleerEnClaim({ code: nieuw.pass.code, partnerCode: 'E' })).geldig, false, 'een dag later niet meer, ook al loopt de code nog');
 });

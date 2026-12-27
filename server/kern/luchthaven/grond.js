@@ -40,8 +40,10 @@ module.exports = (ctx) => {
     let lijst = L().koffers;
     if (KOFFER_KETEN.includes(filter.status) || filter.status === 'vermist') lijst = lijst.filter(k => k.status === filter.status);
     return { ok: true, keten: KOFFER_KETEN, koffers: lijst.slice(0, 200).map(k => {
-      const v = vind(k.vluchtId);
-      return { tag: k.tag, vlucht: v ? v.nummer : '?', codenaam: k.codenaam, status: k.status, band: k.band };
+      const v = vind(k.vluchtId), b = L().boekingen.find(x => x.id === k.boekingId);
+      /* De reiziger annuleerde of boekte om: dan moet zijn koffer van deze vlucht af. */
+      const eraf = !!b && b.status === 'geannuleerd' && ['ingecheckt', 'gesorteerd', 'geladen'].includes(k.status);
+      return { tag: k.tag, vlucht: v ? v.nummer : '?', codenaam: k.codenaam, status: k.status, band: k.band, eraf };
     }) };
   }
   function bagageZet(actor, tag, status) {

@@ -1,7 +1,7 @@
-/* De regels van een vluchtorder: hoeveel plaatsen zijn er vergeven, hoe staat
-   een reis ervoor en waar kan zij naartoe. Wat een wijziging kost staat in
-   ./order-rekenen. Alles is puur: lezen op de staat die de aanroeper binnen zijn
-   transactie in handen heeft.
+/* De regels van een vluchtorder: hoeveel plaatsen zijn er vergeven, en wat volgt op
+   wat. Hoe een reis ervoor staat staat in ./order-stand, waar zij nog naartoe kan in
+   ./order-keuzes, wat een wijziging kost in ./order-rekenen. Alles is puur: lezen op
+   de staat die de aanroeper in handen heeft.
 
    EEN WAARHEID VOOR DE PLAATSEN. Er is geen teller die mee moet lopen: bezet is
    het aantal levende boekingen op de vlucht. Een teller naast de boekingen kan
@@ -15,9 +15,8 @@
 
 const klok = require('../../lib/klok');
 const V = require('./verbinding');
-const B = require('./verbinding-beeld');
-const { zoek } = require('./verbinding-zoek');
-const MAX_REIZIGERS = 9, OPTIES = 5, NA_AANKOMST = 60, UUR = 3600000, DAG = 24 * UUR;
+const { DAG, NA_AANKOMST, stand, probleem, laatste, voorbij } = require('./order-stand');
+const MAX_REIZIGERS = 9;
 const RICHTINGEN = ['heen', 'terug'];
 
 /* Een order van voor de retourvluchten had een vlucht en een boeking per
@@ -56,8 +55,7 @@ const staatOp = b => b.status !== 'geannuleerd';
 const alOp = (l, key, vluchtId, eigen) =>
   l.boekingen.some(b => b.key === key && b.vluchtId === vluchtId && staatOp(b) && !(eigen && eigen.has(b.id)));
 
-/* Past een groep van n op deze vlucht? De eigen plaatsen van deze order tellen
-   mee: wie er al op zit, hoeft er geen nieuwe. */
+/* Past een groep van n op deze vlucht? Wie er al op zit, heeft geen nieuwe plek nodig. */
 function pastOp(l, key, n, o) {
   const eigen = new Set(o ? boekingen(o) : []), per = new Map(), mijn = new Set();
   for (const b of l.boekingen) if (staatOp(b)) {
@@ -68,62 +66,12 @@ function pastOp(l, key, n, o) {
   return v => teKoop(v) && v.verkoop.stoelen - (per.get(v.id) || 0) >= n;
 }
 
-/* Hoe staat een richting ervoor? `rest` is het eerste stuk dat nog niet weg is.
-   `teLaat`: de heenreis landt door vertraging te laat voor de terugreis. */
-function stand(l, o, r) {
-  const vb = V.verbinding(l, o[r]);
-  if (!vb) return { weg: true };
-  const s = vb.stukken, rest = s.findIndex(x => !V.weg(x));
-  if (rest < 0) return { vb, gevlogen: true, rest: s.length };
-  const kapot = s.slice(rest).some(x => x.v.status === 'geannuleerd');
-  let gemist = null;
-  for (let i = Math.max(1, rest); i < s.length; i++) { const w = V.overstap(s[i - 1], s[i]); if (w && w.teKort) { gemist = i; break; } }
-  const heen = r === 'terug' && !rest ? V.verbinding(l, o.heen) : null, komt = heen && laatste(heen);
-  const teLaat = !!(komt && komt.v.status !== 'geannuleerd' && komt.aan != null && s[0].op - komt.aan < NA_AANKOMST * 60000 / 2);
-  if (teLaat) gemist = 0;
-  return { vb, rest, vervallen: kapot, teKort: !kapot && gemist != null, gemist, teLaat, vooraf: teLaat ? komt : null };
-}
-const probleem = st => !!(st.vervallen || st.teKort);
+/* Is een van deze reizigers al ingecheckt? Dan kan een eigen wens alleen nog aan
+   de balie; het scherm en het rekenen vragen dat allebei hier. */
+const ingecheckt = (l, regels, welke) => regels.some(x => welke.some(r => x[r] && x[r].boekingen.some(id => (l.boekingen.find(b => b.id === id) || {}).status === 'ingecheckt')));
 const eersteKeer = vb => vb.stukken[0].op;
-const laatste = vb => vb.stukken[vb.stukken.length - 1];
-/* Terug kan pas na de landing; kennen we die niet, dan een etmaal na het vertrek. */
-function volgtOp(heen, terug) {
-  const a = laatste(heen);
-  return eersteKeer(terug) >= (a.aan != null ? a.aan + NA_AANKOMST * 60000 : a.op + DAG);
-}
-const pastBijAnder = (l, o, r, vb) => {
-  const ander = o[r === 'heen' ? 'terug' : 'heen'] && V.verbinding(l, o[r === 'heen' ? 'terug' : 'heen']);
-  return !ander || (r === 'heen' ? volgtOp(vb, ander) : volgtOp(ander, vb));
-};
-const samen = (st, nieuw) => (st.rest ? { id: st.vb.stukken.slice(0, st.rest).map(x => x.id).concat(nieuw.id).join('+'),
-  vluchten: st.vb.vluchten.slice(0, st.rest).concat(nieuw.vluchten), stukken: st.vb.stukken.slice(0, st.rest).concat(nieuw.stukken) } : nieuw);
+/* Terug kan pas een uur na de landing; kennen we die niet, dan een etmaal na het vertrek. */
+const klaar = heen => { const a = laatste(heen); return a.aan != null ? a.aan + NA_AANKOMST : a.op + DAG; };
+const volgtOp = (heen, terug) => eersteKeer(terug) >= klaar(heen);
 
-/* Waar deze order in zijn geheel naartoe kan: de keuzes die het dichtst bij het
-   oude vertrek liggen, eerst binnen twee weken en anders verder. Geen aantallen
-   vrije plaatsen: een lid krijgt geen schaarste voorgehouden, alleen of het past. */
-function alternatieven(l, o, r, st = stand(l, o, r)) {
-  if (st.weg || st.gevlogen || (st.rest && !probleem(st))) return [];
-  const s = st.vb.stukken, voor = st.rest ? s[st.rest - 1] : null, was = s[st.rest].op, over = s.slice(st.rest);
-  if (voor && voor.aan == null) return [];
-  const basis = { van: voor ? voor.naar : s[0].van, naar: laatste(st.vb).naar, max: V.MAX_VLUCHTEN - st.rest, zonder: over.map(x => x.id).join('+'),
-    vanaf: Math.max(klok.nu(), voor ? voor.aan + UUR : 0), past: pastOp(l, o.key, levend(o).length, o) };
-  const goed = w => zoek(l, w).map(vb => samen(st, vb)).filter(vb => (!st.rest || V.klopt({ stukken: vb.stukken.slice(st.rest - 1) })) && pastBijAnder(l, o, r, vb));
-  let uit = goed(Object.assign({}, basis, { vanaf: Math.max(basis.vanaf, was - 7 * DAG), tot: was + 14 * DAG }));
-  if (!uit.length) uit = goed(basis);
-  const afstand = vb => Math.abs(vb.stukken[st.rest].op - was);
-  return uit.sort((a, b) => afstand(a) - afstand(b)).slice(0, OPTIES).sort((a, b) => a.stukken[st.rest].op - b.stukken[st.rest].op);
-}
-/* Een terugreis voor een order die er nog geen heeft: per dag de voordeligste,
-   zodat er ook een latere dag te kiezen is. */
-function terugOpties(l, o) {
-  const heen = V.verbinding(l, o.heen);
-  if (o.terug || !heen) return [];
-  const per = new Map(), van = Math.max(klok.nu(), eersteKeer(heen));
-  for (const vb of zoek(l, { van: laatste(heen).naar, naar: heen.stukken[0].van, vanaf: van, tot: van + 45 * DAG, past: pastOp(l, o.key, levend(o).length, o) })) {
-    const dag = B.tijden(vb).datum, al = per.get(dag);
-    if (volgtOp(heen, vb) && (!al || V.prijs(vb) < V.prijs(al))) per.set(dag, vb);
-  }
-  return [...per.values()].slice(0, 2 * OPTIES);
-}
-
-module.exports = { MAX_REIZIGERS, RICHTINGEN, isDag, snoei, normaal, bezet, vrij, teKoop, levend, prijsVan, totaal, boekingen, alOp, pastOp, stand, probleem, volgtOp, laatste, alternatieven, terugOpties, pastBijAnder };
+module.exports = { MAX_REIZIGERS, RICHTINGEN, isDag, snoei, normaal, bezet, vrij, teKoop, levend, prijsVan, totaal, boekingen, alOp, pastOp, stand, probleem, voorbij, ingecheckt, eersteKeer, klaar, volgtOp, laatste };

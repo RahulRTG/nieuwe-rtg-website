@@ -27,8 +27,8 @@ module.exports = (ctx) => {
       ? { ok: true, herhaald: true, charter: { code: al.code, soort: al.soort, bestemming: al.bestemming, datum: al.datum, tijd: al.tijd, status: al.status } }
       : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere aanvraag.' };
     const ch = { id: id('ch'), code: 'CH-' + crypto.randomBytes(3).toString('hex').toUpperCase(), soort, bestemming,
-      datum: /^\d{4}-\d{2}-\d{2}$/.test(String(data.datum || '')) ? data.datum : vandaag(),
-      tijd: /^\d{2}:\d{2}$/.test(String(data.tijd || '')) ? data.tijd : '12:00',
+      datum: /^\d{4}-\d{2}-\d{2}$/.test(String(data.datum || '')) ? String(data.datum) : vandaag(),
+      tijd: /^\d{2}:\d{2}$/.test(String(data.tijd || '')) ? String(data.tijd) : '12:00',
       key: sess.key, codenaam: schoon(codenaam, 60) || 'Reiziger', status: 'aangevraagd', vluchtId: null, at: nu() };
     if (idem) ch.idem = idem;
     L().charters.unshift(ch);

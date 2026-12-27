@@ -16,8 +16,9 @@
                   Vleugel (vips onder protocolnaam) en de lounges
      ./orders     de vluchtorder van een lid (./order-regels rekent,
                   ./order-beeld toont, ./order-verkoop is de verkoper)
-     ./gevolgen   wat een andere vlucht doet met de rest van de reis
+     ./gevolgen   wat een andere vlucht met de rest van de reis doet
      ./reisinfo   zes reisvragen, met bron, tijd en zekerheid
+     ./vergeten   de persoon eruit na "vergeet mij"
    Vast patroon: maakLuchthaven(state) -> { lucht: api }. */
 const { demoAan } = require('../demostand');
 
@@ -59,7 +60,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
   const nu = () => new Date().toISOString();
   const id = p => (p || 'x') + crypto.randomBytes(4).toString('hex');
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 120);
-  const vandaag = () => new Date().toISOString().slice(0, 10);
+  const vandaag = () => require('../tijdzone').datumIn();   // de dag hier, niet in UTC
   const boardingPass = require('./boarding-pass')({
     db, bewerkCollectie, crypto, nu, vandaag
   });
@@ -115,8 +116,8 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
   function publiek(v) {
     const vip = vipVan(v);
     return { id: v.id, nummer: v.nummer, soort: v.soort, categorie: catVan(v), icoon: CATEGORIEEN[catVan(v)],
-      bestemming: v.bestemming, datum: v.datum, tijd: v.tijd,
-      gate: v.gate, toestel: v.toestel, status: v.status, vertraging: v.vertraging ? { minuten: v.vertraging.minuten, reden: v.vertraging.reden } : null,
+      bestemming: v.bestemming, datum: boardingPass.toegang.reisdag(v), tijd: v.tijd,
+      gate: v.gate, toestel: v.toestel, status: v.status, vertraging: (v.vertraging || {}).minuten ? { minuten: v.vertraging.minuten, reden: v.vertraging.reden } : null,
       draai: v.soort === 'vertrek' ? { klaar: draaiRond(v), taken: draaiTakenVoor(v).map(t => ({ taak: t, klaar: !!(v.draai && v.draai[t]) })) } : null,
       vip: vip ? { soort: vip.soort, suite: vip.suite, rond: vipRond(vip) } : null,
       klaring: v.klaring || null, band: v.band || null, verkoop: verkoop.koopBeeld(v), geannuleerd: v.status === 'geannuleerd' };
@@ -137,7 +138,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
   }
 
   // de gedeelde ctx voor de deelbestanden
-  const ctx = { db, save, crypto, anthropic, nu, id, schoon, vandaag, visumtaakVan, ...require('./reislagen')(kern),
+  const ctx = { db, save, crypto, anthropic, nu, id, schoon, vandaag, visumtaakVan, ...require('./reislagen')(kern, db),
     L, seed, vluchten, vind, actief, keten, catVan, plekkenVoor, draaiTakenVoor, draaiRond,
     vipVan, vipRond, publiek, _vluchtMaak, boardingPass,
     GATES, STANDS, HELIPADS, BANEN, BANDEN, CATEGORIEEN, LOUNGES,
@@ -162,7 +163,7 @@ function maakLuchthaven({ db, save, bewerkCollectie, crypto, anthropic, visumtaa
     GATES, STANDS, HELIPADS, BANEN, DRAAI_TAKEN, KOFFER_KETEN, VIP_PROTOCOL };
   Object.assign(api, require('./vluchten')(ctx));
   Object.assign(api, require('./grond')(ctx));
-  Object.assign(api, royaal, require('./orders')(ctx), require('./reisinfo')(ctx), require('./order-zoek')(ctx), verkoop, { vluchtTijden: ctx.vluchtTijden });
+  Object.assign(api, royaal, require('./orders')(ctx), require('./reisinfo')(ctx), require('./order-zoek')(ctx), require('./vergeten')(ctx), verkoop, { vluchtTijden: ctx.vluchtTijden, stadVan: ctx.stadVan });
   delete api.koopBeeld;
   delete api.mijnCharters; // intern; de leden zien hem via mijn()
   return { lucht: api };

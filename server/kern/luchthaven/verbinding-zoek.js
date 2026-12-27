@@ -7,15 +7,27 @@
    te zijn waar deze niet was (die plaats kan hij later nog nodig hebben). Een
    maat die hier ontbreekt, maakt de aanbeveling stil slechter.
 
-   DE GRENS is een noodrem: per laatste vlucht houden we er hoogstens PER_STAP
-   over, en van elke maat blijft de beste altijd staan.
+   DE GRENS is een noodrem: per laatste vlucht houden we er hoogstens `ruimte`
+   over. Van elke maat blijft de beste staan (bij gemak telt GEMAK korter reizen
+   als een last minder). De rest ligt gespreid over het vertrek: de goedkoopste
+   zijn vaak de vroegste, en die raden we later niet aan omdat ze te lang duren.
+
+   TE LANG is een weg met twee of meer overstappen die al MAX_KEER zo lang duurt als
+   de snelste route van die dag: die raden we nooit aan (./verbinding-beeld). Hij
+   blijft gewoon staan, maar is er geen ruimte, dan gaat hij als eerste weg; en zijn
+   er meer dan DRUK wegen tegelijk, dan rekenen we hem niet verder uit. Met `alles`
+   wel: wie gestrand is heeft misschien niets aan de snelste, en deze is dan zijn
+   enige weg. PER DAG, want een snelle vlucht van volgende week zegt niets over
+   vandaag. De dag is die op de plaats van vertrek, zoals het lid hem kiest.
 
    Het zoeken leest alleen, en hoort dus niet binnen een schrijftransactie. */
 'use strict';
 
 const V = require('./verbinding');
+const tz = require('../tijdzone');
 const { norm, stuk } = V;
-const MIN = 60000, PER_STAP = 6;
+const MIN = 60000, GEMAK = 3 * 3600000, MAX_KEER = 3, DRUK = 200;
+const ruimte = vluchten => (vluchten <= 2 ? 32 : vluchten === 3 ? 12 : 6);
 
 /* Dezelfde maten als de aanbevelingen (./verbinding-beeld). */
 const risicoVan = o => (o.beschermd ? 0 : 3) + (o.wissel ? 1 : 0) + (o.minuten < 1.5 * o.minimaal ? 1 : 0);
@@ -24,14 +36,16 @@ const lastVan = o => (o.nacht === false ? 0 : 3) + (o.wissel ? 3 : 0) + (o.bagag
 const verslaat = (y, n) => y.op >= n.op && y.prijs <= n.prijs && y.risico <= n.risico && y.last <= n.last;
 const binnen = (y, n) => y.langs.every(p => n.langs.includes(p));
 
-function erbij(al, nieuw, eigen) {
-  if (al.some(y => !eigen(y) && verslaat(y, nieuw) && binnen(y, nieuw))) return al;
-  const rij = (eigen(nieuw) ? al : al.filter(y => !(verslaat(nieuw, y) && binnen(nieuw, y)))).concat(nieuw);
-  if (rij.length <= PER_STAP) return rij;
+function erbij(al, nieuw, teLang) {
+  if (al.some(y => !y.eigen && verslaat(y, nieuw) && binnen(y, nieuw))) return al;
+  let rij = (nieuw.eigen ? al : al.filter(y => !(verslaat(nieuw, y) && binnen(nieuw, y)))).concat(nieuw);
+  const plek = ruimte(nieuw.rij.length);
+  if (rij.length > plek && !rij.every(teLang)) rij = rij.filter(r => !teLang(r));
+  if (rij.length <= plek) return rij;
   const beste = f => rij.reduce((a, b) => ((f(b) - f(a) || b.prijs - a.prijs || a.op - b.op) < 0 ? b : a));
-  const vast = new Set([beste(r => -r.op), beste(r => r.prijs), beste(r => r.risico), beste(r => r.last)]);
-  const rest = rij.filter(r => !vast.has(r)).sort((a, b) => a.prijs - b.prijs || b.op - a.op);
-  return [...vast, ...rest].slice(0, PER_STAP);
+  const vast = new Set([beste(r => -r.op), beste(r => r.prijs), beste(r => r.risico), beste(r => r.last - r.op / GEMAK)]);
+  const rest = rij.filter(r => !vast.has(r)).sort((a, b) => a.op - b.op), n = plek - vast.size;
+  return [...vast, ...Array.from({ length: n }, (_, i) => rest[Math.floor(i * rest.length / n)])];
 }
 
 /* Uit welke plaatsen is het doel nog te halen, en met hoeveel vluchten minstens? */
@@ -51,33 +65,38 @@ function vanaf(rij, op) {
 
 /* `past(v)` zegt of er plaats is voor iedereen, `eerst` keurt de eerste vlucht,
    en `zonder` is de verbinding die het lid al heeft: die is zelf geen keuze en
-   mag dus ook geen andere wegdrukken. */
+   mag dus ook geen andere wegdrukken. Een weg die er het begin van is, heet
+   daarom `eigen`. Wie een paar keer na elkaar zoekt, geeft zijn `stukken` zelf
+   mee: hun tijden uitrekenen kost meer dan het zoeken. */
 function zoek(l, w) {
   const doel = norm(w.naar), start = norm(w.van), max = Math.min(V.MAX_VLUCHTEN, w.max || V.MAX_VLUCHTEN);
-  const s = l.vluchten.filter(v => w.past(v)).map(stuk).filter(x => x.van && x.op >= (w.vanaf || 0) && (!w.tot || x.op <= w.tot))
+  const s = (w.stukken || l.vluchten.filter(v => w.past(v)).map(stuk)).filter(x => x.van && x.op >= (w.vanaf || 0) && (!w.tot || x.op <= w.tot))
     .map(x => Object.assign(x, { pVan: norm(x.van), pNaar: norm(x.naar), prijs: x.v.verkoop.prijs }));
-  const ver = naarDoel(s, doel), zonder = w.zonder ? w.zonder + '+' : '', eigen = r => !!zonder && zonder.startsWith(r.id + '+');
+  const ver = naarDoel(s, doel), al = w.zonder ? w.zonder.split('+') : [];
   if (!ver.has(start)) return [];
   const per = new Map(), klaar = [], bekend = new Map();
   for (const x of s) if (ver.has(x.pNaar)) { if (!per.has(x.pVan)) per.set(x.pVan, []); per.get(x.pVan).push(x); }
   for (const rij of per.values()) rij.sort((a, b) => a.op - b.op);
   const tussen = (a, b) => { const k = a.id + '>' + b.id; if (!bekend.has(k)) { const o = V.overstap(a, b); bekend.set(k, o.krap ? null : { risico: risicoVan(o), last: lastVan(o) }); } return bekend.get(k); };
 
+  const snelst = new Map(), snel = r => (snelst.has(r.dag) ? snelst.get(r.dag) : Infinity);
   let ronde = new Map((per.get(start) || []).filter(x => x.pNaar !== start && (!w.eerst || w.eerst(x)))
-    /* `bron`: de prijs van een route is de som van de verkoopprijzen van zijn vluchten, niets anders. */
-    .map(x => [x, [{ id: x.id, rij: [x], op: x.op, prijs: x.prijs, bron: 'vluchtverkoop', risico: 0, last: 0, langs: [start, x.pNaar] }]]));
+    .map(x => [x, [{ rij: [x], op: x.op, dag: tz.datumIn(new Date(x.op), x.zoneVan), prijs: x.prijs, eigen: al[0] === x.id, risico: 0, last: 0, langs: [start, x.pNaar] }]]));
   for (let k = 1; k <= max && ronde.size; k++) {
     const volgende = new Map();
+    let open = 0;
+    for (const [laatst, wegen] of ronde) if (laatst.pNaar !== doel) open += wegen.length;
+      else for (const r of wegen) { klaar.push(r); if (laatst.aan != null) snelst.set(r.dag, Math.min(snel(r), laatst.aan - r.op)); }
     for (const [laatst, wegen] of ronde) {
-      if (laatst.pNaar === doel) { klaar.push(...wegen); continue; }
-      if (k === max || laatst.aan == null) continue;
+      if (laatst.pNaar === doel || k === max || laatst.aan == null) continue;
       const rij = per.get(laatst.pNaar) || [];
       for (let i = vanaf(rij, laatst.aan); i < rij.length && rij[i].op - laatst.aan <= V.MAX_WACHT * MIN; i++) {
         const x = rij[i];
         if (ver.get(x.pNaar) > max - k - 1) continue;
         const o = tussen(laatst, x); if (!o) continue;
-        for (const r of wegen) if (!r.langs.includes(x.pNaar)) volgende.set(x, erbij(volgende.get(x) || [], { id: r.id + '+' + x.id, rij: r.rij.concat(x), op: r.op,
-          prijs: r.prijs + x.prijs, bron: r.bron, risico: r.risico + o.risico, last: r.last + o.last, langs: r.langs.concat(x.pNaar) }, eigen));
+        const teLang = r => k > 1 && x.aan != null && x.aan - r.op > MAX_KEER * snel(r);
+        for (const r of wegen) if (!r.langs.includes(x.pNaar) && !(open > DRUK && !w.alles && teLang(r))) volgende.set(x, erbij(volgende.get(x) || [], { rij: r.rij.concat(x), op: r.op, dag: r.dag, prijs: r.prijs + x.prijs,
+          eigen: r.eigen && al[k] === x.id, risico: r.risico + o.risico, last: r.last + o.last, langs: r.langs.concat(x.pNaar) }, teLang));
       }
     }
     ronde = volgende;
@@ -87,8 +106,8 @@ function zoek(l, w) {
   const eind = r => r.rij[r.rij.length - 1].aan || Infinity;
   const beter = (a, b) => a !== b && eind(a) < Infinity && verslaat(a, b) && eind(a) <= eind(b) && a.rij.length <= b.rij.length &&
     (a.op > b.op || eind(a) < eind(b) || a.prijs < b.prijs || a.risico < b.risico || a.last < b.last || a.rij.length < b.rij.length);
-  const mee = klaar.filter(r => r.id !== w.zonder);
+  const mee = klaar.filter(r => !(r.eigen && r.rij.length === al.length));
   return mee.filter(b => !(b.rij.length > 1 && mee.some(a => beter(a, b)))).sort((a, b) => a.op - b.op || a.rij.length - b.rij.length)
-    .map(r => ({ id: r.id, vluchten: r.rij.map(x => x.v), stukken: r.rij }));
+    .map(r => ({ id: r.rij.map(x => x.id).join('+'), vluchten: r.rij.map(x => x.v), stukken: r.rij }));
 }
-module.exports = { zoek, risicoVan, lastVan };
+module.exports = { zoek, risicoVan, lastVan, GEMAK, MAX_KEER };

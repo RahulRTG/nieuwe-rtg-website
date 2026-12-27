@@ -11,23 +11,31 @@
    Hoe een overstap verloopt (hoe lang minstens, wie ervoor instaat, waar de
    koffer blijft) staat in ./overstap. Een stuk hoeft geen vlucht te zijn: een
    trein, bus of boot die de verkoper zo opgaf, telt net zo mee.
+
+   HET KENMERK legt vast wat een lid zag: welke vluchten, wanneer, bij wie en onder
+   welke voorwaarde. Wie boekt of akkoord geeft stuurt het mee terug; is er
+   intussen iets aan veranderd, dan gaat er niets door (./orders, ./order-wijzig).
    Alles hier is puur rekenwerk op de staat die binnenkomt; zoeken staat in
    ./verbinding-zoek. */
 'use strict';
 
+const { createHash } = require('node:crypto');
 const klok = require('../../lib/klok');
 const { HUIS_ZONE } = require('../tijdzone');
 const { vertrek } = require('./reisinfo');
-const { overstap, kaal, MAX_WACHT } = require('./overstap');
+const { overstap, kaal, onthoud, MAX_WACHT } = require('./overstap');
 const MIN = 60000, MAX_VLUCHTEN = 8, VELD = 'RTG Airport';
 const norm = kaal;
 const ids = id => (id ? String(id).split('+').slice(0, MAX_VLUCHTEN + 1) : []);
 const TE_BOEKEN = { vertrek: ['gepland', 'inchecken'], aankomst: ['onderweg'], elders: ['gepland'] };
 
-/* Een vlucht als stuk reis: van waar naar waar, en wanneer. */
+const vertrekOp = onthoud(v => vertrek(v).moment.getTime());
+/* Een vlucht als stuk reis: van waar naar waar, en wanneer. Loopt een aankomst
+   uit terwijl hij al vliegt, dan duurt hij langer dan de verkoper opgaf, en loopt hij
+   in dan korter (`lucht`, ./vluchten); hij vertrekt niet opnieuw. */
 function stuk(v) {
-  const k = v.verkoop || {}, a = k.aankomst || {}, w = k.vertrek || {}, op = vertrek(v).moment.getTime();
-  const komt = v.soort === 'aankomst', duur = (komt ? w.minuten : a.minuten) || null;
+  const k = v.verkoop || {}, a = k.aankomst || {}, w = k.vertrek || {}, op = vertrekOp([v.datum, v.tijd, v.vertraging ? v.vertraging.minuten + '/' + v.vertraging.gepland : 0, v.zone || ''].join('|'), v);
+  const komt = v.soort === 'aankomst', duur = komt ? (w.minuten ? Math.max(1, w.minuten + ((v.vertraging && v.vertraging.lucht) || 0)) : null) : a.minuten || null;
   return { id: v.id, v, van: v.soort === 'vertrek' ? VELD : w.plaats || null, naar: komt ? VELD : v.bestemming,
     op: komt ? (duur ? op - duur * MIN : op) : op, aan: komt ? op : duur ? op + duur * MIN : null,
     zoneVan: v.soort === 'vertrek' ? HUIS_ZONE : w.zone || null, zoneNaar: komt ? HUIS_ZONE : a.zone || null, wijze: v.wijze || 'vlucht', airline: k.airline || null, samen: k.samen || null, minOverstap: k.minOverstap || 0,
@@ -62,5 +70,10 @@ function klopt(vb) {
   });
 }
 const prijs = vb => vb.vluchten.reduce((n, v) => n + v.verkoop.prijs, 0);
+/* Waar die prijs vandaan komt: de verkoop van precies deze vluchten. */
+const bron = vb => 'vluchtverkoop:' + vb.id;
+/* De prijs zit niet in het kenmerk: die vergelijken de order en de wijziging zelf.
+   `meer` is wat het lid er verder bij zag (./order-rekenen). */
+const kenmerk = (vb, meer) => createHash('sha256').update(JSON.stringify([vb ? vb.stukken.map(x => [x.id, x.op, x.aan, x.halteVan, x.halteNaar, x.airline, x.samen, (x.v.verkoop || {}).terugDeel]) : null, meer || null])).digest('hex').slice(0, 24);
 
-module.exports = { VELD, MAX_VLUCHTEN, norm, ids, stuk, loopt, weg, teKoop, verbinding, overstap, klopt, prijs, MAX_WACHT };
+module.exports = { VELD, MAX_VLUCHTEN, norm, ids, stuk, loopt, weg, teKoop, verbinding, overstap, klopt, prijs, bron, kenmerk, MAX_WACHT };

@@ -916,8 +916,8 @@ test('APPWERKT kwalificeert Navigatie met het echte lokale kaartpakket',
   const { rijen, meetIngang, maakContext, bezoek, bedien,
     bereidAppwerktDatamapVoor } = require('../scripts/appwerkt');
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-appwerkt-navigatie-'));
-  bereidAppwerktDatamapVoor(data);
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: data } });
+  bereidAppwerktDatamapVoor(data);
   let browser;
   try {
     const { sessies, overgeslagen } = await haalSessies(base, ['lid']);

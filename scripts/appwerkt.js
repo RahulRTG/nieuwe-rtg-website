@@ -156,8 +156,9 @@ const PAR = Number((process.argv.find((a) => a.startsWith('--par=')) || '').slic
 
 /* Navigatie weigert Nederlandse routes terecht als het NWB-pakket ontbreekt.
    Een browserkwalificatie hoort die productieconfiguratie niet als appdefect of
-   als eeuwige externe blokkade te registreren. Leg daarom vóór serverstart het
-   bestaande kleine, echte SQLite+graaf-pakket in de wegwerpdatamap. De app en
+   als eeuwige externe blokkade te registreren. Leg daarom vóór de eerste
+   meting het bestaande kleine, echte SQLite+graaf-pakket in de wegwerpdatamap. Niet vóór de
+   serverstart: een datamap met inhoud en zonder store is voor de server verloren opslag. De app en
    server gebruiken daarna hun gewone pakketlezer en router; er wordt geen API
    gemockt en niets gedownload. */
 function bereidAppwerktDatamapVoor(datamap) {
@@ -332,8 +333,8 @@ async function meet(lijst = rijen()) {
   if (!pw) { console.error('Geen browser beschikbaar; dit script meet in een echte browser.'); process.exit(2); }
   const { startServer, kantoorAlsPersoon } = require(path.join(WORTEL, 'test', 'helper.js'));
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-appwerkt-'));
-  bereidAppwerktDatamapVoor(TMP);
   const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  bereidAppwerktDatamapVoor(TMP);
 
   const proefOpties = { betaaldeTestDatamap: TMP };
   const { sessies, overgeslagen } = await haalSessies(base, undefined, proefOpties);

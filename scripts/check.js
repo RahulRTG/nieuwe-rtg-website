@@ -3651,6 +3651,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/kern/agenda-pro.js', 'schrijft in dezelfde agenda en doet dus dezelfde belofte'],
     ['server/kern/betaalcode.js', 'geld aan de kassa: een betaalcode is eenmalig, dus een verbruik dat een crash niet overleeft is een code die twee keer afrekent, en een verwijzing die een herstart niet overleeft is een code die het scherm toont en de kassa weigert (test/betaalcode.test.js)'],
     ['server/kern/bestanden.js', 'werk van een lid: de bytes staan al duurzaam, de verwijzing ernaartoe nu ook'],
+    ['server/kern/bestanden-drop.js', 'Drop bevestigt grants, ontvangsten en intrekkingen via de bestaande Bestanden-collectiepoort; herhaling mag een asynchrone PostgreSQL-commit niet als duurzaam bevestigen (test/bestanden-drop-storage.pg.test.js)'],
     ['server/kern/berichten/index.js', 'werk van een lid: een weggezet gesprek hoort niet terug te komen'],
     ['server/kern/vergeten.js', 'AVG-wissing: verwijderd mag pas worden bevestigd nadat de opslag het vastlegt'],
     /* HET DERDE BEEN UIT GELDLAT.md (6 september 2026): een rem die een mens

@@ -128,8 +128,9 @@ node --test --test-concurrency=1 test/document-capability.test.js test/document-
 
 De UI-test vereist de bestaande Playwright-ontwikkelafhankelijkheid plus Chromium.
 Hij gebruikt de echte nieuwe HTML-controls en JavaScript met de echte HTTP-server,
-voor Bestanden in een geïsoleerd paginaomhulsel; intrekken verloopt via de echte
-Consent Center-pagina. Geen bewijs van de volledige geïnstalleerde PWA.
+voor de afzender in een geïsoleerd paginaomhulsel; de ontvanger navigeert via de
+werkelijke scannerbediening naar de volledige Bestanden-pagina. Intrekken verloopt
+via de echte Consent Center-pagina. Geen bewijs van de volledige geïnstalleerde PWA.
 
 De tests omvatten onbekende/andere actoren, aparte bevestigingen, verouderde bron,
 exact synthetische inhoud, sessie-/beleidswisseling, kill switch, onzekere commit,
@@ -141,8 +142,8 @@ De PR beschrijft de daadwerkelijk uitgevoerde rondes en omgevingsbeperkingen.
 ## Doorontwikkeling na deze stap
 
 1. De async bronlezing en intrekking in Consent Center zijn aangesloten. Integreer nu generieke audit/outbox,
-   bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. Werk Link
-   verder door met de al gemonteerde inspectie zonder effect; behoud dezelfde domeincommitpoort.
+   bron-/ontvangerbeleid, releaseflags, retentie en accountverwijdering. De Link-inspectie
+   is gemonteerd; verdere adapters behouden dezelfde domeincommitpoort.
 2. Kwalificeer PostgreSQL en herstel na backup naast SQLite. Meet echte platformen,
    taal, toegankelijkheid, afwezige ontvangers en fout-/herstelbediening.
 3. Voeg gecontroleerde echte objectprojecties toe met expliciete classificatie,
@@ -291,3 +292,22 @@ via de aparte beheerverbinding; dat is de daadwerkelijk geslaagde proef.
 
 Niet hiermee bewezen: volledige HTTP/auditketen op PostgreSQL, server-/hostcrash,
 backupherstel met revocation-reconciliatie, tenantisolatie of productievrijgave.
+
+Na de duurzaamheidswijziging slaagde de HTTP/auth/Consent/browserronde met 38/38
+zonder overslaan (`rtg-drop-durable-http.log`). Na registratie van de gemotiveerde
+duurzame bronpoort en regeneratie van de inventarissen slaagden de statische
+huisregels (`rtg-drop-house-pg-final.log`) en schermfunctiecontrole
+(`rtg-drop-schermfunctie-check-pg.log`). De screen-route-index is statische
+broninspectie, geen runtime-routedekking. De grotere indexdiff komt grotendeels
+door het meenemen van de bestaande ROUTEBRON-invoermanifestgegevens.
+
+De remote preflight op `9e8bc18a5a` in run
+[52046618151](https://github.com/RahulRTG/nieuwe-rtg-website/actions/runs/52046618151)
+faalde op het toen achterhaalde schermfunctieregister. Dat specifieke register
+is bijgewerkt; dit vervangt geen nieuwe remote beoordeling van de volgende head.
+
+De aanvullende schermeigenaartoets haalde 10/11 (`rtg-drop-screen-register-final.log`).
+De verse index toont een nog niet beoordeeld overlap-paar buiten Drop:
+`apps/living-world.html` en `apps/werk.html` delen de bestaande Experience-preview-
+en uitvoeringspaden. Dat bestaande eigenaarsvraagstuk blijft zichtbaar; er is
+geen norm verhoogd of eigenaarsbesluit verzonnen om de ronde groen te maken.

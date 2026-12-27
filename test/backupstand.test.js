@@ -174,6 +174,11 @@ test('8. een verzegelde db.json opent met de sleutel, en een afgekapte niet', ()
     require('./server/opzet/backup')({ fs, path, DATA_DIR: wortel, db: { leider: true }, accounts: { checkpoint() {} },
       checkpointSqlite() {}, checkpointGrootboek() {} }).backupData().then(lees);`, 'proefsleutel');
   assert.equal(heel.compleet, true, heel.reden);
+  assert.equal(heel.vers, true, 'de zojuist gemaakte kopie is vers');
+  const marker = path.join(wortel, 'backups', heel.dag, '.complete'), was = fs.readFileSync(marker, 'utf8');
+  fs.writeFileSync(marker, JSON.stringify({ ...JSON.parse(was), begin: new Date(Date.now() - 4 * 3600000 - 1000).toISOString() }));
+  assert.equal(draai('lees();', 'proefsleutel').vers, false, 'ouder dan vier uur, ook al is de dag van vandaag');
+  fs.writeFileSync(marker, was);
   assert.match(draai('lees();', '').jsonFout, /opent niet/, 'zonder de sleutel is hij niet te openen, en dat staat er');
 
   const kopie = path.join(wortel, 'backups', heel.dag, 'db.json');

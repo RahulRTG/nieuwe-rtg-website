@@ -26,7 +26,7 @@ umask 077
 : "${PGUSER:=rtg}"
 : "${PGDATABASE:=rtg}"
 : "${PGPASSWORD_FILE:=/run/secrets/postgres_password}"
-: "${RTG_BACKUP_INTERVAL:=86400}"
+: "${RTG_BACKUP_INTERVAL:=10800}"
 : "${RTG_BACKUP_RETENTION_DAYS:=30}"
 : "${RTG_BACKUP_ONCE:=0}"
 : "${RTG_BACKUP_PUBLIC_CERT_FILE:=}"
@@ -65,6 +65,8 @@ geheel_getal RTG_BACKUP_REGISTER_MIN "$RTG_BACKUP_REGISTER_MIN"
 [ "$RTG_BACKUP_RETRY_INTERVAL" -ge 60 ] || { echo "[backup] RTG_BACKUP_RETRY_INTERVAL moet minstens 60 seconden zijn" >&2; exit 78; }
 # Het afgesproken maximale gegevensverlies (RPO). Wie sneller gegevens terug
 # belooft dan er sets gemaakt worden, heeft een belofte die nooit klopt.
+# Afgesproken is hooguit vier uur: elke drie uur een ronde, met een uur speling
+# voor de duur van een ronde en voor de leeftijd van de kopie die de app aanlevert.
 [ -n "$RTG_BACKUP_RPO_SECONDS" ] || RTG_BACKUP_RPO_SECONDS=$((RTG_BACKUP_INTERVAL + 3600))
 geheel_getal RTG_BACKUP_RPO_SECONDS "$RTG_BACKUP_RPO_SECONDS"
 [ "$RTG_BACKUP_RPO_SECONDS" -ge "$RTG_BACKUP_INTERVAL" ] || { echo "[backup] RTG_BACKUP_RPO_SECONDS ($RTG_BACKUP_RPO_SECONDS) is korter dan het interval ($RTG_BACKUP_INTERVAL): dat maximale gegevensverlies is met deze rondes niet te halen" >&2; exit 78; }
@@ -122,6 +124,7 @@ schrijf_stand() {
     printf 'laatste-poging=%s\n' "$2"
     printf 'laatste-uitslag=%s\n' "$1"
     printf 'laatste-geslaagd=%s\n' "$LAATSTE_GESLAAGD"
+    printf 'app-van=%s\n' "$(sed -n 1p "$ENVELOP_WERK/app.van" 2>/dev/null || echo -)"
     printf 'interval=%s\n' "$RTG_BACKUP_INTERVAL"
     printf 'grens=%s\n' "$RTG_BACKUP_RPO_SECONDS"
     printf 'sleutelset=%s\nsleutelset-stempel=%s\n' "${ss_sleutelset% *}" "${ss_sleutelset#* }"
@@ -303,12 +306,40 @@ ruim_resten() {
 # Opschonen gaat per set en op de stempel, niet per bestand op wijzigingstijd:
 # een set verdwijnt heel of blijft heel. Dit loopt alleen na een geslaagde
 # ronde, dus er is altijd een nieuwere set dan wat hier weggaat.
+# Acht sets per dag een maand lang bewaren kost acht keer zoveel ruimte. Daarom
+# blijven ze alleen van de laatste twee dagen allemaal staan. Van een dag daarvoor
+# blijft de laatste set, en een andere gaat pas weg als die byte voor byte klopt en
+# alles heeft wat de andere ook heeft: een ronde zonder de bestanden van de app of
+# zonder de geldstand maakt ook een geldige set, en mag een volledige niet verdringen.
 opschonen() {
   os_grens="$(date -u -d "@$(($(date -u +%s) - RTG_BACKUP_RETENTION_DAYS * 86400))" +%Y%m%dT%H%M%SZ 2>/dev/null)" || return 0
   envelop_is_stempel "$os_grens" || return 0
   for os_s in $(stempels); do
     if envelop_voor "$os_s" "$os_grens"; then verwijder_set "$os_s"; fi
   done
+  os_dicht="$(date -u -d "@$(($(date -u +%s) - 2 * 86400))" +%Y%m%d 2>/dev/null)" || return 0
+  os_vorige=''; os_dag=''
+  for os_s in $(stempels | sort -r); do
+    [ "${os_s%%T*}" -lt "$os_dicht" ] || continue
+    if [ "${os_s%%T*}" != "$os_dag" ]; then os_dag="${os_s%%T*}"; os_vorige="$os_s"; os_goed=''; continue; fi
+    if [ -z "$os_goed" ]; then
+      os_goed=ja; set_heel "$os_vorige" || os_goed=nee
+    fi
+    if [ "$os_goed" = ja ] && set_dekt "$os_vorige" "$os_s"; then verwijder_set "$os_s"; continue; fi
+    if [ "$os_goed" = nee ]; then envelop_waarschuw "set $os_vorige klopt niet; daarom blijft ook $os_s van die dag staan"; fi
+    os_vorige="$os_s"; os_goed=''
+  done
+}
+# Heeft set $1 een app-archief en een geldstand als set $2 die heeft?
+set_dekt() {
+  for sd_soort in app geld; do
+    if [ -n "$(find "/backups/$sd_soort" -maxdepth 1 -name "$2.*" 2>/dev/null)" ] &&
+      [ -z "$(find "/backups/$sd_soort" -maxdepth 1 -name "$1.*" 2>/dev/null)" ]; then return 1; fi
+  done
+}
+set_heel() {
+  if [ -r "/backups/$1.manifest" ]; then envelop_controleer_set /backups "$1" volledig
+  else [ -r "/backups/$1.sha256" ] && envelop_som_klopt /backups "$1.sha256"; fi
 }
 
 kopieer_offsite() {
@@ -417,7 +448,7 @@ bron_dump() {
 # laatste zegt voor root altijd ja, ook als het lezen daarna mislukt. En eerst
 # het volume zelf, want achter een dichte map "bestaat" er ook niets.
 zoek_appdag() {
-  app_bron=''
+  app_bron=''; echo '-' > "$ENVELOP_WERK/app.van"
   [ -d /app-data ] || return 0
   ls /app-data >/dev/null 2>&1 || return 1
   [ -d /app-data/backups ] || return 0
@@ -427,13 +458,24 @@ zoek_appdag() {
     sleep 2
     za_f="$(find /app-data/backups -mindepth 2 -maxdepth 2 -name .complete -type f 2>/dev/null)" || return 1
   }
-  if [ -n "$za_f" ]; then app_bron="$(dirname "$(printf '%s\n' "$za_f" | sort | tail -n 1)")"; fi
+  if [ -z "$za_f" ]; then return 0; fi
+  app_bron="$(dirname "$(printf '%s\n' "$za_f" | sort | tail -n 1)")"
+  # Van wanneer is die kopie? Het begin van de ronde van de app, of bij een oudere
+  # versie het einde. 2026-12-27T13:05:09.123Z wordt 20261227T130509Z.
+  za_t="$(sed -n 's/.*"begin":"\([^"]*\)".*/\1/p' "$app_bron/.complete" 2>/dev/null)"
+  [ -n "$za_t" ] || za_t="$(sed -n 's/.*"klaar":"\([^"]*\)".*/\1/p' "$app_bron/.complete" 2>/dev/null)"
+  za_t="$(printf '%s' "${za_t%%.*}" | tr -d ':-')Z"
+  if envelop_is_stempel "$za_t"; then printf '%s\n' "$za_t" > "$ENVELOP_WERK/app.van"; fi
 }
 ENVELOP_APPDAG_DICHT='de dagback-up van de app is niet te lezen (rechten op /app-data), de bestanden van de app zitten niet in deze set'
 
 # De automatische controle na elke ronde: van ELKE bewaarde set, hier en
 # off-site, de handtekeningen, het register en (bij "volledig") elke byte, en
 # daarna de keten van bewijsstukken. Dit vraagt geen privesleutel.
+# Alles narekenen gebeurt een keer per dag, in de eerste ronde van die dag. In de
+# andere rondes geldt "elke byte" voor de set van die ronde en blijft de keten
+# liggen. Vindt de grote ronde iets, dan is de volgende weer een grote: zo wordt
+# de stand niet vanzelf groen zolang het niet is opgelost.
 # Een set onder een ingetrokken ONDERTEKENsleutel is niet beschadigd maar ook
 # niet meer te vertrouwen: hij telt apart, wordt elke ronde genoemd en gaat bij
 # herstel niet door. Hij maakt de ronde niet rood, want onveranderbare off-site
@@ -453,17 +495,23 @@ va_ongetekend() {
 }
 
 verifieer_alles() {
-  VA_GOED=0; VA_AFGEKEURD=0; VA_OUD=0; VA_INGETROKKEN=0; VA_REDEN=''
+  VA_GOED=0; VA_AFGEKEURD=0; VA_OUD=0; VA_INGETROKKEN=0; VA_REDEN=''; VA_CONTROLE="$RTG_BACKUP_VERIFY"
+  va_dag="$(date -u +%Y%m%d)"; va_groot=1
+  if [ "$RTG_BACKUP_VERIFY" = volledig ] && [ "$(sed -n 1p "$ENVELOP_WERK/groot.dag" 2>/dev/null || true)" = "$va_dag" ]; then
+    va_groot=0; VA_CONTROLE=nieuwste-volledig
+  fi
   for va_s in $(stempels); do
+    va_wijze="$RTG_BACKUP_VERIFY"
+    if [ "$va_groot" = 0 ] && [ "$va_s" != "$stempel" ]; then va_wijze=licht; fi
     if [ -r "/backups/$va_s.manifest" ]; then
       ENVELOP_INGETROKKEN=0
-      if envelop_controleer_set /backups "$va_s" "$RTG_BACKUP_VERIFY"; then VA_GOED=$((VA_GOED + 1))
+      if envelop_controleer_set /backups "$va_s" "$va_wijze"; then VA_GOED=$((VA_GOED + 1))
       elif [ "$ENVELOP_INGETROKKEN" = 1 ]; then va_ingetrokken "set $va_s"
       else VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="set $va_s: $ENVELOP_REDEN"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
       fi
     elif [ -r "/backups/$va_s.sha256" ]; then
       va_ongetekend set "$va_s"
-      if ! envelop_som_klopt /backups "$va_s.sha256"; then
+      if [ "$va_groot" = 1 ] && ! envelop_som_klopt /backups "$va_s.sha256"; then
         VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="oude set $va_s: $ENVELOP_REDEN"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
       fi
     fi
@@ -471,15 +519,20 @@ verifieer_alles() {
   if [ -n "$RTG_BACKUP_OFFSITE_DIR" ] && [ -d "$RTG_BACKUP_OFFSITE_DIR" ]; then
     # De off-site map groeit zonder einde: hier wordt nooit iets verwijderd.
     # Elke byte narekenen gebeurt daarom voor de sets binnen de bewaartermijn
-    # (die zijn uit de lokale kopie te herstellen als er iets mis is); van
-    # oudere sets worden handtekeningen, register en volledigheid gecontroleerd.
+    # (die zijn uit de lokale kopie te herstellen als er iets mis is), en van een
+    # dag die hier al is uitgedund alleen voor de laatste. Van de andere sets
+    # worden handtekeningen, register en volledigheid gecontroleerd.
     va_grens="$(date -u -d "@$(($(date -u +%s) - RTG_BACKUP_RETENTION_DAYS * 86400))" +%Y%m%dT%H%M%SZ 2>/dev/null)" || va_grens=''
+    va_laatste="$(for va_map in "$RTG_BACKUP_OFFSITE_DIR"/*/; do basename "$va_map"; done | sort -r | awk -F T '!($1 in d) { d[$1]; print }')"
     for va_map in "$RTG_BACKUP_OFFSITE_DIR"/*/; do
       va_s="$(basename "$va_map")"
       envelop_is_stempel "$va_s" || continue
       [ -r "$va_map.complete" ] || continue
       va_wijze="$RTG_BACKUP_VERIFY"
       if envelop_is_stempel "$va_grens" && envelop_voor "$va_s" "$va_grens"; then va_wijze=licht; fi
+      if [ ! -e "/backups/$va_s.sha256" ] && ! printf '%s\n' "$va_laatste" | grep -qx "$va_s"; then va_wijze=licht; fi
+      # de off-site set van deze ronde is bij het kopieren al byte voor byte gekeurd
+      if [ "$va_groot" = 0 ]; then va_wijze=licht; fi
       if [ -r "$va_map$va_s.manifest" ]; then
         ENVELOP_INGETROKKEN=0
         if envelop_controleer_set "${va_map%/}" "$va_s" "$va_wijze"; then VA_GOED=$((VA_GOED + 1))
@@ -494,10 +547,11 @@ verifieer_alles() {
       fi
     done
   fi
-  if ! envelop_controleer_keten /backups; then
+  if [ "$va_groot" = 1 ] && ! envelop_controleer_keten /backups; then
     VA_AFGEKEURD=$((VA_AFGEKEURD + 1)); VA_REDEN="$ENVELOP_REDEN"; echo "[backup] AFGEKEURD $VA_REDEN" >&2
   fi
-  [ "$VA_AFGEKEURD" -eq 0 ]
+  if [ "$VA_AFGEKEURD" -ne 0 ]; then rm -f "$ENVELOP_WERK/groot.dag"; return 1; fi
+  if [ "$va_groot" = 1 ]; then printf '%s\n' "$va_dag" > "$ENVELOP_WERK/groot.dag"; fi
 }
 
 # verzegel_gekeurd BASIS WAT BRON LEZER
@@ -717,8 +771,9 @@ ronde_hybride() {
     printf 'sleutelset=%s\n' "$rh_sleutelset"
     printf 'off-site=%s\noff-site-wisproef=%s\n' "$(if [ -n "$RTG_BACKUP_OFFSITE_DIR" ]; then echo ja; else echo nee; fi)" "$WISPROEF"
     printf 'controle=%s\nsets-goed=%s\nsets-afgekeurd=%s\nsets-zonder-handtekening=%s\nsets-ingetrokken-sleutel=%s\n' \
-      "$RTG_BACKUP_VERIFY" "$VA_GOED" "$VA_AFGEKEURD" "$VA_OUD" "$VA_INGETROKKEN"
-    printf 'bewijsstukken=%s\n' "${ENVELOP_STUKKEN:-0}"
+      "$VA_CONTROLE" "$VA_GOED" "$VA_AFGEKEURD" "$VA_OUD" "$VA_INGETROKKEN"
+    if [ "$va_groot" = 1 ]; then printf 'bewijsstukken=%s\n' "${ENVELOP_STUKKEN:-0}"; fi
+    printf 'app-van=%s\n' "$(sed -n 1p "$ENVELOP_WERK/app.van")"
   } > "$ENVELOP_WERK/metingen"
   envelop_uitvoering /backups backup "$stempel" "$rh_uitslag" "$rh_tekst" "$ED_PRIVE" "$PQ_PRIVE" "$ED_ID" "$PQ_ID" "$ENVELOP_WERK/metingen" ||
     envelop_stop 70 "het bewijsstuk van deze uitvoering is niet te ondertekenen"
@@ -879,7 +934,15 @@ if [ -n "$RTG_BACKUP_SLEUTELSET" ]; then
   exit 0
 fi
 
+wachttijd() {
+  wt_over=$(($1 + RTG_BACKUP_INTERVAL - $2))
+  if [ "$wt_over" -lt 60 ]; then wt_over=60; fi
+  if [ "$wt_over" -gt "$RTG_BACKUP_INTERVAL" ]; then wt_over="$RTG_BACKUP_INTERVAL"; fi
+  echo "$wt_over"
+}
+
 while :; do
+  ronde_begin="$(date -u +%s)"
   slot_nemen
   ruim_resten
   # De stempel wordt pas onder het slot genomen en is nooit die van een
@@ -925,7 +988,9 @@ while :; do
   esac
   slot_los
   if [ "$RTG_BACKUP_ONCE" = "1" ]; then exit "$ronde_rc"; fi
-  wacht="$RTG_BACKUP_INTERVAL"
+  # Van begin tot begin: een lange ronde schuift de volgende niet op. Duurt een
+  # ronde langer dan het interval, dan is er toch even rust.
+  wacht="$(wachttijd "$ronde_begin" "$(date -u +%s)")"
   case "$ronde_rc" in 0|65) ;; *) wacht="$RTG_BACKUP_RETRY_INTERVAL" ;; esac
   sleep "$wacht" &
   wait $! || true

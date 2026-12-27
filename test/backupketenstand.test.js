@@ -59,13 +59,14 @@ const DEKKING = dekking(SLEUTELS);
 
 /* De echte functie uit de sidecar, met de echte bibliotheek eronder. */
 const SCHRIJF = tekst('scripts/docker/backup.sh').match(/^schrijf_stand\(\) \{\n[\s\S]*?\n\}/m)?.[0];
-function schrijf({ uitslag = 'geslaagd', oud = 60, envelop = 'hybride', grens = 25 * UUR, sleutelset = 'gedekt', omgeving = DEKKING, reden = 'set gemaakt en gecontroleerd', beeldDagen = 3 } = {}) {
+function schrijf({ uitslag = 'geslaagd', oud = 60, envelop = 'hybride', grens = 4 * UUR, appVan = 45 * 60, sleutelset = 'gedekt', omgeving = DEKKING, reden = 'set gemaakt en gecontroleerd', beeldDagen = 3 } = {}) {
   assert.ok(SCHRIJF, 'backup.sh heeft de functie schrijf_stand');
   const pad = path.join(TMP, 'stand' + (++teller));
   const werk = fs.mkdtempSync(path.join(TMP, 'werk-'));
   if (sleutelset) fs.writeFileSync(path.join(werk, 'sleutelset.stand'), sleutelset + ' ' + (sleutelset === 'ontbreekt' ? '-' : stempel(99 * UUR)) + '\n');
   if (sleutelset === 'gedekt' && omgeving !== null) fs.writeFileSync(path.join(werk, 'sleutelset.omgeving'), omgeving + '\n');
   // Op het image is dit het register van apk; hier een bestand met dezelfde leeftijd.
+  if (appVan !== null) fs.writeFileSync(path.join(werk, 'app.van'), (appVan === '-' ? '-' : stempel(oud + appVan)) + '\n');
   const register = path.join(werk, 'pakketregister');
   if (beeldDagen !== null) { fs.writeFileSync(register, ''); fs.utimesSync(register, 0, Date.now() / 1000 - beeldDagen * 24 * UUR); }
   const r = spawnSync('sh', ['-c', `set -eu
@@ -73,7 +74,7 @@ umask 077
 . "$0"
 PAKKETREGISTER="$9"
 ENVELOP_WERK="$1" RTG_BACKUP_STATUS_FILE="$2" RTG_BACKUP_ENVELOP="$3" RTG_BACKUP_RPO_SECONDS="$4"
-RTG_BACKUP_INTERVAL=86400 LAATSTE_GESLAAGD="$7" STAND_GESCHREVEN=0
+RTG_BACKUP_INTERVAL=10800 LAATSTE_GESLAAGD="$7" STAND_GESCHREVEN=0
 ${SCHRIJF}
 schrijf_stand "$5" "$6" "$8"`, path.join(root, 'scripts/docker/backup-envelop.sh'), werk, pad, envelop, String(grens),
   uitslag, stempel(oud), uitslag === 'geslaagd' ? '-' : stempel(oud + UUR), reden, register], { encoding: 'utf8' });
@@ -94,8 +95,11 @@ test('1. schrijver en lezers: rood is in de healthcheck en in de app hetzelfde r
     [{}, true, /Hybride versleuteld en ondertekend.* Laatste herstelproef: 3 dagen geleden, in 9 seconden terug/],
     [{ uitslag: 'mislukt', reden: 'pg_dump: verbinding geweigerd' }, false, /MISLUKT\. pg_dump: verbinding geweigerd\. Laatste geslaagde/],
     [{ uitslag: 'afwijking', reden: 'set wijkt af' }, false, /AFWIJKING/],
-    [{ oud: 24 * UUR + 1800 }, true, /24 uur geleden/],
-    [{ oud: 26 * UUR }, false, /hoogstens 25 uur gegevensverlies/],
+    [{ oud: 3 * UUR }, true, /3 uur geleden/],
+    [{ oud: 4 * UUR + 60 }, false, /hoogstens 4 uur gegevensverlies/],
+    // Een verse set met oude bestanden van de app erin houdt de afspraak ook niet.
+    [{ oud: 60, appVan: 5 * UUR }, false, /van de app .*zijn van 5 uur geleden|bestanden van de app in de laatste set/],
+    [{ oud: 3 * UUR + 1800, appVan: 45 * 60 }, false, /De bestanden van de app daarin zijn van 4 uur geleden/],
     [{ oud: 2 * UUR, grens: UUR }, false, /hoogstens 1 uur gegevensverlies/],
   ];
   for (const [invoer, goed, patroon] of GEVALLEN) {
@@ -134,6 +138,9 @@ test('2. alles wat geen heldere stand is, is niet groen', () => {
 
 test('3. zwakker dan afgesproken staat er met zoveel woorden bij', () => {
   for (const [invoer, patroon] of [
+    [{ grens: 25 * UUR }, /ingesteld op 25 uur gegevensverlies; het besluit is hooguit 4 uur\. Zet in deploy\/live\.env RTG_BACKUP_INTERVAL=10800/],
+    [{ appVan: '-' }, /bestanden van de app .* zitten nog niet in de sets/],
+    [{ appVan: null }, /bestanden van de app .* zitten nog niet in de sets/],
     [{ envelop: 'geen', sleutelset: '' }, /NIET versleuteld en bevatten het grootboek .* niet/],
     [{ envelop: 'klassiek', sleutelset: '' }, /alleen klassiek versleuteld, dus zonder post-quantumbescherming/],
     [{ sleutelset: 'ontbreekt' }, /geen sleutelset; zonder is een nieuwe server niet te herstellen/],

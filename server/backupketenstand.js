@@ -38,6 +38,8 @@ const uur = ms => Math.max(0, Math.floor(ms / 3600000));
    Een proef met de herstelkit eindigt op kit=<versie>. Alleen die zegt dat het
    ook gaat zonder deze server, zonder Docker en zonder register. */
 const PROEF_MAX_DAGEN = 100;
+// Hooguit vier uur gegevensverlies (besluit van de eigenaar, 27 december 2026).
+const AFSPRAAK_MS = 4 * 3600 * 1000;
 // Een maandelijkse ronde beveiligingsupdates, met twee weken speling.
 const BEELD_MAX_DAGEN = 45;
 function laatsteProef(pad, nu) {
@@ -100,10 +102,18 @@ function oordeel({ pad = process.env.RTG_BACKUP_STAND_FILE, proefPad = process.e
   if (nu - geslaagd > grens) {
     return { status: 'fout', detail: `${laatste} Afgesproken is hoogstens ${uur(grens)} uur gegevensverlies: de sidecar staat stil of zijn rondes lukken niet.` };
   }
+  /* De kopie die de app aanleverde telt mee: een verse set met oude uploads erin
+     houdt de afspraak ook niet. Een sidecar van voor dit veld noemt het niet. */
+  const appVan = tijdVan(v['app-van']);
+  if (appVan !== null && nu - appVan > grens) {
+    return { status: 'fout', detail: `${laatste} De bestanden van de app daarin zijn van ${uur(nu - appVan)} uur geleden en afgesproken is hoogstens ${uur(grens)} uur: de app levert geen nieuwe kopie aan (zie BAK-01).` };
+  }
   // Een klok die achterloopt maakt een oude back-up jong; dat mag niet groen heten.
   if (geslaagd - nu > KLOKSPELING_MS) return onbekend(laatste + ' Die tijd ligt in de toekomst: de klokken van de app en de sidecar lopen uiteen.');
 
   const let_op = [];
+  if (grens > AFSPRAAK_MS) let_op.push(`De sidecar staat ingesteld op ${uur(grens)} uur gegevensverlies; het besluit is hooguit ${uur(AFSPRAAK_MS)} uur. Zet in deploy/live.env RTG_BACKUP_INTERVAL=10800 en laat RTG_BACKUP_RPO_SECONDS leeg.`);
+  if (v['app-van'] === '-') let_op.push('De bestanden van de app (uploads, media, archief) zitten nog niet in de sets.');
   if (v.envelop === 'geen') let_op.push('De sets zijn NIET versleuteld en bevatten het grootboek van de geldmotor niet.');
   else if (v.envelop === 'klassiek') let_op.push('De sets zijn alleen klassiek versleuteld, dus zonder post-quantumbescherming, en bevatten het grootboek van de geldmotor niet.');
   else if (v.envelop !== 'hybride') let_op.push('Onbekende envelop: ' + (v.envelop || 'niet genoemd') + '.');

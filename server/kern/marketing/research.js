@@ -15,8 +15,8 @@
    (./pipeline.js belvoorbereiding). Alleen eigen gegevens, op codenaam; niets
    uit De Salon en niets van andere zaken (besluit van 20 december). */
 'use strict';
-
-const DAG = 86400000;
+const { nu: klokNu } = require('../../lib/klok');
+const tijdzone = require('../tijdzone');
 
 module.exports = ({ pipeline, bron }) => {
   function markt(code) {
@@ -26,10 +26,11 @@ module.exports = ({ pipeline, bron }) => {
       grens: 'Concurrenten zijn een aantal RTG-zaken van hetzelfde soort in uw plaats, nooit namen.' };
   }
   function briefs(code, nuMs) {
-    const nu = Number.isFinite(nuMs) ? nuMs : Date.now();
+    const nu = Number.isFinite(nuMs) ? nuMs : klokNu();
     const klussen = (bron && typeof bron.klussen === 'function' ? bron.klussen(code, nu) : null) || [];
-    const vandaag = new Date(nu).toISOString().slice(0, 10);
-    const tot = new Date(nu + 7 * DAG).toISOString().slice(0, 10);
+    /* De dag bij de zaak: in Kyoto is het al morgen als het hier avond is. */
+    const vandaag = tijdzone.datumIn(new Date(nu), (bron && bron.zone && bron.zone(code)) || undefined);
+    const tot = tijdzone.plusDagen(vandaag, 7);
     const komend = klussen.filter((k) => k.stadium === 'ingepland' && k.wanneer && k.wanneer >= vandaag && k.wanneer <= tot)
       .sort((a, b) => String(a.wanneer).localeCompare(String(b.wanneer))).slice(0, 20);
     return { ok: true, briefs: komend.map((k) => ({ wanneer: k.wanneer, klant: k.klant, klus: k.omschrijving,

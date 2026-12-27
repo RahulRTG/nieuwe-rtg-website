@@ -13,6 +13,7 @@
    kreeg in dit venster al een antwoord.
    ========================================================================== */
 const adresLaag = require('./rtmail-adres');
+const MASSA = require('./rtmail-massa');
 /* Vijf aliassen per postvak. Meer maakt onnavolgbaar wie er eigenlijk schrijft --
    en dat is bij post geen smaakkwestie. */
 const MAX_ALIASSEN = 5;
@@ -104,9 +105,10 @@ module.exports = ({ save, rtmail, vrij, nu, busVan, vakInst, kap, alleVakken, te
   }
 
   /* Het afwezigheidsantwoord. Draait bij BEZORGING (kern/rtmail-regels.js roept
-     hem aan) en weigert in vier gevallen: geen afwezigheid, buiten het venster,
-     afzender is het systeem, of deze afzender kreeg dit venster al een antwoord.
-     Die laatste is de lus-rem. */
+     hem aan) en weigert in vijf gevallen: geen afwezigheid, buiten het venster,
+     afzender is het systeem, het is massapost (een automatisch antwoord zou de
+     zaak vertellen WIE haar mailing kreeg, ./rtmail-massa.js), of deze afzender
+     kreeg dit venster al een antwoord. Die laatste is de lus-rem. */
   function afwezigAntwoord(naarAdres, bericht) {
     const i = vakInst(naarAdres, false);
     const a = i && i.afwezig;
@@ -116,7 +118,7 @@ module.exports = ({ save, rtmail, vrij, nu, busVan, vakInst, kap, alleVakken, te
     if (a.tot && t > a.tot) return null;
     if (!bericht || !bericht.van) return null;
     if (bericht.van === rtmail.SYSTEEM) return null;
-    if (bericht.soort === 'afwezig') return null;
+    if (bericht.soort === 'afwezig' || MASSA.is(bericht)) return null;
     const echt = vakInst(naarAdres, true);
     if (!echt.beantwoord) echt.beantwoord = {};
     const sleutel = busVan(bericht.van) || bericht.van;

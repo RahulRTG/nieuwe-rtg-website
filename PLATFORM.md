@@ -466,7 +466,8 @@ niet kennen.
 
 **Wat er nog niet is:** de veertien oude collecties draaien er nog naast, en
 "betaald" is een vaststelling door de koper — de factuur staat in het grootboek,
-maar er wordt geen geld verplaatst.
+maar er wordt geen geld verplaatst. Zij blijft bij beide zaken openstaan, met de dag
+waarop de koper het meldde, tot de leverancier haar zelf afboekt.
 
 ### Breuklijn 3 — de PDA schaalde niet ✅ *half gedicht*
 

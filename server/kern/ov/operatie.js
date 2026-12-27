@@ -110,6 +110,8 @@ module.exports = ctx => {
     return { status: 200, ok: true, operatie: beeld(o), segment: s,
       melding: actie === 'vraag-aan' ? 'Operationele aanvraag verstuurd. Een offerte of betaling volgt nooit zonder nieuw akkoord.' : 'Segment geannuleerd.' };
   }
-  return { ovOperatieOverzicht: overzicht, ovOperatieConcept: concept, ovOperatieBevestig: bevestig,
+  // zijn draaiboeken, voor "verwijder mijn gegevens" (kern/vergeten/eigenladen.js)
+  const vergeet = key => eigen.ruim('ovOperaties', o => o.key === key);
+  return { ovOperatiesVergeet: vergeet, ovOperatieOverzicht: overzicht, ovOperatieConcept: concept, ovOperatieBevestig: bevestig,
     ovOperatieAnnuleer: annuleer, ovOperatieSegment: segment, OV_SEGMENT_KETEN: SEGMENT_KETEN };
 };

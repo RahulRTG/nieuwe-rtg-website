@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-20T23:33:36.585Z",
-    "commit": "9d7d63fec",
+    "op": "2026-12-27T20:04:51.386Z",
+    "commit": "a68e31e03c",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 6,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v22.23.5"
   },
@@ -11,12 +11,12 @@
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 127,
-    "plekken": 137,
+    "bestanden": 128,
+    "plekken": 138,
     "perSoort": {
       "vertakt": 27,
-      "onderscheidt": 33,
-      "pas-eis": 13,
+      "onderscheidt": 35,
+      "pas-eis": 12,
       "leden": 63,
       "anders": 1
     },
@@ -75,7 +75,7 @@
       "zegt": "Reserveren kan alleen met een lidmaatschap."
     },
     {
-      "plek": "server/kern/gids.js:17",
+      "plek": "server/kern/gids.js:18",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -465,7 +465,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/privacy.js:33",
+      "plek": "server/routes/member/privacy.js:38",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -575,9 +575,14 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/zaakpost.js:17",
-      "soort": "pas-eis",
-      "zegt": "Hiervoor heeft u een pas nodig."
+      "plek": "server/routes/member/zaakpost.js:28",
+      "soort": "onderscheidt",
+      "zegt": null
+    },
+    {
+      "plek": "server/routes/member/zaakpost.js:29",
+      "soort": "onderscheidt",
+      "zegt": null
     },
     {
       "plek": "server/routes/mobiliteit.js:31",
@@ -695,17 +700,17 @@
       "zegt": null
     },
     {
-      "plek": "server/server.js:298",
+      "plek": "server/server.js:301",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:706",
+      "plek": "server/server.js:700",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:732",
+      "plek": "server/server.js:726",
       "soort": "vertakt",
       "zegt": null
     }

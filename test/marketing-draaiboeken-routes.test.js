@@ -7,6 +7,7 @@
      - na afmelden valt niemand meer in de regel en wordt er niets verstuurd;
      - een medewerker zonder managerrecht krijgt 403;
      - de PR Plus-nieuwsbrief gaat alleen naar aangemelden, niet naar volgers;
+     - een nieuwsbrief per zeven dagen, uit de PR-kamer en van de balie samen;
      - een klik in de RTMAIL-lezer telt per mail, nooit wie (Email Analyst).
    Draai: node --test test/marketing-draaiboeken-routes.test.js */
 'use strict';
@@ -17,7 +18,7 @@ const os = require('os');
 const path = require('path');
 const { startServer, stop, maakBetaaldRtgTestaccount } = require('./helper');
 
-let BASE, child, manager, kok, lidA, lidB;
+let BASE, child, manager, kok, lidA, lidB, brief;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-draaiboeken-'));
 
 async function api(pad, body, token) {
@@ -32,6 +33,7 @@ async function lid(naam, email, tel) {
   maakBetaaldRtgTestaccount(TMP, email);
   return r.body.token;
 }
+const NIEMAND = 'Er was gisteren nog niemand aangemeld voor post van uw zaak.';
 const zaakpost = async (token) => (await api('/api/member/rtmail/inbox', {}, token)).body.berichten.filter((m) => m.soort === 'zaakpost');
 
 test.before(async () => {
@@ -64,10 +66,10 @@ test('2. de zaak ziet een aantal, nooit namen; een medewerker komt er niet in', 
   assert.equal((await api('/api/supplier/marketing/draaiboek', {}, kok)).status, 403);
   assert.equal((await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'x', kern: 'y' }, kok)).status, 403);
   const lijst = (await api('/api/supplier/marketing/draaiboek', {}, manager)).body;
-  assert.equal(lijst.aangemeld, 1);
+  assert.equal(lijst.aangemeld, 0, 'de stand van gisteren; het getal zelf staat in test/marketing-ontvangers-routes.test.js');
   assert.deepEqual(lijst.draaiboeken.map((d) => d.id), ['winback', 'nurture', 'nieuwsbrief']);
   const t = await api('/api/supplier/marketing/draaiboek', { draaiboek: 'nurture' }, manager);
-  assert.equal(t.body.aantal, 1);
+  assert.equal(t.body.tekst, NIEMAND, 'wie zich vandaag aanmeldde, staat morgen in het aantal');
   const codenaamA = (await api('/api/member/rtmail/inbox', {}, lidA)).body.adres;
   assert.equal(JSON.stringify(t.body).includes(String(codenaamA).split('@')[0]), false);
 });
@@ -75,12 +77,12 @@ test('2. de zaak ziet een aantal, nooit namen; een medewerker komt er niet in', 
 test('3. starten verstuurt niets; goedkeuren bezorgt alleen bij wie aangemeld is, met afmeldregel', async () => {
   const s = await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'Welkom aan tafel', kern: 'Onze winterkaart staat klaar.' }, manager);
   assert.equal(s.status, 200, JSON.stringify(s.body));
-  assert.equal(s.body.aantal, 1);
+  assert.equal(s.body.tekst, NIEMAND);
   assert.equal((await zaakpost(lidA)).length, 0, 'starten verstuurt niets');
   const b = await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
   assert.equal(b.status, 200, JSON.stringify(b.body));
   assert.equal(b.body.voorstel.uitgevoerd, true);
-  assert.match(b.body.voorstel.uitkomst, /aan 1 aangemelde klant/);
+  assert.match(b.body.voorstel.uitkomst, /aan minder dan 5 aangemelde klanten/);
   const post = await zaakpost(lidA);
   assert.equal(post.length, 1);
   assert.equal(post[0].onderwerp, 'Welkom aan tafel');
@@ -94,7 +96,7 @@ test('4. na afmelden valt niemand in de regel en gaat er niets de deur uit', asy
   assert.equal(s.body.aantal, 0);
   const b = await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
   assert.equal(b.body.voorstel.uitgevoerd, false);
-  assert.match(b.body.voorstel.uitgangReden, /niemand valt/);
+  assert.match(b.body.voorstel.uitgangReden, /niemand om deze mail aan te sturen; er is niets verstuurd/);
   assert.equal((await zaakpost(lidA)).length, 1, 'geen tweede bericht');
 });
 
@@ -106,14 +108,42 @@ test('5. de PR Plus-nieuwsbrief gaat alleen naar aangemelde leden, niet naar vol
   assert.equal((await api('/api/salon/volg', { code: 'KIKUNOI' }, lidB)).status, 200);
   assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'KIKUNOI', aan: true }, lidA)).status, 200);
   const o = await api('/api/supplier/pr/overzicht', {}, manager);
-  assert.equal(o.body.nieuwsbrief.volgers, 1, 'het overzicht telt aangemelden, geen volgers');
+  assert.equal(o.body.nieuwsbrief.tekst, '0 aangemeld (stand van gisteren)', 'het overzicht telt aangemelden, geen volgers');
+  // er ligt al een nieuwsbrief klaar op de balie; zie 5b
+  brief = (await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nieuwsbrief', onderwerp: 'Nieuws van de balie', kern: 'De winterkaart staat klaar.' }, manager)).body.voorstel;
   const r = await api('/api/supplier/pr/nieuwsbrief', { onderwerp: 'Nieuws uit de keuken', tekst: 'De winterkaart staat klaar.' }, manager);
   assert.equal(r.status, 200, JSON.stringify(r.body));
-  assert.equal(r.body.verstuurd, 1);
+  assert.equal(r.body.tekst, 'minder dan 5 aangemelde leden');
   const a = await brieven(lidA);
   assert.equal(a.length, 1);
   assert.match(a[0].tekst, /Afmelden kan altijd in Mijn Mall/);
   assert.equal((await brieven(lidB)).length, 0, 'een volger die zich niet aanmeldde krijgt niets');
+});
+
+/* EEN REM VOOR TWEE WEGEN (server/kern/marketing/nieuwsbrief.js). Het zijn dezelfde lezers. */
+test('5b. een nieuwsbrief per zeven dagen, uit de PR-kamer en van de balie samen', async () => {
+  const M = '/api/supplier/marketing/', REM = /Hoogstens 1 nieuwsbrief per 7 dagen: zo blijft de brief welkom\. De volgende kan over 7 dagen\./;
+  const los = { draaiboek: 'nieuwsbrief', onderwerp: 'Nog een', kern: 'De lentekaart staat klaar.' };
+  // de PR-kamer verstuurde er net een: klaarzetten op de balie kan niet, en wat er al klaarlag gaat niet weg
+  let r = await api(M + 'draaiboek/start', los, manager);
+  assert.equal(r.status, 429, JSON.stringify(r.body)); assert.match(r.body.error, REM);
+  r = await api(M + 'balie/beslis', { id: brief.id, actie: 'goedkeuren' }, manager);
+  assert.deepEqual([r.status, r.body.voorstel.status, r.body.voorstel.uitgevoerd], [200, 'wacht', false], JSON.stringify(r.body));
+  assert.match(r.body.voorstel.uitgangReden, REM);
+  assert.equal((await zaakpost(lidA)).filter((m) => m.onderwerp === 'Nieuws van de balie').length, 0);
+
+  // en andersom, bij een andere zaak: een brief van de balie telt voor de PR-kamer
+  const man = (await api('/api/supplier/roster', { code: 'HOSHI' })).body.staff.find((x) => x.role === 'manager');
+  const hoshi = (await api('/api/supplier/login', { code: 'HOSHI', staffId: man.id, pin: '1234' })).body.token;
+  assert.equal((await api(M + 'dossier/zet', { versie: 0, voice: { aanspreekvorm: 'u' }, uitgangen: ['rtmail'] }, hoshi)).status, 200);
+  assert.equal((await api('/api/member/zaakpost/zet', { zaak: 'HOSHI', aan: true }, lidA)).status, 200);
+  const v = (await api(M + 'draaiboek/start', los, hoshi)).body.voorstel;
+  assert.equal((await api(M + 'balie/beslis', { id: v.id, actie: 'goedkeuren' }, hoshi)).body.voorstel.uitgevoerd, true);
+  r = await api('/api/supplier/pr/nieuwsbrief', { onderwerp: 'Uit de PR-kamer', tekst: 'Nog een keer.' }, hoshi);
+  assert.equal(r.status, 429, JSON.stringify(r.body)); assert.match(r.body.error, REM);
+  const o = (await api('/api/supplier/pr/overzicht', {}, hoshi)).body.nieuwsbrief;
+  assert.deepEqual([o.magWeer, o.laatste.onderwerp, o.laatste.verstuurd, o.laatste.tekst], [false, 'Nog een', null, 'minder dan 5 keer bezorgd']);
+  assert.deepEqual((await zaakpost(lidA)).filter((m) => m.onderwerp === 'Nog een').length, 1);
 });
 
 /* De Email Analyst (MARKETING.md par. 6.6a): een klik in de RTMAIL-lezer telt
@@ -127,23 +157,27 @@ test('6. kliks per mail: tellen zonder klikker, alleen echte links in het eigen 
   // de nieuwsbrief zelf had geen link; de klikroute telt dan niets
   assert.equal((await api('/api/member/rtmail/klik', { bericht: nu.id, url: 'https://kikunoi.example/menu' }, lidA)).body.geteld, false);
   // een zaakmail met een link: via het draaiboek met een link in de kern
-  const s = await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'De kaart', kern: 'Lees de kaart op https://kikunoi.example/kaart' }, manager);
-  assert.equal(s.body.aantal, 1, JSON.stringify(s.body));
+  const s = await api('/api/supplier/marketing/draaiboek/start', { draaiboek: 'nurture', onderwerp: 'De kaart', kern: 'Lees de kaart op https://kikunoi.example/kaart of reserveer via /apps/mall.html?zaak=KIKUNOI&campagne=ab12cd34' }, manager);
+  assert.equal(s.body.tekst, NIEMAND, JSON.stringify(s.body));
   await api('/api/supplier/marketing/balie/beslis', { id: s.body.voorstel.id, actie: 'goedkeuren' }, manager);
   const m = (await zaakpost(lidA)).find((x) => x.onderwerp === 'De kaart');
   assert.ok(m, 'de mail is bezorgd');
   assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://kikunoi.example/kaart' }, lidA)).body.geteld, true);
   assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://kikunoi.example/kaart' }, lidA)).body.geteld, true);
   assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://elders.example/' }, lidA)).body.geteld, false, 'een link die niet in de mail staat');
+  // een adres in RTG telt ook (public/shared/huislink.js), maar alleen precies zoals het in de mail staat
+  assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: '/apps/mall.html?zaak=KIKUNOI&campagne=ab12cd34' }, lidA)).body.geteld, true);
+  for (const url of ['/apps/mall.html?zaak=KIKUNOI&campagne=zz12cd34', '/apps/app.html']) {
+    assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url }, lidA)).body.geteld, false, url);
+  }
   assert.equal((await api('/api/member/rtmail/klik', { bericht: m.id, url: 'https://kikunoi.example/kaart' }, lidB)).body.geteld, false, 'andermans bericht');
   assert.equal((await api('/api/supplier/marketing/analyse/mailkliks', {}, kok)).status, 403);
   const k = await api('/api/supplier/marketing/analyse/mailkliks', {}, manager);
   assert.equal(k.status, 200, JSON.stringify(k.body));
   const mail = k.body.mails.find((x) => x.ref === s.body.voorstel.id);
-  assert.equal(mail.kliks, 2);
-  assert.equal(mail.ontvangers, 1);
-  assert.deepEqual(mail.perLink, [{ url: 'https://kikunoi.example/kaart', kliks: 2 }]);
-  assert.ok(k.body.mails.some((x) => x.ref.startsWith('nieuwsbrief:') && x.kliks === 0), 'de nieuwsbrief staat er met nul kliks');
+  // een ontvanger: de kliks tellen wel, maar de zaak ziet ze niet. Vanaf vijf wel: test/marketing-ontvangers-routes.test.js
+  assert.deepEqual([mail.ontvangers, mail.kliks, mail.perLink], [null, null, []]);
+  assert.ok(k.body.mails.some((x) => x.ref.startsWith('nieuwsbrief:')), 'de nieuwsbrief staat er ook');
   assert.match(k.body.nietGemeten, /Wie klikte/);
   const lijf = JSON.stringify(k.body);
   assert.equal(lijf.includes(m.id), false, 'geen bericht-id per ontvanger');

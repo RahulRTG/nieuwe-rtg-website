@@ -272,3 +272,41 @@ test('dezelfde herhaalsleutel bij boeken geeft de eigen aanvraag terug, ook na e
   assert.equal(na.thuisMijnReizen('Gast').reizen.filter(b => b.huisId === h.id).length, 1);
   assert.equal(na.thuisBoek('Gast', Object.assign({}, lijf, { van: dag(30), tot: dag(32) })).status, 409);
 });
+
+/* HET BORD VAN DE VERHUURDER. "Komende en lopende verblijven" toonde de twintig nieuwste
+   boekingen: een gast die er al was viel eraf zodra er genoeg nieuwe bij kwamen, en wie hem
+   moet uitchecken zag hem dus niet meer. */
+test('het hostbord: wie binnen is staat bovenaan en valt er niet af, en de deurcode blijft van de gast', () => {
+  const crypto = require('crypto'), data = {};
+  const { thuis } = require('../server/kern/thuis')({ db: { data }, save: () => {}, crypto,
+    schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n || 200), reiswijzer: null, landVind: () => null, findSupplier: () => null, LANDEN: {} });
+  const id = thuis.thuisHuisZet('Gastheer', { titel: 'Bordhuis', plaats: 'Ibiza', maxGasten: 4, instant: true, keyless: true }, null).huis.id;
+  const boek = (van, tot) => { const r = thuis.thuisBoek('Gast', { id, van: dag(van), tot: dag(tot), gasten: 1 }); assert.ok(r.ok, r.error); return data.thuisBoekingen.find(b => b.ref === r.boeking.ref); };
+  const zet = (b, van, tot) => Object.assign(b, { van: dag(van), tot: dag(tot) });
+  const binnen = boek(1, 3), voorbij = boek(4, 6), straks = boek(7, 9);
+  zet(binnen, -2, 2); zet(voorbij, -30, -28);
+  assert.ok(thuis.thuisCheckin('Gast', binnen.ref).ok);
+  assert.deepEqual(thuis.thuisHostBord('Gastheer').komend.map(b => b.ref), [binnen.ref, straks.ref, voorbij.ref], 'wat voorbij is staat onderaan');
+  for (let n = 0; n < 60; n++) boek(200 + 3 * n, 202 + 3 * n);
+
+  const komend = thuis.thuisHostBord('Gastheer').komend;
+  assert.equal(komend[0].ref, binnen.ref, 'wie binnen is staat bovenaan, hoe lang geleden hij ook boekte');
+  assert.equal(komend[1].ref, straks.ref, 'daarna wie het eerst komt');
+  assert.deepEqual(komend.slice(1).map(b => b.van), komend.slice(1).map(b => b.van).sort());
+  assert.equal(komend.some(b => b.ref === voorbij.ref), false, 'een verblijf dat voorbij is verdringt niemand');
+  assert.equal(komend.length, 51);
+
+  // de verhuurder ziet nergens de code waarmee de gast binnenkomt
+  assert.match(binnen.deurcode, /^\d{6}$/);
+  assert.equal(komend.some(b => b.deurcode), false);
+  const aanvraag = thuis.thuisHuisZet('Gastheer', { titel: 'Vraaghuis', plaats: 'Ibiza', maxGasten: 4, instant: false, keyless: true }, null).huis.id;
+  const vraag = thuis.thuisBoek('Gast', { id: aanvraag, van: dag(1), tot: dag(3), gasten: 1 }).boeking.ref;
+  assert.equal(thuis.thuisBeslis('Gastheer', vraag, true).boeking.deurcode, null);
+
+  // een co-host ziet hetzelfde bord en doet hetzelfde; een ander niet
+  assert.equal(thuis.thuisCoHost('Gastheer', id, 'Co').ok, true);
+  assert.equal(thuis.thuisHostBord('Co').komend[0].ref, binnen.ref);
+  assert.equal(thuis.thuisCheckuit('Vreemde', binnen.ref).status, 404);
+  const uit = thuis.thuisCheckuit('Co', binnen.ref);
+  assert.deepEqual([uit.ok, uit.boeking && uit.boeking.status, uit.boeking && uit.boeking.uitbetaling.status], [true, 'uitgecheckt', 'gepland']);
+});

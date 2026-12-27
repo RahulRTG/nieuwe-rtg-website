@@ -14,6 +14,10 @@
    4. De klok op een gedeeld postvak stopt bij een MENS. Een afwezigheids- of
       systeembericht zet hem niet stil -- dezelfde regel als bij de tickets.
    5. Een interne notitie draagt altijd wie hem schreef.
+   6. Twee werkruimtes kunnen een team in RTMail delen. Wat de ene van een
+      bericht maakte, is in de andere niet te zien: geen nummer, geen naam en
+      ook geen telling. Een oude verwijzing zonder werkruimtecode hoort bij
+      niemand; er wordt niet geraden van wie hij was.
    Draai: node --test test/rtmail-werk.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -262,4 +266,78 @@ test('status "afgehandeld" en de afgehandeld-lijst van het team blijven gelijk',
 test('wie niet in het team zit, komt niet bij het dossier', async () => {
   const o = await post('/api/member/rtmail/team/overzicht', { id: teamId }, aTok);
   assert.match(o.error, /niet in dit team/);
+});
+
+test('een andere werkruimte ziet niet wat hier van een gedeeld bericht is gemaakt', async () => {
+  /* Vera werkt in deze werkruimte, Carla alleen in een heel andere. Ze delen een
+     team in RTMail. De brug vergeleek een veld dat een werkruimte niet heeft
+     (`id`): leeg is gelijk aan leeg, en dan hoort alles bij iedereen. */
+  const cTok = await meldAan('Post Collega', 'mailwerk3@x.nl', '0612345643');
+  const codenaam = (await post('/api/state', {}, cTok)).state.user.codename;
+  const t = await post('/api/member/rtmail/team/maak', { naam: 'Samen', adres: 'samen-mailwerk' }, bTok);
+  assert.ok(t.ok, JSON.stringify(t));
+  assert.equal((await post('/api/member/rtmail/team/lid', { id: t.team.id, codenaam, aan: true }, bTok)).ok, true);
+
+  const ander = await post('/api/bedrijf/werkruimte/maak', { naam: 'Zaak van Carla', land: 'NL' });
+  const beheer = { werkruimte: ander.werkruimte, beheerToken: ander.beheerToken };
+  const carla = await post('/api/bedrijf/lid/aanmeld', { werkruimte: ander.werkruimte, naam: 'Carla' });
+  await post('/api/bedrijf/lid/besluit', { ...beheer, lidId: carla.lidId, akkoord: true });
+  await post('/api/bedrijf/lid/rollen', { ...beheer, lidId: carla.lidId, rollen: ['verkoop', 'service', 'projectleider'] });
+  const CA = { werkruimte: ander.werkruimte, lidToken: carla.lidToken };
+  assert.equal((await post('/api/bedrijf/lid/koppel', CA, cTok)).ok, true);
+  // de afzender is bij Carla een klant: dan toont ook het contextpaneel wat er van de mail is gemaakt
+  assert.ok((await post('/api/bedrijf/klant/zet', { ...CA, naam: 'Klant van Carla', contacten: [{ naam: 'R. Ismail', email: aAdres }] })).klant);
+
+  const m = await schrijf(aTok, t.team.adres, 'Storing in de hal', 'het licht knippert');
+  const hier = await post('/api/bedrijf/post/omzetten', { soort: 'ticket', berichtId: m.id, ...VK }, bTok);
+  assert.equal(hier.ok, true, JSON.stringify(hier));
+  const vraag = (pad, wie, tok) => post('/api/bedrijf/post/' + pad, { berichtId: m.id, ...wie }, tok);
+  const vreemd = (r) => [hier.gemaakt.id, 'RTG Service', W].filter((x) => JSON.stringify(r).includes(x));
+
+  const herkomst = await vraag('herkomst', CA, cTok);
+  assert.equal(herkomst.ok, true, JSON.stringify(herkomst));
+  assert.deepEqual([herkomst.werk, vreemd(herkomst)], [[], []]);
+  assert.match(herkomst.let, /in deze werkruimte nog niets gemaakt/);
+  const context = await vraag('context', CA, cTok);
+  assert.equal(context.klant.naam, 'Klant van Carla');
+  assert.deepEqual([context.werk, vreemd(context)], [[], []]);
+
+  // ook de telling verraadt het niet: voor Carla is dit het eerste ticket van deze mail
+  const daar = await post('/api/bedrijf/post/omzetten', { soort: 'ticket', berichtId: m.id, ...CA }, cTok);
+  assert.equal(daar.ok, true, JSON.stringify(daar));
+  assert.equal(daar.eerderGemaakt, 0);
+  assert.doesNotMatch(daar.let, /eerder/);
+
+  // en ieder ziet zijn eigen werk, met de code van de eigen werkruimte
+  for (const [wie, tok, gemaakt] of [[VK, bTok, hier.gemaakt], [CA, cTok, daar.gemaakt]]) {
+    const h = await vraag('herkomst', wie, tok);
+    assert.deepEqual(h.werk.map((x) => [x.id, x.werkruimte]), [[gemaakt.id, wie.werkruimte]]);
+  }
+});
+
+test('een oude verwijzing zonder werkruimtecode hoort bij niemand en wordt niet getoond', async () => {
+  /* Zulke regels staan er: tot 22 december 2026 bewaarde de brug een leeg veld.
+     Ze zijn niet meer langs een route te maken, dus hier de laag zelf. */
+  const deuren = {}, oud = { soort: 'ticket', id: 'T-OUD', naam: 'Een andere werkruimte', at: '2026-12-01T10:00:00.000Z' };
+  const bericht = { id: 'm1', van: 'klant@rtmail', naar: 'balie@rtmail', onderwerp: 'Vraag', tekst: 'Een vraag', at: '2026-12-01T09:00:00.000Z',
+    werk: [oud, { ...oud, id: 'T-LEEG', werkruimte: null }, { ...oud, id: 'T-HIER', naam: 'Hier', werkruimte: 'WHIER' }] };
+  const g = { w: { code: 'WHIER', naam: 'Hier', klanten: { k: { id: 'k', naam: 'Klant', contacten: [{ email: 'klant@rtmail' }] } } }, l: { naam: 'Vera', rtgKey: 'user-1' } };
+  require('../server/bedrijf/postbrug')({
+    app: { post: (pad, ...h) => { deuren[pad] = h[h.length - 1]; } }, save: () => {}, nu: () => '2026-12-22T10:00:00.000Z', rid: () => 'NIEUW',
+    werkPoort: () => g, lidVan: () => g, prioFout: () => null, eigenVeld: (o, k) => (Object.hasOwn(o, k) ? o[k] : null),
+    schoon: (v, n) => String(v == null ? '' : v).slice(0, n), db: { data: { rtmail: { berichten: [bericht] } } },
+    kern: { auth: null, rtmail: {}, rtmailTeam: null, rtmailVak: { mijn: () => true } }
+  });
+  const roep = (pad, body) => { let uit = null;
+    const res = { json: (b) => { uit = b; }, status: () => res };
+    deuren['/api/bedrijf/post/' + pad]({ body: { berichtId: 'm1', ...body }, session: { key: 'user-1', account: { codename: 'balie' } } }, res); return uit; };
+
+  assert.deepEqual(roep('herkomst').werk.map((x) => x.id), ['T-HIER']);
+  assert.deepEqual(roep('context').werk.map((x) => x.id), ['T-HIER']);
+  const r = roep('omzetten', { soort: 'taak' });
+  assert.equal(r.eerderGemaakt, 1, 'alleen wat zeker van deze werkruimte is telt mee');
+  assert.equal(bericht.werk.length, 4, 'er is niets weggegooid: de oude regels staan er nog');
+  // een werkruimte zonder code bestaat niet; komt hij toch langs, dan is het antwoord leeg
+  delete g.w.code;
+  assert.deepEqual(roep('herkomst').werk, []);
 });

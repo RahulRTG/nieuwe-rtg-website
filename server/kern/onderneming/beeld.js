@@ -12,18 +12,17 @@
 const RV = require('./rechtsvorm');
 const FASE = require('./fase');
 
-module.exports = ({ db, findSupplier, ordersVanZaak, boekingenVanZaak, vanEigenaar }) => {
+module.exports = ({ db, band, ordersVanZaak, boekingenVanZaak, vanEigenaar }) => {
 
-  /* De zaak achter deze onderneming, of null zolang zij nog niet is opgericht. */
-  const zaakVan = (o) => (o && o.supplierCode ? (findSupplier(o.supplierCode) || null) : null);
+  /* De zaak achter deze onderneming: null zolang zij nog niet is opgericht, en
+     ook als de eigenaar er geen beheerder meer is (./zaakband.js). */
+  const { zaakVan, eenmaal } = band;
 
   /* De naam: de zaak wint altijd zodra hij bestaat. Zie de kop van index.js --
      zolang er geen zaak is staat de naam op de onderneming, en bij het
-     koppelen verhuist die waarheid. */
-  function ondernemingNaam(o) {
-    const s = zaakVan(o);
-    return (s && s.name) || (o && o.naam) || null;
-  }
+     koppelen verhuist die waarheid. Zij is openbaar en blijft dus staan als de
+     band is verbroken; anders stond er een onderneming zonder naam. */
+  const ondernemingNaam = (o) => band.zaakNaam(o) || (o && o.naam) || null;
 
   /* ---- de feiten waar de fase op rust ----
      Precies de sleutels uit FASE.FEITEN. Een ontbrekende collectie telt hier
@@ -95,6 +94,8 @@ module.exports = ({ db, findSupplier, ordersVanZaak, boekingenVanZaak, vanEigena
       naam: ondernemingNaam(o),
       eigenaar: o.eigenaar,
       zaak: s ? { code: s.code, type: s.type } : null,
+      /* Er was een zaak en nu niet meer: waarom, en wat de eigenaar kan doen. */
+      zaakVervallen: band.verbroken(o),
       kvk: o.kvk || null,
       rechtsvorm: rv ? {
         id: rv.id, label: rv.label, kort: rv.kort, land: rv.land, rechtspersoon: rv.rechtspersoon,
@@ -115,5 +116,5 @@ module.exports = ({ db, findSupplier, ordersVanZaak, boekingenVanZaak, vanEigena
     };
   }
 
-  return { zaakVan, ondernemingNaam, ondernemingFeiten, ondernemingCaps, ondernemingBeeld };
+  return { ondernemingNaam, ondernemingFeiten, ondernemingCaps: eenmaal(ondernemingCaps), ondernemingBeeld: eenmaal(ondernemingBeeld) };
 };

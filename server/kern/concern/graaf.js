@@ -27,7 +27,7 @@ const MAX_DIEPTE = 12;     // een eigendomsketen dieper dan dit is een ring of e
 
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, entiteitVind, entiteitAlle, entiteitBeeld,
-    vestigingAlleVanEntiteit, tijdOpDatumVan, tijdVandaag, tijdVerlooptBinnen, opslag } = ctx;
+    vestigingAlleVanEntiteit, vestigingZaken, tijdOpDatumVan, tijdVandaag, tijdVerlooptBinnen, opslag } = ctx;
 
   const bak = () => opslag.tak('concerns');
 
@@ -143,7 +143,7 @@ module.exports = (ctx) => {
       return { id: e.id, naam: beeld.naam, rechtsvorm: beeld.rechtsvormLabel,
         land: e.land,
         vestigingen: vestigingAlleVanEntiteit(e.id).filter(v => !v.gesloten)
-          .map(v => ({ id: v.id, naam: v.naam, units: (v.units || []).length })),
+          .map(v => ({ id: v.id, naam: v.naam, units: vestigingZaken(v).length })),
         ouders: ouders.map(h => ({ entiteit: h.wie, percentage: h.percentage })) };
     });
     const kinderen = new Set(knopen.flatMap(k => k.ouders.map(() => k.id)));

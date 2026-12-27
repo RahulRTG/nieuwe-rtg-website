@@ -2,6 +2,7 @@
    ontwerp extra pagina's, elk met een eigen naam, slug en blokken. Dezelfde
    schoonmaak en dezelfde grenzen als de voorpagina -- een tweede pagina is
    geen achterdeur om meer of viezer op te slaan. */
+const { BLOKKEN_MAX } = require('./webmaker-ontwerp');
 module.exports = ({ scho, schoonBlok, crypto, slug }) => {
   const MAX_PAGINAS = 7;
   function schoonPaginas(d) {
@@ -17,7 +18,7 @@ module.exports = ({ scho, schoonBlok, crypto, slug }) => {
       uit.push({
         id: scho(p.id, 20) || ('p' + crypto.randomBytes(4).toString('hex')),
         naam, slug: s,
-        blokken: (Array.isArray(p.blokken) ? p.blokken : []).slice(0, 60).map(schoonBlok)
+        blokken: (Array.isArray(p.blokken) ? p.blokken : []).slice(0, BLOKKEN_MAX).map(schoonBlok)
       });
     });
     return uit.length ? uit : undefined;

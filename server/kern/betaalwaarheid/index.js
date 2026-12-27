@@ -14,12 +14,10 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const startcontroles = new Map();
   const startend = new Map();
 
-  function doos() {
-    const data = d();
-    if (!data.betaalWaarheid || typeof data.betaalWaarheid !== 'object') data.betaalWaarheid = {};
-    if (!data.betaalWaarheidMeldingen || typeof data.betaalWaarheidMeldingen !== 'object') data.betaalWaarheidMeldingen = {};
-    return data.betaalWaarheid;
-  }
+  /* Opzoeken, tellen en nalopen (doos) maakt niets aan; de kaart ontstaat bij de eerste betaling (./aanmaken.js). */
+  const eigen = require('../eigencollectie')({ db: { get data() { return d(); } }, domein: 'kern/betaalwaarheid',
+    bezit: { betaalWaarheid: 'kaart', betaalWaarheidMeldingen: 'kaart' } });
+  const doos = () => eigen.kijk('betaalWaarheid');
   const hash = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');
   const idVan = (actor, idem) => 'BW-' + hash(String(actor) + '|' + String(idem)).slice(0, 20).toUpperCase();
 
@@ -40,7 +38,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const afhandeling = require('./afhandeling')({ d, doos, save, nuIso, gebeurtenis,
     STATUS, log, afhandelaars, anker });
 
-  const maak = require('./aanmaken')({ doos, hash, idVan, nuIso, gebeurtenis, save, STATUS });
+  const maak = require('./aanmaken')({ doos: () => eigen.bak('betaalWaarheid'), hash, idVan, nuIso, gebeurtenis, save, STATUS });
 
   function naar(r, status, extra) {
     if (!mag(r.status, status)) {
@@ -154,7 +152,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   }
 
   const providerMelding = require('./inbox')({
-    meldingenVan: () => d().betaalWaarheidMeldingen || (d().betaalWaarheidMeldingen = {}),
+    meldingenVan: () => eigen.bak('betaalWaarheidMeldingen'),
     doos, save, nuIso, handelAf: r => afhandeling.handelAf(r), pasProviderToe,
     providerProof: bron => bewijs.providerProof(bron), log
   });

@@ -28,7 +28,9 @@
    VERLOREN IS NIET EEN DING. Een offerte die de zaak zelf afwees, en een
    offerte die de klant introk, zijn twee verschillende gebeurtenissen -- de
    eerste is een keuze, de tweede een verlies. Ze worden hier apart geteld,
-   want opgeteld leest een volle agenda als een slecht verkoopjaar. */
+   want opgeteld leest een volle agenda als een slecht verkoopjaar. En een klant
+   die zijn gegevens liet verwijderen trok niets in: zo'n offerte (`gewist`)
+   staat in geen van beide. */
 'use strict';
 
 const DAG = 86400000;
@@ -57,10 +59,7 @@ const dagenGeleden = (iso, nuMs) => {
    liggen, trekt een gemiddelde scheef en dan lijkt de hele zaak traag. */
 const { mediaan } = require('../util');
 
-module.exports = ({ db }) => {
-
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
+module.exports = ({ db, zaakVan }) => {
 
   const offertesVan = (code) => (Array.isArray(db.data.vakOffertes) ? db.data.vakOffertes : [])
     .filter(x => x && x.supplierCode === code);
@@ -89,7 +88,7 @@ module.exports = ({ db }) => {
 
     const per = {};
     for (const id of Object.keys(STADIA)) {
-      const lijst = alle.filter(x => x.status === id);
+      const lijst = alle.filter(x => x.status === id && !x.gewist);
       const metPrijs = lijst.filter(x => Number(x.prijs) > 0);
       per[id] = Object.assign({ aantal: lijst.length }, STADIA[id], {
         /* Alleen waar er prijzen zijn. Zie de kop: het stadium 'aangevraagd'

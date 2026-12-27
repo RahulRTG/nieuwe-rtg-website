@@ -43,6 +43,7 @@
 'use strict';
 
 const { sluitBeheer } = require('../../bedrijf/sleutels');
+const { KOPPELVELDEN } = require('./uitgang-grens');
 const { nu: klokNu, datum: klokDatum } = require('../../lib/klok');
 
 /* Hoe lang een geslaagde proef meetelt. Een halfjaar: lang genoeg dat niemand
@@ -68,6 +69,10 @@ module.exports = ({ db, save, register, uitgang, log }) => {
     if (lijst.length) { ts.zetHerstelproefRuimtes([]); save(); }
     return weg;
   }
+
+  /* Koppelingen legt een inlezing met opzet niet terug (./uitgang-grens.js). Ze
+     tellen dus niet mee als verschil, maar worden wel genoemd: `nietTeruggezet`. */
+  const telt = (catalogus) => (catalogus || []).filter(r => !KOPPELVELDEN.includes(r.soort));
 
   function vergelijk(voor, na) {
     const a = new Map((voor || []).map(r => [r.soort, r]));
@@ -104,11 +109,13 @@ module.exports = ({ db, save, register, uitgang, log }) => {
       const uit2 = uitgang.exporteer(proefCode);
       if (uit2.error) return { ok: false, gelukt: false, reden: uit2.error, opgeruimd };
 
-      const verschillen = vergelijk(uit.uitvoer.catalogus, uit2.uitvoer.catalogus);
+      const voor = telt(uit.uitvoer.catalogus);
+      const verschillen = vergelijk(voor, telt(uit2.uitvoer.catalogus));
       return leg(code, {
         gelukt: verschillen.length === 0,
-        soorten: uit.uitvoer.catalogus.length,
-        objecten: uit.uitvoer.catalogus.reduce((n, r) => n + r.aantal, 0),
+        soorten: voor.length,
+        objecten: voor.reduce((n, r) => n + r.aantal, 0),
+        nietTeruggezet: in1.nietTeruggezet,
         verschillen, opgeruimd, door: wie || null
       });
     } finally {

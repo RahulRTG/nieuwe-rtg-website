@@ -18,7 +18,7 @@
    belangrijkste helft. */
 'use strict';
 
-module.exports = ({ db, save, crypto, findSupplier, antivirus, DATA_DIR }) => {
+module.exports = ({ db, save, bewerkCollectie, crypto, findSupplier, antivirus, DATA_DIR }) => {
   const CODENAMES = require('../accounts/kluis').CODENAMES;
 
   // RTMAIL: het interne postsysteem (de rail voor de automatiseringen)
@@ -45,7 +45,7 @@ module.exports = ({ db, save, crypto, findSupplier, antivirus, DATA_DIR }) => {
      juist de post waarvoor iemand een regel maakt. */
   const rtmailVrij = require('../kern/rtmail-vrij')({ rtmail, findSupplier,
     CODENAMES });
-  const rtmailSchrijf = require('../kern/rtmail-schrijf')({ db, save, crypto, rtmail, vrij: rtmailVrij,
+  const rtmailSchrijf = require('../kern/rtmail-schrijf')({ db, save, bewerkCollectie, crypto, rtmail, vrij: rtmailVrij,
     teamOpAdres: rtmailTeam.teamOpAdres });
   /* Een alias is een tweede deur naar hetzelfde postvak; de bezorging vraagt
      hier naar welk postvak hij wijst. Zonder deze regel bestond een alias wel

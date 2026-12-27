@@ -147,6 +147,16 @@ module.exports = ({ db, save, schoon, crypto, catalogus, codenaamVan, keyVanCode
     MAX_LIJSTEN, MAX_PER_LIJST
   });
 
-  return { mediaLijsten: alle, mediaLijst: een, mediaLijstMaak: maak, mediaLijstZet: zet, mediaLijstStuk: stuk,
+  /* Voor "verwijder mijn gegevens" (kern/vergeten/eigenladen.js): zijn lijsten gaan weg, ook
+     wat hij deelde, en van een lijst van een ander gaat hij af. */
+  function vergeet(key) {
+    const t = leesTabel();
+    delete t[key];
+    for (const rij of Object.values(t)) for (const l of Array.isArray(rij) ? rij : [])
+      if (l && Array.isArray(l.gedeeld) && l.gedeeld.includes(key)) l.gedeeld = l.gedeeld.filter(x => x !== key);
+  }
+
+  return { mediaLijstenVergeet: vergeet,
+    mediaLijsten: alle, mediaLijst: een, mediaLijstMaak: maak, mediaLijstZet: zet, mediaLijstStuk: stuk,
     mediaLijstDeel: (sess, o) => delen.deel(sess, o, vanMij), MEDIA_MAX_LIJSTEN: MAX_LIJSTEN };
 };

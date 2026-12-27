@@ -8,6 +8,7 @@
 'use strict';
 
 const { voegVeilig } = require('./verzoekmerge');
+const { voegWissingSamen } = require('./verzoekmerge-wissing');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const deelnemerProtocol = require('../db/deelnemers');
 
@@ -52,9 +53,8 @@ module.exports = (ctx) => {
       throw fout('PG_REQUEST_DRIFT', 'De lokale collectie ontbreekt in PostgreSQL; herstel is vereist.');
     const bijzonder = !dbBestaat ? null
       : voegBijzonderSamen(w.sleutel, basis, ons, hun);
-    const waarde = bijzonder === null
-      ? (dbBestaat ? voegVeilig(basis, ons, hun, w.sleutel) : ons)
-      : bijzonder;
+    const gewoon = () => (w.wissing ? voegWissingSamen(basis, ons, hun, w.sleutel, w.wissing) : voegVeilig(basis, ons, hun, w.sleutel));
+    const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }
 

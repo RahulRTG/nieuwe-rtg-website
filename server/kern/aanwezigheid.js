@@ -38,18 +38,21 @@ function maakAanwezigheid({ db, save, bewerkCollectie, nu }) {
   const klok = typeof nu === 'function' ? nu : Date.now;
   /* Wat dit proces vandaag al heeft laten schrijven. Zonder dit gaat elk verzoek
      van een lid tot de commit zichtbaar is opnieuw een transactie in. */
-  let vandaag = null, gezien = new Set();
+  let vandaag = null, gezien = new Set(), gewist = new Set();
+  function dagNu() {
+    const dag = new Date(klok()).toISOString().slice(0, 10);
+    if (dag !== vandaag) { vandaag = dag; gezien = new Set(); gewist = new Set(); }
+    return dag;
+  }
 
   function raakAanwezig(codenaam) {
     if (!codenaam) return false;
-    const cn = String(codenaam);
-    const dag = new Date(klok()).toISOString().slice(0, 10);
-    if (dag !== vandaag) { vandaag = dag; gezien = new Set(); }
+    const cn = String(codenaam), dag = dagNu();
     if (gezien.has(cn)) return false;
     const r = eigen.kijk(NAAM)[cn];
     gezien.add(cn);
     if (Array.isArray(r) && r[0] && r[0].dag === dag) return false;
-    schrijf(kaart => { kaart[cn] = [{ dag }]; });
+    schrijf(kaart => { if (!gewist.has(cn)) kaart[cn] = [{ dag }]; });
     return true;
   }
 
@@ -62,13 +65,20 @@ function maakAanwezigheid({ db, save, bewerkCollectie, nu }) {
 
   /* Recht op vergetelheid: de dag gaat mee weg. Er is geen grond om hem te
      houden -- hij bestaat alleen voor retentie, en een verwijderd lid telt daar
-     niet meer in mee. Aangeroepen vanuit kern/vergeten.js. */
+     niet meer in mee. Aangeroepen vanuit kern/vergeten.js.
+
+     DIT GAAT MEE IN DE VASTLEGGING VAN DE WISSING, en niet in een eigen transactie
+     ervoor. Zo'n transactie neemt het handelingsspoor van het verzoek mee
+     (../pg/collectietransactie.js): botste de wissing daarna, dan stond er in het
+     spoor dat hij gewist was terwijl hij er nog was.
+
+     EN EEN VERZOEK DAT HIER NOG LOOPT schrijft hem niet meer op: dat van zijn telefoon
+     niet, en dat van de wissing zelf niet als dat zijn eerste van de dag is. */
   function vergeet(codenaam) {
     if (!codenaam) return false;
     const cn = String(codenaam);
-    gezien.delete(cn);
-    if (!(cn in eigen.kijk(NAAM))) return false;
-    schrijf(kaart => { delete kaart[cn]; });
+    dagNu(); gezien.add(cn); gewist.add(cn);
+    if (cn in eigen.kijk(NAAM)) delete eigen.bak(NAAM)[cn];
     return true;
   }
 

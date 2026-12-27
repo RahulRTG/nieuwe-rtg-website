@@ -5,7 +5,11 @@
    meegenomen, verdwijnt. Dat is hier drie keer misgegaan -- de bevroren stand
    die online staat, het geplande publicatiemoment en het gekoppelde domein
    raakten elk stilletjes weg bij de eerstvolgende opslag. Daarom staan die
-   regels bij elkaar, met de reden erbij. */
+   regels bij elkaar, met de reden erbij.
+
+   BLOKKEN_MAX is hoeveel blokken een pagina draagt; de rest valt weg. Wie blokken
+   toevoegt zonder dat er iemand naar het scherm kijkt, telt dus eerst. */
+const BLOKKEN_MAX = 60;
 module.exports = ({ scho, crypto, schoonBlok, schoonKleuren }) => {
   return function bouwOntwerp({ d, key, opts, bestaand }) {
     const design = {
@@ -15,7 +19,7 @@ module.exports = ({ scho, crypto, schoonBlok, schoonKleuren }) => {
       thema: ['licht', 'donker'].includes(d.thema) ? d.thema : 'donker',
       accent: /^#[0-9a-fA-F]{6}$/.test(String(d.accent || '')) ? d.accent : '#7F1634',
       kleuren: schoonKleuren(d.kleuren),
-      blokken: (Array.isArray(d.blokken) ? d.blokken : []).slice(0, 60).map(schoonBlok),
+      blokken: (Array.isArray(d.blokken) ? d.blokken : []).slice(0, BLOKKEN_MAX).map(schoonBlok),
       zaakCode: (opts && opts.zaakCode) ? scho(opts.zaakCode, 30) : (bestaand ? (bestaand.zaakCode || '') : ''),
       adres: bestaand ? (bestaand.adres || '') : '',
       online: bestaand ? !!bestaand.online : false,
@@ -38,3 +42,4 @@ module.exports = ({ scho, crypto, schoonBlok, schoonKleuren }) => {
     return design;
   };
 };
+module.exports.BLOKKEN_MAX = BLOKKEN_MAX;

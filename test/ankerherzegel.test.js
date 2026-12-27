@@ -283,3 +283,40 @@ test('3e. een vervalsing TUSSEN twee wissingen wordt niet door de tweede witgewa
   assert.equal(uit.ok, false, 'de tweede herzegeling sluit niet aan op de eerste');
   assert.match(uit.perJournaal.apiSpoor.herzegeling, /komen niet uit bij de zegel die er nu staat/);
 });
+
+/* ---- een spoor dat al stuk was voordat iemand zijn gegevens laat verwijderen ---- */
+test('4. een wissing praat een bijgestelde regel niet goed: zij gaat door, en de breuk blijft op zijn plek en gemeld', async (t) => {
+  if (overslaanZonderLoopbackAlias(t)) return;
+  const gevallen = {
+    'een regel van een ander, voor een regel van het gewiste lid': (rij) => { rij[5].actie = 'POST /nooit-gebeurd'; },
+    'een regel van een ander, voor de eerste van het gewiste lid': (rij) => { rij[0].actie = 'POST /nooit-gebeurd'; },
+    'een regel van het gewiste lid zelf': (rij) => { rij[4].actie = 'POST /nooit-gebeurd'; },
+    'bijgesteld met een eigen kloppende zegel': (rij) => { rij[5].reden = 'later bedacht';
+      const { zegel, ...z } = rij[5]; rij[5].zegel = zegelVan(z); },
+    'een regel uit het midden weggehaald': (rij) => { rij.splice(5, 1); },
+    'een lege plek in het spoor': (rij) => { rij.splice(5, 0, null); },
+  };
+  for (const [wat, sleutel] of Object.entries(gevallen)) {
+    wacht._wis();
+    const h = huis();
+    /* Elk geval zijn eigen tweede machine: het blok van het vorige zegt hier niets. */
+    const o = maakOntvanger({ map: fs.mkdtempSync(path.join(map, 'stuk-')) });
+    assert.equal(o.neemAan({ blok: h.dienst.blok() }).status, 200);
+    const rij = h.db.data.apiSpoor.commandJournaal;
+    sleutel(rij);
+    const heel = (l) => l.every(Boolean) && h.spoor.controleer();
+    const voor = heel(rij);
+    assert.equal(h.dienst.herzegelVoor({ journaal: 'apiSpoor', actor: 'user-wis', door: { rol: 'lid' } }), null, wat + ': geen getekende verklaring');
+    assert.equal((h.db.data.ankerHerzegelingen || []).length, 0, wat);
+    assert.match(wacht.bevinding() || '', /apiSpoor/, wat + ': en het is meteen gemeld');
+    assert.equal(h.spoor.wisActor('user-wis', 'AVG art. 17').geraakt, 3, wat + ': de wissing gaat gewoon door');
+    assert.ok(!JSON.stringify(h.db.data).includes('user-wis'), wat + ': er blijft geen sleutel staan');
+    assert.deepEqual(heel(rij), voor, wat + ': de breuk staat nog op dezelfde plek, om dezelfde reden');
+    wacht._wis();
+    assert.equal(wacht.controleer(h.db).apiSpoor.ok, false, wat + ': ook de gewone ronde van de auditwacht ziet haar');
+    const uit = h.dienst.reken(o.laatste().blok);
+    assert.equal(uit.ok, false, wat + ': en het externe anker neemt de nieuwe zegels niet aan');
+  }
+  wacht._wis();
+});
+

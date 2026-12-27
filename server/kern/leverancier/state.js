@@ -76,7 +76,7 @@ module.exports = (ctx) => {
         const rs = (db.data.reviewStats || {})[s.code];
         return {
           rating: rs && rs.aantal ? { score: Math.round((rs.som / rs.aantal) * 10) / 10, aantal: rs.aantal } : null,
-          recent: (db.data.reviews || []).filter(r => r.supplierCode === s.code).slice(0, 10)
+          recent: require('../ervaring/beoordelingen').vanZaak(db, s.code).slice(0, 10)
             .map(r => ({ id: r.id, codename: r.codename, score: r.score, tekst: r.tekst, at: r.at, reactie: r.reactie || null }))
         };
       })(),

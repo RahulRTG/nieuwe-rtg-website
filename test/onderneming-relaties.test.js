@@ -44,6 +44,7 @@ function stubKern(zaken, offertes) {
     schoon: (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : ''),
     ondernemerpoort: require('../server/opzet/salonregel')({ data }).ondernemerpoort,
     findSupplier: (code) => lijst.find(z => z.code === code) || null,
+    beheertZaak: MIJN_ZAAK,   // en hij beheert haar nu ook nog: de kern vraagt dat bij elke lezing
     ordersVanZaak: (code) => (lijst.find(z => z.code === code) || {}).orders || [],
     boekingenVanZaak: (code) => (lijst.find(z => z.code === code) || {}).boekingen || [],
     aanmeldingen: { aanvraag: () => ({ ok: true, aanmelding: { id: 'x' } }), een: () => ({ status: 404 }) }
@@ -107,12 +108,12 @@ test('de notitie hoort bij de codenaam en is te wissen', () => {
   const z = zaak({ boekingen: [{ customerCodename: 'Reiger', status: 'bevestigd', paid: true, price: 10, at: dagenTerug(3) }] });
   const K = stubKern([z]);
   const o = ondMet(K, z);
-  assert.equal(K.ondernemingKlantNotitie('GLAS', { codenaam: 'Reiger', tekst: 'Belt liever s ochtends' }).ok, true);
+  assert.equal(K.ondernemingKlantNotitie(o, { codenaam: 'Reiger', tekst: 'Belt liever s ochtends' }).ok, true);
   assert.equal(K.ondernemingRelaties(o, NU).top[0].notitie, 'Belt liever s ochtends');
 
-  K.ondernemingKlantNotitie('GLAS', { codenaam: 'Reiger', tekst: '' });
+  K.ondernemingKlantNotitie(o, { codenaam: 'Reiger', tekst: '' });
   assert.equal(K.ondernemingRelaties(o, NU).top[0].notitie, null, 'leeg is wissen');
-  assert.equal(K.ondernemingKlantNotitie('GLAS', { tekst: 'x' }).status, 400, 'zonder codenaam geen notitie');
+  assert.equal(K.ondernemingKlantNotitie(o, { tekst: 'x' }).status, 400, 'zonder codenaam geen notitie');
 });
 
 /* ---------------- de segmenten ---------------- */

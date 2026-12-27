@@ -38,12 +38,17 @@
        minder GELEVERD. Een beschermde regel stuurt zijn `team`-signaal over
        SSE alleen naar de managers en de medewerker zelf (kern/sse.js,
        alleenVoor), want een signaal zonder zichtbare nieuwe regel zegt een
-       collega precies wanneer er iets beschermds gebeurde. */
+       collega precies wanneer er iets beschermds gebeurde.
+
+   Een regel van voor 22 december 2026 kan nog zeggen dat er een nieuwsbrief "aan 3
+   aangemelde(n)" ging. Zo'n klein aantal leest niemand in de zaak, ook de manager niet
+   (../kleinaantal.js `zin`); de opgeslagen regel blijft zoals hij was. */
 'use strict';
 
 // de gesloten lijst beschermde soorten en de oude teksten: ./beschermdesoorten.js
 const { KLOKSOORTEN, OUDE_KLOKTEKST } = require('./beschermdesoorten');
 const { datumVan } = require('../tijdzone');
+const klein = require('../kleinaantal');
 
 // de velden van een bewakersdienst die WANNEER zeggen (besluit 1A): alleen voor een manager en de bewaker zelf
 const DIENSTKLOKVELDEN = Object.freeze(['inklokAt', 'uitklokAt', 'plekIn']);
@@ -65,9 +70,9 @@ const isEigen = (actor, staffId) => !!(actor && actor.staffId != null && staffId
 function logboekVoor(lijst, actor, max) {
   const alle = Array.isArray(lijst) ? lijst : [];
   const n = Number.isFinite(max) && max >= 0 ? max : 40;
-  if (magKlokZien(actor)) return { regels: alle.slice(0, n), totaal: alle.length };
+  if (magKlokZien(actor)) return { regels: alle.slice(0, n).map((r) => (r ? { ...r, text: klein.zin(r.text) } : r)), totaal: alle.length };
   const eigen = (r) => !!r && isEigen(actor, r.staffId);
-  const zicht = alle.filter((r) => !isKlokregel(r) || eigen(r)).map((r) => ({ who: r.who, text: r.text, at: r.at }));
+  const zicht = alle.filter((r) => !isKlokregel(r) || eigen(r)).map((r) => ({ who: r.who, text: klein.zin(r.text), at: r.at }));
   return { regels: zicht.slice(0, n), totaal: zicht.length };
 }
 

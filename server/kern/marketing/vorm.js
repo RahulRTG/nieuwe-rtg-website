@@ -26,6 +26,8 @@ const MERK_UITGANGEN = Object.freeze(['salon', 'website', 'rtmail', 'extern']);
 /* Uitgangen zonder kanaal: na goedkeuren staat het concept klaar en verstuurt
    de ondernemer het zelf (extern, en een Werk OS-kans of -project). */
 const ZELF_UITGANGEN = Object.freeze(['extern', 'kansen', 'projecten']);
+/* Wat hierlangs gaat, komt uit een Werk OS-werkruimte (./balie-bron.js). */
+const WERKOS_UITGANGEN = Object.freeze(['tickets', 'kansen', 'projecten']);
 
 /* `vindbaar` is een beschrijving en trefwoorden voor de RTG-browser (./vindbaar.js);
    het gaat langs de uitgang `website`. */
@@ -68,6 +70,15 @@ const HERINNERINGSREGEL = Object.freeze({
   id: 'geen-kosten',
   regel: 'Een herinnering zet geen boete, incassokosten of rente op en dreigt niet met incasso.',
   raakt: Object.freeze(['boete', 'incassokosten', 'wettelijke rente', 'rente', 'deurwaarder', 'incassobureau', 'gerechtelijke stappen', 'rechtsmaatregelen'])
+});
+
+/* Liet een klant zijn gegevens verwijderen, dan staat dit waar zijn naam stond
+   (./balie-vergeten.js, en kern/vergeten/anoniem.js op een factuur). Zo'n zin gaat
+   niet de deur uit: "Beste (verwijderd)" is geen bericht en geen koper. Een
+   afboeking gaat nergens heen; daar staat de naam alleen ter uitleg. */
+const WEG = '(verwijderd)';
+const LEGE_PLEK = Object.freeze({
+  id: 'lege-plek', regel: 'Hier stond een naam die er niet meer is. Pas de zin aan.', raakt: Object.freeze([WEG])
 });
 
 const AANSPREEKVORMEN = Object.freeze(['je', 'u']);
@@ -117,7 +128,7 @@ const bevat = (tekst, groep) => {
 function toets(concept, dossier, soort) {
   const t = klein(concept);
   const treffers = [];
-  for (const h of soort === 'herinnering' ? [...HUISREGELS, HERINNERINGSREGEL] : HUISREGELS) {
+  for (const h of [...HUISREGELS, ...(soort === 'afboeking' ? [] : [LEGE_PLEK]), ...(soort === 'herinnering' ? [HERINNERINGSREGEL] : [])]) {
     const gevonden = h.raakt.filter((g) => bevat(t, g));
     if (gevonden.length) treffers.push({ bron: 'huisregel', id: h.id, regel: h.regel, gevonden });
   }
@@ -129,13 +140,4 @@ function toets(concept, dossier, soort) {
   return treffers;
 }
 
-/* Beeld bij een Salon-voorstel (de Graphic Designer, ./studio.js): alleen een
-   eigen bron (/media of /campagne, zoals kern/salonpromo.js), met een naam als
-   het beeld uit De Salon komt. Al het andere wordt geen beeld. */
-const EIGEN_BEELD = /^\/(media|campagne)\/[A-Za-z0-9._\-\/]+$/;
-function beeldOf(b, scho) {
-  if (!b || !EIGEN_BEELD.test(String(b.src || ''))) return null;
-  return { src: String(b.src), naam: scho(b.naam, 60) || null };
-}
-
-module.exports = { beeldOf, MERK_UITGANGEN, ZELF_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };
+module.exports = { MERK_UITGANGEN, ZELF_UITGANGEN, WERKOS_UITGANGEN, BALIE_SOORTEN, FINANCE_UITGANG, FINANCE_SOORTEN, SUPPORT_UITGANGEN, PIPELINE_UITGANG, KLANTAFDELINGEN, HERINNERINGSREGEL, WEG, AANSPREEKVORMEN, HUISREGELS, GRENZEN, toets };

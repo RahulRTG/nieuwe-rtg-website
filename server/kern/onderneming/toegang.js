@@ -36,21 +36,28 @@
 'use strict';
 
 const ROLLEN = require('../../bedrijf/rollen');
+const KETEN = require('../../bedrijf/zaakketen');
 
 /* De rechten die alleen open gaan met een opgegeven reden. Gelezen uit de
    werkruimte-laag en niet overgetypt: zet daar iemand er een bij, dan staat hij
    hier vanzelf ook. */
 const REDEN_NODIG = ROLLEN.REDEN_NODIG || [];
 
-module.exports = ({ db, staffLijst }) => {
+module.exports = ({ db, band, staffLijst, entiteitVind }) => {
 
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
-
-  /* De werkruimte van deze onderneming, als er een is. Dezelfde sleutel als
-     ./contracten.js gebruikt: de zaakcode. */
-  const ruimteVan = (o) => (o && o.supplierCode
-    ? ((db.data.werkruimtes || {})[o.supplierCode] || null) : null);
+  /* De werkruimtes die voor deze onderneming werken. Hier stond tot 22
+     december 2026 "de werkruimte onder de zaakcode", en die bestaat niet: een
+     werkruimte heeft een eigen code. Dit scherm zei daardoor tegen elke
+     ondernemer dat hij geen werkruimte had. De keten staat in
+     bedrijf/zaakketen.js: de werkruimte hangt aan een entiteit die deze
+     onderneming aanwijst, met aan beide kanten dezelfde eigenaar, en die
+     eigenaar is er vandaag zelf lid met het recht `werkruimte`. Zonder
+     Concern-laag is er geen keten en dus geen werkruimte -- nooit een gok. */
+  const ruimtesVan = (o, vandaag) => KETEN.ruimtesVanOnderneming(db.data.werkruimtes, o, {
+    dag: vandaag, open: (w) => KETEN.ruimteOpen(db, w),
+    entiteitVind: (id) => (typeof entiteitVind === 'function' ? (entiteitVind(id) || null) : null),
+    ondernemingVind: (id) => (o && id === o.id ? o : null)
+  });
 
   /* ---- de zaak-kant ----
      Twee rollen, en dat is de waarheid. Geen namen: een aantal per rol en de
@@ -78,9 +85,10 @@ module.exports = ({ db, staffLijst }) => {
   /* ---- de werkruimte-kant ----
      Hier zit het fijnmazige model. Wij tellen en klokken; verlenen gebeurt
      daar. Een rol met een verlopen venster telt niet mee -- dat is precies het
-     punt van een tijdelijke rol. */
+     punt van een tijdelijke rol. En alleen wie ACTIEF is telt: wie nog wacht,
+     is afgewezen of uit dienst is, komt er bij de deur ook niet in. */
   function werkruimte(w, vandaag) {
-    const leden = Object.values(w.leden || {}).filter(l => l && l.actief !== false);
+    const leden = Object.values(w.leden || {}).filter(l => l && l.status === 'actief');
     const perRol = {};
     let verlopen = 0, tijdelijk = 0, nogNiet = 0;
     for (const l of leden) {
@@ -119,56 +127,37 @@ module.exports = ({ db, staffLijst }) => {
 
   /* ---- het beeld ---- */
   function toegang(o, nuMs) {
-    const s = zaakVan(o);
+    const s = band.zaakVan(o);
     if (!s) {
-      return { stand: 'geen-zaak',
-        uitleg: 'Zolang er geen zaak is gekoppeld, kan er ook niemand bij: er is nog niets om toegang tot te hebben.' };
+      const v = band.verbroken(o);
+      return { stand: 'geen-zaak', uitleg: v ? v.uitleg
+        : 'Zolang er geen zaak is gekoppeld, kan er ook niemand bij: er is nog niets om toegang tot te hebben.' };
     }
     const vandaag = new Date(Number.isFinite(nuMs) ? nuMs : Date.now()).toISOString().slice(0, 10);
-    const w = ruimteVan(o);
+    const ruimtes = ruimtesVan(o, vandaag);
 
     const delen = [zaakTeam(s)];
-    if (w) delen.push(werkruimte(w, vandaag));
+    for (const w of ruimtes) delen.push(werkruimte(w, vandaag));
 
     return {
       stand: 'bestaat', zaak: s.code,
       delen,
-      werkruimte: !!w,
+      werkruimte: ruimtes.length > 0,
       /* Zonder werkruimte is er geen fijnmazig model, en dat is een KEUZE die de
-         ondernemer nog kan maken -- geen tekortkoming van dit scherm. */
-      werkruimteUitleg: w ? null
-        : 'U heeft geen werkruimte in RTG Werk OS. Daar wonen de fijnmazige rechten, de tijdelijke rollen en het journaal; zonder werkruimte kan een beheerder op de zaak alles.',
+         ondernemer nog kan maken -- geen tekortkoming van dit scherm. De zin
+         zegt "aan deze onderneming" en niet "u heeft er geen": een werkruimte
+         die bestaat maar niet aan de entiteit hangt, zien wij hier niet. */
+      werkruimteUitleg: ruimtes.length ? null
+        : 'Er hangt geen werkruimte van RTG Werk OS aan deze onderneming. Daar wonen de fijnmazige rechten, de tijdelijke rollen en het journaal; zonder werkruimte kan een beheerder op de zaak alles. Heeft u er een, koppel hem dan in Werk OS aan de entiteit van deze onderneming, als lid met de rol directie.',
       geenTweedeDeur: 'Toegang verlenen of intrekken gebeurt waar de rol woont: in de zaak-app of in RTG Werk OS, allebei met hun eigen journaal. Dit scherm leest alleen.',
       nietGemeten: 'Hier staan geen namen. Wie iemand is, staat in de identiteitskluis; wat hier telt is hoeveel mensen er zijn, met welke rol en voor hoe lang.'
     };
   }
 
-  return { TOEGANG_REDEN_NODIG: REDEN_NODIG, toegang };
+  return { TOEGANG_REDEN_NODIG: REDEN_NODIG, toegang: band.eenmaal(toegang) };
 };
 
-/* De opvolging. Twee regels, en allebei gaan ze over hetzelfde: toegang die
-   ruimer is dan iemand doorheeft. */
-function toegangOpvolging(t) {
-  if (!t || t.stand !== 'bestaat') return [];
-  const uit = [];
-  const zaak = t.delen.find(d => d.soort === 'zaak');
-
-  /* Meer dan een handvol beheerders. Geen scherpe grens met een percentage: bij
-     drie mensen zegt "de helft is beheerder" niets. */
-  if (zaak && zaak.managers >= 3) {
-    uit.push({ id: 'veel-beheerders', aantal: zaak.managers,
-      kop: zaak.managers + ' mensen kunnen alles op uw zaak',
-      waarom: 'Een beheerder kan prijzen wijzigen, personeel toevoegen en uitbetalingen doen. Op de zaak bestaat geen tussenrol; wie dat wil scheiden, doet dat in RTG Werk OS.' });
-  }
-
-  const w = t.delen.find(d => d.soort === 'werkruimte');
-  if (w && w.verlopen > 0) {
-    uit.push({ id: 'verlopen-rollen', aantal: w.verlopen,
-      kop: w.verlopen + ' tijdelijke rol' + (w.verlopen === 1 ? ' is' : 'len zijn') + ' verlopen',
-      waarom: 'Ze geven geen toegang meer -- dat gaat vanzelf. Dit is een seintje dat er iemand was die tijdelijk meekeek, niet dat er iets openstaat.' });
-  }
-  return uit;
-}
-
-module.exports.toegangOpvolging = toegangOpvolging;
+/* De opvolging (welke van deze feiten een seintje verdienen) staat in
+   ./toegang-opvolging.js; hier blijft hij bereikbaar onder dezelfde naam. */
+module.exports.toegangOpvolging = require('./toegang-opvolging');
 module.exports.REDEN_NODIG = REDEN_NODIG;

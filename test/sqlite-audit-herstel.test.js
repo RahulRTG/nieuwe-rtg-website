@@ -41,6 +41,18 @@ test('mislukte privacywissing publiceert geen nieuwe actorvelden, teller of zege
   assert.equal(j.controleer().heel, true); assert.equal(j.aantal(), 2);
 });
 
+test('een bijgestelde regel van een ander krijgt door een privacywissing geen geldige zegel', t => {
+  const p = proef(t), j = make(p);
+  for (const actor of ['blijver', 'weg', 'blijver', 'weg']) j.noteer({ actor, actie: 'POST /gedaan' });
+  const vals = p.lees('apiSpoor').commandJournaal[2]; vals.actie = 'POST /nooit-gebeurd';
+  p.conn.prepare("UPDATE audit_rij SET waarde=? WHERE naam='apiSpoor' AND nr=3").run(JSON.stringify(vals));
+  p.conn.prepare("UPDATE audit_meta SET versie=versie+1, epoch=epoch+1 WHERE naam='apiSpoor'").run();
+  const breuk = j.controleer(); assert.equal(breuk.heel, false); assert.equal(breuk.bij, vals.id);
+  assert.equal(j.wisActor('weg').geraakt, 2, 'de wissing gaat gewoon door');
+  assert.equal(JSON.stringify(p.lees('apiSpoor')).includes('"weg"'), false);
+  assert.deepEqual(j.controleer(), breuk, 'en de breuk staat er nog, op dezelfde plek');
+});
+
 test('rijappend overleeft SIGKILL van uitsluitend zijn eigen synthetische testproces', t => {
   const p = proef(t); make(p);
   const r = p.kind(append('duurzaam') + "process.kill(process.pid,'SIGKILL');");

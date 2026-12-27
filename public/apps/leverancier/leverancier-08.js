@@ -98,6 +98,7 @@
     clearInterval(stClockTimer);
     $('#station').classList.remove('on');
     try { localStorage.removeItem('rtg_sup_station'); } catch(e){}
+    if (location.hash === PR_KAMER) history.replaceState(null, '', location.pathname + location.search);
     buildTabs();
     renderAll();
   });

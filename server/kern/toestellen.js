@@ -93,5 +93,9 @@ module.exports = ({ db, save, crypto, schoon, metingVanToestel }) => {
     return { ok: true, onderwerp: r.onderwerp, bron: r.bron, toestel: toestel.naam };
   }
 
-  return { toestellenVan, toestelKoppel, toestelIntrek, toestelVanSleutel, toestelMeting };
+  /* Voor "verwijder mijn gegevens" (kern/vergeten/eigenladen.js). De koppeling gaat weg en niet
+     op 'ingetrokken': een horloge dat gekoppeld bleef, schreef daarna door onder zijn sleutel. */
+  const toestellenVergeet = key => eigen.ruim('toestellen', t => t.key === key);
+
+  return { toestellenVan, toestelKoppel, toestelIntrek, toestelVanSleutel, toestelMeting, toestellenVergeet };
 };

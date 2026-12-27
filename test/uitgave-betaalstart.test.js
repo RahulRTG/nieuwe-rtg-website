@@ -1,21 +1,32 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+const verzoek = require('../server/db/verzoekcontext');
 function omgeving() {
   const routes = new Map(), u = { id: 'u1', iban: 'NL91ABNA0417164300', waardeCenten: 12000, omschrijving: 'Drukwerk', begunstigde: 'Drukker', door: { lidId: 'indiener' }, goedkeuringen: [{ id: 'k1', lidId: 'betaler', recht: 'geld.goedkeuren' }] };
   const g = { w: { code: 'W', entiteitId: 'E', uitgaven: { u1: u } }, l: { id: 'betaler', naam: 'Betaler' }, rechten: ['geld', 'werkruimte', 'geld.goedkeuren'] };
-  let vrij, calls = 0, opgeslagen = null, gesloten = false;
-  const bank = new Promise(resolve => { vrij = resolve; });
+  const ruimtes = { W: g.w };
+  let vrij, calls = 0, vragen = 0, opgeslagen = null, gesloten = false, wijze = { wijze: 'entiteit' };
+  let bank = new Promise(resolve => { vrij = resolve; });
+  const entiteitBetaal = async () => { calls++; return bank; };
   const s = { app: { post: (pad, fn) => routes.set(pad, fn) }, crypto, dag: () => '2026-12-16', nu: () => '2026-12-16T12:00:00Z',
     schoon: s => s, log: () => {}, eigenVeld: (b, k) => Object.hasOwn(b, k) ? b[k] : null,
     werkPoort: (_req, res) => { if (!gesloten) return g; res.status(403).json({ error: 'Geen geldrecht', recht: 'geld' }); return null; },
-    regelStand: () => ({ mag: true, ontbreekt: [] }), betaalwijze: () => ({ wijze: 'entiteit' }),
+    regelStand: () => ({ mag: true, ontbreekt: [] }), betaalwijze: () => wijze, werkruimtesKijk: () => ruimtes,
     save: () => { opgeslagen = structuredClone(u); }, praktijk: { wijzig: (_g, _soort, _b, doe) => doe() },
-    kern: { bijeen: async (fn, o) => { assert.equal(o.duurzaam, true); return fn(); }, entiteitBetaal: async () => { calls++; return bank; } } };
+    kern: { bijeen: async (fn, o) => { assert.equal(o.duurzaam, true); return fn(); }, entiteitBetaal } };
   require('../server/bedrijf/entiteitbetaling')(s); require('../server/bedrijf/uitgave-beoordeling')(s, () => ({}));
   async function roep(pad, b = { id: 'u1' }, req = { body: b }) { let status = 200, body; const res = { set() {}, status(n) { status = n; return this; }, json(b) { body = b; return this; } };
     await routes.get('/api/bedrijf/' + pad)(req, res); return { status, body }; }
-  return { roep, u, g, vrij, calls: () => calls, opgeslagen: () => opgeslagen, sluit: () => { gesloten = true; } };
+  return { roep, u, g, ruimtes, vrij: r => vrij(r), calls: () => calls, vragen: () => vragen, opgeslagen: () => opgeslagen, sluit: () => { gesloten = true; },
+    /* Een volgende aanroep van de bank wacht op haar eigen antwoord. */
+    opnieuw: () => { bank = new Promise(resolve => { vrij = resolve; }); },
+    /* De eigenaar van de entiteit is weg (bedrijf/entiteitkoppeling.js). */
+    vertrekt: () => { wijze = { wijze: 'extern', reden: 'De eigenaar is weg.' }; },
+    /* De bank die vertelt wat er van een betaling werd: zij wacht op dezelfde
+       uitkomst en betaalt niet (kern/bank/entiteit.js). */
+    kentUitkomst: () => { entiteitBetaal.uitkomst = async () => { vragen++; return bank; }; } };
 }
+const tik = () => new Promise(resolve => setImmediate(resolve));
 test('een gestarte bankbetaling is vastgelegd vóór de externe wachttijd en kan niet als ingetrokken worden voorgesteld', async () => {
   const x = omgeving(), betaling = x.roep('uitgave/betaal'); await new Promise(resolve => setImmediate(resolve));
   assert.equal(x.calls(), 1); assert.equal(x.opgeslagen().betaalGestart.entiteitId, 'E'); assert.equal(x.u.betaald, undefined);
@@ -33,6 +44,54 @@ test('een onbekende bankuitkomst laat de betaalstart staan en geen betaalnotitie
   x.vrij({ error: 'Uitkomst onbekend', status: 502 }); assert.equal((await betaling).status, 502);
   assert.ok(x.u.betaalGestart); assert.equal(x.u.betaald, undefined);
   x.g.w.entiteitId = 'ANDER'; assert.equal((await x.roep('uitgave/betaal')).status, 409); assert.equal(x.calls(), 1);
+});
+/* Vervalt het recht om van deze rekening te betalen terwijl de bank nog bezig is,
+   dan wordt wat onderweg was afgemaakt. Wie intussen nog eens drukt, wacht op
+   hetzelfde antwoord en biedt niets nieuws aan. */
+test('vertrekt de eigenaar terwijl de bank bezig is, dan komt de betaling een keer op betaald', async () => {
+  const x = omgeving(); x.kentUitkomst();
+  const eerste = x.roep('uitgave/betaal'); await tik();
+  x.vertrekt();
+  const tweede = x.roep('uitgave/betaal'); await tik();
+  assert.equal(x.u.betaald, undefined, 'zolang de bank niets zegt, staat er niets');
+  x.vrij({ ok: true, boeking: { id: 'bank-1' } });
+  const [a, b] = await Promise.all([eerste, tweede]);
+  assert.deepEqual([a.status, b.status, x.calls(), x.vragen()], [200, 200, 1, 1], 'een opdracht aan de bank, en een vraag');
+  assert.deepEqual([x.u.betaald.kenmerk, a.body.uitgave.betaald.kenmerk, b.body.uitgave.betaald.kenmerk], ['bank-1', 'bank-1', 'bank-1']);
+  assert.equal(x.opgeslagen().betaald.kenmerk, 'bank-1');
+});
+test('kan de bank niet vertellen wat er van een betaling werd, dan blijft zij open en gaat er niets nieuws uit', async () => {
+  const x = omgeving(), eerste = x.roep('uitgave/betaal'); await tik();
+  x.vrij({ error: 'Uitkomst onbekend', status: 502 }); await eerste;
+  x.vertrekt();
+  const na = await x.roep('uitgave/betaal');
+  assert.equal(na.status, 409); assert.ok(x.u.betaalGestart); assert.equal(x.calls(), 1);
+});
+/* Een nee van de bank gaat over die ene poging. Staat er nog een open waarvan
+   niemand de uitkomst kent, dan blijft de betaling onbeslist. */
+test('een duidelijke nee van de bank laat de betaalstart alleen vallen als er geen andere poging openstaat', async () => {
+  const x = omgeving(), eerste = x.roep('uitgave/betaal'); await tik();
+  x.vrij({ error: 'Onvoldoende saldo', status: 402 });
+  assert.equal((await eerste).status, 402); assert.equal(x.u.betaalGestart, undefined, 'er is niets gebeurd');
+  x.opnieuw(); const kwijt = x.roep('uitgave/betaal'); await tik();
+  x.vrij({ error: 'Uitkomst onbekend', status: 502 }); await kwijt;
+  x.opnieuw(); const daarna = x.roep('uitgave/betaal'); await tik();
+  x.vrij({ error: 'Onvoldoende saldo', status: 402 });
+  assert.equal((await daarna).status, 402); assert.ok(x.u.betaalGestart, 'de vorige poging kan nog zijn uitgevoerd');
+});
+/* Ook zonder PostgreSQL kan een ander de werkruimtes vervangen terwijl de bank bezig is
+   (db/sqlite-poll.js, db/collectie-bewerken.js). Wat de bank deed hoort dan op de stand
+   van nu, niet op een object dat niemand meer leest. */
+test('wordt de werkruimte vervangen terwijl de bank bezig is, dan landt haar antwoord op de nieuwe', async () => {
+  for (const [antwoord, status, klopt] of [
+    [{ ok: true, boeking: { id: 'bank-1' } }, 200, (u) => u.betaald?.kenmerk === 'bank-1'],
+    [{ error: 'Onvoldoende saldo', status: 402 }, 402, (u) => !u.betaalGestart]]) {
+    const x = omgeving(), druk = x.roep('uitgave/betaal'); await tik();
+    x.ruimtes.W = structuredClone(x.ruimtes.W);
+    assert.ok(x.ruimtes.W.uitgaven.u1.betaalGestart, 'de start was al vastgelegd');
+    x.vrij(antwoord);
+    assert.equal((await druk).status, status); assert.ok(klopt(x.ruimtes.W.uitgaven.u1), String(status));
+  }
 });
 /* akkoord telt alleen als eigen veld van de invoer bij het intrekken van een
    goedkeuring (bedrijf/uitgave-beoordeling.js). Een akkoord die ERBIJ hangt
@@ -67,4 +126,113 @@ test('een body die ERBIJ hangt aan Object.prototype trekt via de route geen goed
     assert.equal((await x.roep('uitgave/goedkeuring/intrekken', b)).status, 200);
     assert.equal(x.u.goedkeuringen[0].vervallen.reden, 'Te laat');
   }
+});
+
+/* DEZELFDE ROUTE ZOALS ZIJ OP POSTGRESQL LOOPT (bedrijf/eerstvast.js): in een open verzoek,
+   met een eigen transactie op een KOPIE van de werkruimtes. Na zo een transactie is het
+   levende object vervangen. `tussendoor` is wat een andere server net daarvoor vastlegde.
+   Met een echte database staat dit in test/entiteitbetaling.pg.test.js. */
+function opPostgres() {
+  const u = { id: 'u1', iban: 'NL91ABNA0417164300', waardeCenten: 12000, omschrijving: 'Drukwerk', begunstigde: 'Drukker', door: { lidId: 'indiener' } };
+  const x = { ruimtes: { W: { code: 'W', entiteitId: 'E', uitgaven: { u1: u }, leden: { betaler: { id: 'betaler', naam: 'Betaler', status: 'actief' } } } },
+    gebeurd: [], tussendoor: null, worp: null, dicht: [] };
+  let route, vrij, bank;
+  x.wachtOpBank = () => { bank = new Promise((r) => { vrij = r; }); }; x.wachtOpBank();
+  x.bank = (r) => vrij(r); x.u = () => x.ruimtes.W.uitgaven.u1;
+  const entiteitBetaal = async () => { x.gebeurd.push('bank'); return bank; };
+  entiteitBetaal.uitkomst = async () => { x.gebeurd.push('vraag'); return bank; };
+  require('../server/bedrijf/entiteitbetaling')({ app: { post: (_pad, fn) => { route = fn; } }, crypto, nu: () => '2026-12-16T12:00:00Z',
+    log: () => { if (x.worp) throw x.worp; }, eigenVeld: (b, k) => Object.hasOwn(b, k) ? b[k] : null, mag: () => true, save() {},
+    werkPoort: () => ({ w: x.ruimtes.W, l: x.ruimtes.W.leden.betaler }), werkruimtesKijk: () => x.ruimtes,
+    regelStand: () => ({ mag: true, ontbreekt: [] }), betaalwijze: () => ({ wijze: x.wijze || 'entiteit' }),
+    kern: { bijeen: async (fn) => { x.gebeurd.push('uitkomst'); return fn(); }, entiteitBetaal },
+    bewerkCollectie: async (naam, werk, opties) => {
+      assert.deepEqual([naam, opties], ['werkruimtes', { duurzaam: true }]);
+      const kopie = structuredClone(x.ruimtes);
+      if (x.tussendoor) { x.tussendoor(kopie.W); x.tussendoor = null; }
+      try { werk(kopie); } catch (e) { x.gebeurd.push('worp in de transactie'); throw e; }
+      x.ruimtes = kopie; x.gebeurd.push(kopie.W.uitgaven.u1?.betaalGestart ? 'start vast' : 'vast zonder start');
+    } });
+  x.roep = async (b = { id: 'u1' }) => {
+    let status = 200, body; const req = { body: b };
+    const res = { status(n) { status = n; return this; }, json(v) { body = v; return this; }, once: (_wat, fn) => x.dicht.push(fn) };
+    await verzoek.voer(verzoek.nieuw(req), () => route(req, res));
+    return { status, body, zin: req.bijOpslagfout };
+  };
+  return x;
+}
+test('op PostgreSQL staat de start vast voordat de bank wordt gebeld, en landt de uitkomst op de stand van dat moment', async () => {
+  const x = opPostgres(), oud = x.u(), druk = x.roep(); await tik();
+  assert.deepEqual(x.gebeurd, ['start vast', 'bank']);
+  assert.notEqual(x.u(), oud, 'het levende object is vervangen');
+  x.ruimtes = structuredClone(x.ruimtes);   // en nog eens, terwijl de bank bezig is
+  x.bank({ ok: true, boeking: { id: 'bank-1' } });
+  const r = await druk;
+  assert.deepEqual([r.status, x.u().betaald.kenmerk, oud.betaald], [200, 'bank-1', undefined]);
+  assert.match(r.zin, /gestart/, 'en botst de laatste vastlegging, dan staat er een eerlijke zin klaar');
+});
+test('op PostgreSQL wacht een tweede druk niet mee: de eerste kan nog worden teruggedraaid', async () => {
+  const x = opPostgres(), eerste = x.roep(); await tik();
+  const tweede = await x.roep();
+  assert.equal(tweede.status, 409); assert.match(tweede.body.error, /op dit moment verwerkt/);
+  assert.deepEqual(x.gebeurd, ['start vast', 'bank'], 'geen tweede start en geen tweede vraag');
+  x.bank({ error: 'Uitkomst onbekend', status: 502 }); assert.equal((await eerste).status, 502);
+  assert.equal((await x.roep()).status, 409, 'zolang het eerste antwoord nog niet de deur uit is');
+  x.dicht.splice(0).forEach((fn) => fn()); await tik();
+  x.wachtOpBank(); const daarna = x.roep(); await tik(); x.bank({ ok: true, boeking: { id: 'bank-2' } });
+  assert.equal((await daarna).status, 200, 'daarna mag het weer');
+});
+test('op PostgreSQL verdwijnt een weigering met het verzoek; de nee van de bank wordt daarom apart vastgelegd', async () => {
+  const x = opPostgres(), nee = x.roep(); await tik(); x.bank({ error: 'Onvoldoende saldo', status: 402 });
+  assert.equal((await nee).status, 402);
+  assert.deepEqual([x.gebeurd, x.u().betaalGestart], [['start vast', 'bank', 'vast zonder start'], undefined]);
+  const y = opPostgres(), kwijt = y.roep(); await tik(); y.bank({ error: 'Uitkomst onbekend', status: 502 }); await kwijt;
+  assert.deepEqual([y.gebeurd, y.u().betaalGestart.open], [['start vast', 'bank'], 1], 'onbekend is geen nee');
+  y.dicht.splice(0).forEach((fn) => fn()); await tik();
+  y.wijze = 'extern'; y.u().betaalGestart.laatst = '2026-12-16T11:00:00Z';
+  y.wachtOpBank(); const vraag = y.roep(); await tik(); y.bank({ error: 'Geen uitkomst', status: 409, nietGeboekt: true });
+  assert.match((await vraag).body.error, /er is niets betaald/);
+  assert.deepEqual([y.gebeurd.slice(2), y.u().betaalGestart], [['vraag', 'vast zonder start'], undefined], 'ook dat een oude start niets werd');
+});
+test('op PostgreSQL telt de stand in de transactie, niet die aan de deur', async () => {
+  for (const [wat, tussendoor, status, tekst] of [
+    ['een andere server betaalde net', (w) => { w.uitgaven.u1.betaald = { at: 'net' }; }, 409, /al betaald/],
+    ['zijn toegang is net ingetrokken', (w) => { w.leden.betaler.status = 'uit dienst'; }, 403, /niets betaald/],
+    ['de uitgave is weg', (w) => { delete w.uitgaven.u1; }, 404, /kennen we niet/]]) {
+    const x = opPostgres(); x.tussendoor = tussendoor;
+    const r = await x.roep();
+    assert.equal(r.status, status, wat); assert.match(r.body.error, tekst, wat);
+    assert.ok(!x.gebeurd.includes('bank') && !x.gebeurd.includes('start vast'), wat);
+    assert.equal(r.zin, undefined, 'er liep niets, dus ook geen zin over een gestarte betaling');
+  }
+});
+test('een fout tijdens het vastleggen gaat pas buiten de transactie verder, want erin zet zij de opslag voor iedereen dicht', async () => {
+  const x = opPostgres(); x.worp = new Error('kapot');
+  await assert.rejects(x.roep(), /kapot/);
+  assert.ok(!x.gebeurd.includes('worp in de transactie') && !x.gebeurd.includes('bank'));
+});
+/* Een start van voor 22 december 2026 telde zijn pogingen niet. Meestal had de bank
+   hem gewoon geweigerd, en dan bleef die uitgave voor altijd vastzitten. */
+test('een oude start zonder teller valt weg als de bank nu duidelijk nee zegt, maar niet als hij net begon', async () => {
+  for (const [at, blijft] of [['2026-12-16T11:00:00Z', false], ['2026-12-16T11:55:00Z', true]]) {
+    const x = omgeving(); x.u.betaalGestart = { entiteitId: 'E', door: 'betaler', at };
+    const druk = x.roep('uitgave/betaal'); await tik(); x.vrij({ error: 'Onvoldoende saldo', status: 402 });
+    assert.equal((await druk).status, 402); assert.equal(!!x.u.betaalGestart, blijft, at);
+  }
+});
+test('botst de vastlegging na een start, dan zegt het antwoord dat er een betaling loopt', () => {
+  const { foutAntwoord } = require('../server/db/opslagfout'), zin = 'Er loopt een betaling.';
+  const geef = (code, req) => {
+    const res = { headersSent: false, removeHeader() {}, setHeader() {} };
+    return [JSON.parse(foutAntwoord(req, res, (t) => t, () => {}, verzoek.nieuw(req), Object.assign(new Error('x'), { code }))).error, res.statusCode];
+  };
+  const echt = console.error; console.error = () => {};
+  try {
+    for (const [code, status, gewoon] of [['PG_REQUEST_CONFLICT', 409, /probeer nogmaals/], ['PG_GEEN_COMMIT', 503, /probeer opnieuw/]]) {
+      const [tekst, st] = geef(code, {});
+      assert.equal(st, status); assert.match(tekst, gewoon);
+      assert.deepEqual(geef(code, { bijOpslagfout: zin }), [zin, status]);
+    }
+    assert.match(geef('PG_AUDIT_KETEN_GEBROKEN', { bijOpslagfout: zin })[0], /auditspoor/, 'een gebroken spoor houdt zijn eigen antwoord');
+  } finally { console.error = echt; }
 });

@@ -1,27 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-12T05:04:35.677Z",
-    "commit": "fd0953d7a",
+    "op": "2026-12-27T20:06:36.898Z",
+    "commit": "a68e31e03c",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 16,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v26.15.0",
-    "invoer": {
-      "meting": "invoerspoor",
-      "versie": 1,
-      "boomVuil": false,
-      "ongecommitteInvoer": [],
-      "bestanden": [
-        "scripts/idemidentiteit.js",
-        "scripts/lib/stempel.js"
-      ],
-      "bestaat": [],
-      "mappen": [],
-      "omgevingGekopieerd": false,
-      "omgeving": [],
-      "onwaarneembaar": [],
-      "nodeHoofdversie": 26
-    }
+    "node": "v22.23.5"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -103,7 +87,7 @@
     },
     {
       "bestand": "server/kern/bank/overboeken.js",
-      "regel": 68,
+      "regel": 72,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -124,7 +108,7 @@
     },
     {
       "bestand": "server/kern/bank/overboeken.js",
-      "regel": 86,
+      "regel": 90,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [

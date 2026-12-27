@@ -16,6 +16,7 @@ const { werkVeld } = require('./gebeurtenis');
    wil ze in een blik zien, en hier zouden ze de werking overwoekeren. */
 const { REDEN_NODIG, RECHTEN, ROLLEN } = require('./rollen-register');
 const beleid = require('./rollen-beleid');
+const { datum } = require('./praktijk-vorm');
 
 module.exports = (sctx) => {
   const { app, save, schoon, nu, rid, dag, beheerVan, lidVan, eigenVeld } = sctx;
@@ -92,6 +93,13 @@ module.exports = (sctx) => {
     const gevraagd = Array.isArray(req.body.rollen) ? req.body.rollen : [];
     const onbekend = gevraagd.filter(r => !ROLLEN.some(x => x.id === String(r && r.id ? r.id : r)));
     if (onbekend.length) return res.status(400).json({ error: 'Onbekende rol: ' + onbekend.map(String).join(', ') + '.' });
+    /* EEN DATUM DIE GEEN DATUM IS, LAAT EEN TIJDELIJKE ROL NOOIT AFLOPEN. De
+       geldigheid wordt als tekst vergeleken (./rollen-beleid.js), en "31-12-2026"
+       is als tekst later dan elke dag van deze eeuw. Dus weigeren, met de rol
+       erbij, voordat er iets is gezet. */
+    const scheef = [req.body, ...gevraagd].flatMap(r => r && typeof r === 'object' ? [r.van, r.tot] : [])
+      .map(d => schoon(d, 10)).find(d => d && !datum(d));
+    if (scheef) return res.status(400).json({ error: '"' + scheef + '" is geen datum. Schrijf jaar-maand-dag, bijvoorbeeld 2027-03-01.' });
     const tot = schoon(req.body.tot, 10) || null;
     const van = schoon(req.body.van, 10) || null;
     const had = new Set((l.rollen || []).map(r => r.id));
@@ -109,7 +117,8 @@ module.exports = (sctx) => {
       if (eind && eind < dag() && !had.has(id))
         return res.status(400).json({ error: 'Rol ' + id + ' zou al verlopen zijn voordat hij ingaat. Laat de einddatum weg of kies een datum vanaf vandaag.' });
       if (eind && eind < dag()) log(w, null, 'rol-beeindigd', l.id, id + ' per ' + eind);
-      nieuw.push({ id, van: start, tot: eind, at: nu() });
+      // Dezelfde rol nog eens zetten is geen nieuw begin (./rollen-beleid.js `sinds`).
+      nieuw.push({ id, van: start, tot: eind, at: beleid.sinds(l, { id, van: start, tot: eind }, nu(), dag()) });
     }
     // Een toegangswijziging gaat door de gebeurtenislaag: wie, wanneer, en de
     // reden als de aanroeper er een geeft. Zie ./gebeurtenis.js.

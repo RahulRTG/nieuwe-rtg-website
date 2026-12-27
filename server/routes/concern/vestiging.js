@@ -12,8 +12,7 @@ module.exports = (kern, hulp) => {
   app.post('/api/concern/vestigingen', auth, (req, res) => {
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
-    const codes = accounts.staffPositions(req.session.account.id)
-      .filter(s => s.role === 'manager').map(s => s.supplier_code);
+    const codes = accounts.staffPositions(req.session.account.id).map(s => s.supplier_code).filter(code => beheertZaak(req, code));
     res.setHeader('Cache-Control', 'private, no-store');
     res.json({ ok: true, vestigingen: concern.vestigingAlleVanEntiteit(e.id).map(concern.vestigingBeeld),
       koppelbareZaken: concern.vestigingKoppelkeuzes(codes) });

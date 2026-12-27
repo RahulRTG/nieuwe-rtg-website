@@ -86,6 +86,8 @@ function maakIdentiteitsmap(UPLOAD_DIR) {
     try { return fs.readdirSync(UPLOAD_DIR); }
     catch (e) { if (e.code === 'ENOENT') return []; throw e; }
   }
+  // staat er nog iets van dit account? Voor wie moet weten of een wissing echt af is
+  const heeftNog = (id) => leesNamen().some(n => isVanAccount(id).test(n));
   // Alleen exact representeerbare account-id's. Onbekende namen geven nooit
   // toestemming om bij een afgerond of anders geschreven id te wissen.
   function eigenaars() {
@@ -113,7 +115,7 @@ function maakIdentiteitsmap(UPLOAD_DIR) {
     }
   }
 
-  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan, planWissen, wisGepland, eigenaars };
+  return { houdAlleenBewijs, houdAlleenSelfie, wisAllesVan, heeftNog, planWissen, wisGepland, eigenaars };
 }
 
 module.exports = { maakIdentiteitsmap };

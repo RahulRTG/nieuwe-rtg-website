@@ -3,10 +3,8 @@
    agent nodig heeft om een voorstel te maken, en alleen de handeling die de
    manager op de balie goedkeurde.
 
-   SINDS FINANCE (MARKETING.md par. 6.5): de open facturen van de zaak (op
-   codenaam, nooit de naam die er soms naast staat) en de boekingen van de
-   laatste 90 dagen OP haar eigen RTG-rekeningen LEZEN, en een door de manager
-   goedgekeurde koppeling AFBOEKEN via de bestaande afboeking van de verkoper.
+   SINDS FINANCE (MARKETING.md par. 6.5): zie ./kanalentoegang-finance.js, achter
+   deze zelfde ingang.
 
    SINDS SUPPORT (par. 6.4): de gastchats van de zaak waarin de gast het laatste
    woord heeft LEZEN (codenaam, afdeling, de laatste woorden van de gast), en
@@ -20,63 +18,23 @@
    ./kanalentoegang-post.js); een ticketreactie zet Werk OS zelf
    (bedrijf/service.js `zaakReactie`). */
 'use strict';
+const finance = require('./kanalentoegang-finance'), { dezeZaak } = finance;
 module.exports = (bronnen) => ({
   ...require('./kanalentoegang-post')(bronnen),
   ...require('./kanalentoegang-buiten')(bronnen),
-  financeStand(code, nuMs) {
-    const d = bronnen.db();
-    const data = (d && d.data) || {};
-    const z = String(code || '');
-    const open = (data.facturen || []).filter((f) => f && f.verkoper && f.verkoper.code === z && f.betaald === false)
-      .map((f) => ({ id: f.id, nummer: f.nummer, klant: (f.koper && f.koper.codenaam) || null, totaal: f.totaal, vervaldatum: f.vervaldatum || null,
-        laatsteHerinnering: (f.herinneringen || []).map((h) => String((h && h.datum) || '')).sort().pop() || null }));
-    const eigen = new Set(Object.values(data.bankRekeningen || {}).filter((m) => m && m.codenaam === 'zaak:' + z).map((m) => m.iban));
-    const sinds = (Number.isFinite(nuMs) ? nuMs : Date.now()) - 90 * 86400000;
-    const inkomend = (Array.isArray(data.bankBoekingen) ? data.bankBoekingen : [])
-      .filter((b) => b && eigen.has(b.naar) && !eigen.has(b.van) && Date.parse(b.at) >= sinds)
-      .map((b) => ({ id: b.id, at: b.at, centen: Math.round(Number(b.centen)), oms: b.oms || '' }));
-    return { open, inkomend };
-  },
-  /* SINDS DE FINANCE-OCHTEND: de afsluiting van vorige maand en wat de zaak
-     zelf nog moet betalen. Alleen lezen. */
-  afsluiting(code, nuMs) {
-    const a = bronnen.aansluiting && bronnen.aansluiting();
-    if (!a) return null;
-    const d = new Date(Number.isFinite(nuMs) ? nuMs : Date.now());
-    const vorige = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 1, 1)).toISOString().slice(0, 7);
-    return a.sluiting({ code: String(code || '') }, vorige);
-  },
-  uitgaven(code, nuMs) {
-    const d = bronnen.db();
-    return d ? require('../kern/onderneming/crediteuren')({ db: d }).crediteuren({ supplierCode: String(code || '') }, nuMs) : null;
-  },
-  /* Een goedgekeurd factuurplan boeken, duurzaam (boekVast, zoals een factuur
-     met de hand). Wacht op de kluis, dus een belofte. */
-  async factuurBoeken(code, concept) {
-    const f = bronnen.facturatie();
-    if (!f) return { error: 'de facturatie is niet beschikbaar' };
-    const p = require('../kern/facturatie/plan').uitTekst(concept);
-    if (p.error) return { error: p.error };
-    const d = bronnen.db(), z = String(code || '');
-    const zaak = ((d && d.data && d.data.suppliers) || []).find((s) => s && s.code === z);
-    const r = await f.boekVast({ soort: 'dienst', verkoperCode: z, verkoperNaam: zaak ? zaak.name : z, koper: { naam: p.plan.koper },
-      regels: [{ omschrijving: p.plan.omschrijving, aantal: p.plan.aantal, stuk: p.plan.stuk }], methode: 'factuur' }, p.plan.koper);
-    if (!r || r.error) return { error: (r && r.error) || 'de factuur is niet geboekt' };
-    return { ok: true, uitkomst: 'factuur ' + r.factuur.nummer + ' geboekt voor ' + r.factuur.koper + ': EUR ' + Number(r.factuur.totaal).toFixed(2) };
-  },
-  factuurAfboeken(code, id) {
-    const f = bronnen.facturatie();
-    if (!f) return { error: 'de facturatie is niet beschikbaar' };
-    return f.factuurBetaald(String(id || ''), String(code || ''), true);
-  },
+  ...finance(bronnen),
   gastchats(code) {
     const cg = bronnen.commGast();
     if (!cg) return [];
-    return cg.voorZaak(code).filter((l) => l.lastFrom === 'guest').slice(0, 50).map((l) => {
-      const [, lid, ...dept] = l.key.replace(/^gast:/, '').split('|');
-      const vraag = cg.berichten(code, lid, dept.join('|'), 6, 'zaak').filter((m) => m.from === 'guest').slice(-3).map((m) => m.text).join('\n');
-      return { key: l.key, codenaam: l.codename, afdeling: l.dept, vraag: vraag.slice(0, 600) };
-    });
+    const vanGast = (key) => {
+      const [, lid, ...dept] = key.replace(/^gast:/, '').split('|');
+      return cg.berichten(code, lid, dept.join('|'), 6, 'zaak').filter((m) => m.from === 'guest').slice(-3);
+    };
+    /* Alle wachtende gesprekken; de berichten zelf worden pas gelezen als iemand de vraag leest.
+       `laatste` is welk bericht het laatste was: een antwoord hoort daarbij (kern/marketing/balie-vraag.js). */
+    return cg.voorZaak(code).filter((l) => l.lastFrom === 'guest').map((l) => ({ key: l.key, codenaam: l.codename, afdeling: l.dept,
+      get vraag() { return vanGast(l.key).map((m) => String(m.text).replace(/\s*\n\s*/g, ' ')).join('\n').slice(-600); },
+      get laatste() { return (vanGast(l.key).pop() || {}).id || null; } }));
   },
   gastAntwoord(code, key, tekst, wie) {
     const cg = bronnen.commGast();
@@ -103,30 +61,39 @@ module.exports = (bronnen) => ({
         bedrag: Number.isFinite(Number(x.prijs)) ? Number(x.prijs) : null,
         dagen: Math.floor((nu - Date.parse(x.antwoordAt || x.at)) / 86400000) }));
   },
-  /* SINDS DELIVERY (par. 6.6): de lopende klussen van de zaak, zoals
-     kern/onderneming/klussen.js ze uit offerte, agenda en factuur volgt. */
+  /* SINDS DELIVERY (par. 6.6): de klussen van de zaak, zoals kern/onderneming/
+     klussen.js ze uit offerte, agenda en factuur volgt. Allemaal, en niet de 25 van
+     het scherm: een klus die daar net buiten viel, leek hier afgelopen. */
   klussen(code, nuMs) {
     const d = bronnen.db();
     if (!d) return [];
-    const k = require('../kern/onderneming/klussen')({ db: d, boekingenVanZaak: bronnen.boekingenVanZaak || (() => []) })
-      .klussen({ supplierCode: String(code || '') }, nuMs);
+    const k = require('../kern/onderneming/klussen')({ db: d, zaakVan: dezeZaak(d, code), boekingenVanZaak: bronnen.boekingenVanZaak || (() => []) })
+      .klussen(null, nuMs, true);
     return (k ? k.rijen : []).filter((r) => r.klant).map((r) => ({ id: r.offerte, klant: r.klant,
       omschrijving: r.omschrijving, stadium: r.stadium, wanneer: r.wanneer }));
   },
   /* Een zaak zonder vakgenre verkoopt en levert in Werk OS (bedrijf/zaakwerk.js):
-     kansen die in de fase offerte stilstaan, en lopende projecten. Alleen lezen. */
+     kansen die in de fase offerte stilstaan, en lopende projecten. Alleen lezen,
+     en alles: hoeveel er per keer op de balie komen bepaalt de agent, en die telt
+     wat hij liet liggen. Een grens hier zou de rest verzwijgen. */
   werkKansen(code, nuMs) {
     const b = bronnen.bedrijf && bronnen.bedrijf();
-    return b && b.zaakKansen ? b.zaakKansen(String(code || ''), nuMs).slice(0, 100) : [];
+    return b && b.zaakKansen ? b.zaakKansen(String(code || ''), nuMs) : [];
   },
   werkProjecten(code) {
     const b = bronnen.bedrijf && bronnen.bedrijf();
-    return b && b.zaakProjecten ? b.zaakProjecten(String(code || '')).slice(0, 100) : [];
+    return b && b.zaakProjecten ? b.zaakProjecten(String(code || '')) : [];
   },
+  /* Welke werkruimtes er nu voor deze zaak meelezen (kern/marketing/balie-bron.js). */
+  werkRuimtes(code) {
+    const b = bronnen.bedrijf && bronnen.bedrijf();
+    return b && b.zaakRuimtecodes ? b.zaakRuimtecodes(String(code || '')) : [];
+  },
+  /* Een ticket zonder onderwerp en zonder tekst vraagt niets; daar valt niets op te antwoorden. */
   tickets(code) {
     const b = bronnen.bedrijf && bronnen.bedrijf();
-    return (b && b.zaakTickets ? b.zaakTickets(String(code || '')) : []).slice(0, 50).map((t) => ({ key: 'ticket:' + t.id,
-      codenaam: t.melder || 'een melder', afdeling: t.onderwerp, vraag: String(t.tekst || t.onderwerp || '').slice(0, 600), prioriteit: t.prioriteit }));
+    return (b && b.zaakTickets ? b.zaakTickets(String(code || '')) : []).filter((t) => t.tekst || t.onderwerp).map((t) => ({ key: 'ticket:' + t.id,
+      werkruimte: t.werkruimte, codenaam: t.melder || 'een melder', afdeling: t.onderwerp, vraag: String(t.tekst || t.onderwerp).slice(0, 600), prioriteit: t.prioriteit }));
   },
   ticketReactie(code, key, tekst, wie) {
     const b = bronnen.bedrijf && bronnen.bedrijf();

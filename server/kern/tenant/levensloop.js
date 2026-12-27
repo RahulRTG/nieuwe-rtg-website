@@ -1,9 +1,8 @@
 /* ============================================================================
    DE LEVENSLOOP VAN EEN TENANT -- opzeggen, bewaren, vernietigen.
 
-   VIER STANDEN EN GEEN ZEVEN. In de plannen stonden er ook 'voorbereiding',
-   'proef' en 'beperkt'. Die staan hier niet, en dat is dezelfde regel als bij de
-   modus 'sovereign': een toestand die nergens iets afdwingt, leest op een scherm
+   VIER STANDEN EN GEEN ZEVEN. 'Voorbereiding', 'proef' en 'beperkt' uit de
+   plannen staan hier niet: een toestand die niets afdwingt, leest op een scherm
    als een werkend mechanisme. Wat hier staat, doet ook iets:
 
      actief      alles werkt
@@ -13,23 +12,21 @@
 
    DRIE REGELS DIE NIET TE OMZEILEN ZIJN
 
-   1. UITVOER KAN ALTIJD, ook in bewaring. Er is met opzet nergens een
+   1. UITVOER KAN ALTIJD, ook in bewaring. Er is nergens een
       voorwaarde die de export van een stand of van een betaalstatus af laat
       hangen: een klant die zijn rekening niet betaalt, verliest zijn geld en
-      niet zijn geschiedenis. Zou dat wel mogen, dan is exit-recht een gunst.
+      niet zijn geschiedenis. Anders is exit-recht een gunst.
    2. VERNIETIGEN KAN NIET VOOR DE TERMIJN EN NIET ONDER EEN BEWARINGSPLICHT.
       Beide worden hier gecontroleerd en niet op het scherm; een knop die
       grijs is, is geen grens.
    3. HET BEWIJS DRAAGT GEEN PERSOONSGEGEVENS. Een vernietigingsbewijs met
       namen erin is een kopie van precies dat wat vernietigd moest worden. Er
-      staan aantallen en checksums in, en verder de org, het moment en wie
-      tekende.
+      staan aantallen en checksums in, de org, het moment en wie tekende.
 
    BEWARING SLUIT DE TOEGANG DOOR DE SLEUTELS IN TE TREKKEN en niet door een
    vlag te zetten die elke route apart moet lezen. Een lid-token wordt tegen
-   l.token gehouden; is die weg, dan is de deur dicht -- overal tegelijk, zonder
-   dat er ergens een controle vergeten kan worden. Het beheer-token blijft wel
-   werken, want de klant moet zijn uitvoer nog kunnen ophalen.
+   l.token gehouden; is die weg, dan is de deur overal tegelijk dicht. Het
+   beheer-token blijft werken: de klant moet zijn uitvoer nog kunnen ophalen.
    ========================================================================== */
 'use strict';
 
@@ -53,7 +50,7 @@ const MAG = {
   vernietigd: []
 };
 
-module.exports = ({ db, save, schoon, register, uitgang }) => {
+module.exports = ({ db, save, schoon, register, uitgang, wisKopieen }) => {
   const opslag = require('./opslag')({ db }); // de deur naar de werkruimtes
   const nu = () => klokDatum().toISOString();
 
@@ -171,6 +168,8 @@ module.exports = ({ db, save, schoon, register, uitgang }) => {
        niet uit een eerdere export, want dan bewijst het iets over een moment
        waarop er nog geen vernietiging was. */
     const bewijs = { org: t.org, at: nu(), door, werkruimtes: [] };
+    /* Eerst de kopieen bij de zaken (../marketing/balie-wissen.js): faalt dat, dan is niets weg. */
+    if (wisKopieen) bewijs.kopieenBijZaken = wisKopieen(t.werkruimtes.slice());
     for (const code of t.werkruimtes.slice()) {
       const w = ruimte(code);
       if (!w) continue;

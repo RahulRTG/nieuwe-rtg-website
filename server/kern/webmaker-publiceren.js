@@ -4,17 +4,17 @@
    Dit staat apart van het bouwen van een ontwerp omdat het een ander soort
    besluit is. Bij een zaak zit hier de grens van de leiding omheen
    (routes/zaakweb.js); bij een lid is het zijn eigen site. */
-module.exports = ({ store, save, slug, haal, bevries, spoor }) => {
+module.exports = ({ kijk, save, slug, haal, bevries, spoor }) => {
   /* Publiceren op een gekozen moment staat in ./webmaker-plan.js, met een
      eigen veger. */
-  const planlaag = require('./webmaker-plan')({ store, save, bevries, spoor });
+  const planlaag = require('./webmaker-plan')({ kijk, save, bevries, spoor });
 
   function publiceer(key, id, adresIn, wie) {
     const d = haal(key, id);
     if (!d) return { error: 'Website niet gevonden.', status: 404 };
     const a = slug(adresIn || d.adres || d.titel);
     if (a.length < 2) return { error: 'Kies een adres van minstens twee tekens (letters, cijfers, koppelteken).', status: 400 };
-    const bezet = store().lijst.find(x => x.adres === a && x.id !== d.id);
+    const bezet = kijk().lijst.find(x => x.adres === a && x.id !== d.id);
     if (bezet) return { error: 'Dit adres is al bezet. Kies een ander.', status: 409 };
     d.adres = a; d.online = true; d.bij = new Date().toISOString();
     bevries(d);              // online gaan is ook het eerste publiceren

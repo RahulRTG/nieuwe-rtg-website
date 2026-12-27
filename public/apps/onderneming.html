@@ -163,7 +163,9 @@ function toonLeeg(){
     'een werktitel is genoeg, en alles daarna kan wijzigen.</p>'+
     '<div class="rij r10">'+
     '<label class="veld breed">Werktitel<input id="nieuwNaam" placeholder="Bijvoorbeeld: iets met ramen wassen"></label>'+
-    '</div><div class="rij r8"><button class="knop prim hoofd" id="nieuwKnop" data-hoofdactie>Begin een onderneming</button></div></div>';
+    '</div><div class="rij r8"><button class="knop prim hoofd" id="nieuwKnop" data-hoofdactie>Begin een onderneming</button>'+
+    (ONDS.length?'<button class="knop" id="nieuwTerug">Terug naar mijn onderneming</button>':'')+'</div></div>';
+  const terug=$('#nieuwTerug'); if(terug) terug.addEventListener('click',teken);
   $('#nieuwKnop').addEventListener('click',async()=>{
     const naam=$('#nieuwNaam').value.trim();
     if(!naam){meld('Geef een werktitel.');return;}
@@ -370,6 +372,12 @@ function vakOprichting(){
 
 function vakZaak(o){
   if(o.zaak) return '<div class="vak"><h2>Uw zaak</h2><p class="subtxt">Gekoppeld: <strong>'+esc(o.zaak.code)+'</strong>. Vanaf hier draait uw onderneming op de gewone zaak-apps.</p></div>';
+  /* Hij is bij deze zaak geen beheerder (meer). De woorden komen van de server
+     (kern/onderneming/zaakband.js). Een tweede zaak onder deze onderneming kan
+     niet; de knop opent daarom het begin van een nieuwe. */
+  const weg=o.zaakVervallen;
+  if(weg) return '<div class="vak"><h2>Uw zaak</h2><p class="subtxt">'+esc(weg.uitleg)+'</p><p class="subtxt r6">'+esc(weg.hoe)+'</p>'+
+    '<div class="rij r8"><button class="knop" id="andereKnop">Begin een onderneming</button></div></div>';
   /* HIER STOND EEN DOODLOPENDE POORT. Dit blok verborg de hele aanvraag zolang
      `o.kvk` leeg was, met de zin "zodra u bent ingeschreven kunt u hier uw zaak
      aanvragen" -- maar geen enkel scherm riep ooit /api/onderneming/ingeschreven
@@ -385,8 +393,9 @@ function vakZaak(o){
       '<p class="stil">Nog niet ingeschreven? Dat hoeft niet: u kunt uw zaak ook zonder aanvragen.</p>';
   const loopt=AANVRAAG&&AANVRAAG.stand&&AANVRAAG.stand!=='geen-aanvraag';
   if(loopt){
-    return '<div class="vak"><h2>Uw zaak</h2><p class="subtxt">Stand van uw aanvraag: <strong>'+esc(AANVRAAG.stand)+'</strong>. '+
-      'Een medewerker van RTG beoordeelt hem; wij kennen zelf geen toegang toe.</p>'+
+    /* `error` staat er alleen als de zaak er is en het koppelen niet lukte. */
+    return '<div class="vak"><h2>Uw zaak</h2><p class="subtxt">'+(AANVRAAG.error?esc(AANVRAAG.error)+' '+esc(AANVRAAG.uitleg||''):'Stand van uw aanvraag: <strong>'+esc(AANVRAAG.stand)+'</strong>. '+
+      'Een medewerker van RTG beoordeelt hem; wij kennen zelf geen toegang toe.')+'</p>'+
       '<div class="rij r8"><button class="knop" id="standKnop">Kijk of mijn zaak klaarstaat</button></div></div>';
   }
   return '<div class="vak"><h2>Uw zaak</h2>'+
@@ -514,7 +523,8 @@ function vakContracten(){
       (c.let?'<p class="stil r4">'+esc(c.let)+'</p>':'')+
       '<div class="rij r8">'+
       '<label class="veld half">Werkruimtecode<input id="wrCode" placeholder="W12AB"></label>'+
-      '</div><div class="rij r6"><button class="knop" id="wrKnop">Koppel werkruimte</button></div></div>';
+      '</div><div class="rij r6"><button class="knop" id="wrKnop">Koppel werkruimte</button>'+
+      (c.werkruimte?'<button class="knop" id="wrLos">Maak '+esc(c.werkruimte)+' los</button>':'')+'</div></div>';
   }
   const let2=(rij,kl)=>rij.map(x=>'<div class="bevinding '+kl+'"><div class="bk">'+esc(x.titel||'Contract')+
     (x.wederpartij?' &middot; '+esc(x.wederpartij):'')+'</div><div class="bw">'+esc(x.stand)+
@@ -624,12 +634,15 @@ function vakVoorraad(){
 function vakToegang(){
   const t=DAG&&DAG.toegang;
   if(!t||t.stand!=='bestaat') return '';
+  /* Een onderneming kan meer dan een werkruimte hebben; dan staat de code erbij,
+     anders zijn twee blokken met dezelfde kop niet uit elkaar te houden. */
+  const meerRuimtes=(t.delen||[]).filter(d=>d.soort==='werkruimte').length>1;
   const delen=(t.delen||[]).map(d=>{
     const rollen=(d.rollen||[]).filter(r=>r.aantal>0).map(r=>
       '<div class="bron"><span>'+esc(r.label)+(r.alleenLezen?' <span class="bu">(leest alleen)</span>':'')+
       (r.wat?'<br><span class="bu">'+esc(r.wat)+'</span>':'')+'</span><span>'+r.aantal+'</span></div>').join('');
     return '<p class="subtxt kopje">'+
-      (d.soort==='zaak'?'Op de zaak':'In uw werkruimte')+'</p>'+rollen+
+      (d.soort==='zaak'?'Op de zaak':'In uw werkruimte'+(meerRuimtes&&d.code?' '+esc(d.code):''))+'</p>'+rollen+
       (d.let?'<p class="stil r4">'+esc(d.let)+'</p>':'')+
       (d.verlopen?'<p class="subtxt r4">'+d.verlopen+
         ' verlopen rol(len); die geven geen toegang meer.</p>':'');
@@ -825,12 +838,18 @@ function haakKnoppen(){
     try{ await api('/api/onderneming/kas/saldo',{id:HUIDIG,bedrag:Number(bedrag)}); meld('Doorgerekend op uw saldo.'); await herlaad(); }
     catch(err){ meld(err.message); }});
   const wr=$('#wrKnop'); if(wr) wr.addEventListener('click',async()=>{
-    const code=($('#wrCode')||{}).value||'';
+    const code=(($('#wrCode')||{}).value||'').trim();
+    if(!code){meld('Vul de code van uw werkruimte in.');return;}
     try{ await api('/api/onderneming/werkruimte',{id:HUIDIG,code}); meld('Werkruimte gekoppeld.'); await herlaad(); }
     catch(err){ meld(err.message); }});
+  /* Losmaken is een eigen knop. Eerst deed een lege code dit, en meldde het scherm dat er gekoppeld was. */
+  const wl=$('#wrLos'); if(wl) wl.addEventListener('click',async()=>{
+    try{ await api('/api/onderneming/werkruimte',{id:HUIDIG,code:''}); meld('Losgemaakt.'); await herlaad(); }
+    catch(err){ meld(err.message); }});
+  const an=$('#andereKnop'); if(an) an.addEventListener('click',toonLeeg);
   const st=$('#standKnop'); if(st) st.addEventListener('click',async()=>{
     try{ const r=await api('/api/onderneming/aanvraag/stand',{id:HUIDIG});
-      meld(r.stand==='gekoppeld'?'Uw zaak staat klaar en is gekoppeld.':'Stand: '+r.stand);
+      meld(r.stand==='gekoppeld'?'Uw zaak staat klaar en is gekoppeld.':(r.error||'Stand: '+r.stand));
       await herlaad(); }
     catch(err){ meld(err.message); }});
 }

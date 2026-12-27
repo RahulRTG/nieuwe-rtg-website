@@ -8,13 +8,28 @@
    geen teams en geen post.
 
    Een koppeling geeft Support alleen leesrecht op wachtende draden en laat een
-   goedgekeurd antwoord vanaf het teamadres vertrekken. Ontkoppelen kan altijd;
-   een voorstel dat dan nog wacht, stuurt niets meer (de uitgang kijkt opnieuw). */
+   goedgekeurd antwoord vanaf het teamadres vertrekken. Ontkoppelen kan altijd.
+
+   DE KOPPELING IS EEN AANTEKENING VAN TOEN; OF ZIJ GELDT, IS VAN NU. Vertrekt de
+   eigenaar van het team, dan staat de aantekening er nog. `stand` vraagt daarom bij
+   elke lezing aan `teamNu` (opzet/kanalentoegang-post.js) of het team er nog is en
+   zijn eigenaar nu beheerder van deze zaak is. Zo niet, dan is er geen koppeling en
+   staat erbij waarom, zonder te zeggen wie er wegging. Zonder antwoord geldt zij niet.
+   Wat al op de balie lag, verbergt ./balie-bron.js. */
 'use strict';
 
-module.exports = ({ db, save }) => {
+module.exports = ({ db, save, teamNu }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/teampost', bezit: { marketingteampost: 'kaart' } });
-  const koppeling = (code) => eigen.kijk('marketingteampost')[String(code || '')] || null;
+  function stand(code) {
+    const k = eigen.kijk('marketingteampost')[String(code || '')] || null;
+    if (!k) return { koppeling: null, vervallen: null };
+    const nu = typeof teamNu === 'function' ? teamNu(code, k.teamId) : null;
+    if (nu && nu.ok === true) return { koppeling: k, vervallen: null };
+    return { koppeling: null, vervallen: 'De koppeling met het teampostvak is vervallen: ' + ((nu && nu.waarom) || 'of zij nog geldt, is nu niet na te gaan') +
+      '. Support leest die post niet meer en stuurt er geen antwoord meer uit.' };
+  }
+  /* Het team waarvan de post NU bij deze zaak hoort, of null. */
+  const team = (code) => { const { koppeling } = stand(code); return koppeling ? koppeling.teamId : null; };
   function zet(code, teamId, door) {
     const z = String(code || '');
     if (!z) return { error: 'Voor welke zaak?', status: 400 };
@@ -24,5 +39,5 @@ module.exports = ({ db, save }) => {
     save();
     return { ok: true, koppeling: alles[z] || null };
   }
-  return { koppeling, zet };
+  return { stand, team, zet };
 };

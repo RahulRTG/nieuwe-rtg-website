@@ -152,9 +152,18 @@ module.exports = function maakEigen({ db, domein, bezit }) {
     return waarde;
   }
 
+  /* RIJEN UIT EEN EIGEN LIJST HALEN, voor "verwijder mijn gegevens" (kern/vergeten/). Welke
+     rij van het lid is, zegt de eigenaar. Een lijst die er niet is ontstaat hier niet, en een
+     lege rij houdt het wissen niet tegen. */
+  function ruim(naam, vanHem) {
+    const rijen = kijk(naam), over = rijen.filter((r) => !r || !vanHem(r));
+    if (over.length < rijen.length) zetBak(naam, over);
+    return rijen.length - over.length;
+  }
+
   // Aanwezigheid is geen vormgoedkeuring; kijk() blijft die controleren.
   function bestaat(naam) { eis(naam); return Object.prototype.hasOwnProperty.call(db.data, naam); }
-  return { bak, kijk, bestaat, zetBak, bezit, domein };
+  return { bak, kijk, bestaat, zetBak, ruim, bezit, domein };
 };
 
 module.exports.LEEG = LEEG;

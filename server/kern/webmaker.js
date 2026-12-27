@@ -17,30 +17,27 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
   const PER_LID = 12;         // hoeveel sites een lid mag hebben
   const TOTAAL = 20000;       // harde bovengrens op de opslag
 
-  function store() {
-    if (!db.data.ledenSites || !Array.isArray(db.data.ledenSites.lijst)) db.data.ledenSites = { lijst: [] };
-    if (!db.data.ledenSites.fotos || typeof db.data.ledenSites.fotos !== 'object') db.data.ledenSites.fotos = {};
-    return db.data.ledenSites;
-  }
+  // lezen (kijk) en schrijven (store) zijn twee deuren: ./webmaker-opslag.js
+  const { store, kijk } = require('./webmaker-opslag')({ db });
   /* De fotobibliotheek staat in ./webmaker-fotos.js: die kant raakt de
      mediastore (een foto die eraf valt of wordt weggehaald, moet ook van
      schijf) en dat is een ander soort werk dan het bouwen van een pagina. */
-  const fotolaag = require('./webmaker-fotos')({ store, save, media });
+  const fotolaag = require('./webmaker-fotos')({ store, kijk, save, media });
   const { fotos, fotoBewaar, fotoWeg, fotoHerhaling } = fotolaag;
   // meerdere pagina's per site: schoonmaak in ./webmaker-paginas.js
   const paginalaag = require('./webmaker-paginas')({ scho, schoonBlok, crypto, slug });
   /* De versiegeschiedenis staat in ./webmaker-versies.js: bij elke bewaring
      gaat de vorige stand daarheen, zodat de AI-knop en "opnieuw genereren"
      een weg terug hebben. */
-  const versielaag = require('./webmaker-versies')({ store, save, scho });
+  const versielaag = require('./webmaker-versies')({ store, kijk, save, scho });
   // wie deed wat, wanneer (./webmaker-spoor.js) -- het verslag onder de goedkeuringsflow
-  const spoor = require('./webmaker-spoor')({ store, save, scho });
+  const spoor = require('./webmaker-spoor')({ store, kijk, save, scho });
   /* Cijfers over een site (./webmaker-meting.js): tellingen van gebeurtenissen,
      nooit van mensen. */
-  const meting = require('./webmaker-meting')({ store, save });
+  const meting = require('./webmaker-meting')({ store, kijk, save });
   /* Een eigen adres buiten het RTG-web (./webdomein.js). Staat standaard uit;
      de boardroom-schakelaar zit op de functie 'dom-eigendomein'. */
-  const domeinlaag = require('./webdomein')({ store, save, scho, spoor });
+  const domeinlaag = require('./webdomein')({ kijk, save, scho, spoor });
   /* Hoe een bewaard ontwerp eruitziet -- en vooral: WAT EEN BEWARING OVERLEEFT.
      Dat laatste is drie keer misgegaan (de bevroren stand, het geplande moment
      en het gekoppelde domein verdwenen elk stilletjes bij de eerstvolgende
@@ -65,8 +62,8 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
     return { titel: o.titel, thema: o.thema, accent: o.accent, kleuren: o.kleuren || null, blokken: o.blokken || [], paginas: o.paginas || [], volgorde: o.volgorde || null, adres: d.adres, eigenaar: d.eigenaar, zaakCode: d.zaakCode || '' };
   };
 
-  function mijn(key) { return store().lijst.filter(d => d.eigenaar === key).map(kort); }
-  function haal(key, id) { const d = store().lijst.find(x => x.id === scho(id, 20) && x.eigenaar === key); return d || null; }
+  function mijn(key) { return kijk().lijst.filter(d => d.eigenaar === key).map(kort); }
+  function haal(key, id) { const d = kijk().lijst.find(x => x.id === scho(id, 20) && x.eigenaar === key); return d || null; }
 
   /* opts.zaakCode wordt alleen door de zaak-route meegegeven (na supplierAuth):
      dat een site bij een bedrijf hoort is een feit uit de inlog, geen veld dat
@@ -111,10 +108,12 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
   }
 
   function verwijder(key, id) {
-    const s = store();
-    const weg = s.lijst.find(x => x.id === scho(id, 20) && x.eigenaar === key);
-    s.lijst = s.lijst.filter(x => !(x.id === scho(id, 20) && x.eigenaar === key));
-    if (weg) { versielaag.wis(weg.id); spoor.wis(weg.id); meting.wis(weg.id); vindbaar.wis(weg.id); }   // een site die weg is, laat niets achter
+    const weg = haal(key, id);
+    if (weg) {
+      const s = store();
+      s.lijst = s.lijst.filter(x => !(x.id === weg.id && x.eigenaar === key));
+      versielaag.wis(weg.id); spoor.wis(weg.id); meting.wis(weg.id); vindbaar.wis(weg.id);   // een site die weg is, laat niets achter
+    }
     save();
     return { ok: true };
   }
@@ -136,13 +135,13 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
      publiceren, een moment plannen, uit de lucht halen, en het spoor daarvan --
      staat in ./webmaker-publiceren.js. Dat is een ander soort werk dan het
      bouwen van een ontwerp, en het is de kant waar de leiding over gaat. */
-  const pub = require('./webmaker-publiceren')({ store, save, slug, haal, bevries, spoor });
+  const pub = require('./webmaker-publiceren')({ kijk, save, slug, haal, bevries, spoor });
 
   /* De browser-kant (gids, openen, zoeken) staat in ./webmaker-blader.js:
      bekijken is ander werk dan bouwen. */
   // beschrijving, trefwoorden, zoektellingen (MARKETING.md par. 3.5)
-  const vindbaar = require('./webmaker-vindbaar')({ store });
-  const blader = require('./webmaker-blader')({ store, save, slug, publiek, rijp: d => pub.rijp(d), meting, vindbaar });
+  const vindbaar = require('./webmaker-vindbaar')({ store, kijk });
+  const blader = require('./webmaker-blader')({ kijk, save, slug, publiek, rijp: d => pub.rijp(d), meting, vindbaar });
 
   /* haal() geeft met opzet de LEVENDE regel terug (publiceer, herstel en
      zetLive schrijven erin), dus de afgeleide "wacht"-vlag hangen we er niet

@@ -126,8 +126,8 @@ waarom hij een eigen ingang heeft en geen afgeslankte versie van ingang 1.
 
 **Wat er vandaag van staat.** Ingang 2 bestaat volledig
 (`kern/onderneming/`, van "ik denk erover na" tot aanvraag). Ingang 1 bestaat
-half: `ondernemingKoppel()` neemt een bestaande zaak over, met bewijs. Ingang 3
-en 4 bestaan niet.
+half: `ondernemingKoppel()` neemt een bestaande zaak over, met bewijs, en leest
+haar zolang de eigenaar er beheerder is. Ingang 3 en 4 bestaan niet.
 
 ---
 
@@ -180,6 +180,14 @@ te kennen** — dat is wet 3.
 De huidige `supplier` verdwijnt niet: hij wordt de **Operating Unit**. Dat is
 dezelfde beweging die `ondernemingKoppel()` al maakt — de onderneming *wijst de
 zaak aan* in plaats van hem over te schrijven — alleen dan een niveau hoger.
+
+**Die aanwijzing telt zolang de eigenaar van de entiteit beheerder van die zaak is.**
+Wordt hij daar weggehaald, dan blijft de aantekening op zijn vestiging staan met de
+reden erbij, maar telt de zaak nergens meer mee: niet in de boom, de tellingen, de
+gereedheid of het bedrijfsprofiel, en niet als werkgever van wie de zaak daarna
+aanneemt. De beheerder van nu kan haar aan zijn eigen vestiging hangen. Een
+dienstverband dat er al was, blijft. Er is één plek die dit beslist
+(`server/kern/concern/vestigingzaak.js`, sinds 22 december 2026).
 
 ---
 
@@ -612,7 +620,10 @@ Bewaakt door `test/concern.test.js` (14 toetsen, 8 mutaties),
 veertien deuren probeert). De routes staan in `routes/concern.js` met
 `concern/mensen.js`, `concern/verandering.js` en `concern/voorstel.js`. Het
 scherm is `/apps/concern.html`, bereikbaar vanuit **Onderneming** — geen eigen
-tegel, want dat is PLATFORM.md §0.
+tegel, want dat is PLATFORM.md §0. Sinds 22 december 2026 wijst de eigenaar daar
+ook aan welke onderneming en welke zaak achter een entiteit zitten
+(`public/apps/concern-onderneming.js`); de routes daarvoor bestonden al, maar
+geen scherm riep ze aan.
 
 **Over stap 9.** De extractie is patroonwerk en geen slimmigheid: een
 KvK-nummer is acht cijfers, een rechtsvorm een woord uit een gesloten lijst. Dat

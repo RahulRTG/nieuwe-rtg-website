@@ -11,7 +11,7 @@
 
 const RV = require('./rechtsvorm');
 
-module.exports = ({ bak, vanZaak, findSupplier, crypto, scho, save, nu, ondernemingBeeld, ondernemingNaam, aanmeldingen }) => {
+module.exports = ({ bak, band, findSupplier, crypto, scho, save, nu, ondernemingBeeld, ondernemingNaam, aanmeldingen }) => {
 
   /* ---- aanmaken: de onderneming bestaat vanaf "misschien" ----
      Rechtsvorm mag leeg blijven. "Ik weet nog niet wat ik word" is een echte
@@ -65,6 +65,16 @@ module.exports = ({ bak, vanZaak, findSupplier, crypto, scho, save, nu, ondernem
     return (a && a.gezaakt && a.gezaakt.code) || null;
   }
 
+  /* Een vervallen koppeling eraf. Het plan, het bestuur en de rechtsvorm blijven
+     van de eigenaar; het kassaldo was dat van de zaak en gaat weg. `zaakEerder`
+     staat er alleen om hem te kunnen zeggen wat er is gebeurd. */
+  function maakLos(x) {
+    x.zaakEerder = x.supplierCode;
+    x.supplierCode = null;
+    delete x.gekoppeld;
+    delete x.kasSaldo;
+  }
+
   /* ---- de naad dicht: de onderneming wijst de bestaande zaak aan ----
      Idempotent voor dezelfde zaak. Een zaak hoort bij precies één onderneming;
      twee ondernemingen op dezelfde zaak zou de tweede waarheid terugzetten die
@@ -88,14 +98,20 @@ module.exports = ({ bak, vanZaak, findSupplier, crypto, scho, save, nu, ondernem
           al bestond voordat de onderneming werd aangemaakt.
 
      Geen bewijs betekent 403 en niet 404: hier verklapt een eerlijke weigering
-     niets: dat de zaak bestaat, wist de aanvrager al -- hij typte de code. */
+     niets: dat de zaak bestaat, wist de aanvrager al -- hij typte de code. Of de
+     plek bezet is, hoort hij pas NA het bewijs; andersom las iedere
+     buitenstaander aan de foutmelding af welke zaak al een onderneming heeft.
+
+     EEN VERBROKEN BAND HOUDT DE PLEK NIET BEZET (./zaakband.js). De beheerder van
+     nu koppelt gewoon, en de oude koppeling gaat er dan ook echt af: kwam de
+     vorige later terug als beheerder, dan had de zaak er anders twee. Wie nu
+     geen beheerder is verdringt niemand, ook niet met een eigen aanvraag. */
   function ondernemingKoppel(o, code, bewijs) {
     const s = findSupplier(code);
     if (!s) return { status: 404, error: 'Deze zaak bestaat niet.' };
-    if (o.supplierCode === s.code) return { ok: true, onderneming: ondernemingBeeld(o) };
-    if (o.supplierCode) return { status: 409, error: 'Deze onderneming is al aan een zaak gekoppeld.' };
-    const bezet = vanZaak(s.code);
-    if (bezet) return { status: 409, error: 'Deze zaak hoort al bij een andere onderneming.' };
+    const huidig = band.zaakVan(o);
+    if (o.supplierCode === s.code) return huidig ? { ok: true, onderneming: ondernemingBeeld(o) } : band.weigering(o);
+    if (huidig) return { status: 409, error: 'Deze onderneming is al aan een zaak gekoppeld.' };
 
     const uitAanvraag = zaakVanAanvraag(o) === s.code;
     const alsBeheerder = typeof bewijs === 'function' ? bewijs(s.code) === true : false;
@@ -104,7 +120,25 @@ module.exports = ({ bak, vanZaak, findSupplier, crypto, scho, save, nu, ondernem
         error: 'Deze zaak is niet van u.',
         uitleg: 'Koppelen kan met een zaak die RTG uit uw eigen aanvraag heeft gemaakt, of met een zaak waar u als beheerder in het personeelsregister staat. Anders zou iedereen die een code kent de boekhouding van een ander kunnen openen.' };
     }
+
+    const vorige = bak().filter(x => x !== o && x.supplierCode === s.code);
+    /* Eerst of hij er NU over gaat: de raad hieronder kan alleen een beheerder opvolgen. */
+    if (vorige.length && !band.beheert(s.code, o.eigenaar)) {
+      return { status: 403, error: 'U staat met dit account niet (meer) als beheerder bij ' + s.name + '.',
+        uitleg: 'Deze zaak is intussen aan een andere onderneming gekoppeld. Alleen wie er nu beheerder is, kan haar opnieuw koppelen.' };
+    }
+    const bezet = vorige.find(x => band.zaakVan(x));
+    if (bezet) {
+      // de weg staat in `error`: een scherm toont lang niet altijd ook `uitleg`
+      return { status: 409, uitleg: 'Een zaak hoort bij precies een onderneming.',
+        error: bezet.eigenaar === o.eigenaar
+          ? 'U hebt deze zaak al aan een andere onderneming op uw naam gekoppeld.'
+          : 'Een andere beheerder heeft deze zaak al aan een onderneming gekoppeld. Hoort die persoon daar niet meer, haal hem of haar dan in de zaak-app weg als beheerder. De koppeling vervalt dan vanzelf.' };
+    }
+    vorige.forEach(maakLos);
+    if (o.supplierCode) maakLos(o);
     o.supplierCode = s.code;
+    delete o.zaakEerder;
     /* De lokale naam gaat WEG en wordt niet gekopieerd: vanaf nu is de zaak
        de waarheid over hoe dit bedrijf heet. Zie de kop. */
     delete o.naam;

@@ -74,10 +74,27 @@ test('een concept blijft staan tot het verstuurd wordt, en is dan weg uit de lad
   const v = await post('/api/member/rtmail/concept/verstuur', { id: c.concept.id }, aTok);
   assert.ok(v.ok);
   assert.equal(v.bericht.onderwerp, 'Eerste');
+  assert.equal(v.bericht.id, c.concept.id, 'het bericht houdt het nummer van zijn concept');
   assert.equal((await post('/api/member/rtmail/concepten', {}, aTok)).concepten.length, 0, 'de lade is leeg');
   // en het bericht ligt bij B
   const inbox = await post('/api/member/rtmail/vak', {}, bTok);
   assert.ok(inbox.berichten.some(m => m.onderwerp === 'Eerste'), 'B heeft het');
+});
+
+/* `was` is wat het scherm het laatst zag. Zo gaat een tekst die nog meekomt als iemand de
+   bladzijde verlaat, nooit over die van een ander heen. */
+test('met `was` erbij wordt een concept alleen bewaard als er nog staat wat u zag', async () => {
+  const c = (await post('/api/member/rtmail/concept/bewaar', { naar: bAdres, onderwerp: 'Samen', tekst: 'een' }, aTok)).concept;
+  const zet = async (b) => { const r = await api('/api/member/rtmail/concept/bewaar', { id: c.id, ...b }, aTok); return [r.status, (await r.json()).error || 'bewaard']; };
+  const staat = async () => { const x = (await post('/api/member/rtmail/concepten', {}, aTok)).concepten.find((y) => y.id === c.id); return [x.onderwerp, x.tekst]; };
+  assert.deepEqual(await zet({ tekst: 'twee', was: c }), [200, 'bewaard']);
+  assert.deepEqual(await zet({ tekst: 'twee', was: c }), [200, 'bewaard'], 'hetzelfde nog eens: het staat er al');
+  await zet({ tekst: 'van een ander' });
+  const nee = await zet({ onderwerp: 'Anders', tekst: 'drie', was: { ...c, tekst: 'twee' } });
+  assert.equal(nee[0], 409);
+  assert.match(nee[1], /intussen op een andere plek gewijzigd/);
+  assert.deepEqual(await staat(), ['Samen', 'van een ander'], 'er is niets half bewaard');
+  await post('/api/member/rtmail/concept/weg', { id: c.id }, aTok);
 });
 
 test('een concept zonder ontvanger wordt niet verstuurd', async () => {
@@ -135,6 +152,21 @@ test('een gepland concept dat aan de beurt is, gaat de deur uit zodra iemand kij
     'het concept is losgemaakt');
   const bij_b = await post('/api/member/rtmail/vak', {}, bTok);
   assert.ok(bij_b.berichten.some(m => m.onderwerp === 'Bijna'), 'B heeft hem nu wel');
+});
+
+/* Twee schermen openen de lijst tegelijk, elk op een eigen server (met twee echte servers:
+   test/rtmail-concept.pg.test.js). Wat de een pakte laat de ander liggen, maar niet voor altijd:
+   viel de eerste weg voordat het verstuurd was, dan gaat het bij een volgende kijker alsnog. */
+test('wat een ander net pakte om te versturen blijft liggen, en mag na een minuut opnieuw', async () => {
+  const geleden = (ms) => new Date(Date.now() - ms).toISOString(), adres = 'kikunoi@partner.rtg';
+  const rij = (id, plan, bus) => ({ id, bus: bus || 'kikunoi', van: adres, naar: 'hoshi@partner.rtg', at: geleden(9000), plan });
+  const db = { data: { rtmailSchrijf: { vakken: {}, concepten: [rij('nu', geleden(5000)), rij('straks', geleden(-60000)), rij('los', null), rij('vreemd', geleden(5000), 'hoshi')] } } };
+  const lade = require('../server/kern/rtmail-schrijf')({ db, save() {}, crypto: require('crypto'), rtmail: {}, bewerkCollectie: (naam, werk) => werk(db.data[naam]) });
+  assert.deepEqual(await lade.pak(adres), ['nu'], 'alleen wat van dit postvak is en aan de beurt');
+  assert.deepEqual(await lade.pak(adres), [], 'een ander is ermee bezig');
+  assert.deepEqual(lade.losMaken(adres, 'zaak', []), [], 'en dan gaat er hier niets weg');
+  db.data.rtmailSchrijf.concepten[0].gepakt = geleden(61000);
+  assert.deepEqual(await lade.pak(adres), ['nu']);
 });
 
 test('een regel draait bij de BEZORGING, niet in de app', async () => {

@@ -47,5 +47,11 @@ module.exports = function maakOpslag({ db, crypto }) {
     const r = eigen.kijk('neigingen');
     return r.perActor && Array.isArray(r.perActor[a]) ? r.perActor[a] : [];
   };
-  return { bak, actor, schoon, lijstVan, leesLijst };
+  /* Voor "verwijder mijn gegevens" (kern/vergeten/eigenladen.js). De rij ligt onder een
+     afgeleide van de sleutel; wie op de sleutel zelf zoekt, vindt haar dus niet. */
+  function vergeet(key) {
+    const r = eigen.kijk('neigingen');
+    for (const tak of ['perActor', 'gesteldPerActor']) if (r[tak]) delete r[tak][actor(key)];
+  }
+  return { bak, actor, schoon, lijstVan, leesLijst, vergeet };
 };

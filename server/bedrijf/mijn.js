@@ -32,13 +32,13 @@
 'use strict';
 
 module.exports = (sctx) => {
-  const { app, save, nu, rid, W, kern, sleutels } = sctx;
+  const { app, save, nu, rid, W, werkruimtesKijk, kern, sleutels } = sctx;
   const { auth, accounts, eigenaar, crypto } = kern;
   const PRODUCTIE = String(process.env.NODE_ENV || '') === 'production';
   const authEenmaal = (req, res, next) => req.session ? next() : auth(req, res, next);
 
   // de werkruimte van de eigenaar: gevonden op een vlag, niet op een naam
-  const eigenaarsRuimte = () => Object.values(W()).find(w => w.eigenaarsRuimte) || null;
+  const eigenaarsRuimte = () => Object.values(werkruimtesKijk()).find(w => w.eigenaarsRuimte) || null;
 
   function lidVoor(w, key) {
     return Object.values(w.leden || {}).find(l => l.rtgKey === key && l.status === 'actief') || null;
@@ -64,7 +64,7 @@ module.exports = (sctx) => {
     if (baas && !PRODUCTIE) {
       let w = eigenaarsRuimte();
       if (!w) {
-        const code = (() => { let c; do { c = 'W' + crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 5); } while (W()[c]); return c; })();
+        const code = (() => { let c; do { c = 'W' + crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 5); } while (werkruimtesKijk()[c]); return c; })();
         w = { code, naam: 'Rahul Travel Group', land: 'NL', valuta: 'EUR', taal: 'nl',
           moeder: null, kvk: null, btwNummer: null, eigenaarsRuimte: true,
           leden: {}, journaal: [], at: nu() };
@@ -84,7 +84,7 @@ module.exports = (sctx) => {
     }
 
     const { tenantVoor, tenantOpen } = require('./productie-identiteit');
-    const mijne = Object.values(W()).map(w => {
+    const mijne = Object.values(werkruimtesKijk()).map(w => {
       const l = lidVoor(w, key);
       if (!l) return null;
       if (PRODUCTIE && !tenantOpen(tenantVoor(kern.db.data, w.code))) return null;

@@ -1,0 +1,53 @@
+/* Vergeten, deelbestand "betaalsporen": DE TECHNIEK VAN HET BETALEN, gevraagd door ./eigen.js.
+
+   Twee laden waar dit lid in staat zonder dat ze op zijn sleutel liggen. De boekhouding zelf
+   (paySaldi, payBoekingen) hoort hier niet bij: dat is het grootboek van RTG Pay, met een
+   eigen bewaarplicht. test/vergeten.test.js zegt waar die grens ligt.
+
+   ZOEKEN GAAT OP DE HELE SLEUTEL EN DE HELE CODENAAM (../../lib/heelnaam.js). user-7 staat
+   ook in user-70, en "Amberen Vos" in "Amberen Vos 1A2B". Zo'n ander verloor hier zijn regel,
+   en juist die regel houdt een herhaalde betaling tegen. */
+'use strict';
+const doorgang = require('./doorgang');
+const heelnaam = require('../../lib/heelnaam');
+
+module.exports = ({ db }) => {
+  const tak = doorgang(db);
+  /* DE IDEMPOTENTIESLEUTELS VAN BETALEN. betaalIdem is geen tak op de sleutel van het lid maar
+     een ring van antwoorden op een idem-sleutel, en in zo'n bewaard antwoord staat de codenaam.
+     Het is techniek zonder andere grond dan "een herhaalde opdracht landt niet dubbel", dus hij
+     gaat mee. */
+  function wisRing(sleutel, naam) {
+    const ring = tak('betaalIdem');
+    if (!ring || typeof ring !== 'object') return;
+    for (const k of Object.keys(ring)) {
+      if (k === '_keys') continue;
+      const regel = [k, ring[k]];
+      if (sleutel.keerIn(regel) || naam.keerIn(regel)) delete ring[k];
+    }
+    if (Array.isArray(ring._keys)) ring._keys = ring._keys.filter((k) => Object.hasOwn(ring, k));
+  }
+
+  /* DE BETAALWAARHEID (MONEY-012) houdt, net als paySaldi en payBoekingen, zijn CODENAAM: het
+     is het bewijs dat er geld binnenkwam, met dezelfde bewaarplicht. De SLEUTEL gaat eruit: uit
+     de eigenaar, de context en de herhalingssleutel daarin. Een betaling die nog openstond
+     wikkelt dan niet meer af en gaat naar een mens. */
+  function wisWaarheid(key, sleutel) {
+    const bw = tak('betaalWaarheid');
+    if (!bw || typeof bw !== 'object') return;
+    for (const r of Object.values(bw)) {
+      if (!r) continue;
+      const [soort, ...rest] = String(r.actor || '').split(':');
+      const eigen = rest.join(':') === key, c = r.context;
+      if (eigen) r.actor = soort + ':vergeten';
+      if (c && (eigen || c.key === key)) { delete c.key; delete c.userId; }
+      if (c && sleutel.noemt(c.idem)) delete c.idem;
+    }
+  }
+
+  return function wisBetaalsporen(key, codenaam) {
+    const sleutel = heelnaam(key);
+    wisRing(sleutel, heelnaam(codenaam));
+    wisWaarheid(key, sleutel);
+  };
+};

@@ -11,7 +11,7 @@
 'use strict';
 
 module.exports = (ctx) => {
-  const { entiteitVind, vestigingAlleVanEntiteit, tijdOpDatumVan, tijdVandaag,
+  const { entiteitVind, vestigingAlleVanEntiteit, vestigingZaken, tijdOpDatumVan, tijdVandaag,
     tijdVerlooptBinnen } = ctx;
 
   /* ---- WIE MAG DIT TEKENEN ----
@@ -68,7 +68,7 @@ module.exports = (ctx) => {
       const vest = ent ? vestigingAlleVanEntiteit(ent.id).filter(v => !v.gesloten) : [];
       return { feit: f, entiteit: f.entiteit,
         raakt: { vestigingen: vest.map(v => ({ id: v.id, naam: v.naam })),
-          zaken: vest.flatMap(v => v.units || []) } };
+          zaken: vest.flatMap(v => vestigingZaken(v)) } };
     });
   }
 

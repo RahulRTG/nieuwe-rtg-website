@@ -25,6 +25,7 @@
    alsnog op, maar dan zonder tijdstip -- en op deze vier families geldt dat als
    een defect. Zie de kop van ./gebeurtenis-lezen.js. */
 const { werkVeld } = require('./gebeurtenis');
+const KETEN = require('./zaakketen');
 
 const PRIO = {
   kritiek: { reactieMin: 15, oplosMin: 240 },
@@ -33,6 +34,12 @@ const PRIO = {
   laag: { reactieMin: 1440, oplosMin: 10080 }
 };
 const MIN_ANTWOORDEN = 5;
+const RANG = ['kritiek', 'hoog', 'normaal', 'laag'];
+/* Een prioriteit die wij niet kennen (een oude mailbrug, een inlezing) rekent als
+   normaal: een ticket zonder norm mag het hele scherm niet laten omvallen. */
+const prioVan = (t) => (t && Object.hasOwn(PRIO, t.prioriteit) ? t.prioriteit : 'normaal');
+/* En een nieuw ticket krijgt er een die een norm heeft, ook uit de mail (./postbrug.js). */
+const prioFout = (p) => (Object.hasOwn(PRIO, p) ? null : 'Kies een prioriteit: ' + Object.keys(PRIO).join(', ') + '.');
 
 module.exports = (sctx) => {
   const { app, save, schoon, nu, rid, werkPoort, log, eigenVeld } = sctx;
@@ -44,7 +51,7 @@ module.exports = (sctx) => {
   /* De stand van de SLA: twee klokken, allebei met hun norm ernaast. Wat te
      laat was blijft te laat, ook als het ticket later netjes wordt opgelost. */
   function sla(t) {
-    const n = PRIO[t.prioriteit];
+    const n = PRIO[prioVan(t)];
     const reactie = t.eersteReactieAt ? minuten(t.at, t.eersteReactieAt) : minuten(t.at, null);
     const oplos = t.geslotenAt ? minuten(t.at, t.geslotenAt) : minuten(t.at, null);
     return {
@@ -63,7 +70,8 @@ module.exports = (sctx) => {
     const onderwerp = schoon(req.body.onderwerp, 120);
     if (!onderwerp) return res.status(400).json({ error: 'Waar gaat de melding over?' });
     const prioriteit = String(req.body.prioriteit || 'normaal');
-    if (!PRIO[prioriteit]) return res.status(400).json({ error: 'Kies een prioriteit: ' + Object.keys(PRIO).join(', ') + '.' });
+    const nee = prioFout(prioriteit);
+    if (nee) return res.status(400).json({ error: nee });
     const t = { id: rid(5), onderwerp, prioriteit,
       tekst: schoon(req.body.tekst, 4000) || null,
       klantId: schoon(req.body.klantId, 20) || null,
@@ -115,26 +123,37 @@ module.exports = (sctx) => {
   }, 'werkruimte');
 
   /* DE SUPPORT-AFDELING VAN EEN ZAAK (kern/marketing/support.js) leest de open
-     tickets van de werkruimte onder de zaakcode (dezelfde sleutel als
-     kern/onderneming/toegang.js) waarop nog geen mens reageerde, en zet een
-     door de manager goedgekeurd antwoord erbij. Hier en niet in die laag:
-     tickets schrijft alleen Werk OS. Het telt als menselijke reactie -- een
-     mens keurde precies deze tekst goed -- en draagt zijn naam. */
-  const zaakRuimte = (code) => eigenVeld(sctx.W(), String(code || '')) || null;
+     tickets van de werkruimtes die voor deze zaak werken waarop nog geen mens
+     reageerde, en zet een door de manager goedgekeurd antwoord erbij. Hier en
+     niet in die laag: tickets schrijft alleen Werk OS. Het telt als menselijke
+     reactie -- een mens keurde precies deze tekst goed -- en draagt zijn naam.
+
+     WELKE werkruimtes dat zijn, zegt ./zaakketen.js: de keten werkruimte ->
+     entiteit -> onderneming -> zaak, bevoegd op dit moment en met zoveel woorden
+     aangezet. De sleutel van een ticket draagt zijn werkruimte mee, en bij het
+     antwoorden wordt de keten OPNIEUW gelopen: een sleutel uit het lichaam is
+     geen bewijs. Het dringendste eerst en daarbinnen het oudste: de afdeling
+     maakt er per keer een vast aantal, en dan hoort kritiek niet achteraan. */
+  const zaakRuimtes = (code) => KETEN.ruimtesVanZaak(sctx.werkruimtesKijk(), code, KETEN.zoekers(sctx.kern, sctx.db));
   function zaakTickets(code) {
-    const w = zaakRuimte(code);
-    return Object.values((w && w.tickets) || {}).filter((t) => t.status !== 'gesloten' && !t.eersteReactieAt)
-      .map((t) => ({ id: t.id, onderwerp: t.onderwerp, tekst: t.tekst, melder: t.melder, prioriteit: t.prioriteit }));
+    return zaakRuimtes(code).flatMap((w) => Object.values(w.tickets || {})
+      .filter((t) => t && t.status !== 'gesloten' && !t.eersteReactieAt)
+      .map((t) => ({ id: KETEN.sleutel(w, t.id), werkruimte: w.code, onderwerp: t.onderwerp || t.titel || null, tekst: t.tekst || null,
+        melder: t.melder || null, prioriteit: prioVan(t), at: t.at })))
+      .sort((a, b) => RANG.indexOf(a.prioriteit) - RANG.indexOf(b.prioriteit) || String(a.at).localeCompare(String(b.at)));
   }
   function zaakReactie(code, id, tekst, door) {
-    const t = eigenVeld(T(zaakRuimte(code) || {}), String(id || ''));
+    const waar = KETEN.ontleed(id);
+    const w = waar ? zaakRuimtes(code).find((x) => x.code === waar.werkruimte) : null;
+    const t = w ? eigenVeld(w.tickets || {}, waar.id) : null;
     if (!t) return { error: 'dit ticket hoort niet (meer) bij de werkruimte van de zaak' };
     if (t.status === 'gesloten' || t.eersteReactieAt) return { error: 'dit ticket is intussen beantwoord of gesloten; er is niets toegevoegd' };
-    t.reacties.push({ id: rid(3), tekst: schoon(tekst, 4000), automatisch: false, door: schoon(door, 60) || 'de leiding', at: nu() });
+    (t.reacties = t.reacties || []).push({ id: rid(3), tekst: schoon(tekst, 4000), automatisch: false, door: schoon(door, 60) || 'de leiding', at: nu() });
     t.eersteReactieAt = nu();
+    const klok = sla(t);
     save();
-    return { ok: true, sla: sla(t) };
+    return { ok: true, sla: klok };
   }
 
-  return { PRIO, sla, MIN_ANTWOORDEN, TICKETS: T, STORINGEN: S, minuten, zaakTickets, zaakReactie };
+  return { PRIO, sla, MIN_ANTWOORDEN, TICKETS: T, STORINGEN: S, minuten, prioFout, zaakTickets, zaakReactie };
 };

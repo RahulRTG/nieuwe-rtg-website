@@ -56,11 +56,9 @@ function debiteurenOpvolging(d) {
   };
 }
 
-module.exports = ({ db }) => {
+module.exports = ({ db, zaakVan }) => {
 
   const alle = () => (Array.isArray(db.data.facturen) ? db.data.facturen : []);
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
 
   /* Wat deze zaak heeft verstuurd en nog niet binnen is. Zie de kop voor de
      lezing van `betaald`. */

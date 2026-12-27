@@ -2,15 +2,15 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-27",
   "gemeten": {
-    "bestanden": 3460,
-    "domeinenTotaal": 823,
-    "koopbareVormen": 645,
+    "bestanden": 3561,
+    "domeinenTotaal": 846,
+    "koopbareVormen": 646,
     "koopbareDomeinen": 138,
     "envelopDrempel": 9,
-    "envelop": 38,
-    "veldenDomeineigen": 825,
-    "veldenNietEnvelop": 1111,
-    "gelijkendeVormparen": 20,
+    "envelop": 37,
+    "veldenDomeineigen": 830,
+    "veldenNietEnvelop": 1117,
+    "gelijkendeVormparen": 21,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
     "werkwoordCombinaties": 43,
@@ -50,7 +50,6 @@
     "reden",
     "ref",
     "regels",
-    "sleutel",
     "soort",
     "stand",
     "status",
@@ -66,12 +65,12 @@
   ],
   "perWerkwoord": {
     "toon": 99,
-    "prijs": 45,
-    "beschikbaarheid": 58,
-    "reserveer": 37,
+    "prijs": 46,
+    "beschikbaarheid": 59,
+    "reserveer": 38,
     "bevestig": 65,
-    "lever": 27,
-    "annuleer": 39,
+    "lever": 28,
+    "annuleer": 40,
     "retour": 10
   },
   "overalAanwezig": [],
@@ -218,6 +217,29 @@
       "telt": 7
     },
     {
+      "domein": "kern/marketing",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "campagneLijst",
+        "prijs": "opsomming",
+        "beschikbaarheid": "aiVrij",
+        "reserveer": "onthoud",
+        "bevestig": "boekVan",
+        "lever": "verstuurd",
+        "annuleer": "vervallen"
+      },
+      "telt": 7
+    },
+    {
       "domein": "kern/rtfos",
       "heeft": {
         "toon": true,
@@ -278,7 +300,7 @@
       "bewijs": {
         "toon": "beeld",
         "prijs": "prijs",
-        "beschikbaarheid": "open",
+        "beschikbaarheid": "accountOpen",
         "reserveer": "onthoud",
         "bevestig": "boek",
         "annuleer": "intrek"
@@ -370,6 +392,28 @@
         "bevestig": "accepteerBinnen",
         "lever": "uitnodigingBulkVerstuur",
         "annuleer": "intrekken"
+      },
+      "telt": 6
+    },
+    {
+      "domein": "kern/facturatie",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": false,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "leesPrijs",
+        "beschikbaarheid": "openstaand",
+        "bevestig": "boek",
+        "lever": "verstuur",
+        "retour": "crediteerInBundel"
       },
       "telt": 6
     },
@@ -498,7 +542,7 @@
       "bewijs": {
         "toon": "publiek",
         "prijs": "prijsVoor",
-        "beschikbaarheid": "vrij",
+        "beschikbaarheid": "nogOpen",
         "reserveer": "blokkeer",
         "bevestig": "boek",
         "annuleer": "annuleer"
@@ -839,26 +883,6 @@
       "telt": 4
     },
     {
-      "domein": "kern/facturatie",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": false,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "bevestig": "boek",
-        "lever": "verstuur",
-        "retour": "crediteerInBundel"
-      },
-      "telt": 4
-    },
-    {
       "domein": "kern/fonds",
       "heeft": {
         "toon": true,
@@ -954,7 +978,7 @@
         "toon": "beeldPeriode",
         "prijs": "directeKostenPerDrager",
         "beschikbaarheid": "heropen",
-        "bevestig": "boek"
+        "bevestig": "boekDoorbelasting"
       },
       "telt": 4
     },
@@ -975,26 +999,6 @@
         "prijs": "berekenMarkt",
         "beschikbaarheid": "koopVoorraad",
         "bevestig": "boekBedrijfsdag"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "kern/marketing",
-      "heeft": {
-        "toon": true,
-        "prijs": true,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeldKeuze",
-        "prijs": "som",
-        "beschikbaarheid": "aiVrij",
-        "bevestig": "draaiboekRegel"
       },
       "telt": 4
     },
@@ -2796,7 +2800,7 @@
       ]
     },
     {
-      "gelijkenis": 0.86,
+      "gelijkenis": 0.88,
       "a": "server/kern/command/objectsoorten.js",
       "b": "server/kern/zaakcommand/register.js",
       "domeinA": "kern/command",
@@ -2805,6 +2809,7 @@
         "collectie",
         "domein",
         "meervoud",
+        "sleutel",
         "sub",
         "type",
         "zoek"
@@ -2909,6 +2914,21 @@
     },
     {
       "gelijkenis": 0.67,
+      "a": "server/kern/command/objectsoorten.js",
+      "b": "server/kern/werkcommand/soorten.js",
+      "domeinA": "kern/command",
+      "domeinB": "kern/werkcommand",
+      "gedeeld": [
+        "domein",
+        "meervoud",
+        "sleutel",
+        "sub",
+        "type",
+        "zoek"
+      ]
+    },
+    {
+      "gelijkenis": 0.67,
       "a": "server/kern/directpay/bevestigd.js",
       "b": "server/kern/settlement.js",
       "domeinA": "kern/directpay",
@@ -2918,20 +2938,6 @@
         "betaalwijze",
         "codename",
         "providerId"
-      ]
-    },
-    {
-      "gelijkenis": 0.63,
-      "a": "server/kern/command/objectsoorten.js",
-      "b": "server/kern/werkcommand/soorten.js",
-      "domeinA": "kern/command",
-      "domeinB": "kern/werkcommand",
-      "gedeeld": [
-        "domein",
-        "meervoud",
-        "sub",
-        "type",
-        "zoek"
       ]
     },
     {
@@ -2960,6 +2966,21 @@
         "idemSleutel",
         "ledgerRef",
         "rail"
+      ]
+    },
+    {
+      "gelijkenis": 0.6,
+      "a": "server/kern/werkcommand/soorten.js",
+      "b": "server/kern/zaakcommand/register.js",
+      "domeinA": "kern/werkcommand",
+      "domeinB": "kern/zaakcommand",
+      "gedeeld": [
+        "domein",
+        "meervoud",
+        "sleutel",
+        "sub",
+        "type",
+        "zoek"
       ]
     }
   ],

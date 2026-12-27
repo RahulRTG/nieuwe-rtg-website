@@ -17,7 +17,7 @@
 const NIVEAUS = { info: 0, aandacht: 1, blokkerend: 2 };
 
 module.exports = (ctx) => {
-  const { entiteitBeeld, vestigingAlleVanEntiteit, employmentVanEntiteit,
+  const { entiteitBeeld, vestigingAlleVanEntiteit, vestigingZaken, vestigingVervallen, employmentVanEntiteit,
     uitnodigingOpenstaand, concernUbo, concernMagTekenen, concernGeraaktDoorVerloop,
     scopeFunctiescheiding, findSupplier, tijdVandaag } = ctx;
 
@@ -115,6 +115,8 @@ module.exports = (ctx) => {
       doe: 'Wijs een zaak aan, of laat het zo als er niets draait.' });
     for (const v of vest) {
       for (const code of (v.units || [])) {
+        const uit = vestigingVervallen(v, code);
+        if (uit) { p.push({ ernst: 'aandacht', wat: uit.kort, doe: uit.hoe }); continue; }
         const s = findSupplier(code);
         if (!s) { p.push({ ernst: 'aandacht', wat: 'Zaak ' + code + ' bestaat niet meer.', doe: 'Maak hem los van ' + v.naam + '.' }); continue; }
         if (!s.city) p.push({ ernst: 'info', wat: s.name + ' staat niet op de kaart.', doe: 'Vul de plaats in.' });
@@ -123,7 +125,7 @@ module.exports = (ctx) => {
     return deel('operations', 'Operations', p, vest.length === 0);
   }
 
-  const { launch } = require('./launch')({ vestigingAlleVanEntiteit, findSupplier,
+  const { launch } = require('./launch')({ vestigingAlleVanEntiteit, vestigingZaken, findSupplier,
     capsVan: s => ctx.db.capsVan ? ctx.db.capsVan(s) : [] });
 
   /* ---- het geheel ---- */

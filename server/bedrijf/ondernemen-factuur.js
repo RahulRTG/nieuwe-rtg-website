@@ -1,21 +1,34 @@
 'use strict';
 // WorkOS verbindt een geaccepteerde opdracht aan de bestaande factuurmotor.
 // Concern en Onderneming bepalen de verkoper; de browser kan hem niet kiezen.
+// Namens een zaak factureert alleen wie er NU beheerder is: dezelfde vraag als
+// de onderneming zelf stelt (kern/onderneming/zaakband.js).
 const V = require('./praktijk-vorm');
 const SOM = require('../kern/regelsom');
 const UREN = require('./taak-uren-factuur');
+const KETEN = require('./zaakketen');
+const BAND = require('../kern/onderneming/zaakband');
 module.exports = ({ kern, crypto, log }) => {
   const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
-  function verkoper(g) {
+  const band = BAND({ findSupplier: code => kern.findSupplier(code), beheertZaak: (code, key) => KETEN.beheertZaak(kern.accounts, code, key) });
+  const verkoper = band.eenmaal(g => {
     const e = g.w.entiteitId && kern.concernWerk.entiteitVind(g.w.entiteitId);
     const o = e?.onderneming && kern.ondernemingVind(e.onderneming);
-    const s = o?.supplierCode && kern.findSupplier(o.supplierCode);
-    if (!e || !o || !s || e.eigenaar !== o.eigenaar)
+    const s = band.zaakVan(o);
+    if (!e || !o || !(s || band.verbroken(o)) || e.eigenaar !== o.eigenaar)
       return V.fout('Verbind de werkruimte eerst met de Concern-entiteit, onderneming en eigen zaak.', 409);
     if (!g.l.rtgKey || g.l.rtgKey !== e.eigenaar)
       return { ...V.fout('Factureren vraagt het eigen gekoppelde account van de entiteitseigenaar.', 403), recht: 'entiteit.eigenaar' };
+    if (!s) return { ...band.weigering(o), recht: 'zaak.beheerder' };
     return { entiteitId: e.id, ondernemingId: o.id, code: s.code, naam: s.name, land: s.land };
-  }
+  });
+  /* Wie namens de zaak iets vastlegt of verstuurt. Dat houdt eerder op dan lezen: een door
+     RTG stilgezette zaak leest haar beheerder nog, maar zij boekt niets meer. */
+  const schrijver = g => {
+    const v = verkoper(g); if (v.error) return v;
+    const nee = band.stil(kern.findSupplier(v.code));
+    return nee ? { ...nee, recht: 'zaak.actief' } : v;
+  };
   function bron(g, b) {
     const p = V.project(g.w, b.projectId), x = V.details(g.w, p);
     if (!p) return V.fout('Deze opdracht is niet gevonden.', 404);
@@ -93,5 +106,5 @@ module.exports = ({ kern, crypto, log }) => {
       return V.fout('Geen passende factuur gevonden voor deze opdracht en verkoper.', 404);
     return { ok: true, factuur: f };
   }
-  return { voorbereiding, boek, vind, verkoper };
+  return { voorbereiding, boek, vind, verkoper, schrijver };
 };

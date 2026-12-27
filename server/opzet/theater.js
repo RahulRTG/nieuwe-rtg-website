@@ -15,11 +15,11 @@
 'use strict';
 
 module.exports = (kern, hulp) => {
-  const { db, save, crypto, schoon, notify, sseToOffice, sseToCustomer, accounts, findSupplier, path } = hulp;
+  const { db, save, crypto, schoon, notify, sseToOffice, sseToCustomer, accounts, findSupplier } = hulp;
   Object.assign(kern, require('../kern/theater').maakTheater({
     db, save, crypto, schoon, codenaamVan: kern.codenaamVan, notify, sseToOffice, sseToCustomer,
     accounts, findSupplier,
-    mediaDir: path.join(process.env.RTG_DATA_DIR || path.join(__dirname, 'data'), 'theater'),
+    mediaDir: require('../kern/theater/map')(),
     // de Media-OS-haak: nieuw werk wekt volgers (./mediaos.js)
     nieuwWerk: (k2, s2, t2) => (kern.mediaNieuwWerk ? kern.mediaNieuwWerk(k2, s2, t2) : null)
   }));

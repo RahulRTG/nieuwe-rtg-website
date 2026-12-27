@@ -19,10 +19,16 @@
    als startlijstje in de zaak zelf. */
 'use strict';
 
-module.exports = ({ save, scho, aanmeldingen, oprichtingsproject, ondernemingNaam, ondernemingKoppel, provisioningStand }) => {
+module.exports = ({ save, scho, band, aanmeldingen, oprichtingsproject, ondernemingNaam, ondernemingKoppel, provisioningStand }) => {
 
   function ondernemingAanvraag(o, accountId, body) {
-    if (o.supplierCode) return { status: 409, error: 'Deze onderneming heeft al een zaak.' };
+    if (band.zaakVan(o)) return { status: 409, error: 'Deze onderneming heeft al een zaak.' };
+    /* De aanvraag neemt de naam van de onderneming over, en dat is hier nog de
+       naam van de zaak waar de eigenaar geen beheerder meer is. */
+    if (band.verbroken(o)) {
+      return { status: 409, error: 'Met deze onderneming kunt u geen nieuwe zaak aanvragen.',
+        uitleg: 'Zij draagt nog de naam van ' + (ondernemingNaam(o) || 'een andere zaak') + '. Begin een nieuwe onderneming en vraag uw zaak daar aan.' };
+    }
     if (o.aanmeldingId) return { status: 409, error: 'Er loopt al een aanvraag voor deze onderneming.' };
     if (!(o.plan && o.plan.vastgelegd)) {
       return { status: 409, error: 'Leg eerst uw ondernemingsplan vast.',
@@ -78,10 +84,16 @@ module.exports = ({ save, scho, aanmeldingen, oprichtingsproject, ondernemingNaa
     if (!r || !r.ok) return { ok: true, stand: 'onvindbaar',
       uitleg: 'De aanvraag is niet meer terug te vinden. Neem contact op met RTG.' };
     const a = r.aanmelding;
-    if (a.gezaakt && a.gezaakt.code && !o.supplierCode) {
+    if (a.gezaakt && a.gezaakt.code && !band.zaakVan(o)) {
       const k = ondernemingKoppel(o, a.gezaakt.code);
-      if (k.ok) return { ok: true, stand: 'gekoppeld', aanmelding: a, onderneming: k.onderneming };
-      return Object.assign({ ok: true, stand: 'koppelen-mislukt' }, k, { aanmelding: a });
+      /* Zijn zaak, maar hij is er geen beheerder (meer): dan staat de band niet, en
+         "gekoppeld" zou hem een scherm zonder zaak en zonder uitleg geven. */
+      const uit = k.ok ? band.verbroken(o) : null;
+      if (k.ok && !uit) return { ok: true, stand: 'gekoppeld', aanmelding: a, onderneming: k.onderneming };
+      /* Zonder de `status` van de weigering: dit is een stand en geen mislukt
+         verzoek. Het scherm haalt hem bij elke keer laden op en bleef met een
+         409 helemaal leeg. */
+      return { ok: true, stand: 'koppelen-mislukt', error: uit ? uit.kort : k.error, uitleg: uit ? uit.hoe : k.uitleg, aanmelding: a };
     }
     return { ok: true, aanmelding: a,
       stand: a.status === 'geaccepteerd' ? 'geaccepteerd' : (a.besluit ? 'besloten' : 'in behandeling') };

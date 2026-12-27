@@ -7,7 +7,9 @@ const MIN_BESLIST = 5;
 
 const GEWONNEN = 'akkoord';
 /* Alleen wat de KLANT liet lopen. Wat de zaak zelf afwees telt niet als
-   verloren verkoop; zie de kop. */
+   verloren verkoop; zie de kop. Een offerte die openstond toen de klant zijn
+   gegevens liet verwijderen (`gewist`, kern/vakwerk/vergeten.js) telt ook niet:
+   die klant koos niet voor een ander. */
 const KLANT_WEG = 'ingetrokken';
 
 /* De scoringskans uit de eigen geschiedenis. Alleen offertes die de zaak
@@ -15,7 +17,7 @@ const KLANT_WEG = 'ingetrokken';
    afwees, is geen verloren verkoop maar een niet-gevoerde. */
 function scoringskans(alle) {
   const gewonnen = alle.filter(x => x.status === GEWONNEN);
-  const verloren = alle.filter(x => x.status === KLANT_WEG);
+  const verloren = alle.filter(x => x.status === KLANT_WEG && !x.gewist);
   const beslist = gewonnen.length + verloren.length;
   if (beslist < MIN_BESLIST) {
     return { percentage: null, beslist, minimum: MIN_BESLIST,

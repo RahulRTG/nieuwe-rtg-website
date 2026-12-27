@@ -23,10 +23,15 @@
    kop van ../vergeten.js en ./bytes.js over gaan.
 
    De map is nu zelf de administratie: alles wat <id>- heet gaat weg, wat de
-   database er ook nog van weet. Vóór deleteUser, want daarna is het id nog wel
-   bekend maar de rest niet meer -- en de volgorde kost niets: mislukt de
-   verwijdering van het account, dan is een gewiste scan geen verlies maar
-   precies wat het lid vroeg.
+   database er ook nog van weet.
+
+   HET ACCOUNT GAAT WEG MET DE GEGEVENS, OF GEEN VAN BEIDE. In productie doet het
+   accountdossier mee in de PostgreSQL-commit van het verzoek
+   (accounts.wisDoetMee). Daarbuiten schrijft het meteen, en dan wacht het op die
+   commit: botst de wissing met een ander verzoek, dan was het account anders al weg
+   terwijl alles over het lid er nog stond, en kon hij niet eens meer inloggen om het
+   opnieuw te vragen. De scans zijn bestanden en draaien nooit mee terug: die wachten
+   altijd op de commit. Dat ze daarna ook echt gaan, regelt ./rest.js.
 
    Het inzagejournaal blijft staan, bewust. Het bevat geen naam en geen
    e-mailadres -- alleen een account-id dat na deze stap nergens meer op slaat,
@@ -36,18 +41,16 @@
    de-geidentificeerd. */
 'use strict';
 
-module.exports = ({ kern, accounts, UPLOAD_DIR }) => {
-  // de identiteitsmap (paspoortscans en selfies): zie ../../identiteitsmap.js
-  const identiteitsmap = require('../../identiteitsmap').maakIdentiteitsmap(UPLOAD_DIR);
-
-  function wisAccount(sessie) {
+module.exports = ({ kern, accounts }) => {
+  function wisAccount(sessie, teWissen) {
     if (!sessie || !sessie.account) return;
     /* Het gezin aan dit account (foundation/gezinseigenaar.js) en de
        koppelingen als oppas of familie. Niet in een lege catch: blijft het
        gezin staan, dan blijven er gegevens van kinderen achter zonder ouder. */
-    if (kern.rtf && typeof kern.rtf.vergeetAccount === 'function') kern.rtf.vergeetAccount(sessie.account.id);
-    try { identiteitsmap.wisAllesVan(sessie.account.id); } catch (e) {}
-    accounts.deleteUser(sessie.account.id);
+    const id = sessie.account.id;
+    if (kern.rtf && typeof kern.rtf.vergeetAccount === 'function') kern.rtf.vergeetAccount(id);
+    teWissen.add({ soort: 'scans', wat: id });
+    if (accounts.wisDoetMee()) accounts.deleteUser(id); else teWissen.add({ soort: 'account', wat: id });
   }
 
   return { wisAccount };

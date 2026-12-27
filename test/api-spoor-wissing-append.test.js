@@ -34,7 +34,9 @@ test('vol venster: wissing en eindregel verantwoorden beide afgekaptte regels',(
 });
 test('wissing mag een gelijktijdige toevoeging niet vervangen',()=>{
  const {b,v}=klaar();const ander=werk(b);ander.j.noteer({actor:'user-2',actie:'gelijktijdig'});
- assert.throws(()=>mergeApiSpoor(b,v,ander.v),e=>e.code==='PG_REQUEST_CONFLICT');
+ const samen=mergeApiSpoor(b,v,ander.v);assert.equal(commandHeel(samen.commandJournaal),true);
+ assert.deepEqual(samen.commandJournaal.filter(r=>r.actie==='gelijktijdig').map(r=>r.actor),['user-2'],'zijn regel staat er nog');
+ assert.equal(samen.commandJournaal.some(r=>r.actor==='user-1'),false,'en de wissing ook: meer in test/api-spoor-wissing-samen.test.js');
 });
 test('geldige herzegeling rechtvaardigt geen gewijzigde inhoud, teller of wisomvang',()=>{
  const {b,v}=klaar();

@@ -16,7 +16,9 @@ function wereld(w = {}) {
   Object.assign(ctx, require('../server/bedrijf/project')(ctx));
   Object.assign(ctx, require('../server/bedrijf/bouw')(ctx));
   Object.assign(ctx, require('../server/bedrijf/regels')(ctx));
+  Object.assign(ctx, require('../server/bedrijf/entiteitkoppeling')(ctx));
   Object.assign(ctx, require('../server/bedrijf/tekengrens')(ctx));
+  Object.assign(ctx, require('../server/bedrijf/zaakafdelingen')(ctx));
   Object.assign(ctx, require('../server/bedrijf/samentekenen')(ctx));
   Object.assign(ctx, require('../server/bedrijf/uitgave')(ctx));
   Object.assign(ctx, require('../server/bedrijf/regelpoort')(ctx));

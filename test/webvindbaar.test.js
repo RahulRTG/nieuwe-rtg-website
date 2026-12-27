@@ -24,8 +24,8 @@ function wereld() {
     { id: 'd', titel: 'Offline Wijn', adres: 'offline-wijn', online: false, bezoeken: 0 }
   ] };
   let saves = 0;
-  const vindbaar = V({ store: () => s });
-  const blader = require('../server/kern/webmaker-blader')({ store: () => s, save: () => { saves++; }, slug, publiek: (d) => d, vindbaar });
+  const vindbaar = V({ store: () => s, kijk: () => s });
+  const blader = require('../server/kern/webmaker-blader')({ kijk: () => s, save: () => { saves++; }, slug, publiek: (d) => d, vindbaar });
   return { s, vindbaar, blader, saves: () => saves };
 }
 

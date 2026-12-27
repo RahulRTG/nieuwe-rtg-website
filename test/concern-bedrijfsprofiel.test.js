@@ -12,6 +12,9 @@ function omgeving(fabriek = maak) {
   const db = { data: { supplierTypes: { hotel: { caps: ['bookings'] }, restaurant: { caps: ['menu'] }, taxi: { caps: ['rides'] } } } };
   const ctx = { db, findSupplier: c => zaken[c] || null, save() {}, crypto: require('node:crypto'),
     schoon: (v, n) => String(v || '').trim().slice(0, n), tijdVandaag: () => '2026-12-08',
+    /* De eigenaar van de entiteit is beheerder van alle drie de zaken; wat er gebeurt als hij
+       dat niet meer is, staat in concern-vestigingzaak.test.js. */
+    entiteitVind: id => (id === 'entiteit' ? { id, eigenaar: 'user-1' } : null), beheertZaak: () => true,
     opslag: require('../server/kern/concern/opslag')({ db }) };
   const K = fabriek(ctx), entiteit = { id: 'entiteit', land: 'NL' };
   const a = K.vestigingVind(K.vestigingNieuw(entiteit, { naam: 'Amsterdam' }).vestiging.id);

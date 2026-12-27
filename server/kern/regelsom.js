@@ -43,6 +43,14 @@ function tariefVan(waarde) {
   return n;
 }
 
+/* Het aantal van een regel, of null als er iets staat dat geen aantal is. Niets ingevuld is 1. Een half uur is 0,5: tot
+   28 december 2026 werd alles onder de een stil 1, en kostte een half uur net zoveel als een heel uur. */
+function aantalVan(waarde) {
+  if (waarde === null || waarde === undefined || waarde === '') return 1;
+  const n = Number(waarde);
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+
 /* `scho` mag mee omdat de aanroepers hun eigen schoonmaakregels hebben; zonder
    valt hij terug op knippen en trimmen.
 
@@ -51,12 +59,15 @@ function tariefVan(waarde) {
    glas wijn in een restaurant is geen eten). Hij telt NA het eigen tarief van
    de regel -- wie zelf btw meegeeft doet een bewuste keuze -- en VOOR het
    zaaksbrede standaardtarief. De offertebouwer geeft niets mee en rekent dus
-   zoals hij al deed; de som zelf blijft hier, op de ene plek. */
+   zoals hij al deed; de som zelf blijft hier, op de ene plek.
+
+   Een onbruikbaar aantal telt hier als 1: een automatische boeking weigert niet om een regel.
+   Maakt een mens de factuur, dan weigert de motor het eerder (`boekVast`). */
 function verwerkRegels(regels, btwStandaard, scho, btwVoorRegel) {
   const schoon = scho || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
   let subtotaal = 0, btwBedrag = 0, totaal = 0;
   const uit = (Array.isArray(regels) ? regels : []).slice(0, 60).map(r => {
-    const aantal = Math.max(1, Number(r.aantal) || 1);
+    const aantal = aantalVan(r.aantal) || 1;
     const stuk = rond(r.stuk);
     const eigen = tariefVan(r.btw);
     const fiscaal = (eigen === null && typeof btwVoorRegel === 'function')
@@ -74,4 +85,4 @@ function verwerkRegels(regels, btwStandaard, scho, btwVoorRegel) {
   return { regels: uit, subtotaal: rond(subtotaal), btwBedrag: rond(btwBedrag), totaal: rond(totaal) };
 }
 
-module.exports = { verwerkRegels, rond, tariefVan, MAX_BTW };
+module.exports = { verwerkRegels, rond, tariefVan, aantalVan, MAX_BTW };

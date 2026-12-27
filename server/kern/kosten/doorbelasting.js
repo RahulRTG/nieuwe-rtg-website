@@ -22,7 +22,7 @@
 const { BELEID, STANDEN, DREMPEL_CENTEN, pasVan } = require('./beleidkaart');
 
 module.exports = (ctx) => {
-  const { d, save, nu, meter, overzicht, boekDoorbelasting, economie } = ctx;
+  const { save, nu, meter, overzicht, boekDoorbelasting, economie } = ctx;
 
   /* DE FIREWALL OP WERELDNIVEAU. Naast de vraag "wat zegt de pas van deze
      gebruiker" staat sinds de economielaag een tweede: mag RTG deze wereld
@@ -46,12 +46,8 @@ module.exports = (ctx) => {
   const stand = require('./beleidstand')(ctx);
   const { beleid, beleidZet, standVan } = stand;
 
-  function boek() {
-    const k = d();
-    if (!k.doorbelast || typeof k.doorbelast !== 'object') k.doorbelast = {};
-    return k.doorbelast;
-  }
-  const ronde = (periode) => boek()[meter.periodeVan(periode)] || null;
+  const boek = require('../eigenvak')(ctx, 'doorbelast');
+  const ronde = (periode) => boek.kijk()[meter.periodeVan(periode)] || null;
 
   /* Wat er deze maand op een rekening zou komen. Rekent voor IEDEREEN, ook voor
      de standen die niet factureren: juist dat verschil is het antwoord op "wat
@@ -149,7 +145,7 @@ module.exports = (ctx) => {
       regels.push({ drager: r.drager, centen: r.centen, factuur: (uit && uit.id) || null,
         mislukt: uit && uit.error ? uit.error : null });
     }
-    boek()[p] = { vrijgegevenOp: nu(), vrijgegevenDoor: naam, regels };
+    boek.bak()[p] = { vrijgegevenOp: nu(), vrijgegevenDoor: naam, regels };
     save();
     return { status: 200, ok: true, periode: p, geboekt: regels.filter(r => !r.mislukt).length,
       mislukt: regels.filter(r => r.mislukt), totaalCenten: regels.filter(r => !r.mislukt).reduce((a, r) => a + r.centen, 0) };

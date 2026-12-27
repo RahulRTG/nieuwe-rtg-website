@@ -73,15 +73,36 @@ test('4. de AI-factuurtool boekt niet zelf: het plan gaat langs de balie, en pas
   assert.equal((await api(base, '/api/facturen/mijn', {}, lid)).body.facturen.length, voor, 'zonder goedkeuring geen factuur');
   const v = await api(base, '/api/supplier/marketing/finance/factuur', { opdracht }, sup);
   assert.equal(v.status, 200, JSON.stringify(v.body));
-  assert.equal(v.body.voorstel.concept, 'Factuur voor: ' + codenaam + '\nOmschrijving: advies\nAantal: 3\nPrijs per stuk: 90,00\nTotaal zonder btw: 270,00');
+  assert.equal(v.body.voorstel.concept, 'Factuur voor: ' + codenaam + '\nOmschrijving: advies\nAantal: 3\nPrijs per stuk inclusief btw: 90,00\nTotaal inclusief btw: 270,00');
   assert.equal((await api(base, '/api/facturen/mijn', {}, lid)).body.facturen.length, voor, 'een voorstel is nog geen factuur');
   const ok = await api(base, '/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren' }, sup);
   assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
-  assert.match(ok.body.voorstel.uitkomst, /^factuur \S+ geboekt voor /);
+  assert.match(ok.body.voorstel.uitkomst, /^factuur \S+ geboekt: EUR 270\.00 inclusief btw, te betalen uiterlijk \d+-\d+-\d{4}$/);
   // die komt binnen bij het lid
   const lidF = (await api(base, '/api/facturen/mijn', {}, lid)).body;
   assert.equal(lidF.facturen.length, voor + 1);
-  assert.ok(lidF.facturen.some(f => f.totaal >= 270), 'het lid ontving de dienstfactuur');
+  const dienst = lidF.facturen.find(f => f.totaal === 270);
+  assert.ok(dienst, 'het lid ontving de dienstfactuur, met precies het goedgekeurde totaal');
+  assert.deepEqual([dienst.betaald, dienst.historie], [false, false], 'op factuur is nog niet betaald');
+  assert.match(dienst.vervaldatum, /^\d{4}-\d{2}-\d{2}$/);
+  const post = (await api(base, '/api/member/rtmail/inbox', {}, lid)).body;
+  const seintje = post.berichten.find(m => String(m.onderwerp).includes(dienst.nummer));
+  assert.match(String(seintje && (seintje.tekst || seintje.body)), /Te betalen uiterlijk \d+-\d+-\d{4}; RTG schrijft niets af/, 'de klant hoort tot wanneer');
+});
+
+test('4b. een zaak zet haar eigen factuur op betaald en weer open; een ander niet, en een kassabon is al betaald', async () => {
+  const zaakLijst = async () => (await api(base, '/api/supplier/facturen/mijn', {}, sup)).body.verkocht;
+  const maak = await api(base, '/api/supplier/facturen/maak', { codenaam, omschrijving: 'consult', aantal: 2, bedrag: 40 }, sup);
+  assert.deepEqual([maak.status, maak.body.factuur.betaald, maak.body.factuur.methode], [200, false, 'factuur'], 'ook met de hand gemaakt staat hij open');
+  const id = maak.body.factuur.id, stand = async () => (await zaakLijst()).find(f => f.id === id).betaald;
+  assert.notEqual((await api(base, '/api/supplier/facturen/betaald', { id, betaald: true }, lid)).status, 200, 'de koper verklaart zijn eigen factuur niet betaald');
+  assert.equal(await stand(), false);
+  assert.equal((await api(base, '/api/supplier/facturen/betaald', { id, betaald: true }, sup)).status, 200);
+  assert.equal(await stand(), true);
+  assert.equal((await api(base, '/api/supplier/facturen/betaald', { id, betaald: false }, sup)).status, 200);
+  assert.equal(await stand(), false, 'een vergissing is te herstellen');
+  const pin = await api(base, '/api/supplier/facturen/maak', { codenaam, omschrijving: 'consult', aantal: 1, bedrag: 40, methode: 'pin' }, sup);
+  assert.equal(pin.body.factuur.betaald, true, 'wie met pin betaalde, heeft betaald');
 });
 
 test('5. de AI beantwoordt een vraag over de facturen', async () => {

@@ -2,8 +2,8 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-12-21",
-    "commit": "bb45999a2"
+    "op": "2026-12-27",
+    "commit": "a68e31e03c"
   },
   "bronnen": {
     "schermroutes": {
@@ -3621,12 +3621,13 @@
         "/api/browser"
       ],
       "zonderServer": false,
-      "inkomend": 8,
+      "inkomend": 9,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/sitemaker.html",
         "public/apps/zaakweb.html",
+        "public/shared/huislink.js",
         "public/shared/randen.js",
         "public/shared/randen/01-laden.js",
         "public/shared/rtg-heritage-registry.js",
@@ -4038,11 +4039,12 @@
         "/api/onderneming"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/onderneming.html",
         "public/apps/werk/bedrijfsprofiel.js",
+        "public/apps/werk/uitgaven.js",
         "server/kern/appgids-data/deel7.js",
         "server/kern/concern/aanname.js",
         "server/kern/werkplek-kantoren-bovenbouw.js"
@@ -9709,9 +9711,10 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 2,
       "inkomendVan": [
+        "public/apps/leverancier-marketing-balie.js",
         "public/apps/leverancier.js",
         "public/apps/leverancier/leverancier-57.js",
         "server/kern/appgids-data/deel2b.js"
@@ -9783,7 +9786,7 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 31,
+      "inkomend": 32,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/app-main/app-main-24b.js",
@@ -11571,10 +11574,11 @@
         "/api/onderneming"
       ],
       "zonderServer": false,
-      "inkomend": 7,
+      "inkomend": 8,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
+        "public/apps/concern-onderneming.js",
         "public/apps/concern.html",
         "public/apps/saloon/acties.js",
         "public/shared/randen.js",
@@ -13432,7 +13436,7 @@
         "/api/rtgone"
       ],
       "zonderServer": false,
-      "inkomend": 12,
+      "inkomend": 13,
       "inIndex": 9,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
@@ -13441,12 +13445,12 @@
         "public/apps/project-room-dossier.js",
         "public/apps/project-room-uitvoering.js",
         "public/apps/project-room.html",
+        "public/shared/huislink.js",
         "public/shared/randen.js",
         "public/shared/randen/01-laden.js",
         "server/kern/appgids-data/contact-en-netwerk.js",
         "server/kern/berichten/index.js",
-        "server/kern/werkplek-kantoren-bovenbouw.js",
-        "server/routes/member/berichten.js"
+        "server/kern/werkplek-kantoren-bovenbouw.js"
       ]
     },
     {
@@ -15098,21 +15102,21 @@
         "/api/werk-leverancier"
       ],
       "zonderServer": false,
-      "inkomend": 24,
+      "inkomend": 25,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",
         "public/apps/app-main/app-main-24b.js",
         "public/apps/app-main/app-main-25.js",
         "public/apps/architect-pda.html",
+        "public/apps/concern-onderneming.js",
         "public/apps/foundation/geld-later.html",
         "public/apps/foundation/index.html",
         "public/apps/geld.html",
         "public/apps/hardware-pda.html",
         "public/apps/kosten.html",
         "public/apps/studio-pda.html",
-        "public/apps/zaakkosten.html",
-        "public/images/start/app-schermen/HERKOMST.json"
+        "public/apps/zaakkosten.html"
       ]
     },
     {

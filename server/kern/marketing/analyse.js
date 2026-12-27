@@ -10,19 +10,21 @@
 
    WAT ER NIET IS, met opzet:
    - geen wie: wie er liket, reageert of een mail opent, staat nergens;
-   - geen kliks in mails. Besluit 3.3 staat kliks per mail toe, maar RTMAIL
-     toont nog geen links, dus er valt niets te tellen. Dat staat in
+   - geen kliks van een mail die de manager zelf vanuit RTMAIL verstuurt. Kliks
+     telt de Email Analyst per mailing (./kliks.js), en een mailing is wat
+     de balie of PR Plus aan aangemelde leden stuurt (besluit 3.3). Dat staat in
      `nietGemeten`, niet als nul.
 
    Deze module bezit niets en schrijft niets. De Salon-cijfers worden
    aangereikt (`salon`, uit de smalle ingang opzet/kanalentoegang.js). */
 'use strict';
 
+const klein = require('../kleinaantal');
 const MAX = 50;
 
 const NIET_GEMETEN = Object.freeze([
   'wie er reageerde of likete',
-  'kliks in mails: RTMAIL toont nog geen links, dus er is niets te tellen',
+  'kliks in een mail die u zelf vanuit RTMAIL verstuurt; van draaiboeken en de nieuwsbrief staan ze onder "Kliks per mail"',
   'wat er gebeurde met een concept in RTMAIL of op de site nadat u het daar verder bracht'
 ]);
 
@@ -34,7 +36,7 @@ module.exports = ({ balie, salon }) => {
     const sc = ids.length && salon ? (salon(code, ids) || {}) : {};
     const resultaten = uit.map((v) => {
       const w = v.verwijzing || {};
-      const basis = { id: v.id, uitgang: v.uitgang, soort: v.soort, agent: (v.bron && v.bron.agent) || null, op: (v.besluit && v.besluit.op) || v.op };
+      const basis = { id: v.id, uitgang: v.uitgang, soort: v.soort, agent: (v.bron && v.bron.agent) || null, op: v.buitenOp || (v.besluit && v.besluit.op) || v.op };
       if (w.soort === 'salon') {
         const c = sc[w.id];
         return c ? { ...basis, graad: 'gemeten', likes: c.likes, reacties: c.reacties,
@@ -42,8 +44,8 @@ module.exports = ({ balie, salon }) => {
           : { ...basis, graad: 'onbekend', tekst: 'De post staat niet meer op De Salon.' };
       }
       if (w.soort === 'zaakpost') {
-        return { ...basis, graad: 'gemeten', bezorgd: w.bezorgd,
-          tekst: 'Bezorgd aan ' + w.bezorgd + (w.bezorgd === 1 ? ' aangemelde klant.' : ' aangemelde klanten.') };
+        const m = klein.mailing(w.bezorgd, w.dicht);
+        return { ...basis, graad: 'gemeten', bezorgd: m.aantal, tekst: 'Bezorgd aan ' + m.tekst + '.' };
       }
       return { ...basis, graad: 'onbekend', tekst: v.uitkomst ? v.uitkomst.charAt(0).toUpperCase() + v.uitkomst.slice(1) + '; wat er daarna gebeurde, ziet de balie niet.' : 'Wat er daarna gebeurde, ziet de balie niet.' };
     });

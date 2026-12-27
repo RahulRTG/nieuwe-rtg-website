@@ -4,6 +4,9 @@
    over de 10 kB van keuringsregel 13 ging. */
 'use strict';
 
+const crypto = require('crypto');
+const { verankerPunt } = require('./keten-anker');
+
 /* DE ZEGELKETENS als ankerbare rij (audit P1-3c). Het API-spoor en het
    besluitjournaal van RTG Command (kern/command/journaal.js) staan OUDSTE-EERST
    en dragen `vorig`/`zegel` in plaats van `vorige`/`hash`, zonder volgnummer.
@@ -55,6 +58,32 @@ const JOURNALEN = {
   commandJournaal: (d) => zegelRij(d.commandJournaal, d.commandJournaalTotaal)
 };
 
+/* DE KOPPEN VAN DE PER-LID JOURNALEN SAMENGEVAT TOT EEN PUNT: niet duizend ankers,
+   maar een dat over alle duizend gaat.
+
+   HET NUMMER MOET STIJGEN ZODRA DE HASH VERANDERT, want de tweede machine neemt
+   geen lager nummer aan en geen andere hash op hetzelfde nummer. Het telt daarom
+   REGELS: alle kopnummers samen, plus wat er wegging met een lid dat zijn gegevens
+   liet verwijderen (kern/lidboard/journaal.js `wis`). Verdwijnt er buiten zo'n
+   wissing om een regel, dan zakt het nummer, en dat valt op. Er is altijd een punt,
+   ook als het laatste journaal weg is.
+
+   HET BEGINT BIJ EEN MILJOEN omdat dit nummer eerst de LEDEN telde. De tweede
+   machine bewaart zo'n oud nummer nog, en zonder die sprong zou zij het eerste blok
+   daarna weigeren als er meer leden weggingen dan er regels zijn. */
+const BOARDROOM_BEGIN = 1000000;
+function boardroomPunt(d, at) {
+  const bak = d.ledenBoardLog || {}, koppen = [];
+  let nr = BOARDROOM_BEGIN;
+  for (const lid of Object.keys(bak).sort()) {
+    const p = verankerPunt(bak[lid]);
+    if (p) { koppen.push(lid + ':' + p.nr + ':' + p.hash); nr += p.nr; }
+    else nr += Number(bak[lid] && bak[lid].gewist) || 0;
+  }
+  return { nr, hash: crypto.createHash('sha256').update(koppen.join('|')).digest('hex').slice(0, 32),
+    at, samenvatting: 'gezamenlijke kop over ' + koppen.length + ' boardroom-journalen' };
+}
+
 /* DE BEWARING PER JOURNAAL (audit P2-5): een geankerde regel die verdween, is
    alleen in orde als het journaal vol zit of de regel verjaard is
    (lib/keten-anker.js). De getallen komen van de schrijvers:
@@ -78,4 +107,4 @@ const RUW = {
   commandJournaal: (d) => ({ lijst: d.commandJournaal || [], totaal: d.commandJournaalTotaal })
 };
 
-module.exports = { JOURNALEN, BEWARING, RUW, zegelRij };
+module.exports = { JOURNALEN, BEWARING, RUW, zegelRij, boardroomPunt };

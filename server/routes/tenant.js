@@ -21,9 +21,11 @@ module.exports = (kern) => {
      niet als waarde -- de rollenlezing van de werkruimte wordt op aanroepmoment
      opgehaald, zodat deze module niet afhangt van de volgorde waarin de twee
      lagen worden opgehangen. */
+  const { db, save } = kern;
   kern.tenant = require('../kern/tenant')({
-    db: kern.db, save: kern.save, schoon: kern.schoon,
-    findSupplier: kern.findSupplier, bedrijf: () => kern.bedrijf
+    db, save, schoon: kern.schoon,
+    findSupplier: kern.findSupplier, bedrijf: () => kern.bedrijf,
+    wisKopieen: require('../kern/marketing/balie-wissen')({ db, save }).wisRuimtes
   });
   const { app, auth, tenant, bedrijf } = kern;
   const PRODUCTIE = String(process.env.NODE_ENV || '') === 'production';

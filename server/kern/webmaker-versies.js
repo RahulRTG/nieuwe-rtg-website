@@ -16,7 +16,7 @@
      ander is.
    - HERSTELLEN IS ZELF OOK EEN BEWARING. De stand van vlak voor het herstel
      gaat gewoon de geschiedenis in, dus wie zich vergist kan weer vooruit. */
-module.exports = ({ store, save, scho }) => {
+module.exports = ({ store, kijk, save, scho }) => {
   const MAX = 10;   // hoeveel standen we per site bewaren
 
   function pot() {
@@ -49,13 +49,13 @@ module.exports = ({ store, save, scho }) => {
   // de lijst voor het scherm: wat er is, zonder het hele ontwerp mee te sturen
   function lijst(d) {
     if (!d) return [];
-    return (pot()[d.id] || []).map((v, i) => ({ i, op: v.op, reden: v.reden, blokken: v.blokken }));
+    return ((kijk().versies || {})[d.id] || []).map((v, i) => ({ i, op: v.op, reden: v.reden, blokken: v.blokken }));
   }
 
   /* Terugzetten. `d` is de site zoals hij NU is (en dus al gecontroleerd op
      eigenaarschap door de aanroeper); i is de plek in de lijst. */
   function herstel(d, i) {
-    const rij = pot()[d.id] || [];
+    const rij = (kijk().versies || {})[d.id] || [];
     const v = rij[Number(i)];
     if (!v) return { error: 'Deze versie bestaat niet (meer).', status: 404 };
     leg(d, 'voor herstel');            // ook terug kunnen na een herstel
@@ -76,7 +76,7 @@ module.exports = ({ store, save, scho }) => {
      niets achter"), en de herstelproef zag het: /api/site/bewaar ->
      /api/site/verwijder stond daardoor op compensatie in plaats van exact. */
   function wis(id) {
-    const p = store().versies;
+    const p = kijk().versies;
     if (!p || typeof p !== 'object' || !Object.prototype.hasOwnProperty.call(p, id)) return;
     delete p[id];
   }

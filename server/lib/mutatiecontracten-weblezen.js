@@ -24,13 +24,11 @@
    geschreven; test/webmaker-meting.test.js bewaakt het, en de ronde waar het
    bewijs hieronder naar verwijst, is op de herstelde code gedraaid.
 
-   WAT ER BIJ VERSIES EN SPOOR NOG STAAT, en het staat in hun `nagekeken`. Hun
-   lezers lopen via pot(), en pot() legt op een opslag zonder die bak eenmalig
-   een lege `versies` of `spoor` aan in het geheugen. De route bewaart hem
-   niet en een herhaling vindt hem en doet niets, dus "een tweede oproep
-   verandert niets" klopt. Netjes is het niet: een lezer hoort geen bak aan te
-   leggen, en dezelfde gewoonte is bij wis() in die twee bestanden al eens
-   weggehaald. Dat herstel is een eigen wijziging met een eigen proefronde.
+   LEZEN SCHEPT NIETS, ook niet de eerste keer. De lezers van sites, versies en
+   spoor legden op een verse opslag een lege bak aan in het geheugen. Hier stond
+   dat dat klein was; op PostgreSQL was het een 500, want daar wordt een
+   wijziging zonder save() geweigerd. Sinds 22 december 2026 lezen ze via
+   kijk() (kern/webmaker-opslag.js); test/leeszonderscheppen.test.js bewaakt het.
 
    De websiteroutes die WERK doen staan in ./mutatiecontracten-webdaden.js.
    ========================================================================== */
@@ -50,15 +48,11 @@ const BEWIJS = {
 
 const auth = { klasse: 'AUTHENTICATED' };
 
-/* store() in kern/webmaker.js vult op een opslag zonder `ledenSites` eenmalig
-   de lege bak in. Dat geldt voor elke websiteroute en raakt deze acht alleen
-   op een opslag waarin nog geen enkele site bestaat; dan vinden ze niets en
-   antwoorden ze 404. Het staat erbij omdat `nagekeken` hoort te zeggen wat de
-   opslagmeter niet kan zien, ook als het klein is. */
-const BAK = ' Een opslag zonder `ledenSites` krijgt van store() eenmalig de lege bak; dan bestaat er geen ' +
-  'site en antwoordt de route 404.';
-const POT = ' De lezer loopt via pot(), die op een opslag zonder deze bak eenmalig een lege aanlegt in het ' +
-  'geheugen; de route bewaart hem niet en een herhaling vindt hem en doet niets.';
+/* Wat de opslagmeter niet kan zien hoort in `nagekeken` te staan: wat deze
+   acht routes doen op een opslag waarin nog geen enkele site bestaat. */
+const BAK = ' Een opslag zonder `ledenSites` blijft zonder: kern/webmaker-opslag.js leest zonder te scheppen; ' +
+  'dan bestaat er geen site en antwoordt de route 404.';
+const POT = ' De lezer legt op een opslag zonder deze bak niets aan (kern/webmaker-opslag.js).';
 
 const leest = (route, mutatieId, nagekeken, bewijs) => [route, {
   mutatieId, herkomst: 'mens',

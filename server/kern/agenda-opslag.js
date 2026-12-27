@@ -17,5 +17,10 @@ module.exports = function maakAgendaOpslag({ db }) {
     const items = db.data.agendas?.[ownerKey];
     return Array.isArray(items) ? items : [];
   }
-  return { agendaWortel, agendaItems, agendaLees };
+  // Voor ./agenda-vergeten.js: een agenda weg, en alle andere ([van wie, items]). Legt niets aan.
+  function agendaWeg(ownerKey) { if (db.data.agendas) delete db.data.agendas[ownerKey]; }
+  function agendaLades() {
+    return Object.entries(db.data.agendas || {}).filter(([, items]) => Array.isArray(items));
+  }
+  return { agendaWortel, agendaItems, agendaLees, agendaWeg, agendaLades };
 };

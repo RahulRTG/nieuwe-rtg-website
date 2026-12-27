@@ -80,7 +80,13 @@ const TOETSEN = Object.freeze([
   'test/werkcontract-concern-http.pg.test.js',
   'test/sollicitatie-aanname-http.pg.test.js',
   'test/aanname-accountcommit.pg.test.js',
-  'test/abonnementen-keten.pg.test.js'
+  'test/abonnementen-keten.pg.test.js',
+  'test/marketing-verse-opslag.pg.test.js',
+  'test/entiteitbetaling.pg.test.js',
+  'test/prplus-klok.pg.test.js',
+  'test/vergeten-samenloop.pg.test.js',
+  'test/marketing-model.pg.test.js',
+  'test/rtmail-concept.pg.test.js'
 ]);
 
 const toetslijstSha256 = crypto.createHash('sha256').update(TOETSEN.join('\n') + '\n').digest('hex');

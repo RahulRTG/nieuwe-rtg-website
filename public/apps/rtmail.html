@@ -203,6 +203,7 @@
   <div class="leeg">Laden…</div>
 </main>
 <script src="/shared/uitvoer.js"></script>
+<script src="/shared/huislink.js"></script>
 <script src="/apps/rtmail-instellingen.js"></script>
 <script>
 const $=s=>document.querySelector(s);
@@ -235,8 +236,11 @@ function bandVan(m){
 // geverifieerd bericht is de link inert (nooit te openen); bij een vertrouwd
 // bericht kan de link alleen na een expliciete bevestiging open in een nieuw
 // tabblad. RTMAIL rendert nooit HTML uit een bericht.
+// Een adres in het huis (shared/huislink.js) opent bij een vertrouwd bericht wel meteen.
+// Dat gaat voor: anders heet een link naar RTG, met ons eigen domein ervoor, "buiten RTG".
 const LINK_RE=/(?:https?:\/\/|ftp:\/\/|www\.)[^\s<>()"']+/gi;
-function veiligBody(raw, vertrouwd){
+const veiligBody=(raw,vertrouwd)=>vertrouwd?RTGHuislink.html(raw,esc,'lk ok',s=>externeLinks(s,true)):externeLinks(raw,false);
+function externeLinks(raw, vertrouwd){
   raw=String(raw==null?'':raw); let out='',last=0,mm;
   while((mm=LINK_RE.exec(raw))){
     out+=esc(raw.slice(last,mm.index));
@@ -247,8 +251,11 @@ function veiligBody(raw, vertrouwd){
   }
   out+=esc(raw.slice(last)); LINK_RE.lastIndex=0; return out;
 }
-function bindLinks(root,bron){ root.querySelectorAll('a.lk.ok[data-ext]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); externPoort(a.dataset.ext,bron);})); }
-// Post van een zaak: na 'Toch openen' telt de zaak een klik op deze mail, nooit wie (kern/marketing/kliks.js).
+// Een klik telt op de link zoals hij in de mail staat; zo zoekt de server hem ook op.
+function bindLinks(root,bron){ root.querySelectorAll('a.lk.ok[data-ext]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault(); externPoort(a.dataset.ext,bron);}));
+  root.querySelectorAll('a[data-huislink]').forEach(a=>a.addEventListener('click',()=>telKlik(bron,a.textContent))); }
+function telKlik(bron,url){ if(bron&&bron.bron==='zaak') api('klik',{bericht:bron.id,url},{keepalive:true}).catch(()=>{}); }
+// Post van een zaak: bij openen telt de zaak een klik op deze mail, nooit wie (kern/marketing/kliks.js).
 function externPoort(url,bron){
   const m=document.createElement('div'); m.className='modal';
   m.innerHTML='<div class="box"><h2>Externe link</h2><p>Deze link leidt buiten RTG. RTG heeft de bestemming niet gecontroleerd - open alleen wat je vertrouwt.</p><div class="url">'+esc(url)+'</div><div class="rij2"><button id="mAnn">Annuleren</button><button class="prim" id="mOpen">Toch openen</button></div></div>';
@@ -256,10 +263,10 @@ function externPoort(url,bron){
   const weg=()=>m.remove();
   m.addEventListener('click',e=>{ if(e.target===m) weg(); });
   m.querySelector('#mAnn').addEventListener('click',weg);
-  m.querySelector('#mOpen').addEventListener('click',()=>{ if(bron&&bron.bron==='zaak') api('klik',{bericht:bron.id,url}).catch(()=>{}); let u=url; if(/^www\./i.test(u)) u='https://'+u; window.open(u,'_blank','noopener,noreferrer'); weg(); });
+  m.querySelector('#mOpen').addEventListener('click',()=>{ telKlik(bron,url); let u=url; if(/^www\./i.test(u)) u='https://'+u; window.open(u,'_blank','noopener,noreferrer'); weg(); });
 }
-async function api(pad, body){
-  const r=await fetch('/api/member/rtmail/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})});
+async function api(pad, body, opties){
+  const r=await fetch('/api/member/rtmail/'+pad,{...opties,method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})});
   const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Er ging iets mis.'); return d;
 }
 async function laadInbox(){

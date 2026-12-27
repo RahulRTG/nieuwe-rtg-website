@@ -28,6 +28,15 @@ module.exports = ({ comm }) => {
      (kern/leverancier/beschermdesoorten.js, werving). */
   const verborgen = (a, g) => !a.manager && !!g && ((g.meta && g.meta.bron === 'Werk') || g.bron === 'Werk');
 
+  /* NIEMAND MEER AAN DE ANDERE KANT. Heeft de klant zijn gegevens laten verwijderen, dan is de
+     zaak de enige deelnemer. Het gesprek heeft dan geen naam en gaat ook niet open; het hoort
+     niet in de lijst en niet bij de zoekresultaten. Zelfde regel als voor de gastenlijst
+     (kern/comm/gast-lijsten.js). */
+  const verlaten = (gesprekId) => {
+    const g = comm.gesprekVan(gesprekId);
+    return !g || (g.deelnemers || []).length < 2;
+  };
+
   /* Onder WELKE sleutel dit gesprek van jou is. In de praktijk staat er een
      van de twee in een gesprek -- een gedeelde zaakinbox en een collega-DM
      zijn verschillende dingen -- maar niets in de kern verbiedt allebei, en
@@ -89,5 +98,5 @@ module.exports = ({ comm }) => {
     if (a && a.soort === 'mens') return { soort: 'collega', staffId: a.nummer };
     return null;
   }
-  return { actor, alsWie, hoeTeOpenen, verborgen };
+  return { actor, alsWie, hoeTeOpenen, verborgen, verlaten };
 };

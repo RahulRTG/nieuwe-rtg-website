@@ -16,7 +16,7 @@ function totalenVan(delen) {
 }
 
 module.exports = (sctx, beeld) => {
-  const { app, beheerVan, eigenVeld, W } = sctx;
+  const { app, beheerVan, eigenVeld, werkruimtesKijk } = sctx;
   const PRODUCTIE = String(process.env.NODE_ENV || '') === 'production';
 
   app.post('/api/bedrijf/geconsolideerd', (req, res) => {
@@ -27,7 +27,7 @@ module.exports = (sctx, beeld) => {
       const mee = [];
       let geweigerd = 0;
       for (const code of gevraagd) {
-        const d = eigenVeld(W(), code);
+        const d = eigenVeld(werkruimtesKijk(), code);
         const l = d && d.moeder === w.code
           ? Object.values(d.leden || {}).find(x => x && x.rtgKey === req.session.key && x.status === 'actief') : null;
         const rechten = l && sctx.rechtenVan ? sctx.rechtenVan(l) : [];
@@ -43,7 +43,7 @@ module.exports = (sctx, beeld) => {
 
     const sleutels = req.body.dochterTokens && typeof req.body.dochterTokens === 'object'
       ? req.body.dochterTokens : {};
-    const dochters = Object.values(W()).filter(x => x.moeder === w.code);
+    const dochters = Object.values(werkruimtesKijk()).filter(x => x.moeder === w.code);
     const mee = [], zonder = [];
     for (const d of dochters) {
       if (sctx.sleutels.beheerVan(d, eigenVeld(sleutels, d.code))) mee.push(d); else zonder.push(d.code);

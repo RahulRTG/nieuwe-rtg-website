@@ -23,7 +23,7 @@
 const MATEN = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const SEIZOENEN = ['SS', 'AW', 'Pre', 'Resort', 'Capsule'];
 
-function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst }) {
+function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts }) {
   const id = () => crypto.randomBytes(4).toString('hex');
   const nu = () => new Date().toISOString();
   const vandaag = () => new Date().toISOString().slice(0, 10);
@@ -45,7 +45,8 @@ function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, ss
      het mounten de context in zodat de volgende hem kan gebruiken. */
   const ctx = { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
-    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad };
+    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad,
+    lidWeg: require('./lidweg')(accounts) };
   const deelAssortiment = require('./retail/assortiment')(ctx);
   Object.assign(ctx, deelAssortiment);
   const deelKlant = require('./retail/klant')(ctx);

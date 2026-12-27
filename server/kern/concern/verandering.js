@@ -28,7 +28,7 @@ const MAX_OPNAMES = 20;
 
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, entiteitVind, entiteitBeeld, entiteitAlle,
-    vestigingAlleVanEntiteit, employmentVanEntiteit, employmentVanPersoon,
+    vestigingAlleVanEntiteit, vestigingZaken, vestigingVanUnit, employmentVanEntiteit, employmentVanPersoon,
     employmentVind, employmentBeeindig, uitnodigingOpenstaand,
     tijdGeschiedenis, tijdZet, tijdVandaag, concernUbo, opslag } = ctx;
 
@@ -51,7 +51,7 @@ module.exports = (ctx) => {
     for (const e of ents) {
       const v = vestigingAlleVanEntiteit(e.id).filter(x => !x.gesloten);
       const m = employmentVanEntiteit(e.id, false);
-      const z = v.reduce((n, x) => n + (x.units || []).length, 0);
+      const z = v.reduce((n, x) => n + vestigingZaken(x).length, 0);
       vestigingen += v.length; mensen += m.length; zaken += z;
       perEntiteit.push({ entiteit: e.id, naam: entiteitBeeld(e).naam,
         vestigingen: v.length, mensen: m.length, zaken: z });
@@ -112,7 +112,10 @@ module.exports = (ctx) => {
     c.feiten = (c.feiten || []).filter(f => !ids.has(f.entiteit));
 
     for (const e of o.entiteiten) c.entiteiten[e.id] = JSON.parse(JSON.stringify(e));
-    for (const v of o.vestigingen) c.vestigingen[v.id] = JSON.parse(JSON.stringify(v));
+    /* Een zaak die sinds de opname bij een ANDER hangt, komt niet dubbel terug: zij hoort
+       bij precies een vestiging (./vestiging.js). De eigen vestigingen zijn hierboven weg. */
+    for (const v of o.vestigingen) c.vestigingen[v.id] = Object.assign(JSON.parse(JSON.stringify(v)),
+      { units: (v.units || []).filter(code => !vestigingVanUnit(code)) });
     for (const m of o.employments) c.employments[m.id] = JSON.parse(JSON.stringify(m));
     c.feiten.push(...JSON.parse(JSON.stringify(o.feiten)));
     save();

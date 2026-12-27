@@ -6,16 +6,15 @@
 
 module.exports = (kern, deuren) => {
   const { app, db, save, schoon, supplierAuth, managerOnly } = kern;
-  /* De uitgangen staan in ./marketing-uitgangen.js. */
-  const uitgangen = require('./marketing-uitgangen')(kern, deuren);
-  /* De draaiboeken lezen het klantenboek door de smalle ingang (opzet/kanalentoegang.js). */
-  const marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code) => kern.zaakKanalen.klanten(code),
+  const uitgangen = require('./marketing-uitgangen')(kern);
+  /* Alles door de smalle ingang (opzet/kanalentoegang.js). */
+  const marketing = require('../../kern/marketing')({ db, save, schoon, model: kern.anthropic, uitgangen, klanten: (code, dag) => kern.zaakKanalen.klanten(code, dag), meelezers: (code) => kern.zaakKanalen.werkRuimtes(code),
+    balieSlot: kern.zaakKanalen.balieSlot,
     web: { stand: (code) => kern.zaakKanalen.vindbaarheid(code), leeg: () => kern.zaakKanalen.leegZoekwoorden() },
     cijfers: (code, dag) => kern.zaakKanalen.dagcijfers(code, dag),
     salon: (code, ids) => kern.zaakKanalen.salonCijfers(code, ids),
     finance: (code) => kern.zaakKanalen.financeStand(code),
-    support: { gastchat: (c) => kern.zaakKanalen.gastchats(c), postvak: (c) => kern.zaakKanalen.postdraden(c),
-      tickets: (c) => kern.zaakKanalen.tickets(c), team: (id) => kern.zaakKanalen.teamdraden(id) },
+    support: require('./marketing-teampost').bronnen(kern),
     pipeline: { offertes: (c, nu) => kern.zaakKanalen.offertes(c, nu), kansen: (c, nu) => kern.zaakKanalen.werkKansen(c, nu),
       klanten: (c) => kern.zaakKanalen.klanten(c), facturen: (c) => kern.zaakKanalen.financeStand(c).open },
     delivery: { klussen: (c, nu) => kern.zaakKanalen.klussen(c, nu), projecten: (c) => kern.zaakKanalen.werkProjecten(c) },
@@ -39,7 +38,7 @@ module.exports = (kern, deuren) => {
   app.post('/api/supplier/marketing/balie', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
     /* De ochtend en de startgids rijden mee: lezingen op dezelfde balie, zonder eigen deur. */
-    const l = marketing.balie.lijst(req.supplier.code);
+    const l = marketing.balie.overzicht(req.supplier.code);
     antwoord(res, l.error ? l : { ...l, ochtend: marketing.ochtend.lees(req.supplier.code), start: marketing.start.stand(req.supplier.code) });
   });
 

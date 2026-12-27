@@ -23,8 +23,13 @@ module.exports = ({ rid, nu, zetWie, regelUitvoeren }) => {
     },
     'ticket.maak': (g, plan) => {
       const S = (g.w.tickets = g.w.tickets || {});
-      const t = { id: rid(5), titel: plan.velden.titel, klantId: null, prioriteit: 'normaal',
-        status: 'open', reacties: [], at: nu(), door: plan.door };
+      /* `onderwerp` is het veld dat ./service.js en elk scherm lezen; `titel` is
+         het woord van de werkbalk en blijft voor de bon. Tot 22 december 2026
+         stond alleen `titel` erop, en was zo'n ticket overal een ticket zonder
+         onderwerp. */
+      const t = { id: rid(5), onderwerp: plan.velden.titel, titel: plan.velden.titel, tekst: null,
+        klantId: null, melder: null, wie: null, prioriteit: 'normaal', status: 'open', storingId: null,
+        reacties: [], eersteReactieAt: null, at: nu(), door: plan.door };
       S[t.id] = t;
       return { ok: true, resultaat: t, verwijzing: { soort: 'ticket', id: t.id, titel: t.titel } };
     }

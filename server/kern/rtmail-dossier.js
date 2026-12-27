@@ -40,7 +40,7 @@ module.exports = ({ db, save, crypto, rtmail, team, sla }) => {
   const kap = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').trim().slice(0, n);
 
   const opslag = require('./rtmail-opslag')({ db, save });
-  const store = opslag.postvak; // beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
+  const store = opslag.kijk; // lezen: schept niets, en beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
 
   /* Het team EN het bericht, of een fout met de reden. Deze functie is de
      poort: geen enkele andere functie hier praat met de opslag zonder eerst

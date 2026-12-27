@@ -103,6 +103,7 @@
   }
 
   function enterApp(){
+    if (prKamer()) return;
     $('#staffPick').classList.remove('open');
     $('#spPin').classList.remove('open');
     $('#gate').style.display = 'none';
@@ -137,7 +138,7 @@
       if (SDEF && st.supplier && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
       applyState(st);
       let stn = null; try { stn = localStorage.getItem('rtg_sup_station'); } catch(e2){}
-      if (stn) enterStation(stn); else enterApp();
+      if (stn && location.hash !== PR_KAMER) enterStation(stn); else enterApp();
       toonBericht();   // na de sectorwissel: het bericht van de inlog hierboven
     } catch(e){
       API.token = null;

@@ -12,7 +12,7 @@ module.exports = (ctx) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/vakwerk/pro3', bezit: { vakRitmes: 'lijst', vakWachtlijst: 'lijst' } });
   const ritmes = () => eigen.bak('vakRitmes');
   const wacht = () => eigen.bak('vakWachtlijst');
-  // lezen zonder scheppen -- zie kijk() in kern/eigencollectie.js
+  // lezen zonder scheppen
   const ritmesLees = () => eigen.kijk('vakRitmes');
   const wachtLees = () => eigen.kijk('vakWachtlijst');
   const pubRitme = r => ({ id: r.id, supplierCode: r.supplierCode, zaak: r.supplierName, klant: r.customerCodename,
@@ -144,5 +144,5 @@ module.exports = (ctx) => {
   }
 
   return { ritmeTick, ritmeStart, ritmesVanLid, ritmesVanZaak, ritmeStop,
-    wachtZet, wachtVanZaak, wachtUitnodig, wachtVrij };
+    wachtZet, wachtVanZaak, wachtUitnodig, wachtVrij, afsprakenVergeet: require('./vergeten').afspraken(eigen) };
 };

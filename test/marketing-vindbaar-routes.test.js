@@ -80,7 +80,7 @@ test('3. na goedkeuring vindt een lid de site op de beschrijving, en zoeken telt
   assert.ok(!(await api('/api/browser/zoek', { q: WOORD }, lid)).body.sites.some((s) => s.adres === 'kikunoi-vindbaar'));
 
   const voorSite = (await api('/api/supplier/site/haal', { id }, manager)).body.design;
-  const g = await api('/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren' }, manager);
+  const g = await api('/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, actie: 'goedkeuren', versie: 2 }, manager);
   assert.equal(g.status, 200, JSON.stringify(g.body));
   assert.equal(g.body.voorstel.uitgevoerd, true, g.body.voorstel.uitgangReden);
   assert.match(g.body.voorstel.uitkomst, /zoekt er nu op/);

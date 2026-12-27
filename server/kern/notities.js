@@ -28,7 +28,7 @@ function maakNotities({ db, save, bijeen, inBundel, crypto, schoon, keyVanCodena
   const vastleggen = require('../lib/duurzaam')({ bijeen, save: save.bind(null, ['notities']), inBundel, bron: 'notities' });
   const nu = () => new Date().toISOString();
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
-  const eigenNotities = require('./eigencollectie')({ db, domein: 'kern/notities', bezit: { notities: 'kaart' } });
+  const eigenNotities = require('./notities-opslag')({ db });
   const store = (schrijf = false) => schrijf ? eigenNotities.bak('notities') : eigenNotities.kijk('notities');
   const ruw = (k, schrijf = false) => {
     const s = store(schrijf);
@@ -48,26 +48,7 @@ function maakNotities({ db, save, bijeen, inBundel, crypto, schoon, keyVanCodena
     return {};
   };
 
-  function publiek(n, kijker, eigenaar) {
-    return { id: n.id, soort: n.soort, titel: n.titel, tekst: n.tekst || '',
-      items: (n.items || []).map(x => ({ t: x.t, af: !!x.af })),
-      vast: !!n.vast, archief: !!n.archief, gewijzigd: n.gewijzigd,
-      herinnerOp: n.herinnerOp || null, herinnerTijd: n.herinnerTijd || null,
-      vanMij: eigenaar === kijker, door: eigenaar === kijker ? null : naam(eigenaar),
-      gedeeldMet: eigenaar === kijker ? (n.gedeeldMet || []).map(naam) : undefined };
-  }
-
-  function lijst(key) {
-    const eigen = alleVan(key).map(n => publiek(n, key, key));
-    const gedeeld = [];
-    for (const [owner, arr] of Object.entries(store())) {
-      if (owner === 'lid:' + key) continue;
-      for (const n of arr || []) if ((n.gedeeldMet || []).includes(key) && !n.archief)
-        gedeeld.push(publiek(n, key, owner.slice(4)));
-    }
-    const orde = (a, b) => (b.vast - a.vast) || String(b.gewijzigd).localeCompare(String(a.gewijzigd));
-    return { status: 200, eigen: eigen.sort(orde), gedeeld: gedeeld.sort(orde) };
-  }
+  const { lijst } = require('./notities-lezen')({ store, alleVan, naam });
 
   /* de gekoppelde agenda-afspraak: zetten, verzetten of opruimen */
   async function agendaBij(eigenaar, n) {

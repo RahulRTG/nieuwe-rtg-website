@@ -232,3 +232,26 @@ test('10. een oude proef vervalt, en zegt dat', () => {
   assert.match(l.reden, new RegExp('ouder dan ' + h.GELDIG_DAGEN + ' dagen'));
   assert.equal(l.proef.at, oud, 'en hij noemt WELKE proef het was');
 });
+
+test('11. een werkruimte met een koppeling slaagt ook, en de proef noemt wat hij met opzet niet terugzet', () => {
+  /* Koppelingen legt een inlezing niet terug (kern/tenant/uitgang-grens.js).
+     Telden ze mee als verschil, dan zakte de proef van elke werkruimte die aan
+     een entiteit hangt -- en was hij nooit het bewijs dat hij hoort te zijn. */
+  const db = { data: { tenants: { 'O-X': { org: 'O-X' } }, werkruimtes: { WECHT: { code: 'WECHT', naam: 'Echt', leden: {},
+    taken: [{ id: 'T1' }], entiteitId: 'E1', betaalwijze: 'entiteit', betaalKeuze: { entiteit: 'E1', lid: 'l1', at: '2026-12-01T10:00:00.000Z' },
+    tekenwijze: { wijze: 'bestuur' }, zaakLeest: { zaak: 'KIKUNOI', entiteit: 'E1', lid: 'l1' } } } } },
+    NIET = ['betaalKeuze', 'betaalwijze', 'entiteitId', 'tekenwijze', 'zaakLeest'];
+  const voor = JSON.stringify(db.data.werkruimtes.WECHT);
+  const register = { vanWerkruimte: () => ({ org: 'O-X' }), haal: () => ({ org: 'O-X' }) };
+  const uitgang = require('../server/kern/tenant/uitgang')({ db, save() {}, register: { vanWerkruimte: () => null } });
+  const uit = require('../server/kern/tenant/herstelproef')({ db, save() {}, register, uitgang }).doe('WECHT', 'toets');
+  assert.equal(uit.proef.gelukt, true, JSON.stringify(uit.proef.verschillen));
+  assert.deepEqual([...uit.proef.nietTeruggezet].sort(), NIET);
+  /* Wie echt inleest (TENANT.md, de verhuizing) krijgt dezelfde lijst in zijn antwoord:
+     anders denkt hij dat de zaak weer meeleest, of dat er weer via de entiteit wordt betaald. */
+  const uitvoer = uitgang.exporteer('WECHT').uitvoer, in1 = uitgang.lees(uitvoer);
+  assert.deepEqual([...in1.nietTeruggezet].sort(), NIET);
+  for (const veld of in1.nietTeruggezet) assert.equal(db.data.werkruimtes[in1.werkruimte][veld], undefined, veld + ' staat er ook echt niet');
+  assert.equal(JSON.stringify(db.data.werkruimtes.WECHT), voor, 'het origineel is niet aangeraakt');
+});
+

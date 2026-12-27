@@ -25,6 +25,33 @@
 'use strict';
 
 const KLOK = require('../../bedrijf/contractklok');
+const BELEID = require('../../bedrijf/rollen-beleid');
+const { ruimteOpen } = require('../../bedrijf/zaakketen');
+
+/* WIE DE BRUG OVER MAG.
+
+   Tot 22 december 2026 was een code genoeg: wie een bestaande werkruimtecode
+   in het lichaam zette, kreeg de koppeling, en las daarna titel, wederpartij
+   en einddatum van de contracten van een organisatie waar hij niets mee te
+   maken had. Een proef met twee losse accounts liet dat zien. De eigendoms-
+   controle van de routes (`mijn`) bewaakt de ONDERNEMING; de werkruimte aan de
+   andere kant van de brug bewaakte niemand.
+
+   De regel is nu dezelfde als in het Werk OS zelf (bedrijf/contract.js vraagt
+   `werkPoort(..., 'recht')`): de eigenaar van de onderneming moet in die
+   werkruimte een ACTIEF lid zijn dat aan zijn RTG-account is gekoppeld, met
+   een rol die het recht `recht` draagt en waarvan het venster vandaag open
+   staat. En de werkruimte moet open zijn: staat Werk OS dicht of is de tenant
+   in bewaring, dan kan ook een medewerker er niet bij. De brug mag nooit ruimer
+   zijn dan de poort waar hij omheen loopt. */
+const RECHT = 'recht';
+
+/* EEN ANTWOORD VOOR "BESTAAT NIET" EN "IS NIET VAN U". Twee verschillende
+   antwoorden maken van deze deur een orakel: een code is zes tekens, dus wie
+   mag raden en het verschil hoort, leest in een avond welke werkruimtes er
+   bestaan. */
+const GEEN_KOPPELING = { status: 404, error: 'Deze werkruimte bestaat niet, of uw RTG-account is er geen ' +
+  'actief lid met het recht om contracten in te zien. Koppel in RTG Werk OS eerst uw account.' };
 
 /* Binnen hoeveel dagen een naderende opzegdag op het dagbeeld komt. Ruim
    genoeg om nog iets te kunnen doen; een signaal op de dag zelf is geen
@@ -35,14 +62,21 @@ module.exports = ({ db }) => {
 
   const werkruimtes = () => (db.data.werkruimtes && typeof db.data.werkruimtes === 'object'
     ? db.data.werkruimtes : {});
+  const ruimte = (code) => {
+    const alle = werkruimtes();
+    return Object.prototype.hasOwnProperty.call(alle, code) ? alle[code] : null;
+  };
+  const vandaagStr = (v) => v || new Date().toISOString().slice(0, 10);
+  const magLezen = (w, o, dag) => !!BELEID.lidMetRecht(w, o && o.eigenaar, RECHT, dag) && ruimteOpen(db, w);
 
   /* De werkruimte koppelen. Hij moet bestaan -- een code uit het lichaam is
      geen bewijs dat er iets achter zit, en een koppeling naar het niets zou
-     later als "geen contracten" lezen. */
-  function ondernemingWerkruimte(o, code, save) {
+     later als "geen contracten" lezen. En hij moet van de vrager zijn: zie
+     `magLezen` hierboven. Loskoppelen mag altijd; dat geeft niets prijs. */
+  function ondernemingWerkruimte(o, code, save, vandaag) {
     const c = String(code || '').trim().toUpperCase();
     if (!c) { delete o.werkruimte; save(); return { ok: true, werkruimte: null }; }
-    if (!werkruimtes()[c]) return { status: 404, error: 'Deze werkruimte bestaat niet.' };
+    if (!magLezen(ruimte(c), o, vandaagStr(vandaag))) return Object.assign({}, GEEN_KOPPELING);
     o.werkruimte = c;
     save();
     return { ok: true, werkruimte: c };
@@ -52,17 +86,29 @@ module.exports = ({ db }) => {
     if (!o) return null;
     if (!o.werkruimte) {
       return { ok: true, stand: 'geen-werkruimte', aantal: null, contracten: [],
-        uitleg: 'De contractbibliotheek hoort bij een werkruimte van RTG Werk OS. Koppel er een, dan zetten wij de klok van uw contracten op dit scherm.',
+        uitleg: 'De contractbibliotheek hoort bij een werkruimte van RTG Werk OS. Koppel er een waarin uw RTG-account lid is met de rol directie of jurist, dan zetten wij de klok van uw contracten op dit scherm.',
         /* Expliciet null en niet 0: wij weten het niet, en dat is iets anders
            dan "er zijn er geen". */
         let: 'Zonder koppeling weten wij niet of u contracten heeft; dit is geen bevestiging dat er niets loopt.' };
     }
-    const w = werkruimtes()[o.werkruimte];
+    const w = ruimte(o.werkruimte);
     if (!w) {
-      return { ok: true, stand: 'werkruimte-weg', aantal: null, contracten: [],
+      return { ok: true, stand: 'werkruimte-weg', aantal: null, contracten: [], werkruimte: o.werkruimte,
         uitleg: 'De gekoppelde werkruimte (' + o.werkruimte + ') bestaat niet meer.' };
     }
-    const dagStr = vandaag || new Date().toISOString().slice(0, 10);
+    const dagStr = vandaagStr(vandaag);
+    /* BIJ ELKE LEZING OPNIEUW, en niet alleen bij het koppelen. Een koppeling
+       is een aantekening van toen; het recht is van nu. Wie uit dienst is, zijn
+       rol kwijt is of zijn account heeft losgemaakt, leest hier niets meer --
+       en een koppeling van voor 22 december, toen een code volstond, is hiermee
+       ook dicht. Niets uit de werkruimte gaat mee in dit antwoord. */
+    if (!magLezen(w, o, dagStr)) {
+      return { ok: true, stand: 'geen-toegang', aantal: null, contracten: [],
+        werkruimte: o.werkruimte,
+        uitleg: 'Werkruimte ' + o.werkruimte + ' is gesloten, of uw RTG-account is er geen actief lid met het recht om contracten ' +
+          'in te zien. Koppel in RTG Werk OS uw account aan een lid met de rol directie of jurist.',
+        let: 'Zonder dat recht weten wij niet of er contracten lopen; dit is geen bevestiging dat er niets loopt.' };
+    }
     const rijen = Object.values(w.contracten || {}).map(c => Object.assign({
       id: c.id, titel: c.titel, wederpartij: c.wederpartij, soort: c.soort,
       status: c.status, eindigt: c.eindigt || null, stilzwijgend: !!c.stilzwijgend

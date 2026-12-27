@@ -37,16 +37,13 @@ const dagenGeleden = (iso, nuMs) => {
   return Number.isFinite(t) ? Math.floor((nuMs - t) / DAG) : null;
 };
 
-module.exports = ({ db, klantenboek, boekingenVanZaak }) => {
-
-  const zaakVan = (o) => (o && o.supplierCode
-    ? (db.data.suppliers || []).find(x => x.code === o.supplierCode) || null : null);
+module.exports = ({ db, zaakVan, klantenboek, boekingenVanZaak }) => {
 
   /* De offertes van deze zaak die nog op een antwoord van de ZAAK wachten.
      Gelezen uit db.data.vakOffertes, waar de offertestroom ze al neerzet. */
   function openOffertes(code) {
     const alle = Array.isArray(db.data.vakOffertes) ? db.data.vakOffertes : [];
-    return alle.filter(o => o && o.supplierCode === code && o.status === 'aangevraagd');
+    return alle.filter(x => x && x.supplierCode === code && x.status === 'aangevraagd');
   }
 
   /* De opvolging: wat vandaag aandacht verdient, met de reden erbij. Elke regel

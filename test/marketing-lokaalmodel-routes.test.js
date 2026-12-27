@@ -6,12 +6,14 @@
      - een Support-antwoord op een echte gastchat wordt door het model
        herschreven als aanpassing "door lokaal model", en het model zag alleen
        het bericht van de gast waarop geantwoord wordt;
-     - de vlag alleenLokaal reist niet mee naar de modelserver.
+     - de vlag alleenLokaal reist niet mee naar de modelserver;
+     - wat een manager bewaart terwijl het model nadenkt, blijft staan: ook bij een
+       voorstel dat nog aan de beurt moest komen, en het model krijgt die tekst niet.
    Draai: node --test test/marketing-lokaalmodel-routes.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs'), os = require('os'), path = require('path'), http = require('http');
+const fs = require('fs'), os = require('os'), path = require('path');
 const { startServer } = require('./helper');
 
 let BASE, child, manager, model;
@@ -24,41 +26,23 @@ async function api(pad, body, token) {
   return { status: r.status, body: await r.json() };
 }
 
-function nepModelserver() {
-  return new Promise((resolve) => {
-    const verzoeken = [];
-    const srv = http.createServer((req, res) => {
-      const brok = [];
-      req.on('data', (c) => brok.push(c));
-      req.on('end', () => {
-        let body = {}; try { body = JSON.parse(Buffer.concat(brok).toString() || '{}'); } catch (e) {}
-        verzoeken.push(body);
-        const alles = JSON.stringify(body.messages || []);
-        const tekst = /eigen website/.test(alles) ? '# Het wintermenu\n\nWij koken met de winter, rustig en ingetogen.'
-          : /antwoord aan een gast/.test(alles) ? 'Dank voor uw bericht over de noten. Wij komen er vandaag bij u op terug.'
-          : /Salon-post/.test(alles) ? 'Dank voor uw reactie over de schaaldieren. Wij koken op verzoek zonder.'
-          : 'Dank u.';
-        res.setHeader('content-type', 'application/json');
-        res.end(JSON.stringify({ choices: [{ message: { role: 'assistant', content: tekst }, finish_reason: 'stop' }],
-          usage: { prompt_tokens: 10, completion_tokens: 10 } }));
-      });
-    });
-    srv.listen(0, '127.0.0.1', () => resolve({ srv, verzoeken, base: 'http://127.0.0.1:' + srv.address().port }));
-  });
-}
+const zegt = (alles) => (/eigen website/.test(alles) ? '# Het wintermenu\n\nWij koken met de winter, rustig en ingetogen.'
+  : /antwoord aan een gast/.test(alles) ? 'Dank voor uw bericht over de noten. Wij komen er vandaag bij u op terug.'
+  : /Salon-post/.test(alles) ? 'Dank voor uw reactie over de schaaldieren. Wij koken op verzoek zonder.'
+  : 'Dank u.');
+/* Zolang `rem` open staat, denkt het model na over de vraag die het net kreeg (test 4). */
+let rem = null;
 
 test.before(async () => {
-  model = await nepModelserver();
-  ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '', RTG_AI_UIT: '',
-    LOCAL_AI_URL: model.base, LOCAL_AI_MODEL: 'rtg-local', RTG_EXTERNE_AI_UIT: '1',
-    ANTHROPIC_API_KEY: '', OPENAI_API_KEY: '', GEMINI_API_KEY: '', GOOGLE_API_KEY: '' } }));
+  model = await require('./lib/modelserver')({ antwoord: zegt, denkt: () => rem });
+  ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '', ...model.omgeving } }));
   const roster = (await api('/api/supplier/roster', { code: 'KIKUNOI' })).body;
   const man = roster.staff.find((x) => x.role === 'manager');
   manager = (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: man.id, pin: '1234' })).body.token;
 });
 test.after(() => {
   if (child) try { child.kill('SIGKILL'); } catch (e) {}
-  if (model) model.srv.close();
+  if (model) model.stop();
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
 
@@ -115,4 +99,44 @@ test('3. Comment & DM (besluit van 21 december): het lokale model ziet de reacti
   assert.ok(p, 'het model kreeg de reactie');
   assert.match(wat(p), /De post van de zaak waaronder gereageerd werd:\\nHet wintermenu staat klaar/, 'de post gaat mee');
   assert.doesNotMatch(wat(p), /vegetarische/, 'een andere reactie gaat niet mee');
+});
+
+test('4. de voorstellen staan er al terwijl het model nadenkt, en de tekst die een manager dan bewaart blijft van hem', async () => {
+  const collega = await (async () => {
+    const team = (await api('/api/supplier/roster', { code: 'KIKUNOI' })).body.staff;
+    return (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: team.find((x) => x.role === 'manager').id, pin: '1234' })).body.token;
+  })();
+  for (const tier of ['lifestyle', 'business', 'rtg']) {
+    const gast = (await api('/api/login', { tier, pasApp: tier })).body.token;
+    const r = await api('/api/partner/chat/send', { supplierCode: 'KIKUNOI', dept: 'Team', text: 'Zitten er noten in de taart?' }, gast);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+  }
+  const wachtend = async () => (await api('/api/supplier/marketing/balie', {}, collega)).body.voorstellen
+    .filter((v) => v.uitgang === 'gastchat' && v.status === 'wacht' && /noten in de taart/.test(v.gastlijn.vraag));
+  for (const v of (await api('/api/supplier/marketing/balie', {}, collega)).body.voorstellen.filter((x) => x.gastlijn && x.status === 'wacht')) {
+    await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'afwijzen' }, collega);   // wat toets 2 achterliet
+  }
+  const eerder = model.verzoeken.length;
+  let door;
+  rem = new Promise((r) => { door = r; });
+  const klik = api('/api/supplier/marketing/support/antwoorden', {}, manager);
+  while (model.verzoeken.length === eerder) await new Promise((r) => setTimeout(r, 10));
+
+  const er = await wachtend();
+  assert.equal(er.length, 3, 'de collega ziet ze meteen, met de opzet');
+  assert.ok(er.every((v) => v.versie === 1 && !v.aangepast));
+  const nuBijModel = er[0], straks = er[2], EIGEN = 'Ja, onze taart bevat noten. Geef haar die niet.';
+  for (const v of [nuBijModel, straks]) {
+    const b = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: EIGEN, versie: 1 }, collega);
+    assert.equal(b.status, 200, JSON.stringify(b.body));
+  }
+  door(); rem = null;
+  const r = await klik;
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual(r.body.model, { herschreven: 1, gelaten: 2, opzet: 0, redenen: [] });
+  const na = await wachtend();
+  for (const v of [nuBijModel, straks]) assert.equal(na.find((x) => x.id === v.id).concept, EIGEN);
+  assert.equal(na.find((x) => x.id === er[1].id).aangepast.door, 'lokaal model', 'het derde herschreef het model wel');
+  assert.equal(model.verzoeken.length, eerder + 2, 'voor een voorstel dat al van een mens is wordt het model niet meer gevraagd');
+  assert.ok(model.verzoeken.every((p) => !wat(p).includes('Geef haar die niet')), 'en die tekst ziet het niet');
 });

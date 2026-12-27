@@ -30,22 +30,18 @@
 const UUR = 3600000;
 
 module.exports = (ctx) => {
-  const { d, save, nu, meter, bestandenOpslag } = ctx;
+  const { save, nu, meter, bestandenOpslag } = ctx;
 
   /* Wanneer is er voor het laatst gepeild? Per SOORT, want er komen er meer bij
      (de media van zaken zijn een tweede bron voor dezelfde soort, en die mag
      zijn eigen ritme hebben). */
-  function stand() {
-    const k = d();
-    if (!k.peilingen || typeof k.peilingen !== 'object') k.peilingen = {};
-    return k.peilingen;
-  }
+  const { kijk, bak } = require('../eigenvak')(ctx, 'peilingen');
 
   function peilOpslag(forceer) {
     if (!bestandenOpslag || typeof bestandenOpslag.bestandenOpslagPerLid !== 'function') {
       return { ok: false, waarom: 'De ledenkluis is niet aangesloten; er valt niets te peilen.' };
     }
-    const st = stand();
+    const st = kijk();
     const nuMs = Date.parse(nu());
     const vorige = st.opslag ? Date.parse(st.opslag.op) : 0;
     if (!forceer && Number.isFinite(vorige) && nuMs - vorige < UUR) {
@@ -61,12 +57,12 @@ module.exports = (ctx) => {
       if (!(gb > 0)) continue;
       if (meter.peil({ drager, soort: 'opslag', waarde: gb })) { gepeild++; totaal += gb; }
     }
-    st.opslag = { op: nu(), dragers: gepeild, totaalGB: meter.afrond(totaal) };
+    const opslag = bak().opslag = { op: nu(), dragers: gepeild, totaalGB: meter.afrond(totaal) };
     save();
-    return { ok: true, dragers: gepeild, totaalGB: st.opslag.totaalGB, op: st.opslag.op };
+    return { ok: true, dragers: gepeild, totaalGB: opslag.totaalGB, op: opslag.op };
   }
 
-  const laatstePeiling = () => stand().opslag || null;
+  const laatstePeiling = () => kijk().opslag || null;
 
   return { peilOpslag, laatstePeiling, UUR };
 };

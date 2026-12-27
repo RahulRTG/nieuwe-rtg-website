@@ -14,17 +14,20 @@
    lijn als de DM's en de sollicitaties in kern/vergeten.js -- de persoon eruit,
    het werk van de ander blijft.
 
-   Synchroon, want deze bytes staan op onze eigen schijf (anders dan de
-   mediastore, die ook een objectopslag op afstand kan zijn).
+   De bytes zelf gaan mee in de lijst van de aanroeper (`naderhand`, zie
+   vergeten/rest.js): eerst het bord vastleggen, dan pas de schijf.
 
    Afgesplitst uit bestanden.js toen die de 10 KB passeerde. */
-module.exports = function maakBestandenVergeten({ borden, wisItem, codenaamVan }) {
-  function bestandenVergeet(key) {
+module.exports = function maakBestandenVergeten({ borden, bestandenMap, codenaamVan }) {
+  function bestandenVergeet(key, naderhand) {
     const alle = borden();
     const eigen = alle['lid:' + key];
     let gewist = 0;
     if (eigen) {
-      for (const it of eigen.items || []) { wisItem(it); gewist++; }
+      for (const it of eigen.items || []) {
+        for (const { ref } of [it, ...(it.versies || [])]) if (ref) naderhand.add({ soort: 'kluis', wat: ref });
+        gewist++;
+      }
       delete alle['lid:' + key];
     }
     const code = codenaamVan(key);
@@ -41,5 +44,5 @@ module.exports = function maakBestandenVergeten({ borden, wisItem, codenaamVan }
     }
     return { gewist, ontdeeld };
   }
-  return { bestandenVergeet };
+  return { bestandenVergeet, bestandenMap };
 };

@@ -13,11 +13,14 @@
    De vestigingen staan in ./concern/vestiging.js, de juridische feiten en de
    tijdmachine in ./concern/feiten.js, de mensenkant (dienstverbanden, uitnodigen)
    in ./concern/mensen.js, de rechten en kwalificaties in ./concern/rechten.js, de veranderkant in
-   ./concern/verandering.js, het duiden van een naam in ./concern/duiding.js en de
-   rekening van een entiteit in ./concern/rekening.js: dit bestand ging over de
-   10 kB van het modulebeleid, en dat is de goede naad. */
+   ./concern/verandering.js, het duiden van een naam in ./concern/duiding.js, de
+   rekening van een entiteit in ./concern/rekening.js en het losmaken van een
+   werkruimte in ./concern/werkruimte.js: dit bestand ging over de 10 kB van het
+   modulebeleid, en dat is de goede naad. */
+const KETEN = require('../bedrijf/zaakketen');
+
 module.exports = (kern) => {
-  const { app, auth, accounts, ondernemingVind, concern } = kern;
+  const { app, auth, db, accounts, ondernemingVind, concern } = kern;
 
   /* Zoals in routes/member/onderneming.js: een kernmodule mag een domeinstand in
      `status` zetten, en res.status() weigert een niet-numerieke code. Alleen een
@@ -100,7 +103,11 @@ module.exports = (kern) => {
     stuur(res, concern.entiteitOnderneming(e, (req.body || {}).onderneming, magKoppelen));
   });
 
-  app.post('/api/concern/entiteit/verwijder', auth, (req, res) => {
+  /* Of er nog een werkruimte of een rekening aan hangt, geldt voor de stand van NU,
+     tot en met het opslaan: een andere server kan er net een hebben geopend. */
+  app.post('/api/concern/entiteit/verwijder', auth, async (req, res) => {
+    if (typeof db.verversVerzoekCollectie === 'function')
+      for (const bron of ['bankRekeningen', 'werkruimtes']) await db.verversVerzoekCollectie(bron, { bewaarLezing: true });
     const e = mijn(req);
     if (!e) return stuur(res, nietGevonden);
     stuur(res, concern.entiteitVerwijder(e, concern.concernHangtAan));
@@ -145,19 +152,15 @@ module.exports = (kern) => {
   });
 
   const personeelVan = (code) => (accounts && accounts.listStaff ? accounts.listStaff(code) : []);
-  /* Beheert dit lid de zaak? Een actieve manager in het personeelsregister van
-     die zaak; hier gebouwd en als hulp doorgegeven, zoals personeelVan. */
-  const beheertZaak = (req, code) => {
-    const acc = req.session && req.session.account;
-    if (!acc || acc.id == null || !accounts || !accounts.staffByMember) return false;
-    const rij = accounts.staffByMember(code, acc.id);
-    return !!(rij && rij.role === 'manager');
-  };
+  /* Beheert dit lid de zaak NU? Dezelfde vraag als bij een onderneming
+     (bedrijf/zaakketen.js), als hulp doorgegeven, zoals personeelVan. */
+  const beheertZaak = (req, code) => KETEN.beheertZaak(accounts, code, req.session.key);
   require('./concern/vestiging')(kern, { mijn, mijnVestiging, stuur, nietGevonden, beheertZaak });
   require('./concern/mensen')(kern, { mijn, mijnVestiging, stuur, nietGevonden, personeelVan });
   require('./concern/rechten')(kern, { mijn, stuur, nietGevonden });
   require('./concern/verandering')(kern, { mijn, stuur, nietGevonden });
   require('./concern/duiding')(kern, { mijn, stuur, nietGevonden });
   require('./concern/rekening')(kern, { mijn, stuur, nietGevonden });
+  require('./concern/werkruimte')(kern, { mijn, stuur, nietGevonden });
   require('./concern/voorstel')(kern, { mijn, stuur, nietGevonden });
 };

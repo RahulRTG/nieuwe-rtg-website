@@ -4,6 +4,7 @@
    en check-uit met een geplande uitbetaling. Nooit de belofte dat een
    betaling al verwerkt is. Krijgt de gedeelde ctx. */
 const herhaal = require('./herhaal');
+const annuleren = require('./annuleren');
 module.exports = (ctx) => {
   const { save, crypto, schoon, huizen, boekingen, TYPES, ANNULERING, geldigeDatum,
     nachten, vrij, nu, reiswijzer, ratingVan, gastScore, superhost, hostNaam } = ctx;
@@ -105,6 +106,7 @@ module.exports = (ctx) => {
     };
     boekingen().unshift(b);
     if (boekingen().length > 20000) boekingen().length = 20000;
+    h.laatsteBoeking = b.ref; // zo ziet wie dit huis op hetzelfde moment weghaalt (of zich laat wissen) deze boeking
     save();
     const uit = { ok: true, boeking: gastZicht(b) };
     if (h.land && reiswijzer) { const w = reiswijzer(h.land); if (!w.error) uit.reiswijzer = w; }
@@ -112,7 +114,8 @@ module.exports = (ctx) => {
   }
 
   /* De deurcode is er alleen voor de gast, vanaf 3 dagen voor aankomst (of na
-     check-in) -- niet eerder, en nooit voor iemand anders. */
+     check-in) -- niet eerder, en nooit voor iemand anders: hostZicht. */
+  const hostZicht = (b) => Object.assign(gastZicht(b), { deurcode: null });
   function gastZicht(b) {
     const kopie = Object.assign({}, b);
     const dichtbij = new Date(b.van) - Date.now() <= 3 * 86400000;
@@ -129,26 +132,17 @@ module.exports = (ctx) => {
     if (b.status !== 'aangevraagd') return { status: 409, error: 'Deze aanvraag is al behandeld.' };
     b.status = akkoord ? 'bevestigd' : 'afgewezen';
     save();
-    return { ok: true, boeking: gastZicht(b) };
+    return { ok: true, boeking: hostZicht(b) };
   }
 
-  // annuleren volgens het beleid van het huis; terugPct is registratief
+  // annuleren volgens het beleid van het huis (./annuleren.js)
   function annuleer(codenaam, ref) {
     const b = boekingen().find(x => x.ref === String(ref || ''));
     if (!b || b.gast !== codenaam) return { status: 404, error: 'Deze boeking is er niet.' };
-    if (!['aangevraagd', 'bevestigd'].includes(b.status)) return { status: 409, error: 'Deze boeking is niet meer te annuleren.' };
-    const h = huizen()[b.huisId];
-    const dagenVooraf = Math.floor((new Date(b.van) - Date.now()) / 86400000);
-    const beleid = h ? h.annulering : 'flex';
-    let terugPct = 0;
-    if (b.status === 'aangevraagd') terugPct = 100;
-    else if (beleid === 'flex') terugPct = dagenVooraf >= 1 ? 100 : 50;
-    else if (beleid === 'gemiddeld') terugPct = dagenVooraf >= 5 ? 100 : 50;
-    else terugPct = dagenVooraf >= 7 ? 50 : 0;
-    b.status = 'geannuleerd';
-    b.terugPct = terugPct;
+    if (!annuleren.nogOpen(b)) return { status: 409, error: 'Deze boeking is niet meer te annuleren.' };
+    const beleid = annuleren.laatVervallen(b, huizen()[b.huisId]);
     save();
-    return { ok: true, ref: b.ref, terugPct, beleid: ANNULERING[beleid] };
+    return { ok: true, ref: b.ref, terugPct: b.terugPct, beleid: ANNULERING[beleid] };
   }
 
   function checkin(codenaam, ref) {
@@ -161,7 +155,8 @@ module.exports = (ctx) => {
   }
   function checkuit(codenaam, ref) {
     const b = boekingen().find(x => x.ref === String(ref || ''));
-    if (!b || (b.gast !== codenaam && b.host !== codenaam)) return { status: 404, error: 'Deze boeking is er niet.' };
+    // ook een co-host: die ziet hetzelfde bord
+    if (!b || (b.gast !== codenaam && b.host !== codenaam && !ctx.magBeheren(huizen()[b.huisId], codenaam))) return { status: 404, error: 'Deze boeking is er niet.' };
     if (b.status !== 'ingecheckt') return { status: 409, error: 'Er is niemand ingecheckt.' };
     b.status = 'uitgecheckt';
     b.uitbetaling = { status: 'gepland', naar: 'de RTG Bank-rekening van de host', bedrag: b.prijsopbouw.totaal };
@@ -170,5 +165,5 @@ module.exports = (ctx) => {
   }
 
   return { thuisZoek: zoek, thuisDetail: detail, thuisBoek: boek, thuisBeslis: beslis,
-    thuisAnnuleer: annuleer, thuisCheckin: checkin, thuisCheckuit: checkuit, thuisGastZicht: gastZicht, thuisPubliek: publiek };
+    thuisAnnuleer: annuleer, thuisCheckin: checkin, thuisCheckuit: checkuit, thuisGastZicht: gastZicht, thuisHostZicht: hostZicht, thuisPubliek: publiek };
 };

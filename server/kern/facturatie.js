@@ -22,7 +22,7 @@ const SOORTEN = ['verkoop', 'dienst', 'huur'];
    deden ze ook. */
 
 function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon, automatisering, bijeen, inBundel }) {
-  const nu = () => new Date().toISOString();
+  const nu = () => require('../lib/klok').datum().toISOString();
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
   const rond = n => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -40,7 +40,7 @@ function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify
   const deelLoket = require('./facturatie/loket')(ctx);
   Object.assign(ctx, deelLoket);
   const { store, nummer, standaardBtw, verwerkRegels, boek, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast } = deelMotor;
-  const { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, bedragUit, aantalUit, codenaamUit, ai } = deelLoket;
+  const { publiek, vind, voorSupplier, voorLid, classificeer, mag, pdf, ai } = deelLoket;
 
   function boekInBundel(data) {
     // Deze ingang stelt meldingen uit; zonder duurzame buitenste bundel is
@@ -51,9 +51,10 @@ function maakFacturatie({ db, save, crypto, findSupplier, keyVanCodenaam, notify
   }
   const afwikkeling = require('./facturatie/afwikkeling')({ vind, save, crypto, nu, inBundel });
   const creditnota = require('./facturatie/creditnota')({ ...ctx, inBundel });
+  const koperopgave = require('./facturatie/koperopgave')(ctx);
   const regeling = require('./facturatie/betaalregeling')({ vind, save, crypto, nu, inBundel });
-  const herinnering = require('./facturatie/herinnering')({ vind, save, inBundel, nu: () => require('../lib/klok').datum().toISOString() });
-  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai, ...afwikkeling, ...creditnota, ...regeling, ...herinnering };
+  const herinnering = require('./facturatie/herinnering')({ vind, save, inBundel, nu });
+  return { SOORTEN, boek, boekInBundel, boekMetCodenaam, boekVast, factuurBetaald, factuurBetaaldVast, voorSupplier, voorLid, classificeer, vind, mag, pdf, publiek, standaardBtw, ai, ...afwikkeling, ...creditnota, ...koperopgave, ...regeling, ...herinnering };
 }
 
 module.exports = { maakFacturatie };

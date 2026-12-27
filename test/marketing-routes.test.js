@@ -76,7 +76,11 @@ test('4. voorstel, huisregel, aanpassen en goedkeuren; RTMAIL krijgt een concept
   const id = v.body.voorstel.id;
   assert.equal((await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren' }, manager)).status, 422);
   await api('/api/supplier/marketing/balie/beslis', { id, actie: 'aanpassen', concept: 'Een rustige avond bij ons.' }, manager);
-  const g = await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren' }, manager);
+  /* Wie de nieuwe tekst niet zag, keurt haar niet goed (server/kern/marketing/balie-besluit.js). */
+  const blind = await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren' }, manager);
+  assert.equal(blind.status, 409);
+  assert.match(blind.body.error, /intussen gewijzigd/);
+  const g = await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren', versie: 2 }, manager);
   assert.equal(g.status, 200);
   assert.equal(g.body.voorstel.status, 'goedgekeurd');
   assert.equal(g.body.voorstel.uitgevoerd, true);
@@ -96,9 +100,9 @@ test('4. voorstel, huisregel, aanpassen en goedkeuren; RTMAIL krijgt een concept
   /* en de startgids: dossier, voorstel en besluit staan, de aanmeldingen nog niet */
   assert.equal(lijst.body.start.volgende, 'aanmelding');
   for (const id of ['bereik', 'aanvragen', 'omzet']) assert.equal(o.regels.find((r) => r.id === id).graad, 'gemeten', id);
-  assert.match(o.regels.find((r) => r.id === 'omzet').tekst, /betaald, zonder wat werd terugbetaald/);
+  assert.match(o.regels.find((r) => r.id === 'omzet').tekst, /betaald aan boekingen en bestellingen, zonder wat werd terugbetaald/);
   assert.match(o.regels.find((r) => r.id === 'bereik').tekst, /nog geen website/);
-  assert.match(o.regels.find((r) => r.id === 'bereik').tekst, /De Salon wordt niet per dag geteld/);
+  assert.match(o.nietGeteld.join(' '), /De Salon.*niet per dag/, 'wat het huis niet bijhoudt, staat erbij');
 });
 
 test('5. een agent legt een opzet op de balie, met de werkwijze erbij', async () => {
@@ -144,6 +148,53 @@ test('6. de website krijgt het voorstel in zijn concept, De Salon plaatst het', 
   assert.equal(s.uitgevoerd, true, s.uitgangReden);
   assert.equal(s.uitkomst, 'geplaatst op De Salon');
   assert.equal((await api('/api/supplier/salon/stats', {}, manager)).body.posts, postsVoor + 1, 'een post erbij op De Salon');
+});
+
+/* Een site draagt zestig blokken; de website-maker laat de rest vallen. De balie telt
+   dus eerst, en haalt van een volle site niets af. */
+test('6a. past de tekst niet meer op de site, dan gebeurt er niets en wacht het voorstel met het aantal erbij', async () => {
+  const id = (await api('/api/supplier/site/mijn', {}, manager)).body.lijst[0].id;
+  const site = async () => (await api('/api/supplier/site/haal', { id }, manager)).body.design;
+  const d = await site();
+  const vul = async (n) => {
+    const blokken = Array.from({ length: n }, (_, i) => ({ type: 'tekst', tekst: 'Regel ' + (i + 1) }));
+    const r = await api('/api/supplier/site/bewaar', { design: { ...d, blokken } }, manager);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.equal((await site()).blokken.length, n);
+  };
+  await vul(59);
+  const v = await api('/api/supplier/marketing/agent', { agent: 'pagina', onderwerp: 'Terras', kern: 'Het terras gaat open.' }, manager);
+  const keur = async (versie) => (await api('/api/supplier/marketing/balie/beslis', { id: v.body.voorstel.id, versie, actie: 'goedkeuren' }, manager)).body.voorstel;
+  const vol = await keur(1);
+  assert.equal(vol.status, 'wacht');
+  assert.match(vol.uitgangReden, /al 59 blokken en draagt er hooguit 60/);
+  const na = await site();
+  assert.deepEqual([na.blokken.length, na.blokken[58].tekst], [59, 'Regel 59'], 'er is niets toegevoegd en niets weggevallen');
+  await vul(58);
+  assert.equal((await keur(1)).uitgevoerd, true, 'is er plaats, dan lukt hetzelfde voorstel alsnog');
+  assert.deepEqual((await site()).blokken.slice(-2).map((b) => b.tekst), ['Terras', 'Het terras gaat open.']);
+});
+
+/* Dezelfde maat als op de balie geldt voor wie zelf plaatst: niets wordt afgeknipt. */
+test('6b. een te lange post, aanbieding of peiling op De Salon wordt geweigerd, met het getal, en laat geen foto achter', async () => {
+  const bestanden = () => { let n = 0; const loop = (m) => { for (const f of fs.readdirSync(m, { withFileTypes: true })) f.isDirectory() ? loop(path.join(m, f.name)) : n++; }; const m = path.join(TMP, 'media'); if (fs.existsSync(m)) loop(m); return n; };
+  const posts = async () => (await api('/api/supplier/salon/stats', {}, manager)).body.posts;
+  const image = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+  const voor = [await posts(), bestanden()];
+  for (const [pad, body, zin] of [
+    ['post', { text: 'a'.repeat(601), image }, /Een Salon-post is hooguit 600 tekens; dit zijn er 601/],
+    ['deal', { titel: 'b'.repeat(81), text: 'Kort' }, /Een titel is hooguit 80 tekens; dit zijn er 81/],
+    ['deal', { titel: 'Diner', text: 'b'.repeat(401) }, /aanbieding is hooguit 400 tekens; dit zijn er 401/],
+    ['poll', { vraag: 'c'.repeat(141), opties: ['Ja', 'Nee'] }, /Een vraag is hooguit 140 tekens; dit zijn er 141/],
+    ['poll', { vraag: 'Welke?', opties: ['Ja', 'd'.repeat(61)] }, /Een antwoord is hooguit 60 tekens; dit zijn er 61/]
+  ]) {
+    const r = await api('/api/supplier/salon/' + pad, body, manager);
+    assert.equal(r.status, 400, pad + ' ' + JSON.stringify(r.body));
+    assert.match(r.body.error, zin);
+  }
+  assert.deepEqual([await posts(), bestanden()], voor, 'geen post en geen los bestand');
+  assert.equal((await api('/api/supplier/salon/post', { text: 'e'.repeat(600), image }, manager)).status, 200, 'precies 600 past');
+  assert.deepEqual([await posts(), bestanden() > voor[1]], [voor[0] + 1, true], 'en dan staat de foto er wel');
 });
 
 test('7. de Repurposer legt een goedgekeurde post als voorstellen op de balie, en plaatst of verstuurt niets', async () => {
@@ -233,10 +284,10 @@ test('11. Support met een echte gastchat: gast vraagt, agent stelt voor, manager
   assert.doesNotMatch(JSON.stringify(v.gastlijn.vraag), /user-|demo-/, 'geen lidsleutel in de vraag');
   const tekst = 'Zeker, wij koken voor uw zoon zonder noten. Laat het bij aankomst nog even weten.';
   await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: tekst }, manager);
-  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, manager);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: 2 }, manager);
   assert.equal(ok.status, 200);
   assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
-  assert.match(ok.body.voorstel.uitkomst, /verstuurd in de chat met/);
+  assert.equal(ok.body.voorstel.uitkomst, 'verstuurd in de gastchat', 'aan wie staat bij de vraag, niet in de uitkomst');
   const hist = await api('/api/partner/chat/history', { supplierCode: 'KIKUNOI', dept: 'Team' }, lid);
   const laatste = hist.body.messages[hist.body.messages.length - 1];
   assert.equal(laatste.from, 'partner');
@@ -246,6 +297,33 @@ test('11. Support met een echte gastchat: gast vraagt, agent stelt voor, manager
     .filter((x) => x.uitgang === 'gastchat' && x.status === 'wacht' && /allergisch voor noten/.test(x.gastlijn.vraag));
   assert.equal(nogEens.length, 0, 'na het antwoord wacht deze gast niet meer');
   assert.equal(typeof weer.body.gemaakt, 'number');
+});
+
+test('11b. schrijft de gast door na het voorstel, dan komt het goedgekeurde antwoord niet onder zijn nieuwe vraag', async () => {
+  const lid = (await api('/api/login', { tier: 'rtg', pasApp: 'rtg' })).body.token;
+  const chat = { supplierCode: 'KIKUNOI', dept: 'Team' }, ja = 'Ja, dat is prima. Tot dan.';
+  const schrijf = (text) => api('/api/partner/chat/send', { ...chat, text }, lid);
+  const antwoorden = async () => (await api('/api/partner/chat/history', chat, lid)).body.messages.filter((m) => m.text === ja).length;
+  const kaart = async (id) => (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((x) => (id ? x.id === id : x.uitgang === 'gastchat' && x.status === 'wacht' && /19\.00 uur/.test(x.gastlijn.vraag)));
+  const keur = async (id, versie) => (await api('/api/supplier/marketing/balie/beslis', { id, actie: 'goedkeuren', versie }, manager));
+  await schrijf('Kan ik morgen om 19.00 uur komen eten?');
+  await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+  const v = await kaart();
+  await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: ja }, manager);
+  await schrijf('Mijn zoon heeft een zware notenallergie. Kan hij het hele menu eten?');
+  const nee = await keur(v.id, 2);
+  assert.deepEqual([nee.status, nee.body.voorstel.status, await antwoorden()], [200, 'wacht', 0]);
+  const na = await kaart(v.id);
+  assert.match(na.uitgangReden, /is nu: "Mijn zoon heeft een zware notenallergie\. Kan hij het hele menu eten\?"; er is niets gestuurd/);
+  assert.deepEqual([na.concept, na.versie], [ja, 3]);
+  assert.ok(na.gastlijn.spoed.includes('notenallergie'), 'de spoedvlag staat er nu ook');
+  assert.equal((await keur(v.id, 2)).status, 409, 'een dubbele klik keurt de oude kaart goed, en die is er niet meer');
+  await schrijf('Bent u er nog?');
+  const r = (await api('/api/supplier/marketing/support/antwoorden', {}, manager)).body;
+  assert.ok(r.bijgewerkt >= 1, JSON.stringify(r));
+  assert.match(r.waarom, /al wachtte kreeg|al wachtten kregen/);
+  assert.match((await kaart(v.id)).gastlijn.vraag, /Bent u er nog\?$/);
+  assert.deepEqual([(await keur(v.id, 4)).body.voorstel.uitgevoerd, await antwoorden()], [true, 1], 'wie de nieuwe vraag heeft gelezen, keurt gewoon goed');
 });
 
 test('12. Support met het echte zaakpostvak: post komt binnen, agent stelt voor, manager keurt goed, antwoord in de draad', async () => {
@@ -266,7 +344,7 @@ test('12. Support met het echte zaakpostvak: post komt binnen, agent stelt voor,
   assert.ok(!voor.some((m) => m.onderwerp === 'Re: ' + onderwerp), 'zonder goedkeuring gaat er niets uit');
   const tekst = 'Zeker, zaterdag dekken we een tafel voor twaalf.';
   await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: tekst }, manager);
-  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, manager);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: 2 }, manager);
   assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
   assert.match(ok.body.voorstel.uitkomst, /als antwoord verstuurd in de draad/);
   const na = (await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || [];
@@ -279,6 +357,34 @@ test('12. Support met het echte zaakpostvak: post komt binnen, agent stelt voor,
   const nogEens = (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen
     .filter((x) => x.uitgang === 'postvak' && x.status === 'wacht' && x.gastlijn.afdeling === onderwerp);
   assert.equal(nogEens.length, 0, 'na het antwoord wacht deze draad niet meer');
+});
+
+test('12b. schrijft de afzender door in dezelfde draad, dan leest de manager dat, en gaat alleen het antwoord op zijn laatste mail uit', async () => {
+  const hm = (await api('/api/supplier/roster', { code: 'HOSHI' })).body.staff.find((x) => x.role === 'manager');
+  const hoshi = (await api('/api/supplier/login', { code: 'HOSHI', staffId: hm.id, pin: '1234' })).body.token;
+  const onderwerp = 'Diner ' + Math.random().toString(36).slice(2, 8), beslis = '/api/supplier/marketing/balie/beslis';
+  const eerst = (await api('/api/supplier/rtmail/stuur', { naar: 'KIKUNOI', onderwerp, tekst: 'Kunnen wij zaterdag om 19.00 uur komen eten?' }, hoshi)).body.bericht;
+  const wacht = async () => {
+    await api('/api/supplier/marketing/support/antwoorden', {}, manager);
+    return (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.filter((x) => x.uitgang === 'postvak' && x.status === 'wacht' && x.gastlijn.afdeling.endsWith(onderwerp));
+  };
+  const terug = async () => ((await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || []).filter((m) => m.draad === eerst.draad).map((m) => m.tekst.split('\n')[0]);
+  const [een] = await wacht();
+  await api(beslis, { id: een.id, actie: 'aanpassen', concept: 'Ja, dat is prima. Tot dan.' }, manager);
+  const door = await api('/api/supplier/rtmail/antwoord', { id: eerst.id, tekst: 'Onze zoon heeft een zware notenallergie. Kan hij het hele menu eten?' }, hoshi);
+  assert.equal(door.status, 200, JSON.stringify(door.body));
+  const nee = (await api(beslis, { id: een.id, actie: 'goedkeuren', versie: 2 }, manager)).body.voorstel;
+  assert.equal(nee.status, 'wacht');
+  assert.equal(nee.uitgangReden, 'in deze draad staat een nieuwer bericht; er is niets gestuurd. Lees uw antwoord na');
+  assert.deepEqual(await terug(), []);
+  /* Zijn vraag staat nu op dezelfde kaart, met spoed; de tekst van de manager bleef staan, en er komt geen tweede kaart. */
+  const [twee, ...rest] = await wacht();
+  assert.deepEqual([rest.length, twee.id, twee.versie, twee.concept, twee.gastlijn.spoed], [0, een.id, 3, 'Ja, dat is prima. Tot dan.', ['notenallergie']]);
+  assert.match(twee.gastlijn.vraag, /zware notenallergie/);
+  assert.equal((await api(beslis, { id: een.id, actie: 'goedkeuren', versie: 2 }, manager)).status, 409, 'een dubbele klik draagt nog de oude versie');
+  await api(beslis, { id: twee.id, actie: 'aanpassen', versie: 3, concept: 'Wij maken voor hem een menu zonder noten.' }, manager);
+  assert.equal((await api(beslis, { id: twee.id, actie: 'goedkeuren', versie: 4 }, manager)).body.voorstel.uitgevoerd, true);
+  assert.deepEqual(await terug(), ['Wij maken voor hem een menu zonder noten.']);
 });
 
 test('13. Pipeline: alleen de manager, voor de eigen zaak; een opvolging komt niet uit een verzoek, en de voorbereiding bewaart niets', async () => {
@@ -369,21 +475,12 @@ test('16. Support met een gekoppeld teampostvak: alleen een eigen team, antwoord
   const v = (await api('/api/supplier/marketing/balie', {}, baas)).body.voorstellen.find((x) => x.uitgang === 'teampost');
   assert.match(v.gastlijn.afdeling, new RegExp(onderwerp));
   await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: 'Ja, twintig past op vrijdag.' }, baas);
-  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, baas);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: 2 }, baas);
   assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
   const antwoord = ((await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || []).find((m) => m.onderwerp === 'Re: ' + onderwerp);
   assert.ok(antwoord, 'HOSHI leest het antwoord');
   assert.match(antwoord.tekst, /^Ja, twintig past op vrijdag\.\n\n-- .+, namens Reserveringen /);
   assert.equal(antwoord.van, team.body.team.adres);
-
-  // ontkoppeld: een wachtend voorstel stuurt niets meer
-  await api('/api/supplier/rtmail/stuur', { naar: team.body.team.adres, onderwerp: onderwerp + ' (2)', tekst: 'Nog een vraag.' }, hoshi);
-  await api('/api/supplier/marketing/support/antwoorden', {}, baas);
-  const v2 = (await api('/api/supplier/marketing/balie', {}, baas)).body.voorstellen.find((x) => x.uitgang === 'teampost' && x.status === 'wacht');
-  assert.equal((await api('/api/supplier/marketing/teampost/zet', {}, baas)).body.koppeling, null);
-  const nee = await api('/api/supplier/marketing/balie/beslis', { id: v2.id, actie: 'goedkeuren' }, baas);
-  assert.equal(nee.body.voorstel.uitgevoerd, false);
-  assert.match(nee.body.voorstel.uitgangReden, /niet \(meer\) aan de zaak gekoppeld/);
 
   // Help Docs leest de beantwoorde vragen (test 12 en hierboven) en legt een FAQ-pagina op de balie
   const hd = await api('/api/supplier/marketing/support/helpdocs', {}, baas);
@@ -392,6 +489,20 @@ test('16. Support met een gekoppeld teampostvak: alleen een eigen team, antwoord
   assert.match(hd.body.voorstel.concept, /Vraag: Hebben jullie plek voor een groep van twintig\?\nAntwoord: Ja, twintig past op vrijdag\./);
   assert.equal(hd.body.voorstel.status, 'wacht');
   assert.equal((await api('/api/supplier/marketing/support/helpdocs', {}, baas)).body.gemaakt, 0, 'geen tweede zolang er een wacht');
+
+  /* Ontkoppeld: een wachtend voorstel stuurt niets meer, en de post van het team is niet meer
+     voor de zaak. Ook de pagina met zijn vraag erop gaat dicht (test/marketing-teampost-vertrek.test.js). */
+  await api('/api/supplier/rtmail/stuur', { naar: team.body.team.adres, onderwerp: onderwerp + ' (2)', tekst: 'Nog een vraag.' }, hoshi);
+  await api('/api/supplier/marketing/support/antwoorden', {}, baas);
+  const v2 = (await api('/api/supplier/marketing/balie', {}, baas)).body.voorstellen.find((x) => x.uitgang === 'teampost' && x.status === 'wacht');
+  assert.equal((await api('/api/supplier/marketing/teampost/zet', {}, baas)).body.koppeling, null);
+  const nee = await api('/api/supplier/marketing/balie/beslis', { id: v2.id, actie: 'goedkeuren' }, baas);
+  assert.equal(nee.status, 409, JSON.stringify(nee.body));
+  assert.match(nee.body.error, /niet meer aan uw zaak is gekoppeld.*alleen afwijzen/);
+  assert.ok(!((await api('/api/supplier/rtmail/inbox', {}, hoshi)).body.berichten || []).some((m) => m.onderwerp === 'Re: ' + onderwerp + ' (2)'), 'er is niets verstuurd');
+  const dicht = (await api('/api/supplier/marketing/balie', {}, baas)).body.voorstellen.filter((x) => x.uitgang === 'teampost' || x.id === hd.body.voorstel.id);
+  assert.deepEqual(dicht.map((x) => x.bronDicht), [true, true, true]);
+  assert.equal(JSON.stringify(dicht).includes('groep van twintig'), false);
 });
 
 /* Outreach en Research (MARKETING.md par. 6.1, 6.3 en 6.6a): een lid stelt een
@@ -418,7 +529,7 @@ test('17. Outreach op een echte Mall-aanvraag, en Research die alleen leest', as
   const mijn = async () => (await api('/api/mall/aanvragen/mijn', {}, lid)).body.aanvragen.find((x) => x.id === a.body.aanvraag.id);
   assert.equal((await mijn()).aantalReacties, 0, 'zonder goedkeuring geen reactie');
   await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'aanpassen', concept: 'Graag koken wij voor tien bij u aan tafel.' }, manager);
-  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren' }, manager);
+  const ok = await api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie: 2 }, manager);
   assert.equal(ok.body.voorstel.uitgevoerd, true, ok.body.voorstel.uitgangReden || '');
   const na = await mijn();
   assert.equal(na.aantalReacties, 1);
@@ -439,4 +550,25 @@ test('17. Outreach op een echte Mall-aanvraag, en Research die alleen leest', as
   assert.equal(br.status, 200);
   assert.ok(Array.isArray(br.body.briefs));
   assert.equal(JSON.stringify((await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.length), voor, 'research legt niets op de balie');
+});
+
+test('17b. past het lid zijn Mall-vraag aan na het voorstel, dan komt de goedgekeurde reactie daar niet onder', async () => {
+  const lid = (await api('/api/login', { tier: 'business', pasApp: 'business' })).body.token, u = Date.now().toString(36);
+  const eerst = 'Diner voor twee ' + u, dan = 'Een kookles voor acht ' + u;
+  const a = (await api('/api/mall/aanvraag', { wat: eerst, verdieping: 'eten', plek: 'Ibiza' }, lid)).body.aanvraag;
+  assert.ok(a, 'de vraag staat in de Mall');
+  const kaart = async () => (await api('/api/supplier/marketing/balie', {}, manager)).body.voorstellen.find((x) => x.aanvraag && x.aanvraag.id === a.id);
+  const mijn = async () => (await api('/api/mall/aanvragen/mijn', {}, lid)).body.aanvragen.find((x) => x.id === a.id);
+  const keur = (versie) => kaart().then((v) => api('/api/supplier/marketing/balie/beslis', { id: v.id, actie: 'goedkeuren', versie }, manager));
+  await api('/api/supplier/marketing/outreach/openers', {}, manager);
+  assert.match((await kaart()).concept, new RegExp('"' + eerst + '"'));
+  const w = await api('/api/mall/aanvraag/wijzig', { id: a.id, versie: a.versie, wat: dan, verdieping: 'eten', plek: 'Ibiza' }, lid);
+  assert.equal(w.status, 200, JSON.stringify(w.body));
+  const nee = await keur(1), v = await kaart();
+  assert.deepEqual([nee.status, v.status, (await mijn()).aantalReacties], [200, 'wacht', 0]);
+  assert.match(v.uitgangReden, new RegExp('^de vraag in de Mall is nu: "' + dan + '", in Ibiza; er is niets geplaatst'));
+  assert.deepEqual([v.aanvraag.omschrijving, v.versie], [dan, 2]);
+  assert.equal((await keur(1)).status, 409);
+  assert.equal((await keur(2)).body.voorstel.uitgevoerd, true);
+  assert.match((await mijn()).reacties[0].tekst, new RegExp('^Dank voor uw vraag: "' + dan + '"'));
 });

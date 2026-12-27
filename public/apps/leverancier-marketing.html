@@ -34,6 +34,7 @@
   <section class="ds-sectie" id="balieSectie" aria-labelledby="balieKop">
     <h2 class="ds-label" id="balieKop">De balie</h2>
     <p class="ds-meta" id="balieStand">Laden…</p>
+    <p class="lees" id="balieUitslag" role="status"></p>
     <div id="balie"></div>
   </section>
 
@@ -42,7 +43,7 @@
     <p class="ds-meta">Per goedgekeurd stuk wat er sindsdien mee gebeurde, in aantallen. Wie er reageerde, staat nergens.</p>
     <div id="analyse"></div>
     <div class="ds-handelingen"><button class="ds-knop ds-knop--stil" id="anaKliks" type="button" data-ds-actie="Kliks per mail">Kliks per mail</button></div>
-    <div id="anaKliksUit" role="status"></div>
+    <div class="ds-ondernemen" id="anaKliksUit" role="status"></div>
     <form id="anaCampagne" class="ds-velden">
       <label class="ds-veldlabel">Naam van de campagne
         <input class="ds-invoer" id="anaCampagneNaam" name="naam" type="text" maxlength="80" autocomplete="off" required></label>
@@ -51,12 +52,12 @@
         <button class="ds-knop ds-knop--stil" id="anaCampagnes" type="button" data-ds-actie="Boekingen per campagne">Boekingen per campagne</button>
       </div>
     </form>
-    <div id="anaCampagneUit" role="status"></div>
+    <div class="ds-ondernemen" id="anaCampagneUit" role="status"></div>
   </section>
 
   <section class="ds-sectie" id="agentSectie" aria-labelledby="agentKop">
     <h2 class="ds-label" id="agentKop">Laat een agent schrijven</h2>
-    <p class="ds-meta">De agent bouwt een opzet uit uw merkdossier en wat u hier invult. Hij publiceert niets.</p>
+    <p class="ds-meta">De agent bouwt een opzet uit uw merkdossier en wat u hier invult. Heeft u de tekst zelf al, kies dan &ldquo;Eigen tekst, zonder agent&rdquo;. Alles komt op de balie; hier gaat niets naar buiten.</p>
     <div class="ds-velden">
       <div class="ds-veldgroep">
         <label class="ds-veldlabel">Agent
@@ -64,23 +65,25 @@
             <option value="post">Post Writer</option>
             <option value="mail">Email Writer</option>
             <option value="pagina">Page Updater</option>
+            <option value="zelf">Eigen tekst, zonder agent</option>
           </select></label>
         <label class="ds-veldlabel">Uitgang
           <select class="ds-invoer" id="agentUitgang"></select></label>
       </div>
       <label class="ds-veldlabel">Onderwerp
         <input class="ds-invoer" id="agentOnderwerp" type="text" maxlength="120"></label>
-      <label class="ds-veldlabel">Kern van de boodschap
-        <textarea class="ds-invoer ds-invoer--tekst" id="agentKern" rows="4" maxlength="1500"></textarea></label>
+      <label class="ds-veldlabel">Kern van de boodschap, of uw eigen tekst
+        <textarea class="ds-invoer ds-invoer--tekst" id="agentKern" rows="4"></textarea></label>
       <label class="ds-veldlabel">Oproep (niet verplicht)
         <input class="ds-invoer" id="agentOproep" type="text" maxlength="200"></label>
-      <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="agentSchrijf" type="button" data-ds-actie="Opzet op de balie leggen">Opzet op de balie leggen</button></div>
+      <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="agentSchrijf" type="button" data-ds-actie="Op de balie leggen">Op de balie leggen</button></div>
+      <p class="lees" id="agentStand" role="status"></p>
     </div>
   </section>
 
   <section class="ds-sectie" id="draaiboekSectie" aria-labelledby="draaiboekKop">
     <h2 class="ds-label" id="draaiboekKop">Draaiboeken</h2>
-    <p class="ds-meta">Een draaiboek is een regel, geen lijst: wie erin valt wordt geteld op het moment dat u goedkeurt. Alleen klanten die zich zelf voor uw post aanmeldden, tellen mee. U ziet een aantal, nooit namen.</p>
+    <p class="ds-meta">Een draaiboek is een regel, geen lijst: wie erin valt wordt bepaald op het moment dat u goedkeurt, met de aankopen tot en met gisteren. Alleen klanten die zich zelf voor uw post aanmeldden, krijgen hem. U ziet een aantal, nooit namen, en het is de stand van gisteren. Vallen er maar een paar klanten binnen een regel, of juist erbuiten, dan ziet u geen aantal: dat zou zeggen om wie het gaat.</p>
     <div class="ds-velden">
       <div class="ds-veldgroep">
         <label class="ds-veldlabel">Draaiboek
@@ -96,8 +99,9 @@
       <label class="ds-veldlabel">Onderwerp
         <input class="ds-invoer" id="dbOnderwerp" type="text" maxlength="120"></label>
       <label class="ds-veldlabel">Kern van de boodschap
-        <textarea class="ds-invoer ds-invoer--tekst" id="dbKern" rows="4" maxlength="1500"></textarea></label>
+        <textarea class="ds-invoer ds-invoer--tekst" id="dbKern" rows="4"></textarea></label>
       <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="dbStart" type="button" data-ds-actie="Draaiboek op de balie leggen">Draaiboek op de balie leggen</button></div>
+      <p class="lees" id="dbStand" role="status"></p>
     </div>
   </section>
 
@@ -114,6 +118,7 @@
   <section class="ds-sectie" id="supportSectie" aria-labelledby="supportKop">
     <h2 class="ds-label" id="supportKop">Support</h2>
     <p class="ds-meta">Voor elke gastchat, elk bericht in het postvak van de zaak en elk Werk OS-ticket dat nog op u wacht, legt een agent een antwoordconcept op de balie, met de vraag erbij. Berichten met woorden als allergie, klacht of annuleren, en tickets met prioriteit kritiek of hoog, krijgen een spoedvlag; die lijst mist formuleringen, dus lees ook zelf mee. Pas uw goedkeuring stuurt het antwoord, langs de weg waarlangs de vraag binnenkwam en met uw naam eronder. Uit wat u de laatste negentig dagen beantwoordde, maakt Help Docs een pagina met veelgestelde vragen voor uw website; haal er namen en persoonlijke details uit voordat u goedkeurt.</p>
+    <p class="ds-meta">Tickets, offertes en projecten uit Werk OS komen hier alleen op de balie als de werkruimte dat zelf toelaat. De eigenaar zet het daar aan: Werk OS, Uitgaven, &ldquo;Zaak laten meelezen&rdquo;. Zolang het uit staat, leest uw zaak er niets.</p>
     <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="supAntwoord" type="button" data-ds-actie="Antwoorden voorstellen">Antwoorden voorstellen</button><button class="ds-knop" id="supHelp" type="button" data-ds-actie="Veelgestelde vragen voorstellen">Veelgestelde vragen voorstellen</button></div>
     <p class="ds-meta" id="supStand" role="status"></p>
     <div class="ds-velden">
@@ -123,7 +128,7 @@
         </label>
       </div>
     </div>
-    <div class="ds-handelingen"><button class="ds-knop" id="supTeamZet" type="button" data-ds-actie="Team koppelen">Team koppelen</button></div>
+    <div class="ds-handelingen"><button class="ds-knop" id="supTeamZet" type="button" data-ds-actie="Team koppelen" disabled>Team koppelen</button></div>
     <p class="ds-meta" id="supTeamStand" role="status"></p>
   </section>
 
@@ -169,7 +174,7 @@
 
   <section class="ds-sectie" id="studioSectie" aria-labelledby="studioKop">
     <h2 class="ds-label" id="studioKop">Planning, reacties en publiek</h2>
-    <p class="ds-meta">Een voorstel dat wacht krijgt bij goedkeuren een moment; een Salon-post gaat dan op dat moment naar buiten. Reacties op uw Salon-posts krijgen een antwoordconcept op de balie. Trends en publiek zijn aantallen, nooit namen. De aanmeldtekst geeft leden een link om zich zelf aan te melden voor uw post.</p>
+    <p class="ds-meta">Een Salon-post kunt u op de balie een moment geven; hij gaat dan op dat moment naar buiten. Bij de andere uitgangen kan dat niet: daar staat na goedkeuren een concept klaar, of gaat het bericht meteen. Reacties op uw Salon-posts krijgen een antwoordconcept op de balie. Trends en publiek zijn aantallen, nooit namen. De aanmeldtekst geeft leden een link om zich zelf aan te melden voor uw post.</p>
     <div class="ds-handelingen">
       <button class="ds-knop" id="stPlanning" type="button" data-ds-actie="Planning bekijken">Planning bekijken</button>
       <button class="ds-knop ds-knop--primair" id="stReacties" type="button" data-ds-actie="Salon-reacties beantwoorden">Salon-reacties beantwoorden</button>
@@ -178,7 +183,7 @@
       <button class="ds-knop ds-knop--stil" id="stLead" type="button" data-ds-actie="Aanmeldtekst voorstellen">Aanmeldtekst voorstellen</button>
     </div>
     <p class="ds-meta" id="stStand" role="status"></p>
-    <div id="stUit" role="status"></div>
+    <div class="ds-ondernemen" id="stUit" role="status"></div>
   </section>
 
   <section class="ds-sectie" id="vindbaarSectie" aria-labelledby="vindbaarKop">
@@ -187,7 +192,8 @@
     <p class="ds-meta" id="vbStand" role="status">Laden…</p>
     <div id="vbHuidig"></div>
     <div id="vbGezocht"></div>
-    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="vbVoorstel" type="button" data-ds-actie="Beschrijving en trefwoorden voorstellen">Beschrijving en trefwoorden voorstellen</button></div>
+    <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="vbVoorstel" type="button" data-ds-actie="Beschrijving en trefwoorden voorstellen" disabled>Beschrijving en trefwoorden voorstellen</button></div>
+    <p class="lees" id="vbUit" role="status"></p>
   </section>
 
   <section class="ds-sectie" id="dossierSectie" aria-labelledby="dossierKop">
@@ -200,15 +206,19 @@
       </div>
       <div class="ds-velden" role="group" aria-labelledby="dosUitgangenKop"><p class="ds-veldlabel" id="dosUitgangenKop">Uitgangen</p>
         <div class="ds-veldgroep" id="dosUitgangen"></div></div>
+      <p class="ds-meta" id="dosUitleg">Alleen de woorden die u nooit gebruikt en de huisregels van RTG houden een voorstel tegen. De rest is een aanwijzing voor het lokale model, als dat er is: lees dus zelf na of een tekst bij u past.</p>
       <label class="ds-veldlabel">Woorden die bij ons passen (één per regel)
         <textarea class="ds-invoer ds-invoer--tekst" id="dosWel" rows="3"></textarea></label>
+      <label class="ds-veldlabel">Zinnen zoals wij ze schrijven (één per regel, hooguit tien)
+        <textarea class="ds-invoer ds-invoer--tekst" id="dosVoorbeeld" rows="3"></textarea></label>
       <label class="ds-veldlabel">Woorden die wij nooit gebruiken (één per regel)
         <textarea class="ds-invoer ds-invoer--tekst" id="dosNiet" rows="3"></textarea></label>
       <label class="ds-veldlabel">Eigen regels (één per regel)
         <textarea class="ds-invoer ds-invoer--tekst" id="dosRegels" rows="3"></textarea></label>
       <label class="ds-veldlabel">Voor wie wij schrijven
-        <textarea class="ds-invoer ds-invoer--tekst" id="dosPubliek" rows="3" maxlength="1000"></textarea></label>
-      <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="dosBewaar" type="button" data-ds-actie="Merkdossier bewaren">Merkdossier bewaren</button></div>
+        <textarea class="ds-invoer ds-invoer--tekst" id="dosPubliek" rows="3"></textarea></label>
+      <div class="ds-handelingen"><button class="ds-knop ds-knop--primair" id="dosBewaar" type="button" data-ds-actie="Merkdossier bewaren" disabled>Merkdossier bewaren</button></div>
+      <p class="lees" id="dosStand" role="status"></p>
       <div class="ds-meta" id="huisregels"></div>
     </div>
   </section>
@@ -221,6 +231,9 @@
 <script src="/shared/adaptief/register.js"></script>
 <script src="/shared/adaptief/gewicht.js"></script>
 <script src="/shared/adaptief/balkknop.js"></script>
+<script src="/apps/leverancier-marketing-werk.js"></script>
+<script src="/apps/leverancier-marketing-balie.js"></script>
+<script src="/apps/leverancier-marketing-besluit.js"></script>
 <script src="/apps/leverancier-marketing-deel2.js"></script>
 <script src="/apps/leverancier-marketing-deel3.js"></script>
 <script src="/apps/leverancier-marketing-deel4.js"></script>

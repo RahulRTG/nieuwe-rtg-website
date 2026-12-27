@@ -62,6 +62,15 @@ test('5. zelfde verzoek, zelfde sleutel; ander verzoek, andere sleutel', () => {
   assert.equal(verklaardeSleutel({ method: 'POST', path: pad, body: 'tekst' }), verklaardeSleutel({ method: 'POST', path: pad }));
 });
 
+test('5b. een route met twee vormen: maken herkent de dubbeltik, bijwerken voert altijd uit', () => {
+  for (const [pad, id] of [['/api/bedrijf/klant/zet', 'klantId'], ['/api/bedrijf/repo/zet', 'repoId']]) {
+    const sleutel = (body) => verklaardeSleutel({ method: 'POST', path: pad, body });
+    assert.match(sleutel({ naam: 'Beta' }), /^verklaard:/, pad + ' zonder id');
+    assert.match(sleutel({ naam: 'Beta', [id]: '' }), /^verklaard:/, pad + ': een lege id is geen id');
+    assert.equal(sleutel({ naam: 'Beta', [id]: 'A1' }), null, pad + ' met id');
+  }
+});
+
 test('6. met verklaarde velden telt alleen wat in die velden staat', () => {
   const pad = '/api/bestanden/wis';
   const a = verklaardeSleutel({ method: 'POST', path: pad, body: { id: 'B1', toelichting: 'eerste' } });

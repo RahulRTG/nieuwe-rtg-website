@@ -34,7 +34,21 @@ module.exports = function maakMetierOpslag({ db }) {
     }
     return m;
   }
-  return { wortel, TAKKEN };
+
+  /* "Verwijder mijn gegevens" (../vergeten/eigenladen.js). Zijn eigen lade in elke tak gaat
+     weg. Wat hij over een ander schreef ook: de schrijver mag zijn woorden altijd intrekken
+     (./netwerk.js), en een vaardigheid die hij onderschreef telt niet meer mee. */
+  function vergeet(key) {
+    const m = db.data.metier;
+    if (!m || typeof m !== 'object') return;
+    for (const tak of Object.keys(TAKKEN)) if (m[tak]) delete m[tak][key];
+    for (const [van, rijen] of Object.entries(m.aanbeveling || {}))
+      if (Array.isArray(rijen)) m.aanbeveling[van] = rijen.filter((a) => !a || a.vanKey !== key);
+    for (const perLid of Object.values(m.onderschrijving || {}))
+      for (const [v, wie] of Object.entries(perLid || {}))
+        if (Array.isArray(wie) && wie.includes(key)) perLid[v] = wie.filter((k) => k !== key);
+  }
+  return { wortel, vergeet, TAKKEN };
 };
 
 module.exports.TAKKEN = TAKKEN;

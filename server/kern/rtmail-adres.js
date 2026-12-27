@@ -117,6 +117,10 @@ function zelfdeBus(a, b) {
   return sleutel(x.lokaal) === sleutel(y.lokaal);
 }
 
+/* De sleutel waaronder een POSTVAK bekendstaat: binnen ons huis het linkerdeel zonder
+   leestekens, daarbuiten het hele adres. */
+const busVan = (adres) => { const o = ontleed(adres); return o.binnenshuis ? sleutel(o.lokaal) : String(o.adres || ''); };
+
 /* Van een sessie of een rol naar de soort. De volgorde is met opzet: een
    BEWEZEN rol weegt zwaarder dan een pas, want die is met een PIN of een
    bedrijfsinlog aangetoond (kern/eenaccount.js), terwijl een pas gewoon een
@@ -132,4 +136,4 @@ function soortVoor({ tier, rollen, handle } = {}) {
   return DOMEINEN[t] ? t : 'rtg';
 }
 
-module.exports = { DOMEINEN, OUD, ALLE, GERESERVEERD, lokaalVan, domeinVoor, adresVoor, ontleed, zelfdeBus, soortVoor };
+module.exports = { DOMEINEN, OUD, ALLE, GERESERVEERD, lokaalVan, domeinVoor, adresVoor, ontleed, zelfdeBus, busVan, soortVoor };

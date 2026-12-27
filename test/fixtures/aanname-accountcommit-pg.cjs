@@ -32,7 +32,7 @@ async function main() {
   };
   const findSupplier = c => (opslag.db.data.suppliers || []).find(s => s.code === c);
   const concern = require('../../server/kern/concern')({ db: opslag.db, save: opslag.save,
-    bewerkCollectie: opslag.bewerkCollectie, crypto, findSupplier,
+    bewerkCollectie: opslag.bewerkCollectie, crypto, findSupplier, beheertZaak: () => true,
     schoon: (v, n) => String(v ?? '').trim().slice(0, n) });
   const werving = require('../../server/routes/supplier/werving/uitnodiging')({ kern: {
     db: opslag.db, save: opslag.save, bewerkCollectie: claimCommit, crypto, accounts,

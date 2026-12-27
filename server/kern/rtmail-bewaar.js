@@ -3,8 +3,10 @@
    DIT IS DE PLEK WAAR POST ECHT WEGGAAT. Overal elders in RTMAIL is
    "verwijderen" een MAP (kern/rtmail-vak.js): de prullenbak. Dat is met opzet,
    want een systeem waarin "weg" soms echt weg is en soms niet, is bij een
-   juridisch onderzoek onbruikbaar. Hier, en alleen hier, verdwijnen bytes -- en
-   altijd met een spoor dat blijft staan.
+   juridisch onderzoek onbruikbaar. Hier verdwijnen bytes -- en altijd met een
+   spoor dat blijft staan. De enige andere plek is een vol huis
+   (./rtmail-ruimte.js): die houdt zich aan de juridische bewaring en schrijft
+   zijn regel in dezelfde lijst.
 
    DE DRIE BEGRIPPEN, en ze werken tegen elkaar in:
 
@@ -23,21 +25,21 @@
    recht EN een reden (kern/rtmail-recht.js), en hij komt altijd in het
    journaal. Een export is een kopie die het systeem verlaat; wie dat stil kan
    doen, heeft geen postvak maar een lek. */
-const adresLaag = require('./rtmail-adres');
+const { busVan } = require('./rtmail-adres');
+const { HUIS } = require('./rtmail-ruimte');
+const MASSA = require('./rtmail-massa');
 
 module.exports = ({ db, save, rtmail, recht, zelfdeMens }) => {
   const nu = () => new Date().toISOString();
-  const busVan = (adres) => {
-    const o = adresLaag.ontleed(adres);
-    return o.binnenshuis ? String(o.lokaal || '').replace(/[.-]/g, '') : String(o.adres || '');
-  };
   const kap = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').trim().slice(0, n);
 
   const beleidVan = (adres) => B().vakken[busVan(adres)] || { dagen: 0, bewaring: null };
   const opslag = require('./rtmail-opslag')({ db, save });
-  const store = opslag.postvak; // beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
+  const store = opslag.kijk; // lezen: schept niets, en beperkte post nooit in het gedeelde postvak (./rtmail-opslag.js)
   const B = opslag.bewaarbak;
-  const inVak = (m, bus) => busVan(m.naar) === bus || busVan(m.van) === bus;
+  // massapost hoort alleen bij de ontvanger (./rtmail-massa.js): de verzender
+  // vernietigt andermans exemplaar niet, en zijn export noemt geen ontvangers
+  const inVak = (m, bus) => busVan(m.naar) === bus || (busVan(m.van) === bus && !MASSA.is(m));
   const termijn = require('./rtmail-leidingtermijn')({ B, store, save, busVan, kap, nu, zelfdeMens });
 
   // `leiding` (de route: manager van DEZE zaak) voegt de leidingsplek toe (./rtmail-leidingtermijn.js)
@@ -118,8 +120,9 @@ module.exports = ({ db, save, rtmail, recht, zelfdeMens }) => {
       let: 'De inhoud is weg. Wat blijft staan is het FEIT: aantal, tijdvak, wie en waarom -- dat is wat aantoonbare vernietiging betekent.' };
   }
 
-  const bewijs = (adres, { leiding } = {}) => B().vernietigingen
-    .filter(v => (!adres || v.postvak === busVan(adres)) && (leiding || v.plek !== 'leiding')).slice(0, 200);
+  // met de regel voor het hele huis: post van zaken die plaats maakte (./rtmail-ruimte.js)
+  const bewijs = (adres, { leiding } = {}) => opslag.bewaarkijk().vernietigingen
+    .filter(v => (!adres || v.postvak === busVan(adres) || v.postvak === HUIS) && (leiding || v.plek !== 'leiding')).slice(0, 200);
 
   /* Export. Metadata altijd; de inhoud alleen met het recht `lezen`, zodat een
      jurist met alleen inzage-metadata niet via de export toch meeleest. De
@@ -130,12 +133,15 @@ module.exports = ({ db, save, rtmail, recht, zelfdeMens }) => {
     const magLezen = recht.mag(wie, adres, 'lezen').ok;
     const bus = busVan(adres);
     const s = store();
-    const rijen = s.berichten.filter(m => inVak(m, bus)).concat(leiding ? (s.leiding || []).filter(m => inVak(m, bus)) : []).map(m => {
+    const rij = (m) => {
       const r = { id: m.id, van: m.van, naar: m.naar, onderwerp: m.onderwerp, at: m.at,
         soort: m.soort, vertrouwd: !!m.vertrouwd, draad: m.draad || m.id };
       if (metInhoud !== false && magLezen) r.tekst = m.tekst;
       return r;
-    });
+    };
+    // een eigen mailing staat er als een regel in, met een aantal
+    const rijen = s.berichten.filter(m => inVak(m, bus)).concat(leiding ? (s.leiding || []).filter(m => inVak(m, bus)) : [])
+      .map(rij).concat(MASSA.mailings(s.berichten, adres, rij));
     recht.log(wie, 'geexporteerd: ' + rijen.length + ' bericht(en)', adres, reden,
       { metInhoud: !!(metInhoud !== false && magLezen) });
     return { ok: true, postvak: bus, aantal: rijen.length,

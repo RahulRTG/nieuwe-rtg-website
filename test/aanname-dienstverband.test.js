@@ -27,7 +27,8 @@ function bouw() {
   return require('../server/kern/concern')({
     db, save: () => {}, crypto,
     schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n),
-    findSupplier: (c) => zaken[String(c || '').toUpperCase()] || null, vandaag: () => '2026-09-23'
+    findSupplier: (c) => zaken[String(c || '').toUpperCase()] || null,
+    beheertZaak: () => true, vandaag: () => '2026-09-23'
   });
 }
 

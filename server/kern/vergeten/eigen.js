@@ -16,9 +16,13 @@
    een post laten staan met "(verwijderd)" erboven bewaart nog steeds wat iemand
    schreef toen hij nog niet weg wilde.
 
+   Wat van hem is maar niet simpel op zijn sleutel ligt, vraagt ./eigenladen.js aan het
+   domein. De techniek van het betalen staat in ./betaalsporen.js, en waarmee hij inlogde en
+   bereikbaar was in ./inloggen.js.
+
    De bezem in test/vergeten.test.js veegt na afloop door de HELE database en
-   rekent af wat er nog van het lid in staat; die bewaakt dat deze lijst
-   compleet blijft. */
+   rekent af wat er nog van het lid in staat. Hij ziet alleen waar zijn proeflid
+   kwam; test/vergeten-eigen.test.js zoekt daarom ook in de broncode. */
 'use strict';
 const crypto = require('crypto');
 const { vingerafdruk: pinVingerafdruk } = require('../sociaal/pin-tombstone');
@@ -46,66 +50,73 @@ const EIGEN_TAKKEN = [
   'reisOpgaven',         // wat u voor een gezamenlijke reis opgaf: plafond, data, voorkeuren
   'reisOpties',          // de opties die u voor uw reis klaarzette
   'reisVoorleggingen',   // de voorstellen die u voorlegde
-  'reisInstemmingen'     // uw instemming op een voorstel
+  'reisInstemmingen',    // uw instemming op een voorstel
+  'medicatie', 'gemoed', 'noodkaarten',           // medicijnschema, stemming en noodkaart
+  'voeding', 'training', 'dagmetingen',           // maaltijden, oefenschema, metingen
+  'mallLijsten', 'woningOnderhoud', 'homekit',    // boodschappen, klussen, uw scenes thuis
+  'gastVoorkeuren',      // wat een zaak vooraf over u mocht weten, met hulp en allergie
+  'mediaSmaak', 'mediaBieb', 'mediaMeldingen',    // wat u keek, bewaarde en wilde horen
+  'eigenNamen',          // hoe u anderen noemt
+  'ovRegie',             // uw keuzes voor het openbaar vervoer
+  'socialebeleid', 'socialeacties',               // uw grenzen voor contact, en wat Rahul daarmee deed
+  'levensbeleid',        // wat u nooit met uw kring deelt
+  'magnaatLeven',        // uw stand in Magnaat
+  'algPin', 'vakschema', 'meldingVoorkeur',       // uw pincode, werkschema en meldingen
+  'accountWelzijn',      // hoe vaak u een werkdag begon
+  'commerceManden',      // uw winkelmand
+  'commercieel',         // waar u reclame voor toestond, met de geschiedenis
+  'navKaarten'           // welke landkaarten u bewaarde
 ];
 
-module.exports = ({ db, lidBoardLogWis }) => {
+/* En deze liggen op 'lid:' + de sleutel. */
+const LID_TAKKEN = [
+  'boeken', 'galerij',   // uw leesplank en uw beelden
+  'leerstofSessies', 'examenSessies', 'examenHistorie', 'onderwijs', 'bijles',   // wat u leerde, en vroeg
+  'aiBudget',            // wat uw vragen aan Rahul deze maand kostten
+  'klok'                 // uw wekkers, die anders bleven aflopen; onder een zaakcode staan hier gewerkte uren
+];
+
+module.exports = ({ db, lidBoardLogWis, kern }) => {
+  const wisBetaalsporen = require('./betaalsporen')({ db });
+  const wisInloggen = require('./inloggen')({ db });
+  const { wisEigenLaden, EIGEN_LADEN } = require('./eigenladen')(kern || { db });
 
   /* `noteerPostBeelden` en `teWissen` komen van ./bytes.js mee: de beelden van
      een post moeten genoteerd zijn VOORDAT de post uit de lijst valt, anders
      zijn ze daarna niet meer terug te vinden en blijven ze als wees op schijf
      staan. Verzamelen voor het weggooien, want daarna is de link weg. */
   function wisEigen(key, noteerPostBeelden, teWissen, codenaam) {
+    // eerst de domeinen: ontbreekt er een, dan is hier nog niets gewist
+    wisEigenLaden(key, codenaam, teWissen);
     // cv en live-locatie weg, gastchats weg, likes weg
     delete db.data.cvs[key];
     delete db.data.live[key];
     for (const k of Object.keys(db.data.guestChats || {})) {
       if (k.split('|')[1] === key) delete db.data.guestChats[k];
     }
-    for (const p of db.data.posts) if (p.likedBy) delete p.likedBy[key];
     if (Array.isArray(db.data.posts)) {
+      for (const p of db.data.posts) if (p && p.likedBy) delete p.likedBy[key];
       noteerPostBeelden(key, teWissen);
-      db.data.posts = db.data.posts.filter(p => p.authorKey !== key);
+      db.data.posts = db.data.posts.filter(p => !p || p.authorKey !== key);
     }
-    // meldingen weg (bij demo-profielen is dit de gedeelde demo-bel)
-    if (db.data.notifications[key]) db.data.notifications[key] = [];
+    /* Zijn meldingen, met de lade erbij: een lege lade op zijn sleutel is nog een spoor
+       van hem. Een demo-profiel deelt zijn bel met iedereen; die wordt alleen leeg. */
+    if (/^user-\d+$/.test(key)) delete db.data.notifications[key];
+    else if (db.data.notifications[key]) db.data.notifications[key] = [];
     for (const tak of EIGEN_TAKKEN) { if (db.data[tak]) delete db.data[tak][key]; }
+    for (const tak of LID_TAKKEN) { if (db.data[tak]) delete db.data[tak]['lid:' + key]; }
+    if (db.data.rtfAppInstallaties) delete db.data.rtfAppInstallaties['mall:' + key]; // wat hij uit de RTF-bibliotheek in de Mall haalde
     /* HET VONK-PROFIEL, met zijn vak van 5 km (NAVIGATIE.md N21). Geen tak op de
        sleutel maar een laag dieper (db.data.vonk.profielen), dus de lijst
        hierboven raakte hem niet en bleef de plek van een vergeten lid staan. */
     if (db.data.vonk && db.data.vonk.profielen) delete db.data.vonk.profielen[key];
-    /* DE IDEMPOTENTIESLEUTELS VAN BETALEN. betaalIdem is geen tak op de sleutel
-       van het lid maar een ring van antwoorden op een idem-sleutel, en in zo'n
-       bewaard antwoord staat de codenaam. Een `delete tak[key]` raakt hem dus
-       niet, en na wissing bleef de codenaam daar staan. Het is puur techniek --
-       een herhaalde betaalopdracht mag niet dubbel landen -- met geen andere
-       grond dan dat, dus hij hoort mee te gaan. (De boekhouding zelf, paySaldi
-       en payBoekingen, blijft: dat is het grootboek van RTG Pay met een eigen
-       bewaarplicht. Zie test/vergeten.test.js voor waar die grens ligt.) */
-    const ring = db.data.betaalIdem;
-    if (ring && typeof ring === 'object') {
-      for (const k of Object.keys(ring)) {
-        if (k === '_keys') continue;
-        const inhoud = JSON.stringify(ring[k] == null ? null : ring[k]);
-        if (inhoud.includes(key) || (codenaam && inhoud.includes(codenaam))) delete ring[k];
-      }
-      if (Array.isArray(ring._keys)) ring._keys = ring._keys.filter(k => k in ring);
-    }
-    /* DE BETAALWAARHEID (MONEY-012) houdt, net als paySaldi en payBoekingen,
-       zijn CODENAAM: het is het bewijs dat er geld binnenkwam, met dezelfde
-       bewaarplicht. De SLEUTEL gaat eruit (eigenaar en context); een betaling
-       die nog openstond wikkelt dan niet meer af en escaleert naar een mens. */
-    const bw = db.data.betaalWaarheid;
-    if (bw && typeof bw === 'object') {
-      for (const r of Object.values(bw)) {
-        if (!r) continue;
-        // exact en niet op een deel: user-7 is niet user-70
-        const [soort, ...rest] = String(r.actor || '').split(':');
-        const eigen = rest.join(':') === key, c = r.context;
-        if (eigen) r.actor = soort + ':vergeten';
-        if (c && (eigen || c.key === key)) { delete c.key; delete c.userId; }
-      }
-    }
+    /* Net zo'n laag dieper: zijn stemming van de dag, en zijn geldregels, potten en geldgrens.
+       Die laatste liggen op de CODENAAM: wie de naam later krijgt, zou zijn grens erven en
+       daarop geweigerd worden. Het geld zelf staat er niet in, dat is van RTG Pay. */
+    if (db.data.wauw && db.data.wauw.stemmingen) delete db.data.wauw.stemmingen[key];
+    if (codenaam && db.data.geldbeleid && db.data.geldbeleid.perLid) delete db.data.geldbeleid.perLid[codenaam];
+    wisBetaalsporen(key, codenaam);
+    wisInloggen(key);
     /* En het journaal van de eigen boardroom. Dat staat apart omdat het geen tak
        op de sleutel is maar een eigen lijst; het hoort er wel bij, want het legt
        vast WIE welke knop zette -- bij een kind is dat een ouder. Blijft het
@@ -143,5 +154,5 @@ module.exports = ({ db, lidBoardLogWis }) => {
     if (m && db.data.sleutelwoorden) delete db.data.sleutelwoorden[m[1]];
   }
 
-  return { wisEigen, EIGEN_TAKKEN };
+  return { wisEigen, EIGEN_TAKKEN, LID_TAKKEN, EIGEN_LADEN };
 };

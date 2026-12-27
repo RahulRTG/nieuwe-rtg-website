@@ -122,6 +122,7 @@ module.exports = ctx => {
     kies: (key, id, code, data = {}, beleid) => lidActie(key, id, 'kies', { ...data, code }, beleid),
     reageer: (s, id, data, beleid) => zaakActie(s, id, 'reageer', data, beleid),
     onbeantwoord: () => kijk().filter(a => open(a) && !a.reacties.some(r => !r.ingetrokken)),
+    vergeet: require('./aanvraag-vergeten')({ eigenC, plek, versie: levensloop.versie }).vergeet,
     MAX_OPEN_PER_LID, DAGEN_GELDIG };
   ctx.aanvragen = api; return { mallAanvragen: api };
 };

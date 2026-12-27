@@ -6,63 +6,138 @@
    hij hangt aan alles wat al staat: de uitgave is ROND (de goedkeuringen, de
    tekengrens en samen tekenen uit ./regelpoort.js en ./samentekenen.js), de
    betaler is een ANDER dan de indiener (functiescheiding, net als bij betaald
-   noteren), en een mens DRUKT -- er is geen ronde die uit zichzelf betaalt
-   (GELD.md). De uitgave is de idempotentiesleutel: een tweede druk, of twee
-   mensen tegelijk, betaalt niet twee keer. */
+   noteren), de eigenaar van de entiteit staat er NU nog voor in
+   (./entiteitkoppeling.js, gevraagd bij elke druk), en een mens DRUKT -- er is
+   geen ronde die uit zichzelf betaalt (GELD.md). De uitgave is de
+   idempotentiesleutel: een tweede druk, of twee mensen tegelijk, betaalt niet
+   twee keer.
+
+   EERST DE START, DAN DE BANK. `betaalGestart` staat vast VOORDAT de bank de
+   opdracht krijgt, ook op PostgreSQL (./eerstvast.js). Gaat er daarna iets mis --
+   de server stopt, een ander wijzigde de rekening, de eigenaar vertrekt -- dan
+   weet RTG nog dat er een betaling liep:
+   - een nieuwe druk biedt dezelfde opdracht aan, met dezelfde sleutel; de bank
+     voert haar niet nog eens uit;
+   - mag er niet meer van deze rekening worden betaald, dan biedt een druk niets
+     aan, maar VRAAGT hij de bank wat er van de betaling werd. Uitgevoerd: dat wordt
+     alsnog genoteerd. Zeker niet uitgevoerd: de start vervalt. Onbekend: de start
+     blijft staan;
+   - noteert niemand intussen een tweede betaling (./uitgave.js).
+   Zegt de bank zelf nee (te weinig saldo, een bevroren rekening), dan vervalt de
+   start ook: er is dan niets gebeurd.
+
+   WAT DIT NIET OPLOST. Op PostgreSQL staat de BOEKING pas vast na het antwoord van
+   de bank. Botst die commit, dan heeft de bank de opdracht en klopt het saldo bij RTG
+   pas weer na een nieuwe druk. De uitgaande bankrail gaat daarom pas open als de bank
+   een opdracht krijgt nadat haar boeking vaststaat (../betaal/uitbetaalgate.json). */
 'use strict';
 
-module.exports = (sctx) => {
-  const { app, save, nu, werkPoort, log, eigenVeld, kern } = sctx;
-  const euro = (c) => (Number(c || 0) / 100).toFixed(2);
-  const vinger = (g, b) => {
-    const inhoud = { ...b }; delete inhoud.lidToken; delete inhoud.beheerToken;
-    return sctx.crypto.createHash('sha256').update(JSON.stringify([g.l.id, inhoud])).digest('hex');
-  };
+/* Zo zegt de bank dat er NIETS is gebeurd. Al het andere, ook geen antwoord, is
+   onbekend, en onbekend is geen nee. */
+const geweigerd = (r) => !!r && !!r.error && ([400, 402, 404, 423].includes(r.status) || r.code === 'betalingen-uit');
+/* Zo lang kan een poging op een andere server nog onderweg zijn. */
+const WACHT_MS = 15 * 60 * 1000;
+const NIET_VAST = 'De betaling is gestart, maar RTG kon de uitkomst nog niet vastleggen. Laad opnieuw en kies nog eens voor betalen: de bank voert dezelfde opdracht niet twee keer uit. Betaal deze uitgave intussen niet op een andere manier.';
 
-  app.post('/api/bedrijf/uitgave/betaal', async (req, res) => {
-    let g, u, betaalInvoer;
-    await kern.bijeen(() => {
-    g = werkPoort(req, res, 'geld'); if (!g) return;
-    if (g.directie || !g.l.id || g.alleenLezen || g.l.extern) return res.status(403).json({ error: 'Betalen vraagt een persoonlijk lid met schrijfrechten.', recht: 'geld' });
-    u = eigenVeld(g.w.uitgaven || {}, String(req.body.id || ''));
-    if (!u) return res.status(404).json({ error: 'Die uitgave kennen we niet.' });
-    if (u.betaald) return u.betaalBon?.vinger === vinger(g, req.body)
-      ? res.json(u.betaalBon.antwoord) : res.status(409).json({ error: 'Deze uitgave is al betaald, sinds ' + u.betaald.at + '.' });
-    if (u.door.lidId === g.l.id) return res.status(409).json({
-      error: 'U diende deze uitgave in, dus u betaalt hem niet. Wie een betaling maakt en hem ook uitvoert, heeft de hele keten alleen in handen.' });
-    const s = sctx.regelStand(g.w, 'uitgave', u);
-    if (!s.mag) return res.status(409).json({ error: 'Deze uitgave is nog niet goedgekeurd. Nog nodig: ' + s.ontbreekt.join(' en ') + '.' });
-    const bw = sctx.betaalwijze(g.w);
-    if (bw.wijze !== 'entiteit') return res.status(409).json({
-      error: 'Deze werkruimte betaalt niet vanaf een entiteit.' + (bw.reden ? ' ' + bw.reden : ''), betaalwijze: bw.wijze });
-    if (!u.iban) return res.status(409).json({ error: 'Deze uitgave heeft geen IBAN van de begunstigde; er valt niets over te maken.' });
-    if (u.betaalGestart && u.betaalGestart.entiteitId !== g.w.entiteitId)
-      return res.status(409).json({ error: 'De eerdere betaalpoging hoort bij een andere entiteit. Stem eerst die bankuitkomst af.' });
+module.exports = (sctx) => {
+  const { app, save, nu, werkPoort, log, kern } = sctx;
+  const { vast, vers, laat } = require('./eerstvast')(sctx);
+  const { vinger, uitgaveVan, waaromNiet, keur } = require('./entiteitbetaalkeur')(sctx);
+  const onderweg = new Set();
+  const euro = (c) => (Number(c || 0) / 100).toFixed(2);
+  const oud = (s) => !(Date.parse(nu()) - Date.parse(s.laatst || s.at) < WACHT_MS);
+  const loopt = (g, id) => { const u = uitgaveVan(g, id); return u && u.betaalGestart && !u.betaald ? u : null; };
+
+  /* `open` telt de pogingen waarvan de uitkomst nog niet bekend is. Een start van
+     voor 22 december 2026 heeft dat veld niet. Vaak was hij toen gewoon geweigerd, en
+     naar buiten ging langs deze weg nog niets; na een kwartier telt hij niet meer mee. */
+  function begin(g, u) {
     if (!u.betaalGestart) {
-      u.betaalGestart = { entiteitId: g.w.entiteitId, door: g.l.id, at: nu() };
-      log(g.w, g.l, 'uitgave-betaalstart', u.id); save();
+      u.betaalGestart = { entiteitId: g.w.entiteitId, door: g.l.id, at: nu(), open: 0 };
+      log(g.w, g.l, 'uitgave-betaalstart', u.id);
     }
-    betaalInvoer = { entiteitId: g.w.entiteitId, naarIban: u.iban, begunstigde: u.begunstigde,
-      centen: Number(u.waardeCenten), oms: 'Uitgave ' + u.id + ': ' + u.omschrijving, sleutel: g.w.code + ':' + u.id };
-    }, { duurzaam: true });
-    if (!betaalInvoer) return;
-    const r = await kern.entiteitBetaal(betaalInvoer);
-    if (!r || r.error) return res.status((r && r.status) || 502).json({ error: (r && r.error) || 'De bank gaf geen antwoord.' });
+    const s = u.betaalGestart;
+    s.open = (Number.isInteger(s.open) ? s.open : oud(s) ? 0 : 1) + 1; s.laatst = nu();
+    save();
+  }
+  function vervalt(g, u) {
+    delete u.betaalGestart;
+    log(g.w, g.l, 'uitgave-betaalstart-vervallen', u.id); save();
+  }
+
+  /* De bank voerde niets uit. Alleen een duidelijke nee sluit deze ene poging af. */
+  async function mislukt(g, id, r) {
+    if (geweigerd(r) && loopt(g, id)) await vast(g, (nuG) => {
+      const u = loopt(nuG, id); if (!u) return;
+      u.betaalGestart.open -= 1;
+      if (u.betaalGestart.open < 1) vervalt(nuG, u); else save();
+    });
+    return { status: (r && r.status) || 502, body: { error: (r && r.error) || 'De bank gaf geen antwoord.' } };
+  }
+
+  /* De bank boekt hier niets. Kan zij het niet vertellen, dan is het antwoord
+     onbekend. */
+  const vraagUitkomst = (b) => (kern.entiteitBetaal && typeof kern.entiteitBetaal.uitkomst === 'function' ? kern.entiteitBetaal.uitkomst(b) : null);
+  async function nietBetaald(g, id, r) {
+    const gestart = loopt(g, id);
+    if (gestart && !oud(gestart.betaalGestart)) return 'De bank heeft de eerdere betaling nog niet bevestigd. Probeer het over een kwartier opnieuw, en betaal deze uitgave intussen niet op een andere manier.';
+    if (gestart && !(r && r.nietGeboekt)) return 'Het is niet zeker of de eerdere betaling is uitgevoerd. Laat RTG dit nakijken voordat u deze uitgave op een andere manier betaalt.';
+    if (gestart) await vast(g, (nuG) => { const u = loopt(nuG, id); if (u && oud(u.betaalGestart)) vervalt(nuG, u); });
+    const na = vers(g), u = uitgaveVan(na, id), nog = u && waaromNiet(na, u);
+    return 'De eerdere betaalpoging is niet uitgevoerd: er is niets betaald. ' + (nog ? nog.error : 'Kies opnieuw voor betalen als u dat nu wilt doen.');
+  }
+
+  function betaald(g, b, r, bezwaar) {
+    const u = uitgaveVan(g, b.id);
+    if (!u) return { ok: true, let: 'De bank heeft betaald, maar deze uitgave staat niet meer in de werkruimte. Noteer dit zelf.' };
     /* Wie tegelijk drukte, kreeg van de bank hetzelfde antwoord (idempotent); de
        notitie staat er dan al, en die blijft zoals hij was. */
-    let antwoord;
-    await kern.bijeen(() => {
     if (!u.betaald) {
       const kenmerk = r.opdrachtId || (r.boeking && r.boeking.id) || 'geboekt';
       u.betaald = { door: g.l.naam, lidId: g.l.id, kenmerk, via: 'entiteit', at: nu() };
-      u.betaalBon = { vinger: vinger(g, req.body), antwoord: { ok: true, uitgave: { id: u.id, betaald: { ...u.betaald } },
-        let: 'Betaald vanaf de rekening van de entiteit' + (r.opdrachtId ? ' (SEPA-opdracht ' + r.opdrachtId + ', status ' + r.opdrachtStatus + ')' : '') + '.' } };
+      u.betaalBon = { vinger: vinger(g, b), antwoord: { ok: true, uitgave: { id: u.id, betaald: { ...u.betaald } },
+        let: (bezwaar ? 'De bank had deze uitgave al betaald; dat is nu alsnog genoteerd' : 'Betaald vanaf de rekening van de entiteit') +
+          (r.opdrachtId ? ' (SEPA-opdracht ' + r.opdrachtId + ', status ' + r.opdrachtStatus + ')' : '') + '.' } };
       log(g.w, g.l, 'uitgave-betaald-entiteit', u.id, euro(u.waardeCenten) + ' ' + kenmerk);
       save();
     }
-    antwoord = u.betaalBon.antwoord;
-    }, { duurzaam: true });
-    res.json(antwoord);
+    return u.betaalBon.antwoord;
+  }
+
+  /* De poging zelf: vastleggen, de bank, de uitkomst. `k` is wat ./entiteitbetaalkeur.js
+     aan de deur zei; wie al een bezwaar had, start niets en vraagt alleen. */
+  async function betaal(g, req, k, sleutel) {
+    const b = req.body, postgres = laat();
+    if (!k.bezwaar) k = await vast(g, (nuG) => {
+      if (postgres && !(nuG.l && nuG.l.status === 'actief' && sctx.mag(nuG.l, 'geld')))
+        return { nee: { status: 403, body: { error: 'Uw toegang tot deze werkruimte is zojuist gewijzigd. Er is niets betaald.', recht: 'geld' } } };
+      const n = keur(nuG, b);
+      if (!n.nee && !n.bezwaar) begin(nuG, n.u);
+      return n;
+    });
+    if (k.nee) return k.nee;
+    if (postgres) req.bijOpslagfout = NIET_VAST;
+    const u = k.u, invoer = { entiteitId: u.betaalGestart.entiteitId, naarIban: u.iban, begunstigde: u.begunstigde,
+      centen: Number(u.waardeCenten), oms: 'Uitgave ' + u.id + ': ' + u.omschrijving, sleutel };
+    const r = k.bezwaar ? await vraagUitkomst(invoer) : await kern.entiteitBetaal(invoer);
+    if (!r || r.error) return k.bezwaar ? { status: 409, body: { error: await nietBetaald(vers(g), b.id, r) } } : mislukt(vers(g), b.id, r);
+    let body;
+    await kern.bijeen(() => { body = betaald(vers(g), b, r, k.bezwaar); }, { duurzaam: true });
+    return { status: 200, body };
+  }
+
+  app.post('/api/bedrijf/uitgave/betaal', async (req, res) => {
+    const g = werkPoort(req, res, 'geld'); if (!g) return;
+    const k = keur(g, req.body), antwoord = (x) => { res.status(x.status).json(x.body); };
+    if (k.nee) return antwoord(k.nee);
+    const sleutel = g.w.code + ':' + k.u.id;
+    if (!laat()) return antwoord(await betaal(g, req, k, sleutel));
+    /* Op PostgreSQL staat de betaling pas vast na het antwoord. Wie intussen nog eens
+       drukt, mag dus niet op het antwoord van de bank afgaan: hij leest het straks. */
+    if (onderweg.has(sleutel)) return antwoord({ status: 409, body: { error: 'Deze betaling wordt op dit moment verwerkt. Laad over een paar tellen opnieuw: dan leest u of zij is uitgevoerd.' } });
+    onderweg.add(sleutel);
+    const klaar = new Promise((af) => { res.once('close', af); });
+    try { antwoord(await betaal(g, req, k, sleutel)); } finally { klaar.then(() => onderweg.delete(sleutel)); }
   });
 
   return {};

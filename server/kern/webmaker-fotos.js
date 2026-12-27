@@ -16,8 +16,8 @@
    gepubliceerde pagina weg. Vandaar nogInGebruik().
 
    Afgesplitst uit webmaker.js toen die de 10 KB passeerde. */
-module.exports = function maakWebmakerFotos({ store, save, media }) {
-  // deze module heeft zijn EIGEN nogInGebruik (hieronder) en kijkt in store(),
+module.exports = function maakWebmakerFotos({ store, kijk, save, media }) {
+  // deze module heeft zijn EIGEN nogInGebruik (hieronder) en kijkt in kijk(),
   // niet in db. Hij geeft dus geen db mee: mediaopruim wist dan niets in plaats
   // van te veel, en de controle die hier telt staat een paar regels verderop.
   const opruim = require('./mediaopruim')(media);
@@ -25,7 +25,7 @@ module.exports = function maakWebmakerFotos({ store, save, media }) {
 
   // Staat deze url nog op een site van dit lid? Dan blijft het bestand.
   function nogInGebruik(key, url) {
-    for (const d of store().lijst) {
+    for (const d of kijk().lijst) {
       if (d.eigenaar !== key) continue;
       for (const b of d.blokken || []) {
         if (b.src === url) return true;
@@ -36,7 +36,7 @@ module.exports = function maakWebmakerFotos({ store, save, media }) {
   }
   const wisOngebruikt = (key, urls) => opruim.wis(urls.filter(u => !nogInGebruik(key, u)));
 
-  function fotos(key) { const s = store(); return Array.isArray(s.fotos[key]) ? s.fotos[key].slice() : []; }
+  function fotos(key) { const s = kijk(); return Array.isArray(s.fotos[key]) ? s.fotos[key].slice() : []; }
 
   function fotoBewaar(key, url) {
     if (!/^\/media\/[A-Za-z0-9._-]+$/.test(String(url || ''))) return { error: 'Ongeldige foto.', status: 400 };
@@ -52,7 +52,7 @@ module.exports = function maakWebmakerFotos({ store, save, media }) {
   }
 
   function fotoWeg(key, url) {
-    const s = store();
+    const s = kijk();
     /* Alleen wissen als hij ECHT in de bibliotheek van dit lid stond. Anders is
        dit een knop waarmee je met een geraden /media-url het beeld van iemand
        anders weggooit. */

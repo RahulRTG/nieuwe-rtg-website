@@ -80,8 +80,8 @@ function controleer(root) {
     const directeWrites = aantal(bron,
       /\bdb\.prepare\s*\(\s*(['"`])\s*(?:INSERT|REPLACE|UPDATE|DELETE)\b[\s\S]{0,240}?\.run\s*\(/gi);
     if (rel === 'server/accounts/onderhoud.js' && directeWrites === 1 &&
-        /const TABEL = g\.TABEL;/.test(bron) &&
-        /db\.prepare\('UPDATE ' \+ TABEL \+ ' SET '/.test(bron)) {
+        /const TABELLEN = g\.TABELLEN;/.test(bron) &&
+        /db\.prepare\('UPDATE ' \+ tabel \+ ' SET '/.test(bron)) {
       expliciet.push({ bestand: rel, aantal: 1, reden: 'vaste startup/na-insert kluismigratie' });
     } else if (directeWrites) {
       onbewaakt.push({ bestand: rel, regel: 0,

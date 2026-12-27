@@ -44,42 +44,13 @@ const S = require('../accounts/state');
 const accountDuurzaamheid = require('../accounts/duurzaamheid');
 const { uitgezet } = require('../accounts/sessiegrens');
 const koppelingen = require('./koppelingen');
+const identiteiten = require('./identiteiten');
+const { vindIdentiteit, legVast, identiteitenVan } = identiteiten;
 
 function zorgTabel(db) {
   const d = db || S.db;
   koppelingen.zorgTabel(d);
-  /* De koppeling tussen "wie is dit bij de provider" en "welk RTG-account".
-     We matchen op `sub` en niet op e-mail: een e-mailadres verandert (huwelijk,
-     naamswijziging, een andere afdeling), `sub` is juist het veld dat de
-     provider belooft stabiel te houden. Matchen op e-mail alleen zou betekenen
-     dat iemand na een adreswijziging een tweede account krijgt -- en dat het
-     oude, met alle gegevens erin, achterblijft zonder eigenaar. */
-  d.exec(`CREATE TABLE IF NOT EXISTS sso_identiteiten (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    org TEXT NOT NULL,
-    subject TEXT NOT NULL,
-    user_id INTEGER NOT NULL,
-    laatste_inlog TEXT,
-    created_at TEXT NOT NULL,
-    UNIQUE (org, subject)
-  )`);
-  d.exec('CREATE INDEX IF NOT EXISTS idx_sso_ident_user ON sso_identiteiten(user_id)');
-}
-
-function vindIdentiteit(org, subject) {
-  return S.huidigeDb().prepare('SELECT * FROM sso_identiteiten WHERE org = ? AND subject = ?').get(String(org), String(subject)) || null;
-}
-function legVast(org, subject, userId) {
-  const nu = new Date().toISOString();
-  S.huidigeDb().prepare(`INSERT INTO sso_identiteiten (org, subject, user_id, laatste_inlog, created_at)
-    VALUES (?, ?, ?, ?, ?)
-    ON CONFLICT(org, subject) DO UPDATE SET user_id = excluded.user_id, laatste_inlog = excluded.laatste_inlog`)
-    .run(String(org), String(subject), Number(userId), nu, nu);
-}
-/* Alles wat een organisatie via SSO heeft binnengebracht. De SCIM-laag gebruikt
-   dit straks om iemand die uit dienst gaat ook echt overal weg te halen. */
-function identiteitenVan(org) {
-  return S.huidigeDb().prepare('SELECT * FROM sso_identiteiten WHERE org = ? ORDER BY created_at').all(String(org));
+  identiteiten.zorgTabel(d);
 }
 
 /* Een wachtwoord dat niemand kent en niemand nodig heeft.
@@ -137,7 +108,7 @@ async function aanmelden(accounts, koppeling, claims) {
     const u = accounts.getUserById(bekend.user_id);
     if (u) { weigerUitgezet(u); legVast(koppeling.org, subject, u.id); return { user: u, nieuw: false, gekoppeld: false }; }
     // het account is verwijderd (AVG-vergetelheid); de oude verwijzing mag weg
-    S.huidigeDb().prepare('DELETE FROM sso_identiteiten WHERE org = ? AND subject = ?').run(koppeling.org, subject);
+    identiteiten.verwijder(bekend.id);
   }
 
   /* 2. bestaat er al een RTG-account op dit adres? Dan koppelen we daaraan.

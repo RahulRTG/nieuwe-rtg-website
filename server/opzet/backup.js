@@ -23,7 +23,12 @@
 'use strict';
 
 const klok = require('../lib/klok');
+const { STORE } = require('../db/opslag');
+const archiefregels = require('../archiefregels');
 const sqliteSnapshot = require('./backup-sqlite');
+
+// De naam die ../kern/zelfzorg/upgraden.js aan zijn kopie geeft, met de dag erin.
+const UPGRADEKOPIE = /^pre-upgrade-v\d+-(\d{4}-\d{2}-\d{2})T.*\.json$/;
 
 module.exports = function maakBackup(deps) {
   const { fs, path, DATA_DIR, db, accounts, checkpointSqlite, checkpointGrootboek } = deps;
@@ -31,6 +36,10 @@ module.exports = function maakBackup(deps) {
   const BACKUP_DIR = path.join(DATA_DIR, 'backups');
   // De lijsten staan in ./backup-lijst.js; server/backupstand.js leest ze ook.
   const { BACKUP_BESTANDEN, BACKUP_MAPPEN, bronVan } = require('./backup-lijst');
+  /* In de vloot is elke groep leider, en met PostgreSQL delen ze een datamap. Dan
+     zet alleen de groep om die er ook in archiveert (./kernlaag7b.js). */
+  const groep = process.env.RTG_DOMAINS;
+  const zetOm = STORE !== 'postgres' || !groep || /\boffice\b/.test(groep);
 
   /* Een map kopieren, plat en zonder verrassingen: alleen gewone bestanden, een
      niveau diep per submap. Het archief is een map met maandbestanden, geen boom
@@ -121,6 +130,13 @@ module.exports = function maakBackup(deps) {
   }
   async function maakDag() {
     try {
+      /* Eerst verzegelen wat nog van voor RTG_ENC_KEY leesbaar in archief/ ligt.
+         Hier, omdat alleen de leider dit draait en nog voor de eerste kopie: wat
+         er leesbaar in gaat, blijft leesbaar in elke set die ervan is gemaakt. */
+      if (zetOm) {
+        archiefregels.verzegel(path.join(DATA_DIR, 'archief'));
+        archiefregels.verzegel(BACKUP_DIR, UPGRADEKOPIE);
+      }
       // Checkpoint blijft onderhoud, maar is geen voorwaarde voor een correcte
       // kopie. Ook met een oude WAL-lezer maakt SQLite een consistente snapshot.
       try { accounts.checkpoint(); } catch (e) {}
@@ -159,6 +175,12 @@ module.exports = function maakBackup(deps) {
         .sort();
       for (const d of days.slice(0, Math.max(0, days.length - 14)))
         fs.rmSync(path.join(BACKUP_DIR, d), { recursive: true, force: true });
+      /* De kopie van voor een upgrade is ook van ons maar geen dag, en bleef dus
+         altijd liggen. Hij gaat weg zodra er geen dagback-up van die dag meer is. */
+      if (days.length >= 14) for (const n of fs.readdirSync(BACKUP_DIR)) {
+        const kopie = UPGRADEKOPIE.exec(n);
+        if (kopie && kopie[1] < days[days.length - 14]) fs.rmSync(path.join(BACKUP_DIR, n), { force: true });
+      }
       // extra kopie naar een tweede schijf/mount (RTG_BACKUP_DIR), zodat een
       // backup ook een crash van de app-schijf overleeft.
       if (process.env.RTG_BACKUP_DIR) {

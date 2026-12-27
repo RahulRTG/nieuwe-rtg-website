@@ -217,7 +217,8 @@ Het sleutelmateriaal (self-signed cert, ACME-accountsleutel, opgehaalde certific
 ### Backup en herstel (oefen dit, geloof het niet)
 
 De server maakt elke dag een backup in `<datamap>/backups/<datum>/`, en met
-`RTG_BACKUP_DIR` ook een kopie op een tweede schijf. Meegekopieerd worden
+`RTG_BACKUP_DIR` ook een kopie op een tweede schijf (zie de waarschuwing
+hieronder). Meegekopieerd worden
 `db.json`, `rtg.db`, `store.db`, `grootboek.db` en de overige bestanden uit
 `server/opzet/backup-lijst.js`. SQLite maakt per database een zelfstandige
 snapshot via zijn online backup-API, met een integriteitscontrole. Er staat
@@ -241,6 +242,16 @@ secrets manager onbereikbaar is. Zonder die sleutels krijg je na een herstel
 wel alle accounts terug, maar geen enkele naam: die blijven versleuteld. In de
 Docker-livegang maakt `npm run live:sleutelset` een verzegelde kopie van alles
 wat een nieuwe server nodig heeft; die hoort nooit bij de back-ups te liggen.
+
+**`RTG_BACKUP_DIR` is geen kopie voor buiten de deur.** De dagmap gaat er bestand
+voor bestand heen, zonder envelop eromheen. Wat door de kluis gaat blijft
+versleuteld; de rest is leesbaar voor wie de schijf heeft, zoals codenamen,
+gebruikersnamen en wachtwoordhashes (README, "Wat leesbaar op schijf blijft"). RTG
+ruimt die kopieën ook nooit op. Gebruik hem dus alleen op een schijf die zelf
+versleuteld is (FileVault, LUKS) en ruim zelf op. De productiestart zegt dit ook in
+het log. Voor een kopie buiten de deur is er de back-upcontainer hieronder, met de
+hybride envelop om de hele set. De native route (`deploy/NATIVE.md`) draait die
+container niet en heeft dus nog geen verzegelde kopie buiten de deur.
 
 In Docker draait daarnaast een onafhankelijke `backup`-container. Die maakt:
 
@@ -280,6 +291,17 @@ systemctl start rtg
 
 Controleer daarna dat een bestaand lid kan inloggen én dat zijn echte naam
 zichtbaar is -- dat tweede bewijst dat de kluis het weer doet.
+
+**De kopie van vóór een upgrade.** De upgradeknop in het kantoor (de zelfzorg)
+zet eerst de hele kast weg als `<datamap>/backups/pre-upgrade-v<schema>-<tijd>.json`,
+met `RTG_ENC_KEY` verzegeld zoals `db.json`. Hij verdwijnt samen met de
+dagback-ups van die dag. Lezen gaat met
+`npm run archief --silent -- <pad van de kopie> > kast.json`; dat bestand is
+leesbaar, dus ruim het daarna op. Terugzetten: volg de stappen hierboven met de
+dagback-up van die dag, haal `store.db` weer uit de herstelmap en zet de kopie
+daar neer als `db.json`, met dezelfde `RTG_ENC_KEY` en `RTG_STORE=sqlite`. De
+server neemt hem dan bij de start over. Met PostgreSQL is de database de
+waarheid en is de kopie er alleen om in te kijken.
 
 `test/backup-sqlite-snapshot.test.js` doorloopt aanmaken, back-uppen, de
 oorspronkelijke datamap verwijderen, terugzetten, een nieuwe app starten en
@@ -448,7 +470,8 @@ CRL die interne clients ophalen. De CA-sleutel en de intrekkingslijst staan onde
   de andere niet lezen en kloppen de e-mail-login-hash en sessietokens niet.
 - **Data-duurzaamheid** — lokaal wegschrijven gaat atomisch (tmp + rename) én
   duurzaam (`fsync` op bestand en map), plus dagelijkse back-ups met retentie en
-  een tweede-schijf-kopie (`RTG_BACKUP_DIR`). Herstelt automatisch uit de
+  een kopie op een tweede, zelf versleutelde schijf (`RTG_BACKUP_DIR`, zonder
+  envelop en zonder retentie; zie §3). Herstelt automatisch uit de
   nieuwste back-up als het hoofdbestand corrupt is.
 - **Betaal-naad** — `server/betaal.js`: idempotente betalingen (geen
   dubbele afschrijving bij herhaling) en webhook-verificatie met handtekening.
@@ -686,9 +709,11 @@ dev-lekken, registratie/eigenaar/backoffice werken.
       `keurgolive` ontvangt alleen het gehashte bewijs. Na vier uur of na
       restore/drift moet de ronde opnieuw
 - [ ] `.env` ingevuld; `NODE_ENV=production`; `RTG_ENC_KEY` gezet
-- [ ] Versleuteling in rust bewezen op de echte machine: `node --test test/rust.test.js` is groen. Die test zet gegevens via de gewone endpoints in een server en zoekt daarna de hele datamap byte voor byte af; hij vertrouwt niet op de belofte
+- [ ] Versleuteling in rust bewezen op de echte machine: `node --test test/rust.test.js test/rust-naast.test.js` is groen. Die tests zetten gegevens via de gewone endpoints in een server en zoeken daarna de hele datamap byte voor byte af; ze vertrouwen niet op de belofte. Wat met opzet leesbaar blijft staat in README, "Wat leesbaar op schijf blijft"; versleutel daarom ook de schijf zelf
 - [ ] De sleutels (`RTG_ENC_KEY`, `RTG_VAULT_KEY`, `RTG_SECRET_KEY`) staan als omgevingsvariabele, **niet** in de datamap. Zonder deze regel schrijft de server ze als bestand naast de data, en dan opent een gestolen schijf zichzelf
 - [ ] Weet dat de outbox met een sleutel versleuteld is: mislukte verzendingen teruglezen gaat met `npm run outbox` (met dezelfde `RTG_ENC_KEY`)
+- [ ] Weet dat het archief van afgeronde tickets met een sleutel per regel verzegeld is: teruglezen gaat met `npm run archief` (met dezelfde `RTG_ENC_KEY`). Wat er nog van vóór de sleutel leesbaar lag, wordt bij de eerste dagback-up omgezet; wat niet opengaat staat in het log en in de boekhoud-export
+- [ ] `npm run kluisbeheer` meldt dat de kluis rond is. Staat er nog iets open (een installatie van vóór december 2026 heeft de namen van personeel en de SAML-adressen leesbaar in de database), draai dan `npm run kluisbeheer -- --migreer`, op elke machine waar de app draait. Dat ruimt ook de oude waarden uit de bestanden op; zie SECURITY.md
 - [ ] `DATABASE_URL` gezet, PostgreSQL draait; back-up/restore van de database één keer geoefend
 - [ ] TLS geregeld: in de lokale-eerst live-route native in de app (`RTG_TLS=1`, `RTG_ACME=1`, nooit `RTG_ACME_STAGING=1`) met poort 80 + 443 bereikbaar; `npm run live:probe` is op een onafhankelijke machine groen en het rode/groene TLS-bewijs is bij de releasecommit bewaard; een reverse proxy is alleen een bewuste alternatieve architectuur
 - [ ] Redis draait; `REDIS_URL` en `RTG_PIN_ENTERPRISE=1` zijn gezet, en een

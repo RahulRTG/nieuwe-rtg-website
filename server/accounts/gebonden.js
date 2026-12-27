@@ -21,7 +21,8 @@
      RTGV2:<b64>   versleuteld EN gebonden aan (tabel, kolom, rij-id)   [nieuw]
      RTGV1:<b64>   versleuteld, ongebonden                    [oude member_state]
      <b64>         versleuteld, ongebonden        [oude enc_name/_email/_phone]
-     platte tekst  nooit versleuteld geweest      [oudste member_state]
+     platte tekst  nooit versleuteld geweest      [oudste member_state, en de
+                                                   personeelsnaam tot december 2026]
 
    Een RTGV2-waarde MOET met de juiste AAD opengaan; lukt dat niet, dan is er iets
    verplaatst en geven we niets terug. De oudere vormen gaan ongebonden open zolang
@@ -34,16 +35,22 @@ const S = require('./state');
 
 const MERK1 = 'RTGV1:';   // zie ./kluis encVeld/decVeld
 const MERK2 = 'RTGV2:';
-const TABEL = 'users';
+const TABEL = 'users';   // waar geen tabel wordt genoemd
 
-/* De kolommen van de kluis. `enc_`-kolommen zijn ALTIJD versleuteld; member_state
-   mag in een oude database nog platte tekst zijn. Dat onderscheid bepaalt wat er
-   gebeurt als ontsleutelen niet lukt: bij een enc_-kolom is dat een fout (null),
-   bij member_state kan het gewoon nooit-versleutelde tekst zijn. */
-const KOLOMMEN = ['enc_name', 'enc_email', 'enc_phone', 'member_state'];
+/* De kolommen van de kluis, per tabel. `enc_`-kolommen zijn ALTIJD versleuteld;
+   member_state en de naam van een personeelslid mogen in een oude database nog
+   platte tekst zijn. Dat onderscheid bepaalt wat er gebeurt als ontsleutelen niet
+   lukt: bij een enc_-kolom is dat een fout (null), bij de andere kan het gewoon
+   nooit-versleutelde tekst zijn. Lezen en schrijven van supplier_staff loopt via
+   ./staff-naam.js. */
+const TABELLEN = Object.freeze({
+  users: Object.freeze(['enc_name', 'enc_email', 'enc_phone', 'member_state']),
+  supplier_staff: Object.freeze(['name'])
+});
+const KOLOMMEN = TABELLEN[TABEL];
 
-function aadVan(kolom, id) {
-  return Buffer.from('rtg-kluis-v2|' + TABEL + '|' + kolom + '|' + String(id), 'utf8');
+function aadVan(kolom, id, tabel) {
+  return Buffer.from('rtg-kluis-v2|' + tabel + '|' + kolom + '|' + String(id), 'utf8');
 }
 
 /* De keyring: nieuwste sleutel eerst, de oorspronkelijke VAULT-sleutel achteraan.
@@ -86,21 +93,21 @@ function open(b64, aad) {
   return r ? r.tekst : null;
 }
 
-/* Versleutel, gebonden aan (kolom, rij-id), met de ACTIEVE sleutel. Levert een
-   RTGV2-waarde. */
-function zegel(kolom, id, tekst) {
+/* Versleutel, gebonden aan (tabel, kolom, rij-id), met de ACTIEVE sleutel. Levert
+   een RTGV2-waarde. */
+function zegel(kolom, id, tekst, tabel = TABEL) {
   if (tekst == null) return null;
   const iv = crypto.randomBytes(12);
   const c = crypto.createCipheriv('aes-256-gcm', ring()[0], iv);
-  c.setAAD(aadVan(kolom, id));
+  c.setAAD(aadVan(kolom, id, tabel));
   const ct = Buffer.concat([c.update(String(tekst), 'utf8'), c.final()]);
   return MERK2 + Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
 }
 
 /* Lees een kluiskolom uit een rij. `rij` MOET het id bevatten, want dat is de
    helft van de context: selecteer id altijd mee. */
-function lees(kolom, rij) {
-  const r = leesMet(kolom, rij);
+function lees(kolom, rij, tabel) {
+  const r = leesMet(kolom, rij, tabel);
   return r ? r.tekst : null;
 }
 
@@ -108,13 +115,13 @@ function lees(kolom, rij) {
    de keyring (0 = actieve sleutel, -1 = niet versleuteld) en `gebonden` of hij aan
    zijn rij vastzit. Herzegelen gebruikt dat om te zien wat er nog werk nodig heeft:
    ongebonden, of gebonden-maar-op-een-oude-sleutel. */
-function leesMet(kolom, rij) {
+function leesMet(kolom, rij, tabel = TABEL) {
   if (!rij) return null;
   const waarde = rij[kolom];
   if (waarde == null) return null;
   const s = String(waarde);
   if (s.startsWith(MERK2)) {
-    const r = openRing(s.slice(MERK2.length), aadVan(kolom, rij.id));
+    const r = openRing(s.slice(MERK2.length), aadVan(kolom, rij.id, tabel));
     return r ? { tekst: r.tekst, idx: r.idx, gebonden: true } : null;
   }
   if (s.startsWith(MERK1)) {
@@ -138,6 +145,6 @@ function emailOf(u) { return u ? lees('enc_email', u) : null; }
 function phoneOf(u) { return u ? lees('enc_phone', u) : null; }
 
 module.exports = {
-  zegel, lees, leesMet, KOLOMMEN, MERK1, MERK2, TABEL, ring,
+  zegel, lees, leesMet, KOLOMMEN, TABELLEN, MERK1, MERK2, TABEL, ring,
   realNameOf, emailOf, phoneOf
 };

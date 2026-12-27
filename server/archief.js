@@ -13,6 +13,8 @@
      wordt aangepast; crasht het daartussen, dan archiveert de volgende ronde
      opnieuw en staat een ticket hooguit dubbel in het archief (zelfde ref),
      nooit nergens;
+   - met RTG_ENC_KEY is elke regel verzegeld (./archiefregels.js): er staan
+     adressen en allergieen in, en een back-up bewaart ze jaren;
    - de boekhoud-export (export.csv) leest het archief gewoon mee;
    - de backoffice-totalen tellen het archief mee via de kleine tellerstaat
      in db.data.archief (aantallen en betaalde omzet, per zaak en per maand);
@@ -25,6 +27,7 @@
    ========================================================================== */
 const fs = require('fs');
 const path = require('path');
+const regels = require('./archiefregels');
 
 module.exports = function maakArchief({ db, save, DATA_DIR }) {
   // De archiefgrens (dagen) is instelbaar: een runtime-waarde die de eigenaar
@@ -70,13 +73,9 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
     for (const o of weg) {
       const m = String(o.at).slice(0, 7) || 'onbekend';
       if (!perBestand.has(m)) perBestand.set(m, []);
-      perBestand.get(m).push(JSON.stringify(o));
+      perBestand.get(m).push(o);
     }
-    for (const [m, regels] of perBestand) {
-      const f = path.join(MAP, 'orders-' + m + '.jsonl');
-      const fd = fs.openSync(f, 'a', 0o600);
-      try { fs.writeSync(fd, regels.join('\n') + '\n'); fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
-    }
+    for (const [m, orders] of perBestand) regels.voegToe(path.join(MAP, 'orders-' + m + '.jsonl'), orders);
 
     // 2) dan de tellerstaat bijwerken en de levende kast verkleinen
     const a = db.data.archief = db.data.archief || {};
@@ -100,18 +99,14 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
 
   /* Alle gearchiveerde orders teruglezen, oudste maand eerst. Synchronous
      generator: bedoeld voor de (zeldzame, beheerders-)export, niet voor het
-     verzoekpad van leden. */
-  function* leesAlles() {
+     verzoekpad van leden. Wat niet opengaat komt in het log; `ook` krijgt
+     dezelfde zin, zodat een export kan zeggen dat hij niet compleet is. */
+  function* leesAlles(ook) {
+    const meld = zin => { console.warn('[archief] ' + zin); if (ook) ook(zin); };
     let bestanden = [];
-    try { bestanden = fs.readdirSync(MAP).filter(f => /^orders-.*\.jsonl$/.test(f)).sort(); } catch (e) { return; }
-    for (const f of bestanden) {
-      let inhoud = '';
-      try { inhoud = fs.readFileSync(path.join(MAP, f), 'utf8'); } catch (e) { continue; }
-      for (const regel of inhoud.split('\n')) {
-        if (!regel) continue;
-        try { yield JSON.parse(regel); } catch (e) { /* halve regel na een crash: overslaan */ }
-      }
-    }
+    try { bestanden = fs.readdirSync(MAP).filter(f => /^orders-.*\.jsonl$/.test(f)).sort(); }
+    catch (e) { if (e.code !== 'ENOENT') meld('de archiefmap is niet te lezen (' + e.code + ')'); return; }
+    for (const f of bestanden) yield* regels.lees(path.join(MAP, f), meld);
   }
 
   return { archiveerNu, stat, leesAlles, MAP, dagen, zetDagen };

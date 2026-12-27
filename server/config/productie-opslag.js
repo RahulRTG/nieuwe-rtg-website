@@ -102,6 +102,14 @@ function keurOpslag(env, fouten, waarschuwingen) {
      blokkade: een enkele bak met sqlite is een geldige productiestand. */
   if (!env.DATABASE_URL && store === 'sqlite')
     waarschuwingen.push('DATABASE_URL niet gezet: de gedeelde data draait op een lokaal SQLite-bestand. Voor meerdere instances wordt PostgreSQL aangeraden.');
+  /* De tweede kopie (../opzet/backup.js) gaat bestand voor bestand naar een schijf
+     buiten deze machine, zonder envelop eromheen, en niets ruimt haar op. Dat mag, op
+     een schijf die zelf versleuteld is, maar niet zonder dat iemand het weet. */
+  if (env.RTG_BACKUP_DIR)
+    waarschuwingen.push('RTG_BACKUP_DIR: de dagelijkse kopie op die schijf heeft geen envelop en wordt nooit opgeruimd. Wat niet door de ' +
+      'kluis gaat, zoals codenamen en wachtwoordhashes, is daar leesbaar voor wie de schijf heeft. Gebruik voor een kopie buiten de deur de ' +
+      'back-upcontainer met de hybride envelop, die de hele set verzegelt; zie "Backup en herstel" in PRODUCTION.md. Houdt u deze kopie ' +
+      'aan, versleutel dan de schijf zelf.');
   return store;
 }
 

@@ -55,7 +55,7 @@ die zeven jaar moet blijven.
 | **Grondslag** | Uitvoering van de overeenkomst (art. 6 lid 1 b) |
 | **Categorieën personen** | Leden (RTG, Lifestyle, Business), gasten |
 | **Gegevens** | Naam, e-mailadres, telefoonnummer (versleuteld in de kluis); codenaam, pastype, wachtwoordhash (scrypt), sessietokens |
-| **Waar** | `server/accounts/` -- `rtg.db`, kolommen `enc_name`, `enc_email`, `enc_phone` |
+| **Waar** | `server/accounts/` -- `rtg.db`, tabel `users`, kolommen `enc_name`, `enc_email`, `enc_phone`; de naam van wie voor een zaak werkt in `supplier_staff.name`, op dezelfde manier versleuteld |
 | **Ontvangers** | Niemand buiten RTG |
 | **Bewaartermijn** | Zolang het account bestaat; verwijderen op verzoek via `/api/privacy/delete` |
 | **Beveiliging** | Versleuteling at rest, sleutel uit een secrets manager (verplicht in productie), inzagejournaal bij elke ontsleuteling |

@@ -161,13 +161,15 @@ async function startPostgresEenmaal() {
   } else {
     for (const r of users) upsertLocalUser(r);   // Postgres wint
     for (const r of staff) upsertLocalStaff(r);
-    // Alleen buiten productie: eenmalige migratie van een lokale installatie.
+    /* Alleen buiten productie: eenmalige migratie van een lokale installatie. Wat
+       daar nog leesbaar staat, gaat verzegeld naar PostgreSQL. */
+    const { herzegel } = require('./onderhoud');
     const pgUserIds = new Set(users.map(r => Number(r.id)));
     const pgStaffIds = new Set(staff.map(r => Number(r.id)));
     for (const r of S.zin('SELECT id FROM users').all())
-      if (!pgUserIds.has(Number(r.id))) wachtrij.markUser(r.id);
+      if (!pgUserIds.has(Number(r.id))) { herzegel(S.db, r.id); wachtrij.markUser(r.id); }
     for (const r of S.zin('SELECT id FROM supplier_staff').all())
-      if (!pgStaffIds.has(Number(r.id))) wachtrij.markStaff(r.id);
+      if (!pgStaffIds.has(Number(r.id))) { herzegel(S.db, r.id, 'supplier_staff'); wachtrij.markStaff(r.id); }
   }
   idBlok = await nieuw.reserveerBlok();
   await nieuw.luister(pullEen);

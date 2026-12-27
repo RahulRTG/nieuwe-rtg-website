@@ -13,9 +13,14 @@
    - id's komen uit een Postgres-reeks in blokken, zodat twee instances nooit
      hetzelfde id uitdelen.
 
-   De kolommen zijn identiek aan het SQLite-schema; de identiteitskluis-velden
-   (enc_name/enc_email/...) blijven versleuteld, dus Postgres ziet net als SQLite
-   nooit een leesbare naam of e-mail. */
+   De kolommen zijn identiek aan het SQLite-schema. Wat in de identiteitskluis hoort
+   (enc_name/enc_email/enc_phone/member_state, en supplier_staff.name) komt hier
+   verzegeld binnen en gaat zo weer naar buiten; dit bestand heeft er geen sleutel
+   voor. Leesbaar staan er wel: codenaam, pas, gebruikersnaam, de code van de zaak,
+   de functie en de datums, naast de hashes van wachtwoord, pincode, e-mail en
+   telefoon. Rijen van voor december 2026 kunnen nog een leesbare personeelsnaam
+   dragen, en de oudste een leesbaar ledendossier: `npm run kluisbeheer` telt ze en
+   zet ze om. */
 
 const KANAAL = 'rtg_accounts';
 const BLOK = 1000;          // id's per reservering

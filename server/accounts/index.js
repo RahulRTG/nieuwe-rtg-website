@@ -75,6 +75,9 @@ function loadRing(file, vault) {
    beproefbaar is (test/pragmavolgorde.test.js) in plaats van alleen bedoeld. */
 function zetGelijktijdigheid(db) {
   require('../lib/sqlite-gelijktijdigheid')(db);
+  /* Een overschreven of gewiste waarde hoort niet in de vrije ruimte van het bestand
+     te blijven staan. Dit haalt het meeste weg; de rest: ./onderhoud.js, ruimOp. */
+  db.exec('PRAGMA secure_delete=ON');
 
   /* Het schema komt uit server/migraties: genummerde stappen die precies een
      keer draaien, met een grootboek erbij en een weigering om te starten op een

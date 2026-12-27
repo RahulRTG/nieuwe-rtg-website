@@ -43,6 +43,7 @@
     "kluisbeheer": "node scripts/kluisbeheer.js",
     "ssogeheim:ouderdom": "node scripts/ssogeheim-ouderdom.js",
     "outbox": "node scripts/outbox.js",
+    "archief": "node scripts/archief.js",
     "eigenpost": "node scripts/eigenpost.js",
     "golive": "node scripts/golive.js",
     "poortwacht": "node scripts/poortwacht.js",

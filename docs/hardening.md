@@ -97,17 +97,22 @@ nu streng (zie 8): geen `unsafe-inline` meer voor scripts.
 ## 9. Operationeel broos  (aangepakt)
 Corrupte `db.json` valt bij het laden terug op de nieuwste dagbackup; een
 onverwachte datavorm stopt het opstarten (niet over goede data heen schrijven);
-schema-versie toegevoegd. Optionele off-site backup naar `RTG_BACKUP_DIR`.
+schema-versie toegevoegd. Optionele tweede kopie naar `RTG_BACKUP_DIR`; die heeft
+geen envelop, dus voor buiten de deur is er de back-upcontainer (`PRODUCTION.md`,
+"Backup en herstel").
 
 ## Privacy op schijf  (aangepakt)
 - **Bestandsrechten**: de datamap is 0700 en alle databestanden (db.json,
   store.db, de dagbackups en het geuploade identiteitsbewijs) zijn 0600, dus
   alleen de proceseigenaar kan ze lezen.
 - **Versleuteling-at-rest** (`server/kluis.js`): met `RTG_ENC_KEY` in de omgeving
-  wordt alles wat naar schijf (en naar de Redis-mirror) gaat versleuteld met
+  wordt de inhoud die naar schijf (en naar de Redis-mirror) gaat versleuteld met
   AES-256-GCM: de hele db bij de JSON-opslag, elke collectie bij de
-  SQLite-opslag, en de KYC-documenten. Een gestolen schijf of backup is dan
-  onleesbaar zonder de sleutel; geknoei valt op (GCM-tag). Zonder sleutel
+  SQLite-opslag, de KYC-documenten, en het archief en de upgradekopie die ernaast
+  liggen. Die inhoud is op een gestolen schijf of backup onleesbaar zonder de
+  sleutel; geknoei valt op (GCM-tag). Zoekkolommen, hashes en een paar bestanden
+  blijven leesbaar: de lijst staat in `README.md`, "Wat leesbaar op schijf blijft".
+  Zonder sleutel
   verandert er niets, en bestaande plaintext-data blijft laden (geleidelijke
   migratie: nieuwe schrijfacties zijn versleuteld). Staat er versleutelde data en
   ontbreekt de sleutel, dan weigert de server te starten in plaats van stil met

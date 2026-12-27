@@ -107,18 +107,13 @@ app.post('/api/office/export.csv', kluisAuth, async (req, res) => {
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
   res.setHeader('Content-Disposition', 'attachment; filename="rtg-backoffice-' + require('../../kern/tijdzone').datumIn() + '.csv"');
   res.write('\uFEFF' + ['datum', 'soort', 'partner', 'gast', 'omschrijving', 'status', 'betaald', 'bedrag'].join(';') + '\n');
-  // de boekhouding blijft compleet: gearchiveerde tickets (oudste eerst) tellen mee
-  for (const o of archief.leesAlles()) {
-    res.write([String(o.at).slice(0, 16).replace('T', ' '), 'bestelling', o.supplierName, o.customerCodename,
-      (o.items || []).map(i => i.qty + 'x ' + i.name).join(', '), o.status, o.paid ? 'ja' : 'nee',
-      (o.total || 0).toFixed(2).replace('.', ',')].map(esc).join(';') + '\n');
-  }
-  for (const o of db.data.orders) {
-    if (o.status === 'wacht-op-betaling') continue;
-    res.write([String(o.at).slice(0, 16).replace('T', ' '), 'bestelling', o.supplierName, o.customerCodename,
-      o.items.map(i => i.qty + 'x ' + i.name).join(', '), o.status, o.paid ? 'ja' : 'nee',
-      (o.total || 0).toFixed(2).replace('.', ',')].map(esc).join(';') + '\n');
-  }
+  const bestelling = o => res.write([String(o.at).slice(0, 16).replace('T', ' '), 'bestelling', o.supplierName, o.customerCodename,
+    (o.items || []).map(i => i.qty + 'x ' + i.name).join(', '), o.status, o.paid ? 'ja' : 'nee',
+    (o.total || 0).toFixed(2).replace('.', ',')].map(esc).join(';') + '\n');
+  /* De boekhouding blijft compleet: gearchiveerde tickets (oudste eerst) tellen
+     mee. Gaat er een niet open, dan staat dat als regel in het bestand zelf. */
+  for (const o of archief.leesAlles(zin => res.write(['', 'LET OP', '', '', zin, '', '', ''].map(esc).join(';') + '\n'))) bestelling(o);
+  for (const o of db.data.orders) if (o.status !== 'wacht-op-betaling') bestelling(o);
   for (const r of db.data.rides) {
     if (r.status === 'wacht-op-betaling') continue;
     res.write([String(r.at).slice(0, 16).replace('T', ' '), r.type === 'jet' ? 'jetrit' : 'taxirit', r.supplierName, r.customerCodename,

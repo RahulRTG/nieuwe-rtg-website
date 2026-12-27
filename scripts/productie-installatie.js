@@ -196,7 +196,7 @@ async function verzamel(huidig) {
   wijzigingen.SMTP_URL = await vraag('SMTP-URL (wordt verborgen)', { standaard: zonderPlaceholder(huidig.SMTP_URL), geheim: true });
   wijzigingen.ERR_WEBHOOK_URL = await vraag('HTTPS-webhook voor externe foutalarmering (verplicht voor publieke productie)', { standaard: huidig.ERR_WEBHOOK_URL || '' });
   wijzigingen.RTG_ANKERPOST_URL = await vraag('HTTPS-adres van de tweede machine voor het auditanker (verplicht voor publieke productie; zie scripts/ankerontvanger.js)', { standaard: huidig.RTG_ANKERPOST_URL || '' });
-  wijzigingen.RTG_BACKUP_DIR = await vraag('Absoluut pad naar een tweede backupschijf/mount (optioneel)', { standaard: huidig.RTG_BACKUP_DIR || '' });
+  wijzigingen.RTG_BACKUP_DIR = await vraag('Absoluut pad naar een tweede backupschijf (optioneel; de kopie heeft geen envelop, dus alleen een schijf die zelf versleuteld is)', { standaard: huidig.RTG_BACKUP_DIR || '' });
 
   const echtGeld = await jaNee('Moeten echte Stripe-betalingen bij livegang actief zijn', !!huidig.STRIPE_SECRET_KEY);
   if (echtGeld) {

@@ -22,7 +22,8 @@
       mensen leren negeren.
    2. db.json opent en is een object. Dat is de goedkoopste controle die het
       verschil ziet tussen "een bestand van 40 MB" en "een bestand van 40 MB
-      dat halverwege is afgekapt".
+      dat halverwege is afgekapt". Met RTG_ENC_KEY gaat dat door ./kluis.js,
+      net als bij het laden; daarbuiten om las elke versleutelde back-up als stuk.
 
    3. DE .complete-MARKER VAN DE SCHRIJVER ZELF. Die stond hier eerst niet in,
       en dat was een fout van dezelfde soort als het gat dat dit bestand dicht:
@@ -50,6 +51,7 @@ const { nu: klokNu } = require('./lib/klok');
 
 const fs = require('fs');
 const path = require('path');
+const kluis = require('./kluis');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -129,7 +131,7 @@ function inhoud(datadir, dir) {
   const dbKopie = path.join(dir, 'db.json');
   if (fs.existsSync(dbKopie)) {
     try {
-      const o = JSON.parse(fs.readFileSync(dbKopie, 'utf8'));
+      const o = JSON.parse(kluis.ontsleutel(fs.readFileSync(dbKopie, 'utf8')));
       if (!o || typeof o !== 'object') jsonFout = 'db.json in de back-up is geen object';
     } catch (e) { jsonFout = 'db.json in de back-up opent niet: ' + e.message; }
   }

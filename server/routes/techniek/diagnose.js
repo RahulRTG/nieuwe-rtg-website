@@ -21,8 +21,8 @@ module.exports = (tctx) => {
     const t = {
       postgres: '- Controleer of PostgreSQL draait en bereikbaar is.\n- Controleer DATABASE_URL (host, poort, wachtwoord).\n- Kijk of het connection-limiet niet vol zit (PG_POOL_MAX).\n- De app draait intussen door op de lokale snapshot als fallback.',
       schijf: '- Ruim oude bestanden/back-ups op in de datamap.\n- Vergroot de schijf of het volume.\n- Controleer of logs niet vollopen.',
-      backups: '- Controleer of de back-uptaak draait (dagelijks).\n- Controleer schrijfrechten op de back-upmap.\n- Zet RTG_BACKUP_DIR voor een tweede kopie.',
       backupketen: '- Lees het log van de sidecar: npm run live:status, en daarna docker logs op de backup-container.\n- Een mislukte ronde wordt na 15 minuten vanzelf opnieuw geprobeerd.\n- Geweigerde sleutels: controleer RTG_BACKUP_KEYS_HOST_DIR, RTG_BACKUP_SIGN_HOST_DIR en RTG_BACKUP_ROOT_IDS (deploy/HERSTELKIT.md).\n- Maak met npm run live:backup een extra set en kijk of die lukt.',
+      backups: '- Controleer of de back-uptaak draait (dagelijks).\n- Controleer schrijfrechten op de back-upmap.\n- Een kopie buiten de deur maakt de back-upcontainer, verzegeld. RTG_BACKUP_DIR kopieert zonder envelop: alleen voor een schijf die zelf versleuteld is.',
       email: '- Zet een geldige SMTP_URL.\n- Test met een herstel-mail en controleer de aflevering.',
       betalingen: '- Zet STRIPE_SECRET_KEY en STRIPE_WEBHOOK_SECRET voor echte betalingen.',
       ai: '- Configureer LOCAL_AI_URL en LOCAL_AI_MODEL voor lokale vrije taal, of laat de regelgestuurde werkmodus bewust actief.',

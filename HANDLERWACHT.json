@@ -1,16 +1,16 @@
 {
  "stempel": {
-  "op": "2026-12-28T22:51:17.792Z",
-  "commit": "e3b00a59c",
+  "op": "2026-12-28T23:06:45.673Z",
+  "commit": "db75f97e6",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 19,
   "instrument": "scripts/handlerwacht.js",
   "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 711,
-  "bewaakt": 623,
+  "zonderBewakerslaag": 712,
+  "bewaakt": 624,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -56,7 +56,7 @@
   },
   {
    "naam": "klasVan",
-   "aantal": 81
+   "aantal": 82
   },
   {
    "naam": "familieVan",
@@ -3320,7 +3320,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/keuring",
-   "bestand": "server/school/toetskeuring.js:32",
+   "bestand": "server/school/toetskeuring.js:33",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -3356,7 +3356,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/spiegel",
-   "bestand": "server/school/toetskeuring.js:58",
+   "bestand": "server/school/toetskeuring.js:59",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -3428,25 +3428,31 @@
   },
   {
    "sleutel": "POST /api/foundation/school/vraag/bewaar",
-   "bestand": "server/school/vragenbank.js:74",
+   "bestand": "server/school/vragenbank.js:78",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/vraag/deel",
+   "bestand": "server/school/vraag-deel.js:11",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/vraag/lees",
-   "bestand": "server/school/vragenbank.js:57",
+   "bestand": "server/school/vragenbank.js:61",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/vraag/lijst",
-   "bestand": "server/school/vragenbank.js:101",
+   "bestand": "server/school/vragenbank.js:110",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/vraag/weg",
-   "bestand": "server/school/vragenbank.js:108",
+   "bestand": "server/school/vragenbank.js:123",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T22:51:25.772Z",
-   "commit": "e3b00a59c",
+   "op": "2026-12-28T23:06:53.707Z",
+   "commit": "db75f97e6",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5368,7 +5368,9 @@
      "server/school/veiligheid.js",
      "server/school/verbonden.js",
      "server/school/verlof.js",
+     "server/school/vraag-bank.js",
      "server/school/vraag-boom.js",
+     "server/school/vraag-deel.js",
      "server/school/vraag-lezer.js",
      "server/school/vraag-qti.js",
      "server/school/vraag-regels.js",
@@ -6817,7 +6819,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "6a146b37b5a5c629",
+  "ROUTEBRON.json": "86182e108e8693f3",
   "IDEMPROEF.json": "f84a423a0404a045",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -6899,10 +6901,10 @@
   }
  },
  "telling": {
-  "capabilities": 5635,
+  "capabilities": 5636,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 36,
+  "zonderHerhaalproef": 37,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -22612,7 +22614,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toetskeuring.js",
-    "regel": 32,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22690,7 +22692,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toetskeuring.js",
-    "regel": 58,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22846,7 +22848,20 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/vragenbank.js",
-    "regel": 74,
+    "regel": 78,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/vraag/deel",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/vraag-deel.js",
+    "regel": 11,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22859,7 +22874,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/vragenbank.js",
-    "regel": 57,
+    "regel": 61,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22872,7 +22887,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/vragenbank.js",
-    "regel": 101,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22885,7 +22900,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/vragenbank.js",
-    "regel": 108,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

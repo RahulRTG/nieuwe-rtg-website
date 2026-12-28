@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T22:51:25.772Z",
-  "commit": "e3b00a59c",
+  "op": "2026-12-28T23:06:53.707Z",
+  "commit": "db75f97e6",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5366,7 +5366,9 @@
     "server/school/veiligheid.js",
     "server/school/verbonden.js",
     "server/school/verlof.js",
+    "server/school/vraag-bank.js",
     "server/school/vraag-boom.js",
+    "server/school/vraag-deel.js",
     "server/school/vraag-lezer.js",
     "server/school/vraag-qti.js",
     "server/school/vraag-regels.js",
@@ -6825,9 +6827,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5746,
+  "routerRoutes": 5747,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5742,
+  "routerRoutesMetBestand": 5743,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6835,7 +6837,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 827,
+  "alleenRouter": 828,
   "alleenBron": 335,
   "toetsbaarPct": 85.6
  },
@@ -8443,6 +8445,7 @@
   "POST /api/foundation/school/vestiging/zet",
   "POST /api/foundation/school/voortgang",
   "POST /api/foundation/school/vraag/bewaar",
+  "POST /api/foundation/school/vraag/deel",
   "POST /api/foundation/school/vraag/lees",
   "POST /api/foundation/school/vraag/lijst",
   "POST /api/foundation/school/vraag/weg",
@@ -20180,7 +20183,7 @@
   {
    "route": "POST /api/foundation/school/toets/keuring",
    "bestand": "server/school/toetskeuring.js",
-   "regel": 32,
+   "regel": 33,
    "samengesteld": false
   },
   {
@@ -20216,7 +20219,7 @@
   {
    "route": "POST /api/foundation/school/toets/spiegel",
    "bestand": "server/school/toetskeuring.js",
-   "regel": 58,
+   "regel": 59,
    "samengesteld": false
   },
   {
@@ -20288,25 +20291,31 @@
   {
    "route": "POST /api/foundation/school/vraag/bewaar",
    "bestand": "server/school/vragenbank.js",
-   "regel": 74,
+   "regel": 78,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/vraag/deel",
+   "bestand": "server/school/vraag-deel.js",
+   "regel": 11,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/vraag/lees",
    "bestand": "server/school/vragenbank.js",
-   "regel": 57,
+   "regel": 61,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/vraag/lijst",
    "bestand": "server/school/vragenbank.js",
-   "regel": 101,
+   "regel": 110,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/vraag/weg",
    "bestand": "server/school/vragenbank.js",
-   "regel": 108,
+   "regel": 123,
    "samengesteld": false
   },
   {

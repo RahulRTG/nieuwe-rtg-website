@@ -19,12 +19,54 @@
    opnieuw leest de vastgelegde stand ziet. Een handler houdt soms nog een rij van
    ervoor vast en zet daar later zijn eindstand op. Losgelaten vakken blijven daarom in
    `ctx.eerder` staan, met wat er is vastgelegd als nieuwe basis, en doen aan het eind
-   mee (./verzoekwikkel.js zoekt de rij daar op). */
+   mee (./verzoekwikkel.js zoekt de rij daar op).
+
+   Hetzelfde geldt voor een rij UIT de stap: de bewerker geeft hem terug, of zette er een
+   object in dat de handler nog heeft. De gedeelde stand krijgt een kopie, dus wat er daarna
+   op gebeurt hoort alleen bij dit verzoek. Het landt met een save() aan het eind, en bij een
+   weigering nergens. Daarvoor stond het zonder commit in het gedeelde geheugen, ook na een
+   weigering, en een klok die iets anders bewaarde legde het dan alsnog vast. */
 'use strict';
 
 const { zonderLegeBakken } = require('./legebak');
 
 const nu = (vak) => (vak.bestaat ? JSON.stringify(vak.waarde) : null);
+
+/* Een vak: de werkkopie van een collectie, met de weg heen (gedeeld object -> kopie) en terug. */
+function maakVak(sleutel, bestaat, origineel) {
+  const heen = new WeakMap(), terug = new WeakMap();
+  const loop = (v) => {
+    if (!v || typeof v !== 'object') return v;
+    if (heen.has(v)) return heen.get(v);
+    const uit = Array.isArray(v) ? [] : {};
+    heen.set(v, uit); terug.set(uit, v);
+    for (const k of Object.keys(v)) uit[k] = loop(v[k]);
+    return uit;
+  };
+  return { sleutel, basisBestaat: bestaat, basisJson: bestaat ? JSON.stringify(origineel) : null,
+    origineel, waarde: loop(origineel), bestaat, heen, terug };
+}
+
+function hou(ctx, vak) {
+  if (!ctx.eerder) ctx.eerder = new Map();
+  ctx.eerder.set(vak.sleutel, [...(ctx.eerder.get(vak.sleutel) || []), vak]);
+  return vak;
+}
+
+/* Het vak waar een schrijfactie op een object uit versie `stam` thuishoort. Schreef het verzoek al in een
+   ANDERE versie, dan staat er een tweede werkkopie naast. Aan het eind komen ze op elkaar, en wat werkelijk
+   botst, botst daar. Zonder dit gaf een verzoek na zijn EIGEN tussenstap een botsing waar niemand anders bij
+   was, en opnieuw proberen hielp dan nooit. */
+function bijStam(ctx, sleutel, stam) {
+  const loopt = ctx.vakken.get(sleutel);
+  if (loopt && loopt.origineel === stam) return loopt;
+  const lijst = (ctx.eerder && ctx.eerder.get(sleutel)) || [], al = lijst.find((v) => v.origineel === stam);
+  if (loopt) return al || hou(ctx, maakVak(sleutel, true, stam));
+  if (al) ctx.eerder.set(sleutel, lijst.filter((v) => v !== al));
+  const vak = al || maakVak(sleutel, true, stam);
+  ctx.vakken.set(sleutel, vak);
+  return vak;
+}
 
 function verschil(vak) {
   const na = nu(vak);
@@ -66,7 +108,8 @@ function eigenWerk(ctx, sleutels) {
 
 /* Na een vroege commit. `mee`: het eigen werk is met de bewerker vastgelegd. Kwam er TIJDENS de
    commit iets bij (een stap die niet werd afgewacht), dan blijft het vak staan met alleen dat. */
-function laatLos(ctx, sleutels, eigen, mee) {
+function laatLos(ctx, sleutels, spoor) {
+  const { eigen, eigenMee: mee, bewerkt } = spoor || {};
   for (const k of sleutels) {
     const vak = ctx.vakken.get(k), w = eigen && eigen.get(k);
     if (!vak || (w && !mee)) continue;
@@ -74,10 +117,11 @@ function laatLos(ctx, sleutels, eigen, mee) {
     ctx.vroeg = (ctx.vroeg || 0) + 1;
     if (eigen && verschil(vak)) continue;
     ctx.vakken.delete(k);
-    if (!eigen) continue;
-    if (!ctx.eerder) ctx.eerder = new Map();
-    ctx.eerder.set(k, [...(ctx.eerder.get(k) || []), vak]);
+    if (eigen) hou(ctx, vak);
   }
+  // Losse objecten en geen wikkels: geen rij van ervoor is hier te vinden, dus lege kaarten.
+  for (const b of bewerkt || []) hou(ctx, { sleutel: b.sleutel, basisBestaat: true, basisJson: b.json,
+    waarde: b.waarde, bestaat: true, heen: new WeakMap(), terug: new WeakMap() });
 }
 
-module.exports = { wijzigingen, onbevestigdeWijzigingen, eigenWerk, laatLos };
+module.exports = { maakVak, bijStam, wijzigingen, onbevestigdeWijzigingen, eigenWerk, laatLos };

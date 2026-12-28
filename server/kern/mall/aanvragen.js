@@ -54,7 +54,7 @@ module.exports = ctx => {
       ...v, sleutel, inhoud, status: 'open', versie: 1, reacties: [], verloop: [], at: nu() };
     const lijst = eigenC.bak('mallAanvragen');
     const fout = await vastleggen(() => lijst.unshift(a));
-    if (fout) { lijst.splice(lijst.indexOf(a), 1); return fout; }
+    if (fout) { const i = lijst.findIndex(x => x.id === a.id); if (i >= 0) lijst.splice(i, 1); return fout; }
     return { ok: true, aanvraag: publiek(a, { key }) };
   }
   function mijn(key, beleid) { return { ok: true, aanvragen: kijk().filter(a => a.key === key).map(a => publiek(a, { key, beleid })) }; }

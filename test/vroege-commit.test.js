@@ -192,6 +192,34 @@ test('een verse lezing na de tussenstap en een vastgehouden rij wijzigen allebei
   assert.equal(o.bewaard('taken')[0].n, 5);
 });
 
+/* Alleen gelezen voor de tussenstap, en daarna langs twee wegen gewijzigd. Dat gaf een botsing waar niemand
+   anders bij was: het verzoek kreeg 409, en bij elke nieuwe poging opnieuw. */
+test('een rij die voor de eigen tussenstap alleen is gelezen, is daarna gewoon te wijzigen, ook na een verse wijziging', async () => {
+  const o = opslag({ taken: [{ id: 't1', stand: 'open' }, { id: 't2', stand: 'open' }] });
+  await o.verzoek(async () => {
+    const oud = db.data.taken[0], lijst = db.data.taken;
+    await o.stap('taken', bak => { bak.push({ id: 't3', stand: 'open' }); });
+    db.data.taken[1].stand = 'bezig';
+    oud.stand = 'klaar'; lijst.push({ id: 't4', stand: 'open' }); context.noteerSave();
+    assert.deepEqual([oud.stand, lijst.length], ['klaar', 3]);
+  });
+  assert.deepEqual(o.bewaard('taken').map(t => t.id + ' ' + t.stand).sort(), ['t1 klaar', 't2 bezig', 't3 open', 't4 open']);
+});
+
+test('een lijst van voor de eigen tussenstap in haar geheel terugzetten laat staan wat de stap erin zette', async () => {
+  for (const metEigenWerk of [false, true]) {
+    const o = opslag({ taken: [{ id: 't1', stand: 'open' }, { id: 't2', stand: 'open' }] });
+    await o.verzoek(async () => {
+      const lijst = db.data.taken;
+      if (metEigenWerk) { lijst[1].stand = 'bezig'; context.noteerSave(); }
+      await o.stap('taken', bak => { bak.push({ id: 't3', stand: 'open' }); });
+      db.data.taken = lijst.filter(t => t.id !== 't1'); context.noteerSave();
+      assert.deepEqual(db.data.taken.map(t => t.id), ['t2'], 'wie teruglees, ziet wat er net is neergezet');
+    });
+    assert.deepEqual(o.bewaard('taken'), [{ id: 't2', stand: metEigenWerk ? 'bezig' : 'open' }, { id: 't3', stand: 'open' }]);
+  }
+});
+
 test('een stap die niet wordt afgewacht: wat er intussen bijkomt, landt aan het eind, en niets dubbel', async () => {
   const o = opslag({ log: [{ id: 'a' }] });
   await o.verzoek(async () => {
@@ -229,4 +257,46 @@ test('haalde het verzoek de collectie zelf weg, dan begint de stap met een lege'
     await o.stap('kamers', bak => { assert.deepEqual(bak, {}); bak.b = 2; });
   });
   assert.deepEqual(o.bewaard('kamers'), { b: 2 });
+});
+
+/* WAT DE HANDLER UIT DE STAP MEENEEMT, HOORT BIJ ZIJN VERZOEK. De bewerker geeft een rij terug, of zet
+   er een object in dat de handler nog heeft. De gedeelde stand kreeg datzelfde object: wat er daarna op
+   gebeurde stond zonder commit bij iedereen, ook na een weigering, en een klok die iets anders bewaarde
+   legde het dan alsnog vast. */
+const UIT_DE_STAP = {
+  'een rij die de bewerker teruggeeft': async o => [await o.stap('zaken', l => { l[0].geteld = 1; return l[0]; }), 'zaken', v => v[0]],
+  'een rij uit een stap die niets veranderde': async o => [await o.stap('zaken', l => l[0]), 'zaken', v => v[0]],
+  'een object dat de handler er zelf in zette': async o => { const n = { id: 'Z9' }; await o.stap('zaken', l => { l.push(n); }); return [n, 'zaken', v => v[1]]; },
+  'een rij van een andere collectie erin': async o => { const r = db.data.zaken[0]; await o.stap('bonnen', b => { b.B1 = { zaak: r }; }); return [r, 'bonnen', v => v.B1.zaak]; },
+  'de regel van een boeking': async o => [(await metSleutel(o, 'B1', 'lid:a', 'partner:zorg', 80)).boeking, 'payBoekingen', v => v[0]]
+};
+for (const [naam, doe] of Object.entries(UIT_DE_STAP)) test('na de stap gewijzigd, ' + naam + ': met een weigering nergens, met een goed antwoord vast', async () => {
+  for (const geweigerd of [true, false]) {
+    const o = opslag({ ...GELD, zaken: [{ id: 'Z1', naam: 'Een' }], bonnen: {} }); let plek;
+    await o.verzoek(async () => {
+      const [rij, sleutel, vind] = await doe(o); plek = () => [vind(o.bewaard(sleutel)), vind(state.getRuweData()[sleutel])];
+      rij.naam = 'later'; context.noteerSave();
+      assert.notEqual(plek()[1].naam, 'later', 'nog niet voor een ander te zien');
+    }, { geweigerd });
+    for (const r of plek()) assert.equal(r.naam === 'later', !geweigerd, JSON.stringify(r));
+  }
+});
+
+test('na de stap gewijzigd zonder save(): de opslag ziet het, en zegt het', async () => {
+  const o = opslag({ zaken: [{ id: 'Z1' }] });
+  await o.verzoek(async ctx => {
+    const rij = await o.stap('zaken', l => l[0]);
+    assert.deepEqual(context.onbevestigdeWijzigingen(ctx), []);
+    rij.naam = 'vergeten';
+    assert.deepEqual(context.onbevestigdeWijzigingen(ctx).map(w => w.sleutel), ['zaken']);
+  }, { geweigerd: true });
+});
+
+test('na de stap gewijzigd bij de getypeerde vorm: nergens, zoals op elke andere opslag', async () => {
+  const o = opslag({ vragen: [{ id: 'v1' }], bonnen: {} });
+  await o.verzoek(async () => {
+    const rij = await o.stap({ vragen: 'lijst', bonnen: 'kaart' }, s => { s.bonnen.b = 1; return s.vragen[0]; });
+    rij.naam = 'later'; context.noteerSave();
+  });
+  assert.deepEqual([o.bewaard('vragen'), state.getRuweData().vragen], [[{ id: 'v1' }], [{ id: 'v1' }]]);
 });

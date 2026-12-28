@@ -132,7 +132,9 @@ module.exports = (ctx, schrijver) => {
              ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
             [k, naarStore(json), ver]);
           await client.query('SELECT pg_notify($1,$2)', [KANAAL, k]);
-          standen.push({ k, basis: begin.get(k), waarde, json, ver });
+          // een eigen kopie voor de gedeelde stand, zie ./collectietransactie.js
+          standen.push({ k, basis: begin.get(k), waarde: JSON.parse(json), json, ver });
+          eigen.inHanden(k, waarde, json);
         }
         await client.query(
           'INSERT INTO economische_boekingen(sleutel,afdruk,antwoord) VALUES($1,$2,$3)',

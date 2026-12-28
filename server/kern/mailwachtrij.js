@@ -74,6 +74,10 @@ module.exports = ({ db, save, crypto, verzend }) => {
     return { ok: true, id: rij.id, dubbel: false, wacht: q.rijen.length };
   }
 
+  /* Op id en niet op het object zelf: tussen kiezen en weghalen ligt een verzending.
+     Is de rij er niet meer, dan gaat er niets weg (en zeker niet de laatste). */
+  const weg = (rijen, r) => { const i = rijen.findIndex(x => x.id === r.id); if (i >= 0) rijen.splice(i, 1); };
+
   const publiek = (r) => ({ id: r.id, naar: r.naar, onderwerp: r.onderwerp, bron: r.bron,
     pogingen: r.pogingen, volgende: r.volgende, laatsteFout: r.laatsteFout,
     soort: r.soort || null, at: r.at, bezorgdAt: r.bezorgdAt || null });
@@ -94,7 +98,7 @@ module.exports = ({ db, save, crypto, verzend }) => {
       try { res = await verzend(r); }
       catch (e) { res = { ok: false, soort: 'tijdelijk', waarom: e && e.message }; }
       if (res && res.ok) {
-        q.rijen.splice(q.rijen.indexOf(r), 1);
+        weg(q.rijen, r);
         r.bezorgdAt = nu(); r.soort = 'bezorgd';
         q.dood.unshift(r);            // de dode lade draagt ook de gelukte post, als spoor
         uit.bezorgd++;
@@ -102,14 +106,14 @@ module.exports = ({ db, save, crypto, verzend }) => {
       }
       r.laatsteFout = kap((res && (res.waarom || res.code)) || 'onbekende fout', 300);
       if (res && res.soort === 'permanent') {
-        q.rijen.splice(q.rijen.indexOf(r), 1);
+        weg(q.rijen, r);
         r.soort = 'permanent'; r.opzijAt = nu();
         q.dood.unshift(r);
         uit.permanent++;
         continue;
       }
       if (r.pogingen >= WACHT.length) {
-        q.rijen.splice(q.rijen.indexOf(r), 1);
+        weg(q.rijen, r);
         r.soort = 'opgegeven'; r.opzijAt = nu();
         q.dood.unshift(r);
         uit.opgegeven++;

@@ -6,10 +6,10 @@ const { AsyncLocalStorage } = require('async_hooks');
 /* Dit bestand is de LEVENSLOOP van een verzoek; hoe een object er tijdens dat
    verzoek uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie
    mee zodat er geen kring ontstaat. */
-const { losWaarde, objectProxy } = require('./verzoekwikkel')({ vakVoor, eisMutatieOpen });
+const wijziging = require('./verzoekwijziging');
+const { losWaarde, objectProxy, stamVan } = require('./verzoekwikkel')({ vakVoor, bijStam: wijziging.bijStam, eisMutatieOpen });
 const deelnemers = require('./deelnemers');
 const lezingen = require('./verzoeklezingen');
-const wijziging = require('./verzoekwijziging');
 const winkel = new AsyncLocalStorage();
 const heeft = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 let achtergrondEffecten = null;
@@ -18,19 +18,6 @@ function eisMutatieOpen(ctx) {
   if (!ctx.stroom) return;
   const e = new Error('Na het openen van een antwoordstroom mag geen opslagmutatie meer beginnen.');
   e.code = 'PG_STREAM_MUTATIE'; throw e;
-}
-
-function kloonMetKaart(bron) {
-  const heen = new WeakMap(), terug = new WeakMap();
-  function loop(v) {
-    if (!v || typeof v !== 'object') return v;
-    if (heen.has(v)) return heen.get(v);
-    const uit = Array.isArray(v) ? [] : {};
-    heen.set(v, uit); terug.set(uit, v);
-    for (const k of Object.keys(v)) uit[k] = loop(v[k]);
-    return uit;
-  }
-  return { waarde: loop(bron), heen, terug };
 }
 
 function nieuw(req) {
@@ -56,18 +43,10 @@ function bewaarLezing(sleutel) {
   lezingen.bewaar(ctx, vakVoor(ctx, sleutel));
 }
 
-// `stam`: de versie waaruit de schrijver las (./verzoekwikkel.js); zonder stam de huidige.
-function vakVoor(ctx, sleutel, stam) {
+function vakVoor(ctx, sleutel) {
   if (ctx.vakken.has(sleutel)) return ctx.vakken.get(sleutel);
-  const bestaat = !!stam || heeft(ctx.bron, sleutel);
-  const origineel = stam || (bestaat ? ctx.bron[sleutel] : undefined);
-  const gekloond = kloonMetKaart(origineel);
-  const vak = {
-    sleutel, basisBestaat: bestaat,
-    basisJson: bestaat ? JSON.stringify(origineel) : null,
-    origineel, waarde: gekloond.waarde, bestaat,
-    heen: gekloond.heen, terug: gekloond.terug
-  };
+  const bestaat = heeft(ctx.bron, sleutel);
+  const vak = wijziging.maakVak(sleutel, bestaat, bestaat ? ctx.bron[sleutel] : undefined);
   ctx.vakken.set(sleutel, vak);
   return vak;
 }
@@ -93,9 +72,14 @@ function wortelVoor(ctx, bron) {
     set(_t, p, v) {
       if (typeof p !== 'string') return Reflect.set(bron, p, v);
       eisMutatieOpen(ctx);
-      const vak = vakVoor(ctx, p); vak.waarde = losWaarde(v); vak.bestaat = true;
+      /* Een lijst die de handler al had, in haar geheel teruggezet (`lijst.filter(...)`): komt zij uit een
+         oudere versie, dan is die de basis. Anders haalde dit stil weg wat een ander intussen toevoegde. */
+      const stam = stamVan(v, p), vak = stam ? wijziging.bijStam(ctx, p, stam) : vakVoor(ctx, p);
+      vak.waarde = losWaarde(v); vak.bestaat = true;
       return true;
     },
+    // Object.freeze zou door de wikkel heen de GEDEELDE stand bevriezen; zo gooit het bij wie het doet.
+    preventExtensions() { return false; },
     // Een descriptor met eigen value op een tekstsleutel landt in het vak (als set), niet op de gedeelde bron.
     // Al het andere gaat naar de bron, met een descriptor zonder prototype.
     defineProperty(_t, p, d) {
@@ -188,10 +172,10 @@ function draaiNaCommit(ctx) {
    oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
    Sluit de sleutel niet blijvend uit: betaalwaarheid muteert dezelfde collectie
    na een vroege startcontrole, en die status moet vóór het antwoord vaststaan.
-   `eigen` en `mee`: wat het verzoek er zelf al had staan (./verzoekwijziging.js). */
-function eigenCommit(sleutels, eigen, mee) {
+   `spoor`: wat het verzoek er zelf al had staan, en wat het nu in handen heeft (./verzoekwijziging.js). */
+function eigenCommit(sleutels, spoor) {
   const ctx = huidige();
-  if (ctx && ctx.open) wijziging.laatLos(ctx, [].concat(sleutels || []).map(String), eigen, mee);
+  if (ctx && ctx.open) wijziging.laatLos(ctx, [].concat(sleutels || []).map(String), spoor);
 }
 
 function beginAchtergrond() {

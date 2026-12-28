@@ -16,7 +16,7 @@ module.exports = ({ store, db, motor, klaar }) => async (invoer, werk) => {
   const spoor = verzoekspoor.voorVroegeCommit(invoer && invoer.collecties, state.getRuweData());
   const uit = await pg.boekEenmaal(state.getRuweData(), invoer,
     (...a) => context.eigenWerk(() => werk(...a)), spoor);
-  context.eigenCommit(invoer && invoer.collecties, spoor && spoor.eigen, spoor && spoor.eigenMee);
+  context.eigenCommit(invoer && invoer.collecties, spoor);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;
 };

@@ -24,11 +24,13 @@
    enkele aanroeper kan hem noemen of tegenkomen -- hij staat niet in
    ownKeys(), niet in has() en niet in een descriptor. */
 const ACTUEEL = Symbol('rtg.verzoekcontext.actueel');
+// En uit welke collectie en welke versie daarvan hij komt; even prive.
+const HERKOMST = Symbol('rtg.verzoekcontext.herkomst');
 
-/* De twee dingen die deze laag van de verzoekcontext nodig heeft, en verder
-   niets: waar het vak van een sleutel woont, en of er nog gemuteerd mag worden.
-   Ze komen als parameter binnen, zodat er geen kringverwijzing ontstaat. */
-module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
+/* De drie dingen die deze laag van de verzoekcontext nodig heeft, en verder
+   niets: waar het vak van een sleutel woont, het vak van een oudere versie, en of er
+   nog gemuteerd mag worden. Ze komen als parameter binnen, zodat er geen kringverwijzing ontstaat. */
+module.exports = function maakWikkel({ vakVoor, bijStam, eisMutatieOpen }) {
 
   function losWaarde(v) {
     if (!v || typeof v !== 'object') return v;
@@ -51,14 +53,23 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
      Daarom weet een handler uit welke versie (`stam`) zijn objecten komen. Staat
      het object nog in de huidige versie, dan komt de werkkopie daaruit. Zo niet,
      dan uit de stam: de commit legt de wijziging dan naast het werk van de ander.
-     Schreef het verzoek al in een andere versie, dan is er geen goede plek meer, en
-     dat is een botsing en geen gok. */
+     Schreef het verzoek al in een andere versie, dan komt er een tweede werkkopie
+     naast (./verzoekwijziging.js). Is er nergens een plek, dan is dat een botsing
+     en geen gok. */
   function verouderd(ctx, sleutel) {
     const e = Object.assign(new Error('De collectie ' + sleutel +
       ' is tijdens dit verzoek gewijzigd; opnieuw laden is vereist.'), { code: 'PG_REQUEST_CONFLICT' });
     // Ook een handler die deze fout opvangt, mag er geen 200 van maken.
     if (!ctx.hardeFout) ctx.hardeFout = e;
     return e;
+  }
+
+  // Uit welke versie van deze collectie een waarde komt: een wikkel, of een gewone lijst of kaart met wikkels erin.
+  function stamVan(v, sleutel) {
+    const van = (x) => { const h = x && typeof x === 'object' && x[HERKOMST]; return h && h.sleutel === sleutel ? h.stam : undefined; };
+    let stam = van(v);
+    for (const k of stam || !v || typeof v !== 'object' ? [] : Object.keys(v)) if ((stam = van(v[k]))) break;
+    return stam;
   }
 
   /* EEN HANDLER PER VAK, NIET PER OBJECT (en een per versie die het verzoek zag).
@@ -102,19 +113,22 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
       if (al && al.heen.has(t)) return al.heen.get(t);
       const eerste = !levend();
       let f = vakVoor(ctx, sleutel);
-      if (eerste && !f.heen.has(t) && f.origineel !== stam) {
-        ctx.vakken.delete(sleutel);
-        f = vakVoor(ctx, sleutel, stam);
+      if (!f.heen.has(t) && f.origineel !== stam) {
+        if (eerste) ctx.vakken.delete(sleutel);
+        if (eerste || ctx.open) f = bijStam(ctx, sleutel, stam);
       }
       if (f.heen.has(t)) return f.heen.get(t);
       if (!ctx.open) return {};
       throw verouderd(ctx, sleutel);
     };
 
+    const herkomst = { sleutel, stam };
     const handler = { __proto__: null, // erft geen val van Object.prototype
+      preventExtensions() { return false; }, // bevriezen trof anders het gedeelde object (./verzoekcontext.js)
       get(t, p, r) {
         const echt = vakMet(t), kopie = echt && echt.heen.get(t);
         if (p === ACTUEEL) return kopie;
+        if (p === HERKOMST) return herkomst;
         const v = Reflect.get(kopie || t, p, r);
         if (!v || typeof v !== 'object') return v;
         /* Zolang het doelwit zelf niet gekopieerd is, komt `v` rechtstreeks uit de
@@ -154,5 +168,5 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
     return proxy;
   }
 
-  return { losWaarde, objectProxy };
+  return { losWaarde, objectProxy, stamVan };
 };

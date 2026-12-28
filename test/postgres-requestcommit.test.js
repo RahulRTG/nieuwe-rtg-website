@@ -172,8 +172,8 @@ test('een handler die een botsing op een verouderde verwijzing opvangt, geeft to
   app.post('/api/proef', async (_req, res) => {
     const oud = state.db.data.bewijs[0];
     await wacht(1);
-    state.getRuweData().bewijs = [{ id: 'a', n: 7 }, { id: 'b', n: 1 }];   // een ander verzoek commit intussen
-    state.db.data.bewijs[1].n = 2; context.noteerSave();
+    state.getRuweData().bewijs.shift();   // de rij verdwijnt onder het verzoek vandaan, uit dezelfde lijst
+    state.db.data.bewijs[0].n = 2; context.noteerSave();
     try { oud.n = 9; } catch (e) { opgevangen = e.code; }
     res.json({ ok: true });
   });
@@ -183,7 +183,7 @@ test('een handler die een botsing op een verouderde verwijzing opvangt, geeft to
     assert.equal(r.status, 409); assert.match((await r.json()).error, /laad opnieuw/);
     assert.equal(opgevangen, 'PG_REQUEST_CONFLICT');
     assert.equal(commits, 0);
-    assert.deepEqual(state.getRuweData().bewijs, [{ id: 'a', n: 7 }, { id: 'b', n: 1 }]);
+    assert.deepEqual(state.getRuweData().bewijs, [{ id: 'b', n: 1 }]);
   } finally { grens.stop(); await s.stop(); }
 });
 

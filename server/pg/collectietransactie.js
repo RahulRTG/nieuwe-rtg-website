@@ -108,7 +108,10 @@ module.exports = (ctx, schrijver) => {
       const deed = !eigen.is || standen.some(s => JSON.stringify(waarden[s.k]) !== s.vooraf);
       for (const s of standen) {
         s.jsonNa = deed ? JSON.stringify(waarden[s.k]) : s.zonder;
-        s.waarde = contract.getypeerd || !deed ? JSON.parse(s.jsonNa) : waarden[s.k];
+        // Altijd een eigen kopie: een aanroeper houdt soms een rij uit de bewerker vast en zet er
+        // later nog iets op. Dat hoort bij zijn verzoek, en niet zonder commit bij iedereen.
+        s.waarde = JSON.parse(s.jsonNa);
+        if (!contract.getypeerd) eigen.inHanden(s.k, waarden[s.k], deed ? s.jsonNa : s.vooraf);
       }
       let gewijzigd = false;
       for (const s of standen) {

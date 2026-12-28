@@ -31,7 +31,7 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
   const deelnemers = opties && opties.verzoekdeelnemers === true
     ? context.deelnemersMetWerk(context.huidige()) : [];
   const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties, deelnemers);
-  context.eigenCommit(contract.sleutels, spoor && spoor.eigen, spoor && spoor.eigenMee);
+  context.eigenCommit(contract.sleutels, spoor);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;
 };

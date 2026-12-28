@@ -605,6 +605,7 @@ const EIGEN_MODULE = new Map([
   ['versiewissel.test.js', ['server/db/versiewissel.js']],
   // Draait gewone servertoetsen in een kindproces op PostgreSQL. Wat hen daar groen houdt is de verzoeklaag.
   ['servertoetsen-op-postgres.pg.test.js', ['server/db/verzoekwikkel.js']],
+  ['demo-naar-productie.pg.test.js', ['server/kern/initdata/demo-accounts.js']],
   // Bouwen een nagemaakte bank, kassa, bon of startvolgorde om hun onderwerp heen; de eerste module die zij laden is
   // gereedschap (de klok, de verzoekopslag). Dit is waar zij over gaan.
   ['een-keer.test.js', ['server/kern/kantoor/tweedehandtekening-beurt.js']],

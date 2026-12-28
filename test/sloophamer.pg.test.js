@@ -95,18 +95,18 @@ test('SLOOPHAMER: stormloop, PostgreSQL-sabotage en betaalrace op gedeelde PG + 
   const opslagGrenzen = { DATABASE_URL: pgProxy.url, PG_URL: '', PG_QUERY_MS: '2000', PG_STATEMENT_MS: '2000', PG_CONNECT_MS: '2000' };
   const A = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dirA, ...opslagGrenzen } });
   const B = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dirB, ...opslagGrenzen } });
-
-  // leverancier (KIKUNOI) op A: menu klaarzetten zodat bestellingen slagen
-  const supLogin = await api(A.base, '/api/supplier/login', { username: 'rahul', password: 'Imran' });
-  const supCode = (await api(A.base, '/api/supplier/state', {}, supLogin.body.token)).body.state.supplier.code;
-  await api(A.base, '/api/supplier/menu', { menu: [{ id: 'ramen', name: 'Ramen', price: 18, publiekePrijs: 18, cat: 'Warm', station: 'keuken', sectie: 'warm' }] }, supLogin.body.token);
-
+  // meteen: zakt de opbouw hieronder, dan gaan de servers toch uit
   t.after(() => {
     pgProxy.herstel();
     stop(A.child); stop(B.child);
     try { fs.rmSync(dirA, { recursive: true, force: true }); } catch (e) {}
     try { fs.rmSync(dirB, { recursive: true, force: true }); } catch (e) {}
   });
+
+  // leverancier (KIKUNOI) op A: menu klaarzetten zodat bestellingen slagen
+  const supLogin = await api(A.base, '/api/supplier/login', { username: 'rahul', password: 'Imran' });
+  const supCode = (await api(A.base, '/api/supplier/state', {}, supLogin.body.token)).body.state.supplier.code;
+  await api(A.base, '/api/supplier/menu', { menu: [{ id: 'ramen', name: 'Ramen', price: 18, publiekePrijs: 18, cat: 'Warm', station: 'keuken', sectie: 'warm' }] }, supLogin.body.token);
 
   // een pool ingelogde leden die tijdens de storm hergebruikt wordt (registreren
   // kost scrypt-tijd; dat doen we niet 300x, wel realistisch vaak)

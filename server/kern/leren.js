@@ -31,16 +31,15 @@ module.exports = ({ db, save, crypto, codenaamVan, zijnVrienden, socialZoek, isG
   // antwoorden vergelijken zonder gedoe over hoofdletters, accenten en leestekens
   const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
 
-  /* ---------- opschonen: klare duels na een dag weg, wachtende na 6 uur ---------- */
-  let opgeruimdOm = 0;
+  /* ---------- een klaar duel leeft een dag, een wachtend duel zes uur ----------
+     Kijken telt het daarna niet meer mee en gooit niets weg: dat doet wie zelf een
+     duel begint, want alleen die bewaart (leren/overhoren/duel.js). */
+  const leeft = s => {
+    const leeftijd = Date.now() - new Date(s.at).getTime();
+    return !((s.status === 'klaar' && leeftijd > 86400000) || (s.status === 'wacht' && leeftijd > 6 * 3600000));
+  };
   function opruimen() {
-    const t = Date.now();
-    if (t - opgeruimdOm < 60000) return;
-    opgeruimdOm = t;
-    for (const [id, s] of Object.entries(L().sessies)) {
-      const leeftijd = t - new Date(s.at).getTime();
-      if ((s.status === 'klaar' && leeftijd > 86400000) || (s.status === 'wacht' && leeftijd > 6 * 3600000)) delete L().sessies[id];
-    }
+    for (const [id, s] of Object.entries(L().sessies)) if (!leeft(s)) delete L().sessies[id];
   }
 
   /* ================= overhoorlijsten ================= */
@@ -50,7 +49,7 @@ module.exports = ({ db, save, crypto, codenaamVan, zijnVrienden, socialZoek, isG
      context in omdat de projectenlaag nodigUit (vrienden uitnodigen)
      hergebruikt. */
   const ctx = { db, save, crypto, codenaamVan, zijnVrienden, socialZoek, isGeblokkeerd, sociaalRate, sseToCustomer, anthropic, leeftijdInstr,
-    rid, nu, schoon, L, schud, opruimen, seintje, norm };
+    rid, nu, schoon, L, schud, leeft, opruimen, seintje, norm };
   const deelOverhoren = require('./leren/overhoren')(ctx);
   Object.assign(ctx, deelOverhoren);
   const { lijstenVan, lijstMaak, lijstHaal, lijstWeg, overhoorKlaar, lijstAi,

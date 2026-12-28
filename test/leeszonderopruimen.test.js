@@ -168,3 +168,39 @@ test('het Podium: een stille kijker telt na anderhalve minuut niet mee, en verdw
   leestAlleen(o, { 'het kanaal bekijken': () => assert.equal(telt(), 0) });
   assert.equal(Object.keys(k().kijkers).length, 2);
 });
+
+test('een leerduel: na zes uur wachten of een dag na afloop telt het niet meer mee, en wie begint ruimt op', async t => {
+  const later = klok(t), o = vers();
+  const { leren } = require('../server/kern/leren')({ db: o.db, save: o.save, crypto, codenaamVan: k => 'CN-' + k, zijnVrienden: () => true, socialZoek: async () => [],
+    isGeblokkeerd: () => false, sociaalRate: () => true, sseToCustomer() {}, anthropic: null, leeftijdInstr: () => '' });
+  const lijst = schrijft(o, 'een lijst', () => leren.lijstMaak('a', { naam: 'Frans', paren: [{ v: 'chat', a: 'kat' }, { v: 'chien', a: 'hond' }, { v: 'eau', a: 'water' }] }));
+  const start = async () => { const n = o.saves(); const r = await leren.sessieStart('a', { lijstId: lijst.id, vrienden: ['b'] }); assert.equal(r.status, 200, r.error); assert.ok(o.saves() > n); return r.id; };
+  const wacht = await start(), klaar = await start(), rijen = () => o.db.data.leren.sessies;
+  Object.assign(rijen()[klaar], { status: 'klaar', spelers: ['a', 'b'], uitgenodigd: [] });
+  assert.deepEqual([leren.sessiesVan('a').sessies.length, leren.sessiesVan('b').uitnodigingen.length], [2, 1]);
+  later(7 * UUR);
+  leestAlleen(o, { 'mijn duels': () => assert.deepEqual(leren.sessiesVan('a').sessies.map(s => s.id), [klaar]),
+    'de uitnodiging van een ander': () => assert.deepEqual(leren.sessiesVan('b').uitnodigingen, []),
+    'toch nog aannemen': () => assert.equal(leren.sessieAntwoord('b', wacht, true).status, 404),
+    'de stand ervan': () => assert.equal(leren.sessieStaat('a', wacht).status, 404) });
+  later(18 * UUR);
+  leestAlleen(o, { 'een dag na afloop': () => assert.deepEqual(leren.sessiesVan('a').sessies, []) });
+  assert.equal(Object.keys(rijen()).length, 2, 'kijken gooide niets weg');
+  assert.deepEqual([await start()], Object.keys(rijen()), 'wie een duel begint ruimt het oude op');
+});
+
+test('een vaste afspraak: bestaat de dienst niet meer, dan stopt hij een keer en wordt dat bewaard', t => {
+  const later = klok(t), o = vers(), zaak = { code: 'VAK', name: 'Vakzaak', services: [{ id: 'd1', name: 'Knippen', price: 30 }] }, boekingen = [];
+  const p = require('../server/kern/vakwerk/pro3')({ db: o.db, save: o.save, crypto, findSupplier: () => zaak, isVak: () => true, notify() {}, notifySupplier() {},
+    sseToCustomer() {}, sseToSupplier() {}, boekingenVoegToe: b => boekingen.push(b), boekingenVanZaak: () => boekingen,
+    vandaagStr: () => new Date().toISOString().slice(0, 10), geldigeTijd: () => true });
+  schrijft(o, 'een vaste afspraak', () => assert.equal(p.ritmeStart({ key: 'a', tier: 'rtg', codename: 'CN-a' },
+    { supplierCode: 'VAK', serviceId: 'd1', intervalWeken: 1, tijd: '10:00', start: '2026-12-29' }).status, 200));
+  leestAlleen(o, { 'het overzicht zolang de afspraak nog komt': () => assert.equal(p.ritmeTick('VAK'), 0) });
+  later(3 * DAG);
+  schrijft(o, 'het overzicht erna plant de volgende', () => assert.equal(p.ritmeTick('VAK'), 1));
+  zaak.services = []; later(9 * DAG);
+  schrijft(o, 'het overzicht zonder die dienst', () => assert.equal(p.ritmeTick('VAK'), 0));
+  assert.deepEqual([o.db.data.vakRitmes[0].actief, boekingen.length], [false, 2]);
+  leestAlleen(o, { 'en daarna is er niets meer te doen': () => p.ritmeTick('VAK') });
+});

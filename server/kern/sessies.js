@@ -130,9 +130,8 @@ function maakSessies({ db, save, crypto, sessieIngetrokken }) {
     return true;
   }
 
-  /* Centrale sessie-opzoeking: hasht het token, controleert het verloop en schuift het venster op (hooguit
-     eens per uur wegschrijven). Zij valt ook buiten een verzoek, vlak voor elk live bericht: dan
-     krijgt het bijwerken een eigen beurt. */
+  /* Centrale sessie-opzoeking: hasht het token, controleert het verloop en schuift het venster op
+     (hooguit eens per uur wegschrijven). Ook buiten een verzoek, bij elk live bericht: dan in een eigen beurt. */
   const bijwerken = werk => inVerzoekOfBeurt('sessies', werk);
   function sessionFor(token) {
     if (!token) return null;

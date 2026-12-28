@@ -61,8 +61,14 @@ module.exports = (sctx, { opdrachtVan }) => {
     if (cijfer !== null && !(cijfer >= 1 && cijfer <= 10)) return res.status(400).json({ error: 'Een cijfer is van 1 t/m 10.' });
     if (cijfer === null && !feedback) return res.status(400).json({ error: 'Geef een cijfer, feedback, of allebei.' });
 
+    /* Twee keer tikken is geen tweede oordeel. Is het hetzelfde en staat het
+       cijfer nog in het boek, dan verandert er niets, ook geen tijdstip. */
+    const oud = w.beoordeling, nieuw = { scores: sc.scores, feedback, cijfer, door };
+    const inBoek = cijfer === null || (k.cijfers || []).some(c => c.inzendingId === w.id);
+    if (oud && inBoek && JSON.stringify(Object.assign({}, oud, { at: 0 })) === JSON.stringify(Object.assign({}, nieuw, { at: 0 })))
+      return res.json({ ok: true, stand: w.stand, cijfer, voorstel: vs, ongewijzigd: true });
     w.stand = 'beoordeeld'; w.terug = null;
-    w.beoordeling = { scores: sc.scores, feedback, cijfer, door, at: nu() };
+    w.beoordeling = Object.assign(nieuw, { at: nu() });
     /* Bijstellen VERVANGT het cijfer in het boek; een tweede regel zou dubbel
        meewegen in het gemiddelde. */
     k.cijfers = (k.cijfers || []).filter(c => c.inzendingId !== w.id);

@@ -130,6 +130,10 @@ test('inleveren, terugsturen, opnieuw, beoordelen: een cijfer en een bewijs', as
   const oordeel = { opdrachtId: id, inzendingId: w.id, scores: { c1: 1, c2: 0 }, cijfer: 8, feedback: 'Mooi.' };
   const r = (await kl('/api/foundation/school/opdracht/beoordeel', oordeel)).body;
   assert.equal(r.voorstel.cijfer, 7); assert.equal(r.cijfer, 8, 'de leraar wint van het voorstel'); assert.equal(r.bewijs, true);
+  const boek = async () => (await cijfersVan(0)).filter(c => c.omschrijving.endsWith('(opdracht)'));
+  const eerst = await boek();
+  assert.equal((await kl('/api/foundation/school/opdracht/beoordeel', oordeel)).body.ongewijzigd, true, 'twee keer tikken is geen tweede oordeel');
+  assert.deepEqual(await boek(), eerst, 'de cijferregel blijft dezelfde, met hetzelfde tijdstip');
   await kl('/api/foundation/school/opdracht/beoordeel', Object.assign({}, oordeel, { cijfer: 9 }));
   const mijn = (await cijfersVan(0)).filter(c => c.omschrijving.endsWith('(opdracht)'));
   assert.deepEqual(mijn.map(c => c.cijfer), [9], 'bijstellen vervangt');

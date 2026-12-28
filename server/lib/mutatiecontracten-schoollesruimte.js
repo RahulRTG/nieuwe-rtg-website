@@ -7,7 +7,7 @@
    - STAND   schrijft een stand; de tweede keer staat er al wat er hoort;
    - EENMAAL maakt iets, en de herhaling wordt opgevangen door de verklaring in
              ./idemsleutels-proefronde.js (zelfdeVerzoek);
-   - LEEST   schrijft niets, ook al is het een POST.
+   - leest() schrijft niets, ook al is het een POST.
    Een route waarvan de herhaling NIET is gemeten, zegt dat hier ook. */
 'use strict';
 const OP = '2026-12-28';
@@ -23,9 +23,16 @@ const LEERLING = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
 const zet = (pad, toegang, gemeten) => ['POST /api/foundation/school/' + pad, {
   mutatieId: 'foundation.school.' + pad.replace(/\//g, '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
   toegang, stand: 'PROTECTED', bewijs: { gemeten: PROEF + gemeten, op: OP }, afgetekend: AF }];
+/* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
+   de handler heeft gelezen op wat die meter niet ziet. */
+const leest = (pad, toegang) => ['POST /api/foundation/school/' + pad, {
+  mutatieId: 'foundation.school.' + pad.replace(/\//g, '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang, stand: 'NOT_APPLICABLE',
+  bewijs: { gemeten: 'scripts/idemproef-route.js met de klas uit scripts/lib/idemschoolles.js: geslaagde oproepen met en zonder sleutel, en geen enkele liet iets achter in de gemeten collecties', op: OP },
+  nagekeken: 'de handler en de rekenregels eronder gelezen door Claude: geen save(), geen toewijzing aan de klas, geen bestand, bericht of externe dienst',
+  afgetekend: AF }];
 const TWEEMAAL = 'dezelfde oproep twee keer geeft twee keer 200 en daarna exact dezelfde opgeslagen stand';
 const DUBBELTIK = 'dezelfde oproep twee keer achter elkaar laat een nieuw stuk achter en geen twee';
-const LEEST = 'schrijft niets; herhalen geeft de stand van dat moment';
 
 const CONTRACTEN = Object.fromEntries([
   zet('opdracht/maak', KLAS, DUBBELTIK),
@@ -36,21 +43,21 @@ const CONTRACTEN = Object.fromEntries([
   zet('opdracht/peer-vrijgeven', KLAS, 'zet per stuk een stand; twee keer dezelfde vrijgave geeft dezelfde aantallen door en tegengehouden'),
   zet('opdracht/inleveren', LEERLING, 'dezelfde tekst een tweede keer geeft ongewijzigd en geen extra versie'),
   zet('opdracht/peer-geef', LEERLING, 'schrijft alleen zolang er nog niets staat, daarna 409; de herhaling zelf is niet apart gemeten'),
-  zet('opdracht/rubric-concept', KLAS, LEEST),
-  zet('opdracht/lijst', KLAS, LEEST),
-  zet('opdracht/inzending', KLAS, LEEST),
-  zet('opdracht/mijn', LEERLING, LEEST),
+  leest('opdracht/rubric-concept', KLAS),
+  leest('opdracht/lijst', KLAS),
+  leest('opdracht/inzending', KLAS),
+  leest('opdracht/mijn', LEERLING),
   zet('module/maak', KLAS, DUBBELTIK),
   zet('module/kopieer', KLAS, DUBBELTIK),
   zet('module/zet', KLAS, TWEEMAAL),
   zet('module/weg', KLAS, TWEEMAAL),
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),
-  zet('module/lijst', KLAS, LEEST),
-  zet('module/mijn', LEERLING, LEEST),
-  zet('leerplan/keur', KLAS, LEEST),
-  zet('leerplan/raakt', KLAS, LEEST),
-  zet('leerplan/officieel', KLAS, LEEST),
-  zet('leerplan/school', SCHOOL, LEEST),
+  leest('module/lijst', KLAS),
+  leest('module/mijn', LEERLING),
+  leest('leerplan/keur', KLAS),
+  leest('leerplan/raakt', KLAS),
+  leest('leerplan/officieel', KLAS),
+  leest('leerplan/school', SCHOOL),
   zet('toets/aanpassing', KLAS, 'zet de extra ruimte op een waarde en telt niet op; twee keer dezelfde waarde geeft hetzelfde')
 ]);
 module.exports = { CONTRACTEN };

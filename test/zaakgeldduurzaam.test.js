@@ -108,7 +108,7 @@ function factuurMotor(commitSlaagt) {
   save.sleutels = () => {};
   const db = { data: { facturen: [], factuurTeller: 0, suppliers: [] } };
   const bewerkCollectie = (vorm, werk, opties) => {
-    assert.deepEqual(vorm, { facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' });
+    assert.deepEqual(require('./lib/vaste-poort').gewoon(vorm), { facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' });
     assert.deepEqual(opties, { duurzaam: true });
     const waarden = JSON.parse(JSON.stringify(db.data));
     const uit = werk(waarden, { bestaat: { facturen: true, factuurTeller: true, suppliers: true } });

@@ -1,6 +1,6 @@
-/* De betaalnaad: geld in Pay, een onveranderlijk afhandelplan in dezelfde
-   ontvangst, en lokale bevestiging onder de bestaande collectiepoort.
-   Een crash tussen beide commits is herstelbaar zonder opnieuw geld te innen. */
+/* De betaalnaad: geld in Pay, een vast afhandelplan in dezelfde ontvangst, en
+   bevestiging onder de collectiepoort. Een crash is te
+   herstellen zonder opnieuw innen. */
 'use strict';
 const subsidie = require('../commercie/subsidie');
 const kosteloos = require('./kosteloze-boeking');
@@ -71,7 +71,7 @@ module.exports = ctx => {
     if (plan.versie !== 1 || plan.klant !== a.session.key || plan.codenaam !== a.codenaam || plan.soort !== a.soort ||
         plan.supplierCode !== a.supplierCode || plan.collectie !== a.collectie || plan.idem !== a.idem ||
         !Array.isArray(plan.regels) || !plan.regels.length) return conflict();
-    const rijen = plan.regels.map(r => waarden[a.collectie].find(o => o.ref === r.ref));
+    let rijen = plan.regels.map(r => waarden[a.collectie].find(o => o.ref === r.ref));
     if (new Set(plan.regels.map(r => r.ref)).size !== plan.regels.length ||
         rijen.some(o => !o || (o.customerKey || o.customerTier) !== a.session.key ||
           o.supplierCode !== a.supplierCode || o.refunded || ['geweigerd', 'geannuleerd', 'terugbetaald'].includes(o.status)))
@@ -85,13 +85,16 @@ module.exports = ctx => {
     if (kosteloos.betreft(a, plan) && (rijen.length !== 1 ||
         !kosteloos.geldig(plan, a.session, a.codenaam, rijen[0], bewijs, false))) return conflict();
     const zelf = verdeel(bewijs.betaaldCenten, gewichten), bij = verdeel(bewijs.bijgelegdCenten, gewichten);
-    // De echte punteneigenaar werkt op de transactionele kopie. Ook een worp
-    // tijdens migratie of verdienen publiceert daardoor geen halve toestand.
+    // Bestaande rijen zijn bevroren (../../db/collectie-vast.js): eerst losmaken.
+    const bak = waarden[a.collectie], los = (b, k) => (b[k] = kopie(b[k]));
+    rijen = rijen.map(o => los(bak, bak.indexOf(o)));
+    if (Object.hasOwn(waarden.punten, a.session.key)) los(waarden.punten, a.session.key);
+    // De echte punteneigenaar werkt op de transactionele kopie.
     const punten = maakPunten({ db: { data: waarden }, save() {}, nu: () => plan.at });
     for (const r of plan.regels) punten.verdienPunten(a.session.key, r.sparen, r.reden);
     rijen.forEach((o, i) => Object.assign(o, plan.regels[i].na,
       { payBetaaldCenten: zelf[i], payBijgelegdCenten: bij[i] }));
-    const ontvangst = waarden.payIdem['zaakbetaling:' + a.codenaam + ':' + a.idem];
+    const ontvangst = los(waarden.payIdem, 'zaakbetaling:' + a.codenaam + ':' + a.idem);
     ontvangst.lidBevestigd = true;
     if (!ontvangst.afhandeling) { ontvangst.afhandeling = JSON.stringify(plan); ontvangst.zaakRef = a.ref; }
     return { ...bewijs, ok: true, herhaald: false, korting: plan.korting, voordeel: plan.voordeel, fooi: plan.fooi };
@@ -101,19 +104,19 @@ module.exports = ctx => {
     if (geld.afhandeling) {
       try { plan = JSON.parse(geld.afhandeling); } catch { return conflict(); }
     } else {
-      // Oude rekening/tegoedbetalingen bewijzen niet welke punten al verdiend
-      // waren. Alleen het exacte, onbetwiste cash-pad kan worden herleid.
+      // Oude rekening/tegoedbetalingen bewijzen de verdiende punten niet:
+      // alleen het exacte, onbetwiste cash-pad kan worden herleid.
       if (['rekening', 'boeking'].includes(a.soort) || geld.bijgelegdCenten !== 0 || a.fooi ||
           geld.betaaldCenten !== cent(a.bedrag) || a.onderwerpen.some(o => o.fooi || o.puntenKorting || o.regieKorting)) return conflict();
       plan = maakPlan(a, true);
     }
-    const descriptor = { [a.collectie]: 'lijst', punten: 'kaart', payIdem: 'kaart', payIdemAfdruk: 'kaart',
-      ...(!geld.afhandeling ? { payBoekingen: 'lijst' } : {}) };
+    const descriptor = { [a.collectie]: 'vastelijst', punten: 'vastekaart', payIdem: 'vastekaart', payIdemAfdruk: 'vastekaart',
+      ...(!geld.afhandeling ? { payBoekingen: 'vastelijst' } : {}) };
     if (nieuw && store === 'postgres') {
       if (!require('../../db/verzoekvak').commitVoorAntwoord()) return conflict();
-      // Nieuwe PG-geldmutaties zijn nog request-COW. Hun bestaande response-
-      // commit blijft eigenaar van geld EN afhandeling, zonder vroege splitsing.
-      const waarden = Object.fromEntries(Object.keys(descriptor).map(k => [k, kopie(db.data[k] || (descriptor[k] === 'lijst' ? [] : {}))]));
+      // Nieuwe PG-geldmutaties zijn nog request-COW: hun responsecommit blijft
+      // eigenaar van geld EN afhandeling.
+      const waarden = Object.fromEntries(Object.keys(descriptor).map(k => [k, kopie(db.data[k] || (descriptor[k] === 'vastelijst' ? [] : {}))]));
       const uit = pasPlanToe(waarden, a, geld, plan);
       if (uit.error) return uit;
       for (const k of [a.collectie, 'punten', 'payIdem']) db.data[k] = waarden[k];

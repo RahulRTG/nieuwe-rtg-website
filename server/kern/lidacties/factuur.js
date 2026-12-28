@@ -74,7 +74,7 @@ function maakBoekingFactuur(facturatie, ctx) {
   }
   async function herstel(session, b, instellingen) {
     const codenaam = ctx.liveCodename(session), idem = 'boeking:' + b.ref;
-    const vorm = { boekingen: 'lijst', payIdem: 'kaart', payIdemAfdruk: 'kaart' };
+    const vorm = { boekingen: 'vastelijst', payIdem: 'vastekaart', payIdemAfdruk: 'vastekaart' };
     const werk = (w, motor) => {
       const rijen = w.boekingen.filter(x => x.ref === b.ref);
       const huidig = rijen[0];
@@ -114,9 +114,9 @@ function maakBoekingFactuur(facturatie, ctx) {
       // algemene ref-dedupe en geen tweede document naast onzekere historie.
       if (w.facturen.some(x => x.ref === b.ref && x.verkoper?.code === b.supplierCode)) return conflict();
       const r = motor.boekVoorbereid(f, binding); if (r.uit.error) return r.uit;
-      bon.factuur = { id: r.uit.factuur.id, nummer: r.uit.factuur.nummer, opdracht: binding.opdracht };
+      w.payIdem['zaakbetaling:' + codenaam + ':' + idem] = { ...bon, factuur: { id: r.uit.factuur.id, nummer: r.uit.factuur.nummer, opdracht: binding.opdracht } };
       // Herstel is stil: geen geld, punten, chat of meldingen herhalen.
-      return { ok: true, factuur: kopie(bon.factuur) };
+      return { ok: true, factuur: kopie(w.payIdem['zaakbetaling:' + codenaam + ':' + idem].factuur) };
     };
     if (b.price === 0) {
       // Een kosteloze ontvangst vraagt geen factuurcollectie of teller. Dezelfde

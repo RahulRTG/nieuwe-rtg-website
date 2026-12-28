@@ -287,7 +287,7 @@ test('Boekingsfactuur: nulherstel breekt geweigerd gezag of binding af voor comm
     const helper = require('../server/kern/lidacties/factuur').maakBoekingFactuur(null, {
       pay, liveCodename: () => 'ALFA',
       async bewerkCollectie(vorm, werk, opties) {
-        assert.deepEqual(vorm, { boekingen: 'lijst', payIdem: 'kaart', payIdemAfdruk: 'kaart' });
+        assert.deepEqual(require('./lib/vaste-poort').gewoon(vorm), { boekingen: 'lijst', payIdem: 'kaart', payIdemAfdruk: 'kaart' });
         assert.equal(opties.duurzaam, true); startPoort(); await wacht;
         const w = structuredClone(bron);
         try {

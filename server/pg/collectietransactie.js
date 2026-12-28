@@ -75,9 +75,8 @@ module.exports = (ctx, schrijver) => {
         const huidig = await client.query('SELECT val, ver, weg FROM kv WHERE key = $1 FOR UPDATE', [k]);
         rijen.set(k, huidig.rows[0]);
       }
-      // Pas na ALLE database-I/O de levende waarden samen kopiëren. Anders
-      // kan één lokale synchrone mutatie tussen twee SELECTs een halfoud paar
-      // in de callback opleveren, ondanks correcte databasevergrendeling.
+      // Pas na ALLE database-I/O de levende waarden samen kopiëren: een lokale
+      // mutatie tussen twee SELECTs geeft anders een halfoud paar.
       for (const k of sleutels) {
         const rij = rijen.get(k), grafsteen = !!(rij && rij.weg);
         if (grafsteen) contract.verwijderd(k);
@@ -86,9 +85,8 @@ module.exports = (ctx, schrijver) => {
         const jsonVoor = rij && !grafsteen ? uitStore(rij.val)
           : JSON.stringify(grafsteen ? {} : (contract.getypeerd || dataNu[k] == null ? contract.leeg(k) : dataNu[k]));
         if (rij && !grafsteen && vast.begin({ contract, k, dataNu, laatsteJson, waarden, standen }, { rij, grafsteen, jsonVoor })) continue;
-        // Bij een typed contract is lokale beginstand nog GEEN duurzame
-        // DB-basis. Neem die via merge mee en schrijf hem samen met de andere
-        // bakken; anders kan een receipt naar een RAM-only object wijzen.
+        // Bij een typed contract is lokale beginstand nog GEEN duurzame basis.
+        // Merge en schrijf hem mee; anders wijst een receipt naar iets in RAM.
         const dbBasis = JSON.parse(jsonVoor);
         contract.controleer(k, dbBasis);
         if (contract.getypeerd && Object.hasOwn(dataNu, k)) contract.controleer(k, dataNu[k]);
@@ -97,12 +95,12 @@ module.exports = (ctx, schrijver) => {
           ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : contract.leeg(k));
         contract.controleer(k, cacheBasis);
         const publicatieBasisJson = JSON.stringify(liveVoor);
-        // Geen cache EN geen lokale waarde is geen lokale verwijdering.
-        // Neem de DB als merge-invoer, maar onthoud de echte live-basis voor
-        // publicatie; anders wist een nieuwe worker de vorige commit.
+        // Geen cache EN geen lokale waarde is geen verwijdering.
+        // Neem de DB als merge-invoer, onthoud de live-basis voor de
+        // publicatie; anders wist een nieuwe worker de vorige.
         const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
         // De top-level identiteit houdt iedere boeking heel en weigert een
-        // tegenstrijdige lokale afspraak vóór de callback en haar bijwerkingen.
+        // tegenstrijdige lokale afspraak vóór de callback.
         waarden[k] = JSON.parse(JSON.stringify((contract.vergelijk ? contract.vergelijk.basis(k, rij, dbBasis, dataNu, laatsteJson, toegepast)
           : contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
           : merge3(cacheBasis, liveMerge, dbBasis, undefined, undefined, k))));
@@ -124,9 +122,8 @@ module.exports = (ctx, schrijver) => {
       }
       let gewijzigd = false;
       for (const s of standen) {
-        // Een eerdere async commit kan al leesbaar zijn zonder duurzame WAL.
-        // Herbevestiging schrijft daarom ook bestaande ongewijzigde rijen:
-        // de eigen synchrone COMMIT spoelt ook het voorafgaande WAL-prefix.
+        // Een eerdere async commit kan leesbaar zijn zonder duurzame WAL. Schrijf
+        // daarom ook ongewijzigde rijen: deze COMMIT spoelt het WAL-prefix mee.
         if (s.jsonNa !== s.jsonVoor || s.grafsteen || (duurzaam && s.rij)) {
           const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
           s.versieNa = Number(nv.rows[0].v);

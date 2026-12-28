@@ -37,8 +37,8 @@ function neemOp(x, tekst) {
 }
 
 /* Ontleed json, altijd een uitkomst van JSON.stringify in dit proces (zie de
-   twee aanroepers); een kapotte rij valt al eerder af. Wat aan het begin en het eind letterlijk de vorige stand is,
-   komt daaruit; alleen het midden wordt ontleed en gekeurd. Elk stuk is op
+   twee aanroepers); een kapotte rij valt al eerder af. Wat aan het begin en het
+   eind letterlijk de vorige stand is, komt daaruit; alleen het midden wordt ontleed en gekeurd. Elk stuk is op
    zichzelf geldige JSON, dus de samenstelling heeft maar een lezing. Geeft null
    als de tekst niet de canonieke tekst van haar inhoud is. */
 function open(contract, k, json) {

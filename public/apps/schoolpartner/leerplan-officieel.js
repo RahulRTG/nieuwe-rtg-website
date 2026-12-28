@@ -32,11 +32,11 @@ window.SPart = window.SPart || {};
     function toon(naam, reeks) { haal({ vak: naam, uitgave: reeks }).then(function (r) {
       if (r.body.error) return meld(r.body.error);
       vak.innerHTML = '<div class="rij h-mt50" role="group" aria-label="Vak">' + r.body.vakken.map(function (v) {
-        return '<button class="knop' + (v === r.body.vak ? ' p' : '') + '" type="button" aria-pressed="' + (v === r.body.vak) + '" data-lpvak="' + esc(v) + '">' + esc(VAKNAAM[v] || v) + '</button>';
+        return '<button class="knop' + (v === r.body.vak ? ' p' : '') + '" type="button" aria-pressed="' + (v === r.body.vak) + '" data-lpvak="' + esc(v) + '">' + (v === r.body.vak ? '✓ ' : '') + esc(VAKNAAM[v] || v) + '</button>';
       }).join('') + '</div>' + (r.body.uitgaven.length > 1 ? '<div class="rij h-mt50" role="group" aria-label="Welke kerndoelen gebruikt de school">' + r.body.uitgaven.slice().reverse().map(function (u) {
         var aan = u.id === r.body.uitgave.id;
-        return '<button class="knop' + (aan ? ' p' : '') + '" type="button" aria-pressed="' + aan + '" data-lpreeks="' + esc(u.id) + '">Kerndoelen ' + esc(u.jaar) + '</button>';
-      }).join('') + '</div>' : '') + window.SPart.officieelBeeld(r.body, esc);
+        return '<button class="knop' + (aan ? ' p' : '') + '" type="button" aria-pressed="' + aan + '" data-lpreeks="' + esc(u.id) + '">' + (aan ? '✓ ' : '') + 'Kerndoelen ' + esc(u.jaar) + '</button>';
+      }).join('') + '</div>' : '') + '<p role="status">U bekijkt: <b>' + esc(VAKNAAM[r.body.vak] || r.body.vak) + ', kerndoelen van ' + esc((r.body.uitgaven.find(function (u) { return u.id === r.body.uitgave.id; }) || {}).jaar) + '</b></p>' + window.SPart.officieelBeeld(r.body, esc);
       Array.prototype.forEach.call(vak.querySelectorAll('[data-lpreeks]'), function (b) { b.onclick = function () { toon(r.body.vak, b.dataset.lpreeks); }; });
       Array.prototype.forEach.call(vak.querySelectorAll('[data-lpvak]'), function (b) { b.onclick = function () { toon(b.dataset.lpvak); }; });
     }); }

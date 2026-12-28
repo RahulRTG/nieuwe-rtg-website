@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-27T19:50:40.400Z",
-    "commit": "88efc4123",
+    "op": "2026-12-28T04:07:38.754Z",
+    "commit": "505f7a278",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/bewijsladder.js",
@@ -261,11 +261,11 @@
           "grond": "schrijft",
           "andereVorm": [
             {
-              "rij": "ronde.yml:729",
+              "rij": "ronde.yml:771",
               "stap": "De samenhang (wie bewaakt wat)",
               "opdracht": "npm run samenhang",
               "soortReden": "producent",
-              "waarom": "de opdracht leest DEKKING-LCOV.info, dat een eerdere stap van zijn job (regel 705) in de keten maakt, en die stap draait hier niet: hier leest hij de checkout of een oude versie"
+              "waarom": "de opdracht leest DEKKING-LCOV.info, dat een eerdere stap van zijn job (regel 747) in de keten maakt, en die stap draait hier niet: hier leest hij de checkout of een oude versie"
             }
           ],
           "graad": "vermoed"
@@ -823,7 +823,7 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:696",
+              "rij": "ronde.yml:733",
               "stap": "De hele suite, met routejournaal en dekking",
               "opdracht": "npm test -- --dekking=dekkinglcov",
               "soortReden": "ketenwaarde",
@@ -1159,14 +1159,7 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:738",
-              "stap": "De sabotage (zet elke handhaver echt uit)",
-              "opdracht": "node scripts/sabotage.js",
-              "soortReden": "checkout",
-              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
-            },
-            {
-              "rij": "ronde.yml:738",
+              "rij": "ronde.yml:780",
               "stap": "De sabotage (zet elke handhaver echt uit)",
               "opdracht": "node scripts/sabotage.js",
               "soortReden": "runnersluiting",
@@ -1415,14 +1408,14 @@
           "grond": "schrijft",
           "lokaalNiet": [
             {
-              "rij": "ronde.yml:718",
+              "rij": "ronde.yml:760",
               "stap": "Waargenomen endpoint-dekking (uit het journaal)",
               "opdracht": "node scripts/dekking.js --lees \"$GITHUB_WORKSPACE/routejournaal.log\"",
               "soortReden": "ketenwaarde",
               "waarom": "de keten geeft hier een waarde mee die hier niet bestaat (context of invoer); dezelfde opdracht zonder die waarde is een ANDERE handeling"
             },
             {
-              "rij": "ronde.yml:725",
+              "rij": "ronde.yml:767",
               "stap": "Waargenomen routedekking, 100% is de eis (uit het journaal)",
               "opdracht": "node scripts/dekking.js --lees \"$GITHUB_WORKSPACE/routejournaal.log\"",
               "soortReden": "ketenwaarde",
@@ -2375,15 +2368,6 @@
           "register": null,
           "stempel": null,
           "grond": null,
-          "lokaalNiet": [
-            {
-              "rij": "ronde.yml:747",
-              "stap": "Wat we weten, en wat niet",
-              "opdracht": "npm run zekerheid",
-              "soortReden": "checkout",
-              "waarom": "ondiepe checkout: de keten haalt in deze job alleen de commit op (fetch-depth 1, zonder tags), en hier draait de rij in de werkboom met de hele geschiedenis"
-            }
-          ],
           "graad": "vermoed"
         }
       ]
@@ -2754,9 +2738,9 @@
     "staatGewoneRonde": 0,
     "stapGewoneRonde": 12,
     "zonderTrede": 0,
-    "deelsLokaal": 36,
-    "deelsLokaalRijen": 53,
-    "deelsLokaalRedenen": 62,
+    "deelsLokaal": 35,
+    "deelsLokaalRijen": 52,
+    "deelsLokaalRedenen": 60,
     "herleid": 1
   }
 }

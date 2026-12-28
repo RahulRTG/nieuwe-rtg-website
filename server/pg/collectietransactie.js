@@ -12,16 +12,16 @@
    rijvergrendeling maken lezen, controleren en schrijven hier één
    database-transactie.
 
-   `werk` is bewust synchroon. Geen await binnen het slot betekent dat de
-   kritieke sectie klein en controleerbaar blijft. De lokale werkkopie wordt pas
-   NA COMMIT vervangen; bij een fout of rollback lekt dus geen half uitgevoerde
-   mutatie naar db.data of naar een volgende save(). */
+   `werk` is bewust synchroon: zonder await binnen het slot blijft de kritieke
+   sectie klein. De lokale werkkopie wordt pas NA COMMIT vervangen, dus bij een
+   fout of rollback lekt er niets half naar db.data of een volgende save(). */
 'use strict';
 const klok = require('../lib/klok');
 const { KANAAL } = require('./schrijflanen');
 const publiceerCollectie = require('../db/collectie-publicatie');
 const { merge3 } = require('../db/merge');
 const contractVan = require('../db/collectie-contract');
+const vast = require('../db/collectie-vast');
 const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx, schrijver) => {
@@ -85,6 +85,7 @@ module.exports = (ctx, schrijver) => {
         // weigert een grafsteen hierboven, zodat een receipt niet verdwijnt.
         const jsonVoor = rij && !grafsteen ? uitStore(rij.val)
           : JSON.stringify(grafsteen ? {} : (contract.getypeerd || dataNu[k] == null ? contract.leeg(k) : dataNu[k]));
+        if (rij && !grafsteen && vast.begin({ contract, k, dataNu, laatsteJson, waarden, standen }, { rij, grafsteen, jsonVoor })) continue;
         // Bij een typed contract is lokale beginstand nog GEEN duurzame
         // DB-basis. Neem die via merge mee en schrijf hem samen met de andere
         // bakken; anders kan een receipt naar een RAM-only object wijzen.
@@ -106,7 +107,7 @@ module.exports = (ctx, schrijver) => {
           : contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
           : merge3(cacheBasis, liveMerge, dbBasis, undefined, undefined, k))));
         contract.controleer(k, waarden[k]);
-        standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versieNa: null });
+        standen.push({ k, rij, grafsteen, jsonVoor, vast: vast.verstevig(contract, k, waarden), publicatieBasisJson, versieNa: null });
       }
       const stand = contract.vergelijk?.toets(waarden);
       bewerkt = true;
@@ -117,6 +118,7 @@ module.exports = (ctx, schrijver) => {
       contract.controleerMap(waarden);
       contract.vergelijk?.uit(waarden, standen);
       for (const s of standen) {
+        if (vast.sluit(contract, s, waarden[s.k])) continue;
         s.jsonNa = JSON.stringify(waarden[s.k]);
         s.waardeNa = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
       }
@@ -156,7 +158,7 @@ module.exports = (ctx, schrijver) => {
       if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
       publiceerCollectie.reeks({ dataNu, standen, contract, toegepast, laatsteJson, na(s) {
         laatsteGrootte.set(s.k, s.jsonNa.length);
-        laatsteLengte.set(s.k, Array.isArray(s.waardeNa) ? s.waardeNa.length :
+        laatsteLengte.set(s.k, s.vastNa ? s.vastNa.delen.length : Array.isArray(s.waardeNa) ? s.waardeNa.length :
           (s.waardeNa && typeof s.waardeNa === 'object' ? Object.keys(s.waardeNa).length : 0));
         laatsteCheck.set(s.k, klok.nu());
       } });

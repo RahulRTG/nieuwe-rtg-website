@@ -33,12 +33,16 @@ function maakFacturatie(opties) {
     return { ctx, api: { SOORTEN, ...motor, ...loket, ...afwikkeling, ...creditnota, ...koperopgave, ...regeling, ...herinnering } };
   }
   const hoofd = lagen(db);
-  async function metCollecties(extra, instellingen, werk) {
+  /* `alleenBoeken`: het werk voegt facturen toe en laat bestaande facturen en
+     zaken met rust. Die zijn dan bevroren en worden niet opnieuw verwerkt
+     (../db/collectie-vast.js). Wie ze wel wijzigt, laat dit weg. */
+  async function metCollecties(extra, instellingen, werk, { alleenBoeken = false } = {}) {
     if (typeof bewerkCollectie !== 'function') return fout('De fysieke factuurcommit is niet beschikbaar.', 503);
     if (!extra || typeof extra !== 'object' || ['facturen', 'factuurTeller', 'suppliers'].some(k =>
       Object.hasOwn(extra, k) && extra[k] !== ({ facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' })[k]))
       throw new TypeError('De vaste factuurbronnen mogen niet worden vervangen.');
-    const vorm = { ...extra, facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' };
+    const bron = alleenBoeken ? 'vastelijst' : 'lijst';
+    const vorm = { ...extra, facturen: bron, factuurTeller: 'teller', suppliers: bron };
     const actueel = instellingen?.actueel;
     const geldig = () => actueel === undefined || (typeof actueel === 'function' && actueel() === true);
     if (!geldig()) return fout('Uw bevoegdheid voor deze factuur is veranderd.', 403);
@@ -81,7 +85,7 @@ function maakFacturatie(opties) {
   async function boek(data, instellingen = {}) {
     return metCollecties({}, instellingen, (w, motor, naCommit) => {
       const r = motor.boekInBundel(data); naCommit(r.seinen); return r.uit;
-    });
+    }, { alleenBoeken: true });
   }
   async function boekMetCodenaam(data, codenaam, instellingen = {}) {
     const invoer = await hoofd.api.koperBij({ ...data, koper: { ...data.koper } }, codenaam);

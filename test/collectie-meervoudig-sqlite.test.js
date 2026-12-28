@@ -393,3 +393,105 @@ test('SQLite: een rij die de keuring niet haalt wordt geweigerd, ook na een goed
   f.db.data.aanvragen[0].weg = undefined;
   assert.throws(() => f.bewerk(contract, () => 1), e => e.code === 'COLLECTIE_TYPE');
 });
+
+/* VASTE COLLECTIES (server/db/collectie-vast.js). De maat is steeds het gewone
+   type: dezelfde stappen moeten dezelfde rijen en dezelfde levende stand geven. */
+const VAST = { regels: 'vastelijst', kaart: 'vastekaart' }, LOS = { regels: 'lijst', kaart: 'kaart' };
+const regel = i => ({ id: 'r' + i, n: i, tekst: 'é"\\' + i, diep: { a: [1, null, { b: i }] } });
+function gevuld(n) {
+  const f = fixture();
+  f.bewerk(LOS, w => { for (let i = 0; i < n; i++) { w.regels.push(regel(i)); w.kaart['k' + i] = regel(i); } });
+  return f;
+}
+
+test('SQLite: een vaste collectie geeft dezelfde rijen en levende stand als het gewone type', t => {
+  let zaad = 20261228; const lot = n => (zaad = (zaad * 1103515245 + 12345) % 2147483648) % n;
+  const a = gevuld(6), b = gevuld(6); t.after(() => { a.close(); b.close(); });
+  const los = x => JSON.parse(JSON.stringify(x));
+  for (let i = 100; i < 500; i++) {
+    const daad = lot(9), plek = lot(8);
+    const stap = w => {
+      const ks = Object.keys(w.kaart);
+      if (daad === 0) w.regels.unshift(regel(i));
+      if (daad === 1) { w.regels.push(regel(i)); w.kaart['k' + i] = regel(i); }
+      if (daad === 2 && w.regels.length > 3) w.regels.splice(plek % w.regels.length, 1);
+      if (daad === 3 && ks.length > 3) delete w.kaart[ks[plek % ks.length]];
+      if (daad === 4 && w.regels.length) w.regels[plek % w.regels.length] = { ...los(w.regels[plek % w.regels.length]), n: i };
+      if (daad === 5) w.regels.splice(plek % (w.regels.length + 1), 0, i, 'x' + i, null, true, regel(i));
+      if (daad === 6) w.regels.reverse();
+      if (daad === 7) w.kaart[String(plek)] = regel(i); // getalsleutels komen in JSON vooraan
+      return [w.regels.length, Object.keys(w.kaart)];
+    };
+    // soms ligt er lokaal werk klaar, soms schreef een ander proces
+    const eerst = lot(4);
+    for (const f of [a, b]) {
+      if (eerst === 0) f.db.data.kaart['lokaal' + i] = regel(i);
+      if (eerst === 1) {
+        const r = f.kv.prepare("SELECT val FROM kv WHERE key='regels'").get(), v = JSON.parse(r.val);
+        v.splice(plek % (v.length + 1), 0, regel(i + 1000));
+        f.kv.prepare("UPDATE meta SET v=v+1 WHERE k='ver'").run();
+        f.kv.prepare("UPDATE kv SET val=?,ver=(SELECT v FROM meta WHERE k='ver') WHERE key='regels'").run(JSON.stringify(v));
+      }
+    }
+    assert.deepEqual(a.bewerk(VAST, stap), b.bewerk(LOS, stap), 'uitkomst bij stap ' + i);
+    assert.deepEqual(a.rows(), b.rows(), 'rijen bij stap ' + i + ' daad ' + daad);
+    assert.equal(JSON.stringify(a.db.data), JSON.stringify(b.db.data), 'levende stand bij stap ' + i);
+    assert.deepEqual([...a.laatsteJson], [...b.laatsteJson]);
+  }
+  // Geen bevroren deel in de levende data: gewone code wijzigt haar daarna.
+  a.bewerk(VAST, w => { w.regels.push(regel(9999)); });
+  const bevroren = x => x && typeof x === 'object' && (Object.isFrozen(x) || Object.values(x).some(bevroren));
+  assert.equal(bevroren(a.db.data.regels) || bevroren(a.db.data.kaart), false);
+});
+
+test('SQLite: een bestaande regel in een vaste collectie wijzigen rolt alles terug', t => {
+  const f = gevuld(4); t.after(() => f.close());
+  const rijen = f.rows(), live = JSON.stringify(f.db.data);
+  for (const fout of [w => { w.regels[1].n = 7; }, w => { w.regels[1].diep.a.push(2); }, w => { delete w.kaart.k1.id; },
+    w => { w.regels.push({ id: 'x', leeg: undefined }); }, w => { w.kaart.x = { toJSON() { return 1; } }; }])
+    assert.throws(() => f.bewerk(VAST, w => { w.regels.unshift(regel(50)); fout(w); }));
+  assert.deepEqual(f.rows(), rijen); assert.equal(JSON.stringify(f.db.data), live);
+  // De voorraad van een teruggerolde poging geldt daarna niet als bron.
+  f.bewerk(VAST, w => { assert.deepEqual(w.regels.map(r => r.id), ['r0', 'r1', 'r2', 'r3']); });
+});
+
+test('SQLite: onbevestigd lokaal werk en een vergelijking gaan niet langs een vaste collectie', t => {
+  const f = gevuld(2); t.after(() => f.close());
+  f.db.data.regels[0].n = 77;
+  f.bewerk(VAST, w => { assert.equal(w.regels[0].n, 77); w.regels.push(regel(3)); });
+  assert.equal(JSON.parse(f.rows().find(r => r.key === 'regels').val)[0].n, 77);
+  assert.throws(() => f.bewerk(VAST, () => {}, { duurzaam: true, vergelijk: { entries: {}, verwacht: [] } }), { code: /COLLECTIE_VERGELIJK/ });
+});
+
+test('SQLite: een beschadigde of onbruikbare rij wordt ook via de voorraad geweigerd', t => {
+  const f = gevuld(3); t.after(() => f.close());
+  f.bewerk(VAST, w => { w.regels.push(regel(3)); });
+  const goed = f.kv.prepare("SELECT val FROM kv WHERE key='regels'").get().val;
+  const zet = val => f.kv.prepare("UPDATE kv SET val=? WHERE key='regels'").run(val);
+  const eerste = JSON.stringify(regel(0)), los = goed.slice(0, -1);
+  for (const val of [los + ',]', '[,' + goed.slice(1), goed.replace(eerste + ',', eerste + ',,'), los, los + ',{"n":1e999}]',
+    los + ',{"toJSON":1}]', los + ',{"diep":{"constructor":1}}]']) {
+    zet(val);
+    // Kan de levende stand dezelfde tekst dragen, dan loopt dit de kortste weg.
+    f.laatsteJson.set('regels', val);
+    try { f.db.data.regels = JSON.parse(val); } catch (e) { /* geen JSON: alleen de rij is stuk */ }
+    assert.throws(() => f.bewerk(VAST, w => { w.regels.unshift(regel(9)); }), undefined, val.slice(-40));
+    assert.equal(f.kv.prepare("SELECT val FROM kv WHERE key='regels'").get().val, val, 'de rij blijft staan voor herstel');
+  }
+});
+
+/* DE GROEIWACHT. Tijd meten hangt aan de machine; dit telt het werk zelf: hoeveel
+   tekst er wordt ontleed als er een regel bijkomt. Bij het gewone type groeit dat
+   met de administratie mee (428 ms per factuur bij 20.000 stuks). */
+test('SQLite: een regel toevoegen aan een vaste collectie ontleedt de bestaande regels niet opnieuw', t => {
+  const gemeten = (n, vorm) => {
+    const f = gevuld(n), parse = JSON.parse; let tekens = 0;
+    f.bewerk(vorm, w => { w.regels.unshift(regel(n)); });
+    JSON.parse = (s, ...r) => { tekens += String(s).length; return parse(s, ...r); };
+    try { f.bewerk(vorm, w => { w.regels.unshift(regel(n + 1)); }); } finally { JSON.parse = parse; f.close(); }
+    return tekens;
+  };
+  const klein = gemeten(50, VAST), groot = gemeten(2000, VAST);
+  assert.ok(groot < klein + 200, `vast: ${klein} tekens bij 50 regels, ${groot} bij 2000`);
+  assert.ok(gemeten(2000, LOS) > 100000, 'de teller ziet het gewone type wel groeien');
+});

@@ -126,7 +126,7 @@ function maakBoekingFactuur(facturatie, ctx) {
         ? werk(w) : { status: 403, error: 'Uw bevoegdheid voor deze boeking is veranderd.' });
     }
     if (!facturatie?.metCollecties) return { status: 503, error: 'De factuurcommit is niet beschikbaar.' };
-    return facturatie.metCollecties(vorm, instellingen, werk);
+    return facturatie.metCollecties(vorm, instellingen, werk, { alleenBoeken: true });
   }
   async function afronden(session, b, instellingen, naRequestCommit = false) {
     const open = { factuurOpen: true, factuur: null,

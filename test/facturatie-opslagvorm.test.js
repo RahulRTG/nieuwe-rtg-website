@@ -3,18 +3,21 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const { isProxy } = require('node:util').types;
 const crypto = require('node:crypto');
 const fixture = require('./lib/audit-rijen-fixture');
+const vast = require('./lib/vaste-poort');
 
 // Gecontroleerde poort voor vorm-/retentieproeven. Nummerwerk draait op een
 // kopie; een fout publiceert niets. De opslagproef gebruikt de echte SQLite-poort.
 function gecontroleerdePoort(db) {
   return (vorm, werk, opties) => {
-    assert.deepEqual(vorm, { facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' });
+    assert.deepEqual(vast.gewoon(vorm), { facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' });
     assert.deepEqual(opties, { duurzaam: true });
     const bestaat = Object.fromEntries(Object.keys(vorm).map(k => [k, Object.hasOwn(db.data, k)]));
     const waarden = Object.fromEntries(Object.entries(vorm).map(([k, type]) =>
       [k, JSON.parse(JSON.stringify(db.data[k] ?? (type === 'teller' ? 0 : [])))]));
+    vast.bevries(vorm, waarden);
     const uit = werk(waarden, { bestaat });
     assert.equal(typeof uit?.then, 'undefined', 'de nummerallocatie bevat geen await');
+    vast.los(vorm, waarden);
     for (const k of Object.keys(vorm)) db.data[k] = waarden[k];
     return uit;
   };

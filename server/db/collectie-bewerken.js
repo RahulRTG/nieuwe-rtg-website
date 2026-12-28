@@ -5,6 +5,7 @@
    een gooiende save geen halve RAM-toestand achterlaat. */
 'use strict';
 const contractVan = require('./collectie-contract');
+const vast = require('./collectie-vast');
 const verraad = require('../lib/verraadfase');
 const { raaktDoel } = require('../lib/verraad');
 /* De ene lege bewerker die de SQLite-poort op identiteit herkent (zie
@@ -53,7 +54,9 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
       const bestaat = Object.hasOwn(db.data, k), oud = db.data[k];
       if (contract.getypeerd && bestaat) contract.controleer(k, oud);
       const waarde = JSON.parse(JSON.stringify(oud == null ? contract.leeg(k) : oud));
-      waarden[k] = waarde; standen.push({ k, bestaat, oud, voor: JSON.stringify(waarde) });
+      const voor = JSON.stringify(waarde);
+      waarden[k] = waarde; vast.verstevig(contract, k, waarden);
+      standen.push({ k, bestaat, oud, voor });
     }
     let resultaat;
     try {

@@ -1,23 +1,24 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
 const { maakFacturatie } = require('../server/kern/facturatie');
+const vast = require('./lib/vaste-poort');
 // Gecontroleerde collectiepoort: werk op een kopie, publiceer uitsluitend na
 // een geslaagde synchrone callback. Dit is geen fysieke opslagproef.
 async function wereld(regels = [{ omschrijving: 'Dienst', aantal: 1, stuk: 121, btw: 21 }], betaald = false) {
   const db = { data: { facturen: [], factuurTeller: 0, suppliers: [{ code: 'S', name: 'S' }, { code: 'K', name: 'K' }] } };
   let beschikbaar = true, inPoort = false;
   const bewerkCollectie = (vorm, werk, opties) => {
-    assert.deepEqual(vorm, { facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' });
+    assert.deepEqual(vast.gewoon(vorm), { facturen: 'lijst', factuurTeller: 'teller', suppliers: 'lijst' });
     assert.deepEqual(opties, { duurzaam: true });
     if (!beschikbaar) return { status: 503, error: 'De gecontroleerde collectiepoort is niet beschikbaar.' };
-    const waarden = JSON.parse(JSON.stringify(db.data));
+    const waarden = vast.bevries(vorm, JSON.parse(JSON.stringify(db.data)));
     let uit;
     try {
       inPoort = true;
       uit = werk(waarden, { bestaat: { facturen: true, factuurTeller: true, suppliers: true } });
       assert.equal(typeof uit?.then, 'undefined', 'het nummerwerk blijft synchroon');
     } finally { inPoort = false; }
-    db.data = waarden;
+    db.data = vast.los(vorm, waarden);
     return uit;
   };
   const k = maakFacturatie({ db, save() {}, crypto, bewerkCollectie,

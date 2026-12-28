@@ -5,6 +5,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
+const vast = require('./lib/vaste-poort');
 const kopie = x => structuredClone(x);
 const grendel = () => { let open; return { wacht: new Promise(r => { open = r; }), open: () => open() }; };
 function fixture() {
@@ -24,13 +25,14 @@ function fixture() {
   function bewerkCollectie(typen, werk, opties) {
     assert.equal(opties.duurzaam, true);
     const doe = () => {
-      const w = Object.fromEntries(Object.keys(typen).map(k => [k, kopie(db.data[k] ?? (typen[k] === 'lijst' ? [] : typen[k] === 'teller' ? 0 : {}))]));
+      const w = Object.fromEntries(Object.keys(typen).map(k => [k, kopie(db.data[k] ?? (typen[k].endsWith('lijst') ? [] : typen[k] === 'teller' ? 0 : {}))]));
+      vast.bevries(typen, w);
       const bestaat = Object.fromEntries(Object.keys(typen).map(k => [k, Object.hasOwn(db.data, k)]));
       assert.equal(inCollectie, false, 'geen geneste collectietransactie');
       let r; inCollectie = true;
       try { r = werk(w, { bestaat }); } finally { inCollectie = false; }
       assert.equal(typeof r?.then, 'undefined', 'geen async werk binnen collectiecallback');
-      if (!r.error) Object.assign(db.data, w);
+      if (!r.error) Object.assign(db.data, vast.los(typen, w));
       return r;
     };
     return voorPoort ? voorPoort().then(doe) : doe();

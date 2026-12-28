@@ -15,6 +15,7 @@ const { serialiseerVoorOpslag } = require('./mutatietracker');
 const snelpad = require('./collectie-snelpad');
 const { onveranderd } = require('./collectie-snelpad-bewijs');
 const gekeurd = require('./collectie-gekeurd')();
+const vast = require('./collectie-vast');
 
 module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck, mutaties, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
@@ -73,19 +74,16 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       const leeg = Array.isArray(db.data[k]) ? [] : contract.leeg(k);
       const jsonVoor = rij ? uitStore(rij.val)
         : JSON.stringify(grafsteen ? leeg : (contract.getypeerd || db.data[k] == null ? contract.leeg(k) : db.data[k]));
+      if (rij && vast.begin({ contract, k, dataNu: db.data, laatsteJson, waarden, standen }, { gevonden, grafsteen, jsonVoor })) continue;
       // Typed: een lokale beginstand zonder KV-rij is nog niet duurzaam.
       // De merge neemt hem mee als delta die deze transactie moet vastleggen.
       const dbBasis = JSON.parse(jsonVoor);
       gekeurd.keur(contract, k, dbBasis, jsonVoor);
       if (contract.getypeerd && Object.hasOwn(db.data, k) && !doorval.has(k)) contract.controleer(k, db.data[k]);
       /* DE LEVENDE WAARDE WORDT EEN KEER GELEZEN, als tekst, en daarna alleen
-         nog als losse kopie gebruikt. De samenvoeging en de publicatiebasis
-         lazen hier db.data[k] zelf: dat is de trackerproxy, en zowel
-         JSON.stringify als merge3 vallen op een Proxy in het trage generieke
-         pad (30 ms op 380 kB, De Beproeving, 16 december 2026). De tekst is dezelfde die de
-         gewone save schrijft (mutatietracker.serialiseerVoorOpslag), dus de
-         uitkomst van de samenvoeging en de basis voor de publicatie blijven
-         letterlijk gelijk; alleen de weg ernaartoe is korter. De
+         nog als losse kopie gebruikt: op de trackerproxy zelf vallen
+         JSON.stringify en merge3 in het trage pad (30 ms op 380 kB). De tekst
+         is die van de gewone save (mutatietracker.serialiseerVoorOpslag). De
          contracttoets hierboven (bij een doorval die van het snelpad) blijft
          de levende waarde zelf keuren. */
       const liveJson = db.data[k] == null ? null
@@ -120,7 +118,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
         : JSON.parse(JSON.stringify((contract.isTeller?.(k) ? contract.tellerSamen(k, cacheBasis, liveMerge, dbBasis)
           : merge3(cacheBasis, liveMerge, dbBasis, melder(k), undefined, k))));
       contract.controleer(k, waarden[k]);
-      standen.push({ k, gevonden, grafsteen, jsonVoor,
+      standen.push({ k, gevonden, grafsteen, jsonVoor, vast: vast.verstevig(contract, k, waarden),
         publicatieBasisJson: liveJson == null ? JSON.stringify(liveVoor) : liveJson, versieNa: null });
     }
     const stand = contract.vergelijk?.toets(waarden);
@@ -131,9 +129,9 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
     contract.controleerMap(waarden);
     contract.vergelijk?.uit(waarden, standen);
     for (const s of standen) {
-      s.jsonNa = JSON.stringify(waarden[s.k]);
+      if (!vast.sluit(contract, s, waarden[s.k])) s.jsonNa = JSON.stringify(waarden[s.k]);
       gekeurd.onthoud(contract, s.k, s.jsonNa);
-      s.waardeNa = contract.getypeerd && s.jsonNa !== s.publicatieBasisJson ? JSON.parse(s.jsonNa) : waarden[s.k];
+      s.waardeNa = s.vastNa ? null : contract.getypeerd && s.jsonNa !== s.publicatieBasisJson ? JSON.parse(s.jsonNa) : waarden[s.k];
       if (s.jsonNa !== s.jsonVoor || contract.vergelijk) {
         bump.run(); s.versieNa = huidig.get().v;
         up.run(s.k, naarStore(s.jsonNa), s.versieNa);
@@ -166,7 +164,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       continue;
     }
     publiceerCollectie({ dataNu: db.data, sleutel: s.k, basisJson: s.publicatieBasisJson,
-      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson,
+      commitWaarde: s.waardeNa, uitLive: publiceerCollectie.uitLive(db.data, s), commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson,
       combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
     voorcheck.vergeet(s.k);
   }

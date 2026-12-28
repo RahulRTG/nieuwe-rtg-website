@@ -43,6 +43,36 @@ try {
   await a.schema();
   assert.equal((await a.pool.query('SELECT key FROM kv')).rows.length, 0);
 
+  await t.test('een vaste collectie geeft op twee instanties dezelfde rijen en levende stand als het gewone type', async () => {
+    const vast = { vRegels: 'vastelijst', vKaart: 'vastekaart' }, los = { gRegels: 'lijst', gKaart: 'kaart' };
+    const r = i => ({ id: 'r' + i, n: i, diep: [i, null, { t: 'é"' + i }] });
+    const live = [{}, {}], pgs = [a, b];
+    const gelijk = (x, y, wat) => assert.equal(JSON.stringify(x), JSON.stringify(y), wat);
+    for (let i = 0; i < 40; i++) {
+      const wie = i % 5 === 4 ? 1 : 0, pg = pgs[wie], d = live[wie];
+      const stap = (l, k) => {
+        if (i % 4 === 3 && l.length) l[0] = { ...kopie(l[0]), n: -i }; else l.unshift(r(i));
+        k['k' + (i % 7)] = r(i); if (i % 6 === 5) delete k['k' + (i % 3)];
+        return l.length;
+      };
+      if (i % 9 === 8 && d.vRegels) for (const v of ['vRegels', 'gRegels']) d[v][0].lokaal = i;
+      const p = [pg.bewerkCollectie(vast, d, w => stap(w.vRegels, w.vKaart), null, { duurzaam: true }),
+        pg.bewerkCollectie(los, d, w => stap(w.gRegels, w.gKaart), null, { duurzaam: true })];
+      const [x, y] = await Promise.all(p);
+      assert.equal(x, y);
+      gelijk(await lees('vRegels'), await lees('gRegels'), 'rij ' + i); gelijk(await lees('vKaart'), await lees('gKaart'), 'kaart ' + i);
+      gelijk(d.vRegels, d.gRegels, 'live ' + i); gelijk(d.vKaart, d.gKaart, 'livekaart ' + i);
+    }
+    // Lokaal werk terwijl de database bezig is, blijft staan: de publicatie kijkt opnieuw.
+    const d = live[0], bezig = a.bewerkCollectie(vast, d, w => { w.vRegels.unshift(r(900)); }, null, { duurzaam: true });
+    d.vRegels.push(r(901)); await bezig;
+    assert.deepEqual([d.vRegels.some(x => x.id === 'r900'), d.vRegels.some(x => x.id === 'r901')], [true, true]);
+    const voor = await ruw(Object.keys(vast));
+    await assert.rejects(a.bewerkCollectie(vast, d, w => { w.vRegels[1].n = 5; }, null, { duurzaam: true }), TypeError);
+    assert.deepEqual(await ruw(Object.keys(vast)), voor);
+    d.vRegels[0].n = 1; // de levende stand is nooit bevroren
+  });
+
   await t.test('duurzame optie overschrijft async sessiebeleid en herbevestigt bestaande ontvangsten', async () => {
     const connect = a.pool.connect.bind(a.pool), data = {}, type = { duurzaamProef: 'kaart' };
     let instellingen = [];

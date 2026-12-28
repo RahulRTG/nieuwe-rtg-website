@@ -3,6 +3,7 @@
    KV-naam en geen herstel van corrupte of verwijderde ontvangsten als leeg. */
 'use strict';
 const { isProxy } = require('node:util').types;
+const { isGekeurd } = require('./collectie-vast');
 const { fout, kaart, VERBODEN, kopie, maakVergelijk } = require('./collectie-vergelijk');
 
 module.exports = function collectieContract(invoer, werk, opties) {
@@ -17,17 +18,19 @@ module.exports = function collectieContract(invoer, werk, opties) {
       controleer: () => {}, verwijderd: () => {}, controleerMap: () => {} };
   }
   if ((vergelijking && isProxy(invoer)) || !kaart(invoer)) throw fout('COLLECTIE_CONTRACT', 'Een collectiecontract vereist een eigen map van typen.');
-  const typen = Object.create(null), sleutels = Reflect.ownKeys(invoer);
+  const vast = new Set(), typen = Object.create(null), sleutels = Reflect.ownKeys(invoer);
   if (!sleutels.length) throw fout('COLLECTIE_CONTRACT', 'Een collectiecontract mag niet leeg zijn.');
   for (const k of sleutels) {
     const d = Object.getOwnPropertyDescriptor(invoer, k);
     if (typeof k !== 'string' || !/^[A-Za-z_$][A-Za-z0-9_$-]{0,119}$/.test(k) ||
         (Object.hasOwn(Object.prototype, k) || k === 'prototype') || !d.enumerable ||
-        !Object.hasOwn(d, 'value') || !['lijst', 'kaart', 'teller'].includes(d.value))
+        !Object.hasOwn(d, 'value') || !['lijst', 'kaart', 'teller', 'vastelijst', 'vastekaart'].includes(d.value))
       throw fout('COLLECTIE_CONTRACT', 'Ongeldige collectienaam of type; gebruik lijst, kaart of teller.');
-    typen[k] = d.value;
+    typen[k] = d.value.replace('vaste', '');
+    if (typen[k] !== d.value) vast.add(k);
   }
   sleutels.sort();
+  if (vast.size && vergelijking) throw fout('COLLECTIE_VERGELIJK_CONTRACT', 'Een vaste collectie kent geen fysieke vergelijking.');
   /* `vlag.vreemd`: een geneste Proxy, of een prototype dat JSON.parse niet
      geeft (ook rawJSON: prototype null). Het oordeel verandert niet. */
   function controleer(k, waarde, vlag) {
@@ -45,6 +48,7 @@ module.exports = function collectieContract(invoer, werk, opties) {
     function json(x) {
       if (x === null || ['string', 'boolean'].includes(typeof x)) return;
       if (typeof x === 'number' && Number.isFinite(x)) return;
+      if (vast.size && isGekeurd(x)) return; // diep bevroren en al gekeurd (./collectie-vast.js)
       const lijst = Array.isArray(x);
       if ((!lijst && !kaart(x)) || gezien.has(x))
         throw fout('COLLECTIE_TYPE', 'De collectie ' + k + ' bevat niet-opslagbare inhoud.');
@@ -72,7 +76,7 @@ module.exports = function collectieContract(invoer, werk, opties) {
   }
   const vergelijk = vergelijking && maakVergelijk(vergelijking, typen, sleutels);
   return { getypeerd: true, sleutels, vergelijk,
-    invoer: Object.freeze({ ...typen }), opties: vergelijking,
+    invoer: Object.freeze({ ...invoer }), isVast: k => vast.has(k), soort: k => typen[k], opties: vergelijking,
     context: (paren, stand) => Object.freeze({ bestaat: Object.freeze(Object.fromEntries(paren)),
       ...(vergelijk ? { vergelijking: stand } : {}) }),
     leeg: k => typen[k] === 'lijst' ? [] : typen[k] === 'teller' ? 0 : {}, controleer,

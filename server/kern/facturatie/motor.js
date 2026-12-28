@@ -3,6 +3,7 @@
    van de zaak), regels verwerken en het tweezijdige boeken (op code of
    codenaam). Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/facturatie.js. */
+'use strict';
 const tijdzone = require('../tijdzone');
 
 module.exports = (ctx) => {

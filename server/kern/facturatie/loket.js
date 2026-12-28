@@ -2,6 +2,7 @@
    lijsten per zaak en per lid, de inzagecheck, de pdf en de AI-opdrachten
    in gewone taal. boek komt via de context binnen
    nadat kern/facturatie.js de motor heeft gemount. */
+'use strict';
 const PLAN = require('./plan');
 const { factuurstand } = require('./stand');
 const { zin } = require('../fiscaal/zekerheid');

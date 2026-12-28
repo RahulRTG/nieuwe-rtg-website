@@ -22,7 +22,7 @@ window.SPart.vragenbank = function () {
       '<div class="rij h-mt50"><button class="knop p" id="vbBewaar" type="button">Bewaar de vraag</button>' +
       '<button class="knop" id="vbLeeg" type="button">Maak leeg</button></div>' +
       '<div class="kop h-mt50">Vragen uit een ander systeem</div>' +
-      '<label class="ds-schoolveld">Toetsvragen als QTI of Moodle XML<input class="veld" type="file" id="vbBestand" accept=".zip,.imscc,.xml"></label><div id="vbUit" role="status"></div>' +
+      '<label class="ds-schoolveld">Vragen als QTI of Moodle XML<input class="veld" type="file" id="vbBestand" accept=".zip,.imscc,.xml"></label><div id="vbUit" role="status"></div>' +
       '<div class="kop h-mt50">In de vragenbank</div><div id="vbLijst"></div>';
     q('vbBewaar').addEventListener('click', bewaar);
     q('vbLeeg').addEventListener('click', leeg);

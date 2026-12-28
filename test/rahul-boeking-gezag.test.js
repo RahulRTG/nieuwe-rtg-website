@@ -10,7 +10,7 @@ function fixture(gegevens = false) {
     tijd: '09:00', personen: 1, oms: 'Proefticket', at: new Date().toISOString() } };
   const betaald = [], gekocht = []; let gegevensKlaar = !gegevens;
   const ctx = { db: { data: {} }, save() {}, schoon: String, nu: () => new Date().toISOString(),
-    van: () => profiel, teSnel: () => false, eur: c => String(c / 100),
+    van: () => profiel, kijk: () => profiel, teSnel: () => false, eur: c => String(c / 100),
     wieBen: () => 'Rahul', standVan: () => [], fluisterSeintjes: () => [], topFocus: () => [],
     acties: {
       koopTicket(sess, body) { gekocht.push({ sess, body }); return { ticket: { ref: 'T-1', price: 25, code: 'fixture' } }; },

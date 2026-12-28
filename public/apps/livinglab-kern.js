@@ -38,7 +38,7 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
       body: JSON.stringify(body || {})
-    }).then(function (r) {
+    }).catch(function () { throw new Error('Geen verbinding. De uitkomst is niet bevestigd. Controleer uw gegevens voordat u opnieuw probeert.'); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
         if (!r.ok) { if (r.status === 401) uitgelogd(); throw new Error(d.error || 'Er ging iets mis.'); }
         return d;
@@ -46,7 +46,7 @@
     });
   }
 
-  var meld = function (t) { if (window.RTGWauw && RTGWauw.melding) RTGWauw.melding(t); else alert(t); };
+  var meld = function (t) { document.getElementById('labMelding').textContent = t; };
 
   /* ---------- de onderzoeksroute ----------
      De tien stappen als pad. `stap` is waar de studie nu staat; alles ervoor is

@@ -1917,3 +1917,41 @@ EAP-, Trust Anchor- en productiebeperkingen blijven open. Logs:
 `.review/gezelschap-eindproef.log`; beelden: `.review/gezelschap-beelden/`.
 
 Build en volledige repositorycontrole (78 regels) geslaagd. DS-ratel aangescherpt naar 195 schermen. De 912 verlopen APPWERKT-bewijzen blijven open. Logs: `.review/gezelschap-build.log` en `.review/gezelschap-check.log`. Geen productiepublicatie.
+
+### Living Lab en Labpas — onderzoek en deelname
+
+`/apps/livinglab.html` en `/apps/labpas.html` gebruiken de centrale
+`labwerk.css`-component en één DS-root. De lokale stijlblokken en paletscripts
+zijn verwijderd. De bestaande onderzoekscontroller, accountdeur, deelmenu en
+dossierbediening blijven eigenaar. Het bewonersscherm benoemt nu de vereiste
+accountdeur in plaats van ten onrechte accountloze toegang te beloven.
+
+Edge bereidt een onderzoek of buurtvraag voor en opent onderzoeken,
+Observatorium of labpas. De juiste bestaande sectie opent met toetsenbordfocus;
+Edge maakt geen studie of bijdrage aan. Status blijft leesbaar, netwerkuitval
+wordt als onbevestigde uitkomst benoemd en een geweigerde dossierstap toont de
+reden in het open dossier. De onderzoeksroute gebruikt fijne kleuraccenten en
+loopt op mobiel over meerdere regels.
+
+De gerichte reeks omvat 30 controles: twee bestaande browserketens (waaronder
+de volledige onderzoekscyclus), een nieuwe DS-browserketen voor beide routes,
+plus domein-, toegangs- en terugtrekproeven. De DS-proef meet 390/820/1440 px,
+drie thema's, RTL, 200% tekst, één Edge, voorbereiding zonder mutatie, echte
+studie- en buurtvraagopslag met teruglezing, een geweigerde hypothese en
+verbindingsverlies bij het openen van een labpas. Mobiele beelden zijn visueel
+bekeken. Logs: `.review/labwerk-eindproef.log`; beelden:
+`.review/labwerk-beelden/`.
+
+Dit kwalificeert niet alle instrumenten, publicatievarianten of de volledige
+onderzoeksomgeving. Stand: **197/332 HTML-schermen**, 135 resterend. De bestaande
+EAP-, Trust Anchor- en productiekwalificatiepunten blijven open.
+
+De dynamische deelnemers-, ethiek-, bewijs-, apparatuur- en herstelblokken
+gebruiken nu eveneens de centrale tussenruimte. De laatste herhaling op deze
+bronversie slaagt: 30/30 controles, zonder skips
+(`.review/labwerk-afgerond.log`). De volledige foutreden in het dossier is
+ook op zichtbare positie gecontroleerd.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
+`.review/labwerk-build-final.log` en `.review/labwerk-check-final.log`.
+De 912 verlopen APPWERKT-bewijzen blijven open. Geen productiepublicatie.

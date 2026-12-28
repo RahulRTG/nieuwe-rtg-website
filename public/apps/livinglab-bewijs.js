@@ -38,17 +38,17 @@
               '<button class="knop stil s-1emfcyx" data-bnzet type="button">Nagetrokken</button>') +
           '</div>';
       }).join('') : '<div class="leeg">Nog geen bronnen. Een bron die niemand heeft nagetrokken, draagt hier geen conclusie.</div>') +
-      '<div class="rij h-mt35">' +
+      '<div class="rij ds-labruimte">' +
         '<input class="veld" data-brtitel placeholder="Bron: titel" maxlength="200">' +
         '<input class="veld s-jv5hwd" data-brherkomst placeholder="Herkomst" maxlength="200">' +
         '<button class="knop stil" data-brzet type="button">Voeg bron toe</button></div>' +
 
-      '<div class="sec h-mt90">Datasets</div>' +
+      '<div class="sec ds-labruimte">Datasets</div>' +
       (ds.length ? ds.map(function (d) {
         return '<div class="log"><b>' + esc(d.naam) + '</b> &middot; ' + d.rijen + ' rijen' +
           (d.herkomst ? ' &middot; ' + esc(d.herkomst) : '') + '</div>';
       }).join('') : '<div class="leeg">Nog geen datasets.</div>') +
-      '<div class="rij h-mt35">' +
+      '<div class="rij ds-labruimte">' +
         '<input class="veld" data-dsnaam placeholder="Dataset: naam" maxlength="120">' +
         '<input class="veld s-1v3cm68" data-dsrijen type="number" min="0" placeholder="rijen">' +
         '<button class="knop stil" data-dszet type="button">Voeg dataset toe</button></div></div>';
@@ -83,7 +83,7 @@
           ((c.bewijs || []).length
             ? '<br>' + c.bewijs.map(function (w) { return esc(w.soort) + (w.notitie ? ' (' + esc(w.notitie) + ')' : ''); }).join(', ')
             : '') +
-          '<div class="rij h-mt30">' +
+          '<div class="rij ds-labruimte">' +
             '<select class="veld s-ohjkjq" data-bsoort aria-label="Bewijs kiezen">' +
               '<option value="">-- kies een drager uit dit dossier --</option>' + opties() +
               '<option value="interview:">interview (beschrijf hieronder)</option>' +
@@ -92,7 +92,7 @@
             '</select>' +
             '<input class="veld s-ohjkjq" data-bvrij placeholder="omschrijving (bij de laatste drie)">' +
             '<button class="knop stil s-1q9bgge" data-bkoppel type="button">Hang eronder</button></div>' +
-          '<div class="rij h-mt30">' +
+          '<div class="rij ds-labruimte">' +
             '<select class="veld s-ohjkjq" data-ggraad aria-label="Bewijsgraad">' +
               KADER.bewijs.map(function (b) {
                 return '<option value="' + esc(b.graad) + '">' + esc(b.naam) + '</option>';

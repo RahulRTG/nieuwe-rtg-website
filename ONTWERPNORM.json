@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 120,
+    "schermenMetStijlblok": 118,
     "important": 7409
   },
   "uitzonderingen": [],
@@ -1146,12 +1146,6 @@
       "important": 0,
       "hex": 6
     },
-    "public/apps/labpas.html": {
-      "blokken": 2,
-      "bytes": 4413,
-      "important": 0,
-      "hex": 6
-    },
     "public/apps/leven.html": {
       "blokken": 1,
       "bytes": 1174,
@@ -1175,12 +1169,6 @@
       "bytes": 7681,
       "important": 0,
       "hex": 4
-    },
-    "public/apps/livinglab.html": {
-      "blokken": 2,
-      "bytes": 6595,
-      "important": 0,
-      "hex": 7
     },
     "public/apps/magnaat-kantoor.html": {
       "blokken": 1,

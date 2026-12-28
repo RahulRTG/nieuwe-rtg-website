@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-27T20:06:44.713Z",
-   "commit": "a68e31e03c",
+   "op": "2026-12-28T01:26:16.584Z",
+   "commit": "82c1f0cfd9",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -317,6 +317,7 @@
      "server/db/keuze.js",
      "server/db/ledengids-zoek.js",
      "server/db/ledengids.js",
+     "server/db/legebak.js",
      "server/db/leveranciers-projectie.js",
      "server/db/merge.js",
      "server/db/mutatietracker-slag.js",
@@ -6749,13 +6750,13 @@
      "git log -1 --format=%cI",
      "node scripts/routekaart.js --json"
     ],
-    "nodeHoofdversie": 22
+    "nodeHoofdversie": 26
    }
   },
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "0917271057507857",
+  "ROUTEBRON.json": "1f4149bf91d7925d",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -67694,7 +67695,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 128,
+    "regel": 130,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -67785,7 +67786,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/kassa/modus.js",
-    "regel": 95,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T20:04:52.839Z",
-    "commit": "a68e31e03c",
+    "op": "2026-12-28T01:24:45.993Z",
+    "commit": "82c1f0cfd9",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 12,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.23.5"
+    "node": "v26.15.1"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",

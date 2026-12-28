@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T12:51:48.446Z",
-    "commit": "b34a2ae65",
+    "op": "2026-12-28T19:31:15.168Z",
+    "commit": "a48732494",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -20,6 +20,9 @@
         ".ontwerp/foundationos/Main.dc.html",
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
+        ".release/afbouw-afloop.json",
+        ".release/afbouw-slot/eigenaar.json",
+        ".release/beproeving-ci-paar.json",
         ".release/pr-voorbereiding/bron-rapport.json",
         ".release/pr-voorbereiding/rapport.json",
         ".release/unit-test-fouten.json",
@@ -3057,6 +3060,7 @@
         "scripts/lib/fijnafstemming/poort.js",
         "scripts/lib/fijnafstemming/systeem.js",
         "scripts/lib/fijnafstemming/voorraad.js",
+        "scripts/lib/fijnmeter.js",
         "scripts/lib/foutindeling.js",
         "scripts/lib/geenlek.js",
         "scripts/lib/gegevensisolatie-oordeel.js",
@@ -3114,6 +3118,8 @@
         "scripts/lib/loop-fabric-source-flow-policy.js",
         "scripts/lib/lusmonsters.js",
         "scripts/lib/lusvorm.js",
+        "scripts/lib/machinepaar-meten.js",
+        "scripts/lib/machinepaar.js",
         "scripts/lib/magnaatgeldkaart.js",
         "scripts/lib/magnaatgrondwet.js",
         "scripts/lib/meetbron.js",
@@ -3661,6 +3667,7 @@
         "server/accounts/herstel.js",
         "server/accounts/herstelkanalen.js",
         "server/accounts/index.js",
+        "server/accounts/intrekblik.js",
         "server/accounts/intrekking-opslag.js",
         "server/accounts/intreklijst.js",
         "server/accounts/kluis.js",
@@ -3942,6 +3949,8 @@
         "server/db/collectie-snelpad-bewijs.js",
         "server/db/collectie-snelpad.js",
         "server/db/collectie-sqlite.js",
+        "server/db/collectie-stand.js",
+        "server/db/collectie-vast.js",
         "server/db/collectie-vergelijk.js",
         "server/db/deelnemers.js",
         "server/db/duurzaam.js",
@@ -8328,6 +8337,7 @@
         "server/pg/spoorketen.js",
         "server/pg/sync.js",
         "server/pg/verzoekbijzonder.js",
+        "server/pg/verzoekdirectpay.js",
         "server/pg/verzoekinlog.js",
         "server/pg/verzoeklezingen.js",
         "server/pg/verzoekmerge-wissing.js",
@@ -11077,6 +11087,7 @@
         "test/lib/tls-doos.js",
         "test/lib/tls-kind.js",
         "test/lib/tls-overkant.js",
+        "test/lib/vaste-poort.js",
         "test/lib/volscherm-browser.js",
         "test/lib/wachtbank.js",
         "test/lib/webblok-fixture.js",
@@ -13667,10 +13678,16 @@
           "pad": ".release"
         },
         {
+          "pad": ".release/afbouw-slot"
+        },
+        {
           "pad": ".release/pr-voorbereiding"
         },
         {
           "pad": ".release/pr-voorbereiding/24af1656-61ff-45fb-8d81-e50d30199d58"
+        },
+        {
+          "pad": ".release/pr-voorbereiding/47a4ab89-a870-425e-8b11-17817cc4727d"
         },
         {
           "pad": "artifacts"
@@ -13749,6 +13766,12 @@
         },
         {
           "pad": "motor/src"
+        },
+        {
+          "pad": "motor/target"
+        },
+        {
+          "pad": "motor/target/release"
         },
         {
           "pad": "motor/tests"
@@ -15381,9 +15404,9 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 868,
+        "plekken": 872,
         "domeinen": 298,
-        "alsVeld": 45,
+        "alsVeld": 46,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -15396,7 +15419,7 @@
       },
       {
         "naam": "signaal",
-        "plekken": 682,
+        "plekken": 683,
         "domeinen": 262,
         "alsVeld": 54,
         "vrij": false,

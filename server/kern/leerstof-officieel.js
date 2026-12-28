@@ -10,7 +10,7 @@
       wettelijke status. Die staat er apart bij, met de pagina waar hij vandaan
       komt; is er niets nagekeken, dan staat hij op null en nooit op "geldend".
    3. EEN KOPPELING IS EEN VOORSTEL tot een vakspecialist hem naast de bron heeft
-      gelegd. Tot dan mag niemand hieruit lezen dat een school aan de wet voldoet.
+      gelegd (./leerstof-nakijk.js, via `nakijkStand`). Tot dan mag niemand hieruit lezen dat een school aan de wet voldoet.
    4. EEN UITGAVE WORDT NOOIT AANGEPAST. Een nieuwe publicatie is een nieuwe
       uitgave ernaast; een cijfer van vorig jaar blijft wijzen naar de eisen
       waartegen het is gegeven. De nieuwste staat achteraan. */
@@ -57,11 +57,13 @@ const rtgDoelen = (eis) => KOPPELING.doelen[eis.id] || null; // null: nog nieman
    gebruiken, en RTG weet niet welke scholen dat zijn. Daarom staat de nieuwste
    voorop en de oudere er met naam bij in `ook`; kiezen zou gokken zijn. Gaat een
    toets over twee vakken, dan staat het tweede vak daar ook. */
-function eisGrondslag(doelIds) {
+function eisGrondslag(doelIds, nakijkStand) {
   const raak = UITGAVEN.slice().reverse().map(u => ({ uitgave: u.id,
-    eisen: u.eisen.filter(e => (rtgDoelen(e) || []).some(d => doelIds.includes(d))).map(e => e.code) })).filter(x => x.eisen.length);
+    treffers: u.eisen.filter(e => (rtgDoelen(e) || []).some(d => doelIds.includes(d))) })).filter(x => x.treffers.length);
   if (!raak.length) return null;
-  return Object.assign({}, raak[0], { koppeling: KOPPELING.stand }, raak.length > 1 ? { ook: raak.slice(1) } : {});
+  const nagekeken = !!nakijkStand && raak.every(x => x.treffers.every(e => nakijkStand('eis:' + e.id).stand === 'akkoord'));
+  const uit = raak.map(x => ({ uitgave: x.uitgave, eisen: x.treffers.map(e => e.code) }));
+  return Object.assign({}, uit[0], { koppeling: nagekeken ? 'nagekeken' : KOPPELING.stand }, uit.length > 1 ? { ook: uit.slice(1) } : {});
 }
 
 /* Wat verandert er tussen twee uitgaven? Op identiteit en niet op nummer: een

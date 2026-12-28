@@ -709,7 +709,8 @@
       "rtfos"
     ],
     "leerstof": [
-      "leerMateriaal"
+      "leerMateriaal",
+      "leerstofNakijk"
     ],
     "leren": [
       "leren"

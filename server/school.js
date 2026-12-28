@@ -25,7 +25,7 @@ module.exports = (ctx) => {
        foundation.js): bij het opstarten bestaat die kern nog niet. Ze stonden
        hier niet, en dus ook niet in sctx hieronder -- waardoor school/bewijs.js
        altijd 503 gaf en een becijferde toets nooit in het leerpaspoort landde. */
-    onderwijs, leerstof, rtfHandle, merkVoor } = ctx;
+    onderwijs, leerstof, nakijkStand, rtfHandle, merkVoor } = ctx;
 
   function K() {
     const f = F();
@@ -72,7 +72,7 @@ module.exports = (ctx) => {
        bij het opstarten bestaat die kern nog niet. Zonder deze drie gaf
        /school/bewijs/leerling altijd 503 en landde een becijferde toets nooit
        in het leerpaspoort. */
-    onderwijs, leerstof, rtfHandle, merkVoor };
+    onderwijs, leerstof, nakijkStand, rtfHandle, merkVoor };
   Object.assign(sctx, require('./school/beheer')(sctx));
   Object.assign(sctx, require('./school/klas')(sctx));
   require('./school/directie')(sctx); // golf 3: de directie-cockpit op kantoren-niveau

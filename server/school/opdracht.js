@@ -86,7 +86,7 @@ module.exports = (sctx) => {
     const o = { id: rid(5), titel, uitleg: schoon(req.body.uitleg, 4000), vak: schoon(req.body.vak, 40) || (doel ? DOELEN[doel].vak : ''),
       doel: doel || null, deadline: deadline || null, weging: Math.min(10, Math.max(1, Number(req.body.weging) || 1)),
       anoniem: req.body.anoniem === true, rubric: r.rubric, groepen, uitstel: {}, werk: {}, peer: null, status: 'open', at: nu(),
-      grondslag: doel ? eisGrondslag([doel]) : null }; // tegen welke officiele uitgave; verandert daarna niet meer
+      grondslag: doel ? eisGrondslag([doel], sctx.nakijkStand) : null }; // tegen welke officiele uitgave; verandert daarna niet meer
     lijst.unshift(o);
     save();
     res.json({ ok: true, opdracht: { id: o.id, titel: o.titel, deadline: o.deadline, rubric: o.rubric } });

@@ -50,6 +50,11 @@ Object.assign(kern, { postdatum: require('../kern/postdatum')({ db, save, rtmail
 // De RTF-gezinsagenda leest en schrijft via dezelfde motor (sleutel
 // gezin:<code>); bij het binden gaan de oude gezinspunten een keer over.
 kern.rtf.setAgenda(kern.agenda);
+/* Vakspecialisten kijken de leerstof van RTG School na met datzelfde vakbewijs
+   (kern/leerstof-nakijk.js). De school leest de uitslag via de late brug. */
+kern.leerstofNakijk = require('../kern/leerstof-nakijk')({ opslag: require('../foundation/opslag')({ db }), save, schoon: hulp.schoon,
+  persoonseis: kern.persoonseis, sleutelLid: kern.sleutelLid, nu: () => require('../lib/klok').datum().toISOString() });
+kern.rtf.setNakijk(kern.leerstofNakijk);
 require('./kern-geldbeleid')(kern, hulp);
 /* De levenslijn (kern/levenslijn/): EEN lijn door een leven in plaats van vijf
    leeftijdshokjes (LEVEN.md par. 1.1). Hoort bij deze motorlaag om dezelfde

@@ -48,7 +48,7 @@ module.exports = (sctx) => {
          van de leerling, en juist daar hoort een proefwerk te wegen. */
       datum: schoon(req.body.datum, 10) || null,
       ...vw.lees(req.body), // tijdslimiet (of geen) en het aantal pogingen
-      grondslag: eisGrondslag(doelen), // tegen welke officiele uitgave; verandert daarna niet meer
+      grondslag: eisGrondslag(doelen, sctx.nakijkStand), // tegen welke officiele uitgave; verandert daarna niet meer
       status: 'open', werk: {}, at: nu() };
     toetsenVan(k).unshift(t); k.toetsen = k.toetsen.slice(0, 200);
     save();

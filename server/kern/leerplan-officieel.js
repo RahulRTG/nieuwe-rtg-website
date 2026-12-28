@@ -13,16 +13,19 @@ const { KOPPELING, juridischVan, uitgavenVoor, rtgDoelen, voorSchool, verschil }
 
 /* Wat alleen een mens kan vaststellen. Het staat in elk antwoord, zodat een
    lijst zonder gaten niet als een goedkeuring leest. */
-const NIET_VASTGESTELD = ['of de koppeling tussen eis en leerdoel klopt (nog door geen vakspecialist bekeken)',
-  'of een toets de eis inhoudelijk goed meet', 'of het lesmateriaal vakinhoudelijk juist en actueel is',
+const NIET_BEKEKEN = 'of de koppeling tussen eis en leerdoel klopt (nog niet overal door een vakspecialist bekeken)';
+const NIET_VASTGESTELD = ['of een toets de eis inhoudelijk goed meet', 'of het lesmateriaal vakinhoudelijk juist en actueel is',
   'of leerlingen het beheersen', 'of de school aan de wet voldoet'];
 
 /* `klassen` is een klas of de hele school; `dag` bepaalt of een gebruiksrecht
    nog loopt. Een klas hoeft alleen te geven wat in haar eigen jaar hoort. */
 const VAKKEN = ['taal', 'rekenen'];
 /* `keuze` is het vak en eventueel welke uitgave: een school die nog niet over is
-   naar de reeks van 2026 kijkt naar de oude. Onbekend valt terug op de nieuwste. */
-function officieel(klassen, dag, uitgave, keuze) {
+   naar de reeks van 2026 kijkt naar de oude. Onbekend valt terug op de nieuwste.
+   `nakijkStand` geeft het oordeel van vakspecialisten. Een afgekeurde koppeling is
+   nooit "aangeboden", en een afgekeurde les van RTG telt niet als les. */
+const OPEN = () => ({ stand: 'open', op: null, redenen: [] });
+function officieel(klassen, dag, uitgave, keuze, nakijkStand = OPEN) {
   const wil = keuze || {}, reeks = uitgavenVoor('po', VAKKEN.includes(wil.vak) ? wil.vak : 'rekenen');
   const u = uitgave || reeks.find(x => x.id === wil.uitgave) || reeks.at(-1);
   const jaren = new Set(klassen.flatMap(k => jaarlijst(k.fase) || []));
@@ -38,25 +41,27 @@ function officieel(klassen, dag, uitgave, keuze) {
   const eisen = u.eisen.map(e => {
     const alle = rtgDoelen(e), hier = (alle || []).filter(d => jaren.has(d));
     const doelen = hier.map(id => {
-      const t = bij(id), mist = [];
+      const t = Object.assign({}, bij(id)), mist = [], nagekeken = nakijkStand('doel:' + id);
+      if (nagekeken.stand === 'afgekeurd') t.rtg = 0;
       if (!(t.rtg + t.docent + t.extern)) mist.push('les');
       if (!oefenbaar(DOELEN[id])) { if (!t.opdracht) mist.push('opdracht'); } else {
         if (!t.opdracht) mist.push('oefening');
         if (!t.toets) mist.push('toets');
       }
-      return { id, naam: DOELEN[id].naam, metOpdracht: !oefenbaar(DOELEN[id]), materiaal: { rtg: t.rtg, docent: t.docent, extern: t.extern }, mist };
+      return { id, naam: DOELEN[id].naam, metOpdracht: !oefenbaar(DOELEN[id]), materiaal: { rtg: t.rtg, docent: t.docent, extern: t.extern }, nagekeken, mist };
     });
+    const nagekeken = nakijkStand('eis:' + e.id);
     const mist = (x) => doelen.some(d => d.mist.includes(x));
     const stand = !alle ? 'niet-bekeken' : voorSchool(e) ? 'voor-school' : !alle.length ? 'geen-leerdoel' : !hier.length ? 'ander-jaar'
-      : mist('les') ? 'les-ontbreekt' : mist('toets') ? 'toets-ontbreekt'
+      : nagekeken.stand === 'afgekeurd' ? 'koppeling-afgekeurd' : mist('les') ? 'les-ontbreekt' : mist('toets') ? 'toets-ontbreekt'
       : mist('opdracht') ? 'opdracht-ontbreekt' : mist('oefening') ? 'oefening-ontbreekt' : 'aangeboden';
-    return { id: e.id, code: e.code, kort: e.kort, tekst: e.tekst, gaatOm: e.gaatOm || [], domein: e.domein, stand, doelen };
+    return { id: e.id, code: e.code, kort: e.kort, tekst: e.tekst, gaatOm: e.gaatOm || [], domein: e.domein, stand, nagekeken, doelen };
   });
-  const telling = {};
+  const telling = {}, akkoord = eisen.filter(e => e.nagekeken.stand === 'akkoord').length, alles = akkoord === eisen.length;
   for (const e of eisen) telling[e.stand] = (telling[e.stand] || 0) + 1;
   return { vak: u.vak, vakken: VAKKEN, uitgaven: reeks.map(x => ({ id: x.id, jaar: String(juridischVan(x).sinds || '').slice(0, 4) })), uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
-    juridisch: juridischVan(u), koppeling: { stand: KOPPELING.stand, door: KOPPELING.door, op: KOPPELING.op },
-    telling, eisen, vervallen, nietVastgesteld: NIET_VASTGESTELD };
+    juridisch: juridischVan(u), koppeling: { stand: alles ? 'nagekeken' : KOPPELING.stand, door: alles ? 'vakspecialisten' : KOPPELING.door, op: KOPPELING.op, akkoord, van: eisen.length },
+    telling, eisen, vervallen, nietVastgesteld: (alles ? [] : [NIET_BEKEKEN]).concat(NIET_VASTGESTELD) };
 }
 
 /* Een nieuwe uitgave: welke activiteiten moet een mens nakijken? Een nieuwe eis

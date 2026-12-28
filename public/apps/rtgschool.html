@@ -176,6 +176,14 @@ body.rtg-stijl .sec.school-leer-anders{margin:0;}
     <div class="chat" id="bijlesLog"><div class="leeg">Rahul kent je niveau uit je leerpaspoort en legt uit op jouw tempo. Stel je vraag.</div></div>
     <div class="rij h-mt50"><input class="veld" id="bijlesIn" placeholder="Bijv. leg breuken nog eens uit" maxlength="600"><button class="knop" id="bijlesStuur" type="button">Vraag</button></div>
   </div>
+
+  <div class="deel" id="deelNakijken">Voor vakspecialisten</div>
+  <div class="kaart">
+    <div class="sec">Leerstof nakijken</div>
+    <p class="leeg">Bent u reken- of taalspecialist voor het basisonderwijs? Dan kunt u onze lessen en de koppeling met de kerndoelen goed- of afkeuren.</p>
+    <div class="rij"><button class="knop stil" id="nakijkKnop" type="button" aria-expanded="false" aria-controls="nakijkBlok">Open het nakijkscherm</button></div>
+    <div id="nakijkBlok" hidden></div>
+  </div>
 </main>
 <div class="melding" id="melding" role="status"></div>
 <script>
@@ -200,6 +208,8 @@ else { window.addEventListener('load', () => window.RTGSchool && RTGSchool.start
 <script src="/apps/rtgschool/leer.js"></script>
 <script src="/apps/rtgschool/examen.js"></script>
 <script src="/apps/rtgschool/bijles.js"></script>
+<script src="/apps/rtgschool/nakijk-beeld.js"></script>
+<script src="/apps/rtgschool/nakijken.js"></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/bediening.js" defer></script>

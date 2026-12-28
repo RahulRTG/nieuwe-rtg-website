@@ -61,6 +61,7 @@ module.exports = function hangDwarseRoutersOp(grens) {
   require('../routes/loop-fabric')(grens('loop-fabric'));
   require('../routes/onderwijs')(grens('onderwijs'));
   require('../routes/leerstof')(grens('leerstof'));
+  require('../routes/leerstof-nakijk')(grens('leerstof'));
   require('../routes/bijles')(grens('bijles'));
   require('../routes/facturatie')(grens('facturatie'));
   /* RTG Kostprijs (kern/kosten/): wat kost elke gebruiker, en wie betaalt dat.

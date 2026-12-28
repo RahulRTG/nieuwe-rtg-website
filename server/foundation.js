@@ -13,7 +13,7 @@ const { db, save, eigenVeld, crypto,
   router, F, nu, rid, schoon, LETTERS, DEMO, TIPS } = ctx;
 /* Foundation start vóór de hoofd-postlaag. Dit levende brugobject wordt na de
    bouw van RTMAIL gevuld; de schoolroutes houden dezelfde verwijzing. */
-const { schoolMailBrug, setOnderwijs, setSchoolMail, onderwijs, leerstof } = require('./foundation/schoolbrug')();
+const { schoolMailBrug, setOnderwijs, setSchoolMail, setNakijk, onderwijs, leerstof, nakijkStand } = require('./foundation/schoolbrug')();
 // de onderwijslaag registreert zijn routes op dezelfde router
 require('./foundation/onderwijs')(ctx);
 
@@ -107,7 +107,7 @@ router.get('/health', (req, res) => res.json({ ok: true, dienst: 'rtfoundation' 
    niet aangesloten. */
 const schoolMail = require('./school')({ router, F, G, save, rid, nu, schoon, gezinVan, profielVan, crypto, anthropic,
   encS, decS, teVaak, misluktePoging, goedePoging, ipVan, schoolMailBrug,
-  onderwijs, leerstof, rtfHandle,
+  onderwijs, leerstof, nakijkStand, rtfHandle,
   // de kluis start na deze router; daarom pas bij het gebruik opgehaald
   merkVoor: (doel, tekst) => require('./accounts').merkVoor(doel, tekst) });
 const foundationMail = require('./foundation/leden-mail')({ router, G, save, sessieVan, isGast, schoolMailBrug });
@@ -123,4 +123,4 @@ const { groepen, leerlingPassen } = require('./foundation/leeftijdsgroepen')({ G
 /* de gezinsagenda draait op de RTG-agendamotor, die pas na de sociale kern
    bestaat: server.js bindt hem laat, zoals de marktplaats */
 const setAgenda = m => ctx.setAgenda(m);
-module.exports = { gezinAccountPoort: plicht.poort({ G, gezinstoken }), gezinsstroom, setPasskey, koppelPasskey, aanGezinslid, setOnderwijs, setAgenda, router, setKostenHook, gastProfielen, linkGast, unlinkGast, gekoppeldeGezinnen, gastOverzicht, kanaalInfo, setPushHook, setMarkt, setAutomatisering, berichtVanGast, verifieerProfiel, bewaarSollicitatie, alGesolliciteerd, socialProfielen, profielInfoVanHandle, leeftijdInstr, magSolliciteren, groepLeeftijd, groepen, leerlingPassen, setSchoolMail, schoolMailAdresActief:schoolMail && schoolMail.schoolMailAdresActief, foundationMailAdresActief:foundationMail && foundationMail.foundationMailAdresActief, accepteerGast, gezinBewaren: ctx.gezinBewaren, ...eigen };
+module.exports = { gezinAccountPoort: plicht.poort({ G, gezinstoken }), gezinsstroom, setPasskey, koppelPasskey, aanGezinslid, setOnderwijs, setNakijk, setAgenda, router, setKostenHook, gastProfielen, linkGast, unlinkGast, gekoppeldeGezinnen, gastOverzicht, kanaalInfo, setPushHook, setMarkt, setAutomatisering, berichtVanGast, verifieerProfiel, bewaarSollicitatie, alGesolliciteerd, socialProfielen, profielInfoVanHandle, leeftijdInstr, magSolliciteren, groepLeeftijd, groepen, leerlingPassen, setSchoolMail, schoolMailAdresActief:schoolMail && schoolMail.schoolMailAdresActief, foundationMailAdresActief:foundationMail && foundationMail.foundationMailAdresActief, accepteerGast, gezinBewaren: ctx.gezinBewaren, ...eigen };

@@ -1237,6 +1237,33 @@ hangt nu minstens één RTG-leerdoel; 14 daarvan zijn nieuw.
 - Groep, lessen en koppeling zijn een keuze van RTG en nog door geen
   taalspecialist nagekeken.
 
+### Een vakspecialist kijkt het na
+
+Tot 28 december 2026 bleef elke koppeling een voorstel, omdat er geen plek was om
+haar te keuren. Die is er nu: in RTG School het deel **Voor vakspecialisten**
+(`apps/rtgschool/nakijken.js`, regels in `kern/leerstof-nakijk.js`).
+
+- **Wie.** Een mens met een eigen account, een vastgestelde identiteit en een
+  vakbewijs voor dat vak dat RTG heeft gezien. Dat is het bestaande vakbewijs, met
+  twee soorten erbij. Wie zijn eigen bewijs aftekende, komt er niet door.
+- **Wat.** Per kerndoel de koppeling, en per leerdoel de les met uitleg,
+  voorbeeldvragen en antwoorden of de opdracht. Afkeuren vraagt een reden.
+- **Het oordeel hoort bij de tekst van dat moment** (`kern/leerstof-vinger.js`).
+  Verandert de les, de koppeling of het bestand dat de opgaven maakt, dan staat er
+  "opnieuw nakijken". Dat is grof met opzet: liever een keer te vaak.
+- **Afkeuren weegt het zwaarst**, ook als een ander akkoord is. Elk oordeel is een
+  regel erbij. Trekt RTG het vakbewijs in, dan telt het oordeel niet meer; is het
+  alleen verlopen, dan wel.
+- **Wat de school merkt.** Een afgekeurde koppeling heet nooit "aangeboden", en een
+  afgekeurde les van RTG telt niet als les. De leraar ziet de reden en niet wie het
+  was. Lessen gaan niet vanzelf dicht: dat besluit is van de leraar. Een nieuw
+  cijfer noemt de koppeling "nagekeken" als alle kerndoelen erachter akkoord zijn;
+  een ouder cijfer verandert niet mee. Het kantoor ziet de lijst met afkeuringen.
+- **Wat het niet bewijst.** Een akkoord is het oordeel van een vakmens over onze
+  tekst, geen besluit van SLO of de inspectie. Eén akkoord is genoeg; een tweede
+  lezer is niet verplicht. **Er heeft nog geen echte specialist gekeken**: alles
+  staat dus nog op "nog niet nagekeken".
+
 ### Regels die blijven staan
 
 - **Vier soorten, nooit op één hoop**: een officiële eis, een RTG-leerdoel, eigen

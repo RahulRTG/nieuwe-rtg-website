@@ -1261,6 +1261,7 @@ const siteOnline = (basis, rol, sleutel) => async ({ post, tokenVoor, w }) => {
 const VOORZIENINGEN = {
   ...require('./idemwereld-agenda')(versSleutel),
   ...require('./idemwereld-locatie')(versSleutel),
+  ...require('./idemschoolles').schoolles,
   /* EEN VERS SJABLOON, want verwijderen vraagt er sinds 18 oktober 2026 een dat
      bestaat: een onbekend id gaf tot dan `ok: true`, en dat las de herstelproef
      als een geslaagde verwijdering (kern/atelierweb.js). De proef stuurde geen

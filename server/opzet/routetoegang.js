@@ -34,6 +34,7 @@ module.exports = function koppelRoutetoegang(kern) {
     bibliothecaris: () => kern.bibliothecaris,
     bijles: () => kern.bijles,
     leerstof: () => kern.leerstof,
+    leerstofNakijk: () => kern.leerstofNakijk,
     onderwijs: () => kern.onderwijs,
     reisbieb: () => kern.reisbieb,
     rtfbieb: () => kern.rtfbieb,

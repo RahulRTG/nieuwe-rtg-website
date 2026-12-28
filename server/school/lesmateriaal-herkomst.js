@@ -1,0 +1,34 @@
+/* School (deelmodule): eigen uitleg en materiaal van buiten in een lesmodule.
+   Hoort bij ./lesmateriaal.js.
+
+   Beide mogen zeggen over welk leerdoel ze gaan; dan tellen ze mee als aanbod
+   naast de les van RTG. Materiaal van buiten telt pas mee als vaststaat op welke
+   grond het gebruikt wordt. Rechten op werken die BINNEN RTG worden uitgegeven,
+   regelt LibraryOS; dit is alleen de verklaring bij een verwijzing naar buiten. */
+const { DOELEN } = require('../kern/leerstof');
+const { leesLink, GRONDEN } = require('../kern/lesroute');
+
+const DAG = /^\d{4}-\d{2}-\d{2}$/;
+
+/* Vult het stuk `s` aan uit de invoer `x`; geeft een foutmelding of null. */
+function leesEigen(s, x, schoon) {
+  if (s.soort === 'uitleg') { s.tekst = schoon(x.tekst, 8000); if (!s.tekst) return 'Een stuk uitleg heeft tekst nodig.'; }
+  else { s.url = leesLink(x.url); if (!s.url) return 'Geef een volledig https-adres op.'; }
+  const doel = String(x.doel || '').trim();
+  if (doel && !Object.hasOwn(DOELEN, doel)) return 'Dit leerdoel staat niet in de leerlijn.';
+  if (doel) s.doel = doel;
+
+  // overgenomen tekst hoort ook van iemand; bij eigen uitleg blijft dit leeg
+  const g = x.gebruik;
+  if (!g && s.soort === 'uitleg') return null;
+  if (!g) return doel ? 'Zeg op welke grond u dit materiaal gebruikt; pas dan telt het mee bij een leerdoel.' : null;
+  if (!GRONDEN.includes(g.grond)) return 'Kies een grond: ' + GRONDEN.join(', ') + '.';
+  const houder = schoon(g.houder, 120), tot = String(g.tot || '').trim();
+  if (!houder) return 'Noem de maker of uitgever van dit materiaal.';
+  if (tot && !DAG.test(tot)) return 'Schrijf de einddatum als JJJJ-MM-DD.';
+  if (g.grond === 'licentie' && !tot) return 'Een licentie heeft een einddatum nodig.';
+  s.gebruik = { grond: g.grond, houder, tot: tot || null, ingetrokken: g.ingetrokken === true };
+  return null;
+}
+
+module.exports = { leesEigen };

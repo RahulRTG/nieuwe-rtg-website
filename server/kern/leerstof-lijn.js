@@ -9,7 +9,7 @@
    veranderd aan een paspoort, hier loopt geen sessie, en er wordt niets
    opgeslagen. Alles hieronder is een vraag met een antwoord. */
 const { DOELEN, PER_GROEP, PER_FASE } = require('./leerstof-bibliotheek');
-const { STANDAARD_METING, pad: fabricPad } = require('./leerstof-fabric');
+const { oefenbaar, STANDAARD_METING, pad: fabricPad } = require('./leerstof-fabric');
 const pad = (doelId, behaald) => fabricPad(doelId, behaald, DOELEN);
 
 function maakLijn({ onderwijs }) {
@@ -24,7 +24,7 @@ function maakLijn({ onderwijs }) {
       for (const id of PER_FASE[fase]) {
         const doel = DOELEN[id];
         perVakF[doel.vak] = perVakF[doel.vak] || [];
-        perVakF[doel.vak].push({ id, naam: doel.naam, ref: doel.ref || null, behaald: !!behaaldF[id] });
+        perVakF[doel.vak].push({ id, naam: doel.naam, ref: doel.ref || null, behaald: !!behaaldF[id], oefenbaar: oefenbaar(doel) });
       }
       return { ok: true, fase, vakken: Object.entries(perVakF).map(([vak, doelen]) => ({ vak, doelen })) };
     }
@@ -36,7 +36,7 @@ function maakLijn({ onderwijs }) {
     for (const id of PER_GROEP[groep]) {
       const doel = DOELEN[id];
       perVak[doel.vak] = perVak[doel.vak] || [];
-      perVak[doel.vak].push({ id, naam: doel.naam, ref: doel.ref || null, behaald: !!behaald[id] });
+      perVak[doel.vak].push({ id, naam: doel.naam, ref: doel.ref || null, behaald: !!behaald[id], oefenbaar: oefenbaar(doel) });
     }
     return { ok: true, groep, vakken: Object.entries(perVak).map(([vak, doelen]) => ({ vak, doelen })) };
   }
@@ -51,7 +51,7 @@ function maakLijn({ onderwijs }) {
          ernaartoe wel. Wie de eerste uitleg niet snapt, is niet geholpen met
          diezelfde uitleg nog een keer. */
       uitleg: (doel.uitleg || []).map(u => ({ soort: u.soort, tekst: u.tekst })),
-      meting: doel.meting || STANDAARD_METING },
+      oefenbaar: oefenbaar(doel), maken: doel.maken || null, meting: oefenbaar(doel) ? doel.meting || STANDAARD_METING : null },
       voorkennis: onder,
       ontbreekt: onder.filter(x => !x.behaald),
       /* Zonder voorkennis-informatie zou dit veld liegen; daarom zegt hij het

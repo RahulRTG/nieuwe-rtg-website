@@ -25,6 +25,7 @@
       veertig. Een berg is geen plan, en de rest komt vanzelf een andere dag.
    3. ER STAAT BIJ WAAROM. Elk stuk draagt zijn reden in gewone taal, zodat het
       een uitnodiging is en geen bevel van een machine. */
+const { oefenbaar } = require('./leerstof-fabric');
 const MAX_HERHALEN = 3;
 const MAX_VERDER = 3;
 const MAX_STUKKEN = 5;
@@ -69,7 +70,7 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE }) {
     /* Eerst wat terugkomt: iets wat je bijna kwijt bent, is meer waard dan het
        volgende nieuwe. De open lijst draagt geen datum en geen achterstand --
        zie kern/onderwijs-geheugen.js -- en dat blijft hier zo. */
-    const open = (onderwijs.herhalingen(key).open || []).filter(o => DOELEN[o.doel]);
+    const open = (onderwijs.herhalingen(key).open || []).filter(o => oefenbaar(DOELEN[o.doel]));
     for (const o of open.slice(0, MAX_HERHALEN)) {
       if (stukken.length >= MAX_STUKKEN) break;
       const d = DOELEN[o.doel];
@@ -82,7 +83,8 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE }) {
     for (const id of lijnVan(fase)) {
       if (stukken.length >= MAX_STUKKEN || verder >= MAX_VERDER) break;
       const d = DOELEN[id];
-      if (!d || behaald[id] || !kanNu(d, behaald)) continue;
+      // een opdracht komt van de leraar en staat dan bij `extra`; hier kan een kind er niets mee
+      if (!oefenbaar(d) || behaald[id] || !kanNu(d, behaald)) continue;
       stukken.push({ soort: 'verder', doel: d.id, naam: d.naam, vak: d.vak,
         waarom: 'Hier ben je gebleven, en alles wat hieronder ligt is af.' });
       verder += 1;
@@ -91,11 +93,13 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE }) {
     /* De garantie is geen belofte dat er altijd werk is, maar dat je altijd
        WEET waar je staat. Is er niets open, dan staat dat er ook -- met de
        volgende trede erbij in plaats van een lege lijst. */
-    const restant = lijnVan(fase).filter(id => !behaald[id]).length;
+    const openNog = lijnVan(fase).filter(id => !behaald[id]), restant = openNog.filter(id => oefenbaar(DOELEN[id])).length;
     return { ok: true, fase: { id: fase.id, naam: fase.naam }, stukken,
       let: stukken.length ? null
         : restant
           ? 'Alles wat nu aan de beurt is, ligt achter een leerdoel dat nog open staat. Kies er hieronder een uit de leerlijn.'
+          : openNog.length
+          ? 'Alles wat je zelf kunt oefenen is af. Wat nog open staat, laat je zien met een opdracht van je leraar.'
           : 'Je hebt deze fase helemaal rond. Er komt vanzelf werk terug om vast te houden; de volgende trede staat bij je paspoort.',
       uitleg: 'Dit is een voorstel voor vandaag en geen opdracht. Iets anders doen mag altijd.' };
   }

@@ -6939,9 +6939,9 @@
   "mutatie": 5660,
   "mutatieBuitenSchakel": 5630,
   "idempotentieAanroepbaar": 5620,
-  "werkelijkAangeroepen": 5523,
-  "bewijsMetSleutel": 1790,
-  "bewijsZonderSleutel": 287,
+  "werkelijkAangeroepen": 5587,
+  "bewijsMetSleutel": 1840,
+  "bewijsZonderSleutel": 288,
   "verklaard": 1018
  },
  "autorisatie": {

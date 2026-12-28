@@ -33,7 +33,7 @@ const DAG = 86400000;
    niets losgekoppeld. Het papierwerkregister vraagt ernaar (`loskoppeltermijn`). */
 const STANDAARD = { locatieDagen: 7, idDagen: 365, loskoppelDagen: null };
 
-function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk, vergeetRest }) {
+function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk, vergeetRest, bijlageVeeg }) {
   const I = Object.assign({}, STANDAARD, instel || {});
   function meldAccountFout(e) {
     if (log && log.schrijf) {
@@ -57,6 +57,12 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
        toen niet weg wilde (kern/vergeten/rest.js). Een fout houdt de ronde niet tegen. */
     if (typeof vergeetRest === 'function') {
       try { await vergeetRest(); } catch (e) { meldAccountFout(e); }
+    }
+
+    /* 0b. FOTO'S EN PDF'S BIJ SCHOOLWERK. De termijn is van School
+       (school/bijlage-regels.js); de veger roept alleen aan. */
+    if (typeof bijlageVeeg === 'function') {
+      try { await bijlageVeeg(); } catch (e) { meldAccountFout(e); }
     }
 
     // 1. locatiesporen ouder dan de termijn

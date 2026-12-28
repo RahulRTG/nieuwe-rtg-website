@@ -5,6 +5,8 @@
    signalen, geen ranglijsten en geen omzet. Plus: een schoolbrede
    mededeling die in een keer bij alle klassen (en dus alle gezinnen)
    landt, met de afzender er eerlijk bij. */
+const { KEUZES, TERMIJN, inWoorden, termijnVan } = require('./bijlage-regels');
+
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, K, schoolVan, klasSamenvatting } = sctx;
 
@@ -44,6 +46,8 @@ module.exports = (sctx) => {
         actief: personeel.filter(p => p.status === 'actief').length,
         wacht: personeel.filter(p => p.status === 'wacht').length },
       klassen, signalen: signalen(sch, klassen),
+      bijlagen: { dagen: termijnVan(sch), standaard: TERMIJN.naOordeel, nietIngeleverd: TERMIJN.nietIngeleverd,
+        keuzes: KEUZES.map(d => ({ dagen: d, naam: inWoorden(d) })) },
       // de laatste schoolbrede mededelingen (alleen die van de directie zelf)
       mededelingen: Object.values(K()).filter(k => k.schoolCode === sch.code)
         .flatMap(k => (k.mededelingen || []).filter(m => m.vanDirectie))

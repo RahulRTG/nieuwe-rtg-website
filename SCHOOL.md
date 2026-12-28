@@ -40,13 +40,13 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 42 modules, **217 endpoints** | `server/school/` |
+| schooladministratie (server) | 78 modules, **249 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **217 van 217** endpoints verantwoord (214 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **249 van 249** endpoints verantwoord (246 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
-| leerstofmotor | **166 leerdoelen**, 56 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
+| leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
-| rekenen po | **45 doelen** groep 1-8, met voorkennis en 99 uitlegvarianten, doorlopend tot in het mbo | `kern/leerstof-data/rekenen-g*.js` |
+| rekenen po | **48 doelen** groep 1-8, met voorkennis en 111 uitlegvarianten, doorlopend tot in het mbo | `kern/leerstof-data/rekenen-g*.js` |
 | taal po | **30 doelen** groep 1-8, spelling uit woordbanken met een regel in plaats van vaste woordparen | `kern/leerstof-data/taal-g*.js` |
 | het hele po | **111 doelen** over zeven vakken, elk met voorkennis en meer dan een uitleg | `kern/leerstof-data/` |
 | vo t/m wo | **55 doelen** over twintig vakken; vmbo 15, havo 34, vwo 38, mbo 10, hbo 4, wo 5 | `kern/leerstof-data/vo-*.js`, `vervolg*.js` |
@@ -406,7 +406,13 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 217 van 217 (gemeten 11 oktober 2026; 214 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 249 van 249 (gemeten 28 december 2026; 246 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
+| Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
+| Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
+| De tijd van een toets loopt op de server | herstart met een verzette klok | **ja** (`test/schoollesruimte.test.js`) |
+| Een gat in het leerplan valt op | elk leerdoel van een jaar om beurten weggehaald, en precies dat doel wordt gemeld | **ja**, tegen de leerlijn van RTG en niet tegen de wettelijke kerndoelen (`test/schoolleerplan.test.js`) |
+| Een gat tegenover de kerndoelen valt op | les, oefening en toets om beurten weggehaald, en precies die schakel wordt gemeld | **ja**, voor rekenen en wiskunde in het basisonderwijs; de koppeling is een voorstel (`test/schoolofficieel.test.js`) |
 
 Wie een belofte toevoegt zonder meting, voegt geen belofte toe maar een risico.
 
@@ -1021,3 +1027,312 @@ En daarboven de ambitie waaruit ze allemaal volgen:
 > RTG School probeert de docent niet slimmer te vervangen. Het probeert de school
 > zó te organiseren dat docent en leerling tijd overhouden voor wat alleen mensen
 > goed kunnen.
+
+---
+
+## 17. Lesruimte -- lesmodules, inleveropdrachten en toetsvoorwaarden
+
+Toegevoegd op 28 december 2026, naar aanleiding van een inventaris van wat een
+leeromgeving als Blackboard Learn kan. Die inventaris is als tekst aangeleverd
+en niet tegen de documentatie van de leverancier nagelopen.
+
+**Wat er al stond:** klassen en rollen, cijferboek met weging, huiswerk, een
+vragenmotor per leerdoel, presentie, berichten en omroep, rapportages,
+koppelvlakken en het leerpaspoort. **Wat ontbrak, en er nu is:**
+
+| Onderdeel | Wat het doet | Waar |
+|---|---|---|
+| Lesmodules | uitleg, links, leerdoelen, opdrachten en toetsen op volgorde; een datum, "na module X", en overnemen naar een andere klas | `kern/lesroute.js`, `school/lesmateriaal*.js` |
+| Inleveropdrachten | tekst, foto's en pdf's, versies, terugsturen, uitstel, groepen, rubric, anoniem beoordelen, feedback van klasgenoten | `kern/opdracht.js`, `kern/rubric.js`, `school/opdracht*.js` |
+| Toetsvoorwaarden | tijdslimiet, pogingen, extra ruimte voor één leerling | `kern/toetsvoorwaarden.js`, `school/toets-aanpassing.js` |
+
+Dit is geen eigen eiland. Een opdracht verschijnt in het dagplan, de planner en
+de gezinsagenda, telt mee in de belasting van klas en leraar, meldt zich in de
+aandachtslijst, en een voldoende voor eigen werk is een bewijs in het
+leerpaspoort. Dat paspoort is de verbinding met de rest van het leven
+(`LEVEN.md`, `CARRIERE.md`); er komt geen tweede vaardighedenregister naast.
+
+### De grenzen
+
+- **Het cijfer is van de leraar.** De rubric rekent een voorstel, en pas als elk
+  criterium is ingevuld. Bijstellen of herkansen vervangt het oude cijfer.
+- **Te laat is een feit en geen straf.** Het werk komt binnen, met dat erbij.
+- **Groepswerk is geen bewijs van een leerling.** Wie wat deed weten wij niet.
+- **Feedback van klasgenoten** kan pas vanaf drie inzendingen, is voor de
+  leerling zonder naam, en gaat pas door als de leraar hem las.
+- **Een leraar ziet hoeveel leerlingen een module af hebben**, niet wie, en
+  nergens hoe lang iemand keek.
+- **Overnemen kopieert een leeg concept**: geen werk, groep, uitstel of toets.
+
+### Foto's en pdf's bij een opdracht
+
+Sinds 28 december 2026 kan een leerling een foto (JPEG, PNG) of pdf inleveren,
+als de leraar dat bij de opdracht aanzet. De regels staan in
+`school/bijlage-regels.js`, opslaan en wissen in `school/opdracht-bijlage.js`.
+
+- **Wie hem ziet:** de leerling, zijn ouders, zijn groep en de leraren die bij
+  de klas kunnen. Nooit een klasgenoot die feedback geeft, en er is geen link
+  die iemand kan doorsturen. Er kijkt geen AI naar.
+- **Wat we niet bewaren:** de bestandsnaam, de locatie en de cameragegevens. Een
+  pdf kan van binnen wel een naam dragen; bij een anonieme opdracht mag hij dus
+  niet. Een gezicht of naam OP een foto herkennen wij niet.
+- **Hoe lang: de school kiest** (besluit van de eigenaar, 28 december 2026), want
+  de school is er verantwoordelijk voor. Na het oordeel 30, 90, 180 (standaard),
+  365 of 730 dagen (`school/bijlage-termijn.js`). Vast staan: niet ingeleverd 7
+  dagen, zonder oordeel 365 dagen. Een vaste wettelijke termijn voor gewoon
+  schoolwerk vonden wij niet; dan geldt "niet langer dan nodig". Dat is niet door
+  een jurist nagekeken. Korter zetten wist, dus de directie ziet eerst hoeveel
+  bijlagen weggaan en bevestigt dat aantal; de keuze komt in het journaal. De
+  leerling ziet de termijn bij het toevoegen. **Niet voor schoolexamens** als de
+  school daar een langere termijn voor heeft: per opdracht kiezen kan niet. De tekst en het oordeel blijven, met erbij dat er iets was. Met het
+  profiel of het gezin gaan de bijlagen ook. Mislukt het wissen, dan probeert de
+  bewaarveger het elk uur opnieuw en toont niemand de bijlage nog.
+- **Reservekopieën** lopen achter: RTG houdt de laatste 14 dagkopieën, dus daar
+  staat een gewiste foto nog even in (`opzet/backup.js`).
+- **Grenzen:** 5 per versie, 4 MB per stuk, 30 per leerling per opdracht. Elk
+  bestand gaat eerst door de virusscanner.
+
+### Bestaand lesmateriaal invoeren
+
+Een school die overstapt, neemt haar lessen mee. `school/invoer.js` leest een
+Word-bestand (geknipt op de koppen) of een Common Cartridge, de open vorm die
+Canvas, Blackboard en Moodle kunnen maken. De route `lees` geeft een voorstel en
+bewaart niets, ook het bestand niet; `neem` zet de gekozen modules als concept in
+de klas, alles of niets.
+
+- **Zonder gebruiksrecht komt er niets in.** De docent zegt op welke grond en van
+  wie. Dat hangt aan elk stuk, de klas ziet de bron, en loopt het recht af of
+  wordt het ingetrokken, dan gaat ook de tekst dicht. Het blijft een verklaring
+  van de docent; RTG toetst geen licentie.
+- **Wat niet meekomt, staat in het verslag:** toetsen, discussies, opdrachten,
+  koppelingen, pdf's, beeld en geluid. Een formule of afbeelding in de tekst laat
+  een plek met een naam achter, geen stil gat.
+- **Een reservekopie van Moodle en een eigen export van Blackboard worden
+  geweigerd.** Daar kunnen gegevens van leerlingen in zitten.
+- **Beeld en geluid verlaten de computer van de docent niet.** De browser stuurt
+  alleen de tekstdelen van het pakket, tot 4 MB.
+- **Beproefd met zelfgemaakte pakketten** volgens de openbare opbouw. Een echte
+  export van een school is nog niet geprobeerd; doe dat voor livegang.
+
+### Wat er niet is
+
+*Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
+toets, een risicovoorspelling per leerling, een vergelijking tussen leerlingen
+en het meten van klikgedrag.
+
+*Nog niet, en het is een besluit van de eigenaar:* een discussieforum in de
+klas. Dat raakt de kinderbescherming.
+
+*Nog niet gebouwd:* audio en video als bijlage en aantekeningen in een document,
+QTI (toetsvragen), LTI en SCORM, pdf en PowerPoint invoeren, videolessen via een
+externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
+voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
+
+---
+
+## 18. Education OS -- het doelontwerp naast de code gelegd
+
+Op 28 december 2026 leverde de eigenaar een strategisch doelontwerp aan: zestien
+motoren die onderwijs aan de mens hangen en niet aan zijn inschrijving. Dit is
+de vergelijking met wat er staat. **Een doelontwerp is geen besluit om te
+bouwen**: `CONSOLIDATIE.md` laat geen nieuwe domeinen toe, en FoundationOS blijft
+achter zijn productiepoort.
+
+De kolom "staat er" noemt de eigenaar van nu. Een motor wordt dáár uitgebreid;
+er komt geen tweede naast.
+
+| Motor | Staat er | Wat ontbreekt |
+|---|---|---|
+| 1. Universal Knowledge | de Fabric: 195 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
+| 2. Curriculum Compiler | **nieuw**: gaten, volgorde en niet-getoetste doelen (`kern/leerplan.js`); de cykluscontrole van het Leerhuis | een programma ontwerpen vanuit een einddoel in gewone taal; kerndoelen van een land |
+| 3. Digital Learning Twin | Student Twin, geheugen, denkfouten, dagplan (§3 t/m §5b) | een route die uitlegt waarom hij van die van een ander verschilt |
+| 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | een ingang vanuit School; een afgeschermde oefen-WorkOS |
+| 5. Real World Learning | praktijkvoorstellen binnen een eigen organisatie (Leerhuis) | opdrachtgevers van buiten, met toezicht van de school |
+| 6. Continuity Engine | leerpaspoort en overstap tussen twee RTG-scholen (§13) | hervatten na jaren: wat is nog actueel |
+| 7. Qualification Translator | niets | alles; vraagt officiële bronnen per land |
+| 8. Opportunity Engine | de niveauladder (`kern/onderwijs-ladder.js`) en Carrière | routes met kosten, eisen en beurzen uit een echte bron |
+| 9. Global Exchange | overstappakket en adapters (§13) | een activiteit tussen twee zelfstandige instellingen |
+| 10. Civic Academy | burgerschap en maatschappijleer in de leerlijn; Beraad als aparte motor | de Discussiekamer is in deze repository niet gevonden |
+| 11. Institutional Intelligence | belasting, financiën, HR en waarneming; twee wat-als-motoren buiten School | die vraag voor een schoolbestuur stellen |
+| 12. Institutional Memory | het lesgeheugen en de instap voor een nieuwe docent (§9) | delen tussen scholen |
+| 13. Education Recovery | bouwstenen: paspoort, voorkennispad, oefenen zonder klas | een ingang voor wie nergens staat ingeschreven |
+| 14. Knowledge Evolution | **nieuw**: welke lessen, opdrachten en toetsen een leerdoel raakt; in het Leerhuis per organisatie | broncontrole, schoolbreed zoeken en gecontroleerd publiceren |
+| 15. Education Runtime | niets voor derden in School; `APPSTORE.md` is het derdenkanaal | vraagt een besluit over code van derden bij kinderen |
+| 16. Trust Network | bewijs onder elk leerdoel; de hybride handtekening van het auditboek | een kwalificatie die buiten RTG om na te kijken is |
+
+### Wat er nu gebouwd is, en onder welke grenzen
+
+`kern/leerplan.js` leest de lessen van een klas en houdt ze naast de leerlijn.
+Hij noemt wat ontbreekt en waarvoor het nodig is, wat wel gegeven maar nergens
+getoetst is, en welke les vóór zijn voorkennis staat. Bij elk leerdoel is te
+vragen welke activiteiten in deze klas een mens moet nakijken als het verandert.
+
+- **De maatstaf is de leerlijn van RTG**, en dat staat in elk antwoord. "Niets
+  ontbreekt" betekent niet dat een school aan de wet voldoet.
+- **Het leest alleen.** Een gat vullen of accepteren doet de leraar.
+- **Er staat geen leerling in**, en geen percentage.
+- **Kennis uit een eerder jaar heet verondersteld**, niet ontbrekend.
+- **Een lege leerlijn geeft een weigering** en nooit een geruststelling.
+
+### De volgorde die hieruit volgt
+
+Drie motoren leunen op wat er al is en vragen geen bron van buiten: een
+kwalificatie die buiten RTG om te controleren is (16), hervatten na jaren (6) en
+de ingang voor herstelonderwijs (13). Motoren 5, 7, 8 en 9 vragen echte partners
+of officiële gegevens; zonder die bron zou het verzonnen inhoud zijn.
+
+---
+
+## 19. De curriculumlaag -- officieel, eigen en van buiten naast elkaar
+
+Opdracht van de eigenaar, 28 december 2026: RTG maakt zelf onderwijs, legt het
+naast officiële eisen en neemt bestaand materiaal op. Eerst de analyse van de
+broncode, daarna één afgebakende proef door de hele keten.
+
+### Wat er stond, wat er nu bij is en wat ontbreekt
+
+| Gebied | Eigenaar | Stand |
+|---|---|---|
+| 1. Official Curriculum Registry | de Fabric: `kern/leerstof-officieel.js` | **nieuw**, met twee vakken (po): Nederlands uit 2026 (19 doelzinnen), en rekenen en wiskunde uit 2026 (15) met de reeks van 2006 (11) ernaast. Er stonden alleen losse labels als `1F`, zonder bron |
+| 2. Universal Knowledge | de Fabric | 195 leerdoelen met voorkennis; geen versie per leerdoel |
+| 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
+| 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
+| 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
+| 6. Exam Studio | toetsen op de motor, toetskeuring | geen eigen vragenbank en geen toetsmatrijs |
+| 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
+| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word en Common Cartridge (§17). Geen QTI, LTI, SCORM of CASE |
+| 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
+| 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |
+| 11. Knowledge Evolution | `uitgaveRaakt()` | **nieuw in de regels**: een nieuwe uitgave wijst de geraakte activiteiten aan. Nog geen scherm. Tussen rekenen 2006 en 2026 zegt hij weinig: daar is geen eis dezelfde gebleven |
+| 12. Trust Network | leerpaspoort | **uitgebreid**: toets, cijfer en bewijs dragen hun grondslag. Buiten RTG om na te kijken: nog niet |
+
+### De bron, en wat die niet zegt
+
+Er staan drie uitgaven letterlijk in, met hun vastlegging erbij.
+`node scripts/officieel-bron.js <map|pdf> --controle` zakt zodra één teken afwijkt.
+
+| Vak | Uitgave | Bron | Status, nagekeken op `slo.nl` (28 december 2026) |
+|---|---|---|---|
+| Nederlands | kerndoel 1A t/m 9B, 19 doelzinnen | de bundel van SLO van juli 2026 (pdf) | in de wet sinds augustus 2026; elke school vanaf augustus 2031 |
+| Rekenen en wiskunde | kerndoel 10A t/m 18B, 15 doelzinnen | dezelfde bundel (pdf) | in de wet sinds augustus 2026; elke school vanaf augustus 2031 |
+| Rekenen en wiskunde (oud) | kerndoel 23 t/m 33 | de open data van SLO, release 2026.7 | **de reeks uit 2006**; bruikbaar tot een school overgaat, uiterlijk augustus 2031 |
+
+- **Correctie.** Rekenen stond hier eerst als "geldend sinds augustus 2026". Dat
+  was fout: de open data is van 2026, maar de kerndoelen erin zijn die uit 2006
+  (vergeleken met het kerndoelenboekje). De datum van een publicatie is niet de
+  datum van de eis.
+- **De school kiest de reeks, RTG raadt niet.** Bij rekenen staan de kerndoelen
+  van 2026 voorop en die van 2006 één knop verder. RTG weet niet welke school al
+  over is; een toets of cijfer noemt daarom de nieuwe eis en, als die er is, ook
+  de oude (`ook` in de grondslag). Een ouder cijfer verandert niet mee.
+- **Eén regel is met het oog overgenomen**: de gestapelde breuken bij 10B vallen
+  in platte tekst uit elkaar. Staat die regel er in een volgende bundel anders,
+  dan stopt het script.
+- De wettekst zelf is nog niet naast onze tekst gelegd.
+- **Een status hangt aan één uitgave.** Een volgende begint weer op onbekend.
+- **De koppeling met onze leerdoelen is een voorstel van RTG.** Geen
+  vakspecialist heeft hem bekeken. Tot dat gebeurt is dit geen curriculumdekking.
+- **Alle elf rekendoelen van 2006 hebben minstens één RTG-leerdoel** (28 december 2026). Voor
+  wiskundetaal (23, groep 6), schriftelijk rekenen (30, groep 7) en de
+  rekenmachine (31, groep 7) zijn er een les met vier uitlegvormen en eigen
+  opgaven bijgekomen (`kern/leerstof-data/rekenen-aanpak.js`). De groep is een
+  keuze van RTG; het kerndoel noemt geen jaar. Dit zijn onze eigen lessen, nog
+  niet door een rekenspecialist nagekeken.
+- **Een leerdoel is geen dekking van het kerndoel.** Vooral bij 30 niet: het
+  systeem ziet of het antwoord en een tussenstap kloppen, en niet hoe een kind
+  het op papier heeft opgeschreven. Dat blijft aan de leraar.
+- **Een toets slaat niet stil een deel over.** Deze leerdoelen noemen hun vier
+  soorten vragen (`vormen`). Kiest de leraar geen aantal, dan komt elke soort een
+  keer langs; kiest hij minder, dan zegt de toetskeuring wat erbuiten valt. De
+  antwoorden worden uit de vraag nagerekend (`test/rekenaanpak.test.js`).
+
+### Rekenen en wiskunde 2026: denken telt mee
+
+Van de 15 doelzinnen vragen er twee iets van de **school** (17A en 18B). Aan de
+andere 13 hangt minstens één RTG-leerdoel; twaalf leerdoelen zijn nieuw.
+
+- **Zeven maken hun eigen opgaven**: patronen, ruimte, stappenplannen,
+  meetinstrumenten, modellen, snelheid en geheugen, en rekenen met het nieuws
+  (`leerstof-data/rekenen-denken*.js`). De antwoorden worden uit de vraag
+  nagerekend (`test/wiskunde2026.test.js`). De foute keuzes zijn fouten die
+  kinderen maken, niet zomaar getallen.
+- **Vijf dragen een opdracht**: bouwen en tekenen, je aanpak laten zien, een
+  probleem zonder vaste aanpak, zelf een stappenplan bedenken en zelf iets
+  onderzoeken (`leerstof-data/rekenen-maken.js`). De leraar beoordeelt.
+- **Wat het systeem niet ziet**: een tekening, grafiek of bouwsel. Er komt alleen
+  tekst binnen; dat staat bij de opdracht. Of een kind echt met een liniaal
+  overweg kan, blijkt uit de vragen over aflezen ook niet.
+- `rekenen.g8.kwadraten` hangt aan geen kerndoel: dat is stof van RTG.
+- Groep, lessen en koppeling zijn een keuze van RTG en nog door geen
+  rekenspecialist nagekeken.
+
+### Nederlands: wat een mens moet beoordelen
+
+Van de 19 doelzinnen vragen er twee iets van de **school** (1A en 1B: een rijke
+taalomgeving). Die krijgen een eigen stand en geen leerdoel. Aan de andere 17
+hangt nu minstens één RTG-leerdoel; 14 daarvan zijn nieuw.
+
+- **Vijf maken hun eigen opgaven**: verhaal, genres, feit en mening,
+  taalvariatie en bronnen (`leerstof-data/taal-gebruik.js`). De antwoorden worden
+  uit de vraag afgeleid (`test/nederlands.test.js`). Alle zinnen zijn van RTG.
+- **Negen dragen een opdracht** in plaats van oefenvragen: schrijven, spelen met
+  taal, samenvatten, een gesprek, overleg, terugkijken, eigen taal, leesvoorkeur
+  en wat een boek met je doet (`leerstof-data/taal-maken*.js`). Een quiz over
+  gesprekken meet geen gesprek. Zo'n doel is daarom niet te oefenen, te toetsen of
+  als oefen-huiswerk op te geven; de leraar zet de opdracht klaar en beoordeelt.
+- **Van spreken en luisteren ziet het systeem niets.** Er komt een verslag binnen;
+  dat staat bij de opdracht, zodat een leraar niet denkt dat het gemeten is.
+- **Niets wacht op een opdracht.** Een ander leerdoel mag er geen als voorkennis
+  vragen: dan stond een kind stil omdat zijn leraar er nog geen gaf.
+- Groep, lessen en koppeling zijn een keuze van RTG en nog door geen
+  taalspecialist nagekeken.
+
+### Een vakspecialist kijkt het na
+
+Tot 28 december 2026 bleef elke koppeling een voorstel, omdat er geen plek was om
+haar te keuren. Die is er nu: in RTG School het deel **Voor vakspecialisten**
+(`apps/rtgschool/nakijken.js`, regels in `kern/leerstof-nakijk.js`).
+
+- **Wie.** Een mens met een eigen account, een vastgestelde identiteit en een
+  vakbewijs voor dat vak dat RTG heeft gezien. Dat is het bestaande vakbewijs, met
+  twee soorten erbij. Wie zijn eigen bewijs aftekende, komt er niet door.
+- **Wat.** Per kerndoel de koppeling, en per leerdoel de les met uitleg,
+  voorbeeldvragen en antwoorden of de opdracht. Afkeuren vraagt een reden.
+- **Het oordeel hoort bij de tekst van dat moment** (`kern/leerstof-vinger.js`).
+  Verandert de les, de koppeling of het bestand dat de opgaven maakt, dan staat er
+  "opnieuw nakijken". Dat is grof met opzet: liever een keer te vaak.
+- **Afkeuren weegt het zwaarst**, ook als een ander akkoord is. Elk oordeel is een
+  regel erbij. Trekt RTG het vakbewijs in, dan telt het oordeel niet meer; is het
+  alleen verlopen, dan wel.
+- **Wat de school merkt.** Een afgekeurde koppeling heet nooit "aangeboden", en een
+  afgekeurde les van RTG telt niet als les. De leraar ziet de reden en niet wie het
+  was. Lessen gaan niet vanzelf dicht: dat besluit is van de leraar. Een nieuw
+  cijfer noemt de koppeling "nagekeken" als alle kerndoelen erachter akkoord zijn;
+  een ouder cijfer verandert niet mee. Het kantoor ziet de lijst met afkeuringen.
+- **Wat het niet bewijst.** Een akkoord is het oordeel van een vakmens over onze
+  tekst, geen besluit van SLO of de inspectie. Eén akkoord is genoeg; een tweede
+  lezer is niet verplicht. **Er heeft nog geen echte specialist gekeken**: alles
+  staat dus nog op "nog niet nagekeken".
+
+### Regels die blijven staan
+
+- **Vier soorten, nooit op één hoop**: een officiële eis, een RTG-leerdoel, eigen
+  werk van de docent en materiaal van buiten.
+- **Geen percentage.** Een les, een toets en een ongecontroleerde koppeling
+  opgeteld ziet eruit als naleving. Er staan aantallen, en elk gat bij naam.
+- **Elk antwoord noemt wat niet is vastgesteld**: of de koppeling klopt, of een
+  toets goed meet, of het materiaal juist is, of leerlingen het beheersen en of
+  de school aan de wet voldoet.
+- **Materiaal van buiten telt pas mee met een grond.** Dat is een verklaring van
+  de docent en geen juridische toets. Loopt het recht af of wordt het
+  ingetrokken, dan gaat het stuk dicht en houdt het de volgende les niet tegen.
+- **Een uitgave verandert nooit.** Een nieuwe komt ernaast; een ouder cijfer
+  blijft wijzen naar de eisen waartegen het is gegeven.
+
+### Wat de proef bewijst
+
+`test/schoolofficieel.test.js` loopt van kerndoel 27 via een les van RTG, een les
+van de docent en materiaal van buiten naar oefening, toets, het cijfer van een
+mens en het leerbewijs. Hij haalt elke schakel om beurten weg, en doet daarna een
+nieuwe uitgave (verzonnen, alleen in de toets), een ingetrokken recht, een
+overstap naar een andere school en een stroomstoring.

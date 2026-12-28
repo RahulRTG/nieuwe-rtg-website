@@ -67,7 +67,7 @@ Object.assign(kern, require('../kern/rtfwallet').maakRtfWallet({
    beschrijft).
 
    `DOELEN` komt RECHTSTREEKS uit de module en niet uit de kern, en dat is geen
-   slordigheid: het is een statische tabel van 166 leerdoelen zonder db-greep,
+   slordigheid: het is een statische tabel van 195 leerdoelen zonder db-greep,
    geen draaiende motor. De leerstof-INSTANTIE (sessies, voortgang) blijft van
    routes/leerstof.js -- deze laag leest alleen de catalogus, en kan dus per
    constructie niemands oefensessie aanraken. */

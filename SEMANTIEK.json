@@ -6,7 +6,7 @@
   "woordenMetMeerBetekenissen": 123,
   "betekenissenTotaal": 471,
   "ergsteWoord": "SOORTEN",
-  "ergsteAantal": 49,
+  "ergsteAantal": 50,
   "dubbelingen": 38,
   "dubbelingLijst": [
     {
@@ -908,8 +908,8 @@
   "top": [
     {
       "naam": "SOORTEN",
-      "domeinen": 51,
-      "betekenissen": 49,
+      "domeinen": 52,
+      "betekenissen": 50,
       "hoogsteOverlap": 0.2,
       "soort": "gemengd",
       "waar": [
@@ -1197,6 +1197,18 @@
             "betaling",
             "app",
             "partner"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/lesroute.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "uitleg",
+            "link",
+            "doel",
+            "opdracht"
           ]
         },
         {
@@ -3866,57 +3878,69 @@
       ]
     },
     {
-      "naam": "DOELGROEPEN",
-      "domeinen": 4,
-      "betekenissen": 4,
-      "hoogsteOverlap": 0.1,
+      "naam": "GRONDEN",
+      "domeinen": 5,
+      "betekenissen": 5,
+      "hoogsteOverlap": 0,
       "soort": "botsing",
       "waar": [
         {
           "bestanden": [
-            "server/functies/register/doelgroepen.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "rtg",
-            "lifestyle",
-            "business",
-            "gast"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/rtfos/berichten.js"
+            "server/kern/commerce/retourlijst.js"
           ],
           "leden": 6,
           "voorbeeld": [
-            "vrijwilligers",
-            "partners",
-            "projectgroep",
-            "deelnemers"
+            "bedenktijd",
+            "niet-zoals-beschreven",
+            "defect",
+            "beschadigd-aangekomen"
           ]
         },
         {
           "bestanden": [
-            "server/kern/service/klassen.js"
+            "server/kern/factuurcorrectie-gronden.js"
           ],
           "leden": 5,
           "voorbeeld": [
-            "gast",
-            "lid",
-            "zaak",
-            "organisatie"
+            "onterecht",
+            "dubbel",
+            "bedrag-te-hoog",
+            "niet-geleverd"
           ]
         },
         {
           "bestanden": [
-            "server/school/peiling.js"
+            "server/kern/horeca/correctielijst.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "verkeerd-bereid",
+            "niet-gebracht",
+            "teruggestuurd",
+            "vergissing"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/identiteit/doelen.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "overeenkomst",
+            "wettelijk",
+            "bescherming",
+            "toestemming"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/lesroute.js"
           ],
           "leden": 3,
           "voorbeeld": [
-            "ouders",
-            "leerlingen",
-            "personeel"
+            "open-licentie",
+            "licentie",
+            "eigen-werk"
           ]
         }
       ]

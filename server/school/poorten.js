@@ -1,6 +1,6 @@
 /* School: de poorten -- wie mag wat openen.
 
-   Vier manieren om binnen te komen, en ze staan hier bij elkaar omdat het een
+   Vijf manieren om binnen te komen, en ze staan hier bij elkaar omdat het een
    begrip is: wie is dit, en mag die dit zien. Verspreid over de deelmodules
    zou elke laag zijn eigen versie krijgen, en dan lopen ze uit elkaar.
 
@@ -8,7 +8,8 @@
      personeelVan  -- een medewerker, met zijn eigen personeel-token;
      klasVan       -- de klas: eigen klas-token, de leraar die hem geeft, een
                       teamlid, de lopende waarnemer, of de directie;
-     gezinSessie   -- een gezin, via de gezins- en profielsessie.
+     gezinSessie   -- een gezin, via de gezins- en profielsessie;
+     klasLeerling  -- een leerling in zijn klas, voor eigen werk alleen hijzelf.
 
    De waarnemer telt alleen zolang zijn waarneming loopt (./waarneming.js): een
    overname zonder einde is een tweede vaste leraar via de achterdeur. */
@@ -77,7 +78,18 @@ function maakPoorten({ K, S, gezinVan, profielVan }) {
     return (k.leerlingen || []).find(l => l.sleutel === leerlingSleutel(g.code, profielId));
   }
 
-  return { schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, leerlingSleutel };
+  /* De leerling in zijn klas. Een ouder kijkt mee met zijn eigen kind; met
+     `zelf` komt alleen het kind erdoor, want eigen werk maak je zelf. */
+  function klasLeerling(req, res, zelf) {
+    const s = gezinSessie(req, res); if (!s) return null;
+    const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
+    if (!k) { res.status(404).json({ error: 'Klas niet gevonden.' }); return null; }
+    const l = leerlingVan(k, s.g, !zelf && s.beheerder && req.body.profielId ? String(req.body.profielId) : s.p.id);
+    if (!l) { res.status(403).json({ error: zelf ? 'Je zit niet in deze klas.' : 'Dit kind zit niet in deze klas.' }); return null; }
+    return { k, l };
+  }
+
+  return { schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, leerlingSleutel, klasLeerling };
 }
 
 module.exports = { maakPoorten };

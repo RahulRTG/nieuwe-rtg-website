@@ -28,6 +28,8 @@
    termijn. Zie server/lib/klok.js. */
 const { datum } = require('../lib/klok');
 const { week } = require('../kern/belasting');
+const { teBecijferen } = require('../kern/toetsvoorwaarden');
+const { teBeoordelen } = require('../kern/opdracht');
 
 module.exports = (sctx) => {
   const { router, K, S, eigenVeld, klasVan, personeelVan, rapporten } = sctx;
@@ -41,6 +43,8 @@ module.exports = (sctx) => {
       uit.push({ datum: h.deadline, soort: 'huiswerk', vak: eigen ? (h.vak || null) : null, eigen });
     for (const t of (k.toetsen || [])) if (t.datum)
       uit.push({ datum: t.datum, soort: t.soort === 'so' ? 'so' : 'toets', vak: eigen ? (t.vak || null) : null, eigen });
+    for (const o of (k.opdrachten || [])) if (o.deadline)
+      uit.push({ datum: o.deadline, soort: 'opdracht', vak: eigen ? (o.vak || null) : null, eigen });
     return uit;
   }
 
@@ -74,8 +78,7 @@ module.exports = (sctx) => {
       stukken.push(...stukkenVan(k, true));
       /* Nakijkwerk telt op VANDAAG: het ligt er nu, en het schuift niet op door
          het te laten liggen. Dat is precies wat een docent wil zien staan. */
-      const nakijken = (k.toetsen || []).reduce((n, t) => n + Object.values(t.werk || {})
-        .filter(w => w.klaar && !w.becijferd).length, 0);
+      const nakijken = (k.toetsen || []).reduce((n, t) => n + teBecijferen(t, datum().toISOString()), 0) + teBeoordelen(k);
       for (let i = 0; i < Math.min(nakijken, 200); i++) stukken.push({ datum: dag(), soort: 'nakijken', vak: null, eigen: true });
     }
     const concepten = (rapporten && sch ? rapporten(sch) : [])

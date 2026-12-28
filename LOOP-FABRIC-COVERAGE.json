@@ -4885,7 +4885,8 @@
       "server/translate/woordenboek/nl2en-delen/deel2.js",
       "server/verificatie-bewaartermijn.js",
       "server/verificatie-wiswerk.js",
-      "server/webpush.js"
+      "server/webpush.js",
+      "server/school/toets.js"
     ],
     "feedbackComplaintCandidates": [
       "server/betaal/connect/melding.js",
@@ -5082,7 +5083,8 @@
       "server/routes/supplier/retail.js",
       "server/routes/webbrowser.js",
       "server/school/aanwezigheid.js",
-      "server/school/verbonden.js"
+      "server/school/verbonden.js",
+      "server/school.js"
     ],
     "deliveryRecoveryCandidates": [
       "server/accounts/achtergrond.js",
@@ -8415,7 +8417,9 @@
       "server/web/bestanden.js",
       "server/web/routeindex.js",
       "server/web/routing.js",
-      "server/webauthn/index.js"
+      "server/webauthn/index.js",
+      "server/opzet/kernlaag3b.js",
+      "server/routes/leerstof.js"
     ]
   },
   "domains": [
@@ -18028,10 +18032,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 370,
-        "mutationRoutes": 342,
-        "declaredMutationSemantics": 143,
-        "sourceFileCount": 85,
+        "routeCount": 402,
+        "mutationRoutes": 374,
+        "declaredMutationSemantics": 175,
+        "sourceFileCount": 95,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -18052,7 +18056,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 69,
+        "sourceFilesOmitted": 79,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18174,10 +18178,10 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 217,
-        "mutationRoutes": 216,
-        "declaredMutationSemantics": 92,
-        "sourceFileCount": 58,
+        "routeCount": 249,
+        "mutationRoutes": 248,
+        "declaredMutationSemantics": 124,
+        "sourceFileCount": 68,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
@@ -18190,15 +18194,15 @@
           "server/school/bellen.js",
           "server/school/bewijs.js",
           "server/school/bijdrage.js",
+          "server/school/bijlage-termijn.js",
           "server/school/bijles.js",
           "server/school/dag.js",
           "server/school/denkfout.js",
           "server/school/directie.js",
           "server/school/dossier.js",
-          "server/school/excursie.js",
-          "server/school/financien-beheer.js"
+          "server/school/excursie.js"
         ],
-        "sourceFilesOmitted": 42,
+        "sourceFilesOmitted": 52,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",
@@ -24019,13 +24023,14 @@
         "/api/leerstof"
       ],
       "behaviourEvidence": {
-        "routeCount": 10,
-        "mutationRoutes": 10,
-        "declaredMutationSemantics": 2,
-        "sourceFileCount": 1,
+        "routeCount": 13,
+        "mutationRoutes": 13,
+        "declaredMutationSemantics": 5,
+        "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 2,
         "sourceFiles": [
+          "server/routes/leerstof-nakijk.js",
           "server/routes/leerstof.js"
         ],
         "sourceFilesOmitted": 0,

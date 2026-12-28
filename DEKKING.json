@@ -30,6 +30,16 @@
         "pad": "journaal.twee",
         "bytes": 76922,
         "sha256": "15a0a92e4099e88e7f9d46960b471312cd324b073e47de3948fcd19256b8b5a9"
+      },
+      {
+        "pad": "vu.log",
+        "bytes": 185894,
+        "sha256": "86c197d12b9404bfd132fcc4741ce2860065c0ed045c0ad92cb73a831228c102"
+      },
+      {
+        "pad": "x.log",
+        "bytes": 2847,
+        "sha256": "ec7c6ff7ddc8b3764a39f5c423e6b96a49b088f6e789bbfcd6648ca3829b4415"
       }
     ],
     "suiteStatus": null
@@ -5801,6 +5811,42 @@
     "GET /toestel/cel",
     "GET /toestel/cel.js",
     "GET /toestel/manifest.json",
-    "GET /werken/:code"
+    "GET /werken/:code",
+    "POST /api/foundation/school/directie/bijlagetermijn",
+    "POST /api/foundation/school/invoer/lees",
+    "POST /api/foundation/school/invoer/neem",
+    "POST /api/foundation/school/leerplan/keur",
+    "POST /api/foundation/school/leerplan/officieel",
+    "POST /api/foundation/school/leerplan/raakt",
+    "POST /api/foundation/school/leerplan/school",
+    "POST /api/foundation/school/module/kopieer",
+    "POST /api/foundation/school/module/lijst",
+    "POST /api/foundation/school/module/maak",
+    "POST /api/foundation/school/module/mijn",
+    "POST /api/foundation/school/module/stuk-af",
+    "POST /api/foundation/school/module/weg",
+    "POST /api/foundation/school/module/zet",
+    "POST /api/foundation/school/opdracht/beoordeel",
+    "POST /api/foundation/school/opdracht/bijlage/kies",
+    "POST /api/foundation/school/opdracht/bijlage/lees",
+    "POST /api/foundation/school/opdracht/bijlage/toon",
+    "POST /api/foundation/school/opdracht/bijlage/weg",
+    "POST /api/foundation/school/opdracht/bijlage/wis",
+    "POST /api/foundation/school/opdracht/inleveren",
+    "POST /api/foundation/school/opdracht/inzending",
+    "POST /api/foundation/school/opdracht/lijst",
+    "POST /api/foundation/school/opdracht/maak",
+    "POST /api/foundation/school/opdracht/mijn",
+    "POST /api/foundation/school/opdracht/peer-geef",
+    "POST /api/foundation/school/opdracht/peer-verdeel",
+    "POST /api/foundation/school/opdracht/peer-vrijgeven",
+    "POST /api/foundation/school/opdracht/rubric-concept",
+    "POST /api/foundation/school/opdracht/sluit",
+    "POST /api/foundation/school/opdracht/uitstel",
+    "POST /api/foundation/school/toets/aanpassing",
+    "POST /api/leerstof/nakijken",
+    "POST /api/leerstof/nakijken/oordeel",
+    "POST /api/leerstof/nakijken/stuk",
+    "POST /api/office/leerstof/afgekeurd"
   ]
 }

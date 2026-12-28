@@ -18,14 +18,22 @@ const { KOPPELING } = require('./leerstof-officieel');
 const hash = (x) => crypto.createHash('sha256').update(x).digest('hex').slice(0, 32);
 const lees = (bestand) => fs.readFileSync(path.join(__dirname, bestand), 'utf8');
 
-/* soort opgave -> afdruk van zijn bron. De basisreeks als laatste: daar voegt
-   leerstof-gen.js alle andere soorten aan toe, dus daar staan ze allemaal in. */
+/* De reeksen van leerstof-gen.js, met de basis als laatste: daar voegt dat bestand
+   alle andere soorten aan toe. Een vaste lijst en geen readdirSync: een map die
+   zichzelf inleest, maakt de keuring blind voor losse modules in heel kern/. Een
+   vergeten reeks valt op, want dan heeft een leerdoel geen bron. */
+const REEKSEN = {
+  'leerstof-gen-meten.js': require('./leerstof-gen-meten'), 'leerstof-gen-meer.js': require('./leerstof-gen-meer'),
+  'leerstof-gen-taal.js': require('./leerstof-gen-taal'), 'leerstof-gen-wereld.js': require('./leerstof-gen-wereld'),
+  'leerstof-gen-vo.js': require('./leerstof-gen-vo'), 'leerstof-gen-aanpak.js': require('./leerstof-gen-aanpak'),
+  'leerstof-gen-lezen.js': require('./leerstof-gen-lezen'), 'leerstof-gen-wiskunde.js': require('./leerstof-gen-wiskunde'),
+  'leerstof-gen-toepassen.js': require('./leerstof-gen-toepassen'), 'leerstof-gen-basis.js': require('./leerstof-gen-basis') };
+/* soort opgave -> afdruk van het bestand waar hij gemaakt wordt */
 const BRON = {};
-const BASIS = 'leerstof-gen-basis.js';
-for (const bestand of fs.readdirSync(__dirname).filter(f => /^leerstof-gen-.*\.js$/.test(f) && f !== BASIS).sort().concat(BASIS)) {
+for (const [bestand, module_] of Object.entries(REEKSEN)) {
   const tekst = lees(bestand), delen = [...tekst.matchAll(/require\('\.\/(leerstof-[^']+)'\)/g)].map(m => m[1].replace(/(\.js)?$/, '.js')).sort();
   const afdruk = hash(tekst + delen.map(lees).join('\n'));
-  for (const reeks of Object.values(require('./' + bestand)))
+  for (const reeks of Object.values(module_))
     if (reeks && typeof reeks === 'object' && !Array.isArray(reeks))
       for (const soort of Object.keys(reeks)) if (typeof reeks[soort] === 'function' && !BRON[soort]) BRON[soort] = afdruk;
 }

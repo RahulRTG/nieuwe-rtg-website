@@ -47,3 +47,27 @@ test('5. een async schrijver wordt geweigerd: hij zou na de commit pas muteren',
   const { v } = eerlijk();
   await assert.rejects(v.antwoord(async () => ({ ok: true })), /SYNCHRONE schrijver/);
 });
+
+/* Een route die het logboek niet afwacht, stuurt haar antwoord in dezelfde tik. Kwam save() pas na
+   een await, dan zag de antwoordpoort van PostgreSQL een wijziging waar niemand om vroeg: een 500. */
+test('6. een synchrone mutatie is in dezelfde tik bewaard; op een async mutatie wordt gewacht', async () => {
+  const { v, saves } = eerlijk(), log = [];
+  const bezig = v(() => { log.push('regel'); });
+  assert.deepEqual([log.length, saves.length], [1, 1], 'gemuteerd en gemeld voordat de aanroeper verder gaat');
+  assert.equal(await bezig, null);
+
+  let laatDoor;
+  const wacht = v(() => new Promise(r => { laatDoor = () => { log.push('laat'); r(); }; }));
+  await Promise.resolve();
+  assert.equal(saves.length, 1, 'niets bewaard zolang de mutatie nog loopt');
+  laatDoor(); await wacht;
+  assert.deepEqual([log, saves.length], [['regel', 'laat'], 2]);
+
+  // Binnen een lopende bundel hetzelfde: de buitenste legt vast.
+  const inBundel = []; let open = true;
+  const b = maakVastleggen({ bron: 'toets', store: 'json', save: () => inBundel.push(1), inBundel: () => open,
+    bijeen: async () => { throw new Error('de binnenste opent geen eigen bundel'); } });
+  const binnen = b(() => {});
+  assert.equal(inBundel.length, 1);
+  assert.equal(await binnen, null); open = false;
+});

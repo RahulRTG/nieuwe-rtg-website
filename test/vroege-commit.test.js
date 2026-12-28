@@ -120,6 +120,39 @@ test('de tweede betaling ziet de eerste: er gaat nooit meer af dan er is', async
   assert.deepEqual(o.bewaard('payBoekingen').map(r => r.id), ['B1']);
 });
 
+/* Of geld weg mag, hangt ook af van wat er vastgezet staat. Dat is een andere collectie dan de saldi, en
+   wat het verzoek DAAR net wijzigde zag de boeking niet: een geinde borg telde nog mee als vastgezet. */
+test('de boeking ziet wat het verzoek in een andere collectie klaar heeft staan, naast het werk van een ander', async () => {
+  const begin = { ...GELD, vast: [{ id: 'V1', centen: 80 }, { id: 'V2', centen: 5 }], log: [] };
+  const o = opslag(begin), gezien = [];
+  const inn = (id, centen, doe) => o.verzoek(async () => {
+    doe(); context.noteerSave();
+    return o.boek({ sleutel: maakSleutel('pay-oplaad', [id]), afdruk: 'a'.repeat(64),
+      identiteit: { domein: 'pay', van: 'lid:a', naar: 'partner:Z', centen, soort: 'zaak', ref: id }, collecties: ['paySaldi', 'payBoekingen'] },
+    () => {
+      const vast = (db.data.vast || []).reduce((s, v) => s + v.centen, 0); gezien.push(vast);
+      return db.data.paySaldi['lid:a'] - vast < centen ? { status: 402 } : boekRij(id, 'lid:a', 'partner:Z', centen);
+    });
+  });
+  assert.equal((await inn('b0', 60, () => { db.data.log.push({ id: 'l0' }); })).status, 402, 'zonder vrijgave staat het geld vast');
+  const uit = await inn('b1', 60, () => {
+    db.data.vast.splice(0, 1);                                      // het verzoek geeft V1 vrij
+    state.getRuweData().vast = [...kopie(begin.vast), { id: 'V3', centen: 7 }];   // en een ander zet er intussen een bij
+    o.ander('vast', v => { v.push({ id: 'V3', centen: 7 }); });
+  });
+  assert.equal(uit.ok, true, JSON.stringify(uit));
+  assert.deepEqual(gezien, [85, 12]);
+  assert.deepEqual([o.bewaard('paySaldi'), o.bewaard('vast')], [{ 'lid:a': 40, 'partner:Z': 60 }, [{ id: 'V2', centen: 5 }, { id: 'V3', centen: 7 }]]);
+  // Alleen zolang hij kijkt: een geweigerd verzoek laat niets achter.
+  const ervoor = kopie(state.getRuweData());
+  const nee = await o.verzoek(async () => { db.data.vast = []; context.noteerSave(); delete db.data.log;
+    return o.boek({ sleutel: maakSleutel('pay-oplaad', ['b2']), afdruk: 'a'.repeat(64),
+      identiteit: { domein: 'pay', van: 'lid:a', naar: 'partner:Z', centen: 1, soort: 'zaak', ref: 'b2' }, collecties: ['paySaldi', 'payBoekingen'] },
+    () => { gezien.push([db.data.vast.length, db.data.log]); return { status: 402 }; }); }, { geweigerd: true });
+  assert.deepEqual([nee.status, gezien.pop()], [402, [0, undefined]]);
+  assert.deepEqual(kopie(state.getRuweData()), ervoor);
+});
+
 test('een sleutel die al bekend is: het eigen werk wordt pas aan het eind vastgelegd, en een keer', async () => {
   const o = opslag(GELD);
   await o.verzoek(() => metSleutel(o, 'OP', 'extern:kaart', 'lid:a', 50));

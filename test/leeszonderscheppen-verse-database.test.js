@@ -55,6 +55,39 @@ function schrijft({ db, saves }, wat, doe) {
   return uit;
 }
 
+/* ------------------------------------------------- de organisatie en haar post */
+test('organisatie: een reisaanvraag of uitvoer vraagt haar stand en haar pakket, en legt geen van beide vast', () => {
+  const o = vers({ tenants: { 'O-A': { org: 'O-A', bij: '2026-12-01T00:00:00.000Z', werkruimtes: [], zaken: [] } } });
+  const register = require('../server/kern/tenant/register')({ db: o.db, save: o.save, schoon, crypto });
+  const loop = require('../server/kern/tenant/levensloop')({ db: o.db, save: o.save, schoon, register, uitgang: {} });
+  const contract = require('../server/kern/tenant/contract')({ db: o.db, save: o.save, schoon });
+  leestAlleen(o, { stand: () => assert.equal(loop.stand('O-A').stand, 'actief'),
+    contract: () => assert.equal(contract.van('O-A').pakket, 'proef'),
+    'mag er een werkruimte bij': () => assert.equal(contract.magWerkruimteErbij('O-A').ok, true) });
+  schrijft(o, 'de opzegging', () => assert.equal(loop.zet('O-A', { naar: 'opzegging', reden: 'einde van de proef', door: 'Techniek' }).ok, true));
+  assert.equal(o.db.data.tenants['O-A'].levensloop.stand, 'opzegging');
+});
+
+test('gedeeld postvak: een bericht openen maakt geen dossier, eraan werken wel', () => {
+  const o = vers({ rtmail: { berichten: [{ id: 'm1', van: 'klant', naar: 'balie@rtg', onderwerp: 'Vraag', draad: 'd1', at: '2026-12-01T10:00:00.000Z' }] } });
+  const team = { id: 'T1', naam: 'Balie', adres: 'balie@rtg', leden: [{ key: 'user-1', codenaam: 'Nova Vuur' }] };
+  o.db.data.rtmailTeams = [team];
+  const sla = { klok: () => ({ overschreden: false }), antwoorden: () => [], NORM_MINUTEN: {} };
+  const dos = require('../server/kern/rtmail-dossier')({ db: o.db, save: o.save, crypto, sla,
+    rtmail: { postvak: () => o.db.data.rtmail.berichten }, team: { teamMet: id => (id === 'T1' ? team : null), isLid: (t, k) => k === 'user-1' } });
+  const ik = { key: 'user-1' };
+  leestAlleen(o, { dossier: () => assert.equal(dos.dossier(ik, 'T1', 'm1').dossier.status, 'nieuw'),
+    overzicht: () => assert.equal(dos.overzicht(ik, 'T1').open, 1),
+    'een onbekende status': () => assert.ok(dos.zetStatus(ik, 'T1', 'm1', 'weg').error) });
+  schrijft(o, 'een notitie', () => assert.equal(dos.notitie(ik, 'T1', 'm1', 'teruggebeld').ok, true));
+  schrijft(o, 'een prioriteit', () => assert.equal(dos.zetPrioriteit(ik, 'T1', 'm1', 'hoog').ok, true));
+  schrijft(o, 'een koppeling', () => assert.equal(dos.koppel(ik, 'T1', 'm1', { ticketId: 'TK-1' }).ok, true));
+  schrijft(o, 'afhandelen', () => assert.equal(dos.zetStatus(ik, 'T1', 'm1', 'afgehandeld').ok, true));
+  assert.deepEqual({ ...team.dossiers.m1, notities: team.dossiers.m1.notities.map(n => [n.door, n.tekst]) },
+    { status: 'afgehandeld', prioriteit: 'hoog', notities: [['Nova Vuur', 'teruggebeld']], klantId: null, ticketId: 'TK-1' });
+  assert.equal(dos.overzicht(ik, 'T1').open, 0);
+});
+
 /* ------------------------------------------------- het schild en de techniek */
 test('wacht: het schild stelt zijn vraag bij elk verzoek en legt niets aan', () => {
   const o = vers(), w = require('../server/kern/wacht')({ db: o.db, save: o.save });

@@ -33,7 +33,10 @@ module.exports = function hangDwarseRoutersVervolgOp(grens) {
      een rol in haar werkruimte. Staat NA bedrijf, want de runtime-routes
      hergebruiken de twee poorten die de werkruimte al had (beheer-token en
      lid-token) in plaats van er een derde bij te bedenken. */
-  require('../routes/tenant')(grens('tenant'));
+  const huurders = grens('tenant');
+  require('../routes/tenant')(huurders);
+  // Het quotum telt op PostgreSQL buiten het verzoek om (kern/tenant/quotum.js).
+  if (require('../db').STORE === 'postgres') huurders.tenant.contract.hangEigenCommit(require('../db').bewerkCollectie);
   require('../routes/labfonds')(grens('labfonds'));
   require('../routes/aanmeldingen')(grens('aanmeldingen'));
   require('../routes/ledenregister')(grens('ledenregister'));

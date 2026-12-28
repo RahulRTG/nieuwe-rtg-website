@@ -105,7 +105,7 @@ module.exports = (ctx, schrijver) => {
         const hadLive = new Set(collecties.filter(k => Object.hasOwn(dataNu, k)));
         try {
           for (const k of collecties) dataNu[k] = concept[k];
-          antwoord = werk();
+          antwoord = eigen.rondom(dataNu, werk);
           // zie db/economische-boeking-sqlite.js: de bewerker mag de bak vervangen
           for (const k of collecties) concept[k] = dataNu[k];
         } finally {

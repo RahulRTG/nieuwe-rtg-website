@@ -42,8 +42,10 @@ module.exports = ({ db, save, schoon }) => {
   const eigen = (o, k) => (o && Object.prototype.hasOwnProperty.call(o, String(k)) ? o[String(k)] : null);
   const haal = (org) => eigen(db.data.tenants || {}, String(org || '').trim().toUpperCase());
 
+  // `lees` is voor wie kijkt en legt niets aan; `pot` is voor wie schrijft.
+  const lees = (t) => t.contract || { pakket: 'proef', ingegaan: t.bij || nu(), tot: null, door: null };
   function pot(t) {
-    if (!t.contract) t.contract = { pakket: 'proef', ingegaan: t.bij || nu(), tot: null, door: null };
+    if (!t.contract) t.contract = lees(t);
     return t.contract;
   }
   const loopt = (c) => !c.tot || Date.parse(c.tot) > klokNu();
@@ -57,13 +59,13 @@ module.exports = ({ db, save, schoon }) => {
   function van(org) {
     const t = haal(org);
     if (!t) return null;
-    const c = pot(t);
+    const c = lees(t);
     const g = grenzenVan(c);
     return {
       org: t.org, pakket: c.pakket, naam: (PAKKETTEN[c.pakket] || PAKKETTEN.proef).naam,
       ingegaan: c.ingegaan, tot: c.tot || null, loopt: loopt(c),
       grenzen: g,
-      verbruik: { werkruimtes: t.werkruimtes.length, apiDitUur: uurteller(t).n, uurGrens: g.apiPerUur },
+      verbruik: { werkruimtes: t.werkruimtes.length, apiDitUur: verbruikt(t), uurGrens: g.apiPerUur },
       nietAfgedwongen: NIET_AFGEDWONGEN,
       let: loopt(c) ? null
         : 'Dit contract is verlopen. Er komt geen nieuwe inrichting meer bij; wie er werkt blijft werken en de uitvoer blijft open. ' +
@@ -121,7 +123,7 @@ module.exports = ({ db, save, schoon }) => {
     if (!t) return { ok: true };                       // geen tenant: geen contractgrens
     const abo = magInrichting(org);
     if (!abo.ok) return abo;
-    const c = pot(t);
+    const c = lees(t);
     const g = grenzenVan(c);
     if (!loopt(c))
       return { ok: false, reden: 'Het contract van ' + t.org + ' is verlopen op ' + c.tot + '. Er komt geen inrichting meer bij tot het is verlengd; wat er draait blijft draaien.' };
@@ -139,7 +141,7 @@ module.exports = ({ db, save, schoon }) => {
         ' Bestaand werk, facturen, betalen, opzeggen en noodzakelijke nazorg blijven bereikbaar.' };
   }
 
-  const { uurteller, tel, telInWerkkopie, VLOEDLIJN } = require('./quotum')({ pot, grenzenVan, haal, save });
+  const { verbruikt, tel, telInWerkkopie, hangEigenCommit, spoel, VLOEDLIJN } = require('./quotum')({ pot, lees, grenzenVan, haal, save });
 
-  return { van, zet, magWerkruimteErbij, magInrichting, tel, telInWerkkopie, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
+  return { van, zet, magWerkruimteErbij, magInrichting, tel, telInWerkkopie, hangEigenCommit, spoel, PAKKETTEN, NIET_AFGEDWONGEN, VLOEDLIJN };
 };

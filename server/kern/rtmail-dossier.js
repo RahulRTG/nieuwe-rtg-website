@@ -52,9 +52,15 @@ module.exports = ({ db, save, crypto, rtmail, team, sla }) => {
     const m = store().berichten.find(x => x.id === berichtId);
     if (!m) return { error: 'Dit bericht bestaat niet.' };
     if (!adresLaag.zelfdeBus(m.naar, t.adres)) return { error: 'Dit bericht ligt niet in het postvak van dit team.' };
-    if (!t.dossiers || typeof t.dossiers !== 'object') t.dossiers = {};
-    if (!t.dossiers[m.id]) t.dossiers[m.id] = { status: 'nieuw', prioriteit: 'normaal', notities: [], klantId: null, ticketId: null };
-    return { t, m, d: t.dossiers[m.id] };
+    return { t, m, d: vanBericht(t, m.id) };
+  }
+  // Een bericht zonder dossier IS nieuw. Lezen legt niets aan; pas wie schrijft hangt het eraan.
+  const vanBericht = (t, id) => (t.dossiers || {})[id] ||
+    { status: 'nieuw', prioriteit: 'normaal', notities: [], klantId: null, ticketId: null };
+  function hang(p) {
+    if (!p.t.dossiers || typeof p.t.dossiers !== 'object') p.t.dossiers = {};
+    if (!p.t.dossiers[p.m.id]) p.t.dossiers[p.m.id] = p.d;
+    p.d = p.t.dossiers[p.m.id];
   }
 
   const wieBen = (t, key) => ((t.leden || []).find(l => l.key === key) || {}).codenaam || 'een teamlid';
@@ -77,7 +83,7 @@ module.exports = ({ db, save, crypto, rtmail, team, sla }) => {
     const p = poort(sess, teamId, berichtId);
     if (p.error) return p;
     if (!STATUSSEN.includes(status)) return { error: 'Kies een status: ' + STATUSSEN.join(', ') + '.' };
-    p.d.status = status;
+    hang(p); p.d.status = status;
     /* "afgehandeld" is dezelfde waarheid als de afgehandeld-lijst van het team;
        die twee mogen niet uiteenlopen, dus zetten we ze samen. */
     if (!p.t.afgehandeld) p.t.afgehandeld = {};
@@ -91,7 +97,7 @@ module.exports = ({ db, save, crypto, rtmail, team, sla }) => {
     const p = poort(sess, teamId, berichtId);
     if (p.error) return p;
     if (!PRIORITEITEN.includes(prioriteit)) return { error: 'Kies een prioriteit: ' + PRIORITEITEN.join(', ') + '.' };
-    p.d.prioriteit = prioriteit;
+    hang(p); p.d.prioriteit = prioriteit;
     save();
     return { ok: true, prioriteit, klok: klok(p.t, p.m, p.d) };
   }
@@ -102,7 +108,7 @@ module.exports = ({ db, save, crypto, rtmail, team, sla }) => {
     const t = kap(tekst, 1000);
     if (!t) return { error: 'Wat wilt u erbij noteren?' };
     if ((p.d.notities || []).length >= MAX_NOTITIES) return { error: 'Er staan al ' + MAX_NOTITIES + ' notities bij dit bericht.' };
-    p.d.notities.push({ id: crypto.randomBytes(4).toString('hex'), door: wieBen(p.t, sess.key), tekst: t, at: nu() });
+    hang(p); p.d.notities.push({ id: crypto.randomBytes(4).toString('hex'), door: wieBen(p.t, sess.key), tekst: t, at: nu() });
     save();
     return { ok: true, notities: p.d.notities.length,
       let: 'Deze notitie is intern. Hij gaat nooit mee in een antwoord aan de afzender.' };
@@ -113,6 +119,7 @@ module.exports = ({ db, save, crypto, rtmail, team, sla }) => {
   function koppel(sess, teamId, berichtId, { klantId, ticketId } = {}) {
     const p = poort(sess, teamId, berichtId);
     if (p.error) return p;
+    hang(p);
     if (klantId !== undefined) p.d.klantId = kap(klantId, 20) || null;
     if (ticketId !== undefined) p.d.ticketId = kap(ticketId, 20) || null;
     save();
@@ -128,7 +135,7 @@ module.exports = ({ db, save, crypto, rtmail, team, sla }) => {
     if (!t) return { error: 'Dit team bestaat niet.' };
     if (!team.isLid(t, sess.key)) return { error: 'Je zit niet in dit team.' };
     const rijen = rtmail.postvak(t.adres, { limit: 200 }).map(m => {
-      const d = (t.dossiers || {})[m.id] || { status: 'nieuw', prioriteit: 'normaal', notities: [] };
+      const d = vanBericht(t, m.id);
       return { id: m.id, van: m.van, onderwerp: m.onderwerp, at: m.at, vertrouwd: m.vertrouwd,
         status: d.status, prioriteit: d.prioriteit, notities: (d.notities || []).length,
         klantId: d.klantId || null, ticketId: d.ticketId || null,

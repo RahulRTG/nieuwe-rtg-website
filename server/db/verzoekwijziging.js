@@ -106,6 +106,10 @@ function eigenWerk(ctx, sleutels) {
   return eigen;
 }
 
+// En wat het verzoek ELDERS klaar heeft staan: de bewerker van een boeking kijkt daar ook (../pg/eigenwerk.js).
+const eigenWerkElders = (ctx, sleutels) => verzamel(ctx).filter((w) => !sleutels.includes(w.sleutel))
+  .map((w) => (ctx.wissing ? { ...w, wissing: ctx.wissing } : w));
+
 /* Na een vroege commit. `mee`: het eigen werk is met de bewerker vastgelegd. Kwam er TIJDENS de
    commit iets bij (een stap die niet werd afgewacht), dan blijft het vak staan met alleen dat. */
 function laatLos(ctx, sleutels, spoor) {
@@ -124,4 +128,4 @@ function laatLos(ctx, sleutels, spoor) {
     waarde: b.waarde, bestaat: true, heen: new WeakMap(), terug: new WeakMap() });
 }
 
-module.exports = { maakVak, bijStam, wijzigingen, onbevestigdeWijzigingen, eigenWerk, laatLos };
+module.exports = { maakVak, bijStam, wijzigingen, onbevestigdeWijzigingen, eigenWerk, eigenWerkElders, laatLos };

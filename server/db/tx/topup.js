@@ -38,7 +38,7 @@
    ========================================================================== */
 'use strict';
 
-const { grensVan } = require('../../archief');
+const { grensVan } = require('../../archiefregels');
 
 const TOPUP_BROK = Math.max(1, Number(process.env.TX_TOPUP_BROK || 500));
 const adem = () => new Promise(r => setImmediate(r));

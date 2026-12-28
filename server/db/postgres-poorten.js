@@ -34,13 +34,19 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
        (bedrijf/productie-identiteit.js): dezelfde inlees als LISTEN en de poll,
        maar nu, op de commitrij, en buiten de requestcontext zodat de werkkopie
        van het verzoek daarna uit de actuele stand wordt gemaakt. Geen gezonde
-       motor is geen oude stand maar een fout: de deur blijft dan dicht. */
-    verversPostgres: () => slot(() => {
-      const pg = motor();
-      if (store !== 'postgres' || !pg || !klaar() || typeof pg.haalNieuwer !== 'function')
-        throw Object.assign(new Error('De actuele PostgreSQL-stand is niet leesbaar.'), { code: 'PG_ONGEZOND' });
-      const state = require('./state');
-      return require('./verzoekcontext').zonder(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()));
+       motor is geen oude stand maar een fout: de deur blijft dan dicht. Ook als
+       zij tijdens het lezen dichtging, want dan las het niet uit. */
+    verversPostgres: () => slot(async () => {
+      const gezond = () => {
+        const pg = motor();
+        if (store !== 'postgres' || !pg || !klaar() || typeof pg.haalNieuwer !== 'function')
+          throw Object.assign(new Error('De actuele PostgreSQL-stand is niet leesbaar.'), { code: 'PG_ONGEZOND' });
+        return pg;
+      };
+      const pg = gezond(), state = require('./state');
+      const aantal = await require('./verzoekcontext').zonder(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()));
+      gezond();
+      return aantal;
     })
   };
 };

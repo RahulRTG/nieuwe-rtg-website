@@ -11,7 +11,7 @@ const { onthoud, volg } = require('./verzoekbasis');
 const { ruw } = require('../db/mutatietracker');
 
 module.exports = (ctx) => {
-  const { pool, uitStore, toegepast, laatsteJson } = ctx;
+  const { pool, uitStore, toegepast, laatsteJson, wacht = () => false } = ctx;
 
   /* Haal collecties op die een ander proces sinds onze laagst-toegepaste versie
      schreef en werk db.data bij (met merge als wij lokaal iets openstaan hebben).
@@ -36,6 +36,8 @@ module.exports = (ctx) => {
       if (!vr.rows.length) continue;
       const ver = Number(vr.rows[0].ver);
       if (ver <= (toegepast.get(r.key) || 0)) continue;
+      // hier staat iets open van buiten een verzoek: dat gaat voor, en het herstel leest dit daarna (../db/resync.js)
+      if (wacht()) break;
       /* Een GRAFSTEEN: een ander proces heeft deze collectie bewust gewist. Hier
          toepassen en niet mergen -- anders zet deze node hem bij de volgende
          flush gewoon weer terug, en is het wissen alleen gelukt op de machine

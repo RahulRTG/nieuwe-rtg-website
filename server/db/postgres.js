@@ -102,7 +102,7 @@ async function startPostgres(voorGereed) {
   if (STORE !== 'postgres') return false;
   pgKlaar = false; pgBasisKlaar = false; pgOpstart = true;
   const opstartPg = require('../pg').maakPg({ merge3, kluis, log: pgLog, url: DATABASE_URL,
-    onFout: (e, bron) => verzoeken.ongezond(e, bron) });
+    onFout: (e, bron) => verzoeken.ongezond(e, bron), wacht: () => verzoeken.achtergrondOpen() });
   pg = opstartPg;
   try {
     await pg.schema();

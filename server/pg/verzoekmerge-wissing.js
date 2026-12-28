@@ -56,10 +56,22 @@ function ketenNaWissing(b, ons, hun) {
   return uit;
 }
 
-function getalAnders(a, b) {
-  if (typeof b === 'number') return typeof a === 'number' && a !== b;
-  return !!a && !!b && typeof a === 'object' && typeof b === 'object' && Object.keys(b).some((k) => getalAnders(a[k], b[k]));
+/* Welke rij van nu bij welke rij van toen hoort. Op eigen nummer, en anders op inhoud: wat gelijk bleef valt weg, de rest
+   hoort op volgorde bij elkaar. Op plaats vergelijken zag na het weghalen van een rij overal andere getallen staan. */
+function paren(a, b) {
+  const nummer = NUMMERS.find((n) => uniek(a, n) && uniek(b, n));
+  if (nummer) { const oud = new Map(a.map((rij) => [nummer(rij), rij])); return b.map((rij) => [oud.get(nummer(rij)), rij]); }
+  const na = naarInhoud(a), nb = naarInhoud(b), inA = new Set(na), inB = new Set(nb), rest = a.filter((_, i) => !inB.has(na[i]));
+  return b.filter((_, i) => !inA.has(nb[i])).map((rij, i) => [rest[i], rij]);
 }
+/* Veranderde er tussen `a` en `b` een getal waar `telt` ja op zegt? Een nieuw record brengt een beginstand mee: geen wijziging. */
+const anders = (telt) => function loop(a, b, pad) {
+  if (typeof b === 'number') return typeof a === 'number' && a !== b && telt(pad);
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object') return false;
+  if (Array.isArray(a) && Array.isArray(b)) return paren(a, b).some(([x, y]) => loop(x, y, pad));
+  return Object.keys(b).some((k) => loop(a[k], b[k], pad + '.' + k));
+};
+const getalAnders = anders(() => true);
 
 /* `b` is wat de wissing las, `ons` wat zij ervan maakte, `hun` wat er nu staat. Geeft de lijst, of
    null als niet te zeggen is waar iets hoort: dan geldt de gewone regel van ./verzoekmerge.js. */
@@ -127,9 +139,7 @@ const SALDI = new Set(['paySaldi', 'bankSaldi', 'directOntvangsten']);
    mensen op hetzelfde zetten) is hetzelfde antwoord geen verlies, en een "laad opnieuw" wel. Bij een nieuw record is
    het een beginstand en geen wijziging. */
 const OP_NAAM = /(?:^|\.)(?:voorraad|saldo|tegoed(?:Centen)?|restCenten|punten|pot|besteed|uitgekeerd|opgehaald(?:Centen)?|bezet|beschikbaar)$/;
-const opraakAnders = (a, b, pad) => (typeof b === 'number' ? typeof a === 'number' && a !== b && OP_NAAM.test(pad)
-  : !!a && !!b && typeof a === 'object' && typeof b === 'object' && Object.keys(b).some((k) => opraakAnders(a[k], b[k], pad + '.' + k)));
-const OPRAAK = { lijst: () => null, telde: opraakAnders };
+const OPRAAK = { lijst: () => null, telde: anders((pad) => OP_NAAM.test(pad)) };
 const telling = (w) => (SALDI.has(w.sleutel) ? SALDO : w.dubbel ? TELT : OPRAAK);
 
 module.exports = { voegWissingSamen, telling };

@@ -9,6 +9,7 @@
 const crypto = require('crypto');
 const S = require('../accounts/state');
 const accountDuurzaamheid = require('../accounts/duurzaamheid');
+const { haakNaCommit } = require('../db/verzoekcontext');
 
 const HERSTEL_MS = 15000;
 const CLAIM_MS = 30000;
@@ -165,7 +166,10 @@ module.exports = function maakGebruikerSync({ accounts, scim, cascade, log, klok
         const user = accounts.getUserById(Number(taak.userId));
         if (!user || user.actief !== 0) { klaar(taak.org, taak.userId); continue; }
         cascade(taak.org, user);
-        klaar(taak.org, taak.userId);
+        /* Pas afvinken als de intrekking in Werk OS vaststaat: op PostgreSQL volgt die commit hierna, en gaat hij
+           niet door, dan hoort de volgende ronde het opnieuw te doen (../db/resync.js). Elders staat zij al vast. */
+        const af = () => klaar(taak.org, taak.userId);
+        if (!haakNaCommit(af)) af();
         hersteld++;
       } catch (e) {
         fout(db, taak, e, tijd());

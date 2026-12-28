@@ -16,7 +16,7 @@
    proces intussen schreef. Dat is `haalNieuwer()` -- dezelfde weg die
    LISTEN/NOTIFY en de poll van twee seconden al continu gebruiken.
 
-   DEZE TOETS BEWAAKT VIJF DINGEN, en de middelste twee zijn er zodat de
+   DEZE TOETS BEWAAKT ZES DINGEN, en de middelste twee zijn er zodat de
    optimalisatie de veiligheid niet stiekem uitholt:
 
      1. een achtergrondsluiting leest LICHT (haalNieuwer), niet zwaar;
@@ -25,7 +25,10 @@
      4. een achtergrondmutatie die botst met wat een andere server vastlegde, wordt
         losgelaten en houdt de poort niet dicht -- een storing wel;
      5. er komt niets bij uit het transactiegrootboek: wat daar staat en in de database
-        niet, is gearchiveerd of niet doorgegaan, en geen achterstand.
+        niet, is gearchiveerd of niet doorgegaan, en geen achterstand;
+     6. wat buiten een verzoek veranderde staat vast, of het is weg MET wat erop wachtte.
+        Dat blijft zo als LISTEN tussendoor binnenkomt, als er tijdens het herstel nog iets
+        bijkomt, en als maar een van de klussen van dat moment botst.
 
    Draai los: node --test test/resync-licht.test.js */
 'use strict';
@@ -33,6 +36,8 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const state = require('../server/db/state');
 const maakGrens = require('../server/db/postgres-verzoeken');
+const context = require('../server/db/verzoekcontext');
+const { metPoort } = require('./lib/verzoekopslag');
 
 /* Een motor die bijhoudt WELKE weg er gelopen is. laadAlles = zwaar,
    haalNieuwer = licht. */
@@ -150,7 +155,6 @@ const stil = async (fn) => {
 };
 
 test('botst een achtergrondmutatie met wat vaststaat, dan gaat de poort open op wat vaststaat', async () => {
-  const context = require('../server/db/verzoekcontext');
   const m = maakMotor(), grens = grensMaken(m);
   await grens.herstelNu();
   const bots = Object.assign(new Error('botst bij klok.laatst'), { code: 'PG_REQUEST_CONFLICT' });
@@ -190,4 +194,85 @@ test('een zware herlading neemt over wat de database heeft, en niets uit het tra
     basisKlaar: () => true, topUp: () => tx.vensterTopUp() });
   await grens.herstelNu();
   assert.deepEqual(state.db.data.orders.map(o => o.ref), ['RTG-O-NU']);
+});
+
+/* ---------- 6. wat buiten een verzoek veranderde, met de echte inlees en vastlegging (./lib/verzoekopslag.js) ---------- */
+
+const TAAK = { taak: { t1: { stand: 'open' } }, teller: { n: 0 } };
+const betaald = d => { d.taak.t1.stand = 'betaald'; };
+
+test('schrijft een andere server intussen iets anders, dan is zijn stand de stand en blijft het gevolg uit', async t => {
+  const o = metPoort(t, TAAK);
+  o.klus('mail', betaald);
+  o.ander('taak', v => { v.t1.stand = 'geannuleerd'; });
+  await o.luister();   // LISTEN en de poll staan altijd aan, ook in de honderd milliseconden voor het herstel
+  const regels = await stil(() => o.grens.herstelNu());
+  assert.deepEqual([o.bewaard('taak').t1.stand, state.db.data.taak.t1.stand], ['geannuleerd', 'geannuleerd']);
+  assert.deepEqual(o.gevolgen, [], 'er gaat geen mail uit over een stand die nergens staat');
+  assert.match(regels.join('\n'), /NIET vastgelegd \(taak\)/);
+  assert.equal(o.grens.stand().writeHealthy, true);
+});
+
+test('schrijft niemand anders, dan staat het vast en komt het gevolg een keer', async t => {
+  const o = metPoort(t, TAAK);
+  o.klus('mail', betaald);
+  await o.luister();
+  await o.grens.herstelNu();
+  o.klus('teller', d => { d.teller.n = 1; });
+  await o.grens.herstelNu();
+  assert.deepEqual([o.bewaard('taak').t1.stand, o.bewaard('teller').n, o.gevolgen], ['betaald', 1, ['mail', 'teller']]);
+});
+
+test('daarna leest LISTEN gewoon weer bij', async t => {
+  const o = metPoort(t, TAAK);
+  o.klus('mail', betaald);
+  o.ander('teller', v => { v.n = 7; });
+  await o.luister();
+  assert.equal(state.db.data.teller.n, 0, 'niet zolang er nog iets openstaat');
+  await o.grens.herstelNu();
+  assert.equal(state.db.data.teller.n, 7, 'het herstel heeft het bijgelezen');
+  o.ander('teller', v => { v.n = 8; });
+  await o.luister();
+  assert.equal(state.db.data.teller.n, 8);
+});
+
+test('komt er tijdens het herstel nog iets bij, dan staat dat ook vast voor de poort opengaat', async t => {
+  const o = metPoort(t, TAAK);
+  o.klus('eerste', d => { d.teller.n = 1; });
+  o.stand.voorCommit = () => o.klus('tweede', betaald);
+  await o.grens.herstelNu();
+  assert.deepEqual([o.bewaard('teller').n, o.bewaard('taak').t1.stand, o.grens.stand().writeHealthy], [1, 'betaald', true]);
+  assert.deepEqual(o.gevolgen, ['eerste', 'tweede']);
+});
+
+test('botst een van de klussen van dat moment, dan blijven de andere staan', async t => {
+  const o = metPoort(t, TAAK);
+  o.klus('teller', d => { d.teller.n = 5; });
+  o.klus('mail', betaald);
+  o.ander('taak', v => { v.t1.stand = 'geannuleerd'; });
+  const regels = await stil(() => o.grens.herstelNu());
+  assert.deepEqual([o.bewaard('teller').n, state.db.data.teller.n], [5, 5], 'wat niet botst, is bewaard');
+  assert.deepEqual([o.bewaard('taak').t1.stand, state.db.data.taak.t1.stand], ['geannuleerd', 'geannuleerd']);
+  assert.match(regels.join('\n'), /NIET vastgelegd \(taak\)/, 'en het log noemt alleen wat er weg is');
+});
+
+test('verandert er iets terwijl alles opnieuw wordt gelezen, dan is dat weg, met zijn gevolg, en staat het in het log', async t => {
+  const o = metPoort(t, TAAK), echt = o.motor.laadAlles;
+  o.grens.ongezond(new Error('verbinding weg'), 'poll');
+  o.motor.laadAlles = async () => { const alles = await echt(); o.klus('mail', betaald); return alles; };
+  const regels = await stil(() => o.grens.herstelNu());
+  assert.deepEqual([state.db.data.taak.t1.stand, o.bewaard('taak').t1.stand, o.gevolgen], ['open', 'open', []]);
+  assert.match(regels.join('\n'), /NIET vastgelegd \(tijdens het herladen\)/);
+  assert.equal(o.grens.stand().writeHealthy, true);
+});
+
+test('een verse lezing voor een besluit zegt nee als de poort intussen dichtging', async t => {
+  const o = metPoort(t, TAAK);
+  o.ander('taak', v => { v.t1.stand = 'betaald'; });
+  await o.ververs();
+  assert.equal(state.db.data.taak.t1.stand, 'betaald', 'gewoon: de stand van de ander is er');
+  o.ander('taak', v => { v.t1.stand = 'geannuleerd'; });
+  const echt = o.motor.haalNieuwer;
+  o.motor.haalNieuwer = async (...a) => { o.klus('teller', d => { d.teller.n = 1; }); return echt(...a); };
+  await assert.rejects(() => o.ververs(), { code: 'PG_ONGEZOND' }, 'zij las niet uit, dus er is geen verse stand');
 });

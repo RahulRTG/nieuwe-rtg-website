@@ -274,6 +274,22 @@ test('een kijkteller, dezelfde stand gezet of dezelfde beginstand is geen botsin
     [{ gezien: 5 }, { 'z-1': { open: 0 }, 'z-2': { voorraad: 5, saldo: 0 } }]);
 });
 
+/* Regels horen bij elkaar op hun eigen nummer, en zonder nummer op wat erin staat; niet op hun plek. Anders leek het
+   weghalen van een regel op een ander aantal bij de regel erna, en kreeg de tweede voor niets "laad opnieuw". */
+for (const [soort, plank] of Object.entries({
+  'met een nummer': [{ id: 'A', voorraad: 5 }, { id: 'B', voorraad: 3 }, { id: 'C', voorraad: 8 }],
+  'op code': [{ code: 'A', voorraad: 5 }, { code: 'B', voorraad: 3 }, { code: 'C', voorraad: 8 }],
+  'zonder nummer': [{ naam: 'sjaal', voorraad: 5 }, { naam: 'das', voorraad: 3 }, { naam: 'riem', voorraad: 8 }]
+})) test('halen twee verzoeken dezelfde regel weg, dan is dat geen botsing, en van een regel allebei een stuk wel: ' + soort, async () => {
+  const o = opslag({ zaak: { plank } });
+  const samen = doe => o.verzoek(() => { doe(db.data.zaak.plank); context.noteerSave(); o.ander('zaak', z => doe(z.plank)); });
+  await samen(l => { l.splice(0, 1); });
+  assert.deepEqual(o.bewaard('zaak').plank, plank.slice(1));
+  await o.motor.haalNieuwer(state.getRuweData());
+  await assert.rejects(samen(l => { l[0].voorraad -= 1; }), { code: 'PG_REQUEST_CONFLICT' });
+  assert.equal(o.bewaard('zaak').plank[0].voorraad, 2, 'die van de ander staat');
+});
+
 test('haalde het verzoek de collectie zelf weg, dan begint de stap met een lege', async () => {
   const o = opslag({ kamers: { a: 1 } });
   await o.verzoek(async () => {

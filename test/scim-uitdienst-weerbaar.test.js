@@ -16,6 +16,8 @@
    4. Een vreemde organisatie zet via de sync niets uit en start geen cascade.
    5. Zonder intrekkingswaarheid weigert productie (fail-closed); een
       accountwerkkopie die open staat laat de ronde wachten.
+   6. Een claim die halverwege faalt laat geen half-geclaimde rijen achter.
+   7. De opdracht gaat pas van de lijst als de intrekking in Werk OS vaststaat.
 
    MUTATIES die zijn gedraaid en welke toets erop zakte (LAT.md regel 2):
    - user-sync.js fout(): `next_at = ?` krijgt `nu` i.p.v. `nu + wacht` -> toets 1 zakt.
@@ -166,4 +168,24 @@ test('6. een claim die halverwege faalt, laat geen half-geclaimde rijen achter',
   assert.equal(S.db.isTransaction, false);
   assert.equal(rij(u.id).claim_token, null);
   assert.equal(maakSync.geblokkeerd('user-' + u.id), true, 'de blokkade blijft');
+});
+
+test('7. de opdracht gaat pas van de lijst als de intrekking in Werk OS vaststaat', async () => {
+  /* Op PostgreSQL is de cascade een wijziging buiten een verzoek: de opslag legt haar na de ronde vast, en dat kan
+     nog misgaan (server/db/resync.js). Was de opdracht dan al weg, dan bleef de werknemer in Werk OS staan. */
+  const context = require('../server/db/verzoekcontext');
+  const u = await nieuw('gijs');
+  cascadeGedrag = () => { throw new Error('storing'); };
+  assert.throws(() => sync.zetActief('org-u', u.id, false));
+  cascadeGedrag = () => { context.beginAchtergrond(); return { ok: true, geraakt: ['W1'] }; };   // zoals save() daar doet
+  nu += 60 * 60000;
+  sync.ronde();
+  assert.equal(maakSync.geblokkeerd('user-' + u.id), true, 'nog niet vastgelegd, dus nog dicht');
+  context.annuleerAchtergrond();   // het vastleggen botste
+  assert.equal(maakSync.geblokkeerd('user-' + u.id), true);
+  nu += 60 * 60000;
+  sync.ronde();
+  context.voltooiAchtergrond();
+  assert.equal(rij(u.id), undefined, 'de volgende ronde doet het opnieuw');
+  assert.equal(maakSync.geblokkeerd('user-' + u.id), false);
 });

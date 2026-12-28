@@ -25,7 +25,7 @@
 const { KANAAL } = require('./schrijflanen');
 const { onthoud } = require('./verzoekbasis');
 
-function maakPg({ merge3, kluis, log, url, onFout }) {
+function maakPg({ merge3, kluis, log, url, onFout, wacht }) {
   const { Pool } = require('../pgwire');
   // Pool-grootte: de kv-flush, het transactie-grootboek en de ledengids delen
   // deze pool; onder gelijktijdige last is 10 te krap (wachtrij = latentie).
@@ -131,7 +131,7 @@ function maakPg({ merge3, kluis, log, url, onFout }) {
   }
 
   // de write-behind flush en het inlezen van andermans wijzigingen (zie ./sync)
-  const ctx = { pool, merge3, uitStore, naarStore, vlag,
+  const ctx = { pool, merge3, uitStore, naarStore, vlag, wacht,
     toegepast, laatsteJson, laatsteGrootte, laatsteLengte, laatsteCheck };
   const { flush, VOORRANG } = require('./sync')(ctx);        // schrijfkant
   const { haalNieuwer } = require('./inlezen')(ctx);          // leeskant

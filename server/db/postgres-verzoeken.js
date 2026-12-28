@@ -6,12 +6,12 @@ const context = require('./verzoekcontext');
 const { naAntwoord } = require('../lib/antwoord-einde');
 const { naWeigering } = require('./blijvend');
 /* Fout -> antwoord + serverlog: ./opslagfout.js (raakt geen toestand hier). */
-const { foutAntwoord, namenVan } = require('./opslagfout');
+const { namenVan } = require('./opslagfout');
 
 module.exports = function maakPostgresVerzoeken(o) {
   const { store, db, state, motor, slot, extern, basisKlaar } = o;
   let gezond = false, reden = 'PostgreSQL wordt geladen', herstel = null;
-  let timer = null, poging = 0, achtergrondOpen = false;
+  let timer = null, poging = 0;
   /* Onderdrukte gevolgen van de al gesloten poort (zie ongezond). */
   let gevolgen = 0;
   /* Hoeveel er heringelezen moet worden voor de poort open mag (./resync.js):
@@ -64,8 +64,7 @@ module.exports = function maakPostgresVerzoeken(o) {
     herstel = slot(async () => {
       const p = motor();
       if (!p) throw new Error('PostgreSQL-motor ontbreekt.');
-      if (achtergrondOpen) { await resync.achtergrond(p); achtergrondOpen = false; }
-      await resync.voer(p);
+      await resync.herstel(p);
       gezond = true; reden = null; poging = 0; gevolgen = 0;
       context.voltooiAchtergrond();
       return true;
@@ -78,12 +77,11 @@ module.exports = function maakPostgresVerzoeken(o) {
     } finally { herstel = null; if (!gezond) planHerstel(); }
   }
 
-  function gestart() { if (actief()) { gezond = true; reden = null; poging = 0; gevolgen = 0; if (achtergrondOpen) ongezond(null, 'opstartmutatie'); } }
+  function gestart() { if (actief()) { gezond = true; reden = null; poging = 0; gevolgen = 0; if (resync.achtergrondOpen()) ongezond(null, 'opstartmutatie'); } }
   function achtergrondSave() {
     /* Voor ready is een save() startdata en geen runtime-incident. */
     if (!actief() || !motor() || (basisKlaar && !basisKlaar())) return false;
-    achtergrondOpen = true;
-    context.beginAchtergrond();
+    resync.meldAchtergrond();
     ongezond(new Error('mutatie buiten requestcontext'), 'achtergrond');
     return true;
   }
@@ -187,7 +185,7 @@ module.exports = function maakPostgresVerzoeken(o) {
           herstel();
           for (const a of gebufferd) echtWrite(...a);
           return echtEnd(...args);
-        })).catch(e => foutAntwoord(req, res, echtEnd, herstel, ctx, e));
+        })).catch(e => commits.fout(req, res, echtEnd, herstel, ctx, e));
         return res;
       };
       context.voer(ctx, next);
@@ -199,6 +197,6 @@ module.exports = function maakPostgresVerzoeken(o) {
     timer = null; sluitStromen(); context.annuleerAchtergrond();
   }
 
-  return { middleware, gestart, ongezond, achtergrondSave, herstelNu,
+  return { middleware, gestart, ongezond, achtergrondSave, achtergrondOpen: resync.achtergrondOpen, herstelNu,
     klaar: () => !actief() || gezond, stand, stop };
 };

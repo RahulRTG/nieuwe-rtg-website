@@ -72,6 +72,18 @@ test('een botsing krijgt een tweede poging; blijft het mis, dan zegt de klok dat
   assert.match((await hoor(() => klokbeurt('proef', () => context.noteerSave())))[0], /\[proef\].*niet vastgelegd.*schijf vol/);
 });
 
+test('schreef een andere server net hetzelfde, dan rekent de tweede poging met de stand van die server', async t => {
+  const { metPoort, db } = require('./lib/verzoekopslag');
+  const o = metPoort(t, { plank: { voorraad: 5 } }), gezien = [];
+  const koop = p => { p.voorraad -= 1; };
+  await klokbeurt('proef', () => {
+    gezien.push(db.data.plank.voorraad);
+    koop(db.data.plank); context.noteerSave();
+    if (gezien.length === 1) o.ander('plank', koop);   // de melding daarvan is hier nog niet aangekomen
+  });
+  assert.deepEqual([gezien, o.bewaard('plank').voorraad], [[5, 4], 3], 'op de oude stand botste de tweede poging net zo hard');
+});
+
 test('een foutafhandeling die zelf omvalt, sleept het proces niet mee', async () => {
   const regels = await hoor(() => nooitStil('proef', () => { throw new Error('eerste'); }, { fout: () => { throw new Error('tweede'); } }));
   assert.equal(regels.length, 1); assert.match(regels[0], /eerste/, 'de oorzaak staat in het log, niet het struikelen erover');

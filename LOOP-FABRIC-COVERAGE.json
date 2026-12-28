@@ -6595,7 +6595,6 @@
       "server/db/audit-sqlite.js",
       "server/db/bijeen.js",
       "server/db/collectie-bewerken.js",
-      "server/db/collectie-contract.js",
       "server/db/collectie-postgres.js",
       "server/db/collectie-sqlite.js",
       "server/db/index.js",

@@ -41,7 +41,7 @@ module.exports = (sctx) => {
     for (const d of doelen) {
       proeven[d.id] = [];
       for (let i = 0; i < PROEVEN; i++) {
-        const o = opgave(d.gen);
+        const o = opgave(d.gen, i);
         proeven[d.id].push({ v: o.v, opties: o.opties || null });
       }
     }

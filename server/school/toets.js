@@ -21,7 +21,7 @@ module.exports = (sctx) => {
   const maakWerk = (t) => {
     const vragen = [];
     for (const doel of t.doelen) for (let i = 0; i < t.perDoel; i++) {
-      const o = opgave(DOELEN[doel].gen);
+      const o = opgave(DOELEN[doel].gen, i);
       vragen.push({ doel, v: o.v, a: o.a, opties: o.opties || null });
     }
     return { vragen, ix: 0, goed: 0, perDoel: {}, klaar: false, at: nu() };
@@ -36,7 +36,8 @@ module.exports = (sctx) => {
     if (!soort) return res.status(400).json({ error: 'Kies so, mo, proefwerk of examen.' });
     const doelen = [...new Set((Array.isArray(req.body.doelen) ? req.body.doelen : []).map(d => String(d)))].filter(d => DOELEN[d]);
     if (!doelen.length || doelen.length > 10) return res.status(400).json({ error: 'Kies 1 tot 10 leerdoelen uit de leerlijn.' });
-    const perDoel = Math.min(5, Math.max(1, Number(req.body.perDoel) || 3));
+    // kiest de leraar geen aantal, dan komt elke vorm van een leerdoel minstens een keer langs
+    const perDoel = Math.min(5, Math.max(1, Number(req.body.perDoel) || Math.max(3, ...doelen.map(d => (DOELEN[d].vormen || []).length))));
     const t = { id: rid(5), soort, naam: schoon(req.body.naam, 80) || (SOORTEN[soort] + ' ' + DOELEN[doelen[0]].naam),
       vak: schoon(req.body.vak, 40) || DOELEN[doelen[0]].vak, doelen, perDoel,
       weging: Math.min(10, Math.max(1, Number(req.body.weging) || (soort === 'examen' ? 3 : soort === 'proefwerk' ? 2 : 1))),

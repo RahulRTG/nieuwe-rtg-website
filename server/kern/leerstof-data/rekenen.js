@@ -20,5 +20,6 @@ const { REKENEN_G12 } = require('./rekenen-g12');
 const { REKENEN_G34 } = require('./rekenen-g34');
 const { REKENEN_G56 } = require('./rekenen-g56');
 const { REKENEN_G78 } = require('./rekenen-g78');
+const { REKENEN_AANPAK } = require('./rekenen-aanpak'); // de taal, het papier en de rekenmachine
 
-module.exports.REKENEN = REKENEN_G12.concat(REKENEN_G34, REKENEN_G56, REKENEN_G78);
+module.exports.REKENEN = REKENEN_G12.concat(REKENEN_G34, REKENEN_G56, REKENEN_G78, REKENEN_AANPAK);

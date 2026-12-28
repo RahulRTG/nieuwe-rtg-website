@@ -119,7 +119,7 @@ module.exports = (sctx) => {
     const vragen = [];
     /* Het feit (de bouwstenen van de opgave) reist mee de sessie in en blijft
        op de server: daarmee is een fout antwoord narekenbaar te duiden. */
-    for (let i = 0; i < 5; i++) { const o = opgave(d.gen); vragen.push({ v: o.v, a: o.a, opties: o.opties || null, feit: o.feit || null }); }
+    for (let i = 0; i < 5; i++) { const o = opgave(d.gen, i); vragen.push({ v: o.v, a: o.a, opties: o.opties || null, feit: o.feit || null }); }
     oefenwerk(k)[l.sleutel] = { huiswerkId: h.id, vragen, ix: 0, goed: 0 };
     save();
     res.json({ ok: true, doel: h.doel, les: d.les, nr: 1, totaal: 5, vraag: vragen[0].v, opties: vragen[0].opties });

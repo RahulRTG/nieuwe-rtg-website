@@ -44,9 +44,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
 | dekking | **241 van 241** endpoints verantwoord (238 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
-| leerstofmotor | **166 leerdoelen**, 56 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
+| leerstofmotor | **169 leerdoelen**, 59 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
-| rekenen po | **45 doelen** groep 1-8, met voorkennis en 99 uitlegvarianten, doorlopend tot in het mbo | `kern/leerstof-data/rekenen-g*.js` |
+| rekenen po | **48 doelen** groep 1-8, met voorkennis en 111 uitlegvarianten, doorlopend tot in het mbo | `kern/leerstof-data/rekenen-g*.js` |
 | taal po | **30 doelen** groep 1-8, spelling uit woordbanken met een regel in plaats van vaste woordparen | `kern/leerstof-data/taal-g*.js` |
 | het hele po | **111 doelen** over zeven vakken, elk met voorkennis en meer dan een uitleg | `kern/leerstof-data/` |
 | vo t/m wo | **55 doelen** over twintig vakken; vmbo 15, havo 34, vwo 38, mbo 10, hbo 4, wo 5 | `kern/leerstof-data/vo-*.js`, `vervolg*.js` |
@@ -1093,7 +1093,7 @@ er komt geen tweede naast.
 
 | Motor | Staat er | Wat ontbreekt |
 |---|---|---|
-| 1. Universal Knowledge | de Fabric: 166 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
+| 1. Universal Knowledge | de Fabric: 169 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
 | 2. Curriculum Compiler | **nieuw**: gaten, volgorde en niet-getoetste doelen (`kern/leerplan.js`); de cykluscontrole van het Leerhuis | een programma ontwerpen vanuit een einddoel in gewone taal; kerndoelen van een land |
 | 3. Digital Learning Twin | Student Twin, geheugen, denkfouten, dagplan (§3 t/m §5b) | een route die uitlegt waarom hij van die van een ander verschilt |
 | 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | een ingang vanuit School; een afgeschermde oefen-WorkOS |
@@ -1144,7 +1144,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | Gebied | Eigenaar | Stand |
 |---|---|---|
 | 1. Official Curriculum Registry | de Fabric: `kern/leerstof-officieel.js` | **nieuw**, met één onderdeel: de elf kerndoelen rekenen en wiskunde (po). Er stonden alleen losse labels als `1F`, zonder bron |
-| 2. Universal Knowledge | de Fabric | 166 leerdoelen met voorkennis; geen versie per leerdoel |
+| 2. Universal Knowledge | de Fabric | 169 leerdoelen met voorkennis; geen versie per leerdoel |
 | 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
@@ -1171,8 +1171,19 @@ SLO op GitHub, release 2026.7, met de vastlegging erbij.
 - **Een status hangt aan één uitgave.** Een volgende begint weer op onbekend.
 - **De koppeling met onze leerdoelen is een voorstel van RTG.** Geen
   vakspecialist heeft hem bekeken. Tot dat gebeurt is dit geen curriculumdekking.
-- **RTG heeft voor drie van de elf geen leerdoel**: wiskundetaal (23),
-  schriftelijke standaardprocedures (30) en de rekenmachine (31).
+- **Alle elf hebben nu minstens één RTG-leerdoel** (28 december 2026). Voor
+  wiskundetaal (23, groep 6), schriftelijk rekenen (30, groep 7) en de
+  rekenmachine (31, groep 7) zijn er een les met vier uitlegvormen en eigen
+  opgaven bijgekomen (`kern/leerstof-data/rekenen-aanpak.js`). De groep is een
+  keuze van RTG; het kerndoel noemt geen jaar. Dit zijn onze eigen lessen, nog
+  niet door een rekenspecialist nagekeken.
+- **Een leerdoel is geen dekking van het kerndoel.** Vooral bij 30 niet: het
+  systeem ziet of het antwoord en een tussenstap kloppen, en niet hoe een kind
+  het op papier heeft opgeschreven. Dat blijft aan de leraar.
+- **Een toets slaat niet stil een deel over.** Deze leerdoelen noemen hun vier
+  soorten vragen (`vormen`). Kiest de leraar geen aantal, dan komt elke soort een
+  keer langs; kiest hij minder, dan zegt de toetskeuring wat erbuiten valt. De
+  antwoorden worden uit de vraag nagerekend (`test/rekenaanpak.test.js`).
 
 ### Regels die blijven staan
 

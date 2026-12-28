@@ -49,8 +49,13 @@ test('haal een les, oefening of toets weg en precies die schakel ontbreekt', () 
 });
 
 test('waar RTG geen leerdoel voor heeft, staat als gat en nooit als aangeboden', () => {
+  assert.deepEqual(U.eisen.filter(e => !KOPPELING.doelen[e.id].length).map(e => e.code), [], 'elk kerndoel heeft minstens een leerdoel');
+  // nu overal een leerdoel is, halen we er een weg om het gat te zien
+  const id = U.eisen.find(e => e.code === 'PO Kerndoel 30').id, bewaar = KOPPELING.doelen[id];
+  KOPPELING.doelen[id] = [];
+  try { assert.equal(eis(officieel([vol()], DAG), 'PO Kerndoel 30').stand, 'geen-leerdoel'); } finally { KOPPELING.doelen[id] = bewaar; }
   const uit = officieel([vol()], DAG);
-  for (const code of ['PO Kerndoel 23', 'PO Kerndoel 30', 'PO Kerndoel 31']) assert.equal(eis(uit, code).stand, 'geen-leerdoel');
+  for (const code of ['PO Kerndoel 23', 'PO Kerndoel 30', 'PO Kerndoel 31']) assert.equal(eis(uit, code).stand, 'ander-jaar', 'een leerdoel is nog geen aanbod');
   assert.equal(eis(uit, 'PO Kerndoel 24').stand, 'ander-jaar');
   assert.ok(uit.nietVastgesteld.some(x => /wet/.test(x))); assert.ok(!JSON.stringify(uit).includes('%'));
   assert.ok(officieel([{ fase: 'havo' }], DAG).error); assert.ok(officieel([], DAG).error);

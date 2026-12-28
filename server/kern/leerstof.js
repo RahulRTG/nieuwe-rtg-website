@@ -61,7 +61,7 @@ function maakLeerstof({ db, save, onderwijs }) {
     if (!doel) return { status: 404, error: 'Dat leerdoel staat niet in de leerlijn.' };
     const meting = doel.meting || STANDAARD_METING;
     const vragen = [];
-    for (let i = 0; i < meting.opgaven; i++) vragen.push(opgave(doel.gen));
+    for (let i = 0; i < meting.opgaven; i++) vragen.push(opgave(doel.gen, i));
     sessies()['lid:' + key] = { doel: doel.id, vragen, ix: 0, goed: 0, drempel: meting.drempel, at: nu() };
     save();
     const v = vragen[0];

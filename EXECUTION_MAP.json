@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T23:49:35.436Z",
-   "commit": "bf6a38fee",
+   "op": "2026-12-28T23:55:18.261Z",
+   "commit": "a175efa52",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5329,6 +5329,7 @@
      "server/school/lesmateriaal.js",
      "server/school/machtiging.js",
      "server/school/omroep.js",
+     "server/school/opdracht-bijlage-toon.js",
      "server/school/opdracht-bijlage.js",
      "server/school/opdracht-leerling.js",
      "server/school/opdracht-oordeel.js",
@@ -6820,7 +6821,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "596b1e15d3a89e54",
+  "ROUTEBRON.json": "77cf4e7c6eeaaf81",
   "IDEMPROEF.json": "f84a423a0404a045",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -21483,8 +21484,8 @@
    "pad": "/api/foundation/school/opdracht/bijlage/lees",
    "rol": "",
    "bronregistratie": {
-    "bestand": "server/school/opdracht-bijlage.js",
-    "regel": 168,
+    "bestand": "server/school/opdracht-bijlage-toon.js",
+    "regel": 34,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21496,8 +21497,8 @@
    "pad": "/api/foundation/school/opdracht/bijlage/toon",
    "rol": "",
    "bronregistratie": {
-    "bestand": "server/school/opdracht-bijlage.js",
-    "regel": 158,
+    "bestand": "server/school/opdracht-bijlage-toon.js",
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "beschermd",

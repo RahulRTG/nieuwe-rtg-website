@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T23:49:26.018Z",
-  "commit": "bf6a38fee",
+  "op": "2026-12-28T23:55:08.829Z",
+  "commit": "a175efa52",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -2802,13 +2802,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/bijlage/lees",
-   "bestand": "server/school/opdracht-bijlage.js:168",
+   "bestand": "server/school/opdracht-bijlage-toon.js:34",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/bijlage/toon",
-   "bestand": "server/school/opdracht-bijlage.js:158",
+   "bestand": "server/school/opdracht-bijlage-toon.js:24",
    "staat": "bewaakt",
    "wacht": "klasLeerling"
   },

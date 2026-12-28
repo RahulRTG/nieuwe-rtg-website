@@ -18001,7 +18001,7 @@
         "routeCount": 407,
         "mutationRoutes": 379,
         "declaredMutationSemantics": 180,
-        "sourceFileCount": 97,
+        "sourceFileCount": 98,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -18022,7 +18022,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 81,
+        "sourceFilesOmitted": 82,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18147,7 +18147,7 @@
         "routeCount": 254,
         "mutationRoutes": 253,
         "declaredMutationSemantics": 129,
-        "sourceFileCount": 70,
+        "sourceFileCount": 71,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
@@ -18168,7 +18168,7 @@
           "server/school/dossier.js",
           "server/school/excursie.js"
         ],
-        "sourceFilesOmitted": 54,
+        "sourceFilesOmitted": 55,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",

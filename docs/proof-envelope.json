@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "666945296b4ded3b6fc02771f2c1d9127c4e7e33"
+        "sha": "f95e9269e4d8db02e1cbe56c87c97521b55d916f"
       }
     },
     {
@@ -112,7 +112,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "3e69cca51e64f5bddab5f47b722a623c09fdcd96"
+        "sha": "12919c82acf8d9c1e2c9a25e51410c995b1ce3e9"
       }
     },
     {
@@ -212,7 +212,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "8ca4f76636b47c94cc6cd6fdd94c167adfa5f2bf"
+        "sha": "306f8e257abb09f88a749980f50b16767ca92967"
       }
     },
     {
@@ -308,7 +308,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b825e8a553596524570eadef740ecba2eee519a8"
+        "sha": "741ac162324b4989aac9eafc6d0af5cccaa289b9"
       }
     },
     {
@@ -495,7 +495,7 @@
           "sources": [
             {
               "path": "test/proof-envelope-candidate.test.js",
-              "blob": "b825e8a553596524570eadef740ecba2eee519a8"
+              "blob": "741ac162324b4989aac9eafc6d0af5cccaa289b9"
             },
             {
               "path": "test/proof-envelope-cure.test.js",

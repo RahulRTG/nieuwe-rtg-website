@@ -2089,3 +2089,40 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
 `.review/inzicht-build.log` en `.review/inzicht-check.log`. De DS-controle bevestigt
 206 gemigreerde schermen zonder schendingen. De 912 verlopen APPWERKT-bewijzen
 blijven open. Niet gemerged of gepubliceerd.
+
+### Openbare hulpschermen — 28 december 2026
+
+`foundation/onveilig.html` en `foundation/wegwijzer.html` gebruiken nu de
+centrale DS-root en `hulpruimte.css`: dunne scheidingen, gedeelde typografie,
+subtiele accenten en passende bediening in licht, donker en bordeaux.
+De losse Foundation-, Heritage- en inline stijllagen zijn verwijderd.
+
+De bestaande privacykeuze blijft leidend: deze twee openbare schermen houden
+hun neutrale titel, noindex/no-referrer en directe uitstap. Er wordt geen
+persoonlijke Edge, wereldrail of iOS-navigatieschil toegevoegd. De noodnummers
+blijven voor de categorieën en het formulier staan. Meenemen blijft beschikbaar
+in de documentstroom, zodat het de uitstapknop niet overlapt. Verbindingsuitval
+bij de voordeur geeft een voorleesbare onzekere uitkomst zonder automatisch
+opnieuw versturen.
+
+De onderzochte derde route `foundation/veilig.html` wordt door de bestaande
+serverdeur geweigerd omdat `rtf-veilig` niet meer in de appcatalogus staat. De
+catalogus bevat `veilig-vertrouwd`. De oude route is in deze batch niet gewijzigd
+of als werkende migratie geteld; de autorisatie is niet verruimd.
+
+Bewijs: 33 gerichte domein/regressietests en 2 echte browserproeven geslaagd,
+zonder skips. De bestaande verzoek-code-stand-intrekken-keten blijft werken.
+De nieuwe proef controleert 390/820/1440 pixels, drie thema's, RTL, 200% tekst,
+geen legacybladen of persoonlijke Edge, en een afgebroken statusverzoek zonder
+onterechte bevestiging. Logs: `.review/hulp-domein.log`,
+`.review/hulp-browser-final.log`; beelden: `.review/hulp-beelden-final/`.
+
+Stand: **208/332 HTML-schermen**, 124 resterend. De gedeelde vormgeving is geen
+herkwalificatie van de inhoud of bereikbaarheid van externe hulplijnen. De
+bestaande inhoud is behouden. EAP, Trust Anchor en productiepoorten blijven
+afzonderlijk van toepassing; deze batch vormt geen publicatie of productiekwalificatie.
+
+Build en de volledige repositorycontrole (78 regels) zijn geslaagd:
+`.review/hulp-build.log` en `.review/hulp-check-final.log`. De DS-controle
+bevestigt 208 gemigreerde schermen zonder schendingen. De 912 verlopen
+APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.

@@ -498,7 +498,7 @@ jobs:
       # event-loop-p99 die tot een factor drie uiteenliep. Deze stap meet main en
       # daarna nog eens de kandidaat: rood betekent dat onze code trager werd.
       - name: Main en nog eens de kandidaat op dezelfde machine
-        run: node scripts/beproeving-paar.js 2>&1 | tee beproeving-paar.log
+        run: node scripts/beproeving-ci-bewijs.js --paar 2>&1 | tee beproeving-paar.log
       # Ook na een crash of rood oordeel uitvoeren. De snelheid wordt hier tegen
       # main op dezelfde machine gelegd (scripts/lib/machinepaar.js); de lat uit
       # NORM.json staat er als streefdoel bij. Ontbreekt de vergelijking, dan zakt

@@ -111,7 +111,8 @@ test('de verwachte commit staat alleen op de twee stappen van scripts/beproeving
   const job = W.ontleed(tekst).jobs.beproeving;
   for (const [naam, waarde] of Object.entries(job.env || {}))
     assert.doesNotMatch(String(waarde), /\$\{\{/, 'jobs.beproeving.env.' + naam + ' is een ketenwaarde, en die erft elke stap');
-  const lezers = job.steps.filter(s => typeof s.run === 'string' && /scripts\/beproeving-ci-bewijs\.js/.test(s.run));
+  // --paar leest hem niet: die meet, en bindt aan HEAD van de checkout
+  const lezers = job.steps.filter(s => typeof s.run === 'string' && /scripts\/beproeving-ci-bewijs\.js --(?!paar)/.test(s.run));
   assert.deepEqual(lezers.map(s => s.run.match(/--(voorbereiden|controleer)/)[1]), ['voorbereiden', 'controleer']);
   for (const s of lezers)
     assert.equal(s.env && s.env.RTG_BEPROEVING_EXPECTED_COMMIT, '${{ github.sha }}', s.name + ' bindt aan het event-SHA');
@@ -296,7 +297,7 @@ test('machinepaar: ontbrekend, ongeldig of andermans bewijs is nooit een vrijspr
 });
 
 test('machinepaar: de basis is main, en op main zelf een versie van minstens een week eerder', () => {
-  const { kiesBasis } = require('../scripts/beproeving-paar');
+  const { kiesBasis } = require('../scripts/lib/machinepaar-meten');
   const git = (opMain, eerder) => Object.assign(() => COMMIT, { stil: a => a[0] === 'rev-parse' ? MAIN
     : a[0] === 'merge-base' ? (opMain ? '' : null) : (assert.ok(a.includes('--before=2026-12-21T00:00:00.000Z')), eerder) });
   const nu = Date.parse('2026-12-28T00:00:00.000Z');
@@ -310,7 +311,7 @@ test('machinepaar: de weekronde meet het paar na de storm en voor de controle, e
   const { ontleed } = require('../scripts/lib/werkstroom');
   const stappen = ontleed(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ronde.yml'), 'utf8')).jobs.beproeving.steps;
   const plek = re => stappen.findIndex(s => re.test(s.run || ''));
-  const paar = plek(/^node scripts\/beproeving-paar\.js/);
+  const paar = plek(/^node scripts\/beproeving-ci-bewijs\.js --paar/);
   assert.ok(plek(/^npm run beproeving/) < paar && paar < plek(/--controleer/) && plek(/--controleer/) < plek(/^npm run norm/));
   assert.match(stappen.find(s => s.uses?.startsWith('actions/upload-artifact@')).with.path, /beproeving-ci-paar\.json/);
 });

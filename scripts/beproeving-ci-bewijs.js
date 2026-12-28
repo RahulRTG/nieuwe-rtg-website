@@ -210,6 +210,7 @@ function controleren(env = process.env) {
 }
 function hoofd() {
   if (process.argv.includes('--voorbereiden')) return voorbereiden();
+  if (process.argv.includes('--paar')) return require('./lib/machinepaar-meten').meetPaar();
   if (process.argv.includes('--controleer')) return controleren();
   console.error('Kies modus.');
   return 2;

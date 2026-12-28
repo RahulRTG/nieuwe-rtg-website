@@ -1,20 +1,18 @@
-#!/usr/bin/env node
 'use strict';
 /* DE TWEEDE EN DERDE METING VAN DE WEEKRONDE: main, en daarna nog eens de kandidaat, op
    de machine waar de Beproeving van de kandidaat net liep. Het oordeel en de reden staan in
-   scripts/lib/machinepaar.js. Elke meting draait in een eigen werkboom buiten deze map, met
-   de eigen Beproeving en de eigen pakketten van die commit.
-
-   Draai na `npm run beproeving`, op een schone boom: node scripts/beproeving-paar.js
-   Dit duurt ongeveer twee keer een Beproeving. */
+   ./machinepaar.js. Elke meting draait in een eigen werkboom buiten deze map, met
+   de eigen Beproeving en de eigen pakketten van die commit. Dit duurt ongeveer twee keer een
+   Beproeving. De weekronde start dit na `npm run beproeving`, op een schone boom, met de stand
+   --paar van haar bewijsscript. */
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
-const { maakGit } = require('./lib/basis');
-const P = require('./lib/machinepaar');
+const { maakGit } = require('./basis');
+const P = require('./machinepaar');
 
-const WORTEL = path.join(__dirname, '..');
+const WORTEL = path.join(__dirname, '..', '..');
 const WEEK = 7 * 86400000;
 
 /* Main zoals hij nu is. Staat de kandidaat zelf al op main (de wekelijkse ronde), dan main
@@ -48,7 +46,7 @@ function meet(commit, naam) {
   }
 }
 
-function hoofd() {
+function meetPaar() {
   fs.rmSync(P.BESTAND, { force: true });
   const keuze = kiesBasis(maakGit(WORTEL)), eerste = P.lees(path.join(WORTEL, 'LAATSTE_METING.json'));
   let paar;
@@ -66,5 +64,4 @@ function hoofd() {
   return paar.fouten.length ? 1 : 0; // of trager rood is, zegt de prestatiecontrole hierna
 }
 
-if (require.main === module) process.exitCode = hoofd();
-module.exports = { kiesBasis };
+module.exports = { kiesBasis, meetPaar };

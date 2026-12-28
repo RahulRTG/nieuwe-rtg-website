@@ -8,35 +8,15 @@ const voerTerugbetaling = require('./terug-uitvoering');
 module.exports = function teruglaag(ctx) {
   const { d, doos, save, nuIso, gebeurtenis, naar, STATUS, definitiefBetaald,
     publiek, betaal, hash, vast, gesprek } = ctx;
-  const ACTIEF = new Set(['VASTGELEGD', 'BIJ_PROVIDER']);
-
-  function opdrachten(r) {
-    if (!Array.isArray(r.terugbetaalOpdrachten)) r.terugbetaalOpdrachten = [];
-    return r.terugbetaalOpdrachten;
-  }
-
-  function opdrachtSleutel(r, invoer, centen) {
-    const eigen = String(invoer.idem || '').trim();
-    const grond = eigen ? 'idem:' + hash(eigen) : 'stand:' + (r.terugbetaaldCenten || 0) + ':' + centen;
-    return 'terug:' + r.id + ':' + hash(grond).slice(0, 24);
-  }
-
-  function zoekOpdracht(r, invoer) {
-    const lijst = opdrachten(r);
-    if (invoer.opdrachtId) return lijst.find(x => x.id === invoer.opdrachtId) || null;
-    if (invoer.providerRefundId) {
-      const op = lijst.find(x => x.providerRefundId === String(invoer.providerRefundId));
-      if (op) return op;
-    }
-    const c = Math.round(Number(invoer.centen));
-    const passend = lijst.filter(x => ACTIEF.has(x.status) && x.centen === c);
-    return passend.length === 1 ? passend[0] : null;
-  }
+  const { ACTIEF, opdrachten, bijVraag, bijBericht, vrij } = require('./terug-opdracht')({ hash, definitiefBetaald, gesprek });
 
   function zetControle(r, invoer, blokkade) {
     r.blokkade = blokkade;
-    const op = zoekOpdracht(r, invoer);
-    if (op) { op.status = 'CONTROLE_NODIG'; op.bijgewerktAt = nuIso(); }
+    const op = bijBericht(r, invoer);
+    if (op) {
+      op.status = 'CONTROLE_NODIG'; op.bijgewerktAt = nuIso();
+      if (invoer.providerRefundId && !op.providerRefundId) op.providerRefundId = String(invoer.providerRefundId);
+    }
     naar(r, STATUS.CONTROLE_NODIG, { bron: invoer.aanbieder || r.provider,
       providerRefundId: invoer.providerRefundId || null,
       ontvangenCenten: Math.round(Number(invoer.centen)), valuta: invoer.valuta || null });
@@ -47,7 +27,7 @@ module.exports = function teruglaag(ctx) {
   function boek(r, invoer) {
     const providerRefundId = String(invoer.providerRefundId || invoer.id || '');
     if (!Array.isArray(r.terugbetalingen)) r.terugbetalingen = [];
-    const op = zoekOpdracht(r, Object.assign({}, invoer, { providerRefundId }));
+    const op = bijBericht(r, Object.assign({}, invoer, { providerRefundId }));
     if (providerRefundId && r.terugbetalingen.some(x => x.providerRefundId === providerRefundId)) {
       if (op && op.status !== 'BEVESTIGD') {
         op.status = 'BEVESTIGD'; op.providerRefundId = providerRefundId; op.bijgewerktAt = nuIso(); save();
@@ -57,6 +37,13 @@ module.exports = function teruglaag(ctx) {
     const centen = Math.round(Number(invoer.centen));
     if (invoer.valuta && String(invoer.valuta).toLowerCase() !== r.valuta)
       return zetControle(r, invoer, 'terugbetaalvaluta-wijkt-af');
+    if (op && op.status === 'BEVESTIGD') { // een mens zag dit geld al terug en het telt al: de bank geeft alleen nog haar kenmerk
+      const regel = r.terugbetalingen.find(x => !x.providerRefundId && x.centen === op.centen);
+      if (regel) regel.providerRefundId = providerRefundId;
+      op.providerRefundId = providerRefundId; op.bijgewerktAt = nuIso();
+      gebeurtenis(r, 'TERUGBETALING_KENMERK', { opdrachtId: op.id, providerRefundId });
+      save(); return true;
+    }
     const gereserveerd = opdrachten(r).filter(x => x !== op && ACTIEF.has(x.status))
       .reduce((som, x) => som + x.centen, 0);
     const resterend = r.centen - (r.terugbetaaldCenten || 0) - gereserveerd;
@@ -82,8 +69,7 @@ module.exports = function teruglaag(ctx) {
     const r = doos()[id];
     if (!r || !definitiefBetaald(r.status)) throw new Error('Alleen bevestigd geld kan terugbetaald worden.');
     const centen = Math.round(Number(invoer.centen));
-    const sleutel = opdrachtSleutel(r, invoer, centen);
-    let op = opdrachten(r).find(x => x.idemSleutel === sleutel);
+    let { sleutel, op } = bijVraag(r, invoer, centen);
     if (op && op.centen !== centen) throw new Error('Deze terugbetaalsleutel hoort al bij een andere opdracht.');
     if (op && op.status === 'BEVESTIGD') return publiek(r);
     if (op && (!ACTIEF.has(op.status) || op.escalatie || gesprek.teOud(op)))
@@ -98,7 +84,7 @@ module.exports = function teruglaag(ctx) {
     if (!op) {
       op = { id: 'TR-' + hash(sleutel).slice(0, 16).toUpperCase(), idemSleutel: sleutel,
         centen, reden: String(invoer.reden || '').slice(0, 120), status: 'VASTGELEGD',
-        providerRefundId: null, pogingen: 0, at: nuIso(), bijgewerktAt: nuIso() };
+        providerRefundId: null, pogingen: 0, naarBankAt: null, at: nuIso(), bijgewerktAt: nuIso() };
       opdrachten(r).push(op);
       if (!naar(r, STATUS.TERUGBETALING_WACHT, { centen, reden: op.reden, opdrachtId: op.id })) {
         opdrachten(r).pop(); throw new Error('De betaling staat niet in een terugbetaalbare toestand.');
@@ -108,7 +94,8 @@ module.exports = function teruglaag(ctx) {
     }
     const bezig = gesprek.lopend.get(op.id);
     if (bezig) return bezig;
-    op.bezigSinds = nuIso(); save(); // zo weet ook een andere server het (./gesprek.js)
+    const kende = gesprek.kentSinds(op); // null: de bank zag deze sleutel nog nooit
+    op.bezigSinds = nuIso(); op.naarBankAt = kende || op.bezigSinds; save(); // zo weet ook een andere server het (./gesprek.js)
     // Ook waar een verzoek pas aan het eind bewaart, staat het bedrag vast voordat de rail wordt gebeld, en de
     // uitkomst erna, wat de aanroeper ook zegt (./start.js). Na het vastleggen geldt de verse rij. Ging er
     // intussen elders iets terug dat dit verzoek niet zag, dan klopt zijn sommetje niet en gaat er niets.
@@ -122,6 +109,7 @@ module.exports = function teruglaag(ctx) {
     const werk = nuVast(keur).then(() => {
       const vers = doos()[id], deze = opdrachten(vers).find(x => x.id === op.id);
       return voerTerugbetaling({ r: vers, op: deze, centen, sleutel, invoer, betaal, nuIso, save, gebeurtenis, zetControle, boek, publiek })
+        .catch(e => { if (e && e.nietVerstuurd === true) deze.naarBankAt = kende; throw e; })
         .finally(() => { delete deze.bezigSinds; save(); return nuVast().catch(() => {}); });
     });
     gesprek.lopend.set(op.id, werk);
@@ -157,5 +145,5 @@ module.exports = function teruglaag(ctx) {
     return r.id;
   }
 
-  return { terugbetalen, providerTerugbetaling };
+  return { terugbetalen, providerTerugbetaling, vrij };
 };

@@ -267,7 +267,9 @@ async function bankweg() {
   const data = {}, sleutels = [], klok = { nu: Date.parse('2026-12-28T12:00:00Z') };
   const w = { data, sleutels, klok, bank: null, over: ms => { klok.nu += ms; } };
   const betaal = { maakBetaling: async v => ({ id: 'pi_1', aanbieder: 'stripe', status: 'succeeded', bedrag: v.bedrag, valuta: v.valuta }),
-    maakTerugbetaling: v => { sleutels.push(v.idempotentieSleutel);
+    maakTerugbetaling: v => {
+      if (w.dicht) return Promise.reject(Object.assign(new Error('onze grendel staat dicht; er is niets verstuurd'), { nietVerstuurd: true }));
+      sleutels.push(v.idempotentieSleutel);
       return new Promise((ja, nee) => { w.bank = { ja: () => ja({ id: 're_1', status: 'refunded', bedrag: v.bedrag, valuta: v.valuta }), nee: () => nee(new Error('de lijn viel weg')) }; }); } };
   const server = () => { // elke server zijn eigen geheugen, en samen een database
     const bw = require('../server/kern/betaalwaarheid')({ d: () => data, save() {}, crypto: require('crypto'), betaal, nu: () => new Date(klok.nu).toISOString() });
@@ -280,7 +282,10 @@ async function bankweg() {
   await w.waarheid.begin(b.id, { aanbieder: 'stripe' });
   w.r = rek({ id: 'p1', wijze: 'Stripe', waarheidId: b.id, centen: 5000 }).r;
   w.opdracht = () => data.betaalWaarheid[b.id].terugbetaalOpdrachten;
-  w.antwoord = async (werk, wat) => { await wacht(() => w.bank); const { [wat]: doe } = w.bank; w.bank = null; doe(); return werk; };
+  w.antwoord = async (werk, wat) => {
+    let klaar = false; werk.finally(() => { klaar = true; }).catch(() => {});
+    await wacht(() => w.bank || klaar); if (!w.bank) return werk; // de bank werd niet gebeld
+    const { [wat]: doe } = w.bank; w.bank = null; doe(); return werk; };
   return w;
 }
 
@@ -334,6 +339,16 @@ test('12. een dag zonder antwoord van de bank: een mens kijkt, en pas zijn woord
     const na = await w.kern.uitvoeren(w.r, naVraag(w.r, 'knop'));
     assert.equal(w.r.correcties[0].teruggave.uitgevoerd, uitkomst === 'terug', JSON.stringify(na).slice(0, 200));
     assert.equal(w.sleutels.length, 1);
+    if (uitkomst === 'terug') continue;
+    // het geld is er niet, en dat is nagekeken: na de controle kan de gast het alsnog krijgen, als nieuwe opdracht
+    assert.equal(w.r.terugbetalingen[0].stand, 'controle');
+    await w.waarheid.controleAfronden({ betalingId: w.r.betalingen[0].waarheidId, door: 'Kim', reden: 'met de bank gebeld, mag opnieuw' });
+    const af = await w.antwoord(w.kern.uitvoeren(w.r, naVraag(w.r, 'knop')), 'ja');
+    assert.equal(af.terugbetaling.stand, 'uitgevoerd', JSON.stringify(af).slice(0, 200));
+    assert.equal(w.r.correcties[0].teruggave.uitgevoerd, true); assert.equal(w.r.terugbetalingen.length, 1);
+    assert.equal(new Set(w.sleutels).size, 2, 'de oude sleutel kan de bank al vergeten zijn');
+    assert.equal(w.waarheid.van(w.r.betalingen[0].waarheidId).terugbetaaldCenten, 1600);
+    assert.equal((await w.kern.uitvoeren(w.r, naVraag(w.r, 'knop'))).herhaald, true); assert.equal(w.sleutels.length, 2);
   }
 });
 
@@ -363,4 +378,53 @@ test('14. en contant of met pin legt de database er maar een van vast', async ()
   assert.deepEqual((await Promise.all([geef('toestel-1'), geef('toestel-2')])).sort(), [200, 'PG_REQUEST_CONFLICT'], 'samen zouden zij 20 euro teruggeven van een recht van 16');
   assert.equal(o.bewaard('rekeningen')[0].terugbetalingen.length, 1);
   assert.equal(await geef('toestel-3'), 409, 'en wie opnieuw kijkt, ziet dat er nog 6 euro open staat');
+});
+
+test('15. hield onze eigen grendel het geld tegen, dan werkt dezelfde knop later gewoon, ook na dagen', async () => {
+  const w = await bankweg(); w.dicht = true;
+  const nee = await w.kern.uitvoeren(w.r, naVraag(w.r, 'knop'));
+  assert.equal(nee.nietVerstuurd, true); assert.equal(nee.terugbetaling.stand, 'mislukt');
+  w.over(50 * 3600000); await w.waarheid.ronde({ tot: w.klok.nu });
+  assert.equal(w.opdracht()[0].escalatie, undefined, 'bij de bank valt niets na te kijken: zij weet van niets');
+  w.dicht = false;
+  const af = await w.antwoord(w.kern.uitvoeren(w.r, naVraag(w.r, 'knop')), 'ja');
+  assert.equal(af.terugbetaling.stand, 'uitgevoerd', JSON.stringify(af).slice(0, 200)); assert.equal(w.sleutels.length, 1);
+
+  // maar kan een eerdere poging zijn aangekomen, dan telt de dag vanaf toen, ook als de grendel er daarna voor ging
+  const x = await bankweg();
+  await x.antwoord(x.kern.uitvoeren(x.r, naVraag(x.r, 'knop')), 'nee');
+  x.over(20 * 3600000); x.dicht = true; await x.kern.uitvoeren(x.r, naVraag(x.r, 'knop'));
+  x.over(4 * 3600000); x.dicht = false;
+  assert.match((await x.kern.uitvoeren(x.r, naVraag(x.r, 'knop'))).error, /menselijke controle/);
+  await x.waarheid.ronde({ tot: x.klok.nu }); assert.match(x.opdracht()[0].escalatie.reden, /geen antwoord/);
+  assert.equal(x.sleutels.length, 1);
+});
+
+test('16. komt het bericht van de bank nadat een mens het geld al terug zag, dan telt dat geld een keer', async () => {
+  const w = await bankweg(), betaling = w.r.betalingen[0].waarheidId, stand = () => w.waarheid.van(betaling);
+  await w.antwoord(w.kern.uitvoeren(w.r, naVraag(w.r, 'knop')), 'nee');
+  w.over(24 * 3600000); await w.waarheid.ronde({ tot: w.klok.nu });
+  await w.waarheid.terugAfhandelen({ betalingId: betaling, opdrachtId: w.opdracht()[0].id, uitkomst: 'terug', door: 'Kim', reden: 'staat op het afschrift' });
+  const bericht = (eventId, providerRefundId) => w.waarheid.providerTerugbetaling({ eventId, providerRefundId, aanbieder: 'stripe', referentie: betaling, centen: 1600, valuta: 'eur' });
+  for (const e of ['evt_1', 'evt_1', 'evt_2']) { await bericht(e, 're_9'); assert.equal(stand().terugbetaaldCenten, 1600, e); }
+  assert.equal(w.opdracht()[0].providerRefundId, 're_9', 'en het kenmerk van de bank staat er voortaan bij');
+  assert.deepEqual(stand().terugbetalingen.map(x => x.providerRefundId), ['re_9']);
+  await bericht('evt_3', 're_10'); // een andere terugbetaling, bijvoorbeeld door de zaak zelf bij de bank gedaan
+  assert.equal(stand().terugbetaaldCenten, 3200);
+});
+
+test('17. zei een mens "niet terug" en meldt de bank het daarna toch, dan gaat het niet nog eens terug', async () => {
+  for (const eerst of ['afgerond', 'bericht']) {
+    const w = await bankweg(), betaling = w.r.betalingen[0].waarheidId, mens = { betalingId: betaling, door: 'Kim', reden: 'niets te zien bij de bank' };
+    await w.antwoord(w.kern.uitvoeren(w.r, naVraag(w.r, 'knop')), 'nee');
+    w.over(24 * 3600000); await w.waarheid.ronde({ tot: w.klok.nu });
+    await w.waarheid.terugAfhandelen({ ...mens, opdrachtId: w.opdracht()[0].id, uitkomst: 'niet-terug' });
+    const stappen = { afgerond: () => w.waarheid.controleAfronden(mens),
+      bericht: () => w.waarheid.providerTerugbetaling({ eventId: 'evt_1', providerRefundId: 're_9', aanbieder: 'stripe', referentie: betaling, centen: 1600, valuta: 'eur' }) };
+    await stappen[eerst](); await stappen[eerst === 'bericht' ? 'afgerond' : 'bericht']();
+    for (const knop of ['knop', 'andere-knop']) await w.kern.uitvoeren(w.r, naVraag(w.r, knop));
+    assert.equal(w.sleutels.length, 1, 'de bank betaalde het al een keer terug: ' + eerst);
+    // kwam het bericht tijdens de controle, dan ziet een mens het daar staan; anders is de teruggave gewoon rond
+    assert.equal(w.r.terugbetalingen[0].stand, eerst === 'afgerond' ? 'uitgevoerd' : 'controle');
+  }
 });

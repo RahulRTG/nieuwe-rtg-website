@@ -128,7 +128,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const controle = require('./controle')({ doos, save, nuIso, gebeurtenis, STATUS });
 
   return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, vanActor, lopendVoor, providerMelding,
-    terugbetalen: terug.terugbetalen, terugLoopt: gesprek.bezig, providerTerugbetaling: terug.providerTerugbetaling,
+    terugbetalen: terug.terugbetalen, terugLoopt: gesprek.bezig, terugVrij: (id, op) => terug.vrij(van(id), op), providerTerugbetaling: terug.providerTerugbetaling,
     registreerAfhandeling, registreerStartcontrole, ronde, openstaand, definitiefBetaald,
     terugAfhandelen: terugveeg.terugAfhandelen, controleAfronden: controle.controleAfronden };
 };

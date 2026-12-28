@@ -286,11 +286,13 @@ function kernMet(bank) {
     maakBetaling: async (o) => ({ id: 'p_' + o.referentie, status: bank.betaling, aanbieder: 'simulatie', bedrag: o.bedrag, valuta: o.valuta }),
     haalBetaling: async (_, id) => ({ id, status: bank.betaling, aanbieder: 'simulatie' }),
     maakTerugbetaling: async (o) => {
+      if (bank.terug === 'dicht') throw Object.assign(new Error('onze grendel staat dicht'), { nietVerstuurd: true });
+      (bank.sleutels = bank.sleutels || []).push(o.idempotentieSleutel);
       if (bank.terug === 'stuk') throw new Error('de bank antwoordde niet');
       return { id: 'r_' + o.idempotentieSleutel.slice(-8), status: bank.terug, bedrag: o.bedrag, valuta: o.valuta };
     }
   };
-  const betaalWaarheid = require('../server/kern/betaalwaarheid')({ d: () => db.data, save, crypto, betaal: nep, nu: () => new Date().toISOString(), log: () => {} });
+  const betaalWaarheid = require('../server/kern/betaalwaarheid')({ d: () => db.data, save, crypto, betaal: nep, nu: () => new Date(Date.now() + (bank.later || 0)).toISOString(), log: () => {} });
   const k = require('../server/kern/assets')({ db, save, crypto, schoon: (s, n) => String(s || '').slice(0, n), notify: () => {}, pay: null, betaalWaarheid });
   return { db, k, betaalWaarheid, tickets: (key) => db.data.assetTickets.filter(t => t.key === key) };
 }
@@ -381,6 +383,26 @@ test('kern: herroepen na betaling meldt pas terugbetaald als de bank het bevesti
   assert.equal(h2.pending, true, 'de opdracht staat vast, de bank antwoordde niet: dat loopt');
   k.assetMijn(LID.key);
   assert.equal(t2.status, 'herroep-loopt', 'gedeeltelijk terugbetaald is niet dit ticket terugbetaald');
+});
+
+test('kern: kan het geld nog niet weg of gaf de bank geen antwoord, dan blijft een herroeping staan tot het terug is', async () => {
+  for (const eerst of ['dicht', 'stuk']) {
+    const bank = { betaling: 'betaald', terug: eerst }, { k, betaalWaarheid, tickets } = kernMet(bank);
+    await k.assetAanvraagBetaal(LID, await goedgekeurd(k, 1, 'k-' + eerst), 'b1');
+    const [t] = tickets(LID.key), h = await k.assetHerroep(LID, 'Lid', t.id);
+    assert.equal(h.pending, true); assert.equal(t.status, 'herroep-loopt');
+    assert.match(h.let, eerst === 'dicht' ? /nog niet verstuurd/ : /loopt; u hoort het/);
+    bank.later = 3 * 86400000; await betaalWaarheid.ronde({}); bank.terug = 'refunded';
+    if (eerst === 'stuk') { // de bank kan haar hebben uitgevoerd: eerst kijkt er een mens
+      const nee = await k.assetHerroep(LID, 'Lid', t.id); assert.equal(nee.pending, true); assert.equal(bank.sleutels.length, 1);
+      const [op] = betaalWaarheid.van(t.betalingId).terugbetaalOpdrachten, wie = { betalingId: t.betalingId, door: MENS, reden: 'nagekeken bij de bank' };
+      await betaalWaarheid.terugAfhandelen({ ...wie, opdrachtId: op.id, uitkomst: 'niet-terug' });
+      assert.match((await k.assetHerroep(LID, 'Lid', t.id)).error, /ter controle/);
+      await betaalWaarheid.controleAfronden(wie);
+    }
+    assert.match((await k.assetHerroep(LID, 'Lid', t.id)).let, /is terugbetaald/, eerst);
+    assert.equal(t.status, 'herroepen'); assert.equal(new Set(bank.sleutels).size, eerst === 'stuk' ? 2 : 1);
+  }
 });
 
 test('kern: herroepen voor betaling sluit de aanvraag; vol is vol voordat er geld gaat', async () => {

@@ -123,7 +123,7 @@ module.exports = ({ betaalWaarheid, bonlaag, nu }) => {
       } else {
         t.waarheidId = b.waarheidId;
         await betaalWaarheid.terugbetalen(b.waarheidId, { centen: wil, idem: t.id, reden: herkomst(t) });
-        t.stand = standVan(opdrachtVan(t));
+        t.stand = standVan(opdrachtVan(t), t.waarheidId);
       }
     } catch (e) {
       t.stand = 'mislukt'; t.fout = String(e && e.message || e).slice(0, 160);

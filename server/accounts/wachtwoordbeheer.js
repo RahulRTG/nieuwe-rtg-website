@@ -35,17 +35,15 @@ module.exports = (getUserById) => {
     mirror.markUser(userId);
     return getUserById(userId);
   }
-  /* DE DEMO IS VOORBIJ, en dit account bestond toen al (kern/initdata/demo-accounts.js). Elke sessie van
-     toen vervalt. Een wachtwoord dat de demostart zette opent niets meer: wat er dan komt te staan is
-     geen hash, en dan faalt de controle dicht (./wachtwoord.js leesHash). Een wachtwoord dat de eigenaar
-     daarna zelf koos blijft, anders sluit dit hem van zijn eigen draaiende server buiten. Geeft terug of
-     het wachtwoord dicht ging; een nieuw zetten gaat via "wachtwoord vergeten". */
-  const GESLOTEN = 'gesloten';
+  /* DE DEMO IS VOORBIJ, en iedereen kon op dit account (kern/initdata/demo-accounts.js). Elke sessie van
+     toen vervalt en geen wachtwoord opent het nog, ook geen dat er later is gezet: dat kan een bezoeker
+     hebben gedaan. Wat er komt te staan is geen hash, en dan faalt de controle dicht (./wachtwoord.js
+     leesHash). Ook het telefoonnummer gaat weg: de herstelcode ging anders naar een vreemde, of zonder
+     sms nergens heen. Een nieuw wachtwoord gaat via "wachtwoord vergeten", dus langs de mailbox. */
   function sluitDemo(userId) {
-    const { password_hash: hash } = getUserById(userId);
-    const dicht = hash === GESLOTEN || kluis.wachtwoordUitDemo(hash);
-    if (dicht) zetWachtwoordHash(userId, GESLOTEN); else zetSessiegrens(userId);
-    return dicht;
+    zetWachtwoordHash(userId, 'gesloten');
+    S.zin('UPDATE users SET enc_phone = NULL, phone_hash = NULL WHERE id = ?').run(userId);
+    mirror.markUser(userId);
   }
   /* Wachtwoord zetten zonder await, voor het opstart-seed; verder gelijk aan
      setPassword. Blokkeren kan daar geen kwaad: dit draait voor 'listen'. */

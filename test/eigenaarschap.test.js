@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, stopNet, wachtOpWaarde } = require('./helper');
 
 /* Kleine client, gelijk aan die van de andere integratietests. GET voor het
    statusbord, POST voor de rest. */
@@ -31,11 +31,11 @@ function api(base, pad, body, opt) {
 }
 
 const OWNER = 'roellie.i@gmail.com';
-let srv, base, ownerToken, opvolgerEmail, opvolgerToken;
+let srv, base, env, ownerToken, opvolgerEmail, opvolgerToken;
 
 test.before(async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-eig-'));
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_OWNER_EMAIL: OWNER } });
+  srv = await startServer({ env: env = { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_OWNER_EMAIL: OWNER } });
   base = srv.base;
   const li = await api(base, '/api/techniek/inloggen', { login: OWNER, wachtwoord: 'Imran' });
   assert.equal(li.status, 200, 'de eigenaar komt binnen op de technische pagina');
@@ -132,4 +132,14 @@ test('8. dezelfde eigenaar nog eens instellen doet niets', async () => {
     { email: opvolgerEmail, wachtwoord: 'geheim123' }, { token: li.body.token });
   assert.equal(r.status, 400);
   assert.match(r.body.error, /al de eigenaar/i);
+});
+
+/* De technische pagina kent de eigenaar aan zijn accountnummer, de rest van het huis aan zijn adres
+   (server/eigenaar.js). Op PostgreSQL is dat adres er pas als de gedeelde stand is geladen. */
+test('9. na een herstart is de opvolger nog steeds de eigenaar, ook van de boardroom', async () => {
+  const kamer = async token => (await api(base, '/api/office/boardroom', {}, { token })).status;
+  assert.equal(await kamer(opvolgerToken), 200); assert.notEqual(await kamer(ownerToken), 200);
+  await stopNet(srv.child); srv = await startServer({ env }); base = srv.base;
+  await wachtOpWaarde(async () => (await kamer(opvolgerToken)) === 200, { ms: 15000, stap: 200, wat: 'de boardroom voor de opvolger' });
+  assert.notEqual(await kamer(ownerToken), 200, 'en niet meer voor de vorige');
 });

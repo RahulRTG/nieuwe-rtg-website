@@ -7,6 +7,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
 const initdata = require('../server/kern/initdata');
+require('../server/sso/koppelingen').lijst = () => []; // hier is geen identiteitskluis open
 const voorbeeldcodes = require('../server/seed/voorbeeldcodes');
 const planZaak = require('../server/kern/aanmeldingen/bedrijf-plan');
 const kopie = x => JSON.parse(JSON.stringify(x));

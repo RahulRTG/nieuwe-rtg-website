@@ -67,13 +67,15 @@ vragen kan code niet voor je oplossen; die staan daar met naam.
 
 **Begin productie op een lege database met nieuwe sleutels.** Draaide dezelfde
 database eerst als demo (Magnaat Test), dan ruimt de eerste productiestart de
-demozaken, het demopersoneel en de meegeleverde demoleden op. Van het
-eigenaarsaccount vervallen de sessies, de passkeys, de sleutelwoorden, het verzonnen
-telefoonnummer en het herstelpaar: richt die opnieuw in. Een wachtwoord dat de
-demostart zette opent niets meer; zet een nieuw via "wachtwoord vergeten", en daar is
-werkende e-mail voor nodig. Een wachtwoord dat de eigenaar zelf koos blijft. Zaken en
-leden die zich zelf hebben aangemeld blijven staan. Wie in de demo rechten kreeg op
-het kantoor of de technische pagina houdt die: kijk ze na, of begin leeg.
+demozaken, het demopersoneel en de meegeleverde demoleden op. In een demo kan iedereen
+als eigenaar binnen. Het eigenaarsaccount gaat daarom helemaal dicht, ook als er later
+een ander wachtwoord op is gezet: zet een nieuw via "wachtwoord vergeten" (daar is
+werkende e-mail voor nodig) en richt passkeys, telefoonnummer en herstelpaar opnieuw
+in. Alle rechten op het kantoor, de boardroom, de ledenbalie en de technische pagina
+vervallen, net als de zaak van RTG zelf; deel ze opnieuw uit. Bedrijfslogins (SSO)
+staan uit en hun SCIM-sleutels zijn weg. Zaken en leden die zich zelf hebben aangemeld
+blijven staan, met de pas en de goedkeuring die zij in de demo kregen, en ook
+schakelaars en instellingen blijven: kijk die na, of begin leeg.
 
 Voor de volledige checklist: `PRODUCTION.md` §6.
 

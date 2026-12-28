@@ -27,6 +27,7 @@ const path = require('node:path');
 const { startServer, stop, stopHard, stopNet, kantoorKoppelBody, wachtOpWaarde } = require('./helper');
 const { maakAuthenticator } = require('./webauthn-authenticator');
 const { totpCode } = require('../server/kern/totp');
+const { geenDemo } = require('./lib/demonaarproductie');
 
 const APP = 'https://rtg.voorbeeld.test';
 const CODE = 'GEHEIME-CODE-123';
@@ -64,6 +65,7 @@ test('echte productieserver: de kantoorcode opent niets, op naam met een passkey
   assert.equal(naamZonder.status, 200, 'buiten productie opent de kantoorrol zonder passkey');
   assert.equal(naamZonder.body.token && (await pa('/api/office/securitylog', {}, naamZonder.body.token)).status, 200);
   await stopNet(proef.child);
+  geenDemo(tmp); // van een demo vervalt elke kantoorrol; hier gaat het om een echt huis van voor het besluit
 
   /* ---- dezelfde opslag in productie ---- */
   const { child, base } = await startServer({ env: { NODE_ENV: 'production', RTG_DEMO: '0', RTG_DATA_DIR: tmp,

@@ -24,19 +24,27 @@ const OWNER_EMAIL = (process.env.RTG_OWNER_EMAIL || 'roellie.i@gmail.com').trim(
    ELKE plek die isEigenaar() gebruikt meteen meebeweegt. Dat is belangrijker
    dan het lijkt: zou alleen de technische pagina de nieuwe eigenaar kennen en
    de hoofdzekering niet, dan zou de oude eigenaar er stilletjes nog doorheen
-   komen. Eén bron van waarheid, dus ook bij een wisseling. */
-let overgedragen = null;
+   komen. Eén bron van waarheid, dus ook bij een wisseling.
 
-function eigenaarEmail() { return overgedragen || OWNER_EMAIL; }
+   DIE BRON IS DE DATABASE, EN ZE WORDT ELKE KEER GELEZEN. Een onthouden adres klopt niet op
+   PostgreSQL: bij het starten is de gedeelde stand er nog niet, en een andere server kan het
+   eigenaarschap hebben overgedragen. server.js geeft de leeswijzer mee (`volg`). */
+let overgedragen = null, bewaard = () => null;
+function volg(lees) { bewaard = lees; }
 
-/* Zet de eigenaar. Geeft het genormaliseerde adres terug, of null als het geen
-   bruikbaar adres is; de aanroeper hoort dan niets te wijzigen. De controle of
-   er ook echt een account achter zit hoort bij de route, want daar zit de
-   accounts-laag. */
-function zetEigenaarEmail(email) {
+function eigenaarEmail() { return geldigAdres(bewaard()) || overgedragen || OWNER_EMAIL; }
+
+/* Het genormaliseerde adres, of null als het geen bruikbaar adres is; de
+   aanroeper hoort dan niets te wijzigen. De controle of er ook echt een account
+   achter zit hoort bij de route, want daar zit de accounts-laag. */
+function geldigAdres(email) {
   const schoon = String(email || '').trim().toLowerCase();
-  if (!schoon || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(schoon)) return null;
-  overgedragen = schoon;
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(schoon) ? schoon : null;
+}
+/* Zet de eigenaar voor een proces zonder database (scripts/eigenaar-aanmaken.js, toetsen). */
+function zetEigenaarEmail(email) {
+  const schoon = geldigAdres(email);
+  if (schoon) overgedragen = schoon;
   return schoon;
 }
 
@@ -59,4 +67,4 @@ function isEigenaar(accounts, user) {
   } catch (e) { return false; }
 }
 
-module.exports = { OWNER_EMAIL, GRENZEN, isEigenaar, eigenaarEmail, zetEigenaarEmail };
+module.exports = { OWNER_EMAIL, GRENZEN, isEigenaar, eigenaarEmail, zetEigenaarEmail, geldigAdres, volg };

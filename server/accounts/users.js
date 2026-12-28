@@ -93,7 +93,7 @@ function count() { return S.zin('SELECT COUNT(*) AS c FROM users').get().c; }
 
 /* Herstelkanalen verleggen vraagt de controle van de mens; die poort staat
    samen met de kanaalmutaties en de kluisbinding in ./herstelkanalen. */
-const { setPhone, setEmail, renameUser, wisDemotelefoon } = require('./herstelkanalen')(getUserById);
+const { setPhone, setEmail, renameUser } = require('./herstelkanalen')(getUserById);
 
 /* De pas van een account wijzigen. Dit is de ENIGE manier waarop een account op
    Lifestyle of Business terechtkomt: zelf-registreren levert altijd hooguit RTG
@@ -156,7 +156,7 @@ module.exports = {
      en alle bestaande aanroepers niets merken van de opsplitsing. */
   findByPublicMail, reservePublicMail,
   renameUser, setTier, opPasOvergang, pasMeldStand, zetActief, isActief, realNameOf, emailOf, phoneOf, setPhone, setEmail,
-  zetSessiegrens, sluitDemo, wisDemotelefoon,
+  zetSessiegrens, sluitDemo,
   issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
   setEmailVerified, createReset, findByReset, consumeReset, setPassword, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash,
   ...dossier

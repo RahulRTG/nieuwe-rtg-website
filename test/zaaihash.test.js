@@ -63,18 +63,6 @@ test('zaaiHash geeft hetzelfde wachtwoord dezelfde hash, en die hash werkt gewoo
   assert.equal(await kluis.verifyPassword('werk', a), false, 'en buiten Magnaat Test opent hij niets: het wachtwoord staat in de broncode');
 });
 
-/* AAN HET ZOUT IS TE ZIEN DAT DE DEMOSTART HET WACHTWOORD ZETTE. Wordt een demo echt, dan gaat zo'n wachtwoord
-   dicht en een zelfgekozen wachtwoord niet (accounts/wachtwoordbeheer.js sluitDemo). Een hash van voor dit merk
-   wordt vergeleken met wat er in de broncode of de omgeving staat. */
-test('een hash van de demostart is te herkennen, en een gewone nooit', async () => {
-  const gezaaid = await inTeststand(() => kluis.zaaiHash('eigen-ploeg-1'));
-  assert.equal(kluis.wachtwoordUitDemo(gezaaid), true, 'ook als dat wachtwoord nergens meer staat');
-  assert.notEqual(gezaaid, await inTeststand(() => kluis.zaaiHash('werk')));
-  for (const w of ['Imran', 'werk']) assert.equal(kluis.wachtwoordUitDemo(kluis.hashPasswordSync(w)), true, w + ' van voor het merk');
-  for (const h of [kluis.hashPasswordSync('Imran1'), await kluis.hashPassword('een-eigen-wachtwoord'), 'gesloten', '', null, undefined])
-    assert.equal(kluis.wachtwoordUitDemo(h), false, String(h).slice(0, 12));
-});
-
 /* DE ANDERE KANT VAN DIEZELFDE GRENS. createStaffSync loopt OOK op een echte
    weg -- de eigenaar-PIN bij een goedgekeurde bedrijfsaanmelding
    (kern/aanmeldingen/bedrijf.js) -- en een PIN is vier cijfers. Zou de echte weg

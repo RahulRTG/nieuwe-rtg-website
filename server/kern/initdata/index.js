@@ -76,17 +76,16 @@ function ruimDemozakenOp(ctx) {
      volgende start gewoon weer binnengetrokken worden. Zie accounts/staff.js.
      Bij het starten op PostgreSQL in productie kan dat nog niet; daar gaat het
      personeel mee in de opruiming na het laden (./na-laden.js). */
-  let personen = 0, leden = 0, dicht = null;
+  let personen = 0, leden = 0;
   if (accounts && typeof accounts.deactivateStaffVanZaak === 'function') {
-    try { ({ personen, leden, dicht } = require('./demo-accounts')(ctx, [...codes])); }
+    try { ({ personen, leden } = require('./demo-accounts')(ctx, [...codes])); }
     catch (e) { if (e.code !== 'PG_ACCOUNTS_GEEN_REQUEST') throw e; }
   }
-  if (dicht !== null && db.data.eigenaarHerstel) db.data.eigenaarHerstel = {}; // het herstelpaar kan van een bezoeker zijn
   if (personen || leden)
-    console.warn('[start] LET OP: deze database komt uit een demo. ' + (dicht === null ? '' : (dicht
-      ? 'Het eigenaarsaccount had nog het wachtwoord van toen en opent niet meer; zet een nieuw via "wachtwoord vergeten". '
-      : 'Het eigenaarsaccount houdt zijn eigen wachtwoord. ') + 'Sessies, passkeys en het herstelpaar van dat account zijn weg; richt ze opnieuw in. ') +
-      'Begin voor een echte livegang met een lege database en nieuwe sleutels.');
+    console.warn('[start] LET OP: deze database komt uit een demo. Het eigenaarsaccount is dicht: zet een nieuw wachtwoord via ' +
+      '"wachtwoord vergeten" en richt passkeys en herstelpaar opnieuw in. Alle rechten op kantoor, boardroom, ledenbalie en techniek ' +
+      'zijn vervallen en bedrijfslogins staan uit; deel ze opnieuw uit. Passen, goedkeuringen en schakelaars van toen staan er nog: kijk ' +
+      'ze na. Begin voor een echte livegang met een lege database en nieuwe sleutels.');
 
   /* Ook alle oudere top-level testdata opruimen. Een verse echte database is
      sinds server/seed/index.js al leeg, maar een bestaande datamap kan ooit in

@@ -58,7 +58,7 @@ module.exports = function start(deps) {
   };
   require('./opslagstart')({ log, accounts, initRealtime, startGedeeld, startSqliteSync,
     startPostgres: metRest, DEMO, STORE, zetEigenaarsAccount,
-    ruimDemo: () => require('../kern/initdata/na-laden')({ db, save, accounts, DEMO }),
+    ruimDemo: () => require('../kern/initdata/na-laden')({ db, save, accounts, sessions: kern.sessions, DEMO }),
     // Lokaal na initRealtime(); bij PG binnen de pre-ready fase na de accountspiegel.
     demoPapieren: () => require('../kern/staffseed-papieren').zaaiPapieren({
       db, save, accounts, findSupplier: kern.findSupplier, log }) });

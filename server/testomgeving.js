@@ -28,7 +28,8 @@ function demoWachtwoordDicht(wachtwoord, env) {
   env = env || process.env;
   return !actief(env) && demoWachtwoorden(env).includes(String(wachtwoord));
 }
-// Het verzonnen telefoonnummer van de demo-eigenaar. Buiten de demo is het een herstelweg naar een vreemde.
+// De demo-eigenaar (opzet/demo-eigenaar.js), met een verzonnen telefoonnummer. Is de demo voorbij, dan gaat dit account dicht.
+const DEMO_EIGENAAR = Object.freeze({ username: 'Rahul', realName: 'Rahul Imran Ismail' });
 const DEMO_TELEFOON = '+31612345678';
 
 function status(env) {
@@ -36,4 +37,4 @@ function status(env) {
   return { omgeving: test ? 'magnaat-test' : 'echt', testomgeving: test };
 }
 
-module.exports = { actief, status, DEMO_WACHTWOORD, DEMO_TELEFOON, demoPersoneelswachtwoord, demoWachtwoorden, demoWachtwoordDicht };
+module.exports = { actief, status, DEMO_WACHTWOORD, DEMO_TELEFOON, DEMO_EIGENAAR, demoPersoneelswachtwoord, demoWachtwoordDicht };

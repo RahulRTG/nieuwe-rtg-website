@@ -19,6 +19,7 @@ const BESTANDEN = [
   ['b2b2c-tenantgrens', 'een reisaanvraag via een partner'],
   ['bezorgpunt', 'de positie van een bezorger'],
   ['care', 'twee betalingen in een verzorgingspakket'],
+  ['eigenaarschap', 'wie na een herstart de eigenaar is'],
   ['factuurcorrectie', 'een factuur corrigeren'],
   ['fonds', 'het eigen bewijs na een betaalde bijdrage'],
   ['gastbezorging', 'een bestelling die blijft staan als het tijdvak vol is'],

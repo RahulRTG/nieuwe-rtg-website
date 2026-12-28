@@ -55,11 +55,11 @@ module.exports = function opslagStart(deps) {
     if (demoAfgerond || !opslagGestart || !accountsGestart) return;
     if (STORE === 'postgres') {
       /* Een database die ooit als demo draaide en nu echt wordt. De opruiming in initRealtime()
-         zag alleen de lokale stand van voor het laden; nu staat de gedeelde stand er wel. Is er
-         geen opruimer aangesloten, dan is dat een fout in het log en geen stilte. */
+         zag alleen de lokale stand van voor het laden; nu staat de gedeelde stand er wel. Lukt het
+         niet, dan opnieuw: tot dan staan de accounts van toen nog open. */
       if (DEMO) return;
       demoAfgerond = true;
-      Promise.resolve().then(() => ruimDemo()).catch(e => log.uitzondering(e, { bron: 'demo-opruiming' }));
+      blijfProberen('demo-opruiming', () => ruimDemo());
       return;
     }
     if (!DEMO) return;

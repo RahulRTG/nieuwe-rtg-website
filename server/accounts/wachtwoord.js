@@ -107,7 +107,8 @@ function leesHash(stored) {
   return { N: 16384, r: 8, p: 1, salt: Buffer.from(d[0], 'hex'), hash: Buffer.from(d[1], 'hex'), oud: true };
 }
 
-function hashPasswordSync(pw, salt = crypto.randomBytes(16)) {
+function hashPasswordSync(pw) {
+  const salt = crypto.randomBytes(16);
   const hash = crypto.scryptSync(String(pw), salt, 64, scryptOpties(SCRYPT_N, SCRYPT_R, SCRYPT_P));
   return schrijfHash(salt, hash, SCRYPT_N, SCRYPT_R, SCRYPT_P);
 }
@@ -115,8 +116,7 @@ function hashPasswordSync(pw, salt = crypto.randomBytes(16)) {
 /* De demoseed hasht goedkoper, en waarom dat mag staat in ./demohash.js --
    met de drie grendels eromheen. Hij krijgt het formaat en de parameters van
    hier, zodat er maar EEN plek is die weet hoe een hash eruitziet. */
-const { DEMO_N, hashDemoSync, zaaiZout, uitDemo } = require('./demohash')({ scryptOpties, schrijfHash, SCRYPT_R, SCRYPT_P });
-const wachtwoordUitDemo = stored => { const h = leesHash(stored); return !!h && uitDemo(h); };
+const { DEMO_N, hashDemoSync } = require('./demohash')({ scryptOpties, schrijfHash, SCRYPT_R, SCRYPT_P });
 
 async function hashPassword(pw) {
   const salt = crypto.randomBytes(16);
@@ -160,6 +160,6 @@ const geheimkosten = Object.freeze({
 });
 
 module.exports = {
-  scryptAsync, hashPasswordSync, hashDemoSync, zaaiZout, wachtwoordUitDemo, hashPassword, verifyPassword, moetVernieuwen,
+  scryptAsync, hashPasswordSync, hashDemoSync, hashPassword, verifyPassword, moetVernieuwen,
   geheimkosten, SCRYPT_N, SCRYPT_R, SCRYPT_P, DEMO_N
 };

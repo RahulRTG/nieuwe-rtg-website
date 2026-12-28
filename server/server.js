@@ -121,17 +121,9 @@ const { betaalWaarheid, betaalRegie } = require('./opzet/betaalketen')({
    zie opzet/inzagespoor.js. */
 require('./opzet/inzagespoor')({ db, save, bijeen, inBundel, persistentieStand });
 
-/* Is het eigenaarschap ooit overgedragen vanuit de boardroom, dan staat de
-   opvolger in de database. Dat zetten we hier meteen terug in de eigenaar-
-   module, VOOR de routers geladen worden. Anders zou het platform na een
-   herstart terugvallen op het startadres en zou de vorige eigenaar er weer
-   doorheen komen, terwijl de nieuwe buiten staat. */
-try {
-  const bewaard = db.data && db.data.techniek && db.data.techniek.eigenaarEmail;
-  if (bewaard && eigenaar.zetEigenaarEmail(bewaard)) {
-    console.log('[eigenaar] overgedragen eigenaarschap hersteld: ' + eigenaar.eigenaarEmail());
-  }
-} catch (e) {}
+/* Is het eigenaarschap overgedragen vanuit de boardroom, dan staat de opvolger in de database; ./eigenaar.js
+   leest hem daar elke keer, ook als PostgreSQL de stand pas na het starten laadt. */
+eigenaar.volg(() => db.data && db.data.techniek && db.data.techniek.eigenaarEmail);
 /* accounts.init() draait ook de schemamigraties (server/migraties), dus de
    sso- en scim-tabellen komen daar vandaan. Ze stonden hier even als losse
    aanroep; twee plekken die hetzelfde schema maken is precies hoe ze uit elkaar

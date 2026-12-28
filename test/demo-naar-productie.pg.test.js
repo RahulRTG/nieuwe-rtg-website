@@ -16,9 +16,9 @@ test('eerst demo, dan productie op dezelfde PostgreSQL: hij start, de demo is we
   const ankers = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ankers-'));
   const plekken = ['een', 'twee'].map(n => { const p = path.join(ankers, n); fs.mkdirSync(p); return p; });
   try {
-    await demoNaarProductie({ eigen: 'Van-De-Eigenaar-Zelf-1',
+    await demoNaarProductie({ later: 'Later-Gezet-In-De-Demo-1',
       extra: { DATABASE_URL: iso.url, PG_URL: '', REDIS_URL: '' },
-      prod: { REDIS_URL: process.env.REDIS_URL || '', RTG_MEDIA_BACKEND: 's3', RTG_MEDIA_S3_ENDPOINT: 'https://media.voorbeeld.test',
+      prod: { RTG_OWNER_EMAIL: 'directie@voorbeeld.test', REDIS_URL: process.env.REDIS_URL || '', RTG_MEDIA_BACKEND: 's3', RTG_MEDIA_S3_ENDPOINT: 'https://media.voorbeeld.test',
         RTG_MEDIA_S3_BUCKET: 'rtg-test', RTG_MEDIA_S3_KEY: 'test-key', RTG_MEDIA_S3_SECRET: 'test-secret',
         RTG_AUDIT_ANKER_DIRS: plekken.join(','), ...publiekeEnv(ankers) },
       staf: async () => (await pool.query("SELECT count(*)::int n FROM supplier_staff WHERE active::text IN ('1', 't', 'true')")).rows[0].n

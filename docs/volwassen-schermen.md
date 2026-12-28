@@ -1467,3 +1467,42 @@ Build en volledige repositorycontrole (78 regels) geslaagd. De DS-ratel is op
 twee verwijderde stijlblokken aangescherpt. De 912 verlopen APPWERKT-bewijzen
 blijven een open releasevoorwaarde. Logs: `.review/buurt-build.log`,
 `.review/buurt-check.log` en `.review/buurt-ratel.log`.
+
+## Stadsraad en Kwesties behandelen — 28 december 2026
+
+`partner.html` en `kwestiekantoor.html` laden uitsluitend fonts en de centrale
+DS-root. De component `foundation-bestuur` bouwt voort op de gedeelde Foundation-
+formulieren en lijsten: rustige scheidingen, semantische kleuren, leesbare
+raadstafel en voortgangstellers. Desktopwerkruimte en domeincontrollers blijven
+behouden; de oude stijlen, hulpklassen en levendekleur-injectie zijn verwijderd.
+
+Edge biedt de raadstafel bijwerken en een voorstel bij een concrete lab-uitslag
+voorbereiden. Het voorstel opent in een gelabelde native dialoog met focus op de
+invoer; annuleren verstuurt niets. Stemmen en afsluiten blijven aparte bestaande
+domeinhandelingen. Op het kwestiekantoor biedt Edge bijwerken en een registratie
+voorbereiden, zonder zelf een partij in te schrijven of een uitkomst te bepalen.
+
+De Stadsraad stuurt het bestaande ledenaccount expliciet mee naast de raadcode.
+De server blijft de combinatie autoriseren. Na een mislukte verversing verdwijnen
+oude raadgegevens en de exportbron, en wordt de fout zichtbaar buiten de toegangspoort.
+Dubbele verzending tijdens een lopend voorstel wordt geblokkeerd. Ook als de
+gebruiker het venster sluit, blijft een onzeker opslagresultaat zichtbaar; na
+heropenen wordt het werkelijk opgeslagen voorstel teruggelezen. Geen automatische
+herhaling en geen nieuwe EAP- of productiekwalificatieclaim.
+
+**11/11 gerichte tests geslaagd, zonder skips**: vijf nieuwe DS-browserproeven,
+de bestaande burger/kantoor-browserketen en vijf Stadsraad-domeinproeven. Echte
+server en tijdelijke opslag voor voorstellen, stemmen, besluiten en kwestie-
+behandeling. Dezelfde bestaande regel weigert afsluiten totdat beide kanten
+hebben gestemd. Ontbrekend account en ontbrekende kantoorbevoegdheid blijven
+gesloten. Gecontroleerde netwerkfouten bewijzen foutweergave en verloren antwoorden
+na daadwerkelijke opslag. Drie breedtes (390/820/1440), drie weergaven, RTL, 200%
+tekst, één Edge en uitsluitend DS-stijlbladen; mobiele en desktopbeelden bekeken.
+Bewijs: `.review/bestuur-gecontroleerd.log` en `.review/bestuur-beelden/`.
+
+Migratiestand: **174/332 HTML-schermen**, 158 resterend.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
+vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven een open
+releasevoorwaarde; geen publicatie naar productie. Logs: `.review/bestuur-build.log`,
+`.review/bestuur-check.log` en `.review/bestuur-ratel.log`.

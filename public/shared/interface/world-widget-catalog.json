@@ -1280,7 +1280,9 @@
       ],
       "type": "workspace",
       "icon": "grid",
-      "sections": [],
+      "sections": [
+        "Partijenregister"
+      ],
       "description": "",
       "maturity": "L0"
     },

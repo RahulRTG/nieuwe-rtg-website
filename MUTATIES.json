@@ -11177,7 +11177,7 @@
       "staat": "gezakt",
       "module": "server/lib/klokbeurt.js",
       "operator": "&&->||#0",
-      "gezakt": 8,
+      "gezakt": 9,
       "geprobeerd": 1
     },
     "klokwacht.test.js": {
@@ -11827,6 +11827,14 @@
       "module": "server/kern/isolatie/leesset.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "leeszonderopruimen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/mediaos/samen.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "leeszonderscheppen-verse-database.test.js": {

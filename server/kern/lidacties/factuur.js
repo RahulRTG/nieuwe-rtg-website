@@ -4,6 +4,11 @@
 const { log } = require('../../log');
 const kosteloos = require('./kosteloze-boeking');
 
+/* Betaling en factuur zijn twee eigen commits. In SQLite volgen ze zonder echte
+   I/O op elkaar en houden zij samen elk ander verzoek op; hier, met de betaling
+   vast, gaan die eerst. Niet VOOR de bevestiging: dan kan een annulering ertussen. */
+const adem = () => new Promise(r => setImmediate(r));
+
 /* Bonregels volgen de maandboekhouding: prijs maal aantal, inclusief btw. */
 function regelsVanItems(items, naamloos) {
   return (Array.isArray(items) ? items : []).map(i => ({
@@ -29,6 +34,7 @@ function maakFactuurVoorLid(facturatie) {
     const doe = async () => {
       try {
         if (!facturatie?.boekMetCodenaam || !supplierCode) { melden(ref, 'factuureigenaar ontbreekt'); return open; }
+        await adem();
         const r = await facturatie.boekMetCodenaam({
           soort: soort || 'verkoop', verkoperCode: supplierCode, verkoperNaam: supplierNaam,
           koper: koper || { codenaam }, regels, methode: methode || 'rtg', ref
@@ -132,7 +138,7 @@ function maakBoekingFactuur(facturatie, ctx) {
     const open = { factuurOpen: true, factuur: null,
       waarschuwing: 'De boeking is betaald. De factuur is nog niet bevestigd; hervat met dezelfde boeking.' };
     const doe = async () => {
-      try { const r = await herstel(session, b, instellingen); return r.error ? { ...open, factuurFout: r.code || 'FACTUUR_OPEN' } : r; }
+      try { await adem(); const r = await herstel(session, b, instellingen); return r.error ? { ...open, factuurFout: r.code || 'FACTUUR_OPEN' } : r; }
       catch (e) { log.uitzondering(e, { bron: 'boeking-factuurherstel', ref: b.ref }); return open; }
     };
     if (naRequestCommit) {

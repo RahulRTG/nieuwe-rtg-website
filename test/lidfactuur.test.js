@@ -595,7 +595,7 @@ test('8. een factuur die NIET lukt komt op het techniekbord, en trekt de betalin
   /* 3. en in geen van beide gevallen komt de fout naar buiten: de klant heeft
         betaald, en die betaling mag niet omvallen omdat de factuur hapert. */
   log.foutenReset();
-  assert.doesNotThrow(() => maakFactuurVoorLid({ boekMetCodenaam: () => { throw new Error('meteen stuk'); } })
+  await assert.doesNotReject(() => maakFactuurVoorLid({ boekMetCodenaam: () => { throw new Error('meteen stuk'); } })
     (Object.assign({ ref: 'REF-SYNC' }, bon)), 'een synchrone knal blijft binnen');
   assert.equal(log.foutenSamenvatting().totaal, 1, 'en wordt geteld');
 
@@ -615,7 +615,7 @@ test('8. een factuur die NIET lukt komt op het techniekbord, en trekt de betalin
 test('8b. de balie geeft zijn eigen koper mee, en geen route slikt een factuurfout stil in', async () => {
   // de kasklant zonder codenaam houdt zijn naam op de bon
   let gezien = null;
-  maakFactuurVoorLid({ boekMetCodenaam: async (data) => { gezien = data; return { ok: true }; } })
+  await maakFactuurVoorLid({ boekMetCodenaam: async (data) => { gezien = data; return { ok: true }; } })
     ({ supplierCode: 'X', supplierNaam: 'Zaak', codenaam: null, koper: { naam: 'Kasklant' },
       regels: [{ omschrijving: 'Koffie', aantal: 1, stuk: 3 }], methode: 'contant', ref: 'REF-BALIE' });
   assert.deepEqual(gezien.koper, { naam: 'Kasklant' }, 'de koper van de aanroeper gaat mee');
@@ -882,3 +882,12 @@ for (const geval of ['gewone bestelling', 'bevestigde volwassen baliebestelling'
     }
   });
 }
+
+test('9. tussen de betaling en haar factuur komen wachtende verzoeken eerst aan de beurt', async () => {
+  const volgorde = [];
+  const maak = maakFactuurVoorLid({ boekMetCodenaam: async () => { volgorde.push('factuur'); return { ok: true, factuur: { id: 'f1', nummer: 'RTG-2026-000001' } }; } });
+  setImmediate(() => volgorde.push('ander verzoek'));
+  const uit = await maak({ supplierCode: 'Z1', codenaam: 'Reiziger Vos', ref: 'O1', regels: [{ omschrijving: 'Soep', aantal: 1, stuk: 5 }] });
+  assert.equal(uit.factuurOpen, false, 'de beller wacht de factuur nog altijd af');
+  assert.deepEqual(volgorde, ['ander verzoek', 'factuur']);
+});

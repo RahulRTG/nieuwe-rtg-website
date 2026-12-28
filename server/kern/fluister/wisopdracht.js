@@ -8,7 +8,7 @@ module.exports = async function wisopdracht(invoer, key, vergeet) {
   if (/^vergeet[ \t]+alles[.!]?$/i.test(tekst)) {
     const r = await vergeet(key, 'alles');
     if (r.error) return r.opslagUitkomst === 'onzeker' ? { ...r, gewist: true } : r;
-    return { ok: true, antwoord: 'Dit Rahul-geheugen is gewist: weetjes, gesprek, gebruikstellers, sparonderwerpen, open voorstellen en onze beurten in uw chat. Wat u aan RTG zelf schreef, blijft staan. We beginnen met een schone lei.', geleerd: true, gewist: true, pakte: true };
+    return { ok: true, antwoord: 'Dit Rahul-geheugen is gewist: weetjes, gesprek, gebruikstellers, sparonderwerpen en open voorstellen. We beginnen met een schone lei.', geleerd: true, gewist: true, pakte: true };
   }
   if (/\bvergeet\s+alles\b/i.test(tekst)) return {
     ok: true, pakte: true,

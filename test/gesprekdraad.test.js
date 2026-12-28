@@ -129,6 +129,7 @@ test('6. "vergeet alles" wist ook dit draadje, en zet het gewiste er niet weer i
   assert.match((await api(base, '/api/fluister', { q: 'wat weet je over mij' }, lid)).body.antwoord, /ook in uw chat/);
   const wis = await api(base, '/api/fluister', { q: 'vergeet alles' }, lid);
   assert.equal(wis.status, 200);
+  assert.match(wis.body.antwoord, /Ook onze beurten in uw chat in de app zijn weg/);
   assert.equal((await draad()).length, eigen, 'wat het lid aan RTG schreef blijft');
   assert.doesNotMatch(JSON.stringify(await draad()), /SYNTHETISCH-GEHEIM/);
   /* en via de knop, per weetje, net zo */

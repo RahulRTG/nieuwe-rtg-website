@@ -40,8 +40,8 @@ module.exports = (ctx) => {
       if (!regels.length) regels.push('Nog niets. Vertel me iets met "onthoud dat..." of gebruik de app; ik leer vanzelf wat u belangrijk vindt.');
       if (p.gesprek.length) regels.push('Verder onthoud ik alleen de laatste ' + p.gesprek.length + ' beurt(en) van ons gesprek om op door te gaan.');
       if (p.gesprek.length) regels.push('Van deze beurten gaan er ' + voorModel(p.gesprek).length / 2 + ' mee naar het model; oudere of onvolledige beurten blijven daarbuiten.');
-      if (sess && sess.account && sess.account.tier === 'rtg') regels.push('Onze beurten staan ook in uw chat in de app.');
-      regels.push('Wissen kan per weetje of alles; daarbij vervalt ook ons korte gesprek, en onze beurten in de chat.');
+      if (sess && sess.account && sess.account.tier === 'rtg') regels.push('Onze beurten staan ook in uw chat in de app; wist u iets, dan verdwijnen ze ook daar.');
+      regels.push('Wissen kan per weetje of alles; daarbij vervalt ook ons korte gesprek.');
       return { ok: true, antwoord: regels.join(' '), pakte: true };
     }
     // "wat kun je": een eerlijk overzicht van alles wat hij kan

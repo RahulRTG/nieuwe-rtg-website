@@ -14,5 +14,6 @@ module.exports = ({ accounts, broadcastSync }) => function wisAssistentBeurten(u
     return { status: 503, error: 'Onze eerdere beurten in uw chat zijn nog niet gewist. Geef de opdracht "vergeet alles" opnieuw.' };
   }
   broadcastSync([user.tier], 'chat');
+  if (r.antwoord) r.antwoord += ' Ook onze beurten in uw chat in de app zijn weg; wat u aan RTG zelf schreef, blijft staan.';
   return r;
 };

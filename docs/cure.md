@@ -41,8 +41,8 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 |---|---|---|---|
 | 1 | Architectural Intelligence | `scripts/lib/codearchitect.js`, `symbolen.js`, `aanroepgraaf.js`, `impactbereik.js` | Deels: statische relaties en kennisgaten; geen volledig semantisch architectuurbegrip |
 | 2 | Causal Debt Analysis | `scripts/lib/tegenvoorbeeld.js`, `divergentie.js`, `herhaalpakket.js` | Deels: zoeken, krimpen en divergentie voor begrensde proefwerelden; algemene oorzaakclusters ontbreken |
-| 3 | Counterfactual Architecture Laboratory | `scripts/herhaalpakket.js`, Git-worktrees | Deels: matrix is aan Pay gebonden; algemene gekwalificeerde kandidaatvergelijking ontbreekt |
-| 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Ontbreekt als gekwalificeerde transformatiecyclus met voorwaarden, uitzonderingen, bewijsbinding en herstel |
+| 3 | Counterfactual Architecture Laboratory | `scripts/herhaalpakket.js`, Git-worktrees | Deels: algemene vergelijking met gepind instrument en terughoudendheid toegevoegd; ecosysteembrede en onafhankelijke kwalificatie blijven open |
+| 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden en herbeproeving in isolatie; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
 | 6 | Architectural Entropy Control | `keuring.js`, `verstrengeling.js`, `deltapoort.js`, NORM | Deels: meetbare aspecten; geen volledige meting van onnodige complexiteit |
 | 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: aanwijzingen; geen algemeen causaal bisect-/besluitonderzoek |
@@ -351,3 +351,45 @@ blijft beperkt tot de synthetische Pay-proefwereld. Algemene reparatievergelijki
 semantische gelijkwaardigheid, budgethandhaving en automatische selectie ten
 opzichte van niets wijzigen zijn nog open. Een geslaagde replay is evenmin een
 bewijs dat een alternatief architectonisch beter is.
+
+## Vergelijking en herhaalbare transformatie
+
+`herhaalpakket vergelijk PLAN --basis=SHA --instrument=SHA` vergelijkt een
+ongewijzigde basis met maximaal drie afgeleide kandidaatcommits. Het plan heeft
+formaat `rtg-herhaalvergelijking-v1`, expliciete scope, garanties, afzonderlijke
+maten, uitvoeringsbudget en exacte Node-/platform-/architectuurvoorwaarden.
+Basis en instrumentcommit komen daarnaast van de aanroeper; de kandidaat kiest
+niet zelfstandig zijn beoordelaar. Het vastgelegde instrument is één zelfstandig
+Node-script, buiten alle kandidaatworktrees. Het krijgt uitsluitend een worktreepad
+als argument. Dependencies worden niet geïnstalleerd of gedeeld.
+
+Elke garantie levert PASS, FAIL of UNKNOWN. Ontbrekende waarden, procesfouten,
+gewijzigde proefbron of instrument en budgetuitputting blokkeren een voorstel.
+Alle kandidaatgaranties moeten slagen; geen afzonderlijke maat mag verslechteren.
+Zonder aantoonbare verbetering volgt NIET_WIJZIGEN. Gelijkwaardige of onderling
+onvergelijkbare alternatieven vragen review. Uitvoer is begrensd tot 1 MiB,
+proeven tot 60 seconden en het proefbudget tot vijf minuten. Git-operaties en
+opruimen hebben afzonderlijke tijdgrenzen; dit is geen harde wandklokgarantie
+voor het volledige hostproces. Kindprocessen krijgen geen gekopieerde
+productieomgeving; checkout-hooks staan uit. Een worktree is geen sandbox voor
+vijandige code: gebruik uitsluitend geautoriseerde, onderzochte instrumenten.
+
+`herhaalpakket transformatie RECEPT --basis=SHA --instrument=SHA` hergebruikt
+Git-voor-/nabeelden als exacte, uitvoerbare reparatie. Het recept heeft formaat
+`rtg-herhaaltransformatie-v1`: oorzaak, uitzonderingen, herstelbeschrijving,
+voor-/nacommit, exacte paden, bronvoorwaarden en het vergelijkingsplan. De
+voorwaarden binden ook relevante contracten en afhankelijkheden. Gewijzigde
+voorwaarden laten de toepasbaarheid vervallen. Alleen de benoemde verschillen
+worden in een tijdelijke worktree toegepast; de resulterende boom wordt volledig
+op onverwachte wijzigingen gecontroleerd en opnieuw vergeleken met niets wijzigen.
+Een voorstel wordt nooit in de werkboom of branch van de aanroeper toegepast.
+
+Recepten zijn bron-eigen proefmateriaal, geen tweede schuldregister. Ze zijn
+modelonafhankelijk herhaalbaar, maar algemene semantische gelijkheid, volledigheid
+van opgegeven voorwaarden en onafhankelijke kwalificatie worden niet door hun
+JSON-vorm bewezen. De uitvoer zegt daarom altijd `onafhankelijkeGoedkeuring: false`.
+Er is geen automatische merge, deployment, normpromotie of productmutatie.
+
+De eerste uitbreiding kwalificeert exacte invoerbeelden. AST-transformaties naar
+nieuwe patronen, onbekende foutvarianten, een onafhankelijk beheerd examen en
+langdurige effectiviteit blijven afzonderlijk af te bouwen en te bewijzen.

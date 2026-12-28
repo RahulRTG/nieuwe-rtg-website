@@ -1,0 +1,99 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const cp = require('node:child_process');
+const H = require('../scripts/lib/herhaalvergelijking');
+
+// Een onafhankelijk van de kandidaten vastgezet synthetisch meetinstrument.
+// Geen verklaring van onafhankelijk eigenaarschap: dit zijn instrumenttests.
+const HARNESS = `const fs=require('node:fs'),path=require('node:path');
+const root=process.argv[2], x=JSON.parse(fs.readFileSync(path.join(root,'case.json')));
+if(x.mode==='timeout')setInterval(()=>{},1000);
+else {
+ if(x.mode==='edit')fs.writeFileSync(path.join(root,'case.json'),'{}');
+ if(x.mode==='meter')fs.writeFileSync(__filename,'throw Error("vervangen")');
+ if(x.mode==='secret' && process.env.CURE_TEST_SECRET)throw Error('omgeving gelekt');
+ const r={versie:1,garanties:{correct:x.value===2?'PASS':'FAIL',isolation:x.mode==='unknown'?'UNKNOWN':'PASS'},maten:{complexiteit:x.size,onderhoud:x.cost}};
+ console.log(x.mode==='json'?'{}':JSON.stringify(r));
+ if(x.mode==='crash')process.exitCode=1;
+}`;
+function fixture(t, changes = [{ value: 2, size: 1, cost: 1 }], base = { value: 1, size: 2, cost: 2 }) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-vergelijk-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...a) => cp.execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git('init'); git('config', 'user.email', 'test@invalid'); git('config', 'user.name', 'test');
+  fs.writeFileSync(path.join(root, 'instrument.cjs'), HARNESS);
+  const commit = x => { fs.writeFileSync(path.join(root, 'case.json'), JSON.stringify(x)); git('add', '.'); git('commit', '-m', 'fixture'); return git('rev-parse', 'HEAD'); };
+  const basis = commit(base), kandidaten = changes.map((x, i) => { git('checkout', '--detach', basis); return { id: 'k' + i, commit: commit(x) }; });
+  const plan = { omgeving: { node: process.version, platform: process.platform, arch: process.arch }, formaat: 'rtg-herhaalvergelijking-v1', basis,
+    instrument: { commit: basis, pad: 'instrument.cjs', blob: git('rev-parse', basis + ':instrument.cjs') },
+    scope: ['case.json'], garanties: ['correct', 'isolation'], maten: ['complexiteit', 'onderhoud'],
+    kandidaten, budget: { perProefMs: 2000, totaalMs: 15000 } };
+  return { root, plan, basis, instrument: basis, git, commit };
+}
+
+test('echte worktrees vergelijken basis en twee oplossingen zonder bronwijziging', async t => {
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1 }, { value: 2, size: 2, cost: 2 }]);
+  const r = await H.vergelijk(f);
+  assert.deepEqual(r.oordeel, { stand: 'VOORSTEL', voorstel: 'k0' });
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.equal(r.kolommen.length, 3);
+  assert.ok(r.kolommen.every(k => k.stand === 'GEMETEN' && k.proces.code === 0));
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+for (const [label, candidates, base, expected] of [
+  ['geen aantoonbare winst', [{ value: 2, size: 2, cost: 2, note: 'zelfde' }], { value: 2, size: 2, cost: 2 }, 'NIET_WIJZIGEN'],
+  ['geen saldering', [{ value: 2, size: 1, cost: 3 }], { value: 2, size: 2, cost: 2 }, 'NIET_WIJZIGEN'],
+  ['garantieverlies', [{ value: 1, size: 0, cost: 0 }], { value: 2, size: 2, cost: 2 }, 'NIET_WIJZIGEN'],
+  ['gelijkwaardige alternatieven', [{ value: 2, size: 1, cost: 1 }, { value: 2, size: 1, cost: 1, note: 'ander' }], undefined, 'REVIEW_NODIG']
+]) test(label, async t => {
+  const r = await H.vergelijk(fixture(t, candidates, base));
+  assert.equal(r.oordeel.stand, expected);
+  assert.equal(r.oordeel.voorstel, null);
+});
+for (const mode of ['crash', 'timeout', 'json', 'unknown', 'edit', 'meter']) test('onthoudt zich bij ' + mode, async t => {
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1, mode }]);
+  if (mode === 'timeout') f.plan.budget.perProefMs = 150;
+  const r = await H.vergelijk(f);
+  assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.oordeel.voorstel, null);
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+test('productieomgeving wordt niet doorgegeven aan de proef', async t => {
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1, mode: 'secret' }]);
+  const old = process.env.CURE_TEST_SECRET;
+  process.env.CURE_TEST_SECRET = 'synthetisch';
+  try { assert.equal((await H.vergelijk(f)).oordeel.stand, 'VOORSTEL'); }
+  finally { if (old === undefined) delete process.env.CURE_TEST_SECRET; else process.env.CURE_TEST_SECRET = old; }
+});
+for (const [label, change] of [
+  ['andere runtime', f => { f.plan.omgeving.node = 'v0.0.0'; }],
+  ['ongepinde basis', f => { f.basis = undefined; }],
+  ['ongepind instrument', f => { f.instrument = undefined; }],
+  ['verouderde meter', f => { f.plan.instrument.blob = 'a'.repeat(40); }],
+  ['ontbrekende scope', f => { f.plan.scope = ['ander.js']; }],
+  ['dubbele garanties', f => { f.plan.garanties.push('correct'); }],
+  ['onbegrensd budget', f => { f.plan.budget.totaalMs = Infinity; }],
+  ['onbekende commit', f => { f.plan.kandidaten[0].commit = 'a'.repeat(40); }],
+  ['padontsnapping', f => { f.plan.instrument.pad = '../instrument.cjs'; }]
+]) test('weigert ' + label + ' voor uitvoering', async t => {
+  const f = fixture(t); change(f);
+  await assert.rejects(H.vergelijk(f));
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+test('verlopen totaalbudget levert geen gedeeltelijke keuze op', async t => {
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1 }]);
+  f.plan.budget = { perProefMs: 10, totaalMs: 10 };
+  const r = await H.vergelijk(f);
+  assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
+});
+test('onbekende en ontbrekende meetwaarden worden geen nul', () => {
+  const p = { garanties: ['correct'], maten: ['complexiteit'] };
+  for (const x of [{}, { versie: 1, garanties: { correct: 'PASS' }, maten: {} },
+    { versie: 1, garanties: { correct: 'PASS' }, maten: { complexiteit: null } }])
+    assert.throws(() => H.leesUitslag(JSON.stringify(x), p));
+});

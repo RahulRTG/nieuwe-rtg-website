@@ -1,0 +1,82 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const cp = require('node:child_process');
+const T = require('../scripts/lib/herhaaltransformatie');
+const { boom } = require('../scripts/lib/ci-beleidsgrens');
+
+function fixture(t) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-transformatie-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...a) => cp.execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git('init'); git('config', 'user.email', 'test@invalid'); git('config', 'user.name', 'test');
+  const commit = () => { git('add', '.'); git('commit', '-m', 'fixture'); return git('rev-parse', 'HEAD'); };
+  fs.writeFileSync(path.join(root, 'bron.js'), 'module.exports = x => x + 1;\n');
+  fs.writeFileSync(path.join(root, 'contract.json'), '{"verwacht":4}');
+  fs.writeFileSync(path.join(root, 'instrument.cjs'), `const path=require('node:path'),fs=require('node:fs');
+const root=process.argv[2],f=require(path.join(root,'bron.js'));
+const contract=JSON.parse(fs.readFileSync(path.join(root,'contract.json')));
+console.log(JSON.stringify({versie:1,garanties:{gedrag:f(2)===contract.verwacht?'PASS':'FAIL'},maten:{lagen:1}}));`);
+  const voor = commit();
+  fs.writeFileSync(path.join(root, 'bron.js'), 'module.exports = x => x * 2;\n');
+  const na = commit(), tree = boom(root, voor);
+  const regel = { formaat: 'rtg-herhaaltransformatie-v1', voor, na, paden: ['bron.js'],
+    oorzaak: 'Synthetische fixture: optelling waar vermenigvuldiging is afgesproken.',
+    uitzonderingen: 'Alle andere bronbeelden; geen semantische generalisatie.', herstel: 'Tijdelijke worktree verwijderen.',
+    voorwaarden: ['bron.js', 'contract.json'].map(pad => ({ pad, object: tree.get(pad) })),
+    proef: { omgeving: { node: process.version, platform: process.platform, arch: process.arch }, instrument: { commit: voor, pad: 'instrument.cjs', blob: tree.get('instrument.cjs').sha },
+      garanties: ['gedrag'], maten: ['lagen'], budget: { perProefMs: 2000, totaalMs: 15000 } } };
+  git('checkout', '--detach', voor);
+  return { root, regel, basis: voor, instrument: voor, git, commit };
+}
+
+test('herhaalt reparatie in isolatie, meet gedrag opnieuw en verandert geen aanroeper', async t => {
+  const f = fixture(t), head = f.git('rev-parse', 'HEAD');
+  const r = await T.voerUit(f);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.equal(r.bewijs.kolommen[0].uitslag.garanties.gedrag, 'FAIL');
+  assert.equal(r.bewijs.kolommen[1].uitslag.garanties.gedrag, 'PASS');
+  assert.equal(f.git('rev-parse', r.kandidaat + ':bron.js'), f.git('rev-parse', f.regel.na + ':bron.js'));
+  assert.equal(f.git('rev-parse', 'HEAD'), head);
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+test('hergebruik op latere commit met gelijke voorwaarden', async t => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.root, 'los.txt'), 'onafhankelijke fixture'); f.basis = f.commit();
+  const r = await T.voerUit(f);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(f.git('show', r.kandidaat + ':los.txt'), 'onafhankelijke fixture');
+});
+test('contractwijziging laat de kwalificatie vervallen', async t => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.root, 'contract.json'), '{"verwacht":3}'); f.basis = f.commit();
+  await assert.rejects(T.voerUit(f), /Bronvoorwaarde/);
+});
+test('schijnreparatie krijgt geen toepassing', async t => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => x + 0;\n'); f.regel.na = f.commit();
+  assert.equal((await T.voerUit(f)).stand, 'NIET_TOEPASSEN');
+});
+for (const [label, change] of [
+  ['verouderde invoer', f => { f.basis = f.regel.na; }],
+  ['ontbrekende voorwaarden', f => { f.regel.voorwaarden = []; }],
+  ['ongepind instrument', f => { f.instrument = undefined; }],
+  ['onbekend bronobject', f => { f.regel.voorwaarden[0].object.sha = 'a'.repeat(40); }],
+  ['padontsnapping', f => { f.regel.paden = ['../bron.js']; }],
+  ['geen transformatie', f => { f.regel.na = f.regel.voor; }]
+]) test('weigert ' + label, async t => {
+  const f = fixture(t); change(f);
+  await assert.rejects(T.voerUit(f));
+  assert.equal(f.git('status', '--porcelain'), '');
+});
+test('lokale checkout-hooks worden niet uitgevoerd', async t => {
+  const f = fixture(t), marker = path.join(f.root, 'hook-uitgevoerd');
+  fs.writeFileSync(path.join(f.root, '.git/hooks/post-checkout'), '#!/bin/sh\ntouch "' + marker + '"\n', { mode: 0o700 });
+  assert.equal((await T.voerUit(f)).stand, 'VOORSTEL');
+  assert.equal(fs.existsSync(marker), false);
+});

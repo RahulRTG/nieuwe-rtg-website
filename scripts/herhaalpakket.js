@@ -127,7 +127,25 @@ async function matrix() {
   return onbepaald ? 2 : 0;
 }
 
-const opdracht = { maak, speel, matrix }[los[0]];
-if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV'); process.exitCode = 2; }
+async function vergelijk() {
+  if (!los[1]) throw new Error('vergelijk vereist een planbestand en --basis=SHA --instrument=SHA');
+  const plan = JSON.parse(fs.readFileSync(los[1], 'utf8'));
+  const r = await require('./lib/herhaalvergelijking').vergelijk({ root: WORTEL, plan,
+    basis: vlag('basis'), instrument: vlag('instrument') });
+  process.stdout.write(JSON.stringify(r, null, 2) + '\n');
+  return ['VOORSTEL', 'NIET_WIJZIGEN'].includes(r.oordeel.stand) ? 0 : 2;
+}
+
+async function transformatie() {
+  if (!los[1]) throw new Error('transformatie vereist een recept en --basis=SHA --instrument=SHA');
+  const regel = JSON.parse(fs.readFileSync(los[1], 'utf8'));
+  const r = await require('./lib/herhaaltransformatie').voerUit({ root: WORTEL, regel,
+    basis: vlag('basis'), instrument: vlag('instrument') });
+  process.stdout.write(JSON.stringify(r, null, 2) + '\n');
+  return r.stand === 'VOORSTEL' ? 0 : 2;
+}
+
+const opdracht = { maak, speel, matrix, vergelijk, transformatie }[los[0]];
+if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV | vergelijk PLAN --basis=SHA --instrument=SHA'); process.exitCode = 2; }
 else opdracht().then(c => { process.exitCode = c; })
   .catch(e => { console.error('Niet vast te stellen: ' + e.message); process.exitCode = 2; });

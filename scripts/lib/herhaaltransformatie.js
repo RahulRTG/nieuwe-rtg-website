@@ -1,0 +1,84 @@
+'use strict';
+
+// Uitvoerbare reparatierecepten bij het herhaalpakket. Alleen in een tijdelijke
+// worktree; het resultaat blijft een voorstel, ook wanneer alle proeven slagen.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const cp = require('node:child_process');
+const { createHash } = require('node:crypto');
+const { boom } = require('./ci-beleidsgrens');
+const { vergelijk } = require('./herhaalvergelijking');
+const hash = x => createHash('sha256').update(x).digest('hex');
+const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
+const tekst = x => typeof x === 'string' && x.trim().length > 0;
+const regulier = x => !x || (x.type === 'blob' && ['100644', '100755'].includes(x.mode));
+const gelijk = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
+const git = (root, args, input) => cp.execFileSync('git', ['-c', 'core.hooksPath=' + os.devNull, '--no-replace-objects', ...args], {
+  cwd: root, encoding: 'utf8', input, timeout: 30000, maxBuffer: 8 * 1024 * 1024,
+  env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
+  stdio: ['pipe', 'pipe', 'pipe']
+}).trim();
+
+function controleer(root, regel, basis) {
+  if (!regel || regel.formaat !== 'rtg-herhaaltransformatie-v1' || !sha(basis) ||
+      !sha(regel.voor) || !sha(regel.na) || regel.voor === regel.na ||
+      !tekst(regel.oorzaak) || !tekst(regel.herstel) || !tekst(regel.uitzonderingen))
+    throw new Error('Onvolledig reparatierecept.');
+  if (!Array.isArray(regel.paden) || !regel.paden.length || regel.paden.length > 100 ||
+      new Set(regel.paden).size !== regel.paden.length || regel.paden.some(p =>
+        !tekst(p) || /[\0\\\r\n]/.test(p) || path.posix.isAbsolute(p) || p.split('/').some(s => !s || s === '.' || s === '..')))
+    throw new Error('Ongeldige transformatiescope.');
+  const voor = boom(root, regel.voor), na = boom(root, regel.na), huidig = boom(root, basis);
+  git(root, ['merge-base', '--is-ancestor', regel.voor, regel.na]);
+  if (!Array.isArray(regel.voorwaarden) || !regel.voorwaarden.length || regel.voorwaarden.length > 200 ||
+      new Set(regel.voorwaarden.map(v => v?.pad)).size !== regel.voorwaarden.length)
+    throw new Error('Expliciete, unieke bronvoorwaarden vereist.');
+  for (const v of regel.voorwaarden) {
+    if (!v || !tekst(v.pad) || !regulier(voor.get(v.pad)) ||
+        !gelijk(v.object, voor.get(v.pad)) || !gelijk(huidig.get(v.pad), voor.get(v.pad)))
+      throw new Error('Bronvoorwaarde ontbreekt of is vervallen: ' + v?.pad);
+  }
+  for (const p of regel.paden) {
+    if (!regel.voorwaarden.some(v => v.pad === p) || !regulier(na.get(p)) ||
+        gelijk(voor.get(p), na.get(p))) throw new Error('Geen begrensde transformatie voor ' + p);
+  }
+  // Letterlijke Git-paden, geen pathspecs of vrij aangeleverde shell/patchcode.
+  const patch = cp.execFileSync('git', ['--no-replace-objects', 'diff', '--no-ext-diff', '--no-textconv',
+    '--binary', '--full-index', regel.voor, regel.na, '--', ...regel.paden.map(p => ':(literal)' + p)],
+  { cwd: root, timeout: 30000, maxBuffer: 8 * 1024 * 1024 });
+  return { patch, na, huidig };
+}
+
+async function voerUit({ root, regel, basis, instrument }) {
+  const { patch, na, huidig } = controleer(root, regel, basis);
+  if (!sha(instrument) || regel.proef?.instrument?.commit !== instrument)
+    throw new Error('Meetinstrument moet afzonderlijk zijn vastgezet.');
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaaltransformatie-'));
+  let gemaakt = false, kandidaat;
+  try {
+    git(root, ['worktree', 'add', '--detach', temp, basis]); gemaakt = true;
+    git(temp, ['apply', '--check', '--index', '-'], patch);
+    git(temp, ['apply', '--index', '-'], patch);
+    const tree = git(temp, ['write-tree']);
+    kandidaat = git(temp, ['-c', 'user.name=RTG reparatieproef', '-c', 'user.email=proef@invalid',
+      'commit-tree', tree, '-p', basis, '-m', 'Geisoleerde herhaaltransformatie; geen goedkeuring']);
+    const uit = boom(root, kandidaat);
+    for (const p of new Set([...huidig.keys(), ...uit.keys(), ...regel.paden])) {
+      const verwacht = regel.paden.includes(p) ? na.get(p) : huidig.get(p);
+      if (!gelijk(uit.get(p), verwacht)) throw new Error('Transformatie wijzigde een onverwacht object: ' + p);
+    }
+  } finally {
+    try { if (gemaakt) git(root, ['worktree', 'remove', '--force', temp]); }
+    finally { fs.rmSync(temp, { recursive: true, force: true }); }
+  }
+  const plan = { ...regel.proef, formaat: 'rtg-herhaalvergelijking-v1', basis, scope: regel.paden,
+    kandidaten: [{ id: 'reparatie', commit: kandidaat }] };
+  const bewijs = await vergelijk({ root, plan, basis, instrument });
+  return { formaat: regel.formaat, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
+    basis, kandidaat, bewijs, stand: bewijs.oordeel.stand === 'VOORSTEL' ? 'VOORSTEL' : 'NIET_TOEPASSEN',
+    onafhankelijkeGoedkeuring: false,
+    herstel: 'De werkboom en branch van de aanroeper zijn niet gewijzigd; tijdelijke worktrees zijn verwijderd.' };
+}
+
+module.exports = { controleer, voerUit };

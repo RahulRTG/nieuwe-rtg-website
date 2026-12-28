@@ -1,0 +1,157 @@
+'use strict';
+
+// Vergelijking binnen het herhaalpakket. Een voorstel is geen onafhankelijke
+// goedkeuring. Worktrees isoleren Git-staat, niet vijandige code of netwerk.
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const cp = require('node:child_process');
+const { createHash } = require('node:crypto');
+const { boom } = require('./ci-beleidsgrens');
+const hash = x => createHash('sha256').update(x).digest('hex');
+const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
+const naam = x => typeof x === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(x);
+const bestand = x => typeof x === 'string' && x.length > 0 && !/[\0\\\r\n]/.test(x) &&
+  !path.posix.isAbsolute(x) && x.split('/').every(p => p && p !== '.' && p !== '..');
+const regulier = x => x && x.type === 'blob' && ['100644', '100755'].includes(x.mode);
+const git = (root, args) => cp.execFileSync('git', ['-c', 'core.hooksPath=' + os.devNull, '--no-replace-objects', ...args], {
+  cwd: root, encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024,
+  env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
+  stdio: ['ignore', 'pipe', 'pipe']
+}).trim();
+const zelfde = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function planControle(root, plan, basis, instrument) {
+  if (!plan || plan.formaat !== 'rtg-herhaalvergelijking-v1' || !sha(basis) ||
+      !sha(instrument) || plan.basis !== basis || plan.instrument?.commit !== instrument)
+    throw new Error('Basis en instrument vereisen afzonderlijk aangeleverde volledige commits.');
+  if (plan.omgeving?.node !== process.version || plan.omgeving?.platform !== process.platform ||
+      plan.omgeving?.arch !== process.arch) throw new Error('Uitvoeringsomgeving is niet gekwalificeerd.');
+  const lijst = (xs, toets, max) => Array.isArray(xs) && xs.length > 0 && xs.length <= max &&
+    xs.every(toets) && new Set(xs).size === xs.length;
+  if (!lijst(plan.scope, bestand, 100) || !lijst(plan.garanties, naam, 32) ||
+      !lijst(plan.maten, naam, 16)) throw new Error('Scope, garanties en maten moeten begrensd en uniek zijn.');
+  if (!Array.isArray(plan.kandidaten) || !plan.kandidaten.length || plan.kandidaten.length > 3 ||
+      plan.kandidaten.some(k => !k || !naam(k.id) || k.id === 'basis' || !sha(k.commit) || k.commit === basis) ||
+      new Set(plan.kandidaten.map(k => k.id)).size !== plan.kandidaten.length ||
+      new Set(plan.kandidaten.map(k => k.commit)).size !== plan.kandidaten.length)
+    throw new Error('Vereist 1 tot 3 verschillende kandidaatcommits.');
+  const b = plan.budget;
+  if (!b || !Number.isInteger(b.perProefMs) || b.perProefMs < 10 || b.perProefMs > 60000 ||
+      !Number.isInteger(b.totaalMs) || b.totaalMs < b.perProefMs || b.totaalMs > 300000)
+    throw new Error('Ongeldig uitvoeringsbudget.');
+  const bron = boom(root, basis), meter = boom(root, instrument);
+  const p = plan.instrument.pad;
+  if (!bestand(p) || !/\.c?js$/.test(p) || !regulier(meter.get(p)) || meter.get(p).sha !== plan.instrument.blob)
+    throw new Error('Het vastgelegde meetinstrument ontbreekt of is gewijzigd.');
+  for (const k of plan.kandidaten) {
+    git(root, ['merge-base', '--is-ancestor', basis, k.commit]);
+    const doel = boom(root, k.commit);
+    for (const n of new Set([...bron.keys(), ...doel.keys()])) {
+      if (zelfde(bron.get(n), doel.get(n))) continue;
+      if (!plan.scope.includes(n) || [bron.get(n), doel.get(n)].some(x => x && !regulier(x)))
+        throw new Error('Wijziging buiten gekwalificeerde scope: ' + n);
+    }
+  }
+  const inhoud = cp.execFileSync('git', ['--no-replace-objects', 'show', instrument + ':' + p],
+    { cwd: root, maxBuffer: 1024 * 1024, timeout: 10000 });
+  return { inhoud, hash: hash(inhoud) };
+}
+
+// Alleen expliciete uitkomsten. Geen nulscore voor onbekende of overgeslagen
+// garanties; maten worden afzonderlijk vergeleken, nooit gesaldeerd.
+function leesUitslag(tekst, plan) {
+  const u = JSON.parse(tekst);
+  const keys = (value, wanted) => value && typeof value === 'object' && !Array.isArray(value) &&
+    zelfde(Object.keys(value).sort(), [...wanted].sort());
+  if (!u || u.versie !== 1 || !keys(u.garanties, plan.garanties) || !keys(u.maten, plan.maten) ||
+      Object.values(u.garanties).some(v => !['PASS', 'FAIL', 'UNKNOWN'].includes(v)) ||
+      Object.values(u.maten).some(v => !Number.isFinite(v) || v < 0))
+    throw new Error('Onvolledige of onbekende proefuitslag.');
+  return u;
+}
+
+function keuze(kolommen) {
+  const basis = kolommen[0];
+  const bekend = k => k.stand === 'GEMETEN' && !Object.values(k.uitslag.garanties).includes('UNKNOWN');
+  if (!kolommen.every(bekend)) return { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
+  const geschikt = kolommen.slice(1).filter(k => Object.values(k.uitslag.garanties).every(v => v === 'PASS'));
+  const beter = (a, b) => Object.keys(a.maten).every(k => a.maten[k] <= b.maten[k]) &&
+    (Object.keys(a.maten).some(k => a.maten[k] < b.maten[k]) ||
+      Object.keys(a.garanties).some(k => b.garanties[k] === 'FAIL' && a.garanties[k] === 'PASS'));
+  const winst = geschikt.filter(k => beter(k.uitslag, basis.uitslag));
+  if (!winst.length) return { stand: 'NIET_WIJZIGEN', voorstel: null };
+  const beste = winst.filter(k => geschikt.every(andere => andere === k || beter(k.uitslag, andere.uitslag)));
+  return beste.length === 1 ? { stand: 'VOORSTEL', voorstel: beste[0].id }
+    : { stand: 'REVIEW_NODIG', voorstel: null };
+}
+
+function proef(script, worktree, tijdelijk, timeout) {
+  return new Promise(resolve => {
+    const start = Date.now();
+    const kind = cp.spawn(process.execPath, [script, worktree], { cwd: tijdelijk, detached: process.platform !== 'win32',
+      env: { PATH: process.env.PATH || '/usr/bin:/bin', HOME: tijdelijk, TMPDIR: tijdelijk, LANG: 'C.UTF-8' },
+      stdio: ['ignore', 'pipe', 'pipe'] });
+    let uit = '', fout = '', bytes = 0, reden = null;
+    const stop = waarom => {
+      reden = waarom;
+      try { if (process.platform !== 'win32') process.kill(-kind.pid, 'SIGKILL'); else kind.kill('SIGKILL'); }
+      catch (e) { if (e.code !== 'ESRCH') reden = e.message; }
+    };
+    const timer = setTimeout(() => stop('tijdslimiet'), timeout);
+    for (const [stream, stdout] of [[kind.stdout, true], [kind.stderr, false]]) {
+      stream.on('data', data => {
+        bytes += data.length;
+        if (bytes > 1024 * 1024) { stop('uitvoerlimiet'); return; }
+        if (stdout) uit += data; else fout += data;
+      });
+    }
+    kind.on('error', e => { reden = e.message; });
+    kind.on('close', (code, signaal) => {
+      clearTimeout(timer);
+      resolve({ code, signaal, reden, uit, stderrHash: hash(fout), duurMs: Date.now() - start });
+    });
+  });
+}
+
+async function vergelijk({ root, plan, basis, instrument }) {
+  const start = Date.now(), meter = planControle(root, plan, basis, instrument);
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaalvergelijking-'));
+  const script = path.join(temp, 'instrument.cjs');
+  const kolommen = [];
+  fs.writeFileSync(script, meter.inhoud, { mode: 0o400 });
+  try {
+    for (const k of [{ id: 'basis', commit: basis }, ...plan.kandidaten]) {
+      const worktree = path.join(temp, k.id), kolom = { ...k, stand: 'ONBEPAALD' };
+      let gemaakt = false;
+      try {
+        if (Date.now() - start >= plan.budget.totaalMs) throw new Error('totaalbudget uitgeput');
+        git(root, ['worktree', 'add', '--detach', worktree, k.commit]); gemaakt = true;
+        const resterend = plan.budget.totaalMs - (Date.now() - start);
+        if (resterend <= 0) throw new Error('totaalbudget uitgeput');
+        const r = await proef(script, worktree, temp, Math.min(plan.budget.perProefMs, resterend));
+        kolom.proces = { code: r.code, signaal: r.signaal, reden: r.reden, duurMs: r.duurMs,
+          stdoutHash: hash(r.uit), stderrHash: r.stderrHash };
+        if (r.reden || r.signaal || r.code !== 0) throw new Error('proefproces niet geslaagd');
+        if (hash(fs.readFileSync(script)) !== meter.hash || git(worktree, ['rev-parse', 'HEAD']) !== k.commit ||
+            git(worktree, ['status', '--porcelain', '--untracked-files=all'])) throw new Error('proefbron of instrument gewijzigd');
+        kolom.uitslag = leesUitslag(r.uit, plan); kolom.stand = 'GEMETEN';
+      } catch (e) { kolom.reden = e.message; }
+      finally {
+        if (gemaakt) {
+          try { git(root, ['worktree', 'remove', '--force', worktree]); }
+          catch (e) { kolom.stand = 'ONBEPAALD'; kolom.reden = 'worktreeherstel mislukt: ' + e.message; }
+        }
+      }
+      kolommen.push(kolom);
+      // Een gewijzigd instrument mag nooit bij de volgende proef worden gebruikt.
+      if (hash(fs.readFileSync(script)) !== meter.hash) break;
+    }
+    const oordeel = kolommen.length === plan.kandidaten.length + 1 ? keuze(kolommen)
+      : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
+    return { formaat: plan.formaat, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
+      omgeving: plan.omgeving, node: process.version, duurMs: Date.now() - start, kolommen, oordeel, onafhankelijkeGoedkeuring: false };
+  } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+}
+
+module.exports = { planControle, leesUitslag, keuze, vergelijk };

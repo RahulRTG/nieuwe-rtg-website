@@ -142,6 +142,7 @@ const { zwaarPad } = require('../server/kern/identiteit/bezitsbewijs');
 const proeftoestel = require('./lib/proeftoestel');
 const TOESTEL = new Map();
 const ALS = new Map();
+const EIGEN_ACCOUNT = /^\/api\/member\/democratie\//;
 let OPROEP = 0;
 /* Wanneer de proef voor het laatst iets vroeg; zie `uitlijnen`. */
 let LAATSTE_OPROEP = 0;
@@ -154,6 +155,9 @@ async function roep(basis, pad, token, lijf) {
        opwarmronde al had verwijderd, en de heenweg /verwijder raakte niets.
        De proef mat zo de poort en niet het paar (MENSGROND, 18 oktober 2026). */
     const koppen = { 'Content-Type': 'application/json', 'Idempotency-Key': 'herstelproef-' + (++OPROEP) };
+    /* Ook hier een eigen account en geen demo-pas: een kwestie weigert
+       een gedeelde sessie met zoveel woorden. */
+    if (EIGEN_ACCOUNT.test(pad) && ALS.has(token)) token = ALS.get(token);
     if (zwaarPad(pad)) {
       if (ALS.has(token)) token = ALS.get(token);
       const t = TOESTEL.get(token);

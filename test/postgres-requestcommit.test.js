@@ -226,6 +226,33 @@ test('same-path conflict faalt gesloten; onafhankelijke velden blijven samenvoeg
     e => e && e.code === 'PG_REQUEST_CONFLICT');
 });
 
+test('na een botsing leest de server bij voordat hij antwoordt, zodat de herhaling op de verse stand landt', async () => {
+  state.setRuweData({ bewijs: { n: 1 } });
+  let gemist = { n: 2 }, bijgelezen = 0, stuk = false;
+  const motor = { pool: { query: async () => ({ rows: [] }) }, laadAlles: async () => ({}), openstaandeWijzigingen: () => [],
+    async haalNieuwer(data) { bijgelezen++; if (stuk) throw new Error('lezen lukt niet'); data.bewijs = gemist; gemist = null; },
+    async commitVerzoek(data, w) {
+      if (gemist) throw Object.assign(new Error('botsing'), { code: 'PG_REQUEST_CONFLICT' });
+      for (const x of w) data[x.sleutel] = JSON.parse(x.waardeJson);
+      return { geschreven: w.length };
+    } };
+  const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor,
+    slot: fn => fn(), basisKlaar: () => true });
+  grens.gestart();
+  const app = web(); app.use(grens.middleware());
+  app.post('/api/proef', (_req, res) => { state.db.data.bewijs.n += 10; context.noteerSave(); res.json({ ok: true }); });
+  const s = await luister(app), stel = async () => (await fetch(s.basis + '/api/proef', { method: 'POST' })).status;
+  try {
+    stuk = true;
+    assert.equal(await stel(), 409, 'mislukt bijlezen verandert de botsing niet in iets anders');
+    assert.equal(grens.klaar(), true, 'en sluit de schrijfpoort niet');
+    stuk = false;
+    assert.equal(await stel(), 409); assert.deepEqual(state.getRuweData().bewijs, { n: 2 });
+    assert.equal(await stel(), 200); assert.deepEqual(state.getRuweData().bewijs, { n: 12 });
+    assert.equal(bijgelezen, 2, 'zonder botsing wordt er niet bijgelezen');
+  } finally { grens.stop(); await s.stop(); }
+});
+
 test('gelijktijdige kostenmeters tellen delta, tijd en opslaggemiddelde exact samen', () => {
   const basis = { meters: { '2026-09': { huis: {
     laatst: '2026-09-06T10:00:00.000Z', verzoek: 10, opslag: 2,

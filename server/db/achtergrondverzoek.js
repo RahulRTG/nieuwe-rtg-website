@@ -43,6 +43,7 @@ async function voer(fn) {
   try { return await eenmaal(fn); }
   catch (e) {
     if (!e || e.code !== 'PG_REQUEST_CONFLICT') throw e;
+    if (koppeling.commits.leesBij) await koppeling.commits.leesBij(e);
     return eenmaal(fn);
   }
 }

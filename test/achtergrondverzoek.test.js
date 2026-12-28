@@ -12,6 +12,7 @@ const { koppel, voer } = require('../server/db/achtergrondverzoek');
 function double({ actief = true, fouten = [] } = {}) {
   const spoor = [];
   koppel({ actief: () => actief, commits: { teCommitten: c => c.opslaan,
+    async leesBij() { spoor.push('bijlezen'); },
     async commit() { spoor.push('commit'); const f = fouten.shift(); if (f) throw f; } } });
   return spoor;
 }
@@ -44,7 +45,7 @@ test('4. een conflict krijgt een herkansing; een andere fout niet, en geen van b
   const conflict = Object.assign(new Error('conflict'), { code: 'PG_REQUEST_CONFLICT' });
   let spoor = double({ fouten: [conflict] });
   const werk = () => { context.noteerSave(); context.haakNaCommit(() => spoor.push('effect')); };
-  await voer(werk); assert.deepEqual(spoor, ['commit', 'commit', 'effect']);
+  await voer(werk); assert.deepEqual(spoor, ['commit', 'bijlezen', 'commit', 'effect']);
   spoor = double({ fouten: [new Error('stuk')] });
   await assert.rejects(voer(werk), /stuk/); assert.deepEqual(spoor, ['commit']);
 });

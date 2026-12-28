@@ -5,7 +5,7 @@
 const context = require('./verzoekcontext');
 const { naAntwoord } = require('../lib/antwoord-einde');
 /* Fout -> antwoord + serverlog: ./opslagfout.js (raakt geen toestand hier). */
-const { foutAntwoord, namenVan } = require('./opslagfout');
+const { namenVan } = require('./opslagfout');
 
 module.exports = function maakPostgresVerzoeken(o) {
   const { store, db, state, motor, slot, topUp, extern, basisKlaar } = o;
@@ -194,7 +194,7 @@ module.exports = function maakPostgresVerzoeken(o) {
           herstel();
           for (const a of gebufferd) echtWrite(...a);
           return echtEnd(...args);
-        })).catch(e => foutAntwoord(req, res, echtEnd, herstel, ctx, e));
+        })).catch(e => commits.fout(req, res, echtEnd, herstel, ctx, e));
         return res;
       };
       context.voer(ctx, next);

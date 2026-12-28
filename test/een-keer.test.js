@@ -160,7 +160,8 @@ test('tweede handtekening: voert een andere server haar uit, dan wacht deze, en 
   const een = handtekening(o, () => { keer++; return new Promise(r => { open = r; }); }), twee = handtekening(o, () => { keer++; return { ok: true }; });
   const id = await een.vraag();
   const weg = o.verzoek(() => een.hand.bevestig({ id, door: 'user-2' }), { geweigerd: r => !!r.error });
-  while (!open) await even();
+  for (let i = 0; i < 500 && !open; i++) await even();
+  assert.ok(open, 'de eerste server is aan het uitvoeren');
   const geweigerd = r => !!r.error;
   const op = (hand, wat) => o.verzoek(() => hand[wat]({ id, door: 'user-3' }), { geweigerd }).then(r => r.status || 200);
   for (const hand of [een.hand, twee.hand]) for (const wat of ['bevestig', 'annuleer']) assert.equal(await op(hand, wat), 409, wat);

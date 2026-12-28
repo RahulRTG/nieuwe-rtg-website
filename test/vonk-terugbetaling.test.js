@@ -11,7 +11,8 @@ const { opslag, db, kopie } = require('./lib/verzoekopslag');
 const Toestand = require('../server/kern/connection-state-vonk');
 
 const RTG = 'extern:vonk-rtg', ZAAK = 'partner:DATE9', ANDER = 'partner:ANDER1';
-const wacht = ms => new Promise(r => setTimeout(r, ms));
+/* Wachten is hier in beurten van de lus en niet in milliseconden: dan loopt het door elkaar zoals bedoeld, hoe druk de machine ook is. */
+const beurten = async n => { for (let i = 0; i < n; i++) await new Promise(setImmediate); };
 const OPSLAG = [['PostgreSQL', false], ['een JSON-bestand', true]];
 /* Laat de poort van het scherm deze tik toe? */
 const mag = (m, key, wat = 'connection.payment.confirm') => { const s = Toestand.match({ match: m, key, now: '2027-01-01T10:00:00.000Z' });
@@ -26,7 +27,7 @@ function tuig({ lid = 5000, json = false } = {}) {
   const berichten = [], kantoor = [], vragen = [];
   /* RTG Pay in het klein, met de regels die hier tellen: een sleutel boekt een keer, en alleen extern mag rood. */
   const boekAsync = async b => {
-    if (stand.traag) await wacht(stand.traag);                  // ook "al geboekt" is een antwoord dat tijd kost
+    await beurten(stand.traag || 0);                            // ook "al geboekt" is een antwoord dat tijd kost
     if (boekingen.has(b.economischeSleutel)) return { ok: true, herhaald: true };
     if (stand.bij) { await stand.bij(b); if (boekingen.has(b.economischeSleutel)) return { ok: true, herhaald: true }; }
     if (stand.storing && b.van === RTG) { stand.storing--; throw new Error('de motor antwoordt niet'); }
@@ -149,13 +150,13 @@ test('sluit de ander de verbinding tijdens het betalen, dan is alles terug, of z
 for (const [waar, json] of OPSLAG) {
   test('twee leden betalen vlak na elkaar: precies een van de twee vraagt de tafel aan (' + waar + ')', async () => {
     for (const na of [0, 3, 6, 12]) {
-      const t = tuig({ json }); t.stand.bij = () => wacht(4);
-      const uit = await Promise.all([t.betaal('ka'), wacht(na).then(() => t.betaal('kb'))]);
-      assert.deepEqual(uit.map(u => u.status), [200, 200], na + ' ms');
-      assert.equal(t.vragen.length, 1, na + ' ms: een vraag aan de zaak');
-      assert.deepEqual([t.match().status, t.match().reserveringId], ['reservering-aangevraagd', 'R1'], na + ' ms');
-      assert.deepEqual(t.geld(), [4000, 4000, 1000, 1000], na + ' ms');
-      assert.deepEqual(t.berichten.map(b => b.wie).sort(), ['ka', 'kb'], na + ' ms: allebei horen het een keer');
+      const t = tuig({ json }); t.stand.bij = () => beurten(4);
+      const uit = await Promise.all([t.betaal('ka'), beurten(na).then(() => t.betaal('kb'))]);
+      assert.deepEqual(uit.map(u => u.status), [200, 200], na + ' beurten');
+      assert.equal(t.vragen.length, 1, na + ' beurten: een vraag aan de zaak');
+      assert.deepEqual([t.match().status, t.match().reserveringId], ['reservering-aangevraagd', 'R1'], na + ' beurten');
+      assert.deepEqual(t.geld(), [4000, 4000, 1000, 1000], na + ' beurten');
+      assert.deepEqual(t.berichten.map(b => b.wie).sort(), ['ka', 'kb'], na + ' beurten: allebei horen het een keer');
     }
   });
 
@@ -200,7 +201,8 @@ for (const [waar, json] of OPSLAG) {
 
   test('bleef een aanvraag halverwege steken, dan mag een volgende tik hem na een minuut opnieuw doen (' + waar + ')', async () => {
     const t = tuig({ json }); t.reserveer = () => new Promise(() => {});
-    await t.betaal('ka'); t.betaal('kb'); await wacht(20);
+    await t.betaal('ka'); t.betaal('kb');
+    for (let i = 0; i < 500 && !t.vragen.length; i++) await beurten(1);
     assert.equal((await t.betaal('ka')).al, true); assert.equal(t.vragen.length, 1, 'de ander is nog aan het vragen');
     t.stand.nu = '2027-01-01T10:01:01.000Z'; t.reserveer = () => ({ ok: true, reservering: { id: 'R1', status: 'aangevraagd' } });
     assert.equal((await t.betaal('ka')).status2, 'reservering-aangevraagd');
@@ -243,11 +245,11 @@ for (const [waar, json] of OPSLAG) {
     for (let na = 0; na <= 40; na += 4) {
       const t = tuig({ json }); await t.betaal('ka'); t.saldi[ZAAK] += 2000; t.stand.doet = false;   // geld van andere gasten
       t.stand.traag = 10;
-      await Promise.all([t.betaal('ka'), wacht(na).then(() => t.betaal('kb'))]);
+      await Promise.all([t.betaal('ka'), beurten(na).then(() => t.betaal('kb'))]);
       standen.push({ na, geld: t.geld(), beurt: t.match().betaalbeurt.ka, berichten: t.berichten.length });
     }
-    assert.deepEqual(standen.filter(x => x.geld[0] !== 5000).map(x => 'na ' + x.na + ' ms staat er ' + x.geld[0]), [], 'nooit meer terug dan er betaald is');
-    for (const x of standen) assert.deepEqual([...x.geld, x.beurt, x.berichten], [5000, 5000, 2000, 0, 1, 1], x.na + ' ms: een beurt, een bericht');
+    assert.deepEqual(standen.filter(x => x.geld[0] !== 5000).map(x => 'na ' + x.na + ' beurten staat er ' + x.geld[0]), [], 'nooit meer terug dan er betaald is');
+    for (const x of standen) assert.deepEqual([...x.geld, x.beurt, x.berichten], [5000, 5000, 2000, 0, 1, 1], x.na + ' beurten: een beurt, een bericht');
   });
 
   test('sluit of verdwijnt de match terwijl een lid net betaalt, dan krijgt dat lid alles terug (' + waar + ')', async () => {

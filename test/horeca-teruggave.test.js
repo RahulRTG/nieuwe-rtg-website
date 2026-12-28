@@ -262,7 +262,8 @@ test('9. ook op een bon gaat het na een gestrand verzoek een keer terug', async 
 });
 
 /* MET DE ECHTE BETAALWAARHEID, en een bank die pas antwoordt als de toets dat zegt. `nu` is de klok van beide. */
-const wacht = async klaar => { while (!klaar()) await new Promise(setImmediate); };
+/* Met een grens: gebeurt het niet, dan zakt de toets en blijft zij niet hangen. */
+const wacht = async klaar => { for (let i = 0; i < 5000 && !klaar(); i++) await new Promise(setImmediate); assert.ok(klaar(), 'waar de toets op wacht gebeurde niet'); };
 async function bankweg() {
   const data = {}, sleutels = [], klok = { nu: Date.parse('2026-12-28T12:00:00Z') };
   const w = { data, sleutels, klok, bank: null, over: ms => { klok.nu += ms; } };

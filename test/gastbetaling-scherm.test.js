@@ -136,8 +136,10 @@ test('de bank gaf geen antwoord en de server herstartte: dezelfde knop opent als
 test('de server viel om terwijl zij de bank belde: dezelfde knop pakt die betaling weer op', async () => {
   const s = await scherm('afhaal'), n = bank.opSleutel.size;
   bank.gedrag = 'traag';
-  const weg = s.tik();
-  while (gemaaktSinds(n) === 0) await new Promise(r => setTimeout(r, 25));
+  let klaar = false;
+  const weg = s.tik().finally(() => { klaar = true; });
+  while (!klaar && gemaaktSinds(n) === 0) await new Promise(r => setTimeout(r, 25));
+  assert.equal(gemaaktSinds(n), 1, 'de server belt de bank'); // zonder deze grens wacht de toets eeuwig op een bank die nooit gebeld wordt
   await stopHard(srv.child);
   assert.equal((await weg).betaal.status, 0);
   bank.gedrag = 'open';

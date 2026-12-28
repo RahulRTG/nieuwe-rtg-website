@@ -23,6 +23,41 @@ const cp = require('child_process');
 
 const POORT = path.join(__dirname, '..', 'scripts', 'deltapoort.js');
 const { REGELS } = require('../scripts/deltapoort.js');
+
+test('CURE een onleesbaar gevonden bestand geeft nooit een groene poort', () => {
+  metWegwerpRepo(({ map, git, schrijf, draai }) => {
+    schrijf('leesmij.md', 'basis'); git('add', '-A'); git('commit', '-qm', 'basis');
+    fs.mkdirSync(path.join(map, 'public'));
+    fs.symlinkSync('ontbreekt.html', path.join(map, 'public', 'bron.html'));
+    const r = draai('--basis', 'HEAD');
+    assert.notEqual(r.code, 0);
+    assert.doesNotMatch(r.uit, /De deltapoort is gehaald/);
+  });
+});
+
+test('CURE padselectie bewaart ook server- en testnamen met een nieuwe regel', () => {
+  assert.ok(REGELS.find(r => r.naam === 'omvang').geldt('server/regel\nnaam.js'));
+  assert.ok(REGELS.find(r => r.naam === 'zelfpoortende-toets').geldt('test/regel\nnaam.test.js'));
+});
+
+// CURE: Git-presentatie is geen bestandsidentiteit. Elke variant moet zowel
+// vóór toevoegen als na commit langs dezelfde bestaande inline-stijlpoort.
+for (const naam of ['café.html', 'tab\tnaam.html', 'regel\nnaam.html', 'quote"naam.html', 'spatie naam.html']) {
+  test('CURE deltapoort behoudt het letterlijke pad ' + JSON.stringify(naam), () => {
+    metWegwerpRepo(({ git, schrijf, draai }) => {
+      schrijf('leesmij.md', 'synthetische basis');
+      git('add', '-A'); git('commit', '-qm', 'basis');
+      const basis = git('rev-parse', 'HEAD').trim();
+      const pad = 'public/' + naam;
+      schrijf(pad, '<i style="color:red">voorbeeld</i>');
+      assert.equal(draai('--basis', basis).code, 1, 'ongevolgde fout mag niet verdwijnen');
+      git('add', '-A'); git('commit', '-qm', 'foute kandidaat');
+      assert.equal(draai('--basis', basis).code, 1, 'gecommitte fout mag niet verdwijnen');
+      schrijf(pad, '<i class="voorbeeld">voorbeeld</i>');
+      assert.equal(draai('--basis', basis).code, 0, 'geldige code blijft toegestaan');
+    });
+  });
+}
 const regel = (naam) => {
   const r = REGELS.find(x => x.naam === naam);
   assert.ok(r, 'de regel "' + naam + '" bestaat niet meer; deze ijking wijst dan naar niets');

@@ -37,7 +37,7 @@
 'use strict';
 const path = require('path');
 const fs = require('fs');
-const { execFileSync } = require('child_process');
+const { gewijzigdePaden } = require('./basis');
 
 const WORTEL_STANDAARD = path.join(__dirname, '..', '..');
 
@@ -96,23 +96,14 @@ function blok(uitvoer) {
   };
 }
 
-function git(args, wortel) {
-  return execFileSync('git', args, { cwd: wortel, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 256 * 1024 * 1024 });
-}
-
 /* De wijzigingen tussen de meetcommit en `tegen` (standaard HEAD), als lijst
    { status, pad }. Een hernoeming levert beide kanten op. */
 function wijzigingen(van, tegen, wortel) {
   /* `werkboom` vergelijkt met wat er nu op schijf staat (gevolgde bestanden):
      dat is wat de ijking nodig heeft, en wat een agent ziet die midden in een
      wijziging zit. Standaard is HEAD, zoals scripts/versheid.js. */
-  const args = tegen === 'werkboom' ? ['diff', '--name-status', '--no-renames', van]
-    : ['diff', '--name-status', '--no-renames', van, tegen || 'HEAD'];
-  const uit = git(args, wortel);
-  return uit.split('\n').filter(Boolean).map((r) => {
-    const [status, ...rest] = r.split('\t');
-    return { status: status[0], pad: rest.join('\t') };
-  });
+  return gewijzigdePaden(wortel, van, tegen || 'HEAD', { hernoemingen: false })
+    .map(({ status, pad }) => ({ status, pad }));
 }
 
 function invoerVersheid(stempel, opties) {

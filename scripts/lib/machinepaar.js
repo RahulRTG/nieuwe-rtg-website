@@ -25,6 +25,9 @@ const SCHEMA = 'rtg-beproeving-machinepaar-v1';
 const BESTAND = path.join(__dirname, '..', '..', '.release', 'beproeving-ci-paar.json');
 const MARGE = 1.10;
 const SNELHEID = Object.freeze({ p99Ms: 'omlaag', eventLoopP99Ms: 'omlaag', doorvoerPerSec: 'omhoog' });
+/* p99Ms is de bovenkant van een vak; de vergelijking leest de fijne teller (./fijnmeter.js). */
+const VELD = Object.freeze({ p99Ms: 'p99FijnMs' });
+const waarde = (m, k) => m.meters[VELD[k] || k];
 const getal = n => typeof n === 'number' && Number.isFinite(n) && n > 0;
 const machine = m => m && m.machine ? [m.machine.kernen, m.machine.geheugenGB, m.machine.platform, m.modus].join('/') : null;
 
@@ -34,7 +37,7 @@ function keurMeting(naam, m, commit) {
   if (!commit || s.commit !== commit) fouten.push(naam + ': de meting hoort bij ' + (s.commit || 'onbekend') + ' en niet bij ' + commit);
   if (s.boomVuil !== false) fouten.push(naam + ': de codeboom is niet bewezen schoon');
   if (m.oordeel !== 'PASS') fouten.push(naam + ': de Beproeving gaf geen PASS maar ' + (m.oordeel || 'geen oordeel'));
-  for (const k of Object.keys(SNELHEID)) if (!getal(m.meters[k])) fouten.push(naam + ': ' + k + ' is niet gemeten');
+  for (const k of Object.keys(SNELHEID)) if (!getal(waarde(m, k))) fouten.push(naam + ': ' + k + ' is niet gemeten');
   return fouten;
 }
 
@@ -51,7 +54,7 @@ function vergelijk({ eerste, basis, tweede, kandidaatCommit, basisCommit }) {
   }
   const resultaten = {};
   if (!fouten.length) for (const [k, richting] of Object.entries(SNELHEID)) {
-    const main = basis.meters[k], metingen = [eerste.meters[k], tweede.meters[k]];
+    const main = waarde(basis, k), metingen = [waarde(eerste, k), waarde(tweede, k)];
     const grens = richting === 'omlaag' ? main * MARGE : main / MARGE;
     resultaten[k] = { main, metingen, grens: Number(grens.toFixed(1)),
       trager: metingen.every(v => richting === 'omlaag' ? v > grens : v < grens) };

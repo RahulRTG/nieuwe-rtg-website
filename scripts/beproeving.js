@@ -232,7 +232,8 @@ const { chaosBody, chaosWaarde, emojiStr, diep } = require('./lib/rommel').maakR
 const GRENZEN = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233, 377, 500, 610, 750, 900, 1000, 1150, 1300, 1500, 1750, 2000, 2300, 2600, 3200, 4200, 5400, 6800, 8400, 10000, Infinity];
 const hist = new Array(GRENZEN.length).fill(0);
 let latN = 0, latMax = 0;
-function noteerLat(ms) { latN++; if (ms > latMax) latMax = ms; for (let i = 0; i < GRENZEN.length; i++) if (ms <= GRENZEN[i]) { hist[i]++; return; } }
+const fijn = require('./lib/fijnmeter').maak(); // per ms, voor de vergelijking met main
+function noteerLat(ms) { latN++; fijn.noteer(ms); if (ms > latMax) latMax = ms; for (let i = 0; i < GRENZEN.length; i++) if (ms <= GRENZEN[i]) { hist[i]++; return; } }
 function pct(q) { let doel = q * latN, c = 0; for (let i = 0; i < GRENZEN.length; i++) { c += hist[i]; if (c >= doel) return GRENZEN[i] === Infinity ? '>' + GRENZEN[i - 1] : GRENZEN[i]; } return latMax; }
 function pctMs(q) { let doel = q * latN, c = 0; for (let i = 0; i < GRENZEN.length; i++) { c += hist[i]; if (c >= doel) return GRENZEN[i] === Infinity ? latMax : GRENZEN[i]; } return latMax; }
 
@@ -1364,7 +1365,7 @@ if (require.main !== module) {
     // CI-producent kopieert dit met LAATSTE_METING mee; geen tweede register.
     rolproef: rp,
     meters: {
-      p50Ms: pctMs(0.50), p95Ms: pctMs(0.95), p99Ms: pctMs(0.99), maxMs: latMax,
+      p50Ms: pctMs(0.50), p95Ms: pctMs(0.95), p99Ms: pctMs(0.99), maxMs: latMax, p99FijnMs: fijn.deel(0.99),
       doorvoerPerSec: Math.round(totaal / (stormDuurMs / 1000)),
       stormDuurSec: Number((stormDuurMs / 1000).toFixed(1)),
       serverfouten5xx: buckets.s5xx,

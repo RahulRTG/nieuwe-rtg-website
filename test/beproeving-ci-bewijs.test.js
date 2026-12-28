@@ -252,7 +252,8 @@ const MAIN = 'c'.repeat(40);
 function drie(eerste = {}, main = {}, tweede = {}) {
   const maak = (commit, minuut, meters) => meting({ gedraaid: '2026-10-01T10:' + minuut + ':00.000Z',
     stempel: { commit, boomVuil: false, instrument: 'scripts/beproeving.js', node: 'v26.1.0' },
-    meters: { p99Ms: 233, eventLoopP99Ms: 130, doorvoerPerSec: 430, ...meters } });
+    meters: { p99Ms: 233, eventLoopP99Ms: 130, doorvoerPerSec: 430, ...meters,
+      p99FijnMs: meters.p99FijnMs ?? meters.p99Ms ?? 200 } });
   return { eerste: maak(COMMIT, '01', eerste), basis: maak(MAIN, '10', main), tweede: maak(COMMIT, '20', tweede),
     kandidaatCommit: COMMIT, basisCommit: MAIN };
 }
@@ -278,6 +279,28 @@ test('machinepaar: rood als beide metingen slechter zijn, niet bij een uitschiet
   // een gehaald streefdoel praat een echte vertraging niet goed
   const snel = { p99Ms: 100, eventLoopP99Ms: 50 };
   assert.equal(oordeelMet(drie(snel, { p99Ms: 55, eventLoopP99Ms: 30 }, snel)).ok, false);
+});
+
+test('machinepaar: een vertraging binnen een meetvak van de Beproeving telt, en een vakgrens alleen niet', () => {
+  assert.equal(oordeelMet(drie({ p99FijnMs: 225 }, { p99FijnMs: 150 }, { p99FijnMs: 226 })).ok, false, 'alle drie "233", toch 50% trager');
+  assert.equal(oordeelMet(drie({ p99Ms: 233, p99FijnMs: 146 }, { p99Ms: 144, p99FijnMs: 143 }, { p99Ms: 233, p99FijnMs: 147 })).ok, true, 'een vak verder, 2% trager');
+  const zonder = drie(); delete zonder.basis.meters.p99FijnMs;
+  assert.match(PAAR.vergelijk(zonder).fouten.join(), /main: p99Ms is niet gemeten/);
+});
+
+test('fijnmeter: telt per milliseconde en komt ongewijzigd in een Beproeving zonder teller, of helemaal niet', () => {
+  const { maak, voegToe } = require('../scripts/lib/fijnmeter'), m = maak();
+  assert.equal(m.deel(0.99), null);
+  for (let i = 1; i <= 200; i++) m.noteer(i);
+  assert.equal(m.deel(0.99), 198); assert.equal(m.deel(0.5), 100);
+  m.noteer(1e9); assert.equal(m.deel(1), 20000);
+  const eigen = require('fs').readFileSync(require.resolve('../scripts/beproeving.js'), 'utf8');
+  assert.equal(voegToe(eigen), eigen, 'deze versie heeft hem al');
+  const oud = eigen.replace(/^const fijn = .*\n/m, '').replace(' fijn.noteer(ms);', '').replace(' p99FijnMs: fijn.deel(0.99),', '');
+  assert.ok(!oud.includes('fijn.'));
+  const nieuw = voegToe(oud);
+  assert.equal(nieuw.split('fijn.noteer(ms)').length, 2); assert.equal(nieuw.split('p99FijnMs: fijn.deel(0.99)').length, 2);
+  assert.throws(() => voegToe(oud.replace('latN++;', 'latN += 1;')), /andere vorm/);
 });
 
 test('machinepaar: ontbrekend, ongeldig of andermans bewijs is nooit een vrijspraak', () => {

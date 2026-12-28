@@ -36,7 +36,7 @@ function meet(commit, naam) {
     const uit = path.join(boom, 'LAATSTE_METING.json');
     const oud = fs.existsSync(uit) ? JSON.parse(fs.readFileSync(uit, 'utf8')).gedraaid : null;
     if (draai('npm', ['ci']) !== 0) return null;
-    draai(process.execPath, ['scripts/beproeving.js']);
+    draai(process.execPath, ['-r', path.join(__dirname, 'fijnmeter.js'), 'scripts/beproeving.js']);
     const nieuw = JSON.parse(fs.readFileSync(uit, 'utf8'));
     return nieuw.gedraaid === oud ? null : nieuw;
   } catch (e) { console.error(naam + ': ' + e.message); return null; }

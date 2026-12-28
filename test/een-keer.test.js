@@ -13,7 +13,8 @@ const context = require('../server/db/verzoekcontext');
 
 const save = () => context.noteerSave();
 const tel = lijst => lijst.reduce((n, x) => ({ ...n, [x]: (n[x] || 0) + 1 }), {});
-const even = () => new Promise(r => setTimeout(r, 5));
+// de anderen krijgen tien beurten: zo treffen verzoeken elkaar ook echt, zonder te gokken op een aantal milliseconden
+const even = async () => { for (let i = 0; i < 10; i++) await new Promise(r => setImmediate(r)); };
 
 function toestel() {
   const paar = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });

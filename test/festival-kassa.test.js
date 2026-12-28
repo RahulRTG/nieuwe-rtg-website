@@ -55,8 +55,11 @@ async function kassa(t, { prijs = 40, voorraad = 1 } = {}) {
   const id = (await post('verkoop', { product, koper: 'Kobalt' })).body.verkoop.id;
   const betaal = (payCode = 'KC.A') => post('verkoop/rond', { id, methode: 'rtgpay', payCode });
   const ruimte = async () => (await post('ruimte', { product })).body.ruimte;
-  const wacht = async n => { for (let i = 0; i < 400 && bank.gevraagd.length < n; i++) await new Promise(r => setTimeout(r, 5));
-    assert.equal(bank.gevraagd.length, n, 'zoveel keer is de betaallaag gevraagd'); return bank.gevraagd[n - 1]; };
+  const wacht = async n => {
+    for (let i = 0; i < 400 && bank.gevraagd.length < n; i++) await new Promise(r => setTimeout(r, 5));
+    assert.equal(bank.gevraagd.length, n, 'zoveel keer is de betaallaag gevraagd');
+    return bank.gevraagd[n - 1];
+  };
   return { festival, fid, eid, product, dag, id, bank, post, betaal, ruimte, verkoop, wacht,
     contant: () => post('verkoop/rond', { id, methode: 'contant' }), los: () => post('verkoop/los', { id }) };
 }

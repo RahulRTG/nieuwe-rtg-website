@@ -6,12 +6,14 @@
    bron die daarop in quarantaine gaat moet daar ook blijven. SQLite en JSON kennen die grens
    niet: daar staat iets zodra save() klaar is. Hier moet de code het dus zeggen.
 
-   Twee vormen, en twee verklaringen. Slaagt het verzoek, dan liggen ze gewoon met het verzoek
+   Drie vormen, en twee verklaringen. Slaagt het verzoek, dan liggen ze gewoon met het verzoek
    vast. Eindigt het in een weigering, dan krijgen ze een eigen vastlegging op de verse stand,
    VOOR het antwoord weggaat: wie meteen opnieuw klopt, treft het al aan.
 
    - `blijvend(fn)` draait fn nu, en na een weigering nog een keer (de eerste is dan weg).
      Voor kale wijzigingen: een spoorregel, een gebruikte uitdaging, een vrijgegeven plek.
+   - `bijWeigering(fn)` draait fn alleen na een weigering. Voor een regel die het verzoek zelf al schreef en
+     waarvan het de uitslag las, zoals het spoor van een machtiging.
    - `aanHetEind(fn)` draait fn een keer, als het verzoek zijn antwoord al heeft. Voor een
      melding die ook iets BUITEN de opslag doet: die hoort niet twee keer de deur uit.
    - `werkStaat()` zegt dat dit verzoek zijn werk AF heeft, al is het antwoord een 4xx: de
@@ -89,4 +91,4 @@ async function naWeigering(ctx) {
   if (werk) await neemOp(werk);
 }
 
-module.exports = { blijvend, aanHetEind, werkStaat, nuVast, naWeigering };
+module.exports = { blijvend, bijWeigering, aanHetEind, werkStaat, nuVast, naWeigering };

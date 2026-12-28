@@ -12,19 +12,19 @@ const crypto = require('node:crypto');
 const { opzet, save, state } = require('./lib/verzoekdeur');
 
 let nummer = 0; // het bewijsvlak is van het hele proces en kent een betaling een keer
-const rust = ms => new Promise(r => setTimeout(r, ms));
 
 async function eettent(t) {
   const rek = { id: 'rek-' + (++nummer), van: 'gast-1', status: 'open', kanaal: 'afhaal', betalingen: [],
     regels: [{ id: 'r1', stand: 'besteld', centen: 1600 }], bedrag: 1600 };
-  const bank = { status: 'open', fout: null, traag: 0 }, sleutels = [], gemaakt = {};
+  // `samen`: de bank antwoordt pas als er zoveel tabbladen binnen zijn
+  const bank = { status: 'open', fout: null, samen: 0, binnen: 0 }, sleutels = [], gemaakt = {};
   const antwoord = (id, bedrag) => ({ id, aanbieder: 'mollie', status: bank.status, bedrag, valuta: 'eur', checkoutUrl: 'https://bank.voorbeeld/' + id });
   let bw;
   const d = await opzet(t, { H: { ZAAK: { rekeningen: { [rek.id]: rek } } }, betaalWaarheid: {}, betaalWaarheidMeldingen: {} }, (app, stap) => {
     const betaal = { mogelijkheden: () => ({ rails: [] }),
       maakBetaling: async v => {
         sleutels.push(v.idempotentieSleutel);
-        if (bank.traag) await rust(bank.traag);
+        for (let i = 0; bank.samen && (i < 20 || bank.binnen < bank.samen); i++) await new Promise(r => setImmediate(r));
         const id = gemaakt[v.idempotentieSleutel] || 'tr_' + nummer + '_' + (Object.keys(gemaakt).length + 1);
         if (bank.fout !== 'niet aangekomen') gemaakt[v.idempotentieSleutel] = id;
         if (bank.fout) throw new Error('time-out');
@@ -38,7 +38,7 @@ async function eettent(t) {
     require('../server/routes/gast/betalen-buiten')({ horeca: kassa, orderlaag: { audit() {} }, naad: { isVan: (r, wie) => r.van === wie },
       zaakVan: () => ({ code: 'ZAAK', name: 'Eettent' }), handleVan: q => q.body.wie || 'gast-1',
       kern: { app, auth: (_q, _r, door) => door(), betaal, betaalWaarheid: bw, geldgraaf: null, appUrl: () => 'https://rtg.voorbeeld', save,
-        sseToSupplier() {}, gegevensStop: () => false } });
+        sseToSupplier() {}, gegevensStop: () => { bank.binnen++; return false; } } });
   });
   const betaal = (idem, extra) => d.post('/api/gast/bezorg/betaling/start', { rekeningId: rek.id, idem, aanbieder: 'mollie', ...extra });
   const bon = () => d.bewaard('H').ZAAK.rekeningen[rek.id];
@@ -101,10 +101,11 @@ test('niet zomaar: een ander bedrag, een ander mens of een betaling waar iemand 
 });
 
 test('twee tabbladen tegelijk, ook terwijl de bank traag is: een betaling, en geen van beide blijft steken', async t => {
-  const e = await eettent(t); e.bank.traag = 40;
+  const e = await eettent(t); e.bank.samen = 2;
   const uit = await Promise.all([e.betaal('tab-1'), e.betaal('tab-2')]);
   assert.ok(uit.some(r => r.status === 200), JSON.stringify(uit.map(r => r.body)));
   assert.equal(e.verschillend(), 1);
+  e.bank.samen = 0;
   const [een, twee] = [await e.betaal('tab-1'), await e.betaal('tab-2')];
   assert.equal(een.status, 200); assert.deepEqual(adres(een), adres(twee));
   assert.equal(e.verschillend(), 1); assert.deepEqual(e.d.storingen, []);

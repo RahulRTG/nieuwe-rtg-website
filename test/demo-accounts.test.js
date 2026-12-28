@@ -68,6 +68,8 @@ function start(db, laag = accounts, omgeving = {}) {
   return nietsZeggen(() => initdata.ruimDemozakenOp({ db, save() {}, accounts: laag, DEMO: false }));
 }
 const opent = (id, wachtwoord) => accounts.verifyPassword(wachtwoord, accounts.getUserById(id).password_hash);
+// een sessie van voor de start hoort ook op de klok ervoor te liggen
+const volgendeTel = async () => { for (const toen = Date.now(); Date.now() === toen;) await new Promise(r => setImmediate(r)); };
 
 test('het account uit de demo opent met niets van toen, en een echt lid ernaast merkt er niets van', async () => {
   const { db, baas } = demo(), lid = await accounts.createUser({ email: 'echt@voorbeeld.test', password: 'Goed-Wachtwoord-1', tier: 'rtg', realName: 'Echt Lid', phone: '+31611112222' });
@@ -76,7 +78,7 @@ test('het account uit de demo opent met niets van toen, en een echt lid ernaast 
   const sessie = accounts.issueToken(baas), zijnSessie = accounts.issueToken(lid.id), zijnStand = kopie(accounts.getUserById(lid.id));
   assert.equal(accounts.verifyToken(sessie).id, baas);
   assert.equal(accounts.phoneOf(accounts.getUserById(baas)), DEMO_TELEFOON);
-  await new Promise(r => setTimeout(r, 5));
+  await volgendeTel();
 
   const gezegd = start(db);
   assert.match(gezegd, /wachtwoord vergeten/); assert.match(gezegd, /deel ze opnieuw uit/); assert.match(gezegd, /2 ledenaccounts/);
@@ -110,7 +112,7 @@ test('wat er later op dat account kwam, kan van een bezoeker zijn: ook dat opent
     const { db, baas } = demo(omgeving); delete process.env.DEMO_PASS;
     const wachtwoord = await zet(baas); zetIets(db, baas);
     const sessie = accounts.issueToken(baas), herstel = accounts.createReset(baas);
-    await new Promise(r => setTimeout(r, 5));
+    await volgendeTel();
     start(db);
     assert.equal(await opent(baas, wachtwoord), false, wat); assert.equal(accounts.verifyToken(sessie), null, wat);
     assert.equal(accounts.phoneOf(accounts.getUserById(baas)), null, wat + ': de herstelcode gaat naar niemand');

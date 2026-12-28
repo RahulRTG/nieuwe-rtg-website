@@ -27,47 +27,55 @@ const MIS = new Set(['failed', 'canceled', 'cancelled']);
 
 module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal, providerTerugbetaling, log }) {
   const tijdVan = w => { const n = typeof w === 'number' ? w : Date.parse(String(w || '')); return Number.isFinite(n) ? n : 0; };
+  const beurt = require('./beurt')(log);
   const open = op => op && op.status === 'BIJ_PROVIDER' && op.providerRefundId && !op.escalatie;
 
   async function veeg({ tot, limiet } = {}) {
     const grens = Number.isFinite(tot) ? tot : tijdVan(tot || nuIso());
     const max = Math.min(100, Math.max(1, Number(limiet) || 25));
     const uit = { bekeken: 0, bevestigd: 0, geweigerd: 0, wachtNog: 0, geescaleerd: 0 };
+    const rijp = [];
     for (const r of Object.values(doos())) {
       for (const op of (r && r.terugbetaalOpdrachten) || []) {
-        if (!open(op) || uit.bekeken >= max) continue;
+        if (!open(op) || rijp.length >= max) continue;
         const volgende = op.veegVolgendeAt ? tijdVan(op.veegVolgendeAt) : tijdVan(op.bijgewerktAt) + WACHT_MS[0];
-        if (volgende > grens) continue;
-        uit.bekeken++;
-        let p = null, fout = null;
-        try {
-          if (!betaal || typeof betaal.haalTerugbetaling !== 'function') throw new Error('Navraag naar terugbetalingen is niet aangesloten.');
-          p = await betaal.haalTerugbetaling(r.provider, { providerId: r.providerPaymentId || r.providerId, refundId: op.providerRefundId });
-        } catch (e) { fout = e; }
-        const s = String((p && p.status) || '').toLowerCase();
-        if (GEDAAN.has(s) || MIS.has(s)) {
-          await providerTerugbetaling({ eventId: 'veeg:' + op.providerRefundId + ':' + s, aanbieder: r.provider,
-            providerRefundId: op.providerRefundId, referentie: r.id, gelukt: GEDAAN.has(s),
-            centen: Number.isFinite(p.bedrag) ? p.bedrag : op.centen, valuta: p.valuta || r.valuta });
-          uit[GEDAAN.has(s) ? 'bevestigd' : 'geweigerd']++;
-          continue;
-        }
-        const n = (Number(op.veegPogingen) || 0) + 1;
-        op.veegPogingen = n;
-        if (n >= MAX) {
-          op.escalatie = { at: nuIso(), reden: 'geen uitsluitsel van de provider na ' + n + ' navragen' +
-            (fout ? ' (laatste fout: ' + String(fout.message || fout).slice(0, 120) + ')' : '') };
-          gebeurtenis(r, 'TERUGBETALING_ESCALATIE', { opdrachtId: op.id, reden: op.escalatie.reden });
-          uit.geescaleerd++;
-          if (log && log.warn) log.warn('betaalwaarheid: terugbetaling zonder uitsluitsel, een mens moet dit afstemmen', { id: r.id, opdracht: op.id });
-        } else {
-          op.veegVolgendeAt = new Date(grens + WACHT_MS[n]).toISOString();
-          uit.wachtNog++;
-        }
-        save();
+        if (volgende <= grens) rijp.push({ id: r.id, opdracht: op.id });
       }
     }
+    for (const { id, opdracht } of rijp) {
+      uit.bekeken++;
+      const soort = await beurt(id, () => veegEen(id, opdracht, grens));
+      if (soort) uit[soort]++;
+      if (soort === 'geescaleerd' && log && log.warn)
+        log.warn('betaalwaarheid: terugbetaling zonder uitsluitsel, een mens moet dit afstemmen', { id, opdracht });
+    }
     return uit;
+  }
+
+  async function veegEen(id, opdracht, grens) {
+    const r = doos()[id], op = ((r && r.terugbetaalOpdrachten) || []).find(x => x && x.id === opdracht);
+    if (!open(op)) return null; // intussen door een webhook of een mens afgehandeld
+    let p = null, fout = null;
+    try {
+      if (!betaal || typeof betaal.haalTerugbetaling !== 'function') throw new Error('Navraag naar terugbetalingen is niet aangesloten.');
+      p = await betaal.haalTerugbetaling(r.provider, { providerId: r.providerPaymentId || r.providerId, refundId: op.providerRefundId });
+    } catch (e) { fout = e; }
+    const s = String((p && p.status) || '').toLowerCase();
+    if (GEDAAN.has(s) || MIS.has(s)) {
+      await providerTerugbetaling({ eventId: 'veeg:' + op.providerRefundId + ':' + s, aanbieder: r.provider,
+        providerRefundId: op.providerRefundId, referentie: r.id, gelukt: GEDAAN.has(s),
+        centen: Number.isFinite(p.bedrag) ? p.bedrag : op.centen, valuta: p.valuta || r.valuta });
+      return GEDAAN.has(s) ? 'bevestigd' : 'geweigerd';
+    }
+    const n = (Number(op.veegPogingen) || 0) + 1;
+    op.veegPogingen = n;
+    if (n >= MAX) {
+      op.escalatie = { at: nuIso(), reden: 'geen uitsluitsel van de provider na ' + n + ' navragen' +
+        (fout ? ' (laatste fout: ' + String(fout.message || fout).slice(0, 120) + ')' : '') };
+      gebeurtenis(r, 'TERUGBETALING_ESCALATIE', { opdrachtId: op.id, reden: op.escalatie.reden });
+    } else op.veegVolgendeAt = new Date(grens + WACHT_MS[n]).toISOString();
+    save();
+    return n >= MAX ? 'geescaleerd' : 'wachtNog';
   }
 
   /* wat er voor de reconciliatie nog openstaat aan terugbetalingen */

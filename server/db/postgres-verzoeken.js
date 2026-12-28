@@ -85,8 +85,7 @@ module.exports = function maakPostgresVerzoeken(o) {
 
   function gestart() { if (actief()) { gezond = true; reden = null; poging = 0; gevolgen = 0; if (achtergrondOpen) ongezond(null, 'opstartmutatie'); } }
   function achtergrondSave() {
-    /* Pre-ready is de motor al verbonden voor de startupmigraties; een timer/save
-       is dan startdata en geen runtime-incident. */
+    /* Voor ready is een save() startdata en geen runtime-incident. */
     if (!actief() || !motor() || (basisKlaar && !basisKlaar())) return false;
     achtergrondOpen = true;
     context.beginAchtergrond();
@@ -97,6 +96,7 @@ module.exports = function maakPostgresVerzoeken(o) {
   /* De commit zelf (collecties + deelnemers): ./verzoekcommit.js. */
   const commits = require('./verzoekcommit')({ motor, slot, state,
     gezond: () => gezond, reden: () => reden, ongezond });
+  require('./achtergrondverzoek').koppel({ commits, actief });
 
   function middleware() {
     if (!actief()) return (_req, _res, next) => next();

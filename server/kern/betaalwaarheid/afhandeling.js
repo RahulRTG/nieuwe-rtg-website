@@ -10,6 +10,7 @@ const WACHT_MS = Object.freeze([60 * 1000, 5 * 60 * 1000, 30 * 60 * 1000, 2 * 60
 module.exports = function maakAfhandeling(ctx) {
   const { d, doos, save, nuIso, gebeurtenis, STATUS, log, afhandelaars } = ctx;
   const anker = ctx.anker || require('./actueel')(doos);
+  const beurt = require('./beurt')(log);
   const bezig = new Map();
   const tijdVan = waarde => {
     const n = typeof waarde === 'number' ? waarde : Date.parse(String(waarde || ''));
@@ -67,11 +68,12 @@ module.exports = function maakAfhandeling(ctx) {
     finally { bezig.delete(r.id); }
   }
 
+  const teSluiten = m => m && !m.verwerktAt && m.soort !== 'terugbetaling';
   function sluitMeldingen(betalingId) {
     const meldingen = d().betaalWaarheidMeldingen || {};
     const geraakt = [];
     for (const m of Object.values(meldingen)) {
-      if (m && !m.verwerktAt && m.soort !== 'terugbetaling' && m.betalingId === betalingId) {
+      if (teSluiten(m) && m.betalingId === betalingId) {
         geraakt.push(m); m.verwerktAt = nuIso();
       }
     }
@@ -88,17 +90,21 @@ module.exports = function maakAfhandeling(ctx) {
     const kandidaten = Object.values(doos()).filter(r => r && r.status === STATUS.BEVESTIGD &&
       !r.afgehandeldAt && tijdVan(r.afhandelingVolgendeAt) <= grens).slice(0, limiet);
     let gelukt = 0, mislukt = 0, meldingen = 0;
-    for (const r of kandidaten) {
-      try { await handelAf(r); meldingen += sluitMeldingen(r.id); gelukt += 1; }
-      catch (e) {
-        mislukt += 1;
-        if (log && log.uitzondering) log.uitzondering(e, { bron: 'betaalwaarheid-herstel', betaling: r.id });
-      }
+    for (const { id } of kandidaten) {
+      // de fout wordt BINNEN de beurt gevangen: dat het misging, moet zelf ook bewaard blijven (fout() hierboven)
+      const uit = await beurt(id, async () => {
+        try { await handelAf(doos()[id]); return { gelukt: true, meldingen: sluitMeldingen(id) }; }
+        catch (e) { return { oorzaak: e }; }
+      });
+      if (uit && uit.gelukt) { gelukt += 1; meldingen += uit.meldingen; continue; }
+      mislukt += 1;
+      if (uit && log && log.uitzondering) log.uitzondering(uit.oorzaak, { bron: 'betaalwaarheid-herstel', betaling: id });
     }
     /* Een proces kan precies na de domeinafhandeling en vóór het sluiten van
        de inbox stoppen. Ook die halve naad wordt zonder tweede domeinactie
        hersteld. */
-    for (const r of Object.values(doos())) if (r && r.afgehandeldAt) meldingen += sluitMeldingen(r.id);
+    const open = new Set(Object.values(d().betaalWaarheidMeldingen || {}).filter(teSluiten).map(m => m.betalingId));
+    for (const id of open) if (doos()[id]?.afgehandeldAt) meldingen += (await beurt(id, () => sluitMeldingen(id))) || 0;
     return { ok: mislukt === 0, bekeken: kandidaten.length, gelukt, mislukt, meldingen };
   }
 

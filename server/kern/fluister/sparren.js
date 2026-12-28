@@ -14,6 +14,7 @@
    De opslag hangt aan het fluister-profiel van het lid (p.spar), dus het is
    privacy-by-design van de gebruiker zelf en wist mee met "vergeet alles". */
 const tijdzone = require('../tijdzone');
+const { klokbeurt } = require('../../lib/klokbeurt');
 module.exports = (ctx) => {
   const { db, save, schoon, notify, van, kijk, nu } = ctx;
   const MAX = 40;
@@ -91,9 +92,10 @@ module.exports = (ctx) => {
     return 1;
   }
 
-  function sweepAlle(nuDate) {
+  async function sweepAlle(nuDate) {
     let n = 0;
-    for (const k of Object.keys(db.data.fluister || {})) { try { n += sweepVoor(k, nuDate); } catch (e) {} }
+    for (const k of Object.keys(db.data.fluister || {})) if (ruw(k).some(t => t.status === 'open'))
+      n += (await klokbeurt('sparren', () => sweepVoor(k, nuDate))) || 0;
     return { ok: true, aangekaart: n };
   }
 

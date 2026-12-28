@@ -58,6 +58,11 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
     return (db.data.archief && db.data.archief.orders) || NUL;
   }
 
+  /* Wat al op schijf staat terwijl de levende kast het nog had. Botst het vastleggen
+     hieronder, dan draait de ronde opnieuw (./lib/klokbeurt.js) en hoort hetzelfde ticket
+     niet nog een keer in het maandbestand. */
+  const opSchijf = new Set();
+
   function archiveerNu() {
     if (!db.writable) return { verplaatst: 0 };
     const grens = Date.now() - dagen() * 86400000;
@@ -65,17 +70,21 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
     for (const o of db.data.orders || []) {
       (KLAAR[o.status] && new Date(o.at).getTime() < grens ? weg : blijven).push(o);
     }
-    if (!weg.length) return { verplaatst: 0 };
+    if (!weg.length) { opSchijf.clear(); return { verplaatst: 0 }; }
 
     // 1) eerst duurzaam naar schijf, per maandbestand (append-only JSONL)
     fs.mkdirSync(MAP, { recursive: true, mode: 0o700 });
     const perBestand = new Map();
     for (const o of weg) {
+      if (o.ref && opSchijf.has(o.ref)) continue;
       const m = String(o.at).slice(0, 7) || 'onbekend';
       if (!perBestand.has(m)) perBestand.set(m, []);
       perBestand.get(m).push(o);
     }
-    for (const [m, orders] of perBestand) regels.voegToe(path.join(MAP, 'orders-' + m + '.jsonl'), orders);
+    for (const [m, orders] of perBestand) {
+      regels.voegToe(path.join(MAP, 'orders-' + m + '.jsonl'), orders);
+      for (const o of orders) if (o.ref) opSchijf.add(o.ref);
+    }
 
     // 2) dan de tellerstaat bijwerken en de levende kast verkleinen
     const a = db.data.archief = db.data.archief || {};

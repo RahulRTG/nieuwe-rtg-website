@@ -171,7 +171,7 @@ test('een handler die een botsing op een verouderde verwijzing opvangt, geeft to
   let opgevangen = null;
   app.post('/api/proef', async (_req, res) => {
     const oud = state.db.data.bewijs[0];
-    await wacht(1);
+    await new Promise(r => setImmediate(r));
     state.getRuweData().bewijs.shift();   // de rij verdwijnt onder het verzoek vandaan, uit dezelfde lijst
     state.db.data.bewijs[0].n = 2; context.noteerSave();
     try { oud.n = 9; } catch (e) { opgevangen = e.code; }

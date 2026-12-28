@@ -14,7 +14,7 @@ module.exports = (ctx) => {
      niet dubbel (er zijn dan 0 nieuwe dagen). Met { dagen } kan het kantoor
      (of een test) een vast aantal dagen forceren. */
   async function renteRonde({ dagen } = {}) {
-    if (!Number.isFinite(d().bankRenteAt)) d().bankRenteAt = nu();
+    if (!Number.isFinite(d().bankRenteAt)) { d().bankRenteAt = nu(); save(); }
     const verstreken = Math.floor((nu() - d().bankRenteAt) / DAG_MS);
     const n = Number.isFinite(dagen) ? Math.max(0, Math.round(dagen)) : verstreken;
     if (n <= 0) { return { ok: true, dagen: 0, bijgeschrevenCenten: 0, rekeningen: 0 }; }

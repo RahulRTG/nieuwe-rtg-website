@@ -49,22 +49,33 @@ module.exports = (ctx) => {
     save();
     return { ok: true, id, actief: false };
   }
+  const aanDeBeurt = (t, grens) => t.actief && t.volgendeAt <= grens;
+
+  /* EEN TERMIJN: de boeking en de volgende datum horen bij elkaar. Staat het een er en het ander
+     niet, dan int de volgende ronde dezelfde termijn nog een keer. */
+  async function termijn(id, grens) {
+    const t = reeks().find(x => x.id === id);
+    if (!t || !aanDeBeurt(t, grens)) return null;
+    const b = await boekAsync({ van: t.vanIban, naar: t.naarIban, centen: t.centen, soort: 'incasso', oms: t.oms });
+    if (b.error) { t.mislukt = (t.mislukt || 0) + 1; if (t.mislukt >= 5) t.actief = false; }
+    else { t.laatsteAt = t.volgendeAt; t.volgendeAt += INTERVAL[t.interval]; t.mislukt = 0; }
+    save();
+    return { gelukt: !b.error, centen: t.centen };
+  }
+
   /* De incassoronde: voer alles uit wat aan de beurt is. Met { nu: t } of
-     { vooruitMs } kan het kantoor (of een test) de klok vooruitzetten. */
-  async function ronde({ tot } = {}) {
+     { vooruitMs } kan het kantoor (of een test) de klok vooruitzetten. De klok geeft `stap` mee:
+     elke termijn is dan een eigen vastlegging (./rondes.js). */
+  async function ronde({ tot, stap = fn => fn() } = {}) {
     const grens = Number.isFinite(tot) ? tot : nu();
     let uitgevoerd = 0, mislukt = 0, bedrag = 0;
-    for (const t of reeks()) {
-      if (!t.actief) continue;
-      let veiligheid = 0;
-      while (t.volgendeAt <= grens && veiligheid++ < 500) {
-        const b = await boekAsync({ van: t.vanIban, naar: t.naarIban, centen: t.centen, soort: 'incasso', oms: t.oms });
-        if (b.error) { t.mislukt = (t.mislukt || 0) + 1; mislukt++; if (t.mislukt >= 5) t.actief = false; break; }
-        t.laatsteAt = t.volgendeAt; t.volgendeAt += INTERVAL[t.interval]; t.mislukt = 0;
-        uitgevoerd++; bedrag += t.centen;
+    for (const id of reeks().filter(t => aanDeBeurt(t, grens)).map(t => t.id)) {
+      let r, veiligheid = 0;
+      while (veiligheid++ < 500 && (r = await stap(() => termijn(id, grens)))) {
+        if (!r.gelukt) { mislukt++; break; }
+        uitgevoerd++; bedrag += r.centen;
       }
     }
-    save();
     return { ok: true, uitgevoerd, mislukt, bedragCenten: bedrag };
   }
 

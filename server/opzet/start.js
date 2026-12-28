@@ -72,9 +72,11 @@ module.exports = function start(deps) {
      in een verzoek duizenden rijen wil weghalen, botst op de begroting -- en
      die weigering houdt zichzelf in stand. Zie kern/kappen.js. */
   const kappen = require('../kern/kappen').maakKappen({ db, save, media, log });
+  const onderhoud = () => onderhoudsronde({ loginFails, pinSlot, ruimBuffer, kappen, vooruitblik: kern.vooruitblikVastleggen });
   setInterval(() => {
-    const ronde = onderhoudsronde({ loginFails, pinSlot, ruimBuffer, kappen, vooruitblik: kern.vooruitblikVastleggen });
-    if (ronde.vooruitblik && ronde.vooruitblik.ok === false) log.warn('kostenvooruitblik niet vastgelegd: ' + ronde.vooruitblik.fout);
+    require('../lib/klokbeurt').klokbeurt('onderhoud', onderhoud, { klaar: ronde => {
+      if (ronde.vooruitblik && ronde.vooruitblik.ok === false) log.warn('kostenvooruitblik niet vastgelegd: ' + ronde.vooruitblik.fout);
+    } });
     /* Bevestigd geld waarvan de domeinafhandeling tijdens een opslag- of
        processtoring strandde, blijft niet op een nieuwe providerretry wachten. */
     if (kern.betaalWaarheid && typeof kern.betaalWaarheid.ronde === 'function')

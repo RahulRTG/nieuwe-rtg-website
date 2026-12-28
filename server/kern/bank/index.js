@@ -143,8 +143,8 @@ module.exports = (deps) => {
   Object.assign(api, rek, over, brug, spaar, pas, krediet, incasso, zakelijk, advies, hart, entiteit, afstemming);
 
   // Periodieke uitvoering heeft eigen overlapbewaking; boekhouding blijft in haar bestaande eigenaars.
-  require('./rondes')({ rente: () => api.bankRenteRonde({}),
-    incasso: () => api.bankIncassoRonde({}), opdrachten: () => opdrachten.ronde({}) });
+  require('./rondes')({ rente: () => api.bankRenteRonde({}), motor: geldModus === 'motor',
+    incasso: stap => api.bankIncassoRonde({ stap }), opdrachten: stap => opdrachten.ronde({ stap }) });
 
   return { bank: api };
 };

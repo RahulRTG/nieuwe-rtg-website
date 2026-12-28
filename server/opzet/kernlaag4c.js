@@ -65,7 +65,9 @@ Object.assign(kern, require('../kern/fiscaal/verbintenis').maakVerbintenis({ cry
 Object.assign(kern, require('../kern/fiscaal/gateway/mandaat').maakMandaat({ db, save }));
 Object.assign(kern, require('../kern/fiscaal/gateway').maakGateway({ db, save, crypto,
   mandaat: kern.mandaat, kanalen: { sbr: require('../kern/fiscaal/gateway/sbr').kanaal } }));
-const regelTimer = setInterval(() => { kern.regelwacht.check().catch(() => {}); }, Number(process.env.FISCAAL_CHECK_MS || 86400000));
+/* De drie wachters schrijven hun bevinding zelf weg: elk met een eigen vastlegging. */
+const { klokbeurt } = require('../lib/klokbeurt');
+const regelTimer = setInterval(() => klokbeurt('regelwacht', kern.regelwacht.check), Number(process.env.FISCAAL_CHECK_MS || 86400000));
 if (regelTimer.unref) regelTimer.unref();
 
 /* Officiele handels-, douane-, register- en sanctiebronnen worden eveneens
@@ -73,12 +75,11 @@ if (regelTimer.unref) regelTimer.unref();
    zelfstandig een juridische grendel versoepelen. */
 kern.handelsregelwacht = require('../kern/handelsregelwacht')({ db, save });
 if (process.env.HANDELSREGELS_UIT !== '1') {
-  const handelsTimer = setInterval(() => { kern.handelsregelwacht.check().catch(() => {}); },
-    Number(process.env.HANDELSREGELS_CHECK_MS || 21600000));
+  const handelsronde = () => klokbeurt('handelsregelwacht', kern.handelsregelwacht.check);
+  const handelsTimer = setInterval(() => handelsronde(), Number(process.env.HANDELSREGELS_CHECK_MS || 21600000));
   if (handelsTimer.unref) handelsTimer.unref();
   if (process.env.NODE_ENV === 'production') {
-    const eerste = setTimeout(() => { kern.handelsregelwacht.check().catch(() => {}); },
-      Number(process.env.HANDELSREGELS_EERSTE_CHECK_MS || 15000));
+    const eerste = setTimeout(handelsronde, Number(process.env.HANDELSREGELS_EERSTE_CHECK_MS || 15000));
     if (eerste.unref) eerste.unref();
   }
 }

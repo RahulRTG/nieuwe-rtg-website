@@ -9,6 +9,7 @@
 const bewaartermijnen = require('../../bewaartermijnen');
 const bewaarwacht = require('../../bewaarwacht');
 const { log } = require('../../log');
+const { klokbeurt } = require('../../lib/klokbeurt');
 
 module.exports = (tctx) => {
   const { app, db, save, beveilig, techAuth, eigenaarAlleen, zwaar, sessieSleutel, kern } = tctx;
@@ -59,12 +60,11 @@ module.exports = (tctx) => {
      uit, dus een ronde bij boot voegt niets toe en zou bij elke herstart van
      elke testserver werk doen dat niemand gevraagd heeft. */
   const RONDE_MS = Number(process.env.RTG_BEWAARRONDE_MS || 24 * 60 * 60 * 1000);
+  const meld = naam => ({ fout: e => log.warn(naam, { fout: e && e.message }) });
   const wachtTimer = setInterval(() => {
-    try { bewaarwacht.ronde(db, { beveilig, save }); }
-    catch (e) { log.warn('bewaarronde-mislukt', { fout: e && e.message }); }
+    klokbeurt('bewaarronde', () => bewaarwacht.ronde(db, { beveilig, save }), meld('bewaarronde-mislukt'));
     // gezinnen: aankondigen mag de machine, wissen niet (zie de route hieronder)
-    try { if (gezinBewaren()) gezinBewaren().kondigAan(); }
-    catch (e) { log.warn('gezinbewaren-mislukt', { fout: e && e.message }); }
+    if (gezinBewaren()) klokbeurt('gezinbewaren', () => gezinBewaren().kondigAan(), meld('gezinbewaren-mislukt'));
   }, RONDE_MS);
   if (wachtTimer.unref) wachtTimer.unref();
 

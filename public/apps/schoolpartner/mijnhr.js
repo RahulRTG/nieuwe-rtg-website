@@ -123,12 +123,13 @@ window.SPart.mijnhr = function () {
 
   function knoppen() {
     var q = function (x) { return document.getElementById(x); };
-    var stand = function (knop, soort, klaar) {
+    var stand = function (knop, melding, klaar) {
       if (knop) knop.addEventListener('click', function () {
-        sk('/school/hr/afwezig', { soort: soort }).then(function (r) { meld(r.body.error || klaar); P.mijnhr(); });
+        sk('/school/hr/afwezig', melding).then(function (r) { meld(r.body.error || klaar); P.mijnhr(); });
       });
     };
-    stand(q('mhZiek'), 'ziek', 'Ziekmelding genoteerd.'); stand(q('mhBeter'), 'beter', 'Fijn dat je er weer bent.');
+    stand(q('mhZiek'), { soort: 'ziek' }, 'Ziekmelding genoteerd.');
+    stand(q('mhBeter'), { soort: 'beter' }, 'Fijn dat je er weer bent.');
     q('mhVerlof').addEventListener('click', function () {
       if (!q('mhVan').value) return meld('Vanaf welke dag vraag je verlof aan?');
       sk('/school/hr/afwezig', { soort: 'verlof', van: q('mhVan').value, tot: q('mhTot').value, toelichting: q('mhToe').value })

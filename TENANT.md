@@ -368,6 +368,13 @@ geen betaalmeter -- wie er structureel doorheen loopt haalt de grens ook met
 vierentwintig verzoeken minder. Wat het niet mag zijn is een teller die bij nul
 begint, en dat blijft hij ook met deze vloedlijn niet.
 
+**Op PostgreSQL telt hij buiten het verzoek om.** Daar legt elk verzoek zijn eigen
+wijzigingen vast, en met de teller erin werd ook een lezer een schrijver: alle
+verzoeken tussen twee vloedlijnen werden geweigerd. Daar telt het geheugen, en wordt
+het getelde elke vijf seconden in een eigen transactie bijgeteld. Bij een herstart
+gaan hooguit de laatste vijf seconden verloren, en twee servers tellen op in plaats
+van elkaar te overschrijven.
+
 ## 6d. De bewijspoort: geen bewering zonder bron
 
 Dit is de laag die de dode enterprise-schil onmogelijk maakt.

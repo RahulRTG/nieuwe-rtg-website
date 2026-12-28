@@ -38,6 +38,7 @@ const klok = require('../../lib/klok');
 const { maakSleutel } = require('../../db/economische-identiteit');
 
 const contractlaag = require('./contract');
+const { voer } = require('../../db/achtergrondverzoek');
 
 /* Hoeveel dagen voor het einde van de verbintenis een contract VERLENGBAAR
    wordt. Ruim genomen: tussen 15 december en 15 januari zitten 31 dagen, dus
@@ -125,11 +126,13 @@ function maakRonde({ fees, contracten, tegoed, verrekening, allocatie, boekAsync
   }
 
   /* De hele ronde. Elk onderdeel in zijn eigen try: een stap die vastloopt mag
-     de rest niet meenemen, en wat er misging hoort in de uitslag te staan. */
+     de rest niet meenemen, en wat er misging hoort in de uitslag te staan. Elke
+     stap is ook een eigen vastlegging: botst de verrekening, dan staan de
+     vergoedingen al vast. */
   async function draai() {
     const uit = { at: tijd() };
     const stap = async (naam, fn) => {
-      try { uit[naam] = await fn(); }
+      try { uit[naam] = await voer(fn); }
       catch (e) { uit[naam] = { fout: String((e && e.message) || e).slice(0, 200) }; }
     };
     await stap('fees', herkansFees);

@@ -23,6 +23,8 @@ const DREMPEL_WAARNEMINGEN = Number(process.env.RTGAI_DREMPEL_WAARNEMINGEN || 20
 const DREMPEL_DOMEINEN = Number(process.env.RTGAI_DREMPEL_DOMEINEN || 12);
 const TRAIN_MS = Number(process.env.RTGAI_MS || 60000);
 
+const { nooitStil } = require('../lib/klokbeurt');
+
 module.exports = ({ db, save, bewerkCollectie }) => {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/rtgai', bezit: { rtgai: 'kaart' } });
   const nieuw = () => ({ fase: 'meelezen', gestart: Date.now(), waarnemingen: 0, domeinen: {},
@@ -162,10 +164,8 @@ module.exports = ({ db, save, bewerkCollectie }) => {
   let timer = null;
   function autoStart() {
     if (!TRAIN_MS) return null;
-    timer = setInterval(() => {
-      try { const uit = require('./dienstidentiteit').alsDienst('rtgai', () => train('automaat')); if (uit && typeof uit.catch === 'function') uit.catch(() => {}); }
-      catch (e) { /* nooit de server omtrekken */ }
-    }, TRAIN_MS);
+    timer = setInterval(() => nooitStil('rtgai', () => require('./dienstidentiteit').alsDienst('rtgai', () => train('automaat'),
+      { eigenVastlegging: true })), TRAIN_MS);
     if (timer.unref) timer.unref();
     return timer;
   }

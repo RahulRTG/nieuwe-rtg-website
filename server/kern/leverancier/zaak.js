@@ -121,23 +121,8 @@ module.exports = (ctx) => {
     return { total, count: sales.length, byMethod, byActor, openRooms, fooien: Math.round(fooien * 100) / 100, sales: sales.slice(0, 25) };
   }
 
-  /* Slimme deuren (appartementen): openen is tijdelijk; na 10 seconden
-     vergrendelt de deur zichzelf weer, zoals een echt smart lock. */
-  function unlockDoor(s, door, who) {
-    door.locked = false;
-    door.lastBy = who;
-    door.lastAt = new Date().toISOString();
-    save();
-    sseToSupplier(s.code, 'sync', { scope: 'doors' });
-    setTimeout(() => {
-      const cur = (s.doors || []).find(d => d.id === door.id);
-      if (cur && !cur.locked) {
-        cur.locked = true;
-        save();
-        sseToSupplier(s.code, 'sync', { scope: 'doors' });
-      }
-    }, DOOR_RELOCK_MS);
-  }
+  // slimme deuren: openen is tijdelijk, het slot sluit zichzelf (./slimdeur.js)
+  const unlockDoor = require('./slimdeur')({ save, findSupplier, sseToSupplier, DOOR_RELOCK_MS });
 
   function makeSupplierCode(name) {
     let base = String(name).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6) || 'PARTNER';

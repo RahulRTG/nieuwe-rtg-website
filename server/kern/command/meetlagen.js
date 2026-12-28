@@ -53,8 +53,8 @@ function maakMeetlagen({ db, save, crypto, journaal, kwaliteit, canary, sseToOff
     foutmelder });
   alarm.tikker();
   /* Een gebroken auditspoor laat het alarm METEEN wegen, niet pas bij de
-     volgende tik (../../lib/auditwacht.js, audit P1-4). */
-  require('../../lib/auditwacht').haakAlarm(() => alarm.weeg());
+     volgende tik (../../lib/auditwacht.js, audit P1-4), met een eigen vastlegging. */
+  require('../../lib/auditwacht').haakAlarm(() => require('../../lib/klokbeurt').klokbeurt('alarm', alarm.weeg));
 
   /* DE GEZONDHEIDSKAART. Niet "wat staat er in de gegevens" (dat is ./puls.js)
      maar "doen de vermogens het, en hoe hard is dat bewijs". Hij hangt hier

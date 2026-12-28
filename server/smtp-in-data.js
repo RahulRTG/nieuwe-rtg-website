@@ -20,6 +20,8 @@
       bericht straks gewoon opnieuw sturen. */
 'use strict';
 
+const { voer } = require('./db/achtergrondverzoek');
+
 /* Waarom dit getal: een gewoon bericht met een bijlage blijft ruim onder de
    25 MB die de meeste providers aanhouden, en kern/mailinkomend.js heeft er zelf
    ook een grens onder. Hij staat in de EHLO-aankondiging (SIZE), zodat een
@@ -63,4 +65,14 @@ function antwoordCode(r) {
   return 451;
 }
 
-module.exports = { MAX_BYTES, maakOntvangst, antwoordCode };
+/* EEN BERICHT IS EEN VASTLEGGING, voor alle ontvangers samen. Een verbinding op poort 25 heeft geen
+   verzoek dat zijn werk vastlegt, dus dit doet het zelf (./db/achtergrondverzoek.js). "250
+   aangenomen" zeggen we pas als het er staat; gaat het mis, dan gooit dit, en antwoordt
+   ./smtp-in-server.js 451: de andere kant bewaart het bericht en komt terug. */
+const neemVoorAllen = (aanname, ontvangers, bericht) => voer(async () => {
+  const uitkomsten = [];
+  for (const envelopeNaar of ontvangers) uitkomsten.push(await aanname.neemAan({ ...bericht, envelopeNaar }));
+  return uitkomsten;
+});
+
+module.exports = { MAX_BYTES, maakOntvangst, neemVoorAllen, antwoordCode };

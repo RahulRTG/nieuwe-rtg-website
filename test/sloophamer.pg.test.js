@@ -254,7 +254,13 @@ test('SLOOPHAMER: stormloop, PostgreSQL-sabotage en betaalrace op gedeelde PG + 
     const bestel = lid => api(A.base, '/api/order', { supplierCode: supCode, items: [{ id: 'ramen', qty: 1 }] }, lid);
     const betaal = (lid, ref) => api(A.base, '/api/order/pay', { ref }, lid);
     // de opslag mag onder druk even nee zeggen (503, "probeer opnieuw"); dat doet het scherm, en wij dus ook
-    const alsHijOpenIs = async vraag => { for (let keer = 0; ; keer++) { const r = await vraag(); if (r.status !== 503 || keer > 15) return r; await sleep(250); } };
+    const alsHijOpenIs = async vraag => {
+      for (let keer = 0; ; keer++) {
+        const r = await vraag();
+        if (r.status !== 503 || keer > 15) return r;
+        await sleep(250);
+      }
+    };
     const staatOpBetaald = async (lid, ref) => { const r = await alsHijOpenIs(() => api(A.base, '/api/orders/mine', {}, lid)); return (r.body.orders || []).some(o => o.ref === ref && o.paid); };
     const tel = { meteen: 0, opnieuw: 0 }, fout = [];
     for (let ronde = 0; ronde < 4; ronde++) {

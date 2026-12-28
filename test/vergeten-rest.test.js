@@ -105,12 +105,12 @@ function zaak() {
     careBoekingen: [{ ref: 'C1', key: W[0], codenaam: W[1], status: 'afgerond', at: sinds(90) }] };
   const boek = { orders: [rij('O0', ...W), rij('O1', ...W)], boekingen: [] }, archief = { orders: [rij('OA', ...W)], boekingen: [] }, geschreven = [];
   const db = { data };
-  const opslag = { STORE: 'geheugen', txZonderVeeg: async (w) => w(), ordersVanKlant: () => [], boekingenVanKlant: () => [],
+  const opslag = { txZonderVeeg: async (w) => w(), ordersVanKlant: () => [], boekingenVanKlant: () => [],
     txLedgerAlles: async (naam, key) => JSON.parse(JSON.stringify(boek[naam].filter((r) => r.customerKey === key))),
-    txLedgerSchrijf: async (naam, rijen) => { geschreven.push(...rijen.map((r) => r.ref)); for (const r of rijen) { const i = boek[naam].findIndex((x) => x.ref === r.ref); if (i < 0) boek[naam].push(r); else boek[naam][i] = r; } },
-    bewerkCollectie: (soorten, werk) => { for (const t of Object.keys(soorten)) data[t] = data[t] || (soorten[t] === 'lijst' ? [] : {}); return werk(data); } };
+    txLedgerSchrijf: async (naam, rijen) => { geschreven.push(...rijen.map((r) => r.ref)); for (const r of rijen) { const i = boek[naam].findIndex((x) => x.ref === r.ref); if (i < 0) boek[naam].push(r); else boek[naam][i] = r; } } };
+  const slot = async (soorten, werk) => { for (const t of Object.keys(soorten)) data[t] = data[t] || (soorten[t] === 'lijst' ? [] : {}); return werk(data); };
   const kern = { db, archief: { herschrijf: (naam, key, pas) => archief[naam].filter((r) => r.customerKey === key && pas(r)).length } };
-  return { data, boek, archief, geschreven, W, B, los: (dagen, at) => require('../server/opzet/vergeetlos')(kern, { opslag, dagen }).los('user-7', at) };
+  return { data, boek, archief, geschreven, W, B, los: (dagen, at) => require('../server/opzet/vergeetlos')(kern, slot, { opslag, dagen }).los('user-7', at) };
 }
 
 test('4c. bestellingen, boekingen, ritten en zorg gaan na de termijn los van het lid, en van een ander niet', async () => {

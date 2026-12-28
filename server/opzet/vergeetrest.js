@@ -21,9 +21,12 @@ module.exports = function vergeetRest(kern) {
     catch (e) { if (e.code !== 'ENOENT') throw e; }
   };
 
+  // alleen de proefopslag in het geheugen kent geen duurzame commit
+  const slot = (soorten, werk) => bewerkCollectie(soorten, werk, STORE === 'geheugen' ? undefined : { duurzaam: true });
+  const wachtend = () => require('./vergeetlos')(kern, slot);
+
   return require('../kern/vergeten/rest')({ db,
-    // alleen de proefopslag in het geheugen kent geen duurzame commit
-    inSlot: (werk) => bewerkCollectie({ vergeetRest: 'lijst' }, werk, STORE === 'geheugen' ? undefined : { duurzaam: true }),
+    inSlot: (werk) => slot({ vergeetRest: 'lijst' }, werk),
     weg: {
       scans(id) {
         // strikt: een onleesbare map of een mislukte wissing gooit, en dan blijft de opdracht staan
@@ -37,7 +40,7 @@ module.exports = function vergeetRest(kern) {
       gids: (key) => ledenGidsWeg(key),
       luchthaven: (key) => kern.lucht.luchtVergeetLid(key),
       transacties: (key) => require('./vergeettransacties')(kern).wis(key),
-      loskoppelen: (key, sinds) => require('./vergeetlos')(kern).los(key, sinds),
-      post: (codenaam) => require('./vergeetlos')(kern).post(codenaam)
+      loskoppelen: (key, sinds) => wachtend().los(key, sinds),
+      post: (codenaam) => wachtend().post(codenaam)
     } });
 };

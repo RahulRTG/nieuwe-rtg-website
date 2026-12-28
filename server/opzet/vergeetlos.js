@@ -28,9 +28,8 @@ const DAG = 86400000;
 const TAKKEN = { orders: 'lijst', boekingen: 'lijst', rides: 'lijst', careBoekingen: 'lijst' };
 const vanLid = (key) => (r) => !!r && (r.customerKey === key || r.key === key);
 
-module.exports = (kern, { opslag = require('../db'), dagen = STANDAARD.loskoppelDagen } = {}) => {
-  const slot = (soorten, werk) => opslag.bewerkCollectie(soorten, werk, opslag.STORE === 'geheugen' ? undefined : { duurzaam: true });
-
+// `slot` is de duurzame schrijfweg van ./vergeetrest.js: een plek die bepaalt hoe een wissing landt
+module.exports = (kern, slot, { opslag = require('../db'), dagen = STANDAARD.loskoppelDagen } = {}) => {
   async function losMaken(key, sinds) {
     if (!(dagen > 0) || !(klok.nu() - Date.parse(sinds) >= dagen * DAG)) return WACHT;
     const transacties = require('./vergeettransacties')(kern, opslag), hoort = vanLid(key);

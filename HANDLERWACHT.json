@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-28T18:31:45.802Z",
-  "commit": "647b5493cf",
+  "op": "2026-12-28T21:19:08.071Z",
+  "commit": "f05ac0eca1",
   "boomVuil": false,
   "boomAnders": 9,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.15.1",
+  "node": "v22.23.5",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4544,6 +4544,7 @@
     "server/pg/schrijflanen.js",
     "server/pg/spoorketen.js",
     "server/pg/sync.js",
+    "server/pg/verzoekbasis.js",
     "server/pg/verzoekbijzonder.js",
     "server/pg/verzoekinlog.js",
     "server/pg/verzoeklezingen.js",
@@ -6783,7 +6784,7 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 22
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",

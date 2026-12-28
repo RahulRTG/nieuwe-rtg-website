@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-28T18:31:27.872Z",
-  "commit": "647b5493cf",
+  "op": "2026-12-28T21:18:53.604Z",
+  "commit": "f05ac0eca1",
   "boomVuil": false,
-  "boomAnders": 3,
+  "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v26.15.1"
+  "node": "v22.23.5"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",

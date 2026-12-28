@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-28T18:31:34.264Z",
-    "commit": "647b5493cf",
+    "op": "2026-12-28T21:18:58.612Z",
+    "commit": "f05ac0eca1",
     "boomVuil": false,
     "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
-    "node": "v26.15.1"
+    "node": "v22.23.5"
   },
   "hoe": "npm run verstrengeling:vast",
   "grens": "Dit meet de STATISCHE require-graaf en niets anders. Wat hij NIET ziet: de kern-tas (de meeste route-bestanden hebben nul requires en krijgen hun domein via een factory-parameter -- daarvoor is ACTIVERING.json), aanroepen over HTTP, over de bus of via de AI, en of een rand ook werkelijk wordt gebruikt op het moment dat het ertoe doet. Nul onverklaarde randen betekent dat elke rand een reden DRAAGT, niet dat elke reden goed is.",
@@ -14,8 +14,8 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1243,
-  "randen": 3172,
-  "randenBinnenKnoop": 5409,
+  "randen": 3173,
+  "randenBinnenKnoop": 5419,
   "randenBuitenBereik": 26,
   "perSoort": {
     "GEDEELDE_PRIMITIEF": 1042,
@@ -23,11 +23,12 @@
     "DOMEINRELATIE": 109,
     "LAAGRAND": 752,
     "BELEID": 56,
+    "ONBEKEND": 1,
     "BEWIJS": 4,
     "ORKESTRATIE": 670,
     "PRESENTATIE": 6
   },
-  "onbekend": 0,
+  "onbekend": 1,
   "onbekendPct": 0,
   "domeinranden": 1383,
   "domeinrandenOnbekend": 0,
@@ -454,7 +455,7 @@
       "voorbeeld": "server/translate/uitslag.js"
     }
   ],
-  "lekken": 160,
+  "lekken": 161,
   "wederkerig": 65,
   "dubbeleVerklaringen": [],
   "primitieven": [
@@ -22835,7 +22836,7 @@
     },
     {
       "id": "motor:archief",
-      "direct": 1,
+      "direct": 2,
       "geraakt": 577,
       "geraakteDomeinen": 407,
       "welke": [
@@ -40932,7 +40933,18 @@
       "pct": 100
     }
   ],
-  "werkvoorraad": [],
+  "werkvoorraad": [
+    {
+      "van": "motor:db",
+      "naar": "motor:archief",
+      "gewicht": 1,
+      "wederkerig": false,
+      "lek": true,
+      "voorbeeld": [
+        "server/db/tx/topup.js"
+      ]
+    }
+  ],
   "alle": [
     {
       "van": "motor:accounts",
@@ -42109,7 +42121,7 @@
       "naar": "motor:pg",
       "soort": "DOMEINRELATIE",
       "grond": "verklaard: db/postgres.js r.132 maakt de eigen PostgreSQL-client (server/pg/) -- de opslag en haar protocol, geen twee domeinen",
-      "gewicht": 1,
+      "gewicht": 2,
       "omhoog": false,
       "lek": true,
       "wederkerig": true
@@ -42143,6 +42155,16 @@
       "omhoog": false,
       "lek": false,
       "wederkerig": true
+    },
+    {
+      "van": "motor:db",
+      "naar": "motor:archief",
+      "soort": "ONBEKEND",
+      "grond": "niemand heeft deze rand verklaard",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": true,
+      "wederkerig": false
     },
     {
       "van": "motor:effectbon-classificatie",
@@ -66549,7 +66571,7 @@
       "naar": "motor:db",
       "soort": "DOMEINRELATIE",
       "grond": "verklaard: de tegenrichting: pg/sync.js r.49 leest TX_SOORT uit het grootboek om te weten welke tabellen gedekt zijn. Wederkerig, en dat is hier de bedoeling: het protocol moet weten wat de opslag boekt",
-      "gewicht": 9,
+      "gewicht": 11,
       "omhoog": false,
       "lek": false,
       "wederkerig": true

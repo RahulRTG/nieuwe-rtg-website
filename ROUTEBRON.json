@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T18:34:04.389Z",
-  "commit": "647b5493cf",
+  "op": "2026-12-28T21:20:57.987Z",
+  "commit": "f05ac0eca1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4541,6 +4541,7 @@
     "server/pg/schrijflanen.js",
     "server/pg/spoorketen.js",
     "server/pg/sync.js",
+    "server/pg/verzoekbasis.js",
     "server/pg/verzoekbijzonder.js",
     "server/pg/verzoekinlog.js",
     "server/pg/verzoeklezingen.js",
@@ -6779,7 +6780,7 @@
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 22
   }
  },
  "vergelekenMet": {

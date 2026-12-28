@@ -111,6 +111,6 @@ const OSO = {
    doordat 1EdTech niet openbaar publiceert. Zie ./koppelvlak-kaart-eduapi.js. */
 const { EDUAPI } = require('./koppelvlak-kaart-eduapi');
 
-const STANDAARDEN = { eduv: EDUV, entree: ENTREE, eduapi: EDUAPI, oso: OSO };
+const STANDAARDEN = { __proto__: null, eduv: EDUV, entree: ENTREE, eduapi: EDUAPI, oso: OSO };
 
 module.exports = { STANDAARDEN };

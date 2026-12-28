@@ -16,7 +16,7 @@
    waar het om klanten gaat; elke handtekening staat op naam van de
    medewerker. Vast patroon: maakUitgifte(state) -> { uitgifte: api }. */
 
-const BRONNEN = {
+const BRONNEN = { __proto__: null,
   zaak: {
     facturen: 'Alle facturen van de zaak',
     kassabonnen: 'Alle kassabonnen van de zaak'

@@ -32,7 +32,7 @@
    meerderheid uit te rekenen.
 
    Krijgt de gedeelde ctx van kern/stadsweefsel/index.js. */
-const ORGAANSOORT = {
+const ORGAANSOORT = { __proto__: null,
   raad: { label: 'Gemeenteraad', besluit: true, uitleg: 'stelt vast en controleert' },
   college: { label: 'College van B&W', besluit: true, uitleg: 'bestuurt binnen wat is vastgesteld' },
   wijkraad: { label: 'Wijkraad', besluit: false, uitleg: 'adviseert over de eigen wijk' },

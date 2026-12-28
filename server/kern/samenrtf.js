@@ -3,6 +3,7 @@
    beslissing en mutatie staat onder hetzelfde collectieslot; gezin of actuele
    bevestigde vriendschap blijft naast de bearer een verplichte tweede poort. */
 'use strict';
+const { eigenVeld } = require('./util');
 
 module.exports = ({ db, save, bewerkCollectie, crypto, schoon, zijnVrienden,
   tijd = () => Date.now() }) => {
@@ -78,7 +79,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto, schoon, zijnVrienden,
   }
 
   const handel = werk => Promise.resolve(transactie(werk));
-  const kamer = (kamers, id) => kamers[String(id || '')] || null;
+  const kamer = (kamers, id) => eigenVeld(kamers, String(id || '')) || null;
   const actiefVoor = (kamers, id, sess) => {
     const k = kamer(kamers, id);
     return k && !k.gesloten_at && lidVan(k, sess.handle) &&

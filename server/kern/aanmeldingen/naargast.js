@@ -28,7 +28,7 @@
 'use strict';
 
 const NAAM = 'pasNaarGast';
-const REGELS = Object.freeze({
+const REGELS = Object.freeze({ __proto__: null,
   afgelopen: { standaard: { aan: false } },
   wacht: { standaard: { aan: false, dagen: 30 } },
   onbetaald: { standaard: { aan: false, termijnen: 2 } }

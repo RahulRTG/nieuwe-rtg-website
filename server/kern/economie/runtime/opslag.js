@@ -12,7 +12,7 @@
 const rtgKlok = require('../../../lib/klok');
 
 const { SCHEMA_VERSIE, postings: toetsPostings } = require('./regels');
-const { veiligGelijk } = require('../../util');
+const { veiligGelijk, eigenVeld } = require('../../util');
 
 const VAKKEN = ['intents', 'commitments', 'obligations', 'claims', 'facts',
   'ledgerTransactions', 'settlements', 'evidence', 'cases', 'idempotency'];
@@ -137,7 +137,7 @@ function maakOpslag({ db, save, crypto, nu }) {
     return Object.values(leesWortel().facts).filter(f => f.intentId === intentId)
       .sort((a, b) => a.sequence - b.sequence);
   }
-  const pak = (vak, objectId) => leesWortel()[vak][objectId] || null;
+  const pak = (vak, objectId) => eigenVeld(leesWortel()[vak], objectId) || null;
   const zet = (vak, objectId, waarde) => { economischeWortel()[vak][objectId] = waarde; save(); return waarde; };
   const waarden = vak => Object.values(leesWortel()[vak]);
 

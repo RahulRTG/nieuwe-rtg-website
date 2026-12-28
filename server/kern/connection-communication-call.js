@@ -1,4 +1,5 @@
 'use strict';
+const { eigenVeld } = require('./util');
 
 module.exports = ({ product, root, save, id, now, context, mutual, limit, isBlocked, schoon, ping, types }) => {
   const project = (call, actor) => ({ id: call.id, type: call.type, state: call.state,
@@ -24,7 +25,7 @@ module.exports = ({ product, root, save, id, now, context, mutual, limit, isBloc
     return call;
   }
   function start(actor, input, type, idem) {
-    const capability = types[type]; if (!capability) return { status:400, error:'Onbekend gesprekstype.' };
+    const capability = eigenVeld(types, type); if (!capability) return { status:400, error:'Onbekend gesprekstype.' };
     const c = context(actor, input); if (!c) return { status:404, error:'Dit gesprek bestaat niet.' };
     const r = root(); if (!mutual(r, actor, c, capability)) return { status:403, code:'MUTUAL_CONSENT_REQUIRED', error:'Beiden moeten dit eerst toestaan.' };
     if (!limit(actor, 'call', 6, 3600000)) return { status:429, error:'Te veel oproepen kort na elkaar.' };

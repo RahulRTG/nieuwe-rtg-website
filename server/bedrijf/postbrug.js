@@ -31,7 +31,7 @@ module.exports = (sctx) => {
   const { auth, rtmail, rtmailTeam, rtmailVak } = kern;
 
   // welk recht hoort bij welke omzetting; onbekende soorten bestaan niet
-  const SOORTEN = {
+  const SOORTEN = { __proto__: null,
     taak: { recht: 'project', waar: (w) => (w.taken = w.taken || {}) },
     ticket: { recht: 'service', waar: (w) => (w.tickets = w.tickets || {}) },
     kans: { recht: 'klant', waar: (w) => (w.kansen = w.kansen || {}) }

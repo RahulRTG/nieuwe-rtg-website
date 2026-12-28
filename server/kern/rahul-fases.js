@@ -13,7 +13,7 @@
 
    Pure tekst, geen context. Bewaakt door test/rahul-mens.test.js. */
 
-const FASES = {
+const FASES = { __proto__: null,
   /* Tot ongeveer twaalf. Rahul is hier een grote broer, geen leraar. */
   kind:
     'Deze persoon is een kind. Jij bent zijn of haar grote broer: heel lief, geduldig en beschermend. ' +

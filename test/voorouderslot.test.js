@@ -12,7 +12,9 @@
       zij krijgt, weigert zij deze namen met een gewone zin (NAAM_KAN_NIET).
    4. Een soort die niet op de lijst staat (een vergunning, een toeslag, een melding)
       wordt geweigerd, hoe hij ook heet.
-   5. En de volgende bezoeker merkt er niets van: niet aan wat alle objecten delen, en
+   5. Een verzoek zonder leesbaar lijf en een sleutel van buiten krijgen ook gewoon hun
+      eigen antwoord.
+   6. En de volgende bezoeker merkt er niets van: niet aan wat alle objecten delen, en
       ook niet in de eigen gegevens van het huis (een zaal in de Residence).
 
    WAT HIER NIET BEWEZEN WORDT: dat elke opzoeking in het huis eigenVeld gebruikt.
@@ -28,7 +30,10 @@ const { OWNER_EMAIL } = require('../server/eigenaar');
 const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../server/kern/util');
 const eersteDag = require('./lib/eerste-dag');
 
-const NAMEN = ['__proto__', 'constructor'], ONBEKEND = 'zzonbekend', NERGENS = 'zznergens';
+const NAMEN = ['__proto__', 'constructor', 'prototype', 'toString'], ONBEKEND = 'zzonbekend', NERGENS = 'zznergens';
+/* Voluit, en niet bij de taal opgevraagd: anders keurt de huisregel zichzelf goed. */
+const ALLE_NAMEN = [...NAMEN, 'toLocaleString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable',
+  '__defineGetter__', '__defineSetter__', '__lookupGetter__', '__lookupSetter__'];
 
 test('het slot: geen doorgang naar de voorouder, en er komt niets bij', () => {
   const uit = JSON.parse(execFileSync(process.execPath, ['-e', `
@@ -45,7 +50,9 @@ test('het slot: geen doorgang naar de voorouder, en er komt niets bij', () => {
       bezoeker: [typeof ({}).erbij, typeof Object.erbij],
       leegObject: proef(() => Object.getPrototypeOf({ __proto__: null }) === null),
       uitJson: proef(() => { const x = JSON.parse('{"__proto__":{"erbij":1}}'); return [Object.keys(x), typeof x.erbij, typeof ({}).erbij]; }),
-      vervangen: proef(() => { Object.assign = () => 'ingewikkeld'; const w = Object.assign(); Object.assign = assign; return [w, Object.assign({ a: 1 }, { b: 2 })]; })
+      vervangen: [proef(() => { Object.assign = () => 'anders'; return 'gelukt'; }), Object.assign === assign],
+      weghalen: proef(() => { delete Object.prototype.toString; return 'gelukt'; }),
+      eigenTekst: proef(() => { const o = {}; o.toString = () => 'van mij'; return [String(o), String({})]; })
     }));`], { cwd: path.join(__dirname, '..'), encoding: 'utf8' }));
   assert.deepEqual(uit, {
     voor: { doorgang: true, open: true },       // zonder het slot staat het open: anders bewijst de rest niets
@@ -54,16 +61,17 @@ test('het slot: geen doorgang naar de voorouder, en er komt niets bij', () => {
     bezoeker: ['undefined', 'undefined'],
     leegObject: true,
     uitJson: [['__proto__'], 'undefined', 'undefined'],
-    vervangen: ['ingewikkeld', { a: 1, b: 2 }]
+    vervangen: ['TypeError', true], weghalen: 'TypeError',
+    eigenTekst: ['van mij', '[object Object]']   // verzegeld en niet bevroren: een object mag zijn eigen tekst hebben
   });
 });
 
 test('de huisregel per opzoeking: niets gevonden, en er mag ook niets onder ontstaan', () => {
-  for (const naam of [...NAMEN, 'prototype']) {
-    assert.equal(eigenVeld({}, naam), undefined);
-    assert.equal(kanSleutel(naam), false);
+  for (const naam of ALLE_NAMEN) {
+    assert.equal(eigenVeld({}, naam), undefined, naam);
+    assert.equal(kanSleutel(naam), false, naam);
   }
-  for (const naam of [ONBEKEND, '', null, 'toString']) assert.equal(kanSleutel(naam), true, String(naam));
+  for (const naam of [ONBEKEND, '', null, 'tostring', 'Constructor', 'to string']) assert.equal(kanSleutel(naam), true, String(naam));
   assert.equal(eigenVeld({ [ONBEKEND]: 1 }, ONBEKEND), 1);
 });
 
@@ -95,6 +103,15 @@ test('een vrij woord bederft geen gedeeld overzicht', () => {
   const regels = kern('events/coach')({ sectiesForOrder: () => ['warm'], SECTIE_MIN: { warm: 8 } })
     .coachRules({ menu: [{ id: WOORD, sectie: 'warm' }] }, [bon('A1'), bon('A2')]);
   assert.ok(regels.some(r => /Maak 2× Soep/.test(r)) && regels.some(r => r.startsWith(WOORD + ' heeft 2 bonnen')), regels.join(' | '));
+
+  const kamer = { at, actor: WOORD, room: WOORD, method: 'kamer', total: 5 };
+  const kassa = kern('leverancier/zaak')({ ...bron, db: { data: { posSales: { PROEF: [kamer, kamer] }, rides: [] } }, ordersVanZaak: () => [] }).posDay('PROEF');
+  assert.deepEqual([kassa.byActor[WOORD], kassa.openRooms[WOORD]], [10, { total: 10, count: 2 }]);
+
+  const weefsel = kern('stadsweefsel/kansen')({ ...bron, nu: () => at, d: () => ({}), obj: {}, zkn: {}, werk: {}, ond: {}, sim: {}, geo: {
+    plaats: () => ({ binnenStad: true, gebiedId: 'g', zone: { id: 'z', naam: 'Haven' } }), pad: () => [{ niveau: 'wijk', id: 'w', naam: WOORD }] } });
+  weefsel.bronnenKoppel({ vacatures: () => [1, 2].map(() => ({ func: WOORD, bedrijf: 'Proef', loc: { lat: 38.9, lng: 1.4 } })) });
+  assert.deepEqual(weefsel.werkKaart().map(w => [w.wijk, w.vacatures, w.functies[WOORD]]), [[WOORD, 2, 2]]);
 
   const rit = { organisatie: 'PROEF', gemaakt: at, status: 'klaar', prijs: 900, km: 4, van: {}, naar: {}, kostenplaats: WOORD, medewerkerNaam: WOORD };
   const zakelijk = kern('mobiliteit/zakelijk')({ schoon: (t, n) => String(t).slice(0, n), nu: () => at, findSupplier: () => null,
@@ -131,6 +148,21 @@ const ZOEKT = {
     ['/api/leerstof/vakken', { groep: naam }], ['/api/leerstof/vakken', { fase: naam }],
     ['/api/leerstof/oefen', { doel: naam }], ['/api/leerstof/herhaal', { doel: naam }], ['/api/leerstof/examen', { fase: naam }],
     ...['zet', 'toewijzen', 'staat', 'rahul', 'opgeven', 'kijk'].map(wat => ['/api/member/spel/' + wat, { id: naam }]),
+    // een vaste keuzelijst: wat er niet op staat is geen keuze
+    ['/api/member/ai/beleid', { beleid: naam }], ['/api/member/ai/bundel', { bundel: naam }],
+    ['/api/review', { soort: naam, ref: 'x', score: 5 }],
+    ['/api/mob/kaart/koop', { product: naam, vervoerder: 'x', lijnId: 'x' }],
+    ...['nieuw', 'arcade-bord', 'arcade-score'].map(wat => ['/api/member/spel/' + wat, { soort: naam, spel: naam, score: 5 }]),
+    ['/api/wereld/lijst', { soort: naam }], ['/api/wereld/lijst/zet', { soort: naam, codenaam: 'x' }], ['/api/wereld/rahul', { lens: naam }],
+    ['/api/connection/vonk/call/start', { type: naam }],
+    ['/api/gids/app', { pad: naam }],
+    // een rij die een ander bewaarde
+    ['/api/appstore/context/lees', { id: naam }], ['/api/commerce/overdracht/lees', { id: naam }],
+    ['/api/festival/gast/passen', { festival: naam, editie: naam }], ['/api/festival/groep/mijn', { festival: naam, editie: naam }],
+    ...['in', 'nodig', 'zet'].map(wat => ['/api/mediaos/samen/' + wat, { id: naam }]),
+    ['/api/onderwijs/bewijs', { doel: naam }],
+    ['/api/member/connect', { key: naam }],
+    ['/api/thuis/wens', { id: naam }], ['/api/thuis/huis', { id: naam, huis: { titel: 'Een huis' } }],
     ['/api/member/magnaat/taak/start', { functieId: naam }],
     ...['start', 'rol', 'mijn', 'code', 'code/intrek', 'bedien', 'actie'].map(wat => ['/api/member/magnaat/teamkamer/' + wat,
       { id: naam, revisie: 1, commandoId: 'proef-1', rolId: 'x', actie: 'x' }]),
@@ -169,9 +201,27 @@ const ZOEKT = {
     ['/api/office/mob/module/zet', { id: naam, aan: true }], ['/api/office/mob/proef', { id: naam }],
     ...['verklaar', 'definitief'].map(wat => ['/api/office/payroll/run/' + wat, { runId: naam, soort: 'x', verklaring: 'een proef met een naam' }]),
     ['/api/office/service/foutsignaal/koppel', { signaal: naam, zaak: 'KIKUNOI' }],
-    ['/api/office/stad/regime', { domein: naam, regime: 'x' }],
+    ['/api/office/stad/regime', { domein: naam, regime: 'x' }], ['/api/office/stad/scenario', { scenario: naam }],
+    ['/api/office/stad/node/aanmeld', { zone: 'Oud-West', sensoren: [naam], doosNaam: 'Proef' }],
+    ['/api/office/bank/partnerrail', { rail: naam, aan: false }],
+    ['/api/office/bank/rekening/open', { soort: naam, codenaam: 'x', idem: 'proef-rekening-' + naam }],
+    ['/api/office/bank/vergunning', { soort: naam, nummer: 'x', entiteit: 'x' }],
+    ['/api/office/beleidsmotor/afdwingen/zet', { deur: naam }], ['/api/office/beleidsmotor/huis/zet', { entiteit: naam }],
+    ['/api/office/betalingen/controle/afrond', { betalingId: naam, id: naam, reden: 'een proef met een naam' }],
+    ['/api/office/boardroom/schakel-fijn', { functie: 'dom-sport', as: naam, sleutel: 'x', aan: true }],
+    ['/api/office/doos/netwerk-zet', { doos: naam, instellingen: {} }],
+    ['/api/office/geld/korting', { genre: naam, pct: 900 }],
+    ['/api/office/kosten/beleid/zet', { pas: naam, stand: 'x', reden: 'een proef met een naam' }],
+    ['/api/office/opvang/locatie', { id: naam, locatie: {} }],
+    ['/api/office/pas/gast/regels/zet', { regel: naam }],
+    ['/api/office/rendezvous/circle/gathering', { circleId: naam }],
+    ['/api/office/weefsel/energie/opdracht', { maatregel: naam, gebied: 'x', reden: 'een proef met een naam' }],
+    ['/api/office/weefsel/relatie/maak', { van: 'x', naar: 'y', soort: naam }],
+    ...['keten', 'object', 'object/zet', 'uitval'].map(wat => ['/api/office/weefsel/' + wat, { id: naam }]),
     ...['paspoort', 'sleutel', 'kalibreer'].map(wat => ['/api/office/stad/' + wat, { serial: naam, sens: 'x', offset: 0, factor: 1 }])
   ],
+  verzekeraar: naam => [['/api/supplier/zorgpolis/inschrijf', { codenaam: 'x', pakket: naam }]],
+  luchthaven: naam => [['/api/lucht/lounge/in', { lounge: naam, code: 'x' }]],
   overheid: naam => ['taken', 'taak/extra', 'ronde', 'overzicht', 'incident', 'ai'].map(wat =>
     ['/api/overheid/pda/' + wat, { locatie: naam, vraag: 'Hoe gaat het?', tekst: 'Een regel', wat: 'Een regel' }]),
   zaak: naam => [
@@ -180,6 +230,15 @@ const ZOEKT = {
     ['/api/supplier/horeca/haccp/meting', { puntId: naam, waarde: 4 }],
     ['/api/supplier/horeca/haccp/afvinken', { naam, antwoorden: [] }],
     ['/api/supplier/horeca/werklijst', { modus: naam }],
+    ['/api/supplier/pay/budget', { klasse: naam, aan: 'x', centen: 500, idem: 'proef-budget-' + naam }],
+    ['/api/supplier/gateway/mandaat', { soort: naam }],
+    ['/api/supplier/kassa/derving', { soort: naam }],
+    ['/api/supplier/horeca/loonkosten', { datum: naam }],
+    ['/api/supplier/horeca/wijk/laat', { wijkId: naam }], ['/api/supplier/horeca/wijk/tafel-terug', { tafel: naam }],
+    ...['', '/weg'].map(wat => ['/api/supplier/magnaat/studio/bouwsteen' + wat, { soort: naam }]),
+    ...['antwoord', 'chat', 'deal/betaal', 'deal/hier', 'deal/voorstel'].map(wat => ['/api/supplier/markt/' + wat, { chatId: naam, tekst: 'Een regel', bedrag: 5 }]),
+    ['/api/supplier/thuis/huis', { id: naam, huis: { titel: 'Een huis' } }],
+    ['/api/supplier/tijd/beoordeel', { id: naam }], ['/api/staff/tijd/intrekken', { id: naam }],
     ...['akkoord', 'aanbetaling', 'nacalculatie'].map(wat => ['/api/supplier/horeca/event/' + wat, { eventId: naam, door: 'Een gast', bedrag: 5 }]),
     ['/api/supplier/horeca/arrival/promise', { arrivalId: naam, id: 'x' }],
     ['/api/supplier/zaak/functie', { id: naam, aan: true }],
@@ -189,8 +248,10 @@ const ZOEKT = {
 };
 // deze route zegt zelf 403 op een regie die niet bestaat; overal elders is 403 een dichte deur
 const EIGEN_403 = ['/api/ov/regie/zet'];
-// deze leggen iets vast onder de naam die zij krijgen
+/* Deze leggen iets vast onder de naam die zij krijgen. Achter sommige staat welke namen zij
+   eerst zelf tot een gewoon woord maken ('toString' wordt 'tostring'); die gaan gewoon door. */
 const MAAKT = {
+  lid: naam => [['/api/labfonds/locatie/maak', { naam, land: 'NL' }, ['__proto__', 'toString']]],
   kantoor: naam => [
     ['/api/command/agent/hervat', { naam, reden: 'een proef met een naam' }],
     ['/api/command/agent/stop', { naam, reden: 'een proef met een naam' }],
@@ -198,7 +259,7 @@ const MAAKT = {
     ['/api/office/gezondheid/quarantaine', { cap: naam, naam: 'Proef', reden: 'een proef met een naam' }]
   ],
   zaak: naam => [
-    ['/api/supplier/horeca/gast', { naam }],
+    ['/api/supplier/horeca/gast', { naam }, ['toString']],
     ['/api/supplier/horeca/gast/qr', { tafel: naam }],
     ['/api/supplier/horeca/haccp/lijst', { naam, vragen: ['Is de koeling dicht?'] }]
   ]
@@ -230,18 +291,18 @@ test('op een echte server', { timeout: 120000 }, async t => {
     lid: (await dag.stap('/api/auth/login', { login: email, password: eersteDag.WACHTWOORD, pasApp: 'rtg' })).token,
     gezin: eerste.token,
     kantoor: await kantoorAlsPersoon(srv.base, null, OWNER_EMAIL),
-    zaak: await manager('KIKUNOI'), overheid: await manager('RIJK')
+    zaak: await manager('KIKUNOI'), overheid: await manager('RIJK'), verzekeraar: await manager('SEGUR'), luchthaven: await manager('LUCHT')
   };
   const extra = { gezin: { code: eerste.code, token: eerste.token } };
   const stel = (deur, [pad, body]) => post(pad, { ...body, ...(extra[deur] || {}) }, TOKEN[deur]);
 
-  await t.test('waar een route iets aanmaakt onder een naam, weigert zij deze twee', async () => {
+  await t.test('waar een route iets aanmaakt onder een naam, weigert zij deze namen', async () => {
     const anders = [];
     for (const [deur, vragen] of Object.entries(MAAKT)) for (const [i, [pad]] of vragen(ONBEKEND).entries()) {
       assert.equal((await stel(deur, vragen(ONBEKEND)[i])).status, 200, pad + ' maakt onder een gewone naam wel iets aan');
       for (const naam of NAMEN) {
-        const kreeg = await stel(deur, vragen(naam)[i]);
-        if (kreeg.status !== 400 || kreeg.body.error !== NAAM_KAN_NIET) anders.push(pad + ' met ' + naam + ': ' + kreeg.status + ' ' + JSON.stringify(kreeg.body).slice(0, 80));
+        const kreeg = await stel(deur, vragen(naam)[i]), gewoon = (vragen(naam)[i][2] || []).includes(naam);
+        if (gewoon ? kreeg.status !== 200 : kreeg.status !== 400 || kreeg.body.error !== NAAM_KAN_NIET) anders.push(pad + ' met ' + naam + ': ' + kreeg.status + ' ' + JSON.stringify(kreeg.body).slice(0, 80));
       }
     }
     assert.deepEqual(anders, []);
@@ -249,6 +310,11 @@ test('op een echte server', { timeout: 120000 }, async t => {
     const zandbak = naam => post('/api/command/zandbak/maak', { naam, waarvoor: 'een proef met een naam' }, TOKEN.kantoor);
     assert.equal((await zandbak('__proto__')).body.zandbak.naam, '-proto-');
     assert.deepEqual(await zandbak('constructor'), { status: 400, body: { error: NAAM_KAN_NIET } });
+    // een bezorgdag telt tien tekens, dus alleen een korte naam blijft over; en dat is geen dag
+    await dag.stap('/api/supplier/horeca/bezorg/sloten', { sloten: { '19:00': 60 } }, TOKEN.zaak);
+    const bezorg = datum => post('/api/supplier/horeca/bezorg/reserveer-slot', { datum, tijd: '19:00', minuten: 5 }, TOKEN.zaak);
+    assert.equal((await bezorg(ONBEKEND)).status, 200);
+    for (const naam of NAMEN.filter(n => n.length <= 10)) assert.equal((await bezorg(naam)).body.code, 'dag-onbekend', naam);
     // een meetpunt krijgt zijn nummer dan van het huis
     for (const naam of NAMEN) {
       const { punt } = await dag.stap('/api/supplier/horeca/haccp/punt', { id: naam, naam: 'Koeling', max: 7 }, TOKEN.zaak);
@@ -257,7 +323,7 @@ test('op een echte server', { timeout: 120000 }, async t => {
   });
 
   await t.test('een bijzondere naam krijgt hetzelfde antwoord als een naam die niemand kent', async () => {
-    const anders = [], zin = (r, naam) => String(r.body.error || '').replaceAll(naam, '…');   // sommige zinnen herhalen de naam
+    const anders = [], zin = (r, naam) => String(r.body.error || '').replaceAll(naam, '…').replaceAll(naam.slice(0, 10), '…');   // sommige zinnen herhalen de naam
     for (const [deur, vragen] of Object.entries(ZOEKT)) for (const [i, [pad]] of vragen(NERGENS).entries()) {
       const hoort = await stel(deur, vragen(NERGENS)[i]);
       assert.ok(![401, 403].includes(hoort.status) || EIGEN_403.includes(pad), pad + ': de deur is open: ' + JSON.stringify(hoort.body).slice(0, 120));
@@ -270,12 +336,30 @@ test('op een echte server', { timeout: 120000 }, async t => {
     assert.deepEqual(anders, []);
   });
 
+  await t.test('een sleutel van buiten met zo\'n naam is een onbekende sleutel', async () => {
+    for (const naam of ['constructor', 'toString', NERGENS])
+      assert.deepEqual(await vraag('GET', '/api/extern/v1/bestellingen', null, 'RTG-' + naam + '.x'), { status: 401, body: { error: 'onbekende sleutel' } }, naam);
+  });
+
+  await t.test('een lijf dat niet te lezen is, krijgt het eigen antwoord van de route', async () => {
+    const anders = [];
+    for (const [pad, status] of [['/api/auth/login', 401], ['/api/supplier/login', 401], ['/api/office/login', 401], ['/api/foundation/gezin/maak', 400]])
+      for (const soort of ['text/plain', 'application/xml']) {
+        const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': soort }, body: 'x' });
+        if (r.status !== status) anders.push(pad + ' met ' + soort + ': ' + r.status);
+      }
+    assert.deepEqual(anders, []);
+  });
+
   await t.test('de volgende bezoeker merkt er niets van', async () => {
     const stappen = async g => (await vraag('GET', '/api/foundation/gezin/' + g.code + '/ochtend', null, g.token)).body.mijn.stappen.map(s => s.tekst);
     const [eigen, ander] = [await stappen(eerste), await stappen(tweede)];
     assert.deepEqual([eigen, ander], [['Een stap voor mezelf'], []], 'de stap staat op het bord van wie hem zette, en niet bij een ander gezin');
     const { gasten } = await dag.stap('/api/supplier/horeca/gasten', {}, TOKEN.zaak);
-    assert.deepEqual(gasten.map(g => g.naam), [ONBEKEND]);
+    assert.deepEqual(gasten.map(g => g.naam).sort(), ['toString', ONBEKEND]);
+    const dienst = { naam: 'Een kok', uren: 8, uurloon: 15, afdeling: 'constructor' };
+    const loon = await dag.stap('/api/supplier/horeca/loonkosten', { datum: '2027-01-04', diensten: [dienst, dienst] }, TOKEN.zaak);
+    assert.deepEqual(loon.perAfdeling, { constructor: 24000 }, 'een afdeling met een bijzonder woord telt mee in de loonkosten');
     const { leden } = await dag.stap('/api/residentie/huis', {}, TOKEN.lid);
     assert.deepEqual(leden, [], 'het huis is te lezen');
     assert.equal((await dag.stap('/api/residentie/betreed', { kamer: 'lobby' }, TOKEN.lid)).kamer.id, 'lobby');
@@ -283,9 +367,10 @@ test('op een echte server', { timeout: 120000 }, async t => {
 
   await t.test('het slot zat dicht voordat er een module van het huis geladen was, en er is niets bijgekomen', async () => {
     await stopNet(srv.child);
-    const { dicht, ervoor, erbij } = JSON.parse(fs.readFileSync(getuige, 'utf8'));
+    const { dicht, ervoor, erbij, weg, vervangen } = JSON.parse(fs.readFileSync(getuige, 'utf8'));
     assert.equal(dicht, true);
     assert.deepEqual(ervoor, ['./config/node-versie', './lib/voorouderslot']);
-    assert.deepEqual(erbij, [], 'wat alle objecten delen is na al deze verzoeken nog wat het was');
+    assert.deepEqual([erbij, vervangen], [[], []], 'wat alle objecten delen is na al deze verzoeken nog wat het was');
+    assert.deepEqual(weg.filter(naam => !naam.startsWith('voorouder.__proto__')), []);
   });
 });

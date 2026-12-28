@@ -55,7 +55,7 @@ const DELEN = [['ochtend', 'ochtend'], ['middag', 'middag'], ['avond', 'avond']]
 const SLOTS = [];
 for (const [d, dl] of DAGEN) for (const [p, pl] of DELEN) SLOTS.push({ id: d + '-' + p, label: dl + pl });
 
-const SLOT = Object.fromEntries(SLOTS.map(s => [s.id, s]));
+const SLOT = { __proto__: null, ...Object.fromEntries(SLOTS.map(s => [s.id, s])) };
 const labelVan = id => (SLOT[id] ? SLOT[id].label : id);
 
 /* Schoonmaken: alleen bestaande hokjes, zonder dubbele, in weekvolgorde. De

@@ -32,7 +32,7 @@ const VERKOOPMODEL = ['eenmalig', 'herhaling', 'abonnement'];
 
 /* Wat elk onderdeel nodig heeft voordat het mag rekenen. Los benoemd zodat
    een module niet zelf gaat gokken of hij genoeg heeft. */
-const NODIG = {
+const NODIG = { __proto__: null,
   simulatie: ['idee.prijs', 'idee.kostprijs', 'idee.verwachtPerMaand', 'idee.vasteLasten'],
   kans: ['idee.branche', 'idee.plaats'],
   plan: ['idee.branche', 'idee.wat', 'idee.doelgroep', 'idee.plaats', 'persoon.urenPerWeek']

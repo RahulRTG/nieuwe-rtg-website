@@ -128,8 +128,7 @@ module.exports = (ctx) => {
      e-mail hoort bij de route, want daar wonen de opzoekhulpen. */
   function schakelFijn(id, as, sleutel, aan, wie) {
     if (!eigenVeld(functies.OP_ID, id)) return { status: 404, error: 'Onbekende functie.' };
-    const VELD = { plaats: 'perPlaats', land: 'perLand', persoon: 'perPersoon' };
-    const veld = VELD[as];
+    const veld = eigenVeld({ plaats: 'perPlaats', land: 'perLand', persoon: 'perPersoon' }, as);
     if (!veld) return { status: 400, error: 'Onbekende as (plaats, land of persoon).' };
     if (functies.OP_ID[id].alleenGlobaal) return { status: 409, error: 'Deze functie gaat alleen voor iedereen tegelijk aan of uit, niet per ' + as + '.' };
     const s = as === 'plaats' ? functies.plaatsNorm(sleutel)

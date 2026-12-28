@@ -24,6 +24,7 @@
    is een publiek kanaal, en dat is het Podium -- daar staat het beleid voor
    publiek al, inclusief de goedkeuring door een mens. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const KAMER_TTL_MS = 20 * 60 * 1000;   // een kamer zonder leven is na 20 minuten weg
 const AANWEZIG_MS = 2 * 60 * 1000;     // wie zich twee minuten niet meldt, is weg
@@ -47,7 +48,7 @@ module.exports = ({ db, save, crypto, catalogus, codenaamVan, keyVanCodenaam, zi
     }
     return t;
   }
-  const kamerMet = (kid) => schoonmaak()[String(kid || '')] || null;
+  const kamerMet = (kid) => eigenVeld(schoonmaak(), String(kid || '')) || null;
   const aanwezig = (k) => {
     const grens = nuMs() - AANWEZIG_MS;
     for (const key of Object.keys(k.mensen || {})) if (new Date(k.mensen[key]).getTime() < grens) delete k.mensen[key];

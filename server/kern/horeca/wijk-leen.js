@@ -27,6 +27,7 @@
    de mensen die er iets mee te maken hebben: wie hem leende (klaar), wie hem
    uitleende (ik kan weer), en een manager (opruimen). */
 'use strict';
+const { eigenVeld } = require('../util');
 
 // dezelfde klok als de cadans en de werklijst; zie ./wijk-doos.js
 const klok = require('../../lib/klok');
@@ -75,7 +76,7 @@ module.exports = ({ horeca, schoon }) => {
 
   function terug(h, tafel, wie) {
     const t = tafelNaam(tafel);
-    const l = doos(h)[t];
+    const l = eigenVeld(doos(h), t);
     if (!l) return { status: 404, error: 'Deze tafel is niet uitgeleend.' };
     const mijn = String(l.staffId) === String(wie.staffId);
     const uitgeleend = l.vanId != null && String(l.vanId) === String(wie.staffId);

@@ -19,6 +19,7 @@
 
    Uitzetten kan altijd: dat is de noodweg terug naar de schaduw. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 function maakAfdwingen({ eigen, save, stand, deuren, UITKOMST }) {
   const kaart = () => eigen.kijk('beleidsAfdwingen') || {};
@@ -26,7 +27,7 @@ function maakAfdwingen({ eigen, save, stand, deuren, UITKOMST }) {
   const aan = (deur) => !!(kaart()[deur] && kaart()[deur].aan === true);
 
   function zet(deur, wil, wie) {
-    if (!deuren[deur]) return { status: 404, error: 'Deze deur kent de beleidsmotor niet.' };
+    if (!eigenVeld(deuren, deur)) return { status: 404, error: 'Deze deur kent de beleidsmotor niet.' };
     if (typeof wil !== 'boolean') return { status: 400, error: 'Zet afdwingen aan (true) of terug naar de schaduw (false).' };
     if (wil) {
       const d = (stand().deuren || []).find(x => x.deur === deur);

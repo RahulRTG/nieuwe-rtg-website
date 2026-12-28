@@ -9,7 +9,7 @@ module.exports = (ctx) => {
   const { db, save, crypto, schoon, nu, d, boekAsync, rekMeta, metIdem } = ctx;
 
   const DAG_MS = 86400000;
-  const INTERVAL = { week: 7 * DAG_MS, maand: 30 * DAG_MS };
+  const INTERVAL = { __proto__: null, week: 7 * DAG_MS, maand: 30 * DAG_MS };
   function reeks() { if (!Array.isArray(d().bankTerugkerend)) d().bankTerugkerend = []; return d().bankTerugkerend; }
   const publiek = t => ({ id: t.id, vanIban: t.vanIban, naarIban: t.naarIban, centen: t.centen, interval: t.interval,
     oms: t.oms, actief: t.actief, volgendeAt: t.volgendeAt, laatsteAt: t.laatsteAt || null, mislukt: t.mislukt || 0 });

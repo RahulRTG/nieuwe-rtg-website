@@ -26,7 +26,7 @@ const RV = require('./rechtsvorm');
    er niet twee getallen zijn die allebei "de wet" beweren. */
 const { UBO_DREMPEL } = require('./bestuur-ubo');
 
-const ROLLEN = {
+const ROLLEN = { __proto__: null,
   bestuurder: { label: 'Statutair bestuurder', tekent: true,
     wat: 'Vertegenwoordigt de onderneming en is als enige aansprakelijk bij onbehoorlijk bestuur.' },
   voorzitter: { label: 'Voorzitter', tekent: true, wat: 'Leidt het bestuur; statutair bestuurder.' },

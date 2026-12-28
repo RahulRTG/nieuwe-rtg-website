@@ -10,6 +10,7 @@
 
    De keten: aangemeld -> opvang -> statushouder -> gehuisvest (of vertrek).
    Elke stap is een menselijk besluit; het systeem rekent alleen mee. */
+const { eigenVeld } = require('./util');
 module.exports = ({ db, save, crypto }) => {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
@@ -27,7 +28,7 @@ module.exports = ({ db, save, crypto }) => {
   /* ---------- locaties ---------- */
   function locatieZet(data, id) {
     data = data || {};
-    const bestaand = id ? locaties()[id] : null;
+    const bestaand = id ? eigenVeld(locaties(), id) : null;
     if (id && !bestaand) return { status: 404, error: 'Die locatie bestaat niet.' };
     const naam = schoonTekst(data.naam, 60), plaats = schoonTekst(data.plaats, 60);
     if (!naam || !plaats) return { status: 400, error: 'Geef de locatie een naam en een plaats.' };

@@ -20,6 +20,7 @@
    nieuwe pas uitgeven. Zonder collectietransactie (unittoetsen van de kern)
    draait dezelfde bewerking synchroon op de werkkopie, met herstel bij een fout. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const DOEL = 'festival-toegang';
 const SCOPE = Object.freeze(['festival.poort.scan']);
@@ -59,8 +60,8 @@ module.exports = (ctx) => {
     }
   }
   const editieIn = (bron, fid, eid) => {
-    const f = bron[String(fid || '')];
-    return (f && f.edities && f.edities[String(eid || '')]) || null;
+    const f = eigenVeld(bron, String(fid || ''));
+    return (f && eigenVeld(f.edities, String(eid || ''))) || null;
   };
 
   /* Geeft de pas een (nieuwe) code. De termijn is het eind van de editie en

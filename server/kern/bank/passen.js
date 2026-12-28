@@ -10,7 +10,7 @@ module.exports = (ctx) => {
   const { db, save, crypto, nu, d, boekAsync, rekMeta, saldoVan, seintje, metIdem } = ctx;
 
   const DAG_MS = 86400000;
-  const SOORTEN = { debit: 'Betaalpas', credit: 'Creditcard' };
+  const SOORTEN = { __proto__: null, debit: 'Betaalpas', credit: 'Creditcard' };
   function passen() { if (!d().bankPassen || typeof d().bankPassen !== 'object') d().bankPassen = {}; return d().bankPassen; }
 
   // Luhn-geldig 16-cijferig nummer met RTG-prefix; we tonen alleen gemaskeerd.

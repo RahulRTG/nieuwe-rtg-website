@@ -20,7 +20,7 @@
 module.exports = (ctx, { partners, gemeente, ondernemers }) => {
   const { code, audit, wie, poort, save } = ctx;
 
-  const SOORTEN = {
+  const SOORTEN = { __proto__: null,
     partner: { vind: partners.vind, prefix: 'RTFP', recht: ['partner.beoordelen'] },
     gemeente: { vind: gemeente.vind, prefix: 'RTFG', recht: ['stad.beheren', 'municipal_reporting'] },
     ondernemer: { vind: ondernemers.vind, prefix: 'RTFO', recht: ['stad.beheren', 'business_sponsorships'] }

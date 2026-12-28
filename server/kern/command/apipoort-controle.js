@@ -19,6 +19,7 @@
    Krijgt van ./apipoort.js wat hij nodig heeft; hij kiest niets zelf. */
 'use strict';
 const { nu: klokNu } = require('../../lib/klok');
+const { eigenVeld } = require('../util');
 
 module.exports = ({ vak, save, hash, veiligGelijk, binnenToelating, kort, UUR, vervaltVan }) => {
 
@@ -28,7 +29,7 @@ module.exports = ({ vak, save, hash, veiligGelijk, binnenToelating, kort, UUR, v
     const t = typeof tijd === 'number' ? tijd : klokNu();
     const m = /^RTG-([a-z0-9-]{4,12})\.(.+)$/i.exec(String(aangeboden || ''));
     if (!m) return { ok: false, status: 401, reden: 'geen geldige sleutel meegegeven' };
-    const s = vak().sleutels[m[1]];
+    const s = eigenVeld(vak().sleutels, m[1]);
     if (!s) return { ok: false, status: 401, reden: 'onbekende sleutel' };
     if (s.ingetrokken) return { ok: false, status: 401, reden: 'deze sleutel is ingetrokken' };
     /* Elke sleutel vervalt: zonder eigen datum (van voor de verplichte

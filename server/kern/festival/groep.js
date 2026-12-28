@@ -2,6 +2,7 @@
    uitnodiging en voegt niemand namens een ander toe. Ieder lid mag de code
    roteren of zelf vertrekken; de organisator leest de groep niet. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
   const { festivalCollectieLezen, save, bewerkCollectie, crypto, schoon } = ctx;
@@ -16,8 +17,8 @@ module.exports = (ctx) => {
   };
   const isLid = (g, codenaam) => (g.leden || []).some(l => l.codenaam === codenaam);
   const editieIn = (bron, fid, eid) => {
-    const f = bron[String(fid || '')];
-    return f && f.edities ? f.edities[String(eid || '')] || null : null;
+    const f = eigenVeld(bron, String(fid || ''));
+    return (f && eigenVeld(f.edities, String(eid || ''))) || null;
   };
   const herstel = (doel, json) => {
     const oud = JSON.parse(json);
@@ -114,7 +115,7 @@ module.exports = (ctx) => {
     return transactie(bron => {
       const e = editieIn(bron, fid, eid);
       if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
-      const g = bak(e)[String(d.id || '')];
+      const g = eigenVeld(bak(e), String(d.id || ''));
       if (!g || g.beeindigd || !isLid(g, codenaam)) return { status: 404, error: 'Deze groep bestaat niet.' };
       g.leden = g.leden.filter(l => l.codenaam !== codenaam);
       if (!g.leden.length) {
@@ -133,7 +134,7 @@ module.exports = (ctx) => {
     return transactie(bron => {
       const e = editieIn(bron, fid, eid);
       if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
-      const g = bak(e)[String(d.id || '')];
+      const g = eigenVeld(bak(e), String(d.id || ''));
       if (!g || g.beeindigd || !isLid(g, codenaam)) return { status: 404, error: 'Deze groep bestaat niet.' };
       const vinger = afdruk(JSON.stringify({ fid: String(fid), eid: String(eid), id: g.id, codenaam }));
       const idemHash = idemWaarde ? afdruk('festivalgroep-roteer-idem|' + codenaam + '|' + idemWaarde) : null;

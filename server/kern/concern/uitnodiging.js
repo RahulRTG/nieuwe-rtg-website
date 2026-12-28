@@ -25,6 +25,7 @@
    Een uitnodiging van voor de migratie (acht hextekens, kaal bewaard) opent
    niets meer; de werkgever roteert hem en behoudt zo de uitnodiging zelf. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 /* Langs welke weg iemand wordt uitgenodigd; de uitnodiging zelf verschilt
    niet per weg. HERNOEMD VAN `KANALEN` (SEMANTIEK.json: vier betekenissen);
@@ -41,7 +42,7 @@ module.exports = (ctx) => {
   const { vindCode, transactie, geefCode, schoonOud } = T;
 
   const bak = () => opslag.tak('uitnodigingen');
-  const vind = (id) => bak()[String(id || '')] || null;
+  const vind = (id) => eigenVeld(bak(), String(id || '')) || null;
 
   const verlopen = (u) => u.geldigTot && u.geldigTot < tijdVandaag();
 

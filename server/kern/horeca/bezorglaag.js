@@ -17,6 +17,7 @@
      zegt, stuurt de klant naar een ander. De rem telt in keukenminuten en niet
      in bestellingen: tien pizza's zijn geen tien diners. */
 'use strict';
+const { eigenVeld, kanSleutel } = require('../util');
 
 module.exports = ({ save, horeca, haversine }) => {
   const { H, Hlees, nu, id, heleCenten } = horeca;
@@ -76,7 +77,7 @@ module.exports = ({ save, horeca, haversine }) => {
   function slotenVan(zaakcode, datum) {
     const b = Blees(zaakcode);
     const dag = datum || nu().slice(0, 10);
-    const bezet = (b.sloten[dag] || {});
+    const bezet = eigenVeld(b.sloten, dag) || {};
     return { datum: dag, sloten: Object.entries(b.slotInstel || {}).sort().map(([tijd, cap]) => ({
       tijd, capaciteitMinuten: cap, gebruiktMinuten: bezet[tijd] || 0,
       vrij: Math.max(0, cap - (bezet[tijd] || 0)), vol: (bezet[tijd] || 0) >= cap })) };
@@ -88,8 +89,9 @@ module.exports = ({ save, horeca, haversine }) => {
   function reserveerSlot(zaakcode, { datum, tijd, minuten }) {
     const dag = datum || nu().slice(0, 10);
     const m = Math.max(1, Math.min(600, parseInt(minuten, 10) || 15));
-    const cap = (Blees(zaakcode).slotInstel || {})[tijd];
+    const cap = eigenVeld(Blees(zaakcode).slotInstel, tijd);
     if (cap == null) return { status: 404, error: 'Dat tijdslot bestaat niet.', code: 'slot-onbekend' };
+    if (!kanSleutel(dag)) return { status: 400, error: 'Voor welke dag? Geef een datum.', code: 'dag-onbekend' };
     const b = B(zaakcode);
     b.sloten[dag] = b.sloten[dag] || {};
     const gebruikt = b.sloten[dag][tijd] || 0;
@@ -111,7 +113,7 @@ module.exports = ({ save, horeca, haversine }) => {
      gebruikt, en de rem knijpt dan een keuken dicht die leegstaat. */
   function geefSlotTerug(zaakcode, { datum, tijd, minuten }) {
     const dag = datum || nu().slice(0, 10);
-    if (((Blees(zaakcode).sloten || {})[dag] || {})[tijd] == null) return { ok: true, teruggegeven: 0 };
+    if (eigenVeld(eigenVeld(Blees(zaakcode).sloten, dag), tijd) == null) return { ok: true, teruggegeven: 0 };
     const b = B(zaakcode);
     const m = Math.max(0, parseInt(minuten, 10) || 0);
     b.sloten[dag][tijd] = Math.max(0, b.sloten[dag][tijd] - m);

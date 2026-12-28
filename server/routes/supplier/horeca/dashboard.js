@@ -53,7 +53,7 @@ module.exports = (kern) => {
     const oninbaar = vandaagGesloten.filter(r => r.status === 'oninbaar');
     const open = alle.filter(r => r.status === 'open');
 
-    const perKanaal = {};
+    const perKanaal = { __proto__: null };
     for (const r of betaald) {
       const t = totaal(r);
       const k = perKanaal[r.kanaal] || (perKanaal[r.kanaal] = { kanaal: r.kanaal, bonnen: 0, omzetCenten: 0, fooiCenten: 0, gasten: 0 });
@@ -64,7 +64,7 @@ module.exports = (kern) => {
       k.gemiddeldePerGast = k.gasten ? Math.round(k.omzetCenten / k.gasten) : null;
     }
 
-    const perWijze = {};
+    const perWijze = { __proto__: null };
     for (const r of betaald) for (const b of (r.betalingen || []))
       perWijze[b.wijze] = (perWijze[b.wijze] || 0) + heleCenten(b.centen);
     // een uitgevoerde teruggave gaat af bij de wijze waarlangs hij terugging

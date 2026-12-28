@@ -4,7 +4,7 @@
    overzicht seint welke documenten binnenkort verlopen. Gemount via index.js. */
 module.exports = (ctx) => {
   const { save, rid, nu, schoon, isDatum, L } = ctx;
-  const LIJSTEN = { legs: 1, verblijven: 1, documenten: 1, programma: 1 };
+  const LIJSTEN = { __proto__: null, legs: 1, verblijven: 1, documenten: 1, programma: 1 };
   const vandaag = () => require('../tijdzone').datumIn();
 
   function reisVan(l, id) { return l.reizen.find(r => r.id === id); }

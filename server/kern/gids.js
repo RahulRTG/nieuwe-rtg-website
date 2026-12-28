@@ -5,6 +5,7 @@
    alles op db.data.memberDir zoals voorheen. De lezers merken het verschil
    niet: gidsHaal/gidsZoekCodenaam/keyVanCodenaam blijven hetzelfde. */
 
+const { eigenVeld } = require('./util');
 module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsZet, ledenGidsWeg, ledenGidsExact, ledenGidsZoek, ledenGidsAantal }) => {
   // de demo-persona's die bij het opstarten in de gids komen; geen echte leden
   const GIDS_SEED_TIERS = ['rtg', 'lifestyle', 'business'];
@@ -66,7 +67,7 @@ module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, lede
   // (cache + backfill), zonder Postgres uit db.data.memberDir.
   function gidsHaal(key) {
     if (ledenGidsActief()) return ledenGidsHaal(key) || null;
-    return db.data.memberDir[key] || null;
+    return eigenVeld(db.data.memberDir, key) || null;
   }
   /* Wachtend opzoeken: voor plekken waar "niet gevonden" een besluit draagt
      (weigering, 404). De synchrone gidsHaal geeft in Postgres-stand bij een
@@ -74,7 +75,7 @@ module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, lede
      dan echt na. Zonder Postgres identiek aan gidsHaal. */
   async function gidsHaalWacht(key) {
     if (ledenGidsActief()) return (await ledenGidsHaalWacht(key)) || null;
-    return db.data.memberDir[key] || null;
+    return eigenVeld(db.data.memberDir, key) || null;
   }
   // Zoeken op (deel van) een codenaam. Met Postgres geindexeerd; anders een
   // scan over het geheugen. exact=true eist een exacte codenaam.

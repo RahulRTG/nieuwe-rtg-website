@@ -32,7 +32,7 @@ const MOMENTEN = [
   { id: 'diner', label: 'Diner', rang: 3 },
   { id: 'tussendoor', label: 'Tussendoor', rang: 4 }
 ];
-const OP_ID = Object.fromEntries(MOMENTEN.map(m => [m.id, m]));
+const OP_ID = { __proto__: null, ...Object.fromEntries(MOMENTEN.map(m => [m.id, m])) };
 const DAGEN = 7;
 const MAX_PER_DAG = 8;
 

@@ -2,6 +2,7 @@
    ieder lid met de niet-geheime kamer-id. Kale codes staan niet in opslag,
    lijsten, SSE, URL's of browseropslag en worden alleen bij maak/rotatie getoond. */
 'use strict';
+const { eigenVeld } = require('./util');
 const { veiligSamenPad } = require('./samen-pad');
 
 module.exports = ({ db, save, bewerkCollectie, crypto, sseToCustomer, schoon }) => {
@@ -76,7 +77,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto, sseToCustomer, schoon }) 
     const r = transactie(werk);
     return r && typeof r.then === 'function' ? r.then(naCommit) : naCommit(r);
   }
-  const kamer = (kamers, id) => kamers[String(id || '')] || null;
+  const kamer = (kamers, id) => eigenVeld(kamers, String(id || '')) || null;
   const actiefVoor = (kamers, id, key) => {
     const k = kamer(kamers, id);
     return k && !k.gesloten_at && lidVan(k, key) ? k : null;

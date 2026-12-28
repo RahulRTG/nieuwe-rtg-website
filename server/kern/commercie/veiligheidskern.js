@@ -44,7 +44,7 @@
 const klok = require('../../lib/klok');
 const { DOOR } = require('./besluit');
 
-const SOORT = { WAARDE: 'WAARDE', IDENTITEIT: 'IDENTITEIT', RECHTEN: 'RECHTEN',
+const SOORT = { __proto__: null, WAARDE: 'WAARDE', IDENTITEIT: 'IDENTITEIT', RECHTEN: 'RECHTEN',
   EXPORT: 'EXPORT', AI: 'AI' };
 
 /* Welke soorten een besluit VERPLICHT nodig hebben. Export en AI staan er

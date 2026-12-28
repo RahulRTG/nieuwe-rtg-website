@@ -12,6 +12,7 @@
    Orkestrator: de stores en gedeelde helpers; het aanbod (host) in
    ./aanbod, zoeken/boeken in ./boeken, reviews/wenslijst/berichten/bord
    in ./extra. */
+const { eigenVeld } = require('../util');
 module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier, LANDEN }) => {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
@@ -36,7 +37,7 @@ module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier
 
   // is het huis vrij in [van, tot)? (bevestigde/lopende boekingen + blokkades)
   function vrij(huisId, van, tot, negeerRef) {
-    const h = huizen()[huisId];
+    const h = eigenVeld(huizen(), huisId);
     if (!h) return false;
     if ((h.blokkades || []).some(b => raakt(van, tot, b.van, b.tot))) return false;
     return !boekingen().some(b => b.huisId === huisId && b.ref !== negeerRef &&

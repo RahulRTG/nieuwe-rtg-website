@@ -39,7 +39,7 @@
 
 const klok = require('../../lib/klok');
 
-const MODUS = { UIT: 'UIT', SCHADUW: 'SCHADUW', AFDWINGEN: 'AFDWINGEN' };
+const MODUS = { __proto__: null, UIT: 'UIT', SCHADUW: 'SCHADUW', AFDWINGEN: 'AFDWINGEN' };
 
 const { RIJP, DAG, beoordeelRijpheid } = require('./schaduw/rijpheid');
 

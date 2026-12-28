@@ -8,7 +8,7 @@
    maar een besluit; behandel het zo. */
 'use strict';
 
-const RANG = { betaalinstelling: 1, elektronischgeldinstelling: 2, bank: 3 };
+const RANG = { __proto__: null, betaalinstelling: 1, elektronischgeldinstelling: 2, bank: 3 };
 const SOORTEN = Object.keys(RANG);
 
 /* De lijst. `nodig` zegt wat de handeling vraagt; `rail` zegt bij welke rail die

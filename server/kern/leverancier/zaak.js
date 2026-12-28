@@ -98,7 +98,7 @@ module.exports = (ctx) => {
     const today = new Date().toISOString().slice(0, 10);
     const all = db.data.posSales[code] || [];
     const sales = all.filter(s => s.at.slice(0, 10) === today);
-    const byMethod = {}, byActor = {};
+    const byMethod = {}, byActor = {__proto__: null};
     let total = 0;
     for (const s of sales) {
       byActor[s.actor] = (byActor[s.actor] || 0) + s.total;
@@ -107,7 +107,7 @@ module.exports = (ctx) => {
       byMethod[s.method] = (byMethod[s.method] || 0) + s.total;
     }
     // open kamerrekeningen (alle dagen): nog niet uitgecheckte kamerlasten
-    const openRooms = {};
+    const openRooms = {__proto__: null};
     for (const s of all) {
       if (s.method !== 'kamer' || s.settled || !s.room) continue;
       const r = openRooms[s.room] = openRooms[s.room] || { total: 0, count: 0 };

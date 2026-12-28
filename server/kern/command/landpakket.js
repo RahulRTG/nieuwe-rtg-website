@@ -25,6 +25,7 @@ const fs = require('fs');
 const path = require('path');
 
 const { NIVEAUS } = require('../frictie');
+const { eigenVeld } = require('../util');
 
 const BESTAND = path.join(__dirname, '..', '..', '..', 'LANDEN.json');
 
@@ -119,7 +120,7 @@ function maakLandpakket({ opslag, save, journaal, fiscaal, valuta, talen, functi
     const st = staat();
     const gezet = [];
     for (const id of (Array.isArray(p.sluit) ? p.sluit : [])) {
-      if (functies && functies.OP_ID && !functies.OP_ID[id]) continue;
+      if (functies && functies.OP_ID && !eigenVeld(functies.OP_ID, id)) continue;
       const cur = (st[id] = st[id] || {});
       cur.perLand = cur.perLand || {};
       cur.perLand[p.land] = false;

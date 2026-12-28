@@ -33,7 +33,7 @@
    standaard is overal 'nooit' behalve toegankelijkheid: dat is de enige waar
    niet-delen de gast schaadt in plaats van beschermt (een zaak die niet weet
    dat er een rolstoel komt, zet je aan een tafel waar je niet bij kunt). */
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   tafel: { label: 'Tafelvoorkeur', uitleg: 'Rond, terras, rustige hoek, bij het raam.', standaard: 'gevraagd' },
   drank: { label: 'Drankvoorkeur', uitleg: 'Bruiswater zonder ijs, rode wijn, geen alcohol.', standaard: 'gevraagd' },
   sfeer: { label: 'Sfeer', uitleg: 'Rustig, levendig, geschikt om te werken.', standaard: 'gevraagd' },

@@ -48,6 +48,7 @@
    NIETS HIERVAN BEVAT BEDRAGEN. Een component zegt WAT iets is, niet hoeveel.
    Het hoeveel komt uit het contract, de klok of een goedgekeurde invoer. */
 'use strict';
+const { eigenVeld } = require('../util');
 const { BASIS } = require('./componenten-catalogus');
 
 const SOORTEN = ['bruto', 'inhouding', 'netto', 'werkgever'];
@@ -94,7 +95,7 @@ function maakComponenten({ opslag, save, nu }) {
   });
 
   const alle = () => Object.values(bak());
-  const een = (sleutel) => bak()[String(sleutel || '')] || null;
+  const een = (sleutel) => eigenVeld(bak(), String(sleutel || '')) || null;
 
   /* Geldig op een datum. Een component die vervalt verdwijnt niet -- stroken
      van vorig jaar moeten leesbaar blijven -- maar telt niet meer mee. */

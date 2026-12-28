@@ -17,6 +17,7 @@
    entiteit WIJST hem aan, zoals de onderneming de zaak aanwijst. Overschrijven
    zou dezelfde fout zijn die de onderneming juist kwam oplossen. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const RV = require('../onderneming/rechtsvorm');
 
@@ -37,7 +38,7 @@ module.exports = (ctx) => {
   const bak = () => opslag.tak('entiteiten');
   const kijk = () => opslag.leesTak('entiteiten');
 
-  const vind = (id) => kijk()[String(id || '')] || null;
+  const vind = (id) => eigenVeld(kijk(), String(id || '')) || null;
   const vanEigenaar = (key) => Object.values(kijk()).filter(e => e.eigenaar === key);
 
   /* ---- aanmaken ----

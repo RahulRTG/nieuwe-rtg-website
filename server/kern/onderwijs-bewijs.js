@@ -33,6 +33,7 @@ const MAX_BEWIJS = 20;
    laten zien"). Het opschuiven van de reeks zelf gebeurt daar en nergens
    anders, anders heeft het rooster twee eigenaren. */
 const { begin, uitstel } = require('./onderwijs-geheugen');
+const { eigenVeld, kanSleutel } = require('./util');
 
 /* De beheersing volgt UIT het bewijs en wordt nooit opgeslagen: een
    opgeslagen oordeel raakt los van waar het op stoelde. */
@@ -61,7 +62,7 @@ function maakBewijs({ paspoort, kijk, save, nu, scho }) {
     d = d || {}; opties = opties || {};
     // valideer de RAUWE invoer: rommel wordt geweigerd, niet stilletjes verbouwd
     const doel = String(d.doel == null ? '' : d.doel).trim();
-    if (!/^[a-z0-9][a-z0-9.-]{1,79}$/.test(doel)) return { status: 400, error: 'Geef een geldig leerdoel-id.' };
+    if (!/^[a-z0-9][a-z0-9.-]{1,79}$/.test(doel) || !kanSleutel(doel)) return { status: 400, error: 'Geef een geldig leerdoel-id.' };
     const soort = String((d.bewijs && d.bewijs.soort) || d.soort || '').trim();
     if (soort && !Object.prototype.hasOwnProperty.call(BEWIJSSOORTEN, soort))
       return { status: 400, error: 'Onbekend soort bewijs. Kies: ' + Object.keys(BEWIJSSOORTEN).join(', ') + '.' };
@@ -99,7 +100,7 @@ function maakBewijs({ paspoort, kijk, save, nu, scho }) {
     const doel = String((d && d.doel) || '').trim();
     const p = kijk(key);
     if (doel) {
-      const rij = p.doelen[doel];
+      const rij = eigenVeld(p.doelen, doel);
       if (!rij) return { status: 404, error: 'Dit leerdoel staat (nog) niet in je paspoort.' };
       return { ok: true, doel, sinds: rij.op, beheersing: beheersingVan(rij),
         bewijs: (rij.bewijs || []).slice().reverse(),

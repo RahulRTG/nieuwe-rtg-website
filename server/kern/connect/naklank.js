@@ -14,6 +14,7 @@
 'use strict';
 
 const { SOORTEN } = require('./naklanklijst');
+const { eigenVeld, kanSleutel } = require('../util');
 
 const OP_ID = new Map(SOORTEN.map(s => [s.id, s]));
 const soort = (id) => OP_ID.get(String(id == null ? '' : id)) || null;
@@ -25,7 +26,7 @@ module.exports = ({ opslag, save, bijOverdracht, makerVan }) => {
      een maker zijn die naar een getal kijkt dat nergens meer op slaat. */
   const van = (item) => {
     const b = opslag.bak('naklank'), k = String(item || '');
-    if (!k) return null;
+    if (!k || !kanSleutel(k)) return null;
     if (!b[k]) b[k] = {};
     return b[k];
   };
@@ -41,7 +42,7 @@ module.exports = ({ opslag, save, bijOverdracht, makerVan }) => {
     const s = soort(soortId);
     if (!s) return { ok: false, reden: 'Die naklank bestaat niet. Kies uit: ' + SOORTEN.map(x => x.id).join(', ') + '.' };
     const key = String(sleutel || '');
-    if (!String(item || '') || !key) return { ok: false, reden: 'Een naklank hangt aan een ding en aan een codenaam; een van beide ontbreekt.' };
+    if (!String(item || '') || !kanSleutel(item) || !key) return { ok: false, reden: 'Een naklank hangt aan een ding en aan een codenaam; een van beide ontbreekt.' };
 
     /* DE MAKER WORDT OPGEZOCHT EN NIET AANGENOMEN -- zie regel 3 in de kop.
        `makerVan` geeft `{ sleutel, onderwerp }` of niets; ook het ONDERWERP
@@ -112,8 +113,7 @@ module.exports = ({ opslag, save, bijOverdracht, makerVan }) => {
     /* Peilen en niet aanmaken -- zie de kop van ./opslag.js. Een tellerrij die
        ontstaat doordat iemand kijkt, laat de opslag groeien met een rij per
        bekeken ding. */
-    const k = String(item || '');
-    const rij = (k && (opslag.peil('naklank') || {})[k]) || {};
+    const rij = eigenVeld(opslag.peil('naklank'), item) || {};
     const key = String(sleutel || '');
     return {
       soorten: SOORTEN.map(s => ({

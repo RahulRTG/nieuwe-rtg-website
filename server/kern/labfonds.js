@@ -1,5 +1,5 @@
 const EENHEID = require('./geld/eenheid');
-const { eigenVeld } = require('./util');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('./util');
 /* Het Lab-fonds (kern/labfonds): leden zamelen samen geld in voor het RTF
    Onderzoekslab. Het opgehaalde geld wordt PER LOCATIE verdeeld, zodat elke plek
    zelf in zijn eigen omgeving kan investeren. Wat er per locatie met de pot
@@ -65,8 +65,9 @@ module.exports = ({ db, save, crypto, anthropic, livinglab, bijeen, inBundel }) 
     // eerst de naam, dan pas de la: een 400 hoort het fonds niet aan te leggen
     const n = schoon(naam, 40);
     if (n.length < 2) return { status: 400, error: 'Geef de locatie een duidelijke naam.' };
-    const f = F();
     const id = locSlug(n);
+    if (!kanSleutel(id)) return { status: 400, error: NAAM_KAN_NIET };
+    const f = F();
     if (!f.locaties[id]) { f.locaties[id] = { id, naam: n, land: schoon(land, 2).toUpperCase() || '', pot: 0, opgehaald: 0, uitgekeerd: 0 }; save(); }
     return { ok: true, locatie: f.locaties[id] };
   }

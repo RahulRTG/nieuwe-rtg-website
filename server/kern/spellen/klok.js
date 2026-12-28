@@ -67,7 +67,7 @@
 const MINUUT = 60000, UUR = 3600000, DAG = 24 * UUR;
 
 // de tempi zelf: sleutel -> lengte van een beurt
-const TEMPO = {
+const TEMPO = { __proto__: null,
   '30s': 30000, '5m': 5 * MINUUT, '15m': 15 * MINUUT,
   '6u': 6 * UUR, '12u': 12 * UUR,
   '24u': 24 * UUR, '72u': 72 * UUR

@@ -14,7 +14,7 @@
 'use strict';
 
 module.exports = ({ S, save, id, tekst, geldigHuis, vind, log, nu }) => {
-  const ROLLEN = {
+  const ROLLEN = { __proto__: null,
     executive: { naam: 'Executive', rechten: ['besluit:*', 'rollen:beheer', 'audit:lees'] },
     finance: { naam: 'Finance', rechten: ['besluit:finance'] }, legal: { naam: 'Juridisch', rechten: ['besluit:legal'] },
     privacy: { naam: 'Privacy', rechten: ['besluit:privacy'] }, security: { naam: 'Security', rechten: ['besluit:security'] },

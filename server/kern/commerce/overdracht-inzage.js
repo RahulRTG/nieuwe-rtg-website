@@ -1,13 +1,14 @@
 /* Sleutelgebonden inzage van een handelsbriefje. Het eerste openen
    bewaart zijn ontvangsttijd; het publieke beeld bevat nooit de toegangssleutel. */
 'use strict';
+const { eigenVeld } = require('../util');
 module.exports = ({ ruim, pot, tekst, sleutelVan, klok, save }) => {
   /* Lezen kan alleen met de sleutel waarop hij is gemaakt. Een overdracht-id in
      een adresbalk is anders een leesbaar briefje voor wie het adres deelt, en
      daar staat in wat iemand koopt en voor hoeveel. */
   function lees(id, sleutel) {
     ruim();
-    const r = pot()[tekst(id, 60)];
+    const r = eigenVeld(pot(), tekst(id, 60));
     if (!r) return { status: 404, error: 'Dit briefje bestaat niet meer. Een overdracht loopt na twee uur af.' };
     if (r.sleutel !== sleutelVan(sleutel)) return { status: 403, error: 'Dit briefje is niet van jou.' };
     if (!r.geopendOp) { r.geopendOp = klok(); save(); }

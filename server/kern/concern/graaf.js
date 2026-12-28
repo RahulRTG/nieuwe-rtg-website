@@ -21,6 +21,7 @@
    EN HET BLIJFT VOORBEREIDING, geen UBO-opgave bij het handelsregister. Zie de
    grenzen in CONCERN.md. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const UBO_GRENS = 25;      // procent; boven deze grens ben je uiteindelijk belanghebbende
 const MAX_DIEPTE = 12;     // een eigendomsketen dieper dan dit is een ring of een fout
@@ -31,7 +32,7 @@ module.exports = (ctx) => {
 
   const bak = () => opslag.tak('concerns');
 
-  const concernVind = (id) => bak()[String(id || '')] || null;
+  const concernVind = (id) => eigenVeld(bak(), String(id || '')) || null;
 
   function concernNieuw(eigenaar, body) {
     const naam = schoon((body || {}).naam, 160);

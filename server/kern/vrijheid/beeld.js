@@ -16,6 +16,7 @@
    per mens uitgesplitst. */
 'use strict';
 const T = require('./tijd');
+const { eigenVeld } = require('../util');
 const { CATEGORIEEN } = require('./categorieen');
 
 const OPENBAAR_TEAM = (v) => ({ datum: v.datum, van: v.afwezigheid ? T.klokVan(v.afwezigheid.van) : null, tot: v.afwezigheid ? T.klokVan(v.afwezigheid.tot) : null, persoon: v.persoon, wat: 'afwezig' });
@@ -48,7 +49,7 @@ module.exports = (ctx) => {
   function managerBeeld(code, team, vid, door) {
     if (!teamKlopt(code, team)) return fout(403, 'Dit teambeeld hoort niet bij deze organisatie.');
     if (!(team.managers || []).includes(door)) return fout(403, 'Alleen een leidinggevende van dit team.');
-    const v = org(code).verzoeken[vid];
+    const v = eigenVeld(org(code).verzoeken, vid);
     if (!v) return fout(404, 'Verzoek niet gevonden.');
     const std = (n) => { const s = (v.stappen || []).find(x => x.stap === n); return s ? { stand: s.stand, uitleg: s.uitleg } : null; };
     const vertrouwelijk = CATEGORIEEN[v.categorie] && v.categorie === 'SPECIAL_LEAVE';
@@ -76,7 +77,7 @@ module.exports = (ctx) => {
   /* Deterministische uitleg: uit de opgeslagen stappen, nooit verzonnen. Een
      AI mag deze tekst herformuleren, niet aanvullen. */
   function verzoekUitleg(code, vid, persoon) {
-    const v = org(code).verzoeken[vid];
+    const v = eigenVeld(org(code).verzoeken, vid);
     if (!v || v.persoon !== persoon) return fout(404, 'Verzoek niet gevonden.');
     const c = CATEGORIEEN[v.categorie];
     return {

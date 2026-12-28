@@ -29,6 +29,7 @@
    doen (kern/command/incident.js voert dezelfde redenering over sluiten).
    ========================================================================== */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const klok = require('../../lib/klok');
 const { STANDEN } = require('./klassen');
@@ -135,7 +136,7 @@ module.exports = function maakPatronen({ zaken, loop, save, db }) {
   /* Is er aan de melders gemeld dat deze storing verholpen is? `null` betekent
      "wij hebben er niets over gezegd" -- en dat is uitdrukkelijk niet hetzelfde
      als "hij loopt nog". Wat de storing DOET, weet RTG Command. */
-  const gemeldHersteld = (code) => M()[String(code || '')] || null;
+  const gemeldHersteld = (code) => eigenVeld(M(), String(code || '')) || null;
 
   return { vermoedens, bundel: doen.bundel, hersteld: doen.hersteld, perIncident, gemeldHersteld, sleutelVan, DREMPEL, VENSTER_UREN, nu };
 };

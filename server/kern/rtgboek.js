@@ -50,7 +50,7 @@ const MAX_CENTEN = 100000000000;   // een miljard euro per post: een grens op he
    in plaats van hier te worden opgehaald, zodat er geen tweede lijst ontstaat en
    geen koppeling tussen de twee domeinen. Zonder lijst is er geen marketingpost. */
 module.exports = ({ db, save, nu, kanalen, campagnes }) => {
-  const DELEN = Object.freeze({
+  const DELEN = Object.freeze({ __proto__: null,
     vast: Object.freeze(['personeel', 'huisvesting', 'diensten', 'overig']),
     marketing: Object.freeze((Array.isArray(kanalen) ? kanalen : []).filter(k => k !== 'vriend')),
     kort: Object.freeze(['crediteuren', 'belasting', 'loon', 'overig'])

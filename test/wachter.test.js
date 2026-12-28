@@ -119,6 +119,30 @@ test('1h. de poort noemt de bezoeker: de zaak, het lid, het kantoor en anders he
   assert.deepEqual(gemeten.map(m => m[2]), ['zaak HOSHI', 'user-7', 'user-1', '10.0.0.7']);
 });
 
+/* Een naam die elk object al draagt vindt een opzoeking waar geen rij is. Struikelt een
+   route daarover, dan ligt het aan dat ene verzoek en niet aan de functie: twee bezoekers
+   die zo'n woord sturen, sluiten hem niet voor de rest. */
+test('1i. een fout op een verzoek met zo\'n naam is geen storing; elke andere fout wel', () => {
+  const gemeten = [];
+  const laag = schakelaars({ db: { data: {} }, accounts: { verifyToken: () => null }, functies: require('../server/functies'),
+    sessionFor: () => null, findSupplier: () => null, bevoegdVan: () => null, wachter: { meet: (...a) => gemeten.push(a[1]) } });
+  const telt = (verzoek, status = 500) => {
+    let klaar;
+    const res = { statusCode: status, once: (naam, doe) => { klaar = doe; }, status() { return this; }, json() { return this; } };
+    laag({ path: PAD, url: PAD, method: 'POST', headers: {}, get: () => '', body: {}, ip: '10.0.0.7', ...verzoek }, res, () => {});
+    gemeten.length = 0; klaar();
+    return gemeten.length === 1;
+  };
+  for (const body of [{ soort: 'constructor' }, { rij: [{ diep: { naam: 'toString' } }] }, { valueOf: 1 }, { naam: ' To-String ' },
+    JSON.parse('{"__proto__":{"a":1}}')]) assert.equal(telt({ body }), false, JSON.stringify(body));
+  assert.equal(telt({ query: { id: '__proto__' } }), false, 'in de vraag achter het adres');
+  assert.equal(telt({ url: PAD + '/%5F_proto__/x' }), false, 'in het adres zelf');
+  assert.equal(telt({ body: { soort: 'constructor' } }, 200), true, 'wat goed gaat telt altijd mee, anders lijkt een functie zieker dan hij is');
+  for (const verzoek of [{}, { body: { soort: 'zzonbekend' } }, { body: { tekst: 'De constructor van deze klas.' } }, { body: null },
+    { body: 'losse tekst' }, { body: Buffer.from('constructor') }, { url: PAD + '/%E0%A4%A' }])
+    assert.equal(telt(verzoek), true, 'een gewone fout telt mee: ' + JSON.stringify(verzoek));
+});
+
 test('2. een 503 telt nooit mee -- dat is de taal van bewust dicht', () => {
   const { w, stand } = bouw();
   for (let i = 0; i < 30; i++) w.meet(PAD, 503);

@@ -27,6 +27,7 @@
    entiteit blijft, en het personeel houdt zijn dienstverband bij de entiteit.
    Dat is precies wat CONCERN.md §4 belooft. */
 'use strict';
+const { eigenVeld } = require('../util');
 const bedrijfsprofiel = require('./bedrijfsprofiel');
 
 module.exports = (ctx) => {
@@ -38,7 +39,7 @@ module.exports = (ctx) => {
   /* Staat de koppeling tussen een vestiging en een zaak NU nog? Zie die kop. */
   const plek = require('./vestigingzaak')({ findSupplier, beheertZaak, entiteitVind, bak });
 
-  const vind = (id) => bak()[String(id || '')] || null;
+  const vind = (id) => eigenVeld(bak(), String(id || '')) || null;
   const vanEntiteit = (entiteitId) => Object.values(bak()).filter(v => v.entiteit === entiteitId && !v.gesloten);
   const alleVanEntiteit = (entiteitId) => Object.values(bak()).filter(v => v.entiteit === entiteitId);
 

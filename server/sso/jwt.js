@@ -46,7 +46,7 @@ function curveBezwaar(sleutel) {
 
 /* De witte lijst. Twee algoritmen, allebei asymmetrisch. Geen HMAC-varianten
    (zie valkuil 1), geen 'none', en geen 'alg' die we uit het token overnemen. */
-const ALGORITMEN = {
+const ALGORITMEN = { __proto__: null,
   RS256: { hash: 'sha256', opties: null, kty: 'RSA', bezwaar: rsaBezwaar },
   ES256: { hash: 'sha256', opties: { dsaEncoding: 'ieee-p1363' }, kty: 'EC', bezwaar: curveBezwaar }
 };

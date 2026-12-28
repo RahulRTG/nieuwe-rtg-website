@@ -3,7 +3,7 @@
    land (ZZP). Werk het peiljaar en de tabellen elk jaar bij; de rekenende
    functies staan in kern/fiscaal.js. */
 const FISCAAL_PEILJAAR = 2025;
-const LANDEN = {
+const LANDEN = { __proto__: null,
   NL: { naam: 'Nederland', alcoholLeeftijd: 18, tarieven: { eten: 9, drank: 21, logies: 9, vervoer: 9, jet: 0, standaard: 21 },
     lasten: 0.28, vakantiegeld: 0.08, uurloonMin: 14.06,
     aangifte: 'Btw-aangifte per kwartaal (of maandelijks), loonaangifte maandelijks bij de Belastingdienst.',
@@ -75,7 +75,7 @@ const FIN_CAT = { eten: 'Eten (keuken)', drank: 'Dranken (bar)', logies: 'Logies
    Indicatieve berekening voor zelfstandigen per land. Nederland volledig
    (ondernemersaftrek, MKB-vrijstelling, schijven, heffingskortingen, KOR);
    overige landen met het regime en een indicatieve effectieve heffing. */
-const ZZP = {
+const ZZP = { __proto__: null,
   NL: { regime: 'Eenmanszaak / zzp',
     zelfstandigenaftrek: 2470, startersaftrek: 2123, mkbVrijstelling: 0.127,
     schijven: [[38441, 0.3582], [76817, 0.3748], [Infinity, 0.495]],

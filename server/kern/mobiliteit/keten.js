@@ -77,7 +77,7 @@ const MELDING = {
    punt-vorm: ze zijn het contract waar taxi, bedrijfsvervoer en later OV
    allemaal op aanhaken, en ze gaan ooit de deur uit naar een partner via
    een webhook. Alles wat naar buiten gaat verandert niet meer zomaar. */
-const GEBEURTENIS = {
+const GEBEURTENIS = { __proto__: null,
   aangevraagd: 'ride.requested',
   geprijsd: 'ride.priced',
   aangeboden: 'ride.offered',

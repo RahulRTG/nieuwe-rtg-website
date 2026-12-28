@@ -11,7 +11,7 @@
    bedrijven. `cta` is de knoptekst die erbij hoort: de ervaring blijft RTG,
    maar "Kopen" en "Offerte aanvragen" zijn niet hetzelfde en mogen er ook
    niet hetzelfde uitzien. */
-const TYPEN = {
+const TYPEN = { __proto__: null,
   product:     { label: 'Product',      cta: 'Kopen' },
   dienst:      { label: 'Dienst',       cta: 'Afspraak maken' },
   boeking:     { label: 'Reservering',  cta: 'Reserveren' },

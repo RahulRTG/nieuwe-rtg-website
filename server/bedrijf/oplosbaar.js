@@ -11,7 +11,7 @@
    hier staat is de tweede laag: wat mag deze persoon van de RTG-kant lezen. */
 'use strict';
 
-module.exports = {
+module.exports = { __proto__: null,
 
   /* Een zaaknaam is openbaar -- hij staat in de Mall -- dus hier valt niets te
      lekken dat een lid niet ook gewoon kan opzoeken. */

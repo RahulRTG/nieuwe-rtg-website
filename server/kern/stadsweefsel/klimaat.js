@@ -38,7 +38,7 @@ const METERS = {
 
 /* De scenario's. Elk noemt welke meters hij opdrijft, welke objectsoorten als
    eerste in de knel komen en welk soort gebied extra kwetsbaar is. */
-const SCENARIOS = {
+const SCENARIOS = { __proto__: null,
   'extreme-regen': { label: 'Extreme regen', meters: ['regen', 'riool'], soorten: ['put', 'gemaal'],
     zoek: 'laag', gevolg: 'water op straat, riool boven capaciteit, kelders onder water' },
   hittegolf: { label: 'Hittegolf', meters: ['hitte'], soorten: ['boom', 'speeltoestel', 'halte'],

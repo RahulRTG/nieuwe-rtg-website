@@ -6,7 +6,7 @@
    klant publiek kan meekijken, zonder klantgegevens.
    Opslag per zaak in de vracht-collectie onder [code]; begrensd, nette demo-start. */
 
-const MODALITEITEN = {
+const MODALITEITEN = { __proto__: null,
   lucht:       { label: 'Luchtvracht',  icon: 'vluchten',      document: 'AWB (luchtvrachtbrief)' },
   zee:         { label: 'Zeevracht',    icon: '\u{1F6A2}',         document: 'B/L (cognossement)' },
   binnenvaart: { label: 'Binnenvaart',  icon: 'boot',      document: 'CMNI-vrachtbrief' },

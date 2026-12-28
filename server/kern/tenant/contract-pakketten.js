@@ -2,7 +2,7 @@
 /* De pakketten. Bewust een KORTE lijst met ronde getallen: een prijslijst met
    veertien varianten is een prijslijst die niemand meer kan uitleggen, en elke
    variant hier is een gedragsverschil dat ergens moet worden afgedwongen. */
-const PAKKETTEN = {
+const PAKKETTEN = { __proto__: null,
   proef: { naam: 'Proef', werkruimtes: 1, apiPerUur: 2000 },
   zakelijk: { naam: 'Zakelijk', werkruimtes: 5, apiPerUur: 20000 },
   concern: { naam: 'Concern', werkruimtes: 50, apiPerUur: 200000 }

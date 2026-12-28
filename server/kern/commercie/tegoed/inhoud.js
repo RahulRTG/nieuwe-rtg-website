@@ -35,14 +35,14 @@ const INBEGREPEN = {
    prijs ontbreekt met opzet: die wordt gerekend uit de inkoopkant, en die laag
    bestaat nog niet. Een verzonnen bedrag hier zou precies de fout zijn die
    PRIJZEN.md par. 4.12 beschrijft. */
-const BUNDELS = {
+const BUNDELS = { __proto__: null,
   'ai-s': { id: 'ai-s', naam: 'AI Extra S', credits: 5000, wat: 'een kleine aanvulling' },
   'ai-m': { id: 'ai-m', naam: 'AI Extra M', credits: 20000, wat: 'een normale zakelijke aanvulling' },
   'ai-l': { id: 'ai-l', naam: 'AI Extra L', credits: 100000, wat: 'zwaar gebruik' },
   'ai-xl': { id: 'ai-xl', naam: 'AI Enterprise', credits: null, wat: 'overeengekomen capaciteit' }
 };
 
-const BELEID = { STOP: 'STOP', VRAAG_MIJ: 'VRAAG_MIJ', AUTO_AANVULLEN: 'AUTO_AANVULLEN', CONTRACT: 'CONTRACT' };
+const BELEID = { __proto__: null, STOP: 'STOP', VRAAG_MIJ: 'VRAAG_MIJ', AUTO_AANVULLEN: 'AUTO_AANVULLEN', CONTRACT: 'CONTRACT' };
 
 // bij welk deel van het tegoed er gewaarschuwd wordt
 const WAARSCHUWING = 0.8;

@@ -18,16 +18,15 @@
    geen veld om ze in te zetten, want een veld dat er is wordt gevuld.
 
    TWEE LAGEN, EEN WAARHEID. `voorPlanning()` en `voorPayroll()` lezen dezelfde
-   melding maar leveren verschillende dingen. Dat is met opzet geen twee
-   opslagen: twee plekken die hetzelfde bewaren lopen uit elkaar, en dan klopt
-   de loondoorbetaling niet met het rooster.
+   melding maar leveren verschillende dingen. Met opzet geen twee opslagen: die
+   lopen uit elkaar, en dan klopt de loondoorbetaling niet met het rooster.
 
    VERLOFSOORTEN. De wet kent er meer dan "vakantie of ziek", en ze betalen
    niet hetzelfde uit. Ze staan hier met naam, niet als vrije tekst, want een
    soort die de payroll niet kent kan hij ook niet doorbetalen. */
 'use strict';
 
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   vakantie:        { betaald: 1.0, opbouwend: false, naam: 'Vakantie' },
   ziek:            { betaald: 0.7, opbouwend: true,  naam: 'Ziek', medisch: true },
   ouderschap:      { betaald: 0.7, opbouwend: true,  naam: 'Ouderschapsverlof' },

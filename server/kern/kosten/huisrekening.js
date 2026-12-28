@@ -24,6 +24,7 @@
    stroomrekening komt uiteindelijk op de factuur van een lid terecht, en dan
    hoort navertelbaar te zijn welke nota dat was. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const { soort } = require('./soorten');
 
@@ -34,7 +35,7 @@ module.exports = (ctx) => {
 
   const { kijk, bak } = require('../eigenvak')(ctx, 'huisrekening');
   const rekening = (periode) => kijk()[periodeVan(periode)] || {};
-  const postVan = (periode, soortId) => rekening(periode)[String(soortId || '')] || null;
+  const postVan = (periode, soortId) => eigenVeld(rekening(periode), String(soortId || '')) || null;
 
   function posten(periode) {
     const r = rekening(periode);

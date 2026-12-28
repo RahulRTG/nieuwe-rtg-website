@@ -3,6 +3,7 @@
    menselijke situatie past in een algoritme, maar een mens kan geen
    ontbrekende bevoegdheid wegtekenen en keurt nooit zijn eigen verzoek goed. */
 'use strict';
+const { eigenVeld } = require('../util');
 const D = require('./dekking');
 const S = require('./standen');
 
@@ -14,7 +15,7 @@ module.exports = (ctx) => {
      managers niet elk een verzoek goedkeuren dat samen de dekking breekt. */
   function beoordeelMens(code, team, vid, { door, besluit, reden, uitzondering }) {
     if (!teamKlopt(code, team)) return fout(403, 'Dit teambeeld hoort niet bij deze organisatie.');
-    const v = org(code).verzoeken[vid];
+    const v = eigenVeld(org(code).verzoeken, vid);
     if (!v) return fout(404, 'Verzoek niet gevonden.');
     if (!door || door === v.persoon) return fout(403, 'Een verzoek wordt niet door de aanvrager zelf beoordeeld.');
     if (!(team.managers || []).includes(door)) return fout(403, 'Alleen een leidinggevende van dit team beoordeelt.');
@@ -54,7 +55,7 @@ module.exports = (ctx) => {
   }
 
   function trekIn(code, vid, door) {
-    const v = org(code).verzoeken[vid];
+    const v = eigenVeld(org(code).verzoeken, vid);
     if (!v) return fout(404, 'Verzoek niet gevonden.');
     if (door !== v.persoon) return fout(403, 'Alleen de aanvrager trekt een verzoek in.');
     if (!S.mag('verzoek', v.stand, 'CANCELLED')) return fout(409, 'Dit verzoek kan niet meer worden ingetrokken.');

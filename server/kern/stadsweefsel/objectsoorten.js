@@ -9,7 +9,7 @@
    een tabel iets anders is dan een register: deze lijst groeit met elke soort
    die de stad erbij krijgt, de motor eromheen verandert niet mee. */
 
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   lantaarn: { label: 'Lantaarnpaal', domein: 'licht', jaar: 25, risico: 'laag', waarde: 1400 },
   container: { label: 'Afvalcontainer', domein: 'afval', jaar: 12, risico: 'laag', waarde: 2600 },
   sensor: { label: 'Stadsdoos', domein: null, jaar: 8, risico: 'midden', waarde: 900 },

@@ -12,8 +12,8 @@
    (Lifestyle, Business) is toegang verlenen tot RTG zelf, en dat is en blijft
    mensenwerk -- kern/aanmeldingen.js: `magAutomatischToekennen` geeft voor geen
    enkele pas true, en dat verandert deze module niet. De knop hieronder raakt
-   uitsluitend het eerste. Zou hij het tweede ook regelen, dan stond er een
-   schuifje waarmee iemand per ongeluk de merkregel uitzet.
+   uitsluitend het eerste. Regelde hij ook het tweede, dan was er een schuifje
+   waarmee iemand per ongeluk de merkregel uitzet.
 
    DE STANDEN, van streng naar soepel:
 
@@ -34,8 +34,8 @@
    DE BIJDRAGE HEEFT DRIE DINGEN NODIG, EN GEEN ERVAN WORDT GERADEN:
    het percentage (ten hoogste 5), de GRONDSLAG (waarover precies), en de
    drempel waaronder er niets wordt ingehouden. Die drempel is geen coulance
-   maar het punt van de hele constructie: bij lage omzet hoort de bijdrage
-   beschermend te werken, niet mee te zuigen. */
+   maar het punt van de constructie: bij lage omzet hoort de bijdrage te
+   beschermen, niet mee te zuigen. */
 'use strict';
 
 const STANDEN = ['mens', 'na-termijn', 'automatisch'];
@@ -43,7 +43,7 @@ const RANG = { mens: 0, 'na-termijn': 1, automatisch: 2 };
 
 /* De grondslagen. Er is er geen "standaard juiste": ze meten iets anders, en
    welke er geldt is een besluit dat opgeschreven hoort te staan. */
-const GRONDSLAGEN = {
+const GRONDSLAGEN = { __proto__: null,
   'via-rtg': {
     label: 'Omzet via RTG',
     wat: 'Alleen wat via RTG is verkocht of gefactureerd. Het enige dat RTG zelf kan meten.',

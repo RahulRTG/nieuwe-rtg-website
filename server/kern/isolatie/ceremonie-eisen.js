@@ -22,7 +22,7 @@ const ordening = require('./ordening');
    wie een sessie had overgenomen tekende hem af met het woord "proef". Waar
    `uitgevoerd` false is, staat de REDEN erbij -- een aftekening zonder reden ziet
    er van buiten precies zo uit als een controle. */
-const STAPPEN = Object.freeze({
+const STAPPEN = Object.freeze({ __proto__: null,
   reden:        { wie: 'de aanvrager', wat: 'een concrete reden van minimaal 8 tekens', uitgevoerd: true },
   passkey:      { wie: 'server/webauthn', wat: 'een geslaagde WebAuthn-bevestiging, buiten deze module',
                   uitgevoerd: true },

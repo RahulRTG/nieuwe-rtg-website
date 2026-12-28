@@ -30,7 +30,7 @@ module.exports = (ctx) => {
      stond het kind ineens vousvoyerend naar zijn eigen talenten te kijken.
      Een label beschrijft het GEGEVEN; wie er aangesproken wordt, is een keuze
      van het scherm en niet van de kern. */
-  const STUKKEN = {
+  const STUKKEN = { __proto__: null,
     lijn: 'de levenslijn: welke fasen er spelen',
     talenten: 'talenten: waar iemand goed in is',
     interesses: 'interesses: waar iemand mee bezig is',

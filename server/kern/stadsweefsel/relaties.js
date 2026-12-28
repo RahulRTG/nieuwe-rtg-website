@@ -12,7 +12,7 @@
    Krijgt de gedeelde ctx van kern/stadsweefsel/index.js. */
 const { schoon } = require('../util');
 
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   voedt: { label: 'voedt (elektrisch)', uitval: true },
   'afvoer-naar': { label: 'voert af naar', uitval: true },
   stuurt: { label: 'stuurt aan', uitval: true },

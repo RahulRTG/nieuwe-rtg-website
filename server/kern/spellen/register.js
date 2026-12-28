@@ -93,7 +93,9 @@ module.exports = (spelCtx, mapOverride) => {
 
   bezig = true;
   try {
-  const SPEL = {}, INITS = {}, ZETTEN = {}, ZICHT = {}, STATISCH = {}, ARCADE = {}, DAG = {}, VARIANT = {}, ruw = {};
+  // zonder voorouder: een spel dat niemand registreerde is er niet, hoe het ook heet
+  const kaart = () => ({ __proto__: null });
+  const SPEL = kaart(), INITS = kaart(), ZETTEN = kaart(), ZICHT = kaart(), STATISCH = kaart(), ARCADE = kaart(), DAG = kaart(), VARIANT = kaart(), ruw = {};
   for (const naam of bestanden) {
     const mod = require(path.join(map, naam))(ctx);
     const s = mod && mod.spel;
@@ -132,7 +134,7 @@ module.exports = (spelCtx, mapOverride) => {
     ZICHT[s.sleutel] = bouwZicht(s.sleutel, keurZicht(naam, s));
     if (s.statisch) STATISCH[s.sleutel] = s.statisch;
   }
-  const SOORTEN = Object.fromEntries(Object.entries(SPEL).map(([k, v]) => [k, v.naam]));
+  const SOORTEN = Object.assign(kaart(), Object.fromEntries(Object.entries(SPEL).map(([k, v]) => [k, v.naam])));
   return { SPEL, SOORTEN, INITS, ZETTEN, ZICHT, STATISCH, ARCADE, DAG, VARIANT, ruw };
   } finally { bezig = false; }   // ook als de keuring terecht gooit
 };

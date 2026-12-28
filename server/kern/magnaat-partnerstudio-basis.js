@@ -7,7 +7,7 @@
 
 const klok = require('../lib/klok');
 const VERSIE = 2;
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   locatie: { veld: 'locaties', limiet: 30 },
   afdeling: { veld: 'afdelingen', limiet: 50 },
   rol: { veld: 'rollen', limiet: 100 },

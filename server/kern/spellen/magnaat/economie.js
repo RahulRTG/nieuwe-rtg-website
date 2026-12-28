@@ -153,7 +153,7 @@ module.exports = (ctx) => {
      stilstaat. */
   const SIM_ACTIES=require('./simulation-actions')({db,hospitality,leren:magnaatLeren,
     director:require('../../hospitality-universe/director'),human:require('../../hospitality-universe/human-reality')});
-  const ACTIES = Object.assign({}, basis.ACTIES, L.ACTIES, SIM_ACTIES);
+  const ACTIES = {__proto__:null,...basis.ACTIES,...L.ACTIES,...SIM_ACTIES};
   const VRIJE_ACTIES = basis.VRIJE_ACTIES.concat(L.VRIJE_ACTIES,Object.keys(SIM_ACTIES));
 
   function zet(potje, h, z) {

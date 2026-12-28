@@ -25,6 +25,7 @@
 'use strict';
 
 const { NIVEAUS } = require('../frictie');
+const { eigenVeld } = require('../util');
 
 const MAX_STEDEN = 100;
 
@@ -84,7 +85,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
 
     const st = staat();
     for (const id of (Array.isArray(o.sluit) ? o.sluit : [])) {
-      if (functies && functies.OP_ID && !functies.OP_ID[id]) continue;
+      if (functies && functies.OP_ID && !eigenVeld(functies.OP_ID, id)) continue;
       const cur = (st[id] = st[id] || {});
       cur.perPlaats = cur.perPlaats || {};
       cur.perPlaats[sleutel] = false;

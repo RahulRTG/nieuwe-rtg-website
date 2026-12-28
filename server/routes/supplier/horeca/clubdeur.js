@@ -24,7 +24,7 @@ module.exports = (kern) => {
     if (Array.isArray(req.body.namen)) clublaag.zetDoorZaak(req.supplier.code, req.body);
     const datum = schoon(req.body.datum, 10) || vandaag();
     const lijst = clublaag.vanDatum(req.supplier.code, datum);
-    const perPromoter = {};
+    const perPromoter = { __proto__: null };
     for (const g of lijst) {
       if (standVan(g) === 'aangevraagd') continue;   // een aanvraag is nog geen aanmelding
       const p = g.promoter || 'zonder promoter';

@@ -15,6 +15,7 @@
    bevestigd was alsnog bevestigen -- daar is geen definitieve stand om naar
    terug te gaan, en dat zou een betaling verzinnen. */
 'use strict';
+const { eigenVeld } = require('../util');
 const staten = require('./staten');
 
 /* De laatste definitieve RUSTstand voor de jongste overgang naar controle, of
@@ -36,7 +37,7 @@ module.exports = function controlelaag({ doos, save, nuIso, gebeurtenis, STATUS 
     const wie = String(door || '').trim(), waarom = String(reden || '').trim();
     if (!wie) return { status: 403, error: 'Een controle rondt een mens op naam af.' };
     if (waarom.length < 10) return { status: 400, error: 'Schrijf op wat u heeft nagekeken (minstens tien tekens).' };
-    const r = doos()[String(betalingId || '')];
+    const r = eigenVeld(doos(), String(betalingId || ''));
     if (!r) return { status: 404, error: 'Deze betaling bestaat niet.' };
     if (r.status !== STATUS.CONTROLE_NODIG) return { status: 409, error: 'Deze betaling staat niet op controle.' };
     const terugNaar = standVoorControle(r);

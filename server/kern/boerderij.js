@@ -42,7 +42,7 @@ const BTYPES = { __proto__: null,
 
 // Gewaskennis: groeidagen (zaai -> oogst), eenheid en opbrengst per hectare.
 // mnd = de maanden waarin je normaal zaait/plant (1-12), voor het seizoensadvies.
-const GEWASSEN = {
+const GEWASSEN = { __proto__: null,
   tarwe:      { label: 'Tarwe',      groeidagen: 240, eenheid: 'kg', perHa: 8000,  zaaiMnd: [10, 11] },
   gerst:      { label: 'Gerst',      groeidagen: 210, eenheid: 'kg', perHa: 7000,  zaaiMnd: [10, 3] },
   mais:       { label: 'Mais',       groeidagen: 150, eenheid: 'kg', perHa: 11000, zaaiMnd: [4, 5] },
@@ -64,7 +64,7 @@ const GEWASSEN = {
 };
 
 // Dierkennis: wat het dagelijks oplevert (eenheid) en hoeveel voer per dier per dag.
-const DIEREN = {
+const DIEREN = { __proto__: null,
   melkkoe: { label: 'Melkkoe', opbrengst: 'melk', eenheid: 'L', perDier: 28, voerKg: 22 },
   legkip:  { label: 'Legkip',  opbrengst: 'eieren', eenheid: 'st', perDier: 0.9, voerKg: 0.13 },
   varken:  { label: 'Varken',  opbrengst: 'vlees', eenheid: 'kg', perDier: 0, voerKg: 2.5 },

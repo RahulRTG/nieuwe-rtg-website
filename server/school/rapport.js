@@ -25,7 +25,7 @@ module.exports = (sctx) => {
 
   // per vak de cijfers en het gewogen gemiddelde van een leerling
   function perVak(k, sleutel) {
-    const uit = {};
+    const uit = { __proto__: null };   // een vak heet zoals de school het noemt
     for (const c of (k.cijfers || []).filter(x => x.leerling === sleutel)) {
       const vak = c.vak || 'algemeen';
       (uit[vak] || (uit[vak] = [])).push(c);

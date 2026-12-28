@@ -35,7 +35,7 @@ module.exports = (deps) => {
 
   const MIN_CENTEN = 1;
   const MAX_CENTEN = 100000000;      // tot 1 miljoen euro per boeking (bank, geen wallet)
-  const SOORTEN = { betaal: 'Betaalrekening', spaar: 'Spaarrekening', zakelijk: 'Zakelijke rekening' };
+  const SOORTEN = { __proto__: null, betaal: 'Betaalrekening', spaar: 'Spaarrekening', zakelijk: 'Zakelijke rekening' };
 
   function saldi() { if (!d().bankSaldi || typeof d().bankSaldi !== 'object') d().bankSaldi = {}; return d().bankSaldi; }
   function grootboek() { if (!Array.isArray(d().bankBoekingen)) d().bankBoekingen = []; return d().bankBoekingen; }

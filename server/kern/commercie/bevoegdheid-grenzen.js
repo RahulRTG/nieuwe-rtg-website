@@ -10,7 +10,7 @@
    hoe je twee waarden combineert zodat delegatie altijd versmalt. Voor een
    bedrag is dat het minimum; voor een vinkje "alleen eigen vestiging" is
    aanzetten juist een versmalling, dus daar is het een OF. */
-const GRENZEN = {
+const GRENZEN = { __proto__: null,
   maxCenten: { soort: 'getal', krimp: (a, b) => Math.min(a, b),
     uitleg: 'het hoogste bedrag per handeling' },
   maxPerDagCenten: { soort: 'getal', krimp: (a, b) => Math.min(a, b),

@@ -26,6 +26,7 @@
    toegerekende deel. Dat laatste is een schatting, en dat staat in het antwoord:
    een deur die dichtgaat op een vermoeden hoort dat te zeggen. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const MAX_CENTEN = 100000000;   // een miljoen euro: grens op het doel
 
@@ -38,7 +39,7 @@ module.exports = (ctx) => {
   const { save, nu, meter, overzicht } = ctx;
 
   const { kijk, bak } = require('../eigenvak')(ctx, 'grenzen');
-  const rij = (drager) => kijk()[String(drager || '')] || null;
+  const rij = (drager) => eigenVeld(kijk(), String(drager || '')) || null;
 
   const bedrag = (x) => {
     if (x == null || x === '') return null;

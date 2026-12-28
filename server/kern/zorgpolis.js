@@ -8,7 +8,7 @@
    van het lid en verdwijnt daar weer bij stopzetting.
    Opslag per verzekeraar in de zorgpolis-collectie onder [code]. */
 
-const PAKKETTEN = { basis: 129, plus: 159, top: 189 };
+const PAKKETTEN = { __proto__: null, basis: 129, plus: 159, top: 189 };
 const MAX_LIJST = 300;
 
 function maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam, walletVoeg, walletWegBron }) {

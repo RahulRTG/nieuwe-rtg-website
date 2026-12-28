@@ -2,6 +2,7 @@
    alles erop en eraan (prijs, kortingen, borg, huisregels, keyless,
    annuleringsbeleid), beheert de kalender met blokkades, nodigt co-hosts
    uit en krijgt gratis AI-prijsadvies. Krijgt de gedeelde ctx. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { save, crypto, schoon, huizen, boekingen, TYPES, VOORZIENINGEN, ANNULERING,
     geldigeDatum, raakt, nu, landVind, ratingVan, superhost, magBeheren } = ctx;
@@ -19,7 +20,7 @@ module.exports = (ctx) => {
     const al = sleutel && Object.values(huizen()).find(h => h.host === codenaam && h.idem === sleutel);
     if (al) return al.titel === schoon(data.titel, 80) ? { ok: true, huis: metStats(al), herhaald: true }
       : { status: 409, error: 'Deze herhaalsleutel hoort bij een ander huis.' };
-    const bestaand = id ? huizen()[id] : null;
+    const bestaand = id ? eigenVeld(huizen(), id) : null;
     if (id && !bestaand) return { status: 404, error: 'Dit huis bestaat niet.' };
     if (bestaand && !magBeheren(bestaand, codenaam)) return { status: 403, error: 'Alleen de host (of een co-host) beheert dit huis.' };
     /* Een lid verhuurt zijn eigen huis (of een paar); een zaak draait een
@@ -66,7 +67,7 @@ module.exports = (ctx) => {
 
   // kalenderblokkades: de host houdt datums vrij voor zichzelf (of onderhoud)
   function blokkeer(codenaam, id, van, tot, weg) {
-    const h = huizen()[id];
+    const h = eigenVeld(huizen(), id);
     if (!h || !magBeheren(h, codenaam)) return { status: 404, error: 'Dit huis beheert u niet.' };
     if (weg) { h.blokkades = (h.blokkades || []).filter(b => !(b.van === van && b.tot === tot)); save(); return { ok: true, blokkades: h.blokkades }; }
     if (!geldigeDatum(van) || !geldigeDatum(tot) || van >= tot) return { status: 400, error: 'Kies een geldige periode (van voor tot).' };
@@ -79,7 +80,7 @@ module.exports = (ctx) => {
 
   // co-hosts: iemand anders mag meebeheren (premium, gratis)
   function coHostZet(codenaam, id, wie, weg) {
-    const h = huizen()[id];
+    const h = eigenVeld(huizen(), id);
     if (!h || h.host !== codenaam) return { status: 403, error: 'Alleen de hoofdhost beheert de co-hosts.' };
     const c = schoon(wie, 40);
     if (!c) return { status: 400, error: 'Wie wordt de co-host (codenaam)?' };
@@ -93,7 +94,7 @@ module.exports = (ctx) => {
      plaats, anders zelfde type) en de eigen bezetting van de komende 30
      dagen, en zegt eerlijk waarom. Adviseert; de host beslist. */
   function slimmePrijs(codenaam, id) {
-    const h = huizen()[id];
+    const h = eigenVeld(huizen(), id);
     if (!h || !magBeheren(h, codenaam)) return { status: 404, error: 'Dit huis beheert u niet.' };
     const rest = Object.values(huizen()).filter(x => x.id !== id && x.live);
     let verg = rest.filter(x => x.plaats.toLowerCase() === h.plaats.toLowerCase());

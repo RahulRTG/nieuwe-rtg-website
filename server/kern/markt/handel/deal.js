@@ -3,6 +3,7 @@
    chatlaag via de context. Krijgt de gedeelde context een keer bij het
    opstarten vanuit kern/markt/handel.js. */
 const S = require('./samenkomst');
+const { eigenVeld } = require('../../util');
 const tijdzone = require('../../tijdzone');
 const { SAMEN_METER, SAMEN_VERS_MS } = require('../regels');
 module.exports = (ctx) => {
@@ -13,7 +14,7 @@ module.exports = (ctx) => {
      de overhandiging hun locatie; zijn die dichtbij en vers, dan komt er een
      factuur en kan de koper via zijn account betalen (Apple Pay). Zo is er geen
      vooruitbetaling op afstand mogelijk. */
-  function chatMet(cid) { return store().chats[cid] || null; }
+  function chatMet(cid) { return eigenVeld(store().chats, cid) || null; }
   function isDeelnemer(chat, partij) { return pk(partij) === pk(chat.koper) || pk(partij) === pk(chat.verkoper); }
   function rolIn(chat, partij) { return pk(partij) === pk(chat.verkoper) ? 'verkoper' : 'koper'; }
 

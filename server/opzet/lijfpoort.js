@@ -53,6 +53,9 @@ module.exports = function lijfpoort(deps) {
 
   app.use(express.json({ limit: '8mb' }));
   app.use((req, res, next) => {
+    /* Kwam er geen leesbaar lijf (geen, of een ander soort), dan is het leeg en niet
+       afwezig: elke route leest req.body.<veld>, en antwoordt dan met haar eigen zin. */
+    if (req.body === undefined) req.body = {};
     if (req.body && typeof req.body === 'object' && teDiep(req.body))
       return res.status(400).json({ error: 'Ongeldige invoer: te diep genest.' });
     next();

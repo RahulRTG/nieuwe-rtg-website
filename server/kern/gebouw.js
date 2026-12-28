@@ -9,7 +9,7 @@
 
 const ZAAL_VOORZ = ['scherm', 'video', 'whiteboard', 'catering'];
 const MELDING_SOORTEN = ['schoonmaak', 'onderhoud', 'catering'];
-const JETSET_SOORTEN = {
+const JETSET_SOORTEN = { __proto__: null,
   concierge: 'Concierge-verzoek', chauffeur: 'Chauffeur met wagen',
   'jet-transfer': 'Jet-transfer via RTG Aviation', lounge: 'Executive lounge'
 };

@@ -2,6 +2,7 @@
    bewust in dezelfde luchthaven-collectietransactie: een tweede server kan
    tussen controleren en gebruiken niets veranderen. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 module.exports = ({ t, metLuchthaven, nu, vluchtReden, passPubliek }) => {
   const ongeldigeCode = () => ({ ok: true, geldig: false,
@@ -36,7 +37,7 @@ module.exports = ({ t, metLuchthaven, nu, vluchtReden, passPubliek }) => {
 
   function loungeIn({ actor, loungeId, code, lounges }) {
     return metLuchthaven(l => {
-      const lounge = lounges[String(loungeId || '')];
+      const lounge = eigenVeld(lounges, String(loungeId || ''));
       if (!lounge) return { status: 400, error: 'Kies een lounge (salon of royal).' };
       const gevonden = t.vindOpCode(l, code), rij = gevonden && gevonden.huidig;
       if (!rij) return { status: 409, error: 'Geen geldige boarding pass.' };

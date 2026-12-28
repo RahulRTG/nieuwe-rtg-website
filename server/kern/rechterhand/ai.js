@@ -8,7 +8,7 @@ const { isAiVrij, reden, werkkaart } = require('../../lib/ai-vrij');
 
 module.exports = ({ api, anthropic, schoon }) => {
   const euro = c => '€ ' + Math.round(Number(c) || 0).toLocaleString('nl-NL');
-  const ROLLEN = {
+  const ROLLEN = { __proto__: null,
     reisboek: 'u bent de reisadviseur van dit Lifestyle Pass-lid. Denk mee over de reis, de route en de reisdocumenten. Wijs actief op documenten die verlopen.',
     cellier: 'u bent de sommelier van dit lid. Adviseer welke fles nu op dronk is, wat u zou schenken of laten liggen, en welke wijn bij welk gerecht past.',
     table: 'u bent de maître voor dit lid. Denk mee over het menu, de gangen, de wijnbegeleiding en een prettige tafelschikking, met oog voor de dieetwensen van de gasten.',

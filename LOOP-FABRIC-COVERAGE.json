@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5759,
-    "mutationContracts": 5630,
+    "routes": 5795,
+    "mutationContracts": 5666,
     "screens": 330
   },
   "classifications": [
@@ -4867,6 +4867,7 @@
       "server/school/machtiging.js",
       "server/school/omroep.js",
       "server/school/rapport-tekst.js",
+      "server/school/toets.js",
       "server/school/verlof.js",
       "server/scim/groepen.js",
       "server/scim/sleutels.js",
@@ -4885,8 +4886,7 @@
       "server/translate/woordenboek/nl2en-delen/deel2.js",
       "server/verificatie-bewaartermijn.js",
       "server/verificatie-wiswerk.js",
-      "server/webpush.js",
-      "server/school/toets.js"
+      "server/webpush.js"
     ],
     "feedbackComplaintCandidates": [
       "server/betaal/connect/melding.js",
@@ -5082,9 +5082,9 @@
       "server/routes/supplier/kassa/cadeaukaart.js",
       "server/routes/supplier/retail.js",
       "server/routes/webbrowser.js",
+      "server/school.js",
       "server/school/aanwezigheid.js",
-      "server/school/verbonden.js",
-      "server/school.js"
+      "server/school/verbonden.js"
     ],
     "deliveryRecoveryCandidates": [
       "server/accounts/achtergrond.js",
@@ -7968,6 +7968,7 @@
       "server/opzet/kernlaag1b.js",
       "server/opzet/kernlaag2b.js",
       "server/opzet/kernlaag3.js",
+      "server/opzet/kernlaag3b.js",
       "server/opzet/kernlaag3c.js",
       "server/opzet/kernlaag4.js",
       "server/opzet/kernlaag4b.js",
@@ -8112,6 +8113,7 @@
       "server/routes/ledenbalie.js",
       "server/routes/ledenregister.js",
       "server/routes/leerhuis.js",
+      "server/routes/leerstof.js",
       "server/routes/leren-huis.js",
       "server/routes/leren.js",
       "server/routes/levenband.js",
@@ -8417,9 +8419,7 @@
       "server/web/bestanden.js",
       "server/web/routeindex.js",
       "server/web/routing.js",
-      "server/webauthn/index.js",
-      "server/opzet/kernlaag3b.js",
-      "server/routes/leerstof.js"
+      "server/webauthn/index.js"
     ]
   },
   "domains": [
@@ -17772,10 +17772,10 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 703,
-        "mutationRoutes": 683,
-        "declaredMutationSemantics": 416,
-        "sourceFileCount": 116,
+        "routeCount": 704,
+        "mutationRoutes": 684,
+        "declaredMutationSemantics": 417,
+        "sourceFileCount": 117,
         "kernelDependencyCount": 196,
         "screenCount": 21,
         "sourceFiles": [
@@ -17796,7 +17796,7 @@
           "server/routes/kantoren/bank-bevoegd.js",
           "server/routes/kantoren/bank-incasso-dossier.js"
         ],
-        "sourceFilesOmitted": 100,
+        "sourceFilesOmitted": 101,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1310,
-  "verschillendeNamen": 790,
-  "namenInMeerDomeinen": 142,
-  "woordenMetMeerBetekenissen": 123,
-  "betekenissenTotaal": 471,
+  "catalogi": 1324,
+  "verschillendeNamen": 798,
+  "namenInMeerDomeinen": 145,
+  "woordenMetMeerBetekenissen": 126,
+  "betekenissenTotaal": 480,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 50,
   "dubbelingen": 38,
@@ -289,7 +289,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 49,
+      "betekenissenVanDitWoord": 50,
       "waar": [
         "server/kern/avond/plan.js",
         "server/kern/invoer.js"
@@ -547,7 +547,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 49,
+      "betekenissenVanDitWoord": 50,
       "waar": [
         "server/kern/bank/index.js",
         "server/kern/koppel.js"
@@ -3447,6 +3447,74 @@
       ]
     },
     {
+      "naam": "GRONDEN",
+      "domeinen": 5,
+      "betekenissen": 5,
+      "hoogsteOverlap": 0,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/kern/commerce/retourlijst.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "bedenktijd",
+            "niet-zoals-beschreven",
+            "defect",
+            "beschadigd-aangekomen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/factuurcorrectie-gronden.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "onterecht",
+            "dubbel",
+            "bedrag-te-hoog",
+            "niet-geleverd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/horeca/correctielijst.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "verkeerd-bereid",
+            "niet-gebracht",
+            "teruggestuurd",
+            "vergissing"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/identiteit/doelen.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "overeenkomst",
+            "wettelijk",
+            "bescherming",
+            "toestemming"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/lesroute.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "open-licentie",
+            "licentie",
+            "eigen-werk"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "HANDELINGEN",
       "domeinen": 5,
       "betekenissen": 5,
@@ -3509,6 +3577,73 @@
             "werkorder-uit-zaak",
             "bericht-sturen",
             "meting-vragen"
+          ]
+        }
+      ]
+    },
+    {
+      "naam": "NAAM",
+      "domeinen": 5,
+      "betekenissen": 5,
+      "hoogsteOverlap": 0,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/kern/leren/schrijven.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "vrouw",
+            "man",
+            "nonbinair"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/marketing/ochtend.js"
+          ],
+          "leden": 15,
+          "voorbeeld": [
+            "salon",
+            "website",
+            "rtmail",
+            "extern"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/reisoverzicht.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "aangevraagd",
+            "tegenvoorstel",
+            "wacht-op-betaling",
+            "geweigerd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/school/invoer-xml.js"
+          ],
+          "leden": 37,
+          "voorbeeld": [
+            "amp",
+            "quot",
+            "apos",
+            "nbsp"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/sso/saml/antwoord.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "urn",
+            "http",
+            "name"
           ]
         }
       ]
@@ -3819,132 +3954,7 @@
           ]
         }
       ]
-    },
-    {
-      "naam": "DISCIPLINES",
-      "domeinen": 4,
-      "betekenissen": 4,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/kern/architect/bank.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "villa",
-            "penthouse",
-            "landgoed",
-            "chalet"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/atelier/bank.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "kleding",
-            "tassen",
-            "horloges",
-            "schoenen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/hardwarelab/bank.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "apparaat",
-            "wearable",
-            "scherm",
-            "sensor"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/studio/bank.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "automotive",
-            "jacht",
-            "vliegtuig",
-            "helikopter"
-          ]
-        }
-      ]
-    },
-    {
-      "naam": "GRONDEN",
-      "domeinen": 5,
-      "betekenissen": 5,
-      "hoogsteOverlap": 0,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/kern/commerce/retourlijst.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "bedenktijd",
-            "niet-zoals-beschreven",
-            "defect",
-            "beschadigd-aangekomen"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/factuurcorrectie-gronden.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "onterecht",
-            "dubbel",
-            "bedrag-te-hoog",
-            "niet-geleverd"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/horeca/correctielijst.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "verkeerd-bereid",
-            "niet-gebracht",
-            "teruggestuurd",
-            "vergissing"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/identiteit/doelen.js"
-          ],
-          "leden": 4,
-          "voorbeeld": [
-            "overeenkomst",
-            "wettelijk",
-            "bescherming",
-            "toestemming"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/lesroute.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "open-licentie",
-            "licentie",
-            "eigen-werk"
-          ]
-        }
-      ]
     }
   ],
-  "bestanden": 5568
+  "bestanden": 5611
 }

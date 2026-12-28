@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-27T14:04:29.751Z",
-    "commit": "661f1ad9d5",
+    "op": "2026-12-28T11:57:24.948Z",
+    "commit": "0eb7af4a",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v22.24.0"
   },
@@ -19270,6 +19270,13 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "rekenaanpak.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "rekening.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21478,11 +21485,32 @@
       "gezakt": 9,
       "scherp": "gezakt"
     },
+    "schoolleerplan.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoollesruimte.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 17,
+      "scherp": "gezakt"
+    },
     "schoolniveau.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "schoolofficieel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "schoolpeiling.test.js": {

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T10:02:08.566Z",
-  "commit": "af21b793",
+  "op": "2026-12-28T10:27:09.892Z",
+  "commit": "8dfd0e39",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -3250,7 +3250,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/cijfer",
-   "bestand": "server/school/toets.js:131",
+   "bestand": "server/school/toets.js:100",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -3262,31 +3262,31 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/lijst",
-   "bestand": "server/school/toets.js:85",
+   "bestand": "server/school/toets.js:54",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/maak",
-   "bestand": "server/school/toets.js:63",
+   "bestand": "server/school/toets.js:32",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/mo",
-   "bestand": "server/school/toets.js:109",
+   "bestand": "server/school/toets.js:78",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/mo-invoer",
-   "bestand": "server/school/toets.js:119",
+   "bestand": "server/school/toets.js:88",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/sluit",
-   "bestand": "server/school/toets.js:100",
+   "bestand": "server/school/toets.js:69",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

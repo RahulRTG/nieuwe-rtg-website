@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 107,
-    "important": 7402
+    "schermenMetStijlblok": 105,
+    "important": 7396
   },
   "uitzonderingen": [],
   "bladen": {
@@ -1182,12 +1182,6 @@
       "important": 0,
       "hex": 3
     },
-    "public/apps/merken.html": {
-      "blokken": 2,
-      "bytes": 2784,
-      "important": 0,
-      "hex": 7
-    },
     "public/apps/mijn-relaties.html": {
       "blokken": 1,
       "bytes": 6288,
@@ -1235,12 +1229,6 @@
       "bytes": 5096,
       "important": 0,
       "hex": 7
-    },
-    "public/apps/partner-worden.html": {
-      "blokken": 2,
-      "bytes": 4963,
-      "important": 6,
-      "hex": 11
     },
     "public/apps/pay.html": {
       "blokken": 2,

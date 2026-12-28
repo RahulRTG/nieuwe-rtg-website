@@ -2126,3 +2126,33 @@ Build en de volledige repositorycontrole (78 regels) zijn geslaagd:
 `.review/hulp-build.log` en `.review/hulp-check-final.log`. De DS-controle
 bevestigt 208 gemigreerde schermen zonder schendingen. De 912 verlopen
 APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.
+
+
+### Zakelijke aanvraag en merkbeheer — 28 december 2026
+
+`partner-worden.html` en `merken.html` gebruiken de centrale DS-root en
+`zakelijk-schermen.css`. De losse stijllagen zijn vervangen door gedeelde
+kleuren, typografie, dunne scheidingen en responsive formulieren.
+Edge bereidt de partneraanvraag voor en opent aanvragen, beoordeling en
+merkbeheer. Versturen en uitrollen blijven expliciete bronhandelingen;
+annuleren van de uitrolbevestiging veroorzaakt geen mutatie.
+
+De partneruitleg sluit nu aan op de bestaande zakelijke-paseis. Bestaande
+controllers en serverautorisatie blijven leidend. Bij verbindingsverlies
+blijft de invoer behouden en wordt de uitkomst als onbevestigd gemeld.
+
+Bewijs: 38 domeintests en 1 echte browserproef geslaagd, zonder skips.
+De browser controleert voorbereiding zonder mutatie, aanvragen en
+merk/vestigingskoppelingen na heropenen, uitrol annuleren, gasttoegang,
+verbindingsverlies, drie thema's, 390/820/1440 pixels, RTL en 200% tekst.
+De bewust afgebroken aanvraag is vóór verzending gestopt; dit bewijst geen
+algemene idempotentie bij een verloren antwoord na opslag.
+Logs: `.review/zakelijk-domein.log`, `.review/zakelijk-browser-final.log`;
+beelden: `.review/zakelijk-beelden/`.
+
+Build, repositorycontrole (78 regels) en DS-controle zijn geslaagd.
+Stand: **210/332 HTML-schermen**, 122 resterend. Logs:
+`.review/zakelijk-build.log`, `.review/zakelijk-check.log` en
+`.review/zakelijk-ds-final.log`. De 912 verlopen APPWERKT-bewijzen blijven
+open. Deze batch kwalificeert EAP of Trust Anchor niet opnieuw en is geen
+productiepublicatie.

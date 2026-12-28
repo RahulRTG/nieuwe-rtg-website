@@ -179,7 +179,8 @@
     "kantoorwerk",
     "redactiewerk",
     "persoonlijk-inzicht",
-    "hulpruimte"
+    "hulpruimte",
+    "zakelijk-schermen"
   ],
   "themabaar": [
     "--ds-grond",
@@ -483,6 +484,8 @@
     "public/apps/mijn-gegevens.html": "test/persoonlijk-inzicht-ds.e2e.js",
     "public/apps/mijn-sessies.html": "test/persoonlijk-inzicht-ds.e2e.js",
     "public/apps/foundation/onveilig.html": "test/hulpruimte-ds.e2e.js",
-    "public/apps/foundation/wegwijzer.html": "test/hulpruimte-ds.e2e.js"
+    "public/apps/foundation/wegwijzer.html": "test/hulpruimte-ds.e2e.js",
+    "public/apps/merken.html": "test/zakelijk-schermen-ds.e2e.js",
+    "public/apps/partner-worden.html": "test/zakelijk-schermen-ds.e2e.js"
   }
 }

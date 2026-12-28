@@ -144,7 +144,8 @@
     "winkel",
     "loonstrook",
     "passkeys",
-    "bescherming"
+    "bescherming",
+    "scanner"
   ],
   "themabaar": [
     "--ds-grond",
@@ -361,6 +362,7 @@
     "public/apps/zaakkosten.html": "test/kostenklant.e2e.js",
     "public/apps/loonstrook.html": "test/loonstrook-portaal.test.js",
     "public/apps/passkeys.html": "test/passkeys-weg.e2e.js",
-    "public/apps/mijn-isolatie.html": "test/mijn-isolatie.e2e.js"
+    "public/apps/mijn-isolatie.html": "test/mijn-isolatie.e2e.js",
+    "public/apps/scanner.html": "test/scanner.e2e.js"
   }
 }

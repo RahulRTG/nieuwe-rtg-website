@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-121 productpagina's voldoen aan de volledige migratiecontrole; 209 nog niet.
+122 productpagina's voldoen aan de volledige migratiecontrole; 208 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -851,3 +851,32 @@ volledig gemigreerde productpagina's zonder schendingen. De overige 209
 productpagina's, verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
 
 De definitieve repositorycontrole slaagt. Er is niets naar productie uitgerold.
+
+
+### Scanner: centrale vormgeving en documentacties in Edge
+
+Scanner gebruikt de centrale DS-root zonder oude stijlbladen of eigen
+stijlblokken. Camera, foto-keuze, paginastrook en bewaren staan in één geldig
+hoofdscherm. Edge biedt de bestaande camera-, verwijder- en bewaaracties aan;
+de cameralabels volgen de actuele toestand. De cameraweergave wordt met het
+hidden-attribuut geopend en gesloten, en sluiten stopt de mediatracks.
+
+Een uploadantwoord zonder JSON of met een foutstatus wordt niet meer als
+succes gepresenteerd. Bij de geteste storing blijven de lokale pagina's staan
+en vraagt het scherm eerst de kluis te controleren. Dit is geen algemene
+kwalificatie van idempotentie of herstel bij gedeeltelijke foto-uploads.
+
+Vijf gerichte tests slagen zonder overslagen: twee browserketens en drie
+PDF-tests. De browserketens toetsen virtuele camera-opname, stoppen, kiezen en
+verwijderen via Edge, een onbevestigde upload, echte PDF-opslag in de map Scans,
+heropenen en een gecontroleerde storing tijdens het opzoeken van de kluismap.
+Die laatste proef houdt de mislukte lezing vast tot de eerste bewaaractie,
+zodat een oude foutmelding niet voor een nieuwe mislukking kan doorgaan.
+Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve
+DS-laadketen zijn gecontroleerd. Mobiel en desktop zijn visueel beoordeeld.
+Fysieke camera's zijn hiermee niet gekwalificeerd.
+
+De inventaris telt nu 122 volledig gemigreerde productpagina's; 208 blijven
+open. Ook verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+
+De definitieve repositorycontrole slaagt. Deze wijziging is niet naar productie uitgerold.

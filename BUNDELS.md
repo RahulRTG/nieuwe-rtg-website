@@ -541,7 +541,7 @@ omlaag.
 
 ## `apps/schoolpartner/app.js`
 
-`public/apps/schoolpartner/app/` -- 3 delen, 298 regels in de delen
+`public/apps/schoolpartner/app/` -- 3 delen, 303 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -578,7 +578,7 @@ omlaag.
 
 ## `apps/schoolpartner/hr.js`
 
-`public/apps/schoolpartner/hr/` -- 2 delen, 195 regels in de delen
+`public/apps/schoolpartner/hr/` -- 2 delen, 200 regels in de delen
 
 | deel | onderwerp |
 |---|---|

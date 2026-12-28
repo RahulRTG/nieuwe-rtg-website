@@ -4,6 +4,8 @@
    Kinderen bellen hier bewust NIET: er is en blijft geen privekanaal
    leraar-kind. De spraak loopt peer-to-peer (WebRTC); de server geeft
    alleen de belsignalen door, via een SSE-kanaal per klas. */
+const { geeftKlas } = require('./waarneming');
+
 module.exports = (sctx) => {
   const { router, G, eigenVeld, K, S, schoon, gezinSessie, profielVan } = sctx;
 
@@ -24,9 +26,7 @@ module.exports = (sctx) => {
     const sch = k.schoolCode ? S()[k.schoolCode] : null;
     if (sch && sch.token === tok) return { wie: 'leraar', naam: 'de directie' };
     const p = sch && Object.values(sch.personeel || {}).find(x => x.token === tok);
-    if (p && p.status === 'actief' && (p.id === k.leraarId
-      || (k.leraren || []).some(x => x.id === p.id)
-      || (k.waarnemer && k.waarnemer.id === p.id))) return { wie: 'leraar', naam: p.naam };
+    if (p && p.status === 'actief' && geeftKlas(k, p)) return { wie: 'leraar', naam: p.naam };
     return null;
   }
   function ouderQ(q, k) {

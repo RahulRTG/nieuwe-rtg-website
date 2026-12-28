@@ -166,6 +166,17 @@ test('elk school-endpoint heeft een scherm, of staat in het register van opensta
   assert.equal(Number(paar[2]), server.size, 'SCHOOL.md loopt achter: er zijn ' + server.size + ' school-endpoints');
 });
 
+/* Een vervanging stopt vanzelf. Wie haar inzet hoort dus te kiezen hoe lang, uit termijnen die de
+   server ook echt aanhoudt: een langere zou stil worden afgekapt. */
+test('personeelszaken kiest hoe lang iemand invalt, binnen wat de server aanhoudt', () => {
+  const { WAARNEEM_DAGEN, MAX_DAGEN } = require('../server/school/waarneming');
+  const hr = codeVan(lees('apps', 'schoolpartner', 'hr.js'));
+  const termijnen = [...hr.matchAll(/\[(\d+), '\d+ (?:dag|dagen|week|weken)'\]/g)].map(m => Number(m[1]));
+  assert.ok(termijnen.length >= 3 && termijnen.includes(WAARNEEM_DAGEN), JSON.stringify(termijnen));
+  assert.equal(Math.max(...termijnen), MAX_DAGEN);
+  assert.match(hr, /personeelId: b\.dataset\.verv, dagen: Number\(q\('hrDagen'\)\.value\)/, 'de keuze gaat mee');
+});
+
 test('de vier schermen van deze ronde bestaan en spreken de juiste endpoints aan', () => {
   const presentie = lees('apps', 'schoolpartner', 'presentie.js');
   const rapport = lees('apps', 'schoolpartner', 'rapport.js');

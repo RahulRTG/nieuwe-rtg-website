@@ -20,6 +20,8 @@
    4. WAT WE NIET METEN, VERZINNEN WE NIET. Tevredenheid staat in elk
       enterprise-pakket op het dashboard; RTG School meet het nergens, dus komt
       er `null` terug met de reden erbij in plaats van een mooi cijfer. */
+const { waarnemerVan, zonderDocent } = require('./waarneming');
+
 module.exports = (sctx) => {
   const { router, K, poort, leerlingLijst, presentieLijst, gemiddelde, peilingBeeld } = sctx;
 
@@ -53,6 +55,9 @@ module.exports = (sctx) => {
           + Math.round(nu.deel * 100) + '% van ' + nu.lessen + ' geregistreerde lesplaatsen, tegen ' + Math.round(eerder.deel * 100) + '% in de drie maanden ervoor).',
         meting: { nu: nu.deel, eerder: eerder.deel, lessen: nu.lessen } });
     }
+    for (const z of zonderDocent(klassenVan(sch), sch.hr)) uit.push({ soort: 'vervanging', klas: z.klas, klasCode: z.klasCode,
+      tekst: z.loopt ? 'De vervanging van klas ' + z.klas + ' loopt tot ' + z.tot + '; daarna heeft de klas geen docent. Verlengen kan bij Personeelszaken.'
+        : 'Klas ' + z.klas + ' heeft nu geen docent' + (z.tot ? ': de vervanging liep tot ' + z.tot : '') + '. Een vervanger zet u in bij Personeelszaken.' });
     const openVerlof = (sch.verlof || []).filter(v => v.status === 'ingediend').length;
     if (openVerlof) uit.push({ soort: 'verlof', tekst: openVerlof + ' verlofaanvraag(en) wachten op een besluit.' });
     for (const b of Object.values(sch.budgetten || {})) if (b.besteed > b.centen)
@@ -93,7 +98,7 @@ module.exports = (sctx) => {
       aanwezigheid: { periode: '30 dagen', geregistreerd: maand.lessen, gemist: maand.gemist,
         aanwezigheidsdeel: maand.lessen ? Math.round((1 - maand.deel) * 1000) / 1000 : null },
       klassen: perKlas,
-      docenten: { actief: personeel.length, vandaagUit: uit, vervangingenLopend: klassen.filter(k => k.waarnemer).length },
+      docenten: { actief: personeel.length, vandaagUit: uit, vervangingenLopend: klassen.filter(waarnemerVan).length },
       lesmateriaal: { huiswerkGegeven: klassen.reduce((n, k) => n + (k.huiswerk || []).length, 0),
         toetsenGemaakt: klassen.reduce((n, k) => n + (k.toetsen || []).length, 0) },
       financieel: sctx.mag(g.p, 'financieel.lees') || g.directie

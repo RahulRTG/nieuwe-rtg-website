@@ -60,7 +60,7 @@
     var code = $('#overneemCode').value.trim().toUpperCase();
     if (!code) return meld('Welke klas neemt u waar? Vul de klascode in.');
     api('/school/klas/overname', { schoolCode: S.code, personeelToken: S.token, klasCode: code })
-      .then(function (r) { meld(r.body.error || ('U staat als waarnemer op ' + code + '.')); });
+      .then(function (r) { meld(r.body.error || ('U staat als waarnemer op ' + code + '. ' + r.body.uitleg)); });
   });
   $('#teamErbij').addEventListener('click', function () {
     kl('/school/klas/leraar-koppel', { personeelId: $('#teamId').value.trim() })

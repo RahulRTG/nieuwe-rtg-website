@@ -28,6 +28,7 @@
    is dit bestand niet te beproeven op schrikkeldag, zomertijd of een verlopen
    termijn. Zie server/lib/klok.js. */
 const { datum } = require('../lib/klok');
+const { waarnemerVan, geeftKlas } = require('./waarneming');
 const { DOELEN } = require('../kern/leerstof');
 
 const MAX_DOELEN = 6;
@@ -86,7 +87,7 @@ module.exports = (sctx) => {
     const eerder = lessenVan(sch).filter(x => (x.werkte || x.liepVast) && (x.doelen || []).some(d => doelen.includes(d)))
       .slice(0, 3).map(x => ({ datum: x.datum, klas: x.klas, door: x.door, werkte: x.werkte, liepVast: x.liepVast }));
 
-    const gezet = (presentieLijst && sch ? presentieLijst(sch) : [])
+    const w = waarnemerVan(k), gezet = (presentieLijst && sch ? presentieLijst(sch) : [])
       .some(p => p.klasCode === k.code && p.datum === vandaag);
 
     res.json({ ok: true,
@@ -95,7 +96,7 @@ module.exports = (sctx) => {
       namen: (k.leerlingen || []).map(l => l.naam).slice(0, 200),
       vandaag: { presentieGezet: gezet, onlineLes: (k.onlineLes && k.onlineLes.aan) ? k.onlineLes.kamercode : null },
       materiaal, eerder,
-      waarnemer: k.waarnemer ? { naam: k.waarnemer.naam, tot: k.waarnemer.tot || null } : null,
+      waarnemer: w ? { naam: w.naam, tot: w.tot || null } : null,
       /* Zeg zelf wat er NIET in staat. Een vervanger die denkt dat hij alles
          ziet, gaat ervan uit dat er niets speelt -- en dat is precies het
          moment waarop een kind tussen wal en schip valt. */
@@ -107,8 +108,7 @@ module.exports = (sctx) => {
   router.post('/school/personeel/start', (req, res) => {
     const auth = personeelVan(req, res); if (!auth) return;
     const { sch, p } = auth;
-    const mijn = Object.values(K()).filter(k => k.schoolCode === sch.code &&
-      (k.leraarId === p.id || (k.leraren || []).some(x => x.id === p.id) || (k.waarnemer && k.waarnemer.id === p.id)));
+    const mijn = Object.values(K()).filter(k => k.schoolCode === sch.code && geeftKlas(k, p));
     const vandaag = dag();
     const zonderPresentie = mijn.filter(k => (k.leerlingen || []).length &&
       !(presentieLijst && sch ? presentieLijst(sch) : []).some(x => x.klasCode === k.code && x.datum === vandaag));

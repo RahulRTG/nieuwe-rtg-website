@@ -20,7 +20,7 @@ const { duiding, andersUitgelegd } = require('../kern/leerstof-denkfout');
 const { tel } = require('./denkfout');
 
 const MAX_LERAREN = 3;
-const { totWanneer } = require('./waarneming');
+const { totWanneer, waarnemerVan } = require('./waarneming');
 const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
 
 module.exports = (sctx) => {
@@ -35,7 +35,7 @@ module.exports = (sctx) => {
   /* ---------- het lerarenteam: max drie vast, samen de klas ---------- */
   router.post('/school/klas/team', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
-    res.json({ ok: true, leraren: lerarenVan(k), max: MAX_LERAREN, waarnemer: k.waarnemer || null });
+    res.json({ ok: true, leraren: lerarenVan(k), max: MAX_LERAREN, waarnemer: waarnemerVan(k) });
   });
 
   router.post('/school/klas/leraar-koppel', (req, res) => {
@@ -92,7 +92,7 @@ module.exports = (sctx) => {
   router.post('/school/les/start', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     if (!k.onlineLes || !k.onlineLes.aan) {
-      k.onlineLes = { aan: true, kamercode: 'LES-' + rid(3).toUpperCase(), leraar: (k.waarnemer && k.waarnemer.naam) || (lerarenVan(k)[0] || {}).naam || k.leraar, at: nu() };
+      k.onlineLes = { aan: true, kamercode: 'LES-' + rid(3).toUpperCase(), leraar: (waarnemerVan(k) || lerarenVan(k)[0] || {}).naam || k.leraar, at: nu() };
       save();
     }
     res.json({ ok: true, onlineLes: k.onlineLes });

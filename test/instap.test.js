@@ -15,9 +15,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, stopNet } = require('./helper');
 const { HUISREGELS, stappenVan } = require('../server/school/instap');
-const { loopt, totWanneer, MAX_DAGEN } = require('../server/school/waarneming');
+const { loopt, totWanneer, zonderDocent, MAX_DAGEN } = require('../server/school/waarneming');
 
 let srv, base, sch, leraar, inval, klas, gezin, kind, kindToken;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-instap-'));
@@ -170,4 +170,66 @@ test('over alle standen zijn het er nooit meer dan vijf', () => {
   assert.ok(later.length < net.length + 1);
   assert.equal(net.filter(s => /goedkeuring/i.test(s.wat)).length, 1);
   assert.equal(later.filter(s => /goedkeuring/i.test(s.wat)).length, 0);
+});
+
+/* Een invaller die weg is, is overal weg. De poort van de klas keek naar de einddatum; het belkanaal
+   met de gezinnen, de belgegevens, zijn beginscherm en zijn werkdruk deden dat niet, en het dashboard
+   telde hem door. De tijd loopt hier echt: de server start opnieuw met de klok vooruit. */
+test('na de einddatum staat een invaller overal buiten, en de school weet dat de klas niemand heeft', async () => {
+  const beheer = { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken };
+  const later = async dagen => { await stopNet(srv.child);
+    srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_KLOK: '+' + dagen + 'd' } }); base = srv.base; };
+  const invaller = async () => {
+    const i = { schoolCode: sch.schoolCode, personeelToken: inval.personeelToken, klasCode: klas.code };
+    const stand = async (pad, b) => (await fnd('/school/' + pad, { ...i, ...b })).status;
+    const kanaal = await fetch(base + '/api/foundation/school/belkanaal/ticket', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + inval.personeelToken }, body: JSON.stringify({ klasCode: klas.code }) });
+    return { poort: await stand('klas'), bellen: await stand('bel', { naar: gezin.code, kind: 'ring' }), belgegevens: await stand('ice'), kanaal: kanaal.status,
+      klassen: (await fnd('/school/personeel/start', i)).body.klassen.length, werk: (await fnd('/school/belasting/mij', i)).body.klassen };
+  };
+  const school = async () => { const d = (await fnd('/school/dashboard', beheer)).body;
+    return { loopt: d.docenten.vervangingenLopend, let: d.waarschuwingen.filter(w => w.soort === 'vervanging').map(w => w.tekst) }; };
+  const opDeKlas = async () => { const team = (await kl('/school/klas/team')).body.waarnemer, kaart = (await kl('/school/klas')).body.waarnemer,
+    briefing = (await kl('/school/vervanging/briefing')).body.waarnemer; return [team, kaart, briefing].map(w => w && w.naam); };
+
+  const inzetten = () => fnd('/school/hr/vervanging', { ...beheer, klasCode: klas.code, personeelId: inval.personeelId, dagen: 20 });
+  const zet = await inzetten(); assert.equal(zet.status, 200, JSON.stringify(zet.body));
+  const tot = zet.body.waarnemer.tot.slice(0, 10), binnen = await invaller();
+  assert.deepEqual(binnen, { poort: 200, bellen: 200, belgegevens: 200, kanaal: 200, klassen: 1, werk: 1 });
+  assert.deepEqual(await opDeKlas(), ['Invaller Kim', 'Invaller Kim', 'Invaller Kim']);
+  assert.equal((await fnd('/school/hr/afwezig', { schoolCode: sch.schoolCode, personeelToken: leraar.personeelToken, soort: 'ziek' })).status, 200);
+  assert.deepEqual(await school(), { loopt: 1, let: [] }, 'de eigen leraar is ziek en de klas heeft een invaller');
+
+  await later(18);
+  assert.equal((await invaller()).poort, 200);
+  assert.deepEqual(await school(), { loopt: 1, let: ['De vervanging van klas 7B loopt tot ' + tot + '; daarna heeft de klas geen docent. Verlengen kan bij Personeelszaken.'] });
+
+  await later(21);
+  assert.deepEqual(await invaller(), { poort: 403, bellen: 403, belgegevens: 403, kanaal: 403, klassen: 0, werk: 0 });
+  assert.deepEqual(await opDeKlas(), [null, null, null]);
+  assert.deepEqual(await school(), { loopt: 0, let: ['Klas 7B heeft nu geen docent: de vervanging liep tot ' + tot + '. Een vervanger zet u in bij Personeelszaken.'] });
+  assert.equal((await kl('/school/les/start')).body.onlineLes.leraar, 'Meester Joris', 'de online les noemt hem ook niet meer');
+
+  // is de leraar beter, dan is er niets te melden; en duurt het langer, dan is opnieuw inzetten genoeg
+  assert.equal((await fnd('/school/hr/afwezig', { schoolCode: sch.schoolCode, personeelToken: leraar.personeelToken, soort: 'beter' })).status, 200);
+  assert.deepEqual(await school(), { loopt: 0, let: [] });
+  await later(0); assert.equal((await inzetten()).status, 200); assert.equal((await invaller()).kanaal, 200);
+});
+
+test('een klas mist alleen een docent als het hele team weg is en vervanging nodig is', () => {
+  const vandaag = new Date().toISOString().slice(0, 10), over = d => new Date(Date.now() + d * 86400000).toISOString();
+  const klasMet = (leraren, waarnemer) => [{ code: 'K1', naam: 'Groep 3', leraren: leraren.map(id => ({ id })), waarnemer }];
+  const verlof = v => ({ verlof: [{ soort: 'ziek', van: vandaag, tot: null, ...v }] });
+  const mist = (klassen, hr) => zonderDocent(klassen, hr).length;
+
+  assert.equal(mist(klasMet(['a']), { a: verlof({}) }), 1);
+  assert.equal(mist(klasMet(['a', 'b']), { a: verlof({}) }), 0, 'een collega van het vaste team staat er gewoon');
+  assert.equal(mist(klasMet(['a', 'b']), { a: verlof({}), b: verlof({ soort: 'verlof', status: 'toegekend' }) }), 1);
+  assert.equal(mist(klasMet(['a']), { a: verlof({ soort: 'verlof', status: 'ingediend' }) }), 0, 'een aanvraag is nog geen verlof');
+  assert.equal(mist(klasMet(['a']), { a: verlof({ vervangingNodig: false }) }), 0);
+  assert.equal(mist(klasMet([]), {}), 0); assert.equal(mist(klasMet(['a']), undefined), 0);
+  // een lopende waarneming: pas vlak voor het einde, en alleen als de leraar er dan nog niet is
+  const w = d => ({ id: 'z', naam: 'Kim', tot: d && over(d) });
+  assert.deepEqual([w(10), w(2), w(null)].map(x => mist(klasMet(['a'], x), { a: verlof({}) })), [0, 1, 0]);
+  assert.equal(mist(klasMet(['a'], w(2)), { a: verlof({ tot: over(1).slice(0, 10) }) }), 0, 'dan is de leraar al terug');
 });

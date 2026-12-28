@@ -3,8 +3,8 @@
 
    Deze routes vragen een klas met LEERLINGEN erin, en de gedeelde wereld heeft
    alleen de sleutel van de ouder. Een ouder levert niets in, dus gaf elke
-   leerlingroute terecht 403. Hier staan daarom drie gezinnen met elk een kind in
-   de proefklas: drie, omdat klasgenoten elkaars werk pas vanaf drie inzendingen
+   leerlingroute terecht 403. Hier staat daarom een gezin met drie kinderen in de
+   proefklas: drie, omdat klasgenoten elkaars werk pas vanaf drie inzendingen
    lezen. Alles gaat langs de gewone routes.
 
    Elke route krijgt een VERS onderwerp. Sluiten, weggooien en verdelen kunnen
@@ -30,8 +30,9 @@ function maakVoorzieningen() {
   async function leerlingen(post, w) {
     if (klas) return klas;
     const uit = [];
+    // een gezin met drie kinderen: aanmaken zit achter een rem per adres
+    const g = await roep(post, '/gezin/maak', { gezinsnaam: 'Proefklas', naam: 'Ouder', pin: '1234', bevoegdGezin: true, privacyAkkoord: true });
     for (const naam of ['Proefkind een', 'Proefkind twee', 'Proefkind drie']) {
-      const g = await roep(post, '/gezin/maak', { gezinsnaam: naam, naam: 'Ouder', pin: '1234' });
       const p = (await roep(post, '/gezin/profiel/maak', { code: g.code, token: g.token, naam, rol: 'kind', groep: 'kind', geboortedatum: '2016-05-05' })).profiel;
       const token = (await roep(post, '/gezin/profiel/kies', { gezinscode: g.gezinscode, profielId: p.id })).token;
       const kind = { code: g.code, token, klasCode: w.klasCode, sleutel: g.code + ':' + p.id };

@@ -14,8 +14,8 @@
 'use strict';
 
 const { blijvend } = require('../../db/blijvend');
+const { naamVan, naamFout } = require('./doosnaam');
 
-const NAAM = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const MAX_GEZIEN = 200, VERGEET = 30 * 86400000, VENSTER = 7 * 86400000;
 
 module.exports = ({ db, save, nu, heeftEigen }) => {
@@ -30,8 +30,7 @@ module.exports = ({ db, save, nu, heeftEigen }) => {
     if (weg === 'gedeeld') {
       const g = eigen.bak('doosGedeeldGezien');
       const nuT = tijd();
-      const n = String(opgegeven || '').trim().toLowerCase();
-      const naam = NAAM.test(n) ? n : '(geen geldige naam)';
+      const n = naamVan(opgegeven), naam = naamFout(n) ? '(geen geldige naam)' : n;
       for (const x of Object.keys(g)) if (nuT - Date.parse(g[x].laatst) > VERGEET) delete g[x];
       if (!g[naam] && Object.keys(g).length >= MAX_GEZIEN) {
         const oudste = Object.keys(g).sort((a, b) => Date.parse(g[a].laatst) - Date.parse(g[b].laatst))[0];

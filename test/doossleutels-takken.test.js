@@ -39,6 +39,21 @@ test('geef weigert elke onjuiste invoer met een 400 of 403', async () => {
   assert.equal((await s.geef({ doos: 'doos-a', zaak: 'KIKUNOI', door: '' })).status, 403);
 });
 
+/* Kleine letters, dus de vorm klopt; maar elk object draagt die naam al. */
+test('een naam die elk object al draagt, is geen doosnaam', async () => {
+  const { db, s } = register();
+  const r = await s.geef({ doos: 'Constructor', zaak: 'KIKUNOI', door: 'zaak:KIKUNOI#1' });
+  assert.equal(r.status, 400);
+  assert.match(r.error, /kies een andere/);
+  assert.equal(r.sleutel, undefined);
+  assert.deepEqual(Object.keys(db.data.doosSleutels || {}), [], 'er is geen rij gemaakt');
+  assert.equal((await s.trekIn({ doos: 'constructor', zaak: 'KIKUNOI', door: 'k' })).status, 404);
+  assert.deepEqual(await s.trekIn({ doos: 'constructor', door: 'k' }), { ok: true, ingetrokken: false });
+  assert.equal(s.welke('constructor', 'ZD.' + '0'.repeat(32), 'meting'), null);
+  s.telWeg('gedeeld', 'constructor');
+  assert.deepEqual(Object.keys(db.data.doosGedeeldGezien), ['(geen geldige naam)']);
+});
+
 test('een smalle scope als losse tekst, en welke() houdt hem aan', async () => {
   const { s } = register();
   const r = await s.geef({ doos: 'doos-a', zaak: 'kikunoi', scope: 'meting', dagen: '30', door: 'kantoor:toets' });

@@ -22,7 +22,6 @@
    als `legacy` in het overzicht. De schaduw van de gedeelde sleutel: ./sleutels-schaduw.js. */
 'use strict';
 
-const NAAM = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const ZAAK = /^[A-Z0-9][A-Z0-9_-]{1,39}$/;
 const VORM = /^ZD\.[0-9A-F]{32}$/i;
 const DOEL = 'zaakdoos-apparaat';
@@ -31,7 +30,7 @@ const FAMILIES = Object.freeze(['meting', 'rapport', 'update', 'buurmelding', 'k
 const STANDAARD_DAGEN = 180, MAX_DAGEN = 365, MAX_DOZEN_PER_ZAAK = 8;
 const DAG = 86400000;
 
-const naamVan = x => String(x || '').trim().toLowerCase();
+const { naamVan, naamFout } = require('./doosnaam');
 const zaakVan = x => String(x || '').trim().toUpperCase();
 
 function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }) {
@@ -57,7 +56,7 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
      heeft, wordt niet overgenomen -- trek hem daar eerst in. */
   async function geef({ doos, zaak, scope, dagen, door }) {
     const n = naamVan(doos), z = zaakVan(zaak);
-    if (!NAAM.test(n)) return { status: 400, error: 'Een doosnaam is 2 tot 40 tekens: kleine letters, cijfers en streepjes.' };
+    if (naamFout(n)) return { status: 400, error: naamFout(n) };
     if (!ZAAK.test(z)) return { status: 400, error: 'Noem de zaak waar deze doos staat.' };
     const scopes = scope == null ? FAMILIES.slice() : [...new Set([].concat(scope).map(String))];
     if (!scopes.length || scopes.some(s => !FAMILIES.includes(s)))
@@ -89,7 +88,7 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
   async function trekIn({ doos, zaak, door, reden }) {
     const n = naamVan(doos);
     return transactie(bron => {
-      const r = bron[n];
+      const r = naamFout(n) ? null : bron[n];
       if (!r || (zaak != null && r.zaak !== zaakVan(zaak))) return zaak != null
         ? { status: 404, error: 'Deze zaak heeft geen doos met die naam.' } : { ok: true, ingetrokken: false };
       if (!r.toegang) { delete bron[n]; return { ok: true, ingetrokken: true, doos: n }; } // een oude 48-hex-sleutel
@@ -104,7 +103,7 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
      als de sleutel zelf klopte: dan mag de doos horen waarom (verlopen, scope). */
   function welke(id, sleutel, familie) {
     const n = naamVan(id), s = String(sleutel || '').trim();
-    if (!NAAM.test(n) || !VORM.test(s) || !FAMILIES.includes(familie)) return null;
+    if (naamFout(n) || !VORM.test(s) || !FAMILIES.includes(familie)) return null;
     const r = (eigen.kijk('doosSleutels') || {})[n];
     const t = r && r.toegang;
     if (!t || !bearer.zelfdeHash(t.code_hash, bearer.hash(s))) return null;

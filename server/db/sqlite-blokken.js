@@ -11,6 +11,7 @@ const D = require('./kv-delen');
 const LIJSTEN = new Set(['facturen', 'payIdem', 'payIdemAfdruk']);
 
 /* De leesbare tekst van zo'n lijst; versleuteld wordt hier, per blok. */
+const aan = () => process.env.RTG_OPSLAG_BLOKKEN === '1';
 class Tekst { constructor(json) { this.json = json; } }
 
 module.exports = ({ kv, versleutel, ontsleutel }) => {
@@ -45,14 +46,20 @@ module.exports = ({ kv, versleutel, ontsleutel }) => {
   }
   return {
     inhoud,
+    /* Buiten een transactie kan een ander proces vastleggen tussen de
+       inhoudsopgave en de blokken. Is de rij intussen veranderd, dan opnieuw. */
     lees: { get(k) {
-      const rij = rauw.lees.get(k);
-      return rij && LIJSTEN.has(k) && !rij.deleted && rij.val != null ? { val: new Tekst(inhoud(k, rij.val)), ver: rij.ver, deleted: rij.deleted } : rij;
+      for (let vorige; ;) {
+        const rij = rauw.lees.get(k);
+        if (!rij || !LIJSTEN.has(k) || rij.deleted || rij.val == null) return rij;
+        try { return { val: new Tekst(inhoud(k, rij.val)), ver: rij.ver, deleted: rij.deleted }; }
+        catch (e) { if (vorige === rij.val) throw e; vorige = rij.val; }
+      }
     } },
     up: { run(k, waarde, ver) {
       if (!(waarde instanceof Tekst) && !LIJSTEN.has(k)) return rauw.up.run(k, waarde, ver);
       const tekst = waarde instanceof Tekst ? waarde : new Tekst(ontsleutel(waarde)), oud = huidig(k);
-      if (process.env.RTG_OPSLAG_BLOKKEN === '1' && tekst.json.length > D.DREMPEL) {
+      if (aan() && tekst.json.length > D.DREMPEL) {
         const { stand, nieuw, weg } = D.schrijf(tekst.json, oud);
         for (const [naam, deel] of nieuw) rauw.zet.run(k, naam, versleutel(deel));
         for (const naam of weg) rauw.wis.run(k, naam);
@@ -68,4 +75,4 @@ module.exports = ({ kv, versleutel, ontsleutel }) => {
     } }
   };
 };
-Object.assign(module.exports, { Tekst, LIJSTEN });
+Object.assign(module.exports, { Tekst, LIJSTEN, aan });

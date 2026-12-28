@@ -13,6 +13,7 @@ const publiceerCollectie = require('../db/collectie-publicatie');
 module.exports = (ctx, schrijver) => {
   const { pool, merge3, uitStore, naarStore, toegepast, laatsteJson,
     laatsteGrootte, laatsteLengte, laatsteCheck } = ctx;
+  const blokken = require('./blokken').van(ctx);
 
   const lengte = v => Array.isArray(v) ? v.length :
     (v && typeof v === 'object' ? Object.keys(v).length : 0);
@@ -75,7 +76,7 @@ module.exports = (ctx, schrijver) => {
         await client.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [k]);
       for (const k of collecties) {
         const r = await client.query('SELECT val, ver, weg FROM kv WHERE key=$1 FOR UPDATE', [k]);
-        rijen.set(k, r.rows[0] || null);
+        rijen.set(k, await blokken.open(client, k, r.rows[0] || null));
       }
       /* Alle I/O is klaar voordat de callback de tijdelijke projecties ziet.
          De refs worden in dezelfde synchrone event-loop-tik teruggezet: geen
@@ -130,7 +131,7 @@ module.exports = (ctx, schrijver) => {
           await client.query(
             `INSERT INTO kv(key,val,ver,bijgewerkt,weg) VALUES($1,$2,$3,now(),false)
              ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
-            [k, naarStore(json), ver]);
+            [k, await blokken.leg(client, k, json), ver]);
           await client.query('SELECT pg_notify($1,$2)', [KANAAL, k]);
           standen.push({ k, basis: begin.get(k), waarde, json, ver });
         }

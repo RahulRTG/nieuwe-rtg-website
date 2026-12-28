@@ -29,13 +29,20 @@ function leesOpgave(tekst) {
   return rijen;
 }
 
+/* Welke blokken moeten er nog opgehaald worden? */
+function mist(opgave, oud) {
+  if (oud && oud.opgave === opgave) return [];
+  const bekend = new Set(oud ? oud.rijen.map(r => r[0]) : []);
+  return leesOpgave(opgave).map(r => r[0]).filter(naam => !bekend.has(naam));
+}
+
 /* Zet de tekst samen. `oud` is de laatst bekende stand of null; `haal(namen)`
    geeft een Map met de blokken die daar niet in staan. */
 function lees(opgave, oud, haal) {
   if (oud && oud.opgave === opgave) return oud;
   const rijen = leesOpgave(opgave), bekend = new Map();
   if (oud) { let p = 0; for (const [naam, n] of oud.rijen) { bekend.set(naam, p); p += n; } }
-  const vers = haal(rijen.filter(r => !bekend.has(r[0])).map(r => r[0]));
+  const vers = haal(mist(opgave, oud));
   const json = rijen.map(([naam, n]) => {
     const deel = bekend.has(naam) ? oud.json.substr(bekend.get(naam), n) : vers.get(naam);
     if (typeof deel !== 'string' || deel.length !== n) throw new Error('Een blok van deze collectie ontbreekt of is beschadigd.');
@@ -88,4 +95,4 @@ function schrijf(json, oud) {
     weg: oud ? oud.rijen.map(r => r[0]).filter(n => !gebruikt.has(n)) : [] };
 }
 
-module.exports = { isOpgave, lees, schrijf, DREMPEL };
+module.exports = { isOpgave, mist, lees, schrijf, DREMPEL };

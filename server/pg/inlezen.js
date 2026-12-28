@@ -10,6 +10,7 @@ const { voegBijzonderSamen } = require('./verzoekbijzonder');
 
 module.exports = (ctx) => {
   const { pool, merge3, uitStore, toegepast, laatsteJson } = ctx;
+  const blokken = require('./blokken').van(ctx);
 
   /* Haal collecties op die een ander proces sinds onze laagst-toegepaste versie
      schreef en werk db.data bij (met merge als wij lokaal iets openstaan hebben).
@@ -32,6 +33,7 @@ module.exports = (ctx) => {
       // het lijst-versienummer achterlopen op de inhoud die we toepassen.
       const vr = await pool.query('SELECT val, ver, weg FROM kv WHERE key = $1', [r.key]);
       if (!vr.rows.length) continue;
+      vr.rows[0] = await blokken.openLos(r.key, vr.rows[0]);
       const ver = Number(vr.rows[0].ver);
       if (ver <= (toegepast.get(r.key) || 0)) continue;
       /* Een GRAFSTEEN: een ander proces heeft deze collectie bewust gewist. Hier

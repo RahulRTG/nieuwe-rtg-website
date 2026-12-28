@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3681 bestanden en 24139 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3682 bestanden en 24142 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3681 |
-| losse beweringen (`test(...)`) | 24139 |
+| toetsbestanden | 3682 |
+| losse beweringen (`test(...)`) | 24142 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 849 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 159 |
+| niets van beide | 160 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-552 bestanden, 1084 beweringen.
+553 bestanden, 1087 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3305,6 +3305,7 @@ toets omvalt.
 | `foundation-leren-ds.e2e.js` | 4 | -- | Echte leerlingketens: schrijven, toetsen plannen en eigen school-apps. Serveropslag en teruglezing; geen positieve API-stubs of AI-resultaatclaims. |
 | `foundation-lezen-ds.e2e.js` | 3 | -- | Catalogi blijven van hun domein; zoeken, bewaren en lezen door de echte browser. |
 | `foundation-loopbaan-ds.e2e.js` | 3 | -- | Loopbaan: echte profielgebonden selectie, lokale cv en vluchtige begroting. |
+| `foundation-ontspanning-ds.e2e.js` | 3 | -- | Echte Foundation-toegang; rust en verhalen schrijven geen oefenresultaten weg. |
 | `foundation-route-ds.e2e.js` | 5 | -- | Echte leer-, geld- en buurtketens; geen positieve API-stubs. |
 | `foundation-spelen-ds.e2e.js` | 3 | -- | Spelen blijft lokaal: geen ranglijst of blijvende prestatie, wel toetsenbord en Edge. |
 | `foundation-sw-cache.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

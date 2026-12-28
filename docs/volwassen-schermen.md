@@ -1391,3 +1391,41 @@ het Design System; 164 resteren. Dit zijn lokale controles, geen onafhankelijke
 productiekwalificatie of productie-uitrol.
 
 Build en volledige repositorycontrole geslaagd. De 912 verlopen APPWERKT-bewijzen blijven een open releasevoorwaarde.
+
+## Even rust en Voorleesverhaaltjes — 28 december 2026
+
+Beide schermen gebruiken uitsluitend de centrale DS-root, de Foundation-schil
+en contextuele Edge. Het gedeelde component `foundation-ontspanning.css`
+combineert rustige leesvlakken, dunne lijnen en bestaande kleuraccenten. De
+oude bewegende achtergrond is verwijderd: die schilderde een donkere grond
+onder de lichte tekststand. De desktopwerkruimte en centrale toegangsdeur
+blijven bij hun bestaande eigenaar.
+
+Even rust biedt per actief onderdeel de passende Edge-actie: ademhaling starten
+of stoppen, een stiltemoment beginnen of stoppen en een andere bemoediging lezen.
+De losse starttimer is verdwenen; onmiddellijk stoppen of van onderdeel wisselen
+kan de ademhaling niet alsnog starten. Verbergen of verlaten stopt de timers.
+Kleurkeuzes zijn benoemde toetsenbordknoppen. Het tekenvlak behoudt de virtuele
+16:9-verhouding en bestaande streken bij paneelwissels;
+het blijft tijdelijk op dit scherm. Er wordt geen oefenresultaat opgeslagen.
+
+Voorleesverhaaltjes behoudt alle zes bestaande verhalen en de napraatvragen.
+Edge laat kiezen, bladeren en afsluiten. De verhaaltitel krijgt focus bij openen;
+na sluiten keert focus terug naar het gekozen verhaal. Bladzijden slaan nooit
+vanzelf om en er is geen nieuwe geluid- of opslagfunctie.
+
+Vijf browserproeven slagen zonder skips, op echte tijdelijke servers: drie
+nieuwe DS-proeven en de bestaande rust- en speelhoekproeven. Ze controleren
+start/stop, fasewisseling, de volledige minuut, tekenen en wissen,
+toetsenbordkleuren, alle verhalen, focusherstel, heropenen en de gesloten deur
+zonder Foundation-pas. De bestaande rustproef gebruikt nu een echte toegestane
+gezinssessie in plaats van programmaklikken achter de toegangsdeur.
+
+Beide routes zijn gemeten op 390, 820 en 1440 pixels in licht, donker en bordeaux,
+met RTL en 200% tekstgrootte. Actieve stijlen en één Edge zijn gecontroleerd;
+representatieve mobiele en desktopbeelden zijn visueel beoordeeld. Bewijs:
+`.review/ontspanning-gecontroleerd.log` en `.review/ontspanning-beelden/`.
+De ontwerpratel telt 170 van 332 schermen; 162 resteren. Dit zijn lokale
+controles, geen onafhankelijke productiekwalificatie of productie-uitrol.
+
+Build en volledige repositorycontrole geslaagd. De 912 verlopen APPWERKT-bewijzen blijven een open releasevoorwaarde.

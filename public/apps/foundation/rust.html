@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -10,155 +10,96 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  body{height:100vh;overflow:hidden;display:flex;flex-direction:column;}
-  .topnav{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-bottom:1px solid var(--lijn);}
-  .topnav .brand{font-family:var(--serif);font-weight:500;}.topnav .brand b{color:var(--rtg-leesgoud,var(--goud));}
-  .topnav a{margin-left:auto;color:var(--zacht);text-decoration:none;font-size:.85rem;}
-  /* Even rust houdt zijn eigen schakelaar (Adem / Stiltemoment / Teken /
-     Bemoediging) -- die toont al een deel tegelijk. Alleen de balk draagt de
-     stijl van het deelmenu: geen pil, maar een rustige tab met kleine
-     kapitalen en een gouden streep onder de actieve. Zo is het huis er een. */
-  .seg{display:flex;flex-wrap:wrap;gap:.15rem;justify-content:center;padding:0 .7rem;
-    border-bottom:1px solid var(--lijn);}
-  .seg button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;margin-bottom:-1px;
-    color:var(--zacht);padding:.55rem .8rem .6rem;font-family:var(--sans);font-size:.72rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;white-space:nowrap;}
-  .seg button:hover{color:var(--txt);}
-  .seg button.aan{color:var(--txt);border-bottom-color:var(--goud);}
-  .view{flex:1;position:relative;overflow:hidden;}
-  .tab{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:1.2rem;gap:1rem;overflow:auto;}
-  .tab.aan{display:flex;}
-  /* adem */
-  .ademkring{width:220px;height:220px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;
-    background:radial-gradient(circle at 50% 40%, rgba(201,162,75,.35), rgba(201,162,75,.05));
-    border:2px solid rgba(201,162,75,.5);transition:transform 4s ease-in-out;transform:scale(.6);color:var(--txt);}
-  .ademfase{font-family:var(--serif);font-size:1.3rem;}
-  .ademtel{color:var(--accent-tekst);font-size:1rem;font-variant-numeric:tabular-nums;min-height:1.3rem;}
-  .ademsub{color:var(--zacht);font-size:.85rem;max-width:24rem;text-align:center;}
-  @media(prefers-reduced-motion:reduce){ .ademkring{transition:none;} .stilring circle{transition:none;} }
-  /* stiltemoment: een cirkel die in een minuut rustig volloopt */
-  .stilring{width:220px;height:220px;transform:rotate(-90deg);}
-  .stilring circle{fill:none;stroke-width:6;}
-  .stilring .grond{stroke:rgba(201,162,75,.18);}
-  .stilring .loop{stroke:var(--goud);stroke-linecap:round;transition:stroke-dashoffset 1s linear;}
-  .stiltekst{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
-    font-family:var(--serif);font-size:1.15rem;color:var(--txt);text-align:center;padding:2rem;}
-  .stilhoes{position:relative;width:220px;height:220px;}
-  /* teken */
-  .tekenbox{width:100%;max-width:40rem;flex:1;position:relative;background:#12110F;border:1px solid var(--lijn);border-radius:0;overflow:hidden;min-height:0;}
-  .tekenbox canvas{position:absolute;inset:0;width:100%;height:100%;}
-  .tekentools{display:flex;gap:.5rem;align-items:center;justify-content:center;flex-wrap:wrap;}
-  .kl{width:1.7rem;height:1.7rem;border-radius:50%;border:2px solid rgba(255,255,255,.2);}
-  .kl.aan{border-color:#fff;transform:scale(1.15);}
-  /* kaart */
-  .bemkaart{max-width:30rem;text-align:center;padding:2rem;font-family:var(--serif);font-size:1.5rem;line-height:1.4;}
-  .bemkaart .em{font-size:2.4rem;display:block;margin-bottom:.8rem;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-6u92nb:not(#_#_#_){background:#5FA56A}
-.s-7bb9ev:not(#_#_#_){background:#6FB1E6}
-.s-d9qe6k:not(#_#_#_){background:#C9A24B}
-.s-e2p904:not(#_#_#_){background:#E0796F}
-.s-l40qr3:not(#_#_#_){background:#fff}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body data-rtg-context-bron="foundation.rust" class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
-<div class="topnav"><span class="brand">Rahul Travel <b>Foundation</b></span><a href="index.html">← Foundation</a></div>
-<div class="seg">
-  <button data-t="adem" class="aan">Adem</button>
-  <button data-t="stil">Stiltemoment</button>
-  <button data-t="teken">Teken</button>
-  <button data-t="kaart">Bemoediging</button>
+<body data-rtg-context-bron="foundation.rust" class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelen ds-foundation-ontspanning ds-foundation-rust" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="ds-foundation-inhoud">
+<h1 class="ds-titel ds-titel--scherm">Even rust</h1>
+<p class="intro">Een moment op jouw tempo. Kies wat nu bij je past; je mag altijd stoppen.</p>
+<div class="seg toon" role="group" aria-label="Kies een rustmoment">
+  <button type="button" data-t="adem" aria-controls="tab-adem" aria-pressed="true" class="aan">Adem</button>
+  <button type="button" data-t="stil" aria-controls="tab-stil" aria-pressed="false">Stiltemoment</button>
+  <button type="button" data-t="teken" aria-controls="tab-teken" aria-pressed="false">Teken</button>
+  <button type="button" data-t="kaart" aria-controls="tab-kaart" aria-pressed="false">Bemoediging</button>
 </div>
 
-<div class="view" role="main">
+<div class="view">
   <div class="tab aan" id="tab-adem">
-    <div class="ademkring" id="kring"><div><div class="ademfase" id="fase">Klaar?</div><div class="ademtel" id="tel"></div></div></div>
-    <div class="ademsub" id="ademsub">Adem rustig mee met de cirkel. In als hij groter wordt, vasthouden, en uit als hij kleiner wordt. Een paar minuten helpt je hoofd tot rust.</div>
-    <button class="knop" id="ademStart" data-hoofdactie>Begin</button>
+    <div class="ademkring" id="kring"><div><div class="ademfase" id="fase" role="status">Klaar?</div><div class="ademtel" id="tel"></div></div></div>
+    <div class="ademsub" id="ademsub">Adem rustig mee met de cirkel. In als hij groter wordt, vasthouden, en uit als hij kleiner wordt. Volg je eigen tempo en stop als het niet prettig voelt.</div>
+    <button class="knop" id="ademStart" data-hoofdactie data-ds-actie="Ademhaling beginnen" aria-pressed="false">Begin</button>
   </div>
 
-  <div class="tab" id="tab-stil">
+  <div class="tab" id="tab-stil" hidden>
     <div class="stilhoes">
       <svg class="stilring" viewBox="0 0 220 220" aria-hidden="true">
         <circle class="grond" cx="110" cy="110" r="100"></circle>
         <circle class="loop" id="stilLoop" cx="110" cy="110" r="100"></circle>
       </svg>
-      <div class="stiltekst" id="stilTekst">Een minuut helemaal niets. Durf je?</div>
+      <div class="stiltekst" id="stilTekst" role="status">Een minuut voor jezelf.</div>
     </div>
-    <div class="ademsub">Geen telefoon, geen taak, geen doel. Kijk naar de ring of doe je ogen dicht; hij is vanzelf klaar.</div>
-    <button class="knop" id="stilStart">Begin de minuut</button>
+    <div class="ademsub">Een moment zonder taak of doel. Kijk naar de ring of doe je ogen dicht; hij is vanzelf klaar.</div>
+    <button class="knop" id="stilStart" data-ds-actie="Een stiltemoment beginnen" aria-pressed="false">Begin de minuut</button>
   </div>
 
-  <div class="tab" id="tab-teken">
+  <div class="tab" id="tab-teken" hidden>
     <div class="tekentools">
-      <span class="kl aan s-d9qe6k" data-kl="#C9A24B"></span>
-      <span class="kl s-7bb9ev" data-kl="#6FB1E6"></span>
-      <span class="kl s-6u92nb" data-kl="#5FA56A"></span>
-      <span class="kl s-e2p904" data-kl="#E0796F"></span>
-      <span class="kl s-l40qr3" data-kl="#ffffff"></span>
+      <button type="button" class="kl" data-kl="geel" aria-label="Goud" aria-pressed="true"><i aria-hidden="true"></i></button>
+      <button type="button" class="kl" data-kl="blauw" aria-label="Blauw" aria-pressed="false"><i aria-hidden="true"></i></button>
+      <button type="button" class="kl" data-kl="groen" aria-label="Groen" aria-pressed="false"><i aria-hidden="true"></i></button>
+      <button type="button" class="kl" data-kl="rood" aria-label="Rood" aria-pressed="false"><i aria-hidden="true"></i></button>
+      <button type="button" class="kl" data-kl="wit" aria-label="Wit" aria-pressed="false"><i aria-hidden="true"></i></button>
       <button class="knop klein grijs" id="tekenWis">Leeg</button>
     </div>
-    <div class="tekenbox"><canvas id="doodle"></canvas></div>
-    <div class="ademsub">Teken vrij, zonder doel. Krassen, kleuren, vormen, wat je maar wilt. Alleen voor jou.</div>
+    <div class="tekenbox"><canvas id="doodle" aria-label="Vrij tekenvlak voor muis, pen of aanraking">Vrij tekenen met muis, pen of aanraking.</canvas></div>
+    <div class="ademsub">Teken vrij, zonder doel. Krassen, kleuren, vormen, wat je maar wilt. Je tekening blijft op dit scherm en verdwijnt als je het sluit.</div>
   </div>
 
-  <div class="tab" id="tab-kaart">
-    <div class="kaart bemkaart" id="bemkaart"><span class="em"></span><span id="bemtekst">…</span></div>
-    <button class="knop" id="bemVolgende">Nog een</button>
+  <div class="tab" id="tab-kaart" hidden>
+    <div class="kaart bemkaart" id="bemkaart"><span class="em"></span><span id="bemtekst" role="status">…</span></div>
+    <button class="knop" id="bemVolgende" data-ds-actie="Een andere bemoediging lezen">Nog een</button>
   </div>
 </div>
+</main>
 
 <script src="tekenen.js"></script>
 <script src="sessie.js"></script>
 <script>
+(function foundationPage() {
 const $ = s => document.querySelector(s);
+if (!window.Sessie || !Sessie.eisProfiel()) return;
+Sessie.balk($('#balk'), { terug: 'index.html' });
 document.querySelectorAll('.seg button').forEach(b=> b.addEventListener('click', ()=>{
-  document.querySelectorAll('.seg button').forEach(x=>x.classList.remove('aan')); b.classList.add('aan');
-  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('aan')); $('#tab-'+b.dataset.t).classList.add('aan');
-  if(b.dataset.t==='teken' && doodle) setTimeout(()=>doodle.resize(),30);
+  document.querySelectorAll('.seg button').forEach(x=>{x.classList.toggle('aan',x===b);x.setAttribute('aria-pressed',String(x===b));});
+  document.querySelectorAll('.tab').forEach(t=>{t.hidden=t.id!=='tab-'+b.dataset.t;t.classList.toggle('aan',!t.hidden);});
+  if(b.dataset.t==='teken') tekenOpen();
   if(b.dataset.t!=='adem') stopAdem();
   if(b.dataset.t!=='stil') stopStil();
 }));
 
 /* ---- ademhaling (box breathing 4-4-4-4, met een zachte teller) ---- */
 let ademTimer=null, telTimer=null;
-const fasen=[['Adem in','.6','1'],['Houd vast','1','1'],['Adem uit','1','.6'],['Houd vast','.6','.6']];
+const fasen=[['Adem in',true],['Houd vast',true],['Adem uit',false],['Houd vast',false]];
 function telAf(){
   let n=4; $('#tel').textContent=n;
   telTimer=setInterval(()=>{ n--; $('#tel').textContent = n>0 ? n : ''; if(n<=0) clearInterval(telTimer); },1000);
 }
 function stapAdem(i){
-  const [tekst,van,naar]=fasen[i];
+  const [tekst,groot]=fasen[i];
   $('#fase').textContent=tekst;
-  $('#kring').style.transform='scale('+naar+')';
+  $('#kring').classList.toggle('groot',groot);
   if(telTimer) clearInterval(telTimer);
   telAf();
   ademTimer=setTimeout(()=>stapAdem((i+1)%fasen.length), 4000);
 }
-function startAdem(){ stopAdem(); $('#ademStart').textContent='Stop'; $('#kring').style.transform='scale(.6)'; setTimeout(()=>stapAdem(0),50); }
-function stopAdem(){ if(ademTimer){ clearTimeout(ademTimer); ademTimer=null; } if(telTimer){ clearInterval(telTimer); telTimer=null; } $('#ademStart').textContent='Begin'; $('#fase').textContent='Klaar?'; $('#tel').textContent=''; $('#kring').style.transform='scale(.6)'; }
+function startAdem(){ stopAdem(); $('#ademStart').textContent='Stop'; $('#ademStart').setAttribute('aria-pressed','true'); $('#ademStart').dataset.dsActie='Ademhaling stoppen'; stapAdem(0); }
+function stopAdem(){ if(ademTimer){ clearTimeout(ademTimer); ademTimer=null; } if(telTimer){ clearInterval(telTimer); telTimer=null; } $('#ademStart').textContent='Begin'; $('#fase').textContent='Klaar?'; $('#tel').textContent=''; $('#kring').classList.remove('groot'); $('#ademStart').setAttribute('aria-pressed','false'); $('#ademStart').dataset.dsActie='Ademhaling beginnen'; }
 $('#ademStart').addEventListener('click', ()=> ademTimer ? stopAdem() : startAdem());
 
 /* ---- stiltemoment: een minuut niets, en dat is precies de bedoeling ----
@@ -169,7 +110,7 @@ $('#stilLoop').style.strokeDashoffset = OMTREK;
 let stilTimer=null;
 function startStil(){
   stopStil();
-  $('#stilStart').textContent='Stop maar';
+  $('#stilStart').textContent='Stop maar'; $('#stilStart').setAttribute('aria-pressed','true'); $('#stilStart').dataset.dsActie='Stiltemoment stoppen';
   let sec=0;
   $('#stilTekst').textContent='';
   stilTimer=setInterval(()=>{
@@ -178,22 +119,31 @@ function startStil(){
     if(sec>=60){
       clearInterval(stilTimer); stilTimer=null;
       $('#stilTekst').textContent='Dat was een minuut helemaal voor jou.';
-      $('#stilStart').textContent='Nog een minuut';
+      $('#stilStart').textContent='Nog een minuut'; $('#stilStart').setAttribute('aria-pressed','false'); $('#stilStart').dataset.dsActie='Een stiltemoment beginnen';
     }
   },1000);
 }
 function stopStil(){
   if(stilTimer){ clearInterval(stilTimer); stilTimer=null; }
   $('#stilLoop').style.strokeDashoffset = OMTREK;
-  $('#stilStart').textContent='Begin de minuut';
-  $('#stilTekst').textContent='Een minuut helemaal niets. Durf je?';
+  $('#stilStart').textContent='Begin de minuut'; $('#stilStart').setAttribute('aria-pressed','false'); $('#stilStart').dataset.dsActie='Een stiltemoment beginnen';
+  $('#stilTekst').textContent='Een minuut voor jezelf.';
 }
 $('#stilStart').addEventListener('click', ()=> stilTimer ? stopStil() : startStil());
 
 /* ---- vrij tekenen ---- */
 let doodle=null;
-setTimeout(()=>{ doodle=new TekenBord($('#doodle'),{background:'#12110F',kleur:'#C9A24B'}); doodle.kleur='#C9A24B'; doodle.dikte=6; },40);
-document.querySelectorAll('[data-kl]').forEach(b=> b.addEventListener('click', ()=>{ document.querySelectorAll('[data-kl]').forEach(x=>x.classList.remove('aan')); b.classList.add('aan'); if(doodle) doodle.kleur=b.dataset.kl; }));
+function tekenOpen(){
+  if(!doodle){const stijl=getComputedStyle(document.body);doodle=new TekenBord($('#doodle'),{background:stijl.getPropertyValue('--ds-cover-grond').trim(),kleur:stijl.getPropertyValue('--ds-leerkleur-geel').trim()});doodle.dikte=6;}
+  doodle.resize();
+}
+document.querySelectorAll('[data-kl]').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('[data-kl]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  if(doodle)doodle.kleur=getComputedStyle(b.querySelector('i')).backgroundColor;
+}));
+// Een verborgen pagina zet geen oefening ongemerkt voort.
+addEventListener('pagehide',()=>{stopAdem();stopStil();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAdem();stopStil();}});
 $('#tekenWis').addEventListener('click', ()=> doodle && doodle.clear());
 
 /* ---- bemoediging ---- */
@@ -216,6 +166,7 @@ function nieuweKaart(){ let i; do{ i=Math.floor(Math.random()*kaarten.length); }
 $('#bemVolgende').addEventListener('click', nieuweKaart); nieuweKaart();
 
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+}());
 </script>
 <script src="/shared/schermbeeld.js" defer></script>
 <script src="samen.js" defer></script>
@@ -223,7 +174,6 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigat
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/ios.js" defer></script>

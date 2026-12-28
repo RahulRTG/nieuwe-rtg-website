@@ -160,7 +160,8 @@
     "foundation-contacten",
     "foundation-lezen",
     "foundation-spelen",
-    "foundation-huishouden"
+    "foundation-huishouden",
+    "foundation-ontspanning"
   ],
   "themabaar": [
     "--ds-grond",
@@ -424,6 +425,8 @@
     "public/apps/foundation/kleuren.html": "test/foundation-spelen-ds.e2e.js",
     "public/apps/foundation/keuken.html": "test/foundation-huishouden-ds.e2e.js",
     "public/apps/foundation/geld.html": "test/foundation-huishouden-ds.e2e.js",
-    "public/apps/foundation/agenda.html": "test/foundation-huishouden-ds.e2e.js"
+    "public/apps/foundation/agenda.html": "test/foundation-huishouden-ds.e2e.js",
+    "public/apps/foundation/rust.html": "test/foundation-ontspanning-ds.e2e.js",
+    "public/apps/foundation/verhaaltje.html": "test/foundation-ontspanning-ds.e2e.js"
   }
 }

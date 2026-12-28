@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,56 +9,17 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:40rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .keuzelijst{display:grid;gap:.7rem;}
-  .titelknop{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.85rem 1rem;
-    cursor:pointer;text-align:left;color:var(--txt);display:flex;gap:.9rem;align-items:center;}
-  .titelknop:hover{border-color:var(--goud);}
-  .titelknop svg{width:2.2rem;height:2.2rem;flex:0 0 auto;color:var(--rtg-leesgoud,var(--goud));}
-  .titelknop b{display:block;font-family:var(--serif);font-weight:500;font-size:1.05rem;}
-  .titelknop span{color:var(--zacht);font-size:.85rem;}
-  .plaat{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:1rem;margin-bottom:1rem;}
-  .plaat svg{width:100%;height:9rem;display:block;color:var(--rtg-leesgoud,var(--goud));}
-  .tekst{font-family:var(--serif);font-size:1.35rem;line-height:1.7;margin:.4rem 0 1rem;}
-  .onderrij{display:flex;gap:.6rem;justify-content:space-between;align-items:center;flex-wrap:wrap;}
-  .paginaatje{color:var(--zacht);font-size:.85rem;}
-  .ouder{font-size:.84rem;color:var(--zacht);line-height:1.55;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-17r2fi3:not(#_#_#_){background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.9rem 1rem;margin-bottom:1rem;color:var(--zacht);font-size:.88rem;line-height:1.55}
-.s-1a8ide0:not(#_#_#_){color:var(--txt);font-weight:600}
-.s-1papx63:not(#_#_#_){font-family:var(--serif);font-weight:500;font-size:1.05rem;margin-bottom:0.25rem}
-.s-1ylvh1w:not(#_#_#_){margin-top:0.75rem;justify-content:center}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Voorleesverhaaltjes</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelen ds-foundation-ontspanning ds-foundation-verhaaltje" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="wrap ds-foundation-inhoud">
+  <h1 class="ds-titel ds-titel--scherm">Voorleesverhaaltjes</h1>
   <div class="intro">Korte verhaaltjes om samen voor te lezen. Elke bladzijde is een paar zinnen, met een plaatje erbij. Kies een verhaal en blader rustig door.</div>
 
   <div class="kaart blok" id="kiesblok">
@@ -66,24 +27,25 @@
   </div>
 
   <div class="kaart blok" id="leesblok" hidden>
+    <h2 id="verhaaltitel" tabindex="-1"></h2>
     <div class="plaat" id="plaat"></div>
     <div class="tekst" id="tekst" aria-live="polite"></div>
-    <div class="doen s-17r2fi3" id="napraat" hidden></div>
+    <div class="doen" id="napraat" hidden></div>
     <div class="onderrij">
       <button class="knop grijs klein" id="terug" type="button">Vorige</button>
-      <div class="paginaatje" id="paginaatje"></div>
+      <div class="paginaatje" id="paginaatje" role="status"></div>
       <button class="knop klein" id="verder" type="button">Volgende</button>
     </div>
-    <div class="onderrij s-1ylvh1w">
-      <button class="knop grijs klein" id="andersverhaal" type="button">Ander verhaal</button>
+    <div class="onderrij">
+      <button class="knop grijs klein" id="andersverhaal" data-ds-actie="Een ander verhaal kiezen" type="button">Ander verhaal</button>
     </div>
   </div>
 
   <div class="kaart blok">
-    <h2 class="s-1papx63">Voor de voorlezer</h2>
+    <h2>Voor de voorlezer</h2>
     <p class="ouder">Lees rustig en laat stiltes vallen; een kleuter heeft tijd nodig om het plaatje te bekijken. Stel bij elke bladzijde een vraag: wat zie jij hier? wat zou er nu gebeuren? Op de laatste bladzijde staat een napraatvraag: het boekje gaat dicht, het gesprek gaat open. Alle verhaaltjes zijn voor deze app geschreven, lopen goed af en bevatten niets engs. Er is geen geluid en geen automatische pagina-omslag: het kind bepaalt het tempo.</p>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <script>
@@ -93,13 +55,13 @@ if (!window.Sessie || !Sessie.eisProfiel()) return;
 Sessie.balk($('#balk'), { terug: 'index.html' });
 
 const P = {
-  maan: '<svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="90" cy="18" r="10" fill="currentColor"/><circle cx="86" cy="15" r="9" fill="var(--paneel2)"/><path d="M0 52h120" stroke="currentColor" stroke-width="2"/><circle cx="26" cy="44" r="8" fill="currentColor" opacity=".8"/><rect x="22" y="30" width="8" height="10" rx="4" fill="currentColor" opacity=".8"/><circle cx="55" cy="12" r="1.8" fill="currentColor"/><circle cx="40" cy="20" r="1.4" fill="currentColor"/><circle cx="68" cy="26" r="1.4" fill="currentColor"/></svg>',
+  maan: '<svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="90" cy="18" r="10" fill="currentColor"/><circle cx="86" cy="15" r="9" fill="var(--ds-oppervlak-zacht)"/><path d="M0 52h120" stroke="currentColor" stroke-width="2"/><circle cx="26" cy="44" r="8" fill="currentColor" opacity=".8"/><rect x="22" y="30" width="8" height="10" rx="4" fill="currentColor" opacity=".8"/><circle cx="55" cy="12" r="1.8" fill="currentColor"/><circle cx="40" cy="20" r="1.4" fill="currentColor"/><circle cx="68" cy="26" r="1.4" fill="currentColor"/></svg>',
   boom: '<svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="34" cy="24" r="16" fill="currentColor" opacity=".85"/><rect x="31" y="34" width="6" height="18" rx="2" fill="currentColor"/><circle cx="86" cy="28" r="12" fill="currentColor" opacity=".5"/><rect x="83" y="36" width="6" height="16" rx="2" fill="currentColor" opacity=".7"/><path d="M0 52h120" stroke="currentColor" stroke-width="2"/></svg>',
   water: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M0 36c12-8 24 8 36 0s24 8 36 0 24 8 36 0" fill="none" stroke="currentColor" stroke-width="3"/><path d="M0 48c12-8 24 8 36 0s24 8 36 0 24 8 36 0" fill="none" stroke="currentColor" stroke-width="2" opacity=".6"/><path d="M52 10l14 8-14 8z" fill="currentColor"/><rect x="49" y="8" width="3" height="22" rx="1.5" fill="currentColor"/></svg>',
-  huis: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 8L34 30h6v22h40V30h6z" fill="currentColor" opacity=".85"/><rect x="54" y="38" width="12" height="14" rx="2" fill="var(--paneel2)"/><path d="M0 52h120" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="16" r="7" fill="currentColor" opacity=".5"/></svg>',
+  huis: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 8L34 30h6v22h40V30h6z" fill="currentColor" opacity=".85"/><rect x="54" y="38" width="12" height="14" rx="2" fill="var(--ds-oppervlak-zacht)"/><path d="M0 52h120" stroke="currentColor" stroke-width="2"/><circle cx="20" cy="16" r="7" fill="currentColor" opacity=".5"/></svg>',
   wolk: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M34 36a10 10 0 010-20 13 13 0 0124-4 9 9 0 012 24z" fill="currentColor" opacity=".8"/><path d="M40 44v8M56 44v10M72 44v7" stroke="currentColor" stroke-width="3" stroke-linecap="round" opacity=".7"/></svg>',
-  vogel: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M20 30c8-10 20-10 26 0-6 10-18 10-26 0z" fill="currentColor"/><circle cx="42" cy="26" r="2" fill="var(--paneel2)"/><path d="M18 30l-10-7v14z" fill="currentColor"/><path d="M74 20q8-8 16 0M84 34q8-8 16 0" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"/></svg>',
-  kat: '<svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="60" cy="32" r="16" fill="currentColor" opacity=".85"/><path d="M48 20l-2-12 12 7zM72 20l2-12-12 7z" fill="currentColor"/><circle cx="54" cy="30" r="2.4" fill="var(--paneel2)"/><circle cx="66" cy="30" r="2.4" fill="var(--paneel2)"/><path d="M76 40q14 4 14-12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M0 52h120" stroke="currentColor" stroke-width="2"/></svg>',
+  vogel: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M20 30c8-10 20-10 26 0-6 10-18 10-26 0z" fill="currentColor"/><circle cx="42" cy="26" r="2" fill="var(--ds-oppervlak-zacht)"/><path d="M18 30l-10-7v14z" fill="currentColor"/><path d="M74 20q8-8 16 0M84 34q8-8 16 0" fill="none" stroke="currentColor" stroke-width="2.5" opacity=".6"/></svg>',
+  kat: '<svg viewBox="0 0 120 60" aria-hidden="true"><circle cx="60" cy="32" r="16" fill="currentColor" opacity=".85"/><path d="M48 20l-2-12 12 7zM72 20l2-12-12 7z" fill="currentColor"/><circle cx="54" cy="30" r="2.4" fill="var(--ds-oppervlak-zacht)"/><circle cx="66" cy="30" r="2.4" fill="var(--ds-oppervlak-zacht)"/><path d="M76 40q14 4 14-12" fill="none" stroke="currentColor" stroke-width="3"/><path d="M0 52h120" stroke="currentColor" stroke-width="2"/></svg>',
   ster: '<svg viewBox="0 0 120 60" aria-hidden="true"><path d="M60 8l6 14 15 1-11 10 3 15-13-8-13 8 3-15-11-10 15-1z" fill="currentColor"/><circle cx="24" cy="18" r="2" fill="currentColor"/><circle cx="96" cy="24" r="2" fill="currentColor"/><circle cx="34" cy="42" r="1.6" fill="currentColor"/><circle cx="88" cy="44" r="1.6" fill="currentColor"/></svg>'
 };
 
@@ -206,7 +168,7 @@ function tekenKeuze() {
   for (const v of VERHALEN) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'titelknop';
+    b.className = 'titelknop'; b.dataset.verhaal=v.id; b.dataset.dsActie='Lees '+v.titel;
     b.innerHTML = P[v.plaat].replace('viewBox="0 0 120 60"', 'viewBox="0 0 120 60" preserveAspectRatio="xMidYMid meet"') +
       '<span><b>' + v.titel + '</b><span>' + v.sub + '</span></span>';
     b.addEventListener('click', () => open(v));
@@ -218,7 +180,9 @@ function open(v) {
   huidig = v; bladzij = 0;
   $('#kiesblok').hidden = true;
   $('#leesblok').hidden = false;
+  $('#verhaaltitel').textContent=v.titel;
   toon();
+  $('#verhaaltitel').focus();
 }
 
 function toon() {
@@ -229,12 +193,13 @@ function toon() {
   // op de laatste bladzijde: een vraag om samen na te praten -- het boekje dicht, het gesprek open
   $('#napraat').hidden = !(laatste && huidig.vraag);
   if (laatste && huidig.vraag) {
-    $('#napraat').innerHTML = '<b class="s-1a8ide0">Om samen na te praten: </b><span></span>';
+    $('#napraat').innerHTML = '<b>Om samen na te praten: </b><span></span>';
     $('#napraat').querySelector('span').textContent = huidig.vraag;
   }
   $('#paginaatje').textContent = 'bladzijde ' + (bladzij + 1) + ' van ' + huidig.bladzijden.length;
   $('#terug').disabled = bladzij === 0;
   $('#verder').textContent = laatste ? 'Uit' : 'Volgende';
+  $('#verder').dataset.dsActie=laatste?'Verhaal sluiten':'Volgende bladzijde lezen';
 }
 
 $('#terug').addEventListener('click', () => { if (bladzij > 0) { bladzij--; toon(); } });
@@ -247,7 +212,7 @@ $('#andersverhaal').addEventListener('click', naarKeuze);
 function naarKeuze() {
   $('#leesblok').hidden = true;
   $('#kiesblok').hidden = false;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  document.querySelector('[data-verhaal="'+huidig.id+'"]')?.focus();
 }
 
 tekenKeuze();
@@ -259,7 +224,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/ios.js" defer></script>

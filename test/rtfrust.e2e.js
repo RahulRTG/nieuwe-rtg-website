@@ -4,25 +4,18 @@
    Draait alleen waar een browser beschikbaar is. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-
-const pw = laadPlaywright();
+const { letOpFouten } = require('./helper');
+const { inrichting } = require('./lib/foundation-route-browser');
+const { context } = require('./lib/foundation-kind-browser');
+const f = inrichting(test);
 
 test('Even rust: de ademteller loopt, de fasen wisselen en het stiltemoment vult de ring',
-  { skip: geenBrowser(pw) }, async () => {
-  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-rtfrust-e2e-'));
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
-  let browser;
+  { skip: f.skip, timeout: 60000 }, async () => {
+  const ctx = await context(f.browser, f.sessie);
   try {
-    browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
-    const fouten = [];
+    const page = await ctx.newPage(), fouten = [];
     letOpFouten(page, fouten);
-    await page.goto(base + '/apps/foundation/rust.html', { waitUntil: 'domcontentloaded' });
-    await page.evaluate(() => { localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); });
+    await f.land(page, 'rust', f.srv.base);
 
     /* de ademhaling: fase + teller, en de fase wisselt na vier tellen */
     await page.evaluate(() => { document.querySelector('#ademStart').click(); });
@@ -43,13 +36,11 @@ test('Even rust: de ademteller loopt, de fasen wisselen en het stiltemoment vult
     assert.equal(await page.evaluate(() => document.querySelector('#stilTekst').textContent), '',
       'tijdens de minuut is het scherm stil -- geen tekst, geen druk');
     await page.evaluate(() => { document.querySelector('#stilStart').click(); });
-    assert.ok(await page.evaluate(() => /Durf je\?/.test(document.querySelector('#stilTekst').textContent)),
+    assert.ok(await page.evaluate(() => /Een minuut voor jezelf/.test(document.querySelector('#stilTekst').textContent)),
       'stoppen mag altijd, zonder gedoe');
 
     assert.deepEqual(fouten, [], 'geen JS-fouten op de pagina');
   } finally {
-    if (browser) try { await browser.close(); } catch (e) {}
-    if (child) try { child.kill('SIGKILL'); } catch (e) {}
-    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+    await ctx.close();
   }
 });

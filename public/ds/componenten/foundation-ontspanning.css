@@ -1,0 +1,41 @@
+/* Rust en voorlezen delen de Foundation-bediening; het eigen tempo blijft leidend. */
+@layer rtg.component {
+ .ds-foundation-ontspanning .tab:not([hidden]) { display:flex; flex-direction:column; align-items:center; gap:var(--ds-ruimte-6); padding-block:var(--ds-ruimte-8); }
+ .ds-foundation-ontspanning .ademsub { max-inline-size:30rem; color:var(--ds-inkt-zacht); line-height:1.7; text-align:center; }
+ .ds-foundation-ontspanning .ademkring { display:grid; place-items:center; inline-size:min(100%,14rem); aspect-ratio:1; border:1px solid var(--ds-detail-groen); border-radius:var(--ds-radius-cirkel); background:var(--ds-detail-groen-vlak); text-align:center; transform:scale(.6); transition:transform 4s ease-in-out; }
+ .ds-foundation-ontspanning .ademkring.groot { transform:scale(1); }
+ .ds-foundation-ontspanning .ademfase { font:400 var(--ds-maat-kop)/1.4 var(--ds-letter-display); }
+ .ds-foundation-ontspanning .ademtel { min-block-size:1.5em; font-variant-numeric:tabular-nums; }
+ .ds-foundation-ontspanning .stilhoes { position:relative; inline-size:min(100%,14rem); aspect-ratio:1; }
+ .ds-foundation-ontspanning .stilring { inline-size:100%; block-size:100%; transform:rotate(-90deg); }
+ .ds-foundation-ontspanning .stilring circle { fill:none; stroke-width:2; }
+ .ds-foundation-ontspanning .stilring .grond { stroke:var(--ds-lijnkleur); }
+ .ds-foundation-ontspanning .stilring .loop { stroke:var(--ds-detail-goud); stroke-linecap:round; transition:stroke-dashoffset 1s linear; }
+ .ds-foundation-ontspanning .stiltekst { position:absolute; inset:0; display:grid; place-items:center; padding:var(--ds-ruimte-6); text-align:center; font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); }
+ .ds-foundation-ontspanning .tekenbox { inline-size:100%; aspect-ratio:16/9; overflow:hidden; background:var(--ds-cover-grond); border:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-ontspanning .tekenbox canvas { display:block; inline-size:100%; block-size:100%; }
+ .ds-foundation-ontspanning .tekentools { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); align-items:center; }
+ .ds-foundation-ontspanning main .kl { display:grid; place-items:center; padding:var(--ds-ruimte-2); border-color:transparent; }
+ .ds-foundation-ontspanning .kl[aria-pressed="true"] { border-color:var(--ds-inkt); }
+ .ds-foundation-ontspanning .kl i { display:block; inline-size:1.4rem; block-size:1.4rem; border-radius:var(--ds-radius-cirkel); border:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-ontspanning [data-kl="geel"] i { background:var(--ds-leerkleur-geel); }
+ .ds-foundation-ontspanning [data-kl="blauw"] i { background:var(--ds-leerkleur-blauw); }
+ .ds-foundation-ontspanning [data-kl="groen"] i { background:var(--ds-leerkleur-groen); }
+ .ds-foundation-ontspanning [data-kl="rood"] i { background:var(--ds-leerkleur-rood); }
+ .ds-foundation-ontspanning [data-kl="wit"] i { background:var(--ds-leerkleur-wit); }
+ .ds-foundation-ontspanning .bemkaart { max-inline-size:30rem; padding-block:var(--ds-ruimte-8); font:400 var(--ds-maat-kop)/1.6 var(--ds-letter-display); text-align:center; }
+ .ds-foundation-ontspanning .keuzelijst { display:grid; gap:var(--ds-ruimte-2); }
+ .ds-foundation-ontspanning main .titelknop { display:flex; align-items:center; gap:var(--ds-ruimte-4); text-align:start; border:0; border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4) 0; }
+ .ds-foundation-ontspanning .titelknop svg { flex:none; inline-size:3rem; block-size:3rem; color:var(--ds-detail-goud); }
+ .ds-foundation-ontspanning .titelknop b { display:block; font:400 1.15rem/1.5 var(--ds-letter-display); }
+ .ds-foundation-ontspanning .titelknop span span { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-foundation-ontspanning .plaat { margin-block:var(--ds-ruimte-6); padding:var(--ds-ruimte-6); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-ontspanning .plaat svg { display:block; inline-size:100%; block-size:9rem; color:var(--ds-detail-groen); }
+ .ds-foundation-ontspanning .tekst { font:400 clamp(1.25rem,3cqi,1.65rem)/1.8 var(--ds-letter-display); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-ontspanning .doen { border-inline-start:1px solid var(--ds-detail-goud); padding:var(--ds-ruimte-4); color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-foundation-ontspanning .paginaatje { color:var(--ds-inkt-zacht); align-self:center; font-size:var(--ds-maat-klein); }
+ .ds-foundation-ontspanning .onderrij { align-items:center; justify-content:space-between; }
+ @media(prefers-reduced-motion:reduce) {
+  .ds-foundation-ontspanning :is(.ademkring,.stilring .loop) { transition:none; }
+ }
+}

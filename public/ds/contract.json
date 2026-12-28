@@ -176,7 +176,8 @@
     "gezelschap",
     "labwerk",
     "veiligwerk",
-    "kantoorwerk"
+    "kantoorwerk",
+    "redactiewerk"
   ],
   "themabaar": [
     "--ds-grond",
@@ -473,6 +474,8 @@
     "public/apps/veilig.html": "test/veiligwerk-ds.e2e.js",
     "public/apps/isolatie.html": "test/veiligwerk-ds.e2e.js",
     "public/apps/werkplek.html": "test/kantoorwerk-ds.e2e.js",
-    "public/apps/rtgkantoor.html": "test/kantoorwerk-ds.e2e.js"
+    "public/apps/rtgkantoor.html": "test/kantoorwerk-ds.e2e.js",
+    "public/apps/redactie-pda.html": "test/redactiewerk-ds.e2e.js",
+    "public/apps/redactiekantoor.html": "test/redactiewerk-ds.e2e.js"
   }
 }

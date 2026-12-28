@@ -2022,3 +2022,35 @@ productieherstel. De EAP- en Trust Anchor-productiepoorten blijven afzonderlijk 
 Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
 `.review/kantoorwerk-build.log` en `.review/kantoorwerk-check.log`.
 De 912 verlopen APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.
+
+## Verslaggever en redactiekantoor
+
+De verslaggevers-PDA en het RTG-redactiekantoor gebruiken één DS-root en
+`redactiewerk.css`. De schrijftafel, drukkerij en nieuwstips delen fijne lijnen,
+leesbare formulieren, statusaccenten en dezelfde Edge. Legacybladen en lokale
+stijlblokken zijn verwijderd. Controllers zijn naar eigen scripts verplaatst;
+de leveranciersredactie en kantoorredactie houden hun eigen gegevens en rechten.
+
+Edge opent de verslaginvoer, recente stukken en bestaande redactiepanelen zonder
+publicatie of statuswijziging. Publiceren, eindredactie en drukstatus blijven
+expliciete bronhandelingen. Formuliervelden hebben toegankelijke namen en
+foutmeldingen blijven leesbaar in de pagina. Bij transportverlies wordt geen
+succes gemeld en blijft de verslaginvoer behouden. De introductie adviseert
+feitencontrole voordat een verslag wordt gepubliceerd.
+
+25 gerichte controles geslaagd zonder skips: 23 domein- en herkomstcontroles en
+twee browserketens. De browser bewijst conceptopslag en teruglezing, een editie
+in samenstelling, Edge zonder mutaties, verbindingsverlies en afgesloten
+invoer zonder inlog. Beide hosts en alle drie kantoorpanelen zijn gemeten op
+390/820/1440 px, drie thema's, RTL, 200% tekst en één Edge. De mobiele beelden
+zijn visueel beoordeeld. Logs: `.review/redactiewerk-browser-final.log` en
+`.review/redactiewerk-domein.log`; beelden: `.review/redactiewerk-beelden/`.
+
+Stand: **203/332 HTML-schermen**, 129 resterend. Deze schermmigratie kwalificeert
+niet de volledige nieuwsdistributie, fysieke drukstraat of alle redactieroutes.
+EAP, Trust Anchor en de overige productiepoorten blijven afzonderlijk gelden.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
+`.review/redactiewerk-build-final.log` en `.review/redactiewerk-check-final.log`.
+De DS-controle bevestigt 203 gemigreerde schermen zonder schendingen. De 912
+verlopen APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.

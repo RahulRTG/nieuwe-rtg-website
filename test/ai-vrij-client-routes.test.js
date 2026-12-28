@@ -81,7 +81,8 @@ test('Kantoren, Redactie en Werkplek labelen een handmatige of regelkaart zichtb
   assert.match(kantoren, /Handmatige werkkaart · geen model gebruikt\./);
   assert.match(kantoren, /r\.handmatig\?'Handmatige regelkaart per bureau klaargezet\.'/);
 
-  const redactie = lees('public/apps/redactiekantoor.html');
+  assert.match(lees('public/apps/redactiekantoor.html'), /redactiekantoor-scherm\.js/);
+  const redactie = lees('public/apps/redactiekantoor-scherm.js');
   assert.match(redactie, /Maak een conceptkaart/);
   assert.match(redactie, /auteur:r\.handmatig\?'Handmatige conceptkaart':'AI-concept'/);
   assert.match(redactie, /Handmatige regelcontrole; geen model gebruikt\./);

@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 114,
+    "schermenMetStijlblok": 112,
     "important": 7409
   },
   "uitzonderingen": [],
@@ -1308,23 +1308,11 @@
       "important": 0,
       "hex": 5
     },
-    "public/apps/redactie-pda.html": {
-      "blokken": 2,
-      "bytes": 3885,
-      "important": 0,
-      "hex": 5
-    },
     "public/apps/redactie.html": {
       "blokken": 2,
       "bytes": 10356,
       "important": 0,
       "hex": 9
-    },
-    "public/apps/redactiekantoor.html": {
-      "blokken": 2,
-      "bytes": 5811,
-      "important": 0,
-      "hex": 5
     },
     "public/apps/rijksloket.html": {
       "blokken": 3,

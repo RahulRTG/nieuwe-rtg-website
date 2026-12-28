@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-28T17:16:49.737Z",
-    "commit": "09417de587",
+    "op": "2026-12-28T18:31:34.264Z",
+    "commit": "647b5493cf",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 7,
     "instrument": "scripts/verstrengeling.js",
     "node": "v26.15.1"
   },
@@ -46529,7 +46529,7 @@
       "naar": "domein:util",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:util wordt door 111 knopen gebruikt (drempel 3)",
-      "gewicht": 2,
+      "gewicht": 3,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -56369,7 +56369,7 @@
       "naar": "motor:lib",
       "soort": "LAAGRAND",
       "grond": "domein gebruikt de laag eronder (motor)",
-      "gewicht": 1,
+      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": false
@@ -59949,7 +59949,7 @@
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
-      "gewicht": 12,
+      "gewicht": 13,
       "omhoog": false,
       "lek": false,
       "wederkerig": true

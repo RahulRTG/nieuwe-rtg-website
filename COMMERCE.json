@@ -364,7 +364,7 @@
         "retour": false
       },
       "bewijs": {
-        "toon": "lijst",
+        "toon": "beeld",
         "prijs": "bereken",
         "beschikbaarheid": "geefVrij",
         "reserveer": "claims",

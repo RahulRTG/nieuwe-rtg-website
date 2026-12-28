@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3673 bestanden en 24112 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3674 bestanden en 24115 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,13 +12,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3673 |
-| losse beweringen (`test(...)`) | 24112 |
+| toetsbestanden | 3674 |
+| losse beweringen (`test(...)`) | 24115 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 849 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 4 |
+| alleen in de kop *genoemd*, nog niet gemeten | 5 |
 | niets van beide | 152 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-544 bestanden, 1057 beweringen.
+545 bestanden, 1060 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3295,6 +3295,7 @@ toets omvalt.
 | `focus-ds.e2e.js` | 1 | -- | De echte FocusUI-owner op een DS- en bestaande host. De proef bewaakt dat sluiten nooit inhoud of domein-hidden wijzigt, dat een oude display:grid- regel de toestand niet doorbreekt en dat vergrote tekst bedienbaar... |
 | `foundation-coach-ds.e2e.js` | 2 | gezakt op `liegpoort /api/` | Echte Foundation-routes, serveruitgegeven gezinssessie van gekeurd ouderlid. Geen positieve API-stubs. |
 | `foundation-coach-kind-ds.e2e.js` | 7 | gezakt op `liegpoort /api/` | Echte accountgebonden gezinssessies en HTTP-readbacks. Geen positieve stubs. |
+| `foundation-dag-ds.e2e.js` | 3 | genoemd | Gezinsdag: echte mutaties, lokale opslag en status zonder GPS. |
 | `foundation-dossier-schermen.e2e.js` | 1 | -- | Elk werkelijk gedeeld coachscherm, met een serveruitgegeven leeftijdspas. |
 | `foundation-dossier.e2e.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-entry-lifecycle.e2e.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

@@ -10,7 +10,7 @@
   function json(r) { return r.json().catch(function () { return {}; }).then(function (x) { if (!r.ok) throw new Error(x.error || 'Deze gegevens zijn nu niet bereikbaar.'); return x; }); }
   function lidToken() { try { return localStorage.getItem('rtg_member_token') || ''; } catch (e) { return ''; } }
   function leesRitme() { try { return Object.assign({ slaap:'', beweging:'', eten:'', rust:'', gevoel:'' }, JSON.parse(localStorage.getItem(RITME_KEY) || '{}')); } catch (e) { return { slaap:'', beweging:'', eten:'', rust:'', gevoel:'' }; } }
-  function bewaarRitme() { try { localStorage.setItem(RITME_KEY, JSON.stringify(staat.ritme)); } catch (e) {} }
+  function bewaarRitme(nieuw) { try { localStorage.setItem(RITME_KEY, JSON.stringify(nieuw)); staat.ritme = nieuw; return true; } catch (e) { return false; } }
   function gezondheid() {
     return fetch('/api/foundation/gezin/' + encodeURIComponent(sessie.code) + '/gezondheid', { headers:{ Authorization:'Bearer ' + sessie.token } }).then(json);
   }
@@ -52,12 +52,12 @@
     d.getElementById('gwRust').value = staat.ritme.rust;
   }
   function bewaar(e) {
-    e.preventDefault(); var fout = d.getElementById('gwRitmeFout'); fout.textContent = '';
+    e.preventDefault(); var fout = d.getElementById('gwRitmeFout'); fout.className = 'gw-fout'; fout.textContent = '';
     var slaap = schoonGetal(d.getElementById('gwSlaap').value, 24, true), beweging = schoonGetal(d.getElementById('gwBeweging').value, 1440, false);
     if (slaap === null) { fout.textContent = 'Gebruik voor slaap een getal van 0 tot 24 uur.'; return; }
     if (beweging === null) { fout.textContent = 'Gebruik voor beweging een getal van 0 tot 1440 minuten.'; return; }
-    staat.ritme = Object.assign(staat.ritme, { slaap:slaap, beweging:beweging, eten:d.getElementById('gwEten').value, rust:d.getElementById('gwRust').value.trim().slice(0, 80) });
-    bewaarRitme(); W.ritme(staat); W.vandaag(staat); bindMedicatie(); fout.className = 'gw-fout is-gelukt'; fout.textContent = 'Uw ritme is op dit toestel bewaard.';
+    var nieuw = Object.assign({}, staat.ritme, { slaap:slaap, beweging:beweging, eten:d.getElementById('gwEten').value, rust:d.getElementById('gwRust').value.trim().slice(0, 80) });
+    if (!bewaarRitme(nieuw)) { fout.className = 'gw-fout'; fout.textContent = 'Niet bewaard. Opslag op dit toestel is niet beschikbaar. Uw vorige ritme blijft behouden.'; return; } W.ritme(staat); W.vandaag(staat); bindMedicatie(); fout.className = 'gw-fout is-gelukt'; fout.textContent = 'Uw ritme is op dit toestel bewaard.';
   }
   function gevoelStatus() {
     var labels = { goed:'Goed', zoso:'Zo zo', lastig:'Lastig' };
@@ -67,7 +67,7 @@
   d.addEventListener('click', function (e) {
     var nav = e.target.closest('[data-gw-tab],[data-gw-open]'), gevoel = e.target.closest('[data-gw-gevoel]');
     if (nav) { open(nav.dataset.gwTab || nav.dataset.gwOpen); return; }
-    if (gevoel) { staat.ritme.gevoel = gevoel.dataset.gwGevoel; bewaarRitme(); gevoelStatus(); }
+    if (gevoel) { if (bewaarRitme(Object.assign({}, staat.ritme, { gevoel:gevoel.dataset.gwGevoel }))) gevoelStatus(); else d.getElementById('gwGevoelStatus').textContent = 'Niet onthouden. Opslag op dit toestel is niet beschikbaar.'; }
   });
   d.getElementById('gwRitmeVorm').addEventListener('submit', bewaar);
   d.getElementById('gwBekijkDag').onclick = function () { d.getElementById('gwDagBegin').scrollIntoView({ behavior:'smooth' }); };

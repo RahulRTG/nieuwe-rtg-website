@@ -152,7 +152,8 @@
     "handel",
     "foundation-leren",
     "foundation-gezin",
-    "foundation-zorg"
+    "foundation-zorg",
+    "foundation-dag"
   ],
   "themabaar": [
     "--ds-grond",
@@ -392,6 +393,9 @@
     "public/apps/foundation/reis.html": "test/foundation-gezin-ds.e2e.js",
     "public/apps/foundation/zorg.html": "test/foundation-zorg-ds.e2e.js",
     "public/apps/foundation/oppasinfo.html": "test/foundation-zorg-ds.e2e.js",
-    "public/apps/foundation/privacy.html": "test/foundation-zorg-ds.e2e.js"
+    "public/apps/foundation/privacy.html": "test/foundation-zorg-ds.e2e.js",
+    "public/apps/foundation/samen-thuis.html": "test/foundation-dag-ds.e2e.js",
+    "public/apps/foundation/gezondheid-welzijn.html": "test/foundation-dag-ds.e2e.js",
+    "public/apps/foundation/veilig-vertrouwd.html": "test/foundation-dag-ds.e2e.js"
   }
 }

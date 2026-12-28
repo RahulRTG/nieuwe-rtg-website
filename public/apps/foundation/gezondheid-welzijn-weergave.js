@@ -34,7 +34,7 @@
       ['table', 'Eten & drinken', r.eten || 'Nog niet ingevuld', 'Geen score, alleen uw eigen beeld.'],
       ['balans', 'Rust', r.rust || 'Nog niet gepland', 'Een klein moment is ook een moment.']
     ];
-    doel.innerHTML = kaarten.map(function (k) { return '<article>' + glyph(k[0]) + '<small>' + esc(k[1]) + '</small><b>' + k[2] + '</b><span>' + esc(k[3]) + '</span></article>'; }).join(''); vul(doel);
+    doel.innerHTML = kaarten.map(function (k) { return '<article>' + glyph(k[0]) + '<small>' + esc(k[1]) + '</small><b>' + esc(k[2]) + '</b><span>' + esc(k[3]) + '</span></article>'; }).join(''); vul(doel);
   }
   function zorg(staat) {
     var doel = d.getElementById('gwZorg'), p = eigen(staat), nu = new Date().toISOString().slice(0, 10);

@@ -1075,3 +1075,40 @@ onafhankelijke productiekwalificatie.
 Build en de definitieve repositorycontrole slagen. De ontwerpratel en
 gegenereerde testregisters zijn bijgewerkt; de bestaande 912 vervallen
 APPWERKT-bewijzen blijven een afzonderlijk releasepunt.
+
+### Samen Thuis, Gezondheid & Welzijn en Veilig & Vertrouwd
+
+Alle elf bestaande inhoudsstanden van deze drie ingangen gebruiken nu de
+centrale DS-root, de gedeelde component `foundation-dag` en één Edge. De eigen
+navigatie staat bij de inhoud. Typografie, dunne lijnen, hoveraccenten en
+formulierweergave volgen de centrale thema's; de oude decoratieve beelden en
+routegebonden stijlbladen worden niet meer geladen. Profielinitialen gebruiken
+centrale kleuren. De oude bladen zijn ook uit de Foundation-cachelijst gehaald.
+
+Edge biedt de bestaande schermhandelingen: een gezinsafspraak voorbereiden,
+de actuele taak/hulpvraag bewaren, het eigen ritme aanpassen en lokaal bewaren,
+een status expliciet met het gezin delen of de kring en hulp bekijken. De
+schermowner en server behouden hun rechten en uitvoering. Openen van de
+hulppagina deelt niets; de korte status bevat geen GPS-coördinaten.
+
+Bij lokale ritme- en gevoelsopslag verschijnt geen succesmelding meer wanneer
+het toestel opslag weigert. Het eerder opgeslagen ritme blijft behouden. Eigen
+ritmetekst wordt als tekst weergegeven, ook wanneer iemand HTML invoert.
+
+Lokaal zijn 19 controles geslaagd: drie browserketens en zestien broncontroles,
+zonder overslagen. De browserketens gebruiken een echte tijdelijke server en
+gezinsprofielen. Getoetst zijn taak/agenda, hulpbericht, gedeeltelijke agendafout,
+kinderrechten, lokaal bewaren en heropenen, opslagweigering, profielscheiding,
+status delen en teruglezen, en een geweigerde statuswijziging. De opslag- en
+weigeringfouten worden doelgericht geïnjecteerd; de succesvolle gezinsmutaties
+lopen door de echte server. Alle elf standen zijn gecontroleerd op 390/820/1440
+pixels, drie modi, RTL, één Edge en uitsluitend centrale DS-stijl. Mobiele,
+tablet- en desktopbeelden zijn visueel beoordeeld. Bewijs:
+`.review/foundation-dag-*`.
+
+Stand: 147 van 330 schermen gemigreerd; 183 resterend. Dit is lokale
+schermvalidatie, geen onafhankelijke productiekwalificatie of uitrol.
+
+Build, centrale DS-controle en volledige repositorycontrole zijn geslaagd.
+De ontwerpratel is aangescherpt en de testregisters zijn bijgewerkt. De bestaande
+912 vervallen APPWERKT-bewijzen blijven een afzonderlijk releasepunt.

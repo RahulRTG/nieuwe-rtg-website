@@ -48,5 +48,5 @@ test('Gezondheid en Welzijn zit in hub, catalogus, gids, route en offline schil'
   assert.match(lees('server/kern/appgids-data/deel4.js'), /foundation\/gezondheid-welzijn\.html/);
   assert.match(lees('server/kern/wereldroutes/foundation.js'), /foundation\/gezondheid-welzijn\.html/);
   const sw = lees('public/apps/foundation/sw.js');
-  for (const bestand of ['gezondheid-welzijn.html', 'gezondheid-welzijn.js', 'gezondheid-welzijn-weergave.js', 'rtg-foundation-gezondheid-welzijn-2026.css', 'foundation-gezondheid-vandaag-v1.jpg', 'foundation-zorg-dichtbij-v1.jpg']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
+  for (const bestand of ['gezondheid-welzijn.html', 'gezondheid-welzijn.js', 'gezondheid-welzijn-weergave.js', '/ds/rtg-ds.css', 'foundation-gezondheid-vandaag-v1.jpg', 'foundation-zorg-dichtbij-v1.jpg']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
 });

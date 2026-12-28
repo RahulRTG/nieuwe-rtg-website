@@ -48,5 +48,5 @@ test('Veilig en Vertrouwd zit in hub, catalogus, gids, route en offline schil', 
   assert.match(lees('server/kern/appgids-data/deel4.js'), /foundation\/veilig-vertrouwd\.html/);
   assert.match(lees('server/kern/wereldroutes/foundation.js'), /foundation\/veilig-vertrouwd\.html/);
   const sw = lees('public/apps/foundation/sw.js');
-  for (const bestand of ['veilig-vertrouwd.html', 'veilig-vertrouwd.js', 'veilig-vertrouwd-weergave.js', 'rtg-foundation-veilig-vertrouwd-2026.css', 'foundation-veilig-vertrouwd-v1.jpg']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
+  for (const bestand of ['veilig-vertrouwd.html', 'veilig-vertrouwd.js', 'veilig-vertrouwd-weergave.js', '/ds/rtg-ds.css', 'foundation-veilig-vertrouwd-v1.jpg']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
 });

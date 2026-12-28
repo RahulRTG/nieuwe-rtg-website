@@ -4,8 +4,8 @@
   "gemeten": {
     "paden": 5623,
     "risicoGemarkeerd": 283,
-    "omkeerbaarGemeten": 58,
-    "beproefdePaden": 58
+    "omkeerbaarGemeten": 60,
+    "beproefdePaden": 60
   },
   "risicoVerdeling": {
     "geen": 64,
@@ -15,8 +15,8 @@
     "onbekend": 0
   },
   "omkeerbaarVerdeling": {
-    "onbekend": 5565,
-    "compensatie": 43,
+    "onbekend": 5563,
+    "compensatie": 45,
     "exact": 15
   }
 }

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T15:18:27.139Z",
-   "commit": "a3e78867",
+   "op": "2026-12-28T15:54:17.232Z",
+   "commit": "5a61ba8a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6797,10 +6797,10 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "1fcac3bc265a6972",
+  "ROUTEBRON.json": "a7b3328d7ffae957",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
-  "HERSTEL.json": "3f7f707fead7d060",
+  "HERSTEL.json": "9fc436fd198d7b81",
   "VERTROUWEN.json": "a029397fcef72f91",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "scripts/gezagsnoemer.js": "6f03917150dcd838",
@@ -6886,8 +6886,8 @@
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
-  "metVermoedeTerugweg": 48,
-  "bevestigdeTerugweg": 58
+  "metVermoedeTerugweg": 46,
+  "bevestigdeTerugweg": 60
  },
  "historischNietAangeboden": [],
  "capabilities": [
@@ -31538,7 +31538,7 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
-   "herstel": "vermoed",
+   "herstel": "bevestigd",
    "herstelTegenhanger": "/api/member/democratie/actie/stop",
    "bereik": "verboden"
   },
@@ -31553,7 +31553,7 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
-   "herstel": "vermoed",
+   "herstel": "bevestigd",
    "herstelTegenhanger": "/api/member/democratie/actie/start",
    "bereik": "verboden"
   },

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T13:53:23.268Z",
-   "commit": "4cac50e7",
+   "op": "2026-12-28T15:18:27.139Z",
+   "commit": "a3e78867",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6797,10 +6797,10 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "fdf277b115883dd7",
+  "ROUTEBRON.json": "1fcac3bc265a6972",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
-  "HERSTEL.json": "50169a5e3712b535",
+  "HERSTEL.json": "3f7f707fead7d060",
   "VERTROUWEN.json": "a029397fcef72f91",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "scripts/gezagsnoemer.js": "6f03917150dcd838",
@@ -6886,8 +6886,8 @@
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
-  "metVermoedeTerugweg": 49,
-  "bevestigdeTerugweg": 51
+  "metVermoedeTerugweg": 48,
+  "bevestigdeTerugweg": 58
  },
  "historischNietAangeboden": [],
  "capabilities": [
@@ -11782,6 +11782,8 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
+   "herstel": "vermoed",
+   "herstelTegenhanger": "/api/beraad/sluit",
    "bereik": "verboden"
   },
   {
@@ -11795,6 +11797,8 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
+   "herstel": "vermoed",
+   "herstelTegenhanger": "/api/beraad/open",
    "bereik": "verboden"
   },
   {
@@ -12815,7 +12819,7 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
-   "herstel": "vermoed",
+   "herstel": "bevestigd",
    "herstelTegenhanger": "/api/care/annuleer",
    "bereik": "verboden"
   },
@@ -21290,6 +21294,8 @@
    "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
+   "herstel": "bevestigd",
+   "herstelTegenhanger": "/api/foundation/school/module/weg",
    "bereik": "verboden"
   },
   {
@@ -21329,6 +21335,8 @@
    "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
+   "herstel": "bevestigd",
+   "herstelTegenhanger": "/api/foundation/school/module/maak",
    "bereik": "verboden"
   },
   {
@@ -30107,7 +30115,7 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 3 schakel(s) nooit gemeten (AUDIT, FAILURE, ROLLBACK)",
-   "herstel": "vermoed",
+   "herstel": "bevestigd",
    "herstelTegenhanger": "/api/meet/maak",
    "bereik": {
     "member": "voorstel",
@@ -31530,6 +31538,8 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
+   "herstel": "vermoed",
+   "herstelTegenhanger": "/api/member/democratie/actie/stop",
    "bereik": "verboden"
   },
   {
@@ -31543,6 +31553,8 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
+   "herstel": "vermoed",
+   "herstelTegenhanger": "/api/member/democratie/actie/start",
    "bereik": "verboden"
   },
   {
@@ -38724,7 +38736,7 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 1 schakel(s) nooit gemeten (ROLLBACK)",
-   "herstel": "vermoed",
+   "herstel": "bevestigd",
    "herstelTegenhanger": "/api/office/atelierweb/bewaar",
    "bereik": "verboden"
   },
@@ -59459,7 +59471,7 @@
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 2 schakel(s) nooit gemeten (FAILURE, ROLLBACK)",
    "herhalingBesluit": "creatie",
-   "herstel": "vermoed",
+   "herstel": "bevestigd",
    "herstelTegenhanger": "/api/samen/weg",
    "bereik": "verboden"
   },
@@ -59526,7 +59538,7 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 4 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
-   "herstel": "vermoed",
+   "herstel": "bevestigd",
    "herstelTegenhanger": "/api/samen/maak",
    "bereik": "verboden"
   },

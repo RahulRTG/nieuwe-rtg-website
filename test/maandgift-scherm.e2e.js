@@ -16,7 +16,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
+const { edgeBediening, wachtOpSchil, startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
   kantoorAlsPersoon, wachtOpTekst, tekstVan } = require('./helper');
 
 const pw = laadPlaywright();
@@ -57,7 +57,9 @@ test('Maandgift: de boardroom zet hem open, een gever geeft per maand en stopt w
 
     /* 1. De boardroom. */
     const k = await open('rtg_office_token', kantoor, '/apps/foundation/kantoor.html', { width: 1200, height: 1000 });
-    const giften = async () => { await k.getByText('Giften', { exact: true }).first().click(); await k.waitForSelector('#giftWissel', { state: 'visible' }); };
+    /* Zodra Edge klaar is, toont die de tabbladen en verdwijnt de rij op de
+       pagina. Klikken in die rij won het alleen op een snelle machine. */
+    const giften = async () => { await edgeBediening(k, 'Giften'); await k.waitForSelector('#giftWissel', { state: 'visible' }); };
     await giften();
     await k.locator('#giftWissel').click();
     await wachtOpTekst(k, /Welke giftvormen/, { in: '#giftMeld' });
@@ -110,6 +112,7 @@ test('Maandgift: de boardroom zet hem open, een gever geeft per maand en stopt w
     /* 4. Stoppen, ook als de boardroom giften inmiddels dicht heeft gezet. */
     assert.equal((await post('/api/rtfos/gift/stand/zet', { stand: 'dicht' }, kantoor)).status, 200);
     await p.reload({ waitUntil: 'domcontentloaded' });
+    await wachtOpSchil(p); // de schil verschuift de pagina nog; een klik ertussen valt naast de knop
     await p.waitForSelector('#maandStop', { state: 'visible' });
     assert.equal(await p.locator('#maandReken').isVisible(), false, 'er was een nieuwe maandgift te zetten terwijl giften dicht staan');
     await p.locator('#maandStop').click();

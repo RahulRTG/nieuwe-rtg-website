@@ -7,7 +7,9 @@ const assert = require('node:assert/strict');
 const crypto = require('crypto');
 const { maakBestemmingsaanbod } = require('../server/kern/bestemmingsaanbod');
 
-const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+// 'vandaag' is de dag van het huis, niet die van UTC: na middernacht in Amsterdam is het in UTC nog gisteren
+const { datumIn, plusDagen } = require('../server/kern/tijdzone');
+const dag = (n) => plusDagen(datumIn(), n);
 const zaak = (code, type, meer) => Object.assign({ code, name: code, type, city: 'Pôrto' }, meer);
 function kernMet(zaken, meer) {
   return Object.assign({ db: { data: { suppliers: zaken }, capsVan: s => s.caps || [] }, transactiesLid: { boekingenVanZaak: () => [{ kind: 'huur', autoId: 'a1', van: dag(5), tot: dag(8), status: 'aangevraagd' }] },

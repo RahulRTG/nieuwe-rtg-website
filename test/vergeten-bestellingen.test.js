@@ -31,7 +31,9 @@ const goed = async (pad, lijf, token) => {
   assert.equal(r.status, 200, pad + ': ' + JSON.stringify(r.body).slice(0, 200));
   return r.body;
 };
-const dag = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+// 'vandaag' is de dag van het huis, niet die van UTC: na middernacht in Amsterdam is het in UTC nog gisteren
+const { datumIn, plusDagen } = require('../server/kern/tijdzone');
+const dag = n => plusDagen(datumIn(), n);
 const opSchijf = () => JSON.parse(fs.readFileSync(path.join(TMP, 'db.json'), 'utf8'));
 
 async function lid(naam, i) {

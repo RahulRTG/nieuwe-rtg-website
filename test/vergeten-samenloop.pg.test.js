@@ -35,7 +35,9 @@ const { commandHeel } = require('../server/pg/spoorketen');
 
 const BRON = process.env.DATABASE_URL || process.env.PG_URL;
 require('./infra').verplicht('pg', !!BRON, 'DATABASE_URL ontbreekt; twee verzoeken tegelijk vragen PostgreSQL');
-const datum = (over) => new Date(Date.now() + over * 86400000).toISOString().slice(0, 10);
+// 'vandaag' is de dag van het huis, niet die van UTC: na middernacht in Amsterdam is het in UTC nog gisteren
+const { datumIn, plusDagen } = require('../server/kern/tijdzone');
+const datum = (over) => plusDagen(datumIn(), over);
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 /* Servers op een eigen, verse database, met een tweede verbinding ernaast. */

@@ -60,7 +60,7 @@ function wijzigKv(map, werk) {
 async function kindWerk(rol, email) {
   if (rol === 'aanmaken-geerfd') return historischAccount(process.env.RTG_DATA_DIR, invoer(email));
   if (rol === 'poging') {
-    try { return { account: historischAccount(process.env.RTG_DATA_DIR, invoer(email)) }; }
+    try { return { account: historischAccount(process.env.RTG_DATA_DIR, invoer(email), { pogingen: Number(process.env.FIXTURE_POGINGEN || 1) }) }; }
     catch (e) { return { fout: e.message }; }
   }
   if (rol === 'wijzig-bron') {
@@ -68,7 +68,7 @@ async function kindWerk(rol, email) {
       kv.exec('BEGIN IMMEDIATE');
       kv.exec("UPDATE meta SET v=v+1 WHERE k='ver'");
       const ver = kv.prepare("SELECT v FROM meta WHERE k='ver'").get().v;
-      kv.prepare('INSERT INTO kv(key,val,ver,deleted) VALUES(?,?,?,0)').run('fixtureWijziging', '{"actueel":true}', ver);
+      kv.prepare('INSERT OR REPLACE INTO kv(key,val,ver,deleted) VALUES(?,?,?,0)').run('fixtureWijziging', '{"actueel":true}', ver);
       kv.exec('COMMIT');
       kv.exec('PRAGMA wal_checkpoint(TRUNCATE)');
     });
@@ -251,7 +251,7 @@ if (process.argv[2] === KIND) {
       const grens = ${JSON.stringify(grens)};
       let gedaan = false;
       function wissel() {
-        if (gedaan) return;
+        if (gedaan || fs.existsSync(${JSON.stringify(controle)})) return;
         gedaan = true;
         const r = spawnSync(process.execPath, [${JSON.stringify(__filename)}, ${JSON.stringify(KIND)}, 'wijzig-bron'], {
           cwd: ${JSON.stringify(ROOT)}, encoding: 'utf8', timeout: 10000,
@@ -288,5 +288,11 @@ if (process.argv[2] === KIND) {
     const accounts = new DatabaseSync(path.join(map, 'rtg.db'), { readOnly: true });
     try { assert.equal(accounts.prepare('SELECT count(*) AS aantal FROM users').get().aantal, 1); }
     finally { accounts.close(); }
+
+    // een draaiende server schrijft even en is dan klaar: een nieuwe poging op de verse stand lukt
+    fs.rmSync(controle);
+    const weer = kind(map, 'poging', '', 'mag-niet@example.test', { FIXTURE_POGINGEN: '2', NODE_OPTIONS: '--require=' + JSON.stringify(preload) });
+    assert.ok(fs.existsSync(controle), 'de eerste poging botste opnieuw');
+    assert.equal(weer.fout, undefined); assert.ok(weer.account.id);
   });
 }

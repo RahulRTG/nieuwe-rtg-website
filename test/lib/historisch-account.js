@@ -7,7 +7,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const assert = require('node:assert/strict');
-module.exports = function historischAccount(dir, invoer, { encKey = process.env.RTG_ENC_KEY || '' } = {}) {
+module.exports = function historischAccount(dir, invoer, { encKey = process.env.RTG_ENC_KEY || '', pogingen = 5 } = {}) {
   const echt = fs.realpathSync(dir), tijdelijk = fs.realpathSync(os.tmpdir());
   assert.ok(echt.startsWith(tijdelijk + path.sep) && path.basename(echt).startsWith('rtg-'),
     'alleen een expliciete RTG-testmap onder os.tmpdir');
@@ -114,12 +114,15 @@ module.exports = function historischAccount(dir, invoer, { encKey = process.env.
     accounts.checkpoint();
     process.stdout.write('ACCOUNT=' + JSON.stringify({ id: u.id, tier: u.tier }) + '\\n');
   `;
-  const r = spawnSync(process.execPath, ['-e', code], {
+  // schrijft de draaiende server net iets weg, dan is er geen account gemaakt en mag het opnieuw
+  const maak = () => spawnSync(process.execPath, ['-e', code], {
     cwd: path.join(__dirname, '../..'), input: JSON.stringify(invoer),
     encoding: 'utf8', timeout: 30000,
     env: { ...process.env, RTG_DATA_DIR: echt, NODE_ENV: 'test', RTG_STORE: 'sqlite',
       DATABASE_URL: '', PG_URL: '', RTG_MAGNAAT_TEST: '1', RTG_KLOK: '', RTG_ENC_KEY: encKey }
   });
+  let r = maak();
+  for (let n = 1; n < pogingen && r.status !== 0 && /veranderde tijdens de fixturecontrole/.test(r.stderr); n++) r = maak();
   assert.equal(r.status, 0, r.stderr || r.stdout);
   const regel = r.stdout.split('\n').find(s => s.startsWith('ACCOUNT='));
   assert.ok(regel, r.stdout);

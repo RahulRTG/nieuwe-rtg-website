@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T20:42:52.329Z",
-    "commit": "f2725dfb4",
+    "op": "2026-12-28T20:54:58.908Z",
+    "commit": "0ddcac017",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
@@ -3203,6 +3203,7 @@
         "scripts/lib/proefverbinding.js",
         "scripts/lib/proefvrijgave.js",
         "scripts/lib/promotieboek.js",
+        "scripts/lib/proof-envelope-cure.js",
         "scripts/lib/proof-envelope.js",
         "scripts/lib/publiek.js",
         "scripts/lib/publieke-tls-proef.js",
@@ -12015,6 +12016,7 @@
         "test/projectie-oudecode.test.js",
         "test/promotieboek-takken.test.js",
         "test/promotieboek.test.js",
+        "test/proof-envelope-cure.test.js",
         "test/provider-sandbox.test.js",
         "test/providerstatus-client.test.js",
         "test/proxykop.test.js",
@@ -15437,7 +15439,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1457,
+        "plekken": 1458,
         "domeinen": 377,
         "alsVeld": 245,
         "vrij": false,
@@ -15527,7 +15529,7 @@
       },
       {
         "naam": "zekerheid",
-        "plekken": 447,
+        "plekken": 448,
         "domeinen": 188,
         "alsVeld": 32,
         "vrij": false,

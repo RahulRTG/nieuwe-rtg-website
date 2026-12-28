@@ -36,7 +36,8 @@ const SLEUTELS = {
   'POST /api/foundation/school/opdracht/maak': { zelfdeVerzoek: true },     // titel, verplicht
   'POST /api/foundation/school/module/maak': { zelfdeVerzoek: true },       // titel, verplicht
   'POST /api/foundation/school/invoer/neem': { zelfdeVerzoek: true },       // modules en gebruiksrecht, allebei verplicht
-  'POST /api/foundation/school/invoer/lees': { leest: true },
+  'POST /api/foundation/school/invoer/lees': { nietIdempotent: true,
+    waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },
   'POST /api/foundation/school/module/kopieer': { zelfdeVerzoek: true },    // klas, bronklas en module, alle drie verplicht
   /* Bijlagen bij een opdracht (28 december 2026). De route herkent een
      herhaling zelf; een bewaard antwoord zou een foto noemen die intussen weg is. */

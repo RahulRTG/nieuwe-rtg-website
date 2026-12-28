@@ -62,7 +62,7 @@ const CONTRACTEN = Object.fromEntries([
   zet('module/maak', KLAS, DUBBELTIK),
   zet('module/kopieer', KLAS, DUBBELTIK),
   zetIn('invoer/neem', KLAS, DUBBELTIK),
-  leest('invoer/lees', KLAS),
+  zetIn('invoer/lees', KLAS, 'na het lezen staat er geen module in de klas; alleen de virusscanner noteert elke keuring'),
   zet('module/zet', KLAS, TWEEMAAL),
   zet('module/weg', KLAS, TWEEMAAL),
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),

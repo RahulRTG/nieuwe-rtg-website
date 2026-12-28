@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,64 +9,19 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .topnav{display:flex;align-items:center;gap:.7rem;padding:.7rem 1rem;border-bottom:1px solid var(--lijn);}
-  .topnav .brand{font-family:var(--serif);font-weight:500;}.topnav .brand b{color:var(--rtg-leesgoud,var(--goud));}
-  .topnav a{margin-left:auto;color:var(--zacht);text-decoration:none;font-size:.85rem;}
-  .wrap{max-width:40rem;margin:0 auto;padding:1.6rem 1.2rem 3rem;}
-  .hero{text-align:center;margin-bottom:1.4rem;}
-  .kick{margin-bottom:.6rem;}
-  .logo{font-family:var(--serif);font-size:2rem;font-weight:500;line-height:1.15;}
-  .logo b{color:var(--rtg-leesgoud,var(--goud));}
-  .deck{color:var(--zacht);line-height:1.55;margin-top:.7rem;}
-  .stappen{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin:1.2rem 0;}
-  @media(max-width:520px){.stappen{grid-template-columns:1fr;}}
-  .stap{padding:.9rem;text-align:center;}
-  .stap .n{color:var(--rtg-leesgoud,var(--goud));font-family:var(--serif);font-size:1.2rem;}
-  .stap p{color:var(--zacht);font-size:.82rem;line-height:1.4;margin-top:.2rem;}
-  .kies{display:flex;gap:.5rem;margin-bottom:1rem;}
-  .kies button{flex:1;background:#1c1a16;color:var(--zacht);border-radius:0;padding:.7rem;font-size:.9rem;border:1px solid var(--lijn);}
-  .kies button.aan{background:var(--goud);color:#1a1710;font-weight:700;border-color:var(--goud);}
-  .form .veld{margin-bottom:.7rem;}
-  textarea.veld{min-height:5rem;resize:vertical;}
-  label.lab{display:block;font-size:.82rem;color:var(--zacht);margin-bottom:.25rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .discreet{font-size:.8rem;color:var(--zacht);line-height:1.5;border-top:1px solid var(--lijn);padding-top:1rem;margin-top:1rem;}
-  .klaar{text-align:center;padding:2.5rem 1rem;}
-  .klaar .em{font-size:3rem;}
-  .klaar h2{font-family:var(--serif);font-weight:500;font-size:1.5rem;margin:.6rem 0;}
-  .klaar p{color:var(--zacht);line-height:1.55;max-width:28rem;margin:0 auto;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-186m9vs:not(#_#_#_){width:100%}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body data-rtg-context-bron="foundation.reis" class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="foundation.reis" class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-gezin ds-persoonlijk ds-reis" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
 <div class="topnav"><span class="brand">Rahul Travel <b>Foundation</b></span><a href="index.html">← Foundation</a></div>
-<div class="wrap" id="wrap" role="main">
+<main class="ds-taak ds-foundation-inhoud" id="wrap">
   <div class="hero">
     <div class="kick">Op reis met de foundation</div>
-    <div class="logo">Iedereen verdient <b>even weg</b>.</div>
+    <h1>Iedereen verdient even weg.</h1>
   </div>
 
   <div class="stappen">
@@ -76,32 +31,32 @@
   </div>
 
   <div class="kies">
-    <button data-soort="aanvraag" class="aan">Voor mij / mijn gezin</button>
-    <button data-soort="voordracht">Een gezin voordragen</button>
+    <button data-soort="aanvraag" aria-pressed="true" class="aan">Voor mij / mijn gezin</button>
+    <button data-soort="voordracht" aria-pressed="false">Een gezin voordragen</button>
   </div>
 
   <div class="form">
-    <label class="lab" id="labNaam">Jouw naam</label>
+    <label class="lab" id="labNaam" for="fNaam">Jouw naam</label>
     <input class="veld" id="fNaam" maxlength="60" placeholder="Voor- en achternaam">
-    <label class="lab">Hoe kunnen we contact opnemen? (telefoon of e-mail)</label>
+    <label class="lab" for="fContact">Hoe kunnen we contact opnemen? (telefoon of e-mail)</label>
     <input class="veld" id="fContact" maxlength="90" placeholder="Telefoon of e-mail">
-    <label class="lab" id="labGezin">Over het gezin (aantal personen, leeftijden kinderen)</label>
+    <label class="lab" id="labGezin" for="fGezin">Over het gezin (aantal personen, leeftijden kinderen)</label>
     <input class="veld" id="fGezin" maxlength="200" placeholder="Bijv. 2 volwassenen en 3 kinderen (4, 8 en 11)">
-    <label class="lab" id="labWaarom">Vertel kort waarom</label>
+    <label class="lab" id="labWaarom" for="fWaarom">Vertel kort waarom</label>
     <textarea class="veld" id="fWaarom" maxlength="1500" placeholder="Wat maakt het nu zwaar, en wat zou een paar dagen weg betekenen? Een paar zinnen is genoeg."></textarea>
-    <div class="fout" id="fout"></div>
-    <button class="knop s-186m9vs" id="verstuur" data-hoofdactie>Versturen naar de foundation</button>
+    <div class="fout" id="fout" role="alert"></div>
+    <button class="knop" id="verstuur" data-ds-actie="Versturen naar de foundation" data-hoofdactie>Versturen naar de foundation</button>
   </div>
 
   <div class="discreet">Discreet en veilig. Je gegevens gaan alleen naar de RTFoundation om contact met je op te nemen, nergens anders heen. Je hoeft je nergens voor te schamen: hulp vragen is sterk.</div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 let soort='aanvraag';
 document.querySelectorAll('.kies button').forEach(b=> b.addEventListener('click', ()=>{
-  document.querySelectorAll('.kies button').forEach(x=>x.classList.remove('aan')); b.classList.add('aan'); soort=b.dataset.soort;
+  document.querySelectorAll('.kies button').forEach(x=>{x.classList.remove('aan');x.setAttribute('aria-pressed','false');}); b.classList.add('aan'); b.setAttribute('aria-pressed','true'); soort=b.dataset.soort;
   const vd = soort==='voordracht';
   $('#labGezin').textContent = vd ? 'Over het gezin dat je voordraagt' : 'Over jouw gezin (aantal personen, leeftijden kinderen)';
   $('#labWaarom').textContent = vd ? 'Waarom verdient dit gezin dit?' : 'Vertel kort waarom';
@@ -118,7 +73,7 @@ $('#verstuur').addEventListener('click', async ()=>{
     const d=await r.json().catch(()=>({})); if(!r.ok) throw new Error(d.error||'Er ging iets mis.');
     $('#wrap').innerHTML='<div class="klaar"><h2>Verstuurd, dankjewel.</h2>'+
       '<p>De RTFoundation heeft je bericht ontvangen en neemt persoonlijk en discreet contact met je op. Er zit geen haast of druk bij, we nemen de tijd. Sterkte, en tot snel.</p>'+
-      '<p class="h-mt140"><a class="knop grijs" href="index.html">Terug naar alle hulp</a></p></div>';
+      '<p><a class="knop grijs" href="index.html">Terug naar alle hulp</a></p></div>';
   }catch(e){ $('#fout').textContent=e.message; $('#verstuur').disabled=false; $('#verstuur').textContent='Versturen naar de foundation'; }
 });
 if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});

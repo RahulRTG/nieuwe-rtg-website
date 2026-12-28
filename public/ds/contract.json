@@ -150,7 +150,8 @@
     "galerij",
     "meet",
     "handel",
-    "foundation-leren"
+    "foundation-leren",
+    "foundation-gezin"
   ],
   "themabaar": [
     "--ds-grond",
@@ -384,6 +385,9 @@
     "public/apps/foundation/overhoren.html": "test/foundation-leren-ds.e2e.js",
     "public/apps/foundation/presenteren.html": "test/foundation-werkvormen-ds.e2e.js",
     "public/apps/foundation/projecten.html": "test/foundation-werkvormen-ds.e2e.js",
-    "public/apps/foundation/klas.html": "test/foundation-werkvormen-ds.e2e.js"
+    "public/apps/foundation/klas.html": "test/foundation-werkvormen-ds.e2e.js",
+    "public/apps/foundation/ochtend.html": "test/foundation-gezin-ds.e2e.js",
+    "public/apps/foundation/verjaardagen.html": "test/foundation-gezin-ds.e2e.js",
+    "public/apps/foundation/reis.html": "test/foundation-gezin-ds.e2e.js"
   }
 }

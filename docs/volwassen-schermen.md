@@ -1019,3 +1019,29 @@ regressieketen volgt nu expliciet de tabbladen naar lijsten en projecten en
 controleert nog steeds verbindingsverlies, herstel en eigendomsgrenzen.
 Bewijs en beelden staan onder `.review/foundation-werkvormen-*`.
 Stand: 138 gemigreerd, 192 resterend. Geen volledige productiekwalificatie.
+
+### Ochtendritme, Verjaardagen en Foundation-reis
+
+Drie volgende schermen gebruiken de centrale DS-root en de gedeelde component
+`foundation-gezin`. De oude stijlbladen en inline stijlblokken zijn verwijderd.
+Dunne lijnen, rustige velden en benoemde bediening gelden ook voor dynamische
+stappen en wensen. De cadeauvoortgang gebruikt een native progress-element.
+Edge biedt een ochtendstap toevoegen, een verjaardag toevoegen en het expliciet
+versturen van de Foundation-reisaanvraag. Cadeauclaims en bijdragen blijven bij
+hun persoon; de bestaande serverrechten en het verrassingsslot blijven eigenaar.
+Deze Foundation-reisroute is niet de zakelijke EAP-reisaanvraag.
+
+Drie browserketens en dertien domeintests slagen zonder overslagen. Getoetst:
+ochtendstap toevoegen, afvinken, teruglezen en verwijderen; een gezinslid koppelen,
+een wens reserveren en de reservering en het potje verborgen houden voor de
+jarige; reisvalidatie, voordracht, foutantwoord zonder succesmelding en echte
+serverontvangst. De browserproeven omvatten 390/820/1440 pixels, drie modi, RTL,
+één Edge en uitsluitend centrale DS-stijl. Mobiele en desktopbeelden zijn
+visueel beoordeeld. Bewijs: `.review/foundation-gezin-*`.
+
+Stand: 141 van 330 gemigreerd, 189 resterend. Geen productie-uitrol of
+onafhankelijke productiekwalificatie.
+
+Build en de volledige repositorycontrole zijn geslaagd. De ontwerpratel en de
+genereerde testregisters zijn bijgewerkt; 912 vervallen APPWERKT-bewijzen blijven
+als bestaande releasewaarschuwing zichtbaar.

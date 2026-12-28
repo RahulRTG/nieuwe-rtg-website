@@ -12,21 +12,25 @@
    Wat hij doet. Een lege database en een server zoals hij in productie staat.
    Eerst de bezoeker van buiten. Dan de eerste dag langs de echte deuren
    (test/lib/eerste-dag.js), en na elke stap alle adressen die daardoor opengaan:
-   het eerste lid, het kantoor en het technische bord, de eerste zaak, en per branche
-   een zaak die vandaag is goedgekeurd. De adressen komen uit DEKKING.json, dus een
-   nieuw adres loopt vanzelf mee. Tijdens zo'n ronde bewaart de requestcommit niets
-   (test/lib/verzoekcommit-stil.js): elk adres ziet dezelfde lege database, in welke
-   volgorde dan ook. Daarna nog een keer in de demostand, voor de producten die in
-   productie dicht zijn: een betaalde RTG Pass, een Business Pass, een gezin, en de
-   branches waar een vergunning of een uitnodiging voor nodig is.
+   het eerste lid, het kantoor en het technische bord, zijn werkruimte, entiteit en
+   onderneming, de eerste zaak, en per branche een zaak die vandaag is goedgekeurd. De
+   adressen komen uit DEKKING.json, dus een nieuw adres loopt vanzelf mee. Tijdens zo'n
+   ronde bewaart de requestcommit niets (test/lib/verzoekcommit-stil.js): elk adres ziet
+   dezelfde lege database, in welke volgorde dan ook. Daarna nog een keer in de
+   demostand, voor de producten die in productie dicht zijn: een betaalde RTG Pass, een
+   Business Pass, een gezin met een kind in de klas, een school, een genootschap, een lab,
+   een stadsafdeling, een festival, en de branches waar een vergunning of een uitnodiging
+   voor nodig is.
 
    Wat hij NIET bewijst:
    - dat het antwoord klopt. Elk adres krijgt een lege opdracht en zegt dus vaak nee;
-     dat is goed. Fout is een 500, een opslag die weigert, of geen antwoord. Een 503
-     van een product dat bewust dicht is telt niet als fout;
-   - iets over een deur waar deze proef geen sleutel van heeft, zoals een schoolklas,
-     een ontwikkelaar of de werkruimte van een bedrijf. Zo'n adres zegt nee voordat zijn
-     lezer draait. De laatste toets telt ze, noemt de families en houdt een bovengrens.
+     dat is goed. Fout is een 500, een opslag die weigert, geen antwoord, of een adres
+     dat pas NA zijn antwoord bewaart. Een 503 van een product dat bewust dicht is telt
+     niet als fout;
+   - iets over een deur waar deze proef geen sleutel van heeft, zoals die van een
+     app-ontwikkelaar, een rekening bij de bank of een personeelssysteem van buiten. Zo'n
+     adres zegt nee voordat zijn lezer draait. De laatste toets telt ze, noemt de families
+     en houdt een bovengrens.
 
    De regel per onderdeel: test/leeszonderscheppen-verse-database.test.js. De regel
    van de poort: test/legebak.test.js. Deze toets hoort bij de verplichte
@@ -42,17 +46,18 @@ const eersteDag = require('./lib/eerste-dag');
 const BRON = process.env.DATABASE_URL || process.env.PG_URL;
 require('./infra').verplicht('pg', !!BRON, 'DATABASE_URL ontbreekt; een verse database vraagt PostgreSQL');
 
-/* Elk adres zonder iets in te vullen, met wie er aanklopt. Waar het pad een nummer of een
-   sleutel verwacht staat er een die niet bestaat. */
+/* Elk adres zonder iets in te vullen, met wie er aanklopt. */
 const VAN = { lid: [], zaak: [], kantoor: [], techniek: [] };
 for (const regel of require('../DEKKING.json').aangeraakt) {
-  const [methode, kaal] = regel.split(' '), pad = kaal.replace(/:\w+/g, 'bestaat-niet');
+  const [methode, pad] = regel.split(' ');
   const wie = /^\/api\/(supplier|staff)\//.test(pad) ? 'zaak' : /^\/api\/techniek\//.test(pad) ? 'techniek'
     : /^\/api\/(office|boardroom|kantoor|command|cluster|rtfkantoor)(\/|$)/.test(pad) ? 'kantoor' : 'lid';
-  VAN[wie].push([methode, pad]);
+  VAN[wie].push({ methode, pad });
 }
-
-const GEZIN = VAN.lid.filter(([, pad]) => /^\/api\/(foundation|rtf)\//.test(pad));
+const naamVan = adres => adres.methode + ' ' + adres.pad;
+// waar het pad een nummer of een sleutel verwacht en `vul` er geen geeft, staat er een die niet bestaat
+const ingevuld = (pad, vul = {}) => pad.replace(/:(\w+)/g, (_, naam) => vul[naam] || 'bestaat-niet');
+const onder = regel => VAN.lid.filter(({ pad }) => regel.test(pad));
 /* Zegt een adres tegen een lid dat hier iemand anders hoort te staan, dan gaat het mee in die ronde. */
 const HOORT_BIJ = [['kantoor', /Geen backoffice-sessie/], ['zaak', /Niet ingelogd als leverancier/]];
 
@@ -83,15 +88,23 @@ const OPSLAG = /opslagbevestiging|duurzaam bevestigen|laadt zijn gegevens|schrij
    toch op een kier, dan is de ronde mislukt en niet stil groen. */
 const KIER = /op een kier gezet/;
 
-/* Wat in deze proef minstens een keer voorbij de deur kwam, over alle rondes heen. */
-const binnen = new Set(), naamVan = adres => adres.join(' ');
+/* Wat in deze proef minstens een keer voorbij de deur kwam, over alle rondes heen. Een nee dat
+   alleen zegt dat er geen werkruimte, gezin of zaak achter de vraag staat is ook een deur: dan is
+   het adres niet bekeken, welk nummer er ook boven het antwoord staat. */
+const binnen = new Set(); let rondgekomen = 0;
+const DEUR = new RegExp(['Kies een werkruimte', 'Dit (bedrijf|gezin) kennen', 'opnieuw in bij je gezin', 'staat niet op (uw naam|naam van uw zaak)',
+  'Dit (onderzoek|lab|genootschap) bestaat niet', 'Deze (stadsafdeling bestaat|les kennen)', 'Klas niet gevonden', 'geen enkele organisatie'].join('|'));
+const voorDeDeur = r => [401, 403, 409, 503].includes(r.status) || (r.status >= 400 && DEUR.test(r.tekst));
 
 async function verseServer(t, env) {
   const db = await require('./lib/living-world-pg-database')(BRON);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-verse-db-')), vlag = path.join(tmp, 'stil');
-  const srv = await startServer({ env: { ...env(tmp), DATABASE_URL: db.url, PG_URL: '', RTG_PROEF_STIL: vlag,
+  let srv;   // ook een server die niet opkomt laat geen database en geen map achter
+  t.after(async () => {
+    try { if (srv) await stopNet(srv.child); await db.close(); } finally { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); }
+  });
+  srv = await startServer({ env: { ...env(tmp), DATABASE_URL: db.url, PG_URL: '', RTG_PROEF_STIL: vlag,
     NODE_OPTIONS: ((process.env.NODE_OPTIONS || '') + ' -r ' + path.join(__dirname, 'lib', 'verzoekcommit-stil.js')).trim() } });
-  t.after(async () => { await stopNet(srv.child); await db.close(); fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); });
   let teller = 0;
   const vraag = async (methode, pad, body, token) => {
     // elke tweehonderd vragen een ander adres van buiten: de deurrem van 300 per minuut is hier niet het onderwerp
@@ -107,7 +120,9 @@ async function verseServer(t, env) {
   /* Een klok van het huis die buiten een verzoek om bewaart, zet de opslag een
      tiende seconde dicht voor iedereen; het antwoord zegt dan met Retry-After dat je
      het nog eens moet proberen. Dat doet een scherm, en dat doen wij dus ook. Een
-     adres dat de opslag ZELF dichtgooit doet dat elke keer, en blijft dus staan. */
+     adres dat de opslag in zijn antwoord dichtgooit doet dat elke keer, en blijft dus
+     staan. Wie dat pas na zijn antwoord doet treft een ander: die schrijft de voorlader
+     op, en teLaat() leest dat aan het eind van de proef. */
   let gewacht = 0;
   const metGeduld = async (...wat) => {
     for (let keer = 0; ; keer++) {
@@ -118,17 +133,18 @@ async function verseServer(t, env) {
   };
   const post = (pad, body, token) => metGeduld('POST', pad, body, token);
 
-  /* Alle adressen van een deur, zes tegelijk. Geeft hoeveel er slaagden. */
+  /* Alle adressen van een deur, zes tegelijk. Geeft hoeveel er slaagden. `leeft` is het adres dat
+     zegt of de sessie er na de ronde nog is, `vul` wat er in een pad op de plek van :naam komt. */
   const elders = { lid: new Set(), zaak: new Set(), kantoor: new Set(), techniek: new Set() };
-  async function veeg(wie, token, leeft, { adressen = [...VAN[wie], ...elders[wie]], naam = wie, body = {} } = {}) {
+  async function veeg(wie, token, leeft, { adressen = [...VAN[wie], ...elders[wie]], naam = wie, body = {}, vul } = {}) {
     fs.writeFileSync(vlag, '');
-    const rij = adressen.filter(([, pad]) => !SLUIT.includes(pad)), fout = [], tel = { gelukt: 0, dicht: 0, binnen: 0 };
+    const rij = adressen.filter(({ pad }) => !SLUIT.includes(pad)), fout = [], tel = { gelukt: 0, dicht: 0, binnen: 0 };
     await Promise.all(Array.from({ length: 6 }, async () => {
       for (let adres; (adres = rij.shift());) {
         try {
-          const r = await metGeduld(adres[0], adres[1], body, token);
+          const r = await metGeduld(adres.methode, ingevuld(adres.pad, vul), body, token);
           if (r.status < 400) tel.gelukt++;
-          if (![401, 403, 409, 503].includes(r.status)) { binnen.add(naamVan(adres)); tel.binnen++; }
+          if (!voorDeDeur(r)) { binnen.add(naamVan(adres)); tel.binnen++; }
           if (r.status === 500 || (r.status > 500 && (OPSLAG.test(r.tekst) || KIER.test(r.tekst)))) fout.push(naamVan(adres) + ' -> ' + r.status + ' ' + (r.body.error || r.tekst));
           else if (r.status > 500) tel.dicht++;
           else if (r.status === 401) for (const [deur, zin] of HOORT_BIJ) if (deur !== wie && zin.test(r.tekst)) elders[deur].add(adres);
@@ -138,7 +154,7 @@ async function verseServer(t, env) {
     fs.rmSync(vlag);
     assert.deepEqual(fout.sort(), [], naam + ': ' + fout.length + ' van ' + adressen.length + ' adressen vallen om op een verse database');
     // een ronde waarin de sessie halverwege dichtging heeft niets gemeten
-    const nog = await post(leeft, {}, token);
+    const nog = await metGeduld(...(leeft.startsWith('GET ') ? ['GET', leeft.slice(4)] : ['POST', leeft]), {}, token);
     assert.equal(nog.status, 200, naam + ': de sessie leeft na de ronde nog: ' + nog.tekst);
     t.diagnostic(naam + ': ' + adressen.length + ' adressen, ' + tel.gelukt + ' gelukt, ' + tel.dicht + ' bewust dicht, ' + gewacht + ' keer opnieuw geprobeerd');
     return tel;
@@ -146,11 +162,13 @@ async function verseServer(t, env) {
   /* De adressen van een branche, met een zaak uit die branche. Komt er geen enkele binnen, dan
      is dit niet zijn deur en bewijst de ronde niets. */
   async function branche(naam, families, token) {
-    const adressen = [...VAN.zaak, ...elders.zaak].filter(([, pad]) => families.split(' ').includes(familie(pad)));
+    const adressen = [...VAN.zaak, ...elders.zaak].filter(({ pad }) => families.split(' ').includes(familie(pad)));
     const tel = await veeg('zaak', token, '/api/supplier/state', { adressen, naam });
     assert.ok(tel.binnen > 0, naam + ': van ' + adressen.length + ' adressen (' + families + ') ging er geen enkel open');
   }
-  return { ...srv, tmp, vlag, vraag: metGeduld, post, veeg, branche };
+  // de adressen die nog iets wilden bewaren toen hun antwoord al weg was
+  const teLaat = () => fs.existsSync(vlag + '-te-laat') ? [...new Set(fs.readFileSync(vlag + '-te-laat', 'utf8').trim().split('\n'))].sort() : [];
+  return { ...srv, tmp, vlag, vraag: metGeduld, post, veeg, branche, teLaat };
 }
 
 /* Twee servers met elk een eigen database, tegelijk: ze delen niets, en samen kost het de helft. */
@@ -178,12 +196,27 @@ test.describe('een verse database', { concurrency: 2 }, () => {
       assert.equal(await inlog(email), pad === '/api/logout' ? 200 : 401, pad + ': en wat er daarna van het account over is');
     }
 
-    const { kantoor, techniek } = await dag.eigenaar();
+    const { eigen, kantoor, techniek } = await dag.eigenaar();
     assert.ok((await s.veeg('kantoor', kantoor, '/api/office/state')).gelukt > 250);
     assert.ok((await s.veeg('techniek', techniek, '/api/techniek/vingerafdruk')).gelukt > 20);
+
+    /* Wat een lid zelf begint: een werkruimte, een entiteit en een onderneming, en het bureau van
+       de eigenaar. Zonder zo'n nummer in de vraag zegt elk van deze adressen nee aan de deur. */
+    const { werkruimte } = await dag.stap('/api/bedrijf/werkruimte/maak', { naam: 'Proef BV' }, lid);
+    const entiteit = (await dag.stap('/api/concern/entiteit/nieuw', { naam: 'Proef BV', soort: 'bv', rechtsvorm: 'bv', land: 'NL' }, lid)).entiteit.id;
+    const onderneming = (await dag.stap('/api/onderneming/nieuw', { naam: 'Proef', werktitel: 'Proef' }, lid)).onderneming.id;
+    for (const [naam, regel, body, token, minstens] of [
+      ['werkruimte', /^\/api\/(bedrijf|tenant)\//, { werkruimte }, lid, 30],
+      ['entiteit', /^\/api\/concern\//, { id: entiteit, entiteit, entiteitId: entiteit }, lid, 15],
+      ['onderneming', /^\/api\/onderneming\//, { id: onderneming, onderneming, ondernemingId: onderneming }, lid, 18],
+      ['werkplek', /^\/api\/werkplek\//, { code: 'rtg', huis: 'rtg', bedrijf: 'rtg' }, eigen, 15]
+    ]) assert.ok((await s.veeg('lid', token, '/api/auth/me', { adressen: onder(regel), naam, body })).gelukt > minstens, naam);
+
     const { zaak } = await dag.eersteZaak(kantoor);
     assert.ok((await s.veeg('zaak', zaak, '/api/supplier/state')).gelukt > 220);
     for (const [soort, families] of Object.entries(BRANCHES.productie)) await s.branche(soort, families, (await dag.eersteZaak(kantoor, soort)).zaak);
+    assert.deepEqual(s.teLaat(), [], 'deze adressen bewaren pas na hun antwoord; dat zet de opslag dicht voor iedereen');
+    rondgekomen++;
   });
 
   test('demo: ook wat in productie nog dicht is valt niet om', { timeout: 420000 }, async t => {
@@ -194,8 +227,40 @@ test.describe('een verse database', { concurrency: 2 }, () => {
     const lid = (await dag.stap('/api/auth/login', { login: email, password: eersteDag.WACHTWOORD, pasApp: 'rtg' })).token;
     assert.equal((await dag.stap('/api/auth/me', {}, lid)).user.tier, 'rtg', 'met een betaalde pas');
     assert.ok((await s.veeg('lid', lid, '/api/auth/me')).gelukt > 480);
+    const baas = async code => {
+      const { staff } = await dag.stap('/api/supplier/roster', { code });
+      return (await dag.stap('/api/supplier/login', { code, staffId: staff.find(x => x.role === 'manager').id, pin: '1234' })).token;
+    };
     const gezin = await dag.stap('/api/foundation/gezin/maak', { gezinsnaam: 'Proef', naam: 'Ouder', pin: '1234', bevoegdGezin: true, privacyAkkoord: true });
-    await s.veeg('lid', lid, '/api/auth/me', { adressen: GEZIN, naam: 'gezin', body: { code: gezin.code, token: gezin.token } });
+    const { profiel } = await dag.stap('/api/foundation/gezin/profiel/maak', { code: gezin.code, token: gezin.token, naam: 'Kind Proef', rol: 'kind', groep: 'kind' });
+    const kind = (await dag.stap('/api/foundation/gezin/profiel/kies', { gezinscode: gezin.gezinscode, profielId: profiel.id })).token;
+    const thuis = 'GET /api/foundation/gezin/' + gezin.code + '/ochtend';
+    assert.ok((await s.veeg('lid', gezin.token, thuis, { adressen: onder(/^\/api\/(foundation|rtf)\//),
+      naam: 'gezin', body: { code: gezin.code, token: gezin.token }, vul: { code: gezin.code } })).gelukt > 120);
+
+    /* Een school met een leraar en een klas, en daarna wat een lid, het kantoor en een zaak zelf
+       beginnen: een genootschap, een onderzoekslab, een stadsafdeling en een festival. */
+    const kantoor = await kantoorAlsPersoon(s.base, null, OWNER_EMAIL), op = '/api/foundation/school/';
+    const { schoolCode, beheerToken } = await dag.stap(op + 'school/maak', { naam: 'Proefschool', plaats: 'Delft' });
+    await dag.stap('/api/office/school/decide', { code: schoolCode, action: 'goedkeuren' }, kantoor);
+    const { personeelId, personeelToken } = await dag.stap(op + 'personeel/aanmeld', { schoolCode, naam: 'Juf Proef', rol: 'leraar' });
+    await dag.stap(op + 'personeel/besluit', { schoolCode, beheerToken, personeelId, akkoord: true });
+    const klas = await dag.stap(op + 'leraar/klas/maak', { schoolCode, personeelToken, naam: 'Groep 4' });
+    await dag.stap(op + 'koppel', { code: gezin.code, token: kind, klasCode: klas.code });
+    const groep = (await dag.stap('/api/genootschap/richt-op', { naam: 'Proefkring', soort: 'openbaar' }, lid)).groep.id;
+    const lab = (await dag.stap('/api/lab2/lab/maak', { stad: 'Proefstad', naam: 'Proeflab' }, kantoor)).lab.id;
+    const stad = (await dag.stap('/api/rtfos/stad/maak', { naam: 'Haarlem' }, kantoor)).stad.id;
+    await dag.stap('/api/rtfos/stad/status', { id: stad, status: 'actief' }, kantoor);
+    const gastheer = await baas('ESVEDRA'), festival = (await dag.stap('/api/festival/nieuw', { naam: 'Proeffeest' }, gastheer)).festival.id;
+    const editie = (await dag.stap('/api/festival/editie', { festival, jaar: 2027 }, gastheer)).editie.id;
+    for (const [naam, regel, body, token, leeft, minstens] of [
+      ['school', /^\/api\/foundation\/school\//, { schoolCode, beheerToken, personeelToken, klasCode: klas.code, code: gezin.code, token: gezin.token }, gezin.token, thuis, 60],
+      ['leerling', /^\/api\/(foundation|rtf)\//, { code: gezin.code, token: kind, klasCode: klas.code, profielId: profiel.id }, kind, thuis, 110],
+      ['genootschap', /^\/api\/genootschap\//, { groep, id: groep }, lid, '/api/auth/me', 12],
+      ['lab', /^\/api\/lab2\//, { labId: lab, lab, id: lab }, kantoor, '/api/office/state', 11],
+      ['stad', /^\/api\/rtfos\//, { stadId: stad, stad, id: stad }, kantoor, '/api/office/state', 30],
+      ['festival', /^\/api\/festival\//, { festival, editie, id: festival }, gastheer, '/api/supplier/state', 13]
+    ]) assert.ok((await s.veeg('lid', token, leeft, { adressen: onder(regel), naam, body, vul: { code: gezin.code } })).gelukt > minstens, naam);
 
     /* De hoogste pas, langs de keuring en het besluit van een mens, en alleen voor wat de
        RTG Pass niet open kreeg. */
@@ -206,21 +271,19 @@ test.describe('een verse database', { concurrency: 2 }, () => {
     assert.equal((await dag.stap('/api/auth/me', {}, business)).user.tier, 'business');
     await s.veeg('lid', business, '/api/auth/me', { adressen: VAN.lid.filter(adres => !binnen.has(naamVan(adres))), naam: 'business' });
 
-    const baas = async code => {
-      const { staff } = await dag.stap('/api/supplier/roster', { code });
-      return (await dag.stap('/api/supplier/login', { code, staffId: staff.find(x => x.role === 'manager').id, pin: '1234' })).token;
-    };
     assert.ok((await s.veeg('zaak', await baas('KIKUNOI'), '/api/supplier/state')).gelukt > 220);
     for (const [code, families] of Object.entries(BRANCHES.demo)) await s.branche(code, families, await baas(code));
-    const kantoor = await kantoorAlsPersoon(s.base, null, OWNER_EMAIL);
     assert.ok((await s.veeg('kantoor', kantoor, '/api/office/state')).gelukt > 250);
+    assert.deepEqual(s.teLaat(), [], 'deze adressen bewaren pas na hun antwoord; dat zet de opslag dicht voor iedereen');
+    rondgekomen++;
   });
 });
 
 test('wat deze proef niet zag: adressen die nergens verder kwamen dan de deur', t => {
+  assert.equal(rondgekomen, 2, 'niet geteld: een ronde hierboven is niet afgemaakt');
   const rest = Object.values(VAN).flat().filter(adres => !binnen.has(naamVan(adres))), per = {};
-  for (const [, pad] of rest) { const f = familie(pad); per[f] = (per[f] || 0) + 1; }
+  for (const { pad } of rest) { const f = familie(pad); per[f] = (per[f] || 0) + 1; }
   const lijst = Object.entries(per).sort((a, b) => b[1] - a[1]).map(([f, n]) => f + ' ' + n).join(', ');
   t.diagnostic(rest.length + ' van ' + Object.values(VAN).flat().length + ' adressen kwamen nergens voorbij de deur: ' + lijst);
-  assert.ok(rest.length < 600, 'voor ' + rest.length + ' adressen heeft deze proef geen sleutel; hoort er een ronde of een branche bij? ' + lijst);
+  assert.ok(rest.length < 530, 'voor ' + rest.length + ' adressen heeft deze proef geen sleutel; hoort er een ronde of een branche bij? ' + lijst);
 });

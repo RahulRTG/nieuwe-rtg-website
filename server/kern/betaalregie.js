@@ -8,6 +8,7 @@ const { PROVIDERS, FASES, FASE_LABEL, IT_FASES } = require('./betaalregie-catalo
 module.exports = function maakBetaalregie({ d, save, betaal, env, nu, afhandeling }) {
   const omgeving = env || process.env;
   const nuIso = nu || (() => klokDatum().toISOString());
+  const bronnen = []; // een domein dat zelf binnen RTG Pay terugboekt, levert zijn eigen vastgelopen regels aan
 
   function staat() {
     const data = d();
@@ -89,7 +90,7 @@ module.exports = function maakBetaalregie({ d, save, betaal, env, nu, afhandelin
     if (cijfers.terugbetalingControle) problemen.push({ ernst: 'kritiek', code: 'TERUGBETALING-CONTROLE',
       tekst: cijfers.terugbetalingControle + ' terugbetaling(en) wachten op menselijke controle.' });
     // regels met een knop: vastgelopen terugbetalingen en betalingen op controle (./betaalregie-waarheid.js)
-    problemen.push(...cijfers.regels);
+    problemen.push(...cijfers.regels, ...bronnen.flatMap(bron => bron()));
     if (cijfers.terugbetalingWacht) problemen.push({ ernst: 'waarschuwing', code: 'TERUGBETALING-WACHT',
       tekst: cijfers.terugbetalingWacht + ' terugbetaling(en) wachten op providerbevestiging.' });
     const inbox = Object.values(d().betaalWaarheidMeldingen || {});
@@ -158,6 +159,6 @@ module.exports = function maakBetaalregie({ d, save, betaal, env, nu, afhandelin
   // blijft eigenaar van transities, idempotentie en financiële controles.
   const herstel = naam => body => afhandeling && typeof afhandeling[naam] === 'function'
     ? afhandeling[naam](body) : { status: 503, error: 'De betaalwaarheid draait hier niet.' };
-  return { PROVIDERS, FASES, overzicht, zetFase, kiesVoorkeur, proef,
+  return { PROVIDERS, FASES, overzicht, zetFase, kiesVoorkeur, proef, regelsErbij: bron => { bronnen.push(bron); },
     terugAfhandelen: herstel('terugAfhandelen'), controleAfronden: herstel('controleAfronden') };
 };

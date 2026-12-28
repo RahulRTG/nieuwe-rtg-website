@@ -72,6 +72,7 @@
     if (m.status === 'reservering-aangevraagd') return 'RESERVATION_PENDING';
     if (m.status === 'reservering-onbekend') return 'RESERVATION_UNKNOWN';
     if (m.status === 'reservering-geweigerd') return 'RESERVATION_REJECTED';
+    if (m.status === 'terugbetaling-loopt') return 'REFUND_PENDING';
     if (m.status === 'bevestigd') {
       var bewijs = m.reservering || {};
       if (bewijs.state !== 'CONFIRMED' || lijst(bewijs.missing).indexOf('provider-confirmation') !== -1)
@@ -83,6 +84,15 @@
     if (m.ikBetaalde || m.anderBetaalde) return 'MEET_AWAITING_BOTH';
     if (lijst(m.berichten).length) return 'CONVERSATION';
     return 'MATCH';
+  }
+
+  /* Heeft nog eens tikken zin, dan zonder nieuwe betaling: het geld komt terug, of de tafel wordt alsnog gevraagd. */
+  function nakijken(match) {
+    var m = match && typeof match === 'object' ? match : {};
+    if (m.status === 'terugbetaling-loopt' || m.status === 'reservering-geweigerd') return true;
+    var gevraagd = !!(m.reservering && m.reservering.reference);
+    return !!(m.ikBetaalde && m.anderBetaalde && !gevraagd &&
+      (m.status === 'reservering-onbekend' || m.status === 'wacht-op-betaling'));
   }
 
   function gesprekstarters(match) {
@@ -107,5 +117,5 @@
   }
 
   return Object.freeze({ daggroet:daggroet, initialen:initialen, redenen:redenen, kandidaat:kandidaat, hoofdfoto:hoofdfoto,
-    vandaag:vandaag, fase:fase, gesprekstarters:gesprekstarters, hashVoor:hashVoor, leesHash:leesHash });
+    vandaag:vandaag, fase:fase, nakijken:nakijken, gesprekstarters:gesprekstarters, hashVoor:hashVoor, leesHash:leesHash });
 }));

@@ -613,7 +613,7 @@ const EIGEN_MODULE = new Map([
   ['gastbetaling-hervat.test.js', ['server/routes/gast/betalen-buiten.js']],
   ['gastbetaling-scherm.test.js', ['server/routes/gast/herhaling-buiten.js']],
   ['demo-accounts.test.js', ['server/kern/initdata/demo-accounts.js']],
-  ['vonk-terugbetaling.test.js', ['server/kern/vonk/payment.js']],
+  ['vonk-terugbetaling.test.js', ['server/kern/vonk/payment.js', 'server/kern/vonk/terugbetaling.js']],
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],

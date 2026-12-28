@@ -12,7 +12,7 @@ const DAG_MAX = 6;            // de eindige dagselectie
 const PRIJS_CENTEN = 1000;    // EUR 10 p.p.
 const RTG_CENTEN = 500;       // waarvan EUR 5 voor RTG; de rest is aanbetaling bij de zaak
 
-function maakVonk({ db, save, crypto, schoon, accounts, leeftijdVan, codenaamVan, keyVanCodenaam,
+function maakVonk({ db, save, bewerkCollectie, crypto, schoon, accounts, leeftijdVan, codenaamVan, keyVanCodenaam,
   haversine, etaMinutes, reserveerTafel, pay, notify, sseToCustomer, sseToOffice, connectionBlocking,
   media, connectionMediaTicketSecret }) {
   const id = () => 'vonk' + crypto.randomBytes(5).toString('hex');
@@ -105,7 +105,7 @@ function maakVonk({ db, save, crypto, schoon, accounts, leeftijdVan, codenaamVan
   if (connectionBlocking && connectionBlocking.onBlock)
     connectionBlocking.onBlock((a, b) => communication.terminatePair(a, b, 'BLOCKED'));
 
-  const ctx = { db, save, schoon, id, nu, d, mag, likeVan, matchTussen, publiek, DAG_MAX, niveauVan, geblokkeerd,
+  const ctx = { db, save, bewerkCollectie, schoon, id, nu, d, mag, likeVan, matchTussen, publiek, DAG_MAX, niveauVan, geblokkeerd,
     Projection,
     profileMedia, communication,
     codenaamVan, keyVanCodenaam, haversine,

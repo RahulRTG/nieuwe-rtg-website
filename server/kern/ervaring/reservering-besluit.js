@@ -134,7 +134,7 @@ module.exports = (ctx) => {
           ? 'De zaak heeft jullie tafel bevestigd voor ' + r.datum + ' om ' + r.tijd + '.'
           : nieuweStatus === 'bevestigd'
             ? 'Het zaakbesluit is ontvangen. RTG controleert de bevestiging; dit is nog geen afspraak.'
-          : 'De zaak kon jullie tafel niet bevestigen. Vonk houdt dit zichtbaar voor opvolging.' }); } catch (error) {}
+          : 'De zaak kon jullie tafel niet bevestigen. Open deze match in Vonk om uw betaling terug te krijgen.' }); } catch (error) {}
       try { sseToCustomer(wie, 'vonk', { kind: 'reservation-decision', id: vonkMatch.id }); } catch (error) {}
     }
     sseToCustomer(r.customerKey, 'sync', { scope: 'reserveringen' });

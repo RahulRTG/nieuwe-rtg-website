@@ -52,6 +52,17 @@ test('Vonk-fasen onderscheiden match, gesprek, bevestigde en actieve date', () =
     tafel:{ datum:'2026-09-22' } }, '2026-09-22'), 'RESERVATION_UNKNOWN');
 });
 
+test('de knop om een betaling na te kijken staat er alleen als nog eens tikken zin heeft', () => {
+  const beiden = { ikBetaalde:true, anderBetaalde:true };
+  assert.equal(Vonk.fase({ status:'terugbetaling-loopt' }), 'REFUND_PENDING');
+  for (const m of [{ status:'terugbetaling-loopt' }, { ...beiden, status:'reservering-geweigerd', reservering:{ reference:'R1' } },
+    { ...beiden, status:'reservering-onbekend', reservering:{ reference:null } }, { ...beiden, status:'wacht-op-betaling' }])
+    assert.equal(Vonk.nakijken(m), true, JSON.stringify(m));
+  for (const m of [{}, { status:'wacht-op-betaling', ikBetaalde:true }, { ...beiden, status:'reservering-aangevraagd', reservering:{ reference:'R1' } },
+    { ...beiden, status:'reservering-onbekend', reservering:{ reference:'R1' } }, { ...beiden, status:'bevestigd', reservering:{ reference:'R1' } }])
+    assert.equal(Vonk.nakijken(m), false, JSON.stringify(m));
+});
+
 test('gesprekstarters gebruiken uitsluitend geprojecteerde matchvelden', () => {
   const prompts = Vonk.gesprekstarters({ kenmerken:{ leven:{ label:'Een rustig leven' } },
     wanneer:{ samen:{ slot:'do-avond' } }, verborgen:'geheim' });

@@ -12,6 +12,7 @@ const STATES = Object.freeze({
   RESERVATION_PENDING: 'RESERVATION_PENDING',
   RESERVATION_UNKNOWN: 'RESERVATION_UNKNOWN',
   RESERVATION_REJECTED: 'RESERVATION_REJECTED',
+  REFUND_PENDING: 'REFUND_PENDING',
   DATE_CONFIRMED: 'DATE_CONFIRMED',
   DATE_ACTIVE: 'DATE_ACTIVE',
   POST_DATE: 'POST_DATE'
@@ -57,6 +58,7 @@ function match({ match: m, key, now, communication }) {
   else if (m.status === 'reservering-aangevraagd') state = STATES.RESERVATION_PENDING;
   else if (m.status === 'reservering-onbekend') state = STATES.RESERVATION_UNKNOWN;
   else if (m.status === 'reservering-geweigerd') state = STATES.RESERVATION_REJECTED;
+  else if (m.status === 'terugbetaling-loopt') state = STATES.REFUND_PENDING;
   else {
     const keuzes = m.halfweg && m.halfweg.keuzes ? m.halfweg.keuzes : {};
     const aantal = Object.keys(keuzes).length;
@@ -66,11 +68,14 @@ function match({ match: m, key, now, communication }) {
   const basis = ['connection.message', 'connection.media', 'connection.communication.consent', 'connection.safety.block'];
   if (communication && communication.voice) basis.push('connection.voice');
   if (communication && communication.video) basis.push('connection.video');
-  if (![STATES.DATE_ACTIVE, STATES.POST_DATE, STATES.RESERVATION_PENDING,
-    STATES.RESERVATION_UNKNOWN].includes(state)) {
-    basis.push('connection.meet.plan', 'connection.meet.choose');
-    if (m.tafel && !(m.betaald && m.betaald[key])) basis.push('connection.payment.confirm');
-  }
+  /* Eerst het geld terug, dan pas een andere plek: anders staat een nieuwe tafel op een betaling aan de vorige zaak. */
+  const eerstTerug = [STATES.RESERVATION_REJECTED, STATES.REFUND_PENDING].includes(state);
+  if (!eerstTerug && ![STATES.DATE_ACTIVE, STATES.POST_DATE, STATES.RESERVATION_PENDING,
+    STATES.RESERVATION_UNKNOWN].includes(state)) basis.push('connection.meet.plan', 'connection.meet.choose');
+  /* Zolang er geen tafel is aangevraagd mag ook wie al betaalde nog eens tikken. Zo komt een aanvraag of teruggave die
+     bleef liggen alsnog rond, zonder dat de ander daarvoor nodig is. */
+  if (eerstTerug || (m.tafel && !m.reserveringId && TOEGESTAAN[EVENTS.CONFIRM_PAYMENT].includes(state)))
+    basis.push('connection.payment.confirm');
   if (state === STATES.DATE_ACTIVE) basis.push('connection.meet.plan', 'connection.route');
   return { surface, state, candidates: basis, fingerprint: {
     id: m.id, status: m.status, date, choices: Object.keys((m.halfweg && m.halfweg.keuzes) || {}).sort(),
@@ -83,12 +88,14 @@ function match({ match: m, key, now, communication }) {
 const TOEGESTAAN = Object.freeze({
   [EVENTS.CHOOSE_CANDIDATE]: [STATES.DISCOVERY],
   [EVENTS.SEND_MESSAGE]: [STATES.CONVERSATION, STATES.MEET_PLANNING, STATES.MEET_AWAITING_BOTH,
-    STATES.RESERVATION_PENDING, STATES.RESERVATION_UNKNOWN, STATES.RESERVATION_REJECTED, STATES.DATE_CONFIRMED],
+    STATES.RESERVATION_PENDING, STATES.RESERVATION_UNKNOWN, STATES.RESERVATION_REJECTED, STATES.REFUND_PENDING,
+    STATES.DATE_CONFIRMED],
   [EVENTS.PLAN_MEET]: [STATES.CONVERSATION, STATES.MEET_PLANNING, STATES.MEET_AWAITING_BOTH,
     STATES.RESERVATION_REJECTED, STATES.DATE_CONFIRMED, STATES.DATE_ACTIVE],
   [EVENTS.CHOOSE_PLACE]: [STATES.CONVERSATION, STATES.MEET_PLANNING, STATES.MEET_AWAITING_BOTH,
     STATES.RESERVATION_REJECTED],
-  [EVENTS.CONFIRM_PAYMENT]: [STATES.CONVERSATION, STATES.MEET_PLANNING, STATES.MEET_AWAITING_BOTH],
+  [EVENTS.CONFIRM_PAYMENT]: [STATES.CONVERSATION, STATES.MEET_PLANNING, STATES.MEET_AWAITING_BOTH,
+    STATES.RESERVATION_UNKNOWN, STATES.RESERVATION_REJECTED, STATES.REFUND_PENDING],
   [EVENTS.BLOCK]: Object.values(STATES)
 });
 

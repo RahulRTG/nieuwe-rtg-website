@@ -6,9 +6,9 @@
 
    1. DE TEKST KOMT UIT DE BRON, letterlijk (scripts/officieel-bron.js). Er wordt
       niets samengevat of aangevuld.
-   2. WAT DE BRON NIET ZEGT, WETEN WIJ NIET. De publicatie van SLO noemt geen
-      wettelijke status en geen ingangsdatum. Die staan hier dus op null, met
-      de reden, en nergens als "geldend".
+   2. WAT WIJ NIET HEBBEN NAGEKEKEN, WETEN WIJ NIET. De publicatie noemt geen
+      wettelijke status. Die staat er apart bij, met de pagina waar hij vandaan
+      komt; is er niets nagekeken, dan staat hij op null en nooit op "geldend".
    3. EEN KOPPELING IS EEN VOORSTEL tot een vakspecialist hem naast de bron heeft
       gelegd. Tot dan mag niemand hieruit lezen dat een school aan de wet voldoet.
    4. EEN UITGAVE WORDT NOOIT AANGEPAST. Een nieuwe publicatie is een nieuwe
@@ -18,8 +18,14 @@ const { DOELEN } = require('./leerstof-bibliotheek');
 
 const UITGAVEN = [require('./leerstof-data/officieel-nl-po-rekenen.json')];
 
-const JURIDISCH = { status: null, ingangsdatum: null,
-  waarom: 'De publicatie van SLO noemt geen wettelijke status en geen ingangsdatum; dat is nog niet in de regeling zelf nagekeken.' };
+/* De status staat niet in de publicatie zelf en is apart nagekeken. Hij hangt aan
+   EEN uitgave: een volgende erft hem niet en begint weer op onbekend. */
+const JURIDISCH = {
+  'nl-po-rekenen@slo-2026.7': { status: 'geldend', sinds: '2026-08', verplichtVanaf: '2031-08', bron: 'https://www.slo.nl/sectoren/po/kerndoelen/', nagekeken: '2026-12-28',
+    waarom: 'Volgens SLO gelden deze kerndoelen sinds augustus 2026. Een school mag nog kiezen wanneer zij overgaat; vanaf augustus 2031 moet elke school ermee werken. De wettekst zelf is nog niet naast deze tekst gelegd.' }
+};
+const juridischVan = (u) => JURIDISCH[u.id] || { status: null, sinds: null, verplichtVanaf: null, bron: null,
+  waarom: 'Van deze uitgave is nog niet nagekeken of zij geldt, en sinds wanneer.' };
 
 const r = (rij) => rij.split(' ').map(x => 'rekenen.' + x);
 /* Eis -> onze leerdoelen, op de vaste identiteit uit de bron. Een lege lijst is
@@ -70,4 +76,4 @@ function verschil(oud, nieuw) {
     gewijzigd: nieuw.eisen.filter(e => was.has(e.id) && was.get(e.id).tekst !== e.tekst) };
 }
 
-module.exports = { UITGAVEN, KOPPELING, JURIDISCH, uitgaveVoor, rtgDoelen, eisGrondslag, verschil };
+module.exports = { UITGAVEN, KOPPELING, juridischVan, uitgaveVoor, rtgDoelen, eisGrondslag, verschil };

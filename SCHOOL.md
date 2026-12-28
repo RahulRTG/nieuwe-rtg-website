@@ -1162,10 +1162,13 @@ De elf kerndoelen (23 t/m 33) staan er letterlijk, uit de eigen publicatie van
 SLO op GitHub, release 2026.7, met de vastlegging erbij.
 `node scripts/officieel-bron.js <map> --controle` zakt zodra één teken afwijkt.
 
-- **Wettelijke status en ingangsdatum staan op `null`.** De publicatie noemt ze
-  niet. Of dit de nu geldende tekst is, moet in de regeling zelf worden
-  nagekeken; de sites van SLO, Examenblad en SBB waren bij het bouwen niet
-  bereikbaar.
+- **De status staat niet in die publicatie en is apart nagekeken** op
+  `slo.nl/sectoren/po/kerndoelen` (28 december 2026): deze doelen gelden sinds
+  augustus 2026, een school kiest zelf wanneer zij overgaat, en vanaf augustus
+  2031 moet elke school ermee werken. Tot dan kan een school dus ook nog met de
+  kerndoelen uit 2006 werken; die staan er niet in. De wettekst zelf is nog niet
+  naast onze tekst gelegd.
+- **Een status hangt aan één uitgave.** Een volgende begint weer op onbekend.
 - **De koppeling met onze leerdoelen is een voorstel van RTG.** Geen
   vakspecialist heeft hem bekeken. Tot dat gebeurt is dit geen curriculumdekking.
 - **RTG heeft voor drie van de elf geen leerdoel**: wiskundetaal (23),

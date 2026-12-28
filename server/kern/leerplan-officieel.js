@@ -8,7 +8,7 @@
    Dit leest lesprogramma's en geen leerlingen. */
 const { DOELEN } = require('./leerstof-bibliotheek');
 const { jaarlijst, activiteiten } = require('./leerplan');
-const { KOPPELING, JURIDISCH, uitgaveVoor, rtgDoelen, verschil } = require('./leerstof-officieel');
+const { KOPPELING, juridischVan, uitgaveVoor, rtgDoelen, verschil } = require('./leerstof-officieel');
 
 /* Wat alleen een mens kan vaststellen. Het staat in elk antwoord, zodat een
    lijst zonder gaten niet als een goedkeuring leest. */
@@ -47,7 +47,7 @@ function officieel(klassen, dag, uitgave) {
   const telling = {};
   for (const e of eisen) telling[e.stand] = (telling[e.stand] || 0) + 1;
   return { uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
-    juridisch: JURIDISCH, koppeling: { stand: KOPPELING.stand, door: KOPPELING.door, op: KOPPELING.op },
+    juridisch: juridischVan(u), koppeling: { stand: KOPPELING.stand, door: KOPPELING.door, op: KOPPELING.op },
     telling, eisen, vervallen, nietVastgesteld: NIET_VASTGESTELD };
 }
 

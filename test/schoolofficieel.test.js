@@ -11,7 +11,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { startServer, stop } = require('./helper');
-const { UITGAVEN, KOPPELING, JURIDISCH, uitgaveVoor, eisGrondslag, verschil } = require('../server/kern/leerstof-officieel');
+const { UITGAVEN, KOPPELING, juridischVan, uitgaveVoor, eisGrondslag, verschil } = require('../server/kern/leerstof-officieel');
 const { officieel, uitgaveRaakt } = require('../server/kern/leerplan-officieel');
 const { keur } = require('../server/kern/leerplan');
 const { gebruikDicht } = require('../server/kern/lesroute');
@@ -30,7 +30,8 @@ test('de uitgave is herleidbaar en compleet, en zegt niet meer dan de bron', () 
   assert.deepEqual(U.eisen.map(e => Number(e.code.slice(-2))), [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33]);
   assert.match(U.vastlegging, /^[0-9a-f]{40}$/); assert.match(U.gepubliceerd, DAGVORM);
   assert.equal(new Set(U.eisen.map(e => e.id)).size, 11);
-  assert.equal(JURIDISCH.status, null); assert.equal(JURIDISCH.ingangsdatum, null); assert.ok(JURIDISCH.waarom);
+  const j = juridischVan(U);
+  assert.deepEqual([j.status, j.sinds, j.verplichtVanaf], ['geldend', '2026-08', '2031-08']); assert.match(j.bron, /^https:\/\/www\.slo\.nl\//);
   assert.equal(KOPPELING.stand, 'voorstel', 'pas een vakspecialist maakt hier meer van');
   assert.deepEqual(U.eisen.filter(e => !(e.id in KOPPELING.doelen)), [], 'elke eis is bekeken, ook als er geen leerdoel voor is');
 });
@@ -69,6 +70,7 @@ test('een nieuwe uitgave wijst de geraakte activiteiten aan en laat de oude staa
   assert.deepEqual([uit.nieuw, uit.gewijzigd, uit.vervallen], [['Proef 99'], [EIS], ['PO Kerndoel 33']]);
   assert.deepEqual([...new Set(uit.nakijken.map(s => s.soort))].sort(), ['les', 'opdracht', 'toets']);
   assert.ok(uit.nakijken.every(s => s.eis === EIS));
+  assert.equal(officieel([vol()], DAG, nieuw).juridisch.status, null, 'een nieuwe uitgave erft de status niet');
   assert.equal(eis(officieel([vol()], DAG, nieuw), 'Proef 99').stand, 'niet-bekeken', 'een nieuwe eis is nooit stil in orde');
   assert.equal(verschil(U, U).gewijzigd.length, 0); assert.equal(JSON.stringify(U), oud);
   const hernummerd = JSON.parse(oud); hernummerd.eisen[0].code = 'PO Kerndoel 1';

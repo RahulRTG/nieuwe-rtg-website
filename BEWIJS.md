@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3793 bestanden en 25457 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3794 bestanden en 25478 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3793 |
-| losse beweringen (`test(...)`) | 25457 |
+| toetsbestanden | 3794 |
+| losse beweringen (`test(...)`) | 25478 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 856 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3471 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 122 |
+| niets van beide | 123 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3256 bestanden, 24389 beweringen.
+3257 bestanden, 24410 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1338,7 +1338,7 @@ toets omvalt.
 | `klets-routes.test.js` | 2 | gezakt op `liegpoort /api/` | HET SALONGESPREK OVER DE ROUTES: /api/klets/zet, /api/klets/start en /api/klets/gesprek. test/klets.test.js toetst de drie sloten in het proces op een nagebouwde db. |
 | `klets.test.js` | 4 | gezakt op `return-weg#0` | Het salongesprek: twee Rahuls die over de dag van hun mens kletsen. De leuke kant toetst zich vanzelf; het gaat hier om de drie sloten, want die maken het verschil tussen een gimmick en een lek: 1. |
 | `klok.test.js` | 18 | gezakt op `===->!==#0` | DE KLOK (server/lib/klok.js) en de klokschuld (scripts/klok.js). WAT HIER OP HET SPEL STAAT. |
-| `klokbeurt.test.js` | 12 | gezakt op `&&->||#0` | EEN HUISKLOK LEGT ZIJN EIGEN BEURT VAST (server/lib/klokbeurt.js). Op PostgreSQL hoort elke wijziging bij een verzoek. |
+| `klokbeurt.test.js` | 13 | gezakt op `&&->||#0` | EEN HUISKLOK LEGT ZIJN EIGEN BEURT VAST (server/lib/klokbeurt.js). Op PostgreSQL hoort elke wijziging bij een verzoek. |
 | `klokwacht.test.js` | 6 | geen bronmutatie mogelijk | DE WACHTSCHULD MAG ALLEEN KRIMPEN (scripts/klokwacht.js, KLOKWACHT.json). WAAROM DEZE RATEL ER IS. |
 | `kluis-binding.test.js` | 8 | gezakt op `return-weg#0` | De identiteitskluis met CONTEXT-BINDING (server/accounts/gebonden.js). De kluis versleutelde de inhoud van naam/e-mail/telefoon al, maar zei niets over waar die inhoud thuishoorde. |
 | `kluis-ring.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | DE LEESRING VAN DE OPSLAGSLEUTEL (server/kluis.js: RTG_ENC_RING, zegelstand). Tot nu toe was RTG_ENC_KEY niet te vervangen: met een andere sleutel ging geen enkele opgeslagen waarde meer open en stopte elke opslag... |
@@ -2273,7 +2273,7 @@ toets omvalt.
 | `residentie4.test.js` | 3 | gezakt op `return-weg#0` | De vragenmotor van De Residence: ruim tienduizend verschillende vragen in zes genres, van superluchtig tot een traan tot zakelijk en door en door. Pure unit-test op de module zelf. |
 | `resolverbereik.test.js` | 6 | gezakt op `===->!==#0` | HET BEREIK VAN DE RESOLVER (scripts/resolverbereik.js). test/stuur-resolver-taal.test.js bewaakt de dekking op 27 met de hand geschreven zinnen. |
 | `restdeuren.pg.test.js` | 1 | gezakt op `voorwaarde-omkeren#0` | Twee kerninstances delen de collectie in PostgreSQL en racen per restdeur van B9 om dezelfde claim: er wint er een, en de database draagt alleen hashes. |
-| `resync-licht.test.js` | 8 | gezakt op `===->!==#0` | EEN BEDOELDE SLUITING HOEFT NIET DE HELE KAST OPNIEUW TE LEZEN. De schrijfpoort sluit fail-closed, en dat blijft. |
+| `resync-licht.test.js` | 15 | gezakt op `===->!==#0` | EEN BEDOELDE SLUITING HOEFT NIET DE HELE KAST OPNIEUW TE LEZEN. De schrijfpoort sluit fail-closed, en dat blijft. |
 | `retail-annulering.test.js` | 9 | gezakt op `&&->||#0` | EEN VERKOOP TERUGDRAAIEN -- als tegenboeking, en nooit door de bon te wissen. DE ZWAARSTE TOETS IS 3. |
 | `retail-prijs.test.js` | 8 | gezakt op `&&->||#0` | DE PRIJS VAN EEN RETAILVERKOOP -- en de fout die eronder zat. DE ZWAARSTE TOETS IS 4. |
 | `retail.test.js` | 12 | gezakt op `liegpoort /api/` | End-to-end tests voor het retail-/mode-genre (kern/retail.js): collecties en artikelen met varianten, voorraad, clienteling (maten/verlanglijst/historie/ notities), apart leggen, paskamerverzoeken,... |
@@ -2507,7 +2507,7 @@ toets omvalt.
 | `scim-post-uitdienst.test.js` | 2 | gezakt op `optie-uit#0` | SCIM POST /Users MET active:false VOOR EEN BESTAAND ACCOUNT -- dezelfde uitdienst als PATCH, PUT en DELETE. Een IdP die bij een eerste synchronisatie een vertrokken medewerker als `active:false` aanbiedt, raakt hier... |
 | `scim-sleutelverval.test.js` | 4 | gezakt op `liegpoort /api/` | De SCIM-sleutel vervalt (CODECREDENTIALS.json, identity.scim_bearer_sleutel; server/scim/sleutels.js, migratie 11). Een sleutel met de volledige provisioning- en uitdienstmacht over een tenant geldt standaard 90... |
 | `scim-terugdraai.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | EEN MISLUKTE SCIM-UITDIENST LAAT GEEN HALVE TRANSACTIE ACHTER (server/scim/user-sync.js, zetActief). De uitdienst schrijft accountstand en herstelopdracht in een BEGIN IMMEDIATE op S.db. |
-| `scim-uitdienst-weerbaar.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | SCIM UIT DIENST -- de intrekking blijft staan tot Werk OS haar heeft bevestigd. server/scim/user-sync.js zet het RTG-account en een herstelopdracht in EEN SQLite-transactie dicht en probeert daarna de Werk OS-cascade. |
+| `scim-uitdienst-weerbaar.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | SCIM UIT DIENST -- de intrekking blijft staan tot Werk OS haar heeft bevestigd. server/scim/user-sync.js zet het RTG-account en een herstelopdracht in EEN SQLite-transactie dicht en probeert daarna de Werk OS-cascade. |
 | `scim-user-outbox.test.js` | 2 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `scim.test.js` | 20 | gezakt op `return-weg#0` | SCIM: de IdP van een klant mag zelf accounts aanmaken en uitzetten. Dat is de gevaarlijkste bevoegdheid die we buiten de deur geven, want de sleutel ligt bij de klant. |
 | `scimgroepen.test.js` | 6 | gezakt op `===->!==#0` | SCIM /Groups -- een groepswijziging bij de klant werkt METEEN door. Waarom deze laag er is: de identiteitsbrug las de claim `groups` uit het ID-token, en dat gebeurt alleen bij een inlog. |
@@ -3075,7 +3075,7 @@ toets omvalt.
 | `vrijheid-teambeeld.test.js` | 11 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `vrijheid-verzuim.test.js` | 9 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `vrijheid.test.js` | 29 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `vroege-commit.test.js` | 29 | gezakt op `!==->===#0` | EEN VROEGE COMMIT LAAT NIETS VAN HET VERZOEK VALLEN. Op PostgreSQL werkt een verzoek op een eigen kopie, die aan het eind in een keer wordt vastgelegd. |
+| `vroege-commit.test.js` | 30 | gezakt op `!==->===#0` | EEN VROEGE COMMIT LAAT NIETS VAN HET VERZOEK VALLEN. Op PostgreSQL werkt een verzoek op een eigen kopie, die aan het eind in een keer wordt vastgelegd. |
 | `vuurplan.test.js` | 8 | geen bruikbare mutatie | Het vuurplan en de keukencoach: elke tafel gaat in een keer met warm eten uit. De kant met de langste resttijd bepaalt het doel; de andere kanten starten precies zo laat dat iedereen samen bij nul uitkomt. |
 | `waarde.test.js` | 14 | gezakt op `liegpoort /api/` | DE WAARDELAAG -- waarde die weet wat hij is. WAAROM DEZE TOETS ER IS Het besluit onder WALLET_SALDO (server/kern/bevoegdheid/lijst.js) zegt sinds zijn eerste regel dat het gesloten circuit "een maximum per wallet en... |
 | `waardebeleid-lagen.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3223,6 +3223,7 @@ toets omvalt.
 | `wetrelatie.test.js` | 5 | gezakt op `return-weg#0` | DE SPLITSING VAN `handhaver` -- en de reden dat twee kolommen niet genoeg zijn. LAT.md regel 14 zegt dat een bewijsveld een bewijsrelatie draagt. |
 | `wetten.test.js` | 9 | gezakt op `===->!==#0` | De ijking van het wettenregister: wie de wetten meet, wordt hier zelf gemeten. WAAROM DIT BESTAAT. |
 | `winkel-voorzijde.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `winkelvloer-betaalcode.test.js` | 11 | -- | AFREKENEN OP DE WINKELVLOER MET EEN BETAALCODE: EERST DE BON, DAN HET GELD (server/kern/retail/afrekenen.js). Een betaalcode wordt geind met een eigen vastlegging, halverwege het verzoek, en het verzoek zelf kan... |
 | `wiring-contract.test.js` | 2 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `wisselen-en-historie.test.js` | 5 | gezakt op `liegpoort /api/` | WISSELEN VAN AFDELING, EN DE RITHISTORIE -- 3 endpoints. supplier/wissel, supplier/wissel/opties en supplier/ride/history stonden als nooit aangeroepen in de waargenomen dekkingsmeting. |
 | `wonen-flow.test.js` | 4 | gezakt op `getal+1#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

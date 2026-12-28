@@ -5504,6 +5504,7 @@
       "server/papieren/vragen.js",
       "server/pg/collectietransactie.js",
       "server/pg/economische-boeking.js",
+      "server/pg/inlezen.js",
       "server/pg/schrijflanen.js",
       "server/pg/verzoektransactie.js",
       "server/pgaccounts-intrekking.js",

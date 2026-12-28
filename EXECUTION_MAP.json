@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T21:20:57.987Z",
-   "commit": "f05ac0eca1",
+   "op": "2026-12-28T22:16:42.269Z",
+   "commit": "1949e1a13a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2995,6 +2995,7 @@
      "server/kern/residentie/vragen.js",
      "server/kern/residentie/zalen.js",
      "server/kern/retail.js",
+     "server/kern/retail/afrekenen.js",
      "server/kern/retail/annulering.js",
      "server/kern/retail/assortiment.js",
      "server/kern/retail/klant.js",
@@ -6788,7 +6789,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "474ac14a5f99d41d",
+  "ROUTEBRON.json": "67ffc851f5eeafdd",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -71575,7 +71576,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/retail.js",
-    "regel": 130,
+    "regel": 122,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -71614,7 +71615,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/retail.js",
-    "regel": 144,
+    "regel": 136,
     "samengesteld": false
    },
    "herhaling": "beschermd",

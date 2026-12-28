@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T21:19:08.071Z",
-  "commit": "f05ac0eca1",
+  "op": "2026-12-28T22:14:15.735Z",
+  "commit": "1949e1a13a",
   "boomVuil": false,
-  "boomAnders": 9,
+  "boomAnders": 12,
   "instrument": "scripts/handlerwacht.js",
   "node": "v22.23.5",
   "invoer": {
@@ -2996,6 +2996,7 @@
     "server/kern/residentie/vragen.js",
     "server/kern/residentie/zalen.js",
     "server/kern/retail.js",
+    "server/kern/retail/afrekenen.js",
     "server/kern/retail/annulering.js",
     "server/kern/retail/assortiment.js",
     "server/kern/retail/klant.js",

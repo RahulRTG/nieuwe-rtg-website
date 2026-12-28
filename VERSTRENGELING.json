@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-28T21:18:58.612Z",
-    "commit": "f05ac0eca1",
+    "op": "2026-12-28T22:14:01.387Z",
+    "commit": "1949e1a13a",
     "boomVuil": false,
-    "boomAnders": 7,
+    "boomAnders": 9,
     "instrument": "scripts/verstrengeling.js",
     "node": "v22.23.5"
   },
@@ -14,23 +14,22 @@
   "randenNietGemeten": "bus/envelop, cron, AI-gereedschap, webhook -- die staan niet in de require-graaf en zijn hier onzichtbaar",
   "primitiefVanaf": 3,
   "knopen": 1243,
-  "randen": 3173,
-  "randenBinnenKnoop": 5419,
+  "randen": 3175,
+  "randenBinnenKnoop": 5421,
   "randenBuitenBereik": 26,
   "perSoort": {
-    "GEDEELDE_PRIMITIEF": 1042,
+    "GEDEELDE_PRIMITIEF": 1044,
     "EIGEN_DATA": 533,
     "DOMEINRELATIE": 109,
-    "LAAGRAND": 752,
+    "LAAGRAND": 753,
     "BELEID": 56,
-    "ONBEKEND": 1,
     "BEWIJS": 4,
     "ORKESTRATIE": 670,
     "PRESENTATIE": 6
   },
-  "onbekend": 1,
+  "onbekend": 0,
   "onbekendPct": 0,
-  "domeinranden": 1383,
+  "domeinranden": 1384,
   "domeinrandenOnbekend": 0,
   "randenOmhoog": 70,
   "omhoogLijst": [
@@ -455,7 +454,7 @@
       "voorbeeld": "server/translate/uitslag.js"
     }
   ],
-  "lekken": 161,
+  "lekken": 160,
   "wederkerig": 65,
   "dubbeleVerklaringen": [],
   "primitieven": [
@@ -477,7 +476,7 @@
     },
     {
       "id": "motor:db",
-      "gebruikers": 80
+      "gebruikers": 82
     },
     {
       "id": "domein:rahul",
@@ -776,6 +775,10 @@
       "gebruikers": 5
     },
     {
+      "id": "domein:pay",
+      "gebruikers": 5
+    },
+    {
       "id": "domein:document-contracten",
       "gebruikers": 5
     },
@@ -881,10 +884,6 @@
     },
     {
       "id": "domein:ontwerpbeheer",
-      "gebruikers": 4
-    },
-    {
-      "id": "domein:pay",
       "gebruikers": 4
     },
     {
@@ -22224,7 +22223,7 @@
     },
     {
       "id": "motor:db",
-      "direct": 80,
+      "direct": 82,
       "geraakt": 577,
       "geraakteDomeinen": 407,
       "welke": [
@@ -22836,7 +22835,7 @@
     },
     {
       "id": "motor:archief",
-      "direct": 2,
+      "direct": 1,
       "geraakt": 577,
       "geraakteDomeinen": 407,
       "welke": [
@@ -29806,7 +29805,7 @@
     },
     {
       "id": "domein:pay",
-      "direct": 4,
+      "direct": 5,
       "geraakt": 577,
       "geraakteDomeinen": 406,
       "welke": [
@@ -40933,24 +40932,13 @@
       "pct": 100
     }
   ],
-  "werkvoorraad": [
-    {
-      "van": "motor:db",
-      "naar": "motor:archief",
-      "gewicht": 1,
-      "wederkerig": false,
-      "lek": true,
-      "voorbeeld": [
-        "server/db/tx/topup.js"
-      ]
-    }
-  ],
+  "werkvoorraad": [],
   "alle": [
     {
       "van": "motor:accounts",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 6,
       "omhoog": false,
       "lek": false,
@@ -41080,7 +41068,7 @@
       "van": "motor:ai-budget",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -41330,7 +41318,7 @@
       "van": "motor:archiefregels",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -41620,7 +41608,7 @@
       "van": "motor:betaal",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -41740,7 +41728,7 @@
       "van": "motor:beveiliging",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -41840,7 +41828,7 @@
       "van": "motor:bewaarveger",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -41900,7 +41888,7 @@
       "van": "motor:bus",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -42010,7 +41998,7 @@
       "van": "motor:config",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -42151,20 +42139,10 @@
       "naar": "motor:archiefregels",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "motor:archiefregels wordt door 3 knopen gebruikt (drempel 3)",
-      "gewicht": 1,
+      "gewicht": 2,
       "omhoog": false,
       "lek": false,
       "wederkerig": true
-    },
-    {
-      "van": "motor:db",
-      "naar": "motor:archief",
-      "soort": "ONBEKEND",
-      "grond": "niemand heeft deze rand verklaard",
-      "gewicht": 1,
-      "omhoog": false,
-      "lek": true,
-      "wederkerig": false
     },
     {
       "van": "motor:effectbon-classificatie",
@@ -42270,7 +42248,7 @@
       "van": "motor:effectmeter",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -42610,7 +42588,7 @@
       "van": "motor:inzagelog",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -43900,7 +43878,7 @@
       "van": "domein:bank",
       "naar": "domein:pay",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:pay wordt door 4 knopen gebruikt (drempel 3)",
+      "grond": "domein:pay wordt door 5 knopen gebruikt (drempel 3)",
       "gewicht": 2,
       "omhoog": false,
       "lek": false,
@@ -51240,7 +51218,7 @@
       "van": "domein:markt",
       "naar": "domein:pay",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:pay wordt door 4 knopen gebruikt (drempel 3)",
+      "grond": "domein:pay wordt door 5 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -54648,6 +54626,26 @@
     },
     {
       "van": "domein:retail",
+      "naar": "motor:db",
+      "soort": "LAAGRAND",
+      "grond": "domein gebruikt de laag eronder (motor)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:retail",
+      "naar": "domein:pay",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "domein:pay wordt door 5 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
+      "van": "domein:retail",
       "naar": "domein:tijdzone",
       "soort": "GEDEELDE_PRIMITIEF",
       "grond": "domein:tijdzone wordt door 90 knopen gebruikt (drempel 3)",
@@ -56720,7 +56718,7 @@
       "van": "domein:spellen",
       "naar": "domein:pay",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "domein:pay wordt door 4 knopen gebruikt (drempel 3)",
+      "grond": "domein:pay wordt door 5 knopen gebruikt (drempel 3)",
       "gewicht": 2,
       "omhoog": false,
       "lek": false,
@@ -59970,7 +59968,7 @@
       "van": "motor:lib",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 13,
       "omhoog": false,
       "lek": false,
@@ -60260,7 +60258,7 @@
       "van": "motor:mail-na-commit",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -71157,6 +71155,16 @@
       "wederkerig": true
     },
     {
+      "van": "motor:scim",
+      "naar": "motor:db",
+      "soort": "GEDEELDE_PRIMITIEF",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
+      "gewicht": 1,
+      "omhoog": false,
+      "lek": false,
+      "wederkerig": false
+    },
+    {
       "van": "motor:seed",
       "naar": "motor:testomgeving",
       "soort": "GEDEELDE_PRIMITIEF",
@@ -72120,7 +72128,7 @@
       "van": "motor:smtp-in-data",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -72270,7 +72278,7 @@
       "van": "motor:staatlog",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,
@@ -72640,7 +72648,7 @@
       "van": "motor:verificatie-wiswerk",
       "naar": "motor:db",
       "soort": "GEDEELDE_PRIMITIEF",
-      "grond": "motor:db wordt door 80 knopen gebruikt (drempel 3)",
+      "grond": "motor:db wordt door 82 knopen gebruikt (drempel 3)",
       "gewicht": 1,
       "omhoog": false,
       "lek": false,

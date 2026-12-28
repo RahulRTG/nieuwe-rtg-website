@@ -56,7 +56,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten zijn modelonafhankelijk herhaalbaar met bron- en omgevingsvoorwaarden; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
 | 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: contracten bestaan; gelijkende syntax bewijst geen gelijke bedrijfsregel |
-| 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
+| 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning en monotoon gemeten proefverbruik met budgetweigering na opruiming; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
 | 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: acht padgevallen bewaakt en bronvoorwaarden laten exacte recepten vervallen; algemene variantgeneralisatie ontbreekt |
 | 21 | Independent Intelligence Verification | `ci-beleidsgrens.js`, onafhankelijke bronbinding, ijkingen | Deels: kandidaat kan vertrouwd beleid niet zelf vervangen; onafhankelijk beheerde onbekende CURE-examens ontbreken |
@@ -533,3 +533,9 @@ metingen vervangt twee kopieën in keuze en herkwalificatie. Er is geen nieuwe
 architectuurlaag of productwijziging. Git-operaties behouden hun afzonderlijke
 time-outs: overschrijding blokkeert de bewijsclaim, maar is geen harde
 wandklokgarantie voor het volledige hostproces.
+
+Kwalificatie: 51 gerichte vergelijkings- en transformatietests slagen zonder
+skips. De bestaande mutatiemotor mat 38/38 groen vóór de budgetmutatie,
+drie assertiefouten met de blokkade verwijderd en 38/38 groen na herstel.
+Het bewijs is brongebonden in MUTATIES.json; dit is instrumentkwalificatie,
+geen onafhankelijk beheerd CURE-examen.

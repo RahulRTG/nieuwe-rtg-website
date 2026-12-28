@@ -6,8 +6,9 @@
 'use strict';
 
 const klok = require('../../lib/klok');
+const heelnaam = require('../../lib/heelnaam');
 
-const WEG = '(verwijderd)';
+const { WEG } = heelnaam;
 /* Alleen wat ECHT klaar is staat hier: een status die wij niet kennen telt als
    lopend. Een bericht te veel is minder erg dan een allergie die stil wegvalt.
    'aangekomen' staat er dus niet bij: die gast zit aan tafel en moet nog eten. */
@@ -54,7 +55,27 @@ function kaalBoeking(b) {
   if (d && /^offerte-/.test(String(d.id)) && /^Offerte: /.test(String(d.name))) { stond = true; d.name = 'Offerte'; }
   return stond;
 }
+/* HET LID LOS VAN DE RIJ, na de termijn (../../opzet/vergeetlos.js). Zijn sleutel en zijn codenaam
+   staan daarna nergens meer in, ook niet in een herhaalsleutel of een regel tekst. De sleutel wordt
+   WEG en geen null: zonder klantsleutel valt de transactielaag terug op de pas (`customerTier`), en
+   dan hoorde de rij ineens bij een ander. Het nummer en de rest van de administratie blijven.
+   Geeft terug of er iets veranderde. */
+function los(rij, key) {
+  const naam = heelnaam(rij.customerCodename || rij.codenaam);
+  const sleutel = new RegExp('(?<![\\p{L}\\p{N}])' + String(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'gu');
+  let n = 0;
+  const loop = (x) => {
+    for (const k of Object.keys(x)) {
+      if (typeof x[k] === 'string') {
+        const w = naam.zonder(x[k], WEG).replace(sleutel, WEG);
+        if (w !== x[k]) { x[k] = w; n++; }
+      } else if (x[k] && typeof x[k] === 'object') loop(x[k]);
+    }
+  };
+  loop(rij);
+  return n > 0;
+}
 // per collectie van de transactielaag: wat eruit gaat
 const KAAL = { orders: kaalOrder, boekingen: kaalBoeking };
 
-module.exports = { WEG, loopt, samenMet, zonderNaam, kaal, KAAL };
+module.exports = { WEG, loopt, samenMet, zonderNaam, kaal, KAAL, los };

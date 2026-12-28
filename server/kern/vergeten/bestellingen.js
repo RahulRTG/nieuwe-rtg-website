@@ -6,9 +6,10 @@
 
    TWEE SOORTEN, met een verschil:
      - een tafel en een kamer verliezen ook de sleutel en de codenaam;
-     - een bestelling, een boeking, een rit en een zorgafspraak houden die. Er kan geld aan
-       hangen en de transactielaag (server/db/tx) indexeert op de klantsleutel. Dat is het open
-       punt dat ook in ./positie.js staat.
+     - een bestelling, een boeking, een rit en een zorgafspraak houden die EEN VASTE TERMIJN,
+       zodat de zaak een klacht of een terugbetaling kan afhandelen. Daarna gaan ze er ook daar
+       uit (../../opzet/vergeetlos.js; besluit van de eigenaar, 28 december 2026). De opdracht
+       gaat hieronder mee in `teWissen`.
 
    EN DE ZAAK MOET HET WETEN. Loopt er nog iets waar een allergie of een wens bij stond, dan
    verdwijnt die van haar scherm. Stil weghalen kan een gast ziek maken, dus krijgt zij een
@@ -37,7 +38,7 @@ module.exports = (kern) => {
 
   /* `oud`: rijen die niet meer in het werkgeheugen staan. Het antwoord is wat een zaak opnieuw
      moet vragen: { code, wat, datum, tafel }. */
-  function wisBestellingen(key, codenaam, { oud = {}, lopend = [] } = {}) {
+  function wisBestellingen(key, codenaam, { oud = {}, lopend = [], teWissen } = {}) {
     const orders = eis(kern.transactiesLid?.ordersVanKlant, 'transactiesLid.ordersVanKlant');
     const boekingen = eis(kern.transactiesLid?.boekingenVanKlant, 'transactiesLid.boekingenVanKlant');
     const verblijven = eis(kern.verblijfVergeet, 'verblijfVergeet');
@@ -53,13 +54,16 @@ module.exports = (kern) => {
     const met = (nu, naam) => { const kent = new Set(nu.map(r => r.ref)); return [...nu, ...(oud[naam] || []).filter(r => !kent.has(r.ref))]; };
 
     for (const x of lopend) meld(x, true, x.wat);
-    for (const o of met(orders(key), 'orders')) meld(o, KAAL.orders(o), 'bestelling ' + o.ref, o.at);
-    for (const b of met(boekingen(key), 'boekingen')) {
+    const bonnen = met(orders(key), 'orders'), boekjes = met(boekingen(key), 'boekingen');
+    const ritten = (tak('rides') || []).filter(r => r && r.customerKey === key), zorg = care(key);
+    if (teWissen && (oud.archief || bonnen.length || boekjes.length || ritten.length || zorg.length)) teWissen.add({ soort: 'loskoppelen', wat: key });
+    for (const o of bonnen) meld(o, KAAL.orders(o), 'bestelling ' + o.ref, o.at);
+    for (const b of boekjes) {
       meld(b, KAAL.boekingen(b), 'boeking ' + b.ref);
       // meekijken op de kaart was zijn eigen toestemming (routes/member/voertuigen)
       for (const plekken of [tak('huurLocaties'), tak('charterLocaties')]) if (plekken) delete plekken[b.ref];
     }
-    for (const r of tak('rides') || []) if (r && r.customerKey === key) meld(r, kaal(r, ['note']), 'rit ' + r.ref, r.at);
+    for (const r of ritten) meld(r, kaal(r, ['note']), 'rit ' + r.ref, r.at);
 
     const standen = new Map(), stoelen = new Set([codenaam]), betaald = new Set();
     for (const r of tak('reserveringen') || []) {
@@ -80,7 +84,7 @@ module.exports = (kern) => {
     }
     for (const a of aankomsten(standen)) meld(a, a.stond, a.wat);
     for (const v of verblijven(key)) meld(v, v.stond, 'het verblijf ' + (v.ref || 'vanaf ' + v.aankomst));
-    for (const c of care(key)) meld(c, c.stond, 'de afspraak ' + c.ref);
+    for (const c of zorg) meld(c, c.stond, 'de afspraak ' + c.ref);
     stoelen.delete(null); stoelen.delete(undefined);   // een stoel zonder naam is niet van hem
     /* Een stoel op twee namen blijft staan. Wat erop staat kwam uit het profiel van
        wie boekte (kern/tafeldek.js), dus dat gaat alleen weg als dit lid dat was. */

@@ -424,13 +424,12 @@ const AUDITTAK = new Map([
    een besluit of een andere eigenaar. Er kan niets bij komen zonder dat de toets zakt, en de
    laatste toets hieronder zakt als een plek intussen WEL schoon is: dan hoort de regel weg. */
 const NOG_OPEN = new Map([
-  /* HET RTMAIL-POSTVAK ZELF. Een verstuurd bericht ligt in twee postvakken, het hare en dat
-     van wie het kreeg. Wat daarmee gebeurt is een apart besluit van de eigenaar. */
-  ['rtmail', ['RTMAIL-adres', 'POSTVAKPROEF']],
-  /* Een bestelling en een boeking houden haar sleutel en haar codenaam: die sleutel is de index
-     van de transactielaag; het punt staat open in server/kern/vergeten/positie.js. Haar eigen
+  /* Een bestelling en een boeking houden haar sleutel en haar codenaam EEN VASTE TERMIJN, en de
+     opdracht om ze daarna los te koppelen draagt die sleutel ook (server/opzet/vergeetlos.js). De
+     termijn is nog niet vastgesteld; tot die er is staat dit open. Haar eigen
      woorden gaan er wel uit (server/kern/vergeten/bestellingen.js). Zolang sleutel en codenaam
      daar naast elkaar staan, is het grootboek hierboven nog aan haar sleutel te koppelen. */
+  ['vergeetRest', ['sleutel']],
   ['orders', ['sleutel', 'codenaam']],
   ['boekingen', ['sleutel', 'codenaam']],
   // het logboek van de medewerkers van een zaak: "beantwoordde ... van <codenaam>"
@@ -622,13 +621,9 @@ test('als de zaken daarna gewoon doorwerken, komt zij op geen nieuwe plek terug'
     const d = JSON.parse(fs.readFileSync(bestand, 'utf8')), r = d.handelingLog.find(x => x.pad === '/api/supplier/vak/pro' && x.status === 200);
     return r && d.handelingLog.some(x => x.pad === '/api/privacy/delete' && x.nr < r.nr) ? d : null;
   });
-  /* DE BALIE, en dit hangt aan het RTMAIL-postvak hierboven. Support leest de post die nog
-     onbeantwoord bij de zaak ligt en maakt daar een voorstel van, met haar adres en haar
-     woorden. Een mail waar al een voorstel van was slaat hij na een wissing over
-     (kern/marketing/balie-vergeten.js, isGewist); van deze was er nog geen. Zolang het
-     bericht blijft liggen, blijft dit open. */
-  const UIT_HET_POSTVAK = new Map([['marketingbalie', ['RTMAIL-adres', 'POSTVAKPROEF']]]);
-  const raak = zonderReden(vindplaatsen(data), AUDITTAK, NOG_OPEN, UIT_HET_POSTVAK);
+  /* Ook de balie van de zaak: support maakt een voorstel van de post die nog onbeantwoord ligt,
+     en haar bericht ligt er niet meer (server/kern/rtmail-vergeten.js). */
+  const raak = zonderReden(vindplaatsen(data), AUDITTAK, NOG_OPEN);
   assert.deepEqual(raak, [], 'zij is teruggekomen in:\n  ' + raak.join('\n  '));
 });
 

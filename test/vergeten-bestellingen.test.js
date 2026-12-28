@@ -161,7 +161,7 @@ test('geen zorgprofiel, notitie of toestemming van Wilma meer, waar dan ook', ()
   assert.deepEqual(Object.keys(over).filter(t => over[t].includes('tekst')), []);
   /* Wat hier staat mag blijven, en verder niets: de sleutel op rijen waar geld aan
      hangt, de facturen, de meterstand, het logboek van de zaak en het handelingsspoor. */
-  const MAG = { kosten: ['sleutel'], orders: ['sleutel', 'codenaam'], boekingen: ['sleutel', 'codenaam'], careBoekingen: ['sleutel', 'codenaam'],
+  const MAG = { kosten: ['sleutel'], vergeetRest: ['sleutel'], orders: ['sleutel', 'codenaam'], boekingen: ['sleutel', 'codenaam'], careBoekingen: ['sleutel', 'codenaam'],
     horeca: ['codenaam'], facturen: ['sleutel', 'codenaam'], supplierActivity: ['codenaam'], handelingLog: ['sleutel'], notifications: ['sleutel'],
     paySaldi: ['codenaam'], payBoekingen: ['codenaam'], betaalWaarheid: ['codenaam'],
     payIdem: ['codenaam'], payIdemAfdruk: ['codenaam'] };   // de rem op dubbel afschrijven, op dezelfde codenaam als het grootboek

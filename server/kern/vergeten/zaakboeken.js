@@ -17,6 +17,7 @@
      vakRitmes, vakWachtlijst, vakHerinnerd   kern/vakwerk/vergeten.js   weg
      vakKlantNotities     kern/klantenboek.js              weg
      rtmailSchrijf        kern/rtmail-schrijf-vergeten.js  concepten en instellingen weg
+     rtmail               kern/rtmail-vergeten.js          wat hij schreef weg, de rest zonder hem
      suppliers[].salon    kern/leverancier/volgers.js      zijn sleutel uit de lijst
      suppliers[].klanten  kern/retail/vergeten.js          het winkeldossier weg
      retailApart, paskamerVerzoeken, stylingVoorstellen   kern/retail/vergeten.js   vervallen of weg
@@ -51,8 +52,9 @@ module.exports = (kern) => {
     return fn;
   };
 
-  // in `lopend` komt wat een zaak nog moet navragen (./bestellingen.js)
-  function wisZaakboeken(key, codenaam, lopend) {
+  /* In `lopend` komt wat een zaak nog moet navragen (./bestellingen.js), in `teWissen` de post die
+     onder een juridische bewaring ligt: die gaat zodra dat mag (./rest.js). */
+  function wisZaakboeken(key, codenaam, lopend, teWissen) {
     const { db, save, crypto, rtmail } = kern;
     // eerst alles opvragen: ontbreekt er een, dan is hier nog niets gewist
     const mall = eis(kern.mall?.mallAanvragen?.vergeet, 'mall.mallAanvragen.vergeet');
@@ -66,6 +68,8 @@ module.exports = (kern) => {
        opslag; bij het maken doen zij niets. */
     const notities = require('../klantenboek')({ db, save, scho: (t) => t, boekingenVanZaak: () => [], ordersVanZaak: () => [] });
     const concepten = require('../rtmail-schrijf')({ db, save, crypto, rtmail });
+    const post = require('../rtmail-vergeten')({ db, save, rtmail })(codenaam);
+    if (post.wacht && teWissen) teWissen.add({ soort: 'post', wat: codenaam });
     return {
       mallAanvragen: mall(key),
       reviews: beoordelingen.vergeet(db, key, codenaam),
@@ -75,6 +79,7 @@ module.exports = (kern) => {
       vakHerinnerd: vakHerinnerd(codenaam),
       vakKlantNotities: notities.vergeet(codenaam),
       rtmailSchrijf: concepten.vergeet(codenaam),
+      rtmail: post.weg + post.geschoond,
       volgers: volgers.vergeet(db, key),
       winkel: winkel.vergeet(db, key, codenaam),
       uitjes: uitjes(key, codenaam),

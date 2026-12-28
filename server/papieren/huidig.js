@@ -16,7 +16,11 @@ const { STANDAARD } = require('../bewaarveger');
 
 const dagenTekst = (d) => d >= 365 ? Math.round(d / 365) + ' jaar' : d + ' dagen';
 
-const nuTermijn = (wat) => wat === 'id'
+const los = STANDAARD.loskoppelDagen;
+const LOS = los ? 'bestellingen, boekingen, ritten en zorgafspraken worden ' + dagenTekst(los) + ' na de wissing losgekoppeld (server/bewaarveger.js, loskoppelDagen). Wijkt uw antwoord daarvan af, dan hoort dat getal mee te veranderen.'
+  : 'er is nog geen termijn ingesteld (server/bewaarveger.js, loskoppelDagen). Tot die er staat houden bestellingen, boekingen, ritten en zorgafspraken de codenaam en de sleutel van een gewist lid.';
+
+const nuTermijn = (wat) => wat === 'los' ? LOS : wat === 'id'
   ? 'het document gaat ' + dagenTekst(STANDAARD.idDagen) + ' na de geslaagde verificatie de kluis uit; alleen de uitkomst blijft (server/bewaarveger.js). Wijkt uw antwoord daarvan af, dan hoort de veger mee te veranderen.'
   : 'een live-positie die ' + dagenTekst(STANDAARD.locatieDagen) + ' niet is bijgewerkt wordt gewist (server/bewaarveger.js). Wijkt uw antwoord daarvan af, dan hoort de veger mee te veranderen.';
 

@@ -31,19 +31,18 @@
    dat domein (GRENZEN.json). Opzet/routes.js geeft daarom alleen deze ene functie
    mee, langs dezelfde weg als die van de aanmeldingen (`privacy`).
 
-   OPEN, en hier opgeschreven zodat het niet als gedaan leest: dit is een
-   POSITIEwisser. Een bestelling (orders) houdt na deze stap haar klantsleutel
-   en het adres als tekst; het punt is weg. Die sleutel is de index van de
-   transactielaag, en die herschrijven vraagt een besluit over server/db/tx.
-   Een boeking en een taxirit houden om dezelfde reden sleutel en codenaam. De opmerkingen en
-   het zorgprofiel gaan er wel uit, en een reservering verliest ook haar naam (./bestellingen.js).
+   DIT IS EEN POSITIEWISSER. Een bestelling (orders) houdt na deze stap haar klantsleutel en het
+   adres als tekst; het punt is weg. Die sleutel, en die van een boeking, een rit en een
+   zorgafspraak, gaat er na een vaste termijn uit (../../opzet/vergeetlos.js); de termijn zelf is
+   nog niet vastgesteld. De opmerkingen en het zorgprofiel gaan er meteen uit, en een reservering
+   verliest ook haar naam (./bestellingen.js).
 
    EEN HORECAREKENING HOUDT ALLEEN DE CODENAAM, als `gastId`: een online
    betaling die pas later wordt bevestigd zoekt haar rekening daarop. Het hele
    adres, de allergie, de opmerkingen en de klacht zijn er wel uit, en het
    gastprofiel gaat in zijn geheel weg (kern/horeca/vergeten.js).
 
-   De bezem in test/vergeten.test.js noemt deze vier met naam (NOG_OPEN), naast
+   De bezem in test/vergeten.test.js noemt deze met naam (NOG_OPEN), naast
    wat er buiten deze wisser nog openstaat. Staat het lid op een andere plek waar
    zijn wandeling komt, dan zakt hij. */
 'use strict';

@@ -229,7 +229,7 @@ test('8. RTMAIL: een concept voor hem gaat weg, wat hij zelf klaarzette en inste
   assert.equal(l.instellingen(bus).handtekening, '', 'zijn eigen instellingen zijn weg; een afwezigheidsbericht zou anders in zijn naam blijven antwoorden');
   assert.equal(l.instellingen(bramBus).handtekening, 'Bram');
   assert.deepEqual(db.data.rtmailSchrijf.vakken[sleutel(zaakBus)].beantwoord, { [sleutel(bramBus)]: 'y' });
-  assert.equal(JSON.stringify(db.data.rtmail), post, 'de berichten zelf zijn een besluit van de eigenaar en blijven hier liggen');
+  assert.equal(JSON.stringify(db.data.rtmail), post, 'de verstuurde post gaat langs kern/rtmail-vergeten.js (proef 8b)');
   assert.equal(l.vergeet(W), 0); assert.equal(l.vergeet(''), 0);
   const leeg = { data: {} }; schept(leeg, () => lade(leeg).vergeet(W));
 });
@@ -282,6 +282,64 @@ test('10. zijn sleutel gaat uit de volgerslijst van elke zaak, en een nieuwe pos
   const leeg = { data: {} }; schept(leeg, () => vergeet(leeg, WILMA));
 });
 
+/* ---------- de verstuurde post ---------- */
+function postkantoor() {
+  const db = { data: {} }, save = () => {};
+  const rtmail = require(path.join(S, 'kern', 'rtmail'))({ db, save, crypto, integriteitSleutel: Buffer.alloc(32, 7) });
+  return { db, rtmail, wis: () => require(path.join(S, 'kern', 'rtmail-vergeten'))({ db, save, rtmail })(W) };
+}
+const A = require(path.join(S, 'kern', 'rtmail-adres'));
+const HEM = A.adresVoor('rtg', W), OUD_HEM = A.lokaalVan(W).replace(/-/g, '') + '@rtmail', BRAMS = A.adresVoor('business', B), ZAAKS = A.adresVoor('zaak', 'KIKUNOI');
+
+test('8b. verstuurde post: wat hij schreef verdwijnt overal, de ander houdt zijn eigen tekst', () => {
+  const { db, rtmail, wis } = postkantoor();
+  const stuur = (van, naar, tekst, extra) => { const m = rtmail.stuur({ van, naar, onderwerp: 'O', tekst, bron: 'lid', ...extra }); assert.ok(m.id, m.error); return m.id; };
+  const vraag = stuur(HEM, ZAAKS, 'Mijn vraag'); stuur(OUD_HEM, BRAMS, 'Dag Bram'); stuur(HEM, OUD_HEM, 'Aan mezelf');
+  const antwoord = stuur(ZAAKS, HEM, 'Dag ' + W + ', dat kan. Mail ' + HEM, { antwoordOp: vraag });
+  const vanBram = stuur(BRAMS, OUD_HEM, 'Kom je, ' + W + '?');
+  const over = stuur(ZAAKS, BRAMS, 'Net als bij ' + W + ' en ' + W_VERLENGD), los = stuur(BRAMS, ZAAKS, 'Groet aan ' + W);
+  const rtg = rtmail.stuur({ naar: HEM, onderwerp: 'Welkom', tekst: 'Van RTG', bron: 'systeem' }); assert.equal(rtg.van, 'rtg@rtmail');
+  assert.equal(rtmail.mailing({ van: ZAAKS, onderwerp: 'Winter', tekst: 'De kaart', soort: 'nieuwsbrief', bron: 'zaak' }, [HEM, BRAMS]).bezorgd, 2);
+  const stuk = stuur(ZAAKS, HEM, 'Stuk'); db.data.rtmail.berichten.find((m) => m.id === stuk).tekst = 'Vervalst';
+  db.data.rtmailTeams = { teams: [{ id: 't', adres: ZAAKS, dossiers: { [vraag]: { notities: [{ tekst: 'Over ' + W }] }, [los]: { status: 'nieuw' } }, toegewezen: { [vraag]: 'user-9' } }] };
+  db.data.rtmailBewaar = { vakken: { [A.busVan(HEM)]: { dagen: 30 } }, vernietigingen: [{ postvak: A.busVan(HEM), door: A.busVan(HEM), aantal: 2 }] };
+
+  const uit = wis(), rest = Object.fromEntries(db.data.rtmail.berichten.map((m) => [m.id, m]));
+  assert.deepEqual([uit.weg, uit.geschoond, uit.wacht], [5, 4, 0], 'drie van hemzelf, een van RTG en zijn nieuwsbrief');
+  assert.deepEqual([rest[antwoord].naar, rest[antwoord].tekst], ['(verwijderd)', 'Dag (verwijderd), dat kan. Mail (verwijderd)']);
+  assert.deepEqual([rest[vanBram].naar, rest[vanBram].tekst], ['(verwijderd)', 'Kom je, ' + W + '?'], 'wat een ander lid schreef blijft zoals het is');
+  assert.equal(rest[over].tekst, 'Net als bij (verwijderd) en ' + W_VERLENGD);
+  assert.equal(rest[los].tekst, 'Groet aan ' + W);
+  assert.deepEqual([antwoord, vanBram, over, los, stuk].map((id) => rtmail.controleerIntegriteit(rest[id])), ['ongeschonden', 'ongeschonden', 'ongeschonden', 'ongeschonden', 'gewijzigd'],
+    'een gaaf bericht blijft leesbaar, een vervalst bericht wordt niet alsnog echt');
+  assert.deepEqual(rtmail.verzonden(BRAMS).map((m) => m.id).sort(), [vanBram, los].sort(), 'Bram houdt wat hij schreef');
+  assert.equal(rtmail.verzonden(ZAAKS).find((m) => m.massa).massa.aantal, null, 'en de zaak haar mailing');
+  assert.deepEqual(db.data.rtmailTeams.teams[0], { id: 't', adres: ZAAKS, dossiers: { [los]: { status: 'nieuw' } }, toegewezen: {} });
+  assert.deepEqual(db.data.rtmailBewaar, { vakken: {}, vernietigingen: [{ postvak: '(verwijderd)', door: '(verwijderd)', aantal: 2 }] });
+  assert.equal(JSON.stringify(db.data).includes(A.busVan(HEM)) || JSON.stringify(db.data).includes(A.lokaalVan(W) + '@'), false);
+  assert.match(rtmail.stuur({ van: BRAMS, naar: rest[vanBram].naar, tekst: 'Nog een keer', bron: 'lid' }).error, /laten wissen/);
+  assert.deepEqual(wis(), { weg: 0, geschoond: 0, wacht: 0 });
+  const leeg = postkantoor(); schept(leeg.db, () => leeg.wis());
+});
+
+test('8c. post onder een juridische bewaring blijft liggen tot die eraf is, de rest gaat meteen', () => {
+  const { db, rtmail, wis } = postkantoor();
+  const stuur = (van, naar) => rtmail.stuur({ van, naar, onderwerp: 'O', tekst: 'Van ' + W, bron: 'lid' }).id;
+  const bewaard = stuur(HEM, ZAAKS), terug = stuur(ZAAKS, HEM); stuur(HEM, BRAMS);
+  db.data.rtmailBewaar = { vakken: { [A.busVan(ZAAKS)]: { bewaring: { zaak: 'Z1' } } }, vernietigingen: [] };
+  const voor = JSON.stringify(db.data.rtmail.berichten.filter((m) => m.id !== db.data.rtmail.berichten[0].id));
+  assert.deepEqual(wis(), { weg: 1, geschoond: 0, wacht: 2 });
+  assert.equal(JSON.stringify(db.data.rtmail.berichten), voor, 'bewijs blijft precies zoals het was');
+  db.data.rtmailBewaar.vakken[A.busVan(ZAAKS)].bewaring = null;
+  assert.deepEqual(wis(), { weg: 1, geschoond: 1, wacht: 0 });
+  assert.deepEqual(db.data.rtmail.berichten.map((m) => m.id), [terug]); assert.ok(bewaard);
+  db.data.rtmail = { berichten: [], leiding: [{ id: 'l1', van: 'rtg@rtmail', naar: ZAAKS, onderwerp: 'Sollicitatie van ' + W, tekst: '' }] };
+  db.data.rtmailBewaar.leiding = { holds: [{ stand: 'beoordeeld', ids: ['l1'] }] };
+  assert.equal(wis().wacht, 1); assert.match(db.data.rtmail.leiding[0].onderwerp, new RegExp(W));
+  db.data.rtmailBewaar.leiding.holds[0].stand = 'opgeheven';
+  assert.equal(wis().geschoond, 1); assert.equal(db.data.rtmail.leiding[0].onderwerp, 'Sollicitatie van (verwijderd)');
+});
+
 /* ---------- alles samen ---------- */
 const adres = require(path.join(S, 'kern', 'rtmail-adres'));
 /* De kern zoals de verwijderroute hem heeft, met in elke collectie een spoor van Wilma en een
@@ -321,7 +379,7 @@ const zaakboeken = (kern) => require(path.join(S, 'kern', 'vergeten', 'zaakboeke
 
 test('11. een wissing gaat langs alle domeinen, en van de ander blijft alles staan', () => {
   const kern = boeken(samen(spoorVan(WILMA, W), spoorVan(BRAM, B)));
-  assert.deepEqual(zaakboeken(kern)(WILMA, W), { mallAanvragen: 1, reviews: 1, vakOffertes: 1, vakReviews: 1, vakAfspraken: { ritmes: 1, wachtlijst: 1 }, vakHerinnerd: 1, vakKlantNotities: 1, rtmailSchrijf: 1, volgers: 1,
+  assert.deepEqual(zaakboeken(kern)(WILMA, W), { mallAanvragen: 1, reviews: 1, vakOffertes: 1, vakReviews: 1, vakAfspraken: { ritmes: 1, wachtlijst: 1 }, vakHerinnerd: 1, vakKlantNotities: 1, rtmailSchrijf: 1, rtmail: 0, volgers: 1,
     winkel: { dossiers: 1, apart: 0, paskamer: 0, styling: 1 }, uitjes: { wachtlijst: 1, avonden: 1 }, werklijst: { hulpvragen: 1, klussen: 0, meldingen: 0 } });
   const tekst = JSON.stringify(kern.db.data), vanBram = spoorVan(BRAM, B);
   for (const w of [W, '"' + WILMA + '"', adres.lokaalVan(W)]) assert.equal(tekst.includes(w), false, w);

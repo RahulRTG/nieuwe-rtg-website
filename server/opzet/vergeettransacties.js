@@ -20,6 +20,9 @@ module.exports = (kern, opslag = require('../db')) => {
   async function lees(key) {
     const uit = {};
     for (const naam of NAMEN) uit[naam] = await opslag.txLedgerAlles(naam, key);
+    // tellen en niets wijzigen: staat hij alleen nog in een maandbestand, dan moet hij daar later ook los
+    uit.archief = 0;
+    if (kern.archief) for (const naam of NAMEN) kern.archief.herschrijf(naam, key, () => { uit.archief++; return false; });
     return uit;
   }
   const wis = (key) => opslag.txZonderVeeg(async () => {
@@ -33,5 +36,17 @@ module.exports = (kern, opslag = require('../db')) => {
     }
   });
 
-  return { lees, wis };
+  /* Na de termijn (./vergeetlos.js): `pas` over wat alleen nog in het grootboek en het archief staat.
+     `nieuw` zijn de rijen uit het werkgeheugen, die daar al los zijn. */
+  const oudLos = (key, nieuw, pas) => opslag.txZonderVeeg(async () => {
+    const oud = await lees(key);
+    for (const naam of NAMEN) {
+      const kent = new Set(nieuw[naam].map((r) => r.ref));
+      const rijen = [...nieuw[naam], ...oud[naam].filter((r) => !kent.has(r.ref) && pas(r))];
+      if (rijen.length) await opslag.txLedgerSchrijf(naam, rijen);
+      kern.archief.herschrijf(naam, key, pas);
+    }
+  });
+
+  return { lees, wis, oudLos };
 };

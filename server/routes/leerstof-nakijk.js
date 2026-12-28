@@ -1,11 +1,8 @@
 /* Routes van het nakijkscherm voor vakspecialisten. De regels, ook wie het mag,
-   staan in kern/leerstof-nakijk.js. Een vakspecialist is een lid met een eigen
+   staan in kern/leerstof-nakijk.js. Opgehangen door ./leerstof.js. Een vakspecialist is een lid met een eigen
    account; een demo of gast heeft geen mens om een oordeel aan te hangen. */
 'use strict';
-module.exports = (kern) => {
-  const { app, auth, officeAuth } = kern;
-  const { nakijk: n } = kern.leerMateriaal;
-  const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
+module.exports = ({ app, auth, officeAuth, stuur, n }) => {
   const lid = (req, res) => {
     if (req.session.account) return req.session.account.id;
     res.status(403).json({ error: 'Nakijken kan alleen met een eigen RTG-account.' });

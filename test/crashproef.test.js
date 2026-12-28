@@ -398,7 +398,12 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     /* `design` sinds het sjabloon een voorziening is (17 december 2026):
        atelierweb/verwijder krijgt een VERS sjabloon van atelierweb/bewaar, want
        een onbekend id geeft sinds 18 oktober een 404 en dan meet de proef niets. */
-    design: { id: 'd1' } } });
+    design: { id: 'd1' },
+    /* De klas (28 december 2026): lesmodules, inleveropdrachten en een toets,
+       elk vers per route (scripts/lib/idemschoolles.js). */
+    gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' },
+    module: { id: 'm1', stukken: [{ id: 'st1' }] }, opdracht: { id: 'o1' },
+    opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], teLezen: [{ id: 'in2' }] }] } });
   const tokenVoor = () => 'token';
   /* `anderToken` hoort hier sinds de tik een voorziening is (14 september 2026): die
      haalt een verse tikcode bij het TWEEDE lid, want kern/pay/tik.js weigert je eigen
@@ -416,7 +421,8 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
   const w = { iban: 'NL00RTG0000000001', iban2: 'NL00RTG0000000002', cn2: 'CN-2',
     anderToken: 'token-van-het-tweede-lid', labLocId: 'LOC-1',
     gezinCode: 'GEZIN-1', gezinToken: 'token-van-het-gezin',
-    site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak' };
+    site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak',
+    schoolCode: 'SCHOOL-1', klasCode: 'KLAS-1', personeelToken: 'token-van-de-leraar' };
   for (const [pad, maak] of Object.entries(VOORZIENINGEN)) {
     const v = await maak({ post, tokenVoor, rol: 'member', w });
     assert.ok(v && typeof v === 'object', pad + ': een voorziening geeft altijd een object terug');

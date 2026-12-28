@@ -1,9 +1,9 @@
 /* Werk van een leerling en lestekst: precies zoals getypt, met regeleinden. */
 @layer rtg.component {
   /* De gedeelde stijl zet de zijruimte van een inhoudsvlak op nul, omdat de schil
-     eromheen die hoort te geven. In de schoolschil gebeurt dat niet: de tekst
-     plakte tegen de rand van de telefoon en tegen het zijmenu. */
-  .school-werk > main { padding-inline: var(--v4-frame, 1rem) !important; }
+     eromheen die hoort te geven. In de schoolschil gebeurt dat niet, en dan plakt
+     de tekst tegen de rand van de telefoon. Een doorzichtige rand geeft hem terug. */
+  .ds-schoolkader { border-inline: var(--v4-frame, 1rem) solid transparent; }
   .ds-schooltekst { margin-block: .5rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
   /* Beeld in een kaart krijgt ronde hoeken (Heritage). De rand houdt die van het
      werk zelf af, zodat er geen letter in een hoek verdwijnt. */

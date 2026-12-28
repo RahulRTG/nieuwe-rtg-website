@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T13:22:10.774Z",
-  "commit": "1260919e",
+  "op": "2026-12-28T13:26:56.117Z",
+  "commit": "a89058e1",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
@@ -387,20 +387,14 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
-   "route": "POST /api/leerstof/nakijken",
-   "bedoeld": "SELF_ONLY",
-   "waargenomen": "AUTHENTICATED",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
    "route": "POST /api/leerstof/nakijken/oordeel",
-   "bedoeld": "ROLE",
+   "bedoeld": "CAPABILITY_GATED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
    "route": "POST /api/leerstof/nakijken/stuk",
-   "bedoeld": "ROLE",
+   "bedoeld": "CAPABILITY_GATED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
@@ -461,12 +455,6 @@
   {
    "route": "POST /api/office/kantoor/uitnodiging/intrek",
    "bedoeld": "CAPABILITY_GATED",
-   "waargenomen": "AUTHENTICATED",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
-   "route": "POST /api/office/leerstof/afgekeurd",
-   "bedoeld": "ROLE",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
@@ -41901,7 +41889,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen gast",
-    "bedoeld": "SELF_ONLY",
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
     ]
@@ -41922,7 +41910,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen gast",
-    "bedoeld": "ROLE",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "auth"
     ]
@@ -41943,7 +41931,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "geen gast",
-    "bedoeld": "ROLE",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "auth"
     ]
@@ -71351,7 +71339,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "ROLE",
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "officeAuth"
     ]

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T10:34:04.739Z",
-    "commit": "56fd4f223",
+    "op": "2026-12-28T11:32:26.678Z",
+    "commit": "c98c68e0a",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -13690,6 +13690,9 @@
         },
         {
           "pad": ".release/pr-voorbereiding/420e5862-277f-43d8-a0b1-1b3b10edc664"
+        },
+        {
+          "pad": ".release/pr-voorbereiding/77e7e950-f728-43e9-a78d-280393a5d22f"
         },
         {
           "pad": ".release/pr-voorbereiding/798f3edf-a0a3-4ba0-abcf-51534d1856db"

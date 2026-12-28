@@ -1,12 +1,14 @@
 'use strict';
 
+const { eigenVeld } = require('./util');
+
 module.exports = ({ R, db, save, crypto, media, schoon, mag, geblokkeerd, connectionBlocking,
   connectionMediaTicketSecret, notify, sseToCustomer }) => {
   const pair=(a,b)=>[a,b].sort().join('|');
-  const isMatch=(a,b)=>!!(R().likes[a]&&R().likes[a][b]&&R().likes[b]&&R().likes[b][a]);
+  const koos=(a,b)=>!!eigenVeld(eigenVeld(R().likes,a),b), isMatch=(a,b)=>koos(a,b)&&koos(b,a);
   const profileMedia=require('./connection-profile-media')({product:'rendezvous',db,save,crypto,media,schoon,
     gate:mag,isBlocked:(a,b)=>geblokkeerd(R(),a,b),isMatch,
-    profileActive:owner=>!!(R().profielen[owner]&&R().profielen[owner].aan),
+    profileActive:owner=>!!eigenVeld(R().profielen,owner)?.aan,
     deliveryBase:'/api/member/rendezvous/profile-photo/delivery/',ticketSecret:connectionMediaTicketSecret});
   const communication=require('./connection-communication')({product:'rendezvous',db,save,crypto,media,schoon,
     ticketSecret:connectionMediaTicketSecret,notify,signal:sseToCustomer,isBlocked:(a,b)=>geblokkeerd(R(),a,b),

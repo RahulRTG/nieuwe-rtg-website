@@ -5,6 +5,8 @@
    zorgprofiel (oppasinfo) komt. Medische vrije tekst ligt versleuteld op schijf
    (encS/decS), net als de rest van de zorgdata. Gedeeld per gezin, dicht voor
    gasten. Gemount vanuit foundation/gasten.js op de gedeelde context. */
+const { eigenVeld } = require('../../kern/util');
+
 module.exports = (ctx) => {
   const { router, nu, save, rid, schoon, familieVan, encS, decS } = ctx;
 
@@ -59,7 +61,7 @@ module.exports = (ctx) => {
     return ['beheerder', 'ouder'].includes(s.p.rol);
   }
   function doelVan(s, req, res) {
-    const pid = req.body.voor && s.g.profielen[req.body.voor] ? req.body.voor : s.p.id;
+    const pid = eigenVeld(s.g.profielen, req.body.voor) ? req.body.voor : s.p.id;
     if (isGast(s.g.profielen[pid])) { res.status(400).json({ error: 'Een gast heeft geen gezondheidskaart.' }); return null; }
     if (!magBeheren(s, pid)) { res.status(403).json({ error: 'Je kunt alleen je eigen gezondheidskaart bijhouden.' }); return null; }
     return pid;

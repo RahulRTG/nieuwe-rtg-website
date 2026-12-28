@@ -42,6 +42,8 @@ const SOORTEN = { __proto__: null,
 };
 const STANDEN = ['nooit', 'gevraagd', 'altijd'];
 
+const { eigenVeld, kanSleutel } = require('../util');
+
 module.exports = ({ db, save, schoon, zorgVoor }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/avond/voorkeuren', bezit: { gastVoorkeuren: 'kaart' } });
   const lijst = () => {
@@ -75,7 +77,7 @@ module.exports = ({ db, save, schoon, zorgVoor }) => {
   function zetVoorZaak(key, zaakcode, standen) {
     const v = van(key);
     const code = schoon(zaakcode, 30);
-    if (!code) return { status: 400, error: 'Voor welke zaak?' };
+    if (!code || !kanSleutel(code)) return { status: 400, error: 'Voor welke zaak?' };
     const uit = {};
     const geweigerd = [];
     for (const [id, stand] of Object.entries(standen || {})) {
@@ -99,7 +101,7 @@ module.exports = ({ db, save, schoon, zorgVoor }) => {
   }
 
   const standVoor = (v, id, zaakcode) => {
-    const uitz = (v.perZaak || {})[zaakcode] || {};
+    const uitz = eigenVeld(v.perZaak, zaakcode) || {};
     return uitz[id] || v.delen[id] || 'nooit';
   };
 

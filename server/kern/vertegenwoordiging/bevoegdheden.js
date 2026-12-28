@@ -34,6 +34,7 @@
      klaarzetten mag dit alleen voorbereiden? (zie de kop)
      raakt       welk deel van het leven van de cliënt dit opent, in gewone taal */
 const BEVOEGDHEDEN = Object.freeze({
+  __proto__: null,
   'aanbod.ontvangen': {
     naam: 'Aanbiedingen ontvangen',
     raakt: 'Voorstellen die aan u gericht zijn',

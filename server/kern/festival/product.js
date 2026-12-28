@@ -15,6 +15,7 @@
    keurRecht komt uit ./rechten.js en wordt LAAT uit de gedeelde context gepakt
    (zie ./index.js voor de volgorde). */
 'use strict';
+const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
   const { save, crypto, schoon, editieVind } = ctx;
@@ -52,7 +53,7 @@ module.exports = (ctx) => {
     const onderdelen = [];
     for (const oid of (Array.isArray(d.onderdelen) ? d.onderdelen.slice(0, 20) : [])) {
       const o = String(oid);
-      if (!e.producten[o]) return { status: 404, error: 'Een onderdeel van deze bundel bestaat niet.' };
+      if (!eigenVeld(e.producten, o)) return { status: 404, error: 'Een onderdeel van deze bundel bestaat niet.' };
       if (d.id && o === String(d.id)) return { status: 400, error: 'Een bundel kan zichzelf niet bevatten.' };
       if (!onderdelen.includes(o)) onderdelen.push(o);
     }
@@ -81,9 +82,8 @@ module.exports = (ctx) => {
       return { status: 400, error: 'Een bundel gaat tot ' + ctx.KETEN_MAX + ' lagen diep.' };
     }
 
-    const bestond = !!(d.id && e.producten[String(d.id)]);
-    const p = bestond ? e.producten[String(d.id)]
-      : { id: 'prod' + crypto.randomBytes(4).toString('hex') };
+    const bestaand = d.id ? eigenVeld(e.producten, d.id) : null, bestond = !!bestaand;
+    const p = bestaand || { id: 'prod' + crypto.randomBytes(4).toString('hex') };
     Object.assign(p, { naam, prijs, rechten, voorraad, onderdelen });
     e.producten[p.id] = p;
     save();

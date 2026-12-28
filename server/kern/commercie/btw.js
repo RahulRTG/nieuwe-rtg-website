@@ -26,6 +26,7 @@
    gebracht omdat de afnemer hem zelf aangeeft -- het tarief is dan nul en dat is
    iets anders dan vrijgesteld. */
 const PROFIELEN = {
+  __proto__: null,
   'nl-21': { id: 'nl-21', land: 'NL', pct: 21, naam: 'Nederland, algemeen tarief', verlegd: false },
   'nl-9': { id: 'nl-9', land: 'NL', pct: 9, naam: 'Nederland, verlaagd tarief', verlegd: false },
   'eu-b2b-verlegd': { id: 'eu-b2b-verlegd', land: null, pct: 0, verlegd: true,

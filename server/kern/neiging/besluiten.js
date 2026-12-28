@@ -52,7 +52,7 @@ const DOELEN = Object.freeze(['tonen', 'helpen']);
    echt en werkt, hij heeft alleen nog niets te onderscheiden. Zet iemand hier een
    tweede kring in gebruik, dan is dat een besluit over wie meekijkt en hoort er
    een toets bij. */
-const KRING = Object.freeze({ lid: 0, rechterhand: 1 });
+const KRING = Object.freeze({ __proto__: null, lid: 0, rechterhand: 1 });
 
 /* Twee jaar, en dan weg. Een neiging die twee jaar niet is aangeraakt zegt
    niets meer over iemand; hem toch bewaren is verzamelen zonder gebruik. */

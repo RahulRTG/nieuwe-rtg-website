@@ -17,9 +17,10 @@
    6. En de volgende bezoeker merkt er niets van: niet aan wat alle objecten delen, en
       ook niet in de eigen gegevens van het huis (een zaal in de Residence).
 
-   WAT HIER NIET BEWEZEN WORDT: dat elke opzoeking in het huis eigenVeld gebruikt. Aan de
-   tekst is maar een vorm te herkennen (`kaart()[String(naam)]`), en die komt niet meer
-   voor; voor de rest staat het slot er.
+   WAT HIER NIET BEWEZEN WORDT: dat elke opzoeking in het huis eigenVeld gebruikt. Twee
+   vormen zijn aan de tekst te herkennen (zie VORMEN), en die komen niet meer voor. Een
+   keuzelijst van het huis (in hoofdletters) valt daar buiten: die is zelf zonder voorouder
+   gemaakt. Voor alles daarbuiten staat het slot er.
 
    Draai los: node --test test/voorouderslot.test.js */
 'use strict';
@@ -77,15 +78,22 @@ test('de huisregel per opzoeking: niets gevonden, en er mag ook niets onder onts
   assert.equal(eigenVeld({ [ONBEKEND]: 1 }, ONBEKEND), 1);
 });
 
-test('de vorm kaart()[String(naam)] zoekt langs de voorouder en komt niet meer voor', () => {
-  const VORM = /[\w$]\((?:'[^']*'|[^()'])*\)\[String\((?:[^()]|\([^()]*\))+\)\](?!\s*=[^=])/, raak = [];
+test('twee vormen zoeken langs de voorouder, en ze komen niet meer voor', () => {
+  const VORMEN = [
+    // in wat een functie teruggeeft: kaart()[String(naam)]
+    /[\w$]\((?:'[^']*'|[^()'])*\)\[String\((?:[^()]|\([^()]*\))+\)\](?!\s*=[^=])/,
+    // met een veld van het verzoek zelf: kaart[req.body.naam], kaart[String(b.naam || '')]
+    /(?<=[a-z\d)\]]|\?\.)\[(?:String\((?:\((?:req\.)?body \|\| \{\}\)|(?:req\.)?body|b|d|g|data|input|hand)(?:\.| \|\|)(?:[^()]|\([^()]*\))*\)|\(?req\.body\b[^\][]*)\](?!\s*=[^=])/
+  ], raak = [], vindt = regel => VORMEN.some(v => v.test(regel.replace(/\bdelete [\w$.]+\[/g, 'weg(')));   // weghalen raakt alleen wat van het object zelf is
   const loop = map => { for (const e of fs.readdirSync(map, { withFileTypes: true })) {
     const pad = path.join(map, e.name);
     if (e.isDirectory()) { if (!['node_modules', 'data'].includes(e.name)) loop(pad); continue; }
-    if (e.name.endsWith('.js')) fs.readFileSync(pad, 'utf8').split('\n').forEach((regel, i) => { if (VORM.test(regel)) raak.push(path.relative(HUIS, pad) + ':' + (i + 1)); });
+    if (e.name.endsWith('.js')) fs.readFileSync(pad, 'utf8').split('\n').forEach((regel, i) => { if (vindt(regel)) raak.push(path.relative(HUIS, pad) + ':' + (i + 1)); });
   } };
-  for (const voorbeeld of ["const x = bak(e)[String(d.id || '')];", "eigen.kijk('kaart')[String(code)] || null"]) assert.match(voorbeeld, VORM);
-  assert.doesNotMatch('kaart()[String(id)] = rij;', VORM, 'schrijven is iets anders dan zoeken');
+  for (const zoekt of ["const x = bak(e)[String(d.id || '')];", "eigen.kijk('kaart')[String(code)] || null", "const rek = h.rekeningen[String(b.rekeningId || '')];",
+    'const wie = req.body.wie && s.g.profielen[req.body.wie] ? 1 : 0;', "(e.producten || {})[String((req.body || {}).product || '')]"]) assert.ok(vindt(zoekt), zoekt);
+  for (const niet of ['kaart()[String(id)] = rij;', 'kaart[req.body.naam] = rij;', 'delete k.menu[req.body.datum];', "SOORTEN[String(b.soort || '')]", 'x[String(teller)]'])
+    assert.ok(!vindt(niet), niet);
   loop(path.join(HUIS, 'server'));
   assert.deepEqual(raak, [], 'zoek met eigenVeld (server/kern/util.js)');
 });
@@ -172,6 +180,9 @@ const ZOEKT = {
     ['/api/mediaos/wereld', { modus: naam }],
     ['/api/metingen/weg', { onderwerp: naam }],
     ['/api/plaats/hekken', { doel: naam }],
+    ['/api/mall/bestel', { slug: naam, naam: 'Een lid', email: 'lid@voorbeeld.test', aantal: 1 }],
+    ['/api/stad/melding', { zone: 'Oud-West', soort: naam, tekst: 'Een lantaarn is stuk' }],
+    ['/api/beraad/hulp', { taak: naam }],
     ['/api/ov/regie/zet', { automaat: naam, aan: true }],
     ['/api/kantoorpakket/maak', { soort: 'tekst', sjabloon: naam }],
     ['/api/leerstof/vakken', { groep: naam }], ['/api/leerstof/vakken', { fase: naam }],
@@ -184,6 +195,8 @@ const ZOEKT = {
     ...['nieuw', 'arcade-bord', 'arcade-score'].map(wat => ['/api/member/spel/' + wat, { soort: naam, spel: naam, score: 5 }]),
     ['/api/wereld/lijst', { soort: naam }], ['/api/wereld/lijst/zet', { soort: naam, codenaam: 'x' }], ['/api/wereld/rahul', { lens: naam }],
     ['/api/connection/vonk/call/start', { type: naam }],
+    ['/api/nav/route', { van: { lat: 38.905, lng: 1.42 }, naar: { lat: 38.915, lng: 1.44 }, modus: naam }],
+    ['/api/experience/intent/preview', { intent: naam, input: {} }],
     ['/api/gids/app', { pad: naam }],
     // een rij die een ander bewaarde
     ['/api/appstore/context/lees', { id: naam }], ['/api/commerce/overdracht/lees', { id: naam }],
@@ -206,6 +219,10 @@ const ZOEKT = {
     ['/api/command/alarm/stil', { id: naam, uren: 1, reden: 'een proef met een naam' }],
     ['/api/command/apipoort/intrekken', { id: naam, reden: 'een proef met een naam' }],
     ['/api/command/apipoort/roteer', { id: naam }],
+    ['/api/command/stad', { naam }],
+    ...[['architect', 'discipline'], ['studio', 'discipline'], ['hardware', 'discipline'], ['atelier', 'categorie']].map(([bureau, veld]) =>
+      ['/api/office/' + bureau + '/maak', { [veld]: naam, naam: 'Een proef' }]),
+    ['/api/office/bank/regels/update', { landen: { NL: { [naam]: 1 } }, versie: 'proef' }],
     ['/api/office/afdelingshotel/zet', { kamer: naam, naam: 'Een ander huis' }],
     ['/api/office/bank/rekening/bevries', { iban: naam, aan: true }],
     ['/api/office/beslisgeheugen/intrek', { id: naam, reden: 'een proef met een naam' }],
@@ -251,14 +268,16 @@ const ZOEKT = {
   ],
   verzekeraar: naam => [['/api/supplier/zorgpolis/inschrijf', { codenaam: 'x', pakket: naam }]],
   luchthaven: naam => [['/api/lucht/lounge/in', { lounge: naam, code: 'x' }]],
-  overheid: naam => ['taken', 'taak/extra', 'ronde', 'overzicht', 'incident', 'ai'].map(wat =>
+  overheid: naam => [...['taken', 'taak/extra', 'ronde', 'overzicht', 'incident', 'ai'].map(wat =>
     ['/api/overheid/pda/' + wat, { locatie: naam, vraag: 'Hoe gaat het?', tekst: 'Een regel', wat: 'Een regel' }]),
+    ['/api/overheid/pda/ai', { locatie: 'rechtbank', rol: naam, vraag: 'Hoe gaat het?' }]],
   zaak: naam => [
     ['/api/supplier/horeca/gast/qr', { tafel: naam, intrek: true }],
     ['/api/supplier/horeca/haccp/batch/weg', { batchId: naam, reden: 'over de datum' }],
     ['/api/supplier/horeca/haccp/meting', { puntId: naam, waarde: 4 }],
     ['/api/supplier/horeca/haccp/afvinken', { naam, antwoorden: [] }],
     ['/api/supplier/horeca/werklijst', { modus: naam }],
+    ['/api/supplier/horeca/pols/zet', { standen: { [naam]: 'x' } }],
     ['/api/supplier/pay/budget', { klasse: naam, aan: 'x', centen: 500, idem: 'proef-budget-' + naam }],
     ['/api/supplier/gateway/mandaat', { soort: naam }],
     ['/api/supplier/kassa/derving', { soort: naam }],
@@ -364,16 +383,61 @@ test('op een echte server', { timeout: 120000 }, async t => {
 
   await t.test('een bijzondere naam krijgt hetzelfde antwoord als een naam die niemand kent', async () => {
     const anders = [], zin = (r, naam) => String(r.body.error || '').replaceAll(naam, '…').replaceAll(naam.slice(0, 10), '…');   // sommige zinnen herhalen de naam
+    // wie bij een onbekende keuze stil zijn eigen standaard neemt, legt ook hier niet de naam zelf vast
+    const noemt = (r, naam) => JSON.stringify(r.body).includes(naam);
     for (const [deur, vragen] of Object.entries(ZOEKT)) for (const [i, [pad]] of vragen(NERGENS).entries()) {
       const hoort = await stel(deur, vragen(NERGENS)[i]);
       assert.ok(![401, 403].includes(hoort.status) || EIGEN_403.includes(pad), pad + ': de deur is open: ' + JSON.stringify(hoort.body).slice(0, 120));
       for (const naam of NAMEN) {
         const kreeg = await stel(deur, vragen(naam)[i]);
-        if (kreeg.status !== hoort.status || zin(kreeg, naam) !== zin(hoort, NERGENS))
+        if (kreeg.status !== hoort.status || zin(kreeg, naam) !== zin(hoort, NERGENS) || (noemt(kreeg, naam) && !noemt(hoort, NERGENS)))
           anders.push(pad + ' met ' + naam + ': ' + kreeg.status + ' ' + (kreeg.body.error || 'gelukt') + ', en onbekend geeft ' + hoort.status);
       }
     }
     assert.deepEqual(anders, []);
+  });
+
+  /* Deze zoeken pas nadat de rest van het verzoek klopt: een echte dag, een echt terrein. Met een
+     half verzoek geeft elke naam dezelfde fout, en dan bewijst de ronde hierboven niets. */
+  await t.test('ook als de rest van het verzoek klopt, vindt zo\'n naam niets', async () => {
+    const baas = await manager('ESVEDRA'), maak = (wat, body) => dag.stap('/api/festival/' + wat, body, baas);
+    const festival = (await maak('nieuw', { naam: 'Kadefeest' })).festival.id;
+    const bij = { festival, editie: (await maak('editie', { festival, jaar: 2027 })).editie.id };
+    const open = (await maak('dag', { ...bij, datum: '2027-07-02', open: '12:00', sluit: '02:00', curfew: '01:00' })).dag.id;
+    const plek = (await maak('plek', { ...bij, naam: 'Terrein', soort: 'terrein', capaciteit: 9000 })).plek.id;
+    const podium = (await maak('plek', { ...bij, naam: 'Podium', soort: 'podium', ouder: plek, capaciteit: 3000 })).plek.id;
+    const uur = { van: '14:00', tot: '15:00' }, recht = { soort: 'festival.entree', dagen: [open] };
+    const vragen = id => [
+      ['norm', { id, plek, ...uur, vast: 2 }], ['norm', { plek: id, ...uur, vast: 2 }],
+      ['dienst', { id, dag: open, plek, wie: 'Een kracht', ...uur }], ['dienst', { dag: open, plek: id, wie: 'Een kracht', ...uur }],
+      ['boeking', { id, dag: open, podium, artiest: 'Een band', ...uur }], ['boeking', { dag: open, podium: id, artiest: 'Een band', ...uur }],
+      ['control', { id, naam: 'Water', groep: 'veiligheid', eis: 'Drie punten' }],
+      ['plek', { naam: 'Een hoek', soort: 'podium', ouder: id, capaciteit: 3 }],
+      ['product', { naam: 'Bundel', prijs: 50, rechten: [recht], onderdelen: [id] }],
+      ['pas', { drager: 'Een gast', productId: id }], ['pas/intrek', { id }], ['ruimte', { product: id }], ['verkoop', { product: id, koper: 'Een gast' }]
+    ];
+    const anders = [];
+    for (const [i, [wat, body]] of vragen(NERGENS).entries()) {
+      const hoort = await post('/api/festival/' + wat, { ...bij, ...body }, baas);
+      assert.ok([404, 409].includes(hoort.status), wat + ' zoekt echt: ' + JSON.stringify(hoort.body));
+      for (const naam of NAMEN) {
+        const kreeg = await post('/api/festival/' + wat, { ...bij, ...vragen(naam)[i][1] }, baas);
+        if (kreeg.status !== hoort.status || kreeg.body.error !== hoort.body.error) anders.push(wat + ' ' + i + ' met ' + naam + ': ' + kreeg.status + ' ' + JSON.stringify(kreeg.body).slice(0, 90));
+      }
+    }
+    // een product met zo'n nummer bestaat nog niet, en krijgt dan zijn nummer van het huis
+    for (const id of [NERGENS, ...NAMEN]) assert.match((await maak('product', { ...bij, id, naam: 'Dagkaart', prijs: 50, rechten: [recht] })).product.id, /^prod[0-9a-f]+$/, id);
+    for (const naam of [NERGENS, ...NAMEN]) {
+      const [uitkomst] = (await dag.stap('/api/supplier/horeca/offline/handelingen', { handelingen: [{ clientId: 'proef-' + naam, soort: 'gangvrij', rekeningId: naam, gang: 1 }] }, TOKEN.zaak)).uitkomsten;
+      if (uitkomst.stand !== 'geweigerd') anders.push('offline met ' + naam + ': ' + uitkomst.stand);
+    }
+    assert.deepEqual(anders, []);
+    for (const taakId of NAMEN) assert.deepEqual(await post('/api/supplier/puls/plan/klaar', { taakId }, TOKEN.zaak), { status: 400, body: { error: 'Welke taak vink je af?' } }, taakId);
+    // een stad en een looncomponent bewaren zich onder hun naam; na het schoonschrijven blijft dit woord over
+    assert.deepEqual(await post('/api/command/stad/start', { naam: 'constructor', land: 'NL' }, TOKEN.kantoor), { status: 400, body: { error: NAAM_KAN_NIET } });
+    const component = { naam: 'Een toeslag', soort: 'bruto', belast: true, grondslagen: ['x'], invoerbron: 'handmatig', goedkeuring: 'geen' };
+    assert.deepEqual((await post('/api/office/payroll/component', { ...component, sleutel: 'constructor' }, TOKEN.kantoor)).body.bezwaren, [NAAM_KAN_NIET]);
+    assert.equal((await post('/api/office/payroll/component', { ...component, sleutel: ONBEKEND }, TOKEN.kantoor)).status, 200);
   });
 
   await t.test('een sleutel van buiten met zo\'n naam is een onbekende sleutel', async () => {
@@ -403,6 +467,8 @@ test('op een echte server', { timeout: 120000 }, async t => {
     const { leden } = await dag.stap('/api/residentie/huis', {}, TOKEN.lid);
     assert.deepEqual(leden, [], 'het huis is te lezen');
     assert.equal((await dag.stap('/api/residentie/betreed', { kamer: 'lobby' }, TOKEN.lid)).kamer.id, 'lobby');
+    for (const spel of [NERGENS, ...NAMEN])
+      assert.deepEqual(await post('/api/residentie/spel/daag', { spel }, TOKEN.lid), { status: 400, body: { error: 'Dit spel kent het huis niet.' } }, spel);
   });
 
   await t.test('het slot zat dicht voordat er een module van het huis geladen was, en er is niets bijgekomen', async () => {

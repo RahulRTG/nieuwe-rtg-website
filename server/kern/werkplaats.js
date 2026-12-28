@@ -20,8 +20,8 @@ function maakWerkplaats({ db, save, crypto, anthropic, schoon }) {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
   const STATUS = ['idee', 'uitgewerkt', 'in-bouw', 'klaar'];
-  const SOORTEN = { nieuw: 'Nieuwe app', verbeter: 'Verbeteren' };
-  const DOELSOORT = { app: 'Bestaande app', bieb: 'Bibliotheek', winkel: 'App Store' };
+  const SOORTEN = { __proto__: null, nieuw: 'Nieuwe app', verbeter: 'Verbeteren' };
+  const DOELSOORT = { __proto__: null, app: 'Bestaande app', bieb: 'Bibliotheek', winkel: 'App Store' };
   const lead = () => { try { return require('./rahul').RAHUL_LEAD; } catch (e) { return ''; } };
   const lijst = (a, n, m) => (Array.isArray(a) ? a : []).slice(0, m || 6).map(x => scho(x, n || 140)).filter(Boolean);
 

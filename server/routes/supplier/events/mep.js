@@ -5,6 +5,7 @@ module.exports = (kern) => {
   const { ordersVanZaak } = kern.transactiesZaak;
   const { dagContext } = require('../../../kern/context');
   const { isAiVrij } = require('../../../lib/ai-vrij');
+  const { eigenVeld } = require('../../../kern/util');
 
 app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
   const s = req.supplier;
@@ -79,8 +80,7 @@ app.post('/api/supplier/mep/daily', supplierAuth, async (req, res) => {
 });
 
 app.post('/api/supplier/mep/daily/done', supplierAuth, (req, res) => {
-  const plan = s => (s.dailyMeps || {})[req.body.date];
-  const p = plan(req.supplier);
+  const p = eigenVeld(req.supplier.dailyMeps, req.body.date);
   const it = p && (p.tasks || []).find(x => x.id === req.body.taskId);
   if (!it) return res.status(404).json({ error: 'Taak niet gevonden.' });
   it.done = !it.done;

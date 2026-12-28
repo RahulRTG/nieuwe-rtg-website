@@ -31,6 +31,8 @@
    terugblik. LIFE.md par. 4.1 en 4.4: de tijdlijn legt vast wat er was, hij
    stelt nooit voor wat er hoort te komen, en er komt geen cijfer of reeks op het
    leven tussen mensen. */
+const { eigenVeld } = require('./util');
+
 module.exports = (ctx) => {
   const { R, mag, codenaam, nu, save, geblokkeerd, Projection } = ctx;
 
@@ -64,7 +66,7 @@ module.exports = (ctx) => {
     if (ja === false) { delete S()[key]; save(); return { status: 200, ok: true, samen: false }; }
     const doel = String(met || '');
     if (!doel || doel === key) return { status: 400, error: 'Onbekend lid.' };
-    if (!R().profielen[doel]) return { status: 404, error: 'Dit lid bestaat niet in Rendez-vous.' };
+    if (!eigenVeld(R().profielen, doel)) return { status: 404, error: 'Dit lid bestaat niet in Rendez-vous.' };
     if (geblokkeerd && geblokkeerd(R(), key, doel)) return { status: 403, error: 'Dit contact is geblokkeerd.' };
     S()[key] = { met: doel, at: nu() };
     save();

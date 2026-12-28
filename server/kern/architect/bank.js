@@ -4,6 +4,7 @@
    voor een concept). Puur data + functies; de runtime woont in index.js en aiwerk.js. */
 
 const DISCIPLINES = {
+  __proto__: null,
   villa:      { label: "Villa's", icon: 'parasol' },
   penthouse:  { label: 'Penthouses', icon: 'stad' },
   landgoed:   { label: 'Landgoederen', icon: 'gebouw' },

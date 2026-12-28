@@ -2,6 +2,7 @@
    capabilitycatalogus: deze namen verlenen geen recht en blijven geweigerd. */
 'use strict';
 const NIET_GEBOUWD = {
+  __proto__: null,
   'betalen': 'Een app van derden kan geen betaling starten. Geld verlaat het huis nooit vanzelf (GELD.md par. 3), en er is nog geen weg waarlangs een lid een betaling van een derde bevestigt in RTG Pay.',
   'agenda': 'Er is geen leesweg naar de agenda die een codenaam niet terugvoert op een mens: een afspraaktitel bevat namen. Wel te bouwen, nog niet gebouwd.',
   'bestanden': 'De bestandenlaag kent delen per persoon en per zaak, niet per app. Een vierde deelmodel erbij zou de vraag "wie mag hierbij" op twee plekken beantwoordbaar maken (LAT-regel 4).',

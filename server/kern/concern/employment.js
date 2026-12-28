@@ -34,6 +34,7 @@
 const { eigenVeld } = require('../util');
 
 const SOORTEN = {
+  __proto__: null,
   employment: { label: 'Dienstverband', telt: true,
     uitleg: 'Deze persoon werkt hier.' },
   mandaat: { label: 'Mandaat', telt: false,

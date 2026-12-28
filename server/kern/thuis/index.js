@@ -27,9 +27,9 @@ module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier
   const reviews = () => { if (!Array.isArray(d().thuisReviews)) d().thuisReviews = []; return d().thuisReviews; };
   const wensen = () => { if (!d().thuisWens || typeof d().thuisWens !== 'object') d().thuisWens = {}; return d().thuisWens; };
 
-  const TYPES = { villa: 'Villa', appartement: 'Appartement', huis: 'Huis', kamer: 'Privekamer', boot: 'Woonboot', natuur: 'Natuurhuisje' };
+  const TYPES = { __proto__: null, villa: 'Villa', appartement: 'Appartement', huis: 'Huis', kamer: 'Privekamer', boot: 'Woonboot', natuur: 'Natuurhuisje' };
   const VOORZIENINGEN = ['wifi', 'keuken', 'zwembad', 'parkeren', 'airco', 'wasmachine', 'werkplek', 'ontbijt', 'sauna', 'haard', 'tuin', 'uitzicht', 'ev-lader', 'gym', 'huisdieren'];
-  const ANNULERING = { flex: 'Flexibel: gratis annuleren tot 1 dag voor aankomst', gemiddeld: 'Gemiddeld: gratis tot 5 dagen voor aankomst, daarna 50% terug', streng: 'Streng: 50% terug tot 7 dagen voor aankomst, daarna geen restitutie' };
+  const ANNULERING = { __proto__: null, flex: 'Flexibel: gratis annuleren tot 1 dag voor aankomst', gemiddeld: 'Gemiddeld: gratis tot 5 dagen voor aankomst, daarna 50% terug', streng: 'Streng: 50% terug tot 7 dagen voor aankomst, daarna geen restitutie' };
 
   const geldigeDatum = s => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
   const nachten = (van, tot) => Math.round((new Date(tot) - new Date(van)) / 86400000);

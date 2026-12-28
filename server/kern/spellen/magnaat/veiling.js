@@ -48,7 +48,7 @@ const { beweeg } = require('./boekhouding');
 /* Hoe lang een veiling loopt, in spelmaanden. Kort genoeg dat een Quick van
    zesendertig maanden er meerdere kent, lang genoeg dat iemand die een dag niet
    kijkt nog mee kan doen. */
-const LOOPTIJD = { kort: 2, normaal: 4, lang: 8 };
+const LOOPTIJD = { __proto__: null, kort: 2, normaal: 4, lang: 8 };
 const MAX_LOPEND = 3;   // per speler; anders zet iemand de halve kaart in de etalage
 
 module.exports = ({ K, wieHeeft, afkoopsom }) => {

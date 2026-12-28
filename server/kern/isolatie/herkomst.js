@@ -59,6 +59,7 @@ const KLASSENAMEN = Object.freeze(Object.keys(KLASSEN));
    staat, levert `onbekend` op en telt als onvertrouwd. Hem stilzwijgend laten
    doorgaan voor `MENS` zou de hele laag opheffen. */
 const KANALEN = Object.freeze({
+  __proto__: null,
   systeemprompt: 'SYSTEEM',
   huisregel: 'SYSTEEM',
   gebruikersvraag: 'MENS',

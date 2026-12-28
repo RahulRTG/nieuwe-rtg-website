@@ -13,6 +13,7 @@
    Krijgt de gedeelde ctx van kern/overheid/index.js. */
 
 const ZAAKTYPEN = {
+  __proto__: null,
   bestuur: 'Bestuursrecht (beroep)', civiel: 'Civiel recht',
   kanton: 'Kantonzaken', familie: 'Familie en jeugd'
 };

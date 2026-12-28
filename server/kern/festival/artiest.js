@@ -95,7 +95,7 @@ module.exports = (ctx) => {
       contact: schoon(d.contact, 80) || null,
       gage: heelBedrag(d.gage), voorschot: heelBedrag(d.voorschot) };
     if (d.id) {
-      const x = b[String(d.id)];
+      const x = eigenVeld(b, d.id);
       if (!x) return { status: 404, error: 'Deze boeking bestaat niet.' };
       Object.assign(x, velden);
       save();

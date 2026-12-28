@@ -53,7 +53,7 @@ module.exports = (kern) => {
 
   /* Rahul: drie lezende taken. Niets wordt bewaard; het concept gaat terug naar
      het invoerveld van het lid. */
-  const TAKEN = { samenvatting: 'samenvatting', perspectieven: 'perspectieven', concept: 'concept' };
+  const TAKEN = { __proto__: null, samenvatting: 'samenvatting', perspectieven: 'perspectieven', concept: 'concept' };
   app.post('/api/beraad/hulp', auth, (req, res) => {
     if (geenGast(req, res)) return;
     try {

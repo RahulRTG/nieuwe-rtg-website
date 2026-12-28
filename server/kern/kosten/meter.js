@@ -25,6 +25,7 @@ const { soort } = require('./soorten');
 const { HUIS } = require('./haak');
 const { metersVan, pasBatchToe, voegTerug } = require('./meterbatch');
 const { losVanVerzoek } = require('../../lib/losvanverzoek');
+const { eigenVeld } = require('../util');
 
 /* Hoeveel maanden blijven staan. Vierentwintig: genoeg voor een jaarvergelijking
    en voor een correctie op een oude factuur, en niet meer dan dat. */
@@ -58,7 +59,7 @@ module.exports = (ctx) => {
      plaats van met verbruik (dezelfde fout als in kern/levensgraaf). */
   function kijk(periode, drager) {
     const p = beeldPeriode(periode);
-    return (p && p[String(drager || HUIS)]) || null;
+    return eigenVeld(p, drager || HUIS) || null;
   }
   function kijkPeriode(periode) { return beeldPeriode(periode); }
   function perioden() {

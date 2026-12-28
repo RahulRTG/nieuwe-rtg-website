@@ -23,7 +23,7 @@ module.exports = (ctx) => {
   const KLIMAAT = ctx.weefsel.weefselKlimaatMeters();
   const SENSOREN = { __proto__: null, ...Object.fromEntries([...DOMEINEN.map(x => [x.sens, x]),
     ...Object.keys(KLIMAAT).map(s => [s, { sens: s, klimaat: true }])]) };
-  const BEREIK = { verkeer: [0, 20000], licht: [0, 100], lucht: [0, 500], geluid: [20, 130],
+  const BEREIK = { __proto__: null, verkeer: [0, 20000], licht: [0, 100], lucht: [0, 500], geluid: [20, 130],
     energie: [0, 5000], water: [0, 1000], afval: [0, 100], parkeer: [0, 5000], ...KLIMAAT };
 
   /* Elke doos krijgt een plaats in het objectregister van het weefsel: een

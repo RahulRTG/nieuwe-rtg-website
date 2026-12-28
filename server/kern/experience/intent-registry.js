@@ -13,6 +13,7 @@ const livingWorld = Object.fromEntries(Object.keys(require('../living-world/acti
     evidence: 'REQUIRED', consequence: 'DOMAIN_TRUTH' }];
 }));
 const DEFINITIES = diepBevries({
+  __proto__: null,
   'workos.command.execute': {
     id: 'workos.command.execute', version: 1, runtime: 'workos.command', internal: true,
     worlds: ['work'], required: [], optional: ['bedoeling', 'regelsVersie', 'regelVoorstel'], confirmation: 'REQUIRED',

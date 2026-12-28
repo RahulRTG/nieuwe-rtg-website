@@ -40,7 +40,7 @@ module.exports = (ctx) => {
     const d = data || {};
     const moment = String(d.moment || '');
     if (!moment) return { status: 400, error: 'Op welk moment wordt er gereserveerd?' };
-    const p = (e.producten || {})[String(d.product || '')];
+    const p = eigenVeld(e.producten, d.product);
     if (!p) return { status: 404, error: 'Dit product bestaat niet.' };
     const koper = schoon(d.koper, 60);
     if (!koper) return { status: 400, error: 'Op wiens codenaam komt deze plek?' };

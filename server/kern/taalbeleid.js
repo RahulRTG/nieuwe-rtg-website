@@ -31,6 +31,7 @@ const TAALVAKKEN = ['taal', 'nederlands', 'engels', 'duits', 'frans', 'spaans', 
    Onbekende vakken vallen op 'instructie' terug: dat is de veilige middenweg,
    want een vak dat we niet kennen kan een taalvak zijn. */
 const STANDAARD = {
+  __proto__: null,
   rekenen: 'volledig', wiskunde: 'volledig', natuurkunde: 'volledig', scheikunde: 'volledig',
   biologie: 'volledig', natuur: 'volledig', economie: 'volledig', aardrijkskunde: 'volledig',
   geschiedenis: 'volledig', verkeer: 'volledig', techniek: 'volledig', informatica: 'volledig',

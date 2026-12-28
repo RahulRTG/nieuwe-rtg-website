@@ -17,7 +17,7 @@ module.exports = ({ db, save, crypto }) => {
   const locaties = () => { if (!d().opvangLocaties || typeof d().opvangLocaties !== 'object') d().opvangLocaties = {}; return d().opvangLocaties; };
   const dossiers = () => { if (!Array.isArray(d().opvangDossiers)) d().opvangDossiers = []; return d().opvangDossiers; };
 
-  const SOORTEN = { azc: 'Asielzoekerscentrum', nood: 'Noodopvang', gezin: 'Gezinslocatie',
+  const SOORTEN = { __proto__: null, azc: 'Asielzoekerscentrum', nood: 'Noodopvang', gezin: 'Gezinslocatie',
     amv: 'Alleenstaande minderjarigen', pol: 'Procesopvanglocatie', doorstroom: 'Doorstroomlocatie' };
   const FASEN = ['aangemeld', 'opvang', 'statushouder', 'gehuisvest', 'vertrokken'];
   const DIENSTEN = ['school', 'huisarts', 'ggz', 'juridisch', 'taalles', 'werk', 'sport', 'kinderopvang'];

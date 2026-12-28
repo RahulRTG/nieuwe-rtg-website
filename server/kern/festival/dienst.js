@@ -97,7 +97,7 @@ module.exports = (ctx) => {
     const ip = lid ? inplanbaar(z.code, lid.id, dag.datum) : { plan: true };
     const extra = ip.plan ? {} : { afwezigWaarschuwing: wie + WAARSCHUWING };
     if (d.id) {
-      const x = b[String(d.id)];
+      const x = eigenVeld(b, d.id);
       if (!x) return { status: 404, error: 'Deze dienst bestaat niet.' };
       Object.assign(x, velden);
       save();

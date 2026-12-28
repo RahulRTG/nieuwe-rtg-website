@@ -27,6 +27,7 @@
 const tijdzone = require('../tijdzone');
 
 const ONDERWERPEN = {
+  __proto__: null,
   wachttijd: { naam: 'Wachttijd in de keuken', eenheid: 'min', bronnen: ['gemeten'] },
   bezetting: { naam: 'Hoe vol het is', eenheid: '%', bronnen: ['gemeten'] },
   drukte: { naam: 'Drukte', standen: ['rustig', 'gezellig', 'druk', 'vol'], bronnen: ['zaak', 'gasten'] },

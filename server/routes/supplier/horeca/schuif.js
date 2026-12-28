@@ -15,6 +15,8 @@
      centenkwestie: 10,00 door drie is 3,33 + 3,33 + 3,33 = 9,99. De rest gaat
      naar de EERSTE delen, en de som is daarmee weer exact het geheel. Dat is
      de klassieke fout in kassasystemen, en hij staat hier in een toets. */
+const { eigenVeld } = require('../../../kern/util');
+
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
   const { H, Hlees, nu, id, totaal, openstaand, controleerSom } = horeca;
@@ -59,8 +61,7 @@ module.exports = (kern) => {
     const r = rekVan(req, res); if (!r) return;
     if (!openCheck(r, res)) return;
     const h = Hlees(req.supplier.code);
-    const ander = Object.prototype.hasOwnProperty.call(h.rekeningen, String(req.body.metId || ''))
-      ? h.rekeningen[String(req.body.metId)] : null;
+    const ander = eigenVeld(h.rekeningen, req.body.metId);
     if (!ander) return res.status(404).json({ error: 'Die tweede rekening kennen we niet.' });
     if (ander.id === r.id) return res.status(400).json({ error: 'Een rekening samenvoegen met zichzelf doet niets.' });
     if (!openCheck(ander, res)) return;

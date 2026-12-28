@@ -27,6 +27,7 @@ const RAD = Math.PI / 180;
 /* De methodes. `fajr` en `isha` zijn hoeken onder de horizon; `ishaNa` is de
    variant die isha een vast aantal minuten na maghrib legt (Umm al-Qura). */
 const METHODES = {
+  __proto__: null,
   mwl: { naam: 'Muslim World League', fajr: 18, isha: 17 },
   isna: { naam: 'ISNA (Noord-Amerika)', fajr: 15, isha: 15 },
   egypte: { naam: 'Egyptische Autoriteit', fajr: 19.5, isha: 17.5 },

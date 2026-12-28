@@ -17,7 +17,7 @@
    geen jaargangen. */
 'use strict';
 
-const GETALLEN = { lasten: [0, 0.6], vakantiegeld: [0, 0.25], uurloonMin: [1, 100], alcoholLeeftijd: [16, 25] };
+const GETALLEN = { __proto__: null, lasten: [0, 0.6], vakantiegeld: [0, 0.25], uurloonMin: [1, 100], alcoholLeeftijd: [16, 25] };
 const TEKSTEN = ['aangifte', 'extra'];
 /* De reisregels (kern/reis.js zet ze op LANDEN[cc].reis) zijn net zo
    automatisch bij te werken als de belastingen: streng gevalideerd. */

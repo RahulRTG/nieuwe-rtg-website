@@ -9,7 +9,7 @@ const { maakRef } = require('./objectrefs');
 const werkobjecten = require('./werkobjecten');
 
 module.exports = function maakProjecties({ kern, crypto, contexten, attention, manifesten }) {
-  const MAX_AGE = { living: 60, travel: 30, work: 30, foundation: 300 };
+  const MAX_AGE = { __proto__: null, living: 60, travel: 30, work: 30, foundation: 300 };
 
   function living(key, economicPrincipalRef) {
     const sociaal = kern.socialewereld.kring(key);
@@ -51,7 +51,7 @@ module.exports = function maakProjecties({ kern, crypto, contexten, attention, m
   }
   const { foundation } = require("./foundation-projectie")({ kern });
 
-  const BOUWERS = { living, travel, work, foundation };
+  const BOUWERS = { __proto__: null, living, travel, work, foundation };
 
   const ordenVoor = require('./volgorde').maakOrdening(kern);
 

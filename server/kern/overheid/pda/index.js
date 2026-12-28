@@ -24,6 +24,7 @@ const LOCATIES = { __proto__: null,
     ruimtes: ['Hal en balie', 'Loketten', 'Trouwzaal', 'Raadzaal', 'Archief'] }
 };
 const ROLLEN = {
+  __proto__: null,
   receptie: { label: 'Receptie', icoon: '\u{1F6CE}️', wat: 'bezoekers aanmelden en uitschrijven' },
   security: { label: 'Security', icoon: '\u{1F6E1}️', wat: 'rondes lopen en incidenten afhandelen' },
   schoonmaak: { label: 'Schoonmaak', icoon: '\u{1F9F9}', wat: 'de dagtaken per ruimte' },

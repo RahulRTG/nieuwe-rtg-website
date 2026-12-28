@@ -52,7 +52,7 @@ module.exports = ({ db, save, nu, campagneKanaal }) => {
     const geregistreerd = c && typeof campagneKanaal === 'function' ? campagneKanaal(c) : null;
     const kan = k || geregistreerd || 'campagne';
     m.kanalen[kan] = (m.kanalen[kan] || 0) + 1;
-    if (c) m.campagnes[c] = (m.campagnes[c] || 0) + 1;
+    if (c) m.campagnes[c] = (Object.hasOwn(m.campagnes, c) ? m.campagnes[c] : 0) + 1;
     m.totaal += 1;
     ruimKanaalOp(kaart, maand);
     save();

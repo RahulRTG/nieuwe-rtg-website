@@ -60,6 +60,7 @@
 /* De scenario's, met wat ze in de keten betekenen. Gesloten lijst: een vrij
    tekstveld levert scenario's op die geen enkele afhandeling kent. */
 const SCENARIOS = {
+  __proto__: null,
   betaald: { status: 'betaald', deel: 85, wat: 'de gewone afloop' },
   geweigerd: { status: 'geweigerd', deel: 7, wat: 'de bank zegt nee' },
   traag: { status: 'open', deel: 5, wat: 'blijft hangen, bevestigt nooit uit zichzelf' },

@@ -16,6 +16,8 @@
    - DE GANG IS EEN EIGENSCHAP VAN DE REGEL, niet van de bon. Alleen zo kan de
      keuken alle hoofdgerechten van tafel 24 tegelijk uitgeven terwijl het
      voorgerecht al weg is. */
+const { eigenVeld } = require('../../../kern/util');
+
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
   const { KANALEN, H, Hlees, nu, id, totaal, openstaand } = horeca;
@@ -33,8 +35,7 @@ module.exports = (kern) => {
      gewoon in de opslag (zie kern/horeca.js). */
   const rekVan = (req, res) => {
     const h = Hlees(req.supplier.code);
-    const r = Object.prototype.hasOwnProperty.call(h.rekeningen, String(req.body.rekeningId || ''))
-      ? h.rekeningen[String(req.body.rekeningId)] : null;
+    const r = eigenVeld(h.rekeningen, req.body.rekeningId);
     if (!r) { res.status(404).json({ error: 'Deze rekening kennen we niet.' }); return null; }
     return r;
   };

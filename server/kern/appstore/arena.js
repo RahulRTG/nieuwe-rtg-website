@@ -51,14 +51,14 @@ function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
   function pot(sleutel) {
     const s = S();
     if (!s.arena || typeof s.arena !== 'object') s.arena = {};
-    if (!s.arena[String(sleutel)] || typeof s.arena[String(sleutel)] !== 'object') s.arena[String(sleutel)] = {};
+    const er = eigenVeld(s.arena, sleutel);
+    if (!er || typeof er !== 'object') s.arena[String(sleutel)] = {};
     return s.arena[String(sleutel)];
   }
 
   // Een ranglijst bekijken maakt geen opslag aan; alleen zet() opent een pot.
   function kijk(sleutel) {
-    const arena = S().arena;
-    return (arena && arena[String(sleutel)]) || {};
+    return eigenVeld(S().arena, sleutel) || {};
   }
 
   /* De vorm van het bord komt uit het manifest van de LIVE versie -- door de
@@ -152,7 +152,7 @@ function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
      dan blijft er een score met een codenaam staan van iemand die alles heeft
      laten verwijderen. */
   function wisLid(sleutel, key) {
-    const p = pot(sleutel);
+    const p = kijk(sleutel);
     if (Object.prototype.hasOwnProperty.call(p, String(key))) { delete p[String(key)]; save(); }
   }
 

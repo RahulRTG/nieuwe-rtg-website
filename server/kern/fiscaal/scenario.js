@@ -32,6 +32,7 @@
 'use strict';
 
 const { zekerheid } = require('./zekerheid');
+const { eigenVeld } = require('../util');
 
 const rondBedrag = (n) => Math.round((Number(n) || 0) * 100) / 100;
 
@@ -101,7 +102,7 @@ function maakScenario({ LANDEN, dekking, jaargangen }) {
     const bedrag = Math.max(0, Math.round(Number(omzetCenten) || 0));
     if (!bedrag) return { status: 400, error: 'Geef een omzet.' };
     const cat = String(categorie || 'standaard');
-    const t = L.tarieven && L.tarieven[cat] != null ? L.tarieven[cat] : (L.tarieven || {}).standaard;
+    const t = eigenVeld(L.tarieven, cat) ?? (L.tarieven || {}).standaard;
     if (t == null) return { status: 400, error: 'Voor ' + cc + ' is geen tarief bekend voor ' + cat + '.' };
 
     const grondslag = Math.round(bedrag / (1 + t / 100));

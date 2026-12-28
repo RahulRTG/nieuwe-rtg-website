@@ -2,6 +2,7 @@
    horecarekening; deze laag voegt alleen de provider-onafhankelijke waarheid
    en de vrijgavegrendel toe. Geen definitieve providerstand = geen keukenbon. */
 'use strict';
+const { eigenVeld } = require('../../kern/util');
 
 module.exports = function betaalBuiten(ctx) {
   const { zaakVan, handleVan, horeca, orderlaag, naad } = ctx;
@@ -24,7 +25,7 @@ module.exports = function betaalBuiten(ctx) {
   }
 
   function rekeningVan(zaakcode, rekeningId, handle) {
-    const r = horeca.H(zaakcode).rekeningen[String(rekeningId || '')];
+    const r = eigenVeld(horeca.H(zaakcode).rekeningen, rekeningId);
     return r && naad.isVan(r, handle) ? r : null;
   }
 

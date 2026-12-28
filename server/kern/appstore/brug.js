@@ -71,7 +71,7 @@ function maakBrug(kern, { perVerzoek = false } = {}) {
     const r = p[String(a)], leeg = pot === 'bakjes' ? [] : {};
     if (!kanSleutel(b)) return leeg;   // zo heet geen app
     if (!eigenVeld(r, b)) r[String(b)] = leeg;
-    return r[String(b)];
+    return eigenVeld(r, b);
   };
 
   /* DE METHODETABEL staat in ./brugmethodes.js. Dat is een naad en geen

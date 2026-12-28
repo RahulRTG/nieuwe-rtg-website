@@ -32,6 +32,7 @@
    geen enkele regel staat RTG, het systeem of de AI -- dat is de grens zelf,
    en test/schooladvies.test.js rekent hem na. */
 const SOORTEN = {
+  __proto__: null,
   niveau: {
     wat: 'welk niveau of welke fase bij een leerling past',
     beslist: 'de school samen met de leerling en het gezin, en bij een officieel schooladvies de school zelf' },

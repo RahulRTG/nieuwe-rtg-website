@@ -18,6 +18,8 @@
    verkocht. */
 'use strict';
 
+const { eigenVeld } = require('../util');
+
 const MAX_DIEPTE = 6;
 
 module.exports = (ctx) => {
@@ -46,7 +48,7 @@ module.exports = (ctx) => {
      ketenDiepte blijft wel staan: die loopt zonder verzameling en zou op een
      met de hand gemaakte lus wel oneindig doorgaan. */
   function keten(e, id, uit) {
-    const p = (e.producten || {})[String(id || '')];
+    const p = eigenVeld(e.producten, id);
     if (!p) return null;
     if (uit.has(p.id)) return uit;                // al geteld: een ruit, geen lus
     uit.add(p.id);
@@ -65,7 +67,7 @@ module.exports = (ctx) => {
     if ((diepte || 0) > MAX_DIEPTE) return Infinity;
     let diepst = diepte || 0;
     for (const id of (ids || [])) {
-      const p = (e.producten || {})[String(id)];
+      const p = eigenVeld(e.producten, id);
       if (!p) continue;
       const d = ketenDiepte(e, p.onderdelen, (diepte || 0) + 1);
       if (d > diepst) diepst = d;

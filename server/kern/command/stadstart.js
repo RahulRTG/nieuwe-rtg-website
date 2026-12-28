@@ -25,7 +25,7 @@
 'use strict';
 
 const { NIVEAUS } = require('../frictie');
-const { eigenVeld } = require('../util');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const MAX_STEDEN = 100;
 
@@ -47,6 +47,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
     const o = opties || {};
     const sleutel = norm(naam);
     if (!sleutel) return { error: 'Een stad heeft een naam nodig.', status: 400 };
+    if (!kanSleutel(sleutel)) return { error: NAAM_KAN_NIET, status: 400 };
     const lijst = alle();
     if (lijst[sleutel]) return { error: 'Die stad staat er al.', status: 409 };
     if (Object.keys(lijst).length >= MAX_STEDEN) return { error: 'Er staan al ' + MAX_STEDEN + ' steden.', status: 409 };
@@ -118,7 +119,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
   function stand(naam) {
     const lijst = alle();
     if (naam) {
-      const s = lijst[norm(naam)];
+      const s = eigenVeld(lijst, norm(naam));
       return s ? kaart(s) : { error: 'Die stad staat er niet.', status: 404 };
     }
     return {

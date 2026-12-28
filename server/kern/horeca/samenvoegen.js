@@ -36,6 +36,7 @@
      reist mee als `offlineVanaf` en staat op de handeling, maar bepaalt niets.
      De stempels blijven van de server. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const KETTING = ['besteld', 'gestart', 'bereid', 'klaar', 'uitgegeven'];
 const SOORTEN = ['stand', 'gangvrij'];
@@ -57,7 +58,7 @@ module.exports = ({ horeca, schoon }) => {
   const { zetStand } = require('./keukenlaag');
 
   function regelVan(h, rekeningId, regelId) {
-    const rek = h.rekeningen[String(rekeningId || '')];
+    const rek = eigenVeld(h.rekeningen, rekeningId);
     if (!rek) return { fout: 'Deze rekening kennen we niet.' };
     const regel = (rek.regels || []).find((x) => x.id === String(regelId || ''));
     if (!regel) return { fout: 'Die regel staat niet op deze rekening.' };
@@ -96,7 +97,7 @@ module.exports = ({ horeca, schoon }) => {
     }
 
     // gangvrij: idempotent, want wat al vrij is blijft vrij
-    const rek = h.rekeningen[String(hand.rekeningId || '')];
+    const rek = eigenVeld(h.rekeningen, hand.rekeningId);
     if (!rek) return { stand: 'geweigerd', reden: 'Deze rekening kennen we niet.' };
     const gang = Math.max(0, Math.min(9, parseInt(hand.gang, 10) || 0));
     const dicht = (rek.regels || []).filter((x) => x.gang === gang && !x.vrijAt);

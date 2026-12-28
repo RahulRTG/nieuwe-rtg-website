@@ -23,6 +23,8 @@
 
    De reeks in dagen. Ruim uit elkaar, want de bedoeling is onthouden op de
    lange termijn en niet elke dag een rondje langs alles. */
+const { eigenVeld } = require('./util');
+
 const INTERVALLEN = [2, 7, 21, 60, 180];
 const HERHAAL_VRAGEN = 3;
 const HERHAAL_DREMPEL = 2;
@@ -86,7 +88,7 @@ function maakGeheugen({ paspoort, save, nu }) {
 
   function noteerOphaling(key, doel, gelukt) {
     const p = paspoort(key);
-    const rij = p.doelen[String(doel || '')];
+    const rij = eigenVeld(p.doelen, doel);
     if (!rij) return { status: 404, error: 'Dit leerdoel staat niet in je paspoort.' };
     const stand = naOphaling(rij, !!gelukt, nu());
     p.at = nu(); save();
@@ -96,7 +98,7 @@ function maakGeheugen({ paspoort, save, nu }) {
   /* Voor het paspoortscherm: staat dit doel vandaag open? Een enkel woord,
      geen datum en geen aantal dagen. */
   function staatOpen(key, doel) {
-    const rij = paspoort(key).doelen[String(doel || '')];
+    const rij = eigenVeld(paspoort(key).doelen, doel);
     return !!(rij && rij.herhaal && rij.herhaal.volgende <= nu());
   }
 

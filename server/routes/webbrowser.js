@@ -9,7 +9,7 @@ module.exports = (kern) => {
   /* Waar een formulier over gaat. De soort bepaalt hoe het bericht bij de
      ontvanger HEET -- een klacht hoort niet als "vraag" in een werklijst te
      belanden, want dan wordt hij ook als vraag behandeld. */
-  const SOORTEN = { vraag: 'Vraag', offerte: 'Offerteaanvraag', sollicitatie: 'Sollicitatie',
+  const SOORTEN = { __proto__: null, vraag: 'Vraag', offerte: 'Offerteaanvraag', sollicitatie: 'Sollicitatie',
                     reservering: 'Reserveringsverzoek', klacht: 'Klacht', feedback: 'Feedback' };
   const stuur = (res, r) => r && r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
 

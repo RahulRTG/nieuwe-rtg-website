@@ -34,6 +34,7 @@ const DAG = 86400000;
    ergens, ze hebben een beheerder en een conditie, en ze gaan een keer dicht.
    Het SOCIALE deel (capaciteit, wachttijd, doelgroep) woont hier. */
 const SOORTEN = {
+  __proto__: null,
   buurthuis: 'Buurthuis', consultatiebureau: 'Consultatiebureau', wijkteam: 'Wijkteam',
   schuldhulp: 'Schuldhulpverlening', voedselhulp: 'Voedselbank', dagopvang: 'Dagopvang',
   crisisopvang: 'Crisisopvang', jeugdteam: 'Jeugdteam', ouderensteunpunt: 'Ouderensteunpunt'

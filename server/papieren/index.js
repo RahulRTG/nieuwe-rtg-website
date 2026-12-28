@@ -36,6 +36,7 @@ const OP_VELD = new Map(VRAGEN.map(v => [v.veld, v]));
 const MAX = 4000; // een antwoord is een feit, geen opstel
 
 const DOCUMENTEN = {
+  __proto__: null,
   verwerkingsregister: { bestand: 'VERWERKINGSREGISTER.md', waarvoor: 'het verwerkingsregister (AVG art. 30)' },
   datalek: { bestand: 'DATALEK.md', waarvoor: 'het datalek-draaiboek (72-uursklok, art. 33)' }
 };

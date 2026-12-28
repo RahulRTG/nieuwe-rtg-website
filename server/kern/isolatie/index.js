@@ -107,7 +107,7 @@ module.exports = function maakIsolatie({ db, save, functies, klok, huisStand, be
     if (!EIGEN_DRAGERS.includes(drager)) return null;
     if (!sleutel) return null;
     const kaart = opslag.leesTak(drager);
-    const rij = kaart[String(sleutel)];
+    const rij = Object.hasOwn(kaart, String(sleutel)) ? kaart[String(sleutel)] : null;
     if (!rij) return null;
     if (!rij || typeof rij !== 'object' || Array.isArray(rij) || !ordening.ontleed(rij.stand).bekend) {
       throw new Error('isolatie/opslag: ongeldige standrij op ' + drager + '; weigeren om hem als normaal te lezen');

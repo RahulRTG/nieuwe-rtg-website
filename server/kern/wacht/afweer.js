@@ -8,6 +8,7 @@
    in. Quarantaine verloopt vanzelf na een uur, of de eigenaar geeft eerder vrij
    - een afsluiting zonder einddatum is een val waar je later zelf in loopt. */
 const { QUARANTAINE_MS } = require('./staat');
+const { eigenVeld } = require('../util');
 
 module.exports = (kamer) => {
   const { save, beveilig, W } = kamer;
@@ -29,14 +30,14 @@ module.exports = (kamer) => {
 
   function vrij(bron) {
     const b = String(bron || '');
-    if (!W.kijk().quarantaine[b]) return false;
+    if (!eigenVeld(W.kijk().quarantaine, b)) return false;
     delete W().quarantaine[b]; save();
     return true;
   }
 
   // Het schild raadpleegt dit per verzoek; verlopen quarantaine dooft vanzelf.
   function inQuarantaine(bron) {
-    const q = W.kijk().quarantaine[String(bron || '')];
+    const q = eigenVeld(W.kijk().quarantaine, bron);
     if (!q) return false;
     if (q.tot && q.tot <= Date.now()) { delete W().quarantaine[String(bron)]; save(); return false; }
     return true;

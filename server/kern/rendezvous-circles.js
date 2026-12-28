@@ -18,7 +18,7 @@ module.exports = ({ R, mag, schoon, nu, save, crypto, notify, geblokkeerd }) => 
     if(idem.length<16)return {status:400,error:'De aanvraagsleutel ontbreekt.'};const old=Object.values(C()).find(x=>x.idempotencyKey===idem);
     if(old)return {status:200,ok:true,repeated:true,circle:{id:old.id,name:old.name}};
     const c={id:'rvcir'+crypto.randomBytes(6).toString('hex'),name,theme:schoon(body.theme,60),context:schoon(body.context,400),members:{},gatherings:[],idempotencyKey:idem,createdAt:nu()};C()[c.id]=c;save();return {status:200,ok:true,circle:{id:c.id,name:c.name}};}
-  function invite(circleId,key){const c=eigenVeld(C(),String(circleId||''));if(!c||!R().profielen[key])return {status:404,error:'Circle of lid bestaat niet.'};
+  function invite(circleId,key){const c=eigenVeld(C(),String(circleId||''));if(!c||!eigenVeld(R().profielen,key))return {status:404,error:'Circle of lid bestaat niet.'};
     if(Object.keys(c.members).some(other=>other!==key&&c.members[other].state==='ACTIVE'&&geblokkeerd(R(),key,other)))
       return {status:409,error:'Dit lid kan door een veiligheidsgrens niet aan deze Circle worden toegevoegd.'};
     c.members[key]={state:'ACTIVE',at:nu()};save();try{notify(key,{title:'Rendez-vous Society',body:'U bent uitgenodigd voor '+c.name+'.',scope:'lifestyle'});}catch(e){}

@@ -84,6 +84,7 @@ const ZELFSTANDIG = { dagen: 63, factor: 200, buffer: 4 };
    automatische speler (test/lib-magnaatspeler.js) is de meetlat: zelfstandig
    rond dag 70, 100 en 140. De keten zelf verandert niet. */
 const MOEILIJKHEID = {
+  __proto__: null,
   licht: { naam: 'Licht', startKas: 25000, laat: 50, huur: 85, zelfstandig: { dagen: 35, factor: 150, buffer: 2 }, uitzetting: null, uitleg: 'meer om mee te beginnen, klanten betalen eerder, je kamer is goedkoper' },
   normaal: { naam: 'Normaal', startKas: START_KAS, laat: 100, huur: 100, zelfstandig: ZELFSTANDIG, uitzetting: 35, uitleg: 'zoals het bedoeld is' },
   zwaar: { naam: 'Zwaar', startKas: 1500, laat: 150, huur: 110, zelfstandig: { dagen: 105, factor: 250, buffer: 8 }, uitzetting: 21, uitleg: 'bijna niets op de bank, klanten betalen later, je kamer is duurder' }

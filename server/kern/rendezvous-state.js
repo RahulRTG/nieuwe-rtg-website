@@ -2,6 +2,7 @@
 
 const ProductState = require('./connection-product-state');
 const RendezvousState = require('./connection-state-rendezvous');
+const { eigenVeld } = require('./util');
 
 module.exports = ({ R, mag, nu, geblokkeerd, ontdek, samen, matchesVan, communication }) => {
   const paar = (a, b) => [a, b].sort().join('|');
@@ -32,7 +33,7 @@ module.exports = ({ R, mag, nu, geblokkeerd, ontdek, samen, matchesVan, communic
           voice: communication.hasMutual(key, { id: targetKey }, 'connection.voice'),
           video: communication.hasMutual(key, { id: targetKey }, 'connection.video') } : null });
     } else if (b.kind === 'introduction') {
-      const intro = (r.introducties || {})[String(b.id || '')];
+      const intro = eigenVeld(r.introducties, b.id);
       if (intro) {
         const delen = intro.id.split('|');
         if (delen.includes(key)) {
@@ -42,7 +43,7 @@ module.exports = ({ R, mag, nu, geblokkeerd, ontdek, samen, matchesVan, communic
             video: communication.hasMutual(key, { id: intro.id }, 'connection.video') } : null);
         }
       }
-    } else if (b.kind === 'table') productState = RendezvousState.table((r.tafels || {})[String(b.id || '')], key);
+    } else if (b.kind === 'table') productState = RendezvousState.table(eigenVeld(r.tafels, b.id), key);
     else if (b.kind === 'encounter') productState = RendezvousState.encounter(false);
     else if (b.kind === 'relationship') {
       targetKey = String(b.id || '');

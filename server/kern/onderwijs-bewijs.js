@@ -20,6 +20,7 @@
       stukken per doel; wat eruit valt, valt eruit omdat het oud is en niet
       omdat het slecht uitkwam. */
 const BEWIJSSOORTEN = {
+  __proto__: null,
   oefening: { naam: 'oefensessie', zelf: true },
   huiswerk: { naam: 'oefen-huiswerk', zelf: true },
   praktijk: { naam: 'praktijkopdracht', zelf: true },

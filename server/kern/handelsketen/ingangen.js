@@ -29,6 +29,7 @@
    delen is de staart -- en die kunnen ze nu krijgen zonder hun eigen kop op te
    geven. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
   const { db, crypto, findSupplier, store, save, meld, scho, getal, nu, publiek, nieuweHandel, leesRegels } = ctx;
@@ -37,7 +38,7 @@ module.exports = (ctx) => {
   /* ---------- ingang 1: een aanvraag uitzetten bij een heel genre ---------- */
   function nieuweAanvraag(s, body) {
     const genre = scho(body.genre, 40);
-    if (!genre || !(db.data.supplierTypes || {})[genre])
+    if (!genre || !eigenVeld(db.data.supplierTypes, genre))
       return { status: 400, error: 'Kies een geldig soort bedrijf.' };
     if (genre === s.type) return { status: 400, error: 'Een aanvraag aan uw eigen soort bedrijf zetten we niet uit.' };
     const titel = scho(body.titel, 80);

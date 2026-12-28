@@ -1,6 +1,8 @@
 /* RTFoundation-gasten (deelmodule): de klusjes-met-sterren. De gezinsagenda
    staat ernaast in gezinsagenda.js en draait op de RTG-agendamotor. Gemount
    vanuit foundation/gasten.js op de gedeelde context. */
+const { eigenVeld } = require('../../kern/util');
+
 module.exports = (ctx) => {
   const { router, save, nu, rid, schoon, familieVan, sessieVan, isGast } = ctx;
   /* klusjes en sterren: kinderen verdienen sterren met klusjes. Een ouder zet ze
@@ -13,7 +15,7 @@ module.exports = (ctx) => {
     const titel = schoon(req.body.titel, 80);
     if (!titel) return res.status(400).json({ error: 'Wat is het klusje?' });
     const sterren = Math.max(1, Math.min(20, Math.round(Number(req.body.sterren) || 1)));
-    const voor = req.body.voor && s.g.profielen[req.body.voor] ? req.body.voor : 'iedereen';
+    const voor = eigenVeld(s.g.profielen, req.body.voor) ? req.body.voor : 'iedereen';
     if (!s.g.klussen) s.g.klussen = [];
     if (s.g.klussen.length >= 100) return res.status(400).json({ error: 'Er staan al veel klusjes. Rond er eerst een paar af.' });
     const k = { id: rid(3), titel, sterren, voor, status: 'open', doorPid: '', at: nu() };

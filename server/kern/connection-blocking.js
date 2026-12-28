@@ -7,6 +7,8 @@
    de migratie eveneens geschreven en gelezen. */
 'use strict';
 
+const { eigenVeld } = require('./util');
+
 module.exports = ({ db, save, nu }) => {
   const listeners = new Set();
   const klok = typeof nu === 'function' ? nu : () => new Date().toISOString();
@@ -15,8 +17,7 @@ module.exports = ({ db, save, nu }) => {
   const lees = () => eigen.kijk('connectionBlocks');
   const pak = () => eigen.bak('connectionBlocks');
   const richting = (a, b) => {
-    const r = lees();
-    return !!(r && r[a] && r[a][b]);
+    return !!eigenVeld(eigenVeld(lees(), a), b);
   };
   function isGeblokkeerd(a, b) {
     const x = String(a || ''), y = String(b || '');

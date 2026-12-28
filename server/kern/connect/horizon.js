@@ -55,6 +55,9 @@ const GEEN_SIGNAAL = {
    e-mailadres hoog. */
 const VERDACHT = /[@]|\+?\d[\d\s.-]{6,}|\b\d{4}\s?[A-Za-z]{2}\b/;
 
+/* Een onderwerp is vrije tekst: ook een woord dat elk object al draagt telt gewoon vanaf nul. */
+const gewichtVan = (h, o) => Number((Object.hasOwn(h.onderwerpen, o) && h.onderwerpen[o]) || 0);
+
 module.exports = ({ opslag, save }) => {
   /* TWEE LEZERS, EN DAT IS GEEN DUBBELING. `van` maakt de rij aan omdat er zo
      meteen in geschreven wordt; `peil` kijkt alleen. Hier stond alleen de
@@ -129,9 +132,9 @@ module.exports = ({ opslag, save }) => {
     const k = typeof idem === 'string' && idem ? idem.slice(0, 80) : null;
     const al = k && (h.tikken || []).find(x => x.k === k);
     if (al) return al.o === o && al.s === s.id
-      ? { ok: true, eenmalig: false, onderwerp: o, gewicht: Number(h.onderwerpen[o] || 0), bewaard: true, herhaald: true }
+      ? { ok: true, eenmalig: false, onderwerp: o, gewicht: gewichtVan(h, o), bewaard: true, herhaald: true }
       : { ok: false, status: 409, reden: 'Deze herhaalsleutel hoort bij een ander signaal.' };
-    const nu = Number(h.onderwerpen[o] || 0);
+    const nu = gewichtVan(h, o);
     const na = Math.max(-3, Math.min(3, nu + s.richting));
     if (na === 0) delete h.onderwerpen[o]; else h.onderwerpen[o] = na;
     if (k) h.tikken = (h.tikken || []).concat([{ k, o, s: s.id }]).slice(-50);

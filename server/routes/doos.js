@@ -14,6 +14,8 @@
                                   achter de sleutel op een server die geen doos
                                   is -- daar is het alleen verkenningswerk:
                                   pings, uitvalminuten, cachegrootte */
+const { kanSleutel } = require('../kern/util');
+
 module.exports = (kern) => {
   const { app, db, save, crypto, beveilig, zaakdoos } = kern;
 
@@ -45,9 +47,9 @@ module.exports = (kern) => {
   });
   function meting(req, res) {
     if (!Array.isArray(db.data.doosMetingen)) db.data.doosMetingen = [];
-    const b = req.body || {};
+    const b = req.body || {}, eigenNaam = String(b.doos || 'doos').replace(/[<>]/g, '').slice(0, 40);
     const meting = {
-      doos: req.doosBewezen || String(b.doos || 'doos').replace(/[<>]/g, '').slice(0, 40),
+      doos: req.doosBewezen || (kanSleutel(eigenNaam) ? eigenNaam : 'doos'),
       bewezen: !!req.doosBewezen, zaak: req.doosZaak || null,
       rtt: Math.max(0, Math.min(60000, Math.round(Number(b.rtt) || 0))),
       modus: b.modus === 'lokaal' ? 'lokaal' : 'cloud',

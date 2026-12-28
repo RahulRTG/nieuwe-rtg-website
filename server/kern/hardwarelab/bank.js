@@ -5,6 +5,7 @@
    de runtime woont in index.js en aiwinkel.js. */
 
 const DISCIPLINES = {
+  __proto__: null,
   apparaat:   { label: 'Apparaten', icon: 'paneel' },
   wearable:   { label: 'Wearables', icon: 'juweel' },
   scherm:     { label: 'Schermen & panelen', icon: 'paneel' },

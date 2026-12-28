@@ -2,6 +2,8 @@
    wie kookt) en de gedeelde boodschappenlijst waar iedereen realtime op afvinkt.
    Gedeeld per gezin (s.g), dicht voor gasten (oppas/familie): dit zijn de eigen
    huishoud-zaken. Gemount vanuit foundation/gasten.js op de gedeelde context. */
+const { eigenVeld } = require('../../kern/util');
+
 module.exports = (ctx) => {
   const { router, nu, save, rid, schoon, familieVan } = ctx;
 
@@ -54,7 +56,7 @@ module.exports = (ctx) => {
     if (!isDatum(req.body.datum)) return res.status(400).json({ error: 'Kies een dag.' });
     const gerecht = schoon(req.body.gerecht, 80);
     if (!gerecht) return res.status(400).json({ error: 'Wat eten we die dag?' });
-    const kok = req.body.kok && s.g.profielen[req.body.kok] ? req.body.kok : '';
+    const kok = eigenVeld(s.g.profielen, req.body.kok) ? req.body.kok : '';
     const k = bak(s.g);
     k.menu[req.body.datum] = { gerecht, kok, door: s.p.id, at: nu() };
     save();

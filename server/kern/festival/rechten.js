@@ -22,6 +22,7 @@
    andere rechten, dus er is EEN poort en EEN weigeringszin voor bezoekers,
    crew, artiesten en leveranciers. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 /* Een rechtsoort is punt-gescheiden en klein-geschreven. Bewust GEEN gesloten
    lijst: de hele winst hierboven is dat een nieuw product geen code vraagt. Wel
@@ -89,7 +90,7 @@ module.exports = (ctx) => {
 
     let rechten = [];
     if (d.productId) {
-      const prod = e.producten[String(d.productId)];
+      const prod = eigenVeld(e.producten, d.productId);
       if (!prod) return { status: 404, error: 'Dit product bestaat niet.' };
       rechten = prod.rechten.map(r => ({ ...r }));
     } else if (Array.isArray(d.rechten) && d.rechten.length) {
@@ -129,7 +130,7 @@ module.exports = (ctx) => {
       const e = pt.editieIn(bron, fid, eid);
       if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
       const x = String(idOfCode || '').trim();
-      const p = (e.passen || {})[x] || pasOpCode(e, x);
+      const p = eigenVeld(e.passen, x) || pasOpCode(e, x);
       if (!p) return { status: 404, error: 'Deze pas hoort niet bij deze editie.' };
       p.ingetrokken = true;
       p.redenIntrekking = schoon(reden, 120) || null;
@@ -143,7 +144,7 @@ module.exports = (ctx) => {
     const drager = schoon(wie, 60);
     return pt.transactie(bron => {
       const e = pt.editieIn(bron, fid, eid);
-      const p = e && (e.passen || {})[String(id || '')];
+      const p = e && eigenVeld(e.passen, id);
       if (!p || !drager || p.drager !== drager) return { status: 404, error: 'Deze pas kennen wij niet.' };
       if (p.ingetrokken) return { status: 409, error: 'Deze pas is ingetrokken.' };
       const code = pt.geef(e, p, 'rtg.lid.festivalpas');

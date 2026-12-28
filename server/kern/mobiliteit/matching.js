@@ -79,8 +79,8 @@ module.exports = (ctx) => {
     }
     if (!Object.keys(gew).length) return { status: 400, error: 'Geef minstens een factor op.' };
     const stad = schoon(body.stad, 40), vervoerder = schoon(body.vervoerder, 20);
-    if (vervoerder) m.vervoerders[vervoerder] = Object.assign(m.vervoerders[vervoerder] || {}, gew);
-    else if (stad) m.steden[stad] = Object.assign(m.steden[stad] || {}, gew);
+    if (vervoerder) m.vervoerders[vervoerder] = Object.assign({}, m.vervoerders[vervoerder], gew);
+    else if (stad) m.steden[stad] = Object.assign({}, m.steden[stad], gew);
     else m.standaard = Object.assign(m.standaard || {}, gew);
     save();
     return { ok: true, gewichten: matchGewichten({ stad, vervoerder }), niveau: vervoerder ? 'vervoerder' : (stad ? 'stad' : 'standaard') };

@@ -144,7 +144,7 @@ module.exports = (kern) => {
        ernaar vraagt, ook als het verzoek daarna met een 404 terug moet. Staat de
        bon er wel, dan is dit de ECHTE doos (zie kern/horeca.js). */
     const h = Hlees(req.supplier.code);
-    const rek = h.rekeningen[String(req.body.rekeningId || '')];
+    const rek = require('../../../kern/util').eigenVeld(h.rekeningen, req.body.rekeningId);
     const regel = rek && (rek.regels || []).find(x => x.id === String(req.body.regelId || ''));
     if (!regel) return res.status(404).json({ error: 'Die bon staat niet meer op het bord.' });
     const naar = String(req.body.stand || '');

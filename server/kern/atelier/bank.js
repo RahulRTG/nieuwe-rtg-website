@@ -21,6 +21,7 @@
    o.categorie`) en er ligt data mee opgeslagen. Een naam in de code is gratis
    te veranderen; een naam op de draad is dat niet. */
 const DISCIPLINES = {
+  __proto__: null,
   kleding:      { label: 'Couture & tailoring', icon: 'mode' },
   tassen:       { label: 'Maroquinerie', icon: 'tas' },
   horloges:     { label: 'Haute horlogerie', icon: 'juweel' },

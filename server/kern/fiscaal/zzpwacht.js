@@ -39,6 +39,7 @@ const { zzpBerekening } = require('./zzp');
 const GENEST = ['ahk', 'arbeidskorting'];
 
 const GETALLEN = {
+  __proto__: null,
   zelfstandigenaftrek: [0, 25000],
   startersaftrek: [0, 25000],
   mkbVrijstelling: [0, 0.5],

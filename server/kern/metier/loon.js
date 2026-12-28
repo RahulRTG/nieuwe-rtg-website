@@ -32,6 +32,7 @@ const UREN_MAAND = 165;       // ~38 uur per week, om een maandbedrag te duiden
 
 // De vakken zoals ze in de zaakgegevens staan, met een nette naam ervoor.
 const VAKKEN = {
+  __proto__: null,
   hotel: 'Hotel', restaurant: 'Restaurant', bar: 'Bar en club', apartment: 'Verhuur en appartementen',
   taxi: 'Vervoer', jet: 'Luchtvaart', zorg: 'Zorg en wellness', retail: 'Winkel', boerderij: 'Land en teelt',
   activiteit: 'Activiteiten', vastgoed: 'Vastgoed', zzp: 'Zelfstandigen', vakwerk: 'Vakwerk en techniek',

@@ -33,6 +33,7 @@
    startlijst met kengetallen. Zo'n lijst ziet eruit als kennis en is een gok,
    en hij wordt nooit meer weggehaald zodra hij er staat. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const HHMM = /^([01]\d|2[0-3]):([0-5]\d)$/;
 
@@ -90,7 +91,7 @@ module.exports = (ctx) => {
     const b = bak(e);
     const velden = { plek: plek.id, wat, vast, per100, van, tot, dag: dagId };
     if (d.id) {
-      const x = b[String(d.id)];
+      const x = eigenVeld(b, d.id);
       if (!x) return { status: 404, error: 'Deze norm bestaat niet.' };
       Object.assign(x, velden);
       save();
@@ -107,7 +108,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const b = bak(e);
-    if (!b[String(id || '')]) return { status: 404, error: 'Deze norm bestaat niet.' };
+    if (!eigenVeld(b, id)) return { status: 404, error: 'Deze norm bestaat niet.' };
     delete b[String(id)];
     save();
     return { ok: true };

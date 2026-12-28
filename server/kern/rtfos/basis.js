@@ -40,7 +40,7 @@ const RECHTEN = {
 /* De goedkeuringsladder in centen. Dit is de landelijke bovengrens per rol; een
    stad mag hem verlagen, nooit verhogen (zie steden.js: limietZet). Boven de
    hoogste trede moet het landelijke bestuur eraan te pas komen. */
-const LIMIET = { projectleider: 25000, stadsbestuur: 250000 };
+const LIMIET = { __proto__: null, projectleider: 25000, stadsbestuur: 250000 };
 
 module.exports = ({ db, save, bewerkCollectie, crypto, boardroomWie, magBoardroom }) => {
   const nu = () => new Date().toISOString();

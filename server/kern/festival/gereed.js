@@ -101,7 +101,7 @@ module.exports = (ctx) => {
     const b = bak(e);
 
     if (d.id) {
-      const c = b[String(d.id)];
+      const c = eigenVeld(b, d.id);
       if (!c) return { status: 404, error: 'Deze control bestaat niet.' };
       /* AFZWAKKEN MAG, EN LAAT EEN SPOOR NA. Verbieden zou betekenen dat RTG
          beslist wat er voor dit festival kritiek is, en dat is precies de

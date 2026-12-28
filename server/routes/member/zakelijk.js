@@ -2,6 +2,7 @@
    belastingtool (zelfde berekening als de zaak-kant, kern/fiscaal.js) en de
    AI-boekhouder per land. Gemount vanuit routes/member.js. */
 const zek = require('../../kern/fiscaal/zekerheid');
+const { eigenVeld } = require('../../kern/util');
 
 module.exports = (kern) => {
   const { app, auth, db, LANDEN, ZZP, anthropic } = kern;
@@ -23,7 +24,7 @@ module.exports = (kern) => {
 
   app.post('/api/member/accountant', auth, async (req, res) => {
     if (req.session.tier !== 'business') return res.status(403).json({ error: 'De AI-boekhouder is onderdeel van de Business Pass.' });
-    const landCode = LANDEN[req.body.land] ? req.body.land : 'NL';
+    const landCode = eigenVeld(LANDEN, req.body.land) ? req.body.land : 'NL';
     const L = LANDEN[landCode];
     /* De rijke kernlanden dragen uitgeschreven aftrekregels; de wereldtabel
        geeft een eerlijke indicatie op de eigen tarieven van dat land. */

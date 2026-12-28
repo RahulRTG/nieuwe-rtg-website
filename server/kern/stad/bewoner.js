@@ -28,7 +28,7 @@ module.exports = (ctx) => {
 
   // de vijf woorden waarin de app met bewoners praat; de vertaling naar de acht
   // stedelijke categorieen staat in kern/stadsweefsel/categorien.js
-  const SOORTEN = { licht: 'kapotte verlichting', afval: 'volle of kapotte container', water: 'water op straat', geluid: 'geluidsoverlast', anders: 'iets anders' };
+  const SOORTEN = { __proto__: null, licht: 'kapotte verlichting', afval: 'volle of kapotte container', water: 'water op straat', geluid: 'geluidsoverlast', anders: 'iets anders' };
 
   /* Een zaak zoals de melder hem ziet. De weefsel-motor levert al de
      melderweergave (zijn EIGEN tekst, niet die van de buren die dezelfde paal

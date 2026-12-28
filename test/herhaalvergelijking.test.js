@@ -168,3 +168,55 @@ for (const [value, mode, stand, status] of [[2, 'gewoon', 'BEHOUDEN', 0],
     assert.equal(JSON.parse(r.stdout).behoud, stand);
   });
 }
+
+for (const overschrijding of [0, 1]) test('laatste opruiming telt mee in totaalbudget: ' + overschrijding, async t => {
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1 }], { value: 2, size: 2, cost: 2 });
+  const { performance } = require('node:perf_hooks');
+  let tijd = 0, opgeruimd = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  const exec = cp.execFileSync;
+  t.mock.method(cp, 'execFileSync', function (cmd, args, options) {
+    const result = exec.call(this, cmd, args, options);
+    if (args.includes('worktree') && args.includes('remove') && ++opgeruimd === 2)
+      tijd = f.plan.budget.totaalMs + overschrijding;
+    return result;
+  });
+  const r = await H.vergelijk(f);
+  assert.ok(r.kolommen.every(k => k.stand === 'GEMETEN'));
+  assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS', 'budget na laatste opruiming moet beslissen');
+  assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.budget.uitgeput, true);
+  assert.equal(r.duurMs, f.plan.budget.totaalMs + overschrijding);
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+
+test('verbruik is monotoon en afzonderlijk van kwaliteit', async t => {
+  const f = fixture(t);
+  let klok = 0;
+  t.mock.method(Date, 'now', () => --klok * 100000);
+  const r = await H.vergelijk(f);
+  assert.equal(r.oordeel.stand, 'VOORSTEL');
+  assert.equal(r.budget.uitgeput, false);
+  assert.equal(r.budget.totaalMs, f.plan.budget.totaalMs);
+  assert.equal(r.budget.perProefMs, f.plan.budget.perProefMs);
+  assert.equal(r.budget.proevenMs, r.kolommen.reduce((s, k) => s + k.proces.duurMs, 0));
+  assert.ok(r.budget.proevenMs > 0);
+  assert.ok(r.duurMs >= r.budget.proevenMs);
+  assert.ok(r.kolommen.every(k => k.proces.duurMs >= 0));
+});
+
+test('tijdelijke instrumentmap opruimen valt binnen de gemeten budgetgrens', async t => {
+  const f = fixture(t);
+  const { performance } = require('node:perf_hooks');
+  let tijd = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  const remove = fs.rmSync;
+  t.mock.method(fs, 'rmSync', function (target, options) {
+    const result = remove.call(this, target, options);
+    if (path.basename(target).startsWith('rtg-herhaalvergelijking-')) tijd = f.plan.budget.totaalMs;
+    return result;
+  });
+  const r = await H.vergelijk(f);
+  assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS', 'budget na instrumentopruiming moet beslissen');
+  assert.equal(r.budget.uitgeput, true);
+});

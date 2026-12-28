@@ -1,11 +1,11 @@
 'use strict';
 
-// Vergelijking binnen het herhaalpakket. Een voorstel is geen onafhankelijke
-// goedkeuring. Worktrees isoleren Git-staat, niet vijandige code of netwerk.
+// Worktrees isoleren Git-staat, geen vijandige code. Voorstel is geen goedkeuring.
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const cp = require('node:child_process');
+const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
 const { boom } = require('./ci-beleidsgrens');
 const hash = x => createHash('sha256').update(x).digest('hex');
@@ -58,8 +58,7 @@ function planControle(root, plan, basis, instrument) {
   return { inhoud, hash: hash(inhoud) };
 }
 
-// Alleen expliciete uitkomsten. Geen nulscore voor onbekende of overgeslagen
-// garanties; maten worden afzonderlijk vergeleken, nooit gesaldeerd.
+// Onbekend is geen nul; garanties en maten worden nooit gesaldeerd.
 function leesUitslag(tekst, plan) {
   const u = JSON.parse(tekst);
   const keys = (value, wanted) => value && typeof value === 'object' && !Array.isArray(value) &&
@@ -71,9 +70,9 @@ function leesUitslag(tekst, plan) {
   return u;
 }
 
+const bekend = k => k.stand === 'GEMETEN' && !Object.values(k.uitslag.garanties).includes('UNKNOWN');
 function keuze(kolommen) {
   const basis = kolommen[0];
-  const bekend = k => k.stand === 'GEMETEN' && !Object.values(k.uitslag.garanties).includes('UNKNOWN');
   if (!kolommen.every(bekend)) return { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
   const geschikt = kolommen.slice(1).filter(k => Object.values(k.uitslag.garanties).every(v => v === 'PASS'));
   const beter = (a, b) => Object.keys(a.maten).every(k => a.maten[k] <= b.maten[k]) &&
@@ -86,11 +85,9 @@ function keuze(kolommen) {
     : { stand: 'REVIEW_NODIG', voorstel: null };
 }
 
-// Herkwalificatie tegenover een eerder goede basis; geen saldering of
-// goedkeuring. Een nog defecte basis bewijst geen behouden verbetering.
+// Herkwalificatie vereist een goede basis; geen onafhankelijke goedkeuring.
 function behoud(kolommen) {
-  if (!kolommen.every(k => k.stand === 'GEMETEN' &&
-      !Object.values(k.uitslag.garanties).includes('UNKNOWN')) ||
+  if (!kolommen.every(bekend) ||
       Object.values(kolommen[0].uitslag.garanties).some(v => v !== 'PASS')) return 'ONVOLDOENDE_BEWIJS';
   return kolommen.slice(1).every(k => Object.values(k.uitslag.garanties).every(v => v === 'PASS') &&
     Object.keys(k.uitslag.maten).every(m => k.uitslag.maten[m] <= kolommen[0].uitslag.maten[m]))
@@ -99,7 +96,7 @@ function behoud(kolommen) {
 
 function proef(script, worktree, tijdelijk, timeout) {
   return new Promise(resolve => {
-    const start = Date.now();
+    const start = performance.now();
     const kind = cp.spawn(process.execPath, [script, worktree], { cwd: tijdelijk, detached: process.platform !== 'win32',
       env: { PATH: process.env.PATH || '/usr/bin:/bin', HOME: tijdelijk, TMPDIR: tijdelijk, LANG: 'C.UTF-8' },
       stdio: ['ignore', 'pipe', 'pipe'] });
@@ -120,13 +117,13 @@ function proef(script, worktree, tijdelijk, timeout) {
     kind.on('error', e => { reden = e.message; });
     kind.on('close', (code, signaal) => {
       clearTimeout(timer);
-      resolve({ code, signaal, reden, uit, stderrHash: hash(fout), duurMs: Date.now() - start });
+      resolve({ code, signaal, reden, uit, stderrHash: hash(fout), duurMs: performance.now() - start });
     });
   });
 }
 
 async function vergelijk({ root, plan, basis, instrument }) {
-  const start = Date.now(), uitvoerderHash = hash(fs.readFileSync(__filename));
+  const start = performance.now(), uitvoerderHash = hash(fs.readFileSync(__filename));
   const meter = planControle(root, plan, basis, instrument);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaalvergelijking-'));
   const script = path.join(temp, 'instrument.cjs');
@@ -137,9 +134,9 @@ async function vergelijk({ root, plan, basis, instrument }) {
       const worktree = path.join(temp, k.id), kolom = { ...k, stand: 'ONBEPAALD' };
       let gemaakt = false;
       try {
-        if (Date.now() - start >= plan.budget.totaalMs) throw new Error('totaalbudget uitgeput');
+        if (performance.now() - start >= plan.budget.totaalMs) throw new Error('totaalbudget uitgeput');
         git(root, ['worktree', 'add', '--detach', worktree, k.commit]); gemaakt = true;
-        const resterend = plan.budget.totaalMs - (Date.now() - start);
+        const resterend = plan.budget.totaalMs - (performance.now() - start);
         if (resterend <= 0) throw new Error('totaalbudget uitgeput');
         const r = await proef(script, worktree, temp, Math.min(plan.budget.perProefMs, resterend));
         kolom.proces = { code: r.code, signaal: r.signaal, reden: r.reden, duurMs: r.duurMs,
@@ -159,13 +156,17 @@ async function vergelijk({ root, plan, basis, instrument }) {
       // Een gewijzigd instrument mag nooit bij de volgende proef worden gebruikt.
       if (hash(fs.readFileSync(script)) !== meter.hash) break;
     }
-    const geldig = hash(fs.readFileSync(__filename)) === uitvoerderHash && kolommen.length === plan.kandidaten.length + 1;
-    const oordeel = geldig ? keuze(kolommen)
-      : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
-    return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
-      omgeving: plan.omgeving, node: process.version, duurMs: Date.now() - start, kolommen, oordeel,
-      behoud: geldig ? behoud(kolommen) : 'ONVOLDOENDE_BEWIJS', onafhankelijkeGoedkeuring: false };
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+  const bronGeldig = hash(fs.readFileSync(__filename)) === uitvoerderHash;
+  const duurMs = performance.now() - start, budget = { ...plan.budget,
+    proevenMs: kolommen.reduce((s, k) => s + (k.proces?.duurMs || 0), 0), uitgeput: duurMs >= plan.budget.totaalMs };
+  const geldig = !budget.uitgeput && bronGeldig &&
+    kolommen.length === plan.kandidaten.length + 1;
+  const oordeel = geldig ? keuze(kolommen)
+    : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
+  return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
+    omgeving: plan.omgeving, node: process.version, duurMs, budget, kolommen, oordeel,
+    behoud: geldig ? behoud(kolommen) : 'ONVOLDOENDE_BEWIJS', onafhankelijkeGoedkeuring: false };
 }
 
 module.exports = { planControle, leesUitslag, keuze, vergelijk };

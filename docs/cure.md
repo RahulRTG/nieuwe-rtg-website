@@ -509,3 +509,27 @@ onherkende paden. De uitslagen zijn BEHOUDEN en NIET_WIJZIGEN. Dit is behoud van
 de eerdere padreparatie binnen die acht gevallen, geen langdurige of onafhankelijke
 platformkwalificatie. Lokale runtime blijft Node 26.15.0/macOS/arm64; de exacte
 26.15.1-CI-omgeving vereist haar eigen ronde.
+
+
+## Volledige budgetbeslissing (29 december 2026)
+
+De vergelijker meet de duur met een monotone klok. Een systeemklokcorrectie kan
+het uitvoeringsbudget daardoor niet verlengen. De laatste Git-broncontrole,
+worktreeverwijdering en tijdelijke instrumentopruiming tellen mee voordat een
+voorstel of BEHOUDEN wordt toegestaan. Op of boven het totaalbudget volgt
+ONVOLDOENDE_BEWIJS, ook wanneer alle afzonderlijke metingen groen waren.
+
+Het bestaande rapport bevat nu `budget.perProefMs`, `budget.totaalMs`,
+`budget.proevenMs` en `budget.uitgeput`, naast `duurMs`. Zo blijft proefverbruik
+onderscheiden van de totale voorbereidings-, controle- en opruimduur. Tijdwinst
+compenseert geen verloren garantie. Deze meting is een basis voor efficiëntieanalyse,
+geen bewijs van een dalende onderhoudslast of handhaving van agenttokens,
+menselijke reviewtijd of het volledige GitHub-accountbudget.
+
+De twee grensgevallen reproduceerden vóór de reparatie een onterecht voorstel.
+Vier nieuwe regressieproeven bewaken de exacte budgetgrens, overschrijding,
+klokcorrecties en instrumentopruiming. De gedeelde predicate voor bekende
+metingen vervangt twee kopieën in keuze en herkwalificatie. Er is geen nieuwe
+architectuurlaag of productwijziging. Git-operaties behouden hun afzonderlijke
+time-outs: overschrijding blokkeert de bewijsclaim, maar is geen harde
+wandklokgarantie voor het volledige hostproces.

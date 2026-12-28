@@ -581,3 +581,23 @@ zijn gecontroleerd. Mobiel en desktop zijn visueel bekeken.
 De ontwerpsysteemcontrole telt 110 gemigreerde schermen. Volledige migratie,
 912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
 De repositorycontrole slaagt.
+
+### Medicijnen: eigen lijst en aftekeningen met Edge
+
+Medicijnen gebruikt de centrale DS-root, de drie modi en één Edge. 'Middel
+toevoegen' gebruikt de bestaande invoer en domeinroute. De knop blijft tijdens
+het verzoek uitgeschakeld; fouten behouden de invoer. De uitleg over wat RTG
+niet beoordeelt blijft zichtbaar. Voorraad, aftekenen, terugdraaien en verwijderen
+blijven bij de bestaande eigenaar, zonder nieuwe doseer- of deelbevoegdheid.
+
+Twaalf gerichte browser- en domeintests slagen zonder overslagen. De browserketen
+voegt via Edge toe, herlaadt, vult voorraad in, tekent af en draait terug. Een
+gecontroleerde opslagfout behoudt de invoer. Annuleren van verwijderen bewaart het
+middel; bevestigen verwijdert het ook na herladen. Drie modi op 390, 820 en 1440
+pixels, RTL, één Edge en de transitieve DS-laadketen zijn gecontroleerd. De
+bestaande domeinproeven bewaken onder meer onbekende voorraad en de afzonderlijke
+toestemming voor de noodkaart. Dit is geen medische productkwalificatie.
+
+De ontwerpsysteemcontrole telt 111 gemigreerde schermen. Volledige migratie,
+912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+Mobiel en desktop zijn visueel bekeken. De repositorycontrole slaagt.

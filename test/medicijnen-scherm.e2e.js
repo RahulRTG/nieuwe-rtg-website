@@ -9,19 +9,16 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 async function openDeel(page, naam) {
-  const knop = page.locator('.rtgdeel-balk button', { hasText: naam });
-  if (await knop.count()) {
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
-  }
+  await page.locator('.rtgdeel-balk').getByRole('button',{name:naam,exact:true}).click();
 }
 
 test('Medicijnen: uw eigen lijst, en nergens een dosering van RTG',
@@ -38,7 +35,7 @@ test('Medicijnen: uw eigen lijst, en nergens een dosering van RTG',
     assert.ok(reg.token, 'lid-registratie geeft een token');
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
     const paginaFouten = [];
     letOpFouten(page, paginaFouten);
     await page.addInitScript((tok) => {
@@ -61,12 +58,11 @@ test('Medicijnen: uw eigen lijst, en nergens een dosering van RTG',
     await page.locator('#mNaam').fill('Metoprolol');
     await page.locator('#mSterkte').fill('50 mg');
     await page.locator('#mMomenten').fill('08:00, 20:00');
-    const maak = page.locator('#mMaak');
-    await maak.scrollIntoViewIfNeeded();
-    await maak.click();
+    await openActie(page,'Middel toevoegen');
     await page.waitForFunction(() => /Metoprolol/.test(document.getElementById('lijst').textContent),
       { timeout: 10000 });
 
+    await page.reload();await page.locator('#lijst .mid').waitFor({state:'attached'});
     await openDeel(page, 'Vandaag');
     const vandaag = await page.textContent('#vandaag');
     assert.match(vandaag, /08:00/);
@@ -102,6 +98,25 @@ test('Medicijnen: uw eigen lijst, en nergens een dosering van RTG',
     await page.waitForFunction(() => /Nog <b>19<\/b>|Nog 19/.test(document.getElementById('lijst').innerHTML),
       { timeout: 10000 });
 
+    await page.locator('#vmelding.aan').waitFor({state:'hidden'});
+    await weergaven(page,'medicijnen-lijst');
+    await openDeel(page,'Vandaag');
+    await page.getByRole('button',{name:'Terugdraaien',exact:true}).click();
+    await page.waitForFunction(()=>/Nog <b>20<\/b>/.test(document.querySelector('#lijst').innerHTML));
+    await weergaven(page,'medicijnen-vandaag');
+    await openDeel(page,'Een middel erbij');
+    await page.locator('#mNaam').fill('Eigen notitie');
+    await page.route('**/api/medicatie/zet',r=>r.fulfill({status:503,json:{error:'Opslaan is tijdelijk niet beschikbaar.'}}));
+    await openActie(page,'Middel toevoegen');
+    await page.getByText('Opslaan is tijdelijk niet beschikbaar.',{exact:true}).waitFor();
+    assert.equal(await page.locator('#mNaam').inputValue(),'Eigen notitie');
+    assert.equal(await page.locator('#mMaak').isEnabled(),true);
+    await openDeel(page,'Wat u gebruikt');
+    page.once('dialog',d=>d.dismiss());await page.getByRole('button',{name:'Van de lijst',exact:true}).click();
+    assert.equal(await page.locator('#lijst .mid').count(),1);
+    page.once('dialog',d=>d.accept());await page.getByRole('button',{name:'Van de lijst',exact:true}).click();
+    await page.locator('#lijst .mid').waitFor({state:'detached'});
+    await page.reload();await page.getByText('Er staat nog niets in uw schema.',{exact:true}).waitFor({state:'attached'});
     assert.deepEqual(paginaFouten, [], 'geen JS-fouten tijdens het scherm');
   } finally {
     if (browser) await browser.close();

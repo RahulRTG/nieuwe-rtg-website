@@ -1759,3 +1759,63 @@ Build en herhaalde volledige repositorycontrole (78 regels) geslaagd. Twee
 routes strakker vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen
 blijven open. Logs: `.review/leswerk-build2.log`, `.review/leswerk-check2.log`
 en `.review/leswerk-ratel-vast.log`. Geen productiepublicatie.
+
+### Registratie en de buurtingang — 28 december 2026
+
+`registreren.html` en `os-publiek.html` laden uitsluitend de centrale DS-root
+met zelf gehoste fonts. De lokale stijlblokken en losse legacybladen zijn
+verwijderd. Twee kleine DS-componenten dragen de intake en buurtcompositie,
+met logische richtingen, dunne lijnen en semantische kleuraccenten.
+
+Registratie bewaart de vier bestaande deuren. Edge brengt de gebruiker naar
+registratiekeuze of voortgang, zonder een aanvraag in te dienen. De school-,
+vrijwilligers- en partnerintake krijgen focus bij openen; annuleren brengt die
+terug naar de eigen keuze. Er staat slechts één intakepaneel open. De
+server blijft eigenaar van toelating en vereiste bewijsstukken. Een fout na
+succesvolle indiening door gebruik van `event.currentTarget` na `await` is
+hersteld: de formulierreferentie wordt vóór de aanvraag bewaard. Een
+onbereikbare catalogus meldt zichtbaar buiten het nog verborgen formulier.
+Statusuitval wordt onderscheiden van een door de server geweigerde statuslink;
+de bewaarde registratie blijft staan en de melding vraagt niet opnieuw in te
+dienen. Dit is geen nieuwe EAP-uitvoeringsgarantie voor deze intakes.
+
+De buurtingang toont haar eigen stadkiezer en inhoud ook op desktop direct,
+zonder de extra generieke wereldcover en ingeklapte kopie van het overzicht.
+De bestaande desktopwerkruimte, widgets, beeldbediening, routegeheugen,
+Experience-controller en accountgrenzen blijven aanwezig. Het bestaande
+sfeerbeeld blijft als zodanig benoemd; het levert geen aanbod of personenbewijs.
+Edge opent hulp, projecten en activiteiten via dezelfde bronknoppen. Zonder
+gekozen stad blijft de bestaande vraag om eerst een stad te kiezen leidend;
+na keuze krijgt het werkelijke doelblok focus. De publieke stadsquery blijft
+uitsluitend tegen de serverlijst gecontroleerd en haalt geen persoonlijke
+Experience-projectie op. De gegenereerde appcatalogus is niet handmatig gewijzigd.
+
+`experience-network.js` gebruikt voor bestaande navigatie `location.assign`
+en voor het bestaande resultaatanker `setAttribute('href', ...)`. Hierdoor
+onderscheidt de laadgraaf die navigatie van een dynamische script/stylesheetbron;
+bestemming en handoff-server blijven ongewijzigd. Geen laadgraafuitzondering.
+
+Gerichte verificatie: **23 unieke controles geslaagd, geen overgeslagen**:
+
+- Nieuwe registratiebrowserproef: drie echte intakes, teruglezing na heropenen,
+  Edge zonder indiening, annuleren/focus en echte netwerkonderbreking van
+  catalogus en status.
+- Nieuwe buurtbrowserproef: echte open stad en activiteit, Edge vóór en na
+  stadskeuze (ook desktop), onbekende slug en publieke gegevensgrens.
+- Beide: 390, 820 en 1440 px, Licht/Donker/Bordeaux, RTL, 200% tekst,
+  geen horizontale overloop, één Edge en uitsluitend DS-presentatie.
+- Bestaande gezinsregistratiebrowserproef: verschillende pincodes geweigerd,
+  vervolgens daadwerkelijk gezin aangemaakt en naar beheer doorgestuurd.
+- Vier bestaande doelgroepbrowserketens en elf buurt-/netwerkregressies.
+- Vier domeinregistratieproeven: catalogus, vereiste bevoegdheid,
+  Boardroom-toelating en minderjarige vrijwilliger.
+
+Logs: `.review/ingangen-eindbrowser.log`, `.review/ingangen-browser-definitief.log`,
+`.review/registreren-gezin.log`, `.review/ingangen-regressie.log` en
+`.review/registreren-domein.log`. Schermbeelden in `.review/ingangen-beelden/`.
+Niet opnieuw gekwalificeerd: alle Experience-dialogen, gezinsuitnodigingen,
+alle registratieopslagstoringen of de volledige Foundation-wereld. De eerdere
+EAP-/Trust Anchor-productiebeperkingen blijven open. Migratiestand:
+**189/332 HTML-schermen**, 143 resterend. Geen productiepublicatie.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. De eerste controle vond één nieuwe browserproef met een eigen pageerror-luisteraar; die gebruikt nu de voorgeschreven gedeelde helper. De buurtproef en volledige controle zijn daarna opnieuw geslaagd. De DS-ratel is voor beide routes aangescherpt. De 912 verlopen APPWERKT-bewijzen blijven open. Logs: `.review/ingangen-build2.log`, `.review/ingangen-check2.log` en `.review/ingangen-buurt-hercontrole.log`.

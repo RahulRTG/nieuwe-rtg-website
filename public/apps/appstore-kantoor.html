@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/appstore-samen.js"></script>
 <script src="/shared/id.js"></script>
@@ -9,62 +9,16 @@
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --groen:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:4rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));backdrop-filter:blur(8px);
-    padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);}
-  header h1{font-size:1.3rem;margin-top:.05rem;}
-  main{padding:1.1rem;max-width:940px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .kaart h2{font-size:1.1rem;margin-bottom:.15rem;}
-  .sub{font-size:.8rem;color:var(--soft);line-height:1.6;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.7rem;}
-  .veld{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.5rem .7rem;font:inherit;font-size:.85rem;min-height:2.6rem;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.5rem .9rem;font:inherit;font-weight:600;font-size:.83rem;cursor:pointer;min-height:2.6rem;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .bev{border-left:3px solid var(--burgundy);padding:.45rem .7rem;margin-top:.4rem;background:rgba(194,58,94,.07);border-radius:0;font-size:.8rem;line-height:1.5;}
-  .bev.letop{border-left-color:var(--gold);background:rgba(169,143,28,.08);}
-  .st{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:.16rem .5rem;border-radius:0;border:1px solid var(--gold);color:var(--gold);}
-  .melding{position:fixed;left:50%;transform:translateX(-50%);bottom:1.4rem;background:var(--card);border:1px solid var(--line);
-    border-radius:0;padding:.6rem .9rem;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:88vw;}
-  code{font-family:ui-monospace,Menlo,monospace;font-size:.78rem;color:var(--gold);}
-  /* Uit de inline stijlattributen gehaald. Die houden style-src-attr in de CSP
-     open en de norm telt ze (scripts/norm.js, inlineStijlAttributen); ze stonden
-     hier bovendien vijftien keer met drie verschillende waarden voor hetzelfde
-     ding. Een naam is hier goedkoper dan een herhaling. */
-  .breed{flex:1;min-width:12rem;}
-  .breed-s{flex:1;min-width:10rem;}
-  .groei{flex:1;}
-  .scheiding{border-top:1px solid var(--line);padding-top:.7rem;margin-top:.7rem;}
-  .scheiding-s{border-top:1px solid var(--line);padding-top:.6rem;margin-top:.6rem;}
-  .mt-xs{margin-top:.4rem;}
-  .mt-s{margin-top:.5rem;}
-  .smal{max-width:7rem;}
-  .knoplink{text-decoration:none;display:inline-flex;align-items:center;}
-  .rij.strak{margin-top:0;}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-uitgeefruimte" data-ds-scherm="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 
-<header>
+<header class="uitgeefkop">
   <a class="knop stil" href="/apps/kantoor.html">&larr; Kantoor</a>
   <div><div class="ey">RTG App Store</div><h1>Keuring &amp; afdracht</h1></div>
+<button class="knop stil" id="opnieuw" type="button" data-ds-actie="Lees de wachtrij opnieuw">Opnieuw lezen</button>
 </header>
 
 <main id="main"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></main>
@@ -92,7 +46,7 @@ function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = 
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
-}).then(async r => { const d = await r.json().catch(() => ({}));
+}).then(async r => { const d = await r.json();
   if (!r.ok) { const e = new Error(d.error || 'Er ging iets mis.'); e.status = r.status; throw e; }
   return d; });
 
@@ -113,7 +67,7 @@ function zetNaam(n){ try { localStorage.setItem('rtg_office_naam', n); } catch (
 function tekenNaam(){
   return '<div class="kaart"><h2>Wie tekent er</h2>'+
     '<p class="sub">Elk besluit hieronder draagt jouw naam en gaat het journaal in. Een besluit zonder naam is een besluit dat niemand heeft genomen; de server neemt het dan ook niet aan.</p>'+
-    '<div class="rij"><input class="veld breed" id="wie" maxlength="80" placeholder="Voor- en achternaam" value="'+esc(naam())+'"></div></div>';
+    '<div class="rij"><input aria-label="Naam van de beoordelaar" class="veld breed" id="wie" maxlength="80" placeholder="Voor- en achternaam" value="'+esc(naam())+'"></div></div>';
 }
 
 /* DE TOEGANKELIJKHEIDSUITSLAG, op de plek waar de mens aftekent.
@@ -139,8 +93,8 @@ function tekenToegankelijk(t){
 }
 
 function tekenWachtrij(d){
-  if (!d.inzendingen.length) return '<div class="kaart"><h2>Wachtrij</h2><p class="sub">Niets in de wachtrij. '+esc(d.let)+'</p></div>';
-  return '<div class="kaart"><h2>Wachtrij</h2><p class="sub">'+esc(d.let)+'</p>'+
+  if (!d.inzendingen.length) return '<div class="kaart"><h2 id="wachtrij" tabindex="-1">Wachtrij</h2><p class="sub">Niets in de wachtrij. '+esc(d.let)+'</p></div>';
+  return '<div class="kaart"><h2 id="wachtrij" tabindex="-1">Wachtrij</h2><p class="sub">'+esc(d.let)+'</p>'+
     d.inzendingen.map(v =>
       '<div class="scheiding" data-v="'+esc(v.id)+'">'+
         '<div class="rij strak"><b class="groei">'+esc(v.naam)+' '+esc(v.versie)+'</b>'+
@@ -163,19 +117,19 @@ function tekenWachtrij(d){
           : '<div class="bev letop"><b>Eerste versie van deze app</b><br>Er is niets om mee te vergelijken; lees het manifest als geheel.</div>')+
         v.bevindingen.map(b => '<div class="bev'+(b.ernst==='let-op'?' letop':'')+'"><b>'+esc(b.wat)+'</b>'+(b.bestand?' &middot; '+esc(b.bestand):'')+'<br>'+esc(b.hoe)+'</div>').join('')+
         tekenToegankelijk(v.toegankelijk)+
-        '<div class="rij"><input class="veld reden breed" maxlength="600" placeholder="Reden (verplicht bij weigeren)">'+
+        '<div class="rij"><input aria-label="Reden voor het versiebesluit" class="veld reden breed" maxlength="600" placeholder="Reden (verplicht bij weigeren)">'+
           '<button class="knop pub" type="button">Publiceren</button>'+
           '<button class="knop stil wei" type="button">Weigeren</button></div>'+
       '</div>').join('')+'</div>';
 }
 
 function tekenUitgevers(d){
-  return '<div class="kaart"><h2>Uitgevers</h2><p class="sub">Een uitgever toelaten is geen formaliteit: vanaf dat moment staat er een aanspreekbare rechtspersoon achter elke app die hij publiceert. Schorsen haalt zijn apps op hetzelfde moment uit de winkel, ook bij de leden die ze al hadden.</p>'+
+  return '<div class="kaart"><h2 id="uitgevers" tabindex="-1">Uitgevers</h2><p class="sub">Een uitgever toelaten is geen formaliteit: vanaf dat moment staat er een aanspreekbare rechtspersoon achter elke app die hij publiceert. Schorsen haalt zijn apps op hetzelfde moment uit de winkel, ook bij de leden die ze al hadden.</p>'+
     (d.uitgevers.length ? d.uitgevers.map(u =>
       '<div class="scheiding-s" data-org="'+esc(u.org)+'">'+
         '<div class="rij strak"><b class="groei">'+esc(u.naam)+'</b><span class="st">'+esc(u.status)+'</span></div>'+
         '<p class="sub"><code>'+esc(u.org)+'</code> &middot; '+esc(u.contact)+(u.reden?' &middot; '+esc(u.reden):'')+'</p>'+
-        '<div class="rij"><input class="veld ureden breed-s" maxlength="400" placeholder="Reden (bij weigeren of schorsen)">'+
+        '<div class="rij"><input aria-label="Reden voor het uitgeversbesluit" class="veld ureden breed-s" maxlength="400" placeholder="Reden (bij weigeren of schorsen)">'+
           '<button class="knop utoe" type="button">Toelaten</button>'+
           '<button class="knop stil uwei" type="button">Weigeren</button>'+
           '<button class="knop stil usch" type="button">Schorsen</button></div>'+
@@ -183,12 +137,13 @@ function tekenUitgevers(d){
 }
 
 function tekenAfdracht(a){
+  if (a && a.leesfout) return '<div class="kaart"><h2>Afdracht</h2><p role="status">De afdracht kon niet worden opgehaald. Lees de wachtrij opnieuw om de actuele stand te controleren.</p></div>';
   if (!a) return '<div class="kaart"><h2>Afdracht</h2><p class="sub">De betaallaag draait niet mee in dit proces; er valt hier niets in te stellen.</p></div>';
   return '<div class="kaart"><h2>Afdracht</h2>'+
     '<p class="sub">Wat RTG inhoudt op het bedrag dat een uitgever overhoudt, na btw. Dit werkt alleen VOORUIT: een bon die al is geschreven wordt nooit herrekend. Elke uitgever leest de reden die je hier opschrijft.</p>'+
     '<p class="sub mt-xs">Nu: <b>'+esc(String(a.afdracht.procent))+'%</b> sinds '+esc(String(a.afdracht.sinds).slice(0,10))+', door '+esc(a.afdracht.door)+'. '+esc(a.afdracht.reden||'')+'</p>'+
-    '<div class="rij"><input class="veld smal" id="afProc" inputmode="decimal" placeholder="0" value="'+esc(String(a.afdracht.procent))+'">'+
-      '<input class="veld breed" id="afReden" maxlength="400" placeholder="Waarom dit percentage">'+
+    '<div class="rij"><input class="veld smal" aria-label="Afdrachtpercentage" id="afProc" inputmode="decimal" placeholder="0" value="'+esc(String(a.afdracht.procent))+'">'+
+      '<input class="veld breed" aria-label="Reden voor het afdrachtpercentage" id="afReden" maxlength="400" placeholder="Waarom dit percentage">'+
       '<button class="knop" id="afZet" type="button">Vastleggen</button></div></div>';
 }
 
@@ -202,11 +157,12 @@ function tekenRonde(){
   return '<div class="kaart"><h2>Controleronde</h2>'+
     '<p class="sub">Houdt elk bestand van elke live app tegen de hash waarop een mens heeft afgetekend. Wat niet meer klopt gaat eruit &mdash; dat is geen afweging. De ronde komt met je naam in het journaal.</p>'+
     '<div class="rij"><button class="knop" id="hcDoe" type="button">Nu nalopen</button>'+
-      '<a class="knop stil knoplink" href="/apps/appstore-dossier.html">Het kanaaldossier &rarr;</a></div>'+
+      '<a class="knop stil knoplink" href="/apps/appstore-dossier.html" data-ds-actie="Lees het kanaaldossier">Het kanaaldossier &rarr;</a></div>'+
     '<div id="hcUit" class="sub mt-s"></div></div>';
 }
 
 function tekenTeruggaven(t){
+  if (t && t.leesfout) return '<div class="kaart"><h2>Teruggaven</h2><p role="status">De teruggaven konden niet worden opgehaald. De openstaande stand is onbekend.</p></div>';
   if (!t) return '';
   if (!t.open.length) return '<div class="kaart"><h2>Teruggaven</h2><p class="sub">Niets open. '+esc(t.let)+'</p></div>';
   return '<div class="kaart"><h2>Teruggaven</h2><p class="sub">'+esc(t.let)+'</p>'+
@@ -215,7 +171,7 @@ function tekenTeruggaven(t){
         '<div class="rij strak"><b class="groei">'+esc(r.naam)+'</b><span class="st">'+eur(r.centen)+'</span></div>'+
         '<p class="sub">Gekocht op '+esc(String(r.gekochtOp).slice(0,10))+', ingetrokken door '+esc(r.ingetrokkenDoor||'onbekend')+(r.reden?': '+esc(r.reden):'')+'.</p>'+
         '<p class="sub">Terug uit: uitgever '+eur(r.uitgeverCenten)+', btw '+eur(r.btwCenten)+', afdracht '+eur(r.afdrachtCenten)+'.</p>'+
-        '<div class="rij"><input class="veld treden breed-s" maxlength="400" placeholder="Reden (verplicht bij afwijzen)">'+
+        '<div class="rij"><input aria-label="Reden voor de teruggave" class="veld treden breed-s" maxlength="400" placeholder="Reden (verplicht bij afwijzen)">'+
           '<button class="knop tbet" type="button">Terugbetalen</button>'+
           '<button class="knop stil tafw" type="button">Afwijzen</button></div>'+
       '</div>').join('')+'</div>';
@@ -229,9 +185,9 @@ async function laad(){
     if (e.status === 401) return inlog();
     $('#main').innerHTML = '<div class="kaart"><h2>Niet beschikbaar</h2><p class="sub">'+esc(e.message)+'</p></div>'; return;
   }
-  try { a = await api('/api/appstore/kantoor/afdracht'); } catch (e) {}
-  try { t = await api('/api/appstore/kantoor/teruggaven'); } catch (e) {}
-  $('#main').innerHTML = tekenNaam() + tekenWachtrij(d) + tekenTeruggaven(t) + tekenRonde() + tekenAfdracht(a) + tekenUitgevers(d) + '<section class="kaart"><h2>Meldingen en bezwaar over appinhoud</h2><button class="knop stil" id="samenLaad" type="button">Gedeelde inhoud beoordelen</button><div id="samenKantoor"></div></section>';
+  try { a = await api('/api/appstore/kantoor/afdracht'); } catch (e) { a = { leesfout: true }; }
+  try { t = await api('/api/appstore/kantoor/teruggaven'); } catch (e) { t = { leesfout: true }; }
+  $('#main').innerHTML = '<nav class="uitgeefdelen" aria-label="Keuringonderdelen"><a href="#wachtrij" data-ds-actie="Bekijk de inzendingen">Inzendingen</a><a href="#uitgevers" data-ds-actie="Bekijk de uitgevers">Uitgevers</a></nav>' + tekenNaam() + tekenWachtrij(d) + tekenTeruggaven(t) + tekenRonde() + tekenAfdracht(a) + tekenUitgevers(d) + '<section class="kaart"><h2>Meldingen en bezwaar over appinhoud</h2><button class="knop stil" id="samenLaad" type="button">Gedeelde inhoud beoordelen</button><div id="samenKantoor"></div></section>';
   const samenLaad = async () => {
     const vak = $('#samenKantoor');
     try { const r = await api('/api/appstore/kantoor/samen'); vak.replaceChildren();
@@ -282,6 +238,7 @@ async function laad(){
   const az = $('#afZet');
   if (az) az.addEventListener('click', () => doe('/api/appstore/kantoor/afdracht', { procent: Number(String($('#afProc').value).replace(',', '.')), reden: $('#afReden').value, door: wie() }, 'Vastgelegd.'));
 }
+$('#opnieuw').addEventListener('click', laad);
 laad();
 </script>
 <script src="/shared/metgezel.js" defer></script>

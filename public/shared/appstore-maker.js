@@ -26,7 +26,7 @@
       try {
         const werk = await lees(b.dataset.export);
         const url = URL.createObjectURL(new Blob([JSON.stringify({ formaat: 'rtg-project-1', ...werk }, null, 2)], { type: 'application/json' }));
-        const a = document.createElement('a'); a.href = url; a.download = b.dataset.export + '.rtg.json'; a.click();
+        const exportAnker = document.createElement('a'); exportAnker.href = url; exportAnker.download = b.dataset.export + '.rtg.json'; exportAnker.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch (e) { meld(e.message); }
     }));

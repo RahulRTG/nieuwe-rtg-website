@@ -2236,3 +2236,48 @@ Build, DS-controle (214 schermen, geen schendingen) en volledige
 repositorycontrole (78 regels) zijn geslaagd. Logs:
 `.review/registerruimte-build.log`, `.review/registerruimte-ds-final.log`,
 `.review/registerruimte-check.log`.
+
+## 29 december 2026 — Uitgeverswerkplek en App Store-keuring
+
+`appstore-uitgever.html` en `appstore-kantoor.html` gebruiken nu uitsluitend de
+DS-root en het gedeelde component `uitgeefruimte.css`. Twee inline stijlblokken
+en de oude stijlimports zijn verwijderd. Formulieren, bronbewerking,
+machtigingen, versiehistorie, afdracht en keuringsbevindingen behouden hun
+bestaande eigenaar. Tabellen scrollen binnen hun eigen vlak; velden, tekst en
+acties passen ook in een smal werkruimtevenster. De kleuren komen uit de
+centrale tokens voor licht, donker en bordeaux.
+
+Edge opent de versievoorbereiding, het naslagwerk, de inzendingen, uitgevers en
+het kanaaldossier. Alleen de bestaande leesactie voor de wachtrij is toegevoegd
+aan Edge. Publiceren, weigeren, intrekken, afdracht en teruggaven blijven
+expliciete bronhandelingen onder serverautorisatie. Mislukte leesverzoeken naar
+afdracht en teruggaven tonen een onbekende stand in plaats van afwezigheid van
+de betaalmodule of een lege lijst. Ongeldige JSON is geen succesvol leeg antwoord.
+
+De bestaande basisprojectbron staat nu als JSON naast de editor, gescheiden van
+de uitvoerende werkplekcode. Een mislukte of vertraagde levering vervangt geen
+gewijzigd werk; de knop blokkeert dubbele starts. De export blijft een lokale
+JSON-download. De laadgraaf wordt hiermee zonder nieuwe uitzonderingen bewezen.
+
+Bewijs: **39 tests geslaagd**, zonder skips: 37 App Store-, toegankelijkheids-
+en vierogentests, één nieuwe browserproef en de bestaande volledige privéketen
+(bronbewerking, export/import, privétester, echte cel, versie-update, feedback en
+intrekking). De nieuwe proef bewaart en exporteert een werkelijk project, doet
+een proefkeuring zonder inzending, zendt daarna expliciet in en controleert dat
+publicatie zonder toegankelijkheidsbewijs wordt geweigerd. Vervolgens weigert
+de bevoegde beoordelaar de lokale testinzending. Edge-navigatie doet geen
+inzending. Ook gasttoegang, twee onderbroken leesroutes, herstel, 390/820/1440
+pixels, drie thema's, RTL, 200% tekst en uitsluitend DS-stijlen zijn gecontroleerd.
+De uitgebreidere privéketen gebruikt haar bestaande lokale keuringsfixtures;
+dit is geen productiecertificering. Logs: `.review/uitgeefruimte-domein.log`,
+`.review/uitgeefruimte-browser.log`, `.review/uitgeefruimte-prive.log`.
+Beelden: `.review/uitgeefruimte-beelden/`.
+
+Stand: **216/332 HTML-schermen**, 116 resterend. De 912 verlopen APPWERKT-bewijzen
+blijven open. Geen herkwalificatie van EAP, Trust Anchor of productie; niet
+samengevoegd of live gepubliceerd.
+
+Build, DS-controle (216 schermen, geen schendingen) en volledige
+repositorycontrole (78 regels) zijn geslaagd. Logs:
+`.review/uitgeefruimte-build.log`, `.review/uitgeefruimte-ds-final.log`,
+`.review/uitgeefruimte-check.log`.

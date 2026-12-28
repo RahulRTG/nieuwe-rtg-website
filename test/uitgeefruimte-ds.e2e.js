@@ -1,0 +1,60 @@
+/* Echte uitgever, bronbewerking en menselijke keuringsdeur op één DS. */
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const {startServer,stop,laadPlaywright,browserOpties,geenBrowser,letOpFouten,kantoorAlsPersoon,zaakMensOpNaam,maakBetaaldRtgTestaccount}=require('./helper');
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
+const {geenOverloop}=require('./lib/ds-toets');
+const pw=laadPlaywright();
+test('Uitgeefruimte: bron bewaren en exporteren, keuring blijft menselijk, Edge navigeert',{skip:geenBrowser(pw),timeout:180000},async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'rtg-uitgeefruimte-'));
+ const srv=await startServer({env:{RTG_DATA_DIR:dir,SMTP_URL:''}});
+ const browser=await pw.chromium.launch(browserOpties(pw));
+ const api=async(p,b,t)=>{const r=await fetch(srv.base+p,{method:'POST',headers:{'Content-Type':'application/json',...(t?{Authorization:'Bearer '+t}:{})},body:JSON.stringify(b||{})});assert.equal(r.status,200,p);return r.json();};
+ try{
+  const lid=await api('/api/auth/register',{name:'Uitgever Lid',email:'uitgever-ds@x.nl',password:'geheim123',geboortedatum:'1990-01-01',tier:'rtg',pasApp:'rtg'});maakBetaaldRtgTestaccount(dir,'uitgever-ds@x.nl');
+  const office=await kantoorAlsPersoon(srv.base);
+  const tech=await api('/api/techniek/inloggen',{login:'roellie.i@gmail.com',wachtwoord:'Imran'});
+  const roster=await api('/api/supplier/roster',{code:'KIKUNOI'});
+  const login=await api('/api/supplier/login',{code:'KIKUNOI',staffId:roster.staff.find(x=>x.role==='manager').id,pin:'1234'});
+  const sup=await zaakMensOpNaam(srv.base,login.token,'KIKUNOI');
+  await api('/api/techniek/tenant',{org:'O-DS-UITGEVER',naam:'DS Uitgever'},tech.token);
+  await api('/api/techniek/tenant/bind',{org:'O-DS-UITGEVER',soort:'zaak',code:'KIKUNOI'},tech.token);
+  await api('/api/appstore/uitgever/aanvraag',{naam:'DS Uitgever',contact:'ds@example.test'},sup);
+  await api('/api/appstore/kantoor/uitgever',{org:'O-DS-UITGEVER',besluit:'toegelaten',door:'DS Beoordelaar'},office);
+  const ctx=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
+  await ctx.addInitScript(s=>{localStorage.setItem('rtg_member_token',s.lid);localStorage.setItem('rtg_office_token',s.office);localStorage.setItem('rtg_sup_token',s.sup);localStorage.setItem('rtg_cookieinfo_v1','1');},{lid:lid.token,office,sup});
+  const p=await ctx.newPage(),fouten=[],verzoeken=[];letOpFouten(p,fouten);
+  p.on('request',r=>{if(r.method()==='POST'&&/\/api\/appstore\//.test(r.url()))verzoeken.push(new URL(r.url()).pathname);});
+  await p.goto(srv.base+'/apps/appstore-uitgever.html');await p.locator('#bIn').waitFor();
+  const voor=verzoeken.length;await openActie(p,'Lees de mogelijkheden');assert.ok(p.url().endsWith('#naslag'));await openActie(p,'Bereid een versie voor');assert.ok(p.url().endsWith('#versie'));assert.equal(verzoeken.length,voor,'Edge bereidt voor zonder inzending');
+  await p.locator('#eigenEditor summary').click();
+  await p.route('**/shared/appstore-basisproject.json',r=>r.abort());await p.locator('[data-basis]').click();await p.getByText('Het basisproject kon niet worden opgehaald. Je huidige werk blijft staan.',{exact:true}).waitFor();assert.equal(await p.locator('#mSleutel').inputValue(),'');await p.unroute('**/shared/appstore-basisproject.json');
+  let vrijgeven;const wacht=new Promise(r=>vrijgeven=r);
+  await p.route('**/shared/appstore-basisproject.json',async r=>{const antwoord=await r.fetch();await wacht;await r.fulfill({response:antwoord});});
+  await p.locator('[data-basis]').click();assert.equal(await p.locator('[data-basis]').isDisabled(),true);await p.locator('#mNaam').fill('Mijn onopgeslagen wijziging');vrijgeven();
+  await p.getByText('Je werk is intussen gewijzigd. Het basisproject is niet geopend.',{exact:true}).waitFor();assert.equal(await p.locator('#mNaam').inputValue(),'Mijn onopgeslagen wijziging');await p.unroute('**/shared/appstore-basisproject.json');
+  await p.locator('[data-basis]').click();await p.waitForFunction(()=>document.querySelector('#mSleutel').value.startsWith('mijn-app-'));
+  await p.locator('#mSleutel').fill('ds-eigen-bron');await p.locator('#mNaam').fill('Mijn DS project');
+  await p.locator('#bBewaar').click();await p.waitForFunction(()=>document.querySelector('[data-werk="ds-eigen-bron"]')&&document.querySelector('#mSleutel').value==='ds-eigen-bron');
+  const download=p.waitForEvent('download');await p.locator('[data-export="ds-eigen-bron"]').click();const bestand=await download;await bestand.saveAs(path.join(dir,'bron.json'));
+  const bron=JSON.parse(fs.readFileSync(path.join(dir,'bron.json'),'utf8'));assert.equal(bron.manifest.publicatie,'prive');assert.equal(bron.bestanden.length,2);
+  await p.locator('#bProef').click();await p.locator('#uitslag .meter').first().waitFor();assert.equal((await api('/api/appstore/uitgever',{},sup)).apps[0].versies.length,0);
+  await weergaven(p,'uitgeverswerkplek');await p.setViewportSize({width:390,height:900});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');
+  await p.locator('#bIn').click();await p.waitForFunction(()=>document.querySelector('#main').textContent.includes('niet live'));
+  const stand=await api('/api/appstore/uitgever',{},sup);assert.equal(stand.apps[0].versies.length,1);const versie=stand.apps[0].versies[0];assert.notEqual(versie.status,'gepubliceerd');
+  await p.goto(srv.base+'/apps/appstore-kantoor.html');await p.locator('[data-v]').waitFor();
+  await openActie(p,'Bekijk de inzendingen');assert.ok(p.url().endsWith('#wachtrij'));await openActie(p,'Bekijk de uitgevers');assert.ok(p.url().endsWith('#uitgevers'));
+  // Geen browserkeuring vervalsen: zonder toegankelijkheidsbewijs blijft publiceren geweigerd.
+  await p.locator('#wie').fill('DS Beoordelaar');await p.locator('.pub').click();await p.waitForFunction(()=>document.querySelector('#melding').textContent.length>0);
+  assert.notEqual((await api('/api/appstore/uitgever',{},sup)).apps[0].versies[0].status,'gepubliceerd');
+  await weergaven(p,'appstore-keuring');await p.setViewportSize({width:390,height:900});await p.evaluate(()=>document.documentElement.style.fontSize='200%');await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');
+  await p.route('**/api/appstore/kantoor/afdracht',r=>r.abort());await p.route('**/api/appstore/kantoor/teruggaven',r=>r.abort());await openActie(p,'Lees de wachtrij opnieuw');await p.getByText('De teruggaven konden niet worden opgehaald. De openstaande stand is onbekend.',{exact:true}).waitFor();assert.equal(await p.locator('#afZet').count(),0);
+  await p.unroute('**/api/appstore/kantoor/afdracht');await p.unroute('**/api/appstore/kantoor/teruggaven');await openActie(p,'Lees de wachtrij opnieuw');await p.locator('#afZet').waitFor();
+  await p.locator('#wie').fill('DS Beoordelaar');await p.locator('.reden').fill('Alleen lokale ontwerptoets; niet voor publicatie.');await p.locator('.wei').click();await p.waitForFunction(()=>!document.querySelector('[data-v]'));
+  const na=await api('/api/appstore/uitgever',{},sup);assert.equal(na.apps[0].versies[0].id,versie.id);assert.equal(na.apps[0].versies[0].status,'geweigerd');
+  const gast=await browser.newContext({serviceWorkers:'block'}),g=await gast.newPage();letOpFouten(g,fouten);
+  await g.goto(srv.base+'/apps/appstore-uitgever.html');await g.getByRole('heading',{name:'Log eerst in',exact:true}).waitFor();assert.equal(await g.locator('#bIn').count(),0);await g.goto(srv.base+'/apps/appstore-kantoor.html');await g.locator('#kgDeur').waitFor();assert.equal(await g.locator('.pub').count(),0);
+  assert.deepEqual(fouten,[]);await gast.close();await ctx.close();
+ }finally{await browser.close();await stop(srv.child);fs.rmSync(dir,{recursive:true,force:true});}
+});

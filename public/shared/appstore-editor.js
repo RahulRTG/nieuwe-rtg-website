@@ -31,13 +31,24 @@
       if (f) { f.inhoud = bron.value; f.codering = 'tekst'; }
       vak.querySelector('[data-editor-stand]').textContent = 'Gewijzigd in dit venster. Kies Project bewaren om dit vast te leggen.';
     });
-    vak.querySelector('[data-basis]').addEventListener('click', () => {
+    vak.querySelector('[data-basis]').addEventListener('click', async e => {
+      const knop = e.currentTarget;
+      if (knop.disabled) return;
       if (lees().bestanden.length && !confirm('Het huidige werk in dit venster vervangen? Bewaar of exporteer het eerst als je het wilt houden.')) return;
-      laad({ revisie: 0, manifest: { sleutel: 'mijn-app-' + crypto.randomUUID().slice(0, 8), naam: 'Mijn eerste app', versie: '0.1.0',
-        uitleg: 'Mijn eigen toepassing, gebouwd en beheerd op het RTG-platform.', categorie: 'leven', publicatie: 'prive', start: 'index.html', machtigingen: [] },
-        bestanden: [{ pad: 'index.html', inhoud: '<!doctype html><html lang="nl"><head><meta charset="utf-8"><title>Mijn eerste app</title></head><body><main><h1>Ik heb dit gebouwd</h1><p id="resultaat">Mijn eerste eigen toepassing.</p><button id="actie" type="button">Probeer het</button></main><script src="app.js"></script></body></html>' },
-          { pad: 'app.js', inhoud: "'use strict';\ndocument.getElementById('actie').addEventListener('click', () => { document.getElementById('resultaat').textContent = 'Dit werkt. Wat bouw jij hierna?'; });\n" }] });
-      toon(); meld('Je eigen privéproject staat klaar. Geef het jouw naam en pas de bron aan.');
+      const vooraf = JSON.stringify(lees());
+      knop.disabled = true;
+      try {
+        // De projectbron is data, geen script dat in deze werkplek wordt geladen.
+        const antwoord = await fetch('/shared/appstore-basisproject.json');
+        if (!antwoord.ok) throw new Error('Het basisproject kon niet worden opgehaald. Je huidige werk blijft staan.');
+        const werk = await antwoord.json();
+        if (!vak.isConnected || JSON.stringify(lees()) !== vooraf) {
+          meld('Je werk is intussen gewijzigd. Het basisproject is niet geopend.'); return;
+        }
+        werk.manifest.sleutel += '-' + crypto.randomUUID().slice(0, 8);
+        laad(werk); toon(); meld('Je eigen privéproject staat klaar. Geef het jouw naam en pas de bron aan.');
+      } catch (e) { meld('Het basisproject kon niet worden opgehaald. Je huidige werk blijft staan.'); }
+      finally { knop.disabled = false; }
     });
     vak.querySelector('[data-samen-basis]')?.addEventListener('click', () => {
       if (lees().bestanden.length && !confirm('Het huidige werk vervangen door het samenwerkingsvoorbeeld? Bewaar het eerst als je het wilt houden.')) return;

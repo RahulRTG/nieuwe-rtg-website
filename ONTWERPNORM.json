@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 102,
+    "schermenMetStijlblok": 100,
     "important": 7396
   },
   "uitzonderingen": [],
@@ -821,18 +821,6 @@
       "bytes": 8149,
       "important": 0,
       "hex": 4
-    },
-    "public/apps/appstore-kantoor.html": {
-      "blokken": 1,
-      "bytes": 3279,
-      "important": 0,
-      "hex": 4
-    },
-    "public/apps/appstore-uitgever.html": {
-      "blokken": 1,
-      "bytes": 5596,
-      "important": 0,
-      "hex": 5
     },
     "public/apps/avond.html": {
       "blokken": 1,

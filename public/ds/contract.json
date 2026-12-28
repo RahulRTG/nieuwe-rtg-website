@@ -182,7 +182,8 @@
     "hulpruimte",
     "zakelijk-schermen",
     "leefruimte",
-    "registerruimte"
+    "registerruimte",
+    "uitgeefruimte"
   ],
   "themabaar": [
     "--ds-grond",
@@ -492,6 +493,8 @@
     "public/apps/leven.html": "test/leefruimte-ds.e2e.js",
     "public/apps/living-os.html": "test/leefruimte-ds.e2e.js",
     "public/apps/platformregister.html": "test/registerruimte-ds.e2e.js",
-    "public/apps/appstore-dossier.html": "test/registerruimte-ds.e2e.js"
+    "public/apps/appstore-dossier.html": "test/registerruimte-ds.e2e.js",
+    "public/apps/appstore-kantoor.html": "test/uitgeefruimte-ds.e2e.js",
+    "public/apps/appstore-uitgever.html": "test/uitgeefruimte-ds.e2e.js"
   }
 }

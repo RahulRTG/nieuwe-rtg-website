@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/appstore-samen.js"></script>
 <script src="/shared/id.js"></script>
@@ -9,98 +9,13 @@
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --groen:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:4rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  a{color:inherit;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 88%,transparent));backdrop-filter:blur(8px);
-    padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);}
-  header h1{font-size:1.3rem;margin-top:.05rem;}
-  main{padding:1.1rem;max-width:900px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .kaart h2{font-size:1.1rem;margin-bottom:.15rem;}
-  .kaart h3{font-size:.98rem;}
-  .sub{font-size:.8rem;color:var(--soft);line-height:1.6;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.7rem;}
-  .veld{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.5rem .7rem;font:inherit;font-size:.85rem;min-height:2.6rem;}
-  label.vlak{display:block;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-bottom:.25rem;}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.5rem .9rem;font:inherit;font-weight:600;font-size:.83rem;cursor:pointer;min-height:2.6rem;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .knop:disabled{opacity:.5;cursor:default;}
-  /* DE METERS. Ze staan er zodat een bouwer tijdens het bouwen ziet waar hij
-     staat -- niet pas bij een afkeuring. De getallen komen uit dezelfde poort
-     die ook echt keurt (kern/appstore/keuring.js); dit scherm rekent niets zelf
-     uit, want een tweede rekensom is een tweede waarheid. */
-  .meters{display:grid;gap:.55rem;margin:.6rem 0 .2rem;}
-  .meter{display:grid;grid-template-columns:8.5rem 1fr auto;gap:.7rem;align-items:center;font-size:.78rem;}
-  .meter .naam{font-size:.63rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);}
-  .meter .baan{height:.35rem;background:rgba(255,255,255,.07);position:relative;}
-  .meter .vul{position:absolute;left:0;top:0;bottom:0;background:var(--gold);}
-  .meter .vul.vol{background:var(--burgundy);}
-  .meter .getal{font-variant-numeric:tabular-nums;color:var(--txt);}
-  .meter .getal small{color:var(--soft);}
-  .bev{border-left:3px solid var(--burgundy);padding:.5rem .7rem;margin-top:.45rem;background:rgba(194,58,94,.07);border-radius:0;}
-  .bev.letop{border-left-color:var(--gold);background:rgba(169,143,28,.08);}
-  .bev b{font-size:.85rem;display:block;}
-  .bev .waar{font-size:.72rem;color:var(--gold);font-variant-numeric:tabular-nums;}
-  .bev .hoe{font-size:.79rem;color:var(--muted);line-height:1.55;display:block;margin-top:.2rem;}
-  .st{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;padding:.16rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--soft);}
-  .st.live{color:var(--groen);border-color:var(--groen);}
-  .st.wacht{color:var(--gold);border-color:var(--gold);}
-  .st.nee{color:var(--burgundy);border-color:var(--burgundy);}
-  table{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.5rem;}
-  td,th{text-align:left;padding:.35rem .3rem;border-bottom:1px solid var(--line);}
-  th{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);font-weight:400;}
-  .melding{position:fixed;left:50%;transform:translateX(-50%);bottom:1.4rem;background:var(--card);border:1px solid var(--line);
-    border-radius:0;padding:.6rem .9rem;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;max-width:88vw;}
-  .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem;}
-  code{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;color:var(--gold);}
-  /* Uit de inline stijlattributen gehaald. Die houden style-src-attr in de CSP
-     open en de norm telt ze (scripts/norm.js, inlineStijlAttributen). Het
-     opruimen legde meteen de herhaling bloot: negen keer dezelfde volle breedte
-     en zeven marges met zes verschillende waarden voor hetzelfde bedoelde gat. */
-  .vol{width:100%;}
-  .vol-tekst{width:100%;min-height:4.4rem;}
-  .breed{flex:1;min-width:12rem;}
-  .groei{flex:1;}
-  .scheiding-s{border-top:1px solid var(--line);padding-top:.6rem;margin-top:.6rem;}
-  .mt-0{margin-top:0;}
-  .mt-xxs{margin-top:.3rem;}
-  .mt-xs{margin-top:.4rem;}
-  .mt-s{margin-top:.5rem;}
-  .mt-m{margin-top:.6rem;}
-  .mt-l{margin-top:.8rem;}
-  .mb-s{margin-bottom:.5rem;}
-  .klein{font-size:.78rem;line-height:1.5;}
-  .blok{display:block;}
-  .zacht{color:var(--soft);}
-  .gedempt{color:var(--muted);}
-  .goud{color:var(--gold);}
-  .bordeaux{color:var(--burgundy);}
-  .knoplink{text-decoration:none;}
-  .tweekolom{display:flex;justify-content:space-between;font-size:.82rem;}
-  .machtiging{display:flex;gap:.5rem;align-items:flex-start;cursor:pointer;}
-  .machtiging input{margin-top:.22rem;width:1rem;height:1rem;accent-color:#C23A5E;}
-  .doeluitleg{margin-top:.3rem;margin-left:1.5rem;max-width:22rem;}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-uitgeefruimte" data-ds-scherm="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 
-<header>
+<header class="uitgeefkop">
   <a class="knop stil" href="/apps/leverancier.html">← Werkplek</a>
   <div><div class="ey">RTG App Store</div><h1>Uitgeven</h1></div>
 </header>
@@ -146,7 +61,7 @@ function meld(t){ const m = $('#melding'); m.textContent = t; m.style.opacity = 
 const api = (pad, body) => fetch(pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN },
   body: JSON.stringify(body || {})
-}).then(async r => { const d = await r.json().catch(() => ({})); if (!r.ok) { const e = new Error(d.error || 'Er ging iets mis.'); e.d = d; throw e; } return d; });
+}).then(async r => { const d = await r.json(); if (!r.ok) { const e = new Error(d.error || 'Er ging iets mis.'); e.d = d; throw e; } return d; });
 
 const TEKST = /\.(html|js|css|json|svg|txt)$/i;
 let REVISIE = 0;
@@ -289,7 +204,7 @@ function tekenInzenden(){
   const niet = Object.entries(STAND.nietGebouwd).map(([k, v]) =>
     '<div class="bev letop"><b>'+esc(k)+'</b><span class="hoe">'+esc(v)+'</span></div>').join('');
   const b = STAND.budget;
-  return '<div class="kaart"><h2>Een versie inzenden</h2>'+
+  return '<nav class="uitgeefdelen" aria-label="Uitgeverswerkplek"><a href="#versie" data-ds-actie="Bereid een versie voor">Versie voorbereiden</a><a href="#naslag" data-ds-actie="Lees de mogelijkheden">Mogelijkheden</a></nav><div class="kaart"><h2 id="versie" tabindex="-1">Een versie inzenden</h2>'+
     '<p class="sub">Alles wat je app nodig heeft zit in je eigen map: geen CDN, geen externe fonts, geen netwerk. In de cel heeft je app geen verbinding; wat je van RTG nodig hebt, vraag je met <code>RTG.roep(...)</code>. Dat script wordt er automatisch in gezet.</p>'+
     '<p class="sub">Je eigen software blijft van jou. Kies bewust wie de gekeurde versie mag gebruiken. Publiceren deelt geen bronproject. Eerder openbaar uitgeleverde bestanden kunnen al zijn gekopieerd.</p>'+
     '<label for="mPublicatie">Distributie</label><select class="veld" id="mPublicatie"><option value="prive">Privé - alleen expliciet toegelaten mensen</option><option value="openbaar">Openbaar - in de RTG App Store</option></select>'+
@@ -376,7 +291,7 @@ function tekenApps(){
 function tekenNaslag(n){
   if (!n) return '';
   const kB = b => Math.round(b / 1024) + ' kB';
-  return '<div class="kaart"><h2>Wat je app kan vragen</h2>'+
+  return '<div class="kaart"><h2 id="naslag" tabindex="-1">Wat je app kan vragen</h2>'+
     '<p class="sub">'+esc(n.let)+'</p>'+
     '<table><tr><th>methode</th><th>machtiging</th><th>tweede aanroep</th></tr>'+
     n.methodes.map(m => '<tr><td><code>'+esc(m.naam)+'</code></td><td><code>'+esc(m.machtiging || '-')+'</code></td>'+
@@ -441,7 +356,7 @@ async function laad(){
   if (!TOKEN) { $('#main').innerHTML = '<div class="kaart"><h2>Log eerst in</h2><p class="sub">Deze pagina hoort bij je RTG-werkplek. <a href="/apps/leverancier.html">Naar de werkplek →</a></p></div>'; return; }
   let d;
   try { d = await api(P()); }
-  catch (e) { $('#main').innerHTML = '<div class="kaart"><h2>Nog geen uitgever</h2><p class="sub">'+esc(e.message)+'</p></div>'; return; }
+  catch (e) { $('#main').innerHTML = '<div class="kaart"><h2>Werkplek niet beschikbaar</h2><p class="sub">'+esc(e.message)+'</p></div>'; return; }
   STAND = d;
   const toegelaten = d.uitgever && d.uitgever.status === 'toegelaten';
   /* De omzet komt apart binnen en mag ontbreken: draait dit proces zonder

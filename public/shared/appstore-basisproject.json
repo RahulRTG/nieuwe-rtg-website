@@ -1,0 +1,23 @@
+{
+  "revisie": 0,
+  "manifest": {
+    "sleutel": "mijn-app",
+    "naam": "Mijn eerste app",
+    "versie": "0.1.0",
+    "uitleg": "Mijn eigen toepassing, gebouwd en beheerd op het RTG-platform.",
+    "categorie": "leven",
+    "publicatie": "prive",
+    "start": "index.html",
+    "machtigingen": []
+  },
+  "bestanden": [
+    {
+      "pad": "index.html",
+      "inhoud": "<!doctype html><html lang=\"nl\"><head><meta charset=\"utf-8\"><title>Mijn eerste app</title></head><body><main><h1>Ik heb dit gebouwd</h1><p id=\"resultaat\">Mijn eerste eigen toepassing.</p><button id=\"actie\" type=\"button\">Probeer het</button></main><script src=\"app.js\"></script></body></html>"
+    },
+    {
+      "pad": "app.js",
+      "inhoud": "'use strict';\ndocument.getElementById('actie').addEventListener('click', () => { document.getElementById('resultaat').textContent = 'Dit werkt. Wat bouw jij hierna?'; });\n"
+    }
+  ]
+}

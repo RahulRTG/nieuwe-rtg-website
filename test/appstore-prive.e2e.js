@@ -41,6 +41,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     await maker.goto(srv.base + '/apps/appstore-uitgever.html');
     await maker.locator('#eigenEditor summary').click();
     await maker.locator('[data-basis]').click();
+    await maker.waitForFunction(() => document.querySelector('#mSleutel').value.startsWith('mijn-app-') && !document.querySelector('[data-basis]').disabled);
     await maker.locator('#mSleutel').fill('prive-browser');
     await maker.locator('#mNaam').fill('Mijn eigen product');
     await maker.locator('[data-bestand]').selectOption('app.js');

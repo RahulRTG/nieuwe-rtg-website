@@ -608,6 +608,7 @@ const EIGEN_MODULE = new Map([
   // Bouwen een nagemaakte bank, kassa, bon of startvolgorde om hun onderwerp heen; de eerste module die zij laden is
   // gereedschap (de klok, de verzoekopslag). Dit is waar zij over gaan.
   ['een-keer.test.js', ['server/kern/kantoor/tweedehandtekening-beurt.js']],
+  ['postgres-requestcommit.test.js', ['server/db/postgres-verzoeken.js']],
   ['festival-kassa.test.js', ['server/kern/festival/verkoop.js']],
   ['herstelcode.test.js', ['server/routes/auth/herstelcode.js']],
   ['gastbetaling-hervat.test.js', ['server/routes/gast/betalen-buiten.js']],

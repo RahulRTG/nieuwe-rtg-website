@@ -27,7 +27,9 @@ const { leesBronnen, ledenladen, zonderCommentaar } = require('./lib/ledenladen'
 const W = 'user-7', B = 'user-70', C = 'user-9';           // Wilma verwijdert; Bram en Cor niet
 const NW = 'Amberen Vos', NB = 'Amberen Vos 1A2B';          // haar naam staat letterlijk in die van Bram
 const kopie = (x) => JSON.parse(JSON.stringify(x));
-const dag = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+/* De Nederlandse dag, net als de server: met de UTC-dag zakte dit elke nacht een
+   of twee uur lang, omdat "vandaag" dan al gisteren was. */
+const dag = (n) => new Date(Date.parse(require('../server/kern/tijdzone').datumIn() + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
 
 /* De laag zelf, zoals server/kern/vergeten.js haar maakt. `seinen` vangt wat er live naar een
    ander scherm gaat. */

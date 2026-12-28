@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 98,
+    "schermenMetStijlblok": 97,
     "important": 7396
   },
   "uitzonderingen": [],
@@ -1037,12 +1037,6 @@
       "bytes": 4749,
       "important": 0,
       "hex": 9
-    },
-    "public/apps/horeca-pda.html": {
-      "blokken": 1,
-      "bytes": 4358,
-      "important": 0,
-      "hex": 1
     },
     "public/apps/ik.html": {
       "blokken": 2,

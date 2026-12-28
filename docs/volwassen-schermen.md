@@ -2318,3 +2318,48 @@ Build, DS-controle (218 schermen, geen schendingen) en volledige
 repositorycontrole (78 regels) zijn geslaagd. Logs:
 `.review/kringbeheer-build.log`, `.review/kringbeheer-ds-final.log`,
 `.review/kringbeheer-check-final.log`.
+
+
+## Horeca Command en PDA Service — 29 december 2026
+
+De twee resterende centrale servicewerkplekken gebruiken nu de DS-root, de
+bestaande horeca-componenten en een gedeelde servicecomponent. De oude
+Command-, WorkOS-, zaakscherm- en PDA-stijlen zijn verwijderd. Zaal, keuken,
+werkstanden, wijklens, gerechten, venue en offlinebestellingen blijven onder
+hun bestaande controllers. De bedrijfsroutes en serverautorisatie zijn niet
+gewijzigd.
+
+Edge opent zaal/keuken, gerechten en de werklijst via de echte bronbediening.
+De leesacties versturen geen bestelling, publicatie of servicebesluit. De
+PDA heeft geen tweede onderste WorkOS-balk. De navigatie neemt ook binnen de
+smalle desktopwerkruimte niet langer een halve pagina in. De vaste
+veiligheidsclaim in de kop is vervangen door een neutraal serviceopschrift;
+het controlepaneel toont vóór de bronrespons dat controles nog laden.
+
+Validatie: **36 tests geslaagd, geen overgeslagen**: 32 domeintests voor
+rekening, keuken, werklijst en offlineverwerking; vier browserketens voor de
+zaal/keuken, PDA, echte verbindingsuitval en de DS/Edge-presentatie. De bestaande
+PDA-proef bedient nu de expliciete DS-actie voor verversen. De inhoudelijke
+beweringen zijn behouden, inclusief allergie, wijkfilters, ontvangst, uitgifte
+en de lokale betaalfixture. De offlineproef controleert ook een verloren
+antwoord en voorkomt een dubbele bestelling. Dit is een lokale proef, geen
+validatie van echte betaalrails of een operationele horeca-installatie.
+
+Drie thema's op 390/820/1440 pixels, RTL, 200% tekst, uitsluitend DS-stijlen,
+Edge-leesacties zonder zakelijke schrijfaanroepen en de uitgelogde deur zijn
+gecontroleerd. Mobiele en desktopbeelden zijn bekeken. Logs:
+`.review/horeca-service-domein.log`, `.review/horeca-service-browser.log`
+(geslaagde zaal-/keukenproef; eerdere PDA/DS-fouten staan eveneens in dit log),
+`.review/horeca-service-browser2.log` (PDA en DS geslaagd),
+`.review/horeca-service-final-browser.log` (offline en DS geslaagd),
+`.review/horeca-service-ds-browser.log` (laatste DS-versie geslaagd).
+Beelden: `.review/horeca-service-beelden/`.
+
+Stand: **220/332 HTML-schermen**, 112 resterend. De 912 verlopen APPWERKT-bewijzen
+blijven een open releasevoorwaarde. Geen productie- of EAP/Trust Anchor-keuring;
+niet samengevoegd of live gepubliceerd.
+
+Build, DS-controle (220 schermen, geen schendingen) en volledige
+repositorycontrole (78 regels) zijn geslaagd. Logs:
+`.review/horeca-service-build-final.log`, `.review/horeca-service-ds-final.log`,
+`.review/horeca-service-check.log`.

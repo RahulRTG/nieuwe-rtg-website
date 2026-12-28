@@ -184,7 +184,8 @@
     "leefruimte",
     "registerruimte",
     "uitgeefruimte",
-    "kringbeheer"
+    "kringbeheer",
+    "horeca-service"
   ],
   "themabaar": [
     "--ds-grond",
@@ -498,6 +499,8 @@
     "public/apps/appstore-kantoor.html": "test/uitgeefruimte-ds.e2e.js",
     "public/apps/appstore-uitgever.html": "test/uitgeefruimte-ds.e2e.js",
     "public/apps/entourage.html": "test/kringbeheer-ds.e2e.js",
-    "public/apps/cercle.html": "test/kringbeheer-ds.e2e.js"
+    "public/apps/cercle.html": "test/kringbeheer-ds.e2e.js",
+    "public/apps/horeca.html": "test/horeca-service-ds.e2e.js",
+    "public/apps/horeca-pda.html": "test/horeca-service-ds.e2e.js"
   }
 }

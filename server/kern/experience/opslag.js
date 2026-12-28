@@ -4,7 +4,8 @@
 const klok = require('../../lib/klok');
 
 const { hash, kopie } = require('./canon');
-const { veiligGelijk, eigenVeld } = require('../util');
+const { veiligGelijk } = require('../util'); // apart: zo herkent scripts/idemidentiteit.js de veilige vergelijking
+const { eigenVeld } = require('../util');
 
 module.exports = function maakOpslag({ db, save, crypto, nu }) {
   const tijd = () => (nu ? nu() : klok.datum().toISOString());

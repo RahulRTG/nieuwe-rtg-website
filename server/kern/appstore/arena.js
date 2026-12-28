@@ -42,6 +42,7 @@
 const BORD_MAX = 20;          // wat een bord toont; wie er niet op staat krijgt zijn eigen positie
 const SCORE_MAX = 1e12;       // een getal, geen wetenschappelijke notatie en geen oneindig
 
+const { eigenVeld } = require('../util');
 const { maakRangorde, weekVan, beterDan } = require('./arena-rangorde');
 
 function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
@@ -131,7 +132,7 @@ function maakArena({ S, save, nu, progressieMag, GEEN_PROGRESSIE, versieVan }) {
   function mijn(ctx) {
     const v = vorm(ctx.sleutel);
     if (!progressieMag(ctx.key)) return { beste: null, ranglijst: false, reden: GEEN_PROGRESSIE, vorm: v };
-    const r = kijk(ctx.sleutel)[String(ctx.key)] || null;
+    const r = eigenVeld(kijk(ctx.sleutel), ctx.key) || null;
     return { vorm: v, ranglijst: true, beste: r ? r.beste : null, pogingen: r ? r.n : 0,
       sinds: r ? r.at : null, plaats: positieVan(ctx.sleutel, ctx.key, 'altijd'),
       plaatsDezeWeek: positieVan(ctx.sleutel, ctx.key, 'week') };

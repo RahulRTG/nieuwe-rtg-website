@@ -31,6 +31,7 @@
    vastgelegd wat niemand heeft gezien. */
 'use strict';
 
+const { eigenVeld } = require('../util');
 const RV = require('../onderneming/rechtsvorm');
 
 /* De patronen. Bewust conservatief: liever iets missen dan iets verzinnen --
@@ -148,7 +149,7 @@ module.exports = (ctx) => {
      "bevestig alles"-ingang in de kern: dat zou het aanvinken tot een formaliteit
      maken, en dan is de bevestiging geen bevestiging meer. */
   function voorstelBevestig(e, voorstelId, keuzes, wie) {
-    const v = bak()[String(voorstelId || '')];
+    const v = eigenVeld(bak(), voorstelId);
     if (!v || v.entiteit !== e.id) return { status: 404, error: 'Dit voorstel bestaat niet.' };
     const gekozen = Array.isArray(keuzes) ? keuzes : [];
     if (!gekozen.length) return { status: 400, error: 'Er is niets aangevinkt.' };

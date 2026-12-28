@@ -5,6 +5,7 @@
 'use strict';
 
 const { STATUS, providerStatus, mag, definitiefBetaald } = require('./staten');
+const { eigenVeld } = require('../util');
 const beeld = require('./beeld');
 const { datum: klokDatum } = require('../../lib/klok');
 
@@ -157,7 +158,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     providerProof: bron => bewijs.providerProof(bron), log
   });
 
-  function van(id) { return doos()[String(id || '')] || null; }
+  function van(id) { return eigenVeld(doos(), id) || null; }
   function vanActor(id, actor) { const r = van(id); return r && r.actor === String(actor || '') ? r : null; }
   const herstel = require('./klantactie')({ vanActor, anker, betaal });
   function registreerAfhandeling(soort, fn) { afhandelaars.set(String(soort), fn); }

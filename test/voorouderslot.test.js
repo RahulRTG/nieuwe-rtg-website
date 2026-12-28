@@ -17,8 +17,9 @@
    6. En de volgende bezoeker merkt er niets van: niet aan wat alle objecten delen, en
       ook niet in de eigen gegevens van het huis (een zaal in de Residence).
 
-   WAT HIER NIET BEWEZEN WORDT: dat elke opzoeking in het huis eigenVeld gebruikt.
-   Dat kan deze toets niet zien; daarvoor staat het slot er.
+   WAT HIER NIET BEWEZEN WORDT: dat elke opzoeking in het huis eigenVeld gebruikt. Aan de
+   tekst is maar een vorm te herkennen (`kaart()[String(naam)]`), en die komt niet meer
+   voor; voor de rest staat het slot er.
 
    Draai los: node --test test/voorouderslot.test.js */
 'use strict';
@@ -30,6 +31,7 @@ const { OWNER_EMAIL } = require('../server/eigenaar');
 const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../server/kern/util');
 const eersteDag = require('./lib/eerste-dag');
 
+const HUIS = path.join(__dirname, '..');
 const NAMEN = ['__proto__', 'constructor', 'prototype', 'toString'], ONBEKEND = 'zzonbekend', NERGENS = 'zznergens';
 /* Voluit, en niet bij de taal opgevraagd: anders keurt de huisregel zichzelf goed. */
 const ALLE_NAMEN = [...NAMEN, 'toLocaleString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf', 'propertyIsEnumerable',
@@ -73,6 +75,33 @@ test('de huisregel per opzoeking: niets gevonden, en er mag ook niets onder onts
   }
   for (const naam of [ONBEKEND, '', null, 'tostring', 'Constructor', 'to string']) assert.equal(kanSleutel(naam), true, String(naam));
   assert.equal(eigenVeld({ [ONBEKEND]: 1 }, ONBEKEND), 1);
+});
+
+test('de vorm kaart()[String(naam)] zoekt langs de voorouder en komt niet meer voor', () => {
+  const VORM = /[\w$]\((?:'[^']*'|[^()'])*\)\[String\((?:[^()]|\([^()]*\))+\)\](?!\s*=[^=])/, raak = [];
+  const loop = map => { for (const e of fs.readdirSync(map, { withFileTypes: true })) {
+    const pad = path.join(map, e.name);
+    if (e.isDirectory()) { if (!['node_modules', 'data'].includes(e.name)) loop(pad); continue; }
+    if (e.name.endsWith('.js')) fs.readFileSync(pad, 'utf8').split('\n').forEach((regel, i) => { if (VORM.test(regel)) raak.push(path.relative(HUIS, pad) + ':' + (i + 1)); });
+  } };
+  for (const voorbeeld of ["const x = bak(e)[String(d.id || '')];", "eigen.kijk('kaart')[String(code)] || null"]) assert.match(voorbeeld, VORM);
+  assert.doesNotMatch('kaart()[String(id)] = rij;', VORM, 'schrijven is iets anders dan zoeken');
+  loop(path.join(HUIS, 'server'));
+  assert.deepEqual(raak, [], 'zoek met eigenVeld (server/kern/util.js)');
+});
+
+/* Modules die zelf een rij opzoeken of aanmaken met een naam van buiten. */
+test('een bijzondere naam is geen reactie, geen nummer in het leerhuis en geen schaduwregel', () => {
+  const kern = pad => require('../server/kern/' + pad), niet = () => assert.fail('hier wordt niets bewaard');
+  const reactie = teken => kern('comm/deelnemer').maakDeelnemer({ eis: () => ({ id: 'g' }), B: () => ({ g: [{ id: 'b', van: 'x' }] }), save: niet }).reactie('user-1', 'g', 'b', teken);
+  for (const naam of ALLE_NAMEN) {
+    if (naam.length <= 8) assert.throws(() => reactie(naam), /Welke reactie/, naam);   // langer kapt een reactie zelf af
+    assert.throws(() => kern('leerhuis/hulp').eisId(naam), { status: 400 }, naam);
+    const regels = kern('commercie/schaduw').maakSchaduw({ db: { data: {} }, save: niet });
+    for (const uit of [regels.zetModus(naam, 'SCHADUW', 'ik'), regels.stelVrij(naam, 'een reden van genoeg tekens', 'ik')])
+      assert.deepEqual(uit, { status: 400, error: NAAM_KAN_NIET }, naam);
+  }
+  assert.equal(kern('leerhuis/hulp').eisId(ONBEKEND), ONBEKEND);
 });
 
 /* Een overzicht dat groepeert op wat een ander intypte (een stad, een menurubriek, een
@@ -253,6 +282,8 @@ const EIGEN_403 = ['/api/ov/regie/zet'];
 const MAAKT = {
   lid: naam => [['/api/labfonds/locatie/maak', { naam, land: 'NL' }, ['__proto__', 'toString']]],
   kantoor: naam => [
+    ['/api/office/kosten/grens/zet', { drager: naam, plafondCenten: 500 }],
+    ['/api/office/handhaving/zet', { id: naam, modus: 'schaduw' }],
     ['/api/command/agent/hervat', { naam, reden: 'een proef met een naam' }],
     ['/api/command/agent/stop', { naam, reden: 'een proef met een naam' }],
     ['/api/command/agent/rechten', { naam, mag: [], reden: 'een proef met een naam' }],
@@ -315,6 +346,15 @@ test('op een echte server', { timeout: 120000 }, async t => {
     const bezorg = datum => post('/api/supplier/horeca/bezorg/reserveer-slot', { datum, tijd: '19:00', minuten: 5 }, TOKEN.zaak);
     assert.equal((await bezorg(ONBEKEND)).status, 200);
     for (const naam of NAMEN.filter(n => n.length <= 10)) assert.equal((await bezorg(naam)).body.code, 'dag-onbekend', naam);
+    // een winkel: onder zo'n naam woont geen klant, en de verkoop zelf gaat gewoon door
+    const winkel = await manager('MAISON'), klant = (key, wat, meer) => post('/api/supplier/retail/klant/' + wat, { key, ...meer }, winkel);
+    const [{ vsku }] = (await dag.stap('/api/supplier/retail/zoek', {}, winkel)).resultaten.filter(v => v.voorraad > NAMEN.length);
+    assert.equal((await klant(ONBEKEND, 'notitie', { tekst: 'Houdt van linnen' })).status, 200);
+    for (const naam of NAMEN) {
+      for (const [wat, meer] of [['notitie', { tekst: 'Houdt van linnen' }], ['maten', { maten: { taille: '38' }, voorkeuren: 'linnen' }]])
+        assert.deepEqual(await klant(naam, wat, meer), { status: 404, body: { error: 'Deze klant is er niet meer.' } }, wat + ' ' + naam);
+      assert.equal((await dag.stap('/api/supplier/retail/verkoop', { regels: [{ vsku, aantal: 1 }], klantKey: naam }, winkel)).ok, true, naam);
+    }
     // een meetpunt krijgt zijn nummer dan van het huis
     for (const naam of NAMEN) {
       const { punt } = await dag.stap('/api/supplier/horeca/haccp/punt', { id: naam, naam: 'Koeling', max: 7 }, TOKEN.zaak);

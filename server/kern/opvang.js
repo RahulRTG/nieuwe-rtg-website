@@ -68,7 +68,7 @@ module.exports = ({ db, save, crypto }) => {
   /* ---------- dossiers (op nummer, nooit op naam) ---------- */
   function dossierMaak(data) {
     data = data || {};
-    const l = locaties()[String(data.locatie || '')];
+    const l = eigenVeld(locaties(), data.locatie);
     if (!l) return { status: 404, error: 'Kies een bestaande locatie.' };
     if (!l.open) return { status: 409, error: 'Deze locatie neemt niemand op dit moment op.' };
     const personen = getal(data.personen, 1, 12, 1);

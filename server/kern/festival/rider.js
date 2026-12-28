@@ -15,6 +15,7 @@
    hoort hem net zo goed te zien. */
 'use strict';
 
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { save, crypto, schoon, editieVind } = ctx;
 
@@ -29,7 +30,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const x = bak(e)[String(d.boeking || '')];
+    const x = eigenVeld(bak(e), d.boeking);
     if (!x) return { status: 404, error: 'Deze boeking bestaat niet.' };
     const wat = schoon(d.wat, 120);
     if (!wat) return { status: 400, error: 'Wat moet er zijn?' };
@@ -44,7 +45,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const x = bak(e)[String(d.boeking || '')];
+    const x = eigenVeld(bak(e), d.boeking);
     if (!x) return { status: 404, error: 'Deze boeking bestaat niet.' };
     const item = (x.rider || []).find(r => r.id === String(d.item || ''));
     if (!item) return { status: 404, error: 'Dit riderpunt bestaat niet.' };
@@ -65,7 +66,7 @@ module.exports = (ctx) => {
   function afrekening(fid, eid, id) {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
-    const x = bak(e)[String(id || '')];
+    const x = eigenVeld(bak(e), id);
     if (!x) return { status: 404, error: 'Deze boeking bestaat niet.' };
     const extras = (x.extras || []).reduce((t, r) => t + (r.centen || 0), 0);
     const open = (x.gage || 0) + extras - (x.voorschot || 0);
@@ -81,7 +82,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const x = bak(e)[String(d.boeking || '')];
+    const x = eigenVeld(bak(e), d.boeking);
     if (!x) return { status: 404, error: 'Deze boeking bestaat niet.' };
     const wat = schoon(d.wat, 120);
     if (!wat) return { status: 400, error: 'Waarvoor is deze post?' };

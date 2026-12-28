@@ -17,6 +17,7 @@
 'use strict';
 
 const { STANDEN } = require('./klassen');
+const { eigenVeld, kanSleutel } = require('../util');
 
 module.exports = function maakBundel({ zaken, loop, save, M, nu }) {
   /* BUNDELEN: een mens bevestigt, en dan gaan ze in EEN handeling aan hetzelfde
@@ -62,7 +63,7 @@ module.exports = function maakBundel({ zaken, loop, save, M, nu }) {
      de storing weg is, bewijst niet dat het probleem van dit lid weg is. */
   function hersteld(incident, { door, tekst } = {}) {
     const code = String(incident || '').trim();
-    if (!code) return { status: 400, error: 'Welk incident is hersteld?' };
+    if (!code || !kanSleutel(code)) return { status: 400, error: 'Welk incident is hersteld?' };
     const raak = zaken.bak().filter(z => z.koppelingen.some(k => k.soort === 'incident' && k.code === code));
     if (!raak.length) return { status: 404, error: 'Aan ' + code + ' hangt geen enkele zaak.' };
 
@@ -71,7 +72,7 @@ module.exports = function maakBundel({ zaken, loop, save, M, nu }) {
        bericht waarvan een tweede exemplaar het eerste ongeloofwaardig maakt.
        Ook uit de kale meetronde. Wie er echt nog iets bij wil zeggen, stuurt een
        bericht in de zaak; dat is een handeling met een naam eronder. */
-    const eerder = M()[code];
+    const eerder = eigenVeld(M(), code);
     if (eerder) {
       return { status: 200, ok: true, incident: code, bijgewerkt: 0, gekoppeld: raak.length,
         alGemeld: eerder.at,

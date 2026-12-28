@@ -49,6 +49,7 @@
    zijn, dan was het een koppelavond met een ander woord ervoor.
 
    Een tafel wordt door RTG samengesteld en niet door een lid. */
+const { eigenVeld } = require('./util');
 module.exports = (ctx) => {
   const { R, mag, codenaam, schoon, nu, save, crypto, notify, handleVanPin, sociaalRate, geblokkeerd, Projection, profileMedia, partnerCandidates, partnerEligible } = ctx;
 
@@ -82,7 +83,7 @@ module.exports = (ctx) => {
   function tafelAntwoord(key, tid, ja) {
     const poort = mag(key);
     if (!poort.ok) return { status: 403, error: poort.reden };
-    const t = T()[String(tid || '')];
+    const t = eigenVeld(T(), tid);
     if (!t || !t.genodigden[key]) return { status: 404, error: 'Deze uitnodiging staat niet op uw naam.' };
     if (ja !== false && geblokkeerd && Object.keys(t.genodigden).some(other => other !== key &&
       t.genodigden[other].status === 'ja' && geblokkeerd(R(), key, other)))
@@ -131,7 +132,7 @@ module.exports = (ctx) => {
   function introAntwoord(key, sl, ja) {
     const poort = mag(key);
     if (!poort.ok) return { status: 403, error: poort.reden };
-    const v = I()[String(sl || '')];
+    const v = eigenVeld(I(), sl);
     if (!v) return { status: 404, error: 'Deze vraag staat niet voor u open.' };
     const [x, y] = v.id.split('|');
     if (x !== key && y !== key) return { status: 404, error: 'Deze vraag staat niet voor u open.' };

@@ -26,7 +26,7 @@
    toegerekende deel. Dat laatste is een schatting, en dat staat in het antwoord:
    een deur die dichtgaat op een vermoeden hoort dat te zeggen. */
 'use strict';
-const { eigenVeld } = require('../util');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const MAX_CENTEN = 100000000;   // een miljoen euro: grens op het doel
 
@@ -68,6 +68,7 @@ module.exports = (ctx) => {
   function grensZet(drager, { waarschuwCenten, plafondCenten }, slot, wie) {
     const dr = String(drager || '').trim();
     if (!dr) return { status: 400, error: 'Geen gebruiker opgegeven.' };
+    if (!kanSleutel(dr)) return { status: 400, error: NAAM_KAN_NIET };
     if (slot !== 'zelf' && slot !== 'kantoor') return { status: 400, error: 'Een grens is van het lid zelf of van het kantoor.' };
     const w = bedrag(waarschuwCenten), p = bedrag(plafondCenten);
     if (w === undefined || p === undefined) return { status: 400, error: 'Geen geldig bedrag in centen.' };

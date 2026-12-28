@@ -34,6 +34,7 @@
    het toestel is de grens de opslag van dat toestel, en die kent RTG niet. */
 'use strict';
 
+const { eigenVeld } = require('../util');
 const gebieden = require('./gebieden');
 
 const MAX_PER_LID = 500;   // geen beleid maar een dam tegen een stukke aanroeper
@@ -66,7 +67,7 @@ module.exports = function maakMijnKaarten({ db, save }) {
   const nu = () => new Date().toISOString();
 
   const rijVan = (sleutel) => {
-    const r = kijk()[String(sleutel || '')];
+    const r = eigenVeld(kijk(), sleutel);
     return Array.isArray(r && r.gekozen) ? r.gekozen : [];
   };
 

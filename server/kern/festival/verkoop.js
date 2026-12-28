@@ -24,6 +24,7 @@
 
 
 
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { save, crypto, schoon, editieVind, pasUitgeven, ruimte, actief, productRechten } = ctx;
 
@@ -64,7 +65,7 @@ module.exports = (ctx) => {
   function verkoopLos(fid, eid, data) {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
-    const v = bak(e)[String((data || {}).id || '')];
+    const v = eigenVeld(bak(e), (data || {}).id);
     if (!v) return { status: 404, error: 'Deze reservering bestaat niet.' };
     if (v.stand !== 'gereserveerd') return { status: 409, error: 'Deze verkoop staat op ' + v.stand + '.' };
     v.stand = 'losgelaten';
@@ -81,7 +82,7 @@ module.exports = (ctx) => {
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
     const moment = String(d.moment || '');
-    const v = bak(e)[String(d.id || '')];
+    const v = eigenVeld(bak(e), d.id);
     if (!v) return { status: 404, error: 'Deze reservering bestaat niet.' };
     if (v.stand !== 'gereserveerd') return { status: 409, error: 'Deze verkoop staat op ' + v.stand + '.' };
     if (!actief(v, moment)) return { status: 409, error: 'Deze reservering is verlopen; de plek is weer vrij.' };

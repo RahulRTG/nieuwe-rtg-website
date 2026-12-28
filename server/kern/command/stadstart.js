@@ -102,7 +102,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
 
   function stop(naam, door) {
     const sleutel = norm(naam);
-    const s = alle()[sleutel];
+    const s = eigenVeld(alle(), sleutel);
     if (!s) return { error: 'Die stad staat er niet.', status: 404 };
     const st = staat();
     for (const id of (s.sluit || [])) {

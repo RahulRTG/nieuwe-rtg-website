@@ -100,7 +100,7 @@ test('1g. de fout van die tweede verloopt met het venster', () => {
   assert.equal(stand().aan, false, 'en om en om telt gewoon');
 });
 
-test('1h. de poort noemt de bezoeker: de zaak, het lid, het kantoor en anders het adres', () => {
+test('1h. de poort noemt de bezoeker: de zaak, de werkruimte, het lid, het kantoor en anders het adres', () => {
   const gemeten = [];
   const laag = schakelaars({ db: { data: {} }, accounts: { verifyToken: () => null }, functies: require('../server/functies'),
     sessionFor: () => null, findSupplier: () => null, bevoegdVan: () => null, wachter: { meet: (...a) => gemeten.push(a) } });
@@ -116,7 +116,14 @@ test('1h. de poort noemt de bezoeker: de zaak, het lid, het kantoor en anders he
   stel({ session: { key: 'user-7' } });
   stel({ officeKey: 'user-1' });
   stel({});
-  assert.deepEqual(gemeten.map(m => m[2]), ['zaak HOSHI', 'user-7', 'user-1', '10.0.0.7']);
+  // twee collega's van een werkruimte zijn een bezoeker; wie nog geen lid is, telt als zichzelf
+  const werkruimte = { code: 'WERK1' };
+  stel({ session: { key: 'user-7' }, werkosContext: { werkruimte, lid: { id: 'a' } } });
+  stel({ session: { key: 'user-8' }, werkosContext: { werkruimte, lid: { id: 'b' } } });
+  stel({ session: { key: 'user-9' }, werkosContext: { werkruimte, lid: null, toetreden: true } });
+  stel({ session: { key: 'user-9' }, werkosContext: { zonderWerkruimte: true } });
+  assert.deepEqual(gemeten.map(m => m[2]), ['zaak HOSHI', 'user-7', 'user-1', '10.0.0.7',
+    'werkruimte WERK1', 'werkruimte WERK1', 'user-9', 'user-9']);
 });
 
 /* Een naam die elk object al draagt vindt een opzoeking waar geen rij is. Struikelt een
@@ -136,6 +143,10 @@ test('1i. een fout op een verzoek met zo\'n naam is geen storing; elke andere fo
   for (const body of [{ soort: 'constructor' }, { rij: [{ diep: { naam: 'toString' } }] }, { valueOf: 1 }, { naam: ' To-String ' },
     JSON.parse('{"__proto__":{"a":1}}')]) assert.equal(telt({ body }), false, JSON.stringify(body));
   assert.equal(telt({ query: { id: '__proto__' } }), false, 'in de vraag achter het adres');
+  let gelezen = 0;   // ook van een enorm lijf leest hij een begrensd stuk
+  const breed = new Proxy({}, { ownKeys: () => Array.from({ length: 150000 }, (_, i) => 'v' + i),
+    getOwnPropertyDescriptor: () => ({ enumerable: true, configurable: true, value: 1 }), get: () => { gelezen++; return 1; } });
+  assert.deepEqual([telt({ body: breed }), gelezen <= 100001], [true, true]);
   assert.equal(telt({ url: PAD + '/%5F_proto__/x' }), false, 'in het adres zelf');
   assert.equal(telt({ body: { soort: 'constructor' } }, 200), true, 'wat goed gaat telt altijd mee, anders lijkt een functie zieker dan hij is');
   for (const verzoek of [{}, { body: { soort: 'zzonbekend' } }, { body: { tekst: 'De constructor van deze klas.' } }, { body: null },

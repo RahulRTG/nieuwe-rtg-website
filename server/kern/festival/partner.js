@@ -44,6 +44,7 @@
 const ROLLEN = ['beveiliging', 'vervoer', 'horeca', 'techniek', 'zorg', 'schoonmaak'];
 const ACTIEF = ['voorgesteld', 'bevestigd'];
 
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { save, crypto, schoon, editieVind } = ctx;
 
@@ -85,7 +86,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const p = bak(e)[String(d.id || '')];
+    const p = eigenVeld(bak(e), d.id);
     if (!p) return { status: 404, error: 'Deze band bestaat niet.' };
     const zaakCode = schoon(d.zaakCode, 40);
     /* EEN 404 EN GEEN 403: wie niet de genoemde zaak is, hoort niet te weten
@@ -118,7 +119,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const p = bak(e)[String(d.id || '')];
+    const p = eigenVeld(bak(e), d.id);
     if (!p) return { status: 404, error: 'Deze band bestaat niet.' };
     const wie = schoon(d.zaakCode, 40);
     const magOpzeggen = wie === p.zaak || d.eigenaar === true;
@@ -135,7 +136,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const p = bak(e)[String(d.id || '')];
+    const p = eigenVeld(bak(e), d.id);
     if (!p) return { status: 404, error: 'Deze band bestaat niet.' };
     const zaakCode = schoon(d.zaakCode, 40);
     if (!zaakCode || zaakCode !== p.zaak) return { status: 404, error: 'Deze band bestaat niet.' };

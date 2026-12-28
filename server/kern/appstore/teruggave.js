@@ -18,6 +18,7 @@
 'use strict';
 const crypto = require('crypto');
 
+const { eigenVeld } = require('../util');
 module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankopen, noteer }) {
 
   function rechten(maak = false) { const s = S(); if (!Array.isArray(s.teruggaven) && maak) s.teruggaven = []; return s.teruggaven || []; }
@@ -30,7 +31,7 @@ module.exports = function maakTeruggave({ S, save, nu, boek, eigen, pay, aankope
     const bak = s.aankopen && typeof s.aankopen === 'object' ? s.aankopen : {};
     let n = 0;
     for (const key of Object.keys(bak)) {
-      const b = eigen(bak, key) ? eigen(bak, key)[String(sleutel)] : null;
+      const b = eigen(bak, key) ? eigenVeld(eigen(bak, key), sleutel) : null;
       if (!b || b.brutoCenten <= 0) continue;
       if (rechten().some(x => x.key === key && x.sleutel === sleutel &&
         (x.status === 'open' || (x.status === 'terugbetaald' && (!x.gekochtOp || x.gekochtOp === b.at))))) continue;

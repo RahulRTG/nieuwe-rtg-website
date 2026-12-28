@@ -20,6 +20,7 @@
    dezelfde uitnodiging sturen; er is met opzet GEEN veld om dat vast te leggen,
    want zodra het genoteerd wordt, is het iets dat kan uitlekken. Wie het bedacht,
    weet het; de software hoeft het niet te weten. */
+const { eigenVeld } = require('./util');
 module.exports = ({ T, id, isDatum, schoon, nu, save, notify, codenaam, geblokkeerd, R, Projection,
   partnerCandidates = () => [], partnerEligible = () => false }) => {
 
@@ -63,7 +64,7 @@ module.exports = ({ T, id, isDatum, schoon, nu, save, notify, codenaam, geblokke
 
   // iemand later toevoegen aan een tafel die nog niet vol zit
   function tafelNodig(tid, key) {
-    const t = T()[String(tid || '')];
+    const t = eigenVeld(T(), tid);
     if (!t) return { status: 404, error: 'Deze tafel bestaat niet.' };
     if (!key) return { status: 400, error: 'Onbekend lid.' };
     if (t.genodigden[key]) return { status: 200, ok: true, al: true };

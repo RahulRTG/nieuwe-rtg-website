@@ -23,6 +23,8 @@
 const MATEN = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const SEIZOENEN = ['SS', 'AW', 'Pre', 'Resort', 'Capsule'];
 
+const { kanSleutel } = require('./util');
+
 function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts }) {
   const id = () => crypto.randomBytes(4).toString('hex');
   const nu = () => new Date().toISOString();
@@ -43,10 +45,12 @@ function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, ss
   /* De drie lagen (assortiment, klant, vloer) draaien als submodules op een
      gedeelde context, een keer opgebouwd bij het opstarten; elke laag komt na
      het mounten de context in zodat de volgende hem kan gebruiken. */
+  const gewist = require('./lidweg')(accounts);
   const ctx = { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
     id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad,
-    lidWeg: require('./lidweg')(accounts) };
+    // onder een naam die elk object draagt woont geen klant (./util.js)
+    lidWeg: key => !kanSleutel(key) || gewist(key) };
   const deelAssortiment = require('./retail/assortiment')(ctx);
   Object.assign(ctx, deelAssortiment);
   const deelKlant = require('./retail/klant')(ctx);

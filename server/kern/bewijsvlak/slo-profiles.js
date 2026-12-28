@@ -4,6 +4,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const { eigenVeld } = require('../util');
 const BESTAND = path.join(__dirname, '..', '..', '..', 'SLO.json');
 
 let cache = null;
@@ -24,7 +25,7 @@ function laad() {
   cache = { mtimeMs: stat.mtimeMs, profiles };
   return profiles;
 }
-function haal(id) { return laad()[id] || null; }
+function haal(id) { return eigenVeld(laad(), id) || null; }
 
 function resolveSloProfile(profileId, stand) {
   const p = haal(profileId);

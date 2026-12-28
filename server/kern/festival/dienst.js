@@ -26,6 +26,7 @@
    rooster waarin dat kan, is geen rooster maar een verlanglijst -- en op de dag
    zelf staat er dan een bar zonder mensen terwijl het rooster groen is. */
 'use strict';
+const { eigenVeld } = require('../util');
 const { maakInplanbaar } = require('../payroll/inplanbaar');
 
 /* VERZUIM (PLANNING.md par. 6). Een dienst KAN aan een teamlid van de zaak
@@ -112,7 +113,7 @@ module.exports = (ctx) => {
   function dienstWeg(fid, eid, id) {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
-    const x = bak(e)[String(id || '')];
+    const x = eigenVeld(bak(e), id);
     if (!x) return { status: 404, error: 'Deze dienst bestaat niet.' };
     delete e.diensten[x.id];
     save();

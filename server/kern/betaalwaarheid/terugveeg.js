@@ -19,6 +19,7 @@
        "terugbetaald", en ook geen "mislukt". */
 'use strict';
 
+const { eigenVeld } = require('../util');
 const { WACHT_MS } = require('./hervat');
 const MAX = WACHT_MS.length;
 const GEDAAN = new Set(['refunded', 'succeeded']);
@@ -92,7 +93,7 @@ module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal
     if (!wie) return { status: 403, error: 'Een vastgelopen terugbetaling handelt een mens op naam af.' };
     if (!['terug', 'niet-terug'].includes(uitkomst)) return { status: 400, error: 'Kies: het geld is terug, of het is niet terug.' };
     if (waarom.length < 10) return { status: 400, error: 'Schrijf op wat u bij de provider zag (minstens tien tekens).' };
-    const r = doos()[String(betalingId || '')];
+    const r = eigenVeld(doos(), betalingId);
     const op = r && ((r.terugbetaalOpdrachten || []).find(x => x.id === String(opdrachtId || '')));
     if (!op) return { status: 404, error: 'Deze terugbetaling bestaat niet.' };
     if (op.mens || !op.escalatie || op.status !== 'BIJ_PROVIDER')

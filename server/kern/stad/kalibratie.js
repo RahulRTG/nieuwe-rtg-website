@@ -36,7 +36,7 @@ module.exports = (ctx, H) => {
 
   // de correctie toepassen; zonder kalibratie gaat de waarde ongewijzigd door
   function corrigeer(serial, sens, waarde) {
-    const pp = paspoorten()[String(serial || '')];
+    const pp = eigenVeld(paspoorten(), serial);
     const k = pp && pp.kalibratie && pp.kalibratie[sens];
     if (!k) return waarde;
     return Math.round((waarde * k.factor + k.offset) * 10) / 10;

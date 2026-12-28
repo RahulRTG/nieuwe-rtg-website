@@ -27,6 +27,7 @@
    ========================================================================== */
 'use strict';
 
+const { eigenVeld } = require('../util');
 const klok = require('../../lib/klok');
 
 /* De soorten post waarvoor toestemming nodig is. Elk met wat het IS in de
@@ -79,7 +80,7 @@ function maakCommercieel({ db, save }) {
   /* De stand. Alles wat NIET in de opslag staat, staat uit -- dat is de kern
      van een opt-in: afwezigheid is geen toestemming. */
   function standVan(key) {
-    const r = bak()[String(key)] || { standen: {} };
+    const r = eigenVeld(bak(), key) || { standen: {} };
     return {
       soorten: SOORTEN.map(s => {
         const g = r.standen[s.id];
@@ -132,14 +133,14 @@ function maakCommercieel({ db, save }) {
      vier vinkjes moet omzetten om van post af te komen, is niet afgemeld maar
      afgeschrikt. */
   function allesUit(key, bron) {
-    const r = bak()[String(key)];
+    const r = eigenVeld(bak(), key);
     const soorten = r ? Object.keys(r.standen) : [];
     for (const s of soorten) zet(key, s, [], bron || 'afmeldknop');
     return { ok: true, uitgezet: soorten.length, stand: standVan(key) };
   }
 
   function geschiedenisVan(key) {
-    const r = bak()[String(key)] || { geschiedenis: [] };
+    const r = eigenVeld(bak(), key) || { geschiedenis: [] };
     return { geschiedenis: r.geschiedenis,
       uitleg: 'Deze lijst groeit aan en wordt nooit herschreven. Bij een klacht is de vraag niet of iets aanstaat, maar wanneer u ja zei en waar.' };
   }
@@ -148,7 +149,7 @@ function maakCommercieel({ db, save }) {
      vastgelegde toestemming voor DIT kanaal. Er is met opzet geen variant die
      "bij twijfel wel" doet. */
   function mag(key, soort, kanaal) {
-    const r = bak()[String(key)];
+    const r = eigenVeld(bak(), key);
     const g = r && r.standen[String(soort || '')];
     return !!(g && (g.kanalen || []).includes(String(kanaal || '')));
   }

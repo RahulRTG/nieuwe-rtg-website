@@ -30,6 +30,7 @@
    een leidinggevende van deze zaak -- niet het anonieme kantoor, want dat heeft
    geen naam om onder te tekenen. */
 'use strict';
+const { eigenVeld } = require('../util');
 const klok = require('../../lib/klok');
 
 const GENRE = 'rtg';
@@ -89,7 +90,7 @@ module.exports = ({ db, save, kern }) => {
 
   /* ---- afdelingen: wie hoort bij welke kamer ---- */
   function afdelingenVan(staffId) {
-    const r = eigen.kijk('rtgAfdelingen')[String(staffId)];
+    const r = eigenVeld(eigen.kijk('rtgAfdelingen'), staffId);
     return r ? r.kamers.filter(c => kamerIds().includes(c)) : [];
   }
   function ledenVan(kamer) {

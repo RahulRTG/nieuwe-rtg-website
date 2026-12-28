@@ -18,10 +18,11 @@
    Wat al op de balie lag, verbergt ./balie-bron.js. */
 'use strict';
 
+const { eigenVeld } = require('../util');
 module.exports = ({ db, save, teamNu }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/teampost', bezit: { marketingteampost: 'kaart' } });
   function stand(code) {
-    const k = eigen.kijk('marketingteampost')[String(code || '')] || null;
+    const k = eigenVeld(eigen.kijk('marketingteampost'), code) || null;
     if (!k) return { koppeling: null, vervallen: null };
     const nu = typeof teamNu === 'function' ? teamNu(code, k.teamId) : null;
     if (nu && nu.ok === true) return { koppeling: k, vervallen: null };

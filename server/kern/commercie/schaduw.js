@@ -38,6 +38,7 @@
 'use strict';
 
 const klok = require('../../lib/klok');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const MODUS = { __proto__: null, UIT: 'UIT', SCHADUW: 'SCHADUW', AFDWINGEN: 'AFDWINGEN' };
 
@@ -57,7 +58,7 @@ function maakSchaduw({ db, save, nu }) {
   function rij(id) {
     const k = String(id || '');
     const R = alles();
-    if (!R[k]) R[k] = { id: k, modus: MODUS.SCHADUW, sinds: tijd(), door: null,
+    if (!eigenVeld(R, k)) R[k] = { id: k, modus: MODUS.SCHADUW, sinds: tijd(), door: null,
       waarnemingen: 0, zouTegenhouden: 0, voorbeelden: [], vrijstelling: null, verloop: [] };
     return R[k];
   }
@@ -102,6 +103,7 @@ function maakSchaduw({ db, save, nu }) {
   function zetModus(id, modus, door, opties) {
     const m = String(modus || '').toUpperCase();
     if (!MODUS[m]) return { status: 400, error: 'Onbekende stand: ' + modus + '.' };
+    if (!kanSleutel(id)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(id);
     if (m === MODUS.AFDWINGEN && r.modus !== MODUS.AFDWINGEN) {
       const k = rijp(id);
@@ -127,6 +129,7 @@ function maakSchaduw({ db, save, nu }) {
     const t = String(reden || '').trim();
     if (t.length < 15)
       return { status: 400, error: 'Een vrijstelling vraagt een reden: waarom pakt deze regel niemand iets af?' };
+    if (!kanSleutel(id)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(id);
     r.vrijstelling = { reden: t.slice(0, 300), door: String(door || '').slice(0, 60) || null, at: tijd() };
     save();

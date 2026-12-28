@@ -21,12 +21,19 @@
    module-PRIVÉ symbool. Toets 4 en 5 houden vast dat hij nergens uitlekt: wie
    hem kan zien, kan hem ook zetten.
 
+   Toets 9 gaat over een verzoek dat onderweg op iets WACHT. Een ander verzoek kan
+   dan een nieuwe versie van dezelfde collectie bewaren, en een verwijzing van
+   daarvoor staat niet in die nieuwe versie. De schrijfactie viel terug op de
+   wortel van de collectie: van vijf zaken bleven er drie over, en het antwoord
+   was 200.
+
    Draai los: node --test test/verzoekcontext-wikkel.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const util = require('node:util');
 const ctxmod = require('../server/db/verzoekcontext');
+const { voegVeilig } = require('../server/pg/verzoekmerge');
 
 function bronMaken() {
   return { boeken: [{ id: 1, sub: { a: 1 } }, { id: 2, sub: { a: 2 } }], leden: [{ id: 9 }] };
@@ -169,6 +176,98 @@ for (const val of ['getPrototypeOf', 'isExtensible', 'setPrototypeOf']) for (con
     assert.equal(JSON.stringify(bron), voor, 'de gedeelde bron is onaangeroerd');
     assert.equal(geroepen, 0, 'de val wordt niet geroepen');
   });
+
+/* 9. Twee verzoeken tegelijk. `anderBewaart` doet wat de commit van een ander doet:
+   de collectie wordt vervangen. `naCommit` rekent uit wat er in de database staat
+   als dit verzoek daarna commit, met de samenvoeging van de requestcommit zelf. */
+const zaken = () => [1, 2, 3, 4, 5].map(n => ({ id: 'Z' + n, naam: 'Zaak ' + n, berichten: [{ id: 'b' + n }] }));
+function anderBewaart(bron, sleutel, werk) {
+  const vers = JSON.parse(JSON.stringify(bron[sleutel]));
+  werk(vers); bron[sleutel] = vers;
+}
+function naCommit(ctx, bron, sleutel) {
+  const w = ctxmod.wijzigingen(ctx).find(x => x.sleutel === sleutel);
+  assert.ok(w, 'er is niets om te bewaren van ' + sleutel);
+  return voegVeilig(JSON.parse(w.basisJson), JSON.parse(w.waardeJson), JSON.parse(JSON.stringify(bron[sleutel])), sleutel);
+}
+
+test('9a. wie tijdens het wachten een lijst vasthoudt, schrijft op zijn eigen plek en niet tussen de rijen van de collectie', async () => {
+  const bron = { zaken: zaken() };
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const zaak = d.zaken.find(z => z.id === 'Z2');
+    await null;
+    anderBewaart(bron, 'zaken', v => { v[4].naam = 'Zaak vijf'; });
+    zaak.berichten.push({ id: 'nieuw' });
+    zaak.naam = 'Zaak twee';
+    ctxmod.noteerSave();
+    assert.deepEqual(d.zaken.map(z => z.id), ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'], 'het verzoek zelf ziet een heel andere lijst');
+    assert.equal(d.zaken[1].berichten.length, 2, 'het verzoek leest zijn eigen wijziging niet terug');
+  });
+  const na = naCommit(ctx, bron, 'zaken');
+  assert.deepEqual(na.map(z => z.id), ['Z1', 'Z2', 'Z3', 'Z4', 'Z5']);
+  assert.deepEqual([na[1].naam, na[1].berichten.map(b => b.id), na[4].naam], ['Zaak twee', ['b2', 'nieuw'], 'Zaak vijf'],
+    'de eigen wijziging en die van de ander horen er allebei te staan');
+});
+
+test('9b. hetzelfde in een kaart: de sleutel komt niet in de wortel terecht, ook niet via defineProperty en delete', async () => {
+  const bron = { kamers: { W1: { c: { titel: 'oud', weg: 1, plat: 1 } }, W2: { c: { titel: 'x' } } } };
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const c = d.kamers.W1.c;
+    await null;
+    anderBewaart(bron, 'kamers', v => { v.W2.c.titel = 'y'; });
+    c.titel = 'NIEUW'; delete c.weg;
+    Object.defineProperty(c, 'plat', { value: 2, writable: true, enumerable: true, configurable: true });
+    ctxmod.noteerSave();
+  });
+  assert.deepEqual(naCommit(ctx, bron, 'kamers'), { W1: { c: { titel: 'NIEUW', plat: 2 } }, W2: { c: { titel: 'y' } } });
+});
+
+test('9c. staat het object ook in de nieuwe versie, dan bouwt het verzoek daarop verder en verliest het niets uit het oog', async () => {
+  const bron = { kaart: { a: { n: 1 }, b: { n: 1 } } };
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const b = d.kaart.b;
+    await null;
+    bron.kaart = { a: { n: 2 }, b: bron.kaart.b };   // een vroege eigen commit laat ongewijzigde stukken staan
+    assert.equal(d.kaart.b, b, 'hetzelfde object hoort dezelfde wikkel te houden');
+    b.n = 5; ctxmod.noteerSave();
+    assert.deepEqual([d.kaart.a.n, d.kaart.b.n, b.n], [2, 5, 5]);
+  });
+  const w = ctxmod.wijzigingen(ctx)[0];
+  assert.deepEqual([JSON.parse(w.basisJson), JSON.parse(w.waardeJson)], [{ a: { n: 2 }, b: { n: 1 } }, { a: { n: 2 }, b: { n: 5 } }]);
+});
+
+test('9d. schreef het verzoek al in de nieuwe versie, dan is een oudere verwijzing een botsing en geen gok', async () => {
+  const bron = { zaken: zaken() };
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const oud = d.zaken[1], lijst = oud.berichten;
+    await null;
+    anderBewaart(bron, 'zaken', v => { v[1].naam = 'door een ander'; });
+    d.zaken[0].naam = 'vers'; ctxmod.noteerSave();
+    for (const poging of [() => { oud.naam = 'x'; }, () => { delete oud.naam; }, () => { lijst.push({ id: 'y' }); },
+      () => { Object.defineProperty(oud, 'z', { value: 1, writable: true, enumerable: true, configurable: true }); }])
+      assert.throws(poging, { code: 'PG_REQUEST_CONFLICT' });
+    assert.equal(oud.naam, 'Zaak 2', 'lezen langs de oudere verwijzing blijft kunnen');
+  });
+  assert.equal(ctx.hardeFout && ctx.hardeFout.code, 'PG_REQUEST_CONFLICT', 'een opgevangen botsing hoort de uitkomst van het verzoek te zijn');
+  const kopie = ctx.vakken.get('zaken').waarde;
+  assert.deepEqual([Object.keys(kopie), kopie.map(z => z.naam)], [['0', '1', '2', '3', '4'], ['vers', 'door een ander', 'Zaak 3', 'Zaak 4', 'Zaak 5']]);
+  assert.equal(JSON.stringify(bron.zaken.map(z => z.naam)), JSON.stringify(['Zaak 1', 'door een ander', 'Zaak 3', 'Zaak 4', 'Zaak 5']), 'de gedeelde bron bleef niet heel');
+});
+
+test('9e. een object dat uit de gedeelde lijst is gehaald, krijgt geen schrijfactie meer; na het verzoek gaat zij nergens heen', async () => {
+  const bron = { zaken: zaken() };
+  let laat;
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const weg = d.zaken[4];
+    await null;
+    bron.zaken.pop();                                 // werk buiten een verzoek om wijzigt de lijst op haar plek
+    assert.throws(() => { weg.naam = 'x'; }, { code: 'PG_REQUEST_CONFLICT' });
+    laat = () => { weg.naam = 'te laat'; return weg.naam; };
+  });
+  ctxmod.sluit(ctx);
+  assert.equal(laat(), 'Zaak 5');
+  assert.deepEqual(bron.zaken.map(z => z.naam), ['Zaak 1', 'Zaak 2', 'Zaak 3', 'Zaak 4']);
+});
 
 test('collectiesleutels blijven vers, geordend en uitsluitend eigen enumerable strings', () => {
   const budget = require('../server/opzet/begroting');

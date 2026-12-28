@@ -6,10 +6,7 @@ const { AsyncLocalStorage } = require('async_hooks');
 /* Dit bestand is de LEVENSLOOP van een verzoek; hoe een object er tijdens dat
    verzoek uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie
    mee zodat er geen kring ontstaat. */
-const { losWaarde, objectProxy } = require('./verzoekwikkel')({
-  vakVoor: (ctx, sleutel) => vakVoor(ctx, sleutel),
-  eisMutatieOpen: (ctx) => eisMutatieOpen(ctx)
-});
+const { losWaarde, objectProxy } = require('./verzoekwikkel')({ vakVoor, eisMutatieOpen });
 const deelnemers = require('./deelnemers');
 const lezingen = require('./verzoeklezingen');
 const { zonderLegeBakken } = require('./legebak');
@@ -59,10 +56,11 @@ function bewaarLezing(sleutel) {
   lezingen.bewaar(ctx, vakVoor(ctx, sleutel));
 }
 
-function vakVoor(ctx, sleutel) {
+// `stam`: de versie waaruit de schrijver las (./verzoekwikkel.js); zonder stam de huidige.
+function vakVoor(ctx, sleutel, stam) {
   if (ctx.vakken.has(sleutel)) return ctx.vakken.get(sleutel);
-  const bestaat = heeft(ctx.bron, sleutel);
-  const origineel = bestaat ? ctx.bron[sleutel] : undefined;
+  const bestaat = !!stam || heeft(ctx.bron, sleutel);
+  const origineel = stam || (bestaat ? ctx.bron[sleutel] : undefined);
   const gekloond = kloonMetKaart(origineel);
   const vak = {
     sleutel, basisBestaat: bestaat,
@@ -85,13 +83,12 @@ function wortelVoor(ctx, bron) {
         if (!vak.bestaat) return undefined;
         if (vak.waarde && typeof vak.waarde === 'object') {
           const oud = vak.terug.get(vak.waarde);
-          return oud ? objectProxy(ctx, p, oud) : vak.waarde;
+          return oud ? objectProxy(ctx, p, oud, vak.origineel) : vak.waarde;
         }
         return vak.waarde;
       }
       const v = bron[p];
-      // handlerVoor() zoekt het vak per aanroep op; vóór de eerste schrijfactie zijn heen en terug leeg.
-      return v && typeof v === 'object' ? objectProxy(ctx, p, v) : v;
+      return v && typeof v === 'object' ? objectProxy(ctx, p, v, v) : v;
     },
     set(_t, p, v) {
       if (typeof p !== 'string') return Reflect.set(bron, p, v);

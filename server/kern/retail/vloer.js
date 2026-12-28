@@ -3,19 +3,27 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
-    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad, lidWeg } = ctx;
+    id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad, lidWeg,
+    bewerkCollectie, bonnen, verkoopTerug } = ctx;
   const { klantRec, klantProfiel, wishlistToggle } = ctx;
   /* prijsVan komt uit ./assortiment.js, dat vóór deze laag in de context wordt
      gelegd (zie kern/retail.js). Zo staat de prijs op één plek en rekent de
      kassa hem niet zelf nog eens uit. */
   const { prijsVan } = ctx;
+  const afrekening = require('./afrekenen')({ crypto, save, findSupplier, bewerkCollectie, bonnen, verkoopTerug });
+
   /* EERST REKENEN, DAN PAS MUTEREN. Dit liep vroeger door elkaar: de voorraad
      ging eraf terwijl de regels werden langsgelopen, en bij de eerste regel
      zonder voorraad keerde de functie terug met een 409 -- met de voorraad van
      de regels ervoor al afgeboekt, zonder bon. Die volgorde is nu onmogelijk:
      prijsVan (./assortiment.js) raakt niets aan, en er wordt hieronder geen
-     voorraad aangeraakt zolang er een tekort is. */
-  function verkoop(s, body, actor) {
+     voorraad aangeraakt zolang er een tekort is.
+     `int(bon)` haalt het geld op bij een betaalcode; dan komt het antwoord als
+     belofte (./afrekenen.js). */
+  function verkoop(s, body, actor, int) {
+    const metCode = body.method === 'rtgpay' && typeof int === 'function';
+    const open = metCode && afrekening.openBon(s, body.payCode);
+    if (open) return afrekening.innen(s, open.id, { int, code: body.payCode, hervat: true });
     const berekend = prijsVan(s, body.regels);
     if (berekend.error) return berekend;
     if (berekend.tekort.length) {
@@ -30,6 +38,7 @@ module.exports = (ctx) => {
     const method = ['contant', 'rtgpay'].includes(body.method) ? body.method : 'contant';
     // als posSale, zodat het Z-rapport, de fooien en de boekhouding meelopen
     const sale = { id: id(), method, total: totaal, items, actor: (actor && actor.name) || 'Team', at: nu(), room: null, retail: true };
+    if (metCode) sale.betaling = afrekening.wacht(body.payCode);
     (db.data.posSales[s.code] = db.data.posSales[s.code] || []).unshift(sale);
     db.data.posSales[s.code] = db.data.posSales[s.code].slice(0, 20000);
     // een variant apart voor deze klant afronden (opgehaald) als die erbij hoort
@@ -37,15 +46,16 @@ module.exports = (ctx) => {
       const rec = klantRec(s, body.klantKey);
       /* Het regelbedrag komt uit dezelfde berekening als de bon en wordt hier
          niet voor de tweede keer uitgerekend -- anders staat er in de historie
-         van een klant een som die uit een andere bron komt dan zijn kassabon. */
-      for (const r of berekend.regels) rec.historie.push({ sku: r.vsku, naam: r.naam, bedrag: r.totaal, at: nu() });
+         van een klant een som die uit een andere bron komt dan zijn kassabon.
+         `bon` erbij: ketst de betaling af, dan was dit geen aankoop (./annulering.js). */
+      for (const r of berekend.regels) rec.historie.push({ sku: r.vsku, naam: r.naam, bedrag: r.totaal, at: nu(), bon: sale.id });
       rec.historie = rec.historie.slice(-200);
-      for (const it of items) { const ap = (db.data.retailApart || []).find(x => x.key === body.klantKey && x.vsku === it.vsku && x.status === 'apart'); if (ap) ap.status = 'opgehaald'; }
+      for (const it of items) { const ap = (db.data.retailApart || []).find(x => x.key === body.klantKey && x.vsku === it.vsku && x.status === 'apart'); if (ap) Object.assign(ap, { status: 'opgehaald', bon: sale.id }); }
     }
     save();
     sseToSupplier(s.code, 'sync', { scope: 'retail' });
     sseToOffice('sync', { scope: 'orders' });
-    return { ok: true, sale };
+    return metCode ? afrekening.innen(s, sale.id, { int, code: body.payCode, klantKey: body.klantKey }) : { ok: true, sale };
   }
 
   /* Terugdraaien woont in ./annulering.js en niet meer hier. Hier stond een
@@ -53,7 +63,8 @@ module.exports = (ctx) => {
      geen annulering maar een uitgeveegde regel, en de Z-lijst van gisteren
      klopte er niet meer mee. Nu is elke ongedaanmaking een tegenboeking met een
      grond -- zie de kop daar. De klanthistorie laten we staan; die is
-     informatief en heeft geen geldwaarde. */
+     informatief en heeft geen geldwaarde. Alleen als de betaling afketste gaat
+     de regel eruit: dan was er geen aankoop. */
 
   /* ---- voorraad opzoeken (winkelvloer): naam, sku, kleur of maat ---- */
   function voorraadZoek(s, q, drempel) {

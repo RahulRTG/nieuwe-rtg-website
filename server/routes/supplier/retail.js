@@ -90,22 +90,14 @@ app.post('/api/supplier/retail/styling', supplierAuth, (req, res) => {
 // mobiele kassa op de vloer: verkoop varianten (voorraad daalt, historie groeit)
 app.post('/api/supplier/retail/verkoop', supplierAuth, async (req, res) => {
   if (!eisRetail(req, res)) return;
-  const r = retailZaak.retailVerkoop(req.supplier, req.body, req.actor);
+  /* RTG Pay: het totaal staat pas na de verkoop vast (serverprijzen), dus eerst de bon, dan het geld; ketst de code
+     af, dan draait de bon terug (kern/retail/afrekenen.js). TWEE DRAGERS, EEN INNING (kern/pay/kasinnen.js) -- zie de
+     kassa. De winkelvloer nam alleen de code van zes tekens, en dat was geen besluit maar de helft van een verhuizing. */
+  const r = await retailZaak.retailVerkoop(req.supplier, req.body, req.actor, bon => kern.kasInnen({
+    supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
+    code: req.body.payCode, centen: Math.round(bon.total * 100), idem: bon.id
+  }));
   if (r.error) return res.status(r.status).json({ error: r.error });
-  // RTG Pay: het totaal staat pas na de verkoop vast (serverprijzen), dus
-  // eerst boeken, dan innen; ketst de code af, dan draait de verkoop terug.
-  if (r.sale.method === 'rtgpay') {
-    /* TWEE DRAGERS, EEN INNING (kern/pay/kasinnen.js) -- zie de kassa. De
-       winkelvloer nam alleen de code van zes tekens, en dat was geen besluit
-       maar de helft van een verhuizing. */
-    const p = await kern.kasInnen({
-      supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
-      code: req.body.payCode, centen: Math.round(r.sale.total * 100),
-      idem: r.sale.id
-    });
-    if (p.error) { retailZaak.retailVerkoopTerug(req.supplier, r.sale); return res.status(p.status || 400).json({ error: p.error }); }
-    r.sale.betaler = p.van;
-  }
   logActivity(req.supplier.code, req.actor, 'verkocht ' + r.sale.items.reduce((n, i) => n + i.qty, 0) + ' stuk(s) · € ' + r.sale.total);
 
   // automatische factuur voor beide partijen (koper gekoppeld via codenaam); een

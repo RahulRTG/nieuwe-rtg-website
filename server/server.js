@@ -933,12 +933,12 @@ const {
   isRetail: retailIsRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop,
   klantProfiel, zetKlantMaten, voegKlantnotitie, wishlistToggle, legApart, mijnApart,
   vraagPaskamer, paskamerBreng, stuurStyling, mijnStyling, verkoop: retailVerkoop,
-  verkoopTerug: retailVerkoopTerug, prijsVan: retailPrijsVan,
+  prijsVan: retailPrijsVan,
   annuleerVerkoop: retailAnnuleer, bonBeeld: retailBon, ANNULEERGRONDEN,
   voorraadZoek, retailStats, retailState, catalogus: retailCatalogus
 } = maakRetail({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer,
-  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts
+  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts, bewerkCollectie
 });
 
 /* De groothandel-/marktlaag (kern/groothandel.js): een brede B2B/B2C-marktplaats.
@@ -1493,7 +1493,7 @@ const kern = {
     retail: {
       retailIsRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop, klantProfiel, zetKlantMaten,
       voegKlantnotitie, wishlistToggle, legApart, mijnApart, vraagPaskamer, paskamerBreng, stuurStyling,
-      mijnStyling, retailVerkoop, retailVerkoopTerug, retailPrijsVan, retailAnnuleer, retailBon,
+      mijnStyling, retailVerkoop, retailPrijsVan, retailAnnuleer, retailBon,
       ANNULEERGRONDEN, voorraadZoek, retailStats, retailState, retailCatalogus, RETAIL_MATEN,
       RETAIL_SEIZOENEN
     },

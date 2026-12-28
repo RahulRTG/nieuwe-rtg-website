@@ -48,11 +48,11 @@ const OP_ID = new Map(ANNULEERGRONDEN.map(g => [g.id, g]));
 module.exports = (ctx) => {
   const { db, save, id, nu, rond, schoon, isRetail, variantVan, sseToSupplier, sseToOffice } = ctx;
 
-  const bonnen = (code) => (db.data.posSales[code] = db.data.posSales[code] || []);
+  const bonnen = (code) => (db.data.posSales || {})[code] || [];
 
-  /* De tegenboeking. `sale` mag een id zijn of de bon zelf -- de kassaroute
-     heeft hem al in de hand na een mislukte betaling, en dan is hem opnieuw
-     opzoeken een tweede manier om hetzelfde te vinden. */
+  /* De tegenboeking. `sale` mag een id zijn of de bon zelf; opgezocht wordt hij
+     altijd, want na een vastlegging hoort wat je van ervoor vasthield bij de
+     stand van toen (./afrekenen.js). */
   function annuleerVerkoop(s, saleOfId, opt) {
     if (!isRetail(s)) return { status: 400, error: 'Deze zaak is geen retail.' };
     const o = opt || {};
@@ -81,6 +81,7 @@ module.exports = (ctx) => {
     const at = nu();
     bon.geannuleerd = { at, door: schoon(o.door, 60) || 'Team', grond: grond.id,
       toelichting: schoon(o.toelichting, 300) || '' };
+    delete bon.betaling;   // er wordt niet meer op deze bon gewacht
 
     /* DE SPIEGEL. Zelfde vorm als de bon (kern/retail/vloer.js maakt hem), met
        een min voor het bedrag en voor elk aantal. `soort` en `vanBon` maken hem
@@ -100,13 +101,22 @@ module.exports = (ctx) => {
     return { ok: true, bon, tegenboeking: tegen, voorraadTerug: terug };
   }
 
-  /* De oude naam blijft bestaan en doet nu hetzelfde als de rest: de route
+  /* De oude naam blijft bestaan en doet nu hetzelfde als de rest: ./afrekenen.js
      roept hem aan als RTG Pay na de verkoop alsnog afketst. Een tweede
      mechanisme voor dat ene geval zou een tweede waarheid zijn over de vraag of
-     die omzet echt is. */
-  const verkoopTerug = (s, sale, door) =>
-    annuleerVerkoop(s, sale, { grond: 'betaling-mislukt', door: door || 'Kassa',
+     die omzet echt is.
+
+     Een retour was een aankoop en blijft in het dossier van de klant staan. Dit
+     niet: hij heeft niets gekocht, en wat voor hem apart lag ligt weer apart. */
+  function verkoopTerug(s, sale, door) {
+    const uit = annuleerVerkoop(s, sale, { grond: 'betaling-mislukt', door: door || 'Kassa',
       toelichting: 'De betaling kwam niet rond; de bon is direct teruggedraaid.' });
+    if (uit.error) return uit;
+    const vanBon = r => r.bon === uit.bon.id;
+    for (const rec of Object.values(s.klanten || {})) if ((rec.historie || []).some(vanBon)) rec.historie = rec.historie.filter(r => !vanBon(r));
+    for (const r of (db.data.retailApart || []).filter(vanBon)) { r.status = 'apart'; delete r.bon; }
+    return uit;
+  }
 
   /* Wat er van een bon te zien is: de bon zelf, of hij is teruggedraaid, en
      door welke tegenboeking. Zodat een scherm het kan tonen in plaats van twee
@@ -118,10 +128,10 @@ module.exports = (ctx) => {
     return {
       id: bon.id, at: bon.at, total: bon.total, items: bon.items || [], method: bon.method,
       soort: bon.soort || 'verkoop', vanBon: bon.vanBon || null,
-      geannuleerd: bon.geannuleerd || null,
+      geannuleerd: bon.geannuleerd || null, betalingOpen: !!bon.betaling,
       tegenboeking: (lijst.find(x => x.vanBon === bon.id) || {}).id || null
     };
   }
 
-  return { annuleerVerkoop, verkoopTerug, bonBeeld, GRONDEN: ANNULEERGRONDEN };
+  return { annuleerVerkoop, verkoopTerug, bonBeeld, bonnen, GRONDEN: ANNULEERGRONDEN };
 };

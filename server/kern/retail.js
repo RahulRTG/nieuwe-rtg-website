@@ -25,7 +25,7 @@ const SEIZOENEN = ['SS', 'AW', 'Pre', 'Resort', 'Capsule'];
 
 const { kanSleutel } = require('./util');
 
-function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts }) {
+function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts, bewerkCollectie }) {
   const id = () => crypto.randomBytes(4).toString('hex');
   const nu = () => new Date().toISOString();
   const vandaag = () => new Date().toISOString().slice(0, 10);
@@ -47,7 +47,7 @@ function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, ss
      het mounten de context in zodat de volgende hem kan gebruiken. */
   const gewist = require('./lidweg')(accounts);
   const ctx = { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
-    ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
+    ledenPrijs, gidsHaal, meldWachtlijst, bewerkCollectie, MATEN, SEIZOENEN,
     id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad,
     // onder een naam die elk object draagt woont geen klant (./util.js)
     lidWeg: key => !kanSleutel(key) || gewist(key) };
@@ -55,11 +55,13 @@ function maakRetail({ db, save, crypto, findSupplier, notify, notifySupplier, ss
   Object.assign(ctx, deelAssortiment);
   const deelKlant = require('./retail/klant')(ctx);
   Object.assign(ctx, deelKlant);
-  const deelVloer = require('./retail/vloer')(ctx);
   /* Terugdraaien is een eigen deel: het is boekhouding en geen winkelvloer, en
      het raakt precies twee dingen (de voorraad en de bon) waar de rest van
-     retail vanaf blijft. Zie de kop van ./retail/annulering.js. */
+     retail vanaf blijft. Zie de kop van ./retail/annulering.js. Het komt voor de
+     vloer: ketst een betaling af, dan draait die de bon langs deze weg terug. */
   const deelAnnulering = require('./retail/annulering')(ctx);
+  Object.assign(ctx, deelAnnulering);
+  const deelVloer = require('./retail/vloer')(ctx);
   const { zetCollectie, zetArtikel, pasVoorraad, releaseDrop, prijsVan } = deelAssortiment;
   const { klantRec, klantProfiel, zetKlantMaten, voegKlantnotitie, wishlistToggle, legApart, mijnApart, vraagPaskamer, paskamerBreng, stuurStyling, mijnStyling } = deelKlant;
   const { verkoop, voorraadZoek, retailStats, retailState, catalogus } = deelVloer;

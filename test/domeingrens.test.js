@@ -421,7 +421,7 @@ test('handelsinterfaces behouden de bronfuncties zonder beheer of opslag aan led
   const bron = require('../server/kern/retail').maakRetail(hulp);
   const retail = { ...bron, ...require('../server/kern/retail'), db, save: hulp.save,
     retailIsRetail: bron.isRetail, retailCatalogus: bron.catalogus,
-    retailVerkoop: bron.verkoop, retailVerkoopTerug: bron.verkoopTerug,
+    retailVerkoop: bron.verkoop,
     retailAnnuleer: bron.annuleerVerkoop, retailBon: bron.bonBeeld };
   const autoverkoop = require('../server/kern/autoverkoop').maakAutoverkoop(hulp);
   const beveiliging = require('../server/kern/beveiliging').maakBeveiliging(hulp);

@@ -48,3 +48,4 @@ module.exports = (kern) => {
     return kern.pay.kasInt({ supplierCode, code: tekst, centen, oms: oms || supplierNaam, idem });
   };
 };
+module.exports.ondertekend = IS_TOKEN;

@@ -150,6 +150,8 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
     return true;
   }
 
+  const wisAssistentBeurten = require('./ai/draad')({ accounts, broadcastSync });
+
   /* Backoffice: concierge-inbox voor Lifestyle/Business-leden. */
   function conciergeInbox() {
     return accounts.conversations()
@@ -162,6 +164,6 @@ function maakAi({ db, save, PERSONAS, anthropic, accounts, broadcastSync, sseToO
       .sort((a, b) => (b.needsConcierge - a.needsConcierge) || (new Date(b.lastAt) - new Date(a.lastAt)));
   }
 
-  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, conciergeInbox, zetServiceOverdracht };
+  return { aiSystemPrompt, cannedAnswer, generateAiReply, convOf, memberSays, noteerBeurt, wisAssistentBeurten, conciergeInbox, zetServiceOverdracht };
 }
 module.exports = { AI_TONE, maakAi };

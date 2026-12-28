@@ -95,7 +95,7 @@ app.post('/api/staff/fluister/vergeet', supplierAuth, async (req, res) => {
 });
 app.post('/api/staff/fluister/focus', supplierAuth, (req, res) => {
   if (!req.actor.staffId) return res.status(403).json({ error: 'Alleen met een persoonlijke login.' });
-  res.json(fluisterFocus(staffKey(req), req.body.scores));
+  res.json(fluisterFocus(staffKey(req), req.body.scores, req.body.versie));
 });
 
 };

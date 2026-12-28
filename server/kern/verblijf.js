@@ -41,8 +41,8 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, notify, notifySuppli
     id, nu, vandaag, isDatum, lijst, bak, nachtenTussen, ACTIEF, overlapt };
   const { boek, mijnVerblijven, annuleer } = require('./verblijf/gast')(ctx);
   /* Verschuift de reis, dan zoekt RTG zelf een andere kamer (./verblijf/vervang). */
-  const { verblijfHerstel, verblijfVrij, naBesluit } = require('./verblijf/vervang')(ctx, { boek, annuleer });
-  ctx.naBesluit = naBesluit;
+  const { verblijfHerstel, verblijfVrij, naBesluit, naIncheck } = require('./verblijf/vervang')(ctx, { boek, annuleer });
+  Object.assign(ctx, { naBesluit, naIncheck });
   const { beslis, checkIn, checkOut, noShow, gastDeur, kamerplanning, receptie } = require('./verblijf/receptie')(ctx);
 
   /* Vergeten (./vergeten/bestellingen.js): de persoon eruit, het verblijf blijft bij het

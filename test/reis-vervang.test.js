@@ -248,3 +248,20 @@ test('na het besluit over een tafel: ja, nee, en niets meer te vinden', () => {
   /* geweigerd zonder dat er iets te vervangen was: de keuze is aan het lid */
   const z = tafels(), los = z.eet('T1', 10, { wacht: true }); assert.deepEqual(z.h.anders('lid', los), []); z.op(los).status = 'geweigerd'; assert.deepEqual(z.h.anders('lid', los).map(o => o.keuze), ['T2']); assert.deepEqual(z.keuzes(los, 11), []);
 });
+
+test('wie al in zijn oude kamer slaapt krijgt er geen tweede kamer en rekening bij', () => {
+  const w = hotels(), id = w.slaap('A', 'r1', 1, 4), p = w.vraag(id, 'C:c', 2, 5); assert.ok(p.ok);
+  assert.ok(w.k.verblijfCheckin(w.vind('A'), id, 'x').ok);
+  assert.equal(w.op(p.id).status, 'geannuleerd'); assert.match(w.berichten.map(b => b[1]).join(' '), /Uw aanvraag voor Huis C, Kamer c is daarmee vervallen/);
+  /* en een aanvraag van voor deze regel, die nog openstaat, kan het huis niet meer bevestigen */
+  w.op(p.id).status = 'aangevraagd'; const nee = w.k.verblijfBeslis(w.vind('C'), p.id, 'bevestig');
+  assert.deepEqual([nee.status, w.op(p.id).status], [409, 'aangevraagd']); w.besluit(p.id, 'weiger'); assert.equal(w.op(p.id).status, 'geweigerd');
+  assert.equal(w.db.data.posSales.C, undefined);
+});
+test('koos het lid voor dezelfde dagen een andere kamer, dan is dat geen dubbele tik', () => {
+  const w = hotels(), id = w.slaap('A', 'r1', 10, 12), een = w.vraag(id, 'A:r1', 11, 13), twee = w.vraag(id, 'C:c', 11, 13);
+  assert.deepEqual([twee.herhaald, twee.titel, w.op(een.id).status, w.op(twee.id).status], [undefined, 'Huis C, Kamer c', 'geannuleerd', 'aangevraagd']);
+  assert.equal(w.vraag(id, 'C:c', 11, 13).herhaald, true);
+  /* zei C nee en vroeg RTG verder, dan is dezelfde tik op C nog steeds dezelfde vraag */
+  w.besluit(twee.id, 'weiger'); const nu = w.vraag(id, 'C:c', 11, 13); assert.equal(nu.herhaald, true); assert.notEqual(nu.id, twee.id);
+});

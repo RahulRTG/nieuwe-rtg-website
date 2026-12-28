@@ -74,4 +74,7 @@ const eersteKeer = vb => vb.stukken[0].op;
 const klaar = heen => { const a = laatste(heen); return a.aan != null ? a.aan + NA_AANKOMST : a.op + DAG; };
 const volgtOp = (heen, terug) => eersteKeer(terug) >= klaar(heen);
 
-module.exports = { MAX_REIZIGERS, RICHTINGEN, isDag, snoei, normaal, bezet, vrij, teKoop, levend, prijsVan, totaal, boekingen, alOp, pastOp, stand, probleem, voorbij, ingecheckt, eersteKeer, klaar, volgtOp, laatste };
+/* Weg, of er al: dan kan deze vlucht niet meer uitvallen of vertragen. De gate houdt hij nog
+   wel (./index, `actief`): een kist met bagage op de band staat er gewoon. */
+const GESLOTEN = ['vertrokken', 'geland', 'bagage-op-band', 'afgerond', 'geannuleerd'];
+module.exports = { GESLOTEN, MAX_REIZIGERS, RICHTINGEN, isDag, snoei, normaal, bezet, vrij, teKoop, levend, prijsVan, totaal, boekingen, alOp, pastOp, stand, probleem, voorbij, ingecheckt, eersteKeer, klaar, volgtOp, laatste };

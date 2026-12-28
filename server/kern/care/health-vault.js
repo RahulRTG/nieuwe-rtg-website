@@ -123,5 +123,24 @@ module.exports = ({ map, kluisje, intrekkingen, schrijf = require('../../db/opsl
         fs.readFileSync(doel, 'utf8') !== 'gestopt\n') throw new Error('Intrekking niet bevestigd.');
     return true;
   }
-  return { bewaar, lees, stop };
+  /* VERGETEN: elke versie weg, niet alleen het leesrecht. Eerst de intrekking, dan
+     de bestanden: valt het proces ertussen om, dan is de inhoud al onleesbaar en
+     maakt een herhaling het af. Een bestand dat er niet meer is, is dan goed. */
+  function wis(scope, versies) {
+    mapVeilig();
+    if (!Array.isArray(versies) || !versies.length) throw new Error('Geen kluisversies opgegeven.');
+    const laatste = versies[versies.length - 1];
+    if (!gestopt(scope)) stop(laatste.ref, { ...scope, versie: laatste.versie });
+    for (const v of versies) {
+      if (!v || typeof v.ref !== 'string' || !/^[a-f0-9]{48}$/.test(v.ref)) throw new Error('Kluisverwijzing ongeldig.');
+      const doel = path.join(map, v.ref + '.dat');
+      try { fs.lstatSync(doel); } catch (e) { if (e.code === 'ENOENT') continue; throw e; }
+      if (leesPayload(v.ref, { ...scope, versie: v.versie }) === null) throw new Error('Kluiscontext niet bevestigd.');
+      fs.unlinkSync(doel);
+    }
+    const fd = fs.openSync(map, 'r');
+    try { fs.fsyncSync(fd); } finally { fs.closeSync(fd); }
+    return true;
+  }
+  return { bewaar, lees, stop, wis };
 };

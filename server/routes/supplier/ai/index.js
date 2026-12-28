@@ -45,7 +45,7 @@ app.post('/api/supplier/ai', supplierAuth, async (req, res) => {
   if (fluisterZeg && (/^onthoud\b/i.test(q) || /vergeet alles/i.test(q) || /wat (weet|onthoud) je (over|van) mij/i.test(q) || /plan (mijn|onze|de) (service)?dag|dagplan|servicedag/i.test(q))) {
     const fKey = 'zaak:' + s.code + ':' + (req.actor && req.actor.staffId != null ? req.actor.staffId : 'eigenaar');
     const r = await fluisterZeg(fKey, (req.actor && req.actor.name) || s.name, q);
-    if (!r.error) return A(r.antwoord, !!r.geleerd);
+    return r.error ? res.status(r.status || 503).json({ error: r.error }) : A(r.antwoord, !!r.geleerd);
   }
 
   // ---- ambtenaar: de rijks-/gemeentebalie behandelt zaken via Rahul ----

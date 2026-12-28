@@ -31,7 +31,7 @@ const INGANGEN = {
   'ronde.yml': { candidate: "${{ inputs.scope != 'full' && inputs.candidate || github.sha }}",
     condition: "inputs.scope != 'mutationproof'", uitslagen: ['output-aggregate', 'registers-pr', 'mutationproof'] },
   'wacht.yml': { candidate: '${{ github.sha }}',
-    condition: "github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'",
+    condition: "github.event.schedule != '41 7 1 * *' && contains(fromJSON('[\"\", \"alles\", \"browser\"]'), inputs.onderdeel || '')",
     uitslagen: ['runtime', 'wet'] }
 };
 // Deze ingangen bouwen/meten geen productkandidaat. Hun eigen operationele
@@ -55,8 +55,8 @@ const UITZONDERINGEN = {
   "mutationproof.yml:aggregate": "265e7154cf1777c05407de47de25e0d007f0abd0615cb37b7f3cb55ce3a302c5",
   "ronde.yml:output-aggregate": "8961fa64e0f240b133cae84df24f3126e7adbf5987d058faaf3f5fa8588e4765",
   "ronde.yml:registers-pr": "7e9eb12ab5f46aa08983136ae70d4094096e33aa5be15bd80ad1e753b1f502f9",
-  "wacht.yml:runtime": "b937d0db32ba2729cf3631db86df008c4318fc38e8239485aa0f5822e07e9010",
-  "wacht.yml:wet": "51080b508ce7213b35d0a92786f80096a40a40cabdaa50085ba6d89e40d9b515"
+  "wacht.yml:runtime": "60402cca1af9b824086d04e17659bb0b0a9dee3cf8475be51eac2ba8a58f171e",
+  "wacht.yml:wet": "b6fc2afe3dc732686bb7d95eb0af16d2b9a3886276d5467ad848651cfe4aaa45"
 };
 function uitzondering(naam, id, waarde) {
   return UITZONDERINGEN[naam + ':' + id] === createHash('sha256')

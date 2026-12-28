@@ -78,3 +78,27 @@ test('bestandskluis weigert onveilige rechten, symlinks en onversleutelde inhoud
  fs.symlinkSync(ander,bestand);assert.equal(kluis.lees(ref,scope),null);
  fs.chmodSync(map,0o755);assert.throws(()=>kluis.bewaar(scope,'SYNTHETISCH'));assert.equal(kluis.lees(ref,scope),null);
 });
+test('vergeten wist elke versie uit de kluis, en maakt een onderbroken wissing af',t=>{
+ const {map,kluis}=bestandKluis(t),w=wereld(kluis),dat=()=>fs.readdirSync(map).filter(f=>f.endsWith('.dat'));
+ w.care.careIntakeDeel('lid','a','EEN');w.care.careIntakeDeel('lid','a','TWEE');w.care.careIntakeDeel('ander','a','BLIJFT');
+ assert.equal(dat().length,3);
+ const i=w.db.data.careIntake[0];fs.unlinkSync(path.join(map,i.vaultEerder[0].ref+'.dat'));
+ kluis.stop(i.vaultRef,{key:'lid',aanbiederId:'a',intakeId:i.id,versie:i.versie});
+ w.care.careVergeet('lid');
+ assert.equal(dat().length,1);assert.deepEqual(w.db.data.careIntake.map(x=>x.key),['ander']);
+ const b=w.db.data.careIntake[0];
+ assert.throws(()=>kluis.wis({key:'vreemd',aanbiederId:'a',intakeId:b.id,versie:1},[{ref:b.vaultRef,versie:1}]));
+ assert.equal(dat().length,1,'andermans verwijzing wist niets');
+});
+test('intrekken is pas klaar als de opslag het bevestigt, en mag daarna opnieuw',async()=>{
+ let zeker=false;
+ const db={data:{careAanbieders:[{id:'a',naam:'Synthetische kliniek',soort:'kliniek',supplierCode:'A',behandelaars:[],behandelingen:[]}]}};
+ const care=require('../server/kern/care')({db,save(){},crypto,schoon:String,notify(){},zorgMee:()=>null,zorgVoor:()=>null,persoonseis:{},
+  stopVastleggen:async werk=>{const r=werk();return zeker||r.error?r:require('../server/lib/opslagfout').onzeker();}});
+ const id=care.careIntakeDeel('lid','a','SYNTHETISCH').intake.id,v=care.vastleggingDeel('lid','a').vastlegging.id;
+ for(const [stop,x,lijst] of [[care.careIntakeStop,id,()=>care.careOverzicht('lid').intakes],[care.vastleggingStop,v,()=>care.vastleggingenVan('lid').vastleggingen]]){
+  zeker=false;assert.equal((await stop('lid',x)).status,503);
+  assert.equal(lijst()[0].stopOnbevestigd,true,'het lid ziet dat het nog openstaat');
+  zeker=true;assert.equal((await stop('lid',x)).ok,true);assert.deepEqual(lijst(),[]);
+ }
+});

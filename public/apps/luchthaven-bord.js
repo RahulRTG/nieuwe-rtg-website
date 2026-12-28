@@ -53,8 +53,8 @@
         $('#vlLijst').innerHTML = r.vluchten.length ? r.vluchten.map(function (v) {
           var naar = v.geannuleerd ? null : (v.soort === 'vertrek' ? vertrekStap(v) : aankomstStap(v));
           var acties = (naar ? knop('→ ' + naar, 'data-stap="' + v.id + '" data-naar="' + naar + '"', true) : '') +
-            (!v.geannuleerd && ['vertrokken', 'afgerond'].indexOf(v.status) < 0 ? knop('Vertraging', 'data-ver="' + v.id + '"') +
-              knop('Gate', 'data-gate="' + v.id + '"') + knop('Annuleer', 'data-ann="' + v.id + '"') : '');
+            (!v.geannuleerd && ['vertrokken', 'afgerond'].indexOf(v.status) < 0 ? knop('Gate', 'data-gate="' + v.id + '"') +
+              (['geland', 'bagage-op-band'].indexOf(v.status) < 0 ? knop('Vertraging', 'data-ver="' + v.id + '"') + knop('Annuleer', 'data-ann="' + v.id + '"') : '') : '');
           return vluchtRegel(v, acties);
         }).join('') : R.leegRegel('Geen vluchten op het bord.');
         zetUit('vluchten', ['datum', 'nummer', 'soort', 'categorie', 'bestemming', 'tijd', 'gate', 'status'],

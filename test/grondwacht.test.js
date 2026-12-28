@@ -492,6 +492,20 @@ test('wetwacht: een wachtscherm of lege pagina is niet gemeten en wordt nooit ee
   assert.match(m.echt.afdruk, /^[0-9a-f]{32}$/);
 });
 
+test('wetwacht: het Publicatiebureau gaat over https en in drie letters, en alleen 200 telt', async () => {
+  const kop = o => ({ get: k => o[k] });
+  const gebeld = [];
+  const roep = async (adres, o) => {
+    gebeld.push([adres, o.headers['accept-language']]);
+    return gebeld.length === 1 ? { status: 303, headers: kop({ location: 'http://publications.europa.eu/resource/cellar/x' }) }
+      : { status: 200, headers: kop({}), text: async () => 'de wet' };
+  };
+  assert.equal(await wetwacht.standaardHaler('https://publications.europa.eu/resource/celex/1', roep), 'de wet');
+  assert.deepEqual(gebeld, [['https://publications.europa.eu/resource/celex/1', 'nld'], ['https://publications.europa.eu/resource/cellar/x', 'nld']]);
+  await assert.rejects(wetwacht.standaardHaler('https://voorbeeld.test/', async () => ({ status: 202, headers: kop({}) })), /HTTP 202/);
+  await assert.rejects(wetwacht.standaardHaler('https://voorbeeld.test/', async () => ({ status: 302, headers: kop({ location: 'http://voorbeeld.test/' }) })), /onversleuteld/);
+});
+
 test('wetwacht: het echte register laadt en elk raakt-doel bestaat', () => {
   const reg = wetwacht.leesRegister();
   assert.ok(reg.bronnen.length >= 4, 'AVG, AI-verordening, NIS2 en DORA horen er minstens in');

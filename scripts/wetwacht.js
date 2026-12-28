@@ -156,7 +156,7 @@ async function meet(bronnen, haal = standaardHaler) {
   const metingen = {};
   for (const bron of bronnen) {
     try {
-      const tekst = normaliseer(await haal(bron.bron));
+      const tekst = normaliseer(await haal(bron.ophaal || bron.bron));
       /* EEN LEGE PAGINA IS GEEN WET. Een uitgever kan een robot een wachtscherm
          of een lege pagina geven met een geslaagde statuscode. Zo'n scherm als
          nulpunt vastleggen zou elke latere wijziging onzichtbaar maken. */
@@ -169,11 +169,31 @@ async function meet(bronnen, haal = standaardHaler) {
   return metingen;
 }
 
-async function standaardHaler(url) {
-  const r = await extern(url, { headers: { 'user-agent': 'rtg-wetwacht', 'accept-language': 'nl' }, redirect: 'follow' });
-  // 202 is bij een uitgever "kom later terug" en draagt de tekst niet.
-  if (r.status !== 200) throw new Error('HTTP ' + r.status);
-  return r.text();
+/* EUR-LEX GEEFT EEN PROGRAMMA EEN WACHTSCHERM (HTTP 202, gemeten op 28 december
+   2026: alle vier de EU-bronnen). Het Publicatiebureau van de EU heeft voor
+   programma's een eigen adres, op hetzelfde CELEX-nummer. `bron` blijft de pagina
+   die een mens leest; `ophaal` is waar de wacht meet. De taal gaat daar in drie
+   letters. */
+async function standaardHaler(url, roep = extern) {
+  const eu = new URL(url).hostname === 'publications.europa.eu';
+  let adres = url;
+  for (let stap = 0; stap <= 5; stap++) {
+    const r = await roep(adres, { redirect: 'manual', headers: { 'user-agent': 'rtg-wetwacht',
+      'accept-language': eu ? 'nld' : 'nl', accept: 'application/xhtml+xml, text/html;q=0.9' } });
+    const naar = [301, 302, 303, 307, 308].includes(r.status) && r.headers.get('location');
+    if (naar) {
+      const doel = new URL(naar, adres);
+      // Het Publicatiebureau noemt zijn eigen adres nog met http; wij gaan er over https heen.
+      if (eu && doel.hostname === 'publications.europa.eu') doel.protocol = 'https:';
+      if (doel.protocol !== 'https:') throw new Error('stuurt door naar een onversleuteld adres');
+      adres = doel.href;
+      continue;
+    }
+    // Alleen 200 draagt de tekst: 202 is "kom later terug" en 300 een keuzelijst.
+    if (r.status !== 200) throw new Error('HTTP ' + r.status);
+    return r.text();
+  }
+  throw new Error('blijft doorsturen');
 }
 
 function leesRegister(pad = REGISTER) {
@@ -253,4 +273,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { normaliseer, zonderOpmaak, afdruk, vergelijk, meet, leesRegister, toon, slotcode };
+module.exports = { normaliseer, zonderOpmaak, afdruk, vergelijk, meet, leesRegister, toon, slotcode, standaardHaler };

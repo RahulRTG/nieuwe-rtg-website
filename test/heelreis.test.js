@@ -293,7 +293,7 @@ test('laat het lid de reis los terwijl hij nog wordt geboekt, dan stopt het boek
 test('ging de boeking niet door, dan geldt een terugbetaald kaartje ook na een herstart niet meer', async () => {
   const w = wereld({ pg: true, kaartjeleg: { nr: 3 } }); assert.equal((await boek(w)).status, 409);
   w.herstart(); assert.deepEqual([...w.kaarten.values()].map(k => (k.terugbetaald || {}).volledig), [true, true], 'het antwoord was een fout, en toch ligt dit vast'); assert.deepEqual(w.open(), LEEG);
-  assert.deepEqual(w.tel.duurzaam, ['mobKaartAankopen+mobKaartjes', 'mobKaartjes', 'mobKaartjes'], 'de gestaakte aankoop en de twee teruggaven vragen de opslag om bewijs dat het er staat');
+  assert.deepEqual(w.tel.duurzaam, ['mobKaartAankopen+mobKaartjes', 'mobKaartjes', 'mobKaartjes', 'mobKaartjes', 'mobKaartjes'], 'de gestaakte aankoop en van beide teruggaven eerst het bedrag en dan het merk vragen de opslag om bewijs dat het er staat');
 });
 
 test('een dag later: de ritten gaan mee, met hun kosten, en een kaartje blijft staan', async () => {
@@ -639,7 +639,8 @@ test('Reisrefundbron: ontbrekende, tegenstrijdige of afwijkende ontvangst blijft
   for (const ontvangst of ontvangsten) {
     const w = wereld({ ontvangst }); await boek(w);
     const r = w.db.data.mobHeleReizen[0], d = r.onderdelen.find(x => x.soort === 'kaartje'), k = w.kaarten.get(d.ref);
-    const voor = structuredClone(k);
+    /* alleen het bedrag dat terug moet ligt al vast; betaald heet het nog niet */
+    const voor = Object.assign(structuredClone(k), { heelTerug: k.prijs });
     const uit = await w.ctx.heelStap.laatLos(S, r, d);
     assert.equal(uit.status, 503); assert.ok(uit.error); assert.deepEqual(w.kaarten.get(k.id), voor);
     assert.equal(w.terugboekingen.size, 1, 'een onbruikbaar antwoord sluit een echte boeking niet uit');
@@ -673,7 +674,7 @@ test('Reisrefundbron: veranderde kaartgrond krijgt geen bevestiging en oude voll
   const breuk = {}, w = wereld(breuk); await boek(w);
   const r = w.db.data.mobHeleReizen[0], d = r.onderdelen.find(x => x.soort === 'kaartje'), k = w.kaarten.get(d.ref);
   const prijs = k.prijs;
-  breuk.ontvangst = uit => { k.prijs++; return uit; };
+  breuk.ontvangst = uit => { w.kaarten.get(d.ref).prijs++; return uit; };
   assert.equal((await w.ctx.heelStap.laatLos(S, r, d)).status, 503);
   assert.equal(w.kaarten.get(k.id).terugbetaald, undefined);
   const q = w.herladen(), saldo = q.open().saldo;

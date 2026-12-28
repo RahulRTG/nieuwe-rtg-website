@@ -31,7 +31,9 @@ on:
   workflow_dispatch:
     inputs:
       onderdeel:
-        description: 'Welke wacht (runtime, browser, wet, alles)'
+        description: 'Welke wacht'
+        type: choice
+        options: [alles, runtime, browser, wet]
         default: 'alles'
 
 permissions:
@@ -54,14 +56,14 @@ concurrency:
 
 jobs:
   voorbereiding:
-    if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "browser"]'), inputs.onderdeel || '')
     uses: ./.github/workflows/voorbereiding.yml
     with:
       candidate: ${{ github.sha }}
       label: wacht
   runtime:
     name: Grondwacht (Node-EOL, versie-eenheid, vlaggen)
-    if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "runtime"]'), inputs.onderdeel || '')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -108,7 +110,7 @@ jobs:
   browser:
     needs: voorbereiding
     name: Browsercanary schermen deel ${{ matrix.deel }} van 5
-    if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "browser"]'), inputs.onderdeel || '')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -148,7 +150,7 @@ jobs:
   a11y:
     needs: voorbereiding
     name: Browsercanary toegankelijkheid deel ${{ matrix.deel }} van 4
-    if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "browser"]'), inputs.onderdeel || '')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -205,7 +207,7 @@ jobs:
 
   wet:
     name: Wetwacht (meldt, oordeelt niet)
-    if: github.event.schedule == '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '41 7 1 * *' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["alles", "wet"]'), inputs.onderdeel))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

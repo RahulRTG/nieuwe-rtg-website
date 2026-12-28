@@ -18,7 +18,7 @@
       niets zonder een "ja", en niet langer dan nodig.
 
    Alleen voor leden (geen gasten). */
-module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak, demoAanbod = false, persoonseis, healthVault }) => {
+module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak, demoAanbod = false, persoonseis, healthVault, stopVastleggen }) => {
   const nu = () => new Date().toISOString();
   const vandaag = () => new Date().toISOString().slice(0, 10);
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -98,13 +98,24 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
   const { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, aanbiedersVanSupplier } = deelLeden;
   const { careAgenda, careAfronden, carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, boekBehandelingActie } = deelZaak;
 
+  /* INTREKKEN TELT PAS ALS DE OPSLAG HET BEVESTIGT. Een intrekking die met "ok"
+     terugkwam en na een herstart weg was, gaf de kliniek haar leesrecht terug.
+     De deling is hier meteen dicht; blijft de bevestiging uit, dan houdt zij het
+     merk waarmee dezelfde intrekking opnieuw mag. */
+  const bevestigd = (tak, stop) => !stopVastleggen ? stop : async (key, id) => {
+    const r = await stopVastleggen(() => stop(key, id));
+    if (!r || r.opslagUitkomst !== 'onzeker') return r;
+    const rij = C.bak(tak).find(x => x.id === String(id || '') && x.key === key);
+    if (rij) rij.stopOnbevestigd = true;
+    return { status: 503, opslagUitkomst: 'onzeker', error: 'De deling is hier geblokkeerd, maar de opslag van uw intrekking is nog niet bevestigd. Probeer opnieuw.' };
+  };
   const careVergeet = require('./care/vergeten')({ C, aanbiederVan, healthVault });
 
   return {
     careVergeet, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
-    careIntakeDeel, careIntakeStop, boekBehandelingActie,
+    careIntakeDeel, careIntakeStop: bevestigd('careIntake', careIntakeStop), boekBehandelingActie,
     careAgenda, careAfronden, aanbiedersVanSupplier,
     carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn,
-    aanbiederVan, ...deelVast, ...deelWacht
+    aanbiederVan, ...deelVast, vastleggingStop: bevestigd('careVastlegging', deelVast.vastleggingStop), ...deelWacht
   };
 };

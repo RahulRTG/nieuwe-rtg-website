@@ -83,6 +83,7 @@ module.exports = (ctx) => {
     if (!casusToegang(aanbiederVan(bk.aanbiederId), bk, actor))
       return { status: 403, error: 'Uw persoonlijke bevoegdheid voor deze afspraak is niet vastgesteld.' };
     if (bk.datum > vandaag()) return { status: 400, error: 'Die afspraak moet nog komen.' };
+    if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd.' };
     if (bk.status === 'nietVerschenen') return { status: 409, error: 'Die staat al genoteerd.' };
     bk.status = 'nietVerschenen';
     bk.nietVerschenenOp = nu();

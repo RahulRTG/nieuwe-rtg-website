@@ -82,7 +82,10 @@ module.exports = (ctx, { boek, annuleer }) => {
       const v = eigen(sess.key, w.kenmerk);
       if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
       if (w.keuze === 'terug') return trekIn(sess, v);
-      const al = lijst().find(x => x.vervangt && [v.id, v.vervangt].includes(x.vervangt) && x.id !== v.id && ACTIEF.includes(x.status) && x.aankomst === w.van && x.vertrek === w.tot);
+      /* Dezelfde vraag nog eens is dezelfde kamer voor hetzelfde bedrag, of een huis dat al
+         nee zei terwijl RTG verder vroeg. Koos het lid iets anders, dan is het een nieuwe. */
+      const zelfde = x => (x.vervangGeweigerd || []).includes(w.keuze) || (x.supplierCode + ':' + x.roomId === w.keuze && cent(x.totaal) === Number(w.totaal));
+      const al = lijst().find(x => x.vervangt && [v.id, v.vervangt].includes(x.vervangt) && x.id !== v.id && ACTIEF.includes(x.status) && x.aankomst === w.van && x.vertrek === w.tot && zelfde(x));
       if (al) return { ok: true, herhaald: true, titel: naam(al), id: al.id };
       const oud = basis(v), oudere = aanvragen(oud.id);
       if (!lopend(oud)) return { status: 409, error: 'Dit verblijf is al ' + oud.status + '.' };
@@ -125,5 +128,11 @@ module.exports = (ctx, { boek, annuleer }) => {
     }
     meld('We vonden geen andere kamer binnen uw prijs. Uw oude boeking bij ' + oud.supplierName + (er ? ' staat er nog; pas die zelf aan.' : ' ging ook niet door.'));
   }
-  return { verblijfHerstel, verblijfVrij: (code, roomId, van, tot) => vrij(code, roomId, van, tot), naBesluit };
+  /* Het lid staat aan de balie van zijn oude kamer: dan is dat de kamer. Wat RTG er
+     nog voor in de plaats vroeg, vervalt; anders zegt een ander huis later alsnog ja. */
+  function naIncheck(v) {
+    const weg = aanvragen(v.id).filter(x => !annuleer(v.customerKey, x.id).error);
+    if (weg.length) notify(v.customerKey, { icon: 'hotel', title: 'Uw reis', body: 'U bent ingecheckt bij ' + v.supplierName + '. Uw aanvraag voor ' + weg.map(naam).join(' en ') + ' is daarmee vervallen.', scope: 'orders' });
+  }
+  return { verblijfHerstel, verblijfVrij: (code, roomId, van, tot) => vrij(code, roomId, van, tot), naBesluit, naIncheck };
 };

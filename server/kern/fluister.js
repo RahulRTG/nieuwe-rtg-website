@@ -34,7 +34,7 @@
    object (het 24-uursblok) wordt eerst een voorstel dat u bevestigt met
    "ja" (of afblaast met "nee"). Een tafelreservering blijft direct:
    gratis en altijd annuleerbaar. */
-module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties, verblijfBoek, retailLegApart, retailKlantProfiel, gegevensStart, gegevensZeg }) => {
+module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, zorgMee, pay, acties, verblijfBoek, retailLegApart, retailKlantProfiel, gegevensStart, gegevensZeg }) => {
   /* De acties-registry: vermogens die pas na deze module op de kern komen
      (bestellen, tickets, ritten worden in routes/member.js geregistreerd,
      want daar wonen die regels). Het contract: elke actie is een functie
@@ -57,6 +57,8 @@ module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, n
     if (!Array.isArray(p.gesprek)) p.gesprek = [];
     return p;
   };
+
+  const { fluisterFocus, wisFocus, topFocus } = require('./fluister/focus')({ van, save, schoon });
 
   function fluisterOnthoud(key, tekstIn) {
     // alleen een echte tekst kan een weetje worden; een array/object laat
@@ -93,7 +95,7 @@ module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, n
     const p = van(key);
     if (wat === 'alles') {
       p.weetjes = [];
-      p.focus = {};
+      wisFocus(p);
       p.wacht = null;
       p.wachtGeg = null;
       p.concepten = [];
@@ -109,21 +111,6 @@ module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, n
     save();
     return { ok: true, weetjes: p.weetjes, wisOntvangst: p.wisOntvangst };
   }
-  // de inklap-laag stuurt door wat je het meest gebruikt; alleen tellers, nooit inhoud
-  function fluisterFocus(key, scoresIn) {
-    const p = van(key);
-    const scores = scoresIn && typeof scoresIn === 'object' ? scoresIn : {};
-    for (const [naam, n] of Object.entries(scores).slice(0, 40)) {
-      const k = schoon(naam, 40);
-      // alleen een echt getal telt; een array/object als waarde negeren we
-      // (Number() op een diep geneste array laat anders de stack overlopen)
-      if (k && (typeof n === 'number' || typeof n === 'string') && Number.isFinite(Number(n)))
-        p.focus[k] = Math.min(100000, Math.max(0, Math.round(Number(n))));
-    }
-    save();
-    return { ok: true };
-  }
-  const topFocus = (p, n) => Object.entries(p.focus).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
 
   const { MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, datumInZin } = require('./fluister/datumtaal');
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -164,7 +151,7 @@ module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, n
   };
   const { voerUit, fluisterZeg } = require('./fluister/acties')({
     db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
-    assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van, kijk,
+    assetGebruik, zorgVoor, zorgMee, pay, acties, nu, wieBen, lijsten, van, kijk,
     fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, sparHouding: sparren.sparHouding, sparParkeer: sparren.parkeer,
     gegevensStart, gegevensZeg });

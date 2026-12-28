@@ -22,7 +22,7 @@ module.exports = ({ db, bewerkCollectie, crypto,
     return bewerkCollectie('luchthaven', pasToe);
   }
 
-  const actiefVlucht = v => v && !['vertrokken', 'afgerond', 'geannuleerd'].includes(v.status);
+  const actiefVlucht = v => v && !R.GESLOTEN.includes(v.status);
   function vluchtReden(v) {
     if (!v) return 'vlucht-ontbreekt';
     if (v.status === 'geannuleerd') return 'vlucht-geannuleerd';

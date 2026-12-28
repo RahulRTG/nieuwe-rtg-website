@@ -86,3 +86,18 @@ test('wissen tijdens eerste modelbeurt werkt ook via de echte opslagproxy', asyn
   assert.equal((await lopend).status, 409);
   assert.deepEqual(x.db.data.fluister['user-17'].gesprek, []);
 });
+test('gewist terwijl een handeling liep: het gebeurde wordt gezegd en niet bewaard, een voorstel vervalt', () => {
+  const p = { gesprek: [], wacht: { soort: 'tik' } }; let weg = null, n = 0;
+  const b = require('../server/kern/fluister/gesprek-bewaren')({ p, q: 'SYNTHETISCH', geheugen: () => weg, save() { n++; }, nu: () => 'nu' });
+  b.klaar('een', true); b.klaarStil('twee', true); assert.equal(p.gesprek.length, 2); assert.equal(n, 2);
+  assert.doesNotMatch(JSON.stringify(p.gesprek[1]), /SYNTHETISCH/);
+  p.gesprek = []; weg = { status: 409, error: 'gewijzigd' };
+  assert.deepEqual([b.klaar('gedaan', true).antwoord, b.klaar('gedaan', true).geleerd, b.klaarStil('stil', true).geleerd], ['gedaan', true, true]);
+  assert.equal(b.klaar('zeg ja', false, true).status, 409);
+  assert.deepEqual(p, { gesprek: [], wacht: null, wachtGeg: null });
+});
+test('Rahul geeft het zorgprofiel mee bij een tafel, met de reden erbij', () => {
+  const bron = require('node:fs').readFileSync(require.resolve('../server/kern/fluister'), 'utf8');
+  const door = bron.slice(bron.indexOf("require('./fluister/acties')("));
+  assert.match(door.slice(0, 400), /\bzorgMee\b/, 'anders gaat een allergie bij een gesproken reservering stil verloren');
+});

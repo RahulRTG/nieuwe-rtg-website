@@ -47,5 +47,15 @@ module.exports = ({ crypto, id, schoon, pay, opslag, bewerkCollectie }) => {
     if (!(k.terugbetaald && k.terugbetaald.volledig)) k.terugbetaald = terug;
     return true;
   }, { duurzaam: true });
-  return { aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug };
+  /* WAT ER NOG TERUG MOET, LIGT VAST VOOR ER GELD BEWEEGT. Kwam er tussen de boeking en
+     het merk hierboven een storing, dan telde een herhaling een ander bedrag onder
+     dezelfde sleutel: dan bleef de reis steken, of kreeg het lid meer dan de prijs. Een
+     storing slaat dit kaartje vanaf hier over (./storing). */
+  const kaartClaim = (nr, klopt, prijs) => bewerkCollectie({ mobKaartjes: 'lijst' }, data => {
+    const k = data.mobKaartjes.find(x => x.id === nr);
+    if (!k || !klopt(k)) return null;
+    if (!Number.isSafeInteger(k.heelTerug)) k.heelTerug = prijs - ((k.terugbetaald && k.terugbetaald.centen) || 0);
+    return { centen: k.heelTerug };
+  }, { duurzaam: true });
+  return { kaartClaim, aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug };
 };

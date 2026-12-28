@@ -616,3 +616,13 @@ test('viel het antwoord weg, dan telt nog eens dezelfde tik niet dubbel, en krij
   /* komt de herhaling pas als de vlucht al weg is, dan is het nog steeds dezelfde tik; een nieuwe kan dan niet meer */
   w.goed(await L.vluchtVertraag('t', a, 15, 'mist', 'tik-4')); w.status(a, 'vertrokken'); assert.deepEqual([w.goed(await L.vluchtVertraag('t', a, 15, 'mist', 'tik-4')).herhaald, (await L.vluchtVertraag('t', a, 15, 'mist', 'tik-5')).status], [true, 409]);
 });
+
+test('een vlucht die geland is kan niet meer uitvallen of vertragen, en zijn gate is nog bezet', async () => {
+  const w = wereld(), a = await w.weg('A1', 'Parijs', '10:00', 90, EEN), t = await w.thuis('T1', 'Parijs', '16:00', 90, EEN, '2027-03-12');
+  w.goed(await w.maak(a, 20000, { terug: t })); w.status(a, 'vertrokken'); klok('2027-03-12T15:10:00Z');
+  for (const s of ['geland', 'bagage-op-band']) {
+    w.goed(await w.lucht.vluchtStatus('t', t, s));
+    assert.deepEqual([(await w.lucht.vluchtStatus('t', t, 'geannuleerd')).status, (await w.lucht.vluchtVertraag('t', t, 30, 'mist')).status], [409, 409], s);
+  }
+  assert.equal(w.db.data.luchthaven.vluchten.find(v => v.id === t).status, 'bagage-op-band');
+});

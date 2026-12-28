@@ -11,10 +11,11 @@
 'use strict';
 
 const V = require('./verbinding');
+const { GESLOTEN } = require('./order-regels');
 const { vertrek } = require('./reisinfo');
 const ONTHOUD = 20;   // zoveel tikken per vlucht; een herhaling komt binnen een paar seconden
 
-module.exports = ({ boardingPass, actief, schoon, nu, publiek, vind, meld }) => ({
+module.exports = ({ boardingPass, schoon, nu, publiek, vind, meld }) => ({
   async vluchtVertraag(actor, vid, minuten, reden, idem) {
     const m = Math.round(Number(minuten) || 0), sleutel = schoon(idem, 80);
     const uit = await boardingPass.metLuchthaven(l => {
@@ -22,7 +23,7 @@ module.exports = ({ boardingPass, actief, schoon, nu, publiek, vind, meld }) => 
       if (!v) return { status: 404, error: 'Vlucht niet gevonden.' };
       const eerder = sleutel && (v.vertraagIdem || []).find(x => x.idem === sleutel);
       if (eerder) return eerder.minuten === m ? { ok: true, id: v.id, herhaald: true } : { status: 409, error: 'Deze herhaalsleutel hoort bij een andere vertraging.' };
-      if (!actief(v)) return { status: 409, error: 'Deze vlucht is al ' + v.status + '.' };
+      if (GESLOTEN.includes(v.status)) return { status: 409, error: 'Deze vlucht is al ' + v.status + '.' };
       /* Een aankomst die al vliegt landt later of eerder, maar vertrekt niet opnieuw. Van
          een aansluiting elders weten we dat niet: die kan nog aan de gate staan. */
       const was = v.vertraging || { minuten: 0 }, vliegt = v.soort === 'aankomst' && V.weg(V.stuk(v));

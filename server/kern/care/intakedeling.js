@@ -1,8 +1,8 @@
 /* De uitdrukkelijke medische intake-deling: bijwerken en intrekken.
-   Krijgt alleen de intakecollectie en noodzakelijke functies; geen boekingen,
-   betaalbediening of volledige Care-context. De veldkluis blijft eigenaar
+   Krijgt de intakecollectie, de verwijzing op eigen boekingen en noodzakelijke
+   functies; geen betaalbediening of volledige Care-context. De veldkluis blijft eigenaar
    van versleuteling en de bestaande ledenlaag behoudt haar publieke contract. */
-module.exports = ({ intakes, save, crypto, schoon, notify, nu, INTAKE_DAGEN,
+module.exports = ({ intakes, boekingen, vandaag, save, crypto, schoon, notify, nu, INTAKE_DAGEN,
   lijsten, aanbiederVan, intakeActief, kluisje, healthVault }) => {
   function careIntakeDeel(key, aanbiederIdIn, medischIn) {
     lijsten();
@@ -30,12 +30,23 @@ module.exports = ({ intakes, save, crypto, schoon, notify, nu, INTAKE_DAGEN,
       i = { id, key, aanbiederId: a.id, aanbiederNaam: a.naam, status: 'actief', at: nu() };
       intakes().push(i);
     }
+    // de vorige versie blijft vindbaar, zodat vergeten haar ook kan wissen
+    if (vaultRef && i.vaultRef) i.vaultEerder = [...(i.vaultEerder || []), { ref: i.vaultRef, versie: i.versie || 1 }];
     i.versie = volgendeVersie;
     if (vaultRef) { i.vaultRef = vaultRef; delete i.medisch; }
     else i.medisch = dicht;
     i.vervaltOp = new Date(Date.now() + INTAKE_DAGEN * 86400000).toISOString().slice(0, 10);
+    /* Stond er al een afspraak bij deze aanbieder zonder intake, dan hoort deze erbij:
+       het lid deelt juist daarvoor, en Rahul raadt aan het na het boeken te doen.
+       Een afspraak die al een intake draagt, schuift NIET mee naar een nieuwe versie
+       (docs/care.md: een oude revisie is niet geldig). Dat hoort het lid dan wel. */
+    const komend = boekingen().filter(b => b.key === key && b.aanbiederId === a.id && b.datum >= vandaag() &&
+      !['geannuleerd', 'afgerond', 'nietVerschenen'].includes(b.status));
+    for (const b of komend) if (!b.intakeId) { b.intakeId = i.id; b.intakeVersie = i.versie; }
+    const oudeVersie = komend.filter(b => b.intakeId !== i.id || b.intakeVersie !== i.versie).map(b => b.datum).sort();
     save();
-    notify(key, { icon: 'zorg', title: 'Intake gedeeld met ' + a.naam, body: 'Uw medische context is beschikbaar voor ' + a.naam + ' tot ' + i.vervaltOp + '. U kunt dit altijd stoppen.', scope: 'care' });
+    notify(key, { icon: 'zorg', title: 'Intake gedeeld met ' + a.naam, body: 'Uw medische context is beschikbaar voor ' + a.naam + ' tot ' + i.vervaltOp + '. U kunt dit altijd stoppen.' +
+      (oudeVersie.length ? ' Let op: bij uw afspraak van ' + oudeVersie.join(' en ') + ' hoort nog de vorige versie; die is niet meer te openen. Vertel de behandelaar dan zelf wat er veranderd is.' : ''), scope: 'care' });
     return { ok: true, intake: { id: i.id, aanbiederNaam: a.naam, vervaltOp: i.vervaltOp } };
   }
   function careIntakeStop(key, idIn) {

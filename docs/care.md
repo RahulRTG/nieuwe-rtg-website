@@ -170,6 +170,14 @@ het openen. Persoonlijke bevoegdheid blijft daarvoor in de agendalaag vereist.
 Legacy platte intake-inhoud wordt via deze bron niet gepubliceerd. Bestaande
 boekingskopieën blijven behouden voor een afzonderlijk beoordeelde migratie,
 maar zijn geen raadpleegbron meer. Na bijwerken is een oude revisie niet geldig.
+Een komende afspraak zonder intake krijgt een later gedeelde intake er wel bij.
+Draagt zij al een oudere revisie, dan schuift zij niet mee; het lid krijgt te
+lezen dat het de wijziging zelf moet vertellen. Of een nieuwe revisie wel mee
+hoort te gaan, is een klinisch besluit dat nog openstaat.
+
+Intrekken antwoordt pas met "gestopt" als de opslag dat bevestigt. Blijft de
+bevestiging uit, dan is de deling hier dicht en blijft zij zichtbaar als "nog
+niet bevestigd", zodat het lid haar opnieuw kan intrekken.
 
 Dit verkleint duplicatie binnen de bestaande Care-opslag. Het realiseert geen
 fysiek gescheiden Health Vault, onafhankelijk sleutelbeheer of beheerdersisolatie.

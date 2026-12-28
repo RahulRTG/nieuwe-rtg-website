@@ -4,7 +4,7 @@
    Verbatim afgesplitst uit acties.js; voerUit komt via de context binnen. */
 const { isAiVrij } = require('../../lib/ai-vrij');
 const wisopdracht = require('./wisopdracht');
-const { GENERATIE, voorModel, bewaak } = require('./gesprekscontext');
+const { voorModel, bewaak } = require('./gesprekscontext');
 
 module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
@@ -24,29 +24,7 @@ module.exports = (ctx) => {
     if (teSnel(key)) return { status: 429, error: 'Even op adem komen: te veel berichten achter elkaar. Probeer het over een minuutje weer.' };
     const p = van(key);
     const geheugen = bewaak(p, key, kijk);
-    // het antwoord gaat ook het gespreksgeheugen in (laatste 5 beurten);
-    // voorstel=true betekent: er staat iets klaar dat op "ja" wacht
-    const klaar = (antwoord, gedaan, voorstel) => {
-      p.gesprek.push({ u: q, a: String(antwoord).slice(0, 400), at: nu(), contextGeneratie: GENERATIE });
-      p.gesprek = p.gesprek.slice(-5);
-      save();
-      return { ok: true, antwoord, gedaan: !!gedaan, voorstel: !!voorstel, pakte: true };
-    };
-    /* Sommige antwoorden mogen NIET in dit geheugen. Wat een lid intypt als
-       antwoord op een vraag van Rahul is precies het soort gegeven dat in de
-       kluis hoort -- een telefoonnummer, een adres -- en dit geheugen gaat bij
-       de volgende beurt mee als context naar het model. Dan zou de omweg om de
-       codenamen heen in het gesprek zelf zitten.
-
-       klaarStil bewaart daarom Rahuls vraag wel en het antwoord van het lid
-       niet: er komt een merkteken voor in de plaats. Het gesprek blijft
-       leesbaar, de waarde blijft waar hij hoort. */
-    const klaarStil = (antwoord, gedaan) => {
-      p.gesprek.push({ u: '[antwoord op een vraag van Rahul, niet bewaard]', a: String(antwoord).slice(0, 400), at: nu(), contextGeneratie: GENERATIE });
-      p.gesprek = p.gesprek.slice(-5);
-      save();
-      return { ok: true, antwoord, gedaan: !!gedaan, pakte: true };
-    };
+    const { klaar, klaarStil } = require('./gesprek-bewaren')({ p, q, geheugen, save, nu });
     if (/^onthoud\b/i.test(q)) {
       const r = fluisterOnthoud(key, q);
       if (r.error) return r;
@@ -60,9 +38,10 @@ module.exports = (ctx) => {
       const top = topFocus(p, 3);
       if (top.length) regels.push('En ik zie dat u het meest werkt met: ' + top.join(', ') + '.');
       if (!regels.length) regels.push('Nog niets. Vertel me iets met "onthoud dat..." of gebruik de app; ik leer vanzelf wat u belangrijk vindt.');
-      if (p.gesprek.length) regels.push('Verder onthoud ik alleen de laatste ' + p.gesprek.length + ' beurt(en) van ons gesprek.');
+      if (p.gesprek.length) regels.push('Verder onthoud ik alleen de laatste ' + p.gesprek.length + ' beurt(en) van ons gesprek om op door te gaan.');
       if (p.gesprek.length) regels.push('Van deze beurten gaan er ' + voorModel(p.gesprek).length / 2 + ' mee naar het model; oudere of onvolledige beurten blijven daarbuiten.');
-      regels.push('Wissen kan per weetje of alles; daarbij vervalt ook ons korte gesprek.');
+      if (sess && sess.account && sess.account.tier === 'rtg') regels.push('Onze beurten staan ook in uw chat in de app.');
+      regels.push('Wissen kan per weetje of alles; daarbij vervalt ook ons korte gesprek, en onze beurten in de chat.');
       return { ok: true, antwoord: regels.join(' '), pakte: true };
     }
     // "wat kun je": een eerlijk overzicht van alles wat hij kan

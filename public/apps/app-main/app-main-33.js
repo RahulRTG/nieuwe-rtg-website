@@ -32,20 +32,22 @@
   /* ---------- het brein van Rahul: geheugen en seintjes ----------
      Het gesprek zelf loopt via de gewone Rahul-chat op de AI-tab; deze
      kaart toont rustig wat hij weet (wisbaar) en wat hij zelf ziet. */
-  let fluisterSyncAt = 0;
+  let fluisterSyncAt = 0, fluisterBeurt = 0;
   async function renderFluister(){
     const el = $('#fluisterWrap'); if (!el) return;
     if (!fluisterWisHerstel) fluisterWisHerstel = maakFluisterWisHerstel(API);
+    // twee keer tegelijk opgevraagd: alleen de laatste mag het scherm vullen
+    const beurt = ++fluisterBeurt, oud = () => beurt !== fluisterBeurt;
     const herstel = fluisterWisHerstel, eigenaar = herstel.binding();
     if (!API.live){ herstel.reset(); el.innerHTML = ''; return; }
     // de inklap-laag deelt (alleen) de gebruikstellers, zodat Rahul leert
     if (window.FocusUI && Date.now() - fluisterSyncAt > 60000){
       fluisterSyncAt = Date.now();
-      API.call('/api/fluister/focus', { scores: FocusUI.scores() }).catch(() => {});
+      API.call('/api/fluister/focus', { scores: FocusUI.scores(), versie: FocusUI.versie() }).then(FocusUI.verwerk).catch(() => {});
     }
     let prof;
     try { prof = await API.call('/api/fluister/profiel'); } catch(e){
-      if (herstel.actueel(eigenaar)) { el.innerHTML = fluisterHerstelHtml(herstel.stand()); bindFluisterHerstel(el, herstel, eigenaar); }
+      if (!oud() && herstel.actueel(eigenaar)) { el.innerHTML = fluisterHerstelHtml(herstel.stand()); bindFluisterHerstel(el, herstel, eigenaar); }
       return;
     }
     // de voorspeller: RTG leert uw ritme en zet de beste verwachting klaar
@@ -59,7 +61,7 @@
     // op terug te komen
     let sparLijst = [];
     try { sparLijst = ((await API.call('/api/spar/lijst', {})).spar) || []; } catch(e){}
-    if (!herstel.actueel(eigenaar)) return;
+    if (oud() || !herstel.actueel(eigenaar)) return;
     el.innerHTML =
       fluisterHerstelHtml(herstel.stand()) +
       (v
@@ -81,7 +83,7 @@
           '</div>'
         : '') +
       '<div class="live-start s-j0vkha">' +
-        '<div class="lh">' + T('fl.h','Wat Rahul weet en ziet') + '</div>' +
+        '<div class="lh" tabindex="-1" data-flkop>' + T('fl.h','Wat Rahul weet en ziet') + '</div>' +
         '<div class="ld">' + T('fl.d','Hij onthoudt wat u vertelt ("onthoud dat..."), leert van wat u gebruikt en regelt alles in de chat hieronder: zoeken, reserveren, bestellen en afrekenen, uw 24 uur, een Tik of betaalverzoek. Vraag "wat kun je" voor het hele overzicht; geld gaat nooit zonder uw "ja" de deur uit.') + '</div>' +
         ((prof.seintjes || []).length
           ? '<div class="s-b47pda">' +
@@ -100,7 +102,7 @@
     el.querySelectorAll('.js-flweg').forEach(b => b.addEventListener('click', async () => {
       if (!herstel.actueel(eigenaar) || herstel.stand().wacht || b.disabled) return;
       b.disabled = true;
-      try { await API.call('/api/fluister/vergeet', { wat: Number(b.dataset.i), wisVersie: prof.wisVersie }); if (herstel.actueel(eigenaar)) renderFluister(); }
+      try { await API.call('/api/fluister/vergeet', { wat: Number(b.dataset.i), wisVersie: prof.wisVersie }); if (herstel.actueel(eigenaar)) await naarFluisterKop(); }
       catch(e){ if (herstel.actueel(eigenaar)) { if (herstel.vang(e, eigenaar)) await verversFluisterHerstel(herstel, eigenaar); else toast(e.message); } }
       finally { b.disabled = false; }
     }));

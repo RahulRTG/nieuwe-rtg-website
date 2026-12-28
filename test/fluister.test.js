@@ -286,7 +286,12 @@ test('hij onthoudt het gesprek (kort) en wist het net zo makkelijk', async () =>
 });
 
 test('hij leert van je schermgebruik: alleen tellers, en hij benoemt de top', async () => {
-  assert.equal((await api('fluister/focus', { scores: { Tafelplanning: 14, Betalen: 3, Kamers: 8 } }, lid)).status, 200);
+  const scores = { Tafelplanning: 14, Betalen: 3, Kamers: 8 };
+  /* hierboven is alles gewist: de oude totalen van een toestel komen niet terug */
+  const oud = (await api('fluister/focus', { scores }, lid)).body;
+  assert.equal(oud.wis, true, 'het toestel hoort dat zijn eigen tellers weg moeten');
+  assert.deepEqual((await api('fluister/profiel', {}, lid)).body.top, []);
+  assert.deepEqual((await api('fluister/focus', { scores, versie: oud.versie }, lid)).body, { ok: true });
   const prof = (await api('fluister/profiel', {}, lid)).body;
   assert.equal(prof.top[0], 'Tafelplanning', 'de meest gebruikte kaart staat bovenaan');
   const wat = (await api('fluister', { q: 'wat weet je over mij?' }, lid)).body;

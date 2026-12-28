@@ -83,7 +83,8 @@ module.exports = ({ db, save, findSupplier, notify, vandaag }, { reserveer, annu
       const r = eigen(sess.key, w.kenmerk);
       if (!r) return { status: 404, error: 'Reservering niet gevonden.' };
       if (w.keuze === 'terug') return trekIn(sess, r);
-      const al = alle().find(x => x.vervangt && [r.id, r.vervangt].includes(x.vervangt) && x.id !== r.id && staat(x) && x.datum === w.van);
+      const al = alle().find(x => x.vervangt && [r.id, r.vervangt].includes(x.vervangt) && x.id !== r.id && staat(x) && x.datum === w.van &&
+        (x.supplierCode === w.keuze || (x.vervangGeweigerd || []).includes(w.keuze)));   // koos het lid een ander adres, dan is het een nieuwe vraag
       if (al) return { ok: true, herhaald: true, titel: titel(al), id: al.id };
       const oud = basis(r), oudere = aanvragen(oud.id);
       if (!staat(oud)) return { status: 409, error: tegenvoorstelVerlopen(oud) ? 'Het voorstel van de zaak is verlopen.' : 'Deze reservering is al ' + oud.status + '.' };

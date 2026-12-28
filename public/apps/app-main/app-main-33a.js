@@ -51,6 +51,11 @@
       '<button type="button" class="chip js-wissluit"' + (s.bezig ? ' disabled' : '') + '>' + T('fl.herstel.sluit','Melding sluiten') + '</button></div>';
   }
 
+  // de knop waar de focus op stond is weg: niet terug naar het begin van de pagina
+  async function naarFluisterKop(){
+    await renderFluister();
+    const k = $('#fluisterWrap [data-flkop]'); if (k) k.focus();
+  }
   async function verversFluisterHerstel(herstel, eigenaar){
     await renderFluister();
     if (herstel.actueel(eigenaar)) { const s = $('#fluisterWrap [data-wisstatus]'); if (s) s.focus(); }
@@ -63,6 +68,6 @@
     }));
     el.querySelectorAll('.js-wissluit').forEach(b => b.addEventListener('click', () => {
       if (!herstel.actueel(eigenaar) || herstel.stand().bezig) return;
-      herstel.sluit(); renderFluister();
+      herstel.sluit(); naarFluisterKop();
     }));
   }

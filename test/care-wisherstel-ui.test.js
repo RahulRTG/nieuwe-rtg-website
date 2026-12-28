@@ -95,3 +95,31 @@ test('voltooide melding wordt bij sessiewisseling verwijderd', async () => {
   const f = fixture(); start(f); await f.herstel.bevestig(); f.wissel();
   assert.equal(f.html(), '');
 });
+
+const deel = (bestand, a, b) => { const s = fs.readFileSync(path.join(__dirname, '../public/apps/app-main', bestand), 'utf8'), i = s.indexOf(a); assert.ok(i >= 0); return s.slice(i, s.indexOf(b, i)); };
+test('twee keer opgevraagd: een laat antwoord zet het gewiste niet terug', async () => {
+  let weet = [{ tekst: 'SYNTHETISCH-GEHEIM' }], traag = true; const wacht = [];
+  const el = { innerHTML: '', querySelectorAll: () => [] };
+  const API = { live: true, token: 't', sessieVersie: () => 0, async call(u) {
+    if (u === '/api/fluister/profiel') return { weetjes: weet.slice(), wisVersie: 'v', top: [], seintjes: [] };
+    if (u === '/api/voorspel' && traag) { traag = false; await new Promise(r => wacht.push(r)); }
+    return {}; } };
+  const ctx = vm.createContext({ $: s => s === '#fluisterWrap' ? el : null, window: {}, T: (k, v) => v, esc: v => v, sparBlokHtml: () => '', bindSparBlok() {}, toast() {}, API, Date });
+  vm.runInContext(bron, ctx);
+  vm.runInContext(deel('app-main-33.js', 'let fluisterSyncAt', '/* ---------- de zorgvolle keten'), ctx);
+  const oud = ctx.renderFluister(); while (!wacht.length) await new Promise(setImmediate);
+  weet = []; await ctx.renderFluister(); assert.doesNotMatch(el.innerHTML, /SYNTHETISCH-GEHEIM/);
+  wacht[0](); await oud; assert.doesNotMatch(el.innerHTML, /SYNTHETISCH-GEHEIM/);
+});
+test('een wissing die niet bevestigd is gaat niet als vraag naar een ander gesprek', async () => {
+  for (const [status, door] of [[503, false], [409, false], [429, false], [undefined, true]]) {
+    const gestuurd = [], bubbels = []; let ververst = 0;
+    const API = { live: true, token: 't', sessieVersie: () => 0, async call() { throw Object.assign(Error('NIET-BEVESTIGD'), fout(), { status }); } };
+    const ctx = vm.createContext({ user: { account: true, tier: 'rtg' }, rtgDirect: false, API, $: () => null, T: (k, v) => v, esc: v => v,
+      chatSend: q => gestuurd.push(q), bubble: (...a) => bubbels.push(a), window: {}, localStorage: {}, renderFluister: async () => { ververst++; } });
+    vm.runInContext(bron, ctx);
+    vm.runInContext(deel('app-main-50.js', 'async function ask(qIn)', '/* ---------- doorlopend gesprek'), ctx);
+    await ctx.ask('vergeet alles');
+    assert.deepEqual([gestuurd.length, bubbels.length, ververst], door ? [1, 0, 0] : [0, 2, status === 503 ? 1 : 0], String(status));
+  }
+});

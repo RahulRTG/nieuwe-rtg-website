@@ -22,6 +22,10 @@ module.exports = (ctx) => {
     if (!v) return { status: 404, error: 'Verblijf niet gevonden.' };
     if (v.status !== 'aangevraagd') return { status: 409, error: 'Dit verblijf is al ' + v.status + '.' };
     if (actie === 'bevestig') {
+      /* Slaapt de gast al in de kamer waar deze voor in de plaats zou komen, dan had
+         hij met een ja twee kamers en twee rekeningen. */
+      const oud = v.vervangt && lijst().find(x => x.id === v.vervangt);
+      if (oud && oud.status === 'ingecheckt') return { status: 409, error: 'Deze gast is al ingecheckt in ' + oud.roomName + ' (' + oud.supplierName + '). Wijs deze aanvraag af.' };
       const bezet = overlapt(supplier.code, v.roomId, v.aankomst, v.vertrek, v.vervangt || v.id);
       if (bezet) return { status: 409, error: v.roomName + ' is inmiddels bezet in die periode.' };
       v.status = 'bevestigd';
@@ -58,6 +62,7 @@ module.exports = (ctx) => {
       room: v.roomName, items: null, total: v.totaal, method: 'kamer', betaler: null,
       at: nu()
     };
+    ctx.naIncheck(v);
     const kas = db.data.posSales[supplier.code] = (db.data.posSales[supplier.code] || []);
     kas.unshift(sale);
     db.data.posSales[supplier.code] = kas.slice(0, 300);

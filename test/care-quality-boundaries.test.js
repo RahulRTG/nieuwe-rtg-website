@@ -193,3 +193,25 @@ test('betaalantwoord geeft ook uit legacyboekingen geen medische inhoud door',as
   assert.equal(r.boeking.intakeId,undefined);assert.equal(r.boeking.intakeVersie,undefined);
   assert.equal(rij.zorg.medisch,'LEGACY-PROFIEL','projectie vernietigt geen historische bron');
 });
+
+test('een geannuleerde afspraak wordt niet betaald, afgerond of weer geboekt', async()=>{
+  const w=wereld(),bk=w.boek();
+  assert.equal((await w.ctx.careAnnuleer(w.sess.key,bk.ref)).ok,true);
+  assert.equal((await w.ctx.careBetaal(w.sess,bk.ref)).status,409);
+  assert.equal(w.payments.length,0,'er is niets afgeschreven');
+  assert.equal(w.zaak.careAfronden('S1',bk.ref,null,{lid:7}).status,409);
+  assert.equal(w.rows.careBoekingen[0].status,'geannuleerd');
+});
+test('geannuleerd terwijl de betaling liep: het slot gaat niet terug naar deze afspraak', async()=>{
+  let w;w=wereld({betaalZaak:async o=>{w.rows.careBoekingen[0].status='geannuleerd';return {ok:true,betaaldCenten:o.centen};}});
+  const bk=w.boek();await w.ctx.careBetaal(w.sess,bk.ref);
+  assert.equal(w.rows.careBoekingen[0].status,'geannuleerd');
+  assert.equal(w.rows.careBoekingen[0].paid,true,'wat betaald is blijft zichtbaar');
+});
+test('een intake van na het boeken hoort bij die afspraak; een nieuwe versie schuift niet mee en dat staat erbij', async()=>{
+  const w=wereld(),bk=w.boek();await w.ctx.careBetaal(w.sess,bk.ref);
+  assert.ok(!w.lees());w.deel('EERST');assert.equal(w.lees(),'EERST');
+  assert.doesNotMatch(w.notes.at(-1).note.body,/vorige versie/);
+  w.deel('DAARNA');assert.ok(!w.lees());
+  assert.match(w.notes.at(-1).note.body,/2090-01-01 hoort nog de vorige versie/);
+});

@@ -50,6 +50,7 @@ module.exports = (ctx) => {
     if (!bk) return { status: 404, error: 'Afspraak niet gevonden.' };
     if (!casusToegang(aanbiederVan(bk.aanbiederId), bk, actor))
       return { status: 403, error: 'Uw persoonlijke bevoegdheid voor deze afspraak is niet vastgesteld.' };
+    if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd.' };
     if (!bk.paid) return { status: 409, error: 'Deze afspraak is nog niet betaald.' };
     bk.status = 'afgerond';
     bk.afgerondOp = nu();

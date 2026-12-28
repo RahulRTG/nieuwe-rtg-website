@@ -13,7 +13,8 @@ module.exports = ({ C, aanbiederVan, healthVault }) => function careVergeet(key)
   if (!key) return [];
   for (const i of C.kijk('careIntake')) {
     if (i.key !== key || !i.vaultRef) continue;
-    if (!healthVault || healthVault.stop(i.vaultRef, { key, aanbiederId: i.aanbiederId, intakeId: i.id, versie: i.versie }) !== true)
+    if (!healthVault || healthVault.wis({ key, aanbiederId: i.aanbiederId, intakeId: i.id, versie: i.versie },
+      [...(i.vaultEerder || []), { ref: i.vaultRef, versie: i.versie }]) !== true)
       throw new Error('care/vergeten: de kluis bevestigt het wissen van een intake niet');
   }
   for (const tak of ['careIntake', 'careVastlegging', 'careWachtlijst'])

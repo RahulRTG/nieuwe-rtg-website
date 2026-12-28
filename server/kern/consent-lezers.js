@@ -65,7 +65,7 @@ module.exports = ({ kern, LAGEN, NIET_GEDEKT }) => {
     const vast = pak('Vastleggen', kern.vastleggingenVan && (() => kern.vastleggingenVan(key)));
     for (const v of (vast && vast.vastleggingen) || []) {
       uit.push({ laag: 'care-vastlegging', id: v.id, wie: v.aanbiederNaam, partij: sleutel(v.aanbiederCode || v.aanbiederNaam),
-        wat: 'Mag metingen in uw dossier vastleggen (bij een afspraak)',
+        wat: v.stopOnbevestigd ? 'Intrekking nog niet bevestigd; probeer opnieuw.' : 'Mag metingen in uw dossier vastleggen (bij een afspraak)',
         tot: null, richting: 'schrijft', intrekbaar: true });
     }
 

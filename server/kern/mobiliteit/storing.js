@@ -82,10 +82,12 @@ module.exports = (ctx) => {
       // een abonnement hangt niet aan een lijn maar aan een lijstje lijnen
       (k.product === 'abonnement' ? (k.lijnen || []).includes(s.lijnId) : k.lijnId === s.lijnId) &&
       !(k.terugbetaald && k.terugbetaald.volledig) &&
+      k.heelTerug == null &&   // de hele reis ging niet door: dat geld is al onderweg (./kaartherstel)
       new Date(k.geldigVan).getTime() <= totMs && new Date(k.geldigTot).getTime() >= vanMs);
 
     const gedaan = [], mislukt = [];
     for (const k of geraakt) {
+      if (k.heelTerug != null) continue;           // intussen, tijdens een eerdere boeking
       /* NOOIT meer terug dan de kaartprijs. Een reiziger die eerder 50% kreeg
          voor een vertraging en daarna nog eens 100% voor uitval, kreeg anders
          anderhalf keer zijn geld -- en dat gaat van de vervoerder af, die het

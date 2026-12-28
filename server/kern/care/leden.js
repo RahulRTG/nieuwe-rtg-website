@@ -9,7 +9,7 @@ module.exports = (ctx) => {
   const intakebron = require('./intakebron')({ intakeActief, intakesleutel: kluisje, healthVault: ctx.healthVault });
   const { careIntakeDeel, careIntakeStop } = require('./intakedeling')({
     intakes: () => C.bak('careIntake'), save, crypto, schoon, notify, nu,
-    INTAKE_DAGEN, lijsten, aanbiederVan, intakeActief, kluisje, healthVault: ctx.healthVault
+    boekingen: () => C.bak('careBoekingen'), vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, intakeActief, kluisje, healthVault: ctx.healthVault
   });
 
   /* ---- het overzicht voor het lid: aanbieders, behandelingen en de eigen
@@ -89,6 +89,7 @@ module.exports = (ctx) => {
     lijsten();
     const bk = C.bak('careBoekingen').find(x => x.ref === String(refIn || '') && x.key === sess.key);
     if (!bk) return { status: 404, error: 'Boeking niet gevonden.' };
+    if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd. Er is niets afgeschreven.' };
     if (bk.paid) return { status: 409, error: 'Al betaald.' };
     if (Date.now() - Date.parse(bk.at) > 30 * 60000) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
     const a = aanbiederVan(bk.aanbiederId);
@@ -101,11 +102,12 @@ module.exports = (ctx) => {
     if (bk.paid) return { ok: true, herhaald: true, boeking: betaalProjectie(bk) }; // een gelijktijdige tik was eerst
     bk.paid = true;
     bk.paidAt = nu();
-    bk.status = 'geboekt';
+    // geannuleerd terwijl de betaling liep: het slot kan al van een ander zijn
+    if (bk.status !== 'geannuleerd') bk.status = 'geboekt';
     bk.betaling = { boeking: r.boeking || null, centen: r.betaaldCenten };
     save();
     // Zorgbetalingen blijven in de financiële administratie; geen doorgifte aan het commerciële puntenprofiel.
-    notify(sess.key, { icon: 'agenda', title: bk.aanbiederNaam + ': ' + bk.behandelingNaam, body: bk.datum + ' om ' + bk.tijd + ' bij ' + (bk.behandelaarNaam || 'de behandelaar') + '. Tot dan.', scope: 'care' });
+    if (bk.status === 'geboekt') notify(sess.key, { icon: 'agenda', title: bk.aanbiederNaam + ': ' + bk.behandelingNaam, body: bk.datum + ' om ' + bk.tijd + ' bij ' + (bk.behandelaarNaam || 'de behandelaar') + '. Tot dan.', scope: 'care' });
     return { ok: true, boeking: betaalProjectie(bk) };
   }
 

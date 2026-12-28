@@ -10,7 +10,7 @@ const { bevestigdeBoeking } = require('./betaalbewijs');
 const geduldig = require('./geduld');
 
 module.exports = (ctx) => {
-  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
+  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartClaim, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
   const idemVan = (r, d) => 'hr:' + r.id + ':' + d.id;
   const order = geduldig((session, r, d, meer) => lucht().orderMaak(session, codenaamVan(session.key),
     Object.assign({ id: r.vluchtId, aantal: r.aantal, prijs: d.perStuk, kenmerk: d.kenmerk, bron: d.bron, idem: idemVan(r, d) }, meer)));
@@ -77,12 +77,18 @@ module.exports = (ctx) => {
        Is er geen kaartje en geen gestaakte aankoop, dan klopt er iets niet: dan blijft het
        openstaan. Spreken het kaartje en de reis elkaar tegen, dan ook. */
     async kaartje(session, r, d) {
-      const dicht = kaartGestaakt(d.ref), k = dicht ? null : kaartMet(d.ref), al = (k && k.terugbetaald) || { centen: 0 };
+      const dicht = kaartGestaakt(d.ref), k = dicht ? null : kaartMet(d.ref), al = (k && k.terugbetaald) || {};
       if (!k && !dicht) return { status: 503, error: 'Het geboekte reisonderdeel is niet teruggevonden. Probeer het herstel later opnieuw.' };
       if (al.volledig) return { ok: true };
       const klopt = x => x.vervoerder === d.vervoerder && x.codenaam === r.codenaam && x.prijs === d.prijs;
       if (k && !klopt(k)) return { status: 409, error: 'Het kaartje hoort niet meer bij deze reis.' };
-      const beweging = { van: 'partner:' + d.vervoerder, naar: 'lid:' + r.codenaam, centen: d.prijs - al.centen, soort: 'ovteruggave',
+      let centen = d.prijs;
+      if (k) {
+        let claim; try { claim = await kaartClaim(d.ref, klopt, d.prijs); } catch (_) { return onbevestigd(); }
+        if (!claim) return onbevestigd();
+        centen = claim.centen;
+      }
+      const beweging = { van: 'partner:' + d.vervoerder, naar: 'lid:' + r.codenaam, centen, soort: 'ovteruggave',
         oms: 'Teruggave · de hele reis ging niet door', ref: 'heelreis/' + d.ref,
         economischeSleutel: maakSleutel('pay-handeling', ['ovteruggave', 'heelreis', d.ref]) };
       let b;

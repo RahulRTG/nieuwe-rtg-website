@@ -153,6 +153,7 @@ test('vastleggen en loslaten: elke stap wijst naar waar het echt staat, en twee 
   const kaart = (id, meer) => [id, Object.assign({ id, prijs: 300, vervoerder: 'V1', codenaam: 'Zwaluw' }, meer)], kaarten = new Map([kaart('k1'), kaart('k2', { terugbetaald: { centen: 300, volledig: true } }), kaart('k3', { terugbetaald: { centen: 100, volledig: false } }), kaart('k4')]), gevraagd = [], boekingen = [], ritten = [], orders = [], wijziging = []; let fout = null;
   const ctx = { opdrachtMaak: (a, b) => { const o = { ref: 'R' + (ritten.length + 1), status: 'aangevraagd', prijs: 1600, van: b.van, naar: b.naar }; ritten.push(o); return { ok: true, opdracht: o }; }, opdrachtMet: ref => ritten.find(o => o.ref === ref) || null, opdrachtAnnuleer: (ref, wie, waarom) => { ritten.find(o => o.ref === ref).status = 'geannuleerd'; return { ok: true, wie, waarom }; }, opslag: { lees: () => ritten },
     kaartMet: id => kaarten.get(id) || null, kaartKoop: async (s, b, x) => fout ? { error: fout } : ({ ok: true, kaartje: { id: 'gekocht:' + b.idem + ':' + x.vanaf + ':' + x.prijs, prijs: 310 } }), kaartStaak: async b => { gevraagd.push(b); return fout ? { status: 503, error: fout } : b.idem.endsWith('k9') ? { onbekend: true } : { ok: true, id: 'k1', prijs: 300 }; }, kaartGestaakt: ref => ref === 'weg',
+    kaartClaim: async (ref, klopt, prijs) => { const k = kaarten.get(ref); return k && klopt(k) ? { centen: k.heelTerug = k.heelTerug ?? prijs - ((k.terugbetaald || {}).centen || 0) } : null; },
     kaartTerug: async (ref, klopt, terug) => { const k = kaarten.get(ref); if (!k || !klopt(k)) return false; k.terugbetaald = terug; return true; }, codenaamVan: () => 'Zwaluw', save() {},
     pay: { boekAsync: async b => { if (fout) return { error: fout }; boekingen.push(b); return { ok: true, boeking: { id: 'pay-' + boekingen.length, at: T(0), van: b.van, naar: b.naar, centen: b.centen, soort: b.soort, ref: b.ref } }; } },
     lucht: () => ({ orderMaak: async (s, c, d) => { orders.push(d); return fout ? { status: 503, error: fout } : d.zoek && d.id === 'nooit' ? { status: 404, error: 'Deze order is er niet.' } : { ok: true, order: { id: 'or9' } }; }, orderVoorstel: async (s, id, w) => { wijziging.push(['voorstel', id, Object.assign({}, w)]); return id === 'weg' ? { status: 409, error: 'Deze order is geannuleerd.' } : id === 'dicht' ? { status: 503, error: 'even niet' } : { ok: true, voorstel: { versie: 3, verschil: -100, gevolgen: { bijkomend: 7 } } }; }, orderWijzig: async (s, id, w) => { wijziging.push(['wijzig', id, w]); return { ok: true }; } }) };
@@ -176,4 +177,18 @@ test('vastleggen en loslaten: elke stap wijst naar waar het echt staat, en twee 
   assert.deepEqual([await los('kaartje', 'weg'), await los('kaartje', 'weg')], [{ ok: true }, { ok: true }]); const [een, twee] = boekingen.slice(2); assert.deepEqual([een.van, een.naar, een.centen, een.ref], ['partner:V1', 'lid:Zwaluw', 300, 'heelreis/weg']); assert.equal(een.economischeSleutel, twee.economischeSleutel); assert.notEqual(een.economischeSleutel, b.economischeSleutel);
   /* geen kaartje en geen gestaakte aankoop: dan weten we het niet. En een kaartje dat iets anders zegt dan de reis krijgt geen geld op naam van de reis */
   assert.equal((await los('kaartje', 'kwijt')).status, 503); kaarten.get('k4').prijs = 290; assert.equal((await los('kaartje', 'k4')).status, 409); assert.equal(boekingen.length, 4, 'en er is niets geboekt');
+});
+
+test('wat voor een mislukte hele reis terug moet ligt vast voor er geld beweegt; een storing betaalt dat niet nog eens', async () => {
+  const k = { id: 'k1', prijs: 300, vervoerder: 'V1', codenaam: 'Zwaluw', key: 'lid', product: 'enkel', lijnId: 'l1', geldigVan: '2027-03-01T08:00:00.000Z', geldigTot: '2027-03-01T10:00:00.000Z' };
+  const data = { mobKaartjes: [k, Object.assign({}, k, { id: 'k2', codenaam: 'Merel', key: 'm' })], mobStoringen: [] }, geboekt = [];
+  const { kaartClaim } = require('../server/kern/mobiliteit/kaartherstel')({ bewerkCollectie: async (t, fn, o) => { assert.equal(o.duurzaam, true); return fn(data); } });
+  const eigen = x => x.codenaam === 'Zwaluw';
+  assert.deepEqual(await kaartClaim('k1', eigen, 300), { centen: 300 }); assert.equal(await kaartClaim('k2', eigen, 300), null);
+  const m = require('../server/kern/mobiliteit/storing')({ db: {}, save() {}, id: () => 's1', schoon: (x, n) => String(x || '').slice(0, n), nu: () => 'nu',
+    pay: { boekAsync: async b => { geboekt.push([b.naar, b.centen]); return { ok: true }; } }, findSupplier: () => ({ lijnen: [{ id: 'l1', naam: 'Lijn 1' }] }), notify() {}, logActivity() {}, ensureKaartjes() {}, opslag: { bak: n => data[n] } });
+  const s = m.storingMeld({ code: 'V1' }, 'x', { lijnId: 'l1', soort: 'vertraging', van: '2027-03-01T08:30:00Z', tot: '2027-03-01T09:00:00Z' }); assert.ok(s.ok, s.error);
+  assert.equal((await m.storingTeruggave({ code: 'V1' }, 'x', { id: 's1' })).terugbetaald, 1); assert.deepEqual(geboekt, [['lid:Merel', 150]]);
+  /* en het bedrag verandert niet meer, ook niet als er toch iets bijkwam */
+  data.mobKaartjes[0].terugbetaald = { centen: 150 }; assert.deepEqual(await kaartClaim('k1', eigen, 300), { centen: 300 });
 });

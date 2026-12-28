@@ -349,6 +349,35 @@ test('Magnaat-partnerstudio: de lijsten lezen, de studio van een zaak schrijft',
   assert.ok(o.db.data.magnaatPartnerstudio.bedrijven.ACME);
 });
 
+/* Een los exemplaar kost een kopie. Trainingen krijgt er een rij bij per lid dat ooit
+   oefende, en de wereldkaart vraagt per bedrijf naar zijn netwerk: kopieerde elke vraag
+   alles, dan stond de server bij tien bedrijven en tweeduizend leden twee seconden stil. */
+test('Magnaat-partnerstudio: de wereldkaart kopieert elk bedrijf een keer en de trainingen van leden nooit', () => {
+  const zaken = ['ACME', 'BETA', 'GAMMA'].map(code => ({ code, name: 'Bedrijf ' + code, type: 'software', city: 'Amsterdam', menu: [], rooms: [] }));
+  const o = vers({ suppliers: zaken }), findSupplier = c => zaken.find(z => z.code === c) || null;
+  const studio = require('../server/kern/magnaat-partnerstudio')({ db: o.db, save: o.save, crypto, findSupplier }).magnaatPartnerstudio;
+  for (const z of zaken) studio.overzicht(z);
+  const opslag = o.db.data.magnaatPartnerstudio, geteld = { ACME: 0, BETA: 0, GAMMA: 0 };
+  for (const [code, t] of Object.entries(opslag.bedrijven)) {
+    t.gepubliceerd = { meta: { versie: 1, hash: 'h' }, snapshot: { id: t.id, code, naam: t.naam, type: t.type, stad: t.stad, profiel: t.profiel,
+      locaties: [], afdelingen: [], rollen: [], aanbod: [], werkprocessen: [], spelregels: {} } };
+    t.beoordeling = { hash: 'h' }; // een tweeling van voor het vierogenmodel
+    t.toJSON = function () { geteld[code]++; return { ...this, toJSON: undefined }; };
+  }
+  opslag.relaties.push({ id: 'r1', bron: 'ACME', doel: 'BETA', status: 'actief', soort: 'klant' });
+  opslag.trainingen['member:user-1'] = { toJSON() { throw new Error('de oefening van een lid hoort niet mee in een kopie'); } };
+
+  const { bedrijven } = studio.publiekeWereld();
+  assert.deepEqual(geteld, { ACME: 1, BETA: 1, GAMMA: 1 });
+  assert.deepEqual(bedrijven.map(b => [b.code, b.publicatie.releaseModel, b.netwerk.map(r => r.naam)]), [
+    ['ACME', 'legacy-een-oog', ['Bedrijf BETA']], ['BETA', 'legacy-een-oog', ['Bedrijf ACME']], ['GAMMA', 'legacy-een-oog', []]]);
+  assert.equal(opslag.bedrijven.ACME.gepubliceerd.meta.releaseModel, undefined, 'de opslag zelf blijft zoals hij was');
+  // een training openen raakt alleen dat ene bedrijf
+  assert.equal(studio.trainingsmodel('beta').snapshot.code, 'BETA');
+  assert.deepEqual(geteld, { ACME: 1, BETA: 2, GAMMA: 1 });
+  for (const vreemd of ['', '__proto__', 'constructor', 'NIETS']) assert.equal(studio.trainingsmodel(vreemd), null);
+});
+
 test('Magnaat-controle: het overzicht zet op een oude wereld geen regie klaar', () => {
   const wereld = {}, o = vers({ wereld });
   const wereldState = () => wereld;
@@ -433,6 +462,104 @@ test('instellingen op de zaak: bekijken schrijft niets bij, instellen wel', t =>
   assert.equal(wv.werkvensterVan(winkel).aan, true);
   schrijft(o, 'een groothandel koppelen', () => ag.agentKoppel(winkel, 'GROOT', true));
   assert.equal(ag.agentPubliek(winkel).partnerCode, 'GROOT');
+});
+
+/* Een zaak die vandaag is goedgekeurd heeft nog niets ingericht. Haar eigen beginscherm
+   is dan het eerste wat zij opent, en bij deze branches gaf precies dat een 500. */
+test('beveiliging: het commandocentrum van een nieuw team bekijken richt niets in', () => {
+  const zaak = { code: 'BEV', type: 'beveiliging', name: 'Wacht BV' }, o = vers({ suppliers: [zaak] }), niets = () => {};
+  const bev = require('../server/kern/beveiliging').maakBeveiliging({ db: o.db, save: o.save, crypto, findSupplier: () => zaak,
+    accounts: { listStaff: () => [], publicStaff: x => x }, notify: niets, notifySupplier: niets, sseToSupplier: niets, sseToOffice: niets,
+    logActivity: niets, haversine: () => 0, afwezigOp: () => null });
+  leestAlleen(o, {
+    'het commandocentrum': () => assert.equal(bev.bevCommand(zaak).posten, 0),
+    'het rooster': () => assert.equal(bev.bevRooster(zaak, null, 7).dagen.length, 7),
+    'het budget': () => assert.equal(bev.bevBudget(zaak).budgetUren, 480),
+    'de functies': () => assert.ok(bev.bevFunctieLijst(zaak).every(f => f.aan)),
+    'staat het rooster aan': () => assert.equal(bev.bevFunctieAan(zaak, 'rooster'), true),
+    'de posten': () => assert.deepEqual(bev.bevPosten(zaak), [])
+  });
+  schrijft(o, 'een functie uitzetten', () => bev.bevZetFunctie(zaak, 'autoplan', false));
+  assert.equal(bev.bevFunctieAan(zaak, 'autoplan'), false);
+  schrijft(o, 'een post zetten', () => bev.bevZetPost(zaak, { naam: 'Poort' }));
+  schrijft(o, 'het budget zetten', () => bev.bevZetBudget(zaak, { periodeUren: 100, tariefUur: 50 }));
+  leestAlleen(o, { 'het commandocentrum daarna': () => {
+    const c = bev.bevCommand(zaak);
+    assert.deepEqual([c.posten, c.postenLijst[0].naam, c.budget.budgetBedrag], [1, 'Poort', 5000]);
+  } });
+});
+
+test('boerderij: het erf bekijken en de adviseur iets vragen legt geen erf aan', async () => {
+  const zaak = { code: 'HOEVE', type: 'boerderij', name: 'De Hoeve' }, o = vers({ suppliers: [zaak] });
+  const boer = require('../server/kern/boerderij').maakBoerderij({ db: o.db, save: o.save, crypto, findSupplier: () => zaak, anthropic: null, schoon });
+  const vragen = [];
+  leestAlleen(o, {
+    'het erf': () => { const e = boer.overzicht(zaak); assert.deepEqual([e.opgezet, e.percelen], [false, []]); },
+    'de dagbriefing': () => assert.ok(boer.briefing(zaak).seizoenLabel),
+    'een vraag aan de adviseur': () => vragen.push(boer.advies(zaak, 'Hoe staat het erbij?', false)),
+    'zaaien op een perceel dat er niet is': () => vragen.push(boer.advies(zaak, 'zaai tomaat op kas 1', false)),
+    'een onbekend product': () => assert.equal(boer.productVan(zaak, 'pr1'), null)
+  });
+  const [algemeen, zaaien] = await Promise.all(vragen);
+  assert.match(algemeen.antwoord, /Ik denk met je mee/); assert.match(zaaien.antwoord, /geen perceel/);
+  schrijft(o, 'een perceel aanleggen', () => boer.zetPerceel(zaak, { naam: 'kas 1', ha: 1 }));
+  let gezaaid;
+  schrijft(o, 'zaaien via de adviseur', () => { gezaaid = boer.advies(zaak, 'zaai tomaat op kas 1', false); });
+  assert.equal((await gezaaid).gedaan, true);
+  assert.equal(boer.overzicht(zaak).percelen[0].gewas, 'tomaat', 'het zaaien staat op het echte perceel');
+  schrijft(o, 'een product zetten', () => boer.zetProduct(zaak, { naam: 'Tomaat', prijs: 2, voorraad: 5 }));
+  schrijft(o, 'het product uitlichten', () => boer.markeerInSalon(zaak, zaak.boerderij.producten[0].id));
+  assert.equal(zaak.boerderij.producten[0].inSalon, true);
+});
+
+test('journalistiek: de lege redactie bekijken opent geen redactie', () => {
+  const o = vers(), krant = require('../server/kern/journalistiek')({ db: o.db, save: o.save, crypto, schoon,
+    findSupplier: () => ({ name: 'De Bode' }), claude: null });
+  leestAlleen(o, {
+    'het bureau': () => { const s = krant.staat('BODE'); assert.deepEqual([s.huisstijl.naam, s.tellers.live, s.rubrieken.length], ['De Bode', 0, 5]); },
+    'de artikelen': () => assert.deepEqual(krant.artikelen('BODE', {}), { lijst: [] })
+  });
+  schrijft(o, 'een rubriek erbij', () => krant.rubriekBewaar('BODE', 'Weer'));
+  assert.equal(krant.staat('BODE').rubrieken[0], 'Weer');
+  assert.equal(o.db.data.redacties.BODE.huisstijl.naam, 'De Bode');
+});
+
+test('babyboekje: een leeg boekje doorbladeren legt het niet aan', async () => {
+  const gezin = { code: 'G1' }, o = vers({ foundation: { gezinnen: { G1: gezin } } }), wie = { g: gezin, p: { id: 'p1', naam: 'Papa' }, beheerder: true };
+  const maak = anthropic => require('../server/kern/baby')({ save: o.save, crypto, media: {}, anthropic }).baby;
+  const baby = maak(null); let moment;
+  leestAlleen(o, {
+    'het boekje': () => assert.deepEqual(baby.boekVan(wie).entries, []),
+    'de tijdlijn': () => assert.deepEqual(baby.tijdlijn(wie).maanden, []),
+    'een gezinsmoment zonder model': () => { moment = baby.momentAi(wie); },
+    'een momentje dat er niet is': () => assert.deepEqual([baby.favoriet(wie, 'x').status, baby.entryWeg(wie, 'x').status], [404, 404])
+  });
+  assert.equal((await moment).handmatig, true);
+  schrijft(o, 'het kindje een naam geven', () => baby.instellen(wie, { kindNaam: 'Noor' }));
+  assert.equal(baby.boekVan(wie).kindNaam, 'Noor');
+});
+
+test('groothandel: het eigen beheerscherm van een nieuwe groothandel, langs zijn route', async t => {
+  const groot = { code: 'GROOT', name: 'Groothandel', type: 'groothandel' }, o = vers({ suppliers: [groot] }), niets = () => {};
+  const groothandel = { ...require('../server/kern/groothandel').maakGroothandel({ db: o.db, save: o.save, crypto, findSupplier: () => groot, notify: niets,
+    notifySupplier: niets, sseToCustomer: niets, sseToSupplier: niets, sseToOffice: niets, anthropic: null, bijGeleverd: niets }), GROOTHANDEL_CATEGORIEEN: ['droog'] };
+  const express = require('../server/web'), app = express();
+  app.use(express.json());
+  require('../server/routes/supplier/groothandel')({ app, express, groothandel, managerOnly: () => true,
+    supplierAuth: (req, res, next) => { req.supplier = groot; req.actor = { name: 'Baas' }; next(); } });
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await new Promise(ja => server.once('listening', ja));
+  const vraag = async (pad, body = {}) => (await fetch('http://127.0.0.1:' + server.address().port + '/api/supplier/groothandel/' + pad,
+    { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+
+  const voor = JSON.stringify(o.db.data), eerste = await vraag('overzicht');
+  assert.deepEqual([eerste.producten, eerste.inkomend.open, eerste.functies.length > 0], [[], [], true]);
+  assert.deepEqual(geweigerd(voor, JSON.stringify(o.db.data)), [], 'het beheerscherm openen verandert de opslag niet');
+  assert.equal(o.saves(), 0);
+  assert.equal((await vraag('product', { naam: 'Meel' })).producten.length, 1);
+  assert.equal(groot.groothandel.producten[0].naam, 'Meel');
+  assert.equal((await vraag('overzicht')).producten[0].naam, 'Meel');
 });
 
 test('ondernemersregie: de stand bekijken of herhalen legt hem niet vast', () => {

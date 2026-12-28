@@ -77,7 +77,7 @@ module.exports = (ctx, schrijver) => {
         // Stringcallers houden hun bestaande herscheppad. Een typed contract
         // weigert een grafsteen hierboven, zodat een receipt niet verdwijnt.
         const jsonVoor = rij && !grafsteen ? uitStore(rij.val)
-          : JSON.stringify(grafsteen ? {} : (contract.getypeerd || dataNu[k] == null ? contract.leeg(k) : dataNu[k]));
+          : JSON.stringify(grafsteen ? (Array.isArray(dataNu[k]) ? [] : {}) : (contract.getypeerd || dataNu[k] == null ? contract.leeg(k) : dataNu[k]));
         // Bij een typed contract is lokale beginstand nog GEEN duurzame
         // DB-basis. Neem die via merge mee en schrijf hem samen met de andere
         // bakken; anders kan een receipt naar een RAM-only object wijzen.

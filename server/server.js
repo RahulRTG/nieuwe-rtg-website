@@ -954,7 +954,7 @@ const {
    en aan andere groothandels, zet zijn eigen functies aan/uit, en de AI stelt op
    basis van verkoop + mise-en-place een bijbestelling voor de horeca voor. */
 const {
-  GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghDefaults, ghFunctieAan,
+  GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghKijk, ghFunctieAan,
   ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghMarkt, ghPlaatsBestelling,
   ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghBijbestelVoorstel
 } = maakGroothandel({
@@ -1563,7 +1563,7 @@ const kern = {
      De destructurering hierboven blijft: server.js gebruikt sommige van deze
      namen zelf en geeft ghPlaatsBestelling door aan kern/agent.js. Alleen wat de
      DOMEINEN te zien krijgen, gaat onder een naam. */
-  groothandel: { GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghDefaults,
+  groothandel: { GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghKijk,
     ghFunctieAan, ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghMarkt,
     ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend,
     ghBijbestelVoorstel },

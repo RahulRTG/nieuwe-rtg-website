@@ -3,7 +3,7 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, anthropic, schoon,
     BTYPES, GEWASSEN, DIEREN,
-    isBoer, ensure, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal } = ctx;
+    isBoer, ensure, kijk, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal } = ctx;
   const { gewasFase, perceelPubliek, dierPubliek, briefing, stats, overzicht } = ctx;
   function zetProduct(s, data) {
     const b = ensure(s);
@@ -23,7 +23,7 @@ module.exports = (ctx) => {
     b.producten.push({ id: id('pr'), naam, eenheid: scho(data.eenheid, 12) || 'kg', prijs: Math.round(getal(data.prijs, 1000000) * 100) / 100, voorraad: getal(data.voorraad, 100000000), bron: 'handmatig' });
     save(); return { ok: true };
   }
-  function productVan(s, productId) { return ensure(s).producten.find(p => p.id === productId) || null; }
+  function productVan(s, productId) { return kijk(s).producten.find(p => p.id === productId) || null; }
   function markeerInSalon(s, productId) { const p = productVan(s, productId); if (p) { p.inSalon = true; save(); } return p; }
 
   /* ---- muterende acties (boer/manager) ---- */

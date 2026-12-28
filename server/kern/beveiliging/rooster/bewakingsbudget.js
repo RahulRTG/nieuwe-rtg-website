@@ -1,11 +1,11 @@
 /* Contracturen en tariefbewaking. Deze grens heeft alleen de bronlezers en
    opslag van het budget; zij plant geen diensten en kent geen personeelsdossier. */
 'use strict';
-module.exports = ({ defaults, vandaag, diensten, shiftVan, postVan, getal, save }) => {
+module.exports = ({ defaults, kijk, vandaag, diensten, shiftVan, postVan, getal, save }) => {
   /* ---- budget: geplande uren x tarief tegen het contractbudget ---- */
   function bewakingsurenBudget(s, opts) {
     opts = opts || {};
-    const b = defaults(s);
+    const b = kijk(s);
     const maand = opts.maand || vandaag(s).slice(0, 7);   // YYYY-MM
     const tarief = b.budget.tariefUur || 0;
     const budgetUren = b.budget.periodeUren || 0;

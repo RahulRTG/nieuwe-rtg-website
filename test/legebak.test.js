@@ -155,7 +155,9 @@ function collectiestap() {
     const ctx = context.nieuw();
     try { return await context.voer(ctx, werk); } finally { context.sluit(ctx); }
   };
-  return { stap, inVerzoek, bewaard: k => (rijen.has(k) ? JSON.parse(rijen.get(k).val) : undefined) };
+  // een weggehaalde collectie laat een regel achter met `weg` erop
+  const grafsteen = k => rijen.set(k, { val: 'null', ver: ++versie, weg: true });
+  return { stap, inVerzoek, grafsteen, bewaard: k => (rijen.has(k) ? JSON.parse(rijen.get(k).val) : undefined) };
 }
 const erbij = id => bak => { if (!Array.isArray(bak)) throw new Error('hoort een lijst te zijn'); bak.push({ id }); return bak.length; };
 
@@ -180,4 +182,14 @@ test('de collectiestap: alleen een lege lijst gaat mee; wat in het verzoek al ge
   assert.deepEqual(bewaard('kaart'), { a: 1 });
   assert.equal(await inVerzoek(() => { state.db.data.bestaand = []; return stap('bestaand', erbij('nieuw')); }), 2);
   assert.deepEqual(bewaard('bestaand'), [{ id: 'oud' }, { id: 'nieuw' }]);
+});
+
+test('de collectiestap: na een grafsteen begint een lijst weer als lijst en een kaart als kaart', async () => {
+  state.setRuweData({ kamers: [], kaart: {} });
+  const { stap, inVerzoek, grafsteen, bewaard } = collectiestap();
+  grafsteen('kamers'); grafsteen('kaart');
+  assert.equal(await inVerzoek(() => stap('kamers', erbij('a'))), 1);
+  assert.deepEqual(bewaard('kamers'), [{ id: 'a' }]);
+  await inVerzoek(() => stap('kaart', bak => { assert.equal(Array.isArray(bak), false); bak.a = 1; }));
+  assert.deepEqual(bewaard('kaart'), { a: 1 });
 });

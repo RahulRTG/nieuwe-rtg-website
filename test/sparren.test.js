@@ -87,6 +87,7 @@ test('3. rustMoment/sweep: wel bij rust, niet onderweg of met agenda vandaag', a
     db, save: () => {}, schoon: (v, n) => String(v == null ? '' : v).trim().slice(0, n || 200),
     notify: (key, m) => notities.push({ key, m }),
     van: (key) => db.data.fluister[key] || (db.data.fluister[key] = { weetjes: [] }),
+    kijk: (key) => db.data.fluister[key] || { weetjes: [] },
     nu: () => new Date().toISOString()
   });
   const key = 'testkey'; // de rauwe sessiesleutel; de agenda hangt onder 'lid:'+key

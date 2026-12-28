@@ -79,7 +79,7 @@ function maakGroothandel({ db, save, crypto, findSupplier, notify, notifySupplie
 
   return {
     GROOTHANDEL_FUNCTIES: GH_FUNCTIES, GROOTHANDEL_CATEGORIEEN: CATEGORIEEN,
-    ghIsGroothandel: isGroothandel, ghDefaults: defaults, ghFunctieAan: functieAan,
+    ghIsGroothandel: isGroothandel, ghDefaults: defaults, ghKijk: kijk, ghFunctieAan: functieAan,
     // de prijs per klantsoort; de Mall toont hem en mag er geen tweede van maken
     ghPrijsVoor: prijsVoor,
     ghFunctieLijst: functieLijst, ghZetFunctie: zetFunctie, ghZetProduct: zetProduct, ghZetVoorraad: zetVoorraad,

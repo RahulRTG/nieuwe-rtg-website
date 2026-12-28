@@ -15,10 +15,13 @@ module.exports = ({ save, crypto, media, anthropic }) => {
   const MAX_ENTRIES = 2000;
   const MAX_NAMEN = 12;
 
+  const versBoek = () => ({ kindNaam: '', geboren: '', gezin: [], entries: [], momenten: null });
   function boek(g) {
-    if (!g.babyboek) g.babyboek = { kindNaam: '', geboren: '', gezin: [], entries: [], momenten: null };
+    if (!g.babyboek) g.babyboek = versBoek();
     return g.babyboek;
   }
+  // bladeren legt geen boekje aan: wat er staat, of een leeg boekje om te tonen
+  const kijk = g => g.babyboek || versBoek();
   const vandaag = () => tijdzone.datumIn();
   // "3 maanden" / "1 jaar" / "2,5 jaar": warm en op de maat van een klein kind
   function leeftijdTekst(geboren) {
@@ -42,7 +45,7 @@ module.exports = ({ save, crypto, media, anthropic }) => {
   }
 
   function boekVan(s) {
-    const b = boek(s.g);
+    const b = kijk(s.g);
     return {
       ok: true, kindNaam: b.kindNaam, geboren: b.geboren, leeftijd: leeftijdTekst(b.geboren),
       gezin: b.gezin, momenten: b.momenten, entries: b.entries.map(e => uiterlijk(e, s))
@@ -81,7 +84,7 @@ module.exports = ({ save, crypto, media, anthropic }) => {
   }
 
   function entryWeg(s, id) {
-    const b = boek(s.g);
+    const b = kijk(s.g);
     const e = b.entries.find(x => x.id === id);
     if (!e) return fout(404, 'Dit momentje staat er niet meer.');
     if (e.vanId !== s.p.id && !s.beheerder) return fout(403, 'Alleen wie het schreef, of de beheerder, kan dit weghalen.');
@@ -95,7 +98,7 @@ module.exports = ({ save, crypto, media, anthropic }) => {
   // favorieten zijn van het gezin samen: iedereen kan een hartje geven, en
   // het scherm laat zien of JIJ hem mooi vond. Geen ranglijst, gewoon warmte.
   function favoriet(s, id) {
-    const b = boek(s.g);
+    const b = kijk(s.g);
     const e = b.entries.find(x => x.id === id);
     if (!e) return fout(404, 'Dit momentje staat er niet meer.');
     e.favVan = e.favVan || [];
@@ -107,7 +110,7 @@ module.exports = ({ save, crypto, media, anthropic }) => {
   /* de tijdlijn: het boekje per maand, plus de terugblik -- dezelfde maand in
      eerdere jaren (dezelfde eerlijke regel als de RTG Galerij, max 12). */
   function tijdlijn(s) {
-    const b = boek(s.g);
+    const b = kijk(s.g);
     const rij = b.entries.slice().sort((x, y) => y.dag.localeCompare(x.dag) || y.at - x.at);
     const maanden = [];
     for (const e of rij) {
@@ -147,7 +150,7 @@ module.exports = ({ save, crypto, media, anthropic }) => {
   }
 
   async function momentAi(s) {
-    const b = boek(s.g);
+    const b = kijk(s.g);
     /* Een dagelijkse, persoonlijke suggestie is vrije inhoud. In AI-vrije
        stand, zonder provider, of na een providerfout maken we die niet na met
        een demotekst en bewaren we dus ook niets namens het gezin. */
@@ -172,9 +175,10 @@ module.exports = ({ save, crypto, media, anthropic }) => {
         .map(x => ({ titel: schoonTekst(x.titel, 60), hoe: schoonTekst(x.hoe, 300) }))
         .filter(x => x.titel && x.hoe) : [];
       if (!items.length) return handmatigeMomenten();
-      b.momenten = { at: Date.now(), ai: true, bron: 'model', items };
+      const momenten = { at: Date.now(), ai: true, bron: 'model', items };
+      boek(s.g).momenten = momenten;
       save();
-      return { ok: true, ai: true, modus: 'model', bron: 'model', momenten: b.momenten };
+      return { ok: true, ai: true, modus: 'model', bron: 'model', momenten };
     } catch (e) { return handmatigeMomenten(); }
   }
 

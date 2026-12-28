@@ -92,6 +92,8 @@ function maakBoerderij({ db, save, crypto, findSupplier, anthropic, schoon }) {
     if (!b.instel) b.instel = {};
     return b;
   }
+  // Het erf bekijken legt het niet aan: dezelfde vorm op een los exemplaar.
+  const kijk = (s) => verzekerBoerderijstaat({ boerderij: s.boerderij && { ...s.boerderij } });
 
   // Oogst en dieropbrengst vullen de winkelvoorraad: zoek een bestaand product op
   // naam of maak er een aan (prijs 0 tot de boer die zet).
@@ -118,7 +120,7 @@ function maakBoerderij({ db, save, crypto, findSupplier, anthropic, schoon }) {
      na het mounten de context in zodat de volgende hem kan gebruiken. */
   const ctx = { db, save, crypto, findSupplier, anthropic, schoon,
     BTYPES, GEWASSEN, DIEREN,
-    isBoer, ensure: verzekerBoerderijstaat, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal };
+    isBoer, ensure: verzekerBoerderijstaat, kijk, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal };
   const deelErf = require('./boerderij/erf')(ctx);
   Object.assign(ctx, deelErf);
   const deelBeheer = require('./boerderij/beheer')(ctx);

@@ -7,7 +7,7 @@
       voorstelt. */
 module.exports = (kern) => {
   const { app, express, managerOnly, supplierAuth } = kern;
-  const { ghIsGroothandel, ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghDefaults, ghMarkt, ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghBijbestelVoorstel, GROOTHANDEL_CATEGORIEEN } = kern.groothandel;
+  const { ghIsGroothandel, ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghKijk, ghMarkt, ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghBijbestelVoorstel, GROOTHANDEL_CATEGORIEEN } = kern.groothandel;
 
   function eisGroothandel(req, res) {
     if (!ghIsGroothandel(req.supplier)) { res.status(409).json({ error: 'Dit is geen groothandel.' }); return false; }
@@ -19,7 +19,7 @@ module.exports = (kern) => {
   /* ---------------- de groothandel beheert zichzelf ---------------- */
   app.post('/api/supplier/groothandel/overzicht', supplierAuth, (req, res) => {
     if (!eisGroothandel(req, res)) return;
-    const s = req.supplier; const g = ghDefaults(s);
+    const s = req.supplier; const g = ghKijk(s);
     res.json({
       functies: ghFunctieLijst(s), producten: g.producten, categorieen: GROOTHANDEL_CATEGORIEEN,
       inkomend: ghInkomend(s.code)
@@ -37,7 +37,7 @@ module.exports = (kern) => {
     if (!eisGroothandel(req, res)) return;
     const r = ghZetProduct(req.supplier, req.body || {});
     if (r.error) return res.status(r.status).json({ error: r.error });
-    res.json({ ok: true, product: r.product, producten: ghDefaults(req.supplier).producten });
+    res.json({ ok: true, product: r.product, producten: ghKijk(req.supplier).producten });
   });
   app.post('/api/supplier/groothandel/voorraad', supplierAuth, (req, res) => {
     if (!eisGroothandel(req, res)) return;

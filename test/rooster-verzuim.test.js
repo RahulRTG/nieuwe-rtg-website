@@ -103,7 +103,7 @@ test('een al vastgestelde dienst van wie zich daarna ziek meldt, vult de post ni
     BEV_SHIFTS: BEVEILIGING_SHIFTS, shiftVan: sid => BEVEILIGING_SHIFTS.find(x => x.id === sid) || null,
     functieAan: () => true, vandaag: () => '2026-09-24', nu: () => 't',
     getal: (v, min, max, std) => { const n = Number(v); return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : std; },
-    defaults: () => ({ posten: [{ id: 'P', naam: 'Post', klant: 'K', shifts: ['dag'], minMan: 1 }] }),
+    defaults: () => ({ posten: [{ id: 'P', naam: 'Post', klant: 'K', shifts: ['dag'], minMan: 1 }] }), kijk: () => ctx.defaults(),
     id: (() => { let n = 0; return p => p + (++n); })(),
     guards: () => [{ id: 1 }, { id: 2 }], guardNaam: (s, g) => 'Bewaker ' + g,
     postVan: () => ({ id: 'P', naam: 'Post', klant: 'K' }), diensten: () => ctx.db.data.bevDiensten

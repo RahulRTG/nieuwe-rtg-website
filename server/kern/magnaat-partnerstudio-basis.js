@@ -29,9 +29,16 @@ module.exports = ({ db, save, crypto, findSupplier }) => {
       db.data.magnaatPartnerstudio = {};
     return vorm(db.data.magnaatPartnerstudio);
   }
-  /* Voor de lijsten: dezelfde vorm op een kopie. Kijken legt de studio niet aan en
-     zet ook geen oude beoordeling om; dat doet pas wie iets verandert. */
-  const kijk = () => vorm(kopie(db.data.magnaatPartnerstudio || {}));
+  /* Voor de lijsten: de bedrijven in dezelfde vorm, op een kopie. Kijken legt de
+     studio niet aan en zet ook geen oude beoordeling om; dat doet pas wie iets
+     verandert. Alleen de bedrijven, en met een code alleen dat ene: trainingen
+     krijgt er een rij bij per lid dat ooit oefende, en wie die bij elke blik mee
+     kopieert zet de server stil. */
+  const rauw = () => db.data.magnaatPartnerstudio || {};
+  function kijk(code) {
+    const alle = rauw().bedrijven || {};
+    return vorm({ bedrijven: kopie(!code ? alle : Object.hasOwn(alle, code) ? { [code]: alle[code] } : {}) });
+  }
   function vorm(s) {
     s.versie = VERSIE;
     if (!s.bedrijven || typeof s.bedrijven !== 'object') s.bedrijven = {};
@@ -115,8 +122,8 @@ module.exports = ({ db, save, crypto, findSupplier }) => {
     };
   }
   function relatiesVoor(code) {
-    const c = String(code || '').toUpperCase();
-    return kijk().relaties.filter(x => x.bron === c || x.doel === c).map(x => {
+    const c = String(code || '').toUpperCase(), { relaties } = rauw();
+    return (Array.isArray(relaties) ? relaties : []).filter(x => x.bron === c || x.doel === c).map(x => {
       const tegenpartij = x.bron === c ? x.doel : x.bron;
       return Object.assign({}, x, { tegenpartij, tegenpartijNaam: (leverancier(tegenpartij) || {}).name || tegenpartij });
     });

@@ -320,7 +320,7 @@ test('activiteit krijgt geen live bevestiging na een echte SQLite-commitfout en 
   assert.equal(p.lees('ander').waarde, 11);
 });
 
-test('demo-login bewaart zelfstandig; personeelslogin behoudt de werkvensterinitialisatie', async t => {
+test('demo-login bewaart zelfstandig; personeelslogin houdt de brede save en verandert de zaak niet', async t => {
   const p = proef(t), crypto = require('node:crypto');
   p.db.data.supplierActivity = {}; p.db.data.securityLog = [];
   p.db.data.suppliers = [{ code: 'AAA', type: 'hotel' }]; p.save();
@@ -356,8 +356,8 @@ test('demo-login bewaart zelfstandig; personeelslogin behoudt de werkvensterinit
   assert.equal(p.lees('suppliers')[0].settings, undefined);
   await routes.get('/api/supplier/login')({ body: { code: 'AAA', staffId: 77, pin: 'proef' } }, res);
   assert.ok(scans > 0, 'personeelslogin behoudt de brede save');
-  assert.deepEqual(p.lees('suppliers')[0].settings.werkvenster,
-    { aan: false, dagen: {}, vrijgesteld: [], perStaff: {} }, 'impliciete defaults moeten op schijf staan');
+  // de poort van het werkvenster kijkt alleen; de standaard staat pas in de zaak als de baas hem zet
+  assert.equal(p.lees('suppliers')[0].settings, undefined, 'inloggen schrijft niets bij de zaak bij');
   assert.equal(p.lees('sessions')[sessies.tokenHash(antwoord.token)].staffId, 77);
   assert.equal(signalen, 2);
 });

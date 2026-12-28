@@ -3,7 +3,7 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, anthropic, schoon,
     BTYPES, GEWASSEN, DIEREN,
-    isBoer, ensure, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal } = ctx;
+    isBoer, kijk, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal } = ctx;
   const { gewasFase, perceelPubliek, dierPubliek, briefing, stats, overzicht, zetProduct, productVan, markeerInSalon, kiesType, zetPerceel, zaaiPerceel, waterPerceel, oogstPerceel, zetDier, voerDier, opbrengstDier, zetTaak, rondTaak } = ctx;
   const KENNIS = [
     { w: /tomaat|tomaten/, a: 'Tomaten zaai je onder glas februari-april; uitplanten na de laatste nachtvorst. Gelijkmatig water, niet op het blad. Oogst na ongeveer 90 dagen.' },
@@ -16,7 +16,7 @@ module.exports = (ctx) => {
     { w: /wijn|druif|druiven|wijngaard/, a: 'Druiven snoei je in de winter. Oogsten in de nazomer bij het juiste suikergehalte. Let op meeldauw bij vochtig weer.' }
   ];
   function samenvatting(s) {
-    const b = ensure(s); const st = stats(b); const t = b.type ? BTYPES[b.type].label : 'nog niet gekozen';
+    const b = kijk(s); const st = stats(b); const t = b.type ? BTYPES[b.type].label : 'nog niet gekozen';
     return 'Type: ' + t + '. Percelen: ' + st.percelen + ' (' + st.hectare + ' ha, ' + st.teOogsten + ' oogstklaar). Dieren: ' + st.dieren + ' in ' + st.dierGroepen + ' groepen. Open taken: ' + st.openTaken + '.';
   }
   // Ingebouwde opdrachtherkenning: laat de adviseur ook zonder Claude iets DOEN.
@@ -30,7 +30,7 @@ module.exports = (ctx) => {
     m = q.match(/za(?:ai|aien|ien)\s+([a-z]+)\s+(?:op|in)\s+"?([a-z0-9 \-]{2,40}?)"?$/);
     if (m) {
       const gewasId = Object.keys(GEWASSEN).find(k => k === m[1] || GEWASSEN[k].label.toLowerCase() === m[1]);
-      const b = ensure(s); const p = b.percelen.find(x => x.naam.toLowerCase() === m[2].trim());
+      const b = kijk(s); const p = b.percelen.find(x => x.naam.toLowerCase() === m[2].trim());
       if (!gewasId) return { antwoord: 'Ik ken het gewas "' + m[1] + '" niet.' };
       if (!p) return { antwoord: 'Ik vind geen perceel "' + m[2].trim() + '".' };
       const r = zaaiPerceel(s, p.id, gewasId);
@@ -38,7 +38,7 @@ module.exports = (ctx) => {
     }
     // "oogst <perceelnaam>"
     m = q.match(/oogst\s+(?:perceel\s+)?"?([a-z0-9 \-]{2,40}?)"?$/);
-    if (m) { const b = ensure(s); const p = b.percelen.find(x => x.naam.toLowerCase() === m[1].trim()); if (!p) return { antwoord: 'Ik vind geen perceel "' + m[1].trim() + '".' }; const r = oogstPerceel(s, p.id); return r.error ? { antwoord: r.error } : { antwoord: p.naam + ' geoogst: ' + r.opbrengst + ' ' + r.eenheid + '.', gedaan: true }; }
+    if (m) { const b = kijk(s); const p = b.percelen.find(x => x.naam.toLowerCase() === m[1].trim()); if (!p) return { antwoord: 'Ik vind geen perceel "' + m[1].trim() + '".' }; const r = oogstPerceel(s, p.id); return r.error ? { antwoord: r.error } : { antwoord: p.naam + ' geoogst: ' + r.opbrengst + ' ' + r.eenheid + '.', gedaan: true }; }
     // "voeg <n> <dier> toe" / "zet <n> koeien"
     m = q.match(/(?:voeg|zet|koop)\s+(\d{1,7})\s+([a-z]+)/);
     if (m) {

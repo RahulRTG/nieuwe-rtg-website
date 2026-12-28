@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-119 productpagina's voldoen aan de volledige migratiecontrole; 211 nog niet.
+120 productpagina's voldoen aan de volledige migratiecontrole; 210 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -799,3 +799,28 @@ Alle drie tests, inclusief de browserproef, slagen zonder overslagen. Mobiel
 en desktop zijn visueel bekeken. De DS-controle telt 119 gemigreerde
 productpagina's zonder schendingen; de repositorycontrole slaagt. De 211
 overige productpagina's en 912 verlopen APPWERKT-bewijzen blijven open.
+
+
+### Passkeys: herkenbaar beheer met bestaande identiteitsbevestiging
+
+Het passkeyscherm gebruikt de centrale DS-root, de drie modi en Edge voor
+inloggen, toevoegen en verwijderen. De zichtbare veldnaam vervangt het verborgen
+label en de sleutellijst gebruikt typografie in plaats van een emoji. De uitleg
+maakt onderscheid tussen de passkey en de bevestiging op het toestel. De
+bestaande WebAuthn-ceremonies, serverautorisatie en herbevestiging blijven intact.
+
+De gedeelde wachtwoordbevestiging kiest op een gemigreerde host de bestaande
+DS-dialoog; overige hosts behouden hun huidige kaart. De browserproef gebruikt
+een virtuele authenticator in Chromium, registreert via Edge na herbevestiging,
+heropent de pagina en verwijdert via de bestaande zware handeling. Daarna leest
+zij de lege lijst terug uit de server en na heropenen. Voor bezoekers zonder
+sessie wordt de route naar de inlog via Edge gecontroleerd.
+
+Vijf gerichte tests slagen zonder overslagen. De browserproef controleert drie
+modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve DS-laadketen.
+Mobiel, desktop en het bevestigingsvenster zijn visueel bekeken. Dit is geen
+kwalificatie van alle authenticatoren, apparaten of het volledige identitydomein.
+
+De DS-controle telt 120 volledig gemigreerde productpagina's zonder
+schendingen. De repositorycontrole slaagt. De 210 overige productpagina's,
+912 verlopen APPWERKT-bewijzen en productiepoorten blijven open.

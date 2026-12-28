@@ -19,7 +19,7 @@
   function wachtwoord(uitleg) {
     return new Promise(function (klaar) {
       var d = document.createElement('dialog');
-      d.className = 'kaart';
+      d.className = document.documentElement.hasAttribute('data-ds') ? 'ds-dialoog' : 'kaart';
       d.setAttribute('aria-labelledby', 'rtgHbTitel');
       var f = document.createElement('form');
       f.method = 'dialog';

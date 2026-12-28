@@ -19599,8 +19599,8 @@
       "staat": "gezakt",
       "module": "server/db/postgres-verzoeken.js",
       "operator": "===->!==#0",
-      "gezakt": 5,
-      "geprobeerd": 4
+      "gezakt": 8,
+      "geprobeerd": 8
     },
     "retail-annulering.test.js": {
       "soort": "puur",
@@ -25186,9 +25186,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/db/tx/index.js",
-      "operator": "return-weg#0",
-      "gezakt": 2,
-      "geprobeerd": 5
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "txledger.pg.test.js": {
       "soort": "puur",
@@ -26639,7 +26639,7 @@
       "staat": "gezakt",
       "module": "server/db/state.js",
       "operator": "!==->===#0",
-      "gezakt": 30,
+      "gezakt": 32,
       "geprobeerd": 2
     },
     "vuurplan.test.js": {

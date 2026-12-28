@@ -51,6 +51,7 @@ function controleer(root, regel, basis) {
 }
 
 async function voerUit({ root, regel, basis, instrument }) {
+  const uitvoerderHash = hash(fs.readFileSync(__filename));
   const { patch, na, huidig } = controleer(root, regel, basis);
   if (!sha(instrument) || regel.proef?.instrument?.commit !== instrument)
     throw new Error('Meetinstrument moet afzonderlijk zijn vastgezet.');
@@ -75,8 +76,9 @@ async function voerUit({ root, regel, basis, instrument }) {
   const plan = { ...regel.proef, formaat: 'rtg-herhaalvergelijking-v1', basis, scope: regel.paden,
     kandidaten: [{ id: 'reparatie', commit: kandidaat }] };
   const bewijs = await vergelijk({ root, plan, basis, instrument });
-  return { formaat: regel.formaat, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
-    basis, kandidaat, bewijs, stand: bewijs.oordeel.stand === 'VOORSTEL' ? 'VOORSTEL' : 'NIET_TOEPASSEN',
+  return { formaat: regel.formaat, uitvoerderHash, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
+    basis, kandidaat, bewijs, stand: hash(fs.readFileSync(__filename)) === uitvoerderHash && bewijs.oordeel.stand === 'VOORSTEL'
+      ? 'VOORSTEL' : 'NIET_TOEPASSEN',
     onafhankelijkeGoedkeuring: false,
     herstel: 'De werkboom en branch van de aanroeper zijn niet gewijzigd; tijdelijke worktrees zijn verwijderd.' };
 }

@@ -115,7 +115,8 @@ function proef(script, worktree, tijdelijk, timeout) {
 }
 
 async function vergelijk({ root, plan, basis, instrument }) {
-  const start = Date.now(), meter = planControle(root, plan, basis, instrument);
+  const start = Date.now(), uitvoerderHash = hash(fs.readFileSync(__filename));
+  const meter = planControle(root, plan, basis, instrument);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaalvergelijking-'));
   const script = path.join(temp, 'instrument.cjs');
   const kolommen = [];
@@ -147,9 +148,10 @@ async function vergelijk({ root, plan, basis, instrument }) {
       // Een gewijzigd instrument mag nooit bij de volgende proef worden gebruikt.
       if (hash(fs.readFileSync(script)) !== meter.hash) break;
     }
-    const oordeel = kolommen.length === plan.kandidaten.length + 1 ? keuze(kolommen)
+    const oordeel = hash(fs.readFileSync(__filename)) === uitvoerderHash &&
+      kolommen.length === plan.kandidaten.length + 1 ? keuze(kolommen)
       : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
-    return { formaat: plan.formaat, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
+    return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
       omgeving: plan.omgeving, node: process.version, duurMs: Date.now() - start, kolommen, oordeel, onafhankelijkeGoedkeuring: false };
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }

@@ -38,6 +38,7 @@ test('herhaalt reparatie in isolatie, meet gedrag opnieuw en verandert geen aanr
   const r = await T.voerUit(f);
   assert.equal(r.stand, 'VOORSTEL');
   assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.match(r.uitvoerderHash, /^[a-f0-9]{64}$/);
   assert.equal(r.bewijs.kolommen[0].uitslag.garanties.gedrag, 'FAIL');
   assert.equal(r.bewijs.kolommen[1].uitslag.garanties.gedrag, 'PASS');
   assert.equal(f.git('rev-parse', r.kandidaat + ':bron.js'), f.git('rev-parse', f.regel.na + ':bron.js'));

@@ -13,6 +13,7 @@ const HARNESS = `const fs=require('node:fs'),path=require('node:path');
 const root=process.argv[2], x=JSON.parse(fs.readFileSync(path.join(root,'case.json')));
 if(x.mode==='timeout')setInterval(()=>{},1000);
 else {
+ if(x.mode==='control')fs.appendFileSync(x.controller,'\\n// gewijzigde controle');
  if(x.mode==='edit')fs.writeFileSync(path.join(root,'case.json'),'{}');
  if(x.mode==='meter')fs.writeFileSync(__filename,'throw Error("vervangen")');
  if(x.mode==='secret' && process.env.CURE_TEST_SECRET)throw Error('omgeving gelekt');
@@ -40,6 +41,7 @@ test('echte worktrees vergelijken basis en twee oplossingen zonder bronwijziging
   const r = await H.vergelijk(f);
   assert.deepEqual(r.oordeel, { stand: 'VOORSTEL', voorstel: 'k0' });
   assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.match(r.uitvoerderHash, /^[a-f0-9]{64}$/);
   assert.equal(r.kolommen.length, 3);
   assert.ok(r.kolommen.every(k => k.stand === 'GEMETEN' && k.proces.code === 0));
   assert.equal(f.git('status', '--porcelain'), '');
@@ -120,4 +122,15 @@ test('vergelijkings-CLI begrenst plan en recept vóór JSON-verwerking', t => {
     assert.equal(r.status, 2);
     assert.match(r.stderr, /maximaal 1 MiB/);
   }
+});
+
+test('gewijzigde vergelijkingscode kan geen voorstel afgeven', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-controlebinding-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const naam of ['herhaalvergelijking.js', 'ci-beleidsgrens.js'])
+    fs.copyFileSync(path.join(__dirname, '../scripts/lib', naam), path.join(dir, naam));
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1, mode: 'control', controller: path.join(dir, 'herhaalvergelijking.js') }]);
+  const r = await require(path.join(dir, 'herhaalvergelijking.js')).vergelijk(f);
+  assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.oordeel.voorstel, null);
 });

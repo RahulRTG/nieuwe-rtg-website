@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html data-ds="1" lang="nl">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,83 +9,15 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icons/backoffice.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<style>
-  body{margin:0;padding-bottom:3rem;}
-  main{max-width:64rem;margin:0 auto;padding:1.1rem;}
-  header{display:flex;align-items:center;gap:.9rem;padding:1rem 1.1rem .7rem;
-    border-bottom:1px solid var(--rtg-line);max-width:64rem;margin:0 auto;}
-  header .weg{display:inline-flex;align-items:center;min-height:24px;margin-left:auto;color:var(--rtg-soft);text-decoration:none;font-size:.78rem;}
-  header .weg:hover,header .weg:focus-visible{color:var(--rtg-goud);}
 
-  header .weg + .weg{margin-left:.9rem;}
-  .ey{font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-goud);}
-  h1{font-size:1.3rem;margin:.1rem 0 0;}
-  h2{font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;
-    color:var(--rtg-soft);margin:1.7rem 0 .5rem;font-weight:500;}
-  .uitleg{color:var(--rtg-muted);font-size:.86rem;line-height:1.65;max-width:46rem;}
-  .soorten{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:.45rem;}
-  .soort{border:1px solid var(--rtg-line);background:var(--rtg-card2);padding:.6rem .7rem;
-    text-align:left;font:inherit;color:var(--rtg-txt);cursor:pointer;display:block;width:100%;}
-  .soort:hover,.soort:focus-visible{border-color:var(--rtg-goud);}
-  .soort[aria-pressed="true"]{border-color:var(--rtg-goud);background:var(--rtg-card);}
-  .soort b{display:block;font-size:.74rem;letter-spacing:.09em;text-transform:uppercase;}
-  .soort .n{display:block;font-size:1.05rem;margin:.15rem 0 .25rem;
-    font-variant-numeric:var(--rtg-cijfers);}
-  .soort small{display:block;font-size:.66rem;color:var(--rtg-soft);line-height:1.5;}
-  .zoekrij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin:.7rem 0;}
-  .zoekrij input,.zoekrij select{border:1px solid var(--rtg-line);background:var(--rtg-card2);
-    color:var(--rtg-txt);font:inherit;font-size:.85rem;padding:.5rem .65rem;}
-  /* ALLEEN het zoekveld rekt op. Stond hier `.zoekrij input`, dan rekt het
-     vinkje in het label mee en komt het los van zijn eigen tekst te staan --
-     zichtbaar in de eerste schermproef. */
-  .zoekrij input[type="search"]{flex:1;min-width:11rem;}
-  .zoekrij input[type="checkbox"]{flex:0 0 auto;margin:0;}
-  .zoekrij label{font-size:.8rem;color:var(--rtg-muted);display:flex;align-items:center;gap:.35rem;}
-  .soort,.zoekrij>button,.pager>button,.voet>button{border:1px solid var(--rtg-line);background:transparent;color:var(--rtg-txt);
-    font:inherit;font-size:.82rem;padding:.5rem .8rem;cursor:pointer;}
-  .soort:hover,.zoekrij>button:hover,.pager>button:hover,.voet>button:hover{border-color:var(--rtg-goud);}
-  .pager>button:disabled{opacity:1;color:var(--rtg-muted);border-color:var(--rtg-line);cursor:default;}
-  .ding{cursor:pointer;display:flex;gap:.6rem;align-items:baseline;flex-wrap:wrap;}
-  .ding .srt{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--rtg-soft);min-width:5.4rem;}
-  .ding .nm{font-weight:500;}
-  .ding .dt{color:var(--rtg-soft);font-size:.78rem;flex:1;min-width:9rem;
-    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .knop{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;
-    border:1px solid var(--rtg-line);padding:.1rem .4rem;color:var(--rtg-soft);}
-  .knop[data-stand="aan"]{color:var(--rtg-txt);border-color:var(--rtg-goud);}
-  .knop[data-stand="storing"]{color:var(--rtg-txt);border-color:var(--rtg-bordeaux,#9E1C40);}
-  .pager{display:flex;gap:.6rem;align-items:center;justify-content:center;
-    margin-top:.7rem;font-size:.8rem;color:var(--rtg-soft);}
-  .leeg{color:var(--rtg-soft);font-size:.85rem;padding:.8rem 0;}
-  dialog{border:1px solid var(--rtg-line);background:var(--rtg-card);color:var(--rtg-txt);
-    max-width:42rem;width:92vw;padding:0;}
-  dialog::backdrop{background:rgba(12,12,11,.72);}
-  dialog .kop{padding:.9rem 1.1rem;border-bottom:1px solid var(--rtg-line);}
-  dialog .lijf{padding:.7rem 1.1rem 1.1rem;max-height:66vh;overflow:auto;}
-  dialog .voet{padding:.7rem 1.1rem;border-top:1px solid var(--rtg-line);text-align:right;}
-  .veld{border-bottom:1px solid var(--rtg-line);padding:.6rem 0;}
-  .veld .lb{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--rtg-soft);}
-  .veld .wd{font-size:.86rem;line-height:1.6;margin-top:.15rem;}
-  .getallen{display:grid;grid-template-columns:repeat(auto-fit,minmax(6rem,1fr));gap:.35rem;margin-top:.4rem;}
-  .getallen div{border:1px solid var(--rtg-line);padding:.35rem .5rem;font-size:.72rem;}
-  .getallen b{display:block;font-variant-numeric:var(--rtg-cijfers);}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-modus="pro" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-ds-scherm="collectie" class="ds-scherm ds-registerruimte ds-platformregister" data-rtg-modus="pro" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
-<header>
+<header class="registerkop">
   <div><div class="ey">RTG Kantoor</div><h1 class="rtg-ceremonie">Platformregister</h1></div>
   <a class="weg" href="/apps/routedossier.html">Routedossier -&gt;</a>
   <a class="weg" href="/apps/kantoor.html">&lt;- Kantoor</a>
@@ -109,19 +41,19 @@
       <option value="">elke status</option>
     </select>
     <label><input type="checkbox" id="aandacht"> alleen wat aandacht vraagt</label>
-    <button id="zoeken">Zoeken</button>
-    <button id="wis">Wis filter</button>
+    <button id="zoeken" type="button" data-ds-actie="Zoek in het register">Zoeken</button>
+    <button id="wis" type="button" data-ds-actie="Wis filter">Wis filter</button>
   </div>
-  <p class="uitleg" id="filteruitleg"></p>
+  <p class="uitleg" id="filteruitleg" role="status"></p>
   <div class="rtg-register" id="lijst"><div class="leeg">Laden…</div></div>
   <div class="pager">
-    <button id="vorige">&lt;- Vorige</button>
+    <button id="vorige" type="button" data-ds-actie="Vorige registerpagina">&lt;- Vorige</button>
     <span id="paginatel"></span>
-    <button id="volgende">Volgende -&gt;</button>
+    <button id="volgende" type="button" data-ds-actie="Volgende registerpagina">Volgende -&gt;</button>
   </div>
 </main>
 
-<dialog id="kaart">
+<dialog id="kaart" aria-labelledby="kNaam">
   <div class="kop"><div class="ey" id="kSoort"></div><b id="kNaam"></b></div>
   <div class="lijf" id="kLijf"></div>
   <div class="voet"><button id="kSluit">Sluiten</button></div>
@@ -162,7 +94,7 @@
       body: JSON.stringify(lijf)
     });
     if (r.status === 401) return naarInlog();
-    const d = await r.json().catch(() => ({}));
+    const d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Het register is niet op te halen.');
     return d;
   }
@@ -306,7 +238,11 @@
       laatste = d;
       tekenSoorten(d); tekenSamenvatting(d); vulStaten(d); tekenLijst(d);
     } catch (e) {
-      $('#lijst').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>';
+      $('#lijst').innerHTML = '<div class="leeg" role="status">' + esc(e instanceof TypeError ? 'Geen verbinding. Het register is niet opgehaald.' : e.message) + '</div>';
+      $('#samenvatting').textContent = 'Register niet beschikbaar.';
+      $('#filteruitleg').textContent = '';
+      $('#paginatel').textContent = '';
+      $('#vorige').disabled = $('#volgende').disabled = true;
     }
   }
 

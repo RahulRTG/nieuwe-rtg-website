@@ -181,7 +181,8 @@
     "persoonlijk-inzicht",
     "hulpruimte",
     "zakelijk-schermen",
-    "leefruimte"
+    "leefruimte",
+    "registerruimte"
   ],
   "themabaar": [
     "--ds-grond",
@@ -489,6 +490,8 @@
     "public/apps/merken.html": "test/zakelijk-schermen-ds.e2e.js",
     "public/apps/partner-worden.html": "test/zakelijk-schermen-ds.e2e.js",
     "public/apps/leven.html": "test/leefruimte-ds.e2e.js",
-    "public/apps/living-os.html": "test/leefruimte-ds.e2e.js"
+    "public/apps/living-os.html": "test/leefruimte-ds.e2e.js",
+    "public/apps/platformregister.html": "test/registerruimte-ds.e2e.js",
+    "public/apps/appstore-dossier.html": "test/registerruimte-ds.e2e.js"
   }
 }

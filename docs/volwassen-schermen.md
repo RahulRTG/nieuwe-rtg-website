@@ -2200,3 +2200,39 @@ Build, DS-controle (212 schermen, geen schendingen) en de definitieve
 repositorycontrole (78 regels) zijn geslaagd. Logs:
 `.review/leefruimte-build.log`, `.review/leefruimte-ds-final.log`,
 `.review/leefruimte-check-final.log`.
+
+
+### Platformregister en App Store-inkoopdossier — 29 december 2026
+
+`platformregister.html` en `appstore-dossier.html` gebruiken de centrale DS-root
+met `registerruimte.css`. Oude stijllagen en beide inline stijlblokken zijn
+verwijderd. Gedeelde typografie, fijne scheidingen, subtiele statusaccenten en
+flexibele lijsten vervangen de lokale vormgeving. De registerkaart heeft een
+benoemd native dialoogvenster met toetsenbordbediening.
+
+Edge zoekt in het register, wist filters, bladert en leest het dossier opnieuw.
+Het appdossier kan terug naar het kanaaldossier. Deze handelingen lezen alleen;
+schakelen blijft van de boardroom. Leden- en kantoortoegang blijven door de
+bestaande server afgedwongen. Bij verbindingsverlies verschijnt een leesfout,
+verdwijnt de oude paginasamenvatting en stopt paginering totdat herladen slaagt.
+JSON-fouten worden niet meer als een leeg succesvol antwoord behandeld.
+
+Bewijs: 17 domeintests en 1 echte browserproef geslaagd, zonder skips. De proef
+vergelijkt registerregels en dossierbewijs met de werkelijke serverantwoorden,
+controleert paginering, lege filters, het aandachtsfilter, native dialoogfocus,
+leesfouten en herstel, en toegang zonder sessie. De browsermatrix omvat
+390/820/1440 pixels, licht/donker/bordeaux, RTL, 200% tekst en alleen DS-stijlen.
+De app voor de dossierproef wordt uitsluitend in de tijdelijke testdatabase
+gepubliceerd; de toegankelijkheidskeuring is een expliciete fixture. Dit is
+geen certificering van een echte app of van de uitgeversketen.
+Logs: `.review/registerruimte-domein.log`, `.review/registerruimte-browser.log`;
+beelden: `.review/registerruimte-beelden/`.
+
+Stand: **214/332 HTML-schermen**, 118 resterend. De 912 verlopen APPWERKT-bewijzen
+blijven open. Deze schermmigratie is geen herkwalificatie van EAP, Trust Anchor
+of productie. Niet gemerged of live gepubliceerd.
+
+Build, DS-controle (214 schermen, geen schendingen) en volledige
+repositorycontrole (78 regels) zijn geslaagd. Logs:
+`.review/registerruimte-build.log`, `.review/registerruimte-ds-final.log`,
+`.review/registerruimte-check.log`.

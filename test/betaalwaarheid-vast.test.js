@@ -19,9 +19,9 @@ let nummer = 0;
 /* `bank` zegt wat de provider antwoordt; `gebeld` onthoudt per gesprek wat er toen al vaststond. */
 function tuig(begin) {
   const o = opslag({ betaalWaarheid: {}, betaalWaarheidMeldingen: {}, bestellingen: {}, ...begin });
-  const bank = { status: 'succeeded', terug: 'refunded', fout: null }, gebeld = [];
+  const bank = { status: 'succeeded', terug: 'refunded', fout: null, tussendoor: null }, gebeld = [];
   const vraag = { actor: 'acc:1', idem: 'proef-' + (++nummer), soort: 'bestelling', bronRef: 'rek-1', centen: 2500 };
-  let n = 0;
+  let n = 0, p = 0;
   const vastgelegd = () => Object.values(o.bewaard('betaalWaarheid') || {});
   const bel = (wat, uit) => {
     gebeld.push({ wat, vast: vastgelegd()[0] });
@@ -32,7 +32,8 @@ function tuig(begin) {
   const { betaalWaarheid: bw } = require('../server/opzet/betaalketen')({ db, save, crypto, env: {},
     bewerkCollectie: o.stap, log: { uitzondering() {} },
     betaal: {
-      maakBetaling: async v => bel('betaling', { id: 'pi_1', status: bank.status, aanbieder: 'stripe', bedrag: bank.bedrag || v.bedrag, valuta: v.valuta }),
+      maakBetaling: async v => { if (bank.tussendoor) { const doe = bank.tussendoor; bank.tussendoor = null; await doe(); }
+        return bel('betaling', { id: 'pi_' + (++p), status: bank.status, aanbieder: 'stripe', bedrag: bank.bedrag || v.bedrag, valuta: v.valuta }); },
       haalBetaling: async (_a, id) => bel('navraag', { id, status: bank.status, aanbieder: 'stripe', bedrag: 2500, valuta: 'eur' }),
       maakTerugbetaling: async v => bel('terug', { id: 're_' + (++n), status: bank.terug, aanbieder: 'stripe', bedrag: v.bedrag, valuta: v.valuta })
     } });
@@ -41,7 +42,9 @@ function tuig(begin) {
     if (bank.domeinFout) throw new Error('de zaak kon het niet bevestigen');
   });
   const start = (opties) => o.verzoek(async () => bw.begin(bw.maak(vraag).id, { aanbieder: 'stripe' }), opties);
-  return { o, bw, bank, gebeld, start, rij: () => vastgelegd()[0],
+  /* Nog een betaling, voor hetzelfde of een ander stuk; `enkel` zegt dat er maar een tegelijk mag lopen. */
+  const nog = (bronRef, enkel) => bw.begin(bw.maak({ ...vraag, idem: 'proef-' + (++nummer), bronRef }).id, { aanbieder: 'stripe', enkel });
+  return { o, bw, bank, gebeld, start, nog, alle: vastgelegd, rij: () => vastgelegd()[0],
     soorten: () => vastgelegd()[0].gebeurtenissen.map(g => g.soort) };
 }
 
@@ -119,4 +122,87 @@ test('zonder vastlegging vooraf gaat er ook geen terugbetaling de deur uit', asy
   t.o.stand.faal = sql => sql === 'COMMIT';
   await assert.rejects(t.o.verzoek(() => t.bw.terugbetalen(t.rij().id, { idem: 'terug', centen: 1000 }), { geweigerd: true }), /lukt niet/);
   assert.deepEqual(t.gebeld.map(g => g.wat), ['betaling']); assert.equal(t.rij().terugbetaalOpdrachten, undefined);
+});
+
+/* TWEE BETALINGEN IN EEN VERZOEK. "Alles betalen" en een pakket meldingen van de bank handelen er een af en
+   beginnen dan aan de volgende. Die legt de betaalwaarheid vroeg vast, en het werk van de eerste nog niet. */
+const keten = r => r.gebeurtenissen.every((g, i) => g.vorig === (i ? r.gebeurtenissen[i - 1].zegel : 'BEGIN'));
+
+test('valt de bank uit bij de tweede betaling, dan komt het werk van de eerste er in de volgende ronde alsnog', async () => {
+  const t = tuig();
+  await assert.rejects(t.o.verzoek(async () => {
+    await t.nog('rek-1');
+    t.bank.fout = { code: 'ECONNRESET' };
+    await t.nog('rek-2');
+  }), /geen antwoord/);
+  const eerste = () => t.alle().find(r => r.bronRef === 'rek-1');
+  assert.equal(eerste().status, 'BEVESTIGD', 'het geld is binnen');
+  assert.deepEqual(t.o.bewaard('bestellingen'), {}, 'en het werk van de zaak ging met het verzoek terug');
+  assert.equal(eerste().afgehandeldAt, undefined, 'dan zegt RTG ook niet dat het gedaan is');
+  t.bank.fout = null;
+  await t.o.verzoek(() => t.bw.ronde({ tot: Date.now() + 3600000 }));
+  assert.ok(eerste().afgehandeldAt); assert.equal(t.o.bewaard('bestellingen')['rek-1'].betaald, true);
+});
+
+test('lukken ze allebei, dan staan ze allebei een keer afgehandeld, met een sluitende keten', async () => {
+  const t = tuig();
+  await t.o.verzoek(async () => {
+    await t.nog('rek-1'); await t.nog('rek-2');
+    const [een] = Object.values(db.data.betaalWaarheid);
+    assert.ok(een.afgehandeldAt, 'binnen het verzoek is de eerste gewoon klaar');
+    await t.bw.begin(een.id, { aanbieder: 'stripe' }); // nog eens vragen handelt haar niet nog eens af
+  });
+  assert.equal(t.alle().length, 2);
+  for (const r of t.alle()) {
+    assert.ok(r.afgehandeldAt, r.bronRef); assert.ok(keten(r), r.bronRef);
+    assert.equal(r.gebeurtenissen.filter(g => g.soort === 'DOMEIN_AFGEHANDELD').length, 1, r.bronRef);
+  }
+  assert.deepEqual(Object.keys(t.o.bewaard('bestellingen')).sort(), ['rek-1', 'rek-2']);
+  assert.equal(t.gebeld.length, 2);
+});
+
+test('twee tabbladen rekenen dezelfde rekening af: de bank wordt een keer gebeld', async () => {
+  const t = tuig(); let tweede;
+  t.bank.tussendoor = async () => { tweede = await t.o.verzoek(() => t.nog('rek-1', [])).then(() => 'betaald', e => e); };
+  await t.o.verzoek(() => t.nog('rek-1', []));
+  assert.equal(tweede.code, 'BETAALBRON_BEZET'); assert.equal(tweede.nietVerstuurd, true, 'er is niets verstuurd');
+  assert.equal(tweede.betalingId, t.gebeld[0].vast.id, 'zij wijst de betaling aan die er loopt');
+  assert.equal(t.gebeld.length, 1); assert.equal(t.alle().length, 1);
+  assert.deepEqual(t.o.storingen, [], 'en de opslag blijft open voor de rest');
+});
+
+test('wat al verwerkt of afgewezen is houdt een nieuwe betaling niet tegen, en opladen mag altijd twee keer', async () => {
+  const t = tuig();
+  const eerste = await t.o.verzoek(() => t.nog('rek-1', []));
+  await assert.rejects(t.o.verzoek(() => t.nog('rek-1', [])), { code: 'BETAALBRON_BEZET' });
+  await t.o.verzoek(() => t.nog('rek-1', [eerste.betaling.id])); // de rest van dezelfde rekening
+  t.bank.status = 'canceled'; await t.o.verzoek(() => t.nog('rek-2', []));
+  t.bank.status = 'succeeded'; await t.o.verzoek(() => t.nog('rek-2', []));
+  await t.o.verzoek(() => t.nog('tegoed')); await t.o.verzoek(() => t.nog('tegoed'));
+  assert.equal(t.gebeld.length, 6);
+});
+
+test('ging er elders net iets terug dat dit verzoek niet zag, dan betaalt het niet ook nog eens terug', async () => {
+  const t = tuig(); await t.start();
+  const id = t.rij().id, terug = idem => t.o.verzoek(() => t.bw.terugbetalen(id, { idem, centen: 1000, reden: 'een ' + idem }));
+  t.o.ander('betaalWaarheid', kaart => { kaart[id].terugbetaalOpdrachten = [{ id: 'TR-ELDERS', idemSleutel: 'x', centen: 1000, status: 'BEVESTIGD' }]; });
+  const fout = await terug('twee').then(() => null, e => e);
+  assert.deepEqual([fout.code, fout.nietVerstuurd, fout.status], ['TERUGBETALING_INGEHAALD', true, 409]);
+  assert.deepEqual(t.gebeld.map(g => g.wat), ['betaling'], 'de bank is er niet voor gebeld');
+  assert.deepEqual(t.rij().terugbetaalOpdrachten.map(o => o.id), ['TR-ELDERS']); assert.deepEqual(t.o.storingen, []);
+});
+
+test('ook een betaling die op een andere server begon houdt een tweede voor hetzelfde stuk tegen', async () => {
+  const t = tuig();
+  t.o.ander('betaalWaarheid', kaart => { kaart['BW-ELDERS'] = { id: 'BW-ELDERS', soort: 'bestelling', bronRef: 'rek-1', centen: 2500,
+    status: 'WACHT_OP_KLANT', gebeurtenissen: [] }; });
+  await assert.rejects(t.o.verzoek(() => t.nog('rek-1', [])), { code: 'BETAALBRON_BEZET', betalingId: 'BW-ELDERS' });
+  assert.equal(t.gebeld.length, 0); assert.equal(t.alle().length, 1);
+});
+
+test('zonder verzoek (JSON, SQLite) geldt dezelfde grens, op wat er dan staat', async () => {
+  const t = tuig();
+  t.bank.status = 'processing'; await t.nog('rek-1', []);
+  await assert.rejects(t.nog('rek-1', []), { code: 'BETAALBRON_BEZET' });
+  assert.equal(t.gebeld.length, 1);
 });

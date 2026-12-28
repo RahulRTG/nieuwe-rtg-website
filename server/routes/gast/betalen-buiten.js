@@ -61,14 +61,15 @@ module.exports = function betaalBuiten(ctx) {
     try { sseToSupplier(c.zaakcode, 'sync', { scope: 'horeca' }); } catch (e) {}
   });
 
+  const LOOPT = { status: 409, code: 'betaling-loopt',
+    error: 'Deze bestelling wacht al op een betaalbevestiging. Betaal niet opnieuw; bekijk eerst de actuele stand.' };
   function bewaakRekening(rek) {
     if (!rek || !rek.betaalSlot) return null;
     const w = betaalWaarheid.van(rek.betaalSlot.betalingId);
     if (!w || ['GEWEIGERD', 'GEANNULEERD'].includes(w.status)) {
       delete rek.betaalSlot; save(); return null;
     }
-    return { status: 409, code: 'betaling-loopt',
-      error: 'Deze bestelling wacht al op een betaalbevestiging. Betaal niet opnieuw; bekijk eerst de actuele stand.' };
+    return LOOPT;
   }
 
   app.post('/api/gast/bezorg/betaling/start', auth, async (req, res) => {
@@ -97,6 +98,7 @@ module.exports = function betaalBuiten(ctx) {
       save();
       const basis = appUrl(req);
       const uit = await betaalWaarheid.begin(w.id, { aanbieder: b.aanbieder,
+        enkel: (rek.betalingen || []).map(x => x.waarheidId), // een tweede tabblad belt de bank niet nog eens
         methode: b.aanbieder === 'mollie' ? 'ideal' : b.aanbieder === 'stripe' ? 'hosted' : 'online',
         omschrijving: (s.name + ' · bestelling ' + rek.id).slice(0, 120),
         returnUrl: basis + '/apps/bestellen.html?betaling=' + encodeURIComponent(w.id),
@@ -105,10 +107,11 @@ module.exports = function betaalBuiten(ctx) {
       save();
       return res.json(Object.assign({ ok: true, rekeningId: rek.id }, uit));
     } catch (e) {
+      if (e.code === 'BETAALBRON_BEZET') { delete rek.betaalSlot; save(); return res.status(LOOPT.status).json(LOOPT); }
       // misschien afgeschreven (MONEY-012): slot blijft, anders betaalt de gast opnieuw
-      const onbekend = !!(w && betaalWaarheid.publiek(w).onbekend);
-      if (w && !onbekend && rek.betaalSlot && rek.betaalSlot.betalingId === w.id && !w.providerId) delete rek.betaalSlot;
-      save(); werkStaat();
+      const nu = w && betaalWaarheid.van(w.id), onbekend = !!(nu && betaalWaarheid.publiek(nu).onbekend);
+      if (nu && !onbekend && rek.betaalSlot && rek.betaalSlot.betalingId === w.id && !nu.providerId) delete rek.betaalSlot;
+      save(); if (e.code !== 'BETAAL_AFHANDELING_MISLUKT') werkStaat(); // een halve afwikkeling gaat terug
       if (onbekend) return res.status(502).json({ code: 'uitkomst-onbekend', betalingId: w.id,
         error: 'De betaling gaf geen uitsluitsel. Betaal niet opnieuw; RTG zoekt het na.' });
       return res.status(502).json({ error: 'De betaling kon niet veilig starten. Je bestelling staat wel opgeslagen; er is niets dubbel afgeschreven.', code: 'provider-niet-bereikbaar' });

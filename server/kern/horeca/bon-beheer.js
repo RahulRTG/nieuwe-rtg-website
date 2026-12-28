@@ -133,6 +133,15 @@ module.exports = ({ transactie, zoekIn, vanId, geldig, mutatie, t }) => {
     });
   }
 
+  /* Wat er op een afboeking al terugging, met de herkomst erbij. */
+  function teruggeboekt({ zaak, id, ref }) {
+    return transactie(bron => {
+      const b = vanId(bron, zaak, id);
+      return ((b && b.mutaties) || []).filter(x => x && x.soort === 'teruggeboekt' && x.ref === ref)
+        .map(x => ({ reden: x.bron, centen: x.centen, status: 'BEVESTIGD', at: x.at }));
+    });
+  }
+
   /* Het restsaldo van een band terug naar de gast: op nul, in de transactie. */
   function leeg({ zaak, id }) {
     return transactie(bron => {
@@ -145,5 +154,5 @@ module.exports = ({ transactie, zoekIn, vanId, geldig, mutatie, t }) => {
     });
   }
 
-  return { terug, lees, koppel, opSessie, intrek, roteer, herstel, leeg };
+  return { terug, teruggeboekt, lees, koppel, opSessie, intrek, roteer, herstel, leeg };
 };

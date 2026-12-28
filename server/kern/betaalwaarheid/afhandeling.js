@@ -8,7 +8,7 @@
 const WACHT_MS = Object.freeze([60 * 1000, 5 * 60 * 1000, 30 * 60 * 1000, 2 * 60 * 60 * 1000]);
 
 module.exports = function maakAfhandeling(ctx) {
-  const { d, doos, save, nuIso, gebeurtenis, STATUS, log, afhandelaars, vast } = ctx;
+  const { d, doos, save, nuIso, gebeurtenis, STATUS, log, afhandelaars, vast, merken } = ctx;
   const anker = ctx.anker || require('./actueel')(doos);
   const beurt = require('./beurt')(log);
   const bezig = new Map();
@@ -37,7 +37,7 @@ module.exports = function maakAfhandeling(ctx) {
     if (!r) return false;
     const actueel = anker(r);
     r = actueel();
-    if (!r || r.status !== STATUS.BEVESTIGD || r.afgehandeldAt) return false;
+    if (!r || r.status !== STATUS.BEVESTIGD || r.afgehandeldAt || (merken && merken.heeft(r.id))) return false;
     const eerder = bezig.get(r.id);
     if (eerder) return eerder;
     const werk = (async () => {
@@ -63,6 +63,7 @@ module.exports = function maakAfhandeling(ctx) {
         r.bijgewerktAt = bijgewerktAt;
         return fout(r, e);
       }
+      if (merken) merken.onthoud(r.id, r.afgehandeldAt); // ligt vast met het werk, niet ervoor (./merken.js)
       return true;
     })();
     bezig.set(r.id, werk);

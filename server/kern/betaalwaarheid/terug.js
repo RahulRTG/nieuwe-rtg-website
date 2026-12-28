@@ -110,12 +110,19 @@ module.exports = function teruglaag(ctx) {
     if (bezig) return bezig;
     // Het bedrag staat ook waar een verzoek pas aan het eind bewaart vast voordat de rail wordt gebeld, en de
     // uitkomst erna, wat de aanroeper zijn lid ook antwoordt (./start.js). Na het vastleggen geldt de verse rij.
-    const nuVast = () => Promise.resolve(vast && vast());
-    const werk = nuVast().then(() => {
+    // Ging er intussen elders iets terug dat dit verzoek niet zag, dan klopt zijn sommetje niet en gaat er niets.
+    const gezien = new Set(opdrachten(r).map(x => x.id));
+    const keur = kaart => {
+      if (opdrachten(kaart.betaalWaarheid[id]).every(x => gezien.has(x.id))) return;
+      throw Object.assign(new Error('Er ging net al iets terug op deze betaling. Kijk eerst hoeveel er nog openstaat.'),
+        { code: 'TERUGBETALING_INGEHAALD', status: 409, nietVerstuurd: true });
+    };
+    const nuVast = nee => Promise.resolve(vast && vast(nee));
+    const werk = nuVast(keur).then(() => {
       const vers = doos()[id];
       return voerTerugbetaling({ r: vers, op: opdrachten(vers).find(x => x.id === op.id), centen, sleutel, invoer,
-        betaal, nuIso, save, gebeurtenis, zetControle, boek, publiek });
-    }).finally(() => nuVast().catch(() => {}));
+        betaal, nuIso, save, gebeurtenis, zetControle, boek, publiek }).finally(() => nuVast().catch(() => {}));
+    });
     lopend.set(op.id, werk);
     try { return await werk; } finally { lopend.delete(op.id); }
   }

@@ -107,7 +107,9 @@ module.exports = (ctx) => {
      de keten wint. Oneindig als niets in de keten een voorraad heeft. */
   function ruimte(fid, eid, productId, moment) {
     const e = editieVind(fid, eid);
-    if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
+    return e ? ruimteIn(e, productId, moment) : { status: 404, error: 'Deze editie bestaat niet.' };
+  }
+  function ruimteIn(e, productId, moment) {
     const id = String(productId || '');
     const k = keten(e, id, new Set());
     if (!k) return { status: 409, error: 'Deze bundel is niet te lezen; kijk de onderdelen na.' };
@@ -121,6 +123,6 @@ module.exports = (ctx) => {
     return { ok: true, product: id, ruimte: vrij === Infinity ? null : Math.max(0, vrij), krapste };
   }
 
-  return { keten, ketenDiepte, productRechten, verbruikt, ruimte, actief,
+  return { keten, ketenDiepte, productRechten, verbruikt, ruimte, ruimteIn, actief,
     KETEN_MAX: MAX_DIEPTE };
 };

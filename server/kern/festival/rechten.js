@@ -83,29 +83,40 @@ module.exports = (ctx) => {
   function pasUitgeven(fid, eid, data) {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
+    const uit = pasIn(e, data);
+    if (uit.ok) save();
+    return uit;
+  }
+
+  /* De rechten van een pas die er nog niet is: { rechten } of { error }. De verkoop vraagt dit
+     ook VOOR de betaling (./verkoop.js), zodat niemand betaalt voor een pas die er niet kan komen. */
+  function rechtenVoor(e, d) {
+    if (d.productId) {
+      const prod = eigenVeld(e.producten, d.productId);
+      return prod ? { rechten: prod.rechten.map(r => ({ ...r })) } : { status: 404, error: 'Dit product bestaat niet.' };
+    }
+    if (!Array.isArray(d.rechten) || !d.rechten.length) return { status: 400, error: 'Geef een product of losse rechten mee.' };
+    const rechten = [];
+    for (const r of d.rechten.slice(0, 50)) {
+      const k = keurRecht(e, r);
+      if (k.error) return { status: 400, error: k.error };
+      rechten.push(k.recht);
+    }
+    return { rechten };
+  }
+
+  /* Op een editie die de aanroeper al in handen heeft; bewaren doet hij. */
+  function pasIn(e, data) {
     const d = data || {};
     const soort = PAS_SOORTEN.includes(String(d.soort)) ? String(d.soort) : 'gast';
     const drager = schoon(d.drager, 60);
     if (!drager) return { status: 400, error: 'Op wiens codenaam staat deze pas?' };
-
-    let rechten = [];
-    if (d.productId) {
-      const prod = eigenVeld(e.producten, d.productId);
-      if (!prod) return { status: 404, error: 'Dit product bestaat niet.' };
-      rechten = prod.rechten.map(r => ({ ...r }));
-    } else if (Array.isArray(d.rechten) && d.rechten.length) {
-      for (const r of d.rechten.slice(0, 50)) {
-        const k = keurRecht(e, r);
-        if (k.error) return { status: 400, error: k.error };
-        rechten.push(k.recht);
-      }
-    } else {
-      return { status: 400, error: 'Geef een product of losse rechten mee.' };
-    }
+    const { rechten, ...geen } = rechtenVoor(e, d);
+    if (!rechten) return geen;
     /* De handmatige uitgifte staat buiten elke antwoordcache (de code staat
        erin). Een herhaling met dezelfde sleutel, of dezelfde pas binnen vijf
        seconden (dubbeltik), maakt dus geen tweede pas: 409 zonder code. */
-    const tik = d.dubbeltik ? pt.afdruk(JSON.stringify([eid, drager, soort, rechten, d.productId || null, d.idem || ''])) : null;
+    const tik = d.dubbeltik ? pt.afdruk(JSON.stringify([e.id, drager, soort, rechten, d.productId || null, d.idem || ''])) : null;
     const eerder = tik && Object.values(e.passen || {}).find(p => p.uitgifte && p.uitgifte.tik === tik &&
       (d.idem || Date.now() - Date.parse(p.at) < 5000));
     if (eerder) return { status: 409, herhaald: true, pas: pt.beeld(eerder),
@@ -115,7 +126,6 @@ module.exports = (ctx) => {
       rechten, ingetrokken: false, toegang: null, scans: [], at: new Date().toISOString() };
     const code = pt.geef(e, pas, d.issuer === 'verkoop' ? 'rtg.festival.verkoop' : 'rtg.festival.organisator');
     e.passen[pas.id] = pas;
-    save();
     // de kale code staat alleen in dit antwoord; op de pas staat de hash
     return { ok: true, eenmalig: true, pas: Object.assign(pt.beeld(pas), { code }) };
   }
@@ -152,7 +162,7 @@ module.exports = (ctx) => {
     });
   }
 
-  return { pasUitgeven, pasIntrekken, pasToon, pasOpCode, pasReden: pt.reden, pasTelBinnen: pt.telBinnen,
+  return { pasUitgeven, pasIn, rechtenVoor, pasIntrekken, pasToon, pasOpCode, pasReden: pt.reden, pasTelBinnen: pt.telBinnen,
     pasBeeld: pt.beeld, pasTransactie: pt.transactie, pasEditieIn: pt.editieIn, keurRecht, PAS_SOORTEN };
 };
 

@@ -10,10 +10,11 @@
 'use strict';
 
 const beeld = require('./beeld');
+const { eisVrij, BEZET } = require('./bron');
 
 /* Fouten waar deze poging geen PROVIDER_FOUT van maakt: de bank antwoordde al, of het verzoek zelf botste. */
 const GEEN_PROVIDERFOUT = ['BETAAL_AFHANDELING_MISLUKT', 'BETAALWAARHEID_PUBLICATIE_CONFLICT',
-  'BETAAL_PROVIDER_HERSTART_ONZEKER', 'PG_REQUEST_CONFLICT'];
+  'BETAAL_PROVIDER_HERSTART_ONZEKER', 'PG_REQUEST_CONFLICT', BEZET];
 
 module.exports = (ctx) => {
   const { doos, save, nuIso, gebeurtenis, naar, STATUS, betaal, anker, ververs, vast,
@@ -61,6 +62,9 @@ module.exports = (ctx) => {
         const inmiddels = await hervatProvider(r, actueel);
         if (inmiddels) return inmiddels;
       }
+      // een betaling tegelijk voor dit stuk: hier op wat dit verzoek ziet, hieronder op wat vaststaat (./bron.js)
+      const keur = opties.enkel && (kaart => eisVrij(kaart, id, opties.enkel));
+      if (keur) keur(doos());
       // startopties vast, eenmalig: een hervatting moet dezelfde aanbieder gebruiken (./hervat.js)
       const eersteStart = !r.start;
       if (eersteStart) r.start = require('./hervat').startVan(opties);
@@ -69,7 +73,8 @@ module.exports = (ctx) => {
       gebeurtenis(r, 'PROVIDER_START', { bron: st.aanbieder || 'automatisch', hervat: !!opties.hervat, aangeroepen: true });
       save(); /* waarheid bestaat VOOR de externe aanroep */
       if (vast) {
-        try { await vast(); } catch (e) { e.nietVerstuurd = true; throw e; } // de bank is dan niet gebeld
+        try { await vast(keur && (kast => keur(kast.betaalWaarheid))); }
+        catch (e) { e.nietVerstuurd = true; throw e; } // de bank is dan niet gebeld
         r = doos()[id];
       }
       actueel = anker(r);

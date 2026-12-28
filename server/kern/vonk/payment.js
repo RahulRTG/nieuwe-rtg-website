@@ -19,56 +19,65 @@ async function betaalIntern(key, mid) {
   if(!m.tafel)return {status:409,error:'Er is geen tafel om te bevestigen; spreek zelf iets af in de chat.'};
   const boek=op=>pay.boekAsync(op);
   const deelname=()=>partnerEligible(m.tafel.supplierCode,{date:m.tafel.datum,time:m.tafel.tijd,service:m.tafel.soort||'diner'});
-  const terug=async(wie,reden)=>{
-    if(!m.betaald[wie]||(m.participationRefunded&&m.participationRefunded[wie]))return;
-    const naam=codenaamVan(wie);
-    await boek({van:'extern:vonk-rtg',naar:'lid:'+naam,centen:RTG_CENTEN,soort:'terug',oms:reden,
-      ref:m.id+':'+wie+':participation-refund-rtg',economischeSleutel:vonkSleutel(m.id+':'+wie+':participation-refund-rtg')});
-    await boek({van:'partner:'+m.tafel.supplierCode,naar:'lid:'+naam,centen:PRIJS_CENTEN-RTG_CENTEN,soort:'terug',oms:reden,
-      ref:m.id+':'+wie+':participation-refund-partner',economischeSleutel:vonkSleutel(m.id+':'+wie+':participation-refund-partner')});
+  const RTG='extern:vonk-rtg',ZAAK='partner:'+m.tafel.supplierCode,REST=PRIJS_CENTEN-RTG_CENTEN;
+  /* Een deel terug naar het lid, op zijn eigen sleutel: nog eens vragen boekt niet nog eens. Zegt of het lukte. */
+  const geef=async(wie,van,centen,oms,deel)=>{
+    const ref=m.id+':'+wie+':'+deel;
+    const r=await boek({van,naar:'lid:'+codenaamVan(wie),centen,soort:'terug',oms,ref,economischeSleutel:vonkSleutel(ref)});
+    return !(r&&r.error);
+  };
+  /* TERUG IS PAS TERUG ALS HET GELD TERUG IS. De zaak kan haar deel al hebben uitbetaald, dus dat gaat eerst:
+     lukt het niet, dan blijft heel de betaling staan, blijft de match open en maakt een volgende poging het af. */
+  const allesTerug=async(wie,oms,deel)=>await geef(wie,ZAAK,REST,oms,deel+'-partner')&&geef(wie,RTG,RTG_CENTEN,oms,deel+'-rtg');
+  const terug=async wie=>{
+    if(!m.betaald[wie]||(m.participationRefunded&&m.participationRefunded[wie]))return true;
+    if(!await allesTerug(wie,'Vonk-date vervallen: partner neemt niet meer deel','participation-refund'))return false;
     m.participationRefunded=m.participationRefunded||{};m.participationRefunded[wie]=nu();delete m.betaald[wie];
+    return true;
   };
-  const sluit=async()=>{
-    for(const wie of [m.a,m.b])await terug(wie,'Vonk-date vervallen: partner neemt niet meer deel');
-    m.participationClosedAt=nu();m.status='wacht-op-betaling';m.halfweg={opties:[],waarom:{deelname:1},keuzes:{}};m.tafel=null;save();
-    werkStaat(); // na `sluit` volgt altijd een 409, en de match is dan wel echt teruggezet
+  const sluit=async zin=>{
+    const alles=[await terug(m.a),await terug(m.b)].every(Boolean);
+    if(alles){m.participationClosedAt=nu();m.status='wacht-op-betaling';m.halfweg={opties:[],waarom:{deelname:1},keuzes:{}};m.tafel=null;}
+    save();werkStaat(); // het antwoord is een nee, en wat hier staat is waar: wie zijn geld terug heeft en wie nog niet
+    return {status:409,code:'PARTNER_NOT_PARTICIPATING',error:zin+(alles?' De betaling is teruggedraaid.'
+      :' Nog niet alles is teruggedraaid; probeer het over een paar minuten nog eens.')};
   };
-  if(!m.reserveringId&&!deelname()){
-    await sluit();
-    return {status:409,code:'PARTNER_NOT_PARTICIPATING',error:'Deze partner neemt niet meer deel aan nieuwe Vonk-dates. Eventuele betaling is teruggedraaid.'};
-  }
+  if(!m.reserveringId&&!deelname())return sluit('Deze partner neemt niet meer deel aan nieuwe Vonk-dates.');
   if(m.betaald[key])return {status:200,ok:true,al:true,status2:m.status};
   m.paymentInFlight=m.paymentInFlight||{};
   if(m.paymentInFlight[key])return {status:409,code:'PAYMENT_IN_PROGRESS',error:'Uw betaling wordt al verwerkt.'};
   m.paymentInFlight[key]=nu();save();
   const naam=codenaamVan(key);
   const basis={van:'lid:'+naam,soort:'vonk'};
+  /* Ging het eerste deel terug omdat het tweede niet lukte, dan is een nieuwe poging een nieuwe betaling: op de
+     oude sleutels zou het eerste deel als al betaald gelden terwijl het geld terug is. */
+  const beurt=(m.betaalbeurt&&m.betaalbeurt[key])||0,dit=deel=>deel+(beurt?':'+(beurt+1):'');
   try {
-    const r1=await boek({...basis,naar:'extern:vonk-rtg',centen:RTG_CENTEN,oms:'Vonk-date, deel RTG',
-      ref:m.id+':'+key+':rtg',economischeSleutel:vonkSleutel(m.id+':'+key+':rtg')});
+    const r1=await boek({...basis,naar:RTG,centen:RTG_CENTEN,oms:'Vonk-date, deel RTG',
+      ref:m.id+':'+key+':'+dit('rtg'),economischeSleutel:vonkSleutel(m.id+':'+key+':'+dit('rtg'))});
     if(r1&&r1.error)return {status:402,error:r1.error};
     if(!deelname()){
-      await boek({van:'extern:vonk-rtg',naar:'lid:'+naam,centen:RTG_CENTEN,soort:'terug',oms:'Vonk-date vervallen: partner nam deelname in',ref:m.id+':'+key+':participation-race-rtg',economischeSleutel:vonkSleutel(m.id+':'+key+':participation-race-rtg')});
-      await sluit();return {status:409,code:'PARTNER_NOT_PARTICIPATING',error:'De partner heeft de deelname tijdens het betalen gepauzeerd. De betaling is teruggedraaid.'};
+      if(!await geef(key,RTG,RTG_CENTEN,'Vonk-date vervallen: partner nam deelname in','participation-race-rtg'))throw Error('terug');
+      return sluit('De partner heeft de deelname tijdens het betalen gepauzeerd.');
     }
     if(geblokkeerd(key,ander)){
-      await boek({van:'extern:vonk-rtg',naar:'lid:'+naam,centen:RTG_CENTEN,soort:'terug',oms:'Vonk-date geblokkeerd, teruggeboekt',ref:m.id+':'+key+':block-refund',economischeSleutel:vonkSleutel(m.id+':'+key+':block-refund')});
+      if(!await geef(key,RTG,RTG_CENTEN,'Vonk-date geblokkeerd, teruggeboekt','block-refund'))throw Error('terug');
       return {status:409,error:'De verbinding is tijdens het betalen gesloten.'};
     }
-    const r2=await boek({...basis,naar:'partner:'+m.tafel.supplierCode,centen:PRIJS_CENTEN-RTG_CENTEN,
-      oms:'Vonk-date, aanbetaling zaak',ref:m.id+':'+key+':partner',economischeSleutel:vonkSleutel(m.id+':'+key+':partner')});
-    if(r2&&r2.error){await boek({van:'extern:vonk-rtg',naar:'lid:'+naam,centen:RTG_CENTEN,soort:'terug',oms:'Vonk-date niet doorgegaan, teruggeboekt',ref:m.id+':'+key+':refund',economischeSleutel:vonkSleutel(m.id+':'+key+':refund')});return {status:402,error:r2.error};}
-    if(!deelname()){
-      await boek({van:'extern:vonk-rtg',naar:'lid:'+naam,centen:RTG_CENTEN,soort:'terug',oms:'Vonk-date vervallen: partner nam deelname in',ref:m.id+':'+key+':participation-race2-rtg',economischeSleutel:vonkSleutel(m.id+':'+key+':participation-race2-rtg')});
-      await boek({van:'partner:'+m.tafel.supplierCode,naar:'lid:'+naam,centen:PRIJS_CENTEN-RTG_CENTEN,soort:'terug',oms:'Vonk-date vervallen: partner nam deelname in',ref:m.id+':'+key+':participation-race2-partner',economischeSleutel:vonkSleutel(m.id+':'+key+':participation-race2-partner')});
-      await sluit();return {status:409,code:'PARTNER_NOT_PARTICIPATING',error:'De partner heeft de deelname tijdens het betalen gepauzeerd. De betaling is teruggedraaid.'};
-    }
-    if(geblokkeerd(key,ander)){
-      await boek({van:'extern:vonk-rtg',naar:'lid:'+naam,centen:RTG_CENTEN,soort:'terug',oms:'Vonk-date geblokkeerd, teruggeboekt',ref:m.id+':'+key+':block-refund-rtg',economischeSleutel:vonkSleutel(m.id+':'+key+':block-refund-rtg')});
-      await boek({van:'partner:'+m.tafel.supplierCode,naar:'lid:'+naam,centen:PRIJS_CENTEN-RTG_CENTEN,soort:'terug',oms:'Vonk-date geblokkeerd, teruggeboekt',ref:m.id+':'+key+':block-refund-partner',economischeSleutel:vonkSleutel(m.id+':'+key+':block-refund-partner')});
-      return {status:409,error:'De verbinding is tijdens het betalen gesloten.'};
+    const r2=await boek({...basis,naar:ZAAK,centen:REST,
+      oms:'Vonk-date, aanbetaling zaak',ref:m.id+':'+key+':'+dit('partner'),economischeSleutel:vonkSleutel(m.id+':'+key+':'+dit('partner'))});
+    if(r2&&r2.error){
+      if(!await geef(key,RTG,RTG_CENTEN,'Vonk-date niet doorgegaan, teruggeboekt',dit('refund')))throw Error('terug');
+      m.betaalbeurt=m.betaalbeurt||{};m.betaalbeurt[key]=beurt+1;werkStaat();
+      return {status:402,error:r2.error};
     }
     m.betaald[key]=nu();
+    if(!deelname())return sluit('De partner heeft de deelname tijdens het betalen gepauzeerd.');
+    if(geblokkeerd(key,ander)){
+      const rond=await allesTerug(key,'Vonk-date geblokkeerd, teruggeboekt','block-refund');
+      if(rond)delete m.betaald[key];else werkStaat();
+      return {status:409,error:'De verbinding is tijdens het betalen gesloten.'+(rond?'':' Uw betaling is nog niet teruggedraaid; neem contact op met RTG.')};
+    }
     trustRuntime.observe({ capability:'payment.authorize', boundary:'connection:vonk',
       subjectRef:{domain:'connection',type:'match',id:m.id}, predicate:'payment.commitment.recorded',
       value:{participant:key===m.a?'a':'b',status:'paid'},

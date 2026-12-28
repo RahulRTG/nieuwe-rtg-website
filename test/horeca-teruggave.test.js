@@ -192,3 +192,71 @@ test('6. een mislukte bon-terugboeking telt niet als terug', async () => {
   assert.equal(horeca.openstaand(r), -1600);
   assert.equal(c.teruggave.uitgevoerd, false);
 });
+
+/* HET VERZOEK STRANDDE NADAT HET GELD AL TERUG WAS. De bank en de bon leggen hun kant zelf vast; de rekening
+   gaat pas aan het eind van het verzoek mee. Een botsing of een storing op dat moment, en de rekening weet
+   van niets: hier is dat de rekening van voor de poging, met een bank die het zich wel herinnert. */
+const voorDePoging = r => JSON.parse(JSON.stringify(r));
+const naVraag = (r, idem, extra) => ({ correctieId: r.correcties[0].id, betalingId: 'p1', reden: 'het gerecht viel', door: 'M', zaak: 'Z', idem, ...extra });
+
+test('7. dezelfde knop na een gestrand verzoek is dezelfde teruggave: de bank hoort er een keer van', async () => {
+  const w = nepWaarheid(), K = maakKern({ betaalWaarheid: w });
+  w.terugbetalen = async (id, inv) => {   // zoals de betaalwaarheid: dezelfde sleutel is dezelfde opdracht
+    const l = w.doos[id].terugbetaalOpdrachten;
+    if (!l.some(o => o.idem === inv.idem)) l.push({ idem: inv.idem, reden: inv.reden, centen: inv.centen, status: 'BEVESTIGD' });
+  };
+  const { r } = rek({ id: 'p1', wijze: 'Mollie', waarheidId: 'W1', centen: 5000 });
+  const ervoor = voorDePoging(r);
+  assert.equal((await K.uitvoeren(r, naVraag(r, 'knop'))).terugbetaling.stand, 'uitgevoerd');
+
+  const weer = voorDePoging(ervoor);
+  const u = await K.uitvoeren(weer, naVraag(weer, 'knop'));
+  assert.equal(u.ok, true); assert.equal(u.terugbetaling.stand, 'uitgevoerd'); assert.equal(u.teruggave.uitgevoerd, true);
+  assert.equal(w.doos.W1.terugbetaalOpdrachten.length, 1, 'de bank betaalde een keer terug');
+
+  // en wie het scherm opnieuw opende, met een nieuwe sleutel, ziet dat het al gebeurd is
+  const nieuw = voorDePoging(ervoor);
+  const n = await K.uitvoeren(nieuw, naVraag(nieuw, 'andere-knop'));
+  assert.equal(n.status, 409); assert.match(n.error, /al uitgevoerd/);
+  assert.equal(w.doos.W1.terugbetaalOpdrachten.length, 1);
+  assert.equal(nieuw.terugbetalingen.length, 1); assert.match(nieuw.terugbetalingen[0].reden, /Teruggevonden/);
+  assert.equal(nieuw.correcties[0].teruggave.uitgevoerd, true);
+});
+
+test('8. antwoordde de bank niet, dan wordt diezelfde opdracht hervat, met welke knop ook, en nooit voor een ander bedrag', async () => {
+  const w = nepWaarheid(), K = maakKern({ betaalWaarheid: w }), sleutels = [];
+  let antwoord = false;
+  w.terugbetalen = async (id, inv) => {
+    sleutels.push(inv.idem);
+    const l = w.doos[id].terugbetaalOpdrachten; let o = l.find(x => x.idem === inv.idem);
+    if (!o) l.push(o = { idem: inv.idem, reden: inv.reden, centen: inv.centen, status: 'VASTGELEGD' });
+    if (!antwoord) throw new Error('geen antwoord van de bank');
+    o.status = 'BEVESTIGD';
+  };
+  const { r } = rek({ id: 'p1', wijze: 'Mollie', waarheidId: 'W1', centen: 5000 });
+  const mis = await K.uitvoeren(r, naVraag(r, 'k1'));
+  assert.equal(mis.status, 502); assert.equal(mis.terugbetaling.stand, 'mislukt'); assert.equal(mis.nietVerstuurd, false);
+  const minder = await K.uitvoeren(r, naVraag(r, 'k2', { centen: 100 }));
+  assert.equal(minder.status, 409); assert.match(minder.error, /16\.00 open die niet lukte/);
+  antwoord = true;
+  const af = await K.uitvoeren(r, naVraag(r, 'k3'));
+  assert.equal(af.ok, true); assert.equal(af.terugbetaling.stand, 'uitgevoerd'); assert.equal(af.terugbetaling.fout, undefined);
+  assert.equal(new Set(sleutels).size, 1, 'de bank kent er een'); assert.equal(sleutels.length, 2);
+  assert.equal(r.terugbetalingen.length, 1);
+});
+
+test('9. ook op een bon gaat het na een gestrand verzoek een keer terug', async () => {
+  const mutaties = [];
+  const bonlaag = { terug: async o => { if (!mutaties.some(m => m.idem === o.idem)) mutaties.push(o); return { ok: true }; },
+    teruggeboekt: async o => mutaties.filter(m => m.ref === o.ref).map(m => ({ reden: m.bron, centen: m.centen, status: 'BEVESTIGD' })) };
+  const K = maakKern({ bonlaag });
+  const { r } = rek({ id: 'p1', wijze: 'bon', bonId: 'B1', bonRef: 'ref', centen: 2500 });
+  const ervoor = voorDePoging(r);
+  await K.uitvoeren(r, naVraag(r, 'knop'));
+  for (const idem of ['knop', 'nieuwe-knop']) {
+    const weer = voorDePoging(ervoor);
+    await K.uitvoeren(weer, naVraag(weer, idem));
+    assert.equal(weer.correcties[0].teruggave.uitgevoerd, true, idem);
+  }
+  assert.equal(mutaties.length, 1);
+});

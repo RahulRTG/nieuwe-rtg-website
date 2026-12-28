@@ -1,0 +1,43 @@
+/* HET SPOOR VAN EEN TERUGGAVE BUITEN DE REKENING OM (regel 4 van ./teruggave.js).
+
+   De bank en de bon leggen hun kant zelf vast, voor en na elk gesprek. De rekening gaat pas aan het eind
+   van het verzoek mee. Strandt dat einde -- een botsing, een storing, een server die uitvalt -- dan is het
+   geld terug en weet de rekening van niets, en de volgende manager betaalt het nog eens. Daarom staat het
+   id van de teruggave, met haar correctie, in de reden die de bank en de bon bewaren, en zet elke poging
+   eerst op de rekening wat daar al staat. */
+'use strict';
+const REDEN = /^horeca-teruggave (HT-[0-9a-f]+)(?: (\S+))?/;
+const herkomst = t => 'horeca-teruggave ' + t.id + ' ' + t.correctieId;
+
+module.exports = ({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar }) => {
+  /* De opdracht bij de bank die bij DEZE terugbetaling hoort. */
+  function opdrachtVan(t) {
+    const r = t.waarheidId && betaalWaarheid && betaalWaarheid.van(t.waarheidId);
+    return (r && (r.terugbetaalOpdrachten || []).find(o => String(o.reden || '').includes(t.id))) || null;
+  }
+  const standVan = op => (!op ? 'bezig' : op.status === 'BEVESTIGD' ? 'uitgevoerd'
+    : op.status === 'CONTROLE_NODIG' ? 'controle' : 'bij-provider');
+  /* Vastgelegd, maar de bank gaf geen antwoord: die opdracht wordt hervat en niet vervangen. */
+  const hangt = t => t.stand === 'mislukt' && (opdrachtVan(t) || {}).status === 'VASTGELEGD';
+
+  async function elders(b, zaak) {
+    const soort = wegVan(b);
+    if (soort === 'betaalwaarheid') return ((betaalWaarheid && betaalWaarheid.van(b.waarheidId)) || {}).terugbetaalOpdrachten || [];
+    return soort === 'bon' && bonlaag && bonlaag.teruggeboekt ? bonlaag.teruggeboekt({ zaak, id: b.bonId, ref: b.bonRef }) : [];
+  }
+
+  async function werkBij(rek, zaak) {
+    for (const b of rek.betalingen || []) for (const op of await elders(b, zaak)) {
+      const [, id, correctieId] = REDEN.exec(op.reden || '') || [];
+      if (!id) continue;
+      let t = lijst(rek).find(x => x.id === id);
+      if (!t) lijst(rek).push(t = { id, correctieId: correctieId || null, betalingId: b.id, herkomst: 'betaling:' + b.id, wijze: b.wijze,
+        soort: wegVan(b), centen: op.centen, reden: 'Teruggevonden: het geld ging terug, maar het verzoek erna strandde.',
+        door: null, idem: null, at: op.at || nu(), stand: 'bezig', waarheidId: b.waarheidId });
+      if (!hangt(t)) t.stand = standVan(op);
+    }
+    for (const c of rek.correcties || []) if (c.teruggave && !c.teruggave.uitgevoerd) rechtKlaar(rek, c);
+  }
+
+  return { opdrachtVan, standVan, hangt, werkBij, herkomst };
+};

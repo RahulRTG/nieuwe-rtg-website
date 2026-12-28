@@ -23,7 +23,7 @@
   var kop = $('#kassaZin'), aanbod = $('#kassaAanbod'), koper = $('#kassaKoper');
   var open = $('#kassaOpen'), openZin = $('#kassaOpenZin');
   var pasVak = $('#kassaPas'), pasCode = $('#kassaPasCode'), pasBij = $('#kassaPasBij');
-  var gekozen = null, lopend = null;
+  var gekozen = null, lopend = null, bezig = false;
 
   function meld(t) { kop.textContent = t; }
 
@@ -83,14 +83,17 @@
   }
 
   function rond(methode, payCode) {
-    if (!lopend) return;
+    if (!lopend || bezig) return;
+    bezig = true;
     F.api('/api/festival/verkoop/rond', { festival: F.staat.fid, editie: F.staat.eid,
       id: lopend.id, methode: methode, payCode: payCode })
       .then(function (r) {
         var b = r.body || {};
+        bezig = false;
         if (!b.ok) {
-          /* De plek is dan al losgelaten door de server; het scherm hoort dat te
-             zeggen en niet stil terug te vallen op "er ging iets mis". */
+          /* Is er zeker niets betaald, dan heeft de server de plek al losgelaten;
+             het scherm hoort dat te zeggen. Anders blijft de verkoop hier staan:
+             dezelfde betaalcode maakt haar af. */
           meld(b.error || 'De betaling ging niet door.');
           if (b.losgelaten) { toonLopend(null); laad(); }
           return;
@@ -103,7 +106,10 @@
         koper.value = '';
         laad();
       })
-      .catch(function () { meld('Geen verbinding; er is niets afgerekend.'); });
+      .catch(function () {
+        bezig = false;
+        meld('Geen verbinding. Probeer het opnieuw met dezelfde betaalcode; er wordt niet dubbel afgerekend.');
+      });
   }
 
   $('#kassaForm').addEventListener('submit', function (ev) {
@@ -128,9 +134,13 @@
     rond('rtgpay', $('#kassaPayCode').value.trim().toUpperCase());
   });
   $('#kassaLos').addEventListener('click', function () {
-    if (!lopend) return;
+    if (!lopend || bezig) return;
     F.api('/api/festival/verkoop/los', { festival: F.staat.fid, editie: F.staat.eid, id: lopend.id })
-      .then(function () { toonLopend(null); meld('Losgelaten; de plek is weer vrij.'); laad(); })
+      .then(function (r) {
+        var b = r.body || {};
+        if (!b.ok) { meld(b.error || 'Loslaten ging niet door.'); return; }
+        toonLopend(null); meld('Losgelaten; de plek is weer vrij.'); laad();
+      })
       .catch(function () { meld('Geen verbinding.'); });
   });
 

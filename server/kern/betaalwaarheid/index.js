@@ -9,7 +9,7 @@ const { eigenVeld } = require('../util');
 const beeld = require('./beeld');
 const { datum: klokDatum } = require('../../lib/klok');
 
-module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log, ververs, vast }) {
+module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log, ververs, vast: legVast }) {
   const nuIso = nu || (() => klokDatum().toISOString());
   const afhandelaars = new Map();
   const startcontroles = new Map();
@@ -35,8 +35,10 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const publiek = (r) => beeld.publiek(r, definitiefBetaald);
   const anker = require('./actueel')(doos);
   const bewijs = require('./bewijs')(betaal);
+  // Een vroege vastlegging neemt het merk "afgehandeld" niet mee: het werk erachter staat dan nog los.
+  const merken = require('./merken')({ vast: legVast, doos, save, gebeurtenis }), { vast } = merken;
   const afhandeling = require('./afhandeling')({ d, doos, save, nuIso, gebeurtenis,
-    STATUS, log, afhandelaars, anker, vast });
+    STATUS, log, afhandelaars, anker, vast, merken });
 
   const maak = require('./aanmaken')({ doos: () => eigen.bak('betaalWaarheid'), hash, idVan, nuIso, gebeurtenis, save, STATUS });
 

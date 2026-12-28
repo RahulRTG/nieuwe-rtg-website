@@ -8,6 +8,10 @@
    collectietransactie midden in een verzoek landt nog wel; die loopt niet langs
    deze stap.
 
+   De drukte-grens van De Wacht ligt hier hoger. De proef stelt vanaf een machine meer
+   vragen dan die grens per tien seconden toelaat (server/kern/wacht/flood.js), en achter
+   een deur die op een kier staat valt niets te meten.
+
    Dit is een draad van buiten en geen schakelaar in de server: de productcode kent
    geen stand waarin zij niet bewaart. */
 'use strict';
@@ -20,3 +24,6 @@ require.cache[pad].exports = opties => {
   const echt = maak(opties);
   return { ...echt, teCommitten: ctx => !fs.existsSync(vlag) && echt.teCommitten(ctx) };
 };
+const wacht = require('../../server/kern/wacht/staat');
+if (!(wacht.L7_DREMPEL > 0)) throw new Error('verzoekcommit-stil.js: de drukte-grens van De Wacht staat niet meer in L7_DREMPEL');
+wacht.L7_DREMPEL = 1e9;

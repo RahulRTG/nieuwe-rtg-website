@@ -168,7 +168,7 @@ let pollTimer = null;
 function startSqliteSync() {
   if (STORE !== 'sqlite' || pollTimer) return;
   sqliteInit();
-  pollTimer = setInterval(pollSqlite, Number(process.env.RTG_POLL_MS || 750));
+  pollTimer = setInterval(() => pollSqlite(), Number(process.env.RTG_POLL_MS || 750));
   if (pollTimer.unref) pollTimer.unref();
 }
 
@@ -192,5 +192,5 @@ const bewerkCollectieSqlite = require('./collectie-sqlite')({
 const economischeBoekingSqlite = require('./economische-boeking-sqlite')({ db,
   verbinding: () => { sqliteInit(); return kvdb; }, statements, merge3, uitStore, naarStore, laatsteJson, toegepast, voorcheck });
 
-module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite, veegSqlite,
+module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, pollSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite, veegSqlite,
   leesCollectieMeta, metBoekingenBron, persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };

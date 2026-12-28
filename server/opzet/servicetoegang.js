@@ -46,7 +46,7 @@ module.exports = bronnen => Object.freeze({
     serviceKeuzes: (...args) => bronnen.serviceKeuzes()(...args),
     serviceMens: servicedienst(bronnen.serviceMens, ["overname"]),
     servicePersoonlijk: servicedienst(bronnen.servicePersoonlijk, ["stand"]),
-    serviceGesprek: servicedienst(bronnen.serviceGesprek, ["bel","eind","magBellen","mijne","signaal","vind"])
+    serviceGesprek: servicedienst(bronnen.serviceGesprek, ["bel","eind","magBellen","mijne","signaal"])
   }),
   hulpBrowserFout: Object.freeze({ meld(gemeld) {
     const bron = bronnen.serviceFoutsignaal();

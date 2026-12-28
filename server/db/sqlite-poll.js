@@ -43,7 +43,8 @@ function maakPoll(deps) {
   const { lees, publiceerAudit, toegepast, laatsteJson, db, uitStore, merge3,
     voorcheck, mutaties, externCb } = deps;
 
-  return function pollSqlite() {
+  // `streng`: wie op de uitslag beslist, krijgt een mislukte lezing als fout.
+  return function pollSqlite({ streng = false } = {}) {
     try {
       const gelezen = lees();
       if (!gelezen) return;
@@ -90,6 +91,7 @@ function maakPoll(deps) {
       }
       if (sessieGewijzigd) { const cb = externCb(); if (cb) cb(); }
     } catch (e) {
+      if (streng) throw e;
       console.warn('[db] sqlite-sync mislukt:', e.message);
     }
   };

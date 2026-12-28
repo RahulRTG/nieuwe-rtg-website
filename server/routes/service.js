@@ -142,16 +142,13 @@ module.exports = (kern) => {
     serviceGesprek.signaal(kort(lijf(req).gesprek, 40), { van: 'melder', wie: melder(req),
       kind: kort(lijf(req).kind, 20), payload: lijf(req).payload })));
 
-  app.post('/api/service/bel/eind', auth, (req, res) => veilig(res, () => {
-    const g = serviceGesprek.vind(kort(lijf(req).gesprek, 40));
-    if (!g || g.melder !== melder(req)) return { status: 404, error: 'Deze oproep kennen wij niet.' };
-    return serviceGesprek.eind(g.id, { door: 'melder' });
-  }));
+  app.post('/api/service/bel/eind', auth, (req, res) => veilig(res, () =>
+    serviceGesprek.eind(kort(lijf(req).gesprek, 40), { door: 'melder', melder: melder(req) })));
 
-  app.post('/api/service/bel/mijn', auth, (req, res) => veilig(res, () => {
+  app.post('/api/service/bel/mijn', auth, (req, res) => veilig(res, async () => {
     const z = serviceZaken.vind(kort(lijf(req).id, 40));
     const ondersteuning = z && z.melder === melder(req);
-    return { ok: true, gesprekken: serviceGesprek.mijne(melder(req)),
+    return { ok: true, gesprekken: await serviceGesprek.mijne(melder(req)),
       mag: ondersteuning ? { mag: true, via: 'eigen zaak',
         waarom: 'U kunt vanuit deze zaak een veilige meekijksessie starten.' }
         : serviceGesprek.magBellen(req.session.tier) };

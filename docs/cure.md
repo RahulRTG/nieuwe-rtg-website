@@ -437,3 +437,14 @@ onafhankelijk is aanvaard, blijft ecosysteembrede uitrol geblokkeerd volgens de
 opdracht van de eigenaar. Algemene AST-generalisatie, causale portfolioplanning,
 brede semantische consolidatie en langdurige effectiviteitsmetingen blijven
 open; de bestaande proefuitkomsten worden niet als hun voltooiing gepresenteerd.
+
+De vergelijkings- en transformatierapporten binden ook de uitvoerende module via
+`uitvoerderHash`. Verandering van die bron tijdens de proef verhindert een
+voorstel. Dit is bronintegriteit binnen de lokale proef, geen onafhankelijke
+attestatie of toestemming om beleid te wijzigen.
+
+De gecombineerde instrumentreeks voor deze oplevering telt 244 geslaagde tests
+zonder skips. Vier aanvullende procesmutaties worden gevangen: garanties
+negeren, procesfalen accepteren, bronvoorwaarden overslaan en een gewijzigde
+vergelijker laten beslissen. De integrale GitHub-kwalificatie en onafhankelijke
+beoordeling blijven afzonderlijke voorwaarden.

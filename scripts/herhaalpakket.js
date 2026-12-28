@@ -152,6 +152,6 @@ async function transformatie() {
 }
 
 const opdracht = { maak, speel, matrix, vergelijk, transformatie }[los[0]];
-if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV | vergelijk PLAN --basis=SHA --instrument=SHA'); process.exitCode = 2; }
+if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV | vergelijk PLAN --basis=SHA --instrument=SHA | transformatie RECEPT --basis=SHA --instrument=SHA'); process.exitCode = 2; }
 else opdracht().then(c => { process.exitCode = c; })
   .catch(e => { console.error('Niet vast te stellen: ' + e.message); process.exitCode = 2; });

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-28T01:26:10.541Z",
-    "commit": "82c1f0cfd9",
+    "op": "2026-12-28T17:18:43.965Z",
+    "commit": "09417de587",
     "boomVuil": false,
-    "boomAnders": 20,
+    "boomAnders": 19,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v26.15.1"
   },
@@ -20,12 +20,12 @@
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
   "handwerkPlekken": 7,
-  "handwerkVergelijkt": 7,
-  "handwerkGeenVergelijking": 0,
+  "handwerkVergelijkt": 6,
+  "handwerkGeenVergelijking": 1,
   "plekken": [
     {
       "bestand": "server/kern/bank/incasso.js",
-      "regel": 32,
+      "regel": 33,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -129,7 +129,7 @@
     },
     {
       "bestand": "server/kern/bank/passen.js",
-      "regel": 47,
+      "regel": 48,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -147,7 +147,7 @@
     },
     {
       "bestand": "server/kern/bank/passen.js",
-      "regel": 104,
+      "regel": 106,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -718,10 +718,8 @@
       "regel": 109,
       "opzoeker": "idemLees",
       "gevondenAls": "eerder",
-      "vergeleken": [
-        "fingerprint"
-      ],
-      "uitspraak": "vergelijkt",
+      "vergeleken": [],
+      "uitspraak": "geenVergelijking",
       "regelTekst": "const eerder = idemLees(key, idemKey);"
     }
   ]

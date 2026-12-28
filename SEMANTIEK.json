@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1289,
-  "verschillendeNamen": 779,
-  "namenInMeerDomeinen": 140,
-  "woordenMetMeerBetekenissen": 121,
-  "betekenissenTotaal": 460,
+  "catalogi": 1293,
+  "verschillendeNamen": 781,
+  "namenInMeerDomeinen": 141,
+  "woordenMetMeerBetekenissen": 122,
+  "betekenissenTotaal": 462,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 49,
-  "dubbelingen": 37,
+  "dubbelingen": 38,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -514,6 +514,20 @@
         "kop",
         "tekst",
         "wegen"
+      ]
+    },
+    {
+      "naam": "LOOPT",
+      "betekenissenVanDitWoord": 2,
+      "waar": [
+        "server/kern/festival/verkoop.js",
+        "server/routes/gast/betalen-buiten.js"
+      ],
+      "leden": 3,
+      "voorbeeld": [
+        "status",
+        "code",
+        "error"
       ]
     },
     {
@@ -3884,5 +3898,5 @@
       ]
     }
   ],
-  "bestanden": 5384
+  "bestanden": 5411
 }

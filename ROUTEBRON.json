@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T22:20:12.079Z",
-  "commit": "daccddb0d",
+  "op": "2026-12-28T22:46:11.989Z",
+  "commit": "21db93e41",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5311,6 +5311,8 @@
     "server/school/inschrijving.js",
     "server/school/instap.js",
     "server/school/invoer-lezer.js",
+    "server/school/invoer-pdf.js",
+    "server/school/invoer-powerpoint.js",
     "server/school/invoer-word.js",
     "server/school/invoer-xml.js",
     "server/school/invoer.js",
@@ -5333,6 +5335,11 @@
     "server/school/ouderportaal-mijn.js",
     "server/school/ouderportaal.js",
     "server/school/overdracht.js",
+    "server/school/pdf-filters.js",
+    "server/school/pdf-letters.js",
+    "server/school/pdf-objecten.js",
+    "server/school/pdf-opmaak.js",
+    "server/school/pdf-pagina.js",
     "server/school/peiling-antwoord.js",
     "server/school/peiling-telling.js",
     "server/school/peiling.js",
@@ -19357,7 +19364,7 @@
   {
    "route": "POST /api/foundation/school/invoer/neem",
    "bestand": "server/school/invoer.js",
-   "regel": 49,
+   "regel": 50,
    "samengesteld": false
   },
   {

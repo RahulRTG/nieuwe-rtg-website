@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3772 bestanden en 25178 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3773 bestanden en 25188 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3772 |
-| losse beweringen (`test(...)`) | 25178 |
+| toetsbestanden | 3773 |
+| losse beweringen (`test(...)`) | 25188 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 855 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3447 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 196 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 124 |
+| niets van beide | 125 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3236 bestanden, 24111 beweringen.
+3237 bestanden, 24121 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2474,6 +2474,7 @@ toets omvalt.
 | `schoolgeld.test.js` | 9 | gezakt op `liegpoort /api/` | De enterprise-laag van RTG School, deel 3: geld en personeelszaken. De belofte die deze toets bewaakt, is de belangrijkste van de hele financiele laag: GELD RAAKT NOOIT HET ONDERWIJS. |
 | `schoolhulplijn.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School golf 4: de hulplijn en de leercurve-sync -- veiligheid als een keten, zonder surveillance. De ene knop is van het kind; toestemming bepaalt wie meeleest (vertrouwelijk = alleen de mentor); en aankomende... |
 | `schoolinvoer.test.js` | 7 | gezakt op `liegpoort /api/` | Bestaand lesmateriaal invoeren (SCHOOL.md par. 17). |
+| `schoolinvoerpdf.test.js` | 10 | -- | Pdf en PowerPoint als lesmateriaal (SCHOOL.md par. 17). |
 | `schoolkoppel.test.js` | 9 | gezakt op `liegpoort /api/` | De drie punten die na de enterprise-ronde openstonden, nu gebouwd en nagetrokken: de webhookbezorging, het machtigingenregister en de anonieme tevredenheidspeiling. Wat hier bewezen wordt: - een gebeurtenis wordt... |
 | `schoolleerplan.test.js` | 7 | gezakt op `liegpoort /api/` | RTG School: het leerplan nagekeken (kern/leerplan.js). De eis van de opdracht was: ontbrekende leerdoelen AANTOONBAAR herkennen, en een kenniswijziging herleiden naar elke geraakte activiteit. |
 | `schoollesruimte.test.js` | 17 | gezakt op `liegpoort /api/` | RTG School: lesmodules, inleveropdrachten en de voorwaarden bij een toets. Wat hier hard wordt gemaakt: - het cijfer is van de leraar, en bijstellen vervangt in plaats van erbij; - anoniem is anoniem: geen naam en... |

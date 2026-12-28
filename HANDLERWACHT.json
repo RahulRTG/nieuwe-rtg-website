@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T22:20:02.982Z",
-  "commit": "daccddb0d",
+  "op": "2026-12-28T22:46:03.596Z",
+  "commit": "21db93e41",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -2508,7 +2508,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/invoer/neem",
-   "bestand": "server/school/invoer.js:49",
+   "bestand": "server/school/invoer.js:50",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

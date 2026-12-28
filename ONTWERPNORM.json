@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 125,
-    "important": 7411
+    "schermenMetStijlblok": 123,
+    "important": 7410
   },
   "uitzonderingen": [],
   "bladen": {
@@ -1158,12 +1158,6 @@
       "important": 0,
       "hex": 6
     },
-    "public/apps/lesmaker.html": {
-      "blokken": 2,
-      "bytes": 3763,
-      "important": 0,
-      "hex": 10
-    },
     "public/apps/leven.html": {
       "blokken": 1,
       "bytes": 1174,
@@ -1385,12 +1379,6 @@
       "bytes": 6647,
       "important": 0,
       "hex": 24
-    },
-    "public/apps/rtgschool.html": {
-      "blokken": 2,
-      "bytes": 5419,
-      "important": 1,
-      "hex": 6
     },
     "public/apps/salon.html": {
       "blokken": 2,

@@ -170,7 +170,8 @@
     "foundation-bijdragen",
     "foundation-leswerk",
     "foundation-registreren",
-    "foundation-publiek"
+    "foundation-publiek",
+    "school"
   ],
   "themabaar": [
     "--ds-grond",
@@ -455,6 +456,8 @@
     "public/apps/foundation/bord.html": "test/foundation-leswerk-ds.e2e.js",
     "public/apps/foundation/schrift.html": "test/foundation-leswerk-ds.e2e.js",
     "public/apps/foundation/registreren.html": "test/foundation-registreren-ds.e2e.js",
-    "public/apps/foundation/os-publiek.html": "test/foundation-publiek-ds.e2e.js"
+    "public/apps/foundation/os-publiek.html": "test/foundation-publiek-ds.e2e.js",
+    "public/apps/rtgschool.html": "test/school-ds.e2e.js",
+    "public/apps/lesmaker.html": "test/school-ds.e2e.js"
   }
 }

@@ -1819,3 +1819,45 @@ EAP-/Trust Anchor-productiebeperkingen blijven open. Migratiestand:
 **189/332 HTML-schermen**, 143 resterend. Geen productiepublicatie.
 
 Build en volledige repositorycontrole (78 regels) geslaagd. De eerste controle vond één nieuwe browserproef met een eigen pageerror-luisteraar; die gebruikt nu de voorgeschreven gedeelde helper. De buurtproef en volledige controle zijn daarna opnieuw geslaagd. De DS-ratel is voor beide routes aangescherpt. De 912 verlopen APPWERKT-bewijzen blijven open. Logs: `.review/ingangen-build2.log`, `.review/ingangen-check2.log` en `.review/ingangen-buurt-hercontrole.log`.
+
+### RTG School en Lesmaker — leerpaspoort en lesregie
+
+`/apps/rtgschool.html` en `/apps/lesmaker.html` gebruiken één DS-root en de
+centrale component `school.css`. Oude stijllagen, lokale stijlblokken en
+paletscripts zijn verwijderd. Work en Foundation behouden hun wereldaccent;
+leerresultaten blijven persoonlijk en worden geen ranglijst.
+
+Edge biedt leerfase, leerlijn en bijlesvraag voorbereiden op het zichtbare
+schooldeel. In Lesmaker wisselt de beschikbare actie van les voorbereiden naar
+klasvoortgang bekijken zodra de echte les bestaat. Deze acties verplaatsen de
+focus; inschrijving, bijlesverzoek, lesaanmaak en lesregie blijven expliciet bij
+de bestaande controllers en serverroutes. Labels en live status zijn toegevoegd.
+Lesmaker belooft geen AI wanneer alleen lokale basisstof beschikbaar is. Een
+mislukte statuslezing of afsluiting krijgt een zichtbare melding en wordt niet
+als geslaagde afsluiting weergegeven.
+
+**18 unieke gerichte controles geslaagd**: twee nieuwe DS-browserketens, de
+bestaande deelmenu-/deep-linkproef en vijftien onderwijs-, bijles-, advies- en
+schoolniveautests. De browser gebruikt echte inschrijving en teruglezing na
+heropenen, een echte les en deelnemer, een echte vraag en afsluiting, plus een
+netwerkonderbreking tijdens afsluiten. Edge veroorzaakt geen inschrijving of
+lesmutatie. Beide schermen gecontroleerd op 390, 820 en 1440 px, drie thema's,
+RTL, 200% tekst, horizontale overloop, één Edge en uitsluitend DS-presentatie.
+Schermbeelden zijn visueel bekeken. Logs: `.review/school-browser-final.log`,
+`.review/school-deelmenu.log`, `.review/school-domein.log`; beelden:
+`.review/school-beelden/`.
+
+Niet opnieuw gekwalificeerd: alle examenvarianten, bibliotheekzoekgedrag,
+langdurige leshervatting of de volledige onderwijsomgeving. De bestaande
+EAP-/Trust Anchor-productiebeperkingen blijven open. Stand: **191/332
+HTML-schermen**, 141 resterend. Geen productiepublicatie.
+
+De eerdere eindcontrole werd onderbroken door ENOSPC. Na de eerste hervatting
+zijn de twee resterende oude hulpklasse-afhankelijkheden verwijderd. De twee
+browserketens zijn op die definitieve bron opnieuw geslaagd
+(`.review/school-browser-hervat.log`). Na vrijmaken van schijfruimte is ook de
+build geslaagd (`.review/school-build-herkansing.log`). De tijdelijke
+onvolledige minificatie-uitvoer van de eerdere mislukte build is vervangen
+door de volledige nieuwe build.
+
+Build en volledige repositorycontrole (78 regels) zijn op de definitieve bron geslaagd. De DS-ratel is aangescherpt naar 191 gemigreerde schermen. De 912 verlopen APPWERKT-bewijzen blijven open; dit is geen productiekwalificatie. Logs: `.review/school-build-herkansing.log` en `.review/school-check-herkansing.log`.

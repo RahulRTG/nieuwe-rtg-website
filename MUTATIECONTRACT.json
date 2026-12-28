@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T03:14:32.590Z",
-  "commit": "505b750cf",
+  "op": "2026-12-28T04:44:34.344Z",
+  "commit": "aa3f68bb4",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v26.15.1"
  },

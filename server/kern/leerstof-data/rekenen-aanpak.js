@@ -37,7 +37,7 @@ module.exports.REKENEN_AANPAK = [
       vormen: ['optellen', 'aftrekken', 'vermenigvuldigen', 'delen'],
       gen: { soort: 'schriftelijk' } },
     { id: 'rekenen.g7.rekenmachine', naam: 'De rekenmachine slim gebruiken',
-      les: 'Een rekenmachine rekent foutloos uit wat jij intoetst, ook als je je vertikt. Hij weet niet wat je bedoelde. Schat daarom eerst: 39 x 21 is ongeveer 40 x 20 = 800. '
+      les: 'Een rekenmachine rekent foutloos uit wat jij intoetst, ook als je een tikfout maakt. Hij weet niet wat je bedoelde. Schat daarom eerst: 39 x 21 is ongeveer 40 x 20 = 800. '
         + 'Toont hij 8190, dan ging er iets mis. En kijk wat het getal betekent: 13,5 bus bestaat niet, dus je hebt er 14 nodig.',
       vereist: ['rekenen.g5.afronden', 'rekenen.g5.delen-met-rest', 'rekenen.g6.kommagetallen'],
       uitleg: [

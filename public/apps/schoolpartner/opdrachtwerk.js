@@ -19,7 +19,7 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
         var naam = ({ pdf: 'Pdf ', geluid: 'Geluid ', video: 'Video ' }[x.soort] || 'Foto ') + (i + 1);
         if (x.weg) return '<p class="stil">' + naam + ': ' + esc(x.weg) + '</p>';
         return '<div class="rij h-mt50"><span>' + naam + '</span><button class="knop" type="button" data-bijlees="' + esc(x.id) + '">' + ({ pdf: 'Download', geluid: 'Luister' }[x.soort] || 'Bekijk') + '</button>' +
-          '<button class="knop" type="button" data-bijwis="' + esc(x.id) + '">Haal weg</button></div><div data-bijplek="' + esc(x.id) + '"></div>';
+          '<button class="knop" type="button" data-bijwis="' + esc(x.id) + '">Haal weg</button></div><div data-bijplek="' + esc(x.id) + '"></div>' + (x.over ? '<p class="stil">' + esc(x.over) + '</p>' : '');
       }).join('');
     }
     vak.innerHTML = '<div class="kaart h-mt50"><div class="kop">' + esc(w.naam) + '</div>' +

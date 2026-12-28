@@ -71,7 +71,9 @@ const REDEN = { leerling: 'weggehaald door de leerling', leraar: 'weggehaald doo
   termijn: 'gewist na de bewaartermijn', gezin: 'gewist met het profiel van de leerling' };
 const toonbaar = (o, ids) => (ids || []).map(id => {
   const b = Object.hasOwn(o.bijlagen || {}, id) ? o.bijlagen[id] : null;
-  return { id, soort: b ? b.soort : 'foto', weg: leeft(b) ? null : REDEN[b && b.wissen] || 'niet meer beschikbaar' };
+  const uit = { id, soort: b ? b.soort : 'foto', weg: leeft(b) ? null : REDEN[b && b.wissen] || 'niet meer beschikbaar' };
+  if (!uit.weg && b.over) uit.over = b.over; // wat er te horen of te zien is, in woorden
+  return uit;
 });
 
 function verlopen(o, b, t, naOordeel) {

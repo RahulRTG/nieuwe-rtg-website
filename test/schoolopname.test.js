@@ -102,7 +102,8 @@ test('van opnemen tot nakijken: versleuteld bewaard, alleen voor wie erbij hoort
   const mijn = async () => (await kind(0, '/api/foundation/school/opdracht/mijn')).body.opdrachten.find(o => o.id === opdrachtId);
   assert.deepEqual([(await mijn()).magOpname, (await mijn()).magBijlagen], ['video', false]);
 
-  const kies = (i, buf, mime) => kind(i, '/api/foundation/school/opdracht/bijlage/kies', { opdrachtId, dataUrl: url(buf, mime) });
+  const kies = (i, buf, mime, over = 'Ik lees bladzijde 3 voor.') => kind(i, '/api/foundation/school/opdracht/bijlage/kies', { opdrachtId, dataUrl: url(buf, mime), over });
+  assert.match((await kies(0, B.geluidWebm, 'audio/webm', '')).body.error, /te horen of te zien/, 'zonder woorden is er voor een dove lezer niets');
   const a = await kies(0, B.geluidWebm, 'audio/webm'), v = await kies(0, B.videoWebm, 'video/webm');
   assert.deepEqual([a.body.bijlage.soort, v.body.bijlage.soort], ['geluid', 'video'], JSON.stringify([a.body, v.body]));
   assert.equal((await kies(0, B.geluidWebm, 'audio/webm')).body.bijlage.id, a.body.bijlage.id, 'dezelfde opname is dezelfde bijlage');
@@ -123,4 +124,5 @@ test('van opnemen tot nakijken: versleuteld bewaard, alleen voor wie erbij hoort
   assert.equal((await kl('/api/foundation/school/opdracht/bijlage/wis', { opdrachtId, bijlageId: ids[1] })).status, 200);
   assert.equal(bestanden().length, 1);
   assert.match((await mijn()).bijlagen[1].weg, /leraar/);
+  assert.deepEqual((await mijn()).bijlagen.map(b => b.over), ['Ik lees bladzijde 3 voor.', undefined], 'de beschrijving gaat met de opname weg');
 });

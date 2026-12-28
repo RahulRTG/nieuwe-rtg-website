@@ -24,7 +24,7 @@ window.toonSchoolbijlage = function (r, plek) {
    naar het einde springen laat de browser dat uitzoeken, en dan werkt de balk. */
 window.toonSchoolopname = function (soort, blob, plek) {
   'use strict';
-  var url = URL.createObjectURL(blob), el = document.createElement(soort === 'video' ? 'video' : 'audio');
+  var url = URL.createObjectURL(blob), el = soort === 'video' ? document.createElement('video') : document.createElement('audio');
   el.controls = true; el.preload = 'metadata'; el.className = 'ds-schoolopname';
   el.setAttribute('aria-label', soort === 'video' ? 'Video bij het werk' : 'Geluidsopname bij het werk');
   if (soort === 'video') el.playsInline = true;

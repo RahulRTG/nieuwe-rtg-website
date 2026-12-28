@@ -21,7 +21,7 @@
     return b;
   }
 
-  /* klaar(dataUrl) geeft een belofte; meld(tekst) zet een regel bij de opdracht. */
+  /* klaar(dataUrl, over) geeft een belofte; meld(tekst) zet een regel bij de opdracht. */
   function start(soort, plek, klaar, meld) {
     if (bezig) bezig.stop();
     var stroom = null, rec = null, wekker = null, waak = null, achter = true, dood = false, mij;
@@ -90,15 +90,19 @@
       if (blob.size < 200) { sluit(); return meld('Er is niets opgenomen. Probeer het opnieuw.'); }
       if (blob.size > MAX_BYTES) { sluit(); return meld('Deze opname is te groot. Maak hem korter.'); }
       window.toonSchoolopname(soort, blob, plek);
+      var label = document.createElement('label'), over = document.createElement('textarea');
+      label.className = 'mini ds-schoolveld'; label.textContent = 'Schrijf kort op wat er te horen' + (soort === 'video' ? ' en te zien' : '') + ' is, voor wie het niet kan horen of zien';
+      over.className = 'ds-schoolschrijf veld'; over.rows = 2; over.maxLength = 300; label.appendChild(over); plek.appendChild(label);
       var rij = document.createElement('div'); rij.className = 'rij'; plek.appendChild(rij);
       var zet = knop('Zet klaar', function () {
+        if (over.value.trim().length < 5) { over.focus(); return meld('Schrijf er eerst kort bij wat er te horen of te zien is.'); }
         zet.disabled = true; meld('Bezig met toevoegen.');
         var f = new FileReader();
         f.onerror = function () { zet.disabled = false; meld('De opname kon niet worden gelezen. Probeer het opnieuw.'); };
-        f.onload = function () { klaar(String(f.result).replace(/^data:([^;,]+)[^,]*,/, 'data:$1;base64,')).catch(function (e) { zet.disabled = false; meld(e.message); }); };
+        f.onload = function () { klaar(String(f.result).replace(/^data:([^;,]+)[^,]*,/, 'data:$1;base64,'), over.value.trim()).catch(function (e) { zet.disabled = false; meld(e.message); }); };
         f.readAsDataURL(blob);
       });
-      rij.appendChild(zet); rij.appendChild(knop('Neem opnieuw op', open)); rij.appendChild(knop('Toch niet', sluit)); zet.focus();
+      rij.appendChild(zet); rij.appendChild(knop('Neem opnieuw op', open)); rij.appendChild(knop('Toch niet', sluit)); over.focus();
     }
     open();
   }

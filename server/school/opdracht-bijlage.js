@@ -18,9 +18,10 @@ const { kanInleveren } = require('../kern/opdracht');
 const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
 const R = require('./bijlage-regels');
+const { isOpname } = require('./bijlage-opname');
 
 module.exports = (sctx, { opdrachtVan }) => {
-  const { router, save, rid, nu, eigenVeld, klasVan, klasLeerling, K, S, G, bijlageBrug } = sctx;
+  const { router, save, rid, nu, schoon, eigenVeld, klasVan, klasLeerling, K, S, G, bijlageBrug } = sctx;
   const opslag = () => (bijlageBrug && bijlageBrug.opslag) || null;
   const dicht = (res) => res.status(503).json({ error: 'Bijlagen opslaan kan nu niet. Lever je tekst in, of probeer het later.' });
   // na elke wachttijd opnieuw opzoeken: intussen kan er iets zijn veranderd
@@ -44,7 +45,7 @@ module.exports = (sctx, { opdrachtVan }) => {
     if (!nog.b) return true;
     /* In ingeleverd werk blijft staan DAT er iets was; een foto die nooit is
        ingeleverd laat niets achter behalve de telling voor de rem. */
-    nog.b.ref = null; nog.b.merk = null; nog.b.gewistOp = nog.b.gewistOp || nu();
+    nog.b.ref = null; nog.b.merk = null; delete nog.b.over; nog.b.gewistOp = nog.b.gewistOp || nu();
     save();
     return true;
   }
@@ -91,15 +92,21 @@ module.exports = (sctx, { opdrachtVan }) => {
     const { k, o, l } = p;
     const f = R.keurVoor(o, d.buf, d.mime);
     if (f.error) return res.status(400).json({ error: f.error });
+    /* Wie niet hoort of ziet, moet ook weten wat er gebeurt: bij een opname
+       hoort een zin in woorden. */
+    const over = isOpname(f.mime) ? schoon(req.body.over, 300) : '';
+    if (isOpname(f.mime) && over.length < 5) return res.status(400).json({ error: 'Schrijf er kort bij wat er te horen of te zien is.' });
     // dezelfde foto nog een keer is dezelfde bijlage
     const merk = createHash('sha256').update(f.bytes).digest('hex');
     const eigen = R.alle(o).filter(b => b.door === l.sleutel);
     const zelfde = eigen.find(b => b.merk === merk && R.leeft(b));
+    if (zelfde && over && zelfde.over !== over) { zelfde.over = over; save(); }
     if (zelfde) return res.json({ ok: true, bijlage: { id: zelfde.id, soort: zelfde.soort } });
     if (R.klaargezet(o, l.sleutel).length >= R.PER_VERSIE) return res.status(409).json({ error: 'Je hebt al ' + R.PER_VERSIE + ' bijlagen klaarstaan. Haal er eerst een weg.' });
     if (eigen.length >= R.PER_LEERLING) return res.status(409).json({ error: 'Je hebt bij deze opdracht al heel veel bijlagen gekozen. Vraag je leraar om hulp.' });
 
     const b = { id: rid(8), door: l.sleutel, soort: f.soort, mime: f.mime, merk, ref: s.media.reserveerPrive(f.mime), at: nu(), klaar: false };
+    if (over) b.over = over;
     const plek = { klas: k.code, opdracht: o.id, id: b.id };
     if (!o.bijlagen) o.bijlagen = {};
     o.bijlagen[b.id] = b;

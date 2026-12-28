@@ -1102,6 +1102,9 @@ staat in `school/bijlage-opname.js`; bewaren, tonen en wissen gaan als bij een f
   niet samen met anoniem beoordelen. De camera kijkt standaard naar het werk.
 - **De inhoud beslist** of het geluid of video is. Titel, maker en plaats gaan eruit;
   een bestand dat wij niet helemaal kunnen lezen, weigeren wij.
+- **Altijd woorden erbij.** De leerling schrijft kort op wat er te horen en te zien
+  is, zodat ook een dove of blinde lezer het werk kan volgen. Dat is geen
+  woordelijke ondertiteling.
 - **Grenzen:** geluid 5 minuten, video 1 minuut, samen met de 4 MB per bestand.
   Een spreekbeurt van tien minuten past dus niet.
 - **Beproefd** met opnames uit Chromium en met kleine bestanden uit ffmpeg. Een

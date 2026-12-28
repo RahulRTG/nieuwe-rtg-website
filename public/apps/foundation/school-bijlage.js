@@ -18,7 +18,7 @@
     if (b.weg) return '<div class="mini">' + naam + ': ' + esc(b.weg) + '</div>';
     return '<div class="h-my35" data-bijlage="' + esc(b.id) + '"><span class="mini">' + naam + '</span> ' +
       '<button class="knop mini" data-bijtoon="' + s + '|' + esc(b.id) + '">' + TOON[b.soort] + '</button>' +
-      (eigen ? ' <button class="knop mini" data-bijweg="' + s + '|' + esc(b.id) + '">Haal weg</button>' : '') + '<div data-bijbeeld="' + esc(b.id) + '"></div></div>';
+      (eigen ? ' <button class="knop mini" data-bijweg="' + s + '|' + esc(b.id) + '">Haal weg</button>' : '') + '<div data-bijbeeld="' + esc(b.id) + '"></div>' + (b.over ? '<div class="mini">' + esc(b.over) + '</div>' : '') + '</div>';
   }
 
   /* s is klas|opdracht. Wat klaarstaat en wat in de vorige versie zat, gaat met
@@ -89,8 +89,8 @@
     wortel.querySelectorAll('[data-bijopname]').forEach(function (b) {
       b.addEventListener('click', function () {
         var d = b.dataset.bijopname.split('|'), s = d[0] + '|' + d[1];
-        window.SchoolOpname.start(d[2], wortel.querySelector('[data-opnameplek="' + s + '"]'), async function (dataUrl) {
-          await gezinApi('/school/opdracht/bijlage/kies', { klasCode: d[0], opdrachtId: d[1], dataUrl: dataUrl });
+        window.SchoolOpname.start(d[2], wortel.querySelector('[data-opnameplek="' + s + '"]'), async function (dataUrl, over) {
+          await gezinApi('/school/opdracht/bijlage/kies', { klasCode: d[0], opdrachtId: d[1], dataUrl: dataUrl, over: over });
           await opnieuw(s, 'De opname staat klaar. Hij gaat mee als je inlevert.');
         }, function (tekst) { meld(s, tekst); });
       });

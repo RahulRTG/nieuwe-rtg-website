@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T03:13:24.043Z",
-    "commit": "5e242397f",
+    "op": "2026-12-28T04:43:32.804Z",
+    "commit": "215f20786",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -3037,6 +3037,7 @@
         "scripts/lib/diensten.js",
         "scripts/lib/divergentie.js",
         "scripts/lib/doelgroepsessies.js",
+        "scripts/lib/doorkijk.js",
         "scripts/lib/dubbeleklasse.js",
         "scripts/lib/duurprijs.js",
         "scripts/lib/economiewereld.js",
@@ -13691,6 +13692,9 @@
           "pad": ".release/pr-voorbereiding/798f3edf-a0a3-4ba0-abcf-51534d1856db"
         },
         {
+          "pad": ".release/pr-voorbereiding/7bcaaefa-90f4-45d5-8ea8-98b537393de2"
+        },
+        {
           "pad": ".release/pr-voorbereiding/f44657b2-6189-4369-a1dc-ffbb147d38a7"
         },
         {
@@ -13713,6 +13717,9 @@
         },
         {
           "pad": "artifacts/praktijk"
+        },
+        {
+          "pad": "artifacts/reisprogramma"
         },
         {
           "pad": "artifacts/rtg-edge-screenshots"
@@ -15390,8 +15397,8 @@
       },
       {
         "naam": "moment",
-        "plekken": 2304,
-        "domeinen": 542,
+        "plekken": 2303,
+        "domeinen": 541,
         "alsVeld": 160,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15400,7 +15407,7 @@
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
           "ACADEMY.md",
-          "ACTIVERING.json"
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {

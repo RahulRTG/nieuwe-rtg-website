@@ -660,6 +660,50 @@ jobs:
             HEAPPROEF.json
           retention-days: 30
 
+  # EEN EIGEN JOB sinds 28 december 2026: hij leest niets van de suite, en als stap
+  # van `dekking` drukte hij de meetronde over de tijdsgrens (suite 181 minuten,
+  # samenhang 46, sabotage 33 -- en toen werd de meetronde afgekapt).
+  sabotage:
+    needs: voorbereiding
+    name: De sabotage (zet elke handhaver echt uit)
+    if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      # De sabotage: elke systeemwet ECHT overtreden en kijken of er iets rood
+      # wordt. Dit hoort hier en niet in de CI -- elke wet die aan de keuring
+      # hangt kost bijna twee minuten, want de keuring moet er twee keer
+      # overheen. De uitslag gaat als artefact mee; AFGESLAGEN is een bevinding
+      # en geen storing, dus de stap zakt daar bewust niet op (dat telt de meter
+      # wettenOnbewezen). Hij zakt wel als een RECEPT nergens meer naar wijst.
+      - name: De sabotage (zet elke handhaver echt uit)
+        run: node scripts/sabotage.js
+      # HIER STOND `|| true`, en dat was de laatste in deze keten die een gat was.
+      # De kop van scripts/zekerheid.js past de regel juist op ZICHZELF toe:
+      # "Ontbreekt een bron, dan staat dat er met naam EN krijgt dit script
+      # exitcode 1 -- niet omdat er iets stuk is, maar omdat 'geen oordeel' geen
+      # groen is." De `|| true` maakte exact die exitcode onzichtbaar, dus het
+      # script deed netjes wat het beloofde en niemand kon het zien.
+      - name: Wat we weten, en wat niet
+        if: always()
+        run: npm run zekerheid
+      - name: De sabotage-uitslag bewaren
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sabotage
+          path: SABOTAGE.json
+          retention-days: 30
+
   dekking:
     needs: voorbereiding
     name: Waargenomen endpoint-dekking en de samenhang
@@ -673,8 +717,9 @@ jobs:
     # dekking 90 minuten, de samenhang 25 en de sabotage 15, en werd de meetronde
     # na 25 van zijn 35 minuten afgekapt. Minstens acht weken op rij leverde deze
     # job dus geen registers op. Daar komt nu de PostgreSQL-lijst bij (~15 min).
-    # 300 blijft onder de grens van GitHub (360) en maakt geen enkel oordeel zachter.
-    timeout-minutes: 300
+    # Op 28 december kostte alleen de suite al 181 minuten; 340 blijft onder de grens
+    # van GitHub (360) en maakt geen enkel oordeel zachter.
+    timeout-minutes: 340
     services:
       # De hele suite bevat ook de PostgreSQL-toetsen, en die EISEN hun database
       # (39 bestanden zakten hier op [infra:pg]). Met DATABASE_URL geeft
@@ -771,31 +816,6 @@ jobs:
       - name: De samenhang (wie bewaakt wat)
         if: always()
         run: npm run samenhang
-      # De sabotage: elke systeemwet ECHT overtreden en kijken of er iets rood
-      # wordt. Dit hoort hier en niet in de CI -- elke wet die aan de keuring
-      # hangt kost bijna twee minuten, want de keuring moet er twee keer
-      # overheen. De uitslag gaat als artefact mee; AFGESLAGEN is een bevinding
-      # en geen storing, dus de stap zakt daar bewust niet op (dat telt de meter
-      # wettenOnbewezen). Hij zakt wel als een RECEPT nergens meer naar wijst.
-      - name: De sabotage (zet elke handhaver echt uit)
-        if: always()
-        run: node scripts/sabotage.js
-      # HIER STOND `|| true`, en dat was de laatste in deze keten die een gat was.
-      # De kop van scripts/zekerheid.js past de regel juist op ZICHZELF toe:
-      # "Ontbreekt een bron, dan staat dat er met naam EN krijgt dit script
-      # exitcode 1 -- niet omdat er iets stuk is, maar omdat 'geen oordeel' geen
-      # groen is." De `|| true` maakte exact die exitcode onzichtbaar, dus het
-      # script deed netjes wat het beloofde en niemand kon het zien.
-      - name: Wat we weten, en wat niet
-        if: always()
-        run: npm run zekerheid
-      - name: De sabotage-uitslag bewaren
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: sabotage
-          path: SABOTAGE.json
-          retention-days: 30
       # ---- DE MEETRONDE: de bewijslaag, die tot nu toe NERGENS vanzelf draaide ----
       #
       # Poortwacht, de vier proeven, de ketenronde en de bewijsmatrix vulden acht

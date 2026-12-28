@@ -170,7 +170,7 @@ function controleer(tekst, bestand) {
     const afdruk = waarde => createHash('sha256').update(JSON.stringify(waarde)).digest('hex');
     const voorwaarden = Object.entries(jobs).filter(([id]) => id !== 'voorbereiding')
       .map(([id, job]) => [id, job.if || '']);
-    if (afdruk(voorwaarden) !== '1be9d2ee56516a31ea01a69c39c5a35fda6f9574e516c74de13c26928451ac5b')
+    if (afdruk(voorwaarden) !== '040ecf8aa4b5f52c2dc60905618009a328c36236d6f24dd3adc94155f1d48243')
       fout('gewijzigde job/scope kan de producentvoorbereiding gebruiken');
     if (afdruk(jobs['performance-debt']) !== 'ed814ba00ae6e461f0dc71f109c9620386b7ce4add4411e0bf8b9b47bb067d00')
       fout('performanceproducent wijkt af van het beoordeelde meet- en bewijscontract');

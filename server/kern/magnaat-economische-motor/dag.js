@@ -46,6 +46,8 @@ module.exports = (m) => {
   }
 
   const schoonCommando = (id) => String(id || '').replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 120);
+  /* De sleutel komt uit een verzoek: alleen een commando dat hier echt staat is al verwerkt. */
+  const alVerwerkt = (e, id) => Object.hasOwn(e.commandos, id);
   const zonderCommando = { status: 400, error: 'Een unieke commandosleutel is nodig om dubbel verwerken te voorkomen.' };
 
   function sluitDag(e, actor, commandoId, wie) {
@@ -65,7 +67,7 @@ module.exports = (m) => {
     const e = m.state();
     commandoId = schoonCommando(commandoId);
     if (!commandoId) return zonderCommando;
-    if (e.commandos[commandoId]) return Object.assign({ ok: true, herhaald: true }, m.overzicht(actor), { verwerktCommando: commandoId });
+    if (alVerwerkt(e, commandoId)) return Object.assign({ ok: true, herhaald: true }, m.overzicht(actor), { verwerktCommando: commandoId });
     m.metOorzaak('commando:' + commandoId, () => {
       e.dag += 1;
       e.actieveSchok = m.schokVoorDag(e);
@@ -80,7 +82,7 @@ module.exports = (m) => {
     if (!commandoId) return zonderCommando;
     for (let poging = 0; poging < 3; poging++) {
       const live = m.state();
-      if (live.commandos[commandoId]) return Object.assign({ ok: true, herhaald: true }, m.overzicht(actor), { verwerktCommando: commandoId });
+      if (alVerwerkt(live, commandoId)) return Object.assign({ ok: true, herhaald: true }, m.overzicht(actor), { verwerktCommando: commandoId });
       const basisVersie = live.mutatieVersie;
       const schok = m.schokZonderMutatie(live, live.dag + 1);
       let antwoord;

@@ -25,6 +25,7 @@
       wordt, is dat geen theorie. */
 'use strict';
 
+const { eigenVeld } = require('./util');
 const KANALEN = ['tafel', 'bar', 'club', 'terras', 'afhaal', 'bezorging', 'roomservice',
   'hotelrestaurant', 'foodtruck', 'event', 'kiosk', 'qr', 'online'];
 const REGELSTANDEN = ['besteld', 'gestart', 'bereid', 'klaar', 'uitgegeven'];
@@ -47,7 +48,7 @@ module.exports = (kern) => {
   function H(code) {
     const alles = eigen.bak('horeca');
     const c = String(code || '');
-    if (!alles[c]) alles[c] = { rekeningen: {}, instel: {}, wachtrij: [] };
+    if (!eigenVeld(alles, c)) alles[c] = { rekeningen: {}, instel: {}, wachtrij: [] };
     const h = alles[c];
     if (!h.rekeningen) h.rekeningen = {};
     if (!h.instel) h.instel = {};
@@ -70,7 +71,7 @@ module.exports = (kern) => {
 
   function Hlees(code) {
     const c = String(code || '');
-    return eigen.kijk('horeca')[c] ? H(c)
+    return eigenVeld(eigen.kijk('horeca'), c) ? H(c)
       : { rekeningen: {}, instel: {}, wachtrij: [] };
   }
 

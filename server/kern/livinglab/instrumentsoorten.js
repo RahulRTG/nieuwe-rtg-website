@@ -31,7 +31,7 @@ const SOORTEN = [
 /* WAT ER MET OPZET NIET IN STAAT. Het is geen wensenlijst maar het antwoord dat
    een onderzoeksleider krijgt wanneer hij het toch probeert -- zodat hij niet
    hoeft te raden waarom zijn instrument wordt geweigerd. */
-const NIET_GEBOUWD = {
+const NIET_GEBOUWD = { __proto__: null,
   foto: 'Een foto uit de woning van een deelnemer is een andere orde van gegeven dan een cijfer: er staat altijd meer op dan de meting. Dat vraagt een eigen ethische beoordeling en een eigen bewaartermijn, en die zijn er nog niet.',
   locatie: 'De locatie van een mens is de gevoeligste waarde in dit huis. Zolang er geen intrekbare, zichtbare en tijdgebonden vorm van staat, komt er geen ruwe vorm van (LINK.md par. 3).',
   audio: 'Een geluidsopname vangt de stem van de deelnemer en van iedereen om hem heen -- mensen die niets hebben verleend. Wie geluid wil meten, meet een decibelwaarde met een gekalibreerd apparaat.',

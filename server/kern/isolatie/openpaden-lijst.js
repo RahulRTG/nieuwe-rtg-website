@@ -61,7 +61,7 @@
    een uitzondering te worden opengezet. */
 'use strict';
 
-const EIGEN_UITGANG = Object.freeze({
+const EIGEN_UITGANG = Object.freeze({ __proto__: null,
   '/api/isolatie/mijn': 'de eigen stand kunnen LEZEN; wie niet ziet dat hij dichtstaat, snapt niets',
   '/api/isolatie/mijn/zet': 'zichzelf strenger zetten mag nooit door de bescherming zelf dichtvallen',
   '/api/isolatie/mijn/ontsluiting': 'de uitgang aanvragen',
@@ -103,7 +103,7 @@ const EIGEN_UITGANG = Object.freeze({
   '/api/techniek/isolatie/ontsluiting/afbreken': 'de uitgang van het kantoor laten vallen'
 });
 
-const RECHT_VAN_DE_MENS = Object.freeze({
+const RECHT_VAN_DE_MENS = Object.freeze({ __proto__: null,
   '/api/privacy/inzage': 'inzage in je eigen gegevens; dit LEEST en vergroot niets',
   '/api/privacy/export': 'een uitdraai van je eigen gegevens; zelfde reden',
   '/api/inzagekaart': 'het inzagejournaal: wie heeft er in mijn dossier gekeken',
@@ -132,7 +132,7 @@ const RECHT_VAN_DE_MENS = Object.freeze({
    alleen de INLOG terwijl de gegevens erachter openbleven, dus wie al binnen was
    las gewoon door. Een half gesloten deur beschermt niemand en houdt alleen de
    ouder tegen die er nog niet was. */
-const FYSIEKE_DEUR = Object.freeze({
+const FYSIEKE_DEUR = Object.freeze({ __proto__: null,
   '/api/verblijf/deur': 'de sleutel van je hotelkamer. Iemand die op reis is en zijn kamer niet meer ' +
     'in kan omdat zijn account onder verdenking staat, is echte schade in de fysieke wereld -- en een ' +
     'deur openen vergroot geen digitaal vermogen.',

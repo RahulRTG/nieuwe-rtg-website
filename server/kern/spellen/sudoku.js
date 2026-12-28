@@ -34,7 +34,7 @@ module.exports = (ctx) => {
   /* Niveau: hoeveel cijfers weg, en de basis waarvan de tijd afgaat. Meer
      gaten is niet automatisch moeilijker, maar het is de maat die de client
      altijd al gebruikte en die blijft nu gewoon kloppen. */
-  const NIVEAUS = { makkelijk: { weg: 40, basis: 150 }, normaal: { weg: 50, basis: 300 }, moeilijk: { weg: 56, basis: 500 } };
+  const NIVEAUS = { __proto__: null, makkelijk: { weg: 40, basis: 150 }, normaal: { weg: 50, basis: 300 }, moeilijk: { weg: 56, basis: 500 } };
   const MIN_PUNTEN = 25;
   const OUD_MS = 6 * 3600000;      // een puzzel die je open laat staan verdwijnt
 

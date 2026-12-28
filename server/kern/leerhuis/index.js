@@ -27,6 +27,7 @@
 
 const crypto = require('crypto');
 const keten = require('../../lib/keten');
+const { eigenVeld } = require('../util');
 const { standUitSpoor } = require('./projectie');
 const { Weigering, PERSOON, ID } = require('./hulp');
 
@@ -50,7 +51,7 @@ function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationRele
   const vastleggen = typeof bijeen === 'function'
     ? require('../../lib/duurzaam')({ bijeen, save, inBundel, bron: 'leerhuis' }) : null;
 
-  const spoorLees = (org) => (eigen.kijk('leerhuis')[org] || []);
+  const spoorLees = (org) => (eigenVeld(eigen.kijk('leerhuis'), org) || []);
   /* De bron wordt per vraag geraadpleegd en nergens gekopieerd: een kopie van
      een dienstverband is binnen een dag een tweede waarheid. */
   const stand = (org) => {
@@ -68,7 +69,7 @@ function maakLeerhuis({ db, save, nu, bijeen, inBundel, bronToets, educationRele
     if (typeof door !== 'string' || !PERSOON.test(door)) throw new Weigering('de actor komt uit de sessie en is een geldige sleutel', 401);
     const st = stand(org);
     if (o.sleutel) {
-      const eerder = st.sleutels[o.sleutel];
+      const eerder = eigenVeld(st.sleutels, o.sleutel);
       if (eerder) {
         if (eerder.actie !== actie || eerder.door !== door) throw new Weigering('deze sleutel hoort bij een andere handeling', 409);
         return { antwoord: { ok: true, herhaald: true, id: (eerder.data || {}).id || null, nr: eerder.nr } };

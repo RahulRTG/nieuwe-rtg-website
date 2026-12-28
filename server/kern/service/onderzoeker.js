@@ -30,6 +30,7 @@
 
 const { AI_VOOR, ZWAAR } = require('./machtiging-grenzen');
 const router = require('./router');
+const { eigenVeld } = require('../util');
 
 /* Er is er EEN, en hij heet zo op het scherm van het lid. Geen verzonnen
    voornaam: wie een machine een mensennaam geeft, laat een lid iets bevestigen
@@ -64,7 +65,7 @@ module.exports = function maakOnderzoeker({ zaken, loop, machtigingen, bevestigi
     const nodig = router.benodigd(z.team);
     const gevraagd = (Array.isArray(capabilities) ? capabilities : []).map(c => String(c || '').trim()).filter(Boolean);
     const uit = gevraagd.map(c => {
-      if (ZWAAR[c]) return { capability: c, kan: false, waarom: 'Zwaar werk (' + ZWAAR[c] + ') vraagt een tweede MENS. Een AI kan die handtekening niet zetten, dus dit gaat langs een medewerker.' };
+      if (eigenVeld(ZWAAR, c)) return { capability: c, kan: false, waarom: 'Zwaar werk (' + ZWAAR[c] + ') vraagt een tweede MENS. Een AI kan die handtekening niet zetten, dus dit gaat langs een medewerker.' };
       if (!nodig.includes(c)) return { capability: c, kan: false, waarom: 'Het team ' + z.team + ' heeft dit voor deze zaak niet nodig. Zet de zaak eerst door.' };
       return { capability: c, kan: true, waarom: 'Dit kan, nadat het lid het in zijn app bevestigt.' };
     });

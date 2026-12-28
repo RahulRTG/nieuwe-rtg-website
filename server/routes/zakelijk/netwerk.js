@@ -32,7 +32,7 @@ module.exports = (zctx) => {
       .map(v => schoon(v, 30)).filter(Boolean).slice(0, 15);
     // aanbevelingen op vaardigheden die verdwijnen, vervallen mee
     const aanb = {};
-    for (const v of vaardigheden) if ((oud.aanbevelingen || {})[v]) aanb[v] = oud.aanbevelingen[v];
+    for (const v of vaardigheden) if (eigenVeld(oud.aanbevelingen, v)) aanb[v] = oud.aanbevelingen[v];
     z.profielen[req.session.key] = {
       key: req.session.key, codenaam, naam, kop,
       sector: schoon(req.body.sector, 40), plaats: schoon(req.body.plaats, 40),
@@ -84,7 +84,7 @@ module.exports = (zctx) => {
     const v = schoon(req.body.vaardigheid, 30);
     if (!(doel.vaardigheden || []).includes(v)) return res.status(404).json({ error: 'Deze vaardigheid staat niet op het profiel.' });
     doel.aanbevelingen = doel.aanbevelingen || {};
-    const lijst = (doel.aanbevelingen[v] = doel.aanbevelingen[v] || []);
+    const lijst = (doel.aanbevelingen[v] = eigenVeld(doel.aanbevelingen, v) || []);
     const idx = lijst.indexOf(mij);
     if (idx >= 0) lijst.splice(idx, 1); else lijst.push(mij); // nogmaals klikken = intrekken
     save();

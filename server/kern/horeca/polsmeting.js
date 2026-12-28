@@ -15,10 +15,10 @@
 const { openWerk, BINNEN } = require('./keukenlaag');
 
 module.exports = ({ horeca, ONDERWERPEN }) => {
-  const { H, nu } = horeca;
+  const { Hlees, nu } = horeca;
 
   return function gemeten(zaakcode) {
-    const h = H(zaakcode);
+    const h = Hlees(zaakcode);
     const rekeningen = Object.values(h.rekeningen || {});
     const vandaag = nu().slice(0, 10);
     const uit = [];

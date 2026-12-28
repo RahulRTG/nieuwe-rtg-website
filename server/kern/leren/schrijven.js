@@ -6,7 +6,7 @@ const { isAiVrij, werkkaart } = require('../../lib/ai-vrij');
 module.exports = (ctx) => {
   const { db, save, crypto, codenaamVan, zijnVrienden, socialZoek, isGeblokkeerd, sociaalRate, sseToCustomer, anthropic, leeftijdInstr,
     rid, nu, schoon, L, schud, opruimen, seintje, norm } = ctx;
-  const OPDRACHTEN = {
+  const OPDRACHTEN = { __proto__: null,
     mini: ['Vertel samen met papa, mama of je verzorger een verhaaltje over jullie huisdier (of het huisdier dat je zou willen). De grote schrijft, jij verzint.',
       'Verzin samen een liedje over je lievelingseten en schrijf de woorden op.'],
     kind: ['Schrijf een verhaaltje over een dier dat een dag kan praten. Wat zegt het als eerste?',
@@ -41,7 +41,7 @@ module.exports = (ctx) => {
     tekst = String(tekst || '').slice(0, 6000);
     if (norm(tekst).length < 20) return { status: 400, error: 'Schrijf eerst een stukje; dan lees ik mee.' };
     if (!sociaalRate(mij, 'leren-ai', 30, 3600000)) return { status: 429, error: 'Rustig aan; probeer het over een uurtje weer.' };
-    const NAAM = { vrouw: 'Amber', man: 'Fayaz', nonbinair: 'Robin' };
+    const NAAM = { __proto__: null, vrouw: 'Amber', man: 'Fayaz', nonbinair: 'Robin' };
     const naam = NAAM[buddy] || 'Amber';
     if (anthropic && !isAiVrij()) {
       try {

@@ -154,6 +154,20 @@ test('een vrij woord bederft geen gedeeld overzicht', () => {
   const zakelijk = kern('mobiliteit/zakelijk')({ schoon: (t, n) => String(t).slice(0, n), nu: () => at, findSupplier: () => null,
     co2Van: () => ({ gram: 1 }), opslag: { bak: () => [rit, rit] } }).zakelijkOverzicht('PROEF');
   assert.deepEqual([zakelijk.perKostenplaats.map(k => [k.kostenplaats, k.aantal]), zakelijk.perMedewerker.map(m => m.aantal)], [[[WOORD, 2]], [2]]);
+
+  const stad = { projecten: [], vrijwilligers: [], bronnen: [], uitgaven: [], incidenten: [], partners: [], casussen: [1, 2].map(() => ({ stad: 's', soort: 'zorg', wijk: WOORD })) };
+  assert.equal(kern('rtfos/rapport')({ euro: x => x, S: () => stad }).cijfersVan('s').hulpvragen.perWijk[WOORD], 2);
+});
+
+/* Een looncomponent of een rol die niemand kent, is onbekend: hij telt niet als gevonden. */
+test('een bijzondere naam is geen looncomponent en geen rol', () => {
+  const invoer = require('../server/kern/payroll/motor-invoer'), { teamGereed } = require('../server/kern/leerhuis/gereedheid');
+  for (const naam of [ONBEKEND, ...ALLE_NAMEN]) {
+    assert.deepEqual(invoer({ invoer: [{ component: naam, centen: 500 }], contract: {}, componenten: { loon: { naam: 'Loon', soort: 'bruto' } } }),
+      { regels: [], stappen: [], onbekend: [naam] }, naam);
+    const [regel] = teamGereed({ rollen: {}, personen: {} }, { [naam]: 1, ['rol-' + naam]: 1 }, Date.now()).regels.filter(r => r.rol === naam);
+    if (naam !== '__proto__') assert.deepEqual([regel.bestaat, regel.bron], [false, 'rol ' + naam + ' (onbekend)'], naam);   // die naam is in zo'n lijst geen rol maar een voorouder
+  }
 });
 
 /* Per deur: het adres en wat er in het verzoek staat, met de naam op de plek waarmee de
@@ -209,7 +223,9 @@ const ZOEKT = {
     ...['start', 'rol', 'mijn', 'code', 'code/intrek', 'bedien', 'actie'].map(wat => ['/api/member/magnaat/teamkamer/' + wat,
       { id: naam, revisie: 1, commandoId: 'proef-1', rolId: 'x', actie: 'x' }]),
     ...['taak-zet', 'taak-maak', 'sessie-zet', 'sessie-staat', 'project-uitnodig', 'project-staat', 'project-antwoord', 'project-ai',
-      'notitie'].map(wat => ['/api/member/leren/' + wat, { id: naam, tekst: 'Een regel', antwoord: 'x', akkoord: true, vrienden: ['x'] }])
+      'notitie'].map(wat => ['/api/member/leren/' + wat, { id: naam, tekst: 'Een regel', antwoord: 'x', akkoord: true, vrienden: ['x'] }]),
+    ['/api/member/leren/schrijf-opdracht', { groep: naam }], ['/api/member/spel/sudoku-nieuw', { niveau: naam }],
+    ['/api/avond/pols', { zaken: [naam] }]
   ],
   gezin: naam => [
     ['/api/foundation/gezin/geldschool/weekgeld', { pid: naam, centenPerWeek: 200 }],
@@ -264,7 +280,8 @@ const ZOEKT = {
     ['/api/office/weefsel/energie/opdracht', { maatregel: naam, gebied: 'x', reden: 'een proef met een naam' }],
     ['/api/office/weefsel/relatie/maak', { van: 'x', naar: 'y', soort: naam }],
     ...['keten', 'object', 'object/zet', 'uitval'].map(wat => ['/api/office/weefsel/' + wat, { id: naam }]),
-    ...['paspoort', 'sleutel', 'kalibreer'].map(wat => ['/api/office/stad/' + wat, { serial: naam, sens: 'x', offset: 0, factor: 1 }])
+    ...['paspoort', 'sleutel', 'kalibreer'].map(wat => ['/api/office/stad/' + wat, { serial: naam, sens: 'x', offset: 0, factor: 1 }]),
+    ['/api/office/routedossier', { schakel: naam }]
   ],
   verzekeraar: naam => [['/api/supplier/zorgpolis/inschrijf', { codenaam: 'x', pakket: naam }]],
   luchthaven: naam => [['/api/lucht/lounge/in', { lounge: naam, code: 'x' }]],
@@ -289,7 +306,7 @@ const ZOEKT = {
     ['/api/supplier/tijd/beoordeel', { id: naam }], ['/api/staff/tijd/intrekken', { id: naam }],
     ...['akkoord', 'aanbetaling', 'nacalculatie'].map(wat => ['/api/supplier/horeca/event/' + wat, { eventId: naam, door: 'Een gast', bedrag: 5 }]),
     ['/api/supplier/horeca/arrival/promise', { arrivalId: naam, id: 'x' }],
-    ['/api/supplier/zaak/functie', { id: naam, aan: true }],
+    ['/api/supplier/zaak/functie', { id: naam, aan: true }], ['/api/supplier/uitgifte/start', { bron: naam, ogen: 4 }],
     ['/api/supplier/kantoorpakket/maak', { soort: 'tekst', sjabloon: naam }],
     ...['zet', 'terug', 'geschiedenis'].map(wat => ['/api/supplier/command/beleid/' + wat, { id: naam, waarde: 5, reden: 'een proef met een naam' }])
   ]
@@ -464,6 +481,12 @@ test('op een echte server', { timeout: 120000 }, async t => {
     const dienst = { naam: 'Een kok', uren: 8, uurloon: 15, afdeling: 'constructor' };
     const loon = await dag.stap('/api/supplier/horeca/loonkosten', { datum: '2027-01-04', diensten: [dienst, dienst] }, TOKEN.zaak);
     assert.deepEqual(loon.perAfdeling, { constructor: 24000 }, 'een afdeling met een bijzonder woord telt mee in de loonkosten');
+    // een vaardigheid en een kassa heten zoals iemand ze noemt; het profiel en het dagrapport blijven leesbaar
+    const pro = (await dag.stap('/api/auth/login', { login: OWNER_EMAIL, password: 'Imran', pasApp: 'business' })).token;
+    const { profiel } = await dag.stap('/api/zakelijk/profiel/zet', { kop: 'Kok', vaardigheden: ['constructor', ONBEKEND] }, pro);
+    assert.deepEqual(profiel.vaardigheden.map(v => [v.naam, v.aanbevolen]), [['constructor', 0], [ONBEKEND, 0]]);
+    for (const total of [12, 5]) await dag.stap('/api/supplier/pos/sale', { total, method: 'contant', kassa: 'constructor' }, TOKEN.zaak);
+    assert.equal((await dag.stap('/api/supplier/kassa/dagrapport', {}, TOKEN.zaak)).perKassa.constructor, 17);
     const { leden } = await dag.stap('/api/residentie/huis', {}, TOKEN.lid);
     assert.deepEqual(leden, [], 'het huis is te lezen');
     assert.equal((await dag.stap('/api/residentie/betreed', { kamer: 'lobby' }, TOKEN.lid)).kamer.id, 'lobby');

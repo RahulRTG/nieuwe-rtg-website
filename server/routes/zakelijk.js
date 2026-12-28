@@ -58,6 +58,7 @@ module.exports = (kern) => {
      dezelfde waarheid op twee plekken zetten (LAT-regel 4) -- en dat is precies
      wat er hierboven met de PRO-lijst gebeurde. Eén implementatie, twee
      gebruikers: de gids hier, de introducties daar. */
+  const { eigenVeld } = require('../kern/util');
   const netwerk = require('../kern/wereld/netwerk')({ db, codenaamVan, profiel: null });
   const { connectiesVan, gedeeldeConnecties } = netwerk;
 
@@ -68,8 +69,10 @@ module.exports = (kern) => {
     return {
       key: p.key, codenaam: p.codenaam, naam: p.naam, kop: p.kop, sector: p.sector,
       plaats: p.plaats, bio: p.bio, openVoorWerk: !!p.openVoorWerk, pas: pasVan(p.key),
-      vaardigheden: (p.vaardigheden || []).map(v => ({ naam: v, aanbevolen: (aanb[v] || []).length,
-        doorMij: mij ? (aanb[v] || []).includes(mij) : false })),
+      vaardigheden: (p.vaardigheden || []).map(v => {
+        const door = eigenVeld(aanb, v) || [];
+        return { naam: v, aanbevolen: door.length, doorMij: mij ? door.includes(mij) : false };
+      }),
       ervaring: p.ervaring || [],
       status: mij && mij !== p.key ? statusVan(mij, connectieTussen(mij, p.key)) : null,
       gedeeld: gedeeld.length,

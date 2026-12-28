@@ -2,7 +2,7 @@
    segmenten en rollen. Automatisering maakt uitsluitend concepten. Activeren
    vraagt een korte, eenmalige bevestigingscode; boeken en betalen blijven in
    hun bestaande afzonderlijke flows. */
-const MODI = {
+const MODI = { __proto__: null,
   chauffeur: { naam: 'Executive chauffeur', icoon: '◆', groep: 'weg' },
   konvooi: { naam: 'Konvooi', icoon: '◈', groep: 'weg' },
   ov: { naam: 'Openbaar vervoer', icoon: '◎', groep: 'publiek' },

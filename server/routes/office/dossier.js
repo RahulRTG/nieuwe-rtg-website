@@ -40,6 +40,7 @@
 'use strict';
 const fs = require('fs');
 const path = require('path');
+const { eigenVeld } = require('../../kern/util');
 const matrix = require('../../../scripts/bewijsmatrix');
 const vertrouwen = require('../../../scripts/vertrouwen');
 
@@ -139,9 +140,9 @@ module.exports = (octx) => {
                         wie hem gebruikt denkt dat dit alle ACL-routes zijn.
                         Nu: alles wat niet bewezen en niet nvt is.
        staat alleen     routes waar die staat ergens voorkomt. */
-    if (schakel && staat) rijen = rijen.filter(r => r.cellen[schakel] && r.cellen[schakel].staat === staat);
+    if (schakel && staat) rijen = rijen.filter(r => (eigenVeld(r.cellen, schakel) || {}).staat === staat);
     else if (schakel) rijen = rijen.filter(r => {
-      const c = r.cellen[schakel];
+      const c = eigenVeld(r.cellen, schakel);
       return c && c.staat !== 'bewezen' && c.staat !== 'nvt';
     });
     else if (staat) rijen = rijen.filter(r => Object.values(r.cellen).some(c => c.staat === staat));

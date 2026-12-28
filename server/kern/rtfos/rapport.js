@@ -43,9 +43,9 @@ module.exports = (ctx) => {
     const uniek = som(projecten, p => p.deelnemersUniek);
     const herhaald = som(projecten, p => p.deelnemersHerhaald);
 
-    const perSoort = {};
+    const perSoort = { __proto__: null };
     for (const c of casussen) perSoort[c.soort] = (perSoort[c.soort] || 0) + 1;
-    const perWijk = {};
+    const perWijk = { __proto__: null };
     for (const c of casussen) if (c.wijk) perWijk[c.wijk] = (perWijk[c.wijk] || 0) + 1;
 
     return {

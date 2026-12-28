@@ -85,7 +85,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     if (!anderKey || anderKey === key) return { status: 400, error: 'Die codenaam kun je niet volgen.' };
     const p = P();
     if (!p.volgt[key]) p.volgt[key] = {};
-    const al = !!p.volgt[key][anderKey];
+    const al = Object.hasOwn(p.volgt[key], anderKey);
     if (al) delete p.volgt[key][anderKey]; else p.volgt[key][anderKey] = nu();
     save();
     return { status: 200, ok: true, volgIk: !al };

@@ -21,7 +21,7 @@ module.exports = ({ verkopenVanZaak, apartVanZaak, paskamerVanZaak, stylingVanZa
     }
     const bestsellers = Object.entries(perArtikel).map(([naam, aantal]) => ({ naam, aantal })).sort((a, b) => b.aantal - a.aantal).slice(0, 8);
     // sell-through per collectie: verkocht / (verkocht + huidige voorraad)
-    const perColl = {};
+    const perColl = { __proto__: null };
     for (const a of s.artikelen || []) {
       const cid = a.collectieId || 'los';
       const voorraad = totaleVoorraad(a);

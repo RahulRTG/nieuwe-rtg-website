@@ -53,7 +53,7 @@ function selectKnowledge(state, placeId, ids, at, key) {
 }
 const ref = (type, id) => ({ domain: 'living-world', type, id });
 const href = (type, id) => '/apps/living-world.html?' + type + '=' + encodeURIComponent(id);
-const STEPS = Object.freeze({
+const STEPS = Object.freeze({ __proto__: null,
   learn: ['Voorbereiding', '/apps/rtgschool.html'],
   travel: ['Reis', '/apps/reisbureau.html'], stay: ['Verblijf', '/apps/hotels.html'],
   community: ['Community', '/apps/genootschap.html'], crew: ['Reisgezelschap', '/apps/reizen.html#samen'],

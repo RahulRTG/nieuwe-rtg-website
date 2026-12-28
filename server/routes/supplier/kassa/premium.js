@@ -106,11 +106,11 @@ module.exports = (kern) => {
     res.json({ ok: true, bon });
   });
 
-  /* Het dagrapport (X): vandaag in een oogopslag, ook per kassa. */
+  /* Het dagrapport (X): vandaag, ook per kassa. */
   app.post('/api/supplier/kassa/dagrapport', supplierAuth, (req, res) => {
     const dag = od(req.supplier);
     const sales = (db.data.posSales[req.supplier.code] || []).filter(x => odv(req.supplier, x.at) === dag);
-    const perMethode = {}, perKassa = {}, openstaandGezet = {};
+    const perMethode = {}, perKassa = { __proto__: null }, openstaandGezet = {};
     let omzet = 0, retouren = 0, retourBedrag = 0, kortingen = 0;
     for (const s of sales) {
       /* `kamer` en `tafel` zijn geen betaling maar UITSTEL: die post komt bij de

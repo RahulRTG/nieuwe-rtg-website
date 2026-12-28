@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T23:21:05.977Z",
-    "commit": "c042ffcff",
+    "op": "2026-12-28T23:30:06.148Z",
+    "commit": "b8c9aec3a",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -9139,12 +9139,19 @@
       "geprobeerd": 1
     },
     "herhaalvergelijking.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/herhaalvergelijking.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 14,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-requalification-proof/herhaalvergelijking.test.js.evidence.json",
+        "sha256": "a657b37c0199caf95642228203465ff27ebb0fa24742b51bfce0074c59bf2ccb",
+        "commit": "b8c9aec3adbedfaa903922ebae9a8989fca523bf",
+        "sourceSha256": "4017435b2f243dcb81c54fedb4f975f56795043fa273b8c1d2afc089778da78b",
+        "testSha256": "24d667c2a88f631b9c6784565f87473578542b13e9d19637bc29c6f0d45c5858"
+      }
     },
     "heritage-context.e2e.js": {
       "soort": "server",
@@ -12029,11 +12036,19 @@
       "scherp": "gezakt"
     },
     "lidfactuur.test.js": {
-      "soort": "server",
+      "soort": "gericht",
       "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 7,
-      "scherp": "gezakt"
+      "module": "server/kern/facturatie/motor.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-requalification-proof/lidfactuur.test.js.evidence.json",
+        "sha256": "c6c6c6f131ba6da578f8853053bc0a8d65169499ff8e88f065fe7abbbe5205cc",
+        "commit": "b8c9aec3adbedfaa903922ebae9a8989fca523bf",
+        "sourceSha256": "52522606797658ff9e662a377c04782b10a952bd4e4525aa23632c2e4d268637",
+        "testSha256": "ba29df4c8e0fc85c6305554ecfba54c3134b9d4e9a447e98491db13b258f2bf8"
+      }
     },
     "lidmaatschap.test.js": {
       "soort": "puur",

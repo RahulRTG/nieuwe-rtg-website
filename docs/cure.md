@@ -494,3 +494,18 @@ De GitHub-ronde op `c042ffcff` ontdekte drie integratiebevindingen:
 De bestaande integratie-PR #828 bevat CURE alleen tot `4010660db`; latere
 wijzigingen op #827 zijn niet vanzelf meegekwalificeerd. Er wordt niet automatisch
 naar die integratietak of main gemerged.
+
+Kwalificatie van deze uitbreiding: 252 gecombineerde CURE-tests, 32 factuur- en
+tijdzonetests en de ongewijzigde verhuurdersbrowserproef slagen zonder skips.
+Gerichte bronmutaties worden in beide suites gedetecteerd: 34/34 groen, drie
+assertiefouten bij foutief behoud, 34/34 na herstel; 15/15 groen, drie fouten bij
+UTC-facturatie, 15/15 na herstel. De bestaande mutatiemotor registreert dit bewijs.
+De normcontrole slaagt: toetsenNietGemeten is 246 tegenover de ongewijzigde norm
+249. Dit zegt alleen iets over de bestaande ratels, niet over alle gedrag.
+
+De echte herkwalificatie vergelijkt `c042ffcff` met `b8c9aec3a` met hetzelfde
+vastgepinde Git-padinstrument: beide halen acht van acht garanties en nul
+onherkende paden. De uitslagen zijn BEHOUDEN en NIET_WIJZIGEN. Dit is behoud van
+de eerdere padreparatie binnen die acht gevallen, geen langdurige of onafhankelijke
+platformkwalificatie. Lokale runtime blijft Node 26.15.0/macOS/arm64; de exacte
+26.15.1-CI-omgeving vereist haar eigen ronde.

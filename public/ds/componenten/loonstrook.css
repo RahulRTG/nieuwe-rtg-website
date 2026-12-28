@@ -1,0 +1,17 @@
+/* Loonbedragen en bewijsstatus blijven eigendom van de bestaande loonketen. */
+@layer rtg.component {
+  .ds-loonstrook .kaart { padding-block: var(--ds-ruimte-6); border-block-start: 1px solid var(--ds-lijnkleur); }
+  .ds-loonstrook .strookkop { display: flex; justify-content: space-between; align-items: baseline; gap: var(--ds-ruimte-3); flex-wrap: wrap; }
+  .ds-loonstrook .netto { font-family: var(--ds-letter-display); font-size: clamp(2rem,4cqi,3rem); font-variant-numeric: tabular-nums; }
+  .ds-loonstrook .uitleg { line-height: 1.65; margin-block: var(--ds-ruimte-3); }
+  .ds-loonstrook .uitleg.let { border-inline-start: 2px solid var(--ds-accent); padding-inline-start: var(--ds-ruimte-3); }
+  .ds-loonstrook .rij { display: flex; justify-content: space-between; gap: var(--ds-ruimte-3); padding-block: var(--ds-ruimte-2); border-block-end: 1px solid var(--ds-lijnkleur); font-variant-numeric: tabular-nums; }
+  .ds-loonstrook .rij .lbl { color: var(--ds-inkt-zacht); }
+  .ds-loonstrook .rij.dik { font-weight: 600; }
+  .ds-loonstrook .loon-toelichting { margin-block-start: var(--ds-ruimte-1); }
+  .ds-loonstrook .loon-regels { margin-block-start: var(--ds-ruimte-3); }
+  .ds-loonstrook :is(.stap,.spoor) { padding-block: var(--ds-ruimte-2); line-height: 1.65; overflow-wrap: anywhere; }
+  .ds-loonstrook details { margin-block-start: var(--ds-ruimte-3); }
+  .ds-loonstrook summary { min-block-size: var(--ds-doel); padding-block: var(--ds-ruimte-3); cursor: pointer; }
+  .ds-loonstrook summary:is(:hover,:focus-visible) { color: var(--ds-accent); }
+}

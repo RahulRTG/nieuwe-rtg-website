@@ -141,7 +141,8 @@
     "reisregie",
     "communicatie",
     "postvak",
-    "winkel"
+    "winkel",
+    "loonstrook"
   ],
   "themabaar": [
     "--ds-grond",
@@ -355,6 +356,7 @@
     "public/apps/loopbaanbewijs.html": "test/loopbaan.e2e.js",
     "public/apps/mijn-post.html": "test/post-scherm.e2e.js",
     "public/apps/bewijsmap.html": "test/bewijsmapscherm.e2e.js",
-    "public/apps/zaakkosten.html": "test/kostenklant.e2e.js"
+    "public/apps/zaakkosten.html": "test/kostenklant.e2e.js",
+    "public/apps/loonstrook.html": "test/loonstrook-portaal.test.js"
   }
 }

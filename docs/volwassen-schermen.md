@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-118 productpagina's voldoen aan de volledige migratiecontrole; 212 nog niet.
+119 productpagina's voldoen aan de volledige migratiecontrole; 211 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -773,3 +773,29 @@ de bronregistratie zijn opnieuw gegenereerd.
 
 De repositorycontrole slaagt. De 912 verlopen APPWERKT-bewijzen blijven een
 afzonderlijk open releasepunt; deze lokale controles kwalificeren geen productie.
+
+
+### Mijn loon: eigen stroken en hun onderbouwing in het centrale ontwerp
+
+Mijn loon gebruikt de centrale DS-root in plaats van de eigen stijlregels en
+legacybladen. Bedragen, regels, herkomst en identiteit blijven bij de bestaande
+looneigenaren. De gedeelde export en de waarschuwing voor ongecontroleerde
+tabellen blijven behouden. Edge biedt opnieuw ophalen en per zichtbare strook
+de bestaande onderbouwing, met periode en werkgever in de actienaam.
+
+Bij een leesfout verdwijnen oude stroken en hun dossieracties. De exportbron
+wordt bij opnieuw ophalen leeggemaakt en pas na een geslaagde lezing gevuld.
+Een mislukte dossierlezing kan opnieuw worden geprobeerd door de toelichting
+te sluiten en te openen. Er wordt geen loonrun of betaling vanuit Edge uitgevoerd.
+
+De bestaande ketenproef van werving, contract, uren, vier ogen en definitieve
+loonrun is uitgebreid met de echte medewerkersbrowser. Deze controleert de
+waarschuwing, dossierinzage via Edge, een 503 zonder JSON, herstel vanuit de
+server, opnieuw ophalen en heropenen. Drie modi op 390, 820 en 1440 pixels,
+RTL, één Edge en de transitieve DS-laadketen worden gemeten. Dit kwalificeert
+geen belastingtabellen, betalingen of productieomgeving.
+
+Alle drie tests, inclusief de browserproef, slagen zonder overslagen. Mobiel
+en desktop zijn visueel bekeken. De DS-controle telt 119 gemigreerde
+productpagina's zonder schendingen; de repositorycontrole slaagt. De 211
+overige productpagina's en 912 verlopen APPWERKT-bewijzen blijven open.

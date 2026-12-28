@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 189,
+    "schermenMetStijlblok": 188,
     "important": 7451
   },
   "uitzonderingen": [],
@@ -1547,12 +1547,6 @@
       "bytes": 6595,
       "important": 0,
       "hex": 7
-    },
-    "public/apps/loonstrook.html": {
-      "blokken": 1,
-      "bytes": 2640,
-      "important": 0,
-      "hex": 3
     },
     "public/apps/magnaat-kantoor.html": {
       "blokken": 1,

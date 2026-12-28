@@ -131,6 +131,24 @@ uitgevoerde reductie en gedragsbehoud vragen nog steeds hun bestaande tests,
 bewijsmachine en onafhankelijke review. Deze controle verleent geen uitvoer-,
 merge- of productierechten en sluit omzeiling buiten de CLI nog niet af.
 
+### Kwalificatie van de taakvoorcontrole (28 december 2026)
+
+De gecombineerde regressiereeks telt 130 geslaagde tests zonder skips, waarvan
+25 voor Envelope, CLI en CURE-invoer. Drie geïsoleerde mutaties worden gevangen:
+ontbrekende beoordelingen toestaan, blobvergelijking uitschakelen en een oude
+basis accepteren. Deze proeven zijn door dezelfde ontwikkelaar toegevoegd en
+zijn dus instrumenttests, geen onafhankelijk beheerd CURE-examen. Uitvoering:
+Node 26.15.0 op macOS; de repository vraagt 26.15.1. Remote kwalificatie en
+onafhankelijke beleidsgoedkeuring blijven vereist.
+
+De drie beoordelingen voor deze wijziging: **schuldreductie** sluit de stille
+ontbrekende inspectie in de bestaande preflight; **consolidatie** houdt het oordeel
+in de bestaande Envelope en CLI, zonder tweede bewijsmachine; **retirement**
+verwijdert geen productcode omdat deze taak geen vervangen productimplementatie
+bevat. De invoerhelper is uitsluitend verantwoordelijk voor bronbinding en
+beoordelingsvorm. Algemene semantische zekerheid, universele CI-verplichting en
+veilig autonoom verwijderen worden hiermee niet geclaimd.
+
 ## Eerste probleemklasse: verlies van Git-bestandsidentiteit
 
 Deltapoort splitste Git-presentatietekst op regels en tabs. Git quote bijzondere

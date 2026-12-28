@@ -19,6 +19,8 @@
         precies dit zelf aan (--disable-proto=delete); hier staat het in de
         code, zodat het niet afhangt van hoe iemand de server start. De
         schrijfwijze `{ __proto__: null }` is taal en geen doorgang, en werkt.
+        db/audit-vorm.js legt de basis van de taal naast een verse kopie en
+        weet dat deze ene naam weg hoort te zijn.
      2. Aan de gedeelde voorouder, en aan de functies die eraan hangen, kan
         niets meer worden TOEGEVOEGD. Wie het toch probeert krijgt een fout in
         zijn eigen verzoek (en in een bestand zonder 'use strict' gebeurt er

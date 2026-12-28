@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 96,
+    "schermenMetStijlblok": 94,
     "important": 7396
   },
   "uitzonderingen": [],
@@ -1020,12 +1020,6 @@
       "important": 0,
       "hex": 7
     },
-    "public/apps/gemeentepda.html": {
-      "blokken": 3,
-      "bytes": 6568,
-      "important": 0,
-      "hex": 8
-    },
     "public/apps/genootschap.html": {
       "blokken": 2,
       "bytes": 5990,
@@ -1301,12 +1295,6 @@
       "bytes": 6274,
       "important": 0,
       "hex": 5
-    },
-    "public/apps/stadsdoos.html": {
-      "blokken": 2,
-      "bytes": 4215,
-      "important": 0,
-      "hex": 6
     },
     "public/apps/techniek.html": {
       "blokken": 2,

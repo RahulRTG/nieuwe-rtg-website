@@ -2396,3 +2396,45 @@ Build, DS-controle (221 schermen, geen schendingen) en alle 78
 repositoryregels zijn geslaagd. De 912 verlopen APPWERKT-bewijzen blijven
 open voor release. Logs: `.review/bedrijfspakketten-build.log`,
 `.review/bedrijfspakketten-ds-final.log`, `.review/bedrijfspakketten-check.log`.
+
+## 29 december 2026 — Stadsdoos en Gemeente-PDA
+
+Beide buitendienstschermen gebruiken de DS-root, de gedeelde Edge en hun
+bestaande wereldwerkruimte. De bronlijsten, ploegkeuze, statusbediening,
+formulieren en Rahul-weergave delen semantische kleuren en responsieve
+opmaak. De oude inline stijlblokken en losse stijlingangen zijn verwijderd.
+Stadsdoos behoudt het bestaande deelmenu; Gemeente-PDA behoudt zijn ploegfilter.
+
+Edge biedt expliciet opnieuw lezen en op de ingelogde Gemeente-PDA het
+bestaande gesprek met Rahul. Domeinroutes, autorisatie, statuswijzigingen,
+apparaatregistratie en hartslag blijven bij hun oorspronkelijke controllers.
+De wisselknop staat in de eigen schermkop. Afmelden wist de oude werklijst,
+exportbron, pincode en Rahul-uitkomst en verbergt dienstacties. Een oud
+lijstantwoord kan een nieuwe ploeg of afgemelde dienst niet overschrijven.
+Een laat Rahul-antwoord wordt niet overgenomen in een andere sessie.
+
+Bij Stadsdoos annuleert het sluiten van de notitievraag nu ook het klaarmelden.
+Een mislukte bronlezing verwijdert de oude vloot en exportbron. Online/offline
+staat in tekst naast de kleur; de apparaatsleutel heeft een afgeschermd veld.
+
+Validatie: **20 controles geslaagd, geen overgeslagen**: 19 bestaande
+Gemeente/Stad-domeintests en één browserketen voor beide schermen. De browser
+registreert een inwoner, maakt een echte melding, meldt een medewerker aan,
+wijzigt de status en leest die bij de melder terug. Ook ploegwisseling,
+Edge-lezen, Rahul openen, heropenen van de dienst, afmelden, annuleren zonder
+schrijfaanroep, bronuitval/herstel en uitgelogde toegang zijn gecontroleerd.
+Drie thema's op 390/820/1440 pixels, RTL, 200% tekst en uitsluitend DS-stijlen
+slagen. Mobiele en desktopbeelden zijn bekeken. Dit is een lokale proef met
+seeddata, geen fysieke stadsinstallatie of productiegebruik.
+
+Logs: `.review/buitendienst-final-tests.log`,
+`.review/buitendienst-ds-final.log`; beelden: `.review/buitendienst-beelden/`.
+De eerdere browserproef gebruikte ten onrechte een verborgen deel van het
+Stadsdoos-deelmenu; de definitieve proef bedient eerst het bestaande deelmenu.
+
+Stand: **223/332 HTML-schermen**, 109 resterend. Geen merge, livepublicatie
+of productie- en EAP/Trust Anchor-kwalificatie.
+
+Build en alle 78 repositoryregels geslaagd. De 912 verlopen APPWERKT-bewijzen
+blijven een open releasevoorwaarde. Logs: `.review/buitendienst-build.log`,
+`.review/buitendienst-check.log`.

@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 3972 |
 | losse beweringen (`test(...)`) | 27276 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 924 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3426 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 27 |
-| niets van beide | 321 |
+| niets van beide | 320 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -2240,7 +2240,7 @@ toets omvalt.
 | `projectie-oudecode.test.js` | 2 | gezakt op `liegpoort /api/` | De oude schermcode van de projectiekamer over de echte deur. test/spelprojectie.test.js beproeft de koppeling in het proces; de oude GET /api/projectie/:code (routes/spellen.js) riep niemand over HTTP aan. |
 | `promotieboek-takken.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `promotieboek.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `proof-envelope-cure.test.js` | 7 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `proof-envelope-cure.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `provider-sandbox.test.js` | 11 | gezakt op `===->!==#0` | Contracttests voor de volledig lokale provider-sandboxes. Geen enkele toets maakt netwerkverkeer of beweegt geld; subprocessen isoleren de env-standen. |
 | `providerstatus-client.test.js` | 1 | gezakt op `liegpoort /api/` | INVARIANT 7: DE PROVIDERSTATUS KOMT NOOIT UIT WAT DE CLIENT STUURT. Een echte server, de echte deuren, en een nagemaakte Stripe op 127.0.0.1. |
 | `proxykop.test.js` | 9 | gezakt op `===->!==#0` | DE X-FORWARDED-KOPPEN: van rechts lezen, niet van links. Gevonden in de randronde. |

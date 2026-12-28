@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T20:55:37.575Z",
-    "commit": "5289181f4",
+    "op": "2026-12-28T21:04:27.656Z",
+    "commit": "a91fe3a87",
     "boomVuil": false,
     "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
@@ -24,6 +24,7 @@
         ".ontwerp/foundationos/Main.dc.html",
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
+        ".release/afbouw-afloop.json",
         ".release/unit-test-fouten.json",
         "9PLUS-BASELINE.json",
         "A11Y-INGELOGD.json",

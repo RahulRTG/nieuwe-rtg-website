@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T20:55:28.277Z",
-  "commit": "5289181f4",
+  "op": "2026-12-28T21:04:17.989Z",
+  "commit": "a91fe3a87",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
@@ -6028,7 +6028,13 @@
      "pad": "server/data/backups"
     },
     {
+     "pad": "server/data/backups/.weg-1798491449778-2026-12-28"
+    },
+    {
      "pad": "server/data/backups/2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28/journaal"
     },
     {
      "pad": "server/data/journaal"

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T23:22:49.604Z",
-  "commit": "eb0ff9bc4",
+  "op": "2026-12-28T23:49:35.436Z",
+  "commit": "bf6a38fee",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -19656,31 +19656,31 @@
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/kies",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 82,
+   "regel": 83,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/lees",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 161,
+   "regel": 168,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/toon",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 151,
+   "regel": 158,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/weg",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 118,
+   "regel": 125,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/wis",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 129,
+   "regel": 136,
    "samengesteld": false
   },
   {

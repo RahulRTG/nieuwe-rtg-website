@@ -8,6 +8,8 @@ const { createHash } = require('node:crypto');
 const { vergelijk } = require('./herhaalvergelijking');
 const hash = x => createHash('sha256').update(x).digest('hex');
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
+const zelfdeUitslag = (a, b) => ['garanties', 'maten'].every(soort =>
+  Object.keys(a[soort]).every(k => a[soort][k] === b[soort][k]));
 
 function reeks(root, plan, basis, einde) {
   if (!plan || plan.formaat !== 'rtg-herhaalhistorie-v1' || !sha(basis) || !sha(einde) ||
@@ -65,7 +67,7 @@ async function onderzoek({ root, plan, basis, einde, instrument }) {
       reden = 'onvolledige meting'; break;
     }
     // De herhaalde basis is een stabiliteitscontrole, geen goedkoop oud bewijs.
-    if (i > 1 && (JSON.stringify(r.kolommen[0].uitslag) !== JSON.stringify(kolommen[0].uitslag) ||
+    if (i > 1 && (!zelfdeUitslag(r.kolommen[0].uitslag, kolommen[0].uitslag) ||
         r.uitvoerderHash !== metingen[0].uitvoerderHash)) {
       reden = 'basis of vergelijker niet stabiel'; break;
     }

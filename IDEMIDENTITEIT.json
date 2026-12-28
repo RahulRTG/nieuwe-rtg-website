@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-28T17:18:43.965Z",
-    "commit": "09417de587",
+    "op": "2026-12-28T17:28:44.245Z",
+    "commit": "8334958907",
     "boomVuil": false,
-    "boomAnders": 19,
+    "boomAnders": 0,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v26.15.1"
   },
@@ -20,8 +20,8 @@
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
   "handwerkPlekken": 7,
-  "handwerkVergelijkt": 6,
-  "handwerkGeenVergelijking": 1,
+  "handwerkVergelijkt": 7,
+  "handwerkGeenVergelijking": 0,
   "plekken": [
     {
       "bestand": "server/kern/bank/incasso.js",
@@ -704,7 +704,7 @@
     },
     {
       "bestand": "server/kern/experience/opslag.js",
-      "regel": 96,
+      "regel": 97,
       "opzoeker": "idemLees",
       "gevondenAls": "r",
       "vergeleken": [
@@ -715,11 +715,13 @@
     },
     {
       "bestand": "server/kern/experience/opslag.js",
-      "regel": 109,
+      "regel": 110,
       "opzoeker": "idemLees",
       "gevondenAls": "eerder",
-      "vergeleken": [],
-      "uitspraak": "geenVergelijking",
+      "vergeleken": [
+        "fingerprint"
+      ],
+      "uitspraak": "vergelijkt",
       "regelTekst": "const eerder = idemLees(key, idemKey);"
     }
   ]

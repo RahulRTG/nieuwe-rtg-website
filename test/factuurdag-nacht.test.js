@@ -8,6 +8,9 @@
        toekomst");
      - een herinnering uit Werk OS kreeg de dag van gisteren, dus zag de marketingbalie hem niet
        en stuurde een tweede.
+   De btw deed hetzelfde. De factuur van 1 oktober 00:30 draagt 1 oktober en hoort bij het
+   vierde kwartaal, maar het maandbeeld van de zaak telde de bon in september, en de aangifte, de
+   controle vooraf, de herinnering en de belastingdienst zaten nog een kwartaal terug.
    Overdag is er niets te zien, en daarom staat hier elk moment vast.
    Draai los: node --test test/factuurdag-nacht.test.js */
 'use strict';
@@ -57,3 +60,95 @@ for (const [nu, vandaag, morgen] of NACHT) {
     assert.deepEqual([b.mogelijk, b.bedragMinor], [false, 0]);
   });
 }
+
+/* ------------------------------------------------------------ de btw volgt de factuur */
+const { datumIn } = require('../server/kern/tijdzone');
+const { maakBtwTelling, periodeVak } = require('../server/kern/fiscaal/btwtelling');
+const zaak = { code: 'ZAAK', name: 'Zaak', type: 'restaurant', country: 'NL' };
+const verkocht = (at) => ({ id: 'v' + at, nummer: 'F-' + at, at, datum: datumIn(at), verkoper, koper: {}, totaal: 109, btwBedrag: 9, subtotaal: 100,
+  regels: [{ omschrijving: 'Menu', aantal: 1, stuk: 109, incl: 109, btw: 9 }] });
+const LEEG = { caps: [], orders: [], kassabonnen: [], ritten: [], boekingen: [] };
+const boeken = (maand, bronnen, tariefOp = () => 9) => require('../server/kern/fiscaal/maandomzet')({ regelbron: { tariefOp } })(zaak, 'NL', maand, { ...LEEG, ...bronnen });
+const btwCent = (potten) => potten.reduce((som, p) => som + Math.round(p.btw * 100), 0);
+
+/* [de eerste tel van de maand in Nederland, die maand, de maand ervoor]: zomertijd, wintertijd,
+   en 1 april, drie dagen nadat de klok verzet is. */
+for (const [grens, maand, vorige] of [
+  ['2026-09-30T22:00:00.000Z', '2026-10', '2026-09'],
+  ['2026-12-31T23:00:00.000Z', '2027-01', '2026-12'],
+  ['2026-03-31T22:00:00.000Z', '2026-04', '2026-03']
+]) {
+  test(maand + ': de boeken en de aangifte leggen de maandgrens op dezelfde tel', () => {
+    for (const [ms, hoort, niet] of [[-1, vorige, maand], [0, maand, vorige], [30 * 60000, maand, vorige]]) {
+      const at = new Date(Date.parse(grens) + ms).toISOString();
+      const telling = (m) => maakBtwTelling({ db: { data: { facturen: [verkocht(at)] } } }).telFacturen('ZAAK', periodeVak(m)).verkoopSom;
+      assert.deepEqual([telling(hoort), telling(niet)], [900, 0], 'de aangifte, ' + at);
+      const regel = { items: [{ name: 'Menu', price: 109, qty: 1 }] }, van = { supplierCode: 'ZAAK', paid: true };
+      for (const [wat, bronnen, cent] of [
+        ['een kassabon', { kassabonnen: [{ at, method: 'pin', total: 109 }] }, 900],
+        ['een betaalde bestelling', { orders: [{ ...van, ...regel, at: '2026-01-05T12:00:00.000Z', paidAt: at }] }, 900],
+        ['een terugstorting', { orders: [{ ...van, ...regel, paidAt: '2026-01-05T12:00:00.000Z', refunded: true, refundedAt: at }] }, -900],
+        ['een rit', { ritten: [{ ...van, quote: 109, paidAt: at }] }, 900],
+        ['een boeking', { boekingen: [{ ...van, price: 109, paidAt: at }] }, 900]
+      ]) assert.deepEqual([btwCent(boeken(hoort, bronnen)), btwCent(boeken(niet, bronnen))], [cent, 0], wat + ', ' + at);
+    }
+  });
+}
+
+test('verandert een tarief om middernacht, dan volgt de bon de dag die op zijn factuur staat', () => {
+  const gevraagd = [], tariefOp = (land, cat, dag) => { gevraagd.push(dag); return dag >= '2026-10-15' ? 12 : 9; };
+  const bon = (at) => ({ at, method: 'pin', total: 100 });
+  const potten = boeken('2026-10', { kassabonnen: [bon('2026-10-14T21:30:00.000Z'), bon('2026-10-14T22:30:00.000Z'), bon('2026-10-14T22:45:00.000Z')] }, tariefOp);
+  assert.deepEqual(gevraagd, ['2026-10-14', '2026-10-15', '2026-10-15']);
+  assert.deepEqual(potten.map((p) => [p.tarief, p.omzet]), [[12, 200], [9, 100]]);
+});
+
+/* Een uur voor en een halfuur na middernacht: het derde kwartaal is net nog bezig, en net voorbij. */
+const VOOR = '2026-09-30T21:00:00.000Z', NA = '2026-09-30T22:30:00.000Z';
+const augustus = () => ({ data: { facturen: [verkocht('2026-08-10T10:00:00.000Z')] } });
+
+test('de aangifte: om half een op 1 oktober is K3 in te dienen en K4 op te maken, een uur eerder niet', () => {
+  const kantoor = (nu) => require('../server/kern/fiscaal/btwaangifte').maakBtwAangifte({ db: augustus(), save: () => {}, crypto, nu: () => nu }).btwAangifte;
+  const voor = kantoor(VOOR), na = kantoor(NA);
+  assert.match(voor.maak(zaak, '2026K4', 'Baas').error, /nog niet begonnen/);
+  assert.equal(na.maak(zaak, '2026K4', 'Baas').aangifte.periodeLoopt, true);
+  const [a, b] = [voor, na].map((k) => k.maak(zaak, '2026K3', 'Baas').aangifte);
+  assert.deepEqual([a.periodeLoopt, b.periodeLoopt, 'let' in b], [true, false, false]);
+  assert.match(voor.dienIn(a.id, 'Baas', 'KENMERK1').error, /loopt nog/);
+  assert.equal(na.dienIn(b.id, 'Baas', 'KENMERK1').ok, true);
+});
+
+test('de controle vooraf en het maandbeeld lezen dezelfde klok als de aangifte', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.parse(VOOR) });
+  const { maakPreflight } = require('../server/kern/fiscaal/preflight'), { maakFiscaal } = require('../server/kern/fiscaal');
+  const db = { capsVan: () => [], data: { orders: [], rides: [], boekingen: [], giftcards: [{ supplierCode: 'ZAAK', at: NA, bedrag: 50, saldo: 50 }],
+    posSales: { ZAAK: [{ at: NA, method: 'pin', total: 109 }] }, klok: { ZAAK: [{ in: NA, out: '2026-09-30T23:30:00.000Z' }] } } };
+  const { preflight } = maakPreflight({ db: augustus() });
+  const beeld = maakFiscaal({ db, rondEuro: (n) => Math.round(n * 100) / 100, btwSplit: () => ({}) }).financeVoor;
+  const k3 = { code: 'ZAAK', van: '2026-07-01', tot: '2026-09-30', verschuldigdCenten: 900, voorbelastingCenten: 0, saldoCenten: 900 };
+  const loopt = () => preflight.keur('btw.indienen', { aangifte: k3, kenmerk: 'K' }).redenen.some((r) => /loopt nog/.test(r));
+  assert.equal(loopt(), true);
+  assert.equal(beeld(zaak).maand, '2026-09');
+  t.mock.timers.setTime(Date.parse(NA));
+  assert.equal(loopt(), false);
+  const nu = beeld(zaak);
+  assert.equal(nu.maand, '2026-10');
+  assert.deepEqual([nu.btw.map((p) => p.omzet), nu.giftcards.verkocht, nu.personeel.uren], [[109], 50, 1]);
+});
+
+test('de belastingdienst en de herinnering zijn om half een ook een kwartaal verder', () => {
+  const toezicht = (nu) => require('../server/kern/overheid/btwtoezicht')({ db: augustus(), nu: () => nu, seed: () => {}, telPerZaak: () => new Map() });
+  assert.deepEqual([toezicht(VOOR).vorigeBtwPeriode(), toezicht(NA).vorigeBtwPeriode()], ['2026K2', '2026K3']);
+  const post = (nu) => require('../server/kern/automatisering')({ rtmail: { normAdres: (x) => x, systeemStuur: () => ({}) }, db: augustus(), nu: () => nu });
+  assert.notEqual((post(VOOR).btwStand('ZAAK') || {}).periode, '2026K3');
+  const stand = post(NA).btwStand('ZAAK');
+  assert.deepEqual([stand.periode, stand.deadline], ['2026K3', '2026-10-31']);
+});
+
+test('het belastingjaar begint met het jaar op de factuur, en dan op dag een', () => {
+  const jaar = (at) => require('../server/kern/onderneming/belasting')({ db: { data: { facturen: [verkocht(at)] } }, zaakVan: () => zaak })
+    .belasting({ rechtsvorm: 'eenmanszaak' }, Date.parse(at));
+  const oud = jaar('2026-12-31T22:30:00.000Z'), nieuw = jaar('2026-12-31T23:30:00.000Z');
+  assert.deepEqual([oud, nieuw].map((b) => [b.jaar, b.btw.facturenUit, b.reservering.extrapolatie.basis]), [
+    [2026, 1, '365 van de 365 dagen van 2026 zijn voorbij'], [2027, 1, '1 van de 365 dagen van 2027 zijn voorbij']]);
+});

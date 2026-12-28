@@ -31,6 +31,7 @@
 const { zekerheid } = require('./zekerheid');
 const { eist } = require('../ogen');
 const { maakBtwTelling } = require('./btwtelling');
+const { datumIn } = require('../tijdzone');
 
 const ZWAARSTE = { BLOCK: 0, REVIEW: 1, GO: 2 };
 const slechtste = (a, b) => (ZWAARSTE[a] <= ZWAARSTE[b] ? a : b);
@@ -91,7 +92,7 @@ function maakPreflight({ db, btwAangifte }) {
       if (!a) return { uitslag: 'BLOCK', bron: 'aangifte', reden: 'Er is geen aangifte om in te dienen.' };
       if (a.stand === 'ingediend')
         return { uitslag: 'BLOCK', bron: 'aangifte', reden: 'Deze aangifte is al ingediend op ' + a.ingediendOp + '.' };
-      const vandaag = String(ctx.vandaag || new Date().toISOString().slice(0, 10));
+      const vandaag = String(ctx.vandaag || datumIn());
       if (a.tot >= vandaag)
         return { uitslag: 'BLOCK', bron: 'aangifte',
           reden: 'De periode loopt nog tot en met ' + a.tot + '; indienen kan pas als hij voorbij is.' };

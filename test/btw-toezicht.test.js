@@ -183,7 +183,8 @@ test('een onzinnige periode wordt geweigerd en levert geen signalen', () => {
 test('de standaardperiode is de laatst AFGESLOTEN, nooit de lopende', () => {
   for (const [nu, verwacht] of [['2026-08-09T12:00:00.000Z', '2026K2'],
     ['2026-01-02T12:00:00.000Z', '2025K4'], ['2026-04-01T00:30:00.000Z', '2026K1'],
-    ['2026-12-31T23:00:00.000Z', '2026K3']]) {
+    // de grens ligt op middernacht in Nederland, net als op de facturen
+    ['2026-12-31T22:59:59.999Z', '2026K3'], ['2026-12-31T23:00:00.000Z', '2026K4']]) {
     const { toezicht } = opzet([], nu);
     assert.equal(toezicht.vorigeBtwPeriode(), verwacht, 'op ' + nu.slice(0, 10));
     assert.equal(toezicht.bdBtwAansluiting(toezicht.vorigeBtwPeriode()).periodeLoopt, false,

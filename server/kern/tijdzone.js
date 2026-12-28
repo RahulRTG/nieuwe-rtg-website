@@ -106,6 +106,15 @@ function lokaalTijdstip(datum, minuten, zone) {
 
 const middernacht = (datum, zone) => lokaalTijdstip(datum, 0, zone);
 
+/* Valt een opgeslagen moment (ISO-tekst) in deze kalendermaand ('YYYY-MM') van het
+   huis? De grenzen een keer gerekend en daarna tekst tegen tekst: een zaak kan
+   tienduizenden bonnen hebben, en de kalender per bon opzoeken is te duur. */
+function inMaandVan(maand) {
+  const eerste = maand + '-01', van = middernacht(eerste).toISOString();
+  const tot = middernacht(plusDagen(eerste, 31).slice(0, 7) + '-01').toISOString();
+  return iso => { const t = String(iso || ''); return t >= van && t < tot; };
+}
+
 /* DE OMZETDAG van een zaak loopt tot 05:00 lokaal (eigenaarsbesluit 19 oktober
    2026, HORECA.md): een kasopmaak om 00:30 telt de hele avond. */
 const OMZETDAG_GRENS = 5 * 60;
@@ -147,4 +156,4 @@ const nuBijZaak = (s, wanneer) => lokaal(zaakZone(s).zone, wanneer);
 const instantIn = (...a) => require('./tijdzone-instant')(...a);
 
 module.exports = { LAND_ZONE, TERUGVAL, geldigeZone, zoneVan, lokaal, zetLandVind, landVindAan, zaakZone, nuBijZaak, instantIn,
-  HUIS_ZONE, huis, uurIn, weekdagIn, datumIn, datumVan, jaarIn, maandIn, hhmmIn, plusDagen, weekdagVan, middernacht, moment: lokaalTijdstip, zaakZoneOfHuis, OMZETDAG_GRENS, omzetdag, omzetdagVan };
+  HUIS_ZONE, huis, uurIn, weekdagIn, datumIn, datumVan, jaarIn, maandIn, hhmmIn, plusDagen, weekdagVan, middernacht, inMaandVan, moment: lokaalTijdstip, zaakZoneOfHuis, OMZETDAG_GRENS, omzetdag, omzetdagVan };

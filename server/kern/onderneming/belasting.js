@@ -40,6 +40,7 @@
 
 const RV = require('./rechtsvorm');
 const { zzpBerekening } = require('../fiscaal');
+const { datumIn } = require('../tijdzone');
 
 const rond = (n) => Math.round(n * 100) / 100;
 
@@ -53,11 +54,10 @@ module.exports = ({ db, zaakVan }) => {
     const s = zaakVan(o);
     if (!s) return null;
     const nuT = Number.isFinite(nuMs) ? nuMs : Date.now();
-    const d = new Date(nuT);
-    const jaar = d.getUTCFullYear();
+    const vandaag = datumIn(nuT), jaar = Number(vandaag.slice(0, 4)); // de kalender van de facturen
     /* Hoeveel van het jaar is voorbij. Nodig om een tempo door te trekken, en
-       nooit nul -- op 1 januari zou dat een deling door nul zijn. */
-    const dagIn = Math.max(1, Math.floor((nuT - Date.UTC(jaar, 0, 1)) / 86400000) + 1);
+       nooit nul -- 1 januari is dag een. */
+    const dagIn = (Date.parse(vandaag) - Date.UTC(jaar, 0, 1)) / 86400000 + 1;
     const dagenInJaar = (jaar % 4 === 0 && (jaar % 100 !== 0 || jaar % 400 === 0)) ? 366 : 365;
 
     const jaarFacturen = alle().filter(f => f && inJaar(f, jaar));

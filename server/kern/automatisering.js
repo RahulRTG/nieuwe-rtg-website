@@ -11,9 +11,10 @@
    draaiboeken (personeel, inkoop, facturen, overheid) komen hier stap voor stap
    bij, elk met een eigen test. */
 const { maakBtwTelling, periodeVak, vorigeBtwPeriode } = require('./fiscaal/btwtelling');
+const { datumIn } = require('./tijdzone');
 
 module.exports = ({ rtmail, db, nu }) => {
-  const klok = () => (nu ? nu() : new Date().toISOString()).slice(0, 10);
+  const klok = () => datumIn(nu ? nu() : undefined);
   const telling = db ? maakBtwTelling({ db }) : null;
   const lees = (dag) => String(dag).slice(0, 10).split('-').map(Number).reverse().join('-'); // 2027-01-05 wordt 5-1-2027
   // Een nieuw lid krijgt meteen een welkom in zijn eigen RTMAIL-postvak. Geeft

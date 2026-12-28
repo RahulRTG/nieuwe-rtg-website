@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T12:59:56.515Z",
-  "commit": "cc1e8e4b",
+  "op": "2026-12-28T13:22:14.544Z",
+  "commit": "1260919e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1969,9 +1969,11 @@
     "server/kern/leerstof-gen/toeval.js",
     "server/kern/leerstof-herhalen.js",
     "server/kern/leerstof-lijn.js",
+    "server/kern/leerstof-nakijk.js",
     "server/kern/leerstof-officieel.js",
     "server/kern/leerstof-taalvorm.js",
     "server/kern/leerstof-vervolg.js",
+    "server/kern/leerstof-vinger.js",
     "server/kern/leerstof.js",
     "server/kern/leren.js",
     "server/kern/leren/overhoren/curve.js",
@@ -4135,6 +4137,7 @@
     "server/lib/mutatiecontracten-kascode.js",
     "server/lib/mutatiecontracten-knelpunt.js",
     "server/lib/mutatiecontracten-leerhuis.js",
+    "server/lib/mutatiecontracten-leerstofnakijk.js",
     "server/lib/mutatiecontracten-leest-identiteit.js",
     "server/lib/mutatiecontracten-leest-zaak.js",
     "server/lib/mutatiecontracten-leest.js",
@@ -4765,6 +4768,7 @@
     "server/routes/ledenregister.js",
     "server/routes/leerhuis-lezen.js",
     "server/routes/leerhuis.js",
+    "server/routes/leerstof-nakijk.js",
     "server/routes/leerstof.js",
     "server/routes/leren-huis.js",
     "server/routes/leren.js",
@@ -6801,9 +6805,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5730,
+  "routerRoutes": 5734,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5726,
+  "routerRoutesMetBestand": 5730,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6811,7 +6815,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 811,
+  "alleenRouter": 815,
   "alleenBron": 335,
   "toetsbaarPct": 85.8
  },
@@ -8769,6 +8773,9 @@
   "POST /api/leerstof/herhaal",
   "POST /api/leerstof/herhalen",
   "POST /api/leerstof/les",
+  "POST /api/leerstof/nakijken",
+  "POST /api/leerstof/nakijken/oordeel",
+  "POST /api/leerstof/nakijken/stuk",
   "POST /api/leerstof/oefen",
   "POST /api/leerstof/pad",
   "POST /api/leerstof/vakken",
@@ -9871,6 +9878,7 @@
   "POST /api/office/kosten/vrijgeven",
   "POST /api/office/ledenregister",
   "POST /api/office/leerhuis/open",
+  "POST /api/office/leerstof/afgekeurd",
   "POST /api/office/login",
   "POST /api/office/magnaat/beslis",
   "POST /api/office/magnaat/controle/gaten/plan",
@@ -22382,6 +22390,24 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/leerstof/nakijken",
+   "bestand": "server/routes/leerstof-nakijk.js",
+   "regel": 14,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/leerstof/nakijken/oordeel",
+   "bestand": "server/routes/leerstof-nakijk.js",
+   "regel": 16,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/leerstof/nakijken/stuk",
+   "bestand": "server/routes/leerstof-nakijk.js",
+   "regel": 15,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/leerstof/oefen",
    "bestand": "server/routes/leerstof.js",
    "regel": 15,
@@ -29033,6 +29059,12 @@
    "route": "POST /api/office/leerhuis/open",
    "bestand": "server/routes/leerhuis.js",
    "regel": 76,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/leerstof/afgekeurd",
+   "bestand": "server/routes/leerstof-nakijk.js",
+   "regel": 17,
    "samengesteld": false
   },
   {

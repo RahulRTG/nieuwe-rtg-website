@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T12:59:56.515Z",
-   "commit": "cc1e8e4b",
+   "op": "2026-12-28T13:22:14.544Z",
+   "commit": "1260919e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1971,9 +1971,11 @@
      "server/kern/leerstof-gen/toeval.js",
      "server/kern/leerstof-herhalen.js",
      "server/kern/leerstof-lijn.js",
+     "server/kern/leerstof-nakijk.js",
      "server/kern/leerstof-officieel.js",
      "server/kern/leerstof-taalvorm.js",
      "server/kern/leerstof-vervolg.js",
+     "server/kern/leerstof-vinger.js",
      "server/kern/leerstof.js",
      "server/kern/leren.js",
      "server/kern/leren/overhoren/curve.js",
@@ -4137,6 +4139,7 @@
      "server/lib/mutatiecontracten-kascode.js",
      "server/lib/mutatiecontracten-knelpunt.js",
      "server/lib/mutatiecontracten-leerhuis.js",
+     "server/lib/mutatiecontracten-leerstofnakijk.js",
      "server/lib/mutatiecontracten-leest-identiteit.js",
      "server/lib/mutatiecontracten-leest-zaak.js",
      "server/lib/mutatiecontracten-leest.js",
@@ -4767,6 +4770,7 @@
      "server/routes/ledenregister.js",
      "server/routes/leerhuis-lezen.js",
      "server/routes/leerhuis.js",
+     "server/routes/leerstof-nakijk.js",
      "server/routes/leerstof.js",
      "server/routes/leren-huis.js",
      "server/routes/leren.js",
@@ -6793,7 +6797,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "a0468d8ebc31aeb1",
+  "ROUTEBRON.json": "6a8dcd44bf2ecabc",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6875,10 +6879,10 @@
   }
  },
  "telling": {
-  "capabilities": 5619,
+  "capabilities": 5623,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 32,
+  "zonderHerhaalproef": 36,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -27461,6 +27465,45 @@
    }
   },
   {
+   "pad": "/api/leerstof/nakijken",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/leerstof-nakijk.js",
+    "regel": 14,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/leerstof/nakijken/oordeel",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/leerstof-nakijk.js",
+    "regel": 16,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/leerstof/nakijken/stuk",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/leerstof-nakijk.js",
+    "regel": 15,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/leerstof/oefen",
    "rol": "member",
    "bronregistratie": {
@@ -41931,6 +41974,19 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 7 schakel(s) nooit gemeten (AUTH, OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/leerstof/afgekeurd",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/leerstof-nakijk.js",
+    "regel": 17,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {

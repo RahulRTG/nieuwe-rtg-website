@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T10:48:24.748Z",
-    "commit": "5c55ded8a09396fede4d17e5cecdae00c8620e7b",
+    "op": "2026-12-28T13:21:38.239Z",
+    "commit": "1260919e413466bc6c8829de68faa22196ce777d",
     "broncommit": null,
-    "routesToen": 5730
+    "routesToen": 5734
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "unie3.log",
-        "bytes": 185370,
-        "sha256": "2b2cbf6a487872b56248d65cc04e41cee8669e84df5b8417afff3f05437414b0"
+        "pad": "vorige-unie-797a01643616.log",
+        "bytes": 185461,
+        "sha256": "2522adc5cb82afbeeac5dbee2fb3134841b7bfe1b58192f57a08f067b0e885c5"
       },
       {
-        "pad": "j1.log",
-        "bytes": 93646,
-        "sha256": "f96760d674418d76a027f2d1e1271136ecf29d67e20801e6889593e1e91b98cb"
+        "pad": "leerstofnakijk-routes.log",
+        "bytes": 3531,
+        "sha256": "a8fa0e77ad5e76a02eb209d94bb109753834a8e0e76db04684af2cbee20c8b2c"
       }
     ],
     "suiteStatus": null
@@ -1619,6 +1619,9 @@
     "POST /api/leerstof/herhaal",
     "POST /api/leerstof/herhalen",
     "POST /api/leerstof/les",
+    "POST /api/leerstof/nakijken",
+    "POST /api/leerstof/nakijken/oordeel",
+    "POST /api/leerstof/nakijken/stuk",
     "POST /api/leerstof/oefen",
     "POST /api/leerstof/pad",
     "POST /api/leerstof/vakken",
@@ -2728,6 +2731,7 @@
     "POST /api/office/kosten/vrijgeven",
     "POST /api/office/ledenregister",
     "POST /api/office/leerhuis/open",
+    "POST /api/office/leerstof/afgekeurd",
     "POST /api/office/login",
     "POST /api/office/magnaat/beslis",
     "POST /api/office/magnaat/controle/gaten/plan",

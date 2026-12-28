@@ -3238,6 +3238,14 @@
       "gezakt": 11,
       "geprobeerd": 1
     },
+    "blik-zonder-spoor.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/pg/verzoekbasis.js",
+      "operator": "===->!==#0",
+      "gezakt": 7,
+      "geprobeerd": 1
+    },
     "blindevlek.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -5542,7 +5550,15 @@
       "staat": "gezakt",
       "module": "server/kern/directpay/betalen.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
+      "gezakt": 3,
+      "geprobeerd": 1
+    },
+    "directpay-herhaling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/directpay/index.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
       "geprobeerd": 1
     },
     "directpay-waarheid-saveherstel.test.js": {
@@ -5568,7 +5584,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 7,
+      "gezakt": 9,
       "scherp": "gezakt"
     },
     "dispatch-ds.e2e.js": {
@@ -26822,7 +26838,7 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
-      "scherp": "overleefd"
+      "scherp": "gezakt"
     },
     "webauthn-eigen.test.js": {
       "soort": "puur",
@@ -26836,16 +26852,24 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/kern/webauthn.js",
-      "operator": "return-weg#1",
+      "operator": "getal+1#12",
       "gezakt": 1,
-      "geprobeerd": 12
+      "geprobeerd": 27
+    },
+    "webauthn-tweeservers.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/webauthn.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "webauthn-weerbaar.test.js": {
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/webauthn/index.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 10,
+      "gezakt": 11,
       "geprobeerd": 1
     },
     "webauthn.test.js": {

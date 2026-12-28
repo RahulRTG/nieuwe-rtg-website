@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T18:57:25.283Z",
-  "commit": "e8d8988b",
+  "op": "2026-12-28T19:25:24.060Z",
+  "commit": "59bbaf7e",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 20,
   "instrument": "scripts/bewijsschuld.js",
   "node": "v22.24.0"
  },

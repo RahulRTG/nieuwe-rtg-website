@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T18:56:59.595Z",
-  "commit": "e8d8988b",
+  "op": "2026-12-28T19:25:01.512Z",
+  "commit": "59bbaf7e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5310,6 +5310,10 @@
     "server/school/inschrijving-mutatie.js",
     "server/school/inschrijving.js",
     "server/school/instap.js",
+    "server/school/invoer-lezer.js",
+    "server/school/invoer-word.js",
+    "server/school/invoer-xml.js",
+    "server/school/invoer.js",
     "server/school/klas.js",
     "server/school/koppelbeleid.js",
     "server/school/koppelingen.js",
@@ -6808,9 +6812,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5740,
+  "routerRoutes": 5742,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5736,
+  "routerRoutesMetBestand": 5738,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6818,7 +6822,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 821,
+  "alleenRouter": 823,
   "alleenBron": 335,
   "toetsbaarPct": 85.7
  },
@@ -8270,6 +8274,8 @@
   "POST /api/foundation/school/incident/handel-af",
   "POST /api/foundation/school/incident/lijst",
   "POST /api/foundation/school/incident/meld",
+  "POST /api/foundation/school/invoer/lees",
+  "POST /api/foundation/school/invoer/neem",
   "POST /api/foundation/school/journaal",
   "POST /api/foundation/school/kantine/saldo",
   "POST /api/foundation/school/klas",
@@ -19330,6 +19336,18 @@
    "route": "POST /api/foundation/school/incident/meld",
    "bestand": "server/school/veiligheid-incident.js",
    "regel": 23,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/invoer/lees",
+   "bestand": "server/school/invoer.js",
+   "regel": 25,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/invoer/neem",
+   "bestand": "server/school/invoer.js",
+   "regel": 49,
    "samengesteld": false
   },
   {

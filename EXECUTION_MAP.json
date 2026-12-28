@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T18:56:59.595Z",
-   "commit": "e8d8988b",
+   "op": "2026-12-28T19:25:01.512Z",
+   "commit": "59bbaf7e",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5312,6 +5312,10 @@
      "server/school/inschrijving-mutatie.js",
      "server/school/inschrijving.js",
      "server/school/instap.js",
+     "server/school/invoer-lezer.js",
+     "server/school/invoer-word.js",
+     "server/school/invoer-xml.js",
+     "server/school/invoer.js",
      "server/school/klas.js",
      "server/school/koppelbeleid.js",
      "server/school/koppelingen.js",
@@ -6800,7 +6804,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "3c25876870e5cfcd",
+  "ROUTEBRON.json": "23fa4c55fe9518a5",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -6882,10 +6886,10 @@
   }
  },
  "telling": {
-  "capabilities": 5629,
+  "capabilities": 5631,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 42,
+  "zonderHerhaalproef": 44,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -20795,6 +20799,32 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 9 schakel(s) nooit gemeten (ACL, INPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE, ROLLBACK, PRIVACY)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/invoer/lees",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/invoer.js",
+    "regel": 25,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/invoer/neem",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/invoer.js",
+    "regel": 49,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {

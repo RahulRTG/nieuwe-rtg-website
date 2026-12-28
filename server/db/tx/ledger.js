@@ -127,11 +127,10 @@ const initLedgerSqlite = (opslag, log) => start(require('./sqliteachter')(opslag
 // Netjes afronden bij het afsluiten (alleen de SQLite-achterkant heeft werk).
 function afrondLedger() { if (achter && achter.afronden) achter.afronden(); }
 
-/* De omgekeerde beweging van de veegronde hierboven: bij het OPSTARTEN het
-   venster aanvullen met wat al als rij in het grootboek staat maar niet meer in
-   de blob. Staat in ./topup.js, met de reden erbij waarom het geen enkele
-   bladzijde van vijfhonderd meer is. De achterkant gaat als FUNCTIE mee: hij
-   wordt pas gezet als het grootboek start. */
+/* De omgekeerde beweging van de veegronde hierboven: bij het OPSTARTEN op SQLITE
+   het venster aanvullen met wat al als rij in het grootboek staat maar de blob
+   gemist heeft. Staat in ./topup.js, met de reden erbij waarom niet op Postgres.
+   De achterkant gaat als FUNCTIE mee: hij wordt pas gezet als het grootboek start. */
 const vensterTopUp = require('./topup')({
   db, achter: () => achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees
 });

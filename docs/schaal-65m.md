@@ -273,6 +273,10 @@ Twee verfijningen op de opslaglaag, met een eerlijke meetuitkomst erbij:
   het grootboek maar nog niet in de (hooguit 5 s oude) kv-blob staan terug in
   het RAM — gedekt door de Postgres-integratietests. Ook is de gedeelde pool
   verruimd (10 → 20 verbindingen; kv, grootboek en ledengids delen hem).
+  *Sinds 28 december 2026 geldt die top-up alleen nog voor de lokale opslag
+  (SQLite).* Op Postgres legt elk verzoek zijn lijst vast vóór het antwoord, dus
+  de blob kan niet achterlopen; een rij die alleen in het RAM stond, liet daar
+  juist elke volgende schrijver botsen (`server/db/tx/topup.js`).
 - **De meting erbij, zonder mooipraterij:** een meetbare p99-winst leverde dit
   op deze machine NIET op (2600 ms op beide na-runs, binnen de ruisband van
   ervoor). De wijziging staat er omdat hij de event-loop aantoonbaar minder

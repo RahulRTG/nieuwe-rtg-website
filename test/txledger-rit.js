@@ -25,10 +25,10 @@ async function herstart() {
 
 (async () => {
   if (process.argv[2] === 'herstart') return herstart();
-  // schone lei in de testdatabase: het grootboek en de kv-collecties van vorige runs
+  // schone lei in de testdatabase: het grootboek, de geboekte sleutels en de kv-collecties van vorige runs
   const { Pool } = require('../server/pgwire');
   const schoonmaak = new Pool({ connectionString: process.env.DATABASE_URL, max: 1 });
-  await schoonmaak.query('DROP TABLE IF EXISTS tx_ledger');
+  await schoonmaak.query('DROP TABLE IF EXISTS tx_ledger, economische_boekingen');
   await schoonmaak.query('CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, val TEXT NOT NULL, ver BIGINT NOT NULL DEFAULT 0, bijgewerkt TIMESTAMPTZ NOT NULL DEFAULT now())');
   await schoonmaak.query('DELETE FROM kv');
   await schoonmaak.end();

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T09:51:28.739Z",
-  "commit": "47acac55",
+  "op": "2026-12-28T10:02:18.971Z",
+  "commit": "af21b793",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1911,6 +1911,7 @@
     "server/kern/leerhuis/werk.js",
     "server/kern/leerhuis/zicht-eigen.js",
     "server/kern/leerhuis/zicht.js",
+    "server/kern/leerplan.js",
     "server/kern/leerstof-bibliotheek.js",
     "server/kern/leerstof-dag.js",
     "server/kern/leerstof-data/aardrijkskunde.js",
@@ -5289,6 +5290,7 @@
     "server/school/klas.js",
     "server/school/koppelbeleid.js",
     "server/school/koppelingen.js",
+    "server/school/leerplan.js",
     "server/school/les.js",
     "server/school/lesmateriaal-leerling.js",
     "server/school/lesmateriaal.js",
@@ -5443,6 +5445,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5704,6 +5707,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6775,9 +6779,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5726,
+  "routerRoutes": 5728,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5722,
+  "routerRoutesMetBestand": 5724,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6785,7 +6789,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 807,
+  "alleenRouter": 809,
   "alleenBron": 335,
   "toetsbaarPct": 85.9
  },
@@ -8253,6 +8257,8 @@
   "POST /api/foundation/school/leerling/lijst",
   "POST /api/foundation/school/leerling/overstap",
   "POST /api/foundation/school/leerling/uitschrijf",
+  "POST /api/foundation/school/leerplan/keur",
+  "POST /api/foundation/school/leerplan/raakt",
   "POST /api/foundation/school/leraar/klas/maak",
   "POST /api/foundation/school/leraar/overzicht",
   "POST /api/foundation/school/les/concept",
@@ -19379,6 +19385,18 @@
    "route": "POST /api/foundation/school/leerling/uitschrijf",
    "bestand": "server/school/inschrijving-mutatie.js",
    "regel": 20,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/leerplan/keur",
+   "bestand": "server/school/leerplan.js",
+   "regel": 11,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/leerplan/raakt",
+   "bestand": "server/school/leerplan.js",
+   "regel": 19,
    "samengesteld": false
   },
   {

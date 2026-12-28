@@ -541,7 +541,7 @@ omlaag.
 
 ## `apps/schoolpartner/app.js`
 
-`public/apps/schoolpartner/app/` -- 3 delen, 301 regels in de delen
+`public/apps/schoolpartner/app/` -- 3 delen, 302 regels in de delen
 
 | deel | onderwerp |
 |---|---|

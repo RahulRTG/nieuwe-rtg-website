@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5722,
-    "mutationContracts": 5593,
+    "routes": 5724,
+    "mutationContracts": 5595,
     "screens": 329
   },
   "classifications": [
@@ -17996,10 +17996,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 390,
-        "mutationRoutes": 362,
-        "declaredMutationSemantics": 163,
-        "sourceFileCount": 91,
+        "routeCount": 392,
+        "mutationRoutes": 364,
+        "declaredMutationSemantics": 165,
+        "sourceFileCount": 92,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -18020,7 +18020,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 75,
+        "sourceFilesOmitted": 76,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18142,10 +18142,10 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 237,
-        "mutationRoutes": 236,
-        "declaredMutationSemantics": 112,
-        "sourceFileCount": 64,
+        "routeCount": 239,
+        "mutationRoutes": 238,
+        "declaredMutationSemantics": 114,
+        "sourceFileCount": 65,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
@@ -18166,7 +18166,7 @@
           "server/school/excursie.js",
           "server/school/financien-beheer.js"
         ],
-        "sourceFilesOmitted": 48,
+        "sourceFilesOmitted": 49,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",

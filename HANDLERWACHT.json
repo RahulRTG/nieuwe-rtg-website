@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T09:41:34.072Z",
-  "commit": "d5057983",
+  "op": "2026-12-28T10:02:08.566Z",
+  "commit": "af21b793",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -9,8 +9,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 695,
-  "bewaakt": 607,
+  "zonderBewakerslaag": 697,
+  "bewaakt": 609,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -56,7 +56,7 @@
   },
   {
    "naam": "klasVan",
-   "aantal": 70
+   "aantal": 72
   },
   {
    "naam": "familieVan",
@@ -2591,6 +2591,18 @@
    "bestand": "server/school/inschrijving-mutatie.js:20",
    "staat": "bewaakt",
    "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerplan/keur",
+   "bestand": "server/school/leerplan.js:11",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/leerplan/raakt",
+   "bestand": "server/school/leerplan.js:19",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/leraar/klas/maak",

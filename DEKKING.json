@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T09:52:45.163Z",
-    "commit": "47acac55d3c70760de5f18f3d9acfe1acebef6d8",
+    "op": "2026-12-28T10:02:15.273Z",
+    "commit": "af21b793036faf83a413f85ebd67ee776d09326d",
     "broncommit": null,
-    "routesToen": 5726
+    "routesToen": 5728
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "vorige-unie-2591026e9b61.log",
-        "bytes": 184398,
-        "sha256": "89e7eac2211dbec87f9a7a26dda8435977f30523f4e679b4f260c655de6ffe10"
+        "pad": "vorige-unie-992b25a8a08e.log",
+        "bytes": 185285,
+        "sha256": "e503eb644fa97d05f8e2c7ad9f12b9518fcc734b6a460e65bf54e2149d671619"
       },
       {
-        "pad": "schoollesruimte-routes.log",
-        "bytes": 8831,
-        "sha256": "6e2ec145b36386ef536a1a13a741920c4d8e500a74cf2b96f82ccec3a9c7e98a"
+        "pad": "leerplan-routes.log",
+        "bytes": 1767,
+        "sha256": "3497ad8f0354af0fda85c5a2cc4242be2838e8ba077323dcc5e5a8d04c364a4a"
       }
     ],
     "suiteStatus": null
@@ -1124,6 +1124,8 @@
     "POST /api/foundation/school/leerling/lijst",
     "POST /api/foundation/school/leerling/overstap",
     "POST /api/foundation/school/leerling/uitschrijf",
+    "POST /api/foundation/school/leerplan/keur",
+    "POST /api/foundation/school/leerplan/raakt",
     "POST /api/foundation/school/leraar/klas/maak",
     "POST /api/foundation/school/leraar/overzicht",
     "POST /api/foundation/school/les/concept",

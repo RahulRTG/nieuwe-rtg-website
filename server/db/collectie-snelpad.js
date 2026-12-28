@@ -143,7 +143,7 @@ function beslis({ werk, contract, db, lees, uitStore, laatsteJson, doorval = new
 function schrijf(stand, { bump, huidig, up, naarStore }) {
   if (stand.jsonNa !== stand.jsonVoor) {
     bump.run(); stand.versieNa = huidig.get().v;
-    up.run(stand.k, naarStore(stand.jsonNa), stand.versieNa);
+    up.run(stand.k, naarStore(stand.jsonNa, stand.k), stand.versieNa);
     stand.geschreven = true;
   } else stand.versieNa = stand.gevonden.ver;
 }

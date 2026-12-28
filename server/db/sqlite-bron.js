@@ -50,6 +50,7 @@ function schema(kv) {
   if (!kv.prepare('PRAGMA table_info(kv)').all().some(k => k.name === 'deleted'))
     kv.exec('ALTER TABLE kv ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0');
   kv.exec('CREATE INDEX IF NOT EXISTS idx_kv_ver ON kv(ver)');
+  kv.exec('CREATE TABLE IF NOT EXISTS kv_blok (key TEXT NOT NULL, naam TEXT NOT NULL, val TEXT NOT NULL, PRIMARY KEY(key,naam))');
   kv.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER)');
   kv.exec("INSERT INTO meta(k,v) VALUES('ver',0) ON CONFLICT(k) DO NOTHING");
 }

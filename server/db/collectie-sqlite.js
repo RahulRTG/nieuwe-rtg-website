@@ -134,7 +134,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       s.waardeNa = s.vastNa ? null : contract.getypeerd && s.jsonNa !== s.publicatieBasisJson ? JSON.parse(s.jsonNa) : waarden[s.k];
       if (s.jsonNa !== s.jsonVoor || contract.vergelijk) {
         bump.run(); s.versieNa = huidig.get().v;
-        up.run(s.k, naarStore(s.jsonNa), s.versieNa);
+        up.run(s.k, naarStore(s.jsonNa, s.k), s.versieNa);
       } else if (s.gevonden) s.versieNa = s.gevonden.ver;
     }
     commitVerstuurd = true;

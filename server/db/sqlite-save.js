@@ -97,7 +97,7 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
         }
         bump.run();
         const v = huidig.get().v;
-        up.run(k, naarStore(j), v);
+        up.run(k, naarStore(j, k), v);
         vastgelegd.push([k, j, v]);
       }
       for (const k of verwijderd) {

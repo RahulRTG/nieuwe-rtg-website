@@ -3,7 +3,8 @@
    account; een demo of gast heeft geen mens om een oordeel aan te hangen. */
 'use strict';
 module.exports = (kern) => {
-  const { app, auth, officeAuth, leerstofNakijk: n } = kern;
+  const { app, auth, officeAuth } = kern;
+  const { nakijk: n } = kern.leerMateriaal;
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);
   const lid = (req, res) => {
     if (req.session.account) return req.session.account.id;

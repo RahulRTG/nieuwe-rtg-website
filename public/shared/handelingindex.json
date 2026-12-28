@@ -2876,6 +2876,12 @@
       "url": "/apps/rtgschool.html"
     },
     {
+      "label": "Open het nakijkscherm",
+      "app": "School",
+      "wereld": "WorkOS",
+      "url": "/apps/rtgschool.html"
+    },
+    {
       "label": "Start de training",
       "app": "School",
       "wereld": "WorkOS",

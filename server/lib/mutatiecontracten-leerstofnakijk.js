@@ -4,9 +4,9 @@
 const OP = '2026-12-28';
 const AF = { door: 'Claude, de handlers geschreven en beproefd; niet door een mens nagelezen', op: OP };
 const PROEF = 'test/leerstofnakijk.test.js: ';
-const LID = { klasse: 'SELF_ONLY', uitleg: 'de specialist komt uit de sessie en nooit uit het lijf; zonder eigen account 403' };
-const VAK = { klasse: 'ROLE', uitleg: 'een eigen account met vastgestelde identiteit en een door RTG afgetekend vakbewijs voor DAT vak (kern/leerstof-nakijk.js mag); anders 403' };
-const KANTOOR = { klasse: 'ROLE', uitleg: 'officeAuth; de lijst draagt geen naam of codenaam van de specialist' };
+const LID = { klasse: 'AUTHENTICATED', uitleg: 'de specialist komt uit de sessie en nooit uit het lijf; zonder eigen account 403' };
+const VAK = { klasse: 'CAPABILITY_GATED', bevoegdheid: 'een eigen account met vastgestelde identiteit en een door RTG afgetekend vakbewijs voor DAT vak (kern/leerstof-nakijk.js mag); anders 403' };
+const KANTOOR = { klasse: 'AUTHENTICATED', uitleg: 'officeAuth; de lijst draagt geen naam of codenaam van de specialist' };
 const leest = (pad, toegang) => ['POST /api/' + pad, {
   mutatieId: pad.replace(/\//g, '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' }, toegang, stand: 'NOT_APPLICABLE',
   bewijs: { gemeten: PROEF + 'lezen laat de opslag gelijk en roept save() niet aan', op: OP },

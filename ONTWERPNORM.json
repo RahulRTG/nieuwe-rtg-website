@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 177,
+    "schermenMetStijlblok": 174,
     "important": 7446
   },
   "uitzonderingen": [],
@@ -1260,23 +1260,11 @@
       "important": 0,
       "hex": 4
     },
-    "public/apps/foundation/schoolbieb.html": {
-      "blokken": 1,
-      "bytes": 1261,
-      "important": 0,
-      "hex": 0
-    },
     "public/apps/foundation/schrift.html": {
       "blokken": 2,
       "bytes": 5363,
       "important": 0,
       "hex": 22
-    },
-    "public/apps/foundation/schrijven.html": {
-      "blokken": 1,
-      "bytes": 1437,
-      "important": 0,
-      "hex": 0
     },
     "public/apps/foundation/societeit.html": {
       "blokken": 2,
@@ -1299,12 +1287,6 @@
     "public/apps/foundation/tellen.html": {
       "blokken": 2,
       "bytes": 2824,
-      "important": 0,
-      "hex": 0
-    },
-    "public/apps/foundation/toetsen.html": {
-      "blokken": 2,
-      "bytes": 2410,
       "important": 0,
       "hex": 0
     },

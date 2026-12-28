@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,43 +9,18 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .zoekrij{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;}
-  .zoekrij .veld{flex:1;min-width:9rem;}
-  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;}
-  .app{padding:.8rem .9rem;}
-  .app .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);}
-  .app b{display:block;margin:.2rem 0 .1rem;}
-  .app small{color:var(--zacht);font-size:.76rem;display:block;}
-  .app .rij{display:flex;align-items:baseline;gap:.5rem;margin-top:.5rem;}
-  .app s{color:var(--zacht);font-size:.76rem;}
-  .app .gratis{color:var(--accent-tekst);font-weight:700;font-size:.8rem;}
-  .app .knop{margin-left:auto;padding:.35rem .8rem;font-size:.8rem;}
-  .blader{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:.9rem;color:var(--zacht);font-size:.82rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.8rem 0;}
-  .wijs{font-size:.8rem;color:var(--zacht);border:1px solid var(--lijn);border-radius:0;padding:.6rem .8rem;margin-bottom:.9rem;line-height:1.5;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>School-Bibliotheek</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-leren ds-persoonlijk ds-schoolbieb" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main" tabindex="-1">
+  <h1 class="ds-titel ds-titel--scherm">School-Bibliotheek</h1>
   <p class="intro" id="sbIntro">Tienduizend school-apps per leeftijdsgroep, van kleuter tot universiteit en van vmbo tot vwo. De beste uit de winkel, hier altijd gratis.</p>
   <div class="wijs"><b>Gezond leren:</b> korte sessies, echte leerdoelen, geen reclame en geen verslavende trucjes. Slim worden gaat het best met pauzes, buiten spelen en genoeg slaap.</div>
 
@@ -55,11 +30,11 @@
   </div>
   <div class="zoekrij">
     <input id="sbZoek" class="veld" placeholder="Zoek op naam" maxlength="60" aria-label="Zoeken">
-    <button class="knop stil" id="sbMijn" type="button">Mijn school-apps</button>
+    <button class="knop stil" id="sbMijn" data-ds-actie="Mijn school-apps bekijken" type="button">Mijn school-apps</button>
   </div>
   <div class="apps" id="sbGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="sbBlader"></div>
-</div>
+</main>
 
 <script src="/shared/glyf.js"></script>
 <script src="sessie.js"></script>
@@ -114,13 +89,14 @@ function kaart(a, vanMij){
     '<b>'+esc(a.naam)+'</b>'+
     '<small>'+a.sterren.toFixed(1)+' · versie '+esc(a.versie)+'</small>'+
     '<div class="rij"><s>'+euro(a.winkelwaardeCenten)+'</s><span class="gratis">Gratis</span>'+
-    (vanMij ? '<button class="knop stil sweg" data-id="'+esc(a.id)+'">Opruimen</button>'
-            : '<button class="knop sin" data-id="'+esc(a.id)+'">Installeer</button>')+
+    (vanMij ? '<button class="knop stil sweg" data-ds-actie="Opruimen '+esc(a.naam)+'" data-id="'+esc(a.id)+'">Opruimen</button>'
+            : '<button class="knop sin" data-ds-actie="Installeer '+esc(a.naam)+'" data-id="'+esc(a.id)+'">Installeer</button>')+
     '</div></div>';
 }
 async function teken(){
   const grid = $('#sbGrid'), blader = $('#sbBlader');
   $('#sbMijn').classList.toggle('aan', ST.mijn);
+  $('#sbMijn').setAttribute('aria-pressed',String(ST.mijn));
   try {
     const mijn = (await api('/mijn')).apps;
     const mijnIds = mijn.map(a => a.id);
@@ -133,9 +109,9 @@ async function teken(){
       GETOOND = d.items;
       grid.innerHTML = d.items.length ? d.items.map(a => kaart(a, mijnIds.includes(a.id))).join('') : '<div class="leeg">Niets gevonden.</div>';
       blader.innerHTML = d.paginas > 1
-        ? '<button class="knop stil" id="sbVorig"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
+        ? '<button class="knop stil" id="sbVorig" aria-label="Vorige pagina"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
           '<span>pagina '+d.pagina.toLocaleString('nl-NL')+' van '+d.paginas.toLocaleString('nl-NL')+' · '+d.totaal.toLocaleString('nl-NL')+' apps</span>'+
-          '<button class="knop stil" id="sbVolgend"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>' : '';
+          '<button class="knop stil" id="sbVolgend" aria-label="Volgende pagina"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>' : '';
       const v = $('#sbVorig'), n = $('#sbVolgend');
       if (v) v.addEventListener('click', () => { ST.pagina--; teken(); });
       if (n) n.addEventListener('click', () => { ST.pagina++; teken(); });

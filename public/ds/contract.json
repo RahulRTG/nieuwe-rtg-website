@@ -149,7 +149,8 @@
     "leerhuis",
     "galerij",
     "meet",
-    "handel"
+    "handel",
+    "foundation-leren"
   ],
   "themabaar": [
     "--ds-grond",
@@ -375,6 +376,9 @@
     "public/apps/handel.html": "test/handelscherm.e2e.js",
     "public/apps/foundation/mail.html": "test/foundationmailscherm.e2e.js",
     "public/apps/foundation/kompas.html": "test/foundation-coach-kind-ds.e2e.js",
-    "public/apps/foundation/mijnbanden.html": "test/levenspas.e2e.js"
+    "public/apps/foundation/mijnbanden.html": "test/levenspas.e2e.js",
+    "public/apps/foundation/schrijven.html": "test/foundation-leren-ds.e2e.js",
+    "public/apps/foundation/toetsen.html": "test/foundation-leren-ds.e2e.js",
+    "public/apps/foundation/schoolbieb.html": "test/foundation-leren-ds.e2e.js"
   }
 }

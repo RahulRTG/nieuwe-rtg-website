@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-130 productpagina's voldoen aan de volledige migratiecontrole; 200 nog niet.
+133 productpagina's voldoen aan de volledige migratiecontrole; 197 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -944,3 +944,27 @@ De bestaande levenspasproef bevestigt dat alleen de ontvanger een band kan
 bevestigen en een nieuwe band nog geen informatie deelt. Bewijs en beelden staan
 lokaal in `.review/foundation-next-final*`; dit is ontwikkelbewijs, geen
 productiekwalificatie. Actuele inventaris: 130 gemigreerd, 200 resterend.
+
+
+### Foundation: Schrijven, Toetsplanner en School-Bibliotheek (28 december 2026)
+
+Deze drie leerlingenschermen gebruiken de centrale DS-root en de bestaande
+Foundation-sessie. Een gedeelde component `foundation-leren` verzorgt rustige
+invoervelden, dunne scheidingslijnen, leesbare feedback en responsieve rijen.
+De toetsplanner houdt veldlabels zichtbaar en gebruikt native `progress` voor
+het aantal afgeronde leerstappen. Bewaarde teksten zijn echte knoppen geworden,
+ook via het toetsenbord te openen.
+
+Edge biedt een andere schrijfopdracht, tekstcontrole, bewust bewaren en het
+plannen van een toets via de bestaande eigenaren. School-appacties noemen de
+naam van de app; toevoegen en opruimen gebruiken dezelfde serverroutes als de
+zichtbare knoppen. De persoonlijke selectie heeft een toegankelijke ingedrukte
+status. Er zijn geen nieuwe leerrechten, AI-antwoorden of scoremechanismen.
+
+De browserketens gebruiken een echte ouderregistratie en tienerprofiel met
+leeftijdspas. Ze controleren tekstcontrole en duurzame teruglezing, toetsen
+plannen/afvinken/herladen, annuleren en bevestigen van verwijdering, en een app
+via Edge toevoegen/teruglezen/opruimen. De schermen zijn gemeten op 390, 820 en
+1440 pixels in drie modi en RTL. Lokale bewijslogs en beelden:
+`.review/foundation-leren-*`. De inventaris telt 133 gemigreerde pagina's en
+197 resterende pagina's; dit is geen productie- of volledige RTG-kwalificatie.

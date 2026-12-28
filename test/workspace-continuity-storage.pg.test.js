@@ -4,6 +4,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { randomUUID } = require('node:crypto');
+const { wachtOpWaarde } = require('./helper');
 const url = process.env.DATABASE_URL || process.env.PG_URL;
 const skip = require('./infra').vereist('pg', !!url, 'CONTINUITY storage needs isolated PostgreSQL');
 test('CONTINUITY checkpoint, receipt, revocation and owner audit share the PostgreSQL account commit',
@@ -86,9 +87,12 @@ test('CONTINUITY checkpoint, receipt, revocation and owner audit share the Postg
         const before = await row();
         await store.pool.query('CREATE TABLE continuity_echo (id bigint)');
         await store.pool.query("CREATE FUNCTION continuity_echo_trg() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN INSERT INTO continuity_echo VALUES (NEW.id); RETURN NEW; END $$");
-        await store.pool.query('CREATE TRIGGER continuity_echo_trg BEFORE UPDATE ON users FOR EACH ROW EXECUTE FUNCTION continuity_echo_trg()');
-        await new Promise(resolve => setTimeout(resolve, 400));
-        const echo = (await store.pool.query('SELECT id FROM continuity_echo')).rows;
+        await store.pool.query('CREATE TRIGGER continuity_echo_trg BEFORE INSERT OR UPDATE ON users FOR EACH ROW EXECUTE FUNCTION continuity_echo_trg()');
+        // An account outside a request does use the queue; the queue writes in order, so its arrival closes the round.
+        const other = await accounts.createUser({ email: 'continuity-queue@example.test', password: 'synthetic-123', realName: 'Queue', tier: 'rtg' });
+        const seen = async () => (await store.pool.query('SELECT id FROM continuity_echo')).rows.map(r => Number(r.id));
+        await wachtOpWaarde(async () => (await seen()).includes(other.id));
+        const echo = (await seen()).filter(id => id !== other.id);
         await store.pool.query('DROP TRIGGER continuity_echo_trg ON users'); await store.pool.query('DROP FUNCTION continuity_echo_trg()'); await store.pool.query('DROP TABLE continuity_echo');
         assert.deepEqual(echo, []); assert.deepEqual(await row(), before);
       });

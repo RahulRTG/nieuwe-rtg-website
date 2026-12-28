@@ -602,6 +602,8 @@ module.exports = [
      een aangifte die een cent van het grootboek afwijkt laat een boekhouder het
      hele systeem wantrouwen. De som staat nu in kern/afgeleid.js, waar btwSplit
      al stond, en beide kanten tellen dezelfde afgeronde centen op. */
+  { van: 'domein:fiscaal', naar: 'domein:kassa', soort: 'DOMEINRELATIE',
+    reden: 'kern/fiscaal/maandomzet.js en kern/fiscaal/rapporten.js lezen bonomzet uit kern/kassa/bonregels.js: de korting op een hele bon wordt op EEN plek over de artikelen verdeeld, dezelfde plek die de factuurregels maakt. Met een eigen verdeling zouden boekhouding, dagrapport en btw-aangifte over dezelfde bon verschillen. De functie is puur: zij leest geen opslag en kiest geen tarief' },
   { van: 'domein:fiscaal', naar: 'domein:afgeleid', soort: 'DOMEINRELATIE',
     reden: 'kern/fiscaal/index.js en kern/fiscaal/btwtelling.js lezen allebei btwCenten uit kern/afgeleid.js. Dat is met opzet EEN plek: de aangifte telt per factuurregel en de maandboekhouding per bestelregel, en alleen met dezelfde afrondregel komen die twee op hetzelfde getal uit. Stond de som in het fiscale domein zelf, dan had de boekhouding hem opnieuw geschreven -- wat zij deed, en wat de cent opleverde' },
 

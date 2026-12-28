@@ -35,7 +35,7 @@ test('lid zonder zaak gebruikt de private doel/proef/waarneming/evaluatie-lus vi
     await proef.locator('[name="hypothese"]').fill('Een kleine serie helpt mij het proces te oefenen.');
     await proef.locator('[name="aanpak"]').fill('Drie proefstukken maken.');
     // Het veld kent alleen hele minuten en de server staat 60 seconden terug toe: niet vlak voor een minuutgrens beginnen.
-    const seconde=new Date().getSeconds();if(seconde>=45)await new Promise(r=>setTimeout(r,(61-seconde)*1000));
+    await page.waitForFunction(()=>new Date().getSeconds()<45);
     const lokaal=await page.evaluate(()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16);});
     await proef.locator('[name="start"]').fill(lokaal);
     await proef.locator('[name="maxUren"]').fill('8');

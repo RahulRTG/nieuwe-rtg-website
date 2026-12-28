@@ -15,7 +15,7 @@
    opnieuw ontleed en gekeurd. Een teruggerolde stand kan er dus in staan zonder
    ooit als bron te gelden. */
 'use strict';
-const { serialiseerVoorOpslag } = require('./mutatietracker');
+const { serialiseerVoorOpslag, laatste, isBewaakt } = require('./mutatietracker');
 const TEKST = new WeakMap(); // gekeurd en diep bevroren deel -> zijn tekst
 const bak = new Map();       // soort:naam -> laatste stand
 
@@ -36,6 +36,18 @@ function neemOp(x, tekst) {
   return vast;
 }
 
+/* Waar elk deel in stand.json ophoudt; een keer per stand geteld. */
+function einden(stand) {
+  if (!stand.eind) { let p = 0; stand.eind = stand.delen.map((x, i) => (p += 1 + kop(stand, i).length + tekstVan(x).length)); }
+  return stand.eind;
+}
+/* Het grootste aantal tot n waarvoor `klopt` geldt; klopt het voor i, dan ook voor minder. */
+function meeste(n, klopt) {
+  let laag = 0, hoog = n;
+  while (laag < hoog) { const m = (laag + hoog + 1) >> 1; if (klopt(m)) laag = m; else hoog = m - 1; }
+  return laag;
+}
+
 /* Ontleed json, altijd een uitkomst van JSON.stringify in dit proces (zie de
    twee aanroepers); een kapotte rij valt al eerder af. Wat aan het begin en het
    eind letterlijk de vorige stand is, komt daaruit; alleen het midden wordt ontleed en gekeurd. Elk stuk is op
@@ -48,17 +60,14 @@ function open(contract, k, json) {
   if (json[0] !== begin || json.at(-1) !== eind) return null;
   let van = 1, tot = json.length - 1, a = 0, b = 0;
   if (oud) {
-    const n = oud.delen.length, t = i => kop(oud, i) + tekstVan(oud.delen[i]);
-    for (; a < n; a++) {
-      const s = t(a), na = van + s.length;
-      if (!json.startsWith(s, van) || (json[na] !== ',' && na !== tot)) break;
-      van = Math.min(na + 1, tot);
-    }
-    for (; b < n - a; b++) {
-      const s = t(n - 1 - b), voor = tot - s.length;
-      if (voor <= van || json[voor - 1] !== ',' || !json.startsWith(s, voor)) break;
-      tot = voor - 1;
-    }
+    const n = oud.delen.length, eind = einden(oud), start = i => i ? eind[i - 1] + 1 : 1;
+    a = meeste(n, i => json.slice(0, eind[i - 1]) === oud.json.slice(0, eind[i - 1])); // === is een kale geheugenvergelijking
+    if (a && json[eind[a - 1]] !== ',' && eind[a - 1] !== tot) a--;
+    if (a) van = Math.min(eind[a - 1] + 1, tot);
+    const staart = i => oud.json.length - start(n - i); // lengte van de laatste i delen met slotteken
+    b = meeste(n - a, i => json.length - staart(i) > van && json.slice(-staart(i)) === oud.json.slice(-staart(i)));
+    if (b && json[json.length - staart(b) - 1] !== ',') b--;
+    if (b) tot = json.length - staart(b) - 1;
   }
   const midden = json.slice(van, tot);
   const vers = JSON.parse(begin + midden + eind);
@@ -92,7 +101,8 @@ function begin({ contract, k, dataNu, laatsteJson, waarden, standen }, stand) {
   const vast = open(contract, k, jsonVoor);
   if (!vast) return false;
   waarden[k] = werkkopie(vast);
-  standen.push({ k, ...stand, vast, publicatieBasisJson: jsonVoor, versieNa: null });
+  standen.push({ k, ...stand, vast, publicatieBasisJson: jsonVoor, versieNa: null,
+    sinds: isBewaakt(dataNu) ? { nummer: laatste(k), waarde: dataNu[k] } : null });
   return true;
 }
 /* Na de gewone samenvoeging: dezelfde bevroren delen voor de bewerker. */
@@ -136,4 +146,9 @@ function levend({ vast: voor, vastNa: na, publicatieBasisJson }, live) {
   return na.namen ? werkkopie(maakStand('', na.namen, delen)) : delen;
 }
 
-module.exports = { begin, verstevig, werkkopie, sluit, levend, isGekeurd: x => TEKST.has(x) };
+/* Is de levende stand sinds begin() aantoonbaar niet geschreven? Alleen voor de
+   SQLite-poort: daar zit geen await tussen begin en publicatie, en elke schrijf
+   via db.data verhoogt het nummer. Dan is een tweede serialisatie overbodig. */
+const ongemoeid = (s, live) => !!s.sinds && s.sinds.waarde === live && laatste(s.k) === s.sinds.nummer;
+
+module.exports = { begin, ongemoeid, verstevig, werkkopie, sluit, levend, isGekeurd: x => TEKST.has(x) };

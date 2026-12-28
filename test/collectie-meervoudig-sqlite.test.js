@@ -495,3 +495,25 @@ test('SQLite: een regel toevoegen aan een vaste collectie ontleedt de bestaande 
   assert.ok(groot < klein + 200, `vast: ${klein} tekens bij 50 regels, ${groot} bij 2000`);
   assert.ok(gemeten(2000, LOS) > 100000, 'de teller ziet het gewone type wel groeien');
 });
+
+/* Na de commit wordt de levende stand niet nog eens geserialiseerd als het
+   wijzigingsnummer gelijk bleef. Wat de bewerker intussen WEL langs db.data
+   schreef, moet dus blijven, precies zoals bij het gewone type. */
+test('SQLite: een levende wijziging tijdens de bewerker blijft bij een vaste collectie behouden', t => {
+  const { bewaak, isBewaakt } = require('../server/db/mutatietracker');
+  const doe = vorm => {
+    const f = gevuld(6); t.after(() => f.close());
+    f.db.data = bewaak(f.db.data); assert.equal(isBewaakt(f.db.data), true);
+    f.bewerk(vorm, w => {
+      f.db.data.regels[2].los = 'lokaal'; // een ander stuk code, via de gewone weg
+      f.db.data.regels.push(regel(70)); f.db.data.kaart.erbij = { id: 'erbij' };
+      w.regels.push(regel(7));
+    });
+    const eerst = JSON.stringify(f.db.data);
+    f.bewerk(vorm, w => { w.regels.push(regel(8)); }); // zonder tussenwerk: de korte weg
+    return [eerst, JSON.stringify(f.db.data), f.rows().map(r => [r.key, r.val])];
+  };
+  const vast = doe(VAST), gewoon = doe(Object.fromEntries(Object.entries(VAST).map(([k, v]) => [k, v.replace('vaste', '')])));
+  assert.match(vast[0], /"los":"lokaal"/); assert.match(vast[0], /"r70"/); assert.match(vast[0], /"erbij"/);
+  assert.deepEqual(vast, gewoon);
+});

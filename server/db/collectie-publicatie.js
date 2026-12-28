@@ -96,7 +96,7 @@ module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
      commit niets, dan blijft live; veranderde live niets, dan is het de commit. */
   const vast = typeof combineer === 'function' ? null
     : commitJson === basisJson ? { waarde: liveBestaat ? live : MIST }
-    : liveBestaat && tekst(live) === basisJson ? { waarde: uitLive ? uitLive() : commitWaarde } : null;
+    : liveBestaat && ((uitLive && uitLive.ongemoeid?.(live)) || tekst(live) === basisJson) ? { waarde: uitLive ? uitLive() : commitWaarde } : null;
   if (uitLive && !vast) commitWaarde = JSON.parse(commitJson);
   let basis = lui || vast ? null : JSON.parse(basisJson);
   const samen = vast ? vast.waarde : typeof combineer === 'function' ? combineer(lui ? { get basis() {
@@ -125,7 +125,8 @@ module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
 
 // Twee fysiek vergeleken entries publiceren als één synchroon besluit. Eerst
 // alles bereiden: een oudere/asymmetrische versie mag geen halve RAM-winnaar maken.
-module.exports.uitLive = (data, s) => s.vastNa && (() => vasteDelen.levend(s, ruw(data, s.k)));
+module.exports.uitLive = (data, s, metWachten) => s.vastNa && Object.assign(() => vasteDelen.levend(s, ruw(data, s.k)),
+  metWachten ? {} : { ongemoeid: live => vasteDelen.ongemoeid(s, live) });
 module.exports.paar = function publiceerPaar({ dataNu, standen, contract, toegepast, laatsteJson }) {
   const onzeker = () => Object.assign(new Error('Het bevestigde collectiepaar vereist herlezing vóór publicatie.'),
     { code: 'COLLECTIE_PUBLICATIE_ONZEKER', collectieCommit: 'bevestigd', herlezen: true });
@@ -161,7 +162,7 @@ module.exports.reeks = function publiceerReeks({ dataNu, standen, contract, toeg
   for (const s of standen) {
     if (contract.isTeller?.(s.k) && s.versieNa != null && Number(s.versieNa) < Number(toegepast.get(s.k) || 0)) continue;
     const uit = module.exports({ dataNu, sleutel: s.k, basisJson: s.publicatieBasisJson,
-      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson, uitLive: module.exports.uitLive(dataNu, s),
+      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson, uitLive: module.exports.uitLive(dataNu, s, true),
       combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
     if (uit.cacheBijgewerkt) na(s);
   }

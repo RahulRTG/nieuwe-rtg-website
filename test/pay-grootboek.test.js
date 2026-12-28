@@ -162,3 +162,18 @@ test('een tijdstip in milliseconden wordt ISO; een ISO-tijdstip blijft zichzelf'
   assert.match(tijdstipVan({}), /^\d{4}-\d{2}-\d{2}T/, 'zonder tijdstip: nu, en ook als tekst');
   assert.equal(typeof tijdstipVan({ at: Date.now() }), 'string');
 });
+
+/* server/kern/pay/statusbord.js: het techniekbord vergelijkt niet alleen de som maar
+   ook een afdruk over alle saldi. Zelfde som, ander saldo, hoort dus op te vallen. */
+test('Pay-statusbord: een verschuiving tussen twee rekeningen valt op, ook bij dezelfde som', () => {
+  let stand = { a: 100, b: -100 };
+  const bord = require('../server/kern/pay/statusbord')({ motorklant: { stand: () => ({ open: true }) },
+    schaduw: { aan: true, stand: (som, afdruk) => ({ som, afdruk }) }, sluitcontrole: () => ({ som: 0 }), saldi: () => stand });
+  assert.deepEqual(bord.motorZekering(), { open: true });
+  assert.equal(bord.schaduwMetAfdruk.aan, true);
+  const eerst = bord.schaduwMetAfdruk.stand();
+  assert.deepEqual(bord.schaduwMetAfdruk.stand(), eerst);
+  stand = { a: 90, b: -90 };
+  const dan = bord.schaduwMetAfdruk.stand();
+  assert.equal(dan.som, eerst.som); assert.notEqual(dan.afdruk, eerst.afdruk);
+});

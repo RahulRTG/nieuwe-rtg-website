@@ -317,3 +317,10 @@ test('7. TravelOS: droogloop op voorstel, zegelketen, soft-commit intrekken en c
   assert.equal(wrEig.werkruimte.frictie.frictieNiveau, NIVEAUS.assist);
   assert.equal(wrEig.werkruimte.compensatie.weg, '/api/reis/gezelschap/voorstel/trek');
 });
+
+test('de gedeelde ingang van de systeemwetten geeft de canonieke modules zelf door', () => {
+  const ingang = require('../server/kern/systeemwetten');
+  for (const naam of ['gezag', 'herkomst', 'uitvoering'])
+    assert.equal(ingang[naam], require('../server/kern/systeemwetten/' + naam), naam);
+  assert.equal(ingang.vooruitblik, require('../server/kern/stuur/taakbeeld-vooruitblik'));
+});

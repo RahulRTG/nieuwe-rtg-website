@@ -387,3 +387,27 @@ test('mail.bouwBericht: zonder sleutel gaat de post ONONDERTEKEND weg, niet stie
   assert.equal(r.ondertekend, false);
   assert.equal(r.heeftKop, false, 'geen lege of nep-handtekening in de kop');
 });
+
+/* De bezorger zelf (server/mail-bezorgen.js) kiest tussen "bezorgd" en "naar de
+   outbox". Een bericht dat nergens landt en ook niet in de outbox staat, is weg. */
+test('directe bezorging: bezorgd blijft uit de outbox, elke mislukking komt erin', async () => {
+  const pad = require.resolve('../server/smtp-direct');
+  require(pad);
+  const echt = require.cache[pad].exports, { stuurDirect } = require('../server/mail-bezorgen');
+  const stuur = async bezorg => {
+    const outbox = [], gevraagd = [];
+    require.cache[pad].exports = { ...echt, bezorg: a => { gevraagd.push(a); return bezorg(); } };
+    try {
+      stuurDirect({ to: 'gast@voorbeeld.test', subject: 'Onderwerp', text: 'Tekst', FROM: 'RTG <post@rtg.test>', opties: { x: 1 },
+        bouwBericht: () => ({ rauw: 'RAUW', ondertekend: false }), toOutbox: (...a) => outbox.push(a) });
+      await new Promise(r => setImmediate(r));
+    } finally { require.cache[pad].exports = echt; }
+    assert.deepEqual(gevraagd, [{ van: 'post@rtg.test', naar: 'gast@voorbeeld.test', bericht: 'RAUW' }]);
+    return outbox;
+  };
+  const inOutbox = [['gast@voorbeeld.test', 'Onderwerp', 'Tekst', { x: 1 }]];
+  assert.deepEqual(await stuur(async () => ({ ok: true, via: 'mx.test' })), []);
+  assert.deepEqual(await stuur(async () => ({ ok: false, soort: 'permanent', code: 550 })), inOutbox);
+  assert.deepEqual(await stuur(async () => ({ ok: false, soort: 'tijdelijk', waarom: 'vol' })), inOutbox);
+  assert.deepEqual(await stuur(async () => { throw new Error('geen verbinding'); }), inOutbox);
+});

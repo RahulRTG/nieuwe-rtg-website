@@ -126,7 +126,7 @@ function zetActief(id, aan) {
 const isActief = (u) => !!u && !uitgezet(u);
 
 /* Wachtwoordonderhoud en sessiegrenzen hebben hun eigen eigenaar. */
-const { zetSessiegrens, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash } = require('./wachtwoordbeheer')(getUserById);
+const { zetSessiegrens, sluitWachtwoord, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash } = require('./wachtwoordbeheer')(getUserById);
 
 /* Ontsleutelde naam/e-mail (alleen voor de eigenaar zelf of de backoffice). */
 const { realNameOf, emailOf, phoneOf } = gebonden; // lezen zit bij de binding
@@ -153,7 +153,7 @@ module.exports = {
      en alle bestaande aanroepers niets merken van de opsplitsing. */
   findByPublicMail, reservePublicMail,
   renameUser, setTier, opPasOvergang, pasMeldStand, zetActief, isActief, realNameOf, emailOf, phoneOf, setPhone, setEmail,
-  zetSessiegrens,
+  zetSessiegrens, sluitWachtwoord,
   issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
   setEmailVerified, createReset, findByReset, consumeReset, setPassword, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash,
   ...dossier

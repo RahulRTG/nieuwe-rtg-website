@@ -1,9 +1,10 @@
 /* De losse uitgaan-pagina (bars, clubs en beachclubs): alle nachtadressen op een
    rij met hun avonden. Aanmelden loopt via het bestaande /api/event/rsvp; de
-   codenaam is de toegang. Een demo-avond per zaak zodat er meteen iets te zien
-   is; echte events maakt het kantoor van de zaak zelf.
+   codenaam is de toegang. In Magnaat Test krijgt elke zaak een demo-avond zodat
+   er meteen iets te zien is; een echte avond maakt de zaak zelf.
 
    Volgt het vaste kern-patroon maakUitgaan(state). */
+const { demoAan } = require('./demostand');
 
 function maakUitgaan({ db, save, crypto }) {
   const TYPES = { bar: 'Bar', club: 'Club', beachclub: 'Beachclub' };
@@ -12,7 +13,7 @@ function maakUitgaan({ db, save, crypto }) {
 
   // een demo-avond per nachtadres, eenmalig, zodat de gastenlijst iets toont
   function seed() {
-    if (!Array.isArray(db.data.suppliers)) return;
+    if (!demoAan() || !Array.isArray(db.data.suppliers)) return;
     if (db.data._uitgaanSeed) return;
     for (const s of db.data.suppliers) {
       if (!TYPES[s.type]) continue;

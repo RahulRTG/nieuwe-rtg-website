@@ -26,8 +26,6 @@ module.exports = (ctx) => {
   if (!db.data.collegaChats) db.data.collegaChats = {};           // 1-op-1 berichten tussen collega's, per bedrijf
   if (!db.data.live) db.data.live = {};                           // live "onderweg"-toestand per lid (customerKey)
   if (!db.data.partnerApplications) db.data.partnerApplications = []; // bedrijven die partner willen worden
-  // sector-features: elke partner een fotopagina, hotels/appartementen kamers
-  for (const s of db.data.suppliers) ensureSupplierDefaults(s);
   if (!db.data.minibarCounts) db.data.minibarCounts = {};          // minibartellingen per bedrijf
   if (!db.data.tickets) db.data.tickets = {};                      // klussen/onderhoud per bedrijf
   if (!db.data.lostfound) db.data.lostfound = {};                  // gevonden voorwerpen per bedrijf
@@ -120,13 +118,5 @@ module.exports = (ctx) => {
         { id: 'a2', name: 'Snorkeltocht drie baaien', desc: 'Kleine boot, maximaal tien gasten, materiaal inbegrepen.', prijs: 55, capaciteit: 10, duur: '3 uur', tijden: ['10:00', '14:00'] }
       ]
     });
-  }
-
-  /* Merk de zaken die dit deel zaait, ook als ze er al stonden: op een
-     database van voor het merkteken is anders niet meer te zien dat ze uit de
-     seed komen, en dan overleven ze de opruiming in ./index.js. */
-  for (const c of ['SAKURA', 'AYAKA', 'KAITO', 'ESVEDRA']) {
-    const z = db.data.suppliers.find(s => s.code === c);
-    if (z) z.geseed = true;
   }
 };

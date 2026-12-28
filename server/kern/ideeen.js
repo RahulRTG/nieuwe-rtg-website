@@ -17,6 +17,7 @@ const BUREAUS = {
 };
 const BUREAU_IDS = Object.keys(BUREAUS);
 const STATUS = ['nieuw', 'in-uitwerking', 'uitgewerkt', 'geparkeerd'];
+const { demoAan } = require('./demostand');
 
 function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
   // een verwijdering is pas bevestigd als de opslag hem heeft: kern/kantoorwissen.js
@@ -30,7 +31,7 @@ function maakIdeeen({ db, save, crypto, anthropic, schoon, bureaus }) {
   function store() {
     if (!d().ideeen || typeof d().ideeen !== 'object') d().ideeen = { lijst: [] };
     if (!Array.isArray(d().ideeen.lijst)) d().ideeen.lijst = [];
-    if (!d().ideeen._seed) {
+    if (!d().ideeen._seed && demoAan()) {
       d().ideeen._seed = true;
       const o = _maak({ titel: 'Reislijn Meridiaan', brief: 'Een samenhangende reislijn: dezelfde taal in kleding, de auto, de tas en het strandpaviljoen.', bureaus: ['atelier', 'studio', 'architect'], door: 'Boardroom' });
       o.reacties.push({ door: 'Atelier', tekst: 'Wij pakken de reisgarderobe: linnen, gedempt palet.', at: nu() });

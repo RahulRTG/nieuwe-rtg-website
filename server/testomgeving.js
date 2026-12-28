@@ -17,15 +17,16 @@ function actief(env) {
   return env.NODE_ENV === 'test' && env.RTG_DEMO === '1';
 }
 
-/* HET DEMOWACHTWOORD VAN DE EIGENAAR, op EEN plek. Het staat in de broncode en is dus geen geheim:
-   buiten Magnaat Test opent het niets, ook niet als een database ooit als demo draaide en het account
-   er nog mee staat (accounts/wachtwoord.js). Een echt wachtwoord kan het niet zijn: dat telt minstens
-   zes tekens. De eigenaar zet dan een eigen wachtwoord via "wachtwoord vergeten". */
-const DEMO_WACHTWOORD = 'Imran';
+/* DE DEMOWACHTWOORDEN, van de eigenaar en van het personeel, op EEN plek. Zij staan in de broncode en
+   zijn dus geen geheim: buiten Magnaat Test openen zij niets, ook niet als een database ooit als demo
+   draaide en het account er nog mee staat (accounts/wachtwoord.js). Een echt wachtwoord kunnen zij niet
+   zijn: dat telt minstens zes tekens. De eigenaar zet dan een eigen wachtwoord via "wachtwoord vergeten". */
+const DEMO_WACHTWOORD = 'Imran', DEMO_PERSONEEL = 'werk';
+const demoPersoneelswachtwoord = () => process.env.DEMO_STAFF_PASS || DEMO_PERSONEEL;
 function demoWachtwoordDicht(wachtwoord, env) {
   env = env || process.env;
   if (actief(env)) return false;
-  return [DEMO_WACHTWOORD, env.DEMO_PASS].some(w => w && String(wachtwoord) === w);
+  return [DEMO_WACHTWOORD, DEMO_PERSONEEL, env.DEMO_PASS, env.DEMO_STAFF_PASS].some(w => w && String(wachtwoord) === w);
 }
 
 function status(env) {
@@ -33,4 +34,4 @@ function status(env) {
   return { omgeving: test ? 'magnaat-test' : 'echt', testomgeving: test };
 }
 
-module.exports = { actief, status, DEMO_WACHTWOORD, demoWachtwoordDicht };
+module.exports = { actief, status, DEMO_WACHTWOORD, demoPersoneelswachtwoord, demoWachtwoordDicht };

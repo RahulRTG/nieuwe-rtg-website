@@ -2,7 +2,13 @@
    registreert een kenteken (met APK-datum), schorst het of vraagt zijn rijbewijs op
    en verlengt het. registreerVloot zet de RTG-vloot (autoverhuur/tweewielers) in
    het register en rdwCheck is de gedeelde kentekencheck die autoverhuur en RTG OV
-   kunnen hergebruiken. Krijgt de gedeelde ctx van kern/overheid/index.js. */
+   kunnen hergebruiken. Krijgt de gedeelde ctx van kern/overheid/index.js.
+
+   Een voorbeeldrijbewijs bestaat alleen in Magnaat Test (kern/demostand.js). RTG heeft
+   geen lijn met het rijbewijsregister, dus een echte server zegt dat, en verlengt niets. */
+const { demoAan } = require('../demostand');
+const GEEN_REGISTER = 'RTG is niet aangesloten op het rijbewijsregister. Hier staat dus geen rijbewijs, en verlengen doe je bij je gemeente.';
+
 module.exports = (ctx) => {
   const { db, save, nu, id, schoon, hash, seed, bericht } = ctx;
 
@@ -36,6 +42,7 @@ module.exports = (ctx) => {
   function rijbewijs(key) {
     seed();
     let r = (db.data.rijkRijbewijzen || []).find(x => x.key === key);
+    if (!r && !demoAan()) return { ok: true, rijbewijs: null, reden: GEEN_REGISTER };
     if (!r) {
       const g = new Date(); g.setUTCFullYear(g.getUTCFullYear() + 5 + (hash(key) % 5));
       r = { key, categorieen: ['B'], geldigTot: g.toISOString().slice(0, 10), at: nu() };
@@ -46,6 +53,7 @@ module.exports = (ctx) => {
   function rijbewijsVerleng(key) {
     seed();
     let r = (db.data.rijkRijbewijzen || []).find(x => x.key === key);
+    if (!r && !demoAan()) return { status: 409, error: GEEN_REGISTER };
     if (!r) { rijbewijs(key); r = (db.data.rijkRijbewijzen || []).find(x => x.key === key); }
     const g = new Date(); g.setUTCFullYear(g.getUTCFullYear() + 10);
     r.geldigTot = g.toISOString().slice(0, 10); r.verlengd = nu(); save();

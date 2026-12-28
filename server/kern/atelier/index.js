@@ -13,6 +13,7 @@
    is de orkestrator: de data en het sjabloon wonen in ./bank, de AI-acties
    in ./aiwerk. */
 const { DISCIPLINES, STATUS, PALET, maakConcept } = require('./bank');
+const { demoAan } = require('../demostand');
 
 function maakAtelier({ db, save, crypto, anthropic, schoon }) {
   // een verwijdering is pas bevestigd als de opslag hem heeft: kern/kantoorwissen.js
@@ -26,8 +27,8 @@ function maakAtelier({ db, save, crypto, anthropic, schoon }) {
     if (!d().atelier || typeof d().atelier !== 'object') d().atelier = { ontwerpen: [], collecties: [] };
     if (!Array.isArray(d().atelier.ontwerpen)) d().atelier.ontwerpen = [];
     if (!Array.isArray(d().atelier.collecties)) d().atelier.collecties = [];
-    // een keer een paar signatuurstukken zaaien zodat het atelier nooit leeg oogt
-    if (!d().atelier._seed) {
+    // in Magnaat Test een keer een paar signatuurstukken, zodat het atelier daar niet leeg oogt
+    if (!d().atelier._seed && demoAan()) {
       d().atelier._seed = true;
       const demo = [
         { categorie: 'tassen', naam: 'Bordeaux Top-Handle No.1', brief: 'Een tijdloze top-handle in bordeaux, discreet, voor de avond', huis: 'RTG Atelier' },

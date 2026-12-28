@@ -84,6 +84,35 @@ test('de omgevingspoort is fail-closed en de echte seed is volledig leeg', () =>
   }
 });
 
+/* De bureaus van het kantoor, de redactie en de uitgaanspagina zetten bij de eerste blik voorbeelden klaar.
+   Op een echte server stonden ze er dus ook: ontwerpen die niemand maakte, een artikel dat niemand schreef,
+   en bij een echte bar een avond die niet bestaat. */
+test('zonder Magnaat Test begint elk bureau leeg, en heeft een bar alleen haar eigen avonden', () => {
+  const maak = () => {
+    const db = { data: { suppliers: [{ code: 'ECHTEBAR', name: 'Echte Bar', type: 'bar' }] } };
+    const deps = { db, save() {}, crypto: require('node:crypto'), schoon: (v, n) => String(v || '').slice(0, n || 100), bureaus: {} };
+    const K = '../server/kern/';
+    const kijk = [require(K + 'atelier').maakAtelier(deps).atelier, require(K + 'architect').maakArchitect(deps).architect,
+      require(K + 'studio').maakStudio(deps).studio, require(K + 'hardwarelab').maakHardwarelab(deps).hardware,
+      require(K + 'werkplaats').maakWerkplaats(deps).werkplaats, require(K + 'ideeen').maakIdeeen(deps).ideeen,
+      require(K + 'redactie').maakRedactie(deps).redactie, require(K + 'uitgaan').maakUitgaan(deps).uitgaan];
+    for (const m of kijk) m.overzicht();
+    const d = db.data;
+    return [d.atelier.ontwerpen, d.architect.ontwerpen, d.studio.ontwerpen, d.hardware.ontwerpen, d.werkplaats.items,
+      d.ideeen.lijst, d.redactie.artikelen, d.suppliers[0].events || []].map(l => l.length);
+  };
+  const oud = process.env.RTG_MAGNAAT_TEST, node = process.env.NODE_ENV;
+  try {
+    delete process.env.RTG_MAGNAAT_TEST; process.env.NODE_ENV = 'development';
+    assert.deepEqual(maak(), [0, 0, 0, 0, 0, 0, 0, 0]);
+    process.env.RTG_MAGNAAT_TEST = '1';
+    assert.ok(maak().every(n => n > 0), 'in Magnaat Test staan de voorbeelden er wel, anders meet dit niets');
+  } finally {
+    if (oud === undefined) delete process.env.RTG_MAGNAAT_TEST; else process.env.RTG_MAGNAAT_TEST = oud;
+    if (node === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = node;
+  }
+});
+
 test('zonder Magnaat Test geeft de oude snelle inlog geen sessie weg', async () => {
   const srv = await kaleServer();
   const p = post(srv.base);

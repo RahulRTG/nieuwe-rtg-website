@@ -38,9 +38,14 @@ test('lokale demo behoudt directe papieren na basisinitialisatie', async () => {
   assert.deepEqual(f.spoor, ['basis', 'papieren', 'eigenaar']);
 });
 test('productie zaait geen demoaccounts of papieren', async () => {
+  const f = fixture('postgres', false, () => {});
+  f.opslag.resolve(); f.accounts.resolve(); await draai(); await draai();
+  assert.deepEqual(f.spoor, ['basis', 'opruiming']);
+});
+test('is er geen opruimer aangesloten, dan zegt het log dat', async () => {
   const f = fixture('postgres', false);
-  f.opslag.resolve(); f.accounts.resolve(); await draai();
-  assert.deepEqual(f.spoor, ['basis']);
+  f.opslag.resolve(); f.accounts.resolve(); await draai(); await draai();
+  assert.equal(f.spoor.length, 2); assert.match(f.spoor[1], /^demo-opruiming: .*is not a function/);
 });
 for (const eerste of ['opslag', 'accounts']) {
   test('productie op PostgreSQL ruimt demoresten een keer op, zodra beide bronnen er zijn: ' + eerste + ' eerst', async () => {

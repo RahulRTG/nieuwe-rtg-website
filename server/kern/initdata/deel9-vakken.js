@@ -7,9 +7,7 @@ module.exports = (ctx) => {
   const { db, ensureSupplierDefaults } = ctx;
   // De genres van dit deel staan in server/seed/genres.js (het genre-register).
   for (const p of require('./deel9-zaken')) {
-    const bestaand = db.data.suppliers.find(s => s.code === p.code);
-    if (!bestaand) { p.geseed = true; db.data.suppliers.push(p); ensureSupplierDefaults(p); }
-    else bestaand.geseed = true;  // ook op een database van voor het merkteken
+    db.data.suppliers.push(p); ensureSupplierDefaults(p);
   }
   // de slotenmaker hoort bij het bouw-genre: een extra dienst bij Castell,
   // ook op databases waar de zaak al bestond

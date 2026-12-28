@@ -35,6 +35,10 @@ module.exports = (getUserById) => {
     mirror.markUser(userId);
     return getUserById(userId);
   }
+  /* Dit wachtwoord opent niets meer en elke sessie is voorbij; het account zelf blijft. Wie erbij hoort
+     zet een nieuw via "wachtwoord vergeten". Wat hier komt te staan is geen hash, en dan faalt de
+     controle dicht (./wachtwoord.js leesHash). */
+  const sluitWachtwoord = userId => zetWachtwoordHash(userId, 'gesloten');
   /* Wachtwoord zetten zonder await, voor het opstart-seed; verder gelijk aan
      setPassword. Blokkeren kan daar geen kwaad: dit draait voor 'listen'. */
   function setPasswordSync(userId, password) {
@@ -72,5 +76,5 @@ module.exports = (getUserById) => {
     return true;
   }
 
-  return { zetSessiegrens, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash };
+  return { zetSessiegrens, sluitWachtwoord, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash };
 };

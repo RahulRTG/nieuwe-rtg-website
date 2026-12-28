@@ -1,6 +1,8 @@
 /* Leverancier (deelmodule): de zaak-helpers: publieke weergave, tickets, housekeeping, kassa-dag, deuren en AI-vinders.
    Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/leverancier.js. */
+const voorbeeldcodes = require('../../seed/voorbeeldcodes');
+
 module.exports = (ctx) => {
   const { db, save, crypto, i18n, notify, broadcastSync, sseToSupplier, sseToCustomer, logActivity,
     findSupplier, connectedSupplierCodes, guestsFor, gidsHaal, etaMinutes, haversine, accounts, werkgeverSollicitatie,
@@ -127,7 +129,7 @@ module.exports = (ctx) => {
   function makeSupplierCode(name) {
     let base = String(name).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6) || 'PARTNER';
     let code = base, n = 2;
-    while (db.data.suppliers.find(s => s.code === code)) code = base + n++;
+    while (voorbeeldcodes.is(code) || db.data.suppliers.find(s => s.code === code)) code = base + n++;
     return code;
   }
 

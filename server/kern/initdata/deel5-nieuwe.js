@@ -10,8 +10,6 @@ module.exports = (ctx) => {
   // De genres van dit deel staan in server/seed/genres.js (het genre-register).
   const NIEUWE_PARTNERS = require('./deel5-partners');
   for (const p of NIEUWE_PARTNERS) {
-    const bestaand = db.data.suppliers.find(s => s.code === p.code);
-    if (!bestaand) { p.geseed = true; db.data.suppliers.push(p); ensureSupplierDefaults(p); }
-    else bestaand.geseed = true;  // ook op een database van voor het merkteken
+    db.data.suppliers.push(p); ensureSupplierDefaults(p);
   }
 };

@@ -15,6 +15,7 @@
 const RUBRIEKEN = ['nieuws', 'reizen', 'lifestyle', 'zaken', 'cultuur', 'sport'];
 const ARTIKEL_STATUS = ['concept', 'eindredactie', 'gepubliceerd'];
 const EDITIE_STATUS = ['samenstellen', 'ter-perse', 'gedrukt'];
+const { demoAan } = require('../demostand');
 
 function maakRedactie({ db, save, crypto, anthropic, schoon }) {
   // een verwijdering is pas bevestigd als de opslag hem heeft: kern/kantoorwissen.js
@@ -29,7 +30,7 @@ function maakRedactie({ db, save, crypto, anthropic, schoon }) {
     const r = eigen.bak('redactie', (b) => Object.assign(b, { artikelen: [], edities: [] }));
     if (!Array.isArray(r.artikelen)) r.artikelen = [];
     if (!Array.isArray(r.edities)) r.edities = [];
-    if (!r._seed) {
+    if (!r._seed && demoAan()) {
       r._seed = true;
       r.artikelen.push({ id: id('art'), kop: 'RTG opent het seizoen op het eiland', rubriek: 'nieuws',
         intro: 'Het nieuwe seizoen is begonnen; de partners staan klaar.',

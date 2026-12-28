@@ -18,8 +18,6 @@ module.exports = (ctx) => {
   // De genres van dit deel staan in server/seed/genres.js (het genre-register).
 
   for (const p of require('./deel10-zaken')) {
-    const bestaand = db.data.suppliers.find(s => s.code === p.code);
-    if (!bestaand) { p.geseed = true; db.data.suppliers.push(p); ensureSupplierDefaults(p); }
-    else bestaand.geseed = true;  // ook op een database van voor het merkteken
+    db.data.suppliers.push(p); ensureSupplierDefaults(p);
   }
 };

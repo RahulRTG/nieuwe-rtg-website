@@ -12,6 +12,7 @@
    de orkestrator: de data en het lab-sjabloon wonen in ./bank, de winkel- en
    AI-acties in ./aiwinkel. */
 const { DISCIPLINES, STATUS, PALET, maakConcept } = require('./bank');
+const { demoAan } = require('../demostand');
 
 function maakHardwarelab({ db, save, crypto, anthropic, schoon }) {
   // een verwijdering is pas bevestigd als de opslag hem heeft: kern/kantoorwissen.js
@@ -25,7 +26,7 @@ function maakHardwarelab({ db, save, crypto, anthropic, schoon }) {
     if (!d().hardware || typeof d().hardware !== 'object') d().hardware = { ontwerpen: [], collecties: [] };
     if (!Array.isArray(d().hardware.ontwerpen)) d().hardware.ontwerpen = [];
     if (!Array.isArray(d().hardware.collecties)) d().hardware.collecties = [];
-    if (!d().hardware._seed) {
+    if (!d().hardware._seed && demoAan()) {
       d().hardware._seed = true;
       const demo = [
         { discipline: 'apparaat', naam: 'RTG PDA One', brief: 'Robuuste personeels-PDA, één hand te bedienen, RTG-passlezer, lange batterij' },

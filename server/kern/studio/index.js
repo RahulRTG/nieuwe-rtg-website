@@ -12,6 +12,7 @@
    orkestrator: de data en het sjabloon wonen in ./bank, de AI-acties in
    ./aiwerk. */
 const { DISCIPLINES, STATUS, PALET, maakConcept } = require('./bank');
+const { demoAan } = require('../demostand');
 
 function maakStudio({ db, save, crypto, anthropic, schoon }) {
   // een verwijdering is pas bevestigd als de opslag hem heeft: kern/kantoorwissen.js
@@ -25,7 +26,7 @@ function maakStudio({ db, save, crypto, anthropic, schoon }) {
     if (!d().studio || typeof d().studio !== 'object') d().studio = { ontwerpen: [], collecties: [] };
     if (!Array.isArray(d().studio.ontwerpen)) d().studio.ontwerpen = [];
     if (!Array.isArray(d().studio.collecties)) d().studio.collecties = [];
-    if (!d().studio._seed) {
+    if (!d().studio._seed && demoAan()) {
       d().studio._seed = true;
       const demo = [
         { discipline: 'automotive', naam: 'Meridiaan GT', brief: 'Elektrische grand tourer, obsidiaan, stil en zeker, voor lange afstanden' },

@@ -48,7 +48,7 @@ module.exports = (ctx) => {
   // directie-authenticatie: schoolcode + beheer-token
   /* De poorten (wie mag wat openen) staan in ./school/poorten.js: dat is een
      eigen begrip en het hoort niet verspreid te raken over de deelmodules. */
-  const { schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, leerlingSleutel } =
+  const { schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, leerlingSleutel, klasLeerling } =
     maakPoorten({ K, S, gezinVan, profielVan });
 
   // een school is pas bruikbaar als RTG hem heeft goedgekeurd. Oude scholen
@@ -67,7 +67,7 @@ module.exports = (ctx) => {
   const sctx = { router, F, G, save, rid, nu, schoon, gezinVan, profielVan, crypto, anthropic, encS, decS,
     teVaak, misluktePoging, goedePoging, ipVan,
     schoolMailBrug,
-    eigenVeld, K, S, schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, klasCode, schoolCode, leerlingSleutel, isActief,
+    eigenVeld, K, S, schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, klasLeerling, klasCode, schoolCode, leerlingSleutel, isActief,
     /* onderwijs en leerstof zijn GETTERS (zie setOnderwijs in foundation.js):
        bij het opstarten bestaat die kern nog niet. Zonder deze drie gaf
        /school/bewijs/leerling altijd 503 en landde een becijferde toets nooit
@@ -81,6 +81,8 @@ module.exports = (ctx) => {
   require('./school/planner')(sctx);
   require('./school/toets')(sctx); // toetsen (SO/MO/proefwerk/examen) op de leerstof-motor
   require('./school/toetsbieb')(sctx); // de leerdoelen-bibliotheek voor het maakscherm, per schoolsoort
+  require('./school/opdracht')(sctx); // inleveropdrachten: rubric, versies, groepen, feedback van klasgenoten
+  require('./school/lesmateriaal')(sctx); // lesmodules: het lesmateriaal van een klas, in volgorde
   require('./school/verbonden')(sctx); // lerarenteam, overname, online les, oefen-huiswerk
   require('./school/excursie')(sctx); // excursies: tijdelijke GPS met toestemming + kijklog
   require('./school/bijdrage')(sctx); // vrijwillige ouderbijdrage + telefoonboom

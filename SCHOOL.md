@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 42 modules, **217 endpoints** | `server/school/` |
+| schooladministratie (server) | 68 modules, **237 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **217 van 217** endpoints verantwoord (214 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **237 van 237** endpoints verantwoord (234 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **166 leerdoelen**, 56 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,11 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 217 van 217 (gemeten 11 oktober 2026; 214 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 237 van 237 (gemeten 28 december 2026; 234 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
+| Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
+| Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
+| De tijd van een toets loopt op de server | herstart met een verzette klok | **ja** (`test/schoollesruimte.test.js`) |
 
 Wie een belofte toevoegt zonder meting, voegt geen belofte toe maar een risico.
 
@@ -1021,3 +1025,53 @@ En daarboven de ambitie waaruit ze allemaal volgen:
 > RTG School probeert de docent niet slimmer te vervangen. Het probeert de school
 > zó te organiseren dat docent en leerling tijd overhouden voor wat alleen mensen
 > goed kunnen.
+
+---
+
+## 17. Lesruimte -- lesmodules, inleveropdrachten en toetsvoorwaarden
+
+Toegevoegd op 28 december 2026, naar aanleiding van een inventaris van wat een
+leeromgeving als Blackboard Learn kan. Die inventaris is als tekst aangeleverd
+en niet tegen de documentatie van de leverancier nagelopen.
+
+**Wat er al stond:** klassen en rollen, cijferboek met weging, huiswerk, een
+vragenmotor per leerdoel, presentie, berichten en omroep, rapportages,
+koppelvlakken en het leerpaspoort. **Wat ontbrak, en er nu is:**
+
+| Onderdeel | Wat het doet | Waar |
+|---|---|---|
+| Lesmodules | uitleg, links, leerdoelen, opdrachten en toetsen op volgorde; een datum, "na module X", en overnemen naar een andere klas | `kern/lesroute.js`, `school/lesmateriaal*.js` |
+| Inleveropdrachten | versies, terugsturen, uitstel, groepen, rubric, anoniem beoordelen, feedback van klasgenoten | `kern/opdracht.js`, `kern/rubric.js`, `school/opdracht*.js` |
+| Toetsvoorwaarden | tijdslimiet, pogingen, extra ruimte voor één leerling | `kern/toetsvoorwaarden.js`, `school/toets-aanpassing.js` |
+
+Dit is geen eigen eiland. Een opdracht verschijnt in het dagplan, de planner en
+de gezinsagenda, telt mee in de belasting van klas en leraar, meldt zich in de
+aandachtslijst, en een voldoende voor eigen werk is een bewijs in het
+leerpaspoort. Dat paspoort is de verbinding met de rest van het leven
+(`LEVEN.md`, `CARRIERE.md`); er komt geen tweede vaardighedenregister naast.
+
+### De grenzen
+
+- **Het cijfer is van de leraar.** De rubric rekent een voorstel, en pas als elk
+  criterium is ingevuld. Bijstellen of herkansen vervangt het oude cijfer.
+- **Te laat is een feit en geen straf.** Het werk komt binnen, met dat erbij.
+- **Groepswerk is geen bewijs van een leerling.** Wie wat deed weten wij niet.
+- **Feedback van klasgenoten** kan pas vanaf drie inzendingen, is voor de
+  leerling zonder naam, en gaat pas door als de leraar hem las.
+- **Een leraar ziet hoeveel leerlingen een module af hebben**, niet wie, en
+  nergens hoe lang iemand keek.
+- **Overnemen kopieert een leeg concept**: geen werk, groep, uitstel of toets.
+
+### Wat er niet is
+
+*Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
+toets, een risicovoorspelling per leerling, een vergelijking tussen leerlingen
+en het meten van klikgedrag.
+
+*Nog niet, en het is een besluit van de eigenaar:* een discussieforum in de
+klas. Dat raakt de kinderbescherming.
+
+*Nog niet gebouwd:* bestanden, audio en video als bijlage en aantekeningen in
+een document (inleveren is tekst), QTI, LTI en SCORM, videolessen via een
+externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
+voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.

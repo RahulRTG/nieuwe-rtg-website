@@ -13,9 +13,14 @@ window.SPart.toetslijst = function () {
             : l.uitslag ? '<button class="knop p" data-cijfer="' + esc(t.id) + '|' + esc(l.sleutel) + '">Cijfer (voorstel ' + l.uitslag.voorstel + ')</button>'
             : t.soort === 'mo' ? '<button class="knop" data-mo="' + esc(t.id) + '|' + esc(l.sleutel) + '">MO afnemen</button>'
             : '<span class="tag">' + (l.bezig ? 'bezig' : 'nog niet gemaakt') + '</span>';
-          return '<div class="item"><span>' + esc(l.naam) + (l.uitslag ? ' <span class="stil">' + l.uitslag.goed + '/' + l.uitslag.totaal + '</span>' : '') + '</span>' + st + '</div>';
+          return '<div class="item"><span>' + esc(l.naam) + (l.uitslag ? ' <span class="stil">' + l.uitslag.goed + '/' + l.uitslag.totaal + '</span>' : '') +
+            (l.poging > 1 ? ' <span class="stil">poging ' + l.poging + '</span>' : '') +
+            (l.aanpassing && l.aanpassing.extraMinuten ? ' <span class="stil">+' + l.aanpassing.extraMinuten + ' min</span>' : '') +
+            (l.aanpassing && l.aanpassing.extraPogingen ? ' <span class="stil">+' + l.aanpassing.extraPogingen + ' poging</span>' : '') + '</span><span>' +
+            (t.soort === 'mo' ? '' : '<button class="knop" data-ruimte="' + esc(t.id) + '|' + esc(l.sleutel) + '">Meer ruimte</button> ') + st + '</span></div>';
         }).join('');
         return '<div class="s-1s5ggrl"><div class="rij"><b>' + esc(t.naam) + '</b><span class="tag">' + esc(t.soort.toUpperCase()) + '</span>' +
+          (t.minuten ? '<span class="tag">' + t.minuten + ' min</span>' : '') + (t.pogingen > 1 ? '<span class="tag">' + t.pogingen + ' pogingen</span>' : '') +
           (t.status === 'open' ? '<button class="knop" data-sluit="' + esc(t.id) + '">Sluit de toets</button>' : '<span class="tag">gesloten</span>') +
           '<span class="stil">' + t.doelen.map(function (d) { return esc(d.naam); }).join(' · ') + '</span></div>' + rijen + '</div>';
       }).join('') || '<p class="stil">Nog geen toetsen. Vink hierboven leerdoelen aan en zet er een klaar.</p>';
@@ -26,6 +31,19 @@ window.SPart.toetslijst = function () {
           if (!window.confirm('De toets sluiten? Wie nog niet begonnen is, kan hem daarna niet meer maken.')) return;
           kl('/school/toets/sluit', { toetsId: b.dataset.sluit })
             .then(function (r2) { meld(r2.body.error || 'De toets is gesloten.'); P.toetslijst(); });
+        });
+      });
+      /* Extra tijd of een extra poging voor een leerling. Een reden vragen we
+         niet: die hoort in het zorgdossier en niet naast een toets. */
+      Array.prototype.forEach.call(document.querySelectorAll('[data-ruimte]'), function (b) {
+        b.addEventListener('click', function () {
+          var d = b.dataset.ruimte.split('|');
+          var min = window.prompt('Hoeveel extra minuten krijgt deze leerling? (0 is geen)', '0');
+          if (min == null) return;
+          var pog = window.prompt('Hoeveel extra pogingen? (0 is geen)', '0');
+          if (pog == null) return;
+          kl('/school/toets/aanpassing', { toetsId: d[0], leerling: d[1], extraMinuten: Number(min), extraPogingen: Number(pog) })
+            .then(function (r2) { meld(r2.body.error || 'Vastgelegd voor deze leerling.'); P.toetslijst(); });
         });
       });
       Array.prototype.forEach.call(document.querySelectorAll('[data-cijfer]'), function (b) {

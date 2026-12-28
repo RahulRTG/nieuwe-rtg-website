@@ -6,6 +6,7 @@ module.exports = (sctx) => {
     eigenVeld, K, S, schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, klasCode, schoolCode, leerlingSleutel, isActief } = sctx;
   const { gemiddelde } = sctx;
   const { FASEN, TRAPPEN } = require('../kern/onderwijs-ladder');
+  const { isKlaar } = require('../kern/toetsvoorwaarden');
   // het niveau van een klas in mensentaal, voor de gezinsweergave: de fase
   // ("Groep 7", "Havo") en de schoolsoort ("Basisschool"), van de ladder
   const klasNiveau = (k) => {
@@ -37,7 +38,7 @@ module.exports = (sctx) => {
           huiswerk: (k.huiswerk || []).map(h => ({ id: h.id, titel: h.titel, vak: h.vak, omschrijving: h.omschrijving,
             deadline: h.deadline, doel: h.doel || null, at: h.at, af: (h.afDoor || []).includes(l.sleutel) })),
           // golf 4, leercurve-sync: aankomende toetsen reizen mee naar de gezins- en leerapps
-          aankomendeToetsen: (k.toetsen || []).filter(t => t.status === 'open' && !(t.werk[l.sleutel] && t.werk[l.sleutel].klaar))
+          aankomendeToetsen: (k.toetsen || []).filter(t => t.status === 'open' && !isKlaar(t.werk[l.sleutel], nu()))
             .map(t => ({ id: t.id, naam: t.naam, soort: t.soort, vak: t.vak,
               doelen: t.doelen, bezig: !!t.werk[l.sleutel] })),
           cijfers: (k.cijfers || []).filter(c => c.leerling === l.sleutel)

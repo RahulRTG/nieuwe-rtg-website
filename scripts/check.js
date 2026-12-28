@@ -2020,6 +2020,7 @@ console.log('\n28) elke API-route heeft een poort (of staat met reden op de publ
        schoolVan       poorten.js:13       403 + return null
        personeelVan    poorten.js:32       403 + return null
        klasVan         poorten.js:44       403 + return null
+       klasLeerling    poorten.js:83       gezinSessie, dan 403 buiten de klas + return null
        docentCheck     onderwijs.js:44     403
        lesVan          onderwijs.js:38     return null
        beheerderVan    gezinshulp.js:158   403
@@ -2056,7 +2057,7 @@ console.log('\n28) elke API-route heeft een poort (of staat met reden op de publ
      betekenissen, in de veiligheidslaag. */
   // praktijkMutatie bewaakt via werkPoort binnen de duurzame commit; actuele
   // rechten en herhaling worden via echte HTTP bewezen in praktijk-http.test.js.
-  const POORT_BINNEN = /\b(profiel|schoolProfiel|rtfSociaal|eisAccount|resolveSession|verifyToken|sessionFor|magInzien|isEigenaar|boardroomWie|magBoardroom|doosSleutelOk|magMeten|metPartner|samenSess|kantoorSess|werkPoort|praktijkMutatie|beheerVan|lidVan|viaBeheerOfDirectie|gezinVan|sessieVan|familieVan|gezinSessie|schoolVan|personeelVan|klasVan|docentCheck|lesVan|beheerderVan|magKlus|marktVolwassen|rtfSpeler|sessie)\s*\(|\bpoort\s*\(\s*req/;
+  const POORT_BINNEN = /\b(profiel|schoolProfiel|rtfSociaal|eisAccount|resolveSession|verifyToken|sessionFor|magInzien|isEigenaar|boardroomWie|magBoardroom|doosSleutelOk|magMeten|metPartner|samenSess|kantoorSess|werkPoort|praktijkMutatie|beheerVan|lidVan|viaBeheerOfDirectie|gezinVan|sessieVan|familieVan|gezinSessie|schoolVan|personeelVan|klasVan|klasLeerling|docentCheck|lesVan|beheerderVan|magKlus|marktVolwassen|rtfSpeler|sessie)\s*\(|\bpoort\s*\(\s*req/;
 
   /* PUBLIEK MET REDEN woont in ./lib/publiek.js, en daar alleen: keuringsregel
      28, scripts/handlerwacht.js en het mutatiecontractregister stellen dezelfde

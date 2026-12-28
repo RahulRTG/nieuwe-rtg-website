@@ -176,6 +176,8 @@
       }).join('') || 'Nog geen cijfers.';
     });
     window.SPart.toetslijst();
+    if (window.SPart.opdrachten) window.SPart.opdrachten();
+    if (window.SPart.lesmodules) window.SPart.lesmodules();
     if (window.SPart.presentie) window.SPart.presentie();
     if (window.SPart.rapport) window.SPart.rapport();
     if (window.SPart.mijnhr) window.SPart.mijnhr();
@@ -233,7 +235,8 @@
   $('#tMaak').addEventListener('click', function () {
     var doelen = gekozen();
     if (!doelen.length) return meld('Vink minstens een leerdoel aan.');
-    kl('/school/toets/maak', { soort: $('#tSoort').value, naam: $('#tNaam').value, doelen: doelen })
+    kl('/school/toets/maak', { soort: $('#tSoort').value, naam: $('#tNaam').value, doelen: doelen,
+      minuten: Number($('#tMinuten').value) || 0, pogingen: Number($('#tPogingen').value) || 1 })
       .then(function (r) { meld(r.body.error || 'Toets staat klaar: ' + r.body.toets.vragen + ' vragen.'); werkbank(); });
   });
   $('#hwMaak').addEventListener('click', function () {

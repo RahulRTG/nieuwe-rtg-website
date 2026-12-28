@@ -129,6 +129,8 @@ const GEZAG = [
     stelt: 'het schoolpersoneelslid achter het token' },
   { naam: 'gezinSessie', argReq: true, waar: 'server/school/poorten.js',
     stelt: 'de gezinssessie zoals de schoolkant hem kent' },
+  { naam: 'klasLeerling', argReq: true, waar: 'server/school/poorten.js',
+    stelt: 'de gezinssessie EN een plek in de klas uit het lijf; voor eigen werk alleen het kind zelf' },
   { naam: 'schoolVan', argReq: true, waar: 'server/school/',
     stelt: 'de school uit het lijf met de toets of deze sessie erbij hoort' },
   { naam: 'personeelToegang', argReq: false, waar: 'server/school/personeelstoegang.js',

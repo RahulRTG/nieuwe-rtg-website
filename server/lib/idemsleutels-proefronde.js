@@ -33,6 +33,9 @@ const SLEUTELS = {
   'POST /api/foundation/school/directie/mededeling': { zelfdeVerzoek: true },// tekst, verplicht
   'POST /api/foundation/school/nieuwsbrief': { zelfdeVerzoek: true },       // titel + tekst, allebei verplicht
   'POST /api/foundation/school/huiswerk/maak': { zelfdeVerzoek: true },     // titel, verplicht
+  'POST /api/foundation/school/opdracht/maak': { zelfdeVerzoek: true },     // titel, verplicht
+  'POST /api/foundation/school/module/maak': { zelfdeVerzoek: true },       // titel, verplicht
+  'POST /api/foundation/school/module/kopieer': { zelfdeVerzoek: true },    // klas, bronklas en module, alle drie verplicht
   'POST /api/foundation/school/excursie/maak': { zelfdeVerzoek: true },     // titel, verplicht
   'POST /api/foundation/school/bijdrage/maak': { zelfdeVerzoek: true },     // titel + bedrag, allebei verplicht
   /* De telefoonboom BOUWT OPNIEUW uit de huidige klaslijst en zet het alarm op

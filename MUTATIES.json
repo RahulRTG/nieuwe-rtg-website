@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T12:32:36.633Z",
-    "commit": "54a97160",
+    "op": "2026-12-28T12:53:39.936Z",
+    "commit": "64c120e4",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -27717,6 +27717,13 @@
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
       "reden": "vergelijkt de accounts-exportlijst met de aanroepen in de bron; geen bronoperator raakt een exportlijst. Met de hand tweemaal raak: een verzonnen aanroep laat toets 1 zakken, verifyToken uit de export halen laat beide toetsen zakken"
+    },
+    "wiskunde2026.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "wisselen-en-historie.test.js": {
       "soort": "server",

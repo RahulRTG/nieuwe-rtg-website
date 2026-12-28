@@ -517,3 +517,25 @@ test('SQLite: een levende wijziging tijdens de bewerker blijft bij een vaste col
   assert.match(vast[0], /"los":"lokaal"/); assert.match(vast[0], /"r70"/); assert.match(vast[0], /"erbij"/);
   assert.deepEqual(vast, gewoon);
 });
+
+/* payIdem begint met de sleutelring van RTG Pay en groeit achteraan. Tussen twee
+   betalingen verandert er dus iets aan BEIDE kanten; ook dan blijft de rest dicht. */
+test('SQLite: een kaart die vooraan en achteraan wijzigt ontleedt het midden niet opnieuw', t => {
+  const vorm = { kaart: 'vastekaart' }, gemeten = n => {
+    const f = fixture(), parse = JSON.parse; let tekens = 0;
+    const bij = i => { f.db.data.kaart._keys.push('s' + i); f.db.data.kaart['s' + i] = { ...regel(i), val: ',"s1":{"n":1' }; };
+    f.bewerk({ kaart: 'kaart' }, w => { w.kaart._keys = ['s0']; w.kaart.s0 = regel(0); });
+    for (let i = 1; i < n; i++) bij(i);
+    f.bewerk(vorm, w => { w.kaart.z1 = regel(1); });
+    f.db.data.kaart._keys = ['s1', 's2']; f.db.data.kaart.z2 = regel(2);
+    const doel = JSON.stringify(f.db.data.kaart);
+    f.kv.prepare("UPDATE kv SET val=? WHERE key='kaart'").run(doel); f.laatsteJson.set('kaart', doel); // de gewone save
+    let gelezen;
+    JSON.parse = (s, ...r) => { tekens += String(s).length; return parse(s, ...r); };
+    try { f.bewerk(vorm, w => { gelezen = JSON.stringify(w.kaart); }); } finally { JSON.parse = parse; f.close(); }
+    assert.equal(gelezen, doel);
+    return tekens;
+  };
+  const klein = gemeten(20), groot = gemeten(1500);
+  assert.ok(groot < klein + 200, `${klein} tekens bij 20 sleutels, ${groot} bij 1500`);
+});

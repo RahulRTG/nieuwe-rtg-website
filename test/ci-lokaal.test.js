@@ -2489,8 +2489,13 @@ test('de beproeving-job: zes poorten draaien hier, de commitbinding blijft in de
     assert.equal(rij.herleid, false, doel + ' draait zoals de YAML hem schrijft, zonder vertaling');
     for (const [k, v] of Object.entries(rij.gat.env)) assert.doesNotMatch(String(v), /\$\{\{/, doel + ': ' + k);
   }
-  const binding = rijen.filter(r => r.doel === 'scripts/beproeving-ci-bewijs.js');
-  assert.equal(binding.length, 2);
+  const bewijs = rijen.filter(r => r.doel === 'scripts/beproeving-ci-bewijs.js');
+  assert.equal(bewijs.length, 3);
+  // De vergelijking met main leest geen event-SHA en is hier dezelfde handeling.
+  const paar = bewijs.filter(r => / --paar\b/.test(r.opdracht));
+  assert.equal(paar.length, 1);
+  assert.equal(paar[0].gat.ketenwaarde, false);
+  const binding = bewijs.filter(r => r !== paar[0]);
   for (const r of binding) {
     assert.equal(r.stand, 'niet-lokaal', r.opdracht);
     assert.equal(W.oordeel(r.gat).soortReden, 'ketenwaarde', r.opdracht);

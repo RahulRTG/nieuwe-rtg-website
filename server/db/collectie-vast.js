@@ -16,70 +16,33 @@
    ooit als bron te gelden. */
 'use strict';
 const { serialiseerVoorOpslag, laatste, isBewaakt } = require('./mutatietracker');
-const TEKST = new WeakMap(); // gekeurd en diep bevroren deel -> zijn tekst
+const { TEKST, isDeel, vries, tekstVan, maakStand, einden, verdeel, stel } = require('./collectie-stand');
 const bak = new Map();       // soort:naam -> laatste stand
 
-const vries = x => {
-  if (x && typeof x === 'object' && !Object.isFrozen(x)) { Object.values(x).forEach(vries); Object.freeze(x); }
-  return x;
-};
-const isDeel = x => x !== null && typeof x === 'object';
-const tekstVan = x => (isDeel(x) && TEKST.get(x)) || JSON.stringify(x);
-const kop = (stand, i) => stand.namen ? JSON.stringify(stand.namen[i]) + ':' : '';
-const maakStand = (json, namen, delen) => ({ json, namen, delen });
-
-/* Een deel in de voorraad is altijd een verse ontleding van zijn eigen tekst. */
-function neemOp(x, tekst) {
-  if (!isDeel(x) || TEKST.has(x)) return x;
-  const vast = vries(JSON.parse(tekst));
-  TEKST.set(vast, tekst);
-  return vast;
-}
-
-/* Waar elk deel in stand.json ophoudt; een keer per stand geteld. */
-function einden(stand) {
-  if (!stand.eind) { let p = 0; stand.eind = stand.delen.map((x, i) => (p += 1 + kop(stand, i).length + tekstVan(x).length)); }
-  return stand.eind;
-}
-/* Het grootste aantal tot n waarvoor `klopt` geldt; klopt het voor i, dan ook voor minder. */
-function meeste(n, klopt) {
-  let laag = 0, hoog = n;
-  while (laag < hoog) { const m = (laag + hoog + 1) >> 1; if (klopt(m)) laag = m; else hoog = m - 1; }
-  return laag;
-}
-
 /* Ontleed json, altijd een uitkomst van JSON.stringify in dit proces (zie de
-   twee aanroepers); een kapotte rij valt al eerder af. Wat aan het begin en het
-   eind letterlijk de vorige stand is, komt daaruit; alleen het midden wordt ontleed en gekeurd. Elk stuk is op
-   zichzelf geldige JSON, dus de samenstelling heeft maar een lezing. Geeft null
+   twee aanroepers); een kapotte rij valt al eerder af. Wat letterlijk in de
+   vorige stand staat, komt daaruit; alleen de rest wordt ontleed en gekeurd.
+   Elk stuk is op zichzelf geldige JSON, dus de samenstelling heeft maar een lezing. Geeft null
    als de tekst niet de canonieke tekst van haar inhoud is. */
 function open(contract, k, json) {
   const lijst = contract.soort(k) === 'lijst', naam = contract.invoer[k] + ':' + k, oud = bak.get(naam);
   if (oud && oud.json === json) return oud;
   const [begin, eind] = lijst ? '[]' : '{}';
   if (json[0] !== begin || json.at(-1) !== eind) return null;
-  let van = 1, tot = json.length - 1, a = 0, b = 0;
-  if (oud) {
-    const n = oud.delen.length, eind = einden(oud), start = i => i ? eind[i - 1] + 1 : 1;
-    a = meeste(n, i => json.slice(0, eind[i - 1]) === oud.json.slice(0, eind[i - 1])); // === is een kale geheugenvergelijking
-    if (a && json[eind[a - 1]] !== ',' && eind[a - 1] !== tot) a--;
-    if (a) van = Math.min(eind[a - 1] + 1, tot);
-    const staart = i => oud.json.length - start(n - i); // lengte van de laatste i delen met slotteken
-    b = meeste(n - a, i => json.length - staart(i) > van && json.slice(-staart(i)) === oud.json.slice(-staart(i)));
-    if (b && json[json.length - staart(b) - 1] !== ',') b--;
-    if (b) tot = json.length - staart(b) - 1;
-  }
-  const midden = json.slice(van, tot);
-  const vers = JSON.parse(begin + midden + eind);
-  contract.controleer(k, vers);
-  const versNamen = lijst ? null : Object.keys(vers), versDelen = Object.values(vers);
-  const teksten = versDelen.map(x => JSON.stringify(x));
-  if (teksten.map((s, i) => (lijst ? '' : JSON.stringify(versNamen[i]) + ':') + s).join(',') !== midden) return null;
-  const n = oud ? oud.delen.length : 0;
-  const rond = (vorig, nieuw) => a || b ? [...vorig.slice(0, a), ...nieuw, ...vorig.slice(n - b)] : nieuw;
-  const namen = lijst ? null : rond(oud ? oud.namen : [], versNamen);
-  if (namen && new Set(namen).size !== namen.length) return null;
-  const stand = maakStand(json, namen, rond(oud ? oud.delen : [], versDelen.map((x, i) => neemOp(x, teksten[i]))));
+  const vers = stuk => {
+    const x = JSON.parse(begin + stuk + eind);
+    contract.controleer(k, x);
+    const namen = lijst ? null : Object.keys(x), delen = Object.values(x), teksten = delen.map(d => JSON.stringify(d));
+    return teksten.map((s, i) => (lijst ? '' : JSON.stringify(namen[i]) + ':') + s).join(',') === stuk ? { namen, delen, teksten } : null;
+  };
+  const lees = sprong => (oud ? verdeel(oud, json, sprong) : json.length > 2 ? [json.slice(1, -1)] : [])
+    .map(s => typeof s === 'string' ? vers(s) : s);
+  let stukken = null;
+  if (oud && !lijst) try { stukken = lees(true); } catch (e) { /* zonder sprong valt hieronder het echte oordeel */ }
+  if (!stukken || stukken.includes(null)) stukken = lees(false);
+  if (stukken.includes(null)) return null;
+  const stand = stel(oud, json, !lijst, stukken);
+  if (stand.namen && new Set(stand.namen).size !== stand.namen.length) return null;
   bak.set(naam, stand);
   return stand;
 }
@@ -119,10 +82,20 @@ function verstevig(contract, k, waarden) {
 function sluit(contract, s, waarde) {
   if (!s.vast) return false;
   const namen = Array.isArray(waarde) ? null : Object.keys(waarde), delen = Object.values(waarde);
-  const teksten = delen.map(tekstVan);
-  const [begin, eind] = namen ? '{}' : '[]';
-  const json = begin + teksten.map((s, i) => namen ? JSON.stringify(namen[i]) + ':' + s : s).join(',') + eind;
-  const stand = maakStand(json, namen, delen.map((x, i) => neemOp(x, teksten[i])));
+  /* Hetzelfde bevroren object (of dezelfde kale waarde) op dezelfde plek is
+     dezelfde tekst: alleen wat daartussen ligt wordt opnieuw geschreven. */
+  const oud = s.vast, m = oud.delen.length, n = delen.length, kort = Math.min(m, n);
+  const zelfde = (i, j) => delen[i] === oud.delen[j] && (!namen || namen[i] === oud.namen[j]);
+  let a = 0, b = 0;
+  while (a < kort && zelfde(a, a)) a++;
+  while (b < kort - a && zelfde(n - 1 - b, m - 1 - b)) b++;
+  const midden = { namen: namen && namen.slice(a, n - b), delen: delen.slice(a, n - b) };
+  midden.teksten = midden.delen.map(tekstVan);
+  const eind = einden(oud), [begin, dicht] = namen ? '{}' : '[]';
+  const json = begin + [...(a ? [oud.json.slice(1, eind[a - 1])] : []),
+    ...midden.teksten.map((t, i) => namen ? JSON.stringify(midden.namen[i]) + ':' + t : t),
+    ...(b ? [oud.json.slice(m - b ? eind[m - b - 1] + 1 : 1, -1)] : [])].join(',') + dicht;
+  const stand = stel(oud, json, !!namen, [[0, a], midden, [m - b, m]]);
   bak.set(contract.invoer[s.k] + ':' + s.k, stand);
   s.vastNa = stand; s.jsonNa = json;
   return true;

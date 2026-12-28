@@ -63,13 +63,14 @@
     });
   }
 
-  function laad() {
+  /* `zin` is een uitslag die moet blijven staan; het verse aanbod komt er dan stil onder. */
+  function laad(zin) {
     F.api('/api/festival/producten', { festival: F.staat.fid, editie: F.staat.eid })
       .then(function (r) {
         var lijst = (r.body || {}).producten || [];
         toonAanbod(lijst);
         var p = lijst.filter(function (x) { return x.id === gekozen; })[0];
-        meld(p ? p.naam : 'Kies wat u verkoopt.');
+        meld(typeof zin === 'string' ? zin : p ? p.naam : 'Kies wat u verkoopt.');
       })
       .catch(function () { meld('Geen verbinding.'); });
   }
@@ -94,8 +95,9 @@
           /* Is er zeker niets betaald, dan heeft de server de plek al losgelaten;
              het scherm hoort dat te zeggen. Anders blijft de verkoop hier staan:
              dezelfde betaalcode maakt haar af. */
-          meld(b.error || 'De betaling ging niet door.');
-          if (b.losgelaten) { toonLopend(null); laad(); }
+          var zin = b.error || 'De betaling ging niet door.';
+          meld(zin);
+          if (b.losgelaten) { toonLopend(null); laad(zin); }
           return;
         }
         toonLopend(null);
@@ -122,7 +124,7 @@
       product: gekozen, koper: wie })
       .then(function (r) {
         var b = r.body || {};
-        if (!b.ok) { meld(b.error || 'Kon niet vastzetten.'); laad(); return; }
+        if (!b.ok) { laad(b.error || 'Kon niet vastzetten.'); return; }
         toonLopend(b.verkoop);
         laad();
       })
@@ -139,7 +141,7 @@
       .then(function (r) {
         var b = r.body || {};
         if (!b.ok) { meld(b.error || 'Loslaten ging niet door.'); return; }
-        toonLopend(null); meld('Losgelaten; de plek is weer vrij.'); laad();
+        toonLopend(null); laad('Losgelaten; de plek is weer vrij.');
       })
       .catch(function () { meld('Geen verbinding.'); });
   });

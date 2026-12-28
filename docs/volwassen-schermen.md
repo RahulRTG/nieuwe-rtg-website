@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-117 productpagina's voldoen aan de volledige migratiecontrole; 213 nog niet.
+118 productpagina's voldoen aan de volledige migratiecontrole; 212 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -742,3 +742,34 @@ blijven open.
 De negen gerichte tests slagen zonder overslagen. Mobiel en desktop zijn
 visueel bekeken. De ontwerpsysteemcontrole telt 117 gemigreerde productpagina's.
 De repositorycontrole slaagt.
+
+
+### Zakelijke kostprijs: dezelfde bron, volledig centraal ontwerp
+
+Het zakelijke kostenscherm gebruikt nu uitsluitend de centrale DS-root en
+behoudt de gedeelde kostenweergave en herkomstketen. Edge biedt opnieuw ophalen
+en per zichtbare kostenregel de bestaande herkomstactie. De pagina gebruikt
+dezelfde drie modi, rustige typografie en dunne lijnen. De zakelijke sessie,
+autorisatie en kostenberekening blijven bij hun bestaande eigenaren.
+
+Een fout bij opnieuw ophalen verwijdert de oude kostenregels en herkomstacties;
+de pagina toont een foutmelding en geeft de herhaalknop vrij. Het ontbreken
+van een vooruitblik blijft losstaan van het gemeten kostenbeeld. Zonder tarief
+wordt geen bedrag gepresenteerd; onbekend wordt niet als gratis weergegeven.
+
+De browserproeven controleren zowel de bestaande ledenweergave als de zakelijke
+weergave, het toevoegen van een testtarief via de kantoorroute, de herkomstketen
+en de bestaande eigen verbruiksgrens van het lid. Op de zakelijke pagina worden
+Edge, heropenen, een 503 zonder JSON, herstel vanuit de server, drie modi op
+390, 820 en 1440 pixels, RTL en de transitieve DS-laadketen gecontroleerd.
+Dit voegt geen nieuwe financiële berekening of productiekwalificatie toe.
+Volledige schermmigratie en verlopen APPWERKT-bewijzen blijven open.
+
+De twaalf gerichte browser- en domeintests slagen zonder overslagen. Mobiel en
+desktop zijn visueel bekeken. De centrale migratiecontrole telt 118
+productpagina's en meldt geen schendingen. De gedeelde herkomstweergave gebruikt
+nu semantische DS-klassen in plaats van oude hulpklassen; het websitebeeld en
+de bronregistratie zijn opnieuw gegenereerd.
+
+De repositorycontrole slaagt. De 912 verlopen APPWERKT-bewijzen blijven een
+afzonderlijk open releasepunt; deze lokale controles kwalificeren geen productie.

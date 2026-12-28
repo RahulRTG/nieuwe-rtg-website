@@ -97,13 +97,13 @@
     return '<p>' + (b.wieBetaalt.opDeRekening
       ? 'Dit komt op uw maandfactuur van RTG.'
       : 'U betaalt hier niets voor.') + '</p>' +
-      '<p class="stil h-mt40">' + K.esc(b.wieBetaalt.uitleg || '') + '</p>' +
+      '<p class="stil ks-toelichting">' + K.esc(b.wieBetaalt.uitleg || '') + '</p>' +
       /* En de reden alleen als hij iets TOEVOEGT. De server zet `waaromNiet` op
          de uitleg van de beleidsstand zodra er niet doorbelast wordt, dus bij de
          meeste passen stond dezelfde zin er twee keer onder elkaar -- en een
          scherm dat zichzelf herhaalt, leest als een fout. */
       (b.wieBetaalt.waaromNiet && b.wieBetaalt.waaromNiet !== b.wieBetaalt.uitleg
-        ? '<p class="stil h-mt40">' + K.esc(b.wieBetaalt.waaromNiet) + '</p>' : '');
+        ? '<p class="stil ks-toelichting">' + K.esc(b.wieBetaalt.waaromNiet) + '</p>' : '');
   };
 
   /* WAT DIT SCHERM NIET WEET, en even groot als de rest. Een kostenbeeld dat
@@ -114,14 +114,14 @@
     var niet = (b.zegtNiet && b.zegtNiet.nietGemeten) || [];
     return '<p class="stil">' + esc(b.zegtNiet.toegerekend) + '</p>' +
       (niet.length
-        ? '<p class="stil h-mt60">Van deze soorten is deze maand niets gemeten, en dat is iets anders dan nul: ' +
+        ? '<p class="stil ks-afbakening">Van deze soorten is deze maand niets gemeten, en dat is iets anders dan nul: ' +
           niet.map(function (n) { return esc(n.naam); }).join(', ') + '.</p>'
         : '') +
       ((b.overzicht.zonderTarief || []).length
-        ? '<p class="stil h-mt40">Voor ' + b.overzicht.zonderTarief.map(esc).join(', ') +
+        ? '<p class="stil ks-toelichting">Voor ' + b.overzicht.zonderTarief.map(esc).join(', ') +
           ' is er geen tarief ingevoerd; die staan daarom zonder bedrag.</p>'
         : '') +
-      '<p class="stil h-mt60">Wat hier NIET staat: welke vraag u wanneer aan Rahul stelde. Deze laag houdt tellers ' +
+      '<p class="stil ks-afbakening">Wat hier NIET staat: welke vraag u wanneer aan Rahul stelde. Deze laag houdt tellers ' +
         'bij en geen logboek van uw gedrag -- voor een rekening is dat niet nodig, en het kan wel uitlekken.</p>';
   };
 })(window);

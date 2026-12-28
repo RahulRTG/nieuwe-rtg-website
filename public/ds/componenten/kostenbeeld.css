@@ -1,6 +1,16 @@
 /* Gedeelde kostenlezers. De kostenkern en herkomstketen blijven eigenaar
    van bedragen en waarheid; DS draagt alleen de rustige presentatie. */
 @layer rtg.component {
+  .ds-kostenbeeld .ks-toelichting { margin-block-start: var(--ds-ruimte-1); }
+  .ds-kostenbeeld .ks-afbakening { margin-block-start: var(--ds-ruimte-2); }
+  .ds-zaakkosten .kaart { padding-block: 1.75rem; border-block-start: 1px solid var(--ds-lijnkleur); }
+  .ds-zaakkosten .kaart p { line-height: 1.7; }
+  .ds-zaakkosten .rtg-bedrag { font-variant-numeric: tabular-nums; }
+  .ds-zaakkosten .ks-rij { margin-block: 0; padding-block: 1rem; border-block-end: 1px solid var(--ds-lijnkleur); }
+  .ds-zaakkosten .ks-kpi { font-family: var(--ds-letter-display); font-size: clamp(2rem,4cqi,3rem); }
+  .ds-zaakkosten .rtg-status { font-size: .85rem; color: var(--ds-inkt-zacht); }
+  .ds-zaakkosten .ks-hoofd { overflow-wrap: anywhere; }
+
   .ds-kostenbeeld .ks-hoofd { padding-block: var(--ds-ruimte-4) var(--ds-ruimte-6); }
   .ds-kostenbeeld .ks-zin { margin-block: var(--ds-ruimte-2) var(--ds-ruimte-1); font-size: var(--ds-maat-tekst); line-height: 1.5; }
   .ds-kostenbeeld .ks-kpi { margin-block: var(--ds-ruimte-2) var(--ds-ruimte-1); }

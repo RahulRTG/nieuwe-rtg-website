@@ -26,6 +26,8 @@ const assert = require('node:assert/strict');
 const { startServer, stop, letOpFouten, kantoorAlsPersoon } = require('./helper');
 const { laadBrowser, browserOpties, geenBrowser } = require('./browser');
 const pw = laadBrowser();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
+const {bladen}=require('./lib/ds-toets');
 
 const post = (base, pad, body, token) => fetch(base + pad, {
   method: 'POST',
@@ -122,7 +124,7 @@ test('de stand Kosten: geen bedrag zonder tarief, wel met, en de keten opent',
     assert.deepEqual(fouten, [], 'scriptfouten op de stand Kosten');
   } finally {
     if (browser) await browser.close();
-    stop(srv);
+    await stop(srv);
   }
 });
 
@@ -136,10 +138,10 @@ test('het zaakscherm: dezelfde eerlijkheid, op de sessie van de zaak',
     assert.ok(lg.token, 'geen zaak-sessie: ' + JSON.stringify(lg).slice(0, 160));
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: 390, height: 900 }, reducedMotion:'reduce', serviceWorkers:'block' });
     const fouten = letOpFouten(page, []);
     await page.addInitScript((tok) => {
-      try { localStorage.setItem('rtg_sup_token', tok); } catch (e) {}
+      try { localStorage.setItem('rtg_sup_token', tok); localStorage.setItem('rtg_lang','nl'); localStorage.setItem('rtg_cookieinfo_v1','1'); } catch (e) {}
     }, lg.token);
 
     /* ZONDER TARIEF GEEN BEDRAG, ook hier. Deze assertie staat twee keer in dit
@@ -149,7 +151,7 @@ test('het zaakscherm: dezelfde eerlijkheid, op de sessie van de zaak',
     await page.goto(base + '/apps/zaakkosten.html', { waitUntil: 'networkidle' });
     await page.waitForSelector('#ksHoofd .rtg-status', { timeout: 15000 });
     assert.match(await page.locator('html').getAttribute('class'), /ds-kostenbeeld/);
-    assert.equal(await page.locator('link[href="/ds/rtg-ds.css"]').count(), 1);
+    assert.ok((await bladen(page)).includes('/ds/rtg-ds.css'), 'DS-root wordt werkelijk geladen, ook via bundeling');
     const kaal = await page.textContent('#ksHoofd');
     assert.match(kaal, /Niet vast te stellen/, 'de toestand hoort eerlijk te zijn: ' + kaal.slice(0, 200));
     assert.ok(!/€/.test(kaal), 'er staat een bedrag terwijl er geen tarief is: ' + kaal.slice(0, 200));
@@ -169,7 +171,7 @@ test('het zaakscherm: dezelfde eerlijkheid, op de sessie van de zaak',
        staat er "Alles loopt zoals verwacht" op een zakelijk scherm. */
     assert.match(metTarief, /Uw zaak draait normaal/, 'de zakelijke zin hoort hier te staan: ' + metTarief.slice(0, 200));
 
-    await page.click('#ksRegels [data-waarom="verzoek"]');
+    await openActie(page,await page.locator('#ksRegels [data-waarom="verzoek"]').getAttribute('data-ds-actie'));
     await page.waitForFunction(() => {
       const el = document.querySelector('#ksKeten-verzoek');
       return el && !el.hidden && !/Laden/.test(el.textContent);
@@ -177,9 +179,20 @@ test('het zaakscherm: dezelfde eerlijkheid, op de sessie van de zaak',
     const keten = await page.textContent('#ksKeten-verzoek');
     assert.match(keten, /Contract hoster/, 'de bron hoort in de keten te staan: ' + keten.slice(0, 200));
 
+    await weergaven(page,'zaakkosten');
+    await page.route('**/api/supplier/kosten',r=>r.fulfill({status:503,contentType:'text/plain',body:'Tijdelijk niet beschikbaar'}));
+    await openActie(page,'Kosten opnieuw ophalen');
+    await page.locator('#ksHoofd').getByText('Dat lukte niet.',{exact:true}).waitFor();
+    assert.equal(await page.locator('#ksRegels [data-waarom]').count(),0,'geen oude herkomstacties na een storing');
+    assert.equal(await page.locator('#ververs').isEnabled(),true);
+    await page.unroute('**/api/supplier/kosten');
+    await openActie(page,'Kosten opnieuw ophalen');
+    await page.locator('#ksRegels [data-waarom="verzoek"]').waitFor();
+    await page.reload({waitUntil:'domcontentloaded'});
+    await page.locator('#ksRegels [data-waarom="verzoek"]').waitFor();
     assert.deepEqual(fouten, [], 'scriptfouten op het zaakscherm');
   } finally {
     if (browser) await browser.close();
-    stop(srv);
+    await stop(srv);
   }
 });

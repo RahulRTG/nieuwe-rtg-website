@@ -55,6 +55,8 @@
   }
 
   function laad() {
+    var knop = $('#ververs'); if (knop.disabled) return;
+    knop.disabled = true; $('#ksHoofd').setAttribute('aria-busy', 'true');
     return api('/api/supplier/kosten').then(function (beeld) {
       /* De vooruitblik mag mislukken zonder het beeld mee te nemen: dat is een
          verwachting en geen feit. Wat er WEL is, hoort een lezer te zien. */
@@ -64,15 +66,21 @@
           $('#ksRegels').innerHTML = K.regels(beeld);
           $('#ksBetaalt').innerHTML = K.betaalt(beeld);
           $('#ksNiet').innerHTML = K.niet(beeld);
+          d.querySelectorAll('#ksRegels [data-waarom]').forEach(function (b) {
+            var naam = b.closest('.ks-rij').querySelector('.ks-wat').firstChild.textContent;
+            b.setAttribute('data-ds-actie', 'Herkomst van ' + naam);
+          });
         });
     }).catch(function (e) {
-      $('#ksHoofd').innerHTML = '<p class="stil">' + K.esc(e.message) + '</p>';
-    });
+      $('#ksHoofd').innerHTML = '<p class="stil" role="status">' + K.esc(e.message) + '</p>';
+      ['#ksRegels', '#ksBetaalt', '#ksNiet'].forEach(function (id) { $(id).textContent = 'Niet opgehaald.'; });
+    }).finally(function () { knop.disabled = false; $('#ksHoofd').setAttribute('aria-busy', 'false'); });
   }
 
   function start() {
     if (!poort()) return;
     K.stijl();
+    $('#ververs').addEventListener('click', laad);
     d.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('button[data-waarom]');
       if (b) waarom(b.dataset.waarom);

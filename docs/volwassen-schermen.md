@@ -2363,3 +2363,36 @@ Build, DS-controle (220 schermen, geen schendingen) en volledige
 repositorycontrole (78 regels) zijn geslaagd. Logs:
 `.review/horeca-service-build-final.log`, `.review/horeca-service-ds-final.log`,
 `.review/horeca-service-check.log`.
+
+## 29 december 2026 — Bedrijfspakketten, catalogus en contextuele Edge
+
+Bedrijfspakketten gebruikt nu uitsluitend de DS-root, de gedeelde shell en
+wereldwerkruimte. De catalogusselectie, werkplekken, apps, technieken en
+voorgestelde indeling delen semantische kleuren, dunne lijnen en responsieve
+velden. De plattegrond is leesbaar van boven weergegeven; de oude claim van
+een 3D-weergave is verwijderd. QR-codes worden als demonstratielabels benoemd,
+het kantoor als voorstel zonder bevestigde beschikbaarheid.
+
+Edge biedt bij een geopend pakket de bestaande advieshandeling. De server,
+autorisatie en catalogus blijven eigenaar. Zonder persoonlijk advies toont het
+scherm dat de situatie niet beoordeeld is, in plaats van een ongefundeerde
+passendheidsclaim. Een nieuwe selectie wist het oude exportmodel en advies;
+een laat antwoord van een vorige selectie kan de nieuwe niet overschrijven.
+Tijdens een adviesverzoek is de knop uitgeschakeld.
+
+Validatie: zeven controles geslaagd, niets overgeslagen: zes bestaande
+catalogus- en routetests plus een browserketen met echte registratie en
+catalogus, Edge-advies zonder model, mislukte bronlezing en herstel, herladen,
+uitgelogde toegang, drie thema's op 390/820/1440 pixels, RTL, 200% tekst en
+uitsluitend DS-stijlen. Mobiele en desktopbeelden zijn bekeken. Logs:
+`.review/bedrijfspakketten-tests.log`,
+`.review/bedrijfspakketten-browser-final.log`; beelden:
+`.review/bedrijfspakketten-beelden/`.
+
+Stand: **221/332 HTML-schermen**, 111 resterend. Dit is lokale validatie;
+geen productie- of EAP/Trust Anchor-kwalificatie, geen merge of livepublicatie.
+
+Build, DS-controle (221 schermen, geen schendingen) en alle 78
+repositoryregels zijn geslaagd. De 912 verlopen APPWERKT-bewijzen blijven
+open voor release. Logs: `.review/bedrijfspakketten-build.log`,
+`.review/bedrijfspakketten-ds-final.log`, `.review/bedrijfspakketten-check.log`.

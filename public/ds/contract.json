@@ -185,7 +185,8 @@
     "registerruimte",
     "uitgeefruimte",
     "kringbeheer",
-    "horeca-service"
+    "horeca-service",
+    "bedrijfspakketten"
   ],
   "themabaar": [
     "--ds-grond",
@@ -501,6 +502,7 @@
     "public/apps/entourage.html": "test/kringbeheer-ds.e2e.js",
     "public/apps/cercle.html": "test/kringbeheer-ds.e2e.js",
     "public/apps/horeca.html": "test/horeca-service-ds.e2e.js",
-    "public/apps/horeca-pda.html": "test/horeca-service-ds.e2e.js"
+    "public/apps/horeca-pda.html": "test/horeca-service-ds.e2e.js",
+    "public/apps/pakketten.html": "test/bedrijfspakketten-ds.e2e.js"
   }
 }

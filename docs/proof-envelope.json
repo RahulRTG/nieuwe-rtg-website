@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f982809a7fca31def80e544c91fbdca5247e37e1"
+        "sha": "6bc7f9a437e82d0984d13aba209c507b0b06a28f"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "94037ccc33cb2eb6235988725cb353e884604101"
+        "sha": "ae5b0a230e4c1811b9614e142354672c15e6452c"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "8d0e50b79c1129e89bf1d823e4fdc49298ed60cb"
+        "sha": "c7f64003369920157d2746573bd2c9f05fb3c666"
       }
     },
     {
@@ -112,7 +112,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "02c289953566f026f46bfe9ec4c5968ef1b40c19"
+        "sha": "136763fc0fe20b6c2d67b0d7913801bde5db9613"
       }
     },
     {
@@ -139,6 +139,19 @@
         "mode": "100644",
         "type": "blob",
         "sha": "abf45e8d497e0a33d53736469edbc664e108ed41"
+      }
+    },
+    {
+      "path": "scripts/herhaalpakket.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
       }
     },
     {
@@ -277,6 +290,19 @@
       }
     },
     {
+      "path": "test/herhaalpakket.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "d4719e2f2b67e6c21f1672fd298da7992280089b"
+      }
+    },
+    {
       "path": "test/invoerspoor-takken.test.js",
       "before": {
         "mode": "100644",
@@ -338,6 +364,7 @@
         "docs/cure.md",
         "scripts/codearchitect.js",
         "scripts/deltapoort.js",
+        "scripts/herhaalpakket.js",
         "scripts/lib/basis.js",
         "scripts/lib/ci-beleidsgrens.js",
         "scripts/lib/codearchitect-preflight-cli.js",
@@ -349,6 +376,7 @@
         "test/codearchitect-preflight-cli.test.js",
         "test/codearchitect-preflight.test.js",
         "test/deltapoort.test.js",
+        "test/herhaalpakket.test.js",
         "test/invoerspoor-takken.test.js",
         "test/invoerspoor.test.js",
         "test/proof-envelope-candidate.test.js",
@@ -396,6 +424,10 @@
           "blob": "c7519d57f06f59d9a9d71060a62b5b072b4cf6bf"
         },
         {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
           "path": "scripts/lib/basis.js",
           "blob": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
         },
@@ -430,6 +462,10 @@
         {
           "path": "test/deltapoort.test.js",
           "blob": "910bce28207120d8e8d42206145b5daf6cbe604d"
+        },
+        {
+          "path": "test/herhaalpakket.test.js",
+          "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
         },
         {
           "path": "test/invoerspoor-takken.test.js",
@@ -548,6 +584,134 @@
             {
               "path": "test/invoerspoor.test.js",
               "blob": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": 1,
+      "taskId": "cure-matrix-process-proof",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/herhaalpakket.js",
+        "test/herhaalpakket.test.js"
+      ],
+      "sources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
+          "path": "test/herhaalpakket.test.js",
+          "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
+        },
+        {
+          "path": "BEWIJS.md",
+          "blob": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
+        },
+        {
+          "path": "EXPERIENCEWERKT.json",
+          "blob": "5357429ff466dcd5017839b82a90213684df04cb"
+        },
+        {
+          "path": "STILLEZING.json",
+          "blob": "f3c3380a7473ce19c37d09af62274bf4185e9809"
+        },
+        {
+          "path": "scripts/lib/herhaalpakket.js",
+          "blob": "48c6636d0351ad98ea041280082256255fa64105"
+        },
+        {
+          "path": "BEWIJSLUS.md",
+          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
+        },
+        {
+          "path": "CONSOLIDATIE.md",
+          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "De herhaalmatrix accepteert JSON zonder processtatus of artefactbinding.",
+          "rationale": "Een gecrashte proef kan daardoor als houdt tellen.",
+          "validationPlan": "Tegenvoorbeelden voor crash, timeout, onbekende uitslag en verkeerde commit; bestaande replays behouden.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "test/herhaalpakket.test.js"
+          ]
+        },
+        "consolidation": {
+          "decision": "none",
+          "finding": "De bestaande matrix beheert worktrees en replay al.",
+          "rationale": "De reparatie blijft bij die bestaande eigenaar; geen tweede laboratorium.",
+          "validationPlan": "Bestaande CLI en herhaalpakketproeven blijven werken.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "test/herhaalpakket.test.js"
+          ]
+        },
+        "retirement": {
+          "decision": "planned",
+          "finding": "De onbeperkte overname van kindproces-JSON vervangt ook de rev-identiteit.",
+          "rationale": "Vervang deze acceptatieroute door gecontroleerde velden; geen productcode verwijderen.",
+          "validationPlan": "Onverwachte velden mogen niet als geldig bewijs of andere kolomidentiteit meetellen.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "test/herhaalpakket.test.js"
+          ]
+        }
+      },
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Een gecrashte of verkeerd gebonden matrixproef kan niet meer alleen op groene JSON worden aanvaard.",
+          "remaining": "Geen algemene sandbox, onafhankelijke beoordelaar of generieke reparatievergelijking.",
+          "verification": "31 replay-, divergentie- en tegenvoorbeeldtests geslaagd; 13 procesproeven; drie instrumentmutaties gevangen.",
+          "sources": [
+            {
+              "path": "scripts/herhaalpakket.js",
+              "blob": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
+            },
+            {
+              "path": "test/herhaalpakket.test.js",
+              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "unchanged",
+          "summary": "Bestaande worktree-matrix en synthetische proefwereld hergebruikt.",
+          "remaining": "Geen relevante afzonderlijke matrix-eigenaar om veilig samen te voegen.",
+          "verification": "De bestaande echte worktree-replay blijft slagen; geen nieuwe module of registratie toegevoegd.",
+          "sources": [
+            {
+              "path": "scripts/herhaalpakket.js",
+              "blob": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
+            },
+            {
+              "path": "test/herhaalpakket.test.js",
+              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "improved",
+          "summary": "Vrije overname van kindproces-JSON vervangen door gecontroleerde uitslagvelden.",
+          "remaining": "Geen productimplementatie verwijderd; algemene code retirement niet bewezen.",
+          "verification": "Positieve proeven behouden houdt, breekt en breekt-anders; negatieve gevallen eindigen onbepaald.",
+          "sources": [
+            {
+              "path": "scripts/herhaalpakket.js",
+              "blob": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
+            },
+            {
+              "path": "test/herhaalpakket.test.js",
+              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
             }
           ]
         }

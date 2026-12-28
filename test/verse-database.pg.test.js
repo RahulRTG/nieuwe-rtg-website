@@ -119,7 +119,7 @@ async function verseServer(t, env) {
   const post = (pad, body, token) => metGeduld('POST', pad, body, token);
 
   /* Alle adressen van een deur, zes tegelijk. Geeft hoeveel er slaagden. */
-  const elders = { lid: [], zaak: [], kantoor: [], techniek: [] };
+  const elders = { lid: new Set(), zaak: new Set(), kantoor: new Set(), techniek: new Set() };
   async function veeg(wie, token, leeft, { adressen = [...VAN[wie], ...elders[wie]], naam = wie, body = {} } = {}) {
     fs.writeFileSync(vlag, '');
     const rij = adressen.filter(([, pad]) => !SLUIT.includes(pad)), fout = [], tel = { gelukt: 0, dicht: 0, binnen: 0 };
@@ -131,7 +131,7 @@ async function verseServer(t, env) {
           if (![401, 403, 409, 503].includes(r.status)) { binnen.add(naamVan(adres)); tel.binnen++; }
           if (r.status === 500 || (r.status > 500 && (OPSLAG.test(r.tekst) || KIER.test(r.tekst)))) fout.push(naamVan(adres) + ' -> ' + r.status + ' ' + (r.body.error || r.tekst));
           else if (r.status > 500) tel.dicht++;
-          else if (r.status === 401) for (const [deur, zin] of HOORT_BIJ) if (deur !== wie && zin.test(r.tekst)) elders[deur].push(adres);
+          else if (r.status === 401) for (const [deur, zin] of HOORT_BIJ) if (deur !== wie && zin.test(r.tekst)) elders[deur].add(adres);
         } catch (e) { fout.push(naamVan(adres) + ' -> geen antwoord (' + e.message + ')'); }
       }
     }));

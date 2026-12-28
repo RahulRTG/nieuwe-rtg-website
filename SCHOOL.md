@@ -40,7 +40,7 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 93 modules, **254 endpoints** | `server/school/` |
+| schooladministratie (server) | 94 modules, **254 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
 | dekking | **254 van 254** endpoints verantwoord (251 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
@@ -1043,7 +1043,7 @@ koppelvlakken en het leerpaspoort. **Wat ontbrak, en er nu is:**
 | Onderdeel | Wat het doet | Waar |
 |---|---|---|
 | Lesmodules | uitleg, links, leerdoelen, opdrachten en toetsen op volgorde; een datum, "na module X", en overnemen naar een andere klas | `kern/lesroute.js`, `school/lesmateriaal*.js` |
-| Inleveropdrachten | tekst, foto's en pdf's, versies, terugsturen, uitstel, groepen, rubric, anoniem beoordelen, feedback van klasgenoten | `kern/opdracht.js`, `kern/rubric.js`, `school/opdracht*.js` |
+| Inleveropdrachten | tekst, foto's, pdf's, geluid en video, versies, terugsturen, uitstel, groepen, rubric, anoniem beoordelen, feedback van klasgenoten | `kern/opdracht.js`, `kern/rubric.js`, `school/opdracht*.js` |
 | Toetsvoorwaarden | tijdslimiet, pogingen, extra ruimte voor één leerling | `kern/toetsvoorwaarden.js`, `school/toets-aanpassing.js` |
 
 Dit is geen eigen eiland. Een opdracht verschijnt in het dagplan, de planner en
@@ -1091,6 +1091,22 @@ als de leraar dat bij de opdracht aanzet. De regels staan in
   staat een gewiste foto nog even in (`opzet/backup.js`).
 - **Grenzen:** 5 per versie, 4 MB per stuk, 30 per leerling per opdracht. Elk
   bestand gaat eerst door de virusscanner.
+
+### Geluid en video bij een opdracht
+
+De leraar zet het per opdracht aan: geen, geluid, of geluid en video. De leerling
+neemt op in de browser, luistert of kijkt terug en zet het dan pas klaar. De keuring
+staat in `school/bijlage-opname.js`; bewaren, tonen en wissen gaan als bij een foto.
+
+- **Een stem of gezicht zegt wie het is.** Daarom staat het standaard uit en kan het
+  niet samen met anoniem beoordelen. De camera kijkt standaard naar het werk.
+- **De inhoud beslist** of het geluid of video is. Titel, maker en plaats gaan eruit;
+  een bestand dat wij niet helemaal kunnen lezen, weigeren wij.
+- **Grenzen:** geluid 5 minuten, video 1 minuut, samen met de 4 MB per bestand.
+  Een spreekbeurt van tien minuten past dus niet.
+- **Beproefd** met opnames uit Chromium en met kleine bestanden uit ffmpeg. Een
+  iPhone en Firefox zijn niet geprobeerd. Een opname uit de ene browser speelt soms
+  niet in een oude andere; dan staat er een download.
 
 ### Bestaand lesmateriaal invoeren
 
@@ -1158,7 +1174,7 @@ en het meten van klikgedrag.
 *Nog niet, en het is een besluit van de eigenaar:* een discussieforum in de
 klas. Dat raakt de kinderbescherming.
 
-*Nog niet gebouwd:* audio en video als bijlage en aantekeningen in een document,
+*Nog niet gebouwd:* aantekeningen in een document,
 LTI en SCORM, videolessen via een externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 

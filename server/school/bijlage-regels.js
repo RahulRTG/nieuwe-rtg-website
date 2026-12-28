@@ -4,7 +4,9 @@
    Een foto van een kind weegt zwaarder dan zijn tekst. Daarom:
 
    1. DE LERAAR ZET HET AAN, per opdracht. Standaard staat het uit.
-   2. ALLEEN FOTO'S EN PDF. Het type komt uit de bytes en niet uit wat de
+   2. ALLEEN FOTO'S EN PDF, en als de leraar dat apart aanzet een opname
+      (./bijlage-opname.js). Een stem of gezicht zegt wie het is; bij een anonieme
+      opdracht kan dat dus niet. Het type komt uit de bytes en niet uit wat de
       browser zegt. Elke foto wordt opnieuw geschreven zonder locatie en
       cameragegevens (media/beeld.js).
    3. GEEN BESTANDSNAAM. Die bewaren we niet: "verslag-Aya.pdf" verraadt bij
@@ -17,6 +19,7 @@
 'use strict';
 const { normaliseer } = require('../media/beeld');
 const { inzendingen } = require('../kern/opdracht');
+const { keurOpname, isOpname, OPNAMES } = require('./bijlage-opname');
 
 const DAG = 86400000;
 const PER_VERSIE = 5;
@@ -45,6 +48,16 @@ function keurBytes(buf, mime, anoniem) {
   }
   try { const f = normaliseer(buf, mime); return { bytes: f.bytes, mime: f.mime, soort: 'foto' }; }
   catch (e) { return { error: 'Dit kunnen we niet lezen als foto of pdf. Gebruik een JPEG, een PNG of een pdf.' }; }
+}
+
+// welke opnames bij deze opdracht mogen: null, 'geluid' of 'video'
+const opnameVan = (o) => (!o.anoniem && OPNAMES.includes(o.magOpname) ? o.magOpname : null);
+const magIets = (o) => !!(o.magBijlagen || opnameVan(o));
+function keurVoor(o, buf, mime) {
+  if (!isOpname(mime)) return o.magBijlagen ? keurBytes(buf, mime, o.anoniem) : { error: 'Bij deze opdracht lever je een opname in, geen foto of pdf.' };
+  if (!opnameVan(o)) return { error: 'Bij deze opdracht kun je geen opname inleveren.' };
+  if (buf.length > MAX_BYTES) return { error: 'Deze opname is te groot. Maak hem korter.' };
+  return keurOpname(buf, opnameVan(o));
 }
 
 const alle = (o) => Object.values(o.bijlagen || {});
@@ -82,5 +95,5 @@ function kies(o, w, sleutel, ruw) {
   return { ids };
 }
 
-module.exports = { keurBytes, alle, leeft, werkMet, klaargezet, toonbaar, verlopen, kies,
+module.exports = { keurBytes, keurVoor, opnameVan, magIets, alle, leeft, werkMet, klaargezet, toonbaar, verlopen, kies,
   PER_VERSIE, PER_LEERLING, MAX_BYTES, TERMIJN, KEUZES, inWoorden, termijnVan };

@@ -1,4 +1,4 @@
-/* School (deelmodule): foto's en pdf's bij een opdracht -- opslaan, tonen en
+/* School (deelmodule): foto's, pdf's en opnames bij een opdracht -- opslaan, tonen en
    wissen. De regels staan in ./bijlage-regels.js.
 
    De bytes staan in de privéopslag van het huis (media.js), versleuteld zodra
@@ -73,7 +73,7 @@ module.exports = (sctx, { opdrachtVan }) => {
   function plaats(req, res) {
     const v = klasLeerling(req, res, true); if (!v) return null;
     const x = opdrachtVan(v.k, req, res); if (!x) return null;
-    if (!x.o.magBijlagen) { res.status(409).json({ error: 'Bij deze opdracht lever je alleen tekst in.' }); return null; }
+    if (!R.magIets(x.o)) { res.status(409).json({ error: 'Bij deze opdracht lever je alleen tekst in.' }); return null; }
     const kan = kanInleveren(x.o, v.l.sleutel, datumIn(datum()));
     if (!kan.mag) { res.status(409).json({ error: kan.waarom }); return null; }
     return { k: v.k, o: x.o, l: v.l };
@@ -84,12 +84,12 @@ module.exports = (sctx, { opdrachtVan }) => {
     const s = opslag();
     if (!s) return dicht(res);
     let d;
-    try { d = decodeer(req.body.dataUrl); } catch (e) { return res.status(400).json({ error: 'Kies een foto of een pdf van hooguit 4 MB.' }); }
+    try { d = decodeer(req.body.dataUrl); } catch (e) { return res.status(400).json({ error: 'Kies een bestand van hooguit 4 MB.' }); }
     const scan = await s.scan(p.l.sleutel, req.body.dataUrl);
     if (scan) return res.status(scan.status).json({ error: scan.error });
     p = plaats(req, res); if (!p) return; // de scan duurde even
     const { k, o, l } = p;
-    const f = R.keurBytes(d.buf, d.mime, o.anoniem);
+    const f = R.keurVoor(o, d.buf, d.mime);
     if (f.error) return res.status(400).json({ error: f.error });
     // dezelfde foto nog een keer is dezelfde bijlage
     const merk = createHash('sha256').update(f.bytes).digest('hex');

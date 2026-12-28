@@ -17,7 +17,7 @@
 const crypto = require('node:crypto');
 const WEG_MS = 2 * 60 * 1000;
 
-module.exports = ({ db, save, bewerkCollectie, nu }) => {
+module.exports = ({ rijen, save, bewerkCollectie, nu }) => {
   const hier = crypto.randomUUID(), lopend = new Set();
   const stap = doe => bewerkCollectie({ kantoorHandtekeningen: 'lijst' }, kast => doe(kast.kantoorHandtekeningen));
   /* Voert iemand haar nu uit: hier zeker, en op een andere server zolang zijn merk vers is. */
@@ -54,7 +54,7 @@ module.exports = ({ db, save, bewerkCollectie, nu }) => {
     if (!a || a.bezet) return { bezet: !!a };
     try {
       const uit = await doe(a);
-      const rij = (db.data.kantoorHandtekeningen || []).find(x => x.id === id);
+      const rij = rijen().find(x => x.id === id);
       // duurde het zo lang dat een andere server haar overnam, dan legt dit verzoek niets meer vast
       if (!rij || (rij.bezig || {}).beurt !== a.bezig.beurt) return { bezet: true };
       rij.klaar = a.bezig.beurt; rij.lijf = {}; delete rij.bezig; save();

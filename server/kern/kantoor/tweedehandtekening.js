@@ -82,7 +82,7 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
     verlooptOverMs: Math.max(0, VERLOOPT_MS - (nu() - a.at))
   };
 
-  const beurt = require('./tweedehandtekening-beurt')({ db, save, bewerkCollectie, nu });
+  const beurt = require('./tweedehandtekening-beurt')({ rijen: bak, save, bewerkCollectie, nu });
   /* Verlopen en afgehandelde aanvragen verdwijnen bij elke aanraking: geen lijstje met
      dode voorstellen waar iemand op een dag op drukt. */
   function opruimen() {

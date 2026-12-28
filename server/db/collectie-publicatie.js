@@ -87,10 +87,15 @@ module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
      en boekingenSamen lezen basis niet. Met de vlag en een combinator wordt de
      basis pas ontleed als de combinator erom vraagt; anders meteen. */
   const lui = basisOngebruikt && typeof combineer === 'function';
-  let basis = lui ? null : JSON.parse(basisJson);
   const liveBestaat = heeft(dataNu, sleutel);
   const live = dataNu[sleutel];
-  const samen = typeof combineer === 'function' ? combineer(lui ? { get basis() {
+  /* De twee vragen waar commitWint mee begint, op de tekst die er al is: veranderde de
+     commit niets, dan blijft live; veranderde live niets, dan is het de commit. */
+  const vast = typeof combineer === 'function' ? null
+    : commitJson === basisJson ? { waarde: liveBestaat ? live : MIST }
+    : liveBestaat && tekst(live) === basisJson ? { waarde: commitWaarde } : null;
+  let basis = lui || vast ? null : JSON.parse(basisJson);
+  const samen = vast ? vast.waarde : typeof combineer === 'function' ? combineer(lui ? { get basis() {
     return basis ??= JSON.parse(basisJson); }, live, commit: commitWaarde } : { basis, live, commit: commitWaarde })
     : commitWint(basis, commitWaarde, live, true, true, liveBestaat);
   /* Een ongewijzigde transactie op een nog afwezige live collectie hoort die

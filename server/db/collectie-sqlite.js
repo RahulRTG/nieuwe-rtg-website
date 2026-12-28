@@ -13,6 +13,8 @@ const { serialiseerVoorOpslag } = require('./mutatietracker');
 /* De lege verversing van een kaartcollectie heeft een exact snelpad; alles
    wat het niet kan bewijzen, loopt het gewone pad hieronder ongewijzigd. */
 const snelpad = require('./collectie-snelpad');
+const { onveranderd } = require('./collectie-snelpad-bewijs');
+const gekeurd = require('./collectie-gekeurd')();
 
 module.exports = ({ db, verbinding, statements, uitStore, naarStore,
   laatsteJson, toegepast, voorcheck, mutaties, bevestigWal }) => function collectieSlotSqlite(sleutel, werk, opties) {
@@ -74,15 +76,13 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       // Typed: een lokale beginstand zonder KV-rij is nog niet duurzaam.
       // De merge neemt hem mee als delta die deze transactie moet vastleggen.
       const dbBasis = JSON.parse(jsonVoor);
-      contract.controleer(k, dbBasis);
+      gekeurd.keur(contract, k, dbBasis, jsonVoor);
       if (contract.getypeerd && Object.hasOwn(db.data, k) && !doorval.has(k)) contract.controleer(k, db.data[k]);
       /* DE LEVENDE WAARDE WORDT EEN KEER GELEZEN, als tekst, en daarna alleen
          nog als losse kopie gebruikt. De samenvoeging en de publicatiebasis
          lazen hier db.data[k] zelf: dat is de trackerproxy, en zowel
-         JSON.stringify als de veld-voor-veld-vergelijking van merge3 vallen
-         op een Proxy in het trage generieke pad. Voor een collectie van
-         380 kB kostte een lege verversing zo ruim 30 ms synchroon op de lus
-         (De Beproeving, 16 december 2026). De tekst is dezelfde die de
+         JSON.stringify als merge3 vallen op een Proxy in het trage generieke
+         pad (30 ms op 380 kB, De Beproeving, 16 december 2026). De tekst is dezelfde die de
          gewone save schrijft (mutatietracker.serialiseerVoorOpslag), dus de
          uitkomst van de samenvoeging en de basis voor de publicatie blijven
          letterlijk gelijk; alleen de weg ernaartoe is korter. De
@@ -97,6 +97,14 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
          uitkomst uit `doorval`, en blijft de rij staan. */
       if (db.data[k] != null && typeof liveJson !== 'string')
         throw Object.assign(new Error('De collectie ' + k + ' is niet als tekst te bewaren.'), { code: 'COLLECTIE_TYPE' });
+      /* Lokaal en in de rij niets veranderd: de samenvoeging geeft deze tekst.
+         Een factuur leest ook alle zaken; dat kostte tot 90 ms op de lus. */
+      if (rij && liveJson === jsonVoor && laatsteJson.get(k) === jsonVoor && !contract.vergelijk &&
+          !contract.isTeller?.(k) && onveranderd(dbBasis)) {
+        waarden[k] = dbBasis;
+        standen.push({ k, gevonden, grafsteen, jsonVoor, publicatieBasisJson: liveJson, versieNa: null });
+        continue;
+      }
       const liveVoor = liveJson == null ? (Array.isArray(dbBasis) ? [] : contract.leeg(k)) : JSON.parse(liveJson);
       /* Staat in de database nog precies wat dit proces het laatst schreef of
          las, dan zijn cachebasis en databasebasis dezelfde tekst. Een tweede
@@ -124,7 +132,8 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
     contract.vergelijk?.uit(waarden, standen);
     for (const s of standen) {
       s.jsonNa = JSON.stringify(waarden[s.k]);
-      s.waardeNa = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
+      gekeurd.onthoud(contract, s.k, s.jsonNa);
+      s.waardeNa = contract.getypeerd && s.jsonNa !== s.publicatieBasisJson ? JSON.parse(s.jsonNa) : waarden[s.k];
       if (s.jsonNa !== s.jsonVoor || contract.vergelijk) {
         bump.run(); s.versieNa = huidig.get().v;
         up.run(s.k, naarStore(s.jsonNa), s.versieNa);

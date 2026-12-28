@@ -22,8 +22,9 @@
    Drie grenzen aan "exact". De eerste geldt een levende waarde waarvan
    keuring of serialisatie zelf iets DOET: een lijst met een tellende toJSON
    op haar prototype, of een Proxy met tellende vallen; de keuring laat beide
-   door. Genomen wordt zo'n waarde hier een keer geserialiseerd en in het
-   gewone pad twee keer. Valt het snelpad door NA haar keuring en
+   door. Genomen wordt zo'n waarde hier een keer geserialiseerd, en sinds
+   28 december 2026 ook in het gewone pad (de publicatie leest een ongewijzigde
+   commit niet meer terug). Valt het snelpad door NA haar keuring en
    serialisatie, ook bij een serialisatie zonder tekst, dan neemt het gewone
    pad oordeel en uitkomst over uit `doorval`: zo'n waarde wordt even vaak en
    in dezelfde volgorde aangeraakt als zonder snelpad, en rij en versie komen

@@ -5,6 +5,7 @@
 const { isProxy } = require('node:util').types;
 const { isDeepStrictEqual: gelijk } = require('node:util');
 const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
+const VERBODEN = new Set(['toJSON', '__proto__', 'constructor', 'prototype']);
 const kaart = x => x && typeof x === 'object' &&
   [Object.prototype, null].includes(Object.getPrototypeOf(x));
 
@@ -57,14 +58,17 @@ module.exports = function collectieContract(invoer, werk, opties) {
       const namen = Reflect.ownKeys(x);
       if (lijst && namen.length !== x.length + 1)
         throw fout('COLLECTIE_TYPE', 'De collectie ' + k + ' bevat lijstgaten of metadata.');
+      // ownKeys geeft eerst de indexen, oplopend: dit bewijst 0 t/m n-1
+      const n = x.length, dicht = lijst && namen[n] === 'length' && (n === 0 || namen[n - 1] === String(n - 1));
       for (const naam of namen) {
         if (lijst && naam === 'length') continue;
         const d = Object.getOwnPropertyDescriptor(x, naam);
         if (typeof naam !== 'string' || !d.enumerable || !Object.hasOwn(d, 'value') ||
-            ['toJSON', '__proto__', 'constructor', 'prototype'].includes(naam) ||
-            (lijst && (!/^(0|[1-9]\d*)$/.test(naam) || Number(naam) >= x.length)))
+            VERBODEN.has(naam) ||
+            (lijst && !dicht && (!/^(0|[1-9]\d*)$/.test(naam) || Number(naam) >= x.length)))
           throw fout('COLLECTIE_TYPE', 'De collectie ' + k + ' bevat niet-opslagbare eigenschappen.');
-        json(d.value);
+        const w = d.value;
+        if (typeof w !== 'string') json(w);
       }
       gezien.delete(x);
     }
@@ -109,7 +113,7 @@ function kopie(x, pad = new Set()) {
     if (Array.isArray(x) && k === 'length') continue;
     const d = Object.getOwnPropertyDescriptor(x, k);
     if (typeof k !== 'string' || !d.enumerable || !Object.hasOwn(d, 'value') ||
-        ['__proto__', 'constructor', 'prototype', 'toJSON'].includes(k) ||
+        VERBODEN.has(k) ||
         (Array.isArray(x) && !/^(0|[1-9]\d*)$/.test(k)))
       throw fout('COLLECTIE_VERGELIJK_CONTRACT', 'Vergelijkingsinvoer bevat een ongeldige eigenschap.');
     uit[k] = kopie(d.value, pad);

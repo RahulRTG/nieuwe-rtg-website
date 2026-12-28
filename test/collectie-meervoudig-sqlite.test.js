@@ -354,3 +354,42 @@ for (const grens of ['BEGIN IMMEDIATE', 'COMMIT', 'ROLLBACK'])
       assert.equal(afwijzing.uitkomst(oud), null);
     } finally { f.kv.exec = exec; try { exec('ROLLBACK'); } catch (_) {} }
   });
+
+/* WAT NIET VERANDERDE, WORDT NIET OPNIEUW SAMENGEVOEGD. Een factuur leest ook alle
+   zaken; die per factuur ontleden, keuren en vergelijken hield de lus tot 90 ms vast.
+   De afkorting mag alleen als zij letterlijk hetzelfde oplevert. */
+test('SQLite: een ongewijzigde collectie gaat ongemoeid mee, en alles wat wel verschilt loopt het volle pad', t => {
+  const f = fixture(); t.after(f.close);
+  f.bewerk(contract, s => { create(s, 'a'); create(s, 'b'); });
+  const live = f.db.data.aanvragen, rij = f.rows()[0];
+  f.bewerk(contract, s => { s.ontvangsten.c = { id: 'c' }; });
+  assert.equal(f.db.data.aanvragen, live, 'dezelfde lijst bleef staan');
+  assert.deepEqual(f.rows()[0], rij, 'geen nieuwe versie'); assert.ok(f.db.data.ontvangsten.c);
+  // de bewerker krijgt een eigen kopie: wat hij aanraakt en teruggooit, raakt live niet
+  assert.throws(() => f.bewerk(contract, s => { s.aanvragen[0].id = 'x'; throw Error('terug'); }), /terug/);
+  assert.equal(f.db.data.aanvragen[0].id, 'a');
+  // lokaal openstaand werk gaat mee, en een andere schrijver ook
+  live.push({ id: 'lokaal' });
+  f.bewerk(contract, s => { assert.deepEqual(s.aanvragen.map(x => x.id), ['a', 'b', 'lokaal']); });
+  const g = fixture(f.kv); g.bewerk(contract, s => { create(s, 'ander'); });
+  f.bewerk(contract, s => { assert.deepEqual(s.aanvragen.map(x => x.id), ['a', 'b', 'lokaal', 'ander']); });
+  assert.equal(f.db.data.aanvragen.length, 4);
+  // en wat er live bijkomt terwijl de bewerker schrijft, gaat bij de publicatie niet verloren
+  f.bewerk(contract, s => { create(s, 'commit'); f.db.data.aanvragen.push({ id: 'intussen' }); });
+  assert.deepEqual(f.db.data.aanvragen.map(x => x.id).sort(), ['a', 'ander', 'b', 'commit', 'intussen', 'lokaal']);
+});
+
+test('SQLite: een rij die de keuring niet haalt wordt geweigerd, ook na een goede tekst en ook twee keer', t => {
+  const f = fixture(); t.after(f.close); f.bewerk(contract, s => { create(s); });
+  const goed = f.rows();
+  for (const val of ['[{"id":1e999}]', '[{"id":"k","constructor":1}]', '{"id":"k"}']) {
+    f.kv.prepare("UPDATE kv SET val=? WHERE key='aanvragen'").run(val); f.laatsteJson.set('aanvragen', val);
+    for (let i = 0; i < 2; i++) assert.throws(() => f.bewerk(contract, () => assert.fail('de bewerker mag niet draaien')), e => e.code === 'COLLECTIE_TYPE', val);
+  }
+  f.kv.prepare("UPDATE kv SET val=? WHERE key='aanvragen'").run(goed[0].val); f.laatsteJson.set('aanvragen', goed[0].val);
+  // dezelfde tekst onder een ander type is een andere vraag
+  assert.throws(() => f.bewerk({ aanvragen: 'kaart' }, () => 1), e => e.code === 'COLLECTIE_TYPE');
+  // en een levende waarde die niet te bewaren is, zakt ook als haar tekst gelijk is aan de rij
+  f.db.data.aanvragen[0].weg = undefined;
+  assert.throws(() => f.bewerk(contract, () => 1), e => e.code === 'COLLECTIE_TYPE');
+});

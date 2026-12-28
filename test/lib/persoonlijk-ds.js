@@ -10,7 +10,7 @@ async function openActie(page,naam){
  await edgeActies(page);
  await page.locator('#dsEdgeBlad').getByRole('button',{name:naam,exact:true}).click();
 }
-async function weergaven(page,naam){
+async function weergaven(page,naam,dsOpties){
  for(const width of [390,820,1440]){
   await page.setViewportSize({width,height:900});const kleuren=new Set();
   for(const mode of ['licht','donker','bordeaux']){
@@ -27,6 +27,6 @@ async function weergaven(page,naam){
  await page.evaluate(()=>document.documentElement.dir='rtl');await geenOverloop(page);
  await page.evaluate(()=>document.documentElement.dir='ltr');
  assert.equal(await page.locator('.ds-edge__balk').count(),1);
- await alleenDs(page);
+ await alleenDs(page,dsOpties);
 }
 module.exports={openActie,weergaven};

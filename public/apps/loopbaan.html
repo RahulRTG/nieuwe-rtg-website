@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html lang="nl" data-ds="1" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,76 +7,15 @@
 <title>Mijn loopbaan</title>
 <link rel="icon" href="/icons/partners.svg">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 1rem) 1.1rem .7rem;border-bottom:1px solid var(--line);}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.5rem;margin-top:.15rem;}
-  main{padding:1.1rem;max-width:680px;margin:0 auto;}
-  section{margin-bottom:2.2rem;}
-  section > h2{font-size:1.12rem;margin-bottom:.2rem;}
-  .uitleg{font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:.9rem;}
-  .kaart{border:1px solid var(--line);padding:.95rem 1.05rem;margin-bottom:.7rem;background:var(--card);}
-  .kaart h3{font-size:1.05rem;}
-  .kaart.weg{border-style:dashed;}
-  .meta{font-size:.78rem;color:var(--muted);margin-top:.2rem;line-height:1.55;}
-  .dag{font-variant-numeric:tabular-nums;}
-  .stand{display:inline-block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .5rem;border:1px solid var(--line);color:var(--muted);margin-left:.4rem;}
-  /* BORDEAUX IS EEN ACCENT EN NOOIT EEN TEKSTKLEUR (CLAUDE.md). Op dit scherm is
-     `--burgundy` #C23A5E, en die haalt op deze kaartgrond 2,69:1 -- ver onder de
-     4,5 die lopende tekst vraagt. De RAND blijft bordeaux: daar IS het een
-     accent, en zo houdt een ingetrokken regel zijn signaal zonder onleesbaar te
-     worden. Zelfde reparatie als op /apps/vertegenwoordiging.html. */
-  .stand.weg{border-color:var(--burgundy);color:var(--txt);}
-  .stand.bev{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  ul.lijst{list-style:none;margin:.6rem 0 0;}
-  ul.lijst li{padding:.42rem 0;border-top:1px solid var(--line);font-size:.87rem;line-height:1.5;}
-  ul.lijst li b{font-weight:600;}
-  ul.lijst li .sub{display:block;font-size:.76rem;color:var(--soft);margin-top:.1rem;}
-  .nee li{border-top-color:color-mix(in srgb,var(--burgundy) 35%,transparent);}
-  .nee li b{color:var(--txt);}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;align-items:center;}
-  .knop{background:var(--gold);color:#000;border:none;font:inherit;font-weight:600;font-size:.84rem;padding:.55rem 1.1rem;cursor:pointer;min-height:2.5rem;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:400;}
-  .knop.weg{background:transparent;color:var(--txt);border:1px solid var(--burgundy);font-weight:500;}
-  .veld{background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.87rem;padding:.5rem .6rem;min-height:2.5rem;width:100%;}
-  .veld+.veld{margin-top:.5rem;}
-  .leeg{color:var(--soft);font-size:.9rem;padding:1.4rem .2rem;line-height:1.6;}
-  .let{border-left:2px solid var(--gold);padding:.5rem 0 .5rem .8rem;margin-top:.8rem;font-size:.82rem;color:var(--muted);line-height:1.6;}
-  .bev{font-size:.8rem;padding:.5rem 0;border-top:1px solid var(--line);line-height:1.55;}
-  .bev .wie{font-weight:600;}
-  .bev .zegt{display:block;color:var(--soft);font-size:.75rem;margin-top:.15rem;}
-  .voorraad{display:flex;justify-content:space-between;gap:1rem;padding:.5rem 0;border-top:1px solid var(--line);font-size:.85rem;}
-  .voorraad .op{color:var(--soft);font-size:.76rem;display:block;margin-top:.1rem;}
-  .voorraad .n{color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:var(--card2);border:1px solid var(--line);padding:.6rem 1rem;font-size:.85rem;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none;}
-  dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);max-width:34rem;width:92vw;padding:1.2rem;}
-  dialog::backdrop{background:rgba(0,0,0,.6);}
-  code.code{display:block;background:var(--card2);border:1px solid var(--line);padding:.6rem;margin-top:.6rem;font-size:.82rem;word-break:break-all;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
-  <p class="ey">RTG Carrière</p>
-  <h1>Mijn loopbaan</h1>
-</header>
-<main>
+<body class="ds-scherm ds-persoonlijk ds-loopbaan" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#inhoud">Naar de inhoud</a>
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/app.html" aria-label="Naar RTG OS">←</a><a class="ds-kop__merk" href="/apps/home.html" aria-label="RTG Home">RTG</a></header>
+<main id="inhoud"><div class="ds-persoonlijk__kop"><p class="ds-label">RTG Carrière</p><h1>Mijn loopbaan</h1></div>
   <p class="uitleg">Wat er gebeurde, wanneer, en wie dat heeft bevestigd. Er staat hier geen cijfer,
     geen niveau en geen vergelijking met iemand anders - wel per regel wie ervoor instaat, en wat die
     bevestiging <b>wel</b> en <b>niet</b> zegt. Een regel kunt u apart delen met een code die verloopt,
@@ -94,11 +33,11 @@
     <p class="uitleg">U schrijft het zelf op, en dat is precies wat er dan staat: <b>door u opgegeven</b>.
       Meer wordt het pas als een ander het bevestigt.</p>
     <div class="kaart">
-      <input class="veld" id="wat" maxlength="300" placeholder="Wat gebeurde er? Bijvoorbeeld: Nederlands kampioen junior">
-      <select class="veld" id="kapitaal" aria-label="Waar hoort dit bij"></select>
-      <input class="veld" id="op" type="date" aria-label="Wanneer gebeurde het">
-      <input class="veld" id="toelichting" maxlength="600" placeholder="Toelichting (mag leeg blijven)">
-      <div class="rij"><button class="knop" id="zet" type="button">Aan mijn loopbaan toevoegen</button></div>
+      <input class="ds-invoer veld" id="wat" aria-label="Wat gebeurde er?" maxlength="300" placeholder="Wat gebeurde er? Bijvoorbeeld: Nederlands kampioen junior">
+      <select class="ds-invoer veld" id="kapitaal" aria-label="Waar hoort dit bij"></select>
+      <input class="ds-invoer veld" id="op" type="date" aria-label="Wanneer gebeurde het">
+      <input class="ds-invoer veld" id="toelichting" aria-label="Toelichting" maxlength="600" placeholder="Toelichting (mag leeg blijven)">
+      <div class="rij"><button class="knop" id="zet" data-ds-actie="Loopbaanregel toevoegen" type="button">Aan mijn loopbaan toevoegen</button></div>
       <div class="let" id="nooit"></div>
     </div>
   </section>
@@ -123,7 +62,7 @@
       verdergaat. Met elke bevestiging, elke intrekking en de reden erbij. Het bestand is <b>niet
       ondertekend</b>: buiten RTG bewijst het uit zichzelf niets, en dat staat er ook in. Wie een regel wil
       nakijken, krijgt van u een deelcode voor die ene regel.</p>
-    <p class="rij"><button class="knop" id="meeneem" type="button">Mijn loopbaan downloaden</button></p>
+    <p class="rij"><button class="knop" id="meeneem" data-ds-actie="Mijn loopbaan downloaden" type="button">Mijn loopbaan downloaden</button></p>
   </section>
   <section>
     <h2>Wat ik heb gedeeld</h2>
@@ -140,11 +79,11 @@
   </section>
 </main>
 
-<dialog id="deeldlg">
-  <h3>Deze regel delen</h3>
+<dialog id="deeldlg" aria-labelledby="deelkop">
+  <h3 id="deelkop">Deze regel delen</h3>
   <p class="uitleg" id="deelwat"></p>
-  <input class="veld" id="deelvoor" maxlength="120" placeholder="Voor wie is deze code? (voor uzelf, om hem terug te vinden)">
-  <input class="veld" id="deeldagen" type="number" min="1" max="365" value="30" aria-label="Hoeveel dagen geldig">
+  <input class="ds-invoer veld" id="deelvoor" aria-label="Voor wie is deze code?" maxlength="120" placeholder="Voor wie is deze code? (voor uzelf, om hem terug te vinden)">
+  <input class="ds-invoer veld" id="deeldagen" type="number" min="1" max="365" value="30" aria-label="Hoeveel dagen geldig">
   <div class="rij">
     <button class="knop" id="deelja" type="button">Code maken</button>
     <button class="knop stil" id="deelnee" type="button">Laat maar</button>
@@ -152,12 +91,12 @@
   <div id="deelklaar"></div>
 </dialog>
 
-<div class="melding" id="melding" role="status" aria-live="polite"></div>
+<div class="ds-melding" id="melding" role="status" aria-live="polite"></div>
 <script>
 const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_member_token'); }catch(e){}
-function meld(t){ const m=$('#melding'); m.textContent=t; m.style.opacity='1'; clearTimeout(m._t); m._t=setTimeout(()=>m.style.opacity='0',4200); }
+function meld(t){ const m=$('#melding'); m.textContent=t; m.classList.add('aan'); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove('aan'),4200); }
 const api=(pad,body)=>fetch('/api/carriere/ledger'+pad,{method:'POST',
   headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},
   body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));
@@ -268,12 +207,14 @@ document.addEventListener('click', async ev=>{
 });
 
 $('#zet').addEventListener('click', async ()=>{
+  const knop=$('#zet'); if(knop.disabled)return; knop.disabled=true;
   try{
     await api('/zet',{ kapitaal:$('#kapitaal').value, wat:$('#wat').value,
       op:$('#op').value, toelichting:$('#toelichting').value });
     $('#wat').value=''; $('#toelichting').value='';
     meld('Toegevoegd, als door u opgegeven.'); await laad();
   }catch(e){ meld(e.message); }
+  finally{knop.disabled=false;}
 });
 $('#deelnee').addEventListener('click',()=>$('#deeldlg').close());
 $('#deelja').addEventListener('click', async ()=>{

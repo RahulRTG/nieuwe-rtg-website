@@ -33,6 +33,7 @@ const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 test('Mijn loopbaan en het deelbewijs: van een leeg ledger naar een regel die een vreemde kan nakijken',
   { skip: geenBrowser(pw) }, async () => {
@@ -49,9 +50,9 @@ test('Mijn loopbaan en het deelbewijs: van een leeg ledger naar een regel die ee
       assert.ok(lid.token, 'het lid is aangemeld');
 
       browser = await pw.chromium.launch(browserOpties());
-      const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
       await ctx.addInitScript((token) => {
-        try { localStorage.setItem('rtg_member_token', token); } catch (e) {}
+        try { localStorage.setItem('rtg_member_token', token); localStorage.setItem('rtg_lang','nl'); localStorage.setItem('rtg_cookieinfo_v1','1'); } catch (e) {}
       }, lid.token);
       const page = await ctx.newPage();
       letOpFouten(page);
@@ -78,9 +79,10 @@ test('Mijn loopbaan en het deelbewijs: van een leeg ledger naar een regel die ee
 
       /* 3. Een feit erbij, langs de server, en een bevestiging van het kantoor --
          zo staat er iets op het scherm dat NIET van het lid zelf komt. */
-      const zet = await post('/api/carriere/ledger/zet',
-        { kapitaal: 'vermogen', wat: 'Nederlands kampioen junior', op: '2025-06-14' }, lid.token);
-      assert.equal(zet.status, 200, JSON.stringify(zet.body).slice(0, 160));
+      await page.fill('#wat','Nederlands kampioen junior');
+      await page.selectOption('#kapitaal','vermogen');await page.fill('#op','2025-06-14');
+      await openActie(page,'Loopbaanregel toevoegen');
+      await page.locator('#reeks').getByText('Nederlands kampioen junior',{exact:true}).waitFor();
       const tweede = await post('/api/carriere/ledger/zet',
         { kapitaal: 'netwerk', wat: 'Iets dat een vreemde niet hoeft te zien', op: '2021-01-01' }, lid.token);
       assert.equal(tweede.status, 200);
@@ -95,19 +97,22 @@ test('Mijn loopbaan en het deelbewijs: van een leeg ledger naar een regel die ee
       /* 4. Delen: de code gaat EEN keer over het scherm. */
       const feitId = (await post('/api/carriere/ledger/mijn', {}, lid.token)).body.feiten
         .find(f => f.wat.startsWith('Nederlands')).id;
-      const deel = await post('/api/carriere/ledger/deel', { id: feitId, dagen: 30, voor: 'Bond X' }, lid.token);
-      assert.equal(deel.status, 200);
-      assert.ok(deel.body.code, 'er komt een code terug');
+      await page.locator('[data-deel="'+feitId+'"]').click();
+      await page.fill('#deelvoor','Bond X');await page.click('#deelja');
+      await page.locator('#deelklaar code').waitFor();
+      const deelcode=await page.locator('#deelklaar code').textContent();
+      assert.match(deelcode,/^RTGCL\./);
+      await page.click('#deelnee');
 
       /* 4b. Meenemen: de knop levert het HELE eigen ledger als bestand, met het
          voorbehoud erin -- en "Waar ik werk" zegt eerlijk dat er nog niets staat. */
       await page.waitForFunction(() => !/Bezig met laden/.test(document.querySelector('#werk').textContent));
       assert.match(await page.textContent('#werk'), /nog geen dienstverband/i,
         'zonder dienstverband zegt het scherm dat, en blijft het niet leeg');
-      const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#meeneem')]);
+      const [dl] = await Promise.all([page.waitForEvent('download'), openActie(page,'Mijn loopbaan downloaden')]);
       assert.match(dl.suggestedFilename(), /^mijn-loopbaan-\d{4}-\d{2}-\d{2}\.json$/);
       /* saveAs en niet path(): in CI draait de browser op afstand, en dan bestaat path() niet. */
-      const kopie = path.join(os.tmpdir(), 'rtg-loopbaan-' + Date.now() + '.json');
+      const kopie = path.join(TMP, 'loopbaan-download.json');
       await dl.saveAs(kopie);
       const bestand = JSON.parse(fs.readFileSync(kopie, 'utf8'));
       assert.equal(bestand.vorm, 'rtg-loopbaan-afschrift/1');
@@ -120,10 +125,20 @@ test('Mijn loopbaan en het deelbewijs: van een leeg ledger naar een regel die ee
       /* 5. En nu de andere kant: een browser ZONDER token, zoals een bond hem
          opent. Een eigen context, want een gedeelde zou de sessie van het lid
          meenemen en dan bewijst dit scherm niets. */
-      const gastCtx = await browser.newContext({ viewport: { width: 420, height: 900 } });
+      await page.locator('#melding.aan').waitFor({state:'hidden'});
+      await weergaven(page,'loopbaan-overzicht');
+      await page.fill('#wat','Invoer bij storing');
+      await page.route('**/api/carriere/ledger/zet',r=>r.fulfill({status:503,json:{error:'Opslaan is tijdelijk niet beschikbaar.'}}));
+      await openActie(page,'Loopbaanregel toevoegen');
+      await page.locator('#melding').getByText('Opslaan is tijdelijk niet beschikbaar.',{exact:true}).waitFor();
+      assert.equal(await page.inputValue('#wat'),'Invoer bij storing');
+      assert.equal(await page.locator('#zet').isEnabled(),true);
+
+      const gastCtx = await browser.newContext({ viewport: { width: 390, height: 900 }, reducedMotion: 'reduce', serviceWorkers: 'block' });
+      await gastCtx.addInitScript(()=>{localStorage.setItem('rtg_lang','nl');localStorage.setItem('rtg_cookieinfo_v1','1');});
       const gast = await gastCtx.newPage();
       letOpFouten(gast);
-      await gast.goto(base + '/apps/loopbaanbewijs.html#code=' + encodeURIComponent(deel.body.code),
+      await gast.goto(base + '/apps/loopbaanbewijs.html#code=' + encodeURIComponent(deelcode),
         { waitUntil: 'domcontentloaded' });
       await gast.waitForSelector('#uit .kaart');
       const bewijs = await gast.textContent('#uit');
@@ -137,6 +152,19 @@ test('Mijn loopbaan en het deelbewijs: van een leeg ledger naar een regel die ee
         'zonder bevestiging hoort er te staan dat het van de mens zelf komt');
       assert.equal(/inloggen|log in/i.test(bewijs), false,
         'dit scherm bestaat juist voor iemand zonder RTG-account');
+      await weergaven(gast,'loopbaan-gedeeld',{randenZonderPaneel:true});
+      await gast.goto(base+'/apps/loopbaanbewijs.html');
+      await gast.fill('#code','ongeldige-code');await openActie(gast,'Gedeelde regel bekijken');
+      await gast.locator('#uit').getByText(/Vraag degene/).waitFor();
+      await gast.fill('#code',deelcode);await openActie(gast,'Gedeelde regel bekijken');
+      await gast.locator('#uit .feit').getByText('Nederlands kampioen junior',{exact:true}).waitFor();
+      const delen=(await post('/api/carriere/ledger/delen',{},lid.token)).body.delen;
+      const gestopt=await post('/api/carriere/ledger/stopdelen',{id:delen.find(x=>x.voor==='Bond X').id},lid.token);
+      assert.equal(gestopt.status,200);
+      await gast.goto(base+'/apps/loopbaanbewijs.html#code='+encodeURIComponent(deelcode));
+      await gast.reload({waitUntil:'domcontentloaded'});
+      await gast.locator('#uit').getByText(/Vraag degene/).waitFor();
+      assert.equal(await gast.locator('#uit .feit').count(),0,'gestopte deelcode toont geen feit');
     } finally {
       if (browser) await browser.close().catch(() => {});
       await stop(child);

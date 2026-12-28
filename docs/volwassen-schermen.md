@@ -653,10 +653,37 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-113 productpagina's voldoen aan de volledige migratiecontrole; 217 nog niet.
+115 productpagina's voldoen aan de volledige migratiecontrole; 215 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
 laadketen en geen onbewezen stijlbronnen. Deze telling is geen bewijs dat alle
 gebruiksstromen of alle voorbeeldontwerpen al volledig zijn uitgewerkt.
 De repositorycontrole slaagt.
+
+
+### Loopbaan: eigen overzicht en gedeelde regel
+
+Beide loopbaanschermen gebruiken de centrale DS-root, dezelfde typografie en
+dunne lijnen in drie modi. Edge biedt toevoegen en downloaden op het eigen
+scherm, en bekijken bij een nog in te voeren deelcode. De bestaande controllers
+blijven eigenaar van de acties. Een lopend toevoegverzoek blokkeert de knop;
+een serverfout bewaart de invoer en geeft geen succesmelding.
+
+De openbare ontvanger ziet uitsluitend de gedeelde regel, met herkomst en
+voorbehouden. Er wordt geen ledenpaneel toegevoegd: de bestaande Randen-owner
+maakt zonder zo'n paneel ook geen lege instellingenknop. De browserproef
+controleert die grens expliciet, naast de strikte controle op het ledenoverzicht.
+
+De gerichte browserketen controleert toevoegen via Edge, delen vanuit het
+bestaande dialoogvenster, downloaden van het eigen ledger, een opslagfout,
+handmatig bekijken via Edge en opnieuw openen na intrekking van de deelcode.
+De 33 bestaande domeinproeven bewaken de onderliggende ledger- en deelregels.
+Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve
+DS-laadketen worden gecontroleerd. Mobiel en desktop zijn visueel bekeken.
+Dit is geen productie- of onafhankelijke kwalificatie; de volledige migratie
+blijft open.
+
+De 34 gerichte tests slagen zonder overslagen. De ontwerpsysteemcontrole
+slaagt met 115 gemigreerde productpagina's.
+De repositorycontrole slaagt. Verlopen APPWERKT-bewijzen blijven open.

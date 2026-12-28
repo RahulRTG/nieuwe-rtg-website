@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T23:06:53.707Z",
-  "commit": "db75f97e6",
+  "op": "2026-12-28T23:22:49.604Z",
+  "commit": "eb0ff9bc4",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5292,6 +5292,7 @@
     "server/school/bellen.js",
     "server/school/bewijs.js",
     "server/school/bijdrage.js",
+    "server/school/bijlage-opname.js",
     "server/school/bijlage-regels.js",
     "server/school/bijlage-termijn.js",
     "server/school/bijles.js",
@@ -19691,19 +19692,19 @@
   {
    "route": "POST /api/foundation/school/opdracht/inzending",
    "bestand": "server/school/opdracht.js",
-   "regel": 107,
+   "regel": 111,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/lijst",
    "bestand": "server/school/opdracht.js",
-   "regel": 96,
+   "regel": 100,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/maak",
    "bestand": "server/school/opdracht.js",
-   "regel": 68,
+   "regel": 69,
    "samengesteld": false
   },
   {
@@ -19733,19 +19734,19 @@
   {
    "route": "POST /api/foundation/school/opdracht/rubric-concept",
    "bestand": "server/school/opdracht.js",
-   "regel": 59,
+   "regel": 60,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/sluit",
    "bestand": "server/school/opdracht.js",
-   "regel": 134,
+   "regel": 138,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/uitstel",
    "bestand": "server/school/opdracht.js",
-   "regel": 121,
+   "regel": 125,
    "samengesteld": false
   },
   {

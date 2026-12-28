@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T23:06:45.673Z",
-  "commit": "db75f97e6",
+  "op": "2026-12-28T23:22:40.080Z",
+  "commit": "eb0ff9bc4",
   "boomVuil": false,
-  "boomAnders": 19,
+  "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
   "node": "v22.24.0"
  },
@@ -2832,19 +2832,19 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/inzending",
-   "bestand": "server/school/opdracht.js:107",
+   "bestand": "server/school/opdracht.js:111",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/lijst",
-   "bestand": "server/school/opdracht.js:96",
+   "bestand": "server/school/opdracht.js:100",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/maak",
-   "bestand": "server/school/opdracht.js:68",
+   "bestand": "server/school/opdracht.js:69",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -2874,19 +2874,19 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/rubric-concept",
-   "bestand": "server/school/opdracht.js:59",
+   "bestand": "server/school/opdracht.js:60",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/sluit",
-   "bestand": "server/school/opdracht.js:134",
+   "bestand": "server/school/opdracht.js:138",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/uitstel",
-   "bestand": "server/school/opdracht.js:121",
+   "bestand": "server/school/opdracht.js:125",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

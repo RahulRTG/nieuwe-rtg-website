@@ -1,7 +1,8 @@
 'use strict';
 // De betaallink is een extra sleutel bij een account (eigenaarsbesluit 19 oktober 2026).
 module.exports = ({ app, db, kern }, deel, betalen, stuur) => {
-  const { auth } = kern, { handleVan } = require('../kern/gast/naad')(), { werkStaat } = require('../db/blijvend');
+  const { auth } = kern, { handleVan } = require('../kern/gast/naad')();
+  const { werkStaat } = require('../db/blijvend');
   const weg = { status:404, error:'Deze link is verlopen, ingetrokken of niet geldig.' };
   async function actueel() {
     if (typeof db.verversVerzoekCollectie === 'function') {

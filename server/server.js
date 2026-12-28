@@ -3,11 +3,9 @@
    De kern werkt zonder model. Vrije taal kan lokaal via LOCAL_AI_URL; externe
    aanbieders zijn optionele, expliciete uitwijk. */
 
-/* Fail vóór ieder ander onderdeel wanneer de ingebouwde SQLite-runtime mist;
-   config/node-versie.js bezit de versiegrens en de uitleg. */
+/* Eerst: zonder de ingebouwde SQLite-runtime start er niets (config/node-versie.js). */
 require('./config/node-versie').eisOndersteundeNode();
-// en vóór iedere andere module: een naam uit een verzoek vindt alleen wat er echt staat
-require('./lib/voorouderslot').sluit();
+require('./lib/voorouderslot').sluit(); // vóór iedere module
 
 const { idVanKey } = require('./lib/lidsleutel');
 
@@ -347,9 +345,8 @@ const { logInlog, securityLogKeten } =
    schrijven dus in hetzelfde journaal en zien elkaars regels. Wat NIET mag is
    twee verschillende opslagplekken, en die zijn er niet.
 
-   Deze instantie LEEST: het kantoor het hele spoor, een lid zijn eigen regels. En
-   zij schrijft de regels met een naam (`leg`, Mijn RTG), die dragen geen afdruk. Zij
-   krijgt dus geen sleutel voor de afdruk. */
+   Deze instantie leest, en schrijft alleen regels met een naam (`leg`). Die dragen
+   geen afdruk; zij krijgt dus geen sleutel. */
 const handelingsspoor = require('./lib/handelingsspoor')({ db, save });
 
 /* DE ANKERDIENST: het ene getal dat naar buiten moet. Waarom, en waarom hij zelf

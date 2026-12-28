@@ -33,6 +33,7 @@
    route (kern/pay/). Twee plekken die geld bewegen is er een te veel. */
 'use strict';
 const { eigenVeld } = require('../util');
+const { naarCenten } = require('../geld/eenheid');
 
 const CLAIM_MS = 60000;        // zo lang wacht een andere tik op een lopende betaling
 const BETAAL_MS = 15 * 60000;  // en zo lang houdt wie betaalt zijn plek minstens
@@ -47,7 +48,7 @@ module.exports = (ctx) => {
     pasTransactie, pasEditieIn } = ctx;
 
   const later = (moment, ms) => new Date(Date.parse(moment) + ms).toISOString();
-  const centenVan = v => Math.round(Number(v.prijs) * 100);
+  const centenVan = v => naarCenten(v.prijs);
   const afdruk = code => crypto.createHash('sha256')
     .update('festival-verkoop|' + String(code || '').trim().toUpperCase()).digest('hex');
 

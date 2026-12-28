@@ -140,7 +140,8 @@ app.post('/api/auth/reset', async (req, res) => {
   if (pw.length < 6) return res.status(400).json({ error: 'Wachtwoord moet minstens 6 tekens zijn.' });
   // tweede stap: de code van de telefoon moet kloppen, en een foute telt (./herstelcode.js)
   const nee = await weigerCode(u.id, req.body.code);
-  if (nee) return res.status(nee.status).json({ error: nee.error });
+  if (nee && nee.status === 400) return res.status(400).json({ error: nee.error });
+  if (nee) return res.status(403).json({ error: nee.error });
   /* De accountslaag vergelijkt en wist de reset-hash in dezelfde SQL-update
      als het nieuwe wachtwoord. Twee gelijktijdige geldige verzoeken kunnen dus
      niet allebei winnen. Pas na die commit ruimen we de tweede stap op. */

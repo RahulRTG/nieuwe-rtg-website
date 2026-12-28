@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T19:31:00.972Z",
-  "commit": "a48732494",
+  "op": "2026-12-28T19:57:19.217Z",
+  "commit": "d034881df",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -304,6 +304,7 @@
     "server/db/bundelbereik.js",
     "server/db/collectie-afwijzing.js",
     "server/db/collectie-bewerken.js",
+    "server/db/collectie-commitwint.js",
     "server/db/collectie-contract.js",
     "server/db/collectie-gekeurd.js",
     "server/db/collectie-postgres.js",
@@ -5618,7 +5619,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5971,12 +5971,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
-    },
-    {
-     "pad": "server/data/outbox"
     },
     {
      "pad": "server/db"

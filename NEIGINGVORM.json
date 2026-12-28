@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T19:31:15.168Z",
-    "commit": "a48732494",
+    "op": "2026-12-28T19:57:33.900Z",
+    "commit": "d034881df",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -22,7 +22,6 @@
         ".ontwerp/foundationos/canvas.json",
         ".release/afbouw-afloop.json",
         ".release/afbouw-slot/eigenaar.json",
-        ".release/beproeving-ci-paar.json",
         ".release/pr-voorbereiding/bron-rapport.json",
         ".release/pr-voorbereiding/rapport.json",
         ".release/unit-test-fouten.json",
@@ -3942,6 +3941,7 @@
         "server/db/bundelbereik.js",
         "server/db/collectie-afwijzing.js",
         "server/db/collectie-bewerken.js",
+        "server/db/collectie-commitwint.js",
         "server/db/collectie-contract.js",
         "server/db/collectie-gekeurd.js",
         "server/db/collectie-postgres.js",
@@ -13690,6 +13690,9 @@
           "pad": ".release/pr-voorbereiding/47a4ab89-a870-425e-8b11-17817cc4727d"
         },
         {
+          "pad": ".release/pr-voorbereiding/57623a3e-7fc6-452b-bf42-579a0347ecf9"
+        },
+        {
           "pad": "artifacts"
         },
         {
@@ -13766,12 +13769,6 @@
         },
         {
           "pad": "motor/src"
-        },
-        {
-          "pad": "motor/target"
-        },
-        {
-          "pad": "motor/target/release"
         },
         {
           "pad": "motor/tests"

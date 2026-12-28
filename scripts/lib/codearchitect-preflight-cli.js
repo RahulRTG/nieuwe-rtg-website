@@ -55,4 +55,19 @@ function preflight(args, { json = false, buildEnvelope = P.buildEnvelope, log = 
   return envelope.validation.valid && envelope.validation.expectedStatus === 'VALID' ? 0 : 2;
 }
 
+preflight.verifyCandidate = function ({ root = require('node:path').join(__dirname, '../..'),
+  base = process.env.RTG_CURE_BASIS, log = console.log } = {}) {
+  const Candidate = require('./proof-envelope-candidate');
+  const cp = require('node:child_process');
+  try {
+    const head = cp.execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim();
+    const result = Candidate.validateCandidate(root, Candidate.basis(root, base), head);
+    log(JSON.stringify(result, null, 2));
+    return result.valid ? 0 : 2;
+  } catch (error) {
+    log(JSON.stringify({ valid: false, error: error.message }));
+    return 2;
+  }
+};
+
 module.exports = preflight;

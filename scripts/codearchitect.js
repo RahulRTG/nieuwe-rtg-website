@@ -39,6 +39,7 @@ function drukRegels(regels) {
 }
 
 function main() {
+  if (opdracht === 'verify-candidate') return preflight.verifyCandidate();
   if (opdracht === 'preflight') return preflight(onderwerp, { json });
   if (opdracht === 'map') {
     const k = A.kaart(lezer);

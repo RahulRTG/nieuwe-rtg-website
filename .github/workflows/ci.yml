@@ -164,6 +164,8 @@ jobs:
         run: node scripts/evidence-control.js bind-source
       - run: npm ci
       - name: Dezelfde kandidaatvoorbereiding als lokaal
+        env:
+          RTG_CURE_BASIS: ${{ github.event.pull_request.base.sha || github.event.before || '' }}
         run: npm run pr:ready:voorbereiding
       - name: Voorbereidingsrapport en alle bevindingen bewaren
         if: always()

@@ -91,9 +91,11 @@ garantie. De bestaande deltapoort/ratels/CI bewaken hun gemeten eigenschappen.
 De Proof Envelope en `codearchitect preflight` vereisen nu drie afzonderlijke,
 brongebonden beoordelingen. Zonder invoer of bij ontbrekende beoordeling,
 verouderde basis, afwijkende taak/scope of verkeerde Git-blob volgt geen groene
-voorcontrole. De volledige kandidaat-CI verplicht nog niet voor iedere opdracht
-een aangeleverde Envelope: die integratie en onafhankelijk beleidsbeheer blijven
-open. Een geslaagde schemacontrole bewijst geen semantische juistheid.
+voorcontrole. De bestaande kandidaatvoorbereiding vereist daarnaast een gecommitteerde
+kandidaat-Envelope met alle gewijzigde paden en drie eindbeoordelingen per taak.
+Dezelfde stap draait in GitHub CI. Onafhankelijke beleidsgoedkeuring en de
+inhoudelijke kwalificatie blijven afzonderlijke voorwaarden. Een geslaagde
+schemacontrole bewijst geen semantische juistheid.
 CURE krijgt geen bevoegdheid om eigen normen, beoordeling of releasepoorten
 te versoepelen. AI schrijft niet zijn eigen onafhankelijke examen.
 
@@ -130,7 +132,60 @@ Een gewijzigde HEAD vereist een nieuwe inspectie. De bestaande voorwaarde van
 een schone werkboom blijft gelden. Inhoudelijke waarheid van de beoordeling,
 uitgevoerde reductie en gedragsbehoud vragen nog steeds hun bestaande tests,
 bewijsmachine en onafhankelijke review. Deze controle verleent geen uitvoer-,
-merge- of productierechten en sluit omzeiling buiten de CLI nog niet af.
+merge- of productierechten en verleent ook bij een groene kandidaatcontrole geen onafhankelijke goedkeuring.
+
+### Verplichte kandidaatinspectie in de bestaande CI
+
+`scripts/codearchitect.js verify-candidate` is de eerste verplichte stap van
+`pr:ready:voorbereiding`. De bestaande `Bewijs-preflight` voert precies die
+voorbereiding uit. De uitvoer is onderdeel van hetzelfde voorbereidingsrapport
+en dezelfde loghashcontrole; er is geen extra bewijsmachine of debt-database.
+
+De invoer `.github/proof-envelope.json` is één kandidaatgebonden inspectie-artifact
+met formaat `rtg-proof-envelope-candidate-v1`. Het bevat de volledige
+`baseCommit`, `changes` en `tasks`. Elke change draagt het exacte Git-pad en
+`before`/`after`: `null` bij afwezigheid of de Git-boomvelden `mode`, `type`, `sha`.
+De lijst is gesorteerd op pad en omvat ook tests, instructies, documenten en
+afgeleide registers. Alleen het inspectie-artifact zelf valt buiten de
+inhoudsbinding om een zelfrefererende hash te vermijden. Verwijderingen,
+hernoemingen, moduswijzigingen en extra bestanden blijven zichtbaar.
+
+Een taak bevat de bestaande brongebonden reviewvelden plus `results` met
+`debtReduction`, `consolidation` en `retirement`. Elk resultaat bevat `outcome`
+(`improved`, `unchanged`, `deferred`), `summary`, `remaining`, `verification` en
+`sources` met actuele `{path, blob}`-verwijzingen. Dit zijn controleerbare
+reviewclaims en verwijzingen, geen automatisch goedgekeurde testuitslagen.
+De bronbinding vóór de wijziging blijft bij de basiscommit; resultaatbronnen
+moeten bij de kandidaat passen. Alle gewijzigde paden moeten door minimaal één
+taak worden afgedekt, zonder onbekende scopepaden of dubbele taakidentiteiten.
+
+De basis komt in PR-CI uit het GitHub-event, op hoofdliniepussen uit `before`,
+niet uit het ingediende rapport. Lokaal wordt de opgehaalde `origin/main`
+gebruikt; een achterlopende tak moet eerst opnieuw worden gekwalificeerd.
+Een herhaling op de hoofdlijn gebruikt de eerste ouder van HEAD, zodat de laatste
+integratie opnieuw wordt gecontroleerd. Zonder bruikbare basis stopt de poort.
+De poort leest uitsluitend gecommitteerde Git-objecten. Een los lokaal bestand
+of een eigen groen statusveld kan ontbrekende inspectie niet vervangen.
+
+Budgetten: maximaal 1 MiB rapport, 100 taken en 2000 gewijzigde paden; de eerdere
+200-paden-/200-bronnenlimiet geldt per taak. Onleesbare, niet-reguliere of
+onbekende invoer wordt afgewezen. Een nieuwe wijziging vereist nieuwe bindingen.
+Het artifact mag na een inspectie expliciet worden samengesteld met
+`candidateChanges` uit de bestaande Envelope-helper; die functie genereert
+alleen de Git-feiten en geen bevindingen, besluiten of bewijsclaims.
+
+Deze stap controleert aanwezigheid, volledigheid en versheid van de vastgelegde
+inspectie. Hij kan niet bewijzen dat een mens/agent werkelijk ieder bestand
+heeft begrepen, op welk tijdstip die inspectie plaatsvond, of hoeveel afzonderlijke
+agents buiten de geregistreerde taken hebben gewerkt. De eerste CURE-kandidaat
+bevat een herleidbare beoordeling van de oorspronkelijke basis; geen achteraf
+verzonnen tijdstempel van een voorcontrole. Daadwerkelijke schuldreductie en
+semantisch behoud blijven taken van de bestaande meters en tests.
+
+Een kandidaat kan in dezelfde PR de eigen workflow aanpassen. Daarom is deze
+integratie op zichzelf geen onafhankelijke organisatiehandhaving: de bestaande
+`ci-beleidsgrens` en onafhankelijk gepind beleid moeten wijzigingen aan controles
+beoordelen. CURE promoot dat beleid niet en geeft zichzelf geen goedkeuring.
 
 ### Kwalificatie van de taakvoorcontrole (28 december 2026)
 
@@ -147,7 +202,7 @@ ontbrekende inspectie in de bestaande preflight; **consolidatie** houdt het oord
 in de bestaande Envelope en CLI, zonder tweede bewijsmachine; **retirement**
 verwijdert geen productcode omdat deze taak geen vervangen productimplementatie
 bevat. De invoerhelper is uitsluitend verantwoordelijk voor bronbinding en
-beoordelingsvorm. Algemene semantische zekerheid, universele CI-verplichting en
+beoordelingsvorm. Algemene semantische zekerheid, onafhankelijke organisatiehandhaving en
 veilig autonoom verwijderen worden hiermee niet geclaimd.
 
 ## Eerste probleemklasse: verlies van Git-bestandsidentiteit

@@ -9,6 +9,7 @@ const { execFileSync, spawn } = require('node:child_process');
 const slots = require('./voorbereidingsslot');
 
 const STAPPEN = Object.freeze([
+  { id: 'cure-inspectie', script: 'scripts/codearchitect.js', args: ['verify-candidate'] },
   { id: 'ci-contract', script: 'scripts/ci-keten.js' },
   { id: 'documentfitness', script: 'scripts/document-fitness.js' },
   { id: 'releaseketen', script: 'scripts/releaseketenwacht.js' },

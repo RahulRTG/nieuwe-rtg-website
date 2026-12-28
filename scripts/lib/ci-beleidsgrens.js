@@ -59,4 +59,4 @@ function controleer({ root, policyRoot = root, policy, basis, kandidaat }) {
   return { ...rapport, rapportHash: createHash('sha256').update(JSON.stringify(rapport)).digest('hex') };
 }
 
-module.exports = { controleer, beleidsbestand };
+module.exports = { controleer, beleidsbestand, boom };

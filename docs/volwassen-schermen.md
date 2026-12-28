@@ -1241,3 +1241,41 @@ Bewijs: `.review/foundation-wensen-*`. Stand: 156 van 330 schermen gemigreerd,
 Build, DS-controle en volledige repositorycontrole zijn geslaagd. De
 ontwerpratel is op drie schermen aangescherpt. De 912 verlopen APPWERKT-bewijzen
 blijven zichtbaar en blokkeren een algemene releaseclaim.
+
+## Clubportaal, Clubs & steden en Contact — 28 december 2026
+
+Deze drie schermen gebruiken uitsluitend het centrale Design System en één
+Edge. De component `foundation-contacten` verzorgt dunne lijnen, rustige
+invoervelden, gezinsgesprekken en clubdossiers. Edge bereidt een club of bericht
+voor en vernieuwt contacten via de bestaande bediening. De clubnavigatie houdt
+onderaan ruimte voor Edge. Er zijn geen foto's of nieuwe stijluitzonderingen.
+
+Clubportaal blijft achter de account- en clubcodedeur. De onbedoeld ingeladen
+leerlingpascontrole is hier verwijderd; serverautorisatie en accountbinding
+blijven ongewijzigd. Het kantoor beheert de samenwerking, programma's en
+teamafspraken. Club en kantoor lezen elkaars opgeslagen logberichten terug.
+Een mislukte mutatie krijgt geen succesmelding; een onbevestigd bericht houdt
+zijn tekst en vraagt om het log te controleren voor opnieuw versturen.
+
+Contact dedupliceert berichten op server-ID, zodat het livekanaal en het
+POST-antwoord niet twee keer hetzelfde bericht tonen. Een laat antwoord op een
+verlaten gesprek verschijnt niet in het volgende gesprek. Lezen met een
+HTTP-fout wordt niet meer als leeg gesprek weergegeven. De bestaande
+GezinRT-oproeplaag gebruikt op DS-schermen centrale CSS; de oudere schermen
+behouden hun bestaande stijlroute en dezelfde media-eigenaar.
+
+De browser- en domeinreeks slaagt met 27 tests zonder skips. Ze controleert de
+clubketen, wederzijdse gezinsberichten, teruglezen na heropenen, uitval met
+behouden concept, geweigerde mediarechten en gesloten account- en kantoordeuren.
+De bestaande gerichte GezinRT-intrekkingsregressie slaagt afzonderlijk (1 test).
+Drie breedtes (390, 820 en 1440), drie modi, RTL en 200% tekstgrootte zijn
+gecontroleerd; representatieve mobiele beelden zijn visueel bekeken. Een echte
+videobelverbinding tussen apparaten is hiermee niet gekwalificeerd.
+
+Bewijs staat in `.review/foundation-contacten-*`. De ontwerpratel is drie
+schermen aangescherpt: 159 van 330 gemigreerd, 171 resterend. Lokale controles
+vervangen geen onafhankelijke productiebeoordeling of uitrolbesluit.
+
+Build en de volledige repositorycontrole zijn geslaagd, inclusief het bijgewerkte
+bundelregister. De 912 verlopen APPWERKT-bewijzen blijven zichtbaar; deze reeks
+is geen algemene releasekwalificatie.

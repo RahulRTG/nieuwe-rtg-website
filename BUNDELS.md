@@ -203,7 +203,7 @@ omlaag.
 
 ## `apps/foundation/gezin-rt.js`
 
-`public/apps/foundation/gezin-rt/` -- 3 delen, 238 regels in de delen
+`public/apps/foundation/gezin-rt/` -- 3 delen, 242 regels in de delen
 
 | deel | onderwerp |
 |---|---|

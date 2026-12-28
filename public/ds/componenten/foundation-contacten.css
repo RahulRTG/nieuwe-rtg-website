@@ -1,0 +1,64 @@
+/* Gezinsgesprekken en clubdossiers; broncontrollers blijven eigenaar van het gesprek. */
+@layer rtg.component {
+ .ds-foundation-contacten { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-foundation-contacten .ds-wereldnav { margin-inline:var(--ds-ruimte-4); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-contacten .ds-wereldnav .ds-knop { background:transparent; border:0; border-block-end:1px solid transparent; border-radius:0; }
+ .ds-foundation-contacten .ds-wereldnav [aria-current] { border-block-end-color:var(--ds-detail-rood); box-shadow:none; }
+ .ds-foundation-contacten .ds-wereldnav .ds-knop:hover { border-block-end-color:var(--ds-detail-goud); }
+ .ds-foundation-contacten .ds-uitvoer-knop { background:transparent; border:0; border-block-end:1px solid var(--ds-lijnkleur); border-radius:0; }
+
+ .ds-foundation-contacten main { max-inline-size:72rem; margin-inline:auto; padding-block-end:10rem; }
+ .ds-foundation-contacten main > * { min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-contacten-kop { max-inline-size:72rem; margin-inline:auto; padding:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-contacten-kop .ey { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); letter-spacing:.08em; margin-block-end:var(--ds-ruimte-4); }
+ .ds-contacten-kop a { display:inline-block; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-contacten main :is(button,input,select) { font:inherit; min-block-size:var(--ds-doel); min-inline-size:0; max-inline-size:100%; color:var(--ds-inkt); background:transparent; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); padding:var(--ds-ruimte-3); }
+ .ds-foundation-contacten main button { cursor:pointer; white-space:normal; overflow-wrap:anywhere; transition:background var(--ds-duur),border-color var(--ds-duur); }
+ .ds-foundation-contacten main button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-contacten main button:disabled { opacity:.55; cursor:default; }
+ .ds-foundation-contacten main :is(input,select,button):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-foundation-contacten main input::placeholder { color:var(--ds-inkt-zacht); opacity:1; }
+ .ds-foundation-contacten main [data-ds-actie] { border:0; border-block-end:1px solid var(--ds-lijnkleur); padding-inline:0; justify-self:start; }
+ .ds-foundation-contacten :is(.intro,.leeg,[role="status"],.tel,.laatste) { color:var(--ds-inkt-zacht); line-height:1.6; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-contacten h2 { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); font-weight:400; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-contacten .kaart { padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-contacten .rij { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); align-items:center; }
+ .ds-foundation-contacten .rij > :is(input,select) { flex:1 1 12rem; inline-size:100%; }
+ .ds-foundation-contacten :is(.sec,.pil) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-contacten .pil { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-foundation-contacten .pil.actief { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-contacten :is(.item,.log) { display:block; line-height:1.6; padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); overflow-wrap:anywhere; }
+ .ds-foundation-contacten .log { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-foundation-contacten .log.club { border-inline-start-color:var(--ds-detail-rood); }
+ .ds-foundation-contacten .item.af { text-decoration:line-through; color:var(--ds-inkt-zacht); }
+ .ds-foundation-contacten main input[type="checkbox"] { min-block-size:1.5rem; inline-size:1.5rem; block-size:1.5rem; margin-inline-end:var(--ds-ruimte-3); accent-color:var(--ds-detail-groen); vertical-align:middle; }
+ .ds-foundation-contacten .stad { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-contacten .code { font-variant-numeric:tabular-nums; letter-spacing:.06em; overflow-wrap:anywhere; }
+ .ds-foundation-contacten main .lid { display:flex; align-items:center; gap:var(--ds-ruimte-4); text-align:start; inline-size:100%; border:0; border-block-end:1px solid var(--ds-lijnkleur); margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-contacten .lid > div { min-inline-size:0; flex:1; }
+ .ds-foundation-contacten .laatste { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-inline-size:24rem; }
+ .ds-foundation-contacten .av { display:inline-grid; place-items:center; inline-size:2.5rem; block-size:2.5rem; flex-shrink:0; border-radius:var(--ds-radius-cirkel); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-contacten .badge { border-inline-start:1px solid var(--ds-detail-rood); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-foundation-contacten .thread { min-inline-size:0; }
+ .ds-foundation-contacten .tkop { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); }
+ .ds-foundation-contacten .tkop .nm { flex:1; overflow-wrap:anywhere; }
+ .ds-foundation-contacten .berichten { display:flex; flex-direction:column; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-6); min-block-size:12rem; max-block-size:55dvh; overflow-y:auto; }
+ .ds-foundation-contacten .berichten .b { max-inline-size:85%; padding:var(--ds-ruimte-4); line-height:1.6; white-space:pre-wrap; overflow-wrap:anywhere; border-inline-start:1px solid var(--ds-detail-blauw); }
+ .ds-foundation-contacten .berichten .ik { align-self:flex-end; background:var(--ds-oppervlak-zacht); border-inline-start-color:var(--ds-detail-rood); }
+ .ds-foundation-contacten .invoer { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); border-block-start:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-4); }
+ .ds-foundation-contacten .invoer input { flex:1 1 12rem; }
+ /* The existing call owner continues to show/hide its overlays and manage media. */
+ .ds-gezin-call :is(#grt-call,#grt-incoming) { position:fixed; inset:0; z-index:9999; background:var(--ds-grond); color:var(--ds-inkt); display:none; flex-direction:column; align-items:center; justify-content:center; font-family:var(--ds-letter-tekst); }
+ .ds-gezin-call #grt-remote { position:absolute; inset:0; inline-size:100%; block-size:100%; object-fit:cover; background:var(--ds-grond); }
+ .ds-gezin-call #grt-local { position:absolute; inset-inline-end:1rem; inset-block-start:1rem; inline-size:5.5rem; block-size:7.5rem; object-fit:cover; border:1px solid var(--ds-lijnkleur); z-index:2; }
+ .ds-gezin-call :is(#grt-av,#grt-iav) { inline-size:6rem; block-size:6rem; border-radius:var(--ds-radius-cirkel); background:var(--ds-oppervlak-zacht); display:grid; place-items:center; font-size:var(--ds-maat-kop); z-index:1; }
+ .ds-gezin-call :is(#grt-naam,#grt-inaam,#grt-status,#grt-isoort) { z-index:1; margin-block-start:var(--ds-ruimte-4); background:var(--ds-grond); padding:var(--ds-ruimte-2); }
+ .ds-gezin-call #grt-tijd { position:absolute; inset-block-start:1rem; text-align:center; z-index:2; background:var(--ds-grond); }
+ .ds-gezin-call .grt-knoppen { position:absolute; inset-block-end:2rem; display:flex; flex-wrap:wrap; justify-content:center; gap:var(--ds-ruimte-3); z-index:3; }
+ .ds-gezin-call .grt-b { min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3); font:inherit; color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-knop); cursor:pointer; }
+ .ds-gezin-call .grt-b:focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-gezin-call .grt-b.weg { border-color:var(--ds-detail-rood); }
+ .ds-gezin-call .grt-b.op { border-color:var(--ds-detail-groen); }
+ .ds-gezin-call .grt-b.dicht { opacity:.6; }
+ .ds-gezin-call #grt-mee { position:absolute; inset-inline:1rem; inset-block-end:7rem; z-index:4; }
+}

@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 158,
+    "schermenMetStijlblok": 155,
     "important": 7445
   },
   "uitzonderingen": [],
@@ -983,24 +983,6 @@
       "bytes": 10872,
       "important": 2,
       "hex": 7
-    },
-    "public/apps/foundation/club.html": {
-      "blokken": 2,
-      "bytes": 2600,
-      "important": 0,
-      "hex": 4
-    },
-    "public/apps/foundation/clubswerk.html": {
-      "blokken": 2,
-      "bytes": 3312,
-      "important": 0,
-      "hex": 4
-    },
-    "public/apps/foundation/contact.html": {
-      "blokken": 2,
-      "bytes": 2874,
-      "important": 0,
-      "hex": 3
     },
     "public/apps/foundation/geld.html": {
       "blokken": 2,

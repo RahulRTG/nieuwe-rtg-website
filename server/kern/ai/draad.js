@@ -3,7 +3,7 @@
    van de assistent: wat het lid aan RTG schreef, is een ander gesprek. Lukt het
    niet, dan is het antwoord geen "gewist". Geeft anders `r` ongewijzigd terug. */
 'use strict';
-module.exports = ({ accounts, broadcastSync }) => function wisAssistentBeurten(user, r) {
+module.exports = ({ accounts, broadcastSync }) => function wisDraad(user, r) {
   if (!user) return r;
   try {
     const md = accounts.getMemberState(user.id) || {}, alle = md.conversation || [];

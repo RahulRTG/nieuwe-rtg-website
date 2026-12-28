@@ -4,7 +4,7 @@
 
 module.exports = (kern) => {
   const { app, auth, liveCodename, zorgVan, zorgZet, locDeel, locStopKlant, locMijn } = kern;
-  const { fluisterPush, fluisterProfiel, fluisterOnthoud, fluisterVergeet, fluisterFocus } = kern.fluister;
+  const { fluisterPush, fluisterProfiel, fluisterOnthoud, fluisterVergeet, fluisterFocus, wisDraad } = kern.fluister;
 
 /* ---- de zorgvolle keten (kern/gastzorg.js) ----
    Het zorgprofiel: allergenen, dieet en medische aandachtspunten. Reist
@@ -50,7 +50,7 @@ app.post('/api/fluister/onthoud', auth, (req, res) => {
 app.post('/api/fluister/vergeet', auth, async (req, res) => {
   let r = await fluisterVergeet(req.session.key, req.body.wat, req.body.wisVersie, req.body.wisOntvangst);
   // onze beurten staan ook in de chat van de app, en kunnen het gewiste herhalen
-  if (req.body.wat !== 'bevestig' && (!r.error || r.opslagUitkomst === 'onzeker')) r = kern.wisAssistentBeurten(req.session.account, r);
+  if (req.body.wat !== 'bevestig' && (!r.error || r.opslagUitkomst === 'onzeker')) r = wisDraad(req.session.account, r);
   if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
   res.json(r);
 });

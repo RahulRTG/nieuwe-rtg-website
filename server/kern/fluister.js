@@ -34,7 +34,7 @@
    object (het 24-uursblok) wordt eerst een voorstel dat u bevestigt met
    "ja" (of afblaast met "nee"). Een tafelreservering blijft direct:
    gratis en altijd annuleerbaar. */
-module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, zorgMee, pay, acties, verblijfBoek, retailLegApart, retailKlantProfiel, gegevensStart, gegevensZeg }) => {
+module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, zorgMee, pay, acties, verblijfBoek, retailLegApart, retailKlantProfiel, gegevensStart, gegevensZeg }) => {
   /* De acties-registry: vermogens die pas na deze module op de kern komen
      (bestellen, tickets, ritten worden in routes/member.js geregistreerd,
      want daar wonen die regels). Het contract: elke actie is een functie
@@ -156,7 +156,7 @@ module.exports = ({ db, save, wisVastleggen, wisBevestigen, schoon, anthropic, n
     rahulExtra, voerReisUit, voerKledingUit, sparHouding: sparren.sparHouding, sparParkeer: sparren.parkeer,
     gegevensStart, gegevensZeg });
 
-  return { fluisterZeg, conceptWijzig: concepten.conceptAanpassen, conceptDomein: concepten.contextDomein, fluisterOnthoud, fluisterVergeet: vergeet, fluisterFocus, fluisterProfiel, fluisterSeintjes, fluisterPush, fluisterPushAlle,
+  return { wisDraad, fluisterZeg, conceptWijzig: concepten.conceptAanpassen, conceptDomein: concepten.contextDomein, fluisterOnthoud, fluisterVergeet: vergeet, fluisterFocus, fluisterProfiel, fluisterSeintjes, fluisterPush, fluisterPushAlle,
     sparParkeer: sparren.parkeer, sparLijst: sparren.lijst, sparStatus: sparren.status,
     sparHouding: sparren.sparHouding, sparRustMoment: sparren.rustMoment, sparSweepVoor: sparren.sweepVoor, sparSweepAlle: sparren.sweepAlle };
 };

@@ -21,7 +21,7 @@ const { isAiVrij } = require('../../lib/ai-vrij');
 
 module.exports = (kern) => {
   const { app, auth, liveCodename, pestgrens, bus, noteerBeurt, stuurLus } = kern;
-  const { fluisterZeg } = kern.fluister;
+  const { fluisterZeg, wisDraad } = kern.fluister;
   const lusVoorLid = require('./persoonlijk-rahul-stuur')({ stuurLus, bus, liveCodename });
   const aiStatus = () => require('../../ai-stand').beschikbaarheid(kern.anthropic);
   const meting = require('../../kern/ai/routermeting');
@@ -60,7 +60,7 @@ module.exports = (kern) => {
       { actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/booking/pay') });
     // een aangewezen object gaat eerst naar de stuurlus, als die er is
     let r = await zeg(!!(stuurLus && sch.aangewezen));
-    if (r.gewist) r = kern.wisAssistentBeurten(req.session.account, r);
+    if (r.gewist) r = wisDraad(req.session.account, r);
     if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
     /* Rahul aan het stuur: pakten de eigen regels het gesprek NIET op
        (pakte=false), dan mag hij het met het AI-stuur alsnog echt DOEN;

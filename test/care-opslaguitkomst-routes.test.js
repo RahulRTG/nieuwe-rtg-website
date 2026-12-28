@@ -9,8 +9,7 @@ for (const opslagUitkomst of ['niet-uitgevoerd', 'onzeker']) for (const ingang o
     const f = key => { doel = key; return wacht; };
     const ctx = { app, auth() {}, supplierAuth() {}, liveCodename: () => 'SYNTHETISCH', accounts: {}, ervaringLid: {}, idGeverifieerd: () => false,
       pestgrens: { poort: () => null }, contextDomeinen: { scherm: () => ({}) },
-      wisAssistentBeurten: (wie, r) => { gewist.push(wie); return r; },
-      fluister: { fluisterVergeet: f, fluisterZeg: f } };
+      fluister: { fluisterVergeet: f, fluisterZeg: f, wisDraad: (wie, r) => { gewist.push(wie); return r; } } };
     const staff = ingang.startsWith('staff'), chat = ingang.endsWith('chat');
     const modulePad = staff ? '../server/routes/staff/dienst-fluister'
       : chat ? '../server/routes/member/persoonlijk-rahul' : '../server/routes/member/persoonlijk';

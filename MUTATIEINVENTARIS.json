@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T20:32:58.259Z",
-  "commit": "e368d9932",
+  "op": "2026-12-28T20:42:13.870Z",
+  "commit": "8d94a4334",
   "boomVuil": false,
   "boomAnders": 4,
   "instrument": "scripts/mutatieinventaris.js",
@@ -13,6 +13,7 @@
    "ongecommitteInvoer": [],
    "bestanden": [
     "IDEMPROEF.json",
+    "scripts/lib/basis.js",
     "scripts/lib/bewakers.js",
     "scripts/lib/bron.js",
     "scripts/lib/eigenpoort.js",

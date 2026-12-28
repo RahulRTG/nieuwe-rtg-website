@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T20:32:53.337Z",
-  "commit": "e368d9932",
+  "op": "2026-12-28T20:42:08.309Z",
+  "commit": "8d94a4334",
   "boomVuil": false,
   "boomAnders": 2,
   "instrument": "scripts/mutatiecontract.js",
@@ -16,6 +16,7 @@
     "IDEMPROEF.json",
     "MUTATIECONTRACT-AFGELEID.json",
     "SCHRIJFANALYSE.json",
+    "scripts/lib/basis.js",
     "scripts/lib/bewakers.js",
     "scripts/lib/bron.js",
     "scripts/lib/eigenpoort.js",

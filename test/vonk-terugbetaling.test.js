@@ -25,12 +25,14 @@ function tuig({ lid = 5000 } = {}) {
   stand.saldi = { 'lid:VA': lid, 'lid:VB': 5000, [ZAAK]: 0, [RTG]: 0 };   // eigen commit, los van het verzoek
   const betaal = require('../server/kern/vonk/payment')({ d: () => db.data.vonk, save: () => require('../server/db/verzoekcontext').noteerSave(),
     nu: () => '2027-01-01T10:00:00.000Z', geblokkeerd: () => stand.dicht, codenaamVan: k => (k === 'ka' ? 'VA' : 'VB'), pay: { boekAsync },
-    reserveerTafel: () => ({ ok: true, reservering: { id: 'R1', status: 'aangevraagd' } }), notify() {},
+    reserveerTafel: () => t.reserveer(), notify() {},
     partnerEligible: () => stand.doet, PRIJS_CENTEN: 1000, RTG_CENTEN: 500 });
-  return { o, stand, saldi: stand.saldi, boekingen, match: () => o.bewaard('vonk').matches[0],
+  const t = { o, stand, saldi: stand.saldi, boekingen, match: () => o.bewaard('vonk').matches[0],
+    reserveer: () => ({ ok: true, reservering: { id: 'R1', status: 'aangevraagd' } }),
     betaal: async key => { let uit; await o.verzoek(async ctx => { uit = await betaal(key, 'm1');
       if (uit.status >= 400 && !ctx.werkStaat) throw Object.assign(new Error('terug'), { uit }); }).catch(e => { if (!e.uit) throw e; });
     return uit; } };
+  return t;
 }
 
 test('de zaak heeft haar deel al uitbetaald: er staat niet dat het terug is, en de volgende poging maakt het af', async () => {
@@ -50,6 +52,40 @@ test('de zaak heeft haar deel al uitbetaald: er staat niet dat het terug is, en 
   assert.deepEqual([t.saldi['lid:VA'], t.saldi[RTG], t.saldi[ZAAK]], [5000, 0, 200]);
   assert.equal(t.match().betaald.ka, undefined); assert.ok(t.match().participationRefunded.ka); assert.equal(t.match().tafel, null);
   assert.equal((await t.betaal('kb')).status, 409); assert.equal(t.saldi['lid:VA'], 5000, 'en nooit een tweede keer');
+});
+
+test('wie alles terugkreeg en opnieuw betaalt, betaalt ook echt', async () => {
+  const t = tuig(); let tafel = false;
+  t.reserveer = () => (tafel ? { ok: true, reservering: { id: 'R1', status: 'aangevraagd' } } : { status: 409, error: 'Geen tafel meer vrij.' });
+  await t.betaal('ka'); await t.betaal('kb');
+  assert.deepEqual([t.saldi['lid:VA'], t.saldi['lid:VB'], t.saldi[ZAAK], t.saldi[RTG]], [4000, 4000, 1000, 1000]);
+  t.saldi[ZAAK] = 600; t.stand.doet = false;                    // de zaak betaalde vier euro uit en stopte
+  assert.match((await t.betaal('kb')).error, /Nog niet alles is teruggedraaid/);
+  assert.deepEqual([t.saldi['lid:VA'], t.saldi['lid:VB'], t.saldi[ZAAK]], [5000, 4000, 100], 'een lid alles terug, het andere nog niets');
+  assert.deepEqual(Object.keys(t.match().betaald), ['kb']);
+
+  t.stand.doet = true; tafel = true;                            // de zaak doet weer mee
+  const uit = await t.betaal('ka');
+  assert.equal(uit.status2, 'reservering-aangevraagd');
+  assert.deepEqual([t.saldi['lid:VA'], t.saldi['lid:VB'], t.saldi[ZAAK], t.saldi[RTG]], [4000, 4000, 600, 1000], 'er is weer tien euro afgeschreven');
+  assert.equal(t.match().participationRefunded.ka, undefined, 'en er staat niet meer dat dit terug is');
+  assert.equal((await t.betaal('ka')).al, true); assert.equal(t.saldi['lid:VA'], 4000);
+  assert.equal(new Set([...t.boekingen.values()].map(b => b.ref)).size, t.boekingen.size, 'elke boeking haar eigen kenmerk');
+});
+
+test('betaald, terug en opnieuw: ook na een blokkade of een zaak die net stopt telt de nieuwe betaling', async () => {
+  for (const [wat, plek] of [['dicht', 'eerste'], ['dicht', 'tweede'], ['zaak', 'eerste'], ['zaak', 'tweede']]) {
+    const t = tuig(); let open = true; const naam = wat + ' na het ' + plek + ' deel';
+    t.stand.bij = async b => { if (open && b.naar === (plek === 'eerste' ? RTG : ZAAK)) { open = false; if (wat === 'zaak') t.stand.doet = false; else t.stand.dicht = true; } };
+    assert.equal((await t.betaal('ka')).status, 409, naam);
+    assert.deepEqual([t.saldi['lid:VA'], t.saldi[ZAAK], t.saldi[RTG]], [5000, 0, 0], naam + ': alles terug');
+    assert.equal(t.match().betaalbeurt.ka, 1, naam + ': en dat blijft staan, ook al was het antwoord een nee');
+    t.stand.doet = true; t.stand.dicht = false; t.stand.bij = null;
+    await t.o.verzoek(async () => { db.data.vonk.matches[0].tafel = { supplierCode: 'DATE9', supplierName: 'Tafel', datum: '2027-02-02', tijd: '20:00', soort: 'diner' };
+      require('../server/db/verzoekcontext').noteerSave(); });
+    assert.equal((await t.betaal('ka')).ok, true, naam);
+    assert.deepEqual([t.saldi['lid:VA'], t.saldi[ZAAK], t.saldi[RTG]], [4000, 500, 500], naam + ': de nieuwe betaling is echt geboekt');
+  }
 });
 
 test('stopt de zaak terwijl een lid net betaalt, dan krijgt dat lid alles terug en staat er ook alles', async () => {

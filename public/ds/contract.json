@@ -164,7 +164,8 @@
     "foundation-ontspanning",
     "foundation-buurt",
     "foundation-bestuur",
-    "foundation-persoonsportalen"
+    "foundation-persoonsportalen",
+    "foundation-informatie"
   ],
   "themabaar": [
     "--ds-grond",
@@ -439,6 +440,8 @@
     "public/apps/foundation/os-deelnemer.html": "test/foundation-persoonsportalen-ds.e2e.js",
     "public/apps/foundation/os-vrijwilliger.html": "test/foundation-persoonsportalen-ds.e2e.js",
     "public/apps/foundation/os-portaal.html": "test/foundation-werkportalen-ds.e2e.js",
-    "public/apps/foundation/os-veld.html": "test/foundation-werkportalen-ds.e2e.js"
+    "public/apps/foundation/os-veld.html": "test/foundation-werkportalen-ds.e2e.js",
+    "public/apps/foundation/rechten.html": "test/foundation-informatie-ds.e2e.js",
+    "public/apps/foundation/winkel.html": "test/foundation-informatie-ds.e2e.js"
   }
 }

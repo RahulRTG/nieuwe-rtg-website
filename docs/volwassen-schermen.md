@@ -1580,3 +1580,44 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
 vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
 Logs: `.review/werkportalen-build.log`, `.review/werkportalen-check.log` en
 `.review/werkportalen-ratel.log`. Geen productiepublicatie.
+
+### Leeftijdsoverzicht en Foundationwinkel — 28 december 2026
+
+`rechten.html` en `winkel.html` laden uitsluitend de centrale DS-root. De
+leeftijds- en onderwerpkeuzes hebben een uitgesproken selectiestatus voor
+hulptechnologie en behouden toetsenbordfocus na hertekenen. Edge richt de
+focus op de leeftijdskeuze of de werkurentabel; de selectie blijft lokaal en
+wordt niet opgeslagen. De bestaande juridische en medische informatieteksten
+zijn niet gewijzigd of inhoudelijk opnieuw gekwalificeerd.
+
+De winkel hergebruikt de centrale lijst-, invoer- en statuscomponenten.
+Artikel- en bestelkoppen zijn echte koppen. Edge bereidt de aankoop voor door
+de aantalinvoer te openen en laat bestellingen bekijken; geen van die acties
+koopt iets. De bestaande domeincontroller, accountdeur, serverprijs,
+voorraadcontrole en kooproute blijven eigenaar. Geen kwalificatie als EAP-actie.
+
+21 afzonderlijke controles geslaagd, geen overgeslagen: twee nieuwe DS-browser-
+proeven, de bestaande volledige winkelbrowserketen en achttien bestaande
+API-proeven voor gift en ruil. De browserketen koopt in een geïsoleerde echte
+serverdatabase en leest de bestelling terug; ontbrekende ontvanger en te weinig
+voorraad worden geweigerd. Geen echte betaling bij een externe provider getest.
+Drie breedtes, drie thema's, RTL, 200% tekst, uitsluitend DS-bladen en één Edge
+zijn gemeten. Mobiele en desktopbeelden zijn bekeken; de mobiele winkel kreeg
+na de eerste beeldcontrole expliciet de gedeelde inhoudsgoten.
+Log: `.review/informatie-gecontroleerd.log`; beelden: `.review/informatie-beelden/`.
+
+De oude `veilig.html` is niet gemigreerd: de bestaande catalogus geeft deze
+route geen toegang, terwijl `veilig-vertrouwd.html` de actieve geregistreerde
+gezinsroute is. De eerste browserproef liep daarom op de bestaande gesloten
+poort vast; de voorlopige wijzigingen aan die oude route zijn teruggenomen.
+Er is geen toegangsuitzondering toegevoegd. De oude verzendmelding op die route
+blijft een open opruimpunt, geen in deze batch opgeleverde reparatie.
+
+Migratiestand: **181/332 HTML-schermen**, 151 resterend. De wijzigingen zijn
+lokaal beproefd; volledige productiekwalificatie en verlopen APPWERKT-bewijzen
+blijven afzonderlijke open punten.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes
+strakker vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven
+open. Logs: `.review/informatie-build.log`, `.review/informatie-check.log` en
+`.review/informatie-ratel.log`. Geen productiepublicatie.

@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6989e5514d4a7c25052a4ea471c9facb9ca02b12"
+        "sha": "f982809a7fca31def80e544c91fbdca5247e37e1"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f95e9269e4d8db02e1cbe56c87c97521b55d916f"
+        "sha": "94037ccc33cb2eb6235988725cb353e884604101"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "dda5a019df6ba60acec7900cd398653f0bee8b10"
+        "sha": "8d0e50b79c1129e89bf1d823e4fdc49298ed60cb"
       }
     },
     {
@@ -112,7 +112,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "12919c82acf8d9c1e2c9a25e51410c995b1ce3e9"
+        "sha": "02c289953566f026f46bfe9ec4c5968ef1b40c19"
       }
     },
     {
@@ -164,7 +164,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f28fcbb501fa2bd6c5a439731b12bfcf942bb697"
+        "sha": "fd4dc4dc799630c9d3a89ab2d7ae8378f4b736a6"
       }
     },
     {
@@ -308,7 +308,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "741ac162324b4989aac9eafc6d0af5cccaa289b9"
+        "sha": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
       }
     },
     {
@@ -491,11 +491,11 @@
           "outcome": "improved",
           "summary": "Stille Git-padmeetfouten gerepareerd; drie taakbeoordelingen en complete kandidaatbinding zijn nu verplicht in de bestaande voorcontrole.",
           "remaining": "Geen algemene garantie van nul schuld. Semantische waarheid, veilige reparaties en onafhankelijke beleidsgoedkeuring blijven afzonderlijk nodig.",
-          "verification": "173 gerichte tests zonder skips. Vier kandidaatmutaties en eerder drie inspectiemutaties worden gevangen. Volledige CI op deze kandidaat blijft een aparte kwalificatie.",
+          "verification": "174 gerichte tests zonder skips. Vier kandidaatmutaties en eerder drie inspectiemutaties worden gevangen. Volledige CI op deze kandidaat blijft een aparte kwalificatie.",
           "sources": [
             {
               "path": "test/proof-envelope-candidate.test.js",
-              "blob": "741ac162324b4989aac9eafc6d0af5cccaa289b9"
+              "blob": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
             },
             {
               "path": "test/proof-envelope-cure.test.js",

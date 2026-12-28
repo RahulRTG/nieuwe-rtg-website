@@ -90,13 +90,15 @@ const standSleutel = (objectType, objectId, veld) => objectType + ' ' + objectId
 /* Waarden worden plat vergeleken. Wat geen tekst, getal of boolean is, wordt
    niet gevolgd: een diepe vergelijking op lijsten en objecten belooft meer dan
    deze laag waar kan maken. Rollen zijn de uitzondering en gaan als SAMENVATTING
-   mee -- een lijst rol-ids is precies wat je van een rolwijziging wilt lezen. */
+   mee -- een lijst rol-ids is precies wat je van een rolwijziging wilt lezen. Een lijst
+   losse zinnen (de verplichtingen van een contract) gaat mee zoals zij er staat. */
 function plat(v) {
   if (v === undefined || v === null) return null;
   if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return String(v);
   if (Array.isArray(v) && v.every(x => x && typeof x === 'object' && x.id)) {
     return v.map(x => String(x.id) + (x.van ? '>' + x.van : '') + (x.tot ? '<' + x.tot : '')).sort().join(',');
   }
+  if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.join('; ');
   return undefined;
 }
 
@@ -135,6 +137,7 @@ function werkMutatie(w, m) {
     bron: o.bron ? String(o.bron).slice(0, 60) : null,
     occurredAt: o.occurredAt || nu()
   };
+  if (o.samen) g.samen = o.samen === true ? g.id : String(o.samen);   // regels van dezelfde handeling
   schrijf(w, g);
   return { ok: true, gebeurtenis: g };
 }

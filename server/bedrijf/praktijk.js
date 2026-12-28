@@ -12,7 +12,7 @@ module.exports = sctx => {
   const stuur = (res, r) => { res.set('Cache-Control', 'no-store'); return res.status(r.status || 200).json(r); };
   function poort(req, res, recht) {
     const g = werkPoort(req, res, recht); if (!g) return null;
-    if (g.alleenLezen || g.l.extern || !g.rechten.includes('project') || !g.rechten.includes('klant')) {
+    if (!V.magWerktafel(g)) {
       stuur(res, { status: 403, error: 'Deze werktafel vraagt rechten voor klanten en projecten.', recht: 'project+klant' }); return null;
     }
     return g;

@@ -287,6 +287,28 @@ test('een rolwijziging wordt altijd vastgelegd, ook zonder reden -- en dat is zi
   werkVeld(w, 'lid', l, { rollen: [{ id: 'finance' }] }, { actor: 'beheer', reden: 'directie-rol was tijdelijk' });
   const laatste = gebeurtenissenVan(w, 'lid', 'L1').pop();
   assert.match(laatste.reden, /tijdelijk/);
+
+  /* Een rol die er buiten deze deur om bij komt (de bedrijfslogin doet dat), staat niet in
+     `zoek`. Het vangnet ziet hem toch; de functie en afdeling van toen verandert hij niet. */
+  assert.deepEqual(meetOngemeten(w, SOORTEN), []);
+  l.rollen = [{ id: 'directie' }];
+  assert.deepEqual(meetOngemeten(w, SOORTEN).map(r => [r.eventType, r.van.rollen, r.naar.rollen]), [['lid.rollen', 'finance', 'directie']]);
+  assert.equal(toestandOp(w, soortVan('lid'), l, '2027-03-01').onzeker, 0);
+  werkVeld(w, 'lid', l, { rollen: [] }, { actor: 'beheer' });
+  assert.deepEqual([w.gebeurtenissen.filter(x => x.ongemeten).length, toestandOp(w, soortVan('lid'), l, '2027-03-01').onzeker], [1, 0]);
+});
+
+test('regels van dezelfde handeling horen bij elkaar, en wie niets verandert schrijft niets', () => {
+  const w = ruimte(), p = w.projecten['PRJ-184'];
+  const { gebeurtenissen } = werkVeld(w, 'project', p, { eigenaar: 'Vera', eigenaarId: 'L7' }, ctx('neemt over'));
+  assert.deepEqual(gebeurtenissen.map(g => g.samen), [gebeurtenissen[0].id, gebeurtenissen[0].id]);
+  assert.equal(werkVeld(w, 'project', p, { status: 'klaar' }, ctx('af')).gebeurtenissen[0].samen, undefined, 'een regel alleen hoort nergens bij');
+
+  /* Op PostgreSQL is een verzoek dat iets wijzigt en niet bewaart een fout: een ongewijzigde
+     eigenaar gaf zo een 500. Ook een veld waarvan nog geen stand bekend is, blijft dan stil. */
+  const voor = JSON.stringify(w);
+  assert.equal(werkVeld(w, 'project', p, { eigenaar: 'Vera', status: 'klaar', werkvorm: p.werkvorm || null }, ctx('nog eens')).gewijzigd, 0);
+  assert.equal(JSON.stringify(w), voor);
 });
 
 test('de vier families en de gevolgde velden zijn afgeleid, niet overgetypt', () => {

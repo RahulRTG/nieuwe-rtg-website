@@ -98,7 +98,10 @@ function toestandOp(w, so, rij, datum) {
   // wat buitenom ging en nog door niemand is opgeschreven, telt net zo goed mee
   let onzeker = velden.filter(v => buitenom(w, objectType, id, v, plat(rij[v]))).length;
   for (const g of eigen) {
-    if (g.ongemeten || !g.occurredAt) { onzeker++; continue; }
+    if (g.ongemeten || !g.occurredAt) {             // telt alleen als het een veld is dat hier staat
+      if (Object.keys(g.van || {}).some(v => velden.includes(v))) onzeker++;
+      continue;
+    }
     if (String(g.occurredAt) <= grens) continue;
     /* Terugdraaien: de `van` van een gebeurtenis is de toestand van ervoor.
        Alleen velden die deze laag volgt; een gebeurtenis als `project.gekoppeld`
@@ -129,12 +132,22 @@ function toestandOp(w, so, rij, datum) {
 
    De wijzigingen die er wel zijn en niet in het log staan, als dezelfde regels die een
    schrijver er later van maakt: zelfde id, zelfde oude waarde, geen tijdstip. Van een veld
-   waarvan geen stand bekend is, valt niets te zeggen; dat levert dus geen regel op. */
+   waarvan geen stand bekend is, valt niets te zeggen; dat levert dus geen regel op.
+
+   ELK VELD MET EEN STAND TELT MEE, ook als je er niet op zoekt. De rollen van een lid en de
+   opzegtermijn van een contract staan niet in `zoek`; keek het vangnet alleen daar, dan zei
+   het "niets gemist" terwijl er buitenom een rol was veranderd. */
 function meetOngemeten(w, soorten) {
-  const regels = [];
+  const regels = [], metStand = new Map();
+  for (const s of Object.keys((w && w.gebeurtenisStand) || {})) {
+    if (s.endsWith(' #')) continue;                 // de teller naast de stand
+    const type = s.slice(0, s.indexOf(' '));
+    if (!metStand.has(type)) metStand.set(type, new Set());
+    metStand.get(type).add(s.slice(s.lastIndexOf(' ') + 1));
+  }
   for (const so of (soorten || [])) {
-    const b = w && w[so.veld], velden = volgVelden(so);
-    if (!velden.length || !b || typeof b !== 'object') continue;
+    const b = w && w[so.veld], velden = metStand.get(so.type);
+    if (!velden || !b || typeof b !== 'object') continue;
     for (const rij of Object.values(b)) {
       const id = rij && rij[so.sleutel || 'id'];
       if (!id) continue;

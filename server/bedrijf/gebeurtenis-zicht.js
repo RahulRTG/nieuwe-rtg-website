@@ -50,13 +50,15 @@ function redenMag(g, e) {
   return e.bron !== 'workos/loop' || heeft(g, 'besluit');
 }
 
-/* De regel over het nummer, vlak na die over de naam en van dezelfde handeling. Wijzigde
+/* De regel over het nummer, vlak na die over de naam en van dezelfde handeling (`samen`,
+   ./gebeurtenis-veld.js; oudere regels dragen dat niet, daar beslissen naam en reden). Wijzigde
    alleen het nummer (iemand met dezelfde naam), dan is er geen naamregel en blijft hij staan. */
 function zonderNummers(regels) {
   const vorige = new Map();
   return regels.filter(e => {
     const v = vorige.get(e.objectId); vorige.set(e.objectId, e);
-    return !(v && e.eventType === v.eventType + 'Id' && e.actor === v.actor && e.reden === v.reden);
+    return !(v && e.eventType === v.eventType + 'Id' && (e.samen || v.samen
+      ? e.samen === v.samen : e.actor === v.actor && e.reden === v.reden));
   });
 }
 
@@ -66,8 +68,9 @@ function eventsVoor(g, regels) {
   const zin = e => e.objectId + ' ' + e.reden;
   const dicht = new Set(regels.filter(e => e.reden && !(regelMag(g, e) && redenMag(g, e))).map(zin));
   return zonderNummers(regels).filter(e => regelMag(g, e)).map(e => {
-    const uit = Object.assign({}, e), lid = eigenVeld(g.w.leden || {}, e.actor);
+    const uit = Object.assign({}, e), lid = eigenVeld(g.w.leden || {}, String(e.actor || '').replace(/^lid:/, ''));
     if (lid) uit.actor = lid.naam;
+    delete uit.samen;
     if (e.reden && dicht.has(zin(e))) Object.assign(uit, { reden: null, redenAfgeschermd: true });
     if (!heeft(g, 'geld') && e.naar && e.naar.budgetCenten !== undefined) {
       uit.naar = Object.assign({}, e.naar);             // het budget waarmee een project begon

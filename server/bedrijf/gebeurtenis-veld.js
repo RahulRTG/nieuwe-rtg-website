@@ -78,6 +78,9 @@ function werkVeld(w, objectType, rij, velden, ctx) {
     }
   }
 
+  // Verandert er niets en is er niets gemist, dan valt er ook niets op te schrijven.
+  if (!wijzigingen.length && !gezien.some(x => x.gemist)) return { ok: true, gebeurtenissen: [], gewijzigd: 0 };
+
   for (const { veld, nieuw, gemist } of gezien) {
     const st = kern.stand(w), s = kern.standSleutel(objectType, rij.id, veld);
     if (gemist) { kern.schrijf(w, gemist); st[teller(s)] = (Number(st[teller(s)]) || 0) + 1; }
@@ -89,7 +92,8 @@ function werkVeld(w, objectType, rij, velden, ctx) {
     const r = kern.werkMutatie(w, { objectType, objectId: rij.id,
       eventType: objectType + '.' + wz.veld,
       van: { [wz.veld]: wz.oud }, naar: { [wz.veld]: wz.nieuw },
-      actor: c.actor, reden: c.reden, bron: c.bron });
+      actor: c.actor, reden: c.reden, bron: c.bron,
+      samen: wijzigingen.length > 1 && (uit.length ? uit[0].id : true) });
     if (!r.ok) return r;
     uit.push(r.gebeurtenis);
   }

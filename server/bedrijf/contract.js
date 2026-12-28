@@ -21,7 +21,7 @@
    actor, bron en waar nodig een reden. Buitenom schrijven merkt het vangnet
    alsnog op, maar dan zonder tijdstip -- en op deze vier families geldt dat als
    een defect. Zie de kop van ./gebeurtenis-lezen.js. */
-const { werkVeld, werkOntstaan } = require('./gebeurtenis');
+const { werkVeld, werkOntstaan, werkBeginstand } = require('./gebeurtenis');
 
 const SOORTEN = ['klant', 'leverancier', 'arbeid', 'huur', 'licentie', 'verwerkers',
   'geheimhouding', 'verzekering', 'vergunning', 'overig'];
@@ -61,35 +61,34 @@ module.exports = (sctx) => {
     const datum = require('./praktijk-vorm').datum;
     if ((begint && !datum(begint)) || (eindigt && (!datum(eindigt) || (begint && eindigt < begint))))
       return res.status(400).json({ error: 'Gebruik geldige contractdata; de einddatum ligt niet vóór de begindatum.' });
-    c.titel = titel;
-    /* Wie de wederpartij, het bedrag of de einddatum van een concept wijzigt, laat dat na:
-       per veld een gebeurtenis met zijn naam. Een nieuw contract ontstaat hieronder. */
-    const wie = { actor: g.l.naam, bron: 'werk/contract' };
-    const gevolgd = { wederpartij, soort, eindigt: schoon(req.body.eindigt, 10) || c.eindigt || null,
-      waardeCenten: req.body.waarde != null ? Math.round(Math.max(0, Number(req.body.waarde) || 0) * 100) : (c.waardeCenten || 0) };
-    if (bestaand) werkVeld(g.w, 'contract', c, gevolgd, wie); else Object.assign(c, gevolgd);
-    if (medewerkerId || Object.hasOwn(c, 'medewerkerId') || Object.hasOwn(req.body, 'medewerkerId'))
-      c.medewerkerId = medewerkerId;
-    if (employmentId || Object.hasOwn(c, 'employmentId') || Object.hasOwn(req.body, 'employmentId'))
-      c.employmentId = employmentId;
-    c.klantId = schoon(req.body.klantId, 20) || c.klantId || null;
-    c.begint = begint;
-    c.opzegtermijnDagen = req.body.opzegtermijnDagen != null
-      ? Math.max(0, Math.min(730, parseInt(req.body.opzegtermijnDagen, 10) || 0)) : (c.opzegtermijnDagen || 0);
-    c.stilzwijgend = req.body.stilzwijgend === true;
-    c.verplichtingen = Array.isArray(req.body.verplichtingen)
-      ? req.body.verplichtingen.slice(0, 30).map(v => schoon(v, 200)).filter(Boolean) : (c.verplichtingen || []);
-    c.vindplaats = schoon(req.body.vindplaats, 200) || c.vindplaats || null;
-    /* Land en afdeling staan OP HET CONTRACT en worden nergens afgeleid. Een
+    /* ALLES WAT IS AFGESPROKEN GAAT DOOR DEZELFDE DEUR. Wie een voorwaarde van een concept
+       wijzigt, laat dat na: per veld een gebeurtenis met zijn naam, en met de reden als hij er
+       een geeft. Een voorwaarde die hier buiten blijft, verandert zonder dat iemand het terugziet.
+
+       Land en afdeling staan OP HET CONTRACT en worden nergens afgeleid. Een
        bedrijfsregel mag erop drempelen, en dan moet de waarde onbetwistbaar bij
        dit contract horen -- afleiden uit de klant zou betekenen dat een contract
        zonder klant stilzwijgend buiten elke landregel valt. Leeg = niet
        ingevuld, en een regel die op dat veld drempelt, geldt dan NIET; dat staat
        zo in regels.js en in het antwoord van /keuring. */
-    c.land = (schoon(req.body.land, 2) || c.land || '').toUpperCase() || null;
-    c.afdeling = schoon(req.body.afdeling, 40) || c.afdeling || null;
+    const wie = { actor: g.l.naam, reden: schoon(req.body.reden, 500), bron: 'werk/contract' };
+    const of = (veld, n) => schoon(req.body[veld], n) || c[veld] || null;
+    const voorwaarden = { titel, wederpartij, soort, klantId: of('klantId', 20), begint, eindigt: of('eindigt', 10),
+      waardeCenten: req.body.waarde != null ? Math.round(Math.max(0, Number(req.body.waarde) || 0) * 100) : (c.waardeCenten || 0),
+      opzegtermijnDagen: req.body.opzegtermijnDagen != null
+        ? Math.max(0, Math.min(730, parseInt(req.body.opzegtermijnDagen, 10) || 0)) : (c.opzegtermijnDagen || 0),
+      stilzwijgend: req.body.stilzwijgend === true,
+      verplichtingen: Array.isArray(req.body.verplichtingen)
+        ? req.body.verplichtingen.slice(0, 30).map(v => schoon(v, 200)).filter(Boolean) : (c.verplichtingen || []),
+      vindplaats: of('vindplaats', 200), land: (of('land', 2) || '').toUpperCase() || null, afdeling: of('afdeling', 40) };
+    for (const [veld, waarde] of Object.entries({ medewerkerId, employmentId }))
+      if (waarde || Object.hasOwn(c, veld) || Object.hasOwn(req.body, veld)) voorwaarden[veld] = waarde;
+    if (bestaand) werkVeld(g.w, 'contract', c, voorwaarden, wie); else Object.assign(c, voorwaarden);
     C(g.w)[c.id] = c;
-    if (!bestaand) werkOntstaan(g.w, 'contract', c, ['wederpartij', 'soort', 'status', 'eindigt', 'waardeCenten'], wie);
+    if (!bestaand) {
+      werkOntstaan(g.w, 'contract', c, ['wederpartij', 'soort', 'status', 'eindigt', 'waardeCenten'], wie);
+      werkBeginstand(g.w, 'contract', c, Object.keys(voorwaarden));
+    }
     // Ook een ongetekend concept kan al goedkeuringen dragen. Andere
     // voorwaarden bij hetzelfde bedrag zijn niet dezelfde goedgekeurde afspraak.
     let opnieuwGoedkeuren = false;

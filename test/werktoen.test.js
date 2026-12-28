@@ -174,9 +174,12 @@ test('7. het verloop toont de gebeurtenissen zelf, met wie en waarom', async () 
 });
 
 test('7b. van een contract staat elke stap erin, met wie en waarom', async () => {
-  const basis = { titel: 'Catering', soort: 'leverancier' };
-  const { id } = (await api('/contract/zet', Object.assign({ wederpartij: 'Glans BV', eindigt: '2027-06-01', waarde: 777 }, basis, DIR))).body.contract;
-  await api('/contract/zet', Object.assign({ contractId: id, wederpartij: 'Schim BV', eindigt: '2029-06-01', waarde: 77700 }, basis, JU));
+  const basis = { titel: 'Catering', soort: 'leverancier' }, reden = 'zij leveren vanaf nu ook het servies';
+  const { id } = (await api('/contract/zet', Object.assign({ wederpartij: 'Glans BV', eindigt: '2027-06-01', waarde: 777,
+    opzegtermijnDagen: 90, verplichtingen: ['borden'] }, basis, DIR))).body.contract;
+  const na = (await api('/contract/zet', Object.assign({ contractId: id, wederpartij: 'Schim BV', eindigt: '2029-06-01', waarde: 77700,
+    begint: '2027-03-01', opzegtermijnDagen: 5, stilzwijgend: true, verplichtingen: ['borden', 'glazen'], reden }, basis, JU))).body.contract;
+  assert.deepEqual([na.verplichtingen, na.opzegtermijnDagen, na.stilzwijgend], [['borden', 'glazen'], 5, true], 'op het contract zelf staat het zoals het is');
   const { voorwaardenVersie } = (await api('/contracten', JU)).body.contracten.find(c => c.id === id);
   for (const partij of ['wij', 'wederpartij'])
     assert.equal((await api('/contract/teken', Object.assign({ contractId: id, voorwaardenVersie, partij, naam: 'R. Rahul' }, JU))).status, 200);
@@ -186,9 +189,13 @@ test('7b. van een contract staat elke stap erin, met wie en waarom', async () =>
   assert.ok(regels.every(r => r.occurredAt && !r.ongemeten), 'geen stap ging buitenom');
   assert.deepEqual(regels.reverse().map(r => [r.eventType, Object.values(r.van || {})[0], Object.values(r.naar).pop(), r.actor, r.reden]), [
     ['contract.aangemaakt', undefined, 77700, 'beheer', null],
-    ['contract.wederpartij', 'Glans BV', 'Schim BV', 'Joris', null],
-    ['contract.eindigt', '2027-06-01', '2029-06-01', 'Joris', null],
-    ['contract.waardeCenten', '77700', '7770000', 'Joris', null],
+    ['contract.wederpartij', 'Glans BV', 'Schim BV', 'Joris', reden],
+    ['contract.begint', null, '2027-03-01', 'Joris', reden],
+    ['contract.eindigt', '2027-06-01', '2029-06-01', 'Joris', reden],
+    ['contract.waardeCenten', '77700', '7770000', 'Joris', reden],
+    ['contract.opzegtermijnDagen', '90', '5', 'Joris', reden],
+    ['contract.stilzwijgend', 'false', 'true', 'Joris', reden],
+    ['contract.verplichtingen', 'borden', 'borden; glazen', 'Joris', reden],
     ['contract.status', 'concept', 'actief', 'Joris', 'beide handtekeningen en alle goedkeuringen zijn rond'],
     ['contract.status', 'actief', 'opgezegd', 'beheer', 'te duur']]);
   const toen = (await api('/toen/object', Object.assign({ type: 'contract', id, datum: vandaag }, JU))).body;
@@ -347,8 +354,13 @@ test('12. wie het deed staat er met zijn naam, en een nieuwe eigenaar geeft een 
     { id: 'a', eventType: 'project.eigenaar', van: { eigenaar: 'Dirk' }, naar: { eigenaar: 'Vera' }, ...act },
     { id: 'b', eventType: 'project.eigenaarId', van: { eigenaarId: '1' }, naar: { eigenaarId: '2' }, ...act },
     { id: 'c', eventType: 'project.eigenaarId', van: { eigenaarId: '2' }, naar: { eigenaarId: '3' }, ...act, actor: 'beheer' },
-    { id: 'd', eventType: 'project.status', ...act, actor: 'constructor' }, { id: 'e', eventType: 'project.status', ...act, actor: null }] };
-  assert.deepEqual(route(w, { l: {}, rechten: ALLES }).regels.reverse().map(r => [r.id, r.actor]),
-    [['a', 'Dirk Directeur'], ['c', 'beheer'], ['d', 'constructor'], ['e', null]]);
+    { id: 'd', eventType: 'project.status', ...act, actor: 'constructor' }, { id: 'e', eventType: 'project.status', ...act, actor: null },
+    // zo schrijft een beheerder in productie zich op; en een regel over alleen het nummer, van een andere handeling dan de vorige
+    { id: 'f', eventType: 'project.eigenaar', ...act, actor: 'lid:3da1344a', samen: 'f' }, { id: 'g', eventType: 'project.eigenaarId', ...act, actor: 'lid:3da1344a', samen: 'f' },
+    { id: 'h', eventType: 'project.eigenaar', ...act, samen: 'h' }, { id: 'i', eventType: 'project.eigenaarId', ...act }] };
+  const { regels } = route(w, { l: {}, rechten: ALLES });
+  assert.deepEqual(regels.reverse().map(r => [r.id, r.actor]), [['a', 'Dirk Directeur'], ['c', 'beheer'], ['d', 'constructor'], ['e', null],
+    ['f', 'Dirk Directeur'], ['h', 'Dirk Directeur'], ['i', 'Dirk Directeur']]);
+  assert.ok(regels.every(r => !('samen' in r)), 'wat bij elkaar hoort is voor de laag zelf, niet voor de lezer');
   assert.equal(w.gebeurtenissen[0].actor, '3da1344a', 'het log zelf blijft heel');
 });

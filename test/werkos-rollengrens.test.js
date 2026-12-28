@@ -181,11 +181,16 @@ test('een lijst, een klantkaart en een dossier tonen niet meer dan het gewone sc
     assert.equal((await budgetRegel(f.eigenaar)).reden, 'Zin marge');
     for (const wie of [binnen, buiten]) { const r = await budgetRegel(wie); assert.deepEqual([r.reden, r.redenAfgeschermd, r.door], [null, true, 'Ondernemer']); }
 
-    // de klantkaart: de kans zelf, en wat er is afgesproken alleen voor de eigen mensen
+    // de klantkaart: de kans zelf, en wat er is afgesproken alleen voor wie Dagelijks werk opent
     const klantId = (await lukt('klant', D)).klanten.find(k => k.naam === 'Klant Twee').id;
-    const kaart = async wie => (await lukt('klant', { ...wie.context, klantId })).kansen[0];
-    assert.equal((await kaart(binnen)).praktijk.voorstel, 'Workshop inclusief locatie');
-    const vanBuiten = await kaart(buiten); assert.equal(vanBuiten.klant, 'Klant Twee'); assert.equal(vanBuiten.praktijk, undefined);
+    const kaart = wie => lukt('klant', { ...wie.context, klantId }), verkoper = await f.lid('Vera Verkoop', ['verkoop']);
+    const eigenKaart = await kaart(binnen);
+    assert.equal(eigenKaart.kansen[0].praktijk.voorstel, 'Workshop inclusief locatie'); assert.doesNotMatch(eigenKaart.let, /Dagelijks werk/);
+    for (const wie of [buiten, verkoper]) {
+      assert.equal((await api('praktijk/beeld', wie.context)).status, 403);
+      const k = await kaart(wie); assert.equal(k.kansen[0].klant, 'Klant Twee'); assert.equal(k.kansen[0].praktijk, undefined);
+      assert.match(k.let, /staat in Dagelijks werk/, 'wat er niet staat, wordt gezegd');
+    }
 
     // een besluit telt wat het raakt; het dossier van dat besluit noemt het dan ook niet
     const besluit = (await lukt('besluit/maak', { ...D, titel: 'Reorganisatie', onderbouwing: 'Zie bijlage' })).besluit;

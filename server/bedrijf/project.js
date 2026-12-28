@@ -97,10 +97,9 @@ module.exports = (sctx) => {
     const r = werkVeld(g.w, 'project', p, velden,
       { actor: g.l.naam, reden: schoon(req.body.reden, 500), bron: 'werk/project' });
     if (!r.ok) return res.status(r.status).json(r);
+    if (r.gewijzigd) log(g.w, g.l, 'project-gewijzigd', p.id, Object.keys(velden).join(', '));
+    save();   // ook zonder wijziging: wat het vangnet had gemist, kan nu zijn opgeschreven
     if (!r.gewijzigd) return res.json({ ok: true, project: projectZicht(g, p), gewijzigd: 0, let: 'Er was niets veranderd.' });
-
-    log(g.w, g.l, 'project-gewijzigd', p.id, Object.keys(velden).join(', '));
-    save();
     res.json({ ok: true, project: projectZicht(g, p), gewijzigd: r.gewijzigd,
       gebeurtenissen: r.gebeurtenissen.map(x => ({ wat: x.eventType, van: x.van, naar: x.naar, reden: x.reden })) });
   });

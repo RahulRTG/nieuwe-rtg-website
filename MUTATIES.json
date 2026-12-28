@@ -11193,7 +11193,7 @@
       "staat": "gezakt",
       "module": "server/lib/klokbeurt.js",
       "operator": "&&->||#0",
-      "gezakt": 9,
+      "gezakt": 10,
       "geprobeerd": 1
     },
     "klokwacht.test.js": {
@@ -19599,7 +19599,7 @@
       "staat": "gezakt",
       "module": "server/db/postgres-verzoeken.js",
       "operator": "===->!==#0",
-      "gezakt": 8,
+      "gezakt": 15,
       "geprobeerd": 8
     },
     "retail-annulering.test.js": {
@@ -27891,6 +27891,14 @@
     "winkel-voorzijde.test.js": {
       "soort": "puur",
       "staat": "geen module gevonden"
+    },
+    "winkelvloer-betaalcode.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/retail.js",
+      "operator": "===->!==#1",
+      "gezakt": 13,
+      "geprobeerd": 5
     },
     "wiring-contract.test.js": {
       "soort": "puur",

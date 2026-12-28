@@ -181,3 +181,31 @@ test('4. HERNOEMEN laat geen spook achter onder de oude codenaam', async () => {
   assert.ok(!oud || oud.key !== 'k4',
     'de oude codenaam wijst nog steeds naar dit lid -- een spook in de omgekeerde cache');
 });
+
+/* DE LEZING VAN VOOR DE SCHRIJF. Een nieuw lid wordt eerst opgezocht (er is nog niets) en
+   meteen daarna neergezet. Landt het lege antwoord later dan de schrijf, dan zette de lader
+   dat over het lid heen: zijn codenaam was weg tot zijn volgende bezoek, en wie hem
+   uitnodigde zag zijn interne sleutel. Vulling en verwijdering gaan allebei voor. */
+test('5. een late lezing draait niet terug wat er intussen is gezet of weggehaald', async () => {
+  const wacht = [];
+  const pool = { query: async (sql, p) => {
+    if (/WHERE\s+key\s*=\s*\$1/i.test(sql) && /^\s*SELECT/i.test(sql)) return new Promise(r => wacht.push({ key: p[0], geef: rijen => r({ rows: rijen }) }));
+    if (/count\(\*\)/i.test(sql)) return { rows: [{ c: '0' }] };
+    if (/^\s*INSERT/i.test(sql)) return { rows: [{ nieuw: true }] };
+    return { rows: [] };
+  } };
+  await gidsen.init(pool);
+  assert.equal(gidsen.ledenGidsHaal('k5'), null, 'koud: nog niet bekend, de lezing is onderweg');
+  gidsen.ledenGidsZet('k5', 'Vale-Kraai-05', 'rtg');
+  wacht.shift().geef([]);                                     // het lege antwoord van voor de schrijf
+  await new Promise(r => setImmediate(r));
+  assert.equal((gidsen.ledenGidsHaal('k5') || {}).codename, 'Vale-Kraai-05');
+
+  assert.equal(gidsen.ledenGidsHaal('k6'), null);
+  const weg = gidsen.ledenGidsWeg('k6');
+  wacht.shift().geef([{ codename: 'Gewist-Lid-06', tier: 'rtg' }]);  // de rij van voor het wissen
+  await weg; await new Promise(r => setImmediate(r));
+  const later = gidsen.ledenGidsHaal('k6');
+  for (const w of wacht.splice(0)) w.geef([]);
+  assert.equal(later, null, 'een gewist lid komt niet terug uit een oude lezing');
+});

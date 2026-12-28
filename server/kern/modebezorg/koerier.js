@@ -38,7 +38,8 @@ module.exports = (ctx) => {
     // na de levering bestaat er geen rit meer om te volgen; anders zet een
     // achterblijvende app de laatste positie terug die net gewist is (N20)
     if (KLAAR[b.status]) return { status: 409, error: 'Deze bezorging is al afgerond.' };
-    b.gps = { lat, lng, at: nu() };   // vluchtig genoeg; we bewaren de laatste
+    b.gps = { lat, lng, at: nu() };   // alleen de laatste
+    save();
     const eta = b.loc ? etaMinutes(haversine({ lat, lng }, b.loc), 'driving') : null;
     sseToCustomer(b.key, 'modebezorg', { ref: b.ref, kind: 'gps', lat, lng, etaMin: eta });
     return { status: 200, ok: true, etaMin: eta };

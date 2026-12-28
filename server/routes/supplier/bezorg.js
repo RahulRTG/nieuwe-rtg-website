@@ -156,6 +156,7 @@ app.post('/api/supplier/bezorg/gps', supplierAuth, (req, res) => {
     eta.push({ ref: o.ref, etaMin: e, meters: m });
     sseToCustomer(o.customerKey || o.customerTier, 'bezorg', { ref: o.ref, kind: 'gps', lat, lng, etaMin: e });
   }
+  save();
   res.json({ ok: true, eta });
 });
 

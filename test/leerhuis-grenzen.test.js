@@ -460,6 +460,20 @@ test('18. B1 in de schaduw: eens, oneens en onbekend, en een weigering of een af
   const r = s.stand().routes[0];
   assert.deepEqual({ eens: r.eens, oneens: r.oneens, onbekend: r.onbekend }, { eens: 1, oneens: 2, onbekend: 1 });
   assert.equal(r.handeling, 'betaling.terugboeken');
+
+  /* Het antwoord is dan al weg. Een losse save() zet op PostgreSQL de opslag voor iedereen
+     even dicht, dus met een collectiebaan loopt elke tik daarlangs, en alleen daarlangs. */
+  const baan = [], kaart = {};
+  const p = maakLeerhuisSchaduw({ db: w.db, save: () => assert.fail('geen losse save() na het antwoord'), sessionFor: (t) => sessies[t] || null,
+    bewerkCollectie: async (naam, werk) => { baan.push(naam); return werk(kaart); } });
+  for (const [token, status] of [['geschikt', 200], ['niet', 200], ['niet', 403]]) {
+    const req = { method: 'POST', originalUrl: '/api/office/pay/factuurcorrectie', get: () => 'Bearer ' + token };
+    const res = new EventEmitter(); res.statusCode = status; res.writableFinished = true;
+    p.meelezer(req, res, () => {}); res.emit('close');
+  }
+  assert.deepEqual(baan, ['leerhuisSchaduw', 'leerhuisSchaduw']);
+  const [t] = Object.values(kaart);
+  assert.deepEqual([t.eens, t.oneens, t.onbekend], [1, 1, 0]);
 });
 
 test('19. B2: met een bron volgt het leerhuis de bron, en een bron die zwijgt telt als nee', () => {

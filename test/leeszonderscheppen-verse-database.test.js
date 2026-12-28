@@ -168,6 +168,47 @@ test('economische runtime: opzoeken legt geen wortel aan', () => {
   assert.equal(o.db.data.economischeRuntime.cases.C1.id, 'C1');
 });
 
+test('economische runtime: een lid dat het bewijs van zijn bijdrage opent, schrijft er niets op', () => {
+  const o = vers(); let tijd = 1000;
+  const k = require('../server/kern/economie/runtime/opslag').maakOpslag({ db: o.db, save: o.save, crypto, nu: () => tijd });
+  const stand = require('../server/kern/economie/runtime/stand')(k), bewijs = require('../server/kern/economie/runtime/bewijs')(k, { ...stand, publiek: k.kopie });
+  k.zet('intents', 'EI1', { id: 'EI1', updatedAt: 1, claimIds: ['CL1'], settlementIds: [], ledgerTransactionIds: [],
+    requestedValue: { amountMinor: 100, currency: 'EUR' }, state: { intent: 'ACTIVE', settlement: 'NOT_READY', lifecycle: 'OPEN', recovery: 'NONE' } });
+  k.zet('claims', 'CL1', { id: 'CL1', intentId: 'EI1', amountMinor: 100, currency: 'EUR', mode: 'EXTERNAL', status: 'HELD' });
+  tijd = 2000;
+  leestAlleen(o, {
+    'het voornemen': () => assert.equal(stand.bekijk('EI1').state.settlement !== undefined, true),
+    'een onbekend voornemen': () => assert.equal(stand.bekijk('bestaat-niet'), null),
+    'het bewijs': () => assert.equal(bewijs.proof('EI1').intent.id, 'EI1'),
+    'het overzicht': () => assert.equal(bewijs.overzicht().intents, 1)
+  });
+  assert.equal(o.db.data.economischeRuntime.intents.EI1.updatedAt, 1);
+  // TEGENPROEF: de handeling zelf rekent wel vast wat de lezer alleen toont
+  k.zet('claims', 'CL1', { ...k.pak('claims', 'CL1'), status: 'SETTLED' });
+  const gezien = stand.bekijk('EI1').state;
+  schrijft({ db: o.db, saves: () => o.saves() }, 'de handeling', () => { stand.herbereken('EI1'); o.save(); });
+  assert.deepEqual([o.db.data.economischeRuntime.intents.EI1.state, o.db.data.economischeRuntime.intents.EI1.updatedAt], [gezien, 2000]);
+});
+
+test('leren: de stapel van vandaag en de stand openen legt geen bakjes vast, een antwoord wel', () => {
+  const o = vers({ leren: { lijsten: { L1: { id: 'L1', naam: 'Frans', van: 'kind', paren: [{ v: 'la maison', a: 'het huis' }, { v: 'le chien', a: 'de hond' }] } } } });
+  const c = require('../server/kern/leren/overhoren/curve')({ save: o.save, L: () => o.db.data.leren, schud: () => {} });
+  leestAlleen(o, {
+    'de stapel': () => assert.equal(c.herhaalVandaag('kind').aantal, 2),
+    'de stand': () => assert.deepEqual(c.herhaalStand('kind').lijsten[0].bakken, [2, 0, 0, 0, 0]),
+    'een vraag die er niet is': () => assert.equal(c.herhaalAntwoord('kind', { lijstId: 'L1', idx: 9, goed: true }).status, 404),
+    'de lijst van een ander': () => assert.equal(c.herhaalAntwoord('ander', { lijstId: 'L1', idx: 0, goed: true }).status, 404)
+  });
+  schrijft(o, 'een goed antwoord', () => assert.equal(c.herhaalAntwoord('kind', { lijstId: 'L1', idx: 0, goed: true }).bak, 2));
+  assert.deepEqual(c.herhaalStand('kind').lijsten[0].bakken, [1, 1, 0, 0, 0]);
+  assert.equal(c.herhaalVandaag('kind').aantal, 1);
+  // de bakjes groeien en krimpen mee met de lijst, en wat er stond blijft staan
+  const l = o.db.data.leren.lijsten.L1; l.paren.push({ v: 'le chat', a: 'de kat' });
+  assert.deepEqual(c.herhaalStand('kind').lijsten[0].bakken, [2, 1, 0, 0, 0]);
+  l.paren.length = 1;
+  assert.deepEqual(c.herhaalStand('kind').lijsten[0].bakken, [0, 1, 0, 0, 0]);
+});
+
 test('rechtstreekse betalingen: een zaak zonder ontvangsten krijgt er door te kijken geen teller bij', () => {
   const o = vers(), niets = () => {}, geen = () => null, leeg = () => [];
   const dp = require('../server/kern/directpay').maakDirectpay({ db: o.db, save: o.save, crypto, betaal: {}, betaalWaarheid: {},

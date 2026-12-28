@@ -27,7 +27,7 @@ function maakEconomicRuntime({ db, save, bijeen, inBundel, crypto, nu }) {
     return opslag.waarden('claims').find(c => c.intentId === intentId && c.component === component) || null;
   }
   function intent(intentId) {
-    const i = intents.herbereken(String(intentId || ''));
+    const i = intents.bekijk(String(intentId || ''));
     return i ? intents.publiek(i) : null;
   }
   const economicIntentsVoorPrincipal = principalRef => opslag.waarden('intents')

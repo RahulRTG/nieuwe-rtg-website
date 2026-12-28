@@ -29,13 +29,19 @@ async function ververLedenN() {
   try { const r = await ledenPool.query('SELECT count(*)::bigint AS c FROM member_dir'); ledenN = Number(r.rows[0].c); ledenNAt = Date.now(); } catch (e) {}
   return ledenN;
 }
+/* Een lezing van VOOR een schrijf mag die schrijf niet overdoen. Een nieuw lid
+   wordt eerst opgezocht (niets gevonden) en meteen daarna neergezet; landde het
+   lege antwoord later, dan was het lid weer onbekend tot zijn volgende bezoek. */
 async function laadLid(key) {
+  const voor = ledenCache.get(key);
   try {
     const r = await ledenPool.query('SELECT codename, tier FROM member_dir WHERE key = $1', [key]);
-    const row = r.rows[0];
+    const row = r.rows[0], lid = row ? { codename: row.codename, tier: row.tier } : null;
+    if (ledenCache.get(key) !== voor) return lid;              // intussen gezet of weggehaald
     if (ledenCache.size > 100000) ledenCache.clear();          // begrensde cache van actieve leden
-    ledenCache.set(key, row ? { codename: row.codename, tier: row.tier } : null);
-  } catch (e) { ledenCache.delete(key); }
+    ledenCache.set(key, lid);
+    return lid;
+  } catch (e) { if (ledenCache.get(key) === voor) ledenCache.delete(key); return null; }
 }
 function ledenGidsActief() { return !!ledenPool; }
 // Synchroon opzoeken: uit de cache, of null terwijl we hem asynchroon inladen
@@ -59,8 +65,8 @@ async function ledenGidsHaalWacht(key) {
   if (!ledenPool) return undefined;
   const vlot = ledenCache.get(key);
   if (vlot) return vlot;              // een gevulde cache-regel is betrouwbaar
-  await laadLid(key);                 // null of afwezig: nu echt even vragen
-  return ledenCache.get(key) || null;
+  const lid = await laadLid(key);     // null of afwezig: nu echt even vragen
+  return ledenCache.get(key) || lid;
 }
 function ledenGidsAantal() {
   if (ledenPool && Date.now() - ledenNAt > 10000) { ledenNAt = Date.now(); ververLedenN().catch(() => {}); }

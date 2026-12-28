@@ -3,7 +3,8 @@
    Elke regel van de wachter staat hier als eigen toets, want elke regel kan
    afzonderlijk wegvallen zonder dat de anderen het merken:
 
-     1. dicht op bewijs (drempel EN meerderheid), niet op een incident
+     1. dicht op bewijs (drempel EN meerderheid EN meer dan een bezoeker), niet op een
+        incident
      2. een 503 telt nooit mee (anders klapt de kast zichzelf dicht)
      3. de hand wint: standen zonder automaat-merk blijven met rust gelaten
      4. proefopening met verdubbelende wachttijd
@@ -18,6 +19,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakWachter } = require('../server/functies/wachter');
+const { schakelaars } = require('../server/middleware/functieschakelaars');
 
 const PAD = '/api/salon/x';   // valt onder functie 'salon'
 const ID = 'salon';
@@ -25,15 +27,15 @@ const ID = 'salon';
 function bouw(instel, maak = maakWachter) {
   const db = { data: { techniek: { functies: {} } } };
   let tijd = 1000000;
-  const stappen = [];
+  const stappen = [], gelogd = [];
   const w = maak({
-    db,
+    db, log: { schrijf: (niveau, bron, regel) => gelogd.push(regel) },
     save: () => stappen.push('save'),
     sseToOffice: (ev, d) => stappen.push('sse:' + (d && d.scope)),
     nu: () => tijd,
     instel: Object.assign({ vensterMs: 60000, drempel: 5, aandeel: 0.5, herstelMs: 120000, proefMs: 120000 }, instel)
   });
-  return { db, w, stappen, zetTijd: t => { tijd = t; }, tik: ms => { tijd += ms; },
+  return { db, w, stappen, gelogd, zetTijd: t => { tijd = t; }, tik: ms => { tijd += ms; },
     stand: () => db.data.techniek.functies[ID] || {},
     log: () => db.data.techniek.wachterLog || [] };
 }
@@ -67,6 +69,54 @@ test('1d. fouten buiten het venster tellen niet meer mee', () => {
   tik(61000);                         // het venster verschuift voorbij de vier
   w.meet(PAD, 500);
   assert.notEqual(stand().aan, false, 'een verse enkele fout staat er weer alleen voor');
+});
+
+test('1e. struikelt er maar een bezoeker, dan blijft de functie open voor de rest', () => {
+  const { w, stand, stappen, gelogd, tik } = bouw();
+  for (let i = 0; i < 40; i++) w.meet(PAD, 500, 'zaak HOSHI');
+  assert.notEqual(stand().aan, false, 'veertig fouten van een en dezelfde zaak');
+  assert.deepEqual(stappen, [], 'er is niets bewaard en niets gemeld aan de schermen');
+  assert.deepEqual(gelogd, ['functie salon blijft open: 5 serverfouten bij een en dezelfde bezoeker'], 'de techniek leest het een keer per venster');
+  tik(60001); for (let i = 0; i < 5; i++) w.meet(PAD, 500, 'zaak HOSHI');
+  assert.equal(gelogd.length, 2, 'en in het volgende venster opnieuw');
+});
+
+test('1f. een tweede bezoeker met dezelfde fout maakt er uitval van', () => {
+  const { w, stand } = bouw();
+  for (let i = 0; i < 9; i++) w.meet(PAD, 500, 'zaak HOSHI');
+  w.meet(PAD, 200, 'zaak KIKUNOI');
+  assert.notEqual(stand().aan, false, 'een tweede bezoeker bij wie het lukt, telt hier niet');
+  w.meet(PAD, 500, 'zaak KIKUNOI');
+  assert.equal(stand().aan, false);
+});
+
+test('1g. de fout van die tweede verloopt met het venster', () => {
+  const { w, stand, tik } = bouw();
+  w.meet(PAD, 500, 'zaak KIKUNOI');
+  tik(60001);
+  for (let i = 0; i < 9; i++) w.meet(PAD, 500, 'zaak HOSHI');
+  assert.notEqual(stand().aan, false, 'die van een venster geleden is geen getuige meer');
+  w.meet(PAD, 500, 'zaak KIKUNOI'); w.meet(PAD, 500, 'zaak HOSHI');
+  assert.equal(stand().aan, false, 'en om en om telt gewoon');
+});
+
+test('1h. de poort noemt de bezoeker: de zaak, het lid, het kantoor en anders het adres', () => {
+  const gemeten = [];
+  const laag = schakelaars({ db: { data: {} }, accounts: { verifyToken: () => null }, functies: require('../server/functies'),
+    sessionFor: () => null, findSupplier: () => null, bevoegdVan: () => null, wachter: { meet: (...a) => gemeten.push(a) } });
+  const stel = wie => {
+    let klaar;
+    const res = { statusCode: 500, once: (naam, doe) => { klaar = doe; }, status() { return this; }, json() { return this; } };
+    const req = { path: PAD, method: 'POST', headers: {}, get: () => '', body: {}, ip: '10.0.0.7' };
+    laag(req, res, () => {});
+    Object.assign(req, wie);   // de deur van de route vult dit pas later in
+    klaar();
+  };
+  stel({ supplier: { code: 'HOSHI' }, session: { key: 'zaaksessie' } });
+  stel({ session: { key: 'user-7' } });
+  stel({ officeKey: 'user-1' });
+  stel({});
+  assert.deepEqual(gemeten.map(m => m[2]), ['zaak HOSHI', 'user-7', 'user-1', '10.0.0.7']);
 });
 
 test('2. een 503 telt nooit mee -- dat is de taal van bewust dicht', () => {

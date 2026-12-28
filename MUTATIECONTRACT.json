@@ -1,29 +1,29 @@
 {
  "stempel": {
-  "op": "2026-12-28T17:57:36.968Z",
-  "commit": "c565d208",
+  "op": "2026-12-28T18:46:15.941Z",
+  "commit": "e8e8876b",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5606,
-  "geclassificeerd": 5606,
+  "totaal": 5607,
+  "geclassificeerd": 5607,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3118,
    "NOT_APPLICABLE": 1388,
-   "PROTECTED": 829,
+   "PROTECTED": 830,
    "INTENTIONALLY_NON_IDEMPOTENT": 271
   },
-  "vastgesteldDoorMens": 2544,
+  "vastgesteldDoorMens": 2545,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4635,
    "PUBLIC": 85,
-   "OBJECT_SCOPED": 831,
+   "OBJECT_SCOPED": 832,
    "(niet af te leiden -- vraagt een verklaring)": 39,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 166,
    "kale ronde: onbeschermd": 122,
    "kale ronde: geen uitspraak": 5299,
-   "niet gemeten": 19
+   "niet gemeten": 20
   },
   "voorstellen": {},
   "metingVan": "2026-12-28T12:12:30.918Z"
@@ -27302,6 +27302,25 @@
     "hindernis": null
    },
    "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.directie.bijlagetermijn",
+   "route": "POST /api/foundation/school/directie/bijlagetermijn",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

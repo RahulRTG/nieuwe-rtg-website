@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T17:57:42.043Z",
-  "commit": "c565d208",
+  "op": "2026-12-28T18:46:20.331Z",
+  "commit": "e8e8876b",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5293,6 +5293,7 @@
     "server/school/bewijs.js",
     "server/school/bijdrage.js",
     "server/school/bijlage-regels.js",
+    "server/school/bijlage-termijn.js",
     "server/school/bijles.js",
     "server/school/dag.js",
     "server/school/denkfout.js",
@@ -6807,9 +6808,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5739,
+  "routerRoutes": 5740,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5735,
+  "routerRoutesMetBestand": 5736,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6817,7 +6818,7 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 820,
+  "alleenRouter": 821,
   "alleenBron": 335,
   "toetsbaarPct": 85.7
  },
@@ -8221,6 +8222,7 @@
   "POST /api/foundation/school/denkfout/besproken",
   "POST /api/foundation/school/denkfout/klas",
   "POST /api/foundation/school/directie/bewaking",
+  "POST /api/foundation/school/directie/bijlagetermijn",
   "POST /api/foundation/school/directie/cockpit",
   "POST /api/foundation/school/directie/mededeling",
   "POST /api/foundation/school/document/voeg",
@@ -19043,15 +19045,21 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/foundation/school/directie/bijlagetermijn",
+   "bestand": "server/school/bijlage-termijn.js",
+   "regel": 27,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/foundation/school/directie/cockpit",
    "bestand": "server/school/directie.js",
-   "regel": 29,
+   "regel": 31,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/directie/mededeling",
    "bestand": "server/school/directie.js",
-   "regel": 56,
+   "regel": 60,
    "samengesteld": false
   },
   {
@@ -19609,37 +19617,37 @@
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/kies",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 79,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/lees",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 158,
+   "regel": 161,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/toon",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 148,
+   "regel": 151,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/weg",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 115,
+   "regel": 118,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/bijlage/wis",
    "bestand": "server/school/opdracht-bijlage.js",
-   "regel": 126,
+   "regel": 129,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/inleveren",
    "bestand": "server/school/opdracht-leerling.js",
-   "regel": 49,
+   "regel": 50,
    "samengesteld": false
   },
   {
@@ -19663,13 +19671,13 @@
   {
    "route": "POST /api/foundation/school/opdracht/mijn",
    "bestand": "server/school/opdracht-leerling.js",
-   "regel": 44,
+   "regel": 45,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/opdracht/peer-geef",
    "bestand": "server/school/opdracht-leerling.js",
-   "regel": 82,
+   "regel": 83,
    "samengesteld": false
   },
   {

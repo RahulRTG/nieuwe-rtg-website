@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5735,
-    "mutationContracts": 5606,
+    "routes": 5736,
+    "mutationContracts": 5607,
     "screens": 329
   },
   "classifications": [
@@ -17998,10 +17998,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 399,
-        "mutationRoutes": 371,
-        "declaredMutationSemantics": 172,
-        "sourceFileCount": 93,
+        "routeCount": 400,
+        "mutationRoutes": 372,
+        "declaredMutationSemantics": 173,
+        "sourceFileCount": 94,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -18022,7 +18022,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 77,
+        "sourceFilesOmitted": 78,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18144,10 +18144,10 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 246,
-        "mutationRoutes": 245,
-        "declaredMutationSemantics": 121,
-        "sourceFileCount": 66,
+        "routeCount": 247,
+        "mutationRoutes": 246,
+        "declaredMutationSemantics": 122,
+        "sourceFileCount": 67,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
@@ -18160,15 +18160,15 @@
           "server/school/bellen.js",
           "server/school/bewijs.js",
           "server/school/bijdrage.js",
+          "server/school/bijlage-termijn.js",
           "server/school/bijles.js",
           "server/school/dag.js",
           "server/school/denkfout.js",
           "server/school/directie.js",
           "server/school/dossier.js",
-          "server/school/excursie.js",
-          "server/school/financien-beheer.js"
+          "server/school/excursie.js"
         ],
-        "sourceFilesOmitted": 50,
+        "sourceFilesOmitted": 51,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",

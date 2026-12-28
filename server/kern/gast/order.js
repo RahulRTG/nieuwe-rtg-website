@@ -26,6 +26,7 @@
    gebeurt en wordt niet door een scherm gezet. */
 const REIS = ['plaatsgenomen', 'besteld', 'geserveerd', 'afrekenen', 'vertrokken'];
 const product = require('../eten/product');
+const { eigenVeld } = require('../util');
 
 module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
   const { H, nu } = horeca;
@@ -36,14 +37,29 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
      Per zaak een kleine kaart van sleutel naar antwoord. Bewust begrensd (300)
      en op tijd (12 uur): een sleutel die een dag later terugkomt is geen
      dubbele tik meer maar een nieuwe handeling. */
+  const IDEM_MS = 12 * 3600 * 1000;
   function idemZoek(zaakcode, sleutel) {
     const h = H(zaakcode);
     if (!h.idem) h.idem = {};
     const s = schoon(sleutel, 80);
     if (!s) return { sleutel: null, eerder: null };
-    const grens = Date.now() - 12 * 3600 * 1000;
+    const grens = Date.now() - IDEM_MS;
     for (const [k, v] of Object.entries(h.idem)) if (Date.parse(v.at) < grens) delete h.idem[k];
     return { sleutel: s, eerder: h.idem[s] ? h.idem[s].uit : null };
+  }
+  /* Alleen kijken: opent geen doos en ruimt niets op, want wie een herhaling beantwoordt bewaart niets.
+     VAN WIE het antwoord is staat hier niet bij; dat gaat de aanroeper na. */
+  const idemRij = (zaakcode, sleutel) => eigenVeld(horeca.Hlees(zaakcode).idem, schoon(sleutel, 80));
+  function idemKijk(zaakcode, sleutel) {
+    const v = idemRij(zaakcode, sleutel);
+    return v && !v.half && Date.parse(v.at) >= Date.now() - IDEM_MS ? v.uit : null;
+  }
+  /* HALF: de gerechten staan er, maar de bestelling kreeg nog geen tijd. Dezelfde sleutel is dan geen
+     herhaling van iets dat klaar is: zij maakt de bestelling af, zonder de gerechten nog eens op te schrijven. */
+  const idemHalf = (zaakcode, sleutel) => !!(idemRij(zaakcode, sleutel) || {}).half;
+  function zetIdemHalf(zaakcode, sleutel, half) {
+    const v = idemRij(zaakcode, sleutel);
+    if (v && half) v.half = true; else if (v && v.half) delete v.half;
   }
   function idemLeg(zaakcode, sleutel, uit) {
     if (!sleutel) return uit;
@@ -132,5 +148,5 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
     return idemLeg(zaakcode, sleutel, uit);
   }
 
-  return { REIS, idemZoek, idemLeg, audit, zetReis, tijdlijn, gastBeeld, bestel };
+  return { REIS, idemZoek, idemKijk, idemHalf, zetIdemHalf, idemLeg, audit, zetReis, tijdlijn, gastBeeld, bestel };
 };

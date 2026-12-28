@@ -32,5 +32,12 @@ module.exports = ({ kern, korting }) => {
     }
     return { geefTerug: async () => (c.herhaald ? null : korting.laat({ zaak: s.code, code: k.code, rekeningId: rek.id })) };
   }
-  return { lidVan, geremd, telMislukt, claimVoor };
+  // op de rekening staat hooguit een promotiecode: een nieuwe vervangt de vorige
+  function zetKorting(rek, voorbeeld) {
+    if (!voorbeeld.kortingCenten) return;
+    rek.kortingen = (rek.kortingen || []).filter(k => k.bron !== 'kortingscode');
+    rek.kortingen.push({ reden:'Kortingscode ' + voorbeeld.kortingscode, centen:voorbeeld.kortingCenten,
+      code:voorbeeld.kortingscode, bron:'kortingscode' });
+  }
+  return { lidVan, geremd, telMislukt, claimVoor, zetKorting };
 };

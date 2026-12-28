@@ -1506,3 +1506,39 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
 vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven een open
 releasevoorwaarde; geen publicatie naar productie. Logs: `.review/bestuur-build.log`,
 `.review/bestuur-check.log` en `.review/bestuur-ratel.log`.
+## Eigen giften, hulpvraag en vrijwilligerswerk — 28 december 2026
+
+De drie persoonsportalen `os-donateur.html`, `os-deelnemer.html` en
+`os-vrijwilliger.html` gebruiken de centrale DS-root, de bestaande werkruimte
+en één Edge. Eigen stijlblokken, losse legacybladen en de oude kleurinjectie
+zijn verwijderd. Dunne statusaccenten, rustige koppen en toegankelijke
+beschikbaarheidsknoppen komen uit `foundation-persoonsportalen.css`.
+
+Edge opent de relevante plek: giften, toestemming, ureninvoer of
+beschikbaarheid. Deze acties versturen niets. Giftbewijzen, intrekking en
+wijzigingen blijven bij de bestaande domeinserver. Een account én de eigen
+code blijven vereist; codes worden niet in browseropslag bewaard. De
+noodroute blijft zonder account bereikbaar. Dubbel openen tijdens de
+accountvraag of het ophalen wordt tegengehouden.
+
+Vijf nieuwe browserproeven slagen op een tijdelijke echte database, zonder
+skips. Ze bewijzen eigen giften en giftbewijs, intrekking met behoud van
+reeds verrichte handelingen, opgeslagen beschikbaarheid en het onderscheid
+tussen gemelde en bevestigde uren. Herladen vraagt opnieuw de code.
+Een ander account krijgt 404 zonder dossier; een onbereikbare server toont
+geen succes. Drie breedtes (390/820/1440), drie thema's, RTL, 200% tekst,
+één Edge en uitsluitend DS-bladen zijn gecontroleerd. Mobiele en
+desktopbeelden zijn visueel bekeken. De tien bestaande controles in
+`rtfosdoelgroepen.e2e.js` en `rtfos-afmaak.test.js` slagen eveneens.
+
+De eerste nieuwe proef verwachtte ten onrechte 403 voor een ander account;
+de server verbergt het bestaan van diens code met 404. De proef volgt nu
+dat bestaande contract en slaagt. Dit is geen verruiming van toegang.
+Bewijslogs staan lokaal onder `.review/persoonsportalen-*`.
+De DS-controle telt **177/332** gemigreerde HTML-schermen; **155** resteren.
+Dit kwalificeert geen volledige platformmigratie, fiscale inhoud of productie.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Drie routes strakker
+vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
+Logs: `.review/persoonsportalen-build.log`, `.review/persoonsportalen-check.log`
+en `.review/persoonsportalen-ratel.log`. Geen productiepublicatie.

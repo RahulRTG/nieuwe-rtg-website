@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3684 bestanden en 24152 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3685 bestanden en 24157 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3684 |
-| losse beweringen (`test(...)`) | 24152 |
+| toetsbestanden | 3685 |
+| losse beweringen (`test(...)`) | 24157 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 849 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 162 |
+| niets van beide | 163 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-555 bestanden, 1097 beweringen.
+556 bestanden, 1102 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3308,6 +3308,7 @@ toets omvalt.
 | `foundation-lezen-ds.e2e.js` | 3 | -- | Catalogi blijven van hun domein; zoeken, bewaren en lezen door de echte browser. |
 | `foundation-loopbaan-ds.e2e.js` | 3 | -- | Loopbaan: echte profielgebonden selectie, lokale cv en vluchtige begroting. |
 | `foundation-ontspanning-ds.e2e.js` | 3 | -- | Echte Foundation-toegang; rust en verhalen schrijven geen oefenresultaten weg. |
+| `foundation-persoonsportalen-ds.e2e.js` | 5 | -- | Eigen account plus persoonscode; echte domeinopslag, geen fictieve successen. |
 | `foundation-route-ds.e2e.js` | 5 | -- | Echte leer-, geld- en buurtketens; geen positieve API-stubs. |
 | `foundation-spelen-ds.e2e.js` | 3 | -- | Spelen blijft lokaal: geen ranglijst of blijvende prestatie, wel toetsenbord en Edge. |
 | `foundation-sw-cache.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

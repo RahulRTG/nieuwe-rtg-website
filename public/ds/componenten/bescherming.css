@@ -1,0 +1,25 @@
+/* Beschermingsstatus en eisen komen uit de server; deze laag presenteert. */
+@layer rtg.component {
+ .ds-bescherming :is(.lead,.voet,.bij,.u) { color:var(--ds-inkt-zacht); line-height:1.65; }
+ .ds-bescherming .sec { margin-block:var(--ds-ruimte-8) var(--ds-ruimte-4); }
+ .ds-bescherming .kaart { padding-block:var(--ds-ruimte-3); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-bescherming .nu { display:flex; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-bescherming .naam { font-size:1.2rem; font-weight:600; }
+ .ds-bescherming .stip { inline-size:.75rem; block-size:.75rem; border-radius:var(--ds-radius-cirkel); background:var(--ds-inkt-zacht); flex-shrink:0; }
+ .ds-bescherming .stip.normaal { background:var(--ds-detail-groen); }
+ .ds-bescherming .stip.waakzaam,.ds-bescherming .stip.beschermd { background:var(--ds-detail-goud); }
+ .ds-bescherming .stip.isolatie { background:var(--ds-detail-rood); }
+ .ds-bescherming .keuze { display:block; inline-size:100%; text-align:start; background:transparent; color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); padding:var(--ds-ruimte-4); margin-block-start:var(--ds-ruimte-3); font:inherit; min-block-size:var(--ds-doel); cursor:pointer; }
+ .ds-bescherming .keuze:hover { border-color:var(--ds-detail-goud); }
+ .ds-bescherming .keuze .t { display:block; font-weight:600; }
+ .ds-bescherming .keuze .u { display:block; margin-block-start:var(--ds-ruimte-1); }
+ .ds-bescherming label { display:block; margin-block:var(--ds-ruimte-4) var(--ds-ruimte-2); }
+ .ds-bescherming .bescherming-melding { border-inline-start:2px solid var(--ds-detail-goud); padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); }
+ .ds-bescherming .bescherming-melding.fout { border-color:var(--ds-detail-rood); }
+ .ds-bescherming .bescherming-melding.goed { border-color:var(--ds-detail-groen); }
+ .ds-bescherming .stap { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-bescherming .vink { inline-size:1rem; block-size:1rem; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-cirkel); }
+ .ds-bescherming .vink.klaar { background:var(--ds-detail-groen); }
+ .ds-bescherming .bescherming-stapactie { margin-inline-start:auto; }
+ .ds-bescherming button:disabled { opacity:.5; cursor:not-allowed; }
+}

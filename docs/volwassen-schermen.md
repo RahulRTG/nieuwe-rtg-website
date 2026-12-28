@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-120 productpagina's voldoen aan de volledige migratiecontrole; 210 nog niet.
+121 productpagina's voldoen aan de volledige migratiecontrole; 209 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -824,3 +824,30 @@ kwalificatie van alle authenticatoren, apparaten of het volledige identitydomein
 De DS-controle telt 120 volledig gemigreerde productpagina's zonder
 schendingen. De repositorycontrole slaagt. De 210 overige productpagina's,
 912 verlopen APPWERKT-bewijzen en productiepoorten blijven open.
+
+
+### Mijn bescherming: centrale vormgeving, actuele status en herstelacties
+
+Mijn bescherming gebruikt de DS-root, de drie modi en één Edge. De bestaande
+keuzes en herstelstappen zijn vanuit Edge bereikbaar; hun voorwaarden blijven
+bij de server. Ook de melding over schaduwstand blijft zichtbaar. Een gekozen
+stand wordt daarmee niet gepresenteerd als bewijs van actieve handhaving.
+
+Opnieuw ophalen leest de bestaande statusroute. Bij een leesfout verdwijnen de
+oude stand en acties; de pagina zegt dat de status niet is opgehaald. Een
+vertraagde lezing mag een nieuwere lezing niet overschrijven. De herstelknoppen
+volgen de servervoorwaarden en het afbreken van een herstelaanvraag zet de
+bescherming niet terug. De oude inline-opmaak van herstelstappen is vervangen
+door centrale klassen met logische richtingen voor RTL.
+
+De browserketen controleert wijzigen via Edge, herstel aanvragen en afbreken,
+heropenen, een 503 zonder JSON, herstel vanuit de bron en een vertraagde oude
+lezing naast een nieuwe beschermingskeuze. Drie modi op 390, 820 en 1440 pixels,
+RTL, één Edge en de transitieve DS-laadketen worden gemeten. Mobiel en desktop
+zijn visueel bekeken. De elf bestaande ledendomeintests slagen.
+
+De twaalf gerichte tests slagen zonder overslagen. De DS-controle telt 121
+volledig gemigreerde productpagina's zonder schendingen. De overige 209
+productpagina's, verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
+
+De definitieve repositorycontrole slaagt. Er is niets naar productie uitgerold.

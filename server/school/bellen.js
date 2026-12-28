@@ -9,12 +9,18 @@ const { geeftKlas } = require('./waarneming');
 module.exports = (sctx) => {
   const { router, G, eigenVeld, K, S, schoon, gezinSessie, profielVan } = sctx;
 
-  const klanten = new Map(); // klasCode -> Set van { res, wie: 'leraar' | 'gezin:CODE' }
+  const klanten = new Map(); // klasCode -> Set van { res, wie: 'leraar' | 'gezin:CODE', magNog }
+  /* Een kanaal blijft uren open. Of het nog van die leraar of dat gezin is, wordt daarom bij
+     elk bericht opnieuw gevraagd: een waarneming stopt, iemand gaat van school. Dan gaat het
+     dicht, en telt het niet mee als bezorgd. */
   function stuur(kc, data, wie) {
     const set = klanten.get(kc); if (!set) return 0;
     let n = 0;
     const payload = 'event: bel\ndata: ' + JSON.stringify(data) + '\n\n';
-    for (const c of set) if (c.wie === wie) { try { c.res.write(payload); n++; } catch (e) {} }
+    for (const c of set) if (c.wie === wie) {
+      if (!c.magNog()) { set.delete(c); try { c.res.end(); } catch (e) {} continue; }
+      try { c.res.write(payload); n++; } catch (e) {}
+    }
     return n;
   }
 
@@ -87,7 +93,7 @@ module.exports = (sctx) => {
     if (!ik) return res.status(403).json({ error: 'Het belkanaal is voor de leraar en de ouders van deze klas.' });
     res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
     res.write('retry: 3000\n\n');
-    const client = { res, wie: ik.wie };
+    const client = { res, wie: ik.wie, magNog: () => (wieVoor(uit.token, bij) || {}).wie === ik.wie };
     let set = klanten.get(k.code); if (!set) { set = new Set(); klanten.set(k.code, set); }
     set.add(client);
     const hart = setInterval(() => { try { res.write(': ping\n\n'); } catch (e) {} }, 25000);

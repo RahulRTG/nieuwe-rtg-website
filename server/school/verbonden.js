@@ -79,13 +79,14 @@ module.exports = (sctx) => {
     k.waarnemer = { id: p.id, naam: p.naam, at: nu(), tot: totWanneer(req.body.dagen, klokNu()) };
     save();
     res.json({ ok: true, waarnemer: k.waarnemer,
-      uitleg: 'De waarneming loopt tot ' + k.waarnemer.tot.slice(0, 10) + ' en stopt dan vanzelf. Eerder stoppen kan altijd.' });
+      uitleg: 'De waarneming loopt tot ' + k.waarnemer.tot.slice(0, 10) + ' en stopt dan vanzelf. Eerder stoppen kan met dezelfde klascode.' });
   });
 
   router.post('/school/klas/overname-stop', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
+    const nam = waarnemerVan(k);
     k.waarnemer = null; save();
-    res.json({ ok: true });
+    res.json({ ok: true, klas: k.naam, gestopt: !!nam });   // welke klas, want op het scherm staat er vaak een andere open
   });
 
   /* ---------- de online les: thuiswerken met een knop ---------- */

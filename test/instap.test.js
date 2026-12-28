@@ -19,7 +19,7 @@ const { startServer, stop, stopNet } = require('./helper');
 const { HUISREGELS, stappenVan } = require('../server/school/instap');
 const { loopt, totWanneer, zonderDocent, MAX_DAGEN } = require('../server/school/waarneming');
 
-let srv, base, sch, leraar, inval, klas, gezin, kind, kindToken;
+let srv, base, sch, leraar, inval, klas, gezin, kind, kindToken, nieuw;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-instap-'));
 const fnd = (pad, body) => fetch(base + (pad.startsWith('/api/') ? pad : '/api/foundation' + pad), { method: 'POST',
   headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
@@ -36,14 +36,14 @@ test.before(async () => {
   await fetch(base + '/api/office/school/decide', { method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + kantoor.token },
     body: JSON.stringify({ code: sch.schoolCode, action: 'goedkeuren' }) });
-  const maak = async (naam) => {
+  nieuw = async (naam) => {
     const p = (await fnd('/api/foundation/school/personeel/aanmeld', { schoolCode: sch.schoolCode, naam, rol: 'leraar' })).body;
     await fnd('/api/foundation/school/personeel/besluit', { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken,
       personeelId: p.personeelId, akkoord: true });
     return p;
   };
-  leraar = await maak('Meester Joris');
-  inval = await maak('Invaller Kim');
+  leraar = await nieuw('Meester Joris');
+  inval = await nieuw('Invaller Kim');
   klas = (await fnd('/api/foundation/school/leraar/klas/maak', { schoolCode: sch.schoolCode, personeelToken: leraar.personeelToken,
     naam: '7B', trap: 'po', fase: 'po-g7' })).body;
 
@@ -214,13 +214,52 @@ test('na de einddatum staat een invaller overal buiten, en de school weet dat de
   assert.equal((await fnd('/school/hr/afwezig', { schoolCode: sch.schoolCode, personeelToken: leraar.personeelToken, soort: 'beter' })).status, 200);
   assert.deepEqual(await school(), { loopt: 0, let: [] });
   await later(0); assert.equal((await inzetten()).status, 200); assert.equal((await invaller()).kanaal, 200);
+
+  // de invaller moet er zelf ook zijn, en wie zich terugmeldt is er dezelfde dag weer
+  const meldt = async (wie, soort, extra) => { const r = await fnd('/school/hr/afwezig', { schoolCode: sch.schoolCode, personeelToken: wie.personeelToken, soort, ...extra });
+    assert.equal(r.status, 200, JSON.stringify(r.body)); return r.body.verlof; };
+  await meldt(leraar, 'ziek'); await meldt(inval, 'ziek'); await meldt(inval, 'ziek');   // twee keer gedrukt
+  const niemand = { loopt: 0, let: ['Klas 7B heeft nu geen docent: ook de vervanger is er niet. Een vervanger zet u in bij Personeelszaken.'] };
+  assert.deepEqual(await school(), niemand);
+  await meldt(inval, 'beter'); assert.deepEqual(await school(), { loopt: 1, let: [] });
+  await meldt(leraar, 'beter');
+
+  // een verlof zonder einddatum loopt door tot de leraar zelf zegt dat hij er weer is
+  const verlof = await meldt(leraar, 'verlof', { toelichting: 'bij mijn vader' });
+  assert.equal((await fnd('/school/hr/verlof/besluit', { ...beheer, personeelId: leraar.personeelId, verlofId: verlof.id, besluit: 'toegekend' })).status, 200);
+  assert.equal((await fnd('/school/hr/overzicht', beheer)).body.vandaagUit, 1);
+  await fnd('/school/personeel/toegang/intrek', { ...beheer, personeelId: inval.personeelId });
+  assert.deepEqual(await school(), niemand, 'de invaller is van school');
+  await meldt(leraar, 'beter'); assert.deepEqual(await school(), { loopt: 0, let: [] });
+  assert.equal((await fnd('/school/hr/overzicht', beheer)).body.vandaagUit, 0);
+  assert.equal((await fnd('/school/hr/afwezig', { schoolCode: sch.schoolCode, personeelToken: leraar.personeelToken, soort: 'beter' })).status, 404);
+});
+
+test('stoppen noemt de klas, en een belkanaal dat nog open staat levert dan niets meer af', async () => {
+  const i = await nieuw('Invaller Noor'), ik = { schoolCode: sch.schoolCode, personeelToken: i.personeelToken };
+  const over = await fnd('/school/klas/overname', { ...ik, klasCode: klas.code });
+  assert.match(over.body.uitleg, /Eerder stoppen kan met dezelfde klascode/);
+  const { ticket } = await (await fetch(base + '/api/foundation/school/belkanaal/ticket', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + i.personeelToken }, body: JSON.stringify({ klasCode: klas.code }) })).json();
+  const kanaal = await fetch(base + '/api/foundation/school/belkanaal?klasCode=' + klas.code + '&ticket=' + ticket);
+  let gelezen = ''; const klaar = (async () => { for await (const stuk of kanaal.body) gelezen += Buffer.from(stuk); })();
+  const belt = async kind => (await fnd('/school/bel', { klasCode: klas.code, code: gezin.code, token: gezin.token, naar: 'leraar', kind })).body.bezorgd;
+  assert.equal(await belt('ring'), 1);
+
+  assert.deepEqual((await fnd('/school/klas/overname-stop', { ...ik, klasCode: klas.code })).body, { ok: true, klas: '7B', gestopt: true });
+  assert.deepEqual((await kl('/school/klas/overname-stop')).body, { ok: true, klas: '7B', gestopt: false }, 'er nam niemand meer waar');
+  assert.equal(await belt('hangup'), 0, 'de invaller hoort dit gezin niet meer');
+  await klaar;                                       // de server sluit het kanaal
+  assert.match(gelezen, /"kind":"ring"/); assert.doesNotMatch(gelezen, /hangup/);
 });
 
 test('een klas mist alleen een docent als het hele team weg is en vervanging nodig is', () => {
   const vandaag = new Date().toISOString().slice(0, 10), over = d => new Date(Date.now() + d * 86400000).toISOString();
   const klasMet = (leraren, waarnemer) => [{ code: 'K1', naam: 'Groep 3', leraren: leraren.map(id => ({ id })), waarnemer }];
-  const verlof = v => ({ verlof: [{ soort: 'ziek', van: vandaag, tot: null, ...v }] });
-  const mist = (klassen, hr) => zonderDocent(klassen, hr).length;
+  const verlof = (...rijen) => ({ verlof: rijen.map(v => ({ soort: 'ziek', van: vandaag, tot: null, ...v })) });
+  const dag = d => over(d).slice(0, 10), hier = { status: 'actief' };
+  const beeld = (klassen, hr, wie) => zonderDocent(klassen, { hr, personeel: { a: hier, b: hier, z: hier, ...wie } });
+  const mist = (...x) => beeld(...x).length;
 
   assert.equal(mist(klasMet(['a']), { a: verlof({}) }), 1);
   assert.equal(mist(klasMet(['a', 'b']), { a: verlof({}) }), 0, 'een collega van het vaste team staat er gewoon');
@@ -231,5 +270,25 @@ test('een klas mist alleen een docent als het hele team weg is en vervanging nod
   // een lopende waarneming: pas vlak voor het einde, en alleen als de leraar er dan nog niet is
   const w = d => ({ id: 'z', naam: 'Kim', tot: d && over(d) });
   assert.deepEqual([w(10), w(2), w(null)].map(x => mist(klasMet(['a'], x), { a: verlof({}) })), [0, 1, 0]);
-  assert.equal(mist(klasMet(['a'], w(2)), { a: verlof({ tot: over(1).slice(0, 10) }) }), 0, 'dan is de leraar al terug');
+  assert.equal(mist(klasMet(['a'], w(2)), { a: verlof({ tot: dag(1) }) }), 0, 'dan is de leraar al terug');
+
+  // wie van school is, is er niet; en een waarnemer die er zelf niet is, telt niet
+  const weg = d => ({ status: 'ingetrokken', ingetrokkenAt: over(d) });
+  assert.deepEqual([mist(klasMet(['a']), {}, { a: weg(-5) }), mist(klasMet(['a', 'b']), {}, { a: weg(-5) }), mist(klasMet(['onbekend']), {})], [1, 0, 1]);
+  assert.equal(mist(klasMet(['a'], w(10)), {}, { a: weg(-5) }), 0);
+  for (const [hr, wie] of [[{ z: verlof({}) }], [{ z: verlof({ vervangingNodig: false }) }], [{}, { z: weg(-1) }]]) {
+    const [r, ...rest] = beeld(klasMet(['a'], w(10)), { a: verlof({}), ...hr }, wie);
+    assert.deepEqual([r.loopt, r.vervangerWeg, r.tot, rest.length], [false, true, null, 0]);
+    assert.equal(mist(klasMet(['a'], w(10)), hr, wie), 0, 'de eigen leraar staat er gewoon');
+  }
+
+  // beter gemeld is vandaag weer aan het werk; een andere regel die nog loopt, blijft gelden
+  assert.equal(mist(klasMet(['a']), { a: verlof({ tot: vandaag, beterAt: over(0) }) }), 0);
+  assert.equal(mist(klasMet(['a']), { a: verlof({ tot: vandaag, beterAt: over(0) }, { soort: 'verlof', status: 'toegekend' }) }), 1);
+
+  // een oude einddatum hoort er alleen bij als het team er sindsdien niet is
+  const tot = (...rijen) => beeld(klasMet(['a'], w(-30)), { a: verlof(...rijen) })[0].tot;
+  assert.deepEqual([tot({ van: dag(-40) }), tot({}), tot({}, { van: dag(-40), tot: dag(-25) })], [dag(-30), null, null]);
+  assert.equal(beeld(klasMet(['a'], w(-30)), {}, { a: weg(-40) })[0].tot, dag(-30));
+  assert.equal(beeld(klasMet(['a'], w(-30)), {}, { a: weg(-5) })[0].tot, null);
 });

@@ -605,8 +605,10 @@ dashboard vragen het daar: na de einddatum staat een invaller overal buiten.
 
 **Dat een vervanging vanzelf stopt, mag niet ongemerkt gaan.** Het dashboard
 meldt een klas zonder docent: nu, of vanaf drie dagen voordat de lopende
-vervanging stopt terwijl de eigen docent er dan nog niet is. Het noemt de klas
-en de datum, en niet wie er afwezig is of waarom.
+vervanging stopt terwijl de eigen docent er dan nog niet is. Een docent die van
+school is telt als afwezig, en een vervanger die zelf ziek is telt niet als
+vervanger. Het noemt de klas en de datum, en niet wie er afwezig is of waarom.
+Verlof zonder einddatum loopt door tot de docent zelf zegt dat hij er weer is.
 
 **Vijf dingen is geen afkapgrens maar een eigenschap.** De nieuwe docent krijgt
 hoogstens vijf stappen omdat er maar vijf dingen tegelijk waar kunnen zijn --

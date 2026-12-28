@@ -22,6 +22,9 @@ window.SPart.mijnhr = function () {
     if (r.body.error) { $('#mijnHR').innerHTML = '<p class="stil">' + esc(r.body.error) + '</p>'; return; }
     var d = r.body.dossier, c = d.contract;
     var ziek = (d.verlof || []).find(function (v) { return v.soort === 'ziek' && !v.tot; });
+    var vandaag = new Date().toISOString().slice(0, 10);
+    // verlof zonder einddatum loopt door tot je zegt dat je er weer bent
+    var opVerlof = (d.verlof || []).find(function (v) { return v.status === 'toegekend' && !v.tot && v.van <= vandaag; });
     var verlof = (d.verlof || []).slice(0, 8).map(function (v) {
       return '<div class="item"><span>' + esc(v.soort) + ' <span class="stil">van ' + esc(v.van) +
         (v.tot ? ' tot ' + esc(v.tot) : ' (loopt)') + '</span></span><span class="tag">' + esc(v.status) +
@@ -45,7 +48,8 @@ window.SPart.mijnhr = function () {
       '<div class="kop h-mt80">Ziek en verlof</div>' + verlof +
       '<div class="rij h-mt50">' +
       (ziek ? '<button class="knop p" id="mhBeter" type="button">Ik ben weer beter</button>'
-            : '<button class="knop" id="mhZiek" type="button">Ziek melden</button>') +
+            : '<button class="knop" id="mhZiek" type="button">Ziek melden</button>' +
+              (opVerlof ? '<button class="knop p" id="mhBeter" type="button">Ik ben er weer</button>' : '')) +
       '<input class="veld h-kolom10" id="mhVan" type="date" aria-label="Verlof van">' +
       '<input class="veld h-kolom10" id="mhTot" type="date" aria-label="Verlof tot">' +
       '<input class="veld" id="mhToe" maxlength="200" placeholder="Toelichting bij het verlof" aria-label="Toelichting">' +

@@ -9,7 +9,8 @@
    personeelszaken (./hr-verlof.js). WIE ER NU VOOR DE KLAS STAAT vraagt iedereen
    hier: de poorten, het belkanaal met de gezinnen, het beginscherm, de werkdruk,
    de online les en het dashboard. Elk van die plekken had zijn eigen regel, en
-   alleen de poort keek naar de datum. */
+   alleen de poort keek naar de datum. Hetzelfde geldt voor WIE ER NIET IS:
+   personeelszaken, de vervanging en het dashboard lezen het hier. */
 const { datum } = require('../lib/klok');
 
 const WAARNEEM_DAGEN = 14;
@@ -35,22 +36,45 @@ function geeftKlas(k, p) {
   return p.id === k.leraarId || (k.leraren || []).some(x => x.id === p.id) || !!(w && w.id === p.id);
 }
 
+/* De regels in een dossier waarmee iemand er op die dag niet is: ziek gemeld, of
+   met toegekend verlof. Zonder einddatum geldt een regel tot nader order. Wie zich
+   terugmeldt is er die dag weer, ook al is dat meteen de laatste dag van die regel. */
+const vandaag = () => datum().toISOString().slice(0, 10);
+const afwezig = (dossier, dag = vandaag()) => ((dossier || {}).verlof || []).filter(v =>
+  (v.soort === 'ziek' || v.status === 'toegekend') && !v.beterAt && v.van <= dag && (!v.tot || v.tot >= dag));
+
+// werkt deze medewerker hier op die dag nog? Wie is ingetrokken of afgewezen, niet
+function inDienst(sch, id, dag) {
+  const p = (sch.personeel || {})[id];
+  return !!p && (p.status === 'actief' || String(p.ingetrokkenAt || '').slice(0, 10) > dag);
+}
+
+// de waarnemer die er vandaag ook echt is: niet zelf ziek, met verlof of van school
+function vervangerNu(k, sch) {
+  const w = waarnemerVan(k), dag = vandaag();
+  return w && inDienst(sch, w.id, dag) && !afwezig((sch.hr || {})[w.id], dag).length ? w : null;
+}
+
 /* De klassen waar niemand voor staat: het hele vaste team is er niet en er
    neemt niemand waar, nu of zodra de lopende vervanging stopt. Dat zij vanzelf
    stopt is de bedoeling; dat niemand het merkt niet. Een verlof waarbij geen
-   vervanging nodig is laat geen gat achter. Er komt geen naam en geen reden
-   uit: wie er ziek is, staat bij personeelszaken. */
-function zonderDocent(klassen, hr) {
+   vervanging nodig is laat geen gat achter; een leraar die van school is altijd.
+   Er komt geen naam en geen reden uit: wie er ziek is, staat bij personeelszaken. */
+function zonderDocent(klassen, sch) {
   const nu = datum().getTime();
-  const weg = (id, dag) => (((hr || {})[id] || {}).verlof || []).some(v => (v.soort === 'ziek' || v.status === 'toegekend')
-    && v.vervangingNodig !== false && v.van <= dag && (!v.tot || v.tot >= dag));
+  // is hij er op `dag` niet, en was dat op `toen` ook al zo?
+  const gat = (id, dag, toen) => !inDienst(sch, id, toen)
+    || afwezig((sch.hr || {})[id], dag).some(v => v.vervangingNodig !== false && v.van <= toen);
   return klassen.map(k => {
-    const team = k.leraren || (k.leraarId ? [{ id: k.leraarId }] : []), w = waarnemerVan(k);
-    if (!team.length || (w && !(w.tot && Date.parse(w.tot) - nu <= MELD_DAGEN * 86400000))) return null;
-    const vanaf = (w ? w.tot : new Date(nu).toISOString()).slice(0, 10);
-    if (!team.every(x => weg(x.id, vanaf))) return null;
-    return { klas: k.naam, klasCode: k.code, loopt: !!w, tot: k.waarnemer && k.waarnemer.tot ? k.waarnemer.tot.slice(0, 10) : null };
+    const team = k.leraren || (k.leraarId ? [{ id: k.leraarId }] : []), w = vervangerNu(k, sch);
+    const weg = (dag, toen = dag) => team.length > 0 && team.every(x => gat(x.id, dag, toen));
+    const rij = { klas: k.naam, klasCode: k.code, loopt: !!w, tot: null };
+    if (w) return w.tot && Date.parse(w.tot) - nu <= MELD_DAGEN * 86400000 && weg(w.tot.slice(0, 10)) ? { ...rij, tot: w.tot.slice(0, 10) } : null;
+    if (!weg(vandaag())) return null;
+    // Een oude einddatum zegt alleen iets als het team er sinds die dag niet is.
+    const eind = waarnemerVan(k) ? '' : String((k.waarnemer || {}).tot || '').slice(0, 10);
+    return { ...rij, vervangerWeg: !!waarnemerVan(k), tot: eind && weg(vandaag(), eind) ? eind : null };
   }).filter(Boolean);
 }
 
-module.exports = { loopt, totWanneer, waarnemerVan, geeftKlas, zonderDocent, WAARNEEM_DAGEN, MAX_DAGEN };
+module.exports = { loopt, totWanneer, waarnemerVan, geeftKlas, afwezig, vervangerNu, zonderDocent, WAARNEEM_DAGEN, MAX_DAGEN };

@@ -599,6 +599,8 @@ const EIGEN_MODULE = new Map([
   // Werk OS-gatenlijst, punt 1: een andere werkruimte probeert facturen te
   // bereiken. Het onderwerp is de werkruimtegrens in `vind`.
   ['werkos-factuur-idor.test.js', ['server/bedrijf/ondernemen-factuur.js']],
+  // Leent alleen wachtOpWaarde uit ./helper; er is geen server en dus geen /api/ om over te liegen.
+  ['klokbeurt.test.js', ['server/lib/klokbeurt.js']],
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],

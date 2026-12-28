@@ -14,7 +14,7 @@
    per stuk een cent bij; daarvoor splitst hooguit een regel in tweeen. */
 'use strict';
 
-const naarCenten = (n) => Math.round((Number(n) || 0) * 100);
+const { naarCenten } = require('../geld/eenheid');
 
 // [{ item, aantal, stuk }] met `stuk` in centen; leeg als er niets te verdelen is.
 function verdeel(items, totaalC) {

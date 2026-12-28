@@ -19,8 +19,48 @@ const os = require('os');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
 const { invoerVersheid } = require('../scripts/lib/invoerspoor');
+const { gewijzigdePaden } = require('../scripts/lib/basis');
 
 const PRELOAD = path.join(__dirname, '..', 'scripts', 'lib', 'invoerspoor-preload.js');
+
+test('CURE één Git-lezer behoudt verschillende oordelen over hernoeming en verwijdering', () => {
+  const r = repo();
+  try {
+    const oud = 'café\toud.txt', nieuw = 'regel\nnieuw.txt';
+    r.schrijf(oud, 'unieke inhoud voor hernoeming'); r.commit('oude bron');
+    const basis = r.git('rev-parse', 'HEAD');
+    r.git('mv', '--', oud, nieuw);
+    assert.deepStrictEqual(gewijzigdePaden(r.d, basis), [{ status: 'R', oudPad: oud, pad: nieuw }]);
+    const gescheiden = gewijzigdePaden(r.d, basis, 'werkboom', { hernoemingen: false });
+    assert.ok(gescheiden.some(x => x.status === 'D' && x.pad === oud));
+    assert.ok(gescheiden.some(x => x.status === 'A' && x.pad === nieuw));
+    r.commit('hernoemd');
+    assert.deepStrictEqual(gewijzigdePaden(r.d, basis, 'HEAD'), [{ status: 'R', oudPad: oud, pad: nieuw }]);
+    assert.throws(() => gewijzigdePaden(r.d, basis, 'HEAD', { ongevolgd: true }));
+    assert.throws(() => gewijzigdePaden(r.d, '--output=onverwacht.txt'), /Ongeldige Git-referentie/);
+    assert.ok(!fs.existsSync(path.join(r.d, 'onverwacht.txt')));
+    assert.throws(() => gewijzigdePaden(r.d, 'geen-bestaande-commit'), /git|Command failed/);
+    fs.unlinkSync(path.join(r.d, nieuw));
+    assert.deepStrictEqual(gewijzigdePaden(r.d, 'HEAD'), [{ status: 'D', oudPad: nieuw, pad: nieuw }]);
+  } finally { fs.rmSync(r.d, { recursive: true }); }
+});
+
+for (const naam of ['café.txt', 'tab\tnaam.txt', 'regel\nnaam.txt', 'quote"naam.txt', 'slotspatie ']) {
+  test('CURE versheid ziet gewijzigde invoer ' + JSON.stringify(naam), () => {
+    const r = repo();
+    try {
+      r.schrijf(naam, 'voor'); r.commit('invoer');
+      const stempel = { commit: r.git('rev-parse', 'HEAD'), boomVuil: false,
+        invoer: { meting: 'invoerspoor', boomVuil: false, ongecommitteInvoer: [],
+          bestanden: [naam], bestaat: [], mappen: [], omgeving: [], onwaarneembaar: [] } };
+      assert.strictEqual(r.versheid(stempel).stand, 'actueel');
+      r.schrijf(naam, 'na'); r.commit('gewijzigde invoer');
+      const uit = r.versheid(stempel);
+      assert.strictEqual(uit.stand, 'mogelijk-verouderd', JSON.stringify(uit));
+      assert.ok(uit.geraakt.includes(naam));
+    } finally { fs.rmSync(r.d, { recursive: true }); }
+  });
+}
 
 function repo() {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-invoer-'));

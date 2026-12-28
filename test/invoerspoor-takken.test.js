@@ -17,6 +17,17 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { blok, invoerVersheid, wijzigingen } = require('../scripts/lib/invoerspoor');
+const { gewijzigdePaden } = require('../scripts/lib/basis');
+
+test('CURE onvolledige, onopgeloste of ondecodeerbare Git-invoer is nooit een lege wijziging', t => {
+  const cp = require('node:child_process');
+  for (const uitvoer of [Buffer.from('M\0a.txt'), Buffer.from('R100\0oud\0'),
+    Buffer.from('U\0conflict.txt\0'), Buffer.from([77, 0, 255, 0])]) {
+    const m = t.mock.method(cp, 'execFileSync', () => uitvoer);
+    try { assert.throws(() => gewijzigdePaden('.', 'HEAD')); }
+    finally { m.mock.restore(); }
+  }
+});
 
 const NODE = Number(process.versions.node.split('.')[0]);
 

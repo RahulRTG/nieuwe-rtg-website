@@ -89,7 +89,7 @@ Samenvattingen en agentwerkregels staan in `DOCUMENTENKAART.md`, dat niet vanzel
 - `TOESTEL.md` is AI op het toestel van het lid
 - `MACHINE.md` is de laag die de motoren aan elkaar riemt
 - `LAT.md` is de technische lat
-- `ZERO.md` is het Zero-Debt-programma
+- `ZERO.md`: verplicht CURE-protocol
 - `BEWIJSLUS.md` is het besluit om GEEN laag boven de bewijsmachine te bouwen
 - `CONSOLIDATIE.md` is het opruimbesluit van de eigenaar; lees het vóór elke PR
 - `AFBOUWPROGRAMMA.md` is het eigenaarsbesluit van 11 oktober 2026, en het is leidend

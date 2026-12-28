@@ -1542,3 +1542,41 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Drie routes strakker
 vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
 Logs: `.review/persoonsportalen-build.log`, `.review/persoonsportalen-check.log`
 en `.review/persoonsportalen-ratel.log`. Geen productiepublicatie.
+
+## Organisatieportalen en toegewezen veldwerk — 28 december 2026
+
+`os-portaal.html` en `os-veld.html` gebruiken nu uitsluitend de DS-root en
+zelf gehoste fonts, met de bestaande werkruimte en één Edge. De partner-,
+gemeente- en ondernemersprojectie behouden hun verschillende domeinantwoorden.
+Na openen krijgt de dossierkop focus. Edge biedt per projectie de passende
+leesactie; persoonsgegevens worden niet aan gemeentecijfers toegevoegd.
+Codes blijven buiten browseropslag. Gelijktijdig openen is geblokkeerd en een
+mislukt nieuw verzoek laat geen vorig dossier zichtbaar.
+
+De werklijst behoudt toewijzing als grens. Edge bereidt een rapport voor of
+vernieuwt de lijst. Een adres openen blijft een afzonderlijke geauditeerde
+handeling. Een laat adresantwoord wordt na vernieuwen genegeerd. Noteren
+blokkeert herhaalde klikken zolang het verzoek loopt; een verloren antwoord
+wordt als onzeker gemeld, zonder automatische herhaling. Na herladen is het
+werkelijk opgeslagen rapport terug te lezen. Een weigering om af te ronden
+blijft de domeinmelding tonen. Bij mislukt ophalen verdwijnt oude dossierinhoud.
+
+**18 gerichte controles geslaagd, zonder skips**: vijf nieuwe browserproeven,
+vijf bestaande DS-proeven voor de drie persoonsportalen en acht bestaande
+controles in `rtfosschermen.e2e.js` en `rtfos-afmaak.test.js`. De nieuwe proeven
+gebruiken een echte server, tijdelijke database en benoemde accounts; alleen
+fouten en vertraagde/verloren antwoorden worden gecontroleerd opgewekt.
+Drie breedtes, drie thema's, RTL, 200% tekst, uitsluitend DS-bladen en één Edge
+zijn gemeten. Mobiele en desktopbeelden zijn bekeken. De eerste fixture miste
+de vereiste business_sponsorships-module; die is via de bestaande beheerroute
+in de teststad geactiveerd, zonder productie- of autorisatiegrens te wijzigen.
+Logs: `.review/werkportalen-tests.log`, `.review/werkportalen-gecontroleerd.log`.
+
+Migratiestand: **179/332 HTML-schermen**, 153 resterend. Dit zijn twee routes
+met vier rollen, geen vier extra HTML-migraties. Productiekwalificatie blijft
+apart; de volledige repositorysuite is hiermee niet uitgevoerd.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
+vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
+Logs: `.review/werkportalen-build.log`, `.review/werkportalen-check.log` en
+`.review/werkportalen-ratel.log`. Geen productiepublicatie.

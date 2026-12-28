@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3685 bestanden en 24157 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3686 bestanden en 24162 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3685 |
-| losse beweringen (`test(...)`) | 24157 |
+| toetsbestanden | 3686 |
+| losse beweringen (`test(...)`) | 24162 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 849 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 163 |
+| niets van beide | 164 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-556 bestanden, 1102 beweringen.
+557 bestanden, 1107 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3313,6 +3313,7 @@ toets omvalt.
 | `foundation-spelen-ds.e2e.js` | 3 | -- | Spelen blijft lokaal: geen ranglijst of blijvende prestatie, wel toetsenbord en Edge. |
 | `foundation-sw-cache.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-wensen-ds.e2e.js` | 3 | -- | Gezinswensen, klusjes en zakgeld met echte server en profielrollen. |
+| `foundation-werkportalen-ds.e2e.js` | 5 | -- | Organisatieprojecties en toegewezen veldwerk, met echte accounts en domeinopslag. |
 | `foundation-werkvormen-ds.e2e.js` | 3 | -- | Echte werkvormen: lokaal presenteren, duurzame projecten en live klasdeelname. |
 | `foundation-zorg-ds.e2e.js` | 3 | -- | Zorginformatie: echte toestemming, afgeschermde bewerking en modelvrije hulp. |
 | `foundationmailscherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE TWEE FOUNDATIONSCHERMEN DIE GEEN ENKELE TOETS AFLEGDE. De toegankelijkheidskeuring telt per scherm of een toets hem WERKELIJK aflegt -- niet of een veegtoets hem aantikt of een cache hem ophaalt. |

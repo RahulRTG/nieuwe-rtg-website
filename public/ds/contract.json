@@ -437,6 +437,8 @@
     "public/apps/foundation/kwestiekantoor.html": "test/foundation-bestuur-ds.e2e.js",
     "public/apps/foundation/os-donateur.html": "test/foundation-persoonsportalen-ds.e2e.js",
     "public/apps/foundation/os-deelnemer.html": "test/foundation-persoonsportalen-ds.e2e.js",
-    "public/apps/foundation/os-vrijwilliger.html": "test/foundation-persoonsportalen-ds.e2e.js"
+    "public/apps/foundation/os-vrijwilliger.html": "test/foundation-persoonsportalen-ds.e2e.js",
+    "public/apps/foundation/os-portaal.html": "test/foundation-werkportalen-ds.e2e.js",
+    "public/apps/foundation/os-veld.html": "test/foundation-werkportalen-ds.e2e.js"
   }
 }

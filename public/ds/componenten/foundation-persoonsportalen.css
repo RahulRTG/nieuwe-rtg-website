@@ -1,5 +1,7 @@
 /* Eigen dossiers: rustige feiten, toegankelijke invoer en discrete statusaccenten. */
 @layer rtg.component {
+ .ds-foundation-persoonsportalen a { color:var(--ds-inkt); text-decoration-color:var(--ds-detail-goud); text-underline-offset:.2em; }
+ .ds-foundation-persoonsportalen a:hover { text-decoration-color:var(--ds-detail-rood); }
  .ds-foundation-persoonsportalen main { max-inline-size:58rem; }
  .ds-foundation-persoonsportalen h2.sec { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); color:var(--ds-inkt); font-weight:400; }
  .ds-foundation-persoonsportalen label.sec { display:block; }

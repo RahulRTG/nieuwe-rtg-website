@@ -208,7 +208,7 @@ function markeerVerzonden(id){ const l = verzonden(); if (!l.includes(id)){ l.pu
 // Het cv uit de RTF-cv-maker (localStorage) omzetten naar het formaat dat de
 // server verwacht. Zo solliciteer je met precies wat je hier hebt ingevuld.
 function bouwCv(){
-  let raw; try { raw = JSON.parse(localStorage.getItem('rtf_cv')||'null'); } catch(e){}
+  let raw; try { raw = JSON.parse(localStorage.getItem('rtf_cv_' + s.code + '_' + s.profiel.id)||'null'); } catch(e){}
   if (!raw) return null;
   const v = raw.velden || {};
   const werk = (raw.werk||[]).filter(w=>w.functie||w.bedrijf).map(w=>{

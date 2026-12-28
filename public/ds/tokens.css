@@ -100,6 +100,8 @@
     --ds-grond: var(--ds-p-ivoor);
     --ds-oppervlak: var(--ds-p-ivoor-licht);
     --ds-oppervlak-sterk: var(--ds-p-wit);
+    --ds-document-grond: var(--ds-p-wit);
+    --ds-document-inkt: var(--ds-p-zwart);
     --ds-inkt: var(--ds-p-zwart);
     --ds-inkt-zacht: var(--ds-p-grijs);
     --ds-lijnkleur: var(--ds-p-lijn);

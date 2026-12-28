@@ -11,7 +11,7 @@
   function antwoord(r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || 'Dit is nu niet beschikbaar.'); return d; }); }
   function rtf(pad, body) { return fetch('/api/rtf' + pad, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify(body || {}) }).then(antwoord); }
   function profielBody(extra) { return Object.assign({ code:sessie.code, token:sessie.token }, extra || {}); }
-  function cvLees() { try { return JSON.parse(localStorage.getItem('rtf_cv') || 'null'); } catch (e) { return null; } }
+  function cvLees() { try { return JSON.parse(localStorage.getItem('rtf_cv_' + sessie.code + '_' + sessie.profiel.id) || 'null'); } catch (e) { return null; } }
   function cvStatus() {
     var raw = cvLees(), v = raw && raw.velden || {}, werk = raw && raw.werk || [], opleiding = raw && raw.opleiding || [];
     var contact = String(v.email || v.telefoon || v.woonplaats || '').trim();

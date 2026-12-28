@@ -1148,3 +1148,51 @@ zijn geslaagd; de registers en ontwerpratel zijn bijgewerkt.
 
 Stand: 150 van 330 schermen gemigreerd; 180 resterend. Dit is lokale validatie,
 geen productiekwalificatie. De 912 vervallen APPWERKT-bewijzen blijven open.
+
+### CV, maandbegroting en beroepen — één loopbaanpresentatie
+
+CV-maker, Maandbegroting en Beroepenbibliotheek zijn aangesloten op de centrale
+DS-schil met één Edge. Bewerken en voorbeeld, begroting en spaartijd, catalogus,
+eigen selectie en lege zoekresultaten zijn gecontroleerd op 390/820/1440 pixels,
+drie modi en RTL. De bestaande desktopwerkruimte, gezinsbalk en domeinrechten
+blijven bij hun eigen runtime. De begroting toont invoer en uitkomst samen in
+een doorlopend formulier; de vorige automatische onderverdeling is daar
+verwijderd. Edge opent de relevante CV-, begrotings- en selectiehandelingen.
+
+De CV-maker bewaart per gezinsprofiel. Geld & Later en Werk lezen dezelfde
+profielgebonden sleutel. Oude lokale CV-gegevens zonder bekende eigenaar
+worden niet automatisch overgenomen of gewist. Dit is een scheiding binnen de
+app, geen versleuteling van browseropslag. Opslagweigering wordt zichtbaar;
+leegmaken bij geweigerde opslag verliest het open concept niet. Velden hebben
+namen en labels, het voorbeeld behandelt invoer als tekst en de printweergave
+gebruikt een witte documentgrond met donkere tekst, onafhankelijk van de modus.
+De browserproef test de printweergave en het aanroepen van de printdialoog;
+zij kwalificeert geen fysieke printer of uiteindelijke PDF-download.
+
+De maandbegroting meldt dat invoer bij sluiten verloren gaat. Er wordt geen
+geld verplaatst. De verdeling gebruikt native meters en uitgeschreven waarden,
+zonder stijlinjecties. Ook dubbele tekstgrootte op 390 pixels is gecontroleerd.
+De beroepenbron registreert een selectie; de interface belooft daarom geen
+softwaredownload. Synthetische winkelwaarden, sterren en bestandsgroottes zijn
+uit scherm en export verwijderd. De bestaande catalogus en selectie-API blijven
+behouden. Een geweigerde verwijdering houdt de selectie zichtbaar en toont een
+herstelbare melding.
+
+Zestien lokale controles zijn geslaagd zonder overslagen: drie nieuwe
+browserketens, vijf regressieketens van leren/geld/buurt, drie bestaande
+catalogusproeven en vijf broncontroles van Geld & Later. De CV-keten controleert
+ook profielscheiding, opslagweigering, heropenen, de twee bestaande afnemers en
+het behouden van de sollicitatiegrens voor minderjarigen. Selectie bewaren en
+verwijderen lopen via een echte tijdelijke server; opslag- en serverweigering
+worden gericht geïnjecteerd. Representatieve beelden zijn visueel beoordeeld.
+Bewijs: `.review/foundation-loopbaan-*`.
+
+Stand: 153 van 330 schermen gemigreerd; 177 resterend. De centrale documenttokens
+vereisen bijgewerkte websitebeelden: drie echte appbeelden en hun bronregister
+zijn opnieuw gegenereerd. Dit is lokale schermvalidatie, geen onafhankelijke
+productiekwalificatie of productie-uitrol. De vervallen APPWERKT-bewijzen blijven
+een afzonderlijk releasepunt.
+
+Build, centrale DS-controle en volledige repositorycontrole zijn geslaagd.
+Registers en ontwerpratel zijn bijgewerkt; 912 vervallen APPWERKT-bewijzen
+blijven zichtbaar in de afzonderlijke releasecontrole.

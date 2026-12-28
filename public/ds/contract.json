@@ -154,7 +154,8 @@
     "foundation-gezin",
     "foundation-zorg",
     "foundation-dag",
-    "foundation-route"
+    "foundation-route",
+    "foundation-loopbaan"
   ],
   "themabaar": [
     "--ds-grond",
@@ -400,6 +401,9 @@
     "public/apps/foundation/veilig-vertrouwd.html": "test/foundation-dag-ds.e2e.js",
     "public/apps/foundation/leren.html": "test/foundation-route-ds.e2e.js",
     "public/apps/foundation/geld-later.html": "test/foundation-route-ds.e2e.js",
-    "public/apps/foundation/meedoen-ontdekken.html": "test/foundation-route-ds.e2e.js"
+    "public/apps/foundation/meedoen-ontdekken.html": "test/foundation-route-ds.e2e.js",
+    "public/apps/foundation/cv.html": "test/foundation-loopbaan-ds.e2e.js",
+    "public/apps/foundation/budget.html": "test/foundation-loopbaan-ds.e2e.js",
+    "public/apps/foundation/beroepen.html": "test/foundation-loopbaan-ds.e2e.js"
   }
 }

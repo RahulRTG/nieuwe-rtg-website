@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,64 +9,24 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  /* De bibliotheek houdt zijn eigen wereldkeuze, maar draagt hem in de stijl
-     van het deelmenu: een rustige balk met kleine kapitalen en een gouden
-     streep onder de wereld waar u staat, in plaats van twee grote blokken. Zo
-     is het huis er een, ook waar de app zijn schakelaar zelf regelt. Het
-     aantal blijft als onderregel staan; alleen de vorm verandert. */
-  .werelden{display:flex;gap:.15rem;flex-wrap:wrap;margin:.6rem 0 1.1rem;padding:0 0 .1rem;
-    border-bottom:1px solid var(--lijn);}
-  .wereld{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;
-    margin-bottom:-1px;padding:.5rem .8rem .55rem;cursor:pointer;text-align:left;
-    color:var(--zacht);font-family:Inter,sans-serif;font-size:.72rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;}
-  .wereld:hover{color:var(--txt);}
-  .wereld.aan{color:var(--txt);border-bottom-color:var(--goud,#857007);}
-  .wereld small{display:block;font-weight:400;color:var(--zacht);font-size:.68rem;
-    letter-spacing:.04em;text-transform:none;margin-top:.15rem;}
-  .zoekrij{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem;}
-  .zoekrij .veld{flex:1;min-width:9rem;}
-  .apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;}
-  .app{padding:.8rem .9rem;}
-  .app .cat{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--zacht);}
-  .app b{display:block;margin:.2rem 0 .1rem;}
-  .app small{color:var(--zacht);font-size:.76rem;display:block;}
-  .app .rij{display:flex;align-items:baseline;gap:.5rem;margin-top:.5rem;}
-  .app s{color:var(--zacht);font-size:.76rem;}
-  .app .gratis{color:var(--accent-tekst);font-weight:700;font-size:.8rem;}
-  .app .knop{margin-left:auto;padding:.35rem .8rem;font-size:.8rem;}
-  .blader{display:flex;gap:.6rem;align-items:center;justify-content:center;margin-top:.9rem;color:var(--zacht);font-size:.82rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.8rem 0;}
-  .wijs{font-size:.8rem;color:var(--zacht);border:1px solid var(--lijn);border-radius:0;padding:.6rem .8rem;margin-bottom:.9rem;line-height:1.5;}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Beroepen-Bibliotheek</h1>
-  <p class="intro">Twee miljoen leer-apps over echte beroepen: een miljoen voor technische en agrarische vakken en een miljoen voor het bedrijfsleven. Van verkenner tot grootmeester, en hier altijd gratis.</p>
-  <div class="wijs"><b>Een vak leren is goud waard:</b> kies een beroep dat je leuk lijkt en begin gewoon bij het leerpad. Met je handen of met je hoofd; allebei is even knap.</div>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-loopbaan ds-foundation-beroepen" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="wrap ds-taak ds-foundation-inhoud" id="main">
+  <h1 class="ds-titel ds-titel--scherm">Beroepen-Bibliotheek</h1>
+  <p class="intro">Verken beroepen en bijbehorende leeronderwerpen. Bewaar wat u aanspreekt in uw eigen selectie; daarmee wordt geen losse app gedownload.</p>
+  <div class="wijs"><b>Uw volgende stap:</b> bewaar leeronderwerpen die passen bij uw plannen. De selectie helpt u oriënteren en schrijft u niet in voor een opleiding.</div>
 
   <div class="werelden" role="group" aria-label="Kies een wereld">
-    <button class="wereld aan" data-w="techniek" type="button">Technisch &amp; agrarisch<small>1.000.000 apps · 100 beroepen</small></button>
-    <button class="wereld" data-w="zaken" type="button">Bedrijfsleven<small>1.000.000 apps · 100 beroepen</small></button>
+    <button class="wereld aan" aria-pressed="true" data-w="techniek" type="button">Technisch &amp; agrarisch<small>100 beroepen</small></button>
+    <button class="wereld" aria-pressed="false" data-w="zaken" type="button">Bedrijfsleven<small>100 beroepen</small></button>
   </div>
   <div class="zoekrij">
     <select id="bbBeroep" class="veld" aria-label="Beroep"><option value="">Alle beroepen</option></select>
@@ -74,11 +34,12 @@
   </div>
   <div class="zoekrij">
     <input id="bbZoek" class="veld" placeholder="Zoek een beroep of app-soort" maxlength="60" aria-label="Zoeken">
-    <button class="knop stil" id="bbMijn" type="button">Mijn beroeps-apps</button>
+    <button class="knop stil" id="bbMijn" type="button" data-ds-actie="Mijn beroepsselectie bekijken">Mijn selectie</button>
   </div>
+  <p id="bbStatus" role="status"></p>
   <div class="apps" id="bbGrid"><div class="leeg">Laden...</div></div>
   <div class="blader" id="bbBlader"></div>
-</div>
+</main>
 
 <script src="/shared/glyf.js"></script>
 <script src="sessie.js"></script>
@@ -99,15 +60,14 @@ const api = (pad, body) => fetch('/api/rtf/beroepen' + pad, {
 const ST = { wereld: 'techniek', beroep: '', soort: '', zoek: '', pagina: 1, mijn: false };
 let OVERZICHT = null, TOON = [];
 /* Meenemen (shared/uitvoer.js): de lijst die nu op het scherm staat -- de
-   pagina uit de catalogus, of "Mijn beroeps-apps". Dezelfde velden als op de
+   pagina uit de catalogus, of "Mijn selectie". Dezelfde velden als op de
    tegel: welk beroep, welk niveau, welke soort. */
 if (window.RTGUitvoer) RTGUitvoer.bron(function(){
   if (!TOON.length) return null;
   return {
     naam: ST.mijn ? 'mijn-beroeps-apps' : 'beroepen-catalogus',
-    kolommen: ['naam','beroep','niveau','soort','versie','omvang in MB','sterren'],
-    rijen: TOON.map(a => [a.naam, a.beroep, a.niveau, a.soort, a.versie,
-      String(a.grootteMB), a.sterren.toFixed(1)])
+    kolommen: ['naam','beroep','niveau','soort'],
+    rijen: TOON.map(a => [a.naam, a.beroep, a.niveau, a.soort])
   };
 });
 
@@ -124,7 +84,7 @@ function vulFilters(){
 document.querySelectorAll('.wereld').forEach(k => k.addEventListener('click', () => {
   ST.wereld = k.dataset.w; ST.beroep = ''; ST.soort = ''; ST.zoek = ''; ST.pagina = 1; ST.mijn = false;
   $('#bbZoek').value = '';
-  document.querySelectorAll('.wereld').forEach(x => x.classList.toggle('aan', x === k));
+  document.querySelectorAll('.wereld').forEach(x => { x.classList.toggle('aan', x === k); x.setAttribute('aria-pressed',String(x===k)); });
   vulFilters(); teken();
 }));
 $('#bbBeroep').addEventListener('change', () => { ST.beroep = $('#bbBeroep').value; ST.pagina = 1; ST.mijn = false; teken(); });
@@ -135,16 +95,16 @@ $('#bbMijn').addEventListener('click', () => { ST.mijn = !ST.mijn; ST.pagina = 1
 function kaart(a, heeft){
   return '<div class="kaart app"><span class="cat">'+RTGGlyf.tekst(a.icon)+' '+esc(a.beroep)+' · '+esc(a.niveau)+'</span>'+
     '<b>'+esc(a.naam)+'</b>'+
-    '<small>'+esc(a.soort)+' · v'+esc(a.versie)+' · '+a.grootteMB+' MB ·  '+a.sterren.toFixed(1)+'</small>'+
-    '<div class="rij"><s>€ '+(a.winkelwaardeCenten/100).toFixed(2).replace('.',',')+'</s><span class="gratis">Gratis</span>'+
-    (heeft ? '<button class="knop stil bweg" data-id="'+esc(a.id)+'">Weg</button>'
-           : '<button class="knop bin" data-id="'+esc(a.id)+'">Installeer</button>')+'</div></div>';
+    '<small>'+esc(a.soort)+' · Catalogusonderwerp</small>'+
+    '<div class="rij"><span class="gratis">Eigen selectie</span>'+
+    (heeft ? '<button class="knop stil bweg" data-id="'+esc(a.id)+'">Verwijder</button>'
+           : '<button class="knop bin" data-id="'+esc(a.id)+'">Bewaar</button>')+'</div></div>';
 }
 let tekenNr = 0; // twee overlappende teken()-beurten: alleen de nieuwste mag het scherm schrijven
 async function teken(){
   const mijnNr = ++tekenNr;
   const grid = $('#bbGrid'), blader = $('#bbBlader');
-  $('#bbMijn').classList.toggle('aan', ST.mijn);
+  $('#bbMijn').classList.toggle('aan', ST.mijn); $('#bbMijn').setAttribute('aria-pressed',String(ST.mijn)); $('#bbMijn').setAttribute('data-ds-actie',ST.mijn?'Beroepencatalogus bekijken':'Mijn beroepsselectie bekijken');
   try {
     let mijnIds = [];
     try { mijnIds = ((await api('/mijn')).apps || []).map(a => a.id); } catch(e){}
@@ -152,7 +112,7 @@ async function teken(){
       const mijn = (await api('/mijn')).apps || [];
       if (mijnNr !== tekenNr) return;
       TOON = mijn;
-      grid.innerHTML = mijn.length ? mijn.map(a => kaart(a, true)).join('') : '<div class="leeg">Nog geen beroeps-apps. Kies een beroep en druk op Installeer.</div>';
+      grid.innerHTML = mijn.length ? mijn.map(a => kaart(a, true)).join('') : '<div class="leeg">Uw selectie is nog leeg. Kies een beroep en bewaar een onderwerp.</div>';
       blader.innerHTML = '';
     } else {
       const d = await api('/catalogus', { wereld: ST.wereld, beroep: ST.beroep, soort: ST.soort, zoek: ST.zoek, pagina: ST.pagina });
@@ -169,11 +129,12 @@ async function teken(){
       if (vl) vl.addEventListener('click', () => { ST.pagina++; teken(); });
     }
     grid.querySelectorAll('.bin').forEach(b => b.addEventListener('click', async () => {
-      b.disabled = true;
-      try { await api('/installeer', { id: b.dataset.id }); teken(); } catch(e){ b.disabled = false; alert(e.message); }
+      b.disabled = true; $('#bbStatus').textContent='';
+      try { await api('/installeer', { id: b.dataset.id }); teken(); } catch(e){ b.disabled = false; $('#bbStatus').textContent=e.message; }
     }));
     grid.querySelectorAll('.bweg').forEach(b => b.addEventListener('click', async () => {
-      try { await api('/weg', { id: b.dataset.id }); teken(); } catch(e){ alert(e.message); }
+      b.disabled=true; $('#bbStatus').textContent='';
+      try { await api('/weg', { id: b.dataset.id }); teken(); } catch(e){ b.disabled=false; $('#bbStatus').textContent=e.message; }
     }));
   } catch(e){ grid.innerHTML = '<div class="leeg">'+esc(e.message)+'</div>'; }
 }

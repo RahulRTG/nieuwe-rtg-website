@@ -18,7 +18,7 @@ const pgLog = { warn: (m, v) => console.warn('[pg]', m, v || '') };
 const grafsteen = require('./grafsteen');
 const verzoeken = require('./postgres-verzoeken')({
   store: STORE, db, state, motor: () => pg, slot: metOpslagSlot,
-  topUp: () => tx.vensterTopUp(pgLog), extern: () => state.getExternCb(), basisKlaar: () => pgKlaar
+  extern: () => state.getExternCb(), basisKlaar: () => pgKlaar
 });
 
 /* Snelle geldstrook; selectie/reden staan bij VOORRANG in pg/sync.js. */
@@ -95,8 +95,8 @@ async function flushNu() {
 }
 
 /* Start de Postgres-koppeling: schema klaarzetten, de gidsen en het tx-grootboek
-   installeren, de gedeelde data ophalen (Postgres wint bij het opstarten), het
-   RAM-venster uit het grootboek aanvullen, en daarna live meeluisteren op
+   installeren, de gedeelde data ophalen (Postgres wint bij het opstarten; waarom er
+   niets uit het grootboek bij komt staat in ./resync.js), en daarna live meeluisteren op
    wijzigingen van andere instances (LISTEN/NOTIFY) met een poll als vangnet. */
 async function startPostgres(voorGereed) {
   if (STORE !== 'postgres') return false;
@@ -120,7 +120,6 @@ async function startPostgres(voorGereed) {
       opslag.leesLokaleSnapshot({ streng: true }); // mist db.json alleen zijn sleutel, dan niet zaaien
       await pg.flush(state.getRuweData(), true);
     }
-    await tx.vensterTopUp(pgLog);
     pgBasisKlaar = true;
     /* Migraties schrijven transactioneel; verkeer en timers blijven nog dicht. */
     if (typeof voorGereed === 'function') await voorGereed();

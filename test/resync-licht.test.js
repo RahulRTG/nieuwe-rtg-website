@@ -16,12 +16,16 @@
    proces intussen schreef. Dat is `haalNieuwer()` -- dezelfde weg die
    LISTEN/NOTIFY en de poll van twee seconden al continu gebruiken.
 
-   DEZE TOETS BEWAAKT DRIE DINGEN, en de laatste twee zijn er zodat de
+   DEZE TOETS BEWAAKT VIJF DINGEN, en de middelste twee zijn er zodat de
    optimalisatie de veiligheid niet stiekem uitholt:
 
      1. een achtergrondsluiting leest LICHT (haalNieuwer), niet zwaar;
      2. elke andere oorzaak leest ZWAAR (laadAlles) -- twijfel valt naar zwaar;
-     3. de poort blijft dicht tot de resync klaar is, licht of zwaar.
+     3. de poort blijft dicht tot de resync klaar is, licht of zwaar;
+     4. een achtergrondmutatie die botst met wat een andere server vastlegde, wordt
+        losgelaten en houdt de poort niet dicht -- een storing wel;
+     5. er komt niets bij uit het transactiegrootboek: wat daar staat en in de database
+        niet, is gearchiveerd of niet doorgegaan, en geen achterstand.
 
    Draai los: node --test test/resync-licht.test.js */
 'use strict';
@@ -129,4 +133,61 @@ test('de poort blijft dicht tot de resync klaar is', { timeout: 5000 }, async ()
   laatLos();
   await bezig;
   assert.equal(grens.stand().writeHealthy, true);
+});
+
+/* Een mutatie buiten een verzoek legt herstelNu zelf vast. Botst dat, dan botst het bij elke volgende
+   poging weer: de poort bleef dan dicht tot iemand de server herstartte. */
+function metAchtergrond(m, uitkomst) {
+  const beurt = { keer: 0 };
+  m.motor.openstaandeWijzigingen = () => (beurt.keer && !uitkomst[beurt.keer] ? [] : [{ sleutel: 'klok' }]);
+  m.motor.commitVerzoek = async () => { const e = uitkomst[beurt.keer++]; if (e) throw e; return { geschreven: 1 }; };
+  return beurt;
+}
+const stil = async (fn) => {
+  const echt = console.error, regels = []; console.error = (...a) => regels.push(a.join(' '));
+  try { await fn(); } finally { console.error = echt; }
+  return regels;
+};
+
+test('botst een achtergrondmutatie met wat vaststaat, dan gaat de poort open op wat vaststaat', async () => {
+  const context = require('../server/db/verzoekcontext');
+  const m = maakMotor(), grens = grensMaken(m);
+  await grens.herstelNu();
+  const bots = Object.assign(new Error('botst bij klok.laatst'), { code: 'PG_REQUEST_CONFLICT' });
+  const beurt = metAchtergrond(m, [bots, bots, bots]);
+  let gevolg = 0;
+  grens.achtergrondSave();
+  assert.equal(context.haakNaCommit(() => { gevolg++; }), true, 'een gevolg wacht op die commit');
+  const regels = await stil(() => grens.herstelNu());
+  assert.deepEqual([grens.stand().writeHealthy, beurt.keer], [true, 1]);
+  assert.equal(m.geteld.laadAlles, 2, 'het eigen beeld klopt niet meer, dus alles opnieuw');
+  assert.equal(gevolg, 0, 'wat niet vaststaat, heeft ook geen gevolg');
+  assert.match(regels.join('\n'), /NIET vastgelegd \(klok\)/, 'en het staat in het log');
+});
+
+test('mislukt dat vastleggen door een storing, dan blijft de poort dicht en wordt niets losgelaten', async () => {
+  const m = maakMotor(), grens = grensMaken(m);
+  await grens.herstelNu();
+  const beurt = metAchtergrond(m, [new Error('verbinding weg')]);
+  grens.achtergrondSave();
+  await assert.rejects(() => grens.herstelNu(), /verbinding weg/);
+  assert.equal(grens.stand().writeHealthy, false);
+  await grens.herstelNu();
+  assert.deepEqual([grens.stand().writeHealthy, beurt.keer], [true, 1], 'de volgende ronde begint opnieuw');
+  grens.stop();
+});
+
+test('een zware herlading neemt over wat de database heeft, en niets uit het transactiegrootboek', async () => {
+  const tx = require('../server/db/tx');
+  const oud = { ref: 'RTG-O-OUD', status: 'opgehaald', at: '2026-01-01T00:00:00.000Z' };
+  await tx.initLedger({ query: async sql => ({ rows: /ORDER BY at DESC/.test(sql) ? [{ data: JSON.stringify(oud) }] : [] }) });
+  assert.equal(tx.txLedgerActief(), true);
+  const m = maakMotor();
+  m.motor.laadAlles = async () => ({ orders: [{ ref: 'RTG-O-NU', status: 'nieuw', at: '2026-12-01T00:00:00.000Z' }] });
+  state.setRuweData({ orders: [] });
+  // topUp: zo gaf de opstart hem door toen de lijsten nog werden aangevuld
+  const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => m.motor, slot: fn => fn(),
+    basisKlaar: () => true, topUp: () => tx.vensterTopUp() });
+  await grens.herstelNu();
+  assert.deepEqual(state.db.data.orders.map(o => o.ref), ['RTG-O-NU']);
 });

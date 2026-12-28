@@ -33,8 +33,9 @@ function voer(ctx, fn) { return winkel.run(ctx, fn); }
 function zonder(fn) { return winkel.exit(fn); }
 /* Een bestaande autoritatieve DB-primitive toont bewust de ruwe projecties en
    slikt de save() van zijn synchrone domeinbewerker: diezelfde primitive commit
-   ze al. Zo ontstaat geen tweede requestcommit en geen achtergrondalarm. */
-function eigenWerk(fn) { return winkel.run({ open: false, eigenOpslag: true }, fn); }
+   ze al. Zo ontstaat geen tweede requestcommit en geen achtergrondalarm.
+   `naCommit`: wat op die commit wacht. */
+function eigenWerk(fn, naCommit) { return winkel.run({ open: false, eigenOpslag: true, naCommit }, fn); }
 
 function bewaarLezing(sleutel) {
   const ctx = huidige();
@@ -146,7 +147,7 @@ function haakVoorCommit(fn) {
 }
 function haakNaCommit(fn) {
   const ctx = huidige();
-  if (ctx && ctx.open && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
+  if (ctx && (ctx.open || ctx.eigenOpslag) && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
   if (achtergrondEffecten && typeof fn === 'function') { achtergrondEffecten.push(fn); return true; }
   return false;
 }

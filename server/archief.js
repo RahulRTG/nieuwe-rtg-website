@@ -29,20 +29,25 @@ const fs = require('fs');
 const path = require('path');
 const regels = require('./archiefregels');
 
+// De archiefgrens (dagen) is instelbaar: een runtime-waarde die de eigenaar
+// op de technische pagina zet (db.data.techniek.archiefDagen) wint, anders de
+// omgevingsvariabele, anders 92. Minimaal 1 dag, zodat de lopende dag altijd
+// levend blijft. Zo kun je het live-venster bijstellen zonder herstart.
+function dagenVan(data) {
+  const t = data && data.techniek && Number(data.techniek.archiefDagen);
+  return Number.isFinite(t) && t >= 1 ? Math.min(3650, Math.round(t))
+    : Math.max(1, Number(process.env.RTG_ARCHIEF_DAGEN || 92));
+}
+/* Afgerond en ouder dan dit moment: in het archief. Ook wie het venster bijvult (db/tx/topup.js)
+   leest de grens hier, want wat gearchiveerd is hoort niet terug te komen. */
+const grensVan = (data) => Date.now() - dagenVan(data) * 86400000;
+
 module.exports = function maakArchief({ db, save, DATA_DIR }) {
-  // De archiefgrens (dagen) is instelbaar: een runtime-waarde die de eigenaar
-  // op de technische pagina zet (db.data.techniek.archiefDagen) wint, anders de
-  // omgevingsvariabele, anders 92. Minimaal 1 dag, zodat de lopende dag altijd
-  // levend blijft. Zo kun je het live-venster bijstellen zonder herstart.
-  const STANDAARD = Math.max(1, Number(process.env.RTG_ARCHIEF_DAGEN || 92));
   const MAP = path.join(DATA_DIR, 'archief');
   const KLAAR = { geserveerd: 1, geweigerd: 1, terugbetaald: 1, bezorgd: 1, opgehaald: 1 };
   const NUL = { aantal: 0, omzetBetaald: 0, perZaak: {}, perMaand: {} };
 
-  function dagen() {
-    const t = db.data.techniek && Number(db.data.techniek.archiefDagen);
-    return Number.isFinite(t) && t >= 1 ? Math.min(3650, Math.round(t)) : STANDAARD;
-  }
+  const dagen = () => dagenVan(db.data);
   function zetDagen(n) {
     const v = Math.min(3650, Math.max(1, Math.round(Number(n))));
     if (!Number.isFinite(v)) return dagen();
@@ -65,7 +70,7 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
 
   function archiveerNu() {
     if (!db.writable) return { verplaatst: 0 };
-    const grens = Date.now() - dagen() * 86400000;
+    const grens = grensVan(db.data);
     const blijven = [], weg = [];
     for (const o of db.data.orders || []) {
       (KLAAR[o.status] && new Date(o.at).getTime() < grens ? weg : blijven).push(o);
@@ -120,3 +125,4 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
 
   return { archiveerNu, stat, leesAlles, MAP, dagen, zetDagen };
 };
+module.exports.grensVan = grensVan;

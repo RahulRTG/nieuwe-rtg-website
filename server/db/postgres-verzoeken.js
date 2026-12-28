@@ -9,14 +9,14 @@ const { naWeigering } = require('./blijvend');
 const { foutAntwoord, namenVan } = require('./opslagfout');
 
 module.exports = function maakPostgresVerzoeken(o) {
-  const { store, db, state, motor, slot, topUp, extern, basisKlaar } = o;
+  const { store, db, state, motor, slot, extern, basisKlaar } = o;
   let gezond = false, reden = 'PostgreSQL wordt geladen', herstel = null;
   let timer = null, poging = 0, achtergrondOpen = false;
   /* Onderdrukte gevolgen van de al gesloten poort (zie ongezond). */
   let gevolgen = 0;
   /* Hoeveel er heringelezen moet worden voor de poort open mag (./resync.js):
      onze eigen achtergrondmutatie hoeft niet de hele kast opnieuw te lezen. */
-  const resync = require('./resync')({ state, topUp, extern });
+  const resync = require('./resync')({ state, extern });
   const stromen = new Set();
   const actief = () => store === 'postgres';
   const vrij = p => p === '/api/health' || p === '/api/ready' ||
@@ -64,12 +64,7 @@ module.exports = function maakPostgresVerzoeken(o) {
     herstel = slot(async () => {
       const p = motor();
       if (!p) throw new Error('PostgreSQL-motor ontbreekt.');
-      /* Geen HTTP-bevestiging, maar wel als één collectiebundel gecommit. */
-      if (achtergrondOpen) {
-        const w = p.openstaandeWijzigingen(state.getRuweData());
-        if (w.length) await p.commitVerzoek(state.getRuweData(), w);
-        achtergrondOpen = false;
-      }
+      if (achtergrondOpen) { await resync.achtergrond(p); achtergrondOpen = false; }
       await resync.voer(p);
       gezond = true; reden = null; poging = 0; gevolgen = 0;
       context.voltooiAchtergrond();

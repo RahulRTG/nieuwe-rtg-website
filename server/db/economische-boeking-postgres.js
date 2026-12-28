@@ -14,9 +14,13 @@ module.exports = ({ store, db, motor, klaar }) => async (invoer, werk, stap) => 
      daarom niet opnieuw de request-proxy zien. */
   /* Het auditspoor van het verzoek boekt mee (audit P0-1, ./verzoekspoor.js). */
   const spoor = verzoekspoor.voorVroegeCommit(invoer && invoer.collecties, state.getRuweData());
+  /* De rij in het transactiegrootboek (./tx) staat in een andere tabel. Zij komt er pas als deze
+     boeking vaststaat: ging de COMMIT mis, dan stond er anders een regel zonder saldo. */
+  const gevolgen = [];
   const uit = await pg.boekEenmaal(state.getRuweData(), invoer,
-    (...a) => context.eigenWerk(() => werk(...a)), spoor, stap);
+    (...a) => context.eigenWerk(() => werk(...a), gevolgen), spoor, stap);
   context.eigenCommit(invoer && invoer.collecties, spoor);
   verzoekspoor.naVroegeCommit(spoor);
+  if (uit && uit.ok === true) context.draaiNaCommit({ naCommit: gevolgen });
   return uit;
 };

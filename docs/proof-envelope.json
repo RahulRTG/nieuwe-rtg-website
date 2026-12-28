@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "cd1ce81aa4a07bae35ad31787142b71c875ea4f9"
+        "sha": "a9192dfef0e55de9897b65b4d049ae495a8c0773"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5cb2b8ddb96ce2ebbd3e84c182e6819ce14b221d"
+        "sha": "b6727986290c0e39df06790d83ccb2e06ad00363"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f00bad7e119b3cbb86516f8f8bf20bb423482c20"
+        "sha": "8b90f92d4a7b8e7b5b73dd9bbfab3115eef414eb"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b10bc95e72091100df0057e16f4ec316515c4919"
+        "sha": "97876961e575fdb2a87e242b0b4d12c400347395"
       }
     },
     {
@@ -125,7 +125,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "688352fcb57b2fd567401ac68929a7deb661ac56"
+        "sha": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
       }
     },
     {
@@ -221,7 +221,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
+        "sha": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
       }
     },
     {
@@ -366,7 +366,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
+        "sha": "a9e03058034bc197cc292997842508681a386629"
       }
     },
     {
@@ -922,7 +922,7 @@
           "sources": [
             {
               "path": "test/herhaalvergelijking.test.js",
-              "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
+              "blob": "a9e03058034bc197cc292997842508681a386629"
             },
             {
               "path": "test/herhaaltransformatie.test.js",
@@ -946,7 +946,7 @@
             },
             {
               "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
+              "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
             },
             {
               "path": "scripts/lib/herhaaltransformatie.js",
@@ -966,7 +966,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "688352fcb57b2fd567401ac68929a7deb661ac56"
+              "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
             }
           ]
         }
@@ -1055,7 +1055,7 @@
           "sources": [
             {
               "path": "test/herhaalvergelijking.test.js",
-              "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
+              "blob": "a9e03058034bc197cc292997842508681a386629"
             },
             {
               "path": "test/lidfactuur.test.js",
@@ -1063,7 +1063,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "f00bad7e119b3cbb86516f8f8bf20bb423482c20"
+              "blob": "8b90f92d4a7b8e7b5b73dd9bbfab3115eef414eb"
             }
           ]
         },
@@ -1079,11 +1079,11 @@
             },
             {
               "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
+              "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
             },
             {
               "path": "test/herhaalvergelijking.test.js",
-              "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
+              "blob": "a9e03058034bc197cc292997842508681a386629"
             }
           ]
         },
@@ -1099,7 +1099,121 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "688352fcb57b2fd567401ac68929a7deb661ac56"
+              "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": 1,
+      "taskId": "cure-complete-budget",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/lib/herhaalvergelijking.js",
+        "test/herhaalvergelijking.test.js",
+        "docs/cure.md"
+      ],
+      "sources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
+          "path": "scripts/lib/pr-voorbereiding.js",
+          "blob": "ff1f9a2e492bb75dda79c78b10b0ee93a6c121b5"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "Laatste Git-controle en worktreeherstel kunnen na het totaalbudget toch een voorstel opleveren.",
+          "rationale": "Monotone tijd en een afsluitende budgetbeslissing voorkomen een ongeldige succesclaim. Inspectie van de nieuwe vergelijker vond plaats op inspectionCommit. De oudere PR-basis bevat de bestaande eigenaar en normen; dit claimt geen preflight op die basis.",
+          "validationPlan": "Echte Git-fixtures: budget overschrijden tijdens laatste opruiming, exacte grens, klokcorrectie en verbruiksvelden; bestaande suites blijven vereist.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "NORM.json"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "Dezelfde bekende-meetuitkomstvoorwaarde staat in keuze en behoud.",
+          "rationale": "Een gedeelde lokale predicate behoudt beide betekenissen zonder nieuwe laag. Inspectie van de nieuwe vergelijker vond plaats op inspectionCommit. De oudere PR-basis bevat de bestaande eigenaar en normen; dit claimt geen preflight op die basis.",
+          "validationPlan": "Echte Git-fixtures: budget overschrijden tijdens laatste opruiming, exacte grens, klokcorrectie en verbruiksvelden; bestaande suites blijven vereist.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "NORM.json"
+          ]
+        },
+        "retirement": {
+          "decision": "planned",
+          "finding": "Dubbele predicate en wandklokafhankelijke looptijdmeting zijn vervangbaar.",
+          "rationale": "Alleen vervangen ontwikkelcode verwijderen; geen bewezen productretirement in deze scope. Inspectie van de nieuwe vergelijker vond plaats op inspectionCommit. De oudere PR-basis bevat de bestaande eigenaar en normen; dit claimt geen preflight op die basis.",
+          "validationPlan": "Echte Git-fixtures: budget overschrijden tijdens laatste opruiming, exacte grens, klokcorrectie en verbruiksvelden; bestaande suites blijven vereist.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "NORM.json"
+          ]
+        }
+      },
+      "inspectionCommit": "12b1ca0401d2ea544ca77c6401748d47c133acc2",
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Budgetuitputting tijdens laatste controles en opruiming verhindert zowel voorstellen als behoudclaims; monotone tijd voorkomt wandklokvervorming.",
+          "remaining": "Geen harde hostprocesdeadline of volledige token-, review- en CI-accountbudgethandhaving.",
+          "verification": "51 vergelijkings- en transformatietests zonder skips. Reproduceerbare grensgevallen en gerichte budgetmutatie; verbruik blijft apart van kwaliteit.",
+          "sources": [
+            {
+              "path": "scripts/lib/herhaalvergelijking.js",
+              "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
+            },
+            {
+              "path": "test/herhaalvergelijking.test.js",
+              "blob": "a9e03058034bc197cc292997842508681a386629"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "8b90f92d4a7b8e7b5b73dd9bbfab3115eef414eb"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Keuze en behoud delen één bekende-meetuitkomstpredicate binnen de bestaande vergelijker.",
+          "remaining": "Dit kwalificeert geen algemene semantische consolidatie van productdomeinen.",
+          "verification": "Bestaande garanties, onbekende uitslagen, individuele maten en transformaties blijven beproefd.",
+          "sources": [
+            {
+              "path": "scripts/lib/herhaalvergelijking.js",
+              "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
+            },
+            {
+              "path": "test/herhaalvergelijking.test.js",
+              "blob": "a9e03058034bc197cc292997842508681a386629"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "improved",
+          "summary": "Dubbele predicate en wandklokafhankelijke looptijdmeting vervangen; geen nieuwe module.",
+          "remaining": "Geen productcode veilig te verwijderen binnen deze instrumentopdracht.",
+          "verification": "Klokcorrectie en beide soorten opruiming getest; bestaande worktrees worden verwijderd.",
+          "sources": [
+            {
+              "path": "test/herhaalvergelijking.test.js",
+              "blob": "a9e03058034bc197cc292997842508681a386629"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
             }
           ]
         }

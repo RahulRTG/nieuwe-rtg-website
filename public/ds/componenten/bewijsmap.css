@@ -1,0 +1,15 @@
+/* Bewijsmap: herkomst, reden en grenzen blijven onderdeel van de hoofdinhoud. */
+@layer rtg.component {
+ .ds-bewijsmap .bw,.ds-bewijsmap .grens { padding-block:1.5rem; border-block-start:1px solid var(--ds-lijnkleur); overflow-wrap:anywhere; }
+ .ds-bewijsmap #lijst { margin-block-start:1.5rem; }
+ .ds-bewijsmap .naam { font-family:var(--ds-letter-display); font-size:1.5rem; line-height:1.3; margin-block:.5rem; }
+ .ds-bewijsmap .stand { font-size:.75rem; letter-spacing:.08em; color:var(--ds-inkt-zacht); }
+ .ds-bewijsmap .stand.ja { border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:.6rem; color:var(--ds-inkt); }
+ .ds-bewijsmap .uitleg,.ds-bewijsmap .tot,.ds-bewijsmap .grens span { color:var(--ds-inkt-zacht); }
+ .ds-bewijsmap .uitleg,.ds-bewijsmap .reden,.ds-bewijsmap .tot,.ds-bewijsmap .grens { font-size:.88rem; line-height:1.75; }
+ .ds-bewijsmap .reden,.ds-bewijsmap .tot { margin-block-start:.5rem; }
+ .ds-bewijsmap .let { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:1rem; margin-block-start:1rem; font-size:.88rem; line-height:1.75; }
+ .ds-bewijsmap .grens b,.ds-bewijsmap .grens span { display:block; }
+ .ds-bewijsmap .grens span { margin-block-start:.5rem; }
+ .ds-bewijsmap .storing { padding:1rem; border-inline-start:1px solid var(--ds-detail-rood); font-size:.9rem; line-height:1.75; }
+}

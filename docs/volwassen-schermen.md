@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-116 productpagina's voldoen aan de volledige migratiecontrole; 214 nog niet.
+117 productpagina's voldoen aan de volledige migratiecontrole; 213 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -715,4 +715,30 @@ blijven open.
 
 De 22 gerichte tests slagen zonder overslagen. De ontwerpsysteemcontrole
 slaagt met 116 gemigreerde productpagina's.
+De repositorycontrole slaagt.
+
+
+### Bewijsmap: leesbare status en opnieuw controleren via Edge
+
+De Bewijsmap gebruikt de centrale DS-root, de drie modi en dunne lijnen.
+Redenen, geldigheid en grenzen blijven onderdeel van de hoofdinhoud. Edge
+biedt opnieuw controleren via de bestaande serverroute en de bestaande link
+naar gegevensrechten. Tijdens het ophalen is de herhaalknop geblokkeerd en
+is de lijst als bezig gemarkeerd voor hulptechnologie.
+
+De browserketen controleert de echte eisenlijst voor een nieuw account,
+het ontbreken van registratienummers, de redenen en de grenzen. Daarnaast
+controleert zij opnieuw ophalen via Edge, een ontbrekende bron, een 503
+zonder JSON, herstel vanuit de echte bron, heropenen en navigatie naar
+gegevensrechten. Een storing vervangt de oude lijst door een melding en
+wordt niet als een lege bewijsmap gepresenteerd. Er worden geen nieuwe
+bewijzen of bevoegdheden aangemaakt.
+
+Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve
+DS-laadketen worden gemeten. De acht bestaande domeinproeven slagen.
+Volledige schermmigratie, verlopen APPWERKT-bewijzen en productiekwalificatie
+blijven open.
+
+De negen gerichte tests slagen zonder overslagen. Mobiel en desktop zijn
+visueel bekeken. De ontwerpsysteemcontrole telt 117 gemigreerde productpagina's.
 De repositorycontrole slaagt.

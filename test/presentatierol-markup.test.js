@@ -31,7 +31,8 @@ test('Backoffice, Foundation Agenda en RTG iD delen presentatie en zichtbaarheid
   for (const bestand of ['public/apps/backoffice.html', 'public/apps/foundation/agenda.html', 'public/apps/rtgid.html']) {
     const html = lees(bestand);
     assert.doesNotMatch(html, /<[a-z][^>]*\sstyle=/i, bestand);
-    assert.match(html, /\/ds\/componenten\/presentatierol\.css/, bestand);
+    assert.match(html, /\/ds\/(?:componenten\/presentatierol|rtg-ds)\.css/, bestand);
+    assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
   }
   const backoffice = ['backoffice-01.js', 'backoffice-03.js', 'backoffice-04.js']
     .map(naam => lees('public/apps/backoffice/' + naam)).join('\n');
@@ -60,7 +61,8 @@ test('Foundation School en Kassa hebben geen vaste inline presentatie', () => {
   for (const bestand of ['public/apps/foundation/school.html', 'public/apps/kassa.html']) {
     const html = lees(bestand);
     assert.doesNotMatch(html, /<[a-z][^>]*\sstyle=/i, bestand);
-    assert.match(html, /\/ds\/componenten\/presentatierol\.css/, bestand);
+    assert.match(html, /\/ds\/(?:componenten\/presentatierol|rtg-ds)\.css/, bestand);
+    assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
   }
 });
 
@@ -75,7 +77,7 @@ test('vijf Heritage-werktuigen delen vaste presentatierollen', () => {
     const html = lees(bestand);
     const markup = html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
     assert.doesNotMatch(markup, /<[a-z][^>]*\sstyle=/i, bestand);
-    assert.match(html, /\/ds\/componenten\/presentatierol\.css/, bestand);
+    assert.match(html, /\/ds\/(?:componenten\/presentatierol|rtg-ds)\.css/, bestand);
   }
 });
 
@@ -94,7 +96,8 @@ test('de laatste tien vaste presentatiestijlen komen uit het Design System', () 
   ];
   for (const [bestand, anker, rol] of gevallen) {
     const html = lees(bestand);
-    assert.match(html, /\/ds\/componenten\/presentatierol\.css/, bestand);
+    assert.match(html, /\/ds\/(?:componenten\/presentatierol|rtg-ds)\.css/, bestand);
+    assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
     assert.match(html, new RegExp('class="[^"]*' + rol + '[^"]*"'), bestand + ': ' + rol);
     assert.match(html, new RegExp('id="' + anker + '"'), bestand + ': ' + anker);
   }
@@ -143,9 +146,10 @@ test('alle vaste markup gebruikt native zichtbaarheid in plaats van style.displa
     }
     if (bestand === 'public/apps/vertaler.html') {
       assert.match(html, /\/ds\/rtg-ds\.css/, bestand);
-      assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
+        assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
     } else if (bestand !== 'public/apps/notities.html') {
-      assert.match(html, /\/ds\/componenten\/presentatierol\.css/, bestand);
+      assert.match(html, /\/ds\/(?:componenten\/presentatierol|rtg-ds)\.css/, bestand);
+      assert.match(lees('public/ds/rtg-ds.css'), /componenten\/presentatierol\.css/);
     }
   }
 
@@ -219,7 +223,8 @@ test('Meelezen en lokale ondertiteling delen één toegankelijke DS-presentatie'
     'public/apps/foundation/vrienden.html', 'public/apps/foundation/contact.html',
     'public/apps/service.html', 'public/apps/personeel.html'
   ]) {
-    assert.match(lees(bestand), /\/ds\/componenten\/meelezen\.css/, bestand);
+    assert.match(lees(bestand), /\/ds\/(?:componenten\/meelezen|rtg-ds)\.css/, bestand);
+    assert.match(lees("public/ds/rtg-ds.css"), /componenten\/meelezen\.css/);
   }
   assert.match(lees('public/ds/componenten/meelezen.css'), /^@layer rtg\.component/);
 });
@@ -239,8 +244,10 @@ test('Verbinding gebruikt op iedere host uitsluitend de centrale DS-presentatie'
     'public/apps/werkplek.html'
   ]) {
     const html = lees(bestand);
-    assert.match(html, /\/ds\/componenten\/verbinding\.css/, bestand);
-    assert.match(html, /\/ds\/componenten\/melding\.css/, bestand);
+    assert.match(html, /\/ds\/(?:componenten\/verbinding|rtg-ds)\.css/, bestand);
+    assert.match(lees('public/ds/rtg-ds.css'), /componenten\/verbinding\.css/);
+    assert.match(html, /\/ds\/(?:componenten\/melding|rtg-ds)\.css/, bestand);
+    assert.match(lees('public/ds/rtg-ds.css'), /componenten\/melding\.css/);
   }
   assert.match(lees('public/ds/componenten/verbinding.css'), /^\/\*[\s\S]*@layer rtg\.component/);
 });

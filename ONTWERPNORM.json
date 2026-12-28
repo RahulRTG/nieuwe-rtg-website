@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 116,
+    "schermenMetStijlblok": 114,
     "important": 7409
   },
   "uitzonderingen": [],
@@ -1344,12 +1344,6 @@
       "important": 1,
       "hex": 5
     },
-    "public/apps/rtgkantoor.html": {
-      "blokken": 2,
-      "bytes": 4594,
-      "important": 0,
-      "hex": 6
-    },
     "public/apps/rtgone.html": {
       "blokken": 2,
       "bytes": 6647,
@@ -1475,12 +1469,6 @@
       "bytes": 877,
       "important": 0,
       "hex": 0
-    },
-    "public/apps/werkplek.html": {
-      "blokken": 2,
-      "bytes": 6532,
-      "important": 0,
-      "hex": 1
     },
     "public/apps/werkruimte.html": {
       "blokken": 1,

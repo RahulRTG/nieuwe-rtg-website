@@ -1992,3 +1992,33 @@ schermreeks zijn dat 45 geslaagde gerichte controles.
 Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
 `.review/veiligwerk-build.log` en `.review/veiligwerk-check.log`.
 De 912 verlopen APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.
+
+
+## Enterprise Campus en RTG AI-kantoor
+
+De twee kantoorhosts gebruiken één DS-root en centrale `kantoorwerk.css`-presentatie.
+Alle zestien dynamische afdelingsschermen delen dezelfde werktafel. De native
+inklapbare kantoorselectie houdt mobiel ruimte vrij. Lokale stijlblokken en losse
+paletbladen zijn verwijderd; bestaande controllers en toegangscontrole blijven eigenaar.
+
+Edge opent werkpunten, bezetting, gereedheid, journaal of onderzoeksvraag met focus.
+Deze voorbereiding schrijft niets en start geen training of roeroverdracht. Een
+verbindingsfout meldt dat de actuele uitkomst onbevestigd is. De kantoorcontroller
+gebruikt voor getallen en tijden de document- of browsertaal.
+
+52 gerichte controles geslaagd zonder skips: 50 domein- en markupcontroles en twee
+browserketens. Alle zestien afdelingen openen; een werkelijk opgeslagen werkpunt
+komt na herladen terug. Beide hosts zijn gemeten op 390/820/1440 px, drie thema's,
+RTL, 200% tekst en één Edge. Ook voorbereiding zonder mutatie, verbindingsverlies,
+kantoorinlog en weigering zonder inlog zijn beproefd. Mobiele beelden zijn visueel
+beoordeeld. Logs: `.review/kantoorwerk-browser-final.log` en
+`.review/kantoorwerk-domein-final.log`; beelden: `.review/kantoorwerk-beelden/`.
+
+Stand: **201/332 HTML-schermen**, 131 resterend. De zestien afdelingen tellen als
+dynamische schermen binnen één host, niet als zestien gemigreerde HTML-bestanden.
+Dit kwalificeert niet alle kantoorinstrumenten, autonome AI-uitvoering of
+productieherstel. De EAP- en Trust Anchor-productiepoorten blijven afzonderlijk gelden.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
+`.review/kantoorwerk-build.log` en `.review/kantoorwerk-check.log`.
+De 912 verlopen APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.

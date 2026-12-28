@@ -175,7 +175,8 @@
     "vertrouwen",
     "gezelschap",
     "labwerk",
-    "veiligwerk"
+    "veiligwerk",
+    "kantoorwerk"
   ],
   "themabaar": [
     "--ds-grond",
@@ -470,6 +471,8 @@
     "public/apps/livinglab.html": "test/labwerk-ds.e2e.js",
     "public/apps/labpas.html": "test/labwerk-ds.e2e.js",
     "public/apps/veilig.html": "test/veiligwerk-ds.e2e.js",
-    "public/apps/isolatie.html": "test/veiligwerk-ds.e2e.js"
+    "public/apps/isolatie.html": "test/veiligwerk-ds.e2e.js",
+    "public/apps/werkplek.html": "test/kantoorwerk-ds.e2e.js",
+    "public/apps/rtgkantoor.html": "test/kantoorwerk-ds.e2e.js"
   }
 }

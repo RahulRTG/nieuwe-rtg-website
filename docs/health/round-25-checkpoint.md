@@ -26,3 +26,17 @@ node --test --test-concurrency=1 --test-reporter=tap test/care-wisherstel-ui.tes
 - Geen volledige CI, onafhankelijke security-, privacy-, juridische of klinische beoordeling.
 
 Bestaande productieblokkades blijven gelden. Niet mergen of deployen op basis van deze werkstand. De PR blijft privé en draft.
+
+## Bijgewerkt op 28 december 2026
+
+De tekst hierboven is de stand bij het stoppen van ronde 25 en blijft staan als verslag. Sindsdien is het werk opgenomen in PR #813. Wat daar is veranderd:
+
+- Bundel en afgeleide registers zijn opnieuw gegenereerd.
+- De herstelmelding is in een echte browser beproefd op telefoonformaat (`test/staving-scherm.e2e.js`): de melding krijgt de focus, bevestigen gaat met het toetsenbord, en er volgt geen tweede wisopdracht. Het onzekere antwoord (503) is daarbij nagemaakt; wissen en bevestigen gaan naar de echte server.
+- De statische controle en de volledige toetsronde waren groen op `12fe52d3b`, evenals de CI op die stand.
+
+Nog open, en nog steeds een blokkade voor vrijgave:
+
+- Onafhankelijke security-, privacy-, juridische en klinische beoordeling. Dat is mensenwerk; geen toets hier vervangt het.
+- Gelijktijdige renders zijn niet apart in de browser beproefd.
+- De ontvangst verdwijnt nog altijd bij sluiten of herladen van het tabblad. Dat is een bewuste grens.

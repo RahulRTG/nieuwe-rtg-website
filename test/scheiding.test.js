@@ -348,6 +348,11 @@ test('elke routehandler die een id uit het verzoek pakt, noemt ook de sessie', (
        registreren (routes/auth/account.js), en DAAR hangt de controle. */
     'server/routes/werving.js GET /werken/:code': 'stuurt alleen door; de code wordt bij registreren ingewisseld en daar gecontroleerd',
     // (a) de code is de sleutel
+    /* Wie zijn wachtwoord kwijt is, heeft per definitie geen sessie. De link uit de mail wijst het account aan
+       (gehasht in opslag, verloopt, een keer te gebruiken) en de code op de telefoon is de tweede stap. Een foute
+       code telt en krijgt 403, en na vijf is de poging dicht: die weigering staat in ./herstelcode.js, omdat zij
+       ook na een nee moet blijven staan. */
+    'server/routes/auth/herstel.js POST /api/auth/reset': 'de herstel-link uit de mail en de code op de telefoon zijn samen de poort',
     /* Het gedeelde spelscherm: een televisie heeft geen RTG-account, en er een
        op zetten laat een persoonlijke sessie op een gedeeld apparaat achter.
        Een 128-bits eenmalige koppeling in het POST-lijf wordt atomair verbruikt

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T08:30:13.139Z",
-    "commit": "54715b5eb",
+    "op": "2026-12-28T08:53:58.715Z",
+    "commit": "b8fc1bb38",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -3950,6 +3950,7 @@
         "server/db/collectie-snelpad-bewijs.js",
         "server/db/collectie-snelpad.js",
         "server/db/collectie-sqlite.js",
+        "server/db/collectie-vergelijk.js",
         "server/db/deelnemers.js",
         "server/db/duurzaam.js",
         "server/db/economische-boeking-postgres.js",
@@ -15398,7 +15399,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2733,
+        "plekken": 2734,
         "domeinen": 448,
         "alsVeld": 331,
         "vrij": false,

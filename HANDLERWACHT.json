@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T08:30:00.889Z",
-  "commit": "54715b5eb",
+  "op": "2026-12-28T08:53:45.071Z",
+  "commit": "b8fc1bb38",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -310,6 +310,7 @@
     "server/db/collectie-snelpad-bewijs.js",
     "server/db/collectie-snelpad.js",
     "server/db/collectie-sqlite.js",
+    "server/db/collectie-vergelijk.js",
     "server/db/deelnemers.js",
     "server/db/duurzaam.js",
     "server/db/economische-boeking-postgres.js",
@@ -5973,12 +5974,6 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798439234889-2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798439234889-2026-12-28/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798441934892-2026-12-28"
     },
     {
@@ -5989,6 +5984,12 @@
     },
     {
      "pad": "server/data/backups/.weg-1798444634894-2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798447334913-2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798447334913-2026-12-28/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-27"

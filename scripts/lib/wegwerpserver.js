@@ -143,9 +143,9 @@ async function eigenServer(basis, pid) {
     return { ja: !!j && j.pid === pid, pid: j && j.pid };
   } catch (e) { return { ja: false, pid: null }; }
 }
-const vreemd = (poort, w, pid) => new Error('op poort ' + poort + ' antwoordt een andere server' +
+const vreemd = (poort, w, pid) => Object.assign(new Error('op poort ' + poort + ' antwoordt een andere server' +
   (w.pid ? ' (pid ' + w.pid + ')' : '') + ' dan de eigen (pid ' + pid + '): een achtergebleven of vreemde server ' +
-  'zou dan beproefd worden in plaats van deze boom');
+  'zou dan beproefd worden in plaats van deze boom'), { poortbotsing: true });
 
 /* DE MAPPEN VAN EEN BEPROEVING DIE ZELF EEN SERVERLOG EN EEN GC-DUMP BIJHOUDT.
    Die twee staan NAAST de datamap en nooit erin: de server weigert een datamap
@@ -172,6 +172,17 @@ function haakAanExit() {
    opruiming hangt OOK aan de exit-haak hierboven. */
 async function start(opties) {
   const o = opties || {};
+  /* Een zelf gekozen poort is vrij op het moment van kiezen, en niet meer als de
+     eigen server seconden later luistert: een andere toets kan hem ertussen
+     pakken. Dan stierf de eigen server op EADDRINUSE en beproefde de toets
+     stilzwijgend die ander (CI, 28 december 2026: "Onjuiste backoffice-code" bij
+     een code die vastlag). Zo'n botsing is ruis: een nieuwe poort, hoogstens vijf keer. */
+  for (let poging = 1; ; poging++) {
+    try { return await startEens(o); }
+    catch (e) { if (!e.poortbotsing || o.poort || poging >= 5) throw e; }
+  }
+}
+async function startEens(o) {
   /* Een VASTE poort als de aanroeper er een noemt: de geheugen-beproevingen
      controleren vooraf of de poort vrij is (een achtergebleven server is daar
      een echte fout, geen ruis) en willen hem dus zelf kiezen. Anders een vrije.
@@ -235,9 +246,9 @@ async function start(opties) {
       if (kind.exitCode !== null) return { basis, poort, datamap, kind, klaar, dood: true };
       let op = false;
       try { op = (await fetch(basis + gereedPad)).ok; } catch (e) {}
-      if (op && o.poort) {
+      if (op) {
         const w = await eigenServer(basis, kind.pid);
-        if (!w.ja) { klaar(); throw vreemd(poort, w, kind.pid); }
+        if (!w.ja && (o.poort || w.pid)) { klaar(); throw vreemd(poort, w, kind.pid); }
       }
       if (op) return { basis, poort, datamap, kind, klaar, dood: false };
       await new Promise(r => setTimeout(r, 200));
@@ -247,10 +258,11 @@ async function start(opties) {
   }
   const op = await wachtTotOp(basis, o.wachtMs || 90000, gereedPad);
   if (!op) { klaar(); throw new Error('de wegwerpserver kwam niet op binnen de wachttijd'); }
-  /* Alleen op een vaste poort: een vrije poort is net door ons gekozen. */
-  if (o.poort) {
+  /* Ook op een vrije poort (zie start). Daar telt alleen een ANDERE pid: een
+     stubprogramma (`programma`) hoeft op /api/health geen pid te geven. */
+  {
     const w = await eigenServer(basis, kind.pid);
-    if (!w.ja) { klaar(); throw vreemd(poort, w, kind.pid); }
+    if (!w.ja && (o.poort || w.pid)) { klaar(); throw vreemd(poort, w, kind.pid); }
   }
   return { basis, poort, datamap, kind, klaar, dood: false };
 }

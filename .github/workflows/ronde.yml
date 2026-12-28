@@ -669,11 +669,41 @@ jobs:
     # ongeveer vijfendertig minuten bij (zeven instrumenten, elk tegen een eigen
     # wegwerpserver). Een ronde die halverwege wordt afgekapt levert halve
     # registers op, en die zien er hetzelfde uit als hele.
-    timeout-minutes: 150
+    # 150 bleek wekenlang te kort: op 27 december 2026 kostte de suite met
+    # dekking 90 minuten, de samenhang 25 en de sabotage 15, en werd de meetronde
+    # na 25 van zijn 35 minuten afgekapt. Minstens acht weken op rij leverde deze
+    # job dus geen registers op. Daar komt nu de PostgreSQL-lijst bij (~15 min).
+    # 300 blijft onder de grens van GitHub (360) en maakt geen enkel oordeel zachter.
+    timeout-minutes: 300
+    services:
+      # De hele suite bevat ook de PostgreSQL-toetsen, en die EISEN hun database
+      # (39 bestanden zakten hier op [infra:pg]). Met DATABASE_URL geeft
+      # scripts/lib/suite-pg.js elk van die bestanden een eigen database en houdt
+      # hij de overige toetsen op hun eigen lokale opslag.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rtgtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 10s
+          --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 10s
+          --health-timeout 5s --health-retries 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # Toetsen over herkomst en versheid lezen eerdere commits.
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
@@ -681,8 +711,15 @@ jobs:
       - run: npm ci
       # xmllint is de scheidsrechter van test/samlc14n.test.js en die toets slaat
       # zichzelf niet over; ubuntu-latest draagt hem niet. Zie ci.yml voor waarom.
-      - name: libxml2 (de scheidsrechter van de c14n-toets)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils
+      # Redis, coturn en de Rust-motor: dezelfde voorbereiding als een toetsscherf
+      # in ci.yml, want dit draait dezelfde toetsen.
+      - name: libxml2, Redis en coturn (dezelfde omgeving als een toetsscherf)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
+          sudo systemctl disable --now coturn || true
+      - name: De Rust-motor en de Sentinel bouwen
+        working-directory: motor
+        run: cargo build --release --locked
       # De hele suite draait hier met het routejournaal aan. Wat daarin staat is
       # ECHT aangeroepen -- geen tekstzoektocht door de tests, die telt ook een
       # routenaam in een commentaarregel mee.
@@ -697,6 +734,11 @@ jobs:
         run: npm test -- --dekking=dekkinglcov
         env:
           RTG_ROUTELOG: ${{ github.workspace }}/routejournaal.log
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rtgtest
+          REDIS_URL: redis://localhost:6379
+          # Zelfde eis als een toetsscherf. De PostgreSQL-lijst bewaakt zichzelf:
+          # scripts/pgtoetsen.js zakt op elke overgeslagen toets.
+          RTG_EIS_INFRA: redis-server,xmllint,openssl,proc,ps
       # De census leest EEN lcov-bestand, dus de batches gaan hier bij elkaar.
       # `if: always()`, want ook na een gezakte suite is het beter dat de census
       # zegt wat hij ziet dan dat hij zwijgt -- en zijn eigen controle (minstens

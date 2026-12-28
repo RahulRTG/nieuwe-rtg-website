@@ -26,7 +26,7 @@
   "poortwachters": [
     {
       "naam": "auth",
-      "bestand": "server/opzet/diensten2.js",
+      "bestand": "server/opzet/lid-auth.js",
       "routes": 1375,
       "zet": [
         "actor <- req.session",
@@ -53,10 +53,10 @@
     },
     {
       "naam": "boardroomAuth",
-      "bestand": "server/kern/kantoor/index.js",
+      "bestand": "server/kern/kantoor/boardroom.js",
       "routes": 58,
       "zet": [
-        "actor <- req.boardroomKey",
+        "actor <- envelop.zet",
         "gezag <- req.boardroomBaas"
       ],
       "opmerking": "weigert het anonieme kantoortoken met zoveel woorden -- het precedent voor de reparatie van officeAuth"

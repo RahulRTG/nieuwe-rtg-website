@@ -179,3 +179,21 @@ test('proefserver.wachtGezond: alleen het eigen kind is gezond, niet wat er verd
   } finally { eigen.kill('SIGKILL'); }
   assert.ok(await totDood(eigen.pid) && await totDood(hangt.pid));
 });
+
+test('pakt een ander de vrije poort in, dan komt er een nieuwe poort en niet stil die ander', async () => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-poortbotsing-'));
+  const teller = path.join(map, 'beurten');
+  const stub = path.join(map, 'stub.js');
+  /* De eerste beurt antwoordt met de pid van een ander, zoals een vreemde server
+     op dezelfde poort dat doet; de tweede is de eigen server. */
+  fs.writeFileSync(stub, "const fs=require('fs');fs.appendFileSync(" + JSON.stringify(teller) + ",'x');" +
+    "const n=fs.readFileSync(" + JSON.stringify(teller) + ",'utf8').length;" +
+    "require('http').createServer((q,s)=>s.end(JSON.stringify({pid:n===1?1:process.pid}))).listen(Number(process.env.PORT),'127.0.0.1');");
+  try {
+    const s = await wegwerp.start({ programma: stub, wachtMs: 20000 });
+    const wie = await (await fetch(s.basis + '/api/health')).json();
+    s.klaar();
+    assert.equal(wie.pid, s.kind.pid, 'de toets zou een vreemde server beproeven');
+    assert.equal(fs.readFileSync(teller, 'utf8').length, 2, 'precies een nieuwe poging');
+  } finally { fs.rmSync(map, { recursive: true, force: true }); }
+});

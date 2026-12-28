@@ -53,5 +53,14 @@ module.exports = ({ scryptOpties, schrijfHash, SCRYPT_R, SCRYPT_P }) => {
     const hash = crypto.scryptSync(String(pw), salt, 64, scryptOpties(DEMO_N, SCRYPT_R, SCRYPT_P));
     return schrijfHash(salt, hash, DEMO_N, SCRYPT_R, SCRYPT_P);
   }
-  return { DEMO_N, hashDemoSync };
+
+  /* HET ZOUT ZEGT DAT DE DEMOSTART DIT WACHTWOORD ZETTE (de ledenaccounts van de demo, kluis.zaaiHash).
+     Wordt een demodatabase echt, dan moet zo'n wachtwoord dicht, en een wachtwoord dat de eigenaar daarna
+     zelf koos juist niet. Aan een hash is dat verder niet te zien. Een hash van voor dit merk wordt
+     vergeleken met de wachtwoorden die in de broncode of de omgeving staan. */
+  const MERK = Buffer.from('rtg-demo');
+  const zaaiZout = () => Buffer.concat([MERK, crypto.randomBytes(8)]);
+  const uitDemo = ({ N, r, p, salt, hash }) => salt.subarray(0, MERK.length).equals(MERK) ||
+    testomgeving.demoWachtwoorden(process.env).some(w => hash.equals(crypto.scryptSync(w, salt, hash.length, scryptOpties(N, r, p))));
+  return { DEMO_N, hashDemoSync, zaaiZout, uitDemo };
 };

@@ -23,15 +23,17 @@ function actief(env) {
    zijn: dat telt minstens zes tekens. De eigenaar zet dan een eigen wachtwoord via "wachtwoord vergeten". */
 const DEMO_WACHTWOORD = 'Imran', DEMO_PERSONEEL = 'werk';
 const demoPersoneelswachtwoord = () => process.env.DEMO_STAFF_PASS || DEMO_PERSONEEL;
+const demoWachtwoorden = env => [DEMO_WACHTWOORD, DEMO_PERSONEEL, env.DEMO_PASS, env.DEMO_STAFF_PASS].filter(Boolean);
 function demoWachtwoordDicht(wachtwoord, env) {
   env = env || process.env;
-  if (actief(env)) return false;
-  return [DEMO_WACHTWOORD, DEMO_PERSONEEL, env.DEMO_PASS, env.DEMO_STAFF_PASS].some(w => w && String(wachtwoord) === w);
+  return !actief(env) && demoWachtwoorden(env).includes(String(wachtwoord));
 }
+// Het verzonnen telefoonnummer van de demo-eigenaar. Buiten de demo is het een herstelweg naar een vreemde.
+const DEMO_TELEFOON = '+31612345678';
 
 function status(env) {
   const test = actief(env);
   return { omgeving: test ? 'magnaat-test' : 'echt', testomgeving: test };
 }
 
-module.exports = { actief, status, DEMO_WACHTWOORD, demoPersoneelswachtwoord, demoWachtwoordDicht };
+module.exports = { actief, status, DEMO_WACHTWOORD, DEMO_TELEFOON, demoPersoneelswachtwoord, demoWachtwoorden, demoWachtwoordDicht };

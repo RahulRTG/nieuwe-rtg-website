@@ -19,6 +19,9 @@ function staffPositions(memberId) {
   return S.zin('SELECT * FROM supplier_staff WHERE member_id = ? AND active = 1 ORDER BY supplier_code')
     .all(Number(memberId)).map(naam.open);
 }
+// Bij welke zaken dit lid op het rooster stond of staat, ook uit dienst.
+const werkteBij = memberId => S.zin('SELECT DISTINCT supplier_code FROM supplier_staff WHERE member_id = ?')
+  .all(Number(memberId)).map(r => r.supplier_code);
 // Koppel een bestaand personeelsaccount aan een RTG-lid (voor de demo-seed en
 // voor het achteraf verbinden van een naam-account met een echt RTG-account).
 function setStaffMember(id, memberId, memberTier) {
@@ -54,5 +57,5 @@ function releaseStaffMember(id, memberId) {
   return true;
 }
 
-return { staffByMember, staffPositions, setStaffMember, claimStaffMember, releaseStaffMember };
+return { staffByMember, staffPositions, werkteBij, setStaffMember, claimStaffMember, releaseStaffMember };
 };

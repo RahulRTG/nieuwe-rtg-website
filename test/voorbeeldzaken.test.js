@@ -51,6 +51,18 @@ test('een voorbeeldzaak gaat buiten Magnaat Test weg, ook een van voor het merkt
   assert.equal(spoor.includes('EIGENZAAK'), false);
 });
 
+test('ook als de zaken pas na het starten uit de database komen: de voorbeelden gaan weg, een echte met die code blijft', async t => {
+  stil(t); t.mock.method(console, 'log', () => {});
+  start([]); // de start zelf, op de lege stand van voor het laden
+  const winkel = (code, name, type, city) => ({ code, name, type, city, menu: [] });
+  const geladen = [winkel('ORFEVRE', 'Maison Orfèvre', 'retail', 'Ibiza'), winkel('CUIRHUIS', 'Le Cuir', 'retail', 'Ibiza'),
+    winkel('HOEVE', 'Hoeve del Sol', 'boerderij', 'Texel'), { ...kopie(VOORBEELDEN.find(s => s.code === 'MAISON')), geseed: undefined }, echt('EIGENZAAK')];
+  const db = { writable: true, data: { suppliers: geladen } };
+  await require('../server/kern/initdata/na-laden')({ db, save() {}, DEMO: false,
+    accounts: { findByLogin: () => null, listStaff: () => [], deactivateStaffVanZaak: () => 0 } });
+  assert.deepEqual(db.data.suppliers.map(s => s.code), ['HOEVE', 'EIGENZAAK']);
+});
+
 test('in Magnaat Test staan de voorbeelden naast de echte zaken, met een Salon-profiel', () => {
   const { zaken } = start([echt('EIGENZAAK')], { DEMO: true });
   const eigen = zaken.filter(s => !s.geseed);

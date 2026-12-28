@@ -67,9 +67,13 @@ vragen kan code niet voor je oplossen; die staan daar met naam.
 
 **Begin productie op een lege database met nieuwe sleutels.** Draaide dezelfde
 database eerst als demo (Magnaat Test), dan ruimt de eerste productiestart de
-demozaken, het demopersoneel, de meegeleverde demoleden en de demosessies op; het
-eigenaarsaccount van toen opent daar niet meer. Zaken en leden die zich zelf hebben
-aangemeld blijven staan.
+demozaken, het demopersoneel en de meegeleverde demoleden op. Van het
+eigenaarsaccount vervallen de sessies, de passkeys, de sleutelwoorden, het verzonnen
+telefoonnummer en het herstelpaar: richt die opnieuw in. Een wachtwoord dat de
+demostart zette opent niets meer; zet een nieuw via "wachtwoord vergeten", en daar is
+werkende e-mail voor nodig. Een wachtwoord dat de eigenaar zelf koos blijft. Zaken en
+leden die zich zelf hebben aangemeld blijven staan. Wie in de demo rechten kreeg op
+het kantoor of de technische pagina houdt die: kijk ze na, of begin leeg.
 
 Voor de volledige checklist: `PRODUCTION.md` §6.
 

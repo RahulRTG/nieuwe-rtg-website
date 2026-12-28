@@ -3,11 +3,13 @@
 
    Eerst een server in Magnaat Test, dan een productieserver op dezelfde gegevens. Wat van de demo was, is weg
    of dicht; wat een echt mens achterliet, werkt nog. `extra` gaat mee aan allebei de servers, `demo` alleen aan
-   de eerste en `prod` alleen aan de tweede. `staf()` telt hoeveel personeelsaccounts er nog werken. */
+   de eerste en `prod` alleen aan de tweede. `staf()` telt hoeveel personeelsaccounts er nog werken. Met `eigen`
+   zette de eigenaar voor de overstap al een eigen wachtwoord; dat hoort te blijven werken. */
 'use strict';
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stopNet, stop, wachtOpWaarde } = require('../helper');
+const { maakAuthenticator } = require('../webauthn-authenticator');
 const { OWNER_EMAIL } = require('../../server/eigenaar');
 const { DEMO_WACHTWOORD, demoPersoneelswachtwoord } = require('../../server/testomgeving');
 const { adresVan } = require('../../server/kern/staffseed-papieren');
@@ -15,6 +17,7 @@ const PLOEG = require('../../server/kern/staffseed').STAFF_SEED;
 
 const SLEUTELS = { RTG_ENC_KEY: 'k'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64), RTG_SECRET_KEY: 's'.repeat(64) };
 const ECHT = { login: 'echt.mens@voorbeeld.test', password: 'geheim12345' };
+const HUIS = 'https://demonaarprod.voorbeeld.test';
 
 async function vraag(srv, pad, body, token) {
   const r = await fetch(srv.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',
@@ -28,13 +31,13 @@ async function demoNaarProductie(opties) {
   finally { if (loopt.srv) stop(loopt.srv.child); fs.rmSync(map, { recursive: true, force: true }); }
 }
 
-async function loopDoor({ map, loopt, extra = {}, demo = {}, prod = {}, staf }) {
+async function loopDoor({ map, loopt, extra = {}, demo = {}, prod = {}, staf, eigen = null }) {
   const eigenaar = { login: OWNER_EMAIL, password: demo.DEMO_PASS || DEMO_WACHTWOORD };
   // twee van het personeel dat met een ledenaccount op het rooster staat: een met de hand, een met papieren
   const ploeg = ['nora@rtg.example', adresVan('CONSULTA', PLOEG.CONSULTA[0][0])]
     .map(login => ({ login, password: demo.DEMO_STAFF_PASS || demoPersoneelswachtwoord() }));
 
-  let srv = loopt.srv = await startServer({ env: { ...SLEUTELS, RTG_DATA_DIR: map, SMTP_URL: '', ...extra, ...demo } });
+  let srv = loopt.srv = await startServer({ env: { ...SLEUTELS, RTG_DATA_DIR: map, SMTP_URL: '', APP_URL: HUIS + '/', ...extra, ...demo } });
   const sessies = [];
   for (const wie of [{ ...eigenaar, pasApp: 'business' }, ...ploeg.map(p => ({ ...p, pasApp: 'rtg' }))]) {
     const toen = await vraag(srv, '/api/auth/login', wie);
@@ -42,6 +45,11 @@ async function loopDoor({ map, loopt, extra = {}, demo = {}, prod = {}, staf }) 
     sessies.push(toen.body.token);
   }
   assert.ok((await vraag(srv, '/api/supplier/roster', { code: 'KIKUNOI' })).body.staff.length > 0);
+  const { body: { opties } } = await vraag(srv, '/api/webauthn/registreer/opties', { huidig: eigenaar.password }, sessies[0]);
+  const toestel = maakAuthenticator(opties.rp.id);
+  const passkey = await vraag(srv, '/api/webauthn/registreer', { antwoord: toestel.registratieAntwoord(opties.challenge, HUIS), naam: 'een toestel' }, sessies[0]);
+  assert.equal(passkey.status, 200, JSON.stringify(passkey.body).slice(0, 160));
+  if (eigen) assert.equal((await vraag(srv, '/api/auth/password', { huidig: eigenaar.password, nieuw: eigen }, sessies[0])).status, 200);
   const nieuw = await vraag(srv, '/api/auth/register', { name: 'Echt Mens', email: ECHT.login, phone: '0612340001',
     password: ECHT.password, geboortedatum: '1985-05-05', tier: 'guest' });
   assert.ok(nieuw.body.token, JSON.stringify(nieuw).slice(0, 200));
@@ -49,7 +57,7 @@ async function loopDoor({ map, loopt, extra = {}, demo = {}, prod = {}, staf }) 
   assert.ok(await staf(map) > 100, 'het demopersoneel staat in de kluis');
 
   srv = loopt.srv = await startServer({ env: { ...SLEUTELS, NODE_ENV: 'production', RTG_DEMO: '0', RTG_DATA_DIR: map,
-    APP_URL: 'https://demonaarprod.voorbeeld.test/', SMTP_URL: 'smtp://rtg:test@mail.voorbeeld.test:587',
+    APP_URL: HUIS + '/', SMTP_URL: 'smtp://rtg:test@mail.voorbeeld.test:587',
     RTG_ANKERPOST_URL: 'https://anker.voorbeeld.test/', ERR_WEBHOOK_URL: 'https://alarm.voorbeeld.test/rtg', RTG_OWNER_EMAIL: OWNER_EMAIL,
     STUN_PUBLIC_HOST: 'stun.rahultravelgroup.com', STUN_URL: 'stun:stun.rahultravelgroup.com:3478',
     TURN_URL: 'turns:turn.rahultravelgroup.com:5349', TURN_SECRET: 'T9!relay-A7#tijdelijk-B4$geheim-C8%2026',
@@ -63,6 +71,11 @@ async function loopDoor({ map, loopt, extra = {}, demo = {}, prod = {}, staf }) 
     { ms: 15000, stap: 200, wat: 'het vervallen van de demosessies' });
   for (const wie of [eigenaar, ...ploeg])
     assert.equal((await vraag(srv, '/api/auth/login', { ...wie, pasApp: 'rtg' })).status, 401, 'een demo-account opent niets meer');
+  const deur = (await vraag(srv, '/api/webauthn/opties', { login: OWNER_EMAIL })).body;
+  assert.equal((await vraag(srv, '/api/webauthn/login', { login: OWNER_EMAIL, ceremonie: deur.ceremonie, pasApp: 'business',
+    antwoord: toestel.loginAntwoord(deur.opties.challenge, HUIS, 2) })).status, 401, 'ook een passkey van toen niet');
+  if (eigen) assert.equal((await vraag(srv, '/api/auth/login', { login: OWNER_EMAIL, password: eigen, pasApp: 'business' })).status, 200,
+    'maar het wachtwoord dat de eigenaar zelf koos wel');
 
   const lid = await vraag(srv, '/api/auth/login', { ...ECHT, pasApp: 'rtg' });
   assert.equal(lid.status, 200, 'wie zich echt had aangemeld, komt er gewoon in: ' + JSON.stringify(lid.body).slice(0, 160));

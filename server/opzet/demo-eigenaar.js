@@ -10,7 +10,7 @@
    blijft fataal. De aanroeper bepaalt of de demostand actief is; deze module
    opent zelf nooit een productiedeur. */
 'use strict';
-const { DEMO_WACHTWOORD } = require('../testomgeving');
+const { DEMO_WACHTWOORD, DEMO_TELEFOON } = require('../testomgeving');
 
 module.exports = function maakDemoEigenaar({
   accounts, eigenaar, rollenVoor, zaakVoor, save, demoLidInhoud, env
@@ -30,7 +30,7 @@ module.exports = function maakDemoEigenaar({
         });
       } else {
         u = accounts.createUserZaai({ username: 'Rahul', email: eigenaar.OWNER_EMAIL,
-          password: wachtwoord, tier: 'business', realName: 'Rahul Imran Ismail', phone: '+31612345678' });
+          password: wachtwoord, tier: 'business', realName: 'Rahul Imran Ismail', phone: DEMO_TELEFOON });
         accounts.saveMemberState(u.id, demoLidInhoud());
       }
     } else if (accounts.realNameOf(u) !== 'Rahul Imran Ismail') {

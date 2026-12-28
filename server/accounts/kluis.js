@@ -72,7 +72,7 @@ function phoneHash(phone) {
    naar buiten, zodat aanroepers niets van de knip merken -- zelfde vorm als
    ./users.js met ./tokens.js. */
 const wachtwoord = require('./wachtwoord');
-const { scryptAsync, hashPasswordSync, hashDemoSync, hashPassword, verifyPassword, moetVernieuwen,
+const { scryptAsync, hashPasswordSync, hashDemoSync, zaaiZout, wachtwoordUitDemo, hashPassword, verifyPassword, moetVernieuwen,
   SCRYPT_N, SCRYPT_R, SCRYPT_P } = wachtwoord;
 
 
@@ -114,7 +114,7 @@ function zaaiHash(pw) {
   }
   const sleutel = String(pw);
   let hash = zaaiKast.get(sleutel);
-  if (hash === undefined) { hash = hashPasswordSync(sleutel); zaaiKast.set(sleutel, hash); }
+  if (hash === undefined) { hash = hashPasswordSync(sleutel, zaaiZout()); zaaiKast.set(sleutel, hash); }
   return hash;
 }
 
@@ -164,6 +164,6 @@ function sleutelVoor(doel) { return afleidSleutel(S.SECRET, doel); }
 
 module.exports = {
   CODENAMES, enc, dec, encVeld, decVeld, emailHash, normalizePhone, phoneHash,
-  scryptAsync, hashPasswordSync, hashDemoSync, hashPassword, verifyPassword, moetVernieuwen,
+  scryptAsync, hashPasswordSync, hashDemoSync, wachtwoordUitDemo, hashPassword, verifyPassword, moetVernieuwen,
   zaaiHash, makeCodename, sign, signMet, SCRYPT_N, SCRYPT_R, SCRYPT_P, sleutelVoor, afleidSleutel
 };

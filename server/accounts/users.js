@@ -79,18 +79,21 @@ function schrijfUser({ email, username, tier, realName, phone }, passwordHash) {
   return nieuw;
 }
 function getUserById(id) { return S.zin('SELECT * FROM users WHERE id = ?').get(id) || null; }
+/* MET EEN APENSTAARTJE IS HET EEN E-MAILADRES, en dan telt alleen het adres. Een gebruikersnaam kiest
+   iemand zelf: zou dit dan ook daarop zoeken, dan is wie andermans adres als gebruikersnaam koos voor
+   het hele huis die ander (ook voor sso, scim en de vraag wie de eigenaar is). */
 function findByLogin(login) {
   const v = String(login || '').trim();
   if (!v) return null;
   const byEmail = S.zin('SELECT * FROM users WHERE email_hash = ?').get(kluis.emailHash(v));
-  if (byEmail) return byEmail;
+  if (byEmail || v.includes('@')) return byEmail || null;
   return S.zin('SELECT * FROM users WHERE lower(username) = lower(?)').get(v) || null;
 }
 function count() { return S.zin('SELECT COUNT(*) AS c FROM users').get().c; }
 
 /* Herstelkanalen verleggen vraagt de controle van de mens; die poort staat
    samen met de kanaalmutaties en de kluisbinding in ./herstelkanalen. */
-const { setPhone, setEmail, renameUser } = require('./herstelkanalen')(getUserById);
+const { setPhone, setEmail, renameUser, wisDemotelefoon } = require('./herstelkanalen')(getUserById);
 
 /* De pas van een account wijzigen. Dit is de ENIGE manier waarop een account op
    Lifestyle of Business terechtkomt: zelf-registreren levert altijd hooguit RTG
@@ -126,7 +129,7 @@ function zetActief(id, aan) {
 const isActief = (u) => !!u && !uitgezet(u);
 
 /* Wachtwoordonderhoud en sessiegrenzen hebben hun eigen eigenaar. */
-const { zetSessiegrens, sluitWachtwoord, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash } = require('./wachtwoordbeheer')(getUserById);
+const { zetSessiegrens, sluitDemo, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash } = require('./wachtwoordbeheer')(getUserById);
 
 /* Ontsleutelde naam/e-mail (alleen voor de eigenaar zelf of de backoffice). */
 const { realNameOf, emailOf, phoneOf } = gebonden; // lezen zit bij de binding
@@ -153,7 +156,7 @@ module.exports = {
      en alle bestaande aanroepers niets merken van de opsplitsing. */
   findByPublicMail, reservePublicMail,
   renameUser, setTier, opPasOvergang, pasMeldStand, zetActief, isActief, realNameOf, emailOf, phoneOf, setPhone, setEmail,
-  zetSessiegrens, sluitWachtwoord,
+  zetSessiegrens, sluitDemo, wisDemotelefoon,
   issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
   setEmailVerified, createReset, findByReset, consumeReset, setPassword, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash,
   ...dossier

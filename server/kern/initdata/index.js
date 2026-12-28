@@ -2,6 +2,8 @@
    Draait EENMALIG na load() en bij een failover-promotie. De inhoud is opgesplitst
    in opeenvolgende blokken (deel1..deel10); index roept ze in vaste volgorde aan,
    zodat de db.data-vorm precies gelijk blijft aan de oude, ene functie. */
+const { herken } = require('../../seed/voorbeeldcodes');
+
 module.exports = function initRealtime(ctx) {
   /* De zaken die er al staan liggen tijdens het zaaien apart: het zaaien raakt
      ze niet aan, en alleen een voorbeeldzaak krijgt het merkteken waar de
@@ -63,7 +65,8 @@ function ruimDemozakenOp(ctx) {
   const { db, save, accounts, DEMO } = ctx;
   if (DEMO) return;
 
-  const weg = (db.data.suppliers || []).filter(s => s.geseed);
+  // het merkteken, of (op een database van voor dat teken) alles wat een voorbeeldzaak herkenbaar maakt
+  const weg = (db.data.suppliers || []).filter(s => s.geseed || herken(s));
   const codes = new Set(weg.map(s => s.code));
   if (weg.length || !db.data.suppliers) db.data.suppliers = (db.data.suppliers || []).filter(s => !codes.has(s.code));
 
@@ -73,14 +76,17 @@ function ruimDemozakenOp(ctx) {
      volgende start gewoon weer binnengetrokken worden. Zie accounts/staff.js.
      Bij het starten op PostgreSQL in productie kan dat nog niet; daar gaat het
      personeel mee in de opruiming na het laden (./na-laden.js). */
-  let personen = 0, leden = 0;
+  let personen = 0, leden = 0, dicht = null;
   if (accounts && typeof accounts.deactivateStaffVanZaak === 'function') {
-    try { ({ personen, leden } = require('./demo-accounts')(accounts, [...codes])); }
+    try { ({ personen, leden, dicht } = require('./demo-accounts')(ctx, [...codes])); }
     catch (e) { if (e.code !== 'PG_ACCOUNTS_GEEN_REQUEST') throw e; }
   }
+  if (dicht !== null && db.data.eigenaarHerstel) db.data.eigenaarHerstel = {}; // het herstelpaar kan van een bezoeker zijn
   if (personen || leden)
-    console.warn('[start] LET OP: deze database komt uit een demo. Het eigenaarsaccount van toen opent hier niet ' +
-      'meer. Begin voor een echte livegang met een lege database en nieuwe sleutels.');
+    console.warn('[start] LET OP: deze database komt uit een demo. ' + (dicht === null ? '' : (dicht
+      ? 'Het eigenaarsaccount had nog het wachtwoord van toen en opent niet meer; zet een nieuw via "wachtwoord vergeten". '
+      : 'Het eigenaarsaccount houdt zijn eigen wachtwoord. ') + 'Sessies, passkeys en het herstelpaar van dat account zijn weg; richt ze opnieuw in. ') +
+      'Begin voor een echte livegang met een lege database en nieuwe sleutels.');
 
   /* Ook alle oudere top-level testdata opruimen. Een verse echte database is
      sinds server/seed/index.js al leeg, maar een bestaande datamap kan ooit in

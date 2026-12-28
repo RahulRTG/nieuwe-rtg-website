@@ -25,11 +25,11 @@ test('de opruiming na het laden wacht een lopende accountwijziging af, en geeft 
   t.mock.method(console, 'warn', () => {}); t.mock.method(console, 'log', () => {});
   const fout = code => Object.assign(new Error(code), { code });
   const ruim = async (antwoorden, opties) => {
-    const begin = () => [{ code: 'DEMOZAAK', geseed: true }, { code: 'ECHT' }];
+    const begin = () => [{ code: 'KIKUNOI', geseed: true }, { code: 'ECHT' }];
     const spoor = [], db = { writable: true, data: { suppliers: begin() } };
-    const accounts = { findByLogin: naam => ({ [OWNER_EMAIL]: { id: 2 }, Rahul: { id: 1 }, 'nora@rtg.example': { id: 3 } })[naam] || null,
-      listStaff: code => code === 'DEMOZAAK' ? [{ id: 9 }] : [], deleteUser: id => spoor.push('account weg ' + id),
-      sluitWachtwoord: id => spoor.push('dicht ' + id),
+    const accounts = { findByLogin: naam => ({ [OWNER_EMAIL]: { id: 2 }, 'nora@rtg.example': { id: 3 } })[naam] || null,
+      listStaff: code => code === 'KIKUNOI' ? [{ id: 9 }] : [], werkteBij: id => id === 3 ? ['KIKUNOI'] : [],
+      deleteUser: id => spoor.push('account weg ' + id), sluitDemo: id => { spoor.push('dicht ' + id); return false; }, wisDemotelefoon() {},
       deactivateStaffVanZaak: code => {
         const a = antwoorden.shift();
         if (a) { db.data.suppliers = begin(); throw fout(a); } // een mislukte vastlegging draait alles terug
@@ -39,7 +39,7 @@ test('de opruiming na het laden wacht een lopende accountwijziging af, en geeft 
     try { await require('../server/kern/initdata/na-laden')({ db, save: () => spoor.push('save'), accounts, DEMO: false, ...opties }); } catch (x) { e = x.code; }
     return { spoor, e, zaken: db.data.suppliers.map(s => s.code) };
   };
-  assert.deepEqual(await ruim([]), { spoor: ['dicht 2', 'dicht 1', 'personeel DEMOZAAK', 'account weg 3', 'save'], e: null, zaken: ['ECHT'] },
+  assert.deepEqual(await ruim([]), { spoor: ['dicht 2', 'personeel KIKUNOI', 'account weg 3', 'save'], e: null, zaken: ['ECHT'] },
     'de eigenaar eerst: wie halverwege uitvalt, begint opnieuw zolang er nog iets van de demo staat');
   const wachtte = await ruim(['PG_ACCOUNTS_BEZET', 'PG_ACCOUNTS_BEZET', '']);
   assert.deepEqual([wachtte.e, wachtte.zaken], [null, ['ECHT']], 'bezet is geen fout maar even wachten');
@@ -56,5 +56,5 @@ const lokaal = { DATABASE_URL: '', PG_URL: '', REDIS_URL: '' };
 
 test('eerst demo, dan productie: de demo is weg en dicht, een echt lid komt er nog in', () => demoNaarProductie({ extra: lokaal, staf }));
 
-test('ook een demo met eigen wachtwoorden laat in productie niets open', () =>
-  demoNaarProductie({ extra: lokaal, staf, demo: { DEMO_PASS: 'eigen-demo-1', DEMO_STAFF_PASS: 'eigen-ploeg-1' } }));
+test('ook een demo met eigen wachtwoorden laat in productie niets open, en de eigenaar houdt wat hij daarna zelf koos', () =>
+  demoNaarProductie({ extra: lokaal, staf, demo: { DEMO_PASS: 'eigen-demo-1', DEMO_STAFF_PASS: 'eigen-ploeg-1' }, eigen: 'Van-De-Eigenaar-Zelf-1' }));

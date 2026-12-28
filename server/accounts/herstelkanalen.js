@@ -6,6 +6,7 @@ const S = require('./state');
 const kluis = require('./kluis');
 const gebonden = require('./gebonden');
 const mirror = require('./mirror');
+const { DEMO_TELEFOON } = require('../testomgeving');
 
 module.exports = (getUserById) => {
   /* Het telefoonnummer bijzetten. Dat gebeurt niet meer bij de aanmelding maar pas
@@ -53,6 +54,16 @@ module.exports = (getUserById) => {
       .run(gebonden.zegel('enc_phone', id, nummer), kluis.phoneHash(nummer), id);
     mirror.markUser(id);
     return getUserById(id);
+  }
+
+  /* Het verzonnen nummer van de demo weghalen, en alleen dat (kern/initdata/demo-accounts.js). Bleef het
+     staan, dan ging de herstelcode van een echte eigenaar naar een vreemde, of zonder sms nergens heen.
+     Een nummer dat iemand zelf invulde kan niet leeg: zie setPhone hierboven. */
+  function wisDemotelefoon(id) {
+    if (gebonden.phoneOf(getUserById(id)) !== DEMO_TELEFOON) return false;
+    S.zin('UPDATE users SET enc_phone = NULL, phone_hash = NULL WHERE id = ?').run(id);
+    mirror.markUser(id);
+    return true;
   }
 
   /* Naamswijziging door het huis zelf (opstart-seed van het eigenaarsaccount):
@@ -110,5 +121,5 @@ module.exports = (getUserById) => {
     return getUserById(id);
   }
 
-  return { setPhone, setEmail, renameUser };
+  return { setPhone, setEmail, renameUser, wisDemotelefoon };
 };

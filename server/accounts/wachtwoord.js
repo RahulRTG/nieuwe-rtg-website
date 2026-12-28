@@ -107,8 +107,7 @@ function leesHash(stored) {
   return { N: 16384, r: 8, p: 1, salt: Buffer.from(d[0], 'hex'), hash: Buffer.from(d[1], 'hex'), oud: true };
 }
 
-function hashPasswordSync(pw) {
-  const salt = crypto.randomBytes(16);
+function hashPasswordSync(pw, salt = crypto.randomBytes(16)) {
   const hash = crypto.scryptSync(String(pw), salt, 64, scryptOpties(SCRYPT_N, SCRYPT_R, SCRYPT_P));
   return schrijfHash(salt, hash, SCRYPT_N, SCRYPT_R, SCRYPT_P);
 }
@@ -116,7 +115,8 @@ function hashPasswordSync(pw) {
 /* De demoseed hasht goedkoper, en waarom dat mag staat in ./demohash.js --
    met de drie grendels eromheen. Hij krijgt het formaat en de parameters van
    hier, zodat er maar EEN plek is die weet hoe een hash eruitziet. */
-const { DEMO_N, hashDemoSync } = require('./demohash')({ scryptOpties, schrijfHash, SCRYPT_R, SCRYPT_P });
+const { DEMO_N, hashDemoSync, zaaiZout, uitDemo } = require('./demohash')({ scryptOpties, schrijfHash, SCRYPT_R, SCRYPT_P });
+const wachtwoordUitDemo = stored => { const h = leesHash(stored); return !!h && uitDemo(h); };
 
 async function hashPassword(pw) {
   const salt = crypto.randomBytes(16);
@@ -136,7 +136,10 @@ async function verifyPassword(pw, stored) {
   try { actual = await scryptAsync(String(pw), h.salt, h.hash.length, scryptOpties(h.N, h.r, h.p)); }
   catch (e) { return false; }   // onmogelijke parameters: dicht, nooit open
   // Eerst rekenen en dan pas weigeren: de wachttijd verraadt niet dat dit het demowachtwoord was.
-  return h.hash.length === actual.length && crypto.timingSafeEqual(h.hash, actual) && !demoWachtwoordDicht(pw);
+  const goed = h.hash.length === actual.length && crypto.timingSafeEqual(h.hash, actual) && !demoWachtwoordDicht(pw);
+  // Een oude hash rekent lichter: bij een nee het verschil erbij, anders is ook dat antwoord sneller.
+  for (let n = h.N; !goed && n > DEMO_N && n < SCRYPT_N; n *= 2) await scryptAsync(String(pw), GEEN_ZOUT, 64, scryptOpties(n, h.r, h.p));
+  return goed;
 }
 
 /* Is deze hash aan vervanging toe? Waar: het oude formaat zonder parameters, of
@@ -157,6 +160,6 @@ const geheimkosten = Object.freeze({
 });
 
 module.exports = {
-  scryptAsync, hashPasswordSync, hashDemoSync, hashPassword, verifyPassword, moetVernieuwen,
+  scryptAsync, hashPasswordSync, hashDemoSync, zaaiZout, wachtwoordUitDemo, hashPassword, verifyPassword, moetVernieuwen,
   geheimkosten, SCRYPT_N, SCRYPT_R, SCRYPT_P, DEMO_N
 };

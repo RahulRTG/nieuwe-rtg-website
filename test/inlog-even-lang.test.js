@@ -44,14 +44,28 @@ test('op elke deur kost een onbekend adres net zoveel tijd als een bekend adres'
   }
 });
 
-test('zonder hash wordt er toch gerekend, met de kosten van nu, en is het antwoord nee', async () => {
+/* Doet het werk en geeft terug hoe zwaar er telkens gerekend is. */
+async function geteld(werk) {
   const crypto = require('node:crypto'), echt = crypto.scrypt, kosten = [];
   crypto.scrypt = (pw, zout, len, opties, klaar) => { kosten.push(opties.N); return echt(pw, zout, len, opties, klaar); };
-  try {
-    const { verifyPassword, hashPassword } = require('../server/accounts/wachtwoord');
-    const hash = await hashPassword('goed');
-    for (const leeg of [null, undefined, '', 'gesloten']) assert.equal(await verifyPassword('goed', leeg), false);
-    assert.deepEqual(kosten, Array(5).fill(kosten[0]), 'elke lege controle kost evenveel als een echte hash');
-    assert.equal(await verifyPassword('goed', hash), true);
-  } finally { crypto.scrypt = echt; }
-});
+  try { await werk(kosten); } finally { crypto.scrypt = echt; }
+}
+
+test('een hash van voor een verzwaring kost bij een fout wachtwoord net zoveel als een van nu, en opent nog gewoon', () => geteld(async kosten => {
+  const crypto = require('node:crypto'), { verifyPassword, SCRYPT_N, SCRYPT_R, SCRYPT_P } = require('../server/accounts/wachtwoord');
+  for (const n of [SCRYPT_N, SCRYPT_N / 2, SCRYPT_N / 4]) {
+    const zout = crypto.randomBytes(16), hash = crypto.scryptSync('goed', zout, 64, { N: n, r: SCRYPT_R, p: SCRYPT_P, maxmem: 256 * n * SCRYPT_R });
+    const oud = ['s2', n, SCRYPT_R, SCRYPT_P, zout.toString('hex'), hash.toString('hex')].join('$');
+    kosten.length = 0; assert.equal(await verifyPassword('fout', oud), false);
+    assert.equal(kosten.reduce((a, b) => a + b, 0), SCRYPT_N, 'N=' + n + ': ' + kosten.join('+'));
+    kosten.length = 0; assert.equal(await verifyPassword('goed', oud), true); assert.deepEqual(kosten, [n]);
+  }
+}));
+
+test('zonder hash wordt er toch gerekend, met de kosten van nu, en is het antwoord nee', () => geteld(async kosten => {
+  const { verifyPassword, hashPassword } = require('../server/accounts/wachtwoord');
+  const hash = await hashPassword('goed');
+  for (const leeg of [null, undefined, '', 'gesloten']) assert.equal(await verifyPassword('goed', leeg), false);
+  assert.deepEqual(kosten, Array(5).fill(kosten[0]), 'elke lege controle kost evenveel als een echte hash');
+  assert.equal(await verifyPassword('goed', hash), true);
+}));

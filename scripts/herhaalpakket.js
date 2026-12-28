@@ -21,8 +21,8 @@
         de uitslag staat erbij; een uitslag is geen fout)
      2  niet vast te stellen: het pakket of een kolom kon niet draaien
 
-   Wat hij NIET doet: iets vastleggen in een register, of bisecten. Een
-   automatische bisect bovenop de matrix is een stap verder (par. 5).
+   `historie` meet een begrensde lineaire Git-reeks met dezelfde vergelijker.
+   Geen bisect-aanname van een monotone fout en geen automatische oorzaakclaim.
    ========================================================================== */
 'use strict';
 
@@ -152,7 +152,16 @@ async function transformatie() {
   return r.stand === 'VOORSTEL' ? 0 : 2;
 }
 
-const opdracht = { maak, speel, matrix, vergelijk, transformatie }[los[0]];
-if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV | vergelijk PLAN --basis=SHA --instrument=SHA [--behoud] [--wortel=PAD] | transformatie RECEPT --basis=SHA --instrument=SHA'); process.exitCode = 2; }
+async function historie() {
+  if (!los[1]) throw new Error('historie vereist PLAN en --basis=SHA --einde=SHA --instrument=SHA');
+  const r = await require('./lib/herhaalhistorie').onderzoek({
+    root: vlag('wortel') ? path.resolve(vlag('wortel')) : WORTEL, plan: leesProefbestand(los[1]),
+    basis: vlag('basis'), einde: vlag('einde'), instrument: vlag('instrument') });
+  process.stdout.write(JSON.stringify(r, null, 2) + '\n');
+  return r.stand === 'GEMETEN' ? 0 : 2;
+}
+
+const opdracht = { maak, speel, matrix, vergelijk, transformatie, historie }[los[0]];
+if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV | vergelijk PLAN --basis=SHA --instrument=SHA [--behoud] [--wortel=PAD] | transformatie RECEPT --basis=SHA --instrument=SHA | historie PLAN --basis=SHA --einde=SHA --instrument=SHA [--wortel=PAD]'); process.exitCode = 2; }
 else opdracht().then(c => { process.exitCode = c; })
   .catch(e => { console.error('Niet vast te stellen: ' + e.message); process.exitCode = 2; });

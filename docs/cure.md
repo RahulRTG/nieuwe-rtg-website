@@ -45,7 +45,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden en herbeproeving in isolatie; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
 | 6 | Architectural Entropy Control | `keuring.js`, `verstrengeling.js`, `deltapoort.js`, NORM | Deels: meetbare aspecten; geen volledige meting van onnodige complexiteit |
-| 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: aanwijzingen; geen algemeen causaal bisect-/besluitonderzoek |
+| 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: begrensde lineaire historie met opnieuw gemeten garantie- en maatovergangen; mergehistorie en algemeen causaal besluitonderzoek blijven open |
 | 8 | Proof-Carrying Remediation | `proof-envelope.js`, `evidence-dag.js`, `bewijsboek.js`, releasebewijs | Deels: bronbinding en bewijserfenis; geen algemeen complete achtvoudige reparatiekwalificatie |
 | 9 | Intelligent Architecture Evolution | Impactgraaf, keuring, normhistorie | Deels: signalen; longitudinaal gekwalificeerde voorstellen ontbreken |
 | 10 | Debt Portfolio Optimizer | ZERO-prioriteiten, NORM, BEWIJSSCHULD en producent | Deels: voorraad/prioriteit; causale afhankelijkheidsplanning en opbrengstonderzoek ontbreken |
@@ -539,3 +539,41 @@ skips. De bestaande mutatiemotor mat 38/38 groen vóór de budgetmutatie,
 drie assertiefouten met de blokkade verwijderd en 38/38 groen na herstel.
 Het bewijs is brongebonden in MUTATIES.json; dit is instrumentkwalificatie,
 geen onafhankelijk beheerd CURE-examen.
+
+
+## Historisch gedragsonderzoek (29 december 2026)
+
+`herhaalpakket historie PLAN --basis=SHA --einde=SHA --instrument=SHA`
+onderzoekt maximaal 24 opvolgende commits en de basis met hetzelfde vastgezette
+instrument. `--wortel=PAD` selecteert een expliciete Git-werkruimte. Het plan heeft
+formaat `rtg-herhaalhistorie-v1`, dezelfde omgeving, instrumentpin, scope,
+garanties, maten en budgetten als de vergelijking, plus `basis` en `einde`.
+Beide grenzen moeten daarnaast afzonderlijk worden aangeleverd.
+
+De bestaande vergelijker voert de proeven in batches van maximaal drie
+kandidaten uit. De basis wordt per batch opnieuw gemeten en moet dezelfde
+uitkomst geven. Elke commit wordt gemeten: een vroege fout kan later hersteld
+zijn en daarna terugkomen. Er wordt dus geen monotone foutgeschiedenis
+verondersteld. De totale historie heeft één budget van maximaal vijf minuten,
+inclusief de eerder toegevoegde bron- en opruimcontroles.
+
+Het rapport bindt de volledige commitreeks, het plan, de uitvoerende module en
+alle vergelijkingsrapporten. Garantieveranderingen en afzonderlijke maatverschillen
+worden tussen direct opeenvolgende commits gerapporteerd. De eerste fout staat
+niet automatisch gelijk aan de oorzaak; het rapport zet `causaleConclusie` en
+`onafhankelijkeGoedkeuring` altijd op false. Een overgang vraagt gericht
+tegenvoorbeeld- en oorzakenonderzoek via de bestaande bewijslus.
+
+Alleen een volledig bemeten reeks krijgt GEMETEN en CLI-exit 0. Ook een reeks
+met waargenomen fouten kan volledig gemeten zijn; exit 0 verklaart geen
+kwaliteitswinst. Onbekende tussenstanden, veranderde beoordelingscode, een
+instabiele basis of budgetuitputting leveren ONVOLDOENDE_BEWIJS en geen complete
+overgangslijst op. Ongeldige scope of pins worden geweigerd. Merges, niet-lineaire,
+ontbrekende en te lange geschiedenissen worden geweigerd, niet stil overgeslagen.
+Een gewijzigde buiten-scopebron die later is teruggedraaid blijft een blokkade.
+
+Er is geen nieuwe proefrunner, architectuurgraaf, schuldregistratie of
+productruntime. De kleine historiehelper orkestreert het bestaande herhaalpakket;
+herstel, procesbeoordeling en bewijsgrenzen blijven bij de vergelijker.
+Volledige mergegeschiedenis, architectuurbesluiten en algemene causale kennis
+zijn hiermee nog niet gekwalificeerd.

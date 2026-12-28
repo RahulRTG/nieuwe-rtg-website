@@ -1,0 +1,160 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const cp = require('node:child_process');
+const H = require('../scripts/lib/herhaalhistorie');
+
+function fixture(t, states = ['PASS', 'FAIL', 'PASS', 'FAIL'], unstable = false) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-historie-test-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  git('init'); git('config', 'user.email', 'test@invalid'); git('config', 'user.name', 'test');
+  const counter = JSON.stringify(path.join(root, '.git', 'counter'));
+  fs.writeFileSync(path.join(root, 'instrument.cjs'), `const fs=require('node:fs'),path=require('node:path');
+const x=JSON.parse(fs.readFileSync(path.join(process.argv[2],'state.json')));
+if(x.controller)fs.appendFileSync(x.controller,'\\n// gewijzigde historie');
+${unstable ? `const p=${counter},n=fs.existsSync(p)?Number(fs.readFileSync(p)):0;fs.writeFileSync(p,String(n+1));if(n>=4)x.state='FAIL';` : ''}
+if(x.state==='crash')process.exit(1);
+console.log(JSON.stringify({versie:1,garanties:{contract:x.state,isolation:'PASS'},maten:{lagen:x.layers,onderhoud:x.cost}}));`);
+  const commit = state => {
+    fs.writeFileSync(path.join(root, 'state.json'), JSON.stringify(state));
+    git('add', '.'); git('commit', '-m', 'fixture'); return git('rev-parse', 'HEAD');
+  };
+  const commits = states.map((state, index) => commit({ state, index, layers: 2, cost: 2 }));
+  const basis = commits[0], einde = commits.at(-1), instrument = basis;
+  const plan = { formaat: 'rtg-herhaalhistorie-v1', basis, einde,
+    omgeving: { node: process.version, platform: process.platform, arch: process.arch },
+    instrument: { commit: basis, pad: 'instrument.cjs', blob: git('rev-parse', basis + ':instrument.cjs') },
+    scope: ['state.json'], garanties: ['contract', 'isolation'], maten: ['lagen', 'onderhoud'],
+    budget: { perProefMs: 2000, totaalMs: 30000 } };
+  return { root, plan, basis, einde, instrument, commits, git, commit };
+}
+
+test('meet breuk, herstel en herhaling zonder monotone bisect-aanname', async t => {
+  const f = fixture(t), r = await H.onderzoek(f);
+  assert.equal(r.stand, 'GEMETEN');
+  assert.deepEqual(r.commits, f.commits);
+  assert.deepEqual(r.overgangen.map(o => [o.voor, o.na]), f.commits.slice(1).map((c, i) => [f.commits[i], c]));
+  assert.deepEqual(r.overgangen.map(o => o.garanties[0].naar), ['FAIL', 'PASS', 'FAIL']);
+  assert.ok(r.overgangen.every(o => o.garanties.length === 1 && o.maten.length === 0));
+  assert.equal(r.causaleConclusie, false);
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.match(r.uitvoerderHash, /^[a-f0-9]{64}$/);
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('rev-parse', 'HEAD'), f.einde);
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+
+test('verbindt ook overgangen over een batchgrens en hermeet dezelfde basis', async t => {
+  const f = fixture(t, ['PASS', 'PASS', 'PASS', 'PASS', 'FAIL', 'PASS']);
+  const r = await H.onderzoek(f);
+  assert.equal(r.stand, 'GEMETEN');
+  assert.equal(r.metingen.length, 2);
+  assert.ok(r.metingen.every(m => m.kolommen[0].commit === f.basis));
+  assert.deepEqual(r.overgangen.map(o => o.na), f.commits.slice(4));
+});
+
+test('bestaande fout mag herstellen; geen nulschuldclaim bij gelijk gedrag', async t => {
+  const f = fixture(t, ['FAIL', 'FAIL', 'PASS']);
+  const r = await H.onderzoek(f);
+  assert.equal(r.stand, 'GEMETEN');
+  assert.equal(r.overgangen.length, 1);
+  assert.equal(r.overgangen[0].voor, f.commits[1]);
+});
+
+test('maten blijven afzonderlijk; lagere complexiteit verbergt geen hogere onderhoudslast', async t => {
+  const f = fixture(t, ['PASS', 'PASS']);
+  f.einde = f.plan.einde = f.commit({ state: 'PASS', layers: 1, cost: 3 });
+  const r = await H.onderzoek(f);
+  assert.equal(r.stand, 'GEMETEN');
+  assert.deepEqual(r.overgangen[0].maten, [{ maat: 'lagen', van: 2, naar: 1 }, { maat: 'onderhoud', van: 2, naar: 3 }]);
+});
+
+for (const state of ['UNKNOWN', 'crash']) test('geen overgang over ongemeten tussencommit: ' + state, async t => {
+  const r = await H.onderzoek(fixture(t, ['PASS', state, 'FAIL']));
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.deepEqual(r.overgangen, []);
+  assert.equal(r.causaleConclusie, false);
+});
+
+test('instabiele basis over batches verhindert historische conclusie', async t => {
+  const r = await H.onderzoek(fixture(t, ['PASS', 'PASS', 'PASS', 'PASS', 'PASS'], true));
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.reden, 'basis of vergelijker niet stabiel');
+  assert.deepEqual(r.overgangen, []);
+});
+
+for (const [label, change, error] of [
+  ['ongepind einde', f => { f.einde = undefined; }, /vastgezette/],
+  ['te lange reeks', () => {}, /1 tot 24/],
+  ['ongeldig budget', f => { f.plan.budget.totaalMs = Infinity; }, /budget/],
+  ['andere omgeving', f => { f.plan.omgeving.node = 'v0.0.0'; }, /omgeving/],
+  ['onbekend instrument', f => { f.instrument = undefined; }, /instrument/],
+  ['merge', f => {
+    f.einde = f.plan.einde = f.git('commit-tree', f.git('rev-parse', 'HEAD^{tree}'), '-p', f.einde, '-p', f.basis, '-m', 'merge fixture');
+  }, /niet-lineaire/],
+  ['geen afstammeling', f => {
+    f.einde = f.plan.einde = f.git('commit-tree', f.git('rev-parse', 'HEAD^{tree}'), '-m', 'andere wortel');
+  }, /Command failed/]
+]) test('weigert ' + label, async t => {
+  const f = fixture(t, label === 'te lange reeks' ? Array(26).fill('PASS') : undefined);
+  change(f);
+  await assert.rejects(H.onderzoek(f), error);
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+
+test('tussentijdse wijziging buiten scope verdwijnt niet door latere terugdraaiing', async t => {
+  const f = fixture(t, ['PASS', 'PASS']);
+  fs.writeFileSync(path.join(f.root, 'andere-regel.txt'), 'buiten scope');
+  f.commit({ state: 'PASS', layers: 2, cost: 2 });
+  fs.rmSync(path.join(f.root, 'andere-regel.txt'));
+  f.einde = f.plan.einde = f.commit({ state: 'PASS', layers: 2, cost: 2 });
+  await assert.rejects(H.onderzoek(f), /buiten gekwalificeerde scope/);
+});
+
+test('uitgeput budget levert geen gedeeltelijke historische conclusie', async t => {
+  const f = fixture(t), { performance } = require('node:perf_hooks');
+  let time = 0;
+  t.mock.method(performance, 'now', () => time++ * f.plan.budget.totaalMs);
+  const r = await H.onderzoek(f);
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.reden, 'totaalbudget uitgeput');
+  assert.deepEqual(r.overgangen, []);
+  assert.deepEqual(r.metingen, []);
+});
+
+for (const [state, status] of [['FAIL', 0], ['UNKNOWN', 2]]) test('CLI-historie exit bij ' + state, t => {
+  const f = fixture(t, ['PASS', state]);
+  const plan = path.join(f.root, '.git', 'plan.json'); fs.writeFileSync(plan, JSON.stringify(f.plan));
+  const r = cp.spawnSync(process.execPath, [path.join(__dirname, '../scripts/herhaalpakket.js'), 'historie', plan,
+    '--wortel=' + f.root, '--basis=' + f.basis, '--einde=' + f.einde, '--instrument=' + f.instrument],
+  { encoding: 'utf8', timeout: 30000 });
+  assert.equal(r.status, status, r.stderr);
+  assert.equal(JSON.parse(r.stdout).causaleConclusie, false);
+});
+
+test('gewijzigde historische beoordelaar mag geen volledig verslag afgeven', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-historie-controller-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const name of ['herhaalhistorie.js', 'herhaalvergelijking.js', 'ci-beleidsgrens.js'])
+    fs.copyFileSync(path.join(__dirname, '../scripts/lib', name), path.join(dir, name));
+  const f = fixture(t, ['PASS', 'PASS']);
+  f.einde = f.plan.einde = f.commit({ state: 'PASS', layers: 2, cost: 2, controller: path.join(dir, 'herhaalhistorie.js') });
+  const r = await require(path.join(dir, 'herhaalhistorie.js')).onderzoek(f);
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.reden, 'historie-instrument gewijzigd');
+  assert.deepEqual(r.overgangen, []);
+});
+
+test('CLI-historie weigert onbegrensde invoer vóór uitvoering', t => {
+  const f = fixture(t, ['PASS', 'PASS']);
+  const input = path.join(f.root, '.git', 'te-groot.json');
+  fs.writeFileSync(input, ' '.repeat(1024 * 1024 + 1));
+  const r = cp.spawnSync(process.execPath, [path.join(__dirname, '../scripts/herhaalpakket.js'), 'historie', input],
+    { encoding: 'utf8', timeout: 5000 });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /maximaal 1 MiB/);
+});

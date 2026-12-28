@@ -174,7 +174,8 @@
     "school",
     "vertrouwen",
     "gezelschap",
-    "labwerk"
+    "labwerk",
+    "veiligwerk"
   ],
   "themabaar": [
     "--ds-grond",
@@ -467,6 +468,8 @@
     "public/apps/festival-gast.html": "test/gezelschap-ds.e2e.js",
     "public/apps/sociaal-prive.html": "test/gezelschap-ds.e2e.js",
     "public/apps/livinglab.html": "test/labwerk-ds.e2e.js",
-    "public/apps/labpas.html": "test/labwerk-ds.e2e.js"
+    "public/apps/labpas.html": "test/labwerk-ds.e2e.js",
+    "public/apps/veilig.html": "test/veiligwerk-ds.e2e.js",
+    "public/apps/isolatie.html": "test/veiligwerk-ds.e2e.js"
   }
 }

@@ -1,0 +1,49 @@
+/* Veiligheid en isolatie: dezelfde rustige bediening, gescheiden bevoegdheden. */
+@layer rtg.component {
+ .ds-veiligwerk:not(:where(.ds-edge *)) { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-veiligwerk :is(main,.kop,.standen,.standregel,.wereldapps,.veilig-nav):not(:where(.ds-edge *)) { max-inline-size:64rem; margin-inline:auto; padding:var(--ds-ruimte-4); overflow-wrap:anywhere; }
+ .ds-veiligwerk .kop:not(:where(.ds-edge *)) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); align-items:center; }
+ .ds-veiligwerk .veilig-brand:not(:where(.ds-edge *)) { font:400 var(--ds-maat-kop) var(--ds-letter-display); text-decoration:none; }
+ .ds-veiligwerk :is(a,button):not(:where(.ds-edge *)) { color:var(--ds-inkt); }
+ .ds-veiligwerk :is(.stil,.sub,.voetnoot,.w,small,.tellerbij,.stand span):not(:where(.ds-edge *)) { color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-veiligwerk :is(p,.voetnoot,.standregel):not(:where(.ds-edge *)) { margin-block:var(--ds-ruimte-3); }
+ .ds-veiligwerk :is(h2,.sec,.l):not(:where(.ds-edge *)) { font-size:var(--ds-maat-klein); font-weight:500; letter-spacing:.06em; margin-block:var(--ds-ruimte-4); }
+ .ds-veiligwerk :is(.kaart,.veilig-actief,.veilig-statussen,.veilig-check):not(:where(.ds-edge *)) { padding:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); margin-block:var(--ds-ruimte-3); }
+ .ds-veiligwerk :is(button,input,select,textarea):not(:where(.ds-edge *)) { font:inherit; min-block-size:var(--ds-doel); max-inline-size:100%; min-inline-size:0; padding:var(--ds-ruimte-3); color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); }
+ .ds-veiligwerk :is(input,select,textarea):not(:where(.ds-edge *)) { inline-size:100%; }
+ .ds-veiligwerk :is(input[type="checkbox"],input[type="radio"]):not(:where(.ds-edge *)) { inline-size:1.5rem; min-block-size:1.5rem; flex:none; }
+ .ds-veiligwerk button:not(:where(.ds-edge *)) { cursor:pointer; }
+ .ds-veiligwerk button:hover:not(:where(.ds-edge *)) { border-color:var(--ds-detail-goud); }
+ .ds-veiligwerk button:disabled:not(:where(.ds-edge *)) { opacity:.5; cursor:not-allowed; }
+ .ds-veiligwerk :is(button,input,select,textarea,a):focus-visible:not(:where(.ds-edge *)) { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-veiligwerk :is(.rij,.knoprij,.standen,.wereldapps,.veilig-nav,.ds-veiligwerk-acties):not(:where(.ds-edge *)) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; margin-block:var(--ds-ruimte-3); }
+ .ds-veiligwerk .rij :is(input,.cn):not(:where(.ds-edge *)) { flex:1 1 10rem; }
+ .ds-veiligwerk :is(.standen,.veilig-nav,.ds-veiligwerk-acties) button:not(:where(.ds-edge *)) { background:transparent; border:0; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-veiligwerk :is([aria-current="true"],[aria-current="page"],[aria-pressed="true"]):not(:where(.ds-edge *)) { border-block-end-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-veiligwerk :is(.rail,.vorm,.veilig-statussen):not(:where(.ds-edge *)) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-veiligwerk .rail .cel:not(:where(.ds-edge *)) { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-veiligwerk .n:not(:where(.ds-edge *)) { font:400 var(--ds-maat-kop) var(--ds-letter-display); }
+ .ds-veiligwerk :is(.stand,.veilig-check):not(:where(.ds-edge *)) { display:block; inline-size:100%; text-align:start; }
+ .ds-veiligwerk :is(.stand,.veilig-actief,.veilig-check,.veilig-statussen button) :is(b,span,small):not(:where(.ds-edge *)) { display:block; margin-block:var(--ds-ruimte-2); }
+ .ds-veiligwerk :is(.veilig-actief b,.veilig-tijd,.teller):not(:where(.ds-edge *)) { display:block; font:400 var(--ds-maat-kop) var(--ds-letter-display); margin-block:var(--ds-ruimte-4); }
+ .ds-veiligwerk :is(.grens,.baan,.melding):not(:where(.ds-edge *)) { border-inline-start:1px solid var(--ds-detail-goud); padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); line-height:1.7; }
+ .ds-veiligwerk .melding.fout:not(:where(.ds-edge *)) { border-color:var(--ds-detail-rood); }
+ .ds-veiligwerk .melding.goed:not(:where(.ds-edge *)) { border-color:var(--ds-detail-groen); }
+ .ds-veiligwerk .ds-veiligruimte:not(:where(.ds-edge *)) { margin-block-start:var(--ds-ruimte-4); }
+ .ds-veiligwerk .ds-veiligrek:not(:where(.ds-edge *)) { flex:1; }
+ .ds-veiligwerk label:not(:where(.ds-edge *)) { display:block; margin-block:var(--ds-ruimte-3); }
+ .ds-veiligwerk .mini:not(:where(.ds-edge *)) { font-size:var(--ds-maat-klein); }
+ .ds-veiligwerk .keuzes:not(:where(.ds-edge *)) { display:grid; grid-template-columns:repeat(auto-fit,minmax(4rem,1fr)); gap:var(--ds-ruimte-2); margin-block:var(--ds-ruimte-4); }
+ .ds-veiligwerk .schuif:not(:where(.ds-edge *)) { overflow-x:auto; }
+ .ds-veiligwerk table:not(:where(.ds-edge *)) { inline-size:100%; border-collapse:collapse; }
+ .ds-veiligwerk :is(td,th):not(:where(.ds-edge *)) { text-align:start; padding:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); overflow-wrap:anywhere; }
+ .ds-veiligwerk .stip:not(:where(.ds-edge *)) { display:inline-block; inline-size:.5rem; block-size:.5rem; border-radius:var(--ds-radius-cirkel); margin-inline-end:var(--ds-ruimte-2); background:var(--ds-inkt-zacht); }
+ .ds-veiligwerk .stip.normaal:not(:where(.ds-edge *)) { background:var(--ds-detail-groen); }
+ .ds-veiligwerk .stip.isolatie:not(:where(.ds-edge *)) { background:var(--ds-detail-rood); }
+ .ds-veiligwerk :is(.stip.waakzaam,.stip.beperkt,.stip.beschermd):not(:where(.ds-edge *)) { background:var(--ds-detail-goud); }
+ .ds-veiligwerk .stap:not(:where(.ds-edge *)) { padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-veiligwerk .veilig-meer:not(:where(.ds-edge *)) { padding:var(--ds-ruimte-4); max-inline-size:64rem; margin-inline:auto; }
+ .ds-veiligwerk .veilig-meer section:not(:where(.ds-edge *)) { display:grid; gap:var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4); }
+ .ds-veiligwerk .vmelding:not(:where(.ds-edge *)) { position:fixed; inset-inline:var(--ds-ruimte-4); inset-block-end:calc(var(--ds-edge-hoogte) + 2rem); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4); z-index:100; opacity:0; pointer-events:none; }
+ .ds-veiligwerk .vmelding.aan:not(:where(.ds-edge *)) { opacity:1; }
+}

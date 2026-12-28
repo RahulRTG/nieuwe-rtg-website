@@ -1955,3 +1955,40 @@ ook op zichtbare positie gecontroleerd.
 Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
 `.review/labwerk-build-final.log` en `.review/labwerk-check-final.log`.
 De 912 verlopen APPWERKT-bewijzen blijven open. Geen productiepublicatie.
+
+### Veilig en isolatie — overzicht, voorbereiding en grenzen
+
+`/apps/veilig.html` en `/apps/isolatie.html` gebruiken één DS-root en de centrale
+`veiligwerk.css`-component. Lokale stijlblokken en losse paletbladen zijn
+verwijderd. Ook de dynamische veiligheidsstanden gebruiken centrale tussenruimte.
+De bestaande controllers, kring, serverklok en autorisatie blijven eigenaar.
+De oude veiligheidsnavigatie staat in de inhoud; alleen Edge blijft zweven.
+Het extra keuzepaneel is een gewone uitklapbare regio, geen nagebootste modale laag.
+
+Edge opent het actuele veiligheidsbeeld, bereidt de thuiswacht voor of toont de
+kring. In de cockpit verplaatst Edge de focus naar de maatregel, effectieve
+stand of het uitvoeringsspoor. Geen van deze Edge-acties verstuurt een alarm,
+wijzigt een kring of verstrengt een stand. De bestaande expliciete knoppen
+blijven verantwoordelijk voor uitvoering. Een onbereikbare veiligheidsbron wordt
+niet langer ten onrechte als een ontbrekende inlog getoond.
+
+De browserreeks slaagt met 15 controles, zonder skips. De bestaande vier standen,
+codewoordafscherming, telleropruiming en echte cockpitautorisatie zijn behouden.
+De nieuwe proef controleert 390/820/1440 px, drie thema's, RTL, 200% tekst,
+één Edge, voorbereiding zonder mutatie, verbindingsverlies, een echte
+isolatieproef zonder standwijziging en weigering zonder inlog. Mobiele beelden
+zijn visueel beoordeeld. Logs: `.review/veiligwerk-browser-final.log`; beelden:
+`.review/veiligwerk-beelden/`.
+
+Stand: **199/332 HTML-schermen**, 133 resterend. Deze schermmigratie kwalificeert
+niet de volledige alarmbezorging, alle isolatieceremonies of productieherstel.
+De EAP-, Trust Anchor- en overige productiepoorten blijven afzonderlijk gelden.
+
+De aanvullende domeinreeks slaagt met 30/30 controles, zonder skips
+(`.review/veiligwerk-domein.log`), inclusief servergestuurde thuiswacht,
+kringtoegang, de eerlijke veiligheidsgrens en isolatiebeheer. Samen met de
+schermreeks zijn dat 45 geslaagde gerichte controles.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
+`.review/veiligwerk-build.log` en `.review/veiligwerk-check.log`.
+De 912 verlopen APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.

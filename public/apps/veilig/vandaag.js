@@ -62,7 +62,7 @@
 
   async function laad() {
     try { teken(await w.Veilig.api('/api/veiligheid')); }
-    catch (e) { $('#veiligVandaag').innerHTML = RTGLeeg.html(RTGLeeg.vanFout({ status: 401, message: w.Veilig.esc(e.message) })); }
+    catch (e) { $('#veiligVandaag').innerHTML = RTGLeeg.html(RTGLeeg.vanFout(e)); }
   }
 
   V.standen.push({

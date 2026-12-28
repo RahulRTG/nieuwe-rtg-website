@@ -21,9 +21,9 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (t || '') },
       body: JSON.stringify(body || {})
-    }).then(function (r) {
+    }).catch(function () { throw new Error("Geen verbinding. De uitkomst is niet bevestigd. Controleer de actuele stand voordat u opnieuw probeert."); }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (d) {
-        if (!r.ok) throw new Error(d.error || 'Er ging iets mis.');
+        if (!r.ok) { var e = new Error(d.error || 'Er ging iets mis.'); e.status = r.status; throw e; }
         return d;
       });
     });

@@ -372,6 +372,9 @@
     "public/apps/leerhuis-werk.html": "test/leerhuis-werk.e2e.js",
     "public/apps/galerij.html": "test/galerij.e2e.js",
     "public/apps/meet.html": "test/meet.e2e.js",
-    "public/apps/handel.html": "test/handelscherm.e2e.js"
+    "public/apps/handel.html": "test/handelscherm.e2e.js",
+    "public/apps/foundation/mail.html": "test/foundationmailscherm.e2e.js",
+    "public/apps/foundation/kompas.html": "test/foundation-coach-kind-ds.e2e.js",
+    "public/apps/foundation/mijnbanden.html": "test/levenspas.e2e.js"
   }
 }

@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-127 productpagina's voldoen aan de volledige migratiecontrole; 203 nog niet.
+130 productpagina's voldoen aan de volledige migratiecontrole; 200 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -920,3 +920,27 @@ volledige product- of productiekwalificatie. Verlopen APPWERKT-bewijzen,
 remote CI, staging en de overige schermen blijven afzonderlijke afrondingspunten.
 
 De definitieve repositorycontrole slaagt. Deze reeks is niet naar productie uitgerold.
+
+
+### Foundation: Kompas, Bericht en Mijn banden (28 december 2026)
+
+Drie volgende productpagina's gebruiken uitsluitend de centrale DS-root. De
+bestaande Foundation-sessie blijft eigenaar van toegang en gezinsrechten. De
+sessiebalk krijgt op deze pagina's rustige, transparante bediening; alle
+bestemmingen blijven bereikbaar. Kompas gebruikt dunne accentlijnen en een
+leesbaar gesprek, het postvak een compacte berichtenlijst en native dialogen,
+en Mijn banden houdt openstaande verzoeken en gegeven rechten zichtbaar apart.
+
+Edge kan een onderwerp klaarzetten zonder te versturen, een coachbericht op
+uitdrukkelijke bediening versturen, een nieuw bericht openen en een ingevulde
+bandaanvraag aan de bestaande eigenaar doorgeven. Een relatie geeft niet vanzelf
+inzage. De bestaande bevestigings- en deelknoppen blijven bij de betreffende
+persoon staan, zodat de betekenis van toestemming zichtbaar blijft.
+
+De browserproeven omvatten mobiele, tablet- en desktopbreedten, drie modi,
+RTL, echte postbezorging aan het eigen adres, een voorbereide coachvraag zonder
+netwerkmutatie, zelf versturen en het verdwijnen van het gesprek na herladen.
+De bestaande levenspasproef bevestigt dat alleen de ontvanger een band kan
+bevestigen en een nieuwe band nog geen informatie deelt. Bewijs en beelden staan
+lokaal in `.review/foundation-next-final*`; dit is ontwikkelbewijs, geen
+productiekwalificatie. Actuele inventaris: 130 gemigreerd, 200 resterend.

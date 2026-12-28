@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 180,
+    "schermenMetStijlblok": 177,
     "important": 7446
   },
   "uitzonderingen": [],
@@ -1092,12 +1092,6 @@
       "important": 0,
       "hex": 0
     },
-    "public/apps/foundation/kompas.html": {
-      "blokken": 1,
-      "bytes": 1154,
-      "important": 0,
-      "hex": 2
-    },
     "public/apps/foundation/kwestiekantoor.html": {
       "blokken": 1,
       "bytes": 3063,
@@ -1128,12 +1122,6 @@
       "important": 0,
       "hex": 11
     },
-    "public/apps/foundation/mail.html": {
-      "blokken": 1,
-      "bytes": 1377,
-      "important": 0,
-      "hex": 0
-    },
     "public/apps/foundation/markt.html": {
       "blokken": 2,
       "bytes": 9009,
@@ -1145,12 +1133,6 @@
       "bytes": 2117,
       "important": 0,
       "hex": 0
-    },
-    "public/apps/foundation/mijnbanden.html": {
-      "blokken": 1,
-      "bytes": 473,
-      "important": 0,
-      "hex": 1
     },
     "public/apps/foundation/ochtend.html": {
       "blokken": 2,

@@ -32,6 +32,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 
 async function api(base, pad, body) {
@@ -49,7 +50,7 @@ async function metServer(fn) {
     await fn({ browser, base });
   } finally {
     if (browser) await browser.close();
-    stop(child);
+    await stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 }
@@ -57,7 +58,7 @@ async function metServer(fn) {
 test('registreren: het gezinsformulier weigert scheve pincodes en maakt daarna echt een gezin',
   { skip: geenBrowser(pw) }, async () => {
   await metServer(async ({ browser, base }) => {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const ctx = await browser.newContext({ reducedMotion:'reduce', serviceWorkers:'block', viewport: { width: 390, height: 844 } });
     const pg = await ctx.newPage();
     await pg.goto(base + '/apps/foundation/registreren.html', { waitUntil: 'domcontentloaded' });
 
@@ -101,7 +102,7 @@ test('mail: het postvak laadt het eigen adres, en een bericht aan jezelf komt ec
         bevoegdGezin: true, privacyAkkoord: true })).body;
     assert.ok(g.code && g.token, 'het gezin bestaat: ' + JSON.stringify(g).slice(0, 120));
 
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    const ctx = await browser.newContext({ reducedMotion:'reduce', serviceWorkers:'block', viewport: { width: 390, height: 844 } });
     await ctx.addInitScript((s) => {
       try { localStorage.setItem('rtf_sessie', s); localStorage.setItem('rtg_lang', 'nl'); } catch (e) {}
     }, JSON.stringify({ code: g.code, token: g.token }));
@@ -114,7 +115,8 @@ test('mail: het postvak laadt het eigen adres, en een bericht aan jezelf komt ec
     assert.ok(adres.length > 3, 'het eigen adres staat op het scherm: ' + adres);
 
     /* De schrijfdialoog open, een bericht aan het EIGEN adres, en versturen. */
-    await pg.click('#nieuw');
+    await weergaven(pg,'foundation-mail');
+    await openActie(pg,'Nieuw bericht opstellen');
     await pg.waitForSelector('#schrijf[open]', { timeout: 10000 });
     await pg.fill('#naar', adres);
     await pg.fill('#onderwerp', 'Proefbericht');

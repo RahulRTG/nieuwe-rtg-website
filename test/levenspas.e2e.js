@@ -29,11 +29,12 @@
    Draait alleen waar een browser beschikbaar is; anders overgeslagen. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const {weergaven}=require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 
 test('de levenspas van het kind: de ouder wacht op HEM, en niets spreekt hem met u aan',
@@ -63,7 +64,7 @@ test('de levenspas van het kind: de ouder wacht op HEM, en niets spreekt hem met
     assert.equal(eigen.ok, true, 'het kind mag zelf ook vragen: ' + JSON.stringify(eigen));
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const ctx = await browser.newContext({ viewport: { width: 430, height: 932 } });
+    const ctx = await browser.newContext({ reducedMotion:'reduce', serviceWorkers:'block', viewport: { width: 430, height: 932 } });
     await ctx.addInitScript((s) => {
       try {
         localStorage.setItem('rtf_sessie', JSON.stringify(s));
@@ -88,6 +89,7 @@ test('de levenspas van het kind: de ouder wacht op HEM, en niets spreekt hem met
     assert.equal(await knop.locator('xpath=ancestor::article').locator('.lp-wie').innerText(),
       g.profiel.codenaam, 'en die knop hoort bij de band die de OUDER vroeg');
 
+    await weergaven(page,'foundation-mijnbanden');
     await knop.click();
     await page.waitForFunction(() => document.querySelectorAll('.lp-rij[data-staat="gevraagd"]').length === 1,
       null, { timeout: 10000 });
@@ -115,7 +117,7 @@ test('de levenspas van het kind: de ouder wacht op HEM, en niets spreekt hem met
     assert.deepEqual(echteFouten, [], 'het scherm hoort zonder consolefouten te draaien');
   } finally {
     if (browser) await browser.close().catch(() => {});
-    child.kill();
+    await stop(child);
     fs.rmSync(TMP, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });

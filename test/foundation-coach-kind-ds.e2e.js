@@ -134,3 +134,20 @@ test('Foundation DS mediawijs: kind 10 krijgt de echte leeftijdsweigering', { sk
     assert.deepEqual(coachVerzoeken, []);
   } finally { await ctx.close(); }
 });
+
+ test('Foundation DS kompas: onderwerp via Edge voorbereiden en zelf versturen', { skip, timeout:120000 }, async () => {
+  await bezoek(kinderen[15], '/apps/foundation/kompas.html', async page => {
+   const {openActie,weergaven}=require('./lib/persoonlijk-ds');
+   await weergaven(page,'foundation-kompas');
+   let verzoeken=0;page.on('request',r=>{if(r.url().includes('/api/foundation/hulp/ai'))verzoeken++;});
+   await openActie(page,'Schoolstress');
+   assert.match(await page.locator('#vraag').inputValue(),/stress om school/);
+   assert.equal(verzoeken,0,'onderwerp kiezen verstuurt niets');
+   const antwoord=page.waitForResponse(r=>r.url().includes('/api/foundation/hulp/ai'));
+   await openActie(page,'Bericht aan de coach versturen');
+   const r=await antwoord;assert.equal(r.status(),200);
+   await page.waitForFunction(()=>!document.querySelector('#stuur').disabled);
+   assert.equal(verzoeken,1);assert.equal(await page.locator('#chat .ik').count(),1);
+   await land(page,'kompas',srv.base);assert.equal(await page.locator('#chat .ik').count(),0);
+  });
+ });

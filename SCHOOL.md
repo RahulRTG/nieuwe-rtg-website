@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 73 modules, **246 endpoints** | `server/school/` |
+| schooladministratie (server) | 74 modules, **247 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **246 van 246** endpoints verantwoord (243 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **247 van 247** endpoints verantwoord (244 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 246 van 246 (gemeten 28 december 2026; 243 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 247 van 247 (gemeten 28 december 2026; 244 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
@@ -1076,9 +1076,15 @@ als de leraar dat bij de opdracht aanzet. De regels staan in
 - **Wat we niet bewaren:** de bestandsnaam, de locatie en de cameragegevens. Een
   pdf kan van binnen wel een naam dragen; bij een anonieme opdracht mag hij dus
   niet. Een gezicht of naam OP een foto herkennen wij niet.
-- **Hoe lang (voorstel van RTG, geen wettelijke termijn; de eigenaar stelt hem
-  vast):** niet ingeleverd 7 dagen, na het oordeel 180 dagen, zonder oordeel 365
-  dagen. De tekst en het oordeel blijven, met erbij dat er iets was. Met het
+- **Hoe lang: de school kiest** (besluit van de eigenaar, 28 december 2026), want
+  de school is er verantwoordelijk voor. Na het oordeel 30, 90, 180 (standaard),
+  365 of 730 dagen (`school/bijlage-termijn.js`). Vast staan: niet ingeleverd 7
+  dagen, zonder oordeel 365 dagen. Een vaste wettelijke termijn voor gewoon
+  schoolwerk vonden wij niet; dan geldt "niet langer dan nodig". Dat is niet door
+  een jurist nagekeken. Korter zetten wist, dus de directie ziet eerst hoeveel
+  bijlagen weggaan en bevestigt dat aantal; de keuze komt in het journaal. De
+  leerling ziet de termijn bij het toevoegen. **Niet voor schoolexamens** als de
+  school daar een langere termijn voor heeft: per opdracht kiezen kan niet. De tekst en het oordeel blijven, met erbij dat er iets was. Met het
   profiel of het gezin gaan de bijlagen ook. Mislukt het wissen, dan probeert de
   bewaarveger het elk uur opnieuw en toont niemand de bijlage nog.
 - **Reservekopieën** lopen achter: RTG houdt de laatste 14 dagkopieën, dus daar

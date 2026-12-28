@@ -17,6 +17,8 @@ const KLAS = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
   uitleg: 'de klascode uit het lijf plus een token dat DIE klas opent (school/poorten.js klasVan); een verkeerd token krijgt 403' };
 const SCHOOL = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
   uitleg: 'de schoolcode plus het beheertoken of een personeeltoken met het recht analyse (school/rollen.js poort); anders 403' };
+const DIRECTIE = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
+  uitleg: 'de schoolcode plus het beheertoken van DIE school (school/poorten.js schoolVan); een personeeltoken krijgt 403' };
 const LEERLING = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
   uitleg: 'de gezinssessie plus een plek in DIE klas (school/poorten.js klasLeerling); een ander gezin of een andere klas krijgt 403' };
 
@@ -48,6 +50,7 @@ const CONTRACTEN = Object.fromEntries([
   zetBij('opdracht/bijlage/kies', LEERLING, 'dezelfde foto een tweede keer geeft dezelfde bijlage terug en geen tweede bestand'),
   zetBij('opdracht/bijlage/weg', LEERLING, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
   zetBij('opdracht/bijlage/wis', KLAS, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
+  zetBij('directie/bijlagetermijn', DIRECTIE, 'dezelfde termijn een tweede keer geeft ongewijzigd en geen tweede regel in het journaal'),
   leest('opdracht/bijlage/toon', LEERLING),
   leest('opdracht/bijlage/lees', KLAS),
   leest('opdracht/rubric-concept', KLAS),

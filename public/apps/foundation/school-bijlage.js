@@ -31,7 +31,7 @@
     return '<div class="h-my35" data-bijvak="' + s + '">' + rij.map(function (b, i) { return regel(s, b, i, bewerk); }).join('') +
       (bewerk ? '<label class="mini">Foto' + (o.anoniem ? '' : ' of pdf') + ' erbij<br><input type="file" data-bijkies="' + s + '" accept="image/*' + (o.anoniem ? '' : ',application/pdf') + '"></label>' +
         '<div class="mini">Maak een foto van je werk, niet van jezelf of een ander.' + (o.anoniem ? ' Je leraar kijkt zonder naam na: zorg dat je naam er niet op staat.' : '') +
-        ' Tot 5 per keer. Alleen je leraar' + (o.groep.length ? ', je groep' : '') + ' en je ouders kunnen ze zien, en we bewaren ze niet voor altijd: hooguit een jaar, of een half jaar na het nakijken.</div>' : '') + '</div>';
+        ' Tot 5 per keer. Alleen je leraar' + (o.groep.length ? ', je groep' : '') + ' en je ouders kunnen ze zien, en we bewaren ze niet voor altijd: tot ' + esc(o.bijlagenBlijven) + ' na het nakijken, en hooguit een jaar als er niet is nagekeken.</div>' : '') + '</div>';
   }
 
   function lees(file) {

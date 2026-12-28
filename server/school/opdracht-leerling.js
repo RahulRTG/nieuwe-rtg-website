@@ -9,13 +9,13 @@
 const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
 const { inzendingVan, groepVan, deadlineVoor, kanInleveren } = require('../kern/opdracht');
-const { toonbaar, klaargezet, kies } = require('./bijlage-regels');
+const { toonbaar, klaargezet, kies, termijnVan, inWoorden } = require('./bijlage-regels');
 
 const MAX_TEKST = 20000;
 const MAX_VERSIES = 10;
 
 module.exports = (sctx) => {
-  const { router, save, rid, nu, schoon, eigenVeld, klasLeerling } = sctx;
+  const { router, save, rid, nu, schoon, eigenVeld, klasLeerling, S } = sctx;
   const vandaag = () => datumIn(datum());
 
   const zoek = (k, id) => (k.opdrachten || []).find(x => x.id === String(id || '')) || null;
@@ -31,6 +31,7 @@ module.exports = (sctx) => {
       stand: w ? w.stand : 'nog-niet', versies: w ? w.versies.length : 0,
       tekst: w ? w.versies[w.versies.length - 1].tekst : '',
       magBijlagen: !!o.magBijlagen, anoniem: !!o.anoniem, bijlagen: w ? toonbaar(o, w.versies[w.versies.length - 1].bijlagen) : [],
+      bijlagenBlijven: inWoorden(termijnVan(k.schoolCode ? eigenVeld(S(), k.schoolCode) : null)),
       klaargezet: toonbaar(o, klaargezet(o, l.sleutel).map(b => b.id)),
       terug: w && w.stand === 'terug' ? w.terug.feedback : null,
       beoordeling: w && w.beoordeling ? { scores: w.beoordeling.scores, feedback: w.beoordeling.feedback, cijfer: w.beoordeling.cijfer } : null,

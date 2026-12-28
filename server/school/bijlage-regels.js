@@ -11,8 +11,9 @@
       anoniem beoordelen alsnog wie het was. Een pdf draagt de naam vaak ook
       van binnen, en die krijgen wij er niet betrouwbaar uit. Bij een anonieme
       opdracht kan er dus geen pdf mee.
-   4. ALLES VERLOOPT. Het oordeel en de tekst blijven; de bijlage gaat weg. De
-      termijnen zijn een voorstel van RTG en geen wettelijke termijn. */
+   4. ALLES VERLOOPT. Het oordeel en de tekst blijven; de bijlage gaat weg. Hoe
+      lang na het oordeel kiest de school (./bijlage-termijn.js); de standaard en
+      de twee andere termijnen zijn van RTG. Geen ervan is een wettelijke. */
 'use strict';
 const { normaliseer } = require('../media/beeld');
 const { inzendingen } = require('../kern/opdracht');
@@ -22,6 +23,10 @@ const PER_VERSIE = 5;
 const PER_LEERLING = 30;               // per opdracht, met de gewiste erbij: een rem en geen doel
 const MAX_BYTES = 4 * 1024 * 1024;     // de grens van de privéopslag (media/prive-leven.js)
 const TERMIJN = { nietIngeleverd: 7, naOordeel: 180, zonderOordeel: 365 };
+const KEUZES = [30, 90, 180, 365, 730];   // dagen na het oordeel, meer dan dit kan niet
+const inWoorden = (d) => ({ 30: '30 dagen', 90: '3 maanden', 180: 'een half jaar', 365: 'een jaar', 730: 'twee jaar' })[d];
+// een losse klas zonder school, of een school die niets koos, krijgt de standaard
+const termijnVan = (sch) => (sch && KEUZES.includes(sch.bijlageDagen) ? sch.bijlageDagen : TERMIJN.naOordeel);
 
 /* Wat een pdf meer laat doen dan bladzijden tonen. Dit leest de open delen; een
    ingepakt deel ziet deze regel niet. De virusscanner gaat eraan vooraf, en het
@@ -56,11 +61,11 @@ const toonbaar = (o, ids) => (ids || []).map(id => {
   return { id, soort: b ? b.soort : 'foto', weg: leeft(b) ? null : REDEN[b && b.wissen] || 'niet meer beschikbaar' };
 });
 
-function verlopen(o, b, t) {
+function verlopen(o, b, t, naOordeel) {
   const na = (iso, dagen) => t - Date.parse(iso) > dagen * DAG;
   const w = werkMet(o, b.id);
   if (!w) return na(b.at, TERMIJN.nietIngeleverd);
-  return w.beoordeling ? na(w.beoordeling.at, TERMIJN.naOordeel) : na(b.at, TERMIJN.zonderOordeel);
+  return w.beoordeling ? na(w.beoordeling.at, naOordeel || TERMIJN.naOordeel) : na(b.at, TERMIJN.zonderOordeel);
 }
 
 /* De keuze bij het inleveren: alleen eigen bijlagen, of wat al in het werk van
@@ -78,4 +83,4 @@ function kies(o, w, sleutel, ruw) {
 }
 
 module.exports = { keurBytes, alle, leeft, werkMet, klaargezet, toonbaar, verlopen, kies,
-  PER_VERSIE, PER_LEERLING, MAX_BYTES, TERMIJN };
+  PER_VERSIE, PER_LEERLING, MAX_BYTES, TERMIJN, KEUZES, inWoorden, termijnVan };

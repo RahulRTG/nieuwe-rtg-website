@@ -42,6 +42,7 @@ const SLEUTELS = {
     waarom: 'de route herkent dezelfde foto aan de inhoud en geeft dan dezelfde bijlage terug, zolang die er nog is' },
   'POST /api/foundation/school/opdracht/bijlage/weg': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
   'POST /api/foundation/school/opdracht/bijlage/wis': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
+  'POST /api/foundation/school/directie/bijlagetermijn': { nietIdempotent: true, waarom: 'zet een stand, en telt elke keer opnieuw hoeveel bijlagen er dan verdwijnen' },
   'POST /api/foundation/school/opdracht/bijlage/toon': { leest: true },
   'POST /api/foundation/school/opdracht/bijlage/lees': { leest: true },
   'POST /api/foundation/school/excursie/maak': { zelfdeVerzoek: true },     // titel, verplicht

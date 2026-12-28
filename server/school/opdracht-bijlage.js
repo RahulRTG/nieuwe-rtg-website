@@ -20,7 +20,7 @@ const { datum } = require('../lib/klok');
 const R = require('./bijlage-regels');
 
 module.exports = (sctx, { opdrachtVan }) => {
-  const { router, save, rid, nu, eigenVeld, klasVan, klasLeerling, K, G, bijlageBrug } = sctx;
+  const { router, save, rid, nu, eigenVeld, klasVan, klasLeerling, K, S, G, bijlageBrug } = sctx;
   const opslag = () => (bijlageBrug && bijlageBrug.opslag) || null;
   const dicht = (res) => res.status(503).json({ error: 'Bijlagen opslaan kan nu niet. Lever je tekst in, of probeer het later.' });
   // na elke wachttijd opnieuw opzoeken: intussen kan er iets zijn veranderd
@@ -54,10 +54,11 @@ module.exports = (sctx, { opdrachtVan }) => {
   async function veeg() {
     const t = datum().getTime(), weg = [];
     for (const [klas, k] of Object.entries(K())) for (const o of k.opdrachten || []) for (const b of R.alle(o)) {
+      const termijn = R.termijnVan(k.schoolCode ? eigenVeld(S(), k.schoolCode) : null);
       if (!b.ref) continue;
       const [gezin, profiel] = String(b.door).split(':');
       const g = eigenVeld(G(), gezin);
-      const reden = b.wissen || (!g || !eigenVeld(g.profielen || {}, profiel) ? 'gezin' : R.verlopen(o, b, t) ? 'termijn' : null);
+      const reden = b.wissen || (!g || !eigenVeld(g.profielen || {}, profiel) ? 'gezin' : R.verlopen(o, b, t, termijn) ? 'termijn' : null);
       if (reden) weg.push([{ klas, opdracht: o.id, id: b.id }, reden]);
     }
     let gewist = 0;
@@ -65,6 +66,8 @@ module.exports = (sctx, { opdrachtVan }) => {
     return gewist;
   }
   if (bijlageBrug) bijlageBrug.veeg = veeg;
+
+  require('./bijlage-termijn')(sctx); // de directie kiest hoe lang ze blijven staan
 
   // de leerling in zijn klas, met een opdracht waar nu iets bij mag
   function plaats(req, res) {

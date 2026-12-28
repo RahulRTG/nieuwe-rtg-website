@@ -100,7 +100,32 @@ test('werk zonder tekst gaat niet langs klasgenoten', () => {
   assert.ok(paren.every(p => p.voor !== 'd'));
 });
 
+test('de school kiest uit een vaste rij, en iets anders telt als de standaard', () => {
+  assert.equal(R.termijnVan(null), 180); assert.equal(R.termijnVan({ bijlageDagen: 9999 }), 180); assert.equal(R.termijnVan({ bijlageDagen: 30 }), 30);
+  assert.ok(R.KEUZES.every(d => R.inWoorden(d)), 'elke keuze heeft woorden voor de leerling');
+  const t = Date.parse('2026-06-01T00:00:00Z'), at = new Date(t - 40 * 86400000).toISOString();
+  const o = { werk: { w: { id: 'w', leden: ['k'], beoordeling: { at }, versies: [{ tekst: '', bijlagen: ['b'] }] } }, bijlagen: { b: { id: 'b', at } } };
+  assert.equal(R.verlopen(o, o.bijlagen.b, t, 30), true); assert.equal(R.verlopen(o, o.bijlagen.b, t, 90), false);
+});
+
 /* ---------- de keten ---------- */
+test('alleen de directie zet de termijn, en de leerling leest hem terug', async () => {
+  const zet = (extra) => post('/api/foundation/school/directie/bijlagetermijn', Object.assign({ schoolCode: sch.schoolCode, beheerToken: sch.beheerToken }, extra));
+  assert.equal((await zet({ dagen: 30, beheerToken: juf.personeelToken })).status, 403, 'een leraar niet');
+  for (const dagen of [31, '30', 0, null]) assert.equal((await zet({ dagen })).status, 400, String(dagen));
+  const id = await opdracht();
+  assert.equal((await mijn(0, id)).bijlagenBlijven, 'een half jaar');
+  assert.equal((await zet({ dagen: 90 })).body.dagen, 90);
+  assert.equal((await zet({ dagen: 90 })).body.ongewijzigd, true);
+  assert.equal((await mijn(0, id)).bijlagenBlijven, '3 maanden');
+  const cockpit = (await post('/api/foundation/school/directie/cockpit', { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken })).body;
+  assert.equal(cockpit.bijlagen.dagen, 90);
+  const boek = (await post('/api/foundation/school/journaal', { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken, wat: 'bijlagetermijn' })).body.rijen;
+  assert.deepEqual(boek.map(r => r.over), ['180 naar 90 dagen'], 'een keer, en de herhaling niet');
+  assert.equal((await zet({ dagen: 180 })).status, 200);
+});
+
+
 test('standaard staat het uit, en een ouder voegt niets toe', async () => {
   const uit = await opdracht({ magBijlagen: undefined });
   assert.equal((await kies(0, uit, foto('uit'))).status, 409);
@@ -228,6 +253,24 @@ test('mislukt wissen wordt onthouden en later afgemaakt', async () => {
   assert.deepEqual([o.bijlagen.oud.wissen, o.bijlagen.wees.wissen], ['termijn', 'gezin']);
   assert.equal(o.bijlagen.blijft.ref, 'ref-blijft');
   assert.equal(await brug.veeg(), 0);
+});
+
+test('korter zetten zegt eerst hoeveel er verdwijnt, en alleen van de eigen school', async () => {
+  const at = (d) => new Date(Date.now() - d * 86400000).toISOString();
+  const klasMet = (schoolCode, id) => ({ schoolCode, opdrachten: [{ id, werk: { w: { id: 'w', leden: ['g:p'], beoordeling: { at: at(60) }, versies: [{ tekst: '', bijlagen: ['b'] }] } },
+    bijlagen: { b: { id: 'b', at: at(61), door: 'g:p', soort: 'foto', klaar: true, ref: 'ref-' + id } } }] });
+  const S = { A: { code: 'A' }, B: { code: 'B' } }, KL = { a: klasMet('A', 'a'), b: klasMet('B', 'b') };
+  const gewist = [], routes = {}, brug = { opslag: { media: { wisPrive: async (r) => { gewist.push(r); } } } };
+  require('../server/school/opdracht-bijlage')({ router: { post: (p, f) => { routes[p] = f; } }, save() {}, log() {}, nu: () => at(0), rid: () => 'x', bijlageBrug: brug,
+    eigenVeld: (x, k) => (Object.hasOwn(x, k) ? x[k] : null), K: () => KL, S: () => S, G: () => ({ g: { profielen: { p: {} } } }), schoolVan: () => S.A }, {});
+  const zet = (body) => { const uit = { status: 200 }; const res = { status(s) { uit.status = s; return res; }, json(b) { uit.body = b; } }; routes['/school/directie/bijlagetermijn']({ body }, res); return uit; };
+  const eerst = zet({ dagen: 30 });
+  assert.equal(eerst.status, 409); assert.equal(eerst.body.wist, 1, 'alleen de eigen school telt');
+  assert.equal(zet({ dagen: 30, akkoord: true }).status, 409, 'akkoord op het aantal, niet op een knop');
+  assert.equal(S.A.bijlageDagen, undefined); assert.equal(await brug.veeg(), 0);
+  assert.equal(zet({ dagen: 30, akkoord: 1 }).status, 200);
+  assert.equal(await brug.veeg(), 1);
+  assert.deepEqual(gewist, ['ref-a'], 'de andere school houdt zijn eigen termijn');
 });
 
 test('de bewaarveger roept de veeg van school aan', async () => {

@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T13:21:38.239Z",
-    "commit": "1260919e413466bc6c8829de68faa22196ce777d",
+    "op": "2026-12-28T17:50:06.483Z",
+    "commit": "6b944cd31e3290e7ee608b5ce16cd3d33bd7ec88",
     "broncommit": null,
-    "routesToen": 5734
+    "routesToen": 5739
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "vorige-unie-797a01643616.log",
-        "bytes": 185461,
-        "sha256": "2522adc5cb82afbeeac5dbee2fb3134841b7bfe1b58192f57a08f067b0e885c5"
+        "pad": "vorige-unie-bijlage.log",
+        "bytes": 185594,
+        "sha256": "31a76c8e1701f6395897be09eea5a07761d32f270a328a807c6888ea11ac3ff7"
       },
       {
-        "pad": "leerstofnakijk-routes.log",
-        "bytes": 3531,
-        "sha256": "a8fa0e77ad5e76a02eb209d94bb109753834a8e0e76db04684af2cbee20c8b2c"
+        "pad": "bijlage-routes.log",
+        "bytes": 4765,
+        "sha256": "e8b356ce3c19c61e787017a8e78bbd271631687f5a1e1ffef48234f20854e81a"
       }
     ],
     "suiteStatus": null
@@ -1154,6 +1154,11 @@
     "POST /api/foundation/school/nieuwsbrief/lijst",
     "POST /api/foundation/school/ontruiming",
     "POST /api/foundation/school/opdracht/beoordeel",
+    "POST /api/foundation/school/opdracht/bijlage/kies",
+    "POST /api/foundation/school/opdracht/bijlage/lees",
+    "POST /api/foundation/school/opdracht/bijlage/toon",
+    "POST /api/foundation/school/opdracht/bijlage/weg",
+    "POST /api/foundation/school/opdracht/bijlage/wis",
     "POST /api/foundation/school/opdracht/inleveren",
     "POST /api/foundation/school/opdracht/inzending",
     "POST /api/foundation/school/opdracht/lijst",

@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5730,
-    "mutationContracts": 5601,
+    "routes": 5735,
+    "mutationContracts": 5606,
     "screens": 329
   },
   "classifications": [
@@ -7942,6 +7942,7 @@
       "server/opzet/kernlaag1b.js",
       "server/opzet/kernlaag2b.js",
       "server/opzet/kernlaag3.js",
+      "server/opzet/kernlaag3b.js",
       "server/opzet/kernlaag3c.js",
       "server/opzet/kernlaag4.js",
       "server/opzet/kernlaag4b.js",
@@ -17997,10 +17998,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 394,
-        "mutationRoutes": 366,
-        "declaredMutationSemantics": 167,
-        "sourceFileCount": 92,
+        "routeCount": 399,
+        "mutationRoutes": 371,
+        "declaredMutationSemantics": 172,
+        "sourceFileCount": 93,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -18021,7 +18022,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 76,
+        "sourceFilesOmitted": 77,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18143,10 +18144,10 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 241,
-        "mutationRoutes": 240,
-        "declaredMutationSemantics": 116,
-        "sourceFileCount": 65,
+        "routeCount": 246,
+        "mutationRoutes": 245,
+        "declaredMutationSemantics": 121,
+        "sourceFileCount": 66,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
@@ -18167,7 +18168,7 @@
           "server/school/excursie.js",
           "server/school/financien-beheer.js"
         ],
-        "sourceFilesOmitted": 49,
+        "sourceFilesOmitted": 50,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",

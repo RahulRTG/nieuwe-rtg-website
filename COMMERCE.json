@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-28",
   "gemeten": {
-    "bestanden": 3593,
+    "bestanden": 3595,
     "domeinenTotaal": 859,
     "koopbareVormen": 649,
     "koopbareDomeinen": 138,
@@ -13,7 +13,7 @@
     "gelijkendeVormparen": 21,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
-    "werkwoordCombinaties": 43,
+    "werkwoordCombinaties": 42,
     "wagenVormen": 34,
     "wagenVormenUniek": 31,
     "wagenDomeinen": 22,
@@ -68,7 +68,7 @@
     "prijs": 46,
     "beschikbaarheid": 59,
     "reserveer": 38,
-    "bevestig": 65,
+    "bevestig": 66,
     "lever": 28,
     "annuleer": 40,
     "retour": 10
@@ -803,6 +803,27 @@
       "telt": 5
     },
     {
+      "domein": "school",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "beschikbaarheid": "knopen",
+        "bevestig": "plaats",
+        "lever": "bezorg",
+        "annuleer": "vervalt"
+      },
+      "telt": 5
+    },
+    {
       "domein": "kern/assets",
       "heeft": {
         "toon": true,
@@ -1159,26 +1180,6 @@
         "prijs": "bereken",
         "beschikbaarheid": "beschikbaar",
         "reserveer": "apart"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "school",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": true,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "knopen",
-        "lever": "bezorg",
-        "annuleer": "vervalt"
       },
       "telt": 4
     },

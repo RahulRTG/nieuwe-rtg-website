@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T08:53:58.715Z",
-    "commit": "b8fc1bb38",
+    "op": "2026-12-28T10:10:11.813Z",
+    "commit": "cfb760071",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -21,7 +21,6 @@
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
         ".release/afbouw-afloop.json",
-        ".release/afbouw-slot/eigenaar.json",
         ".release/golive-bewijs.json",
         ".release/pr-voorbereiding/bron-rapport.json",
         ".release/pr-voorbereiding/rapport.json",
@@ -6899,6 +6898,7 @@
         "server/kern/rtmail-teampost.js",
         "server/kern/rtmail-vak.js",
         "server/kern/rtmail-veiligheid.js",
+        "server/kern/rtmail-vergeten.js",
         "server/kern/rtmail-vrij.js",
         "server/kern/rtmail-wie.js",
         "server/kern/rtmail.js",
@@ -8307,6 +8307,7 @@
         "server/opzet/ui-vertaalroutes.js",
         "server/opzet/veiligadres.js",
         "server/opzet/veiligheidstoegang.js",
+        "server/opzet/vergeetlos.js",
         "server/opzet/vergeetrest.js",
         "server/opzet/vergeettransacties.js",
         "server/opzet/verzoekframe-winkel.js",
@@ -13673,9 +13674,6 @@
           "pad": ".release"
         },
         {
-          "pad": ".release/afbouw-slot"
-        },
-        {
           "pad": ".release/pr-voorbereiding"
         },
         {
@@ -15414,7 +15412,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2303,
+        "plekken": 2304,
         "domeinen": 541,
         "alsVeld": 160,
         "vrij": false,
@@ -15459,7 +15457,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1446,
+        "plekken": 1447,
         "domeinen": 374,
         "alsVeld": 242,
         "vrij": false,
@@ -15489,7 +15487,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 868,
+        "plekken": 870,
         "domeinen": 299,
         "alsVeld": 45,
         "vrij": false,

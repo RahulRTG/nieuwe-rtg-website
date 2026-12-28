@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T08:53:45.071Z",
-  "commit": "b8fc1bb38",
+  "op": "2026-12-28T10:09:58.184Z",
+  "commit": "cfb760071",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -3253,6 +3253,7 @@
     "server/kern/rtmail-teampost.js",
     "server/kern/rtmail-vak.js",
     "server/kern/rtmail-veiligheid.js",
+    "server/kern/rtmail-vergeten.js",
     "server/kern/rtmail-vrij.js",
     "server/kern/rtmail-wie.js",
     "server/kern/rtmail.js",
@@ -4659,6 +4660,7 @@
     "server/opzet/ui-vertaalroutes.js",
     "server/opzet/veiligadres.js",
     "server/opzet/veiligheidstoegang.js",
+    "server/opzet/vergeetlos.js",
     "server/opzet/vergeetrest.js",
     "server/opzet/vergeettransacties.js",
     "server/opzet/verzoekframe-winkel.js",
@@ -5974,12 +5976,6 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798441934892-2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798441934892-2026-12-28/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798444634894-2026-12-28"
     },
     {
@@ -5990,6 +5986,12 @@
     },
     {
      "pad": "server/data/backups/.weg-1798447334913-2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798450034901-2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798450034901-2026-12-28/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-27"
@@ -6005,6 +6007,9 @@
     },
     {
      "pad": "server/data/journaal"
+    },
+    {
+     "pad": "server/data/outbox"
     },
     {
      "pad": "server/data/quarantaine"

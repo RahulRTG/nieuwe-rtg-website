@@ -15,10 +15,10 @@
   var SOORT = { uitleg: 'Lezen', link: 'Bekijken', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets' };
 
   function stuk(x, m, s, ouder) {
-    var binnen = s.soort === 'uitleg' ? '<div class="schooltekst">' + esc(s.tekst) + '</div>'
+    var binnen = s.soort === 'uitleg' ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>'
       : s.soort === 'link' ? '<div class="mini"><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">Open ' + esc(new URL(s.url).hostname) + '</a> (buiten RTG)</div>'
-      : s.soort === 'doel' ? '<div class="schooltekst">' + esc(s.tekst) + '</div>' + (s.uitleg || []).map(function (u) {
-          return '<details class="mini"><summary>Leg het anders uit</summary><div class="schooltekst">' + esc(u) + '</div></details>';
+      : s.soort === 'doel' ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>' + (s.uitleg || []).map(function (u) {
+          return '<details class="mini"><summary>Leg het anders uit</summary><div class="ds-schooltekst">' + esc(u) + '</div></details>';
         }).join('')
       : '<div class="mini">Je vindt hem hieronder bij ' + (s.soort === 'toets' ? 'Toetsen' : 'Opdrachten') + '.</div>';
     return '<div class="h-my40"><b>' + esc(s.titel) + '</b> <span class="mini">' + SOORT[s.soort] + (s.af ? ' · af' : '') + '</span>' + binnen +

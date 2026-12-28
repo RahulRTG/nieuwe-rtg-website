@@ -14,9 +14,9 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
     TEGEN[oid] = TEGEN[oid] || [];
     r.body.feedback.forEach(function (f) { if (f.weg && TEGEN[oid].indexOf(f.id) < 0) TEGEN[oid].push(f.id); });
     vak.innerHTML = '<div class="kaart h-mt50"><div class="kop">' + esc(w.naam) + '</div>' +
-      '<div class="schooltekst">' + esc(w.werk[w.werk.length - 1].tekst) + '</div>' +
+      '<div class="ds-schooltekst">' + esc(w.werk[w.werk.length - 1].tekst) + '</div>' +
       (w.werk.length > 1 ? '<details><summary class="stil">Eerdere versies</summary>' + w.werk.slice(0, -1).map(function (x, i) {
-        return '<p class="stil">Versie ' + (i + 1) + '</p><div class="schooltekst">' + esc(x.tekst) + '</div>';
+        return '<p class="stil">Versie ' + (i + 1) + '</p><div class="ds-schooltekst">' + esc(x.tekst) + '</div>';
       }).join('') + '</details>' : '') +
       r.body.rubric.map(function (c) {
         return '<label class="item"><span>' + esc(c.naam) + '</span><select class="veld" data-crit="' + c.id + '"><option value="">Kies</option>' +
@@ -24,7 +24,7 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
             return '<option value="' + i + '"' + (b.scores[c.id] === i ? ' selected' : '') + '>' + esc(n.naam) + ' (' + n.punten + ')</option>';
           }).join('') + '</select></label>';
       }).join('') +
-      '<textarea class="schoolschrijf veld h-mt50" id="opdFeedback" rows="3" maxlength="2000" placeholder="Feedback" aria-label="Feedback">' +
+      '<textarea class="ds-schoolschrijf veld h-mt50" id="opdFeedback" rows="3" maxlength="2000" placeholder="Feedback" aria-label="Feedback">' +
         esc(b.feedback || (w.stand === 'terug' && r.body.inzending.terug ? r.body.inzending.terug.feedback : '')) + '</textarea>' +
       '<div class="rij h-mt50"><input class="veld h-kolom9" id="opdCijfer" type="number" min="1" max="10" step="0.1" placeholder="Cijfer" aria-label="Cijfer" value="' + (b.cijfer || '') + '">' +
       '<span class="stil" id="opdVoorstel"></span>' +

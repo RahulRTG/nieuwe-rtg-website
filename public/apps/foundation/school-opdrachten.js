@@ -36,21 +36,21 @@
     var sleutel = esc(x.klas.code) + '|' + esc(o.id);
     return '<div class="h-my40"><b>' + esc(o.titel) + '</b> <span class="mini">' + esc(o.vak) + (o.deadline ? ' · voor ' + esc(o.deadline) : '') + '</span>' +
       '<div class="mini">' + STAND[o.stand] + (o.groep.length ? ' · samen met ' + o.groep.map(esc).join(', ') : '') + '</div>' +
-      (o.uitleg ? '<div class="schooltekst">' + esc(o.uitleg) + '</div>' : '') + rubric(o) +
-      (o.terug ? '<div class="mini"><b>Je leraar schreef:</b><div class="schooltekst">' + esc(o.terug) + '</div></div>' : '') +
+      (o.uitleg ? '<div class="ds-schooltekst">' + esc(o.uitleg) + '</div>' : '') + rubric(o) +
+      (o.terug ? '<div class="mini"><b>Je leraar schreef:</b><div class="ds-schooltekst">' + esc(o.terug) + '</div></div>' : '') +
       (o.beoordeling ? '<div class="mini">' + (o.beoordeling.cijfer ? '<b>Cijfer: ' + o.beoordeling.cijfer + '</b>' : '') +
-        (o.beoordeling.feedback ? '<div class="schooltekst">' + esc(o.beoordeling.feedback) + '</div>' : '') + '</div>' : '') +
+        (o.beoordeling.feedback ? '<div class="ds-schooltekst">' + esc(o.beoordeling.feedback) + '</div>' : '') + '</div>' : '') +
       o.vanKlasgenoten.map(function (f) {
         return '<div class="mini h-my35"><b>Een klasgenoot vond sterk:</b> ' + esc(f.sterk) + '<br><b>Tip:</b> ' + esc(f.tip) + '</div>';
       }).join('') +
       (ouder ? (o.kanInleveren ? '<div class="mini">' + esc(x.kind.naam) + ' levert zelf in, op het eigen profiel.</div>' : '')
         : o.kanInleveren
-          ? '<textarea class="schoolschrijf veld h-mt50" rows="8" maxlength="20000" data-werk="' + sleutel + '" aria-label="Jouw werk voor ' + esc(o.titel) + '" placeholder="Schrijf hier je werk">' + esc(o.tekst) + '</textarea>' +
+          ? '<textarea class="ds-schoolschrijf veld h-mt50" rows="8" maxlength="20000" data-werk="' + sleutel + '" aria-label="Jouw werk voor ' + esc(o.titel) + '" placeholder="Schrijf hier je werk">' + esc(o.tekst) + '</textarea>' +
             '<button class="knop mini" data-inleveren="' + sleutel + '">' + (o.versies ? 'Lever een nieuwe versie in' : 'Lever in') + '</button>'
-          : (o.tekst ? '<details class="mini"><summary>Jouw werk</summary><div class="schooltekst">' + esc(o.tekst) + '</div></details>' : '<div class="mini">' + esc(o.waaromNiet) + '</div>')) +
+          : (o.tekst ? '<details class="mini"><summary>Jouw werk</summary><div class="ds-schooltekst">' + esc(o.tekst) + '</div></details>' : '<div class="mini">' + esc(o.waaromNiet) + '</div>')) +
       (ouder ? '' : o.teLezen.map(function (p) {
         return '<div class="kaart blok h-mt50"><b>Lees het werk van een klasgenoot</b>' +
-          '<div class="schooltekst">' + esc(p.tekst) + '</div>' +
+          '<div class="ds-schooltekst">' + esc(p.tekst) + '</div>' +
           '<input class="veld" maxlength="600" data-sterk="' + esc(p.id) + '" placeholder="Wat is er sterk?" aria-label="Wat is er sterk?">' +
           '<input class="veld" maxlength="600" data-tip="' + esc(p.id) + '" placeholder="Eén tip" aria-label="Eén tip">' +
           '<button class="knop mini" data-geef="' + sleutel + '|' + esc(p.id) + '">Geef feedback</button>' +

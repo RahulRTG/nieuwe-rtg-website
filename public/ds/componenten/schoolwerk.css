@@ -1,5 +1,5 @@
 /* Werk van een leerling en lestekst: precies zoals getypt, met regeleinden. */
 @layer rtg.component {
-  .schooltekst { margin-block: .5rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
-  .schoolschrijf { box-sizing: border-box; inline-size: 100%; }
+  .ds-schooltekst { margin-block: .5rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .ds-schoolschrijf { box-sizing: border-box; inline-size: 100%; }
 }

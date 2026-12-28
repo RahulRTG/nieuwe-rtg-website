@@ -37,7 +37,7 @@ window.SPart.opdrachten = function () {
   function vorm() {
     q('opdVorm').innerHTML =
       '<input class="veld h-mb50" id="opdTitel" maxlength="80" placeholder="Titel" aria-label="Titel van de opdracht">' +
-      '<textarea class="schoolschrijf veld h-mb50" id="opdUitleg" rows="4" maxlength="4000" placeholder="Wat moet de leerling doen?" aria-label="Uitleg"></textarea>' +
+      '<textarea class="ds-schoolschrijf veld h-mb50" id="opdUitleg" rows="4" maxlength="4000" placeholder="Wat moet de leerling doen?" aria-label="Uitleg"></textarea>' +
       '<div class="rij">' +
       '<input class="veld" id="opdVak" maxlength="40" placeholder="Vak" aria-label="Vak">' +
       '<input class="veld" id="opdDoel" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel uit de leerlijn">' +
@@ -45,7 +45,7 @@ window.SPart.opdrachten = function () {
       '<label class="stil">Weging <input class="veld" id="opdWeging" type="number" min="1" max="10" value="1"></label></div>' +
       '<div class="rij h-mt50"><label class="stil"><input type="checkbox" id="opdAnoniem"> Anoniem beoordelen</label>' +
       '<button class="knop" id="opdConcept" type="button">Begin met een voorbeeldrubric</button></div>' +
-      '<textarea class="schoolschrijf veld h-mt50" id="opdRubric" rows="4" maxlength="12000" placeholder="Rubric (mag leeg). Een criterium per regel: De bron klopt | nee=0, deels=1, ja=2" aria-label="Rubric"></textarea>' +
+      '<textarea class="ds-schoolschrijf veld h-mt50" id="opdRubric" rows="4" maxlength="12000" placeholder="Rubric (mag leeg). Een criterium per regel: De bron klopt | nee=0, deels=1, ja=2" aria-label="Rubric"></textarea>' +
       '<details class="h-mt50"><summary class="stil">In groepen laten werken</summary>' +
       '<p class="stil">Geef leerlingen in dezelfde groep hetzelfde nummer. Leeg is alleen.</p>' +
       KINDEREN.map(function (l) {

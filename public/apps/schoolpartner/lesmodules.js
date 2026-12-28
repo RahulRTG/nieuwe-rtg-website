@@ -52,7 +52,7 @@ window.SPart.lesmodules = function () {
     var s = q('stSoort').value;
     // een opdracht die u zojuist klaarzette, moet hier meteen te kiezen zijn
     if (KEUZE[s] && !vers) return kl('/school/' + s + '/lijst').then(function (r) { neem(s, r.body); if (q('stSoort').value === s) inhoud(true); });
-    q('stInhoud').innerHTML = s === 'uitleg' ? '<textarea class="schoolschrijf veld" id="stIn" rows="4" maxlength="8000" placeholder="De uitleg zelf" aria-label="De uitleg zelf"></textarea>'
+    q('stInhoud').innerHTML = s === 'uitleg' ? '<textarea class="ds-schoolschrijf veld" id="stIn" rows="4" maxlength="8000" placeholder="De uitleg zelf" aria-label="De uitleg zelf"></textarea>'
       : s === 'link' ? '<input class="veld" id="stIn" type="url" maxlength="500" placeholder="https://" aria-label="Adres">'
       : s === 'doel' ? '<input class="veld" id="stIn" maxlength="80" placeholder="Leerdoel uit de leerlijn, zoals rekenen.g3.optellen-tot-20" aria-label="Leerdoel">'
       : '<select class="veld" id="stIn" aria-label="Kies">' + KEUZE[s].map(function (x) { return optie(x.id, x.titel || x.naam); }).join('') + '</select>';

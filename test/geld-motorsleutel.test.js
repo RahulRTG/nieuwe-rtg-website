@@ -19,6 +19,10 @@
        vastleggen van de afhandeling: de herhaalde webhook schreef dezelfde
        oplading nog een keer bij, want boek() gooide de sleutel weg.
 
+   G5  Een termijn van een vaste betaling (de incassoronde van de bank) draagt een
+       sleutel uit de betaling en haar datum. Komt dezelfde termijn terug omdat onze
+       vastlegging niet doorging, dan geeft de motor die ene boeking terug.
+
    Ontbreekt de motorbinary, dan zakt deze toets (test/lib/echte-motor.js):
    overslaan zou groen staan zonder iets te meten. */
 'use strict';
@@ -213,6 +217,59 @@ test('G4: twee instanties betalen hetzelfde betaalverzoek met elk een eigen sleu
   assert.equal([ra, rb].filter(r => r.alBetaald).length, 1, 'precies een van de twee heeft betaald, de ander kreeg de herhaling');
   /* En een derde poging op een van beide instanties: 409, er is niets meer open. */
   assert.equal((await b.pay.verzoekBetaal({ codenaam: 'BETALER', verzoekId: id, idem: 'toestel-3' })).status, 409);
+});
+
+/* De echte kern/bank in motorstand, met een vaste betaling van 800 euro die drie maanden achterloopt. */
+const DAG = 86400000;
+async function bankOpbouw(naam) {
+  const oud = { a: process.env.RTG_MOTOR_GELD, b: process.env.RTG_MOTOR_GELD_URL };
+  process.env.RTG_MOTOR_GELD = 'motor'; process.env.RTG_MOTOR_GELD_URL = motor.url;
+  const [van, naar, nu] = [naam + ':VAN', naam + ':NAAR', Date.now()];
+  try {
+    const db = { data: { bankRekeningen: { [van]: { iban: van, soort: 'betaal' }, [naar]: { iban: naar, soort: 'spaar' } },
+      bankTerugkerend: [{ id: 'TK-' + naam, vanIban: van, naarIban: naar, centen: 80000, interval: 'maand', oms: 'huur',
+        actief: true, volgendeAt: nu - 61 * DAG, laatsteAt: null, mislukt: 0 }] } };
+    const { bank } = require('../server/kern/bank')({ db, save() {}, bijeen: w => w(), crypto, schoon: x => String(x || ''),
+      betaal: {}, pay: {}, bankregie: {}, keyVanCodenaam: async () => null, accounts: {}, sseToCustomer() {},
+      betaalOpdrachten: { registreerTeruggang() {} } });
+    assert.equal(bank.geldModus, 'motor', 'deze proef meet de motorstand');
+    const start = await bank.boekAsync({ van: 'extern:kaart', naar: van, centen: 500000, soort: 'storting',
+      economischeSleutel: require('../server/db/economische-identiteit').maakSleutel('pay-handeling', ['proef', naam]) });
+    assert.equal(start.ok, true, JSON.stringify(start));
+    const bijMotor = async () => {
+      const r = await (await fetch(motor.url + '/api/bank/saldi', { method: 'POST', body: '{}' })).json();
+      return [r[van], r[naar]].map(x => Math.round(Number(x) || 0));
+    };
+    return { db, bank, bijMotor, nu, hier: () => [bank.saldoVan(van), bank.saldoVan(naar)] };
+  } finally {
+    if (oud.a === undefined) delete process.env.RTG_MOTOR_GELD; else process.env.RTG_MOTOR_GELD = oud.a;
+    if (oud.b === undefined) delete process.env.RTG_MOTOR_GELD_URL; else process.env.RTG_MOTOR_GELD_URL = oud.b;
+  }
+}
+
+test('G5: een vaste betaling telt per termijn een keer, ook als onze vastlegging na de motorboeking verloren ging', async () => {
+  const { db, bank, bijMotor, hier, nu } = await bankOpbouw('G5A');
+  const begin = JSON.stringify(db.data);
+  const ronde = async tot => { const r = await bank.bankIncassoRonde({ tot }); return [r.uitgevoerd, r.mislukt, r.bedragCenten]; };
+  assert.deepEqual(await ronde(nu), [3, 0, 240000], 'drie maanden achter zijn drie termijnen');
+  assert.deepEqual(await bijMotor(), [260000, 240000]);
+  db.data = JSON.parse(begin);   // onze vastlegging botste: bij ons staat er niets van, bij de motor alles
+  assert.deepEqual(await ronde(nu), [3, 0, 240000]);
+  assert.deepEqual(await bijMotor(), [260000, 240000], 'de tweede poging schrijft niets nog een keer af');
+  assert.deepEqual(hier(), [260000, 240000], 'en ons saldo volgt de motor');
+  assert.equal(db.data.bankBoekingen.filter(b => b.soort === 'incasso').length, 3);
+  assert.deepEqual(await ronde(nu), [0, 0, 0], 'daarna is er niets meer aan de beurt');
+  assert.deepEqual(await ronde(nu + 30 * DAG), [1, 0, 80000], 'en de volgende maand is gewoon een nieuwe termijn');
+  assert.deepEqual(await bijMotor(), [180000, 320000]);
+});
+
+test('G5: twee rondes tegelijk tellen elke termijn een keer en slaan er geen over', async () => {
+  const { db, bank, bijMotor, hier, nu } = await bankOpbouw('G5B');
+  const rondes = await Promise.all([bank.bankIncassoRonde({ tot: nu }), bank.bankIncassoRonde({ tot: nu })]);
+  assert.equal(rondes[0].uitgevoerd + rondes[1].uitgevoerd, 3, 'samen melden zij de drie die er waren');
+  assert.deepEqual(await bijMotor(), [260000, 240000]);
+  assert.deepEqual(hier(), [260000, 240000]);
+  assert.equal(db.data.bankTerugkerend[0].volgendeAt, nu + 29 * DAG);
 });
 
 test('een motorboeking zonder sleutel en buiten een idem-handeling wordt geweigerd, en de motor ziet niets', async () => {

@@ -32,6 +32,36 @@ const { UITKOMST, DOOR } = require('../besluit');
 
 function maakKeuring({ vind, zet, publiek, save, tijd, beslis }) {
 
+  /* DE VRAAG AAN HET BELEID, en wat er bij het voornemen van blijft staan. Een plek, want de
+     keuring en het bewijs bij een handtekening (./versbewijs.js) stellen dezelfde vraag. */
+  function weeg(v, context) {
+    /* De risicogoedkeuring komt alleen uit DIT voornemen (niet uit de context, niet van
+       een andere ronde: besluit 2C), en omkeerbaar alleen uit de tabel. */
+    const ctx = Object.assign({}, context || {});
+    delete ctx.risicogoedkeuring;
+    if (v.risicogoedkeuring && v.risicogoedkeuring.voornemen === v.id) ctx.risicogoedkeuring = v.risicogoedkeuring;
+    ctx.omkeerbaar = require('../geldomkeer').voor(v.handeling).omkeerbaar === true;
+    const b = beslis({ actor: v.actor, handeling: v.handeling, doel: v.doel,
+      waardeCenten: v.totaalCenten, context: ctx });
+    /* EEN LEEG ANTWOORD IS GEEN ANTWOORD, en dit is geen theoretisch geval.
+       ../../opzet/kernlaag3c.js geeft deze laag `(vraag) => (kern.beslis ?
+       kern.beslis(vraag) : null)` mee. Die wrapper is ALTIJD een functie, dus de
+       controle `if (!beslis)` hieronder sloeg nooit aan zolang er geen beslislaag
+       gemount was: hij werd aangeroepen, gaf `null`, en de volgende regel las
+       `uitkomst` uit null. Een TypeError op exact de plek waar de kop van dit
+       bestand een nette 503 belooft -- onvindbaar, want er was geen aanroeper.
+       Nu valt het dicht zoals beloofd, en een storing blijft een storing. */
+    if (!b || !b.uitkomst) return null;
+    v.besluit = { uitkomst: b.uitkomst, reden: b.reden, beleid: b.beleid, at: tijd() };
+    if (b.uitzondering) v.besluit.uitzondering = b.uitzondering;
+    /* Wat er over omkeerbaarheid is gewogen, staat bij het besluit: de uitvoering kijkt
+       er nog een keer naar (een voornemen van voor 2B-aangepast droeg nooit `true`). */
+    v.besluit.omkeerbaar = ctx.omkeerbaar === true;
+    if (Number.isFinite(b.omkeerbaarBovenCenten)) v.besluit.omkeerbaarBovenCenten = b.omkeerbaarBovenCenten;
+    if (b.bewijstoken) v.bewijstoken = b.bewijstoken;
+    return b;
+  }
+
   /* KEUREN. Het besluit gaat over het TOTAAL. `beslis` komt van de aanroeper:
      deze laag weet niet waar bevoegdheden wonen en hoort dat niet te weten. */
   function keur(id, opties) {
@@ -41,32 +71,9 @@ function maakKeuring({ vind, zet, publiek, save, tijd, beslis }) {
       return { status: 409, error: 'Een voornemen in stand ' + v.stand + ' wordt niet opnieuw gekeurd.' };
     if (!beslis) return { status: 503, error: 'Er is geen beslislaag om dit voornemen langs te leggen.' };
 
-    const o = opties || {};
-    /* De risicogoedkeuring komt alleen uit DIT voornemen (niet uit de context, niet van
-       een andere ronde: besluit 2C), en omkeerbaar alleen uit de tabel. */
-    const ctx = Object.assign({}, o.context || {});
-    delete ctx.risicogoedkeuring;
-    if (v.risicogoedkeuring && v.risicogoedkeuring.voornemen === v.id) ctx.risicogoedkeuring = v.risicogoedkeuring;
-    ctx.omkeerbaar = require('../geldomkeer').voor(v.handeling).omkeerbaar === true;
-    const b = beslis({ actor: v.actor, handeling: v.handeling, doel: v.doel,
-      waardeCenten: v.totaalCenten, context: ctx });
-    /* EEN LEEG ANTWOORD IS GEEN ANTWOORD, en dit is geen theoretisch geval.
-       ../../opzet/kernlaag3c.js geeft deze laag `(vraag) => (kern.beslis ?
-       kern.beslis(vraag) : null)` mee. Die wrapper is ALTIJD een functie, dus de
-       controle `if (!beslis)` hierboven sloeg nooit aan zolang er geen beslislaag
-       gemount was: hij werd aangeroepen, gaf `null`, en de volgende regel las
-       `uitkomst` uit null. Een TypeError op exact de plek waar de kop van dit
-       bestand een nette 503 belooft -- onvindbaar, want er was geen aanroeper.
-       Nu valt het dicht zoals beloofd, en een storing blijft een storing. */
-    if (!b || !b.uitkomst)
+    const b = weeg(v, (opties || {}).context);
+    if (!b)
       return { status: 503, error: 'De beslislaag gaf geen uitkomst; er wordt niets goedgekeurd.' };
-    v.besluit = { uitkomst: b.uitkomst, reden: b.reden, beleid: b.beleid, at: tijd() };
-    if (b.uitzondering) v.besluit.uitzondering = b.uitzondering;
-    /* Wat er over omkeerbaarheid is gewogen, staat bij het besluit: de uitvoering kijkt
-       er nog een keer naar (een voornemen van voor 2B-aangepast droeg nooit `true`). */
-    v.besluit.omkeerbaar = ctx.omkeerbaar === true;
-    if (Number.isFinite(b.omkeerbaarBovenCenten)) v.besluit.omkeerbaarBovenCenten = b.omkeerbaarBovenCenten;
-    if (b.bewijstoken) v.bewijstoken = b.bewijstoken;
 
     if (DOOR.has(b.uitkomst)) {
       /* BEPERKT is voor een PLAN geen ja. Bij een enkele handeling betekent het
@@ -147,7 +154,7 @@ function maakKeuring({ vind, zet, publiek, save, tijd, beslis }) {
     return { status: 200, ok: true, voornemen: publiek(v) };
   }
 
-  return { keur, tekenAf, risicoGoedkeur };
+  return { keur, tekenAf, risicoGoedkeur, weeg };
 }
 
 module.exports = { maakKeuring };

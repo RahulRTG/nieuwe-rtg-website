@@ -9,8 +9,10 @@
    gaan de andere door en komt deze de volgende ronde terug.
 
    MET DE LOSSE MOTOR (`motor`) blijven rente en incasso zoals ze waren. Daar staat een boeking
-   al bij de motor voordat onze vastlegging valt, en een tweede poging na een botsing zou haar
-   nog eens boeken. De opdrachten mogen wel: de rail en de teruggang herkennen hun sleutel. */
+   al bij de motor voordat onze vastlegging valt. Een termijn van de incasso draagt een eigen
+   sleutel en telt bij de motor dus een keer (./incasso.js), maar de rente heeft er geen: een
+   tweede poging na een botsing zou haar nog eens boeken. De opdrachten mogen wel: de rail en de
+   teruggang herkennen hun sleutel. */
 'use strict';
 const { voer } = require('../../db/achtergrondverzoek');
 const { nooitStil } = require('../../lib/klokbeurt');

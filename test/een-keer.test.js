@@ -83,6 +83,76 @@ test('tweede handtekening: botst het verzoek aan het eind, dan is er niets gebeu
   assert.deepEqual(o.bewaard('kantoorHandtekeningen'), []);
 });
 
+/* DE LOSSE GELDMOTOR staat buiten onze vastlegging: wat hij boekte, staat er nog als het verzoek botst. Deze doet met
+   een sleutel wat motor/src/pay.rs doet: dezelfde boeking nog eens geeft haar terug met de stand van nu, en een andere
+   boeking onder dezelfde sleutel weigert hij. De echte motor staat in test/geld-motorsleutel.test.js. */
+const { SLEUTEL } = require('../server/db/economische-identiteit');
+function nepmotor(saldi) {
+  const gezien = new Map(), geboekt = [];
+  return { saldi, geboekt, async bankBoek({ van, naar, centen, soort, oms, ref, economischeSleutel: s }) {
+    await even();
+    if (s && !SLEUTEL.test(s)) return { status: 400, error: 'De economische sleutel heeft geen vaste hashvorm.' };
+    const wat = [van, naar, centen, soort, ref || ''].join('|'), al = s && gezien.get(s);
+    if (al && al.wat !== wat) return { status: 409, error: 'Deze economische sleutel hoort al bij een andere boeking.' };
+    const b = al ? al.b : { id: 'BB' + (geboekt.length + 1), van, naar, centen, soort, oms, ref: ref || null, at: 1 };
+    if (!al) { saldi[van] = (saldi[van] || 0) - centen; saldi[naar] = (saldi[naar] || 0) + centen; geboekt.push(soort); if (s) gezien.set(s, { wat, b }); }
+    return { ok: true, boeking: b, herhaald: !!al, saldoVan: saldi[van], saldoNaar: saldi[naar] };
+  } };
+}
+/* Het echte grootboek met de echte incassoronde, op de gegevens van het lopende verzoek. */
+function incassobank(motorklant, geldModus, nu) {
+  const d = () => db.data, saldoVan = rek => d().bankSaldi[rek] || 0, rekMeta = iban => d().bankRekeningen[iban] || null;
+  let nr = 0;
+  const boeker = require('../server/kern/bank/grootboek')({ MIN_CENTEN: 1, MAX_CENTEN: 1e8, d, save, saldoVan, rekMeta, geldModus, motorklant,
+    saldi: () => d().bankSaldi, saldiLezen: () => d().bankSaldi, grootboek: () => d().bankBoekingen, isExtern: r => r.startsWith('extern:'),
+    bodem: r => (r.startsWith('extern:') ? -Infinity : 0), id: v => v + 'J' + (++nr), schoon: s => s, nu: () => nu, bordSeintje() {} });
+  return { ...boeker, ...require('../server/kern/bank/incasso')({ db, save, crypto, schoon: s => s, nu: () => nu, d, boekAsync: boeker.boekAsync,
+    rekMeta, metIdem: async (k, a, fn) => fn() }) };
+}
+const DAG = 86400000, NU = 400 * DAG, HUUR = 80000;
+const bankstand = () => ({ kantoorHandtekeningen: [], bankBoekingen: [], bankSaldi: { 'extern:kaart': -500000, LID: 500000 },
+  bankRekeningen: { LID: { iban: 'LID' }, HUIS: { iban: 'HUIS' } }, bankTerugkerend: [{ id: 'TK1', vanIban: 'LID', naarIban: 'HUIS',
+    centen: HUUR, interval: 'maand', actief: true, oms: 'huur', volgendeAt: NU - 61 * DAG, laatsteAt: null, mislukt: 0 }] });
+
+for (const geldModus of ['motor', 'schaduw']) {
+  test('tweede handtekening onder een incassoronde (' + geldModus + '): botst zij, dan telt elke termijn toch een keer', async () => {
+    const o = opslag(bankstand()), motor = nepmotor({ 'extern:kaart': -500000, LID: 500000 });
+    const bank = incassobank(motor, geldModus, NU);
+    // het lid stort een euro net voordat de ronde wordt vastgelegd: twee keer hetzelfde saldo
+    let tussendoor = () => o.verzoek(() => bank.boekAsync({ van: 'extern:kaart', naar: 'LID', centen: 100, soort: 'storting' }));
+    const { hand, vraag } = handtekening(o, async () => {
+      const uit = await bank.bankIncassoRonde();
+      if (tussendoor) { const doe = tussendoor; tussendoor = null; await doe(); }
+      return uit;
+    });
+    const id = await vraag(), teken = () => o.verzoek(() => hand.bevestig({ id, door: 'user-2' }));
+    await assert.rejects(teken(), { code: 'PG_REQUEST_CONFLICT' });
+    const uit = await teken();
+    assert.deepEqual([uit.uitgevoerd, uit.mislukt, uit.bedragCenten], [3, 0, 3 * HUUR], 'drie maanden achter zijn drie termijnen');
+    const saldi = { 'extern:kaart': -500100, LID: 500100 - 3 * HUUR, HUIS: 3 * HUUR };
+    assert.deepEqual(o.bewaard('bankSaldi'), saldi);
+    if (geldModus === 'motor') {
+      assert.deepEqual(motor.saldi, saldi, 'bij de motor telt geen termijn een tweede keer, en ons saldo volgt hem');
+      assert.equal(motor.geboekt.filter(s => s === 'incasso').length, 3);
+    }
+    const regels = o.bewaard('bankBoekingen').filter(b => b.soort === 'incasso');
+    assert.equal(regels.length, 3); assert.equal(new Set(regels.map(b => b.id)).size, 3);
+    assert.deepEqual(Object.keys(regels[0]).sort(), ['at', 'centen', 'id', 'naar', 'oms', 'ref', 'soort', 'van'], 'de regel zelf is geen veld rijker');
+    const t = o.bewaard('bankTerugkerend')[0];
+    assert.deepEqual([t.laatsteAt, t.volgendeAt, t.mislukt], [NU - DAG, NU + 29 * DAG, 0], 'en de volgende is die van volgende maand');
+  });
+}
+
+test('vaste betalingen met de losse motor: twee rondes tegelijk tellen elke termijn een keer en slaan er geen over', async () => {
+  const o = opslag(bankstand()), motor = nepmotor({ 'extern:kaart': -500000, LID: 500000 });
+  const bank = incassobank(motor, 'motor', NU);
+  const [een, twee] = await o.verzoek(() => Promise.all([bank.bankIncassoRonde(), bank.bankIncassoRonde()]));
+  assert.equal(motor.saldi.HUIS, 3 * HUUR);
+  assert.equal(een.uitgevoerd + twee.uitgevoerd, 3, 'samen melden zij de drie die er waren');
+  assert.equal(o.bewaard('bankTerugkerend')[0].volgendeAt, NU + 29 * DAG);
+  assert.deepEqual(o.bewaard('bankSaldi'), motor.saldi);
+});
+
 test('tweede handtekening: voert een andere server haar uit, dan wacht deze, en van een server die wegviel twee minuten', async t => {
   const o = opslag({ kantoorHandtekeningen: [] });
   let keer = 0, open;

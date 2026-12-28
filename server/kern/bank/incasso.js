@@ -5,6 +5,7 @@ const { magBij } = require('./eigendom');/* RTG Bank, deel "incasso": terugkeren
    als de renteronde: idempotent op de klok (een uitvoering zet de volgende datum
    vooruit, dus twee keer draaien op dezelfde dag boekt niet dubbel). Krijgt de
    gedeelde ctx van kern/bank/index.js. */
+const { maakSleutel } = require('../../db/economische-identiteit');
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, nu, d, boekAsync, rekMeta, metIdem } = ctx;
 
@@ -52,13 +53,22 @@ module.exports = (ctx) => {
   const aanDeBeurt = (t, grens) => t.actief && t.volgendeAt <= grens;
 
   /* EEN TERMIJN: de boeking en de volgende datum horen bij elkaar. Staat het een er en het ander
-     niet, dan int de volgende ronde dezelfde termijn nog een keer. */
+     niet, dan int de volgende ronde dezelfde termijn nog een keer.
+
+     Met de losse motor KUNNEN zij uiteenlopen: die heeft de boeking al voordat wij de datum
+     vastleggen. Daarom draagt elke termijn een eigen sleutel, uit de vaste betaling en de datum
+     waarop zij aan de beurt was. Komt dezelfde termijn terug, dan geeft de motor die ene boeking
+     terug en telt hij niets bij. Drie maanden achter zijn drie datums, dus drie boekingen. */
   async function termijn(id, grens) {
     const t = reeks().find(x => x.id === id);
     if (!t || !aanDeBeurt(t, grens)) return null;
-    const b = await boekAsync({ van: t.vanIban, naar: t.naarIban, centen: t.centen, soort: 'incasso', oms: t.oms });
+    const beurt = t.volgendeAt;
+    const b = await boekAsync({ van: t.vanIban, naar: t.naarIban, centen: t.centen, soort: 'incasso', oms: t.oms,
+      economischeSleutel: maakSleutel('pay-handeling', ['bank-incasso', t.id, String(beurt)]) });
     if (b.error) { t.mislukt = (t.mislukt || 0) + 1; if (t.mislukt >= 5) t.actief = false; }
-    else { t.laatsteAt = t.volgendeAt; t.volgendeAt += INTERVAL[t.interval]; t.mislukt = 0; }
+    // een ronde die er gelijk mee liep was ons voor: die telt hem, en de datum schuift een keer op
+    else if (t.volgendeAt !== beurt) return { gelukt: true, elders: true };
+    else { t.laatsteAt = beurt; t.volgendeAt = beurt + INTERVAL[t.interval]; t.mislukt = 0; }
     save();
     return { gelukt: !b.error, centen: t.centen };
   }
@@ -73,6 +83,7 @@ module.exports = (ctx) => {
       let r, veiligheid = 0;
       while (veiligheid++ < 500 && (r = await stap(() => termijn(id, grens)))) {
         if (!r.gelukt) { mislukt++; break; }
+        if (r.elders) continue;
         uitgevoerd++; bedrag += r.centen;
       }
     }

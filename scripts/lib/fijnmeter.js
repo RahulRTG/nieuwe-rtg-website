@@ -35,7 +35,7 @@ function voegToe(bron) {
   if (bron.includes('p99FijnMs')) return bron; // deze Beproeving heeft hem zelf
   for (const deel of [NOTEER, METERS])
     if (bron.split(deel).length !== 2) throw new Error('fijnmeter: deze Beproeving heeft een andere vorm; `' + deel + '` staat er niet precies een keer');
-  return bron.replace(NOTEER, () => 'const fijn = require(' + JSON.stringify(__filename) + ').maak();\n' + NOTEER + ' fijn.noteer(ms);')
+  return bron.replace(NOTEER, () => 'const fijn = ' + `require(${JSON.stringify(__filename)})` + '.maak();\n' + NOTEER + ' fijn.noteer(ms);')
     .replace(METERS, () => METERS + ' p99FijnMs: fijn.deel(0.99),');
 }
 

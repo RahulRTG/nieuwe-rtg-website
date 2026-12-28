@@ -164,7 +164,7 @@ module.exports = ({ db, verbinding, statements, uitStore, naarStore,
       continue;
     }
     publiceerCollectie({ dataNu: db.data, sleutel: s.k, basisJson: s.publicatieBasisJson,
-      commitWaarde: s.waardeNa, uitLive: publiceerCollectie.uitLive(db.data, s), commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson,
+      commitWaarde: s.waardeNa, uitLive: vast.uitLive(db.data, s), commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson,
       combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
     voorcheck.vergeet(s.k);
   }

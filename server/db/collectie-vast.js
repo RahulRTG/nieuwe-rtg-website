@@ -124,4 +124,11 @@ function levend({ vast: voor, vastNa: na, publicatieBasisJson }, live) {
    via db.data verhoogt het nummer. Dan is een tweede serialisatie overbodig. */
 const ongemoeid = (s, live) => !!s.sinds && s.sinds.waarde === live && laatste(s.k) === s.sinds.nummer;
 
-module.exports = { begin, ongemoeid, verstevig, werkkopie, sluit, levend, isGekeurd: x => TEKST.has(x) };
+/* Wat ./collectie-publicatie.js nodig heeft: de nieuwe levende waarde, gemaakt uit
+   de ruwe huidige, en of er sinds begin() niets is geschreven. Wacht de poort
+   ergens op (PostgreSQL), dan geldt dat laatste nooit als bewezen. */
+const uitLive = (data, s, metWachten) => s.vastNa && Object.assign(
+  () => levend(s, Object.getOwnPropertyDescriptor(data, s.k).value),
+  { ongemoeid: live => !metWachten && ongemoeid(s, live) });
+
+module.exports = { begin, verstevig, werkkopie, sluit, levend, uitLive, isGekeurd: x => TEKST.has(x) };

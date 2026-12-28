@@ -29,56 +29,16 @@
    vastgelegde commit-wint-merge. */
 'use strict';
 
-const { itemSleutel, soort } = require('./merge');
-
-const vasteDelen = require('./collectie-vast');
-const MIST = Symbol('mist');
-/* De ruwe levende waarde, langs de aanwijzer (./mutatietracker.js). */
-const ruw = (data, k) => Object.getOwnPropertyDescriptor(data, k).value;
+const { uitLive: vasteUitkomst } = require('./collectie-vast');
 /* `live` is de trackerproxy van db.data; JSON.stringify valt daarop in het
    trage generieke pad. serialiseerVoorOpslag leest dezelfde waarde langs de
    ruwe target en geeft letterlijk dezelfde tekst (zie ./mutatietracker.js);
    voor een gewone waarde is het gewoon JSON.stringify. */
 const { serialiseerVoorOpslag: tekst } = require('./mutatietracker');
-const gelijk = (a, b) => tekst(a) === tekst(b);
 const heeft = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
-/* De gewone merge3 laat bij `ours verwijdert / theirs wijzigt` de wijziging
-   winnen. Voor een reeds gecommitte code-intrekking of geheimverwijdering is
-   dat onveilig. Deze variant houdt dezelfde recursieve, keybare-arraymerge,
-   maar laat COMMIT bij iedere echte botsing winnen, ook als COMMIT verwijdert. */
-function commitWint(basis, commit, live, hb = true, hc = true, hl = true) {
-  const cAnders = hc !== hb || (hc && hb && !gelijk(commit, basis));
-  const lAnders = hl !== hb || (hl && hb && !gelijk(live, basis));
-  if (!cAnders) return hl ? live : MIST;
-  if (!lAnders) return hc ? commit : MIST;
-  if (!hc) return MIST;
-  if (!hl || gelijk(commit, live)) return commit;
-
-  const sc = soort(commit), sl = soort(live), sb = hb ? soort(basis) : sc;
-  if (sc !== sl || (hb && sb !== sc)) return commit;
-  if (sc === 'object') {
-    const b = hb ? basis : {}, uit = {};
-    for (const k of new Set([...Object.keys(b), ...Object.keys(commit), ...Object.keys(live)])) {
-      const r = commitWint(b[k], commit[k], live[k], heeft(b, k), heeft(commit, k), heeft(live, k));
-      if (r !== MIST) uit[k] = r;
-    }
-    return uit;
-  }
-  if (sc === 'array') {
-    const b = hb ? basis : [];
-    const keybaar = [b, commit, live].every(a => Array.isArray(a) && a.every(x => itemSleutel(x) != null));
-    if (!keybaar) return commit;
-    const map = a => new Map(a.map(x => [itemSleutel(x), x]));
-    const mb = map(b), mc = map(commit), ml = map(live), uit = [];
-    for (const k of new Set([...mb.keys(), ...mc.keys(), ...ml.keys()])) {
-      const r = commitWint(mb.get(k), mc.get(k), ml.get(k), mb.has(k), mc.has(k), ml.has(k));
-      if (r !== MIST) uit.push(r);
-    }
-    return uit;
-  }
-  return commit;
-}
+/* Bij iedere echte botsing wint de commit, ook als die verwijdert. */
+const { commitWint, MIST } = require('./collectie-commitwint');
 
 module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
   commitWaarde, commitJson, versie, toegepast, laatsteJson, combineer, basisOngebruikt, uitLive }) {
@@ -96,7 +56,7 @@ module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
      commit niets, dan blijft live; veranderde live niets, dan is het de commit. */
   const vast = typeof combineer === 'function' ? null
     : commitJson === basisJson ? { waarde: liveBestaat ? live : MIST }
-    : liveBestaat && ((uitLive && uitLive.ongemoeid?.(live)) || tekst(live) === basisJson) ? { waarde: uitLive ? uitLive() : commitWaarde } : null;
+    : liveBestaat && (uitLive?.ongemoeid(live) || tekst(live) === basisJson) ? { waarde: uitLive ? uitLive() : commitWaarde } : null;
   if (uitLive && !vast) commitWaarde = JSON.parse(commitJson);
   let basis = lui || vast ? null : JSON.parse(basisJson);
   const samen = vast ? vast.waarde : typeof combineer === 'function' ? combineer(lui ? { get basis() {
@@ -125,8 +85,6 @@ module.exports = function publiceerCollectie({ dataNu, sleutel, basisJson,
 
 // Twee fysiek vergeleken entries publiceren als één synchroon besluit. Eerst
 // alles bereiden: een oudere/asymmetrische versie mag geen halve RAM-winnaar maken.
-module.exports.uitLive = (data, s, metWachten) => s.vastNa && Object.assign(() => vasteDelen.levend(s, ruw(data, s.k)),
-  metWachten ? {} : { ongemoeid: live => vasteDelen.ongemoeid(s, live) });
 module.exports.paar = function publiceerPaar({ dataNu, standen, contract, toegepast, laatsteJson }) {
   const onzeker = () => Object.assign(new Error('Het bevestigde collectiepaar vereist herlezing vóór publicatie.'),
     { code: 'COLLECTIE_PUBLICATIE_ONZEKER', collectieCommit: 'bevestigd', herlezen: true });
@@ -162,7 +120,7 @@ module.exports.reeks = function publiceerReeks({ dataNu, standen, contract, toeg
   for (const s of standen) {
     if (contract.isTeller?.(s.k) && s.versieNa != null && Number(s.versieNa) < Number(toegepast.get(s.k) || 0)) continue;
     const uit = module.exports({ dataNu, sleutel: s.k, basisJson: s.publicatieBasisJson,
-      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson, uitLive: module.exports.uitLive(dataNu, s, true),
+      commitWaarde: s.waardeNa, commitJson: s.jsonNa, versie: s.versieNa, toegepast, laatsteJson, uitLive: vasteUitkomst(dataNu, s, true),
       combineer: contract.isTeller?.(s.k) ? ({ commit }) => commit : undefined });
     if (uit.cacheBijgewerkt) na(s);
   }

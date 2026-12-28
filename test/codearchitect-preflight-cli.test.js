@@ -22,6 +22,18 @@ function synthetic() {
     tests: { direct: ['test/browser-ds.test.js'], indirect: [], integralRequired: [...P.FULL_GATES],
       unknownDependencies: ['runtime-afhankelijkheid onbekend'], narrowingAllowed: false },
     evidence: {},
+    cure: {
+      version: 1, taskId: 'synthetic-task', baseCommit: HEAD,
+      scope: ['public/apps/browser.html'],
+      sources: [{ path: 'public/apps/browser.html', blob: cp.execFileSync('git',
+        ['rev-parse', HEAD + ':public/apps/browser.html'], { cwd: ROOT, encoding: 'utf8' }).trim() }],
+      assessments: Object.fromEntries(['debtReduction', 'consolidation', 'retirement'].map(kind => [kind, {
+        decision: 'deferred', finding: 'Fixture: geen inhoudelijk oordeel.',
+        rationale: 'Een CLI-test verleent geen reparatiegoedkeuring.',
+        validationPlan: 'Bestaande browsertests en menselijke beoordeling blijven nodig.',
+        sources: ['public/apps/browser.html']
+      }]))
+    },
     conflicts: { pullRequests: { status: 'CURRENT' }, detected: [] },
     validity: { status: 'INSUFFICIENT_CONTEXT' }
   };
@@ -79,4 +91,23 @@ test('preflight-CLI geeft in tekstmodus dezelfde stopcode als in JSON', () => {
   const envelope = synthetic();
   envelope.validity.reasons = ['onbekende testafhankelijkheid'];
   assert.equal(command(envelope, false).exitCode, 2);
+});
+
+for (const kind of ['debtReduction', 'consolidation', 'retirement']) {
+  test('preflight-CLI weigert ontbrekende CURE-beoordeling: ' + kind, () => {
+    const envelope = synthetic();
+    envelope.git.integration = { status: 'LOCAL_SNAPSHOT', behind: 0 };
+    envelope.tests.unknownDependencies = [];
+    envelope.validity.status = 'VALID';
+    delete envelope.cure.assessments[kind];
+    assert.equal(command(envelope).exitCode, 2);
+    assert.ok(envelope.validation.warnings.includes('cure.assessment:' + kind));
+  });
+}
+
+test('preflight geeft de CURE-invoer door aan de bestaande projectie', () => {
+  let received;
+  preflight(['--cure-review=.release/review.json'], { json: true,
+    buildEnvelope: options => { received = options; return { validation: { valid: false } }; }, log: () => {} });
+  assert.equal(received.cureReviewFile, '.release/review.json');
 });

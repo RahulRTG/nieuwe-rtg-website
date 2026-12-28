@@ -31,7 +31,7 @@ function maakZaak({ db, save, accounts }) {
     { id: 'salon', naam: 'Salon-marketing (posten)', types: '*', echt: false, get: s => zf(s, 'salon'), set: (s, v) => sf(s, 'salon', v) },
     { id: 'gastchat', naam: 'Gastchat', types: ['hotel', 'apartment', 'villa', 'restaurant', 'bar', 'club'], echt: false, get: s => zf(s, 'gastchat'), set: (s, v) => sf(s, 'gastchat', v) }
   ];
-  const OP_ID = Object.fromEntries(CAPS.map(c => [c.id, c]));
+  const OP_ID = { __proto__: null, ...Object.fromEntries(CAPS.map(c => [c.id, c])) };
   function voorType(s) { return CAPS.filter(c => c.types === '*' || c.types.includes(s.type)); }
 
   // Staat deze functie aan voor deze zaak? (voor handhaving elders)

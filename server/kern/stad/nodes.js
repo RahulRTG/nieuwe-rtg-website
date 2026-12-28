@@ -6,6 +6,7 @@
    wordt geweigerd. Zolang er geen echte hardware hangt, leeft een demovloot mee
    met een begrensde random walk, zodat het bord nooit leeg oogt.
    Krijgt de gedeelde ctx van kern/stad/index.js. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { d, save, crypto, schoon, nu, zones, nodes, metingen, MAX_METINGEN, DOMEINEN, seintje, sleutels } = ctx;
 
@@ -81,7 +82,7 @@ module.exports = (ctx) => {
   }
 
   function stop({ serial, wie }) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     if (!n) return { status: 404, error: 'Onbekende Stadsdoos.' };
     n.actief = false; save(); seintje();
     return { ok: true, serial: n.serial, wie: wie || 'boardroom' };
@@ -92,7 +93,7 @@ module.exports = (ctx) => {
      een doos die bij de rotatie offline was niet buitengesloten wordt. Zie
      ./doossleutel.js; die zegt ook bij welke sleutelgeneratie hij hoort. */
   function poort(serial, sleutel) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     const p = sleutels.past(n, sleutel);
     return p ? { n, epoch: p.epoch } : null;
   }

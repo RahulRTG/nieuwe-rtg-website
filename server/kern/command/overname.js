@@ -27,6 +27,7 @@
 'use strict';
 
 const { s } = require('./register');
+const { eigenVeld } = require('../util');
 
 const { NIVEAUS } = require('../frictie');
 
@@ -36,6 +37,7 @@ function maakOvername({ db, save, crypto, journaal, register, opslag }) {
   function alle() {
     return opslag.bak('overnames');
   }
+  const een = (id) => eigenVeld(alle(), id);
   const nu = () => new Date().toISOString();
 
   function zegelVan(o) {
@@ -67,10 +69,10 @@ function maakOvername({ db, save, crypto, journaal, register, opslag }) {
   /* Stap 2, het voorstel: welk veld van hen is welk veld van ons. Dat wordt
      GEMETEN uit hun eigen rijen en staat in ./overnamevoorstel.js. */
   const voorstel = (id) => require('./overnamevoorstel')
-    .voorstel(alle()[String(id)], register, s);
+    .voorstel(een(id), register, s);
 
   function beeldAf(id, afbeelding, door) {
-    const o = alle()[String(id)];
+    const o = een(id);
     if (!o) return { error: 'Die partij bestaat niet.', status: 404 };
     const k = register.OP_TYPE.get(o.soort);
     const a = afbeelding && typeof afbeelding === 'object' ? afbeelding : null;
@@ -94,7 +96,7 @@ function maakOvername({ db, save, crypto, journaal, register, opslag }) {
 
   /* Stap 3. Rekent alles uit en raakt niets aan. */
   function droogloop(id) {
-    const o = alle()[String(id)];
+    const o = een(id);
     if (!o) return { error: 'Die partij bestaat niet.', status: 404 };
     if (!o.afbeelding) return { error: 'Beeld eerst af welk veld welk veld is.', status: 409 };
     const k = register.OP_TYPE.get(o.soort);
@@ -133,7 +135,7 @@ function maakOvername({ db, save, crypto, journaal, register, opslag }) {
 
   /* Stap 4. Alleen met het zegel van precies deze droogloop. */
   function voer(id, zegel, door, reden) {
-    const o = alle()[String(id)];
+    const o = een(id);
     if (!o) return { error: 'Die partij bestaat niet.', status: 404 };
     if (!o.rapport) return { error: 'Draai eerst een droogloop.', status: 409 };
     if (o.uitgevoerd) return { error: 'Deze partij is al uitgevoerd.', status: 409 };
@@ -179,7 +181,7 @@ function maakOvername({ db, save, crypto, journaal, register, opslag }) {
 
   /* Terugdraaien: precies de rijen van deze partij en geen andere. */
   function terug(id, door) {
-    const o = alle()[String(id)];
+    const o = een(id);
     if (!o || !o.uitgevoerd) return { error: 'Die partij is niet uitgevoerd.', status: 404 };
     const k = register.OP_TYPE.get(o.soort);
     const doel = register.rijen(db, k);

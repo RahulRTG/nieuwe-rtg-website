@@ -2,6 +2,7 @@
    een leermaatje - uitnodigen (vriend op sleutel of anderen op exacte codenaam),
    de uitnodiging beantwoorden, de sessie spelen en per beurt de stand bijhouden.
    Verbatim afgesplitst uit overhoren.js. */
+const { eigenVeld } = require('../../util');
 module.exports = (ctx) => {
   const { save, codenaamVan, zijnVrienden, socialZoek, isGeblokkeerd, sociaalRate,
     rid, nu, L, schud, opruimen, seintje, norm } = ctx;
@@ -22,7 +23,7 @@ module.exports = (ctx) => {
   }
   async function sessieStart(mij, { lijstId, vrienden, codenamen }) {
     opruimen();
-    const l = L().lijsten[String(lijstId || '')];
+    const l = eigenVeld(L().lijsten, lijstId);
     if (!l || l.van !== mij) return { status: 404, error: 'Kies eerst een van je eigen lijsten.' };
     const wie = await nodigUit(mij, vrienden, codenamen, 1, 'leer-uitnodiging');
     if (wie.error) return wie.error;
@@ -34,7 +35,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true, id: s.id };
   }
   function sessieAntwoord(mij, id, akkoord) {
-    const s = L().sessies[id];
+    const s = eigenVeld(L().sessies, id);
     if (!s || s.status !== 'wacht' || !s.uitgenodigd.includes(mij)) return { status: 404, error: 'Deze uitnodiging is er niet meer.' };
     s.uitgenodigd = [];
     if (akkoord === true) {
@@ -53,7 +54,7 @@ module.exports = (ctx) => {
       uitnodigingen: alle.filter(s => s.status === 'wacht' && s.uitgenodigd.includes(mij)).map(s => ({ id: s.id, naam: s.naam, van: s.door, aantal: s.paren.length })) };
   }
   function sessieStaat(mij, id) {
-    const s = L().sessies[id];
+    const s = eigenVeld(L().sessies, id);
     if (!s || !s.spelers.includes(mij)) return { status: 404, error: 'Deze leersessie bestaat niet (meer).' };
     const ander = s.spelers.find(sp => sp !== mij);
     const mijnIdx = s.idx[mij] || 0;
@@ -64,7 +65,7 @@ module.exports = (ctx) => {
       winnaar: s.winnaar || null, gelijk: !!s.gelijk } };
   }
   function sessieZet(mij, id, antwoord) {
-    const s = L().sessies[id];
+    const s = eigenVeld(L().sessies, id);
     if (!s || !s.spelers.includes(mij)) return { status: 404, error: 'Deze leersessie bestaat niet (meer).' };
     if (s.status !== 'bezig') return { status: 409, error: 'Deze sessie loopt niet (meer).' };
     const i = s.idx[mij] || 0;

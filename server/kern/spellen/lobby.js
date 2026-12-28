@@ -2,6 +2,7 @@
    vriend uitnodigen, antwoorden, de matchmaking (random tegenstander in de
    eigen wereld en leeftijdslaag) en het eigen spellenoverzicht. Krijgt de
    gedeelde context een keer bij het opstarten vanuit kern/spellen.js. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { db, save, crypto, zijnVrienden, codenaamVan, sseToCustomer, isGeblokkeerd, socialZoek, sociaalRate, volwassen,
     rid, nu, S, SPEL, SOORTEN, TEAMS, wereldFout, leeftijdFout, nudge, schud, beurtDoor, opschonen, klok, beleid,
@@ -82,7 +83,7 @@ module.exports = (ctx) => {
   function spelAntwoord(mij, id, akkoord) {
     /* LEZEND opzoeken: hieronder staat een 404, en die hoort de collectie niet
        aan te leggen. Zie de kop van ./opslag.js bij Slees. */
-    const p = S.lees().potjes[id];
+    const p = eigenVeld(S.lees().potjes, id);
     if (!p || p.status !== 'wacht' || !p.uitgenodigd.includes(mij)) return { status: 404, error: 'Deze uitnodiging is er niet meer.' };
     /* Accepteren is een toetredingsmoment en gaat dus ook langs het beleid --
        maar langs de SMALLERE vraag: de leeftijdspoort geldt, de wereldpoort

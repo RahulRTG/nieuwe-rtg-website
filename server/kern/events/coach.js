@@ -93,7 +93,7 @@ module.exports = (ctx) => {
       }
     }
     // 3. batchen: hetzelfde gerecht op meerdere bonnen tegelijk maken
-    const per = {};
+    const per = { __proto__: null };
     for (const o of open) for (const it of (o.items || [])) {
       const m = (s.menu || []).find(x => x.id === it.id);
       if (!m || m.station === 'bar') continue;
@@ -121,7 +121,7 @@ module.exports = (ctx) => {
                       : 'Bon ' + wie + ': start ' + nu2.join(' en ') + ' nu, ' + wacht.map(k => k + ' over ~' + plan[k].min + ' min').join(' en ') + ', dan gaat de hele tafel in een keer warm uit.');
     }
     // 5. tafels: meerdere bonnen voor dezelfde tafel gelijktrekken
-    const perTafel = {};
+    const perTafel = { __proto__: null };
     for (const o of open) if (o.table) { perTafel[o.table] = perTafel[o.table] || []; perTafel[o.table].push(o); }
     for (const [t, os] of Object.entries(perTafel)) if (os.length >= 2)
       lines.push(en ? '' + t + ' has ' + os.length + ' tickets (' + os.map(o => o.pickup).join(', ') + '): line up the sections so the table leaves in one go.'

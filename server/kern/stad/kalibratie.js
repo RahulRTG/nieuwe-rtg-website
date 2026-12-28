@@ -9,6 +9,7 @@
    lezen. Zo bestaat er nooit een ruwe en een gecorrigeerde versie van dezelfde
    meting die langzaam uit elkaar lopen; wat in het geheugen staat, is wat de
    stad gemeten heeft. Krijgt de gedeelde ctx plus de paspoorthelpers. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx, H) => {
   const { save, schoon, nu, nodes } = ctx;
   const { paspoort, paspoorten, KALIBRATIE_MAANDEN } = H;
@@ -17,7 +18,7 @@ module.exports = (ctx, H) => {
      van wie het deed. De waarden worden bij binnenkomst toegepast (zie
      kalibreer()), zodat er nooit twee getallen bestaan voor dezelfde meting. */
   function kalibreer({ serial, sens, offset, factor, wie, notitie }) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     if (!n) return { status: 404, error: 'Onbekende Stadsdoos.' };
     const s = String(sens || '');
     if (!n.sensoren.includes(s)) return { status: 400, error: 'Deze doos heeft geen sensor "' + s + '"; wel: ' + n.sensoren.join(', ') + '.' };

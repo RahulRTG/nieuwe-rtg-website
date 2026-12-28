@@ -35,8 +35,8 @@ const BEHAALD_BIJ = 4;
 /* alle leerdoelen plat, geindexeerd op id, met vak en groep erbij -- op
    moduleniveau, zodat ook de schooltoetsen (school/toets.js) uit dezelfde
    bibliotheek putten zonder de stateful motor nodig te hebben */
-const DOELEN = {};
-const PER_GROEP = {};
+const DOELEN = { __proto__: null };
+const PER_GROEP = { __proto__: null };
 for (const [vak, lijn] of [['rekenen', REKENEN], ['taal', TAAL], ['aardrijkskunde', AARDRIJKSKUNDE],
   ['geschiedenis', GESCHIEDENIS], ['natuur', NATUUR], ['verkeer', VERKEER], ['engels', ENGELS_PO]]) {
   for (const g of lijn) {
@@ -50,7 +50,7 @@ for (const [vak, lijn] of [['rekenen', REKENEN], ['taal', TAAL], ['aardrijkskund
 /* golf 3: het voortgezet en vervolgonderwijs, per FASE uit de niveauladder
    (vmbo t/m wo). Zelfde bibliotheek, dus toetsen en huiswerk kunnen er net
    zo uit putten als bij groep 1 t/m 8. */
-const PER_FASE = {};
+const PER_FASE = { __proto__: null };
 for (const blok of VO_WISKUNDE.concat(VO_NATUURWET, VO_TALEN, VO_MENS, VO_ECONOMIE, VERVOLG, VERVOLG_HOGER, VERVOLG_VAARDIG)) {
   for (const fase of blok.fasen) {
     PER_FASE[fase] = PER_FASE[fase] || [];

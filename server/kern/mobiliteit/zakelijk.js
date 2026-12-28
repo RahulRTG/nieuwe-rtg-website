@@ -115,12 +115,12 @@ module.exports = (ctx) => {
     });
 
     const gereden = ritten.filter(o => !['geannuleerd'].includes(o.status));
-    const perKostenplaats = {};
+    const perKostenplaats = { __proto__: null };
     for (const o of gereden) {
       const k = o.kostenplaats || 'zonder kostenplaats';
       (perKostenplaats[k] = perKostenplaats[k] || []).push(o);
     }
-    const perMedewerker = {};
+    const perMedewerker = { __proto__: null };
     for (const o of gereden) {
       const m = o.medewerkerNaam || o.reizigerCodenaam || 'onbekend';
       (perMedewerker[m] = perMedewerker[m] || []).push(o);

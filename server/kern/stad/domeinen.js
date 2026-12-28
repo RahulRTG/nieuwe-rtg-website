@@ -20,7 +20,7 @@ module.exports = (ctx) => {
     { id: 'afval',   label: 'Afval',     sens: 'afval',   eenheid: '% vol',  regimes: ['op-afroep', 'dagelijks', 'intensief'], som: 'max', drempels: [60, 85] },
     { id: 'parkeer', label: 'Parkeren',  sens: 'parkeer', eenheid: 'vrij',   regimes: ['open', 'doseren'],                   som: 'som', drempels: [150, 400] }
   ];
-  const perId = Object.fromEntries(DOMEINEN.map(x => [x.id, x]));
+  const perId = { __proto__: null, ...Object.fromEntries(DOMEINEN.map(x => [x.id, x])) };
 
   // de verse metingen van een sensor-soort (hooguit een half uur oud)
   function vers(sens) {

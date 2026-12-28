@@ -64,7 +64,7 @@ const VELDEN = {
 
 /* Wat elke soort handeling nodig heeft. Bewust klein gehouden: liever een korte,
    eerlijke lijst dan een formulier dat alles vast vraagt. */
-const NODIG = {
+const NODIG = { __proto__: null,
   bestelling: ['telefoon'],            // eten/drinken bij een zaak
   reservering: ['telefoon'],           // een tafel of een dienst op naam
   bezorging: ['telefoon', 'adres'],    // er komt iemand langs

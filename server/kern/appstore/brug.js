@@ -26,6 +26,7 @@
 'use strict';
 
 const fout = require('../platformfout');
+const { eigenVeld, kanSleutel } = require('../util');
 
 const GRENS = {
   opslagSleutels: 32,
@@ -67,8 +68,9 @@ function maakBrug(kern, { perVerzoek = false } = {}) {
   const bak = (pot, a, b) => {
     const p = S()[pot];
     if (!p[String(a)] || typeof p[String(a)] !== 'object') p[String(a)] = {};
-    const r = p[String(a)];
-    if (!r[String(b)]) r[String(b)] = pot === 'bakjes' ? [] : {};
+    const r = p[String(a)], leeg = pot === 'bakjes' ? [] : {};
+    if (!kanSleutel(b)) return leeg;   // zo heet geen app
+    if (!eigenVeld(r, b)) r[String(b)] = leeg;
     return r[String(b)];
   };
 

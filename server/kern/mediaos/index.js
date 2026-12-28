@@ -37,7 +37,7 @@ const { maakHub } = require('./hub');
 const { maakWekken } = require('./wekken');
 const { legeStand } = require('./leeg');
 
-const MODI = {
+const MODI = { __proto__: null,
   muziek: { naam: 'Muziek', vormen: ['track'] },
   kijk: { naam: 'Kijk', vormen: ['video', 'live'] },
   flow: { naam: 'Flow', vormen: ['clip'] },

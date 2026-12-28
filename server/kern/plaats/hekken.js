@@ -42,7 +42,7 @@
    bericht dat komt als je al binnen staat heeft niemand iets aan. Het zijn
    beginwaarden en geen natuurkunde -- ze staan hier op één plek zodat ze te
    verstellen zijn zonder ze te moeten zoeken. */
-const DOEL = {
+const DOEL = { __proto__: null,
   /* Aanwezigheid op het werk: prikklok, patrouille, dienstrooster. GEEN lagen,
      en dat is de kern van fase 2b: hier stond `['leverancier']`, waardoor het
      toestel van élk lid élke zaak van het eiland als hek kreeg. Onschuldig

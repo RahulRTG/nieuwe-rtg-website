@@ -39,6 +39,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { eigenVeld } = require('../util');
 
 const GELDIG_MS = 15 * 60 * 1000;   // een kwartier: lang genoeg om te lezen, kort genoeg om te vergeten
 const MAX_OPEN = 20;                // per lid; een aanroeper die er meer klaarzet, ruimt de oudste op
@@ -93,7 +94,7 @@ function maakContext({ S, save, nu }) {
      een app zijn eigen overdracht kan ophalen. */
   function geef(key, id, sleutel) {
     const rij = schoon(key);
-    const o = rij[String(id || '')];
+    const o = eigenVeld(rij, id);
     if (!o) return { status: 404, error: 'Er staat niets klaar om door te geven. Misschien is het verlopen of al doorgegeven; het geldt een kwartier en een keer.' };
     if (sleutel && o.sleutel && String(sleutel) !== o.sleutel) {
       return { status: 403, error: 'Deze waarden waren klaargezet voor een andere app.' };

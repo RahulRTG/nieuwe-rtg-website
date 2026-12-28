@@ -4,6 +4,7 @@
 'use strict';
 
 const { isAiVrij, werkkaart } = require('../../../lib/ai-vrij');
+const { eigenVeld } = require('../../util');
 module.exports = (ctx) => {
   const { save, sociaalRate, anthropic, leeftijdInstr, rid, nu, schoon, L } = ctx;
 
@@ -21,18 +22,18 @@ module.exports = (ctx) => {
     return { status: 200, ok: true, id: l.id, aantal: p.length };
   }
   function lijstHaal(mij, id) {
-    const l = L().lijsten[id];
+    const l = eigenVeld(L().lijsten, id);
     if (!l || l.van !== mij) return { status: 404, error: 'Deze lijst is er niet (meer).' };
     return { status: 200, lijst: { id: l.id, naam: l.naam, paren: l.paren, beste: l.beste || null } };
   }
   function lijstWeg(mij, id) {
-    const l = L().lijsten[id];
+    const l = eigenVeld(L().lijsten, id);
     if (!l || l.van !== mij) return { status: 404, error: 'Deze lijst is er niet (meer).' };
     delete L().lijsten[id]; save();
     return { status: 200, ok: true };
   }
   function overhoorKlaar(mij, id, goed, totaal) {
-    const l = L().lijsten[id];
+    const l = eigenVeld(L().lijsten, id);
     if (!l || l.van !== mij) return { status: 404, error: 'Deze lijst is er niet (meer).' };
     const g = Math.max(0, Math.min(1000, Math.floor(Number(goed) || 0)));
     const t = Math.max(1, Math.min(1000, Math.floor(Number(totaal) || 0)));

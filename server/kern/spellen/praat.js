@@ -32,6 +32,7 @@
    ONDER DE 18+-GRENS MAG DIT GEWOON. Praten is geen prestatie die buiten het
    potje blijft staan: er wordt niets van opgeteld en niets van vergeleken. De
    grens die hier telt is de kring, niet de leeftijd. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { comm, S, SOORTEN, codenaamVan, sociaalRate } = ctx;
 
@@ -48,7 +49,7 @@ module.exports = (ctx) => {
        je moet melden als "probeer het opnieuw": er is niets om opnieuw te
        proberen zolang die laag niet meedraait. */
     if (!comm()) return { fout: { status: 404, error: 'Praten in het potje bestaat hier niet.' } };
-    const p = S().potjes[String(id || '')];
+    const p = eigenVeld(S().potjes, id);
     if (!p || !Array.isArray(p.spelers) || !p.spelers.includes(mij))
       return { fout: { status: 404, error: 'Dit potje bestaat niet (meer).' } };
     const spelers = p.spelers.filter(Boolean);

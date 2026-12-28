@@ -23,6 +23,7 @@
    beschreef als het verschil tussen een salarisberekenaar en een payroll die je
    durft te vertrouwen. Verklaren kan altijd -- met een reden, die blijft staan. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const ERNST = ['hoog', 'midden', 'laag'];
 const STATUS = ['open', 'verklaard', 'afgehandeld'];
@@ -38,6 +39,7 @@ const euro = (c) => (c / 100).toFixed(2);
 function maakControles({ opslag, save, nu }) {
   const tijd = nu || (() => new Date().toISOString());
   const bak = () => opslag.bak('payrollBevindingen');
+  const van = (runId) => eigenVeld(bak(), runId) || [];
 
   function bevinding(soort, ernst, eigenaar, uitleg, extra) {
     return Object.assign({ soort, ernst, eigenaar, uitleg, status: 'open', at: tijd() }, extra || {});
@@ -152,8 +154,7 @@ function maakControles({ opslag, save, nu }) {
     if (String(verklaring || '').trim().length < 10)
       return { status: 400, error: 'Noteer waarom deze bevinding in orde is.' };
     if (!door) return { status: 400, error: 'Noteer wie dit verklaart.' };
-    const rij = bak()[runId] || [];
-    const b = rij.find(x => x.soort === soort && (staffId == null || x.staffId === staffId));
+    const b = van(runId).find(x => x.soort === soort && (staffId == null || x.staffId === staffId));
     if (!b) return { status: 404, error: 'Deze bevinding kennen we niet.' };
     b.status = 'verklaard'; b.verklaring = String(verklaring).trim().slice(0, 400);
     b.door = door; b.verklaardOp = tijd();
@@ -164,14 +165,11 @@ function maakControles({ opslag, save, nu }) {
   /* Mag deze run definitief worden? Een openstaande hoge bevinding houdt hem
      tegen. Dat is de rem; verklaren kan altijd, negeren niet. */
   function magDefinitief(runId) {
-    const rij = bak()[runId] || [];
-    const blok = rij.filter(b => b.ernst === 'hoog' && b.status === 'open');
+    const blok = van(runId).filter(b => b.ernst === 'hoog' && b.status === 'open');
     if (!blok.length) return { ok: true };
     return { status: 409, error: 'Er staan ' + blok.length + ' bevinding(en) met ernst hoog open. Handel ze af of verklaar ze.',
       bevindingen: blok };
   }
-
-  const van = (runId) => bak()[runId] || [];
 
   return { loop, verklaar, magDefinitief, van, ERNST, STATUS, AFWIJKING };
 }

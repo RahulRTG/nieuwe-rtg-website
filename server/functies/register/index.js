@@ -43,7 +43,7 @@ const FUNCTIES = [].concat(
   require('./cat-domeinen5'),
   require('./cat-festival'));
 
-const OP_ID = Object.fromEntries(FUNCTIES.map(f => [f.id, f]));
+const OP_ID = { __proto__: null, ...Object.fromEntries(FUNCTIES.map(f => [f.id, f])) };
 /* FAIL-FAST OP EEN ONBEKENDE CATEGORIE. Het bord groepeert per categorie en
    laat alles vallen wat in geen enkele groep past. Dat is precies een keer
    gebeurd: 91 functies in de kast, 56 op het bord, geen enkele melding. Een

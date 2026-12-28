@@ -2,6 +2,7 @@
    notities) en de AI die een projectplan voorstelt. nodigUit komt via de
    context binnen nadat kern/leren.js het overhoordeel heeft gemount. */
 const { isAiVrij } = require('../../lib/ai-vrij');
+const { eigenVeld } = require('../util');
 const { vasteTaken, takenVoorSjabloon, handmatigeProjectkaart } = require('./projecten-plan');
 
 module.exports = (ctx) => {
@@ -25,7 +26,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true, id: p.id };
   }
   async function projectUitnodig(mij, { id, vrienden, codenamen }) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     if (p.leden.length + p.uitgenodigd.length >= 6) return { status: 400, error: 'Een project heeft hooguit zes deelnemers.' };
     const wie = await nodigUit(mij, vrienden, codenamen, 6 - p.leden.length - p.uitgenodigd.length, 'project-uitnodiging');
@@ -36,7 +37,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
   function projectAntwoord(mij, id, akkoord) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || !p.uitgenodigd.includes(mij)) return { status: 404, error: 'Deze uitnodiging is er niet meer.' };
     p.uitgenodigd = p.uitgenodigd.filter(h => h !== mij);
     if (akkoord === true) p.leden.push(mij);
@@ -45,20 +46,20 @@ module.exports = (ctx) => {
     return { status: 200, ok: true, lid: akkoord === true };
   }
   function projectStaat(mij, id) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     return { status: 200, project: { id: p.id, titel: p.titel, wat: p.wat, ikMaakte: p.door === mij,
       leden: p.leden.map(codenaamVan), wachtOp: p.uitgenodigd.length,
       taken: p.taken, notities: p.notities.slice(-60), mijnCodenaam: codenaamVan(mij) } };
   }
   function projectWeg(mij, id) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || p.door !== mij) return { status: 404, error: 'Alleen wie het project startte kan het opruimen.' };
     delete L().projecten[String(id)]; save();
     return { status: 200, ok: true };
   }
   function taakMaak(mij, { id, tekst }) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     tekst = schoon(tekst, 140);
     if (!tekst) return { status: 400, error: 'Wat moet er gebeuren?' };
@@ -67,7 +68,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
   function taakZet(mij, { id, taakId, af, claim }) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     const t = p.taken.find(x => x.id === String(taakId || ''));
     if (!t) return { status: 404, error: 'Deze taak is er niet meer.' };
@@ -79,7 +80,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
   function notitie(mij, { id, tekst }) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     tekst = schoon(tekst, 500);
     if (!tekst) return { status: 400, error: 'Schrijf eerst iets op.' };
@@ -90,7 +91,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
   async function projectAi(mij, { id, groep, sjabloon }) {
-    const p = L().projecten[String(id || '')];
+    const p = eigenVeld(L().projecten, id);
     if (!p || !p.leden.includes(mij)) return { status: 404, error: 'Dit project bestaat niet (meer).' };
     if (!sociaalRate(mij, 'leren-ai', 30, 3600000)) return { status: 429, error: 'Rustig aan; probeer het over een uurtje weer.' };
     const afgebakend = sjabloon !== undefined;

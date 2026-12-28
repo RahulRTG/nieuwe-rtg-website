@@ -37,6 +37,7 @@
 'use strict';
 
 const { toegerekend, plafond } = require('./soorten');
+const { eigenVeld } = require('../util');
 
 /* Hele centen verdelen zonder dat er een cent zoekraakt: ieder krijgt zijn deel
    naar beneden afgerond, en de overgebleven centen gaan één voor één naar de
@@ -149,7 +150,7 @@ module.exports = (ctx) => {
   /* Alleen de regels van één drager. Heet niet voorDrager: er staan er in deze
      map drie die zo zouden heten en ze beantwoorden drie verschillende vragen. */
   function verdeeldVoor(periode, drager) {
-    return verdeling(periode).perDrager[String(drager || '')] || [];
+    return eigenVeld(verdeling(periode).perDrager, drager) || [];
   }
 
   return { verdeling, verdeeldVoor, verdeelCenten, perWereld };

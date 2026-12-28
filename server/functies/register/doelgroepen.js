@@ -44,7 +44,7 @@ const DOELGROEPEN = [
   { id: 'intern',      naam: 'RTG intern',   emoji: 'cercle', kleur: '#8A8680', uitleg: 'De RTG-backoffice en integraties (intern).',         synoniemen: ['intern', 'backoffice', 'kantoor', 'rtg zelf'] }
 ];
 const DOELGROEP_IDS = DOELGROEPEN.map(d => d.id);
-const DOELGROEP_OP_ID = Object.fromEntries(DOELGROEPEN.map(d => [d.id, d]));
+const DOELGROEP_OP_ID = { __proto__: null, ...Object.fromEntries(DOELGROEPEN.map(d => [d.id, d])) };
 
 // Handige groepen doelgroepen om herhaling te vermijden.
 const LEDEN = ['rtg', 'lifestyle', 'business'];

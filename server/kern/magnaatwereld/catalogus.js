@@ -64,7 +64,7 @@ module.exports = ({ alleFuncties }) => {
   }
 
   const catalogus = alleFuncties.map(capability);
-  const opId = Object.fromEntries(catalogus.map(c => [c.id, c]));
+  const opId = { __proto__: null, ...Object.fromEntries(catalogus.map(c => [c.id, c])) };
 
   return { catalogus, opId };
 };

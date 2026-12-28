@@ -14,6 +14,7 @@
 const BEWAAR_MS = 30 * 86400000;
 const MAX_UITGIFTES = 50;
 
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { S, save, bewerkCollectie, crypto, nu, SPEL, SOORTEN, ZICHT, codenaamVan } = ctx;
   const toegang = require('../spelprojectie-toegang')({ crypto, nu });
@@ -83,7 +84,7 @@ module.exports = (ctx) => {
     const idemWaarde = geldigIdem(idem);
     if (!idemWaarde) return { status: 400, error: 'Een veilige herhaalsleutel is verplicht.' };
     return transactie((staat, rijen) => {
-      const potje = staat.potjes[String(id || '')];
+      const potje = eigenVeld(staat.potjes, id);
       if (!potje || !potje.spelers.includes(mij))
         return { status: 404, error: 'Dit potje bestaat niet (meer).' };
       if (potje.status === 'klaar') return { status: 409, error: 'Dit potje is klaar.' };
@@ -169,7 +170,7 @@ module.exports = (ctx) => {
   /* Iedere speler kan alle actuele credentials van zijn potje intrekken. */
   function projectieSluit(mij, id) {
     return transactie((staat, rijen) => {
-      const potje = staat.potjes[String(id || '')];
+      const potje = eigenVeld(staat.potjes, id);
       if (!potje || !potje.spelers.includes(mij))
         return { status: 404, error: 'Dit potje bestaat niet (meer).' };
       let aantal = 0;

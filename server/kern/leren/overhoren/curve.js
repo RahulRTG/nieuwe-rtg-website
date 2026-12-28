@@ -11,6 +11,7 @@
    in bakje 1, vandaag). */
 const tijdzone = require('../../tijdzone');
 const klok = require('../../../lib/klok');
+const { eigenVeld } = require('../../util');
 module.exports = (ctx) => {
   const { save, L, schud } = ctx;
   // rustdagen per bakje (index = bakje): 1 dagelijks .. 5 elke twee weken
@@ -43,7 +44,7 @@ module.exports = (ctx) => {
   }
 
   function herhaalAntwoord(mij, { lijstId, idx, goed }) {
-    const l = L().lijsten[String(lijstId || '')];
+    const l = eigenVeld(L().lijsten, lijstId);
     if (!l || l.van !== mij) return { status: 404, error: 'Deze lijst is er niet (meer).' };
     const c = bakken(l)[Math.floor(Number(idx))];
     if (!c) return { status: 404, error: 'Die vraag hoort niet bij deze lijst.' };

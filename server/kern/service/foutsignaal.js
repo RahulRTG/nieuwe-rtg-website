@@ -35,6 +35,7 @@
 
 const crypto = require('crypto');
 const klok = require('../../lib/klok');
+const { eigenVeld } = require('../util');
 
 const MAX_SIGNALEN = 2000;
 
@@ -111,7 +112,7 @@ module.exports = function maakFoutsignalen({ db, save }) {
      bestaat: zodra iemand vanaf een kapot scherm om hulp vraagt, hoort een
      medewerker meteen te zien dat dit geen individueel probleem is. */
   function koppel(signaalId, zaakId) {
-    const s = S()[String(signaalId || '')];
+    const s = eigenVeld(S(), signaalId);
     if (!s) return { status: 404, error: 'Dit foutsignaal kennen wij niet.' };
     const z = String(zaakId || '').toUpperCase();
     if (!z) return { status: 400, error: 'Welke zaak?' };

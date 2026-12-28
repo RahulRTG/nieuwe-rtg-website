@@ -22,6 +22,7 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
   const nu = () => new Date().toISOString();
   const aanwezigheid = new Map();     // clipId -> ts van de laatste hartslag
 
+  const { eigenVeld } = require('./util');
   const eigen = require('./eigencollectie')({ db, domein: 'kern/clips',
     bezit: { clips: 'lijst', clipsVolg: 'kaart', clipsReacties: 'kaart', clipsMeldingen: 'lijst' } });
   function lijsten() {
@@ -138,7 +139,7 @@ function maakClips({ db, save, crypto, schoon, codenaamVan, sseToCustomer, sseTo
     save();
     return { status: 200, ok: true, reactie: r };
   }
-  const reacties = cid => { lijsten(); return { status: 200, reacties: (eigen.bak('clipsReacties')[String(cid || '')] || []).slice(-40) }; };
+  const reacties = cid => { lijsten(); return { status: 200, reacties: (eigenVeld(eigen.bak('clipsReacties'), cid) || []).slice(-40) }; };
   /* Melden en wat het kantoor ermee doet: ./clips-kantoor.js. */
   const kantoor = require('./clips-kantoor')({ save, schoon, codenaamVan, sseToOffice, eigen, lijsten, clipMet, id, nu, aanwezigheid });
 

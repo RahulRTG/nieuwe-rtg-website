@@ -125,7 +125,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     const uit = lijst.slice(0, 40);
     // trending: de meest gebruikte hashtags van de laatste 7 dagen (puur tellen)
     const grens = new Date(Date.now() - 7 * 86400000).toISOString();
-    const tel = {};
+    const tel = { __proto__: null };
     for (const x of p.posts) if (zichtbaar(x) && x.at > grens) for (const t of x.tags) tel[t] = (tel[t] || 0) + 1;
     const trending = Object.entries(tel).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([tag, n]) => ({ tag, n }));
     // het Moment van de week: het meest gewaardeerde bericht van de laatste 7

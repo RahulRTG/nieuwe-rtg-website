@@ -6,7 +6,7 @@ function shiftSamenvatting(s, datum) {
     const z = dagrapport(s, datum);
     const opDag = iso => String(iso || '').slice(0, 10) === z.datum;
     // toppers: de meest verkochte items over kassa en app samen
-    const per = {};
+    const per = { __proto__: null };
     const telItems = items => { for (const it of items || []) per[it.name] = (per[it.name] || 0) + (it.qty || 1); };
     for (const o of ordersVoor(s.code)) if (o.paid && opDag(o.paidAt || o.at)) telItems(o.items);
     for (const v of posVerkopenVan(s.code)) if (opDag(v.at)) telItems(v.items);
@@ -30,7 +30,7 @@ function shiftSamenvatting(s, datum) {
       derving += Math.abs(l.delta || 0) * ((art && art.kostprijs) || 0);
     }
     // wie stond er op de kassa
-    const team = {};
+    const team = { __proto__: null };
     for (const v of posVerkopenVan(s.code)) if (opDag(v.at) && v.actor) team[v.actor] = rondEuro((team[v.actor] || 0) + (v.total || 0));
     // de hotelkant: bezetting, aankomsten en vertrekken van vandaag, en de
     // gemiddelde kamerprijs van wie er nu slaapt (ADR)

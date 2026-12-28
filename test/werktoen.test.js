@@ -19,12 +19,14 @@
 
    VERLOOP (bedrijf/toen.js) -- hoe is het daar gekomen.
    7. DE GEBEURTENISSEN ZELF, met wie en waarom. De route gaf altijd een lege lijst.
+      Van een contract staat elke stap erin, van het concept tot de opzegging.
    8. WAT DE GEWONE WEG AFSCHERMT, SCHERMT DEZE OOK AF: per soort, per rij en per
       gebeurtenis.
-   9. EEN LEZING BEWAART ALLEEN WAT ZIJ OPSCHREEF, en elke gevonden wijziging heeft een eigen id.
+   9. KIJKEN SCHRIJFT NIETS OP: wie leest, zit niemand in de weg die doorwerkt.
   10. DE REDEN IS ZO GESLOTEN ALS DE MEEST GESLOTEN REGEL VAN DEZELFDE HANDELING, ook in het
       dossier.
-  11. WAT ER NIET STAAT, WORDT GEZEGD: afgeschermd of ingekort.
+  11. WAT ER NIET STAAT, WORDT GEZEGD: afgeschermd, een soort die u niet ziet, of ingekort.
+  12. WIE HET DEED STAAT ER MET ZIJN NAAM, en een nieuwe uitvoerder geeft een regel.
 
    Draai los: node --test test/werktoen.test.js */
 const test = require('node:test');
@@ -171,7 +173,38 @@ test('7. het verloop toont de gebeurtenissen zelf, met wie en waarom', async () 
   assert.deepEqual([...new Set(joris.map(r => r.objectType))], ['contract'], 'en van tickets hoort hij niets');
 });
 
-/* De volgende twee draaien de route zelf op een werkruimte die hier wordt neergezet: zo staat er
+test('7b. van een contract staat elke stap erin, met wie en waarom', async () => {
+  const basis = { titel: 'Catering', soort: 'leverancier' };
+  const { id } = (await api('/contract/zet', Object.assign({ wederpartij: 'Glans BV', eindigt: '2027-06-01', waarde: 777 }, basis, DIR))).body.contract;
+  await api('/contract/zet', Object.assign({ contractId: id, wederpartij: 'Schim BV', eindigt: '2029-06-01', waarde: 77700 }, basis, JU));
+  const { voorwaardenVersie } = (await api('/contracten', JU)).body.contracten.find(c => c.id === id);
+  for (const partij of ['wij', 'wederpartij'])
+    assert.equal((await api('/contract/teken', Object.assign({ contractId: id, voorwaardenVersie, partij, naam: 'R. Rahul' }, JU))).status, 200);
+  await api('/contract/opzeggen', Object.assign({ contractId: id, reden: 'te duur' }, DIR));
+
+  const { regels } = (await api('/verloop', Object.assign({ type: 'contract', id }, JU))).body;
+  assert.ok(regels.every(r => r.occurredAt && !r.ongemeten), 'geen stap ging buitenom');
+  assert.deepEqual(regels.reverse().map(r => [r.eventType, Object.values(r.van || {})[0], Object.values(r.naar).pop(), r.actor, r.reden]), [
+    ['contract.aangemaakt', undefined, 77700, 'beheer', null],
+    ['contract.wederpartij', 'Glans BV', 'Schim BV', 'Joris', null],
+    ['contract.eindigt', '2027-06-01', '2029-06-01', 'Joris', null],
+    ['contract.waardeCenten', '77700', '7770000', 'Joris', null],
+    ['contract.status', 'concept', 'actief', 'Joris', 'beide handtekeningen en alle goedkeuringen zijn rond'],
+    ['contract.status', 'actief', 'opgezegd', 'beheer', 'te duur']]);
+  const toen = (await api('/toen/object', Object.assign({ type: 'contract', id, datum: vandaag }, JU))).body;
+  assert.deepEqual([toen.zeker, toen.toestand.status, toen.toestand.wederpartij], [true, 'opgezegd', 'Schim BV']);
+
+  const besluit = (await api('/besluit/maak', Object.assign({ titel: 'Nieuwe keuken', onderbouwing: 'De oude lekt.' }, JU))).body.besluit;
+  const b = (await api('/toen/object', Object.assign({ type: 'besluit', id: besluit.id, datum: vandaag }, JU))).body;
+  assert.deepEqual([b.zeker, b.toestand.status], [true, 'advies'], 'ook van een besluit is het ontstaan bekend');
+
+  const issue = (await api('/issue/maak', Object.assign({ titel: 'Knop doet niets' }, DIR))).body.issue;
+  await api('/issue/stand', Object.assign({ issueId: issue.id, status: 'vervalt', reden: 'dubbel gemeld' }, DIR));
+  const [vervallen] = (await api('/verloop', Object.assign({ type: 'issue', id: issue.id }, DIR))).body.regels;
+  assert.deepEqual([vervallen.naar.status, vervallen.reden], ['vervalt', 'dubbel gemeld'], 'een verplichte reden staat er ook');
+});
+
+/* De volgende draaien de route zelf op een werkruimte die hier wordt neergezet: zo staat er
    per gebeurtenis precies een reden waarom iemand hem niet mag zien. */
 const { SOORTEN } = require('../server/kern/werkcommand/soorten');
 function route(w, wie, pad = '/api/bedrijf/verloop', body = {}) {
@@ -184,7 +217,7 @@ function route(w, wie, pad = '/api/bedrijf/verloop', body = {}) {
   return Object.assign({}, antwoord, { bewaard });
 }
 const rij = (id, extra) => ({ [id]: Object.assign({ id, naam: id, titel: id, at: '2027-01-01T09:00:00.000Z' }, extra) });
-const ALLES = [...new Set(SOORTEN.map(s => s.recht))].concat('geld');
+const ALLES = [...new Set(SOORTEN.map(s => s.recht))].concat('geld', 'werkruimte');
 
 test('8. wat de gewone weg afschermt, schermt het verloop ook af', () => {
   const event = (eventType, objectId, extra) => Object.assign({ id: eventType, objectType: eventType.split('.')[0], objectId, eventType,
@@ -215,23 +248,23 @@ test('8. wat de gewone weg afschermt, schermt het verloop ook af', () => {
   assert.equal(w.gebeurtenissen[2].naar.budgetCenten, 5000, 'het log zelf blijft heel');
 });
 
-test('9. een lezing bewaart alleen wat zij opschreef', () => {
-  const w = { code: 'PROEF', projecten: rij('P1', { status: 'loopt' }) }, wie = { l: {}, rechten: ALLES };
-  assert.equal(route(w, wie).bewaard, 1, 'de eerste keer legt het vangnet de beginstand vast');
-  assert.equal(route(w, wie).bewaard, 0, 'daarna valt er niets op te schrijven');
-  w.projecten.P1.status = 'gestopt';
-  const na = route(w, wie);
-  assert.equal(na.bewaard, 1, 'een wijziging buiten de laag om wordt vastgelegd');
-  assert.equal(na.regels[0].ongemeten, true);
-  assert.equal(route({ code: 'LEEG' }, wie).bewaard, 0, 'in een lege werkruimte is er niets te bewaren');
+test('9. kijken schrijft niets op', () => {
+  const w = { code: 'PROEF', projecten: rij('P1', { status: 'loopt' }), gebeurtenisStand: { 'project P1 status': 'loopt' } };
+  const wie = { l: {}, rechten: ALLES };
+  const leest = (pad, body) => { const voor = JSON.stringify(w), uit = route(w, wie, pad, body);
+    assert.equal(uit.bewaard, 0); assert.equal(JSON.stringify(w), voor, 'geen veld erbij, ook geen lege lijst'); return uit; };
+  const toen = { type: 'project', id: 'P1', datum: '2027-03-01' };
+  assert.deepEqual(leest().regels, []);
+  assert.match(leest('/api/bedrijf/toen/object', toen).let, /niet vanaf zijn ontstaan/);
 
-  /* De opslag voegt gelijktijdige lijsten samen op id: dezelfde vondst van twee lezers is dan een
-     regel, en drie wijzigingen achter elkaar blijven er drie. */
-  const tweede = structuredClone(w); tweede.projecten.P1.status = w.projecten.P1.status = 'hervat';
-  assert.equal(route(w, wie).regels[0].id, route(tweede, wie).regels[0].id, 'twee lezers van dezelfde wijziging');
-  w.projecten.P1.status = 'gestopt'; const alle = route(w, wie).regels;
-  assert.deepEqual(alle.map(r => r.naar.status), ['gestopt', 'hervat', 'gestopt']);
-  assert.equal(new Set(alle.map(r => r.id)).size, 3);
+  w.projecten.P1.status = 'gestopt';
+  const [regel, ...rest] = leest().regels;
+  assert.deepEqual(rest, []);
+  assert.deepEqual([regel.van, regel.naar, regel.ongemeten, regel.occurredAt], [{ status: 'loopt' }, { status: 'gestopt' }, true, null],
+    'een wijziging buiten de laag om staat er wel');
+  assert.deepEqual(leest().regels, [regel], 'voor elke lezer dezelfde regel');
+  assert.deepEqual([leest('/api/bedrijf/toen/object', toen).zeker, leest('/api/bedrijf/toen/object', toen).onzeker], [false, 1]);
+  assert.deepEqual(leest('/api/bedrijf/verloop', { type: 'taak' }).regels, []);
 });
 
 test('10. de reden is zo gesloten als de meest gesloten regel van dezelfde handeling', () => {
@@ -241,19 +274,21 @@ test('10. de reden is zo gesloten als de meest gesloten regel van dezelfde hande
     { id: 'j1', wat: 'praktijk-budget', waarover: 'P1', wie: 'Lisa', reden: 'de marge op deze klant', at: '2027-02-01T09:00:00.000Z' },
     { id: 'j2', wat: 'project-gewijzigd', waarover: 'P1', wie: 'Lisa', reden: 'status', at: '2027-02-01T09:00:00.000Z' }], gebeurtenissen: [
     event('a', 'project.status', 'de aannemer is failliet'), event('b', 'project.budgetCenten', 'de aannemer is failliet'),
-    event('c', 'project.eigenaar', 'Eef is langdurig ziek'), event('d', 'project.eigenaarId', 'Eef is langdurig ziek'),
+    event('c', 'project.eigenaar', 'Eef is langdurig ziek'), event('d', 'project.werkvorm', 'Eef is langdurig ziek'),
     event('e', 'project.status', 'de vergunning is binnen'), event('f', 'project.status', null),
-    event('g', 'kennis.version', 'Personeel: drie mensen vertrekken', { bron: 'workos/loop' })] };
+    event('g', 'kennis.version', 'Personeel: drie mensen vertrekken', { bron: 'workos/loop' }),
+    event('h', 'lid.rollen', 'neemt over van wie geschorst is')], leden: rij('L1') };
   const leest = (rechten, extern) => Object.fromEntries(route(w, { l: { extern }, rechten }).regels
     .map(r => [r.id, r.redenAfgeschermd ? 'afgeschermd' : r.reden]));
   const open = { a: 'de aannemer is failliet', b: 'de aannemer is failliet', c: 'Eef is langdurig ziek', d: 'Eef is langdurig ziek',
-    e: 'de vergunning is binnen', f: null, g: 'Personeel: drie mensen vertrekken' };
+    e: 'de vergunning is binnen', f: null, g: 'Personeel: drie mensen vertrekken', h: 'neemt over van wie geschorst is' };
   const zonder = (...weg) => ALLES.filter(r => !weg.includes(r));
   assert.deepEqual(leest(ALLES), open);
   assert.deepEqual(leest(zonder('geld')), (({ b, ...rest }) => ({ ...rest, a: 'afgeschermd' }))(open), 'budget en status in een keer');
-  assert.deepEqual(leest(zonder('mens')), { ...open, c: 'afgeschermd', d: 'afgeschermd' }, 'waarom het werk van iemand anders werd');
+  assert.deepEqual(leest(zonder('mens')), (({ h, ...rest }) => ({ ...rest, c: 'afgeschermd', d: 'afgeschermd' }))(open), 'waarom het werk van iemand anders werd');
   assert.deepEqual(leest(ALLES, true), { ...open, c: 'afgeschermd', d: 'afgeschermd' }, 'een externe leest dat ook niet');
   assert.deepEqual(leest(zonder('besluit')), { ...open, g: 'afgeschermd' }, 'de titel van een besluit');
+  assert.deepEqual(leest(zonder('werkruimte')), { ...open, h: 'afgeschermd' }, 'waarom iemand een rol kreeg');
   assert.equal(w.gebeurtenissen[0].reden, 'de aannemer is failliet', 'het log zelf blijft heel');
 
   const dossier = (rechten, extern) => route(w, { l: { extern }, rechten }, '/api/bedrijf/dossier', { type: 'project', id: 'P1' })
@@ -264,7 +299,23 @@ test('10. de reden is zo gesloten als de meest gesloten regel van dezelfde hande
   assert.deepEqual(dossier(ALLES, true), [['praktijk-budget', null], gewoon]);
 });
 
-test('11. wat er niet staat, wordt gezegd: afgeschermd of ingekort', () => {
+test('10b. de werkinstructie bij een overdracht volgt het kennisartikel erachter', () => {
+  const zin = 'boek het verlies op 4900', act = { bron: 'werk/overdracht', reden: zin, actor: 'L2', occurredAt: '2027-02-01T09:00:00.000Z', objectType: 'taak', objectId: 'T1' };
+  const w = { code: 'PROEF', leden: rij('L2'), kennis: { ...rij('K1', { recht: 'geld' }), ...rij('K2') },
+    taken: rij('T1', { overdracht: { id: 'O2', artikelId: 'K2' }, overdrachtHistorie: [{ id: 'h1', overdrachtId: 'O1', artikelId: 'K1' }] }), gebeurtenissen: [
+      { id: 'a', eventType: 'taak.wie', naar: { wie: 'Vera' }, ...act },
+      { id: 'b', eventType: 'taak.overdracht-aannemen', naar: { overdrachtId: 'O1' }, ...act },
+      { id: 'c', eventType: 'taak.overdracht-voorstellen', naar: { overdrachtId: 'O2' }, ...act, reden: 'bel eerst de klant' },
+      { id: 'd', eventType: 'taak.wie', naar: { wie: 'Eef' }, ...act, reden: 'gekoppeld op naam' }] };
+  const leest = rechten => Object.fromEntries(route(w, { l: { id: 'L9' }, rechten }).regels.map(r => [r.id, r.redenAfgeschermd ? 'afgeschermd' : r.reden]));
+  assert.deepEqual(leest(ALLES), { a: zin, b: zin, c: 'bel eerst de klant', d: 'gekoppeld op naam' });
+  const zonderGeld = leest(ALLES.filter(r => r !== 'geld'));
+  assert.deepEqual(zonderGeld, { a: 'afgeschermd', b: 'afgeschermd', c: 'bel eerst de klant', d: 'gekoppeld op naam' });
+  w.taken.T1.overdrachtHistorie = [];
+  assert.equal(leest(ALLES).b, 'afgeschermd', 'is de overdracht niet te vinden, dan blijft de zin dicht');
+});
+
+test('11. wat er niet staat, wordt gezegd: afgeschermd, een soort die u niet ziet, of ingekort', () => {
   const w = { code: 'PROEF', projecten: rij('P1'), gebeurtenissen: Array.from({ length: 301 }, (_, i) => ({ id: 'g' + i, objectType: 'project',
     objectId: 'P1', eventType: 'project.status', reden: null, bron: 'werk/project', actor: 'Lisa', occurredAt: '2027-02-01T09:00:00.000Z' })) };
   const lang = route(w, { l: {}, rechten: ALLES });
@@ -278,4 +329,26 @@ test('11. wat er niet staat, wordt gezegd: afgeschermd of ingekort', () => {
   const extern = route(w, { l: { extern: true }, rechten: ALLES }).let;
   assert.match(extern, /afspraken met klanten; waarom werk van iemand anders werd\)/);
   assert.doesNotMatch(extern, /budgetten/, 'alleen wat deze lezer werkelijk mist');
+
+  /* Wie projecten niet ziet, leest anders in een lege lijst dat er niets is gebeurd. Een soort
+     die niet bestaat, krijgt dezelfde zin. */
+  const zonderProject = { l: {}, rechten: ALLES.filter(r => r !== 'project') };
+  const [project, onzin] = ['project', 'onzin'].map(type => route(w, zonderProject, '/api/bedrijf/verloop', { type }));
+  assert.deepEqual([project.regels, onzin.regels], [[], []]);
+  assert.match(project.let, /onderwerpen die u elders ook niet ziet\)\. Een lege lijst betekent voor u dus niet dat er niets gebeurde/);
+  assert.equal(project.let, onzin.let);
+  assert.match(route(w, zonderProject).let, /elders ook niet ziet/, 'ook zonder te vragen naar een soort');
+  assert.doesNotMatch(route(w, zonderProject, '/api/bedrijf/verloop', { type: 'contract' }).let, /uw rechten/, 'een soort die hij wel ziet');
+});
+
+test('12. wie het deed staat er met zijn naam, en een nieuwe eigenaar geeft een regel', () => {
+  const act = { objectType: 'project', objectId: 'P1', bron: 'werk/project', reden: 'met pensioen', actor: '3da1344a', occurredAt: '2027-02-01T09:00:00.000Z' };
+  const w = { code: 'PROEF', projecten: rij('P1'), leden: { '3da1344a': { id: '3da1344a', naam: 'Dirk Directeur' } }, gebeurtenissen: [
+    { id: 'a', eventType: 'project.eigenaar', van: { eigenaar: 'Dirk' }, naar: { eigenaar: 'Vera' }, ...act },
+    { id: 'b', eventType: 'project.eigenaarId', van: { eigenaarId: '1' }, naar: { eigenaarId: '2' }, ...act },
+    { id: 'c', eventType: 'project.eigenaarId', van: { eigenaarId: '2' }, naar: { eigenaarId: '3' }, ...act, actor: 'beheer' },
+    { id: 'd', eventType: 'project.status', ...act, actor: 'constructor' }, { id: 'e', eventType: 'project.status', ...act, actor: null }] };
+  assert.deepEqual(route(w, { l: {}, rechten: ALLES }).regels.reverse().map(r => [r.id, r.actor]),
+    [['a', 'Dirk Directeur'], ['c', 'beheer'], ['d', 'constructor'], ['e', null]]);
+  assert.equal(w.gebeurtenissen[0].actor, '3da1344a', 'het log zelf blijft heel');
 });

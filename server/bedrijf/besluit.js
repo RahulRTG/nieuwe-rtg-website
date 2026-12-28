@@ -25,7 +25,7 @@
    actor, bron en waar nodig een reden. Buitenom schrijven merkt het vangnet
    alsnog op, maar dan zonder tijdstip -- en op deze vier families geldt dat als
    een defect. Zie de kop van ./gebeurtenis-lezen.js. */
-const { werkVeld } = require('./gebeurtenis');
+const { werkVeld, werkOntstaan } = require('./gebeurtenis');
 const {decisionContext,DECISION_TYPES:SOORTEN,countVotes:telling}=require('./besluit-loop');
 
 module.exports = (sctx) => {
@@ -50,6 +50,7 @@ module.exports = (sctx) => {
     if(!loop.ok)return res.status(loop.status).json(loop.body);
     if(loop.context)b.loopContext=loop.context;
     B(g.w)[b.id] = b;
+    werkOntstaan(g.w, 'besluit', b, ['soort', 'status', 'eigenaar'], { actor: g.l.naam, bron: 'werk/besluit' });
     log(g.w, g.l, 'besluit-voorgesteld', b.id, titel);
     save();
     res.json({ ok: true, besluit: b, soorten: SOORTEN,

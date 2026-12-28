@@ -1,6 +1,6 @@
 'use strict';
 const V = require('./praktijk-vorm');
-const { werkFeit, werkBeginstand, werkVeld } = require('./gebeurtenis');
+const { werkFeit, werkOntstaan, werkVeld } = require('./gebeurtenis');
 module.exports = sctx => {
   const { rid, nu, dag, log, kern } = sctx;
   const { zetWie } = require('./wieis')(sctx);
@@ -35,9 +35,7 @@ module.exports = sctx => {
       herkomst: { werkruimte: w.code, projectId: p.id, aanbodId: a.id, aanbodVersie: a.versie },
       historie: [], at: nu(), praktijk: details };
     (w.projecten || (w.projecten = {}))[p.id] = p;
-    werkFeit(w, 'project', p.id, 'aangemaakt', { actor: actor.id || actor.naam, bron: 'werk/praktijk' },
-      { naam: p.naam, werkvorm: p.werkvorm, status: p.status, budgetCenten: 0 });
-    werkBeginstand(w, 'project', p, ['status', 'eigenaar', 'werkvorm', 'budgetCenten']);
+    werkOntstaan(w, 'project', p, ['status', 'eigenaar', 'werkvorm', 'budgetCenten'], { actor: actor.id || actor.naam, bron: 'werk/praktijk' });
     log(w, actor, 'praktijk-vraag', p.id);
     return { ok: true, projectId: p.id };
   }

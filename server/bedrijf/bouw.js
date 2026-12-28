@@ -97,10 +97,11 @@ module.exports = (sctx) => {
     const status = String(req.body.status || '');
     if (!['open', 'bezig', 'opgelost', 'vervalt'].includes(status))
       return res.status(400).json({ error: 'Kies open, bezig, opgelost of vervalt.' });
-    if (status === 'vervalt' && !schoon(req.body.reden, 200))
+    const reden = schoon(req.body.reden, 200);
+    if (status === 'vervalt' && !reden)
       return res.status(400).json({ error: 'Waarom vervalt dit issue? Zonder reden verdwijnt een gemeld probleem stilletjes.' });
-    werkVeld(g.w, 'issue', i, { status }, { actor: g.l.naam, bron: 'werk/bouw' });
-    i.reden = schoon(req.body.reden, 200) || i.reden || null;
+    werkVeld(g.w, 'issue', i, { status }, { actor: g.l.naam, reden, bron: 'werk/bouw' });
+    i.reden = reden || i.reden || null;
     if (status === 'opgelost') { i.opgelostAt = nu(); i.opgelostDoor = g.l.naam; }
     save();
     res.json({ ok: true, issue: i,

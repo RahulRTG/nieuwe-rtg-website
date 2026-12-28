@@ -21,7 +21,7 @@
    actor, bron en waar nodig een reden. Buitenom schrijven merkt het vangnet
    alsnog op, maar dan zonder tijdstip -- en op deze vier families geldt dat als
    een defect. Zie de kop van ./gebeurtenis-lezen.js. */
-const { werkVeld } = require('./gebeurtenis');
+const { werkVeld, werkOntstaan } = require('./gebeurtenis');
 
 const SOORTEN = ['klant', 'leverancier', 'arbeid', 'huur', 'licentie', 'verwerkers',
   'geheimhouding', 'verzekering', 'vergunning', 'overig'];
@@ -61,18 +61,22 @@ module.exports = (sctx) => {
     const datum = require('./praktijk-vorm').datum;
     if ((begint && !datum(begint)) || (eindigt && (!datum(eindigt) || (begint && eindigt < begint))))
       return res.status(400).json({ error: 'Gebruik geldige contractdata; de einddatum ligt niet vóór de begindatum.' });
-    c.titel = titel; c.wederpartij = wederpartij; c.soort = soort;
+    c.titel = titel;
+    /* Wie de wederpartij, het bedrag of de einddatum van een concept wijzigt, laat dat na:
+       per veld een gebeurtenis met zijn naam. Een nieuw contract ontstaat hieronder. */
+    const wie = { actor: g.l.naam, bron: 'werk/contract' };
+    const gevolgd = { wederpartij, soort, eindigt: schoon(req.body.eindigt, 10) || c.eindigt || null,
+      waardeCenten: req.body.waarde != null ? Math.round(Math.max(0, Number(req.body.waarde) || 0) * 100) : (c.waardeCenten || 0) };
+    if (bestaand) werkVeld(g.w, 'contract', c, gevolgd, wie); else Object.assign(c, gevolgd);
     if (medewerkerId || Object.hasOwn(c, 'medewerkerId') || Object.hasOwn(req.body, 'medewerkerId'))
       c.medewerkerId = medewerkerId;
     if (employmentId || Object.hasOwn(c, 'employmentId') || Object.hasOwn(req.body, 'employmentId'))
       c.employmentId = employmentId;
     c.klantId = schoon(req.body.klantId, 20) || c.klantId || null;
     c.begint = begint;
-    c.eindigt = schoon(req.body.eindigt, 10) || c.eindigt || null;
     c.opzegtermijnDagen = req.body.opzegtermijnDagen != null
       ? Math.max(0, Math.min(730, parseInt(req.body.opzegtermijnDagen, 10) || 0)) : (c.opzegtermijnDagen || 0);
     c.stilzwijgend = req.body.stilzwijgend === true;
-    c.waardeCenten = req.body.waarde != null ? Math.round(Math.max(0, Number(req.body.waarde) || 0) * 100) : (c.waardeCenten || 0);
     c.verplichtingen = Array.isArray(req.body.verplichtingen)
       ? req.body.verplichtingen.slice(0, 30).map(v => schoon(v, 200)).filter(Boolean) : (c.verplichtingen || []);
     c.vindplaats = schoon(req.body.vindplaats, 200) || c.vindplaats || null;
@@ -85,6 +89,7 @@ module.exports = (sctx) => {
     c.land = (schoon(req.body.land, 2) || c.land || '').toUpperCase() || null;
     c.afdeling = schoon(req.body.afdeling, 40) || c.afdeling || null;
     C(g.w)[c.id] = c;
+    if (!bestaand) werkOntstaan(g.w, 'contract', c, ['wederpartij', 'soort', 'status', 'eindigt', 'waardeCenten'], wie);
     // Ook een ongetekend concept kan al goedkeuringen dragen. Andere
     // voorwaarden bij hetzelfde bedrag zijn niet dezelfde goedgekeurde afspraak.
     let opnieuwGoedkeuren = false;
@@ -94,7 +99,7 @@ module.exports = (sctx) => {
         opnieuwGoedkeuren = true;
       }
     }
-    const s = sctx.regelHerwaardeer(g.w, c, oudeWaarde);
+    const s = sctx.regelHerwaardeer(g.w, c, oudeWaarde, g.l.naam);
     save();
     res.json({ ok: true, contract: Object.assign({}, c, klok(c)), soorten: SOORTEN,
       ontbreekt: s.ontbreekt,

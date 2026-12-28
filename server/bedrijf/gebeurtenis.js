@@ -135,10 +135,16 @@ function werkMutatie(w, m) {
     bron: o.bron ? String(o.bron).slice(0, 60) : null,
     occurredAt: o.occurredAt || nu()
   };
+  schrijf(w, g);
+  return { ok: true, gebeurtenis: g };
+}
+
+/* Een regel bijschrijven, met de grens op de lengte. Zonder eisen: die stelt de deur
+   hierboven. ./gebeurtenis-veld.js zet zo ook neer wat er buitenom ging. */
+function schrijf(w, g) {
   const log = bak(w);
   log.push(g);
   if (log.length > MAX_LOG) { log.splice(0, log.length - MAX_LOG); w.gebeurtenisAfgekapt = true; }
-  return { ok: true, gebeurtenis: g };
 }
 
 /* Een kleine, stabiele hash voor het id-achtervoegsel. Geen crypto: dit hoeft
@@ -159,5 +165,5 @@ function hash(s) {
    `kern.plat is not a function` eruit. Dat is precies wat er gebeurde bij de
    eerste poging. Vandaar: eerst exporteren, dan aanvullen. */
 module.exports = { werkMutatie, FAMILIES, REDEN_VERPLICHT, MAX_LOG,
-  plat, standSleutel, stand, bak };
+  plat, standSleutel, stand, bak, schrijf };
 Object.assign(module.exports, require('./gebeurtenis-veld'));

@@ -26,7 +26,7 @@ const { werkVeld } = require('./gebeurtenis');
 const maakHerhaal = require('./taak-idem');
 
 module.exports = (sctx) => {
-  const { app, save, schoon, nu, rid, dag, crypto, werkPoort, eigenVeld, KOLOMMEN, PRIORITEITEN, voortgang, PROJECTEN: P, TAKEN: T } = sctx;
+  const { app, save, schoon, nu, rid, dag, crypto, werkPoort, eigenVeld, KOLOMMEN, PRIORITEITEN, voortgang, taakRij, PROJECTEN: P, TAKEN: T } = sctx;
 
   const herhaal = maakHerhaal(crypto);
 
@@ -36,7 +36,7 @@ module.exports = (sctx) => {
     if (idem.fout) return res.status(400).json({ error: idem.fout });
     const eerderId = herhaal.eerder(g, idem.afdruk);
     const eerder = eerderId && eigenVeld(T(g.w), eerderId);
-    if (eerder) return res.json({ ok: true, taak: eerder, herhaald: true,
+    if (eerder) return res.json({ ok: true, taak: taakRij(eerder), herhaald: true,
       let: 'Deze taak was al ontvangen; er is geen tweede taak gemaakt.' });
     const titel = schoon(req.body.titel, 120);
     if (!titel) return res.status(400).json({ error: 'Wat moet er gebeuren?' });
@@ -57,7 +57,7 @@ module.exports = (sctx) => {
     T(g.w)[t.id] = t;
     herhaal.boek(g, idem.afdruk, t.id);
     save();
-    res.json({ ok: true, taak: t, wieLet: wie.reden });
+    res.json({ ok: true, taak: taakRij(t), wieLet: wie.reden });
   });
 
   /* Afhankelijkheden. Een cirkel wordt geweigerd: twee taken die op elkaar
@@ -115,7 +115,7 @@ module.exports = (sctx) => {
       .filter(t => !req.body.projectId || t.projectId === String(req.body.projectId))
       .filter(t => !req.body.wie || t.wie === String(req.body.wie))
       .filter(t => !req.body.kolom || t.kolom === String(req.body.kolom))
-      .map(t => Object.assign({}, t, {
+      .map(t => Object.assign(taakRij(t), {
         geblokkeerd: (t.wachtOp || []).some(id => (eigenVeld(T(g.w), id) || {}).kolom !== 'klaar'),
         teLaat: !!(t.kolom !== 'klaar' && t.deadline && t.deadline < dag()) }));
     res.json({ ok: true, aantal: rijen.length, kolommen: KOLOMMEN, taken: rijen.slice(0, 500) });

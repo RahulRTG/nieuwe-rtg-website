@@ -84,7 +84,9 @@ module.exports = (sctx) => {
       titelToen: kort.titel, subToen: kort.sub || null,
       door: g.l.naam, at: nu(), terug: null };
     raaktVan(b).push(koppel);
-    log(g.w, g.l, 'besluit-raakt', b.id, kort.titel + ' (' + type + ')');
+    /* In het journaal het nummer van de koppeling en niet de titel: wat dit besluit raakt, leest
+       u op het besluit, en dat noemt alleen wat uw rechten tonen. */
+    log(g.w, g.l, 'besluit-raakt', b.id, koppel.koppelId + ' (' + type + ')');
     save();
     res.json({ ok: true, koppeling: koppel, aantal: raaktVan(b).filter(r => !r.terug).length,
       let: 'De titel van nu wordt meebewaard. Wordt dit object later hernoemd of opgeruimd, dan staat hier nog steeds waar het besluit over ging.' });
@@ -101,7 +103,7 @@ module.exports = (sctx) => {
     if (!reden) return res.status(400).json({
       error: 'Waarom hoort dit object hier niet bij? Een koppeling die zonder reden verdwijnt, maakt van dit geheugen een prikbord.' });
     k.terug = { reden, door: g.l.naam, at: nu() };
-    log(g.w, g.l, 'besluit-raakt-terug', b.id, k.titelToen + ': ' + reden);
+    log(g.w, g.l, 'besluit-raakt-terug', b.id, k.koppelId + ': ' + reden);
     save();
     res.json({ ok: true, koppeling: k,
       let: 'De koppeling blijft staan als ingetrokken. Wat er ooit stond, hoort leesbaar te blijven.' });

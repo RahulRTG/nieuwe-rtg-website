@@ -90,7 +90,10 @@ module.exports = (sctx) => {
     if (id) {
       const k = eigenVeld(K(g.w), id);
       if (!k) return res.status(404).json({ error: 'Die klant kennen we niet.' });
-      const kansen = Object.values(KA(g.w)).filter(x => x.klantId === k.id);
+      /* Wat er bij een vraag is afgesproken (`praktijk`) hoort bij Dagelijks werk, en dat weigert
+         externen (./praktijk.js). Zij zien hier de kans zelf. */
+      const kansen = Object.values(KA(g.w)).filter(x => x.klantId === k.id)
+        .map(x => (g.l.extern && x.praktijk ? { ...x, praktijk: undefined } : x));
       return res.json({ ok: true, klant: k, kansen,
         let: 'Wat deze klant afneemt staat hier als verwijzing. Er staat geen waarde-per-klant-score in; die maakt van klanten een rangorde.' });
     }

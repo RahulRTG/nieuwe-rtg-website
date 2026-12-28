@@ -32,8 +32,9 @@ const MAX_PER_SOORT = 8;
 /* `rtgKey` staat erbij sinds de werkruimtelaag mensen in haar register zette.
    Dat veld koppelt een medewerker van een organisatie aan zijn PERSOONLIJKE
    RTG-account; een dossier dat het uitprint, legt buiten de kluis om een
-   verband tussen twee identiteiten dat juist gescheiden hoort te blijven. */
-const VERBORGEN = new Set(['email', 'e-mail', 'realName', 'naamEcht', 'wachtwoord', 'password', 'token', 'sessies', 'beheerSessies', 'secret', 'iban', 'foto', 'image', 'avatar', 'rtgKey']);
+   verband tussen twee identiteiten dat juist gescheiden hoort te blijven.
+   `rtgCodenaam` is de naam van datzelfde account: die staat hier naast zijn echte. */
+const VERBORGEN = new Set(['email', 'e-mail', 'realName', 'naamEcht', 'wachtwoord', 'password', 'token', 'sessies', 'beheerSessies', 'secret', 'iban', 'foto', 'image', 'avatar', 'rtgKey', 'rtgCodenaam']);
 
 function objectFeiten(r) {
   const uit = [];
@@ -109,7 +110,7 @@ function tijdlijn(soort, r, journaal, bron) {
   }
   for (const j of journaal.overObject(soort.type, s(r[soort.sleutel]))) {
     lijn.push({ at: j.at, wat: j.actie, bron: bron || 'command', door: j.actor, reden: j.reden,
-      niveau: j.niveau, uitslag: j.uitslag, id: j.id });
+      niveau: j.niveau, uitslag: j.uitslag, id: j.id, ...(j.redenAfgeschermd ? { redenAfgeschermd: true } : null) });
   }
   lijn.sort((a, b) => s(b.at).localeCompare(s(a.at)));
   return lijn;

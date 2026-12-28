@@ -20,8 +20,8 @@ module.exports = async (extraEnv = {}) => {
   try {
   const ruimte = await maakRuimte('Ondernemerswerk');
   const beheer = { werkruimte: ruimte.werkruimte, beheerToken: ruimte.beheerToken };
-  async function lid(naam, rollen) {
-    const a = (await api('/api/bedrijf/lid/aanmeld', { werkruimte: ruimte.werkruimte, naam })).body;
+  async function lid(naam, rollen, extra = {}) {
+    const a = (await api('/api/bedrijf/lid/aanmeld', { werkruimte: ruimte.werkruimte, naam, ...extra })).body;
     assert.equal((await api('/api/bedrijf/lid/besluit', { ...beheer, lidId: a.lidId, akkoord: true })).status, 200);
     assert.equal((await api('/api/bedrijf/lid/rollen', { ...beheer, lidId: a.lidId, rollen })).status, 200);
     return { id: a.lidId, context: { werkruimte: ruimte.werkruimte, lidToken: a.lidToken } };

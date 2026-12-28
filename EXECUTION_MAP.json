@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T22:08:38.616Z",
-   "commit": "ea4e79c91",
+   "op": "2026-12-28T22:20:12.079Z",
+   "commit": "daccddb0d",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6810,7 +6810,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "6370feb2e36dda22",
+  "ROUTEBRON.json": "8cf8712636b52172",
   "IDEMPROEF.json": "f84a423a0404a045",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -22592,7 +22592,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 104,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22618,7 +22618,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 54,
+    "regel": 55,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22644,7 +22644,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 78,
+    "regel": 79,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22657,7 +22657,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 92,
+    "regel": 93,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22670,7 +22670,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 69,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

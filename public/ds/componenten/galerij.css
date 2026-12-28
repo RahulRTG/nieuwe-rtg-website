@@ -1,0 +1,22 @@
+/* De beelden blijven bij Salon en Bestanden; de galerij ordent de presentatie. */
+@layer rtg.component {
+ .ds-galerij #terugblik { display:flex; gap:var(--ds-ruimte-3); overflow-x:auto; }
+ .ds-galerij #terugblik .thumb { flex:0 0 7.5rem; }
+ .ds-galerij .kop { margin-block:var(--ds-ruimte-6) var(--ds-ruimte-3); color:var(--ds-inkt-zacht); font-size:.85rem; }
+ .ds-galerij .raster { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(8rem,100%),1fr)); gap:var(--ds-ruimte-3); }
+ .ds-galerij .thumb { position:relative; aspect-ratio:1; background:var(--ds-oppervlak); border:1px solid var(--ds-lijnkleur); overflow:hidden; cursor:pointer; }
+ .ds-galerij .thumb img { inline-size:100%; block-size:100%; object-fit:cover; display:block; }
+ .ds-galerij .ster { position:absolute; inset-block-start:.4rem; inset-inline-end:.4rem; color:var(--ds-detail-goud); background:var(--ds-grond); padding:.15rem; }
+ .ds-galerij .wacht { position:absolute; inset:0; display:grid; place-items:center; color:var(--ds-inkt-zacht); }
+ .ds-galerij .albumkaart { display:flex; align-items:center; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); cursor:pointer; }
+ .ds-galerij .albumkaart b { flex:1; }
+ .ds-galerij .albumkaart span { color:var(--ds-inkt-zacht); }
+ .ds-galerij .knop.aan { border-color:var(--ds-detail-goud); }
+ .ds-galerij .scrim { display:none; position:fixed; inset:0; z-index:20; background:var(--ds-grond); padding:var(--ds-goot); padding-block-end:7rem; overflow-y:auto; flex-direction:column; align-items:center; justify-content:center; }
+ .ds-galerij .scrim.open { display:flex; }
+ .ds-galerij #kkBeeld { max-inline-size:100%; max-block-size:55dvh; object-fit:contain; }
+ .ds-galerij #kkMeta { color:var(--ds-inkt-zacht); margin-block:var(--ds-ruimte-4); text-align:center; }
+ .ds-galerij #kkBalk { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--ds-ruimte-3); }
+ .ds-galerij #kkAlbum { min-block-size:var(--ds-doel); max-inline-size:100%; background:var(--ds-oppervlak); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); font:inherit; }
+ .ds-galerij .gallery-explanation { margin-block-start:var(--ds-ruimte-6); }
+}

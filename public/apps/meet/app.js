@@ -54,7 +54,7 @@
   function toonEenmaligeCode(code) {
     var vak = $('#eenmaligeCode');
     if (!vak || !code) return;
-    vak.innerHTML = '<div class="kaart"><span class="h-flex1"><b>Nieuwe deelcode: nu eenmalig kopiëren</b>' +
+    vak.innerHTML = '<div class="kaart"><span class="ds-meet__titel"><b>Nieuwe deelcode: nu eenmalig kopiëren</b>' +
       '<span class="meta">Een nieuwe uitgifte maakt de vorige code direct onbruikbaar.</span></span>' +
       '<input class="veld code" id="verseMeetCode" readonly autocomplete="off" spellcheck="false">' +
       '<button class="knop" id="kopieerMeetCode" type="button">Kopieer</button></div>';
@@ -72,7 +72,7 @@
       if (r.status !== 200) return meld(r.body.error || 'Log eerst in op de leden-app.');
       kamers = r.body.kamers || [];
       $('#kamers').innerHTML = (r.body.kamers || []).map(function (k) {
-        return '<div class="kaart"><span class="h-flex1"><b>' + esc(k.titel) + '</b></span>' +
+        return '<div class="kaart"><span class="ds-meet__titel"><b>' + esc(k.titel) + '</b></span>' +
           '<button class="knop vol" data-kom-id="' + esc(k.id) + '" type="button">Binnen</button>' +
           (k.vanMij ? '<button class="knop" data-code="' + esc(k.id) + '" type="button">Nieuwe deelcode</button>' : '') +
           (k.vanMij ? '<button class="knop" data-weg="' + esc(k.id) + '" type="button">Opruimen</button>' : '') +

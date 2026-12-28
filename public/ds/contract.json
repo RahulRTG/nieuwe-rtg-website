@@ -145,7 +145,11 @@
     "loonstrook",
     "passkeys",
     "bescherming",
-    "scanner"
+    "scanner",
+    "leerhuis",
+    "galerij",
+    "meet",
+    "handel"
   ],
   "themabaar": [
     "--ds-grond",
@@ -363,6 +367,11 @@
     "public/apps/loonstrook.html": "test/loonstrook-portaal.test.js",
     "public/apps/passkeys.html": "test/passkeys-weg.e2e.js",
     "public/apps/mijn-isolatie.html": "test/mijn-isolatie.e2e.js",
-    "public/apps/scanner.html": "test/scanner.e2e.js"
+    "public/apps/scanner.html": "test/scanner.e2e.js",
+    "public/apps/leerhuis.html": "test/leerhuis-scherm.e2e.js",
+    "public/apps/leerhuis-werk.html": "test/leerhuis-werk.e2e.js",
+    "public/apps/galerij.html": "test/galerij.e2e.js",
+    "public/apps/meet.html": "test/meet.e2e.js",
+    "public/apps/handel.html": "test/handelscherm.e2e.js"
   }
 }

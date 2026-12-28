@@ -1,0 +1,14 @@
+/* Inkoop: alleen de bestaande server bepaalt welke vervolgstap beschikbaar is. */
+@layer rtg.component {
+ .ds-handel .ds-handel__veld { display:block; flex:1 1 10rem; min-inline-size:0; color:var(--ds-inkt-zacht); font-size:.85rem; }
+ .ds-handel .ds-handel__veld > span { display:block; margin-block-end:.5rem; }
+ .ds-handel .ds-handel__veld .veld { inline-size:100%; }
+ .ds-handel .ds-handel__veld:has(> [hidden]) { display:none; }
+ .ds-handel .kaart { padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-handel .kop { font:500 1.5rem var(--ds-letter-display); margin-block-end:var(--ds-ruimte-4); }
+ .ds-handel select { inline-size:100%; min-inline-size:0; max-inline-size:100%; min-block-size:var(--ds-doel); background:var(--ds-oppervlak-sterk); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); font:inherit; }
+ .ds-handel .rij .veld { flex:1 1 10rem; }
+ .ds-handel .item { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); overflow-wrap:anywhere; line-height:1.6; }
+ .ds-handel #hRegels .item { display:flex; align-items:center; justify-content:space-between; gap:var(--ds-ruimte-3); }
+ .ds-handel #hUitleg,.ds-handel .ds-handel__offertes { margin-block:var(--ds-ruimte-4); }
+}

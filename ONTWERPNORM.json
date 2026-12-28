@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 185,
-    "important": 7448
+    "schermenMetStijlblok": 180,
+    "important": 7446
   },
   "uitzonderingen": [],
   "bladen": {
@@ -1374,12 +1374,6 @@
       "important": 0,
       "hex": 4
     },
-    "public/apps/galerij.html": {
-      "blokken": 1,
-      "bytes": 4820,
-      "important": 1,
-      "hex": 3
-    },
     "public/apps/gast.html": {
       "blokken": 1,
       "bytes": 6761,
@@ -1415,12 +1409,6 @@
       "bytes": 5990,
       "important": 0,
       "hex": 4
-    },
-    "public/apps/handel.html": {
-      "blokken": 1,
-      "bytes": 696,
-      "important": 0,
-      "hex": 0
     },
     "public/apps/home.html": {
       "blokken": 2,
@@ -1500,18 +1488,6 @@
       "important": 0,
       "hex": 6
     },
-    "public/apps/leerhuis-werk.html": {
-      "blokken": 1,
-      "bytes": 3158,
-      "important": 0,
-      "hex": 2
-    },
-    "public/apps/leerhuis.html": {
-      "blokken": 1,
-      "bytes": 2257,
-      "important": 0,
-      "hex": 2
-    },
     "public/apps/lesmaker.html": {
       "blokken": 2,
       "bytes": 3763,
@@ -1571,12 +1547,6 @@
       "bytes": 6235,
       "important": 0,
       "hex": 5
-    },
-    "public/apps/meet.html": {
-      "blokken": 2,
-      "bytes": 4465,
-      "important": 1,
-      "hex": 7
     },
     "public/apps/meldkamer.html": {
       "blokken": 2,

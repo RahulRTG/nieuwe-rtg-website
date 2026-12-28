@@ -28,6 +28,7 @@ const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser, kantoorAlsPersoon } = require('./helper');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 test('Mijn leerhuis: uit, zonder relatie en met relatie, telkens met woorden en zonder cijfer op een mens',
   { skip: geenBrowser(pw) }, async () => {
@@ -47,7 +48,7 @@ test('Mijn leerhuis: uit, zonder relatie en met relatie, telkens met woorden en 
       const eId = (await post('/api/state', {}, E)).body.state.user.id;
 
       browser = await pw.chromium.launch(browserOpties());
-      const ctx = await browser.newContext({ viewport: { width: 420, height: 900 } });
+      const ctx = await browser.newContext({ reducedMotion:'reduce', serviceWorkers:'block', viewport: { width: 420, height: 900 } });
       await ctx.addInitScript((token) => { try { localStorage.setItem('rtg_member_token', token); } catch (e) {} }, N);
       const page = await ctx.newPage();
       letOpFouten(page);
@@ -84,11 +85,15 @@ test('Mijn leerhuis: uit, zonder relatie en met relatie, telkens met woorden en 
       assert.equal(await page.isVisible('#trainerBlok'), false, 'geen trainer, geen trainervak');
       assert.equal(await page.isVisible('#teamBlok'), false, 'geen team, geen teamvak');
 
+      await openActie(page,'Leerhuis ophalen');
+      await klaar();
+      await weergaven(page,'leerhuis');
+
       /* 4. De eigenaar is manager van N: hij ziet N op codenaam. */
       assert.equal((await post('/api/leerhuis/doe', { org: 'RTG-OPS', actie: 'relatieZet',
         invoer: { persoon: 'lid:' + nId, soort: 'EMPLOYEE', manager: 'lid:' + eId }, sleutel: 'scherm-rel-m' }, E)).status, 200);
       const codeN = (await post('/api/state', {}, N)).body.state.user.codename;
-      const eigenaar = await browser.newContext({ viewport: { width: 420, height: 900 } });
+      const eigenaar = await browser.newContext({ reducedMotion:'reduce', serviceWorkers:'block', viewport: { width: 420, height: 900 } });
       await eigenaar.addInitScript((token) => { try { localStorage.setItem('rtg_member_token', token); } catch (e) {} }, E);
       const pe = await eigenaar.newPage();
       letOpFouten(pe);

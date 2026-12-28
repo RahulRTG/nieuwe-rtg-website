@@ -133,3 +133,7 @@
 @import url("schermen/gesprek.css");
 @import url("schermen/canvas.css");
 @import url("schermen/status.css");
+@import url("./componenten/leerhuis.css");
+@import url("./componenten/galerij.css");
+@import url("./componenten/meet.css");
+@import url("./componenten/handel.css");

@@ -60,7 +60,8 @@
   var ORG = '', IK = '';
   function knop(tekst, stil, fn) {
     var b = maak('button', 'knop' + (stil ? ' stil' : ''), tekst);
-    b.type = 'button'; b.addEventListener('click', fn); return b;
+    b.type = 'button';
+    b.setAttribute('data-ds-actie', ''); b.addEventListener('click', fn); return b;
   }
   /* De deur (sleutel, navragen, eerst laden dan melden) is gedeeld met het werkscherm. */
   var D = window.RTGLeerhuisDeur({ meld: meld, laad: function () { return laad(ORG); }, org: function () { return ORG; }, voorvoegsel: 'leerhuismijn' });

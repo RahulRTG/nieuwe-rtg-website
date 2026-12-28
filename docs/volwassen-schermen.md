@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-122 productpagina's voldoen aan de volledige migratiecontrole; 208 nog niet.
+127 productpagina's voldoen aan de volledige migratiecontrole; 203 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -880,3 +880,43 @@ De inventaris telt nu 122 volledig gemigreerde productpagina's; 208 blijven
 open. Ook verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
 
 De definitieve repositorycontrole slaagt. Deze wijziging is niet naar productie uitgerold.
+
+
+### Vijf schermen in één ronde: Galerij, Meet, Leerhuis en Handel
+
+Galerij, Meet, Mijn leerhuis, Leerhuis aan het werk en Handel gebruiken nu de
+centrale DS-root, de drie weergavemodi en één Edge. Hun oude stijlbladen en
+lokale stijlblokken zijn verwijderd; de schermspecifieke indeling staat in
+centrale, afgebakende componenten. De actuele inventaris telt 127 volledig
+gemigreerde productpagina's en 203 resterende productpagina's.
+
+- Galerij behoudt Salon en Bestanden als bron. Favorieten, albums en de kijker
+  zijn via Edge te bedienen. Beelden worden als echte image-elementen gezet,
+  zodat de laadcontrole beeldbronnen van uitvoerbare bronnen kan onderscheiden.
+- Meet behoudt kamerrechten, deelcodes, WebRTC en meelezen. De gespreksruimte is
+  een werkgebied met bereikbare Edge, geen modaliteit die Edge inert maakt.
+  De oude extra Social-presentatieschil maakt plaats voor de centrale schil;
+  een expliciete ingang naar Privéruimtes blijft beschikbaar.
+- De leerhuisschermen behouden de scheiding tussen leerling, trainer, assessor
+  en kenniseigenaar. Edge noemt bij een handeling ook de bijbehorende kaart,
+  zodat meerdere knoppen met dezelfde naam niet zonder onderwerp verschijnen.
+  De oorspronkelijke knop en server blijven eigenaar van de uitvoering.
+- Handel behoudt de door de server geleverde toegestane stappen. Edge noemt
+  aanvraag en leverancier bij vervolgstappen; het invoerformulier heeft
+  zichtbare labels, ook nadat bedragen en zaakcodes zijn ingevuld.
+
+De vijf browserketens toetsen echte serveropslag en teruglezing: beelden uit
+twee bronnen en een album, een gesprek tussen twee afzonderlijke gebruikers,
+leerhuisrelaties en rolgrenzen, kennisreview met verplichte eigen bron en een
+handelsaanvraag met offerte en directe bestelling. De modi licht, donker en
+bordeaux zijn op 390, 820 en 1440 pixels gecontroleerd, evenals RTL, één Edge
+en de transitieve stijlketen. Mobiel en desktop zijn visueel beoordeeld.
+De camerabronnen van Meet zijn virtueel; fysieke apparaten zijn niet bewezen.
+
+De afzonderlijke domein- en trainerreeks telt 56 geslaagde tests; de
+handelsketen telt tien geslaagde domeintests. Samen met de vijf browserketens
+zijn dat 71 verschillende gerichte tests, zonder overslagen. Dit is geen
+volledige product- of productiekwalificatie. Verlopen APPWERKT-bewijzen,
+remote CI, staging en de overige schermen blijven afzonderlijke afrondingspunten.
+
+De definitieve repositorycontrole slaagt. Deze reeks is niet naar productie uitgerold.

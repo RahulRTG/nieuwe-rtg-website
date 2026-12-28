@@ -4,12 +4,13 @@
    beide leden hun eigen inlog hebben. Draait alleen met een browser. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, letOpFouten, nepMediaArgs, installeerNepMicrofoon, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
+const { startServer, stop, letOpFouten, nepMediaArgs, installeerNepMicrofoon, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright({ eigenDriver: false });
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 const api = async (base, pad, body, token) => (await fetch(base + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
   body: JSON.stringify(body || {})
@@ -32,7 +33,7 @@ test('Meet: kamer maken, binnenkomen op code, echt verbinden en de hand opsteken
     browser = await pw.chromium.launch(browserOpties(pw, { args: nepMediaArgs() }));
     const fouten = [];
     const open = async (token) => {
-      const ctx = await browser.newContext({ permissions: ['camera', 'microphone'] });
+      const ctx = await browser.newContext({ permissions: ['camera', 'microphone'],viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block' });
       await installeerNepMicrofoon(ctx);
       const page = await ctx.newPage();
       letOpFouten(page, fouten);
@@ -49,7 +50,7 @@ test('Meet: kamer maken, binnenkomen op code, echt verbinden en de hand opsteken
     /* ---- A maakt de kamer en staat erin ---- */
     const pageA = await open(regA.token);
     await pageA.fill('#nieuwTitel', 'Proefvergadering');
-    await pageA.click('#nieuwBtn');
+    await openActie(pageA,'Maak de kamer');
     await pageA.waitForFunction(() => /eenmalige deelcode MEET\.[A-F0-9]{32}/.test(document.querySelector('#kamerKop').textContent),
       null, { timeout: 20000 });
     const kop = await pageA.evaluate(() => document.querySelector('#kamerKop').textContent);
@@ -58,7 +59,7 @@ test('Meet: kamer maken, binnenkomen op code, echt verbinden en de hand opsteken
     /* ---- B komt binnen op de code ---- */
     const pageB = await open(regB.token);
     await pageB.fill('#komCode', kamercode);
-    await pageB.click('#komBtn');
+    await openActie(pageB,'Kom binnen');
     await pageB.waitForFunction(() => document.querySelector('#kamer').style.display === 'flex',
       null, { timeout: 15000 });
 
@@ -75,7 +76,7 @@ test('Meet: kamer maken, binnenkomen op code, echt verbinden en de hand opsteken
     assert.ok(wie.includes(codeB), 'A ziet B op codenaam in de kamer');
 
     /* ---- B steekt de hand op; A ziet het ---- */
-    await pageB.click('#knopHand');
+    await openActie(pageB,'Hand opsteken');
     await pageA.waitForFunction(() => /steekt de hand op/.test(document.querySelector('#melding').textContent),
       null, { timeout: 8000 });
 
@@ -84,14 +85,17 @@ test('Meet: kamer maken, binnenkomen op code, echt verbinden en de hand opsteken
 
     /* ---- B verlaat; A houdt een tegel over (klik via de DOM: de
        metgezel-knop zweeft rechtsonder over de balk heen) ---- */
-    await pageB.evaluate(() => { document.querySelector('#knopWeg').click(); });
+    await openActie(pageB,'Verlaat het gesprek');
     await pageA.waitForFunction(() => document.querySelectorAll('#tegels .tegel').length === 1,
       null, { timeout: 10000 });
 
+    await weergaven(pageA,'meet-gesprek');
+    await openActie(pageA,'Verlaat het gesprek');
+    await weergaven(pageA,'meet');
     assert.deepEqual(fouten, [], 'geen JS-fouten op de pagina\'s');
   } finally {
     if (browser) try { await browser.close(); } catch (e) {}
-    if (child) try { child.kill('SIGKILL'); } catch (e) {}
+    if (child) try { await stop(child); } catch (e) {}
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
 });

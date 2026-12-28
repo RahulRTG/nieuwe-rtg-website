@@ -23,6 +23,7 @@ const path = require('path');
 
 function verseDataDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-e2e-handel-')); }
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 
 async function api(base, pad, body) {
   const r = await fetch(base + '/api' + pad, {
@@ -38,7 +39,7 @@ async function beheerToken(base, code) {
   return login.token;
 }
 async function zaakPagina(browser, base, token, fouten) {
-  const ctx = await browser.newContext();
+  const ctx = await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
   const page = await ctx.newPage();
   await volgVerzoeken(page);
   letOpFouten(page, fouten);
@@ -86,13 +87,13 @@ test.test('RTG Handel in de browser: de beachclub zet een aanvraag uit en de was
     await clubPagina.fill('#hTitel', 'Linnen voor het weekend');
     await clubPagina.fill('#hWat', 'servetten');
     await clubPagina.fill('#hAantal', '800');
-    await clubPagina.click('#hRegel');
+    await openActie(clubPagina,'Regel toevoegen');
     // de regel hoort meteen zichtbaar te zijn; zonder regel weigert de server
     await clubPagina.waitForSelector('#hRegels .item', { timeout: 5000 });
     assert.match(await clubPagina.textContent('#hRegels'), /800 stuk servetten/);
 
     await clubPagina.fill('#hOphalen', 'dinsdag 09:00');
-    await clubPagina.click('#hZet');
+    await openActie(clubPagina,await clubPagina.locator('#hZet').innerText());
     await clubPagina.waitForSelector('#hKoper .item', { timeout: 8000 });
     const bijKoper = await clubPagina.textContent('#hKoper');
     assert.match(bijKoper, /Linnen voor het weekend/);
@@ -113,7 +114,7 @@ test.test('RTG Handel in de browser: de beachclub zet een aanvraag uit en de was
 
     /* ---- offerte uitbrengen vanaf het scherm, en de koper ziet de prijs ---- */
     await wasPagina.fill('#hOpen [data-in$=":prijs"]', '240');
-    await wasPagina.click('#hOpen [data-stap="offreren"]');
+    await openActie(wasPagina,'Offerte uitbrengen · Linnen voor het weekend');
     await wachtOpRust(wasPagina);
 
     // zelfde reden als bij de goto hierboven: de regel eronder wacht al op het
@@ -136,14 +137,15 @@ test.test('RTG Handel in de browser: de beachclub zet een aanvraag uit en de was
     await clubPagina.fill('#hTitel', 'Weekvoorraad servetten');
     await clubPagina.fill('#hWat', 'servetten');
     await clubPagina.fill('#hAantal', '500');
-    await clubPagina.click('#hRegel');
-    await clubPagina.click('#hZet');
+    await openActie(clubPagina,'Regel toevoegen');
+    await openActie(clubPagina,await clubPagina.locator('#hZet').innerText());
     await clubPagina.waitForFunction(
       () => /Weekvoorraad servetten/.test(document.getElementById('hKoper').textContent), null, { timeout: 8000 });
     const naBestelling = await clubPagina.textContent('#hKoper');
     assert.match(naBestelling, /gegund/, 'een rechtstreekse bestelling staat meteen op gegund');
     assert.match(naBestelling, /Lavanda Wasserij/);
 
+    await weergaven(clubPagina,'handel');
     assert.deepEqual(fouten, [], 'geen paginafouten: ' + fouten.join(' | '));
   } finally {
     if (browser) await browser.close();

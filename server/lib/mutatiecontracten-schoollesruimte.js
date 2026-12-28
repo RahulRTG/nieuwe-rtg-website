@@ -15,6 +15,8 @@ const AF = { door: 'Claude, de handlers geschreven en beproefd; niet door een me
 const PROEF = 'test/schoollesruimte.test.js: ';
 const KLAS = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
   uitleg: 'de klascode uit het lijf plus een token dat DIE klas opent (school/poorten.js klasVan); een verkeerd token krijgt 403' };
+const SCHOOL = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
+  uitleg: 'de schoolcode plus het beheertoken of een personeeltoken met het recht analyse (school/rollen.js poort); anders 403' };
 const LEERLING = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
   uitleg: 'de gezinssessie plus een plek in DIE klas (school/poorten.js klasLeerling); een ander gezin of een andere klas krijgt 403' };
 
@@ -47,6 +49,8 @@ const CONTRACTEN = Object.fromEntries([
   zet('module/mijn', LEERLING, LEEST),
   zet('leerplan/keur', KLAS, LEEST),
   zet('leerplan/raakt', KLAS, LEEST),
+  zet('leerplan/officieel', KLAS, LEEST),
+  zet('leerplan/school', SCHOOL, LEEST),
   zet('toets/aanpassing', KLAS, 'zet de extra ruimte op een waarde en telt niet op; twee keer dezelfde waarde geeft hetzelfde')
 ]);
 module.exports = { CONTRACTEN };

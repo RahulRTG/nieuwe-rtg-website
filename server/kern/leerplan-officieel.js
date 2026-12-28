@@ -1,0 +1,67 @@
+/* RTG School: het lesprogramma naast de officiele eisen (leerstof-officieel.js).
+
+   Per eis staat er apart wat er WEL is en wat er MIST. Er komt met opzet geen
+   percentage uit: "94% rekenen" telt een les, een toets en een ongecontroleerde
+   koppeling bij elkaar op en ziet er dan uit als naleving. Hier staat hoeveel
+   eisen welke stand hebben, en bij elk gat om welk leerdoel het gaat.
+
+   Dit leest lesprogramma's en geen leerlingen. */
+const { DOELEN } = require('./leerstof-bibliotheek');
+const { jaarlijst, activiteiten } = require('./leerplan');
+const { KOPPELING, JURIDISCH, uitgaveVoor, doelenVan, verschil } = require('./leerstof-officieel');
+
+/* Wat alleen een mens kan vaststellen. Het staat in elk antwoord, zodat een
+   lijst zonder gaten niet als een goedkeuring leest. */
+const NIET_VASTGESTELD = ['of de koppeling tussen eis en leerdoel klopt (nog door geen vakspecialist bekeken)',
+  'of een toets de eis inhoudelijk goed meet', 'of het lesmateriaal vakinhoudelijk juist en actueel is',
+  'of leerlingen het beheersen', 'of de school aan de wet voldoet'];
+
+/* `klassen` is een klas of de hele school; `dag` bepaalt of een gebruiksrecht
+   nog loopt. Een klas hoeft alleen te geven wat in haar eigen jaar hoort. */
+function officieel(klassen, dag, uitgave) {
+  const u = uitgave || uitgaveVoor('po', 'rekenen');
+  const jaren = new Set(klassen.flatMap(k => jaarlijst(k.fase) || []));
+  if (!u || !u.eisen.some(e => (doelenVan(e) || []).some(d => jaren.has(d))))
+    return { error: 'Voor deze klas staan er nog geen officiële eisen in RTG. Nu alleen rekenen en wiskunde in het basisonderwijs.' };
+
+  const per = {}, vervallen = [];
+  const bij = (d) => (per[d] = per[d] || { rtg: 0, docent: 0, extern: 0, opdracht: 0, toets: 0 });
+  for (const k of klassen) for (const a of activiteiten(k, dag)) {
+    if (a.vervallen) { vervallen.push({ titel: a.titel, stuk: a.stuk, doel: DOELEN[a.doelen[0]].naam, waarom: a.vervallen }); continue; }
+    if (a.zichtbaar) for (const d of a.doelen) bij(d)[a.soort === 'les' ? a.herkomst : a.soort]++;
+  }
+  const eisen = u.eisen.map(e => {
+    const alle = doelenVan(e), hier = (alle || []).filter(d => jaren.has(d));
+    const doelen = hier.map(id => {
+      const t = bij(id), mist = [];
+      if (!(t.rtg + t.docent + t.extern)) mist.push('les');
+      if (!t.opdracht) mist.push('oefening');
+      if (!t.toets) mist.push('toets');
+      return { id, naam: DOELEN[id].naam, materiaal: { rtg: t.rtg, docent: t.docent, extern: t.extern }, mist };
+    });
+    const stand = !alle ? 'niet-bekeken' : !alle.length ? 'geen-leerdoel' : !hier.length ? 'ander-jaar'
+      : doelen.some(d => d.mist.includes('les')) ? 'les-ontbreekt' : doelen.some(d => d.mist.includes('toets')) ? 'toets-ontbreekt'
+      : doelen.some(d => d.mist.length) ? 'oefening-ontbreekt' : 'aangeboden';
+    return { id: e.id, code: e.code, kort: e.kort, tekst: e.tekst, domein: e.domein, stand, doelen };
+  });
+  const telling = {};
+  for (const e of eisen) telling[e.stand] = (telling[e.stand] || 0) + 1;
+  return { uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
+    juridisch: JURIDISCH, koppeling: { stand: KOPPELING.stand, door: KOPPELING.door, op: KOPPELING.op },
+    telling, eisen, vervallen, nietVastgesteld: NIET_VASTGESTELD };
+}
+
+/* Een nieuwe uitgave: welke activiteiten moet een mens nakijken? Een nieuwe eis
+   raakt nog niets; die staat er apart bij, want dat is juist het gat. */
+function uitgaveRaakt(klassen, oud, nieuw, dag) {
+  const v = verschil(oud, nieuw), stukken = [];
+  for (const e of v.gewijzigd.concat(v.vervallen)) {
+    const doelen = doelenVan(e) || [];
+    for (const k of klassen) for (const a of activiteiten(k, dag))
+      if (a.doelen.some(d => doelen.includes(d))) stukken.push({ eis: e.code, soort: a.soort, id: a.id, titel: a.titel });
+  }
+  return { van: v.van, naar: v.naar, nieuw: v.nieuw.map(e => e.code), gewijzigd: v.gewijzigd.map(e => e.code),
+    vervallen: v.vervallen.map(e => e.code), nakijken: stukken };
+}
+
+module.exports = { officieel, uitgaveRaakt, NIET_VASTGESTELD };

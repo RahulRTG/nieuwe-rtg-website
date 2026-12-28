@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 69 modules, **239 endpoints** | `server/school/` |
+| schooladministratie (server) | 71 modules, **241 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **239 van 239** endpoints verantwoord (236 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **241 van 241** endpoints verantwoord (238 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **166 leerdoelen**, 56 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,12 +406,13 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 239 van 239 (gemeten 28 december 2026; 236 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 241 van 241 (gemeten 28 december 2026; 238 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
 | De tijd van een toets loopt op de server | herstart met een verzette klok | **ja** (`test/schoollesruimte.test.js`) |
 | Een gat in het leerplan valt op | elk leerdoel van een jaar om beurten weggehaald, en precies dat doel wordt gemeld | **ja**, tegen de leerlijn van RTG en niet tegen de wettelijke kerndoelen (`test/schoolleerplan.test.js`) |
+| Een gat tegenover de kerndoelen valt op | les, oefening en toets om beurten weggehaald, en precies die schakel wordt gemeld | **ja**, voor rekenen en wiskunde in het basisonderwijs; de koppeling is een voorstel (`test/schoolofficieel.test.js`) |
 
 Wie een belofte toevoegt zonder meting, voegt geen belofte toe maar een risico.
 
@@ -1129,3 +1130,66 @@ Drie motoren leunen op wat er al is en vragen geen bron van buiten: een
 kwalificatie die buiten RTG om te controleren is (16), hervatten na jaren (6) en
 de ingang voor herstelonderwijs (13). Motoren 5, 7, 8 en 9 vragen echte partners
 of officiële gegevens; zonder die bron zou het verzonnen inhoud zijn.
+
+---
+
+## 19. De curriculumlaag -- officieel, eigen en van buiten naast elkaar
+
+Opdracht van de eigenaar, 28 december 2026: RTG maakt zelf onderwijs, legt het
+naast officiële eisen en neemt bestaand materiaal op. Eerst de analyse van de
+broncode, daarna één afgebakende proef door de hele keten.
+
+### Wat er stond, wat er nu bij is en wat ontbreekt
+
+| Gebied | Eigenaar | Stand |
+|---|---|---|
+| 1. Official Curriculum Registry | de Fabric: `kern/leerstof-officieel.js` | **nieuw**, met één onderdeel: de elf kerndoelen rekenen en wiskunde (po). Er stonden alleen losse labels als `1F`, zonder bron |
+| 2. Universal Knowledge | de Fabric | 166 leerdoelen met voorkennis; geen versie per leerdoel |
+| 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
+| 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
+| 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
+| 6. Exam Studio | toetsen op de motor, toetskeuring | geen eigen vragenbank en geen toetsmatrijs |
+| 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
+| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Geen invoer van Common Cartridge, QTI, LTI, CASE of bestanden |
+| 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
+| 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |
+| 11. Knowledge Evolution | `uitgaveRaakt()` | **nieuw in de regels**: een nieuwe uitgave wijst de geraakte activiteiten aan. Nog geen scherm, want er is nog maar één uitgave |
+| 12. Trust Network | leerpaspoort | **uitgebreid**: toets, cijfer en bewijs dragen hun grondslag. Buiten RTG om na te kijken: nog niet |
+
+### De bron, en wat die niet zegt
+
+De elf kerndoelen (23 t/m 33) staan er letterlijk, uit de eigen publicatie van
+SLO op GitHub, release 2026.7, met de vastlegging erbij.
+`node scripts/officieel-bron.js <map> --controle` zakt zodra één teken afwijkt.
+
+- **Wettelijke status en ingangsdatum staan op `null`.** De publicatie noemt ze
+  niet. Of dit de nu geldende tekst is, moet in de regeling zelf worden
+  nagekeken; de sites van SLO, Examenblad en SBB waren bij het bouwen niet
+  bereikbaar.
+- **De koppeling met onze leerdoelen is een voorstel van RTG.** Geen
+  vakspecialist heeft hem bekeken. Tot dat gebeurt is dit geen curriculumdekking.
+- **RTG heeft voor drie van de elf geen leerdoel**: wiskundetaal (23),
+  schriftelijke standaardprocedures (30) en de rekenmachine (31).
+
+### Regels die blijven staan
+
+- **Vier soorten, nooit op één hoop**: een officiële eis, een RTG-leerdoel, eigen
+  werk van de docent en materiaal van buiten.
+- **Geen percentage.** Een les, een toets en een ongecontroleerde koppeling
+  opgeteld ziet eruit als naleving. Er staan aantallen, en elk gat bij naam.
+- **Elk antwoord noemt wat niet is vastgesteld**: of de koppeling klopt, of een
+  toets goed meet, of het materiaal juist is, of leerlingen het beheersen en of
+  de school aan de wet voldoet.
+- **Materiaal van buiten telt pas mee met een grond.** Dat is een verklaring van
+  de docent en geen juridische toets. Loopt het recht af of wordt het
+  ingetrokken, dan gaat het stuk dicht en houdt het de volgende les niet tegen.
+- **Een uitgave verandert nooit.** Een nieuwe komt ernaast; een ouder cijfer
+  blijft wijzen naar de eisen waartegen het is gegeven.
+
+### Wat de proef bewijst
+
+`test/schoolofficieel.test.js` loopt van kerndoel 27 via een les van RTG, een les
+van de docent en materiaal van buiten naar oefening, toets, het cijfer van een
+mens en het leerbewijs. Hij haalt elke schakel om beurten weg, en doet daarna een
+nieuwe uitgave (verzonnen, alleen in de toets), een ingetrokken recht, een
+overstap naar een andere school en een stroomstoring.

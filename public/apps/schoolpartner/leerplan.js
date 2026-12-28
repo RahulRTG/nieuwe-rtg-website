@@ -8,6 +8,7 @@ window.SPart.leerplan = function () {
   var P = window.SPart, kl = P.kl, esc = P.esc, meld = P.meld;
   var vak = document.getElementById('lpUit'), knop = document.getElementById('lpKeur');
   if (!vak || !knop) return;
+  P.leerplanOfficieel();
   vak.innerHTML = '';
 
   function rijen(kop, lijst, leeg) {
@@ -24,7 +25,7 @@ window.SPart.leerplan = function () {
       var oud = vak.querySelector('[data-raaktuit]'); if (oud) oud.remove();
       b.parentNode.insertAdjacentHTML('afterend', '<div data-raaktuit role="status" class="h-my40"><b>Als "' + esc(r.body.doel.naam) + '" verandert</b>' +
         (r.body.stukken.map(function (s) {
-          return '<div class="stil">' + esc(s.titel) + ' (' + esc(s.soort) + (s.concept ? ', concept' : '') + '): ' + esc(s.waarom) + '</div>';
+          return '<div class="stil">' + esc(s.titel) + ' (' + esc(s.soort) + (s.concept ? ', concept' : s.vervallen ? ', recht vervallen' : '') + '): ' + esc(s.waarom) + '</div>';
         }).join('') || '<div class="stil">In deze klas gaat nog niets hierover.</div>') +
         '<div class="stil">' + r.body.bouwtVoort.length + ' leerdoelen in de leerlijn bouwen hierop voort. ' + esc(r.body.uitleg) + '</div></div>');
     });

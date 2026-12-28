@@ -16,7 +16,9 @@
 const { DOELEN } = require('../kern/leerstof');
 const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
-const { SOORTEN, MAX_STUKKEN, leesLink, moduleAf, kring } = require('../kern/lesroute');
+const { SOORTEN, MAX_STUKKEN, moduleAf, kring } = require('../kern/lesroute');
+
+const { leesEigen } = require('./lesmateriaal-herkomst');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_MODULES = 100;
@@ -37,8 +39,7 @@ module.exports = (sctx) => {
       if (!SOORTEN.includes(soort)) return { error: 'Kies een soort: ' + SOORTEN.join(', ') + '.' };
       const bekend = (oud || []).find(s => s.id === x.id && s.soort === soort && !stukken.some(y => y.id === s.id));
       const s = { id: bekend ? bekend.id : rid(4), soort, titel: schoon(x.titel, 100) };
-      if (soort === 'uitleg') { s.tekst = schoon(x.tekst, 8000); if (!s.tekst) return { error: 'Een stuk uitleg heeft tekst nodig.' }; }
-      if (soort === 'link') { s.url = leesLink(x.url); if (!s.url) return { error: 'Geef een volledig https-adres op.' }; }
+      if (soort === 'uitleg' || soort === 'link') { const fout = leesEigen(s, x, schoon); if (fout) return { error: fout }; }
       if (soort === 'doel') {
         const d = eigenVeld(DOELEN, String(x.ref || ''));
         if (!d) return { error: 'Dit leerdoel staat niet in de leerlijn.' };

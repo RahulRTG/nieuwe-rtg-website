@@ -86,7 +86,9 @@ function maakBewijs({ paspoort, save, nu, scho }) {
     begin(rij, nu());
     if (soort) {
       rij.bewijs.push({ soort, at: nu(), detail: scho(d.bewijs && d.bewijs.detail, 120) || null,
-        door: opties.vanSchool ? (scho(d.bewijs && d.bewijs.door, 60) || 'school') : null });
+        door: opties.vanSchool ? (scho(d.bewijs && d.bewijs.door, 60) || 'school') : null,
+        // tegen welke officiele uitgave het is getoetst; alleen de school kan dat weten
+        ...(opties.vanSchool && d.bewijs && d.bewijs.grondslag ? { grondslag: d.bewijs.grondslag } : {}) });
       if (rij.bewijs.length > MAX_BEWIJS) rij.bewijs.splice(0, rij.bewijs.length - MAX_BEWIJS);
       if (!BEWIJSSOORTEN[soort].zelf) uitstel(rij, nu());
       rij.laatste = nu();

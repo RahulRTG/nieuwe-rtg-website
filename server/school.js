@@ -82,7 +82,6 @@ module.exports = (ctx) => {
   require('./school/toets')(sctx); // toetsen (SO/MO/proefwerk/examen) op de leerstof-motor
   require('./school/toetsbieb')(sctx); // de leerdoelen-bibliotheek voor het maakscherm, per schoolsoort
   require('./school/opdracht')(sctx); // inleveropdrachten: rubric, versies, groepen, feedback van klasgenoten
-  require('./school/leerplan')(sctx); // wat ontbreekt er tussen de lessen en het einddoel
   require('./school/lesmateriaal')(sctx); // lesmodules: het lesmateriaal van een klas, in volgorde
   require('./school/verbonden')(sctx); // lerarenteam, overname, online les, oefen-huiswerk
   require('./school/excursie')(sctx); // excursies: tijdelijke GPS met toestemming + kijklog
@@ -101,6 +100,7 @@ module.exports = (ctx) => {
      smaak: dossier en organisatie halen leerlingLijst() uit de context die
      inschrijving.js daar neerzet. */
   Object.assign(sctx, require('./school/rollen')(sctx)); // rollen, rechten, inzagejournaal
+  require('./school/leerplan')(sctx); // het lesprogramma naast de leerlijn en de officiele eisen
   Object.assign(sctx, require('./school/personeel-mail')(sctx)); // persoonlijke naam@school.rtg-post
   Object.assign(sctx, require('./school/personeelstoegang')(sctx)); // directie nodigt persoonlijk uit
   require('./school/personeel-inlog')(sctx); // eenmalige schoolmail-link + intrekken

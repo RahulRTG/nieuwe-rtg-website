@@ -26,7 +26,7 @@ module.exports = ({ onderwijs, rtfHandle }, SOORTEN) => {
       // per leerdoel staan er t.perDoel vragen; de helft goed is te weinig bewijs
       if (goed < Math.ceil(t.perDoel * 0.6)) continue;
       const uit = kern.doelBehaald(handle, { doel, fase: k.fase || null,
-        bewijs: { soort: 'toets', detail: SOORTEN[t.soort] + ' "' + t.naam + '": ' + goed + ' van ' + t.perDoel + ' goed', door } },
+        bewijs: { soort: 'toets', detail: SOORTEN[t.soort] + ' "' + t.naam + '": ' + goed + ' van ' + t.perDoel + ' goed', door, grondslag: t.grondslag } },
         { vanSchool: true });
       if (uit && uit.ok) n++;
     }

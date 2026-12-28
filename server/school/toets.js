@@ -8,6 +8,7 @@
 const { DOELEN } = require('../kern/leerstof');
 const { opgave } = require('../kern/leerstof-gen');
 const vw = require('../kern/toetsvoorwaarden');
+const { grondslag } = require('../kern/leerstof-officieel');
 
 const SOORTEN = { so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen: 'Examen' };
 const voorstel = (goed, totaal) => Math.round((1 + 9 * (goed / Math.max(1, totaal))) * 10) / 10;
@@ -44,6 +45,7 @@ module.exports = (sctx) => {
          van de leerling, en juist daar hoort een proefwerk te wegen. */
       datum: schoon(req.body.datum, 10) || null,
       ...vw.lees(req.body), // tijdslimiet (of geen) en het aantal pogingen
+      grondslag: grondslag(doelen), // tegen welke officiele uitgave; verandert daarna niet meer
       status: 'open', werk: {}, at: nu() };
     toetsenVan(k).unshift(t); k.toetsen = k.toetsen.slice(0, 200);
     save();
@@ -109,7 +111,7 @@ module.exports = (sctx) => {
        cijfer dat is besluit de leraar. */
     k.cijfers = (k.cijfers || []).filter(x => !(x.toetsId === t.id && x.leerling === String(req.body.leerling)));
     const c = { id: rid(4), leerling: String(req.body.leerling), vak: t.vak, cijfer: Math.round(cijfer * 10) / 10,
-      weging: t.weging, omschrijving: t.naam + ' (' + SOORTEN[t.soort] + ')', at: nu(), toetsId: t.id };
+      weging: t.weging, omschrijving: t.naam + ' (' + SOORTEN[t.soort] + ')', at: nu(), toetsId: t.id, grondslag: t.grondslag || null };
     k.cijfers.unshift(c); k.cijfers = k.cijfers.slice(0, 2000);
     w.klaar = true; w.becijferd = true; save();
     const naarPaspoort = bewijsNaarPaspoort(k, String(req.body.leerling), t, w, k.leraar || 'de leraar');

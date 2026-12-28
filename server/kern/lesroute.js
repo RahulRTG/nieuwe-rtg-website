@@ -22,7 +22,22 @@ function leesLink(u) {
   return url.href;
 }
 
+/* MAG DIT NOG GEBRUIKT WORDEN? Materiaal van buiten hoort van iemand. De docent
+   legt vast op welke grond het gebruikt wordt; dat is zijn verklaring en geen
+   juridische toets door RTG. Loopt het recht af of wordt het ingetrokken, dan
+   gaat het stuk dicht. Geeft de reden, of null als het open mag. */
+const GRONDEN = ['open-licentie', 'licentie', 'eigen-werk'];
+function gebruikDicht(stuk, dag) {
+  const g = stuk.gebruik;
+  if (!g) return null;
+  if (g.ingetrokken) return 'Het recht om dit te gebruiken is ingetrokken.';
+  if (g.tot && dag && g.tot < dag) return 'Het recht om dit te gebruiken liep tot ' + g.tot + '.';
+  return null;
+}
+
 function stukAf(k, m, stuk, sleutel, nuIso) {
+  // wat niemand meer mag openen, houdt de volgende les niet tegen
+  if (gebruikDicht(stuk, String(nuIso || '').slice(0, 10))) return true;
   if (stuk.soort === 'opdracht') {
     const o = (k.opdrachten || []).find(x => x.id === stuk.ref);
     const w = o && inzendingVan(o, sleutel);
@@ -59,4 +74,4 @@ function kring(modules, id, na) {
   return false;
 }
 
-module.exports = { SOORTEN, ZELF_AF, MAX_STUKKEN, leesLink, stukAf, moduleAf, toegang, kring };
+module.exports = { SOORTEN, ZELF_AF, MAX_STUKKEN, GRONDEN, leesLink, gebruikDicht, stukAf, moduleAf, toegang, kring };

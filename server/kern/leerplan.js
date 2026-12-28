@@ -18,6 +18,7 @@
    ./leerhuis/graaf.js; die gaat over rollen en bevoegdheden. */
 const { DOELEN, PER_GROEP, PER_FASE } = require('./leerstof-bibliotheek');
 const { pad } = require('./leerstof-fabric');
+const { gebruikDicht } = require('./lesroute');
 
 /* De leerlijn van het jaar waarin deze klas zit, of null als die er niet is. */
 function jaarlijst(fase) {
@@ -27,11 +28,17 @@ function jaarlijst(fase) {
 
 /* Alles in deze klas dat over een leerdoel gaat. Een concept telt niet mee: dat
    ziet geen leerling. Een opdracht of toets telt een keer, ook als hij in drie
-   modules staat. */
-function activiteiten(k) {
+   modules staat. Van een les staat erbij van wie het materiaal is: van RTG, van
+   de docent zelf of van buiten. Mag extern materiaal niet meer gebruikt worden,
+   dan is het `vervallen` en telt het nergens als aanbod. */
+function activiteiten(k, dag) {
   const uit = [];
   for (const m of k.modules || []) for (const s of m.stukken)
-    if (s.soort === 'doel') uit.push({ soort: 'les', id: m.id, titel: m.titel, zichtbaar: !!m.zichtbaar, doelen: [s.ref] });
+{
+    const doel = s.soort === 'doel' ? s.ref : s.doel, dicht = gebruikDicht(s, dag);
+    if (doel) uit.push({ soort: 'les', id: m.id, titel: m.titel, stuk: s.titel, zichtbaar: !!m.zichtbaar && !dicht, vervallen: dicht,
+      herkomst: s.soort === 'doel' ? 'rtg' : s.soort === 'link' ? 'extern' : 'docent', doelen: [doel] });
+  }
   for (const o of k.opdrachten || []) if (o.doel) uit.push({ soort: 'opdracht', id: o.id, titel: o.titel, zichtbaar: true, doelen: [o.doel] });
   for (const t of k.toetsen || []) uit.push({ soort: 'toets', id: t.id, titel: t.naam, zichtbaar: true, doelen: t.doelen || [] });
   return uit;
@@ -45,7 +52,7 @@ const kort = (id) => ({ id, naam: DOELEN[id].naam, vak: DOELEN[id].vak });
 function volgordefouten(k) {
   const eerst = {};
   const lessen = (k.modules || []).filter(m => m.zichtbaar);
-  lessen.forEach((m, i) => { for (const s of m.stukken) if (s.soort === 'doel' && !(s.ref in eerst)) eerst[s.ref] = i; });
+  lessen.forEach((m, i) => { for (const s of m.stukken) { const d = s.soort === 'doel' ? s.ref : s.doel; if (d && !(d in eerst)) eerst[d] = i; } });
   const fout = [];
   for (const id of Object.keys(eerst)) for (const v of (DOELEN[id] && DOELEN[id].vereist) || [])
     if (v in eerst && eerst[v] > eerst[id])
@@ -54,7 +61,7 @@ function volgordefouten(k) {
 }
 
 /* `einddoelen` leeg betekent: de hele leerlijn van dit jaar. */
-function keur(k, einddoelen) {
+function keur(k, einddoelen, dag) {
   const jaar = jaarlijst(k.fase);
   if (!jaar) return { error: 'Voor deze klas is er geen leerlijn om tegen na te kijken.' };
   const eind = einddoelen && einddoelen.length ? [...new Set(einddoelen)] : jaar;
@@ -63,7 +70,7 @@ function keur(k, einddoelen) {
   const nodigVoor = {};
   for (const e of eind) for (const stap of pad(e, null, DOELEN)) (nodigVoor[stap.id] = nodigVoor[stap.id] || []).push(e);
   const les = new Set(), getoetst = new Set();
-  for (const a of activiteiten(k)) if (a.zichtbaar) for (const d of a.doelen) (a.soort === 'les' ? les : getoetst).add(d);
+  for (const a of activiteiten(k, dag)) if (a.zichtbaar) for (const d of a.doelen) (a.soort === 'les' ? les : getoetst).add(d);
 
   const uit = { einddoelen: eind.length, aanBod: [], ontbreekt: [], nietGetoetst: [], voorkennis: [], volgorde: volgordefouten(k) };
   for (const id of Object.keys(nodigVoor)) {
@@ -83,7 +90,7 @@ function raakt(k, doelId) {
   const stukken = [];
   for (const a of activiteiten(k)) {
     const direct = a.doelen.includes(doelId), via = a.doelen.filter(d => verder.includes(d));
-    if (direct || via.length) stukken.push({ soort: a.soort, id: a.id, titel: a.titel, concept: !a.zichtbaar,
+    if (direct || via.length) stukken.push({ soort: a.soort, id: a.id, titel: a.titel, concept: !a.zichtbaar && !a.vervallen, vervallen: a.vervallen || null,
       waarom: direct ? 'gaat over dit leerdoel' : 'bouwt erop voort met ' + via.map(d => DOELEN[d].naam).join(', ') });
   }
   return { doel: kort(doelId), bouwtVoort: verder.map(kort), stukken };

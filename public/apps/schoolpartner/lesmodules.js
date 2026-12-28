@@ -10,7 +10,7 @@ window.SPart = window.SPart || {};
 window.SPart.lesmodules = function () {
   var P = window.SPart, kl = P.kl, esc = P.esc, meld = P.meld;
   var q = function (id) { return document.getElementById(id); };
-  var MODULES = [], KEUZE = { opdracht: [], toets: [] };
+  var H = P.herkomst, MODULES = [], KEUZE = { opdracht: [], toets: [] };
   var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets' };
   if (!q('modVorm')) return;
   var D = window.SPart.lesconcept = window.SPart.lesconcept || { id: null, stukken: [] };
@@ -56,6 +56,7 @@ window.SPart.lesmodules = function () {
       : s === 'link' ? '<input class="veld" id="stIn" type="url" maxlength="500" placeholder="https://" aria-label="Adres">'
       : s === 'doel' ? '<input class="veld" id="stIn" maxlength="80" placeholder="Leerdoel uit de leerlijn, zoals rekenen.g3.optellen-tot-20" aria-label="Leerdoel">'
       : '<select class="veld" id="stIn" aria-label="Kies">' + KEUZE[s].map(function (x) { return optie(x.id, x.titel || x.naam); }).join('') + '</select>';
+    q('stInhoud').insertAdjacentHTML('beforeend', H.velden(s));
   }
 
   function voegToe() {
@@ -64,16 +65,18 @@ window.SPart.lesmodules = function () {
     var stuk = { soort: s, titel: q('stTitel').value.trim() };
     if (s === 'uitleg') stuk.tekst = w; else if (s === 'link') stuk.url = w; else stuk.ref = w;
     if (!stuk.titel && (s === 'uitleg' || s === 'link')) return meld('Geef dit stuk een titel.');
+    H.lees(stuk);
     D.stukken.push(stuk);
     q('stTitel').value = ''; inhoud(); stukken();
   }
 
   function stukken() {
     q('modStukken').innerHTML = D.stukken.map(function (s, i) {
-      return '<div class="item"><span><b>' + esc(s.titel || s.ref) + '</b> <span class="stil">' + SOORT[s.soort] + '</span></span><span>' +
+      return '<div class="item"><span><b>' + esc(s.titel || s.ref) + '</b> <span class="stil">' + SOORT[s.soort] + H.regel(s) + '</span></span><span>' + H.knop(s, i) +
         (i ? '<button class="knop" data-op="' + i + '" aria-label="Zet hoger">Hoger</button> ' : '') +
         '<button class="knop" data-eruit="' + i + '">Haal eruit</button></span></div>';
     }).join('') || '<p class="stil">Er zit nog niets in deze module.</p>';
+    H.bind(q('modStukken'), D.stukken, stukken);
     q('modStukken').querySelectorAll('[data-op]').forEach(function (b) {
       b.addEventListener('click', function () { var i = Number(b.dataset.op); D.stukken.splice(i - 1, 0, D.stukken.splice(i, 1)[0]); stukken(); });
     });

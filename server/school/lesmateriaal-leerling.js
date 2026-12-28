@@ -2,7 +2,7 @@
    en dit heb ik gelezen. Hoort bij ./lesmateriaal.js, dat de grenzen opschrijft.
    Een ouder kijkt mee; afvinken doet het kind zelf. */
 const { DOELEN } = require('../kern/leerstof');
-const { ZELF_AF, stukAf, toegang } = require('../kern/lesroute');
+const { ZELF_AF, stukAf, toegang, gebruikDicht } = require('../kern/lesroute');
 
 module.exports = (sctx, { zoek, vandaag }) => {
   const { router, save, nu, klasLeerling } = sctx;
@@ -14,7 +14,7 @@ module.exports = (sctx, { zoek, vandaag }) => {
       const toe = toegang(k, m, l.sleutel, dag, t);
       // een dichte module laat zien DAT hij er is, niet wat erin staat
       return { id: m.id, titel: m.titel, intro: m.intro, open: toe.open, waarom: toe.waarom || null,
-        stukken: !toe.open ? [] : m.stukken.map(s => Object.assign({}, s, { af: stukAf(k, m, s, l.sleutel, t),
+        stukken: !toe.open ? [] : m.stukken.map(s => Object.assign({}, s, gebruikDicht(s, dag) ? { url: null, dicht: gebruikDicht(s, dag) } : {}, { af: stukAf(k, m, s, l.sleutel, t),
           zelfAf: ZELF_AF.includes(s.soort) },
         s.soort === 'doel' && DOELEN[s.ref] ? { tekst: DOELEN[s.ref].les, uitleg: (DOELEN[s.ref].uitleg || []).map(u => u.tekst) } : {})) };
     }) });
@@ -27,6 +27,7 @@ module.exports = (sctx, { zoek, vandaag }) => {
     const s = m && m.zichtbaar && m.stukken.find(x => x.id === String(req.body.stukId || ''));
     if (!s) return res.status(404).json({ error: 'Dit stuk staat niet in je les.' });
     if (!toegang(k, m, l.sleutel, vandaag(), nu()).open) return res.status(403).json({ error: 'Deze les is nog niet open.' });
+    if (gebruikDicht(s, vandaag())) return res.status(410).json({ error: gebruikDicht(s, vandaag()) });
     if (!ZELF_AF.includes(s.soort)) return res.status(400).json({ error: 'Dit stuk is vanzelf af als je het hebt ingeleverd.' });
     if (!m.gedaan) m.gedaan = {};
     const mijn = new Set(Object.hasOwn(m.gedaan, l.sleutel) ? m.gedaan[l.sleutel] : []);

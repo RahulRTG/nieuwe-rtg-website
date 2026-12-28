@@ -133,7 +133,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 782 | 82 | 15 | 331 |
+| `member` | 782 | 82 | 15 | 330 |
 | `supplier` | 692 | 145 | 5 | 261 |
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
@@ -158,9 +158,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1319 |
+| kern-namen die routes aanraken | 1318 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1126 |
+| daarvan door precies één domein | 1125 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

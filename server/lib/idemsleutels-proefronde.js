@@ -36,6 +36,14 @@ const SLEUTELS = {
   'POST /api/foundation/school/opdracht/maak': { zelfdeVerzoek: true },     // titel, verplicht
   'POST /api/foundation/school/module/maak': { zelfdeVerzoek: true },       // titel, verplicht
   'POST /api/foundation/school/module/kopieer': { zelfdeVerzoek: true },    // klas, bronklas en module, alle drie verplicht
+  /* Bijlagen bij een opdracht (28 december 2026). De route herkent een
+     herhaling zelf; een bewaard antwoord zou een foto noemen die intussen weg is. */
+  'POST /api/foundation/school/opdracht/bijlage/kies': { nietIdempotent: true,
+    waarom: 'de route herkent dezelfde foto aan de inhoud en geeft dan dezelfde bijlage terug, zolang die er nog is' },
+  'POST /api/foundation/school/opdracht/bijlage/weg': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
+  'POST /api/foundation/school/opdracht/bijlage/wis': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
+  'POST /api/foundation/school/opdracht/bijlage/toon': { leest: true },
+  'POST /api/foundation/school/opdracht/bijlage/lees': { leest: true },
   'POST /api/foundation/school/excursie/maak': { zelfdeVerzoek: true },     // titel, verplicht
   'POST /api/foundation/school/bijdrage/maak': { zelfdeVerzoek: true },     // titel + bedrag, allebei verplicht
   /* De telefoonboom BOUWT OPNIEUW uit de huidige klaslijst en zet het alarm op

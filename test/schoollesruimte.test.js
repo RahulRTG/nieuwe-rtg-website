@@ -85,7 +85,7 @@ test('een toets van voor deze laag houdt zijn oude gedrag', () => {
 });
 
 test('de feedbackkring geeft nooit eigen werk en iedereen evenveel', () => {
-  const werk = Object.fromEntries('abcde'.split('').map(x => [x, { id: x, leden: ['kind-' + x], stand: 'ingeleverd' }]));
+  const werk = Object.fromEntries('abcde'.split('').map(x => [x, { id: x, leden: ['kind-' + x], stand: 'ingeleverd', versies: [{ tekst: 'werk' }] }]));
   const paren = verdeel({ werk }, 2, r => r);
   assert.equal(paren.length, 10);
   assert.ok(paren.every(p => p.van !== 'kind-' + p.voor));

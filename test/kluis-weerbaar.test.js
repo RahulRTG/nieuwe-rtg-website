@@ -187,3 +187,21 @@ test('7. een codenaam komt uit de vaste lijst plus vier hex en verraadt niets', 
   }
   assert.ok(gezien.size > 30, 'niet steeds dezelfde');
 });
+
+test('sleutelVoor: per doel en geheim een vaste sleutel, en nooit de bewaarde buffer zelf', () => {
+  const kluis = require('../server/accounts/kluis'), S = require('../server/accounts/state'), oud = S.SECRET;
+  try {
+    S.SECRET = Buffer.alloc(32, 1);
+    const a = kluis.sleutelVoor('doel-a'), zuiver = kluis.afleidSleutel(S.SECRET, 'doel-a');
+    assert.deepEqual(a, zuiver);
+    a.fill(0); // een slordige aanroeper
+    assert.deepEqual(kluis.sleutelVoor('doel-a'), zuiver);
+    assert.notDeepEqual(kluis.sleutelVoor('doel-b'), zuiver);
+    assert.equal(kluis.sleutelVoor(''), null);
+    S.SECRET = Buffer.alloc(32, 2);
+    assert.deepEqual(kluis.sleutelVoor('doel-a'), kluis.afleidSleutel(S.SECRET, 'doel-a'), 'een nieuw geheim geeft een nieuwe sleutel');
+    assert.notDeepEqual(kluis.sleutelVoor('doel-a'), zuiver);
+    S.SECRET = null;
+    assert.equal(kluis.sleutelVoor('doel-a'), null, 'zonder geheim geen oude sleutel');
+  } finally { S.SECRET = oud; }
+});

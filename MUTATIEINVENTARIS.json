@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T21:04:28.556Z",
-  "commit": "a91fe3a87",
+  "op": "2026-12-28T21:43:24.967Z",
+  "commit": "6153591bc",
   "boomVuil": false,
-  "boomAnders": 4,
+  "boomAnders": 3,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v24.24.0",
   "invoer": {
@@ -7003,9 +7003,9 @@
   "mutatie": 5696,
   "mutatieBuitenSchakel": 5666,
   "idempotentieAanroepbaar": 5656,
-  "werkelijkAangeroepen": 5587,
-  "bewijsMetSleutel": 1840,
-  "bewijsZonderSleutel": 288,
+  "werkelijkAangeroepen": 5599,
+  "bewijsMetSleutel": 1849,
+  "bewijsZonderSleutel": 289,
   "verklaard": 1029
  },
  "autorisatie": {

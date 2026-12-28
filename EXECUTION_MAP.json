@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T21:04:11.582Z",
-   "commit": "a91fe3a87",
+   "op": "2026-12-28T21:43:03.589Z",
+   "commit": "6153591bc",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6999,8 +6999,8 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "e86e170d87a64cc2",
-  "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
+  "ROUTEBRON.json": "370bf187aecb70c9",
+  "IDEMPROEF.json": "f84a423a0404a045",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
   "VERTROUWEN.json": "a029397fcef72f91",
@@ -7084,7 +7084,7 @@
   "capabilities": 5688,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 101,
+  "zonderHerhaalproef": 89,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -20493,7 +20493,7 @@
     "regel": 27,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21121,7 +21121,7 @@
     "regel": 25,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21134,7 +21134,7 @@
     "regel": 49,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21770,7 +21770,7 @@
     "regel": 82,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21783,7 +21783,7 @@
     "regel": 161,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21796,7 +21796,7 @@
     "regel": 151,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21809,7 +21809,7 @@
     "regel": 118,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21822,7 +21822,7 @@
     "regel": 129,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -28014,7 +28014,7 @@
   },
   {
    "pad": "/api/leerstof/nakijken",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
     "regel": 12,
@@ -28027,7 +28027,7 @@
   },
   {
    "pad": "/api/leerstof/nakijken/oordeel",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
     "regel": 14,
@@ -28040,7 +28040,7 @@
   },
   {
    "pad": "/api/leerstof/nakijken/stuk",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
     "regel": 13,
@@ -42777,13 +42777,13 @@
   },
   {
    "pad": "/api/office/leerstof/afgekeurd",
-   "rol": "",
+   "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
     "regel": 15,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"

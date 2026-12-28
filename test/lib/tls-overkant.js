@@ -29,7 +29,7 @@ function mailGesprek(sok, opwaarderen) {
 async function overkant(tlsOpties, { plat, zwijgt } = {}) {
   const na = s => zwijgt ? s.on('error', () => {}) : mailGesprek(s);
   const servers = {
-    web: https.createServer(tlsOpties, (q, s) => { q.resume(); s.end(JSON.stringify({ ok: true, ontvangst: 'x', tekst: 'KVK '.repeat(30) })); }),
+    web: https.createServer(tlsOpties, (q, s) => { q.resume(); s.end(JSON.stringify({ ok: true, ontvangst: 'x', tekst: 'KVK '.repeat(300) })); }),
     redis: tls.createServer(tlsOpties, s => { s.on('error', () => {}); s.on('data', () => s.write('+PONG\r\n')); }),
     smtps: tls.createServer(tlsOpties, s => { s.write('220 hoi\r\n'); mailGesprek(s); }),
     smtp: net.createServer(s => { s.write('220 hoi\r\n'); mailGesprek(s, plat ? null : sok => na(new tls.TLSSocket(sok, { isServer: true, ...tlsOpties }))); })

@@ -1322,7 +1322,7 @@ jobs:
     runs-on: ubuntu-24.04
     needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'full'
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

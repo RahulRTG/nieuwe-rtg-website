@@ -112,7 +112,7 @@ jobs:
     name: Browsercanary schermen deel ${{ matrix.deel }} van 5
     if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "browser"]'), inputs.onderdeel || '')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

@@ -51,11 +51,11 @@ module.exports = ({ crypto, id, schoon, pay, opslag, bewerkCollectie }) => {
      het merk hierboven een storing, dan telde een herhaling een ander bedrag onder
      dezelfde sleutel: dan bleef de reis steken, of kreeg het lid meer dan de prijs. Een
      storing slaat dit kaartje vanaf hier over (./storing). */
-  const kaartClaim = (nr, klopt, prijs) => bewerkCollectie({ mobKaartjes: 'lijst' }, data => {
+  const kaartTerugClaim = (nr, klopt, prijs) => bewerkCollectie({ mobKaartjes: 'lijst' }, data => {
     const k = data.mobKaartjes.find(x => x.id === nr);
     if (!k || !klopt(k)) return null;
     if (!Number.isSafeInteger(k.heelTerug)) k.heelTerug = prijs - ((k.terugbetaald && k.terugbetaald.centen) || 0);
     return { centen: k.heelTerug };
   }, { duurzaam: true });
-  return { kaartClaim, aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug };
+  return { kaartTerugClaim, aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug };
 };

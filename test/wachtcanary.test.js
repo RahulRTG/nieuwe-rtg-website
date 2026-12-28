@@ -22,9 +22,9 @@ test('de canary draait letterlijk de benen, de omgeving en het oordeel van ci.ym
 });
 
 test('elk deel houdt zijn termijn, en een ander deel stopt niet als er een zakt', () => {
-  for (const [id, delen] of [['browser', 5], ['a11y', 4]]) {
+  for (const [id, delen, minuten] of [['browser', 5, 60], ['a11y', 4, 45]]) {
     const job = jobs[id];
-    assert.equal(Number(job['timeout-minutes']), 45, id);
+    assert.equal(Number(job['timeout-minutes']), minuten, id);
     assert.deepEqual(job.strategy.matrix.deel.map(Number), Array.from({ length: delen }, (_, i) => i + 1), id);
     assert.equal(String(job.strategy['fail-fast']), 'false', id);
     assert.ok(!('continue-on-error' in job), id);

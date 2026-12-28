@@ -27,7 +27,7 @@ module.exports = (ctx) => {
     findSupplier, ovPrijsVan, modAan, magVerkopen, notify, opslag } = ctx;
   const koop = require('./kaartkoop')(ctx);
   // hoe een aankoop heet, en hoe zij dichtgaat na een uitval: ./kaartherstel
-  const { kaartClaim, aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug } = require('./kaartherstel')(ctx);
+  const { kaartTerugClaim, aankoopVan, kaartBeweging, kaartStaak, kaartGestaakt, kaartTerug } = require('./kaartherstel')(ctx);
 
   function ensureKaartjes() {
     opslag.bak('mobKaartjes');
@@ -125,5 +125,5 @@ module.exports = (ctx) => {
     return { ok: true, ...(uit.herhaald ? { herhaald: true } : {}), kaartje: ctx.kaartBeeld(uit.kaart, true) };
   }
 
-  return { KAART_PRODUCTEN: PRODUCTEN, ensureKaartjes, kaartMet, kaartenVan, kaartStand, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartClaim };
+  return { KAART_PRODUCTEN: PRODUCTEN, ensureKaartjes, kaartMet, kaartenVan, kaartStand, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartTerugClaim };
 };

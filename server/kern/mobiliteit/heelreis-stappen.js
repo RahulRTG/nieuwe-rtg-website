@@ -10,7 +10,7 @@ const { bevestigdeBoeking } = require('./betaalbewijs');
 const geduldig = require('./geduld');
 
 module.exports = (ctx) => {
-  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartClaim, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
+  const { opdrachtMaak, opdrachtMet, opdrachtAnnuleer, kaartKoop, kaartStaak, kaartGestaakt, kaartTerug, kaartTerugClaim, kaartMet, codenaamVan, lucht, opslag, pay, save } = ctx;
   const idemVan = (r, d) => 'hr:' + r.id + ':' + d.id;
   const order = geduldig((session, r, d, meer) => lucht().orderMaak(session, codenaamVan(session.key),
     Object.assign({ id: r.vluchtId, aantal: r.aantal, prijs: d.perStuk, kenmerk: d.kenmerk, bron: d.bron, idem: idemVan(r, d) }, meer)));
@@ -84,7 +84,7 @@ module.exports = (ctx) => {
       if (k && !klopt(k)) return { status: 409, error: 'Het kaartje hoort niet meer bij deze reis.' };
       let centen = d.prijs;
       if (k) {
-        let claim; try { claim = await kaartClaim(d.ref, klopt, d.prijs); } catch (_) { return onbevestigd(); }
+        let claim; try { claim = await kaartTerugClaim(d.ref, klopt, d.prijs); } catch (_) { return onbevestigd(); }
         if (!claim) return onbevestigd();
         centen = claim.centen;
       }

@@ -187,6 +187,15 @@ integratie op zichzelf geen onafhankelijke organisatiehandhaving: de bestaande
 `ci-beleidsgrens` en onafhankelijk gepind beleid moeten wijzigingen aan controles
 beoordelen. CURE promoot dat beleid niet en geeft zichzelf geen goedkeuring.
 
+### Kwalificatie van de kandidaatcontrole (28 december 2026)
+
+De gecombineerde reeks voor de kandidaatcontrole, Envelope, voorbereiding,
+onafhankelijke beleidsgrens en eerdere Git-padreparatie slaagt voor 173 tests,
+zonder skips. Vier geïsoleerde procesmutaties worden gevangen: wijzigingsbinding
+uitschakelen, ongedekte scope toelaten, eindbeoordelingen overslaan en de
+basisbinding weglaten. De bronboom is bij deze mutaties niet aangepast. Dit zijn
+instrumentproeven; onafhankelijk beheerde onbekende examencases blijven open.
+
 ### Kwalificatie van de taakvoorcontrole (28 december 2026)
 
 De gecombineerde regressiereeks telt 130 geslaagde tests zonder skips, waarvan

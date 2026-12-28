@@ -91,10 +91,15 @@ async function opVolgorde(pool, stappen) {
   try {
     await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
     for (const stap of stappen) {
-      samen.push(stap());
+      /* Dezelfde 503 van het ankeralarm als bij `lukt`: dat verzoek komt nooit bij het slot, en er is niets
+         bewaard. Zolang deze stap nog niet wacht, gaat hij dus opnieuw; daarna telt elk antwoord. */
+      const beurt = { wacht: false };
+      const probeer = async () => { for (;;) { const r = await stap(); if (r.status !== 503 || beurt.wacht) return r; await new Promise((k) => setTimeout(k, 100)); } };
+      samen.push(probeer());
       await wachtOpWaarde(async () => Number((await pool.query("SELECT count(*) AS n FROM pg_locks l JOIN pg_database d ON d.oid = l.database"
         + " WHERE l.locktype = 'advisory' AND NOT l.granted AND d.datname = current_database()")).rows[0].n) >= samen.length,
       { ms: 20000, wat: samen.length + ' verzoek(en) voor het slot' });
+      beurt.wacht = true;
     }
     await slot.query("SELECT pg_advisory_unlock(hashtext('apiSpoor')::bigint)");
     return await Promise.all(samen);

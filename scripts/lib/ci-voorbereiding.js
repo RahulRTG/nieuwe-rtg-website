@@ -54,7 +54,7 @@ const UITZONDERINGEN = {
   "ci.yml:gewichtvoorstel": "bc797ae873636d1fa682ea2260bb37940850e017a1cbb2081064ca47919c5d7d",
   "mutationproof.yml:aggregate": "265e7154cf1777c05407de47de25e0d007f0abd0615cb37b7f3cb55ce3a302c5",
   "ronde.yml:output-aggregate": "8961fa64e0f240b133cae84df24f3126e7adbf5987d058faaf3f5fa8588e4765",
-  "ronde.yml:registers-pr": "7e9eb12ab5f46aa08983136ae70d4094096e33aa5be15bd80ad1e753b1f502f9",
+  "ronde.yml:registers-pr": "6ea8e20e7bba9490eb031df4ed0d54282987799cfd380ae6c295cd15dcd454da",
   "wacht.yml:runtime": "60402cca1af9b824086d04e17659bb0b0a9dee3cf8475be51eac2ba8a58f171e",
   "wacht.yml:wet": "b6fc2afe3dc732686bb7d95eb0af16d2b9a3886276d5467ad848651cfe4aaa45"
 };
@@ -170,7 +170,7 @@ function controleer(tekst, bestand) {
     const afdruk = waarde => createHash('sha256').update(JSON.stringify(waarde)).digest('hex');
     const voorwaarden = Object.entries(jobs).filter(([id]) => id !== 'voorbereiding')
       .map(([id, job]) => [id, job.if || '']);
-    if (afdruk(voorwaarden) !== '040ecf8aa4b5f52c2dc60905618009a328c36236d6f24dd3adc94155f1d48243')
+    if (afdruk(voorwaarden) !== '41b538b7cc236ef8ae9303d3ba8427d3240887ac417448578498d58a1fed6a40')
       fout('gewijzigde job/scope kan de producentvoorbereiding gebruiken');
     if (afdruk(jobs['performance-debt']) !== 'ed814ba00ae6e461f0dc71f109c9620386b7ce4add4411e0bf8b9b47bb067d00')
       fout('performanceproducent wijkt af van het beoordeelde meet- en bewijscontract');

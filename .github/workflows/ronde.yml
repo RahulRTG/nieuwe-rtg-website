@@ -895,7 +895,9 @@ jobs:
   registers-pr:
     name: De registers van de ronde als voorstel (concept-PR)
     needs: dekking
-    if: always() && needs.dekking.result != 'skipped' && needs.dekking.result != 'cancelled'
+    # Alleen vanaf main: het voorstel gaat naar main. Een ronde op een andere tak
+    # zou al het werk van die tak meenemen; daar blijft het artefact `registers`.
+    if: always() && github.ref == 'refs/heads/main' && needs.dekking.result != 'skipped' && needs.dekking.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -603,10 +603,12 @@ async function main() {
         ' -- dan zouden hun paren "niet beproefd" heten terwijl de proef zelf de reden is');
 
       /* De twee proefleden. Lukt er een niet, dan meet de ronde zoals vroeger:
-         de zware paden blijven dan eerlijk `nietBeproefd`, nooit stil. */
+         de zware paden blijven dan eerlijk `nietBeproefd`, nooit stil. Een gewone
+         registratie is gratis en de bank vraagt een betaalde pas; die staat klaar
+         in de database van deze wegwerpserver. */
       const kaal = (pad, lijf, tok) => roep(srv.basis, pad, tok, lijf);
-      const pl = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Herstel', basis: srv.basis });
-      const pa = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Tegenrekening', basis: srv.basis });
+      const pl = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Herstel', basis: srv.basis, betaaldeTestDatamap: srv.datamap });
+      const pa = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Tegenrekening', basis: srv.basis, betaaldeTestDatamap: srv.datamap });
       for (const p of [pl, pa]) if (p.klaar) TOESTEL.set(p.klaar.token, p.klaar);
       if (pl.klaar) ALS.set(sessies.member.token, pl.klaar.token);
       if (!STIL || !(pl.klaar && pa.klaar)) console.log('  proefleden met een gebonden toestel: ' + [pl, pa].map(p => p.klaar

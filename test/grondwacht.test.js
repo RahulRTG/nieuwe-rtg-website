@@ -478,10 +478,18 @@ test('wetwacht: meet gebruikt de meegegeven haler en vangt zijn fouten', async (
   const bronnen = [{ code: 'a', bron: 'url-a' }, { code: 'b', bron: 'url-b' }];
   const m = await wetwacht.meet(bronnen, async url => {
     if (url === 'url-b') throw new Error('HTTP 503');
-    return '<p>tekst</p>';
+    return '<p>' + 'tekst '.repeat(300) + '</p>';
   });
   assert.ok(m.a.afdruk);
   assert.equal(m.b.fout, 'HTTP 503');
+});
+
+test('wetwacht: een wachtscherm of lege pagina is niet gemeten en wordt nooit een nulpunt', async () => {
+  const m = await wetwacht.meet([{ code: 'leeg', bron: 'x' }, { code: 'echt', bron: 'y' }],
+    async url => url === 'x' ? '<html><script>' + 'x'.repeat(9000) + '</script>Even geduld</html>' : '<p>' + 'artikel een. '.repeat(200) + '</p>');
+  assert.match(m.leeg.fout, /wachtscherm of lege pagina/);
+  assert.equal(m.leeg.afdruk, undefined);
+  assert.match(m.echt.afdruk, /^[0-9a-f]{32}$/);
 });
 
 test('wetwacht: het echte register laadt en elk raakt-doel bestaat', () => {

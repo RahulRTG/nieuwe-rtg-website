@@ -150,11 +150,18 @@ function vergelijk(register, metingen) {
 
 /* ---------- meten -------------------------------------------------------- */
 
+const MIN_TEKENS = 1000;
+
 async function meet(bronnen, haal = standaardHaler) {
   const metingen = {};
   for (const bron of bronnen) {
     try {
-      metingen[bron.code] = { afdruk: afdruk(normaliseer(await haal(bron.bron))) };
+      const tekst = normaliseer(await haal(bron.bron));
+      /* EEN LEGE PAGINA IS GEEN WET. Een uitgever kan een robot een wachtscherm
+         of een lege pagina geven met een geslaagde statuscode. Zo'n scherm als
+         nulpunt vastleggen zou elke latere wijziging onzichtbaar maken. */
+      if (tekst.length < MIN_TEKENS) throw new Error('maar ' + tekst.length + ' tekens tekst: een wachtscherm of lege pagina, niet de bron');
+      metingen[bron.code] = { afdruk: afdruk(tekst), tekens: tekst.length };
     } catch (e) {
       metingen[bron.code] = { fout: String((e && e.message) || e).slice(0, 120) };
     }
@@ -164,7 +171,8 @@ async function meet(bronnen, haal = standaardHaler) {
 
 async function standaardHaler(url) {
   const r = await extern(url, { headers: { 'user-agent': 'rtg-wetwacht', 'accept-language': 'nl' }, redirect: 'follow' });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
+  // 202 is bij een uitgever "kom later terug" en draagt de tekst niet.
+  if (r.status !== 200) throw new Error('HTTP ' + r.status);
   return r.text();
 }
 
@@ -221,6 +229,10 @@ if (require.main === module) {
     const bevindingen = vergelijk(register, metingen);
 
     console.log(toon(bevindingen));
+    /* De gemeten afdruk staat in het logboek, zodat een nulpunt vastgelegd kan
+       worden uit de ronde die de bron ECHT zag, ook als een ander er niet bij kan. */
+    console.log('\n  GEMETEN');
+    for (const [code, m] of Object.entries(metingen)) console.log('  ' + code + ': ' + (m.fout ? 'NIET GEMETEN' : m.afdruk + ' (' + m.tekens + ' tekens)'));
     fs.writeFileSync(path.join(WORTEL, 'WETWACHT.json'),
       JSON.stringify({ gemetenOp: new Date().toISOString(), grens: WETWACHT_GRENS, bevindingen }, null, 2) + '\n');
 

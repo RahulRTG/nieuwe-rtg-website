@@ -98,7 +98,7 @@ window.SPart.lesmodules = function () {
 
   function lijst(aantal, uitleg) {
     q('modLijst').innerHTML = (MODULES.map(function (m) {
-      return '<div class="item"><span><b>' + esc(m.titel) + '</b> <span class="stil">' + m.stukken.length + ' stukken · ' +
+      return '<div class="item"><span><b>' + esc(m.titel) + '</b> <span class="stil">' + m.stukken.length + (m.stukken.length === 1 ? ' stuk · ' : ' stukken · ') +
         (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + '</span></span><span>' +
         '<button class="knop" data-mod="' + esc(m.id) + '">Pas aan</button> <button class="knop" data-modweg="' + esc(m.id) + '">Verwijder</button></span></div>';
     }).join('') || '<p class="stil">Nog geen modules.</p>') +

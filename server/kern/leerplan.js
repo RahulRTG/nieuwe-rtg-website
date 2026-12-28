@@ -36,7 +36,7 @@ function activiteiten(k, dag) {
   for (const m of k.modules || []) for (const s of m.stukken) {
     const doel = s.soort === 'doel' ? s.ref : s.doel, dicht = gebruikDicht(s, dag);
     if (doel) uit.push({ soort: 'les', id: m.id, titel: m.titel, onderdeel: s.titel, zichtbaar: !!m.zichtbaar && !dicht, vervallen: dicht,
-      maker: s.soort === 'doel' ? 'rtg' : s.soort === 'link' ? 'extern' : 'docent', doelen: [doel] });
+      maker: s.soort === 'doel' ? 'rtg' : s.soort === 'link' || (s.gebruik && s.gebruik.grond !== 'eigen-werk') ? 'extern' : 'docent', doelen: [doel] });
   }
   for (const o of k.opdrachten || []) if (o.doel) uit.push({ soort: 'opdracht', id: o.id, titel: o.titel, zichtbaar: true, doelen: [o.doel] });
   for (const t of k.toetsen || []) uit.push({ soort: 'toets', id: t.id, titel: t.naam, zichtbaar: true, doelen: t.doelen || [] });

@@ -149,4 +149,5 @@ module.exports = (sctx) => {
   });
 
   require('./lesmateriaal-leerling')(sctx, { zoek, vandaag });
+  require('./invoer')(sctx, { leesModule, max: MAX_MODULES });
 };

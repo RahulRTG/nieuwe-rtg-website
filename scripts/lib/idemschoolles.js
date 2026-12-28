@@ -59,6 +59,9 @@ function maakVoorzieningen() {
     return { opdrachtId, kinderen };
   };
   const FOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  // een Word-bestand van een alinea, gemaakt met de schrijver van RTG Office
+  const WORD = 'data:application/zip;base64,' + require('../../server/kern/office/zip').pak({
+    'word/document.xml': '<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Een korte uitleg.</w:t></w:r></w:p></w:body></w:document>' }).toString('base64');
   const bijlage = async (x) => {
     const kind = (await x.kinderen())[0];
     const { opdracht: o } = await x.roep('/school/opdracht/maak', Object.assign({ titel: vers('opdracht'), uitleg: 'Maak een foto.', magBijlagen: true }, x.leraar));
@@ -103,6 +106,9 @@ function maakVoorzieningen() {
       return Object.assign({ opdrachtId, peerId: o.teLezen[0].id, sterk: 'Duidelijk.', tip: 'Noem je bron.' }, kinderen[0]);
     }),
     [p('module/maak')]: vak(async () => ({ titel: vers('les'), stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] })),
+    [p('invoer/lees')]: vak(async () => ({ naam: 'les.docx', dataUrl: WORD })),
+    [p('invoer/neem')]: vak(async () => ({ modules: [{ titel: vers('les'), stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }],
+      gebruik: { grond: 'eigen-werk', houder: 'Juf Vos' } })),
     [p('module/zet')]: vak(async (x) => { const m = await module(x); return { moduleId: m.id, titel: vers('les'), zichtbaar: true, stukken: m.stukken }; }),
     [p('module/weg')]: vak(async (x) => ({ moduleId: (await module(x)).id })),
     [p('module/kopieer')]: vak(async (x) => ({ moduleId: (await module(x)).id, vanKlas: x.w.klasCode })),

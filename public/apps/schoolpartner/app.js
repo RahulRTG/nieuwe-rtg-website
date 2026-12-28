@@ -178,6 +178,7 @@
     window.SPart.toetslijst();
     if (window.SPart.opdrachten) window.SPart.opdrachten();
     if (window.SPart.lesmodules) window.SPart.lesmodules();
+    if (window.SPart.invoer) window.SPart.invoer();
     if (window.SPart.leerplan) window.SPart.leerplan();
     if (window.SPart.presentie) window.SPart.presentie();
     if (window.SPart.rapport) window.SPart.rapport();
@@ -299,6 +300,7 @@
   });
 
   window.SPart = window.SPart || {};
+  window.SPart.klasCode = function () { return KLAS; };
   window.SPart.kl = kl; window.SPart.sk = sk; window.SPart.esc = esc; window.SPart.meld = meld; window.SPart.werkbank = werkbank;
   $('#rapMaak').addEventListener('click', function () { if (window.SPart.rapportMaken) window.SPart.rapportMaken(); });
 

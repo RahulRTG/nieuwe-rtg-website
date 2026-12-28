@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 74 modules, **247 endpoints** | `server/school/` |
+| schooladministratie (server) | 78 modules, **249 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **247 van 247** endpoints verantwoord (244 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **249 van 249** endpoints verantwoord (246 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 247 van 247 (gemeten 28 december 2026; 244 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 249 van 249 (gemeten 28 december 2026; 246 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
@@ -1092,6 +1092,28 @@ als de leraar dat bij de opdracht aanzet. De regels staan in
 - **Grenzen:** 5 per versie, 4 MB per stuk, 30 per leerling per opdracht. Elk
   bestand gaat eerst door de virusscanner.
 
+### Bestaand lesmateriaal invoeren
+
+Een school die overstapt, neemt haar lessen mee. `school/invoer.js` leest een
+Word-bestand (geknipt op de koppen) of een Common Cartridge, de open vorm die
+Canvas, Blackboard en Moodle kunnen maken. De route `lees` geeft een voorstel en
+bewaart niets, ook het bestand niet; `neem` zet de gekozen modules als concept in
+de klas, alles of niets.
+
+- **Zonder gebruiksrecht komt er niets in.** De docent zegt op welke grond en van
+  wie. Dat hangt aan elk stuk, de klas ziet de bron, en loopt het recht af of
+  wordt het ingetrokken, dan gaat ook de tekst dicht. Het blijft een verklaring
+  van de docent; RTG toetst geen licentie.
+- **Wat niet meekomt, staat in het verslag:** toetsen, discussies, opdrachten,
+  koppelingen, pdf's, beeld en geluid. Een formule of afbeelding in de tekst laat
+  een plek met een naam achter, geen stil gat.
+- **Een reservekopie van Moodle en een eigen export van Blackboard worden
+  geweigerd.** Daar kunnen gegevens van leerlingen in zitten.
+- **Beeld en geluid verlaten de computer van de docent niet.** De browser stuurt
+  alleen de tekstdelen van het pakket, tot 4 MB.
+- **Beproefd met zelfgemaakte pakketten** volgens de openbare opbouw. Een echte
+  export van een school is nog niet geprobeerd; doe dat voor livegang.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1102,7 +1124,7 @@ en het meten van klikgedrag.
 klas. Dat raakt de kinderbescherming.
 
 *Nog niet gebouwd:* audio en video als bijlage en aantekeningen in een document,
-QTI, LTI en SCORM, videolessen via een
+QTI (toetsvragen), LTI en SCORM, pdf en PowerPoint invoeren, videolessen via een
 externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 
@@ -1178,7 +1200,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
 | 6. Exam Studio | toetsen op de motor, toetskeuring | geen eigen vragenbank en geen toetsmatrijs |
 | 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
-| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Geen invoer van Common Cartridge, QTI, LTI, CASE of bestanden |
+| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word en Common Cartridge (§17). Geen QTI, LTI, SCORM of CASE |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
 | 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |
 | 11. Knowledge Evolution | `uitgaveRaakt()` | **nieuw in de regels**: een nieuwe uitgave wijst de geraakte activiteiten aan. Nog geen scherm. Tussen rekenen 2006 en 2026 zegt hij weinig: daar is geen eis dezelfde gebleven |

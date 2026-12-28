@@ -1,6 +1,6 @@
 /* Contracten van de schoollesruimte: lesmodules, inleveropdrachten en de
    aanpassing bij een toets, en het nakijken van het leerplan (28 december 2026; server/school/lesmateriaal*.js,
-   opdracht*.js en bijlage-regels.js, toets-aanpassing.js en leerplan.js, die laatste met
+   invoer*.js, opdracht*.js en bijlage-regels.js, toets-aanpassing.js en leerplan.js, die laatste met
    test/schoolleerplan.test.js).
 
    Drie vormen, en het verschil staat er per route bij:
@@ -27,6 +27,8 @@ const zet = (pad, toegang, gemeten) => ['POST /api/foundation/school/' + pad, {
   toegang, stand: 'PROTECTED', bewijs: { gemeten: PROEF + gemeten, op: OP }, afgetekend: AF }];
 const zetBij = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolbijlage.test.js: ' + gemeten; return r; };
+const zetIn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolinvoer.test.js: ' + gemeten; return r; };
 /* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
    de handler heeft gelezen op wat die meter niet ziet. */
 const leest = (pad, toegang) => ['POST /api/foundation/school/' + pad, {
@@ -59,6 +61,8 @@ const CONTRACTEN = Object.fromEntries([
   leest('opdracht/mijn', LEERLING),
   zet('module/maak', KLAS, DUBBELTIK),
   zet('module/kopieer', KLAS, DUBBELTIK),
+  zetIn('invoer/neem', KLAS, DUBBELTIK),
+  leest('invoer/lees', KLAS),
   zet('module/zet', KLAS, TWEEMAAL),
   zet('module/weg', KLAS, TWEEMAAL),
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),

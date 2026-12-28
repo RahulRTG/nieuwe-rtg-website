@@ -17,9 +17,10 @@ function leesEigen(s, x, schoon) {
   const doel = String(x.doel || '').trim();
   if (doel && !Object.hasOwn(DOELEN, doel)) return 'Dit leerdoel staat niet in de leerlijn.';
   if (doel) s.doel = doel;
-  if (s.soort === 'uitleg') return null;
 
+  // overgenomen tekst hoort ook van iemand; bij eigen uitleg blijft dit leeg
   const g = x.gebruik;
+  if (!g && s.soort === 'uitleg') return null;
   if (!g) return doel ? 'Zeg op welke grond u dit materiaal gebruikt; pas dan telt het mee bij een leerdoel.' : null;
   if (!GRONDEN.includes(g.grond)) return 'Kies een grond: ' + GRONDEN.join(', ') + '.';
   const houder = schoon(g.houder, 120), tot = String(g.tot || '').trim();

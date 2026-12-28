@@ -14,7 +14,7 @@ module.exports = (sctx, { zoek, vandaag }) => {
       const toe = toegang(k, m, l.sleutel, dag, t);
       // een dichte module laat zien DAT hij er is, niet wat erin staat
       return { id: m.id, titel: m.titel, intro: m.intro, open: toe.open, waarom: toe.waarom || null,
-        stukken: !toe.open ? [] : m.stukken.map(s => Object.assign({}, s, gebruikDicht(s, dag) ? { url: null, dicht: gebruikDicht(s, dag) } : {}, { af: stukAf(k, m, s, l.sleutel, t),
+        stukken: !toe.open ? [] : m.stukken.map(s => Object.assign({}, s, gebruikDicht(s, dag) ? { url: null, tekst: null, dicht: gebruikDicht(s, dag) } : {}, { af: stukAf(k, m, s, l.sleutel, t),
           zelfAf: ZELF_AF.includes(s.soort) },
         s.soort === 'doel' && DOELEN[s.ref] ? { tekst: DOELEN[s.ref].les, uitleg: (DOELEN[s.ref].uitleg || []).map(u => u.tekst) } : {})) };
     }) });

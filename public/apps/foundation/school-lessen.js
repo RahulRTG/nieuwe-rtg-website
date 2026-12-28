@@ -22,6 +22,8 @@
           return '<details class="mini"><summary>Leg het anders uit</summary><div class="ds-schooltekst">' + esc(u) + '</div></details>';
         }).join('')
       : '<div class="mini">Je vindt hem hieronder bij ' + (s.soort === 'toets' ? 'Toetsen' : 'Opdrachten') + '.</div>';
+    // wie iets overneemt, noemt de maker; ook voor de klas
+    if (s.gebruik && !s.dicht) binnen += '<div class="mini">Bron: ' + esc(s.gebruik.houder) + '</div>';
     return '<div class="h-my40"><b>' + esc(s.titel) + '</b> <span class="mini">' + SOORT[s.soort] + (s.af && !s.dicht ? ' · af' : '') + '</span>' + binnen +
       (s.zelfAf && !ouder && !s.dicht ? '<button class="knop grijs mini" data-stuk="' + esc(x.klas.code) + '|' + esc(m.id) + '|' + esc(s.id) + '|' + (s.af ? '0' : '1') + '">' +
         (s.af ? 'Zet weer open' : 'Dit heb ik gedaan') + '</button>' : '') + '</div>';

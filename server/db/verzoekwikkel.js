@@ -136,7 +136,8 @@ module.exports = function maakWikkel({ vakVoor, bijStam, eisMutatieOpen }) {
       set(t, p, v) {
         eisMutatieOpen(ctx);
         const rij = doel(t), uit = stamVan(v, sleutel), vak = uit && vakMet(t);
-        if (vak && overschrijft(v, uit, { sleutel, vak, t, rij, p, ouder })) throw verouderd(ctx, sleutel);
+        if (vak && overschrijft(v, uit, { sleutel, vak, t, rij, p, ouder,
+          eigen: ctx.eerder && ctx.eerder.get(sleutel) })) throw verouderd(ctx, sleutel);
         return Reflect.set(rij, p, losWaarde(v));
       },
       deleteProperty(t, p) { eisMutatieOpen(ctx); return Reflect.deleteProperty(doel(t), p); },

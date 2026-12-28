@@ -58,13 +58,14 @@ function opslag(begin) {
   const deur = require('../../server/db/postgres-poorten')({ store: 'postgres', db: state.db, motor: () => pg, klaar: () => true,
     slot, onFout: (e, bron) => { storingen.push(bron + ': ' + e.message); if (stand.opFout) stand.opFout(e, bron); } });
   const eind = require('../../server/db/verzoekcommit')({ motor: () => pg, slot, state, gezond: () => true, reden: () => '', ongezond() {} });
-  /* Een verzoek: de handler, en bij een goed antwoord de commit aan het eind. */
+  /* Een verzoek: de handler, en bij een goed antwoord de commit aan het eind. `geweigerd` zegt dat er geen
+     goed antwoord is, of kijkt daarvoor naar wat de handler teruggaf. */
   async function verzoek(handler, { geweigerd } = {}) {
     const ctx = context.nieuw();
     return context.voer(ctx, async () => {
       try {
         const uit = await handler(ctx);
-        if (!geweigerd) { await eind.commit(ctx); ctx.verzoekGecommit = true; }
+        if (!(typeof geweigerd === 'function' ? geweigerd(uit) : geweigerd)) { await eind.commit(ctx); ctx.verzoekGecommit = true; }
         return uit;
       } finally { context.sluit(ctx); }
     });

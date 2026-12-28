@@ -22,6 +22,12 @@ function toestel() {
     crypto.sign('sha256', Buffer.from(tekst), { key: paar.privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url') };
 }
 
+const handtekening = (o, voerUit) => {
+  const hand = require('../server/kern/kantoor/tweedehandtekening')({ db, save, bewerkCollectie: o.stap });
+  hand.registreer('proef', { wat: 'een proef', voerUit });
+  return { hand, vraag: async () => (await o.verzoek(() => hand.vraag({ actie: 'proef', lijf: {}, door: 'user-1' }))).aanvraag.id };
+};
+
 /* De handeling lukt, de bank zegt nee, of zij valt om: drie keer dezelfde vraag, want alle drie verbruiken haar. */
 for (const [uitslag, doe, eerst] of [
   ['lukt', () => ({ ok: true }), 200],
@@ -29,13 +35,12 @@ for (const [uitslag, doe, eerst] of [
   ['valt om', () => { throw new Error('de lijn is weg'); }, 'fout']
 ]) {
   test('tweede handtekening die ' + uitslag + ': vier bevestigingen tegelijk, een uitvoering, en daarna is zij weg', async () => {
-    const o = opslag({ kantoorHandtekeningen: [] });
-    const hand = require('../server/kern/kantoor/tweedehandtekening')({ db, save, bewerkCollectie: o.stap });
     let keer = 0;
-    hand.registreer('proef', { wat: 'een proef', voerUit: async () => { keer++; await even(); return doe(); } });
-    const { id } = (await o.verzoek(() => hand.vraag({ actie: 'proef', lijf: {}, door: 'user-1' }))).aanvraag;
+    const o = opslag({ kantoorHandtekeningen: [] });
+    const { hand, vraag } = handtekening(o, async () => { keer++; await even(); return doe(); });
+    const id = await vraag();
     const teken = () => o.verzoek(() => hand.bevestig({ id, door: 'user-2' })).then(r => r.status || 200, () => 'fout');
-    assert.deepEqual(tel(await Promise.all([teken(), teken(), teken(), teken()])), { [eerst]: 1, 404: 3 });
+    assert.deepEqual(tel(await Promise.all([teken(), teken(), teken(), teken()])), { [eerst]: 1, 409: 3 });
     assert.equal(await teken(), 404);
     assert.equal(keer, 1);
     assert.deepEqual(o.bewaard('kantoorHandtekeningen'), []);
@@ -44,18 +49,58 @@ for (const [uitslag, doe, eerst] of [
 
 test('tweede handtekening: intrekken en bevestigen tegelijk, dan geldt er een', async () => {
   const o = opslag({ kantoorHandtekeningen: [] });
-  const hand = require('../server/kern/kantoor/tweedehandtekening')({ db, save, bewerkCollectie: o.stap });
   let keer = 0;
-  hand.registreer('proef', { wat: 'een proef', voerUit: () => { keer++; return { ok: true }; } });
+  const { hand, vraag } = handtekening(o, () => { keer++; return { ok: true }; });
   for (let ronde = 0; ronde < 6; ronde++) {
     keer = 0;
-    const { id } = (await o.verzoek(() => hand.vraag({ actie: 'proef', lijf: {}, door: 'user-1' }))).aanvraag;
+    const id = await vraag();
     const werk = [() => hand.annuleer({ id, door: 'user-1' }), () => hand.bevestig({ id, door: 'user-2' })];
     if (ronde % 2) werk.reverse();
-    const uit = await Promise.all(werk.map(w => o.verzoek(w)));
-    assert.deepEqual(tel(uit.map(r => r.status || 200)), { 200: 1, 404: 1 });
-    assert.equal(keer, uit.some(r => r.handeling) ? 1 : 0, 'wie leest dat hij heeft ingetrokken, heeft dat ook');
+    const uit = await Promise.all(werk.map(w => o.verzoek(w).catch(e => ({ status: 409, code: e.code }))));
+    const [eerste, tweede] = uit.map(r => r.status || 200).sort();
+    assert.equal(eerste, 200); assert.ok([404, 409].includes(tweede), String(tweede));
+    const [ingetrokken, uitgevoerd] = [uit.some(r => r.ingetrokken), uit.some(r => r.handeling)];
+    assert.ok(ingetrokken !== uitgevoerd && (keer === 1 || !uitgevoerd), 'wie leest dat hij heeft ingetrokken, heeft dat ook');
   }
+});
+
+test('tweede handtekening: botst het verzoek aan het eind, dan is er niets gebeurd en kan dezelfde collega het nog eens doen', async () => {
+  const o = opslag({ kantoorHandtekeningen: [], bank: { rood: false, saldo: 0 } });
+  let tussendoor = () => o.verzoek(() => { db.data.bank.saldo = 100; save(); });
+  const { hand, vraag } = handtekening(o, async () => {
+    const b = db.data.bank, saldo = b.saldo;
+    if (tussendoor) { const doe = tussendoor; tussendoor = null; await doe(); }
+    b.rood = true; b.saldo = saldo - 5; save();
+    return { ok: true };
+  });
+  const id = await vraag(), teken = () => o.verzoek(() => hand.bevestig({ id, door: 'user-2' }));
+  await assert.rejects(teken(), { code: 'PG_REQUEST_CONFLICT' });
+  assert.deepEqual(o.bewaard('bank'), { rood: false, saldo: 100 }, 'van de eerste poging staat er niets');
+  assert.deepEqual((await o.verzoek(() => hand.open())).aanvragen.map(a => a.id), [id], 'en de aanvraag is er nog');
+  assert.equal((await teken()).handeling, 'proef');
+  assert.deepEqual(o.bewaard('bank'), { rood: true, saldo: 95 });
+  assert.equal((await teken()).status, 404);
+  assert.deepEqual(o.bewaard('kantoorHandtekeningen'), []);
+});
+
+test('tweede handtekening: voert een andere server haar uit, dan wacht deze, en van een server die wegviel twee minuten', async t => {
+  const o = opslag({ kantoorHandtekeningen: [] });
+  let keer = 0, open;
+  const een = handtekening(o, () => { keer++; return new Promise(r => { open = r; }); }), twee = handtekening(o, () => { keer++; return { ok: true }; });
+  const id = await een.vraag();
+  const weg = o.verzoek(() => een.hand.bevestig({ id, door: 'user-2' }), { geweigerd: r => !!r.error });
+  while (!open) await even();
+  const geweigerd = r => !!r.error;
+  const op = (hand, wat) => o.verzoek(() => hand[wat]({ id, door: 'user-3' }), { geweigerd }).then(r => r.status || 200);
+  for (const hand of [een.hand, twee.hand]) for (const wat of ['bevestig', 'annuleer']) assert.equal(await op(hand, wat), 409, wat);
+  assert.equal(keer, 1);
+  const klok = require('../server/lib/klok'), nu = klok.nu();
+  t.mock.method(klok, 'nu', () => nu + 121000); // de eerste server gaf nooit meer antwoord
+  assert.equal(await op(twee.hand, 'bevestig'), 200);
+  assert.equal(keer, 2);
+  open({ ok: true });
+  assert.equal((await weg).status, 409, 'en als hij toch nog terugkomt, legt hij niets meer vast');
+  assert.deepEqual((await o.verzoek(() => een.hand.open())).aanvragen, []);
 });
 
 test('bezitsbewijs: een bewijs opent van vier betalingen tegelijk er een, ook als de klok stilstaat', async t => {

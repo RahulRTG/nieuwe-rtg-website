@@ -66,3 +66,29 @@ test('een oude rij in een nieuwere lijst: erbij mag altijd, eroverheen alleen al
 test('andersom, iets nieuws in een rij van eerder, legt de samenvoeging aan het eind op elkaar', async () => {
   assert.deepEqual((await verloop({ voor: () => order(), ander: erbij, na: (oud, nu) => { oud.regels = nu.regels; } })).slice(0, 2), ['vast', ['r1:1', 'r2:1', 'r3:1']]);
 });
+
+test('wat een eigen tussenstap vastlegde is geen werk van een ander; wat er daarna bij kwam wel', async () => {
+  const eigen = async doe => {
+    const o = opslag(BEGIN);
+    const r = await o.verzoek(async () => { await doe(o); context.noteerSave(); return 'vast'; }).catch(e => e.code);
+    return [r, vast(o).regels.map(x => x.id + ':' + x.n)];
+  };
+  const stap = o => o.stap('orders', l => { l.find(x => x.id === 'o1').log.push('stap'); });
+  const zonder = (lijst, id) => { order().regels = lijst.filter(x => x.id !== id); };
+  assert.deepEqual(await eigen(async o => { const oud = order().regels; oud.push({ id: 'r3', n: 1 }); await stap(o); zonder(oud, 'r1'); }),
+    ['vast', ['r2:1', 'r3:1']], 'een regel van dit verzoek zelf');
+  assert.deepEqual(await eigen(async o => { const oud = order().regels; oud[0].n = 5; await stap(o); zonder(oud, 'r2'); }), ['vast', ['r1:5']]);
+  assert.deepEqual(await eigen(async o => {
+    const oud = order().regels; oud[0].n = 5; await stap(o);
+    order().regels.push({ id: 'r3', n: 1 }); await stap(o);
+    zonder(oud, 'r2');
+  }), ['vast', ['r1:5']], 'ook over twee eigen stappen heen');
+  for (const wanneer of ['voor', 'na']) assert.deepEqual(await eigen(async o => {
+    const ander = () => o.verzoek(() => { order().regels.push({ id: 'r9', n: 1 }); context.noteerSave(); });
+    const oud = order().regels; order().log.push('eigen');
+    if (wanneer === 'voor') await ander();
+    await stap(o);
+    if (wanneer === 'na') await ander();
+    zonder(oud, 'r1');
+  }), ['PG_REQUEST_CONFLICT', ['r1:1', 'r2:1', 'r9:1']], 'een ander ' + wanneer + ' de eigen stap');
+});

@@ -350,9 +350,9 @@ test('zaakdoos: wie sleutels raadt staat met zijn adres op het bord, en de eigen
     app.post('/api/doos', (q, r) => { if (wacht({ ip: q.body.ip, body: {}, get: () => undefined }, r, 'meting')) r.json({}); });
   });
   for (const ip of ['192.0.2.1', '192.0.2.2']) for (let i = 0; i < 9; i++) assert.equal((await post('/api/doos', { ip })).status, i < 8 ? 403 : 429);
-  assert.deepEqual(vast('techniek').beveiliging.map(r => [r.type, r.ernst, r.aantal, r.meta.bron]),
-    [['doos-sleutel', 'kritiek', 1, '192.0.2.2'], ['doos-sleutel', 'kritiek', 1, '192.0.2.1']], 'twee raders zijn twee regels');
-  assert.equal(berichten.length, 2);
+  assert.deepEqual(vast('techniek').beveiliging.map(r => [r.type, r.ernst, r.aantal]), [['doos-sleutel', 'kritiek', 2]], 'twee adressen, een alarm');
+  assert.match(vast('techniek').beveiliging[0].tekst, /192\.0\.2\.2/, 'met het laatste adres erbij');
+  assert.equal(berichten.length, 1, 'wie vanaf duizend adressen raadt, stuurt de eigenaar geen duizend berichten');
 });
 
 test('zaakdoos: een meting met een verkeerde sleutel telt als afketser op het bord', async t => {

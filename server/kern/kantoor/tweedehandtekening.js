@@ -27,7 +27,8 @@
 
    2 EEN NEE WORDT GEEN JA DOOR HET NOG EENS TE VRAGEN. Een bevestiging wordt
      OPGEBRUIKT, ook wanneer de uitvoering daarna faalt -- de les die
-     `bankregie/autorisatie.js` in zijn kop uitschrijft.
+     `bankregie/autorisatie.js` in zijn kop uitschrijft. Van twee tegelijk krijgt
+     er een de beurt (./tweedehandtekening-beurt.js).
 
    3 DE AANVRAGER IS NOOIT DE BEVESTIGER, en die vergelijking is alleen iets
      waard als beide kanten een ECHTE sleutel hebben. `kluisAuth` levert die
@@ -81,11 +82,12 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
     verlooptOverMs: Math.max(0, VERLOOPT_MS - (nu() - a.at))
   };
 
-  /* Verlopen aanvragen verdwijnen bij elke aanraking: geen lijstje met dode
-     voorstellen waar iemand op een dag op drukt. */
+  const beurt = require('./tweedehandtekening-beurt')({ db, save, bewerkCollectie, nu });
+  /* Verlopen en afgehandelde aanvragen verdwijnen bij elke aanraking: geen lijstje met
+     dode voorstellen waar iemand op een dag op drukt. */
   function opruimen() {
     const b = bak();
-    const over = b.filter(a => !verlopen(a));
+    const over = b.filter(a => beurt.loopt(a) || (!a.klaar && !verlopen(a)));
     if (over.length !== b.length) { db.data.kantoorHandtekeningen = over; save(); }
     return db.data.kantoorHandtekeningen;
   }
@@ -114,13 +116,8 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
       zegTegenDeGebruiker: 'Aangevraagd. Een tweede persoon met een eigen kantooraccount bevestigt dit.' };
   }
 
-  /* EEN AANVRAAG GAAT EEN KEER VAN TAFEL, in een eigen stap onder het slot en voor de handeling
-     begint. Van twee die tegelijk drukken krijgt er een haar. */
-  const neem = (id) => bewerkCollectie({ kantoorHandtekeningen: 'lijst' }, kast => {
-    const b = kast.kantoorHandtekeningen, i = b.findIndex(x => x.id === id);
-    return i < 0 ? null : { ...b.splice(i, 1)[0] };
-  });
   const weg = { status: 404, error: 'Er staat geen aanvraag met dit kenmerk open (of hij is verlopen).' };
+  const bezet = { status: 409, error: 'Deze aanvraag wordt op dit moment al uitgevoerd. Laad de lijst zo opnieuw.' };
 
   async function bevestig({ id, door, doorNaam, verzoek }) {
     const gezien = opruimen().find(x => x.id === String(id || ''));
@@ -147,12 +144,12 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
           'Laat een collega met een eigen kantooraccount bevestigen.' };
     }
 
-    /* OPGEBRUIKT, ook als de uitvoering hierna faalt of omvalt (punt 2 in de kop). */
-    const a = await neem(gezien.id);
-    if (!a) return weg;
-    const u = uitvoerders.get(a.actie);
-    if (!u) return { status: 409, error: 'De handeling bestaat niet meer; vraag hem opnieuw aan.' };
-    const r = await u.voerUit(a.lijf, { aangevraagdDoor: a.door, bevestigdDoor: door, verzoek });
+    const { a, uit: r, bezet: elders } = await beurt.voer(gezien.id, x => {
+      const u = uitvoerders.get(x.actie);
+      return u ? u.voerUit(x.lijf, { aangevraagdDoor: x.door, bevestigdDoor: door, verzoek })
+        : { status: 409, error: 'De handeling bestaat niet meer; vraag hem opnieuw aan.' };
+    });
+    if (!a) return elders ? bezet : weg;
     if (r && r.error) {
       werkStaat();
       return { status: r.status || 409, error: r.error, handeling: null,
@@ -169,8 +166,8 @@ module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) 
 
   async function annuleer({ id, door }) {
     opruimen();
-    const a = await neem(String(id || ''));
-    if (!a) return weg;
+    const a = await beurt.trekIn(String(id || ''));
+    if (!a || a.bezet) return a ? bezet : weg;
     return { ok: true, ingetrokken: pub(a), door: door || null };
   }
 

@@ -85,16 +85,16 @@ const nieuwLid = async (base) => (await api(base, '/api/auth/register', { name: 
 
 /* De cockpit, op het blad Bellen, met zijn live stroom open: een rinkel van
    voor dat moment komt daar niet aan. */
-async function cockpit(ctx, base, balie) {
+async function cockpit(ctx, base, balie, blad = 'bel') {
   const kantoor = await ctx.newPage();
   await volgVerzoeken(kantoor);
   await kantoor.addInitScript((t) => { try { localStorage.setItem('rtg_office_token', t); } catch (e) {} }, balie);
+  /* De stroom gaat open met het bord zelf, op welk blad ook. */
+  const stroom = kantoor.waitForResponse((r) => r.url().includes('/api/office/stream?'), { timeout: 20000 });
   await kantoor.goto(base + '/apps/service.html', { waitUntil: 'domcontentloaded' });
   await wachtOpSchil(kantoor);
-  await Promise.all([
-    kantoor.waitForResponse((r) => r.url().includes('/api/office/stream?'), { timeout: 20000 }),
-    kantoor.click('#tBel', { timeout: 20000 })
-  ]);
+  await stroom;
+  if (blad === 'bel') await kantoor.click('#tBel', { timeout: 20000 });
   return kantoor;
 }
 /* EEN TRAGE LIJN ZONDER KLOK: het verzoek blijft liggen tot de toets het loslaat.
@@ -255,28 +255,27 @@ test('een tweede oproep laat het lopende gesprek en het werkblad staan', { skip:
     await wachtOpRust(kantoor, '#main');
     assert.deepEqual(await stand(), { [zaak2.id]: 'bezig', [zaak.id]: 'rinkelt' }, 'er zijn twee gesprekken tegelijk aangenomen');
 
-    /* Een oproep trekt de medewerker ook niet uit een ander blad. Zou hij dat
-       doen, dan vraagt hij de belrij op in dezelfde tel als hij de rinkel hoort. */
+    /* Een oproep trekt de medewerker niet uit een ander blad, maar is daar WEL te
+       zien: in de balk erboven, met een knop. */
     const staat = (kop) => kantoor.waitForFunction((k) => document.querySelector('#main').textContent.includes(k), kop, { timeout: 20000 });
-    const teller = () => kantoor.evaluate(() => ({ rij: window.__rij, rinkels: window.__rinkels }));
+    const teller = () => kantoor.evaluate(() => ({ rij: window.__rij }));
     await kantoor.evaluate(() => {
-      window.__rij = 0; window.__rinkels = 0;
+      window.__rij = 0;
       const haal = window.fetch;
       window.fetch = (...a) => { if (/service\/gesprekken$/.test(String(a[0]))) window.__rij += 1; return haal(...a); };
-      BELBRON.addEventListener('servicebel', () => { window.__rinkels += 1; });
     });
     const op = (gesprek) => api(base, '/api/service/bel/eind', { gesprek }, ander);
     for (const [tab, kop] of [['#tPatronen', 'Vermoedens'], ['#tFouten', 'Wat er in browsers stukgaat'], ['#tKwaliteit', 'Zonder opnieuw uitleggen']]) {
       await kantoor.click(tab);
       await staat(kop);
-      const voor = await teller();
       const id = await rinkel();
-      await kantoor.waitForFunction((n) => window.__rinkels > n, voor.rinkels, { timeout: 20000 });
-      assert.equal((await teller()).rij, voor.rij, 'een oproep verving het blad ' + tab);
+      await kantoor.waitForSelector('#belbalk [data-balkneem="' + id + '"]', { timeout: 20000 });
+      assert.ok((await kantoor.textContent('#main')).includes(kop), 'een oproep verving het blad ' + tab);
       await op(id);
       await kantoor.click('#tWachtrij');
       await kantoor.click('#tBel', { timeout: 20000 });
       await staat('Wie er belt');
+      assert.equal(await kantoor.locator('#belbalk [data-balkneem]').count(), 0, 'op het blad Bellen staat de oproep dubbel');
     }
     /* En een rij die laat binnenkomt, verdringt niet het blad dat er intussen staat. */
     const rijLos = await houdVast(kantoor, '**/service/gesprekken');
@@ -349,5 +348,104 @@ test('de gesprekskaart blijft staan tot het volgende gesprek er echt is', { skip
     assert.match(await kaart(), new RegExp(vierde), 'het late ophangen wiste het nieuwe gesprek');
     const { gesprekken } = await api(base, '/api/office/service/gesprekken', {}, balie);
     assert.deepEqual(gesprekken.map(g => [g.id, g.status]), [[vierde, 'bezig']]);
+  });
+});
+
+test('zonder microfoon is er wel een gesprek: meetypen en scherm delen werken', { skip: geenBrowser(pw) }, async () => {
+  await metLid('rtg', async (page, base, token, balie, ctx) => {
+    /* Het venster blijft open staan tot de toets het beantwoordt: eerst niet, dan ja. */
+    await page.addInitScript(() => {
+      const echt = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = (w) => new Promise((k) => { window.__geefMicrofoon = () => k(echt(w)); });
+    });
+    const { kantoor } = await meekijken(page, base, token, balie, ctx);
+    const hoort = () => kantoor.evaluate(async () => {
+      const uit = await BELMOTOR && document.querySelector('#bExtern').srcObject.getAudioTracks()[0];
+      return !!uit && !uit.muted;
+    });
+    assert.equal(await hoort(), false, 'er kwam geluid terwijl het lid nog geen toestemming gaf');
+    await page.evaluate(() => window.__geefMicrofoon());
+    await kantoor.waitForFunction(() => {
+      const t = document.querySelector('#bExtern').srcObject.getAudioTracks()[0]; return t && !t.muted;
+    }, null, { timeout: 20000 });
+
+    /* Stoppen met delen haalt het beeld bij de medewerker weg; opnieuw delen kan. */
+    await page.click('#bDeel');
+    await kantoor.waitForFunction(() => /niet meer gedeeld/.test(document.querySelector('#belStand').textContent), null, { timeout: 20000 });
+    assert.equal(await kantoor.evaluate(() => document.querySelector('#bExtern').srcObject.getVideoTracks().length), 0,
+      'het laatste beeld bleef bij de medewerker staan');
+    await page.click('#bDeel');
+    await kantoor.waitForFunction(() => document.querySelector('#bExtern').videoWidth > 0, null, { timeout: 20000 });
+  });
+});
+
+test('ophangen tijdens de microfoonvraag laat geen microfoon open, en een dubbelklik belt een keer', { skip: geenBrowser(pw) }, async () => {
+  await metLid('business', async (page, base, token) => {
+    await page.addInitScript(() => {
+      window.__sporen = []; window.__vragen = 0;
+      const echt = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      navigator.mediaDevices.getUserMedia = (w) => { window.__vragen += 1;
+        return new Promise((k) => { window.__geef = async () => { const s = await echt(w); window.__sporen.push(...s.getTracks()); k(s); }; }); };
+    });
+    await page.goto(base + '/apps/service-bel.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#bAudio', { timeout: 20000 });
+    await page.evaluate(() => { const b = document.querySelector('#bAudio'); b.click(); b.click(); });
+    await page.waitForFunction(() => window.__vragen > 0, null, { timeout: 20000 });
+    /* Er is nog niemand: een getypte regel is niet aangekomen, en dat staat erbij. */
+    await page.click('.meelees-knop, [data-meelees] button');
+    await page.fill('.meelees-veld', 'Bent u daar?');
+    await page.click('.meelees-zend');
+    await page.getByText('(niet aangekomen)').waitFor({ timeout: 20000 });
+    await page.click('#bStop');
+    await page.evaluate(() => window.__geef());
+    await page.waitForFunction(() => window.__sporen.length && window.__sporen.every((t) => t.readyState === 'ended'), null, { timeout: 20000 });
+    assert.equal(await page.evaluate(() => window.__vragen), 1, 'een dubbelklik vroeg twee microfoons');
+    assert.equal((await api(base, '/api/service/bel/mijn', {}, token)).gesprekken.length, 1);
+  });
+});
+
+test('neemt niemand op, dan zegt het scherm dat en kan het lid opnieuw bellen', { skip: geenBrowser(pw) }, async () => {
+  await metLid('business', async (page, base, token) => {
+    await page.clock.install();
+    await page.goto(base + '/apps/service-bel.html', { waitUntil: 'domcontentloaded' });
+    await page.click('#bAudio', { timeout: 20000 });
+    await page.waitForSelector('#bStop', { timeout: 20000 });
+    /* De server beslist; hier zegt hij dat de oproep verlopen is. */
+    await page.route('**/api/service/bel/mijn', async (r) => {
+      const a = await r.fetch(), d = await a.json();
+      d.gesprekken.forEach((g) => { g.status = 'gemist'; });
+      await r.fulfill({ response: a, json: d });
+    });
+    await page.clock.fastForward(125000);
+    await page.waitForSelector('#bWeer', { timeout: 20000 });
+    assert.match(await page.textContent('#main'), /niet opgenomen/i);
+    await page.click('#bWeer');
+    await page.waitForSelector('#bStop', { timeout: 20000 });
+    const { gesprekken } = await api(base, '/api/service/bel/mijn', {}, token);
+    assert.deepEqual(gesprekken.map((g) => g.status).sort(), ['beeindigd', 'rinkelt']);
+    assert.equal(new Set(gesprekken.map((g) => g.zaak)).size, 1, 'opnieuw bellen maakte een tweede zaak');
+  });
+});
+
+test('opnemen kan vanuit de wachtrij, en twee vensters houden hun gesprek apart', { skip: geenBrowser(pw) }, async () => {
+  await metLid('rtg', async (page, base, token, balie, ctx) => {
+    const oproep = async (tok, titel) => {
+      const { zaak } = await api(base, '/api/service/open', { titel, tekst: 'Graag hulp' }, tok);
+      return (await api(base, '/api/service/bel', { id: zaak.id, ondersteuning: true }, tok)).gesprek.id;
+    };
+    const ander = await nieuwLid(base);
+    const a = await cockpit(ctx, base, balie, 'wachtrij'), b = await cockpit(ctx, base, balie, 'wachtrij');
+    const neem = async (venster, id) => {
+      await venster.click('[data-balkneem="' + id + '"]', { timeout: 20000 });
+      await venster.waitForFunction((k) => (document.querySelector('#belKop') || {}).textContent === 'Gesprek ' + k, id, { timeout: 20000 });
+    };
+    const een = await oproep(token, 'Een'); await neem(a, een);
+    const twee = await oproep(ander, 'Twee'); await neem(b, twee);
+    await api(base, '/api/service/bel/signaal', { gesprek: een, kind: 'tekst', payload: { r: 'Regel voor het eerste venster' } }, token);
+    await api(base, '/api/service/bel/signaal', { gesprek: twee, kind: 'tekst', payload: { r: 'Regel voor het tweede venster' } }, ander);
+    await a.getByText('Regel voor het eerste venster').waitFor({ timeout: 20000 });
+    await b.getByText('Regel voor het tweede venster').waitFor({ timeout: 20000 });
+    assert.doesNotMatch(await a.textContent('#belblad'), /tweede venster/);
+    assert.doesNotMatch(await b.textContent('#belblad'), /eerste venster/);
   });
 });

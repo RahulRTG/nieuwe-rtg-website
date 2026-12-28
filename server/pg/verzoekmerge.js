@@ -42,10 +42,10 @@ function voegVeilig(base, ons, hun, pad, wissing) {
   const b = base || [];
   const lijst = wissing && wissing.lijst(b, ons, hun, pad, (x, y, z, p) => voegVeilig(x, y, z, p, wissing));
   if (lijst) return lijst;
-  const keybaar = [b, ons, hun].every(a => Array.isArray(a) && a.every(x => itemSleutel(x) != null));
-  if (!keybaar) return conflict(pad);
   const kaart = a => new Map(a.map(x => [itemSleutel(x), x]));
   const mb = kaart(b), mo = kaart(ons), mt = kaart(hun), uit = [];
+  // Een rij zonder nummer, of twee met hetzelfde: dan is niet te zeggen welke bij welke hoort.
+  if ([[b, mb], [ons, mo], [hun, mt]].some(([a, m]) => m.size !== a.length || m.has(null))) return conflict(pad);
   const sleutels = new Set([...mb.keys(), ...mo.keys(), ...mt.keys()]);
   for (const k of sleutels) {
     const waarde = voegVeilig(mb.get(k), mo.get(k), mt.get(k), (pad || 'lijst') + '[' + k + ']', wissing);

@@ -3,7 +3,8 @@
 
    Een lezer legt in het gedeelde geheugen soms een lege lijst of een standaard klaar die de database niet kent.
    Dat telt nergens als wijziging: niet voor een verzoek dat er daarna werkelijk iets in zet, en niet voor wat
-   een andere server schreef. Wat een ander echt veranderde of weghaalde, botst nog steeds.
+   een andere server schreef. Wat een ander echt veranderde of weghaalde, botst nog steeds, en wat hij
+   vastlegde gaat altijd voor wat hier alleen in het geheugen staat.
 
    De opslaglaag is de echte, met een nagespeelde database (test/lib/verzoekdeur.js). */
 const test = require('node:test');
@@ -113,6 +114,38 @@ test('een beslisbron telt als ongewijzigd zolang de DATABASE niet veranderde', a
   await assert.rejects(beslis(() => o.ander('gezag', (g) => { delete g.u1; })), botst, 'een intrekking telt wel');
 });
 
+test('een beslisbron die nog nergens vastligt, houdt niemand tegen; legt een ander haar vast, dan telt dat', async () => {
+  const o = opslag({ werk: { n: 0 } });
+  raw().gezag = {};                                // een lezer legde haar klaar
+  const beslis = (tussendoor) => o.verzoek(() => { state.db.data.werk.n += 1; context.bewaarLezing('gezag'); save(); if (tussendoor) tussendoor(); });
+  await beslis(); await beslis();
+  assert.equal(o.bewaard('werk').n, 2);
+  await assert.rejects(beslis(() => o.ander('gezag', (g) => { g.u1 = 'nee'; })), botst);
+});
+
+test('een tussenstap die niets doet, legt ook geen blik vast', async () => {
+  const o = opslag({ kast: { x: 1 } });
+  raw().kast.leeg = [];
+  assert.equal(await o.verzoek(() => o.stap('kast', (k) => k.x)), 1);
+  assert.deepEqual(o.bewaard('kast'), { x: 1 });
+  await o.verzoek(() => { state.db.data.kast.leeg.push({ id: 'echt' }); save(); });
+  assert.deepEqual(o.bewaard('kast'), { x: 1, leeg: [{ id: 'echt' }] }, 'en wie er daarna iets in zet, kan dat gewoon');
+});
+
+/* Wat er stond voor de blik, en wat de blik ervan maakte. Een rij met alleen een `code` telt hier als rij zonder nummer. */
+const BLIKKEN = [['niets', null, []], ['een lege lijst', [], [{ code: 'STANDAARD' }]], ['twee dezelfde nummers', [{ id: 'a', v: 1 }, { id: 'a', v: 2 }], [{ id: 'a', v: 1 }]]];
+for (const [naam, was, blik] of BLIKKEN) test('stond er ' + naam + ', dan wijkt een blik voor wat een ander vastlegde, ook bij een tussenstap die iets anders doet', async () => {
+  const echt = [{ code: 'ECHT' }], begin = { kast: { x: 1, l: was } };
+  const s = tweedeServer(begin);
+  s.data.kast.l = blik; s.schrijf('kast', { x: 1, l: echt });
+  await s.lees();
+  assert.deepEqual(s.data.kast.l, echt);
+  const o = opslag(begin);
+  raw().kast.l = blik; o.ander('kast', (k) => { k.l = echt; });
+  await o.verzoek(() => o.stap('kast', (k) => { k.x = 2; return 1; }));
+  assert.deepEqual(o.bewaard('kast'), { x: 2, l: echt });
+});
+
 /* De leeskant: wat een ANDERE server schreef. */
 function tweedeServer(begin) {
   const kv = new Map(Object.entries(begin).map(([k, v], i) => [k, { val: JSON.stringify(v), ver: i + 1, weg: false }]));
@@ -147,13 +180,12 @@ test('wat een blik klaarlegde, wijkt voor wat een ander echt schreef', async () 
     'zijn stand, zijn volgorde, en een weggehaalde rij blijft weg');
 });
 
-test('veranderden beide kanten hetzelfde, dan blijft de oude basis staan en botst het straks', async () => {
+test('veranderden beide kanten hetzelfde, dan geldt wat de ander vastlegde', async () => {
   const s = tweedeServer({ kast: { stand: 'een', rest: 1 }, zaken: [{ code: 'A', naam: 'a' }] });
   s.data.kast.stand = 'van hier'; s.data.zaken[0].naam = 'van hier';
   s.schrijf('kast', { stand: 'van daar', rest: 2 }); s.schrijf('zaken', [{ code: 'A', naam: 'van daar' }]);
   await s.lees();
-  assert.deepEqual(s.data, { kast: { stand: 'van hier', rest: 2 }, zaken: [{ code: 'A', naam: 'van hier' }] });
-  assert.deepEqual(['kast', 'zaken'].map((k) => JSON.parse(kendeNaast(s.data[k], ''))), [{ stand: 'een', rest: 2 }, [{ code: 'A', naam: 'a' }]]);
+  assert.deepEqual(s.data, { kast: { stand: 'van daar', rest: 2 }, zaken: [{ code: 'A', naam: 'van daar' }] });
 });
 
 test('een echte lokale wijziging blijft bij het inlezen staan, en telt maar een keer', async () => {

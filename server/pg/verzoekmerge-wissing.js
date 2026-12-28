@@ -114,4 +114,12 @@ function voegWissingSamen(basis, ons, hun, sleutel, wie) {
 /* Voor een verzoek dat zelf twee keer aan dezelfde collectie schreef (../db/verzoekwijziging.js). */
 const TELT = { lijst: () => null, telde: getalAnders };
 
-module.exports = { voegWissingSamen, TELT };
+/* EEN SALDO IS EEN OPTELLING. Boeken twee verzoeken tegelijk hetzelfde bedrag, dan komen ze op hetzelfde getal uit, en
+   dat is twee keer en niet een keer. Ook op een rekening die er nog niet was: die stond op nul. */
+const saldoAnders = (a, b) => (typeof b === 'number' ? b !== (a || 0)
+  : !!b && typeof b === 'object' && Object.keys(b).some((k) => saldoAnders((a || {})[k], b[k])));
+const SALDO = { lijst: () => null, telde: saldoAnders };
+const SALDI = new Set(['paySaldi', 'bankSaldi', 'directOntvangsten']);
+const telling = (w) => (SALDI.has(w.sleutel) ? SALDO : w.dubbel ? TELT : undefined);
+
+module.exports = { voegWissingSamen, telling };

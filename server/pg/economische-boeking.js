@@ -40,7 +40,7 @@ module.exports = (ctx, schrijver) => {
     const hun = JSON.parse(hunJson);
     if (!laatsteJson.has(k)) return hun;
     const basisJson = laatsteJson.get(k);
-    return JSON.stringify(lokaal) === basisJson ? hun : kopie(volg(JSON.parse(basisJson), lokaal, hun)[0]);
+    return JSON.stringify(lokaal) === basisJson ? hun : kopie(volg(JSON.parse(basisJson), lokaal, hun));
   }
 
 

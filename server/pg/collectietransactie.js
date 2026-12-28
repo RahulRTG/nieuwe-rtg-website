@@ -91,11 +91,11 @@ module.exports = (ctx, schrijver) => {
         // Neem de DB als merge-invoer, maar onthoud de echte live-basis voor
         // publicatie; anders wist een nieuwe worker de vorige commit.
         const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
-        const zonder = JSON.stringify(volg(cacheBasis, liveMerge, dbBasis)[0]);
+        const zonder = JSON.stringify(volg(cacheBasis, liveMerge, dbBasis));
         waarden[k] = eigen.bij(k, rij, JSON.parse(zonder), contract.leeg(k));
         contract.controleer(k, waarden[k]);
         standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null, zonder,
-          vooraf: eigen.is && JSON.stringify(waarden[k]) });
+          vooraf: JSON.stringify(waarden[k]) });
       }
       try {
         resultaat = contract.getypeerd
@@ -104,13 +104,13 @@ module.exports = (ctx, schrijver) => {
           throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
         contract.controleerMap(waarden);
       } catch (e) { eigenFout = e; throw e; }
-      // Deed de bewerker niets, dan legt deze stap het eigen werk van het verzoek ook niet vast.
-      const deed = !eigen.is || (opties && opties.nuVast === true) || standen.some(s => JSON.stringify(waarden[s.k]) !== s.vooraf);
+      // Deed de bewerker niets, dan legt deze stap niets vast: geen eigen werk, en ook geen blik.
+      const deed = (opties && opties.nuVast === true) || standen.some(s => JSON.stringify(waarden[s.k]) !== s.vooraf);
       for (const s of standen) {
-        s.jsonNa = deed ? JSON.stringify(waarden[s.k]) : s.zonder;
+        s.jsonNa = deed ? JSON.stringify(waarden[s.k]) : s.jsonVoor;
         // Altijd een eigen kopie: een aanroeper houdt soms een rij uit de bewerker vast en zet er
         // later nog iets op. Dat hoort bij zijn verzoek, en niet zonder commit bij iedereen.
-        s.waarde = JSON.parse(s.jsonNa);
+        s.waarde = JSON.parse(deed ? s.jsonNa : s.zonder);
         if (!contract.getypeerd) eigen.inHanden(s.k, waarden[s.k], deed ? s.jsonNa : s.vooraf);
       }
       let gewijzigd = false;

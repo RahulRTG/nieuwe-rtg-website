@@ -73,7 +73,7 @@ function opslag(begin) {
     });
   }
   return { stand, verzoek, motor: pg, slot, ander: (k, doe) => { // een ander verzoek, op een andere server
-    const v = JSON.parse(kv.get(k).val); doe(v); kv.set(k, { val: JSON.stringify(v), ver: ++versie, weg: false }); },
+    const v = kv.has(k) ? JSON.parse(kv.get(k).val) : {}; doe(v); kv.set(k, { val: JSON.stringify(v), ver: ++versie, weg: false }); },
   stap: deur.bewerkCollectiePostgres, boek: deur.economischeBoekingPostgres, storingen,
   bewaard: k => (kv.has(k) ? JSON.parse(kv.get(k).val) : undefined) };
 }

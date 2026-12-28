@@ -64,10 +64,10 @@ function commitWint(basis, commit, live, hb = true, hc = true, hl = true) {
   }
   if (sc === 'array') {
     const b = hb ? basis : [];
-    const keybaar = [b, commit, live].every(a => Array.isArray(a) && a.every(x => itemSleutel(x) != null));
-    if (!keybaar) return commit;
     const map = a => new Map(a.map(x => [itemSleutel(x), x]));
     const mb = map(b), mc = map(commit), ml = map(live), uit = [];
+    // Zonder eigen nummers, of met twee dezelfde, is niet te zeggen welke rij bij welke hoort.
+    if ([[b, mb], [commit, mc], [live, ml]].some(([a, m]) => m.size !== a.length || m.has(null))) return commit;
     for (const k of new Set([...mb.keys(), ...mc.keys(), ...ml.keys()])) {
       const r = commitWint(mb.get(k), mc.get(k), ml.get(k), mb.has(k), mc.has(k), ml.has(k));
       if (r !== MIST) uit.push(r);

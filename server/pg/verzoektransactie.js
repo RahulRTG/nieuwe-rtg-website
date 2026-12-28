@@ -8,7 +8,7 @@
 'use strict';
 
 const { voegVeilig } = require('./verzoekmerge');
-const { voegWissingSamen, TELT } = require('./verzoekmerge-wissing');
+const { voegWissingSamen, telling } = require('./verzoekmerge-wissing');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const { bekendeBasis } = require('./verzoekbasis');
 const deelnemerProtocol = require('../db/deelnemers');
@@ -58,7 +58,7 @@ module.exports = (ctx) => {
     const bijzonder = !dbBestaat ? null
       : voegBijzonderSamen(w.sleutel, las, ons, hun);
     const gewoon = () => (w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
-      : voegVeilig(basis(), ons, hun, w.sleutel, w.dubbel ? TELT : undefined));
+      : voegVeilig(basis(), ons, hun, w.sleutel, telling(w)));
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }
@@ -80,7 +80,7 @@ module.exports = (ctx) => {
     let gecommit = false, commitVerstuurd = false;
     try {
       await client.query('BEGIN');
-      await require('./verzoeklezingen')(client, lezingen, lijst, schrijver, uitStore);
+      await require('./verzoeklezingen')(client, lezingen, lijst, schrijver, uitStore, toegepast);
       publicaties = await schrijver.schrijfIn(client, lijst);
       await deelnemerProtocol.pasToe(mee, client);
       commitVerstuurd = true;

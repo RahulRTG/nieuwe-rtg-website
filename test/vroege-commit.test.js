@@ -222,6 +222,29 @@ test('veranderde een ander intussen hetzelfde, dan botst de stap en staat er nie
   assert.deepEqual(o.bewaard('kamers'), [{ id: 'k1', door: 'een ander' }]);
 });
 
+/* Een saldo is een optelling. Boekt een ander hetzelfde bedrag, dan staat er aan beide kanten hetzelfde getal: dat is
+   twee keer, en niet een keer. Ook op een rekening die er nog niet was, en ook bij de laatste cent. */
+for (const [collectie, begin, doe] of [
+  ['paySaldi', { 'lid:a': 100 }, (s) => { s['lid:a'] -= 40; }],
+  ['paySaldi', { 'lid:a': 100 }, (s) => { s['lid:b'] = (s['lid:b'] || 0) + 40; }],
+  ['paySaldi', { 'lid:a': 100 }, (s) => { s['lid:a'] -= 100; }],
+  ['bankSaldi', { NL1: 100 }, (s) => { s.NL1 += 5; }],
+  ['directOntvangsten', {}, (s) => { s.HOSHI = { totaal: ((s.HOSHI || {}).totaal || 0) + 5 }; }]
+]) test('boeken twee verzoeken tegelijk hetzelfde bedrag op ' + collectie + ', dan telt het niet stil een keer: ' + doe, async () => {
+  const o = opslag({ [collectie]: begin });
+  const boek = (tussendoor) => o.verzoek(() => { doe(db.data[collectie]); context.noteerSave(); if (tussendoor) tussendoor(); });
+  await assert.rejects(boek(() => o.ander(collectie, doe)), e => e.code === 'PG_REQUEST_CONFLICT');
+  const een = kopie(begin); doe(een);
+  assert.deepEqual(o.bewaard(collectie), een, 'die van de ander staat, en de onze doet het opnieuw');
+});
+
+test('raken twee verzoeken elk een andere rekening, of staat er al nul, dan gaan ze gewoon samen', async () => {
+  const o = opslag({ paySaldi: { 'lid:a': 100, 'lid:b': 50 } });
+  await o.verzoek(() => { db.data.paySaldi['lid:a'] -= 40; db.data.paySaldi['lid:c'] = 0; context.noteerSave();
+    o.ander('paySaldi', (s) => { s['lid:b'] -= 40; s['lid:c'] = 0; }); });
+  assert.deepEqual(o.bewaard('paySaldi'), { 'lid:a': 60, 'lid:b': 10, 'lid:c': 0 });
+});
+
 test('haalde het verzoek de collectie zelf weg, dan begint de stap met een lege', async () => {
   const o = opslag({ kamers: { a: 1 } });
   await o.verzoek(async () => {

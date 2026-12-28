@@ -48,19 +48,17 @@ module.exports = (ctx) => {
       }
       const baseJson = laatsteJson.get(r.key);
       const hunJson = uitStore(vr.rows[0].val);
-      const hun = JSON.parse(hunJson), lokaal = dataNu[r.key];
-      let stand = hun, bekend = hun;
+      const lokaal = dataNu[r.key];
+      let stand = JSON.parse(hunJson);
       if (baseJson !== undefined && lokaal !== undefined && JSON.stringify(lokaal) !== baseJson) {
-        const basis = JSON.parse(baseJson), bijzonder = voegBijzonderSamen(r.key, basis, lokaal, hun);
-        if (bijzonder !== null) stand = bijzonder;
-        else [stand, bekend] = volg(basis, ruw(lokaal), hun);
+        const basis = JSON.parse(baseJson), bijzonder = voegBijzonderSamen(r.key, basis, lokaal, stand);
+        stand = bijzonder === null ? volg(basis, ruw(lokaal), stand) : bijzonder;
       }
       /* Wat hier openstaat staat nu boven op DEZE stand, en die is dus de basis (./verzoekbasis.js). Met de vorige
          basis telde een delta-merge dezelfde wijziging nog eens mee, en leek een veld dat de ander twee keer
          veranderde bij de tweede keer van ons: dan bleef hier de oude waarde staan. */
-      const bekendJson = bekend === hun ? hunJson : JSON.stringify(bekend);
-      dataNu[r.key] = onthoud(stand, bekendJson);
-      laatsteJson.set(r.key, bekendJson);
+      dataNu[r.key] = onthoud(stand, hunJson);
+      laatsteJson.set(r.key, hunJson);
       toegepast.set(r.key, ver);
       if (r.key === 'sessions') sessie = true;
     }

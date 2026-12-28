@@ -20,7 +20,6 @@
 'use strict';
 
 const { itemSleutel } = require('../db/merge');
-const { alleenErbij } = require('../db/legebak');
 const { ruw } = require('../db/mutatietracker'); // het geheugen geeft een wikkel terug; de kennis hangt aan wat eronder zit
 const bevestigd = new WeakMap();
 const isObject = (v) => !!v && typeof v === 'object';
@@ -60,28 +59,25 @@ function bekendeBasis(basis, ons, hun, kende) {
   return json(hun) === json(kende) ? kende : basis;
 }
 
-/* HET INLEZEN (./inlezen.js, en de twee vroege commits). Wat een ander schreef, met wat hier echt nog openstaat erop.
-   Geeft [stand, basis]. Veranderden beide kanten hetzelfde, dan blijft het onze staan en houdt dat deel zijn oude
-   basis: dan botst het straks bij de commit, in plaats van stil over het werk van de ander heen te gaan. */
+/* HET INLEZEN (./inlezen.js, en de twee vroege commits). Wat een ander schreef, met wat hier verder nog klaarstaat
+   erop. Veranderden beide kanten hetzelfde, dan geldt wat de ander schreef: dat is vastgelegd, en wat alleen in dit
+   geheugen staat niet. Andersom legde een stap die iets heel anders deed, het onze eroverheen vast. */
 function volg(basis, lokaal, hun) {
-  if (json(hun) === json(basis)) return [lokaal, hun];
-  if (lokaal === undefined || json(lokaal) === json(basis)) return [hun, hun];
+  if (json(hun) === json(basis)) return lokaal;
+  if (lokaal === undefined || json(lokaal) === json(basis)) return hun;
   const kanten = [basis, lokaal, hun].filter((v) => v !== undefined);
   if (hun !== undefined && kanten.every(isKaart)) {
-    const stand = {}, bekend = {};
+    const stand = {};
     for (const k of new Set([hun, lokaal, basis || {}].flatMap(Object.keys))) {
-      const [s, b] = volg(veld(basis, k), lokaal[k], veld(hun, k));
-      if (s !== undefined) stand[k] = s;
-      if (b !== undefined) bekend[k] = b;
+      const v = volg(veld(basis, k), lokaal[k], veld(hun, k));
+      if (v !== undefined) stand[k] = v;
     }
-    return [stand, bekend];
+    return stand;
   }
   const [b, l, h] = hun !== undefined && kanten.every(Array.isArray) ? [basis, lokaal, hun].map(opNummer) : [];
-  if (b && l && h) {
-    const rijen = [...new Set([...h.keys(), ...l.keys(), ...b.keys()])].map((n) => volg(b.get(n), l.get(n), h.get(n)));
-    return [0, 1].map((i) => rijen.map((r) => r[i]).filter((rij) => rij !== undefined));
-  }
-  return alleenErbij(basis, lokaal, () => true) ? [hun, hun] : [lokaal, basis];
+  if (b && l && h) return [...new Set([...h.keys(), ...l.keys(), ...b.keys()])]
+    .map((n) => volg(b.get(n), l.get(n), h.get(n))).filter((rij) => rij !== undefined);
+  return hun;
 }
 
 module.exports = { onthoud, kendeNaast, bekendeBasis, volg };

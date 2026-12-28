@@ -12,11 +12,14 @@ const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { startServer, stop, stopHard } = require('./helper');
 const { UITGAVEN, KOPPELING, juridischVan, uitgaveVoor, eisGrondslag, verschil } = require('../server/kern/leerstof-officieel');
-const { officieel, uitgaveRaakt } = require('../server/kern/leerplan-officieel');
+const { officieel: naast, uitgaveRaakt } = require('../server/kern/leerplan-officieel');
 const { keur } = require('../server/kern/leerplan');
 const { gebruikDicht } = require('../server/kern/lesroute');
 
-const U = uitgaveVoor('po', 'rekenen');
+/* Deze proef loopt over de reeks uit 2006, die een school tot 2031 mag gebruiken.
+   De reeks van 2026 heeft haar eigen toets (test/wiskunde2026.test.js). */
+const U = UITGAVEN.find(u => u.id === 'nl-po-rekenen@slo-2026.7');
+const officieel = (klassen, dag, u) => naast(klassen, dag, u || U);
 const DOEL = 'rekenen.g3.optellen-tot-20', EIS = 'PO Kerndoel 27';
 const JAAR = ['rekenen.g3.optellen-tot-20', 'rekenen.g3.aftrekken-tot-20'];   // kerndoel 27 in groep 3
 const DAG = '2026-12-28';
@@ -119,7 +122,7 @@ test('van officiele eis tot leerbewijs, en daarna overstap en uitval', async () 
     const ik = { code: g.code, token, klasCode: A.wie.klasCode }, sleutel = g.code + ':' + kind.id;
     await goed('/api/foundation/school/koppel', ik);
     const kl = (pad, body) => goed(pad, Object.assign({}, A.wie, body));
-    const stand = async () => eis(await kl('/api/foundation/school/leerplan/officieel', {})).doelen.find(d => d.id === DOEL);
+    const stand = async () => eis(await kl('/api/foundation/school/leerplan/officieel', { uitgave: U.id })).doelen.find(d => d.id === DOEL);
     assert.deepEqual((await stand()).mist, ['les', 'oefening', 'toets']);
 
     // drie soorten lesmateriaal bij hetzelfde leerdoel
@@ -142,7 +145,7 @@ test('van officiele eis tot leerbewijs, en daarna overstap en uitval', async () 
       r = await goed('/api/foundation/school/toets/antwoord', Object.assign({ toetsId: t.id, antwoord: String(x + y) }, ik));
     }
     const c = (await kl('/api/foundation/school/toets/cijfer', { toetsId: t.id, leerling: sleutel, cijfer: 9 })).cijfer;
-    assert.deepEqual(c.grondslag, { uitgave: U.id, eisen: [EIS], koppeling: 'voorstel' });
+    assert.deepEqual(c.grondslag, { uitgave: 'nl-po-rekenen@slo-2026-07', eisen: ['PO Kerndoel 10A'], koppeling: 'voorstel', ook: [{ uitgave: U.id, eisen: [EIS] }] });
     const bewijs = () => goed('/api/rtf/leerling/bewijs', { code: g.code, token, doel: DOEL }, token); // het kind zelf; een leraar ziet het bewijs niet
     const mijn = JSON.stringify(await bewijs());
     assert.ok(mijn.includes(U.id), 'het leerbewijs noemt de uitgave: ' + mijn);
@@ -156,7 +159,7 @@ test('van officiele eis tot leerbewijs, en daarna overstap en uitval', async () 
     assert.equal((await post('/api/foundation/school/module/stuk-af', Object.assign({ moduleId: m.id, stukId: gezien.id }, ik))).status, 410);
 
     // de directie ziet de hele school; een andere school of een leraar niet
-    const dir = { schoolCode: A.s.schoolCode, beheerToken: A.s.beheerToken };
+    const dir = { schoolCode: A.s.schoolCode, beheerToken: A.s.beheerToken, uitgave: U.id };
     assert.equal(eis(await goed('/api/foundation/school/leerplan/school', dir)).stand, 'les-ontbreekt');
     assert.ok(!JSON.stringify(await goed('/api/foundation/school/leerplan/school', dir)).includes('Aya'));
     assert.equal((await post('/api/foundation/school/leerplan/school', { schoolCode: A.s.schoolCode, beheerToken: B.s.beheerToken })).status, 403);
@@ -177,5 +180,5 @@ test('van officiele eis tot leerbewijs, en daarna overstap en uitval', async () 
 
 test('een toets op een doel zonder officiele eis draagt geen verzonnen grondslag', () => {
   assert.equal(eisGrondslag(['rekenen.g8.kwadraten']), null);
-  assert.equal(UITGAVEN.filter(u => u.vak === U.vak).at(-1).id, U.id);
+  assert.notEqual(uitgaveVoor('po', 'rekenen').id, U.id, 'de nieuwste reeks gaat voor; de oude blijft bestaan');
 });

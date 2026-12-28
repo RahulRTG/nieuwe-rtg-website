@@ -9,7 +9,7 @@
 const { DOELEN } = require('./leerstof-bibliotheek');
 const { jaarlijst, activiteiten } = require('./leerplan');
 const { oefenbaar } = require('./leerstof-fabric');
-const { KOPPELING, juridischVan, uitgaveVoor, rtgDoelen, voorSchool, verschil } = require('./leerstof-officieel');
+const { KOPPELING, juridischVan, uitgavenVoor, rtgDoelen, voorSchool, verschil } = require('./leerstof-officieel');
 
 /* Wat alleen een mens kan vaststellen. Het staat in elk antwoord, zodat een
    lijst zonder gaten niet als een goedkeuring leest. */
@@ -20,8 +20,11 @@ const NIET_VASTGESTELD = ['of de koppeling tussen eis en leerdoel klopt (nog doo
 /* `klassen` is een klas of de hele school; `dag` bepaalt of een gebruiksrecht
    nog loopt. Een klas hoeft alleen te geven wat in haar eigen jaar hoort. */
 const VAKKEN = ['taal', 'rekenen'];
-function officieel(klassen, dag, uitgave, vak) {
-  const u = uitgave || uitgaveVoor('po', VAKKEN.includes(vak) ? vak : 'rekenen');
+/* `keuze` is het vak en eventueel welke uitgave: een school die nog niet over is
+   naar de reeks van 2026 kijkt naar de oude. Onbekend valt terug op de nieuwste. */
+function officieel(klassen, dag, uitgave, keuze) {
+  const wil = keuze || {}, reeks = uitgavenVoor('po', VAKKEN.includes(wil.vak) ? wil.vak : 'rekenen');
+  const u = uitgave || reeks.find(x => x.id === wil.uitgave) || reeks.at(-1);
   const jaren = new Set(klassen.flatMap(k => jaarlijst(k.fase) || []));
   if (!u || !u.eisen.some(e => (rtgDoelen(e) || []).some(d => jaren.has(d))))
     return { error: 'Voor deze klas staan er nog geen officiële eisen in RTG. Nu alleen Nederlands en rekenen en wiskunde in het basisonderwijs.' };
@@ -51,7 +54,7 @@ function officieel(klassen, dag, uitgave, vak) {
   });
   const telling = {};
   for (const e of eisen) telling[e.stand] = (telling[e.stand] || 0) + 1;
-  return { vak: u.vak, vakken: VAKKEN, uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
+  return { vak: u.vak, vakken: VAKKEN, uitgaven: reeks.map(x => ({ id: x.id, jaar: String(juridischVan(x).sinds || '').slice(0, 4) })), uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
     juridisch: juridischVan(u), koppeling: { stand: KOPPELING.stand, door: KOPPELING.door, op: KOPPELING.op },
     telling, eisen, vervallen, nietVastgesteld: NIET_VASTGESTELD };
 }

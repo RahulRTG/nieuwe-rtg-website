@@ -2,8 +2,8 @@
 /* De officiele onderwijseisen overnemen uit een publicatie van SLO, of nakijken
    of wat hier staat nog letterlijk hetzelfde is. Twee bronnen:
 
-     node scripts/officieel-bron.js <map>   rekenen: een kloon van https://github.com/slonl/curriculum-kerndoelen
-     node scripts/officieel-bron.js <pdf>   Nederlands: de bundel "Kerndoelen primair onderwijs" (vraagt pdftotext)
+     node scripts/officieel-bron.js <map>   rekenen uit 2006: een kloon van https://github.com/slonl/curriculum-kerndoelen
+     node scripts/officieel-bron.js <pdf>   Nederlands en rekenen uit 2026: de bundel "Kerndoelen primair onderwijs" (vraagt pdftotext)
 
    Met --controle erachter schrijft hij niets en zakt hij bij verschil.
 
@@ -38,7 +38,16 @@ function lees(map) {
 }
 
 /* ---------- de bundel ---------- */
-const BUNDEL = { adres: 'https://www.slo.nl/publish/pages/23186/kerndoelen-primair-onderwijs-slo-juli-2026.pdf', eerste: 1, laatste: 9 };
+const BUNDEL = 'https://www.slo.nl/publish/pages/23186/kerndoelen-primair-onderwijs-slo-juli-2026.pdf';
+const DELEN = [{ vak: 'taal', naam: 'Nederlands', eerste: 1, laatste: 9, bestand: 'officieel-nl-po-taal.json' },
+  { vak: 'rekenen', naam: 'Rekenen en wiskunde', eerste: 10, laatste: 18, bestand: 'officieel-nl-po-rekenen-2026.json' }];
+
+/* Een gestapelde breuk valt in platte tekst uit elkaar: de tellers belanden een
+   regel lager. Deze ene regel is met het oog overgenomen van bladzijde 36. Staat
+   er in een volgende bundel iets anders, dan past de sleutel niet meer en stopt
+   het script, in plaats van stil een oude lezing te bewaren. */
+const BREUKEN = { van: /^stambreuken \( 3 \), echte breuken \( 5 \), gemengde getallen \(1 2 \) en onechte breuken \( 4 \); 1 +2 +1 +12$/,
+  naar: 'stambreuken (1/3), echte breuken (2/5), gemengde getallen (1 1/2) en onechte breuken (12/4)' };
 
 /* Elk pdf-blad draagt twee bladzijden naast elkaar; daarom wordt links en rechts
    apart gelezen. Per bladzijde: het domein, een kernzin ("Kerndoel 2"), de
@@ -57,28 +66,35 @@ function leesBundel(pdf) {
       const k = /^Kerndoel (\d+) {2,}(.+)$/.exec(r), d = /^(\d+[A-Z]) {2,}(.+)$/.exec(r);
       if (k) { kern = { nr: Number(k[1]), zin: k[2] }; eis = null; } else if (d) {
         eis = { id: 'slo-po-2026-07:' + d[1], code: 'PO Kerndoel ' + d[1], kort: kern.zin, tekst: d[2], domein, gaatOm: [] }; punt = false;
-        if (kern.nr >= BUNDEL.eerste && kern.nr <= BUNDEL.laatste) eisen.push(eis);
-      } else if (!eis || /^Het gaat hierbij om:$/.test(r)) continue;
+        eisen.push([kern.nr, eis]);
+      } else if (kern && !eis) kern.zin += ' ' + r; // een kernzin kan over twee regels lopen
+      else if (!eis || /^Het gaat hierbij om:$/.test(r)) continue;
       else if (r.startsWith('•')) { eis.gaatOm.push(r.slice(1).trim()); punt = true; }
       else if (punt) eis.gaatOm.push(eis.gaatOm.pop() + ' ' + r);
       else eis.tekst += ' ' + r;
     }
   }
-  for (const e of eisen) e.gaatOm = e.gaatOm.map(t => t.replace(/[;.]$/, ''));
+  const af = eisen.find(([, e]) => !/\.$/.test(e.kort) || !/\.$/.test(e.tekst));
+  if (af) throw new Error('Afgekapte zin bij ' + af[1].code + '; lees hem na in de pdf.');
+  let breuk = 0;
+  for (const [, e] of eisen) e.gaatOm = e.gaatOm.map(t => t.replace(/[;.]$/, '')).map(t => BREUKEN.van.test(t) ? (breuk++, BREUKEN.naar) : t);
+  if (breuk !== 1) throw new Error('De regel met gestapelde breuken (10B) staat er anders dan bij het overnemen; lees hem na in de pdf.');
   const info = execFileSync('pdfinfo', [pdf], { encoding: 'utf8', env: Object.assign({}, process.env, { TZ: 'UTC' }), stdio: ['ignore', 'pipe', 'ignore'] });
-  return { id: 'nl-po-taal@slo-2026-07', land: 'NL', trap: 'po', vak: 'taal', naam: 'Kerndoelen primair onderwijs, Nederlands', uitgever: 'SLO',
-    bron: BUNDEL.adres, vastlegging: crypto.createHash('sha256').update(fs.readFileSync(pdf)).digest('hex'),
-    gepubliceerd: new Date(/^ModDate:\s+(.+)$/m.exec(info)[1]).toISOString().slice(0, 10), eisen };
+  const vastlegging = crypto.createHash('sha256').update(fs.readFileSync(pdf)).digest('hex');
+  const gepubliceerd = new Date(/^ModDate:\s+(.+)$/m.exec(info)[1]).toISOString().slice(0, 10);
+  return DELEN.map(d => ({ id: 'nl-po-' + d.vak + '@slo-2026-07', land: 'NL', trap: 'po', vak: d.vak, naam: 'Kerndoelen primair onderwijs, ' + d.naam,
+    uitgever: 'SLO', bron: BUNDEL, vastlegging, gepubliceerd, eisen: eisen.filter(([nr]) => nr >= d.eerste && nr <= d.laatste).map(([, e]) => e) }));
 }
 
 if (require.main === module) {
   const van = process.argv[2];
   if (!van) { console.error('Geef de map of de pdf met de SLO-publicatie op.'); process.exit(2); }
-  const pdf = van.endsWith('.pdf'), doel = path.join(DATA, pdf ? 'officieel-nl-po-taal.json' : 'officieel-nl-po-rekenen.json');
-  const nieuw = JSON.stringify((pdf ? leesBundel : lees)(path.resolve(van)), null, 1) + '\n';
-  if (process.argv.includes('--controle')) {
-    if (fs.readFileSync(doel, 'utf8') !== nieuw) { console.error('De vastgelegde eisen wijken af van deze publicatie.'); process.exit(1); }
-    console.log('Letterlijk gelijk aan de publicatie.');
-  } else { fs.writeFileSync(doel, nieuw); console.log('Geschreven: ' + path.basename(doel)); }
+  const uit = van.endsWith('.pdf') ? leesBundel(path.resolve(van)).map((u, i) => [DELEN[i].bestand, u]) : [['officieel-nl-po-rekenen.json', lees(path.resolve(van))]];
+  for (const [bestand, u] of uit) {
+    const doel = path.join(DATA, bestand), nieuw = JSON.stringify(u, null, 1) + '\n';
+    if (!process.argv.includes('--controle')) { fs.writeFileSync(doel, nieuw); console.log('Geschreven: ' + bestand); }
+    else if (fs.readFileSync(doel, 'utf8') === nieuw) console.log('Letterlijk gelijk aan de publicatie: ' + bestand);
+    else { console.error('De vastgelegde eisen wijken af van deze publicatie: ' + bestand); process.exitCode = 1; }
+  }
 }
 module.exports = { lees, leesBundel };

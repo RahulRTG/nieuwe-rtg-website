@@ -29,20 +29,24 @@ window.SPart = window.SPart || {};
     var knop = document.getElementById(knopId), vak = document.getElementById(uitId);
     if (!knop || !vak) return;
     vak.innerHTML = '';
-    function toon(naam) { haal(naam).then(function (r) {
+    function toon(naam, reeks) { haal({ vak: naam, uitgave: reeks }).then(function (r) {
       if (r.body.error) return meld(r.body.error);
       vak.innerHTML = '<div class="rij h-mt50" role="group" aria-label="Vak">' + r.body.vakken.map(function (v) {
         return '<button class="knop' + (v === r.body.vak ? ' p' : '') + '" type="button" aria-pressed="' + (v === r.body.vak) + '" data-lpvak="' + esc(v) + '">' + esc(VAKNAAM[v] || v) + '</button>';
-      }).join('') + '</div>' + window.SPart.officieelBeeld(r.body, esc);
+      }).join('') + '</div>' + (r.body.uitgaven.length > 1 ? '<div class="rij h-mt50" role="group" aria-label="Welke kerndoelen gebruikt de school">' + r.body.uitgaven.slice().reverse().map(function (u) {
+        var aan = u.id === r.body.uitgave.id;
+        return '<button class="knop' + (aan ? ' p' : '') + '" type="button" aria-pressed="' + aan + '" data-lpreeks="' + esc(u.id) + '">Kerndoelen ' + esc(u.jaar) + '</button>';
+      }).join('') + '</div>' : '') + window.SPart.officieelBeeld(r.body, esc);
+      Array.prototype.forEach.call(vak.querySelectorAll('[data-lpreeks]'), function (b) { b.onclick = function () { toon(r.body.vak, b.dataset.lpreeks); }; });
       Array.prototype.forEach.call(vak.querySelectorAll('[data-lpvak]'), function (b) { b.onclick = function () { toon(b.dataset.lpvak); }; });
     }); }
     knop.onclick = function () { toon('taal'); };
   }
   window.SPart.leerplanOfficieel = function () {
     var P = window.SPart;
-    knopBij('lpOfficieel', 'lpOfficieelUit', function (v) { return P.kl('/school/leerplan/officieel', { vak: v }); }, P.esc, P.meld);
+    knopBij('lpOfficieel', 'lpOfficieelUit', function (v) { return P.kl('/school/leerplan/officieel', v); }, P.esc, P.meld);
   };
   window.SPart.leerplanSchool = function (api, sleutels, esc, meld) {
-    knopBij('lpSchool', 'lpSchoolUit', function (v) { return api('/school/leerplan/school', Object.assign({ vak: v }, sleutels())); }, esc, meld);
+    knopBij('lpSchool', 'lpSchoolUit', function (v) { return api('/school/leerplan/school', Object.assign({}, v, sleutels())); }, esc, meld);
   };
 })();

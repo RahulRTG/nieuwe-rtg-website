@@ -57,13 +57,12 @@ const AFLEIDEN = {
 };
 const vind = (id, o) => AFLEIDEN[id].findIndex(r => r[1].test(o.v));
 
-test('de uitgave van 2026: 19 doelzinnen, geldend, en rekenen heet niet langer nieuw', () => {
+test('de uitgave van 2026: 19 doelzinnen, en geldend', () => {
   const u = uitgaveVoor('po', 'taal');
   assert.deepEqual(u.eisen.map(e => e.code.replace('PO Kerndoel ', '')), '1A 1B 2A 2B 2C 3A 3B 3C 4A 4B 5A 6A 6B 7A 7B 8A 8B 9A 9B'.split(' '));
   assert.ok(u.eisen.every(e => /^De (school|leerling) /.test(e.tekst) && e.gaatOm.length));
   assert.deepEqual(u.eisen.filter(voorSchool).map(e => e.code), ['PO Kerndoel 1A', 'PO Kerndoel 1B']);
   const j = juridischVan(u); assert.deepEqual([j.status, j.sinds, j.verplichtVanaf], ['geldend', '2026-08', '2031-08']);
-  const r = juridischVan(uitgaveVoor('po', 'rekenen')); assert.deepEqual([r.status, r.vervaltUiterlijk], ['overgang', '2031-08']); assert.match(r.waarom, /kerndoelen uit 2006/);
   for (const e of u.eisen) assert.equal(rtgDoelen(e).length > 0, !voorSchool(e), e.code);
   const taal = Object.values(DOELEN).filter(d => d.vak === 'taal' && d.groep).map(d => d.id), raak = new Set(u.eisen.flatMap(rtgDoelen));
   assert.deepEqual(taal.filter(id => !raak.has(id)), [], 'elk taaldoel hangt aan een kerndoel');
@@ -84,7 +83,7 @@ test('elk antwoord volgt uit de vraag, en elke vorm komt langs', () => {
 });
 
 test('een leerdoel heeft opgaven of een opdracht, en niets wacht op een opdracht', () => {
-  assert.deepEqual(Object.values(DOELEN).filter(d => !oefenbaar(d)).map(d => d.id).sort(), NEGEN.slice().sort());
+  assert.deepEqual(Object.values(DOELEN).filter(d => d.vak === 'taal' && !oefenbaar(d)).map(d => d.id).sort(), NEGEN.slice().sort());
   const d = (id, extra) => [id, Object.assign({ id, vak: 'taal', groep: 5, naam: id, les: 'les' }, extra)];
   const maken = { opdracht: 'Schrijf iets.', punten: ['een', 'twee'] }, gen = { soort: 'verhaal' };
   const keur = (...r) => () => keurLeerstof(Object.fromEntries(r));
@@ -101,7 +100,7 @@ test('haal een les, toets of opdracht weg en precies dat wordt gemeld', () => {
     return { trap: 'po', modules: [{ id: 'm', titel: 'm', zichtbaar: true, stukken: over('les').map((ref, i) => ({ id: 's' + i, soort: 'doel', ref, titel: ref })) }],
       opdrachten: over('opdracht').map(doel => ({ titel: doel, doel })), toetsen: over('toets').filter(id => oefenbaar(DOELEN[id])).map(id => ({ doelen: [id], vragen: [] })) };
   };
-  const beeld = (k) => officieel(['1', '2', '3', '4', '5', '6', '7', '8'].map(n => (n === '1' ? { ...k, fase: 'po-g1' } : { trap: 'po', fase: 'po-g' + n })), '2026-12-28', null, 'taal');
+  const beeld = (k) => officieel(['1', '2', '3', '4', '5', '6', '7', '8'].map(n => (n === '1' ? { ...k, fase: 'po-g1' } : { trap: 'po', fase: 'po-g' + n })), '2026-12-28', null, { vak: 'taal' });
   const heel = beeld(klas()); assert.deepEqual(heel.telling, { aangeboden: 17, 'voor-school': 2 }, JSON.stringify(heel.telling));
   for (const [id, soort, stand] of [[VIJF[4], 'toets', 'toets-ontbreekt'], [VIJF[4], 'les', 'les-ontbreekt'], [NEGEN[3], 'opdracht', 'opdracht-ontbreekt'], [NEGEN[3], 'les', 'les-ontbreekt']]) {
     const mis = beeld(klas(id, soort)).eisen.filter(e => !['aangeboden', 'voor-school'].includes(e.stand));

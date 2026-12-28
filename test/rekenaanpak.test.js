@@ -113,7 +113,7 @@ test('van kerndoel 23, 30 en 31 naar les, oefening, toets, cijfer en leerbewijs'
       const klas = await goed('/api/foundation/school/leraar/klas/maak', { schoolCode: s.schoolCode, personeelToken: p.personeelToken, naam: 'Groep ' + groep + ' ' + id, trap: 'po', fase: 'po-g' + groep });
       const wie = { klasCode: klas.code, personeelToken: p.personeelToken }, ik = { code: g.code, token, klasCode: klas.code };
       const kl = (pad, body) => goed('/api/foundation/school' + pad, Object.assign({}, body, wie));
-      const stand = async () => { const e = (await kl('/leerplan/officieel')).eisen.find(x => x.code === code); return [e.stand, (e.doelen.find(d => d.id === id) || {}).mist]; };
+      const stand = async () => { const e = (await kl('/leerplan/officieel', { uitgave: 'nl-po-rekenen@slo-2026.7' })).eisen.find(x => x.code === code); return [e.stand, (e.doelen.find(d => d.id === id) || {}).mist]; };
       await goed('/api/foundation/school/koppel', ik);
       assert.deepEqual(await stand(), ['les-ontbreekt', ['les', 'oefening', 'toets']]);
 
@@ -135,7 +135,7 @@ test('van kerndoel 23, 30 en 31 naar les, oefening, toets, cijfer en leerbewijs'
         r = await goed('/api/foundation/school/toets/antwoord', Object.assign({ toetsId: t.id, antwoord: reken(r.vraag) }, ik)); }
       assert.deepEqual(vormen, [0, 1, 2, 3]);
       const c = (await kl('/toets/cijfer', { toetsId: t.id, leerling: g.code + ':' + kindP.id, cijfer: 8 })).cijfer;
-      assert.deepEqual(c.grondslag.eisen, [code]); assert.equal(c.grondslag.koppeling, 'voorstel');
+      assert.deepEqual(c.grondslag.ook, [{ uitgave: 'nl-po-rekenen@slo-2026.7', eisen: [code] }]); assert.equal(c.grondslag.koppeling, 'voorstel');
       assert.ok(JSON.stringify(await goed('/api/rtf/leerling/bewijs', { code: g.code, token, doel: id }, token)).includes(code), 'het leerbewijs noemt ' + code);
     }
   } finally { stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }

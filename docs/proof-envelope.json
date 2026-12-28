@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "1f32dbca444771b962ecdbd0caba3a53503b5d00"
+        "sha": "52ea7387b92be296378ad03d6769ffb01e31bce6"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a9192dfef0e55de9897b65b4d049ae495a8c0773"
+        "sha": "1a1b9311338474ae7fead4ff0f109de8ffe8cfdb"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b6727986290c0e39df06790d83ccb2e06ad00363"
+        "sha": "6cb9335d825d448cfc3edc16ca0095a39b9ea001"
       }
     },
     {
@@ -77,7 +77,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "634a4f6004e7cb319cfeb605e97e1368520172f9"
+        "sha": "334c6df852f56b353c1e02628b769734f94bbb69"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "8b90f92d4a7b8e7b5b73dd9bbfab3115eef414eb"
+        "sha": "63187253c490215c323d9ff9e5ddffd0f192111b"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "97876961e575fdb2a87e242b0b4d12c400347395"
+        "sha": "7d789df03d2ce632e72255c6814a295687eb77db"
       }
     },
     {
@@ -125,7 +125,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
+        "sha": "1e2f964153e6dbea51a07429f4c94a29bd7c3e4e"
       }
     },
     {
@@ -164,7 +164,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+        "sha": "536fbe67accc74c583fac5214609247fbfd5fcf8"
       }
     },
     {
@@ -204,6 +204,15 @@
         "mode": "100644",
         "type": "blob",
         "sha": "dccb8e51528cf0da2c6ad56081064d35dfa4ec22"
+      }
+    },
+    {
+      "path": "scripts/lib/herhaalhistorie.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "845bace6be9aac8cb002054e890dfb1669d6aa0b"
       }
     },
     {
@@ -321,6 +330,15 @@
       }
     },
     {
+      "path": "test/fixtures/cure-git-historie.json",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5bd1e648e1dbd55173240e35939cea359b355577"
+      }
+    },
+    {
       "path": "test/fixtures/cure-git-paden-recept.json",
       "before": null,
       "after": {
@@ -336,6 +354,15 @@
         "mode": "100644",
         "type": "blob",
         "sha": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
+      }
+    },
+    {
+      "path": "test/herhaalhistorie.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b04721a35affd823bfd9a30d04677be895f35d54"
       }
     },
     {
@@ -449,6 +476,7 @@
         "scripts/lib/basis.js",
         "scripts/lib/ci-beleidsgrens.js",
         "scripts/lib/codearchitect-preflight-cli.js",
+        "scripts/lib/herhaalhistorie.js",
         "scripts/lib/herhaaltransformatie.js",
         "scripts/lib/herhaalvergelijking.js",
         "scripts/lib/invoerspoor.js",
@@ -459,8 +487,10 @@
         "test/codearchitect-preflight-cli.test.js",
         "test/codearchitect-preflight.test.js",
         "test/deltapoort.test.js",
+        "test/fixtures/cure-git-historie.json",
         "test/fixtures/cure-git-paden-recept.json",
         "test/fixtures/cure-git-paden.cjs",
+        "test/herhaalhistorie.test.js",
         "test/herhaalpakket.test.js",
         "test/herhaaltransformatie.test.js",
         "test/herhaalvergelijking.test.js",
@@ -771,7 +801,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -787,7 +817,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -803,7 +833,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -942,7 +972,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
             },
             {
               "path": "scripts/lib/herhaalvergelijking.js",
@@ -966,7 +996,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
+              "blob": "1e2f964153e6dbea51a07429f4c94a29bd7c3e4e"
             }
           ]
         }
@@ -1063,7 +1093,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "8b90f92d4a7b8e7b5b73dd9bbfab3115eef414eb"
+              "blob": "63187253c490215c323d9ff9e5ddffd0f192111b"
             }
           ]
         },
@@ -1075,7 +1105,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
             },
             {
               "path": "scripts/lib/herhaalvergelijking.js",
@@ -1099,7 +1129,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
+              "blob": "1e2f964153e6dbea51a07429f4c94a29bd7c3e4e"
             }
           ]
         }
@@ -1181,7 +1211,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "8b90f92d4a7b8e7b5b73dd9bbfab3115eef414eb"
+              "blob": "63187253c490215c323d9ff9e5ddffd0f192111b"
             }
           ]
         },
@@ -1213,7 +1243,139 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
+              "blob": "1e2f964153e6dbea51a07429f4c94a29bd7c3e4e"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": 1,
+      "taskId": "cure-history-transitions",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/herhaalpakket.js",
+        "scripts/lib/herhaalhistorie.js",
+        "test/herhaalhistorie.test.js",
+        "docs/cure.md",
+        "test/fixtures/cure-git-historie.json"
+      ],
+      "sources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
+          "path": "scripts/lib/herhaalpakket.js",
+          "blob": "48c6636d0351ad98ea041280082256255fa64105"
+        },
+        {
+          "path": "BEWIJSLUS.md",
+          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "De huidige vergelijking en herkwalificatie lokaliseren geen herhaalde breuk/herstelovergangen in een commitreeks.",
+          "rationale": "Volledig bemeten begrensde lineaire historie kan aanwijzingen opleveren zonder een monotone foutgeschiedenis te veronderstellen. De inspectie van bestaande CURE-code is gebonden aan inspectionCommit; de PR-basis bevat de oorspronkelijke eigenaar en regels, geen achteraf geclaimde preflight.",
+          "validationPlan": "Echte Git-reeksen met breuk, herstel en herhaling; onbekende tussenstand, merge, niet-lineaire of te lange reeks en budgetuitputting blokkeren volledige conclusies. Alle garanties en maten afzonderlijk.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "BEWIJSLUS.md",
+            "NORM.json"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "De comparator bezit al de bronbinding, instrumentpin, garanties, budgetten en worktreeopruiming.",
+          "rationale": "Historie orkestreert uitsluitend dezelfde comparator in batches; geen tweede proefrunner of architectuurgraaf. De inspectie van bestaande CURE-code is gebonden aan inspectionCommit; de PR-basis bevat de oorspronkelijke eigenaar en regels, geen achteraf geclaimde preflight.",
+          "validationPlan": "Echte Git-reeksen met breuk, herstel en herhaling; onbekende tussenstand, merge, niet-lineaire of te lange reeks en budgetuitputting blokkeren volledige conclusies. Alle garanties en maten afzonderlijk.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "BEWIJSLUS.md",
+            "NORM.json"
+          ]
+        },
+        "retirement": {
+          "decision": "none",
+          "finding": "Er is nog geen historische lokalisator om veilig te vervangen.",
+          "rationale": "Bestaande replaymatrix heeft andere contracten; geen bewezen productcodeverwijdering in deze scope. De inspectie van bestaande CURE-code is gebonden aan inspectionCommit; de PR-basis bevat de oorspronkelijke eigenaar en regels, geen achteraf geclaimde preflight.",
+          "validationPlan": "Echte Git-reeksen met breuk, herstel en herhaling; onbekende tussenstand, merge, niet-lineaire of te lange reeks en budgetuitputting blokkeren volledige conclusies. Alle garanties en maten afzonderlijk.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "BEWIJSLUS.md",
+            "NORM.json"
+          ]
+        }
+      },
+      "scopeExpansion": "Na de echte historieproef wordt het gemeten plan als herbruikbare fixture opgenomen; dit is geen achteraf geclaimde inspectie van een eerder bestaand bestand.",
+      "inspectionCommit": "56219c91f96a35588f4aa6d320ce6f0834a9a27d",
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Begrensde lineaire historie lokaliseert gemeten breuk, herstel en herhaling zonder monotone foutaanname; onbekende tussenstanden en instabiele basis blokkeren conclusies.",
+          "remaining": "Geen algemene causaliteitsverklaring, mergegeschiedenis of onafhankelijke kwalificatie.",
+          "verification": "90 gecombineerde tests; echte zes-commitproef lokaliseert zes Git-padverbeteringen bij 9a2e258ee. Bronmutatie controleert de weigeringsgrens bij een instabiele basis.",
+          "sources": [
+            {
+              "path": "test/herhaalhistorie.test.js",
+              "blob": "b04721a35affd823bfd9a30d04677be895f35d54"
+            },
+            {
+              "path": "test/fixtures/cure-git-historie.json",
+              "blob": "5bd1e648e1dbd55173240e35939cea359b355577"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "63187253c490215c323d9ff9e5ddffd0f192111b"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Historie orkestreert dezelfde vergelijker en worktrees; geen tweede procesrunner, schuldregister of architectuurgraaf.",
+          "remaining": "De nieuwe helper heeft uitsluitend verantwoordelijkheid voor de historische reeks; semantische productconsolidatie blijft open.",
+          "verification": "Bestaande vergelijkings-, transformatie- en replaytests blijven groen; dezelfde basis en instrumentbinding worden per batch opnieuw gecontroleerd.",
+          "sources": [
+            {
+              "path": "scripts/lib/herhaalhistorie.js",
+              "blob": "845bace6be9aac8cb002054e890dfb1669d6aa0b"
+            },
+            {
+              "path": "scripts/lib/herhaalvergelijking.js",
+              "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
+            },
+            {
+              "path": "scripts/herhaalpakket.js",
+              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "unchanged",
+          "summary": "Geen bestaande productcode of replaymatrix verwijderd; die heeft andere contracten.",
+          "remaining": "Geen aanvullende veilige codeverwijdering aangetoond in deze instrumentopdracht.",
+          "verification": "Bestaande herhaalpakketproeven blijven behouden; werkboom en branch worden niet gewijzigd.",
+          "sources": [
+            {
+              "path": "test/herhaalpakket.test.js",
+              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
+            },
+            {
+              "path": "test/herhaalhistorie.test.js",
+              "blob": "b04721a35affd823bfd9a30d04677be895f35d54"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "1e2f964153e6dbea51a07429f4c94a29bd7c3e4e"
             }
           ]
         }

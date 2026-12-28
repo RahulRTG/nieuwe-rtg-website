@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T10:10:11.813Z",
-    "commit": "cfb760071",
+    "op": "2026-12-28T10:18:17.532Z",
+    "commit": "dd6a112fa",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -15487,7 +15487,7 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 870,
+        "plekken": 869,
         "domeinen": 299,
         "alsVeld": 45,
         "vrij": false,

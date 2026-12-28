@@ -96,5 +96,5 @@ module.exports = (ctx, voegSamen) => {
     }
   }
 
-  return { sorteer, schrijfIn, publiceer };
+  return { sorteer, schrijfIn, publiceer, voegSamen };
 };

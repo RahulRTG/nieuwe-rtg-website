@@ -111,4 +111,7 @@ function voegWissingSamen(basis, ons, hun, sleutel, wie) {
   return keer(uit) > keer(ons) ? conflict(sleutel) : uit;
 }
 
-module.exports = { voegWissingSamen };
+/* Voor een verzoek dat zelf twee keer aan dezelfde collectie schreef (../db/verzoekwijziging.js). */
+const TELT = { lijst: () => null, telde: getalAnders };
+
+module.exports = { voegWissingSamen, TELT };

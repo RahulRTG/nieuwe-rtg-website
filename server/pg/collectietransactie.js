@@ -17,16 +17,15 @@
    NA COMMIT vervangen; bij een fout of rollback lekt dus geen half uitgevoerde
    mutatie naar db.data of naar een volgende save(). */
 'use strict';
-const klok = require('../lib/klok');
 const { KANAAL } = require('./schrijflanen');
-const publiceerCollectie = require('../db/collectie-publicatie');
 const { merge3 } = require('../db/merge');
 const contractVan = require('../db/collectie-contract');
 const deelnemerProtocol = require('../db/deelnemers');
+const eigenWerk = require('./eigenwerk');
 
 module.exports = (ctx, schrijver) => {
-  const { pool, uitStore, naarStore, toegepast, laatsteJson,
-          laatsteGrootte, laatsteLengte, laatsteCheck } = ctx;
+  const { pool, uitStore, naarStore, laatsteJson } = ctx;
+  const publiceer = require('./vroegpublicatie')(ctx);
 
   /* HET SPOOR GAAT MEE IN DEZE TRANSACTIE (audit P0-1).
 
@@ -47,6 +46,7 @@ module.exports = (ctx, schrijver) => {
     const spoorLijst = spoor && schrijver
       ? schrijver.sorteer((spoor.wijzigingen || []).filter(w => !sleutels.includes(w.sleutel))) : [];
     if (spoor) spoor.geschreven = false;
+    const eigen = eigenWerk(spoor, schrijver);
     const client = await pool.connect();
     const waarden = Object.create(null), standen = [];
     let resultaat, spoorPublicaties = [], commitVerstuurd = false;
@@ -93,18 +93,22 @@ module.exports = (ctx, schrijver) => {
         // Neem de DB als merge-invoer, maar onthoud de echte live-basis voor
         // publicatie; anders wist een nieuwe worker de vorige commit.
         const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
-        waarden[k] = JSON.parse(JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis)));
+        const zonder = JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis));
+        waarden[k] = eigen.bij(k, rij, JSON.parse(zonder), contract.leeg(k));
         contract.controleer(k, waarden[k]);
-        standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null });
+        standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null, zonder,
+          vooraf: eigen.is && JSON.stringify(waarden[k]) });
       }
       resultaat = contract.getypeerd
         ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]))) : werk(waarden[sleutels[0]]);
       if (resultaat && typeof resultaat.then === 'function')
         throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
       contract.controleerMap(waarden);
+      // Deed de bewerker niets, dan legt deze stap het eigen werk van het verzoek ook niet vast.
+      const deed = !eigen.is || standen.some(s => JSON.stringify(waarden[s.k]) !== s.vooraf);
       for (const s of standen) {
-        s.jsonNa = JSON.stringify(waarden[s.k]);
-        s.waarde = contract.getypeerd ? JSON.parse(s.jsonNa) : waarden[s.k];
+        s.jsonNa = deed ? JSON.stringify(waarden[s.k]) : s.zonder;
+        s.waarde = contract.getypeerd || !deed ? JSON.parse(s.jsonNa) : waarden[s.k];
       }
       let gewijzigd = false;
       for (const s of standen) {
@@ -129,6 +133,7 @@ module.exports = (ctx, schrijver) => {
       commitVerstuurd = true;
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
+      if (deed) eigen.gecommit();
     } catch (e) {
       try { await client.query('ROLLBACK'); } catch (x) {}
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
@@ -138,17 +143,8 @@ module.exports = (ctx, schrijver) => {
     // I/O lokale wijzigingen maken: behoud die via de exacte live-voorbasis;
     // de afzonderlijke cachebasis blijft de werkelijk gecommitte JSON.
     if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
-    for (const s of standen) {
-      const gepubliceerd = publiceerCollectie({ dataNu, sleutel: s.k,
-        basisJson: s.publicatieBasisJson, commitWaarde: s.waarde, commitJson: s.jsonNa,
-        versie: s.versie, toegepast, laatsteJson });
-      if (gepubliceerd.cacheBijgewerkt) {
-        laatsteGrootte.set(s.k, s.jsonNa.length);
-        laatsteLengte.set(s.k, Array.isArray(s.waarde) ? s.waarde.length :
-          (s.waarde && typeof s.waarde === 'object' ? Object.keys(s.waarde).length : 0));
-        laatsteCheck.set(s.k, klok.nu());
-      }
-    }
+    for (const s of standen)
+      publiceer(dataNu, { k: s.k, basisJson: s.publicatieBasisJson, waarde: s.waarde, json: s.jsonNa, versie: s.versie });
     deelnemerProtocol.publiceer(deelnemers);
     return resultaat;
   }

@@ -8,7 +8,7 @@
 'use strict';
 
 const { voegVeilig } = require('./verzoekmerge');
-const { voegWissingSamen } = require('./verzoekmerge-wissing');
+const { voegWissingSamen, TELT } = require('./verzoekmerge-wissing');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const deelnemerProtocol = require('../db/deelnemers');
 
@@ -16,7 +16,8 @@ module.exports = (ctx) => {
   const { pool, uitStore, toegepast, laatsteJson } = ctx;
   const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
 
-  function voegSamen(w, rij) {
+  // `nuJson`: een vroege commit heeft de stand al bij elkaar (./eigenwerk.js); anders is het de rij zelf.
+  function voegSamen(w, rij, nuJson) {
     const dbBestaat = !!rij && !rij.weg;
     /* `basisBestaat` zegt dat de collectie in de lokale projectie stond; het
        zegt niet dat PostgreSQL haar ooit bevestigd heeft. Op een verse
@@ -29,7 +30,7 @@ module.exports = (ctx) => {
     const basisBevestigd = toegepast.has(w.sleutel);
     const basis = w.basisBestaat ? JSON.parse(w.basisJson) : undefined;
     const ons = w.waardeBestaat ? JSON.parse(w.waardeJson) : undefined;
-    const hunJson = dbBestaat ? uitStore(rij.val) : null;
+    const hunJson = dbBestaat ? nuJson || uitStore(rij.val) : null;
     const hun = dbBestaat ? JSON.parse(hunJson) : undefined;
 
     /* Een verwijdering of grafsteen die deze request nog niet zag mag niet door
@@ -53,7 +54,8 @@ module.exports = (ctx) => {
       throw fout('PG_REQUEST_DRIFT', 'De lokale collectie ontbreekt in PostgreSQL; herstel is vereist.');
     const bijzonder = !dbBestaat ? null
       : voegBijzonderSamen(w.sleutel, basis, ons, hun);
-    const gewoon = () => (w.wissing ? voegWissingSamen(basis, ons, hun, w.sleutel, w.wissing) : voegVeilig(basis, ons, hun, w.sleutel));
+    const gewoon = () => (w.wissing ? voegWissingSamen(basis, ons, hun, w.sleutel, w.wissing)
+      : voegVeilig(basis, ons, hun, w.sleutel, w.dubbel ? TELT : undefined));
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }

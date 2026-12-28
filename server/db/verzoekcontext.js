@@ -9,7 +9,7 @@ const { AsyncLocalStorage } = require('async_hooks');
 const { losWaarde, objectProxy } = require('./verzoekwikkel')({ vakVoor, eisMutatieOpen });
 const deelnemers = require('./deelnemers');
 const lezingen = require('./verzoeklezingen');
-const { zonderLegeBakken } = require('./legebak');
+const wijziging = require('./verzoekwijziging');
 const winkel = new AsyncLocalStorage();
 const heeft = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 let achtergrondEffecten = null;
@@ -37,7 +37,7 @@ function nieuw(req) {
   return {
     req: req || null, open: true, opslaan: false, stroom: false,
     bron: null, wortel: null, vakken: new Map(), proxies: new Map(), handlers: new Map(),
-    voorCommit: [], naCommit: [], deelnemers: new Map()
+    voorCommit: [], naCommit: [], deelnemers: new Map(), eerder: null
   };
 }
 
@@ -184,31 +184,14 @@ function draaiNaCommit(ctx) {
   }
 }
 
-function verzamelWijzigingen(ctx) {
-  if (!ctx) return [];
-  const uit = [];
-  for (const vak of ctx.vakken.values()) {
-    const na = vak.bestaat ? JSON.stringify(vak.waarde) : null;
-    if (vak.basisBestaat === vak.bestaat && vak.basisJson === na) continue;
-    uit.push({ sleutel: vak.sleutel, basisBestaat: vak.basisBestaat,
-      basisJson: vak.basisJson, waardeBestaat: vak.bestaat, waardeJson: na });
-  }
-  return uit.sort((a, b) => a.sleutel.localeCompare(b.sleutel));
-}
-function wijzigingen(ctx) { return ctx && ctx.opslaan ? verzamelWijzigingen(ctx) : []; }
-// Zonder save() telt een leeg klaargelegde bak niet mee (./legebak.js).
-function onbevestigdeWijzigingen(ctx) {
-  const w = verzamelWijzigingen(ctx);
-  return ctx && ctx.opslaan ? w : zonderLegeBakken(w);
-}
-
-function eigenCommit(sleutels) {
-  const ctx = huidige(); if (!ctx || !ctx.open) return;
-  /* De vroege collectiepoort heeft de actuele waarde al gepubliceerd. Laat de
-     oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
-     Sluit de sleutel niet blijvend uit: betaalwaarheid muteert dezelfde collectie
-     na een vroege startcontrole, en die status moet vóór het antwoord vaststaan. */
-  for (const k of [].concat(sleutels || [])) ctx.vakken.delete(String(k));
+/* De vroege collectiepoort heeft de actuele waarde al gepubliceerd. Laat de
+   oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
+   Sluit de sleutel niet blijvend uit: betaalwaarheid muteert dezelfde collectie
+   na een vroege startcontrole, en die status moet vóór het antwoord vaststaan.
+   `eigen` en `mee`: wat het verzoek er zelf al had staan (./verzoekwijziging.js). */
+function eigenCommit(sleutels, eigen, mee) {
+  const ctx = huidige();
+  if (ctx && ctx.open) wijziging.laatLos(ctx, [].concat(sleutels || []).map(String), eigen, mee);
 }
 
 function beginAchtergrond() {
@@ -247,6 +230,6 @@ function sluit(ctx) {
 }
 
 module.exports = { nieuw, huidige, voer, zonder, eigenWerk, dataVoor, zetWortel, noteerSave, bewaarLezing,
-  haakVoorCommit, haakNaCommit, draaiVoorCommit, draaiNaCommit, wijzigingen,
-  onbevestigdeWijzigingen, eigenCommit, beginAchtergrond, voltooiAchtergrond,
+  haakVoorCommit, haakNaCommit, draaiVoorCommit, draaiNaCommit, wijzigingen: wijziging.wijzigingen,
+  onbevestigdeWijzigingen: wijziging.onbevestigdeWijzigingen, eigenCommit, beginAchtergrond, voltooiAchtergrond,
   annuleerAchtergrond, sluit, registreerDeelnemer, deelnemersMetWerk, heeftDeelnemers };

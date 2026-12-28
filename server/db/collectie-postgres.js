@@ -18,26 +18,20 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
   if (store !== 'postgres' || !pg || !klaar() || !db.writable)
     throw Object.assign(new Error('De gedeelde PostgreSQL-opslag is nog niet schrijfbaar.'),
       { code: 'PG_ONGEZOND' });
-  /* EEN LEGE LIJST IS EEN LIJST. Een aanroeper met een lijst zet die vlak voor
-     deze stap neer (eigencollectie.bak), maar binnen een verzoek staat zij dan in
-     de werkkopie en niet in de gedeelde stand. Op een verse database kreeg de
-     bewerker daardoor de standaardkaart; hij gooide, en die fout sloot de
-     schrijfpoort voor iedereen: geen eerste kantooruitnodiging, geen eerste
-     Meet-kamer. Alleen de lege vorm gaat mee, en alleen als de bak nergens staat. */
-  const gedeeld = state.getRuweData(), eerste = contract.sleutels[0];
-  if (!contract.getypeerd && gedeeld[eerste] == null) {
-    const werkkopie = db.data[eerste];
-    if (Array.isArray(werkkopie) && !werkkopie.length) gedeeld[eerste] = [];
-  }
   /* Het auditspoor van het verzoek gaat mee in DEZE transactie (audit P0-1,
-     ./verzoekspoor.js): geen vastgelegde mutatie zonder haar spoor. */
+     ./verzoekspoor.js): geen vastgelegde mutatie zonder haar spoor. En wat het
+     verzoek zelf al in deze collecties had gezet, gaat ook mee: de bewerker ziet
+     het, zoals op de JSON-opslag. Daar hoort de lege lijst bij die een aanroeper
+     vlak voor deze stap klaarlegt (eigencollectie.bak); zonder die lijst kreeg de
+     bewerker op een verse database een kaart en gooide hij: geen eerste
+     kantooruitnodiging, geen eerste Meet-kamer. */
   const spoor = verzoekspoor.voorVroegeCommit(contract.sleutels, state.getRuweData());
   // Een expliciete domeinstap kan al geopende accountwerkkopieën samen met
   // haar claim bevestigen. Zonder deze keuze blijft de responsecommit eigenaar.
   const deelnemers = opties && opties.verzoekdeelnemers === true
     ? context.deelnemersMetWerk(context.huidige()) : [];
   const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties, deelnemers);
-  context.eigenCommit(contract.sleutels);
+  context.eigenCommit(contract.sleutels, spoor && spoor.eigen, spoor && spoor.eigenMee);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;
 };

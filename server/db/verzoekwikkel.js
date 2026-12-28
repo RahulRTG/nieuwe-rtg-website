@@ -86,12 +86,20 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
     /* Vóór de eerste schrijfactie bestaat het vak nog niet; dan is er ook niets
        gekloond en is het doelwit zelf de actuele waarde. */
     const levend = () => ctx.vakken.get(sleutel);
-    const actueel = (t) => { const v = levend(); return (v && v.heen.get(t)) || t; };
+    /* Een rij van voor een vroege commit staat in het vak dat toen is losgelaten (./verzoekwijziging.js). */
+    const vakMet = (t) => {
+      const v = levend();
+      if (!ctx.eerder || (v && v.heen.has(t))) return v;
+      return (ctx.eerder.get(sleutel) || []).find((e) => e.heen.has(t)) || v;
+    };
+    const actueel = (t) => { const v = vakMet(t); return (v && v.heen.get(t)) || t; };
 
     /* Waarheen een schrijfactie gaat: de werkkopie van dit doelwit. vakVoor() zet
        het vak zelf al in ctx.vakken. Na het verzoek telt een schrijfactie niet
        meer mee; die gaat, als voorheen, nergens heen. */
     const doel = (t) => {
+      const al = vakMet(t);
+      if (al && al.heen.has(t)) return al.heen.get(t);
       const eerste = !levend();
       let f = vakVoor(ctx, sleutel);
       if (eerste && !f.heen.has(t) && f.origineel !== stam) {
@@ -105,7 +113,7 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
 
     const handler = { __proto__: null, // erft geen val van Object.prototype
       get(t, p, r) {
-        const echt = levend(), kopie = echt && echt.heen.get(t);
+        const echt = vakMet(t), kopie = echt && echt.heen.get(t);
         if (p === ACTUEEL) return kopie;
         const v = Reflect.get(kopie || t, p, r);
         if (!v || typeof v !== 'object') return v;

@@ -149,7 +149,8 @@ function collectiestap() {
     return { rows: [] };
   } };
   const maps = Object.fromEntries(['toegepast', 'laatsteJson', 'laatsteGrootte', 'laatsteLengte', 'laatsteCheck'].map(k => [k, new Map()]));
-  const pg = require('../server/pg/collectietransactie')({ pool: { connect: async () => client }, uitStore: x => x, naarStore: x => x, ...maps });
+  const ctxPg = { pool: { connect: async () => client }, uitStore: x => x, naarStore: x => x, ...maps };
+  const pg = require('../server/pg/collectietransactie')(ctxPg, require('../server/pg/verzoektransactie')(ctxPg).schrijver);
   const stap = require('../server/db/collectie-postgres')({ store: 'postgres', db: state.db, motor: () => pg, klaar: () => true });
   const inVerzoek = async werk => {
     const ctx = context.nieuw();
@@ -171,16 +172,16 @@ test('de collectiestap: de eerste regel van een lijst landt, ook als de bak alle
   assert.deepEqual(state.getRuweData().kamers, [{ id: 'a' }, { id: 'b' }]);
 });
 
-test('de collectiestap: alleen een lege lijst gaat mee; wat in het verzoek al gevuld is niet', async () => {
+test('de collectiestap: een kaart blijft een kaart, en een geweigerde stap laat niets in de gedeelde stand achter', async () => {
   state.setRuweData({ bestaand: [{ id: 'oud' }] });
   const { stap, inVerzoek, bewaard } = collectiestap();
-  // een gevulde werkkopie is nog niet bevestigd en mag niet stil als gedeelde stand gaan gelden
-  await assert.rejects(inVerzoek(() => { state.db.data.gevuld = [{ id: 'niet bevestigd' }]; return stap('gevuld', erbij('x')); }), /hoort een lijst te zijn/);
-  assert.equal('gevuld' in state.getRuweData(), false);
-  // een kaart blijft een kaart, en een bestaande lijst wordt niet door een lege vervangen
+  // wat het verzoek zelf klaarlegde is pas een gedeelde stand als de stap iets vastlegt (test/vroege-commit.test.js)
+  await assert.rejects(inVerzoek(() => { state.db.data.gevuld = [{ id: 'niet bevestigd' }]; return stap('gevuld', () => { throw new Error('nee'); }); }), /nee/);
+  assert.equal(await inVerzoek(() => { state.db.data.gevuld = []; return stap('gevuld', bak => bak.length); }), 0);
+  assert.equal('gevuld' in state.getRuweData(), false); assert.equal(bewaard('gevuld'), undefined);
   await inVerzoek(() => stap('kaart', bak => { assert.equal(Array.isArray(bak), false); bak.a = 1; }));
   assert.deepEqual(bewaard('kaart'), { a: 1 });
-  assert.equal(await inVerzoek(() => { state.db.data.bestaand = []; return stap('bestaand', erbij('nieuw')); }), 2);
+  assert.equal(await inVerzoek(() => stap('bestaand', erbij('nieuw'))), 2);
   assert.deepEqual(bewaard('bestaand'), [{ id: 'oud' }, { id: 'nieuw' }]);
 });
 

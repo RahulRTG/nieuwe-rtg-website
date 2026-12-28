@@ -271,9 +271,9 @@ test('op een echte server', { timeout: 120000 }, async t => {
   });
 
   await t.test('de volgende bezoeker merkt er niets van', async () => {
-    const bord = await vraag('GET', '/api/foundation/gezin/' + tweede.code + '/ochtend', null, tweede.token);
-    assert.equal(bord.status, 200);
-    assert.deepEqual(bord.body.mijn.stappen, [], 'het ochtendbord van een ander gezin is leeg');
+    const stappen = async g => (await vraag('GET', '/api/foundation/gezin/' + g.code + '/ochtend', null, g.token)).body.mijn.stappen.map(s => s.tekst);
+    const [eigen, ander] = [await stappen(eerste), await stappen(tweede)];
+    assert.deepEqual([eigen, ander], [['Een stap voor mezelf'], []], 'de stap staat op het bord van wie hem zette, en niet bij een ander gezin');
     const { gasten } = await dag.stap('/api/supplier/horeca/gasten', {}, TOKEN.zaak);
     assert.deepEqual(gasten.map(g => g.naam), [ONBEKEND]);
     const { leden } = await dag.stap('/api/residentie/huis', {}, TOKEN.lid);

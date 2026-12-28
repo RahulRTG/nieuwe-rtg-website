@@ -21,6 +21,8 @@ const { keur } = require('../kern/toetsbouw');
 const { spiegel } = require('../kern/toetsspiegel');
 const { isKlaar } = require('../kern/toetsvoorwaarden');
 
+const { bruikbaar } = require('../kern/vragenbank');
+
 const PROEVEN = 3;
 
 module.exports = (sctx) => {
@@ -42,13 +44,14 @@ module.exports = (sctx) => {
     // echte opgaven uit dezelfde generator als de toets straks gebruikt
     const proeven = {};
     for (const d of doelen) {
+      if (req.body.bron === 'bank') { proeven[d.id] = bruikbaar(k.vragenbank, d.id, nu().slice(0, 10)); continue; }
       proeven[d.id] = [];
       for (let i = 0; i < PROEVEN; i++) {
         const o = opgave(d.gen, i);
         proeven[d.id].push({ v: o.v, opties: o.opties || null });
       }
     }
-    res.json(keur(doelen, perDoel, proeven, { fase: k.fase || null, groep: k.groep || null }));
+    res.json(keur(doelen, perDoel, proeven, { fase: k.fase || null, groep: k.groep || null, bank: req.body.bron === 'bank' }));
   });
 
   /* ---------- achteraf: hoe deed de toets het ---------- */

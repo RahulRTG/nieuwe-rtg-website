@@ -5,4 +5,8 @@
      werk zelf af, zodat er geen letter in een hoek verdwijnt. */
   .ds-schoolfoto { box-sizing: border-box; display: block; max-inline-size: 100%; block-size: auto; margin-block: .5rem; padding: .5rem; }
   .ds-schoolschrijf { box-sizing: border-box; inline-size: 100%; }
+  /* Een formulierveld met zijn label erboven, zo breed als de kaart. Een lange
+     keuze in een lijst mag de pagina op een telefoon niet breder duwen. */
+  .ds-schoolveld { display: block; margin-block-start: .75rem; }
+  .ds-schoolveld > .veld { box-sizing: border-box; display: block; inline-size: 100%; min-inline-size: 0; margin-block-start: .25rem; }
 }

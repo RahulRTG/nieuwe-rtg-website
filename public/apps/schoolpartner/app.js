@@ -179,6 +179,7 @@
     if (window.SPart.opdrachten) window.SPart.opdrachten();
     if (window.SPart.lesmodules) window.SPart.lesmodules();
     if (window.SPart.invoer) window.SPart.invoer();
+    if (window.SPart.vragenbank) window.SPart.vragenbank();
     if (window.SPart.leerplan) window.SPart.leerplan();
     if (window.SPart.presentie) window.SPart.presentie();
     if (window.SPart.rapport) window.SPart.rapport();
@@ -243,7 +244,7 @@
   $('#tMaak').addEventListener('click', function () {
     var doelen = gekozen();
     if (!doelen.length) return meld('Vink minstens een leerdoel aan.');
-    kl('/school/toets/maak', { soort: $('#tSoort').value, naam: $('#tNaam').value, doelen: doelen,
+    kl('/school/toets/maak', { soort: $('#tSoort').value, bron: $('#tBron').value, naam: $('#tNaam').value, doelen: doelen,
       minuten: Number($('#tMinuten').value) || 0, pogingen: Number($('#tPogingen').value) || 1 })
       .then(function (r) { meld(r.body.error || 'Toets staat klaar: ' + r.body.toets.vragen + ' vragen.'); werkbank(); });
   });

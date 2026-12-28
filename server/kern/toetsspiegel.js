@@ -64,7 +64,7 @@ function spiegel(toets, werken, doelen) {
   });
 
   return { ok: true, genoeg: true, gemaakt: gemaakt.length, perDoel,
-    uitleg: 'Dit gaat over de toets en niet over de leerlingen: alles is geteld over de groep. Een p-waarde per vraag staat er niet, want elke leerling kreeg verse opgaven -- "vraag 3" is bij ieder kind een andere vraag.' };
+    uitleg: 'Dit gaat over de toets en niet over de leerlingen: alles is geteld over de groep. Een p-waarde per vraag staat er niet, want ' + (toets.voorraad ? 'de vragen zijn per leerling geloot uit uw vragenbank' : 'elke leerling kreeg verse opgaven') + ' -- "vraag 3" is bij ieder kind een andere vraag.' };
 }
 
 module.exports = { spiegel, onderscheid, MINIMUM };

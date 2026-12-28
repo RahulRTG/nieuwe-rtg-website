@@ -69,7 +69,7 @@
     }).join('');
     if (!lijst) return '';
     return kaart('Toetsen · ' + esc(x.kind.naam) + ' (' + esc(x.klas.naam) + ')',
-      lijst + '<div class="mini h-mt40">Elke leerling krijgt eigen opgaven. Je krijgt geen goed of fout per vraag: een toets kijk je na het inleveren na.</div>' +
+      lijst + '<div class="mini h-mt40">Je krijgt geen goed of fout per vraag: een toets kijk je na het inleveren na.</div>' +
       '<div id="toetsLoop-' + esc(x.klas.code) + '"></div>');
   }
 

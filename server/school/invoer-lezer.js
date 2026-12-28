@@ -82,7 +82,7 @@ function leesCartridge(delen, sleutel) {
     const type = String(r.attr.type || '').toLowerCase();
     const href = r.attr.href || (kinderen(r, 'file')[0] || { attr: {} }).attr.href;
     const naam = titel || TITEL(pad(href).split('/').pop());
-    if (/qti/.test(type)) { mist.bij('Toetsen en vraagbanken', naam); return []; }
+    if (/qti/.test(type)) { mist.bij('Toetsen en vraagbanken (voer die in bij Vragenbank)', naam); return []; }
     if (/imsdt/.test(type)) { mist.bij('Discussies', naam); return []; }
     if (/lti/.test(type)) { mist.bij('Koppelingen met een ander programma', naam); return []; }
     if (/assignment/.test(type)) { mist.bij('Opdrachten', naam); return []; }

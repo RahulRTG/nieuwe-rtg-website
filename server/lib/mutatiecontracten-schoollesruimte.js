@@ -29,6 +29,8 @@ const zetBij = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolbijlage.test.js: ' + gemeten; return r; };
 const zetIn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolinvoer.test.js: ' + gemeten; return r; };
+const zetVraag = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolvragenbank.test.js: ' + gemeten; return r; };
 /* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
    de handler heeft gelezen op wat die meter niet ziet. */
 const leest = (pad, toegang) => ['POST /api/foundation/school/' + pad, {
@@ -63,6 +65,10 @@ const CONTRACTEN = Object.fromEntries([
   zet('module/kopieer', KLAS, DUBBELTIK),
   zetIn('invoer/neem', KLAS, DUBBELTIK),
   zetIn('invoer/lees', KLAS, 'na het lezen staat er geen module in de klas; alleen de virusscanner noteert elke keuring'),
+  zetVraag('vraag/bewaar', KLAS, DUBBELTIK),
+  zetVraag('vraag/weg', KLAS, 'de tweede keer staat hij er al niet meer; een klaarstaande toets houdt zijn kopie'),
+  zetVraag('vraag/lees', KLAS, 'na het lezen staat er geen vraag in de bank; alleen de virusscanner noteert elke keuring'),
+  leest('vraag/lijst', KLAS),
   zet('module/zet', KLAS, TWEEMAAL),
   zet('module/weg', KLAS, TWEEMAAL),
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),

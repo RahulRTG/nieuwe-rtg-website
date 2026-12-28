@@ -149,5 +149,6 @@ module.exports = (sctx) => {
   });
 
   require('./lesmateriaal-leerling')(sctx, { zoek, vandaag });
+  require('./vragenbank')(sctx); // eigen toetsvragen, ook uit een ander systeem
   require('./invoer')(sctx, { leesModule, max: MAX_MODULES });
 };

@@ -24,12 +24,13 @@ window.SPart.toetskeuring = function () {
       '<div class="rij">' +
       '<input class="veld" id="kvDoelen" maxlength="300" placeholder="Leerdoelen, gescheiden door komma s" aria-label="Leerdoelen">' +
       '<input class="veld schooltoets-vragenveld" id="kvPer" type="number" min="1" max="20" value="3" aria-label="Vragen per leerdoel" >' +
+      '<select class="veld" id="kvBron" aria-label="Waar komen de vragen vandaan"><option value="">Verse opgaven</option><option value="bank">Mijn vragenbank</option></select>' +
       '<button class="knop" id="kvKeur" type="button">Wat meet dit</button></div>' +
       '<div id="kvUit" class="stil h-mt50"></div>';
     q('kvKeur').addEventListener('click', function () {
       var doelen = q('kvDoelen').value.split(',').map(function (x) { return x.trim(); }).filter(Boolean);
       if (!doelen.length) return meld('Kies de leerdoelen die u wilt meten.');
-      kl('/school/toets/keuring', { doelen: doelen, perDoel: Number(q('kvPer').value) || 3 })
+      kl('/school/toets/keuring', { doelen: doelen, bron: q('kvBron').value, perDoel: Number(q('kvPer').value) || 3 })
         .then(function (r) {
           if (r.body.error) return meld(r.body.error);
           var d = r.body;

@@ -85,12 +85,15 @@ function keur(doelen, perDoel, proeven, opties) {
     if (perDoel < MIN_PER_DOEL)
       eigen.push({ soort: 'dekking', wat: 'Met ' + perDoel + ' vraag(en) meet u dit leerdoel onvoldoende.',
         wat_nu: 'Neem er minstens ' + MIN_PER_DOEL + '; onder dat aantal is een uitslag toeval.' });
-    const buiten = (d.vormen || []).slice(perDoel);
+    if (o.bank && vragen.length < perDoel)
+      eigen.push({ soort: 'dekking', wat: 'In uw vragenbank staan ' + vragen.length + ' bruikbare vragen bij dit leerdoel; u vraagt er ' + perDoel + '.',
+        wat_nu: 'Schrijf er vragen bij of vraag er minder; zo is de toets niet klaar te zetten.' });
+    const buiten = o.bank ? [] : (d.vormen || []).slice(perDoel);
     if (buiten.length)
       eigen.push({ soort: 'dekking', wat: 'Met ' + perDoel + ' vraag(en) valt een deel van "' + d.naam + '" buiten deze toets: ' + buiten.join(', ') + '.',
         wat_nu: 'Neem er minstens ' + d.vormen.length + ', of meet dat deel op een ander moment.' });
     const naam = String(d.gen && d.gen.soort || '');
-    if (naam) { (gens[naam] = gens[naam] || []).push(d.id); }
+    if (naam && !o.bank) { (gens[naam] = gens[naam] || []).push(d.id); }
     for (const v of vragen.slice(0, 3)) for (const p of taallast(v.v, d.vak)) eigen.push(Object.assign({ doel: d.id }, p));
 
     perDoelUit.push({ doel: d.id, naam: d.naam, vak: d.vak, vragen: perDoel, vorm,

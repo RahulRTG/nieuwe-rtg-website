@@ -16,17 +16,11 @@ window.SPart.invoer = function () {
       '<div id="invUit" role="status">' + (tekst ? '<p class="stil">' + esc(tekst) + '</p>' : '') + '</div>';
     q('invBestand').addEventListener('change', kies);
   }
-  function url(blob) {
-    return new Promise(function (ok, mis) {
-      var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { mis(new Error('Dit bestand kan niet worden gelezen.')); };
-      r.readAsDataURL(blob);
-    });
-  }
   async function kies() {
     var f = q('invBestand').files[0], klas = vak.dataset.klas; if (!f) return;
     q('invUit').innerHTML = '<p class="stil">Bezig met lezen.</p>';
     try {
-      var r = await kl('/school/invoer/lees', { dataUrl: await url(await P.invoerPakket.licht(f)), naam: f.name });
+      var r = await kl('/school/invoer/lees', { dataUrl: await P.invoerPakket.dataUrl(await P.invoerPakket.licht(f)), naam: f.name });
       if (vak.dataset.klas !== klas) return;
       if (r.body.error) throw new Error(r.body.error);
       toon(r.body);

@@ -41,5 +41,11 @@ window.SPart.invoerPakket = (function () {
     slot.setUint32(12, maat, true); slot.setUint32(16, plek, true);
     return new Blob(delen.concat(kaart, [slot.buffer]), { type: 'application/zip' });
   }
-  return { licht: licht };
+  function dataUrl(blob) {
+    return new Promise(function (ok, mis) {
+      var r = new FileReader(); r.onload = function () { ok(r.result); }; r.onerror = function () { mis(fout('Dit bestand kan niet worden gelezen.')); };
+      r.readAsDataURL(blob);
+    });
+  }
+  return { licht: licht, dataUrl: dataUrl };
 })();

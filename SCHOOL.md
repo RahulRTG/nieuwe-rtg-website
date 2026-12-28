@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 78 modules, **249 endpoints** | `server/school/` |
+| schooladministratie (server) | 82 modules, **253 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **249 van 249** endpoints verantwoord (246 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **253 van 253** endpoints verantwoord (250 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 249 van 249 (gemeten 28 december 2026; 246 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 253 van 253 (gemeten 28 december 2026; 250 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
@@ -1114,6 +1114,25 @@ de klas, alles of niets.
 - **Beproefd met zelfgemaakte pakketten** volgens de openbare opbouw. Een echte
   export van een school is nog niet geprobeerd; doe dat voor livegang.
 
+### Een eigen vragenbank
+
+Een klas heeft een eigen vragenbank (`school/vragenbank.js`, regels in
+`kern/vragenbank.js`): keuzevragen en korte antwoorden, elk bij een leerdoel. Bij
+het maken van een toets kiest de leraar tussen verse opgaven en de eigen bank.
+
+- **Vragen van elders komen als voorstel binnen**: QTI 1.2 (ook uit Common
+  Cartridge), QTI 2 en 3, en Moodle XML. Er wordt pas bewaard met een leerdoel en
+  een gebruiksrecht.
+- **Liever een vraag minder dan een foute vraag.** Een vraag met beeld, een
+  formule, een foutmarge, meer goede antwoorden of een eigen puntentelling komt
+  niet mee; het verslag noemt soort en aantal. Een bestand met uitslagen van
+  leerlingen wordt geweigerd.
+- **Een toets houdt zijn eigen kopie.** Een vraag wijzigen raakt geen toets die
+  klaarstaat. Alleen het gebruiksrecht kijkt naar nu: vervalt dat, dan kan niemand
+  meer met die vraag beginnen. Wat al gemaakt is, blijft staan.
+- **Een leerdoel dat om een opdracht vraagt, krijgt ook hier geen toetsvraag.**
+- De bestanden in de proef zijn zelf gemaakt; een echte export is nog niet geprobeerd.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1124,7 +1143,7 @@ en het meten van klikgedrag.
 klas. Dat raakt de kinderbescherming.
 
 *Nog niet gebouwd:* audio en video als bijlage en aantekeningen in een document,
-QTI (toetsvragen), LTI en SCORM, pdf en PowerPoint invoeren, videolessen via een
+LTI en SCORM, pdf en PowerPoint invoeren, videolessen via een
 externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 
@@ -1198,9 +1217,9 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
-| 6. Exam Studio | toetsen op de motor, toetskeuring | geen eigen vragenbank en geen toetsmatrijs |
+| 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een eigen vragenbank per klas (§17). Nog geen toetsmatrijs en geen bank voor de hele school |
 | 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
-| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word en Common Cartridge (§17). Geen QTI, LTI, SCORM of CASE |
+| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
 | 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |
 | 11. Knowledge Evolution | `uitgaveRaakt()` | **nieuw in de regels**: een nieuwe uitgave wijst de geraakte activiteiten aan. Nog geen scherm. Tussen rekenen 2006 en 2026 zegt hij weinig: daar is geen eis dezelfde gebleven |

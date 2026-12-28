@@ -9,9 +9,11 @@ const { DOELEN } = require('../kern/leerstof');
 const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const { opgave } = require('../kern/leerstof-gen');
 const vw = require('../kern/toetsvoorwaarden');
+const { voorraadVoor, loot } = require('../kern/vragenbank');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
 
 const SOORTEN = { so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen: 'Examen' };
+const TE_WEINIG = 'Deze toets kan nu niet: van te veel vragen is het gebruiksrecht verlopen. De leraar kan een nieuwe toets klaarzetten.';
 const voorstel = (goed, totaal) => Math.round((1 + 9 * (goed / Math.max(1, totaal))) * 10) / 10;
 
 module.exports = (sctx) => {
@@ -19,9 +21,15 @@ module.exports = (sctx) => {
 
   const bewijsNaarPaspoort = require('./toets-bewijs')(sctx, SOORTEN);
   const toetsenVan = k => { if (!Array.isArray(k.toetsen)) k.toetsen = []; return k.toetsen; };
-  const maakWerk = (t) => {
+  /* De vragen voor een leerling: vers uit de motor, of geloot uit de eigen
+     vragenbank. Null als er te weinig eigen vragen gebruikt mogen worden. */
+  const maakWerk = (k, t) => {
     const vragen = [];
-    for (const doel of t.doelen) for (let i = 0; i < t.perDoel; i++) {
+    if (t.voorraad) for (const doel of t.doelen) {
+      const rij = loot(t.voorraad, k.vragenbank, doel, t.perDoel, nu().slice(0, 10));
+      if (!rij) return null;
+      vragen.push(...rij);
+    } else for (const doel of t.doelen) for (let i = 0; i < t.perDoel; i++) {
       const o = opgave(DOELEN[doel].gen, i);
       vragen.push({ doel, v: o.v, a: o.a, opties: o.opties || null });
     }
@@ -40,6 +48,12 @@ module.exports = (sctx) => {
     if (!doelen.every(d => oefenbaar(DOELEN[d]))) return res.status(400).json({ error: GEEN_TOETS });
     // kiest de leraar geen aantal, dan komt elke vorm van een leerdoel minstens een keer langs
     const perDoel = Math.min(5, Math.max(1, Number(req.body.perDoel) || Math.max(3, ...doelen.map(d => (DOELEN[d].vormen || []).length))));
+    let voorraad = null;
+    if (req.body.bron === 'bank') {
+      const r = voorraadVoor(k.vragenbank, doelen, perDoel, nu().slice(0, 10));
+      if (r.tekort) return res.status(400).json({ error: 'Er zijn te weinig eigen vragen: ' + r.tekort.map(x => DOELEN[x.doel].naam + ' (' + x.zijn + ' van ' + x.nodig + ')').join(', ') + '.' });
+      voorraad = r.voorraad;
+    }
     const t = { id: rid(5), soort, naam: schoon(req.body.naam, 80) || (SOORTEN[soort] + ' ' + DOELEN[doelen[0]].naam),
       vak: schoon(req.body.vak, 40) || DOELEN[doelen[0]].vak, doelen, perDoel,
       weging: Math.min(10, Math.max(1, Number(req.body.weging) || (soort === 'examen' ? 3 : soort === 'proefwerk' ? 2 : 1))),
@@ -49,7 +63,7 @@ module.exports = (sctx) => {
       datum: schoon(req.body.datum, 10) || null,
       ...vw.lees(req.body), // tijdslimiet (of geen) en het aantal pogingen
       grondslag: eisGrondslag(doelen, sctx.nakijkStand), // tegen welke officiele uitgave; verandert daarna niet meer
-      status: 'open', werk: {}, at: nu() };
+      ...(voorraad ? { voorraad } : {}), status: 'open', werk: {}, at: nu() };
     toetsenVan(k).unshift(t); k.toetsen = k.toetsen.slice(0, 200);
     save();
     res.json({ ok: true, toets: { id: t.id, soort: t.soort, naam: t.naam, vak: t.vak, weging: t.weging,
@@ -86,7 +100,11 @@ module.exports = (sctx) => {
     if (!t || t.soort !== 'mo') return res.status(404).json({ error: 'Geen mondelinge toets met dit id.' });
     const l = (k.leerlingen || []).find(x => x.sleutel === String(req.body.leerling || ''));
     if (!l) return res.status(404).json({ error: 'Deze leerling zit niet in jouw klas.' });
-    if (!t.werk[l.sleutel]) { t.werk[l.sleutel] = maakWerk(t); save(); }
+    if (!t.werk[l.sleutel]) {
+      const vers = maakWerk(k, t);
+      if (!vers) return res.status(409).json({ error: TE_WEINIG });
+      t.werk[l.sleutel] = vers; save();
+    }
     const w = t.werk[l.sleutel];
     res.json({ ok: true, naam: l.naam, vragen: w.vragen.map(v => ({ doel: v.doel, doelNaam: (DOELEN[v.doel] || {}).naam, v: v.v, a: v.a })) });
   });
@@ -128,7 +146,7 @@ module.exports = (sctx) => {
      ./toets-leerling.js: dezelfde toetsen, maar een andere poort (gezins-
      sessie in plaats van klasCode) en een andere belofte -- een leerling ziet
      tijdens het maken nooit goed of fout. */
-  require('./toets-leerling')(sctx, { toetsenVan, maakWerk });
+  require('./toets-leerling')(sctx, { toetsenVan, maakWerk, TE_WEINIG });
   require('./toets-aanpassing')(sctx, { toetsenVan }); // extra tijd of een extra poging voor een leerling
 
   // de leerdoelen-bibliotheek voor het maak-scherm woont in ./toetsbieb.js

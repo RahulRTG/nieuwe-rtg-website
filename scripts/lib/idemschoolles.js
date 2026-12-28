@@ -60,6 +60,7 @@ function maakVoorzieningen() {
   };
   const FOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
   // een Word-bestand van een alinea, gemaakt met de schrijver van RTG Office
+  const VRAGEN = 'data:text/xml;base64,' + Buffer.from('<quiz><question type="shortanswer"><questiontext><text>2 + 2 =</text></questiontext><answer fraction="100"><text>4</text></answer></question></quiz>').toString('base64');
   const WORD = 'data:application/zip;base64,' + require('../../server/kern/office/zip').pak({
     'word/document.xml': '<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Een korte uitleg.</w:t></w:r></w:p></w:body></w:document>' }).toString('base64');
   const bijlage = async (x) => {
@@ -109,6 +110,12 @@ function maakVoorzieningen() {
     [p('invoer/lees')]: vak(async () => ({ naam: 'les.docx', dataUrl: WORD })),
     [p('invoer/neem')]: vak(async () => ({ modules: [{ titel: vers('les'), stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }],
       gebruik: { grond: 'eigen-werk', houder: 'Juf Vos' } })),
+    [p('vraag/bewaar')]: vak(async () => ({ vragen: [{ doel: 'rekenen.g3.optellen-tot-20', vraag: vers('vraag'), antwoord: '4' }] })),
+    [p('vraag/lees')]: vak(async () => ({ dataUrl: VRAGEN })),
+    [p('vraag/weg')]: vak(async (x) => {
+      await x.roep('/school/vraag/bewaar', Object.assign({ vragen: [{ doel: 'rekenen.g3.optellen-tot-20', vraag: vers('vraag'), antwoord: '4' }] }, x.leraar));
+      const l = (await x.roep('/school/vraag/lijst', x.leraar)).vragen; return { vraagId: l[l.length - 1].id };
+    }),
     [p('module/zet')]: vak(async (x) => { const m = await module(x); return { moduleId: m.id, titel: vers('les'), zichtbaar: true, stukken: m.stukken }; }),
     [p('module/weg')]: vak(async (x) => ({ moduleId: (await module(x)).id })),
     [p('module/kopieer')]: vak(async (x) => ({ moduleId: (await module(x)).id, vanKlas: x.w.klasCode })),

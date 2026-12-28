@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T01:21:56.007Z",
-    "commit": "7817053c2d",
+    "op": "2026-12-28T17:16:01.599Z",
+    "commit": "7658e2f6ee",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -5387,6 +5387,14 @@
       "operator": "false->true#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "demo-naar-productie.pg.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/initdata/demo-accounts.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "demo-naar-productie.test.js": {
       "soort": "puur",
@@ -22312,10 +22320,8 @@
     "sloophamer.pg.test.js": {
       "soort": "server",
       "staat": "gezakt",
-      "gezakt": 1,
-      "lekt": true,
-      "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
       "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "smtp-in.test.js": {

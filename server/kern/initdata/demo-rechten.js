@@ -19,8 +19,8 @@ function bedrijfslogins() {
   for (const { org } of alle) { scimsleutels.weg(org); for (const i of identiteiten.identiteitenVan(org)) identiteiten.verwijder(i.id); }
 }
 
-function ruimDemoRechten({ db, accounts, sessions }) {
-  const d = db.data, t = d.techniek;
+function ruimDemoRechten({ data: d, accounts, sessions }) {
+  const t = d.techniek;
   if (t) { delete t.eigenaarEmail; delete t.eigenaarId; t.toegang = []; }
   for (const naam of LIJSTEN) if (d[naam] && d[naam].length) d[naam] = [];
   for (const naam of KAARTEN) if (d[naam] && Object.keys(d[naam]).length) d[naam] = {};

@@ -30,8 +30,8 @@ const adressen = () => ['nora@rtg.example',
 
 /* Wie in de demo eigenaar was, en wie het nu wordt. De demostart zet elke keer dezelfde naam op zijn account
    (opzet/demo-eigenaar.js), ook als een bezoeker het adres verzette; de technische pagina onthoudt het nummer. */
-function eigenaars({ db, accounts }) {
-  const { eigenaarId, eigenaarEmail } = db.data.techniek || {}, toen = accounts.findByLogin(DEMO_EIGENAAR.username);
+function eigenaars({ data, accounts }) {
+  const { eigenaarId, eigenaarEmail } = data.techniek || {}, toen = accounts.findByLogin(DEMO_EIGENAAR.username);
   const wie = [accounts.findByLogin(OWNER_EMAIL), toen && accounts.realNameOf(toen) === DEMO_EIGENAAR.realName ? toen : null,
     eigenaarId && !eigenaarEmail ? accounts.getUserById(eigenaarId) : null];
   return [...new Map(wie.filter(Boolean).map(u => [u.id, u])).values()];

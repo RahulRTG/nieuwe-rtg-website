@@ -28,7 +28,7 @@ const geenTafel = t => ({ code: 'TABLE_NOT_AVAILABLE', zaak: t.supplierCode, naa
 const vastgelopen = v => ((v && v.meldingen) || []).filter(x => x.soort === 'teruggave' && x.status === 'open')
   .map(x => ({ ernst: 'kritiek', code: 'VONK-TERUGGAVE', sinds: x.at, tekst: x.reden + ' Melding ' + x.id + '.' }));
 
-function rondAf(m, wie, beurt) {
+function beurtRond(m, wie, beurt) {
   if (beurtVan(m, wie) !== beurt) return false;   // al afgesloten door een andere tik
   m.betaalbeurt = m.betaalbeurt || {}; m.betaalbeurt[wie] = beurt + 1; delete m.betaald[wie];
   return true;
@@ -52,14 +52,14 @@ module.exports = ({ stap, vast, boek, save, nu, codenaamVan, volgendeDatum, noti
      beurt gaat elk deel hooguit een keer terug. */
   async function halfTerug(mid, wie, beurt) {
     if (!await geef(terugRef(mid, wie, 'rtg', beurt), wie, RTG, RTG_CENTEN)) throw Error('terug');
-    await stap(mid, m => m && rondAf(m, wie, beurt));
+    await stap(mid, m => m && beurtRond(m, wie, beurt));
     werkStaat();   // betaald en terug: ook al is het antwoord een nee, dat hoort te blijven staan
   }
 
   /* Alles is terug: deze tafel is voorbij. Kon alleen de zaak niet, dan houdt het paar zijn moment en de andere
      plekken. Was de dag zelf al voorbij, dan komt er een nieuwe en blijft deze zaak er gewoon bij staan. Een nieuwe
      tafel krijgt een eigen aanvraagsleutel (tafelbeurt). */
-  function opnieuw(m) {
+  function kiesOpnieuw(m) {
     const { code, zaak } = m.sluit, t = m.tafel, hw = m.halfweg || {};
     if (code === 'PARTNER_NOT_PARTICIPATING') {
       m.participationClosedAt = nu(); m.halfweg = { opties: [], waarom: { deelname: 1 }, keuzes: {} }; m.tafel = null;
@@ -79,7 +79,7 @@ module.exports = ({ stap, vast, boek, save, nu, codenaamVan, volgendeDatum, noti
       const s = m.sluit = m.sluit || { at: nu(), ...reden }, ronde = m.tafelbeurt || 0;
       const delen = [m.a, m.b].filter(k => m.betaald[k]).map(k => ({ wie: k, kant: k === m.a ? 'a' : 'b',
         beurt: beurtVan(m, k), zaak: (m.betaaldBij && m.betaaldBij[k]) || s.zaak }));
-      if (delen.length) m.status = 'terugbetaling-loopt'; else opnieuw(m);
+      if (delen.length) m.status = 'terugbetaling-loopt'; else kiesOpnieuw(m);
       return { code: s.code, zin: s.zin, naam: s.naam, ronde, delen };
     });
     if (!plan) return { status: 404, error: 'Deze match bestaat niet.' };
@@ -106,7 +106,7 @@ module.exports = ({ stap, vast, boek, save, nu, codenaamVan, volgendeDatum, noti
     for (const p of plan.delen) {
       const melding = mid + ':' + plan.ronde + ':' + p.kant;
       if (p.terug.rtg && p.terug.zaak) {
-        if (!m || !rondAf(m, p.wie, p.beurt)) continue;
+        if (!m || !beurtRond(m, p.wie, p.beurt)) continue;
         m.participationRefunded = { ...m.participationRefunded, [p.wie]: nu() }; uit.rond.push(p);
         for (const x of lijst) if (x.id === melding) x.status = 'opgelost';
         continue;
@@ -121,7 +121,7 @@ module.exports = ({ stap, vast, boek, save, nu, codenaamVan, volgendeDatum, noti
     }
     if (uit.nieuw.length) v.meldingen = lijst.slice(0, 500);
     if (m && m.sluit && (m.tafelbeurt || 0) === plan.ronde && !m.betaald[m.a] && !m.betaald[m.b]) {
-      opnieuw(m);
+      kiesOpnieuw(m);
       if (plan.code === 'TABLE_NOT_AVAILABLE') uit.plekken = m.halfweg.opties.length;
     }
     return uit;

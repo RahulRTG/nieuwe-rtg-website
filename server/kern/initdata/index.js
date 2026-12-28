@@ -78,7 +78,7 @@ function ruimDemozakenOp(ctx) {
      personeel mee in de opruiming na het laden (./na-laden.js). */
   let personen = 0, leden = 0;
   if (accounts && typeof accounts.deactivateStaffVanZaak === 'function') {
-    try { ({ personen, leden } = require('./demo-accounts')(ctx, [...codes])); }
+    try { ({ personen, leden } = require('./demo-accounts')({ ...ctx, data: db.data }, [...codes])); }
     catch (e) { if (e.code !== 'PG_ACCOUNTS_GEEN_REQUEST') throw e; }
   }
   if (personen || leden)

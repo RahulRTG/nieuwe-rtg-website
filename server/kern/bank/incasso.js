@@ -59,7 +59,7 @@ module.exports = (ctx) => {
      vastleggen. Daarom draagt elke termijn een eigen sleutel, uit de vaste betaling en de datum
      waarop zij aan de beurt was. Komt dezelfde termijn terug, dan geeft de motor die ene boeking
      terug en telt hij niets bij. Drie maanden achter zijn drie datums, dus drie boekingen. */
-  async function termijn(id, grens) {
+  async function boekTermijn(id, grens) {
     const t = reeks().find(x => x.id === id);
     if (!t || !aanDeBeurt(t, grens)) return null;
     const beurt = t.volgendeAt;
@@ -81,7 +81,7 @@ module.exports = (ctx) => {
     let uitgevoerd = 0, mislukt = 0, bedrag = 0;
     for (const id of reeks().filter(t => aanDeBeurt(t, grens)).map(t => t.id)) {
       let r, veiligheid = 0;
-      while (veiligheid++ < 500 && (r = await stap(() => termijn(id, grens)))) {
+      while (veiligheid++ < 500 && (r = await stap(() => boekTermijn(id, grens)))) {
         if (!r.gelukt) { mislukt++; break; }
         if (r.elders) continue;
         uitgevoerd++; bedrag += r.centen;

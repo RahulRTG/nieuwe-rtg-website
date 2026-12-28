@@ -112,6 +112,10 @@ function maakVoorzieningen() {
       gebruik: { grond: 'eigen-werk', houder: 'Juf Vos' } })),
     [p('vraag/bewaar')]: vak(async () => ({ vragen: [{ doel: 'rekenen.g3.optellen-tot-20', vraag: vers('vraag'), antwoord: '4' }] })),
     [p('vraag/lees')]: vak(async () => ({ dataUrl: VRAGEN })),
+    [p('vraag/deel')]: vak(async (x) => {
+      await x.roep('/school/vraag/bewaar', Object.assign({ vragen: [{ doel: 'rekenen.g3.optellen-tot-20', vraag: vers('vraag'), antwoord: '4' }] }, x.leraar));
+      const l = (await x.roep('/school/vraag/lijst', x.leraar)).vragen; return { vraagIds: [l[l.length - 1].id], gedeeld: true };
+    }),
     [p('vraag/weg')]: vak(async (x) => {
       await x.roep('/school/vraag/bewaar', Object.assign({ vragen: [{ doel: 'rekenen.g3.optellen-tot-20', vraag: vers('vraag'), antwoord: '4' }] }, x.leraar));
       const l = (await x.roep('/school/vraag/lijst', x.leraar)).vragen; return { vraagId: l[l.length - 1].id };

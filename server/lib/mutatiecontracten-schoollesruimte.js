@@ -67,6 +67,7 @@ const CONTRACTEN = Object.fromEntries([
   zetIn('invoer/lees', KLAS, 'na het lezen staat er geen module in de klas; alleen de virusscanner noteert elke keuring'),
   zetVraag('vraag/bewaar', KLAS, DUBBELTIK),
   zetVraag('vraag/weg', KLAS, 'de tweede keer staat hij er al niet meer; een klaarstaande toets houdt zijn kopie'),
+  zetVraag('vraag/deel', KLAS, 'de tweede keer staat hij er al: verplaatst 0 en geen tweede exemplaar'),
   zetVraag('vraag/lees', KLAS, 'na het lezen staat er geen vraag in de bank; alleen de virusscanner noteert elke keuring'),
   leest('vraag/lijst', KLAS),
   zet('module/zet', KLAS, TWEEMAAL),

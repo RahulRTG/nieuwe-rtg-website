@@ -226,3 +226,94 @@ test('de toetsmatrijs: elk leerdoel zijn eigen aantal, in de vragen, de keuring,
   assert.equal(bewijs({ leerlingen: [{ sleutel: 's', gezinCode: 'G', profielId: 'p' }] }, 's', t, { perDoel: { [A]: 2, [B]: 2 } }, 'juf'), 1, 'twee van vijf is te weinig, twee van drie niet');
   assert.match(gaf[0], /2 van 3 goed/);
 });
+
+test('de vragenbank van de school: delen, gebruiken, overnemen en terughalen', async () => {
+  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-schoolbank-'));
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  const post = (pad, body, tok) => fetch(base + pad, { method: 'POST',
+    headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(body) })
+    .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+  const goed = async (pad, body, tok) => { const r = await post(pad, body, tok); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(r.body)); return r.body; };
+  const F = '/api/foundation', DOEL = 'rekenen.g3.optellen-tot-20';
+  try {
+    const kantoor = (await goed('/api/office/login', { code: 'RTG-OFFICE' })).token;
+    const school = async (naam) => {
+      const s = await goed(F + '/school/school/maak', { naam, plaats: 'Zwolle' });
+      await goed('/api/office/school/decide', { code: s.schoolCode, action: 'goedkeuren' }, kantoor);
+      return s;
+    };
+    const leraar = async (s, naam) => {
+      const p = await goed(F + '/school/personeel/aanmeld', { schoolCode: s.schoolCode, naam, rol: 'leraar' });
+      await goed(F + '/school/personeel/besluit', { schoolCode: s.schoolCode, beheerToken: s.beheerToken, personeelId: p.personeelId, akkoord: true });
+      const k = await goed(F + '/school/leraar/klas/maak', { schoolCode: s.schoolCode, personeelToken: p.personeelToken, naam: 'Klas ' + naam, trap: 'po', fase: 'po-g3' });
+      return { klasCode: k.code, personeelToken: p.personeelToken };
+    };
+    const linde = await school('De Linde'), eik = await school('De Eik');
+    const a = await leraar(linde, 'Vos'), b = await leraar(linde, 'Bos'), c = await leraar(eik, 'Mos');
+    const lijst = (wie) => goed('/api/foundation/school/vraag/lijst', Object.assign({ doel: DOEL }, wie));
+    const deel = (wie, vraagIds, gedeeld) => post('/api/foundation/school/vraag/deel', Object.assign({ vraagIds, gedeeld }, wie));
+    const bewaar = (wie, x) => post('/api/foundation/school/vraag/bewaar', Object.assign({}, wie, x));
+    const maak = (wie, bron) => post('/api/foundation/school/toets/maak', Object.assign({ soort: 'so', naam: 'Proef', bron, doelen: [DOEL], perDoel: 2, minuten: 10 }, wie));
+
+    const licentie = { grond: 'licentie', houder: 'Uitgeverij', tot: '2099-01-01' };
+    await bewaar(a, { vragen: [{ doel: DOEL, vraag: 'Een?', antwoord: '1' }] });
+    await bewaar(a, { ingevoerd: true, gebruik: licentie, vragen: [{ doel: DOEL, vraag: 'Twee?', antwoord: '2' }] });
+    const ids = (await lijst(a)).vragen.map(v => v.id);
+    assert.equal((await maak(b, 'school')).status, 400, 'nog niets gedeeld');
+
+    assert.equal((await deel(b, ids, true)).status, 404, 'de vragen van een andere klas zijn onzichtbaar tot ze gedeeld zijn');
+    assert.equal((await deel(a, ids)).status, 400);
+    assert.equal((await deel(a, ids, true)).body.verplaatst, 2);
+    assert.equal((await deel(a, ids, true)).body.verplaatst, 0);
+    const bij = await lijst(b);
+    assert.deepEqual([bij.vragen.length, bij.school[0].aantal, bij.schoolVragen.length], [0, 2, 2]);
+    assert.ok(bij.schoolVragen.every(v => v.mag === false && /Vos/.test(v.van)));
+    assert.deepEqual((await lijst(c)).school, [], 'een andere school ziet niets');
+    assert.equal((await deel(c, ids, false)).status, 404);
+
+    // gebruiken mag, wijzigen, terughalen en verwijderen niet
+    assert.equal((await maak(b, 'bank')).status, 400);
+    const keur = await goed('/api/foundation/school/toets/keuring', Object.assign({ bron: 'school', doelen: [DOEL], perDoel: 2 }, b));
+    assert.ok(!keur.opmerkingen.some(o => /bruikbare vragen/.test(o.wat)));
+    const toets = (await maak(b, 'school')).body.toets;
+    assert.equal(toets.vragen, 2);
+    assert.equal((await bewaar(b, { vraagId: ids[0], vragen: [{ doel: DOEL, vraag: 'Anders?', antwoord: '9' }] })).status, 403);
+    assert.equal((await deel(b, ids, false)).status, 403);
+    assert.equal((await post('/api/foundation/school/vraag/weg', Object.assign({ vraagId: ids[0] }, b))).status, 403);
+
+    // overnemen neemt het gebruiksrecht mee; dezelfde vraag telt niet dubbel
+    assert.equal((await bewaar(b, { overgenomenVan: ids[1], vragen: [{ doel: DOEL, vraag: 'Twee?', antwoord: '2' }] })).status, 200);
+    assert.equal((await lijst(b)).vragen[0].gebruik.houder, 'Uitgeverij');
+    assert.equal((await maak(b, 'school')).status, 200);
+    assert.equal((await post('/api/foundation/school/toets/maak', Object.assign({ soort: 'so', naam: 'P', bron: 'school', doelen: [DOEL], perDoel: 3, minuten: 10 }, b))).status, 400);
+    assert.equal((await bewaar(b, { overgenomenVan: 'weg', vragen: [{ doel: DOEL, vraag: 'X?', antwoord: '2' }] })).status, 404);
+
+    // de klas van herkomst trekt het recht in: ook de klaarstaande toets van de collega stopt
+    const mo = { toetsId: (await post('/api/foundation/school/toets/maak', Object.assign({ soort: 'mo', naam: 'M', bron: 'school', doelen: [DOEL], perDoel: 2 }, b))).body.toets.id };
+    assert.ok(mo.toetsId);
+    assert.equal((await bewaar(a, { vraagId: ids[0], gebruik: { grond: 'eigen-werk', houder: 'Vos', ingetrokken: true }, vragen: [{ doel: DOEL, vraag: 'Een?', antwoord: '1' }] })).status, 200);
+    assert.ok((await lijst(b)).schoolVragen.find(v => v.id === ids[0]).dicht);
+
+    // terughalen door de klas van herkomst; de directie mag bij elke gedeelde vraag
+    assert.equal((await deel(a, [ids[0]], false)).body.verplaatst, 1);
+    assert.equal((await lijst(b)).school[0].aantal, 1);
+    assert.ok(!('klas' in (await lijst(a)).vragen[0]) && (await lijst(a)).vragen.length === 1);
+    const directie = { klasCode: b.klasCode, beheerToken: linde.beheerToken };
+    assert.equal((await lijst(directie)).schoolVragen[0].mag, true);
+    assert.equal((await post('/api/foundation/school/vraag/weg', Object.assign({ vraagId: ids[1] }, directie))).body.weg, true);
+    assert.deepEqual((await lijst(a)).school, []);
+  } finally { try { child.kill('SIGKILL'); } catch (e) {} fs.rmSync(TMP, { recursive: true, force: true }); }
+});
+
+test('een klaarstaande toets volgt het gebruiksrecht, ook als de vraag naar de school verhuist', () => {
+  const DOEL = 'rekenen.g3.optellen-tot-20';
+  const s = { code: 'S1', vragenbank: [] }, k = { code: 'K1', schoolCode: 'S1', vragenbank: [{ id: 'q', doel: DOEL, v: 'Een?', a: '1', opties: null, ook: [], gebruik: null }] };
+  const sctx = { nu: () => '2026-02-01T10:00:00.000Z', S: () => ({ S1: s }), eigenVeld: (o, x) => o[x] };
+  const { maakWerk, voorraadUit } = require('../server/school/toets-vragen')(sctx);
+  const t = { doelen: [DOEL], perDoel: 1 };
+  Object.assign(t, voorraadUit(k, 'bank', t));
+  s.vragenbank.push(k.vragenbank.pop());
+  assert.equal(maakWerk(k, t).vragen.length, 1);
+  s.vragenbank[0].gebruik = { grond: 'licentie', houder: 'X', tot: '2026-01-01' };
+  assert.equal(maakWerk(k, t), null);
+});

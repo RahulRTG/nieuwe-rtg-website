@@ -1142,6 +1142,11 @@ het maken van een toets kiest de leraar tussen verse opgaven en de eigen bank.
   welk deel van de toets dat is. De keuring rekent met die verdeling, en bewijs in
   het leerpaspoort telt per leerdoel over het eigen aantal.
 - **Een leerdoel dat om een opdracht vraagt, krijgt ook hier geen toetsvraag.**
+- **De school heeft ook een vragenbank** (`school/vraag-bank.js`, `vraag-deel.js`).
+  Delen verhuist een vraag, zodat er nooit twee versies zijn. Collega's gebruiken
+  hem in hun toetsen of nemen hem over in de eigen bank, met het gebruiksrecht
+  erbij. Wijzigen, terughalen en verwijderen kan alleen de klas die hem deelde, of
+  de directie. Een andere school ziet niets. Hooguit 5000 vragen per school.
 - De bestanden in de proef zijn zelf gemaakt; een echte export is nog niet geprobeerd.
 
 ### Wat er niet is
@@ -1227,7 +1232,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
-| 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een eigen vragenbank per klas (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. Nog geen bank voor de hele school |
+| 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een vragenbank per klas en een voor de hele school (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. |
 | 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
 | 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word, PowerPoint, pdf en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |

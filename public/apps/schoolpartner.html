@@ -267,7 +267,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="deel">Toetsen</div>
       <div class="kaart">
         <div class="kop">Toets uit de leerlijn</div>
-        <p class="stil">Vink leerdoelen aan, kies de vorm, klaar. Elke leerling krijgt verse opgaven, of vragen uit uw eigen vragenbank; de motor kijkt na en het cijfervoorstel blijft een advies.</p>
+        <p class="stil">Vink leerdoelen aan, kies de vorm, klaar. Elke leerling krijgt verse opgaven, of vragen uit de vragenbank; de motor kijkt na en het cijfervoorstel blijft een advies.</p>
         <div class="rij h-my50">
           <select class="veld s-1tri4u1" id="tSoort" aria-label="Toetsvorm">
             <option value="so">SO</option><option value="proefwerk">Proefwerk</option>
@@ -277,7 +277,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
           <input class="veld" id="tNaam" placeholder="Naam (mag leeg)" aria-label="Naam van de toets">
         </div>
         <div class="rij h-my50">
-          <label class="stil">Vragen <select class="veld" id="tBron"><option value="">Verse opgaven</option><option value="bank">Mijn vragenbank</option></select></label>
+          <label class="stil">Vragen <select class="veld" id="tBron"><option value="">Verse opgaven</option><option value="bank">Mijn vragenbank</option><option value="school">Mijn vragenbank en die van de school</option></select></label>
           <label class="stil">Minuten <input class="veld h-kolom9" id="tMinuten" type="number" min="0" max="240" placeholder="geen limiet"></label>
           <label class="stil">Pogingen <input class="veld h-kolom9" id="tPogingen" type="number" min="1" max="5" value="1"></label>
         </div>
@@ -290,7 +290,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       </div>
       <div class="kaart">
         <div class="kop">Vragenbank</div>
-        <p class="stil">Uw eigen toetsvragen, per leerdoel. Kies bij het maken van een toets voor Mijn vragenbank; elke leerling krijgt dan een eigen loting. Een vraag met een afbeelding of formule kan nog niet mee.</p>
+        <p class="stil">Uw eigen toetsvragen, per leerdoel. U kunt ze delen met uw school. Kies bij het maken van een toets voor de vragenbank; elke leerling krijgt dan een eigen loting. Een vraag met een afbeelding of formule kan nog niet mee.</p>
         <div id="vbVak"></div>
       </div>
       <div class="kaart">
@@ -524,6 +524,8 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
 <script src="/apps/schoolpartner/invoer-pakket.js"></script>
 <script src="/apps/schoolpartner/invoer-pdf.js"></script>
 <script src="/apps/schoolpartner/invoer.js"></script>
+<script src="/apps/schoolpartner/vragenbank-invoer.js"></script>
+<script src="/apps/schoolpartner/vragenbank-school.js"></script>
 <script src="/apps/schoolpartner/vragenbank.js"></script>
 <script src="/apps/schoolpartner/toetsmatrijs.js"></script>
 <script src="/apps/schoolpartner/leerplan-officieel.js"></script>

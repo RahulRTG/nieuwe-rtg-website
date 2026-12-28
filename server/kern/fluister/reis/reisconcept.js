@@ -69,10 +69,10 @@ function zinNaWijziging(w) {
 
 module.exports = function reisconcept({ van, alle, save, nu, catalogus }) {
   const tijd = () => Date.parse(nu());
+  // alleen kijken: een verlopen concept telt niet mee, en verdwijnt zodra er een nieuw bij komt (die aanroeper bewaart)
   function levendeConcepten(p) {
     const grens = tijd() - BEWAARTERMIJN_MS;
-    p.concepten = (Array.isArray(p.concepten) ? p.concepten : []).filter((c) => Date.parse(c.gewijzigd) >= grens);
-    return p.concepten;
+    return (Array.isArray(p.concepten) ? p.concepten : []).filter((c) => Date.parse(c.gewijzigd) >= grens);
   }
   function conceptBeeld(rij) {
     return Object.assign(conceptVan(rij.waarden, catalogus()), { id: rij.id, versie: rij.versie, stand: 'concept', kop: 'TravelOS \u00b7 Reisconcept',

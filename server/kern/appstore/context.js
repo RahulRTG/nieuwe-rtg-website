@@ -81,10 +81,11 @@ function maakContext({ S, save, nu }) {
   }
 
   /* LEZEN OM TE TONEN. Dit verbruikt de overdracht NIET: het lid moet kunnen
-     kijken voordat hij beslist. */
+     kijken voordat hij beslist. En het ruimt niets op, want kijken bewaart niet:
+     wat verlopen of al doorgegeven is, telt alleen niet mee. */
   function lees(key, id) {
-    const o = eigenVeld(schoon(key), id);
-    if (!o) return { status: 404, error: 'Er staat niets klaar om door te geven. Misschien is het verlopen of al doorgegeven; het geldt een kwartier en een keer.' };
+    const o = eigenVeld(eigenVeld(S().overdracht, String(key)), id);
+    if (!o || verlopen(o) || o.gelezen) return { status: 404, error: 'Er staat niets klaar om door te geven. Misschien is het verlopen of al doorgegeven; het geldt een kwartier en een keer.' };
     return { status: 200, ok: true, id: o.id, sleutel: o.sleutel, toont: toonbaar(o.velden),
       let: 'Dit gaat naar de app zodra u het doorgeeft. De app ziet niet wie u bent en niet waar dit vandaan komt.' };
   }

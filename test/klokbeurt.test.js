@@ -168,6 +168,35 @@ test('de slimme deur: het slot blijft proberen tot hij dicht is, en meldt het pa
   assert.deepEqual(seinen, [['HUIS', 'doors', false], ['HUIS', 'doors', true]], 'een keer open en een keer dicht, niet voor de mislukte poging');
 });
 
+test('een sessie opzoeken buiten een verzoek: vernieuwen en verlopen krijgen een eigen beurt', async () => {
+  // vlak voor elk live bericht kijkt de server of de ontvanger nog is ingelogd; daar loopt geen verzoek van hem
+  const { maakSessies, tokenHash } = require('../server/kern/sessies');
+  const db = { data: { sessions: {} } }, h = tokenHash('tok'), spoor = opslag();
+  let zonderEigenaar = 0;
+  const s = maakSessies({ db, crypto: require('crypto'), save() { if (!context.noteerSave()) zonderEigenaar++; } });
+  const zet = uur => { db.data.sessions[h] = { tier: 'kantoor', at: new Date(Date.now() - uur * 3600000).toISOString() }; s.herbouwSessions(); };
+  const vers = () => Date.now() - Date.parse((db.data.sessions[h] || {}).at) < 60000;
+  zet(2);
+  assert.ok(Array.from({ length: 10 }, () => s.sessionFor('tok')).every(Boolean), 'tien berichten tegelijk: de sessie leeft');
+  await wachtOpWaarde(() => spoor.length, { wat: 'de vastlegging' });
+  assert.deepEqual([spoor, vers(), zonderEigenaar], [['vast'], true, 0], 'een keer vernieuwd, met een eigenaar');
+
+  zet(2); delete db.data.sessions[h];
+  assert.ok(s.sessionFor('tok')); await new Promise(setImmediate);
+  assert.deepEqual([db.data.sessions, spoor.length], [{}, 1], 'intussen uitgelogd op een andere server: vernieuwen zet hem niet terug');
+
+  zet(2);
+  const verzoek = context.nieuw(null);
+  context.voer(verzoek, () => assert.ok(s.sessionFor('tok')));
+  assert.deepEqual([verzoek.opslaan, spoor.length, vers()], [true, 1, true], 'in een verzoek gaat het met dat verzoek mee');
+  context.sluit(verzoek);
+
+  zet(31 * 24);
+  assert.equal(s.sessionFor('tok'), null);
+  await wachtOpWaarde(() => spoor.length === 2, { wat: 'het opruimen' });
+  assert.deepEqual([db.data.sessions, zonderEigenaar], [{}, 0], 'verlopen: weg, met een eigenaar');
+});
+
 test('post van buiten: een bericht aan drie ontvangers is een vastlegging, en "aangenomen" komt pas daarna', async () => {
   const { neemVoorAllen } = require('../server/smtp-in-data');
   const spoor = opslag(), kreeg = [];

@@ -49,11 +49,12 @@ module.exports = (ctx) => {
     if (t - opgeschoondOm < 60000) return;
     opgeschoondOm = t;
     const s = S();
+    let weg = 0; // telt wat er ging: mijnSpellen() kijkt alleen en bewaart zelf niets, dus deze veger wel
     /* De takken die hun EIGEN vorm kennen ruimen zichzelf op: een sudoku die je
        laat staan, en de dagopgave van gisteren. Een lijst en geen losse haak,
        want er zijn er inmiddels twee -- en de derde hoort geen regel hier te
        kosten. */
-    for (const veeg of (tijdOpschonen || [])) veeg(t);
+    for (const veeg of (tijdOpschonen || [])) weg += veeg(t);
     for (const [id, p] of Object.entries(s.potjes)) {
       /* EEN TOERNOOIWEDSTRIJD WACHT NIET OP EEN KNOP. Overal elders verloopt de
          klok naar een AANBOD (de tegenstander mag toewijzen, en doet hij niets
@@ -69,8 +70,9 @@ module.exports = (ctx) => {
       const stil = t - new Date(p.zetAt || p.at).getTime();
       if ((p.status === 'klaar' && leeftijd > 86400000) ||
           (p.status === 'wacht' && leeftijd > 6 * 3600000) ||
-          (p.status === 'bezig' && stil > vervalMs(p))) delete s.potjes[id];
+          (p.status === 'bezig' && stil > vervalMs(p))) { delete s.potjes[id]; weg++; }
     }
+    if (weg) save();
   }
 
   function spelVergeet(key) {

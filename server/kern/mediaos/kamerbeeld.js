@@ -1,5 +1,5 @@
 /* Het luisterkamerbeeld voor een deelnemer, met diens eigen afspeelrechten.
-   Aanwezigheid wordt via de bestaande eigenaar gelezen en opgeschoond. */
+   Aanwezigheid komt van de bestaande eigenaar (./samen.js); kijken verandert niets. */
 'use strict';
 module.exports = ({ catalogus, codenaamVan, aanwezig }) => {
   /* Het beeld van een kamer door de ogen van EEN deelnemer: de aanwijzer, wie

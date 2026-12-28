@@ -50,9 +50,9 @@ module.exports = ({ db, save, nu }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/commerce/overdracht', bezit: { commerceOverdrachten: 'kaart' } });
   const pot = () => eigen.bak('commerceOverdrachten');
 
-  /* Opruimen gebeurt op het moment dat er toch al naar de tabel wordt gekeken --
-     zelfde patroon als ./mand.js en ./retour.js, en om dezelfde reden: een eigen
-     veger zou een tweede plek zijn die weet wanneer iets oud is. */
+  /* Opruimen gebeurt zodra er een briefje bij komt -- zelfde patroon als ./mand.js
+     en ./retour.js, en om dezelfde reden: een eigen veger zou een tweede plek zijn
+     die weet wanneer iets oud is. */
   function ruim() {
     const p = pot(); const nuMs = klok();
     let weg = 0;
@@ -142,7 +142,7 @@ module.exports = ({ db, save, nu }) => {
     return { ok: true, overdracht: publiek(r), koopbaarIds: regels.map(x => x.koopbaarId) };
   }
 
-  const { lees, vanSleutel, publiek } = require("./overdracht-inzage")({ ruim, pot, tekst, sleutelVan, klok, save });
+  const { lees, vanSleutel, publiek } = require("./overdracht-inzage")({ kijk: () => eigen.kijk('commerceOverdrachten'), tekst, sleutelVan, klok, save });
 
   return { maak, lees, vanSleutel, ruim, VERVAL_MS, MAX_PER_SLEUTEL };
 };

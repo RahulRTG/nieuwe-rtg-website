@@ -33,6 +33,7 @@
    ========================================================================== */
 'use strict';
 const { voer } = require('../db/achtergrondverzoek');
+const { huidige } = require('../db/verzoekcontext');
 const { losVanVerzoek } = require('./losvanverzoek');
 
 /* Voer uit en meld een fout, ook als hij pas in een belofte zit. Een klok die
@@ -54,4 +55,9 @@ async function nooitStil(naam, doe, { als, klaar, fout } = {}) {
 
 const klokbeurt = (naam, fn, opties) => nooitStil(naam, () => losVanVerzoek(() => voer(fn)), opties);
 
-module.exports = { klokbeurt, nooitStil };
+/* WERK DAT OP BEIDE PLEKKEN KAN VALLEN: een opzoeking die iets bijwerkt, gevraagd door een verzoek, vlak voor een
+   live bericht of na het antwoord. In een open verzoek gaat het met dat verzoek mee; anders krijgt het een beurt. */
+const inVerzoek = () => { const c = huidige(); return !!c && c.open && !c.stroom; };
+const inVerzoekOfBeurt = (naam, fn) => (inVerzoek() ? fn() : klokbeurt(naam, fn));
+
+module.exports = { klokbeurt, nooitStil, inVerzoekOfBeurt };

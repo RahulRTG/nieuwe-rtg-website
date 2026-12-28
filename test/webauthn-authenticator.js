@@ -78,6 +78,8 @@ function maakAuthenticator(rpID, opties) {
       response: { clientDataJSON: clientData('webauthn.create', challenge, origin),
         attestationObject: b64u(attObj), transports: ['internal'] } };
   }
+  /* `opties.gebruiker` is wat een echt toestel bij een vindbare sleutel altijd teruggeeft: het user.id dat het bij de
+     registratie kreeg. Zonder naam logt niemand in zonder dat handvat; met een naam mag het ontbreken. */
   function loginAntwoord(challenge, origin, teller, opties) {
     const cd = clientData('webauthn.get', challenge, origin);
     const authD = authData(opties && opties.zonderUv ? 0x01 : 0x05,
@@ -85,7 +87,7 @@ function maakAuthenticator(rpID, opties) {
     const teTekenen = Buffer.concat([authD, crypto.createHash('sha256').update(Buffer.from(cd, 'base64url')).digest()]);
     return { id: b64u(credId), rawId: b64u(credId), type: 'public-key',
       response: { authenticatorData: b64u(authD), clientDataJSON: cd,
-        signature: b64u(crypto.sign('sha256', teTekenen, privateKey)), userHandle: null } };
+        signature: b64u(crypto.sign('sha256', teTekenen, privateKey)), userHandle: (opties && opties.gebruiker) || null } };
   }
 
   return { privateKey, credId, cose, authData, registratieAntwoord, loginAntwoord };

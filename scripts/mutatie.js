@@ -636,6 +636,8 @@ const EIGEN_MODULE = new Map([
   // onderwerp is wat een lege bak is, en de lezers die er een los exemplaar van maken.
   ['legebak.test.js', ['server/db/legebak.js']],
   ['blik-zonder-spoor.test.js', ['server/pg/verzoekbasis.js', 'server/pg/inlezen.js', 'server/beveiliging.js']],
+  ['directpay-herhaling.test.js', ['server/kern/directpay/index.js', 'server/kern/directpay/betalen.js']],
+  ['webauthn-tweeservers.test.js', ['server/kern/webauthn.js', 'server/kern/webauthn-registratie.js']],
   ['leeszonderopruimen.test.js', ['server/kern/mediaos/samen.js', 'server/kern/commerce/mand.js', 'server/kern/commercie/capgezondheid.js', 'server/kern/leren.js']],
   ['leeszonderscheppen-verse-database.test.js', ['server/kern/groothandel.js', 'server/kern/werkvenster.js', 'server/kern/magnaat-partnerstudio-basis.js', 'server/school/verbonden.js']],
   ['voorouderslot.test.js', ['server/lib/voorouderslot.js', 'server/kern/afdelingshotel.js']],

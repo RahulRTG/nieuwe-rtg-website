@@ -5,7 +5,7 @@
    kern/directpay/index.js. */
 module.exports = (ctx) => {
   const { db, save, ensure, centenVan, id, schoon, nu, ledgerStand, publiek, betaalDirect,
-    verzoekIdemZoek, verzoekIdemBewaar,
+    verzoekIdemZoek,
     findSupplier, sseToSupplier, MIN_CENTEN, MAX_CENTEN,
     directBetalingMetRef, directBetalingenVanZaak,
     betaalVerzoekMetRef, betaalVerzoekenVoorCodenaam, betaalVerzoekenVanZaak, betaalVerzoekenVoegToe } = ctx;
@@ -42,7 +42,7 @@ module.exports = (ctx) => {
        de medewerker naar het verkeerde veld kijken. */
     const ontvangerVan = x => (x ? schoon(x, 40) : null);
     if (idemSleutel) {
-      const al = verzoekIdemZoek(idemSleutel);
+      const al = verzoekIdemZoek(idemSleutel, s.code);
       if (al && al.bedrag !== cent)
         return { status: 409, error: 'Deze idempotentiesleutel hoort al bij een ander bedrag.' };
       if (al && al.naarCodename !== ontvangerVan(naarCodename))
@@ -60,7 +60,6 @@ module.exports = (ctx) => {
        verzoek, en de staart eraf zonder dat er iets bewaard werd. Nu via de
        transactie-index, net als de betalingen zelf. */
     betaalVerzoekenVoegToe(v);
-    verzoekIdemBewaar(v);
     save();
     try { sseToSupplier(s.code, 'sync', { scope: 'ontvangsten' }); } catch (e) {}
     return { status: 200, ok: true, verzoek: verzoekPubliek(v) };

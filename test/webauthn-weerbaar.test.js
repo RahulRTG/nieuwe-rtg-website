@@ -159,13 +159,13 @@ test('4. login BS zonder BE geweigerd; BE+BS geeft multiDevice en de nieuwe tell
 test('7. een opgeslagen passkey met een te korte RSA-sleutel: dicht, met de reden, op alle drie de ceremonies', async () => {
   const { maakWebauthn } = require('../server/kern/webauthn');
   const { PIN_ACTIES } = require('../server/kern/webauthn-acties');
-  const user = { id: 'u1', codename: 'Proef' };
+  const user = { id: 1, codename: 'Proef' };
   for (const [bits, mag] of [[1024, false], [2048, true]]) {
     const a = maakAuthenticator(RP, { rsa: bits }), id = b64u(a.credId);
-    const db = { data: { webauthn: { u1: [{ id, publicKey: b64u(a.cose), counter: 0, transports: [], naam: 'Oud' }] } } };
+    const db = { data: { webauthn: { 1: [{ id, publicKey: b64u(a.cose), counter: 0, transports: [], naam: 'Oud' }] } } };
     const kern = maakWebauthn({ db, save() {}, schoon: String, accounts: { getUserById: () => user, findByLogin: () => user } });
     let teller = 0;
-    const teken = o => a.loginAntwoord(o.opties.challenge, ORIGIN, ++teller);
+    const teken = o => a.loginAntwoord(o.opties.challenge, ORIGIN, ++teller, { gebruiker: b64u('rtg-1') });
     const actie = PIN_ACTIES[0];
     const start = { login: await kern.webauthnLoginOpties('', RP), stapop: await kern.webauthnStapOpOpties(user, RP, 'proefhandeling'),
       actie: await kern.webauthnActieOpties(user, actie, 'binding', RP) };

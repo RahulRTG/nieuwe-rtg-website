@@ -1043,7 +1043,7 @@ betaal.koppelStore(maakIdemRing({ data: () => db.data, naam: 'betaalIdem', save 
 const {
   DP_MIN_CENTEN, DP_MAX_CENTEN, dpBetaalDirect, dpMijnBetalingen,
   dpVerzoekMaak, dpVerzoekenVoor, dpBetaalVerzoek, dpVerzoekIntrek, dpOntvangsten, dpRegistreerMunt, dpRegistreerBevestigd
-} = maakDirectpay({ db, save, crypto, findSupplier, betaal, betaalWaarheid, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, logActivity,
+} = maakDirectpay({ db, save, crypto, findSupplier, betaal, betaalWaarheid, bewerkCollectie, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, logActivity,
   /* De transactie-index voor de twee geldcollecties. Ze werden hier met
      unshift+slice bijgehouden, dus zonder index (O(N) zoeken) en met een
      stille kap op de staart. Nu langs dezelfde weg als orders en boekingen. */

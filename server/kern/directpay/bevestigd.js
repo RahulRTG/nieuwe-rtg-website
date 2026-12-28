@@ -3,7 +3,7 @@
    herhaalsleutels en transactie-index blijven behouden. */
 module.exports = (ctx) => {
   const { save, ensure, centenVan, id, schoon, nu, ledger, publiek, idemZoek,
-    idemBewaar, findSupplier, notifySupplier, logActivity, sseToSupplier,
+    findSupplier, notifySupplier, logActivity, sseToSupplier,
     sseToCustomer, sseToOffice, MIN_CENTEN, MAX_CENTEN, directBetalingenVoegToe } = ctx;
   /* Een met munten (crypto) betaalde directe betaling vastleggen. Het geld is al
      binnen en door de munt-aanbieder omgezet naar euro; hier alleen registreren
@@ -19,12 +19,12 @@ module.exports = (ctx) => {
     if (cent > MAX_CENTEN) return { status: 400, error: 'Dit bedrag is te hoog voor een directe betaling.' };
     const idemSleutel = idem || (providerId ? String(aanbieder || 'provider') + ':' + providerId : null);
     if (idemSleutel) {
-      const al = idemZoek(idemSleutel);
+      const al = idemZoek(idemSleutel, key);
       // een herhaling is alleen een herhaling bij hetzelfde bedrag en dezelfde partner
       if (al && (al.bedrag !== cent || al.supplierCode !== s.code))
         return { status: 409, error: 'Deze sleutel hoort al bij een ander bedrag of een andere partner.' };
       if (al) {
-        // Een vorige save kan ná het vullen van de RAM-index zijn mislukt.
+        // Een vorige save kan ná het boeken zijn mislukt.
         save();
         return { status: 200, ok: true, betaling: publiek(al), herhaald: true };
       }
@@ -38,7 +38,6 @@ module.exports = (ctx) => {
     };
     boekDirectpayOntvangst(b, cent, key, isMunt ? 'Rechtstreeks betaald (munten)' : 'Rechtstreeks betaald',
       'betaalde rechtstreeks € ' + (cent / 100).toFixed(2) + (isMunt ? ' met munten' : ''));
-    idemBewaar(b);
     save();
     return { status: 200, ok: true, betaling: publiek(b) };
   }

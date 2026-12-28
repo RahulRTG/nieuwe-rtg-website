@@ -99,7 +99,9 @@ test('registreren, in de lijst, inloggen zonder wachtwoord, en weer weghalen', a
   /* DE NIEUWE DEUR: geen e-mailadres vooraf. Twee tegelijk geopende ceremonies
      krijgen elk hun eigen eenmalige sleutel; de tweede mag de eerste dus niet
      overschrijven. De authenticator geeft na lokale verificatie de credential-
-     id terug en pas DAN zoekt RTG het account erbij. */
+     id terug en het handvat dat hij bij de registratie kreeg, en pas DAN zoekt
+     RTG het account erbij. */
+  const gebruiker = opties.body.opties.user.id;
   const deurA = await api('/api/webauthn/opties', {});
   const deurB = await api('/api/webauthn/opties', {});
   assert.equal(deurA.status, 200);
@@ -109,21 +111,21 @@ test('registreren, in de lijst, inloggen zonder wachtwoord, en weer weghalen', a
 
   const deurZonderUv = await api('/api/webauthn/opties', {});
   const loginZonderUv = await api('/api/webauthn/login', { ceremonie: deurZonderUv.body.ceremonie,
-    antwoord: auth.loginAntwoord(deurZonderUv.body.opties.challenge, origin, 1, { zonderUv: true }), pasApp: 'rtg' });
+    antwoord: auth.loginAntwoord(deurZonderUv.body.opties.challenge, origin, 1, { zonderUv: true, gebruiker }), pasApp: 'rtg' });
   assert.equal(loginZonderUv.status, 401,
     'ook bij inloggen controleert de server zelf de UV-vlag, niet alleen het browserverzoek');
 
   const directA = await api('/api/webauthn/login', { ceremonie: deurA.body.ceremonie,
-    antwoord: auth.loginAntwoord(deurA.body.opties.challenge, origin, 1), pasApp: 'rtg' });
+    antwoord: auth.loginAntwoord(deurA.body.opties.challenge, origin, 1, { gebruiker }), pasApp: 'rtg' });
   assert.equal(directA.status, 200, 'de naamloze deur aanvaardt de passkey: ' + JSON.stringify(directA.body).slice(0, 200));
   assert.ok(directA.body.token, 'de eerste ceremonie levert een echte sessie');
 
   const directB = await api('/api/webauthn/login', { ceremonie: deurB.body.ceremonie,
-    antwoord: auth.loginAntwoord(deurB.body.opties.challenge, origin, 2), pasApp: 'rtg' });
+    antwoord: auth.loginAntwoord(deurB.body.opties.challenge, origin, 2, { gebruiker }), pasApp: 'rtg' });
   assert.equal(directB.status, 200, 'ook de gelijktijdig geopende tweede ceremonie blijft geldig');
 
   const herhaal = await api('/api/webauthn/login', { ceremonie: deurA.body.ceremonie,
-    antwoord: auth.loginAntwoord(deurA.body.opties.challenge, origin, 3), pasApp: 'rtg' });
+    antwoord: auth.loginAntwoord(deurA.body.opties.challenge, origin, 3, { gebruiker }), pasApp: 'rtg' });
   assert.equal(herhaal.status, 400, 'een gebruikte ceremonie is niet opnieuw af te spelen');
 
   /* De gerichte route blijft bestaan voor oude, niet-vindbare passkeys: pas na

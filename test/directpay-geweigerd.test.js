@@ -21,7 +21,7 @@ function handeling(stand) {
   };
   return maak({ save() {}, crypto, betaal: { AANBIEDER: 'synthetisch' }, betaalWaarheid, ensure() {},
     centenVan: (c) => Math.round(Number(c)), id: () => 'x', schoon: (v) => String(v || ''), nu: () => new Date().toISOString(),
-    ledger: {}, publiek: (b) => b, idemZoek: () => null, idemBewaar() {}, tempoOk: () => true,
+    ledger: {}, publiek: (b) => b, idemZoek: () => null, idemVast: async () => null, tempoOk: () => true,
     findSupplier: () => ({ code: 'ZAAK', name: 'Zaak' }), notifySupplier() {}, logActivity() {},
     sseToSupplier() {}, sseToCustomer() {}, sseToOffice() {}, MIN_CENTEN: 50, MAX_CENTEN: 100000,
     directBetalingenVoegToe() {} }).betaalDirect;

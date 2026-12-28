@@ -19,7 +19,7 @@ window.SPart = window.SPart || {};
           '<p>' + esc(e.tekst) + '</p>' + gat.map(function (x) { return '<div class="stil">' + esc(x.naam) + ' mist: ' + x.mist.map(esc).join(', ') + '</div>'; }).join('') + '</details>';
       }).join('') +
       (d.vervallen.length ? '<div class="kop h-mt50">Mag niet meer gebruikt worden (' + d.vervallen.length + ')</div>' + d.vervallen.map(function (v) {
-        return '<div class="stil">' + esc(v.stuk) + ' in "' + esc(v.titel) + '", over ' + esc(v.doel) + '. ' + esc(v.waarom) + '</div>'; }).join('') : '') +
+        return '<div class="stil">' + esc(v.onderdeel) + ' in "' + esc(v.titel) + '", over ' + esc(v.doel) + '. ' + esc(v.waarom) + '</div>'; }).join('') : '') +
       '<p class="stil h-mt50">Dit zegt nog niets over: ' + d.nietVastgesteld.map(esc).join('; ') + '.</p>';
   };
 

@@ -27,8 +27,8 @@ function officieel(klassen, dag, uitgave) {
   const per = {}, vervallen = [];
   const bij = (d) => (per[d] = per[d] || { rtg: 0, docent: 0, extern: 0, opdracht: 0, toets: 0 });
   for (const k of klassen) for (const a of activiteiten(k, dag)) {
-    if (a.vervallen) { vervallen.push({ titel: a.titel, stuk: a.stuk, doel: DOELEN[a.doelen[0]].naam, waarom: a.vervallen }); continue; }
-    if (a.zichtbaar) for (const d of a.doelen) bij(d)[a.soort === 'les' ? a.herkomst : a.soort]++;
+    if (a.vervallen) { vervallen.push({ titel: a.titel, onderdeel: a.onderdeel, doel: DOELEN[a.doelen[0]].naam, waarom: a.vervallen }); continue; }
+    if (a.zichtbaar) for (const d of a.doelen) bij(d)[a.soort === 'les' ? a.maker : a.soort]++;
   }
   const eisen = u.eisen.map(e => {
     const alle = rtgDoelen(e), hier = (alle || []).filter(d => jaren.has(d));

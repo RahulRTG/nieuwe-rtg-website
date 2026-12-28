@@ -183,7 +183,8 @@
     "zakelijk-schermen",
     "leefruimte",
     "registerruimte",
-    "uitgeefruimte"
+    "uitgeefruimte",
+    "kringbeheer"
   ],
   "themabaar": [
     "--ds-grond",
@@ -495,6 +496,8 @@
     "public/apps/platformregister.html": "test/registerruimte-ds.e2e.js",
     "public/apps/appstore-dossier.html": "test/registerruimte-ds.e2e.js",
     "public/apps/appstore-kantoor.html": "test/uitgeefruimte-ds.e2e.js",
-    "public/apps/appstore-uitgever.html": "test/uitgeefruimte-ds.e2e.js"
+    "public/apps/appstore-uitgever.html": "test/uitgeefruimte-ds.e2e.js",
+    "public/apps/entourage.html": "test/kringbeheer-ds.e2e.js",
+    "public/apps/cercle.html": "test/kringbeheer-ds.e2e.js"
   }
 }

@@ -2281,3 +2281,40 @@ Build, DS-controle (216 schermen, geen schendingen) en volledige
 repositorycontrole (78 regels) zijn geslaagd. Logs:
 `.review/uitgeefruimte-build.log`, `.review/uitgeefruimte-ds-final.log`,
 `.review/uitgeefruimte-check.log`.
+
+
+## Entourage en Cercle — 29 december 2026
+
+Beide persoonlijke registers gebruiken nu de centrale DS-root en de gedeelde
+Edge. De eigen stijlblokken, oude stijllagen en dubbele sociale overlays zijn
+verwijderd. Sociale regie blijft bereikbaar via de bestaande applicatie.
+Dunne scheidingslijnen, rustige invoervelden en bescheiden kleuraccenten volgen
+de drie thema's. De exportknop staat in de normale schermindeling, zodat hij op
+mobiel geen invoer of opslaan bedekt; dezelfde bronactie blijft in Edge beschikbaar.
+
+Edge opent de voorbereiding via het bestaande deelmenu en de echte invoervelden.
+Ook wijzigen vanuit een lijst opent eerst het juiste onderdeel. Reizigers
+controleren, clubgegevens doorzoeken en het overzicht opnieuw lezen gebruiken
+de bestaande broncontrollers. Voorbereiden schrijft niets. Documentgegevens,
+clubgegevens, gastpassen en toegangsrechten blijven bij hun domeineigenaar.
+Onvolledige antwoorden worden als leesfout getoond en de exportbron wordt bij
+opnieuw laden leeggemaakt, zodat oude gegevens niet als actuele export blijven staan.
+
+Validatie: **19 tests geslaagd, geen overgeslagen**: 17 domeincontroles, de
+bestaande deelmenu-browserproef en de nieuwe kringbeheer-browserketen. Die keten
+controleert opslaan en wijzigen, documenten, de gereedheidscontrole tegenover de
+server, gastpas gebruiken en terugboeken, duurzaam herladen, leesfouten,
+voorbereiden zonder mutatie en de inloggrens. Drie thema's op 390/820/1440 pixels,
+RTL, 200% tekst en uitsluitend DS-stijlen zijn gecontroleerd. Beelden op mobiel
+en desktop zijn bekeken. Logs: `.review/kringbeheer-domein.log`,
+`.review/kringbeheer-deelmenu.log`, `.review/kringbeheer-browser-final.log`;
+beelden: `.review/kringbeheer-beelden/`.
+
+Stand: **218/332 HTML-schermen**, 114 resterend. De 912 verlopen APPWERKT-bewijzen
+blijven open. Deze lokale proeven zijn geen productiekwalificatie en geen nieuwe
+kwalificatie van EAP of Trust Anchor. Niet samengevoegd of live gepubliceerd.
+
+Build, DS-controle (218 schermen, geen schendingen) en volledige
+repositorycontrole (78 regels) zijn geslaagd. Logs:
+`.review/kringbeheer-build.log`, `.review/kringbeheer-ds-final.log`,
+`.review/kringbeheer-check-final.log`.

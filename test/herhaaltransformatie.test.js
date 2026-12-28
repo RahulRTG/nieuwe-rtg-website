@@ -80,3 +80,25 @@ test('lokale checkout-hooks worden niet uitgevoerd', async t => {
   assert.equal((await T.voerUit(f)).stand, 'VOORSTEL');
   assert.equal(fs.existsSync(marker), false);
 });
+
+test('toevoeging en retirement blijven binnen expliciete voor- en nabeelden', async t => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.root, 'oud.txt'), 'vervangen testfixture');
+  f.basis = f.commit(); f.regel.voor = f.basis;
+  fs.rmSync(path.join(f.root, 'oud.txt'));
+  fs.writeFileSync(path.join(f.root, 'nieuw.txt'), 'nieuwe testfixture');
+  fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => x * 2;\n');
+  f.regel.na = f.commit();
+  f.regel.paden.push('oud.txt', 'nieuw.txt');
+  f.regel.voorwaarden.push({ pad: 'oud.txt', object: boom(f.root, f.basis).get('oud.txt') },
+    { pad: 'nieuw.txt', object: null });
+  const r = await T.voerUit(f), tree = boom(f.root, r.kandidaat);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(tree.has('oud.txt'), false);
+  assert.equal(tree.has('nieuw.txt'), true);
+});
+test('afwezige bronvoorwaarde moet expliciet null zijn', async t => {
+  const f = fixture(t);
+  f.regel.voorwaarden.push({ pad: 'onbekend.txt' });
+  await assert.rejects(T.voerUit(f), /Bronvoorwaarde/);
+});

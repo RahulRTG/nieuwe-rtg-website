@@ -35,7 +35,7 @@ function controleer(root, regel, basis) {
       new Set(regel.voorwaarden.map(v => v?.pad)).size !== regel.voorwaarden.length)
     throw new Error('Expliciete, unieke bronvoorwaarden vereist.');
   for (const v of regel.voorwaarden) {
-    if (!v || !tekst(v.pad) || !regulier(voor.get(v.pad)) ||
+    if (!v || !tekst(v.pad) || !Object.hasOwn(v, 'object') || !regulier(voor.get(v.pad)) ||
         !gelijk(v.object, voor.get(v.pad)) || !gelijk(huidig.get(v.pad), voor.get(v.pad)))
       throw new Error('Bronvoorwaarde ontbreekt of is vervallen: ' + v?.pad);
   }

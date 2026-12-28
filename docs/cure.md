@@ -393,3 +393,18 @@ Er is geen automatische merge, deployment, normpromotie of productmutatie.
 De eerste uitbreiding kwalificeert exacte invoerbeelden. AST-transformaties naar
 nieuwe patronen, onbekende foutvarianten, een onafhankelijk beheerd examen en
 langdurige effectiviteit blijven afzonderlijk af te bouwen en te bewijzen.
+
+### Eerste herbruikbare reparatierecept
+
+`test/fixtures/cure-git-paden-recept.json` bevat de brongebonden Git-padreparatie;
+`test/fixtures/cure-git-paden.cjs` is het apart vastgelegde meetinstrument.
+De proef vergelijkt dezelfde acht garanties op dezelfde historische basis:
+origineel 2/8, `quotePath=false` 4/8, gedeelde NUL-lezer 8/8. De vergelijking
+stelt alleen de laatste kandidaat voor. Het recept verandert twee bestaande
+ontwikkelhulpen in isolatie; de oorspronkelijke branch blijft ongemoeid.
+
+Dit is een begrensde kwalificatie op Node 26.15.0/macOS/arm64. Een andere omgeving
+vereist expliciete herkwalificatie, geen stil aanpassen van het recept. Windows,
+alle andere Git-lezers en productgedrag zijn hiermee niet bewezen. De eerdere
+10-testproef en deze 8-garantiesproef hebben verschillende afbakeningen; hun
+noemers worden niet gelijkgesteld of opgeteld als totale platformdekking.

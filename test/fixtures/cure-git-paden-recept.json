@@ -1,0 +1,75 @@
+{
+  "formaat": "rtg-herhaaltransformatie-v1",
+  "voor": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+  "na": "8b012707f1cb254845abb5ed43c2c8e9a702cdf7",
+  "paden": [
+    "scripts/lib/basis.js",
+    "scripts/lib/invoerspoor.js"
+  ],
+  "oorzaak": "Git-naamstatus gelezen als regels tekst verliest identiteit van gequote en meerregelige bestandsnamen.",
+  "uitzonderingen": "Uitsluitend de genoemde historische voorbeelden en bronvoorwaarden; geen kwalificatie van alle Git-lezers of Windows.",
+  "herstel": "Alleen geïsoleerde kandidaat; een revert herintroduceert de meetfout en is niet automatisch veilig.",
+  "voorwaarden": [
+    {
+      "pad": "scripts/lib/basis.js",
+      "object": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
+      }
+    },
+    {
+      "pad": "scripts/lib/invoerspoor.js",
+      "object": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ea9b8e13a47c227ef5a1c6fd7f1fd7927f5d32e3"
+      }
+    },
+    {
+      "pad": "package-lock.json",
+      "object": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0ebdecd710651399ce8b842da82bb189dadf532f"
+      }
+    },
+    {
+      "pad": ".nvmrc",
+      "object": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ec058773bf283a56297bea67a46705a365cf5d1a"
+      }
+    }
+  ],
+  "proef": {
+    "omgeving": {
+      "node": "v26.15.0",
+      "platform": "darwin",
+      "arch": "arm64"
+    },
+    "instrument": {
+      "commit": "aefb1e50b78298df2112d69c33dd36cc8aadcef2",
+      "pad": "test/fixtures/cure-git-paden.cjs",
+      "blob": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
+    },
+    "garanties": [
+      "ascii",
+      "unicode",
+      "tab",
+      "newline",
+      "quote",
+      "eindspatie",
+      "retirement",
+      "hernoeming"
+    ],
+    "maten": [
+      "onherkende-paden"
+    ],
+    "budget": {
+      "perProefMs": 10000,
+      "totaalMs": 120000
+    }
+  }
+}

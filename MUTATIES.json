@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T13:21:23.710Z",
-    "commit": "52130186",
+    "op": "2026-12-28T17:50:53.550Z",
+    "commit": "f4ce34ae",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -21455,6 +21455,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "schoolbijlage.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 12,
       "scherp": "gezakt"
     },
     "schooldirectie.test.js": {

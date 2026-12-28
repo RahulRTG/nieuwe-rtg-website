@@ -44,7 +44,7 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
 | dekking | **241 van 241** endpoints verantwoord (238 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
-| leerstofmotor | **169 leerdoelen**, 59 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
+| leerstofmotor | **183 leerdoelen** (174 met eigen opgaven, 9 met een opdracht), 64 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
 | rekenen po | **48 doelen** groep 1-8, met voorkennis en 111 uitlegvarianten, doorlopend tot in het mbo | `kern/leerstof-data/rekenen-g*.js` |
 | taal po | **30 doelen** groep 1-8, spelling uit woordbanken met een regel in plaats van vaste woordparen | `kern/leerstof-data/taal-g*.js` |
@@ -1093,7 +1093,7 @@ er komt geen tweede naast.
 
 | Motor | Staat er | Wat ontbreekt |
 |---|---|---|
-| 1. Universal Knowledge | de Fabric: 169 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
+| 1. Universal Knowledge | de Fabric: 183 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
 | 2. Curriculum Compiler | **nieuw**: gaten, volgorde en niet-getoetste doelen (`kern/leerplan.js`); de cykluscontrole van het Leerhuis | een programma ontwerpen vanuit een einddoel in gewone taal; kerndoelen van een land |
 | 3. Digital Learning Twin | Student Twin, geheugen, denkfouten, dagplan (§3 t/m §5b) | een route die uitlegt waarom hij van die van een ander verschilt |
 | 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | een ingang vanuit School; een afgeschermde oefen-WorkOS |
@@ -1143,8 +1143,8 @@ broncode, daarna één afgebakende proef door de hele keten.
 
 | Gebied | Eigenaar | Stand |
 |---|---|---|
-| 1. Official Curriculum Registry | de Fabric: `kern/leerstof-officieel.js` | **nieuw**, met één onderdeel: de elf kerndoelen rekenen en wiskunde (po). Er stonden alleen losse labels als `1F`, zonder bron |
-| 2. Universal Knowledge | de Fabric | 169 leerdoelen met voorkennis; geen versie per leerdoel |
+| 1. Official Curriculum Registry | de Fabric: `kern/leerstof-officieel.js` | **nieuw**, met twee onderdelen (po): Nederlands uit 2026 (19 doelzinnen) en rekenen uit 2006 (11). Er stonden alleen losse labels als `1F`, zonder bron |
+| 2. Universal Knowledge | de Fabric | 183 leerdoelen met voorkennis; geen versie per leerdoel |
 | 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
@@ -1153,25 +1153,29 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Geen invoer van Common Cartridge, QTI, LTI, CASE of bestanden |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
 | 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |
-| 11. Knowledge Evolution | `uitgaveRaakt()` | **nieuw in de regels**: een nieuwe uitgave wijst de geraakte activiteiten aan. Nog geen scherm, want er is nog maar één uitgave |
+| 11. Knowledge Evolution | `uitgaveRaakt()` | **nieuw in de regels**: een nieuwe uitgave wijst de geraakte activiteiten aan. Nog geen scherm, want er is per vak nog maar één uitgave |
 | 12. Trust Network | leerpaspoort | **uitgebreid**: toets, cijfer en bewijs dragen hun grondslag. Buiten RTG om na te kijken: nog niet |
 
 ### De bron, en wat die niet zegt
 
-De elf kerndoelen (23 t/m 33) staan er letterlijk, uit de eigen publicatie van
-SLO op GitHub, release 2026.7, met de vastlegging erbij.
-`node scripts/officieel-bron.js <map> --controle` zakt zodra één teken afwijkt.
+Er staan twee uitgaven letterlijk in, met hun vastlegging erbij.
+`node scripts/officieel-bron.js <map|pdf> --controle` zakt zodra één teken afwijkt.
 
-- **De status staat niet in die publicatie en is apart nagekeken** op
-  `slo.nl/sectoren/po/kerndoelen` (28 december 2026): deze doelen gelden sinds
-  augustus 2026, een school kiest zelf wanneer zij overgaat, en vanaf augustus
-  2031 moet elke school ermee werken. Tot dan kan een school dus ook nog met de
-  kerndoelen uit 2006 werken; die staan er niet in. De wettekst zelf is nog niet
-  naast onze tekst gelegd.
+| Vak | Uitgave | Bron | Status, nagekeken op `slo.nl` (28 december 2026) |
+|---|---|---|---|
+| Nederlands | kerndoel 1A t/m 9B, 19 doelzinnen | de bundel van SLO van juli 2026 (pdf) | in de wet sinds augustus 2026; elke school vanaf augustus 2031 |
+| Rekenen en wiskunde | kerndoel 23 t/m 33 | de open data van SLO, release 2026.7 | **de reeks uit 2006**; bruikbaar tot een school overgaat, uiterlijk augustus 2031 |
+
+- **Correctie.** Rekenen stond hier eerst als "geldend sinds augustus 2026". Dat
+  was fout: de open data is van 2026, maar de kerndoelen erin zijn die uit 2006
+  (vergeleken met het kerndoelenboekje). De datum van een publicatie is niet de
+  datum van de eis. De nieuwe rekendoelen zijn kerndoel 10 t/m 18 en zitten nog
+  niet in RTG.
+- De wettekst zelf is nog niet naast onze tekst gelegd.
 - **Een status hangt aan één uitgave.** Een volgende begint weer op onbekend.
 - **De koppeling met onze leerdoelen is een voorstel van RTG.** Geen
   vakspecialist heeft hem bekeken. Tot dat gebeurt is dit geen curriculumdekking.
-- **Alle elf hebben nu minstens één RTG-leerdoel** (28 december 2026). Voor
+- **Alle elf rekendoelen hebben minstens één RTG-leerdoel** (28 december 2026). Voor
   wiskundetaal (23, groep 6), schriftelijk rekenen (30, groep 7) en de
   rekenmachine (31, groep 7) zijn er een les met vier uitlegvormen en eigen
   opgaven bijgekomen (`kern/leerstof-data/rekenen-aanpak.js`). De groep is een
@@ -1184,6 +1188,27 @@ SLO op GitHub, release 2026.7, met de vastlegging erbij.
   soorten vragen (`vormen`). Kiest de leraar geen aantal, dan komt elke soort een
   keer langs; kiest hij minder, dan zegt de toetskeuring wat erbuiten valt. De
   antwoorden worden uit de vraag nagerekend (`test/rekenaanpak.test.js`).
+
+### Nederlands: wat een mens moet beoordelen
+
+Van de 19 doelzinnen vragen er twee iets van de **school** (1A en 1B: een rijke
+taalomgeving). Die krijgen een eigen stand en geen leerdoel. Aan de andere 17
+hangt nu minstens één RTG-leerdoel; 14 daarvan zijn nieuw.
+
+- **Vijf maken hun eigen opgaven**: verhaal, genres, feit en mening,
+  taalvariatie en bronnen (`leerstof-data/taal-gebruik.js`). De antwoorden worden
+  uit de vraag afgeleid (`test/nederlands.test.js`). Alle zinnen zijn van RTG.
+- **Negen dragen een opdracht** in plaats van oefenvragen: schrijven, spelen met
+  taal, samenvatten, een gesprek, overleg, terugkijken, eigen taal, leesvoorkeur
+  en wat een boek met je doet (`leerstof-data/taal-maken*.js`). Een quiz over
+  gesprekken meet geen gesprek. Zo'n doel is daarom niet te oefenen, te toetsen of
+  als oefen-huiswerk op te geven; de leraar zet de opdracht klaar en beoordeelt.
+- **Van spreken en luisteren ziet het systeem niets.** Er komt een verslag binnen;
+  dat staat bij de opdracht, zodat een leraar niet denkt dat het gemeten is.
+- **Niets wacht op een opdracht.** Een ander leerdoel mag er geen als voorkennis
+  vragen: dan stond een kind stil omdat zijn leraar er nog geen gaf.
+- Groep, lessen en koppeling zijn een keuze van RTG en nog door geen
+  taalspecialist nagekeken.
 
 ### Regels die blijven staan
 

@@ -5,8 +5,14 @@
       ? (BIEB.groepen || []).find(function (x) { return String(x.groep) === v; })
       : (BIEB.fasen || []).find(function (x) { return x.fase === v; });
     $('#tDoelen').innerHTML = ((bak && bak.doelen) || []).map(function (d) {
+      // wat een leerling maakt of zegt, is niet te toetsen: daar hoort een opdracht bij
+      if (d.oefenbaar === false) return '<div class="item"><span>' + esc(d.naam) + ' <span class="stil">' + esc(d.vak) + '</span></span>' +
+        '<button class="knop" type="button" data-opdracht="' + esc(d.id) + '">Maak een opdracht</button></div>';
       return '<label><input type="checkbox" value="' + esc(d.id) + '"> ' + esc(d.naam) + ' <span class="stil">' + esc(d.vak) + '</span></label>';
     }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#tDoelen [data-opdracht]'), function (b) {
+      b.addEventListener('click', function () { window.SPart.opdrachtVoor(b.dataset.opdracht); });
+    });
   }
   $('#tGroep').addEventListener('change', doelkies);
   function gekozen() {

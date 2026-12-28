@@ -16,18 +16,25 @@
       waartegen het is gegeven. De nieuwste staat achteraan. */
 const { DOELEN } = require('./leerstof-bibliotheek');
 
-const UITGAVEN = [require('./leerstof-data/officieel-nl-po-rekenen.json')];
+const UITGAVEN = [require('./leerstof-data/officieel-nl-po-rekenen.json'), require('./leerstof-data/officieel-nl-po-taal.json')];
 
 /* De status staat niet in de publicatie zelf en is apart nagekeken. Hij hangt aan
    EEN uitgave: een volgende erft hem niet en begint weer op onbekend. */
+const SLO = 'https://www.slo.nl/sectoren/po/kerndoelen/';
 const JURIDISCH = {
-  'nl-po-rekenen@slo-2026.7': { status: 'geldend', sinds: '2026-08', verplichtVanaf: '2031-08', bron: 'https://www.slo.nl/sectoren/po/kerndoelen/', nagekeken: '2026-12-28',
-    waarom: 'Volgens SLO gelden deze kerndoelen sinds augustus 2026. Een school mag nog kiezen wanneer zij overgaat; vanaf augustus 2031 moet elke school ermee werken. De wettekst zelf is nog niet naast deze tekst gelegd.' }
+  /* De open data van SLO is van 2026, maar bevat voor rekenen de reeks uit 2006
+     (nagelopen tegen het kerndoelenboekje 2006). De datum van een publicatie is
+     dus niet de datum van de eis. */
+  'nl-po-rekenen@slo-2026.7': { status: 'overgang', sinds: '2006', verplichtVanaf: null, vervaltUiterlijk: '2031-08', bron: SLO, nagekeken: '2026-12-28',
+    waarom: 'Let op: dit zijn de kerndoelen uit 2006. Sinds augustus 2026 staan er nieuwe voor rekenen in de wet (kerndoel 10 tot en met 18); die zitten nog niet in RTG. Een school kiest zelf wanneer zij overgaat, uiterlijk in augustus 2031.' },
+  'nl-po-taal@slo-2026-07': { status: 'geldend', sinds: '2026-08', verplichtVanaf: '2031-08', vervaltUiterlijk: null, bron: SLO, nagekeken: '2026-12-28',
+    waarom: 'Volgens SLO staan deze kerndoelen sinds augustus 2026 in de wet. Een school kiest zelf wanneer zij overgaat; vanaf augustus 2031 moet elke school ermee werken. De wettekst zelf is nog niet naast deze tekst gelegd.' }
 };
-const juridischVan = (u) => JURIDISCH[u.id] || { status: null, sinds: null, verplichtVanaf: null, bron: null,
+const juridischVan = (u) => JURIDISCH[u.id] || { status: null, sinds: null, verplichtVanaf: null, vervaltUiterlijk: null, bron: null,
   waarom: 'Van deze uitgave is nog niet nagekeken of zij geldt, en sinds wanneer.' };
 
 const r = (rij) => rij.split(' ').map(x => 'rekenen.' + x);
+const t = (nr, rij) => ['slo-po-2026-07:' + nr, rij ? rij.split(' ').map(x => 'taal.' + x) : []];
 /* Eis -> onze leerdoelen, op de vaste identiteit uit de bron. Een lege lijst is
    ook een uitspraak: hier heeft RTG geen leerdoel voor. */
 const KOPPELING = {
@@ -43,7 +50,18 @@ const KOPPELING = {
     '93556d3a-c7d0-4a49-a692-6fddf17f9aa5': r('g7.schriftelijk-rekenen'), // 30 schriftelijke standaardprocedures
     'a40c6b0a-cb46-4fc3-b42d-23a4457ab21e': r('g7.rekenmachine'), // 31 rekenmachine
     '9ed074c3-29f2-475b-bbe3-aaca1b78077b': r('g1.vormen g6.schaal'), // 32 meetkunde
-    'd4b16fc2-8c8a-46ae-956c-d5cdfc6ff03d': r('g3.meten-lengte g4.klok-heel-half g4.kalender g4.geld g4.meten-inhoud g5.klok-minuten g5.tijdsduur g6.omtrek-opp g8.meten-metriek') // 33 eenheden en maten
+    'd4b16fc2-8c8a-46ae-956c-d5cdfc6ff03d': r('g3.meten-lengte g4.klok-heel-half g4.kalender g4.geld g4.meten-inhoud g5.klok-minuten g5.tijdsduur g6.omtrek-opp g8.meten-metriek'), // 33 eenheden en maten
+    ...Object.fromEntries([
+      t('1A'), t('1B'), // wat de school doet; daar hoort geen leerdoel van een leerling bij
+      t('2A', 'g1.letters-horen g2.hakken-plakken g2.eerste-woorden g4.woordenschat g5.tegenstellingen g6.begrijpend-lezen g7.signaalwoorden g7.begrijpend-verwijzen'), // teksten begrijpen
+      t('2B', 'g7.feit-mening'), t('2C', 'g8.bronnen'),
+      t('3A', 'g5.tekst-schrijven g8.formeel'), t('3B', 'g4.verhaal-maken'), t('3C', 'g7.samenvatten'), // schrijven en spreken
+      t('4A', 'g6.gesprek'), t('4B', 'g7.overleg'), t('5A', 'g6.terugkijken'),
+      t('6A', 'g3.meervoud g4.woordsoorten g5.klankgroepen g6.verkleinwoorden g6.zinsdelen g8.samenstellingen'), // taal als systeem
+      t('6B', 'g1.alfabet-start g2.lidwoorden g3.mkm-woorden g3.tweeklanken g3.hoofdletter-punt g4.sch-ng-nk g4.aai-ooi-oei g5.open-gesloten g5.eind-d-t g6.cht-ch g7.ww-tt g7.leestekens g8.ww-vt g8.voltooid-dw g8.samenstellingen'), // spelling, formulering, interpunctie
+      t('7A', 'g6.mijn-taal'), t('7B', 'g7.taalvariatie'),
+      t('8A', 'g5.leesvoorkeur'), t('8B', 'g8.boek-en-jij'), t('9A', 'g5.verhaal'), t('9B', 'g1.rijmen g6.genres')
+    ])
   }
 };
 
@@ -54,6 +72,9 @@ for (const [id, doelen] of Object.entries(KOPPELING.doelen)) {
 }
 
 const uitgaveVoor = (trap, vak) => UITGAVEN.filter(u => u.trap === trap && u.vak === vak).at(-1) || null;
+/* Een eis die iets van de SCHOOL vraagt en niet van een leerling. Dat staat in de
+   tekst zelf; een les of toets kan hem niet afdekken. */
+const voorSchool = (eis) => /^De school /.test(eis.tekst);
 const rtgDoelen = (eis) => KOPPELING.doelen[eis.id] || null; // null: nog niemand keek ernaar
 
 /* Waartegen is dit getoetst? Bevroren op het moment zelf: welke uitgave, welke
@@ -76,4 +97,4 @@ function verschil(oud, nieuw) {
     gewijzigd: nieuw.eisen.filter(e => was.has(e.id) && was.get(e.id).tekst !== e.tekst) };
 }
 
-module.exports = { UITGAVEN, KOPPELING, juridischVan, uitgaveVoor, rtgDoelen, eisGrondslag, verschil };
+module.exports = { UITGAVEN, KOPPELING, juridischVan, uitgaveVoor, rtgDoelen, voorSchool, eisGrondslag, verschil };

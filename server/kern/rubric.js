@@ -65,7 +65,8 @@ function voorstel(rubric, scores) {
    past hem aan; er wordt niets opgeslagen tot hij de opdracht klaarzet. */
 const TREDEN = [{ naam: 'Nog niet', punten: 0 }, { naam: 'Deels', punten: 1 }, { naam: 'Ja', punten: 2 }, { naam: 'Ja, en meer dan gevraagd', punten: 3 }];
 function concept(doel) {
-  const namen = [doel ? 'De stof klopt: ' + doel.naam : 'De inhoud klopt',
+  // een leerdoel dat je met een opdracht laat zien, brengt zijn eigen punten mee
+  const namen = doel && doel.maken ? doel.maken.punten : [doel ? 'De stof klopt: ' + doel.naam : 'De inhoud klopt',
     'Je laat zien hoe je eraan komt', 'Een ander kan het volgen'];
   return namen.map(naam => ({ naam: naam.slice(0, 80), niveaus: TREDEN.map(t => Object.assign({}, t)) }));
 }

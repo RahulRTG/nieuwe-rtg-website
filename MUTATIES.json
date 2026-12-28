@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-28T11:57:24.948Z",
-    "commit": "0eb7af4a",
-    "boomVuil": false,
-    "boomAnders": 1,
+    "op": "2026-12-28T12:26:06.007Z",
+    "commit": "930310af",
+    "boomVuil": true,
+    "boomAnders": 2,
     "instrument": "scripts/mutatie.js",
     "node": "v22.24.0"
   },
@@ -14981,6 +14981,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "nederlands.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "negenplus.test.js": {

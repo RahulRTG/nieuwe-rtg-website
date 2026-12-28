@@ -23,6 +23,7 @@
 const { DOELEN } = require('../kern/leerstof');
 const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
+const { eisGrondslag } = require('../kern/leerstof-officieel');
 const { leesRubric, concept } = require('../kern/rubric');
 const { inzendingen, inzendingVan, deadlineVoor } = require('../kern/opdracht');
 
@@ -57,7 +58,9 @@ module.exports = (sctx) => {
   router.post('/school/opdracht/rubric-concept', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const doel = eigenVeld(DOELEN, String(req.body.doel || '').trim()) || null;
-    res.json({ ok: true, rubric: concept(doel),
+    const maken = (doel && doel.maken) || {};
+    res.json({ ok: true, rubric: concept(doel), titel: doel ? doel.naam : '', vak: doel ? doel.vak : '',
+      opdracht: maken.opdracht || '', let: maken.let || null,
       uitleg: 'Een vaste vorm om mee te beginnen, zonder AI gemaakt. Pas hem aan; hij staat pas vast als u de opdracht klaarzet.' });
   });
 
@@ -82,7 +85,8 @@ module.exports = (sctx) => {
     if (lijst.length >= MAX_OPDRACHTEN) return res.status(400).json({ error: 'Deze klas zit aan het maximum van ' + MAX_OPDRACHTEN + ' opdrachten.' });
     const o = { id: rid(5), titel, uitleg: schoon(req.body.uitleg, 4000), vak: schoon(req.body.vak, 40) || (doel ? DOELEN[doel].vak : ''),
       doel: doel || null, deadline: deadline || null, weging: Math.min(10, Math.max(1, Number(req.body.weging) || 1)),
-      anoniem: req.body.anoniem === true, rubric: r.rubric, groepen, uitstel: {}, werk: {}, peer: null, status: 'open', at: nu() };
+      anoniem: req.body.anoniem === true, rubric: r.rubric, groepen, uitstel: {}, werk: {}, peer: null, status: 'open', at: nu(),
+      grondslag: doel ? eisGrondslag([doel]) : null }; // tegen welke officiele uitgave; verandert daarna niet meer
     lijst.unshift(o);
     save();
     res.json({ ok: true, opdracht: { id: o.id, titel: o.titel, deadline: o.deadline, rubric: o.rubric } });

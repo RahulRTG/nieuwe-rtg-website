@@ -17,23 +17,6 @@ window.SPart.opdrachten = function () {
   if (!q('opdVorm')) return;
   function lees(oid, wid) { P.opdrachtwerk(oid, wid, TEGEN, function () { OPEN = null; P.werkbank(); }); }
 
-  /* De rubric als tekst: een criterium per regel, "naam | niveau=punten,
-     niveau=punten". Sneller te typen dan twintig vakjes. */
-  function naarTekst(rubric) {
-    return rubric.map(function (c) {
-      return c.naam + ' | ' + c.niveaus.map(function (n) { return n.naam.replace(/,/g, '') + '=' + n.punten; }).join(', ');
-    }).join('\n');
-  }
-  function naarRubric(tekst) {
-    return tekst.split('\n').filter(function (r) { return r.trim(); }).map(function (r) {
-      var ix = r.lastIndexOf('|');
-      return { naam: (ix < 0 ? r : r.slice(0, ix)).trim(), niveaus: ix < 0 ? [] : r.slice(ix + 1).split(',').map(function (n) {
-        var i = n.lastIndexOf('=');
-        return { naam: (i < 0 ? n : n.slice(0, i)).trim(), punten: i < 0 ? NaN : Number(n.slice(i + 1)) };
-      }) };
-    });
-  }
-
   function vorm() {
     q('opdVorm').innerHTML =
       '<input class="veld h-mb50" id="opdTitel" maxlength="80" placeholder="Titel" aria-label="Titel van de opdracht">' +
@@ -45,6 +28,7 @@ window.SPart.opdrachten = function () {
       '<label class="stil">Weging <input class="veld" id="opdWeging" type="number" min="1" max="10" value="1"></label></div>' +
       '<div class="rij h-mt50"><label class="stil"><input type="checkbox" id="opdAnoniem"> Anoniem beoordelen</label>' +
       '<button class="knop" id="opdConcept" type="button">Begin met een voorbeeldrubric</button></div>' +
+      '<p class="stil" id="opdLet"></p>' +
       '<textarea class="ds-schoolschrijf veld h-mt50" id="opdRubric" rows="4" maxlength="12000" placeholder="Rubric (mag leeg). Een criterium per regel: De bron klopt | nee=0, deels=1, ja=2" aria-label="Rubric"></textarea>' +
       '<details class="h-mt50"><summary class="stil">In groepen laten werken</summary>' +
       '<p class="stil">Geef leerlingen in dezelfde groep hetzelfde nummer. Leeg is alleen.</p>' +
@@ -52,12 +36,7 @@ window.SPart.opdrachten = function () {
         return '<label class="item"><span>' + esc(l.naam) + '</span><input class="veld h-kolom9" type="number" min="1" max="20" data-groep="' + esc(l.sleutel) + '"></label>';
       }).join('') + '</details>' +
       '<div class="rij h-mt50"><button class="knop p" id="opdMaak" type="button">Zet de opdracht klaar</button></div>';
-    q('opdConcept').addEventListener('click', function () {
-      kl('/school/opdracht/rubric-concept', { doel: q('opdDoel').value.trim() }).then(function (r) {
-        if (r.body.error) return meld(r.body.error);
-        q('opdRubric').value = naarTekst(r.body.rubric); meld(r.body.uitleg);
-      });
-    });
+    P.opdrachtBegin(q, kl, meld);
     q('opdMaak').addEventListener('click', function () {
       var groepen = {};
       document.querySelectorAll('[data-groep]').forEach(function (v) {
@@ -65,7 +44,7 @@ window.SPart.opdrachten = function () {
       });
       kl('/school/opdracht/maak', { titel: q('opdTitel').value, uitleg: q('opdUitleg').value, vak: q('opdVak').value,
         doel: q('opdDoel').value.trim(), deadline: q('opdDag').value, weging: Number(q('opdWeging').value) || 1,
-        anoniem: q('opdAnoniem').checked, rubric: naarRubric(q('opdRubric').value),
+        anoniem: q('opdAnoniem').checked, rubric: P.naarRubric(q('opdRubric').value),
         groepen: Object.keys(groepen).map(function (n) { return groepen[n]; }) })
         .then(function (r) {
           if (r.body.error) return meld(r.body.error);

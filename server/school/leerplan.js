@@ -30,7 +30,7 @@ module.exports = (sctx) => {
   /* Naast de officiele eisen: voor een klas, en voor de hele school. */
   router.post('/school/leerplan/officieel', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
-    const uit = officieel([k], vandaag());
+    const uit = officieel([k], vandaag(), null, req.body.vak);
     if (uit.error) return res.status(400).json({ error: uit.error });
     res.json(Object.assign({ ok: true }, uit));
   });
@@ -38,7 +38,7 @@ module.exports = (sctx) => {
   router.post('/school/leerplan/school', (req, res) => {
     const g = poort(req, res, 'analyse'); if (!g) return;
     const klassen = Object.values(K()).filter(k => k.schoolCode === g.sch.code);
-    const uit = officieel(klassen, vandaag());
+    const uit = officieel(klassen, vandaag(), null, req.body.vak);
     if (uit.error) return res.status(400).json({ error: uit.error });
     res.json(Object.assign({ ok: true, klassen: klassen.length }, uit));
   });

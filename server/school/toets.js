@@ -6,6 +6,7 @@
    (wat vindt de klas nog moeilijk); het cijfervoorstel is een ADVIES: de
    leraar beslist en zet het met een tik in het bestaande cijferboek. */
 const { DOELEN } = require('../kern/leerstof');
+const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const { opgave } = require('../kern/leerstof-gen');
 const vw = require('../kern/toetsvoorwaarden');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
@@ -36,6 +37,7 @@ module.exports = (sctx) => {
     if (!soort) return res.status(400).json({ error: 'Kies so, mo, proefwerk of examen.' });
     const doelen = [...new Set((Array.isArray(req.body.doelen) ? req.body.doelen : []).map(d => String(d)))].filter(d => DOELEN[d]);
     if (!doelen.length || doelen.length > 10) return res.status(400).json({ error: 'Kies 1 tot 10 leerdoelen uit de leerlijn.' });
+    if (!doelen.every(d => oefenbaar(DOELEN[d]))) return res.status(400).json({ error: GEEN_TOETS });
     // kiest de leraar geen aantal, dan komt elke vorm van een leerdoel minstens een keer langs
     const perDoel = Math.min(5, Math.max(1, Number(req.body.perDoel) || Math.max(3, ...doelen.map(d => (DOELEN[d].vormen || []).length))));
     const t = { id: rid(5), soort, naam: schoon(req.body.naam, 80) || (SOORTEN[soort] + ' ' + DOELEN[doelen[0]].naam),

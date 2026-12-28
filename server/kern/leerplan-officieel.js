@@ -8,7 +8,8 @@
    Dit leest lesprogramma's en geen leerlingen. */
 const { DOELEN } = require('./leerstof-bibliotheek');
 const { jaarlijst, activiteiten } = require('./leerplan');
-const { KOPPELING, juridischVan, uitgaveVoor, rtgDoelen, verschil } = require('./leerstof-officieel');
+const { oefenbaar } = require('./leerstof-fabric');
+const { KOPPELING, juridischVan, uitgaveVoor, rtgDoelen, voorSchool, verschil } = require('./leerstof-officieel');
 
 /* Wat alleen een mens kan vaststellen. Het staat in elk antwoord, zodat een
    lijst zonder gaten niet als een goedkeuring leest. */
@@ -18,11 +19,12 @@ const NIET_VASTGESTELD = ['of de koppeling tussen eis en leerdoel klopt (nog doo
 
 /* `klassen` is een klas of de hele school; `dag` bepaalt of een gebruiksrecht
    nog loopt. Een klas hoeft alleen te geven wat in haar eigen jaar hoort. */
-function officieel(klassen, dag, uitgave) {
-  const u = uitgave || uitgaveVoor('po', 'rekenen');
+const VAKKEN = ['taal', 'rekenen'];
+function officieel(klassen, dag, uitgave, vak) {
+  const u = uitgave || uitgaveVoor('po', VAKKEN.includes(vak) ? vak : 'rekenen');
   const jaren = new Set(klassen.flatMap(k => jaarlijst(k.fase) || []));
   if (!u || !u.eisen.some(e => (rtgDoelen(e) || []).some(d => jaren.has(d))))
-    return { error: 'Voor deze klas staan er nog geen officiële eisen in RTG. Nu alleen rekenen en wiskunde in het basisonderwijs.' };
+    return { error: 'Voor deze klas staan er nog geen officiële eisen in RTG. Nu alleen Nederlands en rekenen en wiskunde in het basisonderwijs.' };
 
   const per = {}, vervallen = [];
   const bij = (d) => (per[d] = per[d] || { rtg: 0, docent: 0, extern: 0, opdracht: 0, toets: 0 });
@@ -35,18 +37,21 @@ function officieel(klassen, dag, uitgave) {
     const doelen = hier.map(id => {
       const t = bij(id), mist = [];
       if (!(t.rtg + t.docent + t.extern)) mist.push('les');
-      if (!t.opdracht) mist.push('oefening');
-      if (!t.toets) mist.push('toets');
-      return { id, naam: DOELEN[id].naam, materiaal: { rtg: t.rtg, docent: t.docent, extern: t.extern }, mist };
+      if (!oefenbaar(DOELEN[id])) { if (!t.opdracht) mist.push('opdracht'); } else {
+        if (!t.opdracht) mist.push('oefening');
+        if (!t.toets) mist.push('toets');
+      }
+      return { id, naam: DOELEN[id].naam, metOpdracht: !oefenbaar(DOELEN[id]), materiaal: { rtg: t.rtg, docent: t.docent, extern: t.extern }, mist };
     });
-    const stand = !alle ? 'niet-bekeken' : !alle.length ? 'geen-leerdoel' : !hier.length ? 'ander-jaar'
-      : doelen.some(d => d.mist.includes('les')) ? 'les-ontbreekt' : doelen.some(d => d.mist.includes('toets')) ? 'toets-ontbreekt'
-      : doelen.some(d => d.mist.length) ? 'oefening-ontbreekt' : 'aangeboden';
-    return { id: e.id, code: e.code, kort: e.kort, tekst: e.tekst, domein: e.domein, stand, doelen };
+    const mist = (x) => doelen.some(d => d.mist.includes(x));
+    const stand = !alle ? 'niet-bekeken' : voorSchool(e) ? 'voor-school' : !alle.length ? 'geen-leerdoel' : !hier.length ? 'ander-jaar'
+      : mist('les') ? 'les-ontbreekt' : mist('toets') ? 'toets-ontbreekt'
+      : mist('opdracht') ? 'opdracht-ontbreekt' : mist('oefening') ? 'oefening-ontbreekt' : 'aangeboden';
+    return { id: e.id, code: e.code, kort: e.kort, tekst: e.tekst, gaatOm: e.gaatOm || [], domein: e.domein, stand, doelen };
   });
   const telling = {};
   for (const e of eisen) telling[e.stand] = (telling[e.stand] || 0) + 1;
-  return { uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
+  return { vak: u.vak, vakken: VAKKEN, uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
     juridisch: juridischVan(u), koppeling: { stand: KOPPELING.stand, door: KOPPELING.door, op: KOPPELING.op },
     telling, eisen, vervallen, nietVastgesteld: NIET_VASTGESTELD };
 }

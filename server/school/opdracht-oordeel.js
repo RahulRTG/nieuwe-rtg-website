@@ -31,7 +31,7 @@ module.exports = (sctx, { opdrachtVan }) => {
     const l = (k.leerlingen || []).find(x => x.sleutel === w.leden[0]);
     if (!l || !l.gezinCode || !l.profielId) return false;
     const uit = kern.doelBehaald(rtfHandle(l.gezinCode, l.profielId), { doel: o.doel, fase: k.fase || null,
-      bewijs: { soort: 'opdracht', detail: 'Opdracht "' + o.titel + '"', door } }, { vanSchool: true });
+      bewijs: { soort: 'opdracht', detail: 'Opdracht "' + o.titel + '"', door, grondslag: o.grondslag || null } }, { vanSchool: true });
     if (uit && uit.ok) w.bewijs = true;
     return !!w.bewijs;
   }
@@ -74,7 +74,7 @@ module.exports = (sctx, { opdrachtVan }) => {
     k.cijfers = (k.cijfers || []).filter(c => c.inzendingId !== w.id);
     if (cijfer !== null) {
       for (const leerling of w.leden) k.cijfers.unshift({ id: rid(4), leerling, vak: o.vak, cijfer, weging: o.weging,
-        omschrijving: o.titel + ' (opdracht)', at: nu(), opdrachtId: o.id, inzendingId: w.id });
+        omschrijving: o.titel + ' (opdracht)', at: nu(), opdrachtId: o.id, inzendingId: w.id, grondslag: o.grondslag || null });
       k.cijfers = k.cijfers.slice(0, 2000);
     }
     const deel = vs ? vs.punten / vs.max : cijfer === null ? null : (cijfer - 1) / 9;

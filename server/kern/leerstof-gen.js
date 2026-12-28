@@ -18,7 +18,8 @@ const { GENT, MEERKEUZE_TAAL } = require('./leerstof-gen-taal');
 const { GENW, MEERKEUZE_WERELD } = require('./leerstof-gen-wereld');
 const { GENVO, MEERKEUZE_VO } = require('./leerstof-gen-vo');
 const { GENA, MEERKEUZE_AANPAK } = require('./leerstof-gen-aanpak');
-for (const reeks of [GEN2, GENT, GENW, GENVO, GENA]) {
+const { GENL, MEERKEUZE_LEZEN } = require('./leerstof-gen-lezen');
+for (const reeks of [GEN2, GENT, GENW, GENVO, GENA, GENL]) {
   for (const naam of Object.keys(reeks)) {
     if (GEN[naam]) throw new Error('leerstof-gen: de soort "' + naam + '" bestaat twee keer');
     GEN[naam] = reeks[naam];
@@ -43,7 +44,7 @@ for (const reeks of [GEN2, GENT, GENW, GENVO, GENA]) {
 function opgave(gen, nr) {
   const maak = GEN[gen.soort];
   if (!maak) throw new Error('onbekende opgave-soort: ' + gen.soort);
-  const o = maak(gen, nr); // nr: de hoeveelste van deze sessie; alleen ./leerstof-gen-aanpak.js kijkt ernaar
+  const o = maak(gen, nr); // nr: de hoeveelste van deze sessie; alleen soorten met `vormen` kijken ernaar (-aanpak en -lezen)
   if (MEERKEUZE.includes(gen.soort) && !(o && o.opties && o.opties.length > 1 && o.opties.includes(o.a)))
     throw new Error('opgave-soort ' + gen.soort + ' staat in MEERKEUZE maar gaf geen bruikbare opties terug: '
       + JSON.stringify(o && o.v));
@@ -63,6 +64,6 @@ function opgave(gen, nr) {
    de generatoren werkelijk doen, dus een soort die van vorm verandert zonder
    deze lijst bij te werken zakt. */
 const MEERKEUZE = MEERKEUZE_BASIS
-  .concat(MEERKEUZE2, MEERKEUZE_TAAL, MEERKEUZE_WERELD, MEERKEUZE_VO, MEERKEUZE_AANPAK).sort();
+  .concat(MEERKEUZE2, MEERKEUZE_TAAL, MEERKEUZE_WERELD, MEERKEUZE_VO, MEERKEUZE_AANPAK, MEERKEUZE_LEZEN).sort();
 
 module.exports = { opgave, SOORTEN: Object.keys(GEN), MEERKEUZE };

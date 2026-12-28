@@ -9,11 +9,8 @@
    WAT DIT NIET MEET. Hoe iemand het op papier heeft opgeschreven, ziet een
    computer niet. Een goed antwoord op "schriftelijk" kan ook uit het hoofd of
    uit een rekenmachine komen; dat oordeel is aan de leraar. */
-const { r, kies, schud } = require('./leerstof-gen/toeval');
+const { r, kies, schud, beurt } = require('./leerstof-gen/toeval');
 const tussen = (laag, hoog) => laag + r(hoog - laag + 1);
-/* Het volgnummer in de sessie (nr) loopt de vormen langs, zodat een sessie of
-   toets ze allemaal bevat. Zonder nummer is het een gewone trekking. */
-const beurt = (lijst, nr) => (Number.isInteger(nr) ? lijst[nr % lijst.length] : kies(lijst));
 
 const TAAL = {
   // de foute keuzes zijn de uitkomsten van de drie andere woorden

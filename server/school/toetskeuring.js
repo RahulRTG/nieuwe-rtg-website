@@ -15,6 +15,7 @@
    de vijf gemaakte toetsen zegt de spiegel niets, want dan is het getal in
    feite de uitslag van die paar kinderen met een ander etiket erop. */
 const { DOELEN } = require('../kern/leerstof');
+const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const { opgave } = require('../kern/leerstof-gen');
 const { keur } = require('../kern/toetsbouw');
 const { spiegel } = require('../kern/toetsspiegel');
@@ -35,6 +36,8 @@ module.exports = (sctx) => {
     const doelen = ids.map(id => eigenVeld(DOELEN, id)).filter(Boolean);
     if (doelen.length !== ids.length)
       return res.status(400).json({ error: 'Een van deze leerdoelen staat niet in de leerlijn.' });
+
+    if (!doelen.every(oefenbaar)) return res.status(400).json({ error: GEEN_TOETS });
 
     // echte opgaven uit dezelfde generator als de toets straks gebruikt
     const proeven = {};

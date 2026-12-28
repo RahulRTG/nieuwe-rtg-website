@@ -13,6 +13,7 @@
    termijn. Zie server/lib/klok.js. */
 const { nu: klokNu } = require('../lib/klok');
 const { DOELEN } = require('../kern/leerstof');
+const { oefenbaar } = require('../kern/leerstof-fabric');
 const { opgave } = require('../kern/leerstof-gen');
 /* De Misconception Graph: een fout antwoord bij huiswerk wordt geduid en voor
    de KLAS geteld -- zonder wie. Zie ./denkfout.js voor die grens. */
@@ -115,7 +116,7 @@ module.exports = (sctx) => {
     if (!l) return res.status(403).json({ error: 'Je zit niet in deze klas.' });
     const h = (k.huiswerk || []).find(x => x.id === String(req.body.huiswerkId || ''));
     const d = h && h.doel ? eigenVeld(DOELEN, h.doel) : null;
-    if (!d) return res.status(404).json({ error: 'Dit huiswerk heeft geen oefenbaar leerdoel.' });
+    if (!oefenbaar(d)) return res.status(404).json({ error: 'Dit huiswerk heeft geen oefenbaar leerdoel.' });
     const vragen = [];
     /* Het feit (de bouwstenen van de opgave) reist mee de sessie in en blijft
        op de server: daarmee is een fout antwoord narekenbaar te duiden. */

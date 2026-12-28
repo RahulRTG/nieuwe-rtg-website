@@ -31,7 +31,7 @@ test('de uitgave is herleidbaar en compleet, en zegt niet meer dan de bron', () 
   assert.match(U.vastlegging, /^[0-9a-f]{40}$/); assert.match(U.gepubliceerd, DAGVORM);
   assert.equal(new Set(U.eisen.map(e => e.id)).size, 11);
   const j = juridischVan(U);
-  assert.deepEqual([j.status, j.sinds, j.verplichtVanaf], ['geldend', '2026-08', '2031-08']); assert.match(j.bron, /^https:\/\/www\.slo\.nl\//);
+  assert.deepEqual([j.status, j.sinds, j.verplichtVanaf], ['overgang', '2006', null]); assert.match(j.bron, /^https:\/\/www\.slo\.nl\//);
   assert.equal(KOPPELING.stand, 'voorstel', 'pas een vakspecialist maakt hier meer van');
   assert.deepEqual(U.eisen.filter(e => !(e.id in KOPPELING.doelen)), [], 'elke eis is bekeken, ook als er geen leerdoel voor is');
 });
@@ -177,5 +177,5 @@ test('van officiele eis tot leerbewijs, en daarna overstap en uitval', async () 
 
 test('een toets op een doel zonder officiele eis draagt geen verzonnen grondslag', () => {
   assert.equal(eisGrondslag(['rekenen.g8.kwadraten']), null);
-  assert.equal(UITGAVEN.at(-1).id, U.id);
+  assert.equal(UITGAVEN.filter(u => u.vak === U.vak).at(-1).id, U.id);
 });

@@ -4,7 +4,8 @@
    Er staat met opzet geen percentage: wat er mist, staat er bij naam. */
 window.SPart = window.SPart || {};
 (function () {
-  var STAND = { aangeboden: 'Les, oefening en toets aanwezig', 'les-ontbreekt': 'Er ontbreekt een les', 'toets-ontbreekt': 'Er ontbreekt een toets',
+  var STAND = { aangeboden: 'Alles wat erbij hoort is aanwezig', 'les-ontbreekt': 'Er ontbreekt een les', 'toets-ontbreekt': 'Er ontbreekt een toets',
+    'opdracht-ontbreekt': 'Er ontbreekt een opdracht die de leraar beoordeelt', 'voor-school': 'Dit vraagt iets van de school, niet van een les',
     'oefening-ontbreekt': 'Er ontbreekt een oefening', 'geen-leerdoel': 'RTG heeft hier nog geen leerdoel voor',
     'ander-jaar': 'Hoort bij een ander leerjaar', 'niet-bekeken': 'Nog niet met onze leerlijn vergeleken' };
 
@@ -15,28 +16,33 @@ window.SPart = window.SPart || {};
       Object.keys(STAND).filter(function (s) { return d.telling[s]; }).map(function (s) { return '<div>' + STAND[s] + ': <b>' + d.telling[s] + '</b></div>'; }).join('') +
       d.eisen.map(function (e) {
         var gat = e.doelen.filter(function (x) { return x.mist.length; });
-        return '<details class="h-mt50"><summary>' + esc(e.code) + ' · ' + esc(e.kort) + ' <span class="stil">' + STAND[e.stand] + '</span></summary>' +
-          '<p>' + esc(e.tekst) + '</p>' + gat.map(function (x) { return '<div class="stil">' + esc(x.naam) + ' mist: ' + x.mist.map(esc).join(', ') + '</div>'; }).join('') + '</details>';
+        return '<details class="h-mt50"><summary>' + esc(e.code) + ' · ' + esc(e.gaatOm.length ? e.tekst : e.kort) + ' <span class="stil">' + STAND[e.stand] + '</span></summary>' +
+          (e.gaatOm.length ? '<p class="stil">Hierbij gaat het om:</p><ul class="stil">' + e.gaatOm.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '<p>' + esc(e.tekst) + '</p>') + gat.map(function (x) { return '<div class="stil">' + esc(x.naam) + ' mist: ' + x.mist.map(esc).join(', ') + '</div>'; }).join('') + '</details>';
       }).join('') +
       (d.vervallen.length ? '<div class="kop h-mt50">Mag niet meer gebruikt worden (' + d.vervallen.length + ')</div>' + d.vervallen.map(function (v) {
         return '<div class="stil">' + esc(v.onderdeel) + ' in "' + esc(v.titel) + '", over ' + esc(v.doel) + '. ' + esc(v.waarom) + '</div>'; }).join('') : '') +
       '<p class="stil h-mt50">Dit zegt nog niets over: ' + d.nietVastgesteld.map(esc).join('; ') + '.</p>';
   };
 
+  var VAKNAAM = { taal: 'Nederlands', rekenen: 'Rekenen en wiskunde' };
   function knopBij(knopId, uitId, haal, esc, meld) {
     var knop = document.getElementById(knopId), vak = document.getElementById(uitId);
     if (!knop || !vak) return;
     vak.innerHTML = '';
-    knop.onclick = function () { haal().then(function (r) {
+    function toon(naam) { haal(naam).then(function (r) {
       if (r.body.error) return meld(r.body.error);
-      vak.innerHTML = window.SPart.officieelBeeld(r.body, esc);
-    }); };
+      vak.innerHTML = '<div class="rij h-mt50" role="group" aria-label="Vak">' + r.body.vakken.map(function (v) {
+        return '<button class="knop' + (v === r.body.vak ? ' p' : '') + '" type="button" aria-pressed="' + (v === r.body.vak) + '" data-lpvak="' + esc(v) + '">' + esc(VAKNAAM[v] || v) + '</button>';
+      }).join('') + '</div>' + window.SPart.officieelBeeld(r.body, esc);
+      Array.prototype.forEach.call(vak.querySelectorAll('[data-lpvak]'), function (b) { b.onclick = function () { toon(b.dataset.lpvak); }; });
+    }); }
+    knop.onclick = function () { toon('taal'); };
   }
   window.SPart.leerplanOfficieel = function () {
     var P = window.SPart;
-    knopBij('lpOfficieel', 'lpOfficieelUit', function () { return P.kl('/school/leerplan/officieel'); }, P.esc, P.meld);
+    knopBij('lpOfficieel', 'lpOfficieelUit', function (v) { return P.kl('/school/leerplan/officieel', { vak: v }); }, P.esc, P.meld);
   };
   window.SPart.leerplanSchool = function (api, sleutels, esc, meld) {
-    knopBij('lpSchool', 'lpSchoolUit', function () { return api('/school/leerplan/school', sleutels()); }, esc, meld);
+    knopBij('lpSchool', 'lpSchoolUit', function (v) { return api('/school/leerplan/school', Object.assign({ vak: v }, sleutels())); }, esc, meld);
   };
 })();

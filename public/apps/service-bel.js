@@ -1,19 +1,6 @@
-/* ============================================================================
-   BELLEN MET RTG -- de kant van het lid.
-
-   EEN EIGEN SCHERM EN GEEN LAATJE, en dat is geen smaak: een gesprek moet een
-   navigatie overleven. De hulp-la staat op elk scherm en verdwijnt zodra je
-   ergens heen gaat; een gesprek dat daarmee wegvalt, is erger dan geen belknop.
-
-   DE WEBRTC-DANS STAAT HIER NIET. Die staat in /shared/servicebel.js en wordt
-   door het kantoor net zo gebruikt; twee kopieen van dezelfde onderhandeling
-   lopen gegarandeerd uit elkaar. Dit bestand doet het transport (welke route
-   stuurt een signaal), het luisteren (de SSE van het lid) en het scherm.
-
-   ER WORDT NIETS BELOOFD WAT NIET GEMETEN IS. Geen wachttijd, geen "u bent
-   nummer drie". Wat er staat is wat er GEBEURT: het rinkelt, er is opgenomen,
-   of er is opgehangen. En neemt niemand op, dan zegt het scherm waar de melding
-   blijft staan -- niemand belt voor niets. */
+/* Bellen met RTG: ledenweergave en transport. WebRTC blijft bij shared/servicebel.js.
+   Een gesprek heeft een eigen scherm zodat navigatie binnen hulp het niet afbreekt.
+   Toon uitsluitend gemeten gespreksstatus, zonder wachttijdbeloften. */
 
 const $ = (s) => document.querySelector(s);
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -33,7 +20,7 @@ const api = (pad, body) => fetch('/api/service/' + pad, {
    terugkomt. */
 const ZAAK = new URLSearchParams(location.search).get('zaak') || '';
 const ONDERSTEUNING = new URLSearchParams(location.search).get('ondersteuning') === '1';
-let MOTOR = null, GESPREK = null, BRON = null, MEE = null;
+let MOTOR = null, GESPREK = null, BRON = null, MEE = null, START = false;
 
 function toon(html) { $('#main').innerHTML = html; }
 
@@ -57,13 +44,13 @@ function tekenGesprek(stand) {
   const video = !!(GESPREK && GESPREK.video);
   const ondersteuning = !!(GESPREK && GESPREK.ondersteuning);
   toon('<div class="kaart"><h2>Gesprek ' + esc(GESPREK ? GESPREK.id : '') + '</h2>'
-    + '<p class="stand" id="stand">' + esc(TEKST[stand] || stand) + '</p>'
+    + '<p class="stand" id="stand" role="status" aria-live="polite">' + esc(TEKST[stand] || stand) + '</p>'
     + '<div class="beeld' + (video || ondersteuning ? ' video' : '') + '">'
     + '<video id="vLokaal" muted autoplay playsinline' + (video || ondersteuning ? '' : ' hidden') + '></video>'
     + '<video id="vExtern" autoplay playsinline' + (video ? '' : ' hidden') + '></video></div>'
     + '<div id="meelees"></div>'
-    + '<div class="rij">' + (ondersteuning ? '<button class="knop doe" id="bDeel" disabled>Deel mijn scherm</button>' : '')
-    + '<button class="knop uit" id="bStop">Ophangen</button></div>'
+    + '<div class="rij">' + (ondersteuning ? '<button class="knop doe" id="bDeel" data-ds-actie="Mijn scherm delen" disabled>Deel mijn scherm</button>' : '')
+    + '<button class="knop uit" id="bStop" data-ds-actie="Gesprek beëindigen">Ophangen</button></div>'
     + (ondersteuning ? '<p class="stil">Pas nadat u op delen drukt en in uw browser een scherm kiest, kan de medewerker meekijken. RTG neemt het scherm niet op.</p>' : '')
     + '<p class="stil">Uw melding staat als zaak ' + esc(GESPREK ? GESPREK.zaak || '' : '')
     + ' genoteerd. Wordt er niet opgenomen, dan reageren wij daar.</p></div>');
@@ -122,9 +109,12 @@ async function ophangen() {
 }
 
 async function bel(video, ondersteuning) {
+  if (START) return; START = true;
+  document.querySelectorAll('#bAudio,#bVideo,#bSupport').forEach(b => { b.disabled = true; });
   let r;
   try { r = await api('bel', { id: ZAAK, video: !!video, ondersteuning: !!ondersteuning }); }
   catch (e) {
+    START = false;
     /* DE WEIGERING WIJST NAAR DE WEG DIE WEL OPENSTAAT. Zonder die tweede zin
        wordt "u mag niet bellen" gelezen als "u krijgt geen hulp", en dat is
        precies wat deze laag niet doet: een MENS is geen premium-dienst, alleen
@@ -153,16 +143,16 @@ function kies() {
     toon('<div class="kaart"><h2>Veilige meekijksessie</h2>'
       + '<p class="oms">U houdt de regie. Eerst verbindt u met een medewerker; daarna kiest u zelf welk scherm u deelt.</p>'
       + '<p class="oms">De sessie hoort bij zaak ' + esc(ZAAK) + '. Beeld gaat rechtstreeks naar de medewerker en wordt niet opgenomen.</p>'
-      + '<div class="rij"><button class="knop doe" id="bSupport">Start sessie</button>'
+      + '<div class="rij"><button class="knop doe" id="bSupport" data-ds-actie="Meekijksessie starten">Start sessie</button>'
       + '<a class="terug" href="/apps/app.html">Terug</a></div></div>');
     $('#bSupport').onclick = () => bel(false, true);
     return;
   }
-  toon('<div class="kaart"><h2>Bellen met RTG</h2>'
+  toon('<div class="kaart"><h2>Een gesprek beginnen</h2>'
     + '<p class="oms">U belt binnen de app. Er is geen telefoonnummer nodig, en uw nummer blijft waar het hoort.</p>'
     + '<p class="oms">Wij openen een zaak voor dit gesprek, zodat alles wat u vertelt bewaard blijft -- ook als er niet wordt opgenomen.</p>'
-    + '<div class="rij"><button class="knop doe" id="bAudio">Bellen</button>'
-    + '<button class="knop" id="bVideo">Videobellen</button>'
+    + '<div class="rij"><button class="knop doe" id="bAudio" data-ds-actie="Bellen met RTG">Bellen</button>'
+    + '<button class="knop" id="bVideo" data-ds-actie="Videobellen met RTG">Videobellen</button>'
     + '<a class="terug" href="/apps/app.html">Terug</a></div></div>');
   $('#bAudio').onclick = () => bel(false, false);
   $('#bVideo').onclick = () => bel(true, false);

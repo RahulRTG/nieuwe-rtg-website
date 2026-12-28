@@ -628,3 +628,35 @@ blijven open.
 Mobiel en desktop zijn visueel bekeken. De ontwerpsysteemcontrole slaagt met
 112 gemigreerde schermen.
 De repositorycontrole slaagt.
+
+### Bellen met RTG: gesprek en Edge in hetzelfde ontwerpsysteem
+
+Het ledenbelscherm laadt alleen de centrale DS-root. De startkeuze, weigering,
+gespreksstatus, videovlakken en meeleesbaan gebruiken dezelfde drie modi. Edge
+biedt bellen, videobellen, een meekijksessie starten, scherm delen en ophangen
+via de bestaande schermeigenaar. Schermdelen blijft uitgeschakeld totdat een
+medewerker verbonden is. Een lopend startverzoek blokkeert de andere startknoppen.
+
+De browserproeven gebruiken echte RTG-routes en WebRTC met gesimuleerde camera,
+microfoon en schermkiezer. Ze controleren pasrechten, de weg naar menselijke
+hulp, starten en ophangen via Edge, een vertraagd startantwoord, de meeleesbaan,
+beeld met behoud van geluid en het behouden van lopende gesprekken bij nieuwe
+oproepen. Het is geen bewijs voor fysieke apparaten of productieverbindingen.
+De bestaande domeinproeven blijven eigenaar van de autorisatie en zaakstatus.
+
+Vijftien gerichte tests slagen zonder overslagen. De weergaveproeven controleren
+drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve DS-laadketen.
+Mobiel en desktop zijn visueel beoordeeld.
+De volledige schermmigratie, verlopen APPWERKT-bewijzen en productiekwalificatie
+blijven open.
+
+#### Stand van de volledige migratie (28 december 2026)
+
+De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
+113 productpagina's voldoen aan de volledige migratiecontrole; 217 nog niet.
+Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
+het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
+scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
+laadketen en geen onbewezen stijlbronnen. Deze telling is geen bewijs dat alle
+gebruiksstromen of alle voorbeeldontwerpen al volledig zijn uitgewerkt.
+De repositorycontrole slaagt.

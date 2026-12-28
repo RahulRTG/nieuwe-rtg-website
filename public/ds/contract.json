@@ -349,6 +349,7 @@
     "public/apps/nieuws.html": "test/nieuws-ds.e2e.js",
     "public/apps/voeding.html": "test/voeding-scherm.e2e.js",
     "public/apps/medicijnen.html": "test/medicijnen-scherm.e2e.js",
-    "public/apps/gereedschap.html": "test/gereedschap.e2e.js"
+    "public/apps/gereedschap.html": "test/gereedschap.e2e.js",
+    "public/apps/service-bel.html": "test/servicebel.e2e.js"
   }
 }

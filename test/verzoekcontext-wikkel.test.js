@@ -27,6 +27,12 @@
    wortel van de collectie: van vijf zaken bleven er drie over, en het antwoord
    was 200.
 
+   Toets 10 gaat over een object uit de ENE collectie dat in een ANDERE wordt gezet.
+   Zolang het in zijn eigen collectie nog niet gewijzigd is, bestaat er geen
+   werkkopie van. Uitgepakt kwam daar het gedeelde object te hangen: de volgende
+   schrijfactie trof iedereen, zonder commit. Daar blijft de wikkel dus staan (zie
+   ook 3b). Duurzaam wordt hij niet: de commit bewaart en publiceert JSON.
+
    Draai los: node --test test/verzoekcontext-wikkel.test.js */
 'use strict';
 const test = require('node:test');
@@ -64,7 +70,7 @@ test('2. ook via defineProperty en via de wortel wordt er uitgepakt', async () =
   const bron = bronMaken();
   const { ctx } = await inVerzoek(bron, (d) => {
     Object.defineProperty(d.boeken[0], 'viaDefine', { value: d.boeken[1], writable: true, enumerable: true, configurable: true });
-    d.kopie = d.leden;                      // een wikkel op de WORTEL zetten
+    d.kopie = d.boeken;                     // een wikkel op de WORTEL zetten
     ctxmod.noteerSave();
   });
   assert.ok(!util.types.isProxy(ctx.vakken.get('boeken').waarde[0].viaDefine), 'defineProperty pakte niet uit');
@@ -102,7 +108,7 @@ test('3b. een dataveld dat via defineProperty op de WORTEL komt, landt in de wer
   assert.deepEqual([Object.hasOwn(bron, 'nieuw'), Object.hasOwn(bron, 'laat'), typeof Object.getOwnPropertyDescriptor(bron, 'acc').get], [false, false, 'function'],
     'het dataveld viel door naar de gedeelde bron');
   assert.deepEqual(Object.getOwnPropertyDescriptor(bron, MERK), { value: 7, writable: false, enumerable: false, configurable: true }, 'een symboolsleutel gaat als voorheen met zijn descriptor naar de bron');
-  assert.deepEqual([[...ctx.vakken.keys()], ctx.vakken.get('nieuw').waarde === waarde, util.types.isProxy(ctx.vakken.get('gewikkeld').waarde)], [['nieuw', 'gewikkeld'], true, false]);
+  assert.deepEqual([[...ctx.vakken.keys()], ctx.vakken.get('nieuw').waarde === waarde, util.types.isProxy(ctx.vakken.get('gewikkeld').waarde)], [['nieuw', 'gewikkeld'], true, true]);
   assert.deepEqual(ctxmod.onbevestigdeWijzigingen(ctx).map(w => [w.sleutel, w.basisBestaat, w.waardeJson]), [['gewikkeld', false, JSON.stringify(bron.boeken)], ['nieuw', false, '[1,2]']]);
 });
 
@@ -267,6 +273,30 @@ test('9e. een object dat uit de gedeelde lijst is gehaald, krijgt geen schrijfac
   ctxmod.sluit(ctx);
   assert.equal(laat(), 'Zaak 5');
   assert.deepEqual(bron.zaken.map(z => z.naam), ['Zaak 1', 'Zaak 2', 'Zaak 3', 'Zaak 4']);
+});
+
+test('10. een object uit een andere collectie blijft een wikkel: een latere wijziging raakt de gedeelde data niet en gaat nergens verloren', async () => {
+  const bron = { actief: [{ id: 1, naam: 'Een' }, { id: 2, naam: 'Twee' }], archief: [], leden: [{ id: 9 }] };
+  const voor = JSON.stringify(bron);
+  const { ctx } = await inVerzoek(bron, d => {
+    const rij = d.actief[0];
+    d.archief.push(rij);
+    d.archief[0].klaar = 'via het archief';
+    rij.naam = 'via de lijst';
+    d.actief.splice(0, 1);
+    d.kopie = d.leden;
+    d.kopie[0].naam = 'via de wortel';
+    Object.defineProperty(d.archief[0], 'lid', { value: d.leden[0], writable: true, enumerable: true, configurable: true });
+    d.archief[0].lid.pas = 'rtg';
+    ctxmod.noteerSave();
+  });
+  assert.equal(JSON.stringify(bron), voor, 'er kwam iets in de gedeelde data zonder commit');
+  const lid = { id: 9, naam: 'via de wortel', pas: 'rtg' };
+  assert.deepEqual(Object.fromEntries(ctxmod.wijzigingen(ctx).map(w => [w.sleutel, JSON.parse(w.waardeJson)])), {
+    actief: [{ id: 2, naam: 'Twee' }],
+    archief: [{ id: 1, naam: 'via de lijst', klaar: 'via het archief', lid }],
+    kopie: [lid], leden: [lid]
+  });
 });
 
 test('collectiesleutels blijven vers, geordend en uitsluitend eigen enumerable strings', () => {

@@ -32,10 +32,12 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
 
   function losWaarde(v) {
     if (!v || typeof v !== 'object') return v;
-    /* Een gewone waarde kent dit symbool niet en geeft undefined; een wikkel
-       geeft altijd een object terug, dus die twee zijn niet te verwarren. */
-    const echt = v[ACTUEEL];
-    return echt === undefined ? v : echt;
+    /* Een gewone waarde kent dit symbool niet, een wikkel geeft zijn werkkopie. Is er
+       nog geen (het object komt uit een andere collectie), dan blijft de wikkel staan:
+       uitgepakt zou hier het GEDEELDE object komen te hangen, en de volgende
+       schrijfactie trof dan iedereen, zonder commit. */
+    const kopie = v[ACTUEEL];
+    return kopie === undefined ? v : kopie;
   }
 
   /* EEN VERWIJZING HOORT BIJ DE VERSIE WAARUIT ZIJ GELEZEN IS.
@@ -104,7 +106,7 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
     const handler = { __proto__: null, // erft geen val van Object.prototype
       get(t, p, r) {
         const echt = levend(), kopie = echt && echt.heen.get(t);
-        if (p === ACTUEEL) return kopie || t;
+        if (p === ACTUEEL) return kopie;
         const v = Reflect.get(kopie || t, p, r);
         if (!v || typeof v !== 'object') return v;
         /* Zolang het doelwit zelf niet gekopieerd is, komt `v` rechtstreeks uit de

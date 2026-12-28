@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T11:59:21.101Z",
-    "commit": "23a24e389",
+    "op": "2026-12-28T12:51:48.446Z",
+    "commit": "b34a2ae65",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -20,6 +20,8 @@
         ".ontwerp/foundationos/Main.dc.html",
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
+        ".release/pr-voorbereiding/bron-rapport.json",
+        ".release/pr-voorbereiding/rapport.json",
         ".release/unit-test-fouten.json",
         "9PLUS-BASELINE.json",
         "A11Y-INGELOGD.json",
@@ -13665,6 +13667,12 @@
           "pad": ".release"
         },
         {
+          "pad": ".release/pr-voorbereiding"
+        },
+        {
+          "pad": ".release/pr-voorbereiding/24af1656-61ff-45fb-8d81-e50d30199d58"
+        },
+        {
           "pad": "artifacts"
         },
         {
@@ -15343,17 +15351,17 @@
       },
       {
         "naam": "verval",
-        "plekken": 1445,
-        "domeinen": 373,
+        "plekken": 1447,
+        "domeinen": 374,
         "alsVeld": 242,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
+          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md",
-          "AFBOUWPROGRAMMA.md"
+          "ACADEMY.md"
         ]
       },
       {
@@ -15388,17 +15396,17 @@
       },
       {
         "naam": "signaal",
-        "plekken": 680,
-        "domeinen": 261,
+        "plekken": 682,
+        "domeinen": 262,
         "alsVeld": 54,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".github",
+          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACTIVERING.json",
-          "AFBOUWPROGRAMMA.md"
+          "ACTIVERING.json"
         ]
       },
       {

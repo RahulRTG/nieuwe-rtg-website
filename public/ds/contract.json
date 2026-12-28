@@ -158,7 +158,8 @@
     "foundation-loopbaan",
     "foundation-wensen",
     "foundation-contacten",
-    "foundation-lezen"
+    "foundation-lezen",
+    "foundation-spelen"
   ],
   "themabaar": [
     "--ds-grond",
@@ -416,6 +417,9 @@
     "public/apps/foundation/contact.html": "test/foundation-contacten-ds.e2e.js",
     "public/apps/foundation/bieb.html": "test/foundation-lezen-ds.e2e.js",
     "public/apps/foundation/geloofbieb.html": "test/foundation-lezen-ds.e2e.js",
-    "public/apps/foundation/magazine.html": "test/foundation-lezen-ds.e2e.js"
+    "public/apps/foundation/magazine.html": "test/foundation-lezen-ds.e2e.js",
+    "public/apps/foundation/memorie.html": "test/foundation-spelen-ds.e2e.js",
+    "public/apps/foundation/tellen.html": "test/foundation-spelen-ds.e2e.js",
+    "public/apps/foundation/kleuren.html": "test/foundation-spelen-ds.e2e.js"
   }
 }

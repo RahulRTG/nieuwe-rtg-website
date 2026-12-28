@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,76 +9,31 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:40rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .blok{padding:1.1rem 1.2rem;margin-bottom:1.1rem;}
-  .veld-groot{display:flex;flex-wrap:wrap;gap:.9rem;justify-content:center;min-height:9rem;align-items:center;}
-  .ding{background:transparent;border:0;padding:.25rem;position:relative;color:var(--rtg-leesgoud,var(--goud));cursor:pointer;line-height:0;}
-  .ding svg{width:3.2rem;height:3.2rem;display:block;}
-  .ding.geteld{color:var(--accent-tekst);}
-  .ding .nr{position:absolute;right:0;bottom:0;background:var(--paneel2);border:1px solid var(--goud);color:var(--accent-tekst);
-    border-radius:0;font-size:.8rem;line-height:1.3rem;width:1.4rem;height:1.4rem;text-align:center;font-weight:700;}
-  .vraag{text-align:center;font-size:1.15rem;margin:1rem 0 .8rem;}
-  .keuzes{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;}
-  .getal{background:var(--paneel2);border:2px solid var(--lijn);color:var(--txt);border-radius:0;
-    width:4.5rem;height:4.5rem;font-size:2rem;font-weight:700;cursor:pointer;font-family:var(--serif);}
-  .getal:hover{border-color:var(--goud);}
-  .getal.goed{border-color:var(--groen);color:var(--groen);}
-  .getal.mis{border-color:var(--rood);color:var(--rood-tekst);}
-  .melding{text-align:center;min-height:1.6rem;margin-top:.9rem;font-size:1rem;color:var(--accent-tekst);}
-  .onderrij{display:flex;gap:.6rem;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:.9rem;}
-  .stand{color:var(--zacht);font-size:.85rem;text-align:center;margin-top:.6rem;}
-  .ouder{font-size:.84rem;color:var(--zacht);line-height:1.55;}
-  .toon{display:flex;gap:.5rem;justify-content:center;margin-bottom:.9rem;flex-wrap:wrap;}
-  .toon button{background:var(--paneel2);border:1px solid var(--lijn);color:var(--zacht);border-radius:0;
-    padding:.4rem .9rem;font-size:.85rem;cursor:pointer;}
-  .toon button.aan{border-color:var(--goud);color:var(--accent-tekst);}
-  .ding.gepakt{color:var(--accent-tekst);}
-  .ding.gepakt svg{filter:drop-shadow(0 0 6px rgba(201,162,75,.55));}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1papx63:not(#_#_#_){font-family:var(--serif);font-weight:500;font-size:1.05rem;margin-bottom:0.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
-  <h1>Tellen tot tien</h1>
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-spelen ds-foundation-tellen" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main id="main" class="wrap ds-foundation-inhoud">
+  <h1 class="ds-titel ds-titel--scherm">Tellen tot tien</h1>
   <div class="intro">Twee spelletjes in een: bij Tellen tik je de dingen aan en kies je het goede getal; bij Pakken krijg je een getal en pak je er precies zoveel. Samen zijn dat de twee kanten van tellen.</div>
 
   <div class="kaart blok">
     <div class="toon" id="spelvorm" role="group" aria-label="Welk spel">
-      <button type="button" data-m="tel" class="aan">Tellen</button>
-      <button type="button" data-m="pak">Pakken</button>
+      <button type="button" data-m="tel" class="aan" aria-pressed="true">Tellen</button>
+      <button type="button" data-m="pak" aria-pressed="false">Pakken</button>
     </div>
     <div class="veld-groot" id="veld" aria-live="polite"></div>
     <div class="vraag" id="vraag">Hoeveel zie je er?</div>
     <div class="keuzes" id="keuzes"></div>
-    <div class="melding" id="melding"></div>
+    <div class="melding" id="melding" role="status"></div>
     <div class="onderrij">
-      <button class="knop grijs" id="opnieuw" type="button">Nog een keer</button>
+      <button class="knop grijs" id="opnieuw" data-ds-actie="Nieuwe telronde starten" type="button">Nog een keer</button>
       <button class="knop" id="pakKlaar" type="button" hidden>Klaar met pakken</button>
       <button class="knop" id="volgend" type="button" hidden>Verder</button>
     </div>
@@ -86,10 +41,10 @@
   </div>
 
   <div class="kaart blok">
-    <h2 class="s-1papx63">Voor de grote mee-teller</h2>
+    <h2>Voor de grote mee-teller</h2>
     <p class="ouder">Tel samen hardop en wijs elk ding aan; dat is precies wat een kleuter nodig heeft om getallen aan hoeveelheden te koppelen. Het Pakken-spel oefent de andere kant op: van het getal naar de hoeveelheid ("pak er drie"), en terugleggen is gewoon nog eens tikken -- niets is fout. Er zit geen tijd op, geen geluid en geen beloningssysteem in.</p>
   </div>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <script>
@@ -110,7 +65,7 @@ const NAAM = { appel: 'appels', ster: 'sterren', hart: 'hartjes', bal: 'ballen',
 const SOORTEN = Object.keys(FIG);
 const WOORD = ['nul', 'een', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht', 'negen', 'tien'];
 
-let spelvorm = 'tel', ronde = null, goed = 0, gedaan = 0;
+let spelvorm = 'tel', ronde = null;
 const dobbel = n => Math.floor(Math.random() * n);
 
 function nieuweRonde() {
@@ -141,7 +96,7 @@ function tekenVeld() {
   for (let i = 0; i < ronde.totaal; i++) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'ding';
+    b.className = 'ding'; b.setAttribute('aria-pressed','false');
     b.setAttribute('aria-label', NAAM[ronde.soort].replace(/s$/, '') + ' ' + (i + 1));
     b.innerHTML = '<svg viewBox="0 0 48 48" aria-hidden="true">' + FIG[ronde.soort] + '</svg>';
     b.addEventListener('click', () => (spelvorm === 'pak' ? pak(b) : tel(b)));
@@ -152,7 +107,7 @@ function tekenVeld() {
 // tel-spel: elk ding krijgt bij het aantikken zijn eigen cijfer
 function tel(b) {
   if (b.classList.contains('geteld')) return;
-  b.classList.add('geteld');
+  b.classList.add('geteld'); b.setAttribute('aria-pressed','true');
   ronde.geteld++;
   const nr = document.createElement('span');
   nr.className = 'nr';
@@ -163,7 +118,7 @@ function tel(b) {
 // pak-spel: aantikken pakt, nog eens tikken legt terug -- niets is fout
 function pak(b) {
   if (ronde.klaar) return;
-  b.classList.toggle('gepakt');
+  b.classList.toggle('gepakt'); b.setAttribute('aria-pressed',String(b.classList.contains('gepakt')));
   const n = $('#veld').querySelectorAll('.gepakt').length;
   $('#melding').textContent = n === 0 ? '' : 'Je hebt er nu ' + WOORD[n] + '.';
 }
@@ -198,7 +153,6 @@ function kies(n, knop) {
   }
   ronde.klaar = true;
   knop.classList.add('goed');
-  goed++; gedaan++;
   $('#melding').textContent = 'Ja, ' + WOORD[n] + '. Goed geteld.';
   $('#volgend').hidden = false;
   tekenStand();
@@ -211,8 +165,7 @@ $('#pakKlaar').addEventListener('click', () => {
   const n = $('#veld').querySelectorAll('.gepakt').length;
   if (n === ronde.aantal) {
     ronde.klaar = true;
-    goed++; gedaan++;
-    $('#melding').textContent = 'Ja! Precies ' + WOORD[n] + '. Knap gepakt.';
+      $('#melding').textContent = 'Ja! Precies ' + WOORD[n] + '. Knap gepakt.';
     $('#pakKlaar').hidden = true;
     $('#volgend').hidden = false;
     tekenStand();
@@ -226,12 +179,12 @@ $('#pakKlaar').addEventListener('click', () => {
 
 $('#spelvorm').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
   spelvorm = b.dataset.m;
-  $('#spelvorm').querySelectorAll('button').forEach(x => x.classList.toggle('aan', x === b));
+  $('#spelvorm').querySelectorAll('button').forEach(x => {x.classList.toggle('aan',x===b);x.setAttribute('aria-pressed',String(x===b));});
   nieuweRonde();
 }));
 
 function tekenStand() {
-  $('#stand').textContent = gedaan ? 'Je hebt er vandaag ' + goed + ' goed geteld.' : '';
+  $('#stand').textContent = ronde?.klaar ? 'Deze ronde is klaar.' : '';
 }
 
 $('#opnieuw').addEventListener('click', nieuweRonde);

@@ -1318,3 +1318,40 @@ lokale validatie, geen onafhankelijke productiebeoordeling of uitrol.
 
 Build en de volledige repositorycontrole zijn geslaagd. De 912 verlopen
 APPWERKT-bewijzen blijven als open releasevoorwaarde zichtbaar.
+
+## Memorie, Tellen en Kleuren & vormen — 28 december 2026
+
+Deze drie oefenschermen gebruiken de centrale DS-root en `foundation-spelen`.
+De speelvlakken, rustige knoppen, haarlijnen en selectietoestanden delen één
+component. Edge start een nieuw memoriespel, een telronde of een kleurenronde
+via de bestaande bediening. De gezins- en leerlingtoegang blijven ongewijzigd.
+
+De zes bestaande oefenkleuren zijn van losse SVG-kleurwaarden naar centrale
+semantische tokens verhuisd. Hun waarden blijven gelijk in iedere weergave:
+een opdracht over rood verandert niet met de kleurmodus. De kleur en vorm
+staan ook als tekst bij iedere keuze. Modusknoppen en getelde/gepakte objecten
+hebben een toegankelijke ingedrukte toestand. Memorie behoudt de focus bij het
+opnieuw tekenen van een kaart en maakt gesloten kaarten onderscheidbaar.
+
+Een oude terugdraaitimer wordt bij het starten van een nieuw memoriespel
+geannuleerd. Een verkeerd paar uit de vorige ronde kan daardoor geen beurt,
+open kaart of bediening van de nieuwe ronde veranderen. De voormalige
+sessietellers zijn verwijderd: Memorie toont alleen gevonden paren binnen
+het huidige spel, de andere oefeningen alleen of de huidige ronde klaar is.
+Er ontstaat geen stand over meerdere spelletjes of spelers heen.
+
+Drie uitgebreide browserketens slagen zonder skips, op een echte lokale server:
+alle geheugenparen vinden, samen spelen, focusbehoud, herstart tijdens een
+wachtende timer; tellen, fout antwoord, herkansen, pakken en terugleggen; alle
+vier kleur/vormmodi, kleurvastheid en het verdwijnen van voortgang bij een
+nieuwe ronde of heropenen. Er zijn geen nieuwe zakelijke mutaties of
+prestatieopslag toegevoegd. De timerproef gebruikt een browserklok en een
+voorspelbare shuffle; antwoorden worden via zichtbare bediening gecontroleerd.
+
+Alle drie schermen zijn gemeten op 390, 820 en 1440 pixels, in licht, donker en
+bordeaux, met RTL en 200% tekstgrootte. Representatieve mobiele en desktopbeelden
+zijn visueel beoordeeld. Bewijs: `.review/foundation-spelen-*`. De ontwerpratel
+is drie schermen aangescherpt: 165 van 332 HTML-schermen gemigreerd, 167
+resterend. Lokale validatie is geen onafhankelijke productiekwalificatie.
+
+Build en volledige repositorycontrole geslaagd. De 912 verlopen APPWERKT-bewijzen blijven een open releasevoorwaarde.

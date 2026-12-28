@@ -10,6 +10,14 @@
 
 @layer rtg.tokens {
   :root {
+    /* Bestaande leerkleuren uit kleuren.html: vaste oefeninhoud, geen merkaccenten.
+       Blijven gelijk in elke modus zodat 'rood' niet met de weergave verandert. */
+    --ds-leerkleur-rood: #C0473E;
+    --ds-leerkleur-geel: #D7B44A;
+    --ds-leerkleur-groen: #5FA56A;
+    --ds-leerkleur-blauw: #4E7FB4;
+    --ds-leerkleur-paars: #8A6BA8;
+    --ds-leerkleur-wit: #EFEAE0;
     /* Merkkleuren, exact uit het logo (AGENTS.md). */
     --ds-p-wit: #FFFFFF;
     --ds-p-zwart: #0C0C0B;

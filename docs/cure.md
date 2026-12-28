@@ -413,3 +413,27 @@ Hetzelfde Git-padinstrument draait ook vanuit de gewone testsuite
 (`test/herhaalvergelijking.test.js`). Daarmee worden de acht gekwalificeerde
 gevallen blijvend bewaakt. Nieuwe varianten moeten afzonderlijk onderzocht en
 beproefd worden; gelijkende syntax wordt niet vanzelf onder deze dekking gebracht.
+
+### Onafhankelijke kwalificatie en integratie blijven een externe grens
+
+De GitHub-inspectie tijdens deze bouwronde vond vier vereiste statuscontroles en
+`enforce_admins: true`, maar nul verplichte PR-goedkeuringen. De gevonden
+repository-ruleset `RTG` was uitgeschakeld. Dat is geen bewijs van onafhankelijk
+afgedwongen CURE-goedkeuring. De bestaande beleidslezer is beschikbaar, maar
+zijn aanwezigheid in de bron bewijst niet dat een onafhankelijke organisatiepoort
+actief is. Deze instellingen zijn niet door CURE gewijzigd of gepromoveerd.
+
+De onafhankelijke beheerder kiest en beheert de beoordelingsgevallen en pint de
+instrumentcommit buiten de kandidaat. Het bestaande vergelijkingscommando kan
+dat instrument op basis en kandidaten draaien; de kandidaat mag die pin niet
+zelf als onafhankelijke goedkeuring opvoeren. Een examen omvat naast bekende
+reparaties ook geldige code, oppervlakkige schijnreparaties, afwijkende contracten,
+misleidende meetuitvoer, ontbrekend bewijs en gevallen waarin niet wijzigen de
+juiste uitkomst is. De bouwer levert geen verborgen examenantwoorden aan.
+
+De eigen positieve, negatieve en mutatieproeven kwalificeren het instrument;
+zij vervangen dit onafhankelijke examen niet. Tot de eerste volledige cyclus
+onafhankelijk is aanvaard, blijft ecosysteembrede uitrol geblokkeerd volgens de
+opdracht van de eigenaar. Algemene AST-generalisatie, causale portfolioplanning,
+brede semantische consolidatie en langdurige effectiviteitsmetingen blijven
+open; de bestaande proefuitkomsten worden niet als hun voltooiing gepresenteerd.

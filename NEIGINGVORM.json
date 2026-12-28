@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T04:43:32.804Z",
-    "commit": "215f20786",
+    "op": "2026-12-28T05:19:24.197Z",
+    "commit": "8ed890094",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -4206,6 +4206,7 @@
         "server/kern/ai/chatpakket.js",
         "server/kern/ai/contextpakket.js",
         "server/kern/ai/demoantwoorden.js",
+        "server/kern/ai/draad.js",
         "server/kern/ai/karakter.js",
         "server/kern/ai/prompt.js",
         "server/kern/ai/regels-eerst.js",
@@ -5176,7 +5177,9 @@
         "server/kern/fluister/bevestig.js",
         "server/kern/fluister/boeken.js",
         "server/kern/fluister/datumtaal.js",
+        "server/kern/fluister/focus.js",
         "server/kern/fluister/gegevens.js",
+        "server/kern/fluister/gesprek-bewaren.js",
         "server/kern/fluister/gesprek-handmatig.js",
         "server/kern/fluister/gesprek-model.js",
         "server/kern/fluister/gesprek.js",
@@ -13695,6 +13698,9 @@
           "pad": ".release/pr-voorbereiding/7bcaaefa-90f4-45d5-8ea8-98b537393de2"
         },
         {
+          "pad": ".release/pr-voorbereiding/d4507493-f363-479c-a9a2-0ee5c0aee6b2"
+        },
+        {
           "pad": ".release/pr-voorbereiding/f44657b2-6189-4369-a1dc-ffbb147d38a7"
         },
         {
@@ -15382,7 +15388,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2732,
+        "plekken": 2733,
         "domeinen": 448,
         "alsVeld": 331,
         "vrij": false,
@@ -15427,7 +15433,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1697,
+        "plekken": 1699,
         "domeinen": 395,
         "alsVeld": 304,
         "vrij": false,
@@ -15442,7 +15448,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1445,
+        "plekken": 1446,
         "domeinen": 374,
         "alsVeld": 242,
         "vrij": false,
@@ -15472,9 +15478,9 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 863,
+        "plekken": 868,
         "domeinen": 299,
-        "alsVeld": 44,
+        "alsVeld": 45,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",

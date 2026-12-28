@@ -48,14 +48,14 @@ for (const [id, doelen] of Object.entries(KOPPELING.doelen)) {
 }
 
 const uitgaveVoor = (trap, vak) => UITGAVEN.filter(u => u.trap === trap && u.vak === vak).at(-1) || null;
-const doelenVan = (eis) => KOPPELING.doelen[eis.id] || null; // null: nog niemand keek ernaar
+const rtgDoelen = (eis) => KOPPELING.doelen[eis.id] || null; // null: nog niemand keek ernaar
 
 /* Waartegen is dit getoetst? Bevroren op het moment zelf: welke uitgave, welke
    eisen, en hoe zeker de koppeling toen was. Null als er geen officiele eis bij
    deze leerdoelen bekend is. */
-function grondslag(doelIds) {
+function eisGrondslag(doelIds) {
   for (const u of UITGAVEN.slice().reverse()) {
-    const eisen = u.eisen.filter(e => (doelenVan(e) || []).some(d => doelIds.includes(d))).map(e => e.code);
+    const eisen = u.eisen.filter(e => (rtgDoelen(e) || []).some(d => doelIds.includes(d))).map(e => e.code);
     if (eisen.length) return { uitgave: u.id, eisen, koppeling: KOPPELING.stand };
   }
   return null;
@@ -70,4 +70,4 @@ function verschil(oud, nieuw) {
     gewijzigd: nieuw.eisen.filter(e => was.has(e.id) && was.get(e.id).tekst !== e.tekst) };
 }
 
-module.exports = { UITGAVEN, KOPPELING, JURIDISCH, uitgaveVoor, doelenVan, grondslag, verschil };
+module.exports = { UITGAVEN, KOPPELING, JURIDISCH, uitgaveVoor, rtgDoelen, eisGrondslag, verschil };

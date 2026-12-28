@@ -8,7 +8,7 @@
    Dit leest lesprogramma's en geen leerlingen. */
 const { DOELEN } = require('./leerstof-bibliotheek');
 const { jaarlijst, activiteiten } = require('./leerplan');
-const { KOPPELING, JURIDISCH, uitgaveVoor, doelenVan, verschil } = require('./leerstof-officieel');
+const { KOPPELING, JURIDISCH, uitgaveVoor, rtgDoelen, verschil } = require('./leerstof-officieel');
 
 /* Wat alleen een mens kan vaststellen. Het staat in elk antwoord, zodat een
    lijst zonder gaten niet als een goedkeuring leest. */
@@ -21,7 +21,7 @@ const NIET_VASTGESTELD = ['of de koppeling tussen eis en leerdoel klopt (nog doo
 function officieel(klassen, dag, uitgave) {
   const u = uitgave || uitgaveVoor('po', 'rekenen');
   const jaren = new Set(klassen.flatMap(k => jaarlijst(k.fase) || []));
-  if (!u || !u.eisen.some(e => (doelenVan(e) || []).some(d => jaren.has(d))))
+  if (!u || !u.eisen.some(e => (rtgDoelen(e) || []).some(d => jaren.has(d))))
     return { error: 'Voor deze klas staan er nog geen officiële eisen in RTG. Nu alleen rekenen en wiskunde in het basisonderwijs.' };
 
   const per = {}, vervallen = [];
@@ -31,7 +31,7 @@ function officieel(klassen, dag, uitgave) {
     if (a.zichtbaar) for (const d of a.doelen) bij(d)[a.soort === 'les' ? a.herkomst : a.soort]++;
   }
   const eisen = u.eisen.map(e => {
-    const alle = doelenVan(e), hier = (alle || []).filter(d => jaren.has(d));
+    const alle = rtgDoelen(e), hier = (alle || []).filter(d => jaren.has(d));
     const doelen = hier.map(id => {
       const t = bij(id), mist = [];
       if (!(t.rtg + t.docent + t.extern)) mist.push('les');
@@ -56,7 +56,7 @@ function officieel(klassen, dag, uitgave) {
 function uitgaveRaakt(klassen, oud, nieuw, dag) {
   const v = verschil(oud, nieuw), stukken = [];
   for (const e of v.gewijzigd.concat(v.vervallen)) {
-    const doelen = doelenVan(e) || [];
+    const doelen = rtgDoelen(e) || [];
     for (const k of klassen) for (const a of activiteiten(k, dag))
       if (a.doelen.some(d => doelen.includes(d))) stukken.push({ eis: e.code, soort: a.soort, id: a.id, titel: a.titel });
   }

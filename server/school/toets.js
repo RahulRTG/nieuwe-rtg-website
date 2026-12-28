@@ -8,7 +8,7 @@
 const { DOELEN } = require('../kern/leerstof');
 const { opgave } = require('../kern/leerstof-gen');
 const vw = require('../kern/toetsvoorwaarden');
-const { grondslag } = require('../kern/leerstof-officieel');
+const { eisGrondslag } = require('../kern/leerstof-officieel');
 
 const SOORTEN = { so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen: 'Examen' };
 const voorstel = (goed, totaal) => Math.round((1 + 9 * (goed / Math.max(1, totaal))) * 10) / 10;
@@ -45,7 +45,7 @@ module.exports = (sctx) => {
          van de leerling, en juist daar hoort een proefwerk te wegen. */
       datum: schoon(req.body.datum, 10) || null,
       ...vw.lees(req.body), // tijdslimiet (of geen) en het aantal pogingen
-      grondslag: grondslag(doelen), // tegen welke officiele uitgave; verandert daarna niet meer
+      grondslag: eisGrondslag(doelen), // tegen welke officiele uitgave; verandert daarna niet meer
       status: 'open', werk: {}, at: nu() };
     toetsenVan(k).unshift(t); k.toetsen = k.toetsen.slice(0, 200);
     save();

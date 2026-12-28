@@ -11,7 +11,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const { startServer, stop } = require('./helper');
-const { UITGAVEN, KOPPELING, JURIDISCH, uitgaveVoor, grondslag, verschil } = require('../server/kern/leerstof-officieel');
+const { UITGAVEN, KOPPELING, JURIDISCH, uitgaveVoor, eisGrondslag, verschil } = require('../server/kern/leerstof-officieel');
 const { officieel, uitgaveRaakt } = require('../server/kern/leerplan-officieel');
 const { keur } = require('../server/kern/leerplan');
 const { gebruikDicht } = require('../server/kern/lesroute');
@@ -169,6 +169,6 @@ test('van officiele eis tot leerbewijs, en daarna overstap en uitval', async () 
 });
 
 test('een toets op een doel zonder officiele eis draagt geen verzonnen grondslag', () => {
-  assert.equal(grondslag(['rekenen.g8.kwadraten']), null);
+  assert.equal(eisGrondslag(['rekenen.g8.kwadraten']), null);
   assert.equal(UITGAVEN.at(-1).id, U.id);
 });

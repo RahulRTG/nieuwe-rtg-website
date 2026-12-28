@@ -124,10 +124,10 @@ module.exports = (kern) => {
       (a.startOm && b.startOm ? Date.parse(a.startOm) - Date.parse(b.startOm) : 0) ||
       String(a.serveerOm || '~').localeCompare(String(b.serveerOm || '~')) || b.loopt - a.loopt);
     /* `perStation` telt op WELKE BORDEN een gerecht staat, en dat is met
-       stappen meer dan een. Op het station van de REGEL tellen zou hier het
-       verkeerde getal geven: de grill ziet dan nul terwijl er acht minuten
+       stappen meer dan een. Op het station van de REGEL tellen geeft hier het
+       verkeerde getal: de grill ziet dan nul terwijl er acht minuten
        grillwerk op zijn bord staat. */
-    const stations = {};
+    const stations = { __proto__: null };
     for (const r of rijen) {
       for (const st of stappenlaag.stationsVanRegel(h, { naam: r.naam, station: r.station })) {
         stations[st] = (stations[st] || 0) + 1;

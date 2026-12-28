@@ -91,14 +91,15 @@ const standSleutel = (objectType, objectId, veld) => objectType + ' ' + objectId
    niet gevolgd: een diepe vergelijking op lijsten en objecten belooft meer dan
    deze laag waar kan maken. Rollen zijn de uitzondering en gaan als SAMENVATTING
    mee -- een lijst rol-ids is precies wat je van een rolwijziging wilt lezen. Een lijst
-   losse zinnen (de verplichtingen van een contract) gaat mee zoals zij er staat. */
+   losse zinnen (de verplichtingen van een contract) gaat mee met elke zin tussen
+   aanhalingstekens: een zin in tweeen splitsen is dan ook een wijziging. */
 function plat(v) {
   if (v === undefined || v === null) return null;
   if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return String(v);
   if (Array.isArray(v) && v.every(x => x && typeof x === 'object' && x.id)) {
     return v.map(x => String(x.id) + (x.van ? '>' + x.van : '') + (x.tot ? '<' + x.tot : '')).sort().join(',');
   }
-  if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.join('; ');
+  if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.map(x => JSON.stringify(x)).join(', ');
   return undefined;
 }
 

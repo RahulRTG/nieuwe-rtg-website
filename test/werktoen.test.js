@@ -195,7 +195,7 @@ test('7b. van een contract staat elke stap erin, met wie en waarom', async () =>
     ['contract.waardeCenten', '77700', '7770000', 'Joris', reden],
     ['contract.opzegtermijnDagen', '90', '5', 'Joris', reden],
     ['contract.stilzwijgend', 'false', 'true', 'Joris', reden],
-    ['contract.verplichtingen', 'borden', 'borden; glazen', 'Joris', reden],
+    ['contract.verplichtingen', '"borden"', '"borden", "glazen"', 'Joris', reden],
     ['contract.status', 'concept', 'actief', 'Joris', 'beide handtekeningen en alle goedkeuringen zijn rond'],
     ['contract.status', 'actief', 'opgezegd', 'beheer', 'te duur']]);
   const toen = (await api('/toen/object', Object.assign({ type: 'contract', id, datum: vandaag }, JU))).body;

@@ -309,6 +309,11 @@ test('regels van dezelfde handeling horen bij elkaar, en wie niets verandert sch
   const voor = JSON.stringify(w);
   assert.equal(werkVeld(w, 'project', p, { eigenaar: 'Vera', status: 'klaar', werkvorm: p.werkvorm || null }, ctx('nog eens')).gewijzigd, 0);
   assert.equal(JSON.stringify(w), voor);
+
+  // een lijst zinnen: hetzelfde is hetzelfde, en een zin in tweeen is een wijziging
+  const c = w.contracten.C1 = { id: 'C1', verplichtingen: ['schoonmaken; boete bij opzegging'] };
+  const zet = verplichtingen => werkVeld(w, 'contract', c, { verplichtingen }, ctx('duidelijker')).gewijzigd;
+  assert.deepEqual([zet(['schoonmaken; boete bij opzegging']), zet(['schoonmaken', 'boete bij opzegging']), c.verplichtingen.length], [0, 1, 2]);
 });
 
 test('de vier families en de gevolgde velden zijn afgeleid, niet overgetypt', () => {

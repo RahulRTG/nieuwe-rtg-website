@@ -7,6 +7,7 @@
    wikkellaag werd verbouwd (9 september 2026) en het bestand daarmee over de
    10 kB van keuringsregel 13 ging. */
 'use strict';
+const { HERKOMST, stamVan, overschrijft } = require('./versiewissel');
 
 /* HOE JE AAN EEN WIKKEL VRAAGT WAT HIJ ECHT IS.
 
@@ -24,8 +25,6 @@
    enkele aanroeper kan hem noemen of tegenkomen -- hij staat niet in
    ownKeys(), niet in has() en niet in een descriptor. */
 const ACTUEEL = Symbol('rtg.verzoekcontext.actueel');
-// En uit welke collectie en welke versie daarvan hij komt; even prive.
-const HERKOMST = Symbol('rtg.verzoekcontext.herkomst');
 
 /* De drie dingen die deze laag van de verzoekcontext nodig heeft, en verder
    niets: waar het vak van een sleutel woont, het vak van een oudere versie, en of er
@@ -62,14 +61,6 @@ module.exports = function maakWikkel({ vakVoor, bijStam, eisMutatieOpen }) {
     // Ook een handler die deze fout opvangt, mag er geen 200 van maken.
     if (!ctx.hardeFout) ctx.hardeFout = e;
     return e;
-  }
-
-  // Uit welke versie van deze collectie een waarde komt: een wikkel, of een gewone lijst of kaart met wikkels erin.
-  function stamVan(v, sleutel) {
-    const van = (x) => { const h = x && typeof x === 'object' && x[HERKOMST]; return h && h.sleutel === sleutel ? h.stam : undefined; };
-    let stam = van(v);
-    for (const k of stam || !v || typeof v !== 'object' ? [] : Object.keys(v)) if ((stam = van(v[k]))) break;
-    return stam;
   }
 
   /* EEN HANDLER PER VAK, NIET PER OBJECT (en een per versie die het verzoek zag).
@@ -122,8 +113,10 @@ module.exports = function maakWikkel({ vakVoor, bijStam, eisMutatieOpen }) {
       throw verouderd(ctx, sleutel);
     };
 
+    const ouder = (a, b) => (versies.get(a) || handler).nr < (versies.get(b) || { nr: Infinity }).nr;
     const herkomst = { sleutel, stam };
     const handler = { __proto__: null, // erft geen val van Object.prototype
+      nr: ctx.versienr = (ctx.versienr || 0) + 1, // wie het eerst gezien is, is de oudste
       preventExtensions() { return false; }, // bevriezen trof anders het gedeelde object (./verzoekcontext.js)
       get(t, p, r) {
         const echt = vakMet(t), kopie = echt && echt.heen.get(t);
@@ -140,7 +133,12 @@ module.exports = function maakWikkel({ vakVoor, bijStam, eisMutatieOpen }) {
         const oud = echt.terug.get(v) || v;
         return echt.heen.has(oud) ? objectProxy(ctx, sleutel, oud, echt.origineel) : v;
       },
-      set(t, p, v) { eisMutatieOpen(ctx); return Reflect.set(doel(t), p, losWaarde(v)); },
+      set(t, p, v) {
+        eisMutatieOpen(ctx);
+        const rij = doel(t), uit = stamVan(v, sleutel), vak = uit && vakMet(t);
+        if (vak && overschrijft(v, uit, { sleutel, vak, t, rij, p, ouder })) throw verouderd(ctx, sleutel);
+        return Reflect.set(rij, p, losWaarde(v));
+      },
       deleteProperty(t, p) { eisMutatieOpen(ctx); return Reflect.deleteProperty(doel(t), p); },
       defineProperty(t, p, d) {
         eisMutatieOpen(ctx);

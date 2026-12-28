@@ -41,8 +41,8 @@ module.exports = ({ db, save, rtmail }) => function vergeetPost(codenaam) {
   const opslag = require('./rtmail-opslag')({ db, save });
   const uit = { weg: 0, geschoond: 0, wacht: 0 };
   if (!bus || !opslag.heeft()) return uit;
-  const bak = opslag.postvak(), { vakken } = opslag.bewaarkijk();
-  const holds = ((db.data.rtmailBewaar || {}).leiding || {}).holds || [];
+  const bak = opslag.postvak(), { vakken, vernietigingen, leiding } = opslag.bewaarkijk();
+  const holds = leiding.holds || [];
   const vast = (m) => [m.van, m.naar].some((a) => (vakken[busVan(a)] || {}).bewaring) ||
     holds.some((h) => h.stand === 'beoordeeld' && h.ids.includes(m.id));
   const systeem = busVan(rtmail.SYSTEEM);
@@ -50,7 +50,7 @@ module.exports = ({ db, save, rtmail }) => function vergeetPost(codenaam) {
   const zonderHem = (t) => naam.zonder(t, heelnaam.WEG).replace(ADRES, (a) => (busVan(a) === bus ? heelnaam.WEG : a));
   const weg = new Set();
 
-  function schoon(m) {
+  function persoonEruit(m) {
     const voor = JSON.stringify(m), gaaf = rtmail.controleerIntegriteit(m) === 'ongeschonden';
     if (busVan(m.naar) === bus) {
       m.naar = heelnaam.WEG; m.gelezen = true;
@@ -71,17 +71,16 @@ module.exports = ({ db, save, rtmail }) => function vergeetPost(codenaam) {
       if (!raakt) { if (m.vak) delete m.vak[bus]; return true; }
       if (vast(m)) { uit.wacht++; return true; }
       if (van || (naar && (MASSA.is(m) || busVan(m.van) === systeem))) { weg.add(m.id); return false; }
-      schoon(m);
+      persoonEruit(m);
       return true;
     });
     if (over.length < bak[plek].length) bak[plek] = over;
   }
   uit.weg = weg.size;
   // zijn eigen bewaartermijn, en zijn postvak in de regels die zeggen wat er vernietigd is
-  if (!uit.wacht && db.data.rtmailBewaar) {
-    const b = opslag.bewaarbak();
-    delete b.vakken[bus];
-    for (const v of b.vernietigingen) for (const veld of ['postvak', 'door']) if (v[veld] === bus) v[veld] = heelnaam.WEG;
+  if (!uit.wacht) {
+    delete vakken[bus];
+    for (const v of vernietigingen) for (const veld of ['postvak', 'door']) if (v[veld] === bus) v[veld] = heelnaam.WEG;
   }
   // wat een team bij een bericht van hem bijhield (./rtmail-team.js, ./rtmail-dossier.js)
   if (weg.size) for (const t of opslag.teams()) for (const veld of ['dossiers', 'toegewezen', 'afgehandeld'])

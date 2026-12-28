@@ -131,6 +131,8 @@ module.exports = [
     reden: 'bij een verwijdering wist kern/vergeten/zaakboeken.js zijn dossier bij een winkel via de regel in kern/retail/vergeten.js; een verkoop blijft als boekhouding van de winkel staan' },
   { van: 'domein:vergeten', naar: 'domein:rtmail-schrijf', soort: 'BELEID',
     reden: 'bij een verwijdering haalt kern/vergeten/zaakboeken.js zijn adres uit de mailconcepten van een zaak via de `vergeet` van kern/rtmail-schrijf.js, de eigenaar van die lade' },
+  { van: 'domein:vergeten', naar: 'domein:rtmail-vergeten', soort: 'BELEID',
+    reden: 'bij een verwijdering laat kern/vergeten/zaakboeken.js de post zelf opruimen: wat hij schreef gaat weg, de ander houdt zijn eigen tekst; de regel en de juridische bewaring wonen in kern/rtmail-vergeten.js' },
   /* EEN VAK DAT LEZEN EN SCHRIJVEN UIT ELKAAR HOUDT (22 december 2026). Kosten en economie
      bezitten elk een collectie met vakken en maakten zo'n vak aan bij het kijken; op een verse
      PostgreSQL werd een kijkbeurt dan een schrijfactie, en eindigde andermans verzoek in 500. */

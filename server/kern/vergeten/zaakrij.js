@@ -60,7 +60,7 @@ function kaalBoeking(b) {
    WEG en geen null: zonder klantsleutel valt de transactielaag terug op de pas (`customerTier`), en
    dan hoorde de rij ineens bij een ander. Het nummer en de rest van de administratie blijven.
    Geeft terug of er iets veranderde. */
-function los(rij, key) {
+function losVanLid(rij, key) {
   const naam = heelnaam(rij.customerCodename || rij.codenaam);
   const sleutel = new RegExp('(?<![\\p{L}\\p{N}])' + String(key).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}])', 'gu');
   let n = 0;
@@ -78,4 +78,4 @@ function los(rij, key) {
 // per collectie van de transactielaag: wat eruit gaat
 const KAAL = { orders: kaalOrder, boekingen: kaalBoeking };
 
-module.exports = { WEG, loopt, samenMet, zonderNaam, kaal, KAAL, los };
+module.exports = { WEG, loopt, samenMet, zonderNaam, kaal, KAAL, losVanLid };

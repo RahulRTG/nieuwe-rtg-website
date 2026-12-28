@@ -73,7 +73,7 @@ module.exports = function maakRtmailOpslag({ db, save }) {
     return b;
   }
 
-  const bewaarkijk = () => { const b = db.data.rtmailBewaar || {}; return { vakken: b.vakken || {}, vernietigingen: b.vernietigingen || [] }; };
+  const bewaarkijk = () => { const b = db.data.rtmailBewaar || {}; return { vakken: b.vakken || {}, vernietigingen: b.vernietigingen || [], leiding: b.leiding || {} }; };
 
   const teams = () => (db.data.rtmailTeams && db.data.rtmailTeams.teams) || [];
 

@@ -20,7 +20,8 @@
    POST ONDER EEN JURIDISCHE BEWARING wacht op dezelfde manier (kern/rtmail-vergeten.js). */
 'use strict';
 const klok = require('../lib/klok');
-const { loopt, los } = require('../kern/vergeten/zaakrij');
+const doorgang = require('../kern/vergeten/doorgang');
+const { loopt, losVanLid } = require('../kern/vergeten/zaakrij');
 const { WACHT } = require('../kern/vergeten/rest');
 const { STANDAARD } = require('../bewaarveger');
 
@@ -32,18 +33,19 @@ const vanLid = (key) => (r) => !!r && (r.customerKey === key || r.key === key);
 module.exports = (kern, slot, { opslag = require('../db'), dagen = STANDAARD.loskoppelDagen } = {}) => {
   async function losMaken(key, sinds) {
     if (!(dagen > 0) || !(klok.nu() - Date.parse(sinds) >= dagen * DAG)) return WACHT;
-    const transacties = require('./vergeettransacties')(kern, opslag), hoort = vanLid(key);
-    const nu = Object.fromEntries(Object.keys(TAKKEN).map((t) => [t, (kern.db.data[t] || []).filter(hoort)]));
+    const transacties = require('./vergeettransacties')(kern, opslag), hoort = vanLid(key), tak = doorgang(kern.db);
+    const bakken = { orders: tak('orders'), boekingen: tak('boekingen'), rides: tak('rides'), careBoekingen: tak('careBoekingen') };
+    const nu = Object.fromEntries(Object.entries(bakken).map(([t, rijen]) => [t, (rijen || []).filter(hoort)]));
     const oud = await transacties.lees(key);
     const rijen = [...Object.values(nu).flat(), ...oud.orders, ...oud.boekingen];
     if (rijen.some((r) => loopt(r, r.at))) return WACHT;
 
     const nieuw = Object.fromEntries(['orders', 'boekingen'].map((t) => [t, JSON.parse(JSON.stringify(nu[t]))]));
-    for (const r of [...nieuw.orders, ...nieuw.boekingen]) los(r, key);
-    await transacties.oudLos(key, nieuw, (r) => los(r, key));
+    for (const r of [...nieuw.orders, ...nieuw.boekingen]) losVanLid(r, key);
+    await transacties.oudLos(key, nieuw, (r) => losVanLid(r, key));
     // een nieuwe lijst en niet dezelfde: de index op de klant kijkt daarnaar (server/db/tx)
     await slot(TAKKEN, (w) => { for (const t of Object.keys(TAKKEN)) {
-      if (w[t].some(hoort)) w[t] = w[t].map((r) => { if (hoort(r)) los(r, key); return r; });
+      if (w[t].some(hoort)) w[t] = w[t].map((r) => { if (hoort(r)) losVanLid(r, key); return r; });
     } });
   }
 

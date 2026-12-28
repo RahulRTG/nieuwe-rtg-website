@@ -17,7 +17,8 @@ const TABELLEN = [
   { tabel: 'kv', sleutel: ['key'], kolom: 'val', brok: 1,
     schrijvers: ['server/db/sqlite.js', 'server/pg/index.js', 'server/db/audit-compat.js'] },
   // blokken van grote geldlijsten; hun inhoudsopgave staat in kv
-  { tabel: 'kv_blok', sleutel: ['key', 'naam'], kolom: 'val', brok: 50, schrijvers: [] },
+  { tabel: 'kv_blok', sleutel: ['key', 'naam'], kolom: 'val', brok: 50,
+    schrijvers: ['server/db/sqlite-blokken.js', 'server/pg/blokken.js'] },
   // deze drie krijgen hun zegel van de schrijver van kv (naarStore); de auditrijen zijn er alleen in SQLite
   { tabel: 'audit_meta', sleutel: ['naam'], kolom: 'extra', brok: 200, schrijvers: [] },
   { tabel: 'audit_rij', sleutel: ['naam', 'nr'], kolom: 'waarde', brok: 200, schrijvers: [] },

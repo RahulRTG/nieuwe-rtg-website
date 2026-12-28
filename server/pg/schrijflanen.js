@@ -42,7 +42,8 @@ module.exports = maakSchrijflanen;
 module.exports.KANAAL = KANAAL;
 
 function maakSchrijflanen(ctx, laatsteSchrijf) {
-  const { pool, merge3, uitStore, naarStore, toegepast, laatsteJson } = ctx;
+  const { pool, merge3, uitStore, toegepast, laatsteJson } = ctx;
+  const blokken = require('./blokken').van(ctx);
   // Bevestigde commits blijven bij een publicatieconflict apart staan. Eerst
   // publiceren (of gezaghebbend herladen), nooit dezelfde delta weer schrijven.
   const tePubliceren = new Map();
@@ -101,6 +102,7 @@ function maakSchrijflanen(ctx, laatsteSchrijf) {
          wat wij kennen), dan is dit gewoon opnieuw vullen en gaat hij door: een
          grafsteen zegt "die staat van toen is weg", niet "deze naam mag nooit
          meer". */
+      await blokken.open(client, k, huidig.rows[0]);
       if (huidig.rows.length && huidig.rows[0].weg && Number(huidig.rows[0].ver) > (toegepast.get(k) || 0)) {
         return { weg: true, ver: Number(huidig.rows[0].ver) };
       }
@@ -126,7 +128,7 @@ function maakSchrijflanen(ctx, laatsteSchrijf) {
         // verdwijnen -- dan hadden we het herrijzen geruild voor dataverlies.
         `INSERT INTO kv(key, val, ver, bijgewerkt) VALUES($1, $2, $3, now())
          ON CONFLICT(key) DO UPDATE SET val = EXCLUDED.val, ver = EXCLUDED.ver, weg = false, bijgewerkt = now()`,
-        [k, naarStore(j), ver]
+        [k, await blokken.leg(client, k, j), ver]
       );
       await client.query(`SELECT pg_notify($1, $2)`, [KANAAL, k]);
       return { j, ver, voor: liveJson };

@@ -55,9 +55,11 @@ if (fase === 'heen') {
 
 const lezer = new DatabaseSync(path.join(process.env.RTG_DATA_DIR, 'store.db'), { readOnly: true });
 const kluis = require('../../server/kluis');
+// een eigen lezer die ook lijsten in blokken kent
+const opslag = require('../../server/db/sqlite-blokken')({ kv: lezer, versleutel: kluis.versleutel, ontsleutel: kluis.ontsleutel });
 const lees = key => {
-  const rij = lezer.prepare('SELECT val FROM kv WHERE key=? AND deleted=0').get(key);
-  return rij ? JSON.parse(kluis.ontsleutel(rij.val)) : null;
+  const rij = opslag.lees.get(key);
+  return rij && !rij.deleted ? JSON.parse(rij.val.json || kluis.ontsleutel(rij.val)) : null;
 };
 const saves = [], commits = [];
 let meet = false, vreemdeScans = 0, providerAanroepen = 0, nevenwerk = 0, payAanroepen = 0;

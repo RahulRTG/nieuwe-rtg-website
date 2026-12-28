@@ -12,6 +12,7 @@ const { ruw } = require('../db/mutatietracker');
 
 module.exports = (ctx) => {
   const { pool, merge3, uitStore, toegepast, laatsteJson, wacht = () => false } = ctx;
+  const blokken = require('./blokken').van(ctx);
 
   /* Haal collecties op die een ander proces sinds onze laagst-toegepaste versie
      schreef en werk db.data bij (met merge als wij lokaal iets openstaan hebben).
@@ -34,6 +35,8 @@ module.exports = (ctx) => {
       // het lijst-versienummer achterlopen op de inhoud die we toepassen.
       const vr = await pool.query('SELECT val, ver, weg FROM kv WHERE key = $1', [r.key]);
       if (!vr.rows.length) continue;
+      vr.rows[0] = await blokken.openLos(r.key, vr.rows[0]);
+      if (!vr.rows[0]) continue;
       const ver = Number(vr.rows[0].ver);
       if (ver <= (toegepast.get(r.key) || 0)) continue;
       // hier staat iets open van buiten een verzoek: dat gaat voor, en het herstel leest dit daarna (../db/resync.js)

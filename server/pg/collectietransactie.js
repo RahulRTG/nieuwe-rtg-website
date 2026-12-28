@@ -26,8 +26,8 @@ const { zetVast } = require('../db/vroegestap');
 const eigenWerk = require('./eigenwerk');
 
 module.exports = (ctx, schrijver) => {
-  const { pool, naarStore, laatsteJson, toegepast } = ctx;
-  const werkkopie = require('./collectiewerk')(ctx), vroeg = require('./vroegpublicatie')(ctx);
+  const { pool, laatsteJson, toegepast } = ctx;
+  const werkkopie = require('./collectiewerk')(ctx), vroeg = require('./vroegpublicatie')(ctx), blokken = require('./blokken').van(ctx);
 
   /* HET SPOOR GAAT MEE IN DEZE TRANSACTIE (audit P0-1).
 
@@ -66,16 +66,15 @@ module.exports = (ctx, schrijver) => {
         if (!b || b.commit !== 'on' || b.fsync !== 'on' || b.pages !== 'on')
           throw new Error('PostgreSQL bevestigt het vereiste duurzame schrijfbeleid niet.');
       }
-      // Alle domein- EN auditsloten vóór de eerste lezing, in dezelfde vaste
-      // volgorde als de requestcommit: geen kruisdeadlock of halfverse check.
+      // Alle domein- EN auditsloten vóór de eerste lezing, in de volgorde van de requestcommit.
       for (const k of [...new Set([...sleutels, ...spoorLijst.map(w => w.sleutel)])].sort())
         await client.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [k]);
       const rijen = new Map();
       for (const k of sleutels) {
-        const huidig = await client.query('SELECT val, ver, weg FROM kv WHERE key = $1 FOR UPDATE', [k]);
-        rijen.set(k, huidig.rows[0]);
+        const { rows } = await client.query('SELECT val, ver, weg FROM kv WHERE key = $1 FOR UPDATE', [k]);
+        rijen.set(k, await blokken.open(client, k, rows[0]));
       }
-      // Pas na ALLE database-I/O de levende waarden samen kopiëren: een lokale
+      // Pas na alle I/O de levende waarden samen kopiëren: een lokale
       // mutatie tussen twee SELECTs geeft anders een halfoud paar.
       ({ waarden: inhoud, standen } = werkkopie.open({ contract, dataNu, rijen, eigen }));
       const stand = contract.vergelijk?.toets(inhoud);
@@ -99,7 +98,7 @@ module.exports = (ctx, schrijver) => {
           await client.query(
             `INSERT INTO kv(key, val, ver, bijgewerkt) VALUES($1, $2, $3, now())
              ON CONFLICT(key) DO UPDATE SET val = EXCLUDED.val, ver = EXCLUDED.ver, weg = false, bijgewerkt = now()`,
-            [s.k, naarStore(s.jsonNa), s.versieNa]);
+            [s.k, await blokken.leg(client, s.k, s.jsonNa), s.versieNa]);
           await client.query('SELECT pg_notify($1, $2)', [KANAAL, s.k]);
           gewijzigd = true;
         } else if (s.rij) s.versieNa = Number(s.rij.ver);

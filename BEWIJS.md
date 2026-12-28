@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3676 bestanden en 24123 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3677 bestanden en 24126 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3676 |
-| losse beweringen (`test(...)`) | 24123 |
+| toetsbestanden | 3677 |
+| losse beweringen (`test(...)`) | 24126 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 849 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 154 |
+| niets van beide | 155 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-547 bestanden, 1068 beweringen.
+548 bestanden, 1071 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3304,6 +3304,7 @@ toets omvalt.
 | `foundation-loopbaan-ds.e2e.js` | 3 | -- | Loopbaan: echte profielgebonden selectie, lokale cv en vluchtige begroting. |
 | `foundation-route-ds.e2e.js` | 5 | -- | Echte leer-, geld- en buurtketens; geen positieve API-stubs. |
 | `foundation-sw-cache.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `foundation-wensen-ds.e2e.js` | 3 | -- | Gezinswensen, klusjes en zakgeld met echte server en profielrollen. |
 | `foundation-werkvormen-ds.e2e.js` | 3 | -- | Echte werkvormen: lokaal presenteren, duurzame projecten en live klasdeelname. |
 | `foundation-zorg-ds.e2e.js` | 3 | -- | Zorginformatie: echte toestemming, afgeschermde bewerking en modelvrije hulp. |
 | `foundationmailscherm.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE TWEE FOUNDATIONSCHERMEN DIE GEEN ENKELE TOETS AFLEGDE. De toegankelijkheidskeuring telt per scherm of een toets hem WERKELIJK aflegt -- niet of een veegtoets hem aantikt of een cache hem ophaalt. |

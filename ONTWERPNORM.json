@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 161,
+    "schermenMetStijlblok": 158,
     "important": 7445
   },
   "uitzonderingen": [],
@@ -1002,12 +1002,6 @@
       "important": 0,
       "hex": 3
     },
-    "public/apps/foundation/dromen.html": {
-      "blokken": 2,
-      "bytes": 2870,
-      "important": 0,
-      "hex": 2
-    },
     "public/apps/foundation/geld.html": {
       "blokken": 2,
       "bytes": 2527,
@@ -1061,12 +1055,6 @@
       "bytes": 4844,
       "important": 4,
       "hex": 14
-    },
-    "public/apps/foundation/klusjes.html": {
-      "blokken": 2,
-      "bytes": 2501,
-      "important": 0,
-      "hex": 0
     },
     "public/apps/foundation/kwestiekantoor.html": {
       "blokken": 1,
@@ -1253,12 +1241,6 @@
       "bytes": 3954,
       "important": 4,
       "hex": 15
-    },
-    "public/apps/foundation/zakgeld.html": {
-      "blokken": 2,
-      "bytes": 3043,
-      "important": 0,
-      "hex": 4
     },
     "public/apps/gast.html": {
       "blokken": 1,

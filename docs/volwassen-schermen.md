@@ -1196,3 +1196,48 @@ een afzonderlijk releasepunt.
 Build, centrale DS-controle en volledige repositorycontrole zijn geslaagd.
 Registers en ontwerpratel zijn bijgewerkt; 912 vervallen APPWERKT-bewijzen
 blijven zichtbaar in de afzonderlijke releasecontrole.
+
+
+### Dromen, Klusjes en Zakgeld — wensen en afspraken in het gezin
+
+De drie schermen laden uitsluitend de centrale DS met zelf gehoste fonts.
+De bestaande sessies, domeinroutes en Workspace Runtime blijven eigenaar van
+het gedrag. De centrale component `foundation-wensen` gebruikt dunne lijnen,
+transparante velden en rustige accenten; profielinitialen vervangen vrije
+inline avatar- en randkleuren. Er zijn geen foto's toegevoegd. Formulieren en
+registers blijven samen zichtbaar; de vroegere deelmenu-opdeling vervalt hier.
+
+Edge biedt per scherm de bestaande handelingen: een droom opschrijven,
+een gesprekskaart trekken, een klusje voorbereiden (alleen zichtbaar voor de
+beheerder), klusjes bekijken, een bedrag bijhouden of een spaardoel voorbereiden.
+De acties openen of focussen de eigen bediening; ze voeren niet ongemerkt een
+mutatie uit. Aanmoedigingen hebben een toegankelijke ingedrukte toestand,
+spaardoelen een native meter, invoervelden en verwijderknoppen een naam.
+
+Dromen worden gedeeld binnen het gezin; het coachgesprek wordt niet als droom
+gepubliceerd. Klusjes behouden de ouder/kind-keten: klaar melden is nog geen
+goedkeuring. De geldschool en Zakgeld zeggen expliciet dat zij bedragen
+registreren en geen bankbetaling uitvoeren. Een mislukte leesactie verschijnt
+als laadfout, niet als leeg register of nulsaldo. Bij Zakgeld blijft een
+onbevestigde mutatie herkenbaar en vindt geen automatische herhaling plaats.
+De lokale mutatiebediening is tijdens een verzoek geblokkeerd; dit is geen
+claim van duurzame idempotentie over meerdere apparaten of EAP-kwalificatie.
+
+`test/foundation-wensen-ds.e2e.js` bewijst met een echte tijdelijke server:
+dromen plaatsen, aanmoedigen, afronden, terugzetten en verwijderen; een
+modelvrije coachreactie; ouder/kind-goedkeuring en sterren verzilveren;
+zakgeld bijschrijven, sparen en terugboeken; heropenen; mislukte verwijdering;
+en een servercommit waarvan het browserantwoord verloren gaat. Na heropenen
+wordt de eenmaal opgeslagen bijschrijving teruggelezen. De foutantwoorden en
+het verloren netwerkantwoord worden gericht geïnjecteerd; de domeinopslag is
+echt. De browsermetingen omvatten 390, 820 en 1440 pixels, drie modi, RTL,
+200% tekstgrootte, één Edge en uitsluitend centrale DS-stijlbladen.
+
+De nieuwe browserketens, eerdere gezinsschermen en domeinregressies slagen:
+16 tests, geen skips. Representatieve mobiele beelden zijn visueel beoordeeld.
+Bewijs: `.review/foundation-wensen-*`. Stand: 156 van 330 schermen gemigreerd,
+174 resterend. Geen productie-uitrol of onafhankelijke productiekwalificatie.
+
+Build, DS-controle en volledige repositorycontrole zijn geslaagd. De
+ontwerpratel is op drie schermen aangescherpt. De 912 verlopen APPWERKT-bewijzen
+blijven zichtbaar en blokkeren een algemene releaseclaim.

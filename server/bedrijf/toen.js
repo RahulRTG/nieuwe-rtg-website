@@ -57,7 +57,8 @@
 'use strict';
 
 const { maakWerkRegister } = require('../kern/werkcommand/register');
-const { meetOngemeten, toestandOp, eventVoor } = require('./gebeurtenis-lezen');
+const { meetOngemeten, toestandOp } = require('./gebeurtenis-lezen');
+const { eventsVoor, nietGetoond } = require('./gebeurtenis-zicht');
 
 module.exports = (sctx) => {
   const { app, db, save, schoon, werkPoort } = sctx;
@@ -144,7 +145,7 @@ module.exports = (sctx) => {
      enkele schrijver kent. De gebeurtenissen staan in `w.gebeurtenissen`.
 
      DE SCOPE GAAT PER RIJ en niet alleen per soort: wie een kennisartikel niet mag
-     zien, ziet zijn geschiedenis ook niet. En per gebeurtenis (eventVoor). */
+     zien, ziet zijn geschiedenis ook niet. En per gebeurtenis (./gebeurtenis-zicht.js). */
   app.post('/api/bedrijf/verloop', (req, res) => {
     const g = werkPoort(req, res); if (!g) return;
     const register = maakWerkRegister(g.w.code, g.rechten);
@@ -152,13 +153,13 @@ module.exports = (sctx) => {
     const zichtbaar = new Set(register.SOORTEN.flatMap(so =>
       register.rijen(db, so).map(r => so.type + ' ' + r[so.sleutel || 'id'])));
     const type = schoon(req.body.type, 40), id = schoon(req.body.id, 80);
-    const regels = (g.w.gebeurtenissen || [])
+    const alle = eventsVoor(g, (g.w.gebeurtenissen || [])
       .filter(e => zichtbaar.has(e.objectType + ' ' + e.objectId) &&
-        (!type || e.objectType === type) && (!id || String(e.objectId) === id))
-      .map(e => eventVoor(g, e)).filter(Boolean).slice(-300).reverse();
-    res.json({ ok: true, regels, aantal: regels.length,
+        (!type || e.objectType === type) && (!id || String(e.objectId) === id)));
+    const regels = alle.slice(-300).reverse();
+    res.json({ ok: true, regels, aantal: regels.length, totaal: alle.length,
       ongemeten: regels.filter(e => e.ongemeten).length,
-      afgekapt: !!g.w.gebeurtenisAfgekapt,
-      let: 'Regels zonder tijdstip zijn buiten de gebeurtenislaag om gegaan en door het vangnet opgemerkt; van die wijzigingen weten wij de oude waarde wel en het moment niet.' });
+      afgekapt: !!g.w.gebeurtenisAfgekapt || alle.length > regels.length,
+      let: 'Regels zonder tijdstip zijn buiten de gebeurtenislaag om gegaan en door het vangnet opgemerkt; van die wijzigingen weten wij de oude waarde wel en het moment niet.' + nietGetoond(g) });
   });
 };

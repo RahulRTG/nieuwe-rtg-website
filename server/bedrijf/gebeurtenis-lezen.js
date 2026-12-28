@@ -109,25 +109,6 @@ function toestandOp(w, so, rij, datum) {
         + 'wij weten niet wanneer ze plaatsvonden, dus deze toestand kan afwijken.' };
 }
 
-/* ---- WIE EEN GEBEURTENIS MAG LEZEN ----
-
-   De rij mogen zien is niet genoeg. Een gebeurtenis draagt soms wat de gewone weg
-   naar die rij afschermt, en hier gelden dan dezelfde rechten:
-     - hoe een budget zover kwam: `geld` (projectZicht in ./project.js);
-     - wat er met een klant is afgesproken: `klant`, en geen externen (./praktijk.js);
-     - waarom iemands werk is overgenomen: `mens`, en geen externen
-       (./overdracht-beeld.js). */
-function eventVoor(g, e) {
-  const heeft = r => (g.rechten || []).includes(r), vast = r => !(g.l && g.l.extern) && heeft(r);
-  if (/^werk\/praktijk/.test(e.bron || '') && !vast('klant')) return null;
-  if (e.bron === 'werk/overdracht' && !vast('mens')) return null;
-  if (heeft('geld')) return e;
-  if (/budget/i.test(e.eventType)) return null;
-  if (!e.naar || e.naar.budgetCenten === undefined) return e;
-  const { budgetCenten, ...naar } = e.naar;             // het budget waarmee een project begon
-  return Object.assign({}, e, { naar });
-}
-
 /* ---- HET VANGNET ---- */
 function meetOngemeten(w, soorten) {
   if (!w) return { gemeten: 0, ongemeten: 0, vastgelegd: 0, defecten: [] };
@@ -158,8 +139,14 @@ function meetOngemeten(w, soorten) {
         if (bekend === undefined) { st[s] = huidig; vastgelegd++; continue; }
         if (bekend === huidig) continue;
 
+        /* HET VOLGNUMMER STAAT BIJ DE STAND en niet in het log. Twee lezers die
+           tegelijk dezelfde wijziging vinden, komen op hetzelfde id uit en schrijven
+           samen een regel; de volgende wijziging van dit veld krijgt een ander.
+           Zonder nummer hield de opslag, die gelijktijdige lijsten op id
+           samenvoegt, van drie wijzigingen alleen de laatste over. */
+        const nr = st[s + ' #'] = (Number(st[s + ' #']) || 0) + 1;
         const familie = FAMILIES.includes(so.type);
-        log.push({ id: 'geb_ong_' + so.type + '_' + rij.id + '_' + veld,
+        log.push({ id: 'geb_ong_' + so.type + '_' + rij.id + '_' + veld + '_' + nr,
           objectType: so.type, objectId: rij.id, eventType: so.type + '.' + veld,
           van: { [veld]: bekend }, naar: { [veld]: huidig },
           actor: null, reden: null, bron: null,
@@ -177,4 +164,4 @@ function meetOngemeten(w, soorten) {
   return { gemeten, ongemeten, vastgelegd, defecten };
 }
 
-module.exports = { volgVelden, gebeurtenissenVan, pad, toestandOp, eventVoor, meetOngemeten };
+module.exports = { volgVelden, gebeurtenissenVan, pad, toestandOp, meetOngemeten };

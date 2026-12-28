@@ -51,14 +51,18 @@ module.exports = (sctx) => {
      De regel wordt op `waarover` gevonden en dus op ID en niet op soort -- het
      journaal legt de soort niet vast. Ids zijn per werkruimte willekeurig, dus
      in de praktijk wijst dat goed; het staat hier omdat de aanroeper het hoort
-     te weten en niet omdat het onschuldig is. */
-  function journaalVan(w) {
+     te weten en niet omdat het onschuldig is.
+
+     Bij een stap uit Dagelijks werk (`praktijk-`) is de reden wat er met de klant is
+     besproken. Die is voor wie die klanten ook langs de gewone weg ziet (./praktijk.js). */
+  function journaalVan(g) {
+    const klant = g.rechten.includes('klant') && !(g.l && g.l.extern);
     return {
       overObject(type, id) {
         const sleutel = String(id);
-        return (w.journaal || [])
+        return (g.w.journaal || [])
           .filter(j => j && String(j.waarover || '') === sleutel)
-          .map(j => ({ at: j.at, actie: j.wat, actor: j.wie, reden: j.reden || null,
+          .map(j => ({ at: j.at, actie: j.wat, actor: j.wie, reden: (klant || !/^praktijk-/.test(j.wat || '')) && j.reden || null,
             niveau: null, uitslag: null, id: j.id }));
       }
     };
@@ -121,7 +125,7 @@ module.exports = (sctx) => {
         bereik: zoeklaag.bereik(register) });
     }
     const d = objectlaag.dossier(register, db, type, id,
-      { journaal: journaalVan(g.w), actiesVoor: null, bron: 'werkruimte' });
+      { journaal: journaalVan(g), actiesVoor: null, bron: 'werkruimte' });
     if (d.error) return res.status(d.status || 404).json({ error: d.error });
 
     /* De besluiten die dit object raken. Die komen NIET uit de gemeten

@@ -21,7 +21,10 @@
    7. DE GEBEURTENISSEN ZELF, met wie en waarom. De route gaf altijd een lege lijst.
    8. WAT DE GEWONE WEG AFSCHERMT, SCHERMT DEZE OOK AF: per soort, per rij en per
       gebeurtenis.
-   9. EEN LEZING BEWAART ALLEEN WAT ZIJ OPSCHREEF.
+   9. EEN LEZING BEWAART ALLEEN WAT ZIJ OPSCHREEF, en elke gevonden wijziging heeft een eigen id.
+  10. DE REDEN IS ZO GESLOTEN ALS DE MEEST GESLOTEN REGEL VAN DEZELFDE HANDELING, ook in het
+      dossier.
+  11. WAT ER NIET STAAT, WORDT GEZEGD: afgeschermd of ingekort.
 
    Draai los: node --test test/werktoen.test.js */
 const test = require('node:test');
@@ -171,12 +174,14 @@ test('7. het verloop toont de gebeurtenissen zelf, met wie en waarom', async () 
 /* De volgende twee draaien de route zelf op een werkruimte die hier wordt neergezet: zo staat er
    per gebeurtenis precies een reden waarom iemand hem niet mag zien. */
 const { SOORTEN } = require('../server/kern/werkcommand/soorten');
-function route(w, wie) {
+function route(w, wie, pad = '/api/bedrijf/verloop', body = {}) {
   const routes = {}; let bewaard = 0;
-  require('../server/bedrijf/toen')({ app: { post: (pad, f) => { routes[pad] = f; } }, db: { data: { werkruimtes: { [w.code]: w } } },
-    save: () => { bewaard++; }, schoon: v => String(v || ''), werkPoort: () => Object.assign({ w }, wie) });
-  let antwoord; routes['/api/bedrijf/verloop']({ body: {} }, { json: a => { antwoord = a; } });
-  return { regels: antwoord.regels, bewaard };
+  const huis = { app: { post: (p, f) => { routes[p] = f; } }, db: { data: { werkruimtes: { [w.code]: w } } },
+    save: () => { bewaard++; }, schoon: v => String(v || ''), besluitenOver: () => [], werkPoort: () => Object.assign({ w }, wie) };
+  for (const deel of ['toen', 'inzicht']) require('../server/bedrijf/' + deel)(huis);
+  let antwoord; const res = { json: a => { antwoord = a; }, status: () => res };
+  routes[pad]({ body }, res);
+  return Object.assign({}, antwoord, { bewaard });
 }
 const rij = (id, extra) => ({ [id]: Object.assign({ id, naam: id, titel: id, at: '2027-01-01T09:00:00.000Z' }, extra) });
 const ALLES = [...new Set(SOORTEN.map(s => s.recht))].concat('geld');
@@ -219,4 +224,58 @@ test('9. een lezing bewaart alleen wat zij opschreef', () => {
   assert.equal(na.bewaard, 1, 'een wijziging buiten de laag om wordt vastgelegd');
   assert.equal(na.regels[0].ongemeten, true);
   assert.equal(route({ code: 'LEEG' }, wie).bewaard, 0, 'in een lege werkruimte is er niets te bewaren');
+
+  /* De opslag voegt gelijktijdige lijsten samen op id: dezelfde vondst van twee lezers is dan een
+     regel, en drie wijzigingen achter elkaar blijven er drie. */
+  const tweede = structuredClone(w); tweede.projecten.P1.status = w.projecten.P1.status = 'hervat';
+  assert.equal(route(w, wie).regels[0].id, route(tweede, wie).regels[0].id, 'twee lezers van dezelfde wijziging');
+  w.projecten.P1.status = 'gestopt'; const alle = route(w, wie).regels;
+  assert.deepEqual(alle.map(r => r.naar.status), ['gestopt', 'hervat', 'gestopt']);
+  assert.equal(new Set(alle.map(r => r.id)).size, 3);
+});
+
+test('10. de reden is zo gesloten als de meest gesloten regel van dezelfde handeling', () => {
+  const event = (id, eventType, reden, extra) => Object.assign({ id, objectType: eventType.split('.')[0], objectId: eventType[0].toUpperCase() + '1',
+    eventType, actor: 'Lisa', reden, bron: 'werk/project', occurredAt: '2027-02-01T09:00:00.000Z' }, extra);
+  const w = { code: 'PROEF', projecten: rij('P1'), kennis: rij('K1'), journaal: [
+    { id: 'j1', wat: 'praktijk-budget', waarover: 'P1', wie: 'Lisa', reden: 'de marge op deze klant', at: '2027-02-01T09:00:00.000Z' },
+    { id: 'j2', wat: 'project-gewijzigd', waarover: 'P1', wie: 'Lisa', reden: 'status', at: '2027-02-01T09:00:00.000Z' }], gebeurtenissen: [
+    event('a', 'project.status', 'de aannemer is failliet'), event('b', 'project.budgetCenten', 'de aannemer is failliet'),
+    event('c', 'project.eigenaar', 'Eef is langdurig ziek'), event('d', 'project.eigenaarId', 'Eef is langdurig ziek'),
+    event('e', 'project.status', 'de vergunning is binnen'), event('f', 'project.status', null),
+    event('g', 'kennis.version', 'Personeel: drie mensen vertrekken', { bron: 'workos/loop' })] };
+  const leest = (rechten, extern) => Object.fromEntries(route(w, { l: { extern }, rechten }).regels
+    .map(r => [r.id, r.redenAfgeschermd ? 'afgeschermd' : r.reden]));
+  const open = { a: 'de aannemer is failliet', b: 'de aannemer is failliet', c: 'Eef is langdurig ziek', d: 'Eef is langdurig ziek',
+    e: 'de vergunning is binnen', f: null, g: 'Personeel: drie mensen vertrekken' };
+  const zonder = (...weg) => ALLES.filter(r => !weg.includes(r));
+  assert.deepEqual(leest(ALLES), open);
+  assert.deepEqual(leest(zonder('geld')), (({ b, ...rest }) => ({ ...rest, a: 'afgeschermd' }))(open), 'budget en status in een keer');
+  assert.deepEqual(leest(zonder('mens')), { ...open, c: 'afgeschermd', d: 'afgeschermd' }, 'waarom het werk van iemand anders werd');
+  assert.deepEqual(leest(ALLES, true), { ...open, c: 'afgeschermd', d: 'afgeschermd' }, 'een externe leest dat ook niet');
+  assert.deepEqual(leest(zonder('besluit')), { ...open, g: 'afgeschermd' }, 'de titel van een besluit');
+  assert.equal(w.gebeurtenissen[0].reden, 'de aannemer is failliet', 'het log zelf blijft heel');
+
+  const dossier = (rechten, extern) => route(w, { l: { extern }, rechten }, '/api/bedrijf/dossier', { type: 'project', id: 'P1' })
+    .tijdlijn.filter(r => r.bron === 'werkruimte').map(r => [r.wat, r.reden]);
+  const [praktijk, gewoon] = [['praktijk-budget', 'de marge op deze klant'], ['project-gewijzigd', 'status']];
+  assert.deepEqual(dossier(ALLES), [praktijk, gewoon]);
+  assert.deepEqual(dossier(zonder('klant')), [['praktijk-budget', null], gewoon], 'het dossier vertelt niet wat er met de klant is besproken');
+  assert.deepEqual(dossier(ALLES, true), [['praktijk-budget', null], gewoon]);
+});
+
+test('11. wat er niet staat, wordt gezegd: afgeschermd of ingekort', () => {
+  const w = { code: 'PROEF', projecten: rij('P1'), gebeurtenissen: Array.from({ length: 301 }, (_, i) => ({ id: 'g' + i, objectType: 'project',
+    objectId: 'P1', eventType: 'project.status', reden: null, bron: 'werk/project', actor: 'Lisa', occurredAt: '2027-02-01T09:00:00.000Z' })) };
+  const lang = route(w, { l: {}, rechten: ALLES });
+  assert.deepEqual([lang.regels.length, lang.aantal, lang.totaal, lang.afgekapt, lang.regels[0].id], [300, 300, 301, true, 'g300']);
+  w.gebeurtenissen.pop();
+  const heel = route(w, { l: {}, rechten: ALLES });
+  assert.deepEqual([heel.aantal, heel.totaal, heel.afgekapt], [300, 300, false]);
+
+  assert.doesNotMatch(heel.let, /uw rechten/, 'wie alles mag zien, mist niets');
+  assert.match(route(w, { l: {}, rechten: ['project'] }).let, /uw rechten niet tonen.*budgetten; afspraken met klanten; .*besluit/);
+  const extern = route(w, { l: { extern: true }, rechten: ALLES }).let;
+  assert.match(extern, /afspraken met klanten; waarom werk van iemand anders werd\)/);
+  assert.doesNotMatch(extern, /budgetten/, 'alleen wat deze lezer werkelijk mist');
 });

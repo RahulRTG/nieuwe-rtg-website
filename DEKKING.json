@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T18:46:06.475Z",
-    "commit": "1ec6881d7ba7132777058a1c250435ea6654edb6",
+    "op": "2026-12-28T19:24:25.428Z",
+    "commit": "ea34fa2b026e5bcb2112c1167b8eb45fd1ffbdff",
     "broncommit": null,
-    "routesToen": 5740
+    "routesToen": 5742
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "vorige-unie-termijn.log",
-        "bytes": 185842,
-        "sha256": "d47b00bab1a9961724adf152b7ff4f9d1e62cb4c91615cbe21dd6561391b9b5f"
+        "pad": "vu.log",
+        "bytes": 185894,
+        "sha256": "86c197d12b9404bfd132fcc4741ce2860065c0ed045c0ad92cb73a831228c102"
       },
       {
-        "pad": "termijn-routes.log",
-        "bytes": 5363,
-        "sha256": "91e50f33fb1fbea764b19d79e4c07017d19cf14efe2644c54050ba30c841e040"
+        "pad": "x.log",
+        "bytes": 2847,
+        "sha256": "ec7c6ff7ddc8b3764a39f5c423e6b96a49b088f6e789bbfcd6648ca3829b4415"
       }
     ],
     "suiteStatus": null
@@ -1108,6 +1108,8 @@
     "POST /api/foundation/school/incident/handel-af",
     "POST /api/foundation/school/incident/lijst",
     "POST /api/foundation/school/incident/meld",
+    "POST /api/foundation/school/invoer/lees",
+    "POST /api/foundation/school/invoer/neem",
     "POST /api/foundation/school/journaal",
     "POST /api/foundation/school/kantine/saldo",
     "POST /api/foundation/school/klas",

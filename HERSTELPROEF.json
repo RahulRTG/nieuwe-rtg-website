@@ -3,10 +3,10 @@
  "gemeten": {
   "paren": 106,
   "exact": 15,
-  "compensatie": 43,
+  "compensatie": 45,
   "geenHerstel": 0,
-  "nietBeproefd": 4,
-  "wereldOntbreekt": 44,
+  "nietBeproefd": 0,
+  "wereldOntbreekt": 46,
   "ordeAfhankelijk": 0,
   "buitenTweedeRonde": 0
  },
@@ -124,19 +124,15 @@
    "heen": "/api/beraad/open",
    "terug": "/api/beraad/sluit",
    "rol": "member",
-   "uitslag": "nietBeproefd",
-   "heenStatus": 400,
-   "geraakt": [],
-   "reden": "de heenweg gaf status 400 (Een beraad hangt vandaag alleen aan een genootschap.): er is niets gebeurd om terug te draaien"
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
   },
   {
    "heen": "/api/beraad/sluit",
    "terug": "/api/beraad/open",
    "rol": "member",
-   "uitslag": "nietBeproefd",
-   "heenStatus": 404,
-   "geraakt": [],
-   "reden": "de heenweg gaf status 404 (Dit beraad ken ik niet, of je bent geen lid van het genootschap waarin het loopt.): er is niets gebeurd om terug te draaien"
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
   },
   {
    "heen": "/api/care/annuleer",
@@ -459,19 +455,39 @@
    "heen": "/api/member/democratie/actie/start",
    "terug": "/api/member/democratie/actie/stop",
    "rol": "member",
-   "uitslag": "nietBeproefd",
-   "heenStatus": 403,
-   "geraakt": [],
-   "reden": "de heenweg gaf status 403 (Een kwestie inbrengen kan met elk eigen account, ook een gratis account. Met een demosessie niet: dan kan niemand u late): er is niets gebeurd om terug te draaien"
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "nietTerug": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   {
    "heen": "/api/member/democratie/actie/stop",
    "terug": "/api/member/democratie/actie/start",
    "rol": "member",
-   "uitslag": "nietBeproefd",
-   "heenStatus": 403,
-   "geraakt": [],
-   "reden": "de heenweg gaf status 403 (Een kwestie inbrengen kan met elk eigen account, ook een gratis account. Met een demosessie niet: dan kan niemand u late): er is niets gebeurd om terug te draaien"
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "nietTerug": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   {
    "heen": "/api/member/rtmail/regel/maak",
@@ -1220,8 +1236,8 @@
   "de opwarmronde kan een EENMALIG gevolg opslokken: kost de eerste aanmaak iets (een kostenregel, een eerste inrichting), dan gebeurt dat in de opwarmronde en ziet de meting het niet. `exact` betekent hier dus: exact bij een tweede en volgende uitvoering. Zonder die ronde was `exact` onbereikbaar, dus dit is een gekozen ruil en geen vergissing -- /api/meet/maak stond in de eerste ronde op compensatie met `kosten` als reden, en staat er nu op exact"
  ],
  "stempel": {
-  "op": "2026-12-28T15:18:05.465Z",
-  "commit": "799eb83e",
+  "op": "2026-12-28T15:53:52.079Z",
+  "commit": "38b94518",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/herstelproef.js",

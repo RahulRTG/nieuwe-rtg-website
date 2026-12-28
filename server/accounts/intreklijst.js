@@ -144,9 +144,7 @@ module.exports = function maakIntreklijst(strikt) {
     if (typeof sid !== 'string' || !/^[A-Za-z0-9_-]{12}$/.test(sid)) return false;
     if (intrekSignaal.sessieIngetrokken(sid)) return true;
     try {
-      const r = S.zin('SELECT MAX(verloopt) AS verloopt FROM ingetrokken_tokens WHERE hash IN (?, ?)')
-        .get(vingerVanSid(sid), kluis.sign('sessie:' + sid));
-      return !!r && Number(r.verloopt) >= klok.nu();
+      return require('./intrekblik').ingetrokkenTot(sid) >= klok.nu(); // hooguit een databasevraag per beurt
     } catch (e) { e.code = e.code || 'INTREKOPSLAG_ONZEKER'; throw e; }
   }
 

@@ -140,7 +140,7 @@ function maakSessies({ db, save, crypto, sessieIngetrokken }) {
     /* Ook recordsessies volgen de centrale tokenintrekking. Alleen vertrouwen
        op het vluchtige `weg`-bericht laat een herstart na gemiste Pub/Sub de
        oude snapshot weer accepteren. De Redis-replay landt juist hier. */
-    if (intrekSignaal.tokenIngetrokken(token)) {
+    if (intrekSignaal.vingerIngetrokken(h)) { // dezelfde sha256 als tokenHash
       verwijder(h, false); bewaar(); return null;
     }
     const leiding = intrekSignaal.stand();

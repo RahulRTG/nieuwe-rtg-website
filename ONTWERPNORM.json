@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 123,
+    "schermenMetStijlblok": 121,
     "important": 7410
   },
   "uitzonderingen": [],
@@ -1481,18 +1481,6 @@
       "bytes": 1961,
       "important": 0,
       "hex": 0
-    },
-    "public/apps/verificatie.html": {
-      "blokken": 1,
-      "bytes": 3355,
-      "important": 0,
-      "hex": 4
-    },
-    "public/apps/vertegenwoordiging.html": {
-      "blokken": 1,
-      "bytes": 4561,
-      "important": 0,
-      "hex": 4
     },
     "public/apps/vonk.html": {
       "blokken": 1,

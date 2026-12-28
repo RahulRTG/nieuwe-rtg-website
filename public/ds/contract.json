@@ -171,7 +171,8 @@
     "foundation-leswerk",
     "foundation-registreren",
     "foundation-publiek",
-    "school"
+    "school",
+    "vertrouwen"
   ],
   "themabaar": [
     "--ds-grond",
@@ -458,6 +459,8 @@
     "public/apps/foundation/registreren.html": "test/foundation-registreren-ds.e2e.js",
     "public/apps/foundation/os-publiek.html": "test/foundation-publiek-ds.e2e.js",
     "public/apps/rtgschool.html": "test/school-ds.e2e.js",
-    "public/apps/lesmaker.html": "test/school-ds.e2e.js"
+    "public/apps/lesmaker.html": "test/school-ds.e2e.js",
+    "public/apps/verificatie.html": "test/verificatie.e2e.js",
+    "public/apps/vertegenwoordiging.html": "test/vertegenwoordiging.e2e.js"
   }
 }

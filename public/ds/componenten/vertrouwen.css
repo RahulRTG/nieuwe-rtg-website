@@ -1,0 +1,34 @@
+/* Identiteit en vertegenwoordiging: begrijpelijke status, expliciete toestemming. */
+@layer rtg.component {
+ .ds-vertrouwen { padding-block-end:calc(var(--ds-edge-hoogte) + 3rem + env(safe-area-inset-bottom)); }
+ .ds-vertrouwen-kop,.ds-vertrouwen main { max-inline-size:54rem; margin-inline:auto; padding:var(--ds-ruimte-6); }
+ .ds-vertrouwen-kop { border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-vertrouwen .ey { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); margin-block-end:var(--ds-ruimte-4); }
+ .ds-vertrouwen :is(section,.kaart,.stap) { margin-block:var(--ds-ruimte-6); overflow-wrap:anywhere; }
+ .ds-vertrouwen :is(.kaart,.stap) { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-vertrouwen h2 { font:400 var(--ds-maat-kop) var(--ds-letter-display); margin-block:var(--ds-ruimte-4); }
+ .ds-vertrouwen h3 { font:500 1rem var(--ds-letter-tekst); margin-block:var(--ds-ruimte-3); }
+ .ds-vertrouwen :is(.uitleg,.meta,.leeg,.sub,.nr,.t,[role="status"]) { color:var(--ds-inkt-zacht); line-height:1.7; margin-block:var(--ds-ruimte-3); }
+ .ds-vertrouwen .sub { display:block; font-size:var(--ds-maat-klein); }
+ .ds-vertrouwen :is(.stand,.merk,.klaar) { display:inline-block; border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); color:var(--ds-inkt); font-size:var(--ds-maat-klein); }
+ .ds-vertrouwen :is(.stand.verified,.stand.actief,.klaar) { border-color:var(--ds-detail-groen); }
+ .ds-vertrouwen :is(.stand.rejected,.stand.verlopen,.stand.ingetrokken) { border-color:var(--ds-detail-rood); }
+ .ds-vertrouwen .merk { margin-inline-start:var(--ds-ruimte-3); border-color:var(--ds-detail-blauw); }
+ .ds-vertrouwen .rij { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; margin-block:var(--ds-ruimte-4); }
+ .ds-vertrouwen .knop { color:var(--ds-inkt); background:transparent; font:inherit; border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); min-block-size:var(--ds-doel); padding:var(--ds-ruimte-3) var(--ds-ruimte-4); max-inline-size:100%; overflow-wrap:anywhere; cursor:pointer; }
+ .ds-vertrouwen .knop:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-vertrouwen .knop.weg { border-color:var(--ds-detail-rood); }
+ .ds-vertrouwen .knop:disabled { opacity:.55; cursor:default; }
+ .ds-vertrouwen [data-ds-actie] { border:0; border-block-end:1px solid var(--ds-lijnkleur); padding-inline:0; margin-inline-end:var(--ds-ruimte-4); }
+ .ds-vertrouwen :is(button,input):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-vertrouwen .lijst { list-style:none; padding:0; }
+ .ds-vertrouwen .lijst li { padding-block:var(--ds-ruimte-3); border-block-start:1px solid var(--ds-lijnkleur); line-height:1.65; overflow-wrap:anywhere; }
+ .ds-vertrouwen .nee li { border-block-start-color:var(--ds-detail-rood); }
+ .ds-vertrouwen .vink { display:flex; gap:var(--ds-ruimte-3); align-items:start; padding-block:var(--ds-ruimte-3); line-height:1.6; cursor:pointer; }
+ .ds-vertrouwen .vink input { inline-size:1.5rem; block-size:1.5rem; flex-shrink:0; accent-color:var(--ds-accent); margin-block-start:.2rem; }
+ .ds-vertrouwen .let { border-inline-start:1px solid var(--ds-detail-goud); padding-inline-start:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); line-height:1.65; }
+ .ds-vertrouwen .spoor { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-3); border-block-start:1px solid var(--ds-lijnkleur); line-height:1.65; }
+ .ds-vertrouwen .spoor .t { margin:0; font-variant-numeric:tabular-nums; }
+ .ds-vertrouwen dialog { background:var(--ds-grond); color:var(--ds-inkt); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); inline-size:min(34rem,calc(100% - 2rem)); max-block-size:85dvh; overflow:auto; padding:var(--ds-ruimte-6); margin:auto; }
+ .ds-vertrouwen dialog::backdrop { background:var(--ds-glas); }
+}

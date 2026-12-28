@@ -1861,3 +1861,31 @@ onvolledige minificatie-uitvoer van de eerdere mislukte build is vervangen
 door de volledige nieuwe build.
 
 Build en volledige repositorycontrole (78 regels) zijn op de definitieve bron geslaagd. De DS-ratel is aangescherpt naar 191 gemigreerde schermen. De 912 verlopen APPWERKT-bewijzen blijven open; dit is geen productiekwalificatie. Logs: `.review/school-build-herkansing.log` en `.review/school-check-herkansing.log`.
+
+### Identiteitsverificatie en vertegenwoordiging — toestemming en status
+
+`/apps/verificatie.html` en `/apps/vertegenwoordiging.html` gebruiken de centrale
+DS-component `vertrouwen.css`, zonder lokale stijllagen. Wereldaccenten blijven
+behouden. Edge biedt status, privacyuitleg, team, eigen grens en handelingen als
+contextuele leesacties. Uploaden, accepteren, begrenzen en intrekken blijven
+expliciete handelingen bij de bestaande controllers en serverroutes.
+
+Statusmeldingen blijven leesbaar en worden toegankelijk aangekondigd. Het
+toestemmingsvenster opent bij de uitleg, niet bij de bevestigingsknop. Interne
+documentnamen zijn uit de gebruikersuitleg verwijderd; bevoegdheidsregels zijn
+ongewijzigd. Intrekken wist de eerdere handelingen niet.
+
+**35 gerichte controles geslaagd, zonder overgeslagen tests**, waaronder twee
+echte browserketens: upload, menselijke beoordeling en teruglezing; voorstel,
+mislukte bevestiging, expliciet accepteren, begrenzen, intrekken en heropenen.
+Edge veroorzaakt geen mutatie. Beide schermen zijn gecontroleerd op 390, 820
+en 1440 px, drie thema's, RTL, 200% tekst, overloop en één Edge. Het
+toestemmingsvenster is tevens op alle drie formaten gecontroleerd. De mobiele
+simulatie is visueel bekeken. Log: `.review/vertrouwen-definitief.log`; beelden:
+`.review/vertrouwen-beelden/`.
+
+Stand: **193/332 HTML-schermen**, 139 resterend. Deze proeven kwalificeren niet
+de volledige identiteitsketen, alle delegatievarianten of productievoorzieningen.
+De bestaande EAP- en Trust Anchor-beperkingen blijven open. Geen productiepublicatie.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. De DS-ratel is aangescherpt naar 193 schermen. De 912 verlopen APPWERKT-bewijzen blijven open. Logs: `.review/vertrouwen-build.log` en `.review/vertrouwen-check.log`.

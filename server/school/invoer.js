@@ -14,7 +14,7 @@
 const { decodeer } = require('../kern/uploadquarantaine');
 const { leesBestand, MAX_MODULES } = require('./invoer-lezer');
 
-const MAX_BYTES = 4 * 1024 * 1024, MAX_TEKENS = 600000;
+const MAX_BYTES = 5.5 * 1024 * 1024, MAX_TEKENS = 600000;
 /* Het huis haalt < en > uit alle tekst. In een som zou "3 < 5" dan "3 5" worden;
    deze tekens lijken erop en blijven staan. */
 const hoekjes = (t) => String(t).replace(/</g, '‹').replace(/>/g, '›');
@@ -27,8 +27,8 @@ module.exports = (sctx, { leesModule, max }) => {
     const s = bijlageBrug && bijlageBrug.opslag;
     if (!s) return res.status(503).json({ error: 'Bestanden controleren kan nu niet. Probeer het later opnieuw.' });
     let d;
-    try { d = decodeer(req.body.dataUrl); } catch (e) { return res.status(400).json({ error: 'Kies een Word-bestand of een Common Cartridge.' }); }
-    if (d.buf.length > MAX_BYTES) return res.status(400).json({ error: 'De tekst in dit bestand is samen groter dan 4 MB. Voer het in delen in.' });
+    try { d = decodeer(req.body.dataUrl); } catch (e) { return res.status(400).json({ error: 'Kies een Word-bestand, PowerPoint, pdf of cursusexport.' }); }
+    if (d.buf.length > MAX_BYTES) return res.status(400).json({ error: 'De tekst in dit bestand is samen te groot. Voer het in delen in.' });
     const scan = await s.scan('school:' + k.code, req.body.dataUrl);
     if (scan) return res.status(scan.status).json({ error: scan.error });
     let r;
@@ -43,6 +43,7 @@ module.exports = (sctx, { leesModule, max }) => {
       Object.assign({ soort: x.soort, titel: net(x.titel, 100) }, x.soort === 'link' ? { url: x.url } : { tekst: net(x.tekst, 8000) })) }));
     res.json({ ok: true, soort: r.soort, modules, nietMee: r.nietMee, rechten: schoon(r.rechten, 400),
       uitleg: 'Dit is een voorstel; er is nog niets bewaard. Kijk het na: opmaak, afbeeldingen en formules komen niet mee.' +
+        (r.soort === 'Pdf' ? ' Een pdf bewaart geen alinea\'s of koppen; die leiden wij af uit de opmaak. Heeft u het originele Word- of PowerPoint-bestand, gebruik dan dat.' : '') +
         (hoek ? ' De tekens kleiner dan en groter dan staan er als ‹ en ›.' : '') });
   });
 

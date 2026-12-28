@@ -8,7 +8,7 @@
 window.SPart = window.SPart || {};
 window.SPart.invoerPakket = (function () {
   'use strict';
-  var TEKST = /\.(xml|x?html?)$/i, STUK = 'Dit bestand is geen leesbaar Word-bestand of cursuspakket.', MAX = 4 * 1024 * 1024;
+  var TEKST = /\.(xml|rels|x?html?)$/i, STUK = 'Dit bestand is geen leesbare Word, PowerPoint, pdf of cursusexport.', MAX = 4 * 1024 * 1024;
   function fout(t) { return new Error(t); }
   async function kijk(file, van, tot) { return new DataView(await file.slice(van, tot).arrayBuffer()); }
 

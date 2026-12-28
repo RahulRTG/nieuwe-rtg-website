@@ -1094,25 +1094,33 @@ als de leraar dat bij de opdracht aanzet. De regels staan in
 
 ### Bestaand lesmateriaal invoeren
 
-Een school die overstapt, neemt haar lessen mee. `school/invoer.js` leest een
-Word-bestand (geknipt op de koppen) of een Common Cartridge, de open vorm die
-Canvas, Blackboard en Moodle kunnen maken. De route `lees` geeft een voorstel en
-bewaart niets, ook het bestand niet; `neem` zet de gekozen modules als concept in
-de klas, alles of niets.
+Een school die overstapt, neemt haar lessen mee. `school/invoer.js` leest Word,
+PowerPoint, pdf en Common Cartridge, de open vorm die Canvas, Blackboard en
+Moodle kunnen maken. Word en pdf worden geknipt op de koppen, PowerPoint per dia.
+De route `lees` geeft een voorstel en bewaart niets, ook het bestand niet. De
+docent verbetert titels, koppen en tekst en haalt weg wat niet hoeft; `neem` zet
+de gekozen modules daarna als concept in de klas, alles of niets.
 
 - **Zonder gebruiksrecht komt er niets in.** De docent zegt op welke grond en van
   wie. Dat hangt aan elk stuk, de klas ziet de bron, en loopt het recht af of
   wordt het ingetrokken, dan gaat ook de tekst dicht. Het blijft een verklaring
   van de docent; RTG toetst geen licentie.
 - **Wat niet meekomt, staat in het verslag:** toetsen, discussies, opdrachten,
-  koppelingen, pdf's, beeld en geluid. Een formule of afbeelding in de tekst laat
+  koppelingen, losse bestanden, beeld en geluid. Een formule of afbeelding in de tekst laat
   een plek met een naam achter, geen stil gat.
 - **Een reservekopie van Moodle en een eigen export van Blackboard worden
   geweigerd.** Daar kunnen gegevens van leerlingen in zitten.
+- **Een pdf is een afdruk.** Alinea's, kolommen, koppen en machten zijn afgeleid
+  uit de opmaak (`school/pdf-opmaak.js`), en het scherm zegt dat erbij. Een scan
+  zonder tekst, een beveiligde pdf en een pdf waarvan de letters niet zijn terug te
+  lezen, worden geweigerd met uitleg. Er wordt niets geraden uit een plaatje.
+- **Notities van de spreker en verborgen dia's gaan niet mee** uit PowerPoint: daar
+  staan vaak antwoorden in. Het verslag noemt de dia.
 - **Beeld en geluid verlaten de computer van de docent niet.** De browser stuurt
-  alleen de tekstdelen van het pakket, tot 4 MB.
-- **Beproefd met zelfgemaakte pakketten** volgens de openbare opbouw. Een echte
-  export van een school is nog niet geprobeerd; doe dat voor livegang.
+  alleen de tekstdelen: tot 4 MB uit een pakket, tot 5,5 MB uit een pdf.
+- **Beproefd met** twee echte uitgaven van SLO (pdf) en verder met zelfgemaakte
+  bestanden. Een echte export van een school is nog niet geprobeerd; doe dat voor
+  livegang.
 
 ### Een eigen vragenbank
 
@@ -1146,8 +1154,7 @@ en het meten van klikgedrag.
 klas. Dat raakt de kinderbescherming.
 
 *Nog niet gebouwd:* audio en video als bijlage en aantekeningen in een document,
-LTI en SCORM, pdf en PowerPoint invoeren, videolessen via een
-externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
+LTI en SCORM, videolessen via een externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 
 ---
@@ -1222,7 +1229,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
 | 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een eigen vragenbank per klas (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. Nog geen bank voor de hele school |
 | 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
-| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |
+| 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word, PowerPoint, pdf en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
 | 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |
 | 11. Knowledge Evolution | `uitgaveRaakt()` | **nieuw in de regels**: een nieuwe uitgave wijst de geraakte activiteiten aan. Nog geen scherm. Tussen rekenen 2006 en 2026 zegt hij weinig: daar is geen eis dezelfde gebleven |

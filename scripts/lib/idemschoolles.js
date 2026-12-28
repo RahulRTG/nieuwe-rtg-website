@@ -34,9 +34,9 @@ function maakVoorzieningen() {
     const uit = [];
     // een gezin met drie kinderen: aanmaken zit achter een rem per adres
     const g = await roep(post, '/gezin/maak', { gezinsnaam: 'Proefklas', naam: 'Ouder', pin: '1234', bevoegdGezin: true, privacyAkkoord: true });
-    for (const naam of ['Proefkind een', 'Proefkind twee', 'Proefkind drie']) {
-      const p = (await roep(post, '/gezin/profiel/maak', { code: g.code, token: g.token, naam, rol: 'kind', groep: 'kind', geboortedatum: '2016-05-05', pin: '2468' })).profiel;
-      const token = (await roep(post, '/gezin/profiel/kies', { gezinscode: g.gezinscode, profielId: p.id, pin: '2468' })).token;
+    for (const [naam, pin] of [['Proefkind een', '2461'], ['Proefkind twee', '2462'], ['Proefkind drie', '2463']]) {
+      const p = (await roep(post, '/gezin/profiel/maak', { code: g.code, token: g.token, naam, rol: 'kind', groep: 'kind', geboortedatum: '2016-05-05', pin })).profiel;
+      const token = (await roep(post, '/gezin/profiel/kies', { gezinscode: g.gezinscode, profielId: p.id, pin })).token;
       const kind = { code: g.code, token, klasCode: w.klasCode, sleutel: g.code + ':' + p.id };
       await roep(post, '/school/koppel', kind);
       uit.push(kind);

@@ -1,0 +1,55 @@
+{
+  "omgeving": {
+    "node": "v26.15.0",
+    "platform": "darwin",
+    "arch": "arm64"
+  },
+  "instrument": {
+    "commit": "aefb1e50b78298df2112d69c33dd36cc8aadcef2",
+    "pad": "test/fixtures/cure-git-paden.cjs",
+    "blob": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
+  },
+  "garanties": [
+    "ascii",
+    "unicode",
+    "tab",
+    "newline",
+    "quote",
+    "eindspatie",
+    "retirement",
+    "hernoeming"
+  ],
+  "maten": [
+    "onherkende-paden"
+  ],
+  "budget": {
+    "perProefMs": 10000,
+    "totaalMs": 300000
+  },
+  "formaat": "rtg-herhaalhistorie-v1",
+  "basis": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+  "scope": [
+    "AGENTS.md",
+    "ARCHITECTUUR.md",
+    "BEWIJS.md",
+    "EXPERIENCEWERKT.json",
+    "FUNCTIES.md",
+    "STILLEZING.json",
+    "ZERO.md",
+    "docs/cure.md",
+    "scripts/codearchitect.js",
+    "scripts/deltapoort.js",
+    "scripts/lib/basis.js",
+    "scripts/lib/codearchitect-preflight-cli.js",
+    "scripts/lib/invoerspoor.js",
+    "scripts/lib/proof-envelope-cure.js",
+    "scripts/lib/proof-envelope.js",
+    "test/codearchitect-preflight-cli.test.js",
+    "test/codearchitect-preflight.test.js",
+    "test/deltapoort.test.js",
+    "test/invoerspoor-takken.test.js",
+    "test/invoerspoor.test.js",
+    "test/proof-envelope-cure.test.js"
+  ],
+  "einde": "4010660db6a4bdb09dd0581ea788b07e6ccc4e72"
+}

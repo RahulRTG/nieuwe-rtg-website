@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T23:41:55.933Z",
-    "commit": "ccf9276ed",
+    "op": "2026-12-28T23:54:12.046Z",
+    "commit": "eb49f1137",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9121,6 +9121,21 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "herhaalhistorie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalhistorie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-history-proof/herhaalhistorie.test.js.evidence.json",
+        "sha256": "2dcb80f4d345ec569acae053a8e53f37bbe326fd27120eee4b88b4f8fbf6d9b6",
+        "commit": "eb49f1137ca1da4633d1907558e8264034c58cfd",
+        "sourceSha256": "a2e61005b3a1373c3546183d6d716298697189e23d04ac4cafd09a87ebbd4cf1",
+        "testSha256": "db48bb6ebeca4dba038d1a5b3d505a9de25c58ffdf356a1eb0864f842520b0ec"
+      }
     },
     "herhaalpakket.test.js": {
       "soort": "puur",

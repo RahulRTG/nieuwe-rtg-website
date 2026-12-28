@@ -577,3 +577,18 @@ productruntime. De kleine historiehelper orkestreert het bestaande herhaalpakket
 herstel, procesbeoordeling en bewijsgrenzen blijven bij de vergelijker.
 Volledige mergegeschiedenis, architectuurbesluiten en algemene causale kennis
 zijn hiermee nog niet gekwalificeerd.
+
+Kwalificatie: 90 gecombineerde historie-, vergelijkings-, transformatie- en
+herhaalpakkettests slagen zonder skips. De bestaande mutatiemotor mat 20/20
+groen vóór de mutatie, één assertiefout met de stabiliteitscontrole uitgeschakeld
+en 20/20 groen na herstel. Dit is instrumentkwalificatie, geen onafhankelijk examen.
+
+De echte proef staat herhaalbaar in `test/fixtures/cure-git-historie.json`:
+zes commits van `64d5f345c` tot `4010660db`, 21 bronpaden, dezelfde acht
+Git-padgaranties en hetzelfde gepinde instrument. Bij `9a2e258ee` gaan unicode,
+tab, newline, quote, retirement en hernoeming van FAIL naar PASS; onherkende
+paden dalen van zes naar nul. De latere commits behouden alle acht garanties.
+De gemeten ronde duurde 23,88 seconden binnen 300 seconden budget. Runtime:
+Node 26.15.0/macOS/arm64; een andere omgeving vereist eigen kwalificatie.
+Deze waarneming lokaliseert de eerder gerepareerde probleemklasse en verklaart
+niet automatisch waarom andere historische architectuurproblemen ontstonden.

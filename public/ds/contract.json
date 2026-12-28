@@ -165,7 +165,8 @@
     "foundation-buurt",
     "foundation-bestuur",
     "foundation-persoonsportalen",
-    "foundation-informatie"
+    "foundation-informatie",
+    "foundation-gezinboek"
   ],
   "themabaar": [
     "--ds-grond",
@@ -442,6 +443,8 @@
     "public/apps/foundation/os-portaal.html": "test/foundation-werkportalen-ds.e2e.js",
     "public/apps/foundation/os-veld.html": "test/foundation-werkportalen-ds.e2e.js",
     "public/apps/foundation/rechten.html": "test/foundation-informatie-ds.e2e.js",
-    "public/apps/foundation/winkel.html": "test/foundation-informatie-ds.e2e.js"
+    "public/apps/foundation/winkel.html": "test/foundation-informatie-ds.e2e.js",
+    "public/apps/foundation/gezondheid.html": "test/foundation-gezinboek-ds.e2e.js",
+    "public/apps/foundation/babyboek.html": "test/foundation-gezinboek-ds.e2e.js"
   }
 }

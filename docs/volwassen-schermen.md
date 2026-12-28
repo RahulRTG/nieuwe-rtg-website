@@ -1621,3 +1621,52 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes
 strakker vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven
 open. Logs: `.review/informatie-build.log`, `.review/informatie-check.log` en
 `.review/informatie-ratel.log`. Geen productiepublicatie.
+
+### Gezondheidsmaatje en Fotoboekje — 28 december 2026
+
+`gezondheid.html` en `babyboek.html` gebruiken één DS-root, de centrale gezins-
+componenten en dezelfde Edge. De nieuwe gedeelde component gezinboek verzorgt
+persoonskeuzes, formulieren, eigen foto's, meetbalken en de fotoviewer. Oude
+stijlblokken, palet en levendekleur zijn verwijderd; er zijn geen nieuwe foto's
+of medische adviezen toegevoegd. De bestaande deelkeuze blijft aanwezig.
+
+Gezondheidsmaatje geeft invoervelden duidelijke toegankelijke namen. Edge
+bereidt een medicijn of afspraak voor door het juiste veld te focussen; het
+registreert geen inname en geeft geen toestemming. Gezinsleden hebben een
+expliciete selectiestatus. Apart toestemming weigeren, geven en met WIS
+intrekken blijven bestaande bronhandelingen. Een mislukte overzichtsaanvraag
+wist oude weergave en exportmodel, in plaats van eerdere gezondheidsgegevens
+als actuele informatie te laten staan. Alleen het nieuwste leesantwoord telt.
+
+Fotoboekje biedt via Edge eerst boekvoorbereiding en daarna momentvoorbereiding.
+Bij een ophaalfout biedt dezelfde actie opnieuw laden; een fout wordt niet als
+een leeg boekje getoond. De fotoviewer is een native modale dialoog met
+focusbegrenzing, Escape en focusherstel. Foto's openen ook met Enter of spatie;
+filter- en favorietknoppen publiceren hun selectiestatus. Bewaren, favoriet en
+verwijderen blijven bij de bestaande controller en domeinserver. De aanpassing
+maakt deze handelingen niet tot EAP-acties.
+
+33 afzonderlijke controles geslaagd, geen overgeslagen: vier nieuwe DS-browser-
+proeven, de bestaande toestemmingsbrowserproef en 28 bestaande domeincontroles
+voor gezondheid, gezondheidstoestemming en babyboek. De browserketens gebruiken
+een echte server met tijdelijke database: toestemming weigeren bewaart niets;
+gegeven toestemming bewaart een voorbeeldmiddel, een afspraak wordt teruggelezen,
+intrekking wist de gegevens; een boekje met tekst en een kleine testafbeelding
+wordt bewaard, heropend, favoriet gemaakt en verwijderd. Foutantwoorden worden
+alleen voor de expliciete ophaalfoutproeven opgewekt.
+
+Drie breedtes, drie thema's, RTL, 200% tekst, uitsluitend DS-bladen en één Edge
+zijn gemeten; mobiele en desktopbeelden zijn bekeken. De eerste nieuwe
+gezondheidsproeven wachtten op invoer achter de bestaande deelkeuze; de proef
+opent nu eerst het deel Per gezinslid, zoals een gebruiker dat doet. De poort
+of applicatie is hiervoor niet aangepast. Logs: `.review/gezinboek-gecontroleerd.log`
+en `.review/gezinboek-domein.log`; beelden: `.review/gezinboek-beelden/`.
+
+Migratiestand: **183/332 HTML-schermen**, 149 resterend. Geen volledige
+productiekwalificatie, geen externe medische beoordeling en geen productie-
+publicatie. De overige open kwalificatiepunten blijven gelden.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
+vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
+Logs: `.review/gezinboek-build.log`, `.review/gezinboek-check.log` en
+`.review/gezinboek-ratel.log`. Geen productiepublicatie.

@@ -419,6 +419,8 @@ hebben.
    en tussen "is er nog plek" en "hier is uw pas" past een tweede koper. Dus:
    reserveren verbruikt de plek meteen en synchroon, betalen gebeurt daarna, en
    pas dan komt de pas. Mislukt de betaling, dan gaat de plek meteen terug.
+   Zolang de betaling loopt, of als de bank nog geen antwoord gaf, blijft de plek
+   bij die verkoop: dezelfde betaalcode rondt haar af en boekt niet nog eens.
    Een reservering die niet op tijd wordt rondgemaakt, vervalt — en dat wordt
    *gerekend*, niet opgeruimd: een opruimtaak betekent dat de voorraad pas klopt
    zodra die taak liep.

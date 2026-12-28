@@ -67,8 +67,9 @@ vragen kan code niet voor je oplossen; die staan daar met naam.
 
 **Begin productie op een lege database met nieuwe sleutels.** Draaide dezelfde
 database eerst als demo (Magnaat Test), dan ruimt de eerste productiestart de
-demozaken, het demopersoneel en de demosessies op; het eigenaarsaccount van toen
-opent daar niet meer.
+demozaken, het demopersoneel, de meegeleverde demoleden en de demosessies op; het
+eigenaarsaccount van toen opent daar niet meer. Zaken en leden die zich zelf hebben
+aangemeld blijven staan.
 
 Voor de volledige checklist: `PRODUCTION.md` §6.
 

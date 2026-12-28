@@ -8,16 +8,10 @@
 'use strict';
 const { klokbeurt } = require('../../lib/klokbeurt');
 
-module.exports = ({ db, dagenTot, maakSeintjesIndex, nieuweVoor, fluisterPush }) => async function fluisterPushAlle() {
+module.exports = ({ leden, maakSeintjesIndex, nieuweVoor, fluisterPush }) => async function fluisterPushAlle() {
   const idx = maakSeintjesIndex();
-  const keys = new Set(Object.keys(db.data.fluister || {}));
-  const profs = ((db.data.onboarding || {}).profielen) || {};
-  for (const k in profs) {
-    const vv = profs[k] && profs[k].paspoort && profs[k].paspoort.vervaldatum;
-    if (vv && dagenTot(vv) <= 183) keys.add(k);
-  }
   let n = 0;
-  for (const k of keys) {
+  for (const k of leden()) {
     if (!nieuweVoor(k, idx).length) continue;
     const uit = await klokbeurt('fluister', () => fluisterPush(k, idx));
     if (uit) n += uit.gepusht;

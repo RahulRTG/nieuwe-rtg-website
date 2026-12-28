@@ -90,7 +90,7 @@ module.exports = (ctx) => {
 
   /* De rechten van een pas die er nog niet is: { rechten } of { error }. De verkoop vraagt dit
      ook VOOR de betaling (./verkoop.js), zodat niemand betaalt voor een pas die er niet kan komen. */
-  function rechtenVoor(e, d) {
+  function pasRechtenVan(e, d) {
     if (d.productId) {
       const prod = eigenVeld(e.producten, d.productId);
       return prod ? { rechten: prod.rechten.map(r => ({ ...r })) } : { status: 404, error: 'Dit product bestaat niet.' };
@@ -111,7 +111,7 @@ module.exports = (ctx) => {
     const soort = PAS_SOORTEN.includes(String(d.soort)) ? String(d.soort) : 'gast';
     const drager = schoon(d.drager, 60);
     if (!drager) return { status: 400, error: 'Op wiens codenaam staat deze pas?' };
-    const { rechten, ...geen } = rechtenVoor(e, d);
+    const { rechten, ...geen } = pasRechtenVan(e, d);
     if (!rechten) return geen;
     /* De handmatige uitgifte staat buiten elke antwoordcache (de code staat
        erin). Een herhaling met dezelfde sleutel, of dezelfde pas binnen vijf
@@ -162,7 +162,7 @@ module.exports = (ctx) => {
     });
   }
 
-  return { pasUitgeven, pasIn, rechtenVoor, pasIntrekken, pasToon, pasOpCode, pasReden: pt.reden, pasTelBinnen: pt.telBinnen,
+  return { pasUitgeven, pasIn, pasRechtenVan, pasIntrekken, pasToon, pasOpCode, pasReden: pt.reden, pasTelBinnen: pt.telBinnen,
     pasBeeld: pt.beeld, pasTransactie: pt.transactie, pasEditieIn: pt.editieIn, keurRecht, PAS_SOORTEN };
 };
 

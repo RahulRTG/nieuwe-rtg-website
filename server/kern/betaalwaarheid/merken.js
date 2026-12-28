@@ -25,7 +25,7 @@ module.exports = ({ vast, doos, save, gebeurtenis }) => {
   /* Is deze betaling in dit verzoek al afgehandeld? Ook terwijl het merk er even af is. */
   function heeft(id) { const s = lopend() && perVerzoek.get(lopend()); return !!s && s.merken.has(id); }
 
-  function haalWeg(merken) {
+  function merkEraf(merken) {
     for (const [id, m] of merken) {
       const r = doos()[id]; if (!r || r.afgehandeldAt !== m.at) continue;
       delete r.afgehandeldAt;
@@ -49,7 +49,7 @@ module.exports = ({ vast, doos, save, gebeurtenis }) => {
   async function zonderMerk(keur) {
     const s = lopend() && perVerzoek.get(lopend());
     if (!s) return vast(keur);
-    if (!s.bezig++) haalWeg(s.merken);
+    if (!s.bezig++) merkEraf(s.merken);
     try { return await vast(keur); } finally { if (!--s.bezig) zetTerug(s.merken); }
   }
 

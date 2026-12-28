@@ -12,7 +12,7 @@ const assert = require('node:assert/strict');
 const { spawn } = require('node:child_process');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const overslaan = URL ? false : 'geen DATABASE_URL';
+require('./infra').verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; hier gaat het juist om PostgreSQL');
 
 const BESTANDEN = [
   ['agenda-pro', 'een eigen wijziging lezen na een tussentijdse vastlegging'],
@@ -46,7 +46,7 @@ function draai(naam, databaseUrl, tmp) {
 }
 const telling = (uit, wat) => Number((new RegExp('^# ' + wat + ' (\\d+)$', 'm').exec(uit) || [])[1]);
 
-test('servertoetsen op PostgreSQL', { skip: overslaan, concurrency: TEGELIJK }, async t => {
+test('servertoetsen op PostgreSQL', { concurrency: TEGELIJK }, async t => {
   await Promise.all(BESTANDEN.map(([naam, raakt]) => t.test(naam + ': ' + raakt, async () => {
     const iso = await require('./lib/living-world-pg-database')(URL);
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-opg-'));

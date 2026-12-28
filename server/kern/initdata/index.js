@@ -6,7 +6,8 @@ module.exports = function initRealtime(ctx) {
   /* De zaken die er al staan liggen tijdens het zaaien apart: het zaaien raakt
      ze niet aan, en alleen een voorbeeldzaak krijgt het merkteken waar de
      opruiming onderaan op gaat (./voorbeelden.js). */
-  const zakenTerug = require('./voorbeelden')(ctx);
+  const { db } = ctx, metBestaande = require('./voorbeelden')(db.data.suppliers, ctx.ensureSupplierDefaults);
+  db.data.suppliers = [];
 
   /* Eerst het genre-register: alle bedrijfssoorten met hun sector en caps, van
      een plek. Dit stond verspreid over tien delen hier en zes kernmodules, elk
@@ -26,7 +27,7 @@ module.exports = function initRealtime(ctx) {
   require('./deel8-bouw')(ctx);
   require('./deel9-vakken')(ctx);
   require('./deel10-genres')(ctx);
-  zakenTerug();
+  db.data.suppliers = metBestaande(db.data.suppliers);
   /* De Salon-profielen pas nu alle voorbeeldzaken er staan: zonder bio en foto
      is een zaak voor leden onzichtbaar. */
   if (typeof ctx.salonProfielen === 'function') ctx.salonProfielen();

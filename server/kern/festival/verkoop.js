@@ -43,7 +43,7 @@ const LOOPT = { status: 409, code: 'betaling-loopt',
   error: 'Voor deze verkoop loopt nog een betaling met RTG Pay. Wacht even en rond haar af met dezelfde betaalcode.' };
 
 module.exports = (ctx) => {
-  const { crypto, schoon, editieVind, pasIn, rechtenVoor, ruimteIn, actief, productRechten,
+  const { crypto, schoon, editieVind, pasIn, pasRechtenVan, ruimteIn, actief, productRechten,
     pasTransactie, pasEditieIn } = ctx;
 
   const later = (moment, ms) => new Date(Date.parse(moment) + ms).toISOString();
@@ -63,7 +63,7 @@ module.exports = (ctx) => {
   const vanEenAnder = (v, claim) => !!v.betaling && v.betaling.claim !== claim;
   const rechtenVan = (e, v) => {
     const rechten = productRechten(e, v.product);
-    return rechten && rechten.length ? rechtenVoor(e, { rechten }) : { status: 409, error: 'Dit product geeft nergens toegang toe.' };
+    return rechten && rechten.length ? pasRechtenVan(e, { rechten }) : { status: 409, error: 'Dit product geeft nergens toegang toe.' };
   };
 
   /* ---------- stap 1: reserveren ---------- */

@@ -81,6 +81,9 @@ test('4. drie keer "weg" haalt een melding eraf; elke stem telt een keer', async
   const melder = await lid('rtg');
   const m = await api('/api/flits/meld', { soort: 'object', lat: IBIZA.lat - 0.05, lng: IBIZA.lng, land: 'ES' }, melder);
   const id = m.body.melding.id;
+  const beeld = () => api('/api/flits/rond', { lat: IBIZA.lat - 0.05, lng: IBIZA.lng, land: 'ES' }, melder);
+  let rond = await beeld();
+  assert.ok(rond.body.meldingen.some(x => x.id === id), 'de melding staat eerst in beeld');
   const s1 = await api('/api/flits/stem', { id, klopt: false }, await lid('rtg'));
   assert.equal(s1.body.weg, false);
   const kiezer = await lid('lifestyle');
@@ -89,7 +92,7 @@ test('4. drie keer "weg" haalt een melding eraf; elke stem telt een keer', async
   assert.equal(dubbel.body.al, true, 'dezelfde stemmer telt niet dubbel');
   const s3 = await api('/api/flits/stem', { id, klopt: false }, await lid('business'));
   assert.equal(s3.body.weg, true, 'drie stemmen "weg" en de melding is weg');
-  const rond = await api('/api/flits/rond', { lat: IBIZA.lat - 0.05, lng: IBIZA.lng, land: 'ES' }, melder);
+  rond = await beeld();
   assert.equal(rond.status, 200, 'het beeld gaat open, ook nu er een melding af is');
   assert.ok(!rond.body.meldingen.some(x => x.id === id));
 });

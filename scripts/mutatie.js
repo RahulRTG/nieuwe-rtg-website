@@ -601,6 +601,10 @@ const EIGEN_MODULE = new Map([
   ['werkos-factuur-idor.test.js', ['server/bedrijf/ondernemen-factuur.js']],
   // Leent alleen wachtOpWaarde uit ./helper; er is geen server en dus geen /api/ om over te liegen.
   ['klokbeurt.test.js', ['server/lib/klokbeurt.js']],
+  // Praat met de opslaglaag via test/lib/verzoekopslag.js; het onderwerp is de regel die een oude waarde weigert.
+  ['versiewissel.test.js', ['server/db/versiewissel.js']],
+  // Draait vijftien gewone toetsen in een kindproces op PostgreSQL. Wat hen daar groen houdt is de verzoeklaag.
+  ['servertoetsen-op-postgres.pg.test.js', ['server/db/verzoekwikkel.js']],
   ['werkos-werkruimtegrens.test.js', ['server/bedrijf/deuren.js']],
   ['werkos-sessiegrens.test.js', ['server/bedrijf/praktijk-delen.js']],
   ['werkos-rollengrens.test.js', ['server/bedrijf/rollen.js']],

@@ -5,11 +5,11 @@
 const test = require('node:test');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const URL = process.env.DATABASE_URL || process.env.PG_URL;
-const overslaan = URL ? false : 'geen DATABASE_URL';
+require('./infra').verplicht('pg', !!URL, 'DATABASE_URL ontbreekt; deze overgang speelt op PostgreSQL');
 const { publiekeEnv } = require('./lib/auditanker-sleutels');
 const { demoNaarProductie } = require('./lib/demonaarproductie');
 
-test('eerst demo, dan productie op dezelfde PostgreSQL: hij start, de demo is weg en dicht', { skip: overslaan }, async () => {
+test('eerst demo, dan productie op dezelfde PostgreSQL: hij start, de demo is weg en dicht', async () => {
   const { Pool } = require('../server/pgwire');
   const iso = await require('./lib/living-world-pg-database')(URL);
   const pool = new Pool({ connectionString: iso.url, max: 1 });

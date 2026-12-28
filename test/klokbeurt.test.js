@@ -181,10 +181,25 @@ test('post van buiten: een bericht aan drie ontvangers is een vastlegging, en "a
 
 test('de meldingenronde: ieder lid met iets nieuws een eigen vastlegging, en de rest geen', async () => {
   const spoor = opslag([null, conflict(), conflict()]), gepusht = [];
-  const ronde = require('../server/kern/fluister/pushronde')({ db: { data: { fluister: { a: {}, b: {}, c: {}, d: {} }, onboarding: {} } },
-    dagenTot: () => 999, maakSeintjesIndex: () => ({}), nieuweVoor: k => k === 'd' ? [] : ['iets'],
+  const ronde = require('../server/kern/fluister/pushronde')({ leden: () => new Set(['a', 'b', 'c', 'd']),
+    maakSeintjesIndex: () => ({}), nieuweVoor: k => k === 'd' ? [] : ['iets'],
     fluisterPush: k => { gepusht.push(k); context.noteerSave(); return { gepusht: 1 }; } });
   const regels = await hoor(async () => assert.deepEqual(await ronde(), { ok: true, gepusht: 2 }));
   assert.deepEqual(gepusht, ['a', 'b', 'b', 'c'], 'b botst twee keer; c komt er gewoon na, d heeft niets');
   assert.deepEqual(spoor, ['vast', 'mislukt', 'mislukt', 'vast']); assert.match(regels[0], /\[fluister\]/);
+});
+
+test('de meldingenronde: wie Rahul gebruikt doet mee, en wie zijn paspoort bijna verloopt ook', async () => {
+  opslag();
+  const { dagenTot, vandaag, plusDagen } = require('../server/kern/fluister/datumtaal'), gekregen = [];
+  const paspoort = dagen => ({ paspoort: { vervaldatum: plusDagen(dagen) } });
+  const fluister = { gebruikt: { weetjes: [], focus: {} } };
+  const db = { data: { fluister, onboarding: { profielen: { gebruikt: paspoort(20), verloopt: paspoort(100), later: paspoort(400), leeg: {} } } } };
+  const van = k => fluister[k] || (fluister[k] = { weetjes: [], focus: {} });
+  const { fluisterPushAlle } = require('../server/kern/fluister/seintjes')({ db, save() { context.noteerSave(); }, nu: () => 'nu', van, kijk: k => fluister[k] || { weetjes: [], focus: {} },
+    dagenTot, vandaag, datumUit: () => null, wanneer: () => '', notify: (k, m) => gekregen.push(k + ': ' + m.body.split(' (')[0]) });
+  assert.deepEqual(await fluisterPushAlle(), { ok: true, gepusht: 2 });
+  assert.deepEqual(gekregen, ['gebruikt: Je paspoort verloopt deze maand', 'verloopt: Je paspoort verloopt over ~6 maanden']);
+  assert.deepEqual(Object.keys(fluister), ['gebruikt', 'verloopt'], 'wie niets te melden heeft krijgt geen profiel');
+  assert.deepEqual(await fluisterPushAlle(), { ok: true, gepusht: 0 }, 'elk bericht gaat een keer uit');
 });

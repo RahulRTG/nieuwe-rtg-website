@@ -138,7 +138,17 @@ module.exports = (ctx) => {
     return { ok: true, gepusht: n };
   }
 
-  const fluisterPushAlle = require('./pushronde')({ db, dagenTot, maakSeintjesIndex, nieuweVoor, fluisterPush });
+  // wie er in de halfuurlijkse ronde meedoet
+  function rondeLeden() {
+    const keys = new Set(Object.keys(db.data.fluister || {}));
+    const profs = ((db.data.onboarding || {}).profielen) || {};
+    for (const k in profs) {
+      const vv = profs[k] && profs[k].paspoort && profs[k].paspoort.vervaldatum;
+      if (vv && dagenTot(vv) <= 183) keys.add(k);
+    }
+    return keys;
+  }
+  const fluisterPushAlle = require('./pushronde')({ leden: rondeLeden, maakSeintjesIndex, nieuweVoor, fluisterPush });
 
   function fluisterProfiel(key) {
     const p = kijk(key);

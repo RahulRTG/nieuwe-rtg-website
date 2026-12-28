@@ -17,12 +17,12 @@ const UIT_DE_MALL = [['ORFEVRE', 'Maison Orfèvre', 'retail'], ['CUIRHUIS', 'Le 
   .map(([code, name, type]) => ({ code, name, type, city: 'Ibiza' }));
 const IS = ['code', 'name', 'type', 'city'];
 
-module.exports = function legApart({ db, ensureSupplierDefaults }) {
-  const bestaand = Array.isArray(db.data.suppliers) ? db.data.suppliers : [];
-  db.data.suppliers = [];
+/* legApart(zaken) bewaart wat er stond; de functie die hij teruggeeft krijgt wat er gezaaid is en geeft de lijst
+   die het wordt. */
+module.exports = function legApart(zaken, ensureSupplierDefaults) {
+  const bestaand = Array.isArray(zaken) ? zaken : [];
 
-  return function terug() {
-    const gezaaid = db.data.suppliers;
+  return function terug(gezaaid) {
     voorbeeldcodes.noteer([...UIT_DE_MALL, ...gezaaid]);
     const voorbeeld = new Map([...BASIS, ...UIT_DE_MALL, ...gezaaid].map(s => [s.code, s]));
     for (const s of bestaand) {
@@ -32,6 +32,6 @@ module.exports = function legApart({ db, ensureSupplierDefaults }) {
     }
     const er = new Set(bestaand.map(s => s.code));
     for (const s of gezaaid) if (!er.has(s.code)) bestaand.push(Object.assign(s, { geseed: true }));
-    db.data.suppliers = bestaand;
+    return bestaand;
   };
 };

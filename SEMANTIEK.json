@@ -1,12 +1,12 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1289,
-  "verschillendeNamen": 779,
+  "catalogi": 1291,
+  "verschillendeNamen": 780,
   "namenInMeerDomeinen": 140,
   "woordenMetMeerBetekenissen": 121,
-  "betekenissenTotaal": 460,
+  "betekenissenTotaal": 461,
   "ergsteWoord": "SOORTEN",
-  "ergsteAantal": 49,
+  "ergsteAantal": 50,
   "dubbelingen": 37,
   "dubbelingLijst": [
     {
@@ -274,7 +274,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 49,
+      "betekenissenVanDitWoord": 50,
       "waar": [
         "server/kern/avond/plan.js",
         "server/kern/invoer.js"
@@ -533,7 +533,7 @@
     },
     {
       "naam": "SOORTEN",
-      "betekenissenVanDitWoord": 49,
+      "betekenissenVanDitWoord": 50,
       "waar": [
         "server/kern/bank/index.js",
         "server/kern/koppel.js"
@@ -894,8 +894,8 @@
   "top": [
     {
       "naam": "SOORTEN",
-      "domeinen": 51,
-      "betekenissen": 49,
+      "domeinen": 52,
+      "betekenissen": 50,
       "hoogsteOverlap": 0.2,
       "soort": "gemengd",
       "waar": [
@@ -1183,6 +1183,18 @@
             "betaling",
             "app",
             "partner"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/lesroute.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "uitleg",
+            "link",
+            "doel",
+            "opdracht"
           ]
         },
         {
@@ -3884,5 +3896,5 @@
       ]
     }
   ],
-  "bestanden": 5383
+  "bestanden": 5394
 }

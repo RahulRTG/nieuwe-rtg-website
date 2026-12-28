@@ -138,6 +138,15 @@ test('inleveren, terugsturen, opnieuw, beoordelen: een cijfer en een bewijs', as
   assert.equal(stevig.stukken, 1, 'een opdracht is een bewijs, ook na bijstellen');
 });
 
+test('het voorbeeld voor een rubric is meteen bruikbaar, bewaart niets en vraagt een klas', async () => {
+  const voor = (await kl('/school/opdracht/lijst')).body.opdrachten.length;
+  const r = await kl('/school/opdracht/rubric-concept', { doel: DOEL });
+  assert.equal(r.status, 200); assert.ok(r.body.rubric.length >= 3);
+  assert.equal((await kl('/school/opdracht/lijst')).body.opdrachten.length, voor, 'een voorbeeld is nog geen opdracht');
+  await opdracht({ rubric: r.body.rubric });
+  assert.equal((await fnd('/school/opdracht/rubric-concept', { klasCode: klas.code, personeelToken: 'fout' })).status, 403);
+});
+
 test('een leerling geeft zichzelf geen beoordeelde opdracht als bewijs', () => {
   const { maakBewijs } = require('../server/kern/onderwijs-bewijs');
   const kern = maakBewijs({ paspoort: () => ({ fase: 'po-g3', doelen: {} }), save() {}, nu: () => '2026-01-01', scho: x => x });

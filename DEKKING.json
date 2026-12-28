@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-27T20:06:54.173Z",
-    "commit": "a68e31e03cb7493c9a9e240dbd3d5bbc1c24d85e",
+    "op": "2026-12-28T09:52:45.163Z",
+    "commit": "47acac55d3c70760de5f18f3d9acfe1acebef6d8",
     "broncommit": null,
-    "routesToen": 5706
+    "routesToen": 5726
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "vorige-unie-d5c5db072374.log",
-        "bytes": 184312,
-        "sha256": "55221de6ef8451a37b72b80795354cb5614173230da63f61547fc10eecbbaa65"
+        "pad": "vorige-unie-2591026e9b61.log",
+        "bytes": 184398,
+        "sha256": "89e7eac2211dbec87f9a7a26dda8435977f30523f4e679b4f260c655de6ffe10"
       },
       {
-        "pad": "werkos-koppeling-routes.log",
-        "bytes": 83989,
-        "sha256": "ad1d67f6a32efdd267fba1b8635a20a47810691119154d626d9dc3aa66129cae"
+        "pad": "schoollesruimte-routes.log",
+        "bytes": 8831,
+        "sha256": "6e2ec145b36386ef536a1a13a741920c4d8e500a74cf2b96f82ccec3a9c7e98a"
       }
     ],
     "suiteStatus": null
@@ -1139,9 +1139,28 @@
     "POST /api/foundation/school/mededeling",
     "POST /api/foundation/school/mijn",
     "POST /api/foundation/school/mijn-rechten",
+    "POST /api/foundation/school/module/kopieer",
+    "POST /api/foundation/school/module/lijst",
+    "POST /api/foundation/school/module/maak",
+    "POST /api/foundation/school/module/mijn",
+    "POST /api/foundation/school/module/stuk-af",
+    "POST /api/foundation/school/module/weg",
+    "POST /api/foundation/school/module/zet",
     "POST /api/foundation/school/nieuwsbrief",
     "POST /api/foundation/school/nieuwsbrief/lijst",
     "POST /api/foundation/school/ontruiming",
+    "POST /api/foundation/school/opdracht/beoordeel",
+    "POST /api/foundation/school/opdracht/inleveren",
+    "POST /api/foundation/school/opdracht/inzending",
+    "POST /api/foundation/school/opdracht/lijst",
+    "POST /api/foundation/school/opdracht/maak",
+    "POST /api/foundation/school/opdracht/mijn",
+    "POST /api/foundation/school/opdracht/peer-geef",
+    "POST /api/foundation/school/opdracht/peer-verdeel",
+    "POST /api/foundation/school/opdracht/peer-vrijgeven",
+    "POST /api/foundation/school/opdracht/rubric-concept",
+    "POST /api/foundation/school/opdracht/sluit",
+    "POST /api/foundation/school/opdracht/uitstel",
     "POST /api/foundation/school/opleiding/zet",
     "POST /api/foundation/school/organisatie",
     "POST /api/foundation/school/overdracht/inlezen",
@@ -1210,6 +1229,7 @@
     "POST /api/foundation/school/toestemming/antwoord",
     "POST /api/foundation/school/toestemming/overzicht",
     "POST /api/foundation/school/toestemming/vraag",
+    "POST /api/foundation/school/toets/aanpassing",
     "POST /api/foundation/school/toets/antwoord",
     "POST /api/foundation/school/toets/bibliotheek",
     "POST /api/foundation/school/toets/cijfer",

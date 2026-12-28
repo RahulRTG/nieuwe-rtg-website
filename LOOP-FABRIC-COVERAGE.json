@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5702,
-    "mutationContracts": 5573,
+    "routes": 5722,
+    "mutationContracts": 5593,
     "screens": 329
   },
   "classifications": [
@@ -4856,6 +4856,7 @@
       "server/school/machtiging.js",
       "server/school/omroep.js",
       "server/school/rapport-tekst.js",
+      "server/school/toets.js",
       "server/school/verlof.js",
       "server/scim/groepen.js",
       "server/scim/sleutels.js",
@@ -5069,6 +5070,7 @@
       "server/routes/supplier/kassa/cadeaukaart.js",
       "server/routes/supplier/retail.js",
       "server/routes/webbrowser.js",
+      "server/school.js",
       "server/school/aanwezigheid.js",
       "server/school/verbonden.js"
     ],
@@ -17994,10 +17996,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 370,
-        "mutationRoutes": 342,
-        "declaredMutationSemantics": 143,
-        "sourceFileCount": 85,
+        "routeCount": 390,
+        "mutationRoutes": 362,
+        "declaredMutationSemantics": 163,
+        "sourceFileCount": 91,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -18018,7 +18020,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 69,
+        "sourceFilesOmitted": 75,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18140,10 +18142,10 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 217,
-        "mutationRoutes": 216,
-        "declaredMutationSemantics": 92,
-        "sourceFileCount": 58,
+        "routeCount": 237,
+        "mutationRoutes": 236,
+        "declaredMutationSemantics": 112,
+        "sourceFileCount": 64,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
@@ -18164,7 +18166,7 @@
           "server/school/excursie.js",
           "server/school/financien-beheer.js"
         ],
-        "sourceFilesOmitted": 42,
+        "sourceFilesOmitted": 48,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",

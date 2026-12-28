@@ -1,0 +1,29 @@
+/* Rekenen en tijd: dezelfde rustige werkruimte, bestaande lokale en serverklokken. */
+@layer rtg.component {
+ .ds-gereedschap__nav { display:flex; flex-wrap:wrap; gap:.5rem; border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-gereedschap__nav .knop { border:0; border-block-end:1px solid transparent; border-radius:0; }
+ .ds-gereedschap__nav .knop.aan { border-block-end-color:var(--ds-detail-goud); }
+ .ds-gereedschap select.ds-invoer { inline-size:auto; max-inline-size:100%; }
+ .ds-gereedschap .paneel:not(.open) { display:none; }
+ .ds-gereedschap #rkScherm { text-align:end; font-size:2rem; font-variant-numeric:tabular-nums; }
+ .ds-gereedschap #rkUitkomst { text-align:end; min-block-size:2rem; padding-block:.5rem; color:var(--ds-inkt-zacht); }
+ .ds-gereedschap #rkToetsen { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.5rem; }
+ .ds-gereedschap #rkToetsen button { min-block-size:3.5rem; padding:.75rem; border:1px solid var(--ds-lijnkleur); background:transparent; color:var(--ds-inkt); font:inherit; font-size:1.15rem; cursor:pointer; }
+ .ds-gereedschap #rkToetsen button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-sterk); }
+ .ds-gereedschap #rkToetsen .op { border-block-end-color:var(--ds-detail-blauw); }
+ .ds-gereedschap #rkToetsen .gelijk { grid-column:span 2; border-block-end-color:var(--ds-detail-groen); }
+ .ds-gereedschap .zaak { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:2rem; margin-block-start:2rem; }
+ .ds-gereedschap .vak { border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:1.5rem; }
+ .ds-gereedschap .vak b,.ds-gereedschap .kop { display:block; font-family:var(--ds-letter-display); font-size:1.5rem; font-weight:500; margin-block:1.5rem 1rem; }
+ .ds-gereedschap .uitkomst { margin-block-start:1rem; color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-gereedschap .kaart { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; border-block-start:1px solid var(--ds-lijnkleur); padding-block:1.25rem; }
+ .ds-gereedschap .tijd { font-family:var(--ds-letter-display); font-size:1.6rem; font-variant-numeric:tabular-nums; }
+ .ds-gereedschap .wat { flex:1; min-inline-size:8rem; overflow-wrap:anywhere; color:var(--ds-inkt-zacht); }
+ .ds-gereedschap .uitstand { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:.75rem; }
+ .ds-gereedschap #swTijd { font-size:clamp(2.5rem,7cqi,4rem); text-align:center; font-variant-numeric:tabular-nums; padding-block:2rem; }
+ .ds-gereedschap .ronde { display:flex; justify-content:space-between; gap:1rem; padding-block:.75rem; border-block-end:1px solid var(--ds-lijnkleur); font-variant-numeric:tabular-nums; }
+ .ds-gereedschap #swRondes,.ds-gereedschap #klokken,.ds-gereedschap #wekkers,.ds-gereedschap #timers { margin-block-start:1.5rem; }
+ .ds-gereedschap .s-h7lf83 { justify-content:center; }
+ .ds-gereedschap .alarm { position:fixed; inset:0; z-index:200; display:none; flex-direction:column; align-items:center; justify-content:center; gap:1.5rem; padding:2rem; background:var(--ds-grond); text-align:center; }
+ .ds-gereedschap .alarm.open { display:flex; }
+}

@@ -9,6 +9,7 @@ const os = require('os');
 const path = require('path');
 
 const pw = laadPlaywright();
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 const api = async (base, pad, body, token) => (await fetch(base + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
   body: JSON.stringify(body || {})
@@ -25,7 +26,7 @@ test('Gereedschap: rekenen, btw, een wekker en een timer, en het alarm via SSE',
       phone: '06' + String(t).slice(-8), password: 'geheim123', geboortedatum: '1986-08-08', tier: 'rtg' });
 
     browser = await pw.chromium.launch(browserOpties(pw));
-    const page = await browser.newPage();
+    const page = await browser.newPage({viewport:{width:390,height:900},reducedMotion:'reduce',serviceWorkers:'block'});
     const fouten = [];
     letOpFouten(page, fouten);
     await page.goto(base + '/apps/gereedschap.html', { waitUntil: 'domcontentloaded' });
@@ -38,9 +39,7 @@ test('Gereedschap: rekenen, btw, een wekker en een timer, en het alarm via SSE',
 
     /* ---- rekenen met de toetsen: (2+3)x4 = 20 ---- */
     for (const k of ['(', '2', '+', '3', ')', 'x', '4', '=']) {
-      await page.evaluate((kk) => {
-        document.querySelector('#rkToetsen [data-k="' + kk + '"]').click();
-      }, k);
+      await page.locator('#rkToetsen [data-k="'+k+'"]').click();
     }
     assert.equal(await page.evaluate(() => document.querySelector('#rkScherm').value), '20');
 
@@ -49,16 +48,21 @@ test('Gereedschap: rekenen, btw, een wekker en een timer, en het alarm via SSE',
     await page.waitForFunction(() => /121,00/.test(document.querySelector('#btwUit').textContent),
       null, { timeout: 5000 });
 
+    await page.fill('#splitBedrag','120');await page.fill('#splitPersonen','3');
+    await page.selectOption('#splitFooi','10');
+    await page.waitForFunction(()=>/44,00/.test(document.querySelector('#splitUit').textContent));
+    await weergaven(page,'gereedschap-rekenen');
+
     /* ---- wekker en timer op de server ---- */
-    await page.evaluate(() => { document.querySelector('[data-tab="wekker"]').click(); });
+    await page.locator('[data-tab="wekker"]').click();
     await page.fill('#wkTijd', '07:00');
     await page.fill('#wkLabel', 'Zwemmen');
-    await page.evaluate(() => { document.querySelector('#wkZet').click(); });
+    await openActie(page,'Wekker instellen');
     await page.waitForFunction(() => /07:00/.test(document.querySelector('#wekkers').textContent) &&
       /Zwemmen/.test(document.querySelector('#wekkers').textContent), null, { timeout: 8000 });
     await page.fill('#tmMin', '5');
     await page.fill('#tmLabel', 'Thee');
-    await page.evaluate(() => { document.querySelector('#tmStart').click(); });
+    await openActie(page,'Timer starten');
     await page.waitForFunction(() => /Thee/.test(document.querySelector('#timers').textContent),
       null, { timeout: 8000 });
 
@@ -76,11 +80,23 @@ test('Gereedschap: rekenen, btw, een wekker en een timer, en het alarm via SSE',
       null, { timeout: 30000 });
     const alarmTekst = await page.evaluate(() => document.querySelector('#alarmTekst').textContent);
     assert.ok(/Rahul-proef/.test(alarmTekst), 'het alarm noemt de timer bij naam');
-    await page.evaluate(() => { document.querySelector('#alarmStil').click(); });
+    await page.locator('#alarmStil').click();
+    await page.reload();await page.locator('[data-tab="wekker"]').click();
+    await page.locator('#wekkers').getByText(/Zwemmen/).waitFor();
+    await weergaven(page,'gereedschap-wekkers');
+    await page.fill('#wkLabel','Bewaren bij fout');
+    await page.fill('#wkTijd','08:00');
+    await page.route('**/api/klok/wekker',r=>r.fulfill({status:503,body:'tijdelijk niet beschikbaar'}));
+    await openActie(page,'Wekker instellen');
+    await page.locator('#melding').getByText(/niet bevestigd/).waitFor();
+    assert.equal(await page.locator('#wkLabel').inputValue(),'Bewaren bij fout');
+    assert.equal(await page.locator('#wkZet').isEnabled(),true);
+    assert.equal((await api(base,'/api/klok/mijn',{},reg.token)).wekkers.length,1);
+    await page.unroute('**/api/klok/wekker');
 
     /* ---- stopwatch en wereldklok bestaan en tekenen ---- */
-    await page.evaluate(() => { document.querySelector('[data-tab="tijd"]').click(); });
-    await page.evaluate(() => { document.querySelector('#swStart').click(); });
+    await page.locator('[data-tab="tijd"]').click();
+    await page.locator('#swStart').click();
     /* WACHTEN OP DE TELLER, niet op de klok van de toets.
 
        Hier stond `setTimeout(400)`. Dat kocht wat tijd zodat de stopwatch
@@ -93,7 +109,7 @@ test('Gereedschap: rekenen, btw, een wekker en een timer, en het alarm via SSE',
       const el = document.querySelector('#swTijd');
       return !!el && el.textContent.trim() !== '0:00,0';
     }, null, { timeout: 10000 });
-    await page.evaluate(() => { document.querySelector('#swRonde').click(); });
+    await page.locator('#swRonde').click();
     await page.waitForFunction(() => document.querySelectorAll('#swRondes .ronde').length === 1,
       null, { timeout: 5000 });
     // en die ronde heeft een ECHTE tijd: een stopwatch die op 0:00,0 blijft staan
@@ -104,6 +120,14 @@ test('Gereedschap: rekenen, btw, een wekker en een timer, en het alarm via SSE',
     const klokken = await page.evaluate(() => document.querySelectorAll('#klokken .kaart').length);
     assert.ok(klokken >= 3, 'de wereldklok toont de begin-steden');
 
+    await page.locator('#swStart').click();
+    await page.selectOption('#wkStad','Tokio');await openActie(page,'Wereldklok toevoegen');
+    await page.locator('#klokken').getByText(/Tokio/).waitFor();
+    await page.locator('#melding.aan').waitFor({state:'hidden'});
+    await weergaven(page,'gereedschap-wereld');
+    await page.reload();await page.locator('[data-tab="tijd"]').click();
+    await page.locator('#klokken').getByText(/Tokio/).waitFor();
+    assert.equal(await page.locator('[data-tab="tijd"]').getAttribute('aria-pressed'),'true');
     assert.deepEqual(fouten, [], 'geen JS-fouten op de pagina');
   } finally {
     if (browser) try { await browser.close(); } catch (e) {}

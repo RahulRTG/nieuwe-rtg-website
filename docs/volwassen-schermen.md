@@ -601,3 +601,30 @@ toestemming voor de noodkaart. Dit is geen medische productkwalificatie.
 De ontwerpsysteemcontrole telt 111 gemigreerde schermen. Volledige migratie,
 912 verlopen APPWERKT-bewijzen en productiekwalificatie blijven open.
 Mobiel en desktop zijn visueel bekeken. De repositorycontrole slaagt.
+
+### Gereedschap: rekenen en tijd met contextuele Edge
+
+Gereedschap gebruikt de centrale DS-root en drie modi. Rekentoetsen, keuzelijsten,
+wekkers en wereldklokken delen dezelfde dunne lijnen en rustige kleuraccenten.
+Het actieve onderdeel heeft een benoemde navigatiestatus; gesloten onderdelen
+zijn ook voor hulptechnologie verborgen. Edge biedt de bestaande acties voor
+wekker, timer en wereldklok uitsluitend bij het geopende onderdeel.
+
+De bestaande serverklok blijft eigenaar van wekkers en timers. Instelknoppen
+blokkeren tijdens hun verzoek. Een ontbrekende bevestiging of serverfout geeft
+geen succesmelding en wist de invoer niet; er is geen automatische herhaling.
+Dit voegt geen EAP-kwalificatie of garantie op achtergrondbezorging toe.
+
+Drie gerichte tests slagen zonder overslagen. De browserproef controleert
+rekenen, btw, rekening delen, instellen via
+Edge, herladen, een echt serveralarm via SSE, stopwatchrondes en lokaal bewaarde
+wereldklokken. Een gecontroleerde 503 zonder JSON behoudt de invoer en maakt geen
+extra wekker. Drie modi op 390, 820 en 1440 pixels, RTL, één Edge en de transitieve
+DS-laadketen worden gecontroleerd. De twee domeinproeven bewaken de rekenmotor en
+het eenmalig afgaan van de serverklok; dit is geen proef met fysieke luidsprekers.
+
+Volledige schermmigratie, verlopen APPWERKT-bewijzen en productiekwalificatie
+blijven open.
+Mobiel en desktop zijn visueel bekeken. De ontwerpsysteemcontrole slaagt met
+112 gemigreerde schermen.
+De repositorycontrole slaagt.

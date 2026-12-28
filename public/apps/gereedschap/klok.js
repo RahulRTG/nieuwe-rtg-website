@@ -16,14 +16,15 @@
     return fetch('/api/klok/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
+    }).catch(function () { throw new Error('Geen bevestiging ontvangen. Controleer uw lijst voordat u opnieuw probeert.'); }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (b) { if (!r.ok) throw new Error(b.error || 'De server heeft het verzoek niet bevestigd. Controleer uw lijst voordat u opnieuw probeert.'); return { status: r.status, body: b }; });
     });
   };
   var meldT; var meld = function (t) {
-    var m = $('#melding'); m.textContent = t; m.classList.add('zie');
-    clearTimeout(meldT); meldT = setTimeout(function () { m.classList.remove('zie'); }, 3200);
+    var m = $('#melding'); m.textContent = t; m.classList.add('aan');
+    clearTimeout(meldT); meldT = setTimeout(function () { m.classList.remove('aan'); }, 3200);
   };
+  function fout(e) { meld(e.message || 'Geen bevestiging ontvangen. Controleer uw lijst voordat u opnieuw probeert.'); }
   var DAGNAMEN = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
   var stand = null, tel = null;
 
@@ -32,7 +33,7 @@
       if (r.status !== 200) return meld(r.body.error || 'Log eerst in op de leden-app.');
       stand = r.body;
       teken();
-    });
+    }).catch(fout);
   }
 
   /* Meenemen (shared/uitvoer.js): de wekkers zijn het register dat dit
@@ -76,14 +77,14 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-aanuit]'), function (el) {
       el.addEventListener('click', function () {
         var w = stand.wekkers.find(function (x) { return x.id === el.dataset.aanuit; });
-        api('wekker', { id: el.dataset.aanuit, aan: !w.aan }).then(laad);
+        api('wekker', { id: el.dataset.aanuit, aan: !w.aan }).then(laad).catch(fout);
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-wegwekker]'), function (el) {
-      el.addEventListener('click', function () { api('wekker', { id: el.dataset.wegwekker, weg: true }).then(laad); });
+      el.addEventListener('click', function () { api('wekker', { id: el.dataset.wegwekker, weg: true }).then(laad).catch(fout); });
     });
     Array.prototype.forEach.call(document.querySelectorAll('[data-wegtimer]'), function (el) {
-      el.addEventListener('click', function () { api('timer', { id: el.dataset.wegtimer, weg: true }).then(laad); });
+      el.addEventListener('click', function () { api('timer', { id: el.dataset.wegtimer, weg: true }).then(laad).catch(fout); });
     });
     // de resterende tijd telt lokaal mee; de echte klok blijft de server
     clearInterval(tel);
@@ -98,24 +99,28 @@
   }
 
   $('#wkZet').addEventListener('click', function () {
+    var knop = this; if (knop.disabled) return;
     var tijd = $('#wkTijd').value;
     if (!tijd) return meld('Kies eerst een tijd.');
     var dagen = $('#wkDagen').value ? $('#wkDagen').value.split(',').map(Number) : [];
+    knop.disabled = true;
     api('wekker', { tijd: tijd, label: $('#wkLabel').value, dagen: dagen }).then(function (r) {
-      if (r.body.error) return meld(r.body.error);
+      if (r.body.error || !r.body.id) return meld(r.body.error || 'Geen bevestiging ontvangen. Controleer uw lijst voordat u opnieuw probeert.');
       $('#wkLabel').value = '';
       meld('De wekker staat; de server telt, ook als u de app sluit.');
-      laad();
-    });
+      return laad();
+    }).catch(fout).finally(function () { knop.disabled = false; });
   });
   $('#tmStart').addEventListener('click', function () {
+    var knop = this; if (knop.disabled) return;
     var min = parseFloat(String($('#tmMin').value).replace(',', '.'));
     if (!Number.isFinite(min)) return meld('Hoeveel minuten?');
+    knop.disabled = true;
     api('timer', { duurS: Math.round(min * 60), label: $('#tmLabel').value }).then(function (r) {
-      if (r.body.error) return meld(r.body.error);
+      if (r.body.error || !r.body.id) return meld(r.body.error || 'Geen bevestiging ontvangen. Controleer uw lijst voordat u opnieuw probeert.');
       $('#tmMin').value = ''; $('#tmLabel').value = '';
-      laad();
-    });
+      return laad();
+    }).catch(fout).finally(function () { knop.disabled = false; });
   });
 
   /* ---- het alarm: SSE-seintje -> volledig scherm + eigen toon ---- */

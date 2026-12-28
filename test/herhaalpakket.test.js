@@ -119,3 +119,57 @@ test('5. de matrix: een onbekende commit is niet vast te stellen, en HEAD houdt'
   assert.match(uit, /HEAD\s+\S+\s+houdt/, uit + (r.stderr || ''));
   assert.equal(r.status, 2, 'een kolom die niet kon draaien laat de matrix niet groen eindigen');
 });
+
+// Voer de echte matrix-CLI uit met begrensde procesuitkomsten. Alleen I/O is
+// vervangen; de acceptatielogica komt ongewijzigd uit het productiescript.
+async function matrixProces(proces, uitslag) {
+  const fs = require('node:fs');
+  const vm = require('node:vm');
+  const script = path.join(__dirname, '../scripts/herhaalpakket.js');
+  const stdout = [];
+  const state = { argv: ['node', script, 'matrix', 'pakket.json', '--tegen=HEAD'],
+    execPath: process.execPath, version: process.version, env: {}, stdout: { write: s => stdout.push(s) } };
+  const fakeFs = { readFileSync: () => JSON.stringify(PAKKET), mkdtempSync: () => '/synthetische-worktree',
+    existsSync: () => true, symlinkSync() {}, rmSync() {} };
+  vm.runInNewContext(fs.readFileSync(script, 'utf8'), {
+    __dirname: path.dirname(script), __filename: script, process: state,
+    console: { log: s => stdout.push(s), error: s => stdout.push(s) },
+    require: name => name === 'fs' ? fakeFs : name === 'child_process' ? {
+      spawnSync: command => command === 'git' ? { status: 0, stdout: 'a'.repeat(40) + '\n' }
+        : { status: 0, signal: null, stdout: JSON.stringify(uitslag), ...proces }
+    } : name === './lib/herhaalpakket' ? hp : name === './lib/tegenvoorbeeld' ? tv : require(name)
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  return { status: state.exitCode, stdout: stdout.join('\n') };
+}
+const geldigProcesBewijs = () => ({ uitkomst: 'houdt', schending: null, divergentie: null,
+  artefact: { commit: 'a'.repeat(40), boomSchoon: true, node: process.version } });
+
+for (const [naam, proces, wijzig] of [
+  ['crash na groene uitvoer', { status: 1 }, r => r],
+  ['signaal na groene uitvoer', { status: null, signal: 'SIGTERM' }, r => r],
+  ['timeout met groene uitvoer', { error: { code: 'ETIMEDOUT' } }, r => r],
+  ['onbekende uitslag', {}, r => ({ ...r, uitkomst: 'misschien' })],
+  ['andere commit', {}, r => ({ ...r, artefact: { ...r.artefact, commit: 'b'.repeat(40) } })],
+  ['gewijzigde proefbron', {}, r => ({ ...r, artefact: { ...r.artefact, boomSchoon: false } })],
+  ['houdt met schending', {}, r => ({ ...r, schending: { wet: 'fout', stap: 0 } })],
+  ['lege JSON', {}, () => null],
+  ['breekt zonder schending', {}, r => ({ ...r, uitkomst: 'breekt' })],
+  ['verkeerde foutklasse', {}, r => ({ ...r, uitkomst: 'breekt', schending: { wet: 'andere wet', stap: 0 } })]
+]) test('matrix weigert ' + naam, async () => {
+  const r = await matrixProces(proces, wijzig(geldigProcesBewijs()));
+  assert.equal(r.status, 2, r.stdout);
+  assert.match(r.stdout, /niet vast te stellen/);
+});
+test('matrix accepteert een geslaagde brongebonden proef', async () => {
+  const r = await matrixProces({}, geldigProcesBewijs());
+  assert.equal(r.status, 0, r.stdout);
+  assert.match(r.stdout, /HEAD\s+a{10}\s*houdt/);
+});
+
+for (const [uitkomst, wet] of [['breekt', PAKKET.verwacht.schending.wet], ['breekt-anders', 'andere wet']])
+  test('matrix behoudt de betekenis van ' + uitkomst, async () => {
+    const r = await matrixProces({}, { ...geldigProcesBewijs(), uitkomst, schending: { wet, stap: 0 } });
+    assert.equal(r.status, 0, r.stdout);
+    assert.ok(r.stdout.includes(uitkomst));
+  });

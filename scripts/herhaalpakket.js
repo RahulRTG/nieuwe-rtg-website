@@ -72,19 +72,38 @@ async function speel() {
 
 /* Een kolom: een worktree op REV, node_modules gedeeld, en een eigen proces --
    twee versies van server/ in een proces zouden elkaars modules kunnen delen. */
-function kolom(bestand, rev) {
+function kolom(bestand, rev, verwachteWet) {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaal-'));
   const git = (...a) => cp.spawnSync('git', a, { cwd: WORTEL, encoding: 'utf8' });
   try {
-    const wt = git('worktree', 'add', '--detach', map, rev);
+    const bron = git('rev-parse', '--verify', '--end-of-options', rev + '^{commit}');
+    const commit = (bron.stdout || '').trim();
+    if (bron.status !== 0 || !/^[a-f0-9]{40}$/.test(commit))
+      return { rev, uitkomst: 'niet vast te stellen', reden: 'geen volledige commit voor ' + rev };
+    const wt = git('worktree', 'add', '--detach', map, commit);
     if (wt.status !== 0) return { rev, uitkomst: 'niet vast te stellen', reden: 'geen worktree op ' + rev + ': ' + (wt.stderr || '').trim().split('\n').pop() };
     if (!fs.existsSync(path.join(map, 'server/kern/spellen/magnaat/rtg-keten.js')))
       return { rev, uitkomst: 'niet vast te stellen', reden: 'dit artefact heeft de proefopstelling niet (server/kern/spellen/magnaat/rtg-keten.js)' };
     fs.symlinkSync(path.join(WORTEL, 'node_modules'), path.join(map, 'node_modules'), 'dir');
     const r = cp.spawnSync(process.execPath, [__filename, 'speel', path.resolve(bestand), '--wortel=' + map, '--json'],
       { cwd: WORTEL, encoding: 'utf8', timeout: 300000, env: Object.assign({}, process.env, { RTG_SIMULATIEBANK: '1' }) });
+    // Een laatste groene regel is geen bewijs dat het proces is voltooid.
+    if (r.error || r.signal || r.status !== 0)
+      return { rev, uitkomst: 'niet vast te stellen', reden: 'proefproces niet geslaagd' };
     const regel = (r.stdout || '').trim().split('\n').pop();
-    try { return Object.assign({ rev }, JSON.parse(regel)); }
+    try {
+      const u = JSON.parse(regel);
+      if (!u || !['houdt', 'breekt', 'breekt-anders'].includes(u.uitkomst) ||
+          !u.artefact || u.artefact.commit !== commit || u.artefact.boomSchoon !== true ||
+          u.artefact.node !== process.version) throw new Error('proefbron of uitslag ongeldig');
+      const fout = u.schending;
+      if (u.uitkomst === 'houdt' ? fout !== null :
+        !fout || typeof fout.wet !== 'string' || !fout.wet.trim() ||
+        !Number.isInteger(fout.stap) || fout.stap < 0 ||
+        (u.uitkomst === 'breekt') !== (fout.wet === verwachteWet))
+        throw new Error('uitslag en schending spreken elkaar tegen');
+      return { rev, uitkomst: u.uitkomst, artefact: u.artefact, schending: fout, divergentie: u.divergentie };
+    }
     catch (e) { return { rev, uitkomst: 'niet vast te stellen', reden: ((r.stderr || '').trim().split('\n').pop() || 'geen uitslag') }; }
   } finally {
     git('worktree', 'remove', '--force', map);
@@ -99,7 +118,7 @@ async function matrix() {
     String(pakket.herkomst.artefact.commit).slice(0, 10) + ')\n');
   let onbepaald = 0;
   for (const rev of vlag('tegen').split(',').map(x => x.trim()).filter(Boolean)) {
-    const k = kolom(los[1], rev);
+    const k = kolom(los[1], rev, pakket.verwacht.schending.wet);
     if (k.uitkomst === 'niet vast te stellen') onbepaald++;
     console.log('  ' + rev.padEnd(24) + ' ' + String(k.artefact ? k.artefact.commit : '').slice(0, 10).padEnd(11) + k.uitkomst +
       (k.divergentie ? '  (' + (k.divergentie.van ? k.divergentie.van + ' -> ' : '') + k.divergentie.naar + ')' : '') +

@@ -321,3 +321,33 @@ Voltooiing vraagt alle oorspronkelijke criteria plus drie beoordelingen,
 veilige consolidatie/retirement, bewijsverval, semantisch behoud, budgethandhaving,
 onafhankelijk examen en langetermijneffectiviteit. Een plan, lokale proef of
 groene deelsuite vervangt die kwalificatie niet.
+
+## Herhaalmatrix: procesuitkomst is geen tekstclaim
+
+De bestaande `scripts/herhaalpakket.js matrix` accepteerde de laatste JSON-regel
+ook wanneer het proefproces daarna faalde. Acht negatieve procesfixtures toonden
+dit vóór de reparatie aan. Dit is nieuw ontdekte bestaande bewijsschuld, geen
+nieuwe productregressie. De reparatie blijft bij de bestaande matrix; er is geen
+tweede laboratorium of register toegevoegd.
+
+De matrix resolveert elke referentie eerst naar een volledige commit en maakt de
+worktree op die commit. Een uitslag telt alleen als het proces zonder fout,
+signaal of niet-nul-exitcode is geëindigd, de gemelde commit overeenkomt, de
+gevolgde proefbron schoon is en dezelfde Node-versie is gebruikt. Onbekende
+uitslagen en tegenstrijdige schendingen worden `niet vast te stellen` (exit 2).
+De verschillende betekenissen van `houdt`, `breekt` en `breekt-anders` blijven
+behouden. Vrije overname van alle kindprocesvelden is verwijderd.
+
+Kwalificatie: 31 tests voor herhaalpakket, divergentie en tegenvoorbeeld slagen,
+waaronder 13 nieuwe procesproeven en de bestaande echte worktree-replay.
+Drie geïsoleerde mutaties worden gevangen: procesafloop negeren, commitbinding
+weglaten en gewijzigde proefbronnen accepteren. Deze instrumenttests zijn geen
+onafhankelijk beheerd examen. De taakinspectie staat brongebonden in het lokale
+Envelope-werkdossier; de kandidaat bevat de drie eindbeoordelingen.
+
+Dit bewijst geen veilige uitvoering van vijandige code: een worktree is geen
+beveiligingssandbox en de bestaande matrix deelt lokale dependencies. De matrix
+blijft beperkt tot de synthetische Pay-proefwereld. Algemene reparatievergelijking,
+semantische gelijkwaardigheid, budgethandhaving en automatische selectie ten
+opzichte van niets wijzigen zijn nog open. Een geslaagde replay is evenmin een
+bewijs dat een alternatief architectonisch beter is.

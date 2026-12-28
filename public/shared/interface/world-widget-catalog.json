@@ -1295,6 +1295,8 @@
       "type": "workspace",
       "icon": "grid",
       "sections": [
+        "Nieuwe kwestie",
+        "Jouw kwesties",
         "' + esc(def.naam) + '"
       ],
       "description": "",

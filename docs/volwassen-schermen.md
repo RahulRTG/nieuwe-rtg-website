@@ -1429,3 +1429,41 @@ De ontwerpratel telt 170 van 332 schermen; 162 resteren. Dit zijn lokale
 controles, geen onafhankelijke productiekwalificatie of productie-uitrol.
 
 Build en volledige repositorycontrole geslaagd. De 912 verlopen APPWERKT-bewijzen blijven een open releasevoorwaarde.
+
+## Buurtruil en Wat speelt er — 28 december 2026
+
+Beide ledenroutes laden nu uitsluitend de centrale DS-root en de lokale fonts.
+De gedeelde component `foundation-buurt` gebruikt semantische kleuren, dunne
+scheidingen, leesbare statussen en rustige formulieren. De bestaande desktop-
+werkruimte, domeincontrollers en ledenautorisatie blijven eigenaar. De oude
+route-CSS, premium/heritage-stijlbladen en levendekleur-injectie zijn verwijderd.
+
+Edge biedt een aanbod of kwestie voorbereiden (focus op de invoer), eigen
+bijdragen bekijken en kwesties bijwerken. Voorbereiden verstuurt niets; plaatsen,
+intrekken en zichtbaar maken blijven afzonderlijke handelingen van de gebruiker.
+Partijvoorstellen behouden hun gedeelde, ongewogen bronpresentatie.
+
+Buurtruil negeert late antwoorden na een filter- of stadswissel. Beide formulieren
+houden een tweede klik tegen zolang opslag loopt en wissen geen tussentijds
+gewijzigde invoer. Een niet ontvangen opslagantwoord geeft een onzekere uitkomst,
+geen succes of claim dat niets is gebeurd. Na heropenen leest de gebruiker de
+bestaande bijdrage terug; de browser verstuurt die niet automatisch opnieuw.
+Dit is behoud van de bestaande domeinroutes, geen nieuwe EAP-kwalificatie of
+universele exactly-once-garantie.
+
+Validatie: **28/28 gerichte tests, zonder skips**, inclusief vijf nieuwe
+browserproeven, de bestaande burger/kantoor-keten en de Buurtruil/DoeNetwerk-
+domeinproeven. Echte tijdelijke server en opslag voor plaatsen, teruglezen,
+intrekken en samen-doen-toestemming. Gecontroleerde netwerkinterceptie voor late
+resultaten, serverfout en verloren antwoord ná werkelijke opslag. Drie breedtes
+(390/820/1440), licht/donker/bordeaux, RTL, 200% tekst, één Edge en uitsluitend
+DS-stijlbladen. Mobiele en desktopbeelden visueel nagekeken.
+Bewijs: `.review/buurt-gecontroleerd.log` en `.review/buurt-beelden/`.
+
+Migratiestand: **172/332 HTML-schermen**, 160 resterend. Deze twee schermen zijn
+geen bewijs dat de overige routes of de productie-/herstelketen gekwalificeerd zijn.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. De DS-ratel is op
+twee verwijderde stijlblokken aangescherpt. De 912 verlopen APPWERKT-bewijzen
+blijven een open releasevoorwaarde. Logs: `.review/buurt-build.log`,
+`.review/buurt-check.log` en `.review/buurt-ratel.log`.

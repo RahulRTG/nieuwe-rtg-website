@@ -161,7 +161,8 @@
     "foundation-lezen",
     "foundation-spelen",
     "foundation-huishouden",
-    "foundation-ontspanning"
+    "foundation-ontspanning",
+    "foundation-buurt"
   ],
   "themabaar": [
     "--ds-grond",
@@ -427,6 +428,8 @@
     "public/apps/foundation/geld.html": "test/foundation-huishouden-ds.e2e.js",
     "public/apps/foundation/agenda.html": "test/foundation-huishouden-ds.e2e.js",
     "public/apps/foundation/rust.html": "test/foundation-ontspanning-ds.e2e.js",
-    "public/apps/foundation/verhaaltje.html": "test/foundation-ontspanning-ds.e2e.js"
+    "public/apps/foundation/verhaaltje.html": "test/foundation-ontspanning-ds.e2e.js",
+    "public/apps/foundation/buurtruil.html": "test/foundation-buurt-ds.e2e.js",
+    "public/apps/foundation/kwesties.html": "test/foundation-buurt-ds.e2e.js"
   }
 }

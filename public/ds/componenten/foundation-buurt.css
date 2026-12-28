@@ -1,0 +1,40 @@
+/* Buurtaanbod: rustige lijsten, gedeelde invoer en alleen lokale voorbereiding via Edge. */
+@layer rtg.component {
+ .ds-foundation-buurt .verborgen { display:none; }
+ .ds-foundation-buurt #voorbereiden { display:block; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-buurt label.uitleg { display:block; }
+ .ds-foundation-buurt textarea { display:block; inline-size:100%; min-block-size:8rem; resize:vertical; font:inherit; color:var(--ds-inkt); background:var(--ds-oppervlak); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); padding:var(--ds-ruimte-3); }
+ .ds-foundation-buurt textarea:focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-foundation-buurt textarea::placeholder { color:var(--ds-inkt-zacht); }
+ .ds-foundation-buurt .kwestie { border-block-end:1px solid var(--ds-lijnkleur); padding-block:var(--ds-ruimte-6); overflow-wrap:anywhere; }
+ .ds-foundation-buurt summary { min-block-size:var(--ds-doel); cursor:pointer; }
+ .ds-foundation-buurt summary:focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-foundation-buurt .stand { display:inline-block; border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); }
+ .ds-foundation-buurt .stand.nieuw { border-inline-start-color:var(--ds-detail-goud); }
+ .ds-foundation-buurt .stand.klaar { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-buurt .uitkomst { margin-block:var(--ds-ruimte-4); line-height:1.6; border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:var(--ds-ruimte-4); }
+ .ds-foundation-buurt .verloop { padding-inline-start:var(--ds-ruimte-6); }
+ .ds-foundation-buurt .onthaal { padding-block:var(--ds-ruimte-6); }
+ .ds-foundation-buurt .onthaal p { max-inline-size:55ch; line-height:1.7; margin-block:var(--ds-ruimte-4); color:var(--ds-inkt-zacht); }
+ .ds-foundation-buurt .ey { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); margin-block-end:var(--ds-ruimte-4); }
+ .ds-foundation-buurt :is(.brkaart,.kkaart) { padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-buurt :is(.brsec,.ksec,.meta,.merk) { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-buurt :is(.uitleg,.wat,.ronde,.verloop) { color:var(--ds-inkt-zacht); line-height:1.65; }
+ .ds-foundation-buurt .ruimte { margin-block-start:var(--ds-ruimte-4); }
+ .ds-foundation-buurt .steden { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); }
+ .ds-foundation-buurt .stadknop { text-align:start; }
+ .ds-foundation-buurt [aria-pressed="true"] { border-block-end-color:var(--ds-detail-rood); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-buurt .tabs { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); margin-block-end:var(--ds-ruimte-4); }
+ .ds-foundation-buurt .tabs button { border:0; border-block-end:1px solid transparent; border-radius:0; }
+ .ds-foundation-buurt .tabs [aria-pressed="true"] { border-block-end-color:var(--ds-detail-blauw); }
+ .ds-foundation-buurt .aanbod { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-buurt .kern { flex:1 1 16rem; min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-foundation-buurt .kern b { display:block; font-size:var(--ds-maat-tekst); font-weight:500; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-buurt .acties { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:start; }
+ .ds-foundation-buurt .acties button { border:0; border-block-end:1px solid var(--ds-lijnkleur); border-radius:0; }
+ .ds-foundation-buurt .merk { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-foundation-buurt .merk.geef { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-buurt .melder:not(:empty) { border-inline-start:1px solid var(--ds-detail-rood); padding:var(--ds-ruimte-4); }
+ .ds-foundation-buurt .melder.goed { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-buurt :is(.brknop,.kknop) { display:inline-flex; align-items:center; min-block-size:var(--ds-doel); }
+}

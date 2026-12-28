@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,75 +7,21 @@
 <meta name="theme-color" content="#0C0C0B">
 <title>Wat speelt er · RTFoundation</title>
 <link rel="icon" href="/icons/foundation.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="premium.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#A6002F;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:3rem;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;}
-  main{padding:1rem;max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:1.1rem;}
-  .kkaart{background:var(--card);border:1px solid var(--line);padding:.95rem 1rem;}
-  .ksec{font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--rtg-goud,#C9A24B);margin-bottom:.6rem;}
-  .kknop{background:transparent;color:var(--txt);border:1px solid var(--line);padding:.6rem 1rem;font:inherit;font-weight:500;font-size:.86rem;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;text-decoration:none;}
-  .kknop.vol{background:var(--burgundy);color:var(--rtg-world-action-ink,#fff);border-color:var(--burgundy);font-weight:600;}
-  .kveld{flex:1;min-width:11rem;background:var(--bg);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.95rem;padding:.6rem .7rem;min-height:44px;}
-  textarea.kveld{min-height:6rem;width:100%;resize:vertical;line-height:1.5;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .uitleg{font-size:.9rem;color:var(--muted);line-height:1.65;}
-  .leeg{color:var(--muted);font-size:.92rem;padding:.5rem 0;line-height:1.6;}
-  .melder{font-size:.9rem;padding:.6rem .8rem;border:1px solid #5C1B2C;color:#F0A9BB;}
-  .melder.goed{border-color:#2F5E42;color:#9FD6B4;}
-  .ruimte{margin-top:.7rem;}
-  /* Zie buurtruil.html: shared/rtg-ui.css zet .rij op flex met een zwaardere
-     kiezer, dus een verbergklasse zonder !important verbergt soms niet. */
-  .verborgen{display:none!important;}
-  input[type=checkbox]{width:24px;height:24px;flex:none;accent-color:var(--burgundy);}
-
-  .onthaal{position:relative;overflow:hidden;padding:2rem 2rem 1.8rem;
-    background:linear-gradient(155deg,#1B1817 0%,#151312 54%,#0C0C0B 100%);color:#F4F0E9;border:1px solid var(--line);}
-  .onthaal .ey{font-size:.66rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--rtg-goud,#C9A24B);margin-bottom:.6rem;}
-  #kkop{font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.14;font-family:'Bodoni Moda',Georgia,serif!important;font-weight:400!important;text-transform:none!important;}
-  .onthaal p{font-size:1rem;line-height:1.6;max-width:46ch;margin-top:.9rem;color:#F4F0E9;}
-
-  .kwestie{border-bottom:1px solid var(--line);padding:.9rem 0;}
-  .kwestie:last-child{border-bottom:none;}
-  .kwestie summary{cursor:pointer;list-style:none;display:flex;gap:.8rem;align-items:flex-start;flex-wrap:wrap;min-height:44px;}
-  .kwestie summary::-webkit-details-marker{display:none;}
-  .kwestie .kern{flex:1;min-width:12rem;}
-  .kwestie b{font-size:1rem;font-weight:600;line-height:1.45;}
-  .kwestie .meta{font-size:.78rem;color:var(--soft);margin-top:.3rem;}
-  .stand{font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--line);padding:.2rem .55rem;color:var(--muted);white-space:nowrap;}
-  .stand.klaar{color:var(--rtg-goud,#C9A24B);border-color:#5C4E10;}
-  .stand.nieuw{color:#fff;border-color:var(--burgundy);background:var(--burgundy);}
-  .uitkomst{margin-top:.8rem;border-left:3px solid var(--rtg-goud,#C9A24B);padding:.2rem 0 .2rem .9rem;}
-  .uitkomst h2{font-size:1.15rem;margin-bottom:.3rem;}
-  .uitkomst p{font-size:.95rem;line-height:1.6;}
-  .ronde{font-size:.85rem;color:var(--muted);margin-top:.7rem;line-height:1.55;}
-  .verloop{margin-top:.7rem;font-size:.84rem;color:var(--muted);line-height:1.6;}
-  .verloop li{margin-left:1.1rem;}
-
-  @media (max-width:760px){ .onthaal{padding:1.4rem 1.1rem 1.2rem;} }
-</style>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
 <script src="voorstelbeeld.js"></script>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<main id="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-contacten ds-foundation-buurt ds-foundation-kwesties" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<main id="main" class="ds-taak ds-foundation-inhoud">
 
   <section class="onthaal" aria-labelledby="kkop">
     <div class="ey">FoundationOS · Wat speelt er</div>
-    <h1 id="kkop">Wat speelt er<br>bij jou?</h1>
-    <p>Iets in je straat, je buurt of je stad dat beter moet? Schrijf het op. Je krijgt altijd
-      een uitkomst terug, met de reden erbij. Je kwestie raakt nooit kwijt.</p>
+    <h1 id="kkop" class="ds-titel ds-titel--scherm">Wat speelt er<br>bij jou?</h1>
+    <p>Iets in je straat, je buurt of je stad dat beter moet? Schrijf het op. Hier volg je je kwestie en lees je de uitkomst zodra die is vastgelegd.</p>
   </section>
 
   <div id="poort" class="kkaart verborgen">
@@ -86,7 +32,8 @@
 
   <div id="app" class="verborgen">
     <div class="kkaart">
-      <div class="ksec">Nieuwe kwestie</div>
+      <h2>Nieuwe kwestie</h2>
+      <button type="button" id="voorbereiden" data-ds-actie="Een kwestie voorbereiden">Een kwestie voorbereiden</button>
       <label class="uitleg" for="kOnderwerp">Wat speelt er? Schrijf het zoals je het tegen een buur zou zeggen.</label>
       <textarea class="kveld ruimte" id="kOnderwerp" maxlength="600" placeholder="Bijvoorbeeld: de oversteek bij de school is onveilig"></textarea>
       <div class="rij ruimte">
@@ -99,7 +46,8 @@
     </div>
 
     <div class="kkaart">
-      <div class="ksec">Jouw kwesties</div>
+      <h2>Jouw kwesties</h2>
+      <button type="button" id="ververs" data-ds-actie="Mijn kwesties bijwerken">Bijwerken</button>
       <div id="lijst"><div class="leeg">Laden...</div></div>
     </div>
 
@@ -159,6 +107,9 @@ const LOPEND = {
 };
 
 let EINDSTANDEN = {};
+let bezig = false;
+$('#voorbereiden').addEventListener('click', () => $('#kOnderwerp').focus());
+$('#ververs').addEventListener('click', () => teken());
 
 function zeg(tekst, goed) {
   $('#melding').innerHTML = tekst ? '<div class="melder ruimte' + (goed ? ' goed' : '') + '">' + esc(tekst) + '</div>' : '';
@@ -237,14 +188,18 @@ async function teken() {
 }
 
 $('#inbreng').addEventListener('click', async () => {
+  if (bezig) return;
   const onderwerp = $('#kOnderwerp').value.trim();
+  const gebied = $('#kGebied').value.trim();
   if (onderwerp.length < 10) { zeg('Schrijf er iets meer over, minstens een korte zin.'); return; }
+  bezig = true; $('#inbreng').disabled = true; zeg('Je kwestie wordt opgeslagen…');
   try {
-    const d = await api('inbreng', { onderwerp, gebied: $('#kGebied').value.trim() });
-    $('#kOnderwerp').value = ''; $('#kGebied').value = '';
+    const d = await api('inbreng', { onderwerp, gebied });
+    if ($('#kOnderwerp').value.trim() === onderwerp && $('#kGebied').value.trim() === gebied) { $('#kOnderwerp').value = ''; $('#kGebied').value = ''; }
     zeg('Ontvangen als ' + (d.kwestie && d.kwestie.id) + '. Je ziet hieronder hoe het ermee staat.', true);
     teken();
-  } catch (e) { zeg(e.message); }
+  } catch (e) { zeg('Opslag niet bevestigd. Controleer je kwesties voordat je opnieuw probeert. ' + e.message); }
+  finally { bezig = false; $('#inbreng').disabled = false; }
 });
 
 window.KwestiesScherm = { token, esc, dag, teken };
@@ -263,7 +218,6 @@ document.addEventListener('DOMContentLoaded', function () {
 <script src="/shared/bediening.js" defer></script>
 <script src="/shared/randen.js" defer></script>
 <script src="/shared/volscherm.js" defer></script>
-<script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/cookie.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>

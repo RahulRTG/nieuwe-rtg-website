@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T21:55:49.886Z",
-   "commit": "3c79bb258",
+   "op": "2026-12-28T22:19:46.706Z",
+   "commit": "b2d960cd8",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4135,6 +4135,7 @@
      "server/lib/idemsleutels-kaleronde.js",
      "server/lib/idemsleutels-kosten.js",
      "server/lib/idemsleutels-leerhuis.js",
+     "server/lib/idemsleutels-leesronde.js",
      "server/lib/idemsleutels-leidingtermijn.js",
      "server/lib/idemsleutels-lidabonnement.js",
      "server/lib/idemsleutels-loop-fabric.js",
@@ -6999,7 +7000,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "61f82a6e68c4ab16",
+  "ROUTEBRON.json": "da268b34e3af9206",
   "IDEMPROEF.json": "f84a423a0404a045",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",

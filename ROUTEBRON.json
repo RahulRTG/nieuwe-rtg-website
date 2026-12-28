@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T21:55:49.886Z",
-  "commit": "3c79bb258",
+  "op": "2026-12-28T22:19:46.706Z",
+  "commit": "b2d960cd8",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4133,6 +4133,7 @@
     "server/lib/idemsleutels-kaleronde.js",
     "server/lib/idemsleutels-kosten.js",
     "server/lib/idemsleutels-leerhuis.js",
+    "server/lib/idemsleutels-leesronde.js",
     "server/lib/idemsleutels-leidingtermijn.js",
     "server/lib/idemsleutels-lidabonnement.js",
     "server/lib/idemsleutels-loop-fabric.js",

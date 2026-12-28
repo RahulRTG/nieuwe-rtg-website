@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-28T21:56:06.628Z",
-    "commit": "3c79bb258",
+    "op": "2026-12-28T22:20:06.981Z",
+    "commit": "b2d960cd8",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 5,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,9 +11,11 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
+        "CAPABILITEIT.json",
         "HANDLERWACHT.json",
         "MUTATIECONTRACT.json",
-        "ROUTEBRON.json"
+        "ROUTEBRON.json",
+        "SEMANTIEK.json"
       ],
       "bestanden": [
         ".claude/launch.json",
@@ -7805,6 +7807,7 @@
         "server/lib/idemsleutels-kaleronde.js",
         "server/lib/idemsleutels-kosten.js",
         "server/lib/idemsleutels-leerhuis.js",
+        "server/lib/idemsleutels-leesronde.js",
         "server/lib/idemsleutels-leidingtermijn.js",
         "server/lib/idemsleutels-lidabonnement.js",
         "server/lib/idemsleutels-loop-fabric.js",
@@ -15440,7 +15443,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1458,
+        "plekken": 1459,
         "domeinen": 377,
         "alsVeld": 245,
         "vrij": false,

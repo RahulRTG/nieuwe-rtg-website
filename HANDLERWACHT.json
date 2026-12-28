@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T21:55:57.222Z",
-  "commit": "3c79bb258",
+  "op": "2026-12-28T22:19:55.274Z",
+  "commit": "b2d960cd8",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 3,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0",
   "invoer": {
@@ -4136,6 +4136,7 @@
     "server/lib/idemsleutels-kaleronde.js",
     "server/lib/idemsleutels-kosten.js",
     "server/lib/idemsleutels-leerhuis.js",
+    "server/lib/idemsleutels-leesronde.js",
     "server/lib/idemsleutels-leidingtermijn.js",
     "server/lib/idemsleutels-lidabonnement.js",
     "server/lib/idemsleutels-loop-fabric.js",
@@ -6035,6 +6036,12 @@
     },
     {
      "pad": "server/data/backups/.weg-1798492686401-2026-12-28/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798495386088-2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798495386088-2026-12-28/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-28"

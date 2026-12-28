@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T21:56:08.067Z",
-  "commit": "3c79bb258",
+  "op": "2026-12-28T22:20:08.148Z",
+  "commit": "b2d960cd8",
   "boomVuil": false,
-  "boomAnders": 4,
+  "boomAnders": 6,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v24.24.0",
   "invoer": {
@@ -4136,6 +4136,7 @@
     "server/lib/idemsleutels-kaleronde.js",
     "server/lib/idemsleutels-kosten.js",
     "server/lib/idemsleutels-leerhuis.js",
+    "server/lib/idemsleutels-leesronde.js",
     "server/lib/idemsleutels-leidingtermijn.js",
     "server/lib/idemsleutels-lidabonnement.js",
     "server/lib/idemsleutels-loop-fabric.js",
@@ -7006,7 +7007,7 @@
   "werkelijkAangeroepen": 5599,
   "bewijsMetSleutel": 1849,
   "bewijsZonderSleutel": 289,
-  "verklaard": 1029
+  "verklaard": 1047
  },
  "autorisatie": {
   "rol": 4390,

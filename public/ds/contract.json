@@ -151,7 +151,8 @@
     "meet",
     "handel",
     "foundation-leren",
-    "foundation-gezin"
+    "foundation-gezin",
+    "foundation-zorg"
   ],
   "themabaar": [
     "--ds-grond",
@@ -388,6 +389,9 @@
     "public/apps/foundation/klas.html": "test/foundation-werkvormen-ds.e2e.js",
     "public/apps/foundation/ochtend.html": "test/foundation-gezin-ds.e2e.js",
     "public/apps/foundation/verjaardagen.html": "test/foundation-gezin-ds.e2e.js",
-    "public/apps/foundation/reis.html": "test/foundation-gezin-ds.e2e.js"
+    "public/apps/foundation/reis.html": "test/foundation-gezin-ds.e2e.js",
+    "public/apps/foundation/zorg.html": "test/foundation-zorg-ds.e2e.js",
+    "public/apps/foundation/oppasinfo.html": "test/foundation-zorg-ds.e2e.js",
+    "public/apps/foundation/privacy.html": "test/foundation-zorg-ds.e2e.js"
   }
 }

@@ -1045,3 +1045,33 @@ onafhankelijke productiekwalificatie.
 Build en de volledige repositorycontrole zijn geslaagd. De ontwerpratel en de
 genereerde testregisters zijn bijgewerkt; 912 vervallen APPWERKT-bewijzen blijven
 als bestaande releasewaarschuwing zichtbaar.
+
+### Hulp & Zorg, Belangrijke info en Privacy
+
+Deze drie pagina's gebruiken de centrale DS-root en `foundation-zorg`. Hulp &
+Zorg behoudt de drie inhoudelijke standen (Vandaag, Hulp en Begeleider), maar
+plaatst de eigen navigatie bij de inhoud zodat één centrale Edge onderaan
+blijft. Edge opent de hulpvraag en de bestaande bron voor een passende eerste
+stap. De pagina verzint geen begeleider, zorgafspraak of medische deling.
+
+Bij de oppasinfo volgen de zichtbare Edge-acties de lees- en bewerkstand en de
+bestaande serverrechten. Noodcontacten en tekstvelden hebben vaste namen voor
+hulptechnologie. Medische wijzigingen blijven de afzonderlijke toestemming
+vragen. Het toestemmingsvenster gebruikt op DS-schermen de centrale dialoog;
+nog niet gemigreerde schermen behouden hun bestaande presentatie. Privacy
+houdt alle informatiedelen en laat de noodinformatie buiten de tabs staan.
+
+Lokaal slagen drie nieuwe browserketens, één bestaande toestemmingsketen en
+twintig domein-/broncontroles (24 totaal, geen overslagen). Bewijs omvat weigeren
+zonder opslag, expliciet akkoord, teruglezen, annuleren zonder mutatie,
+verborgen bewerking voor het kinderprofiel en de echte modelvrije hulpbron.
+De lees- en bewerkstanden zijn gecontroleerd op 390/820/1440 pixels, drie modi,
+RTL en uitsluitend DS-stijl. Mobiele en desktopbeelden zijn visueel beoordeeld.
+Bewijs: `.review/foundation-zorg-*`. De cache-ingang voor het oude zorgblad is
+vervangen door de centrale DS-root en shell; dit is geen volledige offlineproef.
+Stand: 144 van 330 gemigreerd, 186 resterend. Geen productie-uitrol of
+onafhankelijke productiekwalificatie.
+
+Build en de definitieve repositorycontrole slagen. De ontwerpratel en
+gegenereerde testregisters zijn bijgewerkt; de bestaande 912 vervallen
+APPWERKT-bewijzen blijven een afzonderlijk releasepunt.

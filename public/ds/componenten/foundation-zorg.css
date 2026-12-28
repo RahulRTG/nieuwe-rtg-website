@@ -1,0 +1,49 @@
+/* Zorg en gezinsinformatie: rustige presentatie, bestaande bron en toestemming. */
+@layer rtg.component {
+ .ds-foundation-zorg :is(.intro,.lead,.leeg,.bijgewerkt,.h,.wie,.fh-intro,.fh-leeg,.fh-priveregel,.fh-kicker) { color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-foundation-zorg :is(.blok,.fh-paneel,.fh-inhoud,.fh-hero,.fh-paginakop) { margin-block:var(--ds-ruimte-6); }
+ .ds-foundation-zorg :is(.tekstblok,.fh-antwoord) { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; }
+ .ds-foundation-zorg :is(.topnav,.fh-top,.fh-nav,.knoprij,.fh-heading,.fh-dialog__kop,.fh-dialogacties) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-foundation-zorg :is(.topnav,.fh-top) { padding:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-zorg :is(.topnav,.fh-top,.fh-heading,.fh-dialog__kop) { justify-content:space-between; }
+ .ds-foundation-zorg :is(.topnav,.fh-top) a { color:var(--ds-inkt); text-underline-offset:.25em; }
+ .ds-foundation-zorg :is(main,.ds-dialoog) button { font:inherit; min-block-size:var(--ds-doel); padding:var(--ds-ruimte-2) var(--ds-ruimte-3); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:transparent; color:var(--ds-inkt); cursor:pointer; }
+ .ds-foundation-zorg :is(main,.ds-dialoog) button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-foundation-zorg :is(main,.ds-dialoog) button:disabled { opacity:.6; cursor:default; }
+ .ds-foundation-zorg main :is(input,textarea) { background:transparent; color:var(--ds-inkt); border-color:var(--ds-lijnkleur); }
+ .ds-foundation-zorg main :is(input,textarea)::placeholder { color:var(--ds-inkt-zacht); opacity:1; }
+ .ds-foundation-zorg :is(.nood,.nood112,.fh-spoed,.fh-belofte,.fh-antwoord) { padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-6); border-inline-start:1px solid var(--ds-detail-groen); line-height:1.7; }
+ .ds-foundation-zorg :is(.nood112,.fh-spoed) { border-color:var(--ds-detail-rood); }
+ .ds-foundation-zorg .contact { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); color:var(--ds-inkt); text-underline-offset:.25em; }
+ .ds-foundation-zorg .tel { margin-inline-start:auto; }
+ .ds-oppasinfo .crij { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-oppasinfo .crij input { min-inline-size:0; }
+ .ds-privacy :is(p,li) { line-height:1.7; margin-block:var(--ds-ruimte-3); }
+ .ds-privacy ul { padding-inline-start:var(--ds-ruimte-6); }
+ .ds-privacy .foot a { display:inline-block; min-block-size:var(--ds-doel); padding-block:var(--ds-ruimte-3); }
+ .ds-toestemming { margin:auto; max-block-size:calc(100dvh - 2 * var(--ds-goot)); overflow:auto; line-height:1.6; }
+ .ds-toestemming p { margin-block:var(--ds-ruimte-4); }
+ .ds-toestemming .ds-dialoog__acties { flex-wrap:wrap; }
+ .ds-zorg .fh-world { display:grid; gap:var(--ds-ruimte-2); }
+ .ds-zorg .fh-brand { font-family:var(--ds-letter-display); font-size:2rem; }
+ .ds-zorg .fh-nav { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-zorg .fh-nav :is(button,a) { display:flex; align-items:center; gap:var(--ds-ruimte-2); min-block-size:var(--ds-doel); color:var(--ds-inkt); }
+ .ds-zorg .fh-nav .is-actief { border-color:var(--ds-detail-goud); }
+ .ds-zorg .rtg-glyf { inline-size:1.3rem; block-size:1.3rem; flex:none; }
+ .ds-zorg :is(.fh-view,.fh-inhoud) { min-inline-size:0; }
+ .ds-zorg :is(.fh-hero__copy p,.fh-intro) { line-height:1.7; }
+ .ds-zorg :is(.fh-snel,.fh-keuzes) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-6); }
+ .ds-zorg :is(.fh-snel a,.fh-keuzes button,.fh-vraagkaart) { display:flex; flex-direction:column; gap:var(--ds-ruimte-3); text-align:start; padding:var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); color:var(--ds-inkt); text-decoration:none; }
+ .ds-zorg :is(.fh-snel small,.fh-keuzes span,.fh-vraagkaart small) { color:var(--ds-inkt-zacht); }
+ .ds-zorg .fh-keuzes .is-actief { border-color:var(--ds-detail-groen); }
+ .ds-zorg .fh-vraagkaart { inline-size:100%; margin-block:var(--ds-ruimte-6); }
+ .ds-zorg .fh-vraagkaart :is(small,b) { display:block; }
+ .ds-zorg :is(.fh-vorm,.fh-priveregel,.fh-detailrij) { margin-block:var(--ds-ruimte-4); }
+ .ds-zorg :is(.fh-afspraak,.fh-contact,.fh-stap,.fh-deling,.fh-volgende,.fh-paginakop) { display:flex; align-items:start; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-zorg :is(.fh-afspraak__tekst,.fh-contact div,.fh-stap div,.fh-deling div) { flex:1; min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-zorg :is(.fh-afspraak__datum,.fh-afspraak__tekst span,.fh-contact b,.fh-contact span,.fh-stap span,.fh-deling span,.fh-detailrij b) { display:block; }
+ .ds-zorg :is(.fh-contact__mark,.fh-stap i) { color:var(--ds-detail-goud); font-style:normal; }
+ .ds-zorg .fh-stap.is-klaar { border-color:var(--ds-detail-groen); }
+ .ds-zorg .fh-dialog { margin:auto; max-block-size:calc(100dvh - 2 * var(--ds-goot)); overflow:auto; }
+ .ds-oppasinfo .crij .del { justify-self:start; min-inline-size:var(--ds-doel); }
+}

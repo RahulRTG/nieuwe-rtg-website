@@ -1,0 +1,557 @@
+{
+  "format": "rtg-proof-envelope-candidate-v1",
+  "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+  "changes": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7f0da6248b2c8625ce2ba8ee98dc877519a93254"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "dc9da9f82b8891b1418e6ae94a7a2f6f94fc22cc"
+      }
+    },
+    {
+      "path": "AGENTS.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7e7568a4f896b44bd8da693fef22ee9ef4e717d3"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3fde2d12bd72bb9ede149bf744f6f1adc2ce2d34"
+      }
+    },
+    {
+      "path": "ARCHITECTUUR.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b0290d92ea3a88ba868a22dc7edbb0464c479b40"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "10187c4aea4a1ca94c7093aaa09d176d6d722fa9"
+      }
+    },
+    {
+      "path": "BEWIJS.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6989e5514d4a7c25052a4ea471c9facb9ca02b12"
+      }
+    },
+    {
+      "path": "EXPERIENCEWERKT.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5357429ff466dcd5017839b82a90213684df04cb"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "666945296b4ded3b6fc02771f2c1d9127c4e7e33"
+      }
+    },
+    {
+      "path": "FUNCTIES.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c75fc0a69b32b5688b71e8aef62c736984d6788e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "634ffd1232a310482a50af7d634e892ef89e03b3"
+      }
+    },
+    {
+      "path": "STILLEZING.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f3c3380a7473ce19c37d09af62274bf4185e9809"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "dda5a019df6ba60acec7900cd398653f0bee8b10"
+      }
+    },
+    {
+      "path": "ZERO.md",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a7133db637fa702f32ee885863c1047359e31a2e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "913305642b33f18fea8755ebfe78f181fde4a1b6"
+      }
+    },
+    {
+      "path": "docs/cure.md",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "3e69cca51e64f5bddab5f47b722a623c09fdcd96"
+      }
+    },
+    {
+      "path": "scripts/codearchitect.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ed181b122799ce15adc85febc7e752361a7e8171"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4697748a050f2a511bb034ff9c23f1abde9d0966"
+      }
+    },
+    {
+      "path": "scripts/deltapoort.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c7519d57f06f59d9a9d71060a62b5b072b4cf6bf"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "abf45e8d497e0a33d53736469edbc664e108ed41"
+      }
+    },
+    {
+      "path": "scripts/lib/basis.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
+      }
+    },
+    {
+      "path": "scripts/lib/ci-beleidsgrens.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f28fcbb501fa2bd6c5a439731b12bfcf942bb697"
+      }
+    },
+    {
+      "path": "scripts/lib/codearchitect-preflight-cli.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "37afb1f70720ff0aa1598eb6b6b7372b3642efa4"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "dccb8e51528cf0da2c6ad56081064d35dfa4ec22"
+      }
+    },
+    {
+      "path": "scripts/lib/invoerspoor.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ea9b8e13a47c227ef5a1c6fd7f1fd7927f5d32e3"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "6b121070c77cd2f04ae7f1cac32a6df7011b14d2"
+      }
+    },
+    {
+      "path": "scripts/lib/pr-voorbereiding.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ff1f9a2e492bb75dda79c78b10b0ee93a6c121b5"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "779d633e4a465d4449a173a108fa2653e7198e56"
+      }
+    },
+    {
+      "path": "scripts/lib/proof-envelope-candidate.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "8ca4f76636b47c94cc6cd6fdd94c167adfa5f2bf"
+      }
+    },
+    {
+      "path": "scripts/lib/proof-envelope-cure.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "727448698f5da78d68597ad5f5d3aca430b563d8"
+      }
+    },
+    {
+      "path": "scripts/lib/proof-envelope.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cebe97a76cb7b38695549f42c7765d60884afaf7"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "489d35074c7dad93f731a5562b782fe5e832fb4a"
+      }
+    },
+    {
+      "path": "test/codearchitect-preflight-cli.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "e899b7fef085bbb37ef41df517b4bca5af880c2e"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "af7457a40fda60fed52ff18d24306a783fba9c80"
+      }
+    },
+    {
+      "path": "test/codearchitect-preflight.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "33d2b19cbe46661a54212deba739c79962214e8b"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ee638a3e9972a5e42180c11670bf975f9a926e3b"
+      }
+    },
+    {
+      "path": "test/deltapoort.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "910bce28207120d8e8d42206145b5daf6cbe604d"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f13ba0fb7e408ed0b875ba19dbb51d3fa1beb5a0"
+      }
+    },
+    {
+      "path": "test/invoerspoor-takken.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1c293ccecaa22ecda2ff430954d7a0618504c87f"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "24440d4d21aa0e76bcb3ef23c1df0b85ec516c4c"
+      }
+    },
+    {
+      "path": "test/invoerspoor.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "054d29812e55d51a4b50b5bbd99b53e885d86661"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
+      }
+    },
+    {
+      "path": "test/proof-envelope-candidate.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "b825e8a553596524570eadef740ecba2eee519a8"
+      }
+    },
+    {
+      "path": "test/proof-envelope-cure.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+      }
+    }
+  ],
+  "tasks": [
+    {
+      "version": 1,
+      "taskId": "cure-inspection-and-path-identity",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        ".github/workflows/ci.yml",
+        "AGENTS.md",
+        "ARCHITECTUUR.md",
+        "BEWIJS.md",
+        "EXPERIENCEWERKT.json",
+        "FUNCTIES.md",
+        "STILLEZING.json",
+        "ZERO.md",
+        "docs/cure.md",
+        "scripts/codearchitect.js",
+        "scripts/deltapoort.js",
+        "scripts/lib/basis.js",
+        "scripts/lib/ci-beleidsgrens.js",
+        "scripts/lib/codearchitect-preflight-cli.js",
+        "scripts/lib/invoerspoor.js",
+        "scripts/lib/pr-voorbereiding.js",
+        "scripts/lib/proof-envelope-candidate.js",
+        "scripts/lib/proof-envelope-cure.js",
+        "scripts/lib/proof-envelope.js",
+        "test/codearchitect-preflight-cli.test.js",
+        "test/codearchitect-preflight.test.js",
+        "test/deltapoort.test.js",
+        "test/invoerspoor-takken.test.js",
+        "test/invoerspoor.test.js",
+        "test/proof-envelope-candidate.test.js",
+        "test/proof-envelope-cure.test.js"
+      ],
+      "sources": [
+        {
+          "path": ".github/workflows/ci.yml",
+          "blob": "7f0da6248b2c8625ce2ba8ee98dc877519a93254"
+        },
+        {
+          "path": "AGENTS.md",
+          "blob": "7e7568a4f896b44bd8da693fef22ee9ef4e717d3"
+        },
+        {
+          "path": "ARCHITECTUUR.md",
+          "blob": "b0290d92ea3a88ba868a22dc7edbb0464c479b40"
+        },
+        {
+          "path": "BEWIJS.md",
+          "blob": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
+        },
+        {
+          "path": "EXPERIENCEWERKT.json",
+          "blob": "5357429ff466dcd5017839b82a90213684df04cb"
+        },
+        {
+          "path": "FUNCTIES.md",
+          "blob": "c75fc0a69b32b5688b71e8aef62c736984d6788e"
+        },
+        {
+          "path": "STILLEZING.json",
+          "blob": "f3c3380a7473ce19c37d09af62274bf4185e9809"
+        },
+        {
+          "path": "ZERO.md",
+          "blob": "a7133db637fa702f32ee885863c1047359e31a2e"
+        },
+        {
+          "path": "scripts/codearchitect.js",
+          "blob": "ed181b122799ce15adc85febc7e752361a7e8171"
+        },
+        {
+          "path": "scripts/deltapoort.js",
+          "blob": "c7519d57f06f59d9a9d71060a62b5b072b4cf6bf"
+        },
+        {
+          "path": "scripts/lib/basis.js",
+          "blob": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
+        },
+        {
+          "path": "scripts/lib/ci-beleidsgrens.js",
+          "blob": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
+        },
+        {
+          "path": "scripts/lib/codearchitect-preflight-cli.js",
+          "blob": "37afb1f70720ff0aa1598eb6b6b7372b3642efa4"
+        },
+        {
+          "path": "scripts/lib/invoerspoor.js",
+          "blob": "ea9b8e13a47c227ef5a1c6fd7f1fd7927f5d32e3"
+        },
+        {
+          "path": "scripts/lib/pr-voorbereiding.js",
+          "blob": "ff1f9a2e492bb75dda79c78b10b0ee93a6c121b5"
+        },
+        {
+          "path": "scripts/lib/proof-envelope.js",
+          "blob": "cebe97a76cb7b38695549f42c7765d60884afaf7"
+        },
+        {
+          "path": "test/codearchitect-preflight-cli.test.js",
+          "blob": "e899b7fef085bbb37ef41df517b4bca5af880c2e"
+        },
+        {
+          "path": "test/codearchitect-preflight.test.js",
+          "blob": "33d2b19cbe46661a54212deba739c79962214e8b"
+        },
+        {
+          "path": "test/deltapoort.test.js",
+          "blob": "910bce28207120d8e8d42206145b5daf6cbe604d"
+        },
+        {
+          "path": "test/invoerspoor-takken.test.js",
+          "blob": "1c293ccecaa22ecda2ff430954d7a0618504c87f"
+        },
+        {
+          "path": "test/invoerspoor.test.js",
+          "blob": "054d29812e55d51a4b50b5bbd99b53e885d86661"
+        },
+        {
+          "path": "CONSOLIDATIE.md",
+          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
+        },
+        {
+          "path": "BEWIJSLUS.md",
+          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "De basis parseert Git-padpresentatie met regels/tabs; leesfalen kan als afwezig worden behandeld. De taakpreflight vereist nog geen afzonderlijke schuldinspectie.",
+          "rationale": "Herleidbare beoordeling van de oorspronkelijke basis, geen achteraf geclaimde preflight-tijdstempel. Deze fouten raken de betrouwbaarheid van bestaande kwaliteitscontroles.",
+          "validationPlan": "Speciale padnamen, onleesbare invoer, ontbrekende beoordelingen en gewijzigde Git-bronnen moeten falen; geldige gevallen moeten slagen.",
+          "sources": [
+            "scripts/deltapoort.js",
+            "scripts/lib/invoerspoor.js",
+            "scripts/lib/proof-envelope.js"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "Deltapoort en invoerspoor ontleden hetzelfde Git-protocol afzonderlijk. Envelope en PR-voorbereiding bestaan al.",
+          "rationale": "De protocollezing kan één eigenaar krijgen zonder hun verschillende betekenis van hernoemingen te verliezen. Inspectie hoort in de bestaande Envelope en voorbereiding.",
+          "validationPlan": "Vergelijk drie Git-padvarianten; behoud rename-baseline in delta en delete/add in invoerspoor. Beproef de bestaande lokale/CI-keten.",
+          "sources": [
+            "scripts/lib/invoerspoor.js",
+            "scripts/deltapoort.js",
+            "scripts/lib/pr-voorbereiding.js"
+          ]
+        },
+        "retirement": {
+          "decision": "planned",
+          "finding": "De dubbele Git-naamstatusparser en een ongebruikte Git-wrapper kunnen bij deze vervanging verdwijnen.",
+          "rationale": "Alleen de vervangen ontwikkelhulpfuncties vallen binnen scope. Algemene verwijdering van productcode heeft onvoldoende bewijs.",
+          "validationPlan": "Bestaande invoerspoor- en delta-tests, hernoeming, verwijdering en ongeldige Git-invoer blijven vereist.",
+          "sources": [
+            "scripts/lib/invoerspoor.js",
+            "scripts/deltapoort.js"
+          ]
+        }
+      },
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Stille Git-padmeetfouten gerepareerd; drie taakbeoordelingen en complete kandidaatbinding zijn nu verplicht in de bestaande voorcontrole.",
+          "remaining": "Geen algemene garantie van nul schuld. Semantische waarheid, veilige reparaties en onafhankelijke beleidsgoedkeuring blijven afzonderlijk nodig.",
+          "verification": "173 gerichte tests zonder skips. Vier kandidaatmutaties en eerder drie inspectiemutaties worden gevangen. Volledige CI op deze kandidaat blijft een aparte kwalificatie.",
+          "sources": [
+            {
+              "path": "test/proof-envelope-candidate.test.js",
+              "blob": "b825e8a553596524570eadef740ecba2eee519a8"
+            },
+            {
+              "path": "test/proof-envelope-cure.test.js",
+              "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+            },
+            {
+              "path": "test/deltapoort.test.js",
+              "blob": "f13ba0fb7e408ed0b875ba19dbb51d3fa1beb5a0"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Eén NUL-gescheiden Git-padlezer met twee bestaande afnemers; kandidaatcontrole hergebruikt de bestaande Git-boomlezer, Envelope en PR-voorbereiding.",
+          "remaining": "Geen samenvoeging van domeinlogica of nieuwe runtime. Gelijke bedrijfssemantiek is hiermee niet bewezen.",
+          "verification": "Regressies voor bestaande afnemers en voorbereiding slagen. Geen eigen schuldregistratie, meetlat of goedkeuringsmotor toegevoegd.",
+          "sources": [
+            {
+              "path": "scripts/lib/basis.js",
+              "blob": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
+            },
+            {
+              "path": "test/invoerspoor.test.js",
+              "blob": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
+            },
+            {
+              "path": "test/pr-voorbereiding.test.js",
+              "blob": "6928088f641a1fea828559f6f0dbb46df15273da"
+            },
+            {
+              "path": "test/ci-beleidsgrens.test.js",
+              "blob": "3f36885e10f1942e38ab5d2facafb7162eeb0e2a"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "improved",
+          "summary": "De twee oude naamstatusparsers en ongebruikte wrapper zijn vervangen door de gedeelde lezer.",
+          "remaining": "Geen productimplementatie verwijderd. Algemene dynamische aanroepen, historische data en migratiepaden vallen buiten deze kwalificatie.",
+          "verification": "Positieve en negatieve Git-padfixtures, hernoemingen, verwijderingen en mislukte Git-aanroepen zijn getest. Herstel verloopt via reviewbare Git-commits, niet automatische productierollback.",
+          "sources": [
+            {
+              "path": "scripts/lib/invoerspoor.js",
+              "blob": "6b121070c77cd2f04ae7f1cac32a6df7011b14d2"
+            },
+            {
+              "path": "scripts/deltapoort.js",
+              "blob": "abf45e8d497e0a33d53736469edbc664e108ed41"
+            },
+            {
+              "path": "test/invoerspoor.test.js",
+              "blob": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

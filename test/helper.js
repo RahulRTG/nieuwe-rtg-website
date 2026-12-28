@@ -1770,8 +1770,9 @@ async function edgeActies(page) {
      dezelfde gebruikershandeling: Acties openen en de zichtbare bediening
      lezen. Zo blijft de helper één contract, zonder een legacy-Edge terug op
      een gemigreerd scherm te eisen. */
-  if (await page.locator('html[data-ds] .ds-edge__balk [data-ds-edge="acties"]').isVisible() &&
+  if (await page.locator('html[data-ds] .ds-edge__balk [data-ds-edge="acties"]').count() &&
       !await page.locator('body[data-rtg-adaptive-ready="true"]').count()) {
+    if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
     const blad = page.locator('#dsEdgeBlad:not([hidden])');
     if (!await blad.isVisible()) await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
     await blad.waitFor({ state: 'visible' });

@@ -2156,3 +2156,47 @@ Stand: **210/332 HTML-schermen**, 122 resterend. Logs:
 `.review/zakelijk-ds-final.log`. De 912 verlopen APPWERKT-bewijzen blijven
 open. Deze batch kwalificeert EAP of Trust Anchor niet opnieuw en is geen
 productiepublicatie.
+
+
+### Leven en Het Vooruitzicht — 29 december 2026
+
+`leven.html` en `living-os.html` gebruiken één DS-root met `leefruimte.css`.
+De oude wereld-, Leven- en LivingOS-bladen zijn van deze routes verwijderd.
+Panelen passen zich aan de beschikbare ruimte aan; de mobiele navigatierijen
+scrollen binnen hun eigen breedte. Kleuren voor routekeuzes komen uit de
+centrale tokens, niet langer uit JavaScript. Edge opent de bestaande
+bronpanelen op telefoon en desktop. De avondplanner blijft van `avond.html`.
+
+De bronlijn en het aanbod worden teruggelezen en niet aangevuld met verzonnen
+beschikbaarheid. Het Vooruitzicht onderscheidt opgeslagen intentie,
+voorbereiding en providerbevestiging. Een verbindingsfout zegt nu dat de uitkomst
+onbevestigd is; JSON-fouten worden niet meer als een leeg succes behandeld.
+Annuleren van het toestemmingsvenster werkt ook zonder het verplichte vakje aan
+te vinken. Alleen expliciet akkoord geeft de bestaande voorbereiding vrij.
+Dit is geen nieuwe EAP-aansluiting of kwalificatie van deze oudere actieroute.
+
+Bewijs: 23 domein-/waarheidstests en 10 gerichte regressie-/browsercontroles
+(waarvan 2 echte browserproeven) geslaagd, zonder skips. Ze controleren de
+werkelijke levenslijn en zaakfilter, bereikbaarheid via Edge op mobiel en
+desktop, broninvoer na heropenen, annuleren zonder mutatie, expliciete
+voorbereiding zonder onterechte providerbevestiging en behoud van lokale
+invoer bij verbindingsverlies. De browsermatrix omvat 390/820/1440 pixels,
+licht/donker/bordeaux, RTL, 200% tekst en uitsluitend DS-stijlen.
+De gedeelde testhelper ontvouwt nu ook een ingeklapte DS-Edge voordat hij Acties
+opent; de oude adapter wordt op een DS-scherm niet ten onrechte aangesproken.
+Logs: `.review/leefruimte-domein.log`, `.review/leefruimte-browser-final.log`;
+beelden: `.review/leefruimte-beelden/`.
+
+Stand: **212/332 HTML-schermen**, 120 resterend. De bronstatusproef gebruikt
+plaatselijke testgegevens. Volledige productiekwalificatie en de 912 verlopen
+APPWERKT-bewijzen blijven open. Niet gemerged of live gepubliceerd.
+
+Na de wijziging van de gedeelde browserhelper is ook het taalbewijs opnieuw
+gemeten: 27 aanvullende tests geslaagd; de drie taalrapporten zijn vernieuwd
+met hun bestaande beperkingen. Dit is geen kwalificatie van alle 114 talen.
+Log: `.review/leefruimte-language.log`.
+
+Build, DS-controle (212 schermen, geen schendingen) en de definitieve
+repositorycontrole (78 regels) zijn geslaagd. Logs:
+`.review/leefruimte-build.log`, `.review/leefruimte-ds-final.log`,
+`.review/leefruimte-check-final.log`.

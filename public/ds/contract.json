@@ -180,7 +180,8 @@
     "redactiewerk",
     "persoonlijk-inzicht",
     "hulpruimte",
-    "zakelijk-schermen"
+    "zakelijk-schermen",
+    "leefruimte"
   ],
   "themabaar": [
     "--ds-grond",
@@ -486,6 +487,8 @@
     "public/apps/foundation/onveilig.html": "test/hulpruimte-ds.e2e.js",
     "public/apps/foundation/wegwijzer.html": "test/hulpruimte-ds.e2e.js",
     "public/apps/merken.html": "test/zakelijk-schermen-ds.e2e.js",
-    "public/apps/partner-worden.html": "test/zakelijk-schermen-ds.e2e.js"
+    "public/apps/partner-worden.html": "test/zakelijk-schermen-ds.e2e.js",
+    "public/apps/leven.html": "test/leefruimte-ds.e2e.js",
+    "public/apps/living-os.html": "test/leefruimte-ds.e2e.js"
   }
 }

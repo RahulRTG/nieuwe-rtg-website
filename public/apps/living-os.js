@@ -22,7 +22,7 @@
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (token() || '') },
       body: JSON.stringify(body || {})
     });
-    var data = await r.json().catch(function () { return {}; });
+    var data = await r.json();
     if (!r.ok) {
       var fout = new Error(data.error || (r.status === 401 ? 'Log in om dit vooruitzicht te openen.' : 'Deze bron antwoordde niet.'));
       fout.status = r.status;
@@ -50,7 +50,7 @@
       return r.universe;
     } catch (e) {
       if (e.status === 409 && e.data && e.data.universe) render(e.data.universe);
-      $('#loSync').textContent = e.status === 401 ? 'Inloggen vereist' : 'Niet opgeslagen · probeer opnieuw';
+      $('#loSync').textContent = e.status === 401 ? 'Inloggen vereist' : 'Uitkomst nog niet bevestigd · controleer de bron voor u verdergaat';
       return null;
     }
   }
@@ -72,7 +72,6 @@
     };
   });
   document.querySelectorAll('[data-act]').forEach(function (b) { b.onclick = function () { action(b.dataset.act); }; });
-  document.querySelectorAll('[data-link]').forEach(function (b) { b.onclick = function () { location.href = b.dataset.link; }; });
   document.querySelectorAll('.lo-policies button').forEach(function (b) {
     b.onclick = function () {
       var aan = b.getAttribute('aria-pressed') !== 'true';

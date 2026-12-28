@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T06:09:25.211Z",
-  "commit": "9d7609759",
+  "op": "2026-12-28T08:30:00.889Z",
+  "commit": "54715b5eb",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -304,6 +304,7 @@
     "server/db/collectie-afwijzing.js",
     "server/db/collectie-bewerken.js",
     "server/db/collectie-contract.js",
+    "server/db/collectie-gekeurd.js",
     "server/db/collectie-postgres.js",
     "server/db/collectie-publicatie.js",
     "server/db/collectie-snelpad-bewijs.js",
@@ -5972,22 +5973,22 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798431134889-2026-12-28"
+     "pad": "server/data/backups/.weg-1798439234889-2026-12-28"
     },
     {
-     "pad": "server/data/backups/.weg-1798431134889-2026-12-28/journaal"
+     "pad": "server/data/backups/.weg-1798439234889-2026-12-28/journaal"
     },
     {
-     "pad": "server/data/backups/.weg-1798433834906-2026-12-28"
+     "pad": "server/data/backups/.weg-1798441934892-2026-12-28"
     },
     {
-     "pad": "server/data/backups/.weg-1798433834906-2026-12-28/journaal"
+     "pad": "server/data/backups/.weg-1798441934892-2026-12-28/journaal"
     },
     {
-     "pad": "server/data/backups/.weg-1798436534886-2026-12-28"
+     "pad": "server/data/backups/.weg-1798444634894-2026-12-28"
     },
     {
-     "pad": "server/data/backups/.weg-1798436534886-2026-12-28/journaal"
+     "pad": "server/data/backups/.weg-1798444634894-2026-12-28/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-27"

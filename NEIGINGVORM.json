@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T06:09:37.710Z",
-    "commit": "9d7609759",
+    "op": "2026-12-28T08:30:13.139Z",
+    "commit": "54715b5eb",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -3944,6 +3944,7 @@
         "server/db/collectie-afwijzing.js",
         "server/db/collectie-bewerken.js",
         "server/db/collectie-contract.js",
+        "server/db/collectie-gekeurd.js",
         "server/db/collectie-postgres.js",
         "server/db/collectie-publicatie.js",
         "server/db/collectie-snelpad-bewijs.js",
@@ -13699,6 +13700,9 @@
         },
         {
           "pad": ".release/pr-voorbereiding/7cc0482a-7b7b-4d9b-afc0-7124a6aa666d"
+        },
+        {
+          "pad": ".release/pr-voorbereiding/a0c977d7-c849-49c2-87f0-2537fa69ff15"
         },
         {
           "pad": ".release/pr-voorbereiding/c2aadfb3-ff63-4df1-929c-ea109b2b4e4b"

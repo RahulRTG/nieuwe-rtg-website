@@ -11,6 +11,7 @@ const path = require('path');
 const { maakBtwAangifte } = require('../server/kern/fiscaal/btwaangifte');
 const { maakBtwTelling, periodeVak } = require('../server/kern/fiscaal/btwtelling');
 const { startServer, stop } = require('./helper');
+const { huiskwartaal } = require('./lib/huisperiode');
 
 function api(base, pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
@@ -260,8 +261,7 @@ test('de zaak maakt zijn eigen btw-aangifte op, uit echte facturen', async () =>
   assert.ok(btwOpFactuur > 0, 'er zit btw op');
 
   // het lopende kwartaal: de factuur van zojuist zit erin
-  const nu = new Date();
-  const periode = nu.getUTCFullYear() + 'K' + (Math.floor(nu.getUTCMonth() / 3) + 1);
+  const periode = huiskwartaal();
   const op = await api(base, '/api/supplier/btw/opmaken', { periode }, tok);
   assert.equal(op.status, 200);
   assert.equal(op.body.aangifte.periode, periode);
@@ -284,8 +284,7 @@ test('de zaak maakt zijn eigen btw-aangifte op, uit echte facturen', async () =>
 
 test('de zaak komt uit het token: een code in het lijf verandert niets', async () => {
   const tok = (await api(base, '/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
-  const nu = new Date();
-  const periode = nu.getUTCFullYear() + 'K' + (Math.floor(nu.getUTCMonth() / 3) + 1);
+  const periode = huiskwartaal();
   const eigen = (await api(base, '/api/supplier/btw/opmaken', { periode }, tok)).body.aangifte;
 
   const gepoogd = await api(base, '/api/supplier/btw/opmaken', { periode, code: 'ANDERS', supplierCode: 'ANDERS' }, tok);

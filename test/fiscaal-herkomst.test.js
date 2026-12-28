@@ -158,6 +158,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop } = require('./helper');
+const { huiskwartaal } = require('./lib/huisperiode');
 
 function api(base, pad, body, token) {
   const h = { 'Content-Type': 'application/json' };
@@ -183,8 +184,7 @@ test('de zaak vouwt zijn eigen periode open en herbouwt zijn eigen aangifte', as
   assert.equal(f.status, 200);
   const btwOpFactuur = Math.round(f.body.factuur.btwBedrag * 100);
 
-  const nu = new Date();
-  const periode = nu.getUTCFullYear() + 'K' + (Math.floor(nu.getUTCMonth() / 3) + 1);
+  const periode = huiskwartaal();
 
   const v = await api(base, '/api/supplier/btw/verklaar', { periode }, tok);
   assert.equal(v.status, 200);
@@ -207,8 +207,7 @@ test('de zaak vouwt zijn eigen periode open en herbouwt zijn eigen aangifte', as
 
 test('de bewijsketen laat niets van een andere zaak los', async () => {
   const tok = (await api(base, '/api/supplier/login', { username: 'rahul', password: 'Imran' })).body.token;
-  const nu = new Date();
-  const periode = nu.getUTCFullYear() + 'K' + (Math.floor(nu.getUTCMonth() / 3) + 1);
+  const periode = huiskwartaal();
 
   // een code in het lijf verandert de zaak niet
   const eigen = (await api(base, '/api/supplier/btw/verklaar', { periode }, tok)).body;

@@ -30,7 +30,7 @@ const { maakJaargangen } = require('../server/kern/fiscaal/jaargangen');
 const { rondEuro } = require('../server/kern/util');
 const { btwSplit } = require('../server/kern/afgeleid');
 
-const MAAND = new Date().toISOString().slice(0, 7);
+const MAAND = require('./lib/huisperiode').huismaand();
 
 function stubDb(extra) {
   const db = { data: Object.assign({

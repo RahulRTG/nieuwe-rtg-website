@@ -75,7 +75,7 @@ module.exports = ({ accounts, onboarding, geldPasprijzen, ledenAantal, db }) => 
   function register(filter) {
     filter = filter || {};
     const rijen = accounts.ledenRegisterRijen ? accounts.ledenRegisterRijen(MAX) : [];
-    const profielen = (onboarding && onboarding.store && onboarding.store().profielen) || {};
+    const profielen = (onboarding && onboarding.profielen && onboarding.profielen()) || {};
 
     const perPas = {}, perLand = {}, perStad = {}, perGeslacht = {};
     /* AANWAS PER BEDRIJF: wie is er lid geworden via de wervingslink van welke

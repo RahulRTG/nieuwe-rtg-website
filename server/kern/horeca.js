@@ -70,8 +70,7 @@ module.exports = (kern) => {
 
   function Hlees(code) {
     const c = String(code || '');
-    // bak() maakt hooguit de lege wortel aan; de doos van een zaak nooit
-    return eigen.bak('horeca')[c] ? H(c)
+    return eigen.kijk('horeca')[c] ? H(c)
       : { rekeningen: {}, instel: {}, wachtrij: [] };
   }
 

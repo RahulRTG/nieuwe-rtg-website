@@ -132,28 +132,27 @@ module.exports = ({ db, save, soorten }) => {
       }
     }
 
-    const r = pak(key);
-    if (!r) return { status: 400, error: 'Geen sleutel.' };
-    const was = { uit: r.uit.slice(), horizon: r.horizon, knopUit: (r.knopUit || []).slice() };
-
-    if (soort !== null) {
-      const aan = v.aan !== false;
-      r.uit = aan ? r.uit.filter(x => x !== soort) : (r.uit.includes(soort) ? r.uit : r.uit.concat(soort));
-    }
-    if (knop !== null) {
-      const aan = v.aan !== false;
-      r.knopUit = aan ? r.knopUit.filter(x => x !== knop) : (r.knopUit.includes(knop) ? r.knopUit : r.knopUit.concat(knop));
-    }
-    if (horizon !== null) r.horizon = horizon;
+    /* Eerst uitrekenen wat het wordt, op wat er nu geldt; de rij van het lid
+       ontstaat pas als er echt iets verandert. */
+    const geldt = kijk(key), lijst = (x) => (Array.isArray(x) ? x : []);
+    const was = { uit: lijst(geldt.uit), knopUit: lijst(geldt.knopUit),
+      horizon: Number.isFinite(geldt.horizon) ? geldt.horizon : HORIZON_STANDAARD };
+    const zet1 = (rij, naam) => {
+      if (naam === null) return rij;
+      if (v.aan !== false) return rij.filter(x => x !== naam);
+      return rij.includes(naam) ? rij : rij.concat(naam);
+    };
+    const wordt = { uit: zet1(was.uit, soort), knopUit: zet1(was.knopUit, knop),
+      horizon: horizon === null ? was.horizon : horizon };
 
     /* EEN HANDELING DIE NIETS VERANDERT, VERANDERT NIETS -- en wordt dus ook
        niet gemeld als wijziging. Die les staat in kern/geldbeleid/actielog.js:
        een log dat volloopt met kliks die niets deden, is met ruis leeg te
        spoelen. De aanroeper logt op `gewijzigd`. */
-    const gewijzigd = was.horizon !== r.horizon ||
-      was.uit.length !== r.uit.length || was.uit.some(x => !r.uit.includes(x)) ||
-      was.knopUit.length !== r.knopUit.length || was.knopUit.some(x => !r.knopUit.includes(x));
-    if (gewijzigd) save();
+    const gewijzigd = was.horizon !== wordt.horizon ||
+      was.uit.length !== wordt.uit.length || was.uit.some(x => !wordt.uit.includes(x)) ||
+      was.knopUit.length !== wordt.knopUit.length || was.knopUit.some(x => !wordt.knopUit.includes(x));
+    if (gewijzigd) { Object.assign(pak(key), wordt); save(); }
     return { status: 200, ok: true, gewijzigd, beleid: beleid(key) };
   }
 

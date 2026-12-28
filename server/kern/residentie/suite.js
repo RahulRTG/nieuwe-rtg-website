@@ -5,7 +5,24 @@
    zet hem open of dicht voor bezoek. De gids toont de zalen en de open
    suites met wie er nu is. Krijgt de motor-ctx van residentie/index.js. */
 module.exports = (ctx) => {
-  const { R, suiteVan, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE } = ctx;
+  const { R, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE, DELUXE } = ctx;
+
+  /* De eerste blik op de eigen suite richt hem in en geeft hem een adres. Dat is een
+     echte wijziging, dus wie iets aanlegt of bijwerkt, bewaart het hier ook: zonder
+     save() weigert PostgreSQL het verzoek, en kwam een nieuw lid zijn suite nooit in. */
+  function suiteVan(key, codenaam) {
+    const r = R(), had = r.suites[key];
+    const s = had || (r.suites[key] = { codenaam, naam: 'Suite ' + codenaam, open: false, meubels: [] });
+    let nieuw = !had;
+    if (codenaam && s.codenaam !== codenaam) { s.codenaam = codenaam; nieuw = true; }
+    // eigen index: suite-adres -> sleutel
+    if (s.codenaam && r.wie[s.codenaam] !== key) { r.wie[s.codenaam] = key; nieuw = true; }
+    // elke suite is vanaf dag een een compleet penthouse (deluxe-inrichting);
+    // wie alles weghaalt of verzet, houdt zijn eigen indeling
+    if (!s.meubels.length && !s.leeg) { s.meubels = DELUXE.map(([soort, x, y]) => ({ soort, x, y })); nieuw = true; }
+    if (nieuw) save();
+    return s;
+  }
 
   function mijnSuite(key, codenaam) {
     const s = suiteVan(key, codenaam);

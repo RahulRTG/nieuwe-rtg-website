@@ -56,7 +56,7 @@ function beheersingVan(rij) {
 
 /* paspoort/save/nu/scho komen uit onderwijs.js: dit is dezelfde opslag, geen
    tweede administratie naast het paspoort. */
-function maakBewijs({ paspoort, save, nu, scho }) {
+function maakBewijs({ paspoort, kijk, save, nu, scho }) {
   function doelBehaald(key, d, opties) {
     d = d || {}; opties = opties || {};
     // valideer de RAUWE invoer: rommel wordt geweigerd, niet stilletjes verbouwd
@@ -97,7 +97,7 @@ function maakBewijs({ paspoort, save, nu, scho }) {
      beantwoorden. Hier staat het antwoord: het bewijs zelf, op volgorde. */
   function bewijsVan(key, d) {
     const doel = String((d && d.doel) || '').trim();
-    const p = paspoort(key);
+    const p = kijk(key);
     if (doel) {
       const rij = p.doelen[doel];
       if (!rij) return { status: 404, error: 'Dit leerdoel staat (nog) niet in je paspoort.' };

@@ -1,0 +1,22 @@
+/* VOORLADER VOOR EEN PROEFSERVER (NODE_OPTIONS=-r <dit bestand>).
+
+   Zolang het bestand in RTG_PROEF_STIL bestaat bewaart de requestcommit niets
+   meer. Alles ervoor blijft echt: de poort weegt elk antwoord en weigert een
+   wijziging zonder save() (server/db/postgres-verzoeken.js). Zo ziet elk van de
+   duizenden adressen in test/verse-database.pg.test.js dezelfde lege database, en
+   maakt het niet uit welk adres toevallig eerder aan de beurt was. Een eigen
+   collectietransactie midden in een verzoek landt nog wel; die loopt niet langs
+   deze stap.
+
+   Dit is een draad van buiten en geen schakelaar in de server: de productcode kent
+   geen stand waarin zij niet bewaart. */
+'use strict';
+const fs = require('node:fs');
+const vlag = process.env.RTG_PROEF_STIL;
+if (!vlag) throw new Error('verzoekcommit-stil.js zonder RTG_PROEF_STIL: welk bestand zet de bewaarstap stil?');
+const pad = require.resolve('../../server/db/verzoekcommit');
+const maak = require(pad);
+require.cache[pad].exports = opties => {
+  const echt = maak(opties);
+  return { ...echt, teCommitten: ctx => !fs.existsSync(vlag) && echt.teCommitten(ctx) };
+};

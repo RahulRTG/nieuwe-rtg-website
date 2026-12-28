@@ -1,7 +1,7 @@
 /* Afzonderlijke dealbeelden voor koper en dealer. Het klantbeeld
    bevat geen interne klantcode of dealerwens; de dealketen blijft de schrijver. */
 'use strict';
-module.exports = ({ deals, findSupplier, magVerkopen, ver, publiekeAuto, KLAAR }) => {
+module.exports = ({ deals, findSupplier, magVerkopen, verKijk, publiekeAuto, KLAAR }) => {
   /* ---- beelden ---- */
   function klantDeal(d) {
     return { ref: d.ref, soort: d.soort, supplierCode: d.supplierCode, supplierNaam: d.supplierNaam, autoNaam: d.autoNaam,
@@ -15,7 +15,7 @@ module.exports = ({ deals, findSupplier, magVerkopen, ver, publiekeAuto, KLAAR }
     const l = deals().filter(d => d.supplierCode === code);
     return {
       aan: (() => { const s = findSupplier(code); return s ? magVerkopen(s) : false; })(),
-      showroom: (() => { const s = findSupplier(code); return s ? ver(s).showroom.map(a => publiekeAuto(a, s)) : []; })(),
+      showroom: (() => { const s = findSupplier(code); return s ? verKijk(s).showroom.map(a => publiekeAuto(a, s)) : []; })(),
       open: l.filter(d => !KLAAR[d.status]).map(dealerDeal),
       afgerond: l.filter(d => KLAAR[d.status]).slice(0, 40).map(dealerDeal),
       // wat het personeel (PDA) vandaag moet doen: geplande proefritten en te leveren auto's

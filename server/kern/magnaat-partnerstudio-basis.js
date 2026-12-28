@@ -26,8 +26,13 @@ module.exports = ({ db, save, crypto, findSupplier }) => {
 
   function staat() {
     if (!db.data.magnaatPartnerstudio || typeof db.data.magnaatPartnerstudio !== 'object')
-      db.data.magnaatPartnerstudio = { versie: VERSIE, bedrijven: {}, relaties: [], trainingen: {} };
-    const s = db.data.magnaatPartnerstudio;
+      db.data.magnaatPartnerstudio = {};
+    return vorm(db.data.magnaatPartnerstudio);
+  }
+  /* Voor de lijsten: dezelfde vorm op een kopie. Kijken legt de studio niet aan en
+     zet ook geen oude beoordeling om; dat doet pas wie iets verandert. */
+  const kijk = () => vorm(kopie(db.data.magnaatPartnerstudio || {}));
+  function vorm(s) {
     s.versie = VERSIE;
     if (!s.bedrijven || typeof s.bedrijven !== 'object') s.bedrijven = {};
     if (!Array.isArray(s.relaties)) s.relaties = [];
@@ -111,7 +116,7 @@ module.exports = ({ db, save, crypto, findSupplier }) => {
   }
   function relatiesVoor(code) {
     const c = String(code || '').toUpperCase();
-    return staat().relaties.filter(x => x.bron === c || x.doel === c).map(x => {
+    return kijk().relaties.filter(x => x.bron === c || x.doel === c).map(x => {
       const tegenpartij = x.bron === c ? x.doel : x.bron;
       return Object.assign({}, x, { tegenpartij, tegenpartijNaam: (leverancier(tegenpartij) || {}).name || tegenpartij });
     });
@@ -125,6 +130,6 @@ module.exports = ({ db, save, crypto, findSupplier }) => {
     };
   }
 
-  return { VERSIE, SOORTEN, staat, leverancier, tweeling, tekst, regels, id, kopie, nu,
+  return { VERSIE, SOORTEN, staat, kijk, leverancier, tweeling, tekst, regels, id, kopie, nu,
     actorNaam, magWijzigen, wijzig: noteerPartnerWijziging, gereedheid, momentopname, relatiesVoor, eigenBeeld, save };
 };

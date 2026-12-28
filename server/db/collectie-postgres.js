@@ -18,6 +18,17 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
   if (store !== 'postgres' || !pg || !klaar() || !db.writable)
     throw Object.assign(new Error('De gedeelde PostgreSQL-opslag is nog niet schrijfbaar.'),
       { code: 'PG_ONGEZOND' });
+  /* EEN LEGE LIJST IS EEN LIJST. Een aanroeper met een lijst zet die vlak voor
+     deze stap neer (eigencollectie.bak), maar binnen een verzoek staat zij dan in
+     de werkkopie en niet in de gedeelde stand. Op een verse database kreeg de
+     bewerker daardoor de standaardkaart; hij gooide, en die fout sloot de
+     schrijfpoort voor iedereen: geen eerste kantooruitnodiging, geen eerste
+     Meet-kamer. Alleen de lege vorm gaat mee, en alleen als de bak nergens staat. */
+  const gedeeld = state.getRuweData(), eerste = contract.sleutels[0];
+  if (!contract.getypeerd && gedeeld[eerste] == null) {
+    const werkkopie = db.data[eerste];
+    if (Array.isArray(werkkopie) && !werkkopie.length) gedeeld[eerste] = [];
+  }
   /* Het auditspoor van het verzoek gaat mee in DEZE transactie (audit P0-1,
      ./verzoekspoor.js): geen vastgelegde mutatie zonder haar spoor. */
   const spoor = verzoekspoor.voorVroegeCommit(contract.sleutels, state.getRuweData());

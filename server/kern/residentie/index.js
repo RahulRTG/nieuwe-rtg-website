@@ -18,15 +18,6 @@ function maakResidentie({ db, save, schoon, sseToCustomer }) {
   };
   const kamer = id => (R().kamers[id] = R().kamers[id] || { leden: {}, chat: [] });
 
-  function suiteVan(key, codenaam) {
-    const s = R().suites[key] = R().suites[key] || { codenaam, naam: 'Suite ' + codenaam, open: false, meubels: [] };
-    s.codenaam = codenaam || s.codenaam;
-    if (s.codenaam) R().wie[s.codenaam] = key; // eigen index: suite-adres -> sleutel
-    // elke suite is vanaf dag een een compleet penthouse (deluxe-inrichting);
-    // wie alles weghaalt of verzet, houdt zijn eigen indeling
-    if (!s.meubels.length && !s.leeg) s.meubels = DELUXE.map(([soort, x, y]) => ({ soort, x, y }));
-    return s;
-  }
   // kamer-id -> de plattegrond (zaal of suite); suites heten 'suite:<codenaam>'
   function plattegrond(id) {
     if (ZALEN[id]) return { ...ZALEN[id], id, soort: 'zaal' };
@@ -152,6 +143,7 @@ function maakResidentie({ db, save, schoon, sseToCustomer }) {
     const g = ['✶', '♥', '○'].includes((body || {}).glyf) ? body.glyf : '✶';
     const l = kamer(id).leden[key];
     l.at = Date.now();
+    save();
     sein(id, 'emote', { codenaam: l.codenaam, glyf: g }, key);
     return { status: 200, ok: true };
   }
@@ -167,6 +159,7 @@ function maakResidentie({ db, save, schoon, sseToCustomer }) {
     const id = kamerVan(key);
     if (!id) return { status: 409, error: 'U bent geen kamer binnen.' };
     kamer(id).leden[key].at = Date.now();
+    save(); // de hartslag, en wie staat() hieronder als vertrokken opruimt
     const uit = staat(id, plattegrond(id));
     uit.paar = kop.partnerNaam ? kop.partnerNaam(key) : null;
     return uit;
@@ -174,7 +167,7 @@ function maakResidentie({ db, save, schoon, sseToCustomer }) {
 
   const kop = {};
   const api = { betreed, stap, zeg, emote, weg, pols };
-  Object.assign(api, require('./suite')({ R, suiteVan, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE }));
+  Object.assign(api, require('./suite')({ R, kamer, sein, save, schoon, MEUBELS, ZALEN, SUITE, DELUXE }));
   Object.assign(kop, require('./koppel')({ R, kamer, kamerVan, sein, sseToCustomer, save, zetNeer, zitplek, plattegrond }));
   Object.assign(api, { paarVraag: kop.paarVraag, paarAntwoord: kop.paarAntwoord, paarLos: k => kop.paarLos(k) });
   Object.assign(api, require('./spel')({ R, kamer, kamerVan, kamerVanLees, potjesLees,

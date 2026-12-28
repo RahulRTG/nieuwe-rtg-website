@@ -20,6 +20,8 @@ module.exports = (ctx) => {
     if (typeof m.retourAanDeur !== 'boolean') m.retourAanDeur = true;
     return m;
   }
+  // Wie alleen kijkt, krijgt dezelfde standaard op een los exemplaar.
+  const instelKijk = (s) => instel({ modebezorg: s.modebezorg && { ...s.modebezorg } });
   // Eén tik: bezorgdienst aanzetten met verstandige standaarden (of aanpassen).
   function setup(s, opts) {
     if (!isRetail(s)) return { status: 409, error: 'De bezorgdienst is voor modewinkels.' };
@@ -34,7 +36,7 @@ module.exports = (ctx) => {
     save();
     return { status: 200, ok: true, instellingen: m };
   }
-  function magLeveren(s) { return isRetail(s) && instel(s).aan; }
+  function magLeveren(s) { return isRetail(s) && instelKijk(s).aan; }
 
   function accountVerified(key) {
     const id = idVanKey(key);
@@ -108,7 +110,7 @@ module.exports = (ctx) => {
   function winkelOverzicht(code) {
     const l = lijst().filter(b => b.supplierCode === code);
     return {
-      instellingen: (() => { const s = findSupplier(code); return s ? instel(s) : null; })(),
+      instellingen: (() => { const s = findSupplier(code); return s ? instelKijk(s) : null; })(),
       open: l.filter(b => !KLAAR[b.status]).map(winkelBeeld),
       afgerond: l.filter(b => KLAAR[b.status]).slice(0, 40).map(winkelBeeld),
       omzet: Math.round(l.filter(b => b.status === 'afgeleverd').reduce((n, b) => n + b.waarde + b.kosten, 0) * 100) / 100

@@ -12,7 +12,16 @@ module.exports = function maakBetaalregie({ d, save, betaal, env, nu, afhandelin
   function staat() {
     const data = d();
     if (!data.betaalRegie || typeof data.betaalRegie !== 'object') data.betaalRegie = {};
-    const r = data.betaalRegie;
+    return aanvullen(data.betaalRegie);
+  }
+  // Het overzicht leest alleen: dezelfde standaarden, op een los exemplaar.
+  function staatLezen() {
+    const los = (w) => (w && typeof w === 'object' ? { ...w } : {});
+    const r = los(d().betaalRegie);
+    r.providers = los(r.providers);
+    return aanvullen(r);
+  }
+  function aanvullen(r) {
     if (!r.providers || typeof r.providers !== 'object') r.providers = {};
     if (!Array.isArray(r.audit)) r.audit = [];
     for (const id of Object.keys(PROVIDERS)) {
@@ -58,7 +67,7 @@ module.exports = function maakBetaalregie({ d, save, betaal, env, nu, afhandelin
   }
 
   function overzicht() {
-    const r = staat();
+    const r = staatLezen();
     const cijfers = betalingCijfers(d());
     const uit = betaal.BETALEN_AAN === false;
     const actieveRails = new Set(rails().filter(x => x.echt).map(x => x.id));

@@ -35,8 +35,14 @@ module.exports = ({ db, save, crypto, anthropic, livinglab, bijeen, inBundel }) 
   const PRIVAAT = ['mezelf', 'mijzelf', 'eigen zak', 'prive', 'privé', 'vakantie voor mij', 'cadeau voor mij', 'zakgeld', 'mijn rekening'];
 
   const eigen = require('./eigencollectie')({ db, domein: 'kern/labfonds', bezit: { labFonds: 'kaart' } });
-  function F() {
-    const f = eigen.bak('labFonds');
+  const F = () => vorm(eigen.bak('labFonds'));
+  // Om te lezen: dezelfde vorm op een los exemplaar, dus zonder een fonds aan te leggen.
+  const Flees = () => {
+    const f = { ...eigen.kijk('labFonds') };
+    if (f.locaties && typeof f.locaties === 'object') f.locaties = { ...f.locaties };
+    return vorm(f);
+  };
+  function vorm(f) {
     if (!f.locaties || typeof f.locaties !== 'object') f.locaties = {};
     if (!Array.isArray(f.bijdragen)) f.bijdragen = [];
     if (!Array.isArray(f.voorstellen)) f.voorstellen = [];
@@ -112,12 +118,12 @@ module.exports = ({ db, save, crypto, anthropic, livinglab, bijeen, inBundel }) 
      het financiert, en een onderzoek kan terugkijken welk fondsgeld eraan is
      toegezegd. Zie labfonds/onderzoek.js voor waarom de verwijzing maar aan een
      kant staat. */
-  const onderzoek = require('./labfonds/onderzoek')({ F, livinglab });
+  const onderzoek = require('./labfonds/onderzoek')({ F: Flees, livinglab });
   const financiering = (studieId) => onderzoek.financiering(studieId, eur);
-  const { locBeeld, voorstelBeeld, fonds } = require('./labfonds/beeld')({ F, eur, onderzoek });
+  const { locBeeld, voorstelBeeld, fonds } = require('./labfonds/beeld')({ F: Flees, eur, onderzoek });
 
   const { voorstelMaak, stem, scheidsrechter, beslis, boardroom } = require('./labfonds/voorstellen')({
-    F, loc, vindV, locBeeld, voorstelBeeld, schoon, naarCenten, eur, nu, rid, save, PRIVAAT, onderzoek });
+    F, kijk: Flees, loc, vindV, locBeeld, voorstelBeeld, schoon, naarCenten, eur, nu, rid, save, PRIVAAT, onderzoek });
 
   return { labfonds: { vast, fonds, locatieMaak, doneer, mijnBijdragen, voorstelMaak, stem, scheidsrechter, beslis, boardroom,
     financiering, zoekOnderzoek: onderzoek.zoek } };

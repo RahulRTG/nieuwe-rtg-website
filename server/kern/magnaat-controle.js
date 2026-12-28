@@ -51,8 +51,14 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
   const schoon = (v, max = 240) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, max);
   const nieuwId = voor => voor + '-' + crypto.randomBytes(6).toString('hex');
 
-  function state() {
-    const wereld = wereldState();
+  function state() { return vorm(wereldState()); }
+  // De beelden lezen alleen: dezelfde vorm op een los exemplaar van de wereld.
+  const kijk = () => {
+    const w = { ...(wereldState.kijk || wereldState)() };
+    if (w.controle) w.controle = { ...w.controle };
+    return vorm(w);
+  };
+  function vorm(wereld) {
     if (!wereld.controle || wereld.controle.versie !== VERSIE) {
       wereld.controle = { versie: VERSIE, overrides: {}, taken: [], audit: [] };
     }
@@ -105,7 +111,7 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
     return indexVoor(g).puntOpId.get(schoon(id, 80)) || null;
   }
 
-  function puntMetOverride(bron, stand = state(), ix = indexVoor(graph())) {
+  function puntMetOverride(bron, stand = kijk(), ix = indexVoor(graph())) {
     if (!bron) return null;
     const o = stand.overrides[bron.id] || {};
     const kantoor = ix.kantoorOpId.get(o.kantoorId) || bron.kantoor;
@@ -148,7 +154,7 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
   }
 
   const { taakAantallen, publiekPunt, publiekTaak, zichtbareTaken, samenvatting, overzicht } = require('./magnaat-controle/beelden')({
-    state, puntMetOverride, puntRuw, actorContext, rechtenVoor: codepuntRechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN
+    state: kijk, puntMetOverride, puntRuw, actorContext, rechtenVoor: codepuntRechtenVoor, graph, indexVoor, kantoorOpId, rollenVoor, schoon, VERSIE, STATUSSEN
   });
 
   const { zet, taakMaak, taakZet } = require('./magnaat-controle/beheer')({
@@ -169,7 +175,7 @@ module.exports = ({ wereldState, getGraph, save = () => {}, crypto, nu = klokNu 
     const g = graph();
     // Eén actuele stand per synchrone projectie. Defaultargumenten herlazen
     // anders de wereld voor elk van de duizenden punten en iedere taak.
-    const stand = state(), ix = indexVoor(g);
+    const stand = kijk(), ix = indexVoor(g);
     /* ALLEEN HET KANTOOR VAN EEN PUNT, NIET HET HELE PUNT. Hier stond
        puntMetOverride(p).kantoor.id: voor ELK controlepunt van het huis een
        volledige kopie, met een kopie van zijn kantoor erin, om er een veld van

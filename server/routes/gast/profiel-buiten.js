@@ -8,8 +8,8 @@ module.exports = ({ kern, zaakVan, horeca, bezorglaag, beleid, schoon }) => {
     const s = zaakVan(req, res); if (!s) return;
     const kaart = kern.gastKaartVanZaak(s.code);
     const rs = (kern.db.data.reviewStats || {})[s.code];
-    const bezorg = bezorglaag.B(s.code);
-    const capaciteit = etenCapaciteit.bereken(horeca.H(s.code));
+    const bezorg = bezorglaag.Blees(s.code);
+    const capaciteit = etenCapaciteit.bereken(horeca.Hlees(s.code));
     const zones = Array.isArray(bezorg.zones) ? bezorg.zones : [];
     const minimum = (veld) => {
       const waarden = zones.map(z => Number(z && z[veld])).filter(n => Number.isFinite(n) && n > 0);

@@ -67,7 +67,7 @@ module.exports = (ctx) => {
   }
 
   function meters() {
-    const w = W();
+    const w = W.kijk();
     const laatste = w.grafiek[w.grafiek.length - 1] ||
       { verzoeken: 0, bans: 0, ips: 0, alarm: 0, kritiek: 0, geheugen: lees.geheugenMB() };
     return {
@@ -78,7 +78,7 @@ module.exports = (ctx) => {
     };
   }
 
-  function grafiek() { return W().grafiek.slice(); }
+  function grafiek() { return W.kijk().grafiek.slice(); }
 
   /* ---------------- Hygiene (zelf opruimen) ----------------
      Verlopen quarantaines, een te lange grafiek en afgehandelde besluiten van
@@ -108,7 +108,7 @@ module.exports = (ctx) => {
 
   // Alles wat het bord nodig heeft in één lezing.
   function bord() {
-    const w = W();
+    const w = W.kijk();
     return {
       meters: meters(),
       grafiek: grafiek(),

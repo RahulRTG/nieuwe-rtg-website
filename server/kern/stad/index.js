@@ -39,7 +39,11 @@ module.exports = (deps) => {
   function metingen() { if (!Array.isArray(d().stadMetingen)) d().stadMetingen = []; return d().stadMetingen; }
   function regie() {
     if (!d().stadRegie || typeof d().stadRegie !== 'object') d().stadRegie = {};
-    const s = d().stadRegie;
+    return regieVorm(d().stadRegie);
+  }
+  // Voor de beelden: dezelfde regie op een los exemplaar; kijken legt niets vast.
+  const regieKijk = () => regieVorm({ ...d().stadRegie });
+  function regieVorm(s) {
     if (!s.scenario) s.scenario = 'normaal';
     if (!s.regimes || typeof s.regimes !== 'object') s.regimes = {};
     return s;
@@ -55,7 +59,7 @@ module.exports = (deps) => {
 
   // de gedeelde context voor de deelbestanden
   const ctx = { db, save, crypto, schoon, anthropic, beveilig, nu, d, weefsel,
-    ONLINE_MS, MAX_METINGEN, zones, nodes, metingen, regie, seintje,
+    ONLINE_MS, MAX_METINGEN, zones, nodes, metingen, regie, regieKijk, seintje,
     // de apparaatsleutel: vervaldatum, constante tijd, afgeleide manifestsleutel
     sleutels: require('./doossleutel')({ crypto, nu, manifestBasis }) };
 
@@ -89,7 +93,7 @@ module.exports = (deps) => {
     vloot.simuleer();
     const rij = Object.values(nodes()).filter(n => n.actief);
     const online = rij.filter(n => nu() - (n.laatsteContact || 0) < ONLINE_MS).length;
-    const r = regie();
+    const r = regieKijk();
     return {
       status: 200,
       scenario: r.scenario,

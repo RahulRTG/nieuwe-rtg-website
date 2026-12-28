@@ -34,13 +34,13 @@
 
 /* De weging krijgt de handelingen en de stand van de regie mee; hij raakt zelf
    geen opslag aan. `TREDEN` en `index` zijn de trap uit functies/register. */
-function maakUitrolweging({ staat, oordeel, index, TREDEN, zet, boek, save }) {
+function maakUitrolweging({ staat, kijk, oordeel, index, TREDEN, zet, boek, save }) {
   /* De weging. Zakt bij tegenwind, klimt bij groen, en blijft staan voor een
      trede met de mensrem. Raakt niets aan als de regie niet klimt -- behalve
      zakken, want die richting mag altijd (zie de kop). */
   return function weeg() {
+    if (!kijk().trede) return { gedaan: null }; // nog geen trede: er is niets te wegen en niets aan te leggen
     const u = staat();
-    if (!u.trede) return { gedaan: null };
     const o = oordeel(u);
     const i = index(u.trede);
 

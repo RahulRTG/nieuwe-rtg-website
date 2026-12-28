@@ -11,7 +11,7 @@ function maak(rijen, contracten) {
   const accounts = { ledenRegisterRijen: () => rijen };
   const profielen = {};
   for (const r of rijen) { const stam = String(r.key).split('-')[1]; if (STAD[stam]) profielen[r.key] = { velden: { woonplaats: STAD[stam] } }; }
-  const onboarding = { store: () => ({ profielen }) };
+  const onboarding = { profielen: () => profielen };
   const geldPasprijzen = () => ({ passen: { rtg: { maandCenten: 6500 }, lifestyle: { maandCenten: 2000000 } } });
   const db = { data: { contracten: contracten || [] } };
   return require('../server/kern/ledenregister')({ accounts, onboarding, geldPasprijzen,

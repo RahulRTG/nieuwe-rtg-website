@@ -21,10 +21,12 @@
    bestaan, en dan is de gesloten lijst niet meer gesloten. */
 const { DOELEN } = require('./besluiten');
 
-module.exports = function maakBeheer({ bak, actor, lijstVan, toon, tijd, save }) {
+/* Zoeken gaat via leesLijst: die geeft de ECHTE rij van het lid zodra hij er is, en
+   legt er geen aan voor wie nog nooit iets vertelde. */
+module.exports = function maakBeheer({ bak, actor, leesLijst, leesGesteld, toon, tijd, save }) {
   /* VERGEET. Echt weg, en niet een vlaggetje. */
   function vergeetNeiging(key, id) {
-    const lijst = lijstVan(actor(key));
+    const lijst = leesLijst(actor(key));
     const i = lijst.findIndex(n => n.id === id);
     if (i < 0) return { status: 404, error: 'Die staat hier niet.' };
     const weg = lijst.splice(i, 1)[0]; save();
@@ -35,7 +37,7 @@ module.exports = function maakBeheer({ bak, actor, lijstVan, toon, tijd, save })
      gedrag zich herhaalt -- zie `afgewezenDoel` in bewaarNeiging(). */
   function nietVoor(key, id, doel) {
     if (!DOELEN.includes(doel)) return { status: 400, error: 'Onbekend doel.' };
-    const n = lijstVan(actor(key)).find(x => x.id === id);
+    const n = leesLijst(actor(key)).find(x => x.id === id);
     if (!n) return { status: 404, error: 'Die staat hier niet.' };
     n.doel = n.doel.filter(d => d !== doel);
     if (!Array.isArray(n.afgewezenDoel)) n.afgewezenDoel = [];
@@ -51,7 +53,7 @@ module.exports = function maakBeheer({ bak, actor, lijstVan, toon, tijd, save })
      zodat er nooit een dag is waarop de termijn wel is verstreken en het
      gegeven er nog staat omdat een timer niet draaide. */
   function veeg(key) {
-    const a = actor(key), lijst = lijstVan(a), n = Date.parse(tijd());
+    const a = actor(key), lijst = leesLijst(a), n = Date.parse(tijd());
     const houd = lijst.filter(x => !Number.isFinite(Date.parse(x.vervalt)) || Date.parse(x.vervalt) > n);
     if (houd.length === lijst.length) return 0;
     bak().perActor[a] = houd; save();
@@ -59,14 +61,10 @@ module.exports = function maakBeheer({ bak, actor, lijstVan, toon, tijd, save })
   }
 
   /* Welke vragen zijn dit lid al voorgelegd. Zie de toelichting in bak(). */
-  function gesteld(key) {
-    const b = bak(), a = actor(key);
-    if (!Array.isArray(b.gesteldPerActor[a])) b.gesteldPerActor[a] = [];
-    return b.gesteldPerActor[a];
-  }
+  const gesteld = key => leesGesteld(actor(key));
   function noteerGesteld(key, vraagId) {
     const lijst = gesteld(key);
-    if (!lijst.includes(vraagId)) { lijst.push(vraagId); save(); }
+    if (!lijst.includes(vraagId)) { lijst.push(vraagId); bak().gesteldPerActor[actor(key)] = lijst; save(); }
     return lijst.slice();
   }
   /* De intake opnieuw beginnen. Haalt ALLEEN weg welke vragen zijn gesteld en

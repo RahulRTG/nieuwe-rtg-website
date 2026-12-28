@@ -15,13 +15,15 @@
    privacy-by-design van de gebruiker zelf en wist mee met "vergeet alles". */
 const tijdzone = require('../tijdzone');
 module.exports = (ctx) => {
-  const { db, save, schoon, notify, van, nu } = ctx;
+  const { db, save, schoon, notify, van, kijk, nu } = ctx;
   const MAX = 40;
   const KOELING_MS = 20 * 60 * 60 * 1000; // hooguit ~eens per dag hetzelfde onderwerp
 
   function ruw(key) { const p = van(key); if (!Array.isArray(p.spar)) p.spar = []; return p.spar; }
+  // de lijst om te lezen; wie niets parkeerde, krijgt hier ook geen leeg profiel
+  const gelezen = key => { const s = kijk(key).spar; return Array.isArray(s) ? s : []; };
   const pub = t => ({ id: t.id, tekst: t.tekst, bron: t.bron, at: t.at, getoond: t.getoond || 0 });
-  function openLijst(key) { return ruw(key).filter(t => t.status === 'open').map(pub); }
+  function openLijst(key) { return gelezen(key).filter(t => t.status === 'open').map(pub); }
 
   // de sparhouding: waar Rahul voor staat als hij meedenkt.
   function sparHouding() {
@@ -50,9 +52,9 @@ module.exports = (ctx) => {
   function lijst(key) { return { ok: true, spar: openLijst(key), houding: sparHouding() }; }
 
   function status(key, id, st) {
+    if (!gelezen(key).some(x => x.id === id)) return { status: 404, error: 'Dat spar-onderwerp ken ik niet (meer).' };
     const arr = ruw(key);
     const t = arr.find(x => x.id === id);
-    if (!t) return { status: 404, error: 'Dat spar-onderwerp ken ik niet (meer).' };
     if (st === 'weg') arr.splice(arr.indexOf(t), 1);
     else t.status = 'besproken';
     save();

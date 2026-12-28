@@ -20,7 +20,7 @@ const { startServer, stop, kantoorAlsPersoon } = require('./helper');
 
 function register(rijen, totaal) {
   return require('../server/kern/ledenregister')({ accounts: { ledenRegisterRijen: (n) => rijen.slice(0, n) },
-    onboarding: { store: () => ({ profielen: {} }) }, geldPasprijzen: () => null,
+    onboarding: { profielen: () => ({}) }, geldPasprijzen: () => null,
     ledenAantal: () => totaal, db: { data: { contracten: [] } } }).ledenregister;
 }
 const lid = (i) => ({ id: i, key: 'user-' + i, tier: 'rtg', codename: 'Lid' + i });

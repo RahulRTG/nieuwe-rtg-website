@@ -44,7 +44,7 @@ module.exports = (ctx) => {
   }
   // De getoonde titel en tekst horen samen bij één onveranderlijke versie.
   function zetConfig(scope, voorstel) {
-    const sc = scopeVan(scope);
+    const sc = scopeLezen(scope); // een kopie: pas een echte wijziging komt in de opslag
     let gewijzigd = false;
     if (voorstel && voorstel.velden) {
       const v = normaliseerVelden(voorstel.velden, sc);
@@ -69,6 +69,7 @@ module.exports = (ctx) => {
        herhaling eruit als een nieuwe contract- of intakewijziging. */
     if (!gewijzigd) return config(scope);
     sc.contract.bijgewerkt = nu();
+    Object.assign(scopeVan(scope), sc);
     save();
     return config(scope);
   }
@@ -79,7 +80,7 @@ module.exports = (ctx) => {
      aan het contract toevoegen). We passen het voorstel meteen toe (de eigenaar/
      leverancier is de bevoegde) en geven een uitleg terug. */
   async function aiPasAan(scope, opdracht, aiAan) {
-    const sc = scopeVan(scope);
+    const sc = scopeLezen(scope);
     const huidig = publiekeConfig(sc);
     let voorstel = null, uitleg = '', bron = 'ingebouwd';
     if (anthropic && aiAan !== false) {

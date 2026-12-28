@@ -95,7 +95,7 @@ function maakOnboarding({ db, save, crypto, accounts, anthropic, schoon, bewerkC
   // meebouwen: het eerste Salon-bericht en het eigen bedrijf, met toestemming
   const { meebouwStatus, meebouwSalon, meebouwBedrijf, zetHaken } = require('./onboarding/meebouwen')(ctx);
 
-  return { store, standaardScope, status, klaar, payGate, slaOp, bewaarPaspoort, teken, tekenVast, tekenGezinVast: tekenVast.gezin, config, zetConfig, aiPasAan, cannedVoorstel, ondertekenaars,
+  return { store, profielen: lezen.profielen, standaardScope, status, klaar, payGate, slaOp, bewaarPaspoort, teken, tekenVast, tekenGezinVast: tekenVast.gezin, config, zetConfig, aiPasAan, cannedVoorstel, ondertekenaars,
     inrichtStatus, inrichtOp, meebouwStatus, meebouwSalon, meebouwBedrijf, zetHaken,
     ALLE_WIE, PAS_WIE, VELD_TYPES };
 }

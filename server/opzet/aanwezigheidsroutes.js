@@ -6,7 +6,7 @@ module.exports = ({ app, supplierAuth, aanwezigVan, save, sseToSupplier, logActi
    verdeling man/vrouw. Bewust alleen GEAGGREGEERD -- nooit per persoon, nooit
    een naam. De deur telt op en af; bij het sluiten leeg je de teller. */
 function aanwezigTel(a) { return { man: a.man || 0, vrouw: a.vrouw || 0, onbekend: a.onbekend || 0, binnen: (a.man || 0) + (a.vrouw || 0) + (a.onbekend || 0), updated: a.updated }; }
-app.post('/api/supplier/aanwezig', supplierAuth, (req, res) => res.json({ aanwezig: aanwezigTel(aanwezigVan(req.supplier.code)) }));
+app.post('/api/supplier/aanwezig', supplierAuth, (req, res) => res.json({ aanwezig: aanwezigTel(aanwezigVan.kijk(req.supplier.code)) }));
 app.post('/api/supplier/aanwezig/pas', supplierAuth, (req, res) => {
   const a = aanwezigVan(req.supplier.code);
   const groep = ['man', 'vrouw', 'onbekend'].includes(req.body.groep) ? req.body.groep : null;

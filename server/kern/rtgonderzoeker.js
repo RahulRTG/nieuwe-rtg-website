@@ -24,11 +24,15 @@ const BOUWPLAN = [
 const MAX_RAPPORTEN = 30, MAX_STAPPEN = 12;
 
 module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
+  const leeg = () => ({ fase: 'in-ontwikkeling', gestart: Date.now(), bouwstappen: 0, logboek: [], rapporten: [] });
   const S = () => {
-    if (!db.data.onderzoeker || typeof db.data.onderzoeker !== 'object') {
-      db.data.onderzoeker = { fase: 'in-ontwikkeling', gestart: Date.now(), bouwstappen: 0, logboek: [], rapporten: [] };
-    }
+    if (!db.data.onderzoeker || typeof db.data.onderzoeker !== 'object') db.data.onderzoeker = leeg();
     return db.data.onderzoeker;
+  };
+  // Kijken naar een Onderzoeker die nog nooit is aangeraakt, begint zijn bouw niet.
+  const kijk = () => {
+    const s = db.data.onderzoeker;
+    return s && typeof s === 'object' ? s : { ...leeg(), gestart: null };
   };
   const log = (tekst, soort) => {
     const s = S();
@@ -132,12 +136,12 @@ module.exports = ({ db, save, crypto, schoon, anthropic, rtgai }) => {
   }
 
   function rapport(id) {
-    const r = S().rapporten.find(x => x.id === String(id || ''));
+    const r = kijk().rapporten.find(x => x.id === String(id || ''));
     return r ? { ok: true, rapport: r } : { status: 404, error: 'Rapport niet gevonden.' };
   }
 
   function status() {
-    const s = S();
+    const s = kijk();
     return { fase: s.fase, gestart: s.gestart, bouwstappen: s.bouwstappen, bouwplan: BOUWPLAN.length,
       logboek: s.logboek.slice(0, 20),
       rapporten: s.rapporten.map(r => ({ id: r.id, vraag: r.vraag, gestart: r.gestart, stappen: r.stappen.length })) };

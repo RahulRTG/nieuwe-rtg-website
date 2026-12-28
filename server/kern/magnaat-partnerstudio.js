@@ -11,7 +11,7 @@ module.exports = (opties) => {
     proefStart: (supplier, actor) => training.proefStart(supplier, actor, model),
     proefAntwoord: (supplier, actor, id, keuze) => training.proefAntwoord(supplier, actor, id, keuze, model),
     trainingStart: (sleutel, code) => {
-      const t = basis.staat().bedrijven[basis.tekst(code, 40).toUpperCase()];
+      const t = basis.kijk().bedrijven[basis.tekst(code, 40).toUpperCase()];
       return t && t.gepubliceerd
         ? training.start('member:' + basis.tekst(sleutel, 150), t.gepubliceerd.snapshot, 'wereldeconomie')
         : { status: 404, error: 'Dit officiële partnerbedrijf staat niet in de Magnaat-wereld.' };
@@ -21,7 +21,7 @@ module.exports = (opties) => {
     /* Alleen voor servermodules. Er bestaat bewust geen route die de volledige
        bedrijfstweeling naar een wereldlijst of browser stuurt. */
     trainingsmodel: (code) => {
-      const t = basis.staat().bedrijven[basis.tekst(code, 40).toUpperCase()];
+      const t = basis.kijk().bedrijven[basis.tekst(code, 40).toUpperCase()];
       return t && t.gepubliceerd ? {
         snapshot: basis.kopie(t.gepubliceerd.snapshot), meta: basis.kopie(t.gepubliceerd.meta)
       } : null;

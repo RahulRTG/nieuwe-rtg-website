@@ -58,7 +58,9 @@ module.exports = (ctx) => {
     if (!db.data.techniek.autoReactie) db.data.techniek.autoReactie = { aan: true };
     return db.data.techniek.autoReactie;
   }
-  require('./kern/command/sensorstilte').koppelNoodrem(() => autoStaat().aan);
+  // lezen of hij aanstaat legt de schakelaar niet vast: zonder rij geldt de standaard
+  const autoAan = () => { const a = (db.data.techniek || {}).autoReactie; return a ? a.aan : true; };
+  require('./kern/command/sensorstilte').koppelNoodrem(autoAan);
   function zetAuto(aan) { autoStaat().aan = !!aan; save(); return autoStaat().aan; }
 
   /* Meld een gebeurtenis. ernst: 'info' | 'waarschuwing' | 'kritiek'.
@@ -124,7 +126,7 @@ module.exports = (ctx) => {
       open: open.length,
       kritiek: open.filter(m => m.ernst === 'kritiek').length,
       waarschuwing: open.filter(m => m.ernst === 'waarschuwing').length,
-      autoReactie: autoStaat().aan,
+      autoReactie: autoAan(),
       recent: arr.slice(0, limiet).map(m => ({ id: m.id, type: m.type, ernst: m.ernst,
         tekst: m.tekst, aantal: m.aantal, at: m.at, afgehandeld: m.afgehandeld }))
     };
@@ -143,5 +145,5 @@ module.exports = (ctx) => {
     return n;
   }
 
-  return { meld, samenvatting, handelAf, openKritiek, openTotaal, zetAuto, autoAan: () => autoStaat().aan, zetIsoleer: (fn) => { isoleerBron = fn; } };
+  return { meld, samenvatting, handelAf, openKritiek, openTotaal, zetAuto, autoAan, zetIsoleer: (fn) => { isoleerBron = fn; } };
 };

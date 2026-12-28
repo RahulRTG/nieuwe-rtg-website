@@ -19,9 +19,8 @@
    3. ENTROPIE: Shannon-entropie om verpakte/versleutelde payloads te betrappen
       die zich als iets onschuldigs voordoen.
 
-   De definities zijn DATA (updatebaar): nieuwe handtekeningen toevoegen kan
-   De definities staan in ./definities.js, de analyse in ./analyse.js. Deze
-   fabriek houdt de tellingen bij, meldt op het bord en bewaakt de uploads. */
+   De definities zijn DATA (updatebaar) en staan in ./definities.js, de analyse
+   in ./analyse.js. Deze fabriek telt, meldt op het bord en bewaakt de uploads. */
 
 const crypto = require('crypto');
 const { standaardDefinities, GEVAARLIJKE_EXT } = require('./definities');
@@ -35,10 +34,9 @@ module.exports = (ctx) => {
   const wacht = ctx.wacht || null; // optioneel: bron in quarantaine voorstellen
   let definities = standaardDefinities();
 
-  function S() {
-    if (!db.data.av) db.data.av = { totaal: 0, besmet: 0, verdacht: 0, schoon: 0, laatste: [], versie: 1 };
-    return db.data.av;
-  }
+  // wie telt legt de bak aan, wie kijkt niet
+  const leeg = () => ({ totaal: 0, besmet: 0, verdacht: 0, schoon: 0, laatste: [], versie: 1 });
+  const S = () => (db.data.av = db.data.av || leeg());
 
   /* De pure scan: geef een verdict terug zonder iets te wijzigen.
      verdict: 'schoon' | 'verdacht' | 'besmet'. */
@@ -199,7 +197,7 @@ module.exports = (ctx) => {
   }
 
   function stand() {
-    const s = S();
+    const s = db.data.av || leeg();
     return { totaal: s.totaal, besmet: s.besmet, verdacht: s.verdacht, schoon: s.schoon,
       definities: definities.length, versie: s.versie, laatste: s.laatste.slice(0, 20) };
   }

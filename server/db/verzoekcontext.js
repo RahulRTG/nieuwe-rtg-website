@@ -3,15 +3,16 @@
 'use strict';
 
 const { AsyncLocalStorage } = require('async_hooks');
-/* De leeswikkel staat in ./verzoekwikkel.js: dit bestand gaat over de
-   LEVENSLOOP van een verzoek, dat over hoe een object er tijdens dat verzoek
-   uitziet. De twee haken gaan als functie mee zodat er geen kring ontstaat. */
+/* Dit bestand is de LEVENSLOOP van een verzoek; hoe een object er tijdens dat
+   verzoek uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie
+   mee zodat er geen kring ontstaat. */
 const { losWaarde, objectProxy } = require('./verzoekwikkel')({
   vakVoor: (ctx, sleutel) => vakVoor(ctx, sleutel),
   eisMutatieOpen: (ctx) => eisMutatieOpen(ctx)
 });
 const deelnemers = require('./deelnemers');
 const lezingen = require('./verzoeklezingen');
+const { zonderLegeBakken } = require('./legebak');
 const winkel = new AsyncLocalStorage();
 const heeft = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 let achtergrondEffecten = null;
@@ -89,9 +90,7 @@ function wortelVoor(ctx, bron) {
         return vak.waarde;
       }
       const v = bron[p];
-      /* Het gelegenheidsvak met getters dat hier stond is weg: handlerVoor()
-         zoekt het vak per aanroep op zijn sleutel op, en levert vóór de eerste
-         schrijfactie dezelfde lege heen/terug op. */
+      // handlerVoor() zoekt het vak per aanroep op; vóór de eerste schrijfactie zijn heen en terug leeg.
       return v && typeof v === 'object' ? objectProxy(ctx, p, v) : v;
     },
     set(_t, p, v) {
@@ -200,15 +199,18 @@ function verzamelWijzigingen(ctx) {
   return uit.sort((a, b) => a.sleutel.localeCompare(b.sleutel));
 }
 function wijzigingen(ctx) { return ctx && ctx.opslaan ? verzamelWijzigingen(ctx) : []; }
-function onbevestigdeWijzigingen(ctx) { return verzamelWijzigingen(ctx); }
+// Zonder save() telt een leeg klaargelegde bak niet mee (./legebak.js).
+function onbevestigdeWijzigingen(ctx) {
+  const w = verzamelWijzigingen(ctx);
+  return ctx && ctx.opslaan ? w : zonderLegeBakken(w);
+}
 
 function eigenCommit(sleutels) {
   const ctx = huidige(); if (!ctx || !ctx.open) return;
   /* De vroege collectiepoort heeft de actuele waarde al gepubliceerd. Laat de
      oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
-     De sleutel mag niet blijvend van de responsecommit worden uitgesloten:
-     betaalwaarheid muteert dezelfde collectie na een vroege startcontrole en
-     die latere providerstatus moet juist nog vóór het antwoord vaststaan. */
+     Sluit de sleutel niet blijvend uit: betaalwaarheid muteert dezelfde collectie
+     na een vroege startcontrole, en die status moet vóór het antwoord vaststaan. */
   for (const k of [].concat(sleutels || [])) ctx.vakken.delete(String(k));
 }
 

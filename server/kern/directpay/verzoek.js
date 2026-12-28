@@ -4,7 +4,7 @@
    er rechtstreeks binnenkwam plus de openstaande verzoeken. Krijgt de gedeelde ctx van
    kern/directpay/index.js. */
 module.exports = (ctx) => {
-  const { db, save, ensure, centenVan, id, schoon, nu, ledger, publiek, betaalDirect,
+  const { db, save, ensure, centenVan, id, schoon, nu, ledgerStand, publiek, betaalDirect,
     verzoekIdemZoek, verzoekIdemBewaar,
     findSupplier, sseToSupplier, MIN_CENTEN, MAX_CENTEN,
     directBetalingMetRef, directBetalingenVanZaak,
@@ -112,8 +112,7 @@ module.exports = (ctx) => {
 
   // de leverancierskant: wat kwam er rechtstreeks binnen + openstaande verzoeken
   function ontvangsten(supplierCode) {
-    ensure();
-    const L = ledger(supplierCode);
+    const L = ledgerStand(supplierCode);
     const betalingen = directBetalingenVanZaak(supplierCode).slice(0, 60).map(publiek);
     const verzoeken = betaalVerzoekenVanZaak(supplierCode).slice(0, 40).map(verzoekPubliek);
     return {

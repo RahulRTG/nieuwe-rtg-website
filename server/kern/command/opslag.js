@@ -53,6 +53,7 @@ module.exports = function maakOpslag({ db }) {
      GEDEELD EN SCHRIJFBAAR. Command bedient deze collectie; server/functies.js
      bezit hem. Zie de kop voor waarom dat een eigen woord verdient.
      ------------------------------------------------------------------------- */
+  const leegUitrol = () => ({ trede: null, sinds: null, stand: 'stil', reden: null, basis: null, geschiedenis: [] });
   const gedeeld = {
     /* MET EEN DUBBELE PUNT EN NIET ALS METHODE-KORTSCHRIFT, en dat is geen
        smaak. scripts/kruisscan.js (keuringsregel 9) zoekt met een tekstpatroon
@@ -80,11 +81,16 @@ module.exports = function maakOpslag({ db }) {
     uitrol: () => {
       const t = (db.data.techniek && typeof db.data.techniek === 'object')
         ? db.data.techniek : (db.data.techniek = {});
-      if (!t.uitrol || typeof t.uitrol !== 'object' || Array.isArray(t.uitrol)) {
-        t.uitrol = { trede: null, sinds: null, stand: 'stil', reden: null, basis: null, geschiedenis: [] };
-      }
+      if (!t.uitrol || typeof t.uitrol !== 'object' || Array.isArray(t.uitrol)) t.uitrol = leegUitrol();
       if (!Array.isArray(t.uitrol.geschiedenis)) t.uitrol.geschiedenis = [];
       return t.uitrol;
+    },
+    // Hetzelfde vak voor wie de stand alleen toont: op een los exemplaar, dus er ontstaat niets.
+    uitrolKijk: () => {
+      const u = gedeeld.techniek().uitrol;
+      const vol = u && typeof u === 'object' && !Array.isArray(u) ? { ...u } : leegUitrol();
+      if (!Array.isArray(vol.geschiedenis)) vol.geschiedenis = [];
+      return vol;
     }
   };
 

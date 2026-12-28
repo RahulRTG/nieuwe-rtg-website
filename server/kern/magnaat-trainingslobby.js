@@ -32,9 +32,9 @@ module.exports = ({ db, save, bewerkCollectie = null, crypto, partnerstudio, cod
     return s;
   }
   const eigen = require('./eigencollectie')({ db, domein: 'kern/magnaat-trainingslobby', bezit: { magnaatTrainingslobbies: 'kaart' } });
-  function staat() {
+  function staat(lees) { // lees: los exemplaar
     if (actieveStaat) return normaliseer(actieveStaat);
-    return normaliseer(eigen.bak('magnaatTrainingslobbies'));
+    return normaliseer(lees ? { ...eigen.kijk('magnaatTrainingslobbies') } : eigen.bak('magnaatTrainingslobbies'));
   }
   /* Productie: een database-slot rond een synchrone callback. Zonder
      opslagprimitive blijft het synchrone contract. */
@@ -158,7 +158,7 @@ module.exports = ({ db, save, bewerkCollectie = null, crypto, partnerstudio, cod
   }
   function mijnBinnen(key, kamerId) {
     if (kamerId) { const v = vind(key, kamerId); return v.fout || { ok: true, kamer: publiek(v.kamer, key) }; }
-    const kamers = Object.values(staat().kamers).filter(k => deelnemer(k, key))
+    const kamers = Object.values(staat(true).kamers).filter(k => deelnemer(k, key))
       .sort((a, b) => String(b.bijgewerktAt).localeCompare(String(a.bijgewerktAt))).slice(0, 20)
       .map(k => publiek(k, key, true));
     return { ok: true, kamers };

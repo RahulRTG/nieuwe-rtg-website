@@ -80,11 +80,15 @@ module.exports = ({ db, save, stukken }) => {
     };
   }
 
+  /* Rekenen op een los exemplaar, en pas bij een echte wijziging de la open: een
+     bevestiging van wat er al gold laat geen rij achter, en een half geldige
+     opdracht (het stuk goed, de termijn niet) verandert niets. */
   function zet(wie, invoer) {
-    const r = pak(wie);
-    if (!r) return { status: 400, error: 'Geen identiteit.' };
-    const v = invoer && typeof invoer === 'object' ? invoer : {};
-    const was = { nooit: r.nooit.slice(), standaardTot: r.standaardTot };
+    if (!String(wie || '')) return { status: 400, error: 'Geen identiteit.' };
+    const v = invoer && typeof invoer === 'object' ? invoer : {}, oud = kijk(wie);
+    const was = { nooit: Array.isArray(oud.nooit) ? oud.nooit.slice() : [],
+      standaardTot: Number.isFinite(oud.standaardTot) ? oud.standaardTot : TOT_STANDAARD };
+    const r = { nooit: was.nooit.slice(), standaardTot: was.standaardTot };
 
     if (v.stuk !== undefined) {
       const s = String(v.stuk).toLowerCase();
@@ -108,7 +112,7 @@ module.exports = ({ db, save, stukken }) => {
 
     const gewijzigd = was.standaardTot !== r.standaardTot ||
       was.nooit.length !== r.nooit.length || was.nooit.some(x => !r.nooit.includes(x));
-    if (gewijzigd) save();
+    if (gewijzigd) { Object.assign(pak(wie), r); save(); }
     return { status: 200, ok: true, gewijzigd, beleid: beleid(wie) };
   }
 

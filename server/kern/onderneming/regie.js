@@ -67,8 +67,12 @@ module.exports = ({ db, save }) => {
 
   const eigen = require('../eigencollectie')({ db, domein: 'kern/onderneming/regie', bezit: { ondernemersregie: 'kaart' } });
 
-  function d() {
-    const r = eigen.bak('ondernemersregie');
+  const d = () => vorm(eigen.bak('ondernemersregie'));
+  const kijk = () => { // lezen: op een los exemplaar
+    const r = eigen.kijk('ondernemersregie');
+    return vorm({ ...r, bijdrage: { ...r.bijdrage } });
+  };
+  function vorm(r) {
     if (!STANDEN.includes(r.provisioning)) r.provisioning = 'mens';
     if (!r.bijdrage || typeof r.bijdrage !== 'object') r.bijdrage = {};
     const b = r.bijdrage;
@@ -90,14 +94,13 @@ module.exports = ({ db, save }) => {
 
   /* ---- de provisioning-stand ---- */
 
-  const provisioningStand = () => d().provisioning;
+  const provisioningStand = () => kijk().provisioning;
 
   function provisioningZet(stand, door) {
     if (!STANDEN.includes(stand)) {
       return { status: 400, error: 'Onbekende stand.', standen: STANDEN };
     }
-    const r = d();
-    const van = r.provisioning;
+    const van = provisioningStand();
     if (van === stand) return { ok: true, stand, ongewijzigd: true };
     /* Soepeler zetten vraagt een naam; strenger zetten mag altijd. Zie de kop. */
     const soepeler = RANG[stand] > RANG[van];
@@ -107,7 +110,7 @@ module.exports = ({ db, save }) => {
         error: 'Voor een soepeler stand is een naam nodig.',
         uitleg: 'Vanaf deze stand laat het systeem partners toe zonder dat een mens ernaar kijkt. Zo\'n besluit hoort nooit anoniem te zijn.' };
     }
-    r.provisioning = stand;
+    d().provisioning = stand;
     noteer('provisioning', van, stand, naam);
     save();
     return { ok: true, stand, van, soepeler };
@@ -167,7 +170,7 @@ module.exports = ({ db, save }) => {
      en 'betaald' telt alleen dan mee; bij 'totaal' zou het ook buiten RTG
      moeten, en dat kunnen wij niet zien -- vandaar de waarschuwing daar. */
   function bijdrageOver({ centen, viaRtg, betaald }) {
-    const b = d().bijdrage;
+    const b = kijk().bijdrage;
     const bedrag = Math.max(0, Math.round(Number(centen) || 0));
     const basis = { grondslag: b.grondslag, promille: b.promille, aan: b.aan,
       drempelCenten: b.drempelCenten, over: bedrag };
@@ -188,7 +191,7 @@ module.exports = ({ db, save }) => {
   }
 
   function beeldBijdrage() {
-    const b = d().bijdrage;
+    const b = kijk().bijdrage;
     const g = GRONDSLAGEN[b.grondslag];
     return {
       aan: b.aan, promille: b.promille, percentage: b.promille / 10,
@@ -200,7 +203,7 @@ module.exports = ({ db, save }) => {
   }
 
   function regieBeeld() {
-    const r = d();
+    const r = kijk();
     return {
       provisioning: {
         stand: r.provisioning, standen: STANDEN,

@@ -7,7 +7,7 @@
 
    Afgesplitst uit ./orderlaag: dat bestand gaat over de orderketen, dit over
    het schatten. */
-module.exports = ({ db, findSupplier, isGroothandel, defaults, functieAan, prijsVoor }) => {
+module.exports = ({ db, findSupplier, isGroothandel, kijk, functieAan, prijsVoor }) => {
   function verbruikVan(partner) {
     const sinds = Date.now() - 14 * 86400000;
     const teller = new Map(); // woord -> aantal verkocht
@@ -34,7 +34,7 @@ module.exports = ({ db, findSupplier, isGroothandel, defaults, functieAan, prijs
     if (!functieAan(s, 'aiBijbestel')) return { status: 409, error: 'Deze groothandel biedt geen AI-bijbestellen.' };
     if (!functieAan(s, 'b2b')) return { status: 409, error: 'Deze groothandel levert niet aan horeca.' };
     const teller = verbruikVan(partner);
-    const g = defaults(s);
+    const g = kijk(s);
     const regels = [];
     for (const p of g.producten.filter(x => x.actief)) {
       const sleutels = woorden(p.naam);

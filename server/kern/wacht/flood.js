@@ -59,13 +59,14 @@ module.exports = (kamer) => {
     return la;
   }
 
-  /* Het middleware raadpleegt dit per verzoek. Bewust goedkoop en zonder
-     schijf-schrijf in het hete pad: de meet-lus (elke 10s) verzorgt het opslaan. */
+  /* Het middleware raadpleegt dit per verzoek. Bewust goedkoop, en het LEEST
+     alleen: een verlopen reflex geldt niet meer, en de meet-lus (elke 10s) zet
+     hem uit en slaat dat op. Zette dit pad hem zelf uit, dan was dat een
+     wijziging zonder opslag, en kreeg elke bezoeker een foutmelding tot de
+     eerstvolgende meting. */
   function lastAfworpActief() {
-    const w = W(); const la = w.lastafworp;
-    if (!la || !la.actief) return false;
-    if (la.tot && la.tot <= Date.now()) { la.actief = false; return false; }
-    return true;
+    const la = W.kijk().lastafworp;
+    return !!la.actief && !(la.tot && la.tot <= Date.now());
   }
 
   function randGezien(info) {

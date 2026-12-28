@@ -127,6 +127,8 @@ function maakDirectpay(ctxIn) {
     if (!o[code]) o[code] = { som: 0, aantal: 0, uitbetaald: 0 };
     return o[code];
   }
+  // dezelfde teller om te bekijken; pas een echte ontvangst (./bevestigd.js) legt hem aan
+  const ledgerStand = (code) => eigen.kijk('directOntvangsten')[code] || { som: 0, aantal: 0, uitbetaald: 0 };
 
   function publiek(b) {
     return { ref: b.ref, supplierCode: b.supplierCode, supplierName: b.supplierName, bedrag: b.bedrag,
@@ -146,7 +148,7 @@ function maakDirectpay(ctxIn) {
   }
 
   // de gedeelde ctx voor de deelbestanden
-  const ctx = { db, save, crypto, betaal, betaalWaarheid, ensure, centenVan, id, schoon, nu, nuMs, ledger, publiek,
+  const ctx = { db, save, crypto, betaal, betaalWaarheid, ensure, centenVan, id, schoon, nu, nuMs, ledger, ledgerStand, publiek,
     idemZoek, idemBewaar, verzoekIdemZoek, verzoekIdemBewaar, tempoOk, findSupplier, notify, notifySupplier, logActivity,
     sseToSupplier, sseToCustomer, sseToOffice, MIN_CENTEN, MAX_CENTEN,
     directBetalingMetRef, directBetalingenVanKlant, directBetalingenVanZaak, directBetalingenVoegToe,

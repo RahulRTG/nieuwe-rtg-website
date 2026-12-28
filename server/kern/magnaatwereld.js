@@ -46,11 +46,11 @@ module.exports = ({
   });
 
   const eigen = require('./eigencollectie')({ db, domein: 'kern/magnaatwereld', bezit: { magnaatWereld: 'kaart' } });
-  function state() {
-    const s = eigen.bak('magnaatWereld', (b) => {
-      b.versie = VERSIE; b.spelers = {}; b.voorstellen = []; b.logboek = []; b.laatsteScan = 0;
-    });
+  function state() { return vorm(eigen.bak('magnaatWereld')); }
+  state.kijk = () => vorm({ ...eigen.kijk('magnaatWereld') }); // kijken legt geen wereld aan
+  function vorm(s) {
     s.versie = VERSIE;
+    if (!s.laatsteScan) s.laatsteScan = 0;
     if (!s.spelers || typeof s.spelers !== 'object') s.spelers = {};
     if (!Array.isArray(s.voorstellen)) s.voorstellen = [];
     if (!Array.isArray(s.logboek)) s.logboek = [];
@@ -93,7 +93,7 @@ module.exports = ({
   });
 
   const { lidControleContext, boardroomControleContext, deuren: controledeuren } = require('./magnaatwereld/controledeuren')({
-    controle, speler, tekst
+    controle, spelers: () => state.kijk().spelers, tekst
   });
 
   const { gebeurtenisVandaag, publiekeDienst, zorgDienst, maakDossier, werkDienstBij } = require('./magnaatwereld/dagdienst')({
@@ -119,8 +119,8 @@ module.exports = ({
   const wereldbeelden = require('./magnaatwereld/wereldbeeld')({
     publiekeSpeler, nu, DAG, gebeurtenisVandaag, STEDEN, alleFuncties, catalogus, graaf, economie, controle, boardroomControleContext, publiekeCapabilityGraph, voorstelPubliek
   });
-  const wereld = () => wereldbeelden.wereld(state());
-  const kantoorStatus = () => wereldbeelden.kantoorStatus(state());
+  const wereld = () => wereldbeelden.wereld(state.kijk());
+  const kantoorStatus = () => wereldbeelden.kantoorStatus(state.kijk());
 
   function overzicht(key) {
     scan('Future Engine');

@@ -1,8 +1,9 @@
 /* De afzonderlijke leden- en boardroomingangen binden hun eigen actorcontext. Een ledenaanroep kan zichzelf geen boardroomrecht meegeven. */
 'use strict';
-module.exports = ({ controle, speler, tekst }) => {
+module.exports = ({ controle, spelers, tekst }) => {
   function lidControleContext(key) {
-    const p = speler(key);
+    // wie nog nooit speelde heeft geen kantoor; kijken maakt geen speler aan
+    const p = spelers()[tekst(key, 100)] || {};
     return {
       key: tekst(key, 100), boardroom: false,
       kantoorId: p.kantoor && p.kantoor.id || '',

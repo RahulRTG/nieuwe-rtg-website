@@ -24,20 +24,20 @@ function leeg(v) {
   return typeof v === 'object' && Object.values(v).every(leeg);
 }
 
-/* Staat alles uit `basis` onveranderd in `na`, met hooguit leegte erbij? */
-function alleenLeegteErbij(basis, na) {
-  if (basis === undefined) return leeg(na);
+/* Staat alles uit `basis` onveranderd in `na`, met hooguit iets erbij dat `mag`? Zonder `mag`: alleen leegte. */
+function alleenErbij(basis, na, mag = leeg) {
+  if (basis === undefined) return mag(na);
   if (basis === null || na === null || typeof basis !== 'object' || typeof na !== 'object') return basis === na;
   if (Array.isArray(basis) !== Array.isArray(na)) return false;
-  if (Array.isArray(basis)) return basis.length === na.length && basis.every((v, i) => alleenLeegteErbij(v, na[i]));
-  return Object.keys(basis).every((k) => Object.hasOwn(na, k) && alleenLeegteErbij(basis[k], na[k])) &&
-    Object.keys(na).every((k) => Object.hasOwn(basis, k) || leeg(na[k]));
+  if (Array.isArray(basis)) return basis.length === na.length && basis.every((v, i) => alleenErbij(v, na[i], mag));
+  return Object.keys(basis).every((k) => Object.hasOwn(na, k) && alleenErbij(basis[k], na[k], mag)) &&
+    Object.keys(na).every((k) => Object.hasOwn(basis, k) || mag(na[k]));
 }
 
 /* Een wijziging zoals verzoekcontext.verzamelWijzigingen() hem levert. */
 function isLegeBak(w) {
-  return !!w.waardeBestaat && alleenLeegteErbij(w.basisBestaat ? JSON.parse(w.basisJson) : undefined, JSON.parse(w.waardeJson));
+  return !!w.waardeBestaat && alleenErbij(w.basisBestaat ? JSON.parse(w.basisJson) : undefined, JSON.parse(w.waardeJson));
 }
 const zonderLegeBakken = (wijzigingen) => wijzigingen.filter((w) => !isLegeBak(w));
 
-module.exports = { isLegeBak, zonderLegeBakken };
+module.exports = { alleenErbij, isLegeBak, zonderLegeBakken };

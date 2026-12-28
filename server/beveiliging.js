@@ -44,6 +44,8 @@ module.exports = (ctx) => {
     if (!Array.isArray(db.data.techniek.beveiliging)) db.data.techniek.beveiliging = [];
     return db.data.techniek.beveiliging;
   }
+  // Kijken legt niets klaar in het gedeelde geheugen (pg/verzoekbasis.js); alleen wie iets meldt, maakt de lijst.
+  const kijk = () => { const l = (db.data.techniek || {}).beveiliging; return Array.isArray(l) ? l : []; };
   /* Eigen sleutels alleen: 'constructor' of 'toString' komen anders via het
      prototype binnen als ernst, en dan geeft score() een functie terug. */
   const geldig = e => Object.prototype.hasOwnProperty.call(ERNST, e);
@@ -124,7 +126,7 @@ module.exports = (ctx) => {
 
   // Overzicht voor het bord: open (onafgehandelde) meldingen, tellers per ernst.
   function samenvatting(limiet = 40) {
-    const arr = lijst();
+    const arr = kijk();
     const open = arr.filter(m => !m.afgehandeld);
     return {
       open: open.length,
@@ -137,12 +139,12 @@ module.exports = (ctx) => {
   }
 
   // Aantal open kritieke meldingen (voor het actiecentrum van de Backoffice).
-  function openKritiek() { return lijst().filter(m => !m.afgehandeld && m.ernst === 'kritiek').length; }
-  function openTotaal() { return lijst().filter(m => !m.afgehandeld).length; }
+  function openKritiek() { return kijk().filter(m => !m.afgehandeld && m.ernst === 'kritiek').length; }
+  function openTotaal() { return kijk().filter(m => !m.afgehandeld).length; }
 
   // De eigenaar handelt een melding af (of alles ineens).
   function handelAf(id) {
-    const arr = lijst();
+    const arr = kijk();
     let n = 0;
     for (const m of arr) if ((!id || m.id === id) && !m.afgehandeld) { m.afgehandeld = true; m.afgehandeldAt = new Date().toISOString(); n++; }
     if (n) save();

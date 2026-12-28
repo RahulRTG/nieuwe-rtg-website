@@ -9,9 +9,10 @@ const { KANAAL } = require('./schrijflanen');
 const { SLEUTEL, vind: heeftRegel, vindBeweging, bewegingGelijk, saldoSamen,
   boekingenSamen } = require('../db/economische-identiteit');
 const eigenWerk = require('./eigenwerk');
+const { volg } = require('./verzoekbasis');
 
 module.exports = (ctx, schrijver) => {
-  const { pool, merge3, uitStore, naarStore, laatsteJson } = ctx;
+  const { pool, uitStore, naarStore, laatsteJson } = ctx;
   const publiceer = require('./vroegpublicatie')(ctx);
   const kopie = v => JSON.parse(JSON.stringify(v));
 
@@ -39,7 +40,7 @@ module.exports = (ctx, schrijver) => {
     const hun = JSON.parse(hunJson);
     if (!laatsteJson.has(k)) return hun;
     const basisJson = laatsteJson.get(k);
-    return JSON.stringify(lokaal) === basisJson ? hun : merge3(JSON.parse(basisJson), lokaal, hun);
+    return JSON.stringify(lokaal) === basisJson ? hun : kopie(volg(JSON.parse(basisJson), lokaal, hun)[0]);
   }
 
 

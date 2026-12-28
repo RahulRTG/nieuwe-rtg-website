@@ -23,6 +23,7 @@
    ./sync; hier de pool, het schema, het laden, het luisteren en het afsluiten. */
 
 const { KANAAL } = require('./schrijflanen');
+const { onthoud } = require('./verzoekbasis');
 
 function maakPg({ merge3, kluis, log, url, onFout }) {
   const { Pool } = require('../pgwire');
@@ -98,7 +99,7 @@ function maakPg({ merge3, kluis, log, url, onFout }) {
       versies.set(r.key, Number(r.ver));
       if (r.weg) { grafstenen.push(r.key); continue; }
       const j = uitStore(r.val);
-      data[r.key] = JSON.parse(j);
+      data[r.key] = onthoud(JSON.parse(j), j);
       jsons.set(r.key, j);
     }
     /* Publiceer de sync-caches pas nadat ALLE rijen zijn ontsleuteld en

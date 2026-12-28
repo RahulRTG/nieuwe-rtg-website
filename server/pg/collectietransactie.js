@@ -18,7 +18,7 @@
    gaat ook vast als de bewerker niets deed (../db/blijvend.js). */
 'use strict';
 const { KANAAL } = require('./schrijflanen');
-const { merge3 } = require('../db/merge');
+const { volg } = require('./verzoekbasis');
 const contractVan = require('../db/collectie-contract');
 const deelnemerProtocol = require('../db/deelnemers');
 const eigenWerk = require('./eigenwerk');
@@ -91,7 +91,7 @@ module.exports = (ctx, schrijver) => {
         // Neem de DB als merge-invoer, maar onthoud de echte live-basis voor
         // publicatie; anders wist een nieuwe worker de vorige commit.
         const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
-        const zonder = JSON.stringify(merge3(cacheBasis, liveMerge, dbBasis));
+        const zonder = JSON.stringify(volg(cacheBasis, liveMerge, dbBasis)[0]);
         waarden[k] = eigen.bij(k, rij, JSON.parse(zonder), contract.leeg(k));
         contract.controleer(k, waarden[k]);
         standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null, zonder,

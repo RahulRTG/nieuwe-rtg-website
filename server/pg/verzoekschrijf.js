@@ -20,6 +20,7 @@
 'use strict';
 
 const { KANAAL } = require('./schrijflanen');
+const { onthoud } = require('./verzoekbasis');
 
 module.exports = (ctx, voegSamen) => {
   const { uitStore, naarStore, toegepast, laatsteJson,
@@ -81,7 +82,7 @@ module.exports = (ctx, voegSamen) => {
   function publiceer(dataNu, publicaties) {
     for (const p of publicaties) {
       if (p.versie != null && Number(toegepast.get(p.sleutel) || 0) > p.versie) continue;
-      if (p.bestaat) dataNu[p.sleutel] = p.waarde;
+      if (p.bestaat) dataNu[p.sleutel] = onthoud(p.waarde, p.dbJson);
       else delete dataNu[p.sleutel];
       if (p.bestaat) laatsteJson.set(p.sleutel, p.dbJson);
       else laatsteJson.delete(p.sleutel);

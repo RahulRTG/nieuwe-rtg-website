@@ -7,6 +7,7 @@
 const state = require('../../server/db/state');
 const context = require('../../server/db/verzoekcontext');
 const { merge3 } = require('../../server/db/merge');
+const { onthoud } = require('../../server/pg/verzoekbasis');
 
 const kopie = v => JSON.parse(JSON.stringify(v));
 
@@ -51,6 +52,7 @@ function opslag(begin) {
   const pg = { commitVerzoek, ...require('../../server/pg/collectietransactie')(ctxPg, schrijver),
     ...require('../../server/pg/economische-boeking')(ctxPg, schrijver) };
   state.setRuweData(kopie(begin));
+  for (const [k, v] of Object.entries(state.getRuweData())) onthoud(v, JSON.stringify(v)); // zoals ../../server/pg/index.js bij het laden
   let rij = Promise.resolve();   // dezelfde commitrij als db/postgres.js
   const slot = fn => { const beurt = rij.then(fn); rij = beurt.catch(() => {}); return beurt; };
   // De poort die de opslag voor iedereen sluit als de database zelf hapert; `storingen` is wat zij hoort.

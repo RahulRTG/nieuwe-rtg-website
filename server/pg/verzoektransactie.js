@@ -10,6 +10,7 @@
 const { voegVeilig } = require('./verzoekmerge');
 const { voegWissingSamen, TELT } = require('./verzoekmerge-wissing');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
+const { bekendeBasis } = require('./verzoekbasis');
 const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx) => {
@@ -28,10 +29,12 @@ module.exports = (ctx) => {
        kreeg de eerste legitieme vastlegging een 409 en kon een tweede instance
        niet eens inloggen. */
     const basisBevestigd = toegepast.has(w.sleutel);
-    const basis = w.basisBestaat ? JSON.parse(w.basisJson) : undefined;
+    const las = w.basisBestaat ? JSON.parse(w.basisJson) : undefined;
     const ons = w.waardeBestaat ? JSON.parse(w.waardeJson) : undefined;
     const hunJson = dbBestaat ? nuJson || uitStore(rij.val) : null;
     const hun = dbBestaat ? JSON.parse(hunJson) : undefined;
+    // stond er in het geheugen iets dat de database niet kende, dan is dat geen basis (./verzoekbasis.js)
+    const basis = () => (w.kende === undefined ? las : bekendeBasis(las, ons, hun, JSON.parse(w.kende)));
 
     /* Een verwijdering of grafsteen die deze request nog niet zag mag niet door
        een verouderde werkkopie herrijzen. Omgekeerd mag een verwijdering niet
@@ -45,7 +48,7 @@ module.exports = (ctx) => {
     }
     if (!w.waardeBestaat) {
       if (!w.basisBestaat) return { bestaat: dbBestaat, waarde: hun, dbJson: hunJson };
-      if (JSON.stringify(basis) !== hunJson)
+      if (JSON.stringify(basis()) !== hunJson)
         throw fout('PG_REQUEST_CONFLICT', 'De collectie ' + w.sleutel +
           ' veranderde tijdens de verwijdering; opnieuw laden is vereist.');
       return { bestaat: false, waarde: undefined, dbJson: null };
@@ -53,9 +56,9 @@ module.exports = (ctx) => {
     if (!dbBestaat && w.basisBestaat)
       throw fout('PG_REQUEST_DRIFT', 'De lokale collectie ontbreekt in PostgreSQL; herstel is vereist.');
     const bijzonder = !dbBestaat ? null
-      : voegBijzonderSamen(w.sleutel, basis, ons, hun);
-    const gewoon = () => (w.wissing ? voegWissingSamen(basis, ons, hun, w.sleutel, w.wissing)
-      : voegVeilig(basis, ons, hun, w.sleutel, w.dubbel ? TELT : undefined));
+      : voegBijzonderSamen(w.sleutel, las, ons, hun);
+    const gewoon = () => (w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
+      : voegVeilig(basis(), ons, hun, w.sleutel, w.dubbel ? TELT : undefined));
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }

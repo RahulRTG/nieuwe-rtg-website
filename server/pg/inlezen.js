@@ -7,9 +7,11 @@
    proces heeft geschreven. Ze delen alleen de staat-maps uit de context. */
 
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
+const { onthoud, volg } = require('./verzoekbasis');
+const { ruw } = require('../db/mutatietracker');
 
 module.exports = (ctx) => {
-  const { pool, merge3, uitStore, toegepast, laatsteJson } = ctx;
+  const { pool, uitStore, toegepast, laatsteJson } = ctx;
 
   /* Haal collecties op die een ander proces sinds onze laagst-toegepaste versie
      schreef en werk db.data bij (met merge als wij lokaal iets openstaan hebben).
@@ -46,19 +48,19 @@ module.exports = (ctx) => {
       }
       const baseJson = laatsteJson.get(r.key);
       const hunJson = uitStore(vr.rows[0].val);
-      const lokaalOpen = baseJson !== undefined && JSON.stringify(dataNu[r.key]) !== baseJson;
-      if (lokaalOpen) {
-        const basis = JSON.parse(baseJson), hun = JSON.parse(hunJson);
-        const bijzonder = voegBijzonderSamen(r.key, basis, dataNu[r.key], hun);
-        dataNu[r.key] = bijzonder === null ? merge3(basis, dataNu[r.key], hun) : bijzonder;
-        /* Een speciale delta-merge heeft de lokale wijziging op de actuele
-           databasebasis herbaseerd. Bewaar die basis, anders telt de latere
-           achtergrondcommit dezelfde remote delta nogmaals mee. */
-        if (bijzonder !== null) laatsteJson.set(r.key, hunJson);
-      } else {
-        dataNu[r.key] = JSON.parse(hunJson);
-        laatsteJson.set(r.key, hunJson);
+      const hun = JSON.parse(hunJson), lokaal = dataNu[r.key];
+      let stand = hun, bekend = hun;
+      if (baseJson !== undefined && lokaal !== undefined && JSON.stringify(lokaal) !== baseJson) {
+        const basis = JSON.parse(baseJson), bijzonder = voegBijzonderSamen(r.key, basis, lokaal, hun);
+        if (bijzonder !== null) stand = bijzonder;
+        else [stand, bekend] = volg(basis, ruw(lokaal), hun);
       }
+      /* Wat hier openstaat staat nu boven op DEZE stand, en die is dus de basis (./verzoekbasis.js). Met de vorige
+         basis telde een delta-merge dezelfde wijziging nog eens mee, en leek een veld dat de ander twee keer
+         veranderde bij de tweede keer van ons: dan bleef hier de oude waarde staan. */
+      const bekendJson = bekend === hun ? hunJson : JSON.stringify(bekend);
+      dataNu[r.key] = onthoud(stand, bekendJson);
+      laatsteJson.set(r.key, bekendJson);
       toegepast.set(r.key, ver);
       if (r.key === 'sessions') sessie = true;
     }

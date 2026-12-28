@@ -29,10 +29,12 @@
 'use strict';
 
 const { zonderLegeBakken } = require('./legebak');
+const { kendeNaast } = require('../pg/verzoekbasis');
 
 const nu = (vak) => (vak.bestaat ? JSON.stringify(vak.waarde) : null);
 
-/* Een vak: de werkkopie van een collectie, met de weg heen (gedeeld object -> kopie) en terug. */
+/* Een vak: de werkkopie van een collectie, met de weg heen (gedeeld object -> kopie) en terug. `kende` is wat de
+   database van deze stand kende, als er in het gedeelde geheugen meer staat (../pg/verzoekbasis.js). */
 function maakVak(sleutel, bestaat, origineel) {
   const heen = new WeakMap(), terug = new WeakMap();
   const loop = (v) => {
@@ -43,7 +45,8 @@ function maakVak(sleutel, bestaat, origineel) {
     for (const k of Object.keys(v)) uit[k] = loop(v[k]);
     return uit;
   };
-  return { sleutel, basisBestaat: bestaat, basisJson: bestaat ? JSON.stringify(origineel) : null,
+  const basisJson = bestaat ? JSON.stringify(origineel) : null;
+  return { sleutel, basisBestaat: bestaat, basisJson, kende: kendeNaast(origineel, basisJson),
     origineel, waarde: loop(origineel), bestaat, heen, terug };
 }
 
@@ -71,8 +74,8 @@ function bijStam(ctx, sleutel, stam) {
 function verschil(vak) {
   const na = nu(vak);
   if (vak.basisBestaat === vak.bestaat && vak.basisJson === na) return null;
-  return { sleutel: vak.sleutel, basisBestaat: vak.basisBestaat,
-    basisJson: vak.basisJson, waardeBestaat: vak.bestaat, waardeJson: na };
+  return { sleutel: vak.sleutel, basisBestaat: vak.basisBestaat, basisJson: vak.basisJson,
+    ...(vak.kende === undefined ? {} : { kende: vak.kende }), waardeBestaat: vak.bestaat, waardeJson: na };
 }
 
 function verzamel(ctx) {
@@ -117,7 +120,7 @@ function laatLos(ctx, sleutels, spoor) {
   for (const k of sleutels) {
     const vak = ctx.vakken.get(k), w = eigen && eigen.get(k);
     if (!vak || (w && !mee)) continue;
-    if (w) { vak.basisBestaat = w.waardeBestaat; vak.basisJson = w.waardeJson; }
+    if (w) { vak.basisBestaat = w.waardeBestaat; vak.basisJson = w.waardeJson; vak.kende = undefined; }
     ctx.vroeg = (ctx.vroeg || 0) + 1;
     if (eigen && verschil(vak)) continue;
     ctx.vakken.delete(k);

@@ -408,3 +408,8 @@ vereist expliciete herkwalificatie, geen stil aanpassen van het recept. Windows,
 alle andere Git-lezers en productgedrag zijn hiermee niet bewezen. De eerdere
 10-testproef en deze 8-garantiesproef hebben verschillende afbakeningen; hun
 noemers worden niet gelijkgesteld of opgeteld als totale platformdekking.
+
+Hetzelfde Git-padinstrument draait ook vanuit de gewone testsuite
+(`test/herhaalvergelijking.test.js`). Daarmee worden de acht gekwalificeerde
+gevallen blijvend bewaakt. Nieuwe varianten moeten afzonderlijk onderzocht en
+beproefd worden; gelijkende syntax wordt niet vanzelf onder deze dekking gebracht.

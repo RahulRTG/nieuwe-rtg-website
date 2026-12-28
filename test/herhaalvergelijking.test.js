@@ -97,3 +97,14 @@ test('onbekende en ontbrekende meetwaarden worden geen nul', () => {
     { versie: 1, garanties: { correct: 'PASS' }, maten: { complexiteit: null } }])
     assert.throws(() => H.leesUitslag(JSON.stringify(x), p));
 });
+
+test('bron-eigen Git-padgaranties blijven onder de gewone testsuite bewaakt', () => {
+  const root = path.join(__dirname, '..');
+  const uit = cp.execFileSync(process.execPath, [path.join(__dirname, 'fixtures/cure-git-paden.cjs'), root],
+    { cwd: root, encoding: 'utf8', timeout: 10000 });
+  const r = JSON.parse(uit);
+  assert.deepEqual(Object.keys(r.garanties).sort(),
+    ['ascii', 'unicode', 'tab', 'newline', 'quote', 'eindspatie', 'retirement', 'hernoeming'].sort());
+  assert.ok(Object.values(r.garanties).every(v => v === 'PASS'));
+  assert.equal(r.maten['onherkende-paden'], 0);
+});

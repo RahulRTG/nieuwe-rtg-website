@@ -16,12 +16,16 @@ const CODE = 'BETAALBRON_BEZET';
 const loopt = r => !VRIJ.has(r.status) && (r.status !== 'AANGEMAAKT' ||
   (r.gebeurtenissen || []).some(g => g.soort === 'PROVIDER_START'));
 
+/* De betaling die voor een stuk loopt, of undefined. Het stuk zelf kan haar kwijt zijn: viel de server om tijdens
+   de start, dan ligt de betaling vast en de aantekening niet. */
+const lopend = (kaart, soort, bronRef, gekend, behalve) => Object.values(kaart).find(r => r && r.id !== behalve &&
+  r.soort === soort && r.bronRef === bronRef && !gekend.includes(r.id) && loopt(r));
+
 function eisVrij(kaart, id, gekend) {
   const eigen = kaart[id];
-  const andere = eigen && Object.values(kaart).find(r => r && r.id !== id && r.soort === eigen.soort &&
-    r.bronRef === eigen.bronRef && !gekend.includes(r.id) && loopt(r));
+  const andere = eigen && lopend(kaart, eigen.soort, eigen.bronRef, gekend, id);
   if (andere) throw Object.assign(new Error('Voor dit stuk loopt al een betaling.'),
     { code: CODE, betalingId: andere.id, nietVerstuurd: true });
 }
 
-module.exports = { eisVrij, BEZET: CODE };
+module.exports = { eisVrij, lopend, BEZET: CODE };

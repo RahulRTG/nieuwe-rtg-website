@@ -26,7 +26,7 @@ module.exports = function betalingCijfers(data) {
     for (const op of (b.terugbetaalOpdrachten || [])) {
       if (['VASTGELEGD', 'BIJ_PROVIDER'].includes(op.status)) terugbetalingWacht += 1;
       // geescaleerd door de veegronde (betaalwaarheid/terugveeg.js) en nog niet door een mens afgehandeld
-      if (op.escalatie && op.status === 'BIJ_PROVIDER' && !op.mens)
+      if (op.escalatie && ['VASTGELEGD', 'BIJ_PROVIDER'].includes(op.status) && !op.mens)
         regels.push({ ernst: 'kritiek', code: 'TERUGBETALING-VASTGELOPEN', betalingId: b.id, opdrachtId: op.id,
           sinds: op.escalatie.at || null, tekst: 'Terugbetaling vastgelopen: ' + euro(op.centen) + ' van betaling ' + b.id +
             ' via ' + (b.provider || 'onbekend') + '; ' + (op.escalatie.reden || '') + '.' });

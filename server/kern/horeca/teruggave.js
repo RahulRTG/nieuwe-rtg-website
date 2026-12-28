@@ -68,7 +68,7 @@ module.exports = ({ betaalWaarheid, bonlaag, nu }) => {
     if (uit >= c.teruggave.centen) { c.teruggave.uitgevoerd = true; c.teruggave.uitgevoerdAt = nu(); }
   }
 
-  const { opdrachtVan, standVan, hangt, werkBij, herkomst } = require('./teruggave-spoor')({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar });
+  const { opdrachtVan, standVan, hangt, loopt, werkBij, herkomst } = require('./teruggave-spoor')({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar });
 
   async function uitvoeren(rek, { correctieId, betalingId, centen, reden, door, zaak, idem }) {
     const c = (rek.correcties || []).find(x => x.id === String(correctieId || ''));
@@ -78,6 +78,9 @@ module.exports = ({ betaalWaarheid, bonlaag, nu }) => {
     const eigenId = 'HT-' + crypto.createHash('sha256').update(JSON.stringify([zaak, rek.id, c.id, sleutel])).digest('hex').slice(0, 16);
     await werkBij(rek, zaak); // een herhaling is ook de manier om een providerterugbetaling na te vragen
     const al = lijst(rek).find(t => t.correctieId === c.id && (t.idem === sleutel || t.id === eigenId));
+    // een tweede tik terwijl de bank nog antwoordt: niets bewaren, anders verliest de eerste haar uitslag
+    if (al && loopt(al)) return { status: 409, code: 'TERUGGAVE_LOOPT',
+      error: 'Deze teruggave loopt nog bij de bank. Kijk over een minuut nog eens; er gaat niets dubbel terug.' };
     if (al && al.stand !== 'mislukt') return { ok: true, herhaald: true, terugbetaling: al, teruggave: c.teruggave };
     if (c.teruggave.uitgevoerd) return { status: 409, error: 'Deze teruggave is al uitgevoerd.' };
     const b = (rek.betalingen || []).find(x => x.id === String(betalingId || ''));
@@ -107,13 +110,15 @@ module.exports = ({ betaalWaarheid, bonlaag, nu }) => {
     Object.assign(t, { reden: waarom, door: tekst(door, 60), idem: sleutel, at: nu(), stand: 'bezig' });
     delete t.fout;
     if (!eerder) lijst(rek).push(t);
+    c.teruggave.laatste = t.id; // twee op hetzelfde moment schrijven hier iets anders, dus dan gaat er een door
     try {
       if (soort === 'handmatig') {
         t.stand = 'uitgevoerd';
         t.let = 'Het geld ging fysiek terug; RTG legt vast wie het deed en waarom, en kan het niet nagaan.';
       } else if (soort === 'bon') {
-        const u = await bonlaag.terug({ zaak, id: b.bonId, ref: b.bonRef, centen: wil, idem: t.id, bron: herkomst(t) });
-        if (u.error) throw Object.assign(new Error(u.error), { status: u.status || 409 });
+        const u = await bonlaag.terug({ zaak, id: b.bonId, ref: b.bonRef, centen: wil, idem: t.id, bron: herkomst(t),
+          recht: { correctieId: c.id, centen: c.teruggave.centen } });
+        if (u.error) throw Object.assign(new Error(u.error), { status: u.status || 409, nietVerstuurd: !!u.ingehaald });
         t.stand = 'uitgevoerd';
       } else {
         t.waarheidId = b.waarheidId;

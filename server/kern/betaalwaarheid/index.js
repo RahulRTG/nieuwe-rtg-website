@@ -101,18 +101,20 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   });
 
   function van(id) { return eigenVeld(doos(), id) || null; }
+  const lopendVoor = (soort, bronRef, gekend) => require('./bron').lopend(doos(), soort, String(bronRef), gekend) || null;
   function vanActor(id, actor) { const r = van(id); return r && r.actor === String(actor || '') ? r : null; }
   const herstel = require('./klantactie')({ vanActor, anker, betaal });
   function registreerAfhandeling(soort, fn) { afhandelaars.set(String(soort), fn); }
   function registreerStartcontrole(naam, fn) { startcontroles.set(String(naam), fn); }
 
+  const gesprek = require('./gesprek')(nuIso);
   const terug = require('./terug')({ d, doos, save, nuIso, gebeurtenis, naar, STATUS,
-    definitiefBetaald, publiek, betaal, hash, vast });
+    definitiefBetaald, publiek, betaal, hash, vast, gesprek });
 
   // gestrande afhandelingen, dan de veegronde zonder uitsluitsel (./hervat.js)
   const veeg = require('./hervat')({ doos, save, nuIso, gebeurtenis, STATUS, definitiefBetaald, log });
   // en de terugbetalingen die op een providerbevestiging wachten (./terugveeg.js)
-  const terugveeg = require('./terugveeg')({ doos, save, nuIso, gebeurtenis, betaal,
+  const terugveeg = require('./terugveeg')({ doos, save, nuIso, gebeurtenis, betaal, gesprek,
     providerTerugbetaling: terug.providerTerugbetaling, log });
   async function ronde(opties) {
     if (ververs) await ververs();
@@ -125,8 +127,8 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   // een betaling op controle afronden: alleen een mens op naam (./controle.js)
   const controle = require('./controle')({ doos, save, nuIso, gebeurtenis, STATUS });
 
-  return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, vanActor, providerMelding,
-    terugbetalen: terug.terugbetalen, providerTerugbetaling: terug.providerTerugbetaling,
+  return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, vanActor, lopendVoor, providerMelding,
+    terugbetalen: terug.terugbetalen, terugLoopt: gesprek.bezig, providerTerugbetaling: terug.providerTerugbetaling,
     registreerAfhandeling, registreerStartcontrole, ronde, openstaand, definitiefBetaald,
     terugAfhandelen: terugveeg.terugAfhandelen, controleAfronden: controle.controleAfronden };
 };

@@ -260,3 +260,107 @@ test('9. ook op een bon gaat het na een gestrand verzoek een keer terug', async 
   }
   assert.equal(mutaties.length, 1);
 });
+
+/* MET DE ECHTE BETAALWAARHEID, en een bank die pas antwoordt als de toets dat zegt. `nu` is de klok van beide. */
+const wacht = async klaar => { while (!klaar()) await new Promise(setImmediate); };
+async function bankweg() {
+  const data = {}, sleutels = [], klok = { nu: Date.parse('2026-12-28T12:00:00Z') };
+  const w = { data, sleutels, klok, bank: null, over: ms => { klok.nu += ms; } };
+  const betaal = { maakBetaling: async v => ({ id: 'pi_1', aanbieder: 'stripe', status: 'succeeded', bedrag: v.bedrag, valuta: v.valuta }),
+    maakTerugbetaling: v => { sleutels.push(v.idempotentieSleutel);
+      return new Promise((ja, nee) => { w.bank = { ja: () => ja({ id: 're_1', status: 'refunded', bedrag: v.bedrag, valuta: v.valuta }), nee: () => nee(new Error('de lijn viel weg')) }; }); } };
+  const server = () => { // elke server zijn eigen geheugen, en samen een database
+    const bw = require('../server/kern/betaalwaarheid')({ d: () => data, save() {}, crypto: require('crypto'), betaal, nu: () => new Date(klok.nu).toISOString() });
+    bw.registreerAfhandeling('proef', async () => {});
+    return bw;
+  };
+  w.waarheid = server(); w.kern = maakKern({ betaalWaarheid: w.waarheid });
+  w.andereServer = () => { const bw = server(); return { bw, kern: maakKern({ betaalWaarheid: bw }) }; };
+  const b = w.waarheid.maak({ actor: 'gast', idem: 'tg-' + (++teller) + Date.now(), soort: 'proef', bronRef: 'r', centen: 5000 });
+  await w.waarheid.begin(b.id, { aanbieder: 'stripe' });
+  w.r = rek({ id: 'p1', wijze: 'Stripe', waarheidId: b.id, centen: 5000 }).r;
+  w.opdracht = () => data.betaalWaarheid[b.id].terugbetaalOpdrachten;
+  w.antwoord = async (werk, wat) => { await wacht(() => w.bank); const { [wat]: doe } = w.bank; w.bank = null; doe(); return werk; };
+  return w;
+}
+
+test('10. een tweede tik terwijl de bank nog antwoordt verandert niets, en de eerste houdt haar uitslag', async () => {
+  for (const wat of ['ja', 'nee']) {
+    const w = await bankweg(), ervoor = voorDePoging(w.r);
+    const een = w.kern.uitvoeren(w.r, naVraag(w.r, 'knop'));
+    await wacht(() => w.bank);
+    for (const idem of ['knop', 'ander-toestel']) { // een ander verzoek kent de rekening van voor de eerste tik
+      const twee = voorDePoging(ervoor), nee = await w.kern.uitvoeren(twee, naVraag(twee, idem));
+      assert.equal(nee.status, 409, idem);
+      if (idem === 'knop') assert.equal(nee.code, 'TERUGGAVE_LOOPT');
+    }
+    const uit = await w.antwoord(een, wat);
+    assert.equal(uit.terugbetaling.stand, wat === 'ja' ? 'uitgevoerd' : 'mislukt');
+    if (wat === 'nee') { // en dan is dezelfde knop genoeg om haar af te maken
+      const weer = await w.antwoord(w.kern.uitvoeren(w.r, naVraag(w.r, 'knop')), 'ja');
+      assert.equal(weer.terugbetaling.stand, 'uitgevoerd');
+    }
+    assert.equal(w.r.correcties[0].teruggave.uitgevoerd, true);
+    assert.equal(new Set(w.sleutels).size, 1, 'de bank kent er een'); assert.equal(w.opdracht().length, 1);
+  }
+});
+
+test('11. viel de server om tijdens het gesprek, dan maakt een andere haar na twee minuten af', async () => {
+  const w = await bankweg(), ervoor = voorDePoging(w.r);
+  w.kern.uitvoeren(w.r, naVraag(w.r, 'knop')); await wacht(() => w.bank); w.bank = null; // hier komt niemand meer op terug
+  const { kern } = w.andereServer(), r = voorDePoging(ervoor);
+  assert.equal((await kern.uitvoeren(r, naVraag(r, 'knop'))).code, 'TERUGGAVE_LOOPT');
+  assert.equal(r.terugbetalingen[0].stand, 'bezig', 'de rekening zegt niet dat het bij de bank ligt');
+  w.over(2 * 60000 + 1);
+  const af = await w.antwoord(kern.uitvoeren(r, naVraag(r, 'andere-knop')), 'ja');
+  assert.equal(af.terugbetaling.stand, 'uitgevoerd');
+  assert.equal(new Set(w.sleutels).size, 1); assert.equal(r.terugbetalingen.length, 1);
+});
+
+test('12. een dag zonder antwoord van de bank: een mens kijkt, en pas zijn woord sluit de teruggave', async () => {
+  for (const uitkomst of ['terug', 'niet-terug']) {
+    const w = await bankweg();
+    const mis = await w.antwoord(w.kern.uitvoeren(w.r, naVraag(w.r, 'knop')), 'nee');
+    assert.equal(mis.terugbetaling.stand, 'mislukt');
+    w.over(23 * 3600000);
+    const oud = await w.kern.uitvoeren(w.r, naVraag(w.r, 'knop'));
+    assert.match(oud.error, /menselijke controle/); assert.equal(w.sleutels.length, 1, 'de bank kent de sleutel niet meer: dit zou een tweede zijn');
+    await w.waarheid.ronde({ tot: w.klok.nu });
+    const [op] = w.opdracht(); assert.match(op.escalatie.reden, /geen antwoord/);
+    const { regels } = require('../server/kern/betaalregie-waarheid')(w.data);
+    assert.deepEqual(regels.map(x => [x.code, x.opdrachtId]), [['TERUGBETALING-VASTGELOPEN', op.id]]);
+    const mens = await w.waarheid.terugAfhandelen({ betalingId: w.r.betalingen[0].waarheidId, opdrachtId: op.id, uitkomst, door: 'Kim', reden: 'gezien op het afschrift' });
+    assert.equal(mens.ok, true, JSON.stringify(mens));
+    const na = await w.kern.uitvoeren(w.r, naVraag(w.r, 'knop'));
+    assert.equal(w.r.correcties[0].teruggave.uitgevoerd, uitkomst === 'terug', JSON.stringify(na).slice(0, 200));
+    assert.equal(w.sleutels.length, 1);
+  }
+});
+
+test('13. twee managers op hetzelfde moment, elk met een kopie van de rekening: op een bon nooit meer dan het recht', async () => {
+  const db = { data: { horecaBonnen: {} } };
+  const bonlaag = require('../server/kern/horeca/bon')({ db, crypto: require('crypto'), bewerkCollectie: async (k, doe) => doe(db.data[k]) });
+  const { bon } = await bonlaag.maak({ zaak: 'Z', soort: 'cadeaubon', centen: 10000, idem: 'maak' });
+  const af = await bonlaag.boek({ zaak: 'Z', vind: bonlaag.opId('Z', bon.id), centen: 7000, idem: 'betaal' });
+  assert.equal(af.geboekt, 7000, JSON.stringify(af));
+  const K = maakKern({ bonlaag: { ...bonlaag, teruggeboekt: async () => [] } }); // geen van beide zag de ander nog
+  const { r } = rek({ id: 'p1', wijze: 'bon', bonId: bon.id, bonRef: af.ref, centen: 7000 });
+  const kopie = [voorDePoging(r), voorDePoging(r)];
+  const uit = await Promise.all(kopie.map((k, i) => K.uitvoeren(k, naVraag(k, 'toestel-' + i))));
+  assert.deepEqual(uit.map(u => u.status || 200).sort(), [200, 409]);
+  assert.match(uit.find(u => u.error).error, /net al iets terug/); assert.equal(uit.find(u => u.error).nietVerstuurd, true);
+  assert.equal((await bonlaag.lees({ zaak: 'Z', code: (await bonlaag.roteer({ zaak: 'Z', id: bon.id, idem: 'r' })).code })).bon.saldo, 3000 + 1600);
+});
+
+test('14. en contant of met pin legt de database er maar een van vast', async () => {
+  const { opslag, db } = require('./lib/verzoekopslag'), context = require('../server/db/verzoekcontext');
+  const K = maakKern({}), { r } = rek({ id: 'p1', wijze: 'pin', centen: 2500 });
+  const o = opslag({ rekeningen: [r] });
+  const geef = idem => o.verzoek(async () => {
+    const mijn = db.data.rekeningen[0], u = await K.uitvoeren(mijn, naVraag(mijn, idem, { centen: 1000 }));
+    await new Promise(setImmediate); context.noteerSave(); return u;
+  }, { geweigerd: u => !!u.error }).then(u => u.status || 200, e => e.code);
+  assert.deepEqual((await Promise.all([geef('toestel-1'), geef('toestel-2')])).sort(), [200, 'PG_REQUEST_CONFLICT'], 'samen zouden zij 20 euro teruggeven van een recht van 16');
+  assert.equal(o.bewaard('rekeningen')[0].terugbetalingen.length, 1);
+  assert.equal(await geef('toestel-3'), 409, 'en wie opnieuw kijkt, ziet dat er nog 6 euro open staat');
+});

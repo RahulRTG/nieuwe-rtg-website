@@ -16,7 +16,10 @@
        daarna alsnog binnenkomt;
      - zonder uitsluitsel na MAX navragen krijgt de opdracht een ESCALATIE voor
        een mens. Zijn stand blijft BIJ_PROVIDER: "wij weten het niet" is geen
-       "terugbetaald", en ook geen "mislukt". */
+       "terugbetaald", en ook geen "mislukt";
+     - gaf de bank helemaal geen antwoord, dan mag dezelfde opdracht een dag lang
+       opnieuw worden aangeboden door wie haar gaf. Daarna kent de bank de sleutel
+       niet meer (./gesprek.js) en gaat zij ook naar een mens. */
 'use strict';
 
 const { eigenVeld } = require('../util');
@@ -25,10 +28,11 @@ const MAX = WACHT_MS.length;
 const GEDAAN = new Set(['refunded', 'succeeded']);
 const MIS = new Set(['failed', 'canceled', 'cancelled']);
 
-module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal, providerTerugbetaling, log }) {
+module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal, providerTerugbetaling, gesprek, log }) {
   const tijdVan = w => { const n = typeof w === 'number' ? w : Date.parse(String(w || '')); return Number.isFinite(n) ? n : 0; };
   const beurt = require('./beurt')(log);
-  const open = op => op && op.status === 'BIJ_PROVIDER' && op.providerRefundId && !op.escalatie;
+  const zonderAntwoord = op => !!op && !op.escalatie && gesprek.teOud(op);
+  const open = op => op && !op.escalatie && (zonderAntwoord(op) || (op.status === 'BIJ_PROVIDER' && op.providerRefundId));
 
   async function veeg({ tot, limiet } = {}) {
     const grens = Number.isFinite(tot) ? tot : tijdVan(tot || nuIso());
@@ -38,7 +42,8 @@ module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal
     for (const r of Object.values(doos())) {
       for (const op of (r && r.terugbetaalOpdrachten) || []) {
         if (!open(op) || rijp.length >= max) continue;
-        const volgende = op.veegVolgendeAt ? tijdVan(op.veegVolgendeAt) : tijdVan(op.bijgewerktAt) + WACHT_MS[0];
+        const volgende = zonderAntwoord(op) ? 0
+          : op.veegVolgendeAt ? tijdVan(op.veegVolgendeAt) : tijdVan(op.bijgewerktAt) + WACHT_MS[0];
         if (volgende <= grens) rijp.push({ id: r.id, opdracht: op.id });
       }
     }
@@ -55,6 +60,12 @@ module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal
   async function veegEen(id, opdracht, grens) {
     const r = doos()[id], op = ((r && r.terugbetaalOpdrachten) || []).find(x => x && x.id === opdracht);
     if (!open(op)) return null; // intussen door een webhook of een mens afgehandeld
+    const naarMens = reden => {
+      op.escalatie = { at: nuIso(), reden };
+      gebeurtenis(r, 'TERUGBETALING_ESCALATIE', { opdrachtId: op.id, reden });
+      save(); return 'geescaleerd';
+    };
+    if (zonderAntwoord(op)) return naarMens('de bank gaf geen antwoord op deze opdracht; kijk bij de bank of het geld terug is');
     let p = null, fout = null;
     try {
       if (!betaal || typeof betaal.haalTerugbetaling !== 'function') throw new Error('Navraag naar terugbetalingen is niet aangesloten.');
@@ -69,13 +80,11 @@ module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal
     }
     const n = (Number(op.veegPogingen) || 0) + 1;
     op.veegPogingen = n;
-    if (n >= MAX) {
-      op.escalatie = { at: nuIso(), reden: 'geen uitsluitsel van de provider na ' + n + ' navragen' +
-        (fout ? ' (laatste fout: ' + String(fout.message || fout).slice(0, 120) + ')' : '') };
-      gebeurtenis(r, 'TERUGBETALING_ESCALATIE', { opdrachtId: op.id, reden: op.escalatie.reden });
-    } else op.veegVolgendeAt = new Date(grens + WACHT_MS[n]).toISOString();
+    if (n >= MAX) return naarMens('geen uitsluitsel van de provider na ' + n + ' navragen' +
+      (fout ? ' (laatste fout: ' + String(fout.message || fout).slice(0, 120) + ')' : ''));
+    op.veegVolgendeAt = new Date(grens + WACHT_MS[n]).toISOString();
     save();
-    return n >= MAX ? 'geescaleerd' : 'wachtNog';
+    return 'wachtNog';
   }
 
   /* wat er voor de reconciliatie nog openstaat aan terugbetalingen */
@@ -104,7 +113,7 @@ module.exports = function maakTerugveeg({ doos, save, nuIso, gebeurtenis, betaal
     const r = eigenVeld(doos(), betalingId);
     const op = r && ((r.terugbetaalOpdrachten || []).find(x => x.id === String(opdrachtId || '')));
     if (!op) return { status: 404, error: 'Deze terugbetaling bestaat niet.' };
-    if (op.mens || !op.escalatie || op.status !== 'BIJ_PROVIDER')
+    if (op.mens || !op.escalatie || !['BIJ_PROVIDER', 'VASTGELEGD'].includes(op.status))
       return { status: 409, error: 'Deze terugbetaling is al afgehandeld, of is niet vastgelopen.' };
     op.mens = { door: wie, at: nuIso(), uitkomst, reden: waarom.slice(0, 300) };
     gebeurtenis(r, 'TERUGBETALING_DOOR_MENS', { opdrachtId: op.id, door: wie, uitkomst });

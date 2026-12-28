@@ -4,7 +4,11 @@
    van het verzoek mee. Strandt dat einde -- een botsing, een storing, een server die uitvalt -- dan is het
    geld terug en weet de rekening van niets, en de volgende manager betaalt het nog eens. Daarom staat het
    id van de teruggave, met haar correctie, in de reden die de bank en de bon bewaren, en zet elke poging
-   eerst op de rekening wat daar al staat. */
+   eerst op de rekening wat daar al staat.
+
+   VASTGELEGD IS NOG NIET BIJ DE BANK. Zo'n opdracht wacht op het antwoord, of de bank gaf er geen. Loopt het
+   gesprek nog, dan is de teruggave `bezig` en blijft iedereen eraf; loopt het niet, dan is zij `mislukt` en
+   maakt een volgende tik haar af. Zij heet nooit `bij-provider`: dan zou niemand haar nog oppakken. */
 'use strict';
 const REDEN = /^horeca-teruggave (HT-[0-9a-f]+)(?: (\S+))?/;
 const herkomst = t => 'horeca-teruggave ' + t.id + ' ' + t.correctieId;
@@ -15,8 +19,9 @@ module.exports = ({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar }) =>
     const r = t.waarheidId && betaalWaarheid && betaalWaarheid.van(t.waarheidId);
     return (r && (r.terugbetaalOpdrachten || []).find(o => String(o.reden || '').includes(t.id))) || null;
   }
-  const standVan = op => (!op ? 'bezig' : op.status === 'BEVESTIGD' ? 'uitgevoerd'
-    : op.status === 'CONTROLE_NODIG' ? 'controle' : 'bij-provider');
+  const inGesprek = op => !!op && op.status === 'VASTGELEGD' && !!(betaalWaarheid.terugLoopt && betaalWaarheid.terugLoopt(op));
+  const standVan = op => (!op || inGesprek(op) ? 'bezig' : op.status === 'BEVESTIGD' ? 'uitgevoerd'
+    : op.status === 'CONTROLE_NODIG' ? 'controle' : op.status === 'VASTGELEGD' ? 'mislukt' : 'bij-provider');
   /* Vastgelegd, maar de bank gaf geen antwoord: die opdracht wordt hervat en niet vervangen. */
   const hangt = t => t.stand === 'mislukt' && (opdrachtVan(t) || {}).status === 'VASTGELEGD';
 
@@ -34,10 +39,11 @@ module.exports = ({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar }) =>
       if (!t) lijst(rek).push(t = { id, correctieId: correctieId || null, betalingId: b.id, herkomst: 'betaling:' + b.id, wijze: b.wijze,
         soort: wegVan(b), centen: op.centen, reden: 'Teruggevonden: het geld ging terug, maar het verzoek erna strandde.',
         door: null, idem: null, at: op.at || nu(), stand: 'bezig', waarheidId: b.waarheidId });
-      if (!hangt(t)) t.stand = standVan(op);
+      t.stand = standVan(op);
+      if (t.stand === 'mislukt' && !t.fout) t.fout = String(op.laatsteFout || 'De bank gaf geen antwoord.').slice(0, 160);
     }
     for (const c of rek.correcties || []) if (c.teruggave && !c.teruggave.uitgevoerd) rechtKlaar(rek, c);
   }
 
-  return { opdrachtVan, standVan, hangt, werkBij, herkomst };
+  return { opdrachtVan, standVan, hangt, loopt: t => inGesprek(opdrachtVan(t)), werkBij, herkomst };
 };

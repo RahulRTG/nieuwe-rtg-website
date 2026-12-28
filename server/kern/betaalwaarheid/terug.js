@@ -7,8 +7,7 @@ const voerTerugbetaling = require('./terug-uitvoering');
 
 module.exports = function teruglaag(ctx) {
   const { d, doos, save, nuIso, gebeurtenis, naar, STATUS, definitiefBetaald,
-    publiek, betaal, hash, vast } = ctx;
-  const lopend = new Map();
+    publiek, betaal, hash, vast, gesprek } = ctx;
   const ACTIEF = new Set(['VASTGELEGD', 'BIJ_PROVIDER']);
 
   function opdrachten(r) {
@@ -87,8 +86,9 @@ module.exports = function teruglaag(ctx) {
     let op = opdrachten(r).find(x => x.idemSleutel === sleutel);
     if (op && op.centen !== centen) throw new Error('Deze terugbetaalsleutel hoort al bij een andere opdracht.');
     if (op && op.status === 'BEVESTIGD') return publiek(r);
-    if (op && (!ACTIEF.has(op.status) || op.escalatie))
+    if (op && (!ACTIEF.has(op.status) || op.escalatie || gesprek.teOud(op)))
       throw new Error('Deze terugbetaling wacht op menselijke controle en mag niet automatisch opnieuw worden aangeboden.');
+    if (op && op.status === 'BIJ_PROVIDER') return publiek(r); // de bank heeft haar al (./terugveeg.js)
     const andereActief = opdrachten(r).find(x => ACTIEF.has(x.status) && x !== op);
     if (andereActief) throw new Error('Er loopt al een terugbetaling voor deze betaling. Wacht op de providerbevestiging.');
     const gereserveerd = opdrachten(r).filter(x => ACTIEF.has(x.status) && x !== op)
@@ -106,11 +106,12 @@ module.exports = function teruglaag(ctx) {
       gebeurtenis(r, 'TERUGBETALING_VASTGELEGD', { opdrachtId: op.id, centen });
       save(); /* bedrag is gereserveerd VOORDAT de externe rail wordt gebeld */
     }
-    const bezig = lopend.get(op.id);
+    const bezig = gesprek.lopend.get(op.id);
     if (bezig) return bezig;
-    // Het bedrag staat ook waar een verzoek pas aan het eind bewaart vast voordat de rail wordt gebeld, en de
-    // uitkomst erna, wat de aanroeper zijn lid ook antwoordt (./start.js). Na het vastleggen geldt de verse rij.
-    // Ging er intussen elders iets terug dat dit verzoek niet zag, dan klopt zijn sommetje niet en gaat er niets.
+    op.bezigSinds = nuIso(); save(); // zo weet ook een andere server het (./gesprek.js)
+    // Ook waar een verzoek pas aan het eind bewaart, staat het bedrag vast voordat de rail wordt gebeld, en de
+    // uitkomst erna, wat de aanroeper ook zegt (./start.js). Na het vastleggen geldt de verse rij. Ging er
+    // intussen elders iets terug dat dit verzoek niet zag, dan klopt zijn sommetje niet en gaat er niets.
     const gezien = new Set(opdrachten(r).map(x => x.id));
     const keur = kaart => {
       if (opdrachten(kaart.betaalWaarheid[id]).every(x => gezien.has(x.id))) return;
@@ -119,12 +120,12 @@ module.exports = function teruglaag(ctx) {
     };
     const nuVast = nee => Promise.resolve(vast && vast(nee));
     const werk = nuVast(keur).then(() => {
-      const vers = doos()[id];
-      return voerTerugbetaling({ r: vers, op: opdrachten(vers).find(x => x.id === op.id), centen, sleutel, invoer,
-        betaal, nuIso, save, gebeurtenis, zetControle, boek, publiek }).finally(() => nuVast().catch(() => {}));
+      const vers = doos()[id], deze = opdrachten(vers).find(x => x.id === op.id);
+      return voerTerugbetaling({ r: vers, op: deze, centen, sleutel, invoer, betaal, nuIso, save, gebeurtenis, zetControle, boek, publiek })
+        .finally(() => { delete deze.bezigSinds; save(); return nuVast().catch(() => {}); });
     });
-    lopend.set(op.id, werk);
-    try { return await werk; } finally { lopend.delete(op.id); }
+    gesprek.lopend.set(op.id, werk);
+    try { return await werk; } finally { gesprek.lopend.delete(op.id); }
   }
 
   async function providerTerugbetaling(invoer) {

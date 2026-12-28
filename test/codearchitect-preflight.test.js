@@ -32,7 +32,7 @@ test('Proof Envelope bindt een schermtaak aan commit, eigenaar en gerichte toets
     prSnapshotData: EMPTY_PRS,
     now: NOW
   });
-  assert.equal(envelope.format, 'rtg-proof-envelope-v1');
+  assert.equal(envelope.format, 'rtg-proof-envelope-v2');
   assert.equal(envelope.git.baseCommit, HEAD);
   assert.equal(envelope.git.headCommit, HEAD);
   assert.deepEqual(envelope.scope.allowedFiles, ['public/apps/browser.html']);
@@ -127,6 +127,12 @@ test('validator weigert een andere of verouderde base-commit', () => {
   const result = P.validateEnvelope(envelope, { currentHead: HEAD });
   assert.equal(result.valid, false);
   assert.ok(result.errors.includes('git.baseCommit-not-head'));
+  envelope.git.baseCommit = HEAD;
+  envelope.format = 'rtg-proof-envelope-v1';
+  envelope.contractVersion = 1;
+  const legacy = P.validateEnvelope(envelope, { currentHead: HEAD });
+  assert.ok(legacy.errors.includes('format'));
+  assert.ok(legacy.errors.includes('contractVersion'), 'oude inspectieloze envelopes worden niet gepromoveerd');
 });
 
 test('validator leidt CONFLICT af en accepteert geen administratief groen', () => {

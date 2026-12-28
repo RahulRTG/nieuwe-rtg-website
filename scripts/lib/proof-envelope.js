@@ -13,8 +13,8 @@ const { performance } = require('node:perf_hooks');
 const Architect = require('./codearchitect');
 const Cure = require('./proof-envelope-cure');
 
-const FORMAT = 'rtg-proof-envelope-v1';
-const CONTRACT_VERSION = 1;
+const FORMAT = 'rtg-proof-envelope-v2';
+const CONTRACT_VERSION = 2;
 const STATUSES = new Set(['VALID', 'INSUFFICIENT_CONTEXT', 'CONFLICT']);
 const RISKS = new Set(['low', 'medium', 'high', 'critical']);
 const FULL_GATES = [

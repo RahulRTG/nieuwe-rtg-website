@@ -107,7 +107,8 @@ repository en mag maximaal 256 KiB groot zijn. De Envelope bevat de invoer zodat
 het oordeel later opnieuw kan worden berekend; een zelf ingevulde groene status
 is niet doorslaggevend.
 
-De JSON-invoer bevat `version: 1`, `taskId`, `baseCommit` (volledige huidige
+De Envelope gebruikt nu `rtg-proof-envelope-v2` en `contractVersion: 2`;
+oude v1-envelopes zijn geen geldige taakvoorcontrole. De JSON-reviewinvoer bevat `version: 1`, `taskId`, `baseCommit` (volledige huidige
 HEAD), `scope` (exact de toegestane bestanden), `sources` en `assessments`.
 Elke bron is `{ "path": "repo-relatief-pad", "blob": "Git-blob-SHA" }`.
 De blob komt uit `git rev-parse HEAD:<pad>`; alle bestaande scopebestanden

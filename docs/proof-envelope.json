@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "10187c4aea4a1ca94c7093aaa09d176d6d722fa9"
+        "sha": "1f32dbca444771b962ecdbd0caba3a53503b5d00"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6bc7f9a437e82d0984d13aba209c507b0b06a28f"
+        "sha": "2ba0a4e718c7112d71b8aef62d290baa26c480e0"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ae5b0a230e4c1811b9614e142354672c15e6452c"
+        "sha": "a1c5b091124f70cb8cd16807e9ef5473c5b7b6ad"
       }
     },
     {
@@ -77,7 +77,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "634ffd1232a310482a50af7d634e892ef89e03b3"
+        "sha": "634a4f6004e7cb319cfeb605e97e1368520172f9"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "c7f64003369920157d2746573bd2c9f05fb3c666"
+        "sha": "ebedb37748f551711d1c1185e7b32e62a68b39d8"
       }
     },
     {
@@ -112,7 +112,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "136763fc0fe20b6c2d67b0d7913801bde5db9613"
+        "sha": "435e1134d8b68dfd812d0003b3e76e430ab5f50d"
       }
     },
     {
@@ -151,7 +151,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
+        "sha": "c2ad80bf926efe192e2563be099629930e0b726d"
       }
     },
     {
@@ -191,6 +191,24 @@
         "mode": "100644",
         "type": "blob",
         "sha": "dccb8e51528cf0da2c6ad56081064d35dfa4ec22"
+      }
+    },
+    {
+      "path": "scripts/lib/herhaaltransformatie.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "88939d887abbbfa80655ae9e2d785d9be3a5d9c0"
+      }
+    },
+    {
+      "path": "scripts/lib/herhaalvergelijking.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "4faf58dcf810e5da8cb3b4e3d84fd79a2fff4cf5"
       }
     },
     {
@@ -290,6 +308,24 @@
       }
     },
     {
+      "path": "test/fixtures/cure-git-paden-recept.json",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ca17abe4c2f94b50b3d9d026830ef669036bcb38"
+      }
+    },
+    {
+      "path": "test/fixtures/cure-git-paden.cjs",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
+      }
+    },
+    {
       "path": "test/herhaalpakket.test.js",
       "before": {
         "mode": "100644",
@@ -300,6 +336,24 @@
         "mode": "100644",
         "type": "blob",
         "sha": "d4719e2f2b67e6c21f1672fd298da7992280089b"
+      }
+    },
+    {
+      "path": "test/herhaaltransformatie.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "506fa7e01bc6de6e776e8a87ed555ab2ddaeb3e2"
+      }
+    },
+    {
+      "path": "test/herhaalvergelijking.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ee21113647369d03ee390ce7a394864908d760f8"
       }
     },
     {
@@ -368,6 +422,8 @@
         "scripts/lib/basis.js",
         "scripts/lib/ci-beleidsgrens.js",
         "scripts/lib/codearchitect-preflight-cli.js",
+        "scripts/lib/herhaaltransformatie.js",
+        "scripts/lib/herhaalvergelijking.js",
         "scripts/lib/invoerspoor.js",
         "scripts/lib/pr-voorbereiding.js",
         "scripts/lib/proof-envelope-candidate.js",
@@ -376,7 +432,11 @@
         "test/codearchitect-preflight-cli.test.js",
         "test/codearchitect-preflight.test.js",
         "test/deltapoort.test.js",
+        "test/fixtures/cure-git-paden-recept.json",
+        "test/fixtures/cure-git-paden.cjs",
         "test/herhaalpakket.test.js",
+        "test/herhaaltransformatie.test.js",
+        "test/herhaalvergelijking.test.js",
         "test/invoerspoor-takken.test.js",
         "test/invoerspoor.test.js",
         "test/proof-envelope-candidate.test.js",
@@ -675,7 +735,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
+              "blob": "c2ad80bf926efe192e2563be099629930e0b726d"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -691,7 +751,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
+              "blob": "c2ad80bf926efe192e2563be099629930e0b726d"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -707,11 +767,170 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "fcd70ae91aea2e38ed773dced607fadd20265c4b"
+              "blob": "c2ad80bf926efe192e2563be099629930e0b726d"
             },
             {
               "path": "test/herhaalpakket.test.js",
               "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": 1,
+      "taskId": "cure-counterfactual-comparison",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/herhaalpakket.js",
+        "scripts/lib/herhaalvergelijking.js",
+        "test/herhaalvergelijking.test.js",
+        "docs/cure.md",
+        "BEWIJS.md",
+        "ARCHITECTUUR.md",
+        "FUNCTIES.md",
+        "STILLEZING.json",
+        "EXPERIENCEWERKT.json",
+        "scripts/lib/herhaaltransformatie.js",
+        "test/herhaaltransformatie.test.js",
+        "test/fixtures/cure-git-paden.cjs",
+        "test/fixtures/cure-git-paden-recept.json"
+      ],
+      "sources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
+          "path": "scripts/lib/herhaalpakket.js",
+          "blob": "48c6636d0351ad98ea041280082256255fa64105"
+        },
+        {
+          "path": "scripts/lib/ci-beleidsgrens.js",
+          "blob": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
+        },
+        {
+          "path": "scripts/lib/evidence-dag.js",
+          "blob": "35955e0ec7296f742327b734f07cf62fbec50456"
+        },
+        {
+          "path": "BEWIJSLUS.md",
+          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
+        },
+        {
+          "path": "CONSOLIDATIE.md",
+          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
+        },
+        {
+          "path": "BEWIJS.md",
+          "blob": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
+        },
+        {
+          "path": "ARCHITECTUUR.md",
+          "blob": "b0290d92ea3a88ba868a22dc7edbb0464c479b40"
+        },
+        {
+          "path": "FUNCTIES.md",
+          "blob": "c75fc0a69b32b5688b71e8aef62c736984d6788e"
+        },
+        {
+          "path": "STILLEZING.json",
+          "blob": "f3c3380a7473ce19c37d09af62274bf4185e9809"
+        },
+        {
+          "path": "EXPERIENCEWERKT.json",
+          "blob": "5357429ff466dcd5017839b82a90213684df04cb"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "De huidige matrix vergelijkt alleen een Pay-replay en heeft geen algemene bewijsgebonden keuze inclusief niets wijzigen. Gekwalificeerde reparaties zijn nog niet als begrensde Git-transformatie opnieuw te beproeven.",
+          "rationale": "Onvoldoende bewijs mag geen keuze opleveren.",
+          "validationPlan": "Echte geïsoleerde Git-fixtures: basis, reparatie, gelijkstand, regressie, ontbrekende meting, gewijzigd instrument, scope en budget. Geen automatische goedkeuring. Exacte voor-/nabeelden en voorwaarden voor transformatie; stale invoer weigeren, alleen geïsoleerde worktree muteren en opnieuw beproeven.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "BEWIJSLUS.md"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "CLI, Git-boomlezer en herhaalpakket bestaan al.",
+          "rationale": "De ontbrekende vergelijking wordt onderdeel van het bestaande herhaalpakket; geen runtime of registratie erbij.",
+          "validationPlan": "Echte geïsoleerde Git-fixtures: basis, reparatie, gelijkstand, regressie, ontbrekende meting, gewijzigd instrument, scope en budget. Geen automatische goedkeuring.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "BEWIJSLUS.md"
+          ]
+        },
+        "retirement": {
+          "decision": "none",
+          "finding": "Er wordt nog geen productimplementatie vervangen.",
+          "rationale": "Algemene codeverwijdering is zonder contractbewijs niet veilig.",
+          "validationPlan": "Echte geïsoleerde Git-fixtures: basis, reparatie, gelijkstand, regressie, ontbrekende meting, gewijzigd instrument, scope en budget. Geen automatische goedkeuring.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/lib/herhaalpakket.js",
+            "BEWIJSLUS.md"
+          ]
+        }
+      },
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Begrensde kandidaatvergelijking weigert onbekend bewijs, garantieverlies en niet-aantoonbare winst; exacte reparaties worden opnieuw beproefd.",
+          "remaining": "Algemene semantische dekking, onafhankelijke examens, portfolioplanning en langetermijneffectiviteit blijven open.",
+          "verification": "243 gerichte tests zonder skips. Drie aanvullende instrumentmutaties gevangen. Git-padproef op dezelfde basis: origineel 2/8, quotePath 4/8, gedeelde NUL-lezer 8/8.",
+          "sources": [
+            {
+              "path": "test/herhaalvergelijking.test.js",
+              "blob": "ee21113647369d03ee390ce7a394864908d760f8"
+            },
+            {
+              "path": "test/herhaaltransformatie.test.js",
+              "blob": "506fa7e01bc6de6e776e8a87ed555ab2ddaeb3e2"
+            },
+            {
+              "path": "test/fixtures/cure-git-paden.cjs",
+              "blob": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Bestaand herhaalpakket, Git-boomlezer en CLI hergebruikt; reparatierecepten gebruiken dezelfde vergelijking als alternatieven.",
+          "remaining": "Geen algemene samenvoeging van bedrijfsregels; geen nieuwe database, bewijsmachine of productruntime.",
+          "verification": "Vergelijking en transformatie delen de uitvoerings- en weigeringsregels; bronvoorwaarden en garanties blijven afzonderlijk.",
+          "sources": [
+            {
+              "path": "scripts/herhaalpakket.js",
+              "blob": "c2ad80bf926efe192e2563be099629930e0b726d"
+            },
+            {
+              "path": "scripts/lib/herhaalvergelijking.js",
+              "blob": "4faf58dcf810e5da8cb3b4e3d84fd79a2fff4cf5"
+            },
+            {
+              "path": "scripts/lib/herhaaltransformatie.js",
+              "blob": "88939d887abbbfa80655ae9e2d785d9be3a5d9c0"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "unchanged",
+          "summary": "Geen aanvullende productcode veilig te verwijderen binnen deze instrumentopdracht.",
+          "remaining": "Brede verwijdering van dynamisch gebruikte code, historische data of migraties vraagt afzonderlijk gedrags- en herstelbewijs.",
+          "verification": "Toevoeging en verwijdering uitsluitend als synthetische transformatie getest; callerbranch blijft intact. Eerdere parserretirement blijft behouden.",
+          "sources": [
+            {
+              "path": "test/herhaaltransformatie.test.js",
+              "blob": "506fa7e01bc6de6e776e8a87ed555ab2ddaeb3e2"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "435e1134d8b68dfd812d0003b3e76e430ab5f50d"
             }
           ]
         }

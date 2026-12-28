@@ -86,8 +86,8 @@ test('de bank: letterlijk bij keuzes, soepel bij typen, en eerlijk over tekort',
   assert.ok(isGoed({ eigen: 'x', opties: null, a: 'Vier', ook: ['4'] }, '4'));
   assert.ok(!isGoed({ a: 'Vier' }, undefined));
   const bank = Array.from({ length: 6 }, (_, i) => ({ id: 'q' + i, doel: 'd', v: 'v' + i, a: 'a', opties: null, ook: [], gebruik: i ? null : { grond: 'licentie', houder: 'X', tot: '2026-01-01' } }));
-  assert.deepEqual(voorraadVoor(bank, ['d'], 6, '2026-02-01'), { tekort: [{ doel: 'd', zijn: 5, nodig: 6 }] });
-  const { voorraad } = voorraadVoor(bank, ['d'], 5, '2026-02-01');
+  assert.deepEqual(voorraadVoor(bank, ['d'], () => 6, '2026-02-01'), { tekort: [{ doel: 'd', zijn: 5, nodig: 6 }] });
+  const { voorraad } = voorraadVoor(bank, ['d'], () => 5, '2026-02-01');
   const rij = loot(voorraad, bank, 'd', 5, '2026-02-01');
   assert.equal(new Set(rij.map(q => q.eigen)).size, 5, 'geen vraag twee keer');
   bank[1].gebruik = { grond: 'eigen-werk', houder: 'X', ingetrokken: true };
@@ -196,4 +196,33 @@ test('van bestand naar bank, naar toets, naar cijfer', async () => {
     assert.equal((await post('/api/foundation/school/vraag/weg', { klasCode: klas.code, personeelToken: 'fout', vraagId: extern.id })).status, 403);
     assert.equal((await lijst()).length, 1);
   } finally { try { child.kill('SIGKILL'); } catch (e) {} fs.rmSync(TMP, { recursive: true, force: true }); }
+});
+
+test('de toetsmatrijs: elk leerdoel zijn eigen aantal, in de vragen, de keuring, de spiegel en het bewijs', () => {
+  const vw = require('../server/kern/toetsvoorwaarden');
+  const { DOELEN } = require('../server/kern/leerstof');
+  const A = 'rekenen.g3.optellen-tot-20', B = 'rekenen.g3.aftrekken-tot-20';
+  assert.deepEqual(vw.leesAantallen({ [A]: 99, [B]: 0, vreemd: 3, __proto__: { x: 1 } }, [A, B]), { aantallen: { [A]: 10, [B]: 1 } });
+  for (const leeg of [undefined, null, [], 'x', {}, { vreemd: 2 }]) assert.deepEqual(vw.leesAantallen(leeg, [A, B]), {});
+  const t = { doelen: [A, B], perDoel: 3, aantallen: { [A]: 5 }, soort: 'so', naam: 'T' };
+  assert.equal(vw.totaalVan(t), 8, 'wat niet genoemd is, krijgt het gewone aantal');
+  assert.equal(vw.totaalVan({ doelen: [A, B], perDoel: 3 }), 6, 'een oude toets verandert niet');
+
+  const { maakWerk } = require('../server/school/toets-vragen')({ nu: () => '2026-02-01T10:00:00.000Z' });
+  const w = maakWerk({}, t);
+  assert.deepEqual([A, B].map(d => w.vragen.filter(v => v.doel === d).length), [5, 3]);
+
+  const { keur } = require('../server/kern/toetsbouw');
+  const k = keur([DOELEN[A], DOELEN[B]], 3, {}, { aantallen: { [A]: 1, [B]: 6 } });
+  assert.equal(k.aantalVragen, 7);
+  assert.deepEqual(k.perDoel.map(p => [p.vragen, /genoeg/.test(p.meet)]), [[1, false], [6, true]]);
+
+  const { spiegel } = require('../server/kern/toetsspiegel');
+  const werken = Array.from({ length: 5 }, () => ({ klaar: true, goed: 8, vragen: w.vragen, perDoel: { [A]: 5, [B]: 3 } }));
+  assert.deepEqual(spiegel(t, werken, DOELEN).perDoel.map(p => p.goedDeel), [1, 1]);
+
+  const gaf = [];
+  const bewijs = require('../server/school/toets-bewijs')({ rtfHandle: () => 'h', onderwijs: () => ({ doelBehaald: (h, x) => { gaf.push(x.bewijs.detail); return { ok: true }; } }) }, { so: 'SO' });
+  assert.equal(bewijs({ leerlingen: [{ sleutel: 's', gezinCode: 'G', profielId: 'p' }] }, 's', t, { perDoel: { [A]: 2, [B]: 2 } }, 'juf'), 1, 'twee van vijf is te weinig, twee van drie niet');
+  assert.match(gaf[0], /2 van 3 goed/);
 });

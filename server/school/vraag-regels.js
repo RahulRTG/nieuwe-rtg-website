@@ -30,12 +30,13 @@ function schud(rij, n) {
 const bruikbaar = (bank, doel, dag) => (bank || []).filter(q => q.doel === doel && !gebruikDicht(q, dag));
 
 /* De voorraad voor een toets: per leerdoel een kopie. Geeft { voorraad } of
-   { tekort } met wat er mist. */
-function voorraadVoor(bank, doelen, perDoel, dag) {
+   { tekort } met wat er mist. `nodig` zegt per leerdoel hoeveel vragen er in
+   de toets komen. */
+function voorraadVoor(bank, doelen, nodig, dag) {
   const voorraad = {}, tekort = [];
   for (const doel of doelen) {
     const rij = bruikbaar(bank, doel, dag);
-    if (rij.length < perDoel) tekort.push({ doel, zijn: rij.length, nodig: perDoel });
+    if (rij.length < nodig(doel)) tekort.push({ doel, zijn: rij.length, nodig: nodig(doel) });
     voorraad[doel] = schud(rij, MAX_VOORRAAD).map(q => ({ id: q.id, v: q.v, a: q.a, opties: q.opties, ook: q.ook, gebruik: q.gebruik }));
   }
   return tekort.length ? { tekort } : { voorraad };

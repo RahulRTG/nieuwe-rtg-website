@@ -68,14 +68,15 @@ function taallast(vraag, vak) {
    `proeven` een handvol echte opgaven per doel-id (uit dezelfde generator als
    de toets zelf gebruikt), zodat er over de werkelijke vragen wordt geoordeeld
    en niet over een aanname. */
-function keur(doelen, perDoel, proeven, opties) {
-  const o = opties || {};
+function keur(doelen, gewoon, proeven, opties) {
+  const o = opties || {}, aantal = (id) => (o.aantallen && Object.hasOwn(o.aantallen, id) && o.aantallen[id]) || gewoon;
   const punten = [];
   const perDoelUit = [];
   let seconden = 0;
 
   const gens = {};
   for (const d of doelen) {
+    const perDoel = aantal(d.id);
     const vragen = (proeven && proeven[d.id]) || [];
     const meerkeuze = vragen.filter(v => v.opties && v.opties.length).length;
     const vorm = !vragen.length ? 'onbekend' : meerkeuze === vragen.length ? 'meerkeuze' : meerkeuze ? 'gemengd' : 'open';
@@ -124,7 +125,7 @@ function keur(doelen, perDoel, proeven, opties) {
       wat_nu: 'Haal een leerdoel weg of verlaag het aantal vragen per doel.' });
 
   return { ok: true, perDoel: perDoelUit, opmerkingen: punten,
-    minuten: Math.round(seconden / 60), aantalVragen: doelen.length * perDoel,
+    minuten: Math.round(seconden / 60), aantalVragen: doelen.reduce((n, d) => n + aantal(d.id), 0),
     oordeel: punten.length ? 'Er valt iets aan te merken; u beslist.' : 'Op dekking, vorm, overlap, tijd en taal valt er niets aan te merken.',
     uitleg: 'Dit is een keuring en geen bouwer: er wordt niets veranderd aan uw toets. Wat hier niet in staat, is niet nagerekend.' };
 }

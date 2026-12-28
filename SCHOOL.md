@@ -1130,6 +1130,9 @@ het maken van een toets kiest de leraar tussen verse opgaven en de eigen bank.
 - **Een toets houdt zijn eigen kopie.** Een vraag wijzigen raakt geen toets die
   klaarstaat. Alleen het gebruiksrecht kijkt naar nu: vervalt dat, dan kan niemand
   meer met die vraag beginnen. Wat al gemaakt is, blijft staan.
+- **De toetsmatrijs** zegt per leerdoel hoeveel vragen erin komen (1 tot 10) en
+  welk deel van de toets dat is. De keuring rekent met die verdeling, en bewijs in
+  het leerpaspoort telt per leerdoel over het eigen aantal.
 - **Een leerdoel dat om een opdracht vraagt, krijgt ook hier geen toetsvraag.**
 - De bestanden in de proef zijn zelf gemaakt; een echte export is nog niet geprobeerd.
 
@@ -1217,7 +1220,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
-| 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een eigen vragenbank per klas (§17). Nog geen toetsmatrijs en geen bank voor de hele school |
+| 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een eigen vragenbank per klas (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. Nog geen bank voor de hele school |
 | 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
 | 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |

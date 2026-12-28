@@ -22,7 +22,7 @@ window.SPart.toetslijst = function () {
         return '<div class="s-1s5ggrl"><div class="rij"><b>' + esc(t.naam) + '</b><span class="tag">' + esc(t.soort.toUpperCase()) + '</span>' +
           (t.minuten ? '<span class="tag">' + t.minuten + ' min</span>' : '') + (t.pogingen > 1 ? '<span class="tag">' + t.pogingen + ' pogingen</span>' : '') +
           (t.status === 'open' ? '<button class="knop" data-sluit="' + esc(t.id) + '">Sluit de toets</button>' : '<span class="tag">gesloten</span>') +
-          '<span class="stil">' + t.doelen.map(function (d) { return esc(d.naam); }).join(' · ') + '</span></div>' + rijen + '</div>';
+          '<span class="stil">' + t.doelen.map(function (d) { return esc(d.naam) + ' (' + d.vragen + ')'; }).join(' · ') + '</span></div>' + rijen + '</div>';
       }).join('') || '<p class="stil">Nog geen toetsen. Vink hierboven leerdoelen aan en zet er een klaar.</p>';
       Array.prototype.forEach.call(document.querySelectorAll('[data-sluit]'), function (b) {
         b.addEventListener('click', function () {

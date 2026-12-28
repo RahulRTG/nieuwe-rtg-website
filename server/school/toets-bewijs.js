@@ -1,5 +1,7 @@
 /* School (deelmodule): een becijferde toets als bewijs in het leerpaspoort.
    Hoort bij ./toets.js, die dit aanroept als de leraar het cijfer vaststelt. */
+const { aantalVan } = require('../kern/toetsvoorwaarden');
+
 module.exports = ({ onderwijs, rtfHandle }, SOORTEN) => {
   /* PROOF OF LEARNING, de brug tussen school en leerpaspoort.
 
@@ -22,11 +24,11 @@ module.exports = ({ onderwijs, rtfHandle }, SOORTEN) => {
     const handle = rtfHandle(l.gezinCode, l.profielId);
     let n = 0;
     for (const doel of t.doelen) {
-      const goed = (w.perDoel || {})[doel] || 0;
-      // per leerdoel staan er t.perDoel vragen; de helft goed is te weinig bewijs
-      if (goed < Math.ceil(t.perDoel * 0.6)) continue;
+      const goed = (w.perDoel || {})[doel] || 0, uitHoeveel = aantalVan(t, doel);
+      // de helft goed is te weinig bewijs
+      if (goed < Math.ceil(uitHoeveel * 0.6)) continue;
       const uit = kern.doelBehaald(handle, { doel, fase: k.fase || null,
-        bewijs: { soort: 'toets', detail: SOORTEN[t.soort] + ' "' + t.naam + '": ' + goed + ' van ' + t.perDoel + ' goed', door, grondslag: t.grondslag } },
+        bewijs: { soort: 'toets', detail: SOORTEN[t.soort] + ' "' + t.naam + '": ' + goed + ' van ' + uitHoeveel + ' goed', door, grondslag: t.grondslag } },
         { vanSchool: true });
       if (uit && uit.ok) n++;
     }

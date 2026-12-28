@@ -19,7 +19,7 @@ const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
 const { opgave } = require('../kern/leerstof-gen');
 const { keur } = require('../kern/toetsbouw');
 const { spiegel } = require('../kern/toetsspiegel');
-const { isKlaar } = require('../kern/toetsvoorwaarden');
+const { isKlaar, leesAantallen } = require('../kern/toetsvoorwaarden');
 
 const { bruikbaar } = require('./vraag-regels');
 
@@ -51,7 +51,7 @@ module.exports = (sctx) => {
         proeven[d.id].push({ v: o.v, opties: o.opties || null });
       }
     }
-    res.json(keur(doelen, perDoel, proeven, { fase: k.fase || null, groep: k.groep || null, bank: req.body.bron === 'bank' }));
+    res.json(keur(doelen, perDoel, proeven, { fase: k.fase || null, groep: k.groep || null, bank: req.body.bron === 'bank', ...leesAantallen(req.body.aantallen, ids) }));
   });
 
   /* ---------- achteraf: hoe deed de toets het ---------- */

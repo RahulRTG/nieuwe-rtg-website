@@ -67,6 +67,10 @@ test('1. SO in een tik: leerdoelen aanvinken, kind maakt met verse sommen, leraa
   assert.ok(bieb.groepen[0].doelen.length >= 2);
   assert.ok(Array.isArray(bieb.fasen) && bieb.fasen.length >= 4, 'de vervolgdoelen staan in eigen fasen');
   assert.ok(bieb.fasen.every(f => f.fase && f.naam && f.trapNaam), 'elke fase draagt naam en schoolsoort');
+  // wat het scherm voorstelt, is wat de server zonder aantal zelf zou kiezen
+  const { DOELEN } = require('../server/kern/leerstof');
+  for (const d of bieb.groepen.flatMap(g => g.doelen)) assert.equal(d.vragen, Math.max(3, (DOELEN[d.id].vormen || []).length), d.id);
+  assert.ok(bieb.groepen.some(g => g.doelen.some(d => d.vragen > 3)), 'er zijn leerdoelen met meer dan drie vormen');
   // twee vinkjes = een SO van 6 vragen
   const so = await json(await lr(klas, '/api/foundation/school/toets/maak', { soort: 'so', naam: 'SO Rekenen week 4',
     doelen: ['rekenen.g3.optellen-tot-20', 'rekenen.g3.aftrekken-tot-20'], perDoel: 3 }));

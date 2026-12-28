@@ -4,6 +4,7 @@
 'use strict';
 const { DOELEN } = require('../kern/leerstof');
 const { opgave } = require('../kern/leerstof-gen');
+const { aantalVan } = require('../kern/toetsvoorwaarden');
 const { voorraadVoor, loot } = require('./vraag-regels');
 
 const TE_WEINIG = 'Deze toets kan nu niet: van te veel vragen is het gebruiksrecht verlopen. De leraar kan een nieuwe toets klaarzetten.';
@@ -17,10 +18,10 @@ module.exports = (sctx) => {
   const maakWerk = (k, t) => {
     const vragen = [];
     if (t.voorraad) for (const doel of t.doelen) {
-      const rij = loot(t.voorraad, k.vragenbank, doel, t.perDoel, vandaag());
+      const rij = loot(t.voorraad, k.vragenbank, doel, aantalVan(t, doel), vandaag());
       if (!rij) return null;
       vragen.push(...rij);
-    } else for (const doel of t.doelen) for (let i = 0; i < t.perDoel; i++) {
+    } else for (const doel of t.doelen) for (let i = 0; i < aantalVan(t, doel); i++) {
       const o = opgave(DOELEN[doel].gen, i);
       vragen.push({ doel, v: o.v, a: o.a, opties: o.opties || null });
     }
@@ -29,9 +30,9 @@ module.exports = (sctx) => {
 
   /* Wat een toets uit de bank bij zich draagt: { voorraad }, { error }, of niets
      als de motor de opgaven maakt. */
-  function voorraadUit(k, bron, doelen, perDoel) {
+  function voorraadUit(k, bron, t) {
     if (bron !== 'bank') return {};
-    const r = voorraadVoor(k.vragenbank, doelen, perDoel, vandaag());
+    const r = voorraadVoor(k.vragenbank, t.doelen, d => aantalVan(t, d), vandaag());
     if (!r.tekort) return { voorraad: r.voorraad };
     return { error: 'Er zijn te weinig eigen vragen: ' + r.tekort.map(x => DOELEN[x.doel].naam + ' (' + x.zijn + ' van ' + x.nodig + ')').join(', ') + '.' };
   }

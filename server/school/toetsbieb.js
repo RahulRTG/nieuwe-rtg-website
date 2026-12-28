@@ -19,7 +19,8 @@ module.exports = (sctx) => {
     const k = klasVan(req, res); if (!k) return;
     const perGroep = {}, perFase = {};
     for (const d of Object.values(DOELEN)) {
-      const rij = { id: d.id, vak: d.vak, naam: d.naam, ref: d.ref || null, oefenbaar: oefenbaar(d) };
+      const rij = { id: d.id, vak: d.vak, naam: d.naam, ref: d.ref || null, oefenbaar: oefenbaar(d),
+        vragen: Math.max(3, (d.vormen || []).length) }; // zoveel stelt ./toets.js voor: elke vorm minstens een keer
       if (d.groep != null) (perGroep[d.groep] = perGroep[d.groep] || []).push(rij);
       else if (d.fase) (perFase[d.fase] = perFase[d.fase] || []).push(rij);
     }

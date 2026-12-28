@@ -27,7 +27,7 @@ module.exports = (sctx, hulp) => {
     res.json({ ok: true, toetsen: toetsenVan(k).filter(t => t.soort !== 'mo').map(t => {
       const w = t.werk[l.sleutel], klaar = vw.isKlaar(w, nu()), v = vw.voorLeerling(t, l.sleutel);
       return { id: t.id, soort: t.soort, naam: t.naam, vak: t.vak, status: t.status,
-        vragen: t.doelen.length * t.perDoel, bezig: !!w && !klaar, klaar,
+        vragen: vw.totaalVan(t), bezig: !!w && !klaar, klaar,
         minuten: v.minuten, eindigt: w && !klaar ? w.eindigt || null : null,
         opnieuw: klaar && t.status === 'open' && vw.magOpnieuw(t, l.sleutel),
         uitslag: klaar ? { goed: w.goed, totaal: w.vragen.length } : null };

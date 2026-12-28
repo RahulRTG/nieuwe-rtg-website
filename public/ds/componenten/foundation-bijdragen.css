@@ -1,0 +1,28 @@
+/* Giftvoornemens en buurtvragen delen leesritme, niet hun domeinbevoegdheden. */
+@layer rtg.component {
+ .ds-foundation-bijdragen .onthaal { padding-block:var(--ds-ruimte-6); }
+ .ds-foundation-bijdragen .onthaal p { max-inline-size:58ch; line-height:1.7; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-bijdragen .ey { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); letter-spacing:.08em; }
+ .ds-foundation-bijdragen :is(.gkaart,.kfkaart) { padding-block:var(--ds-ruimte-6); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-bijdragen :is(.gsec,.kfsec) { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); margin-block-end:var(--ds-ruimte-4); }
+ .ds-foundation-bijdragen :is(.uitleg,.gevolg,.vraag,.studie,.idee) { line-height:1.65; }
+ .ds-foundation-bijdragen :is(.bij,.kosten,.meta,.stap,.stadknop span) { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-foundation-bijdragen :is(.bij,.stadknop span,.stadknop b) { display:block; }
+ .ds-foundation-bijdragen :is(.vraag,.gevolg,.studie,.idee) { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-foundation-bijdragen :is(.vraag,.idee,.bedragen) { display:flex; gap:var(--ds-ruimte-3); }
+ .ds-foundation-bijdragen .bedragen { flex-wrap:wrap; margin-block:var(--ds-ruimte-4); }
+ .ds-foundation-bijdragen main .vraag input[type="checkbox"] { padding:0; flex:0 0 1.5rem; min-block-size:1.5rem; min-inline-size:1.5rem; }
+ .ds-foundation-bijdragen .vraag label { flex:1; }
+ .ds-foundation-bijdragen .idee .vraag { flex:1; min-inline-size:0; display:block; border:0; padding:0; }
+ .ds-foundation-bijdragen .ruimte { margin-block-start:var(--ds-ruimte-4); }
+ .ds-foundation-bijdragen .bedrag { font-family:var(--ds-letter-display); font-size:var(--ds-maat-kop); font-variant-numeric:tabular-nums; }
+ .ds-foundation-bijdragen .melder { padding:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-rood); margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-bijdragen .melder.goed { border-inline-start-color:var(--ds-detail-groen); }
+ .ds-foundation-bijdragen .steden { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr)); gap:var(--ds-ruimte-3); }
+ .ds-foundation-bijdragen .stadknop { text-align:start; }
+ .ds-foundation-bijdragen .balk { display:flex; gap:2px; margin-block:var(--ds-ruimte-3); }
+ .ds-foundation-bijdragen .balk i { block-size:3px; flex:1; background:var(--ds-lijnkleur); }
+ .ds-foundation-bijdragen .balk i.aan { background:var(--ds-detail-groen); }
+ .ds-foundation-bijdragen :is(.gknop,.kfknop).vol { border-block-end-color:var(--ds-detail-rood); }
+ .ds-foundation-bijdragen main .verborgen { display:none; }
+}

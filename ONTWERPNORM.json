@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 131,
-    "important": 7432
+    "schermenMetStijlblok": 129,
+    "important": 7424
   },
   "uitzonderingen": [],
   "bladen": {
@@ -960,12 +960,6 @@
       "important": 2,
       "hex": 7
     },
-    "public/apps/foundation/geven.html": {
-      "blokken": 1,
-      "bytes": 3954,
-      "important": 4,
-      "hex": 15
-    },
     "public/apps/foundation/index.html": {
       "blokken": 2,
       "bytes": 13137,
@@ -977,12 +971,6 @@
       "bytes": 4265,
       "important": 0,
       "hex": 4
-    },
-    "public/apps/foundation/klimaatfonds.html": {
-      "blokken": 1,
-      "bytes": 4844,
-      "important": 4,
-      "hex": 14
     },
     "public/apps/foundation/liedjes.html": {
       "blokken": 2,

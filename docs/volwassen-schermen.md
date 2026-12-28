@@ -1670,3 +1670,39 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
 vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
 Logs: `.review/gezinboek-build.log`, `.review/gezinboek-check.log` en
 `.review/gezinboek-ratel.log`. Geen productiepublicatie.
+
+### Geven en Klimaatfonds — 28 december 2026
+
+`geven.html` en `klimaatfonds.html` gebruiken één DS-root, de centrale shell en
+contextuele Edge. De lokale stijlblokken, losse DS-deelbladen, legacybladen en
+levendekleur zijn verwijderd. De gedeelde component `foundation-bijdragen`
+verzorgt leesritme, dunne regels, bedragkeuzes, stadselectie en onderzoeksfasen
+met semantische tokens. Sectiekoppen hebben een toegankelijk kopniveau;
+meldingen worden aangekondigd zonder de focus te verplaatsen.
+
+Edge biedt Gift voorbereiden en Idee voorbereiden uitsluitend in de bestaande
+open invoeromgeving. Deze acties richten de focus op het bedrag of de vraag;
+zij betalen niets, dienen niets in en brengen geen stem uit. De bestaande
+accountdeur, gesloten giftstand, servergeleverde gevolgen, menselijke
+bevestiging, aliaskeuze en bescherming tegen dubbele stemmen blijven intact.
+De bestaande controllers worden hiermee niet als EAP-gekwalificeerd verklaard.
+
+59 afzonderlijke controles geslaagd, geen overgeslagen: twee nieuwe DS-browser-
+proeven, twee bestaande browserketens en 55 gift- en gift/ruil-domeincontroles.
+De echte tijdelijke server bewijst de gesloten giftstand, voorbereiding zonder
+betaling, weigering van een te korte buurtvraag, indiening in het Living Lab,
+het duurzaamheidsfilter, verplichte alias en weigering van een tweede stem.
+Drie breedtes, drie thema's, RTL, 200% tekst, één Edge en uitsluitend DS-bladen
+zijn gecontroleerd. De nieuwe Edge-proeven voeren geen zakelijke mutatie uit.
+De browserketen voor geven bevestigt geen echte betaling; fiscale inhoud en
+productiegeldstromen zijn in deze ontwerpstap niet opnieuw gekwalificeerd.
+
+Mobiele en desktopbeelden bekeken; checkboxvorm verfijnd en de browserproeven
+herhaald. Logs: `.review/bijdragen-eindbrowser.log` en
+`.review/bijdragen-domein.log`; beelden: `.review/bijdragen-beelden/`.
+Migratiestand: **185/332 HTML-schermen**, 147 resterend. Geen productiepublicatie.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
+vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
+Logs: `.review/bijdragen-build.log`, `.review/bijdragen-check.log` en
+`.review/bijdragen-ratel-vast.log`. Geen productiepublicatie.

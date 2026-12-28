@@ -15,7 +15,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, stopNet } = require('./helper');
 const { leesRubric, leesScores, voorstel, concept } = require('../server/kern/rubric');
 const vw = require('../server/kern/toetsvoorwaarden');
 const { verdeel, kanInleveren } = require('../server/kern/opdracht');
@@ -333,7 +333,7 @@ test('tijd en pogingen: de server houdt de klok, en een nieuwe poging heeft vers
   assert.ok((await start(0, tijd)).body.eindigt); await start(1, tijd);
   assert.equal((await mijn(0, tijd)).bezig, true);
 
-  stop(srv.child); await new Promise(r => setTimeout(r, 1500));
+  await stopNet(srv.child); // een nette stop schrijft eerst alles weg
   srv = await startServer({ env: Object.assign({ RTG_KLOK: '+17m' }, ENV) }); base = srv.base;
   const om = await mijn(0, tijd);
   assert.equal(om.klaar, true, 'tijd om is ingeleverd, ook zonder dat het kind terugkomt');

@@ -10,7 +10,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'); const os = require('os'); const path = require('path');
-const { startServer, stop } = require('./helper');
+const { startServer, stop, stopHard } = require('./helper');
 const { UITGAVEN, KOPPELING, juridischVan, uitgaveVoor, eisGrondslag, verschil } = require('../server/kern/leerstof-officieel');
 const { officieel, uitgaveRaakt } = require('../server/kern/leerplan-officieel');
 const { keur } = require('../server/kern/leerplan');
@@ -164,7 +164,7 @@ test('van officiele eis tot leerbewijs, en daarna overstap en uitval', async () 
 
     // stroomstoring: na de herstart staat alles er precies zo
     const voor = [await stand(), JSON.stringify(await bewijs())];
-    await new Promise(k => setTimeout(k, 1500)); stop(srv.child); await new Promise(k => setTimeout(k, 500));
+    await stopHard(srv.child);
     srv = await startServer({ env });
     assert.deepEqual([await stand(), JSON.stringify(await bewijs())], voor);
   } finally { stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }

@@ -21,7 +21,7 @@ function conflict(pad) {
 }
 
 function voegVeilig(base, ons, hun, pad, wissing) {
-  if (json(ons) === json(hun)) return wissing && wissing.telde(base, ons) ? conflict(pad) : ons;
+  if (json(ons) === json(hun)) return wissing && wissing.telde(base, ons, pad) ? conflict(pad) : ons;
   if (json(ons) === json(base)) return hun;
   if (json(hun) === json(base)) return ons;
 

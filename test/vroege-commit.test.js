@@ -245,6 +245,35 @@ test('raken twee verzoeken elk een andere rekening, of staat er al nul, dan gaan
   assert.deepEqual(o.bewaard('paySaldi'), { 'lid:a': 60, 'lid:b': 10, 'lid:c': 0 });
 });
 
+/* Hetzelfde voor wat opraakt of waarde heeft, waar het ook staat. Twee klanten die tegelijk elk een stuk kopen,
+   halen er samen twee van de plank; zaken staan in een lijst zonder `id`, dus gelijk was hier echt weg. */
+const VOORRAAD = { suppliers: [{ code: 'HOEVE', boerderij: { producten: [{ id: 'p1', voorraad: 10 }] } }], beds: { B1: { bezet: 0 } },
+  punten: { 'user-1': { saldo: 200, tegoedCenten: 0 } }, meter: { gezien: 4 }, stand: { 'z-1': { open: 1 } } };
+for (const [wat, collectie, doe] of [
+  ['een stuk van de plank', 'suppliers', l => { l[0].boerderij.producten[0].voorraad -= 1; }],
+  ['een bed bezet', 'beds', b => { b.B1.bezet++; }],
+  ['punten verzilverd', 'punten', p => { p['user-1'].saldo -= 100; p['user-1'].tegoedCenten += 1000; }]
+]) test('doen twee verzoeken tegelijk hetzelfde met wat opraakt, dan telt het niet stil een keer: ' + wat, async () => {
+  const o = opslag(VOORRAAD);
+  await assert.rejects(o.verzoek(() => { doe(db.data[collectie]); context.noteerSave(); o.ander(collectie, doe); }),
+    e => e.code === 'PG_REQUEST_CONFLICT');
+  const een = kopie(VOORRAAD[collectie]); doe(een);
+  assert.deepEqual(o.bewaard(collectie), een, 'die van de ander staat, en de onze doet het opnieuw');
+});
+
+test('een kijkteller, dezelfde stand gezet of dezelfde beginstand is geen botsing', async () => {
+  const o = opslag(VOORRAAD);
+  for (const [collectie, doe] of [
+    ['meter', m => { m.gezien++; }],
+    ['stand', s => { s['z-1'].open = 0; }],
+    ['stand', s => { s['z-2'] = { voorraad: 5, saldo: 0 }; }]
+  ]) {
+    await o.verzoek(() => { doe(db.data[collectie]); context.noteerSave(); o.ander(collectie, doe); });
+  }
+  assert.deepEqual([o.bewaard('meter'), o.bewaard('stand')],
+    [{ gezien: 5 }, { 'z-1': { open: 0 }, 'z-2': { voorraad: 5, saldo: 0 } }]);
+});
+
 test('haalde het verzoek de collectie zelf weg, dan begint de stap met een lege', async () => {
   const o = opslag({ kamers: { a: 1 } });
   await o.verzoek(async () => {
@@ -378,3 +407,55 @@ for (const [naam, s] of Object.entries(STAPPEN)) {
     assert.equal(o.storingen.length, 2, 'dezelfde fout uit de database');
   });
 }
+
+/* DE RIJ IN HET TRANSACTIEGROOTBOEK (tx_ledger) staat in een andere tabel dan de lijst en het saldo, en
+   gaat dus niet mee terug als de boeking niet doorgaat. Zij hoort er pas te komen als de boeking vaststaat.
+   Stond zij er eerder, dan bleef er na een mislukte commit een regel zonder saldo achter. */
+const grootboekRijen = [];
+const metGrootboek = async () => {
+  const tx = require('../server/db/tx');
+  if (!tx.txLedgerActief()) {
+    await tx.initLedger({ query: async (sql, args) => {
+      if (/^INSERT INTO tx_ledger/.test(sql)) grootboekRijen.push(args[1]);
+      return { rows: [] };
+    } });
+  }
+  grootboekRijen.length = 0;
+  return tx;
+};
+const rust = () => new Promise(r => setImmediate(r));
+const viaGrootboek = (tx, id, nee) => () => {
+  const rij = { id, van: 'extern:kaart', naar: 'lid:a', centen: 25, soort: 'zaak', ref: id, at: 1 };
+  db.data.paySaldi['lid:a'] += 25; db.data.paySaldi['extern:kaart'] = (db.data.paySaldi['extern:kaart'] || 0) - 25;
+  tx.payBoekingenVoegToe(rij);
+  return nee || { ok: true, boeking: rij };
+};
+const opladen = (o, id, werk) => o.boek({ sleutel: maakSleutel('pay-oplaad', [id]), afdruk: 'a'.repeat(64),
+  identiteit: { domein: 'pay', van: 'extern:kaart', naar: 'lid:a', centen: 25, soort: 'zaak', ref: id },
+  collecties: ['paySaldi', 'payBoekingen'] }, werk);
+
+test('de grootboekrij van een boeking komt pas als die vaststaat, en een keer', async () => {
+  const tx = await metGrootboek(), o = opslag(GELD);
+  await o.verzoek(async () => {
+    o.stand.voorCommit = async () => { await rust(); assert.deepEqual(grootboekRijen, [], 'nog niet vastgelegd, dus nog geen rij'); };
+    assert.equal((await opladen(o, 'G1', viaGrootboek(tx, 'G1'))).ok, true);
+    await rust();
+    assert.deepEqual(grootboekRijen, ['G1'], 'zodra de boeking vaststaat, ook als het verzoek nog loopt');
+    assert.equal((await opladen(o, 'G1', viaGrootboek(tx, 'G1'))).herhaald, true);
+  });
+  await rust();
+  assert.deepEqual(grootboekRijen, ['G1']);
+});
+
+test('ging een boeking niet door, dan is er ook geen grootboekrij, en lukt dezelfde daarna gewoon', async () => {
+  const tx = await metGrootboek(), o = opslag(GELD);
+  o.stand.faal = sql => sql === 'COMMIT';
+  await o.verzoek(() => assert.rejects(opladen(o, 'G2', viaGrootboek(tx, 'G2')), /COMMIT lukt niet/), { geweigerd: true });
+  o.stand.faal = () => false;
+  assert.equal((await o.verzoek(() => opladen(o, 'G3', viaGrootboek(tx, 'G3', { ok: false, status: 402 })))).status, 402);
+  await rust();
+  assert.deepEqual(grootboekRijen, [], 'niet na een mislukte commit, en niet na een weigering');
+  assert.equal((await o.verzoek(() => opladen(o, 'G2', viaGrootboek(tx, 'G2')))).ok, true);
+  await rust();
+  assert.deepEqual([grootboekRijen, o.bewaard('paySaldi')['lid:a'], o.bewaard('payBoekingen').map(r => r.id)], [['G2'], 125, ['G2']]);
+});

@@ -13,7 +13,8 @@
    en de twee verschillende velden raakten.
 
    EEN GETAL DAT BEIDE KANTEN EVENVEEL VERANDERDEN, BOTST OOK. Twee stukken terug in de verkoop is
-   twee erbij, en gelijk aan elkaar zien ze eruit als een.
+   twee erbij, en gelijk aan elkaar zien ze eruit als een. Onderaan staat waar dat voor een gewoon
+   verzoek ook geldt.
 
    EEN LOGBOEK DAT AAN ELKAAR HANGT (lib/keten.js: elke regel draagt het zegel van de vorige) is
    geen lijst om rijen in te passen. Wat de wissing erin schreef, wordt opnieuw geschreven boven
@@ -120,6 +121,15 @@ const saldoAnders = (a, b) => (typeof b === 'number' ? b !== (a || 0)
   : !!b && typeof b === 'object' && Object.keys(b).some((k) => saldoAnders((a || {})[k], b[k])));
 const SALDO = { lijst: () => null, telde: saldoAnders };
 const SALDI = new Set(['paySaldi', 'bankSaldi', 'directOntvangsten']);
-const telling = (w) => (SALDI.has(w.sleutel) ? SALDO : w.dubbel ? TELT : undefined);
+
+/* WAT OPRAAKT OF WAARDE HEEFT, OOK, in welke collectie het ook staat: twee klanten die tegelijk elk een stuk kopen,
+   halen er samen twee van de plank. Op naam, want bij een ander getal (een teller van kijkers, een stand die twee
+   mensen op hetzelfde zetten) is hetzelfde antwoord geen verlies, en een "laad opnieuw" wel. Bij een nieuw record is
+   het een beginstand en geen wijziging. */
+const OP_NAAM = /(?:^|\.)(?:voorraad|saldo|tegoed(?:Centen)?|restCenten|punten|pot|besteed|uitgekeerd|opgehaald(?:Centen)?|bezet|beschikbaar)$/;
+const opraakAnders = (a, b, pad) => (typeof b === 'number' ? typeof a === 'number' && a !== b && OP_NAAM.test(pad)
+  : !!a && !!b && typeof a === 'object' && typeof b === 'object' && Object.keys(b).some((k) => opraakAnders(a[k], b[k], pad + '.' + k)));
+const OPRAAK = { lijst: () => null, telde: opraakAnders };
+const telling = (w) => (SALDI.has(w.sleutel) ? SALDO : w.dubbel ? TELT : OPRAAK);
 
 module.exports = { voegWissingSamen, telling };

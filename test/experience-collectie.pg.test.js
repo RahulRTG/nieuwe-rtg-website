@@ -25,7 +25,8 @@ test('twee echte processen bevestigen dezelfde attention eenmaal; nieuw proces h
     contextId: boot.currentContext.id,
     parameters: { world: 'work', attentionId: boot.projection.attention[0].id } }, null, () => null);
   assert.equal(p.ok, true);
-  await h.bewerkCollectie({ experiencePlatform: 'kaart' }, () => null, { duurzaam: true });
+  // buiten een verzoek legt niemand de preview vast, en een stap die niets doet ook niet: hier uitdrukkelijk
+  await h.bewerkCollectie({ experiencePlatform: 'kaart' }, () => null, { duurzaam: true, nuVast: true });
   const opdracht = { key, body: { previewId: p.preview.id, confirmed: true, idempotencyKey: 'pg-zelfde-001' } };
   async function worker() {
     const c = fork(path.join(__dirname, 'lib/experience-pg-worker.js'), [], {

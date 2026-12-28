@@ -11,6 +11,8 @@
    Vervanging haakt op wat er al is: de waarnemer op de klas
    (school/verbonden.js). Er komt hier dus geen tweede plek waar staat wie er
    voor de klas staat. */
+const { totWanneer } = require('./waarneming');
+
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, K, eigenVeld, poort, log, personeelVan, dossierVan: dos, dossierKijk: kijk } = sctx;
 
@@ -56,9 +58,8 @@ module.exports = (sctx) => {
   });
 
   /* ---------- vervanging ----------
-     Wie is er vandaag vrij? De lijst komt uit de eigen gegevens: personeel dat
-     niet ziek of met verlof is. Toewijzen zet de bestaande waarnemer op de
-     klas, dus het lerarenteam en de online les weten het meteen. */
+     Wie is er vandaag vrij? Personeel dat niet ziek of met verlof is. Toewijzen
+     zet de waarnemer op de klas, met een einddatum (./waarneming.js). */
   router.post('/school/hr/vervanging', (req, res) => {
     const g = poort(req, res, 'hr'); if (!g) return;
     const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
@@ -71,7 +72,7 @@ module.exports = (sctx) => {
     const p = eigenVeld(g.sch.personeel || {}, req.body.personeelId);
     if (!p || p.status !== 'actief') return res.status(404).json({ error: 'Dit personeelslid is niet gevonden of nog niet toegelaten.' });
     if (bezet(p)) return res.status(409).json({ error: p.naam + ' staat zelf als ziek of met verlof genoteerd.' });
-    k.waarnemer = { id: p.id, naam: p.naam, at: nu(), via: 'hr' };
+    k.waarnemer = { id: p.id, naam: p.naam, at: nu(), tot: totWanneer(req.body.dagen, Date.parse(nu())), via: 'hr' };
     log(g.sch, g.p, 'vervanging', k.code, p.naam);
     save();
     res.json({ ok: true, klas: k.naam, waarnemer: k.waarnemer });

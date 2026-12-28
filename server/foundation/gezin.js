@@ -85,11 +85,11 @@ router.post('/gezin/profiel/wijzig', async (req, res) => {
   if (req.body.avatar != null) p.avatar = schoonAvatar(req.body.avatar);
   if (req.body.kleur != null) p.kleur = schoonKleur(req.body.kleur);
   if (req.body.geboortedatum != null) {
-    if (req.body.geboortedatum === '') { delete p.geboren; }
+    if (req.body.geboortedatum === '') { actualiseerGroep(p); delete p.geboren; }
     else {
       const geboorte = geboorteInfo(req.body.geboortedatum);
       if (!geboorte) return res.status(400).json({ error: 'Vul een geldige geboortedatum in.' });
-      p.geboren = geboorte.datum; p.groep = groepVanLeeftijd(geboorte.leeftijd);
+      p.geboren = geboorte.datum;
     }
   }
   if (req.body.groep != null && !p.geboren) { const gg = schoonGroep(req.body.groep); if (gg) p.groep = gg; else delete p.groep; }

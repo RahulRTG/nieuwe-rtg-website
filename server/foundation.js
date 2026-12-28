@@ -21,7 +21,7 @@ require('./foundation/onderwijs')(ctx);
    staan als deelmodule in foundation/gezinshulp.js; hier komen ze terug in
    scope voor de wiring hieronder. */
 const hulp = require('./foundation/gezinshulp')(ctx);
-const { G, GROEPEN, GROEP_INFO, actualiseerGroep, magSolliciteren, groepLeeftijd, isBeschermd, isGast, checkPin,
+const { G, GROEPEN, GROEP_INFO, geboorteInfo, groepVan, magSolliciteren, groepLeeftijd, isBeschermd, isGast, checkPin,
   ensureCodenaam, rtfHandle, socialProfielen, profielInfoVanHandle, gezinVan, profielVan, beheerderVan,
   gezinstoken, gezinscode, gezinsstroom, plicht } = hulp;
 
@@ -52,7 +52,7 @@ const { setKostenHook } = require('./foundation/kosten')({ router, gezinVan, beh
    context (voor de les-AI), de zorg-module locatiePubliek/oppasinfoPubliek
    (voor het gastoverzicht). */
 Object.assign(ctx, { G, gezinVan, profielVan, familieVan, sessieVan,
-  isGast, isBeschermd, ensureCodenaam, rtfHandle, checkPin, gezinstoken, gezinscode, gezinsstroom });
+  isGast, isBeschermd, groepVan, ensureCodenaam, rtfHandle, checkPin, gezinstoken, gezinscode, gezinsstroom });
 require('./foundation/vooruit')(ctx);
 const { leeftijdInstr } = require('./foundation/buddy')(ctx);
 require('./foundation/zorg')(ctx);
@@ -115,7 +115,7 @@ const foundationMail = require('./foundation/leden-mail')({ router, G, save, ses
 /* De leeftijdsgroepen en wat eruit volgt, wonen in ./foundation/leeftijdsgroepen.js
    -- zie de kop daar. Hier doorgegeven zodat niets buiten dit bestand iets
    van de opsplitsing merkt. */
-const { groepen, leerlingPassen } = require('./foundation/leeftijdsgroepen')({ GROEPEN, GROEP_INFO, F, actualiseerGroep });
+const { groepen, leerlingPassen } = require('./foundation/leeftijdsgroepen')({ GROEPEN, GROEP_INFO, F, geboorteInfo, groepVan });
 
 // magSolliciteren/groepLeeftijd horen ook naar buiten: de sollicitatieroute moet
 // de leeftijdsgrens uit het PROFIEL kunnen halen in plaats van uit het verzoek.

@@ -10,7 +10,7 @@ module.exports = (kern) => {
   function profiel(req, res) {
     const sess = rtf.verifieerProfiel(req.body.code, req.body.token);
     if (!sess) { res.status(403).json({ error: 'Log opnieuw in bij je gezin.' }); return null; }
-    const groep = (sess.p && sess.p.groep) || (sess.kind ? 'kind' : 'volw');
+    const groep = sess.groep || (sess.kind ? 'kind' : 'volw');
     return { handle: sess.handle, groep, gast: sess.gast };
   }
   const stuur = (res, r) => r.error ? res.status(r.status || 400).json({ error: r.error }) : res.json(r);

@@ -94,7 +94,7 @@ window.RTGSchoolHR = (function () {
         Array.prototype.forEach.call(document.querySelectorAll('[data-verv]'), function (b) {
           b.addEventListener('click', function () {
             A('/school/hr/vervanging', sleutels({ klasCode: q('hrKlas').value, personeelId: b.dataset.verv }))
-              .then(function (r2) { meld(r2.body.error || (r2.body.waarnemer.naam + ' staat op ' + r2.body.klas + '.')); });
+              .then(function (r2) { meld(r2.body.error || (r2.body.waarnemer.naam + ' staat op ' + r2.body.klas + ' tot ' + r2.body.waarnemer.tot.slice(0, 10) + '.')); });
           });
         });
       });

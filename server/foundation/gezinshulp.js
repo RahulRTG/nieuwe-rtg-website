@@ -17,7 +17,7 @@ function nieuweGezinscode() {
   return c;
 }
 const ROLLEN = ['beheerder', 'ouder', 'kind', 'gezinslid', 'gast'];
-  const { GROEPEN, GROEP_INFO, geboorteInfo, groepVanLeeftijd, actualiseerGroep, magSolliciteren, groepLeeftijd, isBeschermd, schoonGroep } = require("./gezinsleeftijd")({  });
+  const { GROEPEN, GROEP_INFO, geboorteInfo, groepVanLeeftijd, groepVan, actualiseerGroep, magSolliciteren, groepLeeftijd, isBeschermd, schoonGroep } = require("./gezinsleeftijd")({  });
 
 // een gast (oppas, opa/oma of familielid) helpt mee, maar mag niet bij de
 // privezaken van het gezin (geld, mentale steun, dromen, cv, reisaanvraag).
@@ -68,8 +68,8 @@ function profielInfoVanHandle(handle) {
   return { handle, codenaam: ensureCodenaam(p), naam: p.naam, avatar: p.avatar, kleur: p.kleur, rol: p.rol, kind: p.rol === 'kind', beschermd: isBeschermd(p), gezinCode: g.code };
 }
 function pubProfiel(p, metGeboortedatum) {
-  const geboorte = actualiseerGroep(p);
-  const groep = p.groep && GROEP_INFO[p.groep] ? p.groep : null;
+  const geboorte = geboorteInfo(p.geboren);
+  const groep = groepVan(p);
   if (!isGast(p)) ensureCodenaam(p);
   return {
     id: p.id, naam: p.naam, rol: p.rol, avatar: p.avatar, kleur: p.kleur,
@@ -102,7 +102,6 @@ function profielVan(g, token, gezinnen) {
   if (gezinnen !== undefined) gezinstoken.ruimOud(gezinnen);
   else if (!oudGeruimd && Object.keys(G()).length) { oudGeruimd = true; if (gezinstoken.ruimOud(G())) save(); }
   const p = gezinstoken.vind(g, token);
-  if (p) actualiseerGroep(p);
   return p && plicht.magDoor(g, p) ? p : undefined;
 }
 function beheerderVan(g, req, res) {
@@ -113,7 +112,7 @@ function beheerderVan(g, req, res) {
 }
 function berichtVoorMij(b, pid) { return b.naar === 'allen' || b.naar === pid || b.van === pid; }
 
-  return { G, nieuweGezinscode, ROLLEN, GROEPEN, GROEP_INFO, geboorteInfo, groepVanLeeftijd, actualiseerGroep,
+  return { G, nieuweGezinscode, ROLLEN, GROEPEN, GROEP_INFO, geboorteInfo, groepVanLeeftijd, groepVan, actualiseerGroep,
     magSolliciteren, groepLeeftijd, isBeschermd, schoonGroep, isGast, KLEUREN, hashPin, checkPin, geldigePin,
     schoonAvatar, schoonKleur, nieuweCodenaam, ensureCodenaam, rtfHandle, socialProfielen, profielInfoVanHandle,
     pubProfiel, pubGezin, gezinVan, profielVan, beheerderVan, berichtVoorMij, gezinstoken, gezinscode, gezinsstroom, plicht };

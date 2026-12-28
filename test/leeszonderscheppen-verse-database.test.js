@@ -576,6 +576,61 @@ test('ondernemersregie: de stand bekijken of herhalen legt hem niet vast', () =>
   assert.equal(r.provisioningStand(), andere);
 });
 
+/* ------------------------------------------------- het gezin */
+test('gezin: op de verjaardag telt de nieuwe leeftijdsgroep meteen, en kijken legt hem niet vast', () => {
+  const vandaag = require('../server/kern/tijdzone').datumIn();
+  const jaarGeleden = n => (Number(vandaag.slice(0, 4)) - n) + vandaag.slice(4).replace('-02-29', '-02-28');
+  // wat er is bewaard loopt een verjaardag achter: gisteren was dit kind nog elf
+  const kind = { id: 'k1', naam: 'Kind', rol: 'gezinslid', geboren: jaarGeleden(12), groep: 'kind', codenaam: 'Blauwe Uil 01' };
+  const jong = { id: 'j1', naam: 'Jong', rol: 'gezinslid', geboren: jaarGeleden(16), groep: 'tiener', codenaam: 'Rode Vos 02' };
+  const oud = { id: 'o1', naam: 'Oud', rol: 'gezinslid', groep: 'tiener', codenaam: 'Witte Das 03' };
+  const gezin = { code: 'HUIS01', naam: 'Proef', profielen: { k1: kind, j1: jong, o1: oud } };
+  const o = vers({ foundation: { gezinnen: { HUIS01: gezin }, klassen: {} } });
+  const { eigenVeld } = require('../server/kern/util');
+  const ctx = { db: o.db, save: o.save, eigenVeld, crypto, router: { post() {}, get() {} }, F: () => o.db.data.foundation,
+    nu: () => new Date().toISOString(), rid: () => 'x1', schoon, LETTERS: 'ABCDEFGH' };
+  const hulp = require('../server/foundation/gezinshulp')(ctx);
+  // de sessiehulp van de routes, met het token al herkend: dat stuk is van gezinstoken.js
+  const { verifieerProfiel } = require('../server/foundation/sollicitaties')({ ...ctx, ...hulp, familieVan() {},
+    profielVan: (g, token) => eigenVeld(g.profielen, token) });
+  const { leerlingPassen } = require('../server/foundation/leeftijdsgroepen')({ ...hulp, F: ctx.F });
+  leestAlleen(o, {
+    'het profiel tonen': () => assert.deepEqual([kind, jong, oud].map(p => hulp.pubProfiel(p)).map(p => [p.groep, p.magSolliciteren]),
+      [['tiener', false], ['jong', true], ['tiener', false]]),
+    'vragen of iemand beschermd is': () => assert.deepEqual([kind, jong, oud].map(hulp.isBeschermd), [true, false, true]),
+    'de gids van codenamen': () => assert.deepEqual(hulp.socialProfielen().map(p => p.beschermd), [true, false, true]),
+    'een sessie openen': () => assert.deepEqual(['k1', 'j1', 'o1'].map(t => verifieerProfiel('HUIS01', t)).map(x => [x.groep, x.beschermd]),
+      [['tiener', true], ['jong', false], ['tiener', true]]),
+    'de leerlingpassen': () => assert.equal(leerlingPassen({ g: gezin, p: kind }).groep, 'tiener')
+  });
+  schrijft(o, 'het profiel bewaren', () => { hulp.actualiseerGroep(kind); o.save(); });
+  assert.equal(kind.groep, 'tiener', 'wie bewaart, legt de groep van vandaag vast');
+  hulp.actualiseerGroep(oud);
+  assert.equal(oud.groep, 'tiener', 'zonder geboortedatum blijft de gekozen groep staan');
+});
+
+test('gezin: een ochtendstap die er al staat verandert niets, ook niet als eerste daad van de dag', () => {
+  const vol = Array.from({ length: 20 }, (_, i) => ({ id: 's' + i, tekst: 'Stap ' + i }));
+  const g = { profielen: { p1: { id: 'p1', naam: 'Kind', rol: 'kind' }, p2: { id: 'p2', naam: 'Ouder', rol: 'ouder' } },
+    ochtend: { p1: { stappen: [{ id: 'a', tekst: 'Aankleden' }], dag: '2026-01-01', done: ['a'], rond: ['2026-01-01'] },
+      p2: { stappen: vol, dag: '2026-01-01', done: ['s1'], rond: [] } } };
+  const o = vers({ gezin: g }), routes = {};
+  require('../server/foundation/gasten/ochtend')({ router: { post: (pad, doe) => { routes[pad] = doe; }, get() {} },
+    nu: () => new Date().toISOString(), save: o.save, rid: () => 'x1', schoon, familieVan: req => ({ g, p: g.profielen[req.body.wie] }) });
+  const roep = (wie, tekst) => {
+    let uit; const res = { status: () => res, json: x => { uit = x; } };
+    routes['/gezin/ochtend/stap']({ body: { wie, tekst } }, res);
+    return uit;
+  };
+  leestAlleen(o, {
+    'dezelfde stap nog eens': () => assert.deepEqual(roep('p1', 'aankleden'), { ok: true }),
+    'een stap te veel': () => assert.match(roep('p2', 'Nog een').error, /Twintig stappen/)
+  });
+  schrijft(o, 'een nieuwe stap', () => assert.deepEqual(roep('p1', 'Tas inpakken'), { ok: true }));
+  assert.deepEqual([g.ochtend.p1.stappen.map(x => x.tekst), g.ochtend.p1.done], [['Aankleden', 'Tas inpakken'], []],
+    'en die begint de dag met een schoon lijstje');
+});
+
 /* ------------------------------------------------- de school */
 test('school: het personeelsoverzicht, de uren en het team van een klas bekijken legt niets vast', () => {
   const mens = (id, naam) => ({ id, naam, rol: 'leraar', status: 'actief' });
@@ -606,4 +661,45 @@ test('school: het personeelsoverzicht, de uren en het team van een klas bekijken
   schrijft(o, 'een tweede leraar', () => assert.equal(roep('klas/leraar-koppel', { personeelId: 'p2' }).leraren.length, 2));
   schrijft(o, 'de eerste eraf', () => roep('klas/leraar-weg', { personeelId: 'p1' }));
   assert.deepEqual([klas.leraren, klas.leraarId, klas.leraar], [[{ id: 'p2', naam: 'Meester' }], 'p2', 'Meester']);
+});
+
+test('school: een vakgroep openen legt geen draadje aan, een invaller krijgt een einddatum en een verlopen pakket verdwijnt', () => {
+  const later = dagen => new Date(Date.now() + dagen * 86400000).toISOString();
+  const pak = (code, tot) => ({ code, naarSchool: 'S2', van: 'Proef', door: 'Balie', at: later(-20), tot, doel: 'inschrijving', velden: { naam: 'Sem' }, weggelaten: [] });
+  const o = vers({ scholen: { S1: { code: 'S1', naam: 'Proef', personeel: { p2: { id: 'p2', naam: 'Meester', rol: 'leraar', status: 'actief' } },
+    leerlingen: { l1: { id: 'l1', naam: 'Iris' } }, overdrachten: { 'OD-OUD': pak('OD-OUD', later(-6)), 'OD-VERS': pak('OD-VERS', later(6)) } },
+  S2: { code: 'S2', naam: 'Ander' } }, klassen: { K1: { code: 'K1', schoolCode: 'S1', naam: 'Groep 4', leraarId: 'p1' } } });
+  const S = () => o.db.data.scholen, routes = {}; let code = 0, wie = 'S1';
+  const sctx = { router: { post: (pad, doe) => { routes[pad] = doe; } }, save: o.save, rid: () => 'x' + (++code), nu: () => new Date().toISOString(),
+    schoon, eigenVeld: require('../server/kern/util').eigenVeld, K: () => o.db.data.klassen, S, leerlingLijst: sch => sch.leerlingen,
+    poort: () => ({ sch: S()[wie], p: { naam: 'Directie' }, directie: true }), log() {}, dossierKijk: () => ({}), dossierVan: () => ({}) };
+  for (const deel of ['omroep', 'hr-verlof', 'overdracht']) require('../server/school/' + deel)(sctx);
+  const roep = (pad, body = {}) => {
+    let uit; const res = { status: () => res, json: x => { uit = x; } };
+    routes['/school/' + pad]({ body }, res);
+    return uit;
+  };
+  const opEenPlank = () => Object.keys(S().S1.overdrachten);
+
+  leestAlleen(o, {
+    'een vakgroep openen': () => assert.deepEqual([roep('vakgroep', { vak: 'algemeen' })].map(r => [r.berichten, r.vakken]), [[[], ['algemeen']]]),
+    'wie er kan invallen': () => assert.equal(roep('hr/vervanging', { klasCode: 'K1' }).beschikbaar.length, 1)
+  });
+  schrijft(o, 'het eerste bericht', () => assert.equal(roep('vakgroep', { vak: 'algemeen', tekst: 'Wie heeft er tijd?' }).berichten.length, 1));
+  assert.deepEqual(roep('vakgroep', { vak: 'rekenen' }).vakken, ['algemeen', 'rekenen'], 'een bestaand draadje blijft in de lijst staan');
+
+  const dagen = body => (Date.parse(roep('hr/vervanging', { klasCode: 'K1', personeelId: 'p2', ...body }).waarnemer.tot) - Date.now()) / 86400000;
+  assert.deepEqual([dagen({}), dagen({ dagen: 3 }), dagen({ dagen: 900 })].map(Math.round), [14, 3, 90],
+    'invallen is tijdelijk: twee weken als HR niets zegt, nooit langer dan negentig dagen');
+
+  // het verlopen pakket gaat weg in een verzoek dat slaagt; een weigering draait op PostgreSQL alles terug
+  schrijft(o, 'de lijst van de verzender', () => assert.deepEqual(roep('overdracht/klaarstaand').pakketten.map(p => p.code), ['OD-VERS']));
+  assert.deepEqual(opEenPlank(), ['OD-VERS']);
+  leestAlleen(o, { 'de lijst zonder verlopen pakket': () => assert.equal(roep('overdracht/klaarstaand').pakketten.length, 1) });
+  S().S1.overdrachten['OD-OUD'] = pak('OD-OUD', later(-1));
+  const nieuw = roep('overdracht/klaarzetten', { leerlingId: 'l1', naarSchool: 'S2', door: 'Balie' }).code;
+  assert.deepEqual(opEenPlank(), ['OD-VERS', nieuw], 'een nieuw pakket klaarzetten ruimt het verlopen op');
+  S().S1.overdrachten['OD-OUD'] = pak('OD-OUD', later(-1)); wie = 'S2';
+  assert.equal(roep('overdracht/ophalen', { code: 'OD-VERS', vanSchool: 'S1' }).velden.naam, 'Sem');
+  assert.deepEqual(opEenPlank(), [nieuw], 'een ander pakket ophalen ook');
 });

@@ -67,10 +67,10 @@ module.exports = (ctx) => {
     if (!magBeheer(s, doelPid)) return res.status(403).json({ error: 'Je kunt alleen je eigen ritme klaarzetten.' });
     const tekst = schoon(req.body.tekst, 60);
     if (!tekst) return res.status(400).json({ error: 'Wat is de stap?' });
-    const p = persoon(s.g, doelPid);
-    if (p.stappen.length >= 20) return res.status(400).json({ error: 'Twintig stappen is genoeg voor een ochtend.' });
-    if (p.stappen.some(x => x.tekst.toLowerCase() === tekst.toLowerCase())) return res.json({ ok: true });
-    p.stappen.push({ id: rid(3), tekst }); save();
+    const staat = kijk(s.g, doelPid).stappen;                 // eerst kijken: wie niets toevoegt, wijzigt niets
+    if (staat.length >= 20) return res.status(400).json({ error: 'Twintig stappen is genoeg voor een ochtend.' });
+    if (staat.some(x => x.tekst.toLowerCase() === tekst.toLowerCase())) return res.json({ ok: true });
+    persoon(s.g, doelPid).stappen.push({ id: rid(3), tekst }); save();
     res.json({ ok: true });
   });
   router.post('/gezin/ochtend/stap/verwijder', (req, res) => {

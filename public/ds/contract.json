@@ -381,6 +381,9 @@
     "public/apps/foundation/toetsen.html": "test/foundation-leren-ds.e2e.js",
     "public/apps/foundation/schoolbieb.html": "test/foundation-leren-ds.e2e.js",
     "public/apps/foundation/leerpaspoort.html": "test/leerpaspoort-scherm.e2e.js",
-    "public/apps/foundation/overhoren.html": "test/foundation-leren-ds.e2e.js"
+    "public/apps/foundation/overhoren.html": "test/foundation-leren-ds.e2e.js",
+    "public/apps/foundation/presenteren.html": "test/foundation-werkvormen-ds.e2e.js",
+    "public/apps/foundation/projecten.html": "test/foundation-werkvormen-ds.e2e.js",
+    "public/apps/foundation/klas.html": "test/foundation-werkvormen-ds.e2e.js"
   }
 }

@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-135 productpagina's voldoen aan de volledige migratiecontrole; 195 nog niet.
+138 productpagina's voldoen aan de volledige migratiecontrole; 192 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -989,3 +989,33 @@ meegenomen. Mobiel, tablet en desktop zijn gecontroleerd op 390, 820 en 1440
 pixels, in drie modi en RTL. Bewijs: `.review/foundation-leren2-*`.
 De inventaris telt 135 gemigreerde pagina's en 195 resterende pagina's.
 Dit is lokaal ontwikkelbewijs, geen volledige RTG- of productiekwalificatie.
+
+
+### Foundation: Presenteren, Projecten en Klas (28 december 2026)
+
+Drie volgende werkvormen gebruiken nu de centrale DS-root en `foundation-leren`.
+Presenteren houdt de opbouw op het toestel zolang het scherm open is; de
+contextuele Edge toont Start, Pauze of Verder volgens de echte klokstatus,
+en kan de klok resetten of het eigen spiekbriefje voorbereiden. De tijdverdeling
+gebruikt centrale, subtiele kleuraccenten in plaats van inline stijlen.
+
+Projecten gebruikt benoemde Edge-acties voor maken, taken en notities toevoegen,
+het bestaande vaste sjabloon en uitnodigen. De lege taakknop is hersteld naar
+Oppakken/Loslaten, gekoppeld aan de werkelijke toewijzing. Projecten in het
+overzicht zijn native knoppen en openen ook met Enter. Checkboxes en toevoegknoppen
+hebben expliciete toegankelijke namen. Rechten en uitnodigingsacceptatie blijven
+bij de bestaande servereigenaar.
+
+Klas behoudt deelname met klascode, een eigen deelnemertoken en de door de
+leraar bestuurde vraagstroom. Alleen de eigen terugblik wordt getoond; er is
+geen ranglijst. Edge biedt deelname aan de ingevulde les en behoudt de centrale
+bediening tijdens wachten, antwoorden en afsluiten.
+
+Lokaal zijn drie nieuwe browserketens, de bestaande modelvrije leerketen en
+veertien domeintests geslaagd (18 totaal, geen skips). De browserproeven omvatten
+390/820/1440 pixels, drie modi, RTL, werkende timer, lokale reset na herladen,
+taaktoewijzing, duurzame teruglezing, echte lesdeelname en afsluiting. De bestaande
+regressieketen volgt nu expliciet de tabbladen naar lijsten en projecten en
+controleert nog steeds verbindingsverlies, herstel en eigendomsgrenzen.
+Bewijs en beelden staan onder `.review/foundation-werkvormen-*`.
+Stand: 138 gemigreerd, 192 resterend. Geen volledige productiekwalificatie.

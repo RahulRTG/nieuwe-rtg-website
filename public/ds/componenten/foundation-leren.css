@@ -61,3 +61,42 @@
  .ds-overhoren .balkje { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; padding-block:var(--ds-ruimte-3); }
  .ds-overhoren .spoor { flex:1; min-inline-size:6rem; accent-color:var(--ds-detail-groen); }
 }
+
+/* Oefenen, samenwerken en een live les: domeinregels blijven bij de eigenaar. */
+@layer rtg.component {
+ .ds-presenteren :is(.doelrij,.klokrij,.onderrij),.ds-projecten :is(.rij,.taak,.keuzerij) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-presenteren :is(.blok,.deel),.ds-projecten .blok { margin-block:var(--ds-ruimte-6); }
+ .ds-presenteren .deel { border-inline-start:1px solid var(--ds-lijnkleur); padding-inline-start:var(--ds-ruimte-4); }
+ .ds-presenteren .deel.klaar { border-color:var(--ds-detail-groen); }
+ .ds-presenteren .kop { justify-content:space-between; }
+ .ds-presenteren :is(.hint,.meta,.tips),.ds-klas .stil { color:var(--ds-inkt-zacht); line-height:1.6; }
+ .ds-presenteren textarea.veld { min-block-size:6rem; }
+ .ds-presenteren #onderwerp { flex:1 1 12rem; }
+ .ds-presenteren #minuten { inline-size:6rem; }
+ .ds-presenteren :is(.klok,.klokrij,.doelrij) { justify-content:center; }
+ .ds-presenteren .klok { font-family:var(--ds-letter-display); font-size:3rem; text-align:center; font-variant-numeric:tabular-nums; }
+ .ds-presenteren .klok.over { color:var(--ds-detail-rood); }
+ .ds-presenteren .uitvoer { white-space:pre-wrap; overflow-wrap:anywhere; line-height:1.7; padding:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-detail-goud); }
+ .ds-presenteren .tijdbalk { display:grid; grid-template-columns:10fr 10fr 18fr 18fr 18fr 11fr 10fr 5fr; gap:2px; block-size:4px; margin-block:var(--ds-ruimte-4); }
+ .ds-presenteren .tijdaandeel { background:var(--ds-detail-goud); }
+ .ds-presenteren .tijdaandeel:nth-child(3n) { background:var(--ds-detail-groen); }
+ .ds-presenteren .tijdaandeel:nth-child(3n + 1) { background:var(--ds-detail-blauw); }
+ .ds-projecten :is(.rij,.taak,.noot) { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-projecten .project-open { inline-size:100%; text-align:start; background:transparent; color:var(--ds-inkt); }
+ .ds-projecten :is(.nm,.tk) { flex:1 1 12rem; min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-projecten :is(.nm small,.noot small) { display:block; color:var(--ds-inkt-zacht); }
+ .ds-projecten .taak.af .tk { text-decoration:line-through; color:var(--ds-inkt-zacht); }
+ .ds-projecten input[type=checkbox] { inline-size:var(--ds-doel); block-size:var(--ds-doel); flex:none; accent-color:var(--ds-detail-groen); }
+ .ds-projecten .wiebadge { color:var(--ds-inkt-zacht); font-size:.875rem; }
+ .ds-projecten .rtgdeel-vast { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-6); }
+ .ds-projecten .chip.aan { border-color:var(--ds-detail-groen); }
+ .ds-klas .topnav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-6); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-klas .topnav a { color:var(--ds-inkt); text-underline-offset:.25em; }
+ .ds-klas .stap:not(.aan) { display:none; }
+ .ds-klas :is(.opties,.score) { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); }
+ .ds-klas .score { justify-content:space-between; }
+ .ds-klas .optie { flex:1 1 14rem; text-align:start; padding:var(--ds-ruimte-4); }
+ .ds-klas .optie.gekozen { border-color:var(--ds-detail-groen); }
+ .ds-klas .ltr { display:inline-block; margin-inline-end:var(--ds-ruimte-3); color:var(--ds-detail-goud); }
+ .ds-klas .groot { font-family:var(--ds-letter-display); font-size:2rem; margin-block:var(--ds-ruimte-6); }
+}

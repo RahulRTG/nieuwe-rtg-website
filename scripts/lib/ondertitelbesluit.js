@@ -109,8 +109,8 @@ const REGISTER = new Map([
      live gesprek zonder weg naar tekst sluit een dove deelnemer uit, en dat
      geldt bij een HULPlijn het hardst: wie niet kan bellen, houdt dan geen
      kanaal over waar de anderen er wel een bij kregen. */
-  ['public/apps/service-bel.js#vExtern', ['gesprek', 'bellen met RTG Service: het beeld en geluid van de medewerker', ['public/apps/service-bel.js', 'RTGMeelezen'], ['public/apps/service-bel.html', 'meeluister.js']]],
-  ['public/apps/service-bel.js#vLokaal', ['spiegel', 'je eigen beeld tijdens dat gesprek; stil, want jezelf terughoren is een echo']],
+  ['public/apps/service-bel-tekst.js#vExtern', ['gesprek', 'bellen met RTG Service: het beeld en geluid van de medewerker', ['public/apps/service-bel.js', 'RTGMeelezen'], ['public/apps/service-bel.html', 'meeluister.js']]],
+  ['public/apps/service-bel-tekst.js#vLokaal', ['spiegel', 'je eigen beeld tijdens dat gesprek; stil, want jezelf terughoren is een echo']],
   ['public/apps/service.html#bExtern', ['gesprek', 'de cockpit neemt op: het beeld en geluid van de beller', ['public/apps/service.html', 'RTGMeelezen'], ['public/apps/service.html', 'meeluister.js']]],
   ['public/apps/service.html#bLokaal', ['spiegel', 'het eigen beeld van de medewerker in dat gesprek']],
   ['public/apps/foundation/gezin-rt/gezin-rt-03.js#grt-remote', ['gesprek', 'het gezinsgesprek van RTFoundation: het beeld van de ander', ['public/apps/foundation/gezin-rt.js', 'RTGMeelezen'], ['public/apps/foundation/contact.html', 'meeluister.js']]],

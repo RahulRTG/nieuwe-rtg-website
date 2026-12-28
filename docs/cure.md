@@ -141,8 +141,10 @@ merge- of productierechten en verleent ook bij een groene kandidaatcontrole geen
 voorbereiding uit. De uitvoer is onderdeel van hetzelfde voorbereidingsrapport
 en dezelfde loghashcontrole; er is geen extra bewijsmachine of debt-database.
 
-De invoer `.github/proof-envelope.json` is één kandidaatgebonden inspectie-artifact
-met formaat `rtg-proof-envelope-candidate-v1`. Het bevat de volledige
+De invoer `docs/proof-envelope.json` is één kandidaatgebonden inspectie-artifact
+met formaat `rtg-proof-envelope-candidate-v1`. Het is invoer zonder beleidsbevoegdheid binnen
+het bestaande documentgebied, geen beleidsbestand; de gepinde controle blijft
+eigenaar van het oordeel. Er is geen nieuwe uitzondering in de beleidsgrens. Het bevat de volledige
 `baseCommit`, `changes` en `tasks`. Elke change draagt het exacte Git-pad en
 `before`/`after`: `null` bij afwezigheid of de Git-boomvelden `mode`, `type`, `sha`.
 De lijst is gesorteerd op pad en omvat ook tests, instructies, documenten en

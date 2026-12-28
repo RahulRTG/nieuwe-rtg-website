@@ -5,7 +5,7 @@
 const cp = require('node:child_process');
 const { boom } = require('./ci-beleidsgrens');
 const Cure = require('./proof-envelope-cure');
-const REPORT = '.github/proof-envelope.json';
+const REPORT = 'docs/proof-envelope.json';
 const FORMAT = 'rtg-proof-envelope-candidate-v1';
 const sha = value => typeof value === 'string' && /^[a-f0-9]{40}$/.test(value);
 const text = value => typeof value === 'string' && value.trim().length > 0;

@@ -117,6 +117,9 @@ test('de bestaande lokale en CI-voorbereiding verplicht de kandidaatcontrole', (
   assert.deepEqual(STAPPEN[0], { id: 'cure-inspectie', script: 'scripts/codearchitect.js', args: ['verify-candidate'] });
   const workflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /RTG_CURE_BASIS:.*github\.event\.pull_request\.base\.sha.*github\.event\.before/);
+  const { beleidsbestand } = require('../scripts/lib/ci-beleidsgrens');
+  assert.equal(beleidsbestand(C.REPORT), false, 'inspectiegegevens zijn onbevoegde invoer');
+  assert.equal(beleidsbestand('scripts/lib/proof-envelope-candidate.js'), true, 'de controle blijft onafhankelijk te beoordelen beleid');
 });
 
 

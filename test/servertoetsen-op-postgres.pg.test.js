@@ -2,7 +2,7 @@
 
    De servertoetsen draaien in CI op de lokale opslag; productie draait op PostgreSQL. Een ronde van alle 1145
    bestanden op PostgreSQL (28 december 2026) vond routes die alleen daar zakten, terwijl hun toets groen stond.
-   De bestanden hieronder raakten elk zo'n plek, en doen dat samen in een halve minuut. Er staat hier dus geen
+   De bestanden hieronder raakten elk zo'n plek, en doen dat samen in een minuut. Er staat hier dus geen
    nieuwe bewering: elk bestand draait zoals het is, op een eigen, lege database.
 
    Alle bestanden nog eens zo draaien kan met de hand; dat duurt ruim een uur en past niet in deze ronde. */
@@ -17,6 +17,7 @@ const overslaan = URL ? false : 'geen DATABASE_URL';
 const BESTANDEN = [
   ['agenda-pro', 'een eigen wijziging lezen na een tussentijdse vastlegging'],
   ['b2b2c-tenantgrens', 'een reisaanvraag via een partner'],
+  ['bezorgpunt', 'de positie van een bezorger'],
   ['care', 'twee betalingen in een verzorgingspakket'],
   ['factuurcorrectie', 'een factuur corrigeren'],
   ['fonds', 'het eigen bewijs na een betaalde bijdrage'],
@@ -24,8 +25,11 @@ const BESTANDEN = [
   ['gezinbewaren', 'een huisklok die opruimt terwijl anderen doorwerken'],
   ['gezinenleren', 'de leerstapel van een kind'],
   ['kantooruitnodiging-credential', 'een codenaam na een herstart'],
+  ['payvooraf', 'een vastgezette borg innen'],
   ['rtmail-werk', 'een bericht openen in een gedeeld postvak'],
-  ['tenant', 'een werkruimte onder contract']
+  ['smtp-in', 'binnenkomende mail'],
+  ['tenant', 'een werkruimte onder contract'],
+  ['zaakregie-workos-route', 'een zaak in Werk OS']
 ];
 const TEGELIJK = 3;
 

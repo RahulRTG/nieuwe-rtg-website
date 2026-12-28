@@ -13,40 +13,9 @@ const SOORTEN = { so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen
 const voorstel = (goed, totaal) => Math.round((1 + 9 * (goed / Math.max(1, totaal))) * 10) / 10;
 
 module.exports = (sctx) => {
-  const { router, save, rid, nu, schoon, eigenVeld, K, klasVan, onderwijs, rtfHandle } = sctx;
+  const { router, save, rid, nu, schoon, eigenVeld, K, klasVan } = sctx;
 
-  /* PROOF OF LEARNING, de brug tussen school en leerpaspoort.
-
-     Tot nu toe landde een becijferde toets alleen in het cijferboek van de
-     klas. Het leerpaspoort van het kind -- het ding dat een leven meegaat --
-     wist er niets van, terwijl een toets op een leerdoel juist het sterkste
-     bewijs is dat er bestaat: iemand anders heeft het gezien.
-
-     Drie voorwaarden, en bij elke die niet klopt gebeurt er niets:
-     - de leerling hangt aan een gezinsprofiel (een administratief geplaatste
-       leerling zonder profiel heeft geen paspoort);
-     - de onderwijskern is er (bij het opstarten nog niet: dan overslaan);
-     - de leerling heeft dat leerdoel in de toets ook echt goed gemaakt. Een
-       toets die je fout maakt, is geen bewijs dat je het kunt. */
-  function bewijsNaarPaspoort(k, sleutel, t, w, door) {
-    const kern = typeof onderwijs === 'function' ? onderwijs() : null;
-    if (!kern || !rtfHandle) return 0;
-    const l = (k.leerlingen || []).find(x => x.sleutel === sleutel);
-    if (!l || !l.gezinCode || !l.profielId) return 0;
-    const handle = rtfHandle(l.gezinCode, l.profielId);
-    let n = 0;
-    for (const doel of t.doelen) {
-      const goed = (w.perDoel || {})[doel] || 0;
-      // per leerdoel staan er t.perDoel vragen; de helft goed is te weinig bewijs
-      if (goed < Math.ceil(t.perDoel * 0.6)) continue;
-      const uit = kern.doelBehaald(handle, { doel, fase: k.fase || null,
-        bewijs: { soort: 'toets', detail: SOORTEN[t.soort] + ' "' + t.naam + '": ' + goed + ' van ' + t.perDoel + ' goed', door } },
-        { vanSchool: true });
-      if (uit && uit.ok) n++;
-    }
-    return n;
-  }
-
+  const bewijsNaarPaspoort = require('./toets-bewijs')(sctx, SOORTEN);
   const toetsenVan = k => { if (!Array.isArray(k.toetsen)) k.toetsen = []; return k.toetsen; };
   const maakWerk = (t) => {
     const vragen = [];

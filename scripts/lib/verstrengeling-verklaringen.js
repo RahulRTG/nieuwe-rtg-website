@@ -430,6 +430,20 @@ module.exports = [
      dat niet zien omdat de ene `domein:school` heet en de andere `domein:bijles`.
      En een route-bestand dat een zuster-route ophangt is geen ingang die een
      andere ingang nodig heeft, maar dezelfde ingang in twee bestanden. */
+  { van: 'domein:school', naar: 'domein:toetsvoorwaarden', soort: 'DOMEINRELATIE',
+    reden: 'tijdslimiet, pogingen en extra tijd zijn pure regels; de toetsroutes, de aandachtslijst, de werkdruk, de omroep en het gezinsoverzicht vragen daar of een toets klaar is, zodat dat overal hetzelfde betekent' },
+  { van: 'domein:school', naar: 'domein:opdracht', soort: 'DOMEINRELATIE',
+    reden: 'stand, uitstel en inlevering van een opdracht zijn pure regels; de opdrachtroutes, het dagplan, de planner, de aandachtslijst en de werkdruk lezen dezelfde stand. De klas en haar opslag blijven van School' },
+  { van: 'domein:school', naar: 'domein:rubric', soort: 'DOMEINRELATIE',
+    reden: 'de rubric keurt criteria en rekent een voorstel uit; server/school/ bewaart hem bij de opdracht en de leraar stelt het cijfer vast' },
+  { van: 'domein:school', naar: 'domein:lesroute', soort: 'DOMEINRELATIE',
+    reden: 'de lesroute bepaalt wanneer een module open en een stuk af is; server/school/lesmateriaal*.js bewaart de modules en bewaakt wie erbij mag' },
+  { van: 'domein:school', naar: 'domein:leerplan', soort: 'DOMEINRELATIE',
+    reden: 'de leerplanroute controleert de leraar en geeft de klas door; het leerplan vergelijkt haar met de leerlijn en schrijft niets' },
+  { van: 'domein:lesroute', naar: 'domein:opdracht', soort: 'DOMEINRELATIE',
+    reden: 'een module met een opdracht erin is af als die is ingeleverd; de lesroute vraagt de inzending op bij de eigenaar in plaats van een eigen vinkje bij te houden' },
+  { van: 'domein:lesroute', naar: 'domein:toetsvoorwaarden', soort: 'DOMEINRELATIE',
+    reden: 'een module met een toets erin is af als die klaar is; wanneer dat zo is, blijft een regel van de toetsvoorwaarden' },
   { van: 'domein:school', naar: 'domein:belasting', soort: 'DOMEINRELATIE',
     reden: 'server/school/ gebruikt zijn eigen kernmodule kern/belasting: een onderwerp dat buiten kern/ woont en zijn kern daar wel heeft staan' },
   { van: 'domein:school', naar: 'domein:bijles', soort: 'DOMEINRELATIE',

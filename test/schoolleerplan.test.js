@@ -68,23 +68,23 @@ test('via de echte routes: alleen de leraar, geen leerling in het antwoord, en l
     const post = (pad, body, tok) => fetch(srv.base + pad, { method: 'POST',
       headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(body) })
       .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
-    const f = (pad, body) => post('/api/foundation/school' + pad, body);
-    const sch = (await f('/school/maak', { naam: 'De Linde', plaats: 'Zwolle' })).body;
+    const f = (pad, body) => post(pad, body);
+    const sch = (await f('/api/foundation/school/school/maak', { naam: 'De Linde', plaats: 'Zwolle' })).body;
     const kantoor = (await post('/api/office/login', { code: 'RTG-OFFICE' })).body.token;
     await post('/api/office/school/decide', { code: sch.schoolCode, action: 'goedkeuren' }, kantoor);
-    const juf = (await f('/personeel/aanmeld', { schoolCode: sch.schoolCode, naam: 'Juf Noor', rol: 'leraar' })).body;
-    await f('/personeel/besluit', { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken, personeelId: juf.personeelId, akkoord: true });
-    const klas = (await f('/leraar/klas/maak', { schoolCode: sch.schoolCode, personeelToken: juf.personeelToken, naam: '3A', trap: 'po', fase: 'po-g3' })).body;
+    const juf = (await f('/api/foundation/school/personeel/aanmeld', { schoolCode: sch.schoolCode, naam: 'Juf Noor', rol: 'leraar' })).body;
+    await f('/api/foundation/school/personeel/besluit', { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken, personeelId: juf.personeelId, akkoord: true });
+    const klas = (await f('/api/foundation/school/leraar/klas/maak', { schoolCode: sch.schoolCode, personeelToken: juf.personeelToken, naam: '3A', trap: 'po', fase: 'po-g3' })).body;
     const wie = { klasCode: klas.code, personeelToken: juf.personeelToken };
-    await f('/module/maak', Object.assign({ titel: 'Les 1', zichtbaar: true, stukken: [{ soort: 'doel', ref: EERDER }] }, wie));
+    await f('/api/foundation/school/module/maak', Object.assign({ titel: 'Les 1', zichtbaar: true, stukken: [{ soort: 'doel', ref: EERDER }] }, wie));
 
-    const een = await f('/leerplan/keur', wie), twee = await f('/leerplan/keur', wie);
+    const een = await f('/api/foundation/school/leerplan/keur', wie), twee = await f('/api/foundation/school/leerplan/keur', wie);
     assert.equal(een.status, 200); assert.deepEqual(een.body, twee.body);
     assert.deepEqual(ids(een.body.ontbreekt), JAAR.filter(x => x !== EERDER).sort());
     assert.match(een.body.uitleg, /niet tegen de wettelijke kerndoelen/);
-    assert.equal((await f('/leerplan/raakt', Object.assign({ doel: EERDER }, wie))).body.stukken.length, 1);
-    assert.equal((await f('/leerplan/raakt', Object.assign({ doel: 'x' }, wie))).status, 404);
-    for (const pad of ['/leerplan/keur', '/leerplan/raakt'])
+    assert.equal((await f('/api/foundation/school/leerplan/raakt', Object.assign({ doel: EERDER }, wie))).body.stukken.length, 1);
+    assert.equal((await f('/api/foundation/school/leerplan/raakt', Object.assign({ doel: 'x' }, wie))).status, 404);
+    for (const pad of ['/api/foundation/school/leerplan/keur', '/api/foundation/school/leerplan/raakt'])
       assert.equal((await f(pad, { klasCode: klas.code, personeelToken: 'fout', doel: EERDER })).status, 403);
   } finally { stop(srv.child); fs.rmSync(TMP, { recursive: true, force: true }); }
 });

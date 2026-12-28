@@ -53,14 +53,14 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven; geen bewezen langetermijneffectiviteit van CURE |
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
 | 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen; behoud van dynamiek, historie, compatibiliteit en herstel niet automatisch bewezen |
-| 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: modelonafhankelijke kennis; kwalificatie/verval/hergebruik van reparatieregels ontbreken |
+| 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten zijn modelonafhankelijk herhaalbaar met bron- en omgevingsvoorwaarden; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
 | 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronwijziging kan bewijs laten vervallen; geen langetermijnmeting van CURE-resultaten |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: contracten bestaan; gelijkende syntax bewijst geen gelijke bedrijfsregel |
 | 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
-| 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: uitbreidbare gevallen; algemene variantgeneralisatie en transformatieverval ontbreken |
+| 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: acht padgevallen bewaakt en bronvoorwaarden laten exacte recepten vervallen; algemene variantgeneralisatie ontbreekt |
 | 21 | Independent Intelligence Verification | `ci-beleidsgrens.js`, onafhankelijke bronbinding, ijkingen | Deels: kandidaat kan vertrouwd beleid niet zelf vervangen; onafhankelijk beheerde onbekende CURE-examens ontbreken |
-| 22 | Intelligent Restraint | UNKNOWN/fail-closed in bewijsplan en gates, bevoegdheidsgrenzen | Deels: onvoldoende bewijs kan blokkeren; algemene baten-/risicovergelijking met niet-wijzigen ontbreekt |
+| 22 | Intelligent Restraint | UNKNOWN/fail-closed in bewijsplan en gates, bevoegdheidsgrenzen | Deels: vergelijking met niet-wijzigen, afzonderlijke garanties en maten; brede semantische baten-/risicoafweging niet gekwalificeerd |
 
 De twaalf schuldklassen blijven bij bestaande meters/posten: architectuur,
 code, beveiliging, data, integratie, tests, bewijs, documentatie, migratie,

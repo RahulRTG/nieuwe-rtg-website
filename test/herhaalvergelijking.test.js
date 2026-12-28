@@ -108,3 +108,16 @@ test('bron-eigen Git-padgaranties blijven onder de gewone testsuite bewaakt', ()
   assert.ok(Object.values(r.garanties).every(v => v === 'PASS'));
   assert.equal(r.maten['onherkende-paden'], 0);
 });
+
+test('vergelijkings-CLI begrenst plan en recept vóór JSON-verwerking', t => {
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-planbudget-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const input = path.join(map, 'te-groot.json');
+  fs.writeFileSync(input, ' '.repeat(1024 * 1024 + 1));
+  for (const opdracht of ['vergelijk', 'transformatie']) {
+    const r = cp.spawnSync(process.execPath, [path.join(__dirname, '../scripts/herhaalpakket.js'), opdracht, input],
+      { encoding: 'utf8', timeout: 5000 });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /maximaal 1 MiB/);
+  }
+});

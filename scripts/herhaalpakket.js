@@ -127,9 +127,15 @@ async function matrix() {
   return onbepaald ? 2 : 0;
 }
 
+function leesProefbestand(naam) {
+  const stat = fs.statSync(naam);
+  if (!stat.isFile() || stat.size > 1024 * 1024) throw new Error('Proefinvoer moet een JSON-bestand van maximaal 1 MiB zijn.');
+  return JSON.parse(fs.readFileSync(naam, 'utf8'));
+}
+
 async function vergelijk() {
   if (!los[1]) throw new Error('vergelijk vereist een planbestand en --basis=SHA --instrument=SHA');
-  const plan = JSON.parse(fs.readFileSync(los[1], 'utf8'));
+  const plan = leesProefbestand(los[1]);
   const r = await require('./lib/herhaalvergelijking').vergelijk({ root: WORTEL, plan,
     basis: vlag('basis'), instrument: vlag('instrument') });
   process.stdout.write(JSON.stringify(r, null, 2) + '\n');
@@ -138,7 +144,7 @@ async function vergelijk() {
 
 async function transformatie() {
   if (!los[1]) throw new Error('transformatie vereist een recept en --basis=SHA --instrument=SHA');
-  const regel = JSON.parse(fs.readFileSync(los[1], 'utf8'));
+  const regel = leesProefbestand(los[1]);
   const r = await require('./lib/herhaaltransformatie').voerUit({ root: WORTEL, regel,
     basis: vlag('basis'), instrument: vlag('instrument') });
   process.stdout.write(JSON.stringify(r, null, 2) + '\n');

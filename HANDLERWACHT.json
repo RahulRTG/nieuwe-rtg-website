@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T10:48:06.370Z",
-  "commit": "5c55ded8",
+  "op": "2026-12-28T12:27:42.444Z",
+  "commit": "50ba9c07",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -2403,13 +2403,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/huiswerk/oefen",
-   "bestand": "server/school/verbonden.js:111",
+   "bestand": "server/school/verbonden.js:112",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
   {
    "sleutel": "POST /api/foundation/school/huiswerk/oefen-antwoord",
-   "bestand": "server/school/verbonden.js:128",
+   "bestand": "server/school/verbonden.js:129",
    "staat": "bewaakt",
    "wacht": "gezinSessie"
   },
@@ -2510,31 +2510,31 @@
   },
   {
    "sleutel": "POST /api/foundation/school/klas/leraar-koppel",
-   "bestand": "server/school/verbonden.js:42",
+   "bestand": "server/school/verbonden.js:43",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/leraar-weg",
-   "bestand": "server/school/verbonden.js:55",
+   "bestand": "server/school/verbonden.js:56",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/overname",
-   "bestand": "server/school/verbonden.js:68",
+   "bestand": "server/school/verbonden.js:69",
    "staat": "bewaakt",
    "wacht": "personeelVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/overname-stop",
-   "bestand": "server/school/verbonden.js:85",
+   "bestand": "server/school/verbonden.js:86",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/klas/team",
-   "bestand": "server/school/verbonden.js:37",
+   "bestand": "server/school/verbonden.js:38",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -2648,13 +2648,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/les/start",
-   "bestand": "server/school/verbonden.js:92",
+   "bestand": "server/school/verbonden.js:93",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/les/stop",
-   "bestand": "server/school/verbonden.js:100",
+   "bestand": "server/school/verbonden.js:101",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -2780,19 +2780,19 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/inzending",
-   "bestand": "server/school/opdracht.js:102",
+   "bestand": "server/school/opdracht.js:106",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/lijst",
-   "bestand": "server/school/opdracht.js:91",
+   "bestand": "server/school/opdracht.js:95",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/maak",
-   "bestand": "server/school/opdracht.js:64",
+   "bestand": "server/school/opdracht.js:67",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -2810,31 +2810,31 @@
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/peer-verdeel",
-   "bestand": "server/school/opdracht-oordeel.js:80",
+   "bestand": "server/school/opdracht-oordeel.js:86",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/peer-vrijgeven",
-   "bestand": "server/school/opdracht-oordeel.js:95",
+   "bestand": "server/school/opdracht-oordeel.js:101",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/rubric-concept",
-   "bestand": "server/school/opdracht.js:57",
+   "bestand": "server/school/opdracht.js:58",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/sluit",
-   "bestand": "server/school/opdracht.js:129",
+   "bestand": "server/school/opdracht.js:133",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/opdracht/uitstel",
-   "bestand": "server/school/opdracht.js:116",
+   "bestand": "server/school/opdracht.js:120",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -3256,55 +3256,55 @@
   },
   {
    "sleutel": "POST /api/foundation/school/toets/bibliotheek",
-   "bestand": "server/school/toetsbieb.js:17",
+   "bestand": "server/school/toetsbieb.js:18",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/cijfer",
-   "bestand": "server/school/toets.js:102",
+   "bestand": "server/school/toets.js:105",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/keuring",
-   "bestand": "server/school/toetskeuring.js:29",
+   "bestand": "server/school/toetskeuring.js:30",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/lijst",
-   "bestand": "server/school/toets.js:56",
+   "bestand": "server/school/toets.js:59",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/maak",
-   "bestand": "server/school/toets.js:33",
+   "bestand": "server/school/toets.js:34",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/mo",
-   "bestand": "server/school/toets.js:80",
+   "bestand": "server/school/toets.js:83",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/mo-invoer",
-   "bestand": "server/school/toets.js:90",
+   "bestand": "server/school/toets.js:93",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/sluit",
-   "bestand": "server/school/toets.js:71",
+   "bestand": "server/school/toets.js:74",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/toets/spiegel",
-   "bestand": "server/school/toetskeuring.js:52",
+   "bestand": "server/school/toetskeuring.js:55",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

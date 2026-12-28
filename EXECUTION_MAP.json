@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T11:00:51.270Z",
-   "commit": "bbacdfcd",
+   "op": "2026-12-28T12:27:51.546Z",
+   "commit": "50ba9c07",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1922,6 +1922,7 @@
      "server/kern/leerstof-data/geschiedenis.js",
      "server/kern/leerstof-data/natuur-middenbouw.js",
      "server/kern/leerstof-data/natuur.js",
+     "server/kern/leerstof-data/rekenen-aanpak.js",
      "server/kern/leerstof-data/rekenen-g12.js",
      "server/kern/leerstof-data/rekenen-g34.js",
      "server/kern/leerstof-data/rekenen-g56.js",
@@ -1931,6 +1932,10 @@
      "server/kern/leerstof-data/taal-g34.js",
      "server/kern/leerstof-data/taal-g56.js",
      "server/kern/leerstof-data/taal-g78.js",
+     "server/kern/leerstof-data/taal-gebruik.js",
+     "server/kern/leerstof-data/taal-maken-g78.js",
+     "server/kern/leerstof-data/taal-maken.js",
+     "server/kern/leerstof-data/taal-zinnen.js",
      "server/kern/leerstof-data/taal.js",
      "server/kern/leerstof-data/verkeer-engels.js",
      "server/kern/leerstof-data/vervolg-hoger.js",
@@ -1947,7 +1952,9 @@
      "server/kern/leerstof-denkfout-lijst.js",
      "server/kern/leerstof-denkfout.js",
      "server/kern/leerstof-fabric.js",
+     "server/kern/leerstof-gen-aanpak.js",
      "server/kern/leerstof-gen-basis.js",
+     "server/kern/leerstof-gen-lezen.js",
      "server/kern/leerstof-gen-meer.js",
      "server/kern/leerstof-gen-meten.js",
      "server/kern/leerstof-gen-taal.js",
@@ -5584,6 +5591,7 @@
      "server/kern/leerhuis",
      "server/kern/leerstof-data",
      "server/kern/leerstof-data/officieel-nl-po-rekenen.json",
+     "server/kern/leerstof-data/officieel-nl-po-taal.json",
      "server/kern/leerstof-gen",
      "server/kern/leren",
      "server/kern/leren/overhoren",
@@ -6777,7 +6785,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "771f37966d5fd68e",
+  "ROUTEBRON.json": "da152c78458d34a1",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -20567,7 +20575,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 111,
+    "regel": 112,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20580,7 +20588,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 128,
+    "regel": 129,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20801,7 +20809,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 42,
+    "regel": 43,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20814,7 +20822,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 55,
+    "regel": 56,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20827,7 +20835,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 68,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20840,7 +20848,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 85,
+    "regel": 86,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -20853,7 +20861,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 37,
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21100,7 +21108,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 92,
+    "regel": 93,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21115,7 +21123,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/verbonden.js",
-    "regel": 100,
+    "regel": 101,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21394,7 +21402,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 102,
+    "regel": 106,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21407,7 +21415,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 91,
+    "regel": 95,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21420,7 +21428,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 64,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21459,7 +21467,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-oordeel.js",
-    "regel": 80,
+    "regel": 86,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21472,7 +21480,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht-oordeel.js",
-    "regel": 95,
+    "regel": 101,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21485,7 +21493,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 57,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21498,7 +21506,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 129,
+    "regel": 133,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -21511,7 +21519,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/opdracht.js",
-    "regel": 116,
+    "regel": 120,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22434,7 +22442,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toetsbieb.js",
-    "regel": 17,
+    "regel": 18,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22447,7 +22455,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 102,
+    "regel": 105,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22460,7 +22468,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toetskeuring.js",
-    "regel": 29,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22473,7 +22481,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 56,
+    "regel": 59,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22486,7 +22494,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 33,
+    "regel": 34,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22499,7 +22507,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 80,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22512,7 +22520,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 90,
+    "regel": 93,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22525,7 +22533,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 71,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22538,7 +22546,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toetskeuring.js",
-    "regel": 52,
+    "regel": 55,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

@@ -38,6 +38,7 @@ const ERNST = { hoog: 3, midden: 2, laag: 1 };
    risicomodel verhuisde van command/risico.js naar frictie/motor.js); de
    naam is dezelfde, de plek niet. */
 const { NIVEAUS } = require('../frictie');
+const { eigenVeld } = require('../util');
 
 function maakAlarm({ opslag, save, journaal, slo, sonde, canary, kwaliteit, norm, sein, foutmelder }) {
   const D = () => {
@@ -97,7 +98,7 @@ function maakAlarm({ opslag, save, journaal, slo, sonde, canary, kwaliteit, norm
      en een reden die in het journaal komt. */
   function stilzetten(id, uren, door, reden) {
     const d = D();
-    const a = vak()[String(id)];
+    const a = eigenVeld(vak(), id);
     if (!a) return { error: 'Dat alarm staat er niet.', status: 404 };
     const u = Math.max(1, Math.min(Number(uren || 8), d.stilteMaxUren));
     a.stilTot = new Date(Date.now() + u * 3600000).toISOString();

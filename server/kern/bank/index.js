@@ -18,6 +18,7 @@
    IBAN-uitgifte in ./rekeningen, het overboeken/storten in ./overboeken, sparen +
    rente in ./sparen. */
 
+const { eigenVeld } = require('../util');
 module.exports = (deps) => {
   const { db, save, bijeen, inBundel, economischeBoekingEenmaal, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, sseToCustomer, sseToOffice, anthropic, betaalOpdrachten, betaalWaarheid } = deps;
   const nu = () => Date.now();
@@ -43,7 +44,7 @@ module.exports = (deps) => {
 
   const isExtern = rek => rek.startsWith('extern:') || rek.startsWith('rtg:');
   const saldoVan = rek => Math.round(lezen.saldi()[rek] || 0);
-  const rekMeta = iban => lezen.rekeningen()[iban] || null;
+  const rekMeta = iban => eigenVeld(lezen.rekeningen(), iban) || null;
   const id = p => (p || 'BB') + crypto.randomBytes(5).toString('hex').toUpperCase();
 
   // de bodem van een rekening: extern/rtg mag onbeperkt negatief (dat IS de bank);

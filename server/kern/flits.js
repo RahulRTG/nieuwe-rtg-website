@@ -21,7 +21,7 @@
    maakFlits(state) volgt het vaste kern-patroon. */
 const { coord } = require('./util');
 
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   flitser: { naam: 'Flitser', icoon: '\u{1F4F8}', ttlMin: 480 },
   file:    { naam: 'File', icoon: '\u{1F697}', ttlMin: 45 },
   ongeval: { naam: 'Ongeval', icoon: '\u{26A0}\u{FE0F}', ttlMin: 120 },

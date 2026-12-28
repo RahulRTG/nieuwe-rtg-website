@@ -27,7 +27,7 @@
 const tijdzone = require('./tijdzone');
 
 // De boerderijtypes. kind bepaalt welke modules meetellen (gewas/dier/allebei).
-const BTYPES = {
+const BTYPES = { __proto__: null,
   akkerbouw:  { label: 'Akkerbouw',   labelEn: 'Arable',      icon: '\u{1F33E}', kind: 'gewas', gewassen: ['tarwe', 'mais', 'aardappel', 'suikerbiet', 'gerst'] },
   tuinbouw:   { label: 'Tuinbouw / kas', labelEn: 'Horticulture', icon: '\u{1F345}', kind: 'gewas', gewassen: ['tomaat', 'komkommer', 'paprika', 'sla', 'aardbei'] },
   fruitteelt: { label: 'Fruitteelt',  labelEn: 'Orchard',     icon: '\u{1F34E}', kind: 'gewas', gewassen: ['appel', 'peer', 'sinaasappel', 'citroen', 'amandel'] },

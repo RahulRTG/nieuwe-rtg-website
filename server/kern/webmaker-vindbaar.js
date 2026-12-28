@@ -93,7 +93,7 @@ module.exports = ({ store, kijk: kijkSites }) => {
     const t = schoonTerm(q);
     if (!t) return;
     const leeg = bak().leeg;
-    leeg[t] = (leeg[t] || 0) + 1;
+    leeg[t] = (Object.hasOwn(leeg, t) ? leeg[t] : 0) + 1;
     const termen = Object.keys(leeg);
     if (termen.length > LEEG_MAX) {
       termen.sort((a, b) => leeg[a] - leeg[b]);

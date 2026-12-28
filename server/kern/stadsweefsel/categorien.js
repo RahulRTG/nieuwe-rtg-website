@@ -14,17 +14,19 @@
    meer: de gemeente is een LEZER van deze lijst, geen eigenaar. UIT_STAD is de
    vertaling van de vijf woorden waarin Mijn Stad met bewoners praat; die vijf
    blijven bestaan, want "riool" is geen woord waarin iemand een plas op straat
-   meldt. */
+   meldt.
+
+   `__proto__: null`: een lijst kent alleen de woorden die erin staan. */
 
 // de categorieen zoals ze in de stad heten
 const CATS = {
-  verlichting: 'Straatverlichting', afval: 'Afval & vuil', wegdek: 'Wegdek & stoep',
+  __proto__: null, verlichting: 'Straatverlichting', afval: 'Afval & vuil', wegdek: 'Wegdek & stoep',
   groen: 'Groen & bomen', riool: 'Riool & water', overlast: 'Overlast', speeltuin: 'Speeltuin', overig: 'Overig'
 };
 
 // welke ploeg een categorie standaard oppakt
 const PLOEG = {
-  verlichting: 'openbare werken', afval: 'reiniging', wegdek: 'openbare werken', groen: 'groenbeheer',
+  __proto__: null, verlichting: 'openbare werken', afval: 'reiniging', wegdek: 'openbare werken', groen: 'groenbeheer',
   riool: 'openbare werken', overlast: 'handhaving', speeltuin: 'openbare werken', overig: 'openbare werken'
 };
 
@@ -33,17 +35,17 @@ const PLOEG = {
    plek, en kan de afhankelijkheidsgraaf de gedeelde oorzaak zoeken. null =
    deze categorie gaat niet over een geregistreerd object (overlast, wegdek). */
 const OBJECTSOORT = {
-  verlichting: 'lantaarn', afval: 'container', riool: 'put', groen: 'boom',
+  __proto__: null, verlichting: 'lantaarn', afval: 'container', riool: 'put', groen: 'boom',
   speeltuin: 'speeltoestel', wegdek: null, overlast: null, overig: null
 };
 
 // de standaardprioriteit per categorie; een kritiek object trekt hem later op
 const PRIO = {
-  verlichting: 'normaal', afval: 'laag', wegdek: 'normaal', groen: 'laag',
+  __proto__: null, verlichting: 'normaal', afval: 'laag', wegdek: 'normaal', groen: 'laag',
   riool: 'hoog', overlast: 'normaal', speeltuin: 'hoog', overig: 'normaal'
 };
 
 // de vijf woorden waarin Mijn Stad met bewoners praat -> de stedelijke lijst
-const UIT_STAD = { licht: 'verlichting', afval: 'afval', water: 'riool', geluid: 'overlast', anders: 'overig' };
+const UIT_STAD = { __proto__: null, licht: 'verlichting', afval: 'afval', water: 'riool', geluid: 'overlast', anders: 'overig' };
 
 module.exports = { CATS, PLOEG, OBJECTSOORT, PRIO, UIT_STAD };

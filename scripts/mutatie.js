@@ -618,7 +618,8 @@ const EIGEN_MODULE = new Map([
   // omgeving, de tweede bouwt zijn schermen met een nagemaakte database; hun
   // onderwerp is wat een lege bak is, en de lezers die er een los exemplaar van maken.
   ['legebak.test.js', ['server/db/legebak.js']],
-  ['leeszonderscheppen-verse-database.test.js', ['server/kern/groothandel.js', 'server/kern/werkvenster.js', 'server/kern/magnaat-partnerstudio-basis.js']],
+  ['leeszonderscheppen-verse-database.test.js', ['server/kern/groothandel.js', 'server/kern/werkvenster.js', 'server/kern/magnaat-partnerstudio-basis.js', 'server/school/verbonden.js']],
+  ['voorouderslot.test.js', ['server/lib/voorouderslot.js', 'server/kern/afdelingshotel.js']],
   // De dag op een factuur, in de boeken en in de aangifte: een kalender.
   ['factuurdag-nacht.test.js', ['server/kern/tijdzone.js', 'server/kern/fiscaal/maandomzet.js', 'server/kern/fiscaal/btwaangifte.js']],
   // Laadt zijn onderwerp in een kindproces via een codestring, dus de

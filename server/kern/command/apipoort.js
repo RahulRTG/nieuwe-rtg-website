@@ -29,7 +29,7 @@
       erbij dat hij verdwijnt. Daarna weigert hij met dezelfde reden. */
 'use strict';
 
-const { veiligGelijk } = require('../util');
+const { veiligGelijk, eigenVeld } = require('../util');
 const { nu: klokNu, datum: klokDatum } = require('../../lib/klok');
 
 const { NIVEAUS } = require('../frictie');
@@ -130,7 +130,7 @@ function maakApiPoort({ opslag, save, crypto, journaal }) {
   const roteer = L.maakRoteer({ vak, save, journaal, NIVEAUS, maak, kort, nu });
 
   function trekIn(id, door, reden) {
-    const s = vak().sleutels[String(id)];
+    const s = eigenVeld(vak().sleutels, id);
     if (!s) return { error: 'Die sleutel bestaat niet.', status: 404 };
     if (s.ingetrokken) return { error: 'Die sleutel is al ingetrokken.', status: 409 };
     s.ingetrokken = { at: nu(), door: String(door || ''), reden: String(reden || '') };

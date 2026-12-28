@@ -1,0 +1,46 @@
+/* HET VOOROUDERSLOT: een naam uit een verzoek vindt alleen wat er echt staat.
+
+   WAAR HET OM GAAT. Dit huis gebruikt gewone objecten als kaart: `kaart[naam]`.
+   Zo'n object heeft naast zijn eigen vakken een voorouder die ELK object in dit
+   proces deelt. Een paar namen vinden die voorouder, of een functie die eraan
+   hangt, in plaats van een eigen vak. Dan lijkt er een rij te bestaan die
+   niemand heeft aangelegd, en wat een route daarop zet staat niet bij die ene
+   rij maar bij iedereen, tot de herstart.
+
+   WAAROM HIER EN NIET PER REGEL. `eigenVeld` (kern/util.js) is het antwoord per
+   opzoeking en blijft de regel. Maar er wordt op honderden plekken met een
+   meegestuurde naam gezocht, en een vergeten plek is er een te veel. Dit slot
+   geldt voor het hele proces, dus ook voor de plek die nog geschreven moet
+   worden. Het staat in server.js vóór er een andere module geladen is.
+
+   WAT HET DOET, twee dingen:
+
+     1. De oude doorgang van een object naar zijn voorouder is weg. Node biedt
+        precies dit zelf aan (--disable-proto=delete); hier staat het in de
+        code, zodat het niet afhangt van hoe iemand de server start. De
+        schrijfwijze `{ __proto__: null }` is taal en geen doorgang, en werkt.
+     2. Aan de gedeelde voorouder, en aan de functies die eraan hangen, kan
+        niets meer worden TOEGEVOEGD. Wie het toch probeert krijgt een fout in
+        zijn eigen verzoek (en in een bestand zonder 'use strict' gebeurt er
+        niets); de volgende bezoeker merkt er in geen van beide gevallen iets van.
+
+   WAT HET NIET DOET. Iets VERVANGEN dat er al staat kan nog, met opzet:
+   scripts/kernbron.js en scripts/lib/routeherkomst.js wikkelen Object.assign in
+   terwijl zij de server laden, en zetten hem daarna terug. En een naam als
+   `constructor` vindt nog steeds een functie in plaats van niets; een plek die
+   daarop kan stuiten hoort eigenVeld te gebruiken.
+
+   Gemeten op 28 december 2026: opzoeken, kopieren, JSON heen en terug, sorteren
+   en lopen over 200.000 rijen kost met en zonder dit slot hetzelfde. */
+'use strict';
+
+function sluit() {
+  delete Object.prototype.__proto__;
+  for (const naam of Object.getOwnPropertyNames(Object.prototype)) {
+    const waarde = Object.prototype[naam];
+    if (typeof waarde === 'function') Object.preventExtensions(waarde);
+  }
+  Object.preventExtensions(Object.prototype);
+}
+
+module.exports = { sluit };

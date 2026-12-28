@@ -38,6 +38,7 @@
 'use strict';
 
 const klok = require('../../lib/klok');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const STAND = { GROEN: 'GROEN', AMBER: 'AMBER', ROOD: 'ROOD',
   QUARANTAINE: 'QUARANTAINE', ONGEMETEN: 'ONGEMETEN' };
@@ -60,7 +61,7 @@ function maakGezondheid({ db, save, nu }) {
   function rij(cap) {
     const k = String(cap || '');
     const R = alles();
-    if (!R[k]) R[k] = { cap: k, goed: 0, mis: 0, vensterAt: tijd(), roodSinds: null,
+    if (!eigenVeld(R, k)) R[k] = { cap: k, goed: 0, mis: 0, vensterAt: tijd(), roodSinds: null,
       quarantaine: null, laatsteFout: null, verloop: [] };
     /* Het venster rolt: bij de eerste meting na een uur beginnen de tellers
        opnieuw. Geen timer, want een timer in een kernmodule is een tweede
@@ -115,6 +116,7 @@ function maakGezondheid({ db, save, nu }) {
     if (t.length < 10) return { status: 400, error: 'Quarantaine vraagt een reden: wat is er aan de hand?' };
     const wie = String(door || '').slice(0, 60);
     if (!wie) return { status: 400, error: 'Wie zet dit onderdeel dicht?' };
+    if (!kanSleutel(cap)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(cap);
     zetQuarantaine(r, t, wie);
     save();
@@ -127,6 +129,7 @@ function maakGezondheid({ db, save, nu }) {
   function geefVrij(cap, door) {
     const wie = String(door || '').slice(0, 60);
     if (!wie) return { status: 400, error: 'Wie geeft dit onderdeel vrij?' };
+    if (!kanSleutel(cap)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(cap);
     if (!r.quarantaine) return { status: 409, error: 'Dit onderdeel staat niet in quarantaine.' };
     r.verloop.unshift({ at: tijd(), wat: 'vrijgegeven', reden: null, door: wie });

@@ -63,7 +63,9 @@ test('4. zoeken telt verschenen sites per dag, en een lege zoekopdracht huisbree
   blader.zoek('oesterbar');
   blader.zoek('Oesterbar ');
   assert.equal(s.vindbaar.leeg.oesterbar, 2);
-  assert.equal(saves(), 4);
+  for (let i = 0; i < 2; i++) blader.zoek('constructor');   // ook een woord dat elk object al kent is gewoon een woord
+  assert.equal(Object.assign({}, s.vindbaar.leeg).constructor, 2);
+  assert.equal(saves(), 6);
   assert.equal(JSON.stringify(s.vindbaar).includes('zoeker'), false);
 });
 

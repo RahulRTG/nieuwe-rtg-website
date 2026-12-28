@@ -27,7 +27,9 @@ const { demoAan } = require('../demostand');
 const { CATS, PLOEG } = require('../stadsweefsel/categorien');
 const tijdzone = require('../tijdzone');
 const MELD_STATUS = ['nieuw', 'in behandeling', 'gepland', 'opgelost', 'afgewezen'];
+// `__proto__: null`: een lijst kent alleen de woorden die erin staan
 const BURGERZAKEN = {
+  __proto__: null,
   paspoort: { label: 'Paspoort', duurMin: 15, balie: true },
   id: { label: 'Identiteitskaart', duurMin: 15, balie: true },
   rijbewijs: { label: 'Rijbewijs', duurMin: 15, balie: true },
@@ -36,11 +38,12 @@ const BURGERZAKEN = {
   verhuizing: { label: 'Verhuizing doorgeven', duurMin: 0, balie: false }
 };
 const VERGUNNINGEN = {
+  __proto__: null,
   bouw: 'Omgevings-/bouwvergunning', evenement: 'Evenementenvergunning', terras: 'Terrasvergunning',
   horeca: 'Horeca-exploitatie', kap: 'Kapvergunning', standplaats: 'Standplaats/markt'
 };
 const VERG_STATUS = ['ingediend', 'in behandeling', 'verleend', 'geweigerd'];
-const FRACTIES = { rest: 'Restafval', gft: 'GFT & etensresten', papier: 'Papier & karton', pmd: 'PMD (plastic/blik/pak)' };
+const FRACTIES = { __proto__: null, rest: 'Restafval', gft: 'GFT & etensresten', papier: 'Papier & karton', pmd: 'PMD (plastic/blik/pak)' };
 const BALIE_SLOTS = ['09:00', '09:30', '10:00', '10:30', '11:00', '11:30', '13:30', '14:00', '14:30', '15:00', '15:30'];
 
 function maakGemeente({ db, save, crypto, anthropic, findSupplier, notify, notifySupplier, sseToSupplier, weefsel }) {

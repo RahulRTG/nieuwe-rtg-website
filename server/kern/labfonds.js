@@ -1,4 +1,5 @@
 const EENHEID = require('./geld/eenheid');
+const { eigenVeld } = require('./util');
 /* Het Lab-fonds (kern/labfonds): leden zamelen samen geld in voor het RTF
    Onderzoekslab. Het opgehaalde geld wordt PER LOCATIE verdeeld, zodat elke plek
    zelf in zijn eigen omgeving kan investeren. Wat er per locatie met de pot
@@ -53,7 +54,7 @@ module.exports = ({ db, save, crypto, anthropic, livinglab, bijeen, inBundel }) 
     }
     return f;
   }
-  const loc = (id) => F().locaties[String(id || '')];
+  const loc = (id) => eigenVeld(F().locaties, id);
   // lezen zonder scheppen -- zie kijk() in kern/eigencollectie.js
   const vindV = (id) => (eigen.kijk('labFonds').voorstellen || []).find(v => v.id === String(id || ''));
 

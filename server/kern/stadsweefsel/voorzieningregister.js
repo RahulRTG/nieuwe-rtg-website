@@ -13,6 +13,8 @@
    bedrijfspand.
 
    Krijgt de gedeelde ctx-onderdelen van ./voorzieningen.js. */
+const { eigenVeld } = require('../util');
+
 module.exports = ({ bak, save, crypto, nu, geo, obj, schoon, SOORTEN }) => {
   /* Een voorziening vastleggen. Het object komt in het gewone register (dus op
      de kaart, met een conditie en een beheerder); de capaciteit en de wachttijd
@@ -20,7 +22,7 @@ module.exports = ({ bak, save, crypto, nu, geo, obj, schoon, SOORTEN }) => {
      een bedrijfspand. */
   function voorzieningMaak({ soort, naam, lat, lng, plekken, wachtDagen, doelgroep, organisatie, wie }) {
     const s = String(soort || '');
-    if (!SOORTEN[s]) return { status: 400, error: 'Kies een soort: ' + Object.keys(SOORTEN).join(', ') + '.' };
+    if (!eigenVeld(SOORTEN, s)) return { status: 400, error: 'Kies een soort: ' + Object.keys(SOORTEN).join(', ') + '.' };
     const r = obj.objectMaak({ soort: 'pand', naam: schoon(naam, 80) || SOORTEN[s], lat, lng,
       eigenaar: schoon(organisatie, 60) || 'gemeente', beheerder: schoon(organisatie, 60) || 'welzijnsorganisatie' });
     if (!r.ok) return r;
@@ -36,7 +38,7 @@ module.exports = ({ bak, save, crypto, nu, geo, obj, schoon, SOORTEN }) => {
   }
 
   function voorzieningZet({ id, plekken, wachtDagen, open, wie }) {
-    const v = bak().voorzieningen[String(id || '')];
+    const v = eigenVeld(bak().voorzieningen, id);
     if (!v) return { status: 404, error: 'Onbekende voorziening.' };
     if (plekken !== undefined) v.plekken = Number(plekken) >= 0 ? Math.round(Number(plekken)) : v.plekken;
     if (wachtDagen !== undefined) v.wachtDagen = Number(wachtDagen) >= 0 ? Math.round(Number(wachtDagen)) : v.wachtDagen;

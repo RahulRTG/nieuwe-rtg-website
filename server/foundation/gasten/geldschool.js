@@ -14,6 +14,8 @@
    Gemount vanuit foundation/gasten.js op de gedeelde context. Het lui
    bijboeken van weekgeld woont in kern/tiener.js (bij het potje zelf),
    zodat het kind het ook ziet zonder dat een ouder eerst kijkt. */
+const { eigenVeld } = require('../../kern/util');
+
 module.exports = (ctx) => {
   const { router, save, rid, familieVan, isGast } = ctx;
   const magGeld = s => ['beheerder', 'ouder'].includes(s.p.rol);
@@ -44,7 +46,7 @@ module.exports = (ctx) => {
   router.post('/gezin/geldschool/weekgeld', (req, res) => {
     const s = familieVan(req, res); if (!s) return;
     if (!magGeld(s)) return res.status(403).json({ error: 'Alleen een ouder of de beheerder gaat over het weekgeld.' });
-    const p = s.g.profielen[String(req.body.pid || '')];
+    const p = eigenVeld(s.g.profielen, req.body.pid);
     if (!p || isGast(p)) return res.status(404).json({ error: 'Dit gezinslid bestaat niet.' });
     const c = Math.round(Number(req.body.centenPerWeek));
     if (!Number.isFinite(c) || c < 0 || c > 10000) return res.status(400).json({ error: 'Kies een weekbedrag tussen 0 en 100 euro.' });
@@ -60,7 +62,7 @@ module.exports = (ctx) => {
   router.post('/gezin/geldschool/verzilver', (req, res) => {
     const s = familieVan(req, res); if (!s) return;
     if (!magGeld(s)) return res.status(403).json({ error: 'Alleen een ouder of de beheerder verzilvert sterren.' });
-    const p = s.g.profielen[String(req.body.pid || '')];
+    const p = eigenVeld(s.g.profielen, req.body.pid);
     if (!p || isGast(p)) return res.status(404).json({ error: 'Dit gezinslid bestaat niet.' });
     const sterren = Math.round(Number(req.body.sterren));
     const centen = Math.round(Number(req.body.centen));

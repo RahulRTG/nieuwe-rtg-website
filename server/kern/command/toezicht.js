@@ -23,6 +23,7 @@
 'use strict';
 
 const { NIVEAUS } = require('../frictie');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
   function reg() {
@@ -36,7 +37,7 @@ function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
 
   function agent(naam) {
     const r = reg();
-    if (!r[naam]) r[naam] = { naam, gemaakt: new Date().toISOString(), acties: [], centen: [],
+    if (!eigenVeld(r, naam)) r[naam] = { naam, gemaakt: new Date().toISOString(), acties: [], centen: [],
       gestopt: false, stopReden: null, mislukt: 0, gelukt: 0, mag: [] };
     return r[naam];
   }
@@ -111,6 +112,7 @@ function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
 
   function zetGrenzen(naam, mogen, door, reden) {
     if (!door) return { error: 'Zonder herleidbare actor worden er geen agent-rechten gezet.', status: 403 };
+    if (!kanSleutel(naam)) return { error: NAAM_KAN_NIET, status: 400 };
     const a = agent(naam);
     const voor = { mag: a.mag.slice() };
     a.mag = Array.isArray(mogen) ? mogen.map(String) : [];
@@ -122,6 +124,7 @@ function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
 
   function stop(naam, door, reden) {
     if (!door) return { error: 'Zonder herleidbare actor wordt er geen agent gestopt.', status: 403 };
+    if (!kanSleutel(naam)) return { error: NAAM_KAN_NIET, status: 400 };
     const a = agent(naam);
     a.gestopt = true; a.stopReden = String(reden || 'met de hand gestopt'); a.stopDoor = String(door);
     if (save) save();
@@ -132,6 +135,7 @@ function maakToezicht({ opslag, save, journaal, beleid, zwaar }) {
 
   function hervat(naam, door, reden) {
     if (!door) return { error: 'Zonder herleidbare actor wordt er geen agent hervat.', status: 403 };
+    if (!kanSleutel(naam)) return { error: NAAM_KAN_NIET, status: 400 };
     const a = agent(naam);
     // stopte het toezicht hem zelf (te veel mislukt), dan vraagt hervatten het zware recht
     const f = a.gestopt && a.stopDoor === 'toezicht' && zwaar ? zwaar(door, 'agent-ontgrendelen') : null;

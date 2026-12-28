@@ -22,6 +22,8 @@
    4. EEN CONTROLELIJST DIE JE NIET KUNT AFVINKEN ZONDER HEM TE DOEN. Elke
       vraag krijgt een eigen antwoord; "alles akkoord" in een keer bestaat niet
       als knop, want dat is precies hoe die lijsten waardeloos worden. */
+const { eigenVeld, kanSleutel } = require('../../../kern/util');
+
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, horeca } = kern;
   const { H, nu, id } = horeca;
@@ -37,7 +39,8 @@ module.exports = (kern) => {
     const min = req.body.min != null ? Number(req.body.min) : null;
     const max = req.body.max != null ? Number(req.body.max) : null;
     if (min == null && max == null) return res.status(400).json({ error: 'Geef een onder- of bovengrens; zonder grens is een meting geen controle.' });
-    const key = schoon(req.body.id, 20) || id(3);
+    const eigenId = schoon(req.body.id, 20);
+    const key = eigenId && kanSleutel(eigenId) ? eigenId : id(3);
     ha.punten[key] = { id: key, naam, min, max, eenheid: schoon(req.body.eenheid, 5) || 'C',
       frequentie: schoon(req.body.frequentie, 30) || 'dagelijks', at: nu() };
     save();
@@ -46,7 +49,7 @@ module.exports = (kern) => {
 
   app.post('/api/supplier/horeca/haccp/meting', supplierAuth, (req, res) => {
     const ha = HA(req.supplier.code);
-    const punt = ha.punten[String(req.body.puntId || '')];
+    const punt = eigenVeld(ha.punten, req.body.puntId);
     if (!punt) return res.status(404).json({ error: 'Dat meetpunt kennen we niet.' });
     const waarde = Number(req.body.waarde);
     if (!Number.isFinite(waarde)) return res.status(400).json({ error: 'Wat is er gemeten?' });
@@ -123,7 +126,7 @@ module.exports = (kern) => {
 
   app.post('/api/supplier/horeca/haccp/batch/weg', supplierAuth, (req, res) => {
     const ha = HA(req.supplier.code);
-    const b = ha.batches[String(req.body.batchId || '')];
+    const b = eigenVeld(ha.batches, req.body.batchId);
     if (!b) return res.status(404).json({ error: 'Die batch kennen we niet.' });
     const reden = schoon(req.body.reden, 120);
     if (!reden) return res.status(400).json({ error: 'Waarom gaat deze batch eraf? (opgemaakt, over de datum, teruggeroepen)' });

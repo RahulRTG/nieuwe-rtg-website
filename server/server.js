@@ -6,6 +6,8 @@
 /* Fail vóór ieder ander onderdeel wanneer de ingebouwde SQLite-runtime mist;
    config/node-versie.js bezit de versiegrens en de uitleg. */
 require('./config/node-versie').eisOndersteundeNode();
+// en vóór iedere andere module: een naam uit een verzoek vindt alleen wat er echt staat
+require('./lib/voorouderslot').sluit();
 
 const { idVanKey } = require('./lib/lidsleutel');
 

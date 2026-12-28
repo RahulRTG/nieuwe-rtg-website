@@ -29,7 +29,7 @@
    handmatig kan bedienen.
 
    Krijgt de gedeelde ctx van kern/stadsweefsel/index.js. */
-const { schoon } = require('../util');
+const { schoon, eigenVeld } = require('../util');
 
 const DAG = 86400000;
 const OEFEN_MAANDEN = 12;   // langer dan een jaar geleden geoefend telt als niet geoefend
@@ -51,7 +51,7 @@ module.exports = (ctx) => {
   function zet({ soort, terugval, lokaal, papier, wie, notitie }) {
     zorgStanden();
     const s = String(soort || '');
-    if (!obj.SOORTEN[s]) return { status: 400, error: 'Onbekende objectsoort: ' + Object.keys(obj.SOORTEN).join(', ') + '.' };
+    if (!eigenVeld(obj.SOORTEN, s)) return { status: 400, error: 'Onbekende objectsoort: ' + Object.keys(obj.SOORTEN).join(', ') + '.' };
     const r = standen()[s] || (standen()[s] = { soort: s, geoefendAt: null, at: nu() });
     if (terugval !== undefined) r.terugval = schoon(terugval, 200);
     if (lokaal !== undefined) r.lokaal = schoon(lokaal, 200);
@@ -67,7 +67,7 @@ module.exports = (ctx) => {
      een naam en een datum: niemand kan hier per ongeluk in slagen. */
   function oefen({ soort, wie, notitie, gelukt }) {
     zorgStanden();
-    const r = standen()[String(soort || '')];
+    const r = eigenVeld(standen(), soort);
     if (!r) return { status: 404, error: 'Voor die soort staat geen terugvalstand.' };
     const naam = schoon(wie, 60);
     if (!naam) return { status: 400, error: 'Wie heeft geoefend?' };

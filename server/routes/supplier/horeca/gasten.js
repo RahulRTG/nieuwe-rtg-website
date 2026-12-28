@@ -7,6 +7,8 @@
 
    Stond in ./personeel.js en is een eigen deellaag geworden toen dat bestand
    tegen de 10 kB-grens aankroop: een gast is geen personeelszaak. */
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../../../kern/util');
+
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, horeca } = kern;
   const { H, Hlees, nu } = horeca;
@@ -20,9 +22,10 @@ module.exports = (kern) => {
     const naam = schoon(req.body.naam, 60);
     if (!naam) return res.status(400).json({ error: 'Om wie gaat het?' });
     const sleutel = naam.toLowerCase();
+    if (!kanSleutel(sleutel)) return res.status(400).json({ error: NAAM_KAN_NIET });
     const punten = req.body.punten != null ? Math.round(Number(req.body.punten) || 0) : null;
     if (punten !== null) {
-      const bestaand = (Hlees(req.supplier.code).gasten || {})[sleutel];
+      const bestaand = eigenVeld(Hlees(req.supplier.code).gasten, sleutel);
       if ((bestaand ? bestaand.punten : 0) + punten < 0) {
         return res.status(400).json({ error: 'Een gast kan niet minder dan nul punten hebben.' });
       }
@@ -30,7 +33,7 @@ module.exports = (kern) => {
 
     const h = H(req.supplier.code);
     if (!h.gasten) h.gasten = {};
-    const g = h.gasten[sleutel] || (h.gasten[sleutel] = { naam, punten: 0, bezoeken: 0, at: nu() });
+    const g = eigenVeld(h.gasten, sleutel) || (h.gasten[sleutel] = { naam, punten: 0, bezoeken: 0, at: nu() });
     if (req.body.allergie !== undefined) g.allergie = schoon(req.body.allergie, 120) || null;
     if (req.body.voorkeur !== undefined) g.voorkeur = schoon(req.body.voorkeur, 160) || null;
     if (req.body.notitie) g.notities = (g.notities || []).concat([{ tekst: schoon(req.body.notitie, 200), at: nu(), door: req.actor.name }]).slice(-20);

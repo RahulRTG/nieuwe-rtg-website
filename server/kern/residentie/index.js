@@ -7,6 +7,7 @@
    geen scores, geen streaks, geen koop-lussen -- de catalogus is inbegrepen.
    Volgt het vaste kern-patroon maakResidentie(state). */
 const { MEUBELS, ZALEN, SUITE, DELUXE } = require('./zalen');
+const { eigenVeld } = require('../util');
 const TTL = 90000; // wie 90s niets laat horen, is de kamer uit
 
 function maakResidentie({ db, save, schoon, sseToCustomer }) {
@@ -20,9 +21,10 @@ function maakResidentie({ db, save, schoon, sseToCustomer }) {
 
   // kamer-id -> de plattegrond (zaal of suite); suites heten 'suite:<codenaam>'
   function plattegrond(id) {
-    if (ZALEN[id]) return { ...ZALEN[id], id, soort: 'zaal' };
+    const zaal = eigenVeld(ZALEN, id);
+    if (zaal) return { ...zaal, id, soort: 'zaal' };
     if (id.startsWith('suite:')) {
-      const eigenaarKey = R().wie[id.slice(6)];
+      const eigenaarKey = eigenVeld(R().wie, id.slice(6));
       const s = eigenaarKey && R().suites[eigenaarKey];
       if (!s) return null;
       return { id, soort: 'suite', naam: s.naam, sub: 'de suite van ' + s.codenaam, b: SUITE.b, d: SUITE.d,

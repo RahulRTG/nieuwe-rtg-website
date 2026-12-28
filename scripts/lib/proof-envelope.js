@@ -11,9 +11,10 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const Architect = require('./codearchitect');
+const Cure = require('./proof-envelope-cure');
 
-const FORMAT = 'rtg-proof-envelope-v1';
-const CONTRACT_VERSION = 1;
+const FORMAT = 'rtg-proof-envelope-v2';
+const CONTRACT_VERSION = 2;
 const STATUSES = new Set(['VALID', 'INSUFFICIENT_CONTEXT', 'CONFLICT']);
 const RISKS = new Set(['low', 'medium', 'high', 'critical']);
 const FULL_GATES = [
@@ -237,7 +238,10 @@ function evidenceState(root, head, screens) {
 
 function validateEnvelope(envelope, options = {}) {
   const errors = [];
-  const warnings = [];
+  const warnings = Cure.validateReview(envelope && envelope.cure, {
+    root: options.root || Architect.WORTEL, head: options.currentHead || envelope?.git?.headCommit,
+    taskId: envelope?.task?.id, allowedFiles: envelope?.scope?.allowedFiles
+  });
   const required = ['format', 'contractVersion', 'task', 'git', 'scope', 'context', 'tests', 'evidence', 'conflicts', 'validity'];
   for (const key of required) if (!envelope || envelope[key] == null) errors.push('missing:' + key);
   if (!envelope || envelope.format !== FORMAT) errors.push('format');
@@ -331,8 +335,10 @@ function buildEnvelope(options) {
   const clean = parsePorcelain(gitRaw(root, ['status', '--porcelain=v1'], '')).length === 0;
   const ownershipRequired = allowed.some(file => /^public\//.test(file));
   const integrationInsufficient = integration.status === 'UNKNOWN' || (Number.isFinite(integration.behind) && integration.behind > 0);
+  const cure = options.cureReview || (options.cureReviewFile ? Cure.readReview(root, options.cureReviewFile) : null);
+  const cureErrors = Cure.validateReview(cure, { root, head, taskId: options.taskId, allowedFiles: allowed });
   const status = detected.length ? 'CONFLICT'
-    : contextStatus !== 'voldoende' || unknown.length || !clean || integrationInsufficient || (ownershipRequired && !screens.length)
+    : cureErrors.length || contextStatus !== 'voldoende' || unknown.length || !clean || integrationInsufficient || (ownershipRequired && !screens.length)
       ? 'INSUFFICIENT_CONTEXT' : 'VALID';
   const architectSummary = {
     taskClass: context.taakklasse,
@@ -398,6 +404,7 @@ function buildEnvelope(options) {
       narrowingAllowed: false
     },
     evidence: evidenceState(root, head, screens),
+    cure,
     conflicts: {
       worktrees,
       pullRequests: prs,
@@ -413,7 +420,8 @@ function buildEnvelope(options) {
         ...(Number.isFinite(integration.behind) && integration.behind > 0 ? ['HEAD loopt ' + integration.behind + ' commit(s) achter op de lokale integratiereferentie'] : []),
         ...(ownershipRequired && !screens.length ? ['geen producteigenaar voor het geraakte scherm of de gedeelde presentatielaag vastgesteld'] : []),
         ...(contextStatus !== 'voldoende' ? ['Code Architect-context is ' + contextStatus] : []),
-        ...unknown
+        ...unknown,
+        ...cureErrors
       ])
     },
     metrics: {
@@ -425,7 +433,7 @@ function buildEnvelope(options) {
       phases
     }
   };
-  envelope.validation = validateEnvelope(envelope, { currentHead: head });
+  envelope.validation = validateEnvelope(envelope, { currentHead: head, root });
   const bytes = Buffer.byteLength(JSON.stringify(envelope));
   envelope.metrics.contextBytes = bytes;
   envelope.metrics.tokenEstimate.value = Math.ceil(bytes / 4);

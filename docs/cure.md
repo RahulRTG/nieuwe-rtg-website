@@ -88,11 +88,67 @@ Onbekend gedrag wordt niet stil als behouden geclassificeerd.
 
 AGENTS.md verplicht het protocol; instructies alleen zijn geen technische
 garantie. De bestaande deltapoort/ratels/CI bewaken hun gemeten eigenschappen.
-Het verplicht opnemen van alle drie beoordelingen in Proof Envelope,
-taakvoorcontrole en kandidaat-CI is nog open. Een nieuwe gate moet eerst
-positieve, negatieve, verouderde en gemanipuleerde gevallen onderscheiden.
+De Proof Envelope en `codearchitect preflight` vereisen nu drie afzonderlijke,
+brongebonden beoordelingen. Zonder invoer of bij ontbrekende beoordeling,
+verouderde basis, afwijkende taak/scope of verkeerde Git-blob volgt geen groene
+voorcontrole. De volledige kandidaat-CI verplicht nog niet voor iedere opdracht
+een aangeleverde Envelope: die integratie en onafhankelijk beleidsbeheer blijven
+open. Een geslaagde schemacontrole bewijst geen semantische juistheid.
 CURE krijgt geen bevoegdheid om eigen normen, beoordeling of releasepoorten
 te versoepelen. AI schrijft niet zijn eigen onafhankelijke examen.
+
+### Brongebonden taakinspectie
+
+Gebruik de bestaande opdracht `node scripts/codearchitect.js preflight` met
+`--task=<id> --agent=<naam> --subject=<bestand> --allow=<bestanden>` en
+`--cure-review=.release/cure-review.json`. Het reviewbestand is een tijdelijk
+onderdeel van de Envelope, geen tweede schuldregister. Het blijft binnen de
+repository en mag maximaal 256 KiB groot zijn. De Envelope bevat de invoer zodat
+het oordeel later opnieuw kan worden berekend; een zelf ingevulde groene status
+is niet doorslaggevend.
+
+De Envelope gebruikt nu `rtg-proof-envelope-v2` en `contractVersion: 2`;
+oude v1-envelopes zijn geen geldige taakvoorcontrole. De JSON-reviewinvoer bevat `version: 1`, `taskId`, `baseCommit` (volledige huidige
+HEAD), `scope` (exact de toegestane bestanden), `sources` en `assessments`.
+Elke bron is `{ "path": "repo-relatief-pad", "blob": "Git-blob-SHA" }`.
+De blob komt uit `git rev-parse HEAD:<pad>`; alle bestaande scopebestanden
+moeten onderzocht zijn. Extra bronnen voor afnemers, normen en tests mogen
+worden toegevoegd. De controle leest de Git-boom en accepteert uitsluitend
+reguliere bronbestanden; symlinks zijn geen vervangend bronbewijs.
+
+`assessments` bevat afzonderlijk `debtReduction`, `consolidation` en `retirement`.
+Elke beoordeling bevat `decision` (`planned`, `none` of `deferred`), `finding`,
+`rationale`, `validationPlan` en een niet-lege lijst `sources` met verwijzingen
+naar de gebonden bronnen. `planned` is een onderzoeks-/wijzigingsplan, geen
+gekwalificeerde reparatie. `none` en `deferred` vereisen dezelfde bronbinding
+en onderbouwing: terughoudendheid is geldig, een leeg vinkje niet.
+
+De grens is maximaal 200 scopepaden en 200 bronnen per taakinspectie. Splits
+breder werk in controleerbare taken; dit is een invoerbudget, geen inhoudelijke
+kwaliteitsnorm. Ongecontroleerde of ontbrekende bronnen leveren geen groen op.
+Een gewijzigde HEAD vereist een nieuwe inspectie. De bestaande voorwaarde van
+een schone werkboom blijft gelden. Inhoudelijke waarheid van de beoordeling,
+uitgevoerde reductie en gedragsbehoud vragen nog steeds hun bestaande tests,
+bewijsmachine en onafhankelijke review. Deze controle verleent geen uitvoer-,
+merge- of productierechten en sluit omzeiling buiten de CLI nog niet af.
+
+### Kwalificatie van de taakvoorcontrole (28 december 2026)
+
+De gecombineerde regressiereeks telt 130 geslaagde tests zonder skips, waarvan
+25 voor Envelope, CLI en CURE-invoer. Drie geïsoleerde mutaties worden gevangen:
+ontbrekende beoordelingen toestaan, blobvergelijking uitschakelen en een oude
+basis accepteren. Deze proeven zijn door dezelfde ontwikkelaar toegevoegd en
+zijn dus instrumenttests, geen onafhankelijk beheerd CURE-examen. Uitvoering:
+Node 26.15.0 op macOS; de repository vraagt 26.15.1. Remote kwalificatie en
+onafhankelijke beleidsgoedkeuring blijven vereist.
+
+De drie beoordelingen voor deze wijziging: **schuldreductie** sluit de stille
+ontbrekende inspectie in de bestaande preflight; **consolidatie** houdt het oordeel
+in de bestaande Envelope en CLI, zonder tweede bewijsmachine; **retirement**
+verwijdert geen productcode omdat deze taak geen vervangen productimplementatie
+bevat. De invoerhelper is uitsluitend verantwoordelijk voor bronbinding en
+beoordelingsvorm. Algemene semantische zekerheid, universele CI-verplichting en
+veilig autonoom verwijderen worden hiermee niet geclaimd.
 
 ## Eerste probleemklasse: verlies van Git-bestandsidentiteit
 

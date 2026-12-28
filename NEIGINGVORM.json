@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T11:32:26.678Z",
-    "commit": "c98c68e0a",
+    "op": "2026-12-28T11:59:21.101Z",
+    "commit": "23a24e389",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -20,11 +20,6 @@
         ".ontwerp/foundationos/Main.dc.html",
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
-        ".release/afbouw-afloop.json",
-        ".release/golive-bewijs.json",
-        ".release/pr-voorbereiding/bron-rapport.json",
-        ".release/pr-voorbereiding/rapport.json",
-        ".release/productie-status.json",
         ".release/unit-test-fouten.json",
         "9PLUS-BASELINE.json",
         "A11Y-INGELOGD.json",
@@ -436,7 +431,6 @@
         "ZAAKWIG.json",
         "ZERO.md",
         "artifacts/edge-quiet-presence/README.md",
-        "artifacts/experience/reisketen-prestatie.json",
         "artifacts/praktijk/fout-1440.html",
         "artifacts/praktijk/fout-390.html",
         "deploy/AUDIT-SQLITE.md",
@@ -524,10 +518,6 @@
         "index.html",
         "infra/aws-ses/README.md",
         "motor/README.md",
-        "motor/target/.rustc_info.json",
-        "motor/target/release/build/rtg-motor/18a11f6530575e90/fingerprint/bin-rtg-motor.json",
-        "motor/target/release/build/rtg-motor/8020605b8f253fad/fingerprint/bin-rtg-sentinel.json",
-        "motor/target/release/build/rtg-motor/b4681daab52de35a/fingerprint/lib-rtg_motor.json",
         "ontwerp/apps-canvas/Feed.dc.html",
         "ontwerp/apps-canvas/Kringen.dc.html",
         "ontwerp/apps-canvas/LEESMIJ.md",
@@ -3244,6 +3234,7 @@
         "scripts/lib/verificatie-isolatie.js",
         "scripts/lib/verraadtelling.js",
         "scripts/lib/verseboom.js",
+        "scripts/lib/versheid-apart.js",
         "scripts/lib/verstrengeling-verklaringen.js",
         "scripts/lib/verzadiging.js",
         "scripts/lib/voltooi/aankomst.js",
@@ -13674,79 +13665,19 @@
           "pad": ".release"
         },
         {
-          "pad": ".release/pr-voorbereiding"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/1e37e871-1461-49f2-a3cc-682466c262cd"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/256ca3d7-e15e-4cc9-b68b-e48a9e05f399"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/2ec2e2e4-b699-4836-a618-631a9bd60efb"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/363f3f00-90c8-4a74-877e-164a9df66560"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/420e5862-277f-43d8-a0b1-1b3b10edc664"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/77e7e950-f728-43e9-a78d-280393a5d22f"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/798f3edf-a0a3-4ba0-abcf-51534d1856db"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/7bcaaefa-90f4-45d5-8ea8-98b537393de2"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/7cc0482a-7b7b-4d9b-afc0-7124a6aa666d"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/a0c977d7-c849-49c2-87f0-2537fa69ff15"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/c2aadfb3-ff63-4df1-929c-ea109b2b4e4b"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/d4507493-f363-479c-a9a2-0ee5c0aee6b2"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/e17336b8-f018-48e0-9a5a-7e6598ec1744"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/f44657b2-6189-4369-a1dc-ffbb147d38a7"
-        },
-        {
-          "pad": ".release/pr-voorbereiding/f9858548-2af6-41d9-9c49-3761d8e1317e"
-        },
-        {
           "pad": "artifacts"
         },
         {
           "pad": "artifacts/edge-quiet-presence"
         },
         {
-          "pad": "artifacts/experience"
-        },
-        {
           "pad": "artifacts/heritage-final"
-        },
-        {
-          "pad": "artifacts/mobile-content"
         },
         {
           "pad": "artifacts/praktijk"
         },
         {
-          "pad": "artifacts/reisprogramma"
-        },
-        {
           "pad": "artifacts/rtg-edge-screenshots"
-        },
-        {
-          "pad": "artifacts/world-palette"
         },
         {
           "pad": "bin"
@@ -13810,51 +13741,6 @@
         },
         {
           "pad": "motor/src"
-        },
-        {
-          "pad": "motor/target"
-        },
-        {
-          "pad": "motor/target/release"
-        },
-        {
-          "pad": "motor/target/release/build"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/18a11f6530575e90"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/18a11f6530575e90/fingerprint"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/18a11f6530575e90/out"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/8020605b8f253fad"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/8020605b8f253fad/fingerprint"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/8020605b8f253fad/out"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/b4681daab52de35a"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/b4681daab52de35a/fingerprint"
-        },
-        {
-          "pad": "motor/target/release/build/rtg-motor/b4681daab52de35a/out"
-        },
-        {
-          "pad": "motor/target/release/examples"
-        },
-        {
-          "pad": "motor/target/release/incremental"
         },
         {
           "pad": "motor/tests"
@@ -15156,12 +15042,6 @@
           "pad": "server/opzet"
         },
         {
-          "pad": "server/opzet/data"
-        },
-        {
-          "pad": "server/opzet/data/theater"
-        },
-        {
           "pad": "server/papieren"
         },
         {
@@ -15403,7 +15283,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2734,
+        "plekken": 2733,
         "domeinen": 448,
         "alsVeld": 331,
         "vrij": false,
@@ -15448,7 +15328,7 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1699,
+        "plekken": 1698,
         "domeinen": 395,
         "alsVeld": 304,
         "vrij": false,
@@ -15463,17 +15343,17 @@
       },
       {
         "naam": "verval",
-        "plekken": 1447,
-        "domeinen": 374,
+        "plekken": 1445,
+        "domeinen": 373,
         "alsVeld": 242,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACADEMY.md"
+          "ACADEMY.md",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {
@@ -15493,8 +15373,8 @@
       },
       {
         "naam": "geheugen",
-        "plekken": 869,
-        "domeinen": 299,
+        "plekken": 868,
+        "domeinen": 298,
         "alsVeld": 45,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15508,17 +15388,17 @@
       },
       {
         "naam": "signaal",
-        "plekken": 682,
-        "domeinen": 262,
+        "plekken": 680,
+        "domeinen": 261,
         "alsVeld": 54,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".github",
-          ".release",
           "A11Y-INGELOGD.json",
           "AANROEPGRAAF.json",
           "AANVOERVORM.json",
-          "ACTIVERING.json"
+          "ACTIVERING.json",
+          "AFBOUWPROGRAMMA.md"
         ]
       },
       {

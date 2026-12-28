@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T11:32:13.926Z",
-  "commit": "c98c68e0a",
+  "op": "2026-12-28T11:59:06.720Z",
+  "commit": "23a24e389",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -5614,7 +5614,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -5879,7 +5878,6 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
-    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -5968,60 +5966,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
-    },
-    {
-     "pad": "server/data/backups"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798450034901-2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798450034901-2026-12-28/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798452734926-2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798452734926-2026-12-28/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798455434892-2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798455434892-2026-12-28/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798455434892-2026-12-28/outbox"
-    },
-    {
-     "pad": "server/data/backups/2026-12-27"
-    },
-    {
-     "pad": "server/data/backups/2026-12-27/journaal"
-    },
-    {
-     "pad": "server/data/backups/2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/2026-12-28/journaal"
-    },
-    {
-     "pad": "server/data/backups/2026-12-28/outbox"
-    },
-    {
-     "pad": "server/data/journaal"
-    },
-    {
-     "pad": "server/data/outbox"
-    },
-    {
-     "pad": "server/data/quarantaine"
-    },
-    {
-     "pad": "server/data/vertaalkast"
     },
     {
      "pad": "server/db"
@@ -6790,12 +6734,6 @@
     },
     {
      "pad": "server/opzet"
-    },
-    {
-     "pad": "server/opzet/data"
-    },
-    {
-     "pad": "server/opzet/data/theater"
     },
     {
      "pad": "server/papieren"

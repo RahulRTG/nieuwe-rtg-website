@@ -1175,6 +1175,7 @@ function telInlineStijl(lees, bestanden) {
       Zelfde behandeling.
    ========================================================================== */
 const PRESTATIEBESTAND = path.join(WORTEL, 'BEPROEVING.json');
+const MACHINEPAAR = require('./lib/machinepaar');
 /* De ACTUELE meting, los van de geaccepteerde lat hierboven. scripts/beproeving.js
    schrijft dit bestand na ELKE ronde, ook een gezakte -- zie de uitleg daar. Punt
    1 hierboven ("het bestand ontbreekt") kende maar twee standen, en daardoor
@@ -2273,6 +2274,7 @@ function main() {
 
   /* ---------- de prestatiehelft ---------- */
   const pres = leesPrestatie();
+  const machinepaar = MACHINEPAAR.lees();
   const presNorm = norm.prestatie || {};
   const heeftGrond = Object.keys(presNorm).length > 0;
   const presNieuw = [], presBeter = [];
@@ -2340,7 +2342,12 @@ function main() {
       const o = oordeel(m, v, n);
       const merk = o === 'slechter' ? '\x1b[31mSLECHTER\x1b[0m' : o === 'beter' ? '\x1b[32mbeter   \x1b[0m' : '\x1b[2mgelijk  \x1b[0m';
       console.log('  ' + merk + '  ' + m.sleutel.padEnd(22) + String(v).padStart(6) + '\x1b[2m  (norm: ' + n + ')\x1b[0m');
-      if (o === 'slechter') slechter.push({ m, nu: v, norm: n });
+      /* Mat de weekronde main op dezelfde machine (lib/machinepaar.js), en is deze meting niet
+         trager, dan is de lat hier een streefdoel. Zonder zo'n paar blijft hij hard. */
+      const paarUitslag = o === 'slechter' && MACHINEPAAR.geldtVoor(machinepaar, pres) && machinepaar.resultaten[m.sleutel];
+      if (paarUitslag && !paarUitslag.trager)
+        console.log('  \x1b[33mSTREEFDOEL OPEN\x1b[0m  niet trager dan main; ' + MACHINEPAAR.zin(m.sleutel, paarUitslag));
+      else if (o === 'slechter') slechter.push({ m, nu: v, norm: n });
       if (o === 'beter') presBeter.push({ m, nu: v, norm: n });
     }
     for (const n of presNieuw)

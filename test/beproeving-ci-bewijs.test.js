@@ -243,3 +243,74 @@ test('de schuldproducent hergebruikt de volledige bron-, start- en machinebeoord
     for (const fout of gedeeld.fouten) assert.ok(schuld.blockers.includes(fout));
   }
 });
+
+/* SNELHEID TEGEN MAIN OP DEZELFDE MACHINE (scripts/lib/machinepaar.js, besluit eigenaar van
+   28 december 2026). Drie metingen: de kandidaat, main, en nog eens de kandidaat. */
+const PAAR = require('../scripts/lib/machinepaar');
+const MAIN = 'c'.repeat(40);
+function drie(eerste = {}, main = {}, tweede = {}) {
+  const maak = (commit, minuut, meters) => meting({ gedraaid: '2026-10-01T10:' + minuut + ':00.000Z',
+    stempel: { commit, boomVuil: false, instrument: 'scripts/beproeving.js', node: 'v26.1.0' },
+    meters: { p99Ms: 233, eventLoopP99Ms: 130, doorvoerPerSec: 430, ...meters } });
+  return { eerste: maak(COMMIT, '01', eerste), basis: maak(MAIN, '10', main), tweede: maak(COMMIT, '20', tweede),
+    kandidaatCommit: COMMIT, basisCommit: MAIN };
+}
+const oordeelMet = (d, paar = PAAR.vergelijk(d)) => bewijs.beoordeel({ meting: d.eerste, norm, start,
+  verwachteCommit: COMMIT, verwachteNodeMajor: 26, vandaag: '2026-10-01', paar });
+
+test('machinepaar: een trage runner is niet rood zolang de kandidaat main bijhoudt, en de lat blijft in beeld', () => {
+  const d = drie(), r = oordeelMet(d);
+  assert.deepEqual(r.fouten, []);
+  assert.equal(r.ok, true);
+  assert.equal(r.resultaten.eventLoopP99Ms.gehaald, false);
+  assert.match(r.streefdoelen.join('\n'), /eventLoopP99Ms is 130/);
+  assert.equal(oordeelMet(d, null).ok, false, 'zonder paar blijft de vaste lat hard');
+});
+
+test('machinepaar: rood als beide metingen slechter zijn, niet bij een uitschieter, en ook op doorvoer', () => {
+  const traag = oordeelMet(drie({ eventLoopP99Ms: 150 }, {}, { eventLoopP99Ms: 160 }));
+  assert.equal(traag.ok, false);
+  assert.match(traag.fouten.join('\n'), /trager dan main.*eventLoopP99Ms: 150 en 160.*130/);
+  assert.equal(oordeelMet(drie({ eventLoopP99Ms: 190 })).ok, true, 'een van de twee is ruis');
+  assert.equal(oordeelMet(drie({ eventLoopP99Ms: 142 }, {}, { eventLoopP99Ms: 142 })).ok, true, 'binnen de marge');
+  assert.equal(oordeelMet(drie({ doorvoerPerSec: 380 }, {}, { doorvoerPerSec: 370 })).ok, false);
+  // een gehaald streefdoel praat een echte vertraging niet goed
+  const snel = { p99Ms: 100, eventLoopP99Ms: 50 };
+  assert.equal(oordeelMet(drie(snel, { p99Ms: 55, eventLoopP99Ms: 30 }, snel)).ok, false);
+});
+
+test('machinepaar: ontbrekend, ongeldig of andermans bewijs is nooit een vrijspraak', () => {
+  const kapot = [d => { d.basis = null; }, d => { d.tweede = null; }, d => { d.basis.oordeel = 'GEZAKT'; },
+    d => { d.basis.stempel.commit = 'd'.repeat(40); }, d => { d.tweede.stempel.boomVuil = true; },
+    d => { d.basis.machine.kernen = 8; }, d => { d.basis.gedraaid = '2026-10-01T10:30:00.000Z'; },
+    d => { d.basisCommit = COMMIT; }, d => { delete d.basis.meters.doorvoerPerSec; }];
+  for (const breek of kapot) {
+    const d = drie(); breek(d);
+    const paar = PAAR.vergelijk(d);
+    assert.ok(paar.fouten.length, String(breek));
+    assert.equal(PAAR.geldtVoor(paar, d.eerste), false);
+    assert.equal(oordeelMet(d, paar).ok, false, 'dan geldt de vaste lat weer');
+  }
+  const d = drie(), ander = { ...PAAR.vergelijk(d), gedraaid: '2026-10-01T09:00:00.000Z' };
+  assert.equal(PAAR.geldtVoor(ander, d.eerste), false, 'een paar van een andere ronde');
+});
+
+test('machinepaar: de basis is main, en op main zelf een versie van minstens een week eerder', () => {
+  const { kiesBasis } = require('../scripts/beproeving-paar');
+  const git = (opMain, eerder) => Object.assign(() => COMMIT, { stil: a => a[0] === 'rev-parse' ? MAIN
+    : a[0] === 'merge-base' ? (opMain ? '' : null) : (assert.ok(a.includes('--before=2026-12-21T00:00:00.000Z')), eerder) });
+  const nu = Date.parse('2026-12-28T00:00:00.000Z');
+  assert.equal(kiesBasis(git(false), nu).basis, MAIN);
+  assert.equal(kiesBasis(git(true, 'e'.repeat(40)), nu).basis, 'e'.repeat(40));
+  assert.match(kiesBasis(git(true, null), nu).fout, /week eerder/);
+  assert.match(kiesBasis(Object.assign(() => COMMIT, { stil: () => null }), nu).fout, /origin\/main ontbreekt/);
+});
+
+test('machinepaar: de weekronde meet het paar na de storm en voor de controle, en bewaart het', () => {
+  const { ontleed } = require('../scripts/lib/werkstroom');
+  const stappen = ontleed(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ronde.yml'), 'utf8')).jobs.beproeving.steps;
+  const plek = re => stappen.findIndex(s => re.test(s.run || ''));
+  const paar = plek(/^node scripts\/beproeving-paar\.js/);
+  assert.ok(plek(/^npm run beproeving/) < paar && paar < plek(/--controleer/) && plek(/--controleer/) < plek(/^npm run norm/));
+  assert.match(stappen.find(s => s.uses?.startsWith('actions/upload-artifact@')).with.path, /beproeving-ci-paar\.json/);
+});

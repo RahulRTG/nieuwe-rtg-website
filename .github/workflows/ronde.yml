@@ -493,12 +493,17 @@ jobs:
       # in beeld was, en dan weet je wel DAT hij zakte en niet waarop.
       - name: De Beproeving (sqlite-schaal)
         run: npm run beproeving 2>&1 | tee beproeving.log
-      # Ook na een crash of rood oordeel uitvoeren. Deze poort vergelijkt alleen
-      # met exact de bron uit NORM.json en een kalibratie binnen factor 1,4. De
-      # verlopen p99- en event-loop-schuld gebruikt de oude lat uit datzelfde
-      # register; een gewone groene Beproeving of een getal van andere hardware volstaat
-      # dus niet. De log wordt apart bewaard omdat ook de validator kan zakken.
-      - name: Exacte prestatie-aflossing controleren
+      # DEZELFDE MACHINE, TWEE VERSIES (besluit eigenaar, 28 december 2026). GitHub
+      # wijst elke ronde een andere machine toe, en een commit gaf daardoor een
+      # event-loop-p99 die tot een factor drie uiteenliep. Deze stap meet main en
+      # daarna nog eens de kandidaat: rood betekent dat onze code trager werd.
+      - name: Main en nog eens de kandidaat op dezelfde machine
+        run: node scripts/beproeving-paar.js 2>&1 | tee beproeving-paar.log
+      # Ook na een crash of rood oordeel uitvoeren. De snelheid wordt hier tegen
+      # main op dezelfde machine gelegd (scripts/lib/machinepaar.js); de lat uit
+      # NORM.json staat er als streefdoel bij. Ontbreekt de vergelijking, dan zakt
+      # deze stap. Commit, schone boom, Node en de Beproeving zelf blijven hard.
+      - name: Niet trager dan main, en hoe ver het streefdoel is
         if: always()
         env:
           RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
@@ -560,8 +565,8 @@ jobs:
             fi
             echo ''
             echo '> De prestatiecijfers hierboven zijn op een GitHub-runner gemeten.'
-            echo '> Alleen dezelfde bronvingerafdruk én vergelijkbare kalibratie worden beoordeeld.'
-            echo '> Een andere machine wordt niet goedgekeurd: het CI-oordeel wordt dan fail-closed ONVERGELIJKBAAR.'
+            echo '> De snelheid is vergeleken met main op dezelfde runner; de vaste lat is een streefdoel.'
+            echo '> Ontbreekt die vergelijking, dan zakt de controle.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: De uitvoer bewaren
         if: always()
@@ -571,11 +576,13 @@ jobs:
           include-hidden-files: true
           path: |
             beproeving.log
+            beproeving-paar.log
             beproeving-ci-controle.log
             BEPROEVING.json
             .release/beproeving-ci-start.json
             .release/beproeving-ci-meting.json
             .release/beproeving-ci-oordeel.json
+            .release/beproeving-ci-paar.json
           if-no-files-found: error
           retention-days: 30
 

@@ -1355,3 +1355,39 @@ is drie schermen aangescherpt: 165 van 332 HTML-schermen gemigreerd, 167
 resterend. Lokale validatie is geen onafhankelijke productiekwalificatie.
 
 Build en volledige repositorycontrole geslaagd. De 912 verlopen APPWERKT-bewijzen blijven een open releasevoorwaarde.
+
+## Gezinskeuken, Geldmaatje en Schooldag — 28 december 2026
+
+Deze drie bestaande gezinsroutes gebruiken nu uitsluitend de centrale DS-root,
+met de gedeelde gezinsbediening, kalender en een aanvullende huishoudcomponent.
+De losse stijlblokken en legacybladen zijn verwijderd. Edge volgt het actieve
+tabblad: weekmenu plannen, boodschappen toevoegen, een spaardoel of vraag aan
+Meike voorbereiden, en een agendapunt openen. Deze ingangen verplaatsen de focus
+of openen het formulier; zij bewaren of versturen zelf niets.
+
+Gezinskeuken actualiseert de afvinkstand en opruimknop na een wijziging. Een
+mislukte vaste boodschap blijft in het invoerveld en krijgt een zichtbare melding.
+Geldmaatje gebruikt een toegankelijke voortgangsmeter, onderscheidt een laadfout
+van een leeg overzicht en toont de bestaande handmatige route wanneer AI niet
+beschikbaar is. Er wordt geen bankbetaling toegevoegd: het spaarpotje houdt
+bedragen bij. Invoervelden hebben toegankelijke namen.
+
+Schooldag gebruikt een native dialoog met focus, Escape en toetsenbordbediening
+van lijstregels. Maand, week, lijst, herhaling, verjaardag en gezinskleuren blijven
+werken. Schoolpunten blijven alleen-lezen. Een vertraagd antwoord mag een nieuwer
+gekozen venster niet vervangen; bij een laadfout verdwijnt de nieuwe-afspraakknop.
+De bestaande serverrechten blijven eigenaar van alle mutaties.
+
+Vier nieuwe browserproeven slagen op een echte tijdelijke server, aangevuld met
+54 bestaande domein-, school- en agendacontroles: 58 geslaagde controles zonder
+skips. Bewaren en heropenen, gerichte serveruitval, modelvrije hulp, afvinken,
+herhaling en de schoolgrens zijn inbegrepen. Alle drie routes zijn gecontroleerd
+op 390, 820 en 1440 pixels, in licht, donker en bordeaux, met RTL en 200%
+tekstgrootte. Representatieve mobiele en desktopbeelden zijn visueel beoordeeld.
+Bewijs: `.review/huishouden-*`.
+
+De ontwerpratel is drie schermen aangescherpt: 168 van 332 HTML-schermen staan op
+het Design System; 164 resteren. Dit zijn lokale controles, geen onafhankelijke
+productiekwalificatie of productie-uitrol.
+
+Build en volledige repositorycontrole geslaagd. De 912 verlopen APPWERKT-bewijzen blijven een open releasevoorwaarde.

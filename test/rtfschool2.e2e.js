@@ -87,7 +87,7 @@ test('Vandaag leren op school.html en de schoolpunten alleen-lezen op de gezinsa
       const it = [...document.querySelectorAll('.litem')].find(x => /Toets Frans/.test(x.textContent));
       it.click();
     });
-    await page.waitForSelector('#afScrim.open', { timeout: 5000 });
+    await page.waitForSelector('#afScrim[open]', { timeout: 5000 });
     assert.equal(await page.evaluate(() => document.querySelector('#afKop').textContent), 'Van school');
     const schoolBediening = await page.evaluate(() => Object.fromEntries(['afSchool', 'afBewaar', 'afWeg'].map(id => {
       const el = document.getElementById(id);

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T12:53:39.936Z",
-    "commit": "64c120e4",
+    "op": "2026-12-28T13:21:23.710Z",
+    "commit": "52130186",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -11701,6 +11701,13 @@
       "operator": "+->-#0",
       "gezakt": 1,
       "geprobeerd": 8
+    },
+    "leerstofnakijk.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "leerstofvo.test.js": {
       "soort": "server",

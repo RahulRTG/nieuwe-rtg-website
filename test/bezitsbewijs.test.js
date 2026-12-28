@@ -24,7 +24,7 @@ async function opzet() {
   const jwk = await webcrypto.subtle.exportKey('jwk', kp.publicKey);
   const pub = { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y };
   const toestellen = { publiekeSleutelVan: (lid, id) => (lid === 'user-1' && id === TOESTEL ? pub : null) };
-  const b = maakBezitsbewijs({ db: { data: {} }, save() {}, toestellen });
+  const b = maakBezitsbewijs({ ...require('./lib/los-geheugen')(), toestellen });
   const teken = async (lading) => {
     const kop = Buffer.from(JSON.stringify(lading)).toString('base64url');
     const sig = await webcrypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, kp.privateKey, Buffer.from(kop, 'utf8'));
@@ -177,7 +177,7 @@ test('5d. een onbekende stand valt terug op de VEILIGE kant (verplicht) en zegt 
   const oudEnv = process.env.NODE_ENV;
   try {
     const { maakBezitsbewijs } = require('../server/kern/identiteit/bezitsbewijs');
-    const b = maakBezitsbewijs({ db: { data: {} }, save() {}, toestellen: null });
+    const b = maakBezitsbewijs({ ...require('./lib/los-geheugen')(), toestellen: null });
     process.env.RTG_BEZITSBEWIJS = 'verplicth';        // typefout
     const s = b.standNu();
     assert.equal(s.stand, 'verplicht', 'een typefout mag een zwaar pad niet in de schaduw zetten');
@@ -254,7 +254,7 @@ test('6. is het toestel ingetrokken, dan telt zijn bewijs niet meer', async () =
   const kp = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
   const jwk = await webcrypto.subtle.exportKey('jwk', kp.publicKey);
   let bekend = true;
-  const b = maakBezitsbewijs({ db: { data: {} }, save() {},
+  const b = maakBezitsbewijs({ ...require('./lib/los-geheugen')(),
     toestellen: { publiekeSleutelVan: () => (bekend ? { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y } : null) } });
   const maak = async () => {
     const kop = Buffer.from(JSON.stringify({ jti: jti(), tijd: Date.now(), methode: 'POST', pad: '/api/pay/tik' })).toString('base64url');

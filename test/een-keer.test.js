@@ -1,0 +1,107 @@
+/* WAT EEN KEER MAG, GEBEURT EEN KEER, ook als het verzoek er twee keer tegelijk is.
+
+   Een handtekening, een bezitsbewijs en een uitdaging zijn elk voor een gebruik, en vijf pogingen zijn er vijf. Op PostgreSQL werkt ieder verzoek
+   op zijn eigen kopie, dus "kijken of hij er nog is en hem dan weghalen" ziet hem in twee verzoeken tegelijk nog
+   staan. Verbruiken is daarom een eigen stap onder het slot van de collectie, vastgelegd voordat er iets gebeurt.
+   Met de echte modules op de echte opslaglaag; alleen de databaseverbinding is nagespeeld (./lib/verzoekopslag.js). */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const crypto = require('node:crypto');
+const { opslag, db } = require('./lib/verzoekopslag');
+const context = require('../server/db/verzoekcontext');
+
+const save = () => context.noteerSave();
+const tel = lijst => lijst.reduce((n, x) => ({ ...n, [x]: (n[x] || 0) + 1 }), {});
+const even = () => new Promise(r => setTimeout(r, 5));
+
+function toestel() {
+  const paar = crypto.generateKeyPairSync('ec', { namedCurve: 'P-256' });
+  const { kty, crv, x, y } = paar.publicKey.export({ format: 'jwk' });
+  return { jwk: { kty, crv, x, y }, teken: tekst =>
+    crypto.sign('sha256', Buffer.from(tekst), { key: paar.privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64url') };
+}
+
+/* De handeling lukt, de bank zegt nee, of zij valt om: drie keer dezelfde vraag, want alle drie verbruiken haar. */
+for (const [uitslag, doe, eerst] of [
+  ['lukt', () => ({ ok: true }), 200],
+  ['krijgt een nee', () => ({ status: 422, error: 'de bank zegt nee' }), 422],
+  ['valt om', () => { throw new Error('de lijn is weg'); }, 'fout']
+]) {
+  test('tweede handtekening die ' + uitslag + ': vier bevestigingen tegelijk, een uitvoering, en daarna is zij weg', async () => {
+    const o = opslag({ kantoorHandtekeningen: [] });
+    const hand = require('../server/kern/kantoor/tweedehandtekening')({ db, save, bewerkCollectie: o.stap });
+    let keer = 0;
+    hand.registreer('proef', { wat: 'een proef', voerUit: async () => { keer++; await even(); return doe(); } });
+    const { id } = (await o.verzoek(() => hand.vraag({ actie: 'proef', lijf: {}, door: 'user-1' }))).aanvraag;
+    const teken = () => o.verzoek(() => hand.bevestig({ id, door: 'user-2' })).then(r => r.status || 200, () => 'fout');
+    assert.deepEqual(tel(await Promise.all([teken(), teken(), teken(), teken()])), { [eerst]: 1, 404: 3 });
+    assert.equal(await teken(), 404);
+    assert.equal(keer, 1);
+    assert.deepEqual(o.bewaard('kantoorHandtekeningen'), []);
+  });
+}
+
+test('tweede handtekening: intrekken en bevestigen tegelijk, dan geldt er een', async () => {
+  const o = opslag({ kantoorHandtekeningen: [] });
+  const hand = require('../server/kern/kantoor/tweedehandtekening')({ db, save, bewerkCollectie: o.stap });
+  let keer = 0;
+  hand.registreer('proef', { wat: 'een proef', voerUit: () => { keer++; return { ok: true }; } });
+  for (let ronde = 0; ronde < 6; ronde++) {
+    keer = 0;
+    const { id } = (await o.verzoek(() => hand.vraag({ actie: 'proef', lijf: {}, door: 'user-1' }))).aanvraag;
+    const werk = [() => hand.annuleer({ id, door: 'user-1' }), () => hand.bevestig({ id, door: 'user-2' })];
+    if (ronde % 2) werk.reverse();
+    const uit = await Promise.all(werk.map(w => o.verzoek(w)));
+    assert.deepEqual(tel(uit.map(r => r.status || 200)), { 200: 1, 404: 1 });
+    assert.equal(keer, uit.some(r => r.handeling) ? 1 : 0, 'wie leest dat hij heeft ingetrokken, heeft dat ook');
+  }
+});
+
+test('bezitsbewijs: een bewijs opent van vier betalingen tegelijk er een, ook als de klok stilstaat', async t => {
+  const o = opslag({ bezitsbewijzen: {}, boek: [] });
+  const { jwk, teken } = toestel();
+  const { maakBezitsbewijs } = require('../server/kern/identiteit/bezitsbewijs');
+  const poort = maakBezitsbewijs({ db, bewerkCollectie: o.stap, toestellen: { publiekeSleutelVan: () => jwk } });
+  const sess = { key: 'user-1', sessieContext: { sleutelbinding: { keyRef: 'a'.repeat(32) } } };
+  const nu = Date.now(); t.mock.method(Date, 'now', () => nu); // op dezelfde milliseconde
+  for (let ronde = 0; ronde < 8; ronde++) {
+    const kop = Buffer.from(JSON.stringify({ jti: 'bewijs-van-ronde-' + ronde, tijd: nu, methode: 'POST', pad: '/api/pay/tik' })).toString('base64url');
+    const betaal = () => o.verzoek(async () => {
+      const uit = await poort.controleer({ sess, methode: 'POST', pad: '/api/pay/tik', kop: kop + '.' + teken(kop), stand: 'verplicht' });
+      if (uit.stand !== 'bewezen') return uit.reden;
+      await even(); // de route doet haar werk
+      await o.stap({ boek: 'lijst' }, k => { k.boek.push(ronde); });
+      return uit.stand;
+    });
+    assert.deepEqual(tel(await Promise.all([betaal(), betaal(), betaal(), betaal()])), { bewezen: 1, 'Dit bezitsbewijs is al gebruikt.': 3 });
+  }
+  assert.deepEqual(o.bewaard('boek').sort(), [0, 1, 2, 3, 4, 5, 6, 7], 'een betaling per bewijs');
+});
+
+test('uitdaging van een toestel: twee koppelingen tegelijk, en alleen de eerste krijgt haar', async () => {
+  const o = opslag({ toestelregister: {}, toesteluitdaging: {} });
+  const t = require('../server/kern/identiteit/toestellen').maakToestellen({ db, save, bewerkCollectie: o.stap });
+  const een = toestel(), twee = toestel();
+  const { nonce } = await o.verzoek(() => t.uitdaging('user-1'));
+  const bind = d => o.verzoek(() => t.bind('user-1', d.jwk, d.teken(nonce), 'Telefoon'));
+  const uit = await Promise.all([bind(een), bind(twee)]);
+  assert.deepEqual(tel(uit.map(r => r.error || 'gekoppeld')), { gekoppeld: 1, 'De uitdaging is verlopen. Probeer het opnieuw.': 1 });
+  assert.equal(Object.keys(o.bewaard('toestelregister')).length, 1);
+  assert.deepEqual(o.bewaard('toesteluitdaging'), {});
+});
+
+test('eigenaarsherstel: van veertig raders tegelijk krijgen er vijf een oordeel, en de regel van de start blijft staan', async () => {
+  const o = opslag({});
+  const herstel = require('../server/kern/eigenaarherstel')({ db, save, bewerkCollectie: o.stap, beveiligVan: () => null });
+  const vreemd = () => require('../server/kern/herstelquorum').munt().delen;
+  const { delen } = await o.verzoek(() => herstel.richtIn());
+  await o.verzoek(() => herstel.start(delen[0], delen[1]));
+  const raad = naam => o.verzoek(() => herstel[naam](...vreemd()), { geweigerd: r => !!r.error }).then(r => r.status);
+  assert.deepEqual(tel(await Promise.all(Array.from({ length: 40 }, () => raad('start')))), { 401: 5, 429: 35 });
+  assert.equal(await raad('start'), 429, 'en daarna is het een uur dicht');
+  for (let i = 0; i < 60; i++) await raad('voltooi');
+  const { log } = await o.verzoek(() => herstel.stand());
+  assert.deepEqual(log.map(r => [r.code, r.aantal || 1]),
+    [['eigenaarherstel-mislukt', 65], ['eigenaarherstel-gestart', 1], ['eigenaarherstel-ingericht', 1]]);
+});

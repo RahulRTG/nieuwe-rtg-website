@@ -29,11 +29,11 @@ const path = require('path');
 const kluis = require('../server/accounts/kluis');
 const { startServer, stop } = require('./helper');
 
-function inTeststand(doe) {
+async function inTeststand(doe) {
   const was = { node: process.env.NODE_ENV, magnaat: process.env.RTG_MAGNAAT_TEST };
   process.env.NODE_ENV = 'test';
   process.env.RTG_MAGNAAT_TEST = '1';
-  try { return doe(); } finally {
+  try { return await doe(); } finally {
     if (was.node === undefined) delete process.env.NODE_ENV; else process.env.NODE_ENV = was.node;
     if (was.magnaat === undefined) delete process.env.RTG_MAGNAAT_TEST; else process.env.RTG_MAGNAAT_TEST = was.magnaat;
   }
@@ -54,12 +54,13 @@ test('zaaiHash bestaat niet buiten Magnaat Test', () => {
 });
 
 test('zaaiHash geeft hetzelfde wachtwoord dezelfde hash, en die hash werkt gewoon', async () => {
-  const a = inTeststand(() => kluis.zaaiHash('werk'));
-  const b = inTeststand(() => kluis.zaaiHash('werk'));
+  const a = await inTeststand(() => kluis.zaaiHash('werk'));
+  const b = await inTeststand(() => kluis.zaaiHash('werk'));
   assert.equal(a, b, 'twee demo-accounts met hetzelfde wachtwoord delen hun hash');
   assert.match(a, /^s2\$\d+\$\d+\$\d+\$[0-9a-f]+\$[0-9a-f]+$/, 'zelfde vorm als elke andere hash');
-  assert.equal(await kluis.verifyPassword('werk', a), true);
-  assert.equal(await kluis.verifyPassword('Werk', a), false);
+  assert.equal(await inTeststand(() => kluis.verifyPassword('werk', a)), true);
+  assert.equal(await inTeststand(() => kluis.verifyPassword('Werk', a)), false);
+  assert.equal(await kluis.verifyPassword('werk', a), false, 'en buiten Magnaat Test opent hij niets: het wachtwoord staat in de broncode');
 });
 
 /* DE ANDERE KANT VAN DIEZELFDE GRENS. createStaffSync loopt OOK op een echte

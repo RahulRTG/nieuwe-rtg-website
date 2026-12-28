@@ -52,10 +52,9 @@ async function teken(kp, tekst) {
 const curveHash = (kp) => (kp.privateKey.algorithm.namedCurve === 'P-384' ? 'SHA-384' : 'SHA-256');
 
 function opzet() {
-  const db = { data: {} };
   let saves = 0;
-  const t = maakToestellen({ db, save() { saves++; } });
-  return { t, db, saves: () => saves };
+  const los = require('./lib/los-geheugen')({}, () => { saves++; });
+  return { t: maakToestellen(los), db: los.db, saves: () => saves };
 }
 async function bind(t, lid, paar, naam, opties) {
   const { nonce } = t.uitdaging(lid);

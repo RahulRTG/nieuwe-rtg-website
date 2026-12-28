@@ -66,9 +66,15 @@ let volgende = null, lopend = Promise.resolve();   // de beurt die nog moet begi
 function neemOp(werk) {
   if (!volgende) {
     const beurt = volgende = { werk: [] };
-    beurt.klaar = losVanVerzoek(() => lopend.then(() => {
+    beurt.klaar = losVanVerzoek(() => lopend.then(async () => {
       volgende = null;
-      return voer(async () => { for (const fn of beurt.werk) { try { await fn(); } catch (e) { klaag(e); } } });
+      try { await voer(async () => { for (const fn of beurt.werk) { try { await fn(); } catch (e) { klaag(e); } } }); }
+      catch (e) {
+        /* Blijft de beurt botsen met een andere server, dan hoort niemand met een ander mee te
+           verdwijnen: ieder zijn eigen vastlegging. */
+        if (!e || e.code !== 'PG_REQUEST_CONFLICT') throw e;
+        for (const fn of beurt.werk) await voer(fn).catch(klaag);
+      }
     }).catch(klaag));
     lopend = beurt.klaar;
   }

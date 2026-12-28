@@ -1,7 +1,8 @@
 /* EEN VERZOEK OP POSTGRESQL, ZONDER POSTGRESQL. De echte opslaglaag draait hier: de werkkopie van het
    verzoek, de twee vroege commits, de poort die bij een storing sluit, de commit aan het eind en hun
    samenvoeging. Alleen de databaseverbinding is nagespeeld. Voor test/vroege-commit.test.js en
-   test/betaalwaarheid-vast.test.js; tegen een echte database staan dezelfde wegen in de .pg-toetsen. */
+   test/betaalwaarheid-vast.test.js; met een echte HTTP-deur ervoor is het ./verzoekdeur.js. Tegen een
+   echte database staan dezelfde wegen in de .pg-toetsen. */
 'use strict';
 const state = require('../../server/db/state');
 const context = require('../../server/db/verzoekcontext');
@@ -55,7 +56,7 @@ function opslag(begin) {
   // De poort die de opslag voor iedereen sluit als de database zelf hapert; `storingen` is wat zij hoort.
   const storingen = [];
   const deur = require('../../server/db/postgres-poorten')({ store: 'postgres', db: state.db, motor: () => pg, klaar: () => true,
-    slot, onFout: (e, bron) => storingen.push(bron + ': ' + e.message) });
+    slot, onFout: (e, bron) => { storingen.push(bron + ': ' + e.message); if (stand.opFout) stand.opFout(e, bron); } });
   const eind = require('../../server/db/verzoekcommit')({ motor: () => pg, slot, state, gezond: () => true, reden: () => '', ongezond() {} });
   /* Een verzoek: de handler, en bij een goed antwoord de commit aan het eind. */
   async function verzoek(handler, { geweigerd } = {}) {
@@ -68,7 +69,7 @@ function opslag(begin) {
       } finally { context.sluit(ctx); }
     });
   }
-  return { stand, verzoek, ander: (k, doe) => { // een ander verzoek, op een andere server
+  return { stand, verzoek, motor: pg, slot, ander: (k, doe) => { // een ander verzoek, op een andere server
     const v = JSON.parse(kv.get(k).val); doe(v); kv.set(k, { val: JSON.stringify(v), ver: ++versie, weg: false }); },
   stap: deur.bewerkCollectiePostgres, boek: deur.economischeBoekingPostgres, storingen,
   bewaard: k => (kv.has(k) ? JSON.parse(kv.get(k).val) : undefined) };

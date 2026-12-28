@@ -53,7 +53,8 @@ const VERLOOPT_MS = 10 * 60 * 1000;
    gedeelde code levert geen sleutel. */
 const isMens = (k) => typeof k === 'string' && /^user-\d+$/.test(k);
 
-module.exports = function maakTweedeHandtekening({ db, save }) {
+module.exports = function maakTweedeHandtekening({ db, save, bewerkCollectie }) {
+  if (typeof bewerkCollectie !== 'function') throw new Error('tweedehandtekening: bewerkCollectie ontbreekt');
   const nu = () => klokHuis.nu();
   const bak = () => {
     if (!db.data.kantoorHandtekeningen) db.data.kantoorHandtekeningen = [];
@@ -113,16 +114,20 @@ module.exports = function maakTweedeHandtekening({ db, save }) {
       zegTegenDeGebruiker: 'Aangevraagd. Een tweede persoon met een eigen kantooraccount bevestigt dit.' };
   }
 
+  /* EEN AANVRAAG GAAT EEN KEER VAN TAFEL, in een eigen stap onder het slot en voor de handeling
+     begint. Van twee die tegelijk drukken krijgt er een haar. */
+  const neem = (id) => bewerkCollectie({ kantoorHandtekeningen: 'lijst' }, kast => {
+    const b = kast.kantoorHandtekeningen, i = b.findIndex(x => x.id === id);
+    return i < 0 ? null : { ...b.splice(i, 1)[0] };
+  });
+  const weg = { status: 404, error: 'Er staat geen aanvraag met dit kenmerk open (of hij is verlopen).' };
+
   async function bevestig({ id, door, doorNaam, verzoek }) {
-    opruimen();
-    const b = bak();
-    const i = b.findIndex(x => x.id === String(id || ''));
-    if (i < 0) return { status: 404, error: 'Er staat geen aanvraag met dit kenmerk open (of hij is verlopen).' };
-    const a = b[i];
-    /* EERST DE SLEUTEL, DAN DE VERGELIJKING. Andersom zou `toets` draaien op een
-       lege `doorKey` en dan valt hij terug op de naam-tak of op `onbekend` --
-       een uitslag die hier nooit mag voorkomen, want beide kanten horen een
-       bewezen sleutel te hebben. */
+    const gezien = opruimen().find(x => x.id === String(id || ''));
+    if (!gezien) return weg;
+    /* EERST DE SLEUTEL, DAN DE VERGELIJKING: op een lege `doorKey` valt `toets` terug
+       op de naam-tak of op `onbekend`, en beide kanten horen een bewezen sleutel te
+       hebben. */
     if (!isMens(door)) {
       return { status: 403,
         error: 'De tweede persoon moet met een eigen RTG-account zijn ingelogd.',
@@ -130,26 +135,23 @@ module.exports = function maakTweedeHandtekening({ db, save }) {
     }
     /* DE VERGELIJKING KOMT UIT kern/appstore/vierogen.js: EEN plek waar dit huis
        bepaalt of twee handelingen van dezelfde mens zijn. Er gaat met opzet geen
-       `naam` in: beide kanten dragen hier een bewezen sleutel, en de naam-tak is
-       een ZWAKKERE vergelijking.
+       `naam` in: die tak is een ZWAKKERE vergelijking dan twee bewezen sleutels.
 
-       Wat NIET wordt overgenomen is zijn REDEN. Die is geschreven voor een
-       app-inzending ("wie een app inzendt, tekent hem niet af") en zou hier een
-       bankmedewerker over apps vertellen. Het OORDEEL wordt geleend, de zin
-       niet -- dat is precies waar `code` en `graad` voor zijn. */
-    const oordeel = vierogen.toets({ inzender: { id: a.door }, doorKey: door });
+       Zijn REDEN wordt niet overgenomen: die gaat over een app-inzending, en dit
+       is een bankmedewerker. Het OORDEEL wordt geleend, de zin niet -- daar zijn
+       `code` en `graad` voor. */
+    const oordeel = vierogen.toets({ inzender: { id: gezien.door }, doorKey: door });
     if (!oordeel.mag) {
       return { status: 403, code: oordeel.code,
         error: 'De tweede persoon moet iemand anders zijn dan wie het aanvroeg. ' +
           'Laat een collega met een eigen kantooraccount bevestigen.' };
     }
 
-    /* DE HANDTEKENING WORDT OPGEBRUIKT, ook als de uitvoering hierna faalt (punt 2
-       in de kop). Een nee laat haar en het spoor van de handeling dus staan. */
-    b.splice(i, 1); save();
-
+    /* OPGEBRUIKT, ook als de uitvoering hierna faalt of omvalt (punt 2 in de kop). */
+    const a = await neem(gezien.id);
+    if (!a) return weg;
     const u = uitvoerders.get(a.actie);
-    if (!u) { werkStaat(); return { status: 409, error: 'De handeling bestaat niet meer; vraag hem opnieuw aan.' }; }
+    if (!u) return { status: 409, error: 'De handeling bestaat niet meer; vraag hem opnieuw aan.' };
     const r = await u.voerUit(a.lijf, { aangevraagdDoor: a.door, bevestigdDoor: door, verzoek });
     if (r && r.error) {
       werkStaat();
@@ -160,19 +162,15 @@ module.exports = function maakTweedeHandtekening({ db, save }) {
        ceremonie heet `handeling` en niet `uitgevoerd`. Dat is geen smaak: de
        incassoronde geeft zelf een veld `uitgevoerd` terug (het AANTAL geinde
        betalingen), en dat sloeg de naam van de handeling stil dood. Een
-       bevestiging meldde dan `uitgevoerd: 0` waar `bank.incasso` hoorde te
-       staan, en niets viel om. Gevonden door toets 6. */
+       bevestiging meldde dan `uitgevoerd: 0` waar `bank.incasso` hoorde te staan. */
     return Object.assign({}, r || {}, { ok: true, handeling: a.actie, wat: a.wat,
       aangevraagdDoor: a.door, bevestigdDoor: door, scheiding: oordeel.graad });
   }
 
-  function annuleer({ id, door }) {
+  async function annuleer({ id, door }) {
     opruimen();
-    const b = bak();
-    const i = b.findIndex(x => x.id === String(id || ''));
-    if (i < 0) return { status: 404, error: 'Er staat geen aanvraag met dit kenmerk open.' };
-    const a = b[i];
-    b.splice(i, 1); save();
+    const a = await neem(String(id || ''));
+    if (!a) return weg;
     return { ok: true, ingetrokken: pub(a), door: door || null };
   }
 

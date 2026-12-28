@@ -258,7 +258,7 @@ test('inhoudskaart: de vormproef gebruikt expliciet ongebonden meetsessies, niet
 test('inhoudskaart: aanbevolen laat alleen de ongebonden proef door, nooit een ontbrekend gebonden bewijs', async () => {
   const { MEETOMGEVING } = require('../scripts/inhoudskaart');
   const { maakBezitsbewijs } = require('../server/kern/identiteit/bezitsbewijs');
-  const poort = maakBezitsbewijs({ db: { data: {} }, save() {} });
+  const poort = maakBezitsbewijs(require('./lib/los-geheugen')());
   const vraag = { sess: { account: 'synthetisch' }, methode: 'POST', pad: '/api/pay/graaf',
     stand: MEETOMGEVING.RTG_BEZITSBEWIJS };
   assert.equal((await poort.controleer(vraag)).stand, 'onbeschermd');

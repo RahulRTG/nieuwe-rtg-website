@@ -123,9 +123,15 @@ async function hashPassword(pw) {
   const hash = await scryptAsync(String(pw), salt, 64, scryptOpties(SCRYPT_N, SCRYPT_R, SCRYPT_P));
   return schrijfHash(salt, hash, SCRYPT_N, SCRYPT_R, SCRYPT_P);
 }
+const GEEN_ZOUT = Buffer.alloc(16);
 async function verifyPassword(pw, stored) {
   const h = leesHash(stored);
-  if (!h || !h.hash.length) return false;
+  /* Geen hash (geen account, of een gesloten): even hard rekenen, en dan nee. Een antwoord dat
+     sneller komt vertelt een vreemde wie hier lid is. De aanroeper geeft dan null mee. */
+  if (!h || !h.hash.length) {
+    await scryptAsync(String(pw), GEEN_ZOUT, 64, scryptOpties(SCRYPT_N, SCRYPT_R, SCRYPT_P));
+    return false;
+  }
   let actual;
   try { actual = await scryptAsync(String(pw), h.salt, h.hash.length, scryptOpties(h.N, h.r, h.p)); }
   catch (e) { return false; }   // onmogelijke parameters: dicht, nooit open

@@ -99,8 +99,8 @@ module.exports = (ictx, werk) => {
     // eerst opzoeken: de emmers hangen aan het account, niet aan de getikte naam
     const lid = accounts.findByLogin(login);
     if (wachtwoordRem.dicht(res, req.ip, login, lid)) return;
-    if (!lid || (accounts.isActief && !accounts.isActief(lid)) ||
-        !(await accounts.verifyPassword(String(req.body.password || ''), lid.password_hash))) {
+    if (!(await accounts.verifyPassword(String(req.body.password || ''), lid && lid.password_hash)) || !lid ||
+        (accounts.isActief && !accounts.isActief(lid))) {
       await wachtwoordRem.mis(req.ip, login, lid);   // afwachten: daar zit de vertraging
       return res.status(401).json({ error: ONJUIST });
     }

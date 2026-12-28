@@ -35,8 +35,8 @@ for (const status of [401, 403, 409, 422, 500]) {
     const uit = await p.post('/api/fout');
     assert.equal(uit.status, status); assert.equal(uit.body.error, 'nee');
     // meteen gelezen, zonder te wachten: het lag vast VOOR het antwoord wegging
-    assert.deepEqual(p.data().spoor, [{ id: 's' }], 'de spoorregel hoort er een keer te staan');
-    assert.deepEqual(p.data().bord, [{ id: 'b' }]);
+    assert.deepEqual(p.bewaard('spoor'), [{ id: 's' }], 'de spoorregel hoort er een keer te staan');
+    assert.deepEqual(p.bewaard('bord'), [{ id: 'b' }]);
     assert.equal(bordkeer, 1, 'wat aan het eind hoort, gaat niet twee keer de deur uit');
     assert.deepEqual(p.data().werk, [], 'half werk hoort niet te blijven staan');
     assert.deepEqual(p.motor.commits, [['bord', 'spoor']]);
@@ -62,8 +62,23 @@ test('weigeringen die tegelijk komen delen een vastlegging, en er gaat geen rege
   const N = 24;
   const uit = await Promise.all(Array.from({ length: N }, (_, i) => p.post('/api/fout', { id: 'r' + i })));
   assert.ok(uit.every(u => u.status === 401), uit.map(u => u.status).join());
-  assert.deepEqual(p.data().spoor.map(x => x.id).sort(), Array.from({ length: N }, (_, i) => 'r' + i).sort());
+  assert.deepEqual(p.bewaard('spoor').map(x => x.id).sort(), Array.from({ length: N }, (_, i) => 'r' + i).sort());
   assert.ok(p.motor.commits.length < N / 2, 'er waren ' + p.motor.commits.length + ' vastleggingen voor ' + N + ' weigeringen');
+});
+
+test('blijft een gedeelde vastlegging botsen met een andere server, dan krijgt elke weigering haar eigen', async t => {
+  t.mock.method(console, 'error', () => {});
+  const p = await opzet(t, { spoor: [] }, app => app.post('/api/fout', (q, r) => {
+    const id = q.body.id;
+    blijvend(() => { state.db.data.spoor.push({ id }); save(); });
+    r.status(401).json({ error: 'nee' });
+  }));
+  const N = 12, regels = w => JSON.parse(w.find(x => x.sleutel === 'spoor').waardeJson);
+  p.motor.traag = 10; p.motor.code = 'PG_REQUEST_CONFLICT';
+  // Wie met meer dan een regel tegelijk komt, treft steeds een andere server; en r5 botst altijd.
+  p.motor.faal = w => { const nieuw = regels(w).slice(p.bewaard('spoor').length); return nieuw.length > 1 || nieuw[0].id === 'r5'; };
+  await Promise.all(Array.from({ length: N }, (_, i) => p.post('/api/fout', { id: 'r' + i })));
+  assert.deepEqual(p.bewaard('spoor').map(x => x.id).sort(), Array.from({ length: N }, (_, i) => 'r' + i).filter(id => id !== 'r5').sort());
 });
 
 test('een melding die tijdens het afronden een tweede klaarzet, laat die niet liggen', async t => {
@@ -75,9 +90,9 @@ test('een melding die tijdens het afronden een tweede klaarzet, laat die niet li
   };
   const p = await opzet(t, { bord: [] }, routes);
   assert.equal((await p.post('/api/goed')).status, 200);
-  assert.deepEqual(p.data().bord.map(x => x.id), ['een', 'twee']);
+  assert.deepEqual(p.bewaard('bord').map(x => x.id), ['een', 'twee']);
   assert.equal((await p.post('/api/fout')).status, 403);
-  assert.deepEqual(p.data().bord.map(x => x.id), ['een', 'twee', 'een', 'twee']);
+  assert.deepEqual(p.bewaard('bord').map(x => x.id), ['een', 'twee', 'een', 'twee']);
 });
 
 test('faalt een onderdeel of de vastlegging, dan gaat de weigering zelf gewoon door en staat het in het log', async t => {
@@ -89,7 +104,7 @@ test('faalt een onderdeel of de vastlegging, dan gaat de weigering zelf gewoon d
     r.status(403).json({ error: 'nee' });
   }));
   assert.equal((await p.post('/api/fout', { stuk: true })).status, 403);
-  assert.deepEqual(p.data().spoor, [{ id: 'goed' }], 'een stuk onderdeel hoort het andere niet mee te nemen');
+  assert.deepEqual(p.bewaard('spoor'), [{ id: 'goed' }], 'een stuk onderdeel hoort het andere niet mee te nemen');
   assert.match(regels.join('\n'), /\[weigering\].*dit onderdeel faalt/);
   regels.length = 0;
   p.motor.faal = () => true;
@@ -127,8 +142,8 @@ test('werkStaat: een 409 die zegt dat het werk staat, bewaart dat werk ook', asy
   assert.deepEqual(p.motor.commits, [['bestelling', 'spoor']], 'een vastlegging, en niets twee keer');
   assert.equal(gevolg, 1, 'het werk staat, dus zijn gevolg gaat ook door');
   assert.equal((await p.post('/api/vol', { id: 'b' })).status, 409);
-  assert.deepEqual(p.data().bestelling, [{ id: 'a' }], 'zonder die verklaring gaat het werk terug');
-  assert.deepEqual(p.data().spoor, [{ id: 'a' }, { id: 'b' }]);
+  assert.deepEqual(p.bewaard('bestelling'), [{ id: 'a' }], 'zonder die verklaring gaat het werk terug');
+  assert.deepEqual(p.bewaard('spoor'), [{ id: 'a' }, { id: 'b' }]);
   assert.equal(gevolg, 1);
 });
 

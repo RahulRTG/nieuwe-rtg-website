@@ -3,8 +3,7 @@
 'use strict';
 const { randomBytes } = require('crypto');
 const klok = require('../../lib/klok');
-const { blijvend } = require('../../db/blijvend');
-module.exports = ({ uitdagingen, save, UITDAGING_MS }) => {
+module.exports = ({ uitdagingen, save, bewerkCollectie, UITDAGING_MS }) => {
   /* ---- de uitdaging ---- */
   function uitdaging(lidKey) {
     if (!lidKey) return { error: 'Geen sessie.' };
@@ -16,19 +15,14 @@ module.exports = ({ uitdagingen, save, UITDAGING_MS }) => {
     return { nonce, geldigMs: UITDAGING_MS };
   }
 
-  function pakUitdaging(lidKey) {
-    const kast = uitdagingen();
-    const u = kast[String(lidKey)];
-    if (!u || Number(u.tot) < klok.nu()) { delete kast[String(lidKey)]; save(); return null; }
-    /* Een uitdaging is voor EEN keer, en juist een MISLUKTE poging verbruikt hem. Op de
-       nonce en niet op het lid: een nieuwere uitdaging blijft staan. */
-    const nonce = u.nonce;
-    blijvend(() => {
-      const nu = uitdagingen(), staat = nu[String(lidKey)];
-      if (staat && staat.nonce === nonce) { delete nu[String(lidKey)]; save(); }
-    });
-    return nonce;
-  }
+  /* Een uitdaging is voor EEN keer, en juist een MISLUKTE poging verbruikt hem. Pakken is
+     daarom een eigen stap, vastgelegd voordat iemand naar de handtekening kijkt: van twee
+     die tegelijk komen krijgt er een hem. */
+  const pakUitdaging = (lidKey) => bewerkCollectie('toesteluitdaging', kast => {
+    const k = String(lidKey), u = Object.hasOwn(kast, k) ? kast[k] : null;
+    delete kast[k];
+    return u && Number(u.tot) >= klok.nu() ? u.nonce : null;
+  });
 
   return { uitdaging, pakUitdaging };
 };

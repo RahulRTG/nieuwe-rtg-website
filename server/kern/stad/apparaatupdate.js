@@ -73,8 +73,8 @@ module.exports = (ctx, H) => {
     pp.sabotage = { at: nu(), melding: schoon(melding, 140) || 'apparaat meldt manipulatie' };
     save();
     if (beveilig && beveilig.meld) {
-      try { beveilig.meld('stadsdoos-sabotage', 'hoog',
-        'Stadsdoos ' + n.naam + ' (' + n.serial + ') meldt manipulatie: ' + pp.sabotage.melding, { bron: 'stad' }); }
+      try { beveilig.meld('stadsdoos-sabotage', 'kritiek',
+        'Stadsdoos ' + n.naam + ' (' + n.serial + ') meldt manipulatie: ' + pp.sabotage.melding, { bron: 'stadsdoos:' + n.serial }); }
       catch (e) { console.error('[stad] sabotagemelding', e && e.message); }
     }
     seintje();

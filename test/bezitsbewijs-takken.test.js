@@ -21,10 +21,10 @@ async function opzet({ toestellen, opslag } = {}) {
   const kp = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
   const jwk = await webcrypto.subtle.exportKey('jwk', kp.publicKey);
   const pub = { kty: jwk.kty, crv: jwk.crv, x: jwk.x, y: jwk.y };
-  const db = opslag ? opslag.db : { data: {} };
   let saves = 0;
+  const { db, bewerkCollectie } = opslag || require('./lib/los-geheugen')({}, () => { saves++; });
   const t = toestellen || { publiekeSleutelVan: (lid, id) => (lid === 'user-1' && id === TOESTEL ? pub : null) };
-  const b = maakBezitsbewijs({ db, save(keys) { saves++; if (opslag) return opslag.save(keys); }, toestellen: t });
+  const b = maakBezitsbewijs({ db, bewerkCollectie, toestellen: t });
   const kopVan = (lading) => Buffer.from(JSON.stringify(lading)).toString('base64url');
   const teken = async (lading) => {
     const kop = kopVan(lading);

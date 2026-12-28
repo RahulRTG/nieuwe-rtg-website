@@ -28,7 +28,7 @@ module.exports = ({ crypto, beveilig, noteerAfketser, register }) => {
     rij.push(Date.now());
     doosAfketsers.set(ip, rij);
     noteerAfketser(); // de opslag blijft in ./doos.js
-    try { if (beveilig && rij.length >= DOOS_AFKETS_MAX) beveilig.meld('doos-sleutel', 'hoog', 'IP na ' + rij.length + ' verkeerde doos-sleutels een kwartier buitengesloten.', { ip }); } catch (e) {}
+    try { if (beveilig && rij.length >= DOOS_AFKETS_MAX) beveilig.meld('doos-sleutel', 'kritiek', 'IP na ' + rij.length + ' verkeerde doos-sleutels een kwartier buitengesloten.', { bron: ip }); } catch (e) {}
     res.status(403).json({ error: 'Geen toegang.' });
     return false;
   }

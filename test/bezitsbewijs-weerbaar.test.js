@@ -84,8 +84,9 @@ const sessie = (lid, toestelId, extra = {}) => Object.assign({ key: lid, account
   sessieContext: { sleutelbinding: { keyRef: toestelId } } }, extra);
 
 function maak({ db = { data: {} }, toestellen } = {}) {
-  let saves = 0;
-  const b = maakBezitsbewijs({ db, save() { saves++; }, toestellen });
+  let saves = 0; db.writable = true;
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'memory', db, save() { saves++; } });
+  const b = maakBezitsbewijs({ db, bewerkCollectie, toestellen });
   return { b, db, saves: () => saves };
 }
 

@@ -68,18 +68,18 @@ module.exports = (tctx) => {
 
   /* ---- de publieke kant: geen sessie, want die is er niet meer ---- */
 
-  app.post('/api/herstel/eigenaar/start', (req, res) => {
+  app.post('/api/herstel/eigenaar/start', async (req, res) => {
     if (tooManyTries(res, remBucket(req))) return;
     const [a, b] = delen(req);
-    const r = eigenaarherstel.start(a, b);
+    const r = await eigenaarherstel.start(a, b);
     if (r.error) noteFailedTry(remBucket(req), req.ip);
     stuur(res, r);
   });
 
-  app.post('/api/herstel/eigenaar/voltooien', (req, res) => {
+  app.post('/api/herstel/eigenaar/voltooien', async (req, res) => {
     if (tooManyTries(res, remBucket(req))) return;
     const [a, b] = delen(req);
-    const r = eigenaarherstel.voltooi(a, b);
+    const r = await eigenaarherstel.voltooi(a, b);
     if (r.error) { noteFailedTry(remBucket(req), req.ip); return stuur(res, r); }
     /* DE SESSIES DOORSNIJDEN, en hier en niet in de kern: dit is de plek die de
        accounts-laag kent. Een herstel dat de sessie van een indringer laat

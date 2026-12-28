@@ -29,7 +29,7 @@ test('een machinesleutel: ook een aanroep die een nee krijgt kost een plek in he
   assert.equal((await roep(404)).body.rest, 1);
   assert.equal((await roep(400)).body.rest, 0, 'de vorige nee telt mee');
   assert.equal((await roep(200)).status, 429, 'drie van de drie zijn op');
-  const rij = p.data().apiPoort.sleutels[id];
+  const rij = p.bewaard('apiPoort').sleutels[id];
   assert.deepEqual([rij.teller.n, rij.gebruik, rij.geweigerd], [3, 3, 1]);
 });
 
@@ -42,7 +42,7 @@ test('een app: de uitgever ziet ook de aanroepen die zijn geweigerd, met hun cod
   }));
   for (const code of [null, 'RTG_MACHTIGING_NIET_VERLEEND', 'RTG_MACHTIGING_NIET_VERLEEND', 'RTG_ARGUMENT_ONGELDIG'])
     await p.post('/api/brug', { code });
-  const [dag] = Object.values(p.data().appstore.meting['mijn-app'].dagen);
+  const [dag] = Object.values(p.bewaard('appstore').meting['mijn-app'].dagen);
   assert.deepEqual(dag, { aanroepen: 4, weigeringen: 3,
     codes: { RTG_MACHTIGING_NIET_VERLEEND: 2, RTG_ARGUMENT_ONGELDIG: 1 } });
 });
@@ -55,7 +55,7 @@ test('een doos op de gedeelde sleutel krijgt een nee, en staat dan op de lijst v
   await p.post('/api/doos', { doos: 'keuken-1' });
   await p.post('/api/doos', { doos: 'keuken-1' });
   assert.deepEqual(schaduw.overzicht().nogGedeeld.map(d => [d.doos, d.aantal]), [['keuken-1', 2]]);
-  assert.deepEqual(p.data().doosSleutelwegen, { gedeeld: 2 });
+  assert.deepEqual(p.bewaard('doosSleutelwegen'), { gedeeld: 2 });
 });
 
 test('Werk OS: een handeling die bij het uitvoeren misgaat laat zijn bon staan, en het plan is op', async t => {
@@ -67,10 +67,10 @@ test('Werk OS: een handeling die bij het uitvoeren misgaat laat zijn bon staan, 
     kern: { bijeen: async fn => fn() } }));
   const plan = async () => (await p.post('/api/bedrijf/handeling/plan', { bedoeling: 'maak taak Controle' })).body.plan;
   const eerste = await plan();
-  p.data().werkruimtes.W.handelplannen[eerste.id].velden.titel = ''; // onderweg onbruikbaar geworden
+  await p.zet(d => { d.werkruimtes.W.handelplannen[eerste.id].velden.titel = ''; }); // onderweg onbruikbaar geworden
   const mis = await p.post('/api/bedrijf/handeling/doe', { planId: eerste.id, bevestiging: eerste.bevestiging });
   assert.equal(mis.status, 400, JSON.stringify(mis.body));
-  const w = () => p.data().werkruimtes.W;
+  const w = () => p.bewaard('werkruimtes').W;
   assert.deepEqual(w().actiebonnen.map(b => [b.id, b.gelukt]), [[mis.body.actiebon.id, false]], 'de getoonde bon bestaat ook echt');
   assert.deepEqual(w().journaal, [{ wat: 'handeling:taak.maak' }]);
   assert.equal((await p.post('/api/bedrijf/handeling/doe', { planId: eerste.id, bevestiging: eerste.bevestiging })).status, 404);
@@ -102,5 +102,6 @@ test('horeca: een teruggave die bij de provider misgaat staat als mislukt op de 
   assert.equal((await vraag({ reden: '' })).status, 400);
   assert.equal(p.data().horeca.rek.terugbetalingen, undefined, 'een vraag die niet klopt laat niets na');
   assert.equal((await vraag()).status, 502);
-  assert.deepEqual(p.data().horeca.rek.terugbetalingen.map(x => [x.id, x.stand, x.fout]), [['HT-1', 'mislukt', 'de bank zegt nee']]);
+  const [rij, ...meer] = p.bewaard('horeca').rek.terugbetalingen;
+  assert.deepEqual([rij.stand, rij.fout, meer.length], ['mislukt', 'de bank zegt nee', 0]); assert.match(rij.id, /^HT-[0-9a-f]{16}$/);
 });

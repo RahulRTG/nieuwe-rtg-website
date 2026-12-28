@@ -1195,10 +1195,10 @@ test('stemming: een onbekende stemming vastzetten legt geen pot aan', () => {
 });
 
 /* --------------------------------------------------------- eigenaarherstel */
-test('eigenaarherstel: zonder ingerichte herstelweg blijft de la dicht', () => {
-  const db = { data: {} };
+test('eigenaarherstel: zonder ingerichte herstelweg blijft de la dicht', async () => {
+  const { db, save, bewerkCollectie } = require('./lib/los-geheugen')();
   const h = require('../server/kern/eigenaarherstel')({
-    db, save: () => {}, log: null,
+    db, save, bewerkCollectie, log: null,
     beveiligVan: () => ({ meld: () => {} }),
     mailVan: () => ({ send: () => {} }),
     eigenaarEmail: () => 'eigenaar@x.nl',
@@ -1209,8 +1209,8 @@ test('eigenaarherstel: zonder ingerichte herstelweg blijft de la dicht', () => {
      404. Die 404 hoorde geen la achter te laten -- en dit is de herstelweg van
      het eigenaarsaccount zelf, dus dat weegt hier zwaarder dan elders. */
   assert.equal(h.ingericht(), false);
-  assert.equal(h.start('RTGH1-1-x', 'RTGH1-2-y').status, 404);
-  assert.equal(h.voltooi('RTGH1-1-x', 'RTGH1-2-y').status, 404);
+  assert.equal((await h.start('RTGH1-1-x', 'RTGH1-2-y')).status, 404);
+  assert.equal((await h.voltooi('RTGH1-1-x', 'RTGH1-2-y')).status, 404);
   assert.equal(h.breekAf().status, 404);
   assert.equal(h.herstelvensterOpen(), false);
   assert.equal(h.stand().ingericht, false);

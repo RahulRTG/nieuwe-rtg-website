@@ -78,7 +78,7 @@ module.exports = (tctx) => {
     const user = accounts.findByLogin(login);
     if (wachtwoordRem.dicht(res, req.ip, login, user || null)) return;
     const zelfde = () => res.status(401).json({ error: 'Onjuiste inloggegevens.' });
-    if (!user || !await accounts.verifyPassword(String(req.body.wachtwoord || ''), user.password_hash)) {
+    if (!await accounts.verifyPassword(String(req.body.wachtwoord || ''), user && user.password_hash) || !user) {
       await wachtwoordRem.mis(req.ip, login, user || null);
       if (beveilig) beveilig.meld('tech-login-mislukt', 'waarschuwing',
         'Mislukte inlogpoging op de technische pagina (ref: ' + loginHash(login) + ').',

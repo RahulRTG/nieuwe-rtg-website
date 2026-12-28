@@ -139,14 +139,15 @@ test('2 duurzaam: bevestigt de opslag niet, dan wordt er niets gereserveerd en g
 });
 
 test('3 de tweede handtekening op de kantoorroute: een tweede mens, nooit de aanvrager, en een noodstop ertussen wint', async () => {
-  const db = { data: {} };
+  const db = { data: {}, writable: true };
   const { pay } = payWereld();
   await zaakMetSaldo(pay, 'ZAAK4', 10000);
   const v = openPoort();
   const connectMod = require('../server/betaal/connect');
   connectMod.koppelGrootboek(maakConnectBoeking(pay));
   const dienst = connectMod.standaard({ db, save: () => {}, vrijgave: v });
-  const tweedeHand = require('../server/kern/kantoor/tweedehandtekening')({ db, save: () => {} });
+  const tweedeHand = require('../server/kern/kantoor/tweedehandtekening')({ db, save: () => {},
+    bewerkCollectie: require('../server/db/collectie-bewerken')({ store: 'memory', db, save() {} }) });
   const routes = new Map();
   const ctx = { app: { post: (pad, ...h) => routes.set(pad, h[h.length - 1]) },
     boardroomAuth: (q, r, n) => n(), veilig: async (res, f) => { const u = await f(); res.status((u && u.status) || 200).json(u); },

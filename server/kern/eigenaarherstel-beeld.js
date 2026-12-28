@@ -10,5 +10,5 @@ module.exports = (s, wachttijdMs) => ({
   ingerichtOp: s.ingerichtOp || null,
   lopend: s.lopend ? { klaarOp: s.lopend.klaarOp, gestartOp: s.lopend.gestartOp } : null,
   wachttijdDagen: Math.round(wachttijdMs / 86400000),
-  log: (s.log || []).slice(0, 10).map(r => ({ code: r.code, at: r.at }))
+  log: (s.log || []).slice(0, 10).map(r => ({ code: r.code, at: r.at, ...(r.aantal > 1 ? { aantal: r.aantal } : {}) }))
 });

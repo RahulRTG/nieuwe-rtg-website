@@ -15,6 +15,7 @@
    de graad niets meer.
    ========================================================================== */
 'use strict';
+const { randomBytes } = require('crypto');
 const klok = require('../../lib/klok');
 const keten = require('../../lib/keten');
 const { blijvend } = require('../../db/blijvend');
@@ -39,8 +40,10 @@ function maakInlogspoor({ db, save, schoon }) {
     // SQLite bewaart dezelfde regels via de bestaande auditrijeigenaar.
     // Pas op de eerste schrijfactie openen: alleen lezen schept geen log.
     if (audit === undefined) audit = save.audit?.open('securityLog') || null;
+    /* Een eigen kenmerk per poging: twee gokken in dezelfde milliseconde, ook op twee servers,
+       zijn twee regels, en dat is anders niet te zien (../../pg/verzoekinlog.js). */
     const regel = {
-      at: new Date().toISOString(), kanaal, ok: !!ok,
+      id: randomBytes(6).toString('hex'), at: new Date().toISOString(), kanaal, ok: !!ok,
       wie: schoon(wie, 60) || null, ip: String((req && req.ip) || '')
     };
     if (audit) {

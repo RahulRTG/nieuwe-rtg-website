@@ -19,12 +19,12 @@ const maakHerstel = require('../server/kern/eigenaarherstel');
 const DAG = 24 * 60 * 60 * 1000;
 
 function opzet(opties = {}) {
-  const db = { data: {} };
+  const { db, save, bewerkCollectie } = require('./lib/los-geheugen')();
   const meldingen = [];
   const mails = [];
   let t = Date.parse('2026-09-03T12:00:00Z');
   const h = maakHerstel({
-    db, save: () => {}, log: null,
+    db, save, bewerkCollectie, log: null,
     beveiligVan: () => ({ meld: (code, niveau) => meldingen.push({ code, niveau }) }),
     mailVan: () => ({ send: (naar, onderwerp) => mails.push({ naar, onderwerp }) }),
     eigenaarEmail: () => 'eigenaar@x.nl',
@@ -33,12 +33,12 @@ function opzet(opties = {}) {
   return { h, db, meldingen, mails, verzet: (ms) => { t += ms; }, nu: () => t };
 }
 
-test('1. zonder ingericht quorum bestaat de weg niet', () => {
+test('1. zonder ingericht quorum bestaat de weg niet', async () => {
   const { h } = opzet();
   assert.equal(h.ingericht(), false);
-  assert.equal(h.start('RTGH1-1-x', 'RTGH1-2-y').status, 404,
+  assert.equal((await h.start('RTGH1-1-x', 'RTGH1-2-y')).status, 404,
     'fail-closed: een half ingerichte herstelweg is gevaarlijker dan geen');
-  assert.equal(h.voltooi('a', 'b').status, 404);
+  assert.equal((await h.voltooi('a', 'b')).status, 404);
   assert.equal(h.herstelvensterOpen(), false);
 });
 
@@ -53,10 +53,10 @@ test('2. inrichten geeft drie delen en bewaart alleen de verifier', () => {
   assert.ok(meldingen.some(m => m.code === 'eigenaarherstel-ingericht' && m.niveau === 'kritiek'));
 });
 
-test('3. een geldig paar levert WACHTTIJD op, geen toegang', () => {
+test('3. een geldig paar levert WACHTTIJD op, geen toegang', async () => {
   const { h, mails, meldingen, nu } = opzet();
   const { delen } = h.richtIn();
-  const r = h.start(delen[0], delen[1]);
+  const r = await h.start(delen[0], delen[1]);
   assert.equal(r.status, 200);
   assert.ok(r.klaarOp, 'er staat een moment waarop het bruikbaar wordt');
   /* OP DE EIGEN KLOK VAN DEZE TOETS, en dat is de hele reden dat `nu` een
@@ -78,79 +78,79 @@ test('3. een geldig paar levert WACHTTIJD op, geen toegang', () => {
   assert.ok(meldingen.some(m => m.code === 'eigenaarherstel-gestart' && m.niveau === 'kritiek'));
 });
 
-test('4. een fout paar telt, en na vijf valt het slot dicht', () => {
+test('4. een fout paar telt, en na vijf valt het slot dicht', async () => {
   const { h } = opzet();
   const { delen } = h.richtIn();
   const ander = maakAnder();
   for (let i = 0; i < 4; i++)
-    assert.equal(h.start(ander[0], ander[1]).status, 401, 'poging ' + (i + 1) + ' is gewoon fout');
-  assert.equal(h.start(ander[0], ander[1]).status, 401, 'de vijfde ook');
-  const na = h.start(delen[0], delen[1]);
+    assert.equal((await h.start(ander[0], ander[1])).status, 401, 'poging ' + (i + 1) + ' is gewoon fout');
+  assert.equal((await h.start(ander[0], ander[1])).status, 401, 'de vijfde ook');
+  const na = await h.start(delen[0], delen[1]);
   assert.equal(na.status, 429, 'en daarna is het dicht, ook voor een GOED paar');
 });
 
-test('5. voltooien kan niet voordat de wachttijd om is', () => {
+test('5. voltooien kan niet voordat de wachttijd om is', async () => {
   const { h, verzet } = opzet();
   const { delen } = h.richtIn();
-  h.start(delen[0], delen[1]);
-  assert.equal(h.voltooi(delen[0], delen[1]).status, 425, 'de wachttijd loopt nog');
+  await h.start(delen[0], delen[1]);
+  assert.equal((await h.voltooi(delen[0], delen[1])).status, 425, 'de wachttijd loopt nog');
   verzet(6 * DAG);
-  assert.equal(h.voltooi(delen[0], delen[1]).status, 425, 'zes dagen is niet genoeg');
+  assert.equal((await h.voltooi(delen[0], delen[1])).status, 425, 'zes dagen is niet genoeg');
   verzet(2 * DAG);
-  const r = h.voltooi(delen[0], delen[1]);
+  const r = await h.voltooi(delen[0], delen[1]);
   assert.equal(r.status, 200, 'na zeven dagen wel');
   assert.equal(h.herstelvensterOpen(), true, 'en dan staat het venster open');
 });
 
-test('6. afbreken maakt het lopende herstel waardeloos -- de kern van het ontwerp', () => {
+test('6. afbreken maakt het lopende herstel waardeloos -- de kern van het ontwerp', async () => {
   const { h, verzet, meldingen } = opzet();
   const { delen } = h.richtIn();
-  h.start(delen[0], delen[1]);
+  await h.start(delen[0], delen[1]);
   assert.equal(h.breekAf().status, 200);
   assert.ok(meldingen.some(m => m.code === 'eigenaarherstel-afgebroken'));
   verzet(30 * DAG);
-  assert.equal(h.voltooi(delen[0], delen[1]).status, 409,
+  assert.equal((await h.voltooi(delen[0], delen[1])).status, 409,
     'de dief heeft nog steeds twee delen, en er valt niets te voltooien');
   assert.equal(h.herstelvensterOpen(), false);
 });
 
-test('7. het venster gaat een keer op', () => {
+test('7. het venster gaat een keer op', async () => {
   const { h, verzet } = opzet();
   const { delen } = h.richtIn();
-  h.start(delen[0], delen[1]);
+  await h.start(delen[0], delen[1]);
   verzet(8 * DAG);
-  h.voltooi(delen[0], delen[1]);
+  await h.voltooi(delen[0], delen[1]);
   assert.equal(h.herstelvensterOpen(), true);
   h.herstelvensterGebruikt();
   assert.equal(h.herstelvensterOpen(), false, 'anders is een geslaagd herstel een kwartier lang een open deur');
 });
 
-test('8. het venster verloopt vanzelf', () => {
+test('8. het venster verloopt vanzelf', async () => {
   const { h, verzet } = opzet();
   const { delen } = h.richtIn();
-  h.start(delen[0], delen[1]);
+  await h.start(delen[0], delen[1]);
   verzet(8 * DAG);
-  h.voltooi(delen[0], delen[1]);
+  await h.voltooi(delen[0], delen[1]);
   verzet(16 * 60 * 1000);
   assert.equal(h.herstelvensterOpen(), false, 'na een kwartier is het dicht, ook zonder gebruik');
 });
 
-test('9. opnieuw inrichten breekt een lopend herstel af en maakt de oude delen dood', () => {
+test('9. opnieuw inrichten breekt een lopend herstel af en maakt de oude delen dood', async () => {
   const { h, verzet } = opzet();
   const eerste = h.richtIn();
-  h.start(eerste.delen[0], eerste.delen[1]);
+  await h.start(eerste.delen[0], eerste.delen[1]);
   const tweede = h.richtIn();
   verzet(8 * DAG);
-  assert.equal(h.voltooi(eerste.delen[0], eerste.delen[1]).status, 401,
+  assert.equal((await h.voltooi(eerste.delen[0], eerste.delen[1])).status, 401,
     'de oude delen kloppen niet meer bij de nieuwe verifier');
-  assert.equal(h.voltooi(tweede.delen[0], tweede.delen[1]).status, 409,
+  assert.equal((await h.voltooi(tweede.delen[0], tweede.delen[1])).status, 409,
     'en met de nieuwe delen loopt er niets: inrichten heeft het herstel afgebroken');
 });
 
-test('10. de stand vertelt wat er speelt zonder iets te verraden', () => {
+test('10. de stand vertelt wat er speelt zonder iets te verraden', async () => {
   const { h } = opzet();
   const { delen } = h.richtIn();
-  h.start(delen[0], delen[1]);
+  await h.start(delen[0], delen[1]);
   const s = h.stand();
   assert.equal(s.ingericht, true);
   assert.equal(s.wachttijdDagen, 7);
@@ -160,16 +160,16 @@ test('10. de stand vertelt wat er speelt zonder iets te verraden', () => {
 });
 
 /* Twee delen uit een ANDER quorum: geldig van vorm, fout van inhoud. */
-test('meldingen bewaren de wachttermijn, mailfalen en begrensde historie', () => {
+test('meldingen bewaren de wachttermijn, mailfalen en begrensde historie', async () => {
   const { h, db, meldingen, nu } = opzet({
     mailVan: () => ({ send() { throw new Error('mail niet bereikbaar'); } })
   });
   const { delen } = h.richtIn();
   for (let i = 0; i < 55; i++) {
-    assert.equal(h.start(delen[0], delen[1]).status, 200);
+    assert.equal((await h.start(delen[0], delen[1])).status, 200);
     assert.equal(h.breekAf().status, 200);
   }
-  const r = h.start(delen[0], delen[1]);
+  const r = await h.start(delen[0], delen[1]);
   assert.equal(Date.parse(r.klaarOp), nu() + 7 * DAG);
   assert.equal(h.herstelvensterOpen(), false);
   assert.ok(meldingen.some(m => m.code === 'eigenaarherstel-gestart' && m.niveau === 'kritiek'));

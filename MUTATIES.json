@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T14:04:29.751Z",
-    "commit": "661f1ad9d5",
+    "op": "2026-12-28T01:21:56.007Z",
+    "commit": "7817053c2d",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -7004,6 +7004,14 @@
       "gezakt": 11,
       "scherp": "gezakt"
     },
+    "factuurdag-nacht.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/tijdzone.js",
+      "operator": "===->!==#0",
+      "gezakt": 7,
+      "geprobeerd": 3
+    },
     "factuurproef.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -11725,6 +11733,14 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
+    "leeszonderscheppen-verse-database.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/groothandel.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "leeszonderscheppen.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -11737,6 +11753,14 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/middleware/legacy-codeportaal-productiepoort.js",
+      "operator": "true->false#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "legebak.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/db/legebak.js",
       "operator": "true->false#0",
       "gezakt": 1,
       "geprobeerd": 1
@@ -25704,6 +25728,13 @@
       "operator": "===->!==#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "verse-database.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "versheid-uitvoer.test.js": {
       "soort": "puur",

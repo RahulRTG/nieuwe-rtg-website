@@ -616,7 +616,8 @@ async function main() {
       const klaar = await wereld.zetWereldKlaar({
         roep: (pad, tok, lijf) => roep(srv.basis, pad, tok, lijf),
         tokens: { member: sessies.member.token, office: sessies.office.token, supplier: sessies.supplier.token },
-        aanmeld, tweede: pa.klaar ? { token: pa.klaar.token, codenaam: pa.klaar.codenaam } : null
+        aanmeld, tweede: pa.klaar ? { token: pa.klaar.token, codenaam: pa.klaar.codenaam } : null,
+        paden: lijst.flatMap(p => [p.heen, p.terug])
       });
       /* Wachten tot de wereld op schijf staat. Zonder dit was de rekening van
          het tweede lid er wel volgens het antwoord, maar nog niet volgens de

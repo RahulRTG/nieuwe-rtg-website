@@ -75,7 +75,12 @@ test('een laat Concern-antwoord vervangt nooit de inmiddels gekozen onderneming'
     const ander = await page.context().newPage();
     await ander.goto(srv.base + '/site/404.html', { waitUntil: 'domcontentloaded' });
     assert.equal(new URL(ander.url()).origin, new URL(page.url()).origin);
+    /* Een gewist account herlaadt deze pagina (shared/interface/world-desktop-frame.js).
+       De melding staat er soms al voor dat herladen; wie dan kijkt, kijkt in een
+       pagina die net verdwijnt. Daarom eerst het herladen afwachten. */
+    const herladen = page.waitForEvent('load', { timeout: 15000 });
     await ander.evaluate(() => localStorage.removeItem('rtg_member_token'));
+    await herladen;
     await page.waitForFunction(() => /Uw account is gewijzigd|Log eerst in/.test(document.querySelector('#hoofd')?.textContent || ''));
     assert.equal(await page.evaluate(() => localStorage.getItem('rtg_member_token')), null);
     vrij2(); await begrens(klaar2);

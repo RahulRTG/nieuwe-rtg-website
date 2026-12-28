@@ -32,7 +32,7 @@
 'use strict';
 
 /* ---- 1. DE WERELD: wat er eenmalig aan moet ------------------------------ */
-async function zetWereldKlaar({ roep, tokens, aanmeld, tweede }) {
+async function zetWereldKlaar({ roep, tokens, aanmeld, tweede, paden }) {
   const gedaan = [];
   const sleutels = {};
   /* De leden-bank staat in een verse database niet live, en dat gaf vier
@@ -82,6 +82,19 @@ async function zetWereldKlaar({ roep, tokens, aanmeld, tweede }) {
       /* De kascode is daarmee gebruikt; de kascode van het paar is een verse. */
     }
   }
+  /* EEN KLAS, alleen voor een paar dat er een vraagt. Een lesmodule hangt aan een
+     klas en die aan een school die het kantoor heeft goedgekeurd: vier gewone
+     routes, elk met zijn eigen poort. De sleutels dragen een eigen naam, zodat ze
+     niet in het lijf van een andere route belanden. */
+  if ((paden || []).some(p => p.startsWith('/api/foundation/school/module/'))) {
+    const f = '/api/foundation/school/', data = async (...a) => { const r = await roep(...a); return (r && r.data) || {}; };
+    const school = await data(f + 'school/maak', null, { naam: 'Proefschool', plaats: 'Proefstad' });
+    await roep('/api/office/school/decide', tokens.office, { code: school.schoolCode, action: 'goedkeuren' });
+    const leraar = await data(f + 'personeel/aanmeld', null, { schoolCode: school.schoolCode, naam: 'Proefleraar', rol: 'leraar' });
+    await roep(f + 'personeel/besluit', null, { schoolCode: school.schoolCode, beheerToken: school.beheerToken, personeelId: leraar.personeelId, akkoord: true });
+    const klas = await data(f + 'leraar/klas/maak', null, { schoolCode: school.schoolCode, personeelToken: leraar.personeelToken, naam: 'Proefklas' });
+    if (klas.code) { sleutels.proefKlas = klas.code; sleutels.proefLeraar = leraar.personeelToken; gedaan.push('een klas met een leraar'); }
+  }
   return { gedaan, sleutels };
 }
 const vers = () => Math.random().toString(36).slice(2, 10);
@@ -100,6 +113,9 @@ const LIJVEN = Object.freeze({
   /* `soort` is bij een pas de PASsoort en niet het woord uit het plausibele
      lijf; zonder dit gaf de voorziening 400 en had de heenweg geen pas. */
   '/api/bank/pas/uitgeven': { soort: 'debit' },
+  '/api/foundation/school/module/maak': (k) => ({ klasCode: k.proefKlas, personeelToken: k.proefLeraar, titel: 'Proefles',
+    stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }),
+  '/api/foundation/school/module/weg': (k) => ({ klasCode: k.proefKlas, personeelToken: k.proefLeraar, moduleId: k.id }),
   /* Een vers adres per poging: publiceren op een bezet adres geeft 409, en de
      opwarmronde bezet het adres van de meetronde. */
   '/api/site/publiceer': () => ({ adres: 'proef-' + Math.random().toString(36).slice(2, 9) }),

@@ -130,3 +130,14 @@ test('een ververste hoofdlijn wordt niet stil teruggebracht tot een ouder aftakp
   assert.equal(C.basis(f.root), newer);
   assert.throws(() => C.validateCandidate(f.root, C.basis(f.root), f.git('rev-parse', 'HEAD')));
 });
+
+test('niet-UTF-8-padbytes in Git-objecten mogen geen vervangende identiteit krijgen', t => {
+  const f = fixture(t);
+  const blob = f.git('rev-parse', 'HEAD:nieuw.js');
+  const input = Buffer.concat([Buffer.from('100644 blob ' + blob + '\tonbekend-'), Buffer.from([255, 0])]);
+  // Bouw een Git-object zonder afhankelijkheid van wat het host-filesysteem
+  // toestaat. Deze bytes zijn geldige Git-padbytes maar geen geldige UTF-8.
+  const tree = cp.execFileSync('git', ['mktree', '-z'], { cwd: f.root, input, encoding: 'utf8' }).trim();
+  const head = f.git('commit-tree', tree, '-p', f.base, '-m', 'onvertaalbaar pad');
+  assert.throws(() => C.candidateChanges(f.root, f.base, head), /encoded data|UTF-8/);
+});

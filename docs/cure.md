@@ -192,8 +192,10 @@ beoordelen. CURE promoot dat beleid niet en geeft zichzelf geen goedkeuring.
 ### Kwalificatie van de kandidaatcontrole (28 december 2026)
 
 De gecombineerde reeks voor de kandidaatcontrole, Envelope, voorbereiding,
-onafhankelijke beleidsgrens en eerdere Git-padreparatie slaagt voor 173 tests,
-zonder skips. Vier geïsoleerde procesmutaties worden gevangen: wijzigingsbinding
+onafhankelijke beleidsgrens en eerdere Git-padreparatie slaagt voor 174 tests,
+zonder skips. Een tegenvoorbeeld met ongeldige UTF-8-padbytes faalt vóór de
+reparatie en slaagt daarna: de bestaande Git-boomlezer weigert deze bytes nu
+in plaats van hun identiteit te vervangen. Vier geïsoleerde procesmutaties worden gevangen: wijzigingsbinding
 uitschakelen, ongedekte scope toelaten, eindbeoordelingen overslaan en de
 basisbinding weglaten. De bronboom is bij deze mutaties niet aangepast. Dit zijn
 instrumentproeven; onafhankelijk beheerde onbekende examencases blijven open.

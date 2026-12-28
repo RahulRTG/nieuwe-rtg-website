@@ -27,19 +27,21 @@ function maakVoorzieningen() {
     return r.data;
   };
 
-  async function leerlingen(post, w) {
-    if (klas) return klas;
+  /* Een keer proberen en de uitkomst onthouden, ook een mislukking: elke nieuwe
+     poging telt mee bij de rem op gezin/maak, en die remt dan andere routes af. */
+  const leerlingen = (post, w) => (klas = klas || maakLeerlingen(post, w));
+  async function maakLeerlingen(post, w) {
     const uit = [];
     // een gezin met drie kinderen: aanmaken zit achter een rem per adres
     const g = await roep(post, '/gezin/maak', { gezinsnaam: 'Proefklas', naam: 'Ouder', pin: '1234', bevoegdGezin: true, privacyAkkoord: true });
     for (const naam of ['Proefkind een', 'Proefkind twee', 'Proefkind drie']) {
-      const p = (await roep(post, '/gezin/profiel/maak', { code: g.code, token: g.token, naam, rol: 'kind', groep: 'kind', geboortedatum: '2016-05-05' })).profiel;
-      const token = (await roep(post, '/gezin/profiel/kies', { gezinscode: g.gezinscode, profielId: p.id })).token;
+      const p = (await roep(post, '/gezin/profiel/maak', { code: g.code, token: g.token, naam, rol: 'kind', groep: 'kind', geboortedatum: '2016-05-05', pin: '2468' })).profiel;
+      const token = (await roep(post, '/gezin/profiel/kies', { gezinscode: g.gezinscode, profielId: p.id, pin: '2468' })).token;
       const kind = { code: g.code, token, klasCode: w.klasCode, sleutel: g.code + ':' + p.id };
       await roep(post, '/school/koppel', kind);
       uit.push(kind);
     }
-    return (klas = uit);
+    return uit;
   }
 
   const vak = (stappen) => async ({ post, w }) => {

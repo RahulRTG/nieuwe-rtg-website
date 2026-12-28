@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T01:42:59.727Z",
-    "commit": "2d35daae6",
+    "op": "2026-12-28T03:13:24.043Z",
+    "commit": "5e242397f",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -13694,6 +13694,9 @@
           "pad": ".release/pr-voorbereiding/f44657b2-6189-4369-a1dc-ffbb147d38a7"
         },
         {
+          "pad": ".release/pr-voorbereiding/f9858548-2af6-41d9-9c49-3761d8e1317e"
+        },
+        {
           "pad": "artifacts"
         },
         {
@@ -15123,6 +15126,12 @@
         },
         {
           "pad": "server/opzet"
+        },
+        {
+          "pad": "server/opzet/data"
+        },
+        {
+          "pad": "server/opzet/data/theater"
         },
         {
           "pad": "server/papieren"

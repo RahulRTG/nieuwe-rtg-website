@@ -254,6 +254,12 @@
       "url": "/apps/vonk.html"
     },
     {
+      "label": "Betaling nakijken",
+      "app": "Daten",
+      "wereld": "LivingOS",
+      "url": "/apps/vonk.html"
+    },
+    {
       "label": "Blokkeren en melden",
       "app": "Daten",
       "wereld": "LivingOS",

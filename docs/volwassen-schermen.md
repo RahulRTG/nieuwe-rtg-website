@@ -1706,3 +1706,56 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Twee routes strakker
 vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen blijven open.
 Logs: `.review/bijdragen-build.log`, `.review/bijdragen-check.log` en
 `.review/bijdragen-ratel-vast.log`. Geen productiepublicatie.
+
+### Lesbord en leerlingenschrift — 28 december 2026
+
+`bord.html` en `schrift.html` gebruiken één DS-root en centrale Edge. Lokale
+stijlblokken, losse DS-deelbladen, legacybladen, palet en levendekleur zijn
+verwijderd. `foundation-leswerk` verzorgt de responsieve bordruimte, invoer,
+leerlinglijst, schriftbladen, gesprekken en dialoog. Op mobiel volgt het
+begeleiderspaneel het bord in de pagina in plaats van de onderste helft vast
+te bedekken. De eigen lesonderdelen blijven bereikbaar naast de centrale Edge.
+
+Edge biedt Opgave voorbereiden en, binnen de geopende leerhulp, Leerhulp
+voorbereiden. Beide richten focus op invoer zonder iets in te dienen. De
+schoolpassen blijven tijdelijk in sessionStorage; de bestaande gezinspoort,
+serverrollen, lescode, expliciete deelname en live-stroom blijven eigenaar.
+De oorspronkelijke tekenkleuren en opgeslagen tekengegevens zijn behouden;
+de gereedschap- en kleurkeuzes zijn nu echte benoemde knoppen. Ook bladkeuze
+en de leerlinglijst werken met het toetsenbord. Selectiestatus en de open
+stand van het begeleiderspaneel zijn toegankelijk benoemd. Schriftdialogen
+gebruiken de centrale dialoogpresentatie.
+
+De bestaande QR-deelfunctie laadt haar twee bestaande modules nu expliciet met
+defer in de bordpagina; de QR wordt pas bij openen getekend. Dit lost de
+onbesliste dynamische laadgraaf op zonder uitzondering op het DS-contract.
+De lessleutel blijft in het fragment en komt niet in request-URL of Referer.
+
+Tien afzonderlijke controles geslaagd, geen overgeslagen: één nieuwe volledige
+DS-browserketen, twee bestaande browserketens en zeven domeincontroles voor
+lesstroom, lesrechten en schoolsessies. De nieuwe keten gebruikt een echte
+server met tijdelijke opslag: begeleider zet opgave klaar, leerling ontvangt
+haar live, bewaart een bladzijde, leest die na herladen terug en de begeleider
+opent het schrift met het toetsenbord. Escape herstelt focus. Edge-voorbereiding
+verstuurt geen opgave of leerhulpvraag. Drie breedtes, drie thema's, RTL, 200%
+tekst, uitsluitend DS-bladen en één Edge zijn gecontroleerd. De eerste nieuwe
+proef gebruikte de verkeerde veldnaam voor lesdeelname; de fixture is aangepast
+aan het bestaande servercontract, zonder de toegangsregels te veranderen.
+
+Logs: `.review/leswerk-definitief-browser.log`, `.review/leswerk-domein.log` en
+`.review/leswerk-ratel3.log`. Schermbeelden in `.review/leswerk-beelden/` zijn
+bekeken. Geen nieuwe EAP-kwalificatie, geen herkwalificatie van alle bestaande
+teken-/opslagfouten of AI-inhoud. Migratiestand: **187/332 HTML-schermen**, 145
+resterend. Geen productiepublicatie.
+
+De beeldcontrole vond ook een canvas dat vóór het openen van de gezinspoort
+op 1×1 pixel was geïnitialiseerd. Het bord en het live leerlingbord volgen nu
+hun eigen zichtbare afmetingen met ResizeObserver. De browserketen wacht op
+een bruikbaar canvas en tekent een streek die de echte server accepteert.
+De eerste repositorycheck vond twee achtergebleven legacy-hulpklassen; die
+zijn verwijderd, zonder de oude stylesheet opnieuw toe te voegen.
+
+Build en herhaalde volledige repositorycontrole (78 regels) geslaagd. Twee
+routes strakker vastgelegd in de DS-ratel. De 912 verlopen APPWERKT-bewijzen
+blijven open. Logs: `.review/leswerk-build2.log`, `.review/leswerk-check2.log`
+en `.review/leswerk-ratel-vast.log`. Geen productiepublicatie.

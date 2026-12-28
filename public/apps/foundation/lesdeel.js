@@ -15,8 +15,8 @@
    history_scrub_before_requests).
 
    Geen tweede QR-codec: de QR komt uit shared/qr.js via shared/qrteken.js, en
-   die twee worden pas geladen als iemand op de knop drukt -- het bord heeft ze
-   verder niet nodig. De link is van DEZE origin: de begeleider staat op het
+   die twee staan als expliciete defer-scripts op het bord. De QR zelf wordt
+   pas getekend als iemand de deellink opent. De link is van DEZE origin: de begeleider staat op het
    huis, dus de leerling komt bij hetzelfde huis uit. */
 (function (root) {
   'use strict';
@@ -38,20 +38,6 @@
   var d = root.document;
   if (!d) return;
 
-  function laad(src) {
-    return new Promise(function (goed, fout) {
-      var s = d.createElement('script');
-      s.src = src; s.onload = goed;
-      s.onerror = function () { fout(new Error(src + ' laadt niet')); };
-      d.head.appendChild(s);
-    });
-  }
-  function qrKlaar() {
-    if (root.RTGQRteken && root.RTGQR) return Promise.resolve();
-    return (root.RTGQR ? Promise.resolve() : laad('/shared/qr.js')).then(function () {
-      return root.RTGQRteken ? null : laad('/shared/qrteken.js');
-    });
-  }
 
   function bouw() {
     var codeEl = d.getElementById('lesCode'), naast = d.getElementById('btnKopieer');
@@ -62,7 +48,7 @@
     naast.insertAdjacentElement('afterend', knop);
 
     var dlg = d.createElement('dialog');
-    dlg.id = 'dlgDeel'; dlg.setAttribute('aria-labelledby', 'deelTitel');
+    dlg.id = 'dlgDeel'; if(d.documentElement.dataset.ds === '1') dlg.className = 'ds-dialoog'; dlg.setAttribute('aria-labelledby', 'deelTitel');
     dlg.innerHTML = '<div class="kaart modal">' +
       '<h3 id="deelTitel">Laat de klas meedoen</h3>' +
       '<p class="mini">Scan de QR of open de link. Niemand hoeft de lescode over te tikken.</p>' +
@@ -90,7 +76,7 @@
       var l = link(root.location.origin, c);
       veld.value = l; melding.textContent = ''; vak.textContent = '';
       dlg.showModal();
-      qrKlaar().then(function () {
+      Promise.resolve().then(function () {
         if (veld.value !== l) return; // intussen geroteerd: de nieuwe klik tekent zelf
         var cv = root.RTGQRteken.teken(l, { schaal: 6 });
         cv.id = 'deelQrBeeld';

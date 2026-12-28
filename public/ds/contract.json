@@ -167,7 +167,8 @@
     "foundation-persoonsportalen",
     "foundation-informatie",
     "foundation-gezinboek",
-    "foundation-bijdragen"
+    "foundation-bijdragen",
+    "foundation-leswerk"
   ],
   "themabaar": [
     "--ds-grond",
@@ -448,6 +449,8 @@
     "public/apps/foundation/gezondheid.html": "test/foundation-gezinboek-ds.e2e.js",
     "public/apps/foundation/babyboek.html": "test/foundation-gezinboek-ds.e2e.js",
     "public/apps/foundation/geven.html": "test/foundation-bijdragen-ds.e2e.js",
-    "public/apps/foundation/klimaatfonds.html": "test/foundation-bijdragen-ds.e2e.js"
+    "public/apps/foundation/klimaatfonds.html": "test/foundation-bijdragen-ds.e2e.js",
+    "public/apps/foundation/bord.html": "test/foundation-leswerk-ds.e2e.js",
+    "public/apps/foundation/schrift.html": "test/foundation-leswerk-ds.e2e.js"
   }
 }

@@ -575,3 +575,35 @@ test('ondernemersregie: de stand bekijken of herhalen legt hem niet vast', () =>
   schrijft(o, 'een andere stand', () => assert.equal(r.provisioningZet(andere, 'Toets').ok, true));
   assert.equal(r.provisioningStand(), andere);
 });
+
+/* ------------------------------------------------- de school */
+test('school: het personeelsoverzicht, de uren en het team van een klas bekijken legt niets vast', () => {
+  const mens = (id, naam) => ({ id, naam, rol: 'leraar', status: 'actief' });
+  const o = vers({ school: { S1: { code: 'S1', personeel: { p1: mens('p1', 'Juf'), p2: mens('p2', 'Meester') } } },
+    klassen: { K1: { code: 'K1', schoolCode: 'S1', naam: 'Groep 4', leraarId: 'p1', leraar: 'Juf' } } });
+  const sch = o.db.data.school.S1, klas = o.db.data.klassen.K1, routes = {};
+  const sctx = { router: { post: (pad, doe) => { routes[pad] = doe; } }, save: o.save, rid: () => 'x1', nu: () => '2026-12-28T10:00:00.000Z',
+    schoon, eigenVeld: require('../server/kern/util').eigenVeld, K: () => o.db.data.klassen, S: () => o.db.data.school, klasVan: () => klas,
+    poort: () => ({ sch, p: { naam: 'Directie' } }), log: () => o.save(), personeelVan: () => ({ sch, p: sch.personeel.p1 }) };
+  Object.assign(sctx, require('../server/school/hr')(sctx));
+  require('../server/school/hr-verlof')(sctx);
+  require('../server/school/verbonden')(sctx);
+  const roep = (pad, body = {}) => {
+    let uit; const res = { status: () => res, json: x => { uit = x; } };
+    routes['/school/' + pad]({ body }, res);
+    return uit;
+  };
+  leestAlleen(o, {
+    'het overzicht van HR': () => assert.deepEqual(roep('hr/overzicht').zonderContract, ['Juf', 'Meester']),
+    'mijn uren van deze maand': () => assert.equal(roep('hr/uren').totaal, 0),
+    'wie er kan invallen': () => assert.deepEqual(roep('hr/vervanging', { klasCode: 'K1' }).beschikbaar, [{ id: 'p2', naam: 'Meester' }]),
+    'het team van een klas': () => assert.deepEqual(roep('klas/team').leraren, [{ id: 'p1', naam: 'Juf' }]),
+    'een leraar koppelen die er al staat': () => assert.equal(roep('klas/leraar-koppel', { personeelId: 'p1' }).leraren.length, 1),
+    'de laatste leraar van de klas halen': () => assert.ok(roep('klas/leraar-weg', { personeelId: 'p1' }).error)
+  });
+  schrijft(o, 'uren invullen', () => assert.equal(roep('hr/uren', { uren: 3 }).totaal, 3));
+  assert.equal(sch.hr.p1.uren.length, 1);
+  schrijft(o, 'een tweede leraar', () => assert.equal(roep('klas/leraar-koppel', { personeelId: 'p2' }).leraren.length, 2));
+  schrijft(o, 'de eerste eraf', () => roep('klas/leraar-weg', { personeelId: 'p1' }));
+  assert.deepEqual([klas.leraren, klas.leraarId, klas.leraar], [[{ id: 'p2', naam: 'Meester' }], 'p2', 'Meester']);
+});

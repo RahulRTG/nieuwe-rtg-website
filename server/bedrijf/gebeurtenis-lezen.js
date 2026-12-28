@@ -109,12 +109,34 @@ function toestandOp(w, so, rij, datum) {
         + 'wij weten niet wanneer ze plaatsvonden, dus deze toestand kan afwijken.' };
 }
 
+/* ---- WIE EEN GEBEURTENIS MAG LEZEN ----
+
+   De rij mogen zien is niet genoeg. Een gebeurtenis draagt soms wat de gewone weg
+   naar die rij afschermt, en hier gelden dan dezelfde rechten:
+     - hoe een budget zover kwam: `geld` (projectZicht in ./project.js);
+     - wat er met een klant is afgesproken: `klant`, en geen externen (./praktijk.js);
+     - waarom iemands werk is overgenomen: `mens`, en geen externen
+       (./overdracht-beeld.js). */
+function eventVoor(g, e) {
+  const heeft = r => (g.rechten || []).includes(r), vast = r => !(g.l && g.l.extern) && heeft(r);
+  if (/^werk\/praktijk/.test(e.bron || '') && !vast('klant')) return null;
+  if (e.bron === 'werk/overdracht' && !vast('mens')) return null;
+  if (heeft('geld')) return e;
+  if (/budget/i.test(e.eventType)) return null;
+  if (!e.naar || e.naar.budgetCenten === undefined) return e;
+  const { budgetCenten, ...naar } = e.naar;             // het budget waarmee een project begon
+  return Object.assign({}, e, { naar });
+}
+
 /* ---- HET VANGNET ---- */
 function meetOngemeten(w, soorten) {
-  if (!w) return { gemeten: 0, ongemeten: 0, defecten: [] };
+  if (!w) return { gemeten: 0, ongemeten: 0, vastgelegd: 0, defecten: [] };
   const log = bak(w);
   const st = stand(w);
-  let gemeten = 0, ongemeten = 0;
+  /* `vastgelegd` telt wat hier is OPGESCHREVEN: een eerste stand of een gevonden
+     wijziging. Is dat er niet, dan was dit een zuivere lezing; is het er wel, dan
+     hoort de aanroeper te bewaren. */
+  let gemeten = 0, ongemeten = 0, vastgelegd = 0;
   const defecten = [];
 
   for (const so of (soorten || [])) {
@@ -133,7 +155,7 @@ function meetOngemeten(w, soorten) {
         /* EEN RIJ DIE JE VOOR HET EERST ZIET IS ONTSTAAN, GEEN WIJZIGING. Zou
            hier wel een regel komen, dan telt elke aanmaak als ongemeten
            wijziging en is het vangnet een ruismachine in plaats van een alarm. */
-        if (bekend === undefined) { st[s] = huidig; continue; }
+        if (bekend === undefined) { st[s] = huidig; vastgelegd++; continue; }
         if (bekend === huidig) continue;
 
         const familie = FAMILIES.includes(so.type);
@@ -143,7 +165,7 @@ function meetOngemeten(w, soorten) {
           actor: null, reden: null, bron: null,
           occurredAt: null, ongemeten: true, defect: familie });
         st[s] = huidig;
-        ongemeten++;
+        ongemeten++; vastgelegd++;
         if (familie) {
           defecten.push({ objectType: so.type, objectId: rij.id, veld,
             van: bekend, naar: huidig,
@@ -152,7 +174,7 @@ function meetOngemeten(w, soorten) {
       }
     }
   }
-  return { gemeten, ongemeten, defecten };
+  return { gemeten, ongemeten, vastgelegd, defecten };
 }
 
-module.exports = { volgVelden, gebeurtenissenVan, pad, toestandOp, meetOngemeten };
+module.exports = { volgVelden, gebeurtenissenVan, pad, toestandOp, eventVoor, meetOngemeten };

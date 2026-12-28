@@ -26,12 +26,11 @@ const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').
 module.exports = (sctx) => {
   const { router, save, rid, nu, eigenVeld, K, S, klasVan, personeelVan, gezinSessie, leerlingVan } = sctx;
 
-  /* migratie: oudere klassen hebben een losse leraarId; die wordt de eerste
-     van het team. De id's blijven staan, ook decennia later. */
-  function lerarenVan(k) {
-    if (!Array.isArray(k.leraren)) k.leraren = k.leraarId ? [{ id: k.leraarId, naam: k.leraar || 'Leraar' }] : [];
-    return k.leraren;
-  }
+  /* Een klas begint met een losse leraarId; die is de eerste van het team. Het
+     team zelf komt pas op de klas te staan als iemand het wijzigt: ernaar
+     kijken legt niets vast. */
+  const lerarenVan = (k) => Array.isArray(k.leraren) ? k.leraren
+    : k.leraarId ? [{ id: k.leraarId, naam: k.leraar || 'Leraar' }] : [];
 
   /* ---------- het lerarenteam: max drie vast, samen de klas ---------- */
   router.post('/school/klas/team', (req, res) => {
@@ -47,17 +46,18 @@ module.exports = (sctx) => {
     const team = lerarenVan(k);
     if (team.some(x => x.id === p.id)) return res.json({ ok: true, leraren: team });
     if (team.length >= MAX_LERAREN) return res.status(400).json({ error: 'Er staan al drie leraren vast op deze klas; haal er eerst een van af.' });
-    team.push({ id: p.id, naam: p.naam });
+    k.leraren = [...team, { id: p.id, naam: p.naam }];
     save();
-    res.json({ ok: true, leraren: team });
+    res.json({ ok: true, leraren: k.leraren });
   });
 
   router.post('/school/klas/leraar-weg', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const team = lerarenVan(k);
     if (team.length <= 1) return res.status(400).json({ error: 'Een klas houdt altijd minstens een vaste leraar.' });
-    k.leraren = team.filter(x => x.id !== String(req.body.personeelId || ''));
-    if (k.leraren.length === team.length) return res.status(404).json({ error: 'Deze leraar staat niet op de klas.' });
+    const over = team.filter(x => x.id !== String(req.body.personeelId || ''));
+    if (over.length === team.length) return res.status(404).json({ error: 'Deze leraar staat niet op de klas.' });
+    k.leraren = over;
     // de eerste van het team blijft het gezicht van de klas voor de gezinnen
     k.leraarId = k.leraren[0].id; k.leraar = k.leraren[0].naam;
     save();

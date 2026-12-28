@@ -17,6 +17,12 @@
    5. DE KETEN LOOPT DOOR TOT DE KLANT EN ZIJN WERK -- gemeten, niet geraden.
    6. WAT DIT HUIS NIET WEET, STAAT ERBIJ: kans, kosten en onderaannemers.
 
+   VERLOOP (bedrijf/toen.js) -- hoe is het daar gekomen.
+   7. DE GEBEURTENISSEN ZELF, met wie en waarom. De route gaf altijd een lege lijst.
+   8. WAT DE GEWONE WEG AFSCHERMT, SCHERMT DEZE OOK AF: per soort, per rij en per
+      gebeurtenis.
+   9. EEN LEZING BEWAART ALLEEN WAT ZIJ OPSCHREEF.
+
    Draai los: node --test test/werktoen.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -135,4 +141,82 @@ test('6. wat dit huis niet weet, staat erbij', async () => {
   const leeg = (await api('/uitval', Object.assign({ wederpartij: 'Nooitbestaan BV' }, DIR))).body;
   assert.deepEqual(leeg.contracten, []);
   assert.match(leeg.let, /geen geruststelling/i, 'niets gevonden is een uitslag, geen rust');
+});
+
+test('7. het verloop toont de gebeurtenissen zelf, met wie en waarom', async () => {
+  const contract = (await api('/contract/zet', Object.assign({ titel: 'Schoonmaak', wederpartij: 'Glans BV',
+    soort: 'leverancier', eindigt: '2027-06-01' }, DIR))).body.contract;
+  const reden = 'de prijs ging voor de derde keer omhoog';
+  assert.equal((await api('/contract/opzeggen', Object.assign({ contractId: contract.id, reden }, DIR))).status, 200);
+  const ticket = (await api('/ticket/maak', Object.assign({ onderwerp: 'Deur klemt', klantId: KLANT.id }, DIR))).body.ticket;
+  assert.equal((await api('/ticket/sluit', Object.assign({ ticketId: ticket.id, oplossing: 'scharnier vervangen' }, DIR))).status, 200);
+
+  const alles = (await api('/verloop', DIR)).body;
+  const [regel] = alles.regels.filter(r => r.objectId === contract.id);
+  assert.equal(regel.eventType, 'contract.status');
+  assert.equal(regel.naar.status, 'opgezegd');
+  assert.equal(regel.reden, reden);
+  assert.ok(regel.actor && regel.occurredAt);
+  assert.equal(alles.aantal, alles.regels.length);
+  assert.equal(alles.afgekapt, false);
+
+  const een = (await api('/verloop', Object.assign({ type: 'ticket', id: ticket.id }, DIR))).body.regels;
+  assert.deepEqual(een.map(r => [r.objectId, r.reden]), [[ticket.id, 'scharnier vervangen']], 'gevraagd naar een object');
+
+  const joris = (await api('/verloop', JU)).body.regels;
+  assert.ok(joris.some(r => r.objectId === contract.id), 'de jurist ziet het contract');
+  assert.deepEqual([...new Set(joris.map(r => r.objectType))], ['contract'], 'en van tickets hoort hij niets');
+});
+
+/* De volgende twee draaien de route zelf op een werkruimte die hier wordt neergezet: zo staat er
+   per gebeurtenis precies een reden waarom iemand hem niet mag zien. */
+const { SOORTEN } = require('../server/kern/werkcommand/soorten');
+function route(w, wie) {
+  const routes = {}; let bewaard = 0;
+  require('../server/bedrijf/toen')({ app: { post: (pad, f) => { routes[pad] = f; } }, db: { data: { werkruimtes: { [w.code]: w } } },
+    save: () => { bewaard++; }, schoon: v => String(v || ''), werkPoort: () => Object.assign({ w }, wie) });
+  let antwoord; routes['/api/bedrijf/verloop']({ body: {} }, { json: a => { antwoord = a; } });
+  return { regels: antwoord.regels, bewaard };
+}
+const rij = (id, extra) => ({ [id]: Object.assign({ id, naam: id, titel: id, at: '2027-01-01T09:00:00.000Z' }, extra) });
+const ALLES = [...new Set(SOORTEN.map(s => s.recht))].concat('geld');
+
+test('8. wat de gewone weg afschermt, schermt het verloop ook af', () => {
+  const event = (eventType, objectId, extra) => Object.assign({ id: eventType, objectType: eventType.split('.')[0], objectId, eventType,
+    actor: 'Lisa', reden: 'daarom', bron: 'werk/proef', occurredAt: '2027-02-01T09:00:00.000Z' }, extra);
+  const w = { code: 'PROEF', projecten: rij('P1'), taken: rij('T1'), kennis: rij('K1', { recht: 'geld' }), gebeurtenissen: [
+    event('project.status', 'P1'), event('taak.kolom', 'T1'),
+    event('project.aangemaakt', 'P1', { naar: { naam: 'P1', budgetCenten: 5000 } }),
+    event('project.budgetCenten', 'P1'), event('project.praktijk-budget', 'P1', { bron: 'werk/praktijk' }),
+    event('project.praktijk-plannen', 'P1', { bron: 'werk/praktijk' }), event('taak.wie', 'T1', { bron: 'werk/overdracht' }),
+    event('kennis.version', 'K1'), event('project.status', 'P-WEG', { id: 'weg' })] };
+  const ziet = (rechten, extern) => route(w, { l: { extern }, rechten }).regels.map(r => r.eventType).sort();
+  const zonder = (...weg) => ALLES.filter(r => !weg.includes(r));
+
+  const alle = ['kennis.version', 'project.aangemaakt', 'project.budgetCenten', 'project.praktijk-budget', 'project.praktijk-plannen',
+    'project.status', 'taak.kolom', 'taak.wie'];
+  assert.deepEqual(ziet(ALLES), alle, 'met alle rechten alles, behalve van wat er niet meer is');
+  const behalve = (...weg) => alle.filter(e => !weg.includes(e));
+  assert.deepEqual(ziet(zonder('geld')), behalve('kennis.version', 'project.budgetCenten', 'project.praktijk-budget'));
+  assert.deepEqual(ziet(zonder('klant')), behalve('project.praktijk-budget', 'project.praktijk-plannen'));
+  assert.deepEqual(ziet(zonder('mens')), behalve('taak.wie'));
+  assert.deepEqual(ziet(ALLES, true), behalve('project.praktijk-budget', 'project.praktijk-plannen', 'taak.wie'), 'een externe');
+  assert.deepEqual(ziet(['project']), ['project.aangemaakt', 'project.status', 'taak.kolom']);
+  assert.deepEqual(ziet([]), []);
+
+  const begin = rechten => route(w, { l: {}, rechten }).regels.find(r => r.eventType === 'project.aangemaakt').naar;
+  assert.deepEqual(begin(['project']), { naam: 'P1' }, 'het project wel, het budget waarmee het begon niet');
+  assert.equal(begin(['project', 'geld']).budgetCenten, 5000);
+  assert.equal(w.gebeurtenissen[2].naar.budgetCenten, 5000, 'het log zelf blijft heel');
+});
+
+test('9. een lezing bewaart alleen wat zij opschreef', () => {
+  const w = { code: 'PROEF', projecten: rij('P1', { status: 'loopt' }) }, wie = { l: {}, rechten: ALLES };
+  assert.equal(route(w, wie).bewaard, 1, 'de eerste keer legt het vangnet de beginstand vast');
+  assert.equal(route(w, wie).bewaard, 0, 'daarna valt er niets op te schrijven');
+  w.projecten.P1.status = 'gestopt';
+  const na = route(w, wie);
+  assert.equal(na.bewaard, 1, 'een wijziging buiten de laag om wordt vastgelegd');
+  assert.equal(na.regels[0].ongemeten, true);
+  assert.equal(route({ code: 'LEEG' }, wie).bewaard, 0, 'in een lege werkruimte is er niets te bewaren');
 });

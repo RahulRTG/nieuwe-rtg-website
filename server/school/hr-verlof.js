@@ -12,7 +12,7 @@
    (school/verbonden.js). Er komt hier dus geen tweede plek waar staat wie er
    voor de klas staat. */
 module.exports = (sctx) => {
-  const { router, save, rid, nu, schoon, K, eigenVeld, poort, log, personeelVan, dossierVan: dos } = sctx;
+  const { router, save, rid, nu, schoon, K, eigenVeld, poort, log, personeelVan, dossierVan: dos, dossierKijk: kijk } = sctx;
 
   /* ---------- verlof en ziekte ----------
      Een ziekmelding vraagt geen diagnose en het veld ervoor bestaat niet: een
@@ -64,7 +64,7 @@ module.exports = (sctx) => {
     const k = eigenVeld(K(), String(req.body.klasCode || '').trim().toUpperCase());
     if (!k || k.schoolCode !== g.sch.code) return res.status(404).json({ error: 'Die klas hoort niet bij deze school.' });
     const vandaag = new Date().toISOString().slice(0, 10);
-    const bezet = (p) => (dos(g.sch, p).verlof || []).some(v => (v.soort === 'ziek' || v.status === 'toegekend')
+    const bezet = (p) => (kijk(g.sch, p).verlof || []).some(v => (v.soort === 'ziek' || v.status === 'toegekend')
       && v.van <= vandaag && (!v.tot || v.tot >= vandaag));
     const vrij = Object.values(g.sch.personeel || {}).filter(p => p.status === 'actief' && p.rol === 'leraar' && p.id !== k.leraarId && !bezet(p));
     if (!req.body.personeelId) return res.json({ ok: true, klas: k.naam, beschikbaar: vrij.map(p => ({ id: p.id, naam: p.naam })) });
@@ -82,8 +82,8 @@ module.exports = (sctx) => {
      je invult zijn geen urenregistratie maar een aanname. */
   router.post('/school/hr/uren', (req, res) => {
     const pv = personeelVan(req, res); if (!pv) return;
-    const d = dos(pv.sch, pv.p);
     if (req.body.uren != null) {
+      const d = dos(pv.sch, pv.p);
       const uren = Math.max(0, Math.min(24, Number(req.body.uren) || 0));
       if (!uren) return res.status(400).json({ error: 'Vul het aantal uren in.' });
       d.uren.unshift({ id: rid(3), datum: schoon(req.body.datum, 10) || new Date().toISOString().slice(0, 10),
@@ -92,7 +92,7 @@ module.exports = (sctx) => {
       save();
     }
     const maand = (schoon(req.body.maand, 7) || new Date().toISOString().slice(0, 7));
-    const vanMaand = d.uren.filter(u => String(u.datum).startsWith(maand));
+    const vanMaand = kijk(pv.sch, pv.p).uren.filter(u => String(u.datum).startsWith(maand));
     res.json({ ok: true, maand, totaal: vanMaand.reduce((n, u) => n + u.uren, 0), regels: vanMaand.slice(0, 100) });
   });
 
@@ -139,7 +139,7 @@ module.exports = (sctx) => {
     const mensen = Object.values(g.sch.personeel || {}).filter(p => p.status === 'actief');
     const uit = [], verloopt = [];
     for (const p of mensen) {
-      const d = dos(g.sch, p);
+      const d = kijk(g.sch, p);
       for (const v of d.verlof) if ((v.soort === 'ziek' || v.status === 'toegekend') && v.van <= vandaag && (!v.tot || v.tot >= vandaag))
         uit.push({ naam: p.naam, soort: v.soort, van: v.van, tot: v.tot, vervangingNodig: v.vervangingNodig !== false });
       for (const b of d.bevoegdheden) if (b.geldigTot && b.geldigTot <= over)
@@ -147,6 +147,6 @@ module.exports = (sctx) => {
     }
     res.json({ ok: true, personeel: mensen.length, vandaagUit: uit.length, uit,
       bevoegdhedenLet: verloopt.sort((a, b) => String(a.geldigTot).localeCompare(String(b.geldigTot))).slice(0, 50),
-      zonderContract: mensen.filter(p => !dos(g.sch, p).contract).map(p => p.naam) });
+      zonderContract: mensen.filter(p => !kijk(g.sch, p).contract).map(p => p.naam) });
   });
 };

@@ -64,7 +64,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
     if (!b.budget || typeof b.budget !== 'object') b.budget = { periodeUren: 480, tariefUur: 45 };
     return b;
   }
-  // kijken legt niets aan
+  // leest alleen
   const kijk = ({ beveiliging: b }) => defaults({ beveiliging: b && { ...b, functies: { ...b.functies } } });
   function functieAan(s, fid) { return kijk(s).functies[fid] !== false; }
 
@@ -74,7 +74,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
 
   function guards(s) { try { return accounts.listStaff(s.code).map(accounts.publicStaff); } catch (e) { return []; } }
   function guardNaam(s, gid) { const g = guards(s).find(x => x.id === gid); return g ? g.name : null; }
-  function postVan(s, pid) { return kijk(s).posten.find(p => p.id === pid) || null; }
+  function postVan(s, pid) { return s.beveiliging?.posten?.find(p => p.id === pid) || null; }
 
   /* ---- functies ---- */
   function beveiligingsFuncties(s) {

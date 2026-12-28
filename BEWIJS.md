@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3962 bestanden en 27131 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3962 bestanden en 27147 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3962 |
-| losse beweringen (`test(...)`) | 27131 |
+| losse beweringen (`test(...)`) | 27147 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 923 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3417 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3415 bestanden, 26026 beweringen.
+3415 bestanden, 26042 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -531,7 +531,7 @@ toets omvalt.
 | `care-opslaguitkomst-herstel.test.js` | 3 | -- | Echte wegwerpopslag: gesloten poort, sluiten vóór commit en verloren bevestiging ná schrijven. |
 | `care-opslaguitkomst-routes.test.js` | 1 | -- | De echte routehandlers behouden de veilige uitkomst; interne gegevens verlaten de route niet. |
 | `care-opslaguitkomst.test.js` | 7 | genoemd | Afwijzing vóór uitvoering en onzekere uitkomst ná uitvoering zijn verschillende feiten. |
-| `care-quality-boundaries.test.js` | 19 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `care-quality-boundaries.test.js` | 22 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-dagplan.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-deelclaim.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-historie.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -541,18 +541,18 @@ toets omvalt.
 | `care-rahul-seingeheugen.test.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-sparmelding.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-sparwissen.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `care-rahul-vergeten.test.js` | 8 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `care-rahul-vergeten.test.js` | 10 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-wisintentie.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-rahul-wisversie-ui.test.js` | 1 | -- | Voert de echte renderfunctie en geregistreerde verwijderhandler uit met een kleine DOM/API-fixture. |
 | `care-rahul-wisversie.test.js` | 6 | -- | Een zichtbaar lijstnummer is geen duurzame identiteit; herhalen mag geen volgend weetje wissen. |
 | `care-vault-backupketen.test.js` | 1 | -- | Care-herstel met de bestaande dagbackup, echte JSON/SQLite en verse processen. Alleen synthetische intake/boeking/payload; geen productie- of PG-herstelproef. |
 | `care-vault-herstelgrens.test.js` | 12 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-vault-intrekking.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `care-vault.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `care-vault.test.js` | 10 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-wisherstel-http.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-wisherstel-opslag.test.js` | 4 | -- | Echte wegwerpopslag: gesloten poort, sluiten vóór commit en verloren bevestiging ná schrijven. |
 | `care-wisherstel-routes.test.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `care-wisherstel-ui.test.js` | 10 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `care-wisherstel-ui.test.js` | 12 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care-wisherstel.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `care.test.js` | 8 | gezakt op `liegpoort /api/` | Toren 4: RTG Care (zorg & welzijn). Een behandeling boeken bij een behandelaar in een tijdslot, het zorgprofiel dat meereist, de aparte en veilige intake-deling per aanbieder, en Rahul die het in gewone taal regelt. |
 | `carebetaal.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Een zorgboeking is pas betaald als er geld bewoog (server/kern/care/leden.js, careBetaal). Gevonden door FoundationOS bij link:foundationzorg: /api/care/betaal zette de boeking op paid=true en "geboekt" zonder dat er... |
@@ -1093,7 +1093,7 @@ toets omvalt.
 | `genrezaken.test.js` | 8 | gezakt op `!==->===#0` | De genrezaken: een zaaksessie per bedrijfssoort. Deze toets meet GEDRAG en geen brontekst. |
 | `gerechtkennis.test.js` | 5 | gezakt op `liegpoort /api/` | Het gerechtenmenu op het keukenscherm: recept, bereidingswijze, allergenen met vervangers en een dranksuggestie per gerecht, plus de 86-melding (uitverkocht) die het bestellen per direct blokkeert. |
 | `gereedschap.test.js` | 2 | gezakt op `===->!==` | RTG Gereedschap: de rekenmotor (puur, geen eval) en de klok-kern (wekkers en timers op de server; de veegfunctie wordt hier direct aangeroepen, dus de test wacht nergens op). |
-| `gesprekdraad.test.js` | 5 | gezakt op `liegpoort /api/` | Het gesprek met Rahul als EEN draadje, met een grens erin. De balk in het OS praat met de assistent (/api/fluister); de chat in de app leest het doorlopende gesprek (/api/chat/history). |
+| `gesprekdraad.test.js` | 7 | gezakt op `liegpoort /api/` | Het gesprek met Rahul als EEN draadje, met een grens erin. De balk in het OS praat met de assistent (/api/fluister); de chat in de app leest het doorlopende gesprek (/api/chat/history). |
 | `getallen.test.js` | 6 | gezakt op `!==->===#0` | DE LEVENDE GETALLEN IN DE DOCUMENTEN (scripts/getallen.js). Een meetgetal in proza veroudert stil. |
 | `gevoel-actor.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `gevolgcontract.test.js` | 22 | gezakt op `===->!==#0` | HET GEVOLGCONTRACT -- de poort en de twee assen. WAT HIER WORDT AFGEDWONGEN, en het is een ding: een contract mag MEER zeggen dan de meting, maar nooit iets ANDERS. |
@@ -1147,7 +1147,7 @@ toets omvalt.
 | `grand-integratie.pg.test.js` | 1 | gezakt op `liegpoort /api/` | De zwaarste integratietest tot nu toe: TWEE server-instances (A en B) die één echte PostgreSQL-store én één Redis-bus delen, en samen een volledige, gelijktijdige reis over meerdere genres afhandelen. Bewijst in één... |
 | `grens-sweep.test.js` | 5 | gezakt op `liegpoort /api/` | DE GRENS-SWEEP -- elk endpoint een keer echt aangeroepen, met twee harde eisen. WAT DIT WEL IS Er zijn ruim duizend endpoints die in geen enkele test voorkwamen. |
 | `groepvorm.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | De groepvorm (scripts/groepvorm.js, GROEPVORM.json) -- de meting waar de architectuurkeuze van FoundationOS op rust (GEMEENSCHAP.md par. 5, fase 0.1, besluit van de eigenaar van 11 oktober 2026). |
-| `grondwacht.test.js` | 58 | gezakt op `true->false#0` | DE WACHTERS -- en of ze echt kunnen zakken. LAT.md regel 10: een meter die je niet hebt zien uitslaan, meet niets. |
+| `grondwacht.test.js` | 59 | gezakt op `true->false#0` | DE WACHTERS -- en of ze echt kunnen zakken. LAT.md regel 10: een meter die je niet hebt zien uitslaan, meet niets. |
 | `groothandel.test.js` | 10 | gezakt op `expliciete bronmutatie` | Groothandel & markt: een brede B2B/B2C-marktplaats op het RTG-systeem. Een groothandel voert een assortiment, zet zijn eigen functies aan/uit, en levert aan horeca (inkoopprijs), leden (boodschappen) en... |
 | `haal.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `hack.test.js` | 9 | gezakt op `liegpoort /api/` | Hack-test: een adversariële penetratietest die bewijst dat het platform bekende aanvallen afslaat. Geen exploit die MOET slagen -- juist een regressie-hek dat de bestaande verdediging vastlegt: auth-dwang,... |
@@ -1177,7 +1177,7 @@ toets omvalt.
 | `hardware.test.js` | 8 | gezakt op `liegpoort /api/` | RTG Hardwarelab: het eigen hardware-ontwerpbureau van de kantoren (apparaten, schermen, sensoren, edge & servers, accessoires). Een AI tekent het concept uit (behuizing, chip, materialen, gedempt palet, poorten,... |
 | `heapproef.test.js` | 11 | gezakt op `===->!==#0` | DE HEAPPROEF ALS INSTRUMENT -- en HEAPPROEF.json als ratel. scripts/heapproef.js meet of deze server geheugen vasthoudt. |
 | `heapstat.test.js` | 12 | gezakt op `===->!==#0` | HET OORDEEL VAN DE HEAPPROEF -- KAN HET ALLE DRIE ZEGGEN? De rekenkant van scripts/heapproef.js staat apart (scripts/lib/heapstat.js) zodat hij te beproeven is met reeksen waarvan we het antwoord al weten. |
-| `heelreis-regels.test.js` | 13 | -- | DE REGELS ONDER "HET VERVOER VOLGT DE VLUCHT" (kern/mobiliteit/heelreis-volg.js, -besluit.js, -beeld.js en -stappen.js), een voor een en op de minuut af. test/heelreis.test.js boekt hele reizen; hier staat wat er dan... |
+| `heelreis-regels.test.js` | 14 | -- | DE REGELS ONDER "HET VERVOER VOLGT DE VLUCHT" (kern/mobiliteit/heelreis-volg.js, -besluit.js, -beeld.js en -stappen.js), een voor een en op de minuut af. test/heelreis.test.js boekt hele reizen; hier staat wat er dan... |
 | `heelreis.test.js` | 53 | -- | DE HELE REIS IN EEN KEER (kern/mobiliteit/heelreis*.js): vlucht, ritten en kaartjes van losse vervoerders als een geheel. Wat hier bewezen wordt: - heel of niets: welk onderdeel ook weigert of omvalt, er blijft niets... |
 | `heelrtg-bron.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | DE BRON VAN HEEL RTG IS DE FUNCTIEGIDS (eigenaarsbesluit 19 oktober 2026). Het zoekmenu van de rand (apps/app-main/app-main-29d.js) en Rahuls "open <app>" (app-main-29.js, gidsCommando) lezen dezelfde gids:... |
 | `helikopter.test.js` | 4 | gezakt op `liegpoort /api/` | Helikopter transfers: het nieuwe vervoersgenre. Een lid vraagt een helikoptervlucht aan bij Ibiza Sky Charter, betaalt vooraf, en de zaak (Operations + piloot) wijst piloot en toestel toe en rijdt de ritketen af. |
@@ -2319,7 +2319,7 @@ toets omvalt.
 | `reis-overstap.test.js` | 40 | -- | RETOUR EN OVERSTAPPEN (kern/luchthaven/verbinding*.js, overstap.js, order-*.js). Wat hier bewezen wordt: - tot zeven overstappen worden gevonden, en geen route doet dubbel aan; - een overstap is lang genoeg, en zegt... |
 | `reis-tegelijk.pg.test.js` | 1 | -- | TWEE DINGEN TEGELIJK, op een echte PostgreSQL en over HTTP. Twee verzoeken die elkaar kruisen, lezen allebei hoe het was. |
 | `reis-tweede-wijziging.test.js` | 8 | -- | DE REIS VERSCHUIFT NOG EENS, met alles eromheen erbij: de echte vluchtorder, het echte reisoverzicht, de echte reispolis en de echte aanvragen van kamer en tafel. test/reis-gevolgen.test.js bewijst een wijziging;... |
-| `reis-vervang.test.js` | 19 | -- | EEN ANDERE KAMER OF TAFEL ALS DE REIS VERSCHUIFT (kern/verblijf/vervang.js en kern/ervaring/tafel-vervang.js). test/reis-gevolgen.test.js loopt de hele weg van vlucht tot aanvraag; hier staan de regels zelf, een voor... |
+| `reis-vervang.test.js` | 21 | -- | EEN ANDERE KAMER OF TAFEL ALS DE REIS VERSCHUIFT (kern/verblijf/vervang.js en kern/ervaring/tafel-vervang.js). test/reis-gevolgen.test.js loopt de hele weg van vlucht tot aanvraag; hier staan de regels zelf, een voor... |
 | `reis-vooraf.test.js` | 13 | -- | WAT EEN REIZIGER VOORAF EN TUSSENDOOR HOORT (kern/luchthaven/verbinding-beeld.js, order-beeld.js, order-bericht.js, order-verkoop.js, vluchten.js). Wat hier bewezen wordt: - voor hij boekt staat er wat annuleren... |
 | `reis-zoeken.test.js` | 26 | -- | ZOEKEN MET OVERSTAPPEN, NAGEREKEND (kern/luchthaven/verbinding-zoek.js en wat eromheen beslist). De zoeker snoeit: hij bewaart niet elke route. |
 | `reisaanbod.test.js` | 3 | gezakt op `liegpoort /api/` | HET REISAANBOD: van een leeg reisbureau naar een reis in het dossier. DE KETEN DIE HIER GEMETEN WORDT was tot nu toe doorgeknipt. |
@@ -3165,7 +3165,7 @@ toets omvalt.
 | `vlucht-voorzijde.test.js` | 5 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `vluchten-net.test.js` | 6 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `vluchten-schermdelen.test.js` | 12 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `vluchtorder-pech.test.js` | 50 | -- | ALS HET ANDERS LOOPT DAN HET LID ZAG (kern/luchthaven/order-*.js, verbinding*.js, vluchten.js), met een klok die de proef verzet. Wat hier bewezen wordt: - wie zijn aansluiting miste kan omboeken, ook als die al weg... |
+| `vluchtorder-pech.test.js` | 51 | -- | ALS HET ANDERS LOOPT DAN HET LID ZAG (kern/luchthaven/order-*.js, verbinding*.js, vluchten.js), met een klok die de proef verzet. Wat hier bewezen wordt: - wie zijn aansluiting miste kan omboeken, ook als die al weg... |
 | `vluchtorder.pg.test.js` | 2 | -- | De vluchtorder op een echte PostgreSQL met twee onafhankelijke instances: samen verkopen ze nooit een stoel dubbel, en een order is heel of niets. En de verzekeraar bij die order: twee collega's op twee servers geven... |
 | `vluchtorder.test.js` | 28 | -- | De vluchtorder en de reisinformatie (kern/luchthaven/orders.js, reisinfo.js), rechtstreeks op de kern en over HTTP. Wat hier bewezen wordt: - een stoel wordt nooit dubbel verkocht, ook niet bij duizenden... |
 | `voeding.test.js` | 8 | gezakt op `liegpoort /api/` | De voedingslaag (kern/voeding.js). Wat hier wordt vastgezet is vooral wat er NIET gebeurt, want dat is de hele keuze: 1. |

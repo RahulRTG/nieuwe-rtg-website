@@ -5738,6 +5738,7 @@
       "server/kern/bureau/delegatie.js",
       "server/kern/bureau/lus-intake.js",
       "server/kern/bureau/lus-regels.js",
+      "server/kern/care/intakedeling.js",
       "server/kern/care/leden.js",
       "server/kern/care/zaak.js",
       "server/kern/comm/bronnen.js",

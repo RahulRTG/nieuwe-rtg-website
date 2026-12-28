@@ -40,7 +40,7 @@ module.exports = (kern) => {
     return true;
   };
   const spoor = (req, wat, extra) => {
-    try { if (handelingsspoor) handelingsspoor.leg(req.session.key, wat, extra || {}); } catch (e) {}
+    try { if (handelingsspoor) handelingsspoor.leg(req, wat, extra); } catch (e) {}
   };
 
   /* Alleen het vervangen van een bestaand herstelnummer loopt hier. De kern

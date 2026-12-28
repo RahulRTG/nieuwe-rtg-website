@@ -50,6 +50,7 @@
 const { klopt } = require('./toestelsleutels');
 const { PADEN } = require('./bezitspaden');
 const klok = require('../../lib/klok');
+const { blijvend } = require('../../db/blijvend');
 
 /* Hoe ver een bewijs mag afwijken van onze klok. Ruim genoeg voor een trage
    verbinding en een scheve telefoonklok, krap genoeg dat een onderschept bewijs
@@ -64,11 +65,9 @@ function maakBezitsbewijs({ db, save, toestellen }) {
   const { maakMeter } = require('./bezitsmeter');
   const { tel, stand } = maakMeter(standNu);
 
-  /* De gebruikte bewijzen liggen in de DATABASE en niet in het geheugen van een
-     proces. Dit huis draait meerdere werkprocessen; een lijst per proces
-     betekent dat hetzelfde bewijs op het tweede proces gewoon nog werkt, en dan
-     is de herhaalbescherming een gebaar. (De METER mag wel per proces -- die
-     beslist niets. Zie de kop van ./bezitsmeter.js.) */
+  /* De gebruikte bewijzen liggen in de DATABASE: met een lijst per werkproces werkt
+     hetzelfde bewijs op het tweede proces gewoon nog. (De METER mag wel per proces;
+     die beslist niets. Zie de kop van ./bezitsmeter.js.) */
   const eigen = require('../eigencollectie')({ db, domein: 'kern/identiteit',
     bezit: { bezitsbewijzen: 'kaart' } });
   const gebruikt = () => eigen.bak('bezitsbewijzen');
@@ -78,8 +77,8 @@ function maakBezitsbewijs({ db, save, toestellen }) {
     const nu = klok.nu();
     for (const [k, t] of Object.entries(kast)) if (Number(t) < nu) delete kast[k];
     if (kast[jti]) return true;
-    kast[jti] = nu + SPELING_MS * 2;
-    save(['bezitsbewijzen']);
+    // verbruikt is verbruikt, ook als de handeling daarna wordt geweigerd
+    blijvend(() => { gebruikt()[jti] = nu + SPELING_MS * 2; save(['bezitsbewijzen']); });
     return false;
   }
 

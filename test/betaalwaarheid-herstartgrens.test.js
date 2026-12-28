@@ -134,12 +134,16 @@ test('verse lezing weigert vóór provider-I/O; dubbele gelijktijdige begin deel
   assert.equal(r.gebeurtenissen.filter(g => g.soort === 'PROVIDER_FOUT').length, 0);
 });
 
-test('verse achtergrondlezing neemt geen PG-HTTP-requestvak over of stil weg', async () => {
+test('in een PG-verzoek ververst de achtergrondlezing niet; vastleggen gebeurt voor de bank en erna', async () => {
   const context = require('../server/db/verzoekcontext'), raw = {}, crypto = require('node:crypto');
-  const db = { get data() { return context.dataVoor(raw); } }; let reads = 0, posts = 0;
+  const db = { get data() { return context.dataVoor(raw); } }; let reads = 0, posts = 0; const vast = [];
   const { betaalWaarheid: bw } = require('../server/opzet/betaalketen')({ db,
     save: () => context.noteerSave(), crypto, env: {},
-    bewerkCollectie() { reads++; throw Error('Mag niet in open PG-context'); },
+    bewerkCollectie(vorm, _werk, opties) {
+      if (!opties?.nuVast) { reads++; throw Error('Mag niet in open PG-context'); }
+      const [r] = Object.values(db.data.betaalWaarheid);
+      vast.push({ vorm: Object.keys(vorm), posts, laatste: r.gebeurtenissen.at(-1).soort });
+    },
     betaal: { async maakBetaling() { posts++; return { id: 'pi_request', aanbieder: 'stripe', status: 'processing' }; } } });
   const ctx = context.nieuw();
   await context.voer(ctx, async () => {
@@ -151,4 +155,6 @@ test('verse achtergrondlezing neemt geen PG-HTTP-requestvak over of stil weg', a
     assert.deepEqual(context.wijzigingen(ctx).map(w => w.sleutel), ['betaalWaarheid']);
   });
   assert.equal(reads, 0); assert.equal(posts, 1); assert.deepEqual(raw, {});
+  const vorm = ['betaalWaarheid', 'betaalWaarheidMeldingen'];
+  assert.deepEqual(vast, [{ vorm, posts: 0, laatste: 'PROVIDER_START' }, { vorm, posts: 1, laatste: 'STATUS' }]);
 });

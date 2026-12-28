@@ -13,6 +13,8 @@
    is er voor de omgevingen buiten productie. */
 'use strict';
 
+const { blijvend } = require('../../db/blijvend');
+
 const NAAM = /^[a-z0-9][a-z0-9-]{1,39}$/;
 const MAX_GEZIEN = 200, VERGEET = 30 * 86400000, VENSTER = 7 * 86400000;
 
@@ -21,7 +23,8 @@ module.exports = ({ db, save, nu, heeftEigen }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/zaakdoos/sleutels-schaduw',
     bezit: { doosSleutelwegen: 'kaart', doosGedeeldGezien: 'kaart', doosGedeeldDicht: 'kaart' } });
 
-  function telWeg(weg, opgegeven) {
+  // Een doos die een nee krijgt, telt ook: juist die moet nog een eigen sleutel.
+  const telWeg = (weg, opgegeven) => blijvend(() => {
     const k = eigen.bak('doosSleutelwegen');
     k[weg] = (k[weg] || 0) + 1;
     if (weg === 'gedeeld') {
@@ -37,7 +40,7 @@ module.exports = ({ db, save, nu, heeftEigen }) => {
       g[naam] = { laatst: new Date(nuT).toISOString(), aantal: ((g[naam] && g[naam].aantal) || 0) + 1 };
     }
     save();
-  }
+  });
 
   function gedeeldeSleutel() {
     const d = eigen.kijk('doosGedeeldDicht') || {};

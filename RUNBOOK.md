@@ -65,6 +65,11 @@ npm run papierwerk    # de juridische vragen (AVG art. 30, datalek-draaiboek)
 regel waarom het blokkeert. De vijf productiegeheimen en de achttien juridische
 vragen kan code niet voor je oplossen; die staan daar met naam.
 
+**Begin productie op een lege database met nieuwe sleutels.** Draaide dezelfde
+database eerst als demo (Magnaat Test), dan ruimt de eerste productiestart de
+demozaken, het demopersoneel en de demosessies op; het eigenaarsaccount van toen
+opent daar niet meer.
+
 Voor de volledige checklist: `PRODUCTION.md` §6.
 
 Een echte Compose-uitrol loopt via `npm run deploy:productie`. De uitrol raakt

@@ -23,6 +23,7 @@
    Zuiver en testbaar: alle afhankelijkheden komen via ctx binnen. */
 const crypto = require('crypto');
 const { standaardZekeringen } = require('./techniek');
+const { aanHetEind } = require('./db/blijvend');
 
 const ERNST = { info: 0, waarschuwing: 1, kritiek: 2 };
 const MAX = 200;                 // audit-staart: hoeveel regels we bewaren
@@ -64,8 +65,11 @@ module.exports = (ctx) => {
   function zetAuto(aan) { autoStaat().aan = !!aan; save(); return autoStaat().aan; }
 
   /* Meld een gebeurtenis. ernst: 'info' | 'waarschuwing' | 'kritiek'.
-     meta.bron identificeert de bron (bijv. IP of bucket) voor het samenvoegen. */
-  function meld(type, ernst, tekst, meta) {
+     meta.bron identificeert de bron (bijv. IP of bucket) voor het samenvoegen.
+     De meeste meldingen horen bij een weigering (een foute code, een geweigerde deur), en
+     blijven ook dan staan, met wat de noodrem erop doet: ./db/blijvend.js. */
+  function meld(...melding) { return aanHetEind(() => legVast(...melding)); }
+  function legVast(type, ernst, tekst, meta) {
     ernst = geldig(ernst) ? ernst : 'waarschuwing';
     const arr = lijst();
     const nu = Date.now();

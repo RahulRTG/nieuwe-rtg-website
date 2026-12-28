@@ -13,10 +13,11 @@ module.exports = ({ rondAf }) => (g, invoer) => {
   const controle = controleer(g, plan, b.bevestiging);
   if (!controle.ok) {
     if (controle.verbruiken) delete plannen[id];
-    return { status: controle.status, body: controle.body };
+    return { status: controle.status, body: controle.body, staat: controle.verbruiken };
   }
   const { uit, bon } = rondAf(g, plan);
-  if (!uit.ok) return { status: uit.status || 400, body: { error: uit.reden, actiebon: bon } };
+  // `staat`: het plan is verbruikt en de bon is geschreven, ook al is het antwoord een nee.
+  if (!uit.ok) return { status: uit.status || 400, body: { error: uit.reden, actiebon: bon }, staat: !!bon };
   return { status: 200, body: { ok: true, actiebon: bon, resultaat: uit.resultaat,
     let: 'Uitgevoerd, en vastgelegd in een actiebon. Die staat ook in het journaal van deze werkruimte.' } };
 };

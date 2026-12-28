@@ -17,6 +17,7 @@
    DE KLOK KOMT VAN DE SERVER, om dezelfde reden als bij de scan: wie het moment
    mag meesturen, maakt een verlopen reservering weer geldig. */
 'use strict';
+const { blijvend } = require('../../db/blijvend');
 
 module.exports = (kern, deur) => {
   const { app, festival, logActivity, pay, supplierAuth } = kern;
@@ -92,9 +93,9 @@ module.exports = (kern, deur) => {
       const p = await pay.kasInt({ supplierCode: req.supplier.code, code: b.payCode, centen,
         oms: 'Festival ' + f.naam, idem: b.idem });
       if (p.error) {
-        /* DE PLEK METEEN TERUG. Een mislukte betaling hoort geen kwartier
-           voorraad vast te houden. */
-        festival.verkoopLos(f.id, eid, { id });
+        /* DE PLEK METEEN TERUG, ook al is het antwoord een weigering. Een mislukte
+           betaling hoort geen kwartier voorraad vast te houden. */
+        blijvend(() => festival.verkoopLos(f.id, eid, { id }));
         return stuur(res, { status: p.status || 400, error: p.error, losgelaten: true });
       }
       betaler = p.van;

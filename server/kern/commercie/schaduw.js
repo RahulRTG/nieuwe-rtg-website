@@ -38,6 +38,7 @@
 'use strict';
 
 const klok = require('../../lib/klok');
+const { blijvend } = require('../../db/blijvend');
 const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const MODUS = { __proto__: null, UIT: 'UIT', SCHADUW: 'SCHADUW', AFDWINGEN: 'AFDWINGEN' };
@@ -74,18 +75,24 @@ function maakSchaduw({ db, save, nu }) {
     const r = rij(id);
     if (r.modus === MODUS.UIT) return { door: true, modus: r.modus, gemeten: false };
 
-    r.waarnemingen += 1;
-    if (bezwaar) {
-      r.zouTegenhouden += 1;
-      const w = waarneming || {};
-      r.voorbeelden.unshift({ at: tijd(), reden: String(bezwaar).slice(0, 200),
-        wie: w.wie == null ? null : String(w.wie).slice(0, 60),
-        wat: w.wat == null ? null : String(w.wat).slice(0, 120) });
-      if (r.voorbeelden.length > VOORBEELDEN) r.voorbeelden.length = VOORBEELDEN;
-    }
-    // Een toegangswaarneming commit geen werk uit andere domeinen. Binnen een
-    // open bundel bewaart deze bestaande poort nog steeds alles samen.
-    if (save.sleutels) save.sleutels(['schaduwregels']); else save();
+    const at = tijd(), w = waarneming || {};
+    const tel = () => {
+      const r = rij(id);
+      r.waarnemingen += 1;
+      if (bezwaar) {
+        r.zouTegenhouden += 1;
+        r.voorbeelden.unshift({ at, reden: String(bezwaar).slice(0, 200),
+          wie: w.wie == null ? null : String(w.wie).slice(0, 60),
+          wat: w.wat == null ? null : String(w.wat).slice(0, 120) });
+        if (r.voorbeelden.length > VOORBEELDEN) r.voorbeelden.length = VOORBEELDEN;
+      }
+      // Een toegangswaarneming commit geen werk uit andere domeinen. Binnen een
+      // open bundel bewaart deze bestaande poort nog steeds alles samen.
+      if (save.sleutels) save.sleutels(['schaduwregels']); else save();
+    };
+    /* Houdt de regel echt tegen, dan IS deze telling de weigering en blijft zij staan. In de
+       schaduw niet: een verzoek dat om iets anders strandt, wordt de volgende keer gewogen. */
+    if (bezwaar && r.modus === MODUS.AFDWINGEN) blijvend(tel); else tel();
 
     if (r.modus === MODUS.SCHADUW) return { door: true, modus: r.modus, gemeten: true, zouTegenhouden: !!bezwaar };
     return { door: !bezwaar, modus: r.modus, gemeten: true, bezwaar: bezwaar || null };

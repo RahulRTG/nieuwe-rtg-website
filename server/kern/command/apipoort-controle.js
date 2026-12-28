@@ -20,10 +20,32 @@
 'use strict';
 const { nu: klokNu } = require('../../lib/klok');
 const { eigenVeld } = require('../util');
+const { blijvend } = require('../../db/blijvend');
 
 module.exports = ({ vak, save, hash, veiligGelijk, binnenToelating, kort, UUR, vervaltVan }) => {
 
   /* ---------- de controle, voor de middleware ---------- */
+
+  // Een weigering telt mee, en blijft staan al is het antwoord een nee (../../db/blijvend.js).
+  const telWeigering = (id) => blijvend(() => {
+    const s = eigenVeld(vak().sleutels, id);
+    if (s) s.geweigerd++;
+    save();
+  });
+
+  // Ook een aanroep die verderop een nee krijgt, heeft een plek in het uurquotum gebruikt.
+  const telGebruik = (id, emmer, t) => blijvend(() => {
+    const s = eigenVeld(vak().sleutels, id);
+    if (!s) return;
+    if (s.teller.uur !== emmer) s.teller = { uur: emmer, n: 0 };
+    s.teller.n++;
+    /* Gebruik wordt geteld en niet begrensd: een machinesleutel wordt bij elk
+       verzoek gebruikt. Wat hem begrenst is het quotum per uur, de scope, de
+       verplichte vervaldatum en intrekken of roteren. */
+    s.gebruik = (s.gebruik || 0) + 1;
+    s.laatst = new Date(t).toISOString();
+    save();
+  });
 
   function apiSleutelOk(aangeboden, pad, methode, tijd) {
     const t = typeof tijd === 'number' ? tijd : klokNu();
@@ -39,7 +61,7 @@ module.exports = ({ vak, save, hash, veiligGelijk, binnenToelating, kort, UUR, v
        verschillende teken stopt, lekt hoe ver een gok goed was. Overal elders
        in dit huis staat veiligGelijk; hier dus ook. */
     if (!veiligGelijk(hash(m[2], s.zout), s.hash)) {
-      s.geweigerd++; save();
+      telWeigering(m[1]);
       return { ok: false, status: 401, reden: 'sleutel klopt niet' };
     }
 
@@ -58,24 +80,17 @@ module.exports = ({ vak, save, hash, veiligGelijk, binnenToelating, kort, UUR, v
     /* Het quotum. De emmer is het uur sinds 1970; hij staat in de opslag, dus
        een herstart wist hem niet. */
     const emmer = Math.floor(t / UUR);
-    if (s.teller.uur !== emmer) s.teller = { uur: emmer, n: 0 };
-    if (s.teller.n >= s.quotaPerUur) {
-      s.geweigerd++;
-      save();
+    const gebruikt = s.teller.uur === emmer ? s.teller.n : 0;
+    if (gebruikt >= s.quotaPerUur) {
+      telWeigering(m[1]);
       return { ok: false, status: 429, sleutel: s.id,
         reden: 'quotum van ' + s.quotaPerUur + ' verzoeken per uur is op',
         herstartOver: Math.ceil(((emmer + 1) * UUR - t) / 1000) };
     }
-    s.teller.n++;
-    /* Gebruik wordt geteld en niet begrensd: een machinesleutel wordt bij elk
-       verzoek gebruikt. Wat hem begrenst is het quotum per uur, de scope, de
-       verplichte vervaldatum en intrekken of roteren. */
-    s.gebruik = (s.gebruik || 0) + 1;
-    s.laatst = new Date(t).toISOString();
-    save();
+    telGebruik(m[1], emmer, t);
     return {
       ok: true, sleutel: s.id, naam: s.naam, versie: toel.versie,
-      rest: s.quotaPerUur - s.teller.n,
+      rest: s.quotaPerUur - gebruikt - 1,
       uitfasering: toel.uitfasering || null
     };
   }

@@ -29,6 +29,7 @@
 'use strict';
 
 const mime = require('./mailmime');
+const { blijvend } = require('../db/blijvend');
 const { MAX, koppenVan, ontcijferKop, ontcijferLijf, adresVan, delen } = mime;
 
 module.exports = ({ db, save, crypto, dkim }) => {
@@ -92,12 +93,15 @@ module.exports = ({ db, save, crypto, dkim }) => {
      staat in RTMAIL. Bewust begrensd, want dit is de enige plek in het huis
      waar we ruwe post van buiten bewaren. */
   function bewaarOrigineel(ruw, afgeleideId) {
-    const o = O();
     const rij = { id: crypto.randomBytes(6).toString('hex'), bericht: afgeleideId || null,
       bytes: Buffer.byteLength(String(ruw)), ruw: String(ruw).slice(0, MAX), at: nu() };
-    o.originelen.unshift(rij);
-    o.originelen = o.originelen.slice(0, 5000);
-    save();
+    /* Ook post die we weigeren: het antwoord noemt dit nummer dan juist als bewijs. */
+    blijvend(() => {
+      const o = O();
+      o.originelen.unshift({ ...rij });
+      o.originelen = o.originelen.slice(0, 5000);
+      save();
+    });
     return { id: rij.id, bytes: rij.bytes };
   }
   const origineel = (id) => O().originelen.find(r => r.id === id || r.bericht === id) || null;

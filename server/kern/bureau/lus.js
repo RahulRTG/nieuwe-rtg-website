@@ -27,6 +27,7 @@
 'use strict';
 
 const R = require('./lus-regels');
+const { werkStaat } = require('../../db/blijvend');
 
 const BRONNEN = ['normaal', 'beslisser', 'alternatief', 'tijd'];
 
@@ -174,7 +175,7 @@ module.exports = (ctx) => {
     }
     if (R.aanbodStand(a, nuMs()) === 'verlopen') {
       stap(c, terug, 'Het aanbod "' + a.wat + '" was verlopen voordat u akkoord gaf. Wij zoeken opnieuw.', 'systeem');
-      save();
+      save(); werkStaat();
       return { status: 409, error: 'Dit aanbod is intussen verlopen. Wij zoeken opnieuw; u hoeft niets te doen.' };
     }
     const o = plaats(c, a, 'lid');

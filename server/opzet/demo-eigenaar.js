@@ -10,6 +10,7 @@
    blijft fataal. De aanroeper bepaalt of de demostand actief is; deze module
    opent zelf nooit een productiedeur. */
 'use strict';
+const { DEMO_WACHTWOORD } = require('../testomgeving');
 
 module.exports = function maakDemoEigenaar({
   accounts, eigenaar, rollenVoor, zaakVoor, save, demoLidInhoud, env
@@ -17,7 +18,7 @@ module.exports = function maakDemoEigenaar({
   const omgeving = env || process.env;
 
   function zetEens() {
-    const wachtwoord = omgeving.DEMO_PASS || 'Imran';
+    const wachtwoord = omgeving.DEMO_PASS || DEMO_WACHTWOORD;
     let u = accounts.findByLogin(eigenaar.OWNER_EMAIL);
     if (!u) {
       /* De seed-persona kan de inlognaam Rahul al dragen. Verhuis die dan naar

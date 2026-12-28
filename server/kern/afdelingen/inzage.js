@@ -3,8 +3,10 @@
    (accounts.js). Kamers die klanten echt moeten kunnen aanspreken (vlag
    naamInzage op de kamer) en de boardroom mogen de naam bij een codenaam
    opvragen. Elke opvraging, ook zonder treffer, komt in het auditlog:
-   inzage is een handeling, geen bladerfunctie. */
+   inzage is een handeling, geen bladerfunctie. Ook een geweigerde of vergeefse vraag blijft
+   er dus in staan (../../db/blijvend.js). */
 const { idVanKey } = require('../../lib/lidsleutel');
+const { blijvend } = require('../../db/blijvend');
 
 const inzagelog = require('../../inzagelog');
 
@@ -24,12 +26,12 @@ module.exports = (ctx) => {
     const f = typeof vereist === 'function' ? vereist(wie, 'kluis-inzage')
       : { status: 503, error: 'De laag met tijdelijke zware rechten ontbreekt; zonder die laag geen kluis-inzage.' };
     if (f) {
-      audit(String(wie || kamer.naam).replace(/[<>]/g, '').slice(0, 30), 'Identiteitskluis: GEWEIGERD bij codenaam "' + c + '" (geen kluis-inzage)');
+      blijvend(() => audit(String(wie || kamer.naam).replace(/[<>]/g, '').slice(0, 30), 'Identiteitskluis: GEWEIGERD bij codenaam "' + c + '" (geen kluis-inzage)'));
       return f;
     }
     const tref = await keyVanCodenaam(c);
-    audit(String(wie || kamer.naam).replace(/[<>]/g, '').slice(0, 30),
-      'Identiteitskluis: naam opgevraagd bij codenaam "' + c + '" vanuit ' + kamer.naam + (tref ? '' : ' (geen treffer)'));
+    blijvend(() => audit(String(wie || kamer.naam).replace(/[<>]/g, '').slice(0, 30),
+      'Identiteitskluis: naam opgevraagd bij codenaam "' + c + '" vanuit ' + kamer.naam + (tref ? '' : ' (geen treffer)')));
     if (!tref) return { status: 404, error: 'Geen lid gevonden met deze codenaam.' };
     const lidId = idVanKey(tref.key);
     const u = lidId != null ? accounts.getUserById(lidId) : null;

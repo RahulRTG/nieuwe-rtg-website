@@ -31,6 +31,7 @@
    grens -- hardop. */
 'use strict';
 const quorum = require('./herstelquorum');
+const { blijvend } = require('../db/blijvend');
 
 const WACHTTIJD_MS = 7 * 24 * 60 * 60 * 1000;   // zeven dagen; zie EIGENAAR.md par. 7 besluit 2
 const POGING_MAX = 5;                            // foute quorumpogingen voor het slot dichtvalt
@@ -57,7 +58,7 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
   const lees = () => eigen.kijk('eigenaarHerstel');
   const ingericht = () => !!lees().verifier;
 
-  const { meld, mailStart } = require('./eigenaarherstel-meldingen')({
+  const { meld, waarschuw, noteer, mailStart } = require('./eigenaarherstel-meldingen')({
     log, beveiligVan, mailVan, eigenaarEmail, herstelstand, klok
   });
 
@@ -81,6 +82,23 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
     return { ok: true, delen: m.delen, wachttijdDagen: Math.round(WACHTTIJD_MS / 86400000) };
   }
 
+  /* EEN FOUT PAAR blijft in het journaal staan en, bij het starten, op de teller, al is het
+     antwoord een weigering (../db/blijvend.js). */
+  function foutPaar(zin, telt) {
+    const nu = klok();
+    waarschuw('eigenaarherstel-mislukt', 'kritiek', zin);
+    blijvend(() => {
+      const s = herstelstand();
+      noteer('eigenaarherstel-mislukt', nu);
+      if (telt) {
+        s.pogingen = (s.pogingen || 0) + 1;
+        if (s.pogingen >= POGING_MAX) { s.slotTot = nu + SLOT_MS; s.pogingen = 0; }
+      }
+      save();
+    });
+    return { status: 401, error: 'Dit paar delen klopt niet.' };
+  }
+
   /* STARTEN. Twee delen. Bij een geldig paar begint de wachttijd; bij een fout
      paar telt de poging en valt het slot na POGING_MAX dicht. Het antwoord is
      in beide gevallen even karig -- of een quorum bestond, is zelf informatie. */
@@ -90,14 +108,8 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
     if (s.slotTot && klok() < s.slotTot)
       return { status: 429, error: 'Te veel pogingen. Probeer het later opnieuw.' };
 
-    if (!quorum.quorumKlopt(deelA, deelB, s.verifier)) {
-      s.pogingen = (s.pogingen || 0) + 1;
-      if (s.pogingen >= POGING_MAX) { s.slotTot = klok() + SLOT_MS; s.pogingen = 0; }
-      meld('eigenaarherstel-mislukt', 'kritiek',
-        'Mislukte poging om het eigenaarsaccount te herstellen met een onjuist quorum.');
-      save();
-      return { status: 401, error: 'Dit paar delen klopt niet.' };
-    }
+    if (!quorum.quorumKlopt(deelA, deelB, s.verifier))
+      return foutPaar('Mislukte poging om het eigenaarsaccount te herstellen met een onjuist quorum.', true);
 
     s.pogingen = 0;
     if (s.lopend) return { status: 200, ok: true, klaarOp: s.lopend.klaarOp, alLopend: true };
@@ -134,12 +146,8 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
        wachttijd loopt nog" -- en dan is deze route een orakel waarmee iemand
        zonder enig deel kan aflezen of er een herstel loopt en hoe ver het is.
        Nu krijgt een fout paar altijd hetzelfde antwoord. */
-    if (!quorum.quorumKlopt(deelA, deelB, s.verifier)) {
-      meld('eigenaarherstel-mislukt', 'kritiek',
-        'Mislukte poging om een lopend eigenaarsherstel te voltooien met een onjuist quorum.');
-      save();
-      return { status: 401, error: 'Dit paar delen klopt niet.' };
-    }
+    if (!quorum.quorumKlopt(deelA, deelB, s.verifier))
+      return foutPaar('Mislukte poging om een lopend eigenaarsherstel te voltooien met een onjuist quorum.', false);
     if (!s.lopend) return { status: 409, error: 'Er loopt geen herstel. Start er eerst een.' };
     if (klok() < Date.parse(s.lopend.klaarOp))
       return { status: 425, error: 'De wachttijd loopt nog.', klaarOp: s.lopend.klaarOp };

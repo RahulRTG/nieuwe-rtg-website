@@ -5,7 +5,7 @@ const verzoekspoor = require('./verzoekspoor');
 
 /* Houdt de opslagpoort op één plek: zonder actieve, schrijfbare PostgreSQL-
    waarheid mag een economische transactie geen succes veinzen. */
-module.exports = ({ store, db, motor, klaar }) => async (invoer, werk) => {
+module.exports = ({ store, db, motor, klaar }) => async (invoer, werk, stap) => {
   const pg = motor();
   if (store !== 'postgres' || !pg || !klaar() || !db.writable || typeof pg.boekEenmaal !== 'function')
     throw new Error('PostgreSQL kan de economische boeking nu niet duurzaam bevestigen.');
@@ -15,7 +15,7 @@ module.exports = ({ store, db, motor, klaar }) => async (invoer, werk) => {
   /* Het auditspoor van het verzoek boekt mee (audit P0-1, ./verzoekspoor.js). */
   const spoor = verzoekspoor.voorVroegeCommit(invoer && invoer.collecties, state.getRuweData());
   const uit = await pg.boekEenmaal(state.getRuweData(), invoer,
-    (...a) => context.eigenWerk(() => werk(...a)), spoor);
+    (...a) => context.eigenWerk(() => werk(...a)), spoor, stap);
   context.eigenCommit(invoer && invoer.collecties, spoor);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;

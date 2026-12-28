@@ -7,7 +7,7 @@ const voerTerugbetaling = require('./terug-uitvoering');
 
 module.exports = function teruglaag(ctx) {
   const { d, doos, save, nuIso, gebeurtenis, naar, STATUS, definitiefBetaald,
-    publiek, betaal, hash } = ctx;
+    publiek, betaal, hash, vast } = ctx;
   const lopend = new Map();
   const ACTIEF = new Set(['VASTGELEGD', 'BIJ_PROVIDER']);
 
@@ -108,8 +108,14 @@ module.exports = function teruglaag(ctx) {
     }
     const bezig = lopend.get(op.id);
     if (bezig) return bezig;
-    const werk = voerTerugbetaling({ r, op, centen, sleutel, invoer, betaal, nuIso,
-      save, gebeurtenis, zetControle, boek, publiek });
+    // Het bedrag staat ook waar een verzoek pas aan het eind bewaart vast voordat de rail wordt gebeld, en de
+    // uitkomst erna, wat de aanroeper zijn lid ook antwoordt (./start.js). Na het vastleggen geldt de verse rij.
+    const nuVast = () => Promise.resolve(vast && vast());
+    const werk = nuVast().then(() => {
+      const vers = doos()[id];
+      return voerTerugbetaling({ r: vers, op: opdrachten(vers).find(x => x.id === op.id), centen, sleutel, invoer,
+        betaal, nuIso, save, gebeurtenis, zetControle, boek, publiek });
+    }).finally(() => nuVast().catch(() => {}));
     lopend.set(op.id, werk);
     try { return await werk; } finally { lopend.delete(op.id); }
   }

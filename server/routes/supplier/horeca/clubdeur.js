@@ -13,6 +13,7 @@
    2. DE TELLER IS EEN TELLER, GEEN CAMERA. Hij telt in en uit, inclusief
       herbetreding, en zegt hoeveel er nog bij kan. Er wordt niet bijgehouden
       wie er binnen is, alleen hoeveel. */
+const { werkStaat } = require('../../../db/blijvend');
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, horeca, clublaag } = kern;
   const { nu } = horeca;
@@ -67,7 +68,7 @@ module.exports = (kern) => {
          hem alsnog vast. Dan staan er mensen binnen die zijn geweigerd. */
       if (d.binnen + personen > capaciteit) {
         d.geweigerd += personen;
-        save();
+        save(); werkStaat();
         return res.status(409).json({ error: 'De capaciteit is bereikt (' + d.binnen + ' van ' + capaciteit + ' binnen).',
           vol: true, binnen: d.binnen, capaciteit });
       }

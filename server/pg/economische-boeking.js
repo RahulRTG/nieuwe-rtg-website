@@ -47,7 +47,7 @@ module.exports = (ctx, schrijver) => {
      P0-1; zie ./collectietransactie.js voor het waarom). Alleen op het pad dat
      werkelijk boekt: een herhaling met een bekende sleutel legt niets nieuws
      vast, en een weigering rolt terug. */
-  async function boekEenmaal(dataNu, invoer, werk, spoor) {
+  async function boekEenmaal(dataNu, invoer, werk, spoor, stap = {}) {
     geldig(invoer, werk);
     const sleutel = String(invoer.sleutel), afdruk = String(invoer.afdruk);
     const collecties = [...new Set(invoer.collecties.map(String))].sort();
@@ -56,7 +56,7 @@ module.exports = (ctx, schrijver) => {
     if (spoor) spoor.geschreven = false;
     const eigen = eigenWerk(spoor, schrijver);
     const client = await pool.connect();
-    let gecommit = false, antwoord, standen = [], bestaand = false, spoorPublicaties = [];
+    let gecommit = false, antwoord, standen = [], bestaand = false, spoorPublicaties = [], eigenFout;
     const rijen = new Map(), concept = {}, begin = new Map();
     try {
       await client.query('BEGIN');
@@ -108,7 +108,7 @@ module.exports = (ctx, schrijver) => {
           antwoord = eigen.rondom(dataNu, werk);
           // zie db/economische-boeking-sqlite.js: de bewerker mag de bak vervangen
           for (const k of collecties) concept[k] = dataNu[k];
-        } finally {
+        } catch (e) { eigenFout = e; throw e; } finally {
           for (const [k, v] of liveRefs) { if (hadLive.has(k)) dataNu[k] = v; else delete dataNu[k]; }
         }
         if (antwoord && typeof antwoord.then === 'function')
@@ -146,7 +146,8 @@ module.exports = (ctx, schrijver) => {
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
       if (!bestaand) eigen.gecommit();
     } catch (e) {
-      if (!gecommit) try { await client.query('ROLLBACK'); } catch (x) {}
+      // `stap.eigen`: zie ./collectietransactie.js
+      if (!gecommit) try { await client.query('ROLLBACK'); if (e === eigenFout) stap.eigen = e; } catch (x) {}
       throw e;
     } finally { client.release(); }
 

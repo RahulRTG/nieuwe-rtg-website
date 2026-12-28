@@ -152,7 +152,7 @@ function haakNaCommit(fn) {
 }
 
 async function draaiVoorCommit(ctx) {
-  for (const fn of ctx.voorCommit.splice(0)) await voer(ctx, fn);
+  while (ctx.voorCommit.length) await voer(ctx, ctx.voorCommit.shift()); // een haak mag er een bij hangen
 }
 function meldEffectFout(e) {
   console.error('[requestcommit] best-effort na-commiteffect mislukt:', String(e && e.message || e));

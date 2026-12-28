@@ -7,7 +7,7 @@ const state = require('./state');
 const verzoekspoor = require('./verzoekspoor');
 const contractVan = require('./collectie-contract');
 
-module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPostgres(sleutel, werk, opties) {
+module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPostgres(sleutel, werk, opties, stap) {
   const contract = contractVan(sleutel, werk);
   const pg = motor();
   /* PG_ONGEZOND, en die code draagt hier betekenis. Deze fout ontstaat juist
@@ -30,7 +30,7 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
   // haar claim bevestigen. Zonder deze keuze blijft de responsecommit eigenaar.
   const deelnemers = opties && opties.verzoekdeelnemers === true
     ? context.deelnemersMetWerk(context.huidige()) : [];
-  const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties, deelnemers);
+  const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties, deelnemers, stap);
   context.eigenCommit(contract.sleutels, spoor);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;

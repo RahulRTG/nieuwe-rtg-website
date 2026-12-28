@@ -22,6 +22,7 @@ const manifestLezer = require('./manifest');
 const { keur, BUDGET } = require('./keuring');
 const { neem, versiehash } = require('./bundel');
 const { publiekV } = require('./versiebeeld');
+const { werkStaat } = require('../../db/blijvend');
 
 const INZENDINGEN_PER_UUR = 12;
 
@@ -85,7 +86,7 @@ module.exports = function maakVersies({ S, save, nu, boek, opslag, eigen, norm, 
     const k = keur({ bestanden: b.bestanden, manifest: m.manifest, antivirus });
     if (!k.door) {
       boek('inzending-afgekeurd-machine', m.manifest.sleutel, o, { blokkades: k.bevindingen.filter(x => x.ernst === 'blokkeert').length });
-      save();
+      save(); werkStaat();
       return { status: 422, error: 'De poort houdt deze bundel tegen. Hieronder staat per bestand en regel wat er aan de hand is en hoe het wel kan.', bevindingen: k.bevindingen, maten: k.maten, budget: BUDGET };
     }
 

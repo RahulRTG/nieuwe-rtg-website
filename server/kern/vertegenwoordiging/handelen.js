@@ -22,6 +22,7 @@
 
 const { bestaat } = require('./bevoegdheden');
 const M = require('./machtiging');
+const { blijvend } = require('../../db/blijvend');
 
 module.exports = (h) => {
   const { dossier, vastleggen, scho, naam, spoor, zoekAlsVertegenwoordiger } = h;
@@ -60,7 +61,9 @@ module.exports = (h) => {
       bevoegdheid: String(bevoegdheid || ''), wat: scho(c.wat, 200) || null,
       bedragCenten: c.bedragCenten == null ? null : Math.round(Number(c.bedragCenten) || 0),
       gelukt: !!oordeel.mag, reden: oordeel.reden };
-    const mis = await vastleggen(() => spoor(clientKey, regel));
+    /* Ook wat NIET mocht staat bij de client, en blijft daar staan. */
+    const leg = () => vastleggen(() => spoor(clientKey, { ...regel }));
+    const mis = await (oordeel.mag ? leg() : blijvend(leg));
     if (mis) return mis;
     if (!oordeel.mag) return { status: 403, error: oordeel.reden, gelogd: true };
     return { status: 200, ok: true, klaarzetten: oordeel.klaarzetten, reden: oordeel.reden,

@@ -4,6 +4,7 @@
 
 const context = require('./verzoekcontext');
 const { naAntwoord } = require('../lib/antwoord-einde');
+const { naWeigering } = require('./blijvend');
 /* Fout -> antwoord + serverlog: ./opslagfout.js (raakt geen toestand hier). */
 const { foutAntwoord, namenVan } = require('./opslagfout');
 
@@ -56,7 +57,6 @@ module.exports = function maakPostgresVerzoeken(o) {
     reden = String((bron ? bron + ': ' : '') + ((err && err.message) || err || 'opslagfout')).slice(0, 240);
     sluitStromen(); planHerstel();
   }
-
 
   async function herstelNu() {
     if (!actief()) return true;
@@ -167,11 +167,10 @@ module.exports = function maakPostgresVerzoeken(o) {
           if (ctx.hardeFout) throw ctx.hardeFout;
           if (!vrij(req.path) && !gezond)
             throw Object.assign(new Error(reden || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' });
-          /* Een redirect kan de succesvolle uitkomst van een mutatie zijn
-             (onder meer de SSO-callbacks). De opslagbeslissing volgt daarom
-             het verzoekresultaat, niet alleen de 2xx-familie. 4xx/5xx blijven
-             een rollback/discard en voeren ook geen na-commithaak uit. */
-          const succes = status >= 200 && status < 400;
+          /* Een redirect kan de succesvolle uitkomst van een mutatie zijn (onder
+             meer de SSO-callbacks), dus niet alleen 2xx telt. 4xx/5xx is een rollback
+             zonder na-commithaak; alleen wat BIJ die weigering hoort blijft staan. */
+          const succes = ctx.werkStaat || (status >= 200 && status < 400);
           if (succes) {
             /* WELKE collecties muteerden hoort in de fout te staan. */
             const stil = context.onbevestigdeWijzigingen(ctx);
@@ -188,7 +187,7 @@ module.exports = function maakPostgresVerzoeken(o) {
                na-commiteffect hoeft het niet meer mee te nemen (db/verzoekspoor.js). */
             ctx.verzoekGecommit = true;
             context.draaiNaCommit(ctx);
-          }
+          } else await naWeigering(ctx);
           context.sluit(ctx);
           herstel();
           for (const a of gebufferd) echtWrite(...a);

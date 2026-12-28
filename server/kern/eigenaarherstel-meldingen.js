@@ -8,14 +8,17 @@
 module.exports = ({ log, beveiligVan, mailVan, eigenaarEmail, herstelstand, klok }) => {
   const beveilig = () => { try { return typeof beveiligVan === 'function' ? beveiligVan() : null; } catch (e) { return null; } };
 
-  function meld(code, niveau, zin) {
+  function waarschuw(code, niveau, zin) {
     if (log && log.warn) log.warn(code, { zin });
     const b = beveilig();
     if (b) b.meld(code, niveau, zin, { bron: 'eigenaarherstel' });
+  }
+  function noteer(code, op) {
     const s = herstelstand();
-    s.log.unshift({ code, at: new Date(klok()).toISOString() });
+    s.log.unshift({ code, at: new Date(op).toISOString() });
     if (s.log.length > 50) s.log.length = 50;
   }
+  function meld(code, niveau, zin) { waarschuw(code, niveau, zin); noteer(code, klok()); }
 
   function mailStart(klaarOp) {
     const mail = typeof mailVan === 'function' ? mailVan() : null;
@@ -30,5 +33,5 @@ module.exports = ({ log, beveiligVan, mailVan, eigenaarEmail, herstelstand, klok
     }
   }
 
-  return { meld, mailStart };
+  return { meld, waarschuw, noteer, mailStart };
 };

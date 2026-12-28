@@ -19,7 +19,9 @@ const betaalWaarheid = require('../kern/betaalwaarheid')({
   ververs: bewerkCollectie ? () => {
     if (require('../db/verzoekcontext').huidige()?.open) return;
     return bewerkCollectie({ betaalWaarheid: 'kaart' }, bewerkCollectie.alleenVerversen || (() => {}));
-  } : undefined
+  } : undefined,
+  // Vast voordat de bank wordt gebeld, en zodra zij antwoordt (../kern/betaalwaarheid/start.js).
+  vast: () => require('../db/blijvend').nuVast(bewerkCollectie, { betaalWaarheid: 'kaart', betaalWaarheidMeldingen: 'kaart' })
 });
 const betaalRegie = require('../kern/betaalregie')({
   d: () => db.data, save, betaal, env, nu,

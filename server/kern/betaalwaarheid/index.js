@@ -9,11 +9,10 @@ const { eigenVeld } = require('../util');
 const beeld = require('./beeld');
 const { datum: klokDatum } = require('../../lib/klok');
 
-module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log, ververs }) {
+module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log, ververs, vast }) {
   const nuIso = nu || (() => klokDatum().toISOString());
   const afhandelaars = new Map();
   const startcontroles = new Map();
-  const startend = new Map();
 
   /* Opzoeken, tellen en nalopen (doos) maakt niets aan; de kaart ontstaat bij de eerste betaling (./aanmaken.js). */
   const eigen = require('../eigencollectie')({ db: { get data() { return d(); } }, domein: 'kern/betaalwaarheid',
@@ -37,7 +36,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   const anker = require('./actueel')(doos);
   const bewijs = require('./bewijs')(betaal);
   const afhandeling = require('./afhandeling')({ d, doos, save, nuIso, gebeurtenis,
-    STATUS, log, afhandelaars, anker });
+    STATUS, log, afhandelaars, anker, vast });
 
   const maak = require('./aanmaken')({ doos: () => eigen.bak('betaalWaarheid'), hash, idVan, nuIso, gebeurtenis, save, STATUS });
 
@@ -52,6 +51,8 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     return true;
   }
 
+  // De uitkomst van de bank staat vast voordat het domein eraan begint (waarom: ./start.js).
+  const leg = async () => { save(); if (vast) await vast(); };
   async function pasProviderToe(r, p, eventId, gebeurtenisType, providerProof) {
     if (!r) return null;
     const actueel = anker(r);
@@ -63,14 +64,14 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
       r.blokkade = 'bedrag-wijkt-af';
       naar(r, STATUS.CONTROLE_NODIG, { bron: p.aanbieder, providerEventId: eventId,
         verwachtCenten: r.centen, ontvangenCenten: Math.round(p.bedrag) });
-      save();
-      return publiek(r);
+      await leg();
+      return publiek(actueel());
     }
     if (p.valuta && String(p.valuta).toLowerCase() !== r.valuta) {
       r.blokkade = 'valuta-wijkt-af';
       naar(r, STATUS.CONTROLE_NODIG, { bron: p.aanbieder, providerEventId: eventId });
-      save();
-      return publiek(r);
+      await leg();
+      return publiek(actueel());
     }
     r.provider = p.aanbieder || r.provider;
     /* providerId is de stabiele klantflow (bij Stripe bijvoorbeeld cs_...).
@@ -81,76 +82,15 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     r.providerStatus = p.status || r.providerStatus;
     naar(r, providerStatus(r.provider, r.providerStatus, gebeurtenisType), {
       bron: r.provider, providerEventId: eventId || null, providerStatus: r.providerStatus });
-    save();
+    await leg();
+    r = actueel();
     if (definitiefBetaald(r.status)) bewijs.confirmed(r, eventId, providerProof, p);
     await afhandeling.handelAf(r);
     return publiek(actueel());
   }
 
-  const herstartgrens = require('./herstartgrens')({ STATUS, nuIso, naar, save });
-  async function hervatProvider(r, actueel) {
-    if (!r.providerId) return null;
-    if (definitiefBetaald(r.status)) {
-      await afhandeling.handelAf(r);
-      return { betaling: publiek(actueel()), actie: { soort: 'klaar' } };
-    }
-    const verwacht = r.start?.terugkerend?.modus === 'innen' ? {
-      referentie: r.id, bedrag: r.centen, valuta: r.valuta, terugkerend: r.start.terugkerend } : undefined;
-    const vers = await betaal.haalBetaling(r.provider, r.providerId, verwacht);
-    const stand = await pasProviderToe(actueel(), vers, 'hervat:' + r.providerId, 'ophalen', bewijs.providerProof(vers));
-    return { betaling: stand, actie: beeld.actieVan(vers) };
-  }
-  async function begin(id, opties = {}) {
-    const bezig = startend.get(id);
-    if (bezig) return bezig;
-    let actueel;
-    const werk = (async () => {
-      // De pollcache van een oude worker is geen bewijs dat een provider-id
-      // ontbreekt. Sluit de bestaande collectietransactie vóór provider-I/O.
-      if (ververs) await ververs();
-      let r = doos()[id];
-      if (!r) throw new Error('Betaling niet gevonden.');
-      actueel = anker(r);
-      const bestaand = await hervatProvider(r, actueel);
-      if (bestaand) return bestaand;
-      // Een voorbereide intentie is nog geen gevalideerde externe start.
-      // Ook de achtergrondronde gaat langs de geregistreerde domeineigenaar.
-      if (r.context?.startcontrole) {
-        const toets = startcontroles.get(r.context.startcontrole);
-        if (!toets) throw Object.assign(Error('De betaalstartcontrole is niet aangesloten.'), { nietVerstuurd: true });
-        try { await toets(r); }
-        catch (e) { e.nietVerstuurd = true; throw e; }
-        r = actueel();
-        // De controle kan wachten op een andere worker die dezelfde duurzame
-        // opdracht al bij de provider startte. Vraag die dan op; start nooit
-        // nogmaals op basis van het oude object van vóór de await.
-        const inmiddels = await hervatProvider(r, actueel);
-        if (inmiddels) return inmiddels;
-      }
-      // startopties vast, eenmalig: een hervatting moet dezelfde aanbieder gebruiken (./hervat.js)
-      const eersteStart = !r.start;
-      if (eersteStart) r.start = require('./hervat').startVan(opties);
-      herstartgrens(r, eersteStart);
-      const st = r.start;
-      gebeurtenis(r, 'PROVIDER_START', { bron: st.aanbieder || 'automatisch', hervat: !!opties.hervat, aangeroepen: true });
-      save(); /* waarheid bestaat VOOR de externe aanroep */
-      actueel = anker(r);
-      const p = await betaal.maakBetaling(Object.assign({ bedrag: r.centen, valuta: r.valuta,
-        referentie: r.id, idempotentieSleutel: 'waarheid:' + r.id }, st));
-      const stand = await pasProviderToe(actueel(), p, 'start:' + p.id, 'start', bewijs.providerProof(p));
-      return { betaling: stand, actie: beeld.actieVan(p) };
-    })();
-    startend.set(id, werk);
-    try { return await werk; } catch (e) {
-      if (actueel && (!e || !['BETAAL_AFHANDELING_MISLUKT', 'BETAALWAARHEID_PUBLICATIE_CONFLICT',
-        'BETAAL_PROVIDER_HERSTART_ONZEKER'].includes(e.code))) {
-        const nu = actueel();
-        gebeurtenis(nu, 'PROVIDER_FOUT', { fout: String(e && e.message || e).slice(0, 180) }); save();
-        if (!e || e.nietVerstuurd !== true) bewijs.unknown(nu, e);
-      }
-      throw e;
-    } finally { startend.delete(id); }
-  }
+  const begin = require('./start')({ doos, save, nuIso, gebeurtenis, naar, STATUS, betaal, anker, ververs, vast,
+    definitiefBetaald, publiek, startcontroles, bewijs, pasProviderToe, handelAf: r => afhandeling.handelAf(r) });
 
   const providerMelding = require('./inbox')({
     meldingenVan: () => eigen.bak('betaalWaarheidMeldingen'),
@@ -165,7 +105,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   function registreerStartcontrole(naam, fn) { startcontroles.set(String(naam), fn); }
 
   const terug = require('./terug')({ d, doos, save, nuIso, gebeurtenis, naar, STATUS,
-    definitiefBetaald, publiek, betaal, hash });
+    definitiefBetaald, publiek, betaal, hash, vast });
 
   // gestrande afhandelingen, dan de veegronde zonder uitsluitsel (./hervat.js)
   const veeg = require('./hervat')({ doos, save, nuIso, gebeurtenis, STATUS, definitiefBetaald, log });

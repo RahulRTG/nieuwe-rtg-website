@@ -1,10 +1,6 @@
 /* PostgreSQL-opslag, deel "collectietransactie": één autoritatieve
    read-modify-write op een top-level collectie.
 
-   Afgesplitst uit ./index.js, dat daarmee over de tien kilobyte ging. Het is ook
-   een eigen onderwerp: index.js gaat over verbinden, laden en luisteren, en dit
-   gaat over één ding -- een mutatie die niet mag racen.
-
    WAAROM DIT PAD BESTAAT. Dit is bedoeld voor gedeelde toestand met een
    revisiecontract (zoals Magnaat-teamkamers): de gewone write-behind merge kan
    twee gelijktijdige mutaties wel samenvoegen, maar kan niet voorkomen dat twee
@@ -15,7 +11,11 @@
    `werk` is bewust synchroon. Geen await binnen het slot betekent dat de
    kritieke sectie klein en controleerbaar blijft. De lokale werkkopie wordt pas
    NA COMMIT vervangen; bij een fout of rollback lekt dus geen half uitgevoerde
-   mutatie naar db.data of naar een volgende save(). */
+   mutatie naar db.data of naar een volgende save().
+
+   `stap.eigen`: wat de bewerker ZELF gooide of verkeerd achterliet, na een bevestigde ROLLBACK
+   (geen storing, zie ../db/postgres-poorten.js). `opties.nuVast`: het eigen werk van het verzoek
+   gaat ook vast als de bewerker niets deed (../db/blijvend.js). */
 'use strict';
 const { KANAAL } = require('./schrijflanen');
 const { merge3 } = require('../db/merge');
@@ -31,16 +31,15 @@ module.exports = (ctx, schrijver) => {
 
      Deze commit valt MIDDEN in een HTTP-verzoek, voor de requestcommit die het
      auditspoor van dat verzoek draagt. Zonder `spoor` stond de mutatie dus vast
-     terwijl haar spoor nog in de werkkopie zat -- en bij een mislukte
-     requestcommit (of een foutantwoord, dat hem overslaat) verdween. `spoor`
-     zijn de requestwijzigingen van de auditcollecties
-     (db/verzoekspoor.js levert ze); ze landen hier met dezelfde samenvoeging
-     als in de requestcommit (./verzoekschrijf.js) en in DEZELFDE transactie.
+     terwijl haar spoor nog in de werkkopie zat, en bij een foutantwoord
+     verdween. `spoor` zijn de requestwijzigingen van de auditcollecties
+     (db/verzoekspoor.js); ze landen hier met dezelfde samenvoeging als in de
+     requestcommit (./verzoekschrijf.js) en in DEZELFDE transactie.
      Faalt het spoor -- een gebroken keten, een conflict, een trigger -- dan
      rolt de mutatie mee terug. Alleen als de collectie werkelijk verandert,
      gaat het spoor mee: een bewerker die niets wijzigde, heeft niets
      vastgelegd waar een regel bij hoort. */
-  async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties, deelnemers = []) {
+  async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties, deelnemers = [], stap = {}) {
     const duurzaam = opties && opties.duurzaam === true;
     const contract = contractVan(sleutel, werk), sleutels = contract.sleutels;
     const spoorLijst = spoor && schrijver
@@ -49,7 +48,7 @@ module.exports = (ctx, schrijver) => {
     const eigen = eigenWerk(spoor, schrijver);
     const client = await pool.connect();
     const waarden = Object.create(null), standen = [];
-    let resultaat, spoorPublicaties = [], commitVerstuurd = false;
+    let resultaat, spoorPublicaties = [], commitVerstuurd = false, eigenFout;
     try {
       await client.query('BEGIN');
       if (duurzaam) {
@@ -74,8 +73,7 @@ module.exports = (ctx, schrijver) => {
       for (const k of sleutels) {
         const rij = rijen.get(k), grafsteen = !!(rij && rij.weg);
         if (grafsteen) contract.verwijderd(k);
-        // Stringcallers houden hun bestaande herscheppad. Een typed contract
-        // weigert een grafsteen hierboven, zodat een receipt niet verdwijnt.
+        // Stringcallers houden hun herscheppad; een typed contract weigerde hierboven al.
         const jsonVoor = rij && !grafsteen ? uitStore(rij.val)
           : JSON.stringify(grafsteen ? (Array.isArray(dataNu[k]) ? [] : {}) : (contract.getypeerd || dataNu[k] == null ? contract.leeg(k) : dataNu[k]));
         // Bij een typed contract is lokale beginstand nog GEEN duurzame
@@ -99,13 +97,15 @@ module.exports = (ctx, schrijver) => {
         standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null, zonder,
           vooraf: eigen.is && JSON.stringify(waarden[k]) });
       }
-      resultaat = contract.getypeerd
-        ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]))) : werk(waarden[sleutels[0]]);
-      if (resultaat && typeof resultaat.then === 'function')
-        throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
-      contract.controleerMap(waarden);
+      try {
+        resultaat = contract.getypeerd
+          ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]))) : werk(waarden[sleutels[0]]);
+        if (resultaat && typeof resultaat.then === 'function')
+          throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
+        contract.controleerMap(waarden);
+      } catch (e) { eigenFout = e; throw e; }
       // Deed de bewerker niets, dan legt deze stap het eigen werk van het verzoek ook niet vast.
-      const deed = !eigen.is || standen.some(s => JSON.stringify(waarden[s.k]) !== s.vooraf);
+      const deed = !eigen.is || (opties && opties.nuVast === true) || standen.some(s => JSON.stringify(waarden[s.k]) !== s.vooraf);
       for (const s of standen) {
         s.jsonNa = deed ? JSON.stringify(waarden[s.k]) : s.zonder;
         // Altijd een eigen kopie: een aanroeper houdt soms een rij uit de bewerker vast en zet er
@@ -138,7 +138,7 @@ module.exports = (ctx, schrijver) => {
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
       if (deed) eigen.gecommit();
     } catch (e) {
-      try { await client.query('ROLLBACK'); } catch (x) {}
+      try { await client.query('ROLLBACK'); if (e === eigenFout) stap.eigen = e; } catch (x) {}
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
       throw e;
     } finally { client.release(); }

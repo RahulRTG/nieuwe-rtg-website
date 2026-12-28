@@ -1,6 +1,7 @@
 'use strict';
 
 const { controleer, bevries } = require('./bewaking');
+const { werkStaat } = require('../../db/blijvend');
 
 /* Eén rollbackgrens voor alle levenshandelingen. De kopie loopt bewust langs
    dezelfde JSON-grens als duurzame opslag, omdat SQLite zijn staat proxyt. */
@@ -13,7 +14,7 @@ function maakLevenstransactie({ boek, save, meld, koppel }) {
       const schending = resultaat && resultaat.nieuw ? [] : controleer(st, boek);
       if (!schending.length) return resultaat;
       bevries(st, schending[0], meld);
-      save();
+      save(); werkStaat(); // het leven IS bevroren, al is het antwoord een nee
       return { status: 409, error: 'Dit leven is bevroren: ' + schending[0] + '.' };
     } catch (e) {
       if (st.boek.boekVolgorde === volgorde) {
@@ -23,7 +24,7 @@ function maakLevenstransactie({ boek, save, meld, koppel }) {
         return { status: 500, error: 'Er ging iets mis bij deze handeling. Er is niets veranderd.' };
       }
       bevries(st, 'een handeling brak af nadat er al geboekt was', meld);
-      save();
+      save(); werkStaat();
       return { status: 500, error: 'Er ging iets mis na een boeking. Dit leven is bevroren om je boeken te beschermen; begin opnieuw.' };
     }
   };

@@ -6,6 +6,8 @@
    uit het lijf. Het RTG-kantoor heeft hier geen deur.
 
    Gemount vanuit routes/supplier/horeca.js, na ./correctie.js. */
+const { werkStaat } = require('../../../db/blijvend');
+
 module.exports = (kern) => {
   const { app, save, supplierAuth, managerOnly, logActivity, sseToSupplier, horeca } = kern;
   const rekVan = kern.horecaRekVan;
@@ -20,6 +22,8 @@ module.exports = (kern) => {
     const uit = await teruggave.uitvoeren(r, { correctieId: b.correctieId, betalingId: b.betalingId,
       centen: b.centen, reden: b.reden, door: req.actor.name, zaak: req.supplier.code, idem: b.idem });
     save();
+    // een poging die misging staat als mislukt op de rekening, ook al is het antwoord een nee
+    if (!uit.ok && uit.terugbetaling) werkStaat();
     if (!uit.ok) return res.status(uit.status || 400).json(uit);
     if (!uit.herhaald) logActivity(req.supplier.code, req.actor, 'betaalde ' + (uit.terugbetaling.centen / 100).toFixed(2) +
       ' terug op ' + (r.tafel || r.id) + ' (' + uit.terugbetaling.wijze + ', ' + uit.terugbetaling.stand + ')');

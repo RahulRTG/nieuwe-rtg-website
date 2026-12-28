@@ -24,6 +24,7 @@ const { keurIdentiteit } = require('./productie-identiteit');
 const { keurMedia } = require('./productie-media');
 const { keurAuditboek } = require('./productie-auditboek');
 const { keurAnker } = require('./productie-anker');
+const { DEMO_WACHTWOORD } = require('../testomgeving');
 
 function keur(env, fouten, waarschuwingen) {
     keurInvulplekken(env, fouten);
@@ -33,7 +34,7 @@ function keur(env, fouten, waarschuwingen) {
     keurSleutels(env, fouten);
 
     // 3. Geen standaard-/zwakke geheimen laten staan.
-    if (env.DEMO_PASS && env.DEMO_PASS === 'Imran')
+    if (env.DEMO_PASS && env.DEMO_PASS === DEMO_WACHTWOORD)
       fouten.push('DEMO_PASS staat nog op de standaardwaarde.');
     if (env.RTG_CLUSTER_KEY && env.RTG_CLUSTER_KEY.length < 32)
       fouten.push('RTG_CLUSTER_KEY is te kort om de failover-endpoints te beschermen: minstens 32 willekeurige tekens, en liefst 64 hex-tekens (openssl rand -hex 32). Hier staan geen gegevens onder; zet op alle servers tegelijk dezelfde nieuwe.');

@@ -8,7 +8,7 @@
 const WACHT_MS = Object.freeze([60 * 1000, 5 * 60 * 1000, 30 * 60 * 1000, 2 * 60 * 60 * 1000]);
 
 module.exports = function maakAfhandeling(ctx) {
-  const { d, doos, save, nuIso, gebeurtenis, STATUS, log, afhandelaars } = ctx;
+  const { d, doos, save, nuIso, gebeurtenis, STATUS, log, afhandelaars, vast } = ctx;
   const anker = ctx.anker || require('./actueel')(doos);
   const beurt = require('./beurt')(log);
   const bezig = new Map();
@@ -17,7 +17,7 @@ module.exports = function maakAfhandeling(ctx) {
     return Number.isFinite(n) ? n : 0;
   };
 
-  function fout(r, oorzaak) {
+  async function fout(r, oorzaak) {
     const pogingen = (Number(r.afhandelingPogingen) || 0) + 1;
     const bericht = String(oorzaak && oorzaak.message || oorzaak || 'onbekende fout').slice(0, 180);
     r.afhandelingPogingen = pogingen;
@@ -25,6 +25,8 @@ module.exports = function maakAfhandeling(ctx) {
     r.afhandelingVolgendeAt = new Date(tijdVan(nuIso()) + WACHT_MS[Math.min(pogingen - 1, WACHT_MS.length - 1)]).toISOString();
     gebeurtenis(r, 'AFHANDELING_MISLUKT', { fout: bericht, poging: pogingen });
     save();
+    // de provider krijgt een fout terug, en de poging telt: ook waar een weigering niets bewaart (./start.js)
+    if (vast) await Promise.resolve(vast()).catch(() => {});
     const e = new Error('De bevestigde betaling kon nog niet veilig worden afgehandeld.');
     e.code = 'BETAAL_AFHANDELING_MISLUKT';
     e.cause = oorzaak;

@@ -18,6 +18,7 @@
    omkering waar het hier om gaat -- de bevestiging is hard, de naam blijft jouw
    keuze. Op de gewone netwerken is het precies andersom. */
 const { idVanKey } = require('../../lib/lidsleutel');
+const { blijvend } = require('../../db/blijvend');
 
 module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplier, notifySupplier, notify,
   inzagelog = require('../../inzagelog') }) => {
@@ -83,13 +84,17 @@ module.exports = ({ db, save, accounts, codenaamVan, keyVanCodenaam, findSupplie
     return (m.naamvrij[mijnKey] || []).some(g => g.code === codeVan(code) && !g.ingetrokken);
   };
 
+  /* Ook een geweigerde vraag naar iemands naam komt in zijn lijst, en blijft daar staan. */
   function logInzage(mijnKey, code, gelukt) {
-    const m = metier();
-    const lijst = m.inzagelog[mijnKey] = Array.isArray(m.inzagelog[mijnKey]) ? m.inzagelog[mijnKey] : [];
     const s = findSupplier ? findSupplier(code) : null;
-    lijst.unshift({ zaak: (s && s.name) || codeVan(code), code: codeVan(code), at: nu(), gelukt: !!gelukt });
-    if (lijst.length > LOG_MAX) lijst.length = LOG_MAX;
-    save();
+    const regel = { zaak: (s && s.name) || codeVan(code), code: codeVan(code), at: nu(), gelukt: !!gelukt };
+    blijvend(() => {
+      const m = metier();
+      const lijst = m.inzagelog[mijnKey] = Array.isArray(m.inzagelog[mijnKey]) ? m.inzagelog[mijnKey] : [];
+      lijst.unshift({ ...regel });
+      if (lijst.length > LOG_MAX) lijst.length = LOG_MAX;
+      save();
+    });
   }
 
   /* De werkgeverskant: een zaak vraagt de naam achter een codenaam. Lukt alleen

@@ -17,6 +17,7 @@
    Draait op ./state voor niets -- dit deel heeft geen sleutel uit de kluis
    nodig, alleen crypto. Dat is meteen de reden dat de knip hier zo rustig is. */
 const crypto = require('crypto');
+const { demoWachtwoordDicht } = require('../testomgeving');
 
 /* ---------- wachtwoorden (scrypt + salt, tijd-veilige vergelijking) ----------
    scrypt is bewust zwaar (dat is de bescherming), maar de synchrone variant
@@ -128,7 +129,8 @@ async function verifyPassword(pw, stored) {
   let actual;
   try { actual = await scryptAsync(String(pw), h.salt, h.hash.length, scryptOpties(h.N, h.r, h.p)); }
   catch (e) { return false; }   // onmogelijke parameters: dicht, nooit open
-  return h.hash.length === actual.length && crypto.timingSafeEqual(h.hash, actual);
+  // Eerst rekenen en dan pas weigeren: de wachttijd verraadt niet dat dit het demowachtwoord was.
+  return h.hash.length === actual.length && crypto.timingSafeEqual(h.hash, actual) && !demoWachtwoordDicht(pw);
 }
 
 /* Is deze hash aan vervanging toe? Waar: het oude formaat zonder parameters, of

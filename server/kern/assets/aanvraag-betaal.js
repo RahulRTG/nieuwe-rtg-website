@@ -4,6 +4,7 @@
    dat alleen zegt wat waar is. Apart van ./aanvraag.js om de 10 kB. */
 'use strict';
 const tijdzone = require('../tijdzone');
+const { werkStaat } = require('../../db/blijvend');
 
 module.exports = (ctx, { lijst, publiek, SOORT }) => {
   const { ticketsVoor, geefTicketsUit, save, crypto, notify, betaalWaarheid, nu, objectVan, ticketWaarde, kasAdd, binnenBedenktijd,
@@ -59,6 +60,7 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
         centen: x.totaalCenten, valuta: 'eur', context: { aanvraagId: x.id } });
     } catch (e) { return { status: 409, error: e.message }; }
     x.betalingId = w.id; x.status = x.status === 'goedgekeurd' ? 'betaling-loopt' : x.status; save();
+    werkStaat(); // vanaf hier loopt er geld: de aanvraag onthoudt haar betaling, wat het antwoord ook wordt
     try { await betaalWaarheid.begin(w.id, { omschrijving: 'RTG Shared Assets · ' + x.assetNaam }); }
     catch (e) { return { status: 502, betalingId: w.id, error: 'De betaling gaf geen uitsluitsel. Betaal niet opnieuw: RTG zoekt het na met dezelfde sleutel.' }; }
     const r = betaalWaarheid.van(w.id) || {};
@@ -117,7 +119,7 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
     }
     const s = terugStand(t);
     if (s === 'BEVESTIGD') return rondAf(t);
-    if (s === 'CONTROLE_NODIG') { t.status = 'herroep-loopt'; save(); return { status: 409, error: 'De terugbetaling ligt bij RTG ter controle; er is nog niets teruggekomen.' }; }
+    if (s === 'CONTROLE_NODIG') { t.status = 'herroep-loopt'; save(); werkStaat(); return { status: 409, error: 'De terugbetaling ligt bij RTG ter controle; er is nog niets teruggekomen.' }; }
     t.status = 'herroep-loopt'; save();
     return { ok: true, pending: true, ticket: t, let: 'De terugbetaling van € ' + t.prijs + ' loopt; u hoort het zodra de bank haar bevestigt.' };
   }

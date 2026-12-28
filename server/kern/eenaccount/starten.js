@@ -112,7 +112,7 @@ module.exports = (ctx) => {
       const personeelLid = lidVanKey(key);
       if (!staff || personeelLid == null || Number(staff.member_id) !== personeelLid) {
         db.data.accountRollen[key] = lijst(key).filter(x => !zelfde(x, r));
-        save();
+        save(); require('../../db/blijvend').werkStaat();
         return { status: 403, error: 'Deze personeelslogin bestaat niet meer; de koppeling is opgeruimd.' };
       }
       actor = { name: staff.name, role: staff.role, staffId: staff.id, manager: staff.role === 'manager' };

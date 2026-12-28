@@ -7,79 +7,18 @@
    saldo aanvulde, bewaarde zo maar een van de twee; het pakket stond op betaald en het antwoord
    was 200. Op de JSON-opslag kan dat niet, want daar werkt zo'n stap op dezelfde stand.
 
-   Hier draait de echte opslaglaag: de werkkopie, de twee vroege commits, de commit aan het eind en
-   hun samenvoeging. Alleen de databaseverbinding is nagespeeld. Tegen een echte PostgreSQL en
-   langs de echte deur: test/care.test.js met DATABASE_URL.
+   Hier draait de echte opslaglaag op een nagespeelde verbinding (test/lib/verzoekopslag.js). Tegen een
+   echte PostgreSQL en langs de echte deur: test/care.test.js met DATABASE_URL.
    Draai los: node --test test/vroege-commit.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const state = require('../server/db/state');
 const context = require('../server/db/verzoekcontext');
-const { merge3 } = require('../server/db/merge');
 const { maakSleutel } = require('../server/db/economische-identiteit');
-
-const kopie = v => JSON.parse(JSON.stringify(v));
-
-/* Een database van vier vragen: kv lezen, kv schrijven, een volgnummer, en de economische sleutels.
-   Wat niet gecommit wordt, bestaat niet. `voorCommit` laat een toets iets doen terwijl de stap loopt. */
-function opslag(begin) {
-  const kv = new Map(), sleutels = new Map(), stand = { voorCommit: null }; let versie = 0;
-  for (const [k, v] of Object.entries(begin)) kv.set(k, { val: JSON.stringify(v), ver: ++versie, weg: false });
-  const pool = { connect: async () => {
-    let klaar = [];
-    return { release() {}, async query(sql, args = []) {
-      if (sql === 'BEGIN' || sql === 'ROLLBACK') { klaar = []; return { rows: [] }; }
-      if (sql === 'COMMIT') {
-        if (stand.voorCommit) { const doe = stand.voorCommit; stand.voorCommit = null; await doe(); }
-        for (const doe of klaar) doe();
-        klaar = []; return { rows: [] };
-      }
-      if (sql.startsWith('SELECT val')) {
-        const eigen = klaar.filter(d => d.k === args[0]).pop();
-        const rij = eigen ? eigen.rij : kv.get(args[0]);
-        return { rows: rij ? [{ ...rij }] : [] };
-      }
-      if (sql.includes('nextval')) return { rows: [{ v: ++versie }] };
-      if (sql.startsWith('INSERT INTO kv')) {
-        const rij = { val: args[1], ver: args[2], weg: false };
-        klaar.push(Object.assign(() => kv.set(args[0], rij), { k: args[0], rij }));
-      }
-      if (sql.startsWith('SELECT afdruk')) return { rows: sleutels.has(args[0]) ? [sleutels.get(args[0])] : [] };
-      if (sql.startsWith('INSERT INTO economische_boekingen'))
-        klaar.push(() => sleutels.set(args[0], { afdruk: args[1], antwoord: args[2] }));
-      return { rows: [] };
-    } };
-  } };
-  const maps = Object.fromEntries(['toegepast', 'laatsteJson', 'laatsteGrootte', 'laatsteLengte', 'laatsteCheck'].map(k => [k, new Map()]));
-  for (const [k, r] of kv) { maps.toegepast.set(k, r.ver); maps.laatsteJson.set(k, r.val); }
-  const ctxPg = { pool, merge3, uitStore: x => x, naarStore: x => x, ...maps };
-  const { commitVerzoek, schrijver } = require('../server/pg/verzoektransactie')(ctxPg);
-  const pg = { commitVerzoek, ...require('../server/pg/collectietransactie')(ctxPg, schrijver),
-    ...require('../server/pg/economische-boeking')(ctxPg, schrijver) };
-  state.setRuweData(kopie(begin));
-  let rij = Promise.resolve();   // dezelfde commitrij als db/postgres.js
-  const slot = fn => { const beurt = rij.then(fn); rij = beurt.catch(() => {}); return beurt; };
-  const deur = { store: 'postgres', db: state.db, motor: () => pg, klaar: () => true };
-  const stap = require('../server/db/collectie-postgres')(deur), boek = require('../server/db/economische-boeking-postgres')(deur);
-  const eind = require('../server/db/verzoekcommit')({ motor: () => pg, slot, state, gezond: () => true, reden: () => '', ongezond() {} });
-  /* Een verzoek: de handler, en bij een goed antwoord de commit aan het eind. */
-  async function verzoek(handler, { geweigerd } = {}) {
-    const ctx = context.nieuw();
-    return context.voer(ctx, async () => {
-      try {
-        const uit = await handler(ctx);
-        if (!geweigerd) { await eind.commit(ctx); ctx.verzoekGecommit = true; }
-        return uit;
-      } finally { context.sluit(ctx); }
-    });
-  }
-  return { stand, verzoek, ander: (k, doe) => { // een ander verzoek, op een andere server
-    const v = JSON.parse(kv.get(k).val); doe(v); kv.set(k, { val: JSON.stringify(v), ver: ++versie, weg: false }); },
-  stap: (...a) => slot(() => stap(...a)), boek: (...a) => slot(() => boek(...a)),
-  bewaard: k => (kv.has(k) ? JSON.parse(kv.get(k).val) : undefined) };
-}
-const db = state.db;
+const { nuVast } = require('../server/db/blijvend');
+const keten = require('../server/lib/keten');
+const { opslag, db, kopie } = require('./lib/verzoekopslag');
 
 /* Een boeking zoals kern/pay/boeking.js hem doet: twee saldi en een regel. */
 function boekRij(id, van, naar, centen) {
@@ -333,3 +272,86 @@ test('na de stap gewijzigd bij de getypeerde vorm: nergens, zoals op elke andere
   });
   assert.deepEqual([o.bewaard('vragen'), state.getRuweData().vragen], [[{ id: 'v1' }], [{ id: 'v1' }]]);
 });
+
+/* EERST VASTLEGGEN, DAN NAAR BUITEN BELLEN (server/db/blijvend.js nuVast). Een betaling moet er staan
+   voordat de bank wordt gebeld, en "zij wacht op bevestiging" is een weigering: aan het eind van het
+   verzoek wordt dan niets meer bewaard. */
+test('nuVast: het eigen werk in die collecties staat meteen, met zijn spoor, en blijft bij een weigering; de rest volgt het antwoord', async () => {
+  const o = opslag({ betalingen: { oud: { stand: 'klaar' } }, los: { n: 1 }, handelingLog: [] });
+  await o.verzoek(async () => {
+    db.data.betalingen.b1 = { stand: 'gestart' };
+    db.data.los.n = 2; keten.noteerIn(db.data.handelingLog, { at: '2026-12-28T10:00:00.000Z', wie: 'user-1', wat: 'betaling gestart' }, 100); context.noteerSave();
+    await nuVast(o.stap, { betalingen: 'kaart' });
+    assert.deepEqual(o.bewaard('betalingen'), { oud: { stand: 'klaar' }, b1: { stand: 'gestart' } }, 'voor de bank wordt gebeld');
+    assert.equal(o.bewaard('handelingLog').length, 1);
+    db.data.betalingen.b1.stand = 'wacht'; context.noteerSave();
+    await nuVast(o.stap, { betalingen: 'kaart' });
+    assert.equal(o.bewaard('betalingen').b1.stand, 'wacht', 'en zodra zij antwoordt');
+  }, { geweigerd: true });
+  assert.deepEqual([o.bewaard('betalingen').b1.stand, o.bewaard('los').n], ['wacht', 1]);
+  assert.deepEqual(o.storingen, []);
+});
+
+test('nuVast: niets veranderd is niets geschreven, een ander zijn werk blijft staan, en buiten een verzoek doet het niets', async () => {
+  const o = opslag({ betalingen: { b1: { stand: 'gestart' } } });
+  await o.verzoek(async () => {
+    const mijn = db.data.betalingen.b1; mijn.poging = 1; context.noteerSave();
+    o.ander('betalingen', kast => { kast.b2 = { stand: 'gestart' }; });
+    await nuVast(o.stap, { betalingen: 'kaart' });
+    const schrijfsels = []; o.stand.faal = sql => { schrijfsels.push(sql); return false; };
+    await nuVast(o.stap, { betalingen: 'kaart' });
+    assert.ok(!schrijfsels.some(sql => sql.startsWith('INSERT')), 'een tweede keer zonder werk schrijft niet');
+  });
+  assert.deepEqual(o.bewaard('betalingen'), { b1: { stand: 'gestart', poging: 1 }, b2: { stand: 'gestart' } });
+  assert.equal(nuVast(() => assert.fail('buiten een verzoek hoeft het niet'), { betalingen: 'kaart' }), undefined);
+  await o.verzoek(async () => assert.equal(nuVast(undefined, { betalingen: 'kaart' }), undefined));
+});
+
+/* EEN NEE VAN DE BEWERKER IS GEEN STORING (server/db/postgres-poorten.js). Hij gooit zijn weigering, de
+   transactie is teruggedraaid en er staat niets. Sloot dat de opslag, dan kreeg iedereen even een fout
+   omdat een ander iets niet mocht. Hapert de database zelf, dan gaat zij juist wel dicht. */
+const STAPPEN = {
+  collectiestap: { bron: 'collectietransactie', stand: o => o.bewaard('payBoekingen').length,
+    doe: (o, nee) => o.stap('payBoekingen', bak => { bak.unshift({ id: 'half' }); if (nee) throw nee; }) },
+  boeking: { bron: 'economische-transactie', stand: o => o.bewaard('paySaldi')['lid:a'] - 100,
+    doe: (o, nee) => o.boek({ sleutel: maakSleutel('pay-oplaad', ['P1']), afdruk: 'a'.repeat(64),
+      identiteit: { domein: 'pay', van: 'extern:bank', naar: 'lid:a', centen: 5, soort: 'zaak', ref: 'P1' }, collecties: ['paySaldi', 'payBoekingen'] },
+    () => { const r = boekRij('P1', 'extern:bank', 'lid:a', 5); if (nee) throw nee; return r; }) }
+};
+for (const [naam, s] of Object.entries(STAPPEN)) {
+  test('een ' + naam + ' die weigert laat de opslag open, en het verzoek houdt zijn eigen werk', async () => {
+    const nee = Object.assign(new Error('Dat mag nu niet.'), { status: 403 });
+    const o = opslag({ ...GELD, los: { n: 1 } });
+    await o.verzoek(async () => {
+      db.data.los.n = 2; db.data.payBoekingen.push({ id: 'eigen' }); context.noteerSave();
+      await assert.rejects(s.doe(o, nee), e => e === nee, 'de weigering komt ongewijzigd aan');
+      assert.equal(s.stand(o), 0, 'er staat niets half');
+      assert.deepEqual(db.data.payBoekingen.map(r => r.id), ['eigen']);
+    });
+    assert.deepEqual([o.storingen, o.bewaard('los').n, o.bewaard('payBoekingen').map(r => r.id)], [[], 2, ['eigen']]);
+  });
+
+  test('hapert de database bij een ' + naam + ', dan sluit de opslag', async () => {
+    for (const waar of ['CONNECT', 'BEGIN', 'COMMIT']) {
+      const o = opslag({ ...GELD });
+      o.stand.faal = sql => sql === waar;
+      await o.verzoek(() => assert.rejects(s.doe(o), /lukt niet/), { geweigerd: true });
+      assert.equal(o.storingen.length, 1, waar); assert.ok(o.storingen[0].startsWith(s.bron), o.storingen[0]);
+    }
+  });
+
+  test('is na de weigering van een ' + naam + ' niet zeker dat er is teruggedraaid, dan sluit de opslag ook', async () => {
+    const nee = new Error('Dat mag nu niet.');
+    const o = opslag({ ...GELD });
+    o.stand.faal = sql => sql === 'ROLLBACK';
+    await o.verzoek(() => assert.rejects(s.doe(o, nee), e => e === nee), { geweigerd: true });
+    assert.equal(o.storingen.length, 1);
+    // en dezelfde fout die een volgende keer van de database zelf komt, telt gewoon mee
+    o.stand.faal = () => false;
+    await o.verzoek(() => assert.rejects(s.doe(o, nee)), { geweigerd: true });
+    assert.equal(o.storingen.length, 1, 'een gewone weigering');
+    o.stand.faal = sql => { if (sql === 'COMMIT') throw nee; return false; };
+    await o.verzoek(() => assert.rejects(s.doe(o)), { geweigerd: true });
+    assert.equal(o.storingen.length, 2, 'dezelfde fout uit de database');
+  });
+}

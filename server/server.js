@@ -347,8 +347,9 @@ const { logInlog, securityLogKeten } =
    schrijven dus in hetzelfde journaal en zien elkaars regels. Wat NIET mag is
    twee verschillende opslagplekken, en die zijn er niet.
 
-   Deze instantie LEEST alleen: het kantoor het hele spoor, een lid zijn eigen
-   regels. Zij krijgt dus geen sleutel voor de afdruk. */
+   Deze instantie LEEST: het kantoor het hele spoor, een lid zijn eigen regels. En
+   zij schrijft de regels met een naam (`leg`, Mijn RTG), die dragen geen afdruk. Zij
+   krijgt dus geen sleutel voor de afdruk. */
 const handelingsspoor = require('./lib/handelingsspoor')({ db, save });
 
 /* DE ANKERDIENST: het ene getal dat naar buiten moet. Waarom, en waarom hij zelf

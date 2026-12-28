@@ -138,7 +138,7 @@ module.exports = (sctx) => {
     const pak = eigenVeld(kluis(bron), code);
     if (!pak) return res.status(404).json({ error: 'Deze code staat niet klaar. Is hij al opgehaald, of verlopen?' });
     if (pak.naarSchool !== g.sch.code) return res.status(403).json({ error: 'Dit pakket is aan een andere school geadresseerd.' });
-    if (pak.tot <= nu()) { ruim(bron); save();
+    if (pak.tot <= nu()) { ruim(bron); save(); require('../db/blijvend').werkStaat();
       return res.status(410).json({ error: 'Dit pakket is verlopen. Laat de verzendende school een nieuw pakket klaarzetten.' }); }
 
     /* Weg bij de verzender: een overdracht is een overdracht en geen archief.

@@ -11,6 +11,7 @@
    keukenminuten voor een bestelling die buiten de zone valt, en dan knijpt de
    rem een keuken dicht voor een rit die nooit gaat rijden. */
 'use strict';
+const { werkStaat } = require('../../db/blijvend');
 
 module.exports = (kern) => {
   const { app, auth, schoon, findSupplier, horeca, orderlaag, buitenshuis, bezorglaag, beleid, stuur, naad } = kern;
@@ -125,6 +126,7 @@ module.exports = (kern) => {
       const minuten = Math.max(5, Math.min(120, (rek.regels || []).length * 5));
       slot = bezorglaag.reserveerSlot(s.code, { datum: b.datum, tijd: b.tijd, minuten });
       if (slot.error) {
+        werkStaat();
         return res.status(slot.status || 409).json(Object.assign({}, slot,
           { bestellingStaat: true, rekeningId: rek.id,
             let: 'Je bestelling staat klaar maar heeft nog geen tijd. Kies een ander tijdslot.' }));

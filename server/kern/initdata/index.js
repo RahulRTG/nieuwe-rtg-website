@@ -94,14 +94,28 @@ function ruimDemozakenOp(ctx) {
 
   const weg = (db.data.suppliers || []).filter(s => s.geseed);
   const codes = new Set(weg.map(s => s.code));
-  db.data.suppliers = (db.data.suppliers || []).filter(s => !codes.has(s.code));
+  if (weg.length || !db.data.suppliers) db.data.suppliers = (db.data.suppliers || []).filter(s => !codes.has(s.code));
 
   /* Het personeel van die zaken uit de kluis. Deactiveren en niet verwijderen:
      de Postgres-spiegel kent geen staff-delete, dus een DELETE zou bij de
-     volgende start gewoon weer binnengetrokken worden. Zie accounts/staff.js. */
+     volgende start gewoon weer binnengetrokken worden. Zie accounts/staff.js.
+     Bij het starten op PostgreSQL in productie kan dat nog niet; daar gaat het
+     personeel mee in de opruiming na het laden (./na-laden.js). */
   let personen = 0;
-  if (accounts && typeof accounts.deactivateStaffVanZaak === 'function')
-    for (const code of codes) personen += accounts.deactivateStaffVanZaak(code);
+  if (accounts && typeof accounts.deactivateStaffVanZaak === 'function') {
+    try { for (const code of codes) personen += accounts.deactivateStaffVanZaak(code); }
+    catch (e) { if (e.code !== 'PG_ACCOUNTS_GEEN_REQUEST') throw e; }
+  }
+  /* Stond er demopersoneel, dan komen deze gegevens uit een demo. Het account van de
+     demo-eigenaar (opzet/demo-eigenaar.js) draagt nog sessies van toen: die vervallen. */
+  if (personen) {
+    for (const naam of [require('../../eigenaar').eigenaarEmail(), 'Rahul']) {
+      const u = accounts.findByLogin(naam);
+      if (u) accounts.zetSessiegrens(u.id);
+    }
+    console.warn('[start] LET OP: deze database komt uit een demo. Het eigenaarsaccount van toen opent hier niet ' +
+      'meer. Begin voor een echte livegang met een lege database en nieuwe sleutels.');
+  }
 
   /* Ook alle oudere top-level testdata opruimen. Een verse echte database is
      sinds server/seed/index.js al leeg, maar een bestaande datamap kan ooit in
@@ -112,22 +126,22 @@ function ruimDemozakenOp(ctx) {
   const lab = require('../../seed/livinglab').livingLab;
   const muziek = require('../../seed/media').muziekUitgaven;
   let overige = 0;
-  function zonder(lijst, isTest) {
-    const bron = Array.isArray(lijst) ? lijst : [];
+  function zonder(bak, sleutel, isTest) { // staat er niets tussen, dan blijft de lijst zoals hij is
+    const bron = Array.isArray(bak[sleutel]) ? bak[sleutel] : [];
     const uit = bron.filter(x => !isTest(x));
     overige += bron.length - uit.length;
-    return uit;
+    if (uit.length !== bron.length || !Array.isArray(bak[sleutel])) bak[sleutel] = uit;
   }
   const testPosts = new Set(leden.posts.map(p => String(p.id) + '|' + p.author));
-  db.data.posts = zonder(db.data.posts, p => testPosts.has(String(p.id) + '|' + p.author));
+  zonder(db.data, 'posts', p => testPosts.has(String(p.id) + '|' + p.author));
   const testFacturen = new Set(leden.invoices.map(x => x.id));
-  db.data.invoices = zonder(db.data.invoices, x => testFacturen.has(x.id));
+  zonder(db.data, 'invoices', x => testFacturen.has(x.id));
   const testContacten = new Set(leden.contacts.map(x => x.higher + '|' + x.rtg));
-  db.data.contacts = zonder(db.data.contacts, x => testContacten.has(x.higher + '|' + x.rtg));
+  zonder(db.data, 'contacts', x => testContacten.has(x.higher + '|' + x.rtg));
   const testPartners = new Set(partners.partners.map(x => x.code + '|' + x.name));
-  db.data.partners = zonder(db.data.partners, x => testPartners.has(x.code + '|' + x.name));
+  zonder(db.data, 'partners', x => testPartners.has(x.code + '|' + x.name));
   const testReizen = new Set(partners.partnerTrips.map(x => x.id));
-  db.data.partnerTrips = zonder(db.data.partnerTrips, x => testReizen.has(x.id));
+  zonder(db.data, 'partnerTrips', x => testReizen.has(x.id));
 
   if (JSON.stringify(db.data.trip || {}) === JSON.stringify(leden.trip)) {
     db.data.trip = { dest: '', dates: '', days: 0, items: [] }; overige++;
@@ -142,10 +156,10 @@ function ruimDemozakenOp(ctx) {
   const labIds = Object.fromEntries(['labs', 'studies', 'themas', 'apparatuur', 'audit'].map(k =>
     [k, new Set((lab[k] || []).map(x => x.id))]));
   if (db.data.livingLab) for (const k of Object.keys(labIds))
-    db.data.livingLab[k] = zonder(db.data.livingLab[k], x => labIds[k].has(x.id));
+    zonder(db.data.livingLab, k, x => labIds[k].has(x.id));
   if (db.data.muziekUitgaven) {
     const trackIds = new Set((muziek.lijst || []).map(x => x.id));
-    db.data.muziekUitgaven.lijst = zonder(db.data.muziekUitgaven.lijst, x => trackIds.has(x.id));
+    zonder(db.data.muziekUitgaven, 'lijst', x => trackIds.has(x.id));
   }
 
   if (weg.length || personen || overige) {
@@ -154,3 +168,4 @@ function ruimDemozakenOp(ctx) {
       ' zaken, ' + personen + ' personeelsaccounts, ' + overige + ' overige rijen/sets.');
   }
 }
+module.exports.ruimDemozakenOp = ruimDemozakenOp;

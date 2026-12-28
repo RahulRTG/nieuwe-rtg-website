@@ -6,6 +6,7 @@ const trustExternal = require('../bewijsvlak/v3-external-hook');
    match, de deelnemer en het deel. Hier stond `'vonk:' + ...` als vrije tekst,
    en die vorm weigert de motor met 400 (db/economische-identiteit.js). */
 const { maakSleutel } = require('../../db/economische-identiteit');
+const { werkStaat } = require('../../db/blijvend');
 const vonkSleutel = deel => maakSleutel('pay-vonk', [deel]);
 
 module.exports = ({ d, save, nu, geblokkeerd, codenaamVan, pay, reserveerTafel, notify, partnerEligible,
@@ -30,6 +31,7 @@ async function betaalIntern(key, mid) {
   const sluit=async()=>{
     for(const wie of [m.a,m.b])await terug(wie,'Vonk-date vervallen: partner neemt niet meer deel');
     m.participationClosedAt=nu();m.status='wacht-op-betaling';m.halfweg={opties:[],waarom:{deelname:1},keuzes:{}};m.tafel=null;save();
+    werkStaat(); // na `sluit` volgt altijd een 409, en de match is dan wel echt teruggezet
   };
   if(!m.reserveringId&&!deelname()){
     await sluit();

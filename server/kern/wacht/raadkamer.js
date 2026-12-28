@@ -16,6 +16,7 @@
    heuristiek, net als de rest van het platform. Een echte-AI-laag mag de tekst
    later verrijken, maar de beslissing verandert er niet door. */
 const crypto = require('crypto');
+const { blijvend } = require('../../db/blijvend');
 const { TOEGESTAAN, RAAD_MAX, OUD_BESLUIT_MS, AANVAL_DREMPEL, LASTAFWORP_MS } = require('./staat');
 
 module.exports = (kamer) => {
@@ -68,7 +69,6 @@ module.exports = (kamer) => {
   /* De AI (of het bord) legt een voorstel neer. Voert NIETS uit; dat gebeurt
      pas als een gemachtigde het accepteert. */
   function voorstel({ soort, titel, uitleg, actie }) {
-    const w = W();
     const v = {
       id: crypto.randomBytes(4).toString('hex'),
       soort: soort || 'advies',
@@ -79,9 +79,13 @@ module.exports = (kamer) => {
       at: new Date().toISOString(), atMs: Date.now(),
       overleg: []
     };
-    w.raad.unshift(v);
-    if (w.raad.length > RAAD_MAX) w.raad.length = RAAD_MAX;
-    save();
+    /* Een voorstel komt vaak uit een weigering (een besmette upload) en blijft dan staan. */
+    blijvend(() => {
+      const w = W();
+      w.raad.unshift({ ...v, overleg: [] });
+      if (w.raad.length > RAAD_MAX) w.raad.length = RAAD_MAX;
+      save();
+    });
     return v;
   }
 

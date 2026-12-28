@@ -3,6 +3,7 @@
 'use strict';
 const { randomBytes } = require('crypto');
 const klok = require('../../lib/klok');
+const { blijvend } = require('../../db/blijvend');
 module.exports = ({ uitdagingen, save, UITDAGING_MS }) => {
   /* ---- de uitdaging ---- */
   function uitdaging(lidKey) {
@@ -19,9 +20,14 @@ module.exports = ({ uitdagingen, save, UITDAGING_MS }) => {
     const kast = uitdagingen();
     const u = kast[String(lidKey)];
     if (!u || Number(u.tot) < klok.nu()) { delete kast[String(lidKey)]; save(); return null; }
-    delete kast[String(lidKey)];   // een uitdaging is voor EEN keer
-    save();
-    return u.nonce;
+    /* Een uitdaging is voor EEN keer, en juist een MISLUKTE poging verbruikt hem. Op de
+       nonce en niet op het lid: een nieuwere uitdaging blijft staan. */
+    const nonce = u.nonce;
+    blijvend(() => {
+      const nu = uitdagingen(), staat = nu[String(lidKey)];
+      if (staat && staat.nonce === nonce) { delete nu[String(lidKey)]; save(); }
+    });
+    return nonce;
   }
 
   return { uitdaging, pakUitdaging };

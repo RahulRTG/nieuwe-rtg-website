@@ -39,6 +39,7 @@
 const { nu: klokNu } = require('../lib/klok');
 
 const { GELDIG_MS } = require('./handeling-bevestiging');
+const { werkStaat } = require('../db/blijvend');
 
 const regelhandeling = require('./handeling-regel');
 
@@ -83,6 +84,7 @@ module.exports = (sctx) => {
     veeg(g.w);
     const uit = voerOpdrachtUit(g, req.body);
     save();
+    if (uit.staat) werkStaat();
     res.status(uit.status).json(uit.body);
   }));
 

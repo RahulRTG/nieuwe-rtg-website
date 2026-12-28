@@ -40,6 +40,7 @@
 'use strict';
 
 const vierogen = require('../appstore/vierogen');
+const { werkStaat } = require('../../db/blijvend');
 /* De klok van dit huis, zodat een tijdproef de verlooptijd kan verzetten; rechtstreeks,
    want `klok` staat niet in het kantoren-blok van GRENZEN.json (als server/opzet/envelop.js). */
 const klokHuis = require('../../lib/klok');
@@ -127,11 +128,10 @@ module.exports = function maakTweedeHandtekening({ db, save }) {
         error: 'De tweede persoon moet met een eigen RTG-account zijn ingelogd.',
         watNu: 'inloggen-op-naam', poort: 'tweede-handtekening' };
     }
-    /* DE VERGELIJKING KOMT UIT kern/appstore/vierogen.js, zodat er maar EEN plek
-       is waar dit huis bepaalt of twee handelingen van dezelfde mens zijn. Er
-       gaat met opzet geen `naam` in: beide kanten dragen hier een bewezen
-       sleutel, en de naam-tak zou een ZWAKKERE vergelijking toelaten waar een
-       harde beschikbaar is.
+    /* DE VERGELIJKING KOMT UIT kern/appstore/vierogen.js: EEN plek waar dit huis
+       bepaalt of twee handelingen van dezelfde mens zijn. Er gaat met opzet geen
+       `naam` in: beide kanten dragen hier een bewezen sleutel, en de naam-tak is
+       een ZWAKKERE vergelijking.
 
        Wat NIET wordt overgenomen is zijn REDEN. Die is geschreven voor een
        app-inzending ("wie een app inzendt, tekent hem niet af") en zou hier een
@@ -144,14 +144,15 @@ module.exports = function maakTweedeHandtekening({ db, save }) {
           'Laat een collega met een eigen kantooraccount bevestigen.' };
     }
 
-    /* DE HANDTEKENING WORDT OPGEBRUIKT, ook als de uitvoering hierna faalt. Zie
-       punt 2 in de kop: een nee wordt geen ja door het nog eens te proberen. */
+    /* DE HANDTEKENING WORDT OPGEBRUIKT, ook als de uitvoering hierna faalt (punt 2
+       in de kop). Een nee laat haar en het spoor van de handeling dus staan. */
     b.splice(i, 1); save();
 
     const u = uitvoerders.get(a.actie);
-    if (!u) return { status: 409, error: 'De handeling bestaat niet meer; vraag hem opnieuw aan.' };
+    if (!u) { werkStaat(); return { status: 409, error: 'De handeling bestaat niet meer; vraag hem opnieuw aan.' }; }
     const r = await u.voerUit(a.lijf, { aangevraagdDoor: a.door, bevestigdDoor: door, verzoek });
     if (r && r.error) {
+      werkStaat();
       return { status: r.status || 409, error: r.error, handeling: null,
         aangevraagdDoor: a.door, bevestigdDoor: door, scheiding: oordeel.graad };
     }

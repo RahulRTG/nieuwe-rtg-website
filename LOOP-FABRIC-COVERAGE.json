@@ -4483,7 +4483,6 @@
       "server/kern/vakschema.js",
       "server/kern/veiligheid/opslag.js",
       "server/kern/vergeten/anoniem.js",
-      "server/kern/vergeten/positie.js",
       "server/kern/vertegenwoordiging/bevoegdheden.js",
       "server/kern/vertegenwoordiging/index.js",
       "server/kern/vertegenwoordiging/jeugd-acties.js",

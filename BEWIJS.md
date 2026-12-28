@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3962 bestanden en 27151 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3962 bestanden en 27156 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3962 |
-| losse beweringen (`test(...)`) | 27151 |
+| losse beweringen (`test(...)`) | 27156 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 923 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3417 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3415 bestanden, 26046 beweringen.
+3415 bestanden, 26051 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2066,7 +2066,7 @@ toets omvalt.
 | `pakket.test.js` | 4 | gezakt op `===->!==#0` | RTG Bedrijfspakketten: een lid kiest zijn bedrijfstype en krijgt de juiste indeling voor de eigen zaak. De catalogus is pure data; de interne RTG-kantoorfuncties (afdelingen/boardroom) blijven bedrijfsgeheim en komen... |
 | `paktebetekenis.test.js` | 8 | gezakt op `===->!==#0` | DE PAKTE-METING (scripts/paktebetekenis.js). Deze toets bewaakt niet de UITSLAG -- die hoort te veranderen zodra `pakte` wordt gesplitst. |
 | `palet-consolidatie.test.js` | 3 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `papieren-boardroom.test.js` | 9 | gezakt op `liegpoort /api/` | HET PAPIERWERK IN DE BOARDROOM. De 18 vragen die alleen een mens kan beantwoorden -- de juridische naam en het KvK-nummer, het privacy-aanspreekpunt, of er een FG is, hoe lang een paspoortscan bewaard wordt, welke... |
+| `papieren-boardroom.test.js` | 9 | gezakt op `liegpoort /api/` | HET PAPIERWERK IN DE BOARDROOM. De 19 vragen die alleen een mens kan beantwoorden -- de juridische naam en het KvK-nummer, het privacy-aanspreekpunt, of er een FG is, hoe lang een paspoortscan bewaard wordt, welke... |
 | `papieren.test.js` | 11 | gezakt op `liegpoort /api/` | DE PAPIEREN: Rahul vraagt het AVG-papierwerk uit in plaats van een [VUL IN]-lijst achter te laten die niemand invult. Waar deze tests op letten, in volgorde van belang: 1. |
 | `partijmigratie.test.js` | 2 | gezakt op `!==->===#0` | HET EINDE VAN DE PARTIJMIGRATIE (eigenaarsbesluit 19 oktober 2026, keuze van de integrator dezelfde dag: een teller op het kantoor plus een datum als vangnet). Partijen van voor het besluit komen met hun oude sleutel... |
 | `partner-ds.test.js` | 4 | al rood | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3108,11 +3108,11 @@ toets omvalt.
 | `vergeten-gezelschap.test.js` | 2 | gezakt op `liegpoort /api/` | VERGETEN, maar dan voor iedereen. test/vergeten.test.js veegt door de hele database en is streng, maar hij doet dat voor EEN lid: een RTG-lid van middelbare leeftijd zonder gezin. |
 | `vergeten-openbaar-route.test.js` | 11 | gezakt op `liegpoort /api/` | WAT EEN LID OPENBAAR ZETTE EN SAMEN MET EEN ANDER DEED, NADAT HET ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/eigenladen.js), door de echte routes. |
 | `vergeten-positie.test.js` | 7 | gezakt op `voorwaarde-omkeren#2` | VERGETEN: DE POSITIE VAN EEN LID, IN ELK DOMEIN MET EEN EIGEN DEUR. server/kern/vergeten/positie.js vraagt elf domeinen om de plek van een lid te wissen dat vergeten wil worden. |
-| `vergeten-rest.test.js` | 5 | gezakt op `liegpoort /api/` | WAT NA EEN WISSING NOG WEG MOET, GAAT OOK WEG (server/kern/vergeten/rest.js). Een paspoortscan, een kluisbestand en een foto gaan pas van de schijf als de wissing vaststaat. |
-| `vergeten-samenloop.pg.test.js` | 4 | gezakt op `liegpoort /api/` | "VERWIJDER MIJN GEGEVENS" TERWIJL EEN ANDER IETS BEWAART, op een echte PostgreSQL. Een verzoek werkt op een kopie en legt aan het eind alles in een keer vast. |
+| `vergeten-rest.test.js` | 7 | gezakt op `liegpoort /api/` | WAT NA EEN WISSING NOG WEG MOET, GAAT OOK WEG (server/kern/vergeten/rest.js). Een paspoortscan, een kluisbestand en een foto gaan pas van de schijf als de wissing vaststaat. |
+| `vergeten-samenloop.pg.test.js` | 5 | gezakt op `liegpoort /api/` | "VERWIJDER MIJN GEGEVENS" TERWIJL EEN ANDER IETS BEWAART, op een echte PostgreSQL. Een verzoek werkt op een kopie en legt aan het eind alles in een keer vast. |
 | `vergeten-samenvoegen.test.js` | 11 | gezakt op `voorwaarde-omkeren#0` | EEN WISSING DIE LANDT NAAST WAT EEN ANDER SCHREEF (server/pg/verzoekmerge-wissing.js). "Verwijder mijn gegevens" werd op PostgreSQL geweigerd zodra iemand anders op dat moment een verblijf boekte of iets bij een zaak... |
 | `vergeten-terugkomst.test.js` | 4 | gezakt op `liegpoort /api/` | WIE ZIJN GEGEVENS LIET VERWIJDEREN KOMT NIET TERUG (AVG art. 17). |
-| `vergeten-zaakboeken.test.js` | 13 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK VAN EEN LID IN HAAR BOEKEN HEEFT, EN WAT DAARVAN BLIJFT (AVG art. 17; server/kern/vergeten/zaakboeken.js). |
+| `vergeten-zaakboeken.test.js` | 15 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK VAN EEN LID IN HAAR BOEKEN HEEFT, EN WAT DAARVAN BLIJFT (AVG art. 17; server/kern/vergeten/zaakboeken.js). |
 | `vergeten-zaakdossiers-route.test.js` | 11 | gezakt op `liegpoort /api/` | WAT EEN ZAAK ZELF OVER EEN LID BIJHIELD, NA 'VERWIJDER MIJN GEGEVENS' (AVG art. 17), door de echte routes en op de schermen van de zaak: een vaste afspraak, een wachtlijst, het dossier van een modezaak, een... |
 | `vergeten-zaakdossiers.test.js` | 20 | gezakt op `voorwaarde-omkeren#0` | WAT EEN ZAAK ZELF OVER EEN LID BIJHOUDT EN VOOR HEM KLAARHOUDT, PER DOMEIN (AVG art. 17): de vakzaak, de modezaak, het restaurant, de werklijst, de gastenlijst, de verkoopcijfers en het reviewscherm. |
 | `vergeten-zaken-route.test.js` | 12 | gezakt op `liegpoort /api/` | WAT EEN ZAAK EN EEN ANDER LID NOG ZIEN ALS IEMAND ZIJN GEGEVENS LIET VERWIJDEREN (AVG art. 17; server/kern/vergeten/zaakboeken.js), door de echte routes. |

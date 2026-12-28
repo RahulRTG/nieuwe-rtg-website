@@ -1112,3 +1112,39 @@ schermvalidatie, geen onafhankelijke productiekwalificatie of uitrol.
 Build, centrale DS-controle en volledige repositorycontrole zijn geslaagd.
 De ontwerpratel is aangescherpt en de testregisters zijn bijgewerkt. De bestaande
 912 vervallen APPWERKT-bewijzen blijven een afzonderlijk releasepunt.
+
+### Leren, geld en meedoen — centrale schermen en eigen context
+
+Leren & Groei, Geld & Later en Meedoen & Ontdekken gebruiken nu de centrale
+DS-schil, semantische kleuren en één contextuele Edge. Elf hoofdstanden,
+vier geldformulieren en vijf native dialogen delen dezelfde presentatie op
+mobiel, tablet en desktop. Oude route-CSS is losgekoppeld; domeinfuncties en
+bestaande toegangscontroles blijven behouden.
+
+Edge biedt per scherm de passende voorbereiding: leerhulp en een live les,
+een geldplan of spaardoel, en lokale belangstelling voor een buurtactiviteit.
+Belangstelling bewaren is uitdrukkelijk geen inschrijving of reservering.
+Budgetten en belangstelling zijn gescheiden per gezinsprofiel. Oude lokale
+gegevens zonder aantoonbare eigenaar worden niet automatisch overgenomen;
+de bestaande CV-opslag is niet aangepast. Opslagweigering geeft geen valse
+succesmelding. Een mislukte spaardoelaanvraag laat geen eerdere succesmelding
+staan. De echte spaardoelketen bewaart het doel zonder geld te verplaatsen.
+
+Lokaal zijn 24 controles geslaagd zonder overslagen: vijf nieuwe browserketens,
+drie browserregressies van de gezinsdagschermen, vijftien broncontroles en de
+bestaande les-toegangscontrole. De browserketens gebruiken een echte tijdelijke
+server met gezinsprofielen, een ingerichte buurtactiviteit en lesaccounts.
+Getoetst zijn bewaren/heropenen, opslagweigering, profielscheiding, een geweigerde
+spaardoelaanvraag, handmatige leerhulp, een ongeldige lescode en het maken en
+betreden van een echte les. Lescodes uit een fragment worden vóór overige
+verzoeken uit de adresbalk verwijderd; deelname blijft een bewuste handeling.
+Foutantwoorden en opslagweigering worden gericht geïnjecteerd.
+
+Schermen en dialogen zijn gecontroleerd op 390/820/1440 pixels en drie modi;
+de schermproeven controleren ook RTL, één Edge en uitsluitend centrale DS-CSS.
+Representatieve beelden zijn visueel beoordeeld. Bewijs:
+`.review/foundation-route-*`. Build, DS-controle en volledige repositorycontrole
+zijn geslaagd; de registers en ontwerpratel zijn bijgewerkt.
+
+Stand: 150 van 330 schermen gemigreerd; 180 resterend. Dit is lokale validatie,
+geen productiekwalificatie. De 912 vervallen APPWERKT-bewijzen blijven open.

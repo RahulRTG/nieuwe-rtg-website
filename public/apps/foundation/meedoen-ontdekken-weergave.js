@@ -53,7 +53,7 @@
     d.getElementById('moDetailUitleg').textContent = 'Kom zoals u bent. De organisator vertelt u ter plekke wat u nodig heeft en helpt u rustig op weg.';
     var bewaard = staat.interesses.indexOf(key(a)) >= 0, knop = d.getElementById('moInteresse');
     knop.disabled = !!a.vol; knop.classList.toggle('is-bewaard', bewaard);
-    knop.innerHTML = a.vol ? 'Deze activiteit is vol' : (bewaard ? 'Belangstelling bewaard ' + glyph('hart') : 'Ik wil meedoen ' + glyph('rechterhand'));
+    knop.innerHTML = a.vol ? 'Deze activiteit is vol' : (bewaard ? 'Belangstelling verwijderen ' + glyph('hart') : 'Belangstelling bewaren ' + glyph('rechterhand'));
     d.getElementById('moPlekStatus').innerHTML = bewaard ? '<b>Deze activiteit staat bij Mijn buurt.</b><span>Uw belangstelling is op dit toestel bewaard. Uw plek is nog niet gereserveerd.</span>' : '';
     vul(d.getElementById('moDetailMeta')); vul(knop);
   }

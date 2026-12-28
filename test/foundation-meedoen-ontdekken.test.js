@@ -14,7 +14,7 @@ test('Meedoen en Ontdekken draagt de getekende hoofdschermen en vijf navigatieke
   assert.match(html, /Er is meer mogelijk wanneer u weet waar u welkom bent\./);
   assert.match(html, /Iets om aan mee te doen\./);
   assert.match(html, /Uw plek is pas definitief nadat de organisator die heeft bevestigd\./);
-  assert.equal((html.match(/class="mo-nav"[\s\S]*?<\/nav>/) || [''])[0].match(/<button|<a /g).length, 5);
+  assert.equal((html.match(/class="mo-nav ds-dag-nav"[\s\S]*?<\/nav>/) || [''])[0].match(/<button|<a /g).length, 5);
 });
 
 test('buurtaanbod komt uitsluitend uit de bestaande poster-veilige bron', () => {
@@ -47,5 +47,5 @@ test('Meedoen en Ontdekken zit in hub, catalogus, gids, route en offline schil',
   assert.match(lees('server/kern/appgids-data/deel4.js'), /foundation\/meedoen-ontdekken\.html/);
   assert.match(lees('server/kern/wereldroutes/foundation.js'), /foundation\/meedoen-ontdekken\.html/);
   const sw = lees('public/apps/foundation/sw.js');
-  for (const bestand of ['meedoen-ontdekken.html', 'meedoen-ontdekken.js', 'meedoen-ontdekken-weergave.js', 'rtg-foundation-meedoen-ontdekken-2026.css', 'foundation-meedoen-buurt-v2.jpg', 'foundation-meedoen-atelier-v1.jpg']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
+  for (const bestand of ['meedoen-ontdekken.html', 'meedoen-ontdekken.js', 'meedoen-ontdekken-weergave.js', '/ds/rtg-ds.css', 'foundation-meedoen-buurt-v2.jpg', 'foundation-meedoen-atelier-v1.jpg']) assert.match(sw, new RegExp(bestand.replace('.', '\\.')));
 });

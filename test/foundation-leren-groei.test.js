@@ -10,7 +10,7 @@ const lees = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const html = lees('public/apps/foundation/leren.html');
 const gedrag = lees('public/apps/foundation/leren-groei.js');
 const beeld = lees('public/apps/foundation/leren-groei-weergave.js');
-const stijl = lees('public/shared/rtg-foundation-leren-2026.css');
+const stijl = lees('public/ds/componenten/foundation-route.css');
 const sw = lees('public/apps/foundation/sw.js');
 
 test('Leren & Groei draagt de drie getekende schermen', () => {
@@ -21,7 +21,7 @@ test('Leren & Groei draagt de drie getekende schermen', () => {
   assert.match(html, /Vandaag één stap verder/);
   assert.match(html, /Zie wat er al groeit/);
   assert.match(html, /Vastgelopen\? We kijken samen/);
-  assert.match(html, /<div class="lg-top" role="banner">/,
+  assert.match(html, /<div class="lg-top ds-dag-top" role="banner">/,
     'de premiumlaag mag de eigen bovenbalk niet vervangen');
 });
 
@@ -57,10 +57,8 @@ test('vorm en gedrag blijven onderdeel van de offline Foundation-schil', () => {
   for (const bestand of ['leren-groei.js', 'leren-groei-weergave.js']) {
     assert.match(sw, new RegExp('/apps/foundation/' + bestand.replace('.', '\\.')));
   }
-  assert.match(sw, /rtg-foundation-leren-2026\.css/);
+  assert.match(sw, /\/ds\/rtg-ds\.css/);
   assert.ok(Buffer.byteLength(gedrag) <= 10240);
   assert.ok(Buffer.byteLength(beeld) <= 10240);
-  assert.match(stijl, /--lg-diep:#123c3a/);
-  assert.match(stijl, /--lg-wijn:#8f1538/);
-  assert.match(stijl, /\.lg-nav\{position:fixed;z-index:8901/);
+  assert.match(stijl, /ds-foundation-route/);
 });

@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T19:24:25.428Z",
-    "commit": "ea34fa2b026e5bcb2112c1167b8eb45fd1ffbdff",
+    "op": "2026-12-28T22:08:25.215Z",
+    "commit": "ea4e79c91a600a215b5d444fa0090fd4213c227c",
     "broncommit": null,
-    "routesToen": 5742
+    "routesToen": 5746
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "vu.log",
-        "bytes": 185894,
-        "sha256": "86c197d12b9404bfd132fcc4741ce2860065c0ed045c0ad92cb73a831228c102"
+        "pad": "unie5.log",
+        "bytes": 185974,
+        "sha256": "608728c943f2a1fe0ffb1c6cd6564e600855bb4bd6de1599adca3cdb468da17e"
       },
       {
-        "pad": "x.log",
-        "bytes": 2847,
-        "sha256": "ec7c6ff7ddc8b3764a39f5c423e6b96a49b088f6e789bbfcd6648ca3829b4415"
+        "pad": "j5.log",
+        "bytes": 4252,
+        "sha256": "85cb9c2d84a11ba25e4416e5994432946a898a7916d599e641902011cb882364"
       }
     ],
     "suiteStatus": null
@@ -1263,6 +1263,10 @@
     "POST /api/foundation/school/vervanging/briefing",
     "POST /api/foundation/school/vestiging/zet",
     "POST /api/foundation/school/voortgang",
+    "POST /api/foundation/school/vraag/bewaar",
+    "POST /api/foundation/school/vraag/lees",
+    "POST /api/foundation/school/vraag/lijst",
+    "POST /api/foundation/school/vraag/weg",
     "POST /api/foundation/school/webhook/lijst",
     "POST /api/foundation/school/webhook/proef",
     "POST /api/foundation/school/webhook/weg",

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T21:57:48.929Z",
-   "commit": "0c5f37563",
+   "op": "2026-12-28T22:08:38.616Z",
+   "commit": "ea4e79c91",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3692,7 +3692,6 @@
      "server/kern/vracht-toegang.js",
      "server/kern/vracht-toegang/legacy.js",
      "server/kern/vracht.js",
-     "server/kern/vragenbank.js",
      "server/kern/vrijgave/antwoord.js",
      "server/kern/vrijgave/autorisatie.js",
      "server/kern/vrijgave/baseline.js",
@@ -5354,6 +5353,7 @@
      "server/school/toets-aanpassing.js",
      "server/school/toets-bewijs.js",
      "server/school/toets-leerling.js",
+     "server/school/toets-vragen.js",
      "server/school/toets.js",
      "server/school/toetsbieb.js",
      "server/school/toetskeuring.js",
@@ -5364,6 +5364,7 @@
      "server/school/vraag-boom.js",
      "server/school/vraag-lezer.js",
      "server/school/vraag-qti.js",
+     "server/school/vraag-regels.js",
      "server/school/vragenbank.js",
      "server/school/waarneming.js",
      "server/school/webhook.js",
@@ -6809,7 +6810,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "97c049e13df014ca",
+  "ROUTEBRON.json": "6370feb2e36dda22",
   "IDEMPROEF.json": "f84a423a0404a045",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -22591,7 +22592,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 123,
+    "regel": 104,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22617,7 +22618,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 73,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22630,7 +22631,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 42,
+    "regel": 27,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22643,7 +22644,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 97,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22656,7 +22657,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 111,
+    "regel": 92,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22669,7 +22670,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 88,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

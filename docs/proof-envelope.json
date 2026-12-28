@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "bdf41b5a146314705760b985f757ee54020f1a41"
+        "sha": "cd1ce81aa4a07bae35ad31787142b71c875ea4f9"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "56c561760317d7490fdc561f5faaeec3c889cf02"
+        "sha": "5cb2b8ddb96ce2ebbd3e84c182e6819ce14b221d"
       }
     },
     {
@@ -81,6 +81,19 @@
       }
     },
     {
+      "path": "MUTATIES.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "aabee7ff79123aa015300981dca495df255d5217"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "f00bad7e119b3cbb86516f8f8bf20bb423482c20"
+      }
+    },
+    {
       "path": "STILLEZING.json",
       "before": {
         "mode": "100644",
@@ -90,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6d75f0b1822b94b4801251c42bdac55b3360ce0f"
+        "sha": "b10bc95e72091100df0057e16f4ec316515c4919"
       }
     },
     {
@@ -112,7 +125,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "d41d96213797e3ab892619cb615ef59761b84e71"
+        "sha": "688352fcb57b2fd567401ac68929a7deb661ac56"
       }
     },
     {
@@ -151,7 +164,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "8c842609ce2c406a961add2e5109968b42cacc1e"
+        "sha": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
       }
     },
     {
@@ -208,7 +221,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ea212414240cb857754b9cef535a3f99a742cd2a"
+        "sha": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
       }
     },
     {
@@ -353,7 +366,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "10418663d83d512eb69946905bdbd1ae3d290d6f"
+        "sha": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
       }
     },
     {
@@ -380,6 +393,19 @@
         "mode": "100644",
         "type": "blob",
         "sha": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
+      }
+    },
+    {
+      "path": "test/lidfactuur.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "c8be85f3d5bed3fe38e1304967964d738bd40657"
       }
     },
     {
@@ -413,6 +439,7 @@
         "BEWIJS.md",
         "EXPERIENCEWERKT.json",
         "FUNCTIES.md",
+        "MUTATIES.json",
         "STILLEZING.json",
         "ZERO.md",
         "docs/cure.md",
@@ -439,6 +466,7 @@
         "test/herhaalvergelijking.test.js",
         "test/invoerspoor-takken.test.js",
         "test/invoerspoor.test.js",
+        "test/lidfactuur.test.js",
         "test/proof-envelope-candidate.test.js",
         "test/proof-envelope-cure.test.js"
       ],
@@ -466,6 +494,10 @@
         {
           "path": "FUNCTIES.md",
           "blob": "c75fc0a69b32b5688b71e8aef62c736984d6788e"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "aabee7ff79123aa015300981dca495df255d5217"
         },
         {
           "path": "STILLEZING.json",
@@ -534,6 +566,10 @@
         {
           "path": "test/invoerspoor.test.js",
           "blob": "054d29812e55d51a4b50b5bbd99b53e885d86661"
+        },
+        {
+          "path": "test/lidfactuur.test.js",
+          "blob": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
         },
         {
           "path": "CONSOLIDATIE.md",
@@ -735,7 +771,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "8c842609ce2c406a961add2e5109968b42cacc1e"
+              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -751,7 +787,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "8c842609ce2c406a961add2e5109968b42cacc1e"
+              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -767,7 +803,7 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "8c842609ce2c406a961add2e5109968b42cacc1e"
+              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
             },
             {
               "path": "test/herhaalpakket.test.js",
@@ -886,7 +922,7 @@
           "sources": [
             {
               "path": "test/herhaalvergelijking.test.js",
-              "blob": "10418663d83d512eb69946905bdbd1ae3d290d6f"
+              "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
             },
             {
               "path": "test/herhaaltransformatie.test.js",
@@ -906,11 +942,11 @@
           "sources": [
             {
               "path": "scripts/herhaalpakket.js",
-              "blob": "8c842609ce2c406a961add2e5109968b42cacc1e"
+              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
             },
             {
               "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "ea212414240cb857754b9cef535a3f99a742cd2a"
+              "blob": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
             },
             {
               "path": "scripts/lib/herhaaltransformatie.js",
@@ -930,7 +966,140 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "d41d96213797e3ab892619cb615ef59761b84e71"
+              "blob": "688352fcb57b2fd567401ac68929a7deb661ac56"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": 1,
+      "taskId": "cure-ci-qualification-and-revalidation",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/herhaalpakket.js",
+        "scripts/lib/herhaalvergelijking.js",
+        "test/herhaalvergelijking.test.js",
+        "test/lidfactuur.test.js",
+        "MUTATIES.json",
+        "docs/cure.md"
+      ],
+      "sources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
+          "path": "scripts/mutatie.js",
+          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
+        },
+        {
+          "path": "server/kern/tijdzone.js",
+          "blob": "6ad4787214450e9290819446a580814df02e4ccc"
+        },
+        {
+          "path": "server/kern/facturatie/motor.js",
+          "blob": "b923cdc034ae78890da32fc3cab84f7ee14ee446"
+        },
+        {
+          "path": "test/lidfactuur.test.js",
+          "blob": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "CI meldt ontbrekend mutatiebewijs, een UTC/lokale-dagvergelijking en een ontbrekende schermrij.",
+          "rationale": "Eerst oorzaken reproduceren; bestaande mutatiemotor en tijdzonecontract hergebruiken. Inspectiecommit is afzonderlijk vermeld; deze kandidaatbinding vergelijkt tegen de PR-basis en claimt geen preflight op die oudere commit.",
+          "validationPlan": "Mutatie baseline/fout/herstel; datums en schermbron vergelijken; geen normversoepeling.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/mutatie.js",
+            "test/lidfactuur.test.js"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "Brongebonden vergelijking en transformatie bestaan; herkwalificatie kan dezelfde proefuitvoering gebruiken.",
+          "rationale": "Geen tweede bewijsregister of vergelijking nodig. Inspectiecommit is afzonderlijk vermeld; deze kandidaatbinding vergelijkt tegen de PR-basis en claimt geen preflight op die oudere commit.",
+          "validationPlan": "Bron-, instrument- en omgevingswijziging moeten verouderd bewijs blokkeren.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/mutatie.js",
+            "test/lidfactuur.test.js"
+          ]
+        },
+        "retirement": {
+          "decision": "none",
+          "finding": "Geen bewezen ongebruikte productcomponent binnen instrumentkwalificatie.",
+          "rationale": "Geen ongerelateerde verwijdering; alleen aantoonbaar vervangen hulpmiddelen. Inspectiecommit is afzonderlijk vermeld; deze kandidaatbinding vergelijkt tegen de PR-basis en claimt geen preflight op die oudere commit.",
+          "validationPlan": "Regressies en Git-delta controleren; resterende scope expliciet begrenzen.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/mutatie.js",
+            "test/lidfactuur.test.js"
+          ]
+        }
+      },
+      "inspectionCommit": "c042ffcffb97375585747ca94b9f07b37d1a4617",
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Werkelijke mutatiemetingen vullen ontbrekend CURE-bewijs aan; herkwalificatie weigert regressies en onbekende resultaten; de factuurtest volgt het bestaande lokale datumcontract.",
+          "remaining": "De CI-time-out van thuis-host is lokaal niet gereproduceerd en blijft remote te kwalificeren. Geen platformbrede nulschuldclaim of langdurige effectiviteitsclaim.",
+          "verification": "Positieve en negatieve herkwalificatieproeven en CLI-exitcodes; 32 factuur- en tijdzonetests; echte browserproef zonder skips. Mutatiebewijs blijft bij de bestaande producent MUTATIES.json.",
+          "sources": [
+            {
+              "path": "test/herhaalvergelijking.test.js",
+              "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
+            },
+            {
+              "path": "test/lidfactuur.test.js",
+              "blob": "c8be85f3d5bed3fe38e1304967964d738bd40657"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "f00bad7e119b3cbb86516f8f8bf20bb423482c20"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Herkwalificatie gebruikt dezelfde vergelijking, worktrees en instrumentbinding. De datumtest hergebruikt datumVan uit de bestaande tijdzone-eigenaar.",
+          "remaining": "Geen algemene semantische consolidatie van productdomeinen; onafhankelijke beoordeling en brede ecosysteemkwalificatie blijven open.",
+          "verification": "Geen nieuwe module, registry of runtime; vergelijkings- en reparatieproeven blijven groen.",
+          "sources": [
+            {
+              "path": "scripts/herhaalpakket.js",
+              "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+            },
+            {
+              "path": "scripts/lib/herhaalvergelijking.js",
+              "blob": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
+            },
+            {
+              "path": "test/herhaalvergelijking.test.js",
+              "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "unchanged",
+          "summary": "Geen productimplementatie verwijderd; alleen de onjuiste UTC-datumvergelijking in de toets vervangen.",
+          "remaining": "Geen andere aantoonbaar ongebruikte component binnen deze veilige instrumentopdracht.",
+          "verification": "De daggrensasserties blijven expliciet en testen winter, zomer en jaarwisseling; financiële productcode is ongewijzigd.",
+          "sources": [
+            {
+              "path": "test/lidfactuur.test.js",
+              "blob": "c8be85f3d5bed3fe38e1304967964d738bd40657"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "688352fcb57b2fd567401ac68929a7deb661ac56"
             }
           ]
         }

@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-115 productpagina's voldoen aan de volledige migratiecontrole; 215 nog niet.
+116 productpagina's voldoen aan de volledige migratiecontrole; 214 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -687,3 +687,32 @@ blijft open.
 De 34 gerichte tests slagen zonder overslagen. De ontwerpsysteemcontrole
 slaagt met 115 gemigreerde productpagina's.
 De repositorycontrole slaagt. Verlopen APPWERKT-bewijzen blijven open.
+
+
+### Post van RTG: expliciete voorkeuren, dezelfde Edge
+
+Het voorkeurenscherm gebruikt alleen de centrale DS-root. De soorten post,
+kanaalschakelaars, herkomst en geschiedenis volgen dezelfde typografie, dunne
+lijnen en drie modi. Edge biedt de bestaande kanaalacties met hun richting
+(aanzetten of uitzetten), alle optionele post uitzetten en de geschiedenis.
+De bestaande server blijft eigenaar van toestemming en intrekking.
+
+Een lopende wijziging blokkeert de andere kanaalknoppen op deze client, omdat
+iedere wijziging de volledige kanaallijst voor die soort aanbiedt. HTTP-fouten,
+onleesbare antwoorden en netwerkverlies geven geen succesmelding. Er is geen
+automatische herhaling. Dit is geen garantie tegen gelijktijdige wijzigingen
+vanaf verschillende apparaten en voegt geen EAP-kwalificatie toe.
+
+De browserketen controleert standaard uit, toestemming via Edge met herkomst
+bij de server, intrekking en heropenen, geschiedenis, een 503 zonder JSON en
+een verloren antwoord nadat de server de wijziging heeft verwerkt. Heropenen
+leest dan de werkelijke stand terug. Een vertraagde intrekking controleert dat
+de andere schakelaars tijdelijk geblokkeerd zijn. Drie modi op 390, 820 en
+1440 pixels, RTL, één Edge en de transitieve DS-laadketen worden gemeten.
+Mobiel en desktop zijn visueel bekeken. De 21 bestaande domeinproeven slagen.
+Volledige schermmigratie, verlopen APPWERKT-bewijzen en productiekwalificatie
+blijven open.
+
+De 22 gerichte tests slagen zonder overslagen. De ontwerpsysteemcontrole
+slaagt met 116 gemigreerde productpagina's.
+De repositorycontrole slaagt.

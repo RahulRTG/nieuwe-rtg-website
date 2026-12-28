@@ -7,7 +7,11 @@
 (function () {
   'use strict';
   var MEE = {}, NAAM = { foto: 'Foto', pdf: 'Pdf' };
-  function esc(t) { var d = document.createElement('div'); d.textContent = String(t == null ? '' : t); return d.innerHTML.replace(/"/g, '&quot;'); }
+  var esc = function (t) {
+    return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  };
 
   function regel(s, b, i, eigen) {
     var naam = NAAM[b.soort] + ' ' + (i + 1);

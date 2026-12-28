@@ -653,7 +653,7 @@ blijven open.
 #### Stand van de volledige migratie (28 december 2026)
 
 De actuele inventaris telt 330 productpagina's en twee DS-voorbeeldpagina's.
-133 productpagina's voldoen aan de volledige migratiecontrole; 197 nog niet.
+135 productpagina's voldoen aan de volledige migratiecontrole; 195 nog niet.
 Dat laatste betekent niet dat ze geen gedeelde componenten gebruiken. Alleen
 het laden van DS-tokens, Edge of de hoofdroot is onvoldoende: een gemigreerd
 scherm heeft geen oude stijlbladen of eigen stijlblokken meer in zijn transitieve
@@ -968,3 +968,24 @@ via Edge toevoegen/teruglezen/opruimen. De schermen zijn gemeten op 390, 820 en
 1440 pixels in drie modi en RTL. Lokale bewijslogs en beelden:
 `.review/foundation-leren-*`. De inventaris telt 133 gemigreerde pagina's en
 197 resterende pagina's; dit is geen productie- of volledige RTG-kwalificatie.
+
+
+### Foundation: Overhoren en Leerpaspoort (28 december 2026)
+
+Ook deze twee leerlingenschermen gebruiken nu de centrale DS-root en de
+component `foundation-leren`. Overhoren behoudt de bestaande delen voor eigen
+lijsten, oefenen, herhalen en samen oefenen. Edge biedt benoemde acties voor
+lijstbeheer en antwoorden; een verborgen onderdeel levert geen actieve actie.
+Het Leerpaspoort behoudt de bestaande leerlingserver als eigenaar van
+inschrijving, leerlijn, oefening en examentraining. Leeftijdsgebonden keuzes en
+serverweigeringen blijven onafhankelijk van de nieuwe presentatie gelden.
+
+Negen browserketens en achttien domeintests zijn lokaal geslaagd. Daaronder
+vallen een eigen overhoorlijst bewaren en heropenen, twee antwoorden via Edge,
+inschrijving via Edge, weigering voor ouders en niet-passende leeftijdsfasen,
+en servergestuurde oefeningen, inclusief alle tien vragen en de volledige
+examenterugblik. De drie eerdere leerschermen zijn opnieuw
+meegenomen. Mobiel, tablet en desktop zijn gecontroleerd op 390, 820 en 1440
+pixels, in drie modi en RTL. Bewijs: `.review/foundation-leren2-*`.
+De inventaris telt 135 gemigreerde pagina's en 195 resterende pagina's.
+Dit is lokaal ontwikkelbewijs, geen volledige RTG- of productiekwalificatie.

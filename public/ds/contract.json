@@ -379,6 +379,8 @@
     "public/apps/foundation/mijnbanden.html": "test/levenspas.e2e.js",
     "public/apps/foundation/schrijven.html": "test/foundation-leren-ds.e2e.js",
     "public/apps/foundation/toetsen.html": "test/foundation-leren-ds.e2e.js",
-    "public/apps/foundation/schoolbieb.html": "test/foundation-leren-ds.e2e.js"
+    "public/apps/foundation/schoolbieb.html": "test/foundation-leren-ds.e2e.js",
+    "public/apps/foundation/leerpaspoort.html": "test/leerpaspoort-scherm.e2e.js",
+    "public/apps/foundation/overhoren.html": "test/foundation-leren-ds.e2e.js"
   }
 }

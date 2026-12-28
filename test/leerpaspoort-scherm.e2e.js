@@ -64,6 +64,7 @@ const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
   wachtTot, wachtOpTekst, wachtOpZichtbaar } = require('./helper');
 
+const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 const OVERSLAAN = geenBrowser(pw);
 const SCHERM = '/apps/foundation/leerpaspoort.html';
@@ -111,7 +112,7 @@ test.after(async () => {
 /* Een eigen browsercontext per sessie, met de sessie al in localStorage
    VOORDAT de pagina laadt -- sessie.js beslist bij het inlezen al over de deur. */
 async function openAls(sessie) {
-  const ctx = await browser.newContext({ viewport: { width: 1200, height: 900 } });
+  const ctx = await browser.newContext({ reducedMotion:'reduce',serviceWorkers:'block',viewport: { width: 1200, height: 900 } });
   await ctx.addInitScript((s) => {
     localStorage.setItem('rtf_sessie', JSON.stringify(s));
     localStorage.setItem('rtg_lang', 'nl');
@@ -167,7 +168,7 @@ test('2. het kind van 11: de ladder van de basisschool, inschrijven op groep 5, 
 
       await page.selectOption('#ladderKies', 'po-g5');
       const inschrijf = page.waitForResponse((r) => r.url().endsWith('/api/rtf/leerling/inschrijf'));
-      await page.locator('#inschrijfKnop').click();
+      await openActie(page,'Inschrijven op mijn gekozen fase');
       assert.equal((await inschrijf).status(), 200, 'inschrijven via de knop lukt');
       await wachtOpTekst(page, 'Je bent ingeschreven op Groep 5', { in: '#paspoort' });
       await wachtOpTekst(page, 'Ingeschreven; je paspoort loopt vanaf hier mee.', { in: '#melding' });
@@ -179,6 +180,7 @@ test('2. het kind van 11: de ladder van de basisschool, inschrijven op groep 5, 
         .map((k) => k.querySelector('b').textContent.trim() + ' | ' + k.querySelector('span').textContent.trim()));
       assert.deepEqual(kpis, ['Groep 5 | Mijn fase', 'jaar 1 | Leerjaar', '0 | Leerdoelen behaald', '0 | Stappen op de ladder']);
       assert.doesNotMatch(kpis.join(' '), /score|punten|rang/i);
+      await weergaven(page,'foundation-leerpaspoort',{randenZonderPaneel:true});
       assert.equal(await page.evaluate(() => document.querySelector('#jaarKnop').hidden), true,
         'een groep heeft geen leerjaren, dus geen "Jaar erbij"');
       assert.ok((await page.evaluate(() => document.querySelector('#eerlijk').textContent)).length > 20,
@@ -267,6 +269,17 @@ test('5. de tiener van 14: havo op de ladder, en de examentraining begint',
       assert.equal(await page.evaluate(() => document.querySelector('#examenStand').textContent), '1/10');
       assert.ok((await page.evaluate(() => document.querySelector('#examenVraag').textContent)).trim().length > 0,
         'de eerste examenvraag staat op het scherm');
+      for(let nr=1;nr<=10;nr++){
+        await wachtOpTekst(page,nr+'/10',{in:'#examenStand'});
+        const ontvangen=page.waitForResponse(r=>r.url().endsWith('/api/rtf/leerling/examen-antwoord'));
+        if(await page.locator('#examenOpties [data-antw]').count()) await page.locator('#examenOpties [data-antw]').first().click();
+        else {await page.locator('#examenIn').fill('Mijn oefenantwoord');await page.locator('#examenStuur').click();}
+        assert.equal((await ontvangen).status(),200);
+      }
+      await page.locator('#examenBlok').waitFor({state:'hidden'});
+      assert.equal(await page.locator('#examenUit .leerterugblik .doel').count(),10,'de echte serverterugblik bevat alle antwoorden');
+      assert.match(await page.locator('#examenUit').textContent(),/advies, geen cijfer/);
+      await weergaven(page,'foundation-leerpaspoort-terugblik',{randenZonderPaneel:true});
       assert.deepEqual(fouten, [], 'geen JS-fouten bij de examentraining: ' + fouten.join(' | '));
     } finally { await ctx.close(); }
   });

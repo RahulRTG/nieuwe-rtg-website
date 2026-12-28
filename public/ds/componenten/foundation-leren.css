@@ -32,3 +32,32 @@
  .ds-schoolbieb .app .knop { margin-inline-start:auto; }
  .ds-schoolbieb .blader { justify-content:center; margin-block:var(--ds-ruimte-6); }
 }
+
+@layer rtg.component {
+ .ds-leerpaspoort-nav { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); padding:var(--ds-ruimte-4); }
+ .ds-leerpaspoort-nav a { color:var(--ds-inkt); text-underline-offset:.3em; }
+ .ds-leerpaspoort :is(.leerterugblik,.leer-detail) { margin-block-start:var(--ds-ruimte-3); }
+ .ds-leerpaspoort .enterprise-belofte b { display:block; margin-block-end:var(--ds-ruimte-2); }
+ .ds-leerpaspoort .enterprise-hero { padding-block:var(--ds-ruimte-4); }
+ .ds-leerpaspoort .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); gap:var(--ds-ruimte-4); }
+ .ds-leerpaspoort .kpi { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-leerpaspoort .kpi b { display:block; font-family:var(--ds-letter-display); font-size:1.5rem; }
+ .ds-leerpaspoort :is(.deel,.vakkop) { margin-block:var(--ds-ruimte-6) var(--ds-ruimte-3); font-weight:600; }
+ .ds-leerpaspoort .doel { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-leerpaspoort :is(.kaart,.enterprise-hero) { margin-block:var(--ds-ruimte-6); }
+ .ds-leerpaspoort :is(.opties,.chat) { display:flex; flex-direction:column; gap:var(--ds-ruimte-3); }
+ .ds-leerpaspoort .chat { max-block-size:24rem; overflow:auto; }
+ .ds-leerpaspoort .beurt { padding:var(--ds-ruimte-4); background:var(--ds-oppervlak-zacht); overflow-wrap:anywhere; }
+ .ds-leerpaspoort .beurt.ik { margin-inline-start:var(--ds-ruimte-6); border-inline-end:1px solid var(--ds-detail-rood); }
+ .ds-leerpaspoort .melding { position:fixed; inset-inline:var(--ds-goot); inset-block-end:7rem; z-index:100; padding:var(--ds-ruimte-4); background:var(--ds-oppervlak-sterk); border:1px solid var(--ds-lijnkleur); }
+ .ds-leerpaspoort :is(.eerlijk,.leeradvies,.vraagblok,.uitslag) { line-height:1.7; margin-block:var(--ds-ruimte-4); }
+ .ds-overhoren .kaartgroot { padding-block:var(--ds-ruimte-6); }
+ .ds-overhoren .vraag { font-family:var(--ds-letter-display); font-size:1.6rem; line-height:1.5; margin-block:var(--ds-ruimte-6); }
+ .ds-overhoren .rij { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-overhoren .nm { flex:1 1 12rem; min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-overhoren .nm small { display:block; color:var(--ds-inkt-zacht); }
+ .ds-overhoren .keuzerij { display:flex; gap:var(--ds-ruimte-3); flex-wrap:wrap; }
+ .ds-overhoren .chip.aan { border-color:var(--ds-detail-groen); }
+ .ds-overhoren .balkje { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); align-items:center; padding-block:var(--ds-ruimte-3); }
+ .ds-overhoren .spoor { flex:1; min-inline-size:6rem; accent-color:var(--ds-detail-groen); }
+}

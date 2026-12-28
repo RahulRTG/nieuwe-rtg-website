@@ -1,4 +1,4 @@
-/* Drie echte leerlingketens: schrijven, toetsen plannen en eigen school-apps.
+/* Echte leerlingketens: schrijven, toetsen plannen en eigen school-apps.
    Serveropslag en teruglezing; geen positieve API-stubs of AI-resultaatclaims. */
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
@@ -9,7 +9,7 @@ const {post,context}=require('./lib/foundation-kind-browser');
 const {land}=require('./lib/foundation-coach-browser');
 const {openActie,weergaven}=require('./lib/persoonlijk-ds');
 const pw=laadPlaywright(),skip=geenBrowser(pw);
-const schermen={schrijven:'/apps/foundation/schrijven.html',toetsen:'/apps/foundation/toetsen.html',schoolbieb:'/apps/foundation/schoolbieb.html'};
+const schermen={overhoren:'/apps/foundation/overhoren.html',schrijven:'/apps/foundation/schrijven.html',toetsen:'/apps/foundation/toetsen.html',schoolbieb:'/apps/foundation/schoolbieb.html'};
 let srv,tmp,browser,sessie;
 test.before(async()=>{
  if(skip)return;
@@ -56,4 +56,21 @@ test('School-Bibliotheek DS: specifieke app via Edge toevoegen, teruglezen en op
  assert.equal(await p.locator('#sbGrid .app b').first().textContent(),naam);await weergaven(p,'foundation-schoolbieb');
  await antwoord(p,'/api/rtf/school/weg',()=>openActie(p,'Opruimen '+naam));
  await p.waitForFunction(()=>!document.querySelector('#sbGrid .app'));
+}));
+
+test('Overhoren DS: eigen lijst via Edge bewaren, oefenen en heropenen', {skip,timeout:120000},async()=>bezoek('overhoren',async p=>{
+ await p.locator('#mNaam').fill('Mijn woorden');await p.locator('#mParen').fill('kat = cat\nhond = dog');
+ await antwoord(p,'/api/rtf/leren/lijst-maak',()=>openActie(p,'Mijn lijst maken'));
+ await p.locator('[data-oefen]').first().waitFor({state:'attached'});await land(p,'overhoren',srv.base);
+ await p.locator('.rtgdeel-balk').getByRole('button',{name:'Jouw lijsten',exact:true}).click();
+ await p.locator('[data-oefen]').first().waitFor({state:'attached'});await openActie(p,'Overhoor Mijn woorden');
+ await p.locator('#vOverhoor').waitFor({state:'visible'});
+ for(let i=0;i<2;i++){
+  await p.waitForFunction(n=>document.querySelector('#oTeller').textContent.startsWith(n+' van'),i+1);
+  const vraag=await p.locator('#oVraag').textContent();await p.locator('#oAntwoord').fill(vraag==='kat'?'cat':'dog');
+  await openActie(p,'Antwoord controleren');
+ }
+ await p.locator('#oKlaar').waitFor({state:'visible'});assert.match(await p.locator('#oScore').textContent(),/2 van 2 goed/);
+ await weergaven(p,'foundation-overhoren');await openActie(p,'Terug naar mijn lijsten');
+ await p.locator('#vLijsten').waitFor({state:'visible'});assert.equal(await p.locator('#lijsten [data-oefen]').count(),1);
 }));

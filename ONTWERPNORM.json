@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 174,
-    "important": 7446
+    "schermenMetStijlblok": 172,
+    "important": 7445
   },
   "uitzonderingen": [],
   "bladen": {
@@ -1104,12 +1104,6 @@
       "important": 4,
       "hex": 17
     },
-    "public/apps/foundation/leerpaspoort.html": {
-      "blokken": 1,
-      "bytes": 2231,
-      "important": 1,
-      "hex": 3
-    },
     "public/apps/foundation/liedjes.html": {
       "blokken": 2,
       "bytes": 2857,
@@ -1199,12 +1193,6 @@
       "bytes": 3887,
       "important": 0,
       "hex": 12
-    },
-    "public/apps/foundation/overhoren.html": {
-      "blokken": 2,
-      "bytes": 3135,
-      "important": 0,
-      "hex": 0
     },
     "public/apps/foundation/partner.html": {
       "blokken": 2,

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,71 +9,16 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
 <script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  h2.sec{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--zacht);font-weight:700;margin:1.4rem 0 .7rem;}
-  .blok{padding:1rem 1.1rem;margin-bottom:.8rem;}
-  .rij{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;margin-bottom:.5rem;}
-  .rij .nm{flex:1;min-width:0;}
-  .rij small{display:block;color:var(--zacht);font-size:.78rem;}
-  .fout{color:var(--rood-tekst);font-size:.85rem;min-height:1.1rem;}
-  .leeg{color:var(--zacht);font-size:.9rem;padding:.3rem 0 .8rem;}
-  .mini{background:transparent;color:var(--zacht);font-size:.82rem;padding:.3rem;}
-  .kaartgroot{padding:1.4rem;text-align:center;}
-  .vraag{font-family:var(--serif);font-size:1.5rem;line-height:1.35;margin:.6rem 0 1rem;min-height:2.4em;display:flex;align-items:center;justify-content:center;}
-  .uitslag{min-height:1.6rem;font-size:.95rem;margin-top:.6rem;}
-  .uitslag.goed{color:var(--groen);} .uitslag.fout{color:var(--rood-tekst);}
-  .balkjes{display:flex;flex-direction:column;gap:.4rem;margin:1rem 0;}
-  .balkje{display:flex;align-items:center;gap:.6rem;font-size:.85rem;}
-  .balkje .naam{width:9rem;text-align:right;color:var(--zacht);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-  .balkje .spoor{flex:1;height:.7rem;border-radius:0;background:var(--paneel2);overflow:hidden;}
-  .balkje .vul{height:100%;background:var(--goud);border-radius:0;transition:width .3s;}
-  .keuzerij{display:flex;gap:.4rem;flex-wrap:wrap;margin:.4rem 0;}
-  .chip{background:var(--paneel2);border:1px solid var(--lijn);color:var(--txt);border-radius:0;padding:.35rem .8rem;font-size:.85rem;cursor:pointer;}
-  .chip.aan{border-color:var(--goud);color:var(--accent-tekst);}
-  textarea.veld{width:100%;min-height:7rem;}
-
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-15bgfu{width:100%;margin-top:0.5rem}
-  .i-186m9v{width:100%}
-  .i-uckegf{color:var(--zacht);font-size:.82rem}
-  .i-1m9a70{text-align:center}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10ksllx:not(#_#_#_){display:flex;gap:.5rem}
-.s-1fpqyo3:not(#_#_#_){width:100%;margin-top:.4rem}
-.s-1vlg7rj:not(#_#_#_){text-align:center;margin:.5rem 0 .1rem;color:var(--zacht);font-size:.8rem}
-.s-4nau5o:not(#_#_#_){padding:.3rem 0 0}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<div class="wrap" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-leren ds-persoonlijk ds-overhoren" data-ds-schermtype="taak" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="ds-taak ds-foundation-inhoud" id="main">
 
   <!-- overzicht -->
   <section id="vLijsten">
@@ -82,18 +27,18 @@
 
     <div class="kaart rij ds-presentatie-accentkaart" id="hBlok">
       <div class="nm">Vandaag herhalen<small id="hUitleg">Even kijken wat er klaarstaat&hellip;</small></div>
-      <button class="knop klein" id="hStart" hidden>Start</button>
+      <button class="knop klein" id="hStart" data-ds-actie="Vandaag herhalen" hidden>Start</button>
     </div>
 
     <h2 class="sec">Nieuwe lijst</h2>
     <div class="kaart blok">
-      <input class="veld" id="mNaam" placeholder="Naam van je lijst (bijv. Frans hoofdstuk 3)" maxlength="60">
-      <textarea class="veld h-mt40" id="mParen" placeholder="Elke regel een paar, met = ertussen:&#10;de hond = le chien&#10;de kat = le chat"></textarea>
-      <button class="knop s-1fpqyo3" id="mMaak" data-hoofdactie>Lijst maken</button>
-      <div class="s-1vlg7rj">of stel automatisch een lijst samen zonder AI</div>
+      <input class="veld" id="mNaam" aria-label="Naam van je lijst" placeholder="Naam van je lijst (bijv. Frans hoofdstuk 3)" maxlength="60">
+      <textarea class="veld" id="mParen" aria-label="Vraag en antwoord per regel" placeholder="Elke regel een paar, met = ertussen:&#10;de hond = le chien&#10;de kat = le chat"></textarea>
+      <button class="knop" id="mMaak" data-ds-actie="Mijn lijst maken" data-hoofdactie>Lijst maken</button>
+      <div class="">of stel automatisch een lijst samen zonder AI</div>
       <label for="mOnderwerp">Vaste leslijst</label>
-      <div class="s-10ksllx">
-        <select class="veld h-flex1" id="mOnderwerp">
+      <div class="">
+        <select class="veld" id="mOnderwerp">
           <option value="tafel">Een tafel van 1 tot en met 20</option>
           <option value="hoofdsteden van Europa">Hoofdsteden van Europa</option>
           <option value="Engelse woordjes">Engelse basiswoordjes</option>
@@ -101,7 +46,7 @@
           <option value="Provincies en hoofdsteden">Provincies en hoofdsteden</option>
           <option value="De tafels van 6 tot en met 9">Vaste mix van tafels 6 tot en met 9</option>
         </select>
-        <button class="knop grijs" id="mAi">Lijst samenstellen</button>
+        <button class="knop grijs" id="mAi" data-ds-actie="Vaste leslijst samenstellen">Lijst samenstellen</button>
       </div>
       <div id="mTafelKeuze"><label for="mTafel">Welke tafel?</label><input class="veld" id="mTafel" type="number" min="1" max="20" step="1" value="2" required></div>
       <p>Een tafel bevat tien exact berekende sommen. De andere keuzes gebruiken vaste basislijsten, geen eigen hoofdstukken of vrije onderwerpen. Voor eigen lesstof gebruik je de vraag-antwoordparen hierboven.</p>
@@ -122,17 +67,17 @@
   <section id="vHerhaal" hidden>
     <h1>Vandaag herhalen</h1>
     <div class="kaart kaartgroot" id="hSpeel">
-      <div class="i-uckegf" id="hTeller"></div>
+      <div class="" id="hTeller"></div>
       <div class="vraag" id="hVraag"></div>
       <div class="ds-presentatie-bronnoot" id="hBron"></div>
-      <input class="i-1m9a70 veld" id="hAntwoord" placeholder="Typ je antwoord" autocomplete="off">
-      <button class="i-15bgfu knop" id="hCheck">Controleer</button>
+      <input class="veld" id="hAntwoord" aria-label="Jouw herhaalantwoord" placeholder="Typ je antwoord" autocomplete="off">
+      <button class="knop" id="hCheck" data-ds-actie="Herhaalantwoord controleren">Controleer</button>
       <div class="uitslag" id="hUitslag"></div>
     </div>
     <div class="kaart kaartgroot" id="hKlaar" hidden>
       <div class="vraag" id="hScore"></div>
       <p class="intro">Wat je goed wist komt later vanzelf terug; wat lastig was, staat morgen weer klaar. Meer hoeft niet.</p>
-      <button class="i-186m9v knop grijs" id="hTerug">Klaar voor vandaag</button>
+      <button class="knop grijs" id="hTerug">Klaar voor vandaag</button>
     </div>
   </section>
 
@@ -140,16 +85,16 @@
   <section id="vOverhoor" hidden>
     <h1 id="oTitel">Overhoren</h1>
     <div class="kaart kaartgroot">
-      <div class="i-uckegf" id="oTeller"></div>
+      <div class="" id="oTeller"></div>
       <div class="vraag" id="oVraag"></div>
-      <input class="i-1m9a70 veld" id="oAntwoord" placeholder="Typ je antwoord" autocomplete="off">
-      <button class="i-15bgfu knop" id="oCheck">Controleer</button>
+      <input class="veld" id="oAntwoord" aria-label="Jouw antwoord" placeholder="Typ je antwoord" autocomplete="off">
+      <button class="knop" id="oCheck" data-ds-actie="Antwoord controleren">Controleer</button>
       <div class="uitslag" id="oUitslag"></div>
     </div>
     <div class="kaart kaartgroot" id="oKlaar" hidden>
       <div class="vraag" id="oScore"></div>
-      <button class="i-186m9v knop" id="oFouten" hidden>De foutjes nog eens</button>
-      <button class="i-15bgfu knop grijs" id="oTerug">Klaar</button>
+      <button class="knop" id="oFouten" hidden>De foutjes nog eens</button>
+      <button class="knop grijs" id="oTerug" data-ds-actie="Terug naar mijn lijsten">Klaar</button>
     </div>
   </section>
 
@@ -159,12 +104,12 @@
     <p class="intro" id="sIntro"></p>
     <div class="kaart blok">
       <div class="keuzerij" id="sVrienden"><span class="leeg">Vrienden laden…</span></div>
-      <input class="veld h-mt30" id="sCodenaam" placeholder="Of daag uit op codenaam">
-      <div class="leeg s-4nau5o">Samen leren maakt je niet automatisch vrienden; de ander accepteert zelf.</div>
-      <button class="i-15bgfu knop" id="sStart">Daag uit</button>
+      <input class="veld" id="sCodenaam" aria-label="Codenaam van de ander" placeholder="Of daag uit op codenaam">
+      <div class="leeg">Samen leren maakt je niet automatisch vrienden; de ander accepteert zelf.</div>
+      <button class="knop" id="sStart" data-ds-actie="Uitnodiging versturen">Daag uit</button>
       <div class="fout" id="sFout"></div>
     </div>
-    <button class="i-186m9v knop grijs" id="sTerug">← terug</button>
+    <button class="knop grijs" id="sTerug">← terug</button>
   </section>
 
   <!-- het duel zelf -->
@@ -172,18 +117,18 @@
     <h1 id="dTitel">Duel</h1>
     <div class="balkjes" id="dStanden"></div>
     <div class="kaart kaartgroot" id="dSpeel">
-      <div class="i-uckegf" id="dTeller"></div>
+      <div class="" id="dTeller"></div>
       <div class="vraag" id="dVraag"></div>
-      <input class="i-1m9a70 veld" id="dAntwoord" placeholder="Typ je antwoord" autocomplete="off">
-      <button class="i-15bgfu knop" id="dCheck">Controleer</button>
+      <input class="veld" id="dAntwoord" aria-label="Jouw duelantwoord" placeholder="Typ je antwoord" autocomplete="off">
+      <button class="knop" id="dCheck" data-ds-actie="Duelantwoord controleren">Controleer</button>
       <div class="uitslag" id="dUitslag"></div>
     </div>
     <div class="kaart kaartgroot" id="dKlaar" hidden>
       <div class="vraag" id="dWin"></div>
-      <button class="i-186m9v knop grijs" id="dTerug">Terug naar je lijsten</button>
+      <button class="knop grijs" id="dTerug">Terug naar je lijsten</button>
     </div>
   </section>
-</div>
+</main>
 
 <script src="sessie.js"></script>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat roept RTGUitvoer.bron aan -->
@@ -225,7 +170,7 @@ async function laadLijsten(){
   LIJSTEN = dl.lijsten || [];
   $('#lijsten').innerHTML = dl.lijsten.length ? dl.lijsten.map(l =>
     '<div class="kaart rij"><div class="nm">'+esc(l.naam)+'<small>'+l.aantal+' vragen'+(l.beste ? ' · beste: '+l.beste.goed+' van '+l.beste.totaal : '')+'</small></div>'+
-    '<button class="knop klein" data-oefen="'+l.id+'">Overhoren</button>'+
+    '<button class="knop klein" data-ds-actie="Overhoor '+esc(l.naam)+'" data-oefen="'+l.id+'">Overhoren</button>'+
     '<button class="knop grijs klein" data-duel="'+l.id+'" data-naam="'+esc(l.naam)+'">Duel</button>'+
     '<button class="mini" data-weg="'+l.id+'" title="Lijst weg">✕</button></div>').join('')
     : '<div class="leeg">Nog geen lijsten. Maak er hierboven een.</div>';
@@ -399,7 +344,7 @@ async function ververs(){
   let d; try { d = await api('sessie-staat', { id: D.id }); } catch (e) { return; }
   const x = d.sessie;
   $('#dTitel').textContent = '' + x.naam;
-  const balk = (naam, wie) => '<div class="balkje"><span class="naam">'+esc(naam)+'</span><div class="spoor"><div class="vul" style="width:'+Math.round(100*wie.idx/x.aantal)+'%"></div></div><span>'+wie.goed+' goed</span></div>';
+  const balk = (naam, wie) => '<div class="balkje"><span class="naam">'+esc(naam)+'</span><progress class="spoor" aria-label="Beantwoorde vragen" value="'+wie.idx+'" max="'+Math.max(1,x.aantal)+'"></progress><span>'+wie.goed+' goed</span></div>';
   $('#dStanden').innerHTML = balk('jij', x.ik) + (x.ander ? balk(x.ander.codenaam, x.ander) : '<div class="leeg">Wacht tot de ander meedoet…</div>');
   if (x.status === 'klaar'){
     $('#dSpeel').hidden = true; $('#dKlaar').hidden = false;

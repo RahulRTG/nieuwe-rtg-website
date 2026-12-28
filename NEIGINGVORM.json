@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T00:32:53.023Z",
-    "commit": "0ac0f1d08",
+    "op": "2026-12-28T01:31:56.112Z",
+    "commit": "e62f169ad",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/neigingvorm.js",
@@ -1729,6 +1729,7 @@
         "public/apps/schoolpartner/veiligheid/veiligheid-01.js",
         "public/apps/schoolpartner/veiligheid/veiligheid-02.js",
         "public/apps/schoolpartner/verlof.js",
+        "public/apps/service-bel-tekst.js",
         "public/apps/service-bel.html",
         "public/apps/service-bel.js",
         "public/apps/service.html",
@@ -2550,6 +2551,7 @@
         "public/shared/seizoen-pas.css",
         "public/shared/seizoen.css",
         "public/shared/seizoen.js",
+        "public/shared/servicebel-scherm.js",
         "public/shared/servicebel.js",
         "public/shared/sneltoets.js",
         "public/shared/sociaal-command.css",
@@ -6939,6 +6941,7 @@
         "server/kern/service/bevestiging-vorm.js",
         "server/kern/service/bevestiging.js",
         "server/kern/service/foutsignaal.js",
+        "server/kern/service/gesprek-einde.js",
         "server/kern/service/gesprek-lijn.js",
         "server/kern/service/gesprek.js",
         "server/kern/service/index.js",
@@ -13674,6 +13677,9 @@
         },
         {
           "pad": ".release/pr-voorbereiding/256ca3d7-e15e-4cc9-b68b-e48a9e05f399"
+        },
+        {
+          "pad": ".release/pr-voorbereiding/2ec2e2e4-b699-4836-a618-631a9bd60efb"
         },
         {
           "pad": ".release/pr-voorbereiding/363f3f00-90c8-4a74-877e-164a9df66560"

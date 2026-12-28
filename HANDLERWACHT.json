@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T00:32:38.652Z",
-  "commit": "0ac0f1d08",
+  "op": "2026-12-28T01:31:42.133Z",
+  "commit": "e62f169ad",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -3296,6 +3296,7 @@
     "server/kern/service/bevestiging-vorm.js",
     "server/kern/service/bevestiging.js",
     "server/kern/service/foutsignaal.js",
+    "server/kern/service/gesprek-einde.js",
     "server/kern/service/gesprek-lijn.js",
     "server/kern/service/gesprek.js",
     "server/kern/service/index.js",
@@ -5967,28 +5968,28 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798410466377-2026-12-27"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798410466377-2026-12-27/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798413165947-2026-12-27"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798413165947-2026-12-27/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798415865945-2026-12-27"
     },
     {
      "pad": "server/data/backups/.weg-1798415865945-2026-12-27/journaal"
     },
     {
+     "pad": "server/data/backups/.weg-1798421265954-2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798421265954-2026-12-28/journaal"
+    },
+    {
      "pad": "server/data/backups/2026-12-27"
     },
     {
      "pad": "server/data/backups/2026-12-27/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28"
+    },
+    {
+     "pad": "server/data/backups/2026-12-28/journaal"
     },
     {
      "pad": "server/data/journaal"

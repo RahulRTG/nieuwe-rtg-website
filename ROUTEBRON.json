@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T13:27:00.004Z",
-  "commit": "a89058e1",
+  "op": "2026-12-28T13:31:49.709Z",
+  "commit": "1ccc644c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -22392,19 +22392,19 @@
   {
    "route": "POST /api/leerstof/nakijken",
    "bestand": "server/routes/leerstof-nakijk.js",
-   "regel": 15,
+   "regel": 12,
    "samengesteld": false
   },
   {
    "route": "POST /api/leerstof/nakijken/oordeel",
    "bestand": "server/routes/leerstof-nakijk.js",
-   "regel": 17,
+   "regel": 14,
    "samengesteld": false
   },
   {
    "route": "POST /api/leerstof/nakijken/stuk",
    "bestand": "server/routes/leerstof-nakijk.js",
-   "regel": 16,
+   "regel": 13,
    "samengesteld": false
   },
   {
@@ -29064,7 +29064,7 @@
   {
    "route": "POST /api/office/leerstof/afgekeurd",
    "bestand": "server/routes/leerstof-nakijk.js",
-   "regel": 18,
+   "regel": 15,
    "samengesteld": false
   },
   {

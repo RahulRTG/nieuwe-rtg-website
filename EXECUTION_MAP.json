@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T13:27:00.004Z",
-   "commit": "a89058e1",
+   "op": "2026-12-28T13:31:49.709Z",
+   "commit": "1ccc644c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6797,7 +6797,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "65df7d8382c1b3aa",
+  "ROUTEBRON.json": "52cc724d084b55af",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -27469,7 +27469,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
-    "regel": 15,
+    "regel": 12,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -27482,7 +27482,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
-    "regel": 17,
+    "regel": 14,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -27495,7 +27495,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
-    "regel": 16,
+    "regel": 13,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -41981,7 +41981,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/leerstof-nakijk.js",
-    "regel": 18,
+    "regel": 15,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

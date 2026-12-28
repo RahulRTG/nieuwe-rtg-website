@@ -8084,6 +8084,7 @@
       "server/routes/ledenbalie.js",
       "server/routes/ledenregister.js",
       "server/routes/leerhuis.js",
+      "server/routes/leerstof.js",
       "server/routes/leren-huis.js",
       "server/routes/leren.js",
       "server/routes/levenband.js",

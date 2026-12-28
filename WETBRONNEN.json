@@ -15,8 +15,8 @@
         "server/bewaarbeleid.js",
         "server/inzagelog.js"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "3950d501e6c145f74dbc3703ad1679ca",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "ai-verordening",
@@ -29,8 +29,8 @@
         "server/kern/aipoort.js",
         "server/local-ai.js"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "e5a83c9d52e0c08e37012fda2b5c798d",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "nis2",
@@ -42,8 +42,8 @@
         "SECURITY.md",
         "RUNBOOK.md"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "b8e9e578d386a255a1550e405004c5e9",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "dora",
@@ -56,8 +56,8 @@
         "GELDLAT.md",
         "RUNBOOK.md"
       ],
-      "afdruk": null,
-      "gezienOp": null
+      "afdruk": "661be0c27bfa8264d5ef6a0e93370650",
+      "gezienOp": "2026-12-28"
     },
     {
       "code": "ap-nieuws",

@@ -402,7 +402,7 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     /* De klas (28 december 2026): lesmodules, inleveropdrachten en een toets,
        elk vers per route (scripts/lib/idemschoolles.js). */
     gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' },
-    module: { id: 'm1', stukken: [{ id: 'st1' }] }, opdracht: { id: 'o1' },
+    module: { id: 'm1', stukken: [{ id: 'st1' }] }, opdracht: { id: 'o1' }, bijlage: { id: 'bij1' },
     opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], teLezen: [{ id: 'in2' }] }] } });
   const tokenVoor = () => 'token';
   /* `anderToken` hoort hier sinds de tik een voorziening is (14 september 2026): die

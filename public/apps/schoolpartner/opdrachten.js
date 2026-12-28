@@ -27,6 +27,7 @@ window.SPart.opdrachten = function () {
       '<label class="stil">Inleverdag <input class="veld" id="opdDag" type="date"></label>' +
       '<label class="stil">Weging <input class="veld" id="opdWeging" type="number" min="1" max="10" value="1"></label></div>' +
       '<div class="rij h-mt50"><label class="stil"><input type="checkbox" id="opdAnoniem"> Anoniem beoordelen</label>' +
+      '<label class="stil"><input type="checkbox" id="opdBijlagen"> Foto of pdf inleveren mag</label>' +
       '<button class="knop" id="opdConcept" type="button">Begin met een voorbeeldrubric</button></div>' +
       '<p class="stil" id="opdLet"></p>' +
       '<textarea class="ds-schoolschrijf veld h-mt50" id="opdRubric" rows="4" maxlength="12000" placeholder="Rubric (mag leeg). Een criterium per regel: De bron klopt | nee=0, deels=1, ja=2" aria-label="Rubric"></textarea>' +
@@ -44,7 +45,7 @@ window.SPart.opdrachten = function () {
       });
       kl('/school/opdracht/maak', { titel: q('opdTitel').value, uitleg: q('opdUitleg').value, vak: q('opdVak').value,
         doel: q('opdDoel').value.trim(), deadline: q('opdDag').value, weging: Number(q('opdWeging').value) || 1,
-        anoniem: q('opdAnoniem').checked, rubric: P.naarRubric(q('opdRubric').value),
+        anoniem: q('opdAnoniem').checked, magBijlagen: q('opdBijlagen').checked, rubric: P.naarRubric(q('opdRubric').value),
         groepen: Object.keys(groepen).map(function (n) { return groepen[n]; }) })
         .then(function (r) {
           if (r.body.error) return meld(r.body.error);

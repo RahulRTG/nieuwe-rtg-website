@@ -88,7 +88,7 @@ module.exports = (sctx, { opdrachtVan }) => {
     const { o } = v;
     if (o.peer) return res.json({ ok: true, alVerdeeld: true, totaal: o.peer.paren.length });
     const paren = verdeel(o, Number(req.body.aantal) || 1, schud);
-    if (!paren) return res.status(400).json({ error: 'Er zijn minstens ' + MINIMUM_PEER + ' inzendingen nodig; met minder weet je precies van wie de feedback komt.' });
+    if (!paren) return res.status(400).json({ error: 'Er zijn minstens ' + MINIMUM_PEER + ' inzendingen met tekst nodig; met minder weet je precies van wie de feedback komt.' });
     o.peer = { vrij: false, paren: paren.map(p => ({ id: rid(5), van: p.van, voor: p.voor, sterk: '', tip: '', at: null })) };
     save();
     res.json({ ok: true, totaal: paren.length,

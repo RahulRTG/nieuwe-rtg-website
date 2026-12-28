@@ -26,6 +26,7 @@ const { datum } = require('../lib/klok');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
 const { leesRubric, concept } = require('../kern/rubric');
 const { inzendingen, inzendingVan, deadlineVoor } = require('../kern/opdracht');
+const { toonbaar } = require('./bijlage-regels');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_OPDRACHTEN = 200;
@@ -85,7 +86,7 @@ module.exports = (sctx) => {
     if (lijst.length >= MAX_OPDRACHTEN) return res.status(400).json({ error: 'Deze klas zit aan het maximum van ' + MAX_OPDRACHTEN + ' opdrachten.' });
     const o = { id: rid(5), titel, uitleg: schoon(req.body.uitleg, 4000), vak: schoon(req.body.vak, 40) || (doel ? DOELEN[doel].vak : ''),
       doel: doel || null, deadline: deadline || null, weging: Math.min(10, Math.max(1, Number(req.body.weging) || 1)),
-      anoniem: req.body.anoniem === true, rubric: r.rubric, groepen, uitstel: {}, werk: {}, peer: null, status: 'open', at: nu(),
+      anoniem: req.body.anoniem === true, magBijlagen: req.body.magBijlagen === true, bijlagen: {}, rubric: r.rubric, groepen, uitstel: {}, werk: {}, peer: null, status: 'open', at: nu(),
       grondslag: doel ? eisGrondslag([doel], sctx.nakijkStand) : null }; // tegen welke officiele uitgave; verandert daarna niet meer
     lijst.unshift(o);
     save();
@@ -109,7 +110,7 @@ module.exports = (sctx) => {
     if (!w) return res.status(404).json({ error: 'Inzending niet gevonden.' });
     const kort = beeld(v.k, v.o, w);
     res.json({ ok: true, titel: v.o.titel, rubric: v.o.rubric, inzending: Object.assign(kort, {
-      werk: w.versies.map(x => ({ tekst: x.tekst, at: kort.anoniem ? null : x.at })), beoordeling: w.beoordeling, terug: w.terug || null }),
+      werk: w.versies.map(x => ({ tekst: x.tekst, bijlagen: toonbaar(v.o, x.bijlagen), at: kort.anoniem ? null : x.at })), beoordeling: w.beoordeling, terug: w.terug || null }),
     /* De leraar ziet WEL wie de feedback schreef: daar is hij verantwoordelijk
        voor. Bij een anonieme opdracht wacht ook dat tot het oordeel er is, want
        wie hier staat, is niet de schrijver van dit werk. */
@@ -138,4 +139,5 @@ module.exports = (sctx) => {
 
   require('./opdracht-oordeel')(sctx, { opdrachtVan, naamVan });
   require('./opdracht-leerling')(sctx);
+  require('./opdracht-bijlage')(sctx, { opdrachtVan });
 };

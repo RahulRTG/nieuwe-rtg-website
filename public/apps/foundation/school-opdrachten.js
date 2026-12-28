@@ -19,7 +19,7 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
-  var wortel = null, GEWIJZIGD = false;
+  var wortel = null, GEWIJZIGD = false, OUDER = {}, BIJ = window.SchoolBijlage;
   var STAND = { 'nog-niet': 'Nog niet ingeleverd', ingeleverd: 'Ingeleverd, je leraar kijkt ernaar', terug: 'Terug van je leraar', beoordeeld: 'Beoordeeld' };
 
   function rubric(o) {
@@ -43,11 +43,12 @@
       o.vanKlasgenoten.map(function (f) {
         return '<div class="mini h-my35"><b>Een klasgenoot vond sterk:</b> ' + esc(f.sterk) + '<br><b>Tip:</b> ' + esc(f.tip) + '</div>';
       }).join('') +
+      BIJ.vak(sleutel, o, ouder) +
       (ouder ? (o.kanInleveren ? '<div class="mini">' + esc(x.kind.naam) + ' levert zelf in, op het eigen profiel.</div>' : '')
         : o.kanInleveren
           ? '<textarea class="ds-schoolschrijf veld h-mt50" rows="8" maxlength="20000" data-werk="' + sleutel + '" aria-label="Jouw werk voor ' + esc(o.titel) + '" placeholder="Schrijf hier je werk">' + esc(o.tekst) + '</textarea>' +
             '<button class="knop mini" data-inleveren="' + sleutel + '">' + (o.versies ? 'Lever een nieuwe versie in' : 'Lever in') + '</button>'
-          : (o.tekst ? '<details class="mini"><summary>Jouw werk</summary><div class="ds-schooltekst">' + esc(o.tekst) + '</div></details>' : '<div class="mini">' + esc(o.waaromNiet) + '</div>')) +
+          : (o.tekst ? '<details class="mini"><summary>Jouw werk</summary><div class="ds-schooltekst">' + esc(o.tekst) + '</div></details>' : '<div class="mini">' + esc(o.waaromNiet || '') + '</div>')) +
       (ouder ? '' : o.teLezen.map(function (p) {
         return '<div class="kaart blok h-mt50"><b>Lees het werk van een klasgenoot</b>' +
           '<div class="ds-schooltekst">' + esc(p.tekst) + '</div>' +
@@ -65,6 +66,7 @@
     try { d = await gezinApi('/school/mijn'); } catch (e) { return; }
     var ouder = !!(d && d.ouder);
     for (var x of (d && d.school) || []) {
+      if (ouder) OUDER[x.klas.code] = { profielId: x.kind.profielId };
       var body = ouder ? { klasCode: x.klas.code, profielId: x.kind.profielId } : { klasCode: x.klas.code };
       try {
         var r = await gezinApi('/school/opdracht/mijn', body);
@@ -82,14 +84,25 @@
     if (vak) vak.textContent = tekst;
   }
 
+  /* Een bijlage erbij tekent alles opnieuw; wat er getypt stond, komt terug. */
+  async function opnieuw(s, tekst) {
+    var getypt = {}, was = GEWIJZIGD;
+    wortel.querySelectorAll('[data-werk]').forEach(function (t) { getypt[t.dataset.werk] = t.value; });
+    await laad();
+    wortel.querySelectorAll('[data-werk]').forEach(function (t) { if (t.dataset.werk in getypt) t.value = getypt[t.dataset.werk]; });
+    GEWIJZIGD = was;
+    meldBij(s, tekst);
+  }
+
   function bind() {
+    BIJ.bind(wortel, function (klas) { return OUDER[klas] || {}; }, meldBij, opnieuw);
     wortel.querySelectorAll('[data-werk]').forEach(function (t) { t.addEventListener('input', function () { GEWIJZIGD = true; }); });
     wortel.querySelectorAll('[data-inleveren]').forEach(function (b) {
       b.addEventListener('click', async function () {
         var s = b.dataset.inleveren, d = s.split('|');
         b.disabled = true;
         try {
-          var r = await gezinApi('/school/opdracht/inleveren', { klasCode: d[0], opdrachtId: d[1], tekst: wortel.querySelector('[data-werk="' + s + '"]').value });
+          var r = await gezinApi('/school/opdracht/inleveren', { klasCode: d[0], opdrachtId: d[1], tekst: wortel.querySelector('[data-werk="' + s + '"]').value, bijlagen: BIJ.mee(s) });
           await laad();
           meldBij(s, r.ongewijzigd ? 'Deze versie had je al ingeleverd.' : 'Ingeleverd.');
         } catch (e) { b.disabled = false; meldBij(s, e.message); }

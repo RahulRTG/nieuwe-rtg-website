@@ -1043,7 +1043,7 @@ koppelvlakken en het leerpaspoort. **Wat ontbrak, en er nu is:**
 | Onderdeel | Wat het doet | Waar |
 |---|---|---|
 | Lesmodules | uitleg, links, leerdoelen, opdrachten en toetsen op volgorde; een datum, "na module X", en overnemen naar een andere klas | `kern/lesroute.js`, `school/lesmateriaal*.js` |
-| Inleveropdrachten | versies, terugsturen, uitstel, groepen, rubric, anoniem beoordelen, feedback van klasgenoten | `kern/opdracht.js`, `kern/rubric.js`, `school/opdracht*.js` |
+| Inleveropdrachten | tekst, foto's en pdf's, versies, terugsturen, uitstel, groepen, rubric, anoniem beoordelen, feedback van klasgenoten | `kern/opdracht.js`, `kern/rubric.js`, `school/opdracht*.js` |
 | Toetsvoorwaarden | tijdslimiet, pogingen, extra ruimte voor één leerling | `kern/toetsvoorwaarden.js`, `school/toets-aanpassing.js` |
 
 Dit is geen eigen eiland. Een opdracht verschijnt in het dagplan, de planner en
@@ -1064,6 +1064,28 @@ leerpaspoort. Dat paspoort is de verbinding met de rest van het leven
   nergens hoe lang iemand keek.
 - **Overnemen kopieert een leeg concept**: geen werk, groep, uitstel of toets.
 
+### Foto's en pdf's bij een opdracht
+
+Sinds 28 december 2026 kan een leerling een foto (JPEG, PNG) of pdf inleveren,
+als de leraar dat bij de opdracht aanzet. De regels staan in
+`school/bijlage-regels.js`, opslaan en wissen in `school/opdracht-bijlage.js`.
+
+- **Wie hem ziet:** de leerling, zijn ouders, zijn groep en de leraren die bij
+  de klas kunnen. Nooit een klasgenoot die feedback geeft, en er is geen link
+  die iemand kan doorsturen. Er kijkt geen AI naar.
+- **Wat we niet bewaren:** de bestandsnaam, de locatie en de cameragegevens. Een
+  pdf kan van binnen wel een naam dragen; bij een anonieme opdracht mag hij dus
+  niet. Een gezicht of naam OP een foto herkennen wij niet.
+- **Hoe lang (voorstel van RTG, geen wettelijke termijn; de eigenaar stelt hem
+  vast):** niet ingeleverd 7 dagen, na het oordeel 180 dagen, zonder oordeel 365
+  dagen. De tekst en het oordeel blijven, met erbij dat er iets was. Met het
+  profiel of het gezin gaan de bijlagen ook. Mislukt het wissen, dan probeert de
+  bewaarveger het elk uur opnieuw en toont niemand de bijlage nog.
+- **Reservekopieën** lopen achter: RTG houdt de laatste 14 dagkopieën, dus daar
+  staat een gewiste foto nog even in (`opzet/backup.js`).
+- **Grenzen:** 5 per versie, 4 MB per stuk, 30 per leerling per opdracht. Elk
+  bestand gaat eerst door de virusscanner.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1073,8 +1095,8 @@ en het meten van klikgedrag.
 *Nog niet, en het is een besluit van de eigenaar:* een discussieforum in de
 klas. Dat raakt de kinderbescherming.
 
-*Nog niet gebouwd:* bestanden, audio en video als bijlage en aantekeningen in
-een document (inleveren is tekst), QTI, LTI en SCORM, videolessen via een
+*Nog niet gebouwd:* audio en video als bijlage en aantekeningen in een document,
+QTI, LTI en SCORM, videolessen via een
 externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 

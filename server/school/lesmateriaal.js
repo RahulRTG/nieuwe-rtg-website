@@ -134,7 +134,7 @@ module.exports = (sctx) => {
       if (s.soort === 'opdracht') {
         const o = (van.opdrachten || []).find(x => x.id === s.ref);
         if (!o) { overgeslagen++; continue; }
-        const n = Object.assign(JSON.parse(JSON.stringify(Object.assign({}, o, { werk: {}, peer: null, uitstel: {}, groepen: [] }))),
+        const n = Object.assign(JSON.parse(JSON.stringify(Object.assign({}, o, { werk: {}, bijlagen: {}, peer: null, uitstel: {}, groepen: [] }))),
           { id: rid(5), deadline: null, status: 'open', at: nu() });
         opdrachten.push(n); kopie.ref = n.id;
       }

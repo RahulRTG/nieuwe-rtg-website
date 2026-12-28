@@ -7,10 +7,13 @@
 module.exports = () => {
   let onderwijsKern = null, leerstofKern = null, nakijkKern = null;
   const schoolMailBrug = { dienst: null };
+  /* Bijlagen bij een opdracht: de opslag en de scanner komen van het huis
+     (opzet/kernlaag3b.js), de veeg komt van school (school/opdracht-bijlage.js). */
+  const bijlageBrug = { opslag: null, veeg: null };
   function setOnderwijs(o, l) { onderwijsKern = o; if (l) leerstofKern = l; }
   function setSchoolMail(dienst) { schoolMailBrug.dienst = dienst || null; }
   function setNakijk(n) { nakijkKern = n || null; }
-  return { schoolMailBrug, setOnderwijs, setSchoolMail, setNakijk,
+  return { schoolMailBrug, bijlageBrug, setOnderwijs, setSchoolMail, setNakijk,
     onderwijs: () => onderwijsKern, leerstof: () => leerstofKern,
     // het oordeel van vakspecialisten; zonder die kern is alles nog 'open'
     nakijkStand: (over) => nakijkKern ? nakijkKern.stand(over) : { stand: 'open', op: null, redenen: [] } };

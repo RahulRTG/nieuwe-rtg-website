@@ -58,6 +58,16 @@ function maakVoorzieningen() {
     for (const k of kinderen) await x.roep('/school/opdracht/inleveren', Object.assign({ opdrachtId, tekst: 'Werk van ' + k.sleutel }, k));
     return { opdrachtId, kinderen };
   };
+  const FOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  const bijlage = async (x) => {
+    const kind = (await x.kinderen())[0];
+    const { opdracht: o } = await x.roep('/school/opdracht/maak', Object.assign({ titel: vers('opdracht'), uitleg: 'Maak een foto.', magBijlagen: true }, x.leraar));
+    const b = (await x.roep('/school/opdracht/bijlage/kies', Object.assign({ opdrachtId: o.id, dataUrl: FOTO }, kind))).bijlage;
+    await x.roep('/school/opdracht/inleveren', Object.assign({ opdrachtId: o.id, tekst: '', bijlagen: [b.id] }, kind));
+    return { kind, over: { opdrachtId: o.id, bijlageId: b.id } };
+  };
+  const vanKind = vak(async (x) => { const b = await bijlage(x); return Object.assign(b.over, b.kind); });
+  const vanLeraar = vak(async (x) => (await bijlage(x)).over);
   const verdeeld = async (x) => {
     const v = await ingeleverd(x);
     await x.roep('/school/opdracht/peer-verdeel', Object.assign({ opdrachtId: v.opdrachtId }, x.leraar));
@@ -73,6 +83,12 @@ function maakVoorzieningen() {
     [p('opdracht/uitstel')]: vak(async (x) => ({ opdrachtId: await opdracht(x), leerling: (await x.kinderen())[0].sleutel, deadline: '2099-01-01' })),
     [p('opdracht/sluit')]: vak(async (x) => ({ opdrachtId: await opdracht(x) })),
     [p('opdracht/inleveren')]: vak(async (x) => Object.assign({ opdrachtId: await opdracht(x), tekst: 'Mijn werk.' }, (await x.kinderen())[0])),
+    [p('opdracht/bijlage/kies')]: vak(async (x) => Object.assign({ dataUrl: FOTO, opdrachtId: (await x.roep('/school/opdracht/maak',
+      Object.assign({ titel: vers('opdracht'), uitleg: 'Maak een foto.', magBijlagen: true }, x.leraar))).opdracht.id }, (await x.kinderen())[0])),
+    [p('opdracht/bijlage/weg')]: vanKind,
+    [p('opdracht/bijlage/toon')]: vanKind,
+    [p('opdracht/bijlage/wis')]: vanLeraar,
+    [p('opdracht/bijlage/lees')]: vanLeraar,
     [p('opdracht/beoordeel')]: vak(async (x) => {
       const { opdrachtId } = await ingeleverd(x);
       const o = (await x.roep('/school/opdracht/lijst', x.leraar)).opdrachten.find(q => q.id === opdrachtId);

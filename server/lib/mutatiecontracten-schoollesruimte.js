@@ -1,6 +1,6 @@
 /* Contracten van de schoollesruimte: lesmodules, inleveropdrachten en de
    aanpassing bij een toets, en het nakijken van het leerplan (28 december 2026; server/school/lesmateriaal*.js,
-   opdracht*.js, toets-aanpassing.js en leerplan.js, die laatste met
+   opdracht*.js en bijlage-regels.js, toets-aanpassing.js en leerplan.js, die laatste met
    test/schoolleerplan.test.js).
 
    Drie vormen, en het verschil staat er per route bij:
@@ -23,6 +23,8 @@ const LEERLING = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
 const zet = (pad, toegang, gemeten) => ['POST /api/foundation/school/' + pad, {
   mutatieId: 'foundation.school.' + pad.replace(/\//g, '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' },
   toegang, stand: 'PROTECTED', bewijs: { gemeten: PROEF + gemeten, op: OP }, afgetekend: AF }];
+const zetBij = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolbijlage.test.js: ' + gemeten; return r; };
 /* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
    de handler heeft gelezen op wat die meter niet ziet. */
 const leest = (pad, toegang) => ['POST /api/foundation/school/' + pad, {
@@ -43,6 +45,11 @@ const CONTRACTEN = Object.fromEntries([
   zet('opdracht/peer-vrijgeven', KLAS, 'zet per stuk een stand; twee keer dezelfde vrijgave geeft dezelfde aantallen door en tegengehouden'),
   zet('opdracht/inleveren', LEERLING, 'dezelfde tekst een tweede keer geeft ongewijzigd en geen extra versie'),
   zet('opdracht/peer-geef', LEERLING, 'schrijft alleen zolang er nog niets staat, daarna 409; de herhaling zelf is niet apart gemeten'),
+  zetBij('opdracht/bijlage/kies', LEERLING, 'dezelfde foto een tweede keer geeft dezelfde bijlage terug en geen tweede bestand'),
+  zetBij('opdracht/bijlage/weg', LEERLING, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
+  zetBij('opdracht/bijlage/wis', KLAS, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
+  leest('opdracht/bijlage/toon', LEERLING),
+  leest('opdracht/bijlage/lees', KLAS),
   leest('opdracht/rubric-concept', KLAS),
   leest('opdracht/lijst', KLAS),
   leest('opdracht/inzending', KLAS),

@@ -38,10 +38,11 @@ const teBeoordelen = (k) => opdrachtenVan(k).reduce((n, o) => n + inzendingen(o)
 /* PEERFEEDBACK verdelen: een kring. Iedere schrijver leest de volgende(n) in
    een geschudde rij, dus niemand krijgt zijn eigen werk en iedereen krijgt er
    evenveel. Onder de drie inzendingen kan het niet: met twee weet je precies
-   van wie je feedback komt. */
+   van wie je feedback komt. Alleen werk met TEKST doet mee: foto's en pdf's
+   gaan nooit naar een klasgenoot. */
 const MINIMUM_PEER = 3;
 function verdeel(o, aantal, schud) {
-  const rij = schud(inzendingen(o).filter(w => w.stand === 'ingeleverd'));
+  const rij = schud(inzendingen(o).filter(w => w.stand === 'ingeleverd' && w.versies[w.versies.length - 1].tekst));
   if (rij.length < MINIMUM_PEER) return null;
   const n = Math.min(Math.max(1, aantal), rij.length - 1, 3);
   const uit = [];

@@ -4,11 +4,12 @@
    kijkt mee maar levert niet in: het werk is van het kind.
 
    Een leerling ziet van een klasgenoot alleen de TEKST die hij moet lezen, en
-   nooit een naam. Van zijn eigen beoordeling ziet hij alles, de rubric al
-   voordat hij begint. */
+   nooit een naam, foto of pdf. Van zijn eigen beoordeling ziet hij alles, de
+   rubric al voordat hij begint. */
 const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
 const { inzendingVan, groepVan, deadlineVoor, kanInleveren } = require('../kern/opdracht');
+const { toonbaar, klaargezet, kies } = require('./bijlage-regels');
 
 const MAX_TEKST = 20000;
 const MAX_VERSIES = 10;
@@ -29,6 +30,8 @@ module.exports = (sctx) => {
       groep: groepVan(o, l.sleutel).filter(s => s !== l.sleutel).map(naam),
       stand: w ? w.stand : 'nog-niet', versies: w ? w.versies.length : 0,
       tekst: w ? w.versies[w.versies.length - 1].tekst : '',
+      magBijlagen: !!o.magBijlagen, anoniem: !!o.anoniem, bijlagen: w ? toonbaar(o, w.versies[w.versies.length - 1].bijlagen) : [],
+      klaargezet: toonbaar(o, klaargezet(o, l.sleutel).map(b => b.id)),
       terug: w && w.stand === 'terug' ? w.terug.feedback : null,
       beoordeling: w && w.beoordeling ? { scores: w.beoordeling.scores, feedback: w.beoordeling.feedback, cijfer: w.beoordeling.cijfer } : null,
       teLezen: paren.filter(p => p.van === l.sleutel && !p.at).map(p => {
@@ -55,11 +58,12 @@ module.exports = (sctx) => {
     const ruw = String(req.body.tekst == null ? '' : req.body.tekst);
     if (ruw.length > MAX_TEKST) return res.status(400).json({ error: 'Je werk is te lang (' + ruw.length + ' tekens; het mag tot ' + MAX_TEKST + ').' });
     const tekst = schoon(ruw, MAX_TEKST);
-    if (!tekst) return res.status(400).json({ error: 'Er staat nog niets in je werk.' });
-
     let w = inzendingVan(o, l.sleutel);
+    const mee = kies(o, w, l.sleutel, o.magBijlagen ? req.body.bijlagen : []);
+    if (mee.error) return res.status(400).json({ error: mee.error });
+    if (!tekst && !mee.ids.length) return res.status(400).json({ error: 'Er staat nog niets in je werk.' });
     const laatste = w && w.versies[w.versies.length - 1];
-    if (laatste && laatste.tekst === tekst) return res.json({ ok: true, ongewijzigd: true, opdracht: beeld(k, o, l) });
+    if (laatste && laatste.tekst === tekst && (laatste.bijlagen || []).join() === mee.ids.join()) return res.json({ ok: true, ongewijzigd: true, opdracht: beeld(k, o, l) });
     if (w && w.versies.length >= MAX_VERSIES) return res.status(409).json({ error: 'Je hebt al ' + MAX_VERSIES + ' versies ingeleverd. Vraag je leraar om hulp.' });
     /* Klasgenoten lezen dit werk al. Een andere tekst eronder schuiven zou hun
        feedback over iets anders laten gaan; terugsturen door de leraar kan wel. */
@@ -69,7 +73,7 @@ module.exports = (sctx) => {
       w = o.werk[id] = { id, leden: groepVan(o, l.sleutel).slice(), versies: [], stand: 'ingeleverd', beoordeling: null };
     }
     const dag = deadlineVoor(o, l.sleutel);
-    w.versies.push({ tekst, at: nu(), naDeadline: !!(dag && vandaag() > dag) });
+    w.versies.push({ tekst, bijlagen: mee.ids, at: nu(), naDeadline: !!(dag && vandaag() > dag) });
     w.stand = 'ingeleverd'; w.terug = null;
     save();
     res.json({ ok: true, opdracht: beeld(k, o, l) });

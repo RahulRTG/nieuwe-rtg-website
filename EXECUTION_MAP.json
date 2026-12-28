@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T10:27:18.200Z",
-   "commit": "8dfd0e39",
+   "op": "2026-12-28T10:48:29.128Z",
+   "commit": "5c55ded8",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1913,6 +1913,7 @@
      "server/kern/leerhuis/werk.js",
      "server/kern/leerhuis/zicht-eigen.js",
      "server/kern/leerhuis/zicht.js",
+     "server/kern/leerplan-officieel.js",
      "server/kern/leerplan.js",
      "server/kern/leerstof-bibliotheek.js",
      "server/kern/leerstof-dag.js",
@@ -1956,6 +1957,7 @@
      "server/kern/leerstof-gen/toeval.js",
      "server/kern/leerstof-herhalen.js",
      "server/kern/leerstof-lijn.js",
+     "server/kern/leerstof-officieel.js",
      "server/kern/leerstof-taalvorm.js",
      "server/kern/leerstof-vervolg.js",
      "server/kern/leerstof.js",
@@ -5295,6 +5297,7 @@
      "server/school/koppelingen.js",
      "server/school/leerplan.js",
      "server/school/les.js",
+     "server/school/lesmateriaal-herkomst.js",
      "server/school/lesmateriaal-leerling.js",
      "server/school/lesmateriaal.js",
      "server/school/machtiging.js",
@@ -5580,6 +5583,7 @@
      "server/kern/ledenregister",
      "server/kern/leerhuis",
      "server/kern/leerstof-data",
+     "server/kern/leerstof-data/officieel-nl-po-rekenen.json",
      "server/kern/leerstof-gen",
      "server/kern/leren",
      "server/kern/leren/overhoren",
@@ -6773,7 +6777,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "7ce0db913cd3d162",
+  "ROUTEBRON.json": "6a49c2e8b0162067",
   "IDEMPROEF.json": "b5c1c4da66c579ac",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "50169a5e3712b535",
@@ -6855,10 +6859,10 @@
   }
  },
  "telling": {
-  "capabilities": 5617,
+  "capabilities": 5619,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 94,
+  "zonderHerhaalproef": 96,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -20979,7 +20983,20 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/leerplan.js",
-    "regel": 11,
+    "regel": 15,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/leerplan/officieel",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/leerplan.js",
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -20992,7 +21009,20 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/leerplan.js",
-    "regel": 19,
+    "regel": 23,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/leerplan/school",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/leerplan.js",
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21208,7 +21238,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal.js",
-    "regel": 122,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21221,7 +21251,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal.js",
-    "regel": 99,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21234,7 +21264,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal.js",
-    "regel": 77,
+    "regel": 78,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21273,7 +21303,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal.js",
-    "regel": 109,
+    "regel": 110,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21286,7 +21316,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal.js",
-    "regel": 88,
+    "regel": 89,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22417,7 +22447,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 100,
+    "regel": 102,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22443,7 +22473,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 54,
+    "regel": 56,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22456,7 +22486,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 32,
+    "regel": 33,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22469,7 +22499,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 78,
+    "regel": 80,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22482,7 +22512,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 88,
+    "regel": 90,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22495,7 +22525,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 69,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

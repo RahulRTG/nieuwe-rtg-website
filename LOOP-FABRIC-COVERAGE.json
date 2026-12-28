@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5724,
-    "mutationContracts": 5595,
+    "routes": 5726,
+    "mutationContracts": 5597,
     "screens": 329
   },
   "classifications": [
@@ -17996,9 +17996,9 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 392,
-        "mutationRoutes": 364,
-        "declaredMutationSemantics": 165,
+        "routeCount": 394,
+        "mutationRoutes": 366,
+        "declaredMutationSemantics": 167,
         "sourceFileCount": 92,
         "kernelDependencyCount": 121,
         "screenCount": 26,
@@ -18142,9 +18142,9 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 239,
-        "mutationRoutes": 238,
-        "declaredMutationSemantics": 114,
+        "routeCount": 241,
+        "mutationRoutes": 240,
+        "declaredMutationSemantics": 116,
         "sourceFileCount": 65,
         "kernelDependencyCount": 103,
         "screenCount": 0,

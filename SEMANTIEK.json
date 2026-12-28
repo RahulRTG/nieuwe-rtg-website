@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1291,
-  "verschillendeNamen": 780,
-  "namenInMeerDomeinen": 140,
-  "woordenMetMeerBetekenissen": 121,
-  "betekenissenTotaal": 461,
+  "catalogi": 1294,
+  "verschillendeNamen": 781,
+  "namenInMeerDomeinen": 141,
+  "woordenMetMeerBetekenissen": 122,
+  "betekenissenTotaal": 464,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 50,
   "dubbelingen": 37,
@@ -3409,6 +3409,74 @@
       ]
     },
     {
+      "naam": "GRONDEN",
+      "domeinen": 5,
+      "betekenissen": 5,
+      "hoogsteOverlap": 0,
+      "soort": "botsing",
+      "waar": [
+        {
+          "bestanden": [
+            "server/kern/commerce/retourlijst.js"
+          ],
+          "leden": 6,
+          "voorbeeld": [
+            "bedenktijd",
+            "niet-zoals-beschreven",
+            "defect",
+            "beschadigd-aangekomen"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/factuurcorrectie-gronden.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "onterecht",
+            "dubbel",
+            "bedrag-te-hoog",
+            "niet-geleverd"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/horeca/correctielijst.js"
+          ],
+          "leden": 5,
+          "voorbeeld": [
+            "verkeerd-bereid",
+            "niet-gebracht",
+            "teruggestuurd",
+            "vergissing"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/identiteit/doelen.js"
+          ],
+          "leden": 4,
+          "voorbeeld": [
+            "overeenkomst",
+            "wettelijk",
+            "bescherming",
+            "toestemming"
+          ]
+        },
+        {
+          "bestanden": [
+            "server/kern/lesroute.js"
+          ],
+          "leden": 3,
+          "voorbeeld": [
+            "open-licentie",
+            "licentie",
+            "eigen-werk"
+          ]
+        }
+      ]
+    },
+    {
       "naam": "HANDELINGEN",
       "domeinen": 5,
       "betekenissen": 5,
@@ -3838,63 +3906,7 @@
           ]
         }
       ]
-    },
-    {
-      "naam": "DOELGROEPEN",
-      "domeinen": 4,
-      "betekenissen": 4,
-      "hoogsteOverlap": 0.1,
-      "soort": "botsing",
-      "waar": [
-        {
-          "bestanden": [
-            "server/functies/register/doelgroepen.js"
-          ],
-          "leden": 8,
-          "voorbeeld": [
-            "rtg",
-            "lifestyle",
-            "business",
-            "gast"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/rtfos/berichten.js"
-          ],
-          "leden": 6,
-          "voorbeeld": [
-            "vrijwilligers",
-            "partners",
-            "projectgroep",
-            "deelnemers"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/kern/service/klassen.js"
-          ],
-          "leden": 5,
-          "voorbeeld": [
-            "gast",
-            "lid",
-            "zaak",
-            "organisatie"
-          ]
-        },
-        {
-          "bestanden": [
-            "server/school/peiling.js"
-          ],
-          "leden": 3,
-          "voorbeeld": [
-            "ouders",
-            "leerlingen",
-            "personeel"
-          ]
-        }
-      ]
     }
   ],
-  "bestanden": 5398
+  "bestanden": 5401
 }

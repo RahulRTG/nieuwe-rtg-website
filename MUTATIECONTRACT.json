@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T10:27:14.169Z",
-  "commit": "8dfd0e39",
+  "op": "2026-12-28T10:48:11.390Z",
+  "commit": "5c55ded8",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
@@ -10,20 +10,20 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5595,
-  "geclassificeerd": 5595,
+  "totaal": 5597,
+  "geclassificeerd": 5597,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3118,
    "NOT_APPLICABLE": 1373,
-   "PROTECTED": 833,
+   "PROTECTED": 835,
    "INTENTIONALLY_NON_IDEMPOTENT": 271
   },
-  "vastgesteldDoorMens": 2533,
+  "vastgesteldDoorMens": 2535,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4631,
    "PUBLIC": 85,
-   "OBJECT_SCOPED": 827,
+   "OBJECT_SCOPED": 829,
    "(niet af te leiden -- vraagt een verklaring)": 36,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 163,
    "kale ronde: onbeschermd": 124,
    "kale ronde: geen uitspraak": 5236,
-   "niet gemeten": 72
+   "niet gemeten": 74
   },
   "voorstellen": {},
   "metingVan": "2026-12-17T08:40:48.644Z"
@@ -28902,6 +28902,25 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "foundation.school.leerplan.officieel",
+   "route": "POST /api/foundation/school/leerplan/officieel",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "foundation.school.leerplan.raakt",
    "route": "POST /api/foundation/school/leerplan/raakt",
    "semantiek": {
@@ -28911,6 +28930,25 @@
    "toegang": {
     "waargenomen": "OBJECT_SCOPED",
     "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.leerplan.school",
+   "route": "POST /api/foundation/school/leerplan/school",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: schoolCode",
     "bedoeld": "OBJECT_SCOPED",
     "bewakers": []
    },

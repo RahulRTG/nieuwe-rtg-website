@@ -10,7 +10,7 @@
    toetsenVan/maakWerk komen uit ./toets.js: een toets heeft een vorm, en die
    hoort niet twee keer beschreven te staan. */
 const vw = require('../kern/toetsvoorwaarden');
-const { isGoed } = require('../kern/vragenbank'); // hoofdletters en dubbele spaties zijn geen fout
+const { isGoed } = require('./vraag-regels'); // hoofdletters en dubbele spaties zijn geen fout
 
 module.exports = (sctx, hulp) => {
   const { router, save, nu, eigenVeld, K, gezinSessie, leerlingVan } = sctx;

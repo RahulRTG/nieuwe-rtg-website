@@ -1,5 +1,5 @@
-/* RTG School: de regels van een eigen toetsvraag. Zuiver, geen opslag; de
-   routes staan in school/vragenbank.js.
+/* School (deelmodule): de regels van een eigen toetsvraag. Zuiver, geen opslag;
+   de routes staan in ./vragenbank.js.
 
    1. EEN KEUZE WORDT LETTERLIJK VERGELEKEN. Bij "amsterdam" of "Amsterdam" is
       de hoofdletter de vraag. Bij een kort antwoord telt hij juist niet mee.
@@ -9,7 +9,7 @@
       geloot uit de vragen bij een leerdoel. */
 'use strict';
 const { randomInt } = require('node:crypto');
-const { gebruikDicht } = require('./lesroute');
+const { gebruikDicht } = require('../kern/lesroute');
 
 const norm = (s) => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
 

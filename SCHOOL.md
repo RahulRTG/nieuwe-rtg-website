@@ -40,7 +40,7 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 82 modules, **253 endpoints** | `server/school/` |
+| schooladministratie (server) | 84 modules, **253 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
 | dekking | **253 van 253** endpoints verantwoord (250 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
@@ -1117,7 +1117,7 @@ de klas, alles of niets.
 ### Een eigen vragenbank
 
 Een klas heeft een eigen vragenbank (`school/vragenbank.js`, regels in
-`kern/vragenbank.js`): keuzevragen en korte antwoorden, elk bij een leerdoel. Bij
+`school/vraag-regels.js`): keuzevragen en korte antwoorden, elk bij een leerdoel. Bij
 het maken van een toets kiest de leraar tussen verse opgaven en de eigen bank.
 
 - **Vragen van elders komen als voorstel binnen**: QTI 1.2 (ook uit Common

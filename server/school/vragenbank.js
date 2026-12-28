@@ -1,5 +1,5 @@
 /* School (deelmodule): de eigen vragenbank van een klas. De regels staan in
-   kern/vragenbank.js, het lezen van een bestand in ./vraag-lezer.js.
+   ./vraag-regels.js, het lezen van een bestand in ./vraag-lezer.js.
 
    Drie grenzen:
 
@@ -107,7 +107,7 @@ module.exports = (sctx) => {
 
   router.post('/school/vraag/weg', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
-    const id = String(req.body.vraagId || ''), was = (k.vragenbank || []).some(q => q.id === id);
+    const id = String(req.body.vraagId || ''), was = !!bankVan(k).find(q => q.id === id);
     if (was) { k.vragenbank = k.vragenbank.filter(q => q.id !== id); save(); }
     res.json({ ok: true, weg: was, uitleg: 'Een toets die al klaarstaat, houdt zijn eigen kopie van de vraag.' });
   });

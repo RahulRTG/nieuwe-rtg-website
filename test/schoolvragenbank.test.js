@@ -11,7 +11,7 @@ const path = require('path');
 const { startServer } = require('./helper');
 const { pak } = require('../server/kern/office/zip');
 const { leesVragen } = require('../server/school/vraag-lezer');
-const { isGoed, voorraadVoor, loot } = require('../server/kern/vragenbank');
+const { isGoed, voorraadVoor, loot } = require('../server/school/vraag-regels');
 
 const lees = (xml) => leesVragen(Buffer.from(xml));
 const mist = (r) => Object.fromEntries(r.nietMee.map(x => [x.wat, x.aantal]));

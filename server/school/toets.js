@@ -7,13 +7,11 @@
    leraar beslist en zet het met een tik in het bestaande cijferboek. */
 const { DOELEN } = require('../kern/leerstof');
 const { oefenbaar, GEEN_TOETS } = require('../kern/leerstof-fabric');
-const { opgave } = require('../kern/leerstof-gen');
 const vw = require('../kern/toetsvoorwaarden');
-const { voorraadVoor, loot } = require('../kern/vragenbank');
+const { TE_WEINIG } = require('./toets-vragen');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
 
 const SOORTEN = { so: 'SO', mo: 'MO (mondeling)', proefwerk: 'Proefwerk', examen: 'Examen' };
-const TE_WEINIG = 'Deze toets kan nu niet: van te veel vragen is het gebruiksrecht verlopen. De leraar kan een nieuwe toets klaarzetten.';
 const voorstel = (goed, totaal) => Math.round((1 + 9 * (goed / Math.max(1, totaal))) * 10) / 10;
 
 module.exports = (sctx) => {
@@ -21,20 +19,7 @@ module.exports = (sctx) => {
 
   const bewijsNaarPaspoort = require('./toets-bewijs')(sctx, SOORTEN);
   const toetsenVan = k => { if (!Array.isArray(k.toetsen)) k.toetsen = []; return k.toetsen; };
-  /* De vragen voor een leerling: vers uit de motor, of geloot uit de eigen
-     vragenbank. Null als er te weinig eigen vragen gebruikt mogen worden. */
-  const maakWerk = (k, t) => {
-    const vragen = [];
-    if (t.voorraad) for (const doel of t.doelen) {
-      const rij = loot(t.voorraad, k.vragenbank, doel, t.perDoel, nu().slice(0, 10));
-      if (!rij) return null;
-      vragen.push(...rij);
-    } else for (const doel of t.doelen) for (let i = 0; i < t.perDoel; i++) {
-      const o = opgave(DOELEN[doel].gen, i);
-      vragen.push({ doel, v: o.v, a: o.a, opties: o.opties || null });
-    }
-    return { vragen, ix: 0, goed: 0, perDoel: {}, klaar: false, at: nu() };
-  };
+  const { maakWerk, voorraadUit } = require('./toets-vragen')(sctx);
   // ook werk waarvan de tijd om is, is ingeleverd: er blijft niets eeuwig "bezig"
   const uitslagVan = (w) => vw.isKlaar(w, nu()) ? { goed: w.goed, totaal: w.vragen.length, perDoel: w.perDoel, voorstel: voorstel(w.goed, w.vragen.length) } : null;
 
@@ -48,12 +33,8 @@ module.exports = (sctx) => {
     if (!doelen.every(d => oefenbaar(DOELEN[d]))) return res.status(400).json({ error: GEEN_TOETS });
     // kiest de leraar geen aantal, dan komt elke vorm van een leerdoel minstens een keer langs
     const perDoel = Math.min(5, Math.max(1, Number(req.body.perDoel) || Math.max(3, ...doelen.map(d => (DOELEN[d].vormen || []).length))));
-    let voorraad = null;
-    if (req.body.bron === 'bank') {
-      const r = voorraadVoor(k.vragenbank, doelen, perDoel, nu().slice(0, 10));
-      if (r.tekort) return res.status(400).json({ error: 'Er zijn te weinig eigen vragen: ' + r.tekort.map(x => DOELEN[x.doel].naam + ' (' + x.zijn + ' van ' + x.nodig + ')').join(', ') + '.' });
-      voorraad = r.voorraad;
-    }
+    const bron = voorraadUit(k, req.body.bron, doelen, perDoel);
+    if (bron.error) return res.status(400).json({ error: bron.error });
     const t = { id: rid(5), soort, naam: schoon(req.body.naam, 80) || (SOORTEN[soort] + ' ' + DOELEN[doelen[0]].naam),
       vak: schoon(req.body.vak, 40) || DOELEN[doelen[0]].vak, doelen, perDoel,
       weging: Math.min(10, Math.max(1, Number(req.body.weging) || (soort === 'examen' ? 3 : soort === 'proefwerk' ? 2 : 1))),
@@ -63,7 +44,7 @@ module.exports = (sctx) => {
       datum: schoon(req.body.datum, 10) || null,
       ...vw.lees(req.body), // tijdslimiet (of geen) en het aantal pogingen
       grondslag: eisGrondslag(doelen, sctx.nakijkStand), // tegen welke officiele uitgave; verandert daarna niet meer
-      ...(voorraad ? { voorraad } : {}), status: 'open', werk: {}, at: nu() };
+      ...bron, status: 'open', werk: {}, at: nu() };
     toetsenVan(k).unshift(t); k.toetsen = k.toetsen.slice(0, 200);
     save();
     res.json({ ok: true, toets: { id: t.id, soort: t.soort, naam: t.naam, vak: t.vak, weging: t.weging,

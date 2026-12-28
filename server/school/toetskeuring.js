@@ -21,7 +21,7 @@ const { keur } = require('../kern/toetsbouw');
 const { spiegel } = require('../kern/toetsspiegel');
 const { isKlaar } = require('../kern/toetsvoorwaarden');
 
-const { bruikbaar } = require('../kern/vragenbank');
+const { bruikbaar } = require('./vraag-regels');
 
 const PROEVEN = 3;
 

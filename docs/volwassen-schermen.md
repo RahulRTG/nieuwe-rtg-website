@@ -2054,3 +2054,38 @@ Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
 `.review/redactiewerk-build-final.log` en `.review/redactiewerk-check-final.log`.
 De DS-controle bevestigt 203 gemigreerde schermen zonder schendingen. De 912
 verlopen APPWERKT-bewijzen blijven open. Niet gemerged of gepubliceerd.
+
+## Persoonlijk inzicht, voorkeuren en sessies
+
+Mijn neigingen, Wat weet RTG van mij en Waar ben ik aanwezig gebruiken één
+DS-root en de centrale `persoonlijk-inzicht.css`. De losse stijlblokken en
+legacybladen zijn verwijderd. Voorkeuren, gegevensherkomst en sessiebewijs blijven
+bij de bestaande controllers en domeinen. Onbekend blijft een afzonderlijke
+uitslag; de gegevenskaart toont soorten gegevens, geen persoonlijke waarden.
+
+Edge biedt uitsluitend navigatie naar aanwezige informatie. Een leeg of verborgen
+onderdeel levert geen actie. Wijzigen, vergeten, toestelbinding en sessie-intrekking
+blijven expliciete bronhandelingen. Transportverlies geeft een onbevestigde
+uitkomst. Na een mislukte voorkeurinzending blijven de gekozen opties staan en
+wordt de knop weer beschikbaar; er volgt geen automatische herhaling. Sessiemeldingen
+blijven leesbaar in de pagina in plaats van naast Edge te verdwijnen.
+
+72 gerichte controles geslaagd zonder skips: 62 domeincontroles en 10
+browsercontroles. De bestaande ketens bewijzen intake, werkende bestemmingen,
+vergeten, gegevensherkomst en het intrekken van andere sessies met behoud van de
+eigen sessie. De nieuwe schermproef meet alle drie hosts op 390/820/1440 px, drie
+thema's, RTL, 200% tekst, één Edge, voorbereiding zonder mutaties, verbindingsverlies
+en afgesloten informatie zonder inlog. Ook een bewust afgebroken antwoordpoging
+behoudt de selectie. De bestaande contrast- en aanraakproeven slagen. Mobiele
+beelden zijn visueel beoordeeld. Logs: `.review/inzicht-browser-final.log`,
+`.review/inzicht-context-final.log` en `.review/inzicht-domein.log`; beelden:
+`.review/inzicht-beelden/`.
+
+Stand: **206/332 HTML-schermen**, 126 resterend. Dit is geen volledige
+productiekwalificatie van identiteit, toestelbinding of gegevensverwijdering.
+EAP, Trust Anchor en de overige productiepoorten blijven afzonderlijk gelden.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. Logs:
+`.review/inzicht-build.log` en `.review/inzicht-check.log`. De DS-controle bevestigt
+206 gemigreerde schermen zonder schendingen. De 912 verlopen APPWERKT-bewijzen
+blijven open. Niet gemerged of gepubliceerd.

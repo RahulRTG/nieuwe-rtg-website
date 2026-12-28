@@ -52,26 +52,9 @@ async function metLid(fn, breedte = 390, hoogte = 844) {
     const fouten = letOpFouten(page, []);
     await page.goto(base + '/apps/mijn-neigingen.html', { waitUntil: 'domcontentloaded' });
     await page.waitForSelector('.vraagkaart', { timeout: 20000 });
-    /* EN WACHTEN TOT DE SCHIL ZELF KLAAR IS, niet alleen het werkblad.
-
-       Dit is de race die de vaste wachttijden toedekten, precies zoals de kop
-       van scripts/klokwacht.js voorspelt. `.vraagkaart` is van DIT scherm; de
-       Rahul-tab komt uit de gedeelde schil en zijn kleur wordt daarna nog een
-       keer gezet door shared/rahul-tab/inkt.js -- die meet de grond en kiest de
-       inkt, want er bestaat geen vast grijs dat op een lichte en een donkere
-       balk allebei 4,5:1 haalt. Tot dat script heeft gedraaid staat er nog het
-       basisgrijs #746D67 uit style-base.js, en dat haalde op de grond van dit
-       scherm 1,63:1.
-
-       De contrasttoets keurde dus een scherm dat nog niet af was. Met
-       `waitForTimeout(600)` erin viel dat niet op omdat de schil er meestal
-       binnen die 600ms was -- meestal, en dat is precies het woord waarom een
-       vaste tijd geen wacht is. De toestand waar het echt om gaat is: heeft
-       inkt.js zijn kleur gezet? Dat is te zien, want hij zet hem INLINE. */
-    await wachtTot(page, () => {
-      const tab = document.querySelector('.rtg-rahul-tab');
-      return !!tab && !!tab.style.color;
-    }, null, { wat: 'de inkt van de Rahul-tab (shared/rahul-tab/inkt.js)' });
+    /* De centrale DS-Edge is klaar; er bestaat geen losse Rahul-tab meer. */
+    await wachtTot(page, () => !!document.querySelector('.ds-edge__balk'),
+      null, { wat: 'de centrale DS-Edge' });
     await fn(page, fouten, base);
   } finally {
     if (browser) await browser.close();

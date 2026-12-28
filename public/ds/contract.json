@@ -177,7 +177,8 @@
     "labwerk",
     "veiligwerk",
     "kantoorwerk",
-    "redactiewerk"
+    "redactiewerk",
+    "persoonlijk-inzicht"
   ],
   "themabaar": [
     "--ds-grond",
@@ -476,6 +477,9 @@
     "public/apps/werkplek.html": "test/kantoorwerk-ds.e2e.js",
     "public/apps/rtgkantoor.html": "test/kantoorwerk-ds.e2e.js",
     "public/apps/redactie-pda.html": "test/redactiewerk-ds.e2e.js",
-    "public/apps/redactiekantoor.html": "test/redactiewerk-ds.e2e.js"
+    "public/apps/redactiekantoor.html": "test/redactiewerk-ds.e2e.js",
+    "public/apps/mijn-neigingen.html": "test/persoonlijk-inzicht-ds.e2e.js",
+    "public/apps/mijn-gegevens.html": "test/persoonlijk-inzicht-ds.e2e.js",
+    "public/apps/mijn-sessies.html": "test/persoonlijk-inzicht-ds.e2e.js"
   }
 }

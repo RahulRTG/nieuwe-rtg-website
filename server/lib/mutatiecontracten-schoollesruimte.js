@@ -1,6 +1,7 @@
 /* Contracten van de schoollesruimte: lesmodules, inleveropdrachten en de
-   aanpassing bij een toets (28 december 2026; server/school/lesmateriaal*.js,
-   opdracht*.js en toets-aanpassing.js).
+   aanpassing bij een toets, en het nakijken van het leerplan (28 december 2026; server/school/lesmateriaal*.js,
+   opdracht*.js, toets-aanpassing.js en leerplan.js, die laatste met
+   test/schoolleerplan.test.js).
 
    Drie vormen, en het verschil staat er per route bij:
    - STAND   schrijft een stand; de tweede keer staat er al wat er hoort;
@@ -44,6 +45,8 @@ const CONTRACTEN = Object.fromEntries([
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),
   zet('module/lijst', KLAS, LEEST),
   zet('module/mijn', LEERLING, LEEST),
+  zet('leerplan/keur', KLAS, LEEST),
+  zet('leerplan/raakt', KLAS, LEEST),
   zet('toets/aanpassing', KLAS, 'zet de extra ruimte op een waarde en telt niet op; twee keer dezelfde waarde geeft hetzelfde')
 ]);
 module.exports = { CONTRACTEN };

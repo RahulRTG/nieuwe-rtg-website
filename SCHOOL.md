@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 68 modules, **237 endpoints** | `server/school/` |
+| schooladministratie (server) | 69 modules, **239 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **237 van 237** endpoints verantwoord (234 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **239 van 239** endpoints verantwoord (236 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **166 leerdoelen**, 56 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,11 +406,12 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 237 van 237 (gemeten 28 december 2026; 234 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 239 van 239 (gemeten 28 december 2026; 236 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
 | De tijd van een toets loopt op de server | herstart met een verzette klok | **ja** (`test/schoollesruimte.test.js`) |
+| Een gat in het leerplan valt op | elk leerdoel van een jaar om beurten weggehaald, en precies dat doel wordt gemeld | **ja**, tegen de leerlijn van RTG en niet tegen de wettelijke kerndoelen (`test/schoolleerplan.test.js`) |
 
 Wie een belofte toevoegt zonder meting, voegt geen belofte toe maar een risico.
 
@@ -1075,3 +1076,56 @@ klas. Dat raakt de kinderbescherming.
 een document (inleveren is tekst), QTI, LTI en SCORM, videolessen via een
 externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
+
+---
+
+## 18. Education OS -- het doelontwerp naast de code gelegd
+
+Op 28 december 2026 leverde de eigenaar een strategisch doelontwerp aan: zestien
+motoren die onderwijs aan de mens hangen en niet aan zijn inschrijving. Dit is
+de vergelijking met wat er staat. **Een doelontwerp is geen besluit om te
+bouwen**: `CONSOLIDATIE.md` laat geen nieuwe domeinen toe, en FoundationOS blijft
+achter zijn productiepoort.
+
+De kolom "staat er" noemt de eigenaar van nu. Een motor wordt dáár uitgebreid;
+er komt geen tweede naast.
+
+| Motor | Staat er | Wat ontbreekt |
+|---|---|---|
+| 1. Universal Knowledge | de Fabric: 166 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
+| 2. Curriculum Compiler | **nieuw**: gaten, volgorde en niet-getoetste doelen (`kern/leerplan.js`); de cykluscontrole van het Leerhuis | een programma ontwerpen vanuit een einddoel in gewone taal; kerndoelen van een land |
+| 3. Digital Learning Twin | Student Twin, geheugen, denkfouten, dagplan (§3 t/m §5b) | een route die uitlegt waarom hij van die van een ander verschilt |
+| 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | een ingang vanuit School; een afgeschermde oefen-WorkOS |
+| 5. Real World Learning | praktijkvoorstellen binnen een eigen organisatie (Leerhuis) | opdrachtgevers van buiten, met toezicht van de school |
+| 6. Continuity Engine | leerpaspoort en overstap tussen twee RTG-scholen (§13) | hervatten na jaren: wat is nog actueel |
+| 7. Qualification Translator | niets | alles; vraagt officiële bronnen per land |
+| 8. Opportunity Engine | de niveauladder (`kern/onderwijs-ladder.js`) en Carrière | routes met kosten, eisen en beurzen uit een echte bron |
+| 9. Global Exchange | overstappakket en adapters (§13) | een activiteit tussen twee zelfstandige instellingen |
+| 10. Civic Academy | burgerschap en maatschappijleer in de leerlijn; Beraad als aparte motor | de Discussiekamer is in deze repository niet gevonden |
+| 11. Institutional Intelligence | belasting, financiën, HR en waarneming; twee wat-als-motoren buiten School | die vraag voor een schoolbestuur stellen |
+| 12. Institutional Memory | het lesgeheugen en de instap voor een nieuwe docent (§9) | delen tussen scholen |
+| 13. Education Recovery | bouwstenen: paspoort, voorkennispad, oefenen zonder klas | een ingang voor wie nergens staat ingeschreven |
+| 14. Knowledge Evolution | **nieuw**: welke lessen, opdrachten en toetsen een leerdoel raakt; in het Leerhuis per organisatie | broncontrole, schoolbreed zoeken en gecontroleerd publiceren |
+| 15. Education Runtime | niets voor derden in School; `APPSTORE.md` is het derdenkanaal | vraagt een besluit over code van derden bij kinderen |
+| 16. Trust Network | bewijs onder elk leerdoel; de hybride handtekening van het auditboek | een kwalificatie die buiten RTG om na te kijken is |
+
+### Wat er nu gebouwd is, en onder welke grenzen
+
+`kern/leerplan.js` leest de lessen van een klas en houdt ze naast de leerlijn.
+Hij noemt wat ontbreekt en waarvoor het nodig is, wat wel gegeven maar nergens
+getoetst is, en welke les vóór zijn voorkennis staat. Bij elk leerdoel is te
+vragen welke activiteiten in deze klas een mens moet nakijken als het verandert.
+
+- **De maatstaf is de leerlijn van RTG**, en dat staat in elk antwoord. "Niets
+  ontbreekt" betekent niet dat een school aan de wet voldoet.
+- **Het leest alleen.** Een gat vullen of accepteren doet de leraar.
+- **Er staat geen leerling in**, en geen percentage.
+- **Kennis uit een eerder jaar heet verondersteld**, niet ontbrekend.
+- **Een lege leerlijn geeft een weigering** en nooit een geruststelling.
+
+### De volgorde die hieruit volgt
+
+Drie motoren leunen op wat er al is en vragen geen bron van buiten: een
+kwalificatie die buiten RTG om te controleren is (16), hervatten na jaren (6) en
+de ingang voor herstelonderwijs (13). Motoren 5, 7, 8 en 9 vragen echte partners
+of officiële gegevens; zonder die bron zou het verzonnen inhoud zijn.

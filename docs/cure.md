@@ -54,7 +54,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
 | 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen; behoud van dynamiek, historie, compatibiliteit en herstel niet automatisch bewezen |
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten zijn modelonafhankelijk herhaalbaar met bron- en omgevingsvoorwaarden; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
-| 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronwijziging kan bewijs laten vervallen; geen langetermijnmeting van CURE-resultaten |
+| 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: contracten bestaan; gelijkende syntax bewijst geen gelijke bedrijfsregel |
 | 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
@@ -448,3 +448,49 @@ zonder skips. Vier aanvullende procesmutaties worden gevangen: garanties
 negeren, procesfalen accepteren, bronvoorwaarden overslaan en een gewijzigde
 vergelijker laten beslissen. De integrale GitHub-kwalificatie en onafhankelijke
 beoordeling blijven afzonderlijke voorwaarden.
+
+## Herkwalificatie en CI-bevindingen (29 december 2026)
+
+Het bestaande `herhaalpakket vergelijk PLAN --basis=SHA --instrument=SHA --behoud`
+beproeft een eerder goede basis en latere afstammelingen opnieuw. `--wortel=PAD`
+selecteert desgewenst een expliciete Git-werkruimte. Het plan, de scope, het
+instrument, de afzonderlijke garanties, maten, omgeving en budget blijven
+identiek gebonden. Er wordt geen oud groen rapport als nieuw bewijs ingelezen.
+
+De uitvoer bevat naast het reparatievoorstel een afzonderlijk `behoud`:
+
+- `BEHOUDEN`: de basis en alle latere kandidaten halen elke garantie; geen
+  afzonderlijke maat verslechtert tegenover de basis.
+- `REGRESSIE`: de basis was goed, maar een latere garantie of maat verslechtert.
+- `ONVOLDOENDE_BEWIJS`: de basis was niet goed, een meting is onbekend,
+  onvolledig of gemanipuleerd, of het uitvoeringsbudget raakt uitgeput.
+
+Met `--behoud` is alleen BEHOUDEN exit 0. Het eerdere NIET_WIJZIGEN-oordeel
+blijft een aparte vraag: een slechte kandidaat niet selecteren betekent niet
+dat zijn eerder verworven garanties behouden zijn. Dezelfde tijdelijke worktrees,
+broncontrole en opruiming worden hergebruikt; er is geen nieuwe bewijsmachine,
+registratie, runtime of automatische planning toegevoegd.
+
+Dit is herkwalificatie binnen de expliciete scope, geen bewijs dat alle
+architectuurafhankelijkheden zijn opgegeven. Een andere omgeving of instrumentpin
+vraagt een nieuwe kwalificatie. Ook opnieuw groen binnen een dag bewijst geen
+verbetering over maanden. Onafhankelijke examens en langetermijnmetingen blijven
+open.
+
+De GitHub-ronde op `c042ffcff` ontdekte drie integratiebevindingen:
+
+1. `toetsenNietGemeten` was 250 bij norm 249. De vier nieuwe CURE-testbestanden
+   zijn nu daadwerkelijk via de bestaande mutatiemotor beproefd en geregistreerd
+   in MUTATIES.json. Zij detecteerden bronmutaties. De norm is niet gewijzigd.
+2. `lidfactuur.test.js` vergeleek het UTC-datumdeel van paidAt met de lokale
+   factuurdag. De fout is met RTG_KLOK=2026-12-28T23:02:00Z gereproduceerd.
+   De test hergebruikt `datumVan` en controleert expliciete verwachte dagen bij
+   winter-, zomer- en jaargrenzen. Productbetalingen en facturatie zijn ongewijzigd.
+3. `thuis-host.e2e.js` wachtte in CI tevergeefs op een boekingsrij. De ongewijzigde
+   test is lokaal met de vastgelegde Playwright-dependency en echte Chromium
+   opnieuw geslaagd, zonder skips. De oorzaak van de CI-time-out is niet bewezen;
+   dit blijft een remote kwalificatiepunt, geen gerepareerd productdefect.
+
+De bestaande integratie-PR #828 bevat CURE alleen tot `4010660db`; latere
+wijzigingen op #827 zijn niet vanzelf meegekwalificeerd. Er wordt niet automatisch
+naar die integratietak of main gemerged.

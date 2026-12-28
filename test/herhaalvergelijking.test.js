@@ -41,6 +41,7 @@ test('echte worktrees vergelijken basis en twee oplossingen zonder bronwijziging
   const r = await H.vergelijk(f);
   assert.deepEqual(r.oordeel, { stand: 'VOORSTEL', voorstel: 'k0' });
   assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS', 'een defecte basis is geen eerder bewezen verbetering');
   assert.match(r.uitvoerderHash, /^[a-f0-9]{64}$/);
   assert.equal(r.kolommen.length, 3);
   assert.ok(r.kolommen.every(k => k.stand === 'GEMETEN' && k.proces.code === 0));
@@ -63,6 +64,7 @@ for (const mode of ['crash', 'timeout', 'json', 'unknown', 'edit', 'meter']) tes
   const r = await H.vergelijk(f);
   assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.oordeel.voorstel, null);
+  assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
   assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
 });
 test('productieomgeving wordt niet doorgegeven aan de proef', async t => {
@@ -92,6 +94,7 @@ test('verlopen totaalbudget levert geen gedeeltelijke keuze op', async t => {
   f.plan.budget = { perProefMs: 10, totaalMs: 10 };
   const r = await H.vergelijk(f);
   assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
 });
 test('onbekende en ontbrekende meetwaarden worden geen nul', () => {
   const p = { garanties: ['correct'], maten: ['complexiteit'] };
@@ -129,8 +132,39 @@ test('gewijzigde vergelijkingscode kan geen voorstel afgeven', async t => {
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const naam of ['herhaalvergelijking.js', 'ci-beleidsgrens.js'])
     fs.copyFileSync(path.join(__dirname, '../scripts/lib', naam), path.join(dir, naam));
-  const f = fixture(t, [{ value: 2, size: 1, cost: 1, mode: 'control', controller: path.join(dir, 'herhaalvergelijking.js') }]);
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1, mode: 'control', controller: path.join(dir, 'herhaalvergelijking.js') }],
+    { value: 2, size: 2, cost: 2 });
   const r = await require(path.join(dir, 'herhaalvergelijking.js')).vergelijk(f);
   assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.oordeel.voorstel, null);
+  assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
 });
+
+for (const [label, candidate, expected] of [
+  ['gelijk gedrag', { value: 2, size: 2, cost: 2, note: 'later' }, 'BEHOUDEN'],
+  ['verdere vereenvoudiging', { value: 2, size: 1, cost: 1 }, 'BEHOUDEN'],
+  ['terugkerende fout', { value: 1, size: 1, cost: 1 }, 'REGRESSIE'],
+  ['hogere onderhoudslast', { value: 2, size: 1, cost: 3 }, 'REGRESSIE'],
+  ['onbekende garantie', { value: 2, size: 1, cost: 1, mode: 'unknown' }, 'ONVOLDOENDE_BEWIJS']
+]) test('herkwalificatie: ' + label, async t => {
+  const f = fixture(t, [candidate], { value: 2, size: 2, cost: 2 });
+  const r = await H.vergelijk(f);
+  assert.equal(r.behoud, expected);
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.equal(r.kolommen[0].commit, f.basis);
+  assert.equal(r.kolommen[1].commit, f.plan.kandidaten[0].commit);
+});
+
+for (const [value, mode, stand, status] of [[2, 'gewoon', 'BEHOUDEN', 0],
+  [1, 'gewoon', 'REGRESSIE', 2], [2, 'unknown', 'ONVOLDOENDE_BEWIJS', 2]]) {
+  test('CLI-herkwalificatie bewaakt exitcode bij ' + stand, t => {
+    const f = fixture(t, [{ value, size: 2, cost: 2, mode }], { value: 2, size: 2, cost: 2 });
+    const plan = path.join(f.root, '.git', 'proef.json');
+    fs.writeFileSync(plan, JSON.stringify(f.plan));
+    const r = cp.spawnSync(process.execPath, [path.join(__dirname, '../scripts/herhaalpakket.js'),
+      'vergelijk', plan, '--behoud', '--wortel=' + f.root, '--basis=' + f.basis, '--instrument=' + f.instrument],
+    { encoding: 'utf8', timeout: 20000 });
+    assert.equal(r.status, status, r.stderr);
+    assert.equal(JSON.parse(r.stdout).behoud, stand);
+  });
+}

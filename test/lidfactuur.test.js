@@ -33,6 +33,7 @@ const assert = require('node:assert/strict');
 const { startServer, stop, keurLidGoed } = require('./helper');
 const fs = require('fs'); const os = require('os'); const path = require('path');
 const historischAccount = require('./lib/historisch-account');
+const { datumVan } = require('../server/kern/tijdzone');
 
 function verseDataDir() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lidfac-'));
@@ -231,9 +232,13 @@ test('3. een betaalde boeking en een betaalde rit leveren allebei een factuur op
 /* -------------------------------------------------------------------------
    2. de twee wegen aan de balie -- en vooral: NIET twee keer
    ------------------------------------------------------------------------- */
-test('4. de balie int een onbetaalde bon op de ophaalcode: een factuur, en de betaaldatum staat erop', async () => {
+for (const [moment, dag] of [
+  ['2026-12-28T23:02:00Z', '2026-12-29'],
+  ['2026-06-30T22:30:00Z', '2026-07-01'],
+  ['2026-12-31T23:30:00Z', '2027-01-01']
+]) test('4. de balie int een onbetaalde bon op de ophaalcode: factuurdag bij ' + moment, async () => {
   const TMP = verseDataDir();
-  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_KLOK: moment } });
   try {
     const mgr = await managerVan(base, 'KIKUNOI');
     const lid = await bestaandLid(base);
@@ -258,8 +263,9 @@ test('4. de balie int een onbetaalde bon op de ophaalcode: een factuur, en de be
     const mijn = (await api(base, '/api/orders/mine', {}, lid)).body.orders;
     const bon = mijn.find(x => x.ref === ref);
     assert.ok(bon.paidAt, 'de bon draagt een betaalmoment');
-    assert.equal(String(bon.paidAt).slice(0, 10), fac[0].datum,
-      'en dat is dezelfde dag als de factuur');
+    // paidAt is een UTC-moment; de factuur volgt de Amsterdamse kalender.
+    assert.equal(datumVan(bon.paidAt), dag, 'betaalmoment op de lokale kalender');
+    assert.equal(fac[0].datum, dag, 'dezelfde lokale dag, ook bij zomer- en jaargrenzen');
   } finally {
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}

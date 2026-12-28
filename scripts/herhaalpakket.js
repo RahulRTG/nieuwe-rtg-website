@@ -136,9 +136,10 @@ function leesProefbestand(naam) {
 async function vergelijk() {
   if (!los[1]) throw new Error('vergelijk vereist een planbestand en --basis=SHA --instrument=SHA');
   const plan = leesProefbestand(los[1]);
-  const r = await require('./lib/herhaalvergelijking').vergelijk({ root: WORTEL, plan,
+  const r = await require('./lib/herhaalvergelijking').vergelijk({ root: vlag('wortel') ? path.resolve(vlag('wortel')) : WORTEL, plan,
     basis: vlag('basis'), instrument: vlag('instrument') });
   process.stdout.write(JSON.stringify(r, null, 2) + '\n');
+  if (process.argv.includes('--behoud')) return r.behoud === 'BEHOUDEN' ? 0 : 2;
   return ['VOORSTEL', 'NIET_WIJZIGEN'].includes(r.oordeel.stand) ? 0 : 2;
 }
 
@@ -152,6 +153,6 @@ async function transformatie() {
 }
 
 const opdracht = { maak, speel, matrix, vergelijk, transformatie }[los[0]];
-if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV | vergelijk PLAN --basis=SHA --instrument=SHA | transformatie RECEPT --basis=SHA --instrument=SHA'); process.exitCode = 2; }
+if (!opdracht) { console.error('Gebruik: npm run herhaalpakket -- maak | speel BESTAND | matrix BESTAND --tegen=REV,REV | vergelijk PLAN --basis=SHA --instrument=SHA [--behoud] [--wortel=PAD] | transformatie RECEPT --basis=SHA --instrument=SHA'); process.exitCode = 2; }
 else opdracht().then(c => { process.exitCode = c; })
   .catch(e => { console.error('Niet vast te stellen: ' + e.message); process.exitCode = 2; });

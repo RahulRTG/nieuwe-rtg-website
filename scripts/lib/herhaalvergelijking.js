@@ -86,6 +86,17 @@ function keuze(kolommen) {
     : { stand: 'REVIEW_NODIG', voorstel: null };
 }
 
+// Herkwalificatie tegenover een eerder goede basis; geen saldering of
+// goedkeuring. Een nog defecte basis bewijst geen behouden verbetering.
+function behoud(kolommen) {
+  if (!kolommen.every(k => k.stand === 'GEMETEN' &&
+      !Object.values(k.uitslag.garanties).includes('UNKNOWN')) ||
+      Object.values(kolommen[0].uitslag.garanties).some(v => v !== 'PASS')) return 'ONVOLDOENDE_BEWIJS';
+  return kolommen.slice(1).every(k => Object.values(k.uitslag.garanties).every(v => v === 'PASS') &&
+    Object.keys(k.uitslag.maten).every(m => k.uitslag.maten[m] <= kolommen[0].uitslag.maten[m]))
+    ? 'BEHOUDEN' : 'REGRESSIE';
+}
+
 function proef(script, worktree, tijdelijk, timeout) {
   return new Promise(resolve => {
     const start = Date.now();
@@ -148,11 +159,12 @@ async function vergelijk({ root, plan, basis, instrument }) {
       // Een gewijzigd instrument mag nooit bij de volgende proef worden gebruikt.
       if (hash(fs.readFileSync(script)) !== meter.hash) break;
     }
-    const oordeel = hash(fs.readFileSync(__filename)) === uitvoerderHash &&
-      kolommen.length === plan.kandidaten.length + 1 ? keuze(kolommen)
+    const geldig = hash(fs.readFileSync(__filename)) === uitvoerderHash && kolommen.length === plan.kandidaten.length + 1;
+    const oordeel = geldig ? keuze(kolommen)
       : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
     return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
-      omgeving: plan.omgeving, node: process.version, duurMs: Date.now() - start, kolommen, oordeel, onafhankelijkeGoedkeuring: false };
+      omgeving: plan.omgeving, node: process.version, duurMs: Date.now() - start, kolommen, oordeel,
+      behoud: geldig ? behoud(kolommen) : 'ONVOLDOENDE_BEWIJS', onafhankelijkeGoedkeuring: false };
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
 }
 

@@ -89,7 +89,8 @@ const TOETSEN = Object.freeze([
   'test/rtmail-concept.pg.test.js',
   'test/verse-database.pg.test.js',
   'test/weigering-blijft.pg.test.js',
-  'test/demo-naar-productie.pg.test.js'
+  'test/demo-naar-productie.pg.test.js',
+  'test/servertoetsen-op-postgres.pg.test.js'
 ]);
 
 const toetslijstSha256 = crypto.createHash('sha256').update(TOETSEN.join('\n') + '\n').digest('hex');

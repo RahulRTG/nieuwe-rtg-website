@@ -1279,3 +1279,42 @@ vervangen geen onafhankelijke productiebeoordeling of uitrolbesluit.
 Build en de volledige repositorycontrole zijn geslaagd, inclusief het bijgewerkte
 bundelregister. De 912 verlopen APPWERKT-bewijzen blijven zichtbaar; deze reeks
 is geen algemene releasekwalificatie.
+
+## App-Bibliotheek, Geloof & Wijsheid en Magazine — 28 december 2026
+
+Drie volgende schermen gebruiken uitsluitend de centrale DS-root. De component
+`foundation-lezen` verzorgt catalogi, tekstvensters en redactionele inhoud met
+subtiele kleuraccenten, dunne lijnen en rustige bediening. Edge focust zoeken,
+opent de eigen verzameling of brengt de lezer naar een onderdeel van Magazine.
+Leeftijdsselectie, catalogi en opslag blijven bij de bestaande domeinroutes.
+
+De bibliotheken negeren late antwoorden van een eerdere zoekvraag. Een
+mislukte leesactie toont een fout in plaats van een lege verzameling; fouten bij
+bewaren of verwijderen blijven zichtbaar zonder succes te suggereren. De
+bibliothecaris benoemt de modelvrije catalogusselectie als zodanig. Geloof &
+Wijsheid opent teksten in een native modaal venster met een naam, begrensde
+Tab-bediening, Escape en focusherstel naar de leesknop.
+
+Magazine heeft werkende inhoudsankers. Het vaste financiële rekenvoorbeeld is
+vervangen door een toelichting dat het artikel geen financieel verslag is.
+Absolute uitspraken over privacy, modelbegeleiding en gerealiseerde projecten
+zijn begrensd. De bestaande verdelingsopzet is niet als betaal- of
+bestedingsbewijs gepresenteerd; er zijn geen betaalregels aangepast.
+
+De browserproeven gebruiken echte lokale servers en opslag. Bewaren,
+heropenen, verwijderen, modelvrije selectie, leesvenster, Edge-ingangen en
+uitval zijn gecontroleerd. Een vertraagd ouder zoekantwoord mag de nieuwere
+lege zoekuitkomst niet vervangen. De bestaande domeinproeven bewaken onder
+meer leeftijdsgrenzen en geweigerde toegang. De gecombineerde reeks slaagt
+met 19 tests, zonder skips. Schermen zijn gecontroleerd op 390, 820 en 1440
+pixels, in drie modi, RTL en met 200% tekstgrootte. Representatieve mobiele
+beelden en het leesvenster zijn visueel bekeken.
+
+Bewijs: `.review/foundation-lezen-*`. De huidige broninventaris telt 332 HTML-
+bronnen, waarvan 162 gemigreerd en 170 resterend. De eerder genoemde noemer
+330 was onvolledig; deze telling volgt nu rechtstreeks de inventaris van het
+ontwerpsysteem. Drie schermen zijn aangescherpt in de ontwerpratel. Dit is
+lokale validatie, geen onafhankelijke productiebeoordeling of uitrol.
+
+Build en de volledige repositorycontrole zijn geslaagd. De 912 verlopen
+APPWERKT-bewijzen blijven als open releasevoorwaarde zichtbaar.

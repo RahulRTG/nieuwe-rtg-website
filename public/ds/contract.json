@@ -157,7 +157,8 @@
     "foundation-route",
     "foundation-loopbaan",
     "foundation-wensen",
-    "foundation-contacten"
+    "foundation-contacten",
+    "foundation-lezen"
   ],
   "themabaar": [
     "--ds-grond",
@@ -412,6 +413,9 @@
     "public/apps/foundation/zakgeld.html": "test/foundation-wensen-ds.e2e.js",
     "public/apps/foundation/club.html": "test/foundation-contacten-ds.e2e.js",
     "public/apps/foundation/clubswerk.html": "test/foundation-contacten-ds.e2e.js",
-    "public/apps/foundation/contact.html": "test/foundation-contacten-ds.e2e.js"
+    "public/apps/foundation/contact.html": "test/foundation-contacten-ds.e2e.js",
+    "public/apps/foundation/bieb.html": "test/foundation-lezen-ds.e2e.js",
+    "public/apps/foundation/geloofbieb.html": "test/foundation-lezen-ds.e2e.js",
+    "public/apps/foundation/magazine.html": "test/foundation-lezen-ds.e2e.js"
   }
 }

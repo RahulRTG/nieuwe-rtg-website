@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T17:53:56.627Z",
-  "commit": "f60ed9bd",
+  "op": "2026-12-28T17:57:36.968Z",
+  "commit": "c565d208",
   "boomVuil": false,
-  "boomAnders": 1,
+  "boomAnders": 2,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
@@ -29662,7 +29662,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": null,
     "uitHandler": null,
@@ -29681,7 +29681,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "OBJECT_SCOPED",
     "uitHandler": "object: klasCode",
@@ -29700,7 +29700,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": null,
     "uitHandler": null,
@@ -29719,7 +29719,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": null,
     "uitHandler": null,
@@ -29738,7 +29738,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "nietIdempotent",
    "toegang": {
     "waargenomen": "OBJECT_SCOPED",
     "uitHandler": "object: klasCode",

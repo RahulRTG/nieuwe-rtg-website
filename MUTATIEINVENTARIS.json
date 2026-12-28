@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-28T17:54:05.330Z",
-  "commit": "f60ed9bd",
+  "op": "2026-12-28T17:57:46.539Z",
+  "commit": "c565d208",
   "boomVuil": false,
-  "boomAnders": 3,
+  "boomAnders": 4,
   "instrument": "scripts/mutatieinventaris.js",
   "node": "v22.24.0"
  },
@@ -17,7 +17,7 @@
   "werkelijkAangeroepen": 5587,
   "bewijsMetSleutel": 1840,
   "bewijsZonderSleutel": 288,
-  "verklaard": 978
+  "verklaard": 983
  },
  "autorisatie": {
   "rol": 4346,

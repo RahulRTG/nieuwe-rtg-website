@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,50 +9,53 @@
 <title>Privé · RTG Social</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/social-suite.css" rel="stylesheet">
-<link href="/shared/social-intelligence.css" rel="stylesheet">
-<script src="/shared/social-suite.js" defer></script>
-<script src="/shared/adaptief.js" defer></script>
-<script src="/shared/adaptief/grammatica.js" defer></script>
-<script src="/shared/objectverwijzing.js" defer></script>
-<script src="/shared/adaptief/vorm.js" defer></script>
-<script src="/shared/adaptief/register.js" defer></script>
-<script src="/shared/social-intelligence.js" defer></script>
-<script src="/shared/social-intelligence-deck.js" defer></script>
-<script src="/shared/social-intelligence-runtime.js" defer></script>
-<script src="/shared/social-intelligence-data.js" defer></script>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl rtg-suite-page rtg-social-private rtg-social-private-hub" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
-<a class="skip" href="#privateRooms">Naar de besloten ruimtes</a>
+<body class="ds-scherm ds-gezelschap" data-ds-schermtype="collectie" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#privateRooms">Naar de besloten ruimtes</a>
 <main class="private-world">
   <section class="private-hero" aria-labelledby="privateTitle">
     <div class="private-hero-copy">
-      <span class="private-kicker">The private side of Social</span>
-      <h1 id="privateTitle">Ruimte voor wat niet openbaar hoeft.</h1>
+      <span class="private-kicker">Privé binnen Social</span>
+      <h1 class="ds-titel ds-titel--scherm" id="privateTitle">Ruimte voor wat niet openbaar hoeft.</h1>
       <p>Persoonlijke ontmoetingen, kringen en attenties in één besloten wereld. Uw identiteit blijft bewaakt, de kring blijft van u en een handeling naar iemand anders vertrekt pas na uw bevestiging.</p>
     </div>
     <aside class="private-hero-register" aria-label="Toegangsstatus">
       <span>Toegang</span>
-      <b>Lifestyle Pass<br>of persoonlijke uitnodiging</b>
+      <b>Afhankelijk van de ruimte</b><p>De voorwaarden staan bij iedere ruimte. Openen verleent geen toegang.</p>
     </aside>
   </section>
 
+  <a class="ds-gezelschap-actie" href="#privateRooms" data-ds-actie="Besloten ruimtes bekijken">Besloten ruimtes bekijken</a>
   <section class="private-directory" aria-labelledby="privateRoomsTitle">
     <div class="private-directory-intro">
-      <span class="private-kicker">Private directory</span>
-      <h2 id="privateRoomsTitle">Uw besloten ruimtes</h2>
+      <span class="private-kicker">Besloten ruimtes</span>
+      <h2 tabindex="-1" id="privateRoomsTitle">Uw besloten ruimtes</h2>
       <p>Geen eindeloze stroom en geen publieke score. Iedere ruimte heeft één duidelijke menselijke bedoeling.</p>
       <a href="/apps/sociaal.html">← Terug naar Vandaag</a>
     </div>
-    <div class="private-rooms" id="privateRooms">
+    <div class="private-rooms" id="privateRooms" tabindex="-1">
       <a class="private-room" href="/apps/meet.html">
         <span class="private-room-number">01 · LIVE</span>
         <h3>Meet</h3>
@@ -101,18 +104,9 @@
     <a href="/apps/sportclub.html">Sportclub</a>
   </nav>
 </main>
-<script>
-/* WAAR JE BENT, gezegd door dit scherm zelf (EDGE.md, ronde 2). De sociale
-   runtime declareert de handeling; welke handelingen hier spelen, zegt het
-   scherm. Na DOMContentLoaded, want het register laadt met defer.
-   Een eigen hoofdactie heeft dit scherm niet: het publiceert als voertuig
-   voor de declaratie, en telt niet als bewijs dat een scherm met een
-   hoofdactie zijn context zelf zegt. */
-document.addEventListener('DOMContentLoaded', function () {
-  if (window.RTGAdaptief) RTGAdaptief.context({ bron: 'sociaal.sociaal-prive', titel: 'Privé', acties: ['sociaal.context'] });
-}, { once: true });
-</script>
+
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
+<script src="/apps/gezelschap-scherm.js" defer></script>
 </body>
 </html>

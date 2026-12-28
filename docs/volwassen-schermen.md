@@ -1889,3 +1889,31 @@ de volledige identiteitsketen, alle delegatievarianten of productievoorzieningen
 De bestaande EAP- en Trust Anchor-beperkingen blijven open. Geen productiepublicatie.
 
 Build en volledige repositorycontrole (78 regels) geslaagd. De DS-ratel is aangescherpt naar 193 schermen. De 912 verlopen APPWERKT-bewijzen blijven open. Logs: `.review/vertrouwen-build.log` en `.review/vertrouwen-check.log`.
+
+### Privé binnen Social en de festivalgast — gezelschap
+
+`/apps/sociaal-prive.html` en `/apps/festival-gast.html` gebruiken één DS-root
+en de centrale component `gezelschap.css`. De privéhub houdt de zes bestaande
+ingangen; de aparte suitebalk en het Reality-commandodeck zijn vervangen door
+de gedeelde Edge. Toegang wordt niet algemeen als Lifestyle-recht voorgesteld:
+de bestemming blijft eigenaar van voorwaarden en gegevens.
+
+Edge opent besloten ruimtes, festivalpas, programma of groepscode. Verborgen
+festivalonderdelen leveren geen acties. Aanmaken, deelnemen, code vernieuwen
+en pascode tonen blijven expliciete bronhandelingen. Een verbindingsfout is
+geen leeg festivaloverzicht of bevestigde mutatie. Na de eerste deelname komt
+ook de editie-selector weer terug. Eenmalige codes blijven na herladen verborgen.
+
+44 gerichte controles, waaronder één echte browserketen voor beide schermen,
+festivalgast- en groepsregels en Social-regressies. De browser beproeft deelname,
+groepsaanmaak, een onderbroken aanvraag, teruglezing, één Edge zonder mutaties,
+390/820/1440 px, drie thema's, RTL en 200% tekst. De mobiele schermbeelden zijn
+visueel bekeken. De Social-bronproef herkent nu gemigreerde DS-roots in plaats
+van ook daar de oude Intelligence-stijllaag te eisen.
+
+Deze batch bewijst niet de volledige ticketverkoop, alle pascodes of alle
+Social-bestemmingen. Stand: **195/332 HTML-schermen**, 137 resterend. De bestaande
+EAP-, Trust Anchor- en productiebeperkingen blijven open. Logs:
+`.review/gezelschap-eindproef.log`; beelden: `.review/gezelschap-beelden/`.
+
+Build en volledige repositorycontrole (78 regels) geslaagd. DS-ratel aangescherpt naar 195 schermen. De 912 verlopen APPWERKT-bewijzen blijven open. Logs: `.review/gezelschap-build.log` en `.review/gezelschap-check.log`. Geen productiepublicatie.

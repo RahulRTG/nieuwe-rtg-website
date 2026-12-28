@@ -172,7 +172,8 @@
     "foundation-registreren",
     "foundation-publiek",
     "school",
-    "vertrouwen"
+    "vertrouwen",
+    "gezelschap"
   ],
   "themabaar": [
     "--ds-grond",
@@ -461,6 +462,8 @@
     "public/apps/rtgschool.html": "test/school-ds.e2e.js",
     "public/apps/lesmaker.html": "test/school-ds.e2e.js",
     "public/apps/verificatie.html": "test/verificatie.e2e.js",
-    "public/apps/vertegenwoordiging.html": "test/vertegenwoordiging.e2e.js"
+    "public/apps/vertegenwoordiging.html": "test/vertegenwoordiging.e2e.js",
+    "public/apps/festival-gast.html": "test/gezelschap-ds.e2e.js",
+    "public/apps/sociaal-prive.html": "test/gezelschap-ds.e2e.js"
   }
 }

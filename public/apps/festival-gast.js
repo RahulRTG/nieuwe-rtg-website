@@ -28,7 +28,7 @@
     }).then(function (r) {
       return r.json().catch(function () { return {}; })
         .then(function (b) { return { status: r.status, body: b }; });
-    });
+    }).catch(function () { return { status: 0, body: { ok: false, error: 'Geen verbinding. De uitkomst is niet bevestigd. Controleer uw gegevens voordat u opnieuw probeert.' } }; });
   }
 
   function regel(lijst, kop, rechts) {
@@ -97,7 +97,6 @@
           code.type = 'button';
           code.className = 'fg-code';
           code.textContent = 'Toon pascode';
-          code.style.fontSize = '1.1rem'; code.style.wordBreak = 'break-all';
           code.addEventListener('click', function () {
             api('/api/festival/gast/pas/toon', { festival: staat.fid, editie: staat.eid, id: pas.id })
               .then(function (r) { code.textContent = (r.body && r.body.code) || (r.body && r.body.error) || 'Dat lukte niet.'; });
@@ -170,6 +169,7 @@
     }
     api('/api/festival/gast/edities', {}).then(function (res) {
       var b = res.body || {};
+      if (!b.ok) { $('fgIntro').textContent = b.error || 'Uw festivalgegevens konden niet worden gelezen.'; return; }
       staat.alle = b.edities || [];
       if (!staat.alle.length) {
         /* NIETS HEBBEN IS EEN GELDIGE TOESTAND, en er hoort dan precies EEN
@@ -188,6 +188,7 @@
         $('fgMaakVak').hidden = true;
         return;
       }
+      $('fgEditie').hidden = false;
       $('fgVol').hidden = false;
       $('fgMaakVak').hidden = false;
       keuze($('fgEditie'), staat.alle.map(function (x) {

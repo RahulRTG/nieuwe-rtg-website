@@ -32,7 +32,8 @@
     lijst.textContent = '';
     return api('/api/festival/groep/mijn', { festival: staat.fid, editie: staat.eid })
       .then(function (res) {
-        var groepen = ((res.body || {}).groepen) || [];
+        if (!res.body.ok) { $('fgGroepStil').textContent = res.body.error || 'Uw groepen konden niet worden gelezen.'; return; }
+        var groepen = res.body.groepen || [];
         if (!groepen.length) { regel(lijst, 'U zit nog in geen enkele groep.', ''); return; }
         return Promise.all(groepen.map(function (g) {
           return api('/api/festival/groep/stand', { festival: staat.fid, editie: staat.eid, id: g.id })
@@ -68,7 +69,7 @@
               weg.textContent = 'Uit de groep';
               weg.addEventListener('click', function () {
                 api('/api/festival/groep/weg', { festival: staat.fid, editie: staat.eid, id: g.id })
-                  .then(tekenGroepen);
+                  .then(function(r){ if (!r.body.ok) { $('fgGroepStil').textContent = r.body.error || 'De uitkomst is niet bevestigd.'; return; } return tekenGroepen(); });
               });
               d.appendChild(vernieuw);
               d.appendChild(weg);

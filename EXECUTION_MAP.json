@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-28T21:28:36.065Z",
-   "commit": "95636369f",
+   "op": "2026-12-28T21:57:48.929Z",
+   "commit": "0c5f37563",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3692,6 +3692,7 @@
      "server/kern/vracht-toegang.js",
      "server/kern/vracht-toegang/legacy.js",
      "server/kern/vracht.js",
+     "server/kern/vragenbank.js",
      "server/kern/vrijgave/antwoord.js",
      "server/kern/vrijgave/autorisatie.js",
      "server/kern/vrijgave/baseline.js",
@@ -5360,6 +5361,10 @@
      "server/school/veiligheid.js",
      "server/school/verbonden.js",
      "server/school/verlof.js",
+     "server/school/vraag-boom.js",
+     "server/school/vraag-lezer.js",
+     "server/school/vraag-qti.js",
+     "server/school/vragenbank.js",
      "server/school/waarneming.js",
      "server/school/webhook.js",
      "server/school/zorg.js",
@@ -6804,7 +6809,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "9fa4611acc07a917",
+  "ROUTEBRON.json": "97c049e13df014ca",
   "IDEMPROEF.json": "f84a423a0404a045",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -6886,10 +6891,10 @@
   }
  },
  "telling": {
-  "capabilities": 5631,
+  "capabilities": 5635,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 32,
+  "zonderHerhaalproef": 36,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -22560,7 +22565,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets-leerling.js",
-    "regel": 65,
+    "regel": 67,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22586,7 +22591,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 105,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22599,7 +22604,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toetskeuring.js",
-    "regel": 30,
+    "regel": 32,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22612,7 +22617,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 59,
+    "regel": 73,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -22625,7 +22630,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 34,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22638,7 +22643,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 83,
+    "regel": 97,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22651,7 +22656,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 93,
+    "regel": 111,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22664,7 +22669,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets.js",
-    "regel": 74,
+    "regel": 88,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22677,7 +22682,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toetskeuring.js",
-    "regel": 55,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22690,7 +22695,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets-leerling.js",
-    "regel": 40,
+    "regel": 37,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22703,7 +22708,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/toets-leerling.js",
-    "regel": 23,
+    "regel": 20,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -22826,6 +22831,58 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 9 schakel(s) nooit gemeten (ACL, INPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE, ROLLBACK, PRIVACY)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/vraag/bewaar",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/vragenbank.js",
+    "regel": 74,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/vraag/lees",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/vragenbank.js",
+    "regel": 57,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/vraag/lijst",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/vragenbank.js",
+    "regel": 101,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/vraag/weg",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/vragenbank.js",
+    "regel": 108,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {

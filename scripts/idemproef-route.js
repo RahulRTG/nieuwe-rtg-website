@@ -762,7 +762,8 @@ function wachtOpSchoneBoom() {
       console.log('    ' + sleutel + '\n      met sleutel : ' + rij.idempotentie + '  (' + (rij.reden || '') + ')' +
         '\n      zonder      : ' + (z.stand || '-') + '  (' + (z.reden || '') + ')' +
         '\n      opslag      : ' + JSON.stringify(rij.opslag || {}) +
-        (z.effect ? '\n      effect      : ' + JSON.stringify(z.effect) : ''));
+        (z.effect ? '\n      effect      : ' + JSON.stringify(z.effect) : '') +
+        (rij.voorziening && rij.voorziening.reden ? '\n      voorziening : ' + rij.voorziening.reden : ''));
     }
     await klaar();
     return;

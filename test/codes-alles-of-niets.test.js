@@ -122,6 +122,12 @@ const PLEKKEN = {
   'een cadeaukaart met dezelfde herhaalsleutel': { begin: { giftcards: [] }, maak: CODES['de cadeaukaart'].maak,
     neem: m => m.uitgeef({ supplierCode: 'ZAAK', supplierName: 'De Zaak', bedrag: 25, kocht: 'Kobalt', customerKey: 'lid:1', issuer: 'rtg.lid', idem: 'zelfde-koop-1234' }),
     goed: r => !!r.code, stand: b => b('giftcards').length },
+  'een horecabon met dezelfde herhaalsleutel': { begin: { horecaBonnen: {} }, maak: stap => require('../server/kern/horeca/bon')({ db, bewerkCollectie: stap, crypto }),
+    neem: m => m.maak({ zaak: 'ZAAK', soort: 'cadeaubon', centen: 5000, door: 'kassa', idem: 'zelfde-bon-1234' }),
+    goed: r => !!r.code, stand: b => Object.keys(b('horecaBonnen')).length },
+  'dezelfde nieuwe polsband aan twee kassa\'s': { begin: { horecaBonnen: {} }, maak: stap => require('../server/kern/horeca/bon')({ db, bewerkCollectie: stap, crypto }),
+    neem: (m, n) => m.band({ zaak: 'ZAAK', nummer: '17', centen: 1000, door: 'kassa ' + n, idem: 'tik-' + n }),
+    goed: r => r.ok === true, elk: true, stand: b => Object.keys(b('horecaBonnen')).length, saldo: b => Object.values(b('horecaBonnen'))[0].saldo, som: 2000 },
   'de aanvraag van een Arrival Pass': { maak: CODES['de Arrival Pass'].maak, neem: CODES['de Arrival Pass'].geef,
     goed: r => !!r.nieuw, stand: b => Object.keys(b('arrivalToegang')).length },
   'een open uitnodiging voor dezelfde medewerker': { begin: { kantoorUitnodigingen: [] }, maak: CODES['de uitnodiging voor het kantoor'].maak,
@@ -158,4 +164,6 @@ for (const [naam, p] of Object.entries(PLEKKEN)) for (const kans of [true, false
     assert.equal(p.stand(w.bewaard), 1, JSON.stringify(uit));
     // twee uitnodigingen na elkaar mogen: de tweede vervangt de eerste. De andere geven er een.
     if (kans || !p.elk) assert.equal(uit.filter(r => p.goed(r.body)).length, p.elk ? 2 : 1, JSON.stringify(uit));
+    // wie na de botsing opnieuw begon, deed zijn eigen werk er nog bij: beide opwaarderingen staan op de ene band
+    if (kans && p.som) assert.equal(p.saldo(w.bewaard), p.som, JSON.stringify(uit));
   });

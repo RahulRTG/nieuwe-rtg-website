@@ -44,7 +44,11 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
   /* DE BON EN DE REKENING ZIJN EEN HANDELING. De afboeking gaat mee in de vastlegging van het verzoek (db/metverzoek.js):
      gaat de betaling niet door, dan is er ook niets van de bon af. De omzetting van oude bonnen legt wel zelf vast: daar
      hoort de nieuwe bon er te staan voordat de oude code verdwijnt. */
-  const transactie = werk => opKaart(werk, { metVerzoek: true });
+  /* EEN NIEUWE BON ZET ZELF NIEMAND IN DE WEG. Twee verzoeken die tegelijk dezelfde opdracht (`maak_idem`) of dezelfde
+     levende polsband neerzetten, zagen elkaars rij niet en maakten er twee. De plek zegt welke bon het is: wie als tweede
+     vastlegt, begint opnieuw en vindt de eerste. */
+  const plek = b => (b && b.band && !(b.toegang && b.toegang.ingetrokken_at) ? b.zaak + '|band|' + b.band : b && b.maak_idem) || null;
+  const transactie = werk => opKaart(werk, { metVerzoek: { plek } });
   const kijk = () => { const k = db.data[COL]; return k && typeof k === 'object' && !Array.isArray(k) ? Object.values(k) : []; };
 
   /* Constant-time: elke rij, ook na een treffer; een treffer bij een ANDERE

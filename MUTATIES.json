@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T20:09:03.768Z",
-    "commit": "ed635311",
+    "op": "2026-12-29T21:46:11.112Z",
+    "commit": "e0425b32",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v22.24.0"
   },
@@ -2211,6 +2211,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 8,
       "scherp": "gezakt"
+    },
+    "bankingos-bestand.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bankingos/bankbestand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "bankingos-http.test.js": {
       "soort": "server",
@@ -6867,6 +6875,14 @@
       "gezakt": 1,
       "scherp": "overleefd"
     },
+    "eigen-instelling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/config/eigen-instelling.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "eigen-website.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -10093,6 +10109,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "hoofdboek.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/hoofdboek.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "hoofdzekering-weerbaar.test.js": {
       "soort": "puur",

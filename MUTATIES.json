@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:41:03.948Z",
-    "commit": "68a5fc68",
+    "op": "2026-12-29T19:41:05.552Z",
+    "commit": "764d4269",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -19523,6 +19523,14 @@
       "module": "server/kern/fluister/acties.js",
       "operator": "===->!==#0",
       "gezakt": 2,
+      "geprobeerd": 3
+    },
+    "rahul-brengen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/rahul-tab/brengen.js",
+      "operator": "route-doel-weg#0",
+      "gezakt": 1,
       "geprobeerd": 3
     },
     "rahul-capability-manifest.test.js": {

@@ -15,15 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4035 |
 | losse beweringen (`test(...)`) | 27829 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3673 |
-| **overleefd**: geen mutatie kreeg hem rood | 1 (waarvan 1 met minder dan 8 pogingen) |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3674 |
+| **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 229 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
 | niets van beide | 127 |
-
-Van die overlevers kregen er **1** minder dan 8 mutaties aangeboden. Dat is geen
-uitspraak over de toets maar over de motor: zijn module draagt bijna geen construct dat
-een operator kan omzetten. Ze staan er apart omdat ze anders als zwakke toets meelezen.
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3875,7 +3871,7 @@ toets omvalt.
 | `public-website-edge.e2e.js` | 2 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `public-world-identity.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `rahul-brengen.e2e.js` | 1 | gezakt op `liegpoort /api/` | RAHUL BRENGT EEN LID NAAR DE ACTIE, in een echte browser: vanaf een ander scherm, met alleen een zin, tot de focus op de juiste knop staat. Er gaat onderweg geen schrijfopdracht weg. |
-| `rahul-een-ingang.e2e.js` | 2 | overleefd | EEN RAHUL, OOK IN CAMERA, GEMEENTE, MALL, MUZIEK, OVERHEID EN UITGAAN (EDGE.md par. 16.5). |
+| `rahul-een-ingang.e2e.js` | 2 | gezakt op `voorwaarde-omkeren#0` | EEN RAHUL, OOK IN CAMERA, GEMEENTE, MALL, MUZIEK, OVERHEID EN UITGAAN (EDGE.md par. 16.5). |
 | `rahul-escape.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `rahul-header-ds.e2e.js` | 1 | gezakt op `liegpoort /api/` | Een DS-Edge draagt de bestaande Rahul-owner, zonder een tweede kopknop. Vier echte renders; de negatieve toestanden toetsen de presentatiegrens. |
 | `rahul-mond.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

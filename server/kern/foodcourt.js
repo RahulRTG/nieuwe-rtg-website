@@ -24,6 +24,7 @@ const DINER = ['18:30', '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '2
    van de server -- twee verschillende klokken in dezelfde functie, wat rond
    middernacht een tijdslot van gisteren of morgen opleverde. De zone komt uit
    kern/tijdzone.js, dezelfde die de vakwerk-agenda en de Mall gebruiken. */
+const { aanbodVoorLid } = require('./ledenvoordeel');
 const { nuBijZaak } = require('./tijdzone');
 const etenCapaciteit = require('./eten/capaciteit');
 const tafelCapaciteit = require('./reservering/capaciteit');
@@ -85,7 +86,7 @@ function maakFoodcourt({ db, save, crypto }) {
       rating: rs && rs.aantal ? { score: Math.round((rs.som / rs.aantal) * 10) / 10, aantal: rs.aantal } : null,
       menuAantal: menu.length,
       categorieen: [...new Set(menu.map(m => m && m.cat).filter(Boolean))].slice(0, 12),
-      vanafCenten: minimumMenuPrijs(menu),
+      vanafCenten: minimumMenuPrijs(aanbodVoorLid(s, menu)),
       bezorgen: zones.length > 0,
       bezorgOpen: zones.length > 0 && bezorg.open !== false && etenCap.open,
       bezorgMinuten: (minimum('minuten') || 0) + etenCap.extraMinuten || null,

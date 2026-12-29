@@ -17,14 +17,13 @@ module.exports = (ctx) => {
         const dgTekst = functies.DOELGROEPEN.map(d => d.id + ' = ' + d.naam).join(', ');
         const genreTekst = genresLijst().map(g => g.id).join(', ');
         const prompt = require('../../../kern/rahul').RAHUL_LEAD + 'de assistent van de RTG Boardroom (de schakelkast van het platform). De eigenaar kan functies ' +
-          'globaal, per doelgroep of per genre zaken aan- of uitzetten, en bepaalt de geldkant (pasprijzen, ledenvoordeel, partnervergoeding).\n' +
+          'globaal, per doelgroep of per genre zaken aan- of uitzetten, en bepaalt de geldkant (pasprijzen, partnervergoeding). Ledenvoordeel kiest elke zaak zelf; stel daar nooit iets voor.\n' +
           'Doelgroepen: ' + dgTekst + '.\nGenres zaken: ' + genreTekst + '.\nBeschikbare functies:\n' + catTekst +
           '\n\nVraag of instructie: "' + vraag + '"\n\nAntwoord kort in het Nederlands (max 4 zinnen). Vraagt de instructie om een ' +
           'wijziging, geef daarna EEN codeblok met een lijst wijzigingen in deze vormen:\n```json\n{"voorstel":[' +
           '{"id":"<functie-id>","doelgroep":"<doelgroep-id of null>","aan":true},' +
           '{"id":"<functie-id>","genre":"<genre-id>","aan":false},' +
           '{"soort":"pasprijs","pas":"rtg|lifestyle","euro":65},' +
-          '{"soort":"korting","genre":"<genre-id>","pct":10},' +
           '{"soort":"commissie","genre":"<genre-id>","pct":8}]}\n```\n' +
           'Gebruik uitsluitend bestaande id\'s; laat doelgroep leeg (null) voor een globale wijziging. De gratis app blijft altijd ' +
           'gratis en de Business Pass is prijs op maat: stel daar nooit een prijs voor voor. Geen codeblok als er niets te wijzigen valt.';

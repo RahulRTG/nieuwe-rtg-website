@@ -78,9 +78,9 @@ module.exports = (ctx) => {
        en het gerapporteerde bedrag negeerde ze allebei -- dus de rekening klopte
        niet met zichzelf.
 
-       De zaak ontvangt WEL het volle subtotaal: dat is de belofte, en het
-       verschil legt RTG bij (kern/commercie/subsidie.js). Beide bedragen staan
-       er nu apart, want ze zijn allebei waar en ze zijn niet hetzelfde. */
+       De zaak ontvangt het volle subtotaal: haar eigen ledenvoordeel zit al in de
+       bonprijs (../ledenvoordeel.js). `voordeel` is alleen nog gevuld bij het
+       herstel van een betaling van voor 29 december 2026; toen legde RTG bij. */
     const lidBetaalt = Math.round((subtotaal - korting - voordeel + fooi) * 100) / 100;
     return { ok: true, bijgeladen: geld.bijgeladen || 0, facturen, factuurOpen: !!openFactuur,
       ...(openFactuur ? { waarschuwing: openFactuur.waarschuwing } : {}), rekening: { supplierName: s.name, aantal: bonnen.length, subtotaal, fooi,

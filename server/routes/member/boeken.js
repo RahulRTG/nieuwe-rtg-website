@@ -7,6 +7,7 @@
    een kaart met saldo bij een zaak is geen boeking en geen bestelling -- en
    sinds hij ECHT betaald wordt (met een pay-boeking en een herhaalgrendel) is
    het ook geen paar regels meer. Gemount vanuit routes/member.js. */
+const voordeel = require('../../kern/ledenvoordeel');
 module.exports = (kern) => {
   const { app, auth, db, crypto, findSupplier, schoon, leeftijdVan, geborenVan, optieAan, zorgMee, betaalBoekingVoor, notifySupplier, sseToSupplier, sseToOffice, PERSONAS, publicSupplier, salonZichtbaar, plaatsOrderVoor, betaalOrderVoor, rekeningVoor, betaalRekeningVoor, gegevensStop, ledenInhoudVan } = kern;
   const { boekingenVanKlant, ordersVanKlant, txLedgerActief, txLedgerVanKlant, txLedgerTel } = kern.transactiesLid;
@@ -38,12 +39,13 @@ module.exports = (kern) => {
     const vooraf = optieAan(s, 'betaalVooraf') || !(lftB >= 18);
     const d = schoon(req.body.date, 10), u = schoon(req.body.time, 5);
     const wanneer = /^\d{4}-\d{2}-\d{2}$/.test(d) ? d + (/^\d{2}:\d{2}$/.test(u) ? ' ' + u : '') : null;
+    const prijs = voordeel.prijsVoorLid(s, dienst.price);
     const boeking = {
       ref: 'RTG-B-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
       supplierCode: s.code, supplierName: s.name,
       customerTier: req.session.tier, customerKey: req.session.key, customerCodename: codename,
       service: { id: dienst.id, name: dienst.name, soort: dienst.soort || 'dienst', duurMin: dienst.duurMin || null },
-      price: dienst.price,
+      price: prijs, ...voordeel.merk(s, dienst.price, prijs),
       wanneer, note: schoon(req.body.note, 140),
       betaalMoment: vooraf ? 'vooraf' : 'achteraf',
       status: vooraf ? 'wacht-op-betaling' : 'aangevraagd',
@@ -59,7 +61,7 @@ module.exports = (kern) => {
     // Tel alleen een door de boekingeigenaar aanvaarde aanvraag.
     campagnes.campagneTel(s.code, req.body.campagne, 'boeking');
     if (!vooraf) {
-      notifySupplier(s.code, { icon: 'agenda', title: 'Nieuwe boeking (betaling achteraf)', body: codename + ': ' + dienst.name + (wanneer ? ' · ' + wanneer : '') + ' · € ' + dienst.price });
+      notifySupplier(s.code, { icon: 'agenda', title: 'Nieuwe boeking (betaling achteraf)', body: codename + ': ' + dienst.name + (wanneer ? ' · ' + wanneer : '') + ' · € ' + prijs });
       sseToSupplier(s.code, 'sync', { scope: 'orders' });
       sseToOffice('sync', { scope: 'orders' });
     }

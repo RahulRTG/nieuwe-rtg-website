@@ -13,6 +13,7 @@
    GEEN plek in de Mall: ze stonden wel in de leveranciersgids maar wezen naar
    /apps/app.html, dus een privejet en een scooterverhuur waren zichtbaar en
    tegelijk doodlopend. */
+const { aanbodVoorLid } = require('../ledenvoordeel');
 const VERVOER_PAGINA = {
   taxi: '/apps/ov.html', jet: '/apps/hangar.html', helikopter: '/apps/hangar.html',
   charter: '/apps/hangar.html', verhuur: '/apps/mall.html', tweewielers: '/apps/mall.html'
@@ -27,7 +28,7 @@ module.exports = (ctx, hulp) => {
     return zichtbareZaken()
       .filter(s => (db.capsVan(s) || []).includes('menu') && (s.menu || []).length)
       .map(s => {
-        const prijzen = (s.menu || []).map(m => getal(m.price)).filter(Boolean);
+        const prijzen = aanbodVoorLid(s, s.menu || []).map(m => getal(m.price)).filter(Boolean);
         return aanbod({
           id: 'eten:' + s.code, bron: 'foodcourt', type: 'eten',
           titel: s.name, uitleg: (s.foodcourt || {}).keuken || (s.mall || {}).tagline || null,
@@ -114,7 +115,7 @@ module.exports = (ctx, hulp) => {
     const out = [];
     for (const s of zichtbareZaken()) {
       if (!((types[s.type] || {}).caps || []).includes('services')) continue;
-      for (const d of (s.services || [])) {
+      for (const d of aanbodVoorLid(s, s.services || [])) {
         out.push(aanbod({
           id: 'dienst:' + s.code + ':' + d.id, bron: 'dienstenplein',
           // zonder prijs is het geen dienst maar een offerte, en dat hoort de

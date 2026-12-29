@@ -271,7 +271,7 @@ waarvan de reden verdwijnt, wordt over een jaar opnieuw gevoerd.
 
    **Eerst betalen, dan pas de vlag.** De drie paden lopen via
    `kern/pay/zaakbetaling.js`. Dat is een DRIEHOEK en geen overboeking: het lid
-   betaalt zijn deel aan de zaak, en wat RTG weggeeft (ledenvoordeel, oud
+   betaalt zijn deel aan de zaak, en wat RTG weggeeft (oud
    punten-tegoed) legt RTG er vanuit de huisrekening bovenop — want de belofte
    van dit huis is dat de zaak áltijd het volle bedrag ontvangt. De twee
    boekingen zijn alles-of-niets; lukt de tweede niet, dan gaat de eerste met de

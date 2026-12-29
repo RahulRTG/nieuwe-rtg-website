@@ -113,7 +113,7 @@ function maakRonde({ fees, contracten, tegoed, verrekening, allocatie, boekAsync
   async function verreken() {
     if (!verrekening) return { overgeslagen: 'geen verrekening' };
     const uit = {};
-    uit.ledenvoordeel = await verrekening.verrekenLedenvoordeel({});
+    uit.ledenvoordeel = verrekening.sluitLedenvoordeel();
     uit.prijsgarantie = await verrekening.verrekenPrijsgarantie({});
     /* De sociale afdracht wordt alleen betaalbaar als er een bestemming IS.
        Zonder RTF_IBAN gebeurt hier niets, en dat is precies wat de claim zegt --

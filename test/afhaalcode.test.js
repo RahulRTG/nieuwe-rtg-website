@@ -245,7 +245,7 @@ test('13. de app-betaling legt haar betaalweg vast VOOR het geld beweegt', async
   const ctx = {
     db: w.db, bewerkCollectie, store: 'json', pay,
     save() {}, findSupplier: () => ({ code: 'ZAAK', name: 'De Zaak' }), fooiUit: () => 0,
-    pasTegoedToe: () => 0, herstelTegoed() {}, verdienPunten() {}, ledenvoordeelVoor: () => 0,
+    pasTegoedToe: () => 0, herstelTegoed() {}, verdienPunten() {},
     keuken: { boekVerkoopAf() {} }, notifySupplier() {}, sseToSupplier() {}, sseToOffice() {},
     orderMetRef: ref => w.db.data.orders.find(o => o.ref === ref) || w.orderVan(ref),
     factuurVoorLid() {}, liveCodename: () => 'Kobalt', afhaalcode: w.kern

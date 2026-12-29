@@ -4,6 +4,7 @@
    Context komt uit kern/lidacties.js. */
 const ritreferentie = require('./ritreferentie');
 
+const voordeel = require('../ledenvoordeel');
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan,
     leeftijdVan, geborenVan, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
@@ -52,7 +53,8 @@ function vraagRitVoor(session, body) {
   const meters = haversine(van, naar);
   if (meters != null && meters > 200) km = Math.max(1, meters / 1000);
   const t = (s.settings && s.settings.tarief) || {};
-  const quote = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 2.5) * km));
+  const tarief = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 2.5) * km));
+  const quote = voordeel.prijsVoorLid(s, tarief);
   const ref = ritreferentie(db.data.rides, crypto);
   if (!ref) return { status: 503, error: 'Een unieke ritaanvraag maken lukt nu niet. Probeer het opnieuw.' };
   const ride = {
@@ -73,7 +75,7 @@ function vraagRitVoor(session, body) {
     passengers: pax, luggage: koffers, note: schoon(body.note, 140),
     // de chauffeur weet het (alleen met toestemming): bijv. rolstoel of medicatie
     zorg: zorgMee(session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een rit' }),
-    km: Math.round(km * 10) / 10, quote,
+    km: Math.round(km * 10) / 10, quote, ...voordeel.merk(s, tarief, quote),
     driver: null, vehicle: null,
     // de vervoerder kiest het betaalmoment: vooraf (standaard) of achteraf;
     // jeugdleden (15-17) betalen altijd vooraf

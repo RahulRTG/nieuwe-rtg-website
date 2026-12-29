@@ -5,6 +5,7 @@
 const { coord } = require('../../../kern/util');
 const { servicekostenVoor } = require('../../../kern/servicekosten');
 const bezorgvolg = require('../../../kern/bezorgvolg');
+const voordeel = require('../../../kern/ledenvoordeel');
 module.exports = (kern) => {
   const { PERSONAS, app, auth, crypto, db, findPartner, findSupplier, magBezorgen, pickupCode, save, schoon, salonZichtbaar, zorgMee, gegevensStop } = kern;
   const { orderMetRef, ordersVoegToe } = kern.transactiesLid;
@@ -27,7 +28,8 @@ app.post('/api/bezorg/partners', auth, (req, res) => {
     .filter(s => magBezorgen(s) && s.bezorg && s.bezorg.aan && s.bezorg.producten.length && salonZichtbaar(s))
     .map(s => ({ code: s.code, name: s.name, type: s.type, city: s.city, loc: s.loc || null,
       ophalen: s.bezorg.ophalen !== false, bezorgen: s.bezorg.bezorgen !== false,
-      producten: s.bezorg.producten.slice(0, 60) }));
+      ledenvoordeelPct: voordeel.pctVan(s),
+      producten: voordeel.aanbodVoorLid(s, s.bezorg.producten.slice(0, 60)) }));
   res.json({ partners });
 });
 
@@ -46,13 +48,16 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
     return res.status(409).json({ error: s.name + ' doet alleen bezorgen.' });
   const wanted = Array.isArray(req.body.items) ? req.body.items : [];
   const items = [];
-  let total = 0;
+  let total = 0, lijst = 0;
   for (const w of wanted) {
     const p = s.bezorg.producten.find(x => x.id === w.id);
     const qty = Math.min(20, Math.max(1, parseInt(w.qty, 10) || 1));
-    if (p) { items.push({ id: p.id, name: p.name, qty, price: p.price }); total += p.price * qty; }
+    if (p) { const stuk = voordeel.prijsVoorLid(s, p.price);
+      items.push({ id: p.id, name: p.name, qty, price: stuk }); total += stuk * qty; lijst += p.price * qty; }
   }
   if (!items.length) return res.status(400).json({ error: 'Kies eerst iets uit het assortiment.' });
+  const merk = voordeel.merk(s, lijst, total);
+  if (merk.ledenvoordeel) total = Math.round(total * 100) / 100;
   let adres = null, geo = null;
   if (levering === 'bezorgen') {
     adres = schoon(req.body.adres, 120);
@@ -71,7 +76,7 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
     pickup: pickupCode(),   // bonnummer; de afhaalcode is kern/afhaalcode.js
     supplierCode: s.code, supplierName: s.name, type: s.type,
     customerTier: req.session.tier, customerKey: req.session.key, customerCodename: codename,
-    items, total,
+    items, total, ...merk,
     ...(servicekosten ? { servicekosten } : {}),   // een lid krijgt geen veld, geen nul
     levering, adres, geo,
     allergyNote: schoon(req.body.note, 200),

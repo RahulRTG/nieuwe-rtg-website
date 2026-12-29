@@ -28,8 +28,7 @@ function proef(t, reeks) {
   const ctx = { db, save, bewerkCollectie, store: STORE, pay, crypto: { randomBytes: n => Buffer.alloc(n, reeks[Math.min(willekeur++, reeks.length - 1)]) },
     schoon, findSupplier: code => code === zaak.code ? zaak : null, optieAan: () => true,
     leeftijdVan: () => 35, geborenVan: () => '1991-01-01', liveCodename: s => s.codename,
-    haversine: () => null, zorgMee: () => null, fooiUit: () => 0, pasTegoedToe: () => 0,
-    ledenvoordeelVoor: () => 0, herstelTegoed() {}, verdienPunten() {}, pushLive() {},
+    haversine: () => null, zorgMee: () => null, fooiUit: () => 0, pasTegoedToe: () => 0, herstelTegoed() {}, verdienPunten() {}, pushLive() {},
     notifySupplier() {}, sseToSupplier() {}, sseToOffice() {},
     factuurVoorLid: f => { db.data.facturen.push(f); save(); } };
   db.capsVan = () => ['rides'];

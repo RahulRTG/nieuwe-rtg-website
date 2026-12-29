@@ -1136,8 +1136,8 @@ fee, allocatie, btw en claims. Drie prijsmechanismen (free, fixed, contract) en
 het onderscheid dat alles bij elkaar houdt: **catalogusprijs ≠ contractprijs ≠
 factuurbedrag**. Vijf regels die er hard staan: de partnervergoeding over omzet
 is **nul** en dat is geen instelling; een **bodem is geen prijs** en mag nooit op
-een factuur belanden; het ledenvoordeel heeft **vier** bedragen met de invariant
-`lid + RTG === bruto === zaak`; een **prijswijziging raakt geen lopend contract**;
+een factuur belanden; het ledenvoordeel is van de **zaak zelf** en zit in haar
+prijs (`kern/ledenvoordeel.js`); een **prijswijziging raakt geen lopend contract**;
 en er ontstaan **nooit ongemerkt** variabele kosten (AI boven het tegoed vraagt
 altijd een keuze vooraf, en automatisch aanvullen vraagt een maandmaximum).
 `claims.poort()` is de release-gate: een bewering die zich AFGEDWONGEN noemt

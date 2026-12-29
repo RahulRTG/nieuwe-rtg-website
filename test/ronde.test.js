@@ -29,7 +29,6 @@ const { maakContracten } = require('../server/kern/commercie/contract');
 const { maakTegoed } = require('../server/kern/commercie/tegoed');
 const { maakAllocatie } = require('../server/kern/commercie/allocatie');
 const { maakPrijsmeldingen } = require('../server/kern/commercie/prijsmelding');
-const subsidie = require('../server/kern/commercie/subsidie');
 
 const NU = Date.parse('2026-08-20T10:00:00Z');
 
@@ -58,27 +57,23 @@ function wereld(opties) {
   return { db, fees, contracten, tegoed, allocatie, prijsmeldingen, verrekening, ronde, geboekt, meldingen };
 }
 
-// een betaalde bestelling met ledenvoordeel, zoals lidacties/betalen.js hem achterlaat
-function bestellingMetVoordeel(w, ref, bruto, voordeel) {
-  const o = { ref, supplierCode: 'KIKUNOI', total: bruto,
-    voordeelOpbouw: subsidie.opbouwVan(bruto, voordeel) };
+/* Een bestelling van voor 29 december 2026: RTG legde de korting bij de betaling
+   al bij, en dezelfde korting bleef daarnaast als schuld staan. */
+function oudVoordeel(w, ref, centen, bijgelegd = centen) {
+  const o = { ref, supplierCode: 'KIKUNOI', total: 22, payBijgelegdCenten: bijgelegd,
+    voordeelOpbouw: { rtgLegtBijCenten: centen, status: 'te_verrekenen' } };
   w.db.data.orders.push(o);
   return o;
 }
 
-test('1. het ledenvoordeel wordt echt aan de zaak betaald', async () => {
-  const w = wereld();
-  bestellingMetVoordeel(w, 'RTG-1', 22, 2.20);
+test('1. oud ledenvoordeel dat al is bijgelegd wordt afgesloten en NIET nog eens betaald', async () => {
+  const w = wereld(), o = oudVoordeel(w, 'RTG-1', 220);
+  assert.equal(w.verrekening.openstaand().ledenvoordeel.centen, 220, 'het stond als schuld op het bord');
   const r = await w.ronde.draai();
-
-  assert.equal(r.verrekening.ledenvoordeel.gelukt, 1);
-  assert.equal(r.verrekening.ledenvoordeel.centen, 220);
-  const boeking = w.geboekt.find(b => b.soort === 'ledenvoordeel');
-  assert.ok(boeking, 'er is een boeking');
-  assert.equal(boeking.van, 'rtg:ledenvoordeel', 'RTG legt bij -- dat was de belofte');
-  assert.equal(boeking.naar, 'partner:KIKUNOI');
-  assert.equal(boeking.centen, 220);
-  assert.equal(w.db.data.orders[0].voordeelOpbouw.status, 'verrekend');
+  assert.deepEqual(r.verrekening.ledenvoordeel, { ok: true, gesloten: 1, afgekeurd: 0, centen: 220 });
+  assert.equal(w.geboekt.length, 0, 'geen cent: de zaak had dit al');
+  assert.equal(o.voordeelOpbouw.status, 'verrekend');
+  assert.equal(r.openstaand.ledenvoordeel.aantal, 0);
 });
 
 test('2. het rechtgezette prijsverschil gaat naar het lid', async () => {
@@ -132,28 +127,21 @@ test('2c. is de bestelling teruggestort terwijl het lid wachtte, dan betaalt de 
    betalen. */
 test('3. twee keer draaien betaalt niet twee keer', async () => {
   const w = wereld();
-  bestellingMetVoordeel(w, 'RTG-1', 22, 2.20);
-  await w.ronde.draai();
+  rechtgezet(w, 'KIKUNOI', 'RTG-1');
+  assert.equal((await w.ronde.draai()).verrekening.prijsgarantie.gelukt, 1);
   const naEerste = w.geboekt.length;
-
-  const tweede = await w.ronde.draai();
-  assert.equal(tweede.verrekening.ledenvoordeel.geprobeerd, 0,
-    'de tweede ronde vindt niets: de stand is het stempel');
+  assert.equal((await w.ronde.draai()).verrekening.prijsgarantie.gelukt, 0, 'de tweede ronde vindt niets');
   assert.equal(w.geboekt.length, naEerste, 'en er is geen tweede boeking bij gekomen');
 });
 
-test('4. een opbouw die niet meer klopt wordt niet betaald maar afgekeurd', async () => {
-  const w = wereld();
-  const o = bestellingMetVoordeel(w, 'RTG-1', 22, 2.20);
-  o.voordeelOpbouw.zaakOntvangtCenten = 1980;   // iemand heeft eraan gezeten
-
+test('4. oud ledenvoordeel zonder bijleg gaat naar een mens en wordt niet geraden', async () => {
+  const w = wereld(), o = oudVoordeel(w, 'RTG-1', 220, 100);
   const r = await w.ronde.draai();
-  assert.equal(r.verrekening.ledenvoordeel.gelukt, 0);
   assert.equal(r.verrekening.ledenvoordeel.afgekeurd, 1);
-  assert.equal(o.voordeelOpbouw.status, 'afgekeurd',
-    'niet uitbetalen en niet stil overslaan: een mens hoort ernaar te kijken');
-  assert.match(o.voordeelOpbouw.bezwaar, /volle bedrag/);
-  assert.equal(w.geboekt.filter(b => b.soort === 'ledenvoordeel').length, 0);
+  assert.equal(o.voordeelOpbouw.status, 'afgekeurd');
+  assert.match(o.voordeelOpbouw.bezwaar, /geen bijleg/);
+  assert.equal(r.openstaand.afgekeurd.centen, 220, 'het blijft zichtbaar op het bord');
+  assert.equal(w.geboekt.length, 0);
 });
 
 test('5. een mislukte betaaldienstboeking krijgt zijn herkansing', async () => {
@@ -212,16 +200,16 @@ test('8. een stap die vastloopt neemt de rest niet mee', async () => {
   const w = wereld({ boekFaalt: true });
   const f = w.fees.incasseer({ supplierCode: 'A', centen: 32, transactieCenten: 2200 });
   w.fees.mislukt(f, 'weg');
-  bestellingMetVoordeel(w, 'RTG-1', 22, 2.20);
+  rechtgezet(w, 'KIKUNOI', 'RTG-1');
   const start = new Date(NU); start.setUTCMonth(start.getUTCMonth() - 11);
   const c = w.contracten.open({ pas: 'rtg', startAt: start.toISOString(), afgesprokenCenten: 6500 });
   w.contracten.bied(c); w.contracten.accepteer(c); w.contracten.activeer(c);
 
   const r = await w.ronde.draai();
   assert.equal(r.fees.mislukt, 1, 'de boeking faalt');
-  assert.equal(r.verrekening.ledenvoordeel.mislukt, 1, 'die ook');
+  assert.equal(r.verrekening.prijsgarantie.gelukt, 0, 'die ook');
   assert.equal(r.contracten.gezet, 1, 'maar de verlengingsronde is gewoon gedraaid');
-  assert.equal(w.db.data.orders[0].voordeelOpbouw.status, 'te_verrekenen',
+  assert.equal(r.openstaand.prijsgarantie.aantal, 1,
     'en een mislukte verrekening blijft openstaan');
 });
 
@@ -231,14 +219,14 @@ test('8. een stap die vastloopt neemt de rest niet mee', async () => {
    aan toe om te gooien. */
 test('8b. een stap die GOOIT laat de ronde niet omvallen', async () => {
   const w = wereld();
-  bestellingMetVoordeel(w, 'RTG-1', 22, 2.20);
+  oudVoordeel(w, 'RTG-1', 220);
   // de contractlaag ontploft midden in de ronde
   w.contracten.verlooptBinnen = () => { throw new Error('contractentabel stuk'); };
 
   const r = await w.ronde.draai();
   assert.match(r.contracten.fout, /contractentabel stuk/,
     'wat er misging hoort in de uitslag te staan, niet in een log dat niemand leest');
-  assert.equal(r.verrekening.ledenvoordeel.gelukt, 1,
+  assert.equal(r.verrekening.ledenvoordeel.gesloten, 1,
     'en de verrekening is gewoon gedraaid');
 });
 
@@ -254,10 +242,9 @@ test('9. een tegoed dat tegen het plafond loopt wordt een keer gemeld, niet elke
 
 test('10. de ronde telt op wat er nog openstaat', async () => {
   const w = wereld({ boekFaalt: true });
-  bestellingMetVoordeel(w, 'RTG-1', 22, 2.20);
-  bestellingMetVoordeel(w, 'RTG-2', 50, 5);
-  const r = await w.ronde.draai();
-  assert.equal(r.openstaand.ledenvoordeel.aantal, 2);
-  assert.equal(r.openstaand.ledenvoordeel.centen, 220 + 500,
-    'drie verplichtingen die wel bestonden en die niemand optelde -- nu wel');
+  const m = [rechtgezet(w, 'KIKUNOI', 'RTG-1'), rechtgezet(w, 'KIKUNOI', 'RTG-2')];
+  const open = (await w.ronde.draai()).openstaand.prijsgarantie;
+  assert.equal(open.aantal, 2);
+  assert.equal(open.centen, m[0].rechtgezetCenten + m[1].rechtgezetCenten,
+    'verplichtingen die wel bestonden en die niemand optelde -- nu wel');
 });

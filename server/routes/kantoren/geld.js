@@ -98,11 +98,8 @@ module.exports = (ctx) => {
     return r;
   }));
 
-  app.post('/api/office/geld/korting', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = geldInstellingen.kortingZet(req.body || {});
-    if (r.ok) afdelingen.audit(wieDeed(req), 'Ledenvoordeel ' + r.genre + ' gezet op ' + r.pct + '%');
-    return r;
-  }));
+  // Zelfde keuze als bij de commissie: weigeren met uitleg, want de zaak kiest dit zelf.
+  app.post('/api/office/geld/korting', boardroomAuth, (req, res) => veilig(res, () => geldInstellingen.kortingZet(req.body || {})));
 
   /* De eigen-AI-dataset: het bord (hoeveel records per bron) en de knop die
      alles als JSONL-bestand bewaart. Op codenamen; de kluis blijft dicht.

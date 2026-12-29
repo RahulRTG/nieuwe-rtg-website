@@ -1,7 +1,6 @@
 /* De geld-regie van de boardroom: RTG bepaalt de pasprijzen (publiek
    zichtbaar, de voorwaarden volgen live), de interne partnervergoeding per
-   genre of per zaak, en het RTG-ledenvoordeel per genre (RTG legt bij; de
-   zaak houdt het volle bedrag, dus de nettoprijzen-belofte blijft staan).
+   genre of per zaak. Het ledenvoordeel is van de zaak zelf (test/ledenvoordeel.test.js).
    Draai los: node --test test/geldregie.test.js */
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -118,21 +117,14 @@ test('2. partnervergoeding: nul, en er valt niets te zetten', async () => {
     'en geen ervan neemt een aandeel in de omzet van de partner');
 });
 
-test('3. ledenvoordeel per genre: RTG legt bij; het lid ziet het, de zaak houdt het volle bedrag', async () => {
+test('3. ledenvoordeel is van de zaak: het kantoor leest het, en stelt het niet in', async () => {
   const zet = await api('/api/office/geld/korting', { genre, pct: 10 }, office);
-  assert.equal(zet.status, 200);
-  const plaats = await api('/api/order', { supplierCode: 'KIKUNOI', items: [{ id: 'ramen', qty: 1 }] }, lid);
-  assert.equal(plaats.status, 200, JSON.stringify(plaats.body));
-  const betaal = await api('/api/order/pay', { ref: plaats.body.order.ref }, lid);
-  assert.equal(betaal.status, 200);
-  assert.equal(betaal.body.order.total, 22, 'de zaak houdt het volle bedrag (nettoprijzen-belofte)');
-  assert.equal(betaal.body.order.regieKorting, 2.2, 'het lid krijgt 10% RTG-ledenvoordeel');
-  // voordeel op nul zetten haalt de regel weg
-  await api('/api/office/geld/korting', { genre, pct: 0 }, office);
-  const o2 = await api('/api/office/geld', {}, office);
-  assert.equal(o2.body.kortingen[genre], undefined);
-  // grenzen: meer dan 50% kan niet
-  assert.equal((await api('/api/office/geld/korting', { genre, pct: 60 }, office)).status, 400);
+  assert.equal(zet.status, 400);
+  assert.match(zet.body.error, /zaak bepaalt zelf/);
+  assert.deepEqual((await api('/api/office/geld', {}, office)).body.ledenvoordeel, [], 'nog geen zaak doet mee');
+  assert.equal((await api('/api/supplier/settings', { ledenvoordeelPct: 10 }, sup.token)).status, 200);
+  const zaken = (await api('/api/office/geld', {}, office)).body.ledenvoordeel;
+  assert.deepEqual(zaken.map(z => [z.code, z.pct]), [['KIKUNOI', 10]]);
 });
 
 /* DE COMMERCIELE CLAIMS, EN DAN DE PUBLIEKE INGANG ERVAN.

@@ -3,12 +3,12 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-29T01:30:29.543Z",
-  "commit": "f32eaf2e6",
+  "op": "2026-12-29T06:49:38.684Z",
+  "commit": "1cf5c3002",
   "boomVuil": false,
-  "boomAnders": 6,
+  "boomAnders": 0,
   "instrument": "scripts/stillezing.js",
-  "node": "v24.24.0",
+  "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -349,7 +349,10 @@
     "scripts/lib/gratisaccount.js",
     "scripts/lib/handrotatie.js",
     "scripts/lib/heapstat.js",
+    "scripts/lib/herhaalhistorie.js",
     "scripts/lib/herhaalpakket.js",
+    "scripts/lib/herhaaltransformatie.js",
+    "scripts/lib/herhaalvergelijking.js",
     "scripts/lib/herstelwereld.js",
     "scripts/lib/hulpcss.js",
     "scripts/lib/hybride-handdruk.js",
@@ -460,6 +463,7 @@
     "scripts/lib/proefverbinding.js",
     "scripts/lib/proefvrijgave.js",
     "scripts/lib/promotieboek.js",
+    "scripts/lib/proof-envelope-candidate.js",
     "scripts/lib/proof-envelope-cure.js",
     "scripts/lib/proof-envelope.js",
     "scripts/lib/publiek.js",
@@ -7595,7 +7599,7 @@
    "omgevingGekopieerd": false,
    "omgeving": [],
    "onwaarneembaar": [],
-   "nodeHoofdversie": 24
+   "nodeHoofdversie": 26
   }
  },
  "gemeten": {

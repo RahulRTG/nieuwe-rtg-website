@@ -12,26 +12,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
   const nu = () => new Date().toISOString();
   const rid = () => crypto.randomBytes(5).toString('hex');
 
-  const eigen = require('../eigencollectie')({ db, domein: 'kern/pulse/index', bezit: { pulse: 'kaart' } });
-
-  function P() {
-    const p = eigen.bak('pulse', (b) => Object.assign(b, { posts: [], volgt: {}, laatstePost: {} }));
-    if (!Array.isArray(p.posts)) p.posts = [];
-    if (!p.volgt || typeof p.volgt !== 'object') p.volgt = {};
-    if (!p.laatstePost || typeof p.laatstePost !== 'object') p.laatstePost = {};
-    if (!p.bewaard || typeof p.bewaard !== 'object') p.bewaard = {};
-    return p;
-  }
-  /* Lezen zonder scheppen (kijk() in kern/eigencollectie.js). HIER NIET IN
-     SCHRIJVEN: ontbreekt de collectie, dan is dit een vluchtige lege kaart en
-     verdwijnt een schrijfactie spoorloos. Wie schrijft houdt P(). De
-     herstelregels vullen alleen deze weergave en schrijven niets terug. */
-  function kijkP() {
-    const p = eigen.kijk('pulse');
-    const kaart = w => (w && typeof w === 'object' && !Array.isArray(w)) ? w : {};
-    return { posts: Array.isArray(p.posts) ? p.posts : [],
-      volgt: kaart(p.volgt), laatstePost: kaart(p.laatstePost), bewaard: kaart(p.bewaard) };
-  }
+  const { P, kijkP } = require('./opslag')({ db }); // P() schrijft, kijkP() leest zonder aan te leggen
   const codenaam = sessieOfKey => typeof sessieOfKey === 'string'
     ? (liveCodename ? liveCodename(sessieOfKey) : '') || 'Een lid'
     : (liveCodename ? liveCodename(sessieOfKey) : '') || 'Een lid';

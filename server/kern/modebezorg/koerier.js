@@ -5,7 +5,7 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl,
     KETEN, KLAAR, id, nu, bezorgcode, schoon, getal, lijst } = ctx;
-  const { instel, winkelBeeld, klantBeeld } = ctx;
+  const { instel, winkelBeeld, klantBeeld, apartLijst } = ctx;
   function route(code, koerierPos) {
     const open = lijst().filter(b => b.supplierCode === code && !KLAAR[b.status]);
     const pos = (koerierPos && Number.isFinite(koerierPos.lat)) ? koerierPos : null;
@@ -47,7 +47,7 @@ module.exports = (ctx) => {
   /* Overdracht: bij dure stukken eerst ID (dat kost geen poging), dan de
      bezorgcode -- geclaimd in de collectietransactie van ./bezorgcode.js, die
      ook de foute pogingen telt. De bezorging krijgt daarna de projectie. */
-  const stukkenVan = b => (Array.isArray(ctx.db.data.retailApart) ? ctx.db.data.retailApart : [])
+  const stukkenVan = b => apartLijst()
     .filter(r => r && r.bezorgRef === b.ref && r.status === 'apart');
   async function overhandig(code, ref, opts, actor) {
     const b = bezorging(code, ref);

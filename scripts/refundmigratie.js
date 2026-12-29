@@ -79,6 +79,13 @@ const LEZERS = {
   'server/routes/supplier/orders/afhandeling.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'de terugstortroute van de zaak',
     gedaan: 'de grendel hangt nu aan `refunded`; hing hij aan `paid`, dan kon dezelfde bon twee keer geld terugsturen' },
+  'server/routes/supplier/orders/terugstorten.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
+    wat: 'de terugstortroute van de zaak, afgesplitst van ./afhandeling.js',
+    gedaan: 'weigert op `refunded` voordat er geld beweegt, en laat `paid` staan: er IS betaald, het geld ligt alleen niet meer bij de zaak' },
+  'server/routes/supplier/vervoer.js': { collectie: 'rides', soort: 'grendel', stand: 'wacht',
+    wat: 'of een geweigerde rit moet worden terugbetaald',
+    tedoen: 'de grendel leest `paid && !refunded` en blijft goed, maar de weigering zet daarna `paid` op false; gaan ritten om, ' +
+      'dan moet die regel weg, zoals bij orders' },
   'server/kern/lidacties/betalen.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'weigert een tweede betaling van dezelfde bon',
     gedaan: 'de `refunded`-grendel staat nu VOOR die op `paid`, anders leest een teruggestorte bon als "Al betaald"' },
@@ -310,6 +317,7 @@ const GEEN_LEZER = {
      Ze vallen in de telling omdat `Boeking` in de naam staat, niet omdat ze
      db.data.boekingen lezen. Er bestaat voor die collectie ook geen
      terugstortweg (annuleren.js kent order, ride en boeking). */
+  'server/kern/care/geldterug.js': 'leest en zet `careBoekingen[].paid` bij een geannuleerde zorgafspraak -- de eigen collectie van de zorgwereld, niet db.data.boekingen',
   'server/kern/care/leden.js': 'leest `careBoekingen[].paid` en `carePakketBoekingen[].paid` -- de eigen collecties van de zorgwereld, niet db.data.boekingen',
   'server/kern/care/pakketbetaal.js': 'leest en zet `carePakketBoekingen[].paid` en `careBoekingen[].paid` -- de eigen collecties van de zorgwereld, niet db.data.boekingen',
   'server/kern/care/zaak.js': 'idem: de zorgagenda van de zaak leest `careBoekingen`, een eigen collectie zonder terugstortweg',

@@ -12,7 +12,7 @@ const maakModeratie = require('../server/kern/moderatie');
 function tuig() {
   const db = { data: { posts: [], pulse: { posts: [] }, reports: [] } };
   const seintjes = [];
-  const mod = maakModeratie({ db, save() {}, notify: (k, m) => seintjes.push([k, m.title]) });
+  const mod = maakModeratie({ db, salonPosts: () => db.data.posts, save() {}, notify: (k, m) => seintjes.push([k, m.title]) });
   const salonMeld = require('../server/kern/salon/reacties')({ db, save() {}, notify: (k, m) => seintjes.push([k, m.title]),
     salon: { S: () => ({ verborgen: {} }), postMet: id => db.data.posts.find(p => String(p.id) === String(id)) || null } }).meld;
   return { db, mod, seintjes, salonMeld };
@@ -76,7 +76,7 @@ test('een gemelde persoon en een gemeld Pulse-bericht staan in dezelfde wachtrij
 test('de wachtrij hangt aan een route en aan een scherm', () => {
   const lees = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
   assert.match(lees('server/routes/kantoren/moderatie.js'), /'\/api\/office\/moderatie\/beslis', kern\.naamAuth/, 'beslissen is op naam');
-  assert.match(lees('server/routes/kantoren/index.js'), /require\('\.\/moderatie'\)\(ctx\)/);
+  assert.match(lees('server/routes/kantoren/index.js'), /require\('\.\/moderatie'\)\(ctx, \{ salonPosts \}\)/);
   assert.match(lees('public/apps/kantoren.html'), /RTGModeratie\(\{ api, meld, esc \}\)\.laad/);
   assert.match(lees('server/kern/pulse/index.js'), /beoordeeldGoed\(post\)/);
 });

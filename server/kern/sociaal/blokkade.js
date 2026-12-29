@@ -19,7 +19,8 @@
 const { geblokkeerd } = require('./toelating');
 
 module.exports = function blokkade({ db }) {
-  const lijst = () => (db && db.data && Array.isArray(db.data.blocks) ? db.data.blocks : []);
+  const opslag = require('./opslag')({ db });
+  const lijst = () => (opslag.aanwezig(['blocks']).length ? opslag.lijst('blocks') : []); // lezen legt niets aan
   /* Staat er tussen deze twee een blokkade, in welke richting ook? */
   const tussen = (a, b) => !!a && !!b && a !== b && geblokkeerd(lijst(), a, b);
   return { tussen };

@@ -12,16 +12,13 @@
 const { klokbeurt } = require('../lib/klokbeurt');
 
 module.exports = ({ db, save, fonds, log }) => {
+  const eigen = require('./eigencollectie')({ db, domein: 'kern/settlement-afdracht', bezit: { afdrachtOpen: 'lijst' } });
   async function boek(opdracht) {
     try { await fonds.boekAfdracht(opdracht); }
     catch (e) { zetAfdrachtOpen(opdracht, e); }
   }
-  function openPosten() {
-    if (!Array.isArray(db.data.afdrachtOpen)) db.data.afdrachtOpen = [];
-    return db.data.afdrachtOpen;
-  }
   function zetAfdrachtOpen(opdracht, fout) {
-    const rijen = openPosten();
+    const rijen = eigen.bak('afdrachtOpen');
     let rij = rijen.find(x => x.invoiceId === opdracht.invoiceId && x.wie === opdracht.wie);
     if (!rij) { rij = { ...opdracht, sinds: new Date().toISOString(), pogingen: 0 }; rijen.push(rij); }
     rij.pogingen += 1; rij.laatst = new Date().toISOString();
@@ -34,18 +31,18 @@ module.exports = ({ db, save, fonds, log }) => {
      de lijst; wat weer mislukt blijft staan met een hogere teller. */
   async function haalAfdrachtenIn() {
     const uit = { geprobeerd: 0, geboekt: 0, open: 0 };
-    for (const rij of openPosten().slice()) {
+    for (const rij of eigen.kijk('afdrachtOpen').slice()) {
       uit.geprobeerd++;
       try {
         await fonds.boekAfdracht({ invoiceId: rij.invoiceId, wie: rij.wie, bijdrage: rij.bijdrage,
           betaalId: rij.betaalId, omschrijving: rij.omschrijving });
-        const i = db.data.afdrachtOpen.indexOf(rij);
-        if (i >= 0) db.data.afdrachtOpen.splice(i, 1);
+        const rijen = eigen.bak('afdrachtOpen'), i = rijen.indexOf(rij);
+        if (i >= 0) rijen.splice(i, 1);
         uit.geboekt++;
         if (log && log.info) log.info('settlement: open afdracht alsnog geboekt', { factuur: rij.invoiceId });
       } catch (e) { zetAfdrachtOpen(rij, e); }
     }
-    uit.open = openPosten().length;
+    uit.open = eigen.kijk('afdrachtOpen').length;
     if (uit.geboekt) save();
     return uit;
   }
@@ -53,7 +50,7 @@ module.exports = ({ db, save, fonds, log }) => {
      niets. Hij start hier en niet in server.js, zodat de open post en wie hem
      inhaalt bij elkaar staan. */
   setInterval(() => klokbeurt('afdracht-inhaal', haalAfdrachtenIn,
-    { als: () => Array.isArray(db.data.afdrachtOpen) && db.data.afdrachtOpen.length > 0 }),
+    { als: () => eigen.kijk('afdrachtOpen').length > 0 }),
   Number(process.env.AFDRACHT_INHAAL_MS || 15 * 60000)).unref();
-  return { boek, haalAfdrachtenIn, afdrachtenOpen: () => openPosten().map(x => ({ ...x })) };
+  return { boek, haalAfdrachtenIn, afdrachtenOpen: () => eigen.kijk('afdrachtOpen').map(x => ({ ...x })) };
 };

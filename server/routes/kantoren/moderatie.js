@@ -1,9 +1,9 @@
 /* Kantoren, deel "moderatie": de wachtrij met meldingen van leden
    (kern/moderatie.js). Lezen mag elke kantoormedewerker; beslissen doet een
    mens op naam, met een reden. De naam komt uit de sessie, nooit uit de body. */
-module.exports = (ctx) => {
+module.exports = (ctx, { salonPosts }) => {
   const { app, officeAuth, veilig, db, save, kern, afdelingen } = ctx;
-  const moderatie = require('../../kern/moderatie')({ db, save, notify: (k, m) => kern.notify(k, m) });
+  const moderatie = require('../../kern/moderatie')({ db, save, salonPosts, notify: (k, m) => kern.notify(k, m) });
   const wie = (req) => String(req.kantoorKey || (req.eigenaar ? req.officeKey : '') || '');
 
   app.post('/api/office/moderatie', officeAuth, (req, res) => veilig(res, () => moderatie.wachtrij()));

@@ -86,4 +86,6 @@ module.exports = (ctx) => {
     if (r.error) return res.status(r.status || 400).json(r);
     res.json(r);
   });
+
+  return { posts }; // de moderatiewachtrij leest dezelfde lijst (./moderatie.js)
 };

@@ -1,6 +1,8 @@
 /* Domein "supplier" (deelmodule): bezorg. Draait op de gedeelde kern. */
 const { coord } = require('../../kern/util');
 const { overgang } = require('../../kern/horeca/bezorgovergang');
+const { datumIn, datumVan } = require('../../kern/tijdzone');
+const { productKenmerken } = require('../../kern/lidacties/bestelveiligheid');
 module.exports = (kern) => {
   const { app, crypto, db, logActivity, magBezorgen, haversine, etaMinutes, managerOnly, notify, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth } = kern;
   const { orderMetRef, ordersVanZaak } = kern.transactiesZaak;
@@ -48,22 +50,14 @@ app.post('/api/supplier/bezorg/product', supplierAuth, (req, res) => {
   const price = Number(req.body.price);
   if (!name) return res.status(400).json({ error: 'Geef het product een naam.' });
   if (!(price > 0) || price > 10000) return res.status(400).json({ error: 'Geef een geldige prijs op.' });
-  const desc = schoon(req.body.desc, 140);
-  /* Wat de zaak over het product zegt, en waar de bezorgbestelling op toetst
-     (kern/lidacties/bestelveiligheid.js): bevat het alcohol, en welke allergenen
-     zitten erin. Zonder `alcohol` is een product niet ingedeeld en beslist een
-     woordenlijst; dat is een vangnet, geen indeling. */
-  const extra = {};
-  if (req.body.alcohol != null) extra.alcohol = !!req.body.alcohol;
-  if (req.body.allergens != null) extra.allergens = (Array.isArray(req.body.allergens) ? req.body.allergens : String(req.body.allergens).split(','))
-    .map(a => schoon(a, 20).toLowerCase()).filter(Boolean).slice(0, 12);
+  const velden = { name, price, desc: schoon(req.body.desc, 140), ...productKenmerken(req.body, schoon) };
   if (req.body.id) {
     const p = b.producten.find(x => x.id === req.body.id);
     if (!p) return res.status(404).json({ error: 'Product niet gevonden.' });
-    p.name = name; p.price = price; p.desc = desc; Object.assign(p, extra);
+    Object.assign(p, velden);
   } else {
     if (b.producten.length >= 60) return res.status(400).json({ error: 'Het assortiment kan tot 60 producten hebben.' });
-    b.producten.push(Object.assign({ id: 'bz' + crypto.randomBytes(3).toString('hex'), name, desc, price }, extra));
+    b.producten.push({ id: 'bz' + crypto.randomBytes(3).toString('hex'), ...velden });
   }
   save();
   sseToSupplier(s.code, 'sync', { scope: 'bezorg' });
@@ -75,9 +69,9 @@ app.post('/api/supplier/bezorg/overzicht', supplierAuth, (req, res) => {
   const s = req.supplier;
   const lopend = ordersVanZaak(s.code).filter(o => o.levering &&
     !['geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'].includes(o.status) && o.status !== 'wacht-op-betaling').slice(0, 60);
-  const vandaag = require('../../kern/tijdzone').datumIn();
+  const vandaag = datumIn();
   const klaarVandaag = ordersVanZaak(s.code).filter(o => o.levering &&
-    ['bezorgd', 'opgehaald'].includes(o.status) && require('../../kern/tijdzone').datumVan(o.finishedAt || o.at) === vandaag);
+    ['bezorgd', 'opgehaald'].includes(o.status) && datumVan(o.finishedAt || o.at) === vandaag);
   res.json({ bezorg: bezorgVan({ bezorg: s.bezorg && { ...s.bezorg } }), lopend, zaakLoc: s.loc || null,
     vandaag: { aantal: klaarVandaag.length, omzet: klaarVandaag.reduce((x, o) => x + (o.total || 0), 0) } });
 });

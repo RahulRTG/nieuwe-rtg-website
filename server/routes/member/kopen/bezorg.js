@@ -64,7 +64,7 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
   const product = it => s.bezorg.producten.find(x => x.id === it.id);
   const leeftijd = veiligheid.alcoholWeigering({ session: req.session, zaak: s,
     metAlcohol: items.some(it => veiligheid.bezorgAlcohol(product(it))),
-    idGeverifieerd: kern.idGeverifieerd, leeftijdVan: kern.leeftijdVan, geborenVan: kern.geborenVan, alcoholGrensVan: kern.alcoholGrensVan });
+    idGeverifieerd: kern.idGeverifieerd, leeftijdVan: kern.leeftijdVan, geborenVan: kern.geborenVan });
   if (leeftijd.weigering) return res.status(leeftijd.weigering.status).json({ error: leeftijd.weigering.error });
   const botsing = veiligheid.allergieWeigering({ zorg: kern.zorgVoor(req.session.key), items, akkoord: req.body.allergieAkkoord,
     allergenenVan: it => (product(it) || {}).allergens });

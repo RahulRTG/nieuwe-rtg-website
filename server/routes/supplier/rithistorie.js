@@ -1,10 +1,11 @@
-/* Domein "supplier" (deelmodule van ./vervoer.js): de afgeronde ritten, op scherm en als CSV. */
-module.exports = (kern) => {
-  const { app, db, factuur, supplierAuth } = kern;
+/* Domein "supplier" (deelmodule van ./vervoer.js): de afgeronde ritten, op scherm en als CSV.
+   `ritten` geeft de lijst van dit moment; ./vervoer.js bezit de toegang ertoe. */
+module.exports = (kern, ritten) => {
+  const { app, factuur, supplierAuth } = kern;
 
 app.post('/api/supplier/ride/history', supplierAuth, (req, res) => {
   const q = String(req.body.q || '').trim().toLowerCase().slice(0, 60);
-  const alle = db.data.rides
+  const alle = ritten()
     .filter(r => r.supplierCode === req.supplier.code && (r.status === 'afgerond' || r.status === 'gearriveerd'))
     .filter(r => !q || [r.customerCodename, r.ref, r.from, r.to, r.driver && r.driver.name, r.vehicle && r.vehicle.name].join(' ').toLowerCase().includes(q))
     .sort((a, b) => String(b.finishedAt || b.at).localeCompare(String(a.finishedAt || a.at)));
@@ -23,7 +24,7 @@ app.post('/api/supplier/ride/history', supplierAuth, (req, res) => {
    logs, proxies en de browsergeschiedenis. Zoals /api/office/export.csv. */
 app.post('/api/supplier/rides.csv', supplierAuth, (req, res) => {
   const sess = { code: req.supplier.code };
-  const alle = db.data.rides
+  const alle = ritten()
     .filter(r => r.supplierCode === sess.code && (r.status === 'afgerond' || r.status === 'gearriveerd'))
     .sort((a, b) => String(b.finishedAt || b.at).localeCompare(String(a.finishedAt || a.at)));
   const esc = factuur.csvCel; // csv-veilig + bescherming tegen formule-injectie

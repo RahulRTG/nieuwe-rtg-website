@@ -36,6 +36,8 @@ module.exports = (ctx) => {
     save();
     return { status: 200, ok: true, instellingen: m };
   }
+  // wat er voor leden apart ligt; de koerier leest dezelfde lijst
+  const apartLijst = () => (Array.isArray(db.data.retailApart) ? db.data.retailApart : []);
   function magLeveren(s) { return isRetail(s) && instelKijk(s).aan; }
 
   function accountVerified(key) {
@@ -71,7 +73,7 @@ module.exports = (ctx) => {
        maar in een lopende bezorging tegelijk zitten. */
     const gevraagd = [...new Set((Array.isArray(itemsIn) ? itemsIn : []).map(it => String((it && it.apartId) || '')).filter(Boolean))].slice(0, 25);
     if (!gevraagd.length) return { status: 400, error: 'Kies minstens een stuk dat voor u apart ligt.' };
-    const apart = Array.isArray(db.data.retailApart) ? db.data.retailApart : [];
+    const apart = apartLijst();
     const stukken = gevraagd.map(aid => apart.find(r => r && r.id === aid && r.key === key && r.supplierCode === s.code && r.status === 'apart'));
     if (stukken.some(r => !r)) return { status: 409, error: 'Een van deze stukken ligt niet (meer) voor u apart bij ' + s.name + '.' };
     if (stukken.some(r => r.bezorgRef && lijst().some(b => b.ref === r.bezorgRef && !KLAAR[b.status])))
@@ -149,5 +151,5 @@ module.exports = (ctx) => {
     ruimOudeBezorgcodes();
     return lijst().filter(b => b.key === key).slice(0, 30).map(klantBeeld);
   }
-  return { isRetail, instel, setup, magLeveren, accountVerified, aanvraag, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
+  return { apartLijst, isRetail, instel, setup, magLeveren, accountVerified, aanvraag, codeNieuw, winkelOverzicht, winkelBeeld, klantBeeld, mijnBezorgingen };
 };

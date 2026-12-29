@@ -161,7 +161,6 @@ function meldEffectFout(e) {
 /* Alleen best-effort projecties/berichten horen hier. Een kritisch gevolg moet
    vóór COMMIT deelnemen of als duurzame outbox in die commit staan. */
 function draaiNaCommit(ctx) {
-  ctx.legtVast = true;
   for (const fn of ctx.naCommit.splice(0)) {
     try {
       const uit = fn();

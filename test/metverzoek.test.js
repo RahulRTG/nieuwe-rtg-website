@@ -234,6 +234,19 @@ test('komt een stap die niet werd afgewacht pas als het verzoek al vastlegt, dan
   assert.deepEqual([w.bewaard('codes'), w.bewaard('boek')], [{ A: { door: 'laat' } }, ['regel']]);
 });
 
+test('leest zij nog bij terwijl het verzoek zijn werk al heeft klaargelegd, dan legt zij ook zelf vast', async t => {
+  let los;
+  const w = await opzet(t, { boek: [], codes: { A: {} } }, (app, stap, o) => app.post('/api/doe', (req, res) => {
+    state.db.data.boek.push('regel'); save();
+    o.slot(() => even(20));          // de database is nog met een ander bezig
+    los = scan('A', 'laat', stap);   // en deze leest daarna pas bij; de vastlegging staat er dan al achter
+    res.json({});
+  }));
+  assert.equal((await w.post('/api/doe', {})).status, 200);
+  assert.deepEqual(await los, { ok: true });
+  assert.deepEqual([w.bewaard('codes'), w.bewaard('boek')], [{ A: { door: 'laat' } }, ['regel']]);
+});
+
 test('een stap uit een haak na de vastlegging legt zelf vast', async t => {
   let los;
   const w = await wereld(t, { codes: { A: {} } }, (req, stap) => {
@@ -242,6 +255,21 @@ test('een stap uit een haak na de vastlegging legt zelf vast', async t => {
   });
   assert.equal((await w.post('/api/doe', {})).status, 200);
   assert.deepEqual([await los, w.bewaard('codes')], [{ ok: true }, { A: { door: 'haak' } }]);
+});
+
+test('een tweede stap op dezelfde lijst vergeet de plek van de eerste niet', async t => {
+  const plek = { metVerzoek: { plek: r => r.van } };
+  const w = await wereld(t, { codes: {} }, async (req, stap) => {
+    await stap('codes', c => { c['nieuw' + req.body.n] = { van: 'balie' }; }, plek);
+    await stap('codes', c => { c['nieuw' + req.body.n].klaar = true; }, req.body.anders ? { metVerzoek: { plek: r => r.anders } } : MEE);
+    await even(5);
+  }, { kans: false });
+  w.motor.traag = 10;
+  for (const anders of [false, true]) {
+    await w.zet(d => { d.codes = {}; });
+    const uit = await Promise.all([1, 2].map(n => w.post('/api/doe', { n, anders })));
+    assert.deepEqual([uit.map(r => r.status).sort(), Object.keys(w.bewaard('codes')).length], [[200, 409], 1], anders ? 'met een eigen plek' : 'zonder plek');
+  }
 });
 
 test('twee nieuwe rijen op dezelfde plek botsen; op een andere plek, of zonder plek, niet', () => {

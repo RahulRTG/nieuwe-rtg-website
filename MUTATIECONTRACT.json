@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T15:26:19.223Z",
-  "commit": "b9252b734",
+  "op": "2026-12-29T16:01:08.665Z",
+  "commit": "642a47c37",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
@@ -489,20 +489,14 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
-   "route": "POST /api/office/commissie",
-   "bedoeld": "ROLE_SCOPED",
-   "waargenomen": "AUTHENTICATED",
-   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
-  },
-  {
    "route": "POST /api/office/commissie/besluit",
-   "bedoeld": "ROLE_SCOPED",
+   "bedoeld": "CAPABILITY_GATED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
    "route": "POST /api/office/commissie/btw",
-   "bedoeld": "ROLE_SCOPED",
+   "bedoeld": "CAPABILITY_GATED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
@@ -1030,13 +1024,13 @@
   },
   {
    "route": "POST /api/supplier/verkoopafspraak",
-   "bedoeld": "ROLE_SCOPED",
+   "bedoeld": "CAPABILITY_GATED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
    "route": "POST /api/supplier/verkoopafspraak/aanvaard",
-   "bedoeld": "ROLE_SCOPED",
+   "bedoeld": "CAPABILITY_GATED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
@@ -69919,7 +69913,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "ROLE_SCOPED",
+    "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "officeAuth"
     ]
@@ -69940,7 +69934,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "ROLE_SCOPED",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "boardroomAuth"
     ]
@@ -69961,7 +69955,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "ROLE_SCOPED",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "boardroomAuth"
     ]
@@ -141525,7 +141519,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "ROLE_SCOPED",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -141546,7 +141540,7 @@
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",
-    "bedoeld": "ROLE_SCOPED",
+    "bedoeld": "CAPABILITY_GATED",
     "bewakers": [
      "supplierAuth"
     ]

@@ -7,7 +7,10 @@ module.exports = (ctx) => {
    gebeurtenissen aan. Daardoor kan een zaak van rail wisselen zonder dat de
    betekenis van "betaald" mee verhuist. */
 const betaalWaarheid = require('../kern/betaalwaarheid')({
-  d: () => db.data, save, crypto, betaal, nu, log,
+  d: () => db.data, crypto, betaal, nu, log,
+  // Een onbeperkte save zou ook een omringende duurzame betaalbundel verbreden.
+  save: () => typeof save.bestaande === 'function'
+    ? save.bestaande(['betaalWaarheid', 'betaalWaarheidMeldingen']) : save(),
   // Ook de globale herstelronde moet eerst de bestaande gedeelde KV lezen.
   // PG-HTTP heeft een eigen requestwerkkopie: een gewone vroege collectiecommit
   // zou haar vak wissen. Daar blijft de bestaande voorbereiding/requestcommit

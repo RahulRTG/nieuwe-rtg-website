@@ -59,6 +59,7 @@ module.exports = (ctx) => {
      terug op een antwoord uit de eigen data. */
   const ontw = require('./ontwerper')({ anthropic, schoon, magAi });
   const regie = require('./regie')({ db, save });
+  const gb = require('./grootboek')({ db, band, bankAfschrift: ctx.bankAfschrift });
 
-  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie };
+  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie, gb };
 };

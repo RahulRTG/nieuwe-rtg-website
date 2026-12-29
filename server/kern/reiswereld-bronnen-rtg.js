@@ -46,6 +46,8 @@ function vluchten({ kern, regel, bron }, key, uit, stil) {
        reistijd naar Parijs Le Bourget rekenen voor iemand die naar de gate moet.
        De bestemming blijft dus vrije tekst ('Ibiza (uit Geneve)') en wordt nooit
        een coordinaat; de luchthaven komt als verwijzing uit kern/luchthaven.
+       Een vlucht die ergens anders begint (terug naar huis, of verder na een
+       overstap) hoort er ook bij, maar dan weten we de plek niet.
        Dit is de bron die de dekking echt verhoogt: een vlucht draagt als enige
        van de vijf een datum EN een uur. Zie MOVE.md par. 6. */
     bron('vluchten', () => {
@@ -53,7 +55,7 @@ function vluchten({ kern, regel, bron }, key, uit, stil) {
       const luchthaven = kern.lucht.plek ? kern.lucht.plek() : null;
       const b = (d.boekingen || []).filter(x => x.status !== 'geannuleerd').map(x => regel('vlucht', {
         titel: (x.vlucht || {}).nummer, bestemming: (x.vlucht || {}).bestemming,
-        van: (x.vlucht || {}).datum, tijd: (x.vlucht || {}).tijd, plek: luchthaven,
+        van: (x.vlucht || {}).datum, tijd: (x.vlucht || {}).tijd, plek: (x.vlucht || {}).soort === 'vertrek' ? luchthaven : null,
         status: x.status, kenmerk: x.id, herkomst: 'rtg',
         app: 'Vluchten', link: '/apps/vluchten.html'
       }));

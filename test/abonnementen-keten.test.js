@@ -76,10 +76,10 @@ test('directe upgrade verrekent betaalde halve maand en sluit alleen het juiste 
   f.db.data.aanmeldingen.unshift({ id: 'lifestyle-1', pas: 'lifestyle', accountId: 1, status: 'geaccepteerd',
     besluit: { besluit: 'geaccepteerd', door: 'Bevoegd medewerker', at: f.stand.at } });
   const id = await f.getekend({ pas: 'lifestyle', aanmeldingId: 'lifestyle-1' });
-  assert.equal(f.db.data.contracten.find(c => c.id === id).aanbod.verrekening.creditCenten, 12500);
+  assert.equal(f.db.data.contracten.find(c => c.id === id).aanbod.verrekening.creditCenten, 3250);
   await f.service.betaal(1, { contractId: id });
   const w = Object.values(f.db.data.betaalWaarheid).find(w => w.context.contractId === id);
-  assert.equal(w.centen, 1987500); assert.equal(f.users.get(1).tier, 'rtg');
+  assert.equal(w.centen, 1396750); assert.equal(f.users.get(1).tier, 'rtg');
   f.bevestig(); await f.service.herstel(1, { contractId: id });
   assert.equal(f.db.data.contracten.find(c => c.id === oud).status, 'GEEINDIGD');
   assert.equal(f.db.data.contracten.find(c => c.id === id).status, 'ACTIEF');
@@ -98,7 +98,7 @@ test('volledig verrekende eerste termijn gebruikt setup zonder fakecent en bewaa
   await f.service.betaal(1, { contractId: oud }); f.bevestig(); await f.service.herstel(1, { contractId: oud });
   f.stand.at = '2026-11-14T10:00:00.000Z';
   const id = await f.getekend(), c = f.db.data.contracten.find(c => c.id === id);
-  assert.ok(c.aanbod.verrekening.overCenten > 25000);
+  assert.ok(c.aanbod.verrekening.overCenten > 6500);
   await f.service.betaal(1, { contractId: id });
   assert.equal(f.providers.size, 1); assert.equal(f.stand.setupCalls, 1);
   assert.equal(Object.keys(f.db.data.betaalWaarheid).length, 1);
@@ -106,7 +106,7 @@ test('volledig verrekende eerste termijn gebruikt setup zonder fakecent en bewaa
   assert.equal(f.db.data.contracten.find(c => c.id === id).status, 'ACTIEF');
   const factuur = f.dossiers.get(1).invoices.find(i => i.abonnement.contractId === id);
   assert.equal(factuur.bijdrage, 0); assert.equal(factuur.status, 'paid');
-  assert.equal(factuur.betaalBewijzen, undefined); assert.equal(factuur.verrekend.creditCenten, 25000);
+  assert.equal(factuur.betaalBewijzen, undefined); assert.equal(factuur.verrekend.creditCenten, 6500);
   f.stand.at = '2026-12-14T10:00:00.000Z';
   assert.deepEqual((await f.service.ronde()).fouten, []); assert.equal(f.providers.size, 1);
   assert.equal(f.db.data.lidmaatschapBetalingen.find(r => r.contractId === id).termijnen[1].status, 'voldaan');

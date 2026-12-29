@@ -200,6 +200,9 @@
   // voor Fluister: de tellers (en niets anders) zijn deelbaar
   window.FocusUI = {
     scores: () => Object.assign({}, mem.score),
+    versie: () => mem.versie,
+    // gewist in het geheugen van Rahul: dan ook hier. Zelf gekozen open en dicht blijft.
+    verwerk: r => { if (r && r.wis) { mem.score = {}; mem.laatst = {}; mem.versie = r.versie; bewaar(); } },
     reset: () => { mem = { score: {}, open: {}, dicht: {}, laatst: {}, gezien: {} }; bewaar(); }
   };
 })();

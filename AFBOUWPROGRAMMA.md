@@ -10,6 +10,30 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### PR #831 en aansluiting op actuele main
+
+Concept-PR: https://github.com/RahulRTG/nieuwe-rtg-website/pull/831.
+De eigenaar vroeg om de PR en voortzetting. De bestaande branch is gepusht;
+er is geen main-merge of productieactie uitgevoerd. Main `04c8dae86` wordt
+via een mergecommit geïntegreerd, zonder rebase of force-push. De broncode
+mergeert zonder tekstconflict; afgeleide registerconflicten zijn opgelost met
+actuele main als basis en regeneratie op de gecombineerde bron. Normwaarden
+uit main blijven behouden. De eerdere voorpoort op `03e626dba` kwalificeert
+deze nieuwe kandidaat niet.
+
+Na integratie: 229 gerichte tests groen, plus acht echte HTTP-conciërgeproeven
+met een nieuw routejournaal. De aanroepunie van 5800 routes behoudt expliciet
+historische main-waarnemingen; geen volledige nieuwe CI-meting. Herkomst en
+logs: `.release/rahul-universal/pr831-*`.
+
+CURE-beoordelingen voor deze integratie:
+- Schuldreductie: geen extra reductie geclaimd; main-metingen en hun afbouw
+  behouden. Extra gevolg-onbekend bij Rahul-lezen blijft expliciet meetwerk.
+- Consolidatie: dezelfde bureau-eigenaar, leesprojecties, stuurbeleid en
+  generators; geen tweede bron of nieuw uitvoeringssysteem.
+- Codeverwijdering: niet van toepassing; geen veilig bewezen redundante
+  runtimecode gevonden die voor deze integratie verwijderd moet worden.
+
 ### Vervolg: eigen conciërgezaken vinden zonder bekend zaaknummer
 
 Op basis van `0d0062adb` is de ontbrekende ontdekstap aangesloten. De bestaande

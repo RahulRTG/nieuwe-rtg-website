@@ -51,6 +51,15 @@ function sessie() {
   return (c && c.req && c.req.session) || null;
 }
 
+/* Het handvat van een KANTOORmedewerker of de eigenaar (kern/kantoor:
+   officeAuth zet req.officeKey), of null. ./ai-budget.js leest hieraan af dat
+   dit werk van het huis is en geen lid met een tegoed. Pas HIER uitgelezen,
+   om dezelfde reden als de sessie. */
+function kantoor() {
+  const c = huidig();
+  return (c && c.req && c.req.officeKey) || null;
+}
+
 /* Het pad van deze aanroep, of ''. ./ai-budget.js leest hieraan af of dit een
    oppervlak is dat nooit mag sluiten. */
 function pad() {
@@ -92,4 +101,4 @@ function contextMiddleware() {
   return (req, res, next) => inContext({ ip: req.ip || '', req }, () => next());
 }
 
-module.exports = { inContext, huidig, ip, sessie, pad, noteerUitvoering, uitvoeringen, contextMiddleware };
+module.exports = { inContext, huidig, ip, sessie, kantoor, pad, noteerUitvoering, uitvoeringen, contextMiddleware };

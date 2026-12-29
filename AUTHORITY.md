@@ -1080,14 +1080,13 @@ niet gebouwd -- de stand per onderdeel blijft in par. 4 en 5.
 
 ## 7a. Gebruiken vraagt een account (eigenaarsbesluit 19 oktober 2026)
 
-**Iedereen moet ingelogd zijn om iets te gebruiken, met minimaal een gratis
-account.** "Minimaal": een functie mag meer vragen (een pas, een gekeurde
-identiteit, een rol), nooit minder. Een gastsessie zonder account bestaat buiten
-de demo niet. Uitgevoerd door de APPWERKT-agent Toegang; de doorlopende toets is
+**Gebruik vraagt een account met minimaal een gratis account, behalve de
+expliciete uitzonderingen hieronder.** Een functie mag daarnaast een pas,
+gekeurde identiteit of rol vragen. Uitgevoerd door de APPWERKT-agent Toegang; de doorlopende toets is
 de bezoekersvorm in `scripts/lib/doelgroepsessies.js`: een uitgelogde bezoeker
 bereikt buiten de uitzonderingen niets.
 
-Zeven uitzonderingen, elk met de reden in `scripts/lib/publiek.js`:
+Uitzonderingen, elk met de reden in `scripts/lib/publiek.js`:
 
 1. inlog, registratie en wachtwoordherstel;
 2. de ballotage-intake vóór het account;
@@ -1097,12 +1096,35 @@ Zeven uitzonderingen, elk met de reden in `scripts/lib/publiek.js`:
 6. machine-tot-machineverkeer met een eigen handtekening, en een tv of tweede
    scherm dat koppelt met een eenmalige code van een ingelogd lid;
 7. wat de wet openbaar wil: de jaarverslagen van de RTFoundation (ANBI), en niets
-   daarnaast.
+   daarnaast;
+8. de accountloze Diner-tafelgast uit de gebruikersopdracht van 20 december
+   2026: uitsluitend een door de manager expliciet uitgegeven `diner-tafel`-QR.
+   De server maakt een tijdelijke deelnemer (`Gast N`) op die gewone tafel en
+   bindt iedere vervolgactie en betaalherhaling aan de actuele uitgifte, het
+   doel, de plek, het verval en de intrekking. Een oude QR krijgt deze scope
+   alleen door bewuste rotatie. Kamer, club, bezorgen en persoonlijke Pay
+   krijgen hierdoor geen toegang. Een aangeboden Authorization-header wordt
+   altijd gecontroleerd, ook als hij leeg, ongeldig of ingetrokken is; er is
+   dan geen terugval naar anoniem. Een account dat aanschuift houdt zijn
+   accountbinding. Leeftijd blijft een door personeel te verifiëren feit.
+   Een gewone bon of tegoed mag aan de eigen tafelsessie worden gekoppeld;
+   de actuele toegang en bonsoort worden vóór de bindingsmutatie herlezen.
+   Iedere meegegeven transportsleutel bij accountloos aanschuiven
+   (`Idempotency-Key` of `idem`, `idempotentieSleutel`, `idempotencyKey` in de
+   body) heeft de vorm van 32 hextekens of een canonieke UUIDv4. De client moet
+   deze willekeurig genereren met zijn cryptografische toevalbron; formaat
+   bewijst geen entropie.
+   Alleen daarmee kan het verloren instapantwoord binnen het bestaande
+   transportcachevenster worden hervat, na actuele QR-controle en zonder
+   tweede deelnemer of QR-verbruik. Zonder transportsleutel blijft het eenmalige
+   antwoord gelden. Beide bestaande kasten hervatten in hun oorspronkelijke
+   volgorde na de actuele toegang, ook na wachten; sleutelprioriteit blijft
+   gelijk. Accountjoins behouden hun bestaande sleutelformaten.
 
 Uitgewerkt op dezelfde dag:
 
 - Een kind of gastprofiel hangt aan het account van een ouder of eigenaar.
-- Een klant aan tafel, op een gastlink of bij een vacature maakt in het scherm
+- Een klant aan tafel buiten uitzondering 8, op een gastlink of bij een vacature maakt in het scherm
   zelf snel een gratis account (`public/shared/accountdeur.js`) en gaat daarna
   verder waar hij was.
 - Aannemen koppelt de nieuwe medewerker direct aan zijn account, zonder kassacode.

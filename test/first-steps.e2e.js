@@ -48,7 +48,7 @@ test('Four editorial first visits: responsive, language, shared Edge and real fi
     async function open(app, first = true, suffix = '') {
       await page.goto(srv.base + '/apps/' + app + '.html' + suffix, { waitUntil: 'domcontentloaded' });
       if (first) await page.waitForSelector(DS.has(app) ? '[data-rtg-first-steps]' : '.rtg-first-steps');
-      if (DS.has(app)) await page.waitForSelector('.ds-edge__balk');
+      if (DS.has(app)) await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
       else if (!suffix) await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
       await page.evaluate(() => document.fonts.ready);
     }

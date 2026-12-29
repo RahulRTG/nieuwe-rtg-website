@@ -17,7 +17,13 @@ module.exports = function maakMirrorWachtrij(o) {
     if (timer.unref) timer.unref();
   }
 
-  async function flush() {
+  /* Eén ronde tegelijk. Wie afsluit terwijl een ronde loopt, moet daarop wachten: die
+     ronde heeft de rijen al uit de wachtrij gehaald, dus een tweede ronde ernaast vindt
+     niets, en de verbinding ging dan dicht onder een rij die nog onderweg was. */
+  let bezig = Promise.resolve();
+  function flush() { const beurt = bezig.then(ronde); bezig = beurt.catch(() => {}); return beurt; }
+
+  async function ronde() {
     timer = null;
     const pg = o.postgres();
     if (!pg || !o.gereed()) return;

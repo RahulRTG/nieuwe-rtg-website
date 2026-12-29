@@ -123,3 +123,19 @@ test('4. beoordelingen: na afronding, een per klus, score op het Dienstenplein',
     'het Dienstenplein toont de score');
   assert.ok(!JSON.stringify(mall.body.diensten).includes('Prolid'), 'nergens echte namen');
 });
+
+test('Agenda: gelijktijdige ritmestarts delen dezelfde actuele capaciteitspoort', async () => {
+  const datum = werkdagVooruit(100);
+  assert.equal((await api(base, '/api/supplier/vak/capaciteit', { capaciteit: 1 }, zaak.token)).status, 200);
+  const slots = await api(base, '/api/booking/slots', { supplierCode: 'VERDIA', serviceId: 'h1', date: datum }, lid.token);
+  assert.equal(slots.status, 200); assert.ok(slots.body.tijden.length);
+  const tijd = slots.body.tijden[0];
+  const antwoorden = await Promise.all([lid, lid2].map(wie => api(base, '/api/vak/ritme/start',
+    { supplierCode: 'VERDIA', serviceId: 'h1', intervalWeken: 2, tijd, start: datum }, wie.token)));
+  assert.deepEqual(antwoorden.map(r => r.status).sort(), [200, 409]);
+  const pro = await api(base, '/api/supplier/vak/pro', {}, zaak.token);
+  assert.equal(pro.status, 200);
+  assert.equal(pro.body.ritmes.filter(r => r.laatst === datum && r.tijd === tijd).length, 1);
+  const na = await api(base, '/api/booking/slots', { supplierCode: 'VERDIA', serviceId: 'h1', date: datum }, lid.token);
+  assert.equal(na.body.tijden.includes(tijd), false);
+});

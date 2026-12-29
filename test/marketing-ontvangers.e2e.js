@@ -57,6 +57,12 @@ test.after(async () => {
   finally { if (srv) await stop(srv.child); if (dataDir) fs.rmSync(dataDir, { recursive: true, force: true }); }
 });
 
+// Een omgeleid verzoek kan bij het sluiten nog onderweg zijn. Zonder dit valt zijn afgebroken antwoord buiten de toets.
+async function dicht(ctx) {
+  for (const page of ctx.pages()) await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await ctx.close();
+}
+
 async function open(pad, meer) {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', ...meer });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, manager);
@@ -84,7 +90,7 @@ test('RTMAIL van de zaak: verzonden toont een mailing met een aantal en zonder o
     assert.equal(plat(alles).includes(plat(lid.naam)), false, 'het lid staat nergens');
     assert.equal(/\bnull\b|undefined/.test(alles), false, 'geen kale null op het scherm');
     assert.deepEqual(fouten, []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });
 
 /* De PR-kamer los op een pagina, met een api die weigert zoals die van leverancier.js. */
@@ -182,7 +188,7 @@ test('PR Plus: wat u typt blijft staan als er in de zaak iets gebeurt, en de lij
     assert.deepEqual(await staat('prNbOnd'), ['Nieuws van het huis']);
     assert.deepEqual(fouten, []);
   } finally {
-    await ctx.close();
+    await dicht(ctx);
     for (const c of (await post('/api/supplier/pr/overzicht', {}, manager)).campagnes) if (c.status === 'gepland') await post('/api/supplier/pr/plan/weg', { id: c.id }, manager);
     await post('/api/supplier/photo/remove', { index: 0 }, manager);
   }
@@ -203,7 +209,7 @@ test('PR Plus: de nieuwsbriefkaart telt in woorden, voor en na het versturen', {
     assert.deepEqual(await page.evaluate(() => window.MELDINGEN), ['Verstuurd aan minder dan 5 aangemelde leden.']);
     assert.equal(/\bnull\b|undefined/.test(await kaart.innerText()), false);
     assert.deepEqual(fouten, []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });
 
 test('PR Plus: een tegengehouden post kan opnieuw; die van de balie gaat daar terug', { skip }, async () => {
@@ -239,7 +245,7 @@ test('PR Plus: een tegengehouden post kan opnieuw; die van de balie gaat daar te
     const over = (await post('/api/supplier/pr/overzicht', {}, manager)).campagnes.filter((c) => c.soort === 'deal');
     assert.deepEqual(over.map((c) => [c.titel, c.tekst, c.status]), [['Lunch voor leden', 'Drie gangen op vrijdag.', 'gepland']]);
     assert.deepEqual(fouten.filter((f) => !/40[39]/.test(f)), []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });
 
 /* DE KLOK VAN DE MANAGER, NIET DIE VAN DE SERVER. Lima loopt met geen enkele server in huis
@@ -270,7 +276,7 @@ test('PR Plus: wie tien uur kiest krijgt tien uur, waar de server ook staat', { 
     assert.equal(c.publiceerOp, dag + 'T15:00:00.000Z');
     await post('/api/supplier/pr/plan/weg', { id: c.id }, manager);
     assert.deepEqual(fouten, []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });
 
 /* DE OUDE POST GAAT ALLEEN WEG ALS HET FORMULIER ZEGT DAT U HEM VERVANGT. Het scherm onthield
@@ -327,7 +333,7 @@ test('PR Plus: een tegengehouden post verdwijnt alleen als het formulier zegt da
     await rijVan(page, 'Post D van vorige week.').waitFor({ state: 'detached' });
     assert.deepEqual([await page.inputValue('#prTekst'), await versie.innerText()], ['Post D van vorige week.', '']);
     assert.deepEqual(fouten, []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });
 
 /* EEN KNOP DOET EEN DING TEGELIJK. Het verzoek wordt hier vastgehouden, zodat de tweede klik
@@ -372,7 +378,7 @@ test('PR Plus: twee keer op Plan in is een verzoek, en na een weigering kan het 
     await page.waitForFunction(() => window.MELDINGEN.length === 4);
     assert.equal(await page.evaluate(() => window.MELDINGEN[3]), 'Ingepland; RTG publiceert vanzelf.');
     assert.deepEqual(fouten.filter((f) => !/400/.test(f)), []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });
 
 /* EEN WEIGERING ZEGT DAT HET INTUSSEN ANDERS IS: een collega was eerder, of de klok
@@ -408,7 +414,7 @@ test('PR Plus: was een ander eerder, dan zegt de kamer dat en klopt haar lijst w
     await page.evaluate(() => { document.getElementById('prPlusWortel').remove(); const n = document.createElement('div'); n.innerHTML = '<div id="prPlusWortel"></div>'; document.body.append(n); RTGZaakPR.bind(n); });
     await page.waitForFunction(() => /Er kwam geen antwoord van RTG\. Controleer uw verbinding\.$/.test(document.getElementById('prPlusWortel').innerText));
     assert.deepEqual(fouten.filter((f) => !/404|ERR_CONNECTION_RESET/.test(f)), []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });
 
 /* DE ECHTE KANTOORKAMER OP EEN TELEFOON, met de stijl van dat scherm zelf. */
@@ -465,5 +471,5 @@ test('PR Plus op 360 breed: elke knop past, en weghalen vraagt het een keer na',
     await rij.waitFor({ state: 'detached' });
     assert.equal((await planning()).some((t) => /Een post die op zijn moment/.test(t)), false);
     assert.deepEqual(fouten, []);
-  } finally { await ctx.close(); }
+  } finally { await dicht(ctx); }
 });

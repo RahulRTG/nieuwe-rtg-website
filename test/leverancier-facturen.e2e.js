@@ -106,17 +106,21 @@ test('een medewerker ziet de stand en geen knop; het scherm zegt dat een prijs i
 async function inDeOpslag(doe) {
   await stopNet(srv.child);
   const pad = path.join(dataDir, 'db.json'), data = JSON.parse(fs.readFileSync(pad, 'utf8'));
-  const kern = require('../server/kern/facturatie').maakFacturatie({ db: { data }, save() {}, crypto: require('crypto'),
+  // de factuurkern schrijft alleen binnen haar collectiepoort; hier is dat deze stilstaande opslag
+  const bewerkCollectie = (vorm, werk) => werk(data, { bestaat: { facturen: true, factuurTeller: true, suppliers: true } });
+  const kern = require('../server/kern/facturatie').maakFacturatie({ db: { data }, save() {}, crypto: require('crypto'), bewerkCollectie,
     findSupplier: (code) => data.suppliers.find((s) => s.code === code), inBundel: () => true });
+  const inPoort = (werk) => kern.metCollecties({}, {}, (_w, motor) => werk(motor));
   const klus = (id, extra) => ({ factuurId: id, verkoperCode: 'KIKUNOI', actor: 'proef', reden: 'Afgesproken correctie', ...extra });
-  doe({
-    crediteer(id, terugbetaalDatum) {
+  await doe({
+    async crediteer(id, terugbetaalDatum) {
       const b = klus(id, { creditregels: [{ bronRegel: 0, bedragMinor: 12100 }], terugbetaalDatum });
-      const r = kern.crediteerInBundel({ ...b, akkoord: true, bronVersie: kern.creditnotaVoorbeeld(b).bronVersie });
+      const bronVersie = kern.creditnotaVoorbeeld(b).bronVersie;
+      const r = await inPoort((motor) => motor.crediteerInBundel({ ...b, akkoord: true, bronVersie }));
       assert.equal(r.ok, true, JSON.stringify(r));
     },
-    ontvang(id, bedragMinor) {
-      const r = kern.afwikkelInBundel(klus(id, { versie: 0, soort: 'ontvangst', bedragMinor, referentie: 'BANK-1', datum: '2026-01-01' }));
+    async ontvang(id, bedragMinor) {
+      const r = await inPoort((motor) => motor.afwikkelInBundel(klus(id, { versie: 0, soort: 'ontvangst', bedragMinor, referentie: 'BANK-1', datum: '2026-01-01' })));
       assert.equal(r.ok, true, JSON.stringify(r));
     },
     kassabon: () => kern.boek({ soort: 'verkoop', verkoperCode: 'KIKUNOI', regels: [{ omschrijving: 'Koffie', aantal: 1, stuk: 3 }], methode: 'pin' })
@@ -135,7 +139,7 @@ test('de zaak en het lid lezen dezelfde stand: open, deels open, betaald, geld t
   for (const naam of ['open', 'deels', 'betaald', 'terug', 'verrekend']) f[naam] = await maak('Stand ' + naam, { codenaam });
   f.pin = await maak('Stand pin', { codenaam, methode: 'pin' });
   for (const naam of ['betaald', 'terug']) await post('/api/supplier/facturen/betaald', { id: f[naam].id, betaald: true }, manager);
-  await inDeOpslag((k) => { k.crediteer(f.terug.id, '2027-02-01'); k.crediteer(f.verrekend.id); k.ontvang(f.deels.id, 4000); });
+  await inDeOpslag(async (k) => { await k.crediteer(f.terug.id, '2027-02-01'); await k.crediteer(f.verrekend.id); await k.ontvang(f.deels.id, 4000); });
   await inloggen();
 
   const zinnen = (wie) => ({ open: '· open, te betalen uiterlijk ' + f.open.vervaldatum, deels: '· nog € 81,00 open, te betalen uiterlijk ' + f.deels.vervaldatum,

@@ -182,3 +182,134 @@ test('7. motor-modus zonder URL faalt bij het opbouwen, niet pas bij de eerste b
     assert.throws(() => maakBank(), /RTG_MOTOR_GELD=motor maar geen/, 'bank ook');
   });
 });
+
+/* Paarlezer: uitsluitend protocolfixtures. Financiële bron/snapshot en beide
+   echte regels worden afzonderlijk in pay-motorbron.test.js beproefd. */
+const paarVerwachting = () => ({
+  genesisId: 'g-' + '12'.repeat(16), minRevisie: '9007199254740993',
+  boekingen: [0, 1].map(i => ({ economischeSleutel: 'pay-stap:' + String(i + 1).repeat(64),
+    van: 'partner:zaak', naar: i ? 'rtg:kosten' : 'lid:A', centen: i ? 25 : 250,
+    soort: 'terug', ref: 'ref-1', boekingId: 'PB-' + i }))
+});
+function paarBody(p = paarVerwachting()) {
+  return { ok: true, schema: 'rtg-pay-boekingpaar-v1',
+    bron: { genesisId: p.genesisId, revisie: p.minRevisie || '2' },
+    boekingen: p.boekingen.map(({ economischeSleutel, boekingId, ...beweging }) =>
+      ({ economischeSleutel, boeking: { id: boekingId, ...beweging } })) };
+}
+const protocolAntwoord = (body, status = 200) => ({ status, text: async () => JSON.stringify(body) });
+
+test('Motorpaar protocol: valideert alle callerbindingen vóór I/O, zonder coercie of getters', async () => {
+  await metEnv({ ...AAN, RTG_MOTOR_EXPECT_GENESIS: paarVerwachting().genesisId }, async () => {
+    let verzoeken = 0, getters = 0;
+    const client = maakPay({ fetch: async () => { verzoeken++; return protocolAntwoord(paarBody()); } });
+    const fout = [null, [], {}, { ...paarVerwachting(), onverwacht: true }];
+    for (const waarde of [undefined, null, '', 'g-fout', 123]) fout.push({ ...paarVerwachting(), genesisId: waarde });
+    for (const waarde of [1, 9007199254740992, 1n, '01', '-1', '+1', '1.0', '18446744073709551616', null])
+      fout.push({ ...paarVerwachting(), minRevisie: waarde });
+    for (const aantal of [0, 1, 3]) {
+      const p = paarVerwachting(); p.boekingen = Array.from({ length: aantal }, () => p.boekingen[0]); fout.push(p);
+    }
+    const dubbel = paarVerwachting(); dubbel.boekingen[1].economischeSleutel = dubbel.boekingen[0].economischeSleutel; fout.push(dubbel);
+    for (const veld of ['economischeSleutel', 'van', 'naar', 'centen', 'soort', 'ref']) {
+      const p = paarVerwachting(); delete p.boekingen[0][veld]; fout.push(p);
+    }
+    for (const [veld, waarden] of Object.entries({ economischeSleutel: ['', 'vrije-sleutel', 1],
+      van: ['', 1], naar: ['', 1, 'partner:zaak'], soort: ['', 1], ref: ['', 1], boekingId: ['', null, 1],
+      centen: ['250', 250.5, 0, -1, 500001, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1] })) {
+      for (const waarde of waarden) {
+        const p = paarVerwachting(); p.boekingen[0][veld] = waarde; fout.push(p);
+      }
+    }
+    const access = paarVerwachting(); Object.defineProperty(access.boekingen[0], 'centen', { enumerable: true, get() { getters++; return 250; } });
+    fout.push(access, new Proxy(paarVerwachting(), {}));
+    const erf = Object.create(paarVerwachting()); fout.push(erf);
+    for (const p of fout) {
+      const r = await client.boekPaarBekend(p);
+      assert.equal(r.onbekend, true); assert.equal(r.status, 400); assert.notEqual(r.ok, true);
+    }
+    assert.equal(verzoeken, 0); assert.equal(getters, 0);
+  });
+});
+
+test('Motorpaar protocol: eigen kopie, sleutelvolgorde, exacte u64 en expliciete oorspronkelijke IDs', async () => {
+  await metEnv({ ...AAN, RTG_MOTOR_TOKEN: 'paar-token' }, async () => {
+    const p = paarVerwachting(), origineel = structuredClone(p);
+    let los, gezien;
+    const wacht = new Promise(r => { los = r; });
+    const client = maakPay({ fetch: async (url, opties) => {
+      gezien = { url, koppen: opties.headers, body: JSON.parse(opties.body) };
+      await wacht;
+      const antwoord = paarBody(origineel); antwoord.boekingen.reverse();
+      antwoord.bron.revisie = '18446744073709551615';
+      return protocolAntwoord(antwoord);
+    } });
+    const werk = client.boekPaarBekend(p);
+    p.genesisId = 'g-' + '34'.repeat(16); p.boekingen[0].centen = 1; p.boekingen.reverse();
+    los(); const r = await werk;
+    assert.equal(r.ok, true); assert.equal(r.bron.revisie, '18446744073709551615');
+    assert.deepEqual(r.boekingen.map(x => x.boeking.id), ['PB-0', 'PB-1']);
+    assert.deepEqual(gezien.body, { paar: origineel });
+    assert.equal(gezien.url, AAN.RTG_MOTOR_GELD_URL + '/api/pay/boekbekend');
+    assert.equal(gezien.koppen['x-rtg-motor-token'], 'paar-token');
+    assert.deepEqual(Object.keys(r).sort(), ['boekingen', 'bron', 'ok', 'schema']);
+    assert.deepEqual(Object.keys(r.boekingen[0].boeking).sort(), ['centen', 'id', 'naar', 'ref', 'soort', 'van']);
+
+    const zonder = paarVerwachting(); delete zonder.minRevisie;
+    for (const b of zonder.boekingen) { delete b.boekingId; b.ref = null; }
+    const a = paarBody(zonder); a.boekingen.forEach((b, i) => { b.boeking.id = 'actueel-' + i; });
+    const actueel = await maakPay({ fetch: async () => protocolAntwoord(a) }).boekPaarBekend(zonder);
+    assert.equal(actueel.ok, true, 'zonder historische IDs alleen actuele aanwezigheid in de expliciet verwachte bron');
+  });
+});
+
+test('Motorpaar protocol: afwijking van één regel of de gezamenlijke envelop weigert het hele paar', async () => {
+  await metEnv(AAN, async () => {
+    const wijzigingen = [
+      b => { b.ok = false; }, b => { b.ok = 'true'; }, b => { delete b.ok; },
+      b => { b.schema = 'oud'; }, b => { delete b.bron; }, b => { b.bron.genesisId = 'g-' + '34'.repeat(16); },
+      b => { b.bron.revisie = '9007199254740992'; }, b => { b.bron.revisie = 9007199254740994; },
+      b => { b.bron.revisie = '01'; }, b => { b.bron.revisie = '18446744073709551616'; },
+      b => { b.boekingen.pop(); }, b => { b.boekingen.push(b.boekingen[0]); },
+      b => { b.boekingen[1] = structuredClone(b.boekingen[0]); },
+      b => { b.boekingen[1].boeking.id = b.boekingen[0].boeking.id; },
+      b => { b.boekingen[1].economischeSleutel = 'pay-stap:' + 'f'.repeat(64); },
+      b => { b.boekingen[0].boeking.id = 'ander-id'; }, b => { delete b.boekingen[1].boeking.id; },
+      b => { b.boekingen[0].boeking.centen = '250'; }, b => { b.boekingen[0].boeking.centen = 250.1; },
+      b => { b.saldoVan = 10; }, b => { b.bron.saldi = {}; }, b => { b.boekingen[0].boeking.saldo = 10; }
+    ];
+    for (const veld of ['van', 'naar', 'centen', 'soort', 'ref']) {
+      wijzigingen.push(b => { b.boekingen[1].boeking[veld] = veld === 'centen' ? 26 : 'afwijkend'; });
+      wijzigingen.push(b => { delete b.boekingen[1].boeking[veld]; });
+    }
+    for (const wijzig of wijzigingen) {
+      const b = paarBody(); wijzig(b);
+      const r = await maakPay({ fetch: async () => protocolAntwoord(b) }).boekPaarBekend(paarVerwachting());
+      assert.equal(r.onbekend, true); assert.notEqual(r.ok, true); assert.equal(r.boekingen, undefined);
+    }
+    for (const status of [201, 202, 204, 400, 401, 404, 409, 500, 503]) {
+      const r = await maakPay({ fetch: async () => protocolAntwoord(paarBody(), status) }).boekPaarBekend(paarVerwachting());
+      assert.equal(r.onbekend, true); assert.equal(r.status, status); assert.equal(r.boekingen, undefined);
+    }
+  });
+});
+
+test('Motorpaar protocol: malformed, netwerkfout, echte abort en uitstand blijven onbevestigd', async () => {
+  await metEnv({ ...AAN, RTG_MOTOR_GELD_TIMEOUT: '5' }, async () => {
+    const fixtures = [
+      async () => ({ status: 200, text: async () => '{stuk' }),
+      async () => { throw Error('verbinding verbroken'); },
+      async (_, { signal }) => new Promise((ok, fout) => signal.addEventListener('abort', () => {
+        const e = Error('afgebroken'); e.name = 'AbortError'; fout(e);
+      }, { once: true }))
+    ];
+    for (const fetch of fixtures) {
+      const r = await maakPay({ fetch }).boekPaarBekend(paarVerwachting());
+      assert.equal(r.onbekend, true); assert.equal(r.status, 502); assert.notEqual(r.ok, true);
+    }
+  });
+  await metEnv({ ...AAN, RTG_MOTOR_GELD: 'schaduw' }, async () => {
+    const r = await maakPay({ fetch: () => assert.fail('uitstand doet geen I/O') }).boekPaarBekend(paarVerwachting());
+    assert.equal(r.onbekend, true); assert.equal(r.status, 503);
+  });
+});

@@ -5,7 +5,8 @@
     const API = RTGApp.maakAPI({ foutTekst: 'API-fout' });
     const bindingen = new WeakMap(), apiCall = API.call.bind(API);
     let generatie = 0;
-    function verwerpOudeState(){ generatie++; }
+    API.sessieVersie = () => generatie;
+    function verwerpOudeState(){ generatie++; if (typeof wisHerstelBijSessie === 'function') wisHerstelBijSessie(); }
     API.call = function(pad, body, herkans){
       const token = API.token, begonnen = generatie;
       return apiCall(pad, body, herkans).then(function(data){

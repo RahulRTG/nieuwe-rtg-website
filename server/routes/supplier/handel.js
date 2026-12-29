@@ -51,8 +51,9 @@ module.exports = (kern) => {
   app.post('/api/supplier/handel/leveren', supplierAuth, (req, res) => {
     uit(res, handelsketen.leveren(req.supplier, req.body.id, req.body || {}));
   });
-  app.post('/api/supplier/handel/factureren', supplierAuth, (req, res) => {
+  app.post('/api/supplier/handel/factureren', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    uit(res, handelsketen.factureren(req.supplier, req.body.id, req.body || {}));
+    uit(res, await handelsketen.factureren(req.supplier, req.body.id, req.body || {},
+      { actueel: () => req.zaakAuthority({ manager: true }) }));
   });
 };

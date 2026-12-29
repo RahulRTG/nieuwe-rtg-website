@@ -26,7 +26,7 @@ const inHaarBoeken = (a) => ['in_behandeling', 'afgerond'].includes(a.status) ||
 
 module.exports = ({ eigenC, plek, versie }) => {
   function persoonEruit(a) {
-    Object.assign(a, { key: null, codename: WEG, wat: OP_VERZOEK, plek: plek.plekVan({}), budget: null,
+    Object.assign(a, { key: null, tier: null, codename: WEG, wat: OP_VERZOEK, plek: plek.plekVan({}), budget: null,
       sleutel: '', inhoud: '', laatste: null, resultaat: null, status: 'gesloten', versie: versie(a) + 1 });
     for (const v of a.verloop || []) v.tekst = null;
     for (const r of a.reacties || []) r.tekst = OP_VERZOEK;

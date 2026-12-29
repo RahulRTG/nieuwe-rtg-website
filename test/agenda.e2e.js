@@ -43,7 +43,7 @@ test('Agenda: maandraster, Rahul plant, uitnodigen op codenaam, ja zeggen en ICS
         localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1');
       }, token);
       await page.goto(base + '/apps/agenda.html', { waitUntil: 'domcontentloaded' });
-      await page.waitForSelector('body[data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk');
+      await page.waitForSelector('body[data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk', { state: 'attached' });
       await require('./helper').edgeBediening(page, 'Maand');
       await page.waitForSelector('.mgrid', { timeout: 15000 });
     };

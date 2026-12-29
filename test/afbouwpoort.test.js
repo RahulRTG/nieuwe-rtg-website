@@ -47,8 +47,14 @@ test('releasepoort geeft haar eigen slot door aan controles, maar niet aan buite
     const cp = require('node:child_process');
     const fs = require('node:fs');
     const echt = cp.spawnSync;
-    cp.spawnSync = (cmd, args, opties) => {
-      if (args[0] !== 'scripts/build.js') return echt(cmd, args, opties);
+    const P = require(${JSON.stringify(path.join(WORTEL, 'scripts/lib/pr-voorbereiding'))});
+    P.bronpoort = async () => ({kandidaat:{}}); P.zelfde = () => {};
+    const slots = require(${JSON.stringify(path.join(WORTEL, 'scripts/lib/voorbereidingsslot'))});
+    const metHost = slots.metHost;
+    slots.metHost = (root, werk, opties) => metHost(root, werk, {...opties,
+      hostslot:${JSON.stringify(path.join(map, 'host.lock'))}});
+    slots.proces = async (cmd, args, opties) => {
+      if (args[0] !== 'scripts/build.js') return {status:0};
       const kind = echt(process.execPath, [${JSON.stringify(probe)}], {...opties, encoding:'utf8', stdio:'pipe'});
       const buitenEnv = {...process.env};
       delete buitenEnv.RTG_AFBOUW_SLOT_ACTIEF;
@@ -87,7 +93,7 @@ test('releasepoort geeft haar eigen slot door aan controles, maar niet aan buite
   const onvoltooid = JSON.stringify({runId:'oude-run',taak:'releasepoort',stand:'RUNNING',
     wortel:{pid:process.pid,start:null},kring:[]});
   fs.writeFileSync(path.join(map, 'afloop.json'), onvoltooid);
-  const geblokkeerd = spawnSync(process.execPath, [path.join(map, 'scripts/release-gate.js')],
+  const geblokkeerd = spawnSync(process.execPath, ['--require', hook, path.join(map, 'scripts/release-gate.js')],
     {env,encoding:'utf8',timeout:20000});
   assert.notEqual(geblokkeerd.status, 0);
   assert.match(geblokkeerd.stderr, /oude-run/);
@@ -300,7 +306,7 @@ test('de releasepoort geeft elke stap kindOmgeving() mee, niet de kale omgeving'
      hem gebruikt. Zonder deze regel kan iemand de spawn terugzetten op
      `env: process.env` en blijft de proef hierboven groen. */
   const bron = fs.readFileSync(path.join(WORTEL, 'scripts', 'release-gate.js'), 'utf8');
-  const spawns = bron.match(/cp\.spawnSync\([^)]*\{[^}]*\}/g) || [];
-  assert.ok(spawns.length >= 1, 'de poort start zijn stappen met spawnSync');
+  const spawns = bron.match(/slots\.proces\([^)]*\{[^}]*\}/g) || [];
+  assert.ok(spawns.length >= 1, 'de poort start zijn stappen onder de bestaande hostlease');
   for (const s of spawns) assert.match(s, /env:\s*kindOmgeving\(/, 'elke stap erft de slotvlag: ' + s);
 });

@@ -69,7 +69,9 @@ module.exports = (ctx) => {
     zetChallenge('stapop:' + ceremonie, opties.challenge, { userId: String(user.id), doel: merk });
     return { status: 200, opties, ceremonie };
   }
-  async function stapOpMaak(user, ceremonie, antwoord, origin, hostnaam, doel) {
+  async function stapOpMaak(user, ceremonie, antwoord, origin, hostnaam, doel, bewaar) {
+    if (bewaar !== undefined && typeof bewaar !== 'function')
+      return { status:400, error:'Ongeldige opslag van de passkeybevestiging.' };
     const id = String(ceremonie || '');
     const aanvraag = /^[A-Za-z0-9_-]{32}$/.test(id) ? pakChallenge('stapop:' + id) : null;
     if (!aanvraag) return { status: 401, error: 'De bevestiging is verlopen; probeer het opnieuw.' };
@@ -80,6 +82,8 @@ module.exports = (ctx) => {
     if (aanvraag.doel !== String(doel || '')) return { status: 401, error: 'Deze bevestiging hoort bij een andere handeling.' };
     const cred = credsVan(user.id).find(c => c.id === (antwoord && antwoord.id));
     if (!cred) return { status: 401, error: 'Onbekende passkey voor dit account.' };
+    const stand = c => JSON.stringify([c.id, c.publicKey, c.at, c.counter || 0, c.laatstGebruikt || null]);
+    const verwacht = stand(cred), credentialId = cred.id;
     let uit;
     try {
       uit = await verifyAuthenticationResponse({ response: antwoord, expectedChallenge: aanvraag.challenge,
@@ -88,6 +92,20 @@ module.exports = (ctx) => {
         requireUserVerification: true });
     } catch (e) { return { status: 401, error: e.vervang || 'De passkey kon niet worden geverifieerd.' }; }
     if (!uit.verified) return { status: 401, error: 'De passkey kon niet worden geverifieerd.' };
+    if (bewaar) {
+      // De domeintransactie herleest de credentialrij onder haar slot. Alleen
+      // WebAuthn vergelijkt en past zijn gecontroleerde teller toe. Geen vroege
+      // requestwrite: teller en afhankelijke uitgifte committen samen of niet.
+      let toegepast = false;
+      return bewaar({ credentialId, pasToe(rij) {
+        const gevonden = Array.isArray(rij) ? rij.filter(c => c?.id === credentialId) : [];
+        if (toegepast || gevonden.length !== 1 || stand(gevonden[0]) !== verwacht) return false;
+        toegepast = true;
+        gevonden[0].counter = uit.authenticationInfo.newCounter;
+        gevonden[0].laatstGebruikt = klok.datum().toISOString();
+        return true;
+      } });
+    }
     cred.counter = uit.authenticationInfo.newCounter;
     cred.laatstGebruikt = klok.datum().toISOString();
     save();

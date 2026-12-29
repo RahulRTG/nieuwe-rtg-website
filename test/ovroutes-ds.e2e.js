@@ -34,7 +34,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = baas } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/ovroutes.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => !document.querySelector('#vBeheer').hidden || !document.querySelector('#vPoort').hidden);
   return { ctx, page, fouten };
 }

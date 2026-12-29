@@ -116,3 +116,31 @@ test('5. een leeg antwoord komt niet in het gesprek', async () => {
   const na = ((await api(base, '/api/chat/history', {}, lid)).body.messages || []).length;
   assert.equal(na, voor, 'niets gezegd, niets vastgelegd');
 });
+
+test('6. "vergeet alles" wist ook dit draadje, en zet het gewiste er niet weer in', async () => {
+  const lid = await registreer(base, 'rtg');
+  const draad = async () => (await api(base, '/api/chat/history', {}, lid)).body.messages || [];
+  await api(base, '/api/chat/send', { text: 'dit schreef ik aan RTG zelf' }, lid);
+  const eigen = (await draad()).length;
+  await api(base, '/api/fluister', { q: 'onthoud dat ik SYNTHETISCH-GEHEIM drink' }, lid);
+  assert.equal((await draad()).length, eigen, 'een weetje staat in het geheugen en niet ook nog in de chat');
+  await api(base, '/api/fluister', { q: 'waar staat SYNTHETISCH-GEHEIM op de planning' }, lid);
+  assert.equal((await draad()).length, eigen + 2);
+  assert.match((await api(base, '/api/fluister', { q: 'wat weet je over mij' }, lid)).body.antwoord, /ook in uw chat/);
+  const wis = await api(base, '/api/fluister', { q: 'vergeet alles' }, lid);
+  assert.equal(wis.status, 200);
+  assert.match(wis.body.antwoord, /Ook onze beurten in uw chat in de app zijn weg/);
+  assert.equal((await draad()).length, eigen, 'wat het lid aan RTG schreef blijft');
+  assert.doesNotMatch(JSON.stringify(await draad()), /SYNTHETISCH-GEHEIM/);
+  /* en via de knop, per weetje, net zo */
+  await api(base, '/api/fluister', { q: 'onthoud dat ik TWEEDE-GEHEIM lees' }, lid);
+  await api(base, '/api/fluister', { q: 'waar staat TWEEDE-GEHEIM' }, lid);
+  const p = (await api(base, '/api/fluister/profiel', {}, lid)).body;
+  assert.equal((await api(base, '/api/fluister/vergeet', { wat: 0, wisVersie: p.wisVersie }, lid)).status, 200);
+  assert.doesNotMatch(JSON.stringify(await draad()), /TWEEDE-GEHEIM/);
+});
+test('7. lukt het wissen van het draadje niet, dan heet het niet gewist', () => {
+  const stuk = { getMemberState() { throw Error('dicht'); } };
+  const r = require('../server/kern/ai/draad')({ accounts: stuk, broadcastSync() {} })({ id: 1, tier: 'rtg' }, { ok: true });
+  assert.equal(r.status, 503); assert.equal(r.ok, undefined);
+});

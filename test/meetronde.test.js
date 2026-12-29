@@ -39,3 +39,11 @@ test('2. elk instrument in de meetronde laadt', () => {
       s + ' laadt niet');
   }
 });
+
+test('3. een stap die over zijn tijd gaat meldt dat, en is geen bevinding', () => {
+  const { draai } = require(path.join(__dirname, '..', 'scripts', 'meetronde'));
+  const traag = draai(['-e', 'setInterval(() => {}, 1000)'], null, 0.005);
+  assert.equal(traag.afgekapt, 0.005); assert.equal(traag.code, null);
+  const vlot = draai(['-e', 'process.exit(1)']);
+  assert.equal(vlot.afgekapt, 0); assert.equal(vlot.code, 1);
+});

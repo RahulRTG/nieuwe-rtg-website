@@ -28,7 +28,9 @@ test('een laat Concern-antwoord vervangt nooit de inmiddels gekozen onderneming'
     const vb = (await api('/api/concern/vestiging/nieuw', { entiteit: b, naam: 'Locatie Bravo' }, token)).vestiging.id;
     const pw = laadPlaywright(); assert.ok(pw);
     browser = await pw.chromium.launch(browserOpties(pw));
-    const context = await browser.newContext({ storageState: { cookies: [], origins: [{ origin: srv.base,
+    // Zonder service worker: die neemt op een traag systeem halverwege de
+    // verzoeken over, en dan ziet page.route het tegengehouden antwoord nooit.
+    const context = await browser.newContext({ serviceWorkers: 'block', storageState: { cookies: [], origins: [{ origin: srv.base,
       localStorage: [{ name: 'rtg_member_token', value: token }, { name: 'rtg_cookieinfo_v1', value: '1' }] }] } });
     const page = await context.newPage(); const fouten = []; letOpFouten(page, fouten);
     let entiteitAanvragen = 0;
@@ -58,8 +60,9 @@ test('een laat Concern-antwoord vervangt nooit de inmiddels gekozen onderneming'
     assert.equal(await page.locator('[data-vestiging-beheer="' + vb + '"]').count(), 1);
     assert.equal(entiteitAanvragen, 4, 'één leesronde per keuze, geen stapelende change-handlers');
     // Een echte tweede tab wijzigt hetzelfde accountopslagvak terwijl een
-    // nieuw serverantwoord nog onderweg is. De gedeelde schil mag herladen;
-    // de test mag daarbij niet zelf het verwijderde token opnieuw injecteren.
+    // nieuw serverantwoord nog onderweg is. De gedeelde schil herlaadt dan
+    // (world-desktop-frame.js, storage); de test mag daarbij niet zelf het
+    // verwijderde token opnieuw injecteren.
     await page.unroute('**/api/concern/entiteit');
     let vrij2, ontvangen2, afgehandeld;
     const wacht2 = new Promise(resolve => { vrij2 = resolve; });
@@ -75,8 +78,13 @@ test('een laat Concern-antwoord vervangt nooit de inmiddels gekozen onderneming'
     const ander = await page.context().newPage();
     await ander.goto(srv.base + '/site/404.html', { waitUntil: 'domcontentloaded' });
     assert.equal(new URL(ander.url()).origin, new URL(page.url()).origin);
+    // De melding staat EERST op de oude pagina en pas na het herladen op de nieuwe.
+    // Wie op de tekst alleen wacht, meet op een traag systeem de oude pagina en
+    // wordt door het herladen onderbroken. Het merk verdwijnt met die pagina.
+    await page.evaluate(() => { window.__voorAccountwissel = true; });
     await ander.evaluate(() => localStorage.removeItem('rtg_member_token'));
-    await page.waitForFunction(() => /Uw account is gewijzigd|Log eerst in/.test(document.querySelector('#hoofd')?.textContent || ''));
+    await page.waitForFunction(() => !window.__voorAccountwissel &&
+      /Uw account is gewijzigd|Log eerst in/.test(document.querySelector('#hoofd')?.textContent || ''));
     assert.equal(await page.evaluate(() => localStorage.getItem('rtg_member_token')), null);
     vrij2(); await begrens(klaar2);
     await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));

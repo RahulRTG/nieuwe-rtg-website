@@ -15,6 +15,7 @@
 
    Draai los: node --test test/reizen-veilig.e2e.js */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -61,7 +62,7 @@ test('Reizen & Veilig toont het echte volgende moment, het echte aanbod en geeft
   try {
     const base = srv.base;
     const tok = await proeflid(base, TMP);
-    const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: morgen(), time: '08:00' }, tok);
+    const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: morgen(), time: '09:00' }, tok);
     assert.equal(bk.status, 200, 'boeking: ' + JSON.stringify(bk.data));
     assert.equal((await post(base, '/api/booking/pay', { ref: bk.data.boeking.ref }, tok)).status, 200, 'betaald');
 
@@ -79,7 +80,7 @@ test('Reizen & Veilig toont het echte volgende moment, het echte aanbod en geeft
        asynchroon op (/ds/shell.js laadt /ds/edge.js); wie eerder klikt, klikt
        op een tussenstand. Op de CI viel dat eens verkeerd uit (#631). Dus eerst
        wachten tot de Edge er staat. */
-    await page.waitForSelector('.ds-edge__balk [data-ds-edge="acties"]', { timeout: 20000 });
+    await page.waitForSelector('.ds-edge__balk [data-ds-edge="acties"]', { state: 'attached', timeout: 20000 });
 
     /* 1. HET MOMENT KOMT UIT MOVE: de titel van het echte onderdeel. */
     const moment = page.locator('[data-id=overzicht] [data-volgende] [data-lijn]').first();
@@ -101,7 +102,7 @@ test('Reizen & Veilig toont het echte volgende moment, het echte aanbod en geeft
 
     /* 2. HET AANBOD KOMT UIT DE CATALOGUS. */
     /* Langs de Edge, zoals een lid het in de eindstand ziet: Acties, dan Reizen. */
-    await page.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
     await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Reizen', exact: true }).click({ timeout: 15000 });
     const kaarten = page.locator('[data-id=reisblad] [data-reisaanbod] .ds-kaart--beeld');
     await kaarten.first().waitFor({ timeout: 15000 });

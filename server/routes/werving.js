@@ -115,10 +115,4 @@ module.exports = (kern) => {
     res.redirect(302, '/apps/app.html#werving=' + encodeURIComponent(code));
   });
 
-  /* zoekInvite en verbindLid gaan mee de kern in: de registratie
-     (routes/auth/account.js) wisselt de wervingscode in op het moment dat een
-     nieuw account wordt aangemaakt, en moet daarvoor bij dezelfde uitnodiging
-     kunnen als deze route. Een tweede kopie van die logica naast de eerste is
-     precies hoe twee regels over "wie mag bij een bedrijf" ontstaan. */
-  return { identiteitStap, zoekInvite, verbindCode, wisselCodeIn: uitnodiging.wisselCodeIn };
 };

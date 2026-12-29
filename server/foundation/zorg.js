@@ -99,6 +99,8 @@ function wisGezin(g) {
   if (typeof ctx.wisGezinsagenda !== 'function') throw new Error('gezinsagenda-wisser ontbreekt');
   ctx.wisGezinsagenda(g.code);
   delete G()[g.code]; save();
+  // foto's bij schoolwerk gaan meteen mee; lukt dat niet, dan bij de volgende ronde van de bewaarveger
+  if (ctx.bijlageBrug && ctx.bijlageBrug.veeg) ctx.bijlageBrug.veeg().catch(() => null);
   /* De gezinscode gaat mee (B18). Lukt dat nu niet, dan opent hij toch niets:
      zonder gezin, of bij een nieuw gezin op hetzelfde adres, weigert hij. */
   if (ctx.gezinscode) ctx.gezinscode.vergeet(g.code).catch(() => null);

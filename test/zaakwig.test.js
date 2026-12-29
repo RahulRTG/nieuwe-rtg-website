@@ -46,3 +46,19 @@ test('3. de kassa die een bon ophaalt telt als betaalactie', () => {
      poort van RTG Pay, en die heeft zijn eigen stop (kern/pay/stand.js). */
   assert.equal(isBetaalactie('POST', '/api/supplier/pos/checkout'), false);
 });
+
+test('4. de wig legt ZAAKWIG.json alleen vast op een schone boom', () => {
+  /* Hij schreef ook op een vuile boom, met een stempel `boomVuil: true` dat toch
+     repo-waarheid claimt -- en sinds de verwachte commit van de Beproeving alleen
+     op zijn eigen stappen staat, draait scripts/ci-lokaal.js deze wig ook in een
+     werkboom. De grendel staat nu op het schrijfmoment, net als bij de
+     tredeproef, en de indeling van scripts/stempelveiligheid.js ziet hem. */
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const sv = require('../scripts/stempelveiligheid');
+  const { zonderCommentaar } = require('../scripts/lib/bron');
+  const bron = zonderCommentaar(fs.readFileSync(path.join(__dirname, '..', 'scripts', 'zaakwig.js'), 'utf8'));
+  assert.equal(sv.klasseer('zaakwig.js', bron, ['werkstroom:ronde.yml']).klasse, 'SCHONE_BOOM_VEREIST');
+  assert.match(bron, /argv\.includes\('--vastleggen'\) && magSchrijven\(eisSchoneBoom\('zaakwig'\), 'ZAAKWIG\.json'\)\)\s*\{\s*fs\.writeFileSync\(path\.join\(WORTEL, 'ZAAKWIG\.json'\)/,
+    'de grendel hangt aan DEZE schrijfplek, niet ergens anders in het bestand');
+});

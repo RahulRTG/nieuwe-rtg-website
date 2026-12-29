@@ -83,6 +83,7 @@
 <link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <link href="/ds/componenten/schoolbel.css" rel="stylesheet">
+<link href="/ds/componenten/schoolwerk.css" rel="stylesheet">
 <link href="/ds/componenten/meelezen.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
 <link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
@@ -350,6 +351,9 @@ function plannerRij(it){
       (it.vak ? it.vak + ': ' : '') + it.titel,
       E('small', null, it.kind + (it.laat ? ' · was voor ' + it.deadline : ''))));
   }
+  // een opdracht heeft geen vinkje: hij is af als hij is ingeleverd
+  if (it.soort === 'opdracht') return E('div',{class:'rij'},
+    E('div',{class:'mid'}, 'Inleveren: ' + it.titel, E('small', null, it.kind + (it.laat ? ' · was voor ' + it.deadline : ''))));
   // een leerstap vinkt alleen de tiener zelf af: het leren is van hem/haar
   const knop = it.vanMij ? E('button',{class:'knop grijs mini', 'aria-label':'Leerstap afvinken', onclick:async()=>{
     try{
@@ -711,6 +715,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 <script src="school-extra.js" defer></script>
 <script src="school-portaal.js" defer></script>
 <script src="school-toets.js" defer></script>
+<script src="/shared/schoolbijlage-toon.js" defer></script>
+<script src="school-bijlage.js" defer></script>
+<script src="school-opdrachten.js" defer></script>
+<script src="school-lessen.js" defer></script>
 <script src="school-verlof.js" defer></script>
 <script src="school-dag.js" defer></script>
 <script src="school-oefenen.js" defer></script>

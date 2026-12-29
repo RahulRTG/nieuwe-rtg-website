@@ -1,6 +1,7 @@
 /* Approved daily rooms, proven with a real empty account and real mutations.
    Failed reads and empty searches are distinct. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -17,7 +18,7 @@ async function post(base, route, body, token) {
 async function language(page, code, name) {
   const huidige=(await page.locator('html').getAttribute('lang')).toUpperCase();
   if (await page.locator('html[data-ds]').count()) {
-    await page.locator('[data-ds-edge="menu"]').click();
+    await edgeUit(page); await page.locator('[data-ds-edge="menu"]').click();
     await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button',{name:/^(Instellingen|Settings)$/}).click();
   } else {
     await page.locator('#osMenuBtn').click();
@@ -47,8 +48,8 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       assert.ok(Object.hasOwn(routes, app), 'alleen een expliciet gemeten Daily-route');
       await page.goto(srv.base + routes[app], { waitUntil: 'domcontentloaded' });
       await page.waitForSelector('body[data-daily-state="' + state + '"]');
-      await page.waitForSelector('.ds-edge__balk');
-      await page.waitForSelector('[data-ds-edge="menu"]');
+      await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
+      await page.waitForSelector('[data-ds-edge="menu"]', { state: 'attached' });
       await page.evaluate(() => document.fonts.ready);
     }
     async function screenshot(name) {
@@ -62,7 +63,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
       await open(app);
       await page.waitForFunction(() => [...document.querySelectorAll('.daily-photo')].every(i => i.complete && i.naturalWidth));
       assert.equal(await page.locator('#dailyIntro h1').count(), 1);
-      assert.equal(await page.locator('.ds-edge__balk:visible').count(), 1);
+      assert.equal(await page.locator('.ds-edge__mond:visible').count(), 1);
       assert.equal(await page.locator('.rtg-adaptive-bar:visible').count(), 0);
       const fonts=await page.evaluate(async()=>{const s=getComputedStyle(document.documentElement),out=[];for(const token of ['--ds-letter-display','--ds-letter-tekst']){const faces=await document.fonts.load('400 16px '+s.getPropertyValue(token).trim().split(',')[0],'RTG dagelijkse kamer');out.push(faces.map(f=>f.status));}return out;});assert.ok(fonts.every(f=>f.length&&f.every(s=>s==='loaded')),app+': echte fontfaces');
       assert.equal(await page.locator('.rtg-reality-graph,.rtg-deep-nav,.kantoor-intro').count(), 0);
@@ -146,7 +147,7 @@ test('Daily rooms: first visit to real content, Edge, language, layout and recov
     await (await chooser).setFiles({ name: 'Reisplanning.txt', mimeType: 'text/plain', buffer: Buffer.from('Onze reisplanning.') });
     await page.waitForSelector('#lijst .item');
     page.once('dialog', d => d.accept('Reizen'));
-    await page.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
     await page.locator('#dsEdgeBlad').getByRole('button',{name:'+ Map',exact:true}).click();
     await page.waitForSelector('#mappen .mapkaart');
     const files = await post(srv.base, '/api/bestanden/mijn', {}, reg.token);

@@ -22,7 +22,7 @@ async function context(auth = token) {
 const isDs = (page) => page.locator('html[data-ds]').count().then(n => n > 0);
 async function open(page, route = '/apps/wereld.html') {
   await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('body[data-rtg-desktop], html[data-ds] .ds-edge__balk');
+  await page.waitForSelector('body[data-rtg-desktop], html[data-ds] .ds-edge__balk', { state: 'attached' });
   if (await isDs(page)) return;
   await page.waitForSelector('body[data-rtg-adaptive-ready="true"]');
   await page.waitForFunction(() => !document.body.hasAttribute('data-rtg-world-start') || document.body.dataset.rtgWorldStart === 'ready');

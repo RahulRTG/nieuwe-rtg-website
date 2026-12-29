@@ -124,13 +124,25 @@ const STROMEN = [
     waarom: 'sinds N14 wist /api/live/stop de positie; de bewaarveger van zeven dagen is het vangnet voor wie ' +
       'nooit op stop drukt. Tot 29 september zette stoppen alleen active op false (NAVIGATIE.md par. 6.2).' },
 
-  { naam: 'rit-vertrekpunt', wat: 'de live-positie die bij een ritaanvraag in de vervoersopdracht wordt gekopieerd',
-    bron: [S('routes/member/onderweg.js', 'const vanaf = (L && Number.isFinite(L.lat)) ? L : (zaak && zaak.loc) || null;')],
+  /* TWEE INGANGEN, EEN STROOM. Een losse ritaanvraag en de ritten van een hele
+     reis (kern/mobiliteit/heelreis-stappen.js) gaan allebei langs opdrachtMaak,
+     en daar landt het punt in de opdracht. De hele reis zelf (mobHeleReizen)
+     draagt alleen plaatsnamen -- test/heelreis.test.js eist dat er geen lat of
+     lng in staat -- en is dus geen eigen stroom. In GEEN_STROOM hoort dat
+     bestand ook niet: het punt wordt er niet alleen doorgerekend, het blijft in
+     de opdracht staan tot de rit voorbij is. Vandaar een tweede bron hier, met
+     een citaat per punt, en geen reden daar. */
+  { naam: 'rit-vertrekpunt', wat: 'het punt dat bij een ritaanvraag in de vervoersopdracht wordt gekopieerd: de live-positie, ' +
+      'of het vertrek- en eindpunt van een rit uit een hele reis',
+    bron: [S('routes/member/onderweg.js', 'const vanaf = (L && Number.isFinite(L.lat)) ? L : (zaak && zaak.loc) || null;'),
+      S('kern/mobiliteit/heelreis-stappen.js', 'van: { lat: punten.van.lat, lng: punten.van.lng, label: punten.van.label || punten.van.naam },'),
+      S('kern/mobiliteit/heelreis-stappen.js', 'naar: { lat: punten.naar.lat, lng: punten.naar.lng, label: punten.naar.label || punten.naar.naam }')],
     collectie: 'mobOpdrachten', sleutel: 'sessiesleutel', van: 'lid', klasse: 'toegestaan',
     termijn: { soort: 'venster', bewijs: S('kern/mobiliteit/voortgang.js', 'if (VOORBIJ.has(status)) wisRitpunten(o, nu());') },
     waarom: 'sinds N16 is het ophaalpunt exact zolang de rit loopt (de chauffeur moet je vinden) en houdt het bij ' +
       'afronden alleen zijn label, zoals op de factuur (kern/mobiliteit/ritpunten.js). Tot 29 september ontsnapte de ' +
-      'kopie aan de zevendagenveger van db.data.live.' },
+      'kopie aan de zevendagenveger van db.data.live. De ritten van een hele reis zijn gewone opdrachten en gaan ' +
+      'langs dezelfde wis, ook als de reis ze annuleert of verzet; de hele reis zelf bewaart alleen plaatsnamen.' },
 
   { naam: 'ritlijn', wat: 'de posities van een lopende rit (chauffeur en dus reiziger)',
     bron: [S('kern/mobiliteit/voortgang.js', 'o.positie = { lat: punt.lat, lng: punt.lng, at: nu() };')],

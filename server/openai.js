@@ -118,7 +118,11 @@ class OpenAI {
     this.modelVoor = typeof opts.modelVoor === 'function' ? opts.modelVoor : (params) => kiesModel(params && params.model);
     this.reasoningEffort = opts.reasoningEffort || '';
     const zelf = this;
-    this.messages = { async create(params) {
+    /* Deze client kan zijn antwoord in stukken doorgeven (./openai-stroom.js).
+       De keten (./ai.js) geeft `opTekst` alleen mee aan een aanbieder die dit
+       zegt; zonder `opTekst` blijft alles zoals het was. */
+    this.kanStromen = true;
+    this.bodyVoor = (params) => {
       const body = {
         model: zelf.modelVoor(params), max_tokens: params.max_tokens || 1024,
         messages: naarOpenAI(params)
@@ -127,6 +131,11 @@ class OpenAI {
         ? zelf.reasoningEffort(params) : zelf.reasoningEffort;
       if (redeneerstand) body.reasoning_effort = redeneerstand;
       if (params.tools) body.tools = toolsNaarOpenAI(params.tools);
+      return body;
+    };
+    this.messages = { async create(params) {
+      if (typeof params.opTekst === 'function') return require('./openai-stroom').stroomCreate(zelf, params);
+      const body = zelf.bodyVoor(params);
       const r = await http.vraag({ url: zelf.baseURL + '/v1/chat/completions', json: body, maxRetries: zelf.maxRetries, timeout: zelf.timeout,
         headers: { authorization: 'Bearer ' + zelf.apiKey, 'user-agent': 'rtg-openai/1' } });
       if (r.status >= 200 && r.status < 300) {

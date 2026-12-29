@@ -1,5 +1,7 @@
 /* Leden-deel "spaarpot" (kern/ervaring/leden): de reisagenda, rekening splitsen,
    RTG-punten en de meldingsvoorkeuren. Verbatim afgesplitst uit leden.js. */
+const { tegenvoorstelVerlopen } = require('../../reservering/capaciteit');
+
 module.exports = (ctx) => {
   const { db, save, notify, sseToCustomer, zijnVrienden, orderMetRef, boekingenVanKlant,
     id, nu, vandaag, rond, MELDING_SCOPES, payVan, codenaamVan } = ctx;
@@ -11,8 +13,8 @@ module.exports = (ctx) => {
     const items = [];
     const van = vandaag();
     for (const r of db.data.reserveringen || []) {
-      if (r.customerKey !== key || !['aangevraagd', 'bevestigd'].includes(r.status) || r.datum < van) continue;
-      items.push({ soort: 'reservering', datum: r.datum, tijd: r.tijd, titel: 'Tafel bij ' + r.supplierName + ' (' + r.personen + 'p)', status: r.status, ref: r.id });
+      if (r.customerKey !== key || !['aangevraagd', 'tegenvoorstel', 'bevestigd'].includes(r.status) || tegenvoorstelVerlopen(r) || r.datum < van) continue;
+      items.push({ soort: 'reservering', datum: r.datum, tijd: r.tijd, titel: 'Tafel bij ' + r.supplierName + ' (' + r.personen + 'p)', status: r.status, ref: r.id, zaak: r.supplierCode, personen: r.personen });
     }
     for (const b of boekingenVanKlant(key)) {
       if (['geweigerd'].includes(b.status) || !b.datum || b.datum < van) continue;
@@ -28,7 +30,7 @@ module.exports = (ctx) => {
       for (const e of s.events || []) {
         if (!e.date || e.date < van) continue;
         const g = (e.guests || []).find(x => x.key === key);
-        if (g) items.push({ soort: 'event', datum: e.date, tijd: e.time || '', titel: e.name + ' bij ' + s.name + ' (' + g.qty + 'p)', status: 'gastenlijst', ref: e.id });
+        if (g) items.push({ soort: 'event', datum: e.date, tijd: e.time || '', titel: e.name + ' bij ' + s.name + ' (' + g.qty + 'p)', status: 'gastenlijst', ref: e.id, zaak: s.code, personen: g.qty });
       }
     }
     /* De reizen zelf (vluchten, verblijven, reisaanvragen) zijn dezelfde

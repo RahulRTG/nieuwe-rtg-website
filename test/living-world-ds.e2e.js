@@ -34,7 +34,7 @@ async function open(breedte, hoogte, taal = 'nl', adres = '/apps/living-world.ht
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + adres, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => /Bijgewerkt/.test(document.querySelector('#lwStatus').textContent));
   return { ctx, page, fouten };
 }
@@ -72,7 +72,7 @@ test('zonder toegang is de volgende stap bereikbaar voor beide handen', { skip }
         await actie.waitFor({ state: 'visible' });
         assert.equal(await actie.textContent(), label);
         assert.equal(await actie.getAttribute('href'), href);
-        await page.waitForSelector('.ds-edge__balk');
+        await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
         const meting = await page.evaluate(mobiel.mobielInPagina, { hand, maat: mobiel.MAAT,
           onder: mobiel.ONDER, smal: mobiel.SMAL, kwart: mobiel.ANKERKWART });
         assert.equal(meting.hoofd.naam, label);

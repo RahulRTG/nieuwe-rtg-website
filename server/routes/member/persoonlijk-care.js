@@ -42,8 +42,8 @@ module.exports = (kern) => {
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
-  app.post('/api/care/intake/stop', auth, (req, res) => {
-    const r = careIntakeStop(req.session.key, req.body.id);
+  app.post('/api/care/intake/stop', auth, async (req, res) => {
+    const r = await careIntakeStop(req.session.key, req.body.id);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
@@ -57,8 +57,8 @@ module.exports = (kern) => {
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
-  app.post('/api/care/vastleggen/stop', auth, (req, res) => {
-    const r = vastleggingStop(req.session.key, req.body.id);
+  app.post('/api/care/vastleggen/stop', auth, async (req, res) => {
+    const r = await vastleggingStop(req.session.key, req.body.id);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });

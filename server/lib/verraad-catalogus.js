@@ -64,7 +64,7 @@ const CATALOGUS = [
     raakt: 'ROLLBACK -- niet te bouwen op een transactionele opslag: er is geen middelpunt' },
   { naam: 'sterf-na-commit',
     wat: 'het proces sterft NA de duurzame schrijfactie en VOOR het antwoord',
-    waar: 'server/db/index.js saveDuurzaam()',
+    waar: 'server/db/index.js saveDuurzaam() en server/db/collectie-bewerken.js',
     contract: 'RECOVERABLE',
     raakt: 'IDEMPOTENCY, ROLLBACK -- de klant weet niet dat het gelukt is en probeert opnieuw' },
   /* DE VIERDE DOOD, en hij gaat over iets anders dan de drie hierboven: niet of

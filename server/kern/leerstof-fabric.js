@@ -40,18 +40,37 @@ function volgorde(d) {
   return 100 + (ix < 0 ? 99 : ix);
 }
 
+/* TWEE SOORTEN LEERDOEL, en elk doel is er precies een van.
+
+   Met `gen` maakt de motor zelf opgaven: een goed antwoord is na te rekenen.
+   Met `maken` laat de leerling iets zien -- een tekst, een gesprek, een keuze
+   met redenen -- en beoordeelt een mens dat, via een inleveropdracht. Een
+   automatische toets op "voert een gesprek" zou iets anders meten dan er staat.
+   Zo'n doel is dus niet te oefenen, te toetsen of in drie vragen te herhalen. */
+const oefenbaar = (d) => !!(d && d.gen);
+const NIET_OEFENBAAR = 'Dit leerdoel laat je zien met een opdracht, en je leraar beoordeelt die. Er zijn geen oefenvragen bij.';
+const GEEN_TOETS = 'Een van deze leerdoelen laat een leerling zien met een opdracht. Zet daarvoor een opdracht klaar; een toets meet dit niet.';
+
 /* De keuring van de leerlijnen. Draait een keer bij het opstarten en gooit,
-   want een leerlijn met een gat is geen leerlijn. Vijf regels:
+   want een leerlijn met een gat is geen leerlijn. Zeven regels:
 
    1. een vereiste die niet bestaat, is een typefout die als lege les eindigt;
    2. voorkennis ligt ervoor, nooit erna of ernaast in dezelfde stap;
    3. geen kringetje: A vereist B vereist A laat elk pad oneindig lopen;
    4. een uitlegsoort komt uit de vaste lijst (anders kiest elk scherm zijn eigen);
-   5. je kunt niet meer goed nodig hebben dan er opgaven zijn. */
+   5. je kunt niet meer goed nodig hebben dan er opgaven zijn;
+   6. een doel heeft opgaven of een opdracht met beoordelingspunten, nooit geen
+      van beide en nooit allebei;
+   7. niets wacht op een opdracht: anders staat een kind stil omdat zijn leraar
+      er nog geen gaf. */
 function keurLeerstof(doelen) {
   for (const d of Object.values(doelen)) {
+    if (!!d.gen === !!d.maken) throw new Error('leerstof: ' + d.id + ' heeft opgaven of een opdracht nodig, en niet allebei');
+    if (d.maken && !(String(d.maken.opdracht || '').trim() && (d.maken.punten || []).length >= 2))
+      throw new Error('leerstof: ' + d.id + ' heeft een opdracht zonder beoordelingspunten');
     for (const v of (d.vereist || [])) {
       if (!doelen[v]) throw new Error('leerstof: ' + d.id + ' vereist ' + v + ', maar dat leerdoel bestaat niet');
+      if (!oefenbaar(doelen[v])) throw new Error('leerstof: ' + d.id + ' wacht op ' + v + ', en dat hangt aan een opdracht van de leraar');
       if (volgorde(doelen[v]) > volgorde(d)) throw new Error('leerstof: ' + d.id + ' vereist ' + v + ', dat verderop in de leerlijn staat');
     }
     for (const u of (d.uitleg || [])) {
@@ -94,4 +113,4 @@ function pad(doelId, behaald, doelen) {
   return uit;
 }
 
-module.exports = { UITLEG_SOORTEN, STANDAARD_METING, volgorde, keurLeerstof, pad };
+module.exports = { oefenbaar, NIET_OEFENBAAR, GEEN_TOETS, UITLEG_SOORTEN, STANDAARD_METING, volgorde, keurLeerstof, pad };

@@ -81,6 +81,46 @@ test('Concern deelt uitsluitend de afgesproken capability per afnemer', () => {
     assert.equal(grens(naam).dienstverbandBronVoorAanname, kern.dienstverbandBronVoorAanname);
   assert.throws(() => grens('supplier').concern, /domeingrens/);
   assert.throws(() => grens('leerhuis').concernWerk, /domeingrens/);
+
+  const bedrijf = grens('bedrijf').concernWerk;
+  assert.equal(typeof bedrijf.metBetaalBeleid, 'function');
+  for (const gevel of [kern.concern, kern.concernLeerhuis, kern.concernPlanning])
+    assert.equal(gevel.metBetaalBeleid, undefined, 'alleen bedrijf krijgt de gebonden betaalbeleidslezing');
+  for (const gevel of [kern.concern, bedrijf, kern.concernLeerhuis, kern.concernPlanning])
+    for (const naam of ['db', 'save', 'opslag'])
+      assert.equal(Object.hasOwn(gevel, naam), false, 'de opslagcontext blijft binnen Concern');
+
+  // Echte concernlezers met een expliciete verse werkkopie; geen opslag- of HTTP-proef.
+  const entiteit = maakEnt(kern.concern, 'Beleidsbron BV', { van: '2027-01-01' });
+  assert.equal(kern.concern.tijdZet(entiteit.id, 'bestuurder', {
+    waarde: 'bestuurder', sleutel: 'OUD', van: '2027-01-01', bronSoort: 'mens', wie: 'lid_a',
+    extra: { extern: false, tekenlimiet: 1000 }
+  }).ok, true);
+  const oorspronkelijkeBron = db.data.concern;
+  const verseBron = JSON.parse(JSON.stringify(oorspronkelijkeBron));
+  verseBron.entiteiten[entiteit.id].eigenaar = 'lid_b';
+  const bestuurder = verseBron.feiten.find(f => f.entiteit === entiteit.id && f.soort === 'bestuurder');
+  bestuurder.sleutel = 'NIEUW'; bestuurder.extra.tekenlimiet = 50;
+  const beleid = () => bedrijf.concernMagTekenen(entiteit.id, 100, '2027-06-14');
+  assert.deepEqual(beleid().alleen.map(x => x.wie), ['OUD']);
+  assert.equal(bedrijf.metBetaalBeleid(verseBron, () => {
+    assert.strictEqual(bedrijf.entiteitVind(entiteit.id), verseBron.entiteiten[entiteit.id]);
+    assert.equal(beleid().alleen.length, 0, 'oude tekenbevoegdheid valt niet door in de verse bron');
+    assert.deepEqual(beleid().teLaag.map(x => [x.wie, x.limiet]), [['NIEUW', 50]]);
+    return 'verse-bron-gelezen';
+  }), 'verse-bron-gelezen');
+  assert.strictEqual(db.data.concern, oorspronkelijkeBron);
+  assert.strictEqual(bedrijf.entiteitVind(entiteit.id), entiteit);
+  assert.deepEqual(beleid().alleen.map(x => x.wie), ['OUD']);
+  const fout = new Error('gecontroleerde beleidsfout');
+  assert.throws(() => bedrijf.metBetaalBeleid(verseBron, () => {
+    assert.equal(beleid().alleen.length, 0);
+    assert.strictEqual(bedrijf.entiteitVind(entiteit.id), verseBron.entiteiten[entiteit.id]);
+    throw fout;
+  }), e => e === fout);
+  assert.strictEqual(db.data.concern, oorspronkelijkeBron);
+  assert.strictEqual(bedrijf.entiteitVind(entiteit.id), entiteit);
+  assert.deepEqual(beleid().alleen.map(x => x.wie), ['OUD'], 'na een fout blijft de tijdelijke bron niet actief');
 });
 
 test('een juridisch gegeven zonder bron bestaat niet', () => {

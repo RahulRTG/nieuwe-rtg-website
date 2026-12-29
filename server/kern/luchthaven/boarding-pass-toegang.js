@@ -31,7 +31,7 @@ module.exports = ({ crypto, nu = () => new Date().toISOString() }) => {
 
   function luchthaven(bron) {
     const l = bron && typeof bron === 'object' && !Array.isArray(bron) ? bron : {};
-    for (const naam of ['vluchten', 'boekingen', 'koffers', 'security', 'charters', 'vips', 'lounge'])
+    for (const naam of ['vluchten', 'boekingen', 'koffers', 'security', 'charters', 'vips', 'lounge', 'orders'])
       if (!Array.isArray(l[naam])) l[naam] = [];
     return l;
   }
@@ -50,8 +50,13 @@ module.exports = ({ crypto, nu = () => new Date().toISOString() }) => {
     return !!(o && o.soort === 'boarding-pass' && o.id === b.pass_id &&
       o.boeking_id === b.id && o.vlucht_id === v.id && o.lid_hash === lidHash(b.key));
   }
+  /* De dag waarop hij werkelijk gaat; een vertraging kan over middernacht heen. */
+  const reisdag = v => (v.vertraging ? require('./reisinfo').vertrek(v).datum : v.datum);
+  /* Na de uitgifte kan de vlucht nog uitlopen tot na middernacht, en een einde is
+     verzegeld: verlengen kan niet meer. De code loopt daarom een dag langer. Op
+     welke dag hij binnenkomt, beslist de deur zelf (`vluchtReden`, ./boarding-pass). */
   function geldigheidMs(v) {
-    const einde = Date.parse(String(v.datum || '') + 'T23:59:59.999Z');
+    const einde = Date.parse(reisdag(v) + 'T23:59:59.999Z') + 24 * 60 * 60 * 1000;
     const vanaf = Date.parse(iso());
     if (!Number.isFinite(einde) || !Number.isFinite(vanaf)) return 24 * 60 * 60 * 1000;
     return Math.max(1000, einde - vanaf);
@@ -136,7 +141,7 @@ module.exports = ({ crypto, nu = () => new Date().toISOString() }) => {
   }
 
   return { bearer, luchthaven, vindVlucht, vindBoeking, historie, nieuwId,
-    lidHash, onderwerpKlopt, maakToegang, publiek, vindOpCode, migreerLegacy,
+    lidHash, onderwerpKlopt, maakToegang, publiek, vindOpCode, migreerLegacy, reisdag,
     DOEL, SCOPE, MAX_GEBRUIK };
 };
 

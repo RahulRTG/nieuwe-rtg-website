@@ -1,12 +1,12 @@
 {
  "uitleg": "Vermoede tegenhangers uit HERSTEL.json, werkelijk uitgevoerd: heen, kijken, terug, kijken. Alleen `exact` en `compensatie` zijn een uitspraak over het paar; de rest is een tekort van de proef.",
  "gemeten": {
-  "paren": 100,
-  "exact": 14,
-  "compensatie": 42,
+  "paren": 106,
+  "exact": 15,
+  "compensatie": 45,
   "geenHerstel": 0,
   "nietBeproefd": 0,
-  "wereldOntbreekt": 44,
+  "wereldOntbreekt": 46,
   "ordeAfhankelijk": 0,
   "buitenTweedeRonde": 0
  },
@@ -119,6 +119,20 @@
     "store.db:bankTerugkerend"
    ],
    "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  {
+   "heen": "/api/beraad/open",
+   "terug": "/api/beraad/sluit",
+   "rol": "member",
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
+  },
+  {
+   "heen": "/api/beraad/sluit",
+   "terug": "/api/beraad/open",
+   "rol": "member",
+   "uitslag": "wereldOntbreekt",
+   "reden": "deze route vraagt een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
   },
   {
    "heen": "/api/care/annuleer",
@@ -279,6 +293,33 @@
    "reden": "deze route vraagt een school en een gezin met een gezinscode. De proef zet die wereld niet op: een proef die zijn eigen meetobject verzint, meet zichzelf"
   },
   {
+   "heen": "/api/foundation/school/module/maak",
+   "terug": "/api/foundation/school/module/weg",
+   "rol": "member",
+   "uitslag": "exact",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:foundation"
+   ],
+   "reden": "na de terugweg is de inhoud van elke geraakte collectie letterlijk terug op de oude waarde"
+  },
+  {
+   "heen": "/api/foundation/school/module/weg",
+   "terug": "/api/foundation/school/module/maak",
+   "rol": "member",
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:foundation"
+   ],
+   "nietTerug": [
+    "store.db:foundation"
+   ],
+   "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  {
    "heen": "/api/geld/beleid/weg",
    "terug": "/api/geld/beleid/zet",
    "rol": "member",
@@ -409,6 +450,44 @@
     "store.db:meetKamers"
    ],
    "reden": "de terugweg deed werk, maar 1 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  {
+   "heen": "/api/member/democratie/actie/start",
+   "terug": "/api/member/democratie/actie/stop",
+   "rol": "member",
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "nietTerug": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
+  },
+  {
+   "heen": "/api/member/democratie/actie/stop",
+   "terug": "/api/member/democratie/actie/start",
+   "rol": "member",
+   "uitslag": "compensatie",
+   "heenStatus": 200,
+   "terugStatus": 200,
+   "geraakt": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "nietTerug": [
+    "store.db:democratieActies",
+    "store.db:democratieJournaal",
+    "store.db:democratieKwesties"
+   ],
+   "reden": "de terugweg deed werk, maar 3 collectie(s) staan niet terug op de oude inhoud. Een geldige vorm van herstel, en geen exacte omkering"
   },
   {
    "heen": "/api/member/rtmail/regel/maak",
@@ -1157,11 +1236,11 @@
   "de opwarmronde kan een EENMALIG gevolg opslokken: kost de eerste aanmaak iets (een kostenregel, een eerste inrichting), dan gebeurt dat in de opwarmronde en ziet de meting het niet. `exact` betekent hier dus: exact bij een tweede en volgende uitvoering. Zonder die ronde was `exact` onbereikbaar, dus dit is een gekozen ruil en geen vergissing -- /api/meet/maak stond in de eerste ronde op compensatie met `kosten` als reden, en staat er nu op exact"
  ],
  "stempel": {
-  "op": "2026-10-18T18:05:20.620Z",
-  "commit": "d7fb90e9c",
+  "op": "2026-12-28T15:53:52.079Z",
+  "commit": "38b94518",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/herstelproef.js",
-  "node": "v22.22.0"
+  "node": "v22.24.0"
  }
 }

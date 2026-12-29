@@ -38,7 +38,9 @@ const MODULES = ['licenties', 'manifest', 'poorten', 'meting', 'opslag', 'rekena
 
 const pw = laadPlaywright();
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-toestel-e2e-'));
-const DIR = path.join(TMP, 'toestel');
+/* Een eigen map: ligt er al iets in een datamap zonder store.db, dan weigert de
+   server terecht te starten (server/db/sqlite-bron.js). */
+const DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-toestel-waren-'));
 const sleutel = nieuweSleutel('proef-2026');
 const vertrouwd = [{ id: sleutel.id, publiek: sleutel.publiek, vanaf: '2026-09-25', stand: 'actief' }];
 
@@ -166,5 +168,6 @@ test('de toestelrekenlaag rekent in een afgesloten cel, en alleen met onderteken
       await browser.close();
       await stop(srv);
       fs.rmSync(TMP, { recursive: true, force: true });
+      fs.rmSync(DIR, { recursive: true, force: true });
     }
   });

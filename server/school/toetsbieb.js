@@ -9,6 +9,7 @@
    maakscherm. Nu twee lijsten, elk in de eigen sleutelruimte; en een klas
    die zijn niveau kent (k.trap) krijgt alleen zijn eigen deel. */
 const { DOELEN } = require('../kern/leerstof');
+const { oefenbaar } = require('../kern/leerstof-fabric');
 const { FASEN, TRAPPEN } = require('../kern/onderwijs-ladder');
 
 module.exports = (sctx) => {
@@ -18,7 +19,7 @@ module.exports = (sctx) => {
     const k = klasVan(req, res); if (!k) return;
     const perGroep = {}, perFase = {};
     for (const d of Object.values(DOELEN)) {
-      const rij = { id: d.id, vak: d.vak, naam: d.naam, ref: d.ref || null };
+      const rij = { id: d.id, vak: d.vak, naam: d.naam, ref: d.ref || null, oefenbaar: oefenbaar(d) };
       if (d.groep != null) (perGroep[d.groep] = perGroep[d.groep] || []).push(rij);
       else if (d.fase) (perFase[d.fase] = perFase[d.fase] || []).push(rij);
     }

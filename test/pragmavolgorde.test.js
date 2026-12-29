@@ -44,13 +44,20 @@ setTimeout(() => { d.exec('COMMIT'); d.close(); }, 400);
 `;
 
 for (const [naam, bestandnaam, open] of [
-  ['collectieopslag', 'store.db', "require('./server/db/sqlite').loadSqlite()"],
+  ['collectieopslag', 'store.db', "require('node:assert/strict').deepEqual(require('./server/db/sqlite').loadSqlite().pragmaProef, { waarde: 'behouden' })"],
   ['transactiegrootboek', 'grootboek.db', "await require('./server/db/tx/sqliteachter')(require('./server/db/opslag')).schema()"]
 ]) {
   test(naam + ' komt ook op terwijl een ander proces de verse database bezet houdt', async () => {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-pragma-opslag-'));
     let kind;
     try {
+      if (bestandnaam === 'store.db') {
+        const bron = new DatabaseSync(path.join(tmp, bestandnaam));
+        try {
+          bron.exec('CREATE TABLE kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0)');
+          bron.prepare('INSERT INTO kv(key,val,ver) VALUES(?,?,?)').run('pragmaProef', '{"waarde":"behouden"}', 1);
+        } finally { bron.close(); }
+      }
       kind = spawn(process.execPath, ['-e', KIND, path.join(tmp, bestandnaam)],
         { stdio: ['ignore', 'pipe', 'ignore'] });
       await new Promise((resolve, reject) => {
@@ -67,7 +74,12 @@ for (const [naam, bestandnaam, open] of [
       assert.equal(uit.status, 0, uit.stderr);
       assert.match(uit.stdout, /opslag-open/);
       const controle = new DatabaseSync(path.join(tmp, bestandnaam));
-      try { assert.equal(controle.prepare('PRAGMA journal_mode').get().journal_mode, 'wal'); }
+      try {
+        assert.equal(controle.prepare('PRAGMA journal_mode').get().journal_mode, 'wal');
+        if (bestandnaam === 'store.db')
+          assert.deepEqual({ ...controle.prepare('SELECT val,ver,deleted FROM kv WHERE key=?').get('pragmaProef') },
+            { val: '{"waarde":"behouden"}', ver: 1, deleted: 0 });
+      }
       finally { controle.close(); }
     } finally {
       if (kind) try { kind.kill('SIGKILL'); } catch (e) {}

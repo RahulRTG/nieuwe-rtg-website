@@ -56,7 +56,7 @@
     laadTimeline();
     loadAanmeldingen();
     loadVerify();
-    loadVakbewijzen();
+    loadVakbewijzen(); loadLeerstofAfgekeurd();
     loadConcierge();
     laadTafels();
     loadIncidenten();
@@ -398,6 +398,18 @@
     }));
     el.querySelectorAll('[data-intrek]').forEach(b => b.addEventListener('click', e =>
       intrek(e.target.dataset.sleutel, e.target.dataset.wat)));
+  }
+
+  /* Wat vakspecialisten in RTG School afkeurden (kern/leerstof-nakijk.js). Alleen
+     lezen: verbeteren gebeurt in de leerlijn zelf, en dan vervalt het oordeel. */
+  async function loadLeerstofAfgekeurd(){
+    const el = document.getElementById('leerstofAfgekeurd'); if (!el) return;
+    let r;
+    try { r = await call('/office/leerstof/afgekeurd'); }
+    catch(e){ el.innerHTML = '<div class="empty">'+escHtml(e.message)+'</div>'; return; }
+    el.innerHTML = r.lijst.length ? r.lijst.map(x => '<div class="vrow"><div class="vi"><div class="nm">'+escHtml(x.wat)+'</div>' +
+      x.redenen.map(t => '<div class="sub">'+escHtml(t)+'</div>').join('')+'</div></div>').join('')
+      : '<div class="empty">'+T('bo.leerstof.leeg','Geen afgekeurde leerstof.')+'</div>';
   }
 
   /* De leesbare naam van een soort. De lijst komt van de server (het register in

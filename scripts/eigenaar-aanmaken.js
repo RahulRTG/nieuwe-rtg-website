@@ -400,13 +400,6 @@ async function hoofd(argv = process.argv.slice(2)) {
   const arg = await vulOntbrekendIn(argumenten(argv));
   if (arg.hulp) return toonHulp();
 
-  const accounts = openKluis();
-  /* init() opent rtg.db, draait de schemamigraties EN laadt de sleutels
-     (secret.key, vault.key, de ring). Zonder die aanroep staat de kluissleutel op
-     null en valt de eerste emailHash om -- dezelfde volgorde als server.js. */
-  accounts.init();
-  await accounts.startPostgres();   // zonder DATABASE_URL een no-op
-
   /* HET OVERGEDRAGEN EIGENAARSCHAP, en dat is geen bijzaak.
 
      server.js leest bij het opstarten `db.data.techniek.eigenaarEmail` en zet dat
@@ -415,7 +408,19 @@ async function hoofd(argv = process.argv.slice(2)) {
      iemand anders -- en dan gaan de kantoordeur en de boardroom voor u dicht
      terwijl u gewoon kunt inloggen. Dit script moet in dezelfde volgorde lezen,
      anders diagnosticeert het een platform dat niet draait. */
+  /* EN HIJ GAAT VOOR DE KLUIS, want op een verse installatie legt deze lezing
+     store.db aan. Stonden rtg.db en de sleutels er eerder, dan was de datamap
+     gebruikt zonder store -- en zo'n map weigert de server terecht
+     (server/db/sqlite-bron.js), dus kwam hij na dit script nooit meer op. */
   const overdracht = await leesOverdracht();
+
+  const accounts = openKluis();
+  /* init() opent rtg.db, draait de schemamigraties EN laadt de sleutels
+     (secret.key, vault.key, de ring). Zonder die aanroep staat de kluissleutel op
+     null en valt de eerste emailHash om -- dezelfde volgorde als server.js. */
+  accounts.init();
+  await accounts.startPostgres();   // zonder DATABASE_URL een no-op
+
   if (overdracht && eigenaar.zetEigenaarEmail(overdracht)) herkomst = 'overgedragen vanuit de boardroom';
   else if (process.env.RTG_OWNER_EMAIL) herkomst = 'uit RTG_OWNER_EMAIL';
 

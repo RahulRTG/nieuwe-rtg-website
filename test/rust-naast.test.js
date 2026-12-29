@@ -14,7 +14,7 @@
        verzegel() voor de dagkopie (een van de twee: het andere vangt het)   toets 2
      export.csv zonder de melding uit leesAlles()                            toets 4
      zelfzorg/upgraden.js zonder kluis.versleutel                            toets 2
-     een db.json die bij de start niet wordt overgenomen (db/starten.js)     toets 5
+     een db.json die niet wordt omgezet (scripts/store-uit-json.js)          toets 5
      een personeelsnaam die niet wordt gezegeld (accounts/staff-naam.js)     toets 2, 6
      ... of eerst leesbaar in de INSERT staat, wat alleen de -wal verraadt   toets 2
      het SAML-subject zelf als zoekwaarde (sso/identiteiten.js)              toets 2
@@ -193,6 +193,9 @@ test('5. de kopie van voor de upgrade is terug te zetten zoals PRODUCTION.md het
     if (metKopie) {
       fs.rmSync(path.join(nieuw, 'store.db'));
       fs.copyFileSync(path.join(DATA, 'backups', upgradekopie), path.join(nieuw, 'db.json'));
+      const om = require('node:child_process').spawnSync(process.execPath, ['scripts/store-uit-json.js'], { cwd: path.join(__dirname, '..'),
+        encoding: 'utf8', env: { ...process.env, ...ENV, RTG_DATA_DIR: nieuw } });
+      assert.equal(om.status, 0, om.stderr);
     }
     srv = await startServer({ env: { ...ENV, RTG_DATA_DIR: nieuw, RTG_STORE: 'sqlite' } });
     const tok = await eigenaar(srv.base);

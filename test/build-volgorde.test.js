@@ -49,7 +49,7 @@ function proef() {
   let bewijsHash = 'bewijs-van-vorige-bron';
   const bronHash = () => sha(lees(PUB + '/apps/app.html') + '\n' + lees(PUB + '/apps/app-main.js'));
   const bewijsFout = new Error('appbeeld loopt achter op de schermbron');
-  async function bouw() {
+  async function bouw(voorbereiden = false) {
     const stappen = [], fouten = [], controles = [], logs = [];
     let exitCode = 0;
     const modules = {
@@ -73,15 +73,23 @@ function proef() {
         bestanden.set(PUB + '/site/website-truth.json', JSON.stringify({ sourceHash: bewijsHash }));
       } }
     };
+    const module = { exports: {} };
+    const require = naam => {
+      if (!Object.hasOwn(modules, naam)) throw new Error('onverwachte module: ' + naam);
+      return modules[naam];
+    };
+    require.main = voorbereiden ? {} : module;
     await vm.runInNewContext(BRON, {
       __dirname: ROOT + '/scripts', Buffer,
-      require: naam => {
-        if (!Object.hasOwn(modules, naam)) throw new Error('onverwachte module: ' + naam);
-        return modules[naam];
-      },
+      require, module,
       console: { log: s => logs.push(s), warn: s => logs.push(s), error: (_, e) => fouten.push(e) },
       process: { exit: code => { exitCode = code; } }
     }, { filename: BUILD });
+    if (voorbereiden) {
+      assert.deepEqual(stappen, [], 'importeren mag geen generator of build starten');
+      assert.deepEqual(logs, []);
+      await module.exports.bereidSchermbronVoor();
+    }
     return { stappen, fouten, controles, logs, exitCode };
   }
   return { bouw, bestanden, bewijsFout, bronHash,
@@ -105,9 +113,14 @@ test('verouderd beeldbewijs faalt pas nadat bundel, bouwstempel, minify en SW de
   assert.equal(p.bewijs(), 'bewijs-van-vorige-bron', 'de build vervaardigt zelf geen beeldbewijs');
 });
 
-test('na eenmaal nieuw gemeten bewijs veranderen twee herbuilds geen bron- of artefactbytes', async () => {
+test('beeldvoorbereiding vereist geen oud bewijs; een opname blijft na twee herbuilds geldig', async () => {
   const p = proef();
-  assert.equal((await p.bouw()).exitCode, 1);
+  const voorbereid = await p.bouw(true);
+  assert.equal(voorbereid.exitCode, 0);
+  assert.deepEqual(voorbereid.stappen, ['werelden', 'widgets', 'bundels']);
+  assert.deepEqual(voorbereid.controles, []);
+  assert.equal(p.bestanden.has(PUB + '/site/website-truth.json'), false);
+  assert.equal(p.bewijs(), 'bewijs-van-vorige-bron', 'voorbereiden maakt geen beeldbewijs');
   const bronVoorBeeld = p.bronHash();
   const voorBeeld = new Map(p.bestanden);
   p.meetBewijs(); // Alleen de proef stelt een nieuw extern meetresultaat beschikbaar.

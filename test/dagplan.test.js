@@ -51,7 +51,7 @@ test('het plan blijft begrensd, ook met veertig openstaande herhalingen', () => 
   const doelen = {}, DOELEN = {}, open = [], lijn = [];
   for (let i = 0; i < 40; i++) {
     const id = 'nep.doel-' + i;
-    DOELEN[id] = { id, naam: 'Doel ' + i, vak: 'rekenen', vereist: [] };
+    DOELEN[id] = { id, naam: 'Doel ' + i, vak: 'rekenen', gen: { soort: 'plus' }, vereist: [] };
     lijn.push(id);
     if (i < 20) { doelen[id] = { op: '2026-01-01T00:00:00.000Z' }; open.push({ doel: id }); }
   }
@@ -74,8 +74,8 @@ test('het plan blijft begrensd, ook met veertig openstaande herhalingen', () => 
 
 test('een doel waarvan de voorkennis nog open staat, komt niet in het plan', () => {
   const DOELEN = {
-    a: { id: 'a', naam: 'Onderste', vak: 'rekenen', vereist: [] },
-    b: { id: 'b', naam: 'Bovenste', vak: 'rekenen', vereist: ['a'] }
+    a: { id: 'a', naam: 'Onderste', vak: 'rekenen', gen: { soort: 'plus' }, vereist: [] },
+    b: { id: 'b', naam: 'Bovenste', vak: 'rekenen', gen: { soort: 'plus' }, vereist: ['a'] }
   };
   const onderwijs = { mijn: () => ({ fase: { id: 'po-g5', naam: 'Groep 5' }, doelen: {} }),
     herhalingen: () => ({ open: [], later: [] }) };

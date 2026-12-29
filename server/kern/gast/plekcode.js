@@ -25,6 +25,10 @@ module.exports = ({ db, save, crypto, horeca }) => {
     const voor = JSON.stringify(rij);
     if (!rij.hash && rij.token) rij.hash = afdruk(rij.token);
     delete rij.token;
+    // Een expliciete Diner-uitgifte wordt niet door migratie gerepareerd of
+    // verruimd. Een ongeldige scope blijft onbruikbaar voor accountloos gebruik.
+    const dinerScope = rij.scope && Object.hasOwn(rij.scope, 'gastToegang');
+    if (dinerScope) return voor !== JSON.stringify(rij);
     rij.soort = rij.soort === 'kamer' ? 'kamer' : 'tafel';
     rij.issuedAt = datum(rij.issuedAt) || datum(rij.at) || nu();
     rij.expiresAt = datum(rij.expiresAt) || plusJaar(rij.issuedAt);
@@ -48,6 +52,27 @@ module.exports = ({ db, save, crypto, horeca }) => {
 
   const actief = (rij) => !!rij && !rij.revokedAt && Date.parse(rij.expiresAt) > Date.parse(nu()) &&
     (rij.maxUses == null || rij.useCount < rij.maxUses);
+  const clubtafel = (zaakcode, plek, rekening) => {
+    const h = Hlees(zaakcode, true);
+    const rekeningen = Object.values(h.rekeningen || {}).filter(r => r.tafel === plek && r.status === 'open');
+    return Object.entries(h.club?.tafels || {}).some(([naam, t]) => t &&
+      (naam === plek || t.tafel === plek || (t.rekeningId &&
+        (t.rekeningId === rekening?.id || rekeningen.some(r => r.id === t.rekeningId)))));
+  };
+  // Bestaande deelnemers verbruiken geen nieuw QR-gebruik. Hun toegang blijft
+  // wel gebonden aan de exacte uitgifte, het huidige doel en de actuele plek.
+  function dinerGeldig(zaakcode, plek, bewijs, rekening) {
+    try {
+      const rij = Hlees(zaakcode, true).instel?.qr?.[plek];
+      return !!bewijs && !!rij && gelijk(rij.hash, bewijs.hash) &&
+        bewijs.zaakcode === String(zaakcode) && bewijs.plek === plek && bewijs.soort === 'tafel' &&
+        bewijs.gastToegang === 'diner-tafel' && rij.scope?.gastToegang === 'diner-tafel' &&
+        rij.scope.zaakcode === String(zaakcode) && rij.scope.plek === plek && rij.scope.soort === 'tafel' &&
+        rij.soort === 'tafel' && rij.purpose === 'gast-horeca-plek' && !rij.revokedAt &&
+        Date.parse(rij.expiresAt) > Date.parse(nu()) && !clubtafel(zaakcode, plek, rekening) &&
+        (!rekening || (rekening.kanaal === 'tafel' && rekening.tafel === plek && !rekening.kamer));
+    } catch (_) { return false; }
+  }
   const publiek = (rij) => ({
     issuedAt: rij.issuedAt, expiresAt: rij.expiresAt, issuer: rij.issuer,
     purpose: rij.purpose, scope: rij.scope, maxUses: rij.maxUses,
@@ -64,10 +89,18 @@ module.exports = ({ db, save, crypto, horeca }) => {
     h.instel.qrHistorie = h.instel.qrHistorie.slice(0, 250);
   }
 
-  function geefPlekcodeUit(zaakcode, naam, { soort = 'tafel', vernieuw = false, door = null } = {}) {
+  function geefPlekcodeUit(zaakcode, naam, { soort = 'tafel', vernieuw = false, door = null, gastToegang } = {}) {
     if (!['tafel', 'kamer'].includes(soort)) return { status: 400, error: 'Een QR hoort bij een tafel of een kamer.' };
     const plek = String(naam || '').trim();
     if (!plek) return { status: 400, error: soort === 'kamer' ? 'Voor welke kamer?' : 'Voor welke tafel?' };
+    const huidig = Hlees(zaakcode, true).instel?.qr?.[plek];
+    const toegang = gastToegang === undefined ? huidig?.scope?.gastToegang : gastToegang;
+    if (toegang !== undefined && toegang !== 'diner-tafel')
+      return { status: 400, code: 'qr-scope', error: 'Deze gastcontext bestaat niet.' };
+    if (toegang === 'diner-tafel' && (soort !== 'tafel' || clubtafel(zaakcode, plek)))
+      return { status: 409, code: 'qr-scope', error: 'Accountloos Diner hoort alleen bij een gewone tafel.' };
+    if (huidig && !vernieuw && (huidig.soort !== soort || huidig.scope?.gastToegang !== toegang))
+      return { status: 409, code: 'qr-vernieuwen', error: 'Een andere gastcontext vraagt een nieuwe QR-code.' };
     const h = H(zaakcode);
     if (!h.instel.qr) h.instel.qr = {};
     const bestaand = h.instel.qr[plek];
@@ -82,7 +115,8 @@ module.exports = ({ db, save, crypto, horeca }) => {
     const issuedAt = nu();
     const rij = {
       hash: afdruk(token), soort, issuedAt, expiresAt: plusJaar(issuedAt), issuer: uitgever(door),
-      purpose: 'gast-horeca-plek', scope: { zaakcode: String(zaakcode), plek, soort },
+      purpose: 'gast-horeca-plek', scope: { zaakcode: String(zaakcode), plek, soort,
+        ...(toegang ? { gastToegang: toegang } : {}) },
       maxUses: null, useCount: 0, revokedAt: null
     };
     h.instel.qr[plek] = rij;
@@ -106,25 +140,35 @@ module.exports = ({ db, save, crypto, horeca }) => {
     return Object.assign({ ok: true, plek, soort: rij.soort }, publiek(rij));
   }
 
-  function vind(token) {
+  function vind(token, { account = true, verbruik = true } = {}) {
     const invoer = String(token || '').trim();
     if (invoer.length < 12) return null;
     const hash = afdruk(invoer);
     for (const [zaakcode, doos] of Object.entries(db.data.horeca || {})) {
       const qr = (doos.instel && doos.instel.qr) || {};
       for (const [plek, rij] of Object.entries(qr)) {
-        normaliseer(zaakcode, plek, rij);
-        if (!gelijk(rij.hash, hash)) continue;
-        if (!actief(rij)) return null;
-        rij.useCount += 1;
-        rij.lastUsedAt = nu();
-        save();
-        return { zaakcode, plek, tafel: plek, soort: rij.soort };
+        const gelezen = { ...rij, ...(rij.scope ? { scope: { ...rij.scope } } : {}) };
+        normaliseer(zaakcode, plek, gelezen);
+        if (!gelijk(gelezen.hash, hash)) continue;
+        if (gelezen.revokedAt || !(Date.parse(gelezen.expiresAt) > Date.parse(nu())) ||
+            (verbruik && !actief(gelezen))) return null;
+        const bewijs = { zaakcode, plek, soort: gelezen.soort, hash: gelezen.hash,
+          ...(gelezen.scope?.gastToegang !== undefined ? { gastToegang: gelezen.scope.gastToegang } : {}) };
+        if (!account && bewijs.gastToegang !== 'diner-tafel') return { status: 401,
+          code: 'account-nodig', error: 'Voor deze plek heb je je RTG-account nodig.' };
+        if (Object.hasOwn(bewijs, 'gastToegang') && !dinerGeldig(zaakcode, plek, bewijs)) return null;
+        if (verbruik) {
+          Object.assign(rij, gelezen); delete rij.token;
+          rij.useCount += 1;
+          rij.lastUsedAt = nu();
+          save();
+        }
+        return { ...bewijs, tafel: plek };
       }
     }
     return null;
   }
 
   migreerLeesbareCodes();
-  return { geefUit: geefPlekcodeUit, trekIn, vind, afdruk, actief, JAAR_MS };
+  return { geefUit: geefPlekcodeUit, trekIn, vind, afdruk, actief, dinerGeldig, JAAR_MS };
 };

@@ -40,7 +40,7 @@ async function open(breedte, hoogte, taal = 'nl', token = zaak) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/dispatch.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   if (token) await page.waitForSelector('#vBord:not([hidden]) #lijstVloot .ds-lijst__rij', { timeout: 30000 });
   return { ctx, page, fouten };
 }

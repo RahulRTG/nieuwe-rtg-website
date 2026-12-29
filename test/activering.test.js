@@ -251,3 +251,30 @@ test('10. exacte contractbediening verklaart geen nieuwe instroom of toekomstig 
   assert.equal(A.isBediening('/api/privacy/export'), true, 'andere prefixverklaringen blijven intact');
   assert.equal(A.isBediening('/api/privacy-onbekend'), false, 'ook die blijven segmentgebonden');
 });
+
+test('een module in delen spreekt zichzelf niet tegen, twee modules wel', () => {
+  const { moduleVan } = require('../scripts/lib/routeherkomst');
+  const er = new Set(['server/kern/concern/index.js', 'server/kern/lidacties.js', 'server/kern/lidboard/index.js']);
+  const bestaat = f => er.has(f);
+  assert.equal(moduleVan(['server/kern/concern/graaf.js', 'server/kern/concern/index.js'], bestaat), 'server/kern/concern/index.js');
+  assert.equal(moduleVan(['server/kern/lidacties.js', 'server/kern/lidacties/betalen.js'], bestaat), 'server/kern/lidacties.js');
+  assert.equal(moduleVan(['server/kern/concern/graaf.js', 'server/kern/lidboard/bord.js'], bestaat), null);
+  assert.equal(moduleVan(['server/kern/gids.js', 'server/kern/werk.js'], bestaat), null, 'dezelfde map zonder ingang is geen module');
+});
+
+test('achter een vernauwde toegang telt de dienst mee, en alleen als hij vaststaat', () => {
+  const { doorkijk } = require('../scripts/lib/doorkijk');
+  const f = () => 1;
+  const tas = {
+    webmaker: { plan: f, publiceer: f, haal: f }, salon: { feed: f, plaats: f, haal: f }, dubbel: { feed: f, plaats: f, haal: f },
+    webOntwerper: { webmaker: { plan: () => 2 } },
+    vreemd: { webmaker: { bestaatNiet: f } },
+    opMethoden: { plan: f, publiceer: f, haal: f },
+    tweeKandidaten: { feed: f, plaats: f, haal: f }
+  };
+  const O = 'server/opzet/toegang.js';
+  const { achter, dicht } = doorkijk(tas, { webmaker: 'server/kern/webmaker.js', salon: 'server/kern/salon.js',
+    dubbel: 'server/kern/dubbel.js', webOntwerper: O, vreemd: O, opMethoden: O, tweeKandidaten: O });
+  assert.deepEqual(achter, { webOntwerper: ['server/kern/webmaker.js'], opMethoden: ['server/kern/webmaker.js'] });
+  assert.deepEqual(dicht, ['tweeKandidaten', 'vreemd'], 'wat niet vaststaat, wordt geteld en niet geraden');
+});

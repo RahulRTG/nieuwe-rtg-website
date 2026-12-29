@@ -31,7 +31,9 @@ on:
   workflow_dispatch:
     inputs:
       onderdeel:
-        description: 'Welke wacht (runtime, browser, wet, alles)'
+        description: 'Welke wacht'
+        type: choice
+        options: [alles, runtime, browser, wet]
         default: 'alles'
 
 permissions:
@@ -53,9 +55,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  voorbereiding:
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "browser"]'), inputs.onderdeel || '')
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ github.sha }}
+      label: wacht
   runtime:
     name: Grondwacht (Node-EOL, versie-eenheid, vlaggen)
-    if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "runtime"]'), inputs.onderdeel || '')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -83,35 +91,123 @@ jobs:
             GRONDWACHT.json
           retention-days: 90
 
+  # DE CANARY DRAAIT IN DE DELEN VAN DE CI, EN DAT IS DE REPARATIE. Hier stond
+  # een job die `npm run e2e` en daarna de a11y-scan als geheel draaide, met een
+  # termijn van 45 minuten. ci.yml verdeelt datzelfde werk over negen machines,
+  # samen ruim drie en een half uur (gemeten op 22 december 2026). De canary werd
+  # dus elke week halverwege de schermtoetsen afgekapt, en de a11y-scan is er
+  # nooit begonnen: hij kon niet slagen en zag niets (issue 293). De termijn per
+  # job is gebleven; het werk is verdeeld.
+  #
+  # Dezelfde rondes als in de CI, maar het moment is het punt: tussen twee
+  # pushes door verandert de runner-toolchain gewoon verder. Een breuk die HIER
+  # opduikt en in de laatste CI-run niet, is per definitie de grond en niet de
+  # code -- precies wat een canary moet scheiden. Daarom staat hier met opzet
+  # `ubuntu-latest` en geen browsercache: beide komen vers binnen.
+  #
+  # De benen zijn letterlijk die van ci.yml (scripts/slotsuite.js, tweelingen):
+  # wijkt er hier een af, dan zakt test/wachtcanary.test.js.
   browser:
-    name: Browsercanary (schermronde zonder dat er gepusht is)
-    if: github.event.schedule != '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    needs: voorbereiding
+    name: Browsercanary schermen deel ${{ matrix.deel }} van 5
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "browser"]'), inputs.onderdeel || '')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
-      - name: Playwright + Chromium
-        run: npx playwright install --with-deps chromium
-      # Dezelfde rondes als in de CI, maar het moment is het punt: tussen twee
-      # pushes door verandert de runner-toolchain gewoon verder. Een breuk die
-      # HIER opduikt en in de laatste CI-run niet, is per definitie de grond
-      # en niet de code -- precies wat een canary moet scheiden.
+      - name: Playwright + Chromium (uit de lockfile, per fase geklokt)
+        run: node scripts/browserinstall.js
+      # test/rtc-relay.e2e.js belt via een ECHTE coturn en zakt in CI zonder het
+      # pakket; de spraaktoetsen vragen eSpeak NG. Zelfde inrichting als ci.yml.
+      - name: coturn en eSpeak NG voor echte relay- en modelvrije spraakproeven
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq coturn espeak-ng
+          sudo systemctl disable --now coturn || true
       - name: Scherm-tests (PWA in de browser)
-        run: npm run e2e
-      - name: Eigen a11y-scan van de vlaggenschip-schermen
-        if: always()
-        run: node scripts/a11y.js
+        run: |
+          uitslag=0
+          npm run e2e -- --deel=${{ matrix.deel }}/5 2>&1 | tee /tmp/e2e.log || uitslag=$?
+          if [ "$uitslag" -ne 0 ]; then node scripts/gezakte-toetsen.js /tmp/e2e.log; fi
+          exit "$uitslag"
+        env:
+          # Zonder deze twee slaat een toets zich stil over als Chromium
+          # ontbreekt, en dan is een canary groen die niets heeft gezien.
+          RTG_E2E_STRICT: '1'
+          RTG_EIS_INFRA: browser
+
+  a11y:
+    needs: voorbereiding
+    name: Browsercanary toegankelijkheid deel ${{ matrix.deel }} van 4
+    if: github.event.schedule != '41 7 1 * *' && contains(fromJSON('["", "alles", "browser"]'), inputs.onderdeel || '')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        deel: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      - name: Playwright + Chromium (uit de lockfile, per fase geklokt)
+        run: node scripts/browserinstall.js
+      # Dit deel meet alleen; het oordeel valt een keer, over alle delen samen.
+      - name: Eigen a11y-scan (dit kwart), uitgelogd + ingelogd + raakvlak
+        run: node scripts/a11y.js --deel=${{ matrix.deel }}/4 --meting=a11ymeting/deel-${{ matrix.deel }}.json
+        env:
+          A11Y_STRICT: '1'
+      - name: De meting van dit deel bewaren
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: a11ymeting-deel-${{ matrix.deel }}
+          path: a11ymeting/
+          if-no-files-found: error
+          retention-days: 5
+
+  a11y-oordeel:
+    name: Browsercanary toegankelijkheid - het oordeel over alle delen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: a11y
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      - name: De metingen van de vier delen ophalen
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: a11ymeting-deel-*
+          path: a11ymeting
+      - name: Het oordeel over de hele ronde
+        run: node scripts/a11y-oordeel.js a11ymeting --delen=4
 
   wet:
     name: Wetwacht (meldt, oordeelt niet)
-    if: github.event.schedule == '41 7 1 * *' || github.event_name == 'workflow_dispatch'
+    if: github.event.schedule == '41 7 1 * *' || (github.event_name == 'workflow_dispatch' && contains(fromJSON('["alles", "wet"]'), inputs.onderdeel))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

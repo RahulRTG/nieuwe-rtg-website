@@ -22,7 +22,7 @@ function creditruimte(f) {
       resterendMinor: cent(r.incl) - eerder.reduce((n, x) => n + x.bedragMinor, 0) };
   });
 }
-module.exports = ({ vind, store, nummer, publiek, factuurSave, crypto, nu, inBundel }) => {
+module.exports = ({ vind, store, nummer, publiek, factuurSave, crypto, nu, gebonden }) => {
   const hash = x => crypto.createHash('sha256').update(JSON.stringify(x)).digest('hex');
   function creditnotaVoorbeeld(b) {
     const f = vind(b.factuurId);
@@ -62,7 +62,7 @@ module.exports = ({ vind, store, nummer, publiek, factuurSave, crypto, nu, inBun
       let: 'Boeken maakt een afzonderlijke creditnota en verlaagt de vordering. Een terugbetaling vraagt een aparte betaalhandeling en ontvangstopgave.' };
   }
   function crediteerInBundel(b) {
-    if (!inBundel?.({ duurzaam: true })) return fout('Crediteren vraagt duurzame opslag.', 503);
+    if (typeof gebonden !== 'function' || gebonden() !== true) return fout('Crediteren vraagt de fysieke factuurcommit.', 503);
     const p = creditnotaVoorbeeld(b); if (p.error) return p;
     if (!Object.hasOwn(b, 'akkoord') || b.akkoord !== true || b.bronVersie !== p.bronVersie) return fout('Controleer en bevestig het actuele creditnotavoorbeeld.', 409);
     const f = vind(b.factuurId), at = nu();

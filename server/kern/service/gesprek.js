@@ -44,9 +44,11 @@ const BELPASSEN = ['lifestyle', 'business'];
    oproepen waar allang niemand meer zit. */
 const RINKEL_SECONDEN = 120;
 
-module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToCustomer, sseToOffice, bewerkCollectie }) {
+module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToCustomer, sseToOffice }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/service-gesprek', bezit: { serviceGesprekken: 'lijst' } });
-  const G = () => eigen.bak('serviceGesprekken');
+  // Lezen legt niets aan: alleen bel() schept de lijst (via `bak`).
+  const G = () => eigen.kijk('serviceGesprekken');
+  const bak = () => eigen.bak('serviceGesprekken');
   const nu = () => klok.datum().toISOString();
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n);
 
@@ -77,12 +79,11 @@ module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToC
      rij, en gooide het proces van het lid zijn aanbod weg omdat er "nog niemand"
      had opgenomen: het gesprek kwam dan nooit tot stand.
 
-     Wie over de STAND van een oproep beslist, leest daarom eerst opnieuw uit de
-     gedeelde opslag. Dat is geen wachten op goed geluk: een antwoord of sein gaat
-     pas de deur uit als het daar vastligt. De lege bewerker schrijft niets. Haal
-     een gesprek NA deze aanroep op; wat u al had, is de oude stand. */
+     Wie over de STAND van een oproep beslist, leest daarom eerst de nieuwste
+     stand uit de gedeelde opslag; zonder nieuws kost dat vrijwel niets. Haal een
+     gesprek NA deze aanroep op: wat u al had, is de oude stand. */
   const ververs = async () => {
-    if (typeof bewerkCollectie === 'function') await bewerkCollectie({ serviceGesprekken: 'lijst' }, () => {});
+    if (typeof db.verversVerzoekCollectie === 'function') await db.verversVerzoekCollectie('serviceGesprekken');
   };
   const kort = (g) => ({ id: g.id, zaak: g.zaak, melder: g.melder, video: !!g.video,
     ondersteuning: !!g.ondersteuning,
@@ -93,19 +94,24 @@ module.exports = function maakGesprekken({ db, save, crypto, zaken, loop, sseToC
      ./gesprek-lijn.js. De naad ligt op een echte grens: hierboven staat WIE mag
      bellen en WAT de stand is, daaronder wordt er geschreven en gerinkeld. Dat
      scheelt dit bestand bovendien de omvangsgrens van keuringsregel 13. */
-  const lijn = require('./gesprek-lijn')({ G, vind, ververs, stand, kort, magBellen, nu, schoon,
+  const lijn = require('./gesprek-lijn')({ G, bak, vind, ververs, stand, kort, magBellen, nu, schoon,
     zaken, loop, save, crypto, sseToCustomer, sseToOffice });
 
   /* De belrij van het kantoor. Alleen wat er NU rinkelt of loopt; een gemiste
      oproep hoort in de zaak thuis en niet in een rij die iemand nog kan
      aannemen. */
+  // Op `at` en niet op plaats: twee processen kunnen de lijst verschillend vullen.
+  const nieuwsteEerst = (a, b) => String(b.at).localeCompare(String(a.at));
   const rij = async () => {
     await ververs();
-    return G().filter(g => ['rinkelt', 'bezig'].includes(stand(g))).slice(0, 50).map(kort);
+    return G().filter(g => ['rinkelt', 'bezig'].includes(stand(g))).sort(nieuwsteEerst).slice(0, 50).map(kort);
   };
-  const mijne = (melder) => G().filter(g => g.melder === String(melder || '')).slice(0, 20).map(kort);
+  const mijne = async (melder) => {
+    await ververs();
+    return G().filter(g => g.melder === String(melder || '')).sort(nieuwsteEerst).slice(0, 20).map(kort);
+  };
 
-  return { magBellen, bel: lijn.bel, neem: lijn.neem, signaal: lijn.signaal, eind: lijn.eind,
+  return { magBellen, bel: lijn.bel, neem: lijn.neem, signaal: lijn.signaal, eind: lijn.eind, eindVanMens: lijn.eindVanMens,
     rij, mijne, stand, vind, kort,
     BELPASSEN, RINKEL_SECONDEN };
 };

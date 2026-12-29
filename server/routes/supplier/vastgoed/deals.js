@@ -64,34 +64,51 @@ app.post('/api/supplier/bezichtiging/beslis', supplierAuth, (req, res) => {
 });
 
 /* Een bod behandelen: accepteren, afwijzen of een tegenbod doen. */
-app.post('/api/supplier/bod/beslis', supplierAuth, (req, res) => {
+app.post('/api/supplier/bod/beslis', supplierAuth, async (req, res) => {
   if (!managerOnly(req, res)) return;
-  const s = req.supplier;
-  if (!isVastgoed(s, res)) return;
-  const b = db.data.biedingen.find(x => x.ref === String(req.body.ref || '') && x.supplierCode === s.code);
-  if (!b) return res.status(404).json({ error: 'Bod niet gevonden.' });
-  if (b.status !== 'open') return res.status(409).json({ error: 'Dit bod is al behandeld.' });
-  const p = pandVan(s, b.pandId) || {};
+  const origineel = req.supplier;
+  if (!isVastgoed(origineel, res)) return;
+  const ref = String(req.body.ref || '');
+  function uitvoeren(s, biedingen, motor, naCommit) {
+    const b = biedingen.find(x => x.ref === ref && x.supplierCode === s.code);
+    if (!b) return { status: 404, error: 'Bod niet gevonden.' };
+    if (b.status !== 'open') return { status: 409, error: 'Dit bod is al behandeld.' };
+    const pand = (s.panden || []).find(x => x.id === b.pandId), p = pand || {};
+    const antwoord = { status(n) { this.code = n; return this; }, json(b) { return { ...b, status: this.code }; } };
   if (req.body.actie === 'accepteren') {
-    b.status = 'geaccepteerd'; if (pandVan(s, b.pandId)) pandVan(s, b.pandId).status = 'onder-optie';
+    b.status = 'geaccepteerd'; if (pand) pand.status = 'onder-optie';
     // automatische factuur van de transactie voor beide partijen; vastgoed is
     // btw-vrij (bij overdracht geldt overdrachtsbelasting, geen btw op de koopsom).
-    if (facturatie && !b.gefactureerd) {
+    if (!b.gefactureerd) {
       const koop = (p.transactie || 'koop') === 'huur';
-      facturatie.boek({ soort: koop ? 'huur' : 'verkoop', btw: 0, verkoperCode: s.code, verkoperNaam: s.name,
+      const r = motor.boekInBundel({ soort: koop ? 'huur' : 'verkoop', btw: 0, verkoperCode: s.code, verkoperNaam: s.name,
         koper: { key: b.key, naam: b.codename, codenaam: b.codename },
         regels: [{ omschrijving: (koop ? 'Huur ' : 'Aankoop ') + (p.titel || 'pand') + (koop ? ' (per maand)' : ''), aantal: 1, stuk: b.bedrag, btw: 0 }],
         methode: 'via notaris/contract', ref: b.ref });
-      b.gefactureerd = true;
+      if (r.uit.error) return r.uit;
+      b.gefactureerd = true; b.factuurId = r.uit.factuur.id; naCommit(r.seinen);
     }
   }
   else if (req.body.actie === 'afwijzen') { b.status = 'afgewezen'; }
   else if (req.body.actie === 'tegenbod') {
     const tb = Number(req.body.tegenbod);
-    if (!(tb > 0)) return res.status(400).json({ error: 'Geef een geldig tegenbod.' });
+    if (!(tb > 0)) return antwoord.status(400).json({ error: 'Geef een geldig tegenbod.' });
     b.status = 'tegenbod'; b.tegenbod = Math.round(tb);
-  } else return res.status(400).json({ error: 'Onbekende actie.' });
-  save();
+  } else return antwoord.status(400).json({ error: 'Onbekende actie.' });
+    return { ok: true, s, b, p };
+  }
+  let r;
+  if (req.body.actie === 'accepteren') {
+    if (!facturatie?.metCollecties) return res.status(503).json({ error: 'De factuurcommit is niet beschikbaar.' });
+    r = await facturatie.metCollecties({ biedingen: 'lijst' },
+      { actueel: () => req.zaakAuthority({ manager: true }) }, (w, motor, naCommit) => {
+        const s = w.suppliers.find(x => x.code === origineel.code);
+        if (!s || s.type !== origineel.type) return { status: 409, error: 'De vastgoedzaak is veranderd.' };
+        return uitvoeren(s, w.biedingen, motor, naCommit);
+      });
+  } else { r = uitvoeren(origineel, db.data.biedingen); if (!r.error) save(); }
+  if (r.error) return res.status(r.status || 400).json(r);
+  const s = r.s, b = r.b, p = r.p;
   notify(b.customerKey || b.key, { icon: '\u{1F3E1}', title: s.name,
     body: b.status === 'geaccepteerd' ? 'Uw bod op ' + p.titel + ' is geaccepteerd! We stellen een contract op.'
       : b.status === 'tegenbod' ? 'Tegenbod op ' + p.titel + ': \u20AC ' + b.tegenbod.toLocaleString('nl-NL')

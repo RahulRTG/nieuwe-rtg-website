@@ -4,7 +4,7 @@ const verzoek = require('../server/db/verzoekcontext');
 function omgeving() {
   const routes = new Map(), u = { id: 'u1', iban: 'NL91ABNA0417164300', waardeCenten: 12000, omschrijving: 'Drukwerk', begunstigde: 'Drukker', door: { lidId: 'indiener' }, goedkeuringen: [{ id: 'k1', lidId: 'betaler', recht: 'geld.goedkeuren' }] };
   const g = { w: { code: 'W', entiteitId: 'E', uitgaven: { u1: u } }, l: { id: 'betaler', naam: 'Betaler' }, rechten: ['geld', 'werkruimte', 'geld.goedkeuren'] };
-  const ruimtes = { W: g.w };
+  const ruimtes = { W: g.w }; g.w.leden = { betaler: g.l };
   let vrij, calls = 0, vragen = 0, opgeslagen = null, gesloten = false, wijze = { wijze: 'entiteit' };
   let bank = new Promise(resolve => { vrij = resolve; });
   const entiteitBetaal = async () => { calls++; return bank; };
@@ -45,6 +45,13 @@ test('een onbekende bankuitkomst laat de betaalstart staan en geen betaalnotitie
   assert.ok(x.u.betaalGestart); assert.equal(x.u.betaald, undefined);
   x.g.w.entiteitId = 'ANDER'; assert.equal((await x.roep('uitgave/betaal')).status, 409); assert.equal(x.calls(), 1);
 });
+test('een bankantwoord zonder opdracht of boeking wordt geen verzonnen betaalbewijs', async () => {
+  const x = omgeving(), betaling = x.roep('uitgave/betaal'); await new Promise(resolve => setImmediate(resolve));
+  x.vrij({ ok: true }); const r = await betaling;
+  assert.equal(r.status, 502); assert.match(r.body.error, /geen herleidbare opdracht of boeking/);
+  assert.ok(x.u.betaalGestart); assert.equal(x.u.betaald, undefined); assert.equal(x.u.betaalBon, undefined);
+});
+
 /* Vervalt het recht om van deze rekening te betalen terwijl de bank nog bezig is,
    dan wordt wat onderweg was afgemaakt. Wie intussen nog eens drukt, wacht op
    hetzelfde antwoord en biedt niets nieuws aan. */
@@ -235,4 +242,141 @@ test('botst de vastlegging na een start, dan zegt het antwoord dat er een betali
     }
     assert.match(geef('PG_AUDIT_KETEN_GEBROKEN', { bijOpslagfout: zin })[0], /auditspoor/, 'een gebroken spoor houdt zijn eigen antwoord');
   } finally { console.error = echt; }
+});
+
+// Echte databaseproxies: een concurrerende commit vervangt de levende wortel.
+// De oude route schreef na de bankawait nog naar haar losgeraakte u/g-referenties.
+for (const store of ['json', 'sqlite']) test(store + ': bankawait rondt af op de herlezen werkruimte en bewaart gelijktijdig werk', t => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { spawnSync } = require('node:child_process');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-uitgave-commit-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const r = spawnSync(process.execPath, ['-e', `
+    const assert=require('node:assert/strict'), crypto=require('node:crypto'),d=require('./server/db');d.load();
+    const routes=new Map();let los,gestart;const wacht=new Promise(r=>gestart=r),bank=new Promise(r=>los=r);
+    const s={app:{post:(p,f)=>routes.set(p,f)},db:d.db,werkruimtesKijk:()=>d.db.data.werkruimtes,save:d.save,crypto,nu:()=>new Date().toISOString(),
+      eigenVeld:(o,k)=>Object.hasOwn(o,k)?o[k]:null,log:(w)=>{(w.journaal||=[]).push('betaal')},
+      werkPoort:()=>({w:d.db.data.werkruimtes.W,l:d.db.data.werkruimtes.W.leden.L, rechten:['geld']}),
+      regelStand:()=>({mag:true,ontbreekt:[]}),betaalwijze:()=>({wijze:'entiteit'}),
+      kern:{bijeen:d.bijeen,entiteitBetaal:async()=>{gestart();return bank}}};
+    require('./server/bedrijf/entiteitbetaling')(s);
+    (async()=>{
+      await d.bewerkCollectie({werkruimtes:'kaart'},v=>{v.werkruimtes.W={code:'W',entiteitId:'E',leden:{L:{id:'L',naam:'Pia'}},
+        uitgaven:{U:{id:'U',iban:'NL91ABNA0417164300',waardeCenten:12000,begunstigde:'Drukker',omschrijving:'Drukwerk',door:{lidId:'ANDER'}}}}},{duurzaam:true});
+      let body,status=200;const res={set(){},status(n){status=n;return this},json(b){body=b;return this}};
+      const p=routes.get('/api/bedrijf/uitgave/betaal')({body:{id:'U',werkruimte:'W'}},res);await wacht;
+      assert.ok(d.db.data.werkruimtes.W.uitgaven.U.betaalGestart);
+      await d.bewerkCollectie({werkruimtes:'kaart'},v=>{v.werkruimtes.W.gelijktijdig='behouden'},{duurzaam:true});
+      los({ok:true,boeking:{id:'BANK-U'}});await p;
+      assert.equal(status,200);assert.equal(body.uitgave.betaald.kenmerk,'BANK-U');
+      assert.equal(d.db.data.werkruimtes.W.gelijktijdig,'behouden');
+      assert.equal(d.db.data.werkruimtes.W.uitgaven.U.betaald?.kenmerk,'BANK-U','antwoord mag niet alleen in een oude proxy bestaan');
+      process.exit(0);
+    })().catch(e=>{console.error(e);process.exit(1)});
+  `], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 15000,
+    env: { ...process.env, RTG_STORE: store, RTG_DATA_DIR: map, NODE_ENV: 'test',
+      DATABASE_URL: '', PG_URL: '', REDIS_URL: '', RTG_ENC_KEY: '', RTG_VERRAAD: '', RTG_SAVE_MS: '3600000' } });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
+});
+
+for (const store of (process.env.PG_URL ? ['sqlite', 'postgres'] : ['sqlite']))
+for (const geval of ['behouden', 'rol', 'tenant', 'bron', 'goedkeuring', 'concern', 'sessie', 'pending', 'opslag', ...(store === 'postgres' ? ['sql-afronding'] : [])])
+test(store + ': productiecommit met echte identiteit en Concern: ' + geval, async t => {
+  const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+  const { spawnSync } = require('node:child_process');
+  const iso = store === 'postgres' ? await require('./lib/living-world-pg-database')(process.env.PG_URL) : null;
+  if (iso) t.after(() => iso.close());
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-uitgave-identiteit-'));
+  t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  const r = spawnSync(process.execPath, ['-e', `
+    const assert=require('node:assert/strict'), crypto=require('node:crypto'),d=require('./server/db');d.load();
+    const geval=${JSON.stringify(geval)}, routes=new Map(), context=require('./server/db/verzoekcontext');
+    let los,gestart,calls=0,sessieOpen=true;const wacht=new Promise(r=>gestart=r),bank=new Promise(r=>los=r);
+    const niet=()=>{throw Error('geen ongecontroleerde cache/save')}, vorm={tenants:'kaart',werkruimtes:'kaart',concern:'kaart'};
+    const kern={bijeen:d.bijeen,accounts:{isActief:a=>a.actief===1,getUserById:id=>id===42?{actief:1}:null},entiteitRekening:()=>({iban:'NL91ABNA0417164300'}),
+      tenant:{register:{vanWerkruimte:niet},contract:require('./server/kern/tenant/contract')({db:{get data(){return niet()}},save:niet})},
+      entiteitBetaal:async()=>{calls++;gestart();return bank}};
+    kern.concernWerk=require('./server/kern/concern')({db:d.db,save:niet,crypto,schoon:s=>s,findSupplier:()=>null,vandaag:()=> '2026-12-16'});
+    process.env.NODE_ENV='production';
+    const s={app:{post:(p,f)=>routes.set(p,f)},db:d.db,save:niet,crypto,kern,nu:()=>new Date().toISOString(),dag:()=> '2026-12-16',
+      schoon:s=>s,rid:()=>crypto.randomUUID(),eigenVeld:(o,k)=>Object.hasOwn(o,k)?o[k]:null};
+    Object.assign(s,require('./server/bedrijf/deuren')({kern,W:niet,eigenVeld:s.eigenVeld}));
+    Object.assign(s,require('./server/bedrijf/rollen')(s));kern.bedrijf=s;
+    Object.assign(s,require('./server/bedrijf/regels')(s));
+    s.startBron=()=>{};Object.assign(s,require('./server/bedrijf/uitgave')(s));
+    Object.assign(s,require('./server/bedrijf/entiteitkoppeling')(s));
+    Object.assign(s,require('./server/bedrijf/tekengrens')(s));
+    Object.assign(s,require('./server/bedrijf/samentekenen')(s));
+    Object.assign(s,require('./server/bedrijf/regelpoort')(s));
+    s.productieIdentiteit=require('./server/bedrijf/productie-identiteit')({productie:true});
+    let commits=0;
+    const opslag=async(v,fn,o)=>{commits++;if(geval==='opslag' && commits===1)throw Error('opslag faalt');return d.bewerkCollectie(v,fn,o)};
+    s.uitgaveCommit=require('./server/bedrijf/experience-commit')(s,s.productieIdentiteit,opslag,null,
+      (w,fn)=>kern.concernWerk.metBetaalBeleid(w,fn));
+    require('./server/bedrijf/entiteitbetaling')(s);process.env.NODE_ENV='test';
+    (async()=>{
+      if(d.STORE==='postgres')await d.startPostgres();
+      const leesPg=async()=>{const p=require('./server/pg').maakPg({url:process.env.DATABASE_URL,merge3:d.merge3,kluis:require('./server/kluis'),log:{warn(){}}});
+        try{await p.schema();return await p.laadAlles()}finally{await p.sluit()}};
+      await d.bewerkCollectie(vorm,v=>{
+        v.tenants.T={org:'T',werkruimtes:['W'],contract:{pakket:'proef',apiPerUur:1}};
+        v.concern.feiten=[{id:'F',entiteit:'E',soort:'bestuurder',sleutel:'Pia',waarde:'directeur',van:'2026-01-01',tot:null,extra:{extern:false,tekenlimiet:1000}}];
+        v.concern.entiteiten={E:{id:'E',naam:'Pia BV',eigenaar:'user-42'}};
+        v.werkruimtes.W={code:'W',entiteitId:'E',betaalwijze:'entiteit',betaalKeuze:{entiteit:'E',lid:'L',at:'2026-12-01T00:00:00Z'},tekenwijze:{wijze:'bestuur'},
+          leden:{L:{id:'L',naam:'Pia',rtgKey:'user-42',rtgCodenaam:'Pia',status:'actief',rollen:[{id:'directie',at:'2026-11-01T00:00:00.000Z'}]}},
+          uitgaven:{U:{id:'U',iban:'NL91ABNA0417164300',waardeCenten:12000,begunstigde:'Drukker',omschrijving:'Drukwerk',door:{lidId:'ANDER'},
+            goedkeuringen:[{id:'K',lidId:'L',recht:'geld.goedkeuren',bijWaardeCenten:12000}]}}};
+      },{duurzaam:true});
+      const req={body:{id:'U',werkruimte:'W'},session:{key:'user-42',account:{actief:1}},documentAuthority:()=>sessieOpen};
+      let body,status=200;const res={set(){},status(n){status=n;return this},json(b){body=b;return this}};
+      if(geval==='pending'){
+        const ctx=context.nieuw(req);
+        await context.voer(ctx,async()=>{
+          const data=context.dataVoor({tenants:{},werkruimtes:{},concern:{}});data.concern.pending='behouden';
+          await assert.rejects(routes.get('/api/bedrijf/uitgave/betaal')(req,res),{code:'WERKCONTEXT_ONBEVESTIGD'});
+          assert.equal(data.concern.pending,'behouden');assert.equal(calls,0);assert.equal(commits,0);
+        });
+      }else if(geval==='opslag'){
+        await assert.rejects(routes.get('/api/bedrijf/uitgave/betaal')(req,res),/opslag faalt/);
+        assert.equal(calls,0);assert.equal(d.db.data.werkruimtes.W.uitgaven.U.betaalGestart,undefined);
+      }else{
+        const ctx=context.nieuw(req);
+        const p=d.STORE==='postgres' ? context.voer(ctx,()=>routes.get('/api/bedrijf/uitgave/betaal')(req,res)) : routes.get('/api/bedrijf/uitgave/betaal')(req,res);
+        await Promise.race([wacht,p.then(()=>{throw Error('geen bankaanroep: '+JSON.stringify(body))})]);
+        assert.ok(d.db.data.werkruimtes.W.uitgaven.U.betaalGestart);
+        if(d.STORE==='postgres')assert.ok((await leesPg()).werkruimtes.W.uitgaven.U.betaalGestart,'start staat al in PostgreSQL vóór de bankuitkomst');
+        await d.bewerkCollectie(vorm,v=>{
+          v.werkruimtes.W.gelijktijdig='behouden';
+          if(geval==='rol')v.werkruimtes.W.leden.L.rollen=[{id:'projectleider'}];
+          if(geval==='tenant')v.tenants.T.actief=false;
+          if(geval==='bron')v.werkruimtes.W.uitgaven.U.iban='NL20INGB0001234567';
+          if(geval==='goedkeuring')v.werkruimtes.W.uitgaven.U.goedkeuringen[0].vervallen={reden:'ingetrokken'};
+          if(geval==='concern')v.concern.feiten[0].extra.tekenlimiet=1;
+        },{duurzaam:true});
+        if(geval==='sessie')sessieOpen=false;
+        if(geval==='sql-afronding'){
+          const pool=new (require('./server/pgwire').Pool)({connectionString:process.env.DATABASE_URL,max:1});
+          try{
+            await pool.query("CREATE FUNCTION p10_weiger() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.key = 'werkruimtes' AND NEW.val LIKE '%betaalBon%' THEN RAISE EXCEPTION 'p10-afronding-geweigerd'; END IF; RETURN NEW; END $$");
+            await pool.query('CREATE TRIGGER p10_weiger BEFORE INSERT OR UPDATE ON kv FOR EACH ROW EXECUTE FUNCTION p10_weiger()');
+          }finally{await pool.end()}
+        }
+        los({ok:true,boeking:{id:'BANK-U'}});
+        if(geval==='sql-afronding')await assert.rejects(p,/p10-afronding-geweigerd/);else await p;
+        assert.equal(calls,1);assert.equal(d.db.data.werkruimtes.W.gelijktijdig,'behouden');
+        assert.equal(d.db.data.tenants.T.contract.teller.n,1,'start en afronding zijn één verzoek');
+        if(geval==='behouden'){
+          assert.equal(status,200,JSON.stringify(body));assert.equal(d.db.data.werkruimtes.W.uitgaven.U.betaald.kenmerk,'BANK-U');
+        }else{
+          if(geval!=='sql-afronding')assert.ok([401,403,409].includes(status),JSON.stringify({status,body}));
+          assert.equal(d.db.data.werkruimtes.W.uitgaven.U.betaald,undefined,'geen fictieve afronding met verouderde macht of bron');
+        }
+      }
+      if(d.STORE==='postgres'){const vers=await leesPg();assert.deepEqual(vers.werkruimtes.W,JSON.parse(JSON.stringify(d.db.data.werkruimtes.W)),'verse PG-verbinding heeft dezelfde volledige werkruimte')}
+      process.exit(0);
+    })().catch(e=>{console.error(e);process.exit(1)});
+  `], { cwd: path.join(__dirname, '..'), encoding: 'utf8', timeout: 15000,
+    env: { ...process.env, RTG_STORE: store, RTG_DATA_DIR: map, NODE_ENV: 'test',
+      DATABASE_URL: iso?.url || '', PG_URL: '', REDIS_URL: '', RTG_ENC_KEY: '', RTG_VERRAAD: '', RTG_SAVE_MS: '3600000' } });
+  assert.equal(r.status, 0, r.stderr + r.stdout);
 });

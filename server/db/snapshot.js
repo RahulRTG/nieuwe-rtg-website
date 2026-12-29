@@ -15,6 +15,7 @@
    houdt de JSON-modus eerlijk overeind. */
 const rtgjson = require('../lib/rtgjson');
 const klok = require('../lib/klok');
+const { logcode } = require('../lib/opslagfout');
 const kluis = require('../kluis');
 const state = require('./state');
 const opslag = require('./opslag');
@@ -51,15 +52,14 @@ function schrijfSnapshotNu(opties) {
     // uitkomst niet achteraf in een schijnmislukking veranderen.
     if (STORE !== 'postgres') {
       try { redis.spiegelNaarRedis(); }
-      catch (e) { console.warn('[db] snapshot vastgelegd, Redis-spiegel mislukt:', e.message); }
+      catch (e) { console.warn('[db] snapshot vastgelegd, Redis-spiegel mislukt:', logcode(e)); }
     }
   } catch (e) {
     if (/Invalid string length|string longer than|Cannot create a string/i.test(e.message || '')) {
       snapshotVol = true; snapshotWaarschuwing = klok.nu();
-      console.error('[db] datastore te groot voor een JSON-snapshot (' + e.message +
-        '). Schakel voor deze omvang over op STORE=postgres; snapshots worden 60 s overgeslagen.');
+      console.error('[db] datastore te groot voor een JSON-snapshot. Schakel voor deze omvang over op STORE=postgres; snapshots worden 60 s overgeslagen.');
     } else {
-      console.warn('[db] snapshot schrijven mislukt:', e.message);
+      console.warn('[db] snapshot schrijven mislukt:', logcode(e));
     }
     // De achtergrondweg blijft write-behind. Een duurzame aanroeper mag
     // dezelfde fout niet als succes teruggeven omdat JSON geen teller heeft.

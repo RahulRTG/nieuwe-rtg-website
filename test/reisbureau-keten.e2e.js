@@ -48,6 +48,14 @@ async function aanbieder(actor, id, ref, besluit) {
     const rij = o.page.locator('[data-reisref="' + ref + '"][data-reisopdracht="' + id + '"]');
     await rij.waitFor(); assert.equal(await o.page.locator('[data-reisopdracht]').count(), 1, 'alleen eigen opdracht');
     await rij.locator('[name="bewijsRef"]').fill('BROWSER-TEST-' + besluit + '-' + id);
+    // Een update hertekent de werkplek. Dat mag de lijst niet laten verdwijnen
+    // en een half ingevulde bronreferentie niet wissen.
+    await o.page.evaluate(() => { window.__vak = document.querySelector('[data-reisopdracht]'); });
+    const gelezen = o.page.waitForResponse(r => r.url().endsWith('/api/supplier/reisbureau/opdrachten'));
+    goed(await x.api('/api/supplier/table/add', { name: 'Balie ' + id + ' ' + besluit }, actor.token), 'een collega wijzigt iets in de zaak');
+    await (await gelezen).finished();
+    assert.equal(await rij.locator('[name="bewijsRef"]').inputValue(), 'BROWSER-TEST-' + besluit + '-' + id, 'een update wist geen half ingevuld besluit');
+    assert.equal(await o.page.evaluate(() => window.__vak.isConnected), true, 'ongewijzigde opdrachten blijven staan');
     await rij.locator('[data-opdracht-besluit="' + besluit + '"]').click();
     const verwacht = besluit === 'lever' ? 'geleverd' : 'bevestigd';
     await o.page.waitForFunction(({ ref: r, id: i, verwacht: v }) => {

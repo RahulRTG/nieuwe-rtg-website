@@ -9,6 +9,7 @@
    voegen en niet een negende, net iets andere kopie van dezelfde proef. */
 'use strict';
 
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
@@ -371,7 +372,7 @@ async function controleerV4Route(page, route, scherm) {
 async function controleerDsRoute(page, route, scherm) {
   await page.setViewportSize(scherm.maat);
   await page.goto(route.basis + route.pad, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { timeout: 15000 });
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached', timeout: 15000 });
   const label = route.naam + ' · ' + scherm.naam;
   const m = await page.evaluate((r) => {
     const zichtbaar = (el) => { if (!el) return false; const st = getComputedStyle(el), b = el.getBoundingClientRect();
@@ -387,7 +388,7 @@ async function controleerDsRoute(page, route, scherm) {
   assert.equal(m.wereld, route.wereld, label + ': verkeerde wereld');
   if (route.tabs != null) assert.equal(m.tabs, route.tabs,
     label + ': de lokale bediening staat niet meer in de inhoud');
-  await page.locator('[data-ds-edge="rahul"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="rahul"]').click();
   assert.equal(await page.locator('.ds-edge__balk').getAttribute('data-ds-modus'), 'rahul');
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.ds-edge__balk').getAttribute('data-ds-modus'), 'navigatie', label + ': Escape herstelt de navigatie');
@@ -522,7 +523,7 @@ test('Edge 2: acht routes hebben één adaptieve rand en embeds nooit een tweede
             if (route.ds) {
               await page.setViewportSize(scherm.maat);
               await page.goto(base + route.pad, { waitUntil: 'domcontentloaded' });
-              await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+              await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
               const m = await page.evaluate((r) => ({
                 ds: document.querySelectorAll('.ds-edge').length, balken: document.querySelectorAll('.ds-edge__balk').length,
                 oud: document.querySelectorAll('.rtg-edge-chrome, .rtg-adaptive-bar, .rtg-edge-top, .rtg-edge-side').length,

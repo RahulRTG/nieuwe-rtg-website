@@ -285,6 +285,100 @@ fn fout(status: u16, msg: &str) -> Response {
     Response { status, body: b.dump() }
 }
 
+// Opt-in paarlezing: dezelfde State-guard omvat bron, gereedheid en beide
+// bestaande eigenaarlezingen. Geen schrijfpad of losse readiness-handshake.
+fn paar_velden(j: &Json, nodig: &[&str], extra: &[&str]) -> bool {
+    match j {
+        Json::Obj(m) => nodig.iter().all(|k| m.contains_key(*k)) &&
+            m.keys().all(|k| nodig.contains(&k.as_str()) || extra.contains(&k.as_str())),
+        _ => false,
+    }
+}
+fn paar_u64(j: &Json) -> Option<u64> {
+    let tekst = j.as_str()?;
+    let n = tekst.parse::<u64>().ok()?;
+    if n.to_string() == tekst { Some(n) } else { None }
+}
+fn paar_regel(j: &Json) -> bool {
+    use rtg_motor::grootboek::{MIN_CENTEN, MAX_CENTEN};
+    if !paar_velden(j, &["economischeSleutel", "van", "naar", "centen", "soort", "ref"], &["boekingId"]) {
+        return false;
+    }
+    let sleutel = j.str_at("economischeSleutel").unwrap_or("");
+    let hash = rtg_motor::pay::ECONOMISCHE_SOORTEN.iter()
+        .find_map(|s| sleutel.strip_prefix(s).and_then(|r| r.strip_prefix(':')));
+    hash.map(|h| h.len() == 64 && h.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))).unwrap_or(false) &&
+        ["van", "naar", "soort"].iter().all(|k| j.str_at(k).map(|s| !s.is_empty()).unwrap_or(false)) &&
+        j.str_at("van") != j.str_at("naar") &&
+        j.i64_at("centen").map(|c| (MIN_CENTEN..=MAX_CENTEN).contains(&c)).unwrap_or(false) &&
+        (j.get("ref") == Some(&Json::Null) || j.str_at("ref").map(|s| !s.is_empty()).unwrap_or(false)) &&
+        j.get("boekingId").map(|v| v.as_str().map(|s| !s.is_empty()).unwrap_or(false)).unwrap_or(true)
+}
+fn boek_paar_bekend(state: &RwLock<State>, stand: Option<&Mutex<DuurzaamStand>>, body: &Json) -> Response {
+    if !paar_velden(body, &["paar"], &[]) { return fout(400, "Ongeldige paarleesvorm."); }
+    let p = body.get("paar").unwrap();
+    if !paar_velden(p, &["genesisId", "boekingen"], &["minRevisie"]) {
+        return fout(400, "Volledige paarleesbinding is verplicht.");
+    }
+    let genesis = match p.str_at("genesisId") {
+        Some(g) if g.len() == 34 && g.starts_with("g-") &&
+            g[2..].bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) => g,
+        _ => return fout(400, "Oorspronkelijke genesis ontbreekt of is ongeldig."),
+    };
+    let minimum = match p.get("minRevisie") {
+        Some(j) => match paar_u64(j) { Some(n) => n, None => return fout(400, "Revisie is geen exacte u64-tekst.") },
+        None => 0,
+    };
+    let rijen = match p.get("boekingen") {
+        Some(Json::Arr(v)) if v.len() == 2 && v.iter().all(paar_regel) &&
+            v[0].str_at("economischeSleutel") != v[1].str_at("economischeSleutel") => v,
+        _ => return fout(400, "Precies twee verschillende volledige geldregels zijn verplicht."),
+    };
+    let s = match state.read() { Ok(s) => s, Err(_) => return fout(503, "Motorstand is niet bevestigd.") };
+    let d = match stand {
+        Some(m) => match m.lock() { Ok(d) => d, Err(_) => return fout(503, "Duurzame motorstand is niet bevestigd.") },
+        None => return fout(503, "Duurzame motorstand ontbreekt."),
+    };
+    if !d.gereed(s.revisie, s.vuil) || !s.gezond().0 || !s.bank_gezond().0 {
+        return fout(503, "Motorbron is niet gereed.");
+    }
+    if d.genesis_id.as_deref() != Some(genesis) || d.laatste_duurzame_revisie < minimum {
+        return fout(409, "Motorbron wijkt af van de verwachte binding.");
+    }
+    let mut uit = Vec::new();
+    let mut ids = Vec::new();
+    for r in rijen {
+        let antwoord = s.boek_guard_bekend(r.str_at("van").unwrap(), r.str_at("naar").unwrap(),
+            r.i64_at("centen").unwrap(), r.str_at("soort").unwrap(), r.str_at("ref"), r.str_at("economischeSleutel"));
+        if antwoord.status != 200 { return fout(antwoord.status, "Het volledige motorpaar is niet bevestigd."); }
+        if !antwoord.body.bool_at("ok") { return fout(503, "Motorregel mist positieve bevestiging."); }
+        let b = match antwoord.body.get("boeking") {
+            Some(b) => b, None => return fout(503, "Motorregel ontbreekt."),
+        };
+        let id = match b.str_at("id") {
+            Some(id) if !id.is_empty() => id, _ => return fout(503, "Motorregel mist identiteit."),
+        };
+        if r.str_at("boekingId").map(|v| v != id).unwrap_or(false) || ids.contains(&id.to_string()) {
+            return fout(409, "Motorregel wijkt af van de verwachte identiteit.");
+        }
+        ids.push(id.to_string());
+        let mut regel = Json::obj();
+        for k in ["id", "van", "naar", "centen", "soort", "ref"] {
+            match b.get(k) { Some(v) => { regel.set(k, v.clone()); }, None => return fout(503, "Motorregel is onvolledig.") }
+        }
+        let mut rij = Json::obj();
+        rij.set("economischeSleutel", r.get("economischeSleutel").unwrap().clone()).set("boeking", regel);
+        uit.push(rij);
+    }
+    let mut bron = Json::obj();
+    bron.set("genesisId", Json::Str(genesis.into()))
+        .set("revisie", Json::Str(d.laatste_duurzame_revisie.to_string()));
+    let mut b = Json::obj();
+    b.set("ok", Json::Bool(true)).set("schema", Json::Str("rtg-pay-boekingpaar-v1".into()))
+        .set("bron", bron).set("boekingen", Json::Arr(uit));
+    Response { status: 200, body: b.dump() }
+}
+
 /* De Ontsmetter-routes (malware-scanner). /api/av/scan haalt een payload
    (base64 in `data`, of rauwe `tekst`) door de scanner en telt het verdict mee;
    /api/av/status geeft de tellingen + het aantal definities. Zelfde verdicten
@@ -660,6 +754,94 @@ mod tests {
         let _ = fs::remove_file(PathBuf::from(format!("{}.init", pad.display())));
     }
 
+    // Gecontroleerde State/Stand-fixtures: lock- en precisiecontract, geen
+    // fysiek opslagbewijs. De HTTP-proef met echte snapshots staat in Node.
+    fn paar_fixture(keuze: &[usize]) -> (State, DuurzaamStand, Json) {
+        let mut s = State::new();
+        let mut rijen = Vec::new();
+        for (i, naar) in ["lid:A", "lid:B"].iter().enumerate() {
+            let sleutel = format!("pay-stap:{}", if i == 0 { "a" } else { "b" }.repeat(64));
+            if keuze.contains(&i) {
+                assert_eq!(s.boek_guard_eenmaal("extern:oplaad", naar, 125, "terug", "fixture",
+                    Some("ref-1".into()), Some(&sleutel)).status, 200);
+            }
+            let mut r = Json::obj();
+            r.set("economischeSleutel", Json::Str(sleutel)).set("van", Json::Str("extern:oplaad".into()))
+                .set("naar", Json::Str(naar.to_string())).set("centen", Json::Num(125.0))
+                .set("soort", Json::Str("terug".into())).set("ref", Json::Str("ref-1".into()));
+            rijen.push(r);
+        }
+        s.vuil = false;
+        let d = DuurzaamStand { snapshot_geladen: true, snapshot_geldig: true, laatste_schrijf_fout: None,
+            laatste_duurzame_revisie: s.revisie, genesis_id: Some("g-00000000000000000000000000000009".into()),
+            sleutel_id: Some("fixture".into()), versleuteld: true };
+        let mut p = Json::obj();
+        p.set("genesisId", Json::Str(d.genesis_id.clone().unwrap())).set("boekingen", Json::Arr(rijen));
+        let mut body = Json::obj(); body.set("paar", p);
+        (s, d, body)
+    }
+
+    #[test]
+    fn paar_revisie_blijft_exact_en_onzekere_stand_blijft_dicht() {
+        let (mut s, mut d, mut body) = paar_fixture(&[0, 1]);
+        s.revisie = u64::MAX; d.laatste_duurzame_revisie = u64::MAX;
+        if let Json::Obj(m) = &mut body { m.get_mut("paar").unwrap().set("minRevisie", Json::Str(u64::MAX.to_string())); }
+        let state = RwLock::new(s); let stand = Mutex::new(d);
+        let r = boek_paar_bekend(&state, Some(&stand), &body);
+        assert_eq!(r.status, 200);
+        let antwoord = json::parse(&r.body).unwrap();
+        assert_eq!(antwoord.get("bron").unwrap().str_at("revisie"), Some("18446744073709551615"));
+        assert!(antwoord.get("saldoVan").is_none());
+        for fout in [Json::Num(9007199254740992.0), Json::Str("01".into()),
+            Json::Str("18446744073709551616".into()), Json::Str("+1".into())] {
+            let mut onjuist = body.clone();
+            if let Json::Obj(m) = &mut onjuist { m.get_mut("paar").unwrap().set("minRevisie", fout); }
+            assert_eq!(boek_paar_bekend(&state, Some(&stand), &onjuist).status, 400);
+        }
+        assert_eq!(boek_paar_bekend(&state, None, &body).status, 503);
+        state.write().unwrap().vuil = true;
+        assert_eq!(boek_paar_bekend(&state, Some(&stand), &body).status, 503);
+        state.write().unwrap().vuil = false;
+        stand.lock().unwrap().laatste_duurzame_revisie = u64::MAX - 1;
+        assert_eq!(boek_paar_bekend(&state, Some(&stand), &body).status, 503);
+        stand.lock().unwrap().laatste_duurzame_revisie = u64::MAX;
+        stand.lock().unwrap().laatste_schrijf_fout = Some("opslagfout".into());
+        assert_eq!(boek_paar_bekend(&state, Some(&stand), &body).status, 503);
+    }
+
+    #[test]
+    fn paar_poison_geeft_geen_bevestiging() {
+        let (s, d, body) = paar_fixture(&[0, 1]);
+        let state = Arc::new(RwLock::new(s)); let stand = Mutex::new(d.clone());
+        let kapot = Arc::clone(&state);
+        assert!(thread::spawn(move || { let _w = kapot.write().unwrap(); panic!("fixture"); }).join().is_err());
+        assert_eq!(boek_paar_bekend(&state, Some(&stand), &body).status, 503);
+        let (s, _, _) = paar_fixture(&[0, 1]);
+        let state = RwLock::new(s); let stand = Arc::new(Mutex::new(d)); let kapot = Arc::clone(&stand);
+        assert!(thread::spawn(move || { let _w = kapot.lock().unwrap(); panic!("fixture"); }).join().is_err());
+        assert_eq!(boek_paar_bekend(&state, Some(&stand), &body).status, 503);
+    }
+
+    #[test]
+    fn paar_combineert_geen_afzonderlijke_state_momenten() {
+        let (a, d, body) = paar_fixture(&[0]);
+        let (b, _, _) = paar_fixture(&[1]);
+        let state = Arc::new(RwLock::new(a.clone())); let stand = Mutex::new(d);
+        let schrijver = Arc::clone(&state);
+        let start = Arc::new(std::sync::Barrier::new(2)); let samen = Arc::clone(&start);
+        let werk = thread::spawn(move || {
+            samen.wait();
+            for i in 0..1000 { *schrijver.write().unwrap() = if i % 2 == 0 { b.clone() } else { a.clone() }; thread::yield_now(); }
+        });
+        start.wait();
+        for _ in 0..1000 {
+            assert_eq!(boek_paar_bekend(&state, Some(&stand), &body).status, 404,
+                "geen enkele State bevat beide regels, ook al zijn ze los eerder gezien");
+            thread::yield_now();
+        }
+        werk.join().unwrap();
+    }
+
     #[test]
     fn economische_snapshot_is_duurzaam_herhaalbaar() {
         let pad = std::env::temp_dir().join(format!("rtg-motor-economisch-{}-{}.json",
@@ -780,6 +962,10 @@ fn route_met_opslag(state: &RwLock<State>, req: &Request, bestand_slot: Option<&
         Ok(v) => v,
         Err(_) => return fout(400, "Kapotte JSON."),
     };
+
+    if req.path == "/api/pay/boekbekend" && body.get("paar").is_some() {
+        return boek_paar_bekend(state, duurzame_stand, &body);
+    }
 
     // codenaam/supplier komen als veld mee (de Node-poort ervoor doet de auth)
     let codenaam = body.str_at("codenaam").unwrap_or("");

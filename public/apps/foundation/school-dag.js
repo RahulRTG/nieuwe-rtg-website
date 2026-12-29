@@ -23,7 +23,7 @@
   };
   var wortel = null;
 
-  var WAT = { huiswerk: 'Van school', herhalen: 'Terug van eerder', verder: 'Volgende stap' };
+  var WAT = { huiswerk: 'Van school', opdracht: 'Inleveren', herhalen: 'Terug van eerder', verder: 'Volgende stap' };
 
   async function laad() {
     if (typeof gezinApi !== 'function' || !wortel) return;

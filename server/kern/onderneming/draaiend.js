@@ -14,13 +14,14 @@
 module.exports = (L, hulp) => {
   const { save, band, ondernemingBeeld, ondernemingVerkenning } = hulp;
   const { rel, deb, cred, con, bel, kas, cap, pij, vrd, klu, tgn, ontw, bst,
-    regie, wrv, boek, opr, mp } = L;
+    regie, wrv, boek, opr, mp, gb } = L;
   /* `eenmaal` om elke ingang die meer lagen samenvoegt: hoort de zaak nog bij
      deze eigenaar, is dan een vraag en geen drie. Wie IN de zaak schrijft, loopt
      langs `metZaak` of `tenzijVerbroken` (./zaakband.js). */
   const { eenmaal, metZaak, tenzijVerbroken } = band;
 
   return {
+    ...gb,
     ondernemingRelaties: rel.relaties,
     ondernemingDebiteuren: deb.debiteuren,
     ondernemingCrediteuren: cred.crediteuren,

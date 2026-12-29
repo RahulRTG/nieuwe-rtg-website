@@ -3,11 +3,11 @@
    hebben eigen rijen; db.data blijft de leesprojectie van dezelfde opslag.
    Een verwijderde collectie wordt een tombstone (kolom `deleted`), zodat een
    tweede instance haar niet uit een verouderde werkkopie laat herrijzen. */
-const path = require('path');
 const kluis = require('../kluis');
 const state = require('./state');
 const { merge3 } = require('./merge');
 const { DATA_DIR, STORE, besloten, beslotenMap } = require('./opslag');
+const bron = require('./sqlite-bron');
 // De goedkope veranderingsdetectie op GROTE collecties; daar staat ook waarom
 // hij veilig is en waarom geld er nooit door gaat.
 const voorcheck = require('./voorcheck');
@@ -15,11 +15,25 @@ const mutaties = require('./mutatietracker');
 const barriere = require('./sqlite-barriere');
 const { snapshot, externeCollecties } = require('./sqlite-poll');
 const db = state.db;
-let auditMotorWaarde;
+let auditMotorWaarde, auditPoort, auditContext;
 function auditMotor() {
   sqliteInit();
-  return auditMotorWaarde || (auditMotorWaarde = require('./audit-sqlite')({ db, kv: kvdb,
-    decode: uitStore, encode: naarStore, bump: () => statements().bump.run() }));
+  if (!auditMotorWaarde) {
+    auditMotorWaarde = require('./audit-sqlite')({ db, kv: kvdb,
+      decode: uitStore, encode: naarStore, bump: () => statements().bump.run() });
+    if (auditContext) auditMotorWaarde.context(auditContext);
+    // Bestaande domeinpoorten overleven een geslaagde herlaad. Iedere aanroep
+    // gaat echter naar de huidige verbinding, nooit naar een afgewezen oude.
+    if (!auditPoort) {
+      auditPoort = {};
+      for (const naam of Object.keys(auditMotorWaarde)) auditPoort[naam] = (...args) => {
+        auditMotor(); // bronweigering geldt ook voor eerder uitgereikte poorten
+        if (naam === 'context') auditContext = args[0];
+        return auditMotorWaarde[naam](...args);
+      };
+    }
+  }
+  return auditPoort;
 }
 
 let kvdb = null;
@@ -30,61 +44,71 @@ const laatsteJson = new Map(); // collectie -> laatst weggeschreven JSON (om ong
 const uitStore = v => kluis.ontsleutel(v);       // ruwe kolomwaarde -> leesbare JSON
 const naarStore = j => kluis.versleutel(j);      // leesbare JSON -> op te slaan waarde
 
-function sqliteInit() {
-  if (kvdb) return;
-  const { DatabaseSync } = require('node:sqlite');
-  beslotenMap(DATA_DIR);
-  const bestand = path.join(DATA_DIR, 'store.db');
-  kvdb = new DatabaseSync(bestand);
-  stmt = null; // verse verbinding: de voorbereide statements horen bij de oude
-  besloten(bestand);
-  require('../lib/sqlite-gelijktijdigheid')(kvdb);
-  // Wat gewist wordt (een stem na het sluiten, een vergeten lid) blijft anders in
-  // vrijgekomen pagina's leesbaar. Gemeten op 8 MB per save: geen verschil in tijd.
-  kvdb.exec('PRAGMA secure_delete=ON');
-  // Houd het WAL-bestand begrensd: na een checkpoint wordt het teruggezet naar
-  // deze grens in plaats van op zijn hoogste stand te blijven staan. Zonder dit
-  // groeide store.db-wal tot een paar MB en werd elke start onnodig traag.
-  kvdb.exec('PRAGMA journal_size_limit=' + Number(process.env.RTG_SQLITE_WAL_MAX || 8 * 1024 * 1024));
-  // 16 MiB paginacache: de duurzame bundel van een N150-betaling (8,5 MB) liep
-  // met 2 MiB over; replay 36,4-42,2 -> 29,4-34,9 ms CPU.
-  kvdb.exec('PRAGMA cache_size=-16384');
-  /* HET SCHEMA IN EEN SCHRIJFTRANSACTIE. De kolom `deleted` wordt toegevoegd
-     als PRAGMA table_info hem nog niet ziet -- kijken en dan doen. Twee servers
-     die tegelijk opkomen op een gedeelde database zagen allebei "nog niet", en
-     de tweede ALTER TABLE viel om met "duplicate column name: deleted"
-     (test/storeschema-wedloop.test.js, en zo zakte eigenaar-wedloop in CI).
-     BEGIN IMMEDIATE neemt meteen het schrijfslot; de tweede wacht (busy_timeout
-     hierboven) en ziet de kolom dan wel. Hetzelfde als server/migraties. */
-  kvdb.exec('BEGIN IMMEDIATE');
-  try {
-    kvdb.exec('CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, val TEXT, ver INTEGER NOT NULL DEFAULT 0)');
-    const kolommen = kvdb.prepare('PRAGMA table_info(kv)').all();
-    if (!kolommen.some(k => k.name === 'deleted'))
-      kvdb.exec('ALTER TABLE kv ADD COLUMN deleted INTEGER NOT NULL DEFAULT 0');
-    kvdb.exec('CREATE INDEX IF NOT EXISTS idx_kv_ver ON kv(ver)');
-    kvdb.exec('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v INTEGER)');
-    kvdb.exec("INSERT INTO meta(k,v) VALUES('ver',0) ON CONFLICT(k) DO NOTHING");
-    kvdb.exec('COMMIT');
-  } catch (e) {
-    try { kvdb.exec('ROLLBACK'); } catch (e2) { /* de transactie was al weg */ }
-    throw e;
+let bronFout = null;
+function sluitBron() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  saveSqlite.stopVangrail();
+  for (const k of new Set([...toegepast.keys(), ...laatsteJson.keys(), ...Object.keys(db.data || {})]))
+    voorcheck.vergeet(k);
+  try { if (kvdb) kvdb.close(); }
+  finally {
+    kvdb = null; stmt = null; auditMotorWaarde = null;
+    toegepast.clear(); laatsteJson.clear();
   }
 }
-function loadSqlite() {
-  sqliteInit();
-  const audits = auditMotor();
-  const { rows, audit } = snapshot(kvdb, () => ({
-    rows: kvdb.prepare('SELECT key, val, ver, deleted FROM kv').all(), audit: audits.snapshots()
-  }));
-  if (!rows.length && !audit.length) return null;
-  const data = {};
+function weigerBron(e) {
+  bronFout = bron.fout(e);
+  try { sluitBron(); } catch (sluitFout) { /* de bronweigering blijft leidend */ }
+  db.data = null; // geen oude werkkopie bewaren als een nieuwe load is geweigerd
+  return bronFout;
+}
+function leesBinnen() {
+  const rows = kvdb.prepare('SELECT key, val, ver, deleted FROM kv').all();
+  const audit = auditMotor().snapshots(), data = {}, json = new Map();
   for (const r of rows) {
-    toegepast.set(r.key, r.ver);
+    if (![0, 1].includes(r.deleted) || !Number.isSafeInteger(r.ver) || r.ver < 0)
+      throw new Error('Ongeldige KV-versie of wismetadata.');
     if (r.deleted) continue;
-    const j = uitStore(r.val); data[r.key] = JSON.parse(j); laatsteJson.set(r.key, j);
+    const j = uitStore(r.val); data[r.key] = JSON.parse(j); json.set(r.key, j);
   }
-  return audits.laad(data, audit);
+  return { rows, audit, data, json };
+}
+function sqliteInit() {
+  if (bronFout) throw bronFout;
+  if (kvdb) return;
+  try {
+    const geopend = bron.open(); kvdb = geopend.kv;
+    const beeld = bron.initialiseer(kvdb, geopend.vers, leesBinnen);
+    // Pas na de bronlezing: deze instellingen mogen geen afgewezen bron
+    // in WAL/schema omzetten. Er is nog steeds één KV-verbinding.
+    beslotenMap(DATA_DIR); besloten(bron.bestand);
+    require('../lib/sqlite-gelijktijdigheid')(kvdb);
+    // Wat gewist wordt (een stem na het sluiten, een vergeten lid) blijft anders in
+    // vrijgekomen pagina's leesbaar. Gemeten op 8 MB per save: geen verschil in tijd.
+    kvdb.exec('PRAGMA secure_delete=ON');
+    kvdb.exec('PRAGMA journal_size_limit=' + Number(process.env.RTG_SQLITE_WAL_MAX || 8 * 1024 * 1024));
+    kvdb.exec('PRAGMA cache_size=-16384');
+    return beeld;
+  } catch (e) { throw weigerBron(e); }
+}
+function loadSqlite(initialiseer) {
+  try {
+    sluitBron(); db.data = null; bronFout = null;
+    let beeld;
+    if (bron.onderzoek().vers) {
+      // De lage laadfunctie maakt op een verse plek nog geen leeg schema.
+      // Alleen de normale load bezit seed/save; die moet echt herleesbaar zijn.
+      if (!initialiseer) return null;
+      const seed = initialiseer();
+      if (!kvdb) throw new Error('De seed heeft geen SQLite-commit opgeleverd.');
+      beeld = snapshot(kvdb, leesBinnen);
+      bron.bevestigSeed(seed, beeld.data);
+    } else beeld = sqliteInit();
+    const data = auditMotor().laad(beeld.data, beeld.audit);
+    for (const r of beeld.rows) toegepast.set(r.key, r.ver);
+    for (const [k, j] of beeld.json) laatsteJson.set(k, j);
+    return data;
+  } catch (e) { throw weigerBron(e); }
 }
 // Bereid de vaste statements eenmaal per verbinding voor.
 let stmt = null;
@@ -102,6 +126,32 @@ function statements() {
   };
   return stmt;
 }
+// Metadata uit dezelfde KV-verbinding: een ontbrekende werkkopie bewijst geen
+// ontbrekende grafsteen. De ledger mag hiervoor geen tweede store.db openen.
+function leesCollectieMeta(naam) {
+  sqliteInit();
+  const rij = statements().versie.get(naam);
+  if (!rij) return { aanwezig: false, gewist: false, versie: null };
+  if (rij.deleted !== 0 && rij.deleted !== 1) throw new Error('Ongeldige KV-wismetadata.');
+  return { aanwezig: true, gewist: rij.deleted === 1, versie: String(rij.ver) };
+}
+// Vaste volgorde: bestaande KV-verbinding, daarna de bestaande ledgerverbinding.
+// De callback leest pas onder beide sloten en mag geen Promise teruggeven.
+function metBoekingenBron(leesLedger) {
+  if (bronFout) throw bronFout;
+  if (!kvdb) throw new Error('Geen toegelaten SQLite-bron voor boekingencontrole.');
+  const verbinding = kvdb, lees = statements().lees;
+  verbinding.exec('BEGIN IMMEDIATE');
+  try {
+    const uit = leesLedger(() => {
+      const rij = lees.get('boekingen');
+      return rij ? { ...rij, val: rij.deleted ? rij.val : uitStore(rij.val) } : null;
+    });
+    if (uit && typeof uit.then === 'function') throw new Error('Boekingenbroncontrole moet synchroon blijven.');
+    if (kvdb !== verbinding || bronFout) throw new Error('SQLite-bron veranderde tijdens boekingencontrole.');
+    return uit;
+  } finally { verbinding.exec('ROLLBACK'); }
+}
 // Plan, transactie en publicatie na de commit: ./sqlite-save.js.
 const saveSqlite = require('./sqlite-save')({ db, verbinding: () => { sqliteInit(); return kvdb; },
   statements, auditMotor, mutaties, voorcheck, merge3, uitStore, naarStore, laatsteJson, toegepast,
@@ -118,7 +168,7 @@ let pollTimer = null;
 function startSqliteSync() {
   if (STORE !== 'sqlite' || pollTimer) return;
   sqliteInit();
-  pollTimer = setInterval(pollSqlite, Number(process.env.RTG_POLL_MS || 750));
+  pollTimer = setInterval(() => pollSqlite(), Number(process.env.RTG_POLL_MS || 750));
   if (pollTimer.unref) pollTimer.unref();
 }
 
@@ -142,5 +192,5 @@ const bewerkCollectieSqlite = require('./collectie-sqlite')({
 const economischeBoekingSqlite = require('./economische-boeking-sqlite')({ db,
   verbinding: () => { sqliteInit(); return kvdb; }, statements, merge3, uitStore, naarStore, laatsteJson, toegepast, voorcheck });
 
-module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite, veegSqlite,
-  persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };
+module.exports = { loadSqlite, saveSqlite, auditMotor, bewerkCollectieSqlite, economischeBoekingSqlite, pollSqlite, startSqliteSync, afrondSqlite, checkpointSqlite, vouwWalSqlite, veegSqlite,
+  leesCollectieMeta, metBoekingenBron, persistentieStandSqlite, planVangrail: () => saveSqlite.planVangrail() };

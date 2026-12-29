@@ -389,7 +389,27 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
      deze toets zakken, en dan hoort de VORM erbij te komen. `token` om dezelfde
      reden (11 oktober 2026): gezin/sessie/intrek en /roteer krijgen een VERSE
      gezinssessie van gezin/inloggen, anders trekken ze die van de wereld in. */
-  const post = async () => ({ status: 200, data: { pas: { id: 'p1' }, code: 'k1',
+  /* DE AGENDA IS DE UITZONDERING: die voorziening zoekt haar EIGEN afspraak terug
+     op titel en datum, en vraagt twee leden met een eigen codenaam. Een vast
+     antwoord kan dat niet, dus houdt de neppe wereld hier per sessie een lijst bij.
+     Een uitnodiging landt als kopie bij de ander, met een eigen id. De locatie gaat
+     net zo: een verse deling bij een bestaande zaak, die de voorziening terugleest. */
+  const agenda = new Map(), van = t => { if (!agenda.has(t)) agenda.set(t, []); return agenda.get(t); };
+  const naamVan = t => 'CN-' + t;
+  let teller = 0;
+  const eigenPost = (pad, lijf, t) => {
+    if (pad === '/api/suppliers') return { suppliers: [{ code: 'ZAAK-1' }] };
+    if (pad === '/api/locatie/mijn') return { actief: [] };
+    if (pad === '/api/locatie/deel') return { ok: true, deel: { id: 'l' + ++teller, supplierCode: lijf.supplierCode, status: 'actief' } };
+    if (pad === '/api/state') return { state: { user: { codename: naamVan(t) } } };
+    if (pad.endsWith('/agenda/toevoegen')) van(t).push({ id: 'a' + ++teller, titel: lijf.titel, datum: lijf.datum });
+    else if (pad === '/api/agenda/uitnodig') {
+      const bron = van(t).find(i => i.id === lijf.id), ander = [...agenda.keys(), 'token'].find(k => naamVan(k) === lijf.codenaam);
+      van(ander).push({ id: 'a' + ++teller, titel: bron.titel, datum: bron.datum, van: naamVan(t), status: 'uitgenodigd' });
+    } else if (pad !== '/api/agenda/bereik') return null;
+    return { ok: true, items: van(t) };
+  };
+  const post = async (pad, lijf, t) => ({ status: 200, data: eigenPost(pad, lijf, t) || { pas: { id: 'p1' }, code: 'k1',
     verzoeken: [{ id: 'v1' }], regel: { id: 'r1' }, factuur: { id: 'F-1' },
     voorstel: { id: 'vs1' },
     /* `id` en `items` sinds het documentcontract een voorziening is (6 oktober 2026):
@@ -398,7 +418,12 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     /* `design` sinds het sjabloon een voorziening is (17 december 2026):
        atelierweb/verwijder krijgt een VERS sjabloon van atelierweb/bewaar, want
        een onbekend id geeft sinds 18 oktober een 404 en dan meet de proef niets. */
-    design: { id: 'd1' } } });
+    design: { id: 'd1' },
+    /* De klas (28 december 2026): lesmodules, inleveropdrachten en een toets,
+       elk vers per route (scripts/lib/idemschoolles.js). */
+    gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' },
+    module: { id: 'm1', stukken: [{ id: 'st1' }] }, opdracht: { id: 'o1' }, bijlage: { id: 'bij1' },
+    opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], teLezen: [{ id: 'in2' }] }] } });
   const tokenVoor = () => 'token';
   /* `anderToken` hoort hier sinds de tik een voorziening is (14 september 2026): die
      haalt een verse tikcode bij het TWEEDE lid, want kern/pay/tik.js weigert je eigen
@@ -416,7 +441,8 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
   const w = { iban: 'NL00RTG0000000001', iban2: 'NL00RTG0000000002', cn2: 'CN-2',
     anderToken: 'token-van-het-tweede-lid', labLocId: 'LOC-1',
     gezinCode: 'GEZIN-1', gezinToken: 'token-van-het-gezin',
-    site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak' };
+    site: 'S-1', siteAdres: 'proef-van-het-lid', zaakSite: 'S-2', zaakSiteAdres: 'proef-van-de-zaak',
+    schoolCode: 'SCHOOL-1', klasCode: 'KLAS-1', personeelToken: 'token-van-de-leraar' };
   for (const [pad, maak] of Object.entries(VOORZIENINGEN)) {
     const v = await maak({ post, tokenVoor, rol: 'member', w });
     assert.ok(v && typeof v === 'object', pad + ': een voorziening geeft altijd een object terug');

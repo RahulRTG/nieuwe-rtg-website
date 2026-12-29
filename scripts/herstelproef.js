@@ -142,6 +142,7 @@ const { zwaarPad } = require('../server/kern/identiteit/bezitsbewijs');
 const proeftoestel = require('./lib/proeftoestel');
 const TOESTEL = new Map();
 const ALS = new Map();
+const EIGEN_ACCOUNT = /^\/api\/member\/democratie\//;
 let OPROEP = 0;
 /* Wanneer de proef voor het laatst iets vroeg; zie `uitlijnen`. */
 let LAATSTE_OPROEP = 0;
@@ -154,6 +155,9 @@ async function roep(basis, pad, token, lijf) {
        opwarmronde al had verwijderd, en de heenweg /verwijder raakte niets.
        De proef mat zo de poort en niet het paar (MENSGROND, 18 oktober 2026). */
     const koppen = { 'Content-Type': 'application/json', 'Idempotency-Key': 'herstelproef-' + (++OPROEP) };
+    /* Ook hier een eigen account en geen demo-pas: een kwestie weigert
+       een gedeelde sessie met zoveel woorden. */
+    if (EIGEN_ACCOUNT.test(pad) && ALS.has(token)) token = ALS.get(token);
     if (zwaarPad(pad)) {
       if (ALS.has(token)) token = ALS.get(token);
       const t = TOESTEL.get(token);
@@ -603,10 +607,12 @@ async function main() {
         ' -- dan zouden hun paren "niet beproefd" heten terwijl de proef zelf de reden is');
 
       /* De twee proefleden. Lukt er een niet, dan meet de ronde zoals vroeger:
-         de zware paden blijven dan eerlijk `nietBeproefd`, nooit stil. */
+         de zware paden blijven dan eerlijk `nietBeproefd`, nooit stil. Een gewone
+         registratie is gratis en de bank vraagt een betaalde pas; die staat klaar
+         in de database van deze wegwerpserver. */
       const kaal = (pad, lijf, tok) => roep(srv.basis, pad, tok, lijf);
-      const pl = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Herstel', basis: srv.basis });
-      const pa = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Tegenrekening', basis: srv.basis });
+      const pl = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Herstel', basis: srv.basis, betaaldeTestDatamap: srv.datamap });
+      const pa = await proeftoestel.maakProeflid({ post: kaal, naam: 'Proeflid Tegenrekening', basis: srv.basis, betaaldeTestDatamap: srv.datamap });
       for (const p of [pl, pa]) if (p.klaar) TOESTEL.set(p.klaar.token, p.klaar);
       if (pl.klaar) ALS.set(sessies.member.token, pl.klaar.token);
       if (!STIL || !(pl.klaar && pa.klaar)) console.log('  proefleden met een gebonden toestel: ' + [pl, pa].map(p => p.klaar
@@ -616,7 +622,8 @@ async function main() {
       const klaar = await wereld.zetWereldKlaar({
         roep: (pad, tok, lijf) => roep(srv.basis, pad, tok, lijf),
         tokens: { member: sessies.member.token, office: sessies.office.token, supplier: sessies.supplier.token },
-        aanmeld, tweede: pa.klaar ? { token: pa.klaar.token, codenaam: pa.klaar.codenaam } : null
+        aanmeld, tweede: pa.klaar ? { token: pa.klaar.token, codenaam: pa.klaar.codenaam } : null,
+        paden: lijst.flatMap(p => [p.heen, p.terug])
       });
       /* Wachten tot de wereld op schijf staat. Zonder dit was de rekening van
          het tweede lid er wel volgens het antwoord, maar nog niet volgens de

@@ -21,6 +21,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { DOELEN, UITLEG_SOORTEN, STANDAARD_METING, keurLeerstof, pad } = require('../server/kern/leerstof');
+const { oefenbaar } = require('../server/kern/leerstof-fabric');
 const fabric = require('../server/kern/leerstof-fabric');
 
 /* De ids zoals ze bestonden toen de Fabric erin ging. Deze lijst hoort te
@@ -69,39 +70,39 @@ test('elk bestaand leerdoel-id bestaat nog: een paspoort verwijst ernaar', () =>
 
 test('de keuring gooit op een vereiste die niet bestaat', () => {
   assert.throws(() => keurLeerstof({
-    'a.1': { id: 'a.1', naam: 'A', groep: 1, vereist: ['bestaat.niet'] }
+    'a.1': { id: 'a.1', naam: 'A', gen: { soort: 'plus' }, groep: 1, vereist: ['bestaat.niet'] }
   }), /bestaat niet/);
 });
 
 test('de keuring gooit als voorkennis verderop in de leerlijn staat', () => {
   assert.throws(() => keurLeerstof({
-    'a.1': { id: 'a.1', naam: 'A', groep: 3, vereist: ['a.2'] },
-    'a.2': { id: 'a.2', naam: 'B', groep: 6 }
+    'a.1': { id: 'a.1', naam: 'A', gen: { soort: 'plus' }, groep: 3, vereist: ['a.2'] },
+    'a.2': { id: 'a.2', naam: 'B', gen: { soort: 'plus' }, groep: 6 }
   }), /verderop in de leerlijn/);
 });
 
 test('de keuring gooit op een kringetje in de voorkennis', () => {
   assert.throws(() => keurLeerstof({
-    'a.1': { id: 'a.1', naam: 'A', groep: 4, vereist: ['a.2'] },
-    'a.2': { id: 'a.2', naam: 'B', groep: 4, vereist: ['a.1'] }
+    'a.1': { id: 'a.1', naam: 'A', gen: { soort: 'plus' }, groep: 4, vereist: ['a.2'] },
+    'a.2': { id: 'a.2', naam: 'B', gen: { soort: 'plus' }, groep: 4, vereist: ['a.1'] }
   }), /kringetje/);
 });
 
 test('de keuring gooit op een onbekende uitlegsoort en op een lege uitleg', () => {
   assert.throws(() => keurLeerstof({
-    'a.1': { id: 'a.1', naam: 'A', groep: 1, uitleg: [{ soort: 'grappig', tekst: 'x' }] }
+    'a.1': { id: 'a.1', naam: 'A', gen: { soort: 'plus' }, groep: 1, uitleg: [{ soort: 'grappig', tekst: 'x' }] }
   }), /onbekende uitlegsoort/);
   assert.throws(() => keurLeerstof({
-    'a.1': { id: 'a.1', naam: 'A', groep: 1, uitleg: [{ soort: 'stap', tekst: '   ' }] }
+    'a.1': { id: 'a.1', naam: 'A', gen: { soort: 'plus' }, groep: 1, uitleg: [{ soort: 'stap', tekst: '   ' }] }
   }), /lege uitleg/);
 });
 
 test('de keuring gooit op een meting die niet kan', () => {
   assert.throws(() => keurLeerstof({
-    'a.1': { id: 'a.1', naam: 'A', groep: 1, meting: { opgaven: 3, drempel: 5 } }
+    'a.1': { id: 'a.1', naam: 'A', gen: { soort: 'plus' }, groep: 1, meting: { opgaven: 3, drempel: 5 } }
   }), /onmogelijke meting/);
   // en de gewone vorm mag gewoon
-  assert.ok(keurLeerstof({ 'a.1': { id: 'a.1', naam: 'A', groep: 1, meting: { opgaven: 5, drempel: 4 } } }));
+  assert.ok(keurLeerstof({ 'a.1': { id: 'a.1', naam: 'A', gen: { soort: 'plus' }, groep: 1, meting: { opgaven: 5, drempel: 4 } } }));
 });
 
 test('het pad zet voorkennis voor het doel zelf, en elk doel een keer', () => {
@@ -142,7 +143,7 @@ test('geen vaste tekst in een vraag is ooit het antwoord', () => {
      stukje van een ander getal. */
   const staatIn = (vraag, a) => new RegExp('(^|[^0-9A-Za-z,])' +
     a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '([^0-9A-Za-z,]|$)').test(vraag);
-  for (const d of Object.values(DOELEN)) {
+  for (const d of Object.values(DOELEN).filter(oefenbaar)) {
     // meerkeuzevragen noemen hun opties met opzet; werkwoordspelling toont het
     // hele werkwoord waar de stam in zit (zie de toets hieronder)
     if (MEERKEUZE.includes(d.gen.soort) || d.gen.soort === 'dt') continue;
@@ -176,9 +177,11 @@ test('een opgave die al af is, is geen opgave', () => {
 });
 
 test('elke generatorsoort maakt een opgave met een vraag en een antwoord', () => {
-  const gebruikt = new Set(Object.values(DOELEN).map(d => d.gen.soort));
+  const gebruikt = new Set(Object.values(DOELEN).filter(oefenbaar).map(d => d.gen.soort));
   for (const soort of gebruikt) assert.ok(SOORTEN.includes(soort), 'onbekende soort in de leerlijn: ' + soort);
   for (const d of Object.values(DOELEN)) {
+    // een doel dat je met een opdracht laat zien, heeft met opzet geen generator
+    if (!oefenbaar(d)) { assert.ok(d.maken.opdracht.length > 40 && d.maken.punten.length >= 2, d.id + ' mist een opdracht met punten'); continue; }
     const o = opgave(d.gen);
     assert.ok(String(o.v || '').trim(), d.id + ' maakt een lege vraag');
     assert.ok(String(o.a || '').trim(), d.id + ' maakt een leeg antwoord');
@@ -197,7 +200,7 @@ test('taal draait op regels en niet op vijf vaste woordparen', () => {
   /* De spellingdoelen draaien op een woordbank plus een regel; de motor maakt
      de foute variant zelf. Een bank van vijf woorden is geen bank maar een
      rijtje, en dat is precies wat deze leerlijn eerst was. */
-  for (const d of taal.filter(x => x.gen.soort === 'spel'))
+  for (const d of taal.filter(x => oefenbaar(x) && x.gen.soort === 'spel'))
     assert.ok(d.gen.woorden.length >= 10, d.id + ' heeft een woordbank van ' + d.gen.woorden.length + ' woorden');
 });
 
@@ -207,7 +210,7 @@ test('de hele bibliotheek draait op regels en tabellen, van groep 1 tot het wo',
      manier uitleggen. Zakt deze toets, dan is er een leerdoel bijgekomen dat
      terugvalt op de oude vorm -- en die is na twee sessies een geheugenspel. */
   const alle = Object.values(DOELEN);
-  assert.deepEqual(alle.filter(d => d.gen.soort === 'mc').map(d => d.id), [],
+  assert.deepEqual(alle.filter(d => oefenbaar(d) && d.gen.soort === 'mc').map(d => d.id), [],
     'deze leerdoelen putten nog uit een vaste vragenlijst');
   assert.deepEqual(alle.filter(d => !(d.uitleg || []).length).map(d => d.id), [],
     'deze leerdoelen leggen zichzelf maar op een manier uit');
@@ -222,7 +225,7 @@ test('de hele bibliotheek draait op regels en tabellen, van groep 1 tot het wo',
 test('het hele basisonderwijs draait op de Fabric, en elk vak is oefenbaar', () => {
   /* De belofte uit SCHOOL.md paragraaf 7: elke leerling kan elke schooldag elk
      actief vak oefenen. Voor het po is dat meetbaar: elk vak heeft leerdoelen,
-     elk leerdoel heeft een generator, en elk leerdoel legt zichzelf op meer
+     elk leerdoel heeft een generator of een opdracht, en elk leerdoel legt zichzelf op meer
      dan een manier uit. */
   const po = Object.values(DOELEN).filter(d => d.groep != null);
   const perVak = {};
@@ -235,7 +238,7 @@ test('het hele basisonderwijs draait op de Fabric, en elk vak is oefenbaar', () 
 
   /* En geen enkel vak hangt nog aan een handgeschreven vragenlijstje: 'mc' met
      vijf vragen was precies de vorm die na twee sessies een geheugenspel is. */
-  const vast = po.filter(d => d.gen.soort === 'mc');
+  const vast = po.filter(d => oefenbaar(d) && d.gen.soort === 'mc');
   assert.deepEqual(vast.map(d => d.id), [], 'deze po-leerdoelen putten nog uit een vaste vragenlijst');
 });
 

@@ -13,6 +13,12 @@ const VELDEN = ['soort', 'ref', 'klant', 'zaak', 'paid', 'status', 'totaal', 'at
 module.exports = function maakPgAchter(pool) {
   return {
     naam: 'postgres',
+    async collectieMeta(naam) {
+      const { rows } = await pool.query('SELECT ver, weg FROM kv WHERE key=$1', [naam]);
+      const rij = rows[0];
+      return rij ? { aanwezig: true, gewist: rij.weg, versie: String(rij.ver) }
+        : { aanwezig: false, gewist: false, versie: null };
+    },
     async schema() {
       await pool.query(`CREATE TABLE IF NOT EXISTS tx_ledger(
         soort text NOT NULL, ref text NOT NULL, klant text, zaak text,

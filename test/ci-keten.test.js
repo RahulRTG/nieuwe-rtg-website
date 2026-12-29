@@ -157,7 +157,7 @@ test('prestaties meten de volledige gevalideerde kandidaat, met afzonderlijke wo
   const workflow = ontleed(fs.readFileSync(path.join(__dirname, '..', '.github/workflows/ronde.yml'), 'utf8'));
   const job = workflow.jobs['performance-debt'];
   assert.equal(job.env.RTG_PERFORMANCE_COMMIT, '${{ inputs.candidate || github.sha }}');
-  assert.equal(job.env.RTG_PERFORMANCE_WORKFLOW_COMMIT, '${{ github.sha }}');
+  assert.equal(job.env.RTG_PERFORMANCE_WORKFLOW_COMMIT, '${{ github.workflow_sha }}');
   const checkout = job.steps.findIndex(step => step.uses?.startsWith('actions/checkout@'));
   assert.equal(checkout, 1, 'candidate validation must run before any checkout');
   assert.equal(job.steps[checkout].with.ref, '${{ env.RTG_PERFORMANCE_COMMIT }}');
@@ -200,4 +200,107 @@ test('volledige bewijsconsumenten hangen niet transitief aan de overgeslagen inc
     'needs: [preflight, test, test-volledig, schermen-oordeel]');
   assert.notEqual(oudeFout, workflow, 'negatieve controle wijzigt de echte afhankelijkheid');
   assert.ok(afhankelijkheden(oudeFout, 'dekking').has('incremental'), 'oude transitieve skip wordt gedetecteerd');
+});
+
+
+test('ook niet-matrixjobs wachten op alle vroege poorten', () => {
+  const { kandidaatVoorbereiding } = require('../scripts/ci-keten');
+  const fs = require('node:fs');
+  const workflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8');
+  const extra = '\n  nieuwe-proef:\n    runs-on: ubuntu-latest\n    needs: [preflight, norm, security, dependency-review]\n    steps:\n      - run: node scripts/ladder.js\n';
+  assert.deepEqual(kandidaatVoorbereiding(workflow + extra, 'ci.yml'), []);
+  for (const weg of ['preflight', 'norm', 'security', 'dependency-review']) {
+    // Alleen preflight is transitief via de overige drie nog aanwezig.
+    const needs = weg === 'preflight' ? [] : ['preflight', 'norm', 'security', 'dependency-review'].filter(n => n !== weg);
+    const fout = extra.replace('[preflight, norm, security, dependency-review]', '[' + needs.join(', ') + ']');
+    assert.ok(kandidaatVoorbereiding(workflow + fout, 'ci.yml').some(x => x.includes('nieuwe-proef')), weg);
+  }
+  assert.ok(kandidaatVoorbereiding(workflow + extra.replace('    runs-on:', '    if: always()\n    runs-on:'), 'ci.yml').length);
+});
+
+test('verplichte vroege stappen en statusvoorwaarden kunnen geen groen veinzen', () => {
+  const { kandidaatVoorbereiding } = require('../scripts/ci-keten');
+  const fs = require('node:fs');
+  const workflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8');
+  for (const [van, naar] of [
+    ['run: npm audit --audit-level=high', 'continue-on-error: true\n        run: npm audit --audit-level=high'],
+    ['run: npm run norm', 'if: false\n        run: npm run norm'],
+    ["        if: github.event_name == 'pull_request'", '        if: false'],
+    ['uses: actions/dependency-review-action@', 'uses: andere/actie@'],
+    ["if: needs.preflight.outputs.mode == 'full'", 'if: success() || true'],
+    ['needs: [preflight, norm, security, dependency-review]', 'needs: calibration']
+  ]) {
+    assert.notEqual(workflow.replace(van, naar), workflow, 'echte aangrijpingsplaats: ' + van);
+    assert.ok(kandidaatVoorbereiding(workflow.replace(van, naar), 'ci.yml').length, van);
+  }
+});
+
+test('aparte kostbare ingangen vereisen dezelfde bronpoort en kandidaat', () => {
+  const fs = require('node:fs');
+  const { controleer } = require('../scripts/lib/ci-voorbereiding');
+  for (const naam of ['desktop-standard.yml', 'codeql.yml', 'kwalificatie-lokaal.yml',
+    'release-image.yml', 'release-native.yml', 'mutationproof.yml', 'ronde.yml', 'wacht.yml']) {
+    const bron = fs.readFileSync(path.join(__dirname, '../.github/workflows', naam), 'utf8');
+    assert.deepEqual(controleer(bron, naam), [], naam);
+    assert.ok(controleer(bron.replace('needs: voorbereiding', 'needs: []'), naam).length, naam + ' zonder needs');
+    assert.ok(controleer(bron.replace('uses: ./.github/workflows/voorbereiding.yml',
+      'uses: ./.github/workflows/iets-anders.yml'), naam).length, naam + ' andere voorbereiding');
+  }
+  assert.ok(controleer('jobs: {}', 'nieuwe-meting.yml').length, 'onbekende ingang vereist indeling');
+  const bron = fs.readFileSync(path.join(__dirname, '../.github/workflows/voorbereiding.yml'), 'utf8');
+  assert.deepEqual(controleer(bron, 'voorbereiding.yml'), []);
+  for (const [van, naar] of [
+    ['run: npm run pr:ready:voorbereiding -- --bron', 'if: false\n        run: npm run pr:ready:voorbereiding -- --bron'],
+    ['run: npm audit --audit-level=high', 'continue-on-error: true\n        run: npm audit --audit-level=high'],
+    ['ref: ${{ inputs.candidate }}', 'ref: main']
+  ]) assert.ok(controleer(bron.replace(van, naar), 'voorbereiding.yml').length, van);
+});
+
+test('een extra job, andere checkout of nieuwe proef kan geen vrijstelling kapen', () => {
+  const fs = require('node:fs');
+  const { controleer } = require('../scripts/lib/ci-voorbereiding');
+  const lees = naam => fs.readFileSync(path.join(__dirname, '../.github/workflows', naam), 'utf8');
+  const extra = '\n  rollback-voorbereiding:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n';
+  for (const naam of ['voorbereiding.yml', 'desktop-standard.yml'])
+    assert.ok(controleer(lees(naam) + extra, naam).length, naam);
+  const desktop = lees('desktop-standard.yml').replace('persist-credentials: false', 'persist-credentials: false\n          ref: main');
+  assert.ok(controleer(desktop, 'desktop-standard.yml').length);
+  const bron = lees('voorbereiding.yml');
+  assert.ok(controleer(bron.replace('      - run: npm ci', '      - run: npm test\n      - run: npm ci'), 'voorbereiding.yml').length);
+  assert.ok(controleer(bron.replace('      - run: npm ci', '').replace('      - name: Bronrapport bewaren', '      - run: npm ci\n      - name: Bronrapport bewaren'), 'voorbereiding.yml').length);
+  for (const naam of ['wacht.yml', 'ronde.yml', 'mutationproof.yml', 'live-monitor.yml', 'pages.yml', 'herstel.yml', 'automerge.yml', 'takken.yml']) {
+    const tekst = lees(naam);
+    assert.ok(controleer(tekst + extra, naam).length, naam + ' extra job');
+    const job = naam === 'ronde.yml' ? 'registers-pr' : naam === 'mutationproof.yml' ? 'aggregate' : naam === 'wacht.yml' ? 'runtime' : null;
+    const begin = job ? tekst.indexOf('  ' + job + ':') : 0;
+    const stuk = tekst.slice(0, begin) + tekst.slice(begin).replace('    steps:', '    steps:\n      - run: npm test');
+    assert.notEqual(stuk, tekst);
+    assert.ok(controleer(stuk, naam).length, naam + ' extra uitvoeringsstap');
+  }
+});
+
+
+test('producentdoel is beperkt tot de vaste performancejob en dezelfde bewijsrun', () => {
+  const fs = require('node:fs'), { controleer } = require('../scripts/lib/ci-voorbereiding');
+  const bron = fs.readFileSync(path.join(__dirname, '../.github/workflows/ronde.yml'), 'utf8');
+  assert.deepEqual(controleer(bron, 'ronde.yml'), []);
+  for (const [van, naar] of [
+    ["inputs.scope == 'performance' && 'prestatiebewijs'", "inputs.scope == 'full' && 'prestatiebewijs'"],
+    ['run: node scripts/performance-debt.js prepare', 'run: node scripts/prestaties.js'],
+    ['node scripts/beproeving.js 2>&1 | tee', 'node scripts/beproeving.js --snel 2>&1 | tee'],
+    ['RTG_PREPARATION_HASH: ${{ needs.voorbereiding.outputs.rapport_hash }}', 'RTG_PREPARATION_HASH: zelfgekozen'],
+    ['name: bronvoorbereiding-ronde-${{ env.RTG_PERFORMANCE_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}', 'name: oud-bewijs'],
+    ['path: .release/pr-voorbereiding/', 'path: .release/pr-voorbereiding/\n          run-id: 12'],
+    ["printf '{\"exitcode\":%s,\"logExitcode\":%s}", "printf '{\"exitcode\":0,\"logExitcode\":0}"],
+    ["inputs.scope == 'staging'", "inputs.scope == 'performance'"],
+    ["      SOAK_MIN: '3'", "      SOAK_MIN: '0.1'"]
+  ]) {
+    const gewijzigd = bron.replace(van, naar); assert.notEqual(gewijzigd, bron, van);
+    assert.ok(controleer(gewijzigd, 'ronde.yml').length, van);
+  }
+  const gedeeld = fs.readFileSync(path.join(__dirname, '../.github/workflows/voorbereiding.yml'), 'utf8');
+  for (const [van, naar] of [['default: voorbereiding', 'default: prestatiebewijs'],
+    ['id: bewijs', 'id: ander'], ['server/lib/canonieke-json.js; do', '; do'],
+    ['value: ${{ jobs.bron.outputs.rapport_hash }}', 'value: onbewezen']])
+    assert.ok(controleer(gedeeld.replace(van, naar), 'voorbereiding.yml').length, van);
 });

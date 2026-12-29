@@ -17,6 +17,7 @@
    gebeurt hooguit een keer per dag per onderwerp, want een herinnering die
    drie keer komt, wordt een herinnering die niemand meer leest. */
 const vertaal = require('../translate');
+const { isKlaar } = require('../kern/toetsvoorwaarden');
 
 module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, K, eigenVeld, poort } = sctx;
@@ -79,7 +80,7 @@ module.exports = (sctx) => {
       }
       for (const t of (k.toetsen || [])) {
         if (t.status !== 'open' || t.at >= dagenGeleden(3)) continue;
-        const gemaakt = Object.values(t.werk || {}).filter(w => w && w.klaar).length;
+        const gemaakt = Object.values(t.werk || {}).filter(w => isKlaar(w, nu())).length;
         const nog = (k.leerlingen || []).length - gemaakt;
         if (nog > 0) uit.push({ soort: 'toets', klasCode: k.code, sleutel: 'toets:' + t.id,
           tekst: 'Toets "' + (t.naam || t.soort) + '" staat al langer dan drie dagen open; ' + nog + ' leerling(en) hebben hem nog niet gemaakt.' });

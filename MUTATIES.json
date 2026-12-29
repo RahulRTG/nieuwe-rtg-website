@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T01:36:40.910Z",
-    "commit": "eca3a8218",
+    "op": "2026-12-29T01:43:11.633Z",
+    "commit": "623a8056d",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -21370,6 +21370,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "schoolinvoerpdf.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/office/zip.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
     "schoolkoppel.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21470,6 +21478,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "schoolvragenbank.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
       "scherp": "gezakt"
     },
     "schorspoort-spelling.test.js": {

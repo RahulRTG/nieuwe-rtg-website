@@ -11,6 +11,29 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Gericht capabilities ontdekken — vervolg op 1dc7b645f
+
+De bestaande kaarttool accepteert nu een begrensde zoekvraag. De bestaande
+resolver selecteert uit de op dat moment toegestane paden; geen extra register,
+route, autorisatie of bedrijfsregel. Daarmee kan Rahul een passende capability
+vinden zonder eerst een te grote volledige kaart te laden. Ontbrekende zoekvraag,
+alles=true en onbekende woorden behouden het bestaande gedrag. Ongeldige invoer
+of zoek gecombineerd met alles wordt vóór raadpleging afgewezen.
+
+Nulmeting: drie van vier nieuwe regressies rood. Na implementatie 94/94 gerichte
+tests groen, nul skips. Echte stuurlus en HTTP bewijzen de koppeling zoeken →
+lezen; model, sessie en domeinantwoord zijn fixtures. Geen bewijs voor echte
+modelselectiekwaliteit of productieauthenticatie. Getest: actuele intrekking,
+verzonnen routes, modelrollen, invoergrenzen en compatibiliteit. Logs in
+`.release/rahul-universal/kaartzoeken-voor.log` en `kaartzoeken-na.log`.
+
+CURE: ontbrekende gerichte selectie hersteld met de bestaande resolver.
+Consolidatie: geen duplicaat van routing of beleid. Retirement: geen module
+verwijderd. Geen algemene paginering: onbekende zoekwoorden kunnen nog steeds
+een te grote kaart opleveren en stoppen dan expliciet. Grote domeinantwoorden,
+duurzame taken en de overige masteropdracht blijven open. Mutatiebewijs,
+normcontrole, kandidaatvoorbereiding en brede CI worden afzonderlijk vastgelegd.
+
 ### Volledige toolantwoorden of expliciete onderbreking — vervolg op da2bd1596
 
 De stuurlus kapte nieuwe toolantwoorden stil op 6.000 tekens af. Daardoor kon

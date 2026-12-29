@@ -48,3 +48,31 @@ test('Rahul leest toegestane documenten, maar de modeluitgang sluit zodra de eig
     assert.deepEqual(await open(), voor, 'de lees- en weigerroute wijzigen het document niet');
   }
 });
+
+test('ook formulieruitslagen houden vragen en ingezonden antwoorden binnen de modelgrens', async () => {
+  const gemaakt = await api('/api/kantoorpakket/maak', { soort: 'formulier', titel: 'Rondvraag' });
+  assert.equal(gemaakt.status, 200);
+  const formulier = gemaakt.body.id;
+  assert.equal((await api('/api/kantoorpakket/bewaar', { id: formulier,
+    inhoud: { wijze: 'anoniem', vragen: [{ soort: 'open', tekst: 'PRIVE-VRAAG-629' }] } })).status, 200);
+  assert.equal((await api('/api/kantoorpakket/vul', { id: formulier,
+    antwoorden: ['PRIVE-ANTWOORD-629'] })).status, 200);
+  const pad = '/api/kantoorpakket/uitslag';
+  for (const classificatie of ['intern', 'vertrouwelijk', 'strikt', 'intern']) {
+    assert.equal((await api('/api/kantoorpakket/beheer', { id: formulier, classificatie })).status, 200);
+    const voor = await api(pad, { id: formulier });
+    assert.equal(voor.status, 200);
+    assert.equal(voor.body.vragen[0].teksten[0].tekst, 'PRIVE-ANTWOORD-629');
+    assert.equal(voor.body.vragen[0].teksten[0].van, undefined, 'anonieme antwoorden blijven anoniem');
+    const r = await api('/api/member/doe', { pad, body: { id: formulier, classificatie: 'intern' } });
+    if (classificatie === 'strikt') {
+      assert.equal(r.status, 403);
+      assert.match(r.body.error, /strikt geclassificeerd/);
+      assert.doesNotMatch(JSON.stringify(r.body), /PRIVE-(VRAAG|ANTWOORD)-629/);
+    } else {
+      assert.equal(r.body.status, 200);
+      assert.deepEqual(r.body.antwoord, voor.body);
+    }
+    assert.deepEqual(await api(pad, { id: formulier }), voor);
+  }
+});

@@ -71,7 +71,7 @@ function poort(d, uitgang) {
   return { mag: true, classificatie, label };
 }
 
-/* De open-route levert een projectie, geen opslagdocument. Een modeluitgang
+/* De document- en uitslagroutes leveren een projectie, geen opslagdocument. Een modeluitgang
    vertaalt alleen die autoritatieve markering terug naar het bestaande beleid.
    Een ontbrekende/onbekende markering is hier geen bewijs van intern: een
    gewijzigde antwoordvorm moet dichtvallen voordat tekst het model bereikt. */

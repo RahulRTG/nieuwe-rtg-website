@@ -10,6 +10,37 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Formulieruitslagen en de CI-blokkade
+
+Basis `d50fd7db5`. De Office-uitslagroute gaf vragen en ingezonden antwoorden
+van een strikt formulier nog door aan Rahul. De nieuwe serverregressie faalt
+vóór herstel (200 in plaats van 403). Uitslagen dragen nu de classificatie uit
+de bestaande Office-poort; de stuurtransportlaag toetst open én uitslag met
+dezelfde modelprojectietoets. Geen tweede beleidsregel of extra bevoegdheid.
+
+De echte proef doorloopt intern, vertrouwelijk, strikt en terug naar intern,
+controleert anonimiteit van inzendingen en vergelijkt de handmatige uitslag
+vóór en na iedere lezing. Handmatige eigenaarstoegang blijft behouden. Na
+herstel 191 tests groen, nul skips; na onderstaande consolidatie 208 tests
+groen, nul skips, inclusief bon en taakbeeld. Reeksen overlappen.
+
+Remote CI op `d50fd7db5` blokkeerde op omvangnabijheid (212 bij norm 211) en
+vier nieuwe toetsen zonder mutatiemeting (471 bij norm 467). De volledige
+suite werd daardoor overgeslagen en is niet als mislukt gedrag geïnterpreteerd.
+De actieuitkomstclassificatie is naar de bestaande bonmodule verplaatst:
+routeuitkomst en actieuitkomst horen bij dezelfde bewijsverantwoordelijkheid;
+taakbeeld houdt de gebruikersprojectie. De bestaande export blijft compatibel.
+Taakbeeld daalt van 9248 naar 8570 bytes; bon groeit van 4388 naar 5160 bytes.
+Geen nieuwe module en geen normwijziging. De vier nieuwe toetsbestanden krijgen
+gerichte bronmutaties via de bestaande mutatiemotor, met baseline en herstel.
+
+CURE: bestaande privacyomweg gesloten en omvangdruk in het gewijzigde gebied
+verminderd. Consolidatie: hergebruik van Office-poort en bon; geen eigen
+classificatieregister. Retirement: de classificatiefunctie is uit taakbeeld
+verwijderd en blijft één keer bestaan, met behoud van de publieke interface.
+Logs: `.release/rahul-universal/formulierpoort-*` en `ci-d50-*`.
+Volledige kandidaat-CI, performance en onafhankelijke releasekwalificatie open.
+
 ### Office-documentinhoud passeert de bestaande modeluitgang
 
 Basis `1a9807299`. Onderzoek naar aanvullende zakelijke documentkoppelingen

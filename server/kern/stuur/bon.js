@@ -32,6 +32,7 @@
    (CLAUDE.md, privacy by design) en een actiebewijs is geen uitzondering. */
 'use strict';
 const { staatVan } = require('../../lib/vervalstaat');
+const { NIVEAUS } = require('./beleid');
 
 /* De twee dingen die deze bon per handeling niet kan weten, met de reden
    erbij. Als vaste tekst, want een bon die per geval een andere verklaring
@@ -81,4 +82,21 @@ function maakBon({ pad, wereld, niveau, voorstelId, status, antwoord, error, onz
   };
 }
 
-module.exports = { maakBon, routeUitkomst, NIET_GEMETEN };
+/* Wat stuurRoep teruggaf, per pad. Een pad kan vaker voorkomen; de laatste telt,
+   want die zag de mens als laatste. */
+function uitkomsten(acties) {
+  const per = new Map();
+  for (const a of acties || []) {
+    if (!a || !a.pad || a.pad === 'plan') continue;
+    const st = typeof a.status === 'number' ? a.status : null;
+    const succes = st !== null && st >= 200 && st < 300 && !a.mislukt;
+    const uitkomst = a.goedkeuring ? 'WACHT' : a.onzeker ? 'ONBEVESTIGD' : !succes ? 'GEWEIGERD'
+      : a.niveau === NIVEAUS.lezen ? 'GELEZEN'
+      : [NIVEAUS.klein, NIVEAUS.voorstel].includes(a.niveau) ? 'UITGEVOERD'
+      : 'ONBEVESTIGD';
+    per.set(a.pad, { pad: a.pad, status: st, uitkomst });
+  }
+  return per;
+}
+
+module.exports = { maakBon, routeUitkomst, uitkomsten, NIET_GEMETEN };

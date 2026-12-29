@@ -84,7 +84,7 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
           error: 'Geen geldig routeantwoord ontvangen. De uitkomst is onbekend; controleer de bron voordat u opnieuw probeert.' };
       // Handmatig mogen lezen is geen toestemming om documenttekst naar een
       // model te sturen. De domeineigen uitgangspoort beslist vóór teruggave.
-      if (r.ok && /^\/api\/(?:supplier\/|office\/|rtf\/|werkplek\/)?kantoorpakket\/open$/.test(pad)) {
+      if (r.ok && /^\/api\/(?:supplier\/|office\/|rtf\/|werkplek\/)?kantoorpakket\/(?:open|uitslag)$/.test(pad)) {
         const oordeel = toetsModelprojectie(antwoord);
         if (!oordeel.mag) return { status: 403, geweigerd: oordeel.code, error: oordeel.reden };
       }

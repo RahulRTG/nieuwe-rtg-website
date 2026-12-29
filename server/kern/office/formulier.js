@@ -20,6 +20,7 @@
    hoorde de derde tekst bij de ene vraag bij de derde bij de volgende. */
 
 const { MAX_INZENDINGEN } = require('./basis');
+const { poort } = require('./uitgangspoort');
 const isAnoniem = (inhoud) => !!inhoud && inhoud.wijze === 'anoniem';
 
 module.exports = ({ save }, basis) => {
@@ -116,6 +117,7 @@ module.exports = ({ save }, basis) => {
           .concat(teksten.filter(x => x.stil).map(x => x.a).sort().map(tekst => ({ tekst }))) };
     });
     return { status: 200, wijze: anoniem ? 'anoniem' : 'codenaam', aantal: inzendingen.length,
+      samenwerken: { classificatie: poort(d, 'lijst').classificatie },
       dicht: !!(d.inhoud && d.inhoud.dicht), vragen: per,
       anoniem: inzendingen.filter(([, z]) => zonderNaam(z)).length,
       // bij codenaam ziet de beheerder wie er invulde; bij anoniem bewust niet

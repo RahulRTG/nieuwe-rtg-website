@@ -30,6 +30,7 @@
 'use strict';
 /* De trede komt uit de schaal van het beleid en wordt niet overgetypt. */
 const { NIVEAUS } = require('./beleid');
+const { uitkomsten } = require('./bon');
 const { vooruitblikVanPlan, vooruitblikVanStap } = require('./taakbeeld-vooruitblik');
 
 const MAX_TEKST = 200;
@@ -48,23 +49,6 @@ const VOOR_MENS = Object.freeze({
 
 function tekst(x) {
   return String(x == null ? '' : x).replace(/[\x00-\x1f\x7f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, MAX_TEKST);
-}
-
-/* Wat stuurRoep teruggaf, per pad. Een pad kan vaker voorkomen; de laatste telt,
-   want die zag de mens als laatste. */
-function uitkomsten(acties) {
-  const per = new Map();
-  for (const a of acties || []) {
-    if (!a || !a.pad || a.pad === 'plan') continue;
-    const st = typeof a.status === 'number' ? a.status : null;
-    const succes = st !== null && st >= 200 && st < 300 && !a.mislukt;
-    const uitkomst = a.goedkeuring ? 'WACHT' : a.onzeker ? 'ONBEVESTIGD' : !succes ? 'GEWEIGERD'
-      : a.niveau === NIVEAUS.lezen ? 'GELEZEN'
-      : [NIVEAUS.klein, NIVEAUS.voorstel].includes(a.niveau) ? 'UITGEVOERD'
-      : 'ONBEVESTIGD';
-    per.set(a.pad, { pad: a.pad, status: st, uitkomst });
-  }
-  return per;
 }
 
 /* `plafond` is de grendel van DEZE vraag (./plafond.js): wat de vraagbalk met

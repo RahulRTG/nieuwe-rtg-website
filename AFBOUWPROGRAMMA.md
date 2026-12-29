@@ -38,6 +38,12 @@ de oorspronkelijke opdracht laat de HTTP-regressie falen. Baseline en herstel
 4/4 groen, nul skips; bronbinding in MUTATIES.json en
 `../rahul-mutation-evidence-kaartzoeken`. Normcontrole groen, zonder normwijziging
 (`kaartzoeken-norm.log`); historische prestatiecijfers zijn niet vergelijkbaar.
+Volledige voorbereiding op `78458c526` geblokkeerd door de gedeelde hostlease:
+actieve PID 11209, werkboom `2026-12-28/kan-je-de-repo-van-nieuwe/repo`,
+BEZIG-rapport gecontroleerd. Slot niet omzeild. Log `kaartzoeken-ready.log`.
+Impactplan: 451 unit- en 14 browserbestanden; dit is uitsluitend selectie,
+geen uitgevoerde brede test. Deze kandidaat is nog niet lokaal VOORBEREID.
+
 
 ### Volledige toolantwoorden of expliciete onderbreking — vervolg op da2bd1596
 

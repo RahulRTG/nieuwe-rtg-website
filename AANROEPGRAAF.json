@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "ba40fd77",
+  "commit": "733baed9",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -3826,6 +3826,7 @@
     "server/kern/vertegenwoordiging/handelen.js",
     "server/kern/vertegenwoordiging/index.js",
     "server/kern/vertegenwoordiging/jeugd-acties.js",
+    "server/kern/vertegenwoordiging/jeugd-lezen.js",
     "server/kern/vertegenwoordiging/jeugd-tekent.js",
     "server/kern/vertegenwoordiging/jeugd.js",
     "server/kern/vertegenwoordiging/machtiging-gebruik.js",
@@ -6750,36 +6751,36 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 5677,
+  "bestanden": 5678,
   "nietGelezen": 0,
-  "aanroepen": 216974,
-  "kanten": 38975,
-  "kantenLokaal": 23677,
+  "aanroepen": 217026,
+  "kanten": 38980,
+  "kantenLokaal": 23681,
   "kantenIngevoerd": 4646,
   "kantenLid": 4065,
-  "kantenViaKern": 5282,
+  "kantenViaKern": 5283,
   "kantenModuleAlsFunctie": 347,
   "kantenLidOpInvoer": 389,
   "kantenUitFabriek": 569,
-  "kantenViaKernZonderSymbool": 4736,
+  "kantenViaKernZonderSymbool": 4737,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 158470,
-  "onopgelosteNamen": 16683,
+  "onopgelosteAanroepen": 158516,
+  "onopgelosteNamen": 16689,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44182,
+   "ingebouwd": 44188,
    "externeModule": 1266,
-   "kader": 13244,
-   "contextobject": 22263,
-   "uitgepaktObject": 1798,
-   "lokaleWaarde": 29673,
-   "methodeOpWaarde": 44697,
+   "kader": 13246,
+   "contextobject": 22273,
+   "uitgepaktObject": 1800,
+   "lokaleWaarde": 29679,
+   "methodeOpWaarde": 44717,
    "overig": 1347
   },
   "opgelostPct": 27,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 15739,
+  "symbolenMetAanroeper": 15742,
   "routesMetSymbool": 3491,
   "routeSymboolKanten": 7481
  },
@@ -35215,19 +35216,19 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 40892
+   "aantal": 40911
   },
   {
    "naam": "require",
-   "aantal": 11890
+   "aantal": 11891
   },
   {
    "naam": "String",
-   "aantal": 9843
+   "aantal": 9847
   },
   {
    "naam": "app.post",
-   "aantal": 5158
+   "aantal": 5159
   },
   {
    "naam": "res.status",
@@ -35235,7 +35236,7 @@
   },
   {
    "naam": "CallExpression",
-   "aantal": 3710
+   "aantal": 3711
   },
   {
    "naam": "Number",
@@ -35243,7 +35244,7 @@
   },
   {
    "naam": "res.json",
-   "aantal": 2662
+   "aantal": 2663
   },
   {
    "naam": "Object.assign",
@@ -35307,7 +35308,7 @@
   },
   {
    "naam": "Object.entries",
-   "aantal": 551
+   "aantal": 552
   },
   {
    "naam": "veilig",
@@ -35380,11 +35381,11 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 11890
+     "aantal": 11891
     },
     {
      "naam": "String",
-     "aantal": 9843
+     "aantal": 9847
     },
     {
      "naam": "Number",
@@ -35445,11 +35446,11 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 40868
+     "aantal": 40887
     },
     {
      "naam": "CallExpression",
-     "aantal": 3710
+     "aantal": 3711
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -35673,7 +35674,7 @@
    "namen": [
     {
      "naam": "app.post",
-     "aantal": 5158
+     "aantal": 5159
     },
     {
      "naam": "res.status",
@@ -35681,7 +35682,7 @@
     },
     {
      "naam": "res.json",
-     "aantal": 2662
+     "aantal": 2663
     },
     {
      "naam": "router.post",
@@ -72751,7 +72752,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "jaarIn",
    "hoe": "lid",
-   "lijn": 13
+   "lijn": 14
   },
   {
    "vanBestand": "server/kern/assets/gebruik.js",
@@ -72759,7 +72760,15 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 69
+   "lijn": 70
+  },
+  {
+   "vanBestand": "server/kern/assets/gebruik.js",
+   "van": "assetUitstap",
+   "naarBestand": "server/kern/assets/gebruik.js",
+   "naar": "betaal",
+   "hoe": "lokaal",
+   "lijn": 98
   },
   {
    "vanBestand": "server/kern/assets/gebruik.js",
@@ -72767,7 +72776,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 94
+   "lijn": 108
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72775,7 +72784,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 19
+   "lijn": 20
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72783,7 +72792,23 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "jaarIn",
    "hoe": "lid",
-   "lijn": 34
+   "lijn": 35
+  },
+  {
+   "vanBestand": "server/kern/assets/kantoor.js",
+   "van": "boek",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 76
+  },
+  {
+   "vanBestand": "server/kern/assets/kantoor.js",
+   "van": "assetTerugkoopUit",
+   "naarBestand": "server/kern/assets/kantoor.js",
+   "naar": "boek",
+   "hoe": "lokaal",
+   "lijn": 80
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72791,7 +72816,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 58
+   "lijn": 80
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72799,7 +72824,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "jaarIn",
    "hoe": "lid",
-   "lijn": 69
+   "lijn": 88
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72807,7 +72832,7 @@
    "naarBestand": "server/kern/assets/kantoor.js",
    "naar": "boekFee",
    "hoe": "lokaal",
-   "lijn": 131
+   "lijn": 150
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72815,7 +72840,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 132
+   "lijn": 151
   },
   {
    "vanBestand": "server/kern/assets/vergeten.js",
@@ -232855,7 +232880,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 32
+   "lijn": 37
   },
   {
    "vanBestand": "server/kern/sportclub/zakelijk.js",
@@ -232863,7 +232888,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 45
+   "lijn": 50
   },
   {
    "vanBestand": "server/kern/sportclub/zakelijk.js",
@@ -232871,7 +232896,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 57
+   "lijn": 62
   },
   {
    "vanBestand": "server/kern/sportclub/zakelijk.js",
@@ -232879,7 +232904,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 67
+   "lijn": 72
   },
   {
    "vanBestand": "server/kern/sportclub/zakelijk.js",
@@ -232887,7 +232912,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 78
+   "lijn": 83
   },
   {
    "vanBestand": "server/kern/spraaktekst.js",
@@ -248367,7 +248392,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "kijk",
    "hoe": "lokaal",
-   "lijn": 64
+   "lijn": 66
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248375,7 +248400,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "kijk",
    "hoe": "lokaal",
-   "lijn": 65
+   "lijn": 67
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248383,7 +248408,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "bak",
    "hoe": "lokaal",
-   "lijn": 67
+   "lijn": 69
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248391,7 +248416,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "dossierKijk",
    "hoe": "lokaal",
-   "lijn": 82
+   "lijn": 84
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248399,7 +248424,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/bevoegdheden.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 83
+   "lijn": 85
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248407,7 +248432,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "dossierKijk",
    "hoe": "lokaal",
-   "lijn": 87
+   "lijn": 89
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248415,7 +248440,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/machtiging.js",
    "naar": "stand",
    "hoe": "lid",
-   "lijn": 90
+   "lijn": 92
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248423,7 +248448,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "naam",
    "hoe": "lokaal",
-   "lijn": 93
+   "lijn": 95
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248431,7 +248456,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/bevoegdheden.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 105
+   "lijn": 107
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248439,7 +248464,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "dossierKijk",
    "hoe": "lokaal",
-   "lijn": 112
+   "lijn": 114
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248447,7 +248472,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "publiek",
    "hoe": "lokaal",
-   "lijn": 113
+   "lijn": 115
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248455,7 +248480,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "dossiersRuw",
    "hoe": "lokaal",
-   "lijn": 115
+   "lijn": 117
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248463,7 +248488,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "volw",
    "hoe": "lokaal",
-   "lijn": 123
+   "lijn": 125
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248471,7 +248496,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "vind",
    "hoe": "lokaal",
-   "lijn": 133
+   "lijn": 140
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248479,7 +248504,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "dossierKijk",
    "hoe": "lokaal",
-   "lijn": 135
+   "lijn": 142
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248487,7 +248512,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/machtiging.js",
    "naar": "stand",
    "hoe": "lid",
-   "lijn": 136
+   "lijn": 143
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248495,7 +248520,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/simulatie.js",
    "naar": "simuleer",
    "hoe": "ingevoerd",
-   "lijn": 137
+   "lijn": 144
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248503,7 +248528,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "bevoegdhedenVan",
    "hoe": "lokaal",
-   "lijn": 137
+   "lijn": 144
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/index.js",
@@ -248511,7 +248536,7 @@
    "naarBestand": "server/kern/vertegenwoordiging/index.js",
    "naar": "naam",
    "hoe": "lokaal",
-   "lijn": 138
+   "lijn": 145
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/jeugd-acties.js",
@@ -248527,7 +248552,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 73
+   "lijn": 74
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/jeugd-acties.js",
@@ -248535,7 +248560,23 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 95
+   "lijn": 96
+  },
+  {
+   "vanBestand": "server/kern/vertegenwoordiging/jeugd-lezen.js",
+   "van": "voogdVoor",
+   "naarBestand": "server/kern/vertegenwoordiging/jeugd-lezen.js",
+   "naar": "kinderen",
+   "hoe": "lokaal",
+   "lijn": 17
+  },
+  {
+   "vanBestand": "server/kern/vertegenwoordiging/jeugd-lezen.js",
+   "van": "voogdijOpen",
+   "naarBestand": "server/kern/vertegenwoordiging/jeugd-lezen.js",
+   "naar": "kinderen",
+   "hoe": "lokaal",
+   "lijn": 28
   },
   {
    "vanBestand": "server/kern/vertegenwoordiging/jeugd.js",

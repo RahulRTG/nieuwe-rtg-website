@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "ba40fd77",
-  "seconden": 12.3,
+  "commit": "733baed9",
+  "seconden": 8.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -142,6 +142,8 @@
     "public/apps/backoffice/backoffice-03.js",
     "public/apps/backoffice/backoffice-03c.js",
     "public/apps/backoffice/backoffice-03d.js",
+    "public/apps/backoffice/backoffice-03e.js",
+    "public/apps/backoffice/backoffice-03f.js",
     "public/apps/backoffice/backoffice-04.js",
     "public/apps/backoffice/backoffice-05.js",
     "public/apps/bestanden/adaptief.js",
@@ -5385,6 +5387,7 @@
     "server/kern/vertegenwoordiging/handelen.js",
     "server/kern/vertegenwoordiging/index.js",
     "server/kern/vertegenwoordiging/jeugd-acties.js",
+    "server/kern/vertegenwoordiging/jeugd-lezen.js",
     "server/kern/vertegenwoordiging/jeugd-tekent.js",
     "server/kern/vertegenwoordiging/jeugd.js",
     "server/kern/vertegenwoordiging/machtiging-gebruik.js",
@@ -8869,18 +8872,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7235,
-  "gelezen": 6893,
+  "bestandenGezien": 7238,
+  "gelezen": 6896,
   "nietGelezen": 342,
   "waarvanBundeldeel": 342,
   "waarvanParsefout": 0,
-  "symbolen": 33706,
-  "bestandenMetUitvoer": 5750,
+  "symbolen": 33723,
+  "bestandenMetUitvoer": 5751,
   "uitvoerMetNamen": 2581,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3156,
-  "zonderUitvoer": 1143,
-  "requireKanten": 11068
+  "uitvoerZonderNamen": 3157,
+  "zonderUitvoer": 1145,
+  "requireKanten": 11069
  },
  "nietGelezen": [
   {
@@ -42166,19 +42169,25 @@
     {
      "naam": "assetMijn",
      "soort": "functie",
-     "lijn": 11,
+     "lijn": 12,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetGebruik",
      "soort": "functie",
-     "lijn": 45,
+     "lijn": 46,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetUitstap",
      "soort": "functie",
-     "lijn": 79,
+     "lijn": 80,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "betaal",
+     "soort": "pijl",
+     "lijn": 95,
      "geexporteerd": "onbekend"
     }
    ],
@@ -42200,31 +42209,37 @@
     {
      "naam": "assetHertaxeer",
      "soort": "functie",
-     "lijn": 11,
+     "lijn": 12,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetKantoor",
      "soort": "functie",
-     "lijn": 32,
+     "lijn": 33,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetTerugkoopUit",
      "soort": "functie",
-     "lijn": 53,
+     "lijn": 54,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "boek",
+     "soort": "pijl",
+     "lijn": 71,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetFeesInnen",
      "soort": "functie",
-     "lijn": 67,
+     "lijn": 86,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boekFee",
      "soort": "pijl",
-     "lijn": 111,
+     "lijn": 130,
      "geexporteerd": "onbekend"
     }
    ],
@@ -184300,57 +184315,63 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "kampenOpen",
+     "soort": "functie",
+     "lijn": 28,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "kampBeslis",
      "soort": "functie",
-     "lijn": 27,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sponsors",
      "soort": "functie",
-     "lijn": 42,
+     "lijn": 47,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sponsorMaak",
      "soort": "functie",
-     "lijn": 43,
+     "lijn": 48,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sponsorInteresse",
      "soort": "functie",
-     "lijn": 53,
+     "lijn": 58,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "sponsorBeslis",
      "soort": "functie",
-     "lijn": 63,
+     "lijn": 68,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "momentMaak",
      "soort": "functie",
-     "lijn": 76,
+     "lijn": 81,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "momenten",
      "soort": "functie",
-     "lijn": 86,
+     "lijn": 91,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "financien",
      "soort": "functie",
-     "lijn": 89,
+     "lijn": 94,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bord",
      "soort": "functie",
-     "lijn": 109,
+     "lijn": 114,
      "geexporteerd": "onbekend"
     }
    ],
@@ -198512,81 +198533,87 @@
      "geexporteerd": false
     },
     {
-     "naam": "volw",
+     "naam": "bericht",
      "soort": "pijl",
-     "lijn": 57,
+     "lijn": 58,
      "geexporteerd": false
     },
     {
-     "naam": "bak",
+     "naam": "volw",
      "soort": "pijl",
      "lijn": 59,
      "geexporteerd": false
     },
     {
+     "naam": "bak",
+     "soort": "pijl",
+     "lijn": 61,
+     "geexporteerd": false
+    },
+    {
      "naam": "kijk",
      "soort": "pijl",
-     "lijn": 60,
+     "lijn": 62,
      "geexporteerd": false
     },
     {
      "naam": "dossiersRuw",
      "soort": "pijl",
-     "lijn": 64,
+     "lijn": 66,
      "geexporteerd": false
     },
     {
      "naam": "dossierKijk",
      "soort": "pijl",
-     "lijn": 65,
+     "lijn": 67,
      "geexporteerd": false
     },
     {
      "naam": "dossier",
      "soort": "functie",
-     "lijn": 66,
+     "lijn": 68,
      "geexporteerd": false
     },
     {
      "naam": "bevoegdhedenVan",
      "soort": "functie",
-     "lijn": 81,
+     "lijn": 83,
      "geexporteerd": false
     },
     {
      "naam": "vind",
      "soort": "pijl",
-     "lijn": 87,
+     "lijn": 89,
      "geexporteerd": false
     },
     {
      "naam": "publiek",
      "soort": "functie",
-     "lijn": 89,
+     "lijn": 91,
      "geexporteerd": false
     },
     {
      "naam": "lijst",
      "soort": "functie",
-     "lijn": 104,
+     "lijn": 106,
      "geexporteerd": false
     },
     {
      "naam": "mijn",
      "soort": "functie",
-     "lijn": 111,
+     "lijn": 113,
      "geexporteerd": false
     },
     {
      "naam": "orde",
      "soort": "pijl",
-     "lijn": 121,
+     "lijn": 123,
      "geexporteerd": false
     },
     {
      "naam": "simulatie",
      "soort": "functie",
-     "lijn": 132,
+     "lijn": 139,
      "geexporteerd": false
     }
    ],
@@ -198600,6 +198627,7 @@
     "server/kern/eigencollectie.js",
     "server/kern/vertegenwoordiging/acties.js",
     "server/kern/vertegenwoordiging/bevoegdheden.js",
+    "server/kern/vertegenwoordiging/jeugd-lezen.js",
     "server/kern/vertegenwoordiging/jeugd.js",
     "server/kern/vertegenwoordiging/machtiging.js",
     "server/kern/vertegenwoordiging/simulatie.js",
@@ -198623,13 +198651,13 @@
     {
      "naam": "voogdRolAanvaard",
      "soort": "functie",
-     "lijn": 72,
+     "lijn": 73,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "voogdBesluit",
      "soort": "functie",
-     "lijn": 94,
+     "lijn": 95,
      "geexporteerd": "onbekend"
     }
    ],
@@ -198643,6 +198671,38 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/vertegenwoordiging/jeugd.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/vertegenwoordiging/jeugd-lezen.js",
+   "symbolen": [
+    {
+     "naam": "kinderen",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "voogdVoor",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "voogdijOpen",
+     "soort": "functie",
+     "lijn": 27,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/vertegenwoordiging/index.js"
    ]
   },
   {
@@ -269138,6 +269198,54 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/backoffice/backoffice-03e.js",
+   "symbolen": [
+    {
+     "naam": "laadSharedAssets",
+     "soort": "functie",
+     "lijn": 5,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rij",
+     "soort": "pijl",
+     "lijn": 13,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/backoffice/backoffice-03f.js",
+   "symbolen": [
+    {
+     "naam": "laadVoogdij",
+     "soort": "functie",
+     "lijn": 3,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laadKampen",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/backoffice/backoffice-04.js",
    "symbolen": [
     {
@@ -269498,39 +269606,69 @@
      "geexporteerd": "onbekend"
     },
     {
+     "naam": "laadSharedAssets",
+     "soort": "functie",
+     "lijn": 1056,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "pijl",
+     "lijn": 1061,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rij",
+     "soort": "pijl",
+     "lijn": 1064,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laadVoogdij",
+     "soort": "functie",
+     "lijn": 1086,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laadKampen",
+     "soort": "functie",
+     "lijn": 1104,
+     "geexporteerd": "onbekend"
+    },
+    {
      "naam": "laadTimeline",
      "soort": "functie",
-     "lijn": 1054,
+     "lijn": 1129,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "renderTimeline",
      "soort": "functie",
-     "lijn": 1059,
+     "lijn": 1134,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "stream",
      "soort": "functie",
-     "lijn": 1097,
+     "lijn": 1172,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "toonExportReden",
      "soort": "functie",
-     "lijn": 1131,
+     "lijn": 1206,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "laadTafels",
      "soort": "functie",
-     "lijn": 1179,
+     "lijn": 1254,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "koppelTafelMaak",
      "soort": "functie",
-     "lijn": 1200,
+     "lijn": 1275,
      "geexporteerd": "onbekend"
     }
    ],

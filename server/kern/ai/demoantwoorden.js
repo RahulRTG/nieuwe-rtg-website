@@ -50,8 +50,8 @@ function cannedAnswer(q, tier, reis) {
   const inAanvraag = r && (r.items || []).find(i => i.status === 'req');
   // "waar wil je heen": de vaste wedervraag zodra er nog geen reis is
   const vraagReis = kies(
-    'Zodra ik weet waar u heen wilt en wanneer, zet ik het hele voortraject voor u klaar. Waar mag het heen?',
-    'Zodra ik weet waar je heen wilt en wanneer, zet ik het hele voortraject voor je klaar. Waar mag het heen?');
+    'Zet eerst uw reis in RTG Reizen, dan weet ik waar het om gaat. Waar mag het heen?',
+    'Zet eerst je reis in RTG Reizen, dan weet ik waar het om gaat. Waar mag het heen?');
 
   /* DIT ANTWOORD BEGON MET "GEREGELD." EN DAT WAS NIET WAAR.
 
@@ -67,15 +67,15 @@ function cannedAnswer(q, tier, reis) {
      begint met `return`. De grendel stond er dus, en keek langs de enige
      tekst die in de praktijk verstuurd wordt.
 
-     Nu zegt hij wat er echt gebeurt: het staat als voorstel klaar, RTG vraagt
-     het aan, en niets is bevestigd tot de partner ja zegt. */
+     Ook "ik zet het voor u in gang" was niet waar: er ging geen aanvraag uit.
+     Nu zegt hij dat er niets is verstuurd, en waar het lid het zelf aanvraagt. */
   if (/^(ja|graag|ja graag|doe maar|prima|goed|regel het|ja, regel het)\b/.test(l)) {
     if (!r) return kies(
-      'Ik pak het op. Alleen staat er nog geen reis van u in het systeem: er is dus niets in aanvraag en niets bevestigd. ' + vraagReis,
-      'Ik pak het op. Alleen staat er nog geen reis van je in het systeem: er is dus niets in aanvraag en niets bevestigd. ' + vraagReis);
+      'Er staat nog geen reis van u in het systeem, dus er is niets in aanvraag en niets bevestigd. ' + vraagReis,
+      'Er staat nog geen reis van je in het systeem, dus er is niets in aanvraag en niets bevestigd. ' + vraagReis);
     return kies(
-      'Ik zet het voor u in gang. Het voorstel komt in uw reisoverzicht bij ' + waarheen + ', en wat een partner moet bevestigen gaat als aanvraag de deur uit.\n\nNog niets is bevestigd: ik laat het u weten zodra zij ja zeggen. Wilt u dat ik het zo aanvraag?',
-      'Ik zet het voor je in gang. Het voorstel komt in je reisoverzicht bij ' + waarheen + ', en wat een partner moet bevestigen gaat als aanvraag de deur uit.\n\nNog niets is bevestigd: ik laat het je weten zodra zij ja zeggen. Wil je dat ik het zo aanvraag?');
+      'Ik kan hier zelf niets aanvragen: er is dus niets verstuurd en niets bevestigd. U vraagt het aan bij het onderdeel zelf in het menu. Wat er al loopt voor ' + waarheen + ', staat in uw reisoverzicht.',
+      'Ik kan hier zelf niets aanvragen: er is dus niets verstuurd en niets bevestigd. Je vraagt het aan bij het onderdeel zelf in het menu. Wat er al loopt voor ' + waarheen + ', staat in je reisoverzicht.');
   }
 
   if (l.includes('inpak') || l.includes('paklijst') || l.includes('koffer')) {
@@ -83,45 +83,36 @@ function cannedAnswer(q, tier, reis) {
       'Een paklijst maak ik op de bestemming, het seizoen en wat u daar gaat doen -- anders is het een willekeurig lijstje. ' + vraagReis,
       'Een paklijst maak ik op de bestemming, het seizoen en wat je daar gaat doen -- anders is het een willekeurig lijstje. ' + vraagReis);
     return kies(
-      'Voor ' + waarheen + ' loop ik het per dag na: kleding voor de dagen buiten, iets nets voor de avonden, en de documenten en medicijnen apart. Zal ik er een afvinklijst van maken in uw reisoverzicht?',
-      'Voor ' + waarheen + ' loop ik het per dag na: kleding voor de dagen buiten, iets nets voor de avonden, en de documenten en medicijnen apart. Zal ik er een afvinklijst van maken in je reisoverzicht?');
+      'Voor ' + waarheen + ': kleding voor de dagen buiten, iets nets voor de avonden, en de documenten en medicijnen apart. Kijk vlak voor vertrek nog naar het weer.',
+      'Voor ' + waarheen + ': kleding voor de dagen buiten, iets nets voor de avonden, en de documenten en medicijnen apart. Kijk vlak voor vertrek nog naar het weer.');
   }
 
   if (l.includes('visum') || l.includes('paspoort') || l.includes('document')) {
     if (!r) return kies(
-      'Welke documenten u nodig heeft hangt af van waar u heen gaat en met welk paspoort u reist; ik zoek dat liever op dan dat ik het gok. ' + vraagReis,
-      'Welke documenten je nodig hebt hangt af van waar je heen gaat en met welk paspoort je reist; ik zoek dat liever op dan dat ik het gok. ' + vraagReis);
+      'Welke documenten u nodig heeft hangt af van waar u heen gaat en met welk paspoort u reist. De Reiswijzer laat het per land zien. ' + vraagReis,
+      'Welke documenten je nodig hebt hangt af van waar je heen gaat en met welk paspoort je reist. De Reiswijzer laat het per land zien. ' + vraagReis);
     return kies(
-      'Voor ' + r.dest + ' zoek ik de document- en visumeisen na bij uw nationaliteit en geef ik u het antwoord met de bron erbij. Uw boekingsbevestigingen staan al klaar in de app. Zal ik dat nu uitzoeken?',
-      'Voor ' + r.dest + ' zoek ik de document- en visumeisen na bij jouw nationaliteit en geef ik je het antwoord met de bron erbij. Je boekingsbevestigingen staan al klaar in de app. Zal ik dat nu uitzoeken?');
+      'Voor ' + r.dest + ' staan de visumregels in de Reiswijzer, bedoeld voor een Nederlands paspoort. Controleer ze voor vertrek bij het reisadvies van Buitenlandse Zaken; zelf nazoeken kan ik nu niet.',
+      'Voor ' + r.dest + ' staan de visumregels in de Reiswijzer, bedoeld voor een Nederlands paspoort. Controleer ze voor vertrek bij het reisadvies van Buitenlandse Zaken; zelf nazoeken kan ik nu niet.');
   }
 
   if (l.includes('weer')) {
-    if (!r) return kies(
-      'Het weer haal ik op voor de plek en de dagen waar het om gaat. ' + vraagReis,
-      'Het weer haal ik op voor de plek en de dagen waar het om gaat. ' + vraagReis);
-    return 'Voor ' + waarheen + ' houd ik de verwachting bij en trek ik hem vlak voor vertrek na; ver vooruit is het een aanname en geen voorspelling. Zal ik ' + je('u', 'je') + ' een bericht sturen zodra de verwachting betrouwbaar is?';
+    return 'Ik heb geen weerbericht om uit te putten en ga er niet naar raden. Kijk vlak voor vertrek bij het KNMI of de weerdienst van ' + (r ? r.dest : je('uw', 'je') + ' bestemming') + '.';
   }
 
   if (l.includes('plan') || l.includes('dag') || l.includes('doen')) {
-    if (!r) return kies(
-      'Een dagplan bouw ik op wat er op de bestemming te doen is en op het tempo dat u wilt. ' + vraagReis,
-      'Een dagplan bouw ik op wat er op de bestemming te doen is en op het tempo dat je wilt. ' + vraagReis);
     return kies(
-      'Ik zet een dagindeling voor ' + r.dest + ' als voorstel klaar: ochtend rustig, het uitje in het midden van de dag en de avond op tafel. Alles wat een partner moet bevestigen gaat als aanvraag. Zal ik dat zo klaarzetten?',
-      'Ik zet een dagindeling voor ' + r.dest + ' als voorstel klaar: ochtend rustig, het uitje midden op de dag en de avond op tafel. Alles wat een partner moet bevestigen gaat als aanvraag. Zal ik dat zo klaarzetten?');
+      'Een dagplan ' + (r ? 'voor ' + r.dest + ' ' : '') + 'begint met rust: doe de drukste plek vroeg en houd de middag vrij. Aanvragen doet u bij het onderdeel zelf in het menu; ik leg hier niets vast.',
+      'Een dagplan ' + (r ? 'voor ' + r.dest + ' ' : '') + 'begint met rust: doe de drukste plek vroeg en houd de middag vrij. Aanvragen doe je bij het onderdeel zelf in het menu; ik leg hier niets vast.');
   }
 
   if (l.includes('restaurant') || l.includes('eten') || l.includes('diner')) {
-    if (!r) return kies(
-      'Een tafel regel ik via ons netwerk, tegen de normale prijs. Vertel me waar u bent of heen gaat en voor hoeveel personen, dan leg ik het voor.',
-      'Een tafel regel ik via ons netwerk, tegen de normale prijs. Vertel me waar je bent of heen gaat en voor hoeveel personen, dan leg ik het voor.');
     if (inAanvraag) return kies(
-      inAanvraag.title + ' staat nog in aanvraag; zodra de partner reageert, ziet u dat in uw reisoverzicht. Wilt u dat ik er alvast een alternatief naast leg?',
-      inAanvraag.title + ' staat nog in aanvraag; zodra de partner reageert, zie je dat in je reisoverzicht. Wil je dat ik er alvast een alternatief naast leg?');
+      inAanvraag.title + ' staat nog in aanvraag; zodra de partner reageert, ziet u dat in uw reisoverzicht.',
+      inAanvraag.title + ' staat nog in aanvraag; zodra de partner reageert, zie je dat in je reisoverzicht.');
     return kies(
-      'Voor ' + r.dest + ' leg ik u twee of drie adressen uit ons netwerk voor, tegen normale prijs, en vraag ik de tafel aan zodra u kiest. Voor welke avond en met hoeveel personen?',
-      'Voor ' + r.dest + ' leg ik je twee of drie adressen uit ons netwerk voor, tegen normale prijs, en vraag ik de tafel aan zodra je kiest. Voor welke avond en met hoeveel personen?');
+      'Welke restaurants bij RTG zijn aangesloten, ziet u in de app; daar vraagt u ook een tafel aan. Ik kan er hier geen voor u reserveren.',
+      'Welke restaurants bij RTG zijn aangesloten, zie je in de app; daar vraag je ook een tafel aan. Ik kan er hier geen voor je reserveren.');
   }
 
   return kies(

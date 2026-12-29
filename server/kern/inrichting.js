@@ -105,14 +105,14 @@ function maakInrichting({ db, save, crypto, schoon, cap, kaart, voorbeeld, vak }
     const rec = zaakVan(code);
     const basis = Object.entries(s.basis).map(([pad, v]) => Object.assign({ sleutel: pad, waarde: lees(rec, pad) == null ? null : lees(rec, pad) }, v));
     const lijsten = Object.entries(s.lijsten).map(([sleutel, l]) => ({
-      sleutel, label: l.label,
+      sleutel, label: l.label, mag: !!l.mag,
       velden: Object.entries(l.velden).map(([naam, v]) => Object.assign({ sleutel: naam }, v)),
       rijen: (rec[sleutel] || []).map(r => (l.tekst ? { id: r, waarden: { naam: r }, vol: false }
         : { id: r.id, vol: inGebruik(l, r), waarden: Object.fromEntries(Object.keys(l.velden).map(v => [v,
           v === l.nummer ? r.id : v === 'gescreend' ? (r[v] ? 'ja' : 'nee') : Array.isArray(r[v]) ? r[v].join(', ') : r[v]])) }))
     }));
     const mist = basis.filter(b => b.waarde == null && !b.mag).map(b => b.label)
-      .concat(lijsten.filter(l => !l.rijen.length).map(l => l.label));
+      .concat(lijsten.filter(l => !l.mag && !l.rijen.length).map(l => l.label));
     return { cap, basis, lijsten, mist };
   }
 

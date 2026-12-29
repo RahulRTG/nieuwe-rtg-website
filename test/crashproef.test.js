@@ -421,7 +421,8 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     design: { id: 'd1' },
     /* De klas (28 december 2026): lesmodules, inleveropdrachten en een toets,
        elk vers per route (scripts/lib/idemschoolles.js). */
-    gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' }, vragen: [{ id: 'q1' }],
+    gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' },
+    inrichting: { lijsten: [{ rijen: [{ id: 'i1', waarden: { naam: lijf && lijf.waarden && lijf.waarden.naam } }] }] }, vragen: [{ id: 'q1' }],
     module: { id: 'm1', stukken: [{ id: 'st1' }] }, modules: [{ moduleId: 'm1', klasCode: 'KLAS-1', merk: 'a1' }], opdracht: { id: 'o1' }, bijlage: { id: 'bij1' },
     leerlijn: { id: 'l1', rev: 1, opzet: { blokken: [{ id: 'blok1' }] } },
     opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], reacties: { mijn: [{ id: 'r1' }] }, teLezen: [{ id: 'in2' }] }] } });

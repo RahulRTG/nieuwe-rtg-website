@@ -87,7 +87,8 @@ const SCHEMA = {
   },
   polis: {
     basis: {},
-    lijsten: { producten: { label: 'Adviesproducten', velden: { naam: t('Naam'), indicatie: t('Indicatie van de premie', 80) } } }
+    lijsten: { producten: { label: 'Adviesproducten', velden: { naam: t('Naam'), indicatie: t('Indicatie van de premie', 80) } },
+      zorgpakketten: { label: 'Zorgpakketten', mag: true, velden: { naam: t('Naam', 40), premie: geld('Premie per maand') } } }
   }
 };
 

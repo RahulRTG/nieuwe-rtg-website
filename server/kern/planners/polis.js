@@ -58,5 +58,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
     save(); return { ok: true, aanvraag: a };
   }
 
-  return { polis: { inrichting, overzicht: polOverzicht, adviesVraag, adviesZet } };
+  const zorgpakketten = code => polVan(code).zorgpakketten || [];
+  return { polis: { inrichting, zorgpakketten, overzicht: polOverzicht, adviesVraag, adviesZet } };
 };

@@ -10,6 +10,7 @@
 const { LANDEN } = require('../fiscaal');
 
 const { magBij } = require('./eigendom');
+const { demoAan } = require('../demostand');
 module.exports = (ctx) => {
   const { schoon, d, boekAsync, rekMeta, saldoVan, bodem, rekeningen, accounts, metIdem } = ctx;
 
@@ -111,7 +112,8 @@ module.exports = (ctx) => {
     const s = (d().suppliers || []).find(x => x.code === code);
     if (!s) return { status: 404, error: 'Die zaak bestaat niet.' };
     const maand = new Date().toISOString().slice(0, 7);
-    const uurloon = (s.settings && Number(s.settings.uurloon)) || 16;
+    const uurloon = (s.settings && Number(s.settings.uurloon)) || (demoAan() ? 16 : null);
+    if (!uurloon) return { status: 409, error: 'Deze zaak heeft nog geen uurloon ingevuld. Zonder uurloon is er geen raming.' };
     const L = LANDEN[(s.settings && LANDEN[s.settings.land]) ? s.settings.land : 'NL'];
     // maanduren per medewerker, uit dezelfde klok als het fiscale bord
     const perStaf = {};

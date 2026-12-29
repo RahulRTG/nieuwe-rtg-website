@@ -153,6 +153,9 @@ test('zonder RTG_DEMO staat er geen verzonnen inhoud op het platform', async () 
     const lesOver = await P('/api/les/maak', { onderwerp: 'kwantumchromodynamica', niveau: 'kind' }, token);
     assert.equal(lesOver.status, 404, 'zonder echte les geen neples');
 
+    const taxi = (await P('/api/mob/aanbod', {}, token)).body.direct || [];
+    assert.ok(taxi.length && taxi.every(c => c.voertuigen === 0), 'zonder aangemelde wagen noemt de taxi er geen');
+
     /* 10. Geen enkele wereld valt om zonder zijn demo-instelling: een leeg
        antwoord is goed, een 500 is dat niet. */
     for (const pad of ['/api/ov/kaart', '/api/ov/mijn', '/api/mob/plekken', '/api/mob/aanbod',

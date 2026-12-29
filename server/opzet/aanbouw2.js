@@ -44,7 +44,8 @@ module.exports = function bouwKernAanTwee(kern, grens) {
   Object.assign(kern, require('../kern/wallet').maakWallet({ db, save, crypto, schoon,
     pay: kern.pay, codenaamVan: kern.codenaamVan }));
   Object.assign(kern, require('../kern/zorgpolis').maakZorgpolis({ db, save, crypto, schoon, keyVanCodenaam,
-    walletVoeg: kern.walletVoeg, walletWegBron: kern.walletWegBron }));
+    walletVoeg: kern.walletVoeg, walletWegBron: kern.walletWegBron,
+    eigenPakketten: code => kern.polis.zorgpakketten(code) }));
   /* De reisverzekeraar die tijdens een verstoring antwoordt (kern/reispolis.js). */
   Object.assign(kern, require('../kern/reispolis').maakReispolis({ kern, db, bewerkCollectie, crypto, schoon, keyVanCodenaam,
     notify: kern.notify, notifySupplier: kern.notifySupplier }));

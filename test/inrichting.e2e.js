@@ -52,7 +52,6 @@ test('de manager voegt een ligplaats toe, wijzigt hem en haalt hem weg', { skip:
     assert.match(await rij.locator('summary').innerText(), /lengte in meters: 12\.5 · Prijs per dag: 40/);
     await p.waitForFunction(() => /A1/.test(document.querySelector('#marWrap').innerText), null, { timeout: 10000 });
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    if (process.env.RTG_BEELD) for (const w of [390, 1280]) { await p.setViewportSize({ width: w, height: 900 }); await rij.locator('summary').click(); await kaart.scrollIntoViewIfNeeded(); await p.waitForTimeout(500); await p.screenshot({ path: process.env.RTG_BEELD + w + '.png' }); }
     if (await rij.getAttribute('open') == null) await rij.locator('summary').click();
     await rij.locator('[data-inweg]').click();
     await rij.waitFor({ state: 'detached' });

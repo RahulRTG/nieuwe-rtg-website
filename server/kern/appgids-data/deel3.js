@@ -57,7 +57,7 @@ module.exports = {
   '/apps/foundation/beheer.html': G('Gezin beheren: hier regelen de groten de profielen en de veiligheid.',
     ['Maak profielen voor het gezin', 'Zet de juiste leeftijdsgroep per kind', 'Beheer de gezinscode'],
     'De leeftijdsgroep bepaalt wat een kind ziet; goed instellen is het halve werk.'),
-  '/apps/foundation/bieb.html': G('De App-Bibliotheek: twintigduizend goede apps, allemaal gratis voor jullie.',
+  '/apps/foundation/bieb.html': G('De App-Bibliotheek: goede apps, allemaal gratis voor jullie.',
     ['Zoek een app of blader per soort', 'Installeer met één tik', 'Bekijk je eigen apps bij Mijn'],
     'Alles is hier echt gratis: geen aankopen, geen reclame, geen trucjes.'),
   '/apps/foundation/geloofbieb.html': G('De Geloof & Wijsheid-Bibliotheek: korte, echte teksten uit vele religies en levensbeschouwingen, gratis te lezen.',

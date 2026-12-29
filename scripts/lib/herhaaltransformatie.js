@@ -80,7 +80,10 @@ function controleer(root, regel, basis) {
 }
 
 async function voerUit({ root, regel, basis, instrument }) {
-  const start = performance.now(), budget = budgetControle(regel?.proef?.budget);
+  const start = performance.now();
+  // Recept en geneste proef blijven dezelfde opdracht gedurende alle fasen.
+  regel = structuredClone(regel);
+  const budget = budgetControle(regel?.proef?.budget);
   if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
     throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const rest = () => {

@@ -148,6 +148,8 @@ function proef(script, worktree, tijdelijk, timeout) {
 
 async function vergelijk({ root, plan, basis, instrument }) {
   const start = performance.now();
+  // De aanroeper mag zijn plan wijzigen zonder deze uitvoering te veranderen.
+  plan = structuredClone(plan);
   if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
     throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const meter = planControle(root, plan, basis, instrument);

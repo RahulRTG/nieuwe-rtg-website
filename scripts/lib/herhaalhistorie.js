@@ -80,6 +80,8 @@ function herstelverloop(kolommen) {
 
 async function onderzoek({ root, plan, basis, einde, instrument }) {
   const start = performance.now();
+  // De aanroeper mag zijn plan wijzigen zonder deze uitvoering te veranderen.
+  plan = structuredClone(plan);
   if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
     throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const commits = reeks(root, plan, basis, einde), metingen = [], kolommen = [];

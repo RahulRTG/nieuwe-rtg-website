@@ -248,3 +248,26 @@ for (const eerderGemeten of [false, true]) test('geladen meetbron verandert voor
     assert.equal(r.uitvoerderHash, require('node:crypto').createHash('sha256').update(fs.readFileSync(bron)).digest('hex'));
   }
 });
+
+for (const tijdens of [true, false]) test('invoer blijft eigendom van aanroeper, tijdens uitvoering: ' + tijdens, async t => {
+  const f = fixture(t), origineel = structuredClone(f.regel);
+  const planHash = require('node:crypto').createHash('sha256').update(JSON.stringify(origineel)).digest('hex');
+  const lopend = T.voerUit(f);
+  let r;
+  if (!tijdens) r = await lopend;
+  f.regel.proef.omgeving.node = 'v0.0.0';
+  f.regel.proef.instrument.blob = 'a'.repeat(40);
+  f.regel.proef.garanties.push('niet-gemeten');
+  f.regel.proef.budget.totaalMs = 1;
+  f.regel.oorzaak = 'achteraf vervangen';
+  f.regel.voorwaarden[0].object.sha = 'b'.repeat(40);
+  if (tijdens) r = await lopend;
+  assert.equal(r.regelHash, planHash, 'Uitvoering blijft gebonden aan oorspronkelijke invoer');
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.deepEqual(r.bewijs.omgeving, origineel.proef.omgeving,
+    'Rapport deelt geen veranderbare omgeving met aanroeper');
+  assert.deepEqual(r.bewijs.instrument, origineel.proef.instrument,
+    'Rapport deelt geen veranderbaar instrument met aanroeper');
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});

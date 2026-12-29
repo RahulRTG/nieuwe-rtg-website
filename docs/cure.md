@@ -1104,3 +1104,27 @@ De mutant herstelt precies de per-aanroep-bronidentiteit. `MUTATIES.json` verwij
 naar deze nieuwe, brongebonden uitslagen. Oudere patroon-, budget- en
 herstelmutaties blijven historische metingen in Git; de gewijzigde bronhashes
 maken daarvan geen nieuwe kwalificatie van deze bron.
+
+
+### Eén invoerbeeld per uitvoering
+
+De drie asynchrone uitvoerders lazen het oorspronkelijke plan of recept ook na
+het wachten op proefprocessen. Een aanroeper kon daardoor tijdens uitvoering
+kandidaten, garanties, budget of metadata wijzigen; zelfs opgeleverde rapporten
+deelden nog geneste objecten met die invoer. De rapporthash kon zo een andere
+opdracht beschrijven dan de aanvankelijk gevalideerde opdracht.
+
+Vergelijking, historie en transformatie maken nu vóór validatie een diepe kopie
+met de bestaande Node-functie `structuredClone`. Validatie, uitvoering en
+rapportage gebruiken hetzelfde eigen invoerbeeld. De kopieertijd valt binnen
+het oorspronkelijke budget. Het object van de aanroeper wordt niet bevroren;
+wijzigingen eraan wijzigen geen lopende proef of opgeleverd rapport. Geen
+nieuwe laag, registratie of productrefactor is toegevoegd.
+
+Zes tegenproeven zakken op de vorige bron (114 groen, zes rood). Na reparatie
+slagen 155 gecombineerde instrumenttests op Node 26.15.1 zonder skips, inclusief
+historie over een batchgrens en veranderingen tijdens en na uitvoering.
+Bewijs: `.release/cure/input-snapshot-before.tap` en `input-snapshot-after.tap`.
+Dit kwalificeert de bestaande JSON-opdrachten en hun objectlevensduur; geen
+vijandige JavaScript-getters, gedeeld geheugen of externe onafhankelijke
+beoordeling. De overige open CURE-vermogens blijven open.

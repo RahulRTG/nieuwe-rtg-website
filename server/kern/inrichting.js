@@ -60,8 +60,7 @@ function maakInrichting({ db, save, crypto, schoon, cap, kaart, voorbeeld, vak }
     const rec = plek.lees(code);
     if (!demoAan()) {
       if (!rec.eigen) { zonderVoorbeelden(cap, rec, voorbeeld(code)); gewijzigd = true; }
-      const zaak = (db.data.suppliers || []).find(x => x && x.code === code);
-      rec.naam = (zaak && zaak.name) || rec.naam;
+      rec.naam = require('./werkvormen').naamBijCode(db, code) || rec.naam;
     }
     if (gewijzigd) save();
     return rec;

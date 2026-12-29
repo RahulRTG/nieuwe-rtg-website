@@ -130,6 +130,7 @@ test('zonder RTG_DEMO staat er geen verzonnen inhoud op het platform', async () 
       ['/api/overheid/voertuig/meld', { kenteken: '12ABC3' }], ['/api/overheid/subsidies', {}], ['/api/overheid/belasting/bereken', { inkomen: 40000 }]]) {
       const r = await P(pad, lijf, token);
       assert.equal(r.status, 409, pad); assert.match(r.body.error, /niet aangesloten/);
+      assert.ok(r.body.instanties.length > 0, pad + ' noemt een instantie');
       assert.ok(r.body.instanties.every(i => /^https:\/\//.test(i.url)), 'met de weg naar de instantie zelf');
     }
     assert.equal((await P('/api/overheid/berichten', {}, token)).body.aangesloten, false);

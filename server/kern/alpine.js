@@ -1,9 +1,6 @@
-/* RTG Alpine: het wintersport- en seizoensresort (demo Val d'Aurora), de
-   derde wereld naast Ibiza en RTG Enterprise. Pistes met kleuren en liften met
-   status, het lawineniveau dat alleen de berggids zet (informatief, en
-   vanaf niveau 4 gaan de zwarte pistes uit voorzorg dicht), skipassen,
-   materiaalverhuur, de skischool met groepslessen en privelessen, en
-   chalets met boekingen zonder overlap.
+/* RTG Alpine: het wintersportresort. Pistes, liften, skipassen, verhuur,
+   skischool en chalets zonder overlap. Het lawineniveau zet alleen de berggids;
+   vanaf niveau 4 gaan de zwarte pistes uit voorzorg dicht.
    Opslag per resort in db.data.alpine[code]. */
 
 const KLEUREN = ['groen', 'blauw', 'rood', 'zwart'];

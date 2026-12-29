@@ -1,8 +1,8 @@
 /* De inrichting van een zaak: haar eigen ligplaatsen, behandelingen, groepen en
    prijzen. Iedereen in de zaak mag kijken, alleen een manager past aan. De
    opslag blijft bij de soort zaak zelf; dit wijst alleen de weg. */
-module.exports = (kern) => {
-  const { app, db, supplierAuth, managerOnly, inrichtingen } = kern;
+module.exports = (kern, inrichtingen) => {
+  const { app, db, supplierAuth, managerOnly } = kern;
   const capsVan = req => db.capsVan(req.supplier).filter(c => Object.hasOwn(inrichtingen, c));
   const van = cap => inrichtingen[cap];
 

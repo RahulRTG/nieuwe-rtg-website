@@ -462,6 +462,8 @@ module.exports = [
     reden: 'de leerplanroutes bewaken wie een klas of school mag inzien; leerplan-officieel legt het lesprogramma naast de eisen en schrijft niets' },
   { van: 'domein:school', naar: 'domein:leerstof-officieel', soort: 'DOMEINRELATIE',
     reden: 'een toets legt bij het maken vast tegen welke officiele uitgave hij toetst; welke eis bij welk leerdoel hoort, weet alleen het register' },
+  { van: 'domein:lesmaker-leerlijn', naar: 'domein:schoolbieb', soort: 'DOMEINRELATIE',
+    reden: 'de Lesmaker zoekt een leerdoel dat bij de gekozen groep past; welke doelen bij welke groep horen, staat alleen in de schoolbibliotheek' },
   { van: 'domein:leerplan', naar: 'domein:lesroute', soort: 'DOMEINRELATIE',
     reden: 'lesmateriaal waarvan het gebruiksrecht voorbij is, telt niet als aanbod; of dat zo is, blijft een regel van de lesroute' },
   { van: 'domein:leerplan-officieel', naar: 'domein:leerstof-officieel', soort: 'DOMEINRELATIE',

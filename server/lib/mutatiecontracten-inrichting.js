@@ -8,5 +8,11 @@ const TOEGANG = { klasse: 'OBJECT_SCOPED', objectVeld: 'cap',
 const zet = pad => ['POST /api/supplier/inrichting/' + pad, {
   mutatieId: 'supplier.inrichting.' + pad.replace(/\//g, '.'), herkomst: 'mens', semantiek: { klasse: 'idempotent' }, toegang: TOEGANG,
   stand: 'PROTECTED', bewijs: { gemeten: 'test/inrichting.test.js: dezelfde oproep twee keer laat precies dezelfde stand achter', op: OP }, afgetekend: AF }];
-const CONTRACTEN = Object.fromEntries([zet('basis'), zet('rij'), zet('rij/weg')]);
+const kijk = ['POST /api/supplier/inrichting', {
+  mutatieId: 'supplier.inrichting.beeld', herkomst: 'mens', semantiek: { klasse: 'idempotent' },
+  toegang: Object.assign({}, TOEGANG, { uitleg: 'de zaak komt uit de sessie (supplierAuth); iedereen in die zaak mag kijken' }),
+  stand: 'NOT_APPLICABLE', bewijs: { gemeten: 'test/inrichting.test.js: het beeld lezen laat dezelfde stand achter', op: OP },
+  nagekeken: 'de handler gelezen door Claude: hij leest alleen; een zaak van voor de inrichting wordt hier hooguit een keer van voorbeelden opgeschoond',
+  afgetekend: AF }];
+const CONTRACTEN = Object.fromEntries([kijk, zet('basis'), zet('rij'), zet('rij/weg')]);
 module.exports = { CONTRACTEN };

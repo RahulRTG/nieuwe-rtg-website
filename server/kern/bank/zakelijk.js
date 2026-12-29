@@ -21,9 +21,7 @@ module.exports = (ctx) => {
      salarisrun versturen is dezelfde opdracht, ook als de regels anders
      gesorteerd binnenkomen; een run met een ander totaal is een andere opdracht
      en hoort een 409 te geven in plaats van stilletjes het bewaarde antwoord.
-     De begunstigden zitten er via het totaal en het aantal in, en niet als
-     lijst: vijfduizend IBAN's in een afdruk is een sleutel die niemand meer kan
-     vergelijken. */
+     De begunstigden zitten er via totaal en aantal in, niet als lijst. */
   const batchAfdruk = (vanIban, soort, posten) => {
     let totaal = 0;
     for (const p of posten) { const c = Math.round(Number(p && p.centen)); if (Number.isFinite(c)) totaal += c; }
@@ -113,7 +111,7 @@ module.exports = (ctx) => {
     if (!s) return { status: 404, error: 'Die zaak bestaat niet.' };
     const maand = new Date().toISOString().slice(0, 7);
     const uurloon = (s.settings && Number(s.settings.uurloon)) || (demoAan() ? 16 : null);
-    if (!uurloon) return { status: 409, error: 'Deze zaak heeft nog geen uurloon ingevuld. Zonder uurloon is er geen raming.' };
+    if (!uurloon) return { status: 409, error: 'Deze zaak heeft nog geen uurloon ingevuld; dan is er geen raming.' };
     const L = LANDEN[(s.settings && LANDEN[s.settings.land]) ? s.settings.land : 'NL'];
     // maanduren per medewerker, uit dezelfde klok als het fiscale bord
     const perStaf = {};

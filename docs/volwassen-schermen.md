@@ -3748,3 +3748,43 @@ Beelden: `.review/mediazaal-beelden/`.
 De DS-controle telt **285/332 HTML-schermen**; 47 resteren.
 De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+
+## 29 december 2026 — Aan tafel en Bestellen
+
+Aan tafel en Bestellen gebruiken het centrale designsysteem en één Edge.
+Kaart, rekening, afrekenen, servicevragen, zoekingangen, restaurantdetail,
+mandje en bestelstatus delen drie thema's, dunne lijnen en rustige bediening.
+De oude stijlblokken, legacybladen en dubbele navigatierail zijn verwijderd.
+De eigen tafel-/accountpoort en de bestaande gebaren-owner van Bestellen
+blijven behouden. Het mandje staat boven Edge; modale controles liggen erboven.
+
+Edge opent de relevante tab of richt de invoer op een dieetwens, servicevraag
+of zoekopdracht. Deze voorbereiding verstuurt geen bestelling, vraag, fooi of
+betaling. De bestaande broncontrollers blijven verantwoordelijk voor uitvoeren.
+Onvoorwaardelijke veiligheidsbadges zijn verwijderd; de bestelcontrole legt
+in gewone taal uit wanneer een bestelling bevestigd is. Checkout en
+samenstellen houden toetsenbordfocus binnen hun laag, sluiten met Escape en
+geven focus terug aan de oorspronkelijke bediening.
+
+Validatie: **45 gerichte controles geslaagd, geen skips**. De browserketens
+openen een echte QR, registreren een account, schuiven aan, openen alle
+tafelonderdelen via Edge, zoeken een gerecht en bestellen bij twee loketten.
+De server bevestigt beide delen. Ook de afhaalcheckout en een optiegerecht
+zijn geopend en gesloten zonder zakelijke uitvoering; het optiegerecht is
+via de echte zaakroute in de tijdelijke testdatabase aangemaakt.
+Aanvullende domeinproeven dekken onder meer idempotentie, allergieën, alcohol,
+uitverkocht, rekeningverdeling, serviceverzoeken en toegang.
+
+Vormcontrole: 390/820/1440 px, drie thema's, RTL, één Edge, alleen DS en geen
+horizontale overloop. Mobiele tafelvragen, checkout en samenstellen zijn
+visueel bekeken. Na de laatste verfijning van keuzevelden is de volledige
+bestelbrowserketen opnieuw uitgevoerd. De daadwerkelijke betaaluitvoering
+bij bezorgen/afhalen, de gegevensgesprekpoort en de conciergeketen zijn met
+deze browserronde niet gekwalificeerd.
+
+Bewijs: `.review/eetgast-tests.log`, `.review/eetgast-bestellen-final.log`,
+`.review/eetgast-build.log`, `.review/eetgast-ds-controle.log` en
+`.review/eetgast-check.log`; beelden in `.review/eetgast-beelden/`.
+De DS-controle telt **287/332 HTML-schermen**; 45 resteren.
+De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.

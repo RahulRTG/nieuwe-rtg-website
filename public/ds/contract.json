@@ -231,7 +231,8 @@
     "loonkantoor",
     "genootschap",
     "mediazaal",
-    "mediabescherming"
+    "mediabescherming",
+    "eetgast"
   ],
   "themabaar": [
     "--ds-grond",
@@ -613,6 +614,8 @@
     "public/apps/payroll.html": "test/loon-kring-ds.e2e.js",
     "public/apps/genootschap.html": "test/loon-kring-ds.e2e.js",
     "public/apps/theater.html": "test/mediazaal-ds.e2e.js",
-    "public/apps/podium.html": "test/mediazaal-ds.e2e.js"
+    "public/apps/podium.html": "test/mediazaal-ds.e2e.js",
+    "public/apps/gast.html": "test/eetgast-ds.e2e.js",
+    "public/apps/bestellen.html": "test/eetgast-ds.e2e.js"
   }
 }

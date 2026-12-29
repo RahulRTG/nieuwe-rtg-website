@@ -1,0 +1,120 @@
+/* Aan tafel en bestellen delen hun vormtaal, ieder met zijn eigen toegang en rekening. */
+@layer rtg.component {
+ .ds-eetgast { padding-block-end:calc(16rem + env(safe-area-inset-bottom)); }
+ .ds-eetgast :is(main,section,article,aside,div,header) { min-inline-size:0; overflow-wrap:anywhere; }
+ .ds-eetgast .ds-skip { position:absolute; inset-inline-start:1rem; inset-block-start:0; transform:translateY(-200%); padding:var(--ds-ruimte-3); background:var(--ds-grond); z-index:10001; }
+ .ds-eetgast .ds-skip:focus { transform:none; }
+ .ds-eetgast :is(main,.pagehead) { max-inline-size:78rem; inline-size:100%; margin-inline:auto; padding:var(--ds-goot); }
+ .ds-eetgast .ds-eetgast-kop { max-inline-size:78rem; margin-inline:auto; padding:var(--ds-goot); }
+ .ds-eetgast :is(h1,h2,h3) { font-family:var(--ds-letter-display); font-weight:400; line-height:1.2; margin-block:0 var(--ds-ruimte-4); }
+ .ds-eetgast h1 { font-size:var(--ds-maat-kop); }
+ .ds-eetgast h2 { font-size:1.65rem; }
+ .ds-eetgast h3 { font-size:1.4rem; }
+ .ds-eetgast :is(.sub,.ds,.meta,small,.bron,.veilig,.vertrouwregel,.livehint,.ey,.night-ey,.eta,.sectionkop p,.detail-leeg p,.profielstrook p,.geldschild p,.livestap p) { color:var(--ds-inkt-zacht); line-height:1.65; }
+ .ds-eetgast :is(.ey,.night-ey,.bron,small,.alg,.livehint,.eta,.vertrouwregel) { font-size:var(--ds-maat-klein); }
+ .ds-eetgast :is(.night-brand,.icoon) { font-family:var(--ds-letter-display); font-size:1.7rem; color:var(--ds-inkt); text-decoration:none; }
+ .ds-eetgast .night-table-copy { margin-block:var(--ds-ruimte-8); max-inline-size:40rem; }
+ .ds-eetgast .night-venue :is(b,small) { display:block; }
+ .ds-eetgast :is(.pagehead,.rij,.tabs,.quick,.ontdekgroepen,.conciergerij,.zoekbalk,.menutools,.telrij,.meta,.bezorgmeta,.profielcijfers,.configacties,.liveacties,.ordertags,.betaalopties,.geldcijfers) { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-eetgast :is(.rij,.tabs,.quick,.ontdekgroepen,.meta,.bezorgmeta,.profielcijfers,.liveacties) { margin-block:var(--ds-ruimte-3); }
+ .ds-eetgast :is(main,header,.mand,.checkoutlaag,.configlaag) button { font:inherit; min-block-size:var(--ds-doel); min-inline-size:var(--ds-doel); max-inline-size:100%; padding:var(--ds-ruimte-3) var(--ds-ruimte-4); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); background:transparent; color:var(--ds-inkt); cursor:pointer; }
+ .ds-eetgast :is(main,header,.mand,.checkoutlaag,.configlaag) button:hover { border-color:var(--ds-detail-goud); background:var(--ds-oppervlak-zacht); }
+ .ds-eetgast :is(main,header,.mand,.checkoutlaag,.configlaag) button:is(.prim,.actief,[aria-selected=true],[aria-pressed=true]) { border-block-end-color:var(--ds-detail-rood); }
+ .ds-eetgast :is(main,header,.mand,.checkoutlaag,.configlaag) button:disabled { opacity:.5; cursor:not-allowed; }
+ .ds-eetgast :is(main,header,.mand,.checkoutlaag,.configlaag) :is(input,textarea,select) { font:inherit; inline-size:100%; min-inline-size:0; min-block-size:var(--ds-doel); max-inline-size:100%; padding:var(--ds-ruimte-3); color:var(--ds-inkt); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-inhoud); }
+ .ds-eetgast :is(main,header,.mand,.checkoutlaag,.configlaag) :is(input[type=checkbox],input[type=radio]) { inline-size:1.5rem; block-size:1.5rem; min-block-size:1.5rem; padding:0; flex:none; accent-color:var(--ds-accent); }
+ .ds-eetgast :is(button,input,select,textarea,a):focus-visible { outline:2px solid var(--ds-focus); outline-offset:3px; }
+ .ds-eetgast .lbl { display:block; color:var(--ds-inkt-zacht); margin-block:var(--ds-ruimte-4) var(--ds-ruimte-2); }
+ .ds-eetgast .wr { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); }
+ .ds-eetgast [hidden] { display:none; }
+ .ds-eetgast .rechts { margin-inline-start:auto; }
+ .ds-eetgast :is(.mt3,.mt35,.mt4,.mt5,.mt6,.mt7,.mt8,.mt9,.mt10,.catkop) { margin-block-start:var(--ds-ruimte-4); }
+ .ds-eetgast :is(.kaart,.scherm,.profielstrook,.zijmand,.livekaart,.checkoutdeel,.configbody,.menu-concierge,.service-kompas) { padding-block:var(--ds-ruimte-6); border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-eetgast .hero { padding-block:var(--ds-ruimte-8); max-inline-size:42rem; }
+ .ds-eetgast .hero h2 { font-size:clamp(2rem,4cqi,3.8rem); margin-block:var(--ds-ruimte-4); }
+ .ds-eetgast .hero p { color:var(--ds-inkt-zacht); line-height:1.7; }
+ .ds-eetgast .stappen { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-4); margin-inline:auto; }
+ .ds-eetgast .stap { padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); color:var(--ds-inkt-zacht); }
+ .ds-eetgast .stap.nu { border-color:var(--ds-detail-goud); color:var(--ds-inkt); }
+ .ds-eetgast .stap.klaar { border-color:var(--ds-detail-groen); }
+ .ds-eetgast :is(.splitwerk,.bestel-layout,.checkoutgrid,.checkoutbestemming,.profielstrook,.lopende-grid) { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--ds-ruimte-6); }
+ .ds-eetgast :is(.filters,.ingangen,.checkoutvelden) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-eetgast .ingang { text-align:start; }
+ .ds-eetgast .ingang :is(b,span) { display:block; }
+ .ds-eetgast .ingang span { color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-eetgast .filtercheck { display:flex; align-items:center; gap:var(--ds-ruimte-3); }
+ .ds-eetgast :is(.conciergerij,.zoekbalk,.menutools,.menu-concierge .rij) input { flex:1 1 12rem; }
+ .ds-eetgast .ds-eetgast-voorbereiden { border:0; border-block-end:1px solid var(--ds-lijnkleur); padding-inline:0; }
+ .ds-eetgast main :is(.tabs,.quick,.menucats) button { border-color:transparent; border-block-end-color:var(--ds-lijnkleur); border-radius:0; }
+ .ds-eetgast main :is(.tabs,.quick,.menucats) button:is([aria-selected=true],[aria-pressed=true],.actief) { border-block-end-color:var(--ds-detail-goud); }
+ .ds-eetgast main button.ds-eetgast-voorbereiden { border:0; border-block-end:1px solid var(--ds-lijnkleur); border-radius:0; padding-inline:0; text-align:start; }
+ .ds-eetgast .betaaloptie { display:flex; flex-wrap:wrap; align-items:center; gap:var(--ds-ruimte-3); padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-eetgast .betaaloptie em { font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); font-style:normal; }
+ .ds-eetgast .zoekbalk .ds-eetgast-voorbereiden { flex-basis:100%; text-align:start; }
+ .ds-eetgast .restaurant-grid { display:grid; gap:var(--ds-ruimte-4); }
+ .ds-eetgast .zaakomhulsel { position:relative; }
+ .ds-eetgast .zaakknop { display:grid; grid-template-columns:minmax(0,1fr); inline-size:100%; padding:0; text-align:start; overflow:hidden; }
+ .ds-eetgast .zaakbeeld { position:relative; aspect-ratio:16/7; display:grid; place-items:center; background:var(--ds-oppervlak-zacht); color:var(--ds-inkt-zacht); }
+ .ds-eetgast :is(.zaakbeeld,.gerechtbeeld,.galerij) img { inline-size:100%; block-size:100%; object-fit:cover; }
+ .ds-eetgast .zaakinfo { display:block; padding:var(--ds-ruimte-4); padding-block-end:var(--ds-ruimte-12); }
+ .ds-eetgast :is(.zaakboven,.sectionkop,.lopende-kop,.livekop,.livestap,.kostenrij,.zijregel,.zijtotaal,.betaalstand,.checkoutkop,.configkop) { display:flex; flex-wrap:wrap; align-items:start; justify-content:space-between; gap:var(--ds-ruimte-3); }
+ .ds-eetgast .zaaknaam { font-family:var(--ds-letter-display); font-size:1.5rem; }
+ .ds-eetgast .favorietknop { position:absolute; inset-inline-end:var(--ds-ruimte-3); inset-block-end:var(--ds-ruimte-3); }
+ .ds-eetgast :is(.score,.alg,.ordertags span,.bezorgmeta span) { padding:var(--ds-ruimte-2); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-eetgast :is(.detail-leeg,.zijmand-leeg) { padding-block:var(--ds-ruimte-8); }
+ .ds-eetgast .detail-hero { position:relative; min-block-size:12rem; background:var(--ds-oppervlak-zacht); overflow:hidden; }
+ .ds-eetgast .detail-hero>img { position:absolute; inset:0; inline-size:100%; block-size:100%; object-fit:cover; }
+ .ds-eetgast .detail-hero-tekst { position:relative; padding:var(--ds-ruimte-6); }
+ .ds-eetgast .detail-hero:has(>img) .detail-hero-tekst { color:var(--ds-cover-inkt); background:color-mix(in srgb,var(--ds-cover-grond) 72%,transparent); }
+ .ds-eetgast .galerij { display:flex; gap:var(--ds-ruimte-3); overflow:auto; margin-block:var(--ds-ruimte-3); }
+ .ds-eetgast .galerij button { flex:0 0 5rem; block-size:4rem; padding:0; }
+ .ds-eetgast :is(.item,.dnarij,.pl,.deel,.tijdlijn,.optiegroep) { padding-block:var(--ds-ruimte-4); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-eetgast .item { display:flex; flex-wrap:wrap; align-items:start; gap:var(--ds-ruimte-3); }
+ .ds-eetgast .item .nm { font-weight:600; }
+ .ds-eetgast .item .pr { margin-inline-start:auto; text-align:end; font-variant-numeric:tabular-nums; }
+ .ds-eetgast .gerechtbody { flex:1 1 11rem; }
+ .ds-eetgast .gerechtbeeld { inline-size:5rem; block-size:5rem; overflow:hidden; }
+ .ds-eetgast :is(.gerechtbeeld:empty,.zaakbeeld:empty) { display:none; }
+ .ds-eetgast .telrij { justify-content:flex-end; }
+ .ds-eetgast .telnr { min-inline-size:1.5rem; text-align:center; }
+ .ds-eetgast .item.uit { opacity:.6; }
+ .ds-eetgast :is(.waarschuw,.checkoutfout,.betaalstand.nog,.druk) { padding-inline-start:var(--ds-ruimte-3); border-inline-start:1px solid var(--ds-status-fout); color:var(--ds-inkt); }
+ .ds-eetgast :is(.goed,.betaalstand.klaar) { border-inline-start:1px solid var(--ds-detail-groen); padding-inline-start:var(--ds-ruimte-3); }
+ .ds-eetgast .mand { position:fixed; inset-inline:var(--ds-ruimte-4); inset-block-end:calc(6rem + env(safe-area-inset-bottom)); z-index:8000; max-inline-size:48rem; margin-inline:auto; padding:var(--ds-ruimte-4); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); }
+ .ds-eetgast .mand[hidden] { display:none; }
+ .ds-eetgast .bedrag { font-weight:600; font-variant-numeric:tabular-nums; }
+ .ds-eetgast .melding { padding:var(--ds-ruimte-4); margin-block:var(--ds-ruimte-4); border-inline-start:1px solid var(--ds-status-fout); background:var(--ds-oppervlak-zacht); }
+ .ds-eetgast .melding:is(.goed,.ok) { border-color:var(--ds-detail-groen); }
+ .ds-eetgast .tl { list-style:none; padding:0; }
+ .ds-eetgast .tl li { display:flex; gap:var(--ds-ruimte-4); padding-block:var(--ds-ruimte-3); }
+ .ds-eetgast .tl .om { font-variant-numeric:tabular-nums; min-inline-size:3.5rem; }
+ .ds-eetgast .deel { display:flex; justify-content:space-between; gap:var(--ds-ruimte-3); }
+ .ds-eetgast .pl .bron { display:block; }
+ .ds-eetgast .service-kompas>div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--ds-ruimte-3); }
+ .ds-eetgast .service-kompas>i { display:block; block-size:2px; margin-block:var(--ds-ruimte-3); background:var(--ds-lijnkleur); overflow:hidden; }
+ .ds-eetgast .service-kompas>i>u { display:block; block-size:100%; background:var(--ds-detail-goud); }
+ .ds-eetgast :is(.checkoutlaag,.configlaag) { position:fixed; inset:0; z-index:10000; display:grid; place-items:center; padding:var(--ds-ruimte-4); background:var(--ds-glas); }
+ .ds-eetgast :is(.checkoutlaag,.configlaag)[hidden] { display:none; }
+ .ds-eetgast :is(.checkoutkaart,.configkaart) { inline-size:100%; max-inline-size:60rem; max-block-size:calc(100dvh - 2rem); overflow:auto; padding:var(--ds-goot); background:var(--ds-grond); border:1px solid var(--ds-lijnkleur); border-radius:var(--ds-radius-systeem); overscroll-behavior:contain; }
+ .ds-eetgast .configkaart { max-inline-size:36rem; }
+ .ds-eetgast :is(.checkoutkop,.configkop) { padding-block-end:var(--ds-ruimte-4); }
+ .ds-eetgast .checkoutvelden .vol { grid-column:1/-1; }
+ .ds-eetgast :is(.checkoutinfo,.betaalbewijs,.geldschild,.betaalkeuze) { display:grid; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-4); }
+ .ds-eetgast .checkoutactie { inline-size:100%; margin-block:var(--ds-ruimte-4); }
+ .ds-eetgast .optiegroep { border:1px solid var(--ds-lijnkleur); margin-inline:0; padding:var(--ds-ruimte-4); }
+ .ds-eetgast .optiekeuze { min-block-size:var(--ds-doel); display:flex; align-items:center; gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-eetgast .optiekeuze em { margin-inline-start:auto; font-style:normal; }
+ .ds-eetgast :is(.kostenrij,.zijregel,.zijtotaal,.betaalstand) { padding-block:var(--ds-ruimte-3); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-eetgast .voortgang { inline-size:100%; block-size:.35rem; appearance:none; border:0; background:var(--ds-lijnkleur); accent-color:var(--ds-detail-groen); margin-block:var(--ds-ruimte-4); }
+ .ds-eetgast .voortgang::-webkit-progress-bar { background:var(--ds-lijnkleur); }
+ .ds-eetgast .voortgang::-webkit-progress-value { background:var(--ds-detail-groen); }
+ .ds-eetgast .voortgang::-moz-progress-bar { background:var(--ds-detail-groen); }
+ .ds-eetgast .staplabels { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-3); font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+ .ds-eetgast .tijdlijnrij { display:grid; grid-template-columns:3rem .5rem minmax(0,1fr); gap:var(--ds-ruimte-3); margin-block:var(--ds-ruimte-3); }
+ .ds-eetgast .code { font-size:1.4rem; font-variant-numeric:tabular-nums; }
+ .ds-eetgast .skelet { min-block-size:6rem; background:var(--ds-oppervlak-zacht); }
+ @container ds (min-width:65rem) {
+  .ds-eetgast .splitwerk { grid-template-columns:minmax(0,2fr) minmax(0,3fr); }
+  .ds-eetgast .checkoutgrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ }
+}

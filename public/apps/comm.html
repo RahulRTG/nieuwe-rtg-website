@@ -325,6 +325,11 @@
           if (!r.ok || d.error || d.ok === false) throw new Error(d.error || 'Er ging iets mis.');
           if (pad === '/api/comm/stuur' && (d.ok !== true || !d.gesprek || d.gesprek.id !== body.id))
             throw new Error('Geen bevestiging ontvangen. Controleer het gesprek voordat u opnieuw verstuurt.');
+          // Alleen bevestigde bronhandelingen maken de projectie ongeldig.
+          // Concepten, typen en AI-opstellen veranderen geen widgetuitkomst.
+          if (d.ok === true && ['/api/comm/begin', '/api/comm/stuur', '/api/comm/wijzig',
+              '/api/comm/wis', '/api/comm/reactie', '/api/comm/lees', '/api/comm/vlag'].indexOf(pad) !== -1)
+            document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'comm' } }));
           return d;
         }); });
   }

@@ -34,7 +34,12 @@ test('twee gesprekswidgets behouden hun eigen invoer, bronverwijzing en verzendi
    await page.route('**/api/comm/stuur',wrongAck);const alert=page.waitForEvent('dialog'),click=one.locator('#stuur').click();const dialog=await alert;assert.match(dialog.message(),/Geen bevestiging|onvolledig/);await dialog.dismiss();await click;
    assert.equal(await one.locator('#veld').inputValue(),'Mijn vervolg voor de eerste reis');await page.unroute('**/api/comm/stuur',wrongAck);
   }
+  await page.evaluate(()=>{window.commSignals=[];document.addEventListener('rtg-widget-changed',e=>{if(e.detail?.id==='comm')window.commSignals.push(e.detail);});});
   await one.locator('#stuur').click();await one.locator('#bubbels').getByText('Mijn vervolg voor de eerste reis').waitFor();
+  await page.waitForFunction(()=>document.querySelector('.wd-people')?.textContent.includes('Mijn vervolg voor de eerste reis'),null,{timeout:5000});
+  await page.waitForFunction(()=>document.querySelector('.wd-favorites [data-widget="comm"]')?.textContent.includes('Mijn vervolg voor de eerste reis'),null,{timeout:5000});
+  const signals=await page.evaluate(()=>window.commSignals);assert.ok(signals.length);for(const detail of signals)assert.deepEqual(detail,{id:'comm'});
+
   const savedA=(await api('comm/gesprek',{id:first.id},b.token)).gesprek,savedB=(await api('comm/gesprek',{id:second.id},c.token)).gesprek;
   assert.equal(savedA.berichten.filter(x=>x.tekst==='Mijn vervolg voor de eerste reis').length,1);assert.equal(savedB.berichten.some(x=>x.tekst.includes('Mijn vervolg')),false);
   await page.locator('nav[data-widget-instances] [data-widget-instance="widget-2"]').click();assert.equal(await two.locator('#veld').inputValue(),'Mijn vervolg voor de tweede reis');

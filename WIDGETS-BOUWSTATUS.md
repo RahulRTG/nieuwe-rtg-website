@@ -497,3 +497,15 @@ CURE: schuldreductie vervangt opnieuw zoeken in de inbox en sluit de ontbrekende
 Gezamenlijke eindcontrole van rondes 24–26: **55 gerichte toetsen geslaagd, 0 mislukt en 0 overgeslagen**, inclusief de tegenproeven voor ontbrekende en verkeerd gerichte bevestigingen. **27 taalbewijstoetsen** slagen. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. Deze controles kwalificeren hun genoemde bereik; volledige app-, apparaat- en releasekwalificatie blijft open.
 
 De Experience-bronhash is opnieuw vastgelegd voor deze productcode. **17 Experience-registertoetsen** slagen; de registerupdate wijzigt uitsluitend de bronhash en kent geen nieuwe appkwalificatie toe.
+
+## Zevenentwintigste bouwronde: het gesprek en de overzichten blijven gelijklopen
+
+Basis `aaa15d691eb077cd0cd102fcb2640f5d96f96b22`. Bevestigde communicatiehandelingen (beginnen, verzenden, wijzigen, intrekken, reageren, lezen en vlaggen) maken nu de bestaande communicatieprojectie ongeldig via de widgetbrug. De bronapp blijft eigenaar; het signaal bevat uitsluitend `comm`, geen gesprekstekst, deelnemers of concept. Lezingen, typen, conceptbewaring, een por en AI-opstellen maken geen bevestigde widgetuitkomst. HTTP-fouten, ontbrekende bevestiging en actorwisseling geven geen wijzigingssignaal.
+
+De bestaande personen-/gesprekskolom gooit signalen tijdens een lopende inboxlezing niet meer weg. Meerdere signalen worden samengevoegd tot één vervolglezing; de achterhaalde uitkomst wordt niet getoond. Sluiten beëindigt vervolgwerk. De ledenprojectie controleert haar oorspronkelijke sessie vóór aanvragen en vóór het publiceren van een antwoord. Een ongeldige inbox wordt niet als leeg voorgesteld. Foundation houdt zijn eigen profielbron en volgt geen ledengespreksignalen.
+
+De negatieve proeven faalden vóór de wijziging op het ontbrekende signaal, verloren invalidatie en late publicatie na actorwisseling. De browserketen controleert dat een werkelijk verzonden bericht binnen vijf seconden in zowel de compacte widget als de gesprekskolom terugkomt, terwijl het tweede gesprek zijn eigen invoer houdt. Geen nieuwe opslag, transportlaag of verzendrechten; dit is geen externe realtimeverbinding of garantie van crashbestendige opslag.
+
+CURE: schuldreductie sluit verouderde overzichten na bevestigde handelingen en verloren invalidaties; consolidatie hergebruikt de bestaande bronroutes, widgetbrug en projecties. Retirement vervangt de weggooiguard door een samengevoegde vervolglezing. De architectuurpreflight houdt contextonbekenden. Het volledige plan en de overige appfamilies blijven open.
+
+Eindcontrole op de herbouwde bron: **28 gerichte toetsen geslaagd, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst is vernieuwd en het gebruikersbeeld is visueel gecontroleerd. De browserproef bewaakt de vijfsecondenverversing van beide overzichten; geen algemene prestatie- of releasekwalificatie.

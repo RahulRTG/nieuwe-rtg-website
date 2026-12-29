@@ -33,8 +33,11 @@ tegen. Consolidatie: dezelfde actuele padenfunctie voor kaart, plan en doe;
 beleidsniveaus blijven bij de bestaande owner. Retirement: geen module verwijderd;
 de onbegrensde runtime-aanroep naar de compiler vervangen. Geen nieuwe registers,
 rechten of uitvoeringsmotor. Planning is nog steeds geen toestemming; de controle
-vóór iedere daadwerkelijke uitvoering blijft bestaan. Bronmutatie, normcontrole,
-volledige voorbereiding en remote CI zijn op deze broncommit nog open.
+vóór iedere daadwerkelijke uitvoering blijft bestaan. Gerichte bronmutatie op
+`0e270f984` gevangen: overslaan van de werkveldcontrole laat de regressies falen.
+Baseline en herstelrun groen, nul skips; bronbinding via MUTATIES.json en
+`../rahul-mutation-evidence-planwerkveld`. Normcontrole, volledige voorbereiding
+en remote CI blijven open.
 
 ### Planstappen en aanroepen eerlijk onderscheiden — vervolg op d4ae09976
 

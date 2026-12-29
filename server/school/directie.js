@@ -46,6 +46,7 @@ module.exports = (sctx) => {
         actief: personeel.filter(p => p.status === 'actief').length,
         wacht: personeel.filter(p => p.status === 'wacht').length },
       klassen, signalen: signalen(sch, klassen),
+      meelezenVerplicht: !!sch.meelezenVerplicht,
       bijlagen: { dagen: termijnVan(sch), standaard: TERMIJN.naOordeel, nietIngeleverd: TERMIJN.nietIngeleverd,
         keuzes: KEUZES.map(d => ({ dagen: d, naam: inWoorden(d) })) },
       // de laatste schoolbrede mededelingen (alleen die van de directie zelf)

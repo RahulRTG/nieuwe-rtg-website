@@ -9,6 +9,7 @@
 const { DOELEN } = require('./leerstof-bibliotheek');
 const { jaarlijst, activiteiten } = require('./leerplan');
 const { oefenbaar } = require('./leerstof-fabric');
+const { overstapNaar } = require('./leerplan-overstap');
 const { KOPPELING, juridischVan, uitgavenVoor, rtgDoelen, voorSchool, verschil } = require('./leerstof-officieel');
 
 /* Wat alleen een mens kan vaststellen. Het staat in elk antwoord, zodat een
@@ -57,11 +58,14 @@ function officieel(klassen, dag, uitgave, keuze, nakijkStand = OPEN) {
       : mist('opdracht') ? 'opdracht-ontbreekt' : mist('oefening') ? 'oefening-ontbreekt' : 'aangeboden';
     return { id: e.id, code: e.code, kort: e.kort, tekst: e.tekst, gaatOm: e.gaatOm || [], domein: e.domein, stand, nagekeken, doelen };
   });
+  // kijkt u naar de oude reeks, dan staat erbij wat overgaan naar de nieuwste vraagt
+  const nieuwste = reeks.at(-1), overstap = uitgave || u === nieuwste ? null
+    : overstapNaar(klassen, dag, u, nieuwste, officieel(klassen, dag, nieuwste, wil, nakijkStand));
   const telling = {}, akkoord = eisen.filter(e => e.nagekeken.stand === 'akkoord').length, alles = akkoord === eisen.length;
   for (const e of eisen) telling[e.stand] = (telling[e.stand] || 0) + 1;
   return { vak: u.vak, vakken: VAKKEN, uitgaven: reeks.map(x => ({ id: x.id, jaar: String(juridischVan(x).sinds || '').slice(0, 4) })), uitgave: { id: u.id, naam: u.naam, uitgever: u.uitgever, bron: u.bron, vastlegging: u.vastlegging, gepubliceerd: u.gepubliceerd },
     juridisch: juridischVan(u), koppeling: { stand: alles ? 'nagekeken' : KOPPELING.stand, door: alles ? 'vakspecialisten' : KOPPELING.door, op: KOPPELING.op, akkoord, van: eisen.length },
-    telling, eisen, vervallen, nietVastgesteld: (alles ? [] : [NIET_BEKEKEN]).concat(NIET_VASTGESTELD) };
+    telling, eisen, vervallen, overstap, nietVastgesteld: (alles ? [] : [NIET_BEKEKEN]).concat(NIET_VASTGESTELD) };
 }
 
 /* Een nieuwe uitgave: welke activiteiten moet een mens nakijken? Een nieuwe eis

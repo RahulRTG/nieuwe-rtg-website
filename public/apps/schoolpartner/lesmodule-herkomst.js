@@ -10,7 +10,28 @@ window.SPart.herkomst = (function () {
   var GROND = { 'open-licentie': 'Open licentie', licentie: 'Licentie van de school', 'eigen-werk': 'Eigen werk' };
   function esc(t) { return window.SPart.esc(t); }
 
-  function velden(soort) {
+  // waaruit de docent kiest; een mondelinge toets kan niet in een les
+  var LIJST = { opdracht: ['/school/opdracht/lijst', 'opdrachten'], toets: ['/school/toets/lijst', 'toetsen'], tekst: ['/school/tekst/lijst', 'teksten'] };
+  function keuzes(s) {
+    return window.SPart.kl(LIJST[s][0]).then(function (r) { return (r.body[LIJST[s][1]] || []).filter(function (t) { return t.soort !== 'mo'; }); });
+  }
+
+  // een tekst uit LibraryOS: de maker biedt hem aan, de docent leest hem eerst
+  function lezen(s) {
+    if (s.soort !== 'tekst') return '';
+    if (s.dicht) return '<p class="stil">' + esc(s.dicht) + ' De klas ziet deze tekst niet.</p>';
+    if (!s.delen) return '<p class="stil">Bewaar de module als concept om de tekst hier te lezen voordat de klas hem ziet.</p>';
+    return '<details class="h-my40"><summary>Lees de tekst</summary>' + s.delen.map(function (d) {
+      return '<b>' + esc(d.titel) + '</b><div class="ds-schooltekst">' + esc(d.tekst) + '</div>';
+    }).join('') + '<p class="stil">Bron: ' + esc(s.bron) + '</p></details>';
+  }
+
+  // de tekst zelf blijft bij LibraryOS en gaat dus niet mee terug
+  function kaal(s) { return s.soort === 'tekst' ? { id: s.id, soort: s.soort, titel: s.titel, ref: s.ref } : s; }
+
+  function velden(soort, teksten) {
+    if (soort === 'tekst') return '<p class="stil">' + (teksten.length ? teksten.map(function (t) { return esc(t.titel) + ' van ' + esc(t.van); }).join('; ') + '. RTG heeft deze teksten niet nagekeken.'
+      : 'Er is nog geen tekst vrijgegeven voor uw school. Een maker doet dat in LibraryOS met uw schoolcode.') + '</p>';
     if (soort !== 'uitleg' && soort !== 'link') return '';
     return '<input class="veld h-mt50" id="stDoel" maxlength="80" placeholder="Leerdoel (mag leeg)" aria-label="Leerdoel van dit stuk">' +
       (soort === 'link' ? '<div class="rij h-mt50"><select class="veld" id="stGrond" aria-label="Op welke grond gebruikt u dit"><option value="">Gebruiksrecht nog niet vastgelegd</option>' +
@@ -42,5 +63,5 @@ window.SPart.herkomst = (function () {
       });
     });
   }
-  return { velden: velden, lees: lees, regel: regel, knop: knop, bind: bind };
+  return { velden: velden, lezen: lezen, keuzes: keuzes, kaal: kaal, lees: lees, regel: regel, knop: knop, bind: bind };
 })();

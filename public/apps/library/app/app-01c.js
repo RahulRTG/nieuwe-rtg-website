@@ -1,0 +1,18 @@
+/* LibraryOS: een editie vrijgeven om te lezen in de lessen van een school. Elke
+   rechthebbende geeft zelf toestemming; de uitgever geeft daarna vrij. */
+function schoolForm(e){var w=state.work,mijn=w.publisher===state.actor,vrij=(w.schoolReleases||[]).filter(function(r){return r.editionId===e.id});
+return'<details><summary>Lezen in de klas</summary><p class="muted ds-library-meta">Leerlingen van deze school mogen de tekst dan lezen, met uw naam erbij. Zij kunnen hem niet bewerken. LibraryOS krijgt niet te zien wie leest. U kunt dit altijd terugtrekken.</p>'+
+vrij.map(function(r){return'<p class="muted ds-library-meta">School '+safe(r.schoolCode)+' · '+(r.active?'vrijgegeven':'teruggetrokken')+'</p>'+(r.active&&mijn?'<button type="button" class="btn small ds-knop ds-library-knop ds-knop--klein" data-schoolweg="'+safe(r.id)+'">Trek terug voor '+safe(r.schoolCode)+'</button>':'')}).join('')+
+'<label class="label ds-library-label">Schoolcode<input class="field ds-invoer ds-library-invoer" maxlength="20" data-schoolcode="'+safe(e.id)+'" autocomplete="off"></label>'+
+(mijn?'<label class="label ds-library-label">Naam bij de tekst<input class="field ds-invoer ds-library-invoer" maxlength="200" data-schoolnaam="'+safe(e.id)+'"></label>':'')+
+'<label class="check ds-library-akkoord"><input type="checkbox" data-schoolrecht="'+safe(e.id)+'"> Ik verklaar bevoegd te zijn om dit onderwijsrecht te geven.</label>'+
+'<button type="button" class="btn small ds-knop ds-library-knop ds-knop--klein" data-schoolvrij="'+safe(e.id)+'">'+(mijn?'Geef vrij voor deze school':'Geef mijn toestemming')+'</button></details>'}
+function bindSchool(){var pak=function(naam,id){return document.querySelector('[data-'+naam+'="'+id+'"]')};
+document.querySelectorAll('[data-schoolvrij]').forEach(function(b){b.onclick=function(){var id=b.dataset.schoolvrij,w=state.work,mijn=w.publisher===state.actor,code=pak('schoolcode',id).value.trim().toUpperCase(),naam=mijn?pak('schoolnaam',id).value.trim():'';
+if(!code)return status('Vul de schoolcode in. Die krijgt u van de school.',true);if(mijn&&!naam)return status('Vul de naam in die bij de tekst moet staan.',true);if(!pak('schoolrecht',id).checked)return status('Bevestig eerst dat u dit recht mag geven.',true);
+b.disabled=true;var editie=w.editions.find(function(e){return e.id===id});
+A.call('/api/library/reader/open',{workId:w.id,editionId:id}).then(function(r){var nodes=r.edition.nodes.map(function(n){return n.nodeId});
+return cmd('/api/library/rights/grant',{grantor:state.actor,grantee:w.publisher,authorityBasis:{kind:'rights-holder-declaration',statement:'Ik verklaar bevoegd te zijn om deze editie te laten lezen in de lessen van school '+code+'.'},scope:{type:'edition-nodes',id:id,nodeIds:nodes},actions:['education'],purpose:'education.school:'+code,languages:[editie.language],territories:['WORLD'],startsAt:new Date().toISOString(),endsAt:null,conditions:{attributionRequired:true}}).then(function(){
+if(!mijn)return status('Uw toestemming is vastgelegd. De uitgever van dit werk kan nu vrijgeven.');
+return cmd('/api/library/education/release-school',{editionId:id,nodeIds:nodes,schoolCode:code,attribution:naam,citation:w.title+', '+editie.changeSummary}).then(function(){status('Vrijgegeven voor school '+code+'. Klopt de code niet, trek de vrijgave dan terug.')})})}).catch(function(x){b.disabled=false;fail(x)})}});
+document.querySelectorAll('[data-schoolweg]').forEach(function(b){b.onclick=function(){b.disabled=true;cmd('/api/library/education/withdraw',{releaseId:b.dataset.schoolweg,reason:'Teruggetrokken door de uitgever.'}).then(function(){status('De tekst is dicht voor deze school.')}).catch(function(x){b.disabled=false;fail(x)})}})}

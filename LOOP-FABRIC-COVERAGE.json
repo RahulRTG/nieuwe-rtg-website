@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5795,
-    "mutationContracts": 5666,
+    "routes": 5823,
+    "mutationContracts": 5694,
     "screens": 330
   },
   "classifications": [
@@ -4412,6 +4412,7 @@
       "server/kern/samenwerking-oplevering.js",
       "server/kern/samenwerking-uitvoering.js",
       "server/kern/schooladvies.js",
+      "server/kern/schoolbieb.js",
       "server/kern/service/gesprek-lijn.js",
       "server/kern/service/gesprek.js",
       "server/kern/service/loop-source-model.js",
@@ -7530,7 +7531,6 @@
       "server/kern/samen-toegang.js",
       "server/kern/samen.js",
       "server/kern/samenrtf.js",
-      "server/kern/schoolbieb.js",
       "server/kern/service/bevestiging.js",
       "server/kern/service/foutsignaal.js",
       "server/kern/service/kwaliteit.js",
@@ -10558,9 +10558,9 @@
         "/api/rtf"
       ],
       "behaviourEvidence": {
-        "routeCount": 270,
-        "mutationRoutes": 269,
-        "declaredMutationSemantics": 115,
+        "routeCount": 272,
+        "mutationRoutes": 271,
+        "declaredMutationSemantics": 117,
         "sourceFileCount": 26,
         "kernelDependencyCount": 99,
         "screenCount": 29,
@@ -18048,10 +18048,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 402,
-        "mutationRoutes": 374,
-        "declaredMutationSemantics": 175,
-        "sourceFileCount": 95,
+        "routeCount": 425,
+        "mutationRoutes": 397,
+        "declaredMutationSemantics": 198,
+        "sourceFileCount": 104,
         "kernelDependencyCount": 121,
         "screenCount": 26,
         "sourceFiles": [
@@ -18072,7 +18072,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 79,
+        "sourceFilesOmitted": 88,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18194,15 +18194,16 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 249,
-        "mutationRoutes": 248,
-        "declaredMutationSemantics": 124,
-        "sourceFileCount": 68,
+        "routeCount": 272,
+        "mutationRoutes": 271,
+        "declaredMutationSemantics": 147,
+        "sourceFileCount": 77,
         "kernelDependencyCount": 103,
         "screenCount": 0,
         "sourceFiles": [
           "server/school/aandacht.js",
           "server/school/aanwezigheid.js",
+          "server/school/ai-concept.js",
           "server/school/analyse-signalen.js",
           "server/school/analyse.js",
           "server/school/beheer.js",
@@ -18215,10 +18216,9 @@
           "server/school/dag.js",
           "server/school/denkfout.js",
           "server/school/directie.js",
-          "server/school/dossier.js",
-          "server/school/excursie.js"
+          "server/school/dossier.js"
         ],
-        "sourceFilesOmitted": 52,
+        "sourceFilesOmitted": 61,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/bearercode-keten.js",
@@ -21711,9 +21711,9 @@
         "/api/library"
       ],
       "behaviourEvidence": {
-        "routeCount": 42,
-        "mutationRoutes": 42,
-        "declaredMutationSemantics": 42,
+        "routeCount": 43,
+        "mutationRoutes": 43,
+        "declaredMutationSemantics": 43,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
         "screenCount": 1,
@@ -24040,9 +24040,9 @@
         "/api/leerstof"
       ],
       "behaviourEvidence": {
-        "routeCount": 13,
-        "mutationRoutes": 13,
-        "declaredMutationSemantics": 5,
+        "routeCount": 15,
+        "mutationRoutes": 15,
+        "declaredMutationSemantics": 7,
         "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 2,
@@ -32713,9 +32713,9 @@
         "/api/rtf/leerling"
       ],
       "behaviourEvidence": {
-        "routeCount": 18,
-        "mutationRoutes": 18,
-        "declaredMutationSemantics": 0,
+        "routeCount": 20,
+        "mutationRoutes": 20,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 46,
         "screenCount": 3,

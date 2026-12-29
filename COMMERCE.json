@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3758,
-    "domeinenTotaal": 896,
+    "bestanden": 3790,
+    "domeinenTotaal": 901,
     "koopbareVormen": 693,
-    "koopbareDomeinen": 143,
+    "koopbareDomeinen": 142,
     "envelopDrempel": 9,
-    "envelop": 43,
+    "envelop": 42,
     "veldenDomeineigen": 858,
-    "veldenNietEnvelop": 1163,
+    "veldenNietEnvelop": 1165,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
@@ -39,7 +39,6 @@
     "economischeSleutel",
     "id",
     "idem",
-    "items",
     "kosten",
     "label",
     "naam",
@@ -70,10 +69,10 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 102,
+    "toon": 101,
     "prijs": 49,
     "beschikbaarheid": 61,
-    "reserveer": 40,
+    "reserveer": 41,
     "bevestig": 69,
     "lever": 28,
     "annuleer": 41,
@@ -601,6 +600,28 @@
       "telt": 6
     },
     {
+      "domein": "school",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "beschikbaarheid": "knopen",
+        "reserveer": "inhoud",
+        "bevestig": "akkoord",
+        "lever": "bezorg",
+        "annuleer": "vervalt"
+      },
+      "telt": 6
+    },
+    {
       "domein": "kern/bureau",
       "heeft": {
         "toon": true,
@@ -849,27 +870,6 @@
         "reserveer": "inhoudVan",
         "bevestig": "stuurBevestig",
         "annuleer": "intrek"
-      },
-      "telt": 5
-    },
-    {
-      "domein": "school",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": false,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "knopen",
-        "bevestig": "plaats",
-        "lever": "bezorg",
-        "annuleer": "vervalt"
       },
       "telt": 5
     },
@@ -2281,23 +2281,6 @@
       },
       "bewijs": {
         "lever": "laatsteOplevering"
-      },
-      "telt": 1
-    },
-    {
-      "domein": "kern/schoolbieb",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "overzicht"
       },
       "telt": 1
     },

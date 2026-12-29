@@ -1,25 +1,35 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T21:21:08.303Z",
-    "commit": "f05ac0eca1769b460f0c37709ec765e9b8f2661b",
+    "op": "2026-12-29T06:47:54.811Z",
+    "commit": "5afbb190394b2b12c8186520cb53173ca5f5d374",
     "broncommit": null,
-    "routesToen": 5799
+    "routesToen": 5827
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 2,
+    "aantalBestanden": 4,
     "bestanden": [
       {
-        "pad": "dekking-813.lijst",
-        "bytes": 186368,
-        "sha256": "38329711976d16aa121ba9bc2532676667a4acc806a21425acd1e0520d3ab369"
+        "pad": "unie5.log",
+        "bytes": 188336,
+        "sha256": "50a5b092b5d45efc05db144fd84816e8f26a3404dbb90d79d24fafad2b3df49a"
       },
       {
-        "pad": "dekking-826.lijst",
-        "bytes": 185974,
-        "sha256": "608728c943f2a1fe0ffb1c6cd6564e600855bb4bd6de1599adca3cdb468da17e"
+        "pad": "j5.log",
+        "bytes": 6961,
+        "sha256": "9510e7c1185378edcf57432b0ea8e31b43adb9b3079dff2bf6d18e279b43bf30"
+      },
+      {
+        "pad": "k1.log",
+        "bytes": 11464,
+        "sha256": "505ebd648bf4b576bc0e3dbc98c1d0cdb291996c66986c54116e9de9457a1365"
+      },
+      {
+        "pad": "k2.log",
+        "bytes": 16147,
+        "sha256": "c48309980afb2d0cdf97c5d6d8aabb3d224517ef5d5c4531899c764e0cb17e15"
       }
     ],
     "suiteStatus": null
@@ -1040,6 +1050,7 @@
     "POST /api/foundation/school/absentie/meld",
     "POST /api/foundation/school/afspraak/boek",
     "POST /api/foundation/school/afspraak/momenten",
+    "POST /api/foundation/school/ai-concept",
     "POST /api/foundation/school/bel",
     "POST /api/foundation/school/belasting/klas",
     "POST /api/foundation/school/belasting/mij",
@@ -1072,6 +1083,7 @@
     "POST /api/foundation/school/directie/bijlagetermijn",
     "POST /api/foundation/school/directie/cockpit",
     "POST /api/foundation/school/directie/mededeling",
+    "POST /api/foundation/school/directie/meelezen",
     "POST /api/foundation/school/document/voeg",
     "POST /api/foundation/school/dossier",
     "POST /api/foundation/school/dossier/contact",
@@ -1131,6 +1143,13 @@
     "POST /api/foundation/school/koppel",
     "POST /api/foundation/school/koppeling/zet",
     "POST /api/foundation/school/koppelingen",
+    "POST /api/foundation/school/leerlijn/klas",
+    "POST /api/foundation/school/leerlijn/les",
+    "POST /api/foundation/school/leerlijn/lijst",
+    "POST /api/foundation/school/leerlijn/open",
+    "POST /api/foundation/school/leerlijn/stand",
+    "POST /api/foundation/school/leerlijn/start",
+    "POST /api/foundation/school/leerlijn/zet",
     "POST /api/foundation/school/leerling/aanmeld",
     "POST /api/foundation/school/leerling/besluit",
     "POST /api/foundation/school/leerling/lijst",
@@ -1158,6 +1177,9 @@
     "POST /api/foundation/school/module/kopieer",
     "POST /api/foundation/school/module/lijst",
     "POST /api/foundation/school/module/maak",
+    "POST /api/foundation/school/module/meelees-lijst",
+    "POST /api/foundation/school/module/meelees-oordeel",
+    "POST /api/foundation/school/module/meelees-vraag",
     "POST /api/foundation/school/module/mijn",
     "POST /api/foundation/school/module/stuk-af",
     "POST /api/foundation/school/module/weg",
@@ -1179,6 +1201,11 @@
     "POST /api/foundation/school/opdracht/peer-geef",
     "POST /api/foundation/school/opdracht/peer-verdeel",
     "POST /api/foundation/school/opdracht/peer-vrijgeven",
+    "POST /api/foundation/school/opdracht/reactie",
+    "POST /api/foundation/school/opdracht/reactie-besluit",
+    "POST /api/foundation/school/opdracht/reactie-terug",
+    "POST /api/foundation/school/opdracht/reacties",
+    "POST /api/foundation/school/opdracht/reacties-zet",
     "POST /api/foundation/school/opdracht/rubric-concept",
     "POST /api/foundation/school/opdracht/sluit",
     "POST /api/foundation/school/opdracht/uitstel",
@@ -1241,6 +1268,7 @@
     "POST /api/foundation/school/taalbeleid/zet",
     "POST /api/foundation/school/taalcheck/antwoord",
     "POST /api/foundation/school/taalcheck/start",
+    "POST /api/foundation/school/tekst/lijst",
     "POST /api/foundation/school/telefoonboom",
     "POST /api/foundation/school/telefoonboom/doorgegeven",
     "POST /api/foundation/school/telefoonboom/maak",
@@ -1272,6 +1300,11 @@
     "POST /api/foundation/school/vervanging/briefing",
     "POST /api/foundation/school/vestiging/zet",
     "POST /api/foundation/school/voortgang",
+    "POST /api/foundation/school/vraag/bewaar",
+    "POST /api/foundation/school/vraag/deel",
+    "POST /api/foundation/school/vraag/lees",
+    "POST /api/foundation/school/vraag/lijst",
+    "POST /api/foundation/school/vraag/weg",
     "POST /api/foundation/school/webhook/lijst",
     "POST /api/foundation/school/webhook/proef",
     "POST /api/foundation/school/webhook/weg",
@@ -1650,6 +1683,8 @@
     "POST /api/leerstof/nakijken/stuk",
     "POST /api/leerstof/oefen",
     "POST /api/leerstof/pad",
+    "POST /api/leerstof/peiling",
+    "POST /api/leerstof/peiling-antwoord",
     "POST /api/leerstof/vakken",
     "POST /api/les/antwoord",
     "POST /api/les/apps",
@@ -1684,6 +1719,7 @@
     "POST /api/library/edition/withdraw",
     "POST /api/library/education/get",
     "POST /api/library/education/release",
+    "POST /api/library/education/release-school",
     "POST /api/library/education/withdraw",
     "POST /api/library/feedback/create",
     "POST /api/library/feedback/decide",
@@ -3659,6 +3695,8 @@
     "POST /api/rtf/leerling/oefen",
     "POST /api/rtf/leerling/pad",
     "POST /api/rtf/leerling/paspoort",
+    "POST /api/rtf/leerling/peiling",
+    "POST /api/rtf/leerling/peiling-antwoord",
     "POST /api/rtf/leerling/vakken",
     "POST /api/rtf/leren/herhaal",
     "POST /api/rtf/leren/herhaal-antwoord",

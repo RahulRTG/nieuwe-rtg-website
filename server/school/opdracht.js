@@ -27,6 +27,7 @@ const { eisGrondslag } = require('../kern/leerstof-officieel');
 const { leesRubric, concept } = require('../kern/rubric');
 const { inzendingen, inzendingVan, deadlineVoor } = require('../kern/opdracht');
 const { toonbaar } = require('./bijlage-regels');
+const { OPNAMES } = require('./bijlage-opname');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_OPDRACHTEN = 200;
@@ -81,12 +82,15 @@ module.exports = (sctx) => {
     if (new Set(alle).size !== alle.length) return res.status(400).json({ error: 'Een leerling zit in hoogstens een groep.' });
     if (alle.some(s => !(k.leerlingen || []).some(l => l.sleutel === s)))
       return res.status(400).json({ error: 'Een van deze leerlingen zit niet in jouw klas.' });
+    const opname = req.body.magOpname || null;
+    if (opname && !OPNAMES.includes(opname)) return res.status(400).json({ error: 'Kies: geen opname, geluid, of geluid en beeld.' });
+    if (opname && req.body.anoniem === true) return res.status(400).json({ error: 'Aan een stem of gezicht herkent u de leerling. Anoniem beoordelen kan niet samen met een opname.' });
     const lijst = lijstVan(k);
     // vol is vol: stilletjes de oudste laten vallen zou werk van leerlingen wissen
     if (lijst.length >= MAX_OPDRACHTEN) return res.status(400).json({ error: 'Deze klas zit aan het maximum van ' + MAX_OPDRACHTEN + ' opdrachten.' });
     const o = { id: rid(5), titel, uitleg: schoon(req.body.uitleg, 4000), vak: schoon(req.body.vak, 40) || (doel ? DOELEN[doel].vak : ''),
       doel: doel || null, deadline: deadline || null, weging: Math.min(10, Math.max(1, Number(req.body.weging) || 1)),
-      anoniem: req.body.anoniem === true, magBijlagen: req.body.magBijlagen === true, bijlagen: {}, rubric: r.rubric, groepen, uitstel: {}, werk: {}, peer: null, status: 'open', at: nu(),
+      anoniem: req.body.anoniem === true, magBijlagen: req.body.magBijlagen === true, magOpname: opname, bijlagen: {}, rubric: r.rubric, groepen, uitstel: {}, werk: {}, peer: null, status: 'open', at: nu(),
       grondslag: doel ? eisGrondslag([doel], sctx.nakijkStand) : null }; // tegen welke officiele uitgave; verandert daarna niet meer
     lijst.unshift(o);
     save();

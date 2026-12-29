@@ -10,8 +10,8 @@ window.SPart = window.SPart || {};
 window.SPart.lesmodules = function () {
   var P = window.SPart, kl = P.kl, esc = P.esc, meld = P.meld;
   var q = function (id) { return document.getElementById(id); };
-  var H = P.herkomst, MODULES = [], KEUZE = { opdracht: [], toets: [] };
-  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets' };
+  var H = P.herkomst, MODULES = [], KEUZE = { opdracht: [], toets: [], tekst: [] };
+  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Tekst uit LibraryOS' };
   if (!q('modVorm')) return;
   var D = window.SPart.lesconcept = window.SPart.lesconcept || { id: null, stukken: [] };
 
@@ -42,21 +42,22 @@ window.SPart.lesmodules = function () {
     if (q('modNieuw')) q('modNieuw').addEventListener('click', schoon);
     inhoud(); stukken();
   }
+  // een AI-voorstel komt erbij
+  D.neem = function (d) {
+    if (!q('modTitel').value) { q('modTitel').value = d.titel; q('modIntro').value = d.intro; }
+    D.stukken = D.stukken.concat(d.stukken); stukken(); q('modStukken').scrollIntoView({ block: 'start' });
+  };
   function schoon() { D.id = null; D.stukken = []; vorm(); }
-
-  function neem(s, body) {
-    KEUZE[s] = s === 'opdracht' ? body.opdrachten || [] : (body.toetsen || []).filter(function (t) { return t.soort !== 'mo'; });
-  }
 
   function inhoud(vers) {
     var s = q('stSoort').value;
     // een opdracht die u zojuist klaarzette, moet hier meteen te kiezen zijn
-    if (KEUZE[s] && !vers) return kl('/school/' + s + '/lijst').then(function (r) { neem(s, r.body); if (q('stSoort').value === s) inhoud(true); });
+    if (KEUZE[s] && !vers) return H.keuzes(s).then(function (rij) { KEUZE[s] = rij; if (q('stSoort').value === s) inhoud(true); });
     q('stInhoud').innerHTML = s === 'uitleg' ? '<textarea class="ds-schoolschrijf veld" id="stIn" rows="4" maxlength="8000" placeholder="De uitleg zelf" aria-label="De uitleg zelf"></textarea>'
       : s === 'link' ? '<input class="veld" id="stIn" type="url" maxlength="500" placeholder="https://" aria-label="Adres">'
       : s === 'doel' ? '<input class="veld" id="stIn" maxlength="80" placeholder="Leerdoel uit de leerlijn, zoals rekenen.g3.optellen-tot-20" aria-label="Leerdoel">'
       : '<select class="veld" id="stIn" aria-label="Kies">' + KEUZE[s].map(function (x) { return optie(x.id, x.titel || x.naam); }).join('') + '</select>';
-    q('stInhoud').insertAdjacentHTML('beforeend', H.velden(s));
+    q('stInhoud').insertAdjacentHTML('beforeend', H.velden(s, KEUZE.tekst));
   }
 
   function voegToe() {
@@ -74,9 +75,9 @@ window.SPart.lesmodules = function () {
     q('modStukken').innerHTML = D.stukken.map(function (s, i) {
       return '<div class="item"><span><b>' + esc(s.titel || s.ref) + '</b> <span class="stil">' + SOORT[s.soort] + H.regel(s) + '</span></span><span>' + H.knop(s, i) +
         (i ? '<button class="knop" data-op="' + i + '" aria-label="Zet hoger">Hoger</button> ' : '') +
-        '<button class="knop" data-eruit="' + i + '">Haal eruit</button></span></div>';
+        '<button class="knop" data-eruit="' + i + '">Haal eruit</button></span></div>' + P.aiConcept.nakijk(s, i) + H.lezen(s);
     }).join('') || '<p class="stil">Er zit nog niets in deze module.</p>';
-    H.bind(q('modStukken'), D.stukken, stukken);
+    H.bind(q('modStukken'), D.stukken, stukken); P.aiConcept.bind(q('modStukken'), D.stukken);
     q('modStukken').querySelectorAll('[data-op]').forEach(function (b) {
       b.addEventListener('click', function () { var i = Number(b.dataset.op); D.stukken.splice(i - 1, 0, D.stukken.splice(i, 1)[0]); stukken(); });
     });
@@ -87,7 +88,7 @@ window.SPart.lesmodules = function () {
 
   function bewaar() {
     var d = { titel: q('modTitel').value, intro: q('modIntro').value, vanaf: q('modVanaf').value, na: q('modNa').value,
-      zichtbaar: q('modZicht').checked, stukken: D.stukken };
+      zichtbaar: q('modZicht').checked, stukken: D.stukken.map(H.kaal) };
     var belofte = D.id ? kl('/school/module/zet', Object.assign({ moduleId: D.id }, d)) : kl('/school/module/maak', d);
     belofte.then(function (r) {
       if (r.body.error) return meld(r.body.error);
@@ -96,10 +97,11 @@ window.SPart.lesmodules = function () {
     });
   }
 
-  function lijst(aantal, uitleg) {
+  function lijst(aantal, uitleg, school) {
+    var M = P.meeleesModule;
     q('modLijst').innerHTML = (MODULES.map(function (m) {
       return '<div class="item"><span><b>' + esc(m.titel) + '</b> <span class="stil">' + m.stukken.length + (m.stukken.length === 1 ? ' stuk · ' : ' stukken · ') +
-        (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + '</span></span><span>' +
+        (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + (m.lijn ? ' · ' + esc(m.lijn) : '') + '</span>' + M.regel(m) + '</span><span>' + M.knop(m, school) +
         '<button class="knop" data-mod="' + esc(m.id) + '">Pas aan</button> <button class="knop" data-modweg="' + esc(m.id) + '">Verwijder</button></span></div>';
     }).join('') || '<p class="stil">Nog geen modules.</p>') +
       '<p class="stil">' + esc(uitleg) + '</p>' +
@@ -121,29 +123,17 @@ window.SPart.lesmodules = function () {
         });
       });
     });
-    q('modHaal').addEventListener('click', function () {
-      var van = q('modVan').value.trim().toUpperCase();
-      kl('/school/module/lijst', { klasCode: van }).then(function (r) {
-        if (r.body.error) return meld(r.body.error);
-        q('modVanLijst').innerHTML = r.body.modules.map(function (m) {
-          return '<div class="item"><span>' + esc(m.titel) + '</span><button class="knop" data-neem="' + esc(m.id) + '">Neem over</button></div>';
-        }).join('') || '<p class="stil">Die klas heeft nog geen modules.</p>';
-        q('modVanLijst').querySelectorAll('[data-neem]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            kl('/school/module/kopieer', { vanKlas: van, moduleId: b.dataset.neem }).then(function (r2) { meld(r2.body.error || r2.body.uitleg); haal(); });
-          });
-        });
-      });
-    });
+    M.bind(q('modLijst'), haal);
+    P.moduleOvernemen(haal);
   }
 
-  /* opnieuw: ook het formulier. Zonder dat blijft een half ingevuld concept
-     staan als de werkbank na een andere handeling herlaadt. */
+  /* opnieuw: ook het formulier; anders blijft een half ingevuld concept staan. */
   function haal(opnieuw) {
     kl('/school/module/lijst').then(function (r) {
       if (r.body.error) return;
       MODULES = r.body.modules;
-      lijst(r.body.leerlingen, r.body.uitleg);
+      lijst(r.body.leerlingen, r.body.uitleg, r.body.school);
+      P.leerlijnVers(MODULES);
       if (opnieuw || !q('modTitel')) vorm();
     });
   }

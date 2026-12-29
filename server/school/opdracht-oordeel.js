@@ -14,6 +14,8 @@ function schud(rij) {
 module.exports = (sctx, { opdrachtVan }) => {
   const { router, klasVan, save, rid, nu, schoon, eigenVeld, S, onderwijs, rtfHandle } = sctx;
 
+  require('./opdracht-reactie')(sctx, { opdrachtVan });
+
   /* Wie beoordeelt er: de mens achter het token, niet altijd de vaste leraar.
      Een waarnemer die nakijkt hoort er met zijn eigen naam onder te staan. */
   function beoordelaar(k, body) {

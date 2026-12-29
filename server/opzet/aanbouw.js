@@ -27,8 +27,8 @@ module.exports = function bouwKernAan(kern, grens) {
      ERR-01 permanent groen stond. ../db en ../log zijn singletons. */
   const { bewerkCollectie } = require('../db');
   const { log } = require('../log');
-  /* De School-Bibliotheek (kern/schoolbieb.js): per leeftijdsgroep 10.000
-     school-apps, van kleuter tot universiteit; plus Samen voor de gezinsapps
+  /* De School-Bibliotheek (kern/schoolbieb.js): de eigen lessen van
+     RTG per niveau en vak; plus Samen voor de gezinsapps
      (kern/samenrtf.js): kindveilig meekijken binnen gezin en vrienden. */
   Object.assign(kern, require('../kern/schoolbieb').maakSchoolBieb({ db, save }));
   /* De Beroepen-Bibliotheek (kern/beroepenbieb): twee werelden van elk een

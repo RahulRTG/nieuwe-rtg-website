@@ -13,13 +13,13 @@ window.SPart.opdrachtwerk = function (oid, wid, TEGEN, klaar) {
     var w = r.body.inzending, b = w.beoordeling || { scores: {}, feedback: '' };
     TEGEN[oid] = TEGEN[oid] || [];
     r.body.feedback.forEach(function (f) { if (f.weg && TEGEN[oid].indexOf(f.id) < 0) TEGEN[oid].push(f.id); });
-    /* Alleen een foto die er nog is, krijgt knoppen; anders staat er waarom niet. */
+    /* Alleen een bijlage die er nog is, krijgt knoppen; anders staat er waarom niet. */
     function bijlagen(rij) {
       return rij.map(function (x, i) {
-        var naam = (x.soort === 'pdf' ? 'Pdf ' : 'Foto ') + (i + 1);
+        var naam = ({ pdf: 'Pdf ', geluid: 'Geluid ', video: 'Video ' }[x.soort] || 'Foto ') + (i + 1);
         if (x.weg) return '<p class="stil">' + naam + ': ' + esc(x.weg) + '</p>';
-        return '<div class="rij h-mt50"><span>' + naam + '</span><button class="knop" type="button" data-bijlees="' + esc(x.id) + '">' + (x.soort === 'pdf' ? 'Download' : 'Bekijk') + '</button>' +
-          '<button class="knop" type="button" data-bijwis="' + esc(x.id) + '">Haal weg</button></div><div data-bijplek="' + esc(x.id) + '"></div>';
+        return '<div class="rij h-mt50"><span>' + naam + '</span><button class="knop" type="button" data-bijlees="' + esc(x.id) + '">' + ({ pdf: 'Download', geluid: 'Luister' }[x.soort] || 'Bekijk') + '</button>' +
+          '<button class="knop" type="button" data-bijwis="' + esc(x.id) + '">Haal weg</button></div><div data-bijplek="' + esc(x.id) + '"></div>' + (x.over ? '<p class="stil">' + esc(x.over) + '</p>' : '');
       }).join('');
     }
     vak.innerHTML = '<div class="kaart h-mt50"><div class="kop">' + esc(w.naam) + '</div>' +

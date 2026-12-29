@@ -1,4 +1,4 @@
-/* RTF School, gezinskant: foto's en pdf's bij een opdracht. Hoort bij
+/* RTF School, gezinskant: foto's, pdf's en opnames bij een opdracht. Hoort bij
    ./school-opdrachten.js, dat de opdracht zelf tekent.
 
    Een foto wordt op het toestel al kleiner gemaakt; de server schrijft hem
@@ -6,7 +6,7 @@
    opent niet op deze pagina maar komt als download. */
 (function () {
   'use strict';
-  var MEE = {}, NAAM = { foto: 'Foto', pdf: 'Pdf' };
+  var MEE = {}, NAAM = { foto: 'Foto', pdf: 'Pdf', geluid: 'Geluid', video: 'Video' }, TOON = { foto: 'Bekijk', pdf: 'Download', geluid: 'Luister', video: 'Bekijk' };
   var esc = function (t) {
     return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -17,21 +17,28 @@
     var naam = NAAM[b.soort] + ' ' + (i + 1);
     if (b.weg) return '<div class="mini">' + naam + ': ' + esc(b.weg) + '</div>';
     return '<div class="h-my35" data-bijlage="' + esc(b.id) + '"><span class="mini">' + naam + '</span> ' +
-      '<button class="knop mini" data-bijtoon="' + s + '|' + esc(b.id) + '">' + (b.soort === 'pdf' ? 'Download' : 'Bekijk') + '</button>' +
-      (eigen ? ' <button class="knop mini" data-bijweg="' + s + '|' + esc(b.id) + '">Haal weg</button>' : '') + '<div data-bijbeeld="' + esc(b.id) + '"></div></div>';
+      '<button class="knop mini" data-bijtoon="' + s + '|' + esc(b.id) + '">' + TOON[b.soort] + '</button>' +
+      (eigen ? ' <button class="knop mini" data-bijweg="' + s + '|' + esc(b.id) + '">Haal weg</button>' : '') + '<div data-bijbeeld="' + esc(b.id) + '"></div>' + (b.over ? '<div class="mini">' + esc(b.over) + '</div>' : '') + '</div>';
   }
 
   /* s is klas|opdracht. Wat klaarstaat en wat in de vorige versie zat, gaat met
      de volgende versie mee tot je het weghaalt. */
   function vak(s, o, ouder) {
-    var bewerk = o.magBijlagen && o.kanInleveren && !ouder;
+    var bewerk = (o.magBijlagen || o.magOpname) && o.kanInleveren && !ouder;
     var rij = o.bijlagen.concat(bewerk ? o.klaargezet : []);
     MEE[s] = rij.filter(function (b) { return !b.weg; }).map(function (b) { return b.id; });
     if (!rij.length && !bewerk) return '';
-    return '<div class="h-my35" data-bijvak="' + s + '">' + rij.map(function (b, i) { return regel(s, b, i, bewerk); }).join('') +
-      (bewerk ? '<label class="mini">Foto' + (o.anoniem ? '' : ' of pdf') + ' erbij<br><input type="file" data-bijkies="' + s + '" accept="image/*' + (o.anoniem ? '' : ',application/pdf') + '"></label>' +
-        '<div class="mini">Maak een foto van je werk, niet van jezelf of een ander.' + (o.anoniem ? ' Je leraar kijkt zonder naam na: zorg dat je naam er niet op staat.' : '') +
-        ' Tot 5 per keer. Alleen je leraar' + (o.groep.length ? ', je groep' : '') + ' en je ouders kunnen ze zien, en we bewaren ze niet voor altijd: tot ' + esc(o.bijlagenBlijven) + ' na het nakijken, en hooguit een jaar als er niet is nagekeken.</div>' : '') + '</div>';
+    return '<div class="h-my35" data-bijvak="' + s + '">' + rij.map(function (b, i) { return regel(s, b, i, bewerk); }).join('') + (bewerk ? erbij(s, o) : '') + '</div>';
+  }
+  function erbij(s, o) {
+    return (o.magBijlagen ? '<label class="mini">Foto' + (o.anoniem ? '' : ' of pdf') + ' erbij<br><input type="file" data-bijkies="' + s + '" accept="image/*' + (o.anoniem ? '' : ',application/pdf') + '"></label>' : '') +
+      (o.magOpname ? (window.SchoolOpname.kan() ? '<div class="rij"><button class="knop mini" type="button" data-bijopname="' + s + '|geluid">Neem geluid op</button>' +
+        (o.magOpname === 'video' ? '<button class="knop mini" type="button" data-bijopname="' + s + '|video">Neem een video op</button>' : '') + '</div><div data-opnameplek="' + s + '"></div>'
+        : '<div class="mini">Dit toestel kan niet opnemen. Probeer het op een telefoon of een andere computer.</div>') : '') +
+      '<div class="mini">' + (o.magBijlagen ? 'Maak een foto van je werk, niet van jezelf of een ander. ' : '') +
+      (o.magOpname ? 'Zorg dat er geen anderen te horen' + (o.magOpname === 'video' ? ' of te zien' : '') + ' zijn die dat niet weten. Geluid mag tot 5 minuten' + (o.magOpname === 'video' ? ', een video tot 1 minuut' : '') + '. ' : '') +
+      (o.anoniem ? 'Je leraar kijkt zonder naam na: zorg dat je naam er niet op staat. ' : '') +
+      'Tot 5 bijlagen per keer. Alleen je leraar' + (o.groep.length ? ', je groep' : '') + ' en je ouders kunnen ze openen, en we bewaren ze niet voor altijd: tot ' + esc(o.bijlagenBlijven) + ' na het nakijken, en hooguit een jaar als er niet is nagekeken.</div>';
   }
 
   function lees(file) {
@@ -78,6 +85,15 @@
       if (!window.confirm('Deze bijlage weghalen? Hij is dan echt weg, ook uit een versie die je al hebt ingeleverd.')) return;
       await gezinApi('/school/opdracht/bijlage/weg', body);
       await opnieuw(s, 'De bijlage is weg.');
+    });
+    wortel.querySelectorAll('[data-bijopname]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = b.dataset.bijopname.split('|'), s = d[0] + '|' + d[1];
+        window.SchoolOpname.start(d[2], wortel.querySelector('[data-opnameplek="' + s + '"]'), async function (dataUrl, over) {
+          await gezinApi('/school/opdracht/bijlage/kies', { klasCode: d[0], opdrachtId: d[1], dataUrl: dataUrl, over: over });
+          await opnieuw(s, 'De opname staat klaar. Hij gaat mee als je inlevert.');
+        }, function (tekst) { meld(s, tekst); });
+      });
     });
     wortel.querySelectorAll('[data-bijkies]').forEach(function (v) {
       v.addEventListener('change', async function () {

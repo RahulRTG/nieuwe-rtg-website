@@ -44,5 +44,16 @@ const eerdereVan = (t, sleutel) => (t.eerder && Object.hasOwn(t.eerder, sleutel)
 const pogingenGebruikt = (t, sleutel) => eerdereVan(t, sleutel).length + (t.werk[sleutel] ? 1 : 0);
 const magOpnieuw = (t, sleutel) => pogingenGebruikt(t, sleutel) < voorLeerling(t, sleutel).pogingen;
 
-module.exports = { lees, leesAanpassing, voorLeerling, eindeVan, tijdOm, isKlaar, teBecijferen,
+/* De toetsmatrijs: hoeveel vragen elk leerdoel krijgt. Een toets zonder eigen
+   verdeling geeft elk leerdoel er evenveel (`perDoel`), zoals altijd. */
+const MAX_PER_DOEL = 10;
+const aantalVan = (t, doel) => (t.aantallen && Object.hasOwn(t.aantallen, doel) && t.aantallen[doel]) || t.perDoel;
+const totaalVan = (t) => t.doelen.reduce((n, d) => n + aantalVan(t, d), 0);
+function leesAantallen(x, doelen) {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return {};
+  const aantallen = Object.fromEntries(doelen.filter(d => Object.hasOwn(x, d)).map(d => [d, geheel(x[d], 1, MAX_PER_DOEL)]));
+  return Object.keys(aantallen).length ? { aantallen } : {};
+}
+
+module.exports = { aantalVan, totaalVan, leesAantallen, lees, leesAanpassing, voorLeerling, eindeVan, tijdOm, isKlaar, teBecijferen,
   eerdereVan, pogingenGebruikt, magOpnieuw, MAX_MINUTEN, MAX_POGINGEN };

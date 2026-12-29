@@ -6,7 +6,7 @@
    Drie vormen, en het verschil staat er per route bij:
    - STAND   schrijft een stand; de tweede keer staat er al wat er hoort;
    - EENMAAL maakt iets, en de herhaling wordt opgevangen door de verklaring in
-             ./idemsleutels-proefronde.js (zelfdeVerzoek);
+             ./idemsleutels-schoollesruimte.js en ./idemsleutels-proefronde.js (zelfdeVerzoek);
    - leest() schrijft niets, ook al is het een POST.
    Een route waarvan de herhaling NIET is gemeten, zegt dat hier ook. */
 'use strict';
@@ -19,6 +19,10 @@ const SCHOOL = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
   uitleg: 'de schoolcode plus het beheertoken of een personeeltoken met het recht analyse (school/rollen.js poort); anders 403' };
 const DIRECTIE = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
   uitleg: 'de schoolcode plus het beheertoken van DIE school (school/poorten.js schoolVan); een personeeltoken krijgt 403' };
+const COLLEGA = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
+  uitleg: 'de schoolcode plus het token van een actief personeelslid van DIE school (school/poorten.js personeelVan); een ander token krijgt 403' };
+const MAKER = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
+  uitleg: 'de schoolcode plus het beheertoken, of het token van een actieve docent of mentor van DIE school (school/leerlijn.js maker); vaststellen en sluiten alleen met het beheertoken; anders 403' };
 const LEERLING = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
   uitleg: 'de gezinssessie plus een plek in DIE klas (school/poorten.js klasLeerling); een ander gezin of een andere klas krijgt 403' };
 
@@ -29,6 +33,16 @@ const zetBij = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolbijlage.test.js: ' + gemeten; return r; };
 const zetIn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolinvoer.test.js: ' + gemeten; return r; };
+const zetMee = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolmeelezen.test.js: ' + gemeten; return r; };
+const zetLijn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolleerlijn.test.js: ' + gemeten; return r; };
+const zetAi = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolaiconcept.test.js: ' + gemeten; return r; };
+const zetReactie = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolreactie.test.js: ' + gemeten; return r; };
+const zetVraag = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolvragenbank.test.js: ' + gemeten; return r; };
 /* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
    de handler heeft gelezen op wat die meter niet ziet. */
 const leest = (pad, toegang) => ['POST /api/foundation/school/' + pad, {
@@ -63,6 +77,29 @@ const CONTRACTEN = Object.fromEntries([
   zet('module/kopieer', KLAS, DUBBELTIK),
   zetIn('invoer/neem', KLAS, DUBBELTIK),
   zetIn('invoer/lees', KLAS, 'na het lezen staat er geen module in de klas; alleen de virusscanner noteert elke keuring'),
+  leest('tekst/lijst', KLAS),
+  leest('opdracht/reacties', KLAS),
+  zetReactie('opdracht/reacties-zet', KLAS, TWEEMAAL),
+  zetReactie('opdracht/reactie-besluit', KLAS, TWEEMAAL),
+  zetReactie('opdracht/reactie', LEERLING, 'dezelfde tekst een tweede keer geeft ongewijzigd en geen tweede reactie'),
+  zetReactie('opdracht/reactie-terug', LEERLING, 'de tweede keer is hij al weg en verandert er niets'),
+  zetAi('ai-concept', KLAS, 'geeft een voorstel; na de aanvraag staat er niets nieuws in de klas of de vragenbank'),
+  zetVraag('vraag/bewaar', KLAS, DUBBELTIK),
+  zetVraag('vraag/weg', KLAS, 'de tweede keer staat hij er al niet meer; een klaarstaande toets houdt zijn kopie'),
+  zetVraag('vraag/deel', KLAS, 'de tweede keer staat hij er al: verplaatst 0 en geen tweede exemplaar'),
+  zetVraag('vraag/lees', KLAS, 'na het lezen staat er geen vraag in de bank; alleen de virusscanner noteert elke keuring'),
+  leest('vraag/lijst', KLAS),
+  zetMee('module/meelees-vraag', KLAS, 'een tweede vraag geeft ongewijzigd en verandert niets'),
+  zetMee('module/meelees-oordeel', COLLEGA, 'hetzelfde oordeel een tweede keer verandert niets, ook de tijd niet'),
+  leest('module/meelees-lijst', COLLEGA),
+  zetMee('directie/meelezen', DIRECTIE, 'dezelfde keuze een tweede keer geeft ongewijzigd en geen tweede regel in het journaal'),
+  zetLijn('leerlijn/zet', MAKER, DUBBELTIK + '; met leerlijnId geeft dezelfde opzet ongewijzigd'),
+  zetLijn('leerlijn/les', MAKER, 'dezelfde les een tweede keer geeft ongewijzigd en geen tweede exemplaar'),
+  zetLijn('leerlijn/stand', MAKER, 'twee keer vaststellen geeft een versie en een regel in het journaal'),
+  zetLijn('leerlijn/start', KLAS, 'twee keer starten geeft een keer de lessen'),
+  leest('leerlijn/lijst', MAKER),
+  leest('leerlijn/open', MAKER),
+  leest('leerlijn/klas', KLAS),
   zet('module/zet', KLAS, TWEEMAAL),
   zet('module/weg', KLAS, TWEEMAAL),
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),

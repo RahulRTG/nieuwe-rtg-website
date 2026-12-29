@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T06:55:31.228Z",
-    "commit": "4ac16e8a71",
+    "op": "2026-12-29T20:30:10.488Z",
+    "commit": "b9846c2a9e",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 19,
     "instrument": "scripts/idemidentiteit.js",
     "node": "v26.15.1"
   },
@@ -309,7 +309,7 @@
     },
     {
       "bestand": "server/kern/pay/opladen.js",
-      "regel": 30,
+      "regel": 39,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -558,7 +558,7 @@
     },
     {
       "bestand": "server/kern/pay/zaakbetaling.js",
-      "regel": 41,
+      "regel": 43,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -652,7 +652,7 @@
     },
     {
       "bestand": "server/kern/directpay/betalen.js",
-      "regel": 31,
+      "regel": 33,
       "opzoeker": "idemZoek",
       "gevondenAls": "al",
       "vergeleken": [
@@ -664,7 +664,7 @@
     },
     {
       "bestand": "server/kern/directpay/betalen.js",
-      "regel": 82,
+      "regel": 85,
       "opzoeker": "idemZoek",
       "gevondenAls": "b",
       "vergeleken": [

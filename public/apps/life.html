@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,80 +8,30 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/veiligheid.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .winst{border:1px solid var(--line);border-left:2px solid var(--goldlicht);
-    padding:1.1rem 1.2rem;margin:.2rem 0 1.6rem;}
-  .winst .kop{font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:var(--goldlicht);}
-  .winst p{font-family:'Bodoni Moda',Georgia,serif;font-size:1.25rem;line-height:1.45;margin:.45rem 0 0;}
-  .sig{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;
-    padding:.85rem 0;border-top:1px solid var(--line);}
-  .sig .naam{font-size:.9rem;}
-  .sig .uit{display:block;color:var(--soft);font-size:.78rem;line-height:1.5;margin-top:.15rem;}
-  .sig .waarde{font-family:'Bodoni Moda',Georgia,serif;font-size:1.5rem;white-space:nowrap;}
-  .sig .eenheid{display:block;color:var(--soft);font-size:.72rem;text-align:right;}
-  .sig.leeg .waarde{font-family:'Inter',system-ui,sans-serif;font-size:.82rem;color:var(--soft);font-style:italic;}
-  .kaartje{border:1px solid var(--line);border-radius:0;padding:.9rem 1rem;margin:.6rem 0;}
-  .kaartje b{display:block;}
-  .kaartje .m{color:var(--soft);font-size:.82rem;line-height:1.5;margin-top:.2rem;}
-  .balk{height:2px;background:rgba(255,255,255,.10);margin:.6rem 0 0;}
-  .balk i{display:block;height:2px;background:var(--goldlicht);}
-  .storing{border:1px solid var(--rood,#DE6E92);border-radius:0;padding:.7rem .9rem;
-    margin:.6rem 0;font-size:.82rem;color:var(--soft);}
-  /* een raakvlak van minstens 24x24 op telefoonformaat (WCAG 2.5.8, TOEGANKELIJK.md) */
-  .heen{display:inline-flex;align-items:center;min-height:24px;margin:.35rem .5rem 0 0;font-size:.82rem;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-top:.7rem;}
-  .rij input{width:6rem;}
-  .knop.mini{padding:.4rem .7rem;font-size:.8rem;}
-  /* De noodkaart wordt gelezen door iemand die haast heeft en u niet kent:
-     groot, rustig, en niets eromheen dat om aandacht vraagt. */
-  .nkaart{border:1px solid var(--line);border-left:2px solid var(--goldlicht);padding:1.1rem 1.2rem;}
-  .nkaart p{font-family:'Bodoni Moda',Georgia,serif;font-size:1.15rem;line-height:1.5;margin:0 0 .5rem;}
-  .nkaart p:last-child{margin-bottom:0;}
-  .nkaart p.leeg{font-family:'Inter',system-ui,sans-serif;font-size:.85rem;color:var(--soft);}
-  .keus{display:flex;gap:.5rem;align-items:flex-start;margin-top:.6rem;font-size:.82rem;line-height:1.5;}
-  .keus input{margin-top:.2rem;flex:none;}
-  #nood .rij input{width:auto;flex:1 1 8rem;min-width:8rem;}
-  .dagrij{display:flex;align-items:baseline;gap:.9rem;padding:.75rem 0;border-top:1px solid var(--line);}
-  .dagrij .klok{font-family:'Bodoni Moda',Georgia,serif;font-size:1.2rem;min-width:3.4rem;}
-  .dagrij .wat{flex:1 1 auto;min-width:0;font-size:.9rem;}
-  .dagrij .wat .uit{display:block;color:var(--soft);font-size:.78rem;line-height:1.5;margin-top:.1rem;}
-  /* De bron houdt huisinkt en een gouden onderstreping. */
-  .dagrij .bron{min-width:0;overflow:hidden;text-overflow:ellipsis;font-size:.74rem;white-space:nowrap;color:var(--txt);
-    text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.18em;
-    text-decoration-color:var(--rtg-leesgoud,var(--gold));}
-  .dagrij.af .klok,.dagrij.af .wat b{color:var(--soft);}
-  .losse{margin-top:1rem;}
-</style>
+
+
+
+
+
+
 <script src="/shared/seizoen.js" defer></script>
 <script src="/shared/plek.js" defer></script>
 <script src="/shared/veiligheid.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-15bgfuc:not(#_#_#_){width:100%;margin-top:0.5rem}
-.s-1kpzn91:not(#_#_#_){margin:0.5rem 0 0 1.25rem;padding:0}
-.s-oox2we:not(#_#_#_){font-size:.85rem;line-height:1.6}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-persoonlijk ds-life" data-ds-schermtype="taak" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
 <header class="kop">
   <a href="/apps/app.html" aria-label="Terug naar de app">&#8592;</a>
@@ -89,7 +39,7 @@
   <div class="rek"></div>
   <span class="stil">wat er vandaag toe doet</span>
 </header>
-<main id="inhoud">
+<main id="inhoud" tabindex="-1">
   <div id="winst"></div>
 
   <section aria-label="Uw dag">
@@ -101,7 +51,7 @@
     <div id="dag"><p class="stil">Laden...</p></div>
     <!-- Deze drie wegen stonden alleen op vandaag.html, dat hierin is opgegaan
          (SCHERMEIGENAAR.json). Life toont de dag; plannen doet u in de agenda. -->
-    <a class="heen" href="/apps/agenda.html">Plannen en afspraken in de Agenda &#8594;</a>
+    <a class="heen" data-ds-actie="Agenda openen" href="/apps/agenda.html">Plannen en afspraken in de Agenda &#8594;</a>
     <a class="heen" href="/apps/mijnmall.html">Wat onderweg is: uw bestellingen &#8594;</a>
     <a class="heen" href="/apps/leven.html#moment">Uw avond: eten, vervoer en gezelschap &#8594;</a>
   </section>
@@ -109,7 +59,7 @@
   <section aria-label="Uw signalen">
     <h2>Hoe u ervoor staat</h2>
     <div id="signalen"><p class="stil">Laden...</p></div>
-    <p class="stil h-mt80">Wat hier niet gemeten wordt, staat er als niet
+    <p class="stil ds-life-ruimte">Wat hier niet gemeten wordt, staat er als niet
     gemeten. RTG vult geen nul in waar niets bekend is, en verzint geen score.</p>
   </section>
 
@@ -166,7 +116,7 @@
     <p class="stil">Wat er in uw eigen medicatieschema staat. Aftekenen doet u in Medicijnen; RTG
     zegt niet dat u iets moet innemen en gaat niet over dosering.</p>
     <div id="medicatie"></div>
-    <a class="heen" href="/apps/medicijnen.html">Naar Medicijnen &#8594;</a>
+    <a class="heen" data-ds-actie="Medicatieschema bekijken" href="/apps/medicijnen.html">Naar Medicijnen &#8594;</a>
   </section>
 
   <section aria-label="Noodkaart">
@@ -257,6 +207,7 @@
 
     html += '<div class="kaartje"><b>Wilt u er iets bij schrijven?</b>' +
       '<span class="m">Hoeft niet. Het is voor uzelf.</span>' +
+      '<button type="button" class="knop" data-ds-actie="Eigen notitie voorbereiden" data-burgerrecht-doel="gNotitie">Eigen notitie voorbereiden</button>'+
       '<textarea id="gNotitie" rows="3" maxlength="1000" aria-label="Voor uzelf"' +
       ' class="s-15bgfuc">' + esc((d.vandaagIngevuld || {}).notitie || '') + '</textarea>' +
       '<div class="rij"><button class="knop mini" id="gBewaar">Bewaren</button>' +
@@ -274,7 +225,7 @@
       if (aanhoudend) html += esc2(aanhoudend);
       const doen = (antwoord && antwoord.doen) || d.doen || [];
       if (doen.length) {
-        html += '<div style="font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin:1.25rem 0 0.25rem;">' +
+        html += '<div class="ds-life-subkop">' +
           'Of doe gewoon iets</div>' + doen.map(x =>
           '<div class="kaartje"><b>' + esc(x.naam) + '</b><span class="m">' + esc(x.hoe) + '</span></div>').join('');
       }
@@ -359,6 +310,7 @@
           '</span><div class="rij"><button class="knop mini" data-tweg="' + esc(t.id) + '">Intrekken</button></div></div>').join('')
       : '<p class="stil">Er is nog geen toestel gekoppeld.</p>') +
       '<div class="kaartje"><b>Een toestel koppelen</b>' +
+      '<button type="button" class="knop" data-ds-actie="Toestel bekijken" data-burgerrecht-doel="tNaam">Toestel bekijken</button>'+
       '<div class="rij"><input maxlength="60" placeholder="Bijv. Horloge" aria-label="Naam van het toestel" id="tNaam">' +
       '<button class="knop mini" id="tKoppel">Koppelen</button></div>' +
       '<div id="tSleutel">' + (versSleutel
@@ -390,7 +342,7 @@
       const pct = x.aandeel == null ? null : Math.round(x.aandeel * 100);
       return '<div class="kaartje"><b>' + esc(x.titel) + '</b>' +
         '<span class="m">' + esc(x.bericht) + '</span>' +
-        (pct == null ? '' : '<div class="balk"><i style="width:' + pct + '%;"></i></div>') +
+        (pct == null ? '' : '<progress class="ds-life-voortgang" max="100" value="' + pct + '" aria-label="Voortgang naar uw doel"></progress>') +
         '</div>';
     }).join('');
   }
@@ -480,7 +432,8 @@
         : '<p class="stil">Uw noodkaart staat uit. Er is niets te tonen.</p>') +
       '<div class="kaartje">' +
         '<div class="rij">' +
-          '<input maxlength="60" id="nNaam" aria-label="Wie moet er gebeld worden" ' +
+          '<button type="button" class="knop" data-ds-actie="Noodkaart bekijken" data-burgerrecht-doel="nNaam">Noodkaart bekijken</button>'+
+      '<input maxlength="60" id="nNaam" aria-label="Wie moet er gebeld worden" ' +
             'placeholder="Wie moet er gebeld worden?" value="' + esc(k.contactNaam) + '">' +
           '<input maxlength="30" id="nTel" aria-label="Telefoonnummer" ' +
             'placeholder="Telefoonnummer" value="' + esc(k.contactTel) + '">' +
@@ -525,6 +478,7 @@
   }
 
   async function laad() {
+    if (!Veilig.token()) { $('#inhoud').innerHTML='<section><h2>Uw eigen dag</h2><p>Log eerst in om uw gegevens te bekijken.</p><a class="heen" href="/apps/app.html">Naar uw account</a></section>'; return; }
     try {
       const [d, m, t, g, w, n, med, dag] = await Promise.all([
         Veilig.api('/api/life'), Veilig.api('/api/metingen'), Veilig.api('/api/toestellen'),
@@ -545,7 +499,8 @@
       tekenAdviezen(d.adviezen || []);
       tekenStoringen(d.storingen);
     } catch (e) {
-      $('#signalen').innerHTML = '<p class="stil">' + esc(e.message) + '</p>';
+      $('#winst').innerHTML = '<p class="storing" role="status">Uw gegevens zijn niet volledig geladen. ' + esc(e.message) + '</p>';
+      for (const id of ['dag','signalen']) if ($('#'+id).textContent.trim()==='Laden...') $('#'+id).textContent='Niet geladen.';
     }
   }
 

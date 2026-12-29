@@ -3641,3 +3641,42 @@ De DS-controle telt **278/332 HTML-schermen**; 54 resteren.
 Dit is geen afronding van de volledige migratie of productiekwalificatie.
 EAP, Trust Anchor, APPWERKT, onafhankelijke beoordeling en releasepoorten blijven
 ongewijzigd open. Geen merge of deployment.
+
+
+### Mijn concern, Mijn onderneming en RTG Life — 29 december 2026
+
+Concern en Onderneming gebruiken centrale DS-typografie, formulieren, dunne
+scheidingslijnen en subtiele kleuraccenten. De bestaande desktopwerkruimte,
+organisatiekeuze, registratie, bevoegdheden, plannen en aanvragen blijven intact.
+Edge opent relevante invoer of inzage; iedere zakelijke wijziging blijft bij de
+bestaande expliciete bronhandeling. Voorbereiding alleen schrijft niets weg.
+
+Life behoudt zijn elf onderdelen: dag, signalen, stemming, eigen metingen,
+gewoonten, toestellen, doelen, afspraken, ritme, medicatie en noodkaart. Het
+bestaande deelmenu registreert alle bestemmingen als expliciete DS-acties.
+Daardoor blijven ook onderdelen voorbij de grens van acht algemene suggesties
+via Edge bereikbaar. De bron bepaalt nog steeds welke onderdelen beschikbaar
+zijn. Ontbrekende toegang geeft een accountuitweg. Een mislukte eerste lezing
+wordt als niet geladen getoond, niet als een lege of succesvolle dag.
+
+Validatie: **33 gerichte tests geslaagd, geen skips**, met echte tijdelijke
+servers en databases. Bedrijfsregistratie, UBO, organisatiecontext, bedrijfsplan,
+aanvraag, Life-metingen, toestellen en de noodkaart zijn in de bestaande ketens
+behouden. Voorbereiding zonder mutatie, opslag/heropenen, gesloten toegang en een
+leesstoring zijn gecontroleerd. De browserproef doorloopt alle elf Life-delen.
+De drie schermen zijn getest op 390/820/1440 px, drie thema's, RTL, één Edge en
+200% tekst. Mobiele Life en Onderneming en desktop-Concern zijn visueel bekeken.
+De browserhelper opent de echte lippenknop wanneer scrollherstel Edge tijdens
+een klik inklapt; verborgen bediening wordt niet geforceerd.
+
+Logs: `.review/organisatie-life-final2.log`,
+`.review/organisatie-build-final.log`, `.review/organisatie-ds-final.log` en
+`.review/organisatie-check-final3.log`. Beelden: `.review/organisatie-beelden/`.
+De DS-controle telt **281/332 HTML-schermen**; 51 resteren.
+Dit is geen afronding van de volledige migratie of productiekwalificatie.
+EAP, Trust Anchor, APPWERKT, onafhankelijke beoordeling en releasepoorten blijven
+ongewijzigd open. Geen merge of deployment.
+
+De 27 taalcontroles zijn opnieuw geslaagd; de afgeleide taal- en
+websitebewijzen zijn vernieuwd. Volledige taalproductiekwalificatie blijft open.
+Build, DS-controle en alle 78 repositoryregels slagen voor deze batch.

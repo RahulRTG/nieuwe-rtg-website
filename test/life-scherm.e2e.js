@@ -10,19 +10,19 @@
    Draai: npm run e2e */
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { startServer, stop, maakBetaaldRtgTestaccount, letOpFouten, laadPlaywright, browserOpties, geenBrowser, edgeActies } = require('./helper');
+const { startServer, stop, maakBetaaldRtgTestaccount, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 
+const { openActie } = require('./lib/persoonlijk-ds');
 const pw = laadPlaywright();
 const overDagen = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
 
 async function openDeel(page, naam) {
   const knop = page.locator('.rtgdeel-balk button', { hasText: naam });
   if (await knop.count()) {
-    await edgeActies(page);
-    await page.locator('.rtg-adaptive-controls').getByRole('button', { name: naam, exact: true }).click();
+    await openActie(page, naam);
   }
 }
 

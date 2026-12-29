@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 39,
+    "schermenMetStijlblok": 36,
     "important": 7379
   },
   "uitzonderingen": [],
@@ -840,12 +840,6 @@
       "important": 2,
       "hex": 7
     },
-    "public/apps/concern.html": {
-      "blokken": 1,
-      "bytes": 4997,
-      "important": 0,
-      "hex": 4
-    },
     "public/apps/foundation/index.html": {
       "blokken": 2,
       "bytes": 13137,
@@ -906,12 +900,6 @@
       "important": 2,
       "hex": 155
     },
-    "public/apps/life.html": {
-      "blokken": 2,
-      "bytes": 3904,
-      "important": 0,
-      "hex": 1
-    },
     "public/apps/lifestyle.html": {
       "blokken": 1,
       "bytes": 7681,
@@ -941,12 +929,6 @@
       "bytes": 25086,
       "important": 2,
       "hex": 51
-    },
-    "public/apps/onderneming.html": {
-      "blokken": 1,
-      "bytes": 6039,
-      "important": 0,
-      "hex": 5
     },
     "public/apps/pay.html": {
       "blokken": 2,

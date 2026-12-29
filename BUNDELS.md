@@ -716,7 +716,7 @@ omlaag.
 
 ## `shared/deelmenu.js`
 
-`public/shared/deelmenu/` -- 3 delen, 388 regels in de delen
+`public/shared/deelmenu/` -- 3 delen, 391 regels in de delen
 
 | deel | onderwerp |
 |---|---|

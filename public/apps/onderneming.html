@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -10,100 +10,24 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Onderneming">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;padding-bottom:7rem;}
-  h1,h2,.groot{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,transparent));
-    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + .7rem) 1rem .7rem;}
-  header .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.05rem;}
-  .sp{flex:1 1 auto;}
-  main{max-width:56rem;margin:0 auto;padding:1.3rem 1rem;display:flex;flex-direction:column;gap:1.4rem;}
-  .vak{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem 1.15rem;}
-  .vak > h2{font-size:.62rem;letter-spacing:.2em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));
-    font-family:'Inter',sans-serif;font-weight:700;margin-bottom:.8rem;}
-  .groet{font-size:1.35rem;line-height:1.3;margin-bottom:.35rem;}
-  .subtxt{color:var(--soft);font-size:.85rem;line-height:1.5;}
-  .ladder{display:flex;flex-wrap:wrap;gap:.3rem;margin-top:.9rem;}
-  .stap{font-size:.68rem;padding:.25rem .55rem;border-radius:0;border:1px solid var(--line);color:var(--soft);}
-  .stap.bereikt{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .stap.nu{background:var(--gold);border-color:var(--gold);color:#0C0C0B;font-weight:700;}
-  .cijfers{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr));gap:.7rem;}
-  .cijfer{background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.7rem .8rem;}
-  .cijfer .lbl{font-size:.62rem;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);}
-  .cijfer .wrd{font-size:1.4rem;margin-top:.25rem;}
-  .cijfer .eh{font-size:.7rem;color:var(--soft);}
-  .score{display:flex;align-items:baseline;gap:.6rem;}
-  .score .n{font-size:2.6rem;}
-  .geenscore{color:var(--soft);font-size:.9rem;line-height:1.55;}
-  .actie{border-top:1px solid var(--line);padding:.8rem 0;}
-  .actie:first-of-type{border-top:0;padding-top:0;}
-  .actie .kop{font-weight:650;font-size:.95rem;}
-  .actie .waarom{color:var(--soft);font-size:.82rem;margin-top:.2rem;line-height:1.5;}
-  .knop{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.82rem;
-    font-weight:600;border-radius:0;padding:.5rem .85rem;cursor:pointer;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  label.veld{display:flex;flex-direction:column;gap:.25rem;font-size:.68rem;letter-spacing:.08em;
-    text-transform:uppercase;color:var(--soft);}
-  label.veld input,label.veld select,label.veld textarea{background:var(--card2);border:1px solid var(--line);
-    color:var(--txt);font:inherit;font-size:.88rem;border-radius:0;padding:.5rem .6rem;text-transform:none;letter-spacing:0;}
-  .raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.7rem;}
-  .bevinding{border-left:3px solid var(--line);padding:.55rem .8rem;margin-top:.6rem;background:var(--card2);border-radius:0;}
-  .bevinding.blokkerend{border-left-color:var(--burgundy);}
-  .bevinding.zwaar{border-left-color:var(--gold);}
-  .bevinding .bk{font-weight:650;font-size:.9rem;}
-  .bevinding .bw{color:var(--soft);font-size:.82rem;margin-top:.25rem;line-height:1.5;}
-  .oordeel{font-size:1.05rem;font-weight:650;}
-  .oordeel.niet{color:var(--burgundy);}
-  .oordeel.pas{color:var(--rtg-leesgoud,var(--gold));}
-  .oordeel.ga{color:var(--rtg-leesgroen,var(--green));}
-  .bron{display:flex;justify-content:space-between;gap:.8rem;padding:.45rem 0;border-top:1px solid var(--line);font-size:.82rem;}
-  .bron:first-of-type{border-top:0;}
-  .bron .bu{color:var(--soft);font-size:.76rem;}
-  .bron.niet{opacity:.65;}
-  table.mnd{width:100%;border-collapse:collapse;font-size:.78rem;}
-  table.mnd th,table.mnd td{padding:.35rem .4rem;text-align:right;border-top:1px solid var(--line);}
-  table.mnd th:first-child,table.mnd td:first-child{text-align:left;}
-  table.mnd th{color:var(--soft);font-weight:600;font-size:.68rem;text-transform:uppercase;letter-spacing:.06em;}
-  .melding{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 5.5rem);
-    background:var(--card2);border:1px solid var(--gold);color:var(--txt);padding:.6rem 1rem;border-radius:0;
-    font-size:.85rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;max-width:90vw;}
-  .stil{color:var(--soft);font-size:.85rem;line-height:1.55;}
-  /* Ruimte-klassen in plaats van losse stijl-attributen. Elk stijl-attribuut
-     houdt style-src-attr open in de CSP, en dat is een deur die je liever dicht
-     hebt voor iets wat net zo goed een klasse kan zijn. De namen zijn de maat
-     zelf, zodat de bedoeling in de opmaak leesbaar blijft. */
-  .r3{margin-top:.3rem;} .r35{margin-top:.35rem;} .r4{margin-top:.4rem;}
-  .r5{margin-top:.5rem;} .r6{margin-top:.6rem;} .r7{margin-top:.7rem;}
-  .r8{margin-top:.8rem;} .r9{margin-top:.9rem;} .r10{margin-top:1rem;}
-  .o2{margin-bottom:.2rem;} .o3{margin-bottom:.3rem;} .o6{margin-bottom:.6rem;}
-  .kopje{margin:.9rem 0 .3rem;} .kopje2{margin:.9rem 0 .2rem;}
-  .balkjes{margin-top:.9rem;line-height:1;}
-  .rijpad{padding:.5rem 0;}
-  .breed{flex:1 1 14rem;} .half{flex:1 1 12rem;} .smal{flex:1 1 10rem;}
-  .groot2{font-size:1.15rem;} .groot1{font-size:1.05rem;}
-  .keuze{display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;}
-  .toon{display:block;}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/ds/rtg-ds.css">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body data-rtg-context-bron="onderneming" class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body data-rtg-context-bron="onderneming" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard" class="ds-scherm ds-organisatie" data-ds-schermtype="taak">
+<a class="ds-skip" href="#organisatieInhoud">Naar de inhoud</a>
 
 <header>
   <div>
@@ -114,9 +38,9 @@
   <select id="kiezer" class="knop" hidden aria-label="Kies onderneming"></select>
 </header>
 
-<main id="hoofd">
+<main id="organisatieInhoud" tabindex="-1"><div id="hoofd">
   <div class="vak" id="laden"><p class="stil">Bezig met laden...</p></div>
-</main>
+</div></main>
 
 <div class="melding" id="melding" role="status"></div>
 
@@ -133,8 +57,8 @@ const api=(pad,body)=>fetch(pad,{method:'POST',
     if(!r.ok){const e=new Error(d.error||'Er ging iets mis.');e.data=d;e.status=r.status;throw e;}
     return d;});
 
-function meld(t){const m=$('#melding');if(!m)return;m.textContent=t;m.style.opacity='1';
-  clearTimeout(m._t);m._t=setTimeout(()=>{m.style.opacity='0';},3200);}
+function meld(t){const m=$('#melding');if(!m)return;m.textContent=t;m.classList.add('aan');
+  clearTimeout(m._t);m._t=setTimeout(()=>{m.classList.remove('aan');},3200);}
 
 /* De iOS-laag (shared/ios.js) bouwt de kopbalk om: hij leest de header die deze
    pagina meebrengt en zet er zijn eigen navigatiebalk voor in de plaats. Onze
@@ -162,7 +86,7 @@ function toonLeeg(){
     '<p class="subtxt">Een onderneming begint hier voordat er iets bestaat. U hoeft nog niets te weten: '+
     'een werktitel is genoeg, en alles daarna kan wijzigen.</p>'+
     '<div class="rij r10">'+
-    '<label class="veld breed">Werktitel<input id="nieuwNaam" placeholder="Bijvoorbeeld: iets met ramen wassen"></label>'+
+    '<label class="veld breed">Werktitel<input id="nieuwNaam" placeholder="Bijvoorbeeld: iets met ramen wassen"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Idee voorbereiden" data-burgerrecht-doel="nieuwNaam">Idee voorbereiden</button>'+
     '</div><div class="rij r8"><button class="knop prim hoofd" id="nieuwKnop" data-hoofdactie>Begin een onderneming</button></div></div>';
   $('#nieuwKnop').addEventListener('click',async()=>{
     const naam=$('#nieuwNaam').value.trim();
@@ -228,7 +152,7 @@ function vakIntake(){
   return '<div class="vak"><h2>Uw idee en uw cijfers</h2>'+
     '<p class="subtxt">De getallen hieronder zijn van u. Wij rekenen ze door en proberen ze daarna te breken.</p>'+
     '<div class="raster r9">'+
-    '<label class="veld">Branche<select id="f_branche"><option value="">kies...</option>'+br+'</select></label>'+
+    '<label class="veld">Branche<select id="f_branche"><option value="">kies...</option>'+br+'</select></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Bedrijfsplan bekijken" data-burgerrecht-doel="f_branche">Bedrijfsplan bekijken</button>'+
     '<label class="veld">Plaats<input id="f_plaats" value="'+esc(w(d.plaats))+'"></label>'+
     '<label class="veld">Verkoopmodel<select id="f_verkoopmodel"><option value="">kies...</option>'+vm+'</select></label>'+
     '<label class="veld">Prijs per eenheid<input id="f_prijs" type="number" min="0" value="'+esc(w(d.prijs))+'"></label>'+
@@ -380,7 +304,7 @@ function vakZaak(o){
   const kvkVak = o.kvk
     ? '<p class="subtxt">Ingeschreven onder <strong>'+esc(o.kvk)+'</strong>.</p>'
     : '<div class="raster r8"><label class="veld">Inschrijfnummer (KvK of gelijkwaardig) &mdash; optioneel'+
-      '<input id="kvkNr" placeholder="12345678"></label></div>'+
+      '<input id="kvkNr" placeholder="12345678"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Inschrijving voorbereiden" data-burgerrecht-doel="kvkNr">Inschrijving voorbereiden</button></div>'+
       '<div class="rij r8"><button class="knop" id="kvkKnop">Leg mijn inschrijving vast</button></div>'+
       '<p class="stil">Nog niet ingeschreven? Dat hoeft niet: u kunt uw zaak ook zonder aanvragen.</p>';
   const loopt=AANVRAAG&&AANVRAAG.stand&&AANVRAAG.stand!=='geen-aanvraag';
@@ -584,7 +508,7 @@ function vakKas(){
     '<div class="r9"><div class="bron niet"><span><strong>Onzeker: '+euro(k.onzeker.bedrag)+'</strong><br>'+
     '<span class="bu">'+esc(k.onzeker.uitleg)+'</span></span><span class="bu">'+k.onzeker.aantal+' te laat</span></div></div>'+
     (k.stand?'':'<div class="rij r9">'+
-      '<label class="veld smal">Uw banksaldo<input id="kasSaldo" type="number"></label>'+
+      '<label class="veld smal">Uw banksaldo<input id="kasSaldo" type="number"></label><button type="button" class="knop ds-organisatie-voorbereiden" data-ds-actie="Saldo bekijken" data-burgerrecht-doel="kasSaldo">Saldo bekijken</button>'+
       '</div><div class="rij r5"><button class="knop" id="kasKnop">Reken door op mijn saldo</button></div>')+
     '<p class="subtxt r9">'+esc(k.voorbehoud)+'</p></div>';
 }
@@ -753,7 +677,7 @@ function vakCapaciteit(){
   }
   const balk=(c.dagen||[]).filter(d=>d.werkdag||d.bezetting!==null).slice(0,28).map(d=>{
     const p=d.bezetting===null?0:Math.min(100,d.bezetting);
-    const kl=d.bezetting!==null&&d.bezetting>=85?'var(--burgundy)':(d.bezetting>=60?'var(--gold)':'var(--line)');
+    const kl=d.bezetting!==null&&d.bezetting>=85?'var(--ds-detail-rood)':(d.bezetting>=60?'var(--ds-detail-goud)':'var(--ds-lijnkleur)');
     return '<span title="'+esc(d.datum)+': '+(d.bezetting===null?'-':d.bezetting+'%')+'" style="display:inline-block;width:.7rem;height:'+
       Math.max(3,Math.round(p*0.28))+'px;background:'+kl+';margin-right:2px;vertical-align:bottom;border-radius:0;"></span>';
   }).join('');
@@ -884,7 +808,7 @@ const kz=$('#kiezer');
 if(kz)kz.addEventListener('change',async e=>{HUIDIG=e.target.value;await herlaad();});
 
 (async function start(){
-  if(!TOKEN){ $('#hoofd').innerHTML='<div class="vak"><p class="stil">Log eerst in met uw RTG-account.</p></div>'; return; }
+  if(!TOKEN){ $('#hoofd').innerHTML='<div class="vak"><p class="stil">Log eerst in met uw RTG-account.</p><a class="knop" href="/apps/app.html">Naar uw account</a></div>'; return; }
   try{
     const d=await api('/api/onderneming/mijn');
     ONDS=d.ondernemingen||[];

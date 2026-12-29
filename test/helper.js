@@ -1772,9 +1772,18 @@ async function edgeActies(page) {
      een gemigreerd scherm te eisen. */
   if (await page.locator('html[data-ds] .ds-edge__balk [data-ds-edge="acties"]').count() &&
       !await page.locator('body[data-rtg-adaptive-ready="true"]').count()) {
-    if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
     const blad = page.locator('#dsEdgeBlad:not([hidden])');
-    if (!await blad.isVisible()) await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click();
+    // Browserherstel kan na reload nog een scrollgebeurtenis afleveren.
+    // Klapt Edge precies tijdens de klik in, open dan de echte lippenknop;
+    // nooit verborgen bediening forceren of de toestand via script wijzigen.
+    for (let poging = 0; poging < 3 && !await blad.isVisible(); poging++) {
+      if (await page.locator('.ds-edge__ontvouw').isVisible()) await page.locator('.ds-edge__ontvouw').click();
+      try {
+        await page.locator('.ds-edge__balk [data-ds-edge="acties"]').click({ timeout: 2000 });
+      } catch (fout) {
+        if (poging === 2 || !await page.locator('.ds-edge__ontvouw').isVisible()) throw fout;
+      }
+    }
     await blad.waitFor({ state: 'visible' });
     await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     return blad.innerText();

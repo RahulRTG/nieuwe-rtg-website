@@ -225,7 +225,9 @@
     "foundation-school",
     "werktools",
     "webstudio",
-    "appcel"
+    "appcel",
+    "organisatie",
+    "life"
   ],
   "themabaar": [
     "--ds-grond",
@@ -600,6 +602,9 @@
     "public/apps/oog.html": "test/werktools-ds.e2e.js",
     "public/apps/sitemaker.html": "test/webstudio-ds.e2e.js",
     "public/apps/websitestudio.html": "test/webstudio-ds.e2e.js",
-    "public/apps/appcel.html": "test/appstore.e2e.js"
+    "public/apps/appcel.html": "test/appstore.e2e.js",
+    "public/apps/concern.html": "test/organisatie-ds.e2e.js",
+    "public/apps/onderneming.html": "test/organisatie-ds.e2e.js",
+    "public/apps/life.html": "test/life-ds.e2e.js"
   }
 }

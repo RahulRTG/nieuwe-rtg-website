@@ -29410,6 +29410,14 @@
       "gezakt": 2,
       "geprobeerd": 2
     },
+    "worker-neemt-over.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/basis.js",
+      "operator": "route-doel-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 4
+    },
     "workruimte-credential-register.test.js": {
       "soort": "puur",
       "staat": "gezakt",

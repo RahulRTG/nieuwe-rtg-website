@@ -655,7 +655,7 @@ omlaag.
 
 ## `shared/basis.js`
 
-`public/shared/basis/` -- 13 delen, 953 regels in de delen
+`public/shared/basis/` -- 13 delen, 960 regels in de delen
 
 | deel | onderwerp |
 |---|---|

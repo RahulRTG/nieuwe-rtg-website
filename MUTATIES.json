@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T19:24:48.836Z",
-    "commit": "1cd37d08",
+    "op": "2026-12-29T00:35:25.551Z",
+    "commit": "dd6c7bb71",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -21527,6 +21527,13 @@
       "gezakt": 17,
       "scherp": "gezakt"
     },
+    "schoolmeelezen.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "schoolniveau.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21539,6 +21546,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoolopname.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "schoolpeiling.test.js": {

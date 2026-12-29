@@ -1198,3 +1198,11 @@ De bestaande mutatiemotor kwalificeert op `2f1005e56` de exacte combinatiecontro
 zonder skips. `MUTATIES.json` bindt dit aan de gemeten bron en toets. De
 instrument-, budget- en invoercontroles blijven actief; oudere mutatieuitslagen
 blijven aan hun historische bron gebonden.
+
+
+Een aanvullende API-tegenproef vond dat een array met een ontbrekende positie
+geen werkelijke garantie bevat, maar door `Array.some` kon worden overgeslagen.
+De oorzaakopzet inspecteert nu ook die posities en weigert de invoer. De fout is
+apart gereproduceerd (`causal-contrast-sparse-before.tap`); de volledige set telt
+nu 173 geslaagde tests zonder skips (`causal-contrast-complete.tap`). Deze
+bronwijziging vereist nieuwe gerichte mutatiebinding en een verse padreproductie.

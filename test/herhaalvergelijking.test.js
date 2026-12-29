@@ -411,6 +411,7 @@ for (const [naam, wijzig] of [
   ['dubbele rol', f => { f.plan.oorzaakproef.context = 'ingreep'; }],
   ['onbekende garantie', f => { f.plan.oorzaakproef.garanties = ['onbekend']; }],
   ['lege garanties', f => { f.plan.oorzaakproef.garanties = []; }],
+  ['ontbrekende lijstpositie', f => { f.plan.oorzaakproef.garanties = new Array(1); }],
   ['ontbrekende hypothese', f => { delete f.plan.oorzaakproef.hypothese; }],
   ['lege ingreep', f => { f.plan.kandidaten[0].commit = f.maak(f.basis, false, false); }],
   ['lege context', f => { f.plan.kandidaten[1].commit = f.maak(f.basis, false, false); }],

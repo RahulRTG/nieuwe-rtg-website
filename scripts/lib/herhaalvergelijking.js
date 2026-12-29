@@ -76,7 +76,7 @@ function oorzaakOpzet(plan, bomen) {
   if (!p || typeof p.hypothese !== 'string' || !p.hypothese.trim() || p.hypothese.length > 500 ||
       new Set(Object.values(rollen)).size !== 4 || Object.values(rollen).some(id => !bomen.has(id)) ||
       !Array.isArray(p.garanties) || !p.garanties.length || new Set(p.garanties).size !== p.garanties.length ||
-      p.garanties.some(g => !plan.garanties.includes(g)))
+      [...p.garanties].some(g => !plan.garanties.includes(g)))
     throw new Error('Oorzaakproef vereist een hypothese, drie afzonderlijke rollen en geplande garanties.');
   const [basis, ingreep, context, combinatie] = Object.values(rollen).map(id => bomen.get(id));
   const paden = [...new Set([basis, ingreep, context, combinatie].flatMap(b => [...b.keys()]))].sort();

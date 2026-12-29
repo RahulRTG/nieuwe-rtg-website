@@ -43,7 +43,7 @@
    ========================================================================== */
 'use strict';
 const { nu: klokNu } = require('../../lib/klok');
-const X = require('../../lib/xml');
+const X = require('./xml');
 const { controleer } = require('./handtekening');
 
 const PROTO = 'urn:oasis:names:tc:SAML:2.0:protocol';

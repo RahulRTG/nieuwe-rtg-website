@@ -16,7 +16,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const X = require('../server/lib/xml');
+const X = require('../server/sso/saml/xml');
 const { canoniek, EXCLUSIEF } = require('../server/sso/saml/c14n');
 
 const PROTO = 'urn:oasis:names:tc:SAML:2.0:protocol';

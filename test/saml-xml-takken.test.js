@@ -1,4 +1,4 @@
-/* DE EIGEN XML-LEZER EN DE CANONICALISATIE (server/lib/xml.js, c14n.js).
+/* DE EIGEN XML-LEZER EN DE CANONICALISATIE (server/sso/saml/xml.js, c14n.js).
 
    Alles wat een identiteitsprovider ons als SAML-antwoord stuurt, gaat eerst
    door deze lezer. Hij is met opzet streng: een lezer die "ongeveer" leest,
@@ -30,7 +30,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const X = require('../server/lib/xml');
+const X = require('../server/sso/saml/xml');
 const { canoniek, EXCLUSIEF, INCLUSIEF } = require('../server/sso/saml/c14n');
 
 const weigert = (xml, patroon) => assert.throws(() => X.lees(xml), patroon, JSON.stringify(xml));

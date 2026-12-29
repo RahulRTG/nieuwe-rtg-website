@@ -1067,7 +1067,7 @@ const EIGEN_MODULE = new Map([
      samlpoort -> sso/saml/index.js: een verzoek niet verwijderen bij gebruik,
      de org-controle op een verzoek eruit, een assertie zonder ID toelaten. */
   ['samlxsw.test.js', ['server/sso/saml/antwoord.js', 'server/sso/saml/handtekening.js']],
-  ['samlc14n.test.js', ['server/sso/saml/c14n.js', 'server/lib/xml.js']],
+  ['samlc14n.test.js', ['server/sso/saml/c14n.js', 'server/sso/saml/xml.js']],
   ['samlpoort.test.js', ['server/sso/saml/index.js']],
   /* saml-signedinfo-prefix -> handtekening.js: de PrefixList van SignedInfo.
      Zonder deze regel koos de motor xml.js, waar de eerste mutant de parser

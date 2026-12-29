@@ -4,7 +4,7 @@
    het bedrag van een deeltransactie staat in <TxAmt> of rechtstreeks. Beide worden gelezen.
    Alleen GEBOEKTE regels tellen; wat de bank nog verwacht is geen boeking. */
 'use strict';
-const X = require('../../lib/xml');
+const X = require('../../sso/saml/xml');
 const { naarCenten, datumUit, bruikbaar, stop } = require('./bankbestand-vorm');
 const NS = /^urn:iso:std:iso:20022:tech:xsd:camt\.053\.001\.(\d{2})$/;
 

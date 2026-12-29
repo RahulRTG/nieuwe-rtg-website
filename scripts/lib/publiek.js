@@ -124,6 +124,7 @@ const PUBLIEK = new Map([
   ['/api/rtgid/start', 'de identiteitsstroom begint voordat er een sessie is'],
   ['/api/sso/waarheen', 'de SSO-heenweg draagt zijn eigen ondertekende staat'],
   ['/api/sso/start', 'idem; 404 op een onbekende of uitgezette koppeling'],
+  ['/api/sso/instelling', 'zegt op een installatie van een instelling waar de inlogknop heen gaat; elders alleen { eigen: false }'],
   ['/api/sso/saml/start', 'de SAML-heenweg; hetzelfde als /api/sso/start, met een verzoek-ID dat we bewaren om het antwoord tegen te houden'],
   ['/api/sso/saml/acs', 'de provider POST de assertie hierheen -- een sessie bestaat op dat moment nog niet; de POORT is de handtekening plus het eigen verzoek-ID (test/samlxsw.test.js)'],
   ['/api/sso/saml/metadata', 'wat een klant bij zijn provider invult: onze eigen entityID en antwoordadres, geen gegevens'],

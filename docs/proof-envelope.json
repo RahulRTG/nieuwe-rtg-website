@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "46a414895c02dec74a143cbe99ee1b9f3023caf8"
+        "sha": "884f447d66332dec3038d46137adceed72c3d435"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5257849f20433176d28b50081f3e78bccd2e19e3"
+        "sha": "e1b8b0aaba2a74bcd58e25833f7ecb8ef9aa26c9"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0e88f173ba8528f82165478e1437e225d1af334b"
+        "sha": "e0908f30efd1f56a93be135cbb78220532bff0ed"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e333bc4024841de757a138d5c3bc0cdaa39d9dfd"
+        "sha": "8b0618c198060b405f657df8e03031b1d7422466"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0d1f8f1e57755095da3cabbf4231c65858b135d8"
+        "sha": "c3e68952c04c816aee5cc57a468a5774b9454227"
       }
     },
     {
@@ -116,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "859a51e4052bc06465feea9d764bac6b225e9b74"
+        "sha": "7d091901aeeaa8bc406a34a8fe5776bf98ef06d0"
       }
     },
     {
@@ -257,6 +257,32 @@
         "mode": "100644",
         "type": "blob",
         "sha": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
+      }
+    },
+    {
+      "path": "scripts/lib/werkstroom.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0553ce2ab60eb908dce158ad1bd8c5324928a9c3"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "ebf7c4b2f3acfef003bd5cc159f43472dc1f1a91"
+      }
+    },
+    {
+      "path": "test/ci-lokaal.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "40e609c37e51469ca4b13c99cfe32a8bc63aae2d"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "59f976a62bae7aeffeddbbcfdb8b60ddf8be47ba"
       }
     },
     {
@@ -434,6 +460,8 @@
         "scripts/lib/proof-envelope-candidate.js",
         "scripts/lib/proof-envelope-cure.js",
         "scripts/lib/proof-envelope.js",
+        "scripts/lib/werkstroom.js",
+        "test/ci-lokaal.test.js",
         "test/cure-semantiek.test.js",
         "test/fixtures/cure-git-historie.json",
         "test/fixtures/cure-git-paden-recept.json",
@@ -520,6 +548,14 @@
           "blob": "489d35074c7dad93f731a5562b782fe5e832fb4a"
         },
         {
+          "path": "scripts/lib/werkstroom.js",
+          "blob": "0553ce2ab60eb908dce158ad1bd8c5324928a9c3"
+        },
+        {
+          "path": "test/ci-lokaal.test.js",
+          "blob": "40e609c37e51469ca4b13c99cfe32a8bc63aae2d"
+        },
+        {
           "path": "test/herhaalpakket.test.js",
           "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
         },
@@ -572,6 +608,8 @@
             "scripts/lib/pr-voorbereiding.js",
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
+            "scripts/lib/werkstroom.js",
+            "test/ci-lokaal.test.js",
             "test/herhaalpakket.test.js",
             "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
@@ -583,7 +621,7 @@
         },
         "consolidation": {
           "decision": "planned",
-          "finding": "De vernieuwde bronvoorbereiding en de CURE-kandidaatcontrole moeten één vaste voorpoort blijven; dubbele CI-omgevingsblokken en parallelle ketens zijn onjuist.",
+          "finding": "De vernieuwde bronvoorbereiding en de CURE-kandidaatcontrole moeten één vaste voorpoort blijven; dubbele CI-omgevingsblokken en parallelle ketens zijn onjuist. De lokale keten miste de exacte lege CURE-dispatchvorm; PR- en push-commits mogen niet worden vervangen door lege waarden.",
           "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
@@ -604,6 +642,8 @@
             "scripts/lib/pr-voorbereiding.js",
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
+            "scripts/lib/werkstroom.js",
+            "test/ci-lokaal.test.js",
             "test/herhaalpakket.test.js",
             "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
@@ -636,6 +676,8 @@
             "scripts/lib/pr-voorbereiding.js",
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
+            "scripts/lib/werkstroom.js",
+            "test/ci-lokaal.test.js",
             "test/herhaalpakket.test.js",
             "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
@@ -651,7 +693,7 @@
           "outcome": "improved",
           "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten.",
           "remaining": "Algemene oorzaakanalyse, onafhankelijke examens, portfolio-optimalisatie en langdurige effectiviteit blijven open. Lokale instrumentproeven zijn geen volledige productkwalificatie.",
-          "verification": "Gerichte integratieproeven in .release/cure/integration-tests-final.tap; eerdere bronmutaties zijn per exacte historische bron in MUTATIES.json geregistreerd. De volledige kandidaatvoorbereiding wordt afzonderlijk uitgevoerd.",
+          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten.",
           "sources": [
             {
               "path": "scripts/lib/proof-envelope.js",
@@ -677,7 +719,7 @@
         },
         "consolidation": {
           "outcome": "improved",
-          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten.",
+          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen.",
           "remaining": "Geen algemene semantische consolidatie of onafhankelijke bewijsautoriteit toegevoegd; bronlabels bewijzen geen volledige garantie.",
           "verification": "Voorbereidingsproeven controleren bronfasering, weigering, hergebruik en locks; semantische tegenvoorbeelden blijven behouden. De merge neemt de overige main-bronnen ongewijzigd over.",
           "sources": [
@@ -696,6 +738,18 @@
             {
               "path": "test/cure-semantiek.test.js",
               "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
+            },
+            {
+              "path": "scripts/lib/werkstroom.js",
+              "blob": "ebf7c4b2f3acfef003bd5cc159f43472dc1f1a91"
+            },
+            {
+              "path": "test/ci-lokaal.test.js",
+              "blob": "59f976a62bae7aeffeddbbcfdb8b60ddf8be47ba"
+            },
+            {
+              "path": "test/ketenlokaal.test.js",
+              "blob": "1e68b698513acf5228478f5e9be749626de94352"
             }
           ]
         },
@@ -723,7 +777,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "e333bc4024841de757a138d5c3bc0cdaa39d9dfd"
+              "blob": "8b0618c198060b405f657df8e03031b1d7422466"
             }
           ]
         }

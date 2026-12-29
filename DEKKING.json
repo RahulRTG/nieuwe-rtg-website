@@ -1,30 +1,40 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T11:28:37.559Z",
-    "commit": "bda64d5cc63ef6bf190500d94a498cbd5ab128ae",
+    "op": "2026-12-29T17:16:40.885Z",
+    "commit": "cd0b0338b0bed902fadfa343cd762ffb380fde53",
     "broncommit": null,
-    "routesToen": 5829
+    "routesToen": 5851
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 3,
+    "aantalBestanden": 5,
     "bestanden": [
       {
-        "pad": "dekking-bestaand.lijst",
-        "bytes": 189132,
-        "sha256": "bae08a543ecc0ff83c310e86bc5736067eb10428f4269fce68aeed50ceb23afd"
+        "pad": "route0",
+        "bytes": 189203,
+        "sha256": "e6b3a141a5057f318c58b23ddee0b2c0bf9125821d4963ed1c00a5f169d572b7"
       },
       {
-        "pad": "lus.log",
-        "bytes": 3232,
-        "sha256": "e631e8dcf3b605f36968ffb75b2277c8cbbf92ae07514a6272b40bbb866c2e65"
+        "pad": "route1",
+        "bytes": 15608,
+        "sha256": "2a3423d19cd8567b1630eb3742fd537759395c3db09df3bdb2d497971982628a"
       },
       {
-        "pad": "prijs.log",
-        "bytes": 15901,
-        "sha256": "402e8f2816da39d16998a714c603e76d61ba4623b315528951191025c438d910"
+        "pad": "route2",
+        "bytes": 19873,
+        "sha256": "934fab536bb6e729e1cce3ce8a417a1e46a881de3f1c60ca5302a329fd3e09df"
+      },
+      {
+        "pad": "route3",
+        "bytes": 9707,
+        "sha256": "8cfd2b69d26f170a9f7fda72711a79e427e7f0b4bdea218ed6cdedb19d8dcdb8"
+      },
+      {
+        "pad": "route4",
+        "bytes": 2807,
+        "sha256": "adc712587fb94fa1cb83771d03ec0da51ba5dcbb01080ff46975a78decc1fdbb"
       }
     ],
     "suiteStatus": null
@@ -1169,6 +1179,7 @@
     "POST /api/foundation/school/mededeling",
     "POST /api/foundation/school/mijn",
     "POST /api/foundation/school/mijn-rechten",
+    "POST /api/foundation/school/module/casus",
     "POST /api/foundation/school/module/kopieer",
     "POST /api/foundation/school/module/lijst",
     "POST /api/foundation/school/module/maak",
@@ -1188,6 +1199,7 @@
     "POST /api/foundation/school/opdracht/bijlage/toon",
     "POST /api/foundation/school/opdracht/bijlage/weg",
     "POST /api/foundation/school/opdracht/bijlage/wis",
+    "POST /api/foundation/school/opdracht/feedback-opname",
     "POST /api/foundation/school/opdracht/inleveren",
     "POST /api/foundation/school/opdracht/inzending",
     "POST /api/foundation/school/opdracht/lijst",
@@ -1300,6 +1312,7 @@
     "POST /api/foundation/school/vraag/lees",
     "POST /api/foundation/school/vraag/lijst",
     "POST /api/foundation/school/vraag/weg",
+    "POST /api/foundation/school/watals",
     "POST /api/foundation/school/webhook/lijst",
     "POST /api/foundation/school/webhook/proef",
     "POST /api/foundation/school/webhook/weg",
@@ -2541,6 +2554,10 @@
     "POST /api/office/asset/fees",
     "POST /api/office/asset/overzicht",
     "POST /api/office/asset/terugkoop",
+    "POST /api/office/asset/terugkoop/opties",
+    "POST /api/office/asset/terugkoop/risico",
+    "POST /api/office/asset/terugkoop/risico/open",
+    "POST /api/office/asset/terugkoop/risico/opties",
     "POST /api/office/asset/waarde",
     "POST /api/office/atelier",
     "POST /api/office/atelier/collectie",
@@ -2673,6 +2690,9 @@
     "POST /api/office/commercie/ronde",
     "POST /api/office/commercie/zaakabonnement/zet",
     "POST /api/office/commercie/zaakabonnementen",
+    "POST /api/office/commissie",
+    "POST /api/office/commissie/besluit",
+    "POST /api/office/commissie/btw",
     "POST /api/office/concierge",
     "POST /api/office/concierge/voortgang",
     "POST /api/office/connect/afrekening",
@@ -2844,6 +2864,8 @@
     "POST /api/office/mob/overeenkomst",
     "POST /api/office/mob/proef",
     "POST /api/office/mob/storing",
+    "POST /api/office/moderatie",
+    "POST /api/office/moderatie/beslis",
     "POST /api/office/muziek",
     "POST /api/office/muziek/beslis",
     "POST /api/office/nudge",
@@ -3117,6 +3139,7 @@
     "POST /api/office/verify",
     "POST /api/office/vonk/meldingen",
     "POST /api/office/voogdij/besluit",
+    "POST /api/office/voogdij/open",
     "POST /api/office/voornemen/staak",
     "POST /api/office/voornemen/teken",
     "POST /api/office/voornemens",
@@ -4312,6 +4335,7 @@
     "POST /api/staff/inzetbaarheid",
     "POST /api/staff/klok/correctie",
     "POST /api/staff/klok/overzicht",
+    "POST /api/staff/leave/beter",
     "POST /api/staff/leave/request",
     "POST /api/staff/mine",
     "POST /api/staff/mob/cdt/aanmelden",
@@ -4470,6 +4494,8 @@
     "POST /api/supplier/care/agenda",
     "POST /api/supplier/care/gemist",
     "POST /api/supplier/care/nietverschenen",
+    "POST /api/supplier/care/termijn",
+    "POST /api/supplier/care/terugbetaal",
     "POST /api/supplier/care/vastleggen",
     "POST /api/supplier/carriere/bevestig",
     "POST /api/supplier/carriere/intrek",
@@ -4822,6 +4848,10 @@
     "POST /api/supplier/inkoop/bestel",
     "POST /api/supplier/inkoop/markt",
     "POST /api/supplier/inkoop/mijn",
+    "POST /api/supplier/inrichting",
+    "POST /api/supplier/inrichting/basis",
+    "POST /api/supplier/inrichting/rij",
+    "POST /api/supplier/inrichting/rij/weg",
     "POST /api/supplier/kamerplanning",
     "POST /api/supplier/kantoorpakket/aanwezig",
     "POST /api/supplier/kantoorpakket/ai",
@@ -5359,6 +5389,8 @@
     "POST /api/supplier/verkoop/auto/weg",
     "POST /api/supplier/verkoop/deal",
     "POST /api/supplier/verkoop/overzicht",
+    "POST /api/supplier/verkoopafspraak",
+    "POST /api/supplier/verkoopafspraak/aanvaard",
     "POST /api/supplier/verkoopweg/lijst",
     "POST /api/supplier/verkoopweg/publiceer",
     "POST /api/supplier/verkoopweg/wis",

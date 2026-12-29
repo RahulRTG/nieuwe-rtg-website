@@ -55,7 +55,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen; behoud van dynamiek, historie, compatibiliteit en herstel niet automatisch bewezen |
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten zijn modelonafhankelijk herhaalbaar met bron- en omgevingsvoorwaarden; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
 | 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
-| 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: contracten bestaan; gelijkende syntax bewijst geen gelijke bedrijfsregel |
+| 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: persoonsproef weigert twee kortere maar semantisch onjuiste samenvoegingen; geen algemene semantische gelijkwaardigheid |
 | 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning en monotoon gemeten proefverbruik met budgetweigering na opruiming; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
 | 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: acht padgevallen bewaakt en bronvoorwaarden laten exacte recepten vervallen; algemene variantgeneralisatie ontbreekt |
@@ -651,3 +651,43 @@ groen, negen assertiefouten zonder historische inspectievalidatie en 25/25 groen
 na herstel. De bronlezer mat 8/8 groen, een assertiefout zonder omgevingsfilter
 en 8/8 groen na herstel. Dit is instrumentkwalificatie binnen deze scope;
 onafhankelijke examencases en brede semantische kwalificatie blijven open.
+
+## Semantische terughoudendheid bij persoonsregels (29 december 2026)
+
+`node --test test/cure-semantiek.test.js` beproeft twee onjuiste consolidaties
+met de bestaande worktreevergelijker. De proef kopieert de exacte huidige
+`persoonseis.js` en `persoonseis-lijst.js` naar een tijdelijke Git-repository,
+pint het instrument en maakt twee afgeleide kandidaatcommits. Er wordt geen
+productcode gewijzigd en geen nieuw contractregister gebouwd.
+
+De bestaande regels onderscheiden een werksessie van een beschermde handeling.
+Een geverifieerde baliemedewerker mag werken, maar zonder gezien BIG-bewijs
+niet voorschrijven. Kinderopvang stelt weer een eigen werk-eis. Twee functies
+met vergelijkbare code zijn hier dus geen dubbele bedrijfsregel.
+
+Het instrument `test/fixtures/cure-persoonseis.cjs` bewaakt veertien gevallen:
+werk en handelen, identiteit, eigen account, VOG, BIG, farmacie, onbekende
+handelingen, ontbrekende aanvullende werkeisen en het respecteren van
+bronweigeringen voor ingediende, verlopen en ingetrokken stukken. Antwoorden
+van identiteit en vakbewijs zijn synthetisch; de proef kwalificeert niet de
+feitelijke geldigheidsberekening, kluis, routes of juridische juistheid. De
+bestaande persoonsproeven blijven daarnaast draaien.
+
+Gemeten: de basis van 9330 bytes behoudt alle veertien garanties. De variant
+die handelen door werken vervangt is 8215 bytes en verliest zes garanties.
+De omgekeerde variant is 8729 bytes en verliest drie garanties. Beide worden
+afgewezen: NIET_WIJZIGEN, geen voorstel en geen onafhankelijke goedkeuring.
+De bytegrootte maakt alleen de misleidende vereenvoudiging zichtbaar; zij
+bewijst geen onderhoudswinst. Garanties krijgen veto, geen compensatie.
+
+Een onleesbare kandidaat en een ontbrekende API leveren ONVOLDOENDE_BEWIJS.
+De proefuitvoer bindt bronobjecten, instrument, commits en resultaten en
+controleert herstel van de tijdelijke worktrees. De tijdelijke Git-commits
+zijn synthetische experimenten met echte broncode, geen productiehistorie.
+Alle 52 gerichte persoons-, semantiek- en vergelijkingstests slagen zonder skips.
+
+Dit breidt de geteste CURE-dekking uit met een echte domeingrens en blijvende
+regressies in de gewone testsuite. Er is geen veilige productconsolidatie of
+codeverwijdering aangetoond en die is daarom niet uitgevoerd. Dit is geen
+onafhankelijk beheerd examen en geen algemene oplossing voor semantische
+consolidatie, code retirement of Behavioral Evolution Control.

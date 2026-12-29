@@ -26,7 +26,7 @@ const PLEKKEN = Object.freeze([
   { id: 'servicekosten', past: /servicekosten|service.?fee|shared asset|asset.?fee|jaarlijkse kosten/i, href: SCHERM + '#servicekosten', label: 'Servicekosten innen',
     tekst: 'De jaarlijkse servicekosten van Shared Assets int u bij Geldherstel, onder "Servicekosten innen". Elk ticket betaalt hooguit een keer per jaar; wat mislukt, probeert u later opnieuw.' },
   { id: 'mislukking', past: /mislukt|clearing|noodstand|storing bij de bank/i, href: SCHERM + '#mislukking', label: 'Mislukte bankbetaling melden',
-    tekst: 'Een bankbetaling die niet doorging, meldt u bij Geldherstel, onder "Mislukte bankbetaling". Na drie verschillende meldingen gaat de bank vanzelf in de noodstand en lopen betalingen via de kaart.' },
+    tekst: 'Een bankbetaling die niet doorging, meldt u bij Geldherstel, onder "Mislukte bankbetaling". Na drie verschillende meldingen gaat RTG Rekening vanzelf in de noodstand en lopen betalingen via de kaart.' },
   { id: 'terugstorting', past: /terugstort|saldo.*(bankrekening|opnemen|uitbetalen)/i, href: SCHERM + '#terugstorting', label: 'Terugstorting aan leden',
     tekst: 'Of leden hun RTG Pay-saldo naar hun bank mogen terugstorten, staat bij Geldherstel, onder "Terugstorting aan leden". Alleen de boardroom verandert dat, met een passkey.' }
 ]);

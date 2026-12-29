@@ -49,6 +49,14 @@ Eerste normmeting wees uitsluitend het nieuwe, nog niet gemuteerde testbestand
 aan (283 bij norm 282). Na de gerichte mutatie is de volledige normcontrole
 groen zonder normwijziging. Logs `antwoordgrens-integratie.log`,
 `antwoordgrens-mutatie.log` en `antwoordgrens-norm-herhaling.log`.
+Volledige kandidaatvoorbereiding op `28f3d6d95` kon niet starten: de gedeelde
+hostlease is in gebruik door de andere werkboom `github-nieuwe-rtg-website`
+(actieve PID 66441 en BEZIG-rapport gecontroleerd). Niet omzeild. Log
+`antwoordgrens-ready.log`; deze wijziging is nog niet lokaal VOORBEREID.
+Impactselectie: 449 unit- en 14 browserbestanden, volledige CI vereist.
+De vorige gepushte kandidaat `da2bd1596` is inmiddels door de remote
+bewijsvoorcontrole, CodeQL en adversarial-controle; de brede CI draait nog.
+Dat bewijs kwalificeert de nieuwe antwoordgrens niet.
 
 ### Bestaande werkbonnen via Rahul teruglezen — vervolg op 255755475
 

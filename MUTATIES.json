@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T23:10:19.473Z",
-    "commit": "7daa117ae",
+    "op": "2026-12-29T23:41:58.704Z",
+    "commit": "46ec10ec3",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -5695,7 +5695,7 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "scripts/crashproef.js",
-      "operator": "===->!==#0",
+      "operator": "voorwaarde-omkeren#0",
       "gezakt": 3,
       "geprobeerd": 1
     },

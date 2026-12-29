@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T20:32:54.029Z",
-    "commit": "4c8003e8c",
+    "op": "2026-12-29T21:21:10.820Z",
+    "commit": "aea4a3ac8",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -19990,6 +19990,20 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 7,
+      "scherp": "gezakt"
+    },
+    "reisannulering.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "reisannulering.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "reisbalie.e2e.js": {

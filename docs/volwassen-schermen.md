@@ -2678,3 +2678,45 @@ slagen. Twee achtergebleven hulpklassen bij gastinlog zijn verwijderd. De laatst
 browserherhaling gebruikt de opnieuw gebouwde stijlen. Logs:
 `.review/uiteten-build.log`, `.review/uiteten-ds-final.log`,
 `.review/uiteten-check-final.log`, `.review/uiteten-layout-final.log`.
+
+### Sport en Clubkantoor — wedstrijddag en zeven werkplekken
+
+Sport en het Clubkantoor gebruiken nu de centrale DS-root zonder oude
+stijlbladen of eigen stijlblokken. Wedstrijdbeelden, standen, vakken,
+toegangstickets, clubcijfers en beheerformulieren delen een component.
+Stand: **236/332 HTML-schermen**, 96 resterend.
+
+Edge opent in Sport het bord, de stand, ticketkeuze, eigen tickets en de club.
+De tweede vaste sportnavigatie is verwijderd; de vijf tabbladen blijven in de
+inhoud bereikbaar. In het Clubkantoor opent Edge de zeven afdelingen en het
+bestaande cluboverzicht zonder AI. Wisselen van medewerker blijft een expliciete
+actie en wist het werkbeeld. Clubrechten, capaciteit, eenmalige ticketcodes,
+betalingen en bestuursbesluiten blijven bij hun bestaande domeincontrollers.
+
+Bij het opnieuw lezen van Sport verdwijnen oude bord- en ticketgegevens ook
+uit de deelbron. De sponsorhandeling heet nu "Toon interesse aan de club",
+omdat deze knop werkelijk interesse registreert. De neutrale tabmarkering,
+haarlijnen en wereldaccenten komen uit de centrale tokens. De clubcijfers
+staan op mobiel compact naast elkaar; formulieren kunnen bij grote tekst
+omvouwen zonder dat de pagina horizontaal uitloopt.
+
+**26 afzonderlijke lokale tests geslaagd**: vier browserketens, zeven
+voorzijde- en onvolledige-standcontroles en vijftien domeintests. De browser
+controleert de echte ticketaanvraag, QR-code, herladen, bronuitval, gasttoegang,
+teamopslag en het wissen na afmelden. De bestaande clubketen doorloopt alle
+zeven afdelingen op 390 en 1440 pixels en controleert rechten, bronwijziging,
+vertraagde antwoorden en herstel. De domeinproeven bewijzen onder meer dat
+eenzelfde ticketsleutel na een servercrash geen tweede reservering oplevert.
+
+Nieuwe schermproeven meten 390/820/1440 pixels, licht/donker/bordeaux, RTL,
+200% tekst, één Edge en uitsluitend DS-stijlen. Mobiele en desktopbeelden zijn
+visueel bekeken. Bewijs: `.review/sport-tests-final.log`,
+`.review/sport-domain.log`; beelden: `.review/sport-beelden/`.
+Dit is lokale schermvalidatie, geen productiekwalificatie van EAP of Trust
+Anchor. De 912 verlopen APPWERKT-bewijzen blijven open. Niet samengevoegd of
+live gepubliceerd.
+
+Build, DS-controle (236 schermen, geen schendingen) en alle 78 repositoryregels
+slagen. Logs: `.review/sport-build-final.log`, `.review/sport-ds-final.log`,
+`.review/sport-check-final.log`. De ontwerpgrens is aangescherpt met de twee
+verwijderde schermstijlbronnen.

@@ -11,13 +11,13 @@ const lees = bestand => fs.readFileSync(path.join(root, bestand), 'utf8');
 test('LivingOS Sport heeft de drie getekende ervaringen in de Heritage-stijl', () => {
   const html = lees('public/apps/sport.html');
   assert.match(html, /rtg-sport-flow/);
-  assert.match(html, /\/shared\/rtg-sport-2026\.css/);
-  assert.match(html, /Sport · samen · beleven/);
+  assert.match(html, /\/ds\/rtg-ds\.css/);
+  assert.match(html, /data-ds="1"/);
   assert.match(html, /Alles rondom de wedstrijd\. Op het juiste moment/);
   assert.match(html, /Van uw vak tot de aftrap/);
   assert.match(html, /Dichter bij de club\. Zonder iets te missen/);
   for (const stand of ['bord', 'mijn', 'tickets', 'club', 'stand']) {
-    assert.match(html, new RegExp('data-sport="' + stand + '"'));
+    assert.match(html, new RegExp('data-t="' + stand + '"'));
   }
 });
 

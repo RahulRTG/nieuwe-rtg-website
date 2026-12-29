@@ -197,7 +197,8 @@
     "zaal",
     "avond",
     "krant",
-    "uiteten"
+    "uiteten",
+    "sport"
   ],
   "themabaar": [
     "--ds-grond",
@@ -527,6 +528,8 @@
     "public/apps/avond.html": "test/avond-krant-ds.e2e.js",
     "public/apps/krant.html": "test/avond-krant-ds.e2e.js",
     "public/apps/foodcourt.html": "test/uiteten-ds.e2e.js",
-    "public/apps/uitgaan.html": "test/uiteten-ds.e2e.js"
+    "public/apps/uitgaan.html": "test/uiteten-ds.e2e.js",
+    "public/apps/sport.html": "test/sport-ds.e2e.js",
+    "public/apps/sportclub.html": "test/sport-ds.e2e.js"
   }
 }

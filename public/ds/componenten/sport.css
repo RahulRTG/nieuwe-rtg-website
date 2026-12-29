@@ -1,0 +1,56 @@
+/* Wedstrijddag en clubkantoor. Capaciteit, toegang en besluiten blijven bij de club. */
+@layer rtg.component {
+ .ds-sport { background:var(--ds-grond);color:var(--ds-inkt);overflow-wrap:anywhere; }
+ .ds-sport .sport-kop { display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sport .sport-brand { display:flex;flex-wrap:wrap;align-items:baseline;gap:var(--ds-ruimte-4);color:inherit;text-decoration:none; }
+ .ds-sport .sport-brand span { font:400 var(--ds-maat-kop)/1.2 var(--ds-letter-display); }
+ .ds-sport .sport-brand b { font-size:var(--ds-maat-klein);font-weight:400;color:var(--ds-inkt-zacht); }
+ .ds-sport main { max-inline-size:64rem;margin-inline:auto;padding:var(--ds-ruimte-6);padding-block-end:calc(var(--ds-edge-hoogte) + 5rem); }
+ .ds-sport :is(h1,h2,h3,h4) { font-family:var(--ds-letter-display);font-weight:400;line-height:1.25; }
+ .ds-sport h1 { font-size:clamp(2rem,4cqi,3rem);margin-block:var(--ds-ruimte-4); }
+ .ds-sport h2 { font-size:var(--ds-maat-kop); }
+ .ds-sport h3,.ds-sport h4 { font-size:1.35rem;margin-block:var(--ds-ruimte-3); }
+ .ds-sport .sport-intro { max-inline-size:50ch;padding-block:var(--ds-ruimte-6);line-height:1.75; }
+ .ds-sport :is(.meta,.ey,.sport-ey,.status,.vz,.sub,.leeg,small) { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht);line-height:1.75; }
+ .ds-sport :is(.sport-kop,main) :is(button,input,select) { max-inline-size:100%;min-inline-size:0;min-block-size:var(--ds-doel);font:inherit;color:var(--ds-inkt);background:var(--ds-grond);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);padding:var(--ds-ruimte-3); }
+ .ds-sport :is(.sport-kop,main) button { cursor:pointer; }
+ .ds-sport :is(.sport-kop,main) button:hover { border-color:var(--ds-detail-goud); }
+ .ds-sport button:disabled { opacity:.5;cursor:default; }
+ .ds-sport :is(.sport-kop,main) a { color:inherit;min-block-size:var(--ds-doel);display:inline-flex;align-items:center; }
+ .ds-sport :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-sport :is(.tabs,.rij,.sport-section,.sport-ticket-actions,.regel) { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);align-items:center; }
+ .ds-sport .tabs { border-block-end:1px solid var(--ds-lijnkleur);margin-block-end:var(--ds-ruimte-6); }
+ .ds-sport .tabs button { border:0;border-block-end:1px solid transparent; }
+ .ds-sport .tabs button.aan { border-block-end-color:var(--ds-detail-goud); }
+ .ds-sport .rij { margin-block:var(--ds-ruimte-3); }
+ .ds-sport .rij :is(input,select) { flex:1 1 9rem;inline-size:9rem; }
+ .ds-sport :is(.item,.pass,.ai) { border-block-end:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-6); }
+ .ds-sport .sig { border-inline-start:2px solid var(--ds-detail-rood);padding-inline-start:var(--ds-ruimte-4); }
+ .ds-sport :is(.kpis,.keuze) { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));gap:var(--ds-ruimte-4);margin-block:var(--ds-ruimte-6); }
+ .ds-sport .kpis { grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr)); }
+ .ds-sport .kpi { padding-block:var(--ds-ruimte-3);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sport .kpi b { display:block;font:400 1.8rem/1.3 var(--ds-letter-display);font-variant-numeric:tabular-nums; }
+ .ds-sport .keuze button { text-align:start;border:0;border-block-end:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-6); }
+ .ds-sport .keuze .sub { display:block;margin-block-start:var(--ds-ruimte-3); }
+ .ds-sport .login { max-inline-size:32rem;margin-inline:auto;line-height:1.75; }
+ .ds-sport .login :is(input,select,button) { inline-size:100%;margin-block:var(--ds-ruimte-3); }
+ .ds-sport .ai .uit { white-space:pre-wrap;line-height:1.75;margin-block:var(--ds-ruimte-4); }
+ .ds-sport table { inline-size:100%;border-collapse:collapse;font-size:var(--ds-maat-klein);font-variant-numeric:tabular-nums; }
+ .ds-sport :is(th,td) { text-align:start;padding:var(--ds-ruimte-3) var(--ds-ruimte-2);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-sport .sport-table,.ds-sport div.sport-detail:has(> table) { max-inline-size:100%;overflow:auto; }
+ .ds-sport tr.eigen { background:var(--ds-oppervlak-zacht); }
+ .ds-sport .sport-match { display:grid;grid-template-columns:minmax(0,1fr) minmax(4rem,auto) minmax(0,1fr);gap:var(--ds-ruimte-3);align-items:center;padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);text-align:center; }
+ .ds-sport .sport-team,.ds-sport .sport-score { display:flex;flex-direction:column;align-items:center;gap:var(--ds-ruimte-3); }
+ .ds-sport .sport-crest { border-block-end:1px solid var(--ds-detail-goud);padding-block:var(--ds-ruimte-3);font-family:var(--ds-letter-display); }
+ .ds-sport .sport-score b { font:400 1.8rem/1.2 var(--ds-letter-display); }
+ .ds-sport .sport-section { justify-content:space-between;margin-block-start:var(--ds-ruimte-6); }
+ .ds-sport .sport-stadium { padding-block:var(--ds-ruimte-6); }
+ .ds-sport .sport-stadium-copy small { display:block; }
+ .ds-sport .vak { display:block;inline-size:100%;text-align:start;margin-block:var(--ds-ruimte-3); }
+ .ds-sport .vak.aan { border-inline-start:2px solid var(--ds-detail-goud);background:var(--ds-oppervlak-zacht); }
+ .ds-sport .regel { justify-content:space-between;padding-block:var(--ds-ruimte-3); }
+ .ds-sport .sport-ticket { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-6);margin-block:var(--ds-ruimte-6); }
+ .ds-sport .sport-ticket-qr { inline-size:9rem;block-size:9rem;object-fit:contain; }
+ .ds-sport .sport-ticket-code { font:400 1.8rem/1.5 var(--ds-letter-display);overflow-wrap:anywhere; }
+ .ds-sport .melding { position:fixed;inset-inline:var(--ds-ruimte-4);inset-block-end:calc(var(--ds-edge-hoogte) + 2rem);max-inline-size:36rem;margin-inline:auto;padding:var(--ds-ruimte-4);background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);opacity:0;pointer-events:none;z-index:90; }
+}

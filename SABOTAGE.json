@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-10-14T03:35:30.757Z",
-    "commit": "f65ddb2a",
+    "op": "2026-12-29T02:47:47.400Z",
+    "commit": "6df33df2f8",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/sabotage.js",
-    "node": "v22.22.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Gemeten uitslag van npm run sabotage: per systeemwet of het uitzetten van zijn handhaver ECHT iets rood maakte. Niet met de hand bijwerken -- npm run wetten vergelijkt de vingerafdruk van het recept en meldt het als de meting verlopen is.",
   "grens": "Per wet is EEN sabotagezet geprobeerd. \"Raak\" betekent: deze handhaver staat aan en merkt DEZE zet. Het is geen bewijs dat de wet langs geen enkele andere weg te omzeilen is. Wetten met \"mensenwerk\" zijn helemaal niet machinaal beproefd.",
@@ -411,10 +411,10 @@
     },
     "beveiliging-stille-sensor-is-zichtbaar": {
       "stand": "raak",
-      "afdruk": "ac4cc74b28e5a136",
-      "reden": "4. een tikker die elke ronde omvalt, telt zijn fouten en is stil",
+      "afdruk": "21ee35db8c9ab8d5",
+      "reden": "wachtOpWaarde: twee getelde fouten kwam niet binnen 5000ms",
       "wachter": "test:test/sensorstilte.test.js",
-      "duurMs": 5080
+      "duurMs": 10373
     }
   }
 }

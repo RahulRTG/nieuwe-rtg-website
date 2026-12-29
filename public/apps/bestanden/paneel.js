@@ -11,7 +11,8 @@
     });
   };
   var B = function () { return window.RTGBestanden; };
-  var open = null, trigger = null, titel = document.title, hervatten = false;
+  var open = null, trigger = null, titel = document.title, hervatten = false, beurt = 0;
+  function actueel(g) { return !!open && beurt === g; }
   function bron(file) {
     var url = new URL(location.href);
     if (file) url.searchParams.set('bestand', file.id);
@@ -20,9 +21,9 @@
   }
   function hervat(id) {
     if (!/^b[a-f0-9]{12}$/.test(id || '') || open || hervatten) return Promise.resolve(false);
-    hervatten = true;
+    hervatten = true; var g = beurt;
     return B().laad().then(function (ok) {
-      if (!ok || open) return false;
+      if (!ok || open || beurt !== g) return false;
       var file = vind(id);
       if (!file || file.weg || file.verwijderd) {
         B().meld(window.RTGDailyCopy.value('fileUnavailable')); return false;
@@ -40,8 +41,9 @@
     var gevonden = vind(id);
     if (!gevonden) return;
     trigger = document.activeElement;
-    open = gevonden; bron(open);
+    beurt++; open = gevonden; bron(open);
     $('#bkNaam').value = open.naam;
+    $('#bkCode').value = '';
     $('#bkNaam').readOnly = !open.vanMij;
     $('#bkMeta').textContent = (open.mime || '') + ' · ' + B().maat(open.bytes) +
       (open.gewijzigd ? ' · gewijzigd ' + open.gewijzigd.slice(0, 10) : '') + (open.vanMij ? '' : ' · met u gedeeld');
@@ -71,9 +73,9 @@
   function kijk() {
     var mime = String(open.mime || '');
     if (!/^image\/|^text\/|json$/.test(mime) || open.bytes > 2 * 1024 * 1024) return;
-    var id = open.id;
+    var id = open.id, g = beurt;
     B().api('haal', { id: id }).then(function (r) {
-      if (!open || open.id !== id || r.body.error) return;
+      if (!actueel(g) || r.body.error) return;
       var k = $('#bkKijk'); k.hidden = false;
       if (/^image\//.test(mime)) {
         var img = new Image(); img.alt = open.naam; img.src = r.body.dataUrl; k.appendChild(img);
@@ -85,9 +87,9 @@
     });
   }
   function versies() {
-    var id = open.id;
+    var id = open.id, g = beurt;
     B().api('versies', { id: id }).then(function (r) {
-      if (!open || open.id !== id || r.body.error || !(r.body.versies || []).length) return;
+      if (!actueel(g) || r.body.error || !(r.body.versies || []).length) return;
       $('#bkVersieWrap').hidden = false;
       $('#bkVersies').innerHTML = r.body.versies.map(function (v) {
         return '<div class="versierij ds-dag-versierij"><span class="ds-dag-rek">' + esc(String(v.op || '').slice(0, 16).replace('T', ' ')) +
@@ -96,11 +98,13 @@
           '<button class="knop ds-knop" data-vt="' + v.n + '" type="button">Zet terug</button></div>';
       }).join('');
       Array.prototype.forEach.call($('#bkVersies').querySelectorAll('[data-vh]'), function (el) {
-        el.addEventListener('click', function () { haal(+el.dataset.vh); });
+        el.addEventListener('click', function () { if (actueel(g)) haal(+el.dataset.vh); });
       });
       Array.prototype.forEach.call($('#bkVersies').querySelectorAll('[data-vt]'), function (el) {
         el.addEventListener('click', function () {
-          B().api('versieterug', { id: open.id, n: +el.dataset.vt }).then(function (r2) {
+          if (!actueel(g)) return;
+          B().api('versieterug', { id: id, n: +el.dataset.vt }).then(function (r2) {
+            if (!actueel(g)) return;
             if (r2.body.error) return B().meld(r2.body.error);
             B().meld('Teruggezet; de huidige versie is zelf een versie geworden.');
             dicht(); B().laad();
@@ -111,7 +115,10 @@
   }
   /* ---- downloaden: als blob, met de eigen naam ---- */
   function haal(n) {
+    if (!open) return;
+    var g = beurt;
     B().api('haal', n == null ? { id: open.id } : { id: open.id, versie: n }).then(function (r) {
+      if (!actueel(g)) return;
       if (r.body.error) return B().meld(r.body.error);
       var deel = r.body.dataUrl.split(',');
       var bytes = atob(deel[1]), arr = new Uint8Array(bytes.length);
@@ -125,31 +132,44 @@
   }
 
   $('#bkBewaar').addEventListener('click', function () {
+    if (!open) return;
+    var g = beurt;
     B().api('wijzig', { id: open.id, expectedVersion: open.documentVersion, naam: $('#bkNaam').value, map: $('#bkMap').value || null })
       .then(function (r) {
+        if (!actueel(g)) return;
         if (r.body.error) return B().meld(r.body.error);
         B().meld('Bewaard.'); dicht(); B().laad();
       });
   });
   $('#bkSter').addEventListener('click', function () {
-    B().api('wijzig', { id: open.id, expectedVersion: open.documentVersion, ster: !open.ster }).then(function (r) { if (r.body.error) return B().meld(r.body.error); dicht(); B().laad(); });
+    if (!open) return;
+    var g = beurt;
+    B().api('wijzig', { id: open.id, expectedVersion: open.documentVersion, ster: !open.ster }).then(function (r) {
+      if (!actueel(g)) return;
+      if (r.body.error) return B().meld(r.body.error); dicht(); B().laad();
+    });
   });
   $('#bkHaal').addEventListener('click', function () { haal(null); });
   $('#bkNieuwVersie').addEventListener('click', function () { $('#versiekiezer').click(); });
   $('#versiekiezer').addEventListener('change', function () {
     var f = this.files && this.files[0]; this.value = '';
     if (!f || !open) return;
+    var g = beurt;
     B().meld('Bezig met de nieuwe versie.');
     B().stuur(f, open.id).then(function (r) {
+      if (!actueel(g)) return;
       if (r.body.error) return B().meld(r.body.error);
       B().meld('Nieuwe versie geplaatst; de oude staat in de geschiedenis.');
       dicht(); B().laad();
     });
   });
   $('#bkDeel').addEventListener('click', function () {
+    if (!open) return;
+    var g = beurt;
     var code = $('#bkCode').value.trim();
     if (!code) return;
     B().api('deel', { id: open.id, codenaam: code }).then(function (r) {
+      if (!actueel(g)) return;
       if (r.body.error) return B().meld(r.body.error);
       $('#bkCode').value = '';
       open.gedeeldMet = r.body.gedeeldMet || [];
@@ -158,22 +178,29 @@
     });
   });
   $('#bkWeg').addEventListener('click', function () {
+    if (!open) return;
+    var g = beurt;
     var vraag = !open.vanMij ? 'Uzelf van dit gedeelde bestand halen?'
       : (open.weg ? 'Dit bestand voorgoed weggooien, met alle versies?' : 'Naar de prullenbak? Herstellen kan 30 dagen.');
     if (!confirm(vraag)) return;
     B().api(open.vanMij && open.weg ? 'wis' : 'weg', { id: open.id }).then(function (r) {
+      if (!actueel(g)) return;
       if (r.body.error) return B().meld(r.body.error);
       B().meld(r.body.prullenbak ? 'In de prullenbak; herstellen kan 30 dagen.' : 'Gebeurd.');
-      B().laad().then(dicht);
+      B().laad().then(function () { if (actueel(g)) dicht(); });
     });
   });
   $('#bkHerstel').addEventListener('click', function () {
+    if (!open) return;
+    var g = beurt;
     B().api('herstel', { id: open.id }).then(function (r) {
+      if (!actueel(g)) return;
       if (r.body.error) return B().meld(r.body.error);
-      B().meld('Terug in de kluis.'); B().laad().then(dicht);
+      B().meld('Terug in de kluis.'); B().laad().then(function () { if (actueel(g)) dicht(); });
     });
   });
   function dicht() {
+    beurt++;
     $('#bkScrim').classList.remove('open'); document.querySelector('main').inert = false; open = null; bron(null);
     if (trigger && trigger.isConnected) trigger.focus();
     else { var fallback = $('#pad button'); if (fallback) fallback.focus(); }

@@ -158,7 +158,7 @@ omlaag.
 
 ## `apps/bestanden/paneel.js`
 
-`public/apps/bestanden/paneel/` -- 3 delen, 224 regels in de delen, waarvan 1 zonder onderwerp
+`public/apps/bestanden/paneel/` -- 3 delen, 251 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

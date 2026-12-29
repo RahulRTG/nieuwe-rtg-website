@@ -249,12 +249,16 @@ test('na twee minuten telt een vastlegging niet meer', () => {
   assert.equal(volgorde.HOUD_MS, 120000);
 });
 
-test('het geheugen is begrensd: bij te veel afzenders gaat de oudste weg', () => {
-  const T = 2e9, oud = kwam('lid-9'), nieuw = kwam('lid-9');
-  volgorde.legdeVast({ req: nieuw }, in_('schrift'), false, T);
-  for (let i = 1; i < volgorde.MAX; i++) volgorde.legdeVast({ req: kwam('veel-' + i) }, in_('schrift'), false, T);
-  assert.equal(ingehaald(oud, in_('schrift')), true, 'precies vol: alles staat er nog');
-  volgorde.legdeVast({ req: kwam('veel-' + volgorde.MAX) }, in_('schrift'), false, T);
-  assert.equal(ingehaald(oud, in_('schrift')), false);
+test('het geheugen is begrensd: bij te veel afzenders gaat wie het langst niets vastlegde', () => {
+  const T = 2e9, schrift = in_('schrift'), kaft = in_('kaft');
+  const trouwOud = kwam('lid-10'), oud = kwam('lid-9');
+  volgorde.legdeVast({ req: kwam('lid-10') }, kaft, false, T);
+  volgorde.legdeVast({ req: kwam('lid-9') }, schrift, false, T);
+  for (let i = 2; i < volgorde.MAX; i++) volgorde.legdeVast({ req: kwam('veel-' + i) }, schrift, false, T);
+  volgorde.legdeVast({ req: kwam('alleen-logboek') }, in_('apiSpoor'), false, T);   // wie niets vastlegde, neemt geen plek in
+  assert.deepEqual([ingehaald(trouwOud, kaft), ingehaald(oud, schrift)], [true, true], 'precies vol: alles staat er nog');
+  volgorde.legdeVast({ req: kwam('lid-10') }, kaft, false, T);   // lid-10 legt weer iets vast en is daarmee de jongste
+  volgorde.legdeVast({ req: kwam('veel-' + volgorde.MAX) }, schrift, false, T);
+  assert.deepEqual([ingehaald(trouwOud, kaft), ingehaald(oud, schrift)], [true, false], 'lid-9 legde het langst niets vast');
   assert.equal(volgorde.MAX, 50000);
 });

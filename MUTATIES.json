@@ -31128,6 +31128,38 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "bankingos-bestand.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bankingos/bankbestand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "eigen-instelling.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/instelling.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "eigen-instelling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/config/eigen-instelling.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
+    },
+    "hoofdboek.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/bank/hoofdboek.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     }
   }
 }

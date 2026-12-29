@@ -104,10 +104,22 @@ Vastgesteld door de code te lezen op 29 december 2026, niet door elk onderdeel t
 | Operations | klantenservice, interne goedkeuring, incidenten | klachten, geschillen, documenten | | |
 | Open banking, beleggen | | | alles | beide |
 
-**Bekende dubbelingen, nog open:** twee grootboeken (`kern/bank/grootboek.js` en `kern/pay/boeking.js`),
-vier afstemmingen, twee prognoses en twee vormen van periodiek betalen. De regel "één grootboek per
-juridische entiteit" is dus nog niet gehaald. Samenvoegen verandert financiële betekenis en gebeurt als
-eigen, beoordeelde stap.
+**Bekende dubbelingen, nog open:** vier afstemmingen, twee prognoses en twee vormen van periodiek betalen.
+
+### 6a. Eén hoofdboek boven twee deelboeken
+
+RTG Pay (`kern/pay/boeking.js`) en RTG Rekening (`kern/bank/grootboek.js`) blijven deelboeken met eigen
+regels. Daarboven staat één hoofdboek per juridische entiteit: `kern/bank/hoofdboek.js`, zichtbaar in de
+kamer RTG Rekening. Het boekt en bewaart niets, dus er is niets gemigreerd en er is geen derde saldo.
+
+- Het zet klantgeld, leningen, geld van RTG en geld voor derden uit elkaar, over beide boeken heen.
+- Een overgang tussen de boeken heeft in beide helften hetzelfde kenmerk. Een halve overgang valt op, ook
+  als beide boeken apart sluiten of twee fouten elkaar in het saldo opheffen.
+- Een rekening die niet is ingedeeld houdt het hoofdboek open.
+- `nietGedekt` is klantgeld waar volgens de boeken geen geld bij de partner tegenover staat.
+
+**Niet gedaan:** de twee deelboeken in één tabel zetten, een dagafsluiting, en het hoofdboek naast het echte
+saldo van een partner leggen. Dat laatste kan pas als er een partner is.
 
 **Leningen, nog te besluiten:** de rente is altijd één maand over het afgeloste deel, ongeacht de tijd,
 en één kantoormedewerker beslist. Beide wijzigen vraagt een besluit van de eigenaar.
@@ -119,13 +131,29 @@ Eisen van de eigenaar, met de stand op 29 december 2026 uit de code gelezen.
 | Eis | Stand | Wat ontbreekt |
 |---|---|---|
 | Europese cloud | gedeeltelijk: gewone containers, vrij te kiezen S3-adres | de S3-standaard wijst naar een Amerikaanse regio; geen proef bij een Europese aanbieder |
-| Installatie bij de bank | gedeeltelijk: volledige Compose-stack zonder licentieserver | een gesloten netwerk: de live-keuring eist een publiek certificaat en publiek adres |
+| Installatie bij de bank | grotendeels: `RTG_EIGEN_INSTELLING` maakt een installatie van één instelling, ook op een intern adres (par. 7a) | een proef met PostgreSQL en de Compose-stack op een echt gesloten netwerk |
 | Onafhankelijk van AI-leverancier | grotendeels: vijf aanbieders achter één keten, ook lokaal of helemaal uit | een Europees gehost model kan nog niet via de lokale ingang |
-| Open standaarden, dataportabiliteit | gedeeltelijk: JSON met controlegetal, CSV, OIDC, SAML, SCIM | ISO 20022 en MT940 |
-| Geen verplichte afhankelijkheid van RTG | **grotendeels niet**: inloggen vraagt in productie een RTG-account | identiteit volledig bij de bank |
-| Gefaseerd vervangen | gedeeltelijk: afstemmen werkt naast bestaande software | inlezen uit bestaande banksystemen |
+| Open standaarden, dataportabiliteit | grotendeels: camt.053 en MT940 inlezen, JSON met controlegetal, CSV, OIDC, SAML, SCIM | betaalbestanden (pain.001) en camt.053 uitvoeren |
+| Geen verplichte afhankelijkheid van RTG | grotendeels: medewerkers loggen in met de identiteit van de instelling (par. 7a) | updates komen van RTG; het noodaccount is een lokaal account |
+| Gefaseerd vervangen | gedeeltelijk: afstemmen werkt op afschriften uit bestaande software | een directe koppeling met een bestaand banksysteem |
 | Europese opslag, eigen sleutels | gedeeltelijk: de sleutel is van wie installeert | KMS of HSM, sleutel per instelling, regio afdwingen |
 | Migratie en exit | gedeeltelijk: uitvoer, bewaartermijn, vernietigingsbewijs | proefimport, en een exit die de instelling zelf uitvoert |
+
+### 7a. Een installatie van één instelling
+
+`RTG_EIGEN_INSTELLING=<organisatiecode>`, met `deploy/instelling.env.example` als begin:
+
+- Inloggen kan alleen via de OIDC- of SAML-provider van die organisatie. Het eigenaarsaccount is het
+  noodaccount: zonder die deur is de koppeling niet in te stellen of te herstellen.
+- Alleen Werk OS en het beheer staan open; al het andere geeft 403. Het is een lijst van wat mag, dus nieuwe
+  routes staan dicht. Ook gast- en leverancierslinks zijn dicht, want die lopen buiten de provider om.
+- Er loopt geen geld doorheen: zonder `RTG_BETALEN_UIT=1` start de server niet.
+- Een provider op het eigen netwerk staat bij naam in `RTG_SSO_INTERN_HOSTS`. Zonder die lijst wordt elk
+  intern adres geweigerd, ook als een gewone naam in DNS naar binnen wijst.
+
+**Inrichten:** start eerst zonder de vlag, koppel provider, werkruimte en groepen, en zet daarna de vlag aan.
+**Rolverdeling:** op zo'n installatie speelt de eigenaar ervan ook de kantoorkant. Wie de overeenkomst namens
+RTG aanbiedt en factureert, moet dus vooraf zijn afgesproken.
 
 **Afhankelijkheden daaronder.** De server heeft geen npm-pakketten nodig om te draaien. Wel nodig zijn
 Node, PostgreSQL, Redis, ClamAV en een certificaatuitgever. Bouwen en uitgeven loopt via GitHub.
@@ -134,22 +162,23 @@ niet onderzocht. "Onafhankelijk van Amerikaanse technologie" is dus nu niet waar
 
 ## 8. Volgorde hierna
 
-1. ISO 20022-afschriften inlezen (camt.053) in de afstemming, zodat een bank haar eigen bestand gebruikt.
-2. Inloggen met alleen de identiteit van de bank, en een installatie op een gesloten netwerk.
-3. Eén grootboek per juridische entiteit.
-4. KYC, KYB en reserveringen aansluiten; transactiemonitoring als signaal voor een mens.
-5. Rahul en Edge op de bestaande keten: uitleggen en klaarzetten, nooit goedkeuren.
-6. Krediet, treasury en bankproducten, elk pas met een eigenaar en waar nodig een vergunning.
+Gedaan: bankbestanden inlezen, los van RTG draaien, één hoofdboek.
+
+1. KYC, KYB en reserveringen aansluiten; transactiemonitoring als signaal voor een mens.
+2. Rahul en Edge op de bestaande keten: uitleggen en klaarzetten, nooit goedkeuren.
+3. Krediet, treasury en bankproducten, elk pas met een eigenaar en waar nodig een vergunning.
 
 ## 9. Bewijs en grenzen
 
 `test/bankingos.test.js` (regels en de drie rekenvoorbeelden van de eigenaar),
 `test/bankingos-http.test.js` (hele keten, twee instellingen naast elkaar, herstart) en
-`test/bankingosscherm.e2e.js` (de schermen). Alles draait op synthetische instellingen.
+`test/bankingosscherm.e2e.js` (de schermen). `test/bankingos-bestand.test.js` leest de bankbestanden,
+`test/eigen-instelling.test.js` en `.e2e.js` de installatie van een instelling met een echte provider op een
+intern adres, `test/hoofdboek.test.js` het hoofdboek. Alles draait op synthetische instellingen.
 
 **Niet bewezen of nog niet mogelijk:**
 
-- Er is geen echte instelling, geen echt bankbestand en geen juridische of fiscale beoordeling geweest.
+- Er is geen echte instelling, geen echt bankbestand (alleen zelfgemaakte volgens de standaard) en geen juridische of fiscale beoordeling geweest.
 - Alleen een Nederlandse koper met 21% btw. Buitenlands factureren vraagt eerst de juiste verleggingstekst.
 - De pdf van een factuur met RTG als verkoper wacht op de factuurkop uit PR #838.
 - Bewijsstukken zijn verwijzingen. De bestanden zelf blijven bij de instelling.

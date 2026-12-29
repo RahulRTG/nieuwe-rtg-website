@@ -1050,6 +1050,8 @@ const EIGEN_MODULE = new Map([
      bevestigingscontrole weghalen, het recht niet opnieuw rekenen bij de
      uitvoering, en een plan van een ander uitvoerbaar maken. Alle drie raak. */
   ['werkhandeling.test.js', ['server/bedrijf/handeling.js']],
+  // eigen-instelling.e2e.js -> de inlogkant op het scherm; de poort zelf zit in eigen-instelling.test.js
+  ['eigen-instelling.e2e.js', ['public/apps/werk/instelling.js']],
   /* werkgevolg.test.js: nagetrokken met vijf mutaties, alle vijf raak -- de
      wachtende taken van anderen weglaten (toets 2), het rechtenhek op de
      servicekant weghalen (toets 3), een bijwerking in de simulatie zetten

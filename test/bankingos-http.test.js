@@ -2,6 +2,7 @@
    tweede instelling ernaast die er niets van mag zien (BANKINGOS.md). Alles synthetisch. */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), crypto = require('node:crypto');
+const { camt, bestand } = require('./lib/bankbestanden');
 const { stopHard } = require('./helper');
 const opzet = require('./lib/bankingos'), { VOORWAARDEN, nulmeting } = opzet;
 let f, a, b, id, projectId, ref, factuur;
@@ -96,7 +97,12 @@ test('een terecht geschil wordt een creditnota op dezelfde factuur, en alles ove
 });
 test('er is geen tweede factuur in dezelfde maand, en opzeggen laat het vastgestelde staan', async () => {
   const p = { overeenkomstId: id, projectId };
-  await a.goed('afstemming', a.meter, { ...p, maand: '2027-02', bronIntern: 'grootboek', bronExtern: 'afschrift', intern: [rij('C', 1)], extern: [rij('C', 1)] });
+  await a.goed('afstemming', a.meter, { ...p, maand: '2027-02', bronIntern: 'grootboek', bronExtern: 'afschrift',
+    intern: { bestand: bestand(camt({ versie: '08', regels: [{ ref: 'C', c: 1, dag: '2027-02-03' }] }), 'eigen.xml') }, extern: { bestand: bestand(camt({ regels: [{ ref: 'C', c: 1, dag: '2027-02-03' }] }), 'bank.xml') } });
+  const gelezen = Object.values((await a.beeld())[0].projecten).flatMap(x => x.afstemmingen).find(x => x.maand === '2027-02').bestanden;
+  assert.equal(gelezen.extern.vorm, 'camt.053.001.02'); assert.match(gelezen.extern.sha256, /^[0-9a-f]{64}$/); assert.doesNotMatch(JSON.stringify(gelezen), /Tegenpartij/);
+  const zelfde = { bestand: bestand(camt({ regels: [{ ref: 'D', c: 1, dag: '2027-03-03' }] })) };
+  assert.match((await a.doe('afstemming', a.meter, { ...p, maand: '2027-03', bronIntern: 'g', bronExtern: 'a', intern: zelfde, extern: zelfde })).body.error, /hetzelfde bestand/);
   const q = await a.goed('periode', a.meter, { ...p, meting: { van: '2027-02', tot: '2027-02', werkelijk: [{ post: 'pakket', centen: 0, bron: 'Opzegging pakket' }], aftrek: [], kwaliteit: { fout: 1 } } });
   await a.goed('controle', a.controleur, { ...p, periodeId: q.periodeId, akkoord: true, reden: 'gezien' });
   await a.goed('besluit', a.directie, { ...p, periodeId: q.periodeId, akkoord: true });

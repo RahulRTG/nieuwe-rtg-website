@@ -39,26 +39,24 @@
       nul.kwaliteit.map(k => groep('kwaliteit', k.naam + ', ' + (k.richting === 'max' ? 'hoogstens ' : 'minstens ') + k.grens, '<input type="hidden" name="id" value="' + e(k.id) + '">' + veld('waarde', 'Gemeten waarde', 'type="number" step="any" required'))).join('') +
       erbij('aftrek', 'Bijkomende kosten toevoegen') + (q ? veld('reden', 'Reden van de correctie', 'required maxlength="500"') : ''), 'Meting vastleggen', q ? 'data-periode="' + e(q.id) + '"' : '');
   }
+  const SOORT = 'type="file" accept=".xml,.sta,.mt940,.940,.txt,.csv" required';
   const afstemming = () => vorm('afstemming', 'Twee lijsten afstemmen', veld('maand', 'Maand', MAAND) + veld('bronIntern', 'Herkomst van de eigen lijst', 'required maxlength="200"') + veld('bronExtern', 'Herkomst van de externe lijst', 'required maxlength="200"') +
-    veld('intern', 'Eigen lijst (CSV)', 'type="file" accept=".csv,text/csv" required') + veld('extern', 'Externe lijst (CSV)', 'type="file" accept=".csv,text/csv" required') +
-    '<p class="stil">Kolommen, met puntkomma ertussen: referentie;bedrag;valuta;datum;status;soort. De eerste regel is de kop.</p>', 'Vergelijken');
+    veld('intern', 'Eigen lijst', SOORT) + veld('extern', 'Externe lijst', SOORT) +
+    '<p class="stil">Een bankafschrift (camt.053 of MT940) of een CSV, tot 5 MB. Geld eraf is negatief. Een CSV heeft een kopregel en deze kolommen: referentie;bedrag;valuta;datum;status;soort.</p>', 'Vergelijken');
 
   const groepen = (f, naam) => [...f.querySelectorAll('[data-bo-groep="' + naam + '"]')].map(g => Object.fromEntries([...g.querySelectorAll('[name]')].map(x => [x.name, x.value])));
   const kenmerk = (naam, i) => (naam.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30) || 'post') + '-' + (i + 1);
-  function lijst(tekst) {
-    const rijen = tekst.replace(/^\ufeff/, '').split(/\r?\n/).filter(r => r.trim()).slice(1);
-    return rijen.map((r, i) => {
-      const [ref, bedrag, valuta, datum, status, soort] = r.split(';').map(c => c.trim().replace(/^"|"$/g, ''));
-      let b = String(bedrag || ''); if (b.includes(',')) b = b.replace(/\./g, '').replace(',', '.');
-      if (!/^-?\d+(\.\d{1,2})?$/.test(b)) throw new Error('Regel ' + (i + 2) + ' heeft geen geldig bedrag.');
-      return { ref, centen: Math.round(Number(b) * 100), valuta: valuta || 'EUR', ...(datum ? { datum } : {}), ...(status ? { status } : {}), ...(soort ? { soort } : {}) };
-    });
-  }
+  /* Het bestand gaat ongewijzigd mee: de server leest het en legt de vingerafdruk vast. */
+  const bestand = f => new Promise((ok, mis) => {
+    if (f.size > 5 * 1024 * 1024) return mis(new Error(f.name + ' is groter dan 5 MB.'));
+    const r = new FileReader(); r.onerror = () => mis(new Error(f.name + ' is niet te lezen.'));
+    r.onload = () => ok({ bestand: { naam: f.name, data: String(r.result).split(',')[1] || '' } }); r.readAsDataURL(f);
+  });
   /* Van velden naar het bericht. De server keurt alles opnieuw; dit is alleen vertalen. */
   async function lees(f) {
     const los = Object.fromEntries([...f.elements].filter(x => x.name && x.type !== 'file' && !x.closest('[data-bo-groep]')).map(x => [x.name, x.value]));
     if (f.dataset.bo === 'project') return los;
-    if (f.dataset.bo === 'afstemming') return { ...los, intern: lijst(await f.elements.intern.files[0].text()), extern: lijst(await f.elements.extern.files[0].text()) };
+    if (f.dataset.bo === 'afstemming') return { ...los, intern: await bestand(f.elements.intern.files[0]), extern: await bestand(f.elements.extern.files[0]) };
     if (f.dataset.bo === 'nulmeting') return { nulmeting: { ...los, volume: Number(los.volume),
       posten: groepen(f, 'post').map((p, i) => ({ id: kenmerk(p.naam, i), naam: p.naam, centen: naarCenten(p.bedrag), variabelBps: Math.round(Number(p.variabel) * 100), kostenbron: p.kostenbron, bron: p.bron, index: p.index || null })),
       kwaliteit: groepen(f, 'grens').map((k, i) => ({ id: kenmerk(k.naam, i), naam: k.naam, richting: k.richting, grens: Number(k.waarde) })) } };
@@ -69,5 +67,5 @@
       indexen: Object.fromEntries(groepen(f, 'index').map(i => [i.id, { bps: Math.round(Number(i.pct) * 100), bron: i.bron }])),
       kwaliteit: Object.fromEntries(groepen(f, 'kwaliteit').map(k => [k.id, Number(k.waarde)])) } };
   }
-  window.RTGWerkBesparingFormulieren = { project, nulmeting, periode, afstemming, lees, lijst, erbij: naam => DEEL[naam]() };
+  window.RTGWerkBesparingFormulieren = { project, nulmeting, periode, afstemming, lees, erbij: naam => DEEL[naam]() };
 })();

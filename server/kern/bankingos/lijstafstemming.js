@@ -4,7 +4,7 @@
    één bekende RTG-boeking. Deze vergelijkt lijsten van een externe instelling, en verandert
    er NIETS aan: een verschil wordt een punt waar een mens over beslist. */
 'use strict';
-const MAX_RIJEN = 5000, MAX_VERSCHILLEN = 1000;
+const MAX_RIJEN = 20000, MAX_VERSCHILLEN = 1000;
 const UITLEG = {
   MISSING_EXTERNAL: ['staat wel intern en niet extern', 'Controleer of de opdracht is uitgevoerd voordat er iets opnieuw gebeurt.'],
   MISSING_INTERNAL: ['staat wel extern en niet intern', 'Zoek de ontbrekende boeking op en leg die vast met haar bron.'],

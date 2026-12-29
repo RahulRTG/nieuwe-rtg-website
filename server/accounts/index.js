@@ -30,6 +30,7 @@ const kluis = require('./kluis');
 const mirror = require('./mirror');
 const users = require('./users');
 const registratie = require('./registratie');
+const instelling = require('../config/eigen-instelling');
 const staff = require('./staff');
 const staffSessie = require('./staff-sessie');
 const actiebewijs = require('./actiebewijs');
@@ -133,8 +134,16 @@ const api = {
   /* De grendel op nieuwe accounts staat in de GEVEL en niet in ./users.js: alle
      drie de wegen (registreren, de eerste SSO-aanmelding, SCIM) komen hier
      langs, en hij gooit voor schrijfUser iets raakt. */
-  createUser: async (g) => { registratie.eisOpen(); return users.createUser(g); },
-  createUserSync: (g) => { registratie.eisOpen(); return users.createUserSync(g); }
+  createUser: async (g) => { registratie.eisOpen(); instelling.eisInlog({ via: g.via }); return users.createUser(g); },
+  createUserSync: (g) => { registratie.eisOpen(); instelling.eisInlog({ via: g.via }); return users.createUserSync(g); },
+  // Voor de deuren zelf: een nette weigering in plaats van de fout hieronder. Null = mag.
+  lokaalGeweigerd: (user) => instelling.org() && !require('../eigenaar').isEigenaar(api, user) ? { error: instelling.GEWEIGERD, code: 'ALLEEN_EIGEN_INSTELLING' } : null,
+  /* Elke inlogweg krijgt zijn sessie hier. Op een installatie van een instelling geeft alleen
+     haar eigen provider er een uit, en het eigenaarsaccount (../config/eigen-instelling.js). */
+  issueToken: (id, dagen, apparaat, via) => {
+    instelling.eisInlog({ via, eigenaar: !!instelling.org() && require('../eigenaar').isEigenaar(api, users.getUserById(id)) });
+    return users.issueToken(id, dagen, apparaat);
+  }
 };
 
 /* De sessiecontrole hoort bij de identiteitskluis. Aanroepers gaan via deze

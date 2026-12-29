@@ -124,7 +124,7 @@ async function aanmelden(accounts, koppeling, claims) {
      Zakelijke Werk OS-rechten komen afzonderlijk uit de tenantbrug. */
   const user = await accounts.createUser({
     email, username: null, password: onbruikbaarWachtwoord(),
-    tier: 'guest', realName: naam, phone: null
+    tier: 'guest', realName: naam, phone: null, via: 'instelling'
   });
   /* Het adres is door de provider bevestigd; dat is precies wat onze eigen
      bevestigingsmail ook zou vaststellen, dus die stap slaan we over. */

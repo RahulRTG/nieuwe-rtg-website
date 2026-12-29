@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 544 delen, 0 zonder onderwerp.**
+**75 bundels, 546 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 112 delen, 10819 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10905 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -64,6 +64,7 @@ omlaag.
 | `app-main-21.js` | mijn bestellingen: betalen en volgen |
 | `app-main-22.js` | het boekingsblad: de diensten van een partner kiezen |
 | `app-main-23.js` | de lopende rekening bij een partner opvragen |
+| `app-main-230.js` | ledenprijsgarantie: melden dat de zaak het zelf goedkoper aanbiedt |
 | `app-main-23a.js` | RTG OS-schil |
 | `app-main-23b.js` | Afgesplitst van app-main-23.js, dat met dit blok over de 10 KB ging (keuringsregel 13) |
 | `app-main-24.js` | Veiligheid en verbinding |
@@ -132,7 +133,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 10 delen, 1189 regels in de delen
+`public/apps/backoffice/` -- 11 delen, 1220 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -144,6 +145,7 @@ omlaag.
 | `backoffice-02.js` | paspoort-incidenten: RTG beoordeelt of een opgeeiste identiteit vrijkomt |
 | `backoffice-03.js` | Live meekijken bij een SOS: het lid stuurt een WebRTC-aanbod via de office- stream ('ontmoeting-signaal'); wij openen... |
 | `backoffice-03c.js` | DE REISBALIE EN DE INSTELLINGEN -- twee kantoorschermen voor twee deuren die er wel waren maar nergens op uitkwamen |
+| `backoffice-03d.js` | LEDENPRIJSGARANTIE: hier ligt een melding als de zaak haar betwist, als de zaak niet antwoordt, en als zij erkend is... |
 | `backoffice-04.js` | De tijdlijn is schaalvast: de server bladert en zoekt door de volledige historie; het scherm toont altijd 25 regels p... |
 | `backoffice-05.js` | de backoffice: RENDEZ-VOUS -- THE TABLE |
 
@@ -249,7 +251,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 120 delen, 10243 regels in de delen
+`public/apps/leverancier/` -- 121 delen, 10285 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -371,18 +373,18 @@ omlaag.
 | `leverancier-83.js` | de recepten en hun marges |
 | `leverancier-84.js` | de meldingenlijst van de zaak |
 | `leverancier-84a.js` | HET ETEN-WERKBLAD AAN ZIJN KNOPPEN, en de rest van het werkblad zelf |
+| `leverancier-84a1.js` | ledenprijsgarantie: een lid zag uw prijs elders lager |
 | `leverancier-84ab.js` | Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag |
 | `leverancier-84b.js` | Een algemene reserveringsschakelaar geeft RTG geen toestemming voor een Connection-programma |
 
 ## `apps/library/app.js`
 
-`public/apps/library/app/` -- 4 delen, 53 regels in de delen
+`public/apps/library/app/` -- 3 delen, 35 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `app-01.js` | LibraryOS, het scherm: Studio (werken, knooppunten, publiceren, vrijgeven en feedback) |
 | `app-01b.js` | Dezelfde Library-owner: expliciete rechten, publicatie en inhoudelijke feedback |
-| `app-01c.js` | LibraryOS: een editie vrijgeven om te lezen in de lessen van een school |
 | `app-02.js` | LibraryOS, de private Reader: een editie openen en lezen, feedback sturen, en de mobiele weergave |
 
 ## `apps/magnaat-leven.js`
@@ -533,7 +535,7 @@ omlaag.
 
 ## `apps/rtgschool/leer.js`
 
-`public/apps/rtgschool/leer/` -- 4 delen, 394 regels in de delen
+`public/apps/rtgschool/leer/` -- 4 delen, 386 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -544,7 +546,7 @@ omlaag.
 
 ## `apps/schoolpartner/app.js`
 
-`public/apps/schoolpartner/app/` -- 3 delen, 319 regels in de delen
+`public/apps/schoolpartner/app/` -- 3 delen, 315 regels in de delen
 
 | deel | onderwerp |
 |---|---|

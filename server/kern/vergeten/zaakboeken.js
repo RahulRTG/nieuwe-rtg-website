@@ -22,6 +22,7 @@
      suppliers[].klanten  kern/retail/vergeten.js          het winkeldossier weg
      retailApart, paskamerVerzoeken, stylingVoorstellen   kern/retail/vergeten.js   vervallen of weg
      suppliers[].events, wachtlijsten   kern/ervaring/leden/wachtlijst.js   van de lijst af
+     prijsmeldingen       kern/commercie/prijsmelding.js    weg, of een geboekt bedrag zonder persoon
      aandacht, tickets    kern/leverancier/werklijst-vergeten.js   hulpvraag weg, klus zonder persoon
 
    De rekening en het gastprofiel van een restaurant gaan bij ./positie.js, omdat het
@@ -32,7 +33,6 @@
    OPEN, en hier opgeschreven zodat het niet als gedaan leest. Op deze plekken bij een zaak kan
    hij nog staan. Geen domein wist ze, en de wandeling van de bezem komt er niet:
 
-     prijsmeldingen       wat hij goedkoper zag, met zijn bewijs (kern/commercie/prijsmelding.js)
      commerceRetouren     wat hij terugstuurt en waarom (kern/commerce/retour.js)
      horeca               een clublijst, een hotelrekening (kern/horeca/vergeten.js)
 
@@ -64,9 +64,10 @@ module.exports = (kern) => {
     const vakHerinnerd = eis(kern.vakwerk?.herinnerdVergeet, 'vakwerk.herinnerdVergeet');
     const uitjes = eis(kern.ervaringLid?.uitjesVergeet, 'ervaringLid.uitjesVergeet');
     const sleutelVoor = eis(kern.accounts?.sleutelVoor, 'accounts.sleutelVoor');
-    /* Deze twee hangen niet aan de tas van deze route en worden hier gemaakt, op dezelfde
+    /* Deze drie hangen niet aan de tas van deze route en worden hier gemaakt, op dezelfde
        opslag; bij het maken doen zij niets. */
     const notities = require('../klantenboek')({ db, save, scho: (t) => t, boekingenVanZaak: () => [], ordersVanZaak: () => [] });
+    const prijzen = require('../commercie/prijsmelding').maakPrijsmeldingen({ db, save });
     const concepten = require('../rtmail-schrijf')({ db, save, crypto, rtmail });
     const post = require('../rtmail-vergeten')({ db, save, rtmail })(codenaam);
     if (post.wacht && teWissen) teWissen.add({ soort: 'post', wat: codenaam });
@@ -83,6 +84,7 @@ module.exports = (kern) => {
       volgers: volgers.vergeet(db, key),
       winkel: winkel.vergeet(db, key, codenaam),
       uitjes: uitjes(key, codenaam),
+      prijsmeldingen: prijzen.vergeet(key, codenaam),
       werklijst: werklijst.vergeet(db, { key, codenaam, sleutelVoor })
     };
   }

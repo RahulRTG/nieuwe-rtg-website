@@ -3440,6 +3440,13 @@
       "gezakt": 1,
       "geprobeerd": 12
     },
+    "blokkade-terug.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "boarding-pass-credential.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -15199,6 +15206,13 @@
       "gezakt": 7,
       "geprobeerd": 1
     },
+    "mijn-beveiliging.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "mijn-isolatie.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -18965,6 +18979,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "prijsbon.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsbon.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "prijsgarantie.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21064,6 +21086,14 @@
       "operator": "!==->===#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "routezonderscherm.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "scripts/lib/routezonderscherm.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "rtc-relay.e2e.js": {
       "soort": "server",
@@ -28285,6 +28315,13 @@
       "operator": ">=->>#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "wachtwoordbevestiging.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "wachtwoordkosten.test.js": {
       "soort": "puur",

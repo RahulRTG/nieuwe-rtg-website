@@ -87,7 +87,7 @@ function maakPrijsmeldingen({ db, save, nu }) {
   /* Het lid meldt. `betaaldCenten` is wat het lid via de app betaalde,
      `gezienCenten` wat het bij de zaak zelf zag. Het verschil is wat er
      rechtgezet zou worden -- maar dat staat pas vast als iemand het erkent. */
-  function meld({ codenaam, supplierCode, omschrijving, betaaldCenten, gezienCenten, ref, bewijs }) {
+  function meld({ codenaam, key, supplierCode, omschrijving, betaaldCenten, gezienCenten, ref, itemId, aantal, bewijs }) {
     const betaald = Math.round(Number(betaaldCenten) || 0);
     const gezien = Math.round(Number(gezienCenten) || 0);
     if (!codenaam) return { status: 400, error: 'Een melding hoort bij een lid.' };
@@ -96,13 +96,17 @@ function maakPrijsmeldingen({ db, save, nu }) {
       return { status: 400, error: 'Vul in wat u betaalde en wat u bij de zaak zelf zag.' };
     if (gezien >= betaald)
       return { status: 400, error: 'De prijs die u zag is niet lager dan wat u betaalde; er valt niets recht te zetten.' };
+    /* Een product op een bon telt een keer, ook na een afwijzing: anders wordt
+       hetzelfde verschil twee keer rechtgezet. */
+    if (ref && rij().some(x => x.ref === ref && (x.itemId || null) === (itemId || null)))
+      return { status: 409, error: 'Dit product van deze bestelling heeft u al gemeld.' };
 
     const m = {
       id: 'prm_' + Math.random().toString(36).slice(2, 10) + '_' + rij().length,
       codenaam, supplierCode: String(supplierCode).toUpperCase(),
       omschrijving: String(omschrijving || '').slice(0, 200),
       betaaldCenten: betaald, gezienCenten: gezien, verschilCenten: betaald - gezien,
-      ref: ref || null,
+      key: key || null, ref: ref || null, itemId: itemId || null, aantal: aantal || 1,
       bewijs: String(bewijs || '').slice(0, 500) || null,
       status: STATUS.GEMELD,
       at: tijd(), verloop: [{ naar: STATUS.GEMELD, at: tijd() }]
@@ -151,29 +155,47 @@ function maakPrijsmeldingen({ db, save, nu }) {
 
   function publiek(m) {
     return { id: m.id, codenaam: m.codenaam, supplierCode: m.supplierCode,
-      omschrijving: m.omschrijving, betaald: m.betaaldCenten / 100, gezien: m.gezienCenten / 100,
-      verschil: m.verschilCenten / 100, status: m.status, reden: m.reden || null,
-      rechtgezet: m.rechtgezetCenten == null ? null : m.rechtgezetCenten / 100, at: m.at };
+      omschrijving: m.omschrijving, aantal: m.aantal || 1, ref: m.ref || null, bewijs: m.bewijs || null,
+      betaald: m.betaaldCenten / 100, gezien: m.gezienCenten / 100,
+      verschil: m.verschilCenten / 100, status: m.vervallenOp ? 'VERVALLEN' : m.status, reden: m.reden || null,
+      rechtgezet: m.rechtgezetCenten == null ? null : m.rechtgezetCenten / 100,
+      verrekend: !!m.boekingRef, at: m.at };
   }
 
   function lijst(filter) {
     filter = filter || {};
-    return rij().filter(m => (!filter.codenaam || m.codenaam === filter.codenaam) &&
+    return rij().filter(m => (!filter.key || m.key === filter.key) &&
+      (!filter.codenaam || m.codenaam === filter.codenaam) &&
       (!filter.supplierCode || m.supplierCode === String(filter.supplierCode).toUpperCase()) &&
       (!filter.status || m.status === filter.status) &&
-      (!filter.open || OPEN.has(m.status))).slice(0, 200).map(publiek);
+      (!filter.open || OPEN.has(m.status) || (m.status === STATUS.RECHTGEZET && !m.boekingRef && !m.vervallenOp))).slice(0, 200).map(publiek);
   }
+
+  // goedgekeurd en nog niet betaald: het werk van ./prijsverrekening.js
+  const teBetalen = () => eigen.kijk('prijsmeldingen').filter(m => m.status === STATUS.RECHTGEZET &&
+    !m.boekingRef && !m.vervallenOp && m.rechtgezetCenten > 0);
 
   function stand(supplierCode) {
     const alle = rij().filter(m => !supplierCode || m.supplierCode === String(supplierCode).toUpperCase());
     const open = alle.filter(m => OPEN.has(m.status));
     return { aantal: alle.length, open: open.length,
       openCenten: open.reduce((s, m) => s + m.verschilCenten, 0),
-      rechtgezetCenten: alle.filter(m => m.status === STATUS.RECHTGEZET)
+      rechtgezetCenten: alle.filter(m => m.status === STATUS.RECHTGEZET && !m.vervallenOp)
         .reduce((s, m) => s + (m.rechtgezetCenten || 0), 0) };
   }
 
-  return { STATUS, meld, erken, betwist, zetRecht, wijsAf, lijst, stand, vind, publiek, magOvergaan };
+  /* VERGETEN (AVG art. 17). Is het verschil al geboekt, dan blijft het bedrag
+     staan, want het grootboek verwijst ernaar; de persoon en zijn woorden gaan
+     weg. Al het andere gaat weg. Geen save(): kern/vergeten.js legt een wissing
+     in een keer vast. */
+  function vergeet(key, codenaam) {
+    const vanHem = m => m.key ? !!key && m.key === key : !!codenaam && m.codenaam === codenaam;
+    const geboekt = eigen.kijk('prijsmeldingen').filter(m => m.boekingRef && vanHem(m));
+    for (const m of geboekt) Object.assign(m, { key: null, codenaam: null, bewijs: null, reden: null, ref: null });
+    return geboekt.length + eigen.ruim('prijsmeldingen', vanHem);
+  }
+
+  return { STATUS, meld, vergeet, erken, betwist, zetRecht, wijsAf, lijst, teBetalen, stand, vind, publiek, magOvergaan };
 }
 
 module.exports = { maakPrijsmeldingen, STATUS, OVERGANG, OPEN, magOvergaan };

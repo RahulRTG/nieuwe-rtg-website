@@ -19,10 +19,12 @@
    hier opnieuw door een formule, dan bestaan er twee antwoorden op "hoeveel" en
    is de invariant van subsidie.js niets meer waard.
 
-   DRIE REKENINGEN, en ze heten wat ze zijn:
+   WIE ER BETAALT, per verplichting:
 
      rtg:ledenvoordeel   RTG betaalt de korting die het lid kreeg, aan de zaak
-     rtg:prijsgarantie   RTG zet een prijsverschil recht bij het lid
+     partner:<zaak>      de ZAAK zet haar eigen prijsverschil recht bij het lid
+                         (besluit van de eigenaar, 29 december 2026; zo staat het
+                         ook in de partnervoorwaarden)
      rtg:sociaal         de sociale afdracht, tot de rail hem oppakt
 
    WAT DIT NIET DOET: geld het huis uit sturen. De sociale afdracht gaat naar een
@@ -48,13 +50,13 @@ const { maakSleutel } = require('../../db/economische-identiteit');
 
 const REK = {
   ledenvoordeel: 'rtg:ledenvoordeel',
-  prijsgarantie: 'rtg:prijsgarantie',
   sociaal: 'rtg:sociaal'
 };
 
 const subsidie = require('./subsidie');
+const { maakPrijsverrekening } = require('./prijsverrekening');
 
-function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, nu }) {
+function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, nu }) {
   const tijd = nu || klok.nu;
   const boek = typeof boekAsync === 'function' ? boekAsync : null;
 
@@ -103,33 +105,8 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     return { ok: true, geprobeerd: open.length, gelukt, mislukt, afgekeurd, centen };
   }
 
-  /* ---- 2. DE PRIJSGARANTIE: het verschil terug naar het lid ----
-     Pas als de melding op RECHTGEZET staat -- dat is het moment waarop iemand
-     heeft gezegd dat het klopt. `verrekenRef` is het stempel: staat hij er, dan
-     is dit bedrag al bewogen. */
-  async function verrekenPrijsgarantie({ maxPerRonde = 100 } = {}) {
-    if (!boek || !prijsmeldingen) return { ok: false, error: 'geen boekfunctie of meldingen' };
-    const rijen = (db.data && db.data.prijsmeldingen) || [];
-    const open = rijen.filter(m => m.status === 'RECHTGEZET' && !m.boekingRef &&
-      m.rechtgezetCenten > 0).slice(0, maxPerRonde);
-
-    let gelukt = 0, mislukt = 0, centen = 0;
-    for (const m of open) {
-      let r;
-      try {
-        r = await boek({ van: REK.prijsgarantie, naar: rekLid(m.codenaam), centen: m.rechtgezetCenten,
-          soort: 'prijsgarantie', oms: 'Ledenprijsgarantie, verschil rechtgezet', ref: m.id,
-          economischeSleutel: maakSleutel('pay-handeling', ['prijsgarantie', m.id]) });
-      } catch (e) { r = { error: String((e && e.message) || e) }; }
-      if (r && !r.error) {
-        m.boekingRef = (r.boeking || {}).id || null;
-        m.verrekendOp = tijd();
-        gelukt++; centen += m.rechtgezetCenten;
-      } else { m.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200); mislukt++; }
-    }
-    save();
-    return { ok: true, geprobeerd: open.length, gelukt, mislukt, centen };
-  }
+  /* ---- 2. DE PRIJSGARANTIE: de zaak betaalt het verschil aan het lid ---- */
+  const garantie = maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd });
 
   /* ---- 3. DE SOCIALE AFDRACHT: betaalbaar maken zodra de bestemming er is ----
      Geen uitbetaling: die loopt via kern/fonds.js en de betaalopdracht, want
@@ -157,21 +134,20 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
   function openstaand() {
     const voordeel = orders().filter(o => o.voordeelOpbouw && o.voordeelOpbouw.status === 'te_verrekenen');
     const afgekeurd = orders().filter(o => o.voordeelOpbouw && o.voordeelOpbouw.status === 'afgekeurd');
-    const garantie = ((db.data && db.data.prijsmeldingen) || [])
-      .filter(m => m.status === 'RECHTGEZET' && !m.boekingRef);
+    const wachtend = garantie.open();
     const soc = allocatie ? allocatie.stand() : { openCenten: 0 };
     return {
       ledenvoordeel: { aantal: voordeel.length,
         centen: voordeel.reduce((s, o) => s + o.voordeelOpbouw.rtgLegtBijCenten, 0) },
       afgekeurd: { aantal: afgekeurd.length,
         centen: afgekeurd.reduce((s, o) => s + (o.voordeelOpbouw.rtgLegtBijCenten || 0), 0) },
-      prijsgarantie: { aantal: garantie.length,
-        centen: garantie.reduce((s, m) => s + (m.rechtgezetCenten || 0), 0) },
+      prijsgarantie: { aantal: wachtend.length,
+        centen: wachtend.reduce((s, m) => s + (m.rechtgezetCenten || 0), 0) },
       sociaal: { centen: soc.openCenten || 0 }
     };
   }
 
-  return { REK, verrekenLedenvoordeel, verrekenPrijsgarantie, maakSociaalBetaalbaar, openstaand };
+  return { REK, verrekenLedenvoordeel, verrekenPrijsgarantie: garantie.verreken, maakSociaalBetaalbaar, openstaand };
 }
 
 module.exports = { maakVerrekening, REK };

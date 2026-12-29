@@ -161,6 +161,11 @@ test('herstel blijft zichtbaar in dezelfde zaak; intrekken sluit de uitvoerdersp
   assert.equal(zichtbaar[0].stand, 'kapot', 'historie blijft zichtbaar zonder uitvoeringsbelofte');
   assert.deepEqual(eigen.body.antwoord, (await api(LID, { id }, lid)).body);
   assert.equal((await api('/api/member/bureau/zaak/intrek', { id }, lid)).status, 200);
+  const terug = await doe('member', lid, LID, { id });
+  assert.equal(terug.body.antwoord.status, 'ingetrokken');
+  assert.equal(terug.body.antwoord.bericht.alles, false);
+  assert.match(terug.body.antwoord.bericht.tekst, /ingetrokken/);
+  assert.match(terug.body.antwoord.bericht.tekst, /niet automatisch geannuleerd/);
   const ingetrokken = await doe('supplier', zaakA, ZAAK);
   assert.equal(ingetrokken.body.antwoord.opdrachten.filter(o => o.caseRef === id).length, 0);
 });

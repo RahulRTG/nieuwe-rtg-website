@@ -34,6 +34,24 @@ CURE-beoordelingen voor deze integratie:
 - Codeverwijdering: niet van toepassing; geen veilig bewezen redundante
   runtimecode gevonden die voor deze integratie verwijderd moet worden.
 
+### Vervolg na PR: intrekking boven oude bevestigingen
+
+Op geïntegreerde basis `bbae69aaf` bleven gastberichten na intrekking soms
+zeggen dat alles geregeld was, of dat er nog werd gewerkt. Oorzaak:
+`bureau/lus-regels.js: gastBericht` keek alleen naar onderdelen en niet naar
+de actuele opdrachtstatus. De bestaande domeineigenaar geeft nu eerst aan dat
+de opdracht is ingetrokken, zonder externe annulering te claimen. Geen wijziging
+van reserveringen, mandaten of onderdeelhistorie.
+
+Twee nieuwe regressies faalden vóór herstel (pure regel en echte Rahul-HTTP).
+Daarna 230 gerichte tests groen, nul skips. De regelproef bestrijkt lege,
+geplande, bevestigde en geleverde onderdelen en controleert ongewijzigde data.
+Logs: `.release/rahul-universal/pr831-intrekking-voor.log` en `-na.log`.
+CURE: één aangetoonde verkeerde statusclaim hersteld; dezelfde bron voor native
+UI en Rahul, geen parallelle regel; geen runtimecode verwijderd omdat dat hier
+geen bewezen verbetering oplevert. Overige bewijs- en kwalificatiepunten blijven
+open. Externe annulering is nadrukkelijk geen gevolg van deze statusreparatie.
+
 ### Vervolg: eigen conciërgezaken vinden zonder bekend zaaknummer
 
 Op basis van `0d0062adb` is de ontbrekende ontdekstap aangesloten. De bestaande

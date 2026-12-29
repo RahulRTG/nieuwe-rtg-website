@@ -7,7 +7,7 @@
   'use strict';
   var token = '';
   try { token = localStorage.getItem('rtg_office_token') || ''; } catch (e) {}
-  var euro = function (c) { return new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format((Number(c) || 0) / 100); };
+  var euro = function (c) { return new Intl.NumberFormat(document.documentElement.lang || 'nl', { style: 'currency', currency: 'EUR' }).format((Number(c) || 0) / 100); };
   var $ = function (id) { return d.getElementById(id); };
 
   function kaal(pad, body) {

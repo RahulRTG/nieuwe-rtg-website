@@ -5,7 +5,7 @@
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, vandaag, id, cap, bak, plusMin } = maakHulp({ db, save, crypto });
+  const { nu, vandaag, id, cap, zaakbak, plusMin } = maakHulp({ db, save, crypto, schoon });
 
   function demoSalon() {
     return {
@@ -30,7 +30,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       afspraken: [], wachtrij: [], teller: 0
     };
   }
-  const salonVan = bak('beauty', demoSalon);
+  const { zaakVan: salonVan, inrichting } = zaakbak('beauty', 'beauty', demoSalon);
 
   function beautyOverzicht(code) {
     const s = salonVan(code);
@@ -111,6 +111,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
   /* salonVan gaat mee naar buiten omdat de ledenkant (./beautyleden.js) op
      DEZELFDE bak moet werken. Een tweede demoSalon zou een tweede waarheid
      over de agenda zijn, en die lopen altijd uiteen. */
-  return { beauty: { overzicht: beautyOverzicht, boek: beautyBoek, afspraakStatus: beautyStatus,
+  return { beauty: { inrichting, overzicht: beautyOverzicht, boek: beautyBoek, afspraakStatus: beautyStatus,
     uren: beautyUren, walkIn, walkStatus, salonVan } };
 };

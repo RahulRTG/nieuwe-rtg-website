@@ -5,7 +5,7 @@
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, id, cap, bak } = maakHulp({ db, save, crypto });
+  const { nu, id, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
 
   function demoPraktijk() {
     return {
@@ -19,7 +19,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       regel: 'De AI plant alleen afspraken en dossiers; inhoudelijk advies komt altijd van de adviseur zelf.'
     };
   }
-  const advVan = bak('advies', demoPraktijk);
+  const { zaakVan: advVan, inrichting } = zaakbak('advies', 'advies', demoPraktijk);
 
   function advOverzicht(code) {
     const a = advVan(code);
@@ -69,5 +69,5 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { ok: true, afspraak: f };
   }
 
-  return { advies: { overzicht: advOverzicht, dossierMaak, dossierStatus, afspraakBoek } };
+  return { advies: { inrichting, overzicht: advOverzicht, dossierMaak, dossierStatus, afspraakBoek } };
 };

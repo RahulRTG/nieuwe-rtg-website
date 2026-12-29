@@ -94,6 +94,11 @@ module.exports = function bouwKernAanTwee(kern, grens) {
      pistes, liften, het lawineniveau van de berggids, skischool en chalets. */
   Object.assign(kern, require('../kern/alpine')({ db, save, crypto, schoon }));
   require('../routes/alpine')(grens('alpine'));
+  /* Wat een zaak zelf invult voordat haar scherm werkt (kern/inrichting.js). */
+  kern.inrichtingen = Object.fromEntries(Object.entries({ alpine: kern.alpine, marina: kern.marina, gebouw: kern.gebouw,
+    golf: kern.golfclub, fitclub: kern.fitclub, petcare: kern.petcare, beauty: kern.beauty, opvang: kern.opvang,
+    weddings: kern.weddings, advies: kern.advies, polis: kern.polis }).map(([cap, zaak]) => [cap, zaak.inrichting]));
+  require('../routes/inrichting')(grens('inrichting'));
   /* De Lesmaker (kern/lesmaker.js): leraren maken met AI lesstof uit de
      bibliotheken en zetten die live op de klas-PDA van de kinderen. */
   Object.assign(kern, require('../kern/lesmaker')({ db, save, crypto, schoon, anthropic, leeftijdInstr: rtf.leeftijdInstr }));

@@ -1,7 +1,7 @@
 {
   "kind": "Schermafbeeldingen uit de echte RTG-app in een lokale wegwerpomgeving",
   "browser": {
-    "versie": "158.0.8127.88",
+    "versie": "159.0.8154.112",
     "infrastructuur": "/opt/pw-browsers/chromium"
   },
   "viewport": {
@@ -22,8 +22,8 @@
       "route": "/apps/leverancier.html",
       "file": "partner.png",
       "weergave": "Bestaande ingelogde werkplek met proefgegevens",
-      "sourceHash": "6307f28f1ffb068288c38876c52943f48390cb55d7bffa0906aaba41a92c5103",
-      "imageHash": "9ccf7b905c34ce4adbc96ae83a17618314224676c3bbdc5f503e9681da1e8932"
+      "sourceHash": "2deda96290b56026e8e208af80937479d297d9efec421e7af0a7aab7e6e29412",
+      "imageHash": "efab1c82cb7476a907570773d55acb71cb7e64dc1416fa0e8fbbeb27f76242f8"
     },
     {
       "id": "gebruiker",

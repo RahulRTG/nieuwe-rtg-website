@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T09:54:58.950Z",
-  "commit": "00dad88e",
+  "op": "2026-12-29T10:00:33.915Z",
+  "commit": "7840d21a",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -1204,6 +1204,7 @@
     "server/kern/commercie/overgang.js",
     "server/kern/commercie/prijsbon.js",
     "server/kern/commercie/prijsmelding.js",
+    "server/kern/commercie/prijsverrekening.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/risicouitzondering.js",
     "server/kern/commercie/ronde.js",
@@ -5705,6 +5706,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -6060,6 +6062,9 @@
     },
     {
      "pad": "server/config"
+    },
+    {
+     "pad": "server/data"
     },
     {
      "pad": "server/db"

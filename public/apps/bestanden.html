@@ -47,6 +47,23 @@
      rij onder de kop. -->
 <div class="rtg-duimbalk"><button class="knop vol ds-knop" id="kies" data-rtg-edge-bar data-ds-actie type="button" data-hoofdactie data-i18n="dailyField.upload">Upload</button></div>
 <main class="ds-dag-main">
+<section id="dropPilot" class="ds-dag-ruimte" hidden aria-label="RTG Drop-proef" data-i18n-aria="dailyField.dropTrialLabel">
+  <h2 data-i18n="dailyField.dropTrial">RTG Drop · synthetische proef</h2>
+  <p data-i18n="dailyField.dropHelp">Alleen het vaste proefdocument kan worden aangeboden. Leestoegang verloopt of stopt bij een bronwijziging. Een ontvangen kopie blijft zelfstandig bestaan.</p>
+  <div id="dropCreate"><label for="dropRecipient" data-i18n="dailyField.dropRecipient">Codenaam ontvanger</label>
+    <input id="dropRecipient" class="ds-invoer" maxlength="100">
+    <div hidden><label for="dropKind" data-i18n="dailyField.dropKind">Overdracht</label>
+      <select id="dropKind" class="ds-invoer">
+        <option value="SHARE" data-i18n="dailyField.dropShare">Alleen leestoegang</option>
+        <option value="COPY" disabled data-i18n="dailyField.dropCopy">Zelfstandige kopie</option>
+      </select>
+    </div>
+    <button id="dropPrepare" class="ds-knop" type="button" data-i18n="dailyField.dropOfferOpen">Geopend proefdocument aanbieden</button>
+  </div>
+  <button id="dropRefresh" class="ds-knop" type="button" data-i18n="dailyField.dropRefresh">Ververs status</button>
+  <p id="dropStatus" role="status" aria-live="polite"></p>
+  <div id="dropRows"></div><pre id="dropContent" hidden></pre>
+</section>
 <section id="dailyIntro" aria-label="Bestanden" data-i18n-aria="dailyField.files"></section>
   <div class="daily-content ds-dag-daily-content">
   <input class="ds-invoer veld s-4t7hy3 ds-dag-breed" id="zoek" type="search" placeholder="Zoek in uw bestanden" data-i18n-ph="daily.fileSearch" aria-label="Zoeken"
@@ -83,7 +100,18 @@
     <div id="bkKijk" hidden></div>
     <label for="bkMap" data-i18n="dailyField.inFolder">In map</label>
     <select class="ds-invoer veld ds-dag-breed" id="bkMap"></select>
-    <div id="bkDeelWrap">
+    <div id="dropPanel" hidden>
+<label for="dropPanelRecipient" data-i18n="dailyField.dropPanelRecipient">RTG Drop · codenaam ontvanger</label>
+<input id="dropPanelRecipient" class="ds-invoer" maxlength="100">
+    <div hidden><label for="dropPanelKind" data-i18n="dailyField.dropKind">Overdracht</label>
+      <select id="dropPanelKind" class="ds-invoer">
+        <option value="SHARE" data-i18n="dailyField.dropShare">Alleen leestoegang</option>
+        <option value="COPY" disabled data-i18n="dailyField.dropCopy">Zelfstandige kopie</option>
+      </select>
+    </div>
+<button id="dropPanelPrepare" class="ds-knop" type="button" data-i18n="dailyField.dropOffer">Proefdocument aanbieden</button>
+</div>
+<div id="bkDeelWrap">
       <label for="bkCode" data-i18n="dailyField.shareFile">Delen op codenaam (kijken en nieuwe versies)</label>
       <div class="rij ds-dag-rij"><input class="ds-invoer veld ds-dag-rek ds-invoer" id="bkCode" maxlength="60" placeholder="Codenaam" data-i18n-ph="dailyField.codename">
         <button class="knop ds-knop" id="bkDeel" type="button" data-i18n="dailyField.share">Deel</button></div>
@@ -121,6 +149,12 @@
 <script src="/shared/document-capability.js"></script>
 <script src="/apps/bestanden/app.js"></script>
 <script src="/apps/bestanden/paneel.js"></script>
+<script src="/shared/linkkaart.js"></script>
+<script src="/shared/qr.js"></script>
+<script src="/shared/qrteken.js"></script>
+<script src="/apps/bestanden/drop-bevestiging.js"></script>
+<script src="/apps/bestanden/drop-voorbereiding.js"></script>
+<script src="/apps/bestanden/drop.js"></script>
 <script src="/shared/gebaar.js"></script>
 <script src="/shared/adaptief.js" defer></script>
 <script src="/shared/adaptief/grammatica.js" defer></script>

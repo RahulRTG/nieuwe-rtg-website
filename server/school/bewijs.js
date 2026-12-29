@@ -28,10 +28,10 @@ module.exports = (sctx) => {
     const l = (k.leerlingen || []).find(x => x.sleutel === sleutel);
     return l && l.gezinCode && l.profielId && rtfHandle ? rtfHandle(l.gezinCode, l.profielId) : null;
   };
-  // de leerdoelen die in deze klas aan de orde zijn: uit de toetsen en het huiswerk
+  // de leerdoelen die in deze klas aan de orde zijn: uit de toetsen, het huiswerk en de opdrachten
   const doelenVanKlas = (k) => [...new Set([].concat(
     ...(k.toetsen || []).map(t => t.doelen || []),
-    (k.huiswerk || []).map(h => h.doel).filter(Boolean)))];
+    (k.huiswerk || []).concat(k.opdrachten || []).map(h => h.doel).filter(Boolean)))];
 
   /* ---------- een observatie vastleggen ---------- */
   router.post('/school/bewijs/observatie', (req, res) => {

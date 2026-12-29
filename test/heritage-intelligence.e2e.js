@@ -226,7 +226,7 @@ test('Heritage Intelligence: input, route context and stable reachable controls'
     await t.test('The map remains a native canvas that fills the Canvas surface', async () => {
       await withPage(390, async page => {
         await page.goto(server.base + '/apps/navigatie.html', {waitUntil:'domcontentloaded'});
-        await page.waitForSelector('.ds-edge__balk');
+        await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
         await page.waitForSelector('canvas#kaart.ds-canvas__vlak');
         await page.locator('.rtgplek .nee').click();
         const vul = async () => {

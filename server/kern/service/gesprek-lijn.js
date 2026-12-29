@@ -12,8 +12,10 @@
    ========================================================================== */
 'use strict';
 
+const MAX_GESPREKKEN = 5000;
+
 module.exports = function maakGesprekLijn(c) {
-  const { G, vind, ververs, stand, kort, magBellen, nu, schoon,
+  const { G, bak, vind, ververs, stand, kort, magBellen, nu, schoon,
     zaken, loop, save, crypto, sseToCustomer, sseToOffice } = c;
 
   /* ---------------------------------------------------------- opbellen ---- */
@@ -22,7 +24,7 @@ module.exports = function maakGesprekLijn(c) {
      kan een collega het overnemen. Is er geen zaak, dan wordt er een geopend --
      dat is geen administratie maar precies de reden dat dit beter is dan
      telefonie. */
-  function bel({ melder, tier, zaakId, video, titel, ondersteuning = false } = {}) {
+  async function bel({ melder, tier, zaakId, video, titel, ondersteuning = false } = {}) {
     if (!melder) return { status: 400, error: 'Een gesprek zonder melder kan niemand aannemen.' };
 
     /* Een meekijksessie is geen premium telefoondienst. Zij bestaat alleen bij
@@ -41,6 +43,7 @@ module.exports = function maakGesprekLijn(c) {
        terug -- dus geen tweede rinkel, wel een lege tweede zaak in de wachtrij.
        Gevonden met de kale meetronde; de toets keek naar het gesprek en niet
        naar het aantal zaken, en zag het dus niet. */
+    await ververs();
     const lopend = G().find(g => g.melder === String(melder) && stand(g) === 'rinkelt');
     if (lopend) return { ok: true, gesprek: kort(lopend), zaak: lopend.zaak, let: 'Uw oproep stond al klaar.' };
 
@@ -56,8 +59,18 @@ module.exports = function maakGesprekLijn(c) {
     const g = { id: 'GSP-' + crypto.randomBytes(4).toString('hex').toUpperCase(),
       zaak: z.id, melder: String(melder), video: !!video, ondersteuning: !!ondersteuning, status: 'rinkelt',
       at: nu(), mens: null, aangenomenAt: null, beeindigdAt: null, seconden: null };
-    G().unshift(g);
-    if (G().length > 5000) G().pop();
+    const lijst = bak();
+    lijst.unshift(g);
+    /* Vol: het oudste AFGELOPEN gesprek gaat eruit. Een lopend gesprek nooit, ook
+       niet als het achteraan staat. */
+    if (lijst.length > MAX_GESPREKKEN) {
+      let weg = -1;
+      lijst.forEach((x, i) => {
+        if (['rinkelt', 'bezig'].includes(stand(x))) return;
+        if (weg < 0 || String(x.at) < String(lijst[weg].at)) weg = i;
+      });
+      if (weg >= 0) lijst.splice(weg, 1);
+    }
     loop.noteer(z, { wat: ondersteuning ? 'meekijksessie' : 'gesprek', naar: 'rinkelt',
       gesprek: g.id, video: !!video, toestemming: ondersteuning ? 'nog niet gedeeld' : null });
     save();
@@ -108,6 +121,8 @@ module.exports = function maakGesprekLijn(c) {
 const SIGNALEN = ['accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy', 'tekst'];
   async function signaal(id, { van, wie, kind, payload } = {}) {
     let g = vind(id);
+    // Onbekend, of net door een ander proces aangenomen: eerst opnieuw kijken.
+    if (!g || (van === 'mens' && String(wie) !== g.mens)) { await ververs(); g = vind(id); }
     if (!g) return { status: 404, error: 'Deze oproep kennen wij niet.' };
     if (!SIGNALEN.includes(String(kind))) return { status: 400, error: 'Onbekend signaal.' };
     if (stand(g) === 'beeindigd') return { status: 400, error: 'Dit gesprek is voorbij.' };
@@ -134,33 +149,6 @@ const SIGNALEN = ['accept', 'offer', 'answer', 'ice', 'hangup', 'decline', 'busy
     return { ok: true };
   }
 
-  async function eind(id, { door } = {}) {
-    await ververs();
-    const g = vind(id);
-    if (!g) return { status: 404, error: 'Deze oproep kennen wij niet.' };
-    if (g.status === 'beeindigd') return { ok: true, gesprek: kort(g), let: 'Dit gesprek was al voorbij.' };
-    const was = stand(g);
-    g.status = 'beeindigd'; g.beeindigdAt = nu();
-    g.seconden = g.aangenomenAt ? Math.round((Date.parse(g.beeindigdAt) - Date.parse(g.aangenomenAt)) / 1000) : null;
-    const z = zaken.vind(g.zaak);
-    if (z) {
-      /* EEN GEMIST GESPREK IS GEEN NUL SECONDEN. Wie hier een duur van 0 zou
-         wegschrijven, telt straks gemiste oproepen mee in een gemiddelde
-         gespreksduur -- en dan wordt dat gemiddelde beter naarmate er minder
-         mensen worden geholpen. */
-      loop.noteer(z, { wat: 'gesprek', naar: was === 'rinkelt' ? 'gemist' : 'beeindigd',
-        gesprek: g.id, door: schoon(door, 60) || null, seconden: g.seconden });
-      if (was === 'rinkelt') {
-        loop.bericht(z.id, { van: 'systeem',
-          tekst: 'U heeft gebeld en wij hebben niet opgenomen. Uw melding staat hier; wij reageren erop.' });
-      }
-    }
-    save();
-    if (typeof sseToCustomer === 'function') {
-      try { sseToCustomer(g.melder, 'servicebel', { kind: 'hangup', gesprek: g.id, zaak: g.zaak }); } catch (e) {}
-    }
-    return { ok: true, gesprek: kort(g) };
-  }
-
-  return { bel, neem, signaal, eind };
+  const { eind, eindVanMens } = require('./gesprek-einde')(c);
+  return { bel, neem, signaal, eind, eindVanMens };
 };

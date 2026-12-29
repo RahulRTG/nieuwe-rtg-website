@@ -54,6 +54,12 @@ const VRAGEN = [
     huidig: nuTermijn('locatie'),
     voorbeeld: '24 uur na afronding van de rit' },
 
+  { id: 'loskoppeltermijn', groep: 'Bewaartermijnen', veld: 'loskoppeltermijn', soort: 'tekst', min: 4,
+    vraag: 'Hoe lang na "verwijder mijn gegevens" mag een oude bestelling, boeking of rit nog aan het lid gekoppeld blijven?',
+    waarom: 'De zaak moet een klacht of terugbetaling nog kunnen afhandelen, maar niet voor altijd. Laat een jurist of accountant de termijn vaststellen. Daarna blijft de administratie staan, zonder het lid.',
+    huidig: nuTermijn('los'),
+    voorbeeld: 'Het aantal dagen, met wie het vaststelde en waarom' },
+
   { id: 'dpia', groep: 'Bewaartermijnen', veld: 'dpia', soort: 'ja-nee-reden',
     vraag: 'Is er een DPIA (gegevensbeschermingseffectbeoordeling) uitgevoerd voor de zorg- en allergiegegevens?',
     waarom: 'Zorggegevens zijn een bijzondere categorie (art. 9). Bij grootschalige verwerking daarvan is een DPIA in de regel verplicht vóór je begint -- niet achteraf.',

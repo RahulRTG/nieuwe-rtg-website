@@ -23,7 +23,7 @@ function setup(t) {
     if (/wal_checkpoint/i.test(text)) checkpoints.push(text);
     return stmt;
   });
-  const sqlite = require('../server/db/sqlite'); sqlite.loadSqlite(); sql.length = 0;
+  const sqlite = require('../server/db/sqlite'); p.db.data = sqlite.loadSqlite(); sql.length = 0;
   assert.ok(writer, 'observatie gebruikt de echte schrijver, niet de tweede lezer');
   return { ...p, sqlite, writer, sql, checkpoints, mode, exec, prepare };
 }

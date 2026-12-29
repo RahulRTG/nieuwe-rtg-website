@@ -20,6 +20,7 @@
    nooit ongedaan maken: het bericht is dan al bezorgd, en dat is de belangrijkste helft. */
 'use strict';
 const MASSA = require('./rtmail-massa');
+const { busVan, GEWIST } = require('./rtmail-adres');
 
 module.exports = ({ crypto, store, save, ruimte, zegel, scanLinks, normAdres, zelfdeBus, schoonBron, vertrouwd, kap, SYSTEEM, klokDatum }) => {
   let naBezorging = null, adresOplosser = null;
@@ -30,6 +31,7 @@ module.exports = ({ crypto, store, save, ruimte, zegel, scanLinks, normAdres, ze
   function maak({ van, naar, onderwerp, tekst, soort, bron, aantalDicht } = {}, links, nummer) {
     const opgegeven = normAdres(naar);
     if (!opgegeven) return { error: 'Geen geldig ontvang-adres.' };
+    if (busVan(opgegeven) === GEWIST) return { error: 'Dit lid heeft zijn gegevens laten wissen; een bericht komt niet meer aan.' };
     // alias -> postvak (rtmail-inst.js aliasDoel)
     let naarA = opgegeven, viaAlias = null, doel = null;
     try { doel = adresOplosser ? normAdres(adresOplosser(opgegeven) || '') : ''; } catch (e) { console.warn('[rtmail] alias', e.message); }

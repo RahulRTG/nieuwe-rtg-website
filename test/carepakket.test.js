@@ -24,7 +24,7 @@ function wereld(antwoord) {
     if (r.ok && o.idem) naad.betaald.set(o.idem, r);
     return r;
   };
-  const care = maakCare({ db, save: () => {}, crypto, schoon: (v, n) => String(v == null ? '' : v).slice(0, n || 200),
+  const care = maakCare({ db, demoAanbod: true, save: () => {}, crypto, schoon: (v, n) => String(v == null ? '' : v).slice(0, n || 200),
     notify: () => {}, zorgVoor: () => null, zorgMee: () => null, metingVanBehandelaar: () => null, betaalZaak });
   const sess = { key: 'user-1', tier: 'rtg' };
   const datum = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
@@ -33,6 +33,13 @@ function wereld(antwoord) {
 }
 const ok = async (o) => ({ ok: true, betaaldCenten: o.centen, boeking: 'PB-' + o.idem });
 const opgeslagen = (w, ref) => w.db.data.carePakketBoekingen.find((x) => x.ref === ref);
+test('een zorgpakket voedt geen commercieel puntenprofiel',async()=>{
+  const w=wereld(ok), bk=w.boek(), doorgiften=[];
+  const r=await w.care.carePakketBetaal(w.sess,bk.ref,(...a)=>doorgiften.push(a));
+  assert.equal(r.ok,true);
+  assert.equal(w.naad.betaald.size,2,'beide vereiste financiële boekingen blijven bestaan');
+  assert.deepEqual(doorgiften,[]);
+});
 
 test('de verdeling telt exact op tot de pakketprijs, naar verhouding van de losse prijzen, met de afronding bij het hotel', async () => {
   const w = wereld(ok);

@@ -144,7 +144,7 @@ test('1. een afgerond ticket gaat verzegeld het archief in en komt er compleet w
 test('2. een oud plat archief blijft leesbaar en wordt voor de dagkopie een keer omgezet', async () => {
   const w = wereld();
   w.plat([ticket('OUD-1'), ticket('OUD-2')]);
-  fs.writeFileSync(path.join(w.map, 'boekingen-afgekapt.jsonl'), JSON.stringify(ticket('STAART-1')) + '\n');
+  fs.writeFileSync(path.join(w.map, 'directBetalingen-afgekapt.jsonl'), JSON.stringify(ticket('STAART-1')) + '\n');
   assert.deepEqual(w.refs(), ['OUD-1', 'OUD-2'], 'plat gaat gewoon open');
   w.db.data.orders = [ticket('NIEUW-1')];
   w.archief.archiveerNu();
@@ -153,13 +153,13 @@ test('2. een oud plat archief blijft leesbaar en wordt voor de dagkopie een keer
   assert.equal(await w.backup(), true);
   assert.deepEqual(leesbaarIn(w.dir), [], 'nergens leesbaar, ook niet in de dagkopie die er direct na kwam');
   assert.deepEqual(w.refs(), ['OUD-1', 'OUD-2', 'NIEUW-1'], 'en er is niets weg of verwisseld');
-  assert.deepEqual([...regels.lees(path.join(w.map, 'boekingen-afgekapt.jsonl'), assert.fail)].map(o => o.ref), ['STAART-1']);
+  assert.deepEqual([...regels.lees(path.join(w.map, 'directBetalingen-afgekapt.jsonl'), assert.fail)].map(o => o.ref), ['STAART-1']);
   assert.equal(fs.statSync(w.bestand).mode & 0o777, 0o600);
 
   const eerst = fs.readFileSync(w.bestand);
   assert.equal(await w.backup(), true);
   assert.ok(fs.readFileSync(w.bestand).equals(eerst), 'de tweede ronde raakt het bestand niet meer aan');
-  assert.deepEqual(fs.readdirSync(w.map).sort(), ['boekingen-afgekapt.jsonl', path.basename(w.bestand)].sort(), 'en er blijft niets naast liggen');
+  assert.deepEqual(fs.readdirSync(w.map).sort(), ['directBetalingen-afgekapt.jsonl', path.basename(w.bestand)].sort(), 'en er blijft niets naast liggen');
 });
 
 test('3. in de vloot met een gedeelde map zet alleen de groep om die er ook in archiveert', () => {
@@ -287,22 +287,23 @@ test('10. de afgekapte staart van het grootboek gaat dezelfde weg', () => {
   const kap = path.join(TMP, 'kap.js');
   fs.writeFileSync(kap, `
 const { db } = require(${JSON.stringify(path.join(ROOT, 'server', 'db'))});
-const { boekingenVoegToe } = require(${JSON.stringify(path.join(ROOT, 'server', 'db', 'tx'))});
-db.data = { orders: [], boekingen: [] };
-for (let i = 0; i < 4; i++) boekingenVoegToe({ ref: 'RTG-C-' + i, note: ${JSON.stringify(MARKERS[1])}, at: new Date().toISOString() });
+const { directBetalingenVoegToe } = require(${JSON.stringify(path.join(ROOT, 'server', 'db', 'tx'))});
+// boekingen blijven sinds december 2026 altijd geladen; een directe betaling gaat wel over de rand
+db.data = { orders: [], directBetalingen: [] };
+for (let i = 0; i < 4; i++) directBetalingenVoegToe({ ref: 'RTG-C-' + i, note: ${JSON.stringify(MARKERS[1])}, at: new Date().toISOString() });
 process.exit(0);`);
-  const env = { RTG_DATA_DIR: dir, RTG_STORE: 'json', TX_BOEKINGEN_CAP: '2' };
+  const env = { RTG_DATA_DIR: dir, RTG_STORE: 'json', TX_DIRECTBETALINGEN_CAP: '2' };
   const r = draai(kap, env);
   assert.equal(r.status, 0, r.stderr);
-  const bestand = path.join(dir, 'archief', 'boekingen-afgekapt.jsonl');
+  const bestand = path.join(dir, 'archief', 'directBetalingen-afgekapt.jsonl');
   assert.deepEqual([...regels.lees(bestand, assert.fail)].map(b => b.ref), ['RTG-C-0', 'RTG-C-1']);
   assert.deepEqual(leesbaarIn(path.join(dir, 'archief')), []);
 
   const lees = (args, sleutel = SLEUTEL) => draai(path.join(ROOT, 'scripts', 'archief.js'), { ...env, RTG_ENC_KEY: sleutel }, args);
-  const los = lees(['boekingen-afgekapt.jsonl']);
+  const los = lees(['directBetalingen-afgekapt.jsonl']);
   assert.equal(los.status, 0, los.stderr);
   assert.deepEqual(los.stdout.trim().split('\n').map(x => JSON.parse(x).note), [MARKERS[1], MARKERS[1]], 'met de hand terug te lezen');
-  assert.match(lees([]).stdout, /boekingen-afgekapt\.jsonl\s+2 record/);
+  assert.match(lees([]).stdout, /directBetalingen-afgekapt\.jsonl\s+2 record/);
   assert.equal(lees([], 'een andere wachtzin').status, 1, 'en wat niet opengaat is geen nette uitgang');
 });
 

@@ -16,6 +16,7 @@
         Arabisch staat dir="rtl" zonder overloop.
    Zet RTG_DS_BEELDEN=<map> om de schermafbeeldingen te bewaren. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -49,7 +50,7 @@ async function open(breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/reisbureau.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('#lijst .ds-kaart, #lijst .ds-status__titel');
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, fouten };
@@ -100,7 +101,7 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
   assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   assert.equal(await page.locator('.rtg-adaptive-edge, .rtg-v4-header').count(), 0, 'geen tweede, oude Edge');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Bekijk wat bij mij past/, 'Acties toont de handelingen van dit scherm');
   await page.keyboard.press('Escape');
   assert.deepEqual(fouten, []);

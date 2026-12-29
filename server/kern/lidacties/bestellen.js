@@ -116,11 +116,11 @@ function plaatsOrderVoor(session, body) {
     allergyNote: schoon(body.allergyNote, 200),
     // het zorgprofiel reist automatisch mee naar de keuken (alleen met toestemming)
     zorg: zorg,
-    allergieAkkoord: body.allergieAkkoord ? true : undefined,
+    ...(body.allergieAkkoord ? { allergieAkkoord: true } : {}),
     tagSalon: !!body.tagSalon,
     betaalMoment: vooraf ? 'vooraf' : 'achteraf',
-    aanBalie: naarKassa ? true : undefined,
-    leeftijdOk: metAlcohol && lft != null ? true : undefined,
+    ...(naarKassa ? { aanBalie: true } : {}),
+    ...(metAlcohol && lft != null ? { leeftijdOk: true } : {}),
     status: vooraf ? 'wacht-op-betaling' : 'nieuw', paid: false, at: new Date().toISOString()
   };
   ordersVoegToe(order);

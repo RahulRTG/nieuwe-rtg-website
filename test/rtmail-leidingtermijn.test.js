@@ -50,7 +50,12 @@ async function herstart(pas) {
   fs.writeFileSync(pad, JSON.stringify(db));
   srv = await startServer({ env: env() });
 }
-const inbox = async (tok) => (await api('/api/supplier/rtmail/inbox', {}, tok)).body.berichten.map(m => m.id);
+const inbox = async (tok) => {
+  const post = (await api('/api/supplier/rtmail/inbox', {}, tok)).body.berichten;
+  // het scherm toont de knoppen alleen bij een bericht dat zegt dat het van de leidingsplek komt
+  for (const m of post) if (Object.values(id).includes(m.id)) assert.ok(m.beperkt, 'een leidingsbericht zegt dat het beperkt is');
+  return post.map(m => m.id);
+};
 const oud = (dagen) => new Date(Date.now() - dagen * 86400e3).toISOString();
 const eigenaar = async () => (await api('/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).body.token;
 async function vinger(eig, actie) {

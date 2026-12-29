@@ -44,11 +44,53 @@ test('2. issuer, doel, scope en een onderwerp zonder persoonsgegevens', () => {
   assert.equal(s.issuer, 'rtg.foundation');
   assert.equal(s.doel, 'gezinsprofiel-sessie');
   assert.deepEqual(s.scope, ['foundation.gezin']);
-  assert.deepEqual(s.onderwerp, { gezin: 'ABC234', profiel: 'k', rol: 'lid', epoch: 0 },
+  assert.deepEqual(s.onderwerp, { gezin: 'ABC234', profiel: 'k', rol: 'lid', epoch: 0,
+    authenticatie:{ versie:1, soort:'onbekend' } },
     'een kind is geen profiel: geen naam, geen geboortedatum, geen groep in het token');
   assert.equal(s.max_gebruik, 0, 'een sessie telt geen gebruik');
   z.geef(g, g.profielen.b);
   assert.equal(g.profielen.b.sessies[0].onderwerp.rol, 'beheerder');
+});
+
+test('privé-herkomst komt van de tokenhouder; uitgifteopties kunnen geen eigen bewijs claimen', () => {
+  const { z, g } = wereld();
+  const raw = z.geef(g, g.profielen.k, {
+    authenticatie:{ versie:1, soort:'eigen', zelfstandig:true }, zelfstandig:true,
+    herkomst:{ soort:'eigen', zelfstandig:true }
+  });
+  const h = z.zoek(g, raw);
+  assert.equal(h.p.id, 'k', 'gewone gezinstoegang blijft werken');
+  assert.deepEqual(h.authenticatie, { soort:'onbekend', zelfstandig:false });
+  assert.deepEqual(h.t.onderwerp.authenticatie, { versie:1, soort:'onbekend' });
+  h.t.onderwerp.authenticatie.soort = 'eigen';
+  assert.equal(z.zoek(g, raw), null, 'herkomst valt onder het bestaande HMAC-contract');
+});
+
+test('oude, gedelegeerde en onbekende herkomst krijgt ook na rotatie/verlenging geen privébewijs', () => {
+  for (const [versie, authenticatie, soort] of [
+    [2, undefined, 'onbekend'],
+    [2, { versie:1, soort:'gedelegeerd' }, 'gedelegeerd'],
+    [2, { versie:1, soort:'eigen', zelfstandig:true }, 'onbekend'],
+    [1, { versie:1, soort:'eigen', zelfstandig:true }, 'onbekend']
+  ]) {
+    const { z, g } = wereld();
+    const bearer = require('../server/kern/bearercode')({ crypto, namespace:'foundation.gezinsprofiel',
+      nu:() => new Date(T0).toISOString() });
+    const m = bearer.maak({ prefix:'GZ', issuer:'rtg.foundation', doel:T.DOEL, scope:T.SCOPE,
+      onderwerp:{ gezin:g.code, profiel:'k', rol:'lid', epoch:0, ...(authenticatie ? { authenticatie } : {}) },
+      ...(versie === 2 ? { geldigheid:{ duurMs:T.GELDIG_MS }, gebruik:'sessie', afgeleid:'perAanroep' }
+        : { geldigMs:T.GELDIG_MS }) });
+    g.profielen.k.sessies = [m.toegang];
+    let raw = m.code;
+    for (const verleng of [false, true]) {
+      assert.equal(z.vind(g, raw).id, 'k');
+      assert.deepEqual(z.zoek(g, raw).authenticatie, { soort, zelfstandig:false });
+      const oud = raw;
+      raw = z.roteer(g, raw, { verleng, authenticatie:{ soort:'eigen', zelfstandig:true } });
+      assert.equal(z.zoek(g, oud), null);
+      assert.deepEqual(z.zoek(g, raw).authenticatie, { soort, zelfstandig:false });
+    }
+  }
 });
 
 test('3. het onderwerp bindt: ander gezin, ander profiel, andere rol, andere scope', () => {

@@ -8,15 +8,15 @@ test('RTG-aanbod bevriest echte prijzen, alle voorwaarden en aparte scope zonder
   const r = await f.motor.aanbod(1, body());
   assert.equal(r.ok, true); assert.equal(r.contract.status, 'AANGEBODEN');
   const c = f.db.data.contracten[0], a = c.aanbod;
-  assert.equal(c.accountId, 1); assert.equal(c.afgesprokenCenten, 20661);
-  assert.equal(a.prijs.maand.brutoCenten, 25000); assert.equal(a.prijs.jaar.brutoCenten, 287500);
+  assert.equal(c.accountId, 1); assert.equal(c.afgesprokenCenten, 5372);
+  assert.equal(a.prijs.maand.brutoCenten, 6500); assert.equal(a.prijs.jaar.brutoCenten, 74750);
   assert.equal(a.voorwaarden.minimumMaanden, 12); assert.equal(a.voorwaarden.herstelDagen, 31);
   assert.equal(a.geldigTot, null); assert.match(a.tekst, /Daarna maandelijks opzegbaar/);
   assert.deepEqual(c.verrekening.regels, []); assert.equal(c.verrekening.creditCenten, 0);
   assert.deepEqual(f.db.data.lidmaatschapBetalingen, [{ contractId: 'oud', termijnen: [{ centen: 123 }] }]);
   assert.deepEqual(Object.keys(f.db.data.onboarding.scopes), ['rtg']);
   r.contract.aanbod.prijs.maand.brutoCenten = 1;
-  assert.equal(c.aanbod.prijs.maand.brutoCenten, 25000);
+  assert.equal(c.aanbod.prijs.maand.brutoCenten, 6500);
 });
 
 test('UUID-herhaling behoudt eerste prijs; andere inhoud of tweede pending opdracht geeft conflict', async () => {
@@ -50,7 +50,7 @@ test('Lite bindt eigen bedrijfsaanvraag en laat persoonlijke en zakelijke pendin
   assert.equal((await f.motor.aanbod(1, body({ pas: 'business-lite' }))).status, 409);
   const lite = await f.motor.aanbod(1, input);
   assert.equal(lite.ok, true); assert.equal(lite.contract.aanbod.scope.soort, 'zaak');
-  assert.equal(lite.contract.aanbod.prijs.maand.nettoCenten, 40000);
+  assert.equal(lite.contract.aanbod.prijs.maand.nettoCenten, 15000);
   assert.equal((await f.motor.aanbod(1, body())).ok, true);
   assert.equal(f.db.data.contracten.length, 2);
   f.stand.scope = () => ({ status: 403, error: 'Beheerdersrol ingetrokken' });
@@ -94,11 +94,11 @@ test('ongeldige, asynchrone en falende broncallbacks publiceren geen kortdossier
 test('upgrade reserveert gehele bewezen credit, toont carry en weigert versleten verrekenofferte', async () => {
   const f = fixture();
   f.stand.credit = () => ({ ok: true, bronContractId: 'oude-overeenkomst', regels: [{ factuurId: 'factuur-1',
-    beschikbaarCenten: 50000, centen: 25000, overCenten: 25000 }], creditCenten: 25000, teBetalenCenten: 0, overCenten: 25000 });
+    beschikbaarCenten: 13000, centen: 6500, overCenten: 6500 }], creditCenten: 6500, teBetalenCenten: 0, overCenten: 6500 });
   const r = await f.motor.aanbod(1, body()), c = f.db.data.contracten[0];
-  assert.equal(r.ok, true); assert.equal(c.verrekening.creditCenten, 50000);
-  assert.equal(c.verrekening.regels[0].centen, 50000); assert.equal(c.aanbod.verrekening.creditCenten, 25000);
-  assert.equal(c.aanbod.verrekening.overCenten, 25000); assert.equal(c.aanbod.geldigTot, '2026-11-13T10:15:00.000Z');
+  assert.equal(r.ok, true); assert.equal(c.verrekening.creditCenten, 13000);
+  assert.equal(c.verrekening.regels[0].centen, 13000); assert.equal(c.aanbod.verrekening.creditCenten, 6500);
+  assert.equal(c.aanbod.verrekening.overCenten, 6500); assert.equal(c.aanbod.geldigTot, '2026-11-13T10:15:00.000Z');
   assert.match(c.aanbod.tekst, /betaalbevestiging uiterlijk/);
   f.stand.at = '2026-11-13T10:15:00.001Z'; const voor = kopie(f.db.data);
   const laat = await f.motor.teken(1, tekenen(r));

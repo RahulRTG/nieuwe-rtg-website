@@ -251,7 +251,9 @@ test('er is EEN communicatie-app: het oude berichtenpad leidt erheen en bellen s
       await page.waitForSelector('.laden button', { timeout: 10000 });
       const laden = await page.evaluate(() =>
         [...document.querySelectorAll('.laden button')].map((b) => b.textContent.trim()));
-      assert.deepEqual(laden, ['Alles', 'Mensen', 'Zaken', 'Onderweg', 'Officieel', 'Rahul'],
+      /* De laatste is geen soort gesprek maar de terugweg: wat iemand uit de
+         lijst haalde, moet hij ook weer kunnen vinden. */
+      assert.deepEqual(laden, ['Alles', 'Mensen', 'Zaken', 'Onderweg', 'Officieel', 'Rahul', 'Uit de lijst gehaald'],
         'de laden van de inbox staan er niet: ' + laden.join(', '));
 
       /* NIETS MAG BUITEN BEELD VALLEN. De linkerkolom liep op een telefoon

@@ -32,7 +32,7 @@
 'use strict';
 
 /* ---- 1. DE WERELD: wat er eenmalig aan moet ------------------------------ */
-async function zetWereldKlaar({ roep, tokens, aanmeld, tweede }) {
+async function zetWereldKlaar({ roep, tokens, aanmeld, tweede, paden }) {
   const gedaan = [];
   const sleutels = {};
   /* De leden-bank staat in een verse database niet live, en dat gaf vier
@@ -82,12 +82,38 @@ async function zetWereldKlaar({ roep, tokens, aanmeld, tweede }) {
       /* De kascode is daarmee gebruikt; de kascode van het paar is een verse. */
     }
   }
+  /* EIGEN KWESTIES, alleen voor een paar dat ze vraagt: een actie hangt aan een
+     kwestie op naam van het lid. */
+  const vraagt = (deel) => (paden || []).some(p => p.startsWith(deel));
+  if (vraagt('/api/member/democratie/actie/')) {
+    /* Vier, want bij een kwestie loopt hooguit een actie tegelijk: de actie van
+       de opwarmronde zou de meetronde anders een 409 geven. */
+    sleutels.proefKwesties = [];
+    for (const waar of ['het speelveld', 'de brug', 'het station', 'de markt']) {
+      const k = await roep('/api/member/democratie/kwestie/inbreng', tokens.member, { onderwerp: 'Zwerfvuil rond ' + waar });
+      if (k && k.data && k.data.kwestie) sleutels.proefKwesties.push(k.data.kwestie.id);
+    }
+    if (sleutels.proefKwesties.length) gedaan.push('eigen kwesties');
+  }
+  /* EEN KLAS, alleen voor een paar dat er een vraagt. Een lesmodule hangt aan een
+     klas en die aan een school die het kantoor heeft goedgekeurd: vier gewone
+     routes, elk met zijn eigen poort. De sleutels dragen een eigen naam, zodat ze
+     niet in het lijf van een andere route belanden. */
+  if (vraagt('/api/foundation/school/module/')) {
+    const f = '/api/foundation/school/', data = async (...a) => { const r = await roep(...a); return (r && r.data) || {}; };
+    const school = await data(f + 'school/maak', null, { naam: 'Proefschool', plaats: 'Proefstad' });
+    await roep('/api/office/school/decide', tokens.office, { code: school.schoolCode, action: 'goedkeuren' });
+    const leraar = await data(f + 'personeel/aanmeld', null, { schoolCode: school.schoolCode, naam: 'Proefleraar', rol: 'leraar' });
+    await roep(f + 'personeel/besluit', null, { schoolCode: school.schoolCode, beheerToken: school.beheerToken, personeelId: leraar.personeelId, akkoord: true });
+    const klas = await data(f + 'leraar/klas/maak', null, { schoolCode: school.schoolCode, personeelToken: leraar.personeelToken, naam: 'Proefklas' });
+    if (klas.code) { sleutels.proefKlas = klas.code; sleutels.proefLeraar = leraar.personeelToken; gedaan.push('een klas met een leraar'); }
+  }
   return { gedaan, sleutels };
 }
 const vers = () => Math.random().toString(36).slice(2, 10);
 /* Een dag een eind vooruit, uit de klok; zie `straks` verderop. */
 const dagNa = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
-let careDag = 0;
+let careDag = 0, kwestieNr = 0;
 
 /* ---- 2. HET LIJF: de velden die deze route eist -------------------------- */
 /* Per route, met de reden waarom dat veld er moet zijn -- overgenomen uit het
@@ -100,6 +126,11 @@ const LIJVEN = Object.freeze({
   /* `soort` is bij een pas de PASsoort en niet het woord uit het plausibele
      lijf; zonder dit gaf de voorziening 400 en had de heenweg geen pas. */
   '/api/bank/pas/uitgeven': { soort: 'debit' },
+  '/api/member/democratie/actie/start': (k) => ({ kwestie: (k.proefKwesties || [])[kwestieNr++ % 4], wat: 'Samen een opruimochtend houden', zichtbaar: true }),
+  '/api/member/democratie/actie/stop': (k) => ({ id: k.id, reden: 'De proef stopt deze actie weer.' }),
+  '/api/foundation/school/module/maak': (k) => ({ klasCode: k.proefKlas, personeelToken: k.proefLeraar, titel: 'Proefles',
+    stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }),
+  '/api/foundation/school/module/weg': (k) => ({ klasCode: k.proefKlas, personeelToken: k.proefLeraar, moduleId: k.id }),
   /* Een vers adres per poging: publiceren op een bezet adres geeft 409, en de
      opwarmronde bezet het adres van de meetronde. */
   '/api/site/publiceer': () => ({ adres: 'proef-' + Math.random().toString(36).slice(2, 9) }),
@@ -319,6 +350,11 @@ const ONBEREIKBAAR = Object.freeze({
   '/api/foundation/school/machtiging/stop': 'een school en een gezin met een gezinscode',
   '/api/werkplek/kantoorpakket/maak': 'een bedrijf waar dit lid werkt; de werkplekpoort kijkt eerst naar het bedrijf',
   '/api/werkplek/kantoorpakket/weg': 'een bedrijf waar dit lid werkt; de werkplekpoort kijkt eerst naar het bedrijf',
+  /* Uitgevoerd op 28 december 2026, met een echt genootschap: openen lukt en
+     sluiten geeft 409 "Er wordt niet gestemd". Sluiten rondt een STEMMING af en
+     maakt openen niet ongedaan. */
+  '/api/beraad/open': 'een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug',
+  '/api/beraad/sluit': 'een beraad met een voorstel in stemming; sluiten rondt die stemming af en draait het openen niet terug',
   '/api/command/incident/open': 'een geregistreerd vermogen in de ops-cockpit; een incident hangt aan een vermogen',
   '/api/command/incident/sluit': 'een geregistreerd vermogen in de ops-cockpit; een incident hangt aan een vermogen'
 });

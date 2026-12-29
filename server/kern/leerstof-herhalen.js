@@ -14,6 +14,7 @@
    wordt beantwoord door dezelfde functie; alleen aan het EIND loopt het anders
    af. Zo kan er nooit per ongeluk een merkteken bij komen dat zegt "dit had je
    moeten weten". */
+const { oefenbaar, NIET_OEFENBAAR } = require('./leerstof-fabric');
 const { HERHAAL_VRAGEN, HERHAAL_DREMPEL } = require('./onderwijs-geheugen');
 
 function maakHerhalen({ onderwijs, sessies, save, opgave, DOELEN, nu }) {
@@ -22,7 +23,8 @@ function maakHerhalen({ onderwijs, sessies, save, opgave, DOELEN, nu }) {
      echt te doen is en niet wat er in het paspoort staat. */
   function lijst(key) {
     const r = onderwijs.herhalingen(key);
-    const naam = o => { const d = DOELEN[o.doel]; return d ? { doel: o.doel, naam: d.naam, vak: d.vak } : null; };
+    // wat een mens beoordeelde, is niet met drie vragen op te halen
+    const naam = o => { const d = DOELEN[o.doel]; return oefenbaar(d) ? { doel: o.doel, naam: d.naam, vak: d.vak } : null; };
     const open = r.open.map(naam).filter(Boolean);
     const later = r.later.map(o => { const d = naam(o); return d ? Object.assign(d, { volgende: o.volgende }) : null; }).filter(Boolean);
     return { ok: true, open, aantal: open.length, later, vragen: HERHAAL_VRAGEN, uitleg: r.uitleg };
@@ -35,6 +37,7 @@ function maakHerhalen({ onderwijs, sessies, save, opgave, DOELEN, nu }) {
     const id = String(d && d.doel || '');
     const doel = DOELEN[id];
     if (!doel) return { status: 404, error: 'Dat leerdoel staat niet in de leerlijn.' };
+    if (!oefenbaar(doel)) return { status: 409, error: NIET_OEFENBAAR };
     if (!((onderwijs.mijn(key).doelen) || {})[id]) return { status: 400, error: 'Dit leerdoel staat nog niet in je paspoort; oefen het eerst.' };
     const vragen = [];
     for (let i = 0; i < HERHAAL_VRAGEN; i++) vragen.push(opgave(doel.gen));

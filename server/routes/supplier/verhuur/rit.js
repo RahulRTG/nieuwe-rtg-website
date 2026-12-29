@@ -28,27 +28,28 @@ app.post('/api/supplier/huur/foto', express.json({ limit: '1.5mb' }), supplierAu
 });
 
 /* Uitgeven en innemen, met de foto-eis als harde regel. */
-app.post('/api/supplier/huur/status', supplierAuth, (req, res) => {
-  const s = req.supplier;
-  if (!isVerhuur(s, res)) return;
-  const h = huurVan(s, req.body.ref);
-  if (!h) return res.status(404).json({ error: 'Huur niet gevonden.' });
-  const status = String(req.body.status || '');
-  const f = db.data.huurFotos[h.ref] || { voor: [], na: [] };
+app.post('/api/supplier/huur/status', supplierAuth, async (req, res) => {
+  const origineel = req.supplier;
+  if (!isVerhuur(origineel, res)) return;
+  const status = String(req.body.status || ''), ref = String(req.body.ref || '');
+  function uitvoeren(s, h, voorraad, motor, naCommit) {
+    if (!h || h.kind !== 'huur' || h.supplierCode !== s.code) return { status: 404, error: 'Huur niet gevonden.' };
+    const f = voorraad.huurFotos[h.ref] || { voor: [], na: [] };
+    const antwoord = { status(n) { this.code = n; return this; }, json(b) { return { ...b, status: this.code }; } };
   if (status === 'lopend') {
-    if (h.status !== 'aangevraagd') return res.status(409).json({ error: 'Deze huur is niet klaar voor uitgifte.' });
-    if (!h.paid) return res.status(409).json({ error: 'Nog niet betaald.' });
-    if (!f.voor.length) return res.status(409).json({ error: 'Eerst de staat vastleggen: minstens een voor-foto (klant of balie).' });
+    if (h.status !== 'aangevraagd') return antwoord.status(409).json({ error: 'Deze huur is niet klaar voor uitgifte.' });
+    if (!h.paid) return antwoord.status(409).json({ error: 'Nog niet betaald.' });
+    if (!f.voor.length) return antwoord.status(409).json({ error: 'Eerst de staat vastleggen: minstens een voor-foto (klant of balie).' });
     // km-stand en tankniveau bij uitgifte vastleggen (het startpunt, onbetwistbaar)
     const kmStart = Number(req.body.kmStart);
-    if (!Number.isFinite(kmStart) || kmStart < 0) return res.status(400).json({ error: 'Vul de km-stand bij uitgifte in.' });
+    if (!Number.isFinite(kmStart) || kmStart < 0) return antwoord.status(400).json({ error: 'Vul de km-stand bij uitgifte in.' });
     h.uitgifte = { kmStart: Math.round(kmStart), tankStart: Math.min(8, Math.max(0, parseInt(req.body.tankStart, 10) || 8)), door: req.actor.name, at: new Date().toISOString() };
   } else if (status === 'afgerond') {
-    if (h.status !== 'lopend') return res.status(409).json({ error: 'Deze huur loopt niet.' });
-    if (!f.na.length) return res.status(409).json({ error: 'Eerst de staat bij inname vastleggen: minstens een na-foto.' });
+    if (h.status !== 'lopend') return antwoord.status(409).json({ error: 'Deze huur loopt niet.' });
+    if (!f.na.length) return antwoord.status(409).json({ error: 'Eerst de staat bij inname vastleggen: minstens een na-foto.' });
     const kmEind = Number(req.body.kmEind);
     if (!Number.isFinite(kmEind) || (h.uitgifte && kmEind < h.uitgifte.kmStart))
-      return res.status(400).json({ error: 'Vul de km-stand bij inname in (niet lager dan bij uitgifte).' });
+      return antwoord.status(400).json({ error: 'Vul de km-stand bij inname in (niet lager dan bij uitgifte).' });
     const tankEind = Math.min(8, Math.max(0, parseInt(req.body.tankEind, 10) || 8));
     // transparante meerkosten: extra km boven de vrije km, en het tankverschil
     const auto = (s.autos || []).find(a => a.id === h.autoId) || {};
@@ -61,22 +62,39 @@ app.post('/api/supplier/huur/status', supplierAuth, (req, res) => {
     h.inname = { kmEind: Math.round(kmEind), tankEind, gereden, extraKm, kmKosten, tankTekort, tankKosten,
       meerkosten: Math.round((kmKosten + tankKosten) * 100) / 100, door: req.actor.name, at: new Date().toISOString() };
     h.finishedAt = new Date().toISOString();
-    delete db.data.huurLocaties[h.ref];
+    delete voorraad.huurLocaties[h.ref];
     // automatische huurfactuur voor beide partijen: basishuur + eventuele meerkosten
-    if (facturatie && !h.gefactureerd) {
+    if (!h.gefactureerd) {
       const regels = [{ omschrijving: (h.autoNaam || 'Huurauto') + ' · ' + (h.dagen || 1) + ' dag(en)', aantal: 1, stuk: h.price || 0 }];
       if (h.inname.meerkosten > 0) regels.push({ omschrijving: 'Meerkosten (extra km/tank)', aantal: 1, stuk: h.inname.meerkosten });
-      facturatie.boek({ soort: 'huur', verkoperCode: s.code, verkoperNaam: s.name,
+      const r = motor.boekInBundel({ soort: 'huur', verkoperCode: s.code, verkoperNaam: s.name,
         koper: { key: h.customerKey, naam: h.customerCodename, codenaam: h.customerCodename }, regels, methode: 'vooraf', ref: h.ref });
-      h.gefactureerd = true;
+      if (r.uit.error) return r.uit;
+      h.gefactureerd = true; h.factuurId = r.uit.factuur.id; naCommit(r.seinen);
     }
   } else if (status === 'geweigerd') {
-    if (!req.actor.manager) return res.status(403).json({ error: 'Alleen een manager annuleert een huur.' });
-    if (h.status === 'lopend') return res.status(409).json({ error: 'Een lopende huur annuleer je niet; rond hem af met na-foto\'s.' });
+    if (!req.actor.manager) return antwoord.status(403).json({ error: 'Alleen een manager annuleert een huur.' });
+    if (h.status === 'lopend') return antwoord.status(409).json({ error: 'Een lopende huur annuleer je niet; rond hem af met na-foto\'s.' });
     h.finishedAt = new Date().toISOString();
-  } else return res.status(400).json({ error: 'Onbekende status.' });
+  } else return antwoord.status(400).json({ error: 'Onbekende status.' });
   h.status = status;
-  save();
+    return { ok: true, s, h, f };
+  }
+  let r;
+  if (status === 'afgerond') {
+    if (!facturatie?.metCollecties) return res.status(503).json({ error: 'De factuurcommit is niet beschikbaar.' });
+    r = await facturatie.metCollecties({ boekingen: 'lijst', huurFotos: 'kaart', huurLocaties: 'kaart' },
+      { actueel: () => req.zaakAuthority({ manager: false }) }, (w, motor, naCommit) => {
+        const s = w.suppliers.find(x => x.code === origineel.code);
+        if (!s || !['verhuur', 'tweewielers'].includes(s.type)) return { status: 409, error: 'De verhuurzaak is veranderd.' };
+        return uitvoeren(s, w.boekingen.find(x => x.ref === ref), w, motor, naCommit);
+      });
+  } else {
+    r = uitvoeren(origineel, huurVan(origineel, ref), db.data);
+    if (!r.error) save();
+  }
+  if (r.error) return res.status(r.status || 400).json(r);
+  const s = r.s, h = r.h, f = r.f;
   logActivity(s.code, req.actor, (status === 'lopend' ? 'gaf ' : status === 'afgerond' ? 'nam in: ' : 'annuleerde ') + (h.autoNaam || h.ref) + ' (' + h.customerCodename + ')');
   notify(h.customerKey, { icon: '\u{1F697}', title: s.name,
     body: status === 'lopend' ? 'Goede reis! De staat is vastgelegd met ' + f.voor.length + ' foto(\u2019s) en ' + h.uitgifte.kmStart + ' km op de teller.'

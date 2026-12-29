@@ -129,7 +129,7 @@ function main() {
     console.log('  ' + v.grens);
     return 0;
   }
-  console.error('gebruik: codearchitect map | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] [--json]');
+  console.error('gebruik: codearchitect map | explain <ding> | impact <bestand...> | unknowns [scope] | why [poort] | context <taakklasse> <ding> | preflight --task=<id> --agent=<naam> --subject=<bestand> [--allow=<bestand,...>] --cure-review=<bestand.json> [--json]');
   return 2;
 }
 

@@ -1,6 +1,6 @@
 /* VINDBAARHEID IN DE RTG-BROWSER (MARKETING.md par. 3.5, stap 7).
 
-   Drie dingen, en alle drie zijn tellingen of tekst die de eigenaar zelf
+   Twee dingen, en beide zijn tellingen of tekst die de eigenaar zelf
    goedkeurde. Geen mens wordt hier gevolgd (zie de kop van ./webmaker-meting.js;
    dezelfde regel geldt hier).
 
@@ -11,12 +11,10 @@
    2. VERSCHENEN: per site per dag hoe vaak hij in de zoekresultaten van de
       browser stond. Geen zoekopdracht, geen zoeker, geen tijdstip.
 
-   3. ZOEKWOORDEN ZONDER RESULTAAT, huisbreed: hoe vaak een zoekopdracht niets
-      opleverde. Een zoekopdracht kan een naam zijn, dus hij wordt hier pas
-      bewaard als hij er uitziet als een zoekwoord (letters, cijfers en spaties,
-      hooguit drie woorden en veertig tekens), en wordt pas getoond vanaf
-      DREMPEL keer. Er staat geen datum en geen zoeker bij, en de lijst is
-      begrensd: de minst gezochte valt eruit.
+   Vrije zoektekst wordt niet bewaard, ook niet bij nul resultaten of na
+   herhaling. Een naamfilter of een aantal verzoeken maakt die tekst niet
+   anoniem. Oude `leeg`-termen worden nooit gelezen of getoond; de eerstvolgende
+   bestaande zoek-/bewaar-/wismutatie verwijdert die oude opslag gericht.
 
    Wat er niet is, met opzet: betaalde plaatsing. Een zaak koopt zich niet
    omhoog in de zoekresultaten van het huis; de volgorde staat in
@@ -24,8 +22,6 @@
 'use strict';
 
 const DAGEN_MAX = 90;
-const LEEG_MAX = 1000;
-const DREMPEL = 3;
 const TREFWOORDEN_MAX = 12;
 const BESCHRIJVING_MAX = 200;
 
@@ -45,12 +41,12 @@ module.exports = ({ store, kijk: kijkSites }) => {
   const vandaag = () => tijdzone.datumIn(new Date());
   function bak() {
     const s = store();
-    if (!s.vindbaar || typeof s.vindbaar !== 'object') s.vindbaar = { sites: {}, leeg: {} };
+    if (!s.vindbaar || typeof s.vindbaar !== 'object') s.vindbaar = { sites: {} };
     if (!s.vindbaar.sites || typeof s.vindbaar.sites !== 'object') s.vindbaar.sites = {};
-    if (!s.vindbaar.leeg || typeof s.vindbaar.leeg !== 'object') s.vindbaar.leeg = {};
+    delete s.vindbaar.leeg;
     return s.vindbaar;
   }
-  const kijk = () => { const v = kijkSites().vindbaar; return v && typeof v === 'object' ? v : { sites: {}, leeg: {} }; };
+  const kijk = () => { const v = kijkSites().vindbaar; return v && typeof v === 'object' ? v : { sites: {} }; };
   const rij = (id) => {
     const b = bak();
     if (!b.sites[id] || typeof b.sites[id] !== 'object') b.sites[id] = { verschenen: {} };
@@ -77,27 +73,19 @@ module.exports = ({ store, kijk: kijkSites }) => {
     return { ok: true, beschrijving: b, trefwoorden: t };
   }
 
-  /* Na een zoekopdracht: de sites die verschenen tellen, of de opdracht als
-     zoekwoord zonder resultaat. */
-  function telZoek(q, ids) {
-    if (ids.length) {
-      const dag = vandaag();
-      for (const id of ids) {
-        const v = rij(id).verschenen;
-        v[dag] = (v[dag] || 0) + 1;
-        const dagen = Object.keys(v).sort();
-        while (dagen.length > DAGEN_MAX) delete v[dagen.shift()];
-      }
-      return;
-    }
-    const t = schoonTerm(q);
-    if (!t) return;
-    const leeg = bak().leeg;
-    leeg[t] = (leeg[t] || 0) + 1;
-    const termen = Object.keys(leeg);
-    if (termen.length > LEEG_MAX) {
-      termen.sort((a, b) => leeg[a] - leeg[b]);
-      for (const weg of termen.slice(0, termen.length - LEEG_MAX)) delete leeg[weg];
+  /* Alleen gevonden site-ID's komen binnen. De vrije opdracht bereikt deze
+     opslag niet. De aanroeper bewaart deze bestaande zoekmutatie ook als
+     alleen oude vrije zoektekst is verwijderd. */
+  function telZoek(ids) {
+    const s = store().vindbaar;
+    if (s && typeof s === 'object') delete s.leeg;
+    if (!ids.length) return;
+    const dag = vandaag();
+    for (const id of ids) {
+      const v = rij(id).verschenen;
+      v[dag] = (v[dag] || 0) + 1;
+      const dagen = Object.keys(v).sort();
+      while (dagen.length > DAGEN_MAX) delete v[dagen.shift()];
     }
   }
 
@@ -107,20 +95,13 @@ module.exports = ({ store, kijk: kijkSites }) => {
     return Object.keys(v).sort().slice(-30).map((dag) => ({ dag, aantal: v[dag] }));
   }
 
-  /* Zoekwoorden zonder resultaat, vanaf de drempel, meest gezocht eerst. */
-  function leeg() {
-    const l = kijk().leeg || {};
-    return Object.keys(l).filter((t) => l[t] >= DREMPEL)
-      .sort((a, b) => l[b] - l[a] || a.localeCompare(b))
-      .map((term) => ({ term, aantal: l[term] }));
-  }
-
   function wis(id) {
     const s = kijkSites().vindbaar;
+    if (s && typeof s === 'object') delete s.leeg;
     if (s && s.sites && Object.prototype.hasOwnProperty.call(s.sites, id)) delete s.sites[id];
   }
 
-  return { van, zet, telZoek, verschenen, leeg, wis, DREMPEL };
+  return { van, zet, telZoek, verschenen, wis };
 };
 /* Wat hier past, voor wie het vooraf wil zeggen (kern/marketing/uitgangregels.js). */
 Object.assign(module.exports, { schoonTerm, BESCHRIJVING_MAX, TREFWOORDEN_MAX });

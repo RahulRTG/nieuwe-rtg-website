@@ -138,20 +138,17 @@ function verzamel() {
   return uit;
 }
 
-/* DE METING. De genoemde toetsen echt draaien, en de uitslag stempelen.
-
-   Een e2e-bestand slaat zichzelf over zonder browser, en dat is geen PASS: het
-   is "niet gemeten". Die twee door elkaar halen zou een control groen zetten die
-   niemand heeft zien werken -- precies waar dit register tegen is. Node's
-   testrunner meldt overgeslagen bestanden apart, dus dat verschil is te zien. */
+/* Meet alle genoemde toetsen: een ontbrekend bestand of overgeslagen toets
+   levert geen volledig bewijs. Gebruik expliciet de machineleesbare TAP-uitvoer. */
 function meet(bewijs) {
-  const bestanden = (Array.isArray(bewijs) ? bewijs : []).filter(f =>
-    fs.existsSync(path.join(WORTEL, f)));
+  const bestanden = Array.isArray(bewijs) ? bewijs : [];
+  const ontbreekt = bestanden.filter(f => !fs.existsSync(path.join(WORTEL, f)));
+  if (ontbreekt.length) return { staat: 'niet gemeten', reden: 'verplichte toets ontbreekt', ontbreekt, at: null };
   if (!bestanden.length) return { staat: 'geen bewijs', at: null };
   let uit;
   try {
     uit = execFileSync(process.execPath,
-      ['--test', ...bestanden],
+      ['--test', '--test-reporter=tap', ...bestanden],
       { encoding: 'utf8', cwd: WORTEL, timeout: 900000, maxBuffer: 32 * 1024 * 1024 });
   } catch (e) {
     uit = String((e && e.stdout) || '');
@@ -163,20 +160,8 @@ function meet(bewijs) {
   return { ...duidUitslag(uit), at: new Date().toISOString(), bestanden };
 }
 
-/* KAN DEZE TOETS HIER ÜBERHAUPT DRAAIEN? -- de tegenhanger van "overgeslagen is
-   geen groen", en hij is er gekomen doordat dit register de omgekeerde fout
-   maakte.
-
-   UI-WAARHEID kwam binnen als GEZAKT. Niet omdat een scherm loog, maar omdat de
-   Playwright in deze map (1.62) een chromium-build verwacht die in deze
-   container niet ligt: "Executable doesn't exist at ...". De e2e-bestanden slaan
-   zichzelf over als de MODULE ontbreekt, maar de module is er wel -- alleen het
-   binaire bestand niet. Dan valt de toets om op de omgeving.
-
-   Dat als GEZAKT wegschrijven is een leugen in de andere richting: het register
-   meldt een defect dat er niet is, en de volgende die dat leest gaat een fout
-   zoeken die nergens zit. 'Niet gemeten' is wat het is -- en het is nadrukkelijk
-   GEEN groen, dus er wordt niemand gerustgesteld. */
+/* Een ontbrekende browserbinary maakte UI-WAARHEID eerder onterecht GEZAKT.
+   Onderscheid dat omgevingsgebrek van een productfout; beide blijven zonder groen. */
 function kanNietDraaien(uitvoer) {
   const t = String(uitvoer || '');
   if (/Executable doesn't exist at|npx playwright install/.test(t)) {
@@ -185,20 +170,21 @@ function kanNietDraaien(uitvoer) {
   return null;
 }
 
-/* DE UITSLAG DUIDEN, apart en puur -- want hier zit de regel die dit hele
-   register draagt en die dus toetsbaar moet zijn zonder kindprocessen.
-
-   OVERGESLAGEN IS GEEN GROEN. Een e2e-bestand slaat zichzelf over als er geen
-   browser is, en Node's testrunner meldt dan keurig nul mislukkingen. Zou dat
-   als PASS tellen, dan zet een control zichzelf groen die niemand heeft zien
-   werken -- op een kale CI zonder browser precies de controls die het meest
-   over de buitenkant beweren. Dat is de fout die dit register moest voorkomen,
-   dus staat hij hier met een eigen stand: 'niet gemeten'. */
+/* Pure TAP-duiding: alleen één volledige, consistente samenvatting zonder
+   skips, annuleringen of todo's kan groen zijn. Nul mislukkingen alleen is geen bewijs. */
 function duidUitslag(uitvoer) {
-  const tekst = String(uitvoer || '');
-  const geslaagd = Number((tekst.match(/^# pass (\d+)/m) || [])[1] || 0);
-  const overgeslagen = Number((tekst.match(/^# skipped (\d+)/m) || [])[1] || 0);
+  const velden = Object.fromEntries(['tests', 'pass', 'fail', 'cancelled', 'skipped', 'todo'].map(k => [k, []]));
+  for (const m of String(uitvoer || '').matchAll(/^# (tests|pass|fail|cancelled|skipped|todo)\b([^\n]*)$/gm))
+    velden[m[1]].push(m[2].trim());
+  const aantal = k => velden[k].length === 1 && /^\d+$/.test(velden[k][0]) && Number.isSafeInteger(Number(velden[k][0]))
+    ? Number(velden[k][0]) : null;
+  const geslaagd = aantal('pass'), overgeslagen = aantal('skipped'), gefaald = aantal('fail');
+  if (gefaald) return { staat: 'GEZAKT', gezakt: gefaald };
   if (!geslaagd) return { staat: 'niet gemeten', reden: overgeslagen ? 'alles overgeslagen' : 'geen enkele bewering gedraaid' };
+  if (overgeslagen) return { staat: 'niet gemeten', reden: 'verplichte toetsen overgeslagen', beweringen: geslaagd, overgeslagen };
+  if (aantal('tests') !== geslaagd || gefaald !== 0 || overgeslagen !== 0 ||
+      aantal('cancelled') !== 0 || aantal('todo') !== 0)
+    return { staat: 'niet gemeten', reden: 'onvolledig of tegenstrijdig toetsresultaat', beweringen: geslaagd };
   return { staat: 'GROEN', beweringen: geslaagd, overgeslagen };
 }
 

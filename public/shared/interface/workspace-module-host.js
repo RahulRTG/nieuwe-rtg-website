@@ -43,7 +43,7 @@
       if (mode === 'suspended' && !suspended) { suspended = true; hook('onSuspend', { reason: directive.reason }); }
       else if (mode !== 'suspended' && suspended) { suspended = false; hook('onResume', { reason: directive.reason }); }
       root.dataset.rtgModuleState = state; root.dataset.rtgActive = isActive ? 'true' : 'false';
-      status.textContent = mode === 'suspended' ? 'onderbroken' : state;
+      status.textContent = mode === 'suspended' ? 'onderbroken' : '';
       if (isActive && !active && !hidden) hook('onActivate', { state: state }); active = isActive && !hidden;
       if (hidden) return;
       try {

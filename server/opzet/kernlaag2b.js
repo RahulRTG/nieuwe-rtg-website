@@ -68,7 +68,7 @@ if (kern.webplatform && kern.webplatform.koppelWinkel) {
 {
   const uitz = require('../kern/ervaring/tafeluitzondering')({ save, notify, notifySupplier,
     sseToCustomer, sseToSupplier, nu: () => new Date().toISOString(),
-    reserveringen: () => db.data.reserveringen || [] });
+    reserveringen: () => db.data.reserveringen || [], naBesluit: r => kern.ervaringLid.tafelHerstel.naBesluit(r) });
   kern.reserveringUitzondering = { tegenvoorstel: uitz.tegenvoorstel, antwoord: uitz.tegenvoorstelAntwoord,
     doorzetten: uitz.doorzetten, magBeslissen: uitz.magBeslissen };
 }

@@ -56,3 +56,39 @@ test('een mislukte accountstart houdt de seed tegen tot de herkansing slaagt', a
   t.mock.timers.tick(30000); await draai();
   assert.equal(pogingen, 2); assert.equal(papieren, 1); assert.equal(kernKlaar, true);
 });
+
+test('lokale eigenaarsbootstrap wacht op de afgeronde SQLite-startPromise', async () => {
+  const ledger = uitgesteld(), spoor = [];
+  opslagStart({ STORE: 'sqlite', DEMO: true,
+    log: { warn() {}, uitzondering() {} }, initRealtime: () => spoor.push('basis'),
+    startGedeeld: async () => {}, startSqliteSync: () => ledger.promise,
+    startPostgres: async () => false, accounts: { startPostgres: async () => {} },
+    zetEigenaarsAccount: () => spoor.push('eigenaar'), demoPapieren: () => spoor.push('papieren') });
+  await draai();
+  assert.deepEqual(spoor, ['basis', 'papieren'], 'een inerte PG-start verklaart SQLite niet gereed');
+  ledger.resolve(); await draai();
+  assert.deepEqual(spoor, ['basis', 'papieren', 'eigenaar']);
+});
+
+test('de bestaande herhaalroute herkanst mislukte SQLite-start zonder voortijdige bootstrap', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.method(console, 'warn', () => {});
+  const ledger = uitgesteld();
+  let pogingen = 0, eigenaren = 0, fouten = 0;
+  opslagStart({ STORE: 'sqlite', DEMO: true,
+    log: { warn() {}, uitzondering() { fouten++; } }, initRealtime() {},
+    startGedeeld: async () => {}, startPostgres: async () => false,
+    startSqliteSync: async () => { if (++pogingen === 1) throw Error('schema tijdelijk gesloten'); await ledger.promise; },
+    accounts: { startPostgres: async () => {} },
+    zetEigenaarsAccount: () => { eigenaren++; }, demoPapieren() {} });
+  await draai();
+  assert.equal(pogingen, 1); assert.equal(eigenaren, 0); assert.equal(fouten, 1);
+  t.mock.timers.tick(30000); await draai();
+  assert.equal(pogingen, 2); assert.equal(eigenaren, 0);
+  t.mock.timers.tick(30000); await draai();
+  assert.equal(pogingen, 2, 'een nog lopende start krijgt geen parallelle herkansing');
+  ledger.resolve(); await draai();
+  assert.equal(eigenaren, 1);
+  t.mock.timers.tick(30000); await draai();
+  assert.equal(pogingen, 2, 'na voltooiing blijft de herkansing gestopt');
+});

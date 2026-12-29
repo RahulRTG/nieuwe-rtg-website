@@ -4,9 +4,11 @@
    stijlbundel uitgepakt), of de ds-poort van de basis klopt, en of er iets
    horizontaal overloopt. Elke toets eist zelf wat zijn scherm belooft. */
 'use strict';
+const { edgeUit } = require('./edge-uit');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const { wachtOpWaarde } = require('../helper');
 const { decodeer, PAD } = require('../../server/middleware/stijlbundel-rij');
 const scriptRij = require('../../server/middleware/scriptbundel-rij');
 
@@ -131,7 +133,7 @@ async function edgeLabels(page) {
 
 /* De handelingen die de Edge onder Acties toont (data-ds-actie van het scherm). */
 async function edgeActies(page) {
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   const tekst = await page.locator('#dsEdgeBlad').textContent();
   await page.keyboard.press('Escape');
   return tekst;
@@ -148,6 +150,17 @@ async function beeld(page, naam) {
   fs.mkdirSync(map, { recursive: true });
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({ path: path.join(map, naam + '.png'), fullPage: !!process.env.RTG_DS_HEEL });
+}
+
+/* Een antwoord vasthouden tot de toets het doorlaat. Zo staat vast welk antwoord het
+   laatst komt, ook op een trage machine; een vertraging op de klok bewijst dat niet.
+   `volgende()` geeft het oudste verzoek dat nog wacht: laat het door met continue(),
+   of geef zelf een antwoord met fulfill(). Na `los()` gaan nieuwe verzoeken gewoon
+   door; wat al vastgehouden werd, blijft wachten tot de toets het doorlaat. */
+async function houdVast(page, pad) {
+  const wacht = []; let open = false;
+  await page.route('**' + pad, route => (open ? route.fallback() : void wacht.push(route)));   // losgelaten: wat de toets verder afsprak geldt weer
+  return { volgende: async () => { await wachtOpWaarde(() => wacht.length, { ms: 20000, wat: 'een verzoek aan ' + pad }); return wacht.shift(); }, los: () => { open = true; } };
 }
 
 /* Native dialogen mogen browserchrome bereiken, nooit de achterliggende app.
@@ -169,4 +182,4 @@ async function nativeModalTab(page, dialoog) {
   } finally { await vorige.dispose(); }
 }
 
-module.exports = { scriptsVan, bladen, alleenDs, edgeLabels, edgeActies, geenOverloop, beeld, nativeModalTab };
+module.exports = { scriptsVan, bladen, alleenDs, edgeLabels, edgeActies, geenOverloop, beeld, houdVast, nativeModalTab };

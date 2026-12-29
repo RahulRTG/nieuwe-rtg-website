@@ -601,6 +601,114 @@ test('17. winkel/mijn toont alleen je eigen bestellingen', async () => {
 
 /* ------------------------------------------------------------------- de ANBI */
 
+test('17b. de maandgift over de draad: de deur, de codenaam uit de sessie, en wat herhalen doet', async () => {
+  /* De drie routes van kern/rtfos/gift-maand.js. Deze toets is ook de METING
+     onder server/lib/mutatiecontracten-maandgift.js: elke route gaat twee keer,
+     en wat er de tweede keer gebeurt staat daar als contract. De leden hier
+     hebben geen getekende pas, dus dit is de weg met de machtiging -- de weg
+     samen met de pas hangt achter een bevestigde pasbetaling en staat in
+     test/rtfos-gift-maand.test.js. */
+  const paden = ['/api/rtfos/gift/maand/mijn', '/api/rtfos/gift/maand/zet', '/api/rtfos/gift/maand/stop'];
+  for (const pad of paden) {
+    const r = await api(pad, { stad: STAD, euro: 10 });
+    assert.equal(r.status, 401, pad + ' antwoordde zonder sessie met ' + r.status);
+  }
+  const M = await lid('Mila Maandgever');
+
+  // LEZEN, twee keer: er verandert niets en er ontstaat niets.
+  const leeg1 = await api('/api/rtfos/gift/maand/mijn', {}, M.token);
+  const leeg2 = await api('/api/rtfos/gift/maand/mijn', {}, M.token);
+  assert.equal(leeg1.status, 200, JSON.stringify(leeg1.body).slice(0, 160));
+  assert.equal(leeg1.body.maandgift, null);
+  assert.deepEqual(leeg2.body, leeg1.body);
+  assert.ok(leeg1.body.zegt.some(z => /geen periodieke gift/.test(z)));
+
+  // Onder het minimum, in een dichte stad, en zonder machtiging: drie weigeringen.
+  assert.equal((await api('/api/rtfos/gift/maand/zet', { stad: STAD, euro: 9 }, M.token)).status, 400);
+  assert.equal((await api('/api/rtfos/gift/maand/zet', { stad: DICHTE_STAD, euro: 10 }, M.token)).status, 400);
+  const zonder = await api('/api/rtfos/gift/maand/zet', { stad: STAD, euro: 10 }, M.token);
+  assert.equal(zonder.status, 400, 'een niet-lid kreeg een maandgift zonder machtiging');
+
+  // ZETTEN, twee keer: de tweede is een NIEUWE afspraak die de eerste vervangt.
+  const lijf = { stad: STAD, euro: 15, houder: 'M. Maandgever', iban: 'NL91ABNA0417164300', max: 20,
+    weg: 'pas', codenaam: A.codenaam /* twee pogingen om de server te sturen */ };
+  const een = await api('/api/rtfos/gift/maand/zet', lijf, M.token);
+  assert.equal(een.status, 200, JSON.stringify(een.body).slice(0, 200));
+  assert.equal(een.body.maandgift.weg, 'machtiging', 'de weg kwam uit het verzoek');
+  assert.equal(een.body.geindNu, false);
+  assert.equal(een.body.maandgift.machtiging.ibanEinde, '4300');
+  assert.ok(!JSON.stringify(een.body).includes('0417164300'), 'het volledige rekeningnummer kwam terug');
+  const twee = await api('/api/rtfos/gift/maand/zet', lijf, M.token);
+  assert.equal(twee.status, 200);
+  assert.equal(twee.body.vervangen, een.body.maandgift.id);
+  assert.notEqual(twee.body.maandgift.machtiging.kenmerk, een.body.maandgift.machtiging.kenmerk);
+  const nu = await api('/api/rtfos/gift/maand/mijn', {}, M.token);
+  assert.equal(nu.body.maandgift.id, twee.body.maandgift.id, 'er liepen twee maandgiften naast elkaar');
+  assert.equal((await api('/api/rtfos/gift/maand/mijn', {}, A.token)).body.maandgift, null,
+    'de afspraak landde op de codenaam uit het lijf');
+
+  // MET SLEUTEL, twee keer: een dubbeltik tekent geen tweede machtiging.
+  const metSleutel = Object.assign({}, lijf, { idem: 'maand-17b' });
+  const drie = await api('/api/rtfos/gift/maand/zet', metSleutel, M.token);
+  const vier = await api('/api/rtfos/gift/maand/zet', metSleutel, M.token);
+  assert.equal(vier.body.herhaald, true, JSON.stringify(vier.body).slice(0, 160));
+  assert.equal(vier.body.maandgift.machtiging.kenmerk, drie.body.maandgift.machtiging.kenmerk);
+  assert.equal((await api('/api/rtfos/gift/maand/zet', Object.assign({}, metSleutel, { euro: 16 }), M.token)).status, 409);
+
+  // STOPPEN, twee keer: de tweede wordt geweigerd.
+  const stop1 = await api('/api/rtfos/gift/maand/stop', {}, M.token);
+  assert.equal(stop1.status, 200);
+  assert.equal(stop1.body.maandgift.machtiging.actief, false);
+  const stop2 = await api('/api/rtfos/gift/maand/stop', {}, M.token);
+  assert.equal(stop2.status, 404);
+  assert.match(stop2.body.error, /geen lopende maandgift/);
+  await api('/api/rtfos/gift/maand/zet', lijf, M.token);
+  assert.equal((await api('/api/rtfos/gift/maand/stop', { idem: 'stop-17b' }, M.token)).status, 200);
+  const nog = await api('/api/rtfos/gift/maand/stop', { idem: 'stop-17b' }, M.token);
+  assert.equal(nog.status, 200, 'dezelfde stop nog eens gaf een foutmelding');
+  assert.equal(nog.body.herhaald, true);
+});
+
+test('17c. het incassocontract over de draad: alleen de boardroom, en er wordt niets geind', async () => {
+  /* Ook de METING onder server/lib/mutatiecontracten-maandgift.js. */
+  const STAND = '/api/rtfos/gift/incasso/stand', ZET = '/api/rtfos/gift/incasso/contract/zet';
+  for (const pad of [STAND, ZET]) {
+    assert.equal((await api(pad, {})).status, 401, pad + ' ging zonder sessie open');
+    const l = await api(pad, {}, A.token);
+    assert.ok([401, 403].includes(l.status), pad + ' ging open voor een lid: ' + l.status);
+  }
+  const s1 = await api(STAND, {}, kantoor), s2 = await api(STAND, {}, kantoor);
+  assert.equal(s1.status, 200, JSON.stringify(s1.body).slice(0, 160));
+  assert.deepEqual(s2.body, s1.body);
+  const lijf = { incassantId: 'DE98ZZZ09999999999', bank: 'Voorbeeldbank', kenmerk: 'INC-1', vanaf: '2027-01-01' };
+  const een = await api(ZET, lijf, kantoor), twee = await api(ZET, lijf, kantoor);
+  assert.equal(een.status, 200, JSON.stringify(een.body).slice(0, 160));
+  assert.equal(twee.status, 200);
+  assert.equal(twee.body.contract.incassantId, een.body.contract.incassantId);
+  assert.equal(twee.body.geindNu, false);
+  assert.equal((await api(ZET, { contract: null }, kantoor)).body.contract, null);
+  assert.equal((await api(ZET, { contract: null }, kantoor)).status, 404);
+});
+
+test('17d. staan giften dicht, dan is een lopende maandgift nog te zien en te stoppen; en wissen haalt hem weg', async () => {
+  const D = await lid('Dora Doorgever'), W = await lid('Wim Wisser');
+  const lijf = { stad: STAD, euro: 15, houder: 'Echte Naam', iban: 'NL91ABNA0417164300', max: 20 };
+  for (const x of [D, W]) assert.equal((await api('/api/rtfos/gift/maand/zet', lijf, x.token)).status, 200);
+
+  await api('/api/rtfos/gift/stand/zet', { stand: 'dicht' }, kantoor);
+  try {
+    const m = await api('/api/rtfos/gift/maand/mijn', {}, D.token);
+    assert.equal(m.body.open, false);
+    assert.equal(m.body.maandgift.actief, true);
+    assert.equal((await api('/api/rtfos/gift/maand/stop', {}, D.token)).status, 200);
+  } finally { assert.equal((await api('/api/rtfos/gift/stand/zet', { stand: 'open' }, kantoor)).status, 200); }
+
+  const staat = async () => JSON.stringify((await api('/api/rtfos/gift/incasso/stand', {}, kantoor)).body);
+  assert.ok((await staat()).includes(W.codenaam));
+  assert.equal((await api('/api/privacy/delete', {}, W.token)).status, 200);
+  assert.ok(!(await staat()).includes(W.codenaam), 'een gewist account stond nog als getekende machtiging bij het kantoor');
+});
+
 test('18. met een ANBI-beschikking heet het stuk een giftbewijs -- behalve waar er iets tegenover staat', async () => {
   /* DE LAATSTE TOETS, want hij verandert de ANBI-stand voor alles wat erna zou
      komen. Twee dingen tegelijk: onbekend of aangevraagd is nooit stilzwijgend

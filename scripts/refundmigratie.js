@@ -198,9 +198,30 @@ const LEZERS = {
   'server/kern/tickettoegang.js': { collectie: ['tickets', 'boekingen'], soort: 'grendel', stand: 'geen-werk',
     wat: 'of een ticket een entreecode krijgt en of de deur hem binnenlaat',
     gedaan: 'sluit `refunded` en geweigerd/geannuleerd VOOR `paid` uit, dus een teruggestort ticket opent niets' },
-  'server/kern/lidacties.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
-    wat: 'weigert een tweede betaling van dezelfde boeking',
-    tedoen: 'zelfde volgorde-probleem als bij ritten: gaat deze collectie om, dan leest een teruggestorte boeking als "Al betaald."' },
+  'server/kern/lidacties/boekingen.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
+    wat: 'rondt een boekingsbetaling af via de bestaande claim en controleert daarna de actuele betaalstand',
+    tedoen: 'de betaalclaim beslist nu eerst over paid; bij omzetting van boekingen moeten claim, herhaling en de controle op betaald.paid een teruggestorte boeking blijven weigeren' },
+  'server/kern/vakwerk/boekingsclaim.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
+    wat: 'bepaalt of een boeking al betaald is en of haar betaalclaim herhaald kan worden',
+    tedoen: 'de paid-tak staat voor refunded en de eindstatus; bij omzetting moet een teruggestorte boeking voor die herhaling worden uitgesloten' },
+  'server/kern/ervaring/leden/boeking-annuleren.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
+    wat: 'bepaalt of de annulering geld terug moet geven en wacht op de bevestigde terugontvangst',
+    tedoen: 'zet paid na bevestigde terugbetaling nog op false; omzetting vereist een eigen refunded-grendel voor de terugweg, met behoud van claim en ontvangstcontrole' },
+  'server/kern/reisoverzicht.js': { collectie: 'boekingen', soort: 'toont', stand: 'wacht',
+    wat: 'toont het betaalde bedrag van de eigen boekingen in het reisoverzicht',
+    tedoen: 'leest paid zonder refunded; na omzetting mag een teruggestorte boeking niet als nog betaald worden getoond' },
+  'server/kern/lidacties/afrekenen.js': { collectie: ['orders', 'rides', 'boekingen'], soort: 'grendel', stand: 'om',
+    wat: 'past uitsluitend het bij de betaalontvangst behorende afhandelplan toe',
+    gedaan: 'sluit refunded en geweigerd/geannuleerd/terugbetaald uit voordat paid wordt gelezen; controleert daarnaast klant, zaak, bron en ontvangen bedragen' },
+  'server/kern/lidacties/factuur.js': { collectie: 'boekingen', soort: 'grendel', stand: 'geen-werk',
+    wat: 'herstelt de factuur bij een bevestigde boekingsbetaling zonder opnieuw te innen',
+    gedaan: 'paid alleen volstaat niet: de bevestigde Pay-ontvangst, het afhandelplan, beide betaalbedragen en dezelfde claimpoging moeten overeenkomen; annuleren verwijdert de betaalmarkers' },
+  'server/kern/lidacties/kosteloze-boeking.js': { collectie: 'boekingen', soort: 'grendel', stand: 'geen-werk',
+    wat: 'controleert uitsluitend de nulbedragovergang van een kosteloze boeking',
+    gedaan: 'eist nul voor alle geldcomponenten, de exacte claim en het exacte plan, zonder geldboeking of factuur; paid is alleen de afsluiting van die kosteloze overgang' },
+  'server/kern/pay/zaakbetaling.js': { collectie: 'orders', soort: 'grendel', stand: 'geen-werk',
+    wat: 'detecteert een onzekere historische rekeningontvangst zonder afhandelplan',
+    gedaan: 'paid voorkomt reconstructie van al betaalde historische orders; refunded orders blijven historisch betaald en worden niet opnieuw geind. De nabijgelegen payBoekingen zijn het Pay-grootboek, niet de collectie boekingen' },
   'server/kern/onderneming/dagbeeld.js': { collectie: 'boekingen', soort: 'telt', stand: 'wacht',
     wat: 'de maandomzet en het dagbeeld van een onderneming uit haar boekingen',
     tedoen: 'twee optellingen op `b.paid` zonder `refunded` ernaast -- dit is de stille soort, dus hij gaat mee op de dag dat boekingen omgaan' },
@@ -251,7 +272,31 @@ const LEZERS = {
     gedaan: 'filtert op de uitkomst van ticketsVoorSlot() (kern/leverancier/zaak.js), en die sluit `geweigerd` al uit' },
   'public/apps/app-main/app-main-21.js': { collectie: 'boekingen', soort: 'toont', stand: 'geen-werk',
     wat: 'de betaalknop bij de eigen afspraken van een lid',
-    gedaan: 'de lijst sluit `afgerond` en `geweigerd` uit voordat hij `paid` leest' }
+    gedaan: 'de lijst sluit `afgerond` en `geweigerd` uit voordat hij `paid` leest' },
+
+  /* --- het reisoverzicht, ingedeeld op 22 december 2026. De meter wijst dit
+         bestand lexicaal toe aan orders EN boekingen, en `orders` is daar zijn
+         bovengrens: de `orders` in hetzelfde venster zijn VLUCHTORDERS
+         (kern.lucht.mijnOrders, de collectie `luchthaven`) en niet
+         db.data.orders. Een vluchtorder draagt geen betaalstand -- in de
+         oefenversie wordt niets afgerekend, en de vluchtregels zeggen dan ook
+         vast `betaald: 0` (kern/reisoverzicht-vlucht.js). De ene `.paid` in dit
+         bestand komt uit boekingenVanKlant(): de eigen boekingen van het lid,
+         en daar zitten de tickets bij (een boeking met kind `ticket`). Vandaar
+         twee collecties en geen bestelling.
+
+         Gelezen tegen dezelfde terugstortweg als het blok hierboven en langs
+         dezelfde regel ingedeeld: deze lezer sluit `geweigerd` NIET uit -- een
+         nee blijft er met opzet staan -- dus hij leunt alleen op `paid` en
+         wacht. Hij toont het bedrag per regel EN telt het op boven de reis;
+         hij staat op de soort die stil breekt. --- */
+  'server/kern/reisoverzicht.js': { collectie: ['tickets', 'boekingen'], soort: 'telt', stand: 'wacht',
+    wat: 'wat het lid per ticket of boeking van een reis al betaald heeft, en de som "betaald" boven de hele reis',
+    tedoen: 'leest `b.paid` zonder `refunded` ernaast, en een `geweigerd`e boeking blijft in het overzicht staan tot er ' +
+      'iets voor in de plaats is (WEG sluit `terugbetaald` uit, niet `geweigerd`). Een geannuleerde boeking toont nu ' +
+      'alleen 0 omdat annuleren `paid` wist; gaan tickets of boekingen om, dan staat het teruggestorte bedrag als ' +
+      'betaald op de regel EN in de som van de reis -- de stille soort -- en moet hier `!b.refunded` bij (of de ' +
+      'annulering zet de status dan op `terugbetaald`, zoals bij orders: die valt via WEG al weg)' }
 };
 
 /* Plekken die `paid` noemen zonder er een betaalstand uit te lezen. Ze staan

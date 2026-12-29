@@ -116,6 +116,7 @@
     --ds-beeld-positie: center;
     --ds-oppervlak-zacht: var(--ds-p-steen);
     --ds-water: var(--ds-p-water);
+    --ds-lippen-glans: 1;
     --ds-lippen-licht: var(--ds-p-champagne-licht);
     --ds-lippen-diep: var(--ds-p-brons);
 

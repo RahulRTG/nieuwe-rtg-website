@@ -20,17 +20,18 @@
    Deze module krijgt een BAKLEZER mee en niet de database: de toegang tot
    de database blijft in ../server.js, zodat er geen nieuwe db-deur bij komt. */
 'use strict';
+const { gelezen } = require('../lib/meldingsprojectie');
 
 function maakMeldingenLezer(bakVan) {
   const bak = (naam) => bakVan(naam) || [];
   function meldingenVan(sess) {
     const eigen = bak(sess.key);
-    if (!sess.tier || sess.key === sess.tier) return eigen.slice(0, 40);
+    if (!sess.tier || sess.key === sess.tier) return eigen.slice(0, 40).map(gelezen);
     const broadcasts = bak(sess.tier).filter(n => n && n.broadcast);
-    if (!broadcasts.length) return eigen.slice(0, 40);
+    if (!broadcasts.length) return eigen.slice(0, 40).map(gelezen);
     return eigen.concat(broadcasts)
       .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')))
-      .slice(0, 40);
+      .slice(0, 40).map(gelezen);
   }
   function markeerGelezen(sleutel) {
     if (sleutel) bak(sleutel).forEach(n => { n.read = true; });

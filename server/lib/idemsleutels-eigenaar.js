@@ -96,7 +96,7 @@ const SLEUTELS = {
      uitgave-indienen.js actuele rechten en de duurzame inhoudsafdruk op het object;
      generieke antwoordcaches blijven weg via eenmalig-geheim-routes.js. */
   'POST /api/bedrijf/uitgave/maak': { nietIdempotent: true,
-    waarom: 'zonder sleutel is dit een nieuwe uitgave; met idem herhaalt de domeinschrijver dezelfde uitgave na actuele rechtencontrole. Een generieke kas mag die controle niet overslaan' },
+    waarom: 'zonder domeinsleutel is een tweede oproep een tweede uitgave; met idem controleert de domeinschrijver eerst actuele rechten en de actor- en inhoudsgebonden bon. Dezelfde factuur/rekening wordt geweigerd. Generieke antwoordcaches zijn uitgesloten.' },
   'POST /api/bedrijf/uitgaven': { leest: true },
   'POST /api/bedrijf/uitgave/betaald': { zelfdeVerzoek: true },
   /* Vijf SCHAKELAARS van een werkruimte. Ze stonden (de eerste vier) op zelfdeVerzoek,

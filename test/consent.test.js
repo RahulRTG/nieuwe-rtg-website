@@ -51,7 +51,7 @@ test('een lid dat niets deelt, ziet een lege lijst en geen storing', async () =>
   assert.match(d.voorbehoud, /anders uitziet|mensenwerk/i,
     'en waar dat ophoudt: een toestemming van een andere vorm valt er nog buiten');
   assert.ok(d.nietGedekt.length >= 3, 'en het zegt waar de lijst ophoudt');
-  assert.deepEqual(d.nietGedekt.map(x => x.naam), NIET_GEDEKT.map(x => x.naam));
+  assert.deepEqual(d.nietGedekt.map(x => x.naam), NIET_GEDEKT.filter(x => x.id !== 'drop-sync').map(x => x.naam));
   for (const x of d.nietGedekt) assert.ok(x.reden, 'elke uitzondering draagt een reden');
 });
 
@@ -138,12 +138,14 @@ test('een onbekende laag of een vreemd id trekt niets in', async () => {
   assert.equal((await api('toestemming/intrek', { laag: 'toestel', id: 'bestaat-niet' }, lid)).status, 404);
 });
 
-test('het register en het scherm lopen niet uiteen', () => {
+test('het register en het scherm lopen niet uiteen', async () => {
   /* Een laag die in het register staat maar nergens wordt gelezen, is een lege
      belofte; een laag die wel getoond wordt maar niet in het register staat,
      ontbreekt in de uitleg op het scherm. Beide kanten worden hier vastgezet. */
   const maak = require('../server/kern/consent');
   const alles = maak({ kern: {
+    bestanden: { drop: { execute: async () => ({ ok: true, items: [{ laag: 'rtg-drop', id: 'drop-1',
+      wie: 'Proefontvanger', wat: 'Vast proefdocument', richting: 'ziet', tot: '2099-01-01', intrekbaar: true }] }) } },
     careOverzicht: () => ({ intakes: [{ id: 'i1', aanbiederNaam: 'Kliniek', vervaltOp: '2026-12-01' }] }),
     rtgid: {
       inzage: () => ({
@@ -166,10 +168,11 @@ test('het register en het scherm lopen niet uiteen', () => {
        dat is precies de bedoeling. */
     metierBewijs: { mijnToestemmingen: () => ({ toestemmingen: [
       { code: 'ZAAK-1', zaak: 'Atelier Nord', waarvoor: 'de opdrachtbon', actief: true }] }) },
+    reispolis: { koppelingen: () => ([{ id: 'rp1', code: 'SEGUR', naam: 'Segur Advies', tot: '2026-12-31' }]) },
     commercieelStand: () => ({ soorten: [
       { id: 'reisaanbod', naam: 'Reisaanbod', kanalen: ['e-mail'], aan: true }] })
   } });
-  const d = alles.consentVan('sleutel');
+  const d = await alles.consentVan('sleutel', { authority: () => true, sessionBinding: 'test' });
   assert.deepEqual(d.storingen, []);
 
   const getoond = [...new Set(d.toestemmingen.map(t => t.laag))].sort();

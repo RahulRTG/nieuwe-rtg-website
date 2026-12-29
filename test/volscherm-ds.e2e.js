@@ -69,7 +69,7 @@ for (const route of ['wonen', 'studio-pda']) test(route + ': Rand tot rand houdt
     }
     await page.locator('.wd-focus-head').getByRole('button', { name: 'Terug naar uw overzicht', exact: true }).click();
     assert.equal(await page.locator('#osMenuBtn').isVisible(), false, 'de gemigreerde werkruimte toont geen tweede hamburger naast Edge');
-    assert.equal(await page.locator('.ds-edge__balk [data-ds-edge="menu"]').isVisible(), true, 'Edge blijft de zichtbare systeemdeur');
+    assert.equal(await page.locator('.ds-edge__mond').isVisible(), true, 'Edge blijft de zichtbare systeemdeur');
     assert.equal(await page.locator('.amn-blad').getByRole('button', { name: 'Rand tot rand', exact: true }).count(), 0);
     const namen = await page.locator('.amn-tegel').allTextContents();
     assert.ok(!namen.some(n => /^(Draaien|Volledig|Rand tot rand)$/.test(n.trim())), 'instellingen zijn geen appfuncties');

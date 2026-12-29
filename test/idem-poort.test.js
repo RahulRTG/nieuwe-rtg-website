@@ -71,6 +71,49 @@ function doe(poort, req, route) {
   });
 }
 
+test('Diner-accountloos: uitgestelde poort deelt de bestaande kast en laat header en body-idem apart', async () => {
+  const poort = maakIdemPoort();
+  let open = true, keer = 0, controles = 0;
+  const req = body => nepReq({ pad: '/api/gast/bestel', body, sleutel: 'transport', auth: '' });
+  const route = (q, r) => {
+    assert.equal(typeof q.idemNaToegang, 'function');
+    return q.idemNaToegang(() => { controles++; return open; }, () => {
+      keer++;
+      assert.equal(q.body.idem, 'domein', 'de header overschrijft de body-opdracht nooit');
+      r.json({ ok: true, nummer: keer });
+    });
+  };
+  const a = await doe(poort, req({ idem: 'domein', aantal: 1 }), route);
+  const b = await doe(poort, req({ idem: 'domein', aantal: 1 }), route);
+  assert.equal(keer, 1); assert.equal(poort.omvang(), 1, 'dezelfde bestaande kast');
+  assert.equal(b.res.verzonden.nummer, a.res.verzonden.nummer);
+  assert.equal(b.res.verzonden.herhaald, true);
+  assert.equal((await doe(poort, req({ idem: 'domein', aantal: 2 }), route)).res.statusCode, 409);
+  open = false;
+  const ingetrokken = await doe(poort, req({ idem: 'domein', aantal: 1 }), route);
+  assert.equal(ingetrokken.res.statusCode, 403);
+  assert.equal(ingetrokken.res.verzonden.nummer, undefined);
+  assert.equal(keer, 1); assert.equal(controles, 4);
+});
+
+test('Diner-accountloos: ook na vlucht-wacht wordt ingetrokken toegang geweigerd vóór replay of uitvoering', async () => {
+  for (const status of [200, 409]) {
+    const poort = maakIdemPoort();
+    let open = true, keer = 0, vrijgeven;
+    const wacht = new Promise(r => { vrijgeven = r; });
+    const req = () => nepReq({ pad: '/api/gast/band', body: { sleutel: 'eigen-tafel' }, sleutel: 'wacht', auth: '' });
+    const route = (q, r) => q.idemNaToegang(() => open, async () => {
+      keer++; await wacht;
+      r.status(status).json(status === 200 ? { ok: true, saldo: 1000 } : { error: 'geweigerd' });
+    });
+    const eerste = doe(poort, req(), route), tweede = doe(poort, req(), route);
+    open = false; vrijgeven();
+    const [, b] = await Promise.all([eerste, tweede]);
+    assert.equal(b.res.statusCode, 403, 'geen oud succes of nieuwe uitvoering na een geweigerde eerste');
+    assert.equal(b.res.verzonden.saldo, undefined); assert.equal(keer, 1);
+  }
+});
+
 test('zonder sleutel verandert er niets: elk verzoek doet gewoon het werk', async () => {
   const poort = maakIdemPoort();
   let keer = 0;
@@ -415,4 +458,23 @@ test('elke nietIdempotent-verklaring draagt een reden', () => {
     assert.ok(v.waarom && v.waarom.length > 20,
       sleutel + ' zegt "niet idempotent" zonder reden -- dan is het een ontsnapping en geen verklaring');
   }
+});
+
+test('opt-in post-auth receipt denies cached and in-flight replies after authority revocation', async () => {
+  let active = true, release, entered;
+  const started = new Promise(r => entered = r), wait = new Promise(r => release = r);
+  const poort = maakIdemPoort({ naAutorisatie: { authority: () => active,
+    sleutel: req => req.body.idem } });
+  const req = () => nepReq({ pad: '/api/toestemming/relatie/sluit', body: { partij: 'rtg', idem: 'legacy-command-1' } });
+  let effects = 0;
+  const route = async (req, res) => { effects++; entered(); await wait; res.json({ ok: true }); };
+  const first = doe(poort, req(), route); await started;
+  const second = doe(poort, req(), route);
+  active = false; release(); await first;
+  assert.equal((await second).res.statusCode, 401);
+  assert.equal((await doe(poort, req(), route)).res.statusCode, 401);
+  assert.equal(effects, 1);
+  active = true;
+  assert.equal((await doe(poort, req(), route)).res.verzonden.herhaald, true);
+  assert.equal(effects, 1);
 });

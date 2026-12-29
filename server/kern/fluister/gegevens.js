@@ -37,8 +37,8 @@ module.exports = (ctx) => {
   }
 
   /* De geparkeerde handeling alsnog doen. */
-  async function voerActieUit(key, codenaam, sess, actie) {
-    if (actie && actie.soort === 'voorstel' && voerUit) return voerUit(key, codenaam, actie.w, sess);
+  async function voerActieUit(key, codenaam, sess, actie, gezag) {
+    if (actie && actie.soort === 'voorstel' && voerUit) return voerUit(key, codenaam, actie.w, sess, gezag);
     if (actie && actie.soort === 'reservering' && reserveerTafel) {
       const b = actie.r;
       const r = reserveerTafel({ key, tier: sess.tier }, codenaam,
@@ -55,7 +55,7 @@ module.exports = (ctx) => {
   /* De intent-handler. Staat er een vraag open, dan is dit bericht het antwoord
      erop -- daarom staat hij vooraan in de keten. Geeft null als er niets
      openstaat, en dan gaat het gesprek zijn gewone gang. */
-  async function gegevensAntwoord({ q, p, klaar, klaarStil, key, codenaam, sess }) {
+  async function gegevensAntwoord({ q, p, klaar, klaarStil, key, codenaam, sess, gezag }) {
     /* stil, niet gewoon: wat hier binnenkomt is het antwoord op zijn vraag, en
        dat hoort in de kluis en niet in het gespreksgeheugen (zie gesprek.js) */
     const zeg = klaarStil || klaar;
@@ -75,7 +75,7 @@ module.exports = (ctx) => {
     // alles binnen: van de plank af en alsnog doen wat er gevraagd was
     const actie = w.actie;
     p.wachtGeg = null; save();
-    const r = await voerActieUit(key, codenaam, sess, actie);
+    const r = await voerActieUit(key, codenaam, sess, actie, gezag);
     return zeg('Genoteerd. ' + r.tekst, r.gedaan);
   }
 

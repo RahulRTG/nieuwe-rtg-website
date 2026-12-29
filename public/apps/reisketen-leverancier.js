@@ -15,25 +15,49 @@
     const status = n('p', 'Uw reisopdrachten laden…', 'ds-meta'); status.setAttribute('role', 'status');
     const lijst = n('div', null, 'ds-velden');
     const ververs = n('button', 'Reisopdrachten controleren', 'ds-knop ds-knop--stil'); ververs.type = 'button';
-    let bezig = false, onzeker = false;
+    let bezig = false, onzeker = false, beeld = null;
     host.replaceChildren(n('h3', 'Eigen reisopdrachten', 'ds-titel'),
       n('p', 'Lokale kwalificatieproef. Leg alleen uw eigen acceptatie, weigering of levering vast, met een bronreferentie uit uw administratie.', 'ds-meta'), status, lijst, ververs);
     function slot(v) {
       bezig = v; ververs.disabled = v;
       lijst.querySelectorAll('button').forEach(b => { b.disabled = v || onzeker; });
     }
-    async function laden() {
-      if (bezig) return;
-      slot(true);
+    /* Wat iemand al intypte, hoort bij de opdracht en niet bij de tekening. */
+    const sleutel = vak => vak.dataset.reisref + ' ' + vak.dataset.reisopdracht;
+    function concepten() {
+      const uit = new Map();
+      lijst.querySelectorAll('[data-reisopdracht]').forEach(vak => {
+        const veld = vak.querySelector('[name="bewijsRef"]');
+        if (veld && (veld.value || veld === document.activeElement)) uit.set(sleutel(vak), { tekst: veld.value, focus: veld === document.activeElement });
+      });
+      return uit;
+    }
+    function zetTerug(bewaard) {
+      lijst.querySelectorAll('[data-reisopdracht]').forEach(vak => {
+        const veld = vak.querySelector('[name="bewijsRef"]'), was = bewaard.get(sleutel(vak));
+        if (!veld || !was) return;
+        veld.value = was.tekst; if (was.focus) veld.focus();
+      });
+    }
+    /* Een update van de zaak controleert op de achtergrond. Is er niets veranderd,
+       dan blijft het scherm staan; loopt er een besluit, dan gaat dat voor. */
+    async function laden(stil) {
+      if (bezig || (stil && onzeker)) return;
+      if (!stil) slot(true);
       try {
         const r = await api('opdrachten', {});
-        if (!actueel()) return;
-        onzeker = false; lijst.replaceChildren();
+        if (!actueel() || (stil && (bezig || onzeker))) return;
+        const nieuw = JSON.stringify(r.reizen || []);
+        if (stil && nieuw === beeld) return;
+        const bewaard = stil ? concepten() : new Map();
+        beeld = nieuw; onzeker = false; lijst.replaceChildren();
         (r.reizen || []).forEach(reis => (reis.opdrachten || []).forEach(p => lijst.appendChild(teken(reis, p))));
+        zetTerug(bewaard);
         status.textContent = lijst.children.length ? 'Alleen opdrachten voor uw eigen organisatie.' : 'Er zijn geen reisopdrachten voor uw organisatie.';
-      } catch (e) { if (actueel()) { lijst.replaceChildren(); status.textContent = e.message || 'Controleren lukt nu niet.'; } }
-      finally { if (actueel()) slot(false); }
+      } catch (e) { if (actueel() && !(stil && bezig)) { beeld = null; lijst.replaceChildren(); status.textContent = e.message || 'Controleren lukt nu niet.'; } }
+      finally { if (!stil && actueel()) slot(false); }
     }
+    host._opdrachtControle = () => laden(true);
     function teken(reis, p) {
       const vak = n('section', null, 'ds-velden'); vak.dataset.reisopdracht = p.id; vak.dataset.reisref = reis.ref;
       vak.append(n('h4', p.wat, 'ds-titel'), n('p', 'Opdrachtgever: ' + reis.verkoper.naam + ' · bron: ' + p.productRef, 'ds-meta'));
@@ -64,7 +88,7 @@
               slot(false); await laden();
             } catch (e) {
               if (!actueel()) return;
-              lijst.replaceChildren();
+              beeld = null; lijst.replaceChildren();
               onzeker = !e.status || e.status >= 500;
               status.textContent = (e.message || 'De verbinding is onderbroken.') + (onzeker
                 ? ' Uitkomst onbekend. Controleer eerst uw opdrachten; er wordt niet opnieuw verstuurd.'
@@ -76,7 +100,7 @@
       }
       return vak;
     }
-    ververs.addEventListener('click', laden); laden();
+    ververs.addEventListener('click', () => laden()); laden();
   }
   w.RTGReisketenLeverancier = { mount };
 })(window);

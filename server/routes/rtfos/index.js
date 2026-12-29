@@ -125,6 +125,8 @@ module.exports = (kern) => {
     (req, res) => veilig(res, () => rtfos.gift.plan.vastleggen(req.body, kern.boardroomWie && kern.boardroomWie(req))));
   app.post('/api/rtfos/gift/stand/zet', kern.boardroomAuth || officeAuth,
     (req, res) => veilig(res, () => rtfos.gift.standZet(req.body, kern.boardroomWie && kern.boardroomWie(req))));
+  require('./incasso')({ app, rtfos, veilig, boardroomAuth: kern.boardroomAuth || officeAuth,
+    wie: req => kern.boardroomWie && kern.boardroomWie(req) });
   /* De winkelkant van het kantoor: artikelen zetten en bestellingen afhandelen.
      De STAND van een bestelling zet een MENS -- software die zelf "verstuurd"
      aanvinkt, liegt over de enige stap die telt. */

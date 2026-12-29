@@ -20,9 +20,7 @@
       "accStart",
       "kantoorIntrekking"
     ],
-    "adres": [
-      "adresZoek"
-    ],
+    "adres": [],
     "agenda": [
       "agenda"
     ],
@@ -87,6 +85,7 @@
       "pasAppOk",
       "pasAppVan",
       "password",
+      "personeelsUitnodiging",
       "rememberSession",
       "sessieregister",
       "sessions",
@@ -103,7 +102,6 @@
       "webauthnRegOpties",
       "webauthnWeg",
       "werkplekkenBijLogin",
-      "wisselCodeIn",
       "zwaarbewijs"
     ],
     "avond": [
@@ -153,9 +151,11 @@
       "mobiliteitBedrijf",
       "ondernemingCrediteuren",
       "ondernemingDebiteuren",
+      "ondernemingGrootboekBeeld",
       "ondernemingKas13Weken",
       "ondernemingKasSaldo",
       "ondernemingVind",
+      "ondernemingZaak",
       "rtmailTeam",
       "rtmailVak",
       "serviceMachtiging",
@@ -468,6 +468,7 @@
       "TOEGANKELIJK_KEUZES",
       "bestanden",
       "geloof",
+      "sessieregister",
       "stemmingToon",
       "toegankelijkVan",
       "toegankelijkZet"
@@ -747,7 +748,8 @@
       "linkLos",
       "linkWieId",
       "resolveSession",
-      "sessionFor"
+      "sessionFor",
+      "workspaceContinuityInspect"
     ],
     "livinglab": [
       "GEEN_ACCOUNT",
@@ -896,6 +898,7 @@
       "carePakketBoek",
       "carePakketMijn",
       "carePakketOverzicht",
+      "careVergeet",
       "centen",
       "chatKeyOf",
       "codebewijsLid",
@@ -987,6 +990,7 @@
       "locMijn",
       "locStopKlant",
       "logies",
+      "maandgiftVergeet",
       "magBezorgen",
       "mail",
       "mall",
@@ -1156,10 +1160,12 @@
       "sparParkeer",
       "sparStatus",
       "spelVergeet",
+      "sseToSupplier",
       "stateFor",
       "status",
       "stemmingVan",
       "stuurLus",
+      "tafelwensen",
       "titel",
       "toestellen",
       "transactiesLid",
@@ -1174,6 +1180,7 @@
       "veiligheidLid",
       "verblijfAnnuleer",
       "verblijfBoek",
+      "verblijfVergeet",
       "verbond",
       "voorspel",
       "vraagRitVoor",
@@ -1203,8 +1210,10 @@
       "status"
     ],
     "mobiliteit": [
+      "bestemmingsaanbod",
       "mobiliteitKantoor",
       "mobiliteitLid",
+      "mobiliteitReis",
       "mobiliteitRit",
       "mobiliteitZaak",
       "stuur"
@@ -2443,6 +2452,10 @@
       "rid",
       "sociaalNetwerk",
       "werkNetwerk"
+    ],
+    "reispolis": [
+      "reisoverzicht",
+      "reispolis"
     ],
     "zorgwallet": [
       "onboarding",

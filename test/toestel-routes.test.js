@@ -26,7 +26,7 @@ let srv;
 test.before(async () => {
   fs.mkdirSync(path.join(TOESTEL, 'artefacten'), { recursive: true });
   fs.writeFileSync(path.join(TOESTEL, 'artefacten', SHA), BYTES);
-  srv = await startServer({ env: { RTG_DATA_DIR: TMP, RTG_TOESTEL_DIR: TOESTEL, SMTP_URL: '' } });
+  srv = await startServer({ env: { RTG_DATA_DIR: path.join(TMP, 'data'), RTG_TOESTEL_DIR: TOESTEL, SMTP_URL: '' } });
 });
 test.after(async () => { if (srv) await stop(srv); fs.rmSync(TMP, { recursive: true, force: true }); });
 
@@ -103,7 +103,7 @@ test('6. in de harde AI-vrije stand levert geen toestelmodelmanifest of -artefac
     }));
     fs.writeFileSync(path.join(aiVrijToestel, 'artefacten', SHA), BYTES);
     aiVrijSrv = await startServer({ env: {
-      RTG_DATA_DIR: aiVrijMap,
+      RTG_DATA_DIR: path.join(aiVrijMap, 'data'),
       RTG_TOESTEL_DIR: aiVrijToestel,
       RTG_AI_UIT: '1',
       SMTP_URL: ''

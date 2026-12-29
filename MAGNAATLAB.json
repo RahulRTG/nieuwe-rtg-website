@@ -1,8 +1,8 @@
 {
   "grens": "Een require die er staat zegt dat de simulatielaag een kern AANRAAKT, niet dat zij hem beproeft of dat een uitkomst in Magnaat iets over productie bewijst. Een gedeelde naam is geen gedeelde kern en een gedeelde vorm is geen fout: twee uitvoeringen kunnen terecht zijn. Gemeten op statische requires; een kern die via een omweg wordt geladen, telt hier niet mee.",
   "simulatiemodules": 145,
-  "kernmodules": 3243,
-  "kernDomeinen": 821,
+  "kernmodules": 3402,
+  "kernDomeinen": 871,
   "perWereld": {
     "magnaat": {
       "modules": 142,
@@ -100,9 +100,16 @@
     }
   ],
   "gedeeldeOnderwerpen": 44,
-  "kandidaatparen": 149,
+  "kandidaatparen": 151,
   "parenMetGedeeldeVorm": 0,
   "paren": [
+    {
+      "onderwerp": "catalogus",
+      "simulatie": "server/kern/magnaatwereld/catalogus.js",
+      "rtg": "server/kern/lidboard/catalogus.js",
+      "vormgelijkenis": 0.25,
+      "meetbaar": true
+    },
     {
       "onderwerp": "markt",
       "simulatie": "server/kern/magnaat-leven/markt.js",
@@ -111,10 +118,52 @@
       "meetbaar": true
     },
     {
+      "onderwerp": "catalogus",
+      "simulatie": "server/kern/magnaatwereld/catalogus.js",
+      "rtg": "server/kern/aanmeldingen/catalogus.js",
+      "vormgelijkenis": 0.15,
+      "meetbaar": true
+    },
+    {
+      "onderwerp": "catalogus",
+      "simulatie": "server/kern/magnaatwereld/catalogus.js",
+      "rtg": "server/kern/mall/catalogus.js",
+      "vormgelijkenis": 0.14,
+      "meetbaar": true
+    },
+    {
       "onderwerp": "beheer",
       "simulatie": "server/kern/magnaat-controle/beheer.js",
       "rtg": "server/kern/defensie/beheer.js",
       "vormgelijkenis": 0.13,
+      "meetbaar": true
+    },
+    {
+      "onderwerp": "catalogus",
+      "simulatie": "server/kern/magnaatwereld/catalogus.js",
+      "rtg": "server/kern/pakketten/catalogus.js",
+      "vormgelijkenis": 0.12,
+      "meetbaar": true
+    },
+    {
+      "onderwerp": "catalogus",
+      "simulatie": "server/kern/magnaatwereld/catalogus.js",
+      "rtg": "server/kern/onderneming/catalogus.js",
+      "vormgelijkenis": 0.11,
+      "meetbaar": true
+    },
+    {
+      "onderwerp": "kaart",
+      "simulatie": "server/kern/spellen/magnaat/kaart.js",
+      "rtg": "server/kern/horeca/kaart.js",
+      "vormgelijkenis": 0.11,
+      "meetbaar": true
+    },
+    {
+      "onderwerp": "voorstellen",
+      "simulatie": "server/kern/magnaatwereld/voorstellen.js",
+      "rtg": "server/kern/labfonds/voorstellen.js",
+      "vormgelijkenis": 0.11,
       "meetbaar": true
     },
     {
@@ -153,9 +202,23 @@
       "meetbaar": true
     },
     {
+      "onderwerp": "capabilities",
+      "simulatie": "server/kern/magnaat-capabilities.js",
+      "rtg": "server/kern/bewijsvlak/capabilities.js",
+      "vormgelijkenis": 0.08,
+      "meetbaar": true
+    },
+    {
       "onderwerp": "contract",
       "simulatie": "server/kern/magnaat-leven/contract.js",
       "rtg": "server/kern/commercie/contract.js",
+      "vormgelijkenis": 0.08,
+      "meetbaar": true
+    },
+    {
+      "onderwerp": "gesprek",
+      "simulatie": "server/kern/magnaat-leven/gesprek.js",
+      "rtg": "server/kern/comm/gesprek.js",
       "vormgelijkenis": 0.08,
       "meetbaar": true
     },
@@ -179,69 +242,6 @@
       "rtg": "server/kern/veiligheid/rust.js",
       "vormgelijkenis": 0.08,
       "meetbaar": true
-    },
-    {
-      "onderwerp": "acties",
-      "simulatie": "server/kern/spellen/magnaat/acties.js",
-      "rtg": "server/kern/vertegenwoordiging/acties.js",
-      "vormgelijkenis": 0.07,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "capabilities",
-      "simulatie": "server/kern/magnaat-capabilities.js",
-      "rtg": "server/kern/bewijsvlak/capabilities.js",
-      "vormgelijkenis": 0.07,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "beheer",
-      "simulatie": "server/kern/magnaat-controle/beheer.js",
-      "rtg": "server/kern/boerderij/beheer.js",
-      "vormgelijkenis": 0.06,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "beheer",
-      "simulatie": "server/kern/magnaat-controle/beheer.js",
-      "rtg": "server/kern/onboarding/beheer.js",
-      "vormgelijkenis": 0.06,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "gesprek",
-      "simulatie": "server/kern/magnaat-leven/gesprek.js",
-      "rtg": "server/kern/service/gesprek.js",
-      "vormgelijkenis": 0.06,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "voorstellen",
-      "simulatie": "server/kern/magnaatwereld/voorstellen.js",
-      "rtg": "server/kern/socialecommand/voorstellen.js",
-      "vormgelijkenis": 0.04,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "boeken",
-      "simulatie": "server/kern/magnaat-grootboek/boeken.js",
-      "rtg": "server/kern/thuis/boeken.js",
-      "vormgelijkenis": 0.03,
-      "meetbaar": true
-    },
-    {
-      "onderwerp": "acties",
-      "simulatie": "server/kern/magnaat-leven/acties.js",
-      "rtg": "server/kern/fluister/acties.js",
-      "vormgelijkenis": 0,
-      "meetbaar": false
-    },
-    {
-      "onderwerp": "acties",
-      "simulatie": "server/kern/magnaat-leven/acties.js",
-      "rtg": "server/kern/vertegenwoordiging/acties.js",
-      "vormgelijkenis": 0,
-      "meetbaar": false
     }
   ]
 }

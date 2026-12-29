@@ -1,6 +1,7 @@
 /* Echte Wonen-help UI met expliciete service-responsefixtures.
    Bewijst clientpresentatie/verzoekbinding, geen serverautorisatie. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test=require('node:test'),assert=require('node:assert/strict');
 const {startServer,stop,laadPlaywright,browserOpties,geenBrowser,letOpFouten,wachtOpSchil}=require('./helper');
 const pw=laadPlaywright();let srv,browser,token;
@@ -18,7 +19,7 @@ async function open(antwoord){
  });
  await page.goto(srv.base+'/apps/wonen.html',{waitUntil:'domcontentloaded'});
  await page.waitForFunction(()=>!!window.RTGAppMenu&&!!window.RTGGids);await wachtOpSchil(page);
- await page.locator('.ds-edge__balk [data-ds-edge="menu"]').click();
+ await edgeUit(page); await page.locator('.ds-edge__balk [data-ds-edge="menu"]').click();
  await page.locator('#dsEdgeBlad:not([hidden])').getByRole('button',{name:'Instellingen',exact:true}).click();
  await page.getByRole('dialog',{name:'Instellingen',exact:true}).getByRole('button',{name:'Openen',exact:true}).click();
  const d=page.getByRole('dialog',{name:'Uitleg over deze app',exact:true});await d.getByRole('button',{name:'Bevestigen',exact:true}).waitFor();

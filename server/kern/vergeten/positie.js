@@ -20,25 +20,29 @@
 
    Wat er per domein gebeurt (WEG of DE PERSOON ERUIT) staat bij het domein:
    kern/mobiliteit/vergeten.js, kern/veiligheid/vergeten.js,
-   kern/ontmoeting/vergeten.js, kern/horeca/vergeten.js, en een functie
-   `vergeet...` in kern/flits.js, kern/plaats/opslag.js, kern/gemeente/
-   meldingen.js, kern/stadsweefsel/zaakbeeld.js en kern/modebezorg.js.
+   kern/ontmoeting/vergeten.js, kern/luchthaven/vergeten.js,
+   kern/horeca/vergeten.js, en een functie `vergeet...` in kern/flits.js,
+   kern/plaats/opslag.js, kern/gemeente/meldingen.js,
+   kern/stadsweefsel/zaakbeeld.js en kern/modebezorg.js.
    test/vergeten-positie.test.js zet in elk een herkenbare plek van een lid en
    controleert dat er na deze route niets van over is.
 
-   OPEN, en hier opgeschreven zodat het niet als gedaan leest: dit is een
-   POSITIEwisser. Een bestelling (orders) houdt na deze stap haar klantsleutel
-   en het adres als tekst; het punt is weg. Die sleutel is de index van de
-   transactielaag, en die herschrijven vraagt een besluit over server/db/tx.
-   Een boeking, een taxirit en een reservering houden sleutel, codenaam en opmerking, en
-   het zorgprofiel als het lid dat meegaf.
+   DE LUCHTHAVEN STAAT NIET OP DE KERN VAN DEZE ROUTE: een ledenroute mag niet bij
+   dat domein (GRENZEN.json). Opzet/routes.js geeft daarom alleen deze ene functie
+   mee, langs dezelfde weg als die van de aanmeldingen (`privacy`).
+
+   DIT IS EEN POSITIEWISSER. Een bestelling (orders) houdt na deze stap haar klantsleutel en het
+   adres als tekst; het punt is weg. Die sleutel, en die van een boeking, een rit en een
+   zorgafspraak, gaat er na een vaste termijn uit (../../opzet/vergeetlos.js); de termijn zelf is
+   nog niet vastgesteld. De opmerkingen en het zorgprofiel gaan er meteen uit, en een reservering
+   verliest ook haar naam (./bestellingen.js).
 
    EEN HORECAREKENING HOUDT ALLEEN DE CODENAAM, als `gastId`: een online
    betaling die pas later wordt bevestigd zoekt haar rekening daarop. Het hele
    adres, de allergie, de opmerkingen en de klacht zijn er wel uit, en het
    gastprofiel gaat in zijn geheel weg (kern/horeca/vergeten.js).
 
-   De bezem in test/vergeten.test.js noemt deze vier met naam (NOG_OPEN), naast
+   De bezem in test/vergeten.test.js noemt deze met naam (NOG_OPEN), naast
    wat er buiten deze wisser nog openstaat. Staat het lid op een andere plek waar
    zijn wandeling komt, dan zakt hij. */
 'use strict';
@@ -46,7 +50,9 @@
 const POSITIE_TAKKEN = Object.freeze([
   ['mobOpdrachten', 'wisMobiliteit'],      // ritten: punten en reiziger eruit, de rit blijft
   ['mobReizen', 'wisMobiliteit'],          // eigen reisoverzichten: weg
+  ['mobHeleReizen', 'wisMobiliteit'],      // hele reizen: weg (de plekken staan er als tekst)
   ['mobFavorieten', 'wisMobiliteit'],      // eigen plekken: weg
+  ['luchthaven', 'wisLuchthaven'],         // vluchten, waar en wanneer: de reiziger eruit, de boeking blijft
   ['veilig', 'wisVeilig'],                 // plek, spoor, kring en alarmen
   ['ontmoetDates', 'wisOntmoeten'],        // date-positie en SOS-plek
   ['flitsMeldingen', 'wisFlits'],          // eigen meldingen weg, stemmen eruit
@@ -59,7 +65,7 @@ const POSITIE_TAKKEN = Object.freeze([
   ['modeBezorg', 'wisModeBezorg']          // bestemming en koerierpunt
 ]);
 
-module.exports = (kern) => {
+module.exports = (kern, privacy = {}) => {
   /* Een domein zonder zijn vergeetfunctie is geen stille overslag maar een
      fout: dan blijft precies de plek staan die deze tabel belooft te wissen. */
   const eis = (fn, naam) => {
@@ -70,6 +76,10 @@ module.exports = (kern) => {
 
   const WISSERS = {
     wisMobiliteit: ({ key }) => eis(kern.mobiliteitPrivacy?.mobVergeetLid, 'mobiliteitPrivacy.mobVergeetLid')(key),
+    /* De luchthaven wist in een eigen transactie en draait niet mee terug als deze wissing botst.
+       Hier dus alleen de eis dat zij het kan; het wissen zelf is een opdracht voor na het
+       vastleggen (../vergeten.js, ./rest.js). */
+    wisLuchthaven: () => { eis(privacy.luchtVergeetLid, 'lucht.luchtVergeetLid'); return { naHetVastleggen: true }; },
     wisVeilig: ({ key }) => eis(kern.veiligheidLid?.veiligVergeet, 'veiligheidLid.veiligVergeet')(key),
     wisOntmoeten: ({ key }) => eis(kern.ontmoetVergeetLid, 'ontmoetVergeetLid')(key),
     wisFlits: ({ key, codenaam }) => eis(kern.flitsVergeet, 'flitsVergeet')(key, codenaam),
@@ -79,7 +89,7 @@ module.exports = (kern) => {
     wisWeefsel: ({ codenaam }) =>
       eis(kern.weefsel && kern.weefsel.weefselVergeetMelder, 'weefsel.weefselVergeetMelder')(codenaam),
     // de horecakern hangt niet aan de tas maar wordt per route gemaakt (kern/horeca.js)
-    wisHoreca: ({ codenaam }) => eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast')(codenaam),
+    wisHoreca: ({ codenaam, lopend }) => eis(require('../horeca')(kern).vergeetGast, 'horeca.vergeetGast')(codenaam, lopend),
     /* De bestellingen lopen door de transactielaag (server/db/tx); dat is hun
        deur. Een bestelling is de administratie van de zaak en blijft, met het
        adres als tekst; het punt gaat weg, zoals bij afronden (NAVIGATIE.md N20). */
@@ -95,10 +105,12 @@ module.exports = (kern) => {
     if (typeof WISSERS[fn] !== 'function') throw new Error('vergeten/positie: ' + tak + ' wijst naar ' + fn + ', en die bestaat niet');
 
   /* Elke wisser een keer, ook als hij meer collecties dekt. Het antwoord zegt
-     per wisser wat er gebeurde, voor wie het wil nalopen. */
-  function wisPosities(key, codenaam) {
+     per wisser wat er gebeurde, voor wie het wil nalopen. Een domein mag een
+     belofte geven. In `lopend` komt wat
+     een zaak nog moet navragen (./bestellingen.js). */
+  function wisPosities(key, codenaam, lopend) {
     const uit = {};
-    for (const fn of new Set(POSITIE_TAKKEN.map(t => t[1]))) uit[fn] = WISSERS[fn]({ key, codenaam });
+    for (const fn of new Set(POSITIE_TAKKEN.map(t => t[1]))) uit[fn] = WISSERS[fn]({ key, codenaam, lopend });
     return uit;
   }
 

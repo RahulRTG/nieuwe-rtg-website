@@ -18,6 +18,9 @@
    team, of vertrok zijn eigenaar, dan is die post niet meer voor de zaak en zwijgt ook
    wat er al uit op de balie lag.
 
+   En voor een GASTCHAT: heeft de zaak of de gast geen toegang meer tot dat gesprek
+   (`gastOpen(code, sleutel)`), dan zwijgt het voorstel dat eruit kwam.
+
    Een pagina met veelgestelde vragen (./support.js `helpDocs`) herhaalt woorden uit
    meer dan een voorstel en noemt ze in `uitVoorstellen`. Zwijgt een ervan, of is het
    er niet meer, dan zwijgt de pagina ook: welke zin van wie was, is niet te zien. Een
@@ -38,6 +41,8 @@ const klein = require('../kleinaantal');
 const DICHT = 'De Werk OS-werkruimte waar dit uit komt, leest niet meer mee met uw zaak. De naam en de tekst zijn daarom verborgen.';
 
 const TEAM_DICHT = 'Dit komt uit een teampostvak dat niet meer aan uw zaak is gekoppeld. De naam en de tekst zijn daarom verborgen.';
+
+const GAST_DICHT = 'Dit komt uit een gastchat die niet meer voor uw zaak open is. De naam en de tekst zijn daarom verborgen.';
 
 const PAGINA_DICHT = 'Deze pagina is gemaakt voordat RTG bijhield uit welke vragen zij komt. De tekst is daarom verborgen; maak de pagina opnieuw.';
 const isVragenpagina = (v) => !!(v.bron && v.bron.agent === 'help-docs');
@@ -66,7 +71,7 @@ const zonderKleinGetal = (v) => {
 /* Per lezing een kijker op de balie van deze zaak (`rij`): elke vraag wordt hooguit een
    keer gesteld, en alleen als er iets uit Werk OS of uit een team op de balie ligt.
    `dicht` geeft de reden waarom een voorstel zwijgt, of null. */
-module.exports = ({ meelezers, gekoppeldTeam }) => (code, rij) => {
+module.exports = ({ meelezers, gekoppeldTeam, gastOpen }) => (code, rij) => {
   let open = null, gekoppeld;
   const zwijgt = (v) => {
     if (v.uitgang === 'teampost') {
@@ -74,6 +79,7 @@ module.exports = ({ meelezers, gekoppeldTeam }) => (code, rij) => {
       if (gekoppeld === undefined) gekoppeld = (typeof gekoppeldTeam === 'function' && gekoppeldTeam(code)) || null;
       return gekoppeld && teamVan(v) === gekoppeld ? null : TEAM_DICHT;
     }
+    if (v.uitgang === 'gastchat') return typeof gastOpen !== 'function' || gewist(v) || gastOpen(code, (v.gastlijn || {}).key) ? null : GAST_DICHT;
     if (!WERKOS_UITGANGEN.includes(v.uitgang)) return null;
     if (!open) open = new Set((typeof meelezers === 'function' && meelezers(code)) || []);
     return open.has(v.werkruimte) ? null : DICHT;

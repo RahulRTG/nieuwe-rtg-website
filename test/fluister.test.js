@@ -58,7 +58,10 @@ test('onthouden, opvragen en wissen: het geheugen is van de gebruiker', async ()
   const wat = (await api('fluister', { q: 'wat weet je over mij?' }, lid)).body;
   assert.ok(/cava/.test(wat.antwoord) && /augustus/.test(wat.antwoord));
   // wissen per stuk en in een keer
-  assert.equal((await api('fluister/vergeet', { wat: 0 }, lid)).body.weetjes.length, 1);
+  assert.equal((await api('fluister/vergeet', { wat: 0 }, lid)).status, 409, 'oud verzoek zonder lijstversie wordt geweigerd');
+  assert.equal((await api('fluister/vergeet', { wat: 0, wisVersie: prof.wisVersie }, lid)).body.weetjes.length, 1);
+  assert.equal((await api('fluister/vergeet', { wat: 0, wisVersie: prof.wisVersie }, lid)).status, 409, 'herhaling wist niet het volgende weetje');
+  assert.equal((await api('fluister/profiel', {}, lid)).body.weetjes.length, 1);
   const alles = await api('fluister', { q: 'vergeet alles' }, lid);
   assert.ok(/schone lei/i.test(alles.body.antwoord));
   assert.equal((await api('fluister/profiel', {}, lid)).body.weetjes.length, 0);
@@ -89,13 +92,18 @@ test('Fluister fluistert zelf: seintjes uit datums in weetjes en uit de agenda',
 test('een nieuw seintje wordt een melding op het toestel, en piept precies een keer', async () => {
   const NL = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
   const d = new Date(Date.now() + 3 * 86400000);
+  const meldingen = async () => ((await api('notifications', {}, lid)).body.notifications || [])
+    .filter(n => n.scope === 'fluister');
+  const voor = (await meldingen()).length;
   await api('fluister', { q: 'onthoud dat ons jubileum op ' + d.getUTCDate() + ' ' + NL[d.getUTCMonth()] + ' valt' }, lid);
-  await api('fluister/profiel', {}, lid); // het profiel ophalen zet de push in gang
-  const tel = async () => ((await api('notifications', {}, lid)).body.notifications || [])
-    .filter(n => n.title === 'Rahul' && /jubileum/.test(n.body)).length;
-  assert.equal(await tel(), 1, 'het seintje hangt als melding in de bel');
+  const profiel = (await api('fluister/profiel', {}, lid)).body; // zet ook push in gang
+  assert.ok(profiel.seintjes.some(s => /jubileum/.test(s.tekst)), 'details blijven in het eigen profiel');
+  const na = await meldingen();
+  assert.equal(na.length, voor + 1, 'het nieuwe seintje hangt als melding in de bel');
+  assert.ok(na.every(n => n.title === 'Rahul' && /Open Rahul/.test(n.body)));
+  assert.doesNotMatch(JSON.stringify(na), /jubileum/, 'geen persoonlijke inhoud in de bel');
   await api('fluister/profiel', {}, lid);
-  assert.equal(await tel(), 1, 'dedupe: hetzelfde seintje piept nooit twee keer');
+  assert.equal((await meldingen()).length, voor + 1, 'dedupe: hetzelfde seintje piept nooit twee keer');
   await api('fluister', { q: 'vergeet alles' }, lid);
 });
 
@@ -278,7 +286,12 @@ test('hij onthoudt het gesprek (kort) en wist het net zo makkelijk', async () =>
 });
 
 test('hij leert van je schermgebruik: alleen tellers, en hij benoemt de top', async () => {
-  assert.equal((await api('fluister/focus', { scores: { Tafelplanning: 14, Betalen: 3, Kamers: 8 } }, lid)).status, 200);
+  const scores = { Tafelplanning: 14, Betalen: 3, Kamers: 8 };
+  /* hierboven is alles gewist: de oude totalen van een toestel komen niet terug */
+  const oud = (await api('fluister/focus', { scores }, lid)).body;
+  assert.equal(oud.wis, true, 'het toestel hoort dat zijn eigen tellers weg moeten');
+  assert.deepEqual((await api('fluister/profiel', {}, lid)).body.top, []);
+  assert.deepEqual((await api('fluister/focus', { scores, versie: oud.versie }, lid)).body, { ok: true });
   const prof = (await api('fluister/profiel', {}, lid)).body;
   assert.equal(prof.top[0], 'Tafelplanning', 'de meest gebruikte kaart staat bovenaan');
   const wat = (await api('fluister', { q: 'wat weet je over mij?' }, lid)).body;
@@ -305,4 +318,82 @@ test('het personeel heeft een eigen Fluister, gescheiden van het lid en de zaak'
   // en de actuele stand reist mee in een gewoon gesprek
   const antw = (await api('staff/fluister', { q: 'goedemorgen, wat is de stand?' }, pda)).body;
   assert.ok(antw.antwoord && antw.antwoord.length > 10);
+});
+
+/* Afgebakende callerfixture: de echte voerUit, met een gecontroleerde belofte
+   uitsluitend op haar betaalBoeking-afhankelijkheid. Dit is geen HTTP-betaling,
+   providerbewijs of toets van ticketcapaciteit. De bestaande HTTP-bron hierboven
+   blijft integraal behouden. */
+function vertraagdeBoekRail() {
+  const sessie = { key: 'boekrail-caller', tier: 'rtg' }, aanroepen = [];
+  const ticket = { ref: 'BOEKRAIL-CALLER', price: 30, code: 'eigen-entree', paid: false };
+  const voorstel = { soort: 'ticket', supplierCode: 'CALLER-ZAAK', activiteitId: 'eigen-activiteit',
+    datum: '2035-01-02', tijd: '16:00', personen: 1, oms: 'een eigen ticket' };
+  let geefBetaalantwoord;
+  const betaling = new Promise(resolve => { geefBetaalantwoord = resolve; });
+  const { voerUit } = require('../server/kern/fluister/acties')({
+    eur: centen => (centen / 100).toFixed(2),
+    gegevensStart: (s, soort) => {
+      assert.equal(s, sessie); assert.equal(soort, 'reservering');
+      aanroepen.push('gegevenspoort'); return { klaar: true };
+    },
+    acties: {
+      koopTicket: (s, body) => {
+        assert.equal(s, sessie);
+        assert.deepEqual(body, { supplierCode: voorstel.supplierCode, activiteitId: voorstel.activiteitId,
+          datum: voorstel.datum, tijd: voorstel.tijd, personen: 1 });
+        aanroepen.push('ticket'); return { ok: true, ticket };
+      },
+      betaalBoeking: (s, body) => {
+        assert.equal(s, sessie); assert.deepEqual(body, { ref: ticket.ref });
+        aanroepen.push('betaling'); return betaling;
+      }
+    }
+  });
+  return { sessie, ticket, voorstel, aanroepen, geefBetaalantwoord,
+    start: () => voerUit(sessie.key, 'Eigen Codenaam', voorstel, sessie, { actueel: () => true }) };
+}
+
+test('Rahul-betaalrail: een betaald-resultaat wacht op de vertraagde boekingbetaling', async () => {
+  const p = vertraagdeBoekRail();
+  let klaar = false;
+  const antwoord = p.start().then(r => { klaar = true; return r; });
+  try {
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(p.aanroepen, ['gegevenspoort', 'ticket', 'betaling']);
+    assert.equal(klaar, false, 'een nog open betaalbelofte mag geen betaald-resultaat opleveren');
+    p.ticket.paid = true;
+    p.geefBetaalantwoord({ ok: true, boeking: p.ticket });
+    const r = await antwoord;
+    assert.equal(r.gedaan, true); assert.match(r.tekst, /geboekt en betaald/i);
+    assert.match(r.tekst, /eigen-entree/);
+  } finally {
+    p.geefBetaalantwoord({ status: 402, error: 'Testbetaling niet bevestigd.' });
+    await antwoord;
+  }
+});
+
+test('Rahul-betaalrail: een vertraagde 402 noemt het ticket onbetaald en geeft geen betaalbevestiging', async () => {
+  const p = vertraagdeBoekRail(), antwoord = p.start();
+  await new Promise(resolve => setImmediate(resolve));
+  p.geefBetaalantwoord({ status: 402, error: 'Betaalrail weigert deze testbetaling.' });
+  const r = await antwoord;
+  assert.deepEqual(p.aanroepen, ['gegevenspoort', 'ticket', 'betaling']);
+  assert.equal(p.ticket.paid, false);
+  assert.match(r.tekst, /afrekenen lukte niet/i);
+  assert.match(r.tekst, /BOEKRAIL-CALLER/); assert.match(r.tekst, /Betaalrail weigert deze testbetaling/);
+  assert.doesNotMatch(r.tekst, /geboekt en betaald|entreecode is/i);
+});
+
+test('personeelsroute weigert een verouderde geheugenkeuze zonder volgende verwijdering', async () => {
+  await api('staff/fluister', { q: 'vergeet alles' }, pda);
+  await api('staff/fluister', { q: 'onthoud SYNTHETISCH-EERSTE' }, pda);
+  await api('staff/fluister', { q: 'onthoud SYNTHETISCH-TWEEDE' }, pda);
+  const prof = (await api('staff/fluister/profiel', {}, pda)).body;
+  assert.equal(prof.weetjes.length, 2);
+  assert.equal((await api('staff/fluister/vergeet', { wat: 0 }, pda)).status, 409);
+  const body = { wat: 0, wisVersie: prof.wisVersie };
+  assert.equal((await api('staff/fluister/vergeet', body, pda)).status, 200);
+  assert.equal((await api('staff/fluister/vergeet', body, pda)).status, 409);
+  assert.equal((await api('staff/fluister/profiel', {}, pda)).body.weetjes[0].tekst, 'SYNTHETISCH-TWEEDE');
 });

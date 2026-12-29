@@ -1,0 +1,214 @@
+{
+ "id": "nl-po-rekenen@slo-2026-07",
+ "land": "NL",
+ "trap": "po",
+ "vak": "rekenen",
+ "naam": "Kerndoelen primair onderwijs, Rekenen en wiskunde",
+ "uitgever": "SLO",
+ "bron": "https://www.slo.nl/publish/pages/23186/kerndoelen-primair-onderwijs-slo-juli-2026.pdf",
+ "vastlegging": "46a0b30cd9946f5b4c474c91e5b31ca14ea9ddeef0ffda4812dc5cde1490f53e",
+ "gepubliceerd": "2026-07-06",
+ "eisen": [
+  {
+   "id": "slo-po-2026-07:10A",
+   "code": "PO Kerndoel 10A",
+   "kort": "De leerling redeneert en rekent met getallen en verhoudingen.",
+   "tekst": "De leerling redeneert en rekent met gehele en decimale getallen.",
+   "domein": "Wiskundige concepten",
+   "gaatOm": [
+    "bewerkingen: vergelijken, ordenen, optellen, aftrekken, vermenigvuldigen en delen",
+    "memoriseren van getalrelaties, splitsingen van getallen tot 20 en de tafels van vermenigvuldiging, en deze kennis vlot en wendbaar toepassen",
+    "beredeneerd kiezen van een rekenvorm en rekenwijze en reflecteren op de keuze en uitvoering hiervan",
+    "rekenvormen: hoofdrekenen, schattend rekenen, schriftelijk rekenen en rekenen met de rekenmachine",
+    "rekenwijzen: rekenen met eigenschappen van getallen en bewerkingen, en met standaardprocedures"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:10B",
+   "code": "PO Kerndoel 10B",
+   "kort": "De leerling redeneert en rekent met getallen en verhoudingen.",
+   "tekst": "De leerling redeneert en rekent met breuken als getal, verhouding en deling.",
+   "domein": "Wiskundige concepten",
+   "gaatOm": [
+    "stambreuken (1/3), echte breuken (2/5), gemengde getallen (1 1/2) en onechte breuken (12/4)",
+    "relaties leggen tussen breuken, decimale getallen, verhoudingen en procenten",
+    "relaties leggen tussen breuken en delingen",
+    "beredeneerd ordenen, vereenvoudigen en vergelijken van breuken",
+    "rekenen met breuken in concrete situaties, ondersteund met een model of met behulp van getalrelaties"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:10C",
+   "code": "PO Kerndoel 10C",
+   "kort": "De leerling redeneert en rekent met getallen en verhoudingen.",
+   "tekst": "De leerling redeneert en rekent met verhoudingen.",
+   "domein": "Wiskundige concepten",
+   "gaatOm": [
+    "kwalitatieve en kwantitatieve verhoudingen, procenten, schaal en samengestelde grootheden",
+    "relaties leggen tussen verhoudingen, procenten en breuken",
+    "herkennen van verhoudingen in concrete situaties",
+    "beredeneerd vergelijken van verhoudingen",
+    "oplossen van verhoudingsproblemen"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:11A",
+   "code": "PO Kerndoel 11A",
+   "kort": "De leerling toont inzicht bij het handelen met grootheden en eenheden.",
+   "tekst": "De leerling meet, redeneert en rekent met grootheden en bijpassende eenheden.",
+   "domein": "Wiskundige concepten",
+   "gaatOm": [
+    "lengte, oppervlakte, inhoud, gewicht (massa), snelheid, tijd, geld, temperatuur en geheugenomvang",
+    "meten met passende meetinstrumenten",
+    "bepalen van omtrek, oppervlakte en inhoud van rechthoekige figuren",
+    "schatten en controleren met referentiematen en meetreferenties",
+    "relaties leggen tussen grootheden en eenheden, tussen grootheden onderling en tussen eenheden onderling"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:12A",
+   "code": "PO Kerndoel 12A",
+   "kort": "De leerling interpreteert data.",
+   "tekst": "De leerling interpreteert en representeert data.",
+   "domein": "Wiskundige concepten",
+   "gaatOm": [
+    "invullen van tabellen bij data",
+    "berekenen en interpreteren van een gemiddelde",
+    "maken van grafische representaties van data en daaruit conclusies trekken",
+    "interpreteren van grafische representaties en beredeneren of daarbij gepresenteerde conclusies wel, niet of deels kloppen",
+    "grafische representaties: diagrammen, grafieken en infographics"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:13A",
+   "code": "PO Kerndoel 13A",
+   "kort": "De leerling toont inzicht in patronen en verbanden.",
+   "tekst": "De leerling redeneert over patronen en verbanden.",
+   "domein": "Wiskundige concepten",
+   "gaatOm": [
+    "herkennen, beschrijven en voortzetten van patronen in rijen getallen en figuren",
+    "herkennen en beschrijven van patronen en verbanden in datasets",
+    "weergeven van patronen en verbanden in een beschrijving, tabel en grafiek, en deze weergaven in elkaar omzetten"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:14A",
+   "code": "PO Kerndoel 14A",
+   "kort": "De leerling toont inzicht bij meetkundig handelen.",
+   "tekst": "De leerling redeneert over meetkundige figuren en plaatsbepalingen en voert meetkundige transformaties uit.",
+   "domein": "Wiskundige concepten",
+   "gaatOm": [
+    "redeneren met en over eigenschappen van meetkundige figuren en begrippen",
+    "redeneren met kijklijnen",
+    "construeren en interpreteren van plattegronden, routebeschrijvingen en wegwijzers",
+    "construeren en interpreteren van tweedimensionale representaties van driedimensionale figuren en relaties leggen tussen twee- en driedimensionale representaties van figuren",
+    "meetkundige transformaties: draaien, spiegelen, vergroten en verkleinen van figuren"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:15A",
+   "code": "PO Kerndoel 15A",
+   "kort": "De leerling gebruikt wiskundige denk-werkwijzen.",
+   "tekst": "De leerling lost wiskundige problemen en toepassingsproblemen op.",
+   "domein": "Wiskundige denk-werkwijzen",
+   "gaatOm": [
+    "bedenken en uitvoeren van een aanpak voor een niet-routinematig oplosbaar probleem",
+    "gebruiken van heuristieken",
+    "bewerken van de uitkomsten van berekeningen tot een oplossing van een probleem",
+    "reflecteren op aanpak, uitvoering en oplossing"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:15B",
+   "code": "PO Kerndoel 15B",
+   "kort": "De leerling gebruikt wiskundige denk-werkwijzen.",
+   "tekst": "De leerling maakt en gebruikt wiskundige modellen.",
+   "domein": "Wiskundige denk-werkwijzen",
+   "gaatOm": [
+    "schematisch weergeven van een situatie",
+    "weergeven van een situatie in wiskundetaal",
+    "selecteren van relevante kenmerken en weglaten van niet relevante kenmerken",
+    "gebruiken van abstracte modellen om rekenaanpakken te laten zien, situaties te interpreteren en problemen op te lossen"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:15C",
+   "code": "PO Kerndoel 15C",
+   "kort": "De leerling gebruikt wiskundige denk-werkwijzen.",
+   "tekst": "De leerling bedenkt en beschrijft algoritmes.",
+   "domein": "Wiskundige denk-werkwijzen",
+   "gaatOm": [
+    "algoritmes met een beperkt aantal stappen",
+    "beschrijven hoe een algoritme tot een vast resultaat leidt",
+    "beoordelen van het resultaat van een doorlopen algoritme",
+    "bedenken van een algoritme"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:16A",
+   "code": "PO Kerndoel 16A",
+   "kort": "De leerling gebruikt wiskundetaal en wiskundig gereedschap.",
+   "tekst": "De leerling gebruikt wiskundetaal en wiskundige representaties.",
+   "domein": "Wiskundige denk-werkwijzen",
+   "gaatOm": [
+    "gebruiken van wiskundige symbolen, notaties en begrippen",
+    "leesbaar weergeven van berekeningen en probleemaanpakken",
+    "kiezen en bedenken van representaties om berekeningen en wiskundige redeneringen weer te geven en uit te wisselen",
+    "kritisch beoordelen van een representatie",
+    "relaties leggen tussen verschillende representaties van een wiskundig concept"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:16B",
+   "code": "PO Kerndoel 16B",
+   "kort": "De leerling gebruikt wiskundetaal en wiskundig gereedschap.",
+   "tekst": "De leerling gebruikt meetinstrumenten en andere wiskundige instrumenten.",
+   "domein": "Wiskundige denk-werkwijzen",
+   "gaatOm": [
+    "beredeneerd kiezen voor gebruik van een instrument op basis van de mogelijkheden, beperkingen en meetnauwkeurigheid",
+    "vooraf schatten van meetresultaten en uitkomsten",
+    "gebruiken van een instrument en de bijbehorende wiskundetaal",
+    "bepalen, interpreteren en beoordelen van het resultaat"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:17A",
+   "code": "PO Kerndoel 17A",
+   "kort": "De leerling ontwikkelt een wiskundige attitude.",
+   "tekst": "De school stimuleert de ontwikkeling van een wiskundige attitude bij leerlingen.",
+   "domein": "Wiskunde en de wereld",
+   "gaatOm": [
+    "laten zien van het nut en de kracht van wiskunde in uiteenlopende toepassingen",
+    "stimuleren van een onderzoekende en kritische houding ten aanzien van getallen en andere wiskundige informatie",
+    "laten reflecteren op eigen en andermans rekenwijze en overig wiskundig handelen"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:18A",
+   "code": "PO Kerndoel 18A",
+   "kort": "De leerling past wiskunde toe in bekende en nieuwe situaties.",
+   "tekst": "De leerling herkent en gebruikt wiskunde in alledaagse en maatschappelijke situaties.",
+   "domein": "Wiskunde en de wereld",
+   "gaatOm": [
+    "gebruiken van getallen en andere wiskundige concepten in concrete, voor de leerling relevante situaties",
+    "gebruiken van wiskundige instrumenten bij meten en andere praktische handelingen",
+    "wiskunde gebruiken bij het nemen van beslissingen en het oplossen van problemen",
+    "herkennen en beschrijven dat met grafische representaties een bepaalde boodschap wordt overgebracht of benadrukt",
+    "gebruiken en beoordelen van wiskundige informatie uit de samenleving en de media bij het vormen van een mening"
+   ]
+  },
+  {
+   "id": "slo-po-2026-07:18B",
+   "code": "PO Kerndoel 18B",
+   "kort": "De leerling past wiskunde toe in bekende en nieuwe situaties.",
+   "tekst": "De school ondersteunt het gebruik van wiskunde in verschillende leergebieden.",
+   "domein": "Wiskunde en de wereld",
+   "gaatOm": [
+    "aanbieden van wiskundige concepten en denk-werkwijzen in onderlinge samenhang",
+    "laten zien hoe verschillende leergebieden wiskundetaal en wiskundige representaties gebruiken",
+    "afstemmen hoe rekenaanpakken en andere wiskundige aanpakken bij verschillende leergebieden worden uitgevoerd",
+    "laten gebruiken van wiskundige modellen, wiskundige instrumenten en algoritmes in verschillende leergebieden"
+   ]
+  }
+ ]
+}

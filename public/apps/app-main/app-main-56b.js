@@ -42,6 +42,16 @@
     /* Een capability: iemand vraagt je iets te doen -- vandaag "betaal mij" uit
        kern/pay/vraagcode.js. Wat er precies gebeurt stond op de kaart; hier
        wordt het alleen nog uitgevoerd. */
+    'drop.inspectie': async (kaart) => {
+      const id = kaart.onderwerp && kaart.onderwerp.drop && kaart.onderwerp.drop.intentId;
+      if (!/^[a-f0-9]{64}$/.test(id || '')) return;
+      await API.call('/bestanden/drop/inspect', { intentId: id });
+      location.href = '/apps/bestanden.html#dropPilot';
+    },
+    'continuity.inspectie': async (kaart) => {
+      if (!window.RTGWorkspaceDropPanel) throw new Error('Werkruimte is nog niet beschikbaar.');
+      await window.RTGWorkspaceDropPanel.open(kaart.onderwerp && kaart.onderwerp.continuity);
+    },
     'capability.aanvaarden': async (kaart, tekst, intentie) => {
       const r = await API.call(intentie.weg.replace(/^\/api/, ''), { capcode: tekst });
       toast((r.kaart && r.kaart.wat ? r.kaart.wat + ': ' : '') + T('scan.gedaan','gelukt.'));

@@ -18,17 +18,63 @@ const DAG = 86400000;
 
 function wereld(data, cryptoMod) {
   let klok = T0;
+  let pauze = null, saves = 0;
   const sleutels = [];
   const db = { data: Object.assign({}, data), writable: true };
-  const basis = require('../server/db/collectie-bewerken')({ store: 'json', db, save() {} });
-  const bewerkCollectie = (s, werk) => { sleutels.push(s); return basis(s, werk); };
+  const basis = require('../server/db/collectie-bewerken')({ store: 'json', db, save() { saves++; } });
+  const bewerkCollectie = (s, werk) => {
+    sleutels.push(s);
+    if (!pauze) return basis(s, werk);
+    const wacht = pauze; pauze = null;
+    wacht.bereikt();
+    return wacht.vrij.then(() => basis(s, werk));
+  };
+  const pauzeVolgende = () => {
+    let bereikt, vrijgeven;
+    const aanDePoort = new Promise(r => { bereikt = r; });
+    const vrij = new Promise(r => { vrijgeven = r; });
+    pauze = { bereikt, vrij };
+    return { aanDePoort, vrijgeven };
+  };
   const kern = require('../server/kern/horeca/bon')({ db, bewerkCollectie, crypto: cryptoMod || crypto,
     nu: () => new Date(klok).toISOString() });
   const opCode = (code, zaak = 'ZAAK') => kern.opCode(zaak, code);
   const boek = (code, centen, extra) => kern.boek(Object.assign({ zaak: 'ZAAK', vind: opCode(code), centen }, extra));
   const rijen = () => Object.values(db.data.horecaBonnen || {});
-  return { db, kern, boek, opCode, rijen, sleutels, schuif: ms => { klok += ms; } };
+  return { db, kern, boek, opCode, rijen, sleutels, pauzeVolgende, saves: () => saves,
+    schuif: ms => { klok += ms; } };
 }
+
+test('Diner-accountloos: bonkoppeling hercontroleert toegang en bonsoort na opslagwacht vóór iedere bindingsmutatie', async () => {
+  for (const reden of ['ingetrokken', 'band', 'gooiend']) {
+    const w = wereld();
+    const oud = await w.kern.maak({ zaak: 'ZAAK', centen: 1000 });
+    const nieuw = await w.kern.maak({ zaak: 'ZAAK', centen: 2000 });
+    const context = { zaak: 'ZAAK', rekeningId: 'DINER', deelnemer: 'eigen-sessie', leeft: () => true };
+    assert.equal((await w.kern.koppel({ ...context, code: oud.code, toegang: () => true })).ok, true);
+    let open = true, beoordeeld = 0;
+    const wacht = w.pauzeVolgende();
+    const aanvraag = w.kern.koppel({ ...context, code: nieuw.code, toegang: bon => {
+      beoordeeld++;
+      if (reden === 'gooiend') throw new Error('sessiebron niet beschikbaar');
+      return open && !bon.band && ['cadeaubon', 'tegoed'].includes(bon.soort);
+    } });
+    await wacht.aanDePoort;
+    assert.equal(beoordeeld, 0, 'de bon wordt binnen de daadwerkelijke collectiehandeling beoordeeld');
+    if (reden === 'ingetrokken') open = false;
+    if (reden === 'band') w.db.data.horecaBonnen[nieuw.bon.id].band = 'clubband';
+    const voor = JSON.stringify(w.db.data), saves = w.saves();
+    wacht.vrijgeven();
+    const uit = await aanvraag;
+    assert.equal(beoordeeld, 1);
+    assert.equal(uit.status, 403); assert.equal(uit.code, 'bon-toegang');
+    assert.equal(uit.bon, undefined);
+    assert.equal(JSON.stringify(w.db.data), voor, 'ook de eerdere bonbinding wordt niet losgemaakt');
+    assert.equal(w.saves(), saves);
+    assert.equal(w.db.data.horecaBonnen[oud.bon.id].binding.deelnemer, context.deelnemer);
+    assert.equal(w.db.data.horecaBonnen[nieuw.bon.id].binding, null);
+  }
+});
 
 test('1. 128 bits, de kale code een keer, en op schijf alleen de hash', async () => {
   const w = wereld();

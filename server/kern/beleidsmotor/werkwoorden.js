@@ -32,6 +32,8 @@ const WERKWOORDEN = Object.freeze({
     voorvoegsels: ['/api/office/geld', '/api/office/bank/', '/api/office/commercie/', '/api/office/voornemen/',
       '/api/office/economie/', '/api/office/rtfwallet/', '/api/office/terugval/', '/api/rtfos/gift/', '/api/office/werkos/',
       '/api/office/bankpositie',
+      /* de diensttarieven: wat RTG voor een dienst rekent (kern/commercie/tarieven.js) */
+      '/api/office/tarieven',
       /* de cadeaubon: een bon die ook bij zaken te besteden is, is e-geld (C14) */
       '/api/office/cadeaubon',
       /* de vrijgavepoort zet geldcapabilities aan en uit (server/kern/vrijgave/),

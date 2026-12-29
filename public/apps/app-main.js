@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = 'fe7eec24';
+var RTG_BOUW = 'e32824a2';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -289,7 +289,8 @@ var RTG_BOUW = 'fe7eec24';
     const API = RTGApp.maakAPI({ foutTekst: 'API-fout' });
     const bindingen = new WeakMap(), apiCall = API.call.bind(API);
     let generatie = 0;
-    function verwerpOudeState(){ generatie++; }
+    API.sessieVersie = () => generatie;
+    function verwerpOudeState(){ generatie++; if (typeof wisHerstelBijSessie === 'function') wisHerstelBijSessie(); }
     API.call = function(pad, body, herkans){
       const token = API.token, begonnen = generatie;
       return apiCall(pad, body, herkans).then(function(data){
@@ -799,7 +800,7 @@ var RTG_BOUW = 'fe7eec24';
       el('agGo').textContent = T('access.portal.continue','Ga verder');
       if (view === 'welcome') {
         title.textContent = T('access.portal.welcome_intro','Welkom bij');
-        title.appendChild(document.createElement('br'));
+        title.append(' ', document.createElement('br'));
         const brand = document.createElement('em'); brand.textContent=T('access.portal.brand','RTG.'); title.appendChild(brand);
         el('agZin').textContent = T('access.portal.one_place_for_life_travel_work_and_opportunity','Eén account voor RTG, Connect, Travel en Work.');
       } else if (view === 'register') {
@@ -2460,7 +2461,20 @@ var RTG_BOUW = 'fe7eec24';
     snap: key => snapKies(key)
   };
 
+  /* Een oproep die binnenkwam op een ander RTG-scherm (public/ds/edge-gesprek.js).
+     Hij wordt hier de gewone inkomende oproep: opnemen blijft een eigen tik, en
+     pas dan vraagt de app een microfoon. Ouder dan 45 seconden telt niet meer. */
+  function neemOproepOver(){
+    let o = null;
+    try { o = JSON.parse(sessionStorage.getItem('rtg.edge.oproep')); sessionStorage.removeItem('rtg.edge.oproep'); } catch(e) {}
+    if (!o || typeof o.from !== 'string' || !Number.isFinite(o.om)) return;
+    const oud = Date.now() - o.om;
+    if (oud < 0 || oud > 45000) { toast(T('sal.oproepverlopen','Deze oproep is verlopen.')); return; }
+    opBelsignaal({ kind: 'ring', from: o.from, codename: String(o.codename || ''), video: !!o.video });
+  }
+
   function belVanBerichten(){
+    neemOproepOver();
     const url = new URL(location.href), naam = url.searchParams.get('bel');
     if (!naam || !API.live) return;
     const video = url.searchParams.get('video') === '1';
@@ -3129,12 +3143,12 @@ var RTG_BOUW = 'fe7eec24';
     el.innerHTML = '<div class="card s-1jm0yoj">'+
       '<div class="s-e1dreu">'+T('care.intakes','Gedeelde medische context')+'</div>'+
       list.map(i => '<div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;margin-top:0.5rem;">'+
-        '<div class="s-2txdhg">'+esc(i.aanbiederNaam)+'<div class="soft-sm">'+T('care.tot','tot')+' '+i.vervaltOp+'</div></div>'+
-        '<button class="bz-btn" data-care-intakestop="'+esc(i.id)+'">'+T('care.stopdelen','Stop delen')+'</button></div>').join('')+
+        '<div class="s-2txdhg">'+esc(i.aanbiederNaam)+'<div class="soft-sm">'+(i.stopOnbevestigd ? T('care.stoponbevestigd','Lokaal geblokkeerd. Opslag van intrekking nog niet bevestigd.') : T('care.tot','tot')+' '+i.vervaltOp)+'</div></div>'+
+        '<button class="bz-btn" data-care-intakestop="'+esc(i.id)+'">'+(i.stopOnbevestigd ? T('care.stopopnieuw','Intrekking opnieuw proberen') : T('care.stopdelen','Stop delen'))+'</button></div>').join('')+
       '</div>';
     el.querySelectorAll('[data-care-intakestop]').forEach(x => x.addEventListener('click', async () => {
-      try { await API.call('/api/care/intake/stop', { id: x.dataset.careIntakestop }); toast(T('care.stoptoast','Deling gestopt. Weg is weg.')); laadCare(); }
-      catch(e){ toast(e.message); }
+      try { await API.call('/api/care/intake/stop', { id: x.dataset.careIntakestop }); toast(T('care.stopbevestigd','Intrekking bevestigd.')); laadCare(); }
+      catch(e){ toast(e.message); laadCare(); }
     }));
   }
   function renderCareAanbod(){
@@ -6905,17 +6919,24 @@ var RTG_BOUW = 'fe7eec24';
   /* ---------- het brein van Rahul: geheugen en seintjes ----------
      Het gesprek zelf loopt via de gewone Rahul-chat op de AI-tab; deze
      kaart toont rustig wat hij weet (wisbaar) en wat hij zelf ziet. */
-  let fluisterSyncAt = 0;
+  let fluisterSyncAt = 0, fluisterBeurt = 0;
   async function renderFluister(){
     const el = $('#fluisterWrap'); if (!el) return;
-    if (!API.live){ el.innerHTML = ''; return; }
+    if (!fluisterWisHerstel) fluisterWisHerstel = maakFluisterWisHerstel(API);
+    // twee keer tegelijk opgevraagd: alleen de laatste mag het scherm vullen
+    const beurt = ++fluisterBeurt, oud = () => beurt !== fluisterBeurt;
+    const herstel = fluisterWisHerstel, eigenaar = herstel.binding();
+    if (!API.live){ herstel.reset(); el.innerHTML = ''; return; }
     // de inklap-laag deelt (alleen) de gebruikstellers, zodat Rahul leert
     if (window.FocusUI && Date.now() - fluisterSyncAt > 60000){
       fluisterSyncAt = Date.now();
-      API.call('/api/fluister/focus', { scores: FocusUI.scores() }).catch(() => {});
+      API.call('/api/fluister/focus', { scores: FocusUI.scores(), versie: FocusUI.versie() }).then(FocusUI.verwerk).catch(() => {});
     }
     let prof;
-    try { prof = await API.call('/api/fluister/profiel'); } catch(e){ el.innerHTML = ''; return; }
+    try { prof = await API.call('/api/fluister/profiel'); } catch(e){
+      if (!oud() && herstel.actueel(eigenaar)) { el.innerHTML = fluisterHerstelHtml(herstel.stand()); bindFluisterHerstel(el, herstel, eigenaar); }
+      return;
+    }
     // de voorspeller: RTG leert uw ritme en zet de beste verwachting klaar
     let vw = null;
     try { vw = await API.call('/api/voorspel'); } catch(e){}
@@ -6927,7 +6948,9 @@ var RTG_BOUW = 'fe7eec24';
     // op terug te komen
     let sparLijst = [];
     try { sparLijst = ((await API.call('/api/spar/lijst', {})).spar) || []; } catch(e){}
+    if (oud() || !herstel.actueel(eigenaar)) return;
     el.innerHTML =
+      fluisterHerstelHtml(herstel.stand()) +
       (v
         ? '<div class="live-start s-j0vkha">' +
             '<div class="lh">' + T('vs.h','Rahul verwacht') + '</div>' +
@@ -6947,7 +6970,7 @@ var RTG_BOUW = 'fe7eec24';
           '</div>'
         : '') +
       '<div class="live-start s-j0vkha">' +
-        '<div class="lh">' + T('fl.h','Wat Rahul weet en ziet') + '</div>' +
+        '<div class="lh" tabindex="-1" data-flkop>' + T('fl.h','Wat Rahul weet en ziet') + '</div>' +
         '<div class="ld">' + T('fl.d','Hij onthoudt wat u vertelt ("onthoud dat..."), leert van wat u gebruikt en regelt alles in de chat hieronder: zoeken, reserveren, bestellen en afrekenen, uw 24 uur, een Tik of betaalverzoek. Vraag "wat kun je" voor het hele overzicht; geld gaat nooit zonder uw "ja" de deur uit.') + '</div>' +
         ((prof.seintjes || []).length
           ? '<div class="s-b47pda">' +
@@ -6964,8 +6987,13 @@ var RTG_BOUW = 'fe7eec24';
         sparBlokHtml(sparLijst) +
       '</div>';
     el.querySelectorAll('.js-flweg').forEach(b => b.addEventListener('click', async () => {
-      try { await API.call('/api/fluister/vergeet', { wat: Number(b.dataset.i) }); renderFluister(); } catch(e){ toast(e.message); }
+      if (!herstel.actueel(eigenaar) || herstel.stand().wacht || b.disabled) return;
+      b.disabled = true;
+      try { await API.call('/api/fluister/vergeet', { wat: Number(b.dataset.i), wisVersie: prof.wisVersie }); if (herstel.actueel(eigenaar)) await naarFluisterKop(); }
+      catch(e){ if (herstel.actueel(eigenaar)) { if (herstel.vang(e, eigenaar)) await verversFluisterHerstel(herstel, eigenaar); else toast(e.message); } }
+      finally { b.disabled = false; }
     }));
+    bindFluisterHerstel(el, herstel, eigenaar);
     el.querySelectorAll('.js-vsdoe').forEach(b => b.addEventListener('click', () => {
       const tegel = document.querySelector('.os-app[data-tab="ai"]'); if (tegel) tegel.click();
       // `ask` bestond nooit; RTGVraag is de echte helper (app-main-27.js)
@@ -6984,6 +7012,80 @@ var RTG_BOUW = 'fe7eec24';
   }
 
   /* ---------- de zorgvolle keten: zorgprofiel + wie kijkt mee ---------- */
+/* Wisontvangst alleen in dit tabgeheugen. Geen achtergrondretry, opslag of
+   nieuwe wisopdracht. De bestaande API en sessie-eigenaar blijven leidend. */
+  var fluisterWisHerstel;
+  function wisHerstelBijSessie(){
+    if (fluisterWisHerstel) fluisterWisHerstel.reset();
+    const el = $('#fluisterWrap'); if (el) el.innerHTML = '';
+  }
+  function maakFluisterWisHerstel(api){
+    let pending = null, bezig = null, melding = '', eigenaar = null;
+    const binding = () => ({ token: api.token, generatie: api.sessieVersie() });
+    const actueel = b => !!b && !!b.token && api.live && b.token === api.token && b.generatie === api.sessieVersie();
+    function reset(){ pending = null; bezig = null; melding = ''; eigenaar = null; }
+    function stand(){
+      if (eigenaar && !actueel(eigenaar)) reset();
+      return { wacht: !!pending, bezig: !!bezig, melding };
+    }
+    function vang(e, b){
+      if (!actueel(b)) return false;
+      if (e?.status !== 503 || e.data?.opslagUitkomst !== 'onzeker' ||
+          typeof e.data.wisOntvangst !== 'string' || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(e.data.wisOntvangst)) return false;
+      eigenaar = b; pending = { ...b, ontvangst: e.data.wisOntvangst }; melding = ''; return true;
+    }
+    async function bevestig(){
+      stand(); if (!pending || bezig || !actueel(pending)) return false;
+      const p = pending; bezig = p;
+      try {
+        const r = await api.call('/api/fluister/vergeet', { wat: 'bevestig', wisOntvangst: p.ontvangst });
+        if (!actueel(p) || bezig !== p) return false;
+        if (r?.ok !== true || r.herbevestigd !== true) throw new Error('Onbevestigd');
+        pending = null; melding = 'bevestigd';
+      } catch(e){
+        if (!actueel(p) || bezig !== p) return false;
+        if (e.status === 409) { pending = null; melding = 'vervallen'; }
+        else melding = 'onzeker';
+      } finally { if (bezig === p) bezig = null; }
+      return true;
+    }
+    function sluit(){ if (!bezig) reset(); }
+    return { binding, actueel, stand, vang, bevestig, sluit, reset };
+  }
+  function fluisterHerstelHtml(s){
+    if (!s.wacht && !s.melding) return '';
+    const tekst = s.melding === 'bevestigd'
+      ? T('fl.herstel.ok','De opslag is bevestigd. Nieuwe informatie is behouden.')
+      : s.melding === 'vervallen'
+      ? T('fl.herstel.vervallen','Deze ontvangst is niet meer beschikbaar. Er is niets opnieuw gewist. Bekijk uw actuele geheugen.')
+      : T('fl.herstel.onzeker','De opslag is nog niet bevestigd. Bevestigen controleert de eerdere wisbewerking en bewaart de huidige toestand. Nieuwe informatie wordt niet opnieuw gewist.');
+    return '<div class="h-mt50" data-wisherstel><p role="status" aria-live="polite" tabindex="-1" data-wisstatus>' + esc(tekst) + '</p>' +
+      (s.wacht ? '<button type="button" class="chip js-wisbevestig"' + (s.bezig ? ' disabled aria-busy="true"' : '') + '>' +
+        T('fl.herstel.bevestig','Opslag bevestigen') + '</button> ' : '') +
+      '<button type="button" class="chip js-wissluit"' + (s.bezig ? ' disabled' : '') + '>' + T('fl.herstel.sluit','Melding sluiten') + '</button></div>';
+  }
+
+  // de knop waar de focus op stond is weg: niet terug naar het begin van de pagina
+  async function naarFluisterKop(){
+    await renderFluister();
+    const k = $('#fluisterWrap [data-flkop]'); if (k) k.focus();
+  }
+  async function verversFluisterHerstel(herstel, eigenaar){
+    await renderFluister();
+    if (herstel.actueel(eigenaar)) { const s = $('#fluisterWrap [data-wisstatus]'); if (s) s.focus(); }
+  }
+  function bindFluisterHerstel(el, herstel, eigenaar){
+    el.querySelectorAll('.js-wisbevestig').forEach(b => b.addEventListener('click', async () => {
+      if (!herstel.actueel(eigenaar)) return;
+      b.disabled = true; b.setAttribute('aria-busy', 'true');
+      if (await herstel.bevestig()) await verversFluisterHerstel(herstel, eigenaar);
+    }));
+    el.querySelectorAll('.js-wissluit').forEach(b => b.addEventListener('click', () => {
+      if (!herstel.actueel(eigenaar) || herstel.stand().bezig) return;
+      herstel.sluit(); naarFluisterKop();
+    }));
+  }
+/* mijn zorgprofiel */
   async function renderZorg(){
     const el = $('#zorgPanel'); if (!el) return;
     if (!API.live){ el.innerHTML = ''; return; }
@@ -6992,7 +7094,6 @@ var RTG_BOUW = 'fe7eec24';
       zorg = (await API.call('/api/zorgprofiel')).zorg;
       delen = await API.call('/api/locatie/mijn');
     } catch(e){ el.innerHTML = ''; return; }
-/* mijn zorgprofiel */
     el.innerHTML =
       '<div class="live-start h-mt80">' +
         '<div class="lh">' + T('zorg.h','Mijn zorgprofiel') + '</div>' +
@@ -7954,7 +8055,11 @@ var RTG_BOUW = 'fe7eec24';
   let paspoortInboxData = null;
   async function laadPaspoortInbox(){
     if (!user || !user.account){ const el = $('#paspoortInbox'); if (el) el.innerHTML = ''; return; }
-    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ paspoortInboxData = null; }
+    /* Mislukt dit, dan blijft staan wat er stond. Niet opnieuw tekenen: zonder
+       gegevens laadt renderPaspoortInbox() meteen opnieuw, en dan draait dit
+       eindeloos rond (test/laadlus.test.js). De volgende verversing van het
+       beginscherm of een livebericht probeert het vanzelf weer. */
+    try { paspoortInboxData = await API.call('/paspoort/mijn', {}); } catch(e){ return; }
     renderPaspoortInbox();
   }
   function renderPaspoortInbox(){
@@ -9034,7 +9139,18 @@ var RTG_BOUW = 'fe7eec24';
     // vraag niet, dan neemt de gewone gesprekslaag het over
     if (API.live){
       let r = null;
-      try { r = await API.call('/fluister', { q }); } catch(e){}
+      if (!fluisterWisHerstel) fluisterWisHerstel = maakFluisterWisHerstel(API);
+      const eigenaar = fluisterWisHerstel.binding();
+      try { r = await API.call('/fluister', { q }); } catch(e){
+        /* Zei de server zelf nee of "niet bevestigd", dan is dat het antwoord. De vraag
+           alsnog naar een ander gesprek sturen verborg dat een wissing niet lukte. */
+        if ([409, 429, 503].includes(e.status)){
+          if (!fluisterWisHerstel.actueel(eigenaar)) return;
+          bubble(q, 'user'); bubble(e.message, 'ai');
+          if (fluisterWisHerstel.vang(e, eigenaar)) verversFluisterHerstel(fluisterWisHerstel, eigenaar);
+          return;
+        }
+      }
       if (r && r.pakte){
         bubble(q, 'user');
         bubble(r.antwoord, 'ai');
@@ -9144,8 +9260,28 @@ var RTG_BOUW = 'fe7eec24';
       } catch (e) { bubble(T('direct.mis','Versturen lukte nog niet. Uw tekst blijft hieronder staan.'), 'ai'); const i = $('#askInput'); if (i) i.value = q; }
       return;
     }
-    try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, d.mode || eigenChatMode()); }
-    catch (e) { toast(e.message || 'Versturen mislukt.'); }
+    if (typeof API.stroom !== 'function') {
+      try { const d = await API.call('/chat/send', { text: q }); renderChatMsgs(d.messages, d.mode || eigenChatMode()); }
+      catch (e) { toast(e.message || 'Versturen mislukt.'); }
+      return;
+    }
+    /* Het antwoord groeit in beeld terwijl Rahul schrijft. De live bel is een
+       voorproef: "klaar" brengt het bewaarde gesprek, en dat vervangt hem. */
+    bubble(q, 'user');
+    let live = null;
+    try {
+      const d = await API.stroom('/chat/send', { text: q }, (o) => {
+        if (o.type !== 'tekst') return;
+        if (!live) { live = bubble('', 'ai'); live.setAttribute('aria-busy', 'true'); }
+        live.textContent += o.tekst;
+        $('#content').scrollTop = $('#content').scrollHeight;
+      });
+      renderChatMsgs(d.messages, d.mode || eigenChatMode());
+    } catch (e) {
+      if (live) live.remove();
+      toast(e.message || 'Versturen mislukt.');
+      try { const h = await API.call('/chat/history', {}); renderChatMsgs(h.messages, h.mode || eigenChatMode()); } catch (e2) {}
+    }
   }
 
   /* De websitebrief gaat pas naar de server NADAT de gebruiker in deze app is
@@ -9923,6 +10059,16 @@ var RTG_BOUW = 'fe7eec24';
     /* Een capability: iemand vraagt je iets te doen -- vandaag "betaal mij" uit
        kern/pay/vraagcode.js. Wat er precies gebeurt stond op de kaart; hier
        wordt het alleen nog uitgevoerd. */
+    'drop.inspectie': async (kaart) => {
+      const id = kaart.onderwerp && kaart.onderwerp.drop && kaart.onderwerp.drop.intentId;
+      if (!/^[a-f0-9]{64}$/.test(id || '')) return;
+      await API.call('/bestanden/drop/inspect', { intentId: id });
+      location.href = '/apps/bestanden.html#dropPilot';
+    },
+    'continuity.inspectie': async (kaart) => {
+      if (!window.RTGWorkspaceDropPanel) throw new Error('Werkruimte is nog niet beschikbaar.');
+      await window.RTGWorkspaceDropPanel.open(kaart.onderwerp && kaart.onderwerp.continuity);
+    },
     'capability.aanvaarden': async (kaart, tekst, intentie) => {
       const r = await API.call(intentie.weg.replace(/^\/api/, ''), { capcode: tekst });
       toast((r.kaart && r.kaart.wat ? r.kaart.wat + ': ' : '') + T('scan.gedaan','gelukt.'));

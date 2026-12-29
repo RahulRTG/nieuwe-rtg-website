@@ -64,13 +64,26 @@ function controle(w, t, o, vandaag) {
   }
   return redenen;
 }
+// Een bevestiging bindt de getoonde overdracht én de gekozen handeling.
+// Vaste veldvolgorde blijft gelijk na JSONB-opslag; dit is geen JCS-contract.
+const STAPPEN = ['aannemen', 'herbevestigen', 'intrekken', 'teruggeven', 'afronden'];
+function bevestiging(w, t, handeling) {
+  const o = t.overdracht;
+  if (!o || !STAPPEN.includes(handeling)) return null;
+  const a = V.pak(w.kennis, o.artikelId), ja = o.aanvaard;
+  return hash(['work.handoff.confirmation@1', handeling, w.code, t.id, t.overdrachtVersie || 0,
+    bron(w, t, a), a?.titel || null,
+    ...['id', 'stand', 'vanId', 'vanNaam', 'naarId', 'naarNaam', 'van', 'tot', 'artikelId',
+      'artikelVersie', 'instructie', 'bron', 'door', 'at', 'aanvaardBron'].map(k => o[k] ?? null),
+    ja ? ['door', 'at', 'proef', 'capaciteit', 'getest'].map(k => ja[k] ?? null) : null]);
+}
 function taakBeeld(g, t, vandaag) {
   const o = t.overdracht, a = o && V.pak(g.w.kennis, o.artikelId), ziet = kennisMag(g, a);
   const betrokken = o && (beheer(g) || [o.naarId, o.vanId, o.door].includes(g.l.id));
   return { id: t.id, titel: t.titel, projectId: t.projectId || null, wie: t.wie || null, wieId: t.wieId || null,
     deadline: t.deadline || null, kolom: t.kolom, bron: bron(g.w, t), versie: t.overdrachtVersie || 0,
     extern: !!t.externeAfspraak, open: open(t),
-    overdracht: betrokken ? { ...o, instructie: ziet ? o.instructie : null,
+    overdracht: betrokken ? { ...o, bevestigingen: Object.fromEntries(STAPPEN.map(s => [s, bevestiging(g.w, t, s)])), instructie: ziet ? o.instructie : null,
       artikel: ziet ? { id: a.id, titel: a.titel, versie: a.versie } : null,
       belemmeringen: controle(g.w, t, o, vandaag),
       magAannemen: o.stand === 'voorgesteld' && o.naarId === g.l.id && !g.alleenLezen,
@@ -80,4 +93,4 @@ function taakBeeld(g, t, vandaag) {
     historie: (t.overdrachtHistorie || []).filter(h => beheer(g) || [h.vanId, h.naarId, h.door].includes(g.l.id))
       .map(h => ({ stand: h.stand, vanId: h.vanId, naarId: h.naarId, at: h.at, door: h.door })) };
 }
-module.exports = { hash, dagNa, open, beheer, venster, vereist, toegang, bron, kennisMag, controle, taakBeeld };
+module.exports = { hash, dagNa, open, beheer, venster, vereist, toegang, bron, kennisMag, controle, taakBeeld, bevestiging };

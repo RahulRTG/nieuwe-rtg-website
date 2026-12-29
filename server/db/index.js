@@ -151,8 +151,7 @@ module.exports = {
   ledenGidsActief: gidsen.ledenGidsActief, ledenGidsHaal: gidsen.ledenGidsHaal, ledenGidsAantal: gidsen.ledenGidsAantal,
   ledenGidsZet: gidsen.ledenGidsZet, ledenGidsExact: gidsen.ledenGidsExact, ledenGidsZoek: gidsen.ledenGidsZoek,
   ledenGidsHaalWacht: gidsen.ledenGidsHaalWacht,
-  // Ook de AVG-wissing doorgeven: zonder deze export sloeg gidsWeg beide
-  // opslagpaden over, hoewel de onderliggende ledengids hem wel aanbiedt.
+  // Ook de AVG-wissing doorgeven, anders slaat gidsWeg beide opslagpaden over.
   ledenGidsWeg: gidsen.ledenGidsWeg,
   orderMetRef: tx.orderMetRef, ordersVanKlant: tx.ordersVanKlant, ordersVanZaak: tx.ordersVanZaak, ordersVoegToe: tx.ordersVoegToe,
   boekingMetRef: tx.boekingMetRef, boekingenVanKlant: tx.boekingenVanKlant, boekingenVanZaak: tx.boekingenVanZaak, boekingenVoegToe: tx.boekingenVoegToe,
@@ -163,8 +162,9 @@ module.exports = {
   payBoekingMetId: tx.payBoekingMetId, payBoekingenVoegToe: tx.payBoekingenVoegToe,
   txStaartNa: tx.txStaartNa, txVerwijder: tx.txVerwijder,
   txLedgerActief: tx.txLedgerActief, txLedgerVanKlant: tx.txLedgerVanKlant, txLedgerVanZaak: tx.txLedgerVanZaak,
+  txLedgerAlles: tx.txLedgerAlles, txLedgerSchrijf: tx.txLedgerSchrijf, txZonderVeeg: tx.txZonderVeeg,
   txLedgerTel: tx.txLedgerTel, txLedgerAantal: tx.txLedgerAantal, txVeegNu: tx.txVeegNu,
   checkpointGrootboek: tx.checkpointGrootboek,
-  // de WAL in het hoofdbestand vouwen voor de backup kopieert
+  // WAL in het hoofdbestand vouwen voor de backup
   checkpointSqlite: sqlite.checkpointSqlite
 };

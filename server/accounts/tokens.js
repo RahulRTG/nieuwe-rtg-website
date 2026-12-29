@@ -76,7 +76,7 @@ function maakTokens(getUserById) {
      dit bestand is pure cryptografie. Hij krijgt de strikte vorm mee, zodat er
      maar EEN opvatting bestaat van wat een token is. */
   const { trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken,
-    wachtIntrekkingen } = require('./intreklijst')(strikt);
+    wachtIntrekkingen, tokenSleutelsIngetrokken } = require('./intreklijst')(strikt);
 
   function verifyToken(token) {
     token = strikt(token);
@@ -130,9 +130,11 @@ function maakTokens(getUserById) {
      gaat halen. Ze reizen hieronder wel gewoon mee naar buiten, zodat de
      aanroepers niets merken van de knip. */
   const herstel = require('./herstel').maakHerstel(getUserById);
+  const referenties = require('./sessiereferentie')({ verifyToken, getUserById,
+    tokenSleutelsIngetrokken, sessieIngetrokken });
 
   return { issueToken, verifyToken, apparaatVanToken, sessieVan, trekIn, trekInActie, isIngetrokken, trekInSessie, sessieIngetrokken, wachtIntrekkingen, issueActionToken, verifyActionToken,
-    ...herstel };
+    ...herstel, ...referenties };
 }
 
 module.exports = { maakTokens };

@@ -1,5 +1,5 @@
 /* Foundation-shell: network-first met een offline vangnet. */
-const CACHE = 'rtf-premium-foundation-samen-ds-cfa1ebf4';
+const CACHE = 'rtf-premium-foundation-samen-ds-b5ec4f17';
 const SHELL = [
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
@@ -23,7 +23,6 @@ const SHELL = [
   '/shared/interface/world-widget-copy.js',
   '/shared/interface/world-widget-data.js',
   '/shared/interface/world-widget-surfaces.js',
-  '/shared/interface/world-widget-tripbook.js',
   '/shared/interface/world-widget-live.js',
   '/shared/interface/world-desktop-cards.js',
   '/shared/interface/world-desktop-surface.js',

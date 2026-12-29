@@ -93,3 +93,57 @@ test('de Rahul-tab zet onder een antwoord wat niet is teruggevonden, en anders n
     await stop(child);
   }
 });
+
+/* WAT RAHUL OVER JE WEET, EN EEN WISSING DIE NIET BEVESTIGD IS. Het tijdelijke antwoord
+   (503, onzeker) wordt nagemaakt; de wissing en de herbevestiging gaan naar de echte server.
+   De regels zelf staan in test/care-wisherstel*.test.js; hier het scherm: melding, focus,
+   toetsenbord, en geen tweede wisopdracht. */
+test('een onbevestigde wissing is met het toetsenbord te bevestigen en wist niets opnieuw', { skip: geenBrowser(pw) }, async () => {
+  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-wisherstel-scherm-'));
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  let browser;
+  try {
+    const post = async (pad, body, token) => (await fetch(base + pad, { method: 'POST',
+      headers: { 'content-type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(body) })).json();
+    const email = 'wisherstel' + process.pid + '@x.nl';
+    const { token } = await post('/api/auth/register', { name: 'Herstel Lid', email, phone: '0612345781', password: 'geheim123', geboortedatum: '1990-01-01', tier: 'rtg' });
+    assert.ok(token); maakBetaaldRtgTestaccount(TMP, email);
+    const stand = await post('/api/onboarding/status', {}, token);
+    await post('/api/onboarding/teken', { naam: 'Herstel Lid', akkoord: true, contractVersion: stand.contract.versie }, token);
+    for (const tekst of ['ik drink graag cava', 'ik slaap op een hoge verdieping']) assert.ok((await post('/api/fluister/onthoud', { tekst }, token)).ok);
+
+    browser = await pw.chromium.launch(browserOpties(pw));
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript((t) => {
+      try { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); } catch (e) {}
+    }, token);
+    const gevraagd = [];
+    await ctx.route('**/api/fluister/vergeet', async (route) => {
+      const wat = route.request().postDataJSON().wat; gevraagd.push(wat);
+      const echt = await route.fetch(), body = await echt.json();
+      if (wat === 'bevestig') return route.fulfill({ response: echt, json: body });
+      return route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'De opslag is niet bevestigd.', opslagUitkomst: 'onzeker', wisOntvangst: body.wisOntvangst }) });
+    });
+    const page = await ctx.newPage();
+    await page.goto(base + '/apps/app.html#ai', { waitUntil: 'domcontentloaded' });
+    await wachtTot(page, () => document.querySelectorAll('#fluisterWrap .js-flweg').length === 2, null, { wat: 'de twee weetjes' });
+    await page.locator('#fluisterWrap .js-flweg').first().click();
+    await wachtTot(page, () => document.activeElement?.hasAttribute('data-wisstatus'), null, { wat: 'de melding met focus' });
+    assert.match(await page.locator('[data-wisstatus]').textContent(), /nog niet bevestigd/);
+
+    await post('/api/fluister/onthoud', { tekst: 'nieuw: ik neem de trein' }, token);
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(() => document.activeElement.classList.contains('js-wisbevestig')), true, 'de volgende stop is bevestigen');
+    await page.keyboard.press('Enter');
+    await wachtTot(page, () => /opslag is bevestigd/.test(document.activeElement?.textContent || ''), null, { wat: 'de bevestiging met focus' });
+    assert.deepEqual(gevraagd, [0, 'bevestig'], 'een wisopdracht, en daarna alleen de bevestiging');
+    assert.equal(await page.locator('#fluisterWrap .js-flweg').count(), 2, 'het andere weetje en het nieuwe staan er nog');
+
+    await page.locator('.js-wissluit').press('Enter');
+    await wachtTot(page, () => document.activeElement?.hasAttribute('data-flkop'), null, { wat: 'de focus op de kop' });
+    assert.equal(await page.locator('[data-wisherstel]').count(), 0);
+  } finally {
+    if (browser) await browser.close();
+    await stop(child);
+  }
+});

@@ -124,7 +124,17 @@ function maakSamenwerking({ db, save, crypto, findSupplier, notifySupplier, sseT
   const duurzaam = werk => vast ? vast.antwoord(werk) : Promise.resolve({ status: 503, error: 'Duurzame opslag is niet beschikbaar.' });
   return {
     ...uitvoering,
-    dossierActieVast: (s, data) => duurzaam(() => uitvoering.dossierActie(s, data)),
+    dossierActieVast: async (s, data, opties = {}) => {
+      if (data.actie !== 'factureren') return duurzaam(() => uitvoering.dossierActie(s, data));
+      const eigenaar = typeof facturatie === 'function' ? facturatie() : facturatie;
+      if (!eigenaar?.metCollecties) return { status: 503, error: 'De factuurcommit is niet beschikbaar.' };
+      return eigenaar.metCollecties({ samenwerkingen: 'lijst' }, opties, (w, motor) => {
+        const vind = code => w.suppliers.find(x => x.code === code);
+        const huidig = vind(s.code); if (!huidig) return { status: 404, error: 'Zaak niet gevonden.' };
+        return require('./samenwerking-uitvoering')({ samenwerkingen: () => w.samenwerkingen,
+          save() {}, crypto, findSupplier: vind, facturatie: () => motor, nu, scho }).dossierActie(huidig, data);
+      });
+    },
     kiesVast: (s, oproep, maker) => duurzaam(() => kies(s, oproep, maker)),
     CONTENT_SOORTEN, isCreator, creators, leveranciers,
     stelVoor, beslis, mijn,

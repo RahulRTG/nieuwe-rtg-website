@@ -64,6 +64,10 @@ function mergeVast(x, diepte = 0) {
   return true;
 }
 
+/* Is de levende tekst letterlijk de databasetekst, dan geeft merge3(x, x, x)
+   dezelfde tekst terug, mits de waarde vast is. De waarde komt uit JSON.parse. */
+const onveranderd = waarde => gewonePrototypes() && !erft() && mergeVast(waarde);
+
 /* Is de basistekst letterlijk `{`, een deelrij van de levende records in
    dezelfde volgorde, en `}`? Dan IS de basis precies die records en hoeft zij
    niet ontleed of opnieuw gekeurd te worden. `"sleutel":` is een prefixvrije
@@ -113,5 +117,5 @@ function voorvoegsel(jsonVoor, liveJson, live, vlag) {
   vv.genomen++;
   return true;
 }
-module.exports = { ALLEEN_VERVERSEN, teller, weiger, meting: lees(teller), voorvoegselTelling: lees(vv),
+module.exports = { onveranderd, ALLEEN_VERVERSEN, teller, weiger, meting: lees(teller), voorvoegselTelling: lees(vv),
   mergeVast, deelrij, DIEP, MAX_NIEUW, erft, voorvoegsel };

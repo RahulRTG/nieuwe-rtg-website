@@ -21,7 +21,7 @@ const kluis = require('../../server/kluis');
 const opslag = require('../../server/db/opslag');
 const { AFGEBROKEN } = require('../../server/archiefregels');
 const { MAPPEN, BEWIJS } = require('./opslagsleutel-lijst');
-const { telling, teDoen, tekst, hulpvragen } = require('./opslagsleutel-rijen');
+const { telling, teDoen, tekst, NESTEN, nesttellingen, nesten } = require('./opslagsleutel-rijen');
 
 const { DATA_DIR } = opslag;
 const STAART = '.hersleutel'; // onze eigen tijdelijke bestanden
@@ -88,18 +88,18 @@ function map(m, opties) {
 }
 
 function dbJson({ hersleutel }) {
-  const tel = telling('db.json'), genest = telling('db.json: contact in hulpvragen');
-  bewerk([tel, genest], opslag.DB_FILE, buf =>
-    tekst(tel, 'db.json', buf.toString('utf8'), hersleutel, hulpvragen(genest, hersleutel, data => data && data.rtfos)));
-  return [tel, genest];
+  const tel = telling('db.json'), genesten = nesttellingen('db.json');
+  bewerk([tel, ...genesten], opslag.DB_FILE, buf =>
+    tekst(tel, 'db.json', buf.toString('utf8'), hersleutel, nesten(genesten, hersleutel)));
+  return [tel, ...genesten];
 }
 
 /* DE GEHEUGENOPSLAG heeft een eigen zegel onder dezelfde sleutel. Van elk brok staat
    de sha-256 van de inhoud in het manifest, dus een brok opnieuw verzegelen mag per
-   bestand. Het contact vernieuwen verandert die inhoud, en gaat door de motor: die
+   bestand. Een zegel binnenin vernieuwen verandert die inhoud, en gaat door de motor: die
    schrijft brok en manifest in de volgorde waarin een crash niets kost. */
 function geheugen(m, { hersleutel, meld }) {
-  const tel = telling('geheugen/'), genest = telling('geheugen/: contact in hulpvragen'), dir = path.join(DATA_DIR, m.map);
+  const tel = telling('geheugen/'), genesten = nesttellingen('geheugen/'), dir = path.join(DATA_DIR, m.map);
   const brokken = namenIn(dir).filter(n => m.naam.test(n)), g = require('../../server/db/geheugen-kluis');
   // Zonder RTG_ENC_KEY ligt alles onder geheugen.key. Is die er niet, dan zou alleen al kijken een nieuwe maken.
   const sleutel = kluis.AAN || fs.existsSync(path.join(DATA_DIR, 'geheugen.key'));
@@ -111,31 +111,36 @@ function geheugen(m, { hersleutel, meld }) {
     if (hersleutel) return stand === 'oud' ? g.versleutel(inhoud) : null;
     // Als tekst zonder zegel eromheen: zo telt dezelfde functie wat erbinnen verzegeld is.
     const los = telling('');
-    tekst(los, naam, inhoud, false, inhoud.includes('"casussen"') && hulpvragen(genest, false));
+    tekst(los, naam, inhoud, false, nesten(genesten, false, true));
     tel.vreemd.push(...los.vreemd);
     return null;
   };
   for (const naam of brokken) { bewerk([tel], path.join(dir, naam), buf => lees(naam, buf)); meld(tel); }
-  if (hersleutel && brokken.length && !tel.onleesbaar) geheugenContact(genest);
-  return [tel, genest];
+  if (hersleutel && brokken.length && !tel.onleesbaar) geheugenBinnen(genesten);
+  return [tel, ...genesten];
 }
-function geheugenContact(genest) {
+function geheugenBinnen(genesten) {
   const g = require('../../server/db/geheugen'), { ontsleutel } = require('../../server/db/geheugen-kluis');
   const manifest = path.join(g.GDIR, 'manifest.rtgm'), stand = stat(manifest), data = g.laadGeheugen();
-  const { anders } = data && data.rtfos ? hulpvragen(genest, true)(JSON.stringify(data.rtfos)) : {};
-  if (anders) {
-    if (stand && !zelfde(stand, stat(manifest))) { genest.gemist++; return; }
-    data.rtfos = JSON.parse(anders);
+  const nieuw = [];
+  NESTEN.forEach((n, i) => {
+    const { anders } = data && data[n.collectie] ? n.maak(genesten[i], true)(JSON.stringify(data[n.collectie])) : {};
+    if (anders) nieuw.push({ naam: n.collectie, anders, tel: genesten[i] });
+  });
+  if (nieuw.length) {
+    if (stand && !zelfde(stand, stat(manifest))) { for (const n of nieuw) n.tel.gemist++; return; }
+    for (const n of nieuw) data[n.naam] = JSON.parse(n.anders);
     require('../../server/db/state').db.data = data;
     g.schrijfGeheugenNu();
-    if (JSON.stringify(g.laadGeheugen().rtfos) !== anders) throw new Error('De nieuwe generatie van de geheugenopslag leest niet terug; de vorige blijft staan.');
-    genest.herzegeld += teDoen(genest);
+    const terug = g.laadGeheugen();
+    if (nieuw.some(n => JSON.stringify(terug[n.naam]) !== n.anders)) throw new Error('De nieuwe generatie van de geheugenopslag leest niet terug; de vorige blijft staan.');
+    for (const n of nieuw) n.tel.herzegeld += teDoen(n.tel);
   }
-  // De nieuwste generatie leest nu terug. Een vorige (.bak) met het oude contact erin mag dus weg.
+  // De nieuwste generatie leest nu terug. Een vorige (.bak) met een oud zegel erin mag dus weg.
   for (const naam of namenIn(g.GDIR)) if (naam.endsWith('.rtgm.bak')) {
-    const pad = path.join(g.GDIR, naam), oud = telling(''), inhoud = ontsleutel(fs.readFileSync(pad));
-    if (inhoud.includes('"casussen"')) hulpvragen(oud, false)(inhoud);
-    if (oud.oud) fs.unlinkSync(pad);
+    const pad = path.join(g.GDIR, naam), oud = nesttellingen('');
+    nesten(oud, false, true)(ontsleutel(fs.readFileSync(pad)));
+    if (oud.some(t => t.oud)) fs.unlinkSync(pad);
   }
 }
 

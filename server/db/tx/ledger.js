@@ -34,9 +34,8 @@ const { txDedup, tijdstipVan, rijVan, lees } = require('./rij');
 // sluit. De collectietransactie leest, kapt en publiceert dezelfde collectie
 // atomair zonder een tussentijdse lokale fantoomstand.
 let venster = { txStaartNa: () => [], bewerkCollectie: null };
-function wire(v) { venster = Object.assign(venster, v); }
+function wire(v) { venster = Object.assign({}, venster, v); }
 
-let achter = null;
 const TX_VEEG_MS = Number(process.env.TX_VEEG_MS || 30000);
 const TX_KAP = Number(process.env.TX_KAP || 20000);      // max staart-items per veegronde (tegen event-loop-stalls)
 const TX_KOP = Number(process.env.TX_KOP || 500);        // hete kop die elke ronde opnieuw meegaat (statuswissels)
@@ -47,46 +46,53 @@ const txBekend = Object.fromEntries(NAMEN.map(n => [n, new Set()])); // refs waa
    transacties blijven parallel; alleen twee versies van dezelfde rij wachten. */
 const txBaan = new Map();
 const baanSleutel = (naam, item) => naam + '\u0000' + String(sleutelVan(naam, item));
-function opBaan(sleutels, werk) {
+function opBaan(sleutels, werk, controleer) {
   const voor = sleutels.map(k => txBaan.get(k)).filter(Boolean);
-  const taak = Promise.all(voor.map(p => p.catch(() => {}))).then(werk);
+  const taak = Promise.all(voor.map(p => p.catch(() => {}))).then(() => { controleer(); return werk(); });
   for (const k of sleutels) txBaan.set(k, taak);
   return taak.finally(() => { for (const k of sleutels) if (txBaan.get(k) === taak) txBaan.delete(k); });
 }
-let txVeegTimer = null;
-function txLedgerActief() { return !!achter; }
+function txLedgerActief() { return !!startstatus.achter(); }
 // de WAL van het grootboek platslaan voor een backup; zonder achterkant inert
-function checkpointGrootboek() { try { return !!(achter && achter.checkpoint && achter.checkpoint()); } catch (e) { return false; } }
+function checkpointGrootboek() { const achter = startstatus.achter(); try { return !!(achter && achter.checkpoint && achter.checkpoint()); } catch (e) { return false; } }
 
 async function txLedgerZet(naam, t) {
+  const achter = startstatus.achter();
   if (!achter || !t || sleutelVan(naam, t) == null) return;
+  const { controleer } = startstatus.bind();
   const rij = rijVan(naam, t), sleutel = baanSleutel(naam, t);
   try {
-    await opBaan([sleutel], () => achter.upsert([rij]));
+    await opBaan([sleutel], () => achter.upsert([rij]), controleer);
+    controleer();
     txBekend[naam].add(sleutelVan(naam, t));
   } catch (e) { /* eventueel-consistent: de veegronde (backfill/kop) probeert het opnieuw */ }
 }
-async function txLedgerBulk(naam, items) {
-  if (!achter) return false;
+async function txLedgerBulk(naam, items, ronde) {
+  const { bron: achter, controleer } = ronde;
+  controleer();
   const schoonItems = txDedup(naam, items);
   if (!schoonItems.length) return true;
   const rijen = schoonItems.map(t => rijVan(naam, t));
-  await opBaan(schoonItems.map(t => baanSleutel(naam, t)), () => achter.upsert(rijen));
+  await opBaan(schoonItems.map(t => baanSleutel(naam, t)), () => achter.upsert(rijen), controleer);
+  controleer();
   for (const t of schoonItems) txBekend[naam].add(sleutelVan(naam, t));
   return true;
 }
 // Gepagineerde lezers: geindexeerd op (soort, klant/zaak, at), nooit een scan.
 async function txLedgerVanKlant(naam, klant, limit, offset) {
+  const achter = startstatus.achter();
   if (!achter) return [];
   try { return lees(await achter.vanSleutel(TX_SOORT[naam], 'klant', klant, Math.min(200, limit || 25), Math.max(0, offset || 0))); }
   catch (e) { return []; }
 }
 async function txLedgerVanZaak(naam, zaak, limit, offset) {
+  const achter = startstatus.achter();
   if (!achter) return [];
   try { return lees(await achter.vanSleutel(TX_SOORT[naam], 'zaak', zaak, Math.min(200, limit || 25), Math.max(0, offset || 0))); }
   catch (e) { return []; }
 }
 async function txLedgerTel(naam, klant) {
+  const achter = startstatus.achter();
   if (!achter) return 0;
   try { return await achter.tel(TX_SOORT[naam], klant != null ? klant : null); }
   catch (e) { return 0; }
@@ -96,6 +102,7 @@ async function txLedgerTel(naam, klant) {
 const txN = Object.fromEntries(NAMEN.map(n => [n, 0]));
 let txNAt = 0;
 function txLedgerAantal(naam) {
+  const achter = startstatus.achter();
   if (achter && Date.now() - txNAt > 10000) {
     txNAt = Date.now();
     (async () => { try { for (const n of NAMEN) txN[n] = await txLedgerTel(n); } catch (e) {} })();
@@ -104,37 +111,45 @@ function txLedgerAantal(naam) {
 }
 // Archivering deelt de geordende rijschrijver; nooit een tweede upsert-pad.
 const txVeegNu = require('./vegen')({
-  db, actief: txLedgerActief, venster: () => venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP
+  db, actief: () => startstatus.klaar(), bindRonde: () => startstatus.bind(true),
+  venster: () => venster, txBekend, txLedgerBulk, TX_KAP, TX_KOP
 });
-
-/* Installeer een achterkant: schema klaarzetten, hem bewaren en de veegronde
-   starten. Mislukt het schema, dan blijft het grootboek inert en werkt alles als
-   voorheen -- de kv-blob is dan de waarheid. */
-async function start(nieuw, log) {
-  const warn = m => { if (log && log.warn) log.warn(m); };
-  try {
-    await nieuw.schema();
-    achter = nieuw;
-    txVeegTimer = setInterval(() => { txVeegNu().catch(() => {}); }, TX_VEEG_MS);
-    if (txVeegTimer.unref) txVeegTimer.unref();
-    const eersteVeeg = setTimeout(() => { txVeegNu().catch(() => {}); }, 3000);
-    if (eersteVeeg.unref) eersteVeeg.unref();
-  } catch (e) { achter = null; warn('[db] tx-grootboek (' + nieuw.naam + ') init mislukt: ' + e.message); }
+// Een begonnen fysieke write kan niet worden teruggeroepen. Laat de eigen
+// ronde (ook haar collectiecommit) en bestaande rijbanen uitlopen vóór start.
+async function wachtOpSchrijvers() {
+  await txVeegNu.wacht();
+  while (txBaan.size) await Promise.allSettled([...new Set(txBaan.values())]);
 }
-// Aangeroepen door de Postgres-start (met de pool) en door de SQLite-start.
-const initLedger = (pool, log) => start(require('./pgachter')(pool), log);
-const initLedgerSqlite = (opslag, log) => start(require('./sqliteachter')(opslag), log);
-// Netjes afronden bij het afsluiten (alleen de SQLite-achterkant heeft werk).
-function afrondLedger() { if (achter && achter.afronden) achter.afronden(); }
 
-/* De omgekeerde beweging van de veegronde hierboven: bij het OPSTARTEN het
-   venster aanvullen met wat al als rij in het grootboek staat maar niet meer in
-   de blob. Staat in ./topup.js, met de reden erbij waarom het geen enkele
-   bladzijde van vijfhonderd meer is. De achterkant gaat als FUNCTIE mee: hij
-   wordt pas gezet als het grootboek start. */
-const vensterTopUp = require('./topup')({
-  db, achter: () => achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees
+/* Eén lifecycle bij deze bestaande eigenaar: een schema is nog geen uitgevoerde
+   topup. De generatiecontrole omsluit ook de RAM-publicatie van oud herstel. */
+const maakTopup = require('./topup');
+const startstatus = require('./startstatus')({
+  namen: NAMEN, veeg: txVeegNu, veegMs: TX_VEEG_MS, wachtOpSchrijvers,
+  beoordeelBron: (achter, controleer) => achter.naam === 'sqlite'
+    ? require('./boekingenbron')({ db, achter, controleer }) : null,
+  herstel: (achter, controleer, log) => maakTopup({
+    db: { get data() { controleer(); return db.data; } }, achter: () => achter,
+    COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees
+  })(log)
 });
+const initLedger = (pool, log) => startstatus.init(() => require('./pgachter')(pool), log);
+const initLedgerSqlite = (opslag, log) => startstatus.init(() => require('./sqliteachter')(opslag), log);
+function resetLedgerStart() {
+  startstatus.reset();
+  for (const n of NAMEN) { txBekend[n].clear(); txN[n] = 0; }
+  txNAt = 0;
+}
+function afrondLedger() {
+  const achter = startstatus.achter();
+  if (achter && achter.afronden) achter.afronden();
+}
+function vensterTopUp(log) {
+  // Een opslagstand zonder ledger behoudt zijn bestaande inerte hulpfunctie.
+  // Geen schema of gereedheid ontstaat hierdoor; initfouten blijven afwijzen.
+  if (!startstatus.achter() && startstatus.stand().fase === 'niet-gestart') return Promise.resolve({});
+  return startstatus.vul(log);
+}
 module.exports = { checkpointGrootboek,
   /* Welke collecties een rij-voor-rij grootboek achter zich hebben. Dit is de
      ENIGE plek waar dat staat; de opslaglaag leidt er zijn afsluit-volgorde uit
@@ -144,6 +159,8 @@ module.exports = { checkpointGrootboek,
   TX_SOORT, COLLECTIES,
   tijdstipVan,   // doorgegeven uit ./rij om hem te kunnen toetsen
   wire, actief: txLedgerActief, zet: txLedgerZet,
+  ...require('./herschrijf')({ startstatus, txLedgerBulk, TX_SOORT, lees }), txZonderVeeg: txVeegNu.zonderVeeg,
   txLedgerActief, txLedgerVanKlant, txLedgerVanZaak, txLedgerTel, txLedgerAantal, txVeegNu,
-  initLedger, initLedgerSqlite, afrondLedger, vensterTopUp
+  initLedger, initLedgerSqlite, afrondLedger, vensterTopUp, resetLedgerStart,
+  ledgerStartKlaar: startstatus.klaar, ledgerStartGeneratie: startstatus.generatie, controleerLedgerStart: startstatus.controleer
 };

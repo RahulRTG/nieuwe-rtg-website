@@ -13,4 +13,4 @@ function bezet(reserveringen, code, datum, tijd) {
 function past(zaak, reserveringen, datum, tijd, personen) {
   return bezet(reserveringen,zaak.code,datum,tijd)+personen<=plaatsen(zaak);
 }
-module.exports={plaatsen,bezet,past};
+module.exports={plaatsen,bezet,past,tegenvoorstelVerlopen};

@@ -110,7 +110,7 @@ module.exports.maakInvoer = ({ db, save, bewerkCollectie, crypto, bestandenUploa
      met de onderdelen daarna gebeurt. Ze delen dezelfde bak, en die wordt
      doorgegeven in plaats van overgetikt. */
   const { mijn, weg, mijnRegels, neemOver } = require('./invoer-onderdelen')({
-    bak, save, bewerkCollectie, crypto, nu, schoon });
+    bak, kijk: () => eigen.kijk('reisInvoer'), save, bewerkCollectie, crypto, nu, schoon });
 
   /* Voor "verwijder mijn gegevens" (./vergeten/eigenladen.js): wat hij liet lezen en wat hij
      bevestigde. Het document zelf ligt in zijn kluis en gaat daar mee. */

@@ -30,7 +30,7 @@ const MAPPEN = [
   { map: 'uploads', vorm: 'bestand', naam: /^\d+-.*\.[A-Za-z0-9]+$/, schrijvers: ['server/routes/auth/verificatie.js'] },
   { map: 'media', vorm: 'bestand', naam: /^(prive-)?[0-9a-f]{32}\.[a-z0-9]+$/,
     schrijvers: ['server/media.js', 'server/media/prive-leven.js'] },
-  { map: 'bestanden', vorm: 'bestand', naam: /^[0-9a-f]{32}\.bin$/, schrijvers: ['server/kern/bestanden.js'] },
+  { map: 'bestanden', vorm: 'bestand', naam: /^[0-9a-f]{32}\.bin$/, schrijvers: ['server/kern/bestanden-bytes.js'] },
   { map: 'mailbijlagen', vorm: 'bestand', naam: /^[0-9a-f]{24}$/, schrijvers: ['server/kern/mailbijlage.js'] },
   { map: 'outbox', vorm: 'tekst', naam: /\.(eml\.enc|txt)$/, schrijvers: ['server/mail-outbox.js'] },
   { map: 'journaal', vorm: 'regels', naam: /^(huidig|\d{13}|migratie-v1-[0-9a-f]{32})\.log$/,
@@ -44,6 +44,8 @@ const DB_JSON = { schrijvers: ['server/db/opslag.js', 'server/db/snapshot.js'] }
 
 /* Het contact van een hulpvraag is binnen de collectie rtfos nog eens verzegeld. */
 const CONTACT = { collectie: 'rtfos', schrijvers: ['server/kern/rtfos/casus.js'] };
+/* En de Steun-historie van een gezinsprofiel binnen de collectie foundation. */
+const STEUN = { collectie: 'foundation', schrijvers: ['server/kern/welzijn-steun-opslag.js'] };
 
 /* Bewijsarchieven buiten de datamap. Hun ontvangstbewijs legt de sha-256 van de
    verzegelde bytes vast en ze zijn alleen-lezen: opnieuw verzegelen zou het bewijs
@@ -60,6 +62,6 @@ const VLUCHTIG = { schrijvers: ['server/db/redis.js'] };
    sleutel van zijn dag. Hij gaat na de bewaartermijn vanzelf weg (server/opzet/backup.js). */
 const VAN_ZIJN_DAG = { schrijvers: ['server/kern/zelfzorg/upgraden.js'] };
 
-const SCHRIJVERS = [...TABELLEN, ...MAPPEN, DB_JSON, CONTACT, ...BEWIJS, VLUCHTIG, VAN_ZIJN_DAG].flatMap(p => p.schrijvers);
+const SCHRIJVERS = [...TABELLEN, ...MAPPEN, DB_JSON, CONTACT, STEUN, ...BEWIJS, VLUCHTIG, VAN_ZIJN_DAG].flatMap(p => p.schrijvers);
 
-module.exports = { TABELLEN, MAPPEN, CONTACT, BEWIJS, SCHRIJVERS };
+module.exports = { TABELLEN, MAPPEN, CONTACT, STEUN, BEWIJS, SCHRIJVERS };

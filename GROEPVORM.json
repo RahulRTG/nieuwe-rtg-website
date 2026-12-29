@@ -1,20 +1,21 @@
 {
   "stempel": {
-    "op": "2026-12-16T19:36:17.639Z",
-    "commit": "abe1e300",
+    "op": "2026-12-27T09:21:57.697Z",
+    "commit": "20f831db9",
     "boomVuil": false,
-    "boomAnders": 25,
+    "boomAnders": 2,
     "instrument": "scripts/groepvorm.js",
-    "node": "v24.18.0",
+    "node": "v22.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "OBJECTMODEL.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         "OBJECTMODEL.json",
+        "scripts/ast/lexer.js",
+        "scripts/ast/parser.js",
+        "scripts/ast/walk.js",
         "scripts/groepvorm.js",
         "scripts/lib/stempel.js",
         "scripts/objectmodel.js",
@@ -78,10 +79,12 @@
         "server/bedrijf/mijnwerk.js",
         "server/bedrijf/ondernemen-bank.js",
         "server/bedrijf/ondernemen-budget.js",
+        "server/bedrijf/ondernemen-eigenaar.js",
         "server/bedrijf/ondernemen-factuur.js",
         "server/bedrijf/ondernemen-factuurroutes.js",
         "server/bedrijf/ondernemen-financien.js",
         "server/bedrijf/ondernemen-geld.js",
+        "server/bedrijf/ondernemen-grootboek.js",
         "server/bedrijf/ondernemen-herinnering.js",
         "server/bedrijf/ondernemen-milieu.js",
         "server/bedrijf/ondernemen-scenario.js",
@@ -143,6 +146,7 @@
         "server/bedrijf/werkruimte.js",
         "server/bedrijf/wieis.js",
         "server/bedrijf/zaakregie.js",
+        "server/bedrijf/zaakwerk.js",
         "server/foundation/gezin.js",
         "server/foundation/gezinbewaren.js",
         "server/foundation/gezinmeenemen.js",
@@ -152,6 +156,7 @@
         "server/foundation/gezinseigenaar.js",
         "server/foundation/gezinsgezag.js",
         "server/foundation/gezinshulp.js",
+        "server/foundation/gezinsidentiteit.js",
         "server/foundation/gezinsleeftijd.js",
         "server/foundation/gezinspin.js",
         "server/foundation/gezinssessie.js",
@@ -397,6 +402,7 @@
         "server/kern/bank/afstembron.js",
         "server/kern/bank/bord.js",
         "server/kern/bank/eigendom.js",
+        "server/kern/bank/entiteit-afschrift.js",
         "server/kern/bank/entiteit-afstemming.js",
         "server/kern/bank/entiteit.js",
         "server/kern/bank/grootboek.js",
@@ -489,7 +495,20 @@
         "server/kern/beschermzaak/voordeur.js",
         "server/kern/beschikbaar.js",
         "server/kern/beslisgeheugen.js",
+        "server/kern/bestanden-bytes.js",
         "server/kern/bestanden-delen.js",
+        "server/kern/bestanden-drop-contract.js",
+        "server/kern/bestanden-drop-copy.js",
+        "server/kern/bestanden-drop-effect.js",
+        "server/kern/bestanden-drop-lijst.js",
+        "server/kern/bestanden-drop-link-inspect.js",
+        "server/kern/bestanden-drop-link.js",
+        "server/kern/bestanden-drop-opslag.js",
+        "server/kern/bestanden-drop-request.js",
+        "server/kern/bestanden-drop-retry.js",
+        "server/kern/bestanden-drop-sluiten.js",
+        "server/kern/bestanden-drop-voorstel.js",
+        "server/kern/bestanden-drop.js",
         "server/kern/bestanden-metadata.js",
         "server/kern/bestanden-opslag.js",
         "server/kern/bestanden-poort.js",
@@ -497,6 +516,7 @@
         "server/kern/bestanden-vergeten.js",
         "server/kern/bestanden-versiecommit.js",
         "server/kern/bestanden.js",
+        "server/kern/bestemmingsaanbod.js",
         "server/kern/bestuursroutes.js",
         "server/kern/betaalcode.js",
         "server/kern/betaalopdracht/afstemming.js",
@@ -682,6 +702,7 @@
         "server/kern/comm/gast.js",
         "server/kern/comm/gesprek.js",
         "server/kern/comm/index.js",
+        "server/kern/comm/ledenpoort.js",
         "server/kern/comm/tonen.js",
         "server/kern/comm/werk-lijsten.js",
         "server/kern/comm/werk.js",
@@ -825,9 +846,11 @@
         "server/kern/commercie/schaduw.js",
         "server/kern/commercie/schaduw/rijpheid.js",
         "server/kern/commercie/subsidie.js",
+        "server/kern/commercie/tarieven.js",
         "server/kern/commercie/tegenfeit.js",
         "server/kern/commercie/tegoed.js",
         "server/kern/commercie/tegoed/betaalbewijs.js",
+        "server/kern/commercie/tegoed/gedaan.js",
         "server/kern/commercie/tegoed/inhoud.js",
         "server/kern/commercie/tegoed/plafond.js",
         "server/kern/commercie/tegoed/rij.js",
@@ -841,6 +864,7 @@
         "server/kern/commercie/voorstel.js",
         "server/kern/commercie/voorstel/weging.js",
         "server/kern/commercie/zaakabonnement.js",
+        "server/kern/concern/aanname-herstel.js",
         "server/kern/concern/aanname.js",
         "server/kern/concern/bedrijfsprofiel.js",
         "server/kern/concern/bron.js",
@@ -907,7 +931,9 @@
         "server/kern/connection-projection.js",
         "server/kern/connection-state-rendezvous.js",
         "server/kern/connection-state-vonk.js",
+        "server/kern/consent-drop.js",
         "server/kern/consent-lezers.js",
+        "server/kern/consent-partij.js",
         "server/kern/consent-register-grens.js",
         "server/kern/consent-register.js",
         "server/kern/consent-relaties.js",
@@ -984,6 +1010,7 @@
         "server/kern/ervaring.js",
         "server/kern/ervaring/afgerond.js",
         "server/kern/ervaring/leden/annuleren.js",
+        "server/kern/ervaring/leden/boeking-annuleren.js",
         "server/kern/ervaring/leden/index.js",
         "server/kern/ervaring/leden/punten-plafond.js",
         "server/kern/ervaring/leden/punten-tegoed.js",
@@ -993,6 +1020,7 @@
         "server/kern/ervaring/leden/wachtlijst.js",
         "server/kern/ervaring/rating.js",
         "server/kern/ervaring/reservering-besluit.js",
+        "server/kern/ervaring/tafel-vervang.js",
         "server/kern/ervaring/tafelplanning.js",
         "server/kern/ervaring/tafels.js",
         "server/kern/ervaring/tafeluitzondering.js",
@@ -1058,7 +1086,9 @@
         "server/kern/facturatie/herinnering.js",
         "server/kern/facturatie/loket.js",
         "server/kern/facturatie/motor.js",
+        "server/kern/facturatie/plan.js",
         "server/kern/facturatie/posten.js",
+        "server/kern/facturatie/saldo-op-datum.js",
         "server/kern/factuur.js",
         "server/kern/factuur/pdf.js",
         "server/kern/factuurcorrectie-gronden.js",
@@ -1170,6 +1200,7 @@
         "server/kern/frictie/motor.js",
         "server/kern/galerij.js",
         "server/kern/gast/beleid.js",
+        "server/kern/gast/betaalselectie.js",
         "server/kern/gast/betalen.js",
         "server/kern/gast/buitenshuis.js",
         "server/kern/gast/foodcourt.js",
@@ -1234,6 +1265,8 @@
         "server/kern/genrehulp.js",
         "server/kern/geschikt.js",
         "server/kern/gewoonten.js",
+        "server/kern/ghost-ritme.js",
+        "server/kern/ghost-uitloop.js",
         "server/kern/ghost.js",
         "server/kern/gids.js",
         "server/kern/groothandel.js",
@@ -1280,10 +1313,12 @@
         "server/kern/horeca/dienstmeting-tijden.js",
         "server/kern/horeca/dienstmeting.js",
         "server/kern/horeca/foliolaag.js",
+        "server/kern/horeca/gastherhaling.js",
         "server/kern/horeca/gezelschap.js",
         "server/kern/horeca/happy.js",
         "server/kern/horeca/kaart.js",
         "server/kern/horeca/keukenlaag.js",
+        "server/kern/horeca/offline.js",
         "server/kern/horeca/pas-gereed.js",
         "server/kern/horeca/pas.js",
         "server/kern/horeca/pols.js",
@@ -1656,7 +1691,9 @@
         "server/kern/lidacties/afrekenen.js",
         "server/kern/lidacties/bestellen.js",
         "server/kern/lidacties/betalen.js",
+        "server/kern/lidacties/boekingen.js",
         "server/kern/lidacties/factuur.js",
+        "server/kern/lidacties/kosteloze-boeking.js",
         "server/kern/lidacties/rekening.js",
         "server/kern/lidacties/ritreferentie.js",
         "server/kern/lidacties/ritten.js",
@@ -1762,10 +1799,25 @@
         "server/kern/luchthaven/boarding-pass-toegang.js",
         "server/kern/luchthaven/boarding-pass.js",
         "server/kern/luchthaven/cockpit.js",
+        "server/kern/luchthaven/gevolgen-terug.js",
+        "server/kern/luchthaven/gevolgen.js",
         "server/kern/luchthaven/grond.js",
         "server/kern/luchthaven/index.js",
+        "server/kern/luchthaven/order-beeld.js",
+        "server/kern/luchthaven/order-regels.js",
+        "server/kern/luchthaven/order-rekenen.js",
+        "server/kern/luchthaven/order-verkoop.js",
+        "server/kern/luchthaven/order-wijzig.js",
+        "server/kern/luchthaven/order-zoek.js",
+        "server/kern/luchthaven/orders.js",
+        "server/kern/luchthaven/overstap.js",
+        "server/kern/luchthaven/reisinfo.js",
+        "server/kern/luchthaven/reislagen.js",
         "server/kern/luchthaven/royaal.js",
+        "server/kern/luchthaven/verbinding-beeld.js",
+        "server/kern/luchthaven/verbinding.js",
         "server/kern/luchthaven/vluchten.js",
+        "server/kern/maandgift-haak.js",
         "server/kern/machtiging.js",
         "server/kern/magnaat-capabilities-bronnen.js",
         "server/kern/magnaat-capabilities-routes.js",
@@ -1882,6 +1934,7 @@
         "server/kern/mall/aanbodzaken.js",
         "server/kern/mall/aanvraag-acties.js",
         "server/kern/mall/aanvraagbeeld.js",
+        "server/kern/mall/aanvraagpoort.js",
         "server/kern/mall/aanvragen.js",
         "server/kern/mall/bestellingen.js",
         "server/kern/mall/bewaard.js",
@@ -1915,6 +1968,35 @@
         "server/kern/marechaussee-ai.js",
         "server/kern/marechaussee.js",
         "server/kern/marina.js",
+        "server/kern/marketing/aanmelding.js",
+        "server/kern/marketing/agents.js",
+        "server/kern/marketing/analyse.js",
+        "server/kern/marketing/balie-voorstellen.js",
+        "server/kern/marketing/balie.js",
+        "server/kern/marketing/campagnes.js",
+        "server/kern/marketing/delivery.js",
+        "server/kern/marketing/dossier.js",
+        "server/kern/marketing/draaiboeken.js",
+        "server/kern/marketing/finance-bron.js",
+        "server/kern/marketing/finance-ochtend.js",
+        "server/kern/marketing/finance.js",
+        "server/kern/marketing/hergebruik.js",
+        "server/kern/marketing/index.js",
+        "server/kern/marketing/journaal.js",
+        "server/kern/marketing/kliks.js",
+        "server/kern/marketing/ochtend.js",
+        "server/kern/marketing/outreach.js",
+        "server/kern/marketing/pipeline.js",
+        "server/kern/marketing/proza.js",
+        "server/kern/marketing/research.js",
+        "server/kern/marketing/schrijver.js",
+        "server/kern/marketing/start.js",
+        "server/kern/marketing/studio.js",
+        "server/kern/marketing/support.js",
+        "server/kern/marketing/teampost.js",
+        "server/kern/marketing/uitkomst.js",
+        "server/kern/marketing/vindbaar.js",
+        "server/kern/marketing/vorm.js",
         "server/kern/markt.js",
         "server/kern/markt/handel.js",
         "server/kern/markt/handel/chat.js",
@@ -1971,6 +2053,7 @@
         "server/kern/mobiliteit/appbruglijst.js",
         "server/kern/mobiliteit/assets.js",
         "server/kern/mobiliteit/bestuurder.js",
+        "server/kern/mobiliteit/betaalbewijs.js",
         "server/kern/mobiliteit/cdt-export.js",
         "server/kern/mobiliteit/cdt-regime.js",
         "server/kern/mobiliteit/cdt-tijden.js",
@@ -1978,11 +2061,16 @@
         "server/kern/mobiliteit/dispatch-acties.js",
         "server/kern/mobiliteit/dispatch.js",
         "server/kern/mobiliteit/geldigheid.js",
+        "server/kern/mobiliteit/heelreis-plan.js",
+        "server/kern/mobiliteit/heelreis-stappen.js",
+        "server/kern/mobiliteit/heelreis-volg.js",
+        "server/kern/mobiliteit/heelreis.js",
         "server/kern/mobiliteit/hiernaam.js",
         "server/kern/mobiliteit/index.js",
         "server/kern/mobiliteit/kaartje-beeld.js",
         "server/kern/mobiliteit/kaartje-gebruik.js",
         "server/kern/mobiliteit/kaartje.js",
+        "server/kern/mobiliteit/kaartkoop.js",
         "server/kern/mobiliteit/kaarttoegang.js",
         "server/kern/mobiliteit/keten.js",
         "server/kern/mobiliteit/matching.js",
@@ -2149,6 +2237,10 @@
         "server/kern/onderneming/eersteklant.js",
         "server/kern/onderneming/factuurposten.js",
         "server/kern/onderneming/fase.js",
+        "server/kern/onderneming/grootboek-bronnen.js",
+        "server/kern/onderneming/grootboek-periode.js",
+        "server/kern/onderneming/grootboek-vorm.js",
+        "server/kern/onderneming/grootboek.js",
         "server/kern/onderneming/index.js",
         "server/kern/onderneming/intake.js",
         "server/kern/onderneming/kans.js",
@@ -2308,6 +2400,7 @@
         "server/kern/pay/vooraf.js",
         "server/kern/pay/vraagcode.js",
         "server/kern/pay/vrijgavepoort.js",
+        "server/kern/pay/zaakbetaling-terug.js",
         "server/kern/pay/zaakbetaling.js",
         "server/kern/pay/zaakrekening.js",
         "server/kern/payroll.js",
@@ -2402,6 +2495,7 @@
         "server/kern/rahul-profiel.js",
         "server/kern/rahul.js",
         "server/kern/rahul/stemming.js",
+        "server/kern/rahul/stroomschrob.js",
         "server/kern/rahul/taal.js",
         "server/kern/rahul/twijfel.js",
         "server/kern/rampbeeld/advies.js",
@@ -2491,6 +2585,10 @@
         "server/kern/reisgezelschap-werkruimte.js",
         "server/kern/reisgezelschap.js",
         "server/kern/reisoplosser.js",
+        "server/kern/reisoverzicht-vlucht.js",
+        "server/kern/reisoverzicht.js",
+        "server/kern/reispolis-zaak.js",
+        "server/kern/reispolis.js",
         "server/kern/reisuitnodiging-gebruik.js",
         "server/kern/reisuitnodiging.js",
         "server/kern/reisuitnodiging/legacy.js",
@@ -2592,6 +2690,11 @@
         "server/kern/rtfos/geld.js",
         "server/kern/rtfos/gemeente.js",
         "server/kern/rtfos/gift-betalen.js",
+        "server/kern/rtfos/gift-incasso.js",
+        "server/kern/rtfos/gift-maand-herhaling.js",
+        "server/kern/rtfos/gift-maand-termijn.js",
+        "server/kern/rtfos/gift-maand-zinnen.js",
+        "server/kern/rtfos/gift-maand.js",
         "server/kern/rtfos/gift-machtiging.js",
         "server/kern/rtfos/gift-periodiek.js",
         "server/kern/rtfos/gift-projecten.js",
@@ -2656,6 +2759,7 @@
         "server/kern/rtgonderzoeker-bronnen.js",
         "server/kern/rtgonderzoeker-handmatig.js",
         "server/kern/rtgonderzoeker.js",
+        "server/kern/rtgone-afsluiten.js",
         "server/kern/rtgone-automatisering.js",
         "server/kern/rtgone-bestuur.js",
         "server/kern/rtgone-idem.js",
@@ -2723,6 +2827,9 @@
         "server/kern/schild.js",
         "server/kern/schooladvies.js",
         "server/kern/schoolbieb.js",
+        "server/kern/securityos/beoordeling.js",
+        "server/kern/securityos/eisen.js",
+        "server/kern/securityos/meetgrenzen.js",
         "server/kern/service/bevestiging-code.js",
         "server/kern/service/bevestiging-vorm.js",
         "server/kern/service/bevestiging.js",
@@ -2756,6 +2863,7 @@
         "server/kern/service/teams.js",
         "server/kern/service/zaak-melder.js",
         "server/kern/service/zaak.js",
+        "server/kern/service/zaaknummer.js",
         "server/kern/servicekosten.js",
         "server/kern/ses-ontvangst.js",
         "server/kern/sessies.js",
@@ -2780,6 +2888,7 @@
         "server/kern/sociaal/pin-tombstone.js",
         "server/kern/sociaal/pin.js",
         "server/kern/sociaal/snaps.js",
+        "server/kern/sociaal/toelating.js",
         "server/kern/sociaal/vrienden.js",
         "server/kern/sociaal/vrienden/contact.js",
         "server/kern/sociaal/vrienden/kindcontacten.js",
@@ -3043,11 +3152,16 @@
         "server/kern/stuur/schaduwtelling.js",
         "server/kern/stuur/spoor.js",
         "server/kern/stuur/staving.js",
+        "server/kern/stuur/taakbeeld-vooruitblik.js",
         "server/kern/stuur/taakbeeld.js",
         "server/kern/stuur/toets.js",
         "server/kern/stuur/waarborgcontract.js",
         "server/kern/supplierdefaults.js",
         "server/kern/synergie.js",
+        "server/kern/systeemwetten/gezag.js",
+        "server/kern/systeemwetten/herkomst.js",
+        "server/kern/systeemwetten/index.js",
+        "server/kern/systeemwetten/uitvoering.js",
         "server/kern/taalbeleid.js",
         "server/kern/taalcheck.js",
         "server/kern/taalkeuring.js",
@@ -3120,12 +3234,18 @@
         "server/kern/vakschema.js",
         "server/kern/vakwerk/advies.js",
         "server/kern/vakwerk/agenda.js",
+        "server/kern/vakwerk/boekingsclaim.js",
         "server/kern/vakwerk/genres.js",
         "server/kern/vakwerk/index.js",
+        "server/kern/vakwerk/offerte-aanvraag.js",
+        "server/kern/vakwerk/offerte-agenda.js",
+        "server/kern/vakwerk/offertebeeld.js",
+        "server/kern/vakwerk/offertepoort.js",
         "server/kern/vakwerk/pro.js",
         "server/kern/vakwerk/pro2.js",
         "server/kern/vakwerk/pro3.js",
         "server/kern/vakwerk/pro4.js",
+        "server/kern/vakwerk/ritmes.js",
         "server/kern/vastgoed-keyless-toegang.js",
         "server/kern/veilig.js",
         "server/kern/veiligheid/alarm.js",
@@ -3144,6 +3264,7 @@
         "server/kern/verblijf.js",
         "server/kern/verblijf/gast.js",
         "server/kern/verblijf/receptie.js",
+        "server/kern/verblijf/vervang.js",
         "server/kern/verbond/index.js",
         "server/kern/verbond/invoer.js",
         "server/kern/verbond/regels.js",
@@ -3279,6 +3400,7 @@
         "server/kern/webdomein.js",
         "server/kern/webmaker-ai.js",
         "server/kern/webmaker-blader.js",
+        "server/kern/webmaker-capaciteit.js",
         "server/kern/webmaker-fotos.js",
         "server/kern/webmaker-meting.js",
         "server/kern/webmaker-ontwerp.js",
@@ -3289,12 +3411,17 @@
         "server/kern/webmaker-spoor.js",
         "server/kern/webmaker-team.js",
         "server/kern/webmaker-versies.js",
+        "server/kern/webmaker-vindbaar.js",
         "server/kern/webmaker.js",
         "server/kern/webmerk.js",
         "server/kern/webplatform-live.js",
         "server/kern/webplatform-ontwerpen.js",
+        "server/kern/webplatform-recepten.js",
         "server/kern/webplatform-taal.js",
         "server/kern/webplatform.js",
+        "server/kern/welzijn-steun-gezag.js",
+        "server/kern/welzijn-steun-opslag.js",
+        "server/kern/welzijn-steun.js",
         "server/kern/welzijn.js",
         "server/kern/wereld/ai.js",
         "server/kern/wereld/bezoek.js",
@@ -3344,6 +3471,11 @@
         "server/kern/winkelcatalogus.js",
         "server/kern/woningonderhoud.js",
         "server/kern/workspace-audit.js",
+        "server/kern/workspace-continuity-contract.js",
+        "server/kern/workspace-continuity-link.js",
+        "server/kern/workspace-continuity-retry.js",
+        "server/kern/workspace-continuity-schema.js",
+        "server/kern/workspace-continuity-service.js",
         "server/kern/workspace-platform.js",
         "server/kern/workspace-rechten.js",
         "server/kern/workspace-voorkeur.js",
@@ -3667,6 +3799,7 @@
         "server/kern/magnaat-leven",
         "server/kern/magnaatwereld",
         "server/kern/mall",
+        "server/kern/marketing",
         "server/kern/markt",
         "server/kern/markt/handel",
         "server/kern/mediaos",
@@ -3723,6 +3856,7 @@
         "server/kern/rtfos",
         "server/kern/rugdekking",
         "server/kern/salon",
+        "server/kern/securityos",
         "server/kern/service",
         "server/kern/sociaal",
         "server/kern/sociaal/vrienden",
@@ -3740,6 +3874,7 @@
         "server/kern/stuur",
         "server/kern/stuur/gevolgcontract",
         "server/kern/stuur/menstaal.json",
+        "server/kern/systeemwetten",
         "server/kern/tenant",
         "server/kern/theater",
         "server/kern/thuis",
@@ -4221,6 +4356,9 @@
           "pad": "server/kern/mall"
         },
         {
+          "pad": "server/kern/marketing"
+        },
+        {
           "pad": "server/kern/markt"
         },
         {
@@ -4371,6 +4509,9 @@
           "pad": "server/kern/salon"
         },
         {
+          "pad": "server/kern/securityos"
+        },
+        {
           "pad": "server/kern/service"
         },
         {
@@ -4414,6 +4555,9 @@
         },
         {
           "pad": "server/kern/stuur/gevolgcontract"
+        },
+        {
+          "pad": "server/kern/systeemwetten"
         },
         {
           "pad": "server/kern/tenant"
@@ -4510,9 +4654,11 @@
         }
       ],
       "omgevingGekopieerd": false,
-      "omgeving": [],
+      "omgeving": [
+        "SANDBOX_NODE_STARTUP"
+      ],
       "onwaarneembaar": [],
-      "nodeHoofdversie": 24
+      "nodeHoofdversie": 22
     }
   },
   "uitleg": "Delen de groepsmodellen van GEMEENSCHAP.md par. 1.1 een VORM? Gemeten met de lezer van scripts/objectmodel.js -- dezelfde als bij Asset, Koopbaar, Career, Moment en Manier -- over TWEE modellenlijsten (ruim en smal). De as is het MODEL en niet de module. De uitslag bepaalt de architectuurkeuze voor FoundationOS (besluit van de eigenaar, 11 oktober 2026).",
@@ -4557,24 +4703,29 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
       }
     ],
-    "vormen": 150,
-    "velden": 267,
+    "vormen": 201,
+    "velden": 369,
     "perModel": {
       "genootschap": {
-        "velden": 9,
+        "velden": 28,
         "modules": [
           "server/kern/genootschap/ai.js",
+          "server/kern/genootschap/bijeenkomst.js",
           "server/kern/genootschap/index.js",
           "server/kern/genootschap/inzicht.js",
           "server/kern/genootschap/prikbord.js"
         ]
       },
       "gesprekken": {
-        "velden": 25,
+        "velden": 34,
         "modules": [
+          "server/kern/comm/bericht.js",
           "server/kern/comm/bronnen.js",
           "server/kern/comm/collega.js",
+          "server/kern/comm/dm.js",
+          "server/kern/comm/gast-verhuizing.js",
           "server/kern/comm/gast.js",
+          "server/kern/comm/gesprek.js",
           "server/kern/comm/tonen.js",
           "server/kern/comm/werk.js"
         ]
@@ -4587,21 +4738,21 @@
         ]
       },
       "rendezvousKring": {
-        "velden": 12,
+        "velden": 21,
         "modules": [
           "server/kern/rendezvous-circles.js",
           "server/kern/rendezvous-kring.js"
         ]
       },
       "cercleEntourage": {
-        "velden": 4,
+        "velden": 3,
         "modules": [
           "server/kern/rechterhand/cercle.js",
           "server/kern/rechterhand/entourage.js"
         ]
       },
       "sportclub": {
-        "velden": 36,
+        "velden": 35,
         "modules": [
           "server/kern/clubs/fitclub.js",
           "server/kern/clubs/golf.js",
@@ -4613,19 +4764,20 @@
         ]
       },
       "rtfclubs": {
-        "velden": 9,
+        "velden": 7,
         "modules": [
           "server/kern/rtfclubs.js"
         ]
       },
       "festivalgroep": {
-        "velden": 3,
+        "velden": 7,
         "modules": [
+          "server/kern/festival/groep.js",
           "server/kern/festival/groepinzage.js"
         ]
       },
       "reisgezelschap": {
-        "velden": 13,
+        "velden": 12,
         "modules": [
           "server/kern/reisgezelschap-delen.js",
           "server/kern/reisgezelschap-opties.js",
@@ -4634,14 +4786,14 @@
         ]
       },
       "lerenProjecten": {
-        "velden": 9,
+        "velden": 8,
         "modules": [
           "server/kern/leren/projecten-plan.js",
           "server/kern/leren/projecten.js"
         ]
       },
       "gezin": {
-        "velden": 30,
+        "velden": 34,
         "modules": [
           "server/foundation/gezin.js",
           "server/foundation/gezinsclaim.js",
@@ -4651,7 +4803,7 @@
         ]
       },
       "rtfosPartners": {
-        "velden": 30,
+        "velden": 57,
         "modules": [
           "server/kern/rtfos/netwerk-meting.js",
           "server/kern/rtfos/netwerk.js",
@@ -4661,7 +4813,7 @@
         ]
       },
       "werkruimte": {
-        "velden": 13,
+        "velden": 14,
         "modules": [
           "server/bedrijf/leden.js",
           "server/bedrijf/rollen-register.js",
@@ -4670,7 +4822,7 @@
         ]
       },
       "school": {
-        "velden": 25,
+        "velden": 26,
         "modules": [
           "server/school/gezin.js",
           "server/school/klas.js",
@@ -4680,10 +4832,11 @@
         ]
       },
       "livinglab": {
-        "velden": 79,
+        "velden": 107,
         "modules": [
           "server/kern/livinglab/ai-handmatig.js",
           "server/kern/livinglab/apparatuur.js",
+          "server/kern/livinglab/apparatuurgebruik.js",
           "server/kern/livinglab/bestuur.js",
           "server/kern/livinglab/bewijs.js",
           "server/kern/livinglab/bewijsgraad.js",
@@ -4705,6 +4858,7 @@
           "server/kern/livinglab/terugtrekken.js",
           "server/kern/livinglab/themas.js",
           "server/kern/livinglab/uitleen.js",
+          "server/kern/livinglab/vraagbesluit.js",
           "server/kern/livinglab/waarborg.js",
           "server/kern/livinglab/waarnemen.js",
           "server/kern/livinglab/werkplaats.js",
@@ -4712,28 +4866,19 @@
         ]
       },
       "democratie": {
-        "velden": 2,
+        "velden": 18,
         "modules": [
-          "server/kern/democratie/doe.js"
+          "server/kern/democratie/beeld.js",
+          "server/kern/democratie/doe.js",
+          "server/kern/democratie/partijen.js",
+          "server/kern/democratie/voorstellen.js"
         ]
       }
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 90.3,
+    "inEenModelPct": 89.4,
     "breedGedeeld": [
-      {
-        "veld": "wie",
-        "modellen": 6,
-        "waar": [
-          "cercleEntourage",
-          "gesprekken",
-          "lerenProjecten",
-          "livinglab",
-          "rtfclubs",
-          "werkruimte"
-        ]
-      },
       {
         "veld": "af",
         "modellen": 4,
@@ -4745,13 +4890,13 @@
         ]
       },
       {
-        "veld": "code",
+        "veld": "leden",
         "modellen": 4,
         "waar": [
-          "livinglab",
-          "rtfclubs",
-          "rtfosPartners",
-          "sportclub"
+          "festivalgroep",
+          "genootschap",
+          "lerenProjecten",
+          "samenkamer"
         ]
       },
       {
@@ -4784,12 +4929,12 @@
         ]
       },
       {
-        "veld": "leden",
+        "veld": "rollen",
         "modellen": 3,
         "waar": [
-          "genootschap",
-          "lerenProjecten",
-          "samenkamer"
+          "democratie",
+          "school",
+          "werkruimte"
         ]
       },
       {
@@ -4800,19 +4945,28 @@
           "livinglab",
           "samenkamer"
         ]
+      },
+      {
+        "veld": "vanMij",
+        "modellen": 3,
+        "waar": [
+          "genootschap",
+          "gesprekken",
+          "gezin"
+        ]
       }
     ],
     "paren": [
       {
         "paar": [
-          "genootschap",
-          "lerenProjecten"
+          "samenkamer",
+          "festivalgroep"
         ],
         "gedeeld": 2,
-        "overlap": 0.125,
+        "overlap": 0.143,
         "velden": [
           "leden",
-          "uitgenodigd"
+          "toegang"
         ]
       },
       {
@@ -4820,44 +4974,101 @@
           "rtfclubs",
           "lerenProjecten"
         ],
-        "gedeeld": 2,
-        "overlap": 0.125,
+        "gedeeld": 1,
+        "overlap": 0.071,
         "velden": [
-          "af",
-          "wie"
+          "af"
+        ]
+      },
+      {
+        "paar": [
+          "festivalgroep",
+          "lerenProjecten"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.071,
+        "velden": [
+          "leden"
         ]
       },
       {
         "paar": [
           "samenkamer",
-          "festivalgroep"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.091,
-        "velden": [
-          "toegang"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "rtfclubs"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.083,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
           "lerenProjecten"
         ],
         "gedeeld": 1,
-        "overlap": 0.083,
+        "overlap": 0.063,
         "velden": [
-          "wie"
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "lerenProjecten"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.059,
+        "velden": [
+          "leden",
+          "uitgenodigd"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "samenkamer"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.057,
+        "velden": [
+          "gastheer",
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "school",
+          "livinglab"
+        ],
+        "gedeeld": 6,
+        "overlap": 0.047,
+        "velden": [
+          "af",
+          "antwoord",
+          "deadline",
+          "ingetrokken",
+          "plek",
+          "toestemming"
+        ]
+      },
+      {
+        "paar": [
+          "rtfosPartners",
+          "livinglab"
+        ],
+        "gedeeld": 7,
+        "overlap": 0.045,
+        "velden": [
+          "actief",
+          "besluit",
+          "bewijs",
+          "land",
+          "rol",
+          "stad",
+          "verwijzing"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "rendezvousKring"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.043,
+        "velden": [
+          "ja",
+          "plaatsen"
         ]
       },
       {
@@ -4866,116 +5077,67 @@
           "cercleEntourage"
         ],
         "gedeeld": 1,
-        "overlap": 0.067,
+        "overlap": 0.043,
         "velden": [
-          "stad"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "werkruimte"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.063,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "genootschap",
-          "samenkamer"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.059,
-        "velden": [
-          "leden"
-        ]
-      },
-      {
-        "paar": [
-          "samenkamer",
-          "lerenProjecten"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.059,
-        "velden": [
-          "leden"
-        ]
-      },
-      {
-        "paar": [
-          "gesprekken",
-          "werkruimte"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.056,
-        "velden": [
-          "extern",
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "rtfclubs",
-          "rtfosPartners"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.054,
-        "velden": [
-          "code",
-          "contact"
-        ]
-      },
-      {
-        "paar": [
-          "rtfosPartners",
-          "livinglab"
-        ],
-        "gedeeld": 5,
-        "overlap": 0.048,
-        "velden": [
-          "actief",
-          "code",
-          "land",
-          "rol",
           "stad"
         ]
       },
       {
         "paar": [
           "sportclub",
-          "rtfosPartners"
+          "democratie"
         ],
-        "gedeeld": 3,
-        "overlap": 0.048,
+        "gedeeld": 2,
+        "overlap": 0.039,
         "velden": [
-          "code",
-          "key",
-          "sinds"
+          "categorie",
+          "deelnemers"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "gesprekken"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.033,
+        "velden": [
+          "reacties",
+          "vanMij"
         ]
       },
       {
         "paar": [
           "rtfclubs",
-          "werkruimte"
+          "rtfosPartners"
         ],
-        "gedeeld": 1,
-        "overlap": 0.048,
+        "gedeeld": 2,
+        "overlap": 0.032,
         "velden": [
-          "wie"
+          "afspraken",
+          "contact"
         ]
       },
       {
         "paar": [
-          "lerenProjecten",
-          "werkruimte"
+          "werkruimte",
+          "democratie"
         ],
         "gedeeld": 1,
-        "overlap": 0.048,
+        "overlap": 0.032,
         "velden": [
-          "wie"
+          "rollen"
+        ]
+      },
+      {
+        "paar": [
+          "rtfclubs",
+          "school"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.031,
+        "velden": [
+          "af"
         ]
       }
     ]
@@ -4983,31 +5145,22 @@
   "smal": {
     "modellen": [
       "genootschap",
+      "gesprekken",
       "samenkamer",
       "rendezvousKring",
       "cercleEntourage",
       "sportclub",
       "rtfclubs",
+      "festivalgroep",
       "reisgezelschap",
       "lerenProjecten",
       "gezin",
       "rtfosPartners",
+      "werkruimte",
       "school",
       "livinglab"
     ],
     "modellenLeeg": [
-      {
-        "model": "gesprekken",
-        "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/comm\\/(gesprek|deelnemer)\\.js$/"
-      },
-      {
-        "model": "festivalgroep",
-        "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/festival\\/groep\\.js$/"
-      },
-      {
-        "model": "werkruimte",
-        "reden": "geen enkele objectvorm gevonden onder /^server\\/bedrijf\\/werkruimte\\.js$/"
-      },
       {
         "model": "klankwerkSamen",
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/muziek-samen\\.js$/"
@@ -5017,13 +5170,19 @@
         "reden": "geen enkele objectvorm gevonden onder /^server\\/kern\\/democratie\\/kwestie\\.js$/"
       }
     ],
-    "vormen": 42,
-    "velden": 86,
+    "vormen": 55,
+    "velden": 118,
     "perModel": {
       "genootschap": {
-        "velden": 4,
+        "velden": 9,
         "modules": [
           "server/kern/genootschap/index.js"
+        ]
+      },
+      "gesprekken": {
+        "velden": 3,
+        "modules": [
+          "server/kern/comm/gesprek.js"
         ]
       },
       "samenkamer": {
@@ -5034,13 +5193,13 @@
         ]
       },
       "rendezvousKring": {
-        "velden": 4,
+        "velden": 12,
         "modules": [
           "server/kern/rendezvous-circles.js"
         ]
       },
       "cercleEntourage": {
-        "velden": 4,
+        "velden": 3,
         "modules": [
           "server/kern/rechterhand/cercle.js",
           "server/kern/rechterhand/entourage.js"
@@ -5053,33 +5212,45 @@
         ]
       },
       "rtfclubs": {
-        "velden": 9,
+        "velden": 7,
         "modules": [
           "server/kern/rtfclubs.js"
         ]
       },
+      "festivalgroep": {
+        "velden": 6,
+        "modules": [
+          "server/kern/festival/groep.js"
+        ]
+      },
       "reisgezelschap": {
-        "velden": 7,
+        "velden": 6,
         "modules": [
           "server/kern/reisgezelschap.js"
         ]
       },
       "lerenProjecten": {
-        "velden": 9,
+        "velden": 8,
         "modules": [
           "server/kern/leren/projecten.js"
         ]
       },
       "gezin": {
-        "velden": 11,
+        "velden": 14,
         "modules": [
           "server/foundation/gezin.js"
         ]
       },
       "rtfosPartners": {
-        "velden": 11,
+        "velden": 14,
         "modules": [
           "server/kern/rtfos/partners.js"
+        ]
+      },
+      "werkruimte": {
+        "velden": 9,
+        "modules": [
+          "server/bedrijf/werkruimte.js"
         ]
       },
       "school": {
@@ -5097,21 +5268,13 @@
     },
     "inAlleModellen": [],
     "inMinstensHelft": [],
-    "inEenModelPct": 89.5,
+    "inEenModelPct": 91.5,
     "breedGedeeld": [
       {
-        "veld": "code",
-        "modellen": 3,
-        "waar": [
-          "livinglab",
-          "rtfclubs",
-          "rtfosPartners"
-        ]
-      },
-      {
         "veld": "leden",
-        "modellen": 3,
+        "modellen": 4,
         "waar": [
+          "festivalgroep",
           "genootschap",
           "lerenProjecten",
           "samenkamer"
@@ -5125,25 +5288,28 @@
           "livinglab",
           "rtfosPartners"
         ]
-      },
-      {
-        "veld": "wie",
-        "modellen": 3,
-        "waar": [
-          "cercleEntourage",
-          "lerenProjecten",
-          "rtfclubs"
-        ]
       }
     ],
     "paren": [
+      {
+        "paar": [
+          "samenkamer",
+          "festivalgroep"
+        ],
+        "gedeeld": 2,
+        "overlap": 0.154,
+        "velden": [
+          "leden",
+          "toegang"
+        ]
+      },
       {
         "paar": [
           "genootschap",
           "lerenProjecten"
         ],
         "gedeeld": 2,
-        "overlap": 0.182,
+        "overlap": 0.133,
         "velden": [
           "leden",
           "uitgenodigd"
@@ -5152,46 +5318,78 @@
       {
         "paar": [
           "rtfclubs",
-          "lerenProjecten"
-        ],
-        "gedeeld": 2,
-        "overlap": 0.125,
-        "velden": [
-          "af",
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "rtfclubs",
           "rtfosPartners"
         ],
         "gedeeld": 2,
-        "overlap": 0.111,
+        "overlap": 0.105,
         "velden": [
-          "code",
+          "afspraken",
           "contact"
         ]
       },
       {
         "paar": [
-          "rtfosPartners",
+          "sportclub",
           "livinglab"
         ],
         "gedeeld": 2,
-        "overlap": 0.105,
+        "overlap": 0.087,
         "velden": [
-          "code",
+          "uitslag",
+          "veld"
+        ]
+      },
+      {
+        "paar": [
+          "cercleEntourage",
+          "livinglab"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.083,
+        "velden": [
           "stad"
         ]
       },
       {
         "paar": [
-          "genootschap",
-          "samenkamer"
+          "festivalgroep",
+          "lerenProjecten"
         ],
         "gedeeld": 1,
-        "overlap": 0.083,
+        "overlap": 0.077,
+        "velden": [
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "genootschap",
+          "festivalgroep"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.071,
+        "velden": [
+          "leden"
+        ]
+      },
+      {
+        "paar": [
+          "rtfclubs",
+          "lerenProjecten"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.071,
+        "velden": [
+          "af"
+        ]
+      },
+      {
+        "paar": [
+          "samenkamer",
+          "lerenProjecten"
+        ],
+        "gedeeld": 1,
+        "overlap": 0.063,
         "velden": [
           "leden"
         ]
@@ -5199,51 +5397,18 @@
       {
         "paar": [
           "cercleEntourage",
-          "rtfclubs"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.083,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "lerenProjecten"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.083,
-        "velden": [
-          "wie"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
-          "livinglab"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.077,
-        "velden": [
-          "stad"
-        ]
-      },
-      {
-        "paar": [
-          "cercleEntourage",
           "rtfosPartners"
         ],
         "gedeeld": 1,
-        "overlap": 0.071,
+        "overlap": 0.063,
         "velden": [
           "stad"
         ]
       },
       {
         "paar": [
-          "samenkamer",
-          "lerenProjecten"
+          "genootschap",
+          "samenkamer"
         ],
         "gedeeld": 1,
         "overlap": 0.059,
@@ -5257,37 +5422,26 @@
           "gezin"
         ],
         "gedeeld": 1,
-        "overlap": 0.059,
+        "overlap": 0.053,
         "velden": [
           "rol"
         ]
       },
       {
         "paar": [
-          "rtfclubs",
+          "rtfosPartners",
           "livinglab"
         ],
         "gedeeld": 1,
-        "overlap": 0.056,
+        "overlap": 0.043,
         "velden": [
-          "code"
-        ]
-      },
-      {
-        "paar": [
-          "sportclub",
-          "livinglab"
-        ],
-        "gedeeld": 1,
-        "overlap": 0.042,
-        "velden": [
-          "veld"
+          "stad"
         ]
       },
       {
         "paar": [
           "genootschap",
-          "rendezvousKring"
+          "gesprekken"
         ],
         "gedeeld": 0,
         "overlap": 0,
@@ -5296,7 +5450,7 @@
       {
         "paar": [
           "genootschap",
-          "cercleEntourage"
+          "rendezvousKring"
         ],
         "gedeeld": 0,
         "overlap": 0,

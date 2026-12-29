@@ -12,7 +12,7 @@ function verblijven({ kern, regel, bron }, key, uit, stil) {
     bron('verblijven', () => (kern.mijnVerblijven(key) || [])
       .filter(v => v.status !== 'geannuleerd')
       .map(v => regel('verblijf', {
-        titel: v.roomName, bestemming: v.plaats || '', van: v.aankomst, tot: v.vertrek,
+        titel: v.roomName, bestemming: v.plaats || '', van: v.aankomst, tot: v.vertrek, personen: v.personen,
         /* Het hotel IS een zaak en die code stond al op het verblijf;
            mijnVerblijven() zocht hem zelfs op voor `plaats` en gooide hem weg.
            Dit lost de PLEK op en niet de TIJD: een verblijf draagt een

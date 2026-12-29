@@ -95,7 +95,7 @@ test('3. onder een liegende opslag bevestigt de noodstop NIET', async () => {
   assert.notEqual(r.status, 200, 'bevestigen wat de opslag niet heeft, is de fout zelf');
   assert.ok(r.status >= 500, 'dit is geen invoerfout van het kantoor maar een opslagfout (kreeg ' + r.status + ')');
   assert.equal(r.body.noodstop, undefined, 'geen noodstop-bevestiging bij een mislukte commit');
-  assert.match(String(r.body.error || ''), /niet vastgelegd/,
+  assert.match(String(r.body.error || ''), /niet bevestigd/,
     'het kantoor hoort te horen dat het niet vastligt, niet alleen dat er "iets" misging');
 });
 
@@ -104,7 +104,7 @@ test('4. onder een liegende opslag pauzeert de uitrol NIET', async () => {
   assert.notEqual(r.status, 200, 'een uitrol die als stil is bevestigd, moet stil zijn');
   assert.ok(r.status >= 500, 'opslagfout, geen invoerfout (kreeg ' + r.status + ')');
   assert.equal(r.body.stand, undefined, 'geen stand terug bij een mislukte commit');
-  assert.match(String(r.body.error || ''), /niet vastgelegd/);
+  assert.match(String(r.body.error || ''), /niet bevestigd/);
 });
 
 test('5. de leugen raakt de SCHRIJFkant, niet de hele server', async () => {

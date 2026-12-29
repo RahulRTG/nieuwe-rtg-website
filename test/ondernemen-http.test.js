@@ -81,3 +81,15 @@ test('rechtenintrekking geldt vóór herhaalsleutel; harde herstart behoudt de v
   const p = (await f.beeld()).body.opdrachten.find(x => x.id === id);
   assert.equal(p.geld.bekendeKostenMinor, 2000); assert.equal(p.geld.uitgaven[0].stand, 'betaald genoteerd');
 });
+
+test('dezelfde expliciete Idempotency-Key omzeilt geen ingetrokken geldrecht', async () => {
+  const lid = await f.lid('Cachecontrole', ['directie']);
+  const headers = { 'Idempotency-Key': crypto.randomUUID() };
+  const b = { ...lid.context, omschrijving: 'Cachefactuur', begunstigde: 'Leverancier', bedrag: 7, idem: crypto.randomUUID() };
+  const aanroep = (pad, body) => f.api(pad, body, undefined, headers);
+  assert.equal((await aanroep('/api/bedrijf/uitgave/maak', b)).status, 200);
+  assert.equal((await aanroep('/api/bedrijf/ondernemen', lid.context)).body.financieel, true);
+  assert.equal((await f.api('/api/bedrijf/lid/rollen', { ...f.beheer, lidId: lid.id, rollen: ['projectleider', 'verkoop'] })).status, 200);
+  assert.equal((await aanroep('/api/bedrijf/uitgave/maak', b)).status, 403);
+  assert.equal((await aanroep('/api/bedrijf/ondernemen', lid.context)).body.financieel, false);
+});

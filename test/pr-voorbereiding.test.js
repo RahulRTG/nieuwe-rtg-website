@@ -18,7 +18,7 @@ function omgeving(t, bronnen) {
   fs.writeFileSync(path.join(root, 'bron.txt'), 'oorspronkelijke bron\n');
   const stappen = Object.entries(bronnen).map(([id, bron]) => {
     fs.writeFileSync(path.join(root, id + '.js'), bron);
-    return { id, script: id + '.js', args: [] };
+    return { fase: 'bron', id, script: id + '.js', args: [] };
   });
   const commit = () => {
     git(['add', '.']);
@@ -32,6 +32,32 @@ function omgeving(t, bronnen) {
 function draai(f, opties = {}) {
   return motor.uitvoeren(f.root, { hostslot: f.hostslot, ...opties });
 }
+
+test('releasevoorbereiding bindt uitsluitend de bestaande SUITE-bewijsuitzondering op bytes', async t => {
+  const f = omgeving(t, { een: 'console.log("goed")' });
+  const suite = path.join(f.root, 'SUITE.json');
+  fs.writeFileSync(suite, '{"ronde":1}'); f.commit();
+  fs.writeFileSync(suite, '{"ronde":2}');
+  assert.throws(() => motor.kandidaat(f.root), /niet schoon/);
+  const bron = motor.kandidaat(f.root, { release: true });
+  const uit = await draai(f, { stappen: f.stappen, release: true });
+  assert.equal(uit.stand, 'VOORBEREID');
+  assert.deepEqual(uit.kandidaat, bron);
+  assert.equal((await draai(f, { stappen: f.stappen, release: true })).hergebruikt, true);
+  fs.writeFileSync(suite, '{"ronde":3}');
+  assert.throws(() => motor.zelfde(f.root, bron), /veranderde/);
+  assert.equal((await draai(f, { stappen: f.stappen, release: true })).hergebruikt, false);
+  fs.writeFileSync(path.join(f.root, 'bron.txt'), 'andere bron');
+  assert.throws(() => motor.kandidaat(f.root, { release: true }), /wijzigingen buiten/);
+});
+
+test('releasevoorbereiding weigert verdwenen of symbolische bewijsuitvoer', t => {
+  const f = omgeving(t, { een: '' }), suite = path.join(f.root, 'SUITE.json');
+  fs.writeFileSync(suite, '{}'); f.commit(); fs.unlinkSync(suite);
+  assert.throws(() => motor.kandidaat(f.root, { release: true }), /SUITE/);
+  fs.symlinkSync('bron.txt', suite);
+  assert.throws(() => motor.kandidaat(f.root, { release: true }), /SUITE/);
+});
 
 test('dezelfde schone kandidaat hergebruikt alleen complete, ongewijzigde voorbereiding', async t => {
   const f = omgeving(t, { een: 'console.log("controle uitgevoerd")', twee: 'console.log("tweede controle")' });
@@ -80,6 +106,37 @@ test('bronwijziging door een controle maakt de ronde ongeldig en stopt volgende 
   assert.match(uit.fout, /niet schoon/);
 });
 
+test('bronfouten worden samen gemeld zonder een uitvoerende proef te starten', async t => {
+  const f = omgeving(t, { een: 'process.exitCode = 1;', twee: 'process.exitCode = 2;',
+    uitvoering: 'require("node:fs").writeFileSync(".release/gestart", "ja");' });
+  f.stappen[2].fase = 'uitvoering';
+  const uit = await draai(f, { stappen: f.stappen });
+  assert.equal(uit.stand, 'GEZAKT');
+  assert.equal(uit.geblokkeerdVanaf, 'uitvoering');
+  assert.deepEqual(uit.stappen.map(s => s.exitcode), [1, 2]);
+  assert.equal(fs.existsSync(path.join(f.root, '.release/gestart')), false);
+});
+
+test('een groene bronpoort laat de uitvoerende proef eenmaal door en hergebruikt compleet bewijs', async t => {
+  const f = omgeving(t, { bron: 'console.log("bron gecontroleerd");',
+    uitvoering: 'require("node:fs").appendFileSync(".release/gestart", "eenmaal");' });
+  f.stappen[1].fase = 'uitvoering';
+  const uit = await draai(f, { stappen: f.stappen });
+  assert.equal(uit.stand, 'VOORBEREID');
+  assert.equal((await draai(f, { stappen: f.stappen })).hergebruikt, true);
+  assert.equal(fs.readFileSync(path.join(f.root, '.release/gestart'), 'utf8'), 'eenmaal');
+});
+
+test('een onbekende fase of broncontrole na uitvoering wordt voor de start geweigerd', async t => {
+  const f = omgeving(t, { een: 'throw new Error("mag niet starten");', twee: '' });
+  for (const stappen of [
+    [{ ...f.stappen[0], fase: 'onbekend' }],
+    [{ ...f.stappen[0], fase: undefined }],
+    [{ ...f.stappen[0], fase: 'uitvoering' }, f.stappen[1]]
+  ]) await assert.rejects(draai(f, { stappen }), /ongeldig voorbereidingsplan/);
+  assert.equal(fs.existsSync(path.join(f.map, 'rapport.json')), false);
+});
+
 test('een lege, onvolledige, onderbroken of gemanipuleerde ronde is nooit groen', async t => {
   const f = omgeving(t, { een: 'console.log("goed")' });
   await assert.rejects(draai(f, { stappen: [] }), /Leeg of ongeldig/);
@@ -101,7 +158,7 @@ test('een andere controleset en runtime-omgeving mogen geen oud groen gebruiken'
   assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), node: 'andere-node' }, f.stappen, f.map), /andere kandidaat/);
   assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), meetdag: '2000-01-01' }, f.stappen, f.map), /andere kandidaat/);
   assert.throws(() => motor.controleer(rapport, { ...motor.kandidaat(f.root), basis: 'a'.repeat(40) }, f.stappen, f.map), /andere kandidaat/);
-  assert.throws(() => motor.controleer(rapport, motor.kandidaat(f.root), [...f.stappen, { id: 'extra', script: 'extra.js', args: [] }], f.map), /andere kandidaat/);
+  assert.throws(() => motor.controleer(rapport, motor.kandidaat(f.root), [...f.stappen, { fase: 'bron', id: 'extra', script: 'extra.js', args: [] }], f.map), /andere kandidaat/);
 });
 
 test('tijdoverschrijding en een niet-startbare controle blokkeren, zonder de volgende fout te verbergen', async t => {
@@ -111,7 +168,7 @@ test('tijdoverschrijding en een niet-startbare controle blokkeren, zonder de vol
   assert.match(uit.stappen[0].fout, /tijdsgrens/);
   assert.equal(uit.stappen[1].exitcode, 3);
   const afwezig = await draai(f, {
-    stappen: [{ id: 'ontbreekt', script: 'bestaat-niet.js', args: [] }]
+    stappen: [{ fase: 'bron', id: 'ontbreekt', script: 'bestaat-niet.js', args: [] }]
   });
   assert.equal(afwezig.stand, 'GEZAKT');
 });
@@ -207,4 +264,107 @@ test('de credentialinventaris blokkeert onbekende deuren zonder zelf control-tes
   assert.match(uit.bereik, /uitsluitend broninventaris/);
   assert.equal(r.status, uit.fouten.length || uit.blockers.length ? 1 : 0);
   assert.ok(motor.STAPPEN.some(s => s.script === 'scripts/codecredentials.js' && s.args.includes('--inventaris')));
+});
+
+test('bronbewijs wordt eenmaal gemeten en hergebruikt in volledige en geneste voorbereiding', async t => {
+  const f = omgeving(t, { bron: 'require("node:fs").appendFileSync(".release/bron", "x");',
+    uitvoering: 'require("node:fs").appendFileSync(".release/uitvoering", "x");' });
+  f.stappen[1].fase = 'uitvoering';
+  const slots = require('../scripts/lib/voorbereidingsslot');
+  const buiten = motor.kandidaat(f.root);
+  await slots.metHost(f.root, async () => {
+    assert.deepEqual(motor.kandidaat(f.root), buiten, 'transport van de lease verandert het bewijs niet');
+    await motor.bronpoort(f.root, { stappen: f.stappen });
+    assert.equal((await draai(f, { stappen: f.stappen })).stand, 'VOORBEREID');
+    assert.equal((await motor.bronpoort(f.root, { stappen: f.stappen })).hergebruikt, true);
+  }, { hostslot: f.hostslot });
+  assert.equal(fs.readFileSync(path.join(f.root, '.release/bron'), 'utf8'), 'x');
+  assert.equal(fs.readFileSync(path.join(f.root, '.release/uitvoering'), 'utf8'), 'x');
+});
+
+test('rode bronpoort laat de volgende opdracht niet beginnen', async t => {
+  const f = omgeving(t, { bron: 'process.exitCode=1;' });
+  await assert.rejects(motor.bronpoort(f.root, { stappen: f.stappen, hostslot: f.hostslot }), /Bronpoort is niet geslaagd/);
+  assert.equal(JSON.parse(fs.readFileSync(path.join(f.map, 'rapport.json'))).stand, 'GEZAKT');
+});
+
+
+test('SecurityOS is in de bronfase uitsluitend een zuivere inventariscontrole', () => {
+  const stappen = motor.STAPPEN.filter(s => s.script === 'scripts/securityos.js');
+  assert.equal(stappen.length, 1);
+  assert.equal(stappen[0].fase, 'bron');
+  assert.deepEqual(stappen[0].args, ['--controle']);
+});
+
+
+const producentOmgevingen = new WeakSet();
+function producentFixture(t, kapot = '') {
+  const f = omgeving(t, {}), R = require('../scripts/lib/voorbereidingsrapport');
+  const namen = { CI: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_JOB: 'bron',
+    GITHUB_REPOSITORY: 'rtg/fixture', GITHUB_RUN_ID: '19', GITHUB_RUN_ATTEMPT: '1',
+    GITHUB_WORKFLOW_REF: 'rtg/fixture/.github/workflows/ronde.yml@refs/heads/proef', GITHUB_WORKFLOW_SHA: 'a'.repeat(40) };
+  if (!producentOmgevingen.has(t)) {
+    producentOmgevingen.add(t);
+    for (const [k, v] of Object.entries(namen)) {
+      const oud = process.env[k]; process.env[k] = v;
+      t.after(() => { if (oud === undefined) delete process.env[k]; else process.env[k] = oud; });
+    }
+  }
+  const norm = JSON.parse(fs.readFileSync(path.join(__dirname, '../NORM.json'), 'utf8'));
+  // Deze producentproef bezit expliciet de drie nog niet afgeloste schulden.
+  // De levende prestatienorm kan inmiddels lager zijn.
+  Object.assign(norm.prestatie, kapot === 'afgelost' ? { p99Ms: 144, eventLoopP99Ms: 61 } : { p99Ms: 233, eventLoopP99Ms: 97.9 });
+  fs.writeFileSync(path.join(f.root, 'NORM.json'), JSON.stringify(norm));
+  for (const stap of motor.PRODUCENT_STAPPEN) {
+    const p = path.join(f.root, stap.script); fs.mkdirSync(path.dirname(p), { recursive: true });
+    let bron = 'console.log(' + JSON.stringify(stap.id) + ');';
+    if (stap.id === 'normverval') bron = `const fs=require('node:fs');
+      const R=require(${JSON.stringify(require.resolve('../scripts/lib/voorbereidingsrapport'))});
+      const bytes=fs.readFileSync('NORM.json'), norm=JSON.parse(bytes);
+      const fouten=norm.notities.filter(n=>n?.soort==='schuld'&&['p99Ms','eventLoopP99Ms'].includes(n.sleutel)&&norm.prestatie[n.sleutel]>n.van)
+        .map(n=>({code:'VERLOPEN_SCHULD',schuld:{notitie:n,richting:'omlaag',nu:norm.prestatie[n.sleutel]}}));
+      ${kapot === 'schuld' ? "fouten.push({code:'BRONFOUT',bericht:'onbekend'});" : ''}
+      fs.writeFileSync(process.argv.at(-1),JSON.stringify({formaat:'rtg-normverval-v1',normHash:R.hash(bytes),
+        meetdag:new Date().toISOString().slice(0,10),basis:'a'.repeat(40),fouten})); process.exitCode=fouten.length?1:0;`;
+    if (stap.id === kapot) bron += 'process.exitCode=2;';
+    fs.writeFileSync(p, bron);
+  }
+  f.commit(); return { ...f, R };
+}
+
+test('uitsluitend het complete vaste bronplan kan producentgereed worden; gewone consumenten blijven gesloten', async t => {
+  const f = producentFixture(t);
+  const uit = await draai(f, { doel: 'prestatiebewijs' });
+  assert.equal(uit.stand, 'PRODUCENT_GEREED', JSON.stringify(uit.stappen.filter(s => s.stand !== 'GESLAAGD')));
+  assert.equal(uit.stappen.length, motor.STAPPEN.filter(s => s.fase === 'bron').length);
+  assert.equal(uit.stappen.find(s => s.id === 'normverval').exitcode, 1);
+  assert.equal(uit.openAfhankelijkheden.length, 3);
+  assert.equal(motor.alGecontroleerd(uit, 'scripts/check.js', []), false);
+  assert.equal(fs.existsSync(path.join(f.map, 'bron-rapport.json')), false);
+  assert.throws(() => motor.controleer(uit, uit.kandidaat, motor.PRODUCENT_STAPPEN, f.map));
+  const opgeslagen = JSON.parse(fs.readFileSync(uit.rapportPad));
+  assert.equal(f.R.controleerProducent(opgeslagen, uit.kandidaat, motor.PRODUCENT_STAPPEN, f.map,
+    fs.readFileSync(path.join(f.root, 'NORM.json'))).stand, 'PRODUCENT_GEREED');
+  await assert.rejects(motor.bronpoort(f.root, { doel: 'prestatiebewijs' }), /geen producentdoel/);
+  await assert.rejects(draai(f, { doel: 'prestatiebewijs' }), /al onderzocht/);
+  await assert.rejects(draai(f, { doel: 'prestatiebewijs', stappen: motor.PRODUCENT_STAPPEN.slice(1) }), /volledige vaste/);
+  await assert.rejects(draai(f, { doel: 'vrije-proef' }), /Onbekend/);
+});
+
+test('andere rode broncontrole of onbekende schuld houdt de producent dicht en bewaart de overige uitkomsten', async t => {
+  for (const kapot of ['huisregels', 'schuld']) {
+    const f = producentFixture(t, kapot);
+    const uit = await draai(f, { doel: 'prestatiebewijs' });
+    assert.equal(uit.stand, 'GEZAKT', kapot);
+    assert.equal(uit.stappen.length, motor.PRODUCENT_STAPPEN.length);
+    assert.equal(fs.existsSync(path.join(f.map, 'bron-rapport.json')), false);
+  }
+});
+
+test('PR794 producentfixture met afgeloste prestatiegrenzen fabriceert geen normschuld', async t => {
+  const f = producentFixture(t, 'afgelost');
+  const uit = await draai(f, { doel: 'prestatiebewijs' });
+  assert.equal(uit.stand, 'PRODUCENT_GEREED', JSON.stringify(uit.stappen));
+  assert.equal(uit.stappen.find(s => s.id === 'normverval').exitcode, 0);
+  assert.deepEqual(uit.openAfhankelijkheden, []);
 });

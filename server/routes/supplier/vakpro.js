@@ -23,10 +23,11 @@ module.exports = (kern) => {
 
   // het pro-overzicht: alles voor het vandaag-bord in een aanroep; de
   // ritme-tick plant hier meteen de volgende vaste afspraken in
-  app.post('/api/supplier/vak/pro', supplierAuth, (req, res) => {
+  app.post('/api/supplier/vak/pro', supplierAuth, async (req, res) => {
     const code = req.supplier.code;
     if (!eisVak(req, res)) return;
-    vak().ritmeTick(code);
+    const tick = await vak().ritmeTick(code, { actueel: () => req.zaakAuthority({}) });
+    if (tick?.error) return stuur(res, tick);
     res.json({
       ok: true,
       offertes: vak().offertesVanZaak(code),
@@ -39,9 +40,10 @@ module.exports = (kern) => {
     });
   });
 
-  app.post('/api/supplier/vak/ritme/stop', supplierAuth, (req, res) => {
+  app.post('/api/supplier/vak/ritme/stop', supplierAuth, async (req, res) => {
     if (!eisVak(req, res)) return;
-    stuur(res, vak().ritmeStop({ code: req.supplier.code }, (req.body || {}).id));
+    stuur(res, await vak().ritmeStop({ code: req.supplier.code }, (req.body || {}).id,
+      { actueel: () => req.zaakAuthority({}) }));
   });
   app.post('/api/supplier/vak/wachtlijst/uitnodig', supplierAuth, (req, res) => {
     if (!eisVak(req, res)) return;
@@ -49,23 +51,24 @@ module.exports = (kern) => {
     if (!r.error) logActivity(req.supplier.code, req.actor, 'nodigde een wachtende uit');
     stuur(res, r);
   });
-  app.post('/api/supplier/vak/capaciteit', supplierAuth, (req, res) => {
+  app.post('/api/supplier/vak/capaciteit', supplierAuth, async (req, res) => {
     if (!eisVak(req, res)) return;
     if (!req.actor.manager) return res.status(403).json({ error: 'Alleen voor de eigenaar.' });
-    stuur(res, vak().urenZet(req.supplier.code, { capaciteit: (req.body || {}).capaciteit }));
+    stuur(res, await vak().urenZet(req.supplier.code, { capaciteit: (req.body || {}).capaciteit },
+      { actueel: () => req.zaakAuthority({ manager: true }) }));
   });
 
-  app.post('/api/supplier/vak/offerte/antwoord', supplierAuth, (req, res) => {
+  app.post('/api/supplier/vak/offerte/antwoord', supplierAuth, async (req, res) => {
     if (!eisVak(req, res)) return;
     if (!req.actor.manager) return res.status(403).json({ error: 'Alleen de eigenaar bepaalt de prijs.' });
-    const r = vak().offerteAntwoord(req.supplier.code, req.body || {});
+    const r = await vak().offerteBewerk('offerteAntwoord', req.supplier.code, req.body || {}, { actueel: () => req.zaakAuthority({ manager: true }) });
     if (!r.error) logActivity(req.supplier.code, req.actor, 'bood offerte ' + req.body.id + ' aan');
     stuur(res, r);
   });
-  app.post('/api/supplier/vak/offerte/weiger', supplierAuth, (req, res) => {
+  app.post('/api/supplier/vak/offerte/weiger', supplierAuth, async (req, res) => {
     if (!eisVak(req, res)) return;
     if (!req.actor.manager) return res.status(403).json({ error: 'Alleen de eigenaar wijst een aanvraag af.' });
-    const r = vak().offerteWeiger(req.supplier.code, req.body || {});
+    const r = await vak().offerteBewerk('offerteWeiger', req.supplier.code, req.body || {}, { actueel: () => req.zaakAuthority({ manager: true }) });
     if (!r.error) logActivity(req.supplier.code, req.actor, 'wees offerte ' + req.body.id + ' af');
     stuur(res, r);
   });

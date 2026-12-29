@@ -99,7 +99,10 @@ test('het blikveld in de schil en op een los scherm: wereld, brug, leespad, hoof
     await page.locator('.cmd-leeg button[data-url="/apps/reizen.html"]').click();
     const blad = () => page.frames().find((f) => /\/apps\/reizen\.html/.test(f.url()));
     await page.waitForFunction(() => document.body.getAttribute('data-rtg-blad-wereld') === 'travel', null, { timeout: 20000 });
-    await page.waitForFunction(() => RTGEdgeBlikveld.lees().velden.context.herkomst === 'blad', null, { timeout: 20000 });
+    /* Het blad meldt zich eerst als 'reizen' en een tel later (gemeten: 45-55 ms) met zijn tabs.
+       Wachten op zomaar een context uit het blad ving soms die eerste. */
+    await page.waitForFunction(() => { const c = RTGEdgeBlikveld.lees().velden.context;
+      return c.herkomst === 'blad' && c.waarde.bron === 'reizen.tabs'; }, null, { timeout: 20000 });
     let l = await page.evaluate(() => RTGEdgeBlikveld.lees());
     assert.deepEqual([l.velden.wereld.waarde, l.velden.wereld.herkomst], ['travel', 'blad']);
     assert.equal(l.velden.context.waarde.bron, 'reizen.tabs', 'de context van het blad komt via de brug in de schil');

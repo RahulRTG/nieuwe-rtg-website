@@ -54,8 +54,9 @@ test.before(async () => {
      door als dat besluit is VASTGELEGD -- hier als feit in de stand van deze
      datamap, zoals de eigenaar het in de boardroom zou doen. Zonder dit besluit
      is de handeling dicht; dat bewaakt test/vrijgave-hooks.test.js. */
-  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  // Na de start: een datamap met inhoud maar zonder store.db weigert de server.
+  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
   base = srv.base;
   const d = (await api('auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).body;
   lid = { token: d.token, codenaam: (await api('pay/overzicht', {}, d.token)).body.codenaam };

@@ -78,7 +78,7 @@
   const URG_KL = { 'hoog':'#E0736A', 'midden':'var(--gold)', 'laag':'var(--soft)' };
   async function laadBoerderij(){
     if (!has('boerderij') || !API.live) return;
-    try { boer = await API.call('/supplier/boerderij/overzicht', {}); } catch(e){ boer = null; }
+    try { boer = await API.call('/supplier/boerderij/overzicht', {}); } catch(e){ boer = null; return laadMislukt('#boerWrap', 'empty', e, laadBoerderij); }
     renderBoerderij();
   }
   function boerToe(r){ if (r && r.overzicht){ boer = r.overzicht; } else if (r && r.percelen){ boer = r; } renderBoerderij(); }

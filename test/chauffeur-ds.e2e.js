@@ -69,7 +69,7 @@ test.after(async () => { if (browser) await browser.close(); if (srv) await stop
 
 test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge staat', { skip }, async () => {
   const { ctx, page, fouten } = await open(390, 844);
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await alleenDs(page);
   const scripts = await page.evaluate(() => [...document.scripts].map(s => s.src));
   assert.ok(!scripts.some(s => /\/shared\/(klok|uurwerk)\.js/.test(s)), 'de klok met eigen <style> laadt niet');

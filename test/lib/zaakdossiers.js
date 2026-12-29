@@ -9,6 +9,9 @@
    schermen (test/vergeten-zaakdossiers-route.test.js). Elke stap MOET landen, en wat er
    over het lid wordt ingetypt is een merkwoord: een stam met de staart van dit lid. */
 const dag = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+/* De eerstvolgende werkdag en het eerste tijdvak: een vaste afspraak gaat door de agenda van de
+   zaak (kern/vakwerk/agenda.js), en die is in het weekend dicht. */
+const werkdag = () => { let n = 1; while (new Date(dag(n) + 'T12:00:00Z').getUTCDay() % 6 === 0) n++; return dag(n); };
 
 /* De modezaak erbij, een bezorgzone voor het restaurant en een eigen site. De zaak zet ook
    haar capaciteit voor RTG Eten: doet zij dat niet, dan legt het werkblad die bij het eerste
@@ -31,7 +34,7 @@ async function laatDossiers({ lukt, zaken, lid, buur, staart = 'PROEF' }) {
   /* DE VAKZAAK. De eerste afspraak gaat niet door; de volgende plant de zaak zodra zij haar
      bord opent, zolang de vaste afspraak er staat. */
   const dienst = (await lukt('/api/suppliers', {}, token)).suppliers.find((s) => s.code === 'AYAKA').services[0].id;
-  const ritme = await lukt('/api/vak/ritme/start', { supplierCode: 'AYAKA', serviceId: dienst, intervalWeken: 1, tijd: '10:00', start: dag(1) }, token);
+  const ritme = await lukt('/api/vak/ritme/start', { supplierCode: 'AYAKA', serviceId: dienst, intervalWeken: 1, tijd: '09:00', start: werkdag() }, token);
   uit.ritme = ritme.ritme.id;
   await lukt('/api/supplier/booking/status', { ref: ritme.boeking.ref, status: 'geweigerd' }, vak);
   await lukt('/api/vak/wachtlijst/zet', { supplierCode: 'AYAKA', serviceId: dienst, datum: dag(9) }, token);

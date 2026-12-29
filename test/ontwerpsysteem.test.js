@@ -86,6 +86,12 @@ test('het echte public/ds/ voldoet aan zijn contract', () => {
 test('contract: een regel buiten een cascadelaag', () => {
   assert.match(kopieMet(d => fs.appendFileSync(path.join(d, 'componenten/knop.css'), '\n.ds-knop{color:var(--ds-inkt)}\n')), /buiten een cascadelaag/);
 });
+test('contract: alleen `all: revert-layer` mag buiten een laag, en alleen als enige declaratie', () => {
+  const met = css => kopieMet(d => fs.appendFileSync(path.join(d, 'componenten/edge-gast.css'), '\n' + css + '\n'));
+  assert.doesNotMatch(met('.ds-proef{all:revert-layer}'), /buiten een cascadelaag/);
+  assert.match(met('.ds-proef{all:revert-layer;color:var(--ds-inkt)}'), /buiten een cascadelaag/);
+  assert.match(met('button{all:revert-layer}'), /buiten een cascadelaag/);
+});
 
 test('contract: accolades die niet sluiten', () => {
   assert.match(kopieMet(d => fs.appendFileSync(path.join(d, 'componenten/knop.css'), '\n@layer rtg.component{.ds-knop{color:var(--ds-inkt)}\n')), /accolades sluiten niet/);

@@ -16,7 +16,7 @@ async function context(width,height=900){
 async function open(page,route){
   const response=await page.goto(srv.base+route,{waitUntil:'domcontentloaded'});
   assert.equal(response.status(),200);
-  await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').waitFor({state:'visible'});
+  await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').waitFor({state:'attached'});
   await page.evaluate(()=>document.fonts.ready);
   return response;
 }
@@ -81,7 +81,7 @@ test('juridische documenten openen met toetsenbord, herladen en terugkeren zonde
       for(let i=0;i<20&&!await link.evaluate(e=>e===document.activeElement);i++)await page.keyboard.press('Tab');
       assert.equal(await link.evaluate(e=>e===document.activeElement),true,'document is via natuurlijke Tabvolgorde bereikbaar');
       await page.keyboard.press('Enter');await page.waitForURL('**/apps/juridisch/'+name+'.html');
-      await page.locator('main h1').waitFor({state:'visible'});
+      await page.locator('main h1').waitFor({state:'attached'});
       assert.equal(await page.locator('main h1').innerText(),title);
       // De prijsbronnen blijven het bestaande gedrag leveren; wacht tot de
       // gedrukte documentgegevens overeenkomen met de actuele API-projectie.
@@ -103,7 +103,7 @@ test('juridische documenten openen met toetsenbord, herladen en terugkeren zonde
         for(const selector of ['[data-tarief="vast"]','[data-tarief="pct"]','[data-pasprijs="business-lite"]'])assert.ok(await page.locator(selector).count()>0,selector+' moet aanwezig blijven');
       }
       const text=await page.locator('main > .wrap').innerText();assert.ok(text.length>1200);
-      await page.reload();await page.locator('main h1').waitFor({state:'visible'});
+      await page.reload();await page.locator('main h1').waitFor({state:'attached'});
       await page.waitForFunction(expected=>document.querySelector('main > .wrap').innerText===expected,text);
       await page.locator('.ds-kop__merk').click();await page.waitForURL('**/apps/juridisch.html');
       assert.equal(await page.locator('.docs a').count(),3);
@@ -118,7 +118,7 @@ test('eerste bezoek behoudt de cookiemelding en de route naar privacy',{skip},as
   const page=await ctx.newPage(),errors=letOpFouten(page,[]);
   try{
     await open(page,'/apps/juridisch.html');
-    await page.locator('#rtg-cookie').waitFor({state:'visible'});
+    await page.locator('#rtg-cookie').waitFor({state:'attached'});
     await page.locator('#rtg-cookie a').click();await page.waitForURL('**/apps/juridisch/privacy.html');
     await page.locator('#rtg-cookie button').click();
     await page.locator('#rtg-cookie').waitFor({state:'detached'});

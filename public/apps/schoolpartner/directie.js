@@ -55,6 +55,7 @@
       '<select class="veld" id="dpTaalStand" aria-label="Hoeveel steun"><option value="volledig">volledig</option>' +
       '<option value="instructie">alleen de vraagstelling</option><option value="geen">geen</option></select>' +
       '<button class="knop" id="dpTaal" type="button">Vastleggen</button></div></div>';
+    h += '<div class="kaart" id="dpBijlagen"></div>';
     w.innerHTML = h;
   }
 
@@ -67,6 +68,9 @@
         bind(api, S, esc, meld);
       });
     });
+    window.SPart.bijlagetermijn(w.querySelector('#dpBijlagen'), laatste.bijlagen, function (v) {
+      return api('/school/directie/bijlagetermijn', Object.assign({ schoolCode: S.code, beheerToken: S.token }, v));
+    }, esc, meld);
     w.querySelector('#dpRapport').addEventListener('click', function () { rapport(esc); });
     /* Het taalbeleid per vak. Hier en niet bij de leraar, want dit is een
        schoolbesluit -- en de server zet een taalvak terug naar wat het toelaat

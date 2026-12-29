@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T06:59:25.602Z",
-  "commit": "c7576f6f7",
+  "op": "2026-12-29T08:05:19.837Z",
+  "commit": "1d8057841",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1974,6 +1974,7 @@
     "server/kern/leerhuis/zicht-eigen.js",
     "server/kern/leerhuis/zicht.js",
     "server/kern/leerplan-officieel.js",
+    "server/kern/leerplan-overstap.js",
     "server/kern/leerplan.js",
     "server/kern/leerstof-bibliotheek.js",
     "server/kern/leerstof-dag.js",

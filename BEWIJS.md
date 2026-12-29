@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3982 bestanden en 27331 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3982 bestanden en 27332 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3982 |
-| losse beweringen (`test(...)`) | 27331 |
+| losse beweringen (`test(...)`) | 27332 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 924 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3437 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3435 bestanden, 26223 beweringen.
+3435 bestanden, 26224 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2628,7 +2628,7 @@ toets omvalt.
 | `schoollestekst.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School leest een tekst uit LibraryOS in een les. Wat hier hard wordt gemaakt: - zonder toestemming van elke rechthebbende komt er geen vrijgave, en een recht voor een Academy telt niet voor een school; - een... |
 | `schoolmeelezen.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School: een collega leest een lesmodule mee. - niemand keurt zijn eigen les goed, ook niet met een andere klas ernaast; - een oordeel hoort bij de tekst die gelezen is, en vervalt bij een wijziging; - verplicht... |
 | `schoolniveau.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School: het niveau van een klas komt van de officiele ladder. Een klas had alleen een vrije naam ("3B", "Meester Jan"), en die naam ging als "niveau" de AI-bijles in en liet de toets-bibliotheek aan elke leraar... |
-| `schoolofficieel.test.js` | 7 | gezakt op `liegpoort /api/` | RTG School: officiele eisen, de kwalificatieproef (SCHOOL.md par. 19). |
+| `schoolofficieel.test.js` | 8 | gezakt op `liegpoort /api/` | RTG School: officiele eisen, de kwalificatieproef (SCHOOL.md par. 19). |
 | `schoolopname.test.js` | 4 | gezakt op `liegpoort /api/` | RTG School: geluid en video bij een inleveropdracht. De bestanden hieronder zijn kleine echte opnames (een toon, een testbeeld), gemaakt met ffmpeg, met een titel, een opmerking en een plaats erin verstopt. |
 | `schoolpeiling.test.js` | 7 | gezakt op `liegpoort /api/` | DE SCHOOLPEILING IS ANONIEM, OOK VOOR WIE DE OPSLAG LEEST (audit by-pattern-c4). De antwoorden en de merken van wie meedeed groeiden gelijk op: het derde merk hoorde bij het derde antwoord. |
 | `schoolpersoneelregistratie.test.js` | 6 | gezakt op `liegpoort /api/` | De personeelsdeur van RTF School: alleen de directie nodigt uit, de link bewijst toegang tot het persoonlijke schoolmailadres en ieder geheim werkt precies een keer. De test kijkt ook naar de levensloop: rollen staan... |

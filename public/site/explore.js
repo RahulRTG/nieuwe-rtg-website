@@ -16,7 +16,7 @@
   function showTools(tools, query) {
     var grid = d.getElementById('toolGrid'); grid.replaceChildren();
     tools.filter(function (tool) { return !query || tool.name.toLocaleLowerCase(locale).indexOf(query) > -1; }).forEach(function (tool, index) {
-      var link = d.createElement('a'); link.href = appUrl(tool.route); link.style.setProperty('--i', index); 
+      var link = document.createElement('a'); link.href = appUrl(tool.route); link.style.setProperty('--i', index);
       var number = d.createElement('span'); number.textContent = String(index + 1).padStart(2, '0');
       var name = d.createElement('strong'); name.textContent = tool.name;
       var action = d.createElement('small'); action.textContent = 'Open in de app';

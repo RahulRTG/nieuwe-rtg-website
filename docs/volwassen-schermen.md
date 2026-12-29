@@ -4132,3 +4132,55 @@ Lokale logs: `.review/backoffice-tests-final.log`, `.review/backoffice-browser.l
 Beelden: `.review/backoffice-beelden/`. De migratie telt **297/332 routes**;
 **35** resteren. Twintig panelen vormen samen één route. EAP/Trust Anchor,
 APPWERKT, externe beoordeling en productiepoorten blijven afzonderlijk open.
+
+## Publieke ingangen — aantoonbare DS-root en behouden Edge (29 december 2026)
+
+De publieke voordeur, vijf paspagina’s, vier wereldpagina’s, Explore, techniek
+en de 404-ingang zijn gezamenlijk gecontroleerd. Hun vormgeving stond al op
+het designsysteem. De oude meter herkende alleen `/ds/rtg-ds.css` en miste de
+relatieve, noodzakelijke GitHub Pages-paden. De meter resolveert nu de directe
+stylesheet ten opzichte van de echte documentbron. Commentaar, scripttekst,
+preload, uitgeschakelde links, externe kopieën en een afwijkende basis tellen
+niet als volledige DS-ingang. Bestaande controle op transitieve erfenis en
+onbesliste laadpaden blijft gelden; er is geen uitzondering toegevoegd.
+
+Dynamische zoeklinks en oefenbeelden hebben expliciete native elementtypen.
+De kleine gedeelde owner `site/dom-targets.js` wijzigt bestaande beelden en
+ankers pas na een typecontrole, met behoud van dezelfde node, focus en
+luisteraars. Alle publieke hosts laden hem als zichtbare documentafhankelijkheid
+vóór hun controllers. De laadgraaf accepteert uitsluitend de directe setter
+na die native typeguard; onbekende elementtypen, tussenliggende calls,
+overschaduwde constructors en prototypewijzigingen blijven onbeslist.
+
+Het browserbewijs blijft bij de echte eigenaren: dezelfde Edge, oorspronkelijke
+inhoud en footer, toetsenbordterugkeer, zoeken, mobiele prijsregels en
+wereldkeuzes. Oefenplannen blijven oefenplannen; de bestaande productie- en
+loginroutes blijven afzonderlijk. De camera-/gespreksingangen wijzigen geen
+rechten en versturen niet automatisch. Beelden zijn lokaal bekeken onder
+`.review/publiek-ds-beelden/`.
+
+Ook oudere bronproeven volgen nu de centrale root waar Clips, de school,
+Backoffice, Geld en het gedeelde spelscherm eerder al waren gemigreerd.
+De minimale componentingang blijft vereist op de resterende legacyhosts.
+De contractverwijzingen voor pas- en wereldpagina’s verwijzen naar de
+bestaande browserproef die hun expliciete routes werkelijk opent.
+
+**Telling gecorrigeerd:** de actuele fysieke inventaris bevat 333 HTML-bronnen:
+330 productroutes en drie afzonderlijke DS-voorbeeldbronnen. Daarvan zijn
+**309 productroutes aangesloten; 21 resteren**. De eerdere noemer van 332
+was niet in overeenstemming met deze inventaris. Deze batch verwijdert geen
+productroutes en sluit er geen uit. De stijging van 297 naar 309 betreft
+herkenning en bewijs van twaalf bestaande publieke DS-routes, niet twaalf
+nieuwe visuele ontwerpen. De 404-ingang werd al herkend.
+
+Lokale bewijslogs: `.review/publiek-ds-bron-final.log`,
+`.review/publiek-ds-browser-final.log`, `.review/publiek-ds-build.log`,
+`.review/publiek-ds-check.log`; inventaris: `.review/publiek-ds-final.json`.
+Productiekwalificatie, EAP/Trust Anchor, verlopen APPWERKT-bewijzen en externe
+beoordeling blijven afzonderlijke open punten. Deze wijziging publiceert niets.
+
+Eindresultaat van deze batch: **141/141 brontests**, **33/33 browserproeven**
+zonder skips, build en **78/78 repositoryregels** geslaagd. De browserreeks
+omvat de dertien publieke bronnen op mobiel en desktop met en zonder JavaScript,
+plus de afzonderlijke Edge-, wereldproef- en schermrandketens. De 912 verlopen
+APPWERKT-bewijzen blijven gemeld; dit is geen platformbrede productieacceptatie.

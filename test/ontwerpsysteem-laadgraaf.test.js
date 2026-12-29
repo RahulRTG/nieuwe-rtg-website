@@ -9,6 +9,14 @@ const os = require('../scripts/ontwerpsysteem');
 const root = path.join(__dirname, '..');
 const lees = p => fs.readFileSync(path.join(root, p), 'utf8');
 
+function centralePresentatie(html, component, host) {
+ const direct='/ds/componenten/'+component+'.css';
+ if(os.dsBereik(html,[]).ds){
+  assert.equal(html.includes(direct),false,host+': geen dubbele component naast de root');
+  assert.ok(lees('public/ds/rtg-ds.css').includes('componenten/'+component+'.css'),host+': component via root');
+ }else assert.equal(html.split(direct).length-1,1,host+': een expliciete componentingang');
+}
+
 test('lokale dynamische src, laadcall en array worden gevolgd en gededupliceerd', () => {
   assert.deepEqual(os.lokaleScriptVerwijzingen(`
     s.src='/shared/a.js?v=1'; laad('/shared/a.js?v=2');
@@ -168,7 +176,7 @@ test('DS-context geldt uitsluitend met expliciet html-attribuut', () => {
    Geen platforminventaris, geen gegenereerd register, geen browser. */
 function fixtureMeting(kind, opties = {}) {
   const bestanden = new Map(Object.entries({
-    'public/apps/proef.html': opties.html || '<html data-ds><head><link href="/ds/rtg-ds.css"><script src="/ds/shell.js"></script><script src="/shared/start.js"></script></head></html>',
+    'public/apps/proef.html': opties.html || '<html data-ds><head><link rel="stylesheet" href="/ds/rtg-ds.css"><script src="/ds/shell.js"></script><script src="/shared/start.js"></script></head></html>',
     'server/middleware/kopinjectie.js': lees('server/middleware/kopinjectie.js'),
     'public/shared/foutmelder.js': '',
     'public/shared/hand.js': '',
@@ -220,7 +228,7 @@ test('expliciete documentgrens bepaalt DS; een shellscript alleen blijft fail-cl
   const schoon = fixtureMeting('', { sprong });
   assert.ok(schoon.gemigreerd.includes('public/apps/proef.html'), 'expliciete DS-grens sluit legacy Sprong uit');
   const zonderGrens = fixtureMeting('', { sprong,
-    html: '<html><head><link href="/ds/rtg-ds.css"><script src="/ds/shell.js"></script><script src="/shared/start.js"></script></head></html>' });
+    html: '<html><head><link rel="stylesheet" href="/ds/rtg-ds.css"><script src="/ds/shell.js"></script><script src="/shared/start.js"></script></head></html>' });
   assert.ok(!zonderGrens.gemigreerd.includes('public/apps/proef.html'));
   const pagina = zonderGrens.paginas['public/apps/proef.html'];
   assert.ok(pagina.onzeker.length || pagina.injecteert.length || pagina.mogelijkeInjectie.length);
@@ -569,7 +577,7 @@ test('werkelijke Ondertitelband-owner gebruikt de centrale DS-component',()=>{
   const html=lees('public/apps/'+app+'.html');
   assert.equal((html.match(/\/shared\/ondertitelband\.css/g)||[]).length,0,app);
   assert.equal((html.match(/\/shared\/ondertitelband\.js/g)||[]).length,1,app);
-  assert.equal((html.match(/\/ds\/componenten\/ondertitelband\.css/g)||[]).length,1,app);
+  centralePresentatie(html,'ondertitelband',app);
  }
 });
 
@@ -580,8 +588,8 @@ test('werkelijke School-sessie gebruikt de canonieke accountdeur zonder stijlinj
  assert.doesNotMatch(bron,/createElement\(['"]style['"]\)|style\.cssText/);
  for(const app of ['foundation/bord','foundation/leren','foundation/school','foundation/schrift','schoolpartner']){
   const html=lees('public/apps/'+app+'.html');
-  assert.equal((html.match(/\/ds\/tokens\.css/g)||[]).length,1,app);
-  assert.equal((html.match(/\/ds\/componenten\/accountdeur\.css/g)||[]).length,1,app);
+  assert.equal((html.match(/\/ds\/tokens\.css/g)||[]).length,os.dsBereik(html,[]).ds?0:1,app);
+  centralePresentatie(html,'accountdeur',app);
  }
  assert.match(bron,/ds-accountdeur ds-accountdeur--school/);
  assert.match(bron,/kind\.inert = true/);
@@ -894,7 +902,9 @@ test('World Desktop houdt projectiepresentatie buiten de DS-schil',()=>{
  for(const href of bladen) {
   assert.equal(ds.verwijzingen.some(x=>x.href===href),false,href+' blijft buiten DS');
   assert.equal(legacy.verwijzingen.some(x=>x.href===href),false,href+' wordt niet meer door runtime geïnjecteerd');
-  assert.match(projectie,new RegExp('<link[^>]+href="'+href.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'"[^>]*>'),href+' heeft één expliciete documenteigenaar');
+  assert.equal(projectie.includes(href),false,href+' hoort niet meer bij het gemigreerde projectiescherm');
+  assert.equal(os.dsBereik(projectie,[]).ds,true);
+  assert.match(projectie,/data-rtg-projectie/);
  }
 });
 
@@ -986,7 +996,7 @@ test('werkelijke FocusUI-owner gebruikt de centrale DS-component',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../public/apps/'+app+'.html'),'utf8');
   assert.equal((html.match(/\/shared\/focus\.css/g)||[]).length,0,app);
   assert.equal((html.match(/\/shared\/focus\.js/g)||[]).length,1,app);
-  assert.equal((html.match(/\/ds\/componenten\/focus\.css/g)||[]).length,1,app);
+  centralePresentatie(html,'focus',app);
  }
 });
 
@@ -1052,7 +1062,7 @@ test('werkelijke WerkOS-owner gebruikt één centrale DS-component voor beide sc
  for(const app of ['backoffice','leverancier','personeel']){
   const html=fs.readFileSync(path.join(__dirname,'../public/apps/'+app+'.html'),'utf8');
   assert.equal((html.match(/\/shared\/werkos\.css/g)||[]).length,0,app);
-  assert.equal((html.match(/\/ds\/componenten\/werkos\.css/g)||[]).length,1,app);
+  centralePresentatie(html,'werkos',app);
  }
  assert.match(bron,/classList\.add\('ds-werkos'/);
  assert.match(fs.readFileSync(path.join(__dirname,'../public/ds/rtg-ds.css'),'utf8'),/componenten\/werkos\.css/);
@@ -1198,7 +1208,7 @@ test('werkelijke Geld-standen injecteren geen eigen presentatie meer',()=>{
   assert.ok(!analyse.onzeker.some(x=>/Stijlinjectie/.test(x)),naam+': '+JSON.stringify(analyse.onzeker));
  }
  const html=fs.readFileSync(path.join(__dirname,'../public/apps/geld.html'),'utf8');
- assert.equal((html.match(/\/ds\/componenten\/geld\.css/g)||[]).length,1);
+ centralePresentatie(html,'geld','geld');
  assert.match(html,/<body class="[^"]*\bds-geld\b/);
  assert.doesNotMatch(html,/overzicht-a\.js/);
 });

@@ -35,7 +35,10 @@ CURE: stilzwijgende wijziging van gebruikersbedoeling en late budgetcontrole
 hersteld. Consolidatie: de bestaande compiler blijft eigenaar van deze
 plancontroles. Retirement: de verliesgevende fallback, typecoercie van
 stapreferenties, late budgetcheck en ongebruikte optiesvariabele verwijderd.
-Geen nieuwe laag, register of bevoegdheid. Mutatieproef en voorbereiding volgen.
+Geen nieuwe laag, register of bevoegdheid. Gerichte bronmutatie op `47766a5a8`
+gevangen: een verdwenen afhankelijkheid laat compiler én plantool falen.
+Baseline en herstelrun groen, nul skips; bewijs via MUTATIES.json in
+`../rahul-mutation-evidence-planinvoer`. Voorbereiding volgt.
 
 ### Geen bestaansinformatie over andermans voorstel — vervolg op f61690195
 

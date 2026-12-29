@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:16:27.505Z",
-    "commit": "0b930138",
+    "op": "2026-12-29T22:16:28.188Z",
+    "commit": "eb3b0351",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6539,7 +6539,7 @@
       "staat": "gezakt",
       "module": "public/shared/rahul-tab/session.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
+      "gezakt": 3,
       "geprobeerd": 1
     },
     "ds-edge-scroll.test.js": {

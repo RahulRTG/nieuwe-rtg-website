@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:46:51.984Z",
-    "commit": "cca42ded",
+    "op": "2026-12-29T19:46:52.746Z",
+    "commit": "8a01ba2e",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -17017,6 +17017,14 @@
       "reden": "de asserties deden hun werk, maar het proces sloot niet af: deze toets LEKT een handle. Uitslag gemeten met --test-force-exit; het lek is een eigen gebrek en hoort gerepareerd.",
       "operator": "liegpoort /api/",
       "scherp": "gezakt"
+    },
+    "onderneming-stand-nu.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/omzetmaand.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "onderneming-toegang.test.js": {
       "soort": "puur",

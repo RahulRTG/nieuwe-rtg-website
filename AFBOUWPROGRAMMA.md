@@ -37,7 +37,10 @@ Consolidatie: voorziening en herijking in de bestaande meetketen; geen tweede
 meetinstrument of register. Retirement: geen module verwijderd. IDEMPROEF.json
 en de daaruit afgeleide open bewijsstand blijven ongewijzigd: pas een volledige
 canonieke meetronde mag dat register vervangen. Geen gedeeltelijke overschrijving
-of onterechte schuldaflossing. Mutatiebewijs en kandidaatcontroles volgen.
+of onterechte schuldaflossing. Gerichte bronmutatie op `bea940903` gevangen:
+foutstatus en domeinfout accepteren laat de expliciete regressie falen. Baseline
+en herstelrun 2/2 groen, nul skips; bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-servicefixture`. Kandidaatcontroles volgen.
 
 ### Eigen serviceopvolging via Rahul — vervolg op cd049758f
 

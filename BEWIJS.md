@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4016 |
 | losse beweringen (`test(...)`) | 27796 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 929 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3655 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3656 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 128 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -1295,7 +1295,7 @@ toets omvalt.
 | `idemvoorziening.test.js` | 13 | gezakt op `-->+#0` | DE VOORZIENING -- een VERS onderwerp vlak voor de meting. Waarom deze laag bestaat staat in scripts/lib/idemwereld.js, en het is geen ontbrekende fixture: de idempotentieproef doet voor elke ledenroute eerst een... |
 | `idemwereld-agenda.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `idemwereld-locatie.test.js` | 5 | gezakt op `return-weg#4` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `idemwereld-service.test.js` | 2 | -- | De serviceproef moet een bestaand dossier van de gemeten actor lezen. Het bestaande voorwerkkanaal maakt dit langs de gewone route, vóór de herhaalmeting. |
+| `idemwereld-service.test.js` | 2 | gezakt op `expliciete bronmutatie` | De serviceproef moet een bestaand dossier van de gemeten actor lezen. Het bestaande voorwerkkanaal maakt dit langs de gewone route, vóór de herhaalmeting. |
 | `idemwereld-takken.test.js` | 16 | gezakt op `voorwaarde-omkeren#0` | DE IDEMWERELD, TAK VOOR TAK (scripts/lib/idemwereld.js). test/idemwereld.test.js bouwt de geldwereld en test/idemvoorziening.test.js de voorzieningen in de meetlus. |
 | `idemwereld-voorvoegsel.test.js` | 4 | gezakt op `&&->||#0` | DE VOORVOEGSELREGELS VAN DE IDEMWERELD -- volgorde en reikwijdte. Twee fouten die hier echt zijn gemaakt, allebei stil: 1. |
 | `idemwereld.test.js` | 14 | gezakt op `true->false#0` | DE WERELD VAN DE IDEMPOTENTIEPROEF (TAKEN.md 4.30), los van een server. scripts/lib/idemwereld.js zet voor de idemproef een echte wereld klaar -- rekening, saldo, pas, vaste betaling, twee klompjes -- zodat de... |

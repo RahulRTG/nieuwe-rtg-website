@@ -1563,7 +1563,8 @@ componentrollen. Een geldrol bij Stripe bewijst de reisrechtelijke rol niet.
 | Verkooprol | Commissiegrondslag binnen de matrix |
 |---|---|
 | Hotel, vervoerder of activiteitenaanbieder levert zelf | Eigen verkochte prestatie na verkoperskorting, exclusief vastgestelde btw en bovengenoemde uitsluitingen. |
-| Ander reisbureau verkoopt zelfstandig zijn eigen reis | Buiten deze RTG-reisverkoop en afrekening; geen RTG-commissie afleiden uit alleen accountstatus, CRM of reisdocumentimport. |
+| Ander reisbureau verkoopt zijn eigen reis via de RTG-reisketen | Alleen het eigen deel van dat bureau, exclusief btw (§9.3.6, besluit van 29 december 2026). |
+| Ander reisbureau verkoopt zelfstandig buiten RTG om | Buiten deze RTG-reisverkoop en afrekening; geen RTG-commissie afleiden uit alleen accountstatus, CRM of reisdocumentimport. |
 | Partner verwijst alleen | Geen verkoperscommissie over een reis die hij niet verkoopt; eventuele verwijzersvergoeding is een afzonderlijke afspraak. |
 | RTG verkoopt zelf een samengestelde reis | RTG draagt de verantwoordelijkheid. Geen commissie aan zichzelf of fictief betaald partnerprofiel. Leveranciersverplichtingen, fiscale reismarge en eigen RTG-dienst apart onderbouwen; niet automatisch 15%/5% over de eigen reissom rekenen. |
 
@@ -1775,7 +1776,9 @@ geen winstberekening. RTG's afzonderlijke Connect-kosten zijn niet afgetrokken.
   (`kern/paseis.js`). Een mens keurt goed. Een nieuwe zaak gaat pas online nadat
   zij de verkoopafspraak heeft aanvaard; bestaande zaken krijgen die stap niet.
 
-Nog niet gebouwd: Connect-uitbetaling en reisopdrachten (15% verkoopmarge). Een fiscalist en een jurist hebben dit nog niet beoordeeld.
+- **Reizen van een ander reisbureau**: over het eigen deel, zie §9.3.6.
+
+Nog niet gebouwd: Connect-uitbetaling. Een fiscalist en een jurist hebben dit nog niet beoordeeld.
 
 #### 9.3.5 Aansluiting en objectieve acceptatie
 
@@ -1856,6 +1859,30 @@ nagemaakte providerinteractie; ze bewijzen niet de nieuwe commissiematrix,
 reis-/btw-kwalificatie, een echte provideracceptatie of volledige klantketen.
 Ook de oude nulcommissie en gratis-zakelijkblokkade zijn nog runtimebasis.
 Geen testverwachting veranderd om nieuw beleid ten onrechte groen te laten lijken.
+
+#### 9.3.6 Reizen van een ander reisbureau
+
+**Besluit van de eigenaar, 29 december 2026:** "Over het eigen deel". Verkoopt een
+aangesloten reisbureau een reis via de RTG-reisketen, dan geldt de matrix over de
+verkoopprijs min wat het bureau aan zijn leveranciers verschuldigd is, zonder btw.
+Van een reis van €1.000 met €900 aan leveranciers blijft €100 over: €15 bij 15%, €5 bij 5%.
+
+- **Bewijs van het leveranciersbedrag:** elke leverancier ziet het op zijn opdracht en
+  bevestigt die. Een onderdeel dat het bureau zelf levert, telt helemaal mee; anders kon
+  het bureau zichzelf als leverancier invullen en op nul uitkomen.
+- **Moment:** pas en abonnement van het akkoord van de reiziger tellen. Inhouden gebeurt
+  als de reis helemaal betaald en helemaal geleverd is.
+- **Btw over het eigen deel:** het bureau geeft per onderdeel op of het binnen of buiten
+  de EU is. Binnen de EU rekent RTG met het gewone tarief van het land van het bureau,
+  buiten de EU met nul. Ontbreekt de opgave, dan beslist een mens. Deze behandeling
+  is nog niet door een fiscalist beoordeeld.
+- **Niet:** reizen van RTG zelf, de leveranciers binnen een reis, reizen van voor de
+  aanvaarde verkoopafspraak en reizen buiten RTG om.
+- **Terugbetaling:** de reisketen kan een betaalde reis nog niet terugbetalen. Komt die
+  route er, dan moet zij de reis als terugbetaald melden; de teruggave van commissie
+  bestaat al in de rekening.
+- **Waar:** `server/kern/commercie/reisverkopen.js`, `commissiebeoordeling.js` en
+  `server/kern/reisbureau-ketencommissie.js`.
 
 ### 9.4 Rendabiliteit en vrijwillige groei
 

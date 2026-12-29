@@ -37,7 +37,7 @@ app.post('/api/supplier/finance/export', supplierAuth, (req, res) => {
     rijen.push(['Cadeaukaarten', 'verkocht', f.giftcards.verkocht, 'openstaand', f.giftcards.open]);
     if (com) {
       rijen.push([], ['RTG-commissie per verkoop', 'verkocht', 'zonder btw', 'percentage', 'commissie', 'btw', 'teruggegeven', 'stand']);
-      for (const r of com.rijen) rijen.push([r.ref, ...[r.verkoopCenten, r.grondslagCenten].map(euroVan), r.pct ?? '', ...[r.commissieCenten, r.btwCenten, r.terugCenten].map(euroVan), r.status]);
+      for (const r of com.rijen) rijen.push([r.soort === 'reis' ? 'Reis (eigen deel) ' + r.ref : r.ref, ...[r.verkoopCenten, r.grondslagCenten].map(euroVan), r.pct ?? '', ...[r.commissieCenten, r.btwCenten, r.terugCenten].map(euroVan), r.status]);
       rijen.push(['RTG-commissie deze maand', '', '', '', euroVan(com.commissieCenten), euroVan(com.btwCenten)]);
     }
     rijen.push([]);

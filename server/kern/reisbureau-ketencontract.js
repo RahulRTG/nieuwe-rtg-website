@@ -39,6 +39,9 @@ function maakKetenofferte(data, verkoper, vorigeVersie, providerVan, nu, bronnen
       return fout(400, 'Een onderdeel vraagt een unieke id, productreferentie, soort en geldige centbedragen.');
     const provider = providerVan(p.supplierCode);
     if (!provider || provider.error) return provider || fout(503, 'De aanbieder kan niet worden gecontroleerd.');
+    /* Binnen of buiten de EU: opgave van de verkoper, nodig voor de commissie (./reisbureau-ketencommissie.js). */
+    if (p.btwGebied != null && !['eu', 'buiten-eu'].includes(p.btwGebied))
+      return fout(400, 'Geef per onderdeel aan of het binnen of buiten de EU plaatsvindt.');
     ids.add(p.id);
     const productRef = tekst(p.productRef, 160);
     /* Alleen de leverancier-/tenantbinding is gecontroleerd. De productref
@@ -51,6 +54,7 @@ function maakKetenofferte(data, verkoper, vorigeVersie, providerVan, nu, bronnen
     if (selectie.error) return selectie;
     onderdelen.push({ id: p.id, wat: tekst(p.wat, 160), soort: p.soort,
       ...(selectie.catalogus ? { catalogus: selectie.catalogus } : {}),
+      ...(p.btwGebied ? { btwGebied: p.btwGebied } : {}),
       productRef, bron: productbron, supplierCode: provider.supplierCode,
       org: provider.org, naam: provider.naam, centen: p.centen,
       verschuldigdCenten: p.verschuldigdCenten });

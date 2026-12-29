@@ -105,7 +105,19 @@ function maakVerkoopafspraak({ db, save, zaakAbonnement, nu }) {
     return { status: 200, ok: true, factuurgegevens: nieuw };
   }
 
-  return { zetFactuurgegevens, afspraakVan, alleAfspraken: () => Object.values(alleAfspraken()), verkoperVan, aanvaardAfspraak,
+  /* De commissiestand per verkochte reis (./reisverkopen.js). Hij staat hier en niet op
+     het reiscontract: dat is versievast en van de reisketen. */
+  function reisstand(code, ref) {
+    const r = (afspraakVan(code) || {}).reizen;
+    return r && Object.hasOwn(r, ref) ? r[ref] : null;
+  }
+  function zetReisstand(code, ref, velden) {
+    const a = afspraakVan(code);
+    if (!a) throw new Error('Een reisstand vraagt een aanvaarde verkoopafspraak.');
+    eigen.bak('verkoopafspraken')[a.code] = { ...a, reizen: { ...a.reizen, [ref]: { ...reisstand(code, ref), ...velden } } };
+  }
+
+  return { reisstand, zetReisstand, zetFactuurgegevens, afspraakVan, alleAfspraken: () => Object.values(alleAfspraken()), verkoperVan, aanvaardAfspraak,
     peilAbonnement, peilAlle, opMoment, zetAfspraakBtw };
 }
 

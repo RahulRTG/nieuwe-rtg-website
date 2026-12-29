@@ -26,7 +26,7 @@ window.rtgCommissie = async function (vak, o) {
       '<button class="knop stil" type="button">Leg de btw vast</button></div>').join('') +
     (d.factuurWacht.length ? '<p class="stil">De maandfactuur wacht op de zaak: ' + d.factuurWacht.map(x => esc(x.code) + ' (' + (x.op === 'btw-nummer' ? 'btw-nummer' : 'naam en adres') + ')').join(', ') + '.</p>' : '') +
     (d.uitTeZoeken.length ? '<p><b>Hier moet een mens beslissen</b></p>' : '') +
-    d.uitTeZoeken.map(r => '<div class="rij ds-presentatie-velden-zonder-marge" data-comref="' + esc(r.ref) + '" data-comcode="' + esc(r.code) + '"><span><b>' + esc(r.ref) + '</b> · ' + esc(r.code) + ' · ' + eur(r.verkoopCenten) +
+    d.uitTeZoeken.map(r => '<div class="rij ds-presentatie-velden-zonder-marge" data-comref="' + esc(r.ref) + '" data-comcode="' + esc(r.code) + '"><span><b>' + esc(r.ref) + '</b> · ' + esc(r.code) + ' · ' + eur(r.verkoopCenten) + (r.eigenDeelCenten == null ? '' : ' reis, eigen deel ' + eur(r.eigenDeelCenten)) +
       '<br><span class="stil">' + esc(r.reden) + '</span></span>' +
       (r.koper ? '' : '<button class="knop stil" type="button" data-besluit="gratis">Koper was gratis lid</button><button class="knop stil" type="button" data-besluit="betaald">Koper was betaald lid</button>') +
       '<button class="knop stil" type="button" data-besluit="niet-aanrekenen">Niet aanrekenen</button></div>').join('');

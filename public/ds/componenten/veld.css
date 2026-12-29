@@ -24,6 +24,7 @@
   .ds-veld__invoer:focus { outline: none; color: var(--ds-inkt); }
   .ds-veld:focus-within { border-color: var(--ds-accent); }
   .ds-velden { display: grid; gap: var(--ds-ruimte-2); }
+  .ds-velden[hidden] { display: none; }
   .ds-veld__waarde { display: block; font-size: var(--ds-maat-klein); color: var(--ds-inkt-zacht); }
   .ds-veld__pijl { inline-size: 16px; block-size: 16px; color: var(--ds-inkt-zacht); fill: none; stroke: currentColor; stroke-width: 1.4; }
   [dir="rtl"] .ds-veld__pijl { transform: scaleX(-1); }

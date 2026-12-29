@@ -5,8 +5,8 @@
 const { inMaandVan, datumVan } = require('../tijdzone');
 
 module.exports = ({ afspraken, verkopen, tijd, wachtOp }) => {
-  const rijVan = ({ soort, v }) => { const c = v.verkoopcommissie; return { ref: v.ref, soort, at: v.at, vastgesteldOp: c.at,
-    verkoper: c.verkoper, koper: c.koper, pct: c.pct, verkoopCenten: c.verkoopCenten, grondslagCenten: c.grondslagCenten ?? null,
+  const rijVan = ({ soort, v }) => { const c = v.verkoopcommissie; return { ref: v.ref, titel: v.titel || null, soort, at: v.at, vastgesteldOp: c.at,
+    verkoper: c.verkoper, koper: c.koper, pct: c.pct, verkoopCenten: c.verkoopCenten, eigenDeelCenten: c.eigenDeelCenten ?? null, grondslagCenten: c.grondslagCenten ?? null,
     commissieCenten: c.commissieCenten ?? null, btwCenten: c.btwCenten ?? null, inhoudingCenten: c.inhoudingCenten ?? null,
     terugCenten: (c.terug || {}).inhoudingCenten || 0, status: c.status, reden: c.reden || null, factuur: c.factuur || null }; };
 

@@ -578,10 +578,10 @@ herstel, procesbeoordeling en bewijsgrenzen blijven bij de vergelijker.
 Volledige mergegeschiedenis, architectuurbesluiten en algemene causale kennis
 zijn hiermee nog niet gekwalificeerd.
 
-Kwalificatie: 90 gecombineerde historie-, vergelijkings-, transformatie- en
-herhaalpakkettests slagen zonder skips. De bestaande mutatiemotor mat 20/20
+Kwalificatie: 91 gecombineerde historie-, vergelijkings-, transformatie- en
+herhaalpakkettests slagen zonder skips. De bestaande mutatiemotor mat 21/21
 groen vóór de mutatie, één assertiefout met de stabiliteitscontrole uitgeschakeld
-en 20/20 groen na herstel. Dit is instrumentkwalificatie, geen onafhankelijk examen.
+en 21/21 groen na herstel. Dit is instrumentkwalificatie, geen onafhankelijk examen.
 
 De echte proef staat herhaalbaar in `test/fixtures/cure-git-historie.json`:
 zes commits van `64d5f345c` tot `4010660db`, 21 bronpaden, dezelfde acht
@@ -592,3 +592,9 @@ De gemeten ronde duurde 23,88 seconden binnen 300 seconden budget. Runtime:
 Node 26.15.0/macOS/arm64; een andere omgeving vereist eigen kwalificatie.
 Deze waarneming lokaliseert de eerder gerepareerde probleemklasse en verklaart
 niet automatisch waarom andere historische architectuurproblemen ontstonden.
+
+Een extra positief tegenvoorbeeld bewaakt dat dezelfde meetwaarden met anders
+geordende JSON-sleutels geldig blijven. Die presentatievariatie veroorzaakte
+vóór de correctie ten onrechte ONVOLDOENDE_BEWIJS. De vergelijking gebruikt nu
+de afzonderlijke garantie- en maatwaarden; veranderde waarden blijven een
+blokkade. De gerichte stabiliteitsmutatie is opnieuw op deze versie gemeten.

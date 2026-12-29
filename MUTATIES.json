@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-28T17:16:01.599Z",
-    "commit": "7658e2f6ee",
+    "op": "2026-12-29T09:48:07.925Z",
+    "commit": "1f0963949",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.15.1"
+    "node": "v24.18.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -25042,16 +25042,16 @@
     "stuur-ontvangst.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/kern/stuur/bon.js",
+      "module": "server/kern/stuur/toets.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 2,
+      "gezakt": 1,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-aanvaard/stuur-ontvangst.test.js.evidence.json",
-        "sha256": "9e5b8f049fa6753bec2977d1acfd2b79186ec2330f437a7e1437a5de810fd7f0",
-        "commit": "cbb00eb9b753aa55cc12174a1beed8abdaeb9730",
-        "sourceSha256": "0ecb30a76190c180c3d31cfa1de647a61f3cbf025824be1f6a89e5c5955e2406",
-        "testSha256": "0d873ccc9539d491c0dde04bd2dcf126df4c61ef4c439dbe2a93b2db36bab807"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-invoervorm/stuur-ontvangst.test.js.evidence.json",
+        "sha256": "1ed00b2bf806965df7124b05146c4b53fc4210c6f085a50d002c96d780944eb1",
+        "commit": "1f09639492d8e2ceadf5c0ec10cb2c3ab2b29077",
+        "sourceSha256": "28e75e749cc425c3ac84f290482279f1d583e1fdf3f77b20061055d5b950f436",
+        "testSha256": "3b6869e1c52a9e81a8110e40a3b7d82ea71004f3f457520dcf4746d8f0dddad2"
       }
     },
     "stuur-plan.test.js": {

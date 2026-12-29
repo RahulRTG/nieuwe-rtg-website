@@ -33,7 +33,10 @@ invoervorm-na.log onder `.release/rahul-universal`.
 CURE: bewezen contractgat gesloten. Consolidatie: de bestaande gedeelde poort
 bedient alle aanroepers; geen tweede validator of registratie toegevoegd.
 Retirement: geen afzonderlijk oud pad aanwezig om verantwoord te verwijderen.
-Gerichte mutatieproef en voorbereiding van deze kandidaat volgen.
+Gerichte bronmutatie op `1f0963949` gevangen: weglaten van de controle op
+de geserialiseerde objectvorm laat dezelfde HTTP-assertie falen. Baseline en
+herstelde bron groen, nul skips; bestaande MUTATIES-eigenaar schrijft het
+bewijs naar `../rahul-mutation-evidence-invoervorm`. Voorbereiding volgt.
 
 ### Aanvaarding is geen voltooiing — vervolg op efa674493
 

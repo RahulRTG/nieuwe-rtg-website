@@ -886,3 +886,7 @@ De eerste positieve dispatchproef faalde op de oude tabel. Na herstel slagen
 Node 26.15.1, de exacte repositoryversie. Deze runtime is via de officiële
 distributie opgehaald en tegen haar gepubliceerde SHA-256 gecontroleerd. De
 eerdere Node 26.15.0-resultaten blijven historische, afzonderlijke metingen.
+
+Gerichte mutatie van deze grens: 118 proeven groen, vier assertiefouten wanneer
+ook push ten onrechte een lege CURE-basis krijgt, opnieuw 118 groen na herstel.
+Het bestaande mutatieregister bewaart de bronbinding en de exacte runtime.

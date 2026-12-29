@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-29T01:43:58.902Z",
-    "commit": "2c4e41bd3",
+    "op": "2026-12-29T02:10:39.258Z",
+    "commit": "8807978c6",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.15.0"
+    "node": "v26.15.1"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -3900,12 +3900,19 @@
       "geprobeerd": 3
     },
     "ci-lokaal.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/werkstroom.js",
-      "operator": "<=-><#0",
-      "gezakt": 2,
-      "geprobeerd": 4
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-dispatch-proof/ci-lokaal.test.js.evidence.json",
+        "sha256": "ba8d85670fc20217e2501697bc5274aadc86eb9016af46cc805e7b7584592d49",
+        "commit": "8807978c6747b800617c9370bf28fc87ee4baecc",
+        "sourceSha256": "4d77e65e943588e05ecba88b4c76180d5171cf90a1b9646b80e58dfeec65b83e",
+        "testSha256": "8781eb7a6e1c73308a0bb37dbb1f391236f4070fa0dda602af044a014114195b"
+      }
     },
     "ci-organisatie.test.js": {
       "soort": "puur",

@@ -856,3 +856,8 @@ Op de samengevoegde bron slagen 195 gerichte tests zonder skips, waaronder
 voorbereiding, kandidaatbinding, ontdekking, historie, vergelijking, transformatie,
 retirement en semantische weigering. Dit herhaalt het instrumentbewijs op de
 nieuwe basis; de volledige bronpoort en remote CI blijven aparte metingen.
+
+Gerichte integratiemutatie: 25 kandidaatproeven groen, één assertiefout wanneer
+CURE-inspectie naar de uitvoeringsfase wordt verplaatst, opnieuw 25 groen na
+herstel. De eerste verklaring zonder specifieke assertiemelding bleef als
+onvolledig bewijs geregistreerd; de herproef benoemt de concrete bronfase-eis.

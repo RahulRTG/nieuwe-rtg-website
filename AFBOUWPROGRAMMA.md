@@ -58,6 +58,17 @@ deze kandidaat is nog niet volledig lokaal VOORBEREID. Impact: 447 unit- en
 14 browserbestanden; volledige CI blijft vereist. De broncheck van een remote
 ronde op de vorige PR-kandidaat is geannuleerd, niet groen; geen releaseclaim.
 
+Vervolg op `b4d333705`: het hostslot was vrij. Voorbereidingsronde
+`d3b13a81-d714-481d-a87a-1f9cdeac7975` doorliep alle achttien broncontroles
+groen. Registerbatch 843/844 groen, nul skips; aparte reeksen 9/9 en 8/8 groen.
+De ene afwijking was een verschoven catch-regel in `scripts/check.js` na de
+fixture-registratie. `STILLEZING.json` canoniek opnieuw gegenereerd: zes
+regelverwijzingen verschuiven één regel, geen schuldstand of norm gewijzigd.
+Gerichte registertoets daarna 7/7 groen, nul skips. Logs:
+`.release/rahul-universal/werkbewijs-ready-vervolg.log` en
+`werkbewijs-stillezing-test.log`. Volledige herhaling volgt op de vastgelegde
+registerreparatie; deze gefaalde ronde blijft bewaard.
+
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 
 Bij onderzoek naar veilige voortzetting bleek de bestaande interne HTTP-aanroep

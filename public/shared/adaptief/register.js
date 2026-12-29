@@ -75,7 +75,7 @@
       catch (e) { return k; }
     }).join(',');
     var rl = (c.rail || []).map(function (x) { return x && (x.sleutel + ':' + x.tekst + ':' + x.staat); }).join(',');
-    return [c.bron, c.titel, c.selectie ? 's' : '-', (c.acties || []).join('|'), st, rl,
+    return [c.bron, c.instanceId || '', c.titel, c.selectie ? 's' : '-', (c.acties || []).join('|'), st, rl,
       JSON.stringify(c.object || null), c.activiteit || ''].join('|~|');
   }
   function context(c) {
@@ -86,6 +86,7 @@
       rail: (c && Array.isArray(c.rail) ? c.rail : []),
       object: P && c ? P.verwijzing(c.object) : null,
       activiteit: String((c && c.activiteit) || '') };
+    if (c && /^[a-z][a-z0-9.-]{0,79}$/.test(c.instanceId || '')) v.instanceId = c.instanceId;
     v.sleutel = sleutelVan(v);
     if (v.sleutel === nu.sleutel) return nu;
     nu = v;

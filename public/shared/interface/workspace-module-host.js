@@ -44,7 +44,8 @@
       else if (mode !== 'suspended' && suspended) { suspended = false; hook('onResume', { reason: directive.reason }); }
       root.dataset.rtgModuleState = state; root.dataset.rtgActive = isActive ? 'true' : 'false';
       status.textContent = mode === 'suspended' ? 'onderbroken' : '';
-      if (isActive && !active && !hidden) hook('onActivate', { state: state }); active = isActive && !hidden;
+      if (isActive && !active && !hidden) hook('onActivate', { state: state });
+      if (active && (!isActive || hidden)) hook('onDeactivate', { state: state }); active = isActive && !hidden;
       if (hidden) return;
       try {
         var surface = def.surfaces && def.surfaces[state];

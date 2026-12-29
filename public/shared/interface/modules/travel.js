@@ -30,8 +30,7 @@
         if (reden === 'submitting') ctx.setStatus('versturen', 'busy');
         else if (reden === 'uncertain') ctx.setStatus('uitkomst onbekend', 'warning');
         else if (reden === 'received') ctx.setStatus('ontvangen', 'ok');
-        // Een invoerveld beheert zijn eigen actuele DOM-waarde. Op iedere
-        // letter opnieuw tekenen zou focus en cursorpositie verbreken.
+        // Bij invoer alleen Edge verversen: de DOM bewaart cursor en focus.
         if (reden !== 'edit') teken(); else edgeSync();
       }
     });
@@ -58,7 +57,7 @@
     function actiePayload() { return Object.assign({ tripId: gekozen && gekozen.id || '' }, invoer()); }
     function openFlowPayload() { var saved = continuity.model(); return Object.assign({ tripId: gekozen && gekozen.id || '',
       remember: saved.remember, hasNote: !!draft.note }, continuity.fields()); }
-    var edge = w.RTGTravelEdge && w.RTGTravelEdge({ run: ctx.actions.run, actionPayload: actiePayload,
+    var edge = w.RTGTravelEdge && w.RTGTravelEdge({ instanceId: ctx.instanceId, run: ctx.actions.runBound, actionPayload: actiePayload,
       flowPayload: openFlowPayload, state: function () { return { trip: gekozen, phase: requestState.phase, request: requestResult }; } });
     function edgeSync() { if (edge) edge.sync(active, state); }
     function tekenAanvraag() {
@@ -79,6 +78,7 @@
       tekenAanvraag(); edgeSync();
     }
 
+    function run(id, payload) { ctx.actions.run(id, payload).catch(function () {}); }
     function verwerk(uitkomst) {
       requestResult = uitkomst;
       if (uitkomst && uitkomst.type === 'received') ctx.events.publish('travel.request.received', {
@@ -95,31 +95,32 @@
         continuity.mount(); teken();
       },
       render: function (s, meta) { state = s; active = !!(meta && meta.active); if (s !== 'peek') { laadDossier(); laadCatalogus(); } teken(); },
+      onDeactivate: function () { active = false; if (edge) edge.clear(); },
       onEvent: function (event) { suggestion = event.payload || null; ctx.state.set({ suggestion: suggestion }, 'driver-detected'); teken(); },
       handle: function (target) {
         var b = target && target.closest && target.closest('[data-rtg-travel-action]'); if (!b || !root.contains(b)) return false;
-        var actie = b.dataset.rtgTravelAction, payload = Object.assign({ tripId: gekozen && gekozen.id || '' }, invoer());
-        if (actie === 'open') ctx.actions.run('travel.open', {}).catch(function () {});
-        else if (actie === 'open-flow') ctx.actions.run('travel.request.open-flow', openFlowPayload()).catch(function () {});
-        else if (actie === 'attach-driver' && suggestion) ctx.actions.run('travel.driver.attach', suggestion).catch(function () {});
+        var actie = b.dataset.rtgTravelAction, payload = actiePayload();
+        if (actie === 'open') run('travel.open', {});
+        else if (actie === 'open-flow') run('travel.request.open-flow', openFlowPayload());
+        else if (actie === 'attach-driver' && suggestion) run('travel.driver.attach', suggestion);
         else if (actie === 'choose') { gekozen = vind(b.dataset.rtgTravelTrip); requestResult = null; draft = continuity.retain();
           if (gekozen) controller.open(gekozen); teken(); focusLater('[data-rtg-travel-input="date"]'); }
-        else if (actie === 'back-catalog') ctx.actions.run('travel.request.catalog', {}).catch(function () {});
+        else if (actie === 'back-catalog') run('travel.request.catalog', {});
         else if (actie === 'minus' || actie === 'plus') { draft.participants = Math.max(1, Math.min(20, draft.participants + (actie === 'plus' ? 1 : -1)));
           controller.edit(); continuity.touch(); teken(); }
-        else if (actie === 'remember') ctx.actions.run('travel.request.remember', { enabled: !!b.checked }).catch(function () {});
-        else if (actie === 'edit') ctx.actions.run('travel.request.edit', {}).catch(function () {});
-        else if (actie === 'review') ctx.actions.run('travel.request.review', payload).catch(function () {});
-        else if (actie === 'submit') ctx.actions.run('travel.request.submit', payload).catch(function () {});
-        else if (actie === 'check') ctx.actions.run('travel.request.check', { tripId: payload.tripId }).catch(function () {});
+        else if (actie === 'remember') run('travel.request.remember', { enabled: !!b.checked });
+        else if (actie === 'edit') run('travel.request.edit', {});
+        else if (actie === 'review') run('travel.request.review', payload);
+        else if (actie === 'submit') run('travel.request.submit', payload);
+        else if (actie === 'check') run('travel.request.check', { tripId: payload.tripId });
         else if (actie === 'status' && requestResult && requestResult.application) {
-          ctx.actions.run('travel.request.status', { ref: requestResult.application.ref }).catch(function () {});
+          run('travel.request.status', { ref: requestResult.application.ref });
         }
         return true;
       },
       destroy: function () {
         if (stop) stop.abort(); continuity.destroy();
-        if (edge) edge.clear(); root = null;
+        if (edge) edge.destroy(); root = null;
       }
     };
     continuity = w.RTGTravelContinuity({ context: ctx, draft: function () { return draft; },

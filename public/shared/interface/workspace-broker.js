@@ -79,7 +79,9 @@
       try { o.audit({ phase: fase, action: actionId, owner: a.owner, instanceId: a.instanceId, actor: besluit.actor && besluit.actor.id || null,
         workspaceId: o.workspaceId || 'default', detail: extra || null, at: new Date().toISOString() }); } catch (e) { meld('audit:' + actionId, e); }
     }
-    function run(vrager, actionId, data, target) {
+    function run(vrager, actionId, data, target, guard) {
+      function current() { try { return !guard || guard() === true; } catch (e) { return false; } }
+      if (!current()) return Promise.reject(new Error('Werkstukcontext is gewijzigd.'));
       var bindings = acties[actionId] || {}, definitie = def(vrager), keys = Object.keys(bindings);
       if (dood || retired[vrager] || (vrager && !definitie) || (typeof o.unchanged === 'function' && !o.unchanged())) return Promise.reject(new Error('Workspace niet beschikbaar.'));
       var iid = target || (bindings[vrager] ? vrager : keys.length === 1 ? keys[0] : null);
@@ -101,6 +103,7 @@
       var werk = bevestig(besluit.confirmationRequired ? a.confirm : null, payload).then(function (ja) {
         if (!ja) return { ok: false, cancelled: true };
         if (dood || retired[vrager] || retired[iid] || (acties[actionId] || {})[iid] !== a || (typeof o.unchanged === 'function' && !o.unchanged())) throw new Error('Workspace niet beschikbaar.');
+        if (!current()) throw new Error('Werkstukcontext is gewijzigd.');
         besluit = decide();
         if (!besluit.allowed) throw new Error('Actie geweigerd: ' + besluit.reason + '.');
         audit('requested', actionId, a, besluit); return Promise.resolve(a.run(payload, besluit)).then(function (resultaat) {

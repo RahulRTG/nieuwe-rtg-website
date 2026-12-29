@@ -24,6 +24,9 @@ const PUB = path.join(__dirname, '..', 'public');
 // gesorteerd samengevoegd (vandaar de NN- prefix), en rauw aaneengeplakt zodat
 // het resultaat exact de oorspronkelijke bron is.
 const bundels = {
+  'shared/interface/modules/travel.js': 'shared/interface/modules/travel',
+  'shared/edge/rahulzicht.js': 'shared/edge/rahulzicht',
+  'shared/edge/blikveld.js': 'shared/edge/blikveld',
   'shared/interface/workspace-composer.js': 'shared/interface/workspace-composer',
   'shared/interface/workspace-continuity.js': 'shared/interface/workspace-continuity',
   'shared/interface/workspace-runtime.js': 'shared/interface/workspace-runtime',

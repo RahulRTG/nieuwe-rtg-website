@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**78 bundels, 550 delen, 4 zonder onderwerp.**
+**81 bundels, 556 delen, 7 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -737,6 +737,24 @@ omlaag.
 | `drie-01.js` | Drie: de kleine, huiseigen 3D-laag van RTG |
 | `drie-02.js` | de buffers van een mesh naar de GPU |
 
+## `shared/edge/blikveld.js`
+
+`public/shared/edge/blikveld/` -- 2 delen, 185 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `00.js` | HET EDGE BLIKVELD -- wat de Edge op dit moment van de werkelijkheid ziet |
+| `01.js` | -- |
+
+## `shared/edge/rahulzicht.js`
+
+`public/shared/edge/rahulzicht/` -- 2 delen, 196 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `00.js` | Positieve, vluchtige Rahul-projectie van Edge en Workspace |
+| `01.js` | -- |
+
 ## `shared/gebaar.js`
 
 `public/shared/gebaar/` -- 8 delen, 1108 regels in de delen
@@ -815,6 +833,15 @@ omlaag.
 | `i18n-02.js` | spreken: de eigen stem invullen en meteen laten herkennen |
 | `i18n-03.js` | De keuze mag nooit de pagina gijzelen: klik ernaast = huidige taal houden |
 
+## `shared/interface/modules/travel.js`
+
+`public/shared/interface/modules/travel/` -- 2 delen, 142 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `00.js` | TravelOS Living Module boven de bestaande Reisbureau-API |
+| `01.js` | -- |
+
 ## `shared/interface/workspace-composer.js`
 
 `public/shared/interface/workspace-composer/` -- 2 delen, 161 regels in de delen, waarvan 1 zonder onderwerp
@@ -835,7 +862,7 @@ omlaag.
 
 ## `shared/interface/workspace-runtime.js`
 
-`public/shared/interface/workspace-runtime/` -- 3 delen, 231 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/workspace-runtime/` -- 3 delen, 232 regels in de delen, waarvan 2 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

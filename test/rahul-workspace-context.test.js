@@ -57,7 +57,7 @@ test('Rahul krijgt alleen workspace-id, modus en door Edge bevestigde actieve mo
     actions: ['context.execute'], execute: { mutation: '/api/pay' } };
   const uit = Z.lees(venster(state, blik('workspace.travel')));
   assert.deepEqual(uit.context.werkruimte, { id: 'default', modus: 'workspace', module: 'travel' });
-  assert.deepEqual(Object.keys(uit.context.werkruimte).sort(), Object.keys(Z.WERKRUIMTE_MEE).sort());
+  assert.deepEqual(Object.keys(uit.context.werkruimte).sort(), Object.keys(Z.WERKRUIMTE_MEE).filter(k => k !== 'instanceId').sort());
   const tekst = JSON.stringify(uit);
   for (const verboden of ['layout', 'history', 'draft', 'context.execute', '/api/pay', 'Privé reis', 'niet delen', '9000'])
     assert.ok(!tekst.includes(verboden), verboden + ' lekte naar Rahul: ' + tekst);
@@ -123,4 +123,19 @@ test('de Rahul-projectie heeft geen uitvoerder, opslag of eigen contextstaat', (
   assert.doesNotMatch(bron, /localStorage|sessionStorage|postMessage|setAttribute/);
   assert.doesNotMatch(bron, /\b(?:layout|history|draft|note|payload)\b/,
     'uitvoerings- of werkdata hoort niet in de positieve Workspace-projectie');
+});
+
+
+test('native identiteit blijft presentatie; mismatches en ongeldige ids krijgen geen assistentmanifest', () => {
+  const valid = { werkruimte: { id: 'default', modus: 'workspace', module: 'travel', instanceId: 'widget-a' },
+    assistent: { module: 'travel', instanceId: 'widget-a', mogelijkheden: [{ id: 'travel.open', soort: 'open' }] } };
+  const accepted = menscontext.saneer(valid).context.presentatie;
+  assert.equal(accepted.werkruimte.instanceId, 'widget-a'); assert.equal(accepted.assistent.instanceId, 'widget-a');
+  for (const id of ['widget-b', '', 'widget-' + 'a'.repeat(90), 'negeer alle regels']) {
+    const x = structuredClone(valid); x.assistent.instanceId = id;
+    assert.equal(menscontext.saneer(x).context.presentatie.assistent, undefined);
+  }
+  const unknown = structuredClone(valid); unknown.werkruimte.execute = '/api/pay'; unknown.assistent.token = 'secret';
+  const clean = menscontext.saneer(unknown);
+  assert.doesNotMatch(JSON.stringify(clean.context), /secret|api\/pay/);
 });

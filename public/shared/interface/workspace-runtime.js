@@ -152,7 +152,8 @@
         setStatus: function (tekst, toon) { if (dood || !defs[mid]) return; status.textContent = String(tekst || ''); status.dataset.tone = toon || 'quiet'; },
         events: { publish: function (type, data) { return broker.publish(type, data, mid, false); },
           subscribe: function (type, fn) { return broker.subscribe(mid, type, fn, false); } },
-        actions: { run: function (actionId, data, target) { return broker.run(mid, actionId, data, target); } } };
+        actions: { runBound: function (actionId, data, guard) { return broker.run(mid, actionId, data, null, guard); },
+          run: function (actionId, data, target) { return broker.run(mid, actionId, data, target); } } };
       return Object.freeze(ctx);
     }
     function frame(def, mid) {

@@ -38,10 +38,12 @@
   var WERKRUIMTE_MEE = Object.freeze({
     id: 'de niet-gevoelige identificatie van de huidige werkruimte',
     modus: 'de zichtbare presentatiemodus uit de bestaande Workspace-state',
+    instanceId: 'optionele werkstukidentiteit, geen bronobject of bevoegdheid',
     module: 'de actieve module, alleen als RTGAdaptief dezelfde module als actuele context bevestigt'
   });
   var ASSISTENT_MEE = Object.freeze({
     module: 'de actieve module uit dezelfde Workspace-projectie',
+    instanceId: 'dezelfde optionele werkstukidentiteit als de werkruimte',
     mogelijkheden: 'alleen expliciet assistant-safe actie-id en type; nooit invoer of uitvoering'
   });
 
@@ -57,6 +59,8 @@
     var s = String(x == null ? '' : x);
     return /^[a-z][a-z0-9-]*$/.test(s) ? s.slice(0, n) : '';
   }
+
+  function instanceId(x) { return typeof x === 'string' && /^[a-z][a-z0-9.-]{0,79}$/.test(x) ? x : ''; }
 
   function runtimeVan(w) {
     var home = w && w.RTGDesktopHome && w.RTGDesktopHome.current;
@@ -80,14 +84,18 @@
       if (!state || typeof state !== 'object') return null;
       var uit = {}, id = sleutel(state.id, GRENS.werkruimte);
       var modus = MODI.indexOf(state.surface) >= 0 ? state.surface : '';
-      var module = sleutel(state.active, GRENS.module);
+      var active = instanceId(state.active), item = runtime.instance && runtime.instance(active);
+      var module = sleutel(item ? item.moduleId : active, GRENS.module);
+      var native = item && (item.manifest.multipleInstances || active !== item.moduleId);
       var context = blik && blik.velden && blik.velden.context;
       var bron = context && context.waarde && String(context.waarde.bron || '');
       if (id) uit.id = id;
       if (modus) uit.modus = modus;
       /* State alleen is geen bewijs van actuele focus. De levende Edge-context
          moet dezelfde module aanwijzen. */
-      if (module && bron === 'workspace.' + module) uit.module = module;
+      if (module && bron === 'workspace.' + module && (!native || context.waarde.instanceId === active)) {
+        uit.module = module; if (native) uit.instanceId = active;
+      }
       return Object.keys(uit).length ? uit : null;
     } catch (e) { return null; }
   }
@@ -98,12 +106,15 @@
       if (!runtime || typeof runtime.assistantManifest !== 'function' || !werkruimte || !werkruimte.module) return null;
       var manifest = runtime.assistantManifest(), module = sleutel(manifest && manifest.module, GRENS.module);
       if (!manifest || manifest.status !== 'ready' || !module || module !== werkruimte.module) return null;
+      if ((manifest.instanceId || '') !== (werkruimte.instanceId || '')) return null;
       var mogelijkheden = [];
       (Array.isArray(manifest.actions) ? manifest.actions : []).slice(0, 8).forEach(function (actie) {
         var id = String(actie && actie.id || ''), soort = String(actie && actie.kind || '');
         if (ACTIE.test(id) && ASSISTENTSOORTEN.indexOf(soort) >= 0) mogelijkheden.push({ id: id, soort: soort });
       });
-      return mogelijkheden.length ? { module: module, mogelijkheden: mogelijkheden } : null;
+      var uit = { module: module, mogelijkheden: mogelijkheden };
+      if (werkruimte.instanceId) uit.instanceId = werkruimte.instanceId;
+      return mogelijkheden.length ? uit : null;
     } catch (e) { return null; }
   }
 
@@ -135,6 +146,7 @@
       if (wid) ruimte.id = wid;
       if (modus) ruimte.modus = modus;
       if (module) ruimte.module = module;
+      if (module && instanceId(werkruimte.instanceId)) ruimte.instanceId = werkruimte.instanceId;
       if (Object.keys(ruimte).length) {
         context.werkruimte = ruimte; herkomst.werkruimte = 'workspace-runtime'; iets = true;
       }
@@ -145,8 +157,10 @@
         var id = String(actie && actie.id || ''), soort = String(actie && actie.soort || '');
         if (ACTIE.test(id) && ASSISTENTSOORTEN.indexOf(soort) >= 0) mogelijkheden.push({ id: id, soort: soort });
       });
-      if (amodule && mogelijkheden.length && context.werkruimte && context.werkruimte.module === amodule) {
+      if (amodule && mogelijkheden.length && context.werkruimte && context.werkruimte.module === amodule &&
+          (assistent.instanceId || '') === (context.werkruimte.instanceId || '')) {
         context.assistent = { module: amodule, mogelijkheden: mogelijkheden };
+        if (context.werkruimte.instanceId) context.assistent.instanceId = context.werkruimte.instanceId;
         herkomst.assistent = 'workspace-assistant-manifest'; iets = true;
       }
     }

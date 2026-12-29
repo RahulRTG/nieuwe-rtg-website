@@ -246,3 +246,20 @@ Herstel wacht op de bestaande asynchrone serverrechten voordat lokale of serverc
 De eindherhaling liep eerst vast tijdens database-opstart met `disk I/O error` bij een vrijwel volle hostschijf. Na vrijgekomen ruimte slagen dezelfde **39 toetsen sequentieel**, inclusief de vertraagde serverrechten. De mislukte start is geen gedragssucces en wordt niet meegeteld.
 
 De definitieve build, registers en appbeeldherkomst zijn vernieuwd. Na een eerdere afgebroken taalbewijsronde slaagt de herhaling op deze build: **27 toetsen, niets overgeslagen**. De bestaande beperking voor productiegeschiktheid van 114 talen blijft staan. De algemene broncontrole en PR-voorbereiding worden afzonderlijk op de kandidaat beoordeeld.
+
+
+## Negende bouwronde: Edge en Rahul volgen hetzelfde werkstuk
+
+Basis `e7e2c216f47a638fb4df0929ddcc0438b8a9293d`. Het Edge-register, de bestaande framebrug en het Blikveld behouden nu de optionele exemplaaridentiteit. Rahul koppelt die aan de oorspronkelijke app en krijgt alleen het assistentmanifest van hetzelfde actieve exemplaar. De server saneert beide identiteiten en weigert een mismatch. Dit blijft schermcontext zonder uitvoeringsbevoegdheid; formulierinhoud wordt niet toegevoegd.
+
+Travel publiceert zijn acties vanuit de actieve host. Een achtergrondwidget kan de context van een andere host niet wissen. Verbergen, deactiveren en sluiten trekken de eigen context in. Oude callbacks en bevestigingen worden vóór uitvoering opnieuw getoetst aan eigenaar, Edge-binding, generatie en aanvraaginvoer. Een gewijzigde of gesloten context voert niet alsnog uit. Een al gestart bronverzoek wordt hiermee niet teruggedraaid.
+
+CURE: schuldreductie herstelt verloren identiteit en ongebonden callbacks; consolidatie gebruikt het bestaande register, de broker, host-lifecycle en Rahul-projectie; retirement vervangt onvoorwaardelijk wissen en splitst grote bronowners via de bestaande bundelaar met behoud van browserpaden. De contextpreflight houdt onbekenden rond routewaarneming, procesgraaf en commitgebonden PR-snapshot; dit is geen algemene kwalificatie.
+
+Bewijs op de nieuwe bronstand: **41 gerichte toetsen geslaagd**, waaronder een echte Chromiumproef met twee opt-in proefhosts, de echte Travel-Edge-adapter en broker, late bevestiging, gewijzigde invoer, sluiten/verbergen en Rahul-projectie. **70 regressietoetsen geslaagd** op de nieuwe build, waaronder native aanmaken/herstellen/sluiten en bestaande Travel-aanvraag, besluitvorming, antwoordverlies en toegankelijkheid. Geen overgeslagen toetsen. De meer-exemplaarproef is infrastructuurbewijs; de Travel-serverroutes gebruiken de bestaande enkelvoudige domeinapp.
+
+Echte domeinapps zijn nog niet vrijgegeven voor meerdere native exemplaren. Duurzaam bewaren/hervatten van volledige inhoud, bronobjectbinding en overdracht per app blijven open binnen P1. Het volledige widgetplan en releasekwalificatie zijn niet voltooid.
+
+De aanvullende framebrugronde slaagt met **9 toetsen** (overlap met de regressieronde): dezelfde bronobjectverwijzing met een ander exemplaar maakt de wachtende opdracht ongeldig, terwijl een nieuwe opdracht op het actuele exemplaar slaagt.
+
+De definitieve build, registers en appbeeldherkomst zijn vernieuwd. Alle **27 taalbewijstoetsen** slagen zonder overslaan; de bestaande grens voor productiegeschiktheid van 114 talen blijft staan. De algemene broncontrole eindigt met exitcode 0 (`Alles in orde`), evenals de ontwerpsysteemcontrole en `git diff --check`. De broncontrole meldt 912 vervallen brede APPWERKT-bewijzen; deze gerichte ronde vervangt die niet. Volledige PR-kwalificatie wordt afzonderlijk op de schone kandidaat geprobeerd.

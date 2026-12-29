@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T13:02:39.117Z",
-    "commit": "4632ded4001042ed4d13aeb6e74a83886a564bd4",
+    "op": "2026-12-29T15:28:22.156Z",
+    "commit": "53e709d135bd752a232d7102205416a88702de31",
     "broncommit": null,
-    "routesToen": 5801
+    "routesToen": 5807
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -17,9 +17,9 @@
         "sha256": "8892bc007bb14942ec8ca7c34befbb2e0884c4712828719e9c8d91a0476e27f0"
       },
       {
-        "pad": "dekking-835-kantoor.lijst",
-        "bytes": 7574,
-        "sha256": "36e63493c37fdc1845623de29cf6e937cfed89bbfa6504072a205a5253f42e69"
+        "pad": "dekking-835-terugboeken.lijst",
+        "bytes": 32669,
+        "sha256": "7782c63ca42db221bf812fe2d31161f5945285893db1275d904a571b2fa6febb"
       }
     ],
     "suiteStatus": null
@@ -2509,6 +2509,10 @@
     "POST /api/office/asset/fees",
     "POST /api/office/asset/overzicht",
     "POST /api/office/asset/terugkoop",
+    "POST /api/office/asset/terugkoop/opties",
+    "POST /api/office/asset/terugkoop/risico",
+    "POST /api/office/asset/terugkoop/risico/open",
+    "POST /api/office/asset/terugkoop/risico/opties",
     "POST /api/office/asset/waarde",
     "POST /api/office/atelier",
     "POST /api/office/atelier/collectie",
@@ -4437,6 +4441,8 @@
     "POST /api/supplier/care/agenda",
     "POST /api/supplier/care/gemist",
     "POST /api/supplier/care/nietverschenen",
+    "POST /api/supplier/care/termijn",
+    "POST /api/supplier/care/terugbetaal",
     "POST /api/supplier/care/vastleggen",
     "POST /api/supplier/carriere/bevestig",
     "POST /api/supplier/carriere/intrek",

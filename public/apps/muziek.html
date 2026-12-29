@@ -387,14 +387,9 @@
   }
   async function vraagRahul(zin) {
     if (kiesOpZin(zin)) return;
-    if (!token) { zeg('Zeg bijvoorbeeld "iets voor bij het diner", "strand" of "focus" en ik kies het station.'); return; }
-    try {
-      const r = await fetch('/api/fluister', { method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ q: zin }) });
-      const j = await r.json();
-      zeg(j && j.antwoord ? j.antwoord : 'Zeg een sfeer en ik kies het station.');
-    } catch (e) { zeg('Zeg een sfeer ("diner", "strand", "focus") en ik kies het station.'); }
+    /* Geen sfeer herkend: de vraag gaat naar de ene Rahul van het huis (shared/rahul-tab.js). */
+    const R = window.RTGMetgezel && window.RTGMetgezel.rahul;
+    if (!R || await R(zin) === false) zeg('Zeg bijvoorbeeld "iets voor bij het diner", "strand" of "focus" en ik kies het station.');
   }
   if (window.Spraak) Spraak.koppel($('#micKnop'), { opTekst: vraagRahul,
     nietVerstaan: () => zeg('Dat verstond ik net niet. Zeg bijvoorbeeld "iets voor bij het diner".') });

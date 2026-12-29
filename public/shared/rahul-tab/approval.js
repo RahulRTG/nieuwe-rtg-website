@@ -8,7 +8,18 @@
   function create(opts) {
     var page = opts.page, win = opts.win, open = [], auth = '', path = '', boundOwner = '', boundContext = null, generatie = 0;
     var label = page.querySelector('[data-approval]'), button = page.querySelector('[data-approve]');
-    function clear() { generatie++; open = []; auth = ''; path = ''; boundOwner = ''; boundContext = null; label.textContent = 'Geen open voorstel'; button.hidden = true; }
+    /* Dezelfde knop ook onder het antwoord: op een telefoon staat het beslisvak twee
+       schermen lager, en dan mist u dat er iets op u wacht. Er blijft een bevestigweg. */
+    function onderAntwoord(tekst) {
+      var log = page.querySelector('.rtg-command-log'), oud = page.querySelector('[data-voorstel]');
+      if (oud && oud.remove) oud.remove();
+      if (!tekst || !log || !log.after || !win.document) return;
+      var b = win.document.createElement('button');
+      b.type = 'button'; b.className = 'ds-knop rtg-rahul-plek'; b.setAttribute('data-voorstel', '');
+      b.textContent = 'Controleer en bevestig: ' + tekst; b.onclick = function () { button.click(); };
+      log.after(b);
+    }
+    function clear() { onderAntwoord(''); generatie++; open = []; auth = ''; path = ''; boundOwner = ''; boundContext = null; label.textContent = 'Geen open voorstel'; button.hidden = true; }
     function pastBij(c) {
       try { return !!c && !!win.RTGLiveTwin && typeof win.RTGLiveTwin.pastBij === 'function' && win.RTGLiveTwin.pastBij(c) === true; }
       catch (e) { return false; }
@@ -23,7 +34,7 @@
       var world = isMember ? 'member' : data && data.goedkeuringWereld === 'staff' ? 'staff' : 'supplier';
       path = '/api/' + world + '/doe/bevestig'; var proposal = open[0];
       if (!proposal) { clear(); return; }
-      label.textContent = proposal.samenvatting || proposal.pad || 'Voorstel klaar'; button.hidden = false;
+      label.textContent = proposal.samenvatting || proposal.pad || 'Voorstel klaar'; button.hidden = false; onderAntwoord(label.textContent);
     }
     async function confirm() {
       await opts.sync(); var proposal = open[0], owner = opts.owner(), ronde = generatie, context = boundContext;

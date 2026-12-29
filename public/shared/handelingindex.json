@@ -1,4 +1,4 @@
-{"versie":1,"uitleg":"Gegenereerd door scripts/handelingindex.js uit de knoppen en tabs van de schermen zelf. Een rij zegt waar een handeling woont en brengt je erheen; hij voert niets uit. Bewerk dit bestand niet met de hand.","aliassen":{},"vervallen":[],"items":[
+{"versie":1,"uitleg":"Gegenereerd door scripts/handelingindex.js uit de knoppen en tabs van de schermen zelf. Een rij zegt waar een handeling woont en brengt je erheen; hij voert niets uit. Bewerk dit bestand niet met de hand.","aliassen":{},"vervallen":["uitgaan.rahulFab"],"items":[
 {"id":"gast.bAanschuif","label":"Aanschuiven","app":"Aan tafel","wereld":"LivingOS","url":"/apps/gast.html","later":1},
 {"id":"gast:afrekenen","label":"Afrekenen","app":"Aan tafel","wereld":"LivingOS","url":"/apps/gast.html"},
 {"id":"gast.bBestel","label":"Bestellen","app":"Aan tafel","wereld":"LivingOS","url":"/apps/gast.html","later":1},
@@ -1374,7 +1374,6 @@
 {"id":"scherm:spiegel-hoofdscherm","label":"Spiegel hoofdscherm","app":"Tweede scherm","wereld":"LivingOS","url":"/apps/scherm.html","voor":"zaak"},
 {"id":"uitgaan:aanmelden","label":"Aanmelden","app":"Uitgaan","wereld":"LivingOS","url":"/apps/uitgaan.html"},
 {"id":"uitgaan:afmelden","label":"Afmelden","app":"Uitgaan","wereld":"LivingOS","url":"/apps/uitgaan.html"},
-{"id":"uitgaan.rahulFab","label":"Vraag Rahul","app":"Uitgaan","wereld":"LivingOS","url":"/apps/uitgaan.html"},
 {"id":"life.nWeg","label":"Kaart weggooien","app":"Vandaag","wereld":"LivingOS","url":"/apps/life.html"},
 {"id":"life.tKoppel","label":"Koppelen","app":"Vandaag","wereld":"LivingOS","url":"/apps/life.html"},
 {"id":"life.gwMaak","label":"Toevoegen","app":"Vandaag","wereld":"LivingOS","url":"/apps/life.html"},

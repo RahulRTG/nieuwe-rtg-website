@@ -1406,9 +1406,16 @@ langs Agenda, Notities, Pay, de widgets en Rahul; zij loopt **niet** elk scherm 
 | Gelden overal dezelfde rechten? | **ja, in de proef** | app, widget en Rahul weigeren dezelfde onbekende sessie. Handelingen van kantoor en zaak staan niet bij een lid |
 | Kunt u terug? | **terug: ja. Ongedaan maken: per functie** | een algemene "maak ongedaan" bestaat niet (EXECUTIE.md) |
 | Doet een nieuwe functie vanzelf mee? | **ja, als vindbare handeling** | een nieuwe knop laat de controle zakken tot hij in het register staat. Zelf uitvoeren door Rahul blijft een besluit per route |
-| Kan het oude weg? | **ja, voor een deel** | zie hieronder |
+| Kan het oude weg? | **ja: zes eigen Rahul-chats zijn vervangen** | zie hieronder |
 
-**Wat weg kan.** Zes schermen (camera, gemeente, mall, muziek, overheid, uitgaan)
-hebben nog een eigen Rahul-vraagvak dat rechtstreeks `/api/fluister` aanroept en alleen
-de tekst toont. Een voorstel dat Rahul ter bevestiging klaarzet, ziet u daar niet. Ze
-horen naar de ene ingang; pas daarna gaat de eigen code eruit.
+**Wat weg is.** Zes schermen (camera, gemeente, mall, muziek, overheid, uitgaan) hadden
+nog een eigen lijn naar `/api/fluister` die alleen de tekst toonde. Een voorstel dat op
+bevestiging wachtte, zag u daar niet. Die code is weg; de vraag gaat naar de ene Rahul.
+De voorbeeldvragen per tabblad van Gemeente en Overheid zijn gebleven
+(`window.RTGRahulVragen`), en camera en muziek proberen eerst hun eigen vakkennis. De
+bevestigknop staat nu, op elk scherm, ook direct onder het antwoord: op een telefoon stond
+hij twee schermen lager. `test/rahul-een-ingang.e2e.js` houdt dit vast.
+
+**Wat nog een eigen vak heeft.** De balies `gemeenteloket`, `rijksloket` en `gemeentepda`
+praten met de assistent van hun eigen dienst en niet met de Rahul van het lid. Die zijn
+hier niet aangeraakt.

@@ -691,3 +691,8 @@ regressies in de gewone testsuite. Er is geen veilige productconsolidatie of
 codeverwijdering aangetoond en die is daarom niet uitgevoerd. Dit is geen
 onafhankelijk beheerd examen en geen algemene oplossing voor semantische
 consolidatie, code retirement of Behavioral Evolution Control.
+
+De bestaande mutatiemotor mat vier semantiektoetsen groen, een assertiefout
+wanneer het garantieveto uit de vergelijker wordt verwijderd, en opnieuw vier
+groen na herstel. Daarmee is gecontroleerd dat de domeinproef werkelijk faalt
+als CURE een kortere maar onveilige variant zou voorstellen.

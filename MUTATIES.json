@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T00:40:14.248Z",
-    "commit": "176879ced",
+    "op": "2026-12-29T00:53:10.937Z",
+    "commit": "6caba6dfd",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -5206,6 +5206,21 @@
       "operator": "optie-uit#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "cure-semantiek.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalvergelijking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-semantics-proof/cure-semantiek.test.js.evidence.json",
+        "sha256": "f866b902f062b893276fcba01cd65df91bd9e6e3864e533a6645baf5ac2d0137",
+        "commit": "6caba6dfd9e47a87620509c92c8c6bb602425037",
+        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
+        "testSha256": "1b244834763071de17ac4f1dd7e9984e37d64a951f3bd8e69e5769f3886a6753"
+      }
     },
     "dagcoach.test.js": {
       "soort": "server",

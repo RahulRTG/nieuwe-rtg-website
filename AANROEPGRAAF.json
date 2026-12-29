@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "01b9291b9",
+  "commit": "ee5b28d7e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6854,9 +6854,9 @@
  "gemeten": {
   "bestanden": 5777,
   "nietGelezen": 0,
-  "aanroepen": 221390,
-  "kanten": 39799,
-  "kantenLokaal": 24109,
+  "aanroepen": 221410,
+  "kanten": 39801,
+  "kantenLokaal": 24111,
   "kantenIngevoerd": 4866,
   "kantenLid": 4133,
   "kantenViaKern": 5317,
@@ -6865,23 +6865,23 @@
   "kantenUitFabriek": 616,
   "kantenViaKernZonderSymbool": 4773,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 161594,
-  "onopgelosteNamen": 16962,
+  "onopgelosteAanroepen": 161610,
+  "onopgelosteNamen": 16964,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44988,
+   "ingebouwd": 44996,
    "externeModule": 1269,
    "kader": 13465,
    "contextobject": 22507,
    "uitgepaktObject": 1841,
-   "lokaleWaarde": 30406,
-   "methodeOpWaarde": 45699,
+   "lokaleWaarde": 30409,
+   "methodeOpWaarde": 45704,
    "overig": 1419
   },
   "opgelostPct": 27,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 16094,
+  "symbolenMetAanroeper": 16096,
   "routesMetSymbool": 3531,
   "routeSymboolKanten": 7642
  },
@@ -35718,7 +35718,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 41830
+   "aantal": 41835
   },
   {
    "naam": "require",
@@ -35750,11 +35750,11 @@
   },
   {
    "naam": "Object.assign",
-   "aantal": 2616
+   "aantal": 2620
   },
   {
    "naam": "Array.isArray",
-   "aantal": 2546
+   "aantal": 2547
   },
   {
    "naam": "nu",
@@ -35770,7 +35770,7 @@
   },
   {
    "naam": "Object.keys",
-   "aantal": 1182
+   "aantal": 1183
   },
   {
    "naam": "Object.freeze",
@@ -35798,7 +35798,7 @@
   },
   {
    "naam": "JSON.stringify",
-   "aantal": 669
+   "aantal": 671
   },
   {
    "naam": "Date.now",
@@ -35895,11 +35895,11 @@
     },
     {
      "naam": "Object.assign",
-     "aantal": 2616
+     "aantal": 2620
     },
     {
      "naam": "Array.isArray",
-     "aantal": 2546
+     "aantal": 2547
     },
     {
      "naam": "Math.round",
@@ -35911,7 +35911,7 @@
     },
     {
      "naam": "Object.keys",
-     "aantal": 1182
+     "aantal": 1183
     },
     {
      "naam": "Object.freeze",
@@ -35935,7 +35935,7 @@
     },
     {
      "naam": "JSON.stringify",
-     "aantal": 669
+     "aantal": 671
     },
     {
      "naam": "Date.now",
@@ -35948,7 +35948,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 41805
+     "aantal": 41810
     },
     {
      "naam": "CallExpression",
@@ -240988,11 +240988,27 @@
   },
   {
    "vanBestand": "server/kern/stuur/luspakket.js",
+   "van": "planEenKeer",
+   "naarBestand": "server/kern/stuur/luspakket.js",
+   "naar": "gelijk",
+   "hoe": "lokaal",
+   "lijn": 35
+  },
+  {
+   "vanBestand": "server/kern/stuur/luspakket.js",
+   "van": "toolTekst",
+   "naarBestand": "server/kern/stuur/luspakket.js",
+   "naar": "planEenKeer",
+   "hoe": "lokaal",
+   "lijn": 56
+  },
+  {
+   "vanBestand": "server/kern/stuur/luspakket.js",
    "van": "lusPakket",
    "naarBestand": "server/kern/ai/contextpakket.js",
    "naar": "stelContextSamen",
    "hoe": "ingevoerd",
-   "lijn": 56
+   "lijn": 84
   },
   {
    "vanBestand": "server/kern/stuur/lusregels.js",

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "01b9291b9",
-  "seconden": 16.6,
+  "commit": "ee5b28d7e",
+  "seconden": 9.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -9067,7 +9067,7 @@
   "nietGelezen": 362,
   "waarvanBundeldeel": 362,
   "waarvanParsefout": 0,
-  "symbolen": 34459,
+  "symbolen": 34461,
   "bestandenMetUitvoer": 5850,
   "uitvoerMetNamen": 2636,
   "uitvoerOnvolledig": 13,
@@ -191208,21 +191208,33 @@
    "bestand": "server/kern/stuur/luspakket.js",
    "symbolen": [
     {
+     "naam": "planEenKeer",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": true
+    },
+    {
+     "naam": "gelijk",
+     "soort": "pijl",
+     "lijn": 33,
+     "geexporteerd": false
+    },
+    {
      "naam": "toolTekst",
      "soort": "functie",
-     "lijn": 27,
+     "lijn": 55,
      "geexporteerd": true
     },
     {
      "naam": "inkort",
      "soort": "functie",
-     "lijn": 34,
+     "lijn": 62,
      "geexporteerd": true
     },
     {
      "naam": "lusPakket",
      "soort": "functie",
-     "lijn": 43,
+     "lijn": 71,
      "geexporteerd": true
     }
    ],
@@ -191231,6 +191243,7 @@
     "namen": [
      "inkort",
      "lusPakket",
+     "planEenKeer",
      "toolTekst"
     ]
    },

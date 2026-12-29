@@ -14,10 +14,16 @@
 
 module.exports = (kern, hulp) => {
   const { accounts, crypto, db, findSupplier, haversine, klokVan, logActivity, loginFails,
-    noteFailedTry, pinSlot, rememberSession, save, sessieregister, supplierState } = hulp;
+    noteFailedTry, pinSlot, rememberSession, save, sessieregister, supplierState, tooManyTries } = hulp;
 
 require('./library')(kern, hulp);
 require('./loop-fabric')(kern, hulp);
+
+/* De rem voor elke deur die binnen een sessie het wachtwoord vraagt. Eén
+   instantie, bij de accounts: `member` mag de pogingenteller zelf niet lezen
+   (./domeingrens.js), en twee instanties tellen elkaars lopende pogingen niet. */
+accounts.wachtwoordBevestiging = require('../kern/identiteit/wachtwoordbevestiging')
+  .maakWachtwoordBevestiging({ accounts, tooManyTries, noteFailedTry, loginFails });
 
 /* Het werkvenster (kern/werkvenster.js): de werkgever bepaalt wanneer
    personeel op de werkpagina en de PDA mag; de server dwingt dat af bij elke

@@ -322,8 +322,6 @@ const { loginFails, tooManyTries, noteFailedTry } =
   });
 // de gedeelde rem voor elke deur die een tweede-factorcode toetst
 const tweedeStapRem = require('./kern/identiteit/tweedestap-rem').maakTweedeStapRem({ tooManyTries, noteFailedTry, loginFails });
-// en die voor elke deur die binnen een sessie het wachtwoord vraagt: bij de accounts, geen eigen kern-naam
-accounts.wachtwoordBevestiging = require('./kern/identiteit/wachtwoordbevestiging').maakWachtwoordBevestiging({ accounts, tooManyTries, noteFailedTry, loginFails });
 
 // de demo-inlog (Rahul / Imran) voor elk kanaal: zie ./kern/identiteit/demo-inlog.js
 const { DEMO_USER, DEMO_PASS, DEMO_SUPPLIER, hasCred, checkCred } = require('./kern/identiteit/demo-inlog');

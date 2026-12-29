@@ -23,7 +23,7 @@ window.SPart.vragenbank = function () {
       '<div class="rij h-mt50"><button class="knop p" id="vbBewaar" type="button">Bewaar de vraag</button>' +
       '<button class="knop" id="vbLeeg" type="button">Maak leeg</button></div>' +
       '<div class="kop h-mt50">Vragen uit een ander systeem</div>' +
-      '<label class="ds-schoolveld">Vraagbestand (QTI, Moodle)<input class="veld" type="file" id="vbBestand" accept=".zip,.imscc,.xml"></label><div id="vbUit" role="status"></div>' +
+      '<label class="ds-schoolveld">Vraagbestand (QTI, Moodle)<input class="veld" type="file" id="vbBestand" accept=".zip,.imscc,.xml"></label><div class="kop h-mt50">Vragen laten voorbereiden</div><div id="vbAi"></div><div id="vbUit" role="status"></div>' +
       '<div class="kop h-mt50">In uw vragenbank</div><div id="vbLijst"></div><div id="vbSchool"></div>';
     q('vbBewaar').addEventListener('click', bewaar);
     q('vbLeeg').addEventListener('click', leeg);
@@ -66,7 +66,7 @@ window.SPart.vragenbank = function () {
   function knop(wat, id, tekst) { return '<button class="knop" type="button" data-vb' + wat + '="' + esc(id) + '">' + tekst + '</button> '; }
   function regel(v, knoppen) {
     return '<div class="item"><span><span class="ds-schooltekst">' + esc(v.vraag) + '</span><br><span class="stil">Goed: ' + esc([v.antwoord].concat(v.ook).join(' of ')) +
-      (v.opties ? '. Keuzes: ' + esc(v.opties.join(', ')) : '') + (v.gebruik ? '. Van ' + esc(v.gebruik.houder) : '') + (v.van ? '. Gedeeld door ' + esc(v.van) : '') + (v.dicht ? '. ' + esc(v.dicht) : '') +
+      (v.opties ? '. Keuzes: ' + esc(v.opties.join(', ')) : '') + (v.gebruik ? '. Van ' + esc(v.gebruik.houder) : '') + (v.ai ? '. Met AI voorbereid' : '') + (v.van ? '. Gedeeld door ' + esc(v.van) : '') + (v.dicht ? '. ' + esc(v.dicht) : '') +
       '</span></span><span class="rij">' + knoppen + '</span></div>';
   }
   function weg(id) {
@@ -98,13 +98,17 @@ window.SPart.vragenbank = function () {
   kl('/school/toets/bibliotheek').then(function (r) {
     if (!zelfde()) return;
     if (r.body.error) { vak.textContent = r.body.error; return; }
-    vak.doelen = r.body.groepen.map(function (g) { return { naam: 'Groep ' + g.groep, doelen: g.doelen }; })
-      .concat(r.body.fasen.map(function (f) { return { naam: f.trapNaam + ', ' + f.naam, doelen: f.doelen }; }))
-      .map(function (b) {
-        return '<optgroup label="' + esc(b.naam) + '">' + b.doelen.filter(function (d) { return d.oefenbaar; }).map(function (d) {
+    var blokken = r.body.groepen.map(function (g) { return { naam: 'Groep ' + g.groep, doelen: g.doelen }; })
+      .concat(r.body.fasen.map(function (f) { return { naam: f.trapNaam + ', ' + f.naam, doelen: f.doelen }; }));
+    // een toetsvraag kan alleen bij een oefenbaar doel; een les bij elk doel
+    function keuzes(alle) {
+      return blokken.map(function (b) {
+        return '<optgroup label="' + esc(b.naam) + '">' + b.doelen.filter(function (d) { return alle || d.oefenbaar; }).map(function (d) {
           return '<option value="' + esc(d.id) + '">' + esc(d.naam) + ' (' + esc(d.vak) + ')</option>';
         }).join('') + '</optgroup>';
       }).join('');
+    }
+    vak.doelen = keuzes(false); vak.alle = keuzes(true);
     kader();
   });
 };

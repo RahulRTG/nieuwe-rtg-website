@@ -37,6 +37,8 @@ const zetMee = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolmeelezen.test.js: ' + gemeten; return r; };
 const zetLijn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolleerlijn.test.js: ' + gemeten; return r; };
+const zetAi = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolaiconcept.test.js: ' + gemeten; return r; };
 const zetVraag = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolvragenbank.test.js: ' + gemeten; return r; };
 /* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
@@ -73,6 +75,7 @@ const CONTRACTEN = Object.fromEntries([
   zet('module/kopieer', KLAS, DUBBELTIK),
   zetIn('invoer/neem', KLAS, DUBBELTIK),
   zetIn('invoer/lees', KLAS, 'na het lezen staat er geen module in de klas; alleen de virusscanner noteert elke keuring'),
+  zetAi('ai-concept', KLAS, 'geeft een voorstel; na de aanvraag staat er niets nieuws in de klas of de vragenbank'),
   zetVraag('vraag/bewaar', KLAS, DUBBELTIK),
   zetVraag('vraag/weg', KLAS, 'de tweede keer staat hij er al niet meer; een klaarstaande toets houdt zijn kopie'),
   zetVraag('vraag/deel', KLAS, 'de tweede keer staat hij er al: verplaatst 0 en geen tweede exemplaar'),

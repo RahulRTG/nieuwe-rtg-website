@@ -11,12 +11,15 @@ const { leesLink, GRONDEN } = require('../kern/lesroute');
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 
 /* Vult het stuk `s` aan uit de invoer `x`; geeft een foutmelding of null. */
-function leesEigen(s, x, schoon) {
+function leesEigen(s, x, schoon, oud) {
   if (s.soort === 'uitleg') { s.tekst = schoon(x.tekst, 8000); if (!s.tekst) return 'Een stuk uitleg heeft tekst nodig.'; }
   else { s.url = leesLink(x.url); if (!s.url) return 'Geef een volledig https-adres op.'; }
   const doel = String(x.doel || '').trim();
   if (doel && !Object.hasOwn(DOELEN, doel)) return 'Dit leerdoel staat niet in de leerlijn.';
   if (doel) s.doel = doel;
+  /* Wat AI voorbereidde, blijft dat dragen: een bestaand stuk raakt het merk niet
+     kwijt als een oproep het weglaat. */
+  if (s.soort === 'uitleg' && (x.ai || (oud && oud.ai))) s.ai = { nagekeken: x.ai ? x.ai.nagekeken === true : oud.ai.nagekeken };
 
   // overgenomen tekst hoort ook van iemand; bij eigen uitleg blijft dit leeg
   const g = x.gebruik;

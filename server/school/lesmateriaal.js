@@ -19,6 +19,7 @@ const { datum } = require('../lib/klok');
 const { SOORTEN, MAX_STUKKEN, moduleAf, kring } = require('../kern/lesroute');
 
 const { leesEigen } = require('./lesmateriaal-herkomst');
+const { nogNaTeKijken } = require('../kern/lesconcept');
 const { kopieerStukken } = require('./lesmateriaal-kopie');
 const maakMeelezen = require('./lesmateriaal-meelezen');
 
@@ -42,7 +43,7 @@ module.exports = (sctx) => {
       if (!SOORTEN.includes(soort)) return { error: 'Kies een soort: ' + SOORTEN.join(', ') + '.' };
       const bekend = (oud || []).find(s => s.id === x.id && s.soort === soort && !stukken.some(y => y.id === s.id));
       const s = { id: bekend ? bekend.id : rid(4), soort, titel: schoon(x.titel, 100) };
-      if (soort === 'uitleg' || soort === 'link') { const fout = leesEigen(s, x, schoon); if (fout) return { error: fout }; }
+      if (soort === 'uitleg' || soort === 'link') { const fout = leesEigen(s, x, schoon, bekend); if (fout) return { error: fout }; }
       if (soort === 'doel') {
         const d = eigenVeld(DOELEN, String(x.ref || ''));
         if (!d) return { error: 'Dit leerdoel staat niet in de leerlijn.' };
@@ -74,6 +75,8 @@ module.exports = (sctx) => {
     if (st.error) return st;
     const zichtbaar = d.zichtbaar === true;
     if (zichtbaar && !st.stukken.length) return { error: 'Zet er eerst iets in; een lege module hoeft niemand te zien.' };
+    const ai = zichtbaar ? nogNaTeKijken(st.stukken) : [];
+    if (ai.length) return { error: 'Lees eerst na wat AI voorbereidde: ' + ai.map(s => s.titel).join(', ') + '. Bewaar de module zolang als concept.' };
     const velden = { titel, intro: schoon(d.intro, 600), vanaf: vanaf || null, na, zichtbaar, stukken: st.stukken };
     const dicht = meelezen.magOpen(k, oud, velden);
     return dicht ? { error: dicht } : { velden };
@@ -143,6 +146,7 @@ module.exports = (sctx) => {
   });
 
   require('./lesmateriaal-leerling')(sctx, { zoek, vandaag });
+  require('./ai-concept')(sctx); // AI bereidt voor, de leraar kijkt na
   require('./vragenbank')(sctx); // eigen toetsvragen, ook uit een ander systeem
   require('./invoer')(sctx, { leesModule, max: MAX_MODULES });
 };

@@ -22,16 +22,17 @@ window.SPart.vragenInvoer = function (d0) {
     var over = d.nietMee.length ? '<div class="kop h-mt50">Komt niet mee</div>' + d.nietMee.map(function (x) { return '<div class="stil">' + esc(x.wat) + ': ' + x.aantal + '</div>'; }).join('') : '';
     if (!d.vragen.length) { q('vbUit').innerHTML = '<p class="stil">Geen van deze vragen kunnen wij overnemen.</p>' + over; return; }
     q('vbUit').innerHTML = '<p class="stil">' + esc(d.uitleg) + '</p>' + d.vragen.map(function (v, i) {
-      return '<div class="item"><label><input type="checkbox" data-vbmee="' + i + '" checked> <span class="ds-schooltekst">' + esc(v.vraag) + '</span><br><span class="stil">Goed: ' +
+      return '<div class="item"><label><input type="checkbox" data-vbmee="' + i + '"' + (d.ai ? '' : ' checked') + '> <span class="ds-schooltekst">' + esc(v.vraag) + '</span><br><span class="stil">Goed: ' +
         esc([v.antwoord].concat(v.ook).join(' of ')) + (v.opties ? '. Keuzes: ' + esc(v.opties.join(', ')) : '') + '</span></label></div>';
     }).join('') + over +
-      '<div class="kop h-mt50">Waar horen de gekozen vragen bij?</div>' + doelkeuze('vbInDoel', 'Leerdoel') +
-      '<p class="stil">Horen ze bij verschillende leerdoelen, neem ze dan in delen over.</p><div class="kop h-mt50">Van wie zijn deze vragen?</div>' +
+      '<div class="kop h-mt50">Waar horen de gekozen vragen bij?</div>' + doelkeuze('vbInDoel', 'Leerdoel') + (d.ai ? '<p class="stil">Vink alleen vragen aan die u hebt nagelezen.</p>' :
+      '<p class="stil">Horen ze bij verschillende leerdoelen, neem ze dan in delen over.</p>') + '<div class="kop h-mt50">Van wie zijn deze vragen?</div>' +
       '<div class="rij"><select class="veld" id="vbGrond" aria-label="Op welke grond gebruikt u dit"><option value="">Kies het gebruiksrecht</option>' +
       '<option value="eigen-werk">Eigen werk</option><option value="open-licentie">Open licentie</option><option value="licentie">Licentie van de school</option></select>' +
       '<input class="veld" id="vbHouder" maxlength="120" placeholder="Maker of uitgever" aria-label="Maker of uitgever">' +
       '<label class="stil">Mag tot en met <input class="veld" id="vbTot" type="date"></label></div>' +
       '<div class="rij h-mt50"><button class="knop p" id="vbNeem" type="button">Zet in de vragenbank</button><button class="knop" id="vbStop" type="button">Klaar met dit bestand</button></div>';
+    if (d.ai) { q('vbInDoel').value = d.doel; q('vbGrond').value = 'eigen-werk'; }
     q('vbStop').addEventListener('click', function () { q('vbUit').innerHTML = ''; });
     q('vbNeem').addEventListener('click', function () {
       var vink = Array.prototype.slice.call(vak.querySelectorAll('[data-vbmee]:checked:not(:disabled)')), doel = q('vbInDoel').value;
@@ -45,10 +46,12 @@ window.SPart.vragenInvoer = function (d0) {
         knop.disabled = false;
         if (r.body.error) return meld(r.body.error);
         // wat al in de bank staat, gaat uit; de rest kan bij een ander leerdoel
-        vak.querySelectorAll('[data-vbmee]').forEach(function (b) { if (vink.indexOf(b) >= 0) b.disabled = true; else if (!b.disabled) b.checked = true; });
+        vak.querySelectorAll('[data-vbmee]').forEach(function (b) { if (vink.indexOf(b) >= 0) b.disabled = true; else if (!b.disabled) b.checked = !d.ai; });
         meld(r.body.bewaard + (r.body.bewaard === 1 ? ' vraag staat' : ' vragen staan') + ' in de vragenbank.' + (r.body.alAanwezig ? ' Er stonden er al ' + r.body.alAanwezig + '.' : '')); laad();
       }, function () { knop.disabled = false; meld('Overnemen lukte niet. Probeer het opnieuw.'); });
     });
   }
   q('vbBestand').addEventListener('change', kies);
+  P.aiConcept.paneel(q('vbAi'), 'vbAi', 'vragen', vak.doelen, function (d) { voorstel(Object.assign({ nietMee: [] }, d)); q('vbUit').scrollIntoView({ block: 'start' }); });
+  if (q('modAi')) P.aiConcept.paneel(q('modAi'), 'modAi', 'les', vak.alle, function (d) { P.lesconcept.neem(d); });
 };

@@ -1258,6 +1258,23 @@ leeftijdspoort is gebleven. Een ouder leest mee en krijgt geen oefenknop.
 5. **LibraryOS-teksten mogen in een les**, alleen om te lezen, met bronvermelding en
    zonder leesgegevens te bewaren. Vervalt het recht, dan gaat de tekst dicht.
 
+### AI bereidt voor, de leraar kijkt na
+
+`kern/lesconcept.js` laat een model een les of toetsvragen voorbereiden bij een
+leerdoel; `school/ai-concept.js` geeft dat als voorstel terug en bewaart niets.
+
+- Elk voorbereid stuk van een les draagt een merk. Zolang een leraar het niet heeft
+  nagekeken, weigert de server de module zichtbaar te maken, ook als de oproep het merk
+  weglaat. De leerling ziet daarna dat AI hielp.
+- Bij toetsvragen staat geen vinkje vooraf aan. Een vraag zonder precies een goed
+  antwoord valt af.
+- Er gaat niets over een leerling mee. Staat er een naam uit de klas in de wens, dan gaat
+  de aanvraag niet door. Dat vangt de namen in deze klas, niet elke omschrijving.
+- Zonder model komt er een melding en geen verzonnen les.
+
+Gemeten met een nagebootste modelserver (`test/schoolaiconcept.test.js`). Hoe goed de
+lessen van een echt model zijn, is nog niet beoordeeld.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een

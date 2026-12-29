@@ -55,7 +55,7 @@ module.exports = (sctx) => {
       if (new Set(opties).size !== opties.length) return { error: 'Twee keuzes zijn precies gelijk.' };
       if (!opties.includes(a)) return { error: 'Het goede antwoord staat niet tussen de keuzes.' };
     } else ook = [...new Set((Array.isArray(x.ook) ? x.ook : []).map(o => net(o, 200)).filter(o => o && o !== a))].slice(0, MAX_OOK);
-    return { vraag: { doel: doel.id, v, a, opties, ook } };
+    return { vraag: Object.assign({ doel: doel.id, v, a, opties, ook }, x.ai === true ? { ai: true } : {}) };
   }
 
   router.post('/school/vraag/lees', async (req, res) => {
@@ -110,7 +110,7 @@ module.exports = (sctx) => {
   router.post('/school/vraag/lijst', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const dag = nu().slice(0, 10), w = B.wie(k, req.body), school = B.vanSchool(k), naam = (id) => (DOELEN[id] || {}).naam || id;
-    const toon = (q) => ({ id: q.id, doel: q.doel, doelNaam: naam(q.doel), vraag: q.v, antwoord: q.a, opties: q.opties, ook: q.ook, gebruik: q.gebruik, dicht: gebruikDicht(q, dag) });
+    const toon = (q) => ({ id: q.id, doel: q.doel, doelNaam: naam(q.doel), vraag: q.v, antwoord: q.a, opties: q.opties, ook: q.ook, ai: !!q.ai, gebruik: q.gebruik, dicht: gebruikDicht(q, dag) });
     // de schoolbank kan duizenden vragen hebben: eerst de aantallen, de vragen per leerdoel
     const per = new Map();
     for (const q of school) per.set(q.doel, (per.get(q.doel) || 0) + 1);

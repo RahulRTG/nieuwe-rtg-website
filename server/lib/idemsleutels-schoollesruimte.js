@@ -33,6 +33,7 @@ const SLEUTELS = {
   'POST /api/leerstof/peiling-antwoord': { nietIdempotent: true, waarom: 'het vraagnummer weigert een tweede antwoord met 409; in een volgende check is dezelfde oproep een nieuw antwoord' },
   'POST /api/rtf/leerling/peiling-antwoord': { nietIdempotent: true, waarom: 'het vraagnummer weigert een tweede antwoord met 409; in een volgende check is dezelfde oproep een nieuw antwoord' },
   'POST /api/foundation/school/vraag/weg': { zelfdeVerzoek: true },        // op id, en een id komt nooit terug
+  'POST /api/foundation/school/ai-concept': { nietIdempotent: true, waarom: 'geeft een voorstel en bewaart niets; opnieuw vragen hoort een nieuw voorstel te geven' },
   'POST /api/foundation/school/vraag/lees': { nietIdempotent: true,
     waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },
   'POST /api/foundation/school/invoer/lees': { nietIdempotent: true,

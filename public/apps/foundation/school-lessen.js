@@ -24,6 +24,7 @@
       : '<div class="mini">Je vindt hem hieronder bij ' + (s.soort === 'toets' ? 'Toetsen' : 'Opdrachten') + '.</div>';
     // wie iets overneemt, noemt de maker; ook voor de klas
     if (s.gebruik && !s.dicht) binnen += '<div class="mini">Bron: ' + esc(s.gebruik.houder) + '</div>';
+    if (s.ai) binnen += '<div class="mini">Voorbereid met AI, nagekeken door je leraar.</div>';
     return '<div class="h-my40"><b>' + esc(s.titel) + '</b> <span class="mini">' + SOORT[s.soort] + (s.af && !s.dicht ? ' · af' : '') + '</span>' + binnen +
       (s.zelfAf && !ouder && !s.dicht ? '<button class="knop grijs mini" data-stuk="' + esc(x.klas.code) + '|' + esc(m.id) + '|' + esc(s.id) + '|' + (s.af ? '0' : '1') + '">' +
         (s.af ? 'Zet weer open' : 'Dit heb ik gedaan') + '</button>' : '') + '</div>';

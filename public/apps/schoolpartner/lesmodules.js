@@ -42,6 +42,11 @@ window.SPart.lesmodules = function () {
     if (q('modNieuw')) q('modNieuw').addEventListener('click', schoon);
     inhoud(); stukken();
   }
+  // een AI-voorstel komt erbij; een ingevulde titel blijft
+  D.neem = function (d) {
+    if (!q('modTitel').value) { q('modTitel').value = d.titel; q('modIntro').value = d.intro; }
+    D.stukken = D.stukken.concat(d.stukken); stukken(); q('modStukken').scrollIntoView({ block: 'start' });
+  };
   function schoon() { D.id = null; D.stukken = []; vorm(); }
 
   function neem(s, body) {
@@ -74,9 +79,9 @@ window.SPart.lesmodules = function () {
     q('modStukken').innerHTML = D.stukken.map(function (s, i) {
       return '<div class="item"><span><b>' + esc(s.titel || s.ref) + '</b> <span class="stil">' + SOORT[s.soort] + H.regel(s) + '</span></span><span>' + H.knop(s, i) +
         (i ? '<button class="knop" data-op="' + i + '" aria-label="Zet hoger">Hoger</button> ' : '') +
-        '<button class="knop" data-eruit="' + i + '">Haal eruit</button></span></div>';
+        '<button class="knop" data-eruit="' + i + '">Haal eruit</button></span></div>' + P.aiConcept.nakijk(s, i);
     }).join('') || '<p class="stil">Er zit nog niets in deze module.</p>';
-    H.bind(q('modStukken'), D.stukken, stukken);
+    H.bind(q('modStukken'), D.stukken, stukken); P.aiConcept.bind(q('modStukken'), D.stukken);
     q('modStukken').querySelectorAll('[data-op]').forEach(function (b) {
       b.addEventListener('click', function () { var i = Number(b.dataset.op); D.stukken.splice(i - 1, 0, D.stukken.splice(i, 1)[0]); stukken(); });
     });
@@ -123,20 +128,7 @@ window.SPart.lesmodules = function () {
       });
     });
     M.bind(q('modLijst'), haal);
-    q('modHaal').addEventListener('click', function () {
-      var van = q('modVan').value.trim().toUpperCase();
-      kl('/school/module/lijst', { klasCode: van }).then(function (r) {
-        if (r.body.error) return meld(r.body.error);
-        q('modVanLijst').innerHTML = r.body.modules.map(function (m) {
-          return '<div class="item"><span>' + esc(m.titel) + '</span><button class="knop" data-neem="' + esc(m.id) + '">Neem over</button></div>';
-        }).join('') || '<p class="stil">Die klas heeft nog geen modules.</p>';
-        q('modVanLijst').querySelectorAll('[data-neem]').forEach(function (b) {
-          b.addEventListener('click', function () {
-            kl('/school/module/kopieer', { vanKlas: van, moduleId: b.dataset.neem }).then(function (r2) { meld(r2.body.error || r2.body.uitleg); haal(); });
-          });
-        });
-      });
-    });
+    P.moduleOvernemen(haal);
   }
 
   /* opnieuw: ook het formulier. Zonder dat blijft een half ingevuld concept

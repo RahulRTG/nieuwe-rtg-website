@@ -24,6 +24,7 @@ window.rtgCommissie = async function (vak, o) {
       (a.verkoper ? (a.verkoper === 'gratis' ? 'gratis ondernemer' : 'betaalde ondernemer') : 'abonnement onbekend') + ' · ' + esc(a.land) + ' · aanvaard door ' + esc(a.door) + '</span>' +
       '<label>Btw op de commissie <select><option value="">Nog niet vastgesteld</option>' + keuzes + '</select></label>' +
       '<button class="knop stil" type="button">Leg de btw vast</button></div>').join('') +
+    (d.factuurWacht.length ? '<p class="stil">De maandfactuur wacht op de zaak: ' + d.factuurWacht.map(x => esc(x.code) + ' (' + (x.op === 'btw-nummer' ? 'btw-nummer' : 'naam en adres') + ')').join(', ') + '.</p>' : '') +
     (d.uitTeZoeken.length ? '<p><b>Hier moet een mens beslissen</b></p>' : '') +
     d.uitTeZoeken.map(r => '<div class="rij ds-presentatie-velden-zonder-marge" data-comref="' + esc(r.ref) + '" data-comcode="' + esc(r.code) + '"><span><b>' + esc(r.ref) + '</b> · ' + esc(r.code) + ' · ' + eur(r.verkoopCenten) +
       '<br><span class="stil">' + esc(r.reden) + '</span></span>' +

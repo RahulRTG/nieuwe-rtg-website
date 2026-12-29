@@ -8,8 +8,7 @@
    PAS NA LEVERING EN BETALING. Een aanvraag, een reservering of een betaalde maar
    nog niet geleverde bestelling kost de zaak niets.
 
-   WELKE VERKOPEN NIET. Deurverkoop en de eigen kassa dragen geen lid en vallen
-   weg: de afspraak gaat over verkopen via RTG en niet over de hele omzet.
+   WELKE VERKOPEN NIET. Deurverkoop en de eigen kassa: die lopen niet via RTG.
 
    DE STANDEN
      geen          vastgesteld op 0 procent; er valt niets in te houden
@@ -80,15 +79,16 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
     const heel = naarCenten(v[TOTAAL[soort]]) || 0;
     const terug = v.terugbetaling ? (naarCenten(v.terugbetaling.bedrag) || 0) : heel;
     const deel = heel > 0 ? Math.min(1, Math.max(0, terug) / heel) : 1, c = v.verkoopcommissie;
-    const commissieCenten = Math.round(c.commissieCenten * deel), btwCenten = Math.round(c.btwCenten * deel);
-    return { commissieCenten, btwCenten, inhoudingCenten: commissieCenten + btwCenten };
+    /* Eerst het totaal, dan de btw daarin: zo verdeelt de creditnota het ook. */
+    const inhoudingCenten = Math.round(c.inhoudingCenten * deel);
+    const btwCenten = c.inhoudingCenten ? Math.round(c.btwCenten * inhoudingCenten / c.inhoudingCenten) : 0;
+    return { commissieCenten: inhoudingCenten - btwCenten, btwCenten, inhoudingCenten };
   }
 
   async function terugboeken(soort, v, uit) {
     const c = v.verkoopcommissie;
     if (c.status !== 'verrekend') {
-      /* Een eerdere poging kan bij het grootboek zijn aangekomen terwijl het stempel
-         verloren ging. Eerst vragen, dan pas laten vervallen. */
+      /* Een eerdere poging kan toch geboekt zijn: eerst vragen, dan pas vervallen. */
       const al = c.pogingOp && c.inhoudingCenten > 0 ? await probeer(boekBekend, boekregel(v, c.inhoudingCenten)) : null;
       if (al && al.ok) geboekt(c, al);
       else if (al && al.status !== 404) { c.laatsteFout = String(al.error || 'onbekend').slice(0, 200); uit.mislukt++; return; }
@@ -106,7 +106,7 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
   }
 
   /* Een mens beslist over wat wij niet weten: was de koper een gratis of een betaald
-     lid, of rekenen we deze verkoop niet aan? Alleen op een verkoop die daarop wacht. */
+     lid, of rekenen we deze verkoop niet aan? */
   function beslisCommissie({ code, ref, besluit, door }) {
     const rij = verkopen(String(code || '').toUpperCase()).find(x => x.v.ref === ref);
     const c = rij && rij.v.verkoopcommissie;
@@ -154,8 +154,10 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
     return uit;
   }
 
-  const { commissieMaand, commissieOpen } = require('./commissieoverzicht')({ afspraken, verkopen, tijd });
-  return { beoordeelVerkoop, beslisCommissie, verrekenCommissie, commissieMaand, commissieOpen };
+  /* `wachtOp` komt er later bij (./commissiefactuur.js), dus hij wordt bij het lezen gevraagd. */
+  const rekening = { beoordeelVerkoop, beslisCommissie, verrekenCommissie };
+  return Object.assign(rekening, require('./commissieoverzicht')({ afspraken, verkopen, tijd,
+    wachtOp: code => (rekening.wachtOp ? rekening.wachtOp(code) : null) }));
 }
 
 module.exports = { maakCommissierekening, KAS };

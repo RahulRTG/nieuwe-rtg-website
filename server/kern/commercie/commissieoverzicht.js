@@ -4,11 +4,11 @@
 'use strict';
 const { inMaandVan, datumVan } = require('../tijdzone');
 
-module.exports = ({ afspraken, verkopen, tijd }) => {
+module.exports = ({ afspraken, verkopen, tijd, wachtOp }) => {
   const rijVan = ({ soort, v }) => { const c = v.verkoopcommissie; return { ref: v.ref, soort, at: v.at, vastgesteldOp: c.at,
     verkoper: c.verkoper, koper: c.koper, pct: c.pct, verkoopCenten: c.verkoopCenten, grondslagCenten: c.grondslagCenten ?? null,
     commissieCenten: c.commissieCenten ?? null, btwCenten: c.btwCenten ?? null, inhoudingCenten: c.inhoudingCenten ?? null,
-    terugCenten: (c.terug || {}).inhoudingCenten || 0, status: c.status, reden: c.reden || null }; };
+    terugCenten: (c.terug || {}).inhoudingCenten || 0, status: c.status, reden: c.reden || null, factuur: c.factuur || null }; };
 
   /* De afrekening van een zaak in een maand. Inhouding en teruggave tellen elk in
      hun eigen maand, net als de omzet en de terugstorting in de boekhouding. */
@@ -33,7 +33,8 @@ module.exports = ({ afspraken, verkopen, tijd }) => {
     const rijen = afspraken.alleAfspraken().flatMap(a => verkopen(a.code).filter(x => x.v.verkoopcommissie &&
       ['open', 'uit-te-zoeken'].includes(x.v.verkoopcommissie.status)).map(x => ({ code: a.code, ...rijVan(x) })));
     const open = rijen.filter(r => r.status === 'open');
-    return { open: { aantal: open.length, centen: open.reduce((s, r) => s + r.inhoudingCenten, 0) },
+    const wachten = afspraken.alleAfspraken().map(a => ({ code: a.code, op: wachtOp(a.code) })).filter(x => x.op);
+    return { factuurWacht: wachten.slice(0, 100), open: { aantal: open.length, centen: open.reduce((s, r) => s + r.inhoudingCenten, 0) },
       uitTeZoeken: rijen.filter(r => r.status === 'uit-te-zoeken').slice(0, 100) };
   }
 

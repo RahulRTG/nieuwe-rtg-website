@@ -9,6 +9,6 @@ module.exports = function plan(a, suppliers, at) {
   let code = basis, n = 2;
   while (voorbeeldcodes.is(code) || suppliers.some(s => s.code === code)) code = basis + n++;
   return { code, supplier: { code, name: b.naam, type: b.type, city: b.plaats || '',
-    loc: null, rate: 0, menu: [], photos: [], online: false },
+    loc: null, rate: 0, menu: [], photos: [], online: false, afspraakVereist: true },
     wensen: (b.behoeften || []).map(wens => ({ wens, status: 'open', at })) };
 };

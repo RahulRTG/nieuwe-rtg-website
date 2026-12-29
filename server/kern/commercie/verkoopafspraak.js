@@ -89,7 +89,23 @@ function maakVerkoopafspraak({ db, save, zaakAbonnement, nu }) {
     return { status: 200, ok: true, code: a.code, btwProfiel: profiel };
   }
 
-  return { afspraakVan, alleAfspraken: () => Object.values(alleAfspraken()), verkoperVan, aanvaardAfspraak,
+  /* Wat er wettelijk op de factuur van RTG aan deze zaak hoort te staan. */
+  function zetFactuurgegevens(code, g, door) {
+    const a = afspraakVan(code), v = (w, n) => String(w == null ? '' : w).replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n);
+    if (!a) return { status: 409, error: 'Aanvaard eerst de verkoopafspraak.' };
+    const nieuw = { naam: v(g.naam, 80), adres: v(g.adres, 80), plaats: v(g.plaats, 60),
+      btwNummer: v(g.btwNummer, 20).toUpperCase().replace(/[\s.-]/g, '') || null };
+    if (nieuw.naam.length < 2 || nieuw.adres.length < 4 || nieuw.plaats.length < 3)
+      return { status: 400, error: 'Vul de naam, het adres en de postcode met plaats van uw onderneming in.' };
+    if (nieuw.btwNummer && !/^[A-Z]{2}[A-Z0-9+*]{2,13}$/.test(nieuw.btwNummer))
+      return { status: 400, error: 'Dit btw-nummer klopt niet. Het begint met de landcode, bijvoorbeeld NL.' };
+    if (JSON.stringify(a.factuurgegevens || null) === JSON.stringify(nieuw)) return { status: 200, ok: true, herhaald: true, factuurgegevens: nieuw };
+    eigen.bak('verkoopafspraken')[a.code] = { ...a, factuurgegevens: nieuw, factuurDoor: String(door || '').slice(0, 80), factuurAt: tijd() };
+    save();
+    return { status: 200, ok: true, factuurgegevens: nieuw };
+  }
+
+  return { zetFactuurgegevens, afspraakVan, alleAfspraken: () => Object.values(alleAfspraken()), verkoperVan, aanvaardAfspraak,
     peilAbonnement, peilAlle, opMoment, zetAfspraakBtw };
 }
 

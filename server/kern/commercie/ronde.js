@@ -143,6 +143,9 @@ function maakRonde({ fees, contracten, tegoed, verrekening, commissies, allocati
     if (typeof zorgTerug === 'function') await stap('zorgTerug', zorgTerug);
     /* 5. De commissie op geleverde verkopen, en de teruggave na een terugbetaling. */
     await stap('commissie', () => (commissies ? commissies.verrekenCommissie({}) : { overgeslagen: 'geen commissielaag' }));
+    /* 6. En de factuur daarover, als de maand voorbij is. Eigen stap: een factuur die
+       vastloopt, houdt het inhouden niet tegen. */
+    await stap('commissiefacturen', () => (commissies ? commissies.factureerCommissie({}) : { overgeslagen: 'geen commissielaag' }));
     uit.openstaand = verrekening ? verrekening.openstaand() : null;
     return uit;
   }

@@ -1768,12 +1768,16 @@ geen winstberekening. RTG's afzonderlijke Connect-kosten zijn niet afgetrokken.
   en geeft naar verhouding terug na een terugbetaling; twee keer draaien boekt een keer.
 - **Btw**: Nederland krijgt 21%. Voor een ander land kiest de boardroom de
   behandeling; tot dan wordt niets ingehouden.
-- **Schermen**: de zaak aanvaardt en leest elke regel onder Kantoor, Boekhouding;
-  de boardroom ziet afspraken, open bedragen en gevallen die een mens beslist.
+- **Schermen**: de zaak aanvaardt en leest elke regel in de boekhouding (knop
+  op Overzicht); de boardroom ziet afspraken, open bedragen en gevallen die een mens beslist.
 
-Nog niet gebouwd: Connect-uitbetaling, reisopdrachten (15% verkoopmarge), een
-genummerde factuur van RTG voor de commissie, en zelf aanmelden als gratis
-ondernemer. Een fiscalist en een jurist hebben dit nog niet beoordeeld.
+- **Factuur** in `commissiefactuur.js`: per afgesloten maand een genummerde factuur,
+  en een creditnota na een terugbetaling. Zonder factuurgegevens wacht hij.
+- **Gratis beginnen**: elk lid met een eigen account meldt een zaak aan
+  (`kern/paseis.js`). Een mens keurt goed. Een nieuwe zaak gaat pas online nadat
+  zij de verkoopafspraak heeft aanvaard; bestaande zaken krijgen die stap niet.
+
+Nog niet gebouwd: Connect-uitbetaling en reisopdrachten (15% verkoopmarge). Een fiscalist en een jurist hebben dit nog niet beoordeeld.
 
 #### 9.3.5 Aansluiting en objectieve acceptatie
 

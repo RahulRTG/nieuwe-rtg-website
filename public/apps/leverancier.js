@@ -151,17 +151,18 @@
     const doel = sectorVan(sup);
     if (!doel || SECTOR === doel) return false;
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel + (location.hash === PR_KAMER ? PR_KAMER : ''));
+    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] ? location.hash : ''));
     return true;
   }
 
-  /* HET ADRES VAN DE PR-KAMER, voor de knop bij de planning op de marketingbalie. Verder opent
+  /* DE ADRESSEN VAN TWEE KANTOORKAMERS: de PR-kamer (knop bij de planning op de marketingbalie)
+     en de boekhouding (knop op Overzicht en in de ondernemer-poort). Verder opent
      het Kantoor alleen uit de personeelskiezer, en die is er buiten Magnaat Test niet. Het blijft
      voor managers: ieder ander krijgt met dit adres de gewone app. */
-  const PR_KAMER = '#pr-kamer';
-  function prKamer(){
-    if (location.hash !== PR_KAMER || !actor().manager) return false;
-    kantoorSec = 'marketing';
+  const KAMERS = { '#pr-kamer': 'marketing', '#boekhouding': 'fin' };
+  function kantoorKamer(){
+    if (!KAMERS[location.hash] || !actor().manager) return false;
+    kantoorSec = KAMERS[location.hash];
     enterStation('kantoor');
     return true;
   }
@@ -731,7 +732,7 @@
   }
 
   function enterApp(){
-    if (prKamer()) return;
+    if (kantoorKamer()) return;
     $('#staffPick').classList.remove('open');
     $('#spPin').classList.remove('open');
     $('#gate').style.display = 'none';
@@ -763,10 +764,10 @@
       // ontbrekende) ingang stuurt meteen door naar de eigen sector-app
       if (st.supplier && naarEigenSector(st.supplier)) return;
       // vangnet voor zaken zonder eigen sector-ingang
-      if (SDEF && st.supplier && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
+      if (SDEF && st.supplier && !sectorVan(st.supplier) && !SDEF.codes.includes(st.supplier.code)){ API.token = null; return; }
       applyState(st);
       let stn = null; try { stn = localStorage.getItem('rtg_sup_station'); } catch(e2){}
-      if (stn && location.hash !== PR_KAMER) enterStation(stn); else enterApp();
+      if (stn && !KAMERS[location.hash]) enterStation(stn); else enterApp();
       toonBericht();   // na de sectorwissel: het bericht van de inlog hierboven
     } catch(e){
       API.token = null;
@@ -1099,7 +1100,7 @@
     clearInterval(stClockTimer);
     $('#station').classList.remove('on');
     try { localStorage.removeItem('rtg_sup_station'); } catch(e){}
-    if (location.hash === PR_KAMER) history.replaceState(null, '', location.pathname + location.search);
+    if (KAMERS[location.hash]) history.replaceState(null, '', location.pathname + location.search);
     buildTabs();
     renderAll();
   });
@@ -2273,6 +2274,20 @@
     return '<div class="st-row"><span>'+naam+(eigen ? '<span class="sub">'+T('va.dit','dit geldt voor u')+'</span>' : '')+'</span><span>'+
       T('va.lidg','gratis lid')+' <b>'+rij.gratis+'%</b> · '+T('va.lidb','betaald lid')+' <b>'+rij.betaald+'%</b></span></div>';
   }
+  /* De factuur van RTG: de gegevens die erop moeten staan, en de stukken tot nu toe. */
+  function vaFactuur(f){
+    const g = f.gegevens || {}, veld = (id, label, waarde, extra) => '<label class="tkc-who" for="'+id+'">'+label+'</label><input class="st-in s-7tta5" id="'+id+'" maxlength="80" value="'+escAttr(waarde || '')+'"'+(extra || '')+'>';
+    const wacht = f.wachtOp === 'btw-nummer' ? T('va.f.btw','De factuur wacht op uw btw-nummer.') : f.wachtOp ? T('va.f.wacht','De factuur wacht op uw factuurgegevens.') : '';
+    return '<h3>'+T('va.f.kop','Facturen van RTG')+'</h3><div class="tkc-who">'+T('va.f.uitleg','Na elke maand krijgt u een factuur voor de ingehouden commissie. Betalen is niet nodig: het bedrag is al verrekend.')+'</div>'+
+      (wacht ? '<div class="tkc-who" role="status"><b>'+wacht+'</b></div>' : '')+
+      f.lijst.map(x => '<div class="st-row"><span>'+escT(x.nummer)+'<span class="sub">'+(x.credit ? T('va.f.credit','creditnota') : T('va.f.factuur','factuur'))+' · '+escT(x.datum)+' · '+vaEur(Math.round(x.totaal * 100))+'</span></span>'+
+        '<button class="obtn" data-vapdf="'+escAttr(x.id)+'" data-nr="'+escAttr(x.nummer)+'" aria-label="PDF '+escAttr(x.nummer)+'">PDF</button></div>').join('')+
+      veld('vaNaam', T('va.f.naam','Officiële naam van uw onderneming'), g.naam, ' autocomplete="organization"')+
+      veld('vaAdres', T('va.f.adres','Straat en huisnummer'), g.adres, ' autocomplete="street-address"')+
+      veld('vaPlaats', T('va.f.plaats','Postcode en plaats'), g.plaats)+
+      veld('vaBtw', T('va.f.btwnr','Btw-nummer (verplicht buiten Nederland)'), g.btwNummer)+
+      '<button class="obtn'+(f.gegevens ? '' : ' primary')+'" id="vaGegevens">'+T('va.f.bewaar','Bewaar de factuurgegevens')+'</button>';
+  }
   function afspraakKaart(){
     if (!vaData && !vaBusy) laadAfspraak();
     const kop = '<div class="tkc h-volbreed" id="vaKaart"><h3>'+T('va.kop','Verkoopafspraak en commissie')+'</h3>';
@@ -2294,7 +2309,7 @@
       '<div class="tkc-who">'+T('va.regel','U betaalt alleen over verkopen via RTG die geleverd en betaald zijn, over het bedrag zonder btw. Fooi en bezorgkosten tellen niet mee. Uw eigen kassa valt erbuiten. Bij een terugbetaling krijgt u de commissie terug.')+'</div>'+
       '<div class="tkc-who">'+T('va.vb','Voorbeeld: een verkoop van')+' '+vaEur(d.voorbeeld.verkoopCenten)+' '+T('va.vb2','inclusief 21% btw')+'. '+
       d.voorbeeld.regels.map(r => r.pct+'%: '+vaEur(r.commissieCenten)+(r.btwCenten ? ' + '+vaEur(r.btwCenten)+' btw' : '')).join('; ')+'.</div>';
-    if (a) h += '<div class="tkc-who">'+T('va.door','Aanvaard door')+' '+escT(a.door)+' · '+new Date(a.at).toLocaleDateString(document.documentElement.lang || undefined)+' · '+T('va.versie','versie')+' '+escT(a.versie)+'</div>';
+    if (a) h += '<div class="tkc-who">'+T('va.door','Aanvaard door')+' '+escT(a.door)+' · '+new Date(a.at).toLocaleDateString(document.documentElement.lang || undefined)+' · '+T('va.versie','versie')+' '+escT(a.versie)+'</div>'+vaFactuur(d.factuur);
     else if (!d.verkoper) h += '<div class="tkc-who">'+T('va.geenabo','Het abonnement van uw zaak is nog niet vastgelegd. Vraag RTG dat te doen; daarna kunt u de afspraak aanvaarden.')+'</div>';
     else h += '<label class="tkc-who" for="vaLand">'+T('va.land','Land van vestiging van uw onderneming')+'</label>'+
       '<select class="st-in s-7tta5" id="vaLand"><option value="">'+T('va.kies','Kies een land')+'</option>'+((finData && finData.landen) || []).map(l => '<option value="'+l.code+'">'+escT(l.naam)+'</option>').join('')+'</select>'+
@@ -2303,6 +2318,16 @@
     return h+'</div>';
   }
   function afspraakBedrading(el){
+    el.querySelectorAll('[data-vapdf]').forEach(b => b.addEventListener('click', () => dlBestand('/supplier/facturen/pdf', { id: b.dataset.vapdf }, b.dataset.nr+'.pdf')));
+    const bew = el.querySelector('#vaGegevens'), w = id => el.querySelector(id).value.trim();
+    if (bew) bew.addEventListener('click', async () => {
+      bew.disabled = true;
+      try {
+        vaData = await API.call('/supplier/verkoopafspraak/factuurgegevens', { naam: w('#vaNaam'), adres: w('#vaAdres'), plaats: w('#vaPlaats'), btwNummer: w('#vaBtw') });
+        vaMsg = T('va.f.klaar','De factuurgegevens zijn bewaard.');
+        renderStation();
+      } catch(e){ bew.disabled = false; toast(e.message); }
+    });
     const g = el.querySelector('#vaGo'); if (!g) return;
     g.addEventListener('click', async () => {
       if (g.disabled) return;
@@ -7291,6 +7316,7 @@
       (todos.length ? todos.map(t =>
         '<button class="todo-row" data-goto="' + t.tab + '"><span>' +RTGGlyf.tekst(t.icon)+ '</span><b>' + t.txt + '</b><i>›</i></button>'
       ).join('') : '<div class="s-12fq584">✓ ' + T('todo.none','Alles is bij. Geen openstaande acties.') + '</div>') +
+      (actor().manager ? '<button class="todo-row" id="homeBoek"><span></span><b>' + T('home.boek','Boekhouding, commissie en facturen van RTG') + '</b><i>›</i></button>' : '') +
       '</div>';
 
     // recente reviews van gasten (1-5 sterren, geplaatst na afronding)
@@ -7316,6 +7342,7 @@
     if (has('menu')) extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.menu','Menukaart')+'</div><div class="s-de44td">'+(state.menu||[]).length+' '+T('sup.dishesvisible','gerechten zichtbaar voor gasten.')+'</div><button class="obtn h-mt80" data-goto="menu">'+T('sup.viewmenu','Bekijk menu')+'</button></div>';
     $('#homeExtra').innerHTML = extra;
     laadPrijsMeldingen();
+    const boek = $('#homeBoek'); if (boek) boek.addEventListener('click', () => { kantoorSec = 'fin'; enterStation('kantoor'); });
     document.querySelectorAll('#content [data-goto]').forEach(b => b.addEventListener('click', ()=>openTab(b.dataset.goto)));
   }
 

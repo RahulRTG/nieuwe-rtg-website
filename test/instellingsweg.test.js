@@ -26,7 +26,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { startServer, stop, elevateTier } = require('./helper');
+const { startServer, stop } = require('./helper');
 
 const CODE = 'RTG-INST-TEST';
 
@@ -169,15 +169,13 @@ test('via het partnerformulier komt niemand als gemeente of marechaussee binnen'
       const r = await P('/api/partner/apply', aanvraag(genre, 'Zogenaamd ' + genre), lid);
       assert.equal(r.status, 403, genre + ' hoort geweigerd te worden, kreeg ' + r.status +
         ' ' + JSON.stringify(r.body).slice(0, 140));
+      assert.doesNotMatch(r.body.error, /RTG-account/, 'geweigerd om het genre en niet om de persoon');
       assert.ok(r.body.error && r.body.error.length > 15, genre + ': met uitleg erbij (' + r.body.error + ')');
     }
 
     /* En een gewoon genre gaat gewoon door: dit is geen dichte deur voor
-       iedereen. De pas moet daarvoor wel zakelijk zijn -- sinds COMMERCIE.md 3b
-       (20 augustus 2026) is RTG Business Lite de partnerpoort. Dat is een ANDERE
-       deur dan de genrepoort die deze toets meet, en zonder deze regel zou een
-       403 van de paspoort hier lezen als "het genre is dicht". */
-    await elevateTier(srv.base, lid, 'business');
+       iedereen, en elk lid met een account mag aanmelden (kern/paseis.js). Tot
+       PRIJZEN.md par. 9 kwam de 403 hierboven van de paspoort en niet van het genre. */
     const goed = await P('/api/partner/apply', aanvraag('restaurant', 'Gewoon Een Zaak'), lid);
     assert.equal(goed.status, 200, 'een open genre blijft open: ' + JSON.stringify(goed.body).slice(0, 160));
 

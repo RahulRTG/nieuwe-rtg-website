@@ -45,9 +45,16 @@ node --test test/executionmap.test.js
 
 Logs: `.release/rahul-universal/concierge-suite.log`,
 `concierge-executionmap-test.log` en `concierge-resolverbereik.json`.
-De officiële lokale voorpoort wordt op de schone opvolgcommit uitgevoerd;
-het exacte resultaat staat in `.release/pr-voorbereiding/rapport.json`.
-Volledige CI, performance en productie-achtige kwalificatie blijven vereist.
+De officiële lokale voorpoort is geprobeerd op de schone kandidaat
+`229cd0fe9885378edf0e053736781f18dd9679b2`, maar startte niet: het gedeelde
+hostslot was bezet door een aantoonbaar actieve voorbereiding in een andere
+werkboom. Het slot en het andere proces zijn ongemoeid gelaten. Het bestaande
+`.release/pr-voorbereiding/rapport.json` hoort dus bij de vorige kandidaat en
+kwalificeert deze aansluiting niet. Zie `concierge-pr-ready.log`. Het testplan
+selecteert 311 unit- en 13 browserbestanden en vereist volledige CI. Na vrijgave
+van het slot moet `npm run pr:ready` op de dan actuele schone commit opnieuw
+worden uitgevoerd. Volledige CI, performance en productie-achtige kwalificatie
+blijven vereist.
 Menselijke overdracht voorbereiden, goedkeuren, verzenden en duurzaam opvolgen
 blijft open werk binnen de bestaande conciërgecontracten.
 

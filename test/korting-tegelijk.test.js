@@ -13,20 +13,23 @@ const { voegKortingSamen } = require('../server/pg/verzoekkorting');
 const COL = 'etenKortingGebruik', K = 'Z|KERST';
 async function wereld(t, grenzen, begin = { [COL]: {}, bestellingen: [] }) {
   const korting = { code: 'KERST', geldigTot: '2999-01-01', maxGebruik: 100, perLid: 1, ...grenzen };
-  let k, rondes = 0;
+  let k, rondes = 0, wachten = 0, door = [];
+  // allemaal hebben zij de stand gezien voordat de eerste vastlegt
+  const samenOp = n => (++wachten < n ? new Promise(r => door.push(r)) : door.forEach(r => r()));
   const w = await opzet(t, begin, (app, stap) => {
     k = require('../server/kern/eten/kortingscode')({ db: state.db, crypto, bewerkCollectie: stap });
     app.use(herkans.terugpunt);
     app.post('/api/bestel', async (req, res) => {
       rondes++;
-      const { lid, rek } = req.body, c = await k.claim({ zaak: 'Z', korting, lidKey: lid, rekeningId: rek });
+      const { lid, rek, n } = req.body, c = await k.claim({ zaak: 'Z', korting, lidKey: lid, rekeningId: rek });
       if (!c.ok) return res.status(409).json({ reden: c.reden });
+      if (wachten < n) await samenOp(n);
       state.db.data.bestellingen.push({ id: rek }); save(); res.json({ ok: true });
     });
     app.post('/api/terug', async (req, res) => { await k.laat({ zaak: 'Z', code: 'KERST', rekeningId: req.body.rek }); res.json({ ok: true }); });
   });
   w.motor.traag = 5;
-  const samen = lijst => Promise.all(lijst.map(([lid, rek]) => w.post('/api/bestel', { lid, rek })));
+  const samen = lijst => Promise.all(lijst.map(([lid, rek]) => w.post('/api/bestel', { lid, rek, n: lijst.length })));
   return { ...w, samen, rij: () => w.bewaard(COL)[K], rondes: () => rondes };
 }
 

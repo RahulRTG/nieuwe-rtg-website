@@ -145,3 +145,15 @@ test('dezelfde idem-sleutel met een ander bedrag wordt vooraf geweigerd, zonder 
   const weer = await x.api.dpBetaalDirect({ key: 'lid', codename: 'Veilig', supplierCode: 'ZAAK', bedragCenten: 500, idem: 'twee' });
   assert.equal(weer.herhaald, true);
 });
+
+test('komt er geld op een factuur die al met een andere betaling voldaan is, dan staat dat als fout in het logboek', async () => {
+  const fouten = [], db = { data: { invoices: [] } };
+  const settle = maakSettlement({ db, save() {}, accounts: {}, fonds: { isAbonnement: () => false }, log: { error: (_m, x) => fouten.push(x), warn() {} } });
+  const na = async (inv, id) => { fouten.length = 0; db.data.invoices = [{ id: 'F1', bijdrage: 25, status: 'paid', ...inv }];
+    assert.deepEqual(await settle({ soort: 'factuur', invoiceId: 'F1' }, { id, centen: 2500 }), { ok: true }); return fouten.length; };
+  assert.equal(await na({ betaalId: 'pi_1' }, 'pi_2'), 1);
+  assert.deepEqual(fouten, [{ factuur: 'F1', betaalId: 'pi_2', centen: 2500 }]);
+  assert.equal(await na({ betaalId: 'pi_1' }, 'pi_1'), 0, 'dezelfde melding nog eens');
+  assert.equal(await na({ betaalId: 'pi_2', betaalBewijzen: [{ id: 'pi_1', centen: 1000 }, { id: 'pi_2', centen: 1500 }] }, 'pi_1'), 0, 'een van de deelbetalingen');
+  assert.equal(await na({}, 'pi_2'), 0, 'zonder bekende betaling valt er niets te vergelijken');
+});

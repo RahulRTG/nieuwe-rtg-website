@@ -7,7 +7,7 @@ module.exports = function maakBetaalwaarheidAanmaker(deps) {
   /* EEN GEWEIGERDE KAART BIJ STRIPE IS NIET AF: de bank houdt diezelfde betaling open voor een andere kaart, en zij
      kan dus later alsnog slagen. Een nieuwe ernaast werd twee keer afschrijven voor een factuur. Die houdt haar
      nummer, en begin() vraagt de bank hoe zij er nu voor staat. */
-  const nogOpen = r => r.status === STATUS.GEWEIGERD && r.provider === 'stripe' && /^pi_/.test(r.providerId || '');
+  const nogOpen = r => r.status === STATUS.GEWEIGERD && /^pi_/.test(r.providerId || '');
   const af = r => r && [STATUS.GEWEIGERD, STATUS.GEANNULEERD].includes(r.status) && !nogOpen(r);
   function pogingVan(actor, idem) {
     let id = idVan(actor, idem);

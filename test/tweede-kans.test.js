@@ -11,6 +11,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { opzet, save, state, context } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
+const { werkStaat } = require('../server/db/blijvend');
 const { naAntwoord } = require('../server/lib/antwoord-einde');
 const maakIdemPoort = require('../server/lib/idem-poort');
 const { maakDubbeltik } = require('../server/lib/dubbeltik');
@@ -153,7 +154,22 @@ eenKeer('een aanroep naar buiten', 'buiten', ({ buiten }) => fetch(buiten).then(
 eenKeer('een aanroep naar buiten met de oude http-weg', 'buiten', ({ buiten }) => new Promise((ja, nee) => http.get(buiten, r => { r.resume(); r.on('end', ja); }).on('error', nee)));
 eenKeer('een ander programma', 'buiten', () => new Promise(r => require('node:child_process').execFile('true', () => r())));
 eenKeer('een account dat meteen in de lokale tabel staat', 'account', () => require('../server/accounts/duurzaamheid').eisMutatie('proef'));
-eenKeer('een antwoord dat in stukken kwam', 'stroomt', ({ res }) => { res.write('{"deel":'); });
+
+test('een antwoord dat in stukken wordt geschreven, wacht ook op de opslag: alleen de stukken van de ronde die vaststaat vertrekken', async t => {
+  let ronde = 0;
+  const w = await opzet(t, { boek: [] }, app => {
+    app.use(herkans.terugpunt);
+    app.post('/api/lijst.csv', (req, res) => {
+      const nr = ++ronde;
+      res.writeHead(200, { 'content-type': 'text/csv', ['x-ronde-' + nr]: 'ja' }); res.write('nr;wie\n'); res.write(nr + ';lid\n');
+      state.db.data.boek.push({ nr }); save(); res.end('eind');
+    });
+  });
+  botst(w.motor, 1);
+  const r = await fetch(w.adres + '/api/lijst.csv', { method: 'POST' });
+  assert.deepEqual([r.status, await r.text(), r.headers.get('content-type'), r.headers.get('x-ronde-1'), r.headers.get('x-ronde-2')],
+    [200, 'nr;wie\n2;lid\neind', 'text/csv', null, 'ja']);
+});
 
 test('een stap die niets veranderde houdt de tweede ronde niet tegen', async t => {
   let ronde = 0;
@@ -178,6 +194,17 @@ test('is iets eenmaligs in de eerste ronde opgebruikt, dan hoort de klant dat he
   botst(w.motor, 1);
   const [r, keer] = await niet('opgebruikt', () => w.post('/api/zwaar', { bewijs: 'een-keer' }));
   assert.deepEqual([r.status, r.body.reden, keer], [409, 'opslag-botsing', 1]);
+});
+
+test('zei de eerste ronde zelf ook nee, dan blijft dat het antwoord', async t => {
+  let ronde = 0;
+  const w = await opzet(t, { boek: [] }, app => {
+    app.use(herkans.terugpunt);
+    app.post('/api/niet', (req, res) => { ronde++; state.db.data.boek.push({ geweigerd: ronde }); save(); werkStaat(); res.status(403).json({ error: 'Dit mag u niet.' }); });
+  });
+  botst(w.motor, 1);
+  assert.deepEqual(await w.post('/api/niet'), { status: 403, body: { error: 'Dit mag u niet.' } });
+  assert.deepEqual([ronde, w.bewaard('boek')], [2, [{ geweigerd: 2 }]], 'en de regel over die weigering staat er');
 });
 
 test('blijft het botsen, dan houdt het na vijf nieuwe rondes op, en de volgende kan er weer door', async t => {
@@ -222,9 +249,9 @@ test('lezen loopt nooit opnieuw, en wat het huis zelf beheert ook niet', async t
   const w = await opzet(t, { boek: [] }, app => {
     app.use(herkans.terugpunt);
     const doe = (req, res) => { ronde++; state.db.data.boek.push({ ronde }); save(); res.json({ ronde }); };
-    app.get('/api/lees', doe); app.post('/api/techniek/iets', doe); app.post('/ander', doe);
+    app.get('/api/lees', doe); app.post('/api/techniek/iets', doe); app.post('/api/scim/v2/Groups', doe); app.post('/ander', doe);
   });
-  for (const [pad, method] of [['/api/lees', 'GET'], ['/api/techniek/iets', 'POST'], ['/ander', 'POST']]) {
+  for (const [pad, method] of [['/api/lees', 'GET'], ['/api/techniek/iets', 'POST'], ['/api/scim/v2/Groups', 'POST'], ['/ander', 'POST']]) {
     ronde = 0; botst(w.motor, 1);
     const r = await fetch(w.adres + pad, { method });
     assert.deepEqual([pad, r.status, ronde], [pad, 409, 1]);

@@ -97,6 +97,7 @@ module.exports = function maakIntreklijst(strikt) {
     if (!exp || exp < klok.nu()) return true; // al verlopen: niets te onthouden
     try {
       const waarde = intrekSignaal.vingerVanToken(token);
+      require('./eigenbewijs').onthoud(waarde);
       await intrekSignaal.bereid({ sleutel: 'token:' + waarde, soort: 'token', waarde, verloopt: exp });
       schrijfIntrekking('token', waarde, kluis.sign(String(token)), exp);
       intrekSignaal.meldToken(token, exp);

@@ -8,6 +8,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'), crypto = require('node:crypto');
+process.env.RTG_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-terugdraaien-huis-'));   // voor de modules laden: de accounts horen in een eigen map
 const { opzet, save, state, context } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
 const { alsNietVast, bijNieuweRonde, houdRij, zetVolgend, pasAlsVast } = require('../server/db/terugdraaien');
@@ -15,6 +16,7 @@ const { alsNietVast, bijNieuweRonde, houdRij, zetVolgend, pasAlsVast } = require
 const db = state.db;
 const botst = (w, keer = 1) => { w.motor.code = 'PG_REQUEST_CONFLICT'; w.motor.faal = () => keer-- > 0; };
 const niet = reden => herkans.stand().niet[reden] || 0;
+test.after(() => fs.rmSync(process.env.RTG_DATA_DIR, { recursive: true, force: true }));
 const mapje = t => { const m = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-terugdraaien-')); t.after(() => fs.rmSync(m, { recursive: true, force: true })); return m; };
 /* Een wereld met een route die `doe(body)` uitvoert en vastlegt. `nee: true` in de invoer is een weigering van de route. */
 const wereld = (t, basis, doe, { kans = false } = {}) => opzet(t, { boek: [], ...basis }, (app, stap) => {
@@ -265,6 +267,44 @@ for (const [naam, maak] of Object.entries(ruimers))
     assert.equal((await w.post('/api/doe')).status, 409); assert.ok(r.oud(), 'de oude code staat er nog');
     assert.deepEqual((await w.post('/api/doe')).body, { n: 1 }); assert.equal(r.oud(), undefined);
   });
+
+/* ---- WAT EEN VERZOEK ZELF OPMAAKTE ---- */
+test('een inlogbewijs dat een vorige ronde introk, mag hetzelfde verzoek nog een keer tonen, en een ander niet', async t => {
+  const accounts = require('../server/accounts'); accounts.init();
+  const u = await accounts.createUser({ email: 'ronde@voorbeeld.test', password: 'geheim12', tier: 'rtg', realName: 'Proef Ronde', phone: '+31611117755' });
+  const bewijs = accounts.issueActionToken(u.id, 'inlog2', 60000), zag = [];
+  let ander = null;
+  const w = await wereld(t, {}, async ({ kijk }) => {
+    const wie = accounts.verifyActionToken(bewijs, 'inlog2'); zag.push(!!wie);
+    if (!wie) return { status: 401 };
+    if (kijk) return {};
+    await accounts.trekInActie(bewijs, 'inlog2');
+    zag.push('daarna ' + !!accounts.verifyActionToken(bewijs, 'inlog2'));
+    return {};
+  }, { kans: true });
+  w.motor.code = 'PG_REQUEST_CONFLICT';
+  let keer = 1;
+  w.motor.faal = () => { if (keer-- <= 0) return false; ander = context.zonder(() => w.post('/api/doe', { kijk: true })); return true; };
+  assert.equal((await w.post('/api/doe', {})).status, 200, 'de nieuwe ronde kwam gewoon binnen');
+  assert.equal((await ander).status, 401, 'wie intussen met hetzelfde bewijs kwam, niet');
+  assert.deepEqual(zag.filter(x => x !== false), [true, 'daarna false', true, 'daarna false'], 'binnen een ronde is het na gebruik meteen op');
+  assert.equal((await w.post('/api/doe', {})).status, 401, 'en daarna werkt het voor niemand meer');
+});
+
+test('een voorstel intrekken of klaarzetten gebeurt een keer, ook als het verzoek opnieuw begint', async t => {
+  const g = require('../server/kern/stuur/goedkeuring')({ crypto }), lid = { session: { key: 'lid' } };
+  const w = await wereld(t, {}, ({ doe }) => (doe === 'maak' ? { id: g.maak(lid, '/api/iets', { a: 1 }, 'lid').id } : g.trekEnige(lid, 'lid')), { kans: true });
+  botst(w);
+  assert.ok((await w.post('/api/doe', { doe: 'maak' })).body.id);
+  assert.equal(g.mijne(lid, 'lid').length, 1, 'twee rondes, een voorstel');
+  botst(w);
+  const r = await w.post('/api/doe', { doe: 'trek' });
+  assert.deepEqual([r.status, r.body.aantal, g.aantal()], [200, 1, 0]);
+  for (let i = 0; i < 8; i++) { g.maak(lid, '/api/nr/' + i, {}, 'lid'); g.mijne(lid, 'lid').at(-1).gemaakt -= 80 - i; }
+  botst(w);
+  assert.equal((await w.post('/api/doe', { doe: 'maak' })).status, 200);
+  assert.deepEqual(g.mijne(lid, 'lid').map(x => x.pad), [1, 2, 3, 4, 5, 6, 7].map(i => '/api/nr/' + i).concat('/api/iets'), 'er ging er een uit om plaats te maken, niet twee');
+});
 
 /* ---- VIER LOSSE STEMPELS ---- */
 test('een alarm dat niet werd vastgelegd houdt het volgende alarm aan de eigenaar niet tegen', async t => {

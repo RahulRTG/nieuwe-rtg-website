@@ -5,6 +5,8 @@
    journaalregels, en die lopen gegarandeerd uit de pas met de eerste. */
 'use strict';
 
+const { eenTel } = require('../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
+
 module.exports = (sctx) => {
   const { app, save, crypto, schoon, kern, W, werkruimtesKijk, nu, rid, beheerVan, eigenVeld, sleutels } = sctx;
   const PRODUCTIE = String(process.env.NODE_ENV || '') === 'production';
@@ -25,14 +27,13 @@ module.exports = (sctx) => {
      wordt alleen door mislukte logins gevuld en zou hier dus nooit remmen. */
   const maakBeurten = new Map();
   const GEEN_LIMIET = process.env.NODE_ENV === 'test';
-  function maakRem(ip) {
-    if (GEEN_LIMIET) return false;
+  const maakRem = ip => !GEEN_LIMIET && eenTel(maakBeurten, ip, () => {
     const t = Date.now();
     if (maakBeurten.size > 10000) maakBeurten.clear();
     const b = (maakBeurten.get(ip) || []).filter(x => t - x < 10 * 60000);
     b.push(t); maakBeurten.set(ip, b);
     return b.length > 5;
-  }
+  });
 
   /* DE HERHALING MET DEZELFDE SLEUTEL. Deze route staat in
      lib/eenmalig-geheim-routes.js: het antwoord draagt een beheer-token dat

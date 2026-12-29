@@ -4,13 +4,14 @@
    van het proces kent dat niet. Een gesprek dat een vraag verder is, een code die op is, een tarief
    dat al op de tabel staat: dat blijft zo, ook als er niets is vastgelegd.
 
-   Er zijn drie soorten, en het verschil telt:
+   Er zijn vier soorten, en het verschil telt:
    - `alsNietVast(fn)`: dit geheugen VOLGT de opslag (de tarieventabel, een wachttijd). Legt het verzoek
      niets vast, geweigerd, gebotst of door een storing, dan draait fn. `zetVolgend` doet het voor een stempel.
    - `houdRij(kaart, sleutel)` en `bijNieuweRonde(fn)`: dit geheugen hoort bij de POGING (een eenmalige
      code, de stap in een gesprek, een teller). Een geweigerde code blijft op. Alleen als de server het
      verzoek zelf opnieuw begint (./herkans.js) krijgt die nieuwe ronde terug wat de vorige had. Kwam een
      ander verzoek intussen aan dezelfde rij, dan kan dat niet meer, en begint er geen nieuwe ronde.
+   - `eenTel(kaart, sleutel, tel)`: een rem telt verzoeken, en een nieuwe ronde is hetzelfde verzoek.
    - `pasAlsVast(fn)`: wat niet terug te draaien is (een bestand van de schijf) gebeurt pas als het vaststaat.
 
    Buiten een verzoek, en op een opslag zonder verzoekcommit, doen ze niets: daar vervalt geen ronde. */
@@ -79,14 +80,34 @@ function zetVolgend(kaart, sleutel, waarde) {
   return alsNietVast(() => { if (kaart.get(sleutel) === waarde) zetTerug(kaart, sleutel, er, was); });
 }
 
+/* EEN VERZOEK TELT EEN KEER. Een rem laat bijvoorbeeld dertig verzoeken per minuut door. Begint de server een verzoek
+   zelf opnieuw, dan stelt de nieuwe ronde haar dezelfde vragen in dezelfde volgorde, en krijgt op elke vraag het
+   antwoord dat de vorige ronde kreeg, zonder nog eens te tellen. Binnen een ronde telt elke vraag gewoon: twee keer
+   vragen is twee keer. `kaart` is het object waarin de rem telt, `sleutel` de emmer, `tel` doet het werk. Wie eerst
+   kijkt of de rem dicht is en daarna telt, zet ze er allebei in: anders ziet de nieuwe ronde de telling van de vorige.
+
+   Terugdraaien (houdRij) kan hier niet: aan een emmer per adres of voor het hele huis komt altijd wel een ander. */
+const geteld = new WeakMap();   // req -> per rem en emmer de antwoorden, op volgorde
+const kaartIn = (m, k) => { if (!m.has(k)) m.set(k, new Map()); return m.get(k); };
+function eenTel(kaart, sleutel, tel) {
+  const ctx = context.huidige();
+  if (!ctx || !ctx.open || !ctx.req) return tel();
+  if (!geteld.has(ctx.req)) geteld.set(ctx.req, new Map());
+  const eerder = kaartIn(geteld.get(ctx.req), kaart), nu = kaartIn(ctx.geteld || (ctx.geteld = new Map()), kaart);
+  const al = eerder.get(sleutel) || [], n = nu.get(sleutel) || 0;
+  nu.set(sleutel, n + 1);
+  if (n >= al.length) eerder.set(sleutel, [...al, tel()]);
+  return eerder.get(sleutel)[n];
+}
+
 /* De route gaf haar antwoord (./postgres-verzoeken.js): zo liet zij het achter. Vanaf hier komen er anderen langs. */
 function antwoordGegeven(ctx) { if (ctx.geheugen) draai(ctx.geheugen.einde); }
 
 /* Voor ./herkans.js. Wat voor het terugpunt gebeurde draait maar een keer, en blijft dus staan. */
-function vanafHier(ctx) { const b = ctx.geheugen; if (b) { b.poging.length = 0; b.einde.length = 0; b.eisen.length = 0; b.gehouden.clear(); } }
+function vanafHier(ctx) { geteld.delete(ctx.req); ctx.geteld = null; const b = ctx.geheugen; if (b) { b.poging.length = 0; b.einde.length = 0; b.eisen.length = 0; b.gehouden.clear(); } }
 const volgtAl = ctx => !!(ctx.geheugen && ctx.geheugen.volgt.length);
 const kanTerug = ctx => !ctx.geheugen || ctx.geheugen.eisen.every(f => f());
 function nieuweRonde(ctx) { if (ctx.geheugen) draai(ctx.geheugen.poging); }
 
-module.exports = { alsNietVast, bijNieuweRonde, houdRij, zetVolgend, pasAlsVast, kopie,
+module.exports = { alsNietVast, bijNieuweRonde, houdRij, zetVolgend, eenTel, pasAlsVast, kopie,
   antwoordGegeven, vanafHier, volgtAl, kanTerug, nieuweRonde };

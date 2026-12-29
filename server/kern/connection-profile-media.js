@@ -3,6 +3,7 @@
 'use strict';
 
 const Beeld = require('./connection-image');
+const { eenTel } = require('../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 const PURPOSE = 'PROFILE_PHOTO';
 const VISIBILITY = Object.freeze(['DISCOVERY', 'AFTER_MATCH', 'PRIVATE']);
@@ -90,12 +91,12 @@ module.exports = function maakConnectionProfileMedia({ db, save, crypto, media, 
     return g && g.ok ? null : { status: 403, error: (g && g.reden) || 'Profielmedia is niet beschikbaar.' };
   }
 
-  function rate(owner) {
+  const rate = owner => eenTel(uploads, owner, () => {
     const tijd = Date.now();
     const lijst = (uploads.get(owner) || []).filter(x => x > tijd - RATE_WINDOW_MS);
     if (lijst.length >= RATE_MAX) return false;
     lijst.push(tijd); uploads.set(owner, lijst); return true;
-  }
+  });
 
   async function upload(owner, bytes, mime, opties) {
     const dicht = poort(owner); if (dicht) return dicht;

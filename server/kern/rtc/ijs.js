@@ -19,17 +19,18 @@
 
 const turn = require('../../config/turn');
 const relaystand = require('./relaystand');
+const { eenTel } = require('../../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 
 const LIMIET = 30, VENSTER_MS = 60 * 1000, MAX_ACTOREN = 50000;
 const uitgiftes = new Map();
 
-function binnenLimiet(actor, nu = Date.now()) {
+const binnenLimiet = (actor, nu = Date.now()) => eenTel(uitgiftes, actor, () => {
   const xs = (uitgiftes.get(actor) || []).filter(t => nu - t < VENSTER_MS);
   if (xs.length >= LIMIET) { uitgiftes.set(actor, xs); return false; }
   xs.push(nu); uitgiftes.delete(actor); uitgiftes.set(actor, xs);
   if (uitgiftes.size > MAX_ACTOREN) uitgiftes.delete(uitgiftes.keys().next().value);
   return true;
-}
+});
 
 const publiekeProductie = env => env.NODE_ENV === 'production' && env.RTG_PRIVATE_BETA !== '1';
 

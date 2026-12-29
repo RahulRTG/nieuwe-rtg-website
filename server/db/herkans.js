@@ -17,8 +17,8 @@
    - een lokale accountrij, buiten productie (../accounts/duurzaamheid.js); in productie rolt die mee terug.
    Behalve als zo'n stap een sleutel heeft, zoals een betaling (./vroegestap.js). Dan mag het wel, en telt
    de nieuwe ronde alleen als zij slaagt.
-   Een antwoord dat al stroomt of een klant die weg is krijgt er ook geen, en na vijf seconden is
-   het te laat: dan is een eerlijk "probeer opnieuw" beter dan wachten.
+   Een klant die weg is krijgt er ook geen, en na vijf seconden is het te laat: dan is een eerlijk
+   "probeer opnieuw" beter dan wachten.
 
    EEN VOOR EEN. Nieuwe rondes lopen achter elkaar, en zolang er een loopt wachten de andere
    verzoeken van deze server heel even met vastleggen (`voorrang`). Anders botst hij gewoon weer. */
@@ -31,9 +31,9 @@ const { nieuweRonde, vanafHier, volgtAl, kanTerug } = require('./terugdraaien');
 
 const RONDE = Symbol.for('rtg.ronde');   // ../web/routing.js: een next() uit een verlaten ronde doet niets
 const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
-/* Het beheer van de server zelf, en de inlog via een ander huis: die schrijven ook buiten de collecties. */
-const ZONDER = /^\/api\/(?:techniek|cluster|sso|saml)(?:\/|$)/;
-/* Zegt een nieuwe ronde dit, dan is er iets opgebruikt dat de vorige nog had (een rem, een bewijs voor
+/* Het beheer van de server zelf, en wat een ander huis aanlevert (inlog, accounts): die schrijven ook buiten de collecties. */
+const ZONDER = /^\/api\/(?:techniek|cluster|sso|saml|scim)(?:\/|$)/;
+/* Zegt een nieuwe ronde dit en de vorige niet, dan is er iets opgebruikt dat die nog had (een bewijs voor
    eenmalig gebruik). Dat is niet de schuld van de klant: hij krijgt het antwoord van de botsing. */
 const OPGEBRUIKT = new Set([401, 403, 429]);
 /* Een botsing in de opslag, of een accountwijziging van een ander die nog wordt bevestigd (daarvan loopt er een
@@ -80,7 +80,6 @@ function waaromNiet(r, p, e) {
   if (e.antwoord) return 'eigen-nee';   // de route weigerde zelf, en leende deze fout om alles terug te draaien
   if (e.andereStap) return 'andere-stap';
   if (r.ctx.achter) return r.ctx.achter;
-  if (r.ctx.stroom || r.buffer.wacht.length) return 'stroomt';
   if (!r.req._body && heeftLijf(r.req)) return 'zelf-gelezen';   // de route las de stroom, en die is op
   if (klantWeg(r)) return 'klant-weg';
   if (p.keer >= KANSEN) return 'kansen-op';
@@ -96,7 +95,7 @@ async function mislukt(r, e, antwoord) {
   let nee = waaromNiet(r, p, e);
   if (!nee && !await stil(r.req, STIL_MS)) nee = 'loopt-nog';
   if (nee) { nietGegeven(nee); return antwoord(); }
-  p.eerste = p.eerste || e;
+  p.eerste = p.eerste || e; p.zei = r.res.statusCode;
   if (r.ctx.stappen) p.stappen = new Set([...(p.stappen || []), ...r.ctx.stappen]);
   /* De vorige ronde eindigt hier, voor iedereen die op haar einde wachtte. Haar werkkopieen gaan weg
      voordat zij in de rij gaat staan: dat kunnen grote lijsten zijn. */
@@ -155,7 +154,7 @@ function keur(r, status) {
   const p = punten.get(r.req);
   if (!p || !p.keer) return;
   const slaagt = r.ctx.werkStaat || (status >= 200 && status < 400);
-  if (OPGEBRUIKT.has(status) || (p.stappen && !slaagt)) { p.op = true; throw p.eerste; }
+  if ((OPGEBRUIKT.has(status) && status !== p.zei) || (p.stappen && !slaagt)) { p.op = true; throw p.eerste; }
 }
 
 /* Een antwoord uit een ronde die al voorbij is hoort bij niemand meer. */

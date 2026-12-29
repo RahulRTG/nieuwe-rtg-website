@@ -5,6 +5,7 @@
 'use strict';
 
 const { isAiVrij } = require('../lib/ai-vrij');
+const { eenTel } = require('../db/terugdraaien');   // een verzoek telt een keer, ook als de server het zelf opnieuw begint
 const { handmatigeRahulVraag } = require('./rtfschool-handmatig');
 
 module.exports = (kern) => {
@@ -143,15 +144,18 @@ module.exports = (kern) => {
      Zonder model is een vrije vraag geen nagebootst persoonlijk antwoord maar
      een zichtbare handmatige vervolgstap. ---- */
   const rahulTellers = new Map(); // handle -> [timestamps], simpele uurgrens
+  const rahulMag = handle => eenTel(rahulTellers, handle, () => {
+    const nu = Date.now(), rij = (rahulTellers.get(handle) || []).filter(t => nu - t < 3600000);
+    if (rij.length >= 30) return false;
+    rij.push(nu); rahulTellers.set(handle, rij);
+    if (rahulTellers.size > 5000) rahulTellers.delete(rahulTellers.keys().next().value);
+    return true;
+  });
   app.post('/api/rtf/rahul', async (req, res) => {
     const s = profiel(req, res); if (!s) return;
     const q = String(req.body.q || '').trim().slice(0, 400);
     if (!q) return res.status(400).json({ error: 'Stel eerst een vraag.' });
-    const nu = Date.now();
-    const rij = (rahulTellers.get(s.handle) || []).filter(t => nu - t < 3600000);
-    if (rij.length >= 30) return res.status(429).json({ error: 'Even pauze; over een uurtje kan Rahul weer verder met je.' });
-    rij.push(nu); rahulTellers.set(s.handle, rij);
-    if (rahulTellers.size > 5000) rahulTellers.delete(rahulTellers.keys().next().value);
+    if (!rahulMag(s.handle)) return res.status(429).json({ error: 'Even pauze; over een uurtje kan Rahul weer verder met je.' });
     const { anthropic } = kern;
     if (isAiVrij() || !anthropic) return res.json(handmatigeRahulVraag(q));
     try {

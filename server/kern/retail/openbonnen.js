@@ -14,10 +14,10 @@ const { maakFactuurVoorLid } = require('../lidacties/factuur');
 const { factuurVan } = require('./afrekenen');
 const VAN = 10 * 60000, TOT = 24 * 3600000;   // TOT is ook WACHT_MS in ./annulering.js
 
-module.exports = ({ db, findSupplier, bonnen, sluit, terug }) => {
-  function wachtend() {
+module.exports = ({ findSupplier, kassasMetBon, bonnen, sluit, terug }) => {
+  function openGebleven() {
     const uit = [];
-    for (const code of Object.keys(db.data.posSales || {})) for (const b of bonnen(code)) {
+    for (const code of kassasMetBon()) for (const b of bonnen(code)) {
       const oud = Date.now() - Date.parse(b.at);
       if (oud >= 2 * TOT) break;   // nieuwste vooraan, en een bon die terugkwam (./afrekenen.js) staat hooguit een dag te hoog
       if (b.betaling && oud >= VAN && oud < TOT) uit.push([code, b.id]);
@@ -26,7 +26,7 @@ module.exports = ({ db, findSupplier, bonnen, sluit, terug }) => {
   }
   return async function openBonnen({ naloop, facturatie }) {
     const factuur = maakFactuurVoorLid(facturatie);
-    for (const [code, id] of wachtend()) await klokbeurt('open-bon', async () => {
+    for (const [code, id] of openGebleven()) await klokbeurt('open-bon', async () => {
       const s = findSupplier(code), bon = s && bonnen(code).find(b => b.id === id);
       if (!bon || !bon.betaling) return;
       const vast = JSON.parse(JSON.stringify(bon)), u = await naloop({ supplierCode: code, bon: id });

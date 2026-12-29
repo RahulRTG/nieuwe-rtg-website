@@ -8,11 +8,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { promisify } = require('node:util');
 const draai = promisify(require('node:child_process').execFile);
-const { vereist } = require('./infra');
 const URL_ = process.env.DATABASE_URL || process.env.PG_URL;
+require('./infra').verplicht('pg', !!URL_, 'DATABASE_URL ontbreekt; het gaat hier om twee servers op PostgreSQL');
 
 test('wat een andere server vastlegde wint, het gevolg blijft uit, en deze server blijft werken',
-  { skip: vereist('pg', !!URL_, 'geen DATABASE_URL'), timeout: 60000 }, async t => {
+  { timeout: 60000 }, async t => {
     const iso = await require('./lib/living-world-pg-database')(URL_), map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-buiten-'));
     t.after(async () => { await iso.close(); fs.rmSync(map, { recursive: true, force: true }); });
     const { stdout } = await draai(process.execPath, [path.join(__dirname, 'fixtures/opslag-buiten-verzoek.cjs')], { timeout: 50000,

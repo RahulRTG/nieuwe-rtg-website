@@ -4,14 +4,14 @@ module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
     id, nu, vandaag, rond, schoon, isRetail, artikelVan, variantVan, totaleVoorraad, lidWeg,
-    bewerkCollectie, bonnen, bonErbij, verkoopTerug } = ctx;
+    bewerkCollectie, bonnen, bonErbij, kassasMetBon, verkoopTerug } = ctx;
   const { klantRec, klantProfiel, wishlistToggle } = ctx;
   /* prijsVan komt uit ./assortiment.js, dat vóór deze laag in de context wordt
      gelegd (zie kern/retail.js). Zo staat de prijs op één plek en rekent de
      kassa hem niet zelf nog eens uit. */
   const { prijsVan } = ctx;
   const afrekening = require('./afrekenen')({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbij, verkoopTerug });
-  const openBonnen = require('./openbonnen')({ db, findSupplier, bonnen, sluit: afrekening.sluit, terug: afrekening.terug });
+  const openBonnen = require('./openbonnen')({ findSupplier, kassasMetBon, bonnen, sluit: afrekening.sluit, terug: afrekening.terug });
 
   /* EERST REKENEN, DAN PAS MUTEREN. Dit liep vroeger door elkaar: de voorraad
      ging eraf terwijl de regels werden langsgelopen, en bij de eerste regel
@@ -24,15 +24,15 @@ module.exports = (ctx) => {
   function verkoop(s, body, actor, kas) {
     if (body.method !== 'rtgpay' || !kas) return schrijf(s, body, actor);
     // de zaak opnieuw opzoeken: terwijl er naar de code werd gekeken, kan een ander haar hebben bijgewerkt
-    return afrekening.metCode(s, body, kas, () => reken(s, body), betaling => schrijf(findSupplier(s.code), body, actor, betaling));
+    return afrekening.metCode(s, body, kas, () => bonVooraf(s, body), betaling => schrijf(findSupplier(s.code), body, actor, betaling));
   }
-  function reken(s, body) {
+  function bonVooraf(s, body) {
     const berekend = prijsVan(s, body.regels);
     if (berekend.error || berekend.regels.length) return berekend;
     return { status: 400, error: 'Geen geldige artikelen.' };
   }
   function schrijf(s, body, actor, betaling) {
-    const berekend = reken(s, body);
+    const berekend = bonVooraf(s, body);
     if (berekend.error) return berekend;
     if (berekend.tekort.length) {
       const t = berekend.tekort[0];

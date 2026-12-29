@@ -50,6 +50,7 @@ module.exports = (ctx) => {
   const { db, save, id, nu, rond, schoon, isRetail, variantVan, sseToSupplier, sseToOffice } = ctx;
 
   const bonnen = (code) => (db.data.posSales || {})[code] || [];
+  const kassasMetBon = () => Object.keys(db.data.posSales || {});
   // nieuwste vooraan, ook bij een winkel die nog geen bon had
   const bonErbij = (code, bon) => { db.data.posSales[code] = [bon, ...bonnen(code)].slice(0, 20000); };
 
@@ -142,5 +143,5 @@ module.exports = (ctx) => {
     };
   }
 
-  return { annuleerVerkoop, verkoopTerug, bonBeeld, bonnen, bonErbij, GRONDEN: ANNULEERGRONDEN };
+  return { annuleerVerkoop, verkoopTerug, bonBeeld, bonnen, bonErbij, kassasMetBon, GRONDEN: ANNULEERGRONDEN };
 };

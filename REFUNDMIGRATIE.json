@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T17:47:38.610Z",
-  "commit": "b47d9927",
+  "op": "2026-12-29T18:40:31.418Z",
+  "commit": "af4640d2",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
@@ -4138,7 +4138,9 @@
     "server/kern/mobiliteit/werktoegang.js",
     "server/kern/mobiliteit/zakelijk.js",
     "server/kern/modebezorg.js",
+    "server/kern/modebezorg/betaling.js",
     "server/kern/modebezorg/bezorgcode.js",
+    "server/kern/modebezorg/instellingen.js",
     "server/kern/modebezorg/koerier.js",
     "server/kern/modebezorg/winkel.js",
     "server/kern/moderatie.js",

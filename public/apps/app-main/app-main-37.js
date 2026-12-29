@@ -69,9 +69,9 @@
     if (apart.length) html += '<div class="s-vheoej"><div class="s-q9kr8e">' + T('rt.m.apart','Voor u apart gelegd') + '</div>' +
       apart.map(a => '<div class="s-cjhok5">' + esc(a.artikelNaam) + ' · ' + esc(a.kleur) + ', ' + esc(a.maat) + ' <span class="s-1pv2lmv">(' + T('rt.m.tot','tot') + ' ' + esc(a.tot) + ')</span></div>').join('') +
       '<button class="rt-bezorg s-1m7x24a">' + T('mb.laat','Veilig laten bezorgen') + '</button>' +
-      '<div class="s-1p5q1dn">' + T('mb.veiliguitleg','Met bezorgcode, live volgen en pas-aan-de-deur. Dure stukken: ID aan de deur.') + '</div></div>';
+      '<div class="s-1p5q1dn">' + T('mb.veiliguitleg','U betaalt vooraf met RTG Pay. Met bezorgcode, live volgen en pas-aan-de-deur. Dure stukken: ID aan de deur.') + '</div></div>';
     // lopende bezorgingen van deze winkel
-    const bez = (menuState.modeBezorg || []).filter(b => b.supplierName === r.supplier.name && !['afgeleverd','retour','geannuleerd'].includes(b.status));
+    const bez = (menuState.modeBezorg || []).filter(b => b.supplierName === r.supplier.name && !['afgeleverd','retour','geannuleerd','wacht-op-betaling'].includes(b.status));
     if (bez.length) html += bez.map(b => '<div class="s-1klloxj"><div class="s-q9kr8e">' + T('mb.onderweg','Bezorging') + ' · ' + esc(b.status) + '</div>' +
       '<button data-mbcode="' + esc(b.ref) + '" class="s-wsds8w">' + T('mb.toon','Nieuwe bezorgcode') + '</button>' +
       '<div class="s-12gyt3u">' + (b.koerier ? T('mb.koerieris','Koerier') + ': ' + esc(b.koerier) + (b.etaMin != null ? ' · ETA ' + b.etaMin + ' min' : '') : T('mb.geefcode','Geef deze code alleen aan de RTG-koerier aan de deur.')) + '</div></div>').join('');

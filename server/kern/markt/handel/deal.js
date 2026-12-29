@@ -9,11 +9,11 @@ const { SAMEN_METER, SAMEN_VERS_MS } = require('../regels');
 module.exports = (ctx) => {
   const { save, haversine, store, kijk, nu, pk, vind } = ctx;
   const { sein } = ctx;
-  /* ---------- veilig samen betalen (GPS bij elkaar -> factuur -> Apple Pay) ----------
+  /* ---------- veilig overhandigen (GPS bij elkaar -> factuur -> onderling afrekenen) ----------
      De koper betaalt de verkoper pas nadat ze fysiek samen zijn: beide delen bij
      de overhandiging hun locatie; zijn die dichtbij en vers, dan komt er een
-     factuur en kan de koper via zijn account betalen (Apple Pay). Zo is er geen
-     vooruitbetaling op afstand mogelijk. */
+     factuur. Ze rekenen onderling af en de verkoper bevestigt dat het geld er is
+     (./dealbetaal.js). RTG vraagt nooit om vooruit te betalen. */
   function chatMet(cid) { return eigenVeld(store().chats, cid) || null; }
   function isDeelnemer(chat, partij) { return pk(partij) === pk(chat.koper) || pk(partij) === pk(chat.verkoper); }
   function rolIn(chat, partij) { return pk(partij) === pk(chat.verkoper) ? 'verkoper' : 'koper'; }
@@ -36,6 +36,12 @@ module.exports = (ctx) => {
     return null;
   }
 
+  // Een betaling van voor 29 december 2026 kan nog lopen; dan staat de deal even vast.
+  function betalingLoopt(chat, cid) {
+    const slot = (vind(chat.adId) || {}).betaalSlot;
+    return !!((chat.deal || {}).status === 'in-behandeling' || (slot && slot.cid === cid && Date.now() - slot.at < BETAALSLOT_MS));
+  }
+
   // Prijs afspreken (of bijstellen). Elke deelnemer mag het bedrag zetten; de
   // andere ziet het en stemt in door verder te gaan naar de overhandiging.
   function dealVoorstel(cid, partij, bedrag) {
@@ -50,13 +56,13 @@ module.exports = (ctx) => {
     if (oud.betaald) return { ok: true, chat: chatPub(chat, partij) }; // een afgeronde betaling niet overschrijven
     /* Loopt er een betaling, dan staat het bedrag vast: anders komt de
        bevestiging binnen op een deal die intussen iets anders kost. */
-    if (oud.status === 'in-behandeling' || (ad && ad.betaalSlot && ad.betaalSlot.cid === cid && Date.now() - ad.betaalSlot.at < BETAALSLOT_MS))
+    if (betalingLoopt(chat, cid))
       return { error: 'Er loopt een betaling voor deze prijs. Wacht tot die klaar is.', status: 409 };
     /* Een nieuw bedrag is een NIEUWE deal: wie er was en wie akkoord was, telt
        niet meer. Alleen wie het voorstel doet, is het er vanzelf mee eens. */
     chat.deal = { bedrag: b, status: 'afgesproken', door: rolIn(chat, partij), akkoord: { [rolIn(chat, partij)]: b },
       wacht: null, gedeeld: {}, samen: false, factuur: null, betaald: false, methode: null, at: nu() };
-    chat.berichten.push({ van: pk(partij), naam: rolIn(chat, partij) === 'verkoper' ? chat.verkoper.naam : chat.koper.naam, tekst: 'Prijs afgesproken: € ' + b + '. Betalen kan zodra jullie samen zijn.', at: nu(), systeem: true });
+    chat.berichten.push({ van: pk(partij), naam: rolIn(chat, partij) === 'verkoper' ? chat.verkoper.naam : chat.koper.naam, tekst: 'Prijs afgesproken: € ' + b + '. Reken onderling af zodra jullie samen zijn.', at: nu(), systeem: true });
     save();
     const ander = pk(partij) === pk(chat.koper) ? chat.verkoper : chat.koper;
     sein(ander, { icon: 'rechterhand', title: 'Prijs afgesproken', body: '€ ' + b + ' voor "' + (chat.adTitel || '').slice(0, 30) + '"' });
@@ -99,7 +105,7 @@ module.exports = (ctx) => {
       chat.deal.status = 'samen';
       chat.deal.factuur = maakFactuur(chat);
       const ander = pk(partij) === pk(chat.koper) ? chat.verkoper : chat.koper;
-      sein(ander, { icon: 'gps', title: 'Jullie zijn samen', body: 'De factuur staat klaar; de koper kan nu betalen.' });
+      sein(ander, { icon: 'gps', title: 'Jullie zijn samen', body: 'De factuur staat klaar. Reken onderling af; de verkoper bevestigt de ontvangst.' });
     }
     chat.deal.afstand = afstand;
     save();
@@ -117,11 +123,11 @@ module.exports = (ctx) => {
     };
   }
 
-  // De koper betaalt de verkoper: via de betaalwaarheid, in ./dealbetaal.js
+  // De verkoper bevestigt dat hij het geld heeft: ./dealbetaal.js
   function dealBetaal(...a) { return betaalDeel.dealBetaal(...a); }
 
   /* Een keer gebouwd, na chatPub: de afhandelaar van de betaalwaarheid hoort bij
      het opstarten geregistreerd te zijn, niet pas bij de eerste betaling. */
-  const betaalDeel = require('./dealbetaal')(ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders });
+  const betaalDeel = require('./dealbetaal')(ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders, betalingLoopt });
   return { postvak, chatPub, dealVoorstel, dealHier, dealBetaal };
 };

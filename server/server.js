@@ -951,7 +951,7 @@ const {
   mbRoute, mbNeem, mbGps, mbOverhandig, mbRetour, mbMijn, mbVergeet
 } = maakModebezorg({
   db, save, crypto, bewerkCollectie, dataDir: DATA_DIR, findSupplier, accounts, notify, notifySupplier, sseToCustomer,
-  sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl
+  sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl, payVan: () => kern.pay, facturatieVan: () => facturatie
 });
 
 /* De eigen mini-boardroom per zaak (kern/zaak.js): elke leverancier zet zijn

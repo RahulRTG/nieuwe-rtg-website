@@ -478,6 +478,16 @@ autonome betaling die grens 2 verbiedt.
   de etalage met een reden die niet klopte.
 - ~~Bevestigen vanuit de mand~~ — **gebouwd**, zie *De overdracht* hieronder.
 
+### Besloten op 29 december 2026
+
+- **Modebezorging wordt vooraf betaald via RTG Pay** (`kern/modebezorg/betaling.js`).
+  Het lid bevestigt het bedrag met bezorgkosten; pas na de boeking ziet de winkel een
+  bezorging. Een retour stort eerst het hele bedrag terug, ook de bezorgkosten, en
+  verandert daarna pas de stand.
+- **Bij tweedehands rekenen koper en verkoper onderling af**
+  (`kern/markt/handel/dealbetaal.js`). RTG houdt geen geld van een ander vast en biedt
+  geen koperbescherming; de verkoper bevestigt dat hij het geld heeft.
+
 ### Vraagt een besluit van de eigenaar
 
 - ~~Het woord `Kanaal`~~ — **genomen** (par. 3): hernoemd, `KANALEN` is uit de

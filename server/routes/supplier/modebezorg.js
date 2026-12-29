@@ -54,6 +54,6 @@ module.exports = (kern) => {
   app.post('/api/supplier/mode/bezorg/retour', supplierAuth, async (req, res) => {
     const r = await mbRetour(req.supplier.code, String(req.body.ref || ''), req.body.reden, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
-    res.json({ ok: true });
+    res.json({ ok: true, terugCenten: r.terugCenten || 0 });
   });
 };

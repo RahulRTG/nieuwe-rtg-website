@@ -1588,12 +1588,15 @@ const EIGEN_MODULE = new Map([
    Elke reden noemt hoeveel mutaties er zijn geprobeerd, want een reden zonder
    poging is een vermoeden. */
 const GEEN_BRONMUTATIE = new Map([
-  /* Drie toetsen die een stuk schermbron als tekst knippen en uitvoeren. De motor
+  /* Toetsen die een stuk schermbron als tekst knippen en uitvoeren. De motor
      vindt daar geen bruikbare plek; op 29 december 2026 met de hand gemuteerd in een
      aparte werkboom en teruggezet, en elke wijziging liet de toets zakken. */
-  ['uitloggen-werksleutels.test.js', 'doLogout is een lijst sleutelnamen zonder operator; rtg_pda_token uit die lijst halen laat toets 1 zakken (app-main-04.js) en toets 2 (de bundel)'],
   ['widget-comm-bronsignaal.test.js', 'de bron staat in public/apps/comm.html; d.ok === true omkeren laat een toets zakken, /api/comm/wis uit de lijst halen ook'],
   ['widget-notitie-bronsignaal.test.js', 'app-01.js is een deelbestand dat los niet ontleedt; b.ok === true omkeren laat 2 toetsen zakken, de sessiecontrole altijd waar maken 1'],
+  ['uitloggen-werksleutels.test.js', 'voert de uitlogfunctie uit het scherm uit tegen een nagemaakte opslag; ' +
+    'de bron is een rij sleutelnamen en geen operator raakt die. Met de hand driemaal raak: rtg_pda_token en ' +
+    'rtg_werk_sessie in de deelbron laten elk toets 1 zakken, rtg_pda_token in de bundel laat toets 2 zakken. Op 29 december 2026: ' +
+    'meldAf uit de uitlogfunctie laat toets 1 zakken, de afmeldregel uit server/opzet/lid-auth.js laat toets 3 zakken'],
   /* Het onderwerp is een shellscript, en de operatoren kennen alleen JavaScript. Op
      27 december 2026 met de hand gemuteerd en teruggezet. */
   ['livebeheer.test.js', 'scripts/docker/live.sh is een shellscript; ieder script toelaten bij `beheer` laat toets 2 zakken, de opdracht stop-app hernoemen laat 3 en 4 zakken'],

@@ -28,8 +28,10 @@ bewaren van een eerdere geslaagde lezing naast een latere weigering. Logs onder
 `.release/rahul-universal/planbinding-*`. CURE: onterechte voltooiingsprojectie
 hersteld. Consolidatie: eindtekst en taakbeeld gebruiken dezelfde classificatie
 per aanroep. Retirement: koppeling en verbergen op routegelijkheid verwijderd.
-Geen nieuwe statusgrammatica, register of uitvoeringsmacht. Mutatiebewijs,
-volledige voorbereiding en remote CI zijn op deze broncommit nog open.
+Geen nieuwe statusgrammatica, register of uitvoeringsmacht. Gerichte bronmutatie op `f3d8f111c` gevangen: opnieuw samenvoegen per route
+laat de regressie falen. Baseline en herstelrun groen, nul skips; bronbinding
+via MUTATIES.json en `../rahul-mutation-evidence-planbinding`. Volledige
+voorbereiding en remote CI blijven open.
 
 ### Planinvoer en afhankelijkheden blijven expliciet — vervolg op 2b1d9b4e7
 

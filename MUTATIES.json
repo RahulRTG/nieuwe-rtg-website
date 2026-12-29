@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T10:32:50.680Z",
-    "commit": "47766a5a8",
+    "op": "2026-12-29T10:44:51.601Z",
+    "commit": "f3d8f111c",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25333,12 +25333,19 @@
       "scherp": "gezakt"
     },
     "taakbeeld.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "server/kern/stuur/taakbeeld.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-planbinding/taakbeeld.test.js.evidence.json",
+        "sha256": "9aa61725e421ab3b8a00209c3344ce174fe4f4db819d04b01cc6396804d91749",
+        "commit": "f3d8f111c4042c5977a106dccd7ce1652a526547",
+        "sourceSha256": "7cfa88d47dc3ea27a20e7da078b93ef9817d12b6720bed93aa390e9d31a0f77c",
+        "testSha256": "c6f6925e0093d9d624309956acb664deb4cc393479696d79d09a1de55ece4388"
+      }
     },
     "taalcheck.test.js": {
       "soort": "server",

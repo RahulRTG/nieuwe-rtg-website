@@ -3864,3 +3864,35 @@ Bewijs: `.review/rencontre-tests-final.log`, `.review/rencontre-build.log`,
 De migratie telt **291/332 HTML-schermen**; 41 resteren.
 De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+
+## 29 december 2026 — Kassa en de bijbehorende werkvensters
+
+Het kassawerkvlak, de personeelsdeur en de vensters voor gewicht, betalen,
+bonbeheer, rapportage, kasopmaak, kassamodus en toestelkeuze gebruiken één
+centrale DS-component. Oude stijlblokken en losse legacybladen zijn verwijderd.
+Dunne lijnen en thematische hoveraccenten vervangen de vaste kleuren; de
+velden hebben toegankelijke namen en resultaten worden als status aangekondigd.
+
+Edge opent de bestaande voorbereiding voor wachtbonnen, parkeren, dagrapport,
+kasopmaak, modus en toestelkeuze. Deze acties worden pas beschikbaar nadat de
+zaakinstellingen zijn geladen. Edge int zelf geen betaling en vervangt geen
+serverautorisatie. De bestaande kassawachtrij en bonregistratie blijven eigenaar.
+
+Validatie: **23 gerichte controles geslaagd, geen skips**, waaronder drie
+browserproeven. De nieuwe keten maakt een weegartikel, rekent het gewicht,
+parkeert de bon, herlaadt, haalt de bon terug en leest na contante registratie
+het duurzame dagrapport. Betaalvensters openen en sluiten boekt niets.
+Bestaande controles bewijzen onder meer rolgrenzen, retourgrenzen, bonherhaling,
+verbindingverlies en een verloren serverantwoord zonder dubbele omzet.
+
+Vormcontrole: 390/820/1440 px, drie thema's, RTL, één Edge, alleen DS en geen
+horizontale overloop. De modale vensters houden Edge terecht inert. Het mobiele
+werkvlak en dagrapport zijn visueel gecontroleerd. De tests gebruiken een
+lokale demozaak; dit kwalificeert geen externe betaalprovider of kassahardware.
+
+Bewijs: `.review/kassa-tests-final.log`, `.review/kassa-build.log`,
+`.review/kassa-ds.log`, `.review/kassa-norm.log`, `.review/kassa-check.log`;
+beelden in `.review/kassa-beelden/`.
+De migratie telt **292/332 HTML-schermen**; 40 resteren.
+De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.

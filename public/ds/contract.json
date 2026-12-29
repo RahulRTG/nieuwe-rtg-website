@@ -234,7 +234,8 @@
     "mediabescherming",
     "eetgast",
     "opname",
-    "rencontre"
+    "rencontre",
+    "kassa"
   ],
   "themabaar": [
     "--ds-grond",
@@ -622,6 +623,7 @@
     "public/apps/camera.html": "test/camerascherm.e2e.js",
     "public/apps/clips.html": "test/clips-studio.e2e.js",
     "public/apps/vonk.html": "test/rencontre-ds.e2e.js",
-    "public/apps/rendezvous.html": "test/rencontre-ds.e2e.js"
+    "public/apps/rendezvous.html": "test/rencontre-ds.e2e.js",
+    "public/apps/kassa.html": "test/kassa-ds.e2e.js"
   }
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -7,94 +7,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>De Kassa · RTG</title>
 <link rel="icon" href="/icons/partners.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--line:var(--rtg-line);--txt:var(--rtg-txt);--muted:var(--rtg-muted);--soft:var(--rtg-soft);--burgundy:#C23A5E;--gold:#A98F1C;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;}
-  h1{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.15rem;}
-  header{padding:.8rem 1rem .6rem;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
-  header .ey{font-size:.6rem;letter-spacing:.22em;text-transform:uppercase;color:var(--burgundy);}
-  .pil{font-size:.66rem;letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--line);border-radius:0;padding:.2rem .6rem;color:var(--muted);}
-  #modusKnop{margin-left:auto;}
-  main{flex:1;display:grid;grid-template-columns:1.4fr 1fr;gap:.8rem;padding:.8rem;max-width:1100px;width:100%;margin:0 auto;}
-  @media (max-width:700px){ main{grid-template-columns:1fr;} }
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.8rem;}
-  .sec{font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);margin-bottom:.45rem;}
-  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8.2rem,1fr));gap:.5rem;}
-  .art{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;padding:.7rem .5rem;cursor:pointer;text-align:center;min-height:4.4rem;display:flex;flex-direction:column;justify-content:center;gap:.15rem;}
-  .art b{font-size:.86rem;line-height:1.25;}
-  .art span{font-size:.74rem;color:var(--soft);}
-  .art:active{border-color:var(--gold);}
-  .knop{background:var(--txt);color:#000;border:none;border-radius:0;padding:.6rem .95rem;font:inherit;font-weight:600;font-size:.85rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop[disabled]{opacity:.4;cursor:default;}
-  .veld{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.55rem .7rem;}
-  .regel{display:flex;gap:.5rem;align-items:center;border-bottom:1px solid var(--line);padding:.4rem 0;font-size:.86rem;}
-  .regel .min{margin-left:auto;}
-  .tot{display:flex;justify-content:space-between;font-size:1.05rem;margin:.6rem 0;font-weight:600;}
-  .rij{display:flex;gap:.45rem;flex-wrap:wrap;align-items:center;}
-  .leeg{color:var(--muted);font-size:.84rem;padding:.4rem 0;}
-  .band{border:1px solid var(--burgundy);border-radius:0;color:var(--burgundy);font-size:.76rem;padding:.4rem .6rem;margin-bottom:.5rem;}
-  dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:0;padding:1rem;max-width:20rem;width:92vw;margin:auto;}
-  dialog::backdrop{background:rgba(0,0,0,.6);}
-  .hint{font-size:.74rem;color:var(--soft);line-height:1.5;}
-  /* DE WACHTROOK IS OPZETTELIJK LUID. Een bon die nog niet bij de server is,
-     is geld dat nog nergens staat; die mededeling hoort niet in een hoekje. */
-  #wachtStrook{padding:.55rem 1rem;border-bottom:1px solid var(--line);font-size:.82rem;display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;background:rgba(194,58,94,.12);color:var(--txt);}
-  #wachtStrook b{font-weight:600;}
-  #wachtStrook button{font:inherit;min-height:44px;padding:.2rem .7rem;background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:0;cursor:pointer;}
 
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-m3b83{margin-bottom:0.5rem}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-1bahnsz:not(#_#_#_){cursor:pointer;background:transparent;font:inherit}
-.s-1skzwgg:not(#_#_#_){font-size:.74rem;padding:.2rem .55rem}
-.s-25tye9:not(#_#_#_){padding:.15rem .5rem;font-size:.74rem}
-.s-2q4tfg:not(#_#_#_){text-align:left}
-.s-bgu070:not(#_#_#_){flex:2;min-width:7rem}
-.s-hxik3x:not(#_#_#_){font-size:.86rem;line-height:1.6}
-.s-oks1y1:not(#_#_#_){flex:1;min-width:4.5rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body class="ds-scherm ds-kassa" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar inhoud</a>
+<header class="ds-kassa__kop">
   <div><div class="ey">RTG · werkplek</div><h1>De Kassa</h1></div>
   <span class="pil" id="zaakNaam">...</span>
   <span class="pil" id="modusNaam">...</span>
-  <button class="pil s-1bahnsz" id="schermKnop">Kassa benoemen</button>
-  <button class="knop stil" id="modusKnop">Modus wisselen</button>
+  <button class="pil s-1bahnsz" id="schermKnop" data-ds-actie="Kassa benoemen" disabled>Kassa benoemen</button>
+  <button class="knop stil" id="modusKnop" data-ds-actie="Kassamodus kiezen" disabled>Modus wisselen</button>
 </header>
-<div id="wachtStrook" hidden></div>
+<div id="wachtStrook" role="status" aria-live="polite" hidden></div>
 <main id="main">
   <section class="kaart">
     <div class="band" id="leeftijdBand" hidden>18+: controleer de leeftijd met het Zegel voor u alcohol aanslaat.</div>
     <div class="sec" id="artKop">Artikelen</div>
     <div class="grid" id="artGrid"><div class="leeg">Laden...</div></div>
-    <div class="sec h-mt80">Eigen artikel (werkgever)</div>
+    <div class="sec kassa-mt80">Eigen artikel (werkgever)</div>
     <div class="rij">
-      <input class="veld s-bgu070" id="nNaam" placeholder="Naam">
-      <input class="veld s-oks1y1" id="nPrijs" placeholder="Prijs" inputmode="decimal">
+      <input class="veld s-bgu070" id="nNaam" aria-label="Artikelnaam" placeholder="Naam">
+      <input class="veld s-oks1y1" id="nPrijs" aria-label="Prijs" placeholder="Prijs" inputmode="decimal">
       <label class="hint ds-presentatie-vinklabel"><input type="checkbox" id="nKg">per kilo</label>
       <button class="knop stil" id="nVoeg">Toevoegen</button>
     </div>
@@ -103,75 +41,75 @@
     <div class="sec">De bon</div>
     <div id="bon"><div class="leeg">Nog leeg; tik links een artikel aan.</div></div>
     <div class="tot"><span>Totaal</span><span id="totaal">€ 0,00</span></div>
-    <div class="rij" id="badgeRij" hidden><input class="veld h-flex1" id="badgeNaam" placeholder="Naam van de collega (interne verrekening)"></div>
-    <div class="rij" id="tafelRij" hidden><select class="veld h-flex1" id="tafelKies" aria-label="Tafel voor deze bon"></select></div>
-    <div class="rij h-mt55">
+    <div class="rij" id="badgeRij" hidden><input class="veld kassa-flex1" id="badgeNaam" aria-label="Collega voor interne verrekening" placeholder="Naam van de collega (interne verrekening)"></div>
+    <div class="rij" id="tafelRij" hidden><select class="veld kassa-flex1" id="tafelKies" aria-label="Tafel voor deze bon"></select></div>
+    <div class="rij kassa-mt55">
       <button class="knop" id="payContant">Contant</button>
       <button class="knop" id="payRtg">RTG Pay-code</button>
       <button class="knop" id="payKaart">Cadeaukaart</button>
       <button class="knop stil" id="payTafel" hidden>Op de tafel</button>
       <button class="knop stil" id="bonLeeg">Wis</button>
     </div>
-    <div class="sec h-mt70">Premium, gewoon inbegrepen</div>
+    <div class="sec kassa-mt70">Bonbeheer</div>
     <div class="rij">
       <button class="knop stil" id="pKorting">Korting</button>
-      <button class="knop stil" id="pParkeer">Parkeer bon</button>
-      <button class="knop stil" id="pWacht">Wachtbonnen</button>
+      <button class="knop stil" id="pParkeer" data-ds-actie="Bon parkeren" disabled>Parkeer bon</button>
+      <button class="knop stil" id="pWacht" data-ds-actie="Wachtbonnen bekijken" disabled>Wachtbonnen</button>
       <button class="knop stil" id="pRetour">Retour</button>
     </div>
-    <div class="rij h-mt40">
+    <div class="rij kassa-mt40">
       <button class="knop stil" data-derf="verspil">Verspil</button>
       <button class="knop stil" data-derf="breuk">Breuk</button>
       <button class="knop stil" data-derf="eigen">Eigen gebruik</button>
       <button class="knop stil" id="pRepro">Repro</button>
     </div>
-    <div class="rij h-mt40">
-      <button class="knop stil" id="pRapport">Dagrapport</button>
-      <button class="knop stil" id="pKas">Kasopmaak</button>
+    <div class="rij kassa-mt40">
+      <button class="knop stil" id="pRapport" data-ds-actie="Dagrapport bekijken" disabled>Dagrapport</button>
+      <button class="knop stil" id="pKas" data-ds-actie="Kasopmaak voorbereiden" disabled>Kasopmaak</button>
     </div>
-    <div class="hint h-mt45">De functies waar andere kassa's een abonnement voor vragen, zitten er hier gewoon in. Verspil, breuk en eigen gebruik boeken ook de voorraad af.</div>
-    <div class="hint h-mt55" id="uitkomst"></div>
+    <div class="hint kassa-mt45">Verspil, breuk en eigen gebruik boeken ook de voorraad af. Controleer de bon voordat u een handeling bevestigt.</div>
+    <div class="hint kassa-mt55" id="uitkomst" role="status" aria-live="polite"></div>
   </section>
 </main>
 <dialog id="dlgKg">
   <div class="sec">Gewicht</div>
   <p class="i-m3b83 hint" id="kgUitleg"></p>
-  <div class="rij"><input class="veld h-flex1" id="kgVeld" inputmode="decimal" placeholder="bv. 0,750"><span class="hint">kg</span></div>
-  <div class="rij h-mt60"><button class="knop" id="kgOk">Op de bon</button><button class="knop stil" id="kgWeg">Annuleer</button></div>
+  <div class="rij"><input class="veld kassa-flex1" id="kgVeld" aria-label="Gewicht in kilo" inputmode="decimal" placeholder="bv. 0,750"><span class="hint">kg</span></div>
+  <div class="rij kassa-mt60"><button class="knop" id="kgOk">Op de bon</button><button class="knop stil" id="kgWeg">Annuleer</button></div>
 </dialog>
 <dialog id="dlgModus">
   <div class="sec">Kies de kassamodus</div>
   <div class="ds-presentatie-keuzekolom" id="modusLijst"></div>
-  <div class="rij h-mt60"><button class="knop stil" id="modusDicht">Sluit</button></div>
+  <div class="rij kassa-mt60"><button class="knop stil" id="modusDicht">Sluit</button></div>
 </dialog>
 <dialog id="dlgVraag">
   <div class="sec" id="vraagKop"></div>
   <p class="i-m3b83 hint" id="vraagUitleg"></p>
-  <div class="rij"><input class="veld h-flex1" id="vraagVeld" autocomplete="off" aria-labelledby="vraagKop" aria-describedby="vraagUitleg"></div>
-  <div class="rij h-mt60"><button class="knop" id="vraagOk">Akkoord</button><button class="knop stil" id="vraagWeg">Annuleer</button></div>
+  <div class="rij"><input class="veld kassa-flex1" id="vraagVeld" autocomplete="off" aria-labelledby="vraagKop" aria-describedby="vraagUitleg"></div>
+  <div class="rij kassa-mt60"><button class="knop" id="vraagOk">Akkoord</button><button class="knop stil" id="vraagWeg">Annuleer</button></div>
 </dialog>
 <dialog id="dlgInfo">
   <div class="sec" id="infoKop"></div>
   <div id="infoIn" class="s-hxik3x"></div>
-  <div class="rij h-mt60"><button class="knop stil" id="infoDicht">Sluit</button></div>
+  <div class="rij kassa-mt60"><button class="knop stil" id="infoDicht">Sluit</button></div>
 </dialog>
 <dialog id="dlgScherm">
   <div class="sec">Welke kassa is dit toestel?</div>
   <p class="i-m3b83 hint">Gebruikt de zaak meerdere kassaschermen, dan krijgt elk scherm een eigen naam; elke bon draagt die naam en elk scherm kan een eigen modus hebben.</p>
-  <div class="h-stapel h-mb50" id="schermLijst"></div>
-  <div class="rij"><input class="veld h-flex1" id="schermNieuw" placeholder='Nieuwe kassa, bv. "Kassa bar"'><button class="knop" id="schermMaak">Zet neer</button></div>
-  <div class="rij h-mt60"><button class="knop stil" id="schermDicht">Sluit</button></div>
+  <div class="kassa-stapel kassa-mb50" id="schermLijst"></div>
+  <div class="rij"><input class="veld kassa-flex1" id="schermNieuw" aria-label="Naam van de kassa" placeholder='Nieuwe kassa, bv. "Kassa bar"'><button class="knop" id="schermMaak">Zet neer</button></div>
+  <div class="rij kassa-mt60"><button class="knop stil" id="schermDicht">Sluit</button></div>
 </dialog>
 <dialog id="dlgPay">
   <div class="sec">RTG Pay</div>
   <p class="i-m3b83 hint">De gast toont de betaalcode (QR of cijfers) uit de app.</p>
-  <div class="rij"><input class="veld h-flex1" id="payCode" placeholder="Betaalcode" autocomplete="off"></div>
-  <div class="rij h-mt60"><button class="knop" id="payOk">Innen</button><button class="knop stil" id="payWeg">Annuleer</button></div>
+  <div class="rij"><input class="veld kassa-flex1" id="payCode" aria-label="RTG Pay-betaalcode" placeholder="Betaalcode" autocomplete="off"></div>
+  <div class="rij kassa-mt60"><button class="knop" id="payOk">Innen</button><button class="knop stil" id="payWeg">Annuleer</button></div>
 </dialog>
 <dialog id="dlgKaart">
   <div class="sec">Cadeaukaart</div>
   <p class="hint">De kaart moet van deze zaak zijn en genoeg saldo dragen; anders komt er geen bon. Het hele bonbedrag gaat eraf.</p>
-  <div class="rij"><input class="veld" id="kaartCode" placeholder="Kaartcode" autocomplete="off"></div>
+  <div class="rij"><input class="veld" id="kaartCode" aria-label="Cadeaukaartcode" placeholder="Kaartcode" autocomplete="off"></div>
   <div class="rij"><button class="knop" id="kaartOk">Innen</button><button class="knop stil" id="kaartWeg">Annuleer</button></div>
 </dialog>
 <!-- uitvoer.js zonder defer en voor het eigen script: dat meldt hieronder zijn eigen model aan -->
@@ -224,6 +162,7 @@ if (window.RTGUitvoer) RTGUitvoer.bron(function () {
 async function laad(zet){
   try { INSTEL = await api('kassa/instel', Object.assign({ scherm: SCHERM || undefined }, zet || {})); }
   catch (e) { $('#artGrid').innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; return; }
+  document.querySelectorAll('[data-ds-actie]').forEach(b => { b.disabled = false; });
   const m = modus();
   $('#zaakNaam').textContent = INSTEL.naam;
   // regel 6 van de wachtrij: een bon hoort bij de zaak waar hij is opgesteld
@@ -442,9 +381,9 @@ $('#pRapport').addEventListener('click', async () => {
     info('Dagrapport · ' + d.dag,
       '<div class="regel"><span>Omzet (' + d.bonnen + ' bonnen)</span><span class="min"><b>' + eur(d.omzet) + '</b></span></div>' +
       Object.entries(d.perMethode).map(([m, v]) => '<div class="regel"><span>· ' + esc(m) + '</span><span class="min">' + eur(v) + '</span></div>').join('') +
-      '<div class="sec h-mt50">Per kassa</div>' +
+      '<div class="sec kassa-mt50">Per kassa</div>' +
       Object.entries(d.perKassa).map(([k2, v]) => '<div class="regel"><span>' + esc(k2) + '</span><span class="min">' + eur(v) + '</span></div>').join('') +
-      '<div class="sec h-mt50">Bijzonderheden</div>' +
+      '<div class="sec kassa-mt50">Bijzonderheden</div>' +
       '<div class="regel"><span>Retouren (' + d.retouren + ')</span><span class="min">-' + eur(d.retourBedrag) + '</span></div>' +
       '<div class="regel"><span>Kortingen</span><span class="min">-' + eur(d.kortingen) + '</span></div>' +
       '<div class="regel"><span>Derving (' + d.derving.regels + ')</span><span class="min">' + eur(d.derving.waarde) + '</span></div>' +

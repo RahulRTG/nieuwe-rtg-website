@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "225c699e6",
-  "seconden": 7.4,
+  "commit": "f8a133c72",
+  "seconden": 7.5,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -45393,31 +45393,31 @@
     {
      "naam": "batchAfdruk",
      "soort": "pijl",
-     "lijn": 25,
+     "lijn": 24,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "batch",
      "soort": "functie",
-     "lijn": 31,
+     "lijn": 30,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "eersteBetaalRekening",
      "soort": "functie",
-     "lijn": 71,
+     "lijn": 70,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "salarisRekeningen",
      "soort": "functie",
-     "lijn": 82,
+     "lijn": 81,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "salarisVoorstel",
      "soort": "functie",
-     "lijn": 108,
+     "lijn": 107,
      "geexporteerd": "onbekend"
     }
    ],
@@ -90799,55 +90799,55 @@
     {
      "naam": "klokuur",
      "soort": "pijl",
-     "lijn": 49,
+     "lijn": 48,
      "geexporteerd": false
     },
     {
      "naam": "maakGhost",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 50,
      "geexporteerd": true
     },
     {
      "naam": "knooppunten",
      "soort": "functie",
-     "lijn": 57,
+     "lijn": 56,
      "geexporteerd": false
     },
     {
      "naam": "ritUren",
      "soort": "functie",
-     "lijn": 72,
+     "lijn": 71,
      "geexporteerd": false
     },
     {
      "naam": "momentVan",
      "soort": "functie",
-     "lijn": 86,
+     "lijn": 85,
      "geexporteerd": false
     },
     {
      "naam": "stad",
      "soort": "pijl",
-     "lijn": 97,
+     "lijn": 96,
      "geexporteerd": false
     },
     {
      "naam": "simuleer",
      "soort": "functie",
-     "lijn": 105,
+     "lijn": 104,
      "geexporteerd": false
     },
     {
      "naam": "kantoorBeeld",
      "soort": "functie",
-     "lijn": 160,
+     "lijn": 159,
      "geexporteerd": false
     },
     {
      "naam": "rittenVan",
      "soort": "pijl",
-     "lijn": 164,
+     "lijn": 163,
      "geexporteerd": false
     }
    ],

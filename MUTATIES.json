@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:41:05.552Z",
-    "commit": "764d4269",
+    "op": "2026-12-29T19:42:10.024Z",
+    "commit": "c0ec7c75",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -19524,6 +19524,13 @@
       "operator": "===->!==#0",
       "gezakt": 2,
       "geprobeerd": 3
+    },
+    "rahul-brengen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "rahul-brengen.test.js": {
       "soort": "puur",

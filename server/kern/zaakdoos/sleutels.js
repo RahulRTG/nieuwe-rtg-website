@@ -49,12 +49,8 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
   const stand = t => bearer.reden(t, { doel: DOEL, scope: t.scope, negeerGebruik: true });
   const actief = t => !!t && !stand(t);
 
-  /* Uitgeven of "roteren". Een tweede uitgifte voor dezelfde doos bij dezelfde
-     zaak is VERNIEUWEN (kern/bearercode-keten.js): een mens op naam kiest een
-     nieuwe looptijd en scope, de vorige sleutel gaat dicht en volgnummer en
-     geschiedenis lopen door. Een doos die bij een ANDERE zaak hoort en nog een geldige sleutel
-     heeft, wordt niet overgenomen -- trek hem daar eerst in. */
-  async function geef({ doos, zaak, scope, dagen, door }) {
+  // wat er is ingevuld; het kantoor kijkt dat na voor de passkeyvraag
+  function keur({ doos, zaak, scope, dagen }) {
     const n = naamVan(doos), z = zaakVan(zaak);
     if (naamFout(n)) return { status: 400, error: naamFout(n) };
     if (!ZAAK.test(z)) return { status: 400, error: 'Noem de zaak waar deze doos staat.' };
@@ -64,6 +60,15 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
     const d = dagen == null ? STANDAARD_DAGEN : Number(dagen);
     if (!Number.isInteger(d) || d < 1 || d > MAX_DAGEN)
       return { status: 400, error: 'Een doossleutel leeft 1 tot ' + MAX_DAGEN + ' dagen.' };
+    return { n, z, scopes, d };
+  }
+
+  /* Uitgeven of "roteren". Een tweede uitgifte voor dezelfde doos en zaak is VERNIEUWEN
+     (kern/bearercode-keten.js): de vorige sleutel dicht, volgnummer en geschiedenis lopen
+     door. Een doos met een geldige sleutel elders: trek die eerst in. */
+  async function geef({ door, ...vraag }) {
+    const { error, n, z, scopes, d } = keur(vraag);
+    if (error) return { status: 400, error };
     const wie = String(door || '').slice(0, 100);
     if (!wie) return { status: 403, error: 'Een doossleutel wordt uitgegeven door een mens op naam.' };
     return transactie(bron => {
@@ -136,7 +141,7 @@ function maakDoosSleutels({ db, save, crypto, bewerkCollectie, nu, uitgeverWeg }
 
   function overzicht() { return Object.assign({ dozen: dozen() }, schaduw.overzicht()); }
 
-  return { geef, trekIn, welke, telGebruik, dozen, overzicht, telWeg: schaduw.telWeg,
+  return { keur, geef, trekIn, welke, telGebruik, dozen, overzicht, telWeg: schaduw.telWeg,
     gedeeldeSleutel: schaduw.gedeeldeSleutel, gedeeldZet: schaduw.gedeeldZet };
 }
 

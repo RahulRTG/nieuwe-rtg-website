@@ -74,7 +74,7 @@ test('de eigenaar bevestigt zware handelingen met een passkey, vanaf de schermen
     const kaal = await api('/api/office/kantoor/uitnodiging', { codenaam }, eig);
     assert.equal(kaal.status, 401, 'zonder vinger geen uitnodiging meer');
     assert.equal(kaal.body.bevestigingNodig, true);
-    const kaalDoos = await api('/api/office/doos/sleutel', { doos: 'doos-kaal' }, eig);
+    const kaalDoos = await api('/api/office/doos/sleutel', { doos: 'doos-kaal', zaak: 'KIKUNOI' }, eig);
     assert.equal(kaalDoos.status, 401, 'en geen doossleutel: ' + JSON.stringify(kaalDoos.body));
 
     /* 2. de boardroom: een uitnodiging en een doossleutel, met de vinger */

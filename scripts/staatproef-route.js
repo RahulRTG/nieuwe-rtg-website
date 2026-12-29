@@ -21,6 +21,7 @@
 
    Draai:  node scripts/staatproef-route.js
            node scripts/staatproef-route.js --max=200
+           node scripts/staatproef-route.js --pad=/api/a/b,/api/a/c     (alleen deze routes opnieuw, na een herstel)
    ========================================================================== */
 'use strict';
 const fs = require('fs');
@@ -39,6 +40,7 @@ const WORTEL = path.join(__dirname, '..');
 const UITSLAG = path.join(WORTEL, 'STAATPROEF.json');
 const argv = process.argv.slice(2);
 const MAX = Number((argv.find(a => a.startsWith('--max=')) || '').slice(6)) || 0;
+const PADEN = (argv.find(a => a.startsWith('--pad=')) || '').slice(6).split(',').filter(Boolean);
 
 /* rolVan() woont in ./lib/routes.js, samen met de REDEN waarom een rol soms niet
    te bepalen valt. Hij stond hier woordelijk, en in drie andere proef-scripts nog
@@ -327,7 +329,14 @@ if (require.main !== module) { module.exports = {}; return; }
   console.log('  in stilte SOMS bewogen  (in de korte ronde): ' + (somsStil.length ? somsStil.join(', ') : 'geen'));
   console.log('  eenmalig bewogen (WEL beoordeeld)    : ' + (eenmalig.length ? eenmalig.join(', ') : 'geen') + '\n');
 
-  const uit = await draaiStaatproef({ post, vingerafdruk, routes, tokenVoor: (r) => tokens[r],
+  /* Een gezakte cel sluit alleen door hermeting. --pad hermeet precies die routes met dezelfde ijkingen; de andere
+     rijen houden hun eigen meting en hun eigen datum. Noem er een route bij die wel iets wijzigt: een ronde waarin
+     niets beweegt keurt de meter zelf af. Een pad dat niet bestaat stopt de ronde. */
+  const teMeten = PADEN.length ? routes.filter(r => PADEN.includes(r.pad)) : routes;
+  const weg = PADEN.filter(p => !teMeten.some(r => r.pad === p));
+  if (weg.length) { console.error('  geen beproefbare route: ' + weg.join(', ')); klaar(); process.exit(2); }
+
+  const uit = await draaiStaatproef({ post, vingerafdruk, routes: teMeten, tokenVoor: (r) => tokens[r],
     hernieuw: bos.hernieuw,
     lijfVoor: (r) => pool.verrijk(plausibelLijf(r.pad), r.pad).lijf, verschilVan, ruis, stilOoit, maxRoutes: MAX });
 

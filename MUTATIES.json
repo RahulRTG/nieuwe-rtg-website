@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:37:03.946Z",
-    "commit": "126c2941",
+    "op": "2026-12-29T19:41:03.948Z",
+    "commit": "68a5fc68",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -11423,6 +11423,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "kantoor-geld.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
       "scherp": "gezakt"
     },
     "kantoor-koppel-passkey.test.js": {

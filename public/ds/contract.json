@@ -238,7 +238,8 @@
     "kassa",
     "schoolpartner",
     "liedjes",
-    "werktafel"
+    "werktafel",
+    "one"
   ],
   "themabaar": [
     "--ds-grond",
@@ -630,6 +631,7 @@
     "public/apps/kassa.html": "test/kassa-ds.e2e.js",
     "public/apps/schoolpartner.html": "test/schoolpartner-ds.e2e.js",
     "public/apps/foundation/liedjes.html": "test/liedjes-ds.e2e.js",
-    "public/apps/werk.html": "test/werktafel-ds.e2e.js"
+    "public/apps/werk.html": "test/werktafel-ds.e2e.js",
+    "public/apps/rtgone.html": "test/rtgone-ds.e2e.js"
   }
 }

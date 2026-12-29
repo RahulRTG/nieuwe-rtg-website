@@ -4042,3 +4042,44 @@ Bewijs staat in `.review/werknavigatie-tests.log`,
 vastgelegd met bijbehorende herkomst. Dit verfijnt bestaande schermtoestanden:
 **295/332 HTML-routes** blijven gemigreerd, **37** resteren. Productiekwalificatie,
 EAP/Trust Anchor, onafhankelijke beoordeling en releasepoorten blijven open.
+
+## RTG One — werkdag, registers en voorbereiding (29 december 2026)
+
+De werkdag, besluitruimte en overdracht van `/apps/rtgone.html` gebruiken nu
+één DS-root. Ook de tien onderliggende weergaven — vandaag, werkstromen,
+besluiten, beloften, intenties, overdracht, frictie, automatisering, governance
+en audit — delen de centrale typografie, thema's en responsieve indeling.
+De losse stijlbladen, twee stijlblokken en dynamische stijlinjectie zijn
+verwijderd. De hoofdnavigatie staat bij de inhoud; Edge blijft de enige
+zwevende bedieningsbalk. Keuzes hebben een dunne actieve lijn. De profielknop
+gebruikt een neutraal icoon, geen verzonnen persoonsinitialen.
+
+Edge opent bestaande voorbereidingsformulieren. Deze zijn native dialogen met toetsenbordfocus en Escape; de basisformulieren
+hebben zichtbare veldlabels. Het opdrachtenvenster
+is eveneens een dialoog en heeft een eigen ingang in Edge. De algemene
+zoeksneltoets opent uitsluitend de centrale functiesprong: tijdens de
+browserproef werd de dubbele sneltoetsbediening gevonden en verwijderd.
+Een overdracht bewaart context; de tekst belooft daarom geen automatische
+rechtenoverdracht. Decision Room en Project Room blijven de eigenaren van
+beslissen en projecthandelingen. Een expliciete `window.location` maakt de
+bestaande besluitnavigatie statisch herleidbaar zonder gate-uitzondering.
+
+De browserproef gebruikt een persoonlijk gekoppelde kantoorsessie en echte
+lokale RTMail-/projectgegevens. Ze doorloopt drie overzichtsschermen en tien
+registers op 390/820/1440 px, drie thema's en RTL, met één Edge en uitsluitend
+DS-stijlbladen. Voorbereiden en annuleren schrijven niets; een expliciet
+opgeslagen belofte wordt na herladen teruggelezen. RTG- en RTF-bronnen worden
+apart getoond. Zonder kantooridentiteit gaat de bezoeker naar de bestaande
+toegang. De overige domeinproeven bewaken onder andere autorisatie,
+herhaalsleutels en de bestaande Room-eigenaren. Dit is geen kwalificatie van
+alle roltoewijzingen, financiële gevolgen of productieprocessen.
+
+Logs: `.review/one-tests-final.log`, `.review/one-build.log`,
+`.review/one-websitebeelden.log`, `.review/one-ds.log`, `.review/one-norm.log`,
+`.review/one-check.log`. Beelden: `.review/one-beelden/`.
+De migratie telt **296/332 HTML-routes**; **36** resteren. De schermtoestanden
+hierboven tellen samen als één route. EAP/Trust Anchor, onafhankelijke
+beoordeling, APPWERKT en productiepoorten blijven afzonderlijk open.
+
+Lokale eindcontrole voor deze batch: **18/18 tests geslaagd**, zonder skips.
+Ook de controle met verdubbelde tekstgrootte op mobiel en de DS-controle slagen.

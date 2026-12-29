@@ -41,7 +41,7 @@
       var bron = d.querySelector('[data-house="' + knop.dataset.oneHuis + '"]'); if (bron) bron.click();
     } else if (knop.dataset.oneNieuw === 'besluit' && typeof w.decisionForm === 'function') w.decisionForm();
     else if (knop.dataset.oneNieuw === 'overdracht' && typeof w.openForm === 'function') w.openForm('handover');
-    else if (knop.dataset.oneRoom) w.location.href = '/apps/decision-room.html?id=' + encodeURIComponent(knop.dataset.oneRoom) + '&huis=' + encodeURIComponent(huis);
+    else if (knop.dataset.oneRoom) window.location.href = '/apps/decision-room.html?id=' + encodeURIComponent(knop.dataset.oneRoom) + '&huis=' + encodeURIComponent(huis);
     /* Beslissen gebeurt in Decision Room (data-one-room hierboven); er stond hier
        een tweede beslisweg die geen enkele knop meer aanriep. */
   });

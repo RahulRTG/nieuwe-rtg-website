@@ -31,6 +31,14 @@ function toolTekst(uit) {
   return tekst;
 }
 
+/* Ook het inkomende modelantwoord moet heel zijn. Een afgebroken toolbatch
+   kan syntactisch bruikbare maar inhoudelijk onvolledige opdrachten bevatten. */
+function modelAntwoord(antwoord) {
+  if (antwoord && antwoord.stop_reason === 'max_tokens')
+    throw Object.assign(new Error('Modelantwoord afgebroken door de tokenlimiet.'), { code: 'MODELANTWOORD_ONVOLLEDIG' });
+  return antwoord;
+}
+
 function inkort(bericht) {
   if (!Array.isArray(bericht.content)) return bericht;
   return Object.assign({}, bericht, { content: bericht.content.map((c) => {
@@ -56,4 +64,4 @@ function lusPakket({ systeem, messages, tools, venster, antwoord }) {
   return stelContextSamen({ blokken, venster, antwoord, gereedschap: tools });
 }
 
-module.exports = { lusPakket, inkort, toolTekst };
+module.exports = { lusPakket, inkort, toolTekst, modelAntwoord };

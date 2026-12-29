@@ -88,7 +88,7 @@ function naarClaude(data) {
   const heeftTool = (bericht.tool_calls || []).length > 0;
   return {
     content: content.length ? content : [{ type: 'text', text: '' }],
-    stop_reason: heeftTool ? 'tool_use' : (keuze.finish_reason === 'length' ? 'max_tokens' : 'end_turn'),
+    stop_reason: keuze.finish_reason === 'length' ? 'max_tokens' : (heeftTool ? 'tool_use' : 'end_turn'),
     usage: usageVan(data.usage),
     model: data.model, _via: 'openai'
   };

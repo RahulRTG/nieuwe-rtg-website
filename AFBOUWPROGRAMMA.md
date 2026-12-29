@@ -11,6 +11,36 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Afgebroken modelantwoorden niet uitvoeren — vervolg op f9499c89c
+
+Een modelantwoord met `max_tokens` werd als afgerond antwoord behandeld.
+De OpenAI- en Gemini-adapters verborgen bovendien hun bestaande tokenlimietstatus
+wanneer dezelfde uitvoer een tool bevatte. De bestaande adapters behouden nu
+die status vóór toolclassificatie. De contextsamensteller controleert de status
+vóór interpretatie door de stuurlus, planner of synthese. Een afgebroken planner
+start ook geen fallbackdeeltaak. Een afgebroken deeltaak stopt latere stappen;
+eerdere route-uitkomsten blijven staan. Een afgebroken synthese wordt niet
+getoond: de volledige deeluitkomsten blijven beschikbaar. Geen automatische
+retry, providerwissel, extra modelbudget of verruiming van uitvoering.
+
+Nulmeting: zes regressies rood en één compatibiliteitsproef groen. Daarna
+47/47 gerichte tests groen, nul skips. De echte stuurlus en HTTP zijn beproefd
+met synthetische sessie, gecontroleerde modelantwoorden en domeinfixture;
+geen live providerkwaliteit of productiedomeineffect bewezen. Broncontracten:
+[OpenAI Chat Completions](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create)
+en [Gemini GenerateContent](https://aistudio.google.com/api-reference/generate-content),
+geraadpleegd 29 december 2026. De bestaande lengtecodes blijven behouden;
+ontbrekende of andere providerstopredenen zijn hiermee niet volledig geaudit.
+Logs `modelgrens-voor.log` en `modelgrens-na.log` onder
+`.release/rahul-universal/`.
+
+CURE: twee statusmaskeringen en het accepteren van afgebroken modeluitvoer
+hersteld. Consolidatie: dezelfde controle in de bestaande contextsamensteller
+voor de drie modelaanroepen; geen nieuw model-, agent- of uitvoeringssysteem.
+Retirement: geen module verwijderd. Algemene taakcontinuïteit en de overige
+masteropdracht blijven open. Mutatiebewijs, norm en volledige voorbereiding
+worden apart geregistreerd.
+
 ### Gericht capabilities ontdekken — vervolg op 1dc7b645f
 
 De bestaande kaarttool accepteert nu een begrensde zoekvraag. De bestaande

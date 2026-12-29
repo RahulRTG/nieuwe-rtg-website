@@ -1,0 +1,100 @@
+/* Afgebroken modeluitvoer mag geen tool of voltooiingsclaim worden. Echte
+   stuurlus en HTTP; providerantwoorden, sessie en domeinantwoord zijn fixtures. */
+'use strict';
+const test = require('node:test'), assert = require('node:assert/strict');
+const http = require('node:http'), crypto = require('node:crypto');
+const maakLus = require('../server/kern/stuur/lus');
+const { maakStuur, classificeer, parseSubs } = require('../server/kern/stuur');
+const openai = require('../server/openai')._intern.naarClaude;
+const gemini = require('../server/gemini')._intern.naarClaude;
+const PAD = '/api/agenda/mijn';
+const tekst = (text, stop_reason = 'end_turn') => ({ stop_reason, content: [{ type: 'text', text }] });
+const tool = { type: 'tool_use', id: 'lees', name: 'doe', input: {
+  pad: PAD, body: {}, zeker: true, begrepen: 'Lees de eigen agenda' } };
+const tools = { stop_reason: 'tool_use', content: [tool] };
+function provider(soort, afgebroken, metTool) {
+  if (soort === 'openai') return openai({ choices: [{ finish_reason: afgebroken ? 'length' : metTool ? 'tool_calls' : 'stop',
+    message: { content: 'Alles geregeld.', tool_calls: metTool ? [{ id: 'lees',
+      function: { name: tool.name, arguments: JSON.stringify(tool.input) } }] : [] } }] });
+  if (soort === 'gemini') return gemini({ candidates: [{ finishReason: afgebroken ? 'MAX_TOKENS' : 'STOP',
+    content: { parts: metTool ? [{ functionCall: { name: tool.name, args: tool.input } }] : [{ text: 'Alles geregeld.' }] } }] });
+  return metTool ? { ...tools, stop_reason: afgebroken ? 'max_tokens' : 'tool_use' }
+    : tekst('Alles geregeld.', afgebroken ? 'max_tokens' : 'end_turn');
+}
+async function omgeving(t, antwoord) {
+  let httpCalls = 0, modelCalls = 0;
+  const server = http.createServer((req, res) => {
+    req.resume(); req.on('end', () => {
+      assert.equal(req.url, PAD); httpCalls++;
+      res.setHeader('Content-Type', 'application/json'); res.end('{"afspraken":[]}');
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const { stuurRoep } = maakStuur({ crypto, app: {} });
+  const lus = maakLus({ anthropic: { messages: { create: async input => antwoord(++modelCalls, input) } },
+    app: {}, classificeer, parseSubs, stuurPaden: () => [PAD], stuurRoep });
+  return { telling: () => ({ httpCalls, modelCalls }), run: (vraag = 'Lees mijn agenda') =>
+    lus({ session: { key: 'modelgrens-testlid' }, socket: { localPort: server.address().port }, get: () => '' },
+      { vraag, wereld: 'member' }) };
+}
+
+test('provideradapters bewaren de tokenlimiet ook naast een toolvoorstel', () => {
+  for (const soort of ['openai', 'gemini']) for (const metTool of [false, true]) {
+    assert.equal(provider(soort, true, metTool).stop_reason, 'max_tokens',
+      'De provideradapter moet de tokenlimiet behouden naast tooluitvoer.');
+    assert.equal(provider(soort, false, metTool).stop_reason, metTool ? 'tool_use' : 'end_turn');
+  }
+});
+
+test('afgebroken modelantwoord stopt expliciet zonder uitvoering of automatische herhaling', async t => {
+  for (const soort of ['openai', 'gemini', 'claude-vorm']) for (const metTool of [false, true]) {
+    const o = await omgeving(t, () => provider(soort, true, metTool));
+    const uit = await o.run();
+    assert.equal(uit?.onderbroken, true, 'Een afgebroken modelantwoord moet de opdracht expliciet onderbreken.');
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
+    assert.deepEqual(uit.acties, []); assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+  }
+});
+
+test('eerdere werkelijke aanroep blijft zichtbaar na afgebroken vervolgantwoord', async t => {
+  const o = await omgeving(t, n => n === 1 ? tools : tekst('Alles geregeld.', 'max_tokens'));
+  const uit = await o.run();
+  assert.equal(uit.onderbroken, true);
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
+  assert.equal(uit.acties.length, 1); assert.equal(uit.acties[0].status, 200);
+  assert.equal(uit.acties[0].pad, PAD); assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+});
+
+test('afgebroken planner start geen deeltaak, ook niet via de plannerfallback', async t => {
+  const o = await omgeving(t, n => n === 1 ? tekst('["Lees agenda"]', 'max_tokens') : tools);
+  const uit = await o.run('Plan een complete reis voor 4 personen');
+  assert.equal(uit?.onderbroken, true);
+  assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
+});
+
+test('afgebroken deeltaak stopt latere deeltaken en synthese', async t => {
+  const o = await omgeving(t, n => n === 1 ? tekst('["Lees agenda", "Bekijk reis"]')
+    : n === 2 ? tools : tekst('Alles geregeld.', 'max_tokens'));
+  const uit = await o.run('Plan een complete reis voor 4 personen');
+  assert.equal(uit.onderbroken, true);
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 3 });
+  assert.equal(uit.acties.length, 1);
+});
+
+test('afgebroken synthese vervangt geen volledige deeluitkomst', async t => {
+  const o = await omgeving(t, n => n === 1 ? tekst('["Lees agenda"]') : n === 2 ? tools
+    : n === 3 ? tekst('De bron bevat geen afspraken.') : tekst('Alles geregeld.', 'max_tokens'));
+  const uit = await o.run('Plan een complete reis voor 4 personen');
+  assert.match(uit.tekst, /De bron bevat geen afspraken/);
+  assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 4 });
+});
+
+test('normale tooluitvoer en afsluiting blijven bruikbaar', async t => {
+  const o = await omgeving(t, n => n === 1 ? tools : tekst('De bron bevat geen afspraken.'));
+  const uit = await o.run();
+  assert.equal(uit.onderbroken, undefined);
+  assert.equal(uit.tekst, 'De bron bevat geen afspraken.');
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
+});

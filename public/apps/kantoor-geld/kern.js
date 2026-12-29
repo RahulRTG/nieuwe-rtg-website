@@ -13,7 +13,7 @@
   function kaal(pad, body) {
     var o = { headers: { Authorization: 'Bearer ' + token } };
     if (body) { o.method = 'POST'; o.headers['Content-Type'] = 'application/json'; o.body = JSON.stringify(body); }
-    return fetch('/api/office/' + pad, o).then(function (r) {
+    return fetch(pad.charAt(0) === '/' ? pad : '/api/office/' + pad, o).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
     });
   }
@@ -52,7 +52,7 @@
 
   /* De deur: pas als de server deze mens op naam kent, gaat het werk open. */
   if (!token) return poort();
-  api('doe/kaart', {}).then(function () {
+  api('/api/office/doe/kaart', {}).then(function () {
     $('werk').hidden = false;
     d.dispatchEvent(new CustomEvent('kantoorgeld:open'));
     var doel = /^#[a-z]+$/.test(w.location.hash) && d.querySelector(w.location.hash);

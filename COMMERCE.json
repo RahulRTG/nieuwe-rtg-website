@@ -2,10 +2,10 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3864,
-    "domeinenTotaal": 919,
-    "koopbareVormen": 712,
-    "koopbareDomeinen": 145,
+    "bestanden": 3867,
+    "domeinenTotaal": 922,
+    "koopbareVormen": 715,
+    "koopbareDomeinen": 147,
     "envelopDrempel": 9,
     "envelop": 41,
     "veldenDomeineigen": 870,
@@ -17,9 +17,9 @@
     "wagenVormen": 39,
     "wagenVormenUniek": 36,
     "wagenDomeinen": 22,
-    "optellingen": 149,
-    "optelDomeinen": 69,
-    "optelCenten": 75,
+    "optellingen": 151,
+    "optelDomeinen": 70,
+    "optelCenten": 77,
     "optelEuro": 5,
     "optelGemengd": 0,
     "optelOnbekend": 69
@@ -68,12 +68,12 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 102,
-    "prijs": 51,
-    "beschikbaarheid": 63,
+    "toon": 103,
+    "prijs": 52,
+    "beschikbaarheid": 64,
     "reserveer": 41,
-    "bevestig": 72,
-    "lever": 29,
+    "bevestig": 73,
+    "lever": 30,
     "annuleer": 41,
     "retour": 13
   },
@@ -1467,6 +1467,25 @@
       "telt": 3
     },
     {
+      "domein": "kern/reisbureau-ketenteruggave",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": true,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "inBeeld",
+        "beschikbaarheid": "nalopen",
+        "bevestig": "accepteer"
+      },
+      "telt": 3
+    },
+    {
       "domein": "kern/reispolis-stand",
       "heeft": {
         "toon": true,
@@ -2158,6 +2177,40 @@
       "telt": 1
     },
     {
+      "domein": "kern/reisbureau-ketenafrekening",
+      "heeft": {
+        "toon": false,
+        "prijs": true,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "prijs": "som"
+      },
+      "telt": 1
+    },
+    {
+      "domein": "kern/reisbureau-ketenannulering",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": true,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "lever": "leverancierBesluit"
+      },
+      "telt": 1
+    },
+    {
       "domein": "kern/reisbureau-ketenbetaling",
       "heeft": {
         "toon": false,
@@ -2637,21 +2690,6 @@
     },
     {
       "domein": "kern/reisbureau-geldrijen",
-      "heeft": {
-        "toon": false,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {},
-      "telt": 0
-    },
-    {
-      "domein": "kern/reisbureau-ketenafrekening",
       "heeft": {
         "toon": false,
         "prijs": false,
@@ -3154,6 +3192,16 @@
       ]
     },
     {
+      "domein": "kern/commercie",
+      "plekken": 6,
+      "waar": [
+        "server/kern/commercie/allocatie/regels.js",
+        "server/kern/commercie/fee.js",
+        "server/kern/commercie/prijsbon.js",
+        "server/kern/commercie/reisverkopen.js"
+      ]
+    },
+    {
       "domein": "kern/facturatie",
       "plekken": 6,
       "waar": [
@@ -3191,16 +3239,6 @@
         "server/kern/payroll/journaal-betalen.js",
         "server/kern/payroll/motor-invoer.js",
         "server/kern/payroll/motor.js"
-      ]
-    },
-    {
-      "domein": "kern/commercie",
-      "plekken": 5,
-      "waar": [
-        "server/kern/commercie/allocatie/regels.js",
-        "server/kern/commercie/fee.js",
-        "server/kern/commercie/prijsbon.js",
-        "server/kern/commercie/verrekening.js"
       ]
     },
     {

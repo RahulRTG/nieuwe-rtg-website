@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:50:56.862Z",
-    "commit": "9e9ff4218",
+    "op": "2026-12-29T22:04:25.749Z",
+    "commit": "ed37cee01",
     "boomVuil": false,
     "boomAnders": 8,
     "instrument": "scripts/neigingvorm.js",
@@ -6887,6 +6887,7 @@
         "server/kern/reisbureau-inning.js",
         "server/kern/reisbureau-keten.js",
         "server/kern/reisbureau-ketenafrekening.js",
+        "server/kern/reisbureau-ketenannulering.js",
         "server/kern/reisbureau-ketenbetaling.js",
         "server/kern/reisbureau-ketenbronnen.js",
         "server/kern/reisbureau-ketencommissie.js",
@@ -6894,8 +6895,10 @@
         "server/kern/reisbureau-ketenexport.js",
         "server/kern/reisbureau-ketenleren.js",
         "server/kern/reisbureau-ketennazorg.js",
+        "server/kern/reisbureau-ketenopdracht.js",
         "server/kern/reisbureau-ketenopslag.js",
         "server/kern/reisbureau-ketenscenario.js",
+        "server/kern/reisbureau-ketenteruggave.js",
         "server/kern/reisbureau-nazorg.js",
         "server/kern/reisbureau-nazorgbeeld.js",
         "server/kern/reisbureau-nazorgtransactie.js",
@@ -12495,6 +12498,8 @@
         "test/reisaanbod.test.js",
         "test/reisactiviteiten.test.js",
         "test/reisagenda.test.js",
+        "test/reisannulering.e2e.js",
+        "test/reisannulering.test.js",
         "test/reisbalie.e2e.js",
         "test/reisbetaling-integriteit.test.js",
         "test/reisbieb.test.js",
@@ -15871,7 +15876,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2875,
+        "plekken": 2876,
         "domeinen": 451,
         "alsVeld": 343,
         "vrij": false,
@@ -15886,9 +15891,9 @@
       },
       {
         "naam": "moment",
-        "plekken": 2357,
-        "domeinen": 550,
-        "alsVeld": 166,
+        "plekken": 2359,
+        "domeinen": 551,
+        "alsVeld": 167,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -15931,9 +15936,9 @@
       },
       {
         "naam": "verval",
-        "plekken": 1507,
-        "domeinen": 381,
-        "alsVeld": 256,
+        "plekken": 1513,
+        "domeinen": 384,
+        "alsVeld": 258,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -16111,7 +16116,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2415,
+      "vormenTotaal": 2416,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

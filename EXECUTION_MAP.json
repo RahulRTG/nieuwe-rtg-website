@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T21:50:43.144Z",
-   "commit": "9e9ff4218",
+   "op": "2026-12-29T22:04:12.547Z",
+   "commit": "ed37cee01",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3119,6 +3119,7 @@
      "server/kern/reisbureau-inning.js",
      "server/kern/reisbureau-keten.js",
      "server/kern/reisbureau-ketenafrekening.js",
+     "server/kern/reisbureau-ketenannulering.js",
      "server/kern/reisbureau-ketenbetaling.js",
      "server/kern/reisbureau-ketenbronnen.js",
      "server/kern/reisbureau-ketencommissie.js",
@@ -3126,8 +3127,10 @@
      "server/kern/reisbureau-ketenexport.js",
      "server/kern/reisbureau-ketenleren.js",
      "server/kern/reisbureau-ketennazorg.js",
+     "server/kern/reisbureau-ketenopdracht.js",
      "server/kern/reisbureau-ketenopslag.js",
      "server/kern/reisbureau-ketenscenario.js",
+     "server/kern/reisbureau-ketenteruggave.js",
      "server/kern/reisbureau-nazorg.js",
      "server/kern/reisbureau-nazorgbeeld.js",
      "server/kern/reisbureau-nazorgtransactie.js",
@@ -7177,7 +7180,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "728c2a2ef4f09822",
+  "ROUTEBRON.json": "3c51c151ed73979b",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7261,10 +7264,10 @@
   }
  },
  "telling": {
-  "capabilities": 5751,
+  "capabilities": 5753,
   "bereikbaarPerRol": 191,
   "conflicten": 0,
-  "zonderHerhaalproef": 67,
+  "zonderHerhaalproef": 69,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -53382,11 +53385,24 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/reisbureau/keten/nazorg/akkoord",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/member/reisketen.js",
+    "regel": 28,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/reisbureau/keten/programma/feedback",
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/reisketen.js",
-    "regel": 28,
+    "regel": 30,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74024,11 +74040,24 @@
    "bereik": "verboden"
   },
   {
+   "pad": "/api/supplier/reisbureau/keten/teruggave",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/reisketen.js",
+    "regel": 30,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
    "pad": "/api/supplier/reisbureau/opdracht/besluit",
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/reisketen.js",
-    "regel": 33,
+    "regel": 35,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74041,7 +74070,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/reisketen.js",
-    "regel": 30,
+    "regel": 32,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

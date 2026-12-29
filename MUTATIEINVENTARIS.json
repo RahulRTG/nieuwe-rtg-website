@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T21:51:00.249Z",
-  "commit": "9e9ff4218",
+  "op": "2026-12-29T22:04:28.695Z",
+  "commit": "ed37cee01",
   "boomVuil": false,
   "boomAnders": 9,
   "instrument": "scripts/mutatieinventaris.js",
@@ -3120,6 +3120,7 @@
     "server/kern/reisbureau-inning.js",
     "server/kern/reisbureau-keten.js",
     "server/kern/reisbureau-ketenafrekening.js",
+    "server/kern/reisbureau-ketenannulering.js",
     "server/kern/reisbureau-ketenbetaling.js",
     "server/kern/reisbureau-ketenbronnen.js",
     "server/kern/reisbureau-ketencommissie.js",
@@ -3127,8 +3128,10 @@
     "server/kern/reisbureau-ketenexport.js",
     "server/kern/reisbureau-ketenleren.js",
     "server/kern/reisbureau-ketennazorg.js",
+    "server/kern/reisbureau-ketenopdracht.js",
     "server/kern/reisbureau-ketenopslag.js",
     "server/kern/reisbureau-ketenscenario.js",
+    "server/kern/reisbureau-ketenteruggave.js",
     "server/kern/reisbureau-nazorg.js",
     "server/kern/reisbureau-nazorgbeeld.js",
     "server/kern/reisbureau-nazorgtransactie.js",
@@ -7176,17 +7179,17 @@
  "uitleg": "De vijf inventarissen uit EEN bron, met per stap hoeveel er afvallen en waarom. Zonder dit bestand heten vier verschillende getallen allemaal \"het aantal routes\", en is elk percentage dat erop rust niet na te rekenen.",
  "grens": "Dit telt wat de ROUTER kent. Een mutatie die niet over HTTP binnenkomt -- een taak, een achtergrondlus, een migratie -- staat hier niet in en is daarmee niet geteld, niet veilig.",
  "inventarissen": {
-  "route": 5862,
-  "mutatie": 5759,
-  "mutatieBuitenSchakel": 5729,
-  "idempotentieAanroepbaar": 5719,
+  "route": 5864,
+  "mutatie": 5761,
+  "mutatieBuitenSchakel": 5731,
+  "idempotentieAanroepbaar": 5721,
   "werkelijkAangeroepen": 5684,
   "bewijsMetSleutel": 1888,
   "bewijsZonderSleutel": 300,
-  "verklaard": 1107
+  "verklaard": 1109
  },
  "autorisatie": {
-  "rol": 4405,
+  "rol": 4407,
   "(geen bewakerslaag)": 737,
   "eigenrol": 302,
   "geenBewaker": 57,

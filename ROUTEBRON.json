@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T21:50:43.144Z",
-  "commit": "9e9ff4218",
+  "op": "2026-12-29T22:04:12.547Z",
+  "commit": "ed37cee01",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -3117,6 +3117,7 @@
     "server/kern/reisbureau-inning.js",
     "server/kern/reisbureau-keten.js",
     "server/kern/reisbureau-ketenafrekening.js",
+    "server/kern/reisbureau-ketenannulering.js",
     "server/kern/reisbureau-ketenbetaling.js",
     "server/kern/reisbureau-ketenbronnen.js",
     "server/kern/reisbureau-ketencommissie.js",
@@ -3124,8 +3125,10 @@
     "server/kern/reisbureau-ketenexport.js",
     "server/kern/reisbureau-ketenleren.js",
     "server/kern/reisbureau-ketennazorg.js",
+    "server/kern/reisbureau-ketenopdracht.js",
     "server/kern/reisbureau-ketenopslag.js",
     "server/kern/reisbureau-ketenscenario.js",
+    "server/kern/reisbureau-ketenteruggave.js",
     "server/kern/reisbureau-nazorg.js",
     "server/kern/reisbureau-nazorgbeeld.js",
     "server/kern/reisbureau-nazorgtransactie.js",
@@ -7185,9 +7188,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5862,
+  "routerRoutes": 5864,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5858,
+  "routerRoutesMetBestand": 5860,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5015,
@@ -7195,7 +7198,7 @@
   "waarvanVerouderd": 10,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 833,
+  "alleenRouter": 835,
   "alleenBron": 335,
   "toetsbaarPct": 85.8
  },
@@ -10966,6 +10969,7 @@
   "POST /api/reisbureau/keten/akkoord",
   "POST /api/reisbureau/keten/betaal",
   "POST /api/reisbureau/keten/nazorg",
+  "POST /api/reisbureau/keten/nazorg/akkoord",
   "POST /api/reisbureau/keten/programma/feedback",
   "POST /api/reisbureau/keten/start",
   "POST /api/reisbureau/mijn",
@@ -12529,6 +12533,7 @@
   "POST /api/supplier/reisbureau/keten/nazorg/antwoord",
   "POST /api/supplier/reisbureau/keten/offerte",
   "POST /api/supplier/reisbureau/keten/programma/evaluatie",
+  "POST /api/supplier/reisbureau/keten/teruggave",
   "POST /api/supplier/reisbureau/opdracht/besluit",
   "POST /api/supplier/reisbureau/opdrachten",
   "POST /api/supplier/reispolis",
@@ -34463,9 +34468,15 @@
    "samengesteld": false
   },
   {
-   "route": "POST /api/reisbureau/keten/programma/feedback",
+   "route": "POST /api/reisbureau/keten/nazorg/akkoord",
    "bestand": "server/routes/member/reisketen.js",
    "regel": 28,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/reisbureau/keten/programma/feedback",
+   "bestand": "server/routes/member/reisketen.js",
+   "regel": 30,
    "samengesteld": false
   },
   {
@@ -43985,15 +43996,21 @@
    "samengesteld": false
   },
   {
+   "route": "POST /api/supplier/reisbureau/keten/teruggave",
+   "bestand": "server/routes/supplier/reisketen.js",
+   "regel": 30,
+   "samengesteld": false
+  },
+  {
    "route": "POST /api/supplier/reisbureau/opdracht/besluit",
    "bestand": "server/routes/supplier/reisketen.js",
-   "regel": 33,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/reisbureau/opdrachten",
    "bestand": "server/routes/supplier/reisketen.js",
-   "regel": 30,
+   "regel": 32,
    "samengesteld": false
   },
   {

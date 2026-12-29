@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5858,
-    "mutationContracts": 5729,
+    "routes": 5860,
+    "mutationContracts": 5731,
     "screens": 331
   },
   "classifications": [
@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3645,
+    "kernelFiles": 3648,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 788
+        "files": 791
       },
       {
         "group": "aanmeldingen",
@@ -2583,6 +2583,7 @@
       "server/kern/reisbureau-inning.js",
       "server/kern/reisbureau-keten.js",
       "server/kern/reisbureau-ketenafrekening.js",
+      "server/kern/reisbureau-ketenannulering.js",
       "server/kern/reisbureau-ketenbetaling.js",
       "server/kern/reisbureau-ketenbronnen.js",
       "server/kern/reisbureau-ketencommissie.js",
@@ -2590,7 +2591,10 @@
       "server/kern/reisbureau-ketenexport.js",
       "server/kern/reisbureau-ketenleren.js",
       "server/kern/reisbureau-ketennazorg.js",
+      "server/kern/reisbureau-ketenopdracht.js",
       "server/kern/reisbureau-ketenopslag.js",
+      "server/kern/reisbureau-ketenscenario.js",
+      "server/kern/reisbureau-ketenteruggave.js",
       "server/kern/reisbureau-nazorg.js",
       "server/kern/reisbureau-nazorgtransactie.js",
       "server/kern/reisbureau-teruggave.js",
@@ -4781,8 +4785,10 @@
       "server/kern/registerblik/kennis.js",
       "server/kern/reisbureau-besluit.js",
       "server/kern/reisbureau-context.js",
-      "server/kern/reisbureau-keten.js",
+      "server/kern/reisbureau-ketenannulering.js",
       "server/kern/reisbureau-ketenexport.js",
+      "server/kern/reisbureau-ketenopdracht.js",
+      "server/kern/reisbureau-ketenteruggave.js",
       "server/kern/reisbureau-nazorg.js",
       "server/kern/reisbureau-nazorgtransactie.js",
       "server/kern/reisbureau-opslag.js",
@@ -5903,11 +5909,13 @@
       "server/kern/reisbureau-betaling.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-inning.js",
-      "server/kern/reisbureau-keten.js",
+      "server/kern/reisbureau-ketenannulering.js",
       "server/kern/reisbureau-ketenbetaling.js",
       "server/kern/reisbureau-ketenexport.js",
       "server/kern/reisbureau-ketennazorg.js",
+      "server/kern/reisbureau-ketenopdracht.js",
       "server/kern/reisbureau-ketenopslag.js",
+      "server/kern/reisbureau-ketenteruggave.js",
       "server/kern/reisbureau-nazorg.js",
       "server/kern/reisbureau-prijsgrond.js",
       "server/kern/residentie/lezen.js",
@@ -17598,9 +17606,9 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1092,
-        "mutationRoutes": 1091,
-        "declaredMutationSemantics": 404,
+        "routeCount": 1093,
+        "mutationRoutes": 1092,
+        "declaredMutationSemantics": 405,
         "sourceFileCount": 215,
         "kernelDependencyCount": 286,
         "screenCount": 41,
@@ -21867,9 +21875,9 @@
         "/api/reisbureau"
       ],
       "behaviourEvidence": {
-        "routeCount": 15,
-        "mutationRoutes": 15,
-        "declaredMutationSemantics": 13,
+        "routeCount": 16,
+        "mutationRoutes": 16,
+        "declaredMutationSemantics": 14,
         "sourceFileCount": 2,
         "kernelDependencyCount": 17,
         "screenCount": 4,

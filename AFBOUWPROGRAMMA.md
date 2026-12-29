@@ -40,6 +40,16 @@ infrastructuur. De poort blijft proceslokaal: duurzame hervatting en gedeelde
 opslag zijn hiermee niet gebouwd. Deze proef bewijst transport en eenmalige
 vrijgave, geen werkelijke documentopslag of volledige releasekwalificatie.
 
+Kwalificatie op `8ed62f73c`: twintig experience-coverage- en codegrenstoetsen
+slagen, nul skips; deltapoort tegen `cf8fc2ef9` groen. De poortmodule groeit van
+7505 naar 7723 bytes, onder 10240; geen normwijziging. BEWIJS.md is gegenereerd
+en EXPERIENCEWERKT.json wijzigt uitsluitend zijn bronhash. De volledige lokale
+voorbereiding kon niet starten: het gedeelde slot behoort aan de nog actieve
+voorbereiding van de werkboom van 28 december (PID 7545). Dat slot is niet
+verwijderd. Het plan vraagt de volledige CI wegens het brede bestaande
+PR-bereik. Remote CI op de nieuwe kandidaat, performance en onafhankelijke
+releasekwalificatie blijven open.
+
 ### Eindmelding volgt bekende actieuitkomsten
 
 Basis `da0c74691`. `taakbeeld.eindtekst` gaf vrije modeltekst onvoorwaardelijk

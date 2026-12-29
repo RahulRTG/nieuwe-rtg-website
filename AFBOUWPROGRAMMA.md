@@ -10,6 +10,28 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Vervolg: eigen conciërgezaken vinden zonder bekend zaaknummer
+
+Op basis van `0d0062adb` is de ontbrekende ontdekstap aangesloten. De bestaande
+algemene zakenlijst geeft volledige dossiers terug en is daarom niet aan Rahul
+blootgesteld. In de bestaande bureau-eigenaar projecteert `lusZaken` uitsluitend
+conciërgezaken naar id, titel en actuele status. De nieuwe native leesroute
+`/api/member/bureau/lus/zaken` gebruikt dezelfde sessie- en paspoort als de
+andere bureauroutes en staat expliciet in het bestaande Rahul-leesbeleid.
+Geen nieuwe agent, opslag of tweede register. Vijftig resultaten per pagina;
+alleen een niet-negatieve veilige gehele offset is geldig. Details blijven bij
+`lusLid`; mutaties en menselijke besluiten zijn niet toegevoegd.
+
+**Bewijs:** nieuwe ontdekproeven faalden vóór de wijziging. Daarna 229 tests
+in de gecombineerde reeks groen, nul skips. Een echte HTTP-proef vindt een zaak
+zonder id, opent vervolgens de bestaande detailroute, controleert de exacte drie
+velden, native equivalentie, lege lijst voor een ander lid, weigering zonder pas
+of sessie, andere rol en ingetrokken sessie. Een kernproef met 53 conciërgezaken
+en een regulier dossier controleert paginering, uitsluiting, ongeldige offsets en
+ongewijzigde bron. Log: `.release/rahul-universal/concierge-ontdekking-suite.log`.
+Dezelfde testcommando's hieronder blijven bruikbaar. Geen modelkwaliteit,
+menselijke overdracht, productiegeschiktheid of platformbrede dekking geclaimd.
+
 ### Tweede verticale doorsnede: bestaande conciërgestatus via Rahul
 
 Opvolging op kandidaat `d3e3a5c05`: twee bestaande leesroutes zijn aangesloten

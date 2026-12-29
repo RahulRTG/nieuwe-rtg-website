@@ -7,7 +7,7 @@
 const LEZEN = Object.freeze({
   member: [
     // Bestaande lidprojectie; pas en eigendom worden opnieuw door de domeinroute getoetst.
-    /^\/api\/member\/bureau\/lus\/zaak$/,
+    /^\/api\/member\/bureau\/lus\/(zaak|zaken)$/,
     /^\/api\/bestanden\/mijn$/,
     /^\/api\/kantoorpakket\/(mijn|open|versies|uitslag)$/,
     /^\/api\/onderwijs\/(advies|ladder|mijn)$/,

@@ -8,6 +8,7 @@ const { startServer, stop, elevateTier } = require('./helper');
 const { beleidVoor, NIVEAUS } = require('../server/kern/stuur/beleid');
 const { resolveer } = require('../server/kern/stuur/resolver');
 
+const LIJST = '/api/member/bureau/lus/zaken';
 const LID = '/api/member/bureau/lus/zaak';
 const ZAAK = '/api/supplier/concierge/opdrachten';
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-stuur-concierge-'));
@@ -56,7 +57,7 @@ test.before(async () => {
 test.after(() => { stop(srv && srv.child); fs.rmSync(TMP, { recursive: true, force: true }); });
 
 test('conciërgelezen is rolgebonden; menselijke beslissingen blijven buiten Rahul', () => {
-  for (const [pad, rol] of [[LID, 'member'], [ZAAK, 'supplier']]) {
+  for (const [pad, rol] of [[LID, 'member'], [LIJST, 'member'], [ZAAK, 'supplier']]) {
     assert.equal(beleidVoor(pad, rol).niveau, NIVEAUS.lezen);
     for (const andereRol of ['member', 'supplier', 'staff', 'office'].filter(r => r !== rol))
       assert.equal(beleidVoor(pad, andereRol).niveau, NIVEAUS.verboden);
@@ -65,6 +66,26 @@ test('conciërgelezen is rolgebonden; menselijke beslissingen blijven buiten Rah
     '/api/member/bureau/delegatie/zet', '/api/office/bureau/lus/verstuur', '/api/office/bureau/voortgang'])
     for (const rol of ['member', 'supplier', 'staff', 'office'])
       assert.equal(beleidVoor(pad, rol).niveau, NIVEAUS.verboden, pad + ' / ' + rol);
+});
+
+test('Rahul vindt eigen conciërgezaken zonder vooraf bekend zaaknummer of volledig dossier', async () => {
+  const voor = (await kantoor('')).body;
+  const r = await doe('member', lid, LIJST, { key: 'vreemde-key' });
+  assert.equal(r.body.status, 200);
+  assert.deepEqual(r.body.antwoord, (await api(LIJST, {}, lid)).body);
+  const rij = r.body.antwoord.zaken.find(z => z.id === id);
+  assert.ok(rij);
+  assert.deepEqual(Object.keys(rij).sort(), ['id', 'titel', 'status'].sort());
+  assert.equal((await doe('member', lid, LID, { id: rij.id })).body.antwoord.id, id);
+  const leeg = await doe('member', ander, LIJST, { key, id });
+  assert.deepEqual(leeg.body.antwoord.zaken, []);
+  assert.equal((await doe('member', gratis, LIJST, { tier: 'lifestyle' })).body.status, 403);
+  assert.equal((await doe('member', null, LIJST)).status, 401);
+  assert.equal((await doe('supplier', zaakA, LIJST)).status, 403);
+  assert.deepEqual((await kantoor('')).body, voor);
+  assert.equal((await doe('member', lid, LIJST, { offset: -1 })).body.status, 400);
+  const kaart = await api('/api/member/doe/kaart', {}, lid);
+  assert.ok(kaart.body.paden.includes(LIJST));
 });
 
 test('via Rahul dezelfde eigen zaak lezen als rechtstreeks, zonder wijziging of bevestigingsclaim', async () => {
@@ -149,4 +170,5 @@ test('een eerder geslaagde lezing blijft geen recht na sessie-intrekking', async
   assert.equal((await api('/api/logout', {}, lid)).status, 200);
   assert.equal((await doe('member', lid, LID, { id })).status, 401);
   assert.equal((await api(LID, { id }, lid)).status, 401);
+  assert.equal((await doe('member', lid, LIJST)).status, 401);
 });

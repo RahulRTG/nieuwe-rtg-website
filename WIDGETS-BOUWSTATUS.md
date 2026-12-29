@@ -511,3 +511,15 @@ CURE: schuldreductie sluit verouderde overzichten na bevestigde handelingen en v
 Eindcontrole op de herbouwde bron: **28 gerichte toetsen geslaagd, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst is vernieuwd en het gebruikersbeeld is visueel gecontroleerd. De browserproef bewaakt de vijfsecondenverversing van beide overzichten; geen algemene prestatie- of releasekwalificatie.
 
 De Experience-bronhash is bijgewerkt zonder kwalificaties toe te kennen. **17 Experience-registertoetsen** slagen.
+
+## Achtentwintigste bouwronde: Regie behoudt de gekozen bron bij uitval
+
+Basis `f5c4aa159f18e252ff51675d1d5d854c93719b96`. Regie accepteert een Service-detail uitsluitend als de projectie bij de gevraagde bron-id, het Service-domein en de juiste zaaksoort hoort. De Privékantoorlezer accepteert alleen projecties uit het eigen domein. Een expliciete bronfout met lege lijsten wordt niet als een bevestigd rustig overzicht getoond.
+
+Als een gekozen zaak uit het overzicht verdwijnt, wordt niet automatisch een andere zaak geselecteerd. Regie toont dit expliciet, biedt herlezen en laat de gebruiker zelf een andere zaak kiezen. De Edge-adapter ontvangt dan geen vervangend actiedoel. De openactie weigert een andere dan de actuele selectie. Bij herstel verschijnt de oorspronkelijke selectie weer. De oorspronkelijke automatische eerste selectie blijft behouden wanneer nog niets gekozen is. Broneigenaars, opslag en bevoegdheden blijven gelijk.
+
+Tegenproeven faalden vóór de wijziging op verkeerde bron-id/domein, foutantwoorden met lege lijsten en stil vervangen van de selectie. De echte browserketen toetst verdwijnen, ontbreken van actieknoppen en herstel; de overige Service- en Privékantoorketens blijven behouden. De eerste browserrun gebruikte ten onrechte de knopnaam Verversen waar de bestaande onvolledige bronstatus Opnieuw proberen toont; de proef gebruikt nu dezelfde bestaande verversactie. **15 gerichte toetsen slagen, geen mislukt of overgeslagen.**
+
+CURE: schuldreductie sluit verkeerd gekoppelde bronantwoorden en onbedoeld wisselende actiedoelen; consolidatie gebruikt dezelfde Regie-lezer, weergave en Edge-adapter. Retirement verwijdert de terugval op een andere zaak na een bestaande selectie. De voorcontrole houdt contextonbekenden. Volledige appdekking, organisatieketens, domeinoverschrijdende uitvoering en releasekwalificatie blijven open.
+
+De 15 gerichte toetsen slagen ook op de herbouwde bron, naast **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De ontbrekende-selectiemelding en het gebruikersbeeld zijn visueel gecontroleerd; dit is geen volledige visuele of releasekwalificatie.

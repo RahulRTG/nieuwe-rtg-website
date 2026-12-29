@@ -20,7 +20,7 @@
     var binding = { phase: 'idle' };
     var stop = typeof AbortController === 'function' ? new AbortController() : null;
     function selected() {
-      return items.find(function (x) { return x.id === selectedId; }) || items[0] || null;
+      return items.find(function (x) { return x.id === selectedId; }) || (!selectedId && items[0]) || null;
     }
     function payload() {
       var item = selected(); return { id: item && item.source && item.source.id || '', kind: item && item.kind || '' };
@@ -36,7 +36,8 @@
       var source = view && view.source || {}, pair = source.domain + '/' + source.type;
       return !!(view && view.schemaVersion === 1 && view.readOnly === true && view.ownsSourceData === false &&
         view.id === source.domain + ':' + source.type + ':' + source.id && source.id && source.version &&
-        (pair === 'bureau/concierge-case' || pair === 'service/service-case') && view.phase);
+        ((pair === 'bureau/concierge-case' && (view.kind === 'bureau' || view.kind === 'concierge')) ||
+         (pair === 'service/service-case' && view.kind === 'service')) && view.phase);
     }
     function order(list) {
       return list.filter(valid).sort(function (a, b) {
@@ -53,13 +54,15 @@
     }
     function serviceViews() {
       return ctx.request('/api/service/mijn', {}, { signal: stop && stop.signal }).then(function (j) {
-        if (!j || !Array.isArray(j.zaken)) throw new Error('invalid-coordination-source');
+        if (!j || j.error || j.ok === false || !Array.isArray(j.zaken)) throw new Error('invalid-coordination-source');
         var open = j.zaken.filter(function (x) { return x.stand !== 'opgelost' && x.stand !== 'gesloten'; }).slice(0, 6);
         var partial = false;
         return Promise.all(open.map(function (x) {
           return ctx.request('/api/service/zaak', { id: x.id }, { signal: stop && stop.signal })
             .then(function (dossier) { var view = dossier && dossier.zaak && dossier.zaak.regiebeeld;
-              if (!valid(view)) partial = true; return view || null; })
+              if (!dossier || dossier.error || dossier.ok === false || !valid(view) ||
+                  view.source.domain !== 'service' || view.source.id !== x.id) { partial = true; return null; }
+              return view; })
             .catch(function () { partial = true; return null; });
         })).then(function (views) { return { items: views, missing: partial ? ['Service'] : [] }; });
       }).catch(function () { return { items: [], missing: ['Service'] }; });
@@ -67,8 +70,9 @@
     function bureauViews() {
       return ctx.request('/api/member/bureau/zaken', {}, { signal: stop && stop.signal })
         .then(function (j) {
-          if (!Array.isArray(j.regiebeelden)) throw new Error('invalid-coordination-source');
-          return { items: j.regiebeelden, missing: j.regiebeelden.every(valid) ? [] : ['Privékantoor'] };
+          if (!j || j.error || j.ok === false || !Array.isArray(j.regiebeelden)) throw new Error('invalid-coordination-source');
+          var views = j.regiebeelden.filter(function (view) { return valid(view) && view.source.domain === 'bureau'; });
+          return { items: views, missing: views.length === j.regiebeelden.length ? [] : ['Privékantoor'] };
         }).catch(function () { return { items: [], missing: ['Privékantoor'] }; });
     }
     function load(force) {
@@ -79,7 +83,7 @@
         items = order(lists[0].items.concat(lists[1].items));
         missingSources = lists[0].missing.concat(lists[1].missing); loaded = true;
         if (missingSources.length === 2 && !items.length) error = new Error('coordination-unavailable');
-        if (!items.some(function (x) { return x.id === selectedId; }) && items.length)
+        if (!selectedId && items.length)
           selectedId = items[0].id;
         ctx.setStatus(missingSources.length ? (error ? 'Niet beschikbaar' : 'Onvolledig overzicht') :
           items.length ? items.length + ' actief' : 'Alles rustig', missingSources.length ? 'warning' : items.length ? 'ok' : 'quiet');
@@ -93,7 +97,7 @@
     }
     function openSource(p) {
       var item = items.find(function (x) { return x.source && x.source.id === p.id && x.kind === p.kind; });
-      if (!item) return false;
+      if (!item || item !== selected()) return false;
       if (item.kind === 'bureau' || item.kind === 'concierge') return ctx.open('/apps/lifestyle.html?zaak=' + encodeURIComponent(item.source.id) + '#zaken', item.title || 'Uw zaak');
       if (w.RTGGids && typeof w.RTGGids.open === 'function') { w.RTGGids.open({ zaak: item.source.id }); return true; }
       return ctx.open('/apps/app.html', 'RTG');

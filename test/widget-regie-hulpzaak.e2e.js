@@ -44,6 +44,19 @@ test('Regie behoudt de gekozen servicezaak tot menselijke overdracht en weigert 
     await page.evaluate(()=>{RTGGids.sluit();RTGGids.open();});
     await help.getByText('Andere leveringszaak',{exact:true}).waitFor();
     await help.getByText('Gekozen transferzaak',{exact:true}).waitFor();
+    await page.evaluate(()=>RTGGids.sluit());
+    await regie.getByText('Gekozen transferzaak',{exact:true}).click();
+    const omit=async route=>{const response=await route.fetch(),body=await response.json();body.zaken=body.zaken.filter(x=>x.id!==a.id);await route.fulfill({response,json:body});};
+    await page.route('**/api/service/mijn',omit);
+    await page.evaluate(()=>document.getElementById('rtgCommand').__rtgSecondScreen.runtime.execute('coordination.refresh',{},'coordination'));
+    await regie.getByText('Uw gekozen zaak staat niet meer in dit overzicht. Ververs of kies zelf een andere zaak.',{exact:true}).waitFor();
+    assert.equal(await regie.locator('[data-rtg-coordination-action="open"]').count(),0);
+    assert.equal(await regie.locator('[data-rtg-coordination-action="human"]').count(),0);
+    await regie.screenshot({path:'/tmp/rtg-regie-bronbehoud.png'});
+    await page.unroute('**/api/service/mijn',omit);
+    await regie.locator('[data-rtg-coordination-action="refresh"]').click();
+    await regie.locator('[data-rtg-coordination-action="select"][aria-pressed="true"]').getByText('Gekozen transferzaak',{exact:true}).waitFor();
+    assert.deepEqual(sent,[{id:a.id}]);
     assert.deepEqual(errors,[]);await ctx.close();
   }finally{if(browser)await browser.close();if(srv)await h.stop(srv.child);fs.rmSync(tmp,{recursive:true,force:true});}
 });

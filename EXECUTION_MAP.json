@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T09:06:38.159Z",
-   "commit": "2ac8e5a45",
+   "op": "2026-12-29T09:39:07.905Z",
+   "commit": "bfb04365d",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -831,6 +831,13 @@
      "server/kern/berichten/vergeten.js",
      "server/kern/beroepenbieb/data.js",
      "server/kern/beroepenbieb/index.js",
+     "server/kern/beroepenbieb/lessen-bouw.js",
+     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+     "server/kern/beroepenbieb/lessen-groen.js",
+     "server/kern/beroepenbieb/lessen-handel-advies.js",
+     "server/kern/beroepenbieb/lessen-installatie.js",
+     "server/kern/beroepenbieb/lessen-metaal.js",
+     "server/kern/beroepenbieb/lessen-ondernemen.js",
      "server/kern/beschermstand-lijst.js",
      "server/kern/beschermstand.js",
      "server/kern/beschermzaak/deurstand.js",
@@ -7073,7 +7080,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "f9368a84d4d805c3",
+  "ROUTEBRON.json": "109b7d20e742c5f6",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -53487,7 +53494,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 53,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -53500,7 +53507,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 57,
+    "regel": 58,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -53513,7 +53520,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 63,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -53526,7 +53533,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 73,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -53539,7 +53546,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 68,
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55382,7 +55389,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 149,
+    "regel": 150,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55395,7 +55402,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 126,
+    "regel": 127,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55408,7 +55415,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 118,
+    "regel": 119,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55421,7 +55428,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 99,
+    "regel": 100,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -55436,7 +55443,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 103,
+    "regel": 104,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55449,7 +55456,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 134,
+    "regel": 135,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55462,7 +55469,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 138,
+    "regel": 139,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -55475,7 +55482,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 130,
+    "regel": 131,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -55490,7 +55497,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/rtfschool.js",
-    "regel": 122,
+    "regel": 123,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

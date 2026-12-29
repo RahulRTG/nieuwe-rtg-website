@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T09:06:30.268Z",
-  "commit": "2ac8e5a45",
+  "op": "2026-12-29T09:39:00.169Z",
+  "commit": "bfb04365d",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -3842,31 +3842,31 @@
   },
   {
    "sleutel": "POST /api/rtf/beroepen",
-   "bestand": "server/routes/rtfschool.js:53",
+   "bestand": "server/routes/rtfschool.js:54",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/catalogus",
-   "bestand": "server/routes/rtfschool.js:57",
+   "bestand": "server/routes/rtfschool.js:58",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/installeer",
-   "bestand": "server/routes/rtfschool.js:63",
+   "bestand": "server/routes/rtfschool.js:64",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/mijn",
-   "bestand": "server/routes/rtfschool.js:73",
+   "bestand": "server/routes/rtfschool.js:74",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/beroepen/weg",
-   "bestand": "server/routes/rtfschool.js:68",
+   "bestand": "server/routes/rtfschool.js:69",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
@@ -3956,55 +3956,55 @@
   },
   {
    "sleutel": "POST /api/rtf/rahul",
-   "bestand": "server/routes/rtfschool.js:149",
+   "bestand": "server/routes/rtfschool.js:150",
    "staat": "bewaakt",
    "wacht": "profiel"
   },
   {
    "sleutel": "POST /api/rtf/samen/chat",
-   "bestand": "server/routes/rtfschool.js:126",
+   "bestand": "server/routes/rtfschool.js:127",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/code",
-   "bestand": "server/routes/rtfschool.js:118",
+   "bestand": "server/routes/rtfschool.js:119",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/maak",
-   "bestand": "server/routes/rtfschool.js:99",
+   "bestand": "server/routes/rtfschool.js:100",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/mee",
-   "bestand": "server/routes/rtfschool.js:103",
+   "bestand": "server/routes/rtfschool.js:104",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/sluit",
-   "bestand": "server/routes/rtfschool.js:134",
+   "bestand": "server/routes/rtfschool.js:135",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/staat",
-   "bestand": "server/routes/rtfschool.js:138",
+   "bestand": "server/routes/rtfschool.js:139",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/weg",
-   "bestand": "server/routes/rtfschool.js:130",
+   "bestand": "server/routes/rtfschool.js:131",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },
   {
    "sleutel": "POST /api/rtf/samen/zet",
-   "bestand": "server/routes/rtfschool.js:122",
+   "bestand": "server/routes/rtfschool.js:123",
    "staat": "bewaakt",
    "wacht": "samenSess"
   },

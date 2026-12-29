@@ -3915,6 +3915,7 @@
       "server/kern/beraad/standen.js",
       "server/kern/beraad/uitvoer.js",
       "server/kern/beraad/zicht.js",
+      "server/kern/beroepenbieb/index.js",
       "server/kern/beschermstand-lijst.js",
       "server/kern/beschermzaak/keten.js",
       "server/kern/beschermzaak/toestemming.js",

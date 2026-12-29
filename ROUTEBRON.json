@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T09:06:38.159Z",
-  "commit": "2ac8e5a45",
+  "op": "2026-12-29T09:39:07.905Z",
+  "commit": "bfb04365d",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -829,6 +829,13 @@
     "server/kern/berichten/vergeten.js",
     "server/kern/beroepenbieb/data.js",
     "server/kern/beroepenbieb/index.js",
+    "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-groen.js",
+    "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-metaal.js",
+    "server/kern/beroepenbieb/lessen-ondernemen.js",
     "server/kern/beschermstand-lijst.js",
     "server/kern/beschermstand.js",
     "server/kern/beschermzaak/deurstand.js",
@@ -34357,31 +34364,31 @@
   {
    "route": "POST /api/rtf/beroepen",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 53,
+   "regel": 54,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/beroepen/catalogus",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 57,
+   "regel": 58,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/beroepen/installeer",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 63,
+   "regel": 64,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/beroepen/mijn",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 73,
+   "regel": 74,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/beroepen/weg",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 68,
+   "regel": 69,
    "samengesteld": false
   },
   {
@@ -35227,55 +35234,55 @@
   {
    "route": "POST /api/rtf/rahul",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 149,
+   "regel": 150,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/chat",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 126,
+   "regel": 127,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/code",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 118,
+   "regel": 119,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/maak",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 99,
+   "regel": 100,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/mee",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 103,
+   "regel": 104,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/sluit",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 134,
+   "regel": 135,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/staat",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 138,
+   "regel": 139,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/weg",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 130,
+   "regel": 131,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/samen/zet",
    "bestand": "server/routes/rtfschool.js",
-   "regel": 122,
+   "regel": 123,
    "samengesteld": false
   },
   {

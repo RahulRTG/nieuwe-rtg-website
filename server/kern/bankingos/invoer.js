@@ -7,7 +7,7 @@
 const { maandnr, maanden, SOORT_AFTREK } = require('./rekenen');
 const { tekst, fout } = require('./voorwaarden');
 const MAX = 100000000000000; // duizend miljard euro in centen
-const isCenten = v => Number.isSafeInteger(v) && v >= 0 && v <= MAX;
+const heleCenten = v => Number.isSafeInteger(v) && v >= 0 && v <= MAX;
 const ID = /^[a-z0-9][a-z0-9-]{0,39}$/;
 const uniek = l => new Set(l).size === l.length;
 
@@ -22,7 +22,7 @@ function nulmeting(b) {
   if (!Array.isArray(b.posten) || !b.posten.length || b.posten.length > 60) return fout('Geef 1 tot 60 kostenposten.');
   uit.posten = [];
   for (const p of b.posten) {
-    if (!p || !ID.test(p.id || '') || !tekst(p.naam, 80) || !isCenten(p.centen)) return fout('Elke kostenpost vraagt een kenmerk, een naam en een bedrag in centen.');
+    if (!p || !ID.test(p.id || '') || !tekst(p.naam, 80) || !heleCenten(p.centen)) return fout('Elke kostenpost vraagt een kenmerk, een naam en een bedrag in centen.');
     if (!Number.isInteger(p.variabelBps) || p.variabelBps < 0 || p.variabelBps > 10000)
       return fout('Zeg per post welk deel met het volume meebeweegt, van 0 (vast) tot 10000 (volledig variabel).');
     if (p.index != null && !ID.test(p.index)) return fout('Een index heeft een kort kenmerk, bijvoorbeeld loon.');
@@ -54,14 +54,14 @@ function periode(b, nul, volume) {
     return fout('Een meetperiode beslaat 1 tot 12 maanden.');
   if (!Number.isSafeInteger(volume) || volume < 0 || volume > 1e12) return fout('Geef het aantal verwerkte eenheden in deze periode als geheel getal.');
   if (!Array.isArray(b.werkelijk) || b.werkelijk.length !== nul.posten.length || !uniek(b.werkelijk.map(w => w && w.post)) ||
-      nul.posten.some(p => !b.werkelijk.some(w => w && w.post === p.id && isCenten(w.centen))))
+      nul.posten.some(p => !b.werkelijk.some(w => w && w.post === p.id && heleCenten(w.centen))))
     return fout('Geef voor elke post uit de nulmeting precies één werkelijk bedrag, ook als dat nul is.');
   uit.werkelijk = b.werkelijk.map(w => ({ post: w.post, centen: w.centen, bron: tekst(w.bron, 200) }));
   for (const w of uit.werkelijk) if (!w.bron) ontbreekt.push('bewijsstuk bij ' + w.post);
   if (!Array.isArray(b.aftrek) || b.aftrek.length > 100) return fout('Geef de bijkomende kosten als lijst; leeg mag alleen als er geen zijn.');
   uit.aftrek = [];
   for (const a of b.aftrek) {
-    if (!a || !SOORT_AFTREK.includes(a.soort) || !isCenten(a.centen) || !a.centen || !tekst(a.omschrijving, 200))
+    if (!a || !SOORT_AFTREK.includes(a.soort) || !heleCenten(a.centen) || !a.centen || !tekst(a.omschrijving, 200))
       return fout('Elke bijkomende kostenpost vraagt een soort, omschrijving en positief bedrag.');
     uit.aftrek.push({ soort: a.soort, centen: a.centen, omschrijving: tekst(a.omschrijving, 200), bron: tekst(a.bron, 200) });
     if (!tekst(a.bron, 200)) ontbreekt.push('bewijsstuk bij ' + tekst(a.omschrijving, 60));

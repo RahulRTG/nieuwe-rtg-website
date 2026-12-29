@@ -61,8 +61,10 @@ module.exports = (ctx) => {
     return r;
   }));
 
-  /* DE TERUGSTORTSTAND. De enige knop in dit huis die niet regelt wat RTG doet
-     maar wat RTG JURIDISCH IS: krijgen leden hun saldo terug (dan is aangehouden
+  /* HET GELDMODEL (kern/bankregie/geldmodel.js): een partner bewaart het geld, het
+     gaat direct naar de zaak, of het blijft binnen RTG. Het pad heet nog naar de
+     terugstortstand, die uit het model volgt. De enige knop in dit huis die niet
+     regelt wat RTG doet maar wat RTG JURIDISCH IS: krijgen leden hun saldo terug (dan is aangehouden
      saldo elektronisch geld) of niet (dan is het een gesloten circuit, een
      beperkt netwerk).
 
@@ -79,14 +81,12 @@ module.exports = (ctx) => {
      iemand open liet staan, dus hij vraagt de passkey opnieuw. */
   app.post('/api/office/bank/terugstorting', boardroomAuth, async (req, res) => {
     const bewijs = await zwaar.eis(boardroomUser(req), 'eigenaar-terugstorting',
-      zwaar.sessieSleutel(req), req, 'Het omzetten van de terugstortstand');
+      zwaar.sessieSleutel(req), req, 'Het omzetten van het geldmodel');
     if (bewijs.error) return zwaar.stuur(res, bewijs);
-    return veilig(res, () => {
-      const r = kern.bankTerugstortingZet({ stand: String(req.body.stand || ''), wie: naam(req) });
-      if (r.ok) {
-        afdelingen.audit(naam(req), 'Terugstorten aan leden op "' + r.terugstorting + '" gezet. ' + r.uitleg);
-        sync();
-      }
+    return veilig(res, async () => {
+      const r = await kern.bankGeldmodelZet({ model: req.body.model, tegoedGezien: req.body.tegoedGezien === true, wie: naam(req),
+        audit: (u) => { if (!u.ongewijzigd) return afdelingen.audit(naam(req), 'Geldmodel van "' + u.van + '" naar "' + u.geldmodel + '" gezet. ' + u.uitleg); } });
+      if (r.ok && !r.ongewijzigd) sync();
       return r;
     });
   });

@@ -4,7 +4,7 @@
    betaling starten of ontbrekende opslag aanmaken. */
 'use strict';
 
-module.exports = ({ klompjesKijk, grootboekKijk, rekLid, saldoVan, waarde, walletMax, walletRuimte }) => {
+module.exports = ({ klompjesKijk, grootboekKijk, rekLid, saldoVan, waarde, walletMax, walletRuimte, vrijgavePoort }) => {
   function verzoekenVoor(codenaam) {
     const alle = klompjesKijk();
     return {
@@ -32,7 +32,9 @@ module.exports = ({ klompjesKijk, grootboekKijk, rekLid, saldoVan, waarde, walle
        grens die je niet kende: de wallet toont hoeveel er nog bij kan voordat
        opladen weigert. Twee getallen, geen oordeel -- dat blijft aan het scherm
        (ONTWERP.md, uitzonderingsgestuurd). */
-    return { ok: true, codenaam, saldo: saldoVan(rek), plafond: walletMax(), ruimte: walletRuimte(codenaam),
+    // staat opladen uit door het geldmodel, dan zegt het scherm dat in plaats van een dode knop te tonen
+    const uit = vrijgavePoort ? vrijgavePoort.nieuwSaldoDicht() : null;
+    return { ok: true, opladenUit: uit ? uit.error : null, codenaam, saldo: saldoVan(rek), plafond: walletMax(), ruimte: walletRuimte(codenaam),
       gereserveerd: vast, beschikbaar: saldoVan(rek) - vast,
       reserveringen: waarde ? waarde.reserveringen(rek).map(r => ({
         id: r.id, centen: r.centen, doel: r.doel, tot: r.tot, door: r.ref })) : [],

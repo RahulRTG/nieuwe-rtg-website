@@ -59,9 +59,12 @@ module.exports = (ctx) => {
       if (in_.error) { await boekAsync({ van: 'extern:pay', naar: iban, centen: bedrag, soort: 'terug', oms: 'Terugboeking' }); return in_; }
       seintje(c);
       return { ok: true, saldoCenten: saldoVan(iban) };
-    /* Geld de wallet IN is nieuw werk op het interne saldo van RTG Pay: dezelfde
+    /* In geldmodel B komt ook langs deze weg geen nieuw saldo bij; verder is geld
+       de wallet IN nieuw werk op het interne saldo van RTG Pay: dezelfde
        vrijgavepoort als daar (kern/pay/vrijgavepoort.js), na de herhaling. */
-    }, Object.assign({ poort: pay && pay.vrijgavePoort ? pay.vrijgavePoort.intern : undefined },
+    }, Object.assign({ poort: pay && pay.vrijgavePoort
+      ? () => (pay.vrijgavePoort.nieuwSaldoDicht ? pay.vrijgavePoort.nieuwSaldoDicht() : null) || pay.vrijgavePoort.intern()
+      : undefined },
       internDek ? {} : { geld: 'verplaatst saldo van een rekening naar de wallet' }));
   }
 

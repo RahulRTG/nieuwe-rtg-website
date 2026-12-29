@@ -27,6 +27,7 @@
 'use strict';
 
 const klok = require('../../lib/klok');
+const { wachtwoordBevestigingVan } = require('./wachtwoordbevestiging');
 
 /* HET VERSE VENSTER na het inloggen. Binnen deze tijd geldt de inlog zelf als
    bevestiging: het lid heeft zojuist zijn wachtwoord of passkey getoond, en
@@ -62,7 +63,7 @@ function versGeopend(geopendOp, nu = klok.nu()) {
    over `beveiligVan`). */
 function maakHerbevestiging({ accounts, zwaarVan, tooManyTries, noteFailedTry, loginFails }) {
   const zwaar = () => (typeof zwaarVan === 'function' ? zwaarVan() : zwaarVan) || null;
-  const emmer = (u) => 'herbevestig:' + u.id;
+  const wachtwoord = wachtwoordBevestigingVan({ accounts, tooManyTries, noteFailedTry, loginFails });
 
   function heeftPasskey(u) {
     const z = zwaar();
@@ -95,24 +96,11 @@ function maakHerbevestiging({ accounts, zwaarVan, tooManyTries, noteFailedTry, l
     }
 
     if (mag.has('wachtwoord') && typeof body.huidig === 'string' && body.huidig) {
-      if (tooManyTries && tooManyTries(res, emmer(u))) return { verstuurd: true };
-      /* A-P1-04: een controle die niet kon draaien is geen geslaagde controle --
-         en ook geen fout wachtwoord (dat zou de rem laten tellen voor iets wat de
-         mens niet deed). Een eigen weigering, en niets uitgevoerd. */
-      let goed;
-      try {
-        if (require('../../lib/verraad').sla('wachtwoordcontrole-faalt')) throw new Error('verraad: wachtwoordcontrole-faalt');
-        goed = !!(u.password_hash && await accounts.verifyPassword(body.huidig, u.password_hash));
-      } catch (e) {
-        return { status: 503, error: 'Het wachtwoord kon niet worden nagekeken; er is niets uitgevoerd. Probeer het zo opnieuw.' };
-      }
-      if (!goed) {
-        /* Geteld per ACCOUNT en niet per adres: een dief met het token raadt
-           het wachtwoord van dit ene account, vanaf waar dan ook. */
-        if (noteFailedTry) noteFailedTry(emmer(u), req.ip);
-        return { status: 403, error: 'Het wachtwoord klopt niet.', herbevestigingNodig: true, wegen: [...mag], actie };
-      }
-      if (loginFails && typeof loginFails.delete === 'function') loginFails.delete(emmer(u));
+      /* Rem, telling en storing staan in ./wachtwoordbevestiging.js, gedeeld met
+         elke andere deur die binnen een sessie het wachtwoord vraagt. */
+      const w = await wachtwoord.toets(req, res, u, body.huidig);
+      if (w.fout) return { status: 403, error: 'Het wachtwoord klopt niet.', herbevestigingNodig: true, wegen: [...mag], actie };
+      if (!w.ok) return w;
       return { ok: true, via: 'wachtwoord' };
     }
 

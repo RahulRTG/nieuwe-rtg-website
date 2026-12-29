@@ -1110,6 +1110,21 @@ var RTG_BOUW = 'fd6404c7';
     el.querySelector('#gaSpelen').addEventListener('click', () => { location.href = '/apps/spelen.html?pas=' + encodeURIComponent(vastePas || 'rtg'); });
   }
 
+  // wie je blokkeerde, met de weg terug: opheffen maakt je niet opnieuw verbonden
+  function blokRegels(){
+    const b = social.blokkades || []; if (!b.length) return '';
+    return '<details class="s-x8hihn"><summary class="meta">'+T('blok.kop','Geblokkeerd')+' · '+b.length+'</summary>'+
+      b.map(x => '<div style="display:flex;align-items:center;gap:.6rem;padding:.5rem 0;"><b class="grow-min">'+escT(x.codename)+'</b>'+
+        '<button class="go s-5dbscx" data-deblok="'+escT(x.key)+'" aria-label="'+T('blok.op','Blokkade opheffen')+': '+escT(x.codename)+'">'+T('blok.op','Blokkade opheffen')+'</button></div>').join('')+'</details>';
+  }
+  function bindBlok(el){
+    el.querySelectorAll('[data-deblok]').forEach(b => b.addEventListener('click', async () => {
+      b.disabled = true;
+      try { await API.call('/member/unblock', { key: b.dataset.deblok }); toast(T('blok.weg','Blokkade opgeheven. Jullie zijn niet vanzelf weer verbonden.')); loadSocial(); }
+      catch(e){ b.disabled = false; toast(e.message); }
+    }));
+  }
+
   // Contacten-kaart op Home: na het toevoegen bericht of (video)bel je elkaar met één tik
   function snelBel(key, naam, video){ dmWith = key; dmNaam = naam; beginGesprek(video); }
   function renderContacts(){
@@ -1150,7 +1165,7 @@ var RTG_BOUW = 'fd6404c7';
         '<button class="go s-mvq09e" data-vid="'+escT(c.key)+'" data-cn="'+escT(nm)+'">'+RTGGlyf.svgHTML('videobellen')+'</button></div>'); }
       ).join('') + '<button class="go s-1nggdyi" data-goto="salon">+ Iemand toevoegen</button>';
     }
-    el.innerHTML = html;
+    el.innerHTML = html + blokRegels(); bindBlok(el);
     el.querySelectorAll('[data-dm]').forEach(b => b.addEventListener('click', () => openDm(b.dataset.dm, b.dataset.cn)));
     el.querySelectorAll('[data-snap]').forEach(b => b.addEventListener('click', () => snapKies(b.dataset.snap)));
     el.querySelectorAll('[data-bel]').forEach(b => b.addEventListener('click', () => snelBel(b.dataset.bel, b.dataset.cn, false)));

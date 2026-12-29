@@ -20,8 +20,9 @@
       });
       return;
     }
-    el.innerHTML = B.vol();
+    el.innerHTML = B.vol() + B.beheerHtml();
     B.bind();
+    B.beheer();
     hartLaad();
     // na een seintje van de stream ververst het paneel stil: de AI-bankier
     // hoeft niet bij elke binnenkomende boeking opnieuw het woord te nemen

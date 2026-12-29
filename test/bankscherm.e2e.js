@@ -245,3 +245,71 @@ test('bank, schakelaar AAN: het hart toont de boeking, en meenemen geeft er echt
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+/* BEHEER (geld/bankd.js): de motor kon bevriezen, begrenzen, opzeggen en vaste
+   betalingen zetten; het scherm kon alleen een pas UITGEVEN. Elke klik wordt bij
+   de server nagevraagd, want een knop die van tekst wisselt is geen bewijs. */
+test('bank, schakelaar AAN: een pas bevriezen, begrenzen en opzeggen, en een vaste betaling zetten en stoppen',
+  { skip: geenBrowser(pw) }, async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bankscherm-'));
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: tmp } });
+  let browser;
+  try {
+    if (!await bankZet(base, true)) assert.fail('de ledenbank kon niet live worden gezet; deze stand is NIET beproefd');
+    const token = await nieuwLid(base, tmp);
+    const vraag = (pad, lijf) => fetch(base + '/api/bank/' + pad, { method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify(lijf || {}) }).then(r => r.json());
+    await vraag('akkoord');
+    await vraag('rekening/open', { soort: 'spaar', idem: 'spaar-' + Date.now() });
+    const reks = (await vraag('overzicht')).rekeningen;
+    const van = reks.find(r => r.soort === 'betaal').iban, naar = reks.find(r => r.soort === 'spaar').iban;
+
+    const s = await opScherm(base, token);
+    browser = s.browser;
+    const page = s.page;
+    let zeg = true, tik = '';
+    page.on('dialog', d => d.type() === 'prompt' ? d.accept(tik) : (zeg ? d.accept() : d.dismiss()));
+    const pas = async () => (await vraag('passen')).passen[0];
+    const klik = async (sel, pad) => {
+      const a = page.waitForResponse(r => r.url().endsWith('/api/bank/' + pad));
+      await page.click(sel);
+      assert.equal((await a).status(), 200, pad);
+    };
+
+    await klik('[data-bkpas="' + van + '"]', 'pas/uitgeven');
+    await page.waitForSelector('#bkPassen [data-pas=bevries]');
+    await klik('#bkPassen [data-pas=bevries]', 'pas/bevries');
+    assert.equal((await pas()).bevroren, true);
+    await page.waitForSelector('#bkPassen [data-pas=bevries]:has-text("Ontdooien")');
+    await klik('#bkPassen [data-pas=bevries]', 'pas/bevries');
+    assert.equal((await pas()).bevroren, false);
+    tik = '1.250,50';
+    await klik('#bkPassen [data-pas=limiet]', 'pas/limiet');
+    assert.equal((await pas()).dagLimietCenten, 125050, 'de Nederlandse schrijfwijze wordt goed gelezen');
+
+    await page.selectOption('#bkRvan', van);
+    await page.fill('#bkRnaar', naar.replace(/(.{4})/g, '$1 ').toLowerCase());
+    await page.fill('#bkRbed', '25');
+    await page.selectOption('#bkRper', 'week');
+    await klik('#bkRzet', 'terugkerend/zet');
+    let vast = (await vraag('terugkerend')).terugkerend;
+    assert.equal(vast.length, 1);
+    assert.deepEqual([vast[0].naarIban, vast[0].centen, vast[0].interval, vast[0].actief], [naar, 2500, 'week', true]);
+    zeg = false;
+    await page.click('#bkReeks [data-reeks]');
+    assert.equal((await vraag('terugkerend')).terugkerend[0].actief, true, 'wegklikken stopt niets');
+    zeg = true;
+    await klik('#bkReeks [data-reeks]', 'terugkerend/stop');
+    assert.equal((await vraag('terugkerend')).terugkerend[0].actief, false);
+    await page.waitForFunction(() => /geen vaste betalingen/.test(document.querySelector('#bkReeks').textContent));
+
+    await klik('#bkPassen [data-pas=sluit]', 'pas/sluit');
+    assert.equal((await vraag('passen')).passen.length, 0);
+    assert.deepEqual(s.fouten, [], 'paginafouten: ' + s.fouten.join(' | '));
+  } finally {
+    await bankZet(base, false).catch(() => {});
+    if (browser) await browser.close();
+    await stopHard(child);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});

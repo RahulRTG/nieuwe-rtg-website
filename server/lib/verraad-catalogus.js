@@ -106,7 +106,7 @@ const CATALOGUS = [
     raakt: 'FAILURE -- een storing mag niet op de terugval "geen passkey, dus door" uitkomen' },
   { naam: 'wachtwoordcontrole-faalt',
     wat: 'het nakijken van het huidige wachtwoord gooit een fout',
-    waar: 'server/kern/identiteit/herbevestiging.js eis()',
+    waar: 'server/kern/identiteit/wachtwoordbevestiging.js toets()',
     raakt: 'FAILURE -- een herbevestiging die niet kon draaien is geen geslaagde herbevestiging' },
   { naam: 'klok-vooruit',
     wat: 'de klok loopt voor of achter',

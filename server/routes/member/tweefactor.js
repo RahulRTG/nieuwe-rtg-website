@@ -14,9 +14,11 @@
 'use strict';
 
 const { legInlogVast } = require('../../kern/identiteit/inlogherkomst');
+const { wachtwoordBevestigingVan } = require('../../kern/identiteit/wachtwoordbevestiging');
 
 module.exports = (kern) => {
   const { app, auth, accounts, handelingsspoor, tweefactor, stateFor, sessieregister, commercieel } = kern;
+  const wachtwoord = wachtwoordBevestigingVan(kern);   // een rem voor elke deur (N13)
   const rem = tweefactor.rem;   // gedeeld met elke deur die een code toetst (kern/identiteit/tweedestap-rem.js)
 
   const eisLid = (req, res) => {
@@ -54,10 +56,8 @@ module.exports = (kern) => {
     /* Het wachtwoord VOORAF, want dit antwoord bevat het geheim zelf. Wie een
        open sessie kaapt, zou anders een eigen tweede factor kunnen aanzetten en
        de rechtmatige houder buitensluiten. */
-    if (!u.password_hash || !await accounts.verifyPassword(String(req.body.huidig || ''), u.password_hash)) {
-      spoor(req, 'tweefactor-geweigerd', { reden: 'wachtwoord' });
-      return res.status(403).json({ error: 'Het wachtwoord klopt niet.' });
-    }
+    if (!await wachtwoord.eis(req, res, u, req.body.huidig,
+      { bijFout: () => spoor(req, 'tweefactor-geweigerd', { reden: 'wachtwoord' }) })) return;
     const r = tweefactor.begin(u, 'Rahul Travel Group', accounts.emailOf(u) || 'lid');
     res.status(r.status || 200).json(r);
   });
@@ -76,9 +76,7 @@ module.exports = (kern) => {
     if (!eisLid(req, res)) return;
     const u = req.session.account;
     if (rem.dicht(res, u.id, req.ip)) return;
-    if (!u.password_hash || !await accounts.verifyPassword(String(req.body.huidig || ''), u.password_hash)) {
-      return res.status(403).json({ error: 'Het wachtwoord klopt niet.' });
-    }
+    if (!await wachtwoord.eis(req, res, u, req.body.huidig)) return;
     const t = tweefactor.toets(u, req.body.code);
     if (!t.ok) {
       rem.mis(u.id, req.ip);
@@ -96,9 +94,7 @@ module.exports = (kern) => {
     if (!eisLid(req, res)) return;
     const u = req.session.account;
     if (rem.dicht(res, u.id, req.ip)) return;
-    if (!u.password_hash || !await accounts.verifyPassword(String(req.body.huidig || ''), u.password_hash)) {
-      return res.status(403).json({ error: 'Het wachtwoord klopt niet.' });
-    }
+    if (!await wachtwoord.eis(req, res, u, req.body.huidig)) return;
     const r = tweefactor.uit(u, req.body.code);
     if (r.status === 403) rem.mis(u.id, req.ip);
     else if (r.ok) rem.gelukt(u.id, req.ip);

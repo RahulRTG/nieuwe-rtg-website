@@ -261,6 +261,11 @@
   <div class="deel">Mijn vrienden</div>
   <div class="sec">Mijn vrienden</div>
   <div class="lijst" id="vrienden"><div class="leeg">Laden...</div></div>
+
+  <div id="blokkadeBlok" hidden>
+    <div class="sec">Geblokkeerd</div>
+    <div class="lijst" id="blokkades"></div>
+  </div>
 </main>
 
 <!-- chat -->
@@ -444,6 +449,14 @@ async function laad(){
     E('button',{class:'knop grijs mini', title:'Stuur een snap', onclick:ev=>{ ev.stopPropagation(); kiesSnap(c.key,c.codename); }}, '◨'),
     E('button',{class:'knop grijs mini', title:'Blokkeren of melden', onclick:ev=>{ ev.stopPropagation(); blokkeerMelden(c.key,c.codename); }}, '⊘')
   )) : E('div',{class:'leeg'}, mij.beschermd ? 'Nog geen vrienden. Je ouder of verzorger kan ze toevoegen.' : 'Nog geen vrienden. Zoek hierboven op codenaam.'));
+  // wie jij blokkeerde, met de weg terug
+  const bl = d.blokkades||[];
+  $('#blokkadeBlok').hidden = !bl.length;
+  vervang($('#blokkades'), bl.map(b=> E('div',{class:'rij'},
+    E('span',{class:'av'}, initcn(b.codename)),
+    E('div',{class:'nm'}, b.codename, E('small', null, 'kan geen contact met je maken')),
+    E('button',{class:'knop grijs mini', onclick:async()=>{ try{ await soc('/api/rtf/social/unblock',{key:b.key}); laad(); }catch(e){ alert(e.message); } }}, 'Opheffen')
+  )));
   // verzoeken (niet voor kinderen)
   const reqs = d.requests||[];
   $('#verzoekenBlok').hidden = !reqs.length;

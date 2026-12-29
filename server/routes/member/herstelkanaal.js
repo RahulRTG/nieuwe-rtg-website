@@ -24,9 +24,11 @@
    ========================================================================== */
 'use strict';
 const klok = require('../../lib/klok');
+const { wachtwoordBevestigingVan } = require('../../kern/identiteit/wachtwoordbevestiging');
 
 module.exports = (kern) => {
   const { app, auth, accounts, handelingsspoor, mail, appUrl } = kern;
+  const wachtwoord = wachtwoordBevestigingVan(kern);   // een rem voor elke deur (N43)
   /* Dezelfde schakelaar als in routes/auth.js, en hier opnieuw gedefinieerd
      omdat hij dáár een lokale constante is en niet op de kern staat. UIT is de
      stand die je krijgt als je niets doet: alleen met RTG_DEV_LINKS=1 komt de
@@ -35,7 +37,7 @@ module.exports = (kern) => {
   const DEV_VELDEN = () => process.env.RTG_DEV_LINKS === '1';
 
   const eisLid = (req, res) => {
-    if (req.session.tier === 'guest') { res.status(403).json({ error: 'Alleen voor leden.' }); return false; }
+    // elk eigen account, ook gratis: gelijk aan de tweede factor en de toestellen
     if (!req.session.account) { res.status(403).json({ error: 'Dit hoort bij een eigen RTG-account.' }); return false; }
     return true;
   };
@@ -52,10 +54,8 @@ module.exports = (kern) => {
     if (!u || !u.password_hash) {
       return res.status(403).json({ error: 'Dit account heeft geen wachtwoord om mee te bevestigen. Neem contact op met RTG.' });
     }
-    if (!await accounts.verifyPassword(String(req.body.huidig || ''), u.password_hash)) {
-      spoor(req, 'herstelkanaal-geweigerd', { reden: 'wachtwoord' });
-      return res.status(403).json({ error: 'Het wachtwoord klopt niet.' });
-    }
+    if (!await wachtwoord.eis(req, res, u, req.body.huidig,
+      { bijFout: () => spoor(req, 'herstelkanaal-geweigerd', { reden: 'wachtwoord' }) })) return;
     const nummer = String(req.body.telefoon || '').replace(/[^\d+ ]/g, '').trim().slice(0, 30);
     if (nummer.replace(/\D/g, '').length < 8) {
       return res.status(400).json({ error: 'Dat lijkt geen volledig telefoonnummer.' });
@@ -94,10 +94,8 @@ module.exports = (kern) => {
     if (!eisLid(req, res)) return;
     const u = req.session.account;
     if (!u || !u.password_hash) return res.status(403).json({ error: 'Dit account heeft geen wachtwoord om mee te bevestigen.' });
-    if (!await accounts.verifyPassword(String(req.body.huidig || ''), u.password_hash)) {
-      spoor(req, 'mailwissel-geweigerd', { reden: 'wachtwoord' });
-      return res.status(403).json({ error: 'Het wachtwoord klopt niet.' });
-    }
+    if (!await wachtwoord.eis(req, res, u, req.body.huidig,
+      { bijFout: () => spoor(req, 'mailwissel-geweigerd', { reden: 'wachtwoord' }) })) return;
     const nieuw = String(req.body.email || '').trim().toLowerCase().slice(0, 160);
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(nieuw)) return res.status(400).json({ error: 'Dat is geen geldig e-mailadres.' });
     const oud = accounts.emailOf(u);
@@ -115,7 +113,7 @@ module.exports = (kern) => {
     md.mailwissel = { naar: nieuw, tot: klok.nu() + WISSEL_MS,
       bewijs: accounts.hashActiebewijs(tok) };
     accounts.saveMemberState(u.id, md);
-    const url = appUrl(req) + '/apps/app.html?mailwissel=' + tok;
+    const url = appUrl(req) + '/apps/mijn-sessies.html?mailwissel=' + tok;
     try {
       mail.send(nieuw, 'Bevestig uw nieuwe e-mailadres bij Rahul Travel Group',
         'U heeft gevraagd dit adres in te stellen als uw RTG-inlognaam. Bevestig dat via deze link:\n' + url +

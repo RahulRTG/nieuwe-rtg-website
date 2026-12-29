@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4021 |
 | losse beweringen (`test(...)`) | 27796 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 926 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3660 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3661 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 128 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3544,7 +3544,7 @@ toets omvalt.
 | `beginscherm-vorm.e2e.js` | 1 | -- | De vorm van het beginscherm in de leden-app (WERELD.md, public/ds/componenten/begin.css), op telefoon, tablet en desktop. Wat deze toets eist: 1. |
 | `belastingkantoor-modelvrij.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `berichten.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor de communicatie-app. De unit-toetsen (test/berichten.test.js, test/comm-dm.test.js) bewijzen de server-kant; deze bewijst dat de APP het ook echt doet in een browser: de lijst komt op, een gesprek... |
-| `beroepenbieb.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `beroepenbieb.e2e.js` | 1 | gezakt op `liegpoort /api/` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `bestanden-drop-copy-ui.e2e.js` | 1 | -- | Real shipped Bestanden pages on Chromium, real account/session/HTTP/SQLite. No physical-device, camera or installed-PWA qualification. |
 | `bestanden-drop-request-ui.e2e.js` | 1 | -- | Real synthetic REQUEST/answer flow through shipped pages, HTTP and SQLite. This is desktop Chromium at mobile viewport, not installed-device evidence. |
 | `bestanden-drop-ui.e2e.js` | 1 | -- | Real Chromium DOM with the shipped Drop markup/controllers and real HTTP API. Isolated surface fixture; not qualification of the whole installed PWA. |

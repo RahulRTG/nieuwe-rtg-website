@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-29",
-    "commit": "7a38e4ffd"
+    "commit": "3d499b3b7"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-29",
-      "commit": "7a38e4ffd",
+      "commit": "3d499b3b7",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -10502,7 +10502,7 @@
       ],
       "zonderServer": false,
       "inkomend": 6,
-      "inIndex": 4,
+      "inIndex": 3,
       "inkomendVan": [
         "public/apps/foundation/index.html",
         "public/apps/foundation/kantoor.html",
@@ -10695,7 +10695,7 @@
       ],
       "zonderServer": false,
       "inkomend": 5,
-      "inIndex": 4,
+      "inIndex": 3,
       "inkomendVan": [
         "public/apps/marechaussee.html",
         "public/shared/travel-os-config.js",
@@ -13076,7 +13076,7 @@
       ],
       "zonderServer": false,
       "inkomend": 6,
-      "inIndex": 4,
+      "inIndex": 3,
       "inkomendVan": [
         "public/apps/reizen.html",
         "server/kern/appgids-data/deel1.js",
@@ -14045,7 +14045,7 @@
       ],
       "zonderServer": false,
       "inkomend": 3,
-      "inIndex": 3,
+      "inIndex": 2,
       "inkomendVan": [
         "public/shared/basis.js",
         "public/shared/basis/basis-02b.js",
@@ -15626,7 +15626,7 @@
       ],
       "zonderServer": false,
       "inkomend": 3,
-      "inIndex": 3,
+      "inIndex": 2,
       "inkomendVan": [
         "public/apps/office/app.js",
         "public/apps/office/app/app-01.js",

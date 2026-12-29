@@ -18,7 +18,7 @@ const { kopieerStukken } = require('./lesmateriaal-kopie');
 const R = require('./leerlijn-regels');
 
 module.exports = (sctx) => {
-  const { router, save, rid, nu, schoon, klasVan, poort, rollenVan, K, log } = sctx;
+  const { router, save, rid, nu, schoon, klasVan, poort, rollenVan, log } = sctx;
   const vandaag = () => datumIn(datum());
   const lijnen = (sch) => (Array.isArray(sch.leerlijnen) ? sch.leerlijnen : []);
   const zoek = (sch, id) => lijnen(sch).find(x => x.id === String(id || '')) || null;

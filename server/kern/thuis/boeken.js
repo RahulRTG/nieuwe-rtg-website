@@ -1,7 +1,7 @@
 /* RTG Thuis, deel "boeken": zoeken met filters, de transparante prijsopbouw
    (0% servicekosten voor leden -- dat is het "beter dan Airbnb"), instant
    boeken of aanvragen, het annuleringsbeleid, check-in met keyless deurcode
-   en check-uit met een geplande uitbetaling. Nooit de belofte dat een
+   en check-uit; geld spreken zij zelf af. Nooit de belofte dat een
    betaling al verwerkt is. Krijgt de gedeelde ctx. */
 const herhaal = require('./herhaal');
 const { eigenVeld } = require('../util');

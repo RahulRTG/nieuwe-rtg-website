@@ -9,7 +9,7 @@ module.exports = versSleutel => {
     '/api/supplier/inrichting/rij/weg': async ({ post, tokenVoor, rol }) => {
       const naam = versSleutel('pro');
       const r = await post('/api/supplier/inrichting/rij', { cap: 'golf', lijst: 'pros', waarden: { naam, ...LES } }, tokenVoor(rol));
-      const pro = r && r.status === 200 && r.data.inrichting.lijsten[0].rijen.find(x => x.waarden.naam === naam);
+      const pro = r && r.status === 200 && r.data.inrichting && r.data.inrichting.lijsten[0].rijen.find(x => x.waarden.naam === naam);
       return pro ? { strikt: true, cap: 'golf', lijst: 'pros', id: pro.id } : { fout: 'de golfclub kon geen regel maken (' + (r && r.status) + ')' };
     }
   };

@@ -43,7 +43,7 @@ module.exports = Object.assign({
     'Kwaliteit boven snelheid: liever één goed stuk dan tien snelle.'),
   '/apps/hotels.html': G('Verblijven: hotels, appartementen en villa\'s van onze partners, met ledenprijzen.',
     ['Bekijk kamers, foto\'s en vrije data', 'Boek direct; de partner bevestigt', 'Open je kamer met keyless waar dat kan'],
-    'De ledenprijsgarantie geldt overal: nooit meer dan de publieke prijs van de partner zelf.'),
+    'Een ledenprijs hoort nooit hoger te zijn dan de publieke prijs van de partner zelf.'),
   '/apps/reisbureau.html': G('Het RTG-reisbureau: samengestelde reizen tegen de nettoprijs.',
     ['Blader door de reizen of vraag AI-reisadvies', 'Vraag een reis aan; een reisadviseur bevestigt', 'Volg en annuleer je aanvragen onder Mijn'],
     'Vertel je wens in gewone woorden; het advies wijst de best passende reis aan en legt uit waarom.'),

@@ -18,9 +18,10 @@ const post = (pad, body, tok) => fetch(srv.base + pad, { method: 'POST',
   headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(body || {}) })
   .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 const F = '/api/foundation/school/';
-const kl = (pad, body) => post(F + pad, Object.assign({ klasCode: klas.code, personeelToken: juf.personeelToken }, body));
-const als = (wie, s, pad, body) => post(F + pad, Object.assign({ schoolCode: s.schoolCode, personeelToken: wie.personeelToken }, body));
-const directie = (verplicht) => post(F + 'directie/meelezen', { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken, verplicht });
+const VRAAG = '/api/foundation/school/module/meelees-vraag', LIJST = '/api/foundation/school/module/meelees-lijst', OORDEEL = '/api/foundation/school/module/meelees-oordeel', KEUZE = '/api/foundation/school/directie/meelezen';
+const kl = (pad, body) => post(pad[0] === '/' ? pad : F + pad, Object.assign({ klasCode: klas.code, personeelToken: juf.personeelToken }, body));
+const als = (wie, s, pad, body) => post(pad[0] === '/' ? pad : F + pad, Object.assign({ schoolCode: s.schoolCode, personeelToken: wie.personeelToken }, body));
+const directie = (verplicht) => post(KEUZE, { schoolCode: sch.schoolCode, beheerToken: sch.beheerToken, verplicht });
 const stukken = (tekst) => [{ soort: 'uitleg', titel: 'Lees dit', tekst }];
 
 test.before(async () => {
@@ -46,15 +47,15 @@ test.after(() => { stop(srv && srv.child); fs.rmSync(TMP, { recursive: true, for
 
 const maak = async (titel, extra) => { const r = await kl('module/maak', Object.assign({ titel, stukken: stukken('Eerste tekst.') }, extra)); assert.equal(r.status, 200, r.body.error); return r.body.module; };
 const stand = async (id) => (await kl('module/lijst')).body.modules.find(m => m.id === id).meelees;
-const teLezen = async (id) => (await als(meester, sch, 'module/meelees-lijst')).body.modules.find(m => m.moduleId === id);
-const oordeel = (wie, s, m, extra) => als(wie, s, 'module/meelees-oordeel', Object.assign({ klasCode: klas.code, moduleId: m.moduleId || m.id, merk: m.merk, akkoord: true }, extra));
+const teLezen = async (id) => (await als(meester, sch, LIJST)).body.modules.find(m => m.moduleId === id);
+const oordeel = (wie, s, m, extra) => als(wie, s, OORDEEL, Object.assign({ klasCode: klas.code, moduleId: m.moduleId || m.id, merk: m.merk, akkoord: true }, extra));
 
 test('een collega leest mee, en het oordeel geldt voor de tekst die hij las', async () => {
   const m = await maak('Breuken');
   assert.equal(await stand(m.id), null);
   assert.equal(await teLezen(m.id), undefined, 'een concept waar niets om gevraagd is, blijft van de leraar');
-  assert.equal((await kl('module/meelees-vraag', { moduleId: m.id })).body.meelees.stand, 'gevraagd');
-  assert.equal((await kl('module/meelees-vraag', { moduleId: m.id })).body.ongewijzigd, true, 'twee keer vragen is een vraag');
+  assert.equal((await kl(VRAAG, { moduleId: m.id })).body.meelees.stand, 'gevraagd');
+  assert.equal((await kl(VRAAG, { moduleId: m.id })).body.ongewijzigd, true, 'twee keer vragen is een vraag');
 
   const l = await teLezen(m.id);
   assert.deepEqual([l.klas, l.gevraagdDoor, l.stukken[0].tekst], ['3A', 'Juf Noor', 'Eerste tekst.']);
@@ -73,27 +74,27 @@ test('een collega leest mee, en het oordeel geldt voor de tekst die hij las', as
   assert.equal((await stand(m.id)).stand, 'akkoord');
   await kl('module/zet', { moduleId: m.id, titel: 'Breuken', stukken: stukken('Andere tekst.') });
   assert.equal((await stand(m.id)).stand, 'verouderd');
-  assert.equal((await kl('module/meelees-vraag', { moduleId: m.id })).body.meelees.stand, 'gevraagd', 'opnieuw vragen kan');
+  assert.equal((await kl(VRAAG, { moduleId: m.id })).body.meelees.stand, 'gevraagd', 'opnieuw vragen kan');
   assert.equal((await oordeel(meester, sch, l)).status, 409, 'het merk van de oude tekst telt niet meer');
 });
 
 test('eigen werk, een andere school en een niet goedgekeurde collega: nee', async () => {
   const m = await maak('Klokkijken');
-  await kl('module/meelees-vraag', { moduleId: m.id });
+  await kl(VRAAG, { moduleId: m.id });
   const l = await teLezen(m.id);
-  assert.equal((await als(juf, sch, 'module/meelees-lijst')).body.modules.length, 0, 'eigen lessen staan er niet tussen');
+  assert.equal((await als(juf, sch, LIJST)).body.modules.length, 0, 'eigen lessen staan er niet tussen');
   assert.equal((await oordeel(juf, sch, l)).status, 403);
-  assert.equal((await als(wachter, sch, 'module/meelees-lijst')).status, 403);
+  assert.equal((await als(wachter, sch, LIJST)).status, 403);
   assert.equal((await oordeel(wachter, sch, l)).status, 403);
-  assert.deepEqual((await als(buiten, vreemd, 'module/meelees-lijst')).body.modules, []);
+  assert.deepEqual((await als(buiten, vreemd, LIJST)).body.modules, []);
   assert.equal((await oordeel(buiten, vreemd, l)).status, 404);
-  assert.equal((await als(buiten, sch, 'module/meelees-lijst')).status, 403);
+  assert.equal((await als(buiten, sch, LIJST)).status, 403);
   assert.equal((await stand(m.id)).stand, 'gevraagd');
 });
 
 test('verplicht: zonder akkoord ziet de klas niets nieuws, en wat er stond blijft staan', async () => {
   const oud = await maak('Al open', { zichtbaar: true });
-  assert.equal((await post(F + 'directie/meelezen', { schoolCode: sch.schoolCode, beheerToken: 'fout', verplicht: true })).status, 403);
+  assert.equal((await post(KEUZE, { schoolCode: sch.schoolCode, beheerToken: 'fout', verplicht: true })).status, 403);
   assert.equal((await directie('ja')).status, 400);
   assert.equal((await directie(true)).body.verplicht, true);
   assert.equal((await directie(true)).body.ongewijzigd, true);
@@ -104,12 +105,12 @@ test('verplicht: zonder akkoord ziet de klas niets nieuws, en wat er stond blijf
 
   const m = await maak('Nieuw');
   assert.equal((await zet(m, 'Eerste tekst.')).status, 400);
-  await kl('module/meelees-vraag', { moduleId: m.id });
+  await kl(VRAAG, { moduleId: m.id });
   await oordeel(meester, sch, await teLezen(m.id), { akkoord: false, opmerking: 'Een voorbeeld erbij.' });
   assert.equal((await stand(m.id)).stand, 'aanpassen');
   assert.equal((await zet(m, 'Eerste tekst.')).status, 400, 'een afkeuring opent niets');
   assert.equal((await zet(m, 'Met voorbeeld.', false)).status, 200);
-  await kl('module/meelees-vraag', { moduleId: m.id });
+  await kl(VRAAG, { moduleId: m.id });
   await oordeel(meester, sch, await teLezen(m.id));
   assert.equal((await zet(m, 'Toch iets anders.')).status, 400, 'akkoord op andere tekst is geen akkoord');
   const open = await zet(m, 'Met voorbeeld.');

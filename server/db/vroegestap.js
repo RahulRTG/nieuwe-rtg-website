@@ -9,6 +9,10 @@
    de betaling, de economische sleutel van de boeking. DIE SLEUTEL IS EEN BELOFTE van wie hem meegeeft:
    dezelfde stap nog eens zetten verandert niets.
 
+   DE BELOFTE GAAT OVER DIE ENE STAP. Een vroege vastlegging neemt ook mee wat het verzoek zelf al in
+   dezelfde collectie had gezet (../pg/eigenwerk.js), en daar zegt de sleutel niets over: een boeking
+   zonder sleutel die zo meeging, zou een nieuwe ronde nog eens doen. Dan komt er dus geen (`eigenMee`).
+
    EN DE OPSLAG HOUDT DE REST TEGEN (`zetVast`, vlak voor de COMMIT). Na zo'n ronde legt een volgende
    alleen nog iets halverwege vast onder een sleutel die een eerdere ronde ook had. Al het andere draait
    terug, en de klant krijgt het antwoord van de botsing. De server begint dus nooit uit zichzelf aan een
@@ -34,12 +38,18 @@ function belet(stap) {
   return !eerder || (stap && eerder.has(stap)) ? null : andereStap();
 }
 
-/* Voor de transacties die halverwege een verzoek vastleggen. `poging` is het blaadje dat zij invullen. */
-const poging = stap => ({ nee: belet(stap) });
-function zetVast(blaadje) {
+/* Is dit een nieuwe ronde na een die al iets had vastgelegd? */
+const naStap = () => { const ctx = context.huidige(); return !!(ctx && ctx.open && ctx.eerdereStappen); };
+
+/* Voor de transacties die halverwege een verzoek vastleggen. `poging` is het blaadje dat zij invullen, en
+   `klaar` zegt daarna wat er is achtergebleven, ook als er na de COMMIT nog iets misging. */
+const poging = stap => ({ nee: belet(stap), sleutel: stap });
+function zetVast(blaadje, eigenMee) {
   if (blaadje.nee) throw blaadje.nee;
   blaadje.vast = true;
+  if (eigenMee) blaadje.sleutel = null;
 }
+const klaar = blaadje => { if (blaadje.vast) laatAchter('vastgelegd', blaadje.sleutel); };
 
 /* Naar buiten bellen als deel van een stap: de bank, met het id van de betaling als vaste sleutel. */
 function metStap(stap, fn) {
@@ -49,4 +59,4 @@ function metStap(stap, fn) {
 }
 const naarBuiten = () => laatAchter('buiten', buitenshuis.getStore());
 
-module.exports = { laatAchter, belet, poging, zetVast, metStap, naarBuiten };
+module.exports = { laatAchter, belet, naStap, poging, zetVast, klaar, metStap, naarBuiten };

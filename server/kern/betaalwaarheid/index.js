@@ -107,6 +107,9 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
 
   function van(id) { return eigenVeld(doos(), id) || null; }
   const lopendVoor = (soort, bronRef, gekend) => require('./bron').lopend(doos(), soort, String(bronRef), gekend) || null;
+  /* De betaling die nu onder deze sleutel staat, of null: een herhaling herkent zo haar eigen werk, voor de toetsen
+     op saldo, plafond of "er loopt al iets" die dat werk zelf heeft veranderd. */
+  const opSleutel = (actor, idem) => van(maak.pogingVan(String(actor), String(idem)));
   function vanActor(id, actor) { const r = van(id); return r && r.actor === String(actor || '') ? r : null; }
   const herstel = require('./klantactie')({ vanActor, anker, betaal });
   function registreerAfhandeling(soort, fn) { afhandelaars.set(String(soort), fn); }
@@ -132,7 +135,7 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
   // een betaling op controle afronden: alleen een mens op naam (./controle.js)
   const controle = require('./controle')({ doos, save, nuIso, gebeurtenis, STATUS });
 
-  return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, vanActor, lopendVoor, providerMelding,
+  return { STATUS, maak, bereidVoor: veeg.bereidVoor, begin, herstel, publiek, van, opSleutel, vanActor, lopendVoor, providerMelding,
     terugbetalen: terug.terugbetalen, terugLoopt: gesprek.bezig, terugVrij: (id, op) => terug.vrij(van(id), op), providerTerugbetaling: terug.providerTerugbetaling,
     registreerAfhandeling, registreerStartcontrole, ronde, openstaand, definitiefBetaald,
     terugAfhandelen: terugveeg.terugAfhandelen, controleAfronden: controle.controleAfronden };

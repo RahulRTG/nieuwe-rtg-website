@@ -44,7 +44,6 @@ module.exports = (ctx, schrijver) => {
     return JSON.stringify(lokaal) === basisJson ? hun : kopie(volg(JSON.parse(basisJson), lokaal, hun));
   }
 
-
   /* `spoor`: de auditregels van het lopende verzoek, in DEZE transactie (audit
      P0-1; zie ./collectietransactie.js voor het waarom). Alleen op het pad dat
      werkelijk boekt: een herhaling met een bekende sleutel legt niets nieuws
@@ -70,7 +69,7 @@ module.exports = (ctx, schrijver) => {
         return { status: 409, error: 'Deze economische sleutel hoort al bij een andere boeking.' };
       }
       /* Dezelfde vaste volgorde als de gewone PostgreSQL-schrijflanen voorkomt
-         een deadlock wanneer een flush en een economische commit elkaar raken. */
+         een deadlock als een flush en een economische commit elkaar raken. */
       for (const k of [...new Set([...collecties, ...spoorLijst.map(w => w.sleutel)])].sort())
         await client.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [k]);
       for (const k of collecties) {
@@ -108,7 +107,7 @@ module.exports = (ctx, schrijver) => {
         try {
           for (const k of collecties) dataNu[k] = concept[k];
           antwoord = eigen.rondom(dataNu, werk);
-          // zie db/economische-boeking-sqlite.js: de bewerker mag de bak vervangen
+          // zie db/economische-boeking-sqlite.js: de bewerker mag hem vervangen
           for (const k of collecties) concept[k] = dataNu[k];
         } catch (e) { eigenFout = e; throw e; } finally {
           for (const [k, v] of liveRefs) { if (hadLive.has(k)) dataNu[k] = v; else delete dataNu[k]; }
@@ -134,7 +133,7 @@ module.exports = (ctx, schrijver) => {
              ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
             [k, naarStore(json), ver]);
           await client.query('SELECT pg_notify($1,$2)', [KANAAL, k]);
-          // een eigen kopie voor de gedeelde stand, zie ./collectietransactie.js
+          // een eigen kopie voor de gedeelde stand: ./collectietransactie.js
           standen.push({ k, basis: begin.get(k), waarde: JSON.parse(json), json, ver });
           eigen.inHanden(k, waarde, json);
         }
@@ -143,7 +142,7 @@ module.exports = (ctx, schrijver) => {
           [sleutel, afdruk, naarStore(JSON.stringify(antwoord))]);
         if (spoorLijst.length) spoorPublicaties = await schrijver.schrijfIn(client, spoorLijst);
       }
-      if (!bestaand) zetVast(stap);
+      if (!bestaand) zetVast(stap, eigen.meer);
       await client.query('COMMIT');
       gecommit = true;
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;

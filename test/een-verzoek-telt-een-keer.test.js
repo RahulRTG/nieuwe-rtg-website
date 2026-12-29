@@ -80,6 +80,18 @@ test('vraagt een laag voor het terugpunt dezelfde rem, dan hoort dat antwoord ni
   assert.deepEqual(zag, ['laag 1', 2, 2]);
 });
 
+test('het verbruik van een lid telt een verzoek een keer, en elke deur meldt het langs die weg', async t => {
+  const haak = require('../server/kern/kosten/haak'), geteld = [];
+  haak.zetMeter(m => { geteld.push([m.soort, m.aantal, m.drager]); return true; }); t.after(() => haak.zetMeter(null));
+  const w = await wereld(t, () => { haak.verzoek({ drager: 'lid:a' }); haak.verzoek({ drager: 'gezin:b' }); });
+  botst(w, 2);
+  assert.equal((await w.post('/api/doe')).status, 200);
+  assert.deepEqual([w.rondes, geteld], [3, [['verzoek', 1, 'lid:a'], ['verzoek', 1, 'gezin:b']]]);
+  assert.equal((await w.post('/api/doe')).status, 200);
+  assert.equal(geteld.length, 4, 'het volgende verzoek telt weer');
+  assert.deepEqual(bron().filter(([, tekst]) => /\bmeld\(\s*['"]verzoek['"]/.test(tekst)).map(([p]) => p), ['server/kern/kosten/haak.js'], 'wie dit zelf meldt, telt dubbel');
+});
+
 test('buiten een verzoek telt elke vraag', () => {
   let n = 0; const kaart = {};
   assert.deepEqual([eenTel(kaart, 'x', () => ++n), eenTel(kaart, 'x', () => ++n)], [1, 2]);
@@ -137,16 +149,17 @@ const ZONDER = {
   'server/kern/identiteit/lopend.js': 'telt wat er nu loopt, en elke ronde geeft haar plek zelf terug',
   'server/routes/doos-wacht.js': 'telt alleen verkeerde doossleutels, en een weigering begint nooit opnieuw'
 };
-test('elke rem in de bron telt een verzoek een keer, of zegt hier waarom dat bij haar niet kan spelen', () => {
-  const wortel = path.join(__dirname, '..'), gevonden = [];
-  const loop = map => { for (const d of fs.readdirSync(path.join(wortel, map), { withFileTypes: true })) {
+// [pad, tekst] van elk bronbestand van de server
+function bron(map = 'server') {
+  const wortel = path.join(__dirname, '..');
+  return fs.readdirSync(path.join(wortel, map), { withFileTypes: true }).flatMap(d => {
     const p = map + '/' + d.name;
-    if (d.isDirectory()) { if (d.name !== 'data' && d.name !== 'node_modules') loop(p); } else if (d.name.endsWith('.js')) {
-      const bron = fs.readFileSync(path.join(wortel, p), 'utf8');
-      if (VORM.some(v => v.test(bron))) gevonden.push([p, /\beenTel\(/.test(bron)]);
-    }
-  } };
-  loop('server');
+    if (d.isDirectory()) return d.name === 'data' || d.name === 'node_modules' ? [] : bron(p);
+    return d.name.endsWith('.js') ? [[p, fs.readFileSync(path.join(wortel, p), 'utf8')]] : [];
+  });
+}
+test('elke rem in de bron telt een verzoek een keer, of zegt hier waarom dat bij haar niet kan spelen', () => {
+  const gevonden = bron().filter(([, tekst]) => VORM.some(v => v.test(tekst))).map(([p, tekst]) => [p, /\beenTel\(/.test(tekst)]);
   assert.ok(gevonden.filter(([, goed]) => goed).length >= 18, 'de zoekvorm vindt de remmen nog: ' + gevonden.length);
   assert.deepEqual(gevonden.filter(([p, goed]) => !goed && !ZONDER[p]).map(([p]) => p), []);
   assert.deepEqual(Object.keys(ZONDER).filter(p => !gevonden.some(([q, goed]) => q === p && !goed)), [], 'een uitzondering die er niet meer is, hoort hier niet');

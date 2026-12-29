@@ -35,7 +35,7 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
     const stap = stappen.poging(sleutel);
     try { return await slot(() => doe(stap)); }
     catch (e) { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && !(e && e === stap.eigen) && onFout) onFout(e, bron); throw e; }
-    finally { if (stap.vast) stappen.laatAchter('vastgelegd', sleutel); }   // ook als er na de COMMIT nog iets misging
+    finally { stappen.klaar(stap); }
   };
   return {
     bewerkCollectiePostgres: (sleutel, werk, opties) => poging('collectietransactie', opties && opties.stap, stap => collectie(sleutel, werk, opties, stap)),

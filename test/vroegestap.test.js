@@ -120,6 +120,31 @@ test('bijladen en betalen: na een botsing betaalt het lid van het saldo dat er a
   assert.deepEqual(w.bewaard('payBoekingen').map(b => b.id), ['BW-1', 'betaling-3']);
 });
 
+/* De sleutel zegt alleen iets over die ene stap. Boekte het verzoek daarvoor al iets anders in dezelfde lijsten, dan gaat dat
+   mee in de vroege vastlegging, en zou een nieuwe ronde het nog eens boeken. */
+test('neemt een vroege vastlegging ander werk van het verzoek mee, dan begint de server het niet opnieuw', async t => {
+  const w = await wereld(t, { ...geld, claims: {} }, async (ronde, req, { boek, stap }) => {
+    if (req.body.boeking) { zet('lid:a', 'partner:zorg', 10, 'zorg-' + ronde); await laadBij(boek, 'BW-1', 100); }
+    else { state.db.data.claims['los ' + ronde] = 1; save(); await claim(stap, 'lid', 'claim:lid'); }
+  });
+  botst(w);
+  assert.deepEqual(await w.doe({ boeking: true }, 'vastgelegd'), [409, 'opslag-botsing', 1]);
+  assert.deepEqual(w.bewaard('payBoekingen').map(b => b.id), ['zorg-1', 'BW-1'], 'de eerste boeking staat er een keer');
+  botst(w); w.ronde = 0;
+  assert.deepEqual(await w.doe({}, 'vastgelegd'), [409, 'opslag-botsing', 1]);
+  assert.deepEqual(w.bewaard('claims'), { 'los 1': 1, lid: 1 });
+});
+
+test('een lege lijst die het verzoek zelf klaarlegde is geen ander werk: de allereerste betaling mag ook opnieuw', async t => {
+  const w = await wereld(t, {}, async (ronde, req, { boek }) => {
+    state.db.data.paySaldi = state.db.data.paySaldi || {}; state.db.data.payBoekingen = state.db.data.payBoekingen || []; save();
+    await laadBij(boek, 'BW-1', 100);
+  });
+  botst(w);
+  assert.deepEqual(await w.doe({}), [200, 2]);
+  assert.deepEqual([w.bewaard('paySaldi')['lid:a'], w.bewaard('payBoekingen').length], [100, 1]);
+});
+
 test('wil de nieuwe ronde een ANDERE bijlading, dan komt die er niet: geen cent, en geen regel in het grootboek', async t => {
   const w = await wereld(t, geld, async (ronde, req, { boek }) => {
     const r = await laadBij(boek, 'BW-' + ronde, 100).catch(e => ({ status: 503, error: e.message }));

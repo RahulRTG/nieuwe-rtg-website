@@ -20,8 +20,11 @@
 module.exports = function eigenWerk(spoor, schrijver) {
   const eigen = (schrijver && spoor && spoor.eigen) || new Map();
   if (spoor) Object.assign(spoor, { eigenMee: false, bewerkt: [] });
+  // een lege bak die een lezer klaarlegde is geen werk
+  const iets = w => w.basisBestaat || !['[]', '{}'].includes(w.waardeJson);
   return {
-    is: eigen.size > 0, heeft: k => eigen.has(k),
+    /* `meer`: er gaat werk mee waar de sleutel van deze stap niets over zegt (../db/vroegestap.js) */
+    is: eigen.size > 0, meer: [...eigen.values()].some(iets), heeft: k => eigen.has(k),
     /* `leeg` is wat de bewerker krijgt als het verzoek de collectie zelf had weggehaald. */
     bij(k, rij, waarde, leeg) {
       const w = eigen.get(k);

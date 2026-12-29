@@ -77,10 +77,11 @@ module.exports = function betaalBuiten(ctx) {
 
   /* DE GAST PAKT ZIJN EIGEN BETALING WEER OP: de bank gaf een keer geen antwoord, de server viel om, of hij
      kwam van de betaalpagina terug zonder te betalen. Het is dezelfde betaling met dezelfde sleutel bij de
-     bank, dus er gaat nooit twee keer geld af. Niet als het bedrag intussen anders is, en niet als er al
-     een mens naar kijkt. */
+     bank, dus er gaat nooit twee keer geld af. Ook als zij al betaald IS en alleen deze rekening dat nog
+     niet weet: dan wordt zij nu afgerond. Niet als het bedrag intussen anders is, en niet als er al een
+     mens naar kijkt. */
   const magVerder = (w, handle, open) => w.actor === handle && w.centen === open && !w.escalatie &&
-    ['AANGEMAAKT', 'WACHT_OP_KLANT', 'IN_BEHANDELING'].includes(w.status);
+    (['AANGEMAAKT', 'WACHT_OP_KLANT', 'IN_BEHANDELING'].includes(w.status) || (w.status === 'BEVESTIGD' && !w.afgehandeldAt));
 
   app.post('/api/gast/bezorg/betaling/start', auth, async (req, res) => {
     if (gegevensStop(req, res, 'bestelling')) return;

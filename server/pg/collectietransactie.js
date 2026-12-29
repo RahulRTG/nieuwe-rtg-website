@@ -108,7 +108,7 @@ module.exports = (ctx, schrijver) => {
       // Zelfde lockvolgorde en protocol als de requestcommit: eerst collecties,
       // dan accounts. Een geweigerde accountwrite rolt ook de claim terug.
       await deelnemerProtocol.pasToe(deelnemers, client);
-      if (deelnemers.length || standen.some(s => s.jsonNa !== s.jsonVoor || s.grafsteen)) zetVast(stap);
+      if (deelnemers.length || standen.some(s => s.jsonNa !== s.jsonVoor || s.grafsteen)) zetVast(stap, eigen.meer && !(opties && opties.nuVast));
       commitVerstuurd = true;
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;

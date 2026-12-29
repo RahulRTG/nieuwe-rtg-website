@@ -60,7 +60,13 @@ registerbatch 843/844 met MAGNAATLAB-kernmoduletelling achterlopend; aparte
 capabilities-reeks 8/9 met CAPABILITEIT-bestandstelling achterlopend. De andere
 aparte reeks 8/8 groen. Ronde 4ed2f3b5-7e16-44bb-ab7f-72b997cad1a9. Beide
 registers via bestaande generators bijgewerkt, daarna 19/19 gerichte registertests
-groen, nul skips (kaartpagina-registerherstel.log). Volledige herhaling volgt.
+groen, nul skips (kaartpagina-registerherstel.log). Volledige herhaling op
+`ccf49028d0262bbd8f78923ca515fdfa66fa24a9`: VOORBEREID, alle 18 broncontroles
+en geselecteerde registertests groen. Ronde aa2dd1cf-6049-497d-8cdb-71c92a5d19d4,
+log kaartpagina-ready-herstel2.log. Dit omvat ook de eerdere toolinvoerwijziging.
+Impactplan 1095 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Geen volledige suite of productiegereedheid. De volgende commit registreert
+uitsluitend deze uitslag.
 
 ### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
 

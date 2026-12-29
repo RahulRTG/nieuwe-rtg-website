@@ -52,7 +52,8 @@ const UIT = 'EXECUTION_MAP.json';
 /* De bronnen, met hun vingerafdruk: verandert er een, dan hoort de kaart mee te
    veranderen -- en verandert er geen, dan mag de kaart NIET veranderen. */
 const BRONNEN = ['ROUTEBRON.json', 'IDEMPROEF.json', 'IDEMBESLUIT.json', 'HERSTEL.json', 'VERTROUWEN.json',
-  'server/kern/stuur/beleid.js', 'scripts/gezagsnoemer.js', 'scripts/executionmap.js'];
+  'server/kern/stuur/beleid.js', 'server/kern/stuur/beleid-lijsten.js',
+  'server/kern/stuur/beleid-lezen.js', 'scripts/gezagsnoemer.js', 'scripts/executionmap.js'];
 
 function vingerafdruk(bestand) {
   try { return crypto.createHash('sha256').update(fs.readFileSync(path.join(WORTEL, bestand))).digest('hex').slice(0, 16); }

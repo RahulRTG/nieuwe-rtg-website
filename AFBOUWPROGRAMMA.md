@@ -10,6 +10,47 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Tweede verticale doorsnede: bestaande conciërgestatus via Rahul
+
+Opvolging op kandidaat `d3e3a5c05`: twee bestaande leesroutes zijn aangesloten
+op het canonieke leesbeleid. Een bevoegd lid kan zijn eigen conciërgezaak lezen;
+een uitvoerder ziet uitsluitend zijn eigen toegewezen onderdelen. De oorspronkelijke
+bureau- en conciërge-eigenaars blijven verantwoordelijk voor toestand, pascontrole
+en gegevensprojectie. Er is geen nieuwe opslag, agent, workflow of autorisatiebron.
+
+De resolver herkent ook “conciërge” en “rechterhand”. De executionmap neemt nu
+ook de werkelijk gebruikte beleidslijsten en leesregels in zijn bronvingerafdruk
+op. Actueel bereik: 187 toegestane rol-routeparen (member 126, supplier 41,
+staff 16, office 4), tegenover 185 in de eerste meting. De 5595 POST-routes zijn
+ongewijzigd. Dit bewijst twee leesverbindingen, geen volledige menselijke overdracht.
+
+**Bewijs:** 227 tests groen, nul skips, in de gecombineerde stuur-, conciërge-,
+bon-, taakbeeld-, staving-, menscontext-, codegrens- en resolverreeks; daarnaast
+18 executionmap-contracttests groen. De nieuwe integratietests gebruiken echte
+lokale HTTP, twee leden, twee uitvoerders, een account zonder passend pasrecht
+en intrekking van een sessie. Zij bewijzen dezelfde beperkte projectie als de
+native route, ongewijzigde zaak na herhaald lezen, geen inzage in andere leden
+of uitvoerders, herstelstatus na menselijke wijziging en verdwijnen uit de
+uitvoerderslijst na native intrekking. Onbevoegde mutaties blijven geweigerd.
+De nieuwe lees- en resolverproeven faalden vóór aansluiting. Geen modelprovider,
+productieconfiguratie, verzending of bindende boeking is hiermee gekwalificeerd.
+
+Reproduceerbaar:
+
+```sh
+node --test --test-concurrency=2 test/stuur*.test.js test/conciergelus*.test.js test/bon.test.js test/taakbeeld.test.js test/staving.test.js test/menscontext.test.js test/codegrens.test.js test/resolverbereik.test.js
+node scripts/executionmap.js
+node --test test/executionmap.test.js
+```
+
+Logs: `.release/rahul-universal/concierge-suite.log`,
+`concierge-executionmap-test.log` en `concierge-resolverbereik.json`.
+De officiële lokale voorpoort wordt op de schone opvolgcommit uitgevoerd;
+het exacte resultaat staat in `.release/pr-voorbereiding/rapport.json`.
+Volledige CI, performance en productie-achtige kwalificatie blijven vereist.
+Menselijke overdracht voorbereiden, goedkeuren, verzenden en duurzaam opvolgen
+blijft open werk binnen de bestaande conciërgecontracten.
+
 ### Eerste verticale doorsnede: grenzen en eerlijke uitvoeringsstatus
 
 - Onbekende modeltools voeren niets uit. Iedere `doe` hercontroleert het actuele

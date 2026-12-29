@@ -6761,8 +6761,10 @@
   "HERSTEL.json": "50169a5e3712b535",
   "VERTROUWEN.json": "a029397fcef72f91",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
+  "server/kern/stuur/beleid-lijsten.js": "8963c24b6f6d0c80",
+  "server/kern/stuur/beleid-lezen.js": "e031341388f1b0ce",
   "scripts/gezagsnoemer.js": "6f03917150dcd838",
-  "scripts/executionmap.js": "29e10a068dc97594"
+  "scripts/executionmap.js": "f0901ff1b367c904"
  },
  "velden": {
   "bronregistratie": {
@@ -6838,7 +6840,7 @@
  },
  "telling": {
   "capabilities": 5595,
-  "bereikbaarPerRol": 185,
+  "bereikbaarPerRol": 187,
   "conflicten": 0,
   "zonderHerhaalproef": 72,
   "zonderBronregistratie": 0,
@@ -30595,7 +30597,12 @@
    "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/member/bureau/nu",
@@ -63573,7 +63580,12 @@
    "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "verboden",
+    "supplier": "lezen",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/supplier/contract/maak",

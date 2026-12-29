@@ -591,3 +591,5 @@ Twee negatieve moduleproeven faalden vóór de wijziging op een tweede schrijfve
 CURE: schuldreductie sluit vervolgverzoeken tijdens onzekerheid en oude bronpublicatie na schrijven. Consolidatie gebruikt dezelfde widgetmodule, bronwriter, revisies en herleesbediening. Retirement vervangt onvoorwaardelijk heractiveren door brongebonden herstel. De architectuurvoorcontrole houdt contextonbekenden. Volledige appdekking, domeinoverschrijdende uitvoering, daadwerkelijke apparaatwisseling en releasekwalificatie blijven open.
 
 Op de herbouwde bron slagen **35 gerichte toetsen, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst en afgeleide inventarissen zijn vernieuwd; beeldbytes en handelingindex blijven gelijk. Geen volledige app- of releasekwalificatie.
+
+De Experience-bronhash is bijgewerkt voor deze productcode. **17 Experience-registertoetsen** slagen. Alleen de bronhash verandert; kwalificaties en gereedheidsstatus blijven gelijk.

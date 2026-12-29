@@ -1339,3 +1339,10 @@ algemene AST-immuniteit. Onderzoek naar een AST-regel vond ook wrapperaanroepen
 waarvan de betekenis niet uit een tekstpatroon vaststaat. Er is daarom geen
 onbewezen brede blokkeerregel toegevoegd. Overige Git-padlezers blijven
 onderzoekssignalen totdat hun gedrag afzonderlijk is beproefd.
+
+Gerichte mutatie op `b3bf8c87e`: 12 groen / zeven rood / 12 groen, zonder
+skips. De mutatie splitst de door de gedeelde lezer ontvangen paden opnieuw
+op regeleinden. De echte Git-proeven ontdekken het verlies van padidentiteit;
+de canonieke mutatiemotor bindt bron, test, ruwe uitvoer en herstel in
+`MUTATIES.json`. Dit bewijst regressiegevoeligheid binnen deze capture-scope,
+geen algemene correctheid van alle Git-consumenten.

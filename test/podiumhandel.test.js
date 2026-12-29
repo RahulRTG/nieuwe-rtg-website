@@ -222,3 +222,32 @@ test('6. de zaal weet DAT er een weg is, niet WIE hem kocht', async () => {
   assert.ok(best.every(b => /Afhalen/.test(b.levering || '')), 'elk met de leveringsafspraak van de maker');
   assert.equal(mijn.body.kanaal.verdiend, 10000, 'en het verdiende bedrag klopt met vier keer 25 euro');
 });
+
+test('de laatste eenheid wordt een keer verkocht, ook als twee kijkers tegelijk kopen', async () => {
+  /* De voorraad werd gelezen, daarna werd op de betaling gewacht en pas daarna
+     ging er een af: beide kopers kwamen langs de controle en betaalden allebei.
+     Op SQLite wacht de betaling nergens op en is de wedloop niet te zien; op
+     PostgreSQL wel. Daarom hier de echte module met een betaalnaad die traag is. */
+  const waar = { id: 'w1', naam: 'Sjaal', centen: 2500, voorraad: 1, aan: true };
+  const kanaal = { id: 'k1', key: 'maker', naam: 'Kraam', status: 'goedgekeurd', waren: [waar] };
+  const betaald = [];
+  const maak = (stuur) => require('../server/kern/podium/handel')({ save() {}, nu: () => 'nu', id: () => 'x' + Math.random(), schoon: v => String(v || ''),
+    kanaalMet: () => kanaal, kanaalVan: () => kanaal, metIdem: (k, s, doe) => doe(), codenaamVan: k => 'cn-' + k,
+    poort: { magKanaal: () => ({ ok: true }), geldMag: () => true }, stuurRond() {}, sseToCustomer() {}, pay: { stuur } });
+  const h = maak(async (o) => { await wacht(20); betaald.push(o.van); return { ok: true, saldo: 0 }; });
+  const [a, b] = await Promise.all([h.podiumKoop('koper-a', 'k1', 'w1', 'a'), h.podiumKoop('koper-b', 'k1', 'w1', 'b')]);
+  // ZAKT OP: als de eenheid pas NA de betaling van de voorraad gaat
+  assert.deepEqual([a.status, b.status].sort(), [200, 409], JSON.stringify([a, b]).slice(0, 200));
+  assert.equal(betaald.length, 1, 'er is een keer betaald, niet twee keer');
+  assert.equal(waar.voorraad, 0);
+  assert.equal(kanaal.verdiend, 2500);
+
+  // en een betaling die niet doorgaat, legt de eenheid terug
+  waar.voorraad = 1;
+  const mis = await maak(async () => ({ status: 402, error: 'Te weinig saldo.' })).podiumKoop('koper-a', 'k1', 'w1', 'c');
+  assert.equal(mis.status, 402);
+  assert.equal(waar.voorraad, 1, 'niet betaald is niet verkocht');
+  const stuk = await maak(async () => { throw new Error('rail weg'); }).podiumKoop('koper-a', 'k1', 'w1', 'd');
+  assert.equal(stuk.status, 503);
+  assert.equal(waar.voorraad, 1);
+});

@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '5a533601';
+var RTG_BOUW = 'bbb30c72';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -1114,7 +1114,7 @@ var RTG_BOUW = '5a533601';
   function blokRegels(){
     const b = social.blokkades || []; if (!b.length) return '';
     return '<details class="s-x8hihn"><summary class="meta">'+T('blok.kop','Geblokkeerd')+' · '+b.length+'</summary>'+
-      b.map(x => '<div class="ms-room"><b class="grow-min">'+escT(x.codename)+'</b>'+
+      b.map(x => ({ key: x.key, codename: x.codename || T('blok.onbekend','Onbekend contact')+' · '+String(x.at||'').slice(0,10) })).map(x => '<div class="ms-room"><b class="grow-min">'+escT(x.codename)+'</b>'+
         '<button class="go s-5dbscx" data-deblok="'+escT(x.key)+'" aria-label="'+T('blok.op','Blokkade opheffen')+': '+escT(x.codename)+'">'+T('blok.op','Blokkade opheffen')+'</button></div>').join('')+'</details>';
   }
   function bindBlok(el){

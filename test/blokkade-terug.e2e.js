@@ -49,7 +49,21 @@ test('wie je blokkeerde staat in beeld en gaat er met een klik af; de ander merk
       return page;
     };
 
-    const a = await lid(1), b = await lid(2);
+    const a = await lid(1), b = await lid(2), c = await lid(3);
+    /* een geraden handle blokkeren geeft de naam niet prijs; ook niet door hem
+       eerst een verzoek te sturen, want kennen vraagt twee kanten */
+    await post('/api/member/block', { key: c.me }, a.token);
+    const vreemd = await post('/api/member/connections', {}, a.token);
+    assert.equal(vreemd.blokkades[0].codename, null);
+    assert.ok(!JSON.stringify(vreemd).includes(c.codename), 'de codenaam van een vreemde lekt nergens');
+    await post('/api/member/unblock', { key: c.me }, a.token);
+    await post('/api/member/connect', { key: c.me }, a.token);
+    await post('/api/member/block', { key: c.me }, a.token);
+    assert.equal((await post('/api/member/connections', {}, a.token)).blokkades[0].codename, null);
+    await post('/api/member/unblock', { key: c.me }, a.token);
+
+    await post('/api/member/connect', { key: b.me }, a.token);
+    await post('/api/member/connect/respond', { key: a.me, action: 'accept' }, b.token);
     await post('/api/member/block', { key: b.me }, a.token);
     const voor = await post('/api/member/connections', {}, a.token);
     assert.deepEqual(voor.blokkades.map((x) => [x.key, x.codename]), [[b.me, b.codename]]);
@@ -68,7 +82,8 @@ test('wie je blokkeerde staat in beeld en gaat er met een klik af; de ander merk
       { rtf_sessie: JSON.stringify({ code: g.code, token: g.token, profiel: { naam: 'Ouder', beheerder: true } }) });
     await vr.click('.ds-deelmenu-knop:has-text("Mijn vrienden")', { timeout: 20000 });
     await vr.waitForSelector('#blokkades button', { timeout: 20000 });
-    assert.match(await vr.textContent('#blokkades'), new RegExp(h.codename));
+    assert.match(await vr.textContent('#blokkades'), /Onbekend contact/, 'deze gezinnen waren niet verbonden');
+    assert.ok(!(await vr.textContent('body')).includes(h.codename));
     await vr.click('#blokkades button');
     await vr.waitForFunction(() => document.querySelector('#blokkadeBlok').hidden, null, { timeout: 15000 });
     assert.deepEqual((await post('/api/rtf/social/connections', { code: g.code, token: g.token })).blokkades, []);

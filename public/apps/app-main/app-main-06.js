@@ -40,7 +40,7 @@
   function blokRegels(){
     const b = social.blokkades || []; if (!b.length) return '';
     return '<details class="s-x8hihn"><summary class="meta">'+T('blok.kop','Geblokkeerd')+' · '+b.length+'</summary>'+
-      b.map(x => '<div class="ms-room"><b class="grow-min">'+escT(x.codename)+'</b>'+
+      b.map(x => ({ key: x.key, codename: x.codename || T('blok.onbekend','Onbekend contact')+' · '+String(x.at||'').slice(0,10) })).map(x => '<div class="ms-room"><b class="grow-min">'+escT(x.codename)+'</b>'+
         '<button class="go s-5dbscx" data-deblok="'+escT(x.key)+'" aria-label="'+T('blok.op','Blokkade opheffen')+': '+escT(x.codename)+'">'+T('blok.op','Blokkade opheffen')+'</button></div>').join('')+'</details>';
   }
   function bindBlok(el){

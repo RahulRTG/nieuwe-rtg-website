@@ -450,7 +450,7 @@ async function laad(){
     E('button',{class:'knop grijs mini', title:'Blokkeren of melden', onclick:ev=>{ ev.stopPropagation(); blokkeerMelden(c.key,c.codename); }}, '⊘')
   )) : E('div',{class:'leeg'}, mij.beschermd ? 'Nog geen vrienden. Je ouder of verzorger kan ze toevoegen.' : 'Nog geen vrienden. Zoek hierboven op codenaam.'));
   // wie jij blokkeerde, met de weg terug
-  const bl = d.blokkades||[];
+  const bl = (d.blokkades||[]).map(b=> ({ ...b, codename: b.codename || 'Onbekend contact' }));
   $('#blokkadeBlok').hidden = !bl.length;
   vervang($('#blokkades'), bl.map(b=> E('div',{class:'rij'},
     E('span',{class:'av'}, initcn(b.codename)),

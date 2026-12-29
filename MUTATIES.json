@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T01:43:11.633Z",
-    "commit": "623a8056d",
+    "op": "2026-12-29T03:01:56.733Z",
+    "commit": "4e5e847b7",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -9266,6 +9266,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 2,
       "scherp": "overleefd"
+    },
+    "hervatten.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderwijs.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 5,
+      "geprobeerd": 1
     },
     "homekit.test.js": {
       "soort": "server",

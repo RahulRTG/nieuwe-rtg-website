@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4010 bestanden en 27738 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4012 bestanden en 27753 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4010 |
-| losse beweringen (`test(...)`) | 27738 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
+| toetsbestanden | 4012 |
+| losse beweringen (`test(...)`) | 27753 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 926 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3650 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
-| alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| alleen in de kop *genoemd*, nog niet gemeten | 6 |
+| niets van beide | 128 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3460 bestanden, 26629 beweringen.
+3462 bestanden, 26643 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -615,9 +615,11 @@ toets omvalt.
 | `comm-deelnemer.test.js` | 10 | gezakt op `===->!==#0` | Wat een deelnemer met een gesprek doet nadat het bericht er staat (server/kern/comm/deelnemer.js). DIT WAS EEN GAT, en het viel pas op toen de kern werd opgeknipt. |
 | `comm-dm.test.js` | 10 | gezakt op `===->!==#0` | De verhuizing van de priveberichten naar de communicatiekern (server/kern/comm/dm.js). WAAROM DIT EEN EIGEN TOETS HEEFT. |
 | `comm-gast.test.js` | 12 | gezakt op `===->!==#0` | De verhuizing van het gastcontact naar de communicatiekern (server/kern/comm/gast.js). DE DERDE VOORRAAD, en de eerste waarin een LID en een ZAAK in hetzelfde gesprek zitten. |
-| `comm-groep-zicht.test.js` | 2 | gezakt op `liegpoort /api/` | BLOKKEREN IN EEN GROEP, EN LEZEN IN JE EIGEN TAAL (communicatie-app). Besluit van de eigenaar, 22 december 2026: - in een groep VERBERGT een blokkade en weigert ze niet: wie jij blokkeert lees je niet meer (en hij... |
+| `comm-groep-zicht.test.js` | 6 | gezakt op `liegpoort /api/` | BLOKKEREN IN EEN GROEP, EN LEZEN IN JE EIGEN TAAL (communicatie-app). Besluit van de eigenaar, 22 december 2026: - in een groep VERBERGT een blokkade en weigert ze niet: wie jij blokkeert lees je niet meer (en hij... |
 | `comm-herhaalsleutel.test.js` | 3 | gezakt op `expliciete bronmutatie` | EEN BERICHT MET EEN HERHAALSLEUTEL STAAT ER EEN KEER (19 oktober 2026). De voltooiproef van Berichten (scripts/lib/voltooi/berichten.js) zag een dubbele tik en een nieuwe poging na een afgebroken verbinding TWEE... |
 | `comm-ledenpoort.test.js` | 3 | gezakt op `liegpoort /api/` | DE LEDENPOORT VAN DE COMMUNICATIE-APP (server/kern/comm/ledenpoort.js). De vriendenchat en het bellen weigeren een geblokkeerde en houden de 9+-tekstpoort aan. |
+| `comm-leesgrens.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `comm-levenscontext.test.js` | 7 | genoemd | Levenscontext begrenst de bestaande Comm-bron zonder rechten te verlenen. Bewaakt historie, idempotentie, selectie en bedrijfsactoren. |
 | `comm-stand-routes.test.js` | 2 | gezakt op `liegpoort /api/` | HET COMMUNICATIEPLATFORM: ZOEKEN EN HET CONCEPT -- /api/comm/zoek en /api/comm/concept. De andere comm-deuren lopen via de schermsuite (comm.e2e.js); deze twee riep geen Node-toets aan. |
 | `comm-vergeten.test.js` | 9 | gezakt op `===->!==#0` | Het wisrecht op de gesprekken van de communicatiekern (server/kern/vergeten/gesprekken.js). WAAROM DEZE TOETS ER IS, en waarom hij er niet was. |
 | `comm-werk.test.js` | 8 | gezakt op `===->!==#0` | De verhuizing van de sollicitatiechat naar de communicatiekern (server/kern/comm/werk.js). DE VIERDE EN LAATSTE GROTE VOORRAAD. |
@@ -3500,7 +3502,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-550 bestanden, 1109 beweringen.
+550 bestanden, 1110 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3566,7 +3568,7 @@ toets omvalt.
 | `clips-studio.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor de Clips-studio: knippen, geluid en ondertitels, en het toegangsfilter in de kop. test/clips.test.js bewijst de server-kant; deze bewijst dat de studio op het scherm werkt en dat de feed de standen... |
 | `collegachat-presentatie.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `comm-zaak.e2e.js` | 3 | gezakt op `liegpoort /api/` | De zakelijke deur van het communicatieplatform (routes/supplier/comm.js). comm-actor.test.js toetst het MODEL: de sleutels, de naamruimtes, de poort. |
-| `comm.e2e.js` | 6 | gezakt op `liegpoort /api/` | Het communicatieplatform (server/kern/comm + apps/comm.html). WAT HIER BEWAAKT WORDT, en waarom juist dit. |
+| `comm.e2e.js` | 7 | gezakt op `liegpoort /api/` | Het communicatieplatform (server/kern/comm + apps/comm.html). WAT HIER BEWAAKT WORDT, en waarom juist dit. |
 | `command-schilderlaag.e2e.js` | 1 | gezakt op `liegpoort /api/` | De werkvloer moet echt geschilderd zijn, niet uitsluitend hit-testbaar. Deze proef decodeert de echte Chromium-screenshot in een los beeldbuffer; hij vervangt geen product-DOM, CSS, beeld of HTTP-antwoord. |
 | `command-surfaces.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `command.e2e.js` | 1 | gezakt op `liegpoort /api/` | Schermtoets voor RTG Command: de app komt beveiligd op met een kantoortoken, tekent het Command Center, laat de operator een plan maken en opent een objectdossier -- alles zonder onopgevangen JS-fouten. WAAROM DIT... |

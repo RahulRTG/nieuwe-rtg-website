@@ -35,6 +35,70 @@ Geen push, merge of deployment uitgevoerd. Volgende stap: levenscontext
 los van gesprekstype en bevoegdheid door de bestaande communicatiekern voeren.
 
 
+### Vervolg: levenscontext in de bestaande communicatiekern
+
+Op basis van bovenstaande commit en het lokale vervolg `f3a2a3af1` zijn
+levenscontext, gesprekstype en deelname afzonderlijk gehouden. Het gedeelde
+woordenboek woont bij Wereld; Comm leidt de organisatie uitsluitend uit de
+bestaande bedrijfsactoren af. Oude privé- en collegasleutels blijven gelijk.
+Familie en beste vrienden krijgen een eigen idempotente gesprekssleutel tussen
+dezelfde personen. Er is geen tweede berichtenvoorraad of datamigratie.
+
+Inbox, zoeken, directe lezing en Rahul gebruiken dezelfde selectie. Een
+verkeerde context weigert ook sturen, bewerken, wissen, reacties, leesstand,
+concepten, typen en porren vóór de handeling. Alles is geen gespreksdoel en
+sluit dating uit; de gewone ledeningang kan geen dating- of werkgesprek maken.
+De bestaande bronrechten blijven altijd vereist.
+
+Het bestaande communicatiescherm heeft een contextkeuze en een expliciete
+keuze bij een nieuw gesprek. Wisselen bewaart eerst het concept en verwijdert
+de oude gespreksweergave. Een laat zoek- of AI-antwoord wordt niet in een
+andere context getoond. Deeplinks lezen het gesprek rechtstreeks vóór de
+inbox, ook wanneer het gesprek uit die lijst is gehaald.
+
+Verificatie: 143 tests geslaagd op Node 24.18.0 én Node 26.15.1, nul skips,
+inclusief echte HTTP-routes,
+Chromium, zakelijke/gast-/sollicitatiegesprekken en bestaande dienstgrenzen
+(`.release/rtg-social/context-definitief.log` en `context-node26.log`).
+De volledige statische broncontrole slaagt op Node 26.15.1
+(`check-context-node26.log`), na regeneratie van de afgeleide documenten en
+OBJECTMODEL/COMMERCE. Volledige CI, PostgreSQL, routedekking en de gecombineerde
+PR-kandidaat zijn hiermee niet gekwalificeerd. Het plan op de schone kandidaat
+selecteert 317 unit- en 15 browserbestanden: boven de incrementele grens van
+80, dus de volledige CI blijft vereist (`pr-ready-plan-context.log`).
+Afzonderlijke mutaties van de
+paarsleutel, selectiefilter, bedrijfsgrens, AI-doorgifte, schrijfpoort en het
+browserzoekfilter zijn gevangen. De eerste HTTP-ronde ontdekte een ontbrekende
+doorgifte in de dienstinterface; die is hersteld. Een browserproef gebruikte
+aanvankelijk een onjuiste exacte tekstselector inclusief tijd; de selector is
+op de echte berichtbel gericht, zonder de gedragsnorm te versoepelen.
+
+CURE: één contextwoordenboek en één Comm-adapter vervangen verspreide
+contextinterpretatie; de zoek-/AI-/schrijfgrenzen zijn controleerbaar.
+Retirement verwijdert de inboxafhankelijkheid van een deeplink. Geen oude
+route, collectie of historie is verwijderd. De capability-inventarisatie is
+nog geen volledig bewezen behoudsmatrix. Eigen kringen, contextinstellingen,
+de globale sociale schil, aandachtbeleid, vertraagde media, eerlijke
+verspreiding, retentie en paginering blijven open.
+
+Integratie: PR #836 op `05847a3372f155144b7093a14a770fc46614fca4`
+bevat #830 en heeft twee tekstuele samenvoegpunten in `comm.html`: de
+API-helper moet zowel levenscontext als sessiecontrole behouden; de fouttak
+moet ook de widgetcontext wissen. PR #821 op
+`2286ee7247e4e211817fb74d9e6c87ee2c87c8a0` heeft één samenvoegpunt:
+behoud de nieuwe zoektekst én de centrale ontwerpknop. De browsertoets voegt
+zonder tekstconflict samen met #821. De vergelijkingen staan lokaal in
+`.release/rtg-social/integratie/rapport.json`; lokale `.resolved`-bestanden
+behouden beide kanten en zijn op JavaScript-syntaxis gecontroleerd. De Code
+Architect-poort blijft open wegens overlap en onvolledige impactcontext.
+Dit is geen kwalificatie van de
+samengestelde PR's. Er is niets gepusht of aan een andere agenttak gewijzigd.
+
+Volgende integratiestap: deze afgebakende bronwijzigingen samenbrengen met de
+bestaande widget- en scherm-PR's en de gecombineerde kandidaat toetsen. De
+volledige productopdracht blijft het contract in `docs/rtg-social.md`.
+
+
 ## Oude architectuurafspraken inhoudelijk afgebouwd — 11 december 2026
 
 De officiële keuring op `b11bba585` meet **169** omvangwaarschuwingen,

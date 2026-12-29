@@ -171,7 +171,7 @@ function maakComm({ db, save, crypto, codenaamVan, naamVan, sein, sseToCustomer,
     SOORTEN, LADEN,
     // voor andere modules: dit is de hele koppelvlakte
     gesprekMaak, tussen, bericht, gesprekVan, gesprekMetSleutel, magErin,
-    berichtenVan, leesZet, tegenover: gespr.tegenover,
+    berichtenVan, leesZet, tegenover: gespr.tegenover, controleerContext: gespr.controleerContext,
     // voor de app -- de leeskant uit ./tonen.js, de handelingen uit ./deelnemer.js
     inbox: tonen.inbox, gesprek: tonen.gesprek, zoek: tonen.zoek, draad: tonen.draad,
     lees: deelnemer.lees, vlag: deelnemer.vlag, concept: deelnemer.concept,

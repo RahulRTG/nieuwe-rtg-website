@@ -102,6 +102,6 @@ kern.commGast = require('../kern/comm/gast').maakCommGast({ db, save: commSave, 
 kern.commWerk = require('../kern/comm/werk').maakCommWerk({ db, save: commSave, comm: kern.comm });
 kern.commAi = require('../kern/berichten/ai')({
   // de kern gooit als een gesprek niet van jou is; de AI-laag verwacht null
-  draad: (mijKey, gesprekId) => { try { return kern.comm.draad(mijKey, gesprekId); } catch (e) { return null; } },
+  draad: (mijKey, gesprekId, opties) => { try { return kern.comm.draad(mijKey, gesprekId, undefined, opties); } catch (e) { return null; } },
   anthropic });
 };

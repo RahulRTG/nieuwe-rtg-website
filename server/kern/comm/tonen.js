@@ -19,6 +19,7 @@
 'use strict';
 
 const wie = require('./wie');
+const levenscontext = require('./context');
 
 /* `binnen` is de binnenkant van maakComm(): de opslagfuncties en de kleine
    hulpjes. Bewust doorgegeven en niet geimporteerd -- die functies sluiten om
@@ -95,6 +96,7 @@ function maakTonen(binnen) {
     const anderen = g.deelnemers.filter((d) => d !== mij);
     return {
       id: g.id, soort: g.soort, lade: ladeVan(g.soort),
+      levenscontext: levenscontext.vanGesprek(g),
       titel: g.titel || (anderen.length === 1 ? naam(anderen[0]) : anderen.map(naam).join(', ')) || 'Gesprek',
       deelnemers: anderen.map(naam), aantal: g.deelnemers.length,
       laatste: laatste ? (laatste.weg ? 'Bericht ingetrokken' : (laatste.tekst || '(bijlage)')).slice(0, 140) : null,
@@ -109,7 +111,8 @@ function maakTonen(binnen) {
 
   function inbox(mij, opties) {
     const o = opties || {};
-    let mijne = G().filter((g) => magErin(g, mij));
+    const context = levenscontext.selectie(o.levenscontext);
+    let mijne = G().filter((g) => magErin(g, mij) && levenscontext.past(g, context));
     if (o.lade) {
       const lade = LADEN.find((l) => l.id === o.lade);
       if (lade) mijne = mijne.filter((g) => lade.soorten.includes(g.soort));
@@ -118,12 +121,14 @@ function maakTonen(binnen) {
       .filter((g) => o.archief ? g.weg : !g.weg)
       .sort((a, b) => (b.vast ? 1 : 0) - (a.vast ? 1 : 0) ||
         String(b.at || '').localeCompare(String(a.at || '')));
-    return { gesprekken: uit.slice(0, MAX_GESPREKKEN), laden: LADEN };
+    return { gesprekken: uit.slice(0, MAX_GESPREKKEN), laden: LADEN,
+      levenscontext: context, contexten: levenscontext.CONTEXTEN };
   }
 
   function gesprek(mij, gesprekId, opties) {
     const g = eis(gesprekId, mij);
     const o = opties || {};
+    levenscontext.eisSelectie(g, o.levenscontext);
     const lijst = zichtbaar(g, mij, o.zicht);
     const vanaf = Math.max(0, lijst.length - (Number(o.aantal) || 120));
     return Object.assign(toonGesprek(g, mij, o.zicht), {
@@ -137,11 +142,13 @@ function maakTonen(binnen) {
      onderscheidt van een archiefkast: niet weten in welke module iets stond en
      het toch vinden. */
   function zoek(mij, vraag, opties) {
+    const context = levenscontext.selectie(opties && opties.levenscontext);
     const naald = String(vraag || '').trim().toLowerCase().slice(0, 80);
     if (naald.length < 2) return { treffers: [], vraag: naald };
     const uit = [];
     for (const g of G()) {
       if (!magErin(g, mij)) continue;
+      if (!levenscontext.past(g, context)) continue;
       for (const m of zichtbaar(g, mij, opties && opties.zicht)) {
         if (m.weg || !m.tekst) continue;
         if (!m.tekst.toLowerCase().includes(naald)) continue;
@@ -159,6 +166,7 @@ function maakTonen(binnen) {
      van een gesprek te zien krijgt. */
   function draad(mij, gesprekId, hoeveel, opties) {
     const g = eis(gesprekId, mij);
+    levenscontext.eisSelectie(g, opties && opties.levenscontext);
     const lijst = zichtbaar(g, mij, opties && opties.zicht).filter((m) => !m.weg && m.tekst);
     return {
       titel: toonGesprek(g, mij).titel,

@@ -12,7 +12,7 @@
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, stopNet, letOpFouten, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount } = require('./helper');
+const { startServer, stopNet, letOpFouten, laadPlaywright, browserOpties, geenBrowser, wachtOpSchil, maakBetaaldRtgTestaccount } = require('./helper');
 const { datumIn } = require('../server/kern/tijdzone');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw);
@@ -54,10 +54,13 @@ test('de verhuurder checkt een verwijderde gast uit, en de uitbetaling staat gep
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
+  /* De tabbalk verschuift nog zolang de schil laadt. Een tik in dat moment landt naast de knop en
+     doet niets: 11 van de 500 rondes op volle snelheid, en 0 van de 500 als de schil eerst staat. */
+  await wachtOpSchil(page);
   await page.locator('#tabHost').click();
+  await page.locator('#tabHost.aan').waitFor();
   const bord = page.locator('#hBord'), rij = (b) => bord.locator('.boeking', { hasText: b.van + ' tot ' + b.tot });
-  /* Zakte eenmaal in CI (28 december 2026) en daarna in ruim zeventig rondes niet meer. Zegt de
-     toets weer nee, dan hoort erbij te staan wat het scherm toonde en wat de server antwoordt. */
+  // Zakt de toets toch, dan staat erbij wat het scherm toonde en wat de server antwoordt.
   await rij(nu).waitFor().catch(async (e) => {
     const api = await post('/api/thuis/bord', {}, host.token).catch((f) => ({ komend: f.message }));
     throw new Error('het lopende verblijf staat niet op het bord. Scherm: ' + JSON.stringify(await bord.innerText()) +

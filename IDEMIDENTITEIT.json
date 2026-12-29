@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T11:38:04.752Z",
-    "commit": "017a756e4",
+    "op": "2026-12-29T11:44:28.082Z",
+    "commit": "939e53e63",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/idemidentiteit.js",
@@ -202,7 +202,7 @@
     },
     {
       "bestand": "server/kern/bank/zakelijk.js",
-      "regel": 53,
+      "regel": 52,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [

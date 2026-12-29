@@ -40,9 +40,13 @@ Gerichte bronmutatie op 2ac4d5a73 gevangen: uitschakelen van de batchcontrole
 laat de nieuwe HTTP-regressie falen. Baseline en herstel 12/12 groen, bewijs
 in MUTATIES.json en ../rahul-mutation-evidence-toolinvoer. Normcontrole groen
 zonder normwijziging (toolinvoer-norm.log); historische prestaties niet
-vergelijkbaar. Volledige voorbereiding
-en remote CI blijven voor deze wijziging nog te voltooien. De gehele
-masteropdracht blijft in uitvoering.
+vergelijkbaar. Volledige voorbereiding op
+`d53326134abdf94f75c320bf9c1f567e20fbc436` kon niet starten: actief gedeeld
+voorbereidingsslot van de andere werkboom, PID 42579, ronde
+`f118983e-f9f2-47b9-88ef-3d8a7dc7647f`, status BEZIG. Proces en rapport
+alleen gelezen; geen slot omzeild of werk gestopt. Log toolinvoer-ready.log.
+Deze kandidaat is dus niet volledig voorbereid. Volledige voorbereiding en
+remote CI blijven open; de gehele masteropdracht blijft in uitvoering.
 
 ### Providerstop blijft een stop — vervolg op ab73291e6
 

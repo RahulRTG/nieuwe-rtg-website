@@ -49,6 +49,30 @@ node --test test/executionmap.test.js
 node scripts/wereldlijst.js --controle
 ```
 
+### Kwalificatie en technische schuld van deze doorsnede
+
+De eerste officiële lokale voorpoort op `8a0659df4` is **gezakt** op afgeleide
+registerdrift: vier huisregelmeldingen en drie van 668 registertests. De bestaande
+generators voor ARCHITECTUUR, BEWIJS, COMMERCE, STILLEZING, EXPERIENCEWERKT en
+FUNCTIES zijn daarna opnieuw uitgevoerd. De uitkomst voor de daaropvolgende
+exacte kandidaat staat in `.release/pr-voorbereiding/rapport.json`; een bijgewerkt
+register is zelf geen vrijgavebewijs. Het plan selecteert 273 unit- en 13
+browsertestbestanden en vereist volledige CI buiten de lokale voorpoort.
+
+De keuring op de nulbron en de gewijzigde code telt in beide gevallen 118
+groepen gelijknamige functies en één harde omvangoverschrijding (server.js).
+Omvangwaarschuwingen nemen toe van 169 naar 170: `stuur/lus.js` meet 10137 bytes,
+onder de bestaande grens van 10240. Dit is een open onderhoudspunt bij de
+eigenaar van de stuurlus, geen gemeten schulddaling. De nieuwe budget- en
+onderbrekingsafhandeling zijn getest; een eventuele afsplitsing van de bestaande
+lus vraagt eigen equivalentiebewijs en mag geen tweede orkestratiemotor worden.
+De gedeelde route-uitkomst vervangt verschillende succescriteria; er is geen
+nieuwe service, database, modelprovider of bevoegdheidslijst toegevoegd.
+Volledige taaklatency, kosten, providerkwaliteit en productieherstel zijn nog
+niet gemeten. De schijfruimtebeperking tijdens registergeneratie is verholpen door
+uitsluitend de eigen tijdelijke baseline-worktree te verwijderen; nulmeting,
+code en testlogs zijn behouden.
+
 ### Resterende scope en noodzakelijke bewijsstappen
 
 | Fase | Stand en eerstvolgende concrete stap |

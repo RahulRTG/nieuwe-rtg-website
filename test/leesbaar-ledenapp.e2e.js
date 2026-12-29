@@ -17,7 +17,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs'), os = require('os'), path = require('path');
-const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount, pasAppAdres } = require('./helper');
+const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, maakBetaaldRtgTestaccount, pasAppAdres, wachtOpNetstilte } = require('./helper');
 
 const pw = laadPlaywright(), skip = geenBrowser(pw), GRENS = 2.8;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lees-'));
@@ -80,14 +80,14 @@ test('op geen enkel tabblad staat tekst die niemand kan zien', { skip, timeout: 
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript(k => { localStorage.setItem('rtg_member_token', k); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, lid);
   const page = await ctx.newPage(), fout = new Set(), TABS = ['terplaatse', 'home', 'reizen', 'betalen', 'bestellen', 'ai', 'salon', 'zorg', 'assets', 'gezin'];
-  await page.goto(await pasAppAdres(srv.base, lid) + '#tab=terplaatse', { waitUntil: 'load' });
+  await page.goto(await pasAppAdres(srv.base, lid) + '#tab=terplaatse', { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('#gate', { state: 'hidden', timeout: 30000 });
   await page.evaluate(() => { const g = document.getElementById('onbGate'); if (g) g.remove(); });
   await page.locator('.live-start').first().waitFor({ timeout: 30000 });
   // TEGENPROEF: zet de oude donkere kaart terug en de meting ziet hem
   const kaart = page.locator('.live-start').first(), zet = v => kaart.evaluate((el, w) => { el.style.background = w; }, v);
   await kaart.locator('.lh').first().waitFor();
-  await page.waitForTimeout(900);
+  await wachtOpNetstilte(page);
   await zet('linear-gradient(150deg,#1a1413,#151312)');
   const oud = await page.evaluate(meet, GRENS);
   assert.ok(oud.uit.some(x => x.includes('Ergens heen?')), 'de onzichtbare titel wordt gevonden: ' + oud.uit.join(' | '));
@@ -96,7 +96,7 @@ test('op geen enkel tabblad staat tekst die niemand kan zien', { skip, timeout: 
   let bekeken = 0;
   for (const tab of TABS) {
     await page.evaluate(naam => { location.hash = 'tab=' + naam; const k = document.querySelector('[data-tab="' + naam + '"]'); if (k) k.click(); }, tab);
-    await page.waitForTimeout(900);
+    await wachtOpNetstilte(page);
     const r = await page.evaluate(meet, GRENS);
     bekeken += r.bekeken; r.uit.forEach(x => fout.add(tab + ': ' + x));
   }

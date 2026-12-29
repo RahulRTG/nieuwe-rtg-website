@@ -3,6 +3,7 @@ const { coord } = require('../../kern/util');
 const { overgang } = require('../../kern/horeca/bezorgovergang');
 const { datumIn, datumVan } = require('../../kern/tijdzone');
 const { productKenmerken } = require('../../kern/lidacties/bestelveiligheid');
+const KLAAR = ['geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'];
 module.exports = (kern) => {
   const { app, crypto, db, logActivity, magBezorgen, haversine, etaMinutes, managerOnly, notify, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth } = kern;
   const { orderMetRef, ordersVanZaak } = kern.transactiesZaak;
@@ -10,6 +11,8 @@ module.exports = (kern) => {
 /* ================== de ophaal/bezorgdienst van de zaak ==================
    Beheer (assortiment + schakelaars) is voor managers; de bezorgersritten
    zijn voor iedereen met een PDA-login: ritten staan op naam (staffId). */
+const ververs = s => sseToSupplier(s.code, 'sync', { scope: 'bezorg' });
+const vanZaak = (s, ref) => { const o = orderMetRef(ref); return o && o.supplierCode === s.code ? o : undefined; };
 function bezorgVan(s) {
   if (!s.bezorg || typeof s.bezorg !== 'object') s.bezorg = { aan: false, ophalen: true, bezorgen: true, producten: [] };
   if (!Array.isArray(s.bezorg.producten)) s.bezorg.producten = [];
@@ -31,7 +34,7 @@ app.post('/api/supplier/bezorg/instellingen', supplierAuth, (req, res) => {
   if (!b.ophalen && !b.bezorgen) b.aan = false; // zonder kanaal geen dienst
   save();
   logActivity(s.code, req.actor, 'zette de ophaal/bezorgdienst ' + (b.aan ? 'aan' : 'uit'));
-  sseToSupplier(s.code, 'sync', { scope: 'bezorg' });
+  ververs(s);
   res.json({ ok: true, bezorg: b });
 });
 
@@ -43,7 +46,7 @@ app.post('/api/supplier/bezorg/product', supplierAuth, (req, res) => {
   if (req.body.weg) {
     b.producten = b.producten.filter(p => p.id !== req.body.id);
     if (!b.producten.length) b.aan = false; // leeg assortiment: dienst dicht
-    save(); sseToSupplier(s.code, 'sync', { scope: 'bezorg' });
+    save(); ververs(s);
     return res.json({ ok: true, producten: b.producten, aan: b.aan });
   }
   const name = schoon(req.body.name, 60);
@@ -60,7 +63,7 @@ app.post('/api/supplier/bezorg/product', supplierAuth, (req, res) => {
     b.producten.push({ id: 'bz' + crypto.randomBytes(3).toString('hex'), ...velden });
   }
   save();
-  sseToSupplier(s.code, 'sync', { scope: 'bezorg' });
+  ververs(s);
   res.json({ ok: true, producten: b.producten });
 });
 
@@ -68,7 +71,7 @@ app.post('/api/supplier/bezorg/product', supplierAuth, (req, res) => {
 app.post('/api/supplier/bezorg/overzicht', supplierAuth, (req, res) => {
   const s = req.supplier;
   const lopend = ordersVanZaak(s.code).filter(o => o.levering &&
-    !['geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'].includes(o.status) && o.status !== 'wacht-op-betaling').slice(0, 60);
+    !KLAAR.includes(o.status) && o.status !== 'wacht-op-betaling').slice(0, 60);
   const vandaag = datumIn();
   const klaarVandaag = ordersVanZaak(s.code).filter(o => o.levering &&
     ['bezorgd', 'opgehaald'].includes(o.status) && datumVan(o.finishedAt || o.at) === vandaag);
@@ -82,9 +85,9 @@ app.post('/api/supplier/bezorg/neem', supplierAuth, (req, res) => {
   const refs = (Array.isArray(req.body.refs) ? req.body.refs : [req.body.ref]).filter(Boolean).slice(0, 8);
   const genomen = [];
   for (const ref of refs) {
-    const o = (x => x && x.supplierCode === s.code ? x : undefined)(orderMetRef(ref));
+    const o = vanZaak(s, ref);
     if (!o || o.levering !== 'bezorgen' || o.bezorger || !o.paid) continue;
-    if (['geweigerd', 'terugbetaald', 'bezorgd', 'opgehaald'].includes(o.status)) continue;
+    if (KLAAR.includes(o.status)) continue;
     o.bezorger = { staffId: req.actor.staffId || null, name: req.actor.name };
     genomen.push(o.ref);
     sseToCustomer(o.customerKey || o.customerTier, 'bezorg', { ref: o.ref, kind: 'bezorger', bezorger: req.actor.name });
@@ -92,7 +95,7 @@ app.post('/api/supplier/bezorg/neem', supplierAuth, (req, res) => {
   if (!genomen.length) return res.status(409).json({ error: 'Geen van deze leveringen is nog vrij.' });
   save();
   logActivity(s.code, req.actor, 'nam ' + genomen.length + ' bezorging(en) aan');
-  sseToSupplier(s.code, 'sync', { scope: 'bezorg' });
+  ververs(s);
   res.json({ ok: true, genomen });
 });
 
@@ -106,7 +109,7 @@ app.post('/api/supplier/bezorg/status', supplierAuth, (req, res) => {
   // eerst keuren, dan doen: mag een ref van de rit niet, dan verandert er niets
   const doen = [], al = [];
   for (const ref of refs) {
-    const o = (x => x && x.supplierCode === s.code ? x : undefined)(orderMetRef(ref));
+    const o = vanZaak(s, ref);
     if (!o || !o.levering) continue;
     if (status === 'opgehaald' && o.levering !== 'ophalen') continue;
     if (status !== 'opgehaald' && o.levering !== 'bezorgen') continue;
@@ -135,7 +138,7 @@ app.post('/api/supplier/bezorg/status', supplierAuth, (req, res) => {
   if (!bijgewerkt.length) return res.status(404).json({ error: 'Geen levering gevonden om bij te werken.' });
   save();
   logActivity(s.code, req.actor, 'zette ' + bijgewerkt.join(', ') + ' op "' + status + '"');
-  sseToSupplier(s.code, 'sync', { scope: 'bezorg' });
+  ververs(s);
   sseToOffice('sync', { scope: 'orders' });
   res.json({ ok: true, refs: bijgewerkt, al });
 });

@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-28T22:14:15.735Z",
-  "commit": "1949e1a13a",
+  "op": "2026-12-29T00:37:13.614Z",
+  "commit": "3fdc44d136",
   "boomVuil": false,
-  "boomAnders": 12,
+  "boomAnders": 14,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v22.23.5",
+  "node": "v26.15.1",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2727,6 +2727,7 @@
     "server/kern/pay/huis.js",
     "server/kern/pay/idemlaag.js",
     "server/kern/pay/index.js",
+    "server/kern/pay/kas-bezit.js",
     "server/kern/pay/kas-boek.js",
     "server/kern/pay/kas-claim.js",
     "server/kern/pay/kasbak.js",
@@ -3000,6 +3001,7 @@
     "server/kern/retail/annulering.js",
     "server/kern/retail/assortiment.js",
     "server/kern/retail/klant.js",
+    "server/kern/retail/openbonnen.js",
     "server/kern/retail/vergeten.js",
     "server/kern/retail/vloer.js",
     "server/kern/retail/vloerbeeld.js",
@@ -6785,7 +6787,7 @@
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 26
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",

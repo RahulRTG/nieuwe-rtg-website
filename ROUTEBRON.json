@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-28T22:16:42.269Z",
-  "commit": "1949e1a13a",
+  "op": "2026-12-29T00:38:39.910Z",
+  "commit": "3fdc44d136",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2724,6 +2724,7 @@
     "server/kern/pay/huis.js",
     "server/kern/pay/idemlaag.js",
     "server/kern/pay/index.js",
+    "server/kern/pay/kas-bezit.js",
     "server/kern/pay/kas-boek.js",
     "server/kern/pay/kas-claim.js",
     "server/kern/pay/kasbak.js",
@@ -2997,6 +2998,7 @@
     "server/kern/retail/annulering.js",
     "server/kern/retail/assortiment.js",
     "server/kern/retail/klant.js",
+    "server/kern/retail/openbonnen.js",
     "server/kern/retail/vergeten.js",
     "server/kern/retail/vloer.js",
     "server/kern/retail/vloerbeeld.js",
@@ -6781,7 +6783,7 @@
     "git log -1 --format=%cI",
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 26
   }
  },
  "vergelekenMet": {
@@ -28194,7 +28196,7 @@
   {
    "route": "POST /api/office/doos/gedeeld/zet",
    "bestand": "server/routes/kantoren/doossleutels.js",
-   "regel": 52,
+   "regel": 63,
    "samengesteld": false
   },
   {
@@ -28212,19 +28214,19 @@
   {
    "route": "POST /api/office/doos/sleutel",
    "bestand": "server/routes/kantoren/doossleutels.js",
-   "regel": 26,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/doos/sleutel/weg",
    "bestand": "server/routes/kantoren/doossleutels.js",
-   "regel": 40,
+   "regel": 51,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/doos/sleutels",
    "bestand": "server/routes/kantoren/doossleutels.js",
-   "regel": 64,
+   "regel": 75,
    "samengesteld": false
   },
   {
@@ -42702,91 +42704,91 @@
   {
    "route": "POST /api/supplier/retail",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 20,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/annuleer",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 122,
+   "regel": 130,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/apart",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 71,
+   "regel": 86,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/artikel",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 30,
+   "regel": 45,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/bon",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 136,
+   "regel": 144,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/collectie",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 25,
+   "regel": 40,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/drop/release",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 43,
+   "regel": 58,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/klant",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 54,
+   "regel": 69,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/klant/maten",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 60,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/klant/notitie",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 65,
+   "regel": 80,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/paskamer/breng",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 78,
+   "regel": 93,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/styling",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 84,
+   "regel": 99,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/verkoop",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 91,
+   "regel": 106,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/voorraad",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 36,
+   "regel": 51,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/retail/zoek",
    "bestand": "server/routes/supplier/retail.js",
-   "regel": 49,
+   "regel": 64,
    "samengesteld": false
   },
   {

@@ -1127,7 +1127,7 @@
       "bewijs": {
         "toon": "lijsten",
         "prijs": "quote",
-        "beschikbaarheid": "modelpoortVoorOpen",
+        "beschikbaarheid": "open",
         "reserveer": "schoonInhoud"
       },
       "telt": 4

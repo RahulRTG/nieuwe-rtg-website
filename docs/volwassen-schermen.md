@@ -3386,3 +3386,45 @@ Definitieve lokale controle: 29 unieke tests geslaagd (20 domeinproeven en
 verlopen APPWERKT-bewijzen blijft open. De DS-controle is groen in
 `.review/foundation-kansen-ds-final.log`. Dit is lokaal bewijs, geen
 onafhankelijke productiekwalificatie.
+
+### Foundation uitvoering en governance — 29 december 2026
+
+`os.html` en `os-bestuur.html` gebruiken één DS-root en de gedeelde
+`foundation-uitvoering`-presentatie. De batch omvat vijftien stadsdelen
+(impact, projecten, partners, vrijwilligers, geld, hulpvragen, integriteit,
+gemeente, ondernemers, subsidies, voorraad, activiteiten, communicatie,
+netwerk en bestuur) en zes governance-onderdelen (vergaderingen, beleid,
+jaarverslag, risico's, grote giften en meldcode). Bestaande domeincontrollers,
+wereldnavigatie en bedieningslagen blijven eigenaar van hun gedrag.
+
+Edge opent onderdelen en bereidt een stadsafdeling, project, vergadering of
+beleidsregel voor door het juiste invoerveld te focussen. Hij neemt geen
+besluit en schrijft daarbij niets weg. Stadskeuze is een native knop;
+terugkeer herstelt de focus. Het actieve onderdeel heeft `aria-current` en
+meldingen hebben een statusrol. Een mislukte governance-ophaling verwijdert
+het vorige formulier, zodat onder het nieuwe onderdeel geen oude
+besluitknoppen achterblijven. Formulieren en secundaire keuzes hebben
+transparante vlakken, dunne lijnen en subtiele merkaccenten.
+
+Vijf nieuwe browserproeven controleren alle 21 onderdelen, Edge,
+toetsenbordbediening, echte project- en beleidsopslag met heropenen,
+ontbrekende sessie en onbereikbare registratie. Ze controleren tevens
+390/820/1440 px, drie kleurmodi, RTL, 200% tekst, uitsluitend DS-stijlen en
+één Edge. Vijf bestaande browserregressies dekken quorum,
+belangenverstrengeling, stadsbevoegdheden, gemeenteprivacy, veldtoewijzing
+en gifteigenaarschap. Daarnaast slagen 24 domeincontroles voor governance,
+bestuur en routes. Bewijs: `.review/foundation-uitvoering-browser-final.log`,
+`.review/foundation-uitvoering-domain.log` en
+`.review/foundation-uitvoering-beelden/`.
+
+Dit is lokaal migratiebewijs voor deze werkruimtes, geen productiekwalificatie
+van EAP, Trust Anchor of het gehele platform. De DS-migratie komt hiermee op
+267 van 332 HTML-schermen; 65 blijven over. Geen merge of uitrol.
+
+Definitieve lokale controle: 34 unieke tests geslaagd (24 domein, 10 browser).
+De vijf nieuwe browserproeven slagen ook na de laatste afwerking van de
+wereldnavigatie (`.review/foundation-uitvoering-browser-afwerking.log`).
+Build, DS-controle en alle 78 repositoryregels slagen; zie
+`.review/foundation-uitvoering-ds-final.log` en
+`.review/foundation-uitvoering-check-final.log`. De bestaande melding over
+912 verlopen APPWERKT-bewijzen blijft open.

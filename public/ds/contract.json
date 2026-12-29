@@ -218,7 +218,8 @@
     "boardroom",
     "magnaatwerk",
     "foundation-organisatie",
-    "foundation-kansen"
+    "foundation-kansen",
+    "foundation-uitvoering"
   ],
   "themabaar": [
     "--ds-grond",
@@ -580,6 +581,8 @@
     "public/apps/foundation/kantoor.html": "test/foundation-organisatie-ds.e2e.js",
     "public/apps/foundation/campus.html": "test/foundation-organisatie-ds.e2e.js",
     "public/apps/foundation/markt.html": "test/foundation-kansen-ds.e2e.js",
-    "public/apps/foundation/werk.html": "test/foundation-kansen-ds.e2e.js"
+    "public/apps/foundation/werk.html": "test/foundation-kansen-ds.e2e.js",
+    "public/apps/foundation/os.html": "test/foundation-uitvoering-ds.e2e.js",
+    "public/apps/foundation/os-bestuur.html": "test/foundation-uitvoering-ds.e2e.js"
   }
 }

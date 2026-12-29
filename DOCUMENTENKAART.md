@@ -948,6 +948,14 @@ de knop een manier om om de vergunningplicht heen te komen. Ontbreekt de stand,
 dan geldt per vermogen het strengste gezicht, en dat is niet voor allebei
 hetzelfde.
 
+**`BANKINGOS.md` is de bancaire software voor externe instellingen** — lees het
+verplicht vóór werk aan bank, RTG Pay-infrastructuur of de vergoeding voor
+instellingen. In één zin: RTG verdient uitsluitend een afgesproken deel van een
+nettobesparing die de instelling zelf meet, controleert en goedkeurt. Par. 2 zijn
+de regels (geen tweede motor, geen standaardpercentage, geen beslissing door AI),
+par. 6 wat er van een volledige bank wel en niet is, par. 7 hoe onafhankelijk het
+draait.
+
 **`CONCERN.md` is het diepte-document van de bedrijvenkant** — RTG Concern,
 het Company Launch & Workforce OS: van bedrijfsnaam of idee naar een ingericht
 concern, en daarna mensen er moeiteloos in laten werken. Lees vóór je aan

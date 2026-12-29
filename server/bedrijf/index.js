@@ -128,6 +128,7 @@ module.exports = (kern) => {
   require('./ondernemen-grootboek')(sctx);
   require('./ondernemen-factuurroutes')(sctx);
   require('./ondernemen-financien')(sctx);
+  require('./bankingos')(sctx);
   require('./overdracht-routes')(sctx);
   sctx.hangProductieIdentiteit = productieIdentiteit.hang;
   sctx.leesExperienceWerkruimte = require('./experience')(sctx, productieIdentiteit);

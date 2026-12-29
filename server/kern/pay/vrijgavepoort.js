@@ -38,6 +38,13 @@ function maakPayVrijgave({ vrijgave, betaal } = {}) {
      dicht (geen provider, geen afhankelijkheid). */
   const inkomendeRail = () => String((betaal && betaal.AANBIEDER) || 'onbekend');
 
+  /* HET GELDMODEL (../bankregie/geldmodel.js). In model B komt er geen nieuw
+     saldo bij; dat geldt voor de twee deuren waardoor saldo van buiten komt: de
+     kaart en de eigen bank. Late binding, want de bankregie wordt na pay
+     gebouwd. Een bevestigde oplading die nog moet landen, komt hier niet langs. */
+  let modelDicht = () => null;
+  const koppelGeldmodel = fn => { modelDicht = fn; };
+
   function weiger(capability, ctx) {
     return V.weigering(capability, Object.assign({}, internCtx, ctx || {}), poort());
   }
@@ -46,7 +53,8 @@ function maakPayVrijgave({ vrijgave, betaal } = {}) {
     /* Het interne saldo: de poort van de idem-laag van RTG Pay. */
     intern: () => weiger('geld.intern_saldo'),
     /* Per aanroep, als `opties.poort` voor ../../lib/idem.js. */
-    opwaarderen: () => weiger('geld.opwaarderen', { rail: inkomendeRail(), provider: inkomendeRail() }),
+    opwaarderen: () => modelDicht() || weiger('geld.opwaarderen', { rail: inkomendeRail(), provider: inkomendeRail() }),
+    koppelGeldmodel, nieuwSaldoDicht: () => modelDicht(),
     lidIbanUitbetaling: () => weiger('geld.lid_iban_uitbetaling', { rail: inkomendeRail(), provider: inkomendeRail() }),
     partnerafrekening: () => weiger('geld.partnerafrekening', { rail: inkomendeRail(), provider: inkomendeRail() }),
     weiger

@@ -38,8 +38,9 @@ Samenvattingen en agentwerkregels (lees die verplicht) staan in `DOCUMENTENKAART
 - `RUGDEKKING.md` is het besluit vóór de sponsorknop
 - `MENSNETWERK.md` is de grondwet voor menselijke vertegenwoordiging
 - `BEWIJSMACHINE.md` par. 6a is de les erboven, en hij geldt huisbreed: een proef kan een geldige uitslag geven en toch het verkeerde experiment zijn uitgevoerd.
-- `STAGE.md` is de publieke laag boven de media- en eventdomeinen
-- `CONCERN.md` is het diepte-document van de bedrijvenkant
+- `STAGE.md`: publieke laag boven de media- en eventdomeinen
+- `CONCERN.md`: bedrijvenkant
+- `BANKINGOS.md`: verplicht vóór bankwerk
 - `PLANNING.md` is de tijd- en capaciteitslaag
 - `VRIJHEID.md` is de mens die in dat rooster staat
 - `OFFICE.md` is de richting van RTG Office Next
@@ -50,7 +51,7 @@ Samenvattingen en agentwerkregels (lees die verplicht) staan in `DOCUMENTENKAART
 - `CONTROLPLANE.md` is het Economic Control Plane
 - `AFSPRAAK.md` is de laag die die vier aan elkaar knoopt
 - `KANTOORMACHT.md` is de kantoorkant daarvan
-- `KANTOOR.md` is de mens in die kamer
+- `KANTOOR.md`: de mens daarin
 - `PERSONEEL.md` is wat die mens ERVAART
 - `MUTATIECONTRACT.md` is de laag ernaast
 - `TENANT.md` is de buitenkant van de bedrijvenkant

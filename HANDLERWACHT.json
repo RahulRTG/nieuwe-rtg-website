@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T00:20:18.891Z",
-  "commit": "be76f0921",
+  "op": "2026-12-29T00:30:52.641Z",
+  "commit": "f46277d71",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -9,8 +9,8 @@
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 712,
-  "bewaakt": 624,
+  "zonderBewakerslaag": 716,
+  "bewaakt": 628,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -56,7 +56,7 @@
   },
   {
    "naam": "klasVan",
-   "aantal": 82
+   "aantal": 83
   },
   {
    "naam": "familieVan",
@@ -91,11 +91,11 @@
    "aantal": 13
   },
   {
-   "naam": "beheerVan",
-   "aantal": 12
+   "naam": "schoolVan",
+   "aantal": 13
   },
   {
-   "naam": "schoolVan",
+   "naam": "beheerVan",
    "aantal": 12
   },
   {
@@ -140,6 +140,10 @@
   },
   {
    "naam": "appSessie",
+   "aantal": 2
+  },
+  {
+   "naam": "collega -> personeelVan",
    "aantal": 2
   },
   {
@@ -2227,7 +2231,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/directie/mededeling",
-   "bestand": "server/school/directie.js:60",
+   "bestand": "server/school/directie.js:61",
+   "staat": "bewaakt",
+   "wacht": "schoolVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/directie/meelezen",
+   "bestand": "server/school/lesmateriaal-meelezen.js:95",
    "staat": "bewaakt",
    "wacht": "schoolVan"
   },
@@ -2730,19 +2740,37 @@
   },
   {
    "sleutel": "POST /api/foundation/school/module/kopieer",
-   "bestand": "server/school/lesmateriaal.js:123",
+   "bestand": "server/school/lesmateriaal.js:127",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/module/lijst",
-   "bestand": "server/school/lesmateriaal.js:100",
+   "bestand": "server/school/lesmateriaal.js:104",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/module/maak",
-   "bestand": "server/school/lesmateriaal.js:78",
+   "bestand": "server/school/lesmateriaal.js:82",
+   "staat": "bewaakt",
+   "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/meelees-lijst",
+   "bestand": "server/school/lesmateriaal-meelezen.js:64",
+   "staat": "bewaakt",
+   "wacht": "collega -> personeelVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/meelees-oordeel",
+   "bestand": "server/school/lesmateriaal-meelezen.js:75",
+   "staat": "bewaakt",
+   "wacht": "collega -> personeelVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/module/meelees-vraag",
+   "bestand": "server/school/lesmateriaal-meelezen.js:38",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
@@ -2760,13 +2788,13 @@
   },
   {
    "sleutel": "POST /api/foundation/school/module/weg",
-   "bestand": "server/school/lesmateriaal.js:110",
+   "bestand": "server/school/lesmateriaal.js:114",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/module/zet",
-   "bestand": "server/school/lesmateriaal.js:89",
+   "bestand": "server/school/lesmateriaal.js:93",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },

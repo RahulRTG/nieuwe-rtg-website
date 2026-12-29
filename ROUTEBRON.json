@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T00:20:26.938Z",
-  "commit": "be76f0921",
+  "op": "2026-12-29T00:31:01.756Z",
+  "commit": "f46277d71",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5324,6 +5324,7 @@
     "server/school/les.js",
     "server/school/lesmateriaal-herkomst.js",
     "server/school/lesmateriaal-leerling.js",
+    "server/school/lesmateriaal-meelezen.js",
     "server/school/lesmateriaal.js",
     "server/school/machtiging.js",
     "server/school/omroep.js",
@@ -6829,9 +6830,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5747,
+  "routerRoutes": 5751,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5743,
+  "routerRoutesMetBestand": 5747,
   "bronRoutesMetBestand": 5250,
   "beideKennen": 4915,
   "gelijk": 4896,
@@ -6839,9 +6840,9 @@
   "waarvanVerouderd": 19,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 828,
+  "alleenRouter": 832,
   "alleenBron": 335,
-  "toetsbaarPct": 85.6
+  "toetsbaarPct": 85.5
  },
  "verschillen": [
   {
@@ -8246,6 +8247,7 @@
   "POST /api/foundation/school/directie/bijlagetermijn",
   "POST /api/foundation/school/directie/cockpit",
   "POST /api/foundation/school/directie/mededeling",
+  "POST /api/foundation/school/directie/meelezen",
   "POST /api/foundation/school/document/voeg",
   "POST /api/foundation/school/dossier",
   "POST /api/foundation/school/dossier/contact",
@@ -8332,6 +8334,9 @@
   "POST /api/foundation/school/module/kopieer",
   "POST /api/foundation/school/module/lijst",
   "POST /api/foundation/school/module/maak",
+  "POST /api/foundation/school/module/meelees-lijst",
+  "POST /api/foundation/school/module/meelees-oordeel",
+  "POST /api/foundation/school/module/meelees-vraag",
   "POST /api/foundation/school/module/mijn",
   "POST /api/foundation/school/module/stuk-af",
   "POST /api/foundation/school/module/weg",
@@ -19087,7 +19092,13 @@
   {
    "route": "POST /api/foundation/school/directie/mededeling",
    "bestand": "server/school/directie.js",
-   "regel": 60,
+   "regel": 61,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/directie/meelezen",
+   "bestand": "server/school/lesmateriaal-meelezen.js",
+   "regel": 95,
    "samengesteld": false
   },
   {
@@ -19591,19 +19602,37 @@
   {
    "route": "POST /api/foundation/school/module/kopieer",
    "bestand": "server/school/lesmateriaal.js",
-   "regel": 123,
+   "regel": 127,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/module/lijst",
    "bestand": "server/school/lesmateriaal.js",
-   "regel": 100,
+   "regel": 104,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/module/maak",
    "bestand": "server/school/lesmateriaal.js",
-   "regel": 78,
+   "regel": 82,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/module/meelees-lijst",
+   "bestand": "server/school/lesmateriaal-meelezen.js",
+   "regel": 64,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/module/meelees-oordeel",
+   "bestand": "server/school/lesmateriaal-meelezen.js",
+   "regel": 75,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/module/meelees-vraag",
+   "bestand": "server/school/lesmateriaal-meelezen.js",
+   "regel": 38,
    "samengesteld": false
   },
   {
@@ -19621,13 +19650,13 @@
   {
    "route": "POST /api/foundation/school/module/weg",
    "bestand": "server/school/lesmateriaal.js",
-   "regel": 110,
+   "regel": 114,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/module/zet",
    "bestand": "server/school/lesmateriaal.js",
-   "regel": 89,
+   "regel": 93,
    "samengesteld": false
   },
   {

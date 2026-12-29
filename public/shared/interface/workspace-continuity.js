@@ -29,13 +29,13 @@
       updatedAt: /^\d{4}-\d\d-\d\dT/.test(String(x.updatedAt || '')) ? x.updatedAt : null };
   }
   function token() { try { return w.localStorage.getItem('rtg_member_token') || ''; } catch (e) { return ''; } }
-  function lokaalLees(alle, owner) {
+  function lokaalLees(owner) {
     var box = null;
     try {
       var raw = w.localStorage.getItem(KEY);
       box = raw && raw.length < 20000 ? JSON.parse(raw) : null;
     } catch (e) {}
-    return schoon(owner && box && box.owner === owner ? box.workspace : null, alle);
+    return owner && box && box.owner === owner ? box.workspace : null;
   }
   function lokaalSchrijf(x, owner) {
     if (!owner) return;
@@ -51,13 +51,16 @@
     var o = opties || {}, alle = [], huidig = null, gesynchroniseerd = false, bezig = null, timer = null;
     var gestartMet = token(), owner = '', dood = false, vervallen = false, revision = 0;
     var writing = false, conflict = null, onlyLocal = false;
+    function clean(x, fallback) {
+      return schoon(x, typeof o.available === 'function' ? o.available(x && x.order || fallback) : fallback);
+    }
     function geldig() {
       if (dood || vervallen) return false;
       if (gestartMet && token() === gestartMet) return true;
       vervallen = true; clearTimeout(timer); timer = null; conflict = null;
       if (typeof o.onConflict === 'function') o.onConflict(null);
       if (typeof o.onSyncError === 'function') o.onSyncError(false);
-      huidig = schoon(null, alle); return false;
+      huidig = clean(null, alle); return false;
     }
     function meld(x) { if (geldig() && typeof o.onChange === 'function') o.onChange(x); }
     function syncError(value) { if (geldig() && typeof o.onSyncError === 'function') o.onSyncError(value); }
@@ -78,19 +81,19 @@
         });
       });
     }
-    var gebonden = eigenaar(gestartMet).then(function (ref) {
+    var gebonden = (o.ready ? Promise.resolve(o.ready).then(function () { return eigenaar(gestartMet); }) : eigenaar(gestartMet)).then(function (ref) {
       if (!geldig()) return;
       owner = ref;
       // Oude ongebonden indelingen hebben geen aantoonbare eigenaar.
       try { w.localStorage.removeItem(OUD); } catch (e) {}
       if (revision) lokaalSchrijf(huidig, owner);
-      else { var lokaal = lokaalLees(alle, owner); if (lokaal.updatedAt) { huidig = lokaal; meld(huidig); } }
+      else { var lokaal = clean(lokaalLees(owner), alle); if (lokaal.updatedAt) { huidig = lokaal; meld(huidig); } }
     });
-    function load(beschikbaar) { alle = ids(beschikbaar); huidig = schoon(null, alle); return huidig; }
+    function load(beschikbaar) { alle = ids(beschikbaar); huidig = clean(null, alle); return huidig; }
     function meldConflict(server) {
-      conflict = server ? schoon(server, alle) : null;
+      conflict = server ? clean(server, alle) : null;
       if (typeof o.onConflict === 'function') o.onConflict(conflict ? {
-        local: schoon(huidig, alle), server: schoon(conflict, alle)
+        local: clean(huidig, alle), server: clean(conflict, alle)
       } : null);
     }
     function schedule() {
@@ -103,7 +106,7 @@
         post('/api/ik/workspace/zet', { workspace: huidig, expectedRevision: base }).then(function (j) {
           if (!geldig()) return;
           if (j.workspace.revision !== base + 1) throw new Error('invalid-workspace-revision');
-          if (revision === verzonden) huidig = schoon(j.workspace, alle);
+          if (revision === verzonden) huidig = clean(j.workspace, alle);
           else huidig.revision = j.workspace.revision;
           lokaalSchrijf(huidig, owner);
           syncError(false);
@@ -119,10 +122,10 @@
       }, 250);
     }
     function bewaar(x, alleenLokaal) {
-      if (!geldig()) return schoon(null, alle);
+      if (!geldig()) return clean(null, alle);
       var base = huidig && huidig.revision;
       onlyLocal = alleenLokaal === true;
-      revision += 1; huidig = schoon(x, alle); huidig.revision = base;
+      revision += 1; huidig = clean(x, alle); huidig.revision = base;
       huidig.updatedAt = new Date().toISOString();
       lokaalSchrijf(huidig, owner);
       if (conflict) meldConflict(conflict);
@@ -134,7 +137,7 @@
       var server = conflict;
       onlyLocal = false;
       revision += 1;
-      if (choice === 'server') huidig = schoon(server, alle);
+      if (choice === 'server') huidig = clean(server, alle);
       else huidig.revision = server.revision;
       meldConflict(null); gesynchroniseerd = true; lokaalSchrijf(huidig, owner); meld(huidig);
       if (choice === 'local') schedule();
@@ -148,10 +151,10 @@
       bezig = gebonden.then(function () {
         return post('/api/ik/workspace', {});
       }).then(function (j) {
-        if (!geldig()) return schoon(null, alle);
+        if (!geldig()) return clean(null, alle);
         gesynchroniseerd = true;
         syncError(false);
-        var server = schoon(j.workspace, alle), local = schoon(huidig, alle);
+        var server = clean(j.workspace, alle), local = clean(huidig, alle);
         function inhoud(x) { return JSON.stringify([x.order, x.hidden, x.active, x.density]); }
         if (local.updatedAt && inhoud(local) !== inhoud(server)) {
           var first = local.revision === null && server.revision === 0 && !server.updatedAt;
@@ -160,15 +163,15 @@
         } else huidig = server;
         lokaalSchrijf(huidig, owner);
         meld(huidig); return huidig;
-      }).catch(function () { syncError(true); return geldig() ? huidig : schoon(null, alle); }).finally(function () { bezig = null; });
+      }).catch(function () { syncError(true); return geldig() ? huidig : clean(null, alle); }).finally(function () { bezig = null; });
       return bezig;
     }
     function forget(id) {
-      if (!geldig()) return schoon(null, alle);
+      if (!geldig()) return clean(null, alle);
       alle = alle.filter(function (iid) { return iid !== id; });
-      return bewaar(schoon(huidig, alle));
+      return bewaar(clean(Object.assign({}, huidig, { order: huidig.order.filter(function (iid) { return iid !== id; }) }), alle));
     }
-    function changed() { if (!geldig() && typeof o.onChange === 'function') o.onChange(schoon(null, alle)); }
+    function changed() { if (!geldig() && typeof o.onChange === 'function') o.onChange(clean(null, alle)); }
     function applyCheckpoint(cp, expected, available) {
       var schema = w.RTGWorkspaceDropSchema;
       if (!geldig() || writing || bezig || timer || conflict || !gesynchroniseerd || !schema ||
@@ -189,6 +192,6 @@
       if (w.removeEventListener) w.removeEventListener('storage', changed);
     }
     return { load: load, save: bewaar, forget: forget, sync: sync, resolve: resolve, applyCheckpoint: applyCheckpoint,
-      current: function () { return geldig() ? huidig : schoon(null, alle); }, destroy: destroy };
+      current: function () { return geldig() ? huidig : clean(null, alle); }, destroy: destroy };
   };
 })(window);

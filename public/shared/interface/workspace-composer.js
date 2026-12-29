@@ -14,8 +14,8 @@
     var host = o.list.parentNode || o.bank;
     var recovery = w.RTGWorkspaceRecovery({ host: host, list: o.list, runtime: runtime,
       continuity: function () { return continuity; } });
-    continuity = w.RTGWorkspaceContinuity({ onChange: function (x) {
-      if (!x) return; layout = x; draw(state, editing); if (o.onChange) o.onChange(x);
+    continuity = w.RTGWorkspaceContinuity({ ready: runtime.ready, available: runtime.available, onChange: function (x) {
+      if (!x) return; if (runtime.restore) x.order = runtime.restore(x.order); layout = x; draw(state, editing); if (o.onChange) o.onChange(x);
     }, onConflict: recovery.conflict, onSyncError: recovery.syncError });
     layout = continuity.load(runtime.ids());
     if (!layout.updatedAt) runtime.ids().forEach(function (id) {
@@ -67,6 +67,7 @@
           close.textContent = item.title + ' sluiten'; close.dataset.widgetClose = id; o.editorList.appendChild(close);
         }
       });
+      creationButtons();
       o.bank.toggleAttribute('data-ss-editing', editing); o.editor.hidden = !editing;
       if (runtime.blueprints && typeof runtime.blueprints.templates === 'function') {
         var templates = runtime.blueprints.templates().filter(function (x) { return x.available; });
@@ -85,7 +86,26 @@
         b.setAttribute('aria-pressed', b.dataset.ssAction === 'density-' + layout.density ? 'true' : 'false');
       });
     }
+    function creationButtons() {
+      if (!runtime.creation) return;
+      runtime.manifests().filter(function (m) { return m.multipleInstances && !m.pinned; }).forEach(function (m) {
+        var check = runtime.creation(m.id), b = document.createElement('button'); b.type = 'button';
+        b.textContent = m.title + ' nieuw werkstuk'; b.dataset.widgetCreate = m.id; b.disabled = !check.allowed;
+        o.editorList.appendChild(b);
+        var help = document.createElement('p'); help.className = 'rtg-ss-quiet';
+        help.textContent = check.allowed ? 'Een nieuw werkstuk begint leeg. Bewaar inhoud in de app.' : check.reason;
+        o.editorList.appendChild(help);
+      });
+    }
+    function createWork(type) {
+      var result = runtime.createInstance(type); if (!result.ok) { draw(state, editing); return; }
+      layout.order.push(result.id); draw(state, editing); runtime.setActive(result.id); save();
+      var root = o.list.querySelector('[data-rtg-instance="' + result.id + '"]');
+      if (root) { root.setAttribute('tabindex', '-1'); root.focus(); }
+    }
     function closeClick(event) {
+      var create = event.target.closest('[data-widget-create]');
+      if (create) { createWork(create.dataset.widgetCreate); return; }
       var b = event.target.closest('[data-widget-close]'); if (!b) return;
       if (!w.confirm('Dit werkstuk sluiten? Niet-bewaarde invoer gaat verloren. Bewaarde brongegevens blijven bestaan.')) return;
       var id = b.dataset.widgetClose; if (!runtime.removeInstance(id)) return;

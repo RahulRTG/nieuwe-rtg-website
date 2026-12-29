@@ -13,7 +13,7 @@
     function contextVoor(mid, status) {
       function unchanged() { return !dood && !!defs[mid] && identity.sameSession(); }
       var type = defs[mid].manifest.id, vak = state.module(mid), ctx = { id: type, instanceId: mid, manifest: defs[mid].manifest, services: o.services || {},
-        context: contextEngine.get, session: Object.freeze({ unchanged: unchanged }), intents: w.RTGWorkspaceIntents({ identity: { sameSession: unchanged, headers: identity.headers }, instanceId: defs[mid].manifest.multipleInstances ? id.replace('rtg-workspace', 'widget-native') + '-' + ordinals[mid].scope : undefined }),
+        context: contextEngine.get, session: Object.freeze({ unchanged: unchanged }), intents: w.RTGWorkspaceIntents({ identity: { sameSession: unchanged, headers: identity.headers }, instanceId: defs[mid].manifest.multipleInstances ? 'widget-native-' + ordinals[mid].scope : undefined }),
         state: { get: vak.get, set: vak.set, snapshot: function () { return state.view(mid); } }, request: function (url, body, extra) { return !dood && defs[mid] ? aanvraag(url, body, extra) : Promise.reject(new Error('Workspace niet beschikbaar.')); },
         open: function (url, title) { if (dood || !defs[mid]) return false; return navigation.open(url, title, mid); },
         permission: function (p) { return policy.allowed(p, type); },
@@ -39,8 +39,13 @@
         var gewenst = SDK.states.indexOf(directive.surface) >= 0 ? directive.surface : surface;
         mounted[mid].render(vormVoor(defs[mid].manifest, gewenst), directive, mid === actief); });
     }
-    function instance(mid) {
-      var def = defs[mid]; if (!def) return null;
+    function instance(mid, preview) {
+      var def = defs[mid];
+      if (!def && preview && available([mid]).indexOf(mid) >= 0) {
+        var descriptor = beschrijf(mid), manifest = descriptor && catalog[descriptor.type].manifest;
+        if (manifest) return { id: mid, moduleId: manifest.id, manifest: manifest, title: manifest.title + ' ' + descriptor.label };
+      }
+      if (!def) return null;
       var m = def.manifest;
       return { id: mid, moduleId: m.id, manifest: m,
         title: m.title + (counts[m.id] > 1 ? ' ' + ordinals[mid].label : '') };
@@ -80,11 +85,11 @@
       broker.destroy(); orchestrator.destroy(); navigation.destroy(); session.destroy(); state.destroy();
       defs = Object.create(null); mounted = Object.create(null);
     }
-    return { version: SDK.version, id: id, register: registreer, instance: instance, removeInstance: removeInstance, mount: mount, setState: setState, dispatch: dispatch,
+    return { version: SDK.version, id: id, ready: ready, register: registreer, createInstance: createInstance, creation: creation, available: available, restore: restore, instance: instance, removeInstance: removeInstance, mount: mount, setState: setState, dispatch: dispatch,
       setActive: function (mid) { if (mounted[mid]) { actief = mid; setState(surface, mid); } return actief; },
       setHidden: function (mid, hidden) { if (mounted[mid]) { mounted[mid].setHidden(hidden); toepassen(orchestrator.layout()); } },
       ids: function () { return Object.keys(defs).filter(function (mid) { return zichtbaar(defs[mid]); }); },
-      manifests: function () { return Object.keys(defs).map(function (mid) { return defs[mid].manifest; }).filter(function (m, i, all) { return all.indexOf(m) === i; }); },
+      manifests: function () { return Object.keys(catalog).map(function (mid) { return catalog[mid].manifest; }).filter(function (m, i, all) { return all.indexOf(m) === i; }); },
       active: function () { return actief; }, state: function () { return surface; }, stateEngine: state,
       registries: registries, orchestrator: orchestrator, contextEngine: contextEngine, navigation: navigation, blueprints: blueprints,
       assistantManifest: assistant.read, applyBlueprint: blueprints.apply,

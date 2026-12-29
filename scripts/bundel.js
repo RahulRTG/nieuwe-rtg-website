@@ -24,6 +24,8 @@ const PUB = path.join(__dirname, '..', 'public');
 // gesorteerd samengevoegd (vandaar de NN- prefix), en rauw aaneengeplakt zodat
 // het resultaat exact de oorspronkelijke bron is.
 const bundels = {
+  'shared/interface/workspace-composer.js': 'shared/interface/workspace-composer',
+  'shared/interface/workspace-continuity.js': 'shared/interface/workspace-continuity',
   'shared/interface/workspace-runtime.js': 'shared/interface/workspace-runtime',
   // Grote browserowners blijven één bestand aan de clientkant; hun bron volgt
   // de bestaande gesloten scope in leesbare delen onder de 10 kB-grens.

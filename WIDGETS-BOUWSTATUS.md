@@ -1,7 +1,7 @@
 # Widgetwerkplekken: uitvoering
 
 Branch `codex/widgets-werkplekken`, begonnen op `64d5f345cf5815278ad502669db0e8c2b6a7d77b`.
-Het [volledige plan](WIDGETWERKPLEKKEN.md) blijft de scope. Deze bouwronde is gedeeltelijk; de reisconceptketen en de afbouw van alle 313 ingangen zijn niet voltooid. Geen PR, merge of productie-uitrol.
+Het [volledige plan](WIDGETWERKPLEKKEN.md) blijft de scope. De uitvoering is gedeeltelijk; de volledige reisconceptketen en de afbouw van alle 313 historisch geïnventariseerde ingangen zijn niet voltooid. Draft-PR #830 bundelt de bouwrondes. Geen merge of productie-uitrol.
 
 ## Gebouwd
 
@@ -223,3 +223,26 @@ De sluitbediening is getoetst met expliciete opt-in proefmodules. Echte domeinap
 Laatste review vond en reproduceerde vermenging van tijdelijke intenties na sluiten en opnieuw registreren: de oude positiegebonden scope liet 6 reizigers in het overblijvende werkstuk verschijnen in plaats van 2. Elke registratie krijgt nu een niet-hergebruikte scope binnen de runtime. Dezelfde Chromiumtegenproef slaagt daarna, samen met de exemplaar-, composer-, platform-, contract- en continuïteitstoetsen: **35 geslaagd, geen overgeslagen toetsen**. Dit blijft tijdelijke context; er wordt geen duurzaam hersteladres beloofd.
 
 Na de scope-reparatie zijn build, appbeeld en afgeleide registers opnieuw gegenereerd. De bestaande taalbewijsronde slaagt opnieuw met 27 toetsen zonder overslaan. `git diff --check` slaagt. De afsluitende broncontrole en PR-voorbereiding worden op de vastgelegde kandidaat afzonderlijk gerapporteerd; de gedragstoetsen zijn geen releasebewijs.
+
+
+## Achtste bouwronde: native werkstukken aanmaken en indeling hervatten
+
+Basis `f9637df613a957e2a701f96e124a64bbc7b85c09`. De bestaande indelingseditor biedt voor expliciet geschikte apps een nieuw, leeg werkstuk aan. Maximaal vier exemplaren per app (inclusief de standaardmodule) en veertig in de werkruimte. Een zichtbare toelichting verklaart een geblokkeerde aanmaakknop. Sluiten maakt ruimte voor een nieuw exemplaar met een nieuwe identiteit en een eigen nummer; de overige invoer blijft staan.
+
+De bestaande accountvoorkeur bewaart uitsluitend de compositie. De exemplaar-id draagt de appsoort, het vaste nummer en een willekeurige identiteit. De runtime bewaart de geïnstalleerde factory bij hetzelfde appmanifest; er is geen tweede appcatalogus of opslagroute. Herstel toetst opt-in, actuele apprechten, tenant- en apparaatbeleid, aantallen, dubbele labels en dubbele identiteiten. Onbekende apps, ingetrokken toegang en ontbrekende opt-in geven geen extra host. Een opgeslagen id verleent geen bevoegdheid.
+
+Herstellen bouwt de native hosts opnieuw op, inclusief stabiele namen. Vrije formulierinvoer wordt niet bewaard. Alleen de bestaande expliciet bewaarde tijdelijke intentvelden kunnen binnen hun huidige sessie, termijn en limiet terugkomen. Een andere inlog van hetzelfde account krijgt de compositie, niet de tijdelijke velden. Oude programmeerbare ids zonder herstelbeschrijving blijven bruikbaar in hun runtime maar zijn geen automatisch hersteladres.
+
+Een conflictvoorbeeld wijzigt geen levende hosts. De bestaande keuze voor de serverindeling vraagt extra bevestiging wanneer daardoor lokale werkstukken sluiten; annuleren behoudt hun invoer. De vergelijking gebruikt leesbare werkstuknamen. Gesloten identiteiten blijven binnen die runtime uitgesloten. Een andere sessie of volledige herlaadbeurt toetst een opgeslagen compositie opnieuw. De bestaande bevestigde Drop-overdracht behoudt haar strengere inventariscontrole; dit is geen uitbreiding van overdraagbare appinhoud.
+
+CURE: schuldreductie sluit programmeerbare aanmaak en niet-herstelbare ids aan op de bestaande editor; consolidatie houdt revisies, accountbinding en conflicten bij continuity; retirement vervangt na herladen hergebruikte tijdelijke scopes en splitst te grote bronowners via het bestaande bundelmechanisme. Browserpaden blijven gelijk. De preflight houdt een kwalificatiegrens door ontbrekende commitgebonden PR-snapshot en onvolledige route- en proceswaarneming.
+
+De nieuwe Chromiumproef gebruikt de echte runtime, composer, continuity en account-HTTP-opslag met twee echte inlogs en een opt-in proefmodule. Zij controleert aanmaken, beide limieten, afzonderlijke invoer, herladen, stabiele nummers, sluiten/vervangen, tijdelijke intentgrenzen, rechten/opt-in/tenant/apparaat, conflict annuleren/bevestigen en ongemuteerde voorbeelden. Dit is infrastructuurbewijs, geen kwalificatie van alle domeinapps. Per-app bronobjectbinding, bewaren/hervatten van volledige inhoud, Edge-publicatie en vervolgtransport naar Rahul blijven open binnen P1.
+
+Gedragscontrole op de laatste bronstand: **39 gerichte toetsen geslaagd, geen mislukt of overgeslagen**, inclusief de nieuwe native server/browserproef, sluiten, eigen state/acties, bestaande accountconflicten en de Travel- en WorkOS-routes. Dit is lokale deelkwalificatie.
+
+Herstel wacht op de bestaande asynchrone serverrechten voordat lokale of servercompositie wordt gelezen. De tweede echte inlog in de native proef vertraagt die rechten bewust; dit bewaakt dat opgeslagen exemplaren niet door een tijdelijke onbekende rechtenstand verloren gaan.
+
+De eindherhaling liep eerst vast tijdens database-opstart met `disk I/O error` bij een vrijwel volle hostschijf. Na vrijgekomen ruimte slagen dezelfde **39 toetsen sequentieel**, inclusief de vertraagde serverrechten. De mislukte start is geen gedragssucces en wordt niet meegeteld.
+
+De definitieve build, registers en appbeeldherkomst zijn vernieuwd. Na een eerdere afgebroken taalbewijsronde slaagt de herhaling op deze build: **27 toetsen, niets overgeslagen**. De bestaande beperking voor productiegeschiktheid van 114 talen blijft staan. De algemene broncontrole en PR-voorbereiding worden afzonderlijk op de kandidaat beoordeeld.

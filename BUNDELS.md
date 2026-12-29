@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**76 bundels, 545 delen, 2 zonder onderwerp.**
+**78 bundels, 550 delen, 4 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -815,13 +815,32 @@ omlaag.
 | `i18n-02.js` | spreken: de eigen stem invullen en meteen laten herkennen |
 | `i18n-03.js` | De keuze mag nooit de pagina gijzelen: klik ernaast = huidige taal houden |
 
+## `shared/interface/workspace-composer.js`
+
+`public/shared/interface/workspace-composer/` -- 2 delen, 161 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `00.js` | Persoonlijke compositie van Adaptive Workspace |
+| `01.js` | -- |
+
+## `shared/interface/workspace-continuity.js`
+
+`public/shared/interface/workspace-continuity/` -- 2 delen, 197 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `00.js` | RTG WORKSPACE CONTINUITY |
+| `01.js` | -- |
+
 ## `shared/interface/workspace-runtime.js`
 
-`public/shared/interface/workspace-runtime/` -- 2 delen, 156 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/workspace-runtime/` -- 3 delen, 231 regels in de delen, waarvan 2 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | -- |
+| `00a-instances.js` | Alleen identiteit en appsoort reizen in de bestaande compositie mee |
 | `01.js` | -- |
 
 ## `shared/interface/world-desktop-frame.js`

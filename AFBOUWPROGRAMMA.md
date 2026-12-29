@@ -35,7 +35,12 @@ Retirement: geen module verwijderd. Compatibiliteitsgrens: interne rails zonder
 `stop_reason` behouden hun bestaande gedrag; de twee adapters maken een ontbrekende
 providerstatus wel expliciet onvolledig. Ongeldige toolargumenten en overige
 modelclients vragen verdere contractaudit. Dit is geen volledige modelcontract-
-of veiligheidskwalificatie. Mutatiebewijs en kandidaatcontrole volgen apart.
+of veiligheidskwalificatie. Aanvullend 31/31 integratietests groen, nul skips.
+Gerichte bronmutatie op `66b21d4b4` gevangen: terugzetten naar alleen de
+max_tokens-controle laat de nieuwe regressie falen. Baseline en herstel 9/9
+groen; bewijs in MUTATIES.json en `../rahul-mutation-evidence-modelstop`.
+Normcontrole groen zonder normwijziging (`modelstop-norm.log`). Historische
+prestatiecijfers zijn niet vergelijkbaar. Kandidaatcontrole volgt apart.
 
 ### Afgebroken modelantwoorden niet uitvoeren — vervolg op f9499c89c
 

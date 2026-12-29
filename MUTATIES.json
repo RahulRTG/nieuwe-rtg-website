@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T14:15:51.339Z",
-    "commit": "f93125991",
+    "op": "2026-12-29T22:10:24.928Z",
+    "commit": "66b21d4b4",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25217,14 +25217,14 @@
       "staat": "gezakt",
       "module": "server/kern/stuur/luspakket.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 5,
+      "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-modelgrens/stuurlus-modelgrens.test.js.evidence.json",
-        "sha256": "4e2715e6abfd92f8fea925f9bc32b9ed186ea707112decdc9b7053536169dad1",
-        "commit": "f93125991679779f8927e44211820eddc7cf9f3b",
-        "sourceSha256": "9e89b2c3961d9d6428310079426f816377f1ab6940efd5a2aa6fd60cb6475753",
-        "testSha256": "07187b0fff195de9cd0655e675320394b1862e8cc76598267af52fa93f921bac"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-modelstop/stuurlus-modelgrens.test.js.evidence.json",
+        "sha256": "1c02d4d2f080ea351df2961b54c8382ceb832c289f2e5e9b268845a3f7852287",
+        "commit": "66b21d4b4aabd16f0f631a4b9b644f2867f36a10",
+        "sourceSha256": "a21f3683db90d7313430cf66c4e4b91e8c60441947d4b0b890db4dd484990491",
+        "testSha256": "6227dbf4897852f2dd70b768d6b3e42cf89870681e20d682398fc7c87d99af1f"
       }
     },
     "stuurlus-voltooiing.test.js": {

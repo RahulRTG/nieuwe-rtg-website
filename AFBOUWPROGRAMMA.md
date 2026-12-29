@@ -28,7 +28,10 @@ Duurzame opvolging van externe taken en onafhankelijke voltooiingscontrole
 blijven open; een taak-ID of modelclaim promoveert niets tot effectbewijs.
 Logs: `.release/rahul-universal/aanvaard-*`. Eindproef: 193 tests groen,
 nul skips, inclusief de echte HTTP-keten en aanvullende grensgevallen.
-Volledige voorbereiding en mutatiebewijs volgen.
+Gerichte bronmutatie op `cbb00eb9b` gevangen: de oorspronkelijke 202-fout
+laat dezelfde HTTP-assertie falen; baseline en herstelrun groen, nul skips.
+MUTATIES.json is door de bestaande motor bijgewerkt. Bewijsmap:
+`../rahul-mutation-evidence-aanvaard`. Volledige voorbereiding volgt.
 
 ### Formulieruitslagen en de CI-blokkade
 

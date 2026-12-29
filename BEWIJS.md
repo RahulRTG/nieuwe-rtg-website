@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3726 bestanden en 24214 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3727 bestanden en 24215 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3726 |
-| losse beweringen (`test(...)`) | 24214 |
+| toetsbestanden | 3727 |
+| losse beweringen (`test(...)`) | 24215 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 853 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 15 |
-| niets van beide | 194 |
+| niets van beide | 195 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-597 bestanden, 1159 beweringen.
+598 bestanden, 1160 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3507,6 +3507,7 @@ toets omvalt.
 | `ovdienst-ds.e2e.js` | 4 | gezakt op `route-doel-weg#0` | De OV-dienst (de PDA van chauffeur en conducteur) op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server (stroom E, de werklaag uit par. |
 | `overdracht-ds.e2e.js` | 2 | gezakt op `liegpoort /api/` | Echte Wonen-host en overdrachtowner, met read-only responsefixtures. Clientpresentatie/sessiebinding; geen bewijs van serverautorisatie. |
 | `overheidschermen.e2e.js` | 2 | gezakt op `liegpoort /api/` | DE OVERHEIDSSCHERMEN: DE BURGER EN DE AMBTENAAR. Acht schermen uit de lijst van TAKEN 4.9, en ze vallen in twee soorten die precies tegenover elkaar staan: DE BURGERKANT (gemeente, overheid) is voor het lid zelf. |
+| `overheidswerk-ds.e2e.js` | 1 | -- | Negen werkstanden: gedeelde vorm, eigen bevoegdheden en bronregistratie. |
 | `ovroutes-ds.e2e.js` | 4 | gezakt op `optie-uit#0` | De routetekenaar van een OV-zaak op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server (stroom E, de werklaag uit par. |
 | `paginas.e2e.js` | 1 | geen bronmutatie mogelijk | DE PAGINASCAN -- elke pagina in public/ wordt echt geopend in een browser. WAAROM DIT ER IS De schermtests hiernaast (test/*.e2e.js) beproeven allemaal EEN scherm dat iemand belangrijk vond. |
 | `partijvoorstel-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE POLITICAL CONNECTOR IN EEN ECHTE BROWSER: het partijenregister op /apps/foundation/kwestiekantoor.html, en de voorstellen bij een kwestie op /apps/foundation/kwesties.html. test/democratie-partij.test.js bewijst... |

@@ -3103,3 +3103,48 @@ Build (`.review/burgerrecht-build-final.log`), DS-controle met 252 schermen
 (`.review/burgerrecht-check-final.log`) slagen. De eerdere controle wees twee
 oude hulpklasse-afhankelijkheden aan; die zijn vervangen door DS-klassen.
 De bestaande melding over 912 verlopen APPWERKT-bewijzen blijft open.
+
+
+## Overheids-PDA en Belastingkantoor — 29 december 2026
+
+De vier PDA-rollen (Receptie, Security, Schoonmaak, Bode) en vijf kantoorbladen
+(Signalen, Aanslagen, Btw-beeld, Aansluiting, Naheffingen) gebruiken het centrale
+designsysteem en de gedeelde burgerrecht-werkruimte. Twee HTML-schermen zijn
+omgezet: **254 gemigreerd, 78 van de oorspronkelijke 332 resterend**. Eigen
+stijlblokken, losse stijlbladen en inline wisselknopstijl zijn verwijderd.
+
+De PDA gebruikt ingetogen rolaccenten en leesbare namen in plaats van losse
+emoji's of een glyfnaam in de titel. Het Belastingkantoor toont de werkbladen
+vóór de ondersteunende overzichten; zijn vijf tabbladen scrollen onafhankelijk
+op mobiel. Een via Edge gekozen tab komt zichtbaar in de navigatierij.
+Edge opent de bestaande rollen/bladen en bereidt bezoek, incident, extra werk,
+zittingsrol, aanslagselectie, aansluiting of naheffing voor. Voorbereiding
+registreert geen bezoek, incident, ronde, gereedmelding, naheffing of uitgifte.
+De bestaande serverrechten, fiscale classificatie en menselijke besluiten
+blijven ongewijzigd.
+
+PDA-antwoorden zijn aan de actuele schermgeneratie gebonden. Een laat
+werkantwoord na rolwisseling of afmelden overschrijft de nieuwe vraag niet.
+Ook lijstlezingen mogen niet terugschrijven in een verlaten rol. Afmelden wist
+de tijdelijke uitvoermodellen. Een onleesbare lijst toont een onbekende actuele
+stand en biedt geen oude export als actuele bron aan.
+
+**25 unieke gerichte tests slagen** (`.review/overheidswerk-tests-final.log`):
+één DS-browserproef, twee bestaande modelvrije belastingbrowserproeven en
+22 bestaande HTTP-tests voor Belastingkantoor, Rechtbank en de PDA-keten.
+De drie browserproeven slagen opnieuw na de laatste build en visuele
+verfijning (`.review/overheidswerk-browser-final.log`); dit zijn geen extra
+unieke tests. De nieuwe proef controleert alle negen werkstanden op
+390/820/1440 px, drie modi, RTL, 200% tekstgrootte en precies één Edge. Ook de
+vier locaties, de locatiegebonden beschikbaarheid van de bode, beide
+inlogschermen, voorbereiding zonder mutatie, echte bezoekersopslag,
+teruglezen na heropenen, een onleesbare bezoekerslijst en late antwoorden na
+rolwisseling en afmelden zijn inbegrepen. Beelden staan in
+`.review/overheidswerk-beelden/`.
+
+Dit is lokale scherm- en domeinvalidatie. Deze wijzigingen kwalificeren niet
+alle fiscale handelingen, uitvoeringsroutes, EAP, Edge of Trust Anchor voor
+productie. De bestaande releasepoorten blijven gelden; geen merge of
+livepublicatie.
+
+Build, DS-controle (254 gemigreerde schermen) en alle 78 repositoryregels slagen. De controle meldt nog 912 verlopen APPWERKT-bewijzen; deze lokale validatie vervangt geen releasekwalificatie.

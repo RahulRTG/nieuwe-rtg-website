@@ -208,7 +208,10 @@
     "festival",
     "gemeente",
     "rechtbank",
-    "burgerrecht"
+    "burgerrecht",
+    "overheidspda",
+    "belastingkantoor",
+    "overheidswerk"
   ],
   "themabaar": [
     "--ds-grond",
@@ -557,6 +560,8 @@
     "public/apps/foundation/veilig.html": "test/thuisbediening-ds.e2e.js",
     "public/apps/festival.html": "test/festival-ds.e2e.js",
     "public/apps/gemeente.html": "test/burgerrecht-ds.e2e.js",
-    "public/apps/rechtbank.html": "test/burgerrecht-ds.e2e.js"
+    "public/apps/rechtbank.html": "test/burgerrecht-ds.e2e.js",
+    "public/apps/overheidspda.html": "test/overheidswerk-ds.e2e.js",
+    "public/apps/belastingkantoor.html": "test/overheidswerk-ds.e2e.js"
   }
 }

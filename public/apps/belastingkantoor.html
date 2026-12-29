@@ -1,156 +1,62 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Belastingkantoor (inspecteur)</title>
 <link rel="icon" href="/icons/partners.svg">
-<link href="/fonts/fonts.css" rel="stylesheet">
-  <link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rosthema.css" rel="stylesheet">
+
+
+
 <script src="/shared/levendekleur.js" defer></script>
 <script src="/shared/rosthema.js" defer></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{
-    --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft);
-    --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75;
-  }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:3rem;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 86%,transparent));backdrop-filter:blur(8px);padding:1rem 1.1rem .7rem;border-bottom:1px solid var(--line);display:flex;align-items:flex-end;gap:.8rem;}
-  header .ey{font-size:.62rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.35rem;margin-top:.05rem;}
-  header a{margin-left:auto;color:var(--muted);font-size:.8rem;text-decoration:none;border:1px solid var(--line);border-radius:0;padding:.35rem .7rem;}
-  main{padding:1.1rem;max-width:880px;margin:0 auto;}
-  .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.6rem;margin-bottom:1rem;}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.7rem .85rem;}
-  .kpi b{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1.35rem;display:block;}
-  .kpi span{font-size:.7rem;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;}
-  .kpi.goud{border-color:rgba(169,143,7,.4);} .kpi.goud b{color:var(--rtg-leesgoud,var(--gold));}
-  /* Het kantoor houdt zijn eigen schakelaar (Signalen / Aanslagen / Btw-beeld),
-     maar draagt hem in de stijl van het deelmenu: een rustige balk met kleine
-     kapitalen en een gouden streep onder het deel waar u staat. Zo is het huis
-     er een, ook waar de app zijn tabs zelf regelt.
-     De selector moet dieper dan `.tab`: de kit tekent .tabs/.tab als een rij
-     pillen, mede via `body.rtg-stijl .tabs > button`, en die is specifieker. */
-  body.rtg-stijl .tabs{display:flex;flex-wrap:wrap;gap:.15rem;margin:.6rem 0 1.1rem;padding:0 0 .1rem;
-    border-bottom:1px solid var(--line);}
-  body.rtg-stijl .tabs > .tab{white-space:nowrap;background:none;border:0;
-    border-bottom:2px solid transparent;margin-bottom:-1px;border-radius:0;cursor:pointer;
-    padding:.55rem .8rem .6rem;font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;
-    letter-spacing:.12em;text-transform:uppercase;color:var(--muted);}
-  body.rtg-stijl .tabs > .tab:hover{color:var(--txt);border-bottom-color:transparent;}
-  body.rtg-stijl .tabs > .tab.aan{color:var(--txt);background:none;border-bottom-color:var(--gold);}
-  section.paneel{display:none;} section.paneel.aan{display:block;}
-  .item{border:1px solid var(--line);border-radius:0;padding:.75rem .9rem;margin-bottom:.6rem;background:var(--card);}
-  .item h4{font-family:'Bodoni Moda',serif;font-weight:500;font-size:1rem;}
-  .item .meta{font-size:.78rem;color:var(--muted);margin-top:.2rem;line-height:1.5;}
-  .rij{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.5rem;align-items:center;}
-  .veld{background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.84rem;padding:.4rem .6rem;}
-  .knop{background:var(--gold);color:#000;border:none;border-radius:0;padding:.42rem .8rem;font:inherit;font-weight:600;font-size:.82rem;cursor:pointer;}
-  .knop.stil{background:transparent;color:var(--txt);border:1px solid var(--line);font-weight:500;}
-  .knop.rood{border-color:var(--burgundy);color:var(--burgundy);background:transparent;}
-  .status{display:inline-block;font-size:.7rem;padding:.12rem .5rem;border-radius:0;border:1px solid var(--line);color:var(--muted);}
-  .status.open{border-color:var(--burgundy);color:var(--burgundy);}
-  .status.ok{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .status.goud{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .sig{border-left:3px solid var(--burgundy);}
-  .sig.register{border-left-color:var(--gold);}
-  .sig.controle{border-left-color:var(--burgundy);}
-  .leeg{color:var(--muted);font-size:.88rem;padding:1rem 0;}
-  /* De aansluiting. Als klassen en niet als style="..." per element: die
-     attributen houden style-src-attr in de CSP open en worden geteld door de
-     meter inlineStijlAttributen, die alleen omlaag mag. */
-  .rij.kop{margin:0 0 .7rem;}
-  .rij.tussen{margin:.7rem 0;}
-  .veld.kort{max-width:110px;}
-  .item h4 .code{color:var(--soft);font-family:Inter,system-ui,sans-serif;}
-  .let{color:var(--burgundy);}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90%;z-index:30;}
-  .login{max-width:360px;margin:3rem auto;padding:0 1rem;text-align:center;}
-  .login .veld{width:100%;margin-bottom:.6rem;}
-  .ai{border:1px solid rgba(169,143,7,.4);border-radius:0;background:linear-gradient(135deg,rgba(169,143,7,.08),transparent);padding:.9rem 1rem;margin-bottom:1rem;}
-  .ai h3{font-size:1rem;margin-bottom:.4rem;}
-  .ai .uit{font-size:.86rem;color:var(--muted);line-height:1.55;white-space:pre-wrap;margin-top:.5rem;}
-</style>
-<link href="/shared/dagkleur.css" rel="stylesheet">
+
+
+
 <script src="/shared/seizoen.js" defer></script>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-132o9z0:not(#_#_#_){margin-left:0}
-.s-186m9vs:not(#_#_#_){width:100%}
-.s-1cv8ghr:not(#_#_#_){flex:1;min-width:12rem}
-.s-1hv4dhs:not(#_#_#_){color:var(--soft);font-family:Inter}
-.s-eq0sgi:not(#_#_#_){margin:0 0 0.75rem}
-.s-ezsk1x:not(#_#_#_){border-color:var(--line);background:none}
-.s-jwtsuz:not(#_#_#_){flex:1;min-width:9rem}
-.s-xrzp1e:not(#_#_#_){color:var(--muted);font-size:.9rem;line-height:1.6;margin-bottom:1.25rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body data-rtg-context-bron="belastingkantoor" class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
-<header>
+<body data-rtg-context-bron="belastingkantoor" class="ds-scherm ds-belastingkantoor ds-burgerrecht" data-ds-schermtype="taak" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
+<header class="burgerrecht-kop">
   <div><div class="ey">Belastingdienst · inspecteur</div><h1>Het Belastingkantoor</h1></div>
   <a href="/apps/overheidspda.html">Overheids-PDA →</a>
-  <a href="/apps/rijksloket.html" class="s-132o9z0">Rijks-loket →</a>
+  <a href="/apps/rijksloket.html" class="belastingkantoor-s-132o9z0">Rijks-loket →</a>
 </header>
-<main id="main">
+<main id="main" tabindex="-1">
   <div class="login" id="login">
-    <p class="s-xrzp1e">Het slimste kantoor van het rijk. Log in als medewerker met je persoonlijke pincode.</p>
+    <p class="belastingkantoor-s-xrzp1e">Uw werkruimte voor registraties, controles en besluiten. Log in als medewerker met je persoonlijke pincode.</p>
     <select class="veld" id="wie" aria-label="Medewerker"><option value="">Laden…</option></select>
-    <input class="veld" id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="Pincode">
-    <button class="knop prim s-186m9vs" id="loginGo" data-hoofdactie>Inloggen</button>
+    <input class="veld" id="pin" aria-label="Pincode" type="password" inputmode="numeric" maxlength="8" placeholder="Pincode">
+    <button class="knop prim belastingkantoor-s-186m9vs" id="loginGo" data-hoofdactie>Inloggen</button>
   </div>
 
   <div id="app" hidden>
-    <div class="kpis" id="kpis"></div>
-    <div class="ai">
-      <h3>Inspecteurs-hulp</h3>
-      <button class="knop" id="aiFeiten" type="button">Registratieoverzicht zonder AI</button>
-      <div class="rij h-mt0">
-        <input class="veld s-1cv8ghr" id="aiV" placeholder="Bijv. wat pak ik vandaag als eerste op?">
-        <button class="knop" id="aiK">Vraag</button>
-      </div>
-      <div class="uit" id="aiA">Vaste cockpitfeiten automatisch zonder AI. Vrije vragen blijven apart; persoonlijke beoordeling en ieder besluit blijven bij een bevoegde mens.</div>
-    </div>
-    <div class="ai s-ezsk1x">
-      <h3>Documentenuitgifte</h3>
-      <div class="rij h-mt0">
-        <select class="veld" id="ugBron"><option value="aanslagen">Alle belastingaanslagen</option><option value="bezwaren">Alle bezwaren</option></select>
-        <select class="veld" id="ugOgen"><option value="4">4 ogen (2 pers.)</option><option value="6">6 ogen (3 pers.)</option></select>
-        <input class="veld s-jwtsuz" id="ugDoel" placeholder="Doel, bijv. harde schijf archief">
-        <button class="knop" id="ugStart">Start</button>
-      </div>
-      <div class="uit h-mt30">Naar oude apparatuur of een harde schijf, altijd met het vier- of zes-ogenprincipe: een andere ambtenaar logt in en tekent mee. De bundel komt een keer vrij.</div>
-      <div id="ugLijst"></div>
-    </div>
     <div class="tabs" id="tabs"></div>
     <section class="paneel" id="p-sig"></section>
     <section class="paneel" id="p-aan">
-      <div class="rij s-eq0sgi">
-        <select class="veld" id="stand"><option value="">Alle aanslagen</option><option value="open">Openstaand</option><option value="betaald">Betaald</option><option value="teruggaaf">Teruggaven</option></select>
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="stand" data-ds-actie="Aanslagen selecteren">Aanslagen selecteren</button></nav>
+      <div class="rij belastingkantoor-s-eq0sgi">
+        <select class="veld" id="stand" aria-label="Selectie aanslagen"><option value="">Alle aanslagen</option><option value="open">Openstaand</option><option value="betaald">Betaald</option><option value="teruggaaf">Teruggaven</option></select>
       </div>
       <div id="aanLijst"></div>
     </section>
     <section class="paneel" id="p-btw"></section>
     <section class="paneel" id="p-aansl">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="aanslPer" data-ds-actie="Aansluiting voorbereiden">Aansluiting voorbereiden</button></nav>
       <div class="rij kop">
         <input class="veld kort" id="aanslPer" maxlength="7" placeholder="2026K2" aria-label="Periode">
         <button class="knop stil" id="aanslGa">Toon periode</button>
@@ -158,6 +64,7 @@
       <div id="aanslLijst"></div>
     </section>
     <section class="paneel" id="p-nh">
+<nav class="burgerrecht-acties" aria-label="Voorbereiden"><button type="button" data-burgerrecht-doel="nhPer" data-ds-actie="Naheffing voorbereiden">Naheffing voorbereiden</button></nav>
       <div class="item">
         <h4>Naheffing opmaken</h4>
         <div class="meta">Het bedrag komt uit de aansluiting en is niet in te vullen: gefactureerd min aangegeven.
@@ -171,10 +78,31 @@
         </div>
       </div>
       <div class="rij tussen">
-        <select class="veld" id="nhStand"><option value="">Alle naheffingen</option><option value="concept">Concept</option><option value="vastgesteld">Vastgesteld</option><option value="bezwaar">Bezwaar</option><option value="gehandhaafd">Gehandhaafd</option><option value="vernietigd">Vernietigd</option><option value="ingetrokken">Ingetrokken</option></select>
+        <select class="veld" id="nhStand" aria-label="Status naheffing"><option value="">Alle naheffingen</option><option value="concept">Concept</option><option value="vastgesteld">Vastgesteld</option><option value="bezwaar">Bezwaar</option><option value="gehandhaafd">Gehandhaafd</option><option value="vernietigd">Vernietigd</option><option value="ingetrokken">Ingetrokken</option></select>
       </div>
       <div id="nhLijst"></div>
     </section>
+    <details class="burgerrecht-overzicht"><summary>Werkoverzicht</summary><div class="kpis" id="kpis"></div></details>
+    <div class="ai">
+      <h3>Inspecteurs-hulp</h3>
+      <button class="knop" id="aiFeiten" type="button">Registratieoverzicht zonder AI</button>
+      <div class="rij burgerrecht-ruimte-0">
+        <input class="veld belastingkantoor-s-1cv8ghr" id="aiV" aria-label="Vraag aan de inspecteurs-hulp" placeholder="Bijv. wat pak ik vandaag als eerste op?">
+        <button class="knop" id="aiK">Vraag</button>
+      </div>
+      <div class="uit" id="aiA">Vaste cockpitfeiten automatisch zonder AI. Vrije vragen blijven apart; persoonlijke beoordeling en ieder besluit blijven bij een bevoegde mens.</div>
+    </div>
+    <div class="ai belastingkantoor-s-ezsk1x">
+      <h3>Documentenuitgifte</h3>
+      <div class="rij burgerrecht-ruimte-0">
+        <select class="veld" id="ugBron" aria-label="Register voor uitgifte"><option value="aanslagen">Alle belastingaanslagen</option><option value="bezwaren">Alle bezwaren</option></select>
+        <select class="veld" id="ugOgen" aria-label="Aantal ogen"><option value="4">4 ogen (2 pers.)</option><option value="6">6 ogen (3 pers.)</option></select>
+        <input class="veld belastingkantoor-s-jwtsuz" id="ugDoel" aria-label="Doel van de uitgifte" placeholder="Doel, bijv. harde schijf archief">
+        <button class="knop" id="ugStart">Start</button>
+      </div>
+      <div class="uit burgerrecht-ruimte-30">Naar oude apparatuur of een harde schijf, altijd met het vier- of zes-ogenprincipe: een andere ambtenaar logt in en tekent mee. De bundel komt een keer vrij.</div>
+      <div id="ugLijst"></div>
+    </div>
   </div>
 </main>
 <div class="melding" id="melding" role="status"></div>
@@ -209,7 +137,7 @@ function wisselToon(){
     if (!h) return;
     w = document.createElement('button');
     w.id = 'wissel'; w.textContent = 'Wissel';
-    w.style.cssText = 'background:none;border:1px solid rgba(255,255,255,0.10);border-radius:0;color:rgba(244,241,236,0.68);font:inherit;font-size:.8rem;padding:.35rem .7rem;cursor:pointer;margin-left:.4rem;';
+    w.className = 'knop stil';
     w.addEventListener('click', () => { afgemeld(); meld('Afgemeld; kies wie je bent.'); });
     h.appendChild(w);
   }
@@ -276,7 +204,9 @@ if (window.RTGUitvoer) RTGUitvoer.bron(() => {
 });
 function toon(t){
   HUIDIG = t;
-  $('#tabs').querySelectorAll('.tab').forEach(b => b.classList.toggle('aan', b.dataset.t === t));
+  $('#tabs').querySelectorAll('.tab').forEach(b => { b.classList.toggle('aan', b.dataset.t === t); b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
+  const actief = $('#tabs').querySelector('[data-t="'+t+'"]');
+  if (actief) actief.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
   ['sig','aan','btw','aansl','nh'].forEach(x => $('#p-'+x).classList.toggle('aan', x === t));
   if (t === 'sig') laadCockpit();
   if (t === 'aan') laadAanslagen();
@@ -285,7 +215,7 @@ function toon(t){
   if (t === 'nh') laadNaheffingen();
 }
 function start(){
-  $('#tabs').innerHTML = TABS.map(([t,n]) => '<button class="tab" data-t="'+t+'">'+n+'</button>').join('');
+  $('#tabs').innerHTML = TABS.map(([t,n]) => '<button class="tab" type="button" data-ds-actie="'+esc(n)+'" data-t="'+t+'">'+n+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   laadCockpit(); toon('sig'); laadUitgifte();
 }
@@ -331,7 +261,7 @@ async function laadAanslagen(){
         ? '<div class="rij"><button class="knop stil" data-her="'+a.ref+'">Herinnering</button><button class="knop stil" data-reg="'+a.ref+'">Regeling</button>'+kwijtKnop+'</div>' : '';
       const vsRegel = vs && !a.kwijtgescholden
         ? '<div class="meta">Voorgedragen voor kwijtschelding door '+esc(vs.door)+' ('+esc(String(vs.at).slice(0,10))+'): '+esc(vs.reden)+'. Een ANDERE inspecteur beslist.</div>' : '';
-      return '<div class="item"><h4>'+esc(a.wie)+' · '+a.jaar+' <small class="s-1hv4dhs">'+esc(a.ref)+'</small></h4>'+
+      return '<div class="item"><h4>'+esc(a.wie)+' · '+a.jaar+' <small class="belastingkantoor-s-1hv4dhs">'+esc(a.ref)+'</small></h4>'+
         '<div class="meta">Inkomen '+euro(a.inkomen)+' · aftrek '+euro(a.aftrek)+' · '+st+reg+her+'</div>'+vsRegel+acties+'</div>';
     }).join('') : '<div class="leeg">Geen aanslagen in deze selectie.</div>';
     $('#aanLijst').querySelectorAll('[data-her]').forEach(b => b.addEventListener('click', async () => {
@@ -357,7 +287,7 @@ async function laadBtw(){
     const r = await api('/api/overheid/bd/btw');
     BTW = r;
     $('#p-btw').innerHTML = '<div class="item"><h4>Btw-beeld '+r.jaar+'</h4><div class="meta">Rechtstreeks uit de facturatiemotor van het platform, gekoppeld aan het KVK-handelsregister: '+euro(r.totaalBtw)+' btw over '+euro(r.totaalGrondslag)+' omzet (grondslag, exclusief btw).</div></div>'+
-      (r.zaken.length ? r.zaken.map(z => '<div class="item"><h4>'+esc(z.naam)+' <small class="s-1hv4dhs">'+esc(z.code)+'</small></h4><div class="meta">'+z.facturen+' facturen · omzet '+euro(z.omzet)+' · btw '+euro(z.btw)+' · '+(z.ingeschreven?'<span class="status ok">KVK ingeschreven</span>':'<span class="status open">niet in het register</span>')+'</div></div>').join('')
+      (r.zaken.length ? r.zaken.map(z => '<div class="item"><h4>'+esc(z.naam)+' <small class="belastingkantoor-s-1hv4dhs">'+esc(z.code)+'</small></h4><div class="meta">'+z.facturen+' facturen · omzet '+euro(z.omzet)+' · btw '+euro(z.btw)+' · '+(z.ingeschreven?'<span class="status ok">KVK ingeschreven</span>':'<span class="status open">niet in het register</span>')+'</div></div>').join('')
       : '<div class="leeg">Nog geen facturen dit jaar.</div>');
   } catch(e){ meld(e.message); }
 }
@@ -559,7 +489,7 @@ async function laadUitgifte(){
   try {
     const r = await api('/api/overheid/uitgifte');
     $('#ugLijst').innerHTML = (r.uitgiften||[]).slice(0,5).map(u =>
-      '<div class="item h-mt50"><h4>'+esc(u.code)+' · '+esc(u.bronLabel)+' <small class="s-1hv4dhs">'+u.ogen+' ogen · '+esc(u.doel)+'</small></h4>'+
+      '<div class="item burgerrecht-ruimte-50"><h4>'+esc(u.code)+' · '+esc(u.bronLabel)+' <small class="belastingkantoor-s-1hv4dhs">'+u.ogen+' ogen · '+esc(u.doel)+'</small></h4>'+
       '<div class="meta">Getekend: '+u.handtekeningen.map(h=>esc(h.door)).join(' + ')+'</div>'+
       '<div class="rij">'+
       (u.status==='wacht-op-ogen' ? '<button class="knop stil" data-ugt="'+u.id+'">Teken mee (nog '+u.nogNodig+')</button>'

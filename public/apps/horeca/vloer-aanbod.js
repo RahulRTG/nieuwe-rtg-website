@@ -95,6 +95,10 @@
     Array.prototype.forEach.call($('vVoorMij').querySelectorAll('[data-reden]'), function (i) {
       redenen[i.dataset.reden] = i.value;
     });
+    /* Wie midden in een zin zit, houdt ook de cursor. Zonder dit staat de tekst
+       er na het hertekenen nog, maar valt elke volgende letter weg. */
+    var bezig = document.activeElement, typt = bezig && bezig.dataset && bezig.dataset.reden
+      ? { id: bezig.dataset.reden, van: bezig.selectionStart, tot: bezig.selectionEnd } : null;
     var voor = (d.overdrachten || []).filter(function (o) { return o.voorMij; });
     $('vVoorMij').innerHTML = voor.map(function (o) {
       return '<article class="v-bod ds-horeca-werkbod"><p><b>' + esc(o.vanNaam) + '</b> biedt u ' + wat(o) +
@@ -109,6 +113,7 @@
     Array.prototype.forEach.call($('vVoorMij').querySelectorAll('[data-reden]'), function (i) {
       if (redenen[i.dataset.reden]) i.value = redenen[i.dataset.reden];
       i.addEventListener('input', function () { redenen[i.dataset.reden] = i.value; });
+      if (typt && typt.id === i.dataset.reden) { i.focus({ preventScroll: true }); i.setSelectionRange(typt.van, typt.tot); }
     });
 
     $('vAntwoord').innerHTML = (d.antwoorden || []).map(function (o) {

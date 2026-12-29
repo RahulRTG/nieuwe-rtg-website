@@ -13,6 +13,8 @@
    daar betaalt hij zelf. Krijgt de gedeelde ctx van kern/pay/index.js. */
 'use strict';
 const { nuVast } = require('../../db/blijvend');
+const { eenTel } = require('../../db/terugdraaien');
+const { naStap } = require('../../db/vroegestap');
 
 module.exports = (ctx) => {
   const { crypto, save, nu, d, bewerkCollectie, rekPartner, boekAsync, seintje, betaaldienstKosten, db,
@@ -67,6 +69,9 @@ module.exports = (ctx) => {
     return { uitkomst: { kosten: k }, kb };
   }
   async function naAfronden(r, u, voor) {
+    // een nieuwe ronde van hetzelfde verzoek krijgt hier hetzelfde blaadje: ligt het al vast, dan blijft het bij een keer
+    const blaadje = eenTel(naAfronden, r.claim.id, () => ({}));
+    if (blaadje.vast) return blaadje.vast;
     const supplierCode = r.claim.supplierCode;
     let kostenStatus = null;
     if (u.kosten > 0) {
@@ -80,27 +85,30 @@ module.exports = (ctx) => {
     let apart = 0;
     try { apart = (ctx.bijOntvangst(supplierCode, u.centen - u.kosten) || {}).apart || 0; } catch (e) { apart = 0; }
     save();
+    const uit = { kostenStatus, apartGezet: apart };
     /* Dit gebeurt een keer, en de betaling staat al vast. Botst het verzoek hierna nog, dan zou het weg zijn; daarom nu.
-       Lukt dat niet, dan gaat het met het verzoek mee, zoals eerst. */
-    try { await nuVast(bewerkCollectie, { betaaldienstFees: 'lijst', waardeOormerken: 'kaart' }); }
-    catch (e) { console.error('[kassa] de vergoeding van ' + r.claim.id + ' ligt nog niet vast:', (e && e.message) || e); }
+       Lukt dat niet, dan gaat het met het verzoek mee, zoals eerst. In een nieuwe ronde ook: die zet geen nieuwe stap. */
+    try {
+      if (!naStap()) { await nuVast(bewerkCollectie, { betaaldienstFees: 'lijst', waardeOormerken: 'kaart' }, null, 'kas-na:' + r.claim.id); blaadje.vast = uit; }
+    } catch (e) { console.error('[kassa] de vergoeding van ' + r.claim.id + ' ligt nog niet vast:', (e && e.message) || e); }
     seintje(r.codenaam);
-    return { kostenStatus, apartGezet: apart };
+    return uit;
   }
 
   ctx.kasKosten = { kosten, naAfronden };
 
   /* `bon` is het nummer dat de kassa zelf aan deze verkoop gaf. Daarmee weet de claim bij welke bon het geld hoort
      (./kas-bezit.js), en kan de kassa dat later nog vragen: `kasVanBon`, en `kasNaloop` als er niemand terugkwam.
-     Zonder code maakt kasInt de claim af die deze bon al heeft. `kasKijk` zegt vooraf wat het van een code vindt. */
+     Zonder code maakt kasInt de claim af die deze bon al heeft. `kasKijk` zegt vooraf wat het van een code vindt. `stuk` is de
+     bon van de gewone kassa zelf: die hangt aan de claim tot hij op de kassa staat (../kassa/betaalbon.js). */
   const kasKijk = ({ supplierCode, code, centen }) => claim.kijk({ supplierCode, code, centen: Math.round(Number(centen)) });
-  async function kasInt({ supplierCode, code, centen, oms, idem, genre, bon }) {
+  async function kasInt({ supplierCode, code, centen, oms, idem, genre, bon, stuk }) {
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < ctx.MIN_CENTEN || c > ctx.MAX_CENTEN) return { status: 400, error: 'Vul het bedrag in.' };
     /* Geld verplaatsen vraagt een idem-sleutel (lib/idem.js, `geld`); de claim
        weigert zonder, maar pas NA de codetoets -- een onbekende code blijft 404. */
     return claim.neem({ code, soort: 'kas', supplierCode, centen: c, idem: idem ? String(idem) : null,
-      idemVerplicht: 'rekent een tik af tegen een kascode', genre, oms: oms || 'Kassa', bon: bon ? String(bon) : null },
+      idemVerplicht: 'rekent een tik af tegen een kascode', genre, oms: oms || 'Kassa', bon: bon ? String(bon) : null, stuk },
       { voor: kosten, na: naAfronden });
   }
 
@@ -110,5 +118,6 @@ module.exports = (ctx) => {
   const partner = require('./partner')(Object.assign({}, ctx, { fees }));
 
   const kasNaloop = args => claim.naloop(args, { voor: kosten, na: naAfronden });
-  return Object.assign({ kasCode, kasIntrek, kasStand, kasInt, kasKijk, kasVanBon: claim.vanBon, kasNaloop }, partner);
+  return Object.assign({ kasCode, kasIntrek, kasStand, kasInt, kasKijk, kasVanBon: claim.vanBon, kasNaloop,
+    kasZonderBon: claim.zonderBon, kasVerwerkt: claim.verwerkt }, partner);
 };

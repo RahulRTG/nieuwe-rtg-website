@@ -27,6 +27,7 @@
    de gezinsdeur al een keer heeft laten struikelen (zie routes/link.js). */
 'use strict';
 const { kaal } = require('./kasbak');
+const { STUK } = require('./kassacode');
 
 const IS_TOKEN = (tekst) => String(tekst || '').slice(0, 5) === 'RTG1.';
 
@@ -39,12 +40,12 @@ const klopt = (p, centen) => p.error || p.centen === Math.round(Number(centen)) 
 module.exports = (kern) => {
   /* Geeft terug wat `kasInt` teruggeeft: { van, kosten, ... } of
      { status, error }. De aanroeper hoeft dus niet te weten welke drager het
-     was -- en dat is precies de bedoeling. `bon` (./kas-claim.js) mag mee. */
-  async function kasInnen({ supplierCode, supplierNaam, code, centen, oms, idem, bon }) {
+     was -- en dat is precies de bedoeling. `bon` en `stuk` (./kas-bezit.js) mogen mee. */
+  async function kasInnen({ supplierCode, supplierNaam, code, centen, oms, idem, bon, stuk }) {
     const tekst = String(code || '');
     if (IS_TOKEN(tekst) && typeof kern.linkCapAanvaard === 'function') {
       const r = await kern.linkCapAanvaard({ soort: 'supplier', code: supplierCode }, tekst, null,
-        { centen, oms: oms || supplierNaam, bon });
+        { centen, oms: oms || supplierNaam, bon, [STUK]: stuk });
       if (r.error) return r;
       /* GEEN STIL `|| {}`. Zonder uitkomst zou `betaler` leeg blijven en legde de
          kassa een bon aan die als betaald geldt zonder dat er iemand bij hoort --
@@ -52,7 +53,7 @@ module.exports = (kern) => {
          uitkomst is stuk, en dat hoort te klinken (LAT.md regel 5). */
       return r.uitkomst || { status: 500, error: 'De betaling gaf geen uitkomst terug.' };
     }
-    return klopt(await kern.pay.kasInt({ supplierCode, code: tekst, centen, oms: oms || supplierNaam, idem, bon }), centen);
+    return klopt(await kern.pay.kasInt({ supplierCode, code: tekst, centen, oms: oms || supplierNaam, idem, bon, stuk }), centen);
   }
   /* Vooraf kijken, bij allebei de dragers: wie betaalt er (`van`), of waarom kan het niet. Er verandert niets. */
   async function kijk({ supplierCode, code, centen }) {

@@ -13,11 +13,13 @@
    - elke overgang in EEN collectietransactie (PostgreSQL: advisory lock plus
      FOR UPDATE): claimen, afronden, teruggeven, intrekken.
 
-   DE OPDRACHT IS VERSLEUTELD MET DE CODE ZELF. Een opdracht kan een ander
-   geheim dragen (de kascode onder geld.kassa). Die staat daarom niet kaal in
-   de opslag maar in AES-256-GCM onder een sleutel die uit de kale code wordt
-   afgeleid -- en die code staat nergens op schijf. Leesbaar blijft alleen de
-   beschrijving (wat, bedrag, waarom) voor "mijn koppelingen"; geen geheim.
+   DE OPDRACHT IS VERSLEUTELD MET DE CODE ZELF (./cap-inhoud.js). Leesbaar
+   blijft alleen de beschrijving (wat, bedrag, waarom) voor "mijn koppelingen";
+   geen geheim.
+
+   BEGINT DE SERVER HET VERZOEK OPNIEUW (../../db/herkans.js), dan is de code al
+   op, en door hem: hij kent zijn claim aan het id, ook na het afronden, en gaat
+   ermee verder. Elke stap draagt daarvoor een sleutel (../../db/vroegestap.js).
 
    DE BEZEM: tien minuten na het verval gaat een rij weg bij de volgende
    uitgifte (een lopende claim pas na een dag: die hoort afgemaakt te worden).
@@ -25,6 +27,8 @@
    OUDE DRAGERS (72 bits, in het geheugen van een proces dat niet meer draait)
    openen niets: hun verwijzing heeft de vorm niet en staat in geen hash. */
 'use strict';
+
+const { eenTel } = require('../../db/terugdraaien');
 
 const COL = 'linkCapToegang';
 const DOEL = 'link.capability';
@@ -43,33 +47,18 @@ module.exports = ({ db, crypto, bewerkCollectie, nu }) => {
   const kopie = (v) => JSON.parse(JSON.stringify(v));
 
   /* Fail-closed: zonder collectietransactie geen drager (pas bij gebruik). */
-  function transactie(werk) {
+  function transactie(werk, stap) {
     if (typeof bewerkCollectie !== 'function') throw new Error(COL + ' vraagt een collectietransactie.');
     return bewerkCollectie(COL, (bron) => {
       if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error(COL + ' hoort een kaart te zijn');
       return werk(bron);
-    });
+    }, stap ? { stap: 'linkcap-' + stap } : undefined);
   }
   let _e = null;
   const kijk = () => (_e || (_e = require('../eigencollectie')({ db, domein: 'kern/link/cap-bak',
     bezit: { linkCapToegang: 'kaart' } }))).kijk(COL);
 
-  const sleutel = (code) => crypto.createHash('sha256').update('rtg-linkcap-inhoud-v1|' + kaal(code)).digest();
-  function sluit(code, id, waarde) {
-    const iv = crypto.randomBytes(12);
-    const c = crypto.createCipheriv('aes-256-gcm', sleutel(code), iv);
-    c.setAAD(Buffer.from(id));
-    const data = Buffer.concat([c.update(JSON.stringify(waarde), 'utf8'), c.final()]);
-    return { iv: iv.toString('base64'), tag: c.getAuthTag().toString('base64'), data: data.toString('base64') };
-  }
-  function open(code, rij) {
-    try {
-      const d = crypto.createDecipheriv('aes-256-gcm', sleutel(code), Buffer.from(rij.inhoud.iv, 'base64'));
-      d.setAAD(Buffer.from(rij.id));
-      d.setAuthTag(Buffer.from(rij.inhoud.tag, 'base64'));
-      return JSON.parse(Buffer.concat([d.update(Buffer.from(rij.inhoud.data, 'base64')), d.final()]).toString('utf8'));
-    } catch (e) { return null; }
-  }
+  const { sluit, open } = require('./cap-inhoud')({ crypto, kaal });
 
   const zoek = (bron, code) => vormKlopt(code)
     ? bearer().vind(Object.values(bron), kaal(code), r => r && r.toegang && r.toegang.code_hash) : null;
@@ -119,10 +108,12 @@ module.exports = ({ db, crypto, bewerkCollectie, nu }) => {
      iemand anders krijgt `weg`. `anders` (./cap-in.js) keurt of het nog om
      hetzelfde gaat. */
   function claim(code, { door, invoer, alleenHervat, anders }) {
+    const mijn = eenTel(transactie, kaal(code), () => ({ id: crypto.randomBytes(8).toString('hex') }));
     return transactie(bron => {
       const r = zoek(bron, code);
       const opdracht = r ? open(code, r) : null;
       if (!r || !opdracht) return { fout: 'weg' };
+      if (r.claim && r.claim.id === mijn.id) return Object.assign(smal(r, opdracht), { claimId: mijn.id, invoer: kopie(mijn.invoer), hervat: true });
       if (r.stand === 'claimend' && r.claim) {
         if (r.claim.door !== door) return { fout: 'weg' };
         const nee = anders && anders(r.handeling, r.claim.invoer, opdracht);
@@ -135,23 +126,23 @@ module.exports = ({ db, crypto, bewerkCollectie, nu }) => {
       if (r.uitgeverId === door) return { fout: 'eigen' };
       bearer().gebruik(r.toegang);
       r.stand = 'claimend';
-      r.claim = { id: crypto.randomBytes(8).toString('hex'), door, invoer: invoer == null ? null : kopie(invoer),
-        at: iso(), lease_tot: iso(klok() + LEASE_MS) };
+      mijn.invoer = invoer == null ? null : kopie(invoer);
+      r.claim = { id: mijn.id, door, invoer: mijn.invoer, at: iso(), lease_tot: iso(klok() + LEASE_MS) };
       r.bijgewerkt_at = iso();
       return Object.assign(smal(r, opdracht), { claimId: r.claim.id, invoer: kopie(r.claim.invoer), hervat: false });
-    });
+    }, 'claim:' + mijn.id);
   }
-  const opClaim = (c, werk) => transactie(bron => {
+  const opClaim = (c, stap, werk) => transactie(bron => {
     const r = bron[c.id];
     if (!r || r.stand !== 'claimend' || !r.claim || r.claim.id !== c.claimId) return false;
     werk(r); r.bijgewerkt_at = iso();
     return true;
-  });
-  /* Gelukt: eenmalig is op (gebruik blijft 1); herbruikbaar gaat weer open. */
-  const afronden = (c, eenmalig) => opClaim(c, r => { r.stand = eenmalig ? 'gebruikt' : 'open'; r.claim = null; });
+  }, stap + ':' + c.claimId);
+  /* Gelukt: eenmalig is op (gebruik blijft 1), en van de claim blijft alleen het id; herbruikbaar gaat weer open. */
+  const afronden = (c, eenmalig) => opClaim(c, 'klaar', r => { r.stand = eenmalig ? 'gebruikt' : 'open'; r.claim = eenmalig ? { id: r.claim.id } : null; });
   /* Geweigerd door het domein (4xx): de code gaat terug, zoals een kassa met te
      weinig saldo nooit een code verbrandde. */
-  const teruggeven = (c) => opClaim(c, r => { r.stand = 'open'; r.claim = null; r.toegang.gebruik = Math.max(0, r.toegang.gebruik - 1); });
+  const teruggeven = (c) => opClaim(c, 'terug', r => { r.stand = 'open'; r.claim = null; r.toegang.gebruik = Math.max(0, r.toegang.gebruik - 1); });
 
   /* Intrekken zolang ongebruikt: alleen een OPEN code, alleen door de uitgever. */
   function intrekken({ code, id, door }) {

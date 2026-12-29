@@ -16,6 +16,7 @@
       andere knop te zijn. */
 module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVrienden, salon, notify }) => {
   const { keur } = require('../veilig');
+  const blokkade = require('../sociaal/blokkade')({ db });
   const TEKST_MAX = 300;
   const MELD_GRENS = 3;
   const nu = () => new Date().toISOString();
@@ -95,7 +96,9 @@ module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVri
   function reacties(sess, postId) {
     const p = salon.postMet(postId);
     if (!salon.magLezen(sess, p)) return { error: 'Deze post is niet beschikbaar.', status: 404 };
-    const alle = (p.comments || []).map(c => publiekeReactie(c, sess));
+    // de reactie van iemand met wie je een blokkade hebt, zie je niet (kern/sociaal/blokkade.js)
+    const alle = (p.comments || []).filter(c => !blokkade.tussen(sess && sess.key, c.key || c.authorKey))
+      .map(c => publiekeReactie(c, sess));
     const hoofd = alle.filter(c => !c.op);
     return {
       ok: true,

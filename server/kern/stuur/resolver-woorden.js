@@ -31,6 +31,8 @@
    doen -- de les van de cap `rooms` die een document noemde en die niet
    bestond (PLATFORM.md). */
 const SYNONIEMEN = Object.freeze({
+  actiebon: 'evidence', actiebonnen: 'evidence',
+  klantenservice: 'service', hulpvraag: 'service', hulpvragen: 'service',
   'conciërge': ['bureau', 'concierge'], concierge: 'bureau',
   rechterhand: ['bureau', 'concierge'],
   rekening: 'bank', saldo: 'pay', overmaken: 'overboek', overmaak: 'overboek',

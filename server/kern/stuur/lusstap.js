@@ -46,10 +46,13 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     }
 
     if (t.name === 'kaart') {
+      const zoek = t.input ? t.input.zoek : undefined;
+      if (zoek !== undefined && (typeof zoek !== 'string' || !zoek.trim() || zoek.length > 200 || t.input.alles))
+        return { ok: false, reden: 'ONGELDIGE_ZOEKVRAAG', uitleg: 'Gebruik een zoekvraag van 1–200 tekens, zonder alles=true.' };
       const toegestaan = paden();
       const uit = (t.input && t.input.alles)
         ? { paden: toegestaan, versmald: false, reden: 'De volledige lijst voor deze rol, op verzoek.' }
-        : resolveer(kaartVraag, toegestaan);
+        : resolveer(zoek === undefined ? kaartVraag : zoek, toegestaan);
       /* HEEFT DE CONTEXT ECHT MEEGEWOGEN? CONTEXT_SANITIZED zegt alleen dat er
          iets gesaneerd is; dit zegt of een van die woorden ook werkelijk een
          pad heeft geraakt. `ctxWoorden` draagt al alleen wat de context BOVEN

@@ -12,7 +12,7 @@ const { gesprekscontext } = require('./luscontext');
 const { LUS_REGELS, CONTEXT_REGELS } = require('./lusregels');
 const beleid = require('./beleid');
 const { maakIsolatiefilter } = require('./isolatiefilter');
-const { lusPakket } = require('./luspakket');
+const { lusPakket, toolTekst } = require('./luspakket');
 const { vensterVan } = require('../ai/contextpakket');
 const { staaf, uitStuur } = require('./staving');
 const { eindtekst } = require('./taakbeeld');
@@ -104,8 +104,9 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
           verbruikt = tel;
           const uit = await stap.voerUit(req, t,
             { wereld: opties.wereld, kaartVraag, paden, acties, ctxWoorden: ctxEigen });
+          const content = toolTekst(uit);
           gezien.push(uitStuur(t, uit));
-          uitkomsten.push({ type: 'tool_result', tool_use_id: t.id, content: JSON.stringify(uit).slice(0, 6000) });
+          uitkomsten.push({ type: 'tool_result', tool_use_id: t.id, content });
         }
         try { opStap({ stap: tel, totaal, bericht: label }); } catch (e) {}
         messages.push({ role: 'user', content: uitkomsten });
@@ -133,10 +134,15 @@ module.exports = ({ anthropic, app, log, stuurRoep, stuurPaden, classificeer, pa
       return z && Object.assign(z, { staving: staaf(z.tekst, gezien) });
     } catch (e) {
       try { log && log.warn && log.warn('stuurlus', { fout: (e && e.message || '').slice(0, 120) }); } catch (e2) {}
-      if (acties.length) {
+      const antwoordTeGroot = e && e.code === 'TOOLANTWOORD_TE_GROOT';
+      if (acties.length || antwoordTeGroot) {
         try { opStap({ stap: verbruikt, totaal: cls.maxStappen,
           bericht: 'Opdracht onderbroken', klaar: true }); } catch (e2) {}
-        return { tekst: 'De opdracht is onderbroken en niet afgerond. Eerdere uitkomsten en voorstellen ' +
+        return { tekst: antwoordTeGroot
+          ? 'De opdracht is onderbroken: het bronantwoord is te groot om volledig te verwerken. ' +
+            'Bekijk de bron of vraag een kleiner onderdeel op. Eerdere uitkomsten en voorstellen blijven staan; ' +
+            'controleer hun status voordat u een handeling opnieuw vraagt.'
+          : 'De opdracht is onderbroken en niet afgerond. Eerdere uitkomsten en voorstellen ' +
           'blijven hieronder staan. Controleer hun status voordat u een handeling opnieuw vraagt.',
           acties, zwaar: cls.zwaar, stappen: verbruikt, onderbroken: true,
           staving: staaf('', gezien), spoor: (spoorMag && spoor) ? spoor.uitslag() : undefined };

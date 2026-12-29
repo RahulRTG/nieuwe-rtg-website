@@ -48,6 +48,16 @@ const UIT_DIRECT_GEHAALD = [
    Weigeren kan hij niet blijven doen zodra de EIGENAAR zo'n pad opent, en dat is gebeurd.
    Dus staat het hier: benoemd, met datum en reden, en toets 1 erkent uitsluitend deze. */
 const ERBIJ_GEKOMEN = [
+  { pad: '/api/experience/evidence', rol: 'member', op: '2026-12-29', naar: 'lezen',
+    reden: 'Masteropdracht taakcontinuïteit: bestaande eigen actiebonnen teruglezen, ' +
+      'met actuele WorkOS-context en rechten. Geen brokeruitvoering of nieuwe bewijsopslag; ' +
+      'HTTP, SQLite en rol-/werkruimtescheiding in stuur-workos-bewijs.test.js.' },
+  { pad: '/api/service/mijn', rol: 'member', op: '2026-12-29', naar: 'lezen',
+    reden: 'Masteropdracht servicecontinuïteit: bestaande eigen klantprojectie vinden, ' +
+      'sessiecontrole blijft bij de serviceroute; geen betaalde pas vereist.' },
+  { pad: '/api/service/zaak', rol: 'member', op: '2026-12-29', naar: 'lezen',
+    reden: 'Dezelfde opdracht: eigen tijdlijn en echte menselijke opvolging lezen, ' +
+      'zonder interne triage of supportmachtiging; HTTP en herstart in stuur-service.test.js.' },
   { pad: '/api/member/bureau/lus/zaken', rol: 'member', op: '2026-12-29', naar: 'lezen',
     reden: 'Masteropdracht Human Intelligence Network: eigen zaken vinden via beperkte domeinprojectie. ' +
       'Alleen id, titel en status, gepagineerd; geen dossiers of extra schrijfbevoegdheid.' },

@@ -15,8 +15,11 @@ const TOOLS = [
   /* `kaart` geeft de paden die DEZE opdracht raken (./resolver.js: versmalt de
      keuze, nooit de bevoegdheid). `alles: true` is de ontsnapping. */
   { name: 'kaart', description: 'De API-paden (POST) die je met "doe" kunt aanroepen. Standaard alleen de paden die deze ' +
-      'opdracht raken. Staat er niet bij wat je zoekt, roep hem dan opnieuw aan met alles=true voor de volledige lijst.',
+      'opdracht raken. Gebruik zoek voor een gerichte zoekvraag, bijvoorbeeld "agenda"; dit zoekt uitsluitend binnen het actuele werkveld. ' +
+      'Staat er niet bij wat je zoekt, vraag alles=true voor de volledige lijst. Combineer zoek niet met alles=true. ' +
+      'Een zoekresultaat is geen toestemming om uit te voeren.',
     input_schema: { type: 'object', properties: {
+      zoek: { type: 'string', minLength: 1, maxLength: 200, description: 'Gerichte zoekvraag binnen de huidige toegestane paden' },
       alles: { type: 'boolean', description: 'true = de volledige lijst voor deze rol, zonder versmalling' } } } },
   /* `zeker` en `begrepen` zijn geen formaliteit maar de poort tegen twijfel
      (kern/rahul/twijfel.js). Het model moet expliciet verklaren dat het het

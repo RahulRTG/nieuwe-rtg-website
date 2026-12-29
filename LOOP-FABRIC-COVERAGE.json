@@ -5392,6 +5392,7 @@
       "server/kern/spellen/projectie.js",
       "server/kern/spellen/uitslagen.js",
       "server/kern/sse.js",
+      "server/kern/stuur.js",
       "server/kern/stuur/beleid-lijsten.js",
       "server/kern/stuur/gevolgcontract.js",
       "server/kern/stuur/gevolgcontract/keuring.js",

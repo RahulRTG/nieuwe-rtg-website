@@ -23,7 +23,7 @@ module.exports = async h => {
   const server = await new Promise((resolve, reject) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s)); s.once('error', reject);
   });
-  return { token, ander, gratis, gast, sessies, opties,
+  return { token, ander, gratis, gast, sessies, opties, port: server.address().port,
     close: () => new Promise(resolve => { server.closeAllConnections(); server.close(resolve); }),
     async post(pad, body, bearer = token) {
       const res = await fetch('http://127.0.0.1:' + server.address().port + pad, {

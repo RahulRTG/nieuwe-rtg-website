@@ -575,3 +575,5 @@ CURE: schuldreductie sluit foutantwoorden die als inhoud of taakbevestiging werd
 Op de herbouwde bron slagen **31 gerichte toetsen, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst is vernieuwd; de beeldbytes zijn ongewijzigd. Deze ronde kwalificeert geen nieuwe appfamilie en geen volledige release.
 
 De Experience-bronhash is bijgewerkt voor deze productcode. **17 Experience-registertoetsen** slagen. Alleen de bronhash verandert; kwalificaties en gereedheidsstatus blijven gelijk.
+
+De volledige lokale voorbereiding vond daarna één achterlopende handelingindex: de knop Alle relaties ontbrak en een oude Privékantoorknop stond nog geregistreerd. De generator heeft uitsluitend deze twee records hersteld; **5 sprongindextoetsen** slagen en de herbouw verandert geen overige bronbestanden. De eerste registerrun gaf 841 geslaagd en één mislukt over 842 toetsen; deze fout wordt niet als groen bewijs geboekt.

@@ -50,6 +50,12 @@
       "url": "/apps/appstore-dossier.html"
     },
     {
+      "label": "Alle relaties",
+      "app": "Attenties",
+      "wereld": "LivingOS",
+      "url": "/apps/attenties.html"
+    },
+    {
       "label": "Wijzigingen bewaren",
       "app": "Attenties",
       "wereld": "LivingOS",
@@ -1728,12 +1734,6 @@
       "app": "Passkeys",
       "wereld": "Instellingen",
       "url": "/apps/passkeys.html"
-    },
-    {
-      "label": "Aanleggen",
-      "app": "Privekantoor",
-      "wereld": "LivingOS",
-      "url": "/apps/lifestyle.html"
     },
     {
       "label": "Afzien",

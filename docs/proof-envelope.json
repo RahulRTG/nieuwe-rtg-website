@@ -1,6 +1,6 @@
 {
   "format": "rtg-proof-envelope-candidate-v1",
-  "baseCommit": "cf8fc2ef9cd863528ce81ee273fb938e01c22a0f",
+  "baseCommit": "152d98cbaf051a372a3237a26946bea315f765fb",
   "changes": [
     {
       "path": ".github/workflows/ci.yml",
@@ -20,12 +20,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e2a9343fa17f67a55557391cf961ad25ce370673"
+        "sha": "b8ccfd86cef90e976506c536e4aedfd3cf8ba16d"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "616ec9bb2559b4689550fc366b73440ebfe37c04"
+        "sha": "5cbe0c7d4065913b2152b3fa1df06573d8a4fe41"
       }
     },
     {
@@ -33,12 +33,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a54551070e0a8c78a583fc90cea1ec4ac9b73d26"
+        "sha": "ef6dab0fd4823df1c3e512eb1126190a43c62d43"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "866a744c0bb37ccf913dd9743b146cc9dde36b30"
+        "sha": "c6b72fc2bd665273c0d39e47d064d742fbd07fd6"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "14a7ae6c2d1c1521e07a796d20f72f6610145dda"
+        "sha": "44d231c996fc05627149bcfb021d49541ae2dbcf"
       }
     },
     {
@@ -59,12 +59,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f1052ec8efcee6cb57f7a942f1a82addd795b46e"
+        "sha": "399e08d27389c2fc9710e9ff5b324efec6731c9a"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "065953b0300b7305efe45c01ee4532660ecaebb6"
+        "sha": "4d7d068590a3e81074f90fa97afe7b71dc749071"
       }
     },
     {
@@ -72,12 +72,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "26186407b972c1d6eb2cd1992cb1e92148387dde"
+        "sha": "7821cbd30684ce4ec70ca017fbf88afc4d077bfe"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a8afa37430681f1d74a24b16cf2d45ecbb30bd1e"
+        "sha": "55471899c76b23d53f751be167bb356b16e56e24"
       }
     },
     {
@@ -85,12 +85,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "34a7f0b0c13a56784969a98396db654b52cb718f"
+        "sha": "0dd2f84cd5ac1b7c32887ef0c454c912b5d2dc28"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5a408726502659091a652dafc997db54d7aa9e9d"
+        "sha": "a2b76a8b38c5cff1f7fb599dd260f42d2d0c79a6"
       }
     },
     {
@@ -98,12 +98,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "78a186c896864d1e66470699fafe67f4d5042a99"
+        "sha": "46b0350e230288624bae772d2ca98c596f252086"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "23961bd7e18187989f63d66c58a3db2a9204c939"
+        "sha": "97dfddec9b9f762b8ef98e2bbf05273340ea7bcc"
       }
     },
     {
@@ -116,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "03533f29b96c0f8cc5e7696d9e46561a71ab99c5"
+        "sha": "47fd7f40a55a111895197f9ba015e74feb04d44a"
       }
     },
     {
@@ -450,7 +450,7 @@
     {
       "version": 1,
       "taskId": "cure-current-main-integration",
-      "baseCommit": "cf8fc2ef9cd863528ce81ee273fb938e01c22a0f",
+      "baseCommit": "152d98cbaf051a372a3237a26946bea315f765fb",
       "scope": [
         ".github/workflows/ci.yml",
         "ARCHITECTUUR.md",
@@ -499,11 +499,11 @@
         },
         {
           "path": "ARCHITECTUUR.md",
-          "blob": "e2a9343fa17f67a55557391cf961ad25ce370673"
+          "blob": "b8ccfd86cef90e976506c536e4aedfd3cf8ba16d"
         },
         {
           "path": "BEWIJS.md",
-          "blob": "a54551070e0a8c78a583fc90cea1ec4ac9b73d26"
+          "blob": "ef6dab0fd4823df1c3e512eb1126190a43c62d43"
         },
         {
           "path": "BEWIJSLADDER.json",
@@ -511,19 +511,19 @@
         },
         {
           "path": "EXPERIENCEWERKT.json",
-          "blob": "f1052ec8efcee6cb57f7a942f1a82addd795b46e"
+          "blob": "399e08d27389c2fc9710e9ff5b324efec6731c9a"
         },
         {
           "path": "FUNCTIES.md",
-          "blob": "26186407b972c1d6eb2cd1992cb1e92148387dde"
+          "blob": "7821cbd30684ce4ec70ca017fbf88afc4d077bfe"
         },
         {
           "path": "MUTATIES.json",
-          "blob": "34a7f0b0c13a56784969a98396db654b52cb718f"
+          "blob": "0dd2f84cd5ac1b7c32887ef0c454c912b5d2dc28"
         },
         {
           "path": "STILLEZING.json",
-          "blob": "78a186c896864d1e66470699fafe67f4d5042a99"
+          "blob": "46b0350e230288624bae772d2ca98c596f252086"
         },
         {
           "path": "docs/cure.md",
@@ -591,7 +591,7 @@
         },
         {
           "path": "NORM.json",
-          "blob": "7c0d2217880de8bd99e23ec2ed00902ad4977a88"
+          "blob": "66de1ab084401bd9ca68cd23c233a8b3071f2ff1"
         },
         {
           "path": "BEWIJSLUS.md",
@@ -606,7 +606,7 @@
         "debtReduction": {
           "decision": "planned",
           "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten. Remote CI vond een nieuwe workflow-expressie buiten het expliciete jobreplaycorpus; die toets ontbrak bovendien in de lokale registerpoort. De bestaande historie bewaart overgangen maar nog geen volledig brongebonden herstelverloop per garantie; herhaalde basiswaarnemingen mogen behoud niet opblazen. Een enkele gunstige meting kon een voorstel dragen; meetstabiliteit vereist herhaling binnen hetzelfde budget. Receptvoorbereiding kon buiten het vergelijkingsbudget vallen; faseovergang mag geen nieuw budget geven. Vergelijking en historie misten groepering van gezamenlijk veranderende garanties; een tussenproef moet schijnbare samenhang kunnen weerleggen.",
-          "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merges van #828, #829 en #834. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
             ".github/workflows/ci.yml",
@@ -640,8 +640,8 @@
         },
         "consolidation": {
           "decision": "planned",
-          "finding": "De vernieuwde bronvoorbereiding en de CURE-kandidaatcontrole moeten één vaste voorpoort blijven; dubbele CI-omgevingsblokken en parallelle ketens zijn onjuist. De lokale keten miste de exacte lege CURE-dispatchvorm; PR- en push-commits mogen niet worden vervangen door lege waarden. Herstelverloop kan uit dezelfde gemeten kolommen worden afgeleid, zonder tweede kennisregister of motor.",
-          "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "finding": "De vernieuwde bronvoorbereiding en de CURE-kandidaatcontrole moeten één vaste voorpoort blijven; dubbele CI-omgevingsblokken en parallelle ketens zijn onjuist. De lokale keten miste de exacte lege CURE-dispatchvorm; PR- en push-commits mogen niet worden vervangen door lege waarden. Herstelverloop kan uit dezelfde gemeten kolommen worden afgeleid, zonder tweede kennisregister of motor. Main veranderde tijdens kwalificatie door PR #834; de oude basisronde is ongeldig en de nieuwe integratie vereist volledige hercontrole.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merges van #828, #829 en #834. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
             ".github/workflows/ci.yml",
@@ -676,7 +676,7 @@
         "retirement": {
           "decision": "planned",
           "finding": "De hoofdlijn heeft de factuurdatumtoets zelf gerepareerd; de overlappende oude testwijziging vervalt. Regelgebaseerde padlezing en herhaalde historische commitlezing verdwijnen alleen binnen de bewezen scope.",
-          "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merges van #828, #829 en #834. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
             ".github/workflows/ci.yml",
@@ -768,9 +768,9 @@
         },
         "consolidation": {
           "outcome": "improved",
-          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen. Herstelkennis is uitvoer van het bestaande herhaalpakket, zonder eigen opslag of autoriteit. Herhaling gebruikt dezelfde proces-, worktree- en budgetcontroles; de bestaande kolomuitvoer blijft behouden naast ruwe waarnemingen. Geen tweede uitvoerder. Vergelijking, historie en transformatie delen budgetvalidatie; geen nieuwe uitvoeringslaag. Vergelijking en historie delen dezelfde patroonfunctie en bestaande meetkolommen; geen nieuwe opslag of causaal model.",
+          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen. Herstelkennis is uitvoer van het bestaande herhaalpakket, zonder eigen opslag of autoriteit. Herhaling gebruikt dezelfde proces-, worktree- en budgetcontroles; de bestaande kolomuitvoer blijft behouden naast ruwe waarnemingen. Geen tweede uitvoerder. Vergelijking, historie en transformatie delen budgetvalidatie; geen nieuwe uitvoeringslaag. Vergelijking en historie delen dezelfde patroonfunctie en bestaande meetkolommen; geen nieuwe opslag of causaal model. De 1052 gewijzigde main-bestanden zijn geïntegreerd; zes registerconflicten zijn opgelost met behoud van beide historische mutatiesets en regeneratie via de bestaande producenten.",
           "remaining": "Geen algemene semantische consolidatie of onafhankelijke bewijsautoriteit toegevoegd; bronlabels bewijzen geen volledige garantie.",
-          "verification": "Voorbereidingsproeven controleren bronfasering, weigering, hergebruik en locks; semantische tegenvoorbeelden blijven behouden. De merge neemt de overige main-bronnen ongewijzigd over.",
+          "verification": "Voorbereidingsproeven controleren bronfasering, weigering, hergebruik en locks; semantische tegenvoorbeelden blijven behouden. De merge neemt de overige main-bronnen ongewijzigd over. Geen overlappende CURE-broncode in de main-merge; 495 gerichte integratieproeven slagen op Node 26.15.1; volledige voorbereiding wordt opnieuw op de nieuwe basis uitgevoerd. Dit is geen volledige inhoudelijke audit van alle 1052 bestanden.",
           "sources": [
             {
               "path": "scripts/lib/pr-voorbereiding.js",
@@ -826,7 +826,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "5a408726502659091a652dafc997db54d7aa9e9d"
+              "blob": "a2b76a8b38c5cff1f7fb599dd260f42d2d0c79a6"
             }
           ]
         }

@@ -26,10 +26,10 @@ test('Rahul-concept bewaren, heropenen, twee eigen werkstukken en actuele toegan
     await ctx.addInitScript(t => { if(!localStorage.getItem('rtg_member_token'))localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); localStorage.setItem('rtg_lang', 'nl'); }, token);
     const page = await ctx.newPage(), fouten = h.letOpFouten(page, []);
     await page.goto(srv.base + '/apps/reisboek.html');
+    await page.locator('.ds-edge__mond').click();
     await page.locator('.ds-edge__balk [data-ds-edge="rahul"]').click();
-    await page.getByText('Vraag Rahul', { exact: true }).click();
-    await page.getByRole('textbox', { name: 'Vraag Rahul', exact: true }).fill('Ik wil met zes vrienden vier dagen naar Rome, maximaal €800 per persoon.');
-    await page.getByRole('textbox', { name: 'Vraag Rahul', exact: true }).press('Enter');
+    await page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true }).fill('Ik wil met zes vrienden vier dagen naar Rome, maximaal €800 per persoon.');
+    await page.getByRole('textbox', { name: 'Vraag het Rahul', exact: true }).press('Enter');
     await page.locator('[data-reisconcept-bewaren]').waitFor();
     await page.locator('.rtg-conceptwerk input[name="reizigers"]').fill('8');
     await page.locator('.rtg-conceptwerk input[name="reizigers"]').press('Tab');

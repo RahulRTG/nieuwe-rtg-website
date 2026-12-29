@@ -183,3 +183,10 @@ Nog open binnen P1: composer/bediening voor extra native exemplaren, afzonderlij
 
 
 Eindcontrole vijfde ronde: 25 gerichte tests inclusief de native Chromium-proef en de twee afzonderlijke server/browserregressies slagen op de laatste code. De native proef controleert ook layoutscheiding en apparaatbeleid op de oorspronkelijke module-eigenaar. Workspace-contract, ontwerpsysteemcontrole en `git diff --check` slagen. De eerste brede controle vond een achterlopend bundelregister en appbeeld na de laatste bronwijzigingen; beide zijn opnieuw gegenereerd. De afsluitende `node scripts/check.js` slaagt met exitcode 0, Alles in orde. Dit blijft lokale deelkwalificatie, geen releasebewijs.
+
+
+## PR en aansluiting op actuele main
+
+Draft-PR #830 bundelt de vijf bouwrondes. Main `04c8dae862dc88021a5262930827db455458f019` is geïntegreerd in `9a90b5a2427af9d3b815e69fa832f7dcc7cb510d`. Op die integratie slagen 56 gerichte unittests en vijf van zes browserproeven. De zesde gebruikte de verborgen ingang van de vorige Edge-presentatie. Na aanpassing naar ruststand → Rahul-paneel → vraagveld slaagt de volledige reisconceptproef afzonderlijk: bewerken, bewaren, heropenen, twee werkstukken en actuele toegang. Geen productroute of norm is hiervoor versoepeld.
+
+De eerste `pr:ready`-poging is gestopt op het actieve voorbereidingsslot van een andere checkout. De preflight voor de Edge-test meldt onvoldoende context door ontbrekende routewaarneming/PR-snapshot en grenzen van de require-graaf. Beide zijn kwalificatiegrenzen; de gerichte uitslagen vervangen geen volledige CI. Er is niets gemerged of uitgerold.

@@ -23,6 +23,7 @@ else {
  if(n===1 && x.repeat==='metric')x.cost++;
  if(n===1 && x.repeat==='unknown')x.mode='unknown';
  const r={versie:1,garanties:{correct:x.value===2?'PASS':'FAIL',isolation:x.mode==='unknown'?'UNKNOWN':'PASS'},maten:{complexiteit:x.size,onderhoud:x.cost}};
+ if(x.mode==='coupled')r.garanties.isolation=r.garanties.correct;
  if(n===1 && x.repeat==='order'){r.garanties={isolation:r.garanties.isolation,correct:r.garanties.correct};r.maten={onderhoud:x.cost,complexiteit:x.size};}
  console.log(x.mode==='json'?'{}':JSON.stringify(r));
  if(x.mode==='crash')process.exitCode=1;
@@ -194,6 +195,7 @@ for (const overschrijding of [0, 1]) test('laatste opruiming telt mee in totaalb
   assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS', 'budget na laatste opruiming moet beslissen');
   assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.budget.uitgeput, true);
+  assert.deepEqual(r.oorzaakSignalen, [], 'Ongeldige meting levert geen oorzaakcluster');
   assert.equal(r.duurMs, f.plan.budget.totaalMs + overschrijding);
   assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
 });
@@ -227,6 +229,7 @@ test('tijdelijke instrumentmap opruimen valt binnen de gemeten budgetgrens', asy
   const r = await H.vergelijk(f);
   assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS', 'budget na instrumentopruiming moet beslissen');
   assert.equal(r.budget.uitgeput, true);
+  assert.deepEqual(r.oorzaakSignalen, [], 'Ongeldige meting levert geen oorzaakcluster');
 });
 
 // Meetstabiliteit: een tweede uitvoering is geen retry die rood mag wegpoetsen.
@@ -240,6 +243,7 @@ for (const repeat of ['guarantee', 'metric', 'unknown', 'crash']) {
     assert.equal(r.oordeel.voorstel, null);
     assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
     assert.equal(r.waarnemingen.length, 4);
+    assert.deepEqual(r.oorzaakSignalen, [], 'Ongeldige meting levert geen oorzaakcluster');
     assert.equal(r.kolommen.length, 2);
     assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
   });
@@ -268,4 +272,47 @@ test('onvoldoende budget voor herhaling kan een eerste groene uitslag niet kwali
   assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.budget.uitgeput, true);
+  assert.deepEqual(r.oorzaakSignalen, [], 'Ongeldige meting levert geen oorzaakcluster');
+});
+
+const kolommenVan = rijen => rijen.map((garanties, i) => ({
+  commit: String(i).padStart(40, '0'), stand: 'GEMETEN', uitslag: { garanties, maten: {} }
+}));
+test('groepeert uitsluitend gelijke niet-constante meetpatronen als oorzaaksignaal', () => {
+  const k = kolommenVan([{ a: 'FAIL', b: 'FAIL', c: 'PASS' }, { c: 'PASS', b: 'PASS', a: 'PASS' }]);
+  assert.deepEqual(H.oorzaakSignalen(k), [{ garanties: ['a', 'b'],
+    waarnemingen: k.map((x, i) => ({ commit: x.commit, stand: i ? 'PASS' : 'FAIL' })),
+    verband: 'GELIJK_MEETPATROON', causaleConclusie: false }]);
+});
+test('onderscheidende kandidaat ontkracht een gedeeld meetpatroon', () => {
+  const k = kolommenVan([{ a: 'FAIL', b: 'FAIL' }, { a: 'PASS', b: 'FAIL' }, { a: 'PASS', b: 'PASS' }]);
+  assert.deepEqual(H.oorzaakSignalen(k), [], 'Een afwijkende tussenproef verbreekt de groep');
+});
+for (const stand of ['PASS', 'FAIL']) test('constante ' + stand + ' is geen oorzaakcluster', () => {
+  assert.deepEqual(H.oorzaakSignalen(kolommenVan([{ a: stand, b: stand }, { a: stand, b: stand }])), []);
+});
+test('tegengestelde patronen en losse garanties worden niet samengevoegd', () => {
+  assert.deepEqual(H.oorzaakSignalen(kolommenVan([{ a: 'FAIL', b: 'PASS' }, { a: 'PASS', b: 'FAIL' }])), []);
+});
+test('onbekende garantie of ontbrekende uitvoering verhindert groepsvorming', () => {
+  for (const stand of ['UNKNOWN', 'PASS']) {
+    const k = kolommenVan([{ a: 'FAIL', b: 'FAIL', c: 'PASS' }, { a: 'PASS', b: 'PASS', c: stand }]);
+    if (stand === 'PASS') k[1].stand = 'ONBEPAALD';
+    assert.deepEqual(H.oorzaakSignalen(k), []);
+  }
+  assert.deepEqual(H.oorzaakSignalen([]), []);
+  assert.deepEqual(H.oorzaakSignalen(kolommenVan([{ a: 'FAIL', b: 'FAIL' }])), []);
+});
+for (const onderscheid of [false, true]) test('oorzaaksignaal uit echte geïsoleerde kandidaten: ' + onderscheid, async t => {
+  const kandidaten = [{ value: 2, size: 1, cost: 1, mode: 'coupled' }];
+  if (onderscheid) kandidaten.splice(0, 0, { value: 1, size: 2, cost: 2 });
+  const f = fixture(t, kandidaten, { value: 1, size: 2, cost: 2, mode: 'coupled' });
+  const r = await H.vergelijk(f);
+  assert.equal(r.oorzaakSignalen.length, onderscheid ? 0 : 1);
+  if (!onderscheid) {
+    assert.deepEqual(r.oorzaakSignalen[0].garanties, ['correct', 'isolation']);
+    assert.deepEqual(r.oorzaakSignalen[0].waarnemingen.map(x => x.commit), r.kolommen.map(k => k.commit));
+    assert.equal(r.oorzaakSignalen[0].causaleConclusie, false);
+  }
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
 });

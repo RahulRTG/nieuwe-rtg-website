@@ -7,7 +7,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const H = require('../scripts/lib/herhaalhistorie');
 
-function fixture(t, states = ['PASS', 'FAIL', 'PASS', 'FAIL'], unstable = false) {
+function fixture(t, states = ['PASS', 'FAIL', 'PASS', 'FAIL'], unstable = false, linked = false) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-historie-test-'));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
   const git = (...args) => cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
@@ -18,12 +18,12 @@ const x=JSON.parse(fs.readFileSync(path.join(process.argv[2],'state.json')));
 if(x.controller)fs.appendFileSync(x.controller,'\\n// gewijzigde historie');
 ${unstable ? `const p=${counter},n=fs.existsSync(p)?Number(fs.readFileSync(p)):0;fs.writeFileSync(p,String(n+1));if(n>=8)${unstable === 'volgorde' ? 'x.reverse=true;' : "x.state='FAIL';"}` : ''}
 if(x.state==='crash')process.exit(1);
-console.log(JSON.stringify({versie:1,garanties:x.reverse?{isolation:'PASS',contract:x.state}:{contract:x.state,isolation:'PASS'},maten:x.reverse?{onderhoud:x.cost,lagen:x.layers}:{lagen:x.layers,onderhoud:x.cost}}));`);
+console.log(JSON.stringify({versie:1,garanties:x.reverse?{isolation:x.linked?x.state:'PASS',contract:x.state}:{contract:x.state,isolation:x.linked?x.state:'PASS'},maten:x.reverse?{onderhoud:x.cost,lagen:x.layers}:{lagen:x.layers,onderhoud:x.cost}}));`);
   const commit = state => {
     fs.writeFileSync(path.join(root, 'state.json'), JSON.stringify(state));
     git('add', '.'); git('commit', '-m', 'fixture'); return git('rev-parse', 'HEAD');
   };
-  const commits = states.map((state, index) => commit({ state, index, layers: 2, cost: 2 }));
+  const commits = states.map((state, index) => commit({ state, index, linked, layers: 2, cost: 2 }));
   const basis = commits[0], einde = commits.at(-1), instrument = basis;
   const plan = { formaat: 'rtg-herhaalhistorie-v1', basis, einde,
     omgeving: { node: process.version, platform: process.platform, arch: process.arch },
@@ -87,6 +87,7 @@ for (const state of ['UNKNOWN', 'crash']) test('geen overgang over ongemeten tus
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
   assert.equal(r.causaleConclusie, false);
 });
 
@@ -96,6 +97,7 @@ test('instabiele basis over batches verhindert historische conclusie', async t =
   assert.equal(r.reden, 'basis of vergelijker niet stabiel');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
 });
 
 for (const [label, change, error] of [
@@ -135,6 +137,7 @@ test('uitgeput budget levert geen gedeeltelijke historische conclusie', async t 
   assert.equal(r.reden, 'totaalbudget uitgeput');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
   assert.deepEqual(r.metingen, []);
 });
 
@@ -160,6 +163,7 @@ test('gewijzigde historische beoordelaar mag geen volledig verslag afgeven', asy
   assert.equal(r.reden, 'historie-instrument gewijzigd');
   assert.deepEqual(r.overgangen, []);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
 });
 
 test('CLI-historie weigert onbegrensde invoer vóór uitvoering', t => {
@@ -208,4 +212,20 @@ test('latere onbekende meting trekt eerder herstelverloop van deze reeks in', as
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.metingen.length, 2);
   assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
+  assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
+});
+
+test('groepeert herhaalde historische overgangen zonder dubbele basis of oorzaakclaim', async t => {
+  const f = fixture(t, ['FAIL', 'PASS', 'PASS', 'FAIL', 'PASS'], false, true);
+  const r = await H.onderzoek(f);
+  assert.equal(r.stand, 'GEMETEN');
+  assert.equal(r.oorzaakSignalen.length, 1);
+  assert.deepEqual(r.oorzaakSignalen[0].garanties, ['contract', 'isolation']);
+  assert.deepEqual(r.oorzaakSignalen[0].waarnemingen.map(x => x.commit), f.commits);
+  assert.equal(r.oorzaakSignalen[0].causaleConclusie, false);
+});
+test('latere UNKNOWN verwijdert ook een eerder zichtbaar gezamenlijk herstelpatroon', async t => {
+  const r = await H.onderzoek(fixture(t, ['FAIL', 'PASS', 'PASS', 'PASS', 'UNKNOWN'], false, true));
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.deepEqual(r.oorzaakSignalen, [], 'Onvolledige historie levert geen oorzaakcluster');
 });

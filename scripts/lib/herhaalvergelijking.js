@@ -91,6 +91,22 @@ function keuze(kolommen) {
     : { stand: 'REVIEW_NODIG', voorstel: null };
 }
 
+// Gezamenlijk veranderen is een onderzoekssignaal, geen gemeenschappelijke oorzaak.
+function oorzaakSignalen(kolommen) {
+  if (kolommen.length < 2 || !kolommen.every(bekend)) return [];
+  const groepen = new Map();
+  for (const garantie of Object.keys(kolommen[0].uitslag.garanties).sort()) {
+    const patroon = kolommen.map(k => k.uitslag.garanties[garantie]);
+    if (!patroon.includes('PASS') || !patroon.includes('FAIL')) continue;
+    const sleutel = JSON.stringify(patroon);
+    if (!groepen.has(sleutel)) groepen.set(sleutel, { garanties: [],
+      waarnemingen: kolommen.map((k, i) => ({ commit: k.commit, stand: patroon[i] })),
+      verband: 'GELIJK_MEETPATROON', causaleConclusie: false });
+    groepen.get(sleutel).garanties.push(garantie);
+  }
+  return [...groepen.values()].filter(g => g.garanties.length > 1);
+}
+
 // Herkwalificatie vereist een goede basis; geen onafhankelijke goedkeuring.
 function behoud(kolommen) {
   if (!kolommen.every(bekend) ||
@@ -180,7 +196,8 @@ async function vergelijk({ root, plan, basis, instrument }) {
     : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
   return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
     omgeving: plan.omgeving, node: process.version, duurMs, budget, waarnemingen, kolommen, oordeel,
+    oorzaakSignalen: geldig ? oorzaakSignalen(kolommen) : [],
     behoud: geldig ? behoud(kolommen) : 'ONVOLDOENDE_BEWIJS', onafhankelijkeGoedkeuring: false };
 }
 
-module.exports = { budgetControle, planControle, leesUitslag, keuze, vergelijk };
+module.exports = { budgetControle, planControle, leesUitslag, keuze, oorzaakSignalen, vergelijk };

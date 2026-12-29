@@ -40,7 +40,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | # | Vermogen | Aangetroffen bron | Stand en ontbrekend werk |
 |---|---|---|---|
 | 1 | Architectural Intelligence | `scripts/lib/codearchitect.js`, `symbolen.js`, `aanroepgraaf.js`, `impactbereik.js` | Deels: statische relaties en kennisgaten; geen volledig semantisch architectuurbegrip |
-| 2 | Causal Debt Analysis | `scripts/lib/tegenvoorbeeld.js`, `divergentie.js`, `herhaalpakket.js` | Deels: zoeken, krimpen en divergentie voor begrensde proefwerelden; algemene oorzaakclusters ontbreken |
+| 2 | Causal Debt Analysis | `scripts/lib/tegenvoorbeeld.js`, `divergentie.js`, `herhaalpakket.js` | Deels: zoeken, krimpen en divergentie voor begrensde proefwerelden; gedeelde veranderpatronen leveren begrensde onderzoeksgroepen; algemene oorzaakbevestiging ontbreekt |
 | 3 | Counterfactual Architecture Laboratory | `scripts/herhaalpakket.js`, Git-worktrees | Deels: algemene vergelijking met gepind instrument, tweevoudige stabiliteitsmeting en terughoudendheid toegevoegd; ecosysteembrede en onafhankelijke kwalificatie blijven open |
 | 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden en herbeproeving in isolatie; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
@@ -1002,3 +1002,27 @@ budget krijgt, en opnieuw 26 groen na herstel. De bestaande mutatieregistratie
 bindt bron, toets, runtime en logs. De eerdere stabiliteitsmutatie 48/8/48 blijft
 gebonden aan haar historische vergelijkerbron; de gedeelde budgetvalidatie
 wijzigt die bronhash en vormt geen nieuwe uitvoering van die mutatie.
+
+
+### Gedeelde veranderpatronen als oorzaakonderzoek
+
+Vergelijking en historie leveren `oorzaakSignalen` uit dezelfde gevalideerde
+meetkolommen. Twee of meer garanties vormen uitsluitend een groep wanneer hun
+PASS/FAIL-patroon over **alle** gemeten commits gelijk is en beide standen bevat.
+Een onderscheidende tussenproef verbreekt de groep; alleen begin en einde
+vergelijken zou een onjuiste samenhang suggereren. Constante, tegengestelde,
+onbekende, instabiele of onvolledige metingen leveren geen groep. Historie
+gebruikt iedere commit één keer en trekt groepen in bij later ontbrekend bewijs.
+
+Iedere groep bevat garanties, commitgebonden waarnemingen,
+`verband: GELIJK_MEETPATROON` en `causaleConclusie: false`. Gelijk meetgedrag
+bewijst geen gemeenschappelijke oorzaak, semantische gelijkwaardigheid of
+consolidatiebevoegdheid. De bestaande keuze- en behoudsbeslissingen veranderen
+niet. Eén gedeelde functie bedient vergelijking en historie; geen nieuw register,
+architectuurgraaf of uitvoerder. Algemene causale bevestiging blijft open.
+
+De nieuwe tegenproeven reproduceerden het ontbreken van deze uitvoer: 54 van
+82 tests slaagden vóór implementatie. Daarna slagen 143 gecombineerde vergelijking-,
+historie-, transformatie-, retirement- en semantiektests op Node 26.15.1, zonder
+skips. Deze dekking betreft instrumentgedrag, geen onafhankelijke kwalificatie
+van de volledige CURE-opdracht.

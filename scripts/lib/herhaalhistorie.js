@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const cp = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
-const { vergelijk, budgetControle } = require('./herhaalvergelijking');
+const { vergelijk, budgetControle, oorzaakSignalen } = require('./herhaalvergelijking');
 const hash = x => createHash('sha256').update(x).digest('hex');
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const zelfdeUitslag = (a, b) => ['garanties', 'maten'].every(soort =>
@@ -108,6 +108,7 @@ async function onderzoek({ root, plan, basis, einde, instrument }) {
     instrument: plan.instrument, omgeving: plan.omgeving, commits, metingen, duurMs,
     stand: volledig ? 'GEMETEN' : 'ONVOLDOENDE_BEWIJS', reden,
     overgangen: volledig ? overgangen(kolommen) : [],
+    oorzaakSignalen: volledig ? oorzaakSignalen(kolommen) : [],
     herstelverloop: volledig ? herstelverloop(kolommen) : [],
     causaleConclusie: false, onafhankelijkeGoedkeuring: false,
     grens: 'Alleen waargenomen overgangen binnen deze lineaire reeks en scope; geen bewezen oorzaak.' };

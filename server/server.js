@@ -1097,6 +1097,12 @@ const settleFactuur = maakSettlement({ db, save, accounts, fonds, log, dpRegistr
   payOplaadAfronden: (a) => (kern.pay && kern.pay.oplaadAfronden ? kern.pay.oplaadAfronden(a) : null),
   // bevestigt het IBAN waarvandaan is opgeladen, zodat de wachttijd op DIE rekening vervalt
   payIbanBevestigd: (a) => (kern.pay && kern.pay.ibanBevestigd ? kern.pay.ibanBevestigd(a) : null) });
+/* Een afdracht aan de RTFoundation die bij de afwikkeling niet te boeken was,
+   staat als open post en wordt hier ingehaald (kern/settlement.js). De klok
+   kijkt eerst of er iets ligt; meestal is dat niets. */
+setInterval(() => require('./lib/klokbeurt').klokbeurt('afdracht-inhaal', () => settleFactuur.haalAfdrachtenIn(),
+  { als: () => Array.isArray(db.data.afdrachtOpen) && db.data.afdrachtOpen.length > 0 }),
+  Number(process.env.AFDRACHT_INHAAL_MS || 15 * 60000)).unref();
 
 /* De maandfactuur uit het eigen RTG Pay-saldo (kern/factuursaldo.js): de derde
    betaalweg naast kaart en munten. De afschrijving loopt via pay.huisIn en de

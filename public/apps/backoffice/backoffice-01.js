@@ -58,7 +58,7 @@
     loadVerify();
     loadVakbewijzen(); loadLeerstofAfgekeurd();
     loadConcierge();
-    laadTafels();
+    laadTafels(); laadPrijsgarantie();
     loadIncidenten();
     loadSalonNaleving();
     loadOntmoetingen();

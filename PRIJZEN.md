@@ -344,7 +344,19 @@ zaak erkent of betwist, het kantoor komt erbij als het vastloopt. Het bedrag lig
 vast op het moment van melden — wie het bij het rechtzetten mag meegeven, kan een
 verschil van 3 euro voor 999 euro rechtzetten. Er wordt niets automatisch
 beoordeeld en niets automatisch overgemaakt; dat is een besluit, geen omissie.
-Wat er was:*
+Sinds 29 december 2026 hebben alle drie de kanten een scherm: het lid op zijn
+betaalde bestelling, de zaak op Home, het kantoor in de backoffice. Wat er betaald
+is komt van de bon en niet van het lid (`kern/commercie/prijsbon.js`), en erkent de
+zaak, dan gaat haar prijs op de kaart mee omlaag.*
+
+**Nog open, een besluit van de eigenaar: wie betaalt het verschil.** De ronde boekt
+het van `rtg:prijsgarantie`, en geen enkele boeking zet daar geld op; het grootboek
+weigert dus elke uitbetaling met "Onvoldoende saldo". De partnervoorwaarden zeggen
+dat de zaak het verschil rechtzet. Tot dat besluit staat een melding bij lid en
+kantoor als goedgekeurd en nog niet bijgeschreven. Voor `rtg:ledenvoordeel` geldt
+hetzelfde: ook die rekening krijgt nergens geld.
+
+*Wat er was:*
 
 Het plafond is echt gebouwd: de ledenprijs wordt server-side afgekapt op de
 publieke prijs, zowel bij het opslaan van de menukaart als bij het bestellen

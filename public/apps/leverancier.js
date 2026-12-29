@@ -7172,6 +7172,7 @@
       '<button class="obtn primary h-mt80" data-goto="price">'+T('sup.newprice','Nieuwe prijs doorgeven')+'</button></div>';
     if (has('menu')) extra += '<div class="card"><div class="s-e7z6gs">'+T('sup.menu','Menukaart')+'</div><div class="s-de44td">'+(state.menu||[]).length+' '+T('sup.dishesvisible','gerechten zichtbaar voor gasten.')+'</div><button class="obtn h-mt80" data-goto="menu">'+T('sup.viewmenu','Bekijk menu')+'</button></div>';
     $('#homeExtra').innerHTML = extra;
+    laadPrijsMeldingen();
     document.querySelectorAll('#content [data-goto]').forEach(b => b.addEventListener('click', ()=>openTab(b.dataset.goto)));
   }
 
@@ -10146,6 +10147,46 @@
       try { await API.call('/supplier/settings', { geschikt }); toast(T('bh.saved','Opgeslagen, leden zien het direct.')); if (klaar) klaar(); }
       catch(e){ toast(e.message); }
     });
+  }
+  /* ---------- ledenprijsgarantie: een lid zag uw prijs elders lager ----------
+     Op Home en niet onder Bestellingen: ook een zaak zonder kaart kan er een
+     krijgen. Leeg blijft het blok weg. Beslissen is voor de manager. */
+  const pgBedrag = n => new Intl.NumberFormat(document.documentElement.lang || undefined, { style:'currency', currency:'EUR' }).format(n);
+  async function laadPrijsMeldingen(){
+    const wrap = $('#prijsMeldingen'); if (!wrap) return;
+    let lijst = [];
+    try { lijst = (await API.call('/supplier/prijsgarantie', {})).meldingen || []; } catch(e){ Util.vervang(wrap, []); return; }
+    const E = Util.el, mag = !!actor().manager;
+    const stand = { ERKEND: T('pg.z.erkend','Erkend; RTG zet het verschil recht'), BETWIST: T('pg.z.betwist','Betwist; RTG beoordeelt het'),
+      RECHTGEZET: T('pg.z.recht','Rechtgezet'), AFGEWEZEN: T('pg.z.af','Afgewezen door RTG') };
+    const doe = async (pad, body, klaar) => {
+      try { await API.call('/supplier/prijsgarantie/' + pad, body); toast(klaar); await refresh(); } catch(e){ toast(e.message); }
+    };
+    const kaart = m => {
+      const stuk = pgBedrag(m.gezien / m.aantal);
+      return E('div', { class: 'order', dataset: { pm: m.id } },
+        E('div', { class: 'top' },
+          E('div', {},
+            E('div', { class: 'who' }, m.omschrijving + ' · ', E('span', { class: 'cn' }, m.codenaam || '')),
+            E('div', { class: 'ref' }, (m.ref ? m.ref + ' · ' : '') + timeAgo(m.at))),
+          E('div', { class: 'amt' }, pgBedrag(m.verschil))),
+        E('p', { class: 'softline' }, T('pg.z.zag','Betaalde') + ' ' + pgBedrag(m.betaald / m.aantal) + ', ' + T('pg.z.bijU','zag bij u') + ' ' + stuk + ' ' +
+          T('pg.z.perstuk','per stuk') + (m.bewijs ? '. ' + m.bewijs : '.')),
+        m.status !== 'GEMELD' ? E('p', { class: 'softline' }, (m.status === 'RECHTGEZET' && !m.verrekend ? T('pg.z.goed','Goedgekeurd door RTG') : stand[m.status]) + (m.reden ? ': ' + m.reden : ''))
+          : mag ? E('div', { class: 'acts' },
+            E('button', { class: 'obtn primary js-pgja', onclick: () => doe('erken', { id: m.id }, T('pg.z.ok','Erkend. Uw prijs is aangepast waar die op de kaart staat.')) },
+              T('pg.z.klopt','Klopt, zet mijn prijs op') + ' ' + stuk),
+            E('button', { class: 'obtn warn js-pgnee', onclick: () => {
+              const reden = window.prompt(T('pg.z.waarom','Waarom klopt dit niet? Het lid en RTG lezen uw antwoord.'));
+              if (reden && reden.trim()) doe('betwist', { id: m.id, reden: reden.trim() }, T('pg.z.door','Doorgegeven aan RTG.'));
+            } }, T('pg.z.nee','Klopt niet')))
+          : E('p', { class: 'softline' }, T('pg.z.manager','Een manager van uw zaak antwoordt hierop.')));
+    };
+    const open = lijst.filter(m => m.status === 'GEMELD'), rest = lijst.filter(m => m.status !== 'GEMELD').slice(0, 5);
+    Util.vervang(wrap, lijst.length ? [E('div', { class: 'card' },
+      E('div', { class: 'tt-h' }, T('pg.z.kop','Ledenprijsgarantie')),
+      E('p', { class: 'softline' }, T('pg.z.uitleg','Een lid zag uw eigen prijs lager dan in de app. Het gaat alleen om uw eigen prijzen.')),
+      open.concat(rest).map(kaart))] : []);
   }
   /* Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag.
      Oude antwoorden mogen een vervangen scherm of sessie niet vullen. */

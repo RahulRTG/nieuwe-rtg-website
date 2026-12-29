@@ -1,5 +1,103 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## RTG Social: uitvoeringscontract en gedeelde groepsleesgrens - 29 december 2026
+
+Basis `152d98cbaf051a372a3237a26946bea315f765fb`, branch
+`codex/rtg-social-context`. Beide eigenaarsopdrachten staan als bindend contract
+in `docs/rtg-social.md`. Het volledige programma en de capability-behoudsmatrix
+zijn nog niet gekwalificeerd. Eerlijke distributie, Attention Policy,
+contextinstellingen en integratie van de sociale ervaring blijven open.
+
+De communicatiekern gebruikt nu de bestaande actuele blokkaderegel voor
+inbox, directe groepslezing, zoeken, AI-draad, online/typen en realtime seinen.
+Een extra leesfilter kan de bronpoort alleen beperken. De sorteertijd van een
+groep volgt het zichtbare bericht. Persoonlijke historie en organisatieactoren
+blijven behouden. Er is geen nieuwe collectie, gegevensmigratie of route.
+
+Op de oorspronkelijke code falen de vier nieuwe HTTP-proeven voor zoeken,
+samenvatten, concept en afspraken. Na herstel slagen 91 gerichte tests zonder
+skips op Node 24.18.0. Drie afzonderlijke verwijderingen van het zoekfilter,
+AI-filter en realtimefilter worden door de regressies gevangen. Bewijs staat
+lokaal in `.release/rtg-social/`: `http-reproductie.log`,
+`regressie-definitief.log` en `mutatie-{zoek,ai,realtime}.log`.
+De brede broncontrole meldt drie achterlopende afgeleide documenten
+(ARCHITECTUUR, BEWIJS, FUNCTIES); dit is geen groene repositorykwalificatie.
+De voorgeschreven Node 26.15.1, volledige CI, PostgreSQL, browsers en
+releasepoorten zijn met deze deelreeks niet gekwalificeerd.
+
+CURE: schuldreductie sluit de gereproduceerde groepslekken; consolidatie
+verbindt bestaande lees- en seinpaden aan hetzelfde bronbeleid; retirement
+verwijdert twee rechtstreekse berichtlezingen, geen API of historische data.
+Bredere retentie, privacy-instellingen en alle overige productcriteria blijven
+open. PR #839 en verzameltak #836 bevatten verwante bronblokkades, maar de
+gecontroleerde open PR's bevatten deze gewijzigde comm-bestanden niet.
+Geen push, merge of deployment uitgevoerd. Volgende stap: levenscontext
+los van gesprekstype en bevoegdheid door de bestaande communicatiekern voeren.
+
+
+### Vervolg: levenscontext in de bestaande communicatiekern
+
+Op basis van bovenstaande commit en het lokale vervolg `f3a2a3af1` zijn
+levenscontext, gesprekstype en deelname afzonderlijk gehouden. Het gedeelde
+woordenboek woont bij Wereld; Comm leidt de organisatie uitsluitend uit de
+bestaande bedrijfsactoren af. Oude privé- en collegasleutels blijven gelijk.
+Familie en beste vrienden krijgen een eigen idempotente gesprekssleutel tussen
+dezelfde personen. Er is geen tweede berichtenvoorraad of datamigratie.
+
+Inbox, zoeken, directe lezing en Rahul gebruiken dezelfde selectie. Een
+verkeerde context weigert ook sturen, bewerken, wissen, reacties, leesstand,
+concepten, typen en porren vóór de handeling. Alles is geen gespreksdoel en
+sluit dating uit; de gewone ledeningang kan geen dating- of werkgesprek maken.
+De bestaande bronrechten blijven altijd vereist.
+
+Het bestaande communicatiescherm heeft een contextkeuze en een expliciete
+keuze bij een nieuw gesprek. Wisselen bewaart eerst het concept en verwijdert
+de oude gespreksweergave. Een laat zoek- of AI-antwoord wordt niet in een
+andere context getoond. Deeplinks lezen het gesprek rechtstreeks vóór de
+inbox, ook wanneer het gesprek uit die lijst is gehaald.
+
+Verificatie: 143 tests geslaagd op Node 24.18.0 én Node 26.15.1, nul skips,
+inclusief echte HTTP-routes,
+Chromium, zakelijke/gast-/sollicitatiegesprekken en bestaande dienstgrenzen
+(`.release/rtg-social/context-definitief.log` en `context-node26.log`).
+De volledige statische broncontrole slaagt op Node 26.15.1
+(`check-context-node26.log`), na regeneratie van de afgeleide documenten en
+OBJECTMODEL/COMMERCE. Volledige CI, PostgreSQL, routedekking en de gecombineerde
+PR-kandidaat zijn hiermee niet gekwalificeerd. Het plan op de schone kandidaat
+selecteert 317 unit- en 15 browserbestanden: boven de incrementele grens van
+80, dus de volledige CI blijft vereist (`pr-ready-plan-context.log`).
+Afzonderlijke mutaties van de
+paarsleutel, selectiefilter, bedrijfsgrens, AI-doorgifte, schrijfpoort en het
+browserzoekfilter zijn gevangen. De eerste HTTP-ronde ontdekte een ontbrekende
+doorgifte in de dienstinterface; die is hersteld. Een browserproef gebruikte
+aanvankelijk een onjuiste exacte tekstselector inclusief tijd; de selector is
+op de echte berichtbel gericht, zonder de gedragsnorm te versoepelen.
+
+CURE: één contextwoordenboek en één Comm-adapter vervangen verspreide
+contextinterpretatie; de zoek-/AI-/schrijfgrenzen zijn controleerbaar.
+Retirement verwijdert de inboxafhankelijkheid van een deeplink. Geen oude
+route, collectie of historie is verwijderd. De capability-inventarisatie is
+nog geen volledig bewezen behoudsmatrix. Eigen kringen, contextinstellingen,
+de globale sociale schil, aandachtbeleid, vertraagde media, eerlijke
+verspreiding, retentie en paginering blijven open.
+
+Integratie: PR #836 op `05847a3372f155144b7093a14a770fc46614fca4`
+bevat #830 en heeft twee tekstuele samenvoegpunten in `comm.html`: de
+API-helper moet zowel levenscontext als sessiecontrole behouden; de fouttak
+moet ook de widgetcontext wissen. PR #821 op
+`2286ee7247e4e211817fb74d9e6c87ee2c87c8a0` heeft één samenvoegpunt:
+behoud de nieuwe zoektekst én de centrale ontwerpknop. De browsertoets voegt
+zonder tekstconflict samen met #821. De vergelijkingen staan lokaal in
+`.release/rtg-social/integratie/rapport.json`; lokale `.resolved`-bestanden
+behouden beide kanten en zijn op JavaScript-syntaxis gecontroleerd. De Code
+Architect-poort blijft open wegens overlap en onvolledige impactcontext.
+Dit is geen kwalificatie van de
+samengestelde PR's. Er is niets gepusht of aan een andere agenttak gewijzigd.
+
+Volgende integratiestap: deze afgebakende bronwijzigingen samenbrengen met de
+bestaande widget- en scherm-PR's en de gecombineerde kandidaat toetsen. De
+volledige productopdracht blijft het contract in `docs/rtg-social.md`.
+
 
 ## Rahul Universal Intelligence — in uitvoering, 29 december 2026
 

@@ -56,7 +56,12 @@ test('het budget is een eigen keuze; gebruikt komt uit de klokuren', () => {
   assert.ok(m.personeelsbudgetZet(o, 2500).ok);
   const p = m.personeelsbudget(o);
   assert.deepEqual([p.gebruikt, p.procent, p.over], [2000, 80, 500]);
-  assert.match(p.grondslag, /standaardbedrag/);
+  assert.match(p.grondslag, /voorbeeld van Magnaat Test/);
+  kosten.uurloon = null;
+  const zonder = m.personeelsbudget(o);
+  assert.equal(zonder.gemeten, false); assert.equal(zonder.gebruikt, undefined, 'geen verzonnen of nul-bedrag');
+  assert.match(zonder.reden, /nog geen uurloon.*100 uren/);
+  kosten.uurloon = 16;
   kosten.uren = 0;
   assert.deepEqual(m.personeelsbudget(o), { gemeten: false, budget: 2500, reden: 'Deze maand zijn nog geen uren geklokt.' });
   m.personeelsbudgetZet(o, 0);

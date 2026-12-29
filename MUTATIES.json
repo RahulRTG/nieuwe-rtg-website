@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T15:45:33.774Z",
-    "commit": "57f0b6a4",
+    "op": "2026-12-29T19:37:03.946Z",
+    "commit": "126c2941",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -11597,6 +11597,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 10,
+      "scherp": "gezakt"
+    },
+    "kantoorrahul.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "kantoorregisters.e2e.js": {

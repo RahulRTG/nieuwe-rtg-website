@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T11:20:51.155Z",
-   "commit": "4cac460e5",
+   "op": "2026-12-29T11:33:22.959Z",
+   "commit": "125d5c51a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1759,6 +1759,7 @@
      "server/kern/hulpdienst/index.js",
      "server/kern/hulpdienst/meldkamer.js",
      "server/kern/hulpdienst/zorg.js",
+     "server/kern/huurapk.js",
      "server/kern/huurherhaal.js",
      "server/kern/ideeen-uitwerking.js",
      "server/kern/ideeen.js",
@@ -7089,7 +7090,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "c77d3b50a06f3f24",
+  "ROUTEBRON.json": "91995a939172ba49",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -25564,7 +25565,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/voertuigen/huur.js",
-    "regel": 46,
+    "regel": 34,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -25577,7 +25578,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/voertuigen/huur.js",
-    "regel": 119,
+    "regel": 107,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -25590,7 +25591,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/voertuigen/huur.js",
-    "regel": 157,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -25603,7 +25604,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/voertuigen/huur.js",
-    "regel": 95,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -25616,7 +25617,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/voertuigen/huur.js",
-    "regel": 140,
+    "regel": 128,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -79921,7 +79922,7 @@
    "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/member/voertuigen/huur.js",
-    "regel": 37,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "beschermd",

@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T11:20:51.155Z",
-  "commit": "4cac460e5",
+  "op": "2026-12-29T11:33:22.959Z",
+  "commit": "125d5c51a",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1757,6 +1757,7 @@
     "server/kern/hulpdienst/index.js",
     "server/kern/hulpdienst/meldkamer.js",
     "server/kern/hulpdienst/zorg.js",
+    "server/kern/huurapk.js",
     "server/kern/huurherhaal.js",
     "server/kern/ideeen-uitwerking.js",
     "server/kern/ideeen.js",
@@ -21543,31 +21544,31 @@
   {
    "route": "POST /api/huur/boek",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 46,
+   "regel": 34,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/foto",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 119,
+   "regel": 107,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/locatie",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 157,
+   "regel": 145,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/mijn",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 95,
+   "regel": 83,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/sos",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 140,
+   "regel": 128,
    "samengesteld": false
   },
   {
@@ -46623,7 +46624,7 @@
   {
    "route": "POST /api/verhuur/aanbod",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 37,
+   "regel": 25,
    "samengesteld": false
   },
   {

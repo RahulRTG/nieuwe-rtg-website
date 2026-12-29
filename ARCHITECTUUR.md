@@ -19,9 +19,9 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5831 |
-| servermodules (`server/**/*.js`) | 5722 |
+| servermodules (`server/**/*.js`) | 5723 |
 | routebestanden (`server/routes/**`) | 722 |
-| kernmodules (`server/kern/**`) | 3589 |
+| kernmodules (`server/kern/**`) | 3590 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 493 |
 | toetsbestanden (`test/*.test.js`) | 3472 |
@@ -158,9 +158,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1319 |
+| kern-namen die routes aanraken | 1318 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1126 |
+| daarvan door precies één domein | 1125 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 

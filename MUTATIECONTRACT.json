@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T11:20:47.315Z",
-  "commit": "4cac460e5",
+  "op": "2026-12-29T11:33:18.879Z",
+  "commit": "125d5c51a",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
@@ -11,15 +11,14 @@
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
   "totaal": 5698,
-  "geclassificeerd": 5697,
+  "geclassificeerd": 5698,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3135,
-   "NOT_APPLICABLE": 1412,
+   "NOT_APPLICABLE": 1413,
    "PROTECTED": 877,
-   "INTENTIONALLY_NON_IDEMPOTENT": 273,
-   "LEGACY_PENDING_CLASSIFICATION": 1
+   "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2635,
+  "vastgesteldDoorMens": 2636,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
    "AUTHENTICATED": 4692,
@@ -881,6 +880,12 @@
   },
   {
    "route": "POST /api/supplier/guest/aangekomen",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/inrichting",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -126784,23 +126789,25 @@
    "voorstelGrond": null
   },
   {
-   "mutatieId": "supplier.inrichting",
+   "mutatieId": "supplier.inrichting.beeld",
    "route": "POST /api/supplier/inrichting",
-   "semantiek": null,
+   "semantiek": {
+    "klasse": "idempotent"
+   },
    "duplicaatregel": "leest",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": null,
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
    },
    "bewijs": null,
-   "stand": "LEGACY_PENDING_CLASSIFICATION",
-   "herkomst": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
-   "voorstelGrond": "niet gemeten"
+   "voorstelGrond": null
   },
   {
    "mutatieId": "supplier.inrichting.basis",

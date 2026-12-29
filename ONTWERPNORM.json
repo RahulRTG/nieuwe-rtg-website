@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 91,
+    "schermenMetStijlblok": 89,
     "important": 7396
   },
   "uitzonderingen": [],
@@ -1050,12 +1050,6 @@
       "important": 0,
       "hex": 3
     },
-    "public/apps/klankwerk-kantoor.html": {
-      "blokken": 1,
-      "bytes": 2518,
-      "important": 0,
-      "hex": 3
-    },
     "public/apps/klankwerk.html": {
       "blokken": 2,
       "bytes": 7439,
@@ -1271,12 +1265,6 @@
       "bytes": 11774,
       "important": 0,
       "hex": 44
-    },
-    "public/apps/spelscherm.html": {
-      "blokken": 1,
-      "bytes": 1723,
-      "important": 0,
-      "hex": 12
     },
     "public/apps/sport.html": {
       "blokken": 1,

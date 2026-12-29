@@ -190,7 +190,9 @@
     "buitendienst",
     "commandkantoor",
     "zaakpay",
-    "zaakwebsite"
+    "zaakwebsite",
+    "naamkantoor",
+    "spelscherm"
   ],
   "themabaar": [
     "--ds-grond",
@@ -512,6 +514,8 @@
     "public/apps/gemeentepda.html": "test/buitendienst-ds.e2e.js",
     "public/apps/command.html": "test/commandkantoor-ds.e2e.js",
     "public/apps/zaakpay.html": "test/zaakpay-ds.e2e.js",
-    "public/apps/zaakweb.html": "test/zaakwebsite-ds.e2e.js"
+    "public/apps/zaakweb.html": "test/zaakwebsite-ds.e2e.js",
+    "public/apps/klankwerk-kantoor.html": "test/naamkantoor-ds.e2e.js",
+    "public/apps/spelscherm.html": "test/spelscherm-ds.e2e.js"
   }
 }

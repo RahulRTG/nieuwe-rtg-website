@@ -2517,3 +2517,47 @@ laadtekst af; dat is vervangen door de tekst "Laden". De 912 verlopen
 APPWERKT-bewijzen blijven open voor release. Logs:
 `.review/zaakwerk-build-final.log`, `.review/zaakwerk-ds-final.log`,
 `.review/zaakwerk-check-final2.log`. Niet samengevoegd of live gepubliceerd.
+
+## 29 december 2026 — naamaanvragen en gedeeld spelscherm
+
+`klankwerk-kantoor.html` en `spelscherm.html` gebruiken het centrale designsysteem
+met scoped componenten `naamkantoor` en `spelscherm`. De oude stijlblokken en
+losse stijlbladen zijn verwijderd. Stand: **228/332 HTML-schermen**, 104 resterend.
+
+In het kantoor leest Edge de naamaanvragen opnieuw. Goedkeuren en afwijzen
+blijven menselijke bronhandelingen met de bestaande kantoorbevoegdheid.
+Een mislukte bronopvraag wist oude kaarten en exportgegevens; een mislukte
+beslissing geeft geen succesmelding. Annuleren van de bevestiging schrijft niets.
+
+Het gedeelde spelscherm krijgt een vrijstaand lippenicoon met toegankelijke
+uitleg, sluitbediening en focusterugkeer. Het laadt geen persoonlijke Edge-shell.
+De bestaande projectiesessie, spelstand en telefoonbediening blijven behouden.
+Een gevonden privacyfout is hersteld: lokale toegankelijkheidsvoorkeuren blijven
+werken, maar een achtergebleven accounttoken wordt op een projectiescherm niet
+gebruikt om persoonlijke voorkeuren op te halen.
+
+**49 afzonderlijke lokale tests geslaagd**: 35 domein-, browser- en
+toegankelijkheidscontroles plus 14 desktopcontroles. De twee nieuwe schermproeven
+controleren drie thema's op 390/820/1440 pixels, RTL, 200% tekst, uitsluitend
+DS-stijlen en één Edge. De bestaande vier-spelerprojectie bewijst dat de geheime
+spelkaart zowel uit de projectie-DOM als uit de netwerkgegevens blijft.
+Drie verouderde Foundation-desktopverwachtingen zijn aangepast aan de huidige
+schermen, inclusief controle van de daadwerkelijk opgeslagen agenda-inhoud.
+
+Bewijs: `.review/uitgave-projectie-final-tests.log`,
+`.review/uitgave-projectie-desktop-final.log`,
+`.review/projectie-privacy-final.log`; beelden:
+`.review/uitgave-projectie-beelden/`. Mobiele en desktopbeelden zijn bekeken.
+De build vereiste nieuwe brongebonden websitebeelden; alle drie zijn opnieuw
+vastgelegd en visueel gecontroleerd. De build en DS-controle (228 schermen,
+geen schendingen) slagen. De repositorycontrole vereiste vervolgens vernieuwing
+van het taalbewijs door de gewijzigde bouwstempel.
+
+Dit is lokale schermvalidatie, geen productiekwalificatie van EAP of Trust Anchor.
+De 912 verlopen APPWERKT-bewijzen blijven open voor release. Niet samengevoegd
+of live gepubliceerd.
+
+Na vernieuwing van het taalbewijs (27 aanvullende controles geslaagd) slagen
+alle 78 repositoryregels. Logs: `.review/uitgave-projectie-build-final.log`,
+`.review/uitgave-projectie-ds-final.log`, `.review/uitgave-projectie-taal.log`,
+`.review/uitgave-projectie-check-final2.log`.

@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-29T05:26:16.369Z",
-  "commit": "fe8b59ce3d",
+  "op": "2026-12-29T20:08:57.473Z",
+  "commit": "72666cd0",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.15.1",
+  "node": "v22.24.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -80,6 +80,7 @@
     "server/backupketenstand.js",
     "server/backupstand.js",
     "server/bedrijf/aansluiting.js",
+    "server/bedrijf/bankingos.js",
     "server/bedrijf/bedrijfsprofiel.js",
     "server/bedrijf/beeld-consolidatie.js",
     "server/bedrijf/beeld.js",
@@ -766,8 +767,18 @@
     "server/kern/bank/uitgang.js",
     "server/kern/bank/walletbrug.js",
     "server/kern/bank/zakelijk.js",
+    "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/invoer.js",
+    "server/kern/bankingos/lijstafstemming.js",
+    "server/kern/bankingos/maandafstemming.js",
+    "server/kern/bankingos/metingen.js",
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/uitvoer.js",
+    "server/kern/bankingos/voorwaarden.js",
     "server/kern/bankpositie.js",
     "server/kern/bankregie/autorisatie.js",
+    "server/kern/bankregie/geldmodel.js",
     "server/kern/bankregie/index.js",
     "server/kern/bankregie/instellingen.js",
     "server/kern/bankregie/nood.js",
@@ -4136,6 +4147,7 @@
     "server/lib/idemring.js",
     "server/lib/idemsleutels-aankomst.js",
     "server/lib/idemsleutels-afleidrest.js",
+    "server/lib/idemsleutels-bankingos.js",
     "server/lib/idemsleutels-basis.js",
     "server/lib/idemsleutels-beelden.js",
     "server/lib/idemsleutels-beraad.js",
@@ -4262,6 +4274,7 @@
     "server/lib/mutatiecontracten-appstore-samen.js",
     "server/lib/mutatiecontracten-arrival.js",
     "server/lib/mutatiecontracten-assetaanvraag.js",
+    "server/lib/mutatiecontracten-bankingos.js",
     "server/lib/mutatiecontracten-bedrijfsvoorstellen.js",
     "server/lib/mutatiecontracten-beelden.js",
     "server/lib/mutatiecontracten-beleidsmotor.js",
@@ -4950,6 +4963,7 @@
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/doossleutels.js",
     "server/routes/kantoren/geld.js",
+    "server/routes/kantoren/geld/bankingos.js",
     "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
     "server/routes/kantoren/geld/terugval.js",
@@ -5732,6 +5746,7 @@
     "server/kern/autoverkoop",
     "server/kern/avond",
     "server/kern/bank",
+    "server/kern/bankingos",
     "server/kern/bankregie",
     "server/kern/bedrijfsmaat",
     "server/kern/beleidsmotor",
@@ -5970,6 +5985,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6063,6 +6079,39 @@
      "pad": "server/data"
     },
     {
+     "pad": "server/data/backups"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798569903409-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798570549556-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798570549556-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798573249187-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798573249187-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/journaal"
+    },
+    {
+     "pad": "server/data/quarantaine"
+    },
+    {
+     "pad": "server/data/vertaalkast"
+    },
+    {
      "pad": "server/db"
     },
     {
@@ -6148,6 +6197,9 @@
     },
     {
      "pad": "server/kern/bank"
+    },
+    {
+     "pad": "server/kern/bankingos"
     },
     {
      "pad": "server/kern/bankregie"
@@ -6831,6 +6883,12 @@
      "pad": "server/opzet"
     },
     {
+     "pad": "server/opzet/data"
+    },
+    {
+     "pad": "server/opzet/data/theater"
+    },
+    {
      "pad": "server/papieren"
     },
     {
@@ -7030,17 +7088,19 @@
     }
    ],
    "omgevingGekopieerd": true,
-   "omgeving": [],
+   "omgeving": [
+    "SANDBOX_NODE_STARTUP"
+   ],
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 22
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 708,
-  "bewaakt": 620,
+  "zonderBewakerslaag": 711,
+  "bewaakt": 623,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -7077,12 +7137,12 @@
  "klachten": [],
  "perWacht": [
   {
-   "naam": "werkPoort",
-   "aantal": 108
+   "naam": "poort",
+   "aantal": 110
   },
   {
-   "naam": "poort",
-   "aantal": 107
+   "naam": "werkPoort",
+   "aantal": 108
   },
   {
    "naam": "klasVan",
@@ -7435,6 +7495,24 @@
    "bestand": "server/bedrijf/it.js:77",
    "staat": "bewaakt",
    "wacht": "werkPoort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/beeld",
+   "bestand": "server/bedrijf/bankingos.js:37",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/doe",
+   "bestand": "server/bedrijf/bankingos.js:46",
+   "staat": "bewaakt",
+   "wacht": "poort"
+  },
+  {
+   "sleutel": "POST /api/bedrijf/bankingos/uitvoer",
+   "bestand": "server/bedrijf/bankingos.js:62",
+   "staat": "bewaakt",
+   "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/beeld",

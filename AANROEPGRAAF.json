@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "6dd0e1fde",
+  "commit": "ba1ad1af2",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -255,6 +255,7 @@
     "server/config.js",
     "server/config/adressoort.js",
     "server/config/connection-realtime-evidence.js",
+    "server/config/eigen-instelling.js",
     "server/config/evidence-runner-trust.js",
     "server/config/external-machine-evidence.js",
     "server/config/external-release-schema.js",
@@ -752,6 +753,7 @@
     "server/kern/bank/entiteit.js",
     "server/kern/bank/grootboek.js",
     "server/kern/bank/hart.js",
+    "server/kern/bank/hoofdboek.js",
     "server/kern/bank/huis.js",
     "server/kern/bank/incasso.js",
     "server/kern/bank/index.js",
@@ -769,11 +771,15 @@
     "server/kern/bank/walletbrug.js",
     "server/kern/bank/zakelijk.js",
     "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/bankbestand-vorm.js",
+    "server/kern/bankingos/bankbestand.js",
     "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/camt053.js",
     "server/kern/bankingos/invoer.js",
     "server/kern/bankingos/lijstafstemming.js",
     "server/kern/bankingos/maandafstemming.js",
     "server/kern/bankingos/metingen.js",
+    "server/kern/bankingos/mt940.js",
     "server/kern/bankingos/rekenen.js",
     "server/kern/bankingos/uitvoer.js",
     "server/kern/bankingos/voorwaarden.js",
@@ -1080,6 +1086,7 @@
     "server/kern/comm/bericht.js",
     "server/kern/comm/bronnen.js",
     "server/kern/comm/collega.js",
+    "server/kern/comm/context.js",
     "server/kern/comm/deelnemer.js",
     "server/kern/comm/dm.js",
     "server/kern/comm/gast-lijn.js",
@@ -1560,6 +1567,7 @@
     "server/kern/fiscaal/landen.js",
     "server/kern/fiscaal/maandomzet.js",
     "server/kern/fiscaal/meegeleverd/index.js",
+    "server/kern/fiscaal/omzetposten.js",
     "server/kern/fiscaal/preflight.js",
     "server/kern/fiscaal/rapporten.js",
     "server/kern/fiscaal/regel-btw.js",
@@ -1936,7 +1944,7 @@
     "server/kern/kantoorwereld.js",
     "server/kern/kantoorwissen.js",
     "server/kern/kappen.js",
-    "server/kern/kasbonnen.js",
+    "server/kern/kassa/bonlade.js",
     "server/kern/kassa/bonregels.js",
     "server/kern/kassa/herhaling.js",
     "server/kern/ketenchat.js",
@@ -2764,6 +2772,7 @@
     "server/kern/onboarding/vergeten.js",
     "server/kern/ondernemerpoort.js",
     "server/kern/onderneming/aanvraag.js",
+    "server/kern/onderneming/antwoord.js",
     "server/kern/onderneming/beeld.js",
     "server/kern/onderneming/belasting.js",
     "server/kern/onderneming/bestuur-handelingen.js",
@@ -2800,6 +2809,7 @@
     "server/kern/onderneming/oprichting.js",
     "server/kern/onderneming/oprichtingsvoorwaarden.js",
     "server/kern/onderneming/ouderdom.js",
+    "server/kern/onderneming/personeelsbudget.js",
     "server/kern/onderneming/pijplijn-opvolging.js",
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
@@ -3715,6 +3725,7 @@
     "server/kern/stuur/luspakket.js",
     "server/kern/stuur/lusregels.js",
     "server/kern/stuur/lusstap-herkomst.js",
+    "server/kern/stuur/lusstap-kaart.js",
     "server/kern/stuur/lusstap-plan.js",
     "server/kern/stuur/lusstap.js",
     "server/kern/stuur/mandaat.js",
@@ -4050,6 +4061,7 @@
     "server/kern/wereld/feed.js",
     "server/kern/wereld/inzicht.js",
     "server/kern/wereld/koppel.js",
+    "server/kern/wereld/levenscontext.js",
     "server/kern/wereld/lijsten.js",
     "server/kern/wereld/netwerk.js",
     "server/kern/wereld/opslag.js",
@@ -4604,6 +4616,7 @@
     "server/middleware/compressie-json.js",
     "server/middleware/compressie.js",
     "server/middleware/csp.js",
+    "server/middleware/eigen-instelling.js",
     "server/middleware/foundation-nog-gesloten.js",
     "server/middleware/foundation-productiepoort.js",
     "server/middleware/foundation-veilige-uitgangen.js",
@@ -5335,6 +5348,7 @@
     "server/routes/spellen/projectie.js",
     "server/routes/sportclub.js",
     "server/routes/spraaktekst.js",
+    "server/routes/sso-instelling.js",
     "server/routes/sso-saml.js",
     "server/routes/sso.js",
     "server/routes/stad.js",
@@ -6888,38 +6902,38 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 5810,
+  "bestanden": 5824,
   "nietGelezen": 0,
-  "aanroepen": 222783,
-  "kanten": 40073,
-  "kantenLokaal": 24245,
-  "kantenIngevoerd": 4930,
-  "kantenLid": 4175,
-  "kantenViaKern": 5326,
-  "kantenModuleAlsFunctie": 362,
+  "aanroepen": 223379,
+  "kanten": 40223,
+  "kantenLokaal": 24310,
+  "kantenIngevoerd": 4970,
+  "kantenLid": 4217,
+  "kantenViaKern": 5328,
+  "kantenModuleAlsFunctie": 363,
   "kantenLidOpInvoer": 403,
   "kantenUitFabriek": 632,
-  "kantenViaKernZonderSymbool": 4782,
+  "kantenViaKernZonderSymbool": 4784,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 162475,
-  "onopgelosteNamen": 17052,
+  "onopgelosteAanroepen": 162874,
+  "onopgelosteNamen": 17087,
   "onopgelostNaarSoort": {
-   "ingebouwd": 45207,
-   "externeModule": 1270,
-   "kader": 13493,
-   "contextobject": 22634,
-   "uitgepaktObject": 1871,
-   "lokaleWaarde": 30602,
-   "methodeOpWaarde": 45973,
-   "overig": 1425
+   "ingebouwd": 45322,
+   "externeModule": 1275,
+   "kader": 13503,
+   "contextobject": 22660,
+   "uitgepaktObject": 1875,
+   "lokaleWaarde": 30680,
+   "methodeOpWaarde": 46125,
+   "overig": 1434
   },
   "opgelostPct": 27.1,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
-  "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 16223,
-  "routesMetSymbool": 3544,
-  "routeSymboolKanten": 7702
+  "doelNietVastTeStellen": 126,
+  "symbolenMetAanroeper": 16283,
+  "routesMetSymbool": 3545,
+  "routeSymboolKanten": 7709
  },
  "routeNaarSymbool": [
   {
@@ -9755,6 +9769,46 @@
    ]
   },
   {
+   "route": "POST /api/comm/inbox",
+   "bestand": "server/routes/member/comm.js",
+   "symbolen": [
+    "server/server.js#geenGast",
+    "server/routes/member/comm.js#mij",
+    "server/kern/comm/context.js#past",
+    "server/routes/member/comm.js#fout"
+   ]
+  },
+  {
+   "route": "POST /api/comm/gesprek",
+   "bestand": "server/routes/member/comm.js",
+   "symbolen": [
+    "server/server.js#geenGast",
+    "server/routes/member/comm.js#mij",
+    "server/kern/comm/context.js#eisSelectie",
+    "server/routes/member/comm.js#fout"
+   ]
+  },
+  {
+   "route": "POST /api/comm/begin",
+   "bestand": "server/routes/member/comm.js",
+   "symbolen": [
+    "server/server.js#geenGast",
+    "server/routes/member/comm.js#mij",
+    "server/kern/comm/context.js#voorDeelnemers",
+    "server/routes/member/comm.js#fout"
+   ]
+  },
+  {
+   "route": "POST /api/comm/stuur",
+   "bestand": "server/routes/member/comm.js",
+   "symbolen": [
+    "server/server.js#geenGast",
+    "server/routes/member/comm.js#contextVoor",
+    "server/routes/member/comm.js#mij",
+    "server/routes/member/comm.js#fout"
+   ]
+  },
+  {
    "route": "POST /api/genootschap/pas-aan",
    "bestand": "server/routes/member/genootschap.js",
    "symbolen": [
@@ -11182,6 +11236,16 @@
     "server/routes/supplier/kassa/premium.js#lijst",
     "server/server.js#null",
     "server/routes/supplier/kassa/premium.js#nuIso"
+   ]
+  },
+  {
+   "route": "POST /api/supplier/pos/sale",
+   "bestand": "server/routes/supplier/kassa/verkoop.js",
+   "symbolen": [
+    "server/opzet/link-koppeling.js#null",
+    "server/server.js#null",
+    "server/kern/kassa/bonlade.js#bonErbij",
+    "server/kern/kassa/bonregels.js#bonregels"
    ]
   },
   {
@@ -14125,42 +14189,6 @@
    ]
   },
   {
-   "route": "POST /api/comm/inbox",
-   "bestand": "server/routes/member/comm.js",
-   "symbolen": [
-    "server/server.js#geenGast",
-    "server/routes/member/comm.js#mij",
-    "server/routes/member/comm.js#fout"
-   ]
-  },
-  {
-   "route": "POST /api/comm/gesprek",
-   "bestand": "server/routes/member/comm.js",
-   "symbolen": [
-    "server/server.js#geenGast",
-    "server/routes/member/comm.js#mij",
-    "server/routes/member/comm.js#fout"
-   ]
-  },
-  {
-   "route": "POST /api/comm/begin",
-   "bestand": "server/routes/member/comm.js",
-   "symbolen": [
-    "server/server.js#geenGast",
-    "server/routes/member/comm.js#mij",
-    "server/routes/member/comm.js#fout"
-   ]
-  },
-  {
-   "route": "POST /api/comm/stuur",
-   "bestand": "server/routes/member/comm.js",
-   "symbolen": [
-    "server/server.js#geenGast",
-    "server/routes/member/comm.js#mij",
-    "server/routes/member/comm.js#fout"
-   ]
-  },
-  {
    "route": "POST /api/gemeente/meld",
    "bestand": "server/routes/member/gemeente.js",
    "symbolen": [
@@ -16453,15 +16481,6 @@
     "server/routes/supplier/kassa/modus.js#kassaVan",
     "server/server.js#null",
     "server/routes/supplier/kassa/modus.js#retourGrens"
-   ]
-  },
-  {
-   "route": "POST /api/supplier/pos/sale",
-   "bestand": "server/routes/supplier/kassa/verkoop.js",
-   "symbolen": [
-    "server/opzet/link-koppeling.js#null",
-    "server/server.js#null",
-    "server/kern/kassa/bonregels.js#bonregels"
    ]
   },
   {
@@ -23265,6 +23284,14 @@
    "symbolen": [
     "server/routes/sportclub.js#stuur",
     "server/routes/sportclub.js#code"
+   ]
+  },
+  {
+   "route": "GET /api/sso/instelling",
+   "bestand": "server/routes/sso-instelling.js",
+   "symbolen": [
+    "server/config/eigen-instelling.js#org",
+    "server/sso/saml/index.js#samlVan"
    ]
   },
   {
@@ -35892,31 +35919,31 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 42082
+   "aantal": 42231
   },
   {
    "naam": "require",
-   "aantal": 12286
+   "aantal": 12331
   },
   {
    "naam": "String",
-   "aantal": 9996
+   "aantal": 10013
   },
   {
    "naam": "app.post",
-   "aantal": 5196
+   "aantal": 5197
   },
   {
    "naam": "res.status",
-   "aantal": 4030
+   "aantal": 4033
   },
   {
    "naam": "CallExpression",
-   "aantal": 3797
+   "aantal": 3800
   },
   {
    "naam": "Number",
-   "aantal": 2728
+   "aantal": 2732
   },
   {
    "naam": "res.json",
@@ -35924,67 +35951,67 @@
   },
   {
    "naam": "Object.assign",
-   "aantal": 2624
+   "aantal": 2628
   },
   {
    "naam": "Array.isArray",
-   "aantal": 2548
+   "aantal": 2550
   },
   {
    "naam": "nu",
-   "aantal": 2140
+   "aantal": 2141
   },
   {
    "naam": "Math.round",
-   "aantal": 1711
+   "aantal": 1714
   },
   {
    "naam": "Math.max",
-   "aantal": 1263
+   "aantal": 1266
   },
   {
    "naam": "Object.keys",
-   "aantal": 1188
+   "aantal": 1189
   },
   {
    "naam": "Object.values",
-   "aantal": 1065
+   "aantal": 1066
   },
   {
    "naam": "Object.freeze",
-   "aantal": 1059
+   "aantal": 1064
   },
   {
    "naam": "uit.push",
-   "aantal": 968
+   "aantal": 970
   },
   {
    "naam": "Number.isFinite",
-   "aantal": 956
+   "aantal": 959
   },
   {
    "naam": "Date.parse",
-   "aantal": 844
+   "aantal": 850
   },
   {
    "naam": "Math.min",
-   "aantal": 805
+   "aantal": 806
   },
   {
    "naam": "JSON.stringify",
-   "aantal": 676
+   "aantal": 678
   },
   {
    "naam": "Date.now",
-   "aantal": 658
+   "aantal": 659
   },
   {
    "naam": "crypto.randomBytes",
-   "aantal": 629
+   "aantal": 630
   },
   {
    "naam": "Object.entries",
-   "aantal": 567
+   "aantal": 570
   },
   {
    "naam": "veilig",
@@ -35996,7 +36023,7 @@
   },
   {
    "naam": "Buffer.from",
-   "aantal": 424
+   "aantal": 425
   },
   {
    "naam": "save",
@@ -36016,7 +36043,7 @@
   },
   {
    "naam": "stuur",
-   "aantal": 353
+   "aantal": 355
   },
   {
    "naam": "rid",
@@ -36039,12 +36066,12 @@
    "aantal": 294
   },
   {
-   "naam": "wie",
+   "naam": "next",
    "aantal": 273
   },
   {
-   "naam": "next",
-   "aantal": 270
+   "naam": "wie",
+   "aantal": 273
   },
   {
    "naam": "id",
@@ -36057,63 +36084,63 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 12286
+     "aantal": 12331
     },
     {
      "naam": "String",
-     "aantal": 9996
+     "aantal": 10013
     },
     {
      "naam": "Number",
-     "aantal": 2728
+     "aantal": 2732
     },
     {
      "naam": "Object.assign",
-     "aantal": 2624
+     "aantal": 2628
     },
     {
      "naam": "Array.isArray",
-     "aantal": 2548
+     "aantal": 2550
     },
     {
      "naam": "Math.round",
-     "aantal": 1711
+     "aantal": 1714
     },
     {
      "naam": "Math.max",
-     "aantal": 1263
+     "aantal": 1266
     },
     {
      "naam": "Object.keys",
-     "aantal": 1188
+     "aantal": 1189
     },
     {
      "naam": "Object.values",
-     "aantal": 1065
+     "aantal": 1066
     },
     {
      "naam": "Object.freeze",
-     "aantal": 1059
+     "aantal": 1064
     },
     {
      "naam": "Number.isFinite",
-     "aantal": 956
+     "aantal": 959
     },
     {
      "naam": "Date.parse",
-     "aantal": 844
+     "aantal": 850
     },
     {
      "naam": "Math.min",
-     "aantal": 805
+     "aantal": 806
     },
     {
      "naam": "JSON.stringify",
-     "aantal": 676
+     "aantal": 678
     },
     {
      "naam": "Date.now",
-     "aantal": 658
+     "aantal": 659
     }
    ]
   },
@@ -36122,11 +36149,11 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 42057
+     "aantal": 42206
     },
     {
      "naam": "CallExpression",
-     "aantal": 3797
+     "aantal": 3800
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -36155,7 +36182,7 @@
    "namen": [
     {
      "naam": "uit.push",
-     "aantal": 968
+     "aantal": 970
     },
     {
      "naam": "eigen.bak",
@@ -36167,7 +36194,7 @@
     },
     {
      "naam": "next",
-     "aantal": 270
+     "aantal": 273
     },
     {
      "naam": "eigen.kijk",
@@ -36191,7 +36218,7 @@
     },
     {
      "naam": "alle.filter",
-     "aantal": 171
+     "aantal": 173
     },
     {
      "naam": "scho",
@@ -36224,7 +36251,7 @@
     },
     {
      "naam": "crypto.createHash",
-     "aantal": 127
+     "aantal": 129
     },
     {
      "naam": "fs.readFileSync",
@@ -36232,7 +36259,7 @@
     },
     {
      "naam": "crypto.randomBytes",
-     "aantal": 100
+     "aantal": 101
     },
     {
      "naam": "fs.existsSync",
@@ -36285,7 +36312,7 @@
    "namen": [
     {
      "naam": "nu",
-     "aantal": 1842
+     "aantal": 1843
     },
     {
      "naam": "veilig",
@@ -36350,11 +36377,11 @@
    "namen": [
     {
      "naam": "app.post",
-     "aantal": 5196
+     "aantal": 5197
     },
     {
      "naam": "res.status",
-     "aantal": 4030
+     "aantal": 4033
     },
     {
      "naam": "res.json",
@@ -36366,7 +36393,7 @@
     },
     {
      "naam": "res.set",
-     "aantal": 178
+     "aantal": 180
     },
     {
      "naam": "req.get",
@@ -36378,11 +36405,11 @@
     },
     {
      "naam": "app.get",
-     "aantal": 75
+     "aantal": 76
     },
     {
      "naam": "app.use",
-     "aantal": 65
+     "aantal": 66
     },
     {
      "naam": "res.end",
@@ -36480,7 +36507,7 @@
    "namen": [
     {
      "naam": "createHash",
-     "aantal": 34,
+     "aantal": 36,
      "waar": [
       "server/bedrijf/contract-beheer-kern.js:4",
       "server/bedrijf/contract-tekenen.js:8",
@@ -36806,18 +36833,18 @@
      "naam": "comm.levensteken",
      "aantal": 6,
      "waar": [
-      "server/routes/member/comm.js:48",
-      "server/routes/member/comm.js:76",
-      "server/routes/member/comm.js:148"
+      "server/routes/member/comm.js:50",
+      "server/routes/member/comm.js:81",
+      "server/routes/member/comm.js:161"
      ]
     },
     {
      "naam": "comm.gesprek",
      "aantal": 6,
      "waar": [
-      "server/routes/member/comm.js:84",
-      "server/routes/member/comm.js:122",
-      "server/routes/member/comm.js:151"
+      "server/routes/member/comm.js:90",
+      "server/routes/member/comm.js:134",
+      "server/routes/member/comm.js:164"
      ]
     },
     {
@@ -36908,6 +36935,15 @@
       "server/kern/appstore/arena.js:103",
       "server/kern/appstore/arena.js:119",
       "server/kern/appstore/arena.js:137"
+     ]
+    },
+    {
+     "naam": "waarde.trim",
+     "aantal": 4,
+     "waar": [
+      "server/kern/bankingos/mt940.js:40",
+      "server/kern/bankingos/mt940.js:43",
+      "server/kern/fiscaal/regelwacht-keuring.js:46"
      ]
     },
     {
@@ -37345,7 +37381,7 @@
      "waar": [
       "server/routes/member/kopen/tickets.js:38",
       "server/routes/supplier/tickets-deur.js:47",
-      "server/routes/supplier/tickets-verkoop.js:82"
+      "server/routes/supplier/tickets-verkoop.js:80"
      ]
     },
     {
@@ -37535,14 +37571,6 @@
      "waar": [
       "server/kern/codelevenscyclus.js:59",
       "server/kern/codelevenscyclus.js:97"
-     ]
-    },
-    {
-     "naam": "oordeel",
-     "aantal": 2,
-     "waar": [
-      "server/kern/command/uitrolregie.js:166",
-      "server/kern/command/uitrolregie.js:182"
      ]
     }
    ]
@@ -38334,7 +38362,7 @@
    "naarBestand": "server/migraties/index.js",
    "naar": "draai",
    "hoe": "lid",
-   "lijn": 69
+   "lijn": 70
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38342,7 +38370,7 @@
    "naarBestand": "server/lib/sleutelbestand.js",
    "naar": "uitOmgevingOfBestand",
    "hoe": "lid",
-   "lijn": 71
+   "lijn": 72
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38350,7 +38378,7 @@
    "naarBestand": "server/accounts/ringbestand.js",
    "naar": "lees",
    "hoe": "lid",
-   "lijn": 73
+   "lijn": 74
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38358,7 +38386,7 @@
    "naarBestand": "server/accounts/index.js",
    "naar": "zetGelijktijdigheid",
    "hoe": "lokaal",
-   "lijn": 81
+   "lijn": 82
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38366,7 +38394,7 @@
    "naarBestand": "server/accounts/ringbestand.js",
    "naar": "schrijf",
    "hoe": "lid",
-   "lijn": 99
+   "lijn": 100
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38374,7 +38402,7 @@
    "naarBestand": "server/accounts/kluis.js",
    "naar": "signMet",
    "hoe": "lid",
-   "lijn": 115
+   "lijn": 116
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38382,7 +38410,7 @@
    "naarBestand": "server/accounts/kluis.js",
    "naar": "sleutelVoor",
    "hoe": "lid",
-   "lijn": 115
+   "lijn": 116
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38390,7 +38418,7 @@
    "naarBestand": "server/accounts/registratie.js",
    "naar": "dicht",
    "hoe": "lid",
-   "lijn": 125
+   "lijn": 126
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38398,7 +38426,7 @@
    "naarBestand": "server/accounts/registratie.js",
    "naar": "weigering",
    "hoe": "lid",
-   "lijn": 127
+   "lijn": 128
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38406,7 +38434,7 @@
    "naarBestand": "server/accounts/registratie.js",
    "naar": "stand",
    "hoe": "lid",
-   "lijn": 128
+   "lijn": 129
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38414,7 +38442,15 @@
    "naarBestand": "server/accounts/registratie.js",
    "naar": "eisOpen",
    "hoe": "lid",
-   "lijn": 136
+   "lijn": 137
+  },
+  {
+   "vanBestand": "server/accounts/index.js",
+   "van": "(module)",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "eisInlog",
+   "hoe": "lid",
+   "lijn": 137
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38422,7 +38458,7 @@
    "naarBestand": "server/accounts/users.js",
    "naar": "createUser",
    "hoe": "lid",
-   "lijn": 136
+   "lijn": 137
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38430,13 +38466,21 @@
    "naarBestand": "server/accounts/users.js",
    "naar": "createUserSync",
    "hoe": "lid",
-   "lijn": 137
+   "lijn": 138
   },
   {
    "vanBestand": "server/accounts/index.js",
    "van": "(module)",
-   "naarBestand": "server/accounts/staff-sessie.js",
-   "naar": "accountBinding",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "org",
+   "hoe": "lid",
+   "lijn": 140
+  },
+  {
+   "vanBestand": "server/accounts/index.js",
+   "van": "(module)",
+   "naarBestand": "server/accounts/users.js",
+   "naar": "getUserById",
    "hoe": "lid",
    "lijn": 144
   },
@@ -38444,9 +38488,17 @@
    "vanBestand": "server/accounts/index.js",
    "van": "(module)",
    "naarBestand": "server/accounts/staff-sessie.js",
+   "naar": "accountBinding",
+   "hoe": "lid",
+   "lijn": 153
+  },
+  {
+   "vanBestand": "server/accounts/index.js",
+   "van": "(module)",
+   "naarBestand": "server/accounts/staff-sessie.js",
    "naar": "controleer",
    "hoe": "lid",
-   "lijn": 145
+   "lijn": 154
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38454,7 +38506,7 @@
    "naarBestand": "server/accounts/staff-sessie.js",
    "naar": "plekWerkt",
    "hoe": "lid",
-   "lijn": 146
+   "lijn": 155
   },
   {
    "vanBestand": "server/accounts/index.js",
@@ -38462,7 +38514,7 @@
    "naarBestand": "server/accounts/staff-sessie.js",
    "naar": "registreer",
    "hoe": "lid",
-   "lijn": 148
+   "lijn": 157
   },
   {
    "vanBestand": "server/accounts/intrekblik.js",
@@ -52073,6 +52125,30 @@
    "lijn": 60
   },
   {
+   "vanBestand": "server/config/eigen-instelling.js",
+   "van": "keur",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "org",
+   "hoe": "lokaal",
+   "lijn": 27
+  },
+  {
+   "vanBestand": "server/config/eigen-instelling.js",
+   "van": "keur",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "internHosts",
+   "hoe": "lokaal",
+   "lijn": 29
+  },
+  {
+   "vanBestand": "server/config/eigen-instelling.js",
+   "van": "eisInlog",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "org",
+   "hoe": "lokaal",
+   "lijn": 36
+  },
+  {
    "vanBestand": "server/config/evidence-runner-trust.js",
    "van": "relatiefPad",
    "naarBestand": "server/config/evidence-runner-trust.js",
@@ -52510,7 +52586,7 @@
    "naarBestand": "server/config/turn.js",
    "naar": "projecteerStun",
    "hoe": "lid",
-   "lijn": 64
+   "lijn": 65
   },
   {
    "vanBestand": "server/config/productie-communicatie.js",
@@ -52518,7 +52594,7 @@
    "naarBestand": "server/config/turn.js",
    "naar": "ontleedLijst",
    "hoe": "lid",
-   "lijn": 69
+   "lijn": 70
   },
   {
    "vanBestand": "server/config/productie-communicatie.js",
@@ -52526,7 +52602,7 @@
    "naarBestand": "server/config/turn.js",
    "naar": "credentials",
    "hoe": "lid",
-   "lijn": 76
+   "lijn": 77
   },
   {
    "vanBestand": "server/config/productie-geld.js",
@@ -53246,7 +53322,7 @@
    "naarBestand": "server/config.js",
    "naar": "valideer",
    "hoe": "lokaal",
-   "lijn": 65
+   "lijn": 66
   },
   {
    "vanBestand": "server/db/achtergrondverzoek.js",
@@ -64126,7 +64202,7 @@
    "naarBestand": "server/gemini.js",
    "naar": "kiesModel",
    "hoe": "lokaal",
-   "lijn": 79
+   "lijn": 80
   },
   {
    "vanBestand": "server/gemini.js",
@@ -64134,7 +64210,7 @@
    "naarBestand": "server/gemini.js",
    "naar": "naarGemini",
    "hoe": "lokaal",
-   "lijn": 80
+   "lijn": 81
   },
   {
    "vanBestand": "server/gemini.js",
@@ -64142,7 +64218,7 @@
    "naarBestand": "server/gemini.js",
    "naar": "toolsNaarGemini",
    "hoe": "lokaal",
-   "lijn": 88
+   "lijn": 89
   },
   {
    "vanBestand": "server/gemini.js",
@@ -64150,7 +64226,7 @@
    "naarBestand": "server/lib/http.js",
    "naar": "vraag",
    "hoe": "lid",
-   "lijn": 89
+   "lijn": 90
   },
   {
    "vanBestand": "server/gemini.js",
@@ -64158,7 +64234,7 @@
    "naarBestand": "server/gemini.js",
    "naar": "naarClaude",
    "hoe": "lokaal",
-   "lijn": 95
+   "lijn": 96
   },
   {
    "vanBestand": "server/iban.js",
@@ -76234,11 +76310,35 @@
   },
   {
    "vanBestand": "server/kern/bank/bord.js",
+   "van": "hoofdboek",
+   "naarBestand": "server/kern/bank/hoofdboek.js",
+   "naar": "stand",
+   "hoe": "ingevoerd",
+   "lijn": 28
+  },
+  {
+   "vanBestand": "server/kern/bank/bord.js",
+   "van": "hoofdboek",
+   "naarBestand": "server/kern/bank/hoofdboek.js",
+   "naar": "deelbeeld",
+   "hoe": "ingevoerd",
+   "lijn": 28
+  },
+  {
+   "vanBestand": "server/kern/bank/bord.js",
+   "van": "gezondheid",
+   "naarBestand": "server/kern/bank/bord.js",
+   "naar": "hoofdboek",
+   "hoe": "lokaal",
+   "lijn": 38
+  },
+  {
+   "vanBestand": "server/kern/bank/bord.js",
    "van": "overzicht",
    "naarBestand": "server/kern/bank/bord.js",
    "naar": "gezondheid",
    "hoe": "lokaal",
-   "lijn": 43
+   "lijn": 47
   },
   {
    "vanBestand": "server/kern/bank/bord.js",
@@ -76246,7 +76346,7 @@
    "naarBestand": "server/kern/bankregie/index.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 46
+   "lijn": 50
   },
   {
    "vanBestand": "server/kern/bank/entiteit-afschrift.js",
@@ -76687,6 +76787,22 @@
    "naar": null,
    "hoe": "viaKern",
    "lijn": 106
+  },
+  {
+   "vanBestand": "server/kern/bank/hoofdboek.js",
+   "van": "stand",
+   "naarBestand": "server/kern/bank/hoofdboek.js",
+   "naar": "klasse",
+   "hoe": "lokaal",
+   "lijn": 57
+  },
+  {
+   "vanBestand": "server/kern/bank/hoofdboek.js",
+   "van": "stand",
+   "naarBestand": "server/kern/bank/hoofdboek.js",
+   "naar": "openOvergangen",
+   "hoe": "lokaal",
+   "lijn": 60
   },
   {
    "vanBestand": "server/kern/bank/huis.js",
@@ -77578,11 +77694,19 @@
   },
   {
    "vanBestand": "server/kern/bank/walletbrug.js",
+   "van": "bankNaarWallet",
+   "naarBestand": "server/kern/bank/walletbrug.js",
+   "naar": "kenmerk",
+   "hoe": "lokaal",
+   "lijn": 60
+  },
+  {
+   "vanBestand": "server/kern/bank/walletbrug.js",
    "van": "dekWallet",
    "naarBestand": "server/kern/bank/walletbrug.js",
    "naar": "bankNaarWallet",
    "hoe": "lokaal",
-   "lijn": 112
+   "lijn": 117
   },
   {
    "vanBestand": "server/kern/bank/zakelijk.js",
@@ -77769,6 +77893,126 @@
    "lijn": 63
   },
   {
+   "vanBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "van": "bankCenten",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "lokaal",
+   "lijn": 9
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "van": "datumUit",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "lokaal",
+   "lijn": 14
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "tekstUit",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 21
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "csvBedrag",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 29
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "csvBedrag",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "bankCenten",
+   "hoe": "ingevoerd",
+   "lijn": 32
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "csv",
+   "naarBestand": "server/kern/bankingos/bankbestand.js",
+   "naar": "csvBedrag",
+   "hoe": "lokaal",
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "csv",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "datumUit",
+   "hoe": "ingevoerd",
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "csv",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 40
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "sluit",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 63
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand.js",
+   "naar": "tekstUit",
+   "hoe": "lokaal",
+   "lijn": 64
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand.js",
+   "naar": "csv",
+   "hoe": "lokaal",
+   "lijn": 68
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "lees",
+   "hoe": "lid",
+   "lijn": 71
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/mt940.js",
+   "naar": "lees",
+   "hoe": "lid",
+   "lijn": 71
+  },
+  {
+   "vanBestand": "server/kern/bankingos/bankbestand.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand.js",
+   "naar": "sluit",
+   "hoe": "lokaal",
+   "lijn": 73
+  },
+  {
    "vanBestand": "server/kern/bankingos/besluiten.js",
    "van": "spoor",
    "naarBestand": "server/lib/keten.js",
@@ -77903,6 +78147,286 @@
    "naar": "magMeetekenen",
    "hoe": "ingevoerd",
    "lijn": 106
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "lees",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "lees",
+   "hoe": "lid",
+   "lijn": 12
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 12
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "pad",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kind",
+   "hoe": "lid",
+   "lijn": 15
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "waarde",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "pad",
+   "hoe": "lokaal",
+   "lijn": 16
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "waarde",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "tekstVan",
+   "hoe": "lid",
+   "lijn": 16
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "bedrag",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "bankCenten",
+   "hoe": "ingevoerd",
+   "lijn": 19
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "bedrag",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "tekstVan",
+   "hoe": "lid",
+   "lijn": 19
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "bedrag",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "attr",
+   "hoe": "lid",
+   "lijn": 19
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "richting",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "waarde",
+   "hoe": "lokaal",
+   "lijn": 22
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "richting",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 22
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "datum",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "datumUit",
+   "hoe": "ingevoerd",
+   "lijn": 25
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "datum",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "waarde",
+   "hoe": "lokaal",
+   "lijn": 25
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "referentie",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "waarde",
+   "hoe": "lokaal",
+   "lijn": 26
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "bedrag",
+   "hoe": "lokaal",
+   "lijn": 29
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kind",
+   "hoe": "lid",
+   "lijn": 29
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 29
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "richting",
+   "hoe": "lokaal",
+   "lijn": 30
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "datum",
+   "hoe": "lokaal",
+   "lijn": 30
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "waarde",
+   "hoe": "lokaal",
+   "lijn": 31
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kinderen",
+   "hoe": "lid",
+   "lijn": 33
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "regel",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kind",
+   "hoe": "lid",
+   "lijn": 34
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "pad",
+   "hoe": "lokaal",
+   "lijn": 37
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "regel",
+   "hoe": "lokaal",
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "boeking",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "referentie",
+   "hoe": "lokaal",
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "lees",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kinderen",
+   "hoe": "lid",
+   "lijn": 45
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "saldo",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kinderen",
+   "hoe": "lid",
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "saldo",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "waarde",
+   "hoe": "lokaal",
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "saldo",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "bedrag",
+   "hoe": "lokaal",
+   "lijn": 49
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "saldo",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kind",
+   "hoe": "lid",
+   "lijn": 49
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "saldo",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "richting",
+   "hoe": "lokaal",
+   "lijn": 49
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "saldo",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "datum",
+   "hoe": "lokaal",
+   "lijn": 49
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "lees",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "kind",
+   "hoe": "lid",
+   "lijn": 53
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "waarde",
+   "hoe": "lokaal",
+   "lijn": 53
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "lees",
+   "naarBestand": "server/sso/saml/xml.js",
+   "naar": "tekstVan",
+   "hoe": "lid",
+   "lijn": 53
+  },
+  {
+   "vanBestand": "server/kern/bankingos/camt053.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/camt053.js",
+   "naar": "saldo",
+   "hoe": "lokaal",
+   "lijn": 57
   },
   {
    "vanBestand": "server/kern/bankingos/invoer.js",
@@ -78058,11 +78582,19 @@
   },
   {
    "vanBestand": "server/kern/bankingos/maandafstemming.js",
+   "van": "kant",
+   "naarBestand": "server/kern/bankingos/bankbestand.js",
+   "naar": "lees",
+   "hoe": "lid",
+   "lijn": 18
+  },
+  {
+   "vanBestand": "server/kern/bankingos/maandafstemming.js",
    "van": "(module)",
    "naarBestand": "server/kern/bankingos/voorwaarden.js",
    "naar": "fout",
    "hoe": "ingevoerd",
-   "lijn": 18
+   "lijn": 23
   },
   {
    "vanBestand": "server/kern/bankingos/maandafstemming.js",
@@ -78070,7 +78602,7 @@
    "naarBestand": "server/kern/bankingos/rekenen.js",
    "naar": "maandnr",
    "hoe": "lid",
-   "lijn": 19
+   "lijn": 24
   },
   {
    "vanBestand": "server/kern/bankingos/maandafstemming.js",
@@ -78078,7 +78610,15 @@
    "naarBestand": "server/kern/bankingos/voorwaarden.js",
    "naar": "tekst",
    "hoe": "ingevoerd",
-   "lijn": 19
+   "lijn": 24
+  },
+  {
+   "vanBestand": "server/kern/bankingos/maandafstemming.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/bankingos/maandafstemming.js",
+   "naar": "kant",
+   "hoe": "lokaal",
+   "lijn": 27
   },
   {
    "vanBestand": "server/kern/bankingos/maandafstemming.js",
@@ -78086,7 +78626,7 @@
    "naarBestand": "server/kern/bankingos/lijstafstemming.js",
    "naar": "vergelijk",
    "hoe": "lid",
-   "lijn": 22
+   "lijn": 30
   },
   {
    "vanBestand": "server/kern/bankingos/metingen.js",
@@ -78167,6 +78707,118 @@
    "naar": "hoogstens",
    "hoe": "lid",
    "lijn": 70
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "dag",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "datumUit",
+   "hoe": "ingevoerd",
+   "lijn": 8
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "boekdag",
+   "naarBestand": "server/kern/bankingos/mt940.js",
+   "naar": "dag",
+   "hoe": "lokaal",
+   "lijn": 12
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "boekdag",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 15
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "boekdag",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "datumUit",
+   "hoe": "ingevoerd",
+   "lijn": 16
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "saldo",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 19
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "saldo",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "bankCenten",
+   "hoe": "ingevoerd",
+   "lijn": 20
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "saldo",
+   "naarBestand": "server/kern/bankingos/mt940.js",
+   "naar": "dag",
+   "hoe": "lokaal",
+   "lijn": 20
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/mt940.js",
+   "naar": "velden",
+   "hoe": "lokaal",
+   "lijn": 39
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/mt940.js",
+   "naar": "saldo",
+   "hoe": "lokaal",
+   "lijn": 44
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "stop",
+   "hoe": "ingevoerd",
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "bankCenten",
+   "hoe": "ingevoerd",
+   "lijn": 51
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/mt940.js",
+   "naar": "boekdag",
+   "hoe": "lokaal",
+   "lijn": 52
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/mt940.js",
+   "naar": "eref",
+   "hoe": "lokaal",
+   "lijn": 54
+  },
+  {
+   "vanBestand": "server/kern/bankingos/mt940.js",
+   "van": "lees",
+   "naarBestand": "server/kern/bankingos/bankbestand-vorm.js",
+   "naar": "bruikbaar",
+   "hoe": "ingevoerd",
+   "lijn": 54
   },
   {
    "vanBestand": "server/kern/bankingos/rekenen.js",
@@ -95281,6 +95933,70 @@
    "lijn": 171
   },
   {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "organisatieVan",
+   "naarBestand": "server/kern/comm/wie.js",
+   "naar": "zelfdeZaak",
+   "hoe": "lid",
+   "lijn": 9
+  },
+  {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "organisatieVan",
+   "naarBestand": "server/kern/comm/wie.js",
+   "naar": "ontleed",
+   "hoe": "lid",
+   "lijn": 10
+  },
+  {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "voorDeelnemers",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "organisatieVan",
+   "hoe": "lokaal",
+   "lijn": 14
+  },
+  {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "voorDeelnemers",
+   "naarBestand": "server/kern/wereld/levenscontext.js",
+   "naar": "selectie",
+   "hoe": "lid",
+   "lijn": 15
+  },
+  {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "vanGesprek",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "voorDeelnemers",
+   "hoe": "lokaal",
+   "lijn": 28
+  },
+  {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/wereld/levenscontext.js",
+   "naar": "past",
+   "hoe": "lid",
+   "lijn": 36
+  },
+  {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "vanGesprek",
+   "hoe": "lokaal",
+   "lijn": 36
+  },
+  {
+   "vanBestand": "server/kern/comm/context.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/wereld/levenscontext.js",
+   "naar": "eisSelectie",
+   "hoe": "lid",
+   "lijn": 37
+  },
+  {
    "vanBestand": "server/kern/comm/deelnemer.js",
    "van": "wijzig",
    "naarBestand": "server/kern/comm/deelnemer.js",
@@ -95358,7 +96074,7 @@
    "naarBestand": "server/lib/klok.js",
    "naar": "nu",
    "hoe": "lid",
-   "lijn": 139
+   "lijn": 140
   },
   {
    "vanBestand": "server/kern/comm/deelnemer.js",
@@ -95366,7 +96082,7 @@
    "naarBestand": "server/lib/klok.js",
    "naar": "nu",
    "hoe": "lid",
-   "lijn": 155
+   "lijn": 157
   },
   {
    "vanBestand": "server/kern/comm/dm.js",
@@ -95614,7 +96330,7 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "S",
    "hoe": "lokaal",
-   "lijn": 29
+   "lijn": 31
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95622,7 +96338,7 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "GKijk",
    "hoe": "lokaal",
-   "lijn": 39
+   "lijn": 41
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95630,7 +96346,7 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "gesprekVan",
    "hoe": "lokaal",
-   "lijn": 44
+   "lijn": 46
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95638,7 +96354,31 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "magErin",
    "hoe": "lokaal",
-   "lijn": 46
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/kern/comm/gesprek.js",
+   "van": "controleerContext",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "eisSelectie",
+   "hoe": "lid",
+   "lijn": 53
+  },
+  {
+   "vanBestand": "server/kern/comm/gesprek.js",
+   "van": "controleerContext",
+   "naarBestand": "server/kern/comm/gesprek.js",
+   "naar": "eis",
+   "hoe": "lokaal",
+   "lijn": 53
+  },
+  {
+   "vanBestand": "server/kern/comm/gesprek.js",
+   "van": "gesprekMaak",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "voorDeelnemers",
+   "hoe": "lid",
+   "lijn": 68
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95646,7 +96386,15 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "G",
    "hoe": "lokaal",
-   "lijn": 64
+   "lijn": 71
+  },
+  {
+   "vanBestand": "server/kern/comm/gesprek.js",
+   "van": "gesprekMaak",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "vanGesprek",
+   "hoe": "lid",
+   "lijn": 73
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95654,7 +96402,7 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "B",
    "hoe": "lokaal",
-   "lijn": 83
+   "lijn": 94
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95662,7 +96410,15 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "GKijk",
    "hoe": "lokaal",
-   "lijn": 95
+   "lijn": 106
+  },
+  {
+   "vanBestand": "server/kern/comm/gesprek.js",
+   "van": "tussen",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "voorDeelnemers",
+   "hoe": "lid",
+   "lijn": 115
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95670,7 +96426,7 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "gesprekMaak",
    "hoe": "lokaal",
-   "lijn": 103
+   "lijn": 121
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95678,7 +96434,7 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "gesprekVan",
    "hoe": "lokaal",
-   "lijn": 112
+   "lijn": 130
   },
   {
    "vanBestand": "server/kern/comm/gesprek.js",
@@ -95686,7 +96442,7 @@
    "naarBestand": "server/kern/comm/gesprek.js",
    "naar": "magErin",
    "hoe": "lokaal",
-   "lijn": 113
+   "lijn": 131
   },
   {
    "vanBestand": "server/kern/comm/index.js",
@@ -95702,7 +96458,15 @@
    "naarBestand": "server/kern/comm/wie.js",
    "naar": "isLid",
    "hoe": "lid",
-   "lijn": 128
+   "lijn": 137
+  },
+  {
+   "vanBestand": "server/kern/comm/index.js",
+   "van": "seinNaarDeRest",
+   "naarBestand": "server/kern/comm/index.js",
+   "naar": "magBerichtZien",
+   "hoe": "lokaal",
+   "lijn": 143
   },
   {
    "vanBestand": "server/kern/comm/index.js",
@@ -95710,7 +96474,7 @@
    "naarBestand": "server/kern/comm/deelnemer.js",
    "naar": "maakDeelnemer",
    "hoe": "ingevoerd",
-   "lijn": 144
+   "lijn": 154
   },
   {
    "vanBestand": "server/kern/comm/index.js",
@@ -95718,7 +96482,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "maakTonen",
    "hoe": "ingevoerd",
-   "lijn": 147
+   "lijn": 157
   },
   {
    "vanBestand": "server/kern/comm/index.js",
@@ -95726,7 +96490,7 @@
    "naarBestand": "server/kern/comm/bericht.js",
    "naar": "maakBericht",
    "hoe": "ingevoerd",
-   "lijn": 154
+   "lijn": 164
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95734,7 +96498,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "naam",
    "hoe": "lokaal",
-   "lijn": 36
+   "lijn": 37
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95742,7 +96506,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "zichtbaar",
    "hoe": "lokaal",
-   "lijn": 90
+   "lijn": 91
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95750,7 +96514,15 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "ladeVan",
    "hoe": "lokaal",
-   "lijn": 97
+   "lijn": 98
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "toonGesprek",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "vanGesprek",
+   "hoe": "lid",
+   "lijn": 99
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95758,7 +96530,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "naam",
    "hoe": "lokaal",
-   "lijn": 98
+   "lijn": 100
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95766,7 +96538,23 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "zichtbaarOnline",
    "hoe": "lokaal",
-   "lijn": 105
+   "lijn": 107
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "inbox",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "selectie",
+   "hoe": "lid",
+   "lijn": 114
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "inbox",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "past",
+   "hoe": "lid",
+   "lijn": 115
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95774,7 +96562,15 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "toonGesprek",
    "hoe": "lokaal",
-   "lijn": 117
+   "lijn": 120
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "gesprek",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "eisSelectie",
+   "hoe": "lid",
+   "lijn": 131
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95782,7 +96578,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "zichtbaar",
    "hoe": "lokaal",
-   "lijn": 127
+   "lijn": 132
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95790,7 +96586,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "toonGesprek",
    "hoe": "lokaal",
-   "lijn": 129
+   "lijn": 134
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95798,7 +96594,31 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "toonBericht",
    "hoe": "lokaal",
-   "lijn": 130
+   "lijn": 135
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "zoek",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "selectie",
+   "hoe": "lid",
+   "lijn": 145
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "zoek",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "past",
+   "hoe": "lid",
+   "lijn": 151
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "zoek",
+   "naarBestand": "server/kern/comm/tonen.js",
+   "naar": "zichtbaar",
+   "hoe": "lokaal",
+   "lijn": 152
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95806,7 +96626,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "ladeVan",
    "hoe": "lokaal",
-   "lijn": 148
+   "lijn": 155
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95814,7 +96634,23 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "toonGesprek",
    "hoe": "lokaal",
-   "lijn": 149
+   "lijn": 156
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "draad",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "eisSelectie",
+   "hoe": "lid",
+   "lijn": 169
+  },
+  {
+   "vanBestand": "server/kern/comm/tonen.js",
+   "van": "draad",
+   "naarBestand": "server/kern/comm/tonen.js",
+   "naar": "zichtbaar",
+   "hoe": "lokaal",
+   "lijn": 170
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95822,7 +96658,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "toonGesprek",
    "hoe": "lokaal",
-   "lijn": 164
+   "lijn": 172
   },
   {
    "vanBestand": "server/kern/comm/tonen.js",
@@ -95830,7 +96666,7 @@
    "naarBestand": "server/kern/comm/tonen.js",
    "naar": "naam",
    "hoe": "lokaal",
-   "lijn": 165
+   "lijn": 173
   },
   {
    "vanBestand": "server/kern/comm/werk-lijsten.js",
@@ -120066,11 +120902,67 @@
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "regelsNu",
+   "naarBestand": "server/kern/tijdzone.js",
+   "naar": "datumIn",
+   "hoe": "ingevoerd",
+   "lijn": 34
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "personeelskosten",
+   "naarBestand": "server/kern/fiscaal/index.js",
+   "naar": "regelsNu",
+   "hoe": "lokaal",
+   "lijn": 45
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "personeelskosten",
+   "naarBestand": "server/kern/fiscaal/tarief.js",
+   "naar": "landVan",
+   "hoe": "lid",
+   "lijn": 45
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "personeelskosten",
+   "naarBestand": "server/kern/tijdzone.js",
+   "naar": "inMaandVan",
+   "hoe": "ingevoerd",
+   "lijn": 45
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "personeelskosten",
+   "naarBestand": "server/kern/tijdzone.js",
+   "naar": "datumIn",
+   "hoe": "ingevoerd",
+   "lijn": 45
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "personeelskosten",
+   "naarBestand": "server/kern/demostand.js",
+   "naar": "demoAan",
+   "hoe": "ingevoerd",
+   "lijn": 46
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "personeelskosten",
+   "naarBestand": "server/kern/fiscaal/index.js",
+   "naar": "duurUur",
+   "hoe": "lokaal",
+   "lijn": 48
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
    "van": "financeVoor",
    "naarBestand": "server/kern/fiscaal/tarief.js",
    "naar": "landVan",
    "hoe": "lid",
-   "lijn": 29
+   "lijn": 60
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
@@ -120078,7 +120970,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "datumIn",
    "hoe": "ingevoerd",
-   "lijn": 32
+   "lijn": 63
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
@@ -120086,23 +120978,31 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "inMaandVan",
    "hoe": "ingevoerd",
-   "lijn": 32
-  },
-  {
-   "vanBestand": "server/kern/fiscaal/index.js",
-   "van": "financeVoor",
-   "naarBestand": "server/kern/demostand.js",
-   "naar": "demoAan",
-   "hoe": "ingevoerd",
-   "lijn": 64
+   "lijn": 63
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
    "van": "financeVoor",
    "naarBestand": "server/kern/fiscaal/index.js",
-   "naar": "duurUur",
+   "naar": "omzetbronnen",
    "hoe": "lokaal",
-   "lijn": 66
+   "lijn": 65
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "financeVoor",
+   "naarBestand": "server/kern/fiscaal/index.js",
+   "naar": "regelsNu",
+   "hoe": "lokaal",
+   "lijn": 91
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "financeVoor",
+   "naarBestand": "server/kern/fiscaal/index.js",
+   "naar": "personeelskosten",
+   "hoe": "lokaal",
+   "lijn": 99
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
@@ -120110,7 +121010,7 @@
    "naarBestand": "server/kern/fiscaal/zekerheid.js",
    "naar": "zekerheid",
    "hoe": "ingevoerd",
-   "lijn": 98
+   "lijn": 107
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
@@ -120118,7 +121018,7 @@
    "naarBestand": "server/kern/fiscaal/zekerheid.js",
    "naar": "zin",
    "hoe": "ingevoerd",
-   "lijn": 105
+   "lijn": 114
   },
   {
    "vanBestand": "server/kern/fiscaal/jaargangen-projectie.js",
@@ -120371,10 +121271,18 @@
   {
    "vanBestand": "server/kern/fiscaal/maandomzet.js",
    "van": "(module)",
+   "naarBestand": "server/kern/fiscaal/omzetposten.js",
+   "naar": "omzetposten",
+   "hoe": "ingevoerd",
+   "lijn": 59
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/maandomzet.js",
+   "van": "(module)",
    "naarBestand": "server/kern/fiscaal/maandomzet.js",
    "naar": "tel",
    "hoe": "lokaal",
-   "lijn": 78
+   "lijn": 60
   },
   {
    "vanBestand": "server/kern/fiscaal/maandomzet.js",
@@ -120382,15 +121290,23 @@
    "naarBestand": "server/kern/fiscaal/maandomzet.js",
    "naar": "catVan",
    "hoe": "lokaal",
-   "lijn": 78
+   "lijn": 60
   },
   {
-   "vanBestand": "server/kern/fiscaal/maandomzet.js",
-   "van": "(module)",
+   "vanBestand": "server/kern/fiscaal/omzetposten.js",
+   "van": "omzetposten",
+   "naarBestand": "server/kern/fiscaal/omzetposten.js",
+   "naar": "regel",
+   "hoe": "lokaal",
+   "lijn": 33
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/omzetposten.js",
+   "van": "omzetposten",
    "naarBestand": "server/kern/kassa/bonregels.js",
    "naar": "bonomzet",
    "hoe": "ingevoerd",
-   "lijn": 101
+   "lijn": 38
   },
   {
    "vanBestand": "server/kern/fiscaal/preflight.js",
@@ -138815,14 +139731,6 @@
    "naar": "kap",
    "hoe": "lokaal",
    "lijn": 94
-  },
-  {
-   "vanBestand": "server/kern/kasbonnen.js",
-   "van": "zetBon",
-   "naarBestand": "server/kern/kasbonnen.js",
-   "naar": "kortKaslijst",
-   "hoe": "lokaal",
-   "lijn": 29
   },
   {
    "vanBestand": "server/kern/kassa/bonregels.js",
@@ -190873,6 +191781,94 @@
    "lijn": 88
   },
   {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "omzet",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "cijfer",
+   "hoe": "lokaal",
+   "lijn": 27
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "omzet",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "euro",
+   "hoe": "lokaal",
+   "lijn": 30
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "omzet",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "pct",
+   "hoe": "lokaal",
+   "lijn": 33
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "facturen",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "tel",
+   "hoe": "lokaal",
+   "lijn": 42
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "facturen",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "euro",
+   "hoe": "lokaal",
+   "lijn": 42
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "ploeg",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "tel",
+   "hoe": "lokaal",
+   "lijn": 51
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "budgetzin",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "euro",
+   "hoe": "lokaal",
+   "lijn": 58
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "budgetzin",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "pct",
+   "hoe": "lokaal",
+   "lijn": 60
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "voorraadzin",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "tel",
+   "hoe": "lokaal",
+   "lijn": 69
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "ondernemingAntwoord",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "onderwerpVan",
+   "hoe": "lokaal",
+   "lijn": 94
+  },
+  {
+   "vanBestand": "server/kern/onderneming/antwoord.js",
+   "van": "vanLid",
+   "naarBestand": "server/kern/onderneming/antwoord.js",
+   "naar": "ondernemingAntwoord",
+   "hoe": "lokaal",
+   "lijn": 106
+  },
+  {
    "vanBestand": "server/kern/onderneming/beeld.js",
    "van": "ondernemingFeiten",
    "naarBestand": "server/server.js",
@@ -191558,15 +192554,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 57
-  },
-  {
-   "vanBestand": "server/kern/onderneming/dagbeeld.js",
-   "van": "cijfers",
-   "naarBestand": "server/kern/onderneming/omzetmaand.js",
-   "naar": "omzetmaand",
-   "hoe": "ingevoerd",
-   "lijn": 59
+   "lijn": 56
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -191574,7 +192562,7 @@
    "naarBestand": "server/kern/onderneming/meter.js",
    "naar": "scoreUit",
    "hoe": "lid",
-   "lijn": 96
+   "lijn": 95
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -191582,7 +192570,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "geen",
    "hoe": "lokaal",
-   "lijn": 96
+   "lijn": 95
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -191590,7 +192578,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "planBron",
    "hoe": "lokaal",
-   "lijn": 97
+   "lijn": 96
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -191598,15 +192586,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 100
-  },
-  {
-   "vanBestand": "server/kern/onderneming/dagbeeld.js",
-   "van": "gezondheid",
-   "naarBestand": "server/kern/onderneming/omzetmaand.js",
-   "naar": "omzetmaand",
-   "hoe": "ingevoerd",
-   "lijn": 101
+   "lijn": 99
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -191614,7 +192594,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "cijfers",
    "hoe": "lokaal",
-   "lijn": 143
+   "lijn": 144
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -191622,7 +192602,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "gezondheid",
    "hoe": "lokaal",
-   "lijn": 144
+   "lijn": 145
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -191630,7 +192610,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld-acties.js",
    "naar": "acties",
    "hoe": "uitFabriek",
-   "lijn": 145
+   "lijn": 146
   },
   {
    "vanBestand": "server/kern/onderneming/debiteuren.js",
@@ -191670,7 +192650,7 @@
    "naarBestand": "server/kern/onderneming/index.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 50
+   "lijn": 51
   },
   {
    "vanBestand": "server/kern/onderneming/eersteklant.js",
@@ -192662,7 +193642,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "huis",
    "hoe": "lid",
-   "lijn": 22
+   "lijn": 25
   },
   {
    "vanBestand": "server/kern/onderneming/omzetmaand.js",
@@ -192670,7 +193650,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "plusDagen",
    "hoe": "lid",
-   "lijn": 24
+   "lijn": 27
   },
   {
    "vanBestand": "server/kern/onderneming/omzetmaand.js",
@@ -192678,7 +193658,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "middernacht",
    "hoe": "lid",
-   "lijn": 26
+   "lijn": 29
   },
   {
    "vanBestand": "server/kern/onderneming/omzetmaand.js",
@@ -192686,15 +193666,39 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "moment",
    "hoe": "lid",
-   "lijn": 28
+   "lijn": 31
   },
   {
    "vanBestand": "server/kern/onderneming/omzetmaand.js",
    "van": "omzetmaand",
+   "naarBestand": "server/kern/fiscaal/omzetposten.js",
+   "naar": "omzetposten",
+   "hoe": "ingevoerd",
+   "lijn": 34
+  },
+  {
+   "vanBestand": "server/kern/onderneming/omzetmaand.js",
+   "van": "maakOmzetVan",
+   "naarBestand": "server/kern/fiscaal/index.js",
+   "naar": "omzetbronnen",
+   "hoe": "ingevoerd",
+   "lijn": 56
+  },
+  {
+   "vanBestand": "server/kern/onderneming/omzetmaand.js",
+   "van": "maakOmzetVan",
+   "naarBestand": "server/kern/kassa/bonlade.js",
+   "naar": "volledigSinds",
+   "hoe": "ingevoerd",
+   "lijn": 57
+  },
+  {
+   "vanBestand": "server/kern/onderneming/omzetmaand.js",
+   "van": "maakOmzetVan",
    "naarBestand": "server/kern/onderneming/omzetmaand.js",
-   "naar": "som",
+   "naar": "omzetmaand",
    "hoe": "lokaal",
-   "lijn": 31
+   "lijn": 58
   },
   {
    "vanBestand": "server/kern/onderneming/ontwerper.js",
@@ -192815,6 +193819,30 @@
    "naar": "groepVan",
    "hoe": "lokaal",
    "lijn": 70
+  },
+  {
+   "vanBestand": "server/kern/onderneming/personeelsbudget.js",
+   "van": "personeelsbudgetZet",
+   "naarBestand": "server/kern/onderneming/personeelsbudget.js",
+   "naar": "rond",
+   "hoe": "lokaal",
+   "lijn": 21
+  },
+  {
+   "vanBestand": "server/kern/onderneming/personeelsbudget.js",
+   "van": "personeelsbudgetZet",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 22
+  },
+  {
+   "vanBestand": "server/kern/onderneming/personeelsbudget.js",
+   "van": "personeelsbudget",
+   "naarBestand": "server/kern/onderneming/personeelsbudget.js",
+   "naar": "rond",
+   "hoe": "lokaal",
+   "lijn": 35
   },
   {
    "vanBestand": "server/kern/onderneming/pijplijn.js",
@@ -198766,7 +199794,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 54
+   "lijn": 55
   },
   {
    "vanBestand": "server/kern/pay/kijken.js",
@@ -198774,7 +199802,7 @@
    "naarBestand": "server/kern/pay/kijken.js",
    "naar": "sluitcontrole",
    "hoe": "lokaal",
-   "lijn": 66
+   "lijn": 67
   },
   {
    "vanBestand": "server/kern/pay/kijken.js",
@@ -198782,7 +199810,15 @@
    "naarBestand": "server/kern/pay/vingerafdruk.js",
    "naar": "vingerafdruk",
    "hoe": "ingevoerd",
-   "lijn": 66
+   "lijn": 67
+  },
+  {
+   "vanBestand": "server/kern/pay/kijken.js",
+   "van": "voorHoofdboek",
+   "naarBestand": "server/kern/bank/hoofdboek.js",
+   "naar": "deelbeeld",
+   "hoe": "ingevoerd",
+   "lijn": 81
   },
   {
    "vanBestand": "server/kern/pay/motorklant.js",
@@ -242617,6 +243653,14 @@
    "lijn": 102
   },
   {
+   "vanBestand": "server/kern/stuur/lus-zwaar.js",
+   "van": "zwaar",
+   "naarBestand": "server/kern/stuur/luspakket.js",
+   "naar": "modelAntwoord",
+   "hoe": "ingevoerd",
+   "lijn": 44
+  },
+  {
    "vanBestand": "server/kern/stuur/lus.js",
    "van": "(module)",
    "naarBestand": "server/kern/stuur/spoor.js",
@@ -242703,6 +243747,14 @@
    "naar": "vensterVan",
    "hoe": "ingevoerd",
    "lijn": 86
+  },
+  {
+   "vanBestand": "server/kern/stuur/lus.js",
+   "van": "loop",
+   "naarBestand": "server/kern/stuur/luspakket.js",
+   "naar": "modelAntwoord",
+   "hoe": "ingevoerd",
+   "lijn": 88
   },
   {
    "vanBestand": "server/kern/stuur/lus.js",
@@ -242822,7 +243874,7 @@
    "naarBestand": "server/kern/ai/contextpakket.js",
    "naar": "stelContextSamen",
    "hoe": "ingevoerd",
-   "lijn": 84
+   "lijn": 94
   },
   {
    "vanBestand": "server/kern/stuur/lusregels.js",
@@ -242847,6 +243899,14 @@
    "naar": null,
    "hoe": "moduleAlsFunctie",
    "lijn": 46
+  },
+  {
+   "vanBestand": "server/kern/stuur/lusstap-kaart.js",
+   "van": "(module)",
+   "naarBestand": "server/kern/stuur/resolver.js",
+   "naar": "resolveer",
+   "hoe": "ingevoerd",
+   "lijn": 18
   },
   {
    "vanBestand": "server/kern/stuur/lusstap-plan.js",
@@ -242891,10 +243951,10 @@
   {
    "vanBestand": "server/kern/stuur/lusstap.js",
    "van": "voerUit",
-   "naarBestand": "server/kern/stuur/resolver.js",
-   "naar": "resolveer",
-   "hoe": "ingevoerd",
-   "lijn": 55
+   "naarBestand": "server/kern/stuur/lusstap-kaart.js",
+   "naar": null,
+   "hoe": "moduleAlsFunctie",
+   "lijn": 49
   },
   {
    "vanBestand": "server/kern/stuur/lusstap.js",
@@ -242902,7 +243962,7 @@
    "naarBestand": "server/kern/stuur/resolver-woorden.js",
    "naar": "woordenUit",
    "hoe": "ingevoerd",
-   "lijn": 62
+   "lijn": 57
   },
   {
    "vanBestand": "server/kern/stuur/lusstap.js",
@@ -242910,7 +243970,7 @@
    "naarBestand": "server/kern/rahul/twijfel.js",
    "naar": "magDoen",
    "hoe": "ingevoerd",
-   "lijn": 96
+   "lijn": 78
   },
   {
    "vanBestand": "server/kern/stuur/lusstap.js",
@@ -242918,7 +243978,7 @@
    "naarBestand": "server/kern/stuur/beleid.js",
    "naar": "beleidVoor",
    "hoe": "ingevoerd",
-   "lijn": 126
+   "lijn": 108
   },
   {
    "vanBestand": "server/kern/stuur/lusstap.js",
@@ -242926,7 +243986,7 @@
    "naarBestand": "server/kern/stuur.js",
    "naar": "stuurRoep",
    "hoe": "viaKern",
-   "lijn": 127
+   "lijn": 109
   },
   {
    "vanBestand": "server/kern/stuur/lusstap.js",
@@ -242934,7 +243994,7 @@
    "naarBestand": "server/kern/stuur/bon.js",
    "naar": "routeUitkomst",
    "hoe": "ingevoerd",
-   "lijn": 135
+   "lijn": 117
   },
   {
    "vanBestand": "server/kern/stuur/mandaat.js",
@@ -251830,7 +252890,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 69
+   "lijn": 67
   },
   {
    "vanBestand": "server/kern/verblijf/receptie.js",
@@ -251838,7 +252898,7 @@
    "naarBestand": "server/kern/verblijf/receptie.js",
    "naar": "kaal",
    "hoe": "lokaal",
-   "lijn": 73
+   "lijn": 71
   },
   {
    "vanBestand": "server/kern/verblijf/receptie.js",
@@ -251846,7 +252906,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 90
+   "lijn": 88
   },
   {
    "vanBestand": "server/kern/verblijf/receptie.js",
@@ -251854,7 +252914,7 @@
    "naarBestand": "server/kern/verblijf/receptie.js",
    "naar": "kaal",
    "hoe": "lokaal",
-   "lijn": 94
+   "lijn": 92
   },
   {
    "vanBestand": "server/kern/verblijf/receptie.js",
@@ -251862,15 +252922,15 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
+   "lijn": 101
+  },
+  {
+   "vanBestand": "server/kern/verblijf/receptie.js",
+   "van": "noShow",
+   "naarBestand": "server/kern/verblijf/receptie.js",
+   "naar": "kaal",
+   "hoe": "lokaal",
    "lijn": 103
-  },
-  {
-   "vanBestand": "server/kern/verblijf/receptie.js",
-   "van": "noShow",
-   "naarBestand": "server/kern/verblijf/receptie.js",
-   "naar": "kaal",
-   "hoe": "lokaal",
-   "lijn": 105
   },
   {
    "vanBestand": "server/kern/verblijf/receptie.js",
@@ -251878,7 +252938,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 112
+   "lijn": 110
   },
   {
    "vanBestand": "server/kern/verblijf/vervang.js",
@@ -261433,6 +262493,22 @@
    "lijn": 140
   },
   {
+   "vanBestand": "server/kern/wereld/levenscontext.js",
+   "van": "past",
+   "naarBestand": "server/kern/wereld/levenscontext.js",
+   "naar": "selectie",
+   "hoe": "lokaal",
+   "lijn": 20
+  },
+  {
+   "vanBestand": "server/kern/wereld/levenscontext.js",
+   "van": "eisSelectie",
+   "naarBestand": "server/kern/wereld/levenscontext.js",
+   "naar": "past",
+   "hoe": "lokaal",
+   "lijn": 26
+  },
+  {
    "vanBestand": "server/kern/wereld/lijsten.js",
    "van": "rij",
    "naarBestand": "server/kern/wereld/lijsten.js",
@@ -270774,7 +271850,7 @@
    "naarBestand": "server/lib/mutatiecontracten-proefronde-bouw.js",
    "naar": "metSleutel",
    "hoe": "ingevoerd",
-   "lijn": 34
+   "lijn": 35
   },
   {
    "vanBestand": "server/lib/mutatiecontracten-objectronde.js",
@@ -270782,7 +271858,7 @@
    "naarBestand": "server/lib/mutatiecontracten-proefronde-bouw.js",
    "naar": "tweedeHandeling",
    "hoe": "ingevoerd",
-   "lijn": 77
+   "lijn": 78
   },
   {
    "vanBestand": "server/lib/mutatiecontracten-officeformaten.js",
@@ -274657,6 +275733,30 @@
    "lijn": 131
   },
   {
+   "vanBestand": "server/middleware/eigen-instelling.js",
+   "van": "(module)",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "org",
+   "hoe": "lid",
+   "lijn": 15
+  },
+  {
+   "vanBestand": "server/middleware/eigen-instelling.js",
+   "van": "(module)",
+   "naarBestand": "server/middleware/foundation-productiepoort.js",
+   "naar": "normaliseerPad",
+   "hoe": "ingevoerd",
+   "lijn": 18
+  },
+  {
+   "vanBestand": "server/middleware/eigen-instelling.js",
+   "van": "(module)",
+   "naarBestand": "server/middleware/foundation-productiepoort.js",
+   "naar": "binnenRoutefamilie",
+   "hoe": "ingevoerd",
+   "lijn": 20
+  },
+  {
    "vanBestand": "server/middleware/foundation-productiepoort.js",
    "van": "isGemengdeRoute",
    "naarBestand": "server/middleware/foundation-productiepoort.js",
@@ -276054,7 +277154,7 @@
    "naarBestand": "server/openai.js",
    "naar": "usageVan",
    "hoe": "lokaal",
-   "lijn": 92
+   "lijn": 93
   },
   {
    "vanBestand": "server/openai.js",
@@ -276062,7 +277162,7 @@
    "naarBestand": "server/openai.js",
    "naar": "kiesModel",
    "hoe": "lokaal",
-   "lijn": 118
+   "lijn": 119
   },
   {
    "vanBestand": "server/openai.js",
@@ -276070,7 +277170,7 @@
    "naarBestand": "server/openai.js",
    "naar": "naarOpenAI",
    "hoe": "lokaal",
-   "lijn": 128
+   "lijn": 129
   },
   {
    "vanBestand": "server/openai.js",
@@ -276078,7 +277178,7 @@
    "naarBestand": "server/openai.js",
    "naar": "toolsNaarOpenAI",
    "hoe": "lokaal",
-   "lijn": 133
+   "lijn": 134
   },
   {
    "vanBestand": "server/openai.js",
@@ -276086,7 +277186,7 @@
    "naarBestand": "server/lib/http.js",
    "naar": "vraag",
    "hoe": "lid",
-   "lijn": 139
+   "lijn": 140
   },
   {
    "vanBestand": "server/openai.js",
@@ -276094,7 +277194,7 @@
    "naarBestand": "server/openai.js",
    "naar": "naarClaude",
    "hoe": "lokaal",
-   "lijn": 142
+   "lijn": 143
   },
   {
    "vanBestand": "server/opzet/aanbouw.js",
@@ -278086,7 +279186,7 @@
    "naarBestand": "server/opzet/kernlaag7.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 97
+   "lijn": 98
   },
   {
    "vanBestand": "server/opzet/kernlaag5.js",
@@ -278094,7 +279194,7 @@
    "naarBestand": "server/lib/klokbeurt.js",
    "naar": "nooitStil",
    "hoe": "ingevoerd",
-   "lijn": 104
+   "lijn": 105
   },
   {
    "vanBestand": "server/opzet/kernlaag5.js",
@@ -278102,7 +279202,7 @@
    "naarBestand": "server/kern/mediaos/index.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 131
+   "lijn": 132
   },
   {
    "vanBestand": "server/opzet/kernlaag5f.js",
@@ -278993,6 +280093,14 @@
    "lijn": 57
   },
   {
+   "vanBestand": "server/opzet/ondernemingslaag.js",
+   "van": "(module)",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 43
+  },
+  {
    "vanBestand": "server/opzet/opslagstart.js",
    "van": "(module)",
    "naarBestand": "server/server.js",
@@ -279086,7 +280194,7 @@
    "naarBestand": "server/middleware/remmen.js",
    "naar": "hoofdzekering",
    "hoe": "ingevoerd",
-   "lijn": 47
+   "lijn": 48
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279094,7 +280202,7 @@
    "naarBestand": "server/middleware/remmen.js",
    "naar": "inlogpauzePoort",
    "hoe": "ingevoerd",
-   "lijn": 49
+   "lijn": 50
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279102,7 +280210,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 59
+   "lijn": 60
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279110,7 +280218,7 @@
    "naarBestand": "server/middleware/functieschakelaars.js",
    "naar": "schakelaars",
    "hoe": "ingevoerd",
-   "lijn": 68
+   "lijn": 69
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279118,7 +280226,7 @@
    "naarBestand": "server/middleware/compressie.js",
    "naar": "jsonGzip",
    "hoe": "ingevoerd",
-   "lijn": 74
+   "lijn": 75
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279126,7 +280234,7 @@
    "naarBestand": "server/lib/dubbeltik.js",
    "naar": "maakDubbeltik",
    "hoe": "ingevoerd",
-   "lijn": 94
+   "lijn": 95
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279134,7 +280242,7 @@
    "naarBestand": "server/opzet/geldwegen.js",
    "naar": "slaOver",
    "hoe": "lid",
-   "lijn": 94
+   "lijn": 95
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279142,7 +280250,7 @@
    "naarBestand": "server/opzet/auditspoor.js",
    "naar": "maakAuditspoor",
    "hoe": "ingevoerd",
-   "lijn": 102
+   "lijn": 103
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279150,7 +280258,7 @@
    "naarBestand": "server/middleware/voordeur.js",
    "naar": "bureaublad",
    "hoe": "ingevoerd",
-   "lijn": 145
+   "lijn": 146
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279158,7 +280266,7 @@
    "naarBestand": "server/middleware/voordeur.js",
    "naar": "cspNonce",
    "hoe": "ingevoerd",
-   "lijn": 146
+   "lijn": 147
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279166,7 +280274,7 @@
    "naarBestand": "server/middleware/stijlbundel.js",
    "naar": "stijlbundel",
    "hoe": "ingevoerd",
-   "lijn": 151
+   "lijn": 152
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279174,7 +280282,7 @@
    "naarBestand": "server/middleware/scriptbundel.js",
    "naar": "scriptbundel",
    "hoe": "ingevoerd",
-   "lijn": 153
+   "lijn": 154
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279182,7 +280290,7 @@
    "naarBestand": "server/middleware/stijlafsplitsing.js",
    "naar": "stijlafsplitsing",
    "hoe": "ingevoerd",
-   "lijn": 156
+   "lijn": 157
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279190,7 +280298,7 @@
    "naarBestand": "server/middleware/scriptafsplitsing.js",
    "naar": "scriptafsplitsing",
    "hoe": "ingevoerd",
-   "lijn": 158
+   "lijn": 159
   },
   {
    "vanBestand": "server/opzet/poortwachters.js",
@@ -279198,7 +280306,7 @@
    "naarBestand": "server/middleware/compressie.js",
    "naar": "statischGzip",
    "hoe": "ingevoerd",
-   "lijn": 159
+   "lijn": 160
   },
   {
    "vanBestand": "server/opzet/procesbewaking.js",
@@ -285158,7 +286266,7 @@
    "naarBestand": "server/kern/identiteit/inlogherkomst.js",
    "naar": "legInlogVast",
    "hoe": "ingevoerd",
-   "lijn": 130
+   "lijn": 132
   },
   {
    "vanBestand": "server/routes/auth/inlog.js",
@@ -285166,7 +286274,7 @@
    "naarBestand": "server/kern/werkbijlogin.js",
    "naar": "werkplekkenBijLogin",
    "hoe": "viaKern",
-   "lijn": 141
+   "lijn": 143
   },
   {
    "vanBestand": "server/routes/auth/verificatie.js",
@@ -285398,7 +286506,7 @@
    "naarBestand": "server/kern/isolatie/apparaatsleutel.js",
    "naar": "sleutelUitCredential",
    "hoe": "ingevoerd",
-   "lijn": 128
+   "lijn": 129
   },
   {
    "vanBestand": "server/routes/auth/webauthn.js",
@@ -285406,7 +286514,7 @@
    "naarBestand": "server/kern/identiteit/inlogherkomst.js",
    "naar": "legInlogVast",
    "hoe": "ingevoerd",
-   "lijn": 143
+   "lijn": 144
   },
   {
    "vanBestand": "server/routes/auth.js",
@@ -302886,7 +303994,7 @@
    "naarBestand": "server/server.js",
    "naar": "geenGast",
    "hoe": "viaKern",
-   "lijn": 76
+   "lijn": 77
   },
   {
    "vanBestand": "server/routes/member/comm-taal.js",
@@ -302902,7 +304010,15 @@
    "naarBestand": "server/kern/util.js",
    "naar": "veiligeFout",
    "hoe": "ingevoerd",
-   "lijn": 27
+   "lijn": 28
+  },
+  {
+   "vanBestand": "server/routes/member/comm.js",
+   "van": "contextVoor",
+   "naarBestand": "server/routes/member/comm.js",
+   "naar": "mij",
+   "hoe": "lokaal",
+   "lijn": 30
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302910,23 +304026,31 @@
    "naarBestand": "server/server.js",
    "naar": "geenGast",
    "hoe": "viaKern",
-   "lijn": 46
-  },
-  {
-   "vanBestand": "server/routes/member/comm.js",
-   "van": "route:POST /api/comm/inbox",
-   "naarBestand": "server/routes/member/comm.js",
-   "naar": "mij",
-   "hoe": "lokaal",
    "lijn": 48
   },
   {
    "vanBestand": "server/routes/member/comm.js",
    "van": "route:POST /api/comm/inbox",
    "naarBestand": "server/routes/member/comm.js",
+   "naar": "mij",
+   "hoe": "lokaal",
+   "lijn": 50
+  },
+  {
+   "vanBestand": "server/routes/member/comm.js",
+   "van": "route:POST /api/comm/inbox",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "past",
+   "hoe": "lid",
+   "lijn": 56
+  },
+  {
+   "vanBestand": "server/routes/member/comm.js",
+   "van": "route:POST /api/comm/inbox",
+   "naarBestand": "server/routes/member/comm.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 60
+   "lijn": 65
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302934,7 +304058,7 @@
    "naarBestand": "server/server.js",
    "naar": "geenGast",
    "hoe": "viaKern",
-   "lijn": 74
+   "lijn": 79
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302942,7 +304066,15 @@
    "naarBestand": "server/routes/member/comm.js",
    "naar": "mij",
    "hoe": "lokaal",
-   "lijn": 76
+   "lijn": 81
+  },
+  {
+   "vanBestand": "server/routes/member/comm.js",
+   "van": "route:POST /api/comm/gesprek",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "eisSelectie",
+   "hoe": "lid",
+   "lijn": 85
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302950,7 +304082,7 @@
    "naarBestand": "server/routes/member/comm.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 86
+   "lijn": 93
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302958,7 +304090,7 @@
    "naarBestand": "server/server.js",
    "naar": "geenGast",
    "hoe": "viaKern",
-   "lijn": 107
+   "lijn": 114
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302966,7 +304098,15 @@
    "naarBestand": "server/routes/member/comm.js",
    "naar": "mij",
    "hoe": "lokaal",
-   "lijn": 110
+   "lijn": 117
+  },
+  {
+   "vanBestand": "server/routes/member/comm.js",
+   "van": "route:POST /api/comm/begin",
+   "naarBestand": "server/kern/comm/context.js",
+   "naar": "voorDeelnemers",
+   "hoe": "lid",
+   "lijn": 129
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302974,7 +304114,7 @@
    "naarBestand": "server/routes/member/comm.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 123
+   "lijn": 135
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302982,7 +304122,15 @@
    "naarBestand": "server/server.js",
    "naar": "geenGast",
    "hoe": "viaKern",
-   "lijn": 141
+   "lijn": 153
+  },
+  {
+   "vanBestand": "server/routes/member/comm.js",
+   "van": "route:POST /api/comm/stuur",
+   "naarBestand": "server/routes/member/comm.js",
+   "naar": "contextVoor",
+   "hoe": "lokaal",
+   "lijn": 159
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302990,7 +304138,7 @@
    "naarBestand": "server/routes/member/comm.js",
    "naar": "mij",
    "hoe": "lokaal",
-   "lijn": 147
+   "lijn": 160
   },
   {
    "vanBestand": "server/routes/member/comm.js",
@@ -302998,7 +304146,7 @@
    "naarBestand": "server/routes/member/comm.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 152
+   "lijn": 165
   },
   {
    "vanBestand": "server/routes/member/gegevens.js",
@@ -322017,6 +323165,22 @@
    "lijn": 71
   },
   {
+   "vanBestand": "server/routes/sso-instelling.js",
+   "van": "route:GET /api/sso/instelling",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "org",
+   "hoe": "lid",
+   "lijn": 10
+  },
+  {
+   "vanBestand": "server/routes/sso-instelling.js",
+   "van": "route:GET /api/sso/instelling",
+   "naarBestand": "server/sso/saml/index.js",
+   "naar": "samlVan",
+   "hoe": "ingevoerd",
+   "lijn": 12
+  },
+  {
    "vanBestand": "server/routes/sso-saml.js",
    "van": "basis",
    "naarBestand": "server/server.js",
@@ -322294,7 +323458,7 @@
    "naarBestand": "server/sso/koppelingen.js",
    "naar": "vind",
    "hoe": "lid",
-   "lijn": 71
+   "lijn": 73
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322302,7 +323466,7 @@
    "naarBestand": "server/sso/koppelingen.js",
    "naar": "geheimenVoorRuil",
    "hoe": "lid",
-   "lijn": 73
+   "lijn": 75
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322310,29 +323474,13 @@
    "naarBestand": "server/routes/sso.js",
    "naar": "dicht",
    "hoe": "lokaal",
-   "lijn": 74
+   "lijn": 76
   },
   {
    "vanBestand": "server/routes/sso.js",
    "van": "route:GET /api/sso/start",
    "naarBestand": "server/sso/oidc.js",
    "naar": "ontdek",
-   "hoe": "lid",
-   "lijn": 76
-  },
-  {
-   "vanBestand": "server/routes/sso.js",
-   "van": "route:GET /api/sso/start",
-   "naarBestand": "server/sso/staat.js",
-   "naar": "maakVerifier",
-   "hoe": "lid",
-   "lijn": 77
-  },
-  {
-   "vanBestand": "server/routes/sso.js",
-   "van": "route:GET /api/sso/start",
-   "naarBestand": "server/sso/staat.js",
-   "naar": "maakNonce",
    "hoe": "lid",
    "lijn": 78
   },
@@ -322340,9 +323488,25 @@
    "vanBestand": "server/routes/sso.js",
    "van": "route:GET /api/sso/start",
    "naarBestand": "server/sso/staat.js",
-   "naar": "inpakken",
+   "naar": "maakVerifier",
    "hoe": "lid",
    "lijn": 79
+  },
+  {
+   "vanBestand": "server/routes/sso.js",
+   "van": "route:GET /api/sso/start",
+   "naarBestand": "server/sso/staat.js",
+   "naar": "maakNonce",
+   "hoe": "lid",
+   "lijn": 80
+  },
+  {
+   "vanBestand": "server/routes/sso.js",
+   "van": "route:GET /api/sso/start",
+   "naarBestand": "server/sso/staat.js",
+   "naar": "inpakken",
+   "hoe": "lid",
+   "lijn": 81
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322350,7 +323514,7 @@
    "naarBestand": "server/sso/oidc.js",
    "naar": "startAdres",
    "hoe": "lid",
-   "lijn": 80
+   "lijn": 82
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322358,7 +323522,7 @@
    "naarBestand": "server/routes/sso.js",
    "naar": "terugAdres",
    "hoe": "lokaal",
-   "lijn": 81
+   "lijn": 83
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322366,7 +323530,7 @@
    "naarBestand": "server/sso/staat.js",
    "naar": "challengeVan",
    "hoe": "lid",
-   "lijn": 82
+   "lijn": 84
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322374,7 +323538,7 @@
    "naarBestand": "server/log.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 88
+   "lijn": 90
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322382,7 +323546,7 @@
    "naarBestand": "server/log.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 102
+   "lijn": 104
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322390,7 +323554,7 @@
    "naarBestand": "server/routes/sso.js",
    "naar": "fout",
    "hoe": "lokaal",
-   "lijn": 103
+   "lijn": 105
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322398,7 +323562,7 @@
    "naarBestand": "server/sso/staat.js",
    "naar": "uitpakken",
    "hoe": "lid",
-   "lijn": 105
+   "lijn": 107
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322406,7 +323570,7 @@
    "naarBestand": "server/sso/koppelingen.js",
    "naar": "vind",
    "hoe": "lid",
-   "lijn": 109
+   "lijn": 111
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322414,7 +323578,7 @@
    "naarBestand": "server/sso/koppelingen.js",
    "naar": "geheimenVoorRuil",
    "hoe": "lid",
-   "lijn": 111
+   "lijn": 113
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322422,7 +323586,7 @@
    "naarBestand": "server/routes/sso.js",
    "naar": "dicht",
    "hoe": "lokaal",
-   "lijn": 112
+   "lijn": 114
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322430,7 +323594,7 @@
    "naarBestand": "server/sso/oidc.js",
    "naar": "ontdek",
    "hoe": "lid",
-   "lijn": 115
+   "lijn": 117
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322438,7 +323602,7 @@
    "naarBestand": "server/sso/clientgeheim.js",
    "naar": "probeer",
    "hoe": "lid",
-   "lijn": 117
+   "lijn": 119
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322446,7 +323610,7 @@
    "naarBestand": "server/sso/oidc.js",
    "naar": "wisselCode",
    "hoe": "lid",
-   "lijn": 117
+   "lijn": 119
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322454,7 +323618,7 @@
    "naarBestand": "server/routes/sso.js",
    "naar": "terugAdres",
    "hoe": "lokaal",
-   "lijn": 119
+   "lijn": 121
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322462,7 +323626,7 @@
    "naarBestand": "server/sso/binnenkomst.js",
    "naar": "binnen",
    "hoe": "lid",
-   "lijn": 127
+   "lijn": 129
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322470,7 +323634,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 133
+   "lijn": 135
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322478,7 +323642,7 @@
    "naarBestand": "server/sso/binnenkomst.js",
    "naar": "foutAntwoord",
    "hoe": "lid",
-   "lijn": 134
+   "lijn": 136
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322486,7 +323650,7 @@
    "naarBestand": "server/kern/identiteit/inlogherkomst.js",
    "naar": "legInlogVast",
    "hoe": "ingevoerd",
-   "lijn": 160
+   "lijn": 162
   },
   {
    "vanBestand": "server/routes/sso.js",
@@ -322494,7 +323658,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 162
+   "lijn": 164
   },
   {
    "vanBestand": "server/routes/stad.js",
@@ -330374,7 +331538,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 94
+   "lijn": 92
   },
   {
    "vanBestand": "server/routes/supplier/kamers/voorzieningen.js",
@@ -330382,7 +331546,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 106
+   "lijn": 104
   },
   {
    "vanBestand": "server/routes/supplier/kamers/voorzieningen.js",
@@ -330390,7 +331554,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 116
+   "lijn": 114
   },
   {
    "vanBestand": "server/routes/supplier/kamers/voorzieningen.js",
@@ -330398,7 +331562,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 138
+   "lijn": 136
   },
   {
    "vanBestand": "server/routes/supplier/kassa/afrekenen.js",
@@ -330526,7 +331690,7 @@
    "naarBestand": "server/kern/lidacties/factuur.js",
    "naar": "regelsVanItems",
    "hoe": "ingevoerd",
-   "lijn": 85
+   "lijn": 83
   },
   {
    "vanBestand": "server/routes/supplier/kassa/modus.js",
@@ -330790,7 +331954,7 @@
    "naarBestand": "server/opzet/link-koppeling.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 58
+   "lijn": 59
   },
   {
    "vanBestand": "server/routes/supplier/kassa/verkoop.js",
@@ -330798,7 +331962,15 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 91
+   "lijn": 92
+  },
+  {
+   "vanBestand": "server/routes/supplier/kassa/verkoop.js",
+   "van": "route:POST /api/supplier/pos/sale",
+   "naarBestand": "server/kern/kassa/bonlade.js",
+   "naar": "bonErbij",
+   "hoe": "ingevoerd",
+   "lijn": 114
   },
   {
    "vanBestand": "server/routes/supplier/kassa/verkoop.js",
@@ -330806,7 +331978,7 @@
    "naarBestand": "server/kern/kassa/bonregels.js",
    "naar": "bonregels",
    "hoe": "ingevoerd",
-   "lijn": 127
+   "lijn": 126
   },
   {
    "vanBestand": "server/routes/supplier/ketenchat.js",
@@ -354670,7 +355842,7 @@
    "naarBestand": "server/log.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 33
+   "lijn": 34
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354678,7 +355850,7 @@
    "naarBestand": "server/eigenaar.js",
    "naar": "isEigenaar",
    "hoe": "lid",
-   "lijn": 71
+   "lijn": 72
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354686,7 +355858,7 @@
    "naarBestand": "server/sso/binnenkomst.js",
    "naar": "werkSyncFout",
    "hoe": "lokaal",
-   "lijn": 101
+   "lijn": 102
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354694,7 +355866,7 @@
    "naarBestand": "server/sso/binnenkomst.js",
    "naar": "persoonlijkGescheiden",
    "hoe": "lokaal",
-   "lijn": 111
+   "lijn": 112
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354702,7 +355874,7 @@
    "naarBestand": "server/scim/groepen.js",
    "naar": "groepenVan",
    "hoe": "lid",
-   "lijn": 125
+   "lijn": 126
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354710,7 +355882,7 @@
    "naarBestand": "server/scim/groepen.js",
    "naar": "syncKlaar",
    "hoe": "lid",
-   "lijn": 134
+   "lijn": 135
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354718,7 +355890,15 @@
    "naarBestand": "server/log.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 135
+   "lijn": 136
+  },
+  {
+   "vanBestand": "server/sso/binnenkomst.js",
+   "van": "binnen",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "org",
+   "hoe": "lid",
+   "lijn": 153
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354726,7 +355906,7 @@
    "naarBestand": "server/sso/index.js",
    "naar": "aanmelden",
    "hoe": "lid",
-   "lijn": 152
+   "lijn": 155
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354734,7 +355914,7 @@
    "naarBestand": "server/sso/binnenkomst.js",
    "naar": "brug",
    "hoe": "lokaal",
-   "lijn": 157
+   "lijn": 160
   },
   {
    "vanBestand": "server/sso/binnenkomst.js",
@@ -354742,7 +355922,7 @@
    "naarBestand": "server/log.js",
    "naar": null,
    "hoe": "lidOpInvoer",
-   "lijn": 162
+   "lijn": 165
   },
   {
    "vanBestand": "server/sso/clientgeheim-rotatie.js",
@@ -355074,19 +356254,67 @@
   },
   {
    "vanBestand": "server/sso/haal.js",
-   "van": "haalJson",
-   "naarBestand": "server/sso/haal.js",
-   "naar": "keurUrl",
-   "hoe": "lokaal",
+   "van": "keurUrl",
+   "naarBestand": "server/kern/ssrf.js",
+   "naar": "metadataDoel",
+   "hoe": "ingevoerd",
    "lijn": 55
   },
   {
    "vanBestand": "server/sso/haal.js",
+   "van": "keurUrl",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "internHosts",
+   "hoe": "ingevoerd",
+   "lijn": 55
+  },
+  {
+   "vanBestand": "server/sso/haal.js",
+   "van": "keurUrl",
+   "naarBestand": "server/kern/ssrf.js",
+   "naar": "onveiligIpLiteral",
+   "hoe": "ingevoerd",
+   "lijn": 55
+  },
+  {
+   "vanBestand": "server/sso/haal.js",
+   "van": "zoekOp",
+   "naarBestand": "server/config/eigen-instelling.js",
+   "naar": "internHosts",
+   "hoe": "ingevoerd",
+   "lijn": 64
+  },
+  {
+   "vanBestand": "server/sso/haal.js",
+   "van": "zoekOp",
+   "naarBestand": "server/kern/ssrf.js",
+   "naar": "metadataDoel",
+   "hoe": "ingevoerd",
+   "lijn": 65
+  },
+  {
+   "vanBestand": "server/sso/haal.js",
+   "van": "zoekOp",
+   "naarBestand": "server/kern/ssrf.js",
+   "naar": "onveiligIpLiteral",
+   "hoe": "ingevoerd",
+   "lijn": 65
+  },
+  {
+   "vanBestand": "server/sso/haal.js",
+   "van": "haalJson",
+   "naarBestand": "server/sso/haal.js",
+   "naar": "keurUrl",
+   "hoe": "lokaal",
+   "lijn": 75
+  },
+  {
+   "vanBestand": "server/sso/haal.js",
    "van": "haalJson",
    "naarBestand": "server/lib/tls-beleid.js",
    "naar": "extern",
    "hoe": "lid",
-   "lijn": 57
+   "lijn": 77
   },
   {
    "vanBestand": "server/sso/haal.js",
@@ -355094,7 +356322,7 @@
    "naarBestand": "server/lib/tls-beleid.js",
    "naar": "meldKlassiek",
    "hoe": "lid",
-   "lijn": 58
+   "lijn": 78
   },
   {
    "vanBestand": "server/sso/haal.js",
@@ -355102,7 +356330,7 @@
    "naarBestand": "server/sso/haal.js",
    "naar": "keurUrl",
    "hoe": "lokaal",
-   "lijn": 89
+   "lijn": 109
   },
   {
    "vanBestand": "server/sso/haal.js",
@@ -355110,7 +356338,7 @@
    "naarBestand": "server/lib/tls-beleid.js",
    "naar": "extern",
    "hoe": "lid",
-   "lijn": 99
+   "lijn": 119
   },
   {
    "vanBestand": "server/sso/haal.js",
@@ -355118,7 +356346,7 @@
    "naarBestand": "server/lib/tls-beleid.js",
    "naar": "meldKlassiek",
    "hoe": "lid",
-   "lijn": 100
+   "lijn": 120
   },
   {
    "vanBestand": "server/sso/identiteiten.js",

@@ -5,11 +5,10 @@
 const { randomUUID } = require('node:crypto');
 const C = require('./reisbureau-ketencontract');
 const huisklok = require('../lib/klok');
-function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, commissieVan, nu = () => huisklok.datum().toISOString() }) {
+function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, commissie = require('./reisbureau-ketencommissie')(), nu = () => huisklok.datum().toISOString() }) {
   const O = require('./reisbureau-ketenopslag')({ bewerkCollectie, nu });
   const bronnen = require('./reisbureau-ketenbronnen')({ commerceVan, toegang });
-  const leren = require('./reisbureau-ketenleren')({ O, nu });
-  const commissie = require('./reisbureau-ketencommissie')(commissieVan);
+  const leren = require('./reisbureau-ketenleren')({ O, nu, bronnen, commissie });
   const afrekening = require('./reisbureau-ketenafrekening')({ O, payVan, toegang, nu, commissie });
   const lidMag = (a, actor) => a.customerKey === actor.actorRef;
   const aanbiederMag = (a, actor) => a.keten.leveringen.some(p => p.org === actor.org && p.supplierCode === actor.supplierCode);
@@ -54,10 +53,8 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, commissi
       if ((a.keten.offerteVersies || []).length >= 100) return C.fout(409, 'Deze reis vraagt menselijke beoordeling vóór een volgende offerteversie.');
       const herkomst = leren.controleHerkomst(a, lijst, b, actor);
       if (herkomst.error) return herkomst;
-      const r = C.offerte(b, a.keten.verkoper, a.keten.offerte ? a.keten.offerte.versie : 0, toegang.leverancier, nu(), bronnen);
+      const r = commissie.toets(C.offerte(b, a.keten.verkoper, a.keten.offerte ? a.keten.offerte.versie : 0, toegang.leverancier, nu(), bronnen));
       if (r.error) return r;
-      const gebied = commissie.controle(r.offerte);
-      if (gebied) return gebied;
       if (!a.keten.offerteVersies) a.keten.offerteVersies = [];
       if (a.keten.offerte) a.keten.offerteVersies.push(C.kopie(a.keten.offerte));
       a.keten.offerte = r.offerte;
@@ -131,10 +128,7 @@ function maakReisketen({ bewerkCollectie, toegang, payVan, commerceVan, commissi
     afrekening: afrekening.lees,
     betaal: betaling.betaal, evalueerProgramma: leren.evalueerProgramma, reizigersfeedback: leren.reizigersfeedback, ...nazorg,
     mijn: (actor, ref) => O.lees(a => lidMag(a, actor) && (!ref || a.ref === ref), C.lidbeeld),
-    zaken: async (actor, ref) => {
-      const r = await leren.zaken(actor, ref);
-      return { ...r, bedrijfsoverzicht: require('./reisbureau-bedrijfsbeeld')(r.reizen, nu()), aanbod: bronnen.lees(), commissieregel: commissie.regel(actor.supplierCode) };
-    },
+    zaken: (actor, ref) => leren.werktafel(actor, ref),
     opdrachten: actor => O.lees(a => aanbiederMag(a, actor), a => opdrachtenbeeld(a, actor)) };
 }
 module.exports = { maakReisketen };

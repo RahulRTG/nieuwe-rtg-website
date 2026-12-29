@@ -19,6 +19,9 @@ module.exports = zaakAbonnementVan => {
   const controle = offerte => afspraak(offerte.verkoper.supplierCode) && offerte.onderdelen.some(p => !p.btwGebied)
     ? fout(400, 'Geef per onderdeel aan of het binnen of buiten de EU plaatsvindt. RTG heeft dat nodig om de commissie over uw eigen deel te berekenen.') : null;
 
+  /* Laat een goede offerte door en houdt een onvolledige tegen. */
+  const toets = r => (r.error ? r : controle(r.offerte) || r);
+
   /* Voor het offerteformulier: de percentages die nu gelden. */
   function regel(code) {
     const a = afspraak(code), verkoper = a && laag().verkoopafspraak.verkoperVan(code);
@@ -35,10 +38,10 @@ module.exports = zaakAbonnementVan => {
     const uitleg = c.status === 'uit-te-zoeken' ? c.reden + ' Een medewerker van RTG beslist; tot dan wordt er niets ingehouden.'
       : c.status === 'verrekend' ? 'Deze commissie is ingehouden op uw tegoed bij RTG.'
         : c.status === 'geen' ? 'Over deze reis houdt RTG niets in.'
-          : 'RTG houdt dit in nadat de reis is betaald en helemaal is geleverd.';
+          : 'RTG houdt dit pas in na betaling en volledige levering van de reis.';
     return { status: c.status, vastgesteld: c.vastgesteld, koper: c.koper || null, pct: c.pct ?? null, eigenDeelCenten: c.eigenDeelCenten ?? null,
       grondslagCenten: c.grondslagCenten ?? null, commissieCenten: c.commissieCenten ?? null,
       btwCenten: c.btwCenten ?? null, inhoudingCenten: c.inhoudingCenten ?? null, uitleg };
   }
-  return { controle, regel, beeld };
+  return { controle, toets, regel, beeld };
 };

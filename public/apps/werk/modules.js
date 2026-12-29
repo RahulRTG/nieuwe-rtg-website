@@ -162,6 +162,7 @@
   function laad() {
     C.begin();
     var id = $('mKeuze').value;
+    if (!$('vModules').hidden) window.RTGWerkNavigatie.markeer(id);
     $('vModules').classList.toggle('ds-on-module', ['ondernemen', 'financien', 'continuiteit'].includes(id));
     $('vModules').classList.toggle('wk-modules', !['ondernemen', 'financien', 'continuiteit'].includes(id));
     var m = MODULES[id];

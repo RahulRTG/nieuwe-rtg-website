@@ -4010,3 +4010,35 @@ Bewijs: `.review/werktafel-tests-final.log`, `.review/werktafel-afwerking-tests.
 Beelden: `.review/werktafel-beelden/`. De migratieteller staat op **295/332**;
 37 HTML-routes resteren. De volledige EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+
+## WorkOS — één actuele schermkeuze (29 december 2026)
+
+De bovenbalk, werkbank en modulekeuze delen nu dezelfde presentatiestatus.
+Voorheen bleef de bank na een keuze in de modulelijst op het vorige onderdeel
+staan; de bovenbalk kon bovendien `Personeel` zeggen en bij aanklikken projecten
+openen. De contextknop keert nu terug naar het benoemde scherm, ook na een bezoek
+aan de werkdag. Labels van modules komen uit de bestaande keuzelijst.
+De actieve bestemming is ook via `aria-current` en `aria-pressed` beschikbaar.
+Een achtergrondverversing van een verborgen module verandert de navigatie niet.
+
+Personeel, instellingen en een rechtstreeks geopend dossier behouden hun eigen
+bestaande lezer. Een dossier opnieuw openen controleert de huidige rechten via
+de domeinroute; de navigatie verleent geen toegang en schrijft geen zakelijke
+gegevens. Bij sessiewisseling wordt de onthouden schermkeuze gewist.
+De nieuwe browserproef wisselt door elf vervolgmodules, personeel, instellingen
+en een niet-beschikbaar dossier, keert via de werkdag terug en opent daarna het
+projectformulier via Edge. De bestaande schermproeven controleren de twaalf
+modules, personeelsweergaven, drie thema's en mobiele/tablet/desktopmaten.
+
+Negen verschillende gerichte toetsen slagen zonder skips: acht in de hoofdreeks
+plus de instellingenproef na aanpassing aan de huidige DS-bediening. De eerdere
+mislukte wacht op de oude Edge is zichtbaar in het oorspronkelijke log; de
+herhaalde instellingenproef staat in `.review/werknavigatie-status.log`.
+De inhoudelijke rechten-, herstel- en statusasserties zijn behouden.
+
+Bewijs staat in `.review/werknavigatie-tests.log`,
+`.review/werknavigatie-build.log`, `.review/werknavigatie-ds.log` en
+`.review/werknavigatie-check.log`. Het echte organisatievoorbeeld is opnieuw
+vastgelegd met bijbehorende herkomst. Dit verfijnt bestaande schermtoestanden:
+**295/332 HTML-routes** blijven gemigreerd, **37** resteren. Productiekwalificatie,
+EAP/Trust Anchor, onafhankelijke beoordeling en releasepoorten blijven open.

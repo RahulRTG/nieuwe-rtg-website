@@ -20,3 +20,44 @@ test('WorkOS: personeel, instellingen en Edge-inzage blijven bij de bron',{skip,
  for(const paneel of ['journey','worlds','authority','growth']){await p.locator('[data-human='+paneel+']').click();await weergaven(p,'werktafel-personeel-'+paneel);}
  await p.locator('[data-wk=settings]').click();await p.locator('#vStatus').waitFor();await weergaven(p,'werktafel-instellingen');await p.setViewportSize({width:390,height:900});await openActie(p,'Bedrijfsactiviteiten bekijken');await p.locator('[data-bedrijfsprofiel-uit]').filter({hasText:/./}).waitFor();await beeld(p,'werktafel-activiteiten-390');await p.evaluate(()=>document.documentElement.style.fontSize='32px');await geenOverloop(p);await p.evaluate(()=>document.documentElement.style.fontSize='');await p.locator('#inlogUit').click();await p.locator('#inlog').waitFor();assert.equal(await p.locator('#inhoud').isVisible(),false);
 }));
+test('WorkOS: schermkeuze blijft gelijk via bank, keuzelijst, bovenbalk en dossier', {skip,timeout:120000},()=>bezoek(f.eigenaar.context,async p=>{
+ await p.locator('#wWie').filter({hasText:'Ondernemer'}).waitFor();
+ async function stand(id,naam,paneel){
+  await p.locator('#'+paneel).waitFor();
+  assert.equal(await p.locator('#wkContextTab').textContent(),naam);
+  assert.equal(await p.locator('#wkDagTab').getAttribute('aria-pressed'),'false');
+  assert.equal(await p.locator('#wkContextTab').getAttribute('aria-pressed'),'true');
+  const bank=p.locator('[data-wk="'+id+'"]');
+  assert.equal(await p.locator('[data-wk][aria-current=page]').count(),await bank.count());
+  if(await bank.count())assert.equal(await bank.getAttribute('aria-current'),'page');
+  assert.equal(await p.locator('#vStart:visible,#vModules:visible,#vPeople:visible,#vStatus:visible').count(),1);
+ }
+ await p.locator('[data-wk=projecten]').click();
+ for(const id of ['kennis','klanten','service','bouw','it','recht','besluit','uitgaven','financien','continuiteit','ondernemen']){
+  await p.locator('#mKeuze').selectOption(id);
+  const naam=await p.locator('#mKeuze option:checked').textContent();
+  await stand(id,naam,'vModules');
+  await p.locator('#wkDagTab').click();await p.locator('#vStart').waitFor();
+  assert.equal(await p.locator('[data-wk=start]').getAttribute('aria-current'),'page');
+  assert.equal(await p.locator('#wkDagTab').getAttribute('aria-pressed'),'true');
+  await p.locator('#wkContextTab').click();await stand(id,naam,'vModules');
+ }
+ for(const [id,naam,paneel] of [['people','Personeel','vPeople'],['settings','Instellingen','vStatus']]){
+  await p.locator('[data-wk='+id+']').click();await stand(id,naam,paneel);
+  assert.equal(await p.locator('#tabModules').getAttribute('aria-selected'),'false');
+  await p.locator('#wkContextTab').click();await stand(id,naam,paneel);
+  await p.locator('#wkDagTab').click();await p.locator('#vStart').waitFor();
+  await p.locator('#wkContextTab').click();await stand(id,naam,paneel);
+ }
+ await p.evaluate(()=>{location.hash='dossier=project:ONTBREEKT';});
+ await p.locator('#mTitel').filter({hasText:'Dossier niet beschikbaar'}).waitFor();
+ await stand('dossier','Dossier','vModules');
+ await p.locator('#wkDagTab').click();await p.locator('#vStart').waitFor();
+ await p.locator('#wkContextTab').click();await stand('dossier','Dossier','vModules');
+ await p.locator('#mTitel').filter({hasText:'Dossier niet beschikbaar'}).waitFor();
+ await p.locator('#mKeuze').selectOption('projecten');await stand('projecten','Projecten en taken','vModules');
+ await openActie(p,'Nieuw project voorbereiden');
+ assert.equal(await p.locator('#a_h0_naam').evaluate(e=>e===document.activeElement),true);
+ await p.locator('#inlogUit').click();await p.locator('#inlog').waitFor();
+ assert.equal(await p.locator('#wkContextTab').textContent(),'Projecten en taken');
+}));

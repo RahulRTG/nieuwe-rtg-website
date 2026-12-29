@@ -19,8 +19,7 @@
        de bovenste won. De bank deed het al; de tabbalk niet. */
     var extra = [$('vPeople'), $('vStatus')];
     for (var i = 0; i < extra.length; i++) if (extra[i]) extra[i].hidden = true;
-    $('tabStart').setAttribute('aria-selected', start ? 'true' : 'false');
-    $('tabModules').setAttribute('aria-selected', start ? 'false' : 'true');
+    if (start) window.RTGWerkNavigatie.markeer('start');
     if (!K.poort()) return;
     if (start) window.RTGWerkStart.laad(); else window.RTGWerkModules.laad();
   }
@@ -50,7 +49,7 @@
     K.meld('U bent uitgelogd uit deze werkruimte.');
   });
   $('wkDagTab').addEventListener('click', function () { toon('start'); });
-  $('wkContextTab').addEventListener('click', function () { toon('modules'); });
+  $('wkContextTab').addEventListener('click', function () { window.RTGWerkNavigatie.heropen(); });
   $('tabStart').addEventListener('click', function () { toon('start'); });
   $('tabModules').addEventListener('click', function () { toon('modules'); });
   $('mKeuze').addEventListener('change', function () { window.RTGWerkModules.laad(); });

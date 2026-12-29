@@ -37,4 +37,11 @@ function som(waarde, telt) {
    een besluit, en geen botsing. */
 hoogstens.teVeel = (grenzen, samen, ons) => grenzen.some(({ telt, max }) => som(samen, telt) > max && som(ons, telt) <= max);
 
+/* EEN VOLGNUMMER KOMT EEN KEER VOOR. "Tel de rijen, en geef de volgende het volgende nummer": twee verzoeken tegelijk
+   tellen hetzelfde, en de opslag voegt hun rijen daarna netjes samen: twee facturen met een nummer. `rijen(deel, sleutel)`
+   geeft van elk deel van de collectie de rijen waartussen het nummer uniek hoort te zijn (of niets). Wie als tweede
+   vastlegt botst, begint opnieuw, en krijgt het volgende nummer. */
+hoogstens.eenKeer = (sleutel, rijen, veld, nummer) =>
+  hoogstens(sleutel, (deel, k) => (rijen(deel, k) || []).filter(r => r && r[veld] === nummer).length, 1);
+
 module.exports = hoogstens;

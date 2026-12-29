@@ -5,6 +5,7 @@
 const S = require('./samenkomst');
 const { eigenVeld } = require('../../util');
 const tijdzone = require('../../tijdzone');
+const hoogstens = require('../../../db/hoogstens');
 const { SAMEN_METER, SAMEN_VERS_MS } = require('../regels');
 module.exports = (ctx) => {
   const { save, haversine, store, kijk, nu, pk, vind } = ctx;
@@ -69,9 +70,11 @@ module.exports = (ctx) => {
   function maakFactuur(chat) {
     const m = store();
     m.teller = (m.teller || 0) + 1;
-    const jaar = tijdzone.jaarIn();
+    const jaar = tijdzone.jaarIn(), nummer = 'SAL-' + jaar + '-' + String(m.teller).padStart(6, '0');
+    // twee deals die op hetzelfde moment rond komen, telden allebei vanaf dezelfde stand
+    hoogstens.eenKeer('markt', (deel, k) => (k === 'chats' ? Object.values(deel || {}).map(c => c && c.deal && c.deal.factuur) : null), 'nummer', nummer);
     return {
-      nummer: 'SAL-' + jaar + '-' + String(m.teller).padStart(6, '0'),
+      nummer,
       bedrag: chat.deal.bedrag, verkoper: chat.verkoper.naam, koper: chat.koper.naam,
       omschrijving: chat.adTitel || 'Marktplaats-aankoop', at: nu()
     };

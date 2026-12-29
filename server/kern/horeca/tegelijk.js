@@ -12,18 +12,18 @@
 
 const samenhang = require('../../db/samenhang'), hoogstens = require('../../db/hoogstens');
 
+/* Zeg dit erbij waar er een open gaat of verhuist. `vak` is `rekeningen` of `folios`, `daar` kiest de plek. */
+function eenOpen(code, vak, daar) {
+  hoogstens('horeca', (h, zaak) => (zaak === code
+    ? Object.values(h[vak] || {}).filter(r => r.status === 'open' && daar(r)).length : 0), 1);
+}
+
 module.exports = ({ openstaand }) => {
   samenhang('horeca.rekeningen', rek => {
     const over = openstaand(rek);
     if (rek.status === 'open') return over > 0 || !(rek.betalingen || []).length;
     return over === (rek.status === 'oninbaar' ? rek.oninbaar.centen : 0);
   });
-
-  /* Zeg dit erbij waar er een open gaat of verhuist. `vak` is `rekeningen` of `folios`, `daar` kiest de plek. */
-  function eenOpen(code, vak, daar) {
-    hoogstens('horeca', (h, zaak) => (zaak === code
-      ? Object.values(h[vak] || {}).filter(r => r.status === 'open' && daar(r)).length : 0), 1);
-  }
 
   /* En dit waar er offline bonnen bij komen: hoe vaak staat de bon erin die er het vaakst in staat? */
   function bonEenKeer(code) {
@@ -37,3 +37,4 @@ module.exports = ({ openstaand }) => {
 
   return { eenOpen, bonEenKeer };
 };
+module.exports.eenOpen = eenOpen;

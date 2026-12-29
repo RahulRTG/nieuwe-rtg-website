@@ -16,10 +16,11 @@
      naar de EERSTE delen, en de som is daarmee weer exact het geheel. Dat is
      de klassieke fout in kassasystemen, en hij staat hier in een toets. */
 const { eigenVeld } = require('../../../kern/util');
+const { eenOpen } = require('../../../kern/horeca/tegelijk');
 
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
-  const { H, Hlees, nu, id, totaal, openstaand, controleerSom, eenOpen } = horeca;
+  const { H, Hlees, nu, id, totaal, openstaand, controleerSom } = horeca;
   const voorstel = require('../../../kern/horeca/schuifvoorstel')(horeca);
   const rekVan = kern.horecaRekVan;
   const publiek = kern.horecaPubliek;

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T12:24:47.569Z",
-    "commit": "a354449e",
+    "op": "2026-12-29T12:25:08.870Z",
+    "commit": "a2197a65",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1802,6 +1802,13 @@
       "geprobeerd": 4
     },
     "assets-fee-workers.pg.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "assets-kantoor.e2e.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",

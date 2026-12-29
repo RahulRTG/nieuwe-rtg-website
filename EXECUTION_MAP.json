@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T15:29:46.004Z",
-   "commit": "664c08d4",
+   "op": "2026-12-29T15:46:35.965Z",
+   "commit": "68f327c0",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4944,6 +4944,7 @@
      "server/routes/kantoorpakket-huis.js",
      "server/routes/kantoorpakket-samen.js",
      "server/routes/kantoorpakket.js",
+     "server/routes/kantoren/assets.js",
      "server/routes/kantoren/bank-afstemming-uitvoer.js",
      "server/routes/kantoren/bank-afstemming.js",
      "server/routes/kantoren/bank-bevoegd.js",
@@ -7053,7 +7054,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "2e484f307f7dc9fa",
+  "ROUTEBRON.json": "251eaf0765613d7c",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -39279,8 +39280,8 @@
    "pad": "/api/office/asset/aanvraag/beslis",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/office/veiligheid.js",
-    "regel": 42,
+    "bestand": "server/routes/kantoren/assets.js",
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -39292,8 +39293,8 @@
    "pad": "/api/office/asset/aanvragen",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/office/veiligheid.js",
-    "regel": 41,
+    "bestand": "server/routes/kantoren/assets.js",
+    "regel": 23,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -39305,8 +39306,8 @@
    "pad": "/api/office/asset/fees",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/office/veiligheid.js",
-    "regel": 49,
+    "bestand": "server/routes/kantoren/assets.js",
+    "regel": 31,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -39318,8 +39319,8 @@
    "pad": "/api/office/asset/overzicht",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/office/veiligheid.js",
-    "regel": 36,
+    "bestand": "server/routes/kantoren/assets.js",
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -39396,8 +39397,8 @@
    "pad": "/api/office/asset/waarde",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/office/veiligheid.js",
-    "regel": 30,
+    "bestand": "server/routes/kantoren/assets.js",
+    "regel": 13,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -45549,7 +45550,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/office/veiligheid.js",
-    "regel": 52,
+    "regel": 26,
     "samengesteld": false
    },
    "herhaling": "beschermd",

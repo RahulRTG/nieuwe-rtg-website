@@ -13,7 +13,7 @@
   "measured": {
     "capabilities": 229,
     "routes": 5803,
-    "mutationContracts": 5668,
+    "mutationContracts": 5674,
     "screens": 330
   },
   "classifications": [
@@ -5100,6 +5100,7 @@
       "server/routes/gast/afrekenen.js",
       "server/routes/gateway.js",
       "server/routes/gemoed.js",
+      "server/routes/kantoren/assets.js",
       "server/routes/kantoren/bank-afstemming-uitvoer.js",
       "server/routes/kantoren/bank-afstemming.js",
       "server/routes/kantoren/bank-bevoegd.js",
@@ -5164,7 +5165,6 @@
       "server/routes/office/partneraanvragen.js",
       "server/routes/office/partnerpersoneel.js",
       "server/routes/office/partners/kantoorlijsten.js",
-      "server/routes/office/veiligheid.js",
       "server/routes/office/verificaties.js",
       "server/routes/office/voogdij.js",
       "server/routes/office/werk.js",
@@ -17426,8 +17426,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 1085,
-        "mutationRoutes": 1082,
-        "declaredMutationSemantics": 395,
+        "mutationRoutes": 1084,
+        "declaredMutationSemantics": 397,
         "sourceFileCount": 211,
         "kernelDependencyCount": 275,
         "screenCount": 41,
@@ -18476,9 +18476,9 @@
       ],
       "behaviourEvidence": {
         "routeCount": 710,
-        "mutationRoutes": 686,
-        "declaredMutationSemantics": 421,
-        "sourceFileCount": 118,
+        "mutationRoutes": 690,
+        "declaredMutationSemantics": 426,
+        "sourceFileCount": 119,
         "kernelDependencyCount": 207,
         "screenCount": 21,
         "sourceFiles": [
@@ -18495,11 +18495,11 @@
           "server/routes/kantoorpakket-formaten.js",
           "server/routes/kantoorpakket-samen.js",
           "server/routes/kantoorpakket.js",
+          "server/routes/kantoren/assets.js",
           "server/routes/kantoren/bank-afstemming.js",
-          "server/routes/kantoren/bank-bevoegd.js",
-          "server/routes/kantoren/bank-incasso-dossier.js"
+          "server/routes/kantoren/bank-bevoegd.js"
         ],
-        "sourceFilesOmitted": 102,
+        "sourceFilesOmitted": 103,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",

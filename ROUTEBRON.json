@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T15:29:46.004Z",
-  "commit": "664c08d4",
+  "op": "2026-12-29T15:46:35.965Z",
+  "commit": "68f327c0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4942,6 +4942,7 @@
     "server/routes/kantoorpakket-huis.js",
     "server/routes/kantoorpakket-samen.js",
     "server/routes/kantoorpakket.js",
+    "server/routes/kantoren/assets.js",
     "server/routes/kantoren/bank-afstemming-uitvoer.js",
     "server/routes/kantoren/bank-afstemming.js",
     "server/routes/kantoren/bank-bevoegd.js",
@@ -7066,9 +7067,9 @@
   "routerRoutesMetBestand": 5803,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
-  "gelijk": 5024,
-  "verschillend": 1,
-  "waarvanVerouderd": 1,
+  "gelijk": 5019,
+  "verschillend": 6,
+  "waarvanVerouderd": 6,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
   "alleenRouter": 778,
@@ -7077,6 +7078,58 @@
  },
  "verschillen": [
   {
+   "route": "POST /api/office/asset/aanvraag/beslis",
+   "volgensRouter": "server/routes/kantoren/assets.js",
+   "volgensBron": "server/routes/office/veiligheid.js",
+   "routerRegel": 24,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/assets.js": true,
+    "server/routes/office/veiligheid.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
+   "route": "POST /api/office/asset/aanvragen",
+   "volgensRouter": "server/routes/kantoren/assets.js",
+   "volgensBron": "server/routes/office/veiligheid.js",
+   "routerRegel": 23,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/assets.js": true,
+    "server/routes/office/veiligheid.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
+   "route": "POST /api/office/asset/fees",
+   "volgensRouter": "server/routes/kantoren/assets.js",
+   "volgensBron": "server/routes/office/veiligheid.js",
+   "routerRegel": 31,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/assets.js": true,
+    "server/routes/office/veiligheid.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
+   "route": "POST /api/office/asset/overzicht",
+   "volgensRouter": "server/routes/kantoren/assets.js",
+   "volgensBron": "server/routes/office/veiligheid.js",
+   "routerRegel": 19,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/assets.js": true,
+    "server/routes/office/veiligheid.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
    "route": "POST /api/office/asset/terugkoop",
    "volgensRouter": "server/routes/kantoren/terugkoop.js",
    "volgensBron": "server/routes/office/veiligheid.js",
@@ -7084,6 +7137,19 @@
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/kantoren/terugkoop.js": true,
+    "server/routes/office/veiligheid.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
+   "route": "POST /api/office/asset/waarde",
+   "volgensRouter": "server/routes/kantoren/assets.js",
+   "volgensBron": "server/routes/office/veiligheid.js",
+   "routerRegel": 13,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/assets.js": true,
     "server/routes/office/veiligheid.js": true
    },
    "soort": "verouderd",
@@ -27796,26 +27862,26 @@
   },
   {
    "route": "POST /api/office/asset/aanvraag/beslis",
-   "bestand": "server/routes/office/veiligheid.js",
-   "regel": 42,
+   "bestand": "server/routes/kantoren/assets.js",
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/asset/aanvragen",
-   "bestand": "server/routes/office/veiligheid.js",
-   "regel": 41,
+   "bestand": "server/routes/kantoren/assets.js",
+   "regel": 23,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/asset/fees",
-   "bestand": "server/routes/office/veiligheid.js",
-   "regel": 49,
+   "bestand": "server/routes/kantoren/assets.js",
+   "regel": 31,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/asset/overzicht",
-   "bestand": "server/routes/office/veiligheid.js",
-   "regel": 36,
+   "bestand": "server/routes/kantoren/assets.js",
+   "regel": 19,
    "samengesteld": false
   },
   {
@@ -27850,8 +27916,8 @@
   },
   {
    "route": "POST /api/office/asset/waarde",
-   "bestand": "server/routes/office/veiligheid.js",
-   "regel": 30,
+   "bestand": "server/routes/kantoren/assets.js",
+   "regel": 13,
    "samengesteld": false
   },
   {
@@ -30695,7 +30761,7 @@
   {
    "route": "POST /api/office/salon-naleving",
    "bestand": "server/routes/office/veiligheid.js",
-   "regel": 52,
+   "regel": 26,
    "samengesteld": false
   },
   {

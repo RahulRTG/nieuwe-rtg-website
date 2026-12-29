@@ -851,3 +851,8 @@ Het nieuwe kandidaatrapport beoordeelt het verschil met deze actuele hoofdlijn.
 De eerdere taakrapporten blijven in Git bewaard; hun oude inspectiecommits
 worden niet voorgesteld als inspecties na de nieuwe basis. Algemene semantische
 consolidatie, onafhankelijke examens en langetermijnresultaten blijven open.
+
+Op de samengevoegde bron slagen 195 gerichte tests zonder skips, waaronder
+voorbereiding, kandidaatbinding, ontdekking, historie, vergelijking, transformatie,
+retirement en semantische weigering. Dit herhaalt het instrumentbewijs op de
+nieuwe basis; de volledige bronpoort en remote CI blijven aparte metingen.

@@ -122,14 +122,7 @@ function maakSchrijflanen(ctx, laatsteSchrijf) {
       }
       const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
       const ver = Number(nv.rows[0].v);
-      await client.query(
-        // `weg = false`: schrijven heft een grafsteen op. Zonder dit zou een
-        // opnieuw gevulde collectie als gewist blijven gelden en stilzwijgend
-        // verdwijnen -- dan hadden we het herrijzen geruild voor dataverlies.
-        `INSERT INTO kv(key, val, ver, bijgewerkt) VALUES($1, $2, $3, now())
-         ON CONFLICT(key) DO UPDATE SET val = EXCLUDED.val, ver = EXCLUDED.ver, weg = false, bijgewerkt = now()`,
-        [k, await blokken.leg(client, k, j), ver]
-      );
+      await blokken.zet(client, k, j, ver);
       await client.query(`SELECT pg_notify($1, $2)`, [KANAAL, k]);
       return { j, ver, voor: liveJson };
     }

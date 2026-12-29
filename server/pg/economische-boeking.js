@@ -128,10 +128,7 @@ module.exports = (ctx, schrijver) => {
           const waarde = concept[k], json = JSON.stringify(waarde);
           const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
           const ver = Number(nv.rows[0].v);
-          await client.query(
-            `INSERT INTO kv(key,val,ver,bijgewerkt,weg) VALUES($1,$2,$3,now(),false)
-             ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
-            [k, await blokken.leg(client, k, json), ver]);
+          await blokken.zet(client, k, json, ver);
           await client.query('SELECT pg_notify($1,$2)', [KANAAL, k]);
           // een eigen kopie voor de gedeelde stand: ./collectietransactie.js
           standen.push({ k, basis: begin.get(k), waarde: JSON.parse(json), json, ver });

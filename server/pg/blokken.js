@@ -75,6 +75,12 @@ const maak = ({ pool, versleutel, ontsleutel }) => {
     slot.set(k, null);
     return versleutel(json);
   }
+  /* De ene schrijfregel voor een rij in kv. `weg=false` heft een grafsteen op: een opnieuw gevulde collectie zou anders
+     als gewist blijven gelden en stil verdwijnen. */
+  const zet = async (client, k, json, ver) => client.query(
+    `INSERT INTO kv(key,val,ver,bijgewerkt,weg) VALUES($1,$2,$3,now(),false)
+     ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
+    [k, await leg(client, k, json), ver]);
   async function wis(client, k) {
     if (!LIJSTEN.has(k)) return;
     await client.query('DELETE FROM kv_blok WHERE key=$1', [k]);
@@ -96,7 +102,7 @@ const maak = ({ pool, versleutel, ontsleutel }) => {
       throw e;
     } finally { client.release(); }
   }
-  return { uit, tabel, open, openLos, leg, wis, grafsteen };
+  return { uit, tabel, open, openLos, leg, zet, wis, grafsteen };
 };
 
 /* Een context (./index.js) heeft er een; wie een deel los gebruikt krijgt een eigen. */

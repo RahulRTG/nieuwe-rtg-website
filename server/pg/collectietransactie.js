@@ -95,10 +95,7 @@ module.exports = (ctx, schrijver) => {
         if (s.jsonNa !== s.jsonVoor || s.grafsteen || (duurzaam && s.rij)) {
           const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
           s.versieNa = Number(nv.rows[0].v);
-          await client.query(
-            `INSERT INTO kv(key, val, ver, bijgewerkt) VALUES($1, $2, $3, now())
-             ON CONFLICT(key) DO UPDATE SET val = EXCLUDED.val, ver = EXCLUDED.ver, weg = false, bijgewerkt = now()`,
-            [s.k, await blokken.leg(client, s.k, s.jsonNa), s.versieNa]);
+          await blokken.zet(client, s.k, s.jsonNa, s.versieNa);
           await client.query('SELECT pg_notify($1, $2)', [KANAAL, s.k]);
           gewijzigd = true;
         } else if (s.rij) s.versieNa = Number(s.rij.ver);

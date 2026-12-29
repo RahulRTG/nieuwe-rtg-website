@@ -59,10 +59,7 @@ module.exports = (ctx, voegSamen) => {
         const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
         versie = Number(nv.rows[0].v);
         if (samen.bestaat) {
-          await client.query(
-            `INSERT INTO kv(key,val,ver,bijgewerkt,weg) VALUES($1,$2,$3,now(),false)
-             ON CONFLICT(key) DO UPDATE SET val=EXCLUDED.val,ver=EXCLUDED.ver,bijgewerkt=now(),weg=false`,
-            [w.sleutel, await blokken.leg(client, w.sleutel, samen.dbJson), versie]);
+          await blokken.zet(client, w.sleutel, samen.dbJson, versie);
         } else {
           await blokken.wis(client, w.sleutel);
           await client.query(

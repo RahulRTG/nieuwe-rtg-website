@@ -861,3 +861,11 @@ Gerichte integratiemutatie: 25 kandidaatproeven groen, één assertiefout wannee
 CURE-inspectie naar de uitvoeringsfase wordt verplaatst, opnieuw 25 groen na
 herstel. De eerste verklaring zonder specifieke assertiemelding bleef als
 onvolledig bewijs geregistreerd; de herproef benoemt de concrete bronfase-eis.
+
+De uitgebreide registercontrole vond vier afwijkingen: twee afgeleide registers
+liepen achter en twee ketenproeven verwachtten de deltapoort nog als losse
+uitvoeringsrij. De bronpoort blijft een schone checkout eisen; de ketenproeven
+tellen die voorwaarde nu naast de rijvoorwaarden en weigeren expliciet een
+profiel zonder die eis. Alle 89 ketenproeven slagen. Geen productvoorwaarde of
+uitvoeringscontrole is verwijderd. Registers worden via hun bestaande eigenaar
+opnieuw afgeleid; de oorspronkelijke rode ronde blijft bewaard.

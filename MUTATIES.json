@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T17:45:28.552Z",
-    "commit": "09777578",
+    "op": "2026-12-29T18:37:16.959Z",
+    "commit": "ec5b44d2",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -15381,6 +15381,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 5,
       "scherp": "gezakt"
+    },
+    "modebezorg-betaling.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/modebezorg.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 4,
+      "geprobeerd": 1
     },
     "modebezorg.test.js": {
       "soort": "server",

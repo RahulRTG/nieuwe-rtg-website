@@ -4255,7 +4255,8 @@ var RTG_BOUW = 'e91243f3';
     GEMELD: T('pg.st.gemeld','De zaak kijkt ernaar'),
     BETWIST: T('pg.st.betwist','De zaak is het er niet mee eens; RTG beoordeelt het'),
     ERKEND: T('pg.st.erkend','U krijgt gelijk; het verschil wordt rechtgezet'),
-    GOEDGEKEURD: T('pg.st.goed','Goedgekeurd; het bedrag wordt nog bijgeschreven'),
+    GOEDGEKEURD: T('pg.st.goed','Goedgekeurd; het bedrag staat op uw saldo zodra de zaak het heeft betaald'),
+    VERVALLEN: T('pg.st.vervallen','Vervallen: uw bestelling is teruggestort'),
     RECHTGEZET: T('pg.st.recht','Rechtgezet op uw RTG Pay-saldo'),
     AFGEWEZEN: T('pg.st.af','Afgewezen')
   });

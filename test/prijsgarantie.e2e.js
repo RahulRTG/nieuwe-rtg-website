@@ -98,7 +98,7 @@ test('wat er betaald is komt van de eigen, betaalde bon', async () => {
   await twee('/api/office/prijsgarantie/rechtzetten', { id: goed }, kantoor);
 });
 
-test('door de schermen: melden, erkennen, rechtzetten, en het scherm zegt of het geld er staat',
+test('door de schermen: melden, erkennen, rechtzetten, en de zaak betaalt het lid',
   { skip: geenBrowser(pw) }, async () => {
   const a = await lid(), g = (await gerechten())[1];
   const bon = await bestel(a, g.id, 1, true);
@@ -138,7 +138,7 @@ test('door de schermen: melden, erkennen, rechtzetten, en het scherm zegt of het
   assert.match(await zk.innerText(), /Op het bord aan de deur/);
   await beeld(zaak, 'zaak', '#prijsMeldingen');
   await zk.locator('.js-pgja').click();
-  await zaak.waitForFunction(() => /RTG zet het verschil recht/.test(document.querySelector('#prijsMeldingen').textContent), null, { timeout: 15000 });
+  await zaak.waitForFunction(() => /RTG kijkt het na en daarna betaalt u/.test(document.querySelector('#prijsMeldingen').textContent), null, { timeout: 15000 });
   const nu = (await kaart()).find(m => m.id === g.id);
   assert.deepEqual([nu.price, nu.publiekePrijs], [gezien, gezien], 'de prijs op de kaart is meegegaan');
 
@@ -152,22 +152,35 @@ test('door de schermen: melden, erkennen, rechtzetten, en het scherm zegt of het
   await rij.locator('[data-pg="rechtzetten"]').click();
   await rij.locator('[data-pg]').waitFor({ state: 'detached', timeout: 15000 });
 
-  /* Goedgekeurd is niet hetzelfde als bijgeschreven. Of de ronde kan boeken hangt aan
-     de rekening die betaalt; wat hier vastligt is dat het scherm zegt wat er echt is
-     gebeurd, en dat een geslaagde boeking bij dit lid landt. */
+  /* De zaak betaalt. Zonder saldo wacht het lid, en zeggen de schermen dat ook. */
+  const pot = async () => (await post('/api/supplier/pay/overzicht', {}, sup)).body.saldo;
+  const ronde = async () => assert.equal((await post('/api/office/commercie/ronde', {}, kantoor)).status, 200);
+  const mijn = async () => (await post('/api/member/prijsgarantie', {}, a)).body.meldingen[0];
+  const ziet = async (page, sel, tekst) => {
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.waitForSelector(sel, { state: 'attached', timeout: 20000 });
+    assert.match(await page.locator(sel).first().textContent(), tekst);
+  };
   const voor = await saldo();
-  assert.equal((await post('/api/office/commercie/ronde', {}, kantoor)).status, 200);
-  const mijn = (await post('/api/member/prijsgarantie', {}, a)).body.meldingen[0];
-  assert.equal(mijn.status, 'RECHTGEZET');
-  assert.equal((await saldo()) - voor, mijn.verrekend ? 200 : 0);
+  assert.equal((await post('/api/supplier/pay/rekening', { iban: 'NL91 ABNA 0417 1643 00', naam: 'Kikunoi' }, sup)).status, 200);
+  assert.equal((await post('/api/supplier/pay/uitbetaal', { idem: 'pg-uit' }, sup)).status, 200);
+  assert.equal(await pot(), 0, 'de zaak heeft haar saldo net laten uitbetalen');
+  await ronde();
+  assert.deepEqual([(await mijn()).status, (await mijn()).verrekend, await saldo()], ['RECHTGEZET', false, voor]);
+  await ziet(app, '#prijsMeldingen [data-pm]', /zodra de zaak het heeft betaald/);
+  await ziet(zaak, '#prijsMeldingen [data-pm="' + (await mijn()).id + '"]', /zodra dat toereikend is/);
+  await bo.reload({ waitUntil: 'domcontentloaded' });
+  await rij.waitFor({ state: 'attached', timeout: 20000 });
+  assert.match(await rij.textContent(), /nog niet betaald door de zaak: Onvoldoende saldo/);
 
-  await app.reload({ waitUntil: 'domcontentloaded' });
-  await app.waitForSelector('#prijsMeldingen [data-pm]', { state: 'attached', timeout: 20000 });
-  assert.match(await app.locator('#prijsMeldingen').textContent(), mijn.verrekend ? /Rechtgezet op uw RTG Pay-saldo/ : /Goedgekeurd; het bedrag wordt nog bijgeschreven/);
-  if (!mijn.verrekend) {
-    await bo.reload({ waitUntil: 'domcontentloaded' });
-    await rij.waitFor({ state: 'attached', timeout: 20000 });
-    assert.match(await rij.textContent(), /nog niet bijgeschreven bij het lid: \S/, 'het kantoor ziet waarom');
-  }
+  // een andere bestelling vult het saldo van de zaak; bij de volgende ronde gaat het verschil naar het lid
+  await bestel(await lid(), g.id, 1, true);
+  const wacht = (await post('/api/supplier/prijsgarantie', {}, sup)).body.meldingen.filter(m => m.status === 'RECHTGEZET' && !m.verrekend);
+  const potVoor = await pot();
+  await ronde(); await ronde();   // twee keer: er wordt een keer betaald
+  assert.equal((await saldo()) - voor, 200, 'het lid heeft het verschil');
+  assert.equal(potVoor - await pot(), wacht.reduce((t, m) => t + Math.round(m.rechtgezet * 100), 0), 'en de zaak betaalde het');
+  await ziet(app, '#prijsMeldingen [data-pm]', /Rechtgezet op uw RTG Pay-saldo/);
+  await ziet(zaak, '#prijsMeldingen [data-pm="' + (await mijn()).id + '"]', /Betaald van uw RTG Pay-saldo/);
   assert.deepEqual(fouten, []);
 });

@@ -41,6 +41,7 @@ function wereld(opties) {
   const geboekt = [];
   const boekAsync = async (b) => {
     geboekt.push(b);
+    if (o.leeg && b.van === o.leeg) return { error: 'Onvoldoende saldo.' };
     if (o.boekFaalt) return { error: 'motor onbereikbaar' };
     return { boeking: { id: 'b' + geboekt.length } };
   };
@@ -51,7 +52,7 @@ function wereld(opties) {
   const allocatie = maakAllocatie({ db, save, nu });
   const prijsmeldingen = maakPrijsmeldingen({ db, save, nu });
   const verrekening = maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie,
-    rekLid: k => 'lid:' + k, rekPartner: c => 'partner:' + c, nu });
+    rekLid: k => 'lid:' + k, rekPartner: c => 'partner:' + c, teruggestort: ref => ref === 'TERUG', nu });
   const ronde = maakRonde({ fees, contracten, tegoed, verrekening, allocatie, boekAsync,
     melden: m => meldingen.push(m), env: o.env || {}, nu });
   return { db, fees, contracten, tegoed, allocatie, prijsmeldingen, verrekening, ronde, geboekt, meldingen };
@@ -90,9 +91,41 @@ test('2. het rechtgezette prijsverschil gaat naar het lid', async () => {
   const r = await w.ronde.draai();
   assert.equal(r.verrekening.prijsgarantie.gelukt, 1);
   const boeking = w.geboekt.find(b => b.soort === 'prijsgarantie');
-  assert.equal(boeking.van, 'rtg:prijsgarantie');
+  assert.equal(boeking.van, 'partner:KIKUNOI', 'de zaak betaalt haar eigen prijsverschil, RTG niet');
   assert.equal(boeking.naar, 'lid:Anemoon');
   assert.equal(boeking.centen, 300, 'het verschil uit de melding, niet een nieuw bedrag');
+});
+
+const rechtgezet = (w, supplierCode, ref) => {
+  const m = w.prijsmeldingen.meld({ codenaam: 'Anemoon', supplierCode, ref, itemId: ref,
+    omschrijving: 'Ramen', betaaldCenten: 2200, gezienCenten: 1900 }).melding;
+  w.prijsmeldingen.erken(m.id, supplierCode);
+  w.prijsmeldingen.zetRecht(m.id);
+  return w.prijsmeldingen.vind(m.id);
+};
+
+test('2b. een zaak zonder saldo laat het lid wachten en houdt andere zaken niet op', async () => {
+  const w = wereld({ leeg: 'partner:LEEG' });
+  rechtgezet(w, 'VOL', 'v1');
+  const leeg = rechtgezet(w, 'LEEG', 'l1');          // nieuwste staat vooraan
+  leeg.geprobeerdOp = NU - 1000;
+  const r = await w.verrekening.verrekenPrijsgarantie({ maxPerRonde: 1 });
+  assert.deepEqual([r.geprobeerd, r.gelukt], [1, 1], 'wat het langst niet is geprobeerd gaat voor');
+  const t = await w.verrekening.verrekenPrijsgarantie({ maxPerRonde: 1 });
+  assert.equal(t.mislukt, 1);
+  assert.equal(leeg.laatsteFout, 'Onvoldoende saldo.');
+  assert.equal(w.verrekening.openstaand().prijsgarantie.aantal, 1, 'hij blijft open staan');
+  assert.ok(!w.geboekt.some(b => String(b.van).startsWith('rtg:')), 'RTG schiet niets voor');
+});
+
+test('2c. is de bestelling teruggestort terwijl het lid wachtte, dan betaalt de zaak niet dubbel', async () => {
+  const w = wereld();
+  const m = rechtgezet(w, 'KIKUNOI', 'TERUG');
+  const r = await w.verrekening.verrekenPrijsgarantie();
+  assert.deepEqual([r.vervallen, r.gelukt, w.geboekt.length], [1, 0, 0]);
+  assert.equal(w.prijsmeldingen.publiek(m).status, 'VERVALLEN');
+  assert.equal(w.verrekening.openstaand().prijsgarantie.aantal, 0);
+  assert.equal(w.prijsmeldingen.lijst({ open: true }).length, 0);
 });
 
 /* DE BEWERING. Een ronde die per ongeluk twee keer loopt, zou anders twee keer

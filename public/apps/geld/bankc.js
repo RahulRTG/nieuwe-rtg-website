@@ -8,6 +8,24 @@
   var $ = function (s) { return d.querySelector(s); };
   var ES = null, EST = null, hulpGeneratie = 0;
 
+  /* Een seintje mag niet wissen wat iemand net typt: de velden (en de cursor)
+     gaan mee over de hertekening heen. Alleen dan; na een eigen handeling hoort
+     een formulier juist leeg te zijn. */
+  function onthoud(el) {
+    var vast = {}, actief = d.activeElement && d.activeElement.id;
+    el.querySelectorAll('input[id],select[id],textarea[id]').forEach(function (v) { vast[v.id] = v.type === 'checkbox' ? v.checked : v.value; });
+    return function () {
+      Object.keys(vast).forEach(function (id) {
+        var v = d.getElementById(id);
+        if (!v) return;
+        if (v.type === 'checkbox') { v.checked = vast[id]; return; }
+        if (v.tagName === 'SELECT' && !Array.from(v.options).some(function (o) { return o.value === vast[id]; })) return;
+        v.value = vast[id];
+      });
+      if (actief && vast[actief] !== undefined && d.getElementById(actief)) d.getElementById(actief).focus({ preventScroll: true });
+    };
+  }
+
   function render() {
     var Geld = w.Geld, el = $('#bkApp');
     if (!el) return; // een laat antwoord na het wisselen van stand
@@ -20,9 +38,11 @@
       });
       return;
     }
+    var terug = B.stil ? onthoud(el) : null;
     el.innerHTML = B.vol() + B.beheerHtml();
     B.bind();
     B.beheer();
+    if (terug) terug();
     hartLaad();
     // na een seintje van de stream ververst het paneel stil: de AI-bankier
     // hoeft niet bij elke binnenkomende boeking opnieuw het woord te nemen

@@ -157,7 +157,7 @@ function maakPrijsmeldingen({ db, save, nu }) {
     return { id: m.id, codenaam: m.codenaam, supplierCode: m.supplierCode,
       omschrijving: m.omschrijving, aantal: m.aantal || 1, ref: m.ref || null, bewijs: m.bewijs || null,
       betaald: m.betaaldCenten / 100, gezien: m.gezienCenten / 100,
-      verschil: m.verschilCenten / 100, status: m.status, reden: m.reden || null,
+      verschil: m.verschilCenten / 100, status: m.vervallenOp ? 'VERVALLEN' : m.status, reden: m.reden || null,
       rechtgezet: m.rechtgezetCenten == null ? null : m.rechtgezetCenten / 100,
       verrekend: !!m.boekingRef, at: m.at };
   }
@@ -168,7 +168,7 @@ function maakPrijsmeldingen({ db, save, nu }) {
       (!filter.codenaam || m.codenaam === filter.codenaam) &&
       (!filter.supplierCode || m.supplierCode === String(filter.supplierCode).toUpperCase()) &&
       (!filter.status || m.status === filter.status) &&
-      (!filter.open || OPEN.has(m.status) || (m.status === STATUS.RECHTGEZET && !m.boekingRef))).slice(0, 200).map(publiek);
+      (!filter.open || OPEN.has(m.status) || (m.status === STATUS.RECHTGEZET && !m.boekingRef && !m.vervallenOp))).slice(0, 200).map(publiek);
   }
 
   function stand(supplierCode) {
@@ -176,7 +176,7 @@ function maakPrijsmeldingen({ db, save, nu }) {
     const open = alle.filter(m => OPEN.has(m.status));
     return { aantal: alle.length, open: open.length,
       openCenten: open.reduce((s, m) => s + m.verschilCenten, 0),
-      rechtgezetCenten: alle.filter(m => m.status === STATUS.RECHTGEZET)
+      rechtgezetCenten: alle.filter(m => m.status === STATUS.RECHTGEZET && !m.vervallenOp)
         .reduce((s, m) => s + (m.rechtgezetCenten || 0), 0) };
   }
 

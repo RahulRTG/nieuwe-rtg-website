@@ -1,7 +1,7 @@
   /* LEDENPRIJSGARANTIE: hier ligt een melding als de zaak haar betwist, als de zaak
      niet antwoordt, en als zij erkend is en het verschil nog recht moet. Het bedrag
      staat vast sinds het melden; het kantoor kan het niet wijzigen. */
-  const PG_STAND = { GEMELD:'wacht op de zaak', BETWIST:'betwist', ERKEND:'erkend, nog recht te zetten', RECHTGEZET:'goedgekeurd, nog niet bijgeschreven bij het lid', AFGEWEZEN:'afgewezen' };
+  const PG_STAND = { GEMELD:'wacht op de zaak', BETWIST:'betwist', ERKEND:'erkend, nog recht te zetten', RECHTGEZET:'goedgekeurd, nog niet betaald door de zaak', AFGEWEZEN:'afgewezen' };
   async function laadPrijsgarantie(){
     const el = $('#prijsgarantie'); if (!el) return;
     let d;

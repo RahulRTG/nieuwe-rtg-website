@@ -80,7 +80,7 @@ module.exports = (kern) => {
         if (aangepast) { save(); sseToSupplier(m.supplierCode, 'sync', { scope: 'menu' }); }
         logActivity(m.supplierCode, req.actor, 'erkende een prijsmelding: ' + m.omschrijving +
           (aangepast ? ', prijs nu ' + euro(nieuw) : ''));
-        naarLid(m, req.supplier.name + ' geeft u gelijk over ' + m.omschrijving + '. RTG zet ' + euro(m.verschilCenten) + ' recht.');
+        naarLid(m, req.supplier.name + ' geeft u gelijk over ' + m.omschrijving + '. RTG kijkt het na; daarna betaalt de zaak u ' + euro(m.verschilCenten) + '.');
         naarKantoor();
       });
     });
@@ -107,14 +107,16 @@ module.exports = (kern) => {
   app.post('/api/office/prijsgarantie/erken', officeAuth, (req, res) => veilig(res, () =>
     na(meldingen.erken((req.body || {}).id, kantoor(req)), m => {
       naarLid(m, 'RTG geeft u gelijk over ' + m.omschrijving + ' bij ' + zaaknaam(m.supplierCode) + '.');
-      naarZaak(m, 'Prijsmelding toegekend', 'RTG geeft het lid gelijk over ' + m.omschrijving + '. Pas uw prijs aan.');
+      naarZaak(m, 'Prijsmelding toegekend', 'RTG geeft het lid gelijk over ' + m.omschrijving + '. Pas uw prijs aan; het verschil van ' + euro(m.verschilCenten) + ' komt voor uw rekening.');
     })));
   app.post('/api/office/prijsgarantie/rechtzetten', officeAuth, (req, res) => veilig(res, () => {
     const b = req.body || {}, m = meldingen.vind(b.id);
     if (m && bon.teruggestort(m.ref))
       return { status: 409, error: 'Deze bestelling is al teruggestort; er is geen verschil meer om recht te zetten.' };
-    return na(meldingen.zetRecht(b.id, b.ref), x =>
-      naarLid(x, euro(x.rechtgezetCenten) + ' voor ' + x.omschrijving + ' is goedgekeurd en wordt bijgeschreven op uw RTG Pay-saldo.'));
+    return na(meldingen.zetRecht(b.id, b.ref), x => {
+      naarLid(x, euro(x.rechtgezetCenten) + ' voor ' + x.omschrijving + ' is goedgekeurd. De zaak betaalt het op uw RTG Pay-saldo.');
+      naarZaak(x, 'Prijsverschil van uw saldo', euro(x.rechtgezetCenten) + ' voor ' + x.omschrijving + ' gaat van uw RTG Pay-saldo naar het lid, zodra dat saldo toereikend is.');
+    });
   }));
   app.post('/api/office/prijsgarantie/afwijzen', officeAuth, (req, res) => veilig(res, () =>
     na(meldingen.wijsAf((req.body || {}).id, kantoor(req), schoon((req.body || {}).reden, 300)), m =>

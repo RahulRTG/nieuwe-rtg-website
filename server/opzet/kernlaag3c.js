@@ -40,7 +40,8 @@ Object.assign(kern, (() => {
   const tegoed = require('../kern/commercie/tegoed').maakTegoed({ db, save });
   const verrekening = maakVerrekening({ db, save,
     boekAsync: (b) => kern.pay.boekAsync(b), prijsmeldingen, allocatie,
-    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner });
+    rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner,
+    teruggestort: (ref) => require('../kern/commercie/prijsbon')(kern.transactiesLid).teruggestort(ref) });
   const ronde = maakRonde({
     fees: kern.pay.fees, contracten: kern.aanmeldingen && kern.aanmeldingen.contracten,
     tegoed, verrekening, allocatie,

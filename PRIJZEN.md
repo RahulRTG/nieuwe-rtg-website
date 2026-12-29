@@ -349,12 +349,12 @@ betaalde bestelling, de zaak op Home, het kantoor in de backoffice. Wat er betaa
 is komt van de bon en niet van het lid (`kern/commercie/prijsbon.js`), en erkent de
 zaak, dan gaat haar prijs op de kaart mee omlaag.*
 
-**Nog open, een besluit van de eigenaar: wie betaalt het verschil.** De ronde boekt
-het van `rtg:prijsgarantie`, en geen enkele boeking zet daar geld op; het grootboek
-weigert dus elke uitbetaling met "Onvoldoende saldo". De partnervoorwaarden zeggen
-dat de zaak het verschil rechtzet. Tot dat besluit staat een melding bij lid en
-kantoor als goedgekeurd en nog niet bijgeschreven. Voor `rtg:ledenvoordeel` geldt
-hetzelfde: ook die rekening krijgt nergens geld.
+**Besluit van de eigenaar, 29 december 2026: de zaak betaalt het verschil.** Zo stond
+het al in de partnervoorwaarden. De ronde boekt het van haar RTG Pay-saldo naar dat
+van het lid. Staat daar te weinig, dan wacht het lid en probeert elke ronde het
+opnieuw; RTG schiet niets voor. Wordt de bestelling intussen teruggestort, dan
+vervalt het verschil. Nog open en een ander onderwerp: `rtg:ledenvoordeel` krijgt
+nergens geld, dus het bijgelegde ledenvoordeel kan nog niet worden uitbetaald.
 
 *Wat er was:*
 

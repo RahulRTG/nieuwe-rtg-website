@@ -19,10 +19,12 @@
    hier opnieuw door een formule, dan bestaan er twee antwoorden op "hoeveel" en
    is de invariant van subsidie.js niets meer waard.
 
-   DRIE REKENINGEN, en ze heten wat ze zijn:
+   WIE ER BETAALT, per verplichting:
 
      rtg:ledenvoordeel   RTG betaalt de korting die het lid kreeg, aan de zaak
-     rtg:prijsgarantie   RTG zet een prijsverschil recht bij het lid
+     partner:<zaak>      de ZAAK zet haar eigen prijsverschil recht bij het lid
+                         (besluit van de eigenaar, 29 december 2026; zo staat het
+                         ook in de partnervoorwaarden)
      rtg:sociaal         de sociale afdracht, tot de rail hem oppakt
 
    WAT DIT NIET DOET: geld het huis uit sturen. De sociale afdracht gaat naar een
@@ -48,13 +50,12 @@ const { maakSleutel } = require('../../db/economische-identiteit');
 
 const REK = {
   ledenvoordeel: 'rtg:ledenvoordeel',
-  prijsgarantie: 'rtg:prijsgarantie',
   sociaal: 'rtg:sociaal'
 };
 
 const subsidie = require('./subsidie');
 
-function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, nu }) {
+function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLid, rekPartner, teruggestort, nu }) {
   const tijd = nu || klok.nu;
   const boek = typeof boekAsync === 'function' ? boekAsync : null;
 
@@ -106,29 +107,40 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
   /* ---- 2. DE PRIJSGARANTIE: het verschil terug naar het lid ----
      Pas als de melding op RECHTGEZET staat -- dat is het moment waarop iemand
      heeft gezegd dat het klopt. `verrekenRef` is het stempel: staat hij er, dan
-     is dit bedrag al bewogen. */
+     is dit bedrag al bewogen.
+
+     DE ZAAK BETAALT, van haar RTG Pay-saldo. Staat daar te weinig, dan weigert
+     het grootboek en blijft de melding staan tot een volgende ronde. RTG schiet
+     niets voor. Twee gevolgen van dat wachten staan hieronder: wat het langst
+     niet is geprobeerd gaat voor, anders houden zaken zonder saldo de ronde
+     bezet; en is de hele bestelling intussen teruggestort, dan vervalt het
+     verschil, anders betaalt de zaak het twee keer. */
   async function verrekenPrijsgarantie({ maxPerRonde = 100 } = {}) {
     if (!boek || !prijsmeldingen) return { ok: false, error: 'geen boekfunctie of meldingen' };
     const rijen = (db.data && db.data.prijsmeldingen) || [];
     const open = rijen.filter(m => m.status === 'RECHTGEZET' && !m.boekingRef &&
-      m.rechtgezetCenten > 0).slice(0, maxPerRonde);
+      !m.vervallenOp && m.rechtgezetCenten > 0)
+      .sort((a, b) => (a.geprobeerdOp || 0) - (b.geprobeerdOp || 0)).slice(0, maxPerRonde);
 
-    let gelukt = 0, mislukt = 0, centen = 0;
+    let gelukt = 0, mislukt = 0, vervallen = 0, centen = 0;
     for (const m of open) {
+      m.geprobeerdOp = tijd();
+      if (typeof teruggestort === 'function' && teruggestort(m.ref)) { m.vervallenOp = tijd(); vervallen++; continue; }
       let r;
       try {
-        r = await boek({ van: REK.prijsgarantie, naar: rekLid(m.codenaam), centen: m.rechtgezetCenten,
+        r = await boek({ van: rekPartner(m.supplierCode), naar: rekLid(m.codenaam), centen: m.rechtgezetCenten,
           soort: 'prijsgarantie', oms: 'Ledenprijsgarantie, verschil rechtgezet', ref: m.id,
           economischeSleutel: maakSleutel('pay-handeling', ['prijsgarantie', m.id]) });
       } catch (e) { r = { error: String((e && e.message) || e) }; }
       if (r && !r.error) {
         m.boekingRef = (r.boeking || {}).id || null;
         m.verrekendOp = tijd();
+        m.laatsteFout = null;
         gelukt++; centen += m.rechtgezetCenten;
       } else { m.laatsteFout = String((r && r.error) || 'onbekend').slice(0, 200); mislukt++; }
     }
     save();
-    return { ok: true, geprobeerd: open.length, gelukt, mislukt, centen };
+    return { ok: true, geprobeerd: open.length, gelukt, mislukt, vervallen, centen };
   }
 
   /* ---- 3. DE SOCIALE AFDRACHT: betaalbaar maken zodra de bestemming er is ----
@@ -158,7 +170,7 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     const voordeel = orders().filter(o => o.voordeelOpbouw && o.voordeelOpbouw.status === 'te_verrekenen');
     const afgekeurd = orders().filter(o => o.voordeelOpbouw && o.voordeelOpbouw.status === 'afgekeurd');
     const garantie = ((db.data && db.data.prijsmeldingen) || [])
-      .filter(m => m.status === 'RECHTGEZET' && !m.boekingRef);
+      .filter(m => m.status === 'RECHTGEZET' && !m.boekingRef && !m.vervallenOp);
     const soc = allocatie ? allocatie.stand() : { openCenten: 0 };
     return {
       ledenvoordeel: { aantal: voordeel.length,

@@ -100,8 +100,8 @@ module.exports = function bouwKernAan(kern, grens) {
     commGast: kern.commGast }) });
   require('../routes/zaakcommand')(grens('zaakcommand'));
   require('../routes/gemeente')(grens('gemeente'));
-  /* De Rijks-Bibliotheek (kern/rijksbieb.js): 10.000 werk-apps voor elke
-     overheidsafdeling, inbegrepen voor rijksambtenaren; routes in overheid. */
+  /* De Rijks-Bibliotheek (kern/rijksbieb.js): de wegwijzer naar het
+     werk dat een rijksambtenaar hier echt kan doen; routes in overheid. */
   Object.assign(kern, require('../kern/rijksbieb').maakRijksBieb({ db, save }));
   require('../routes/overheid')(grens('overheid'));
   require('../routes/luchthaven')(grens('luchthaven'));

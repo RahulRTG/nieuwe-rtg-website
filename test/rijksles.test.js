@@ -1,4 +1,4 @@
-/* De Rijks-Bibliotheek (10.000 werk-apps per overheidsafdeling) en de
+/* De Rijks-Bibliotheek (de wegwijzer naar het echte werk per afdeling) en de
    Lesmaker (AI-lesstof + de interactieve klas-PDA).
    Draai los: node --test test/rijksles.test.js */
 const test = require('node:test');
@@ -28,29 +28,34 @@ test.before(async () => {
 });
 test.after(() => stop(srv && srv.child));
 
-test('1. elke overheidsafdeling heeft precies 10.000 werk-apps (12 x 10.000 = 120.000)', async () => {
+test('1. elk onderdeel van de bibliotheek bestaat op het scherm waar het naar wijst', async () => {
   const r = await api(base, '/api/overheid/bieb', {}, rijk);
   assert.equal(r.status, 200);
-  assert.equal(r.body.totaal, 120000);
-  assert.equal(r.body.afdelingen.length, 12);
-  for (const a of r.body.afdelingen) assert.equal(a.aantal, 10000, a.label + ' heeft 10.000 apps');
-  const rdw = await api(base, '/api/overheid/bieb/catalogus', { afdeling: 'rdw' }, rijk);
-  assert.equal(rdw.body.totaal, 10000);
-  for (const a of rdw.body.items) assert.equal(a.afdeling, 'rdw');
+  const alles = (await api(base, '/api/overheid/bieb/catalogus', {}, rijk)).body.items;
+  assert.equal(alles.length, r.body.totaal);
+  assert.equal(r.body.afdelingen.reduce((n, a) => n + a.aantal, 0), r.body.totaal);
+  assert.equal(new Set(alles.map(a => a.id)).size, alles.length);
+  for (const a of alles) {
+    const html = fs.readFileSync(path.join(__dirname, '..', 'public', a.scherm), 'utf8');
+    if (a.deel) assert.ok(html.includes("['" + a.deel + "',"), a.naam + ' heeft geen tabblad op ' + a.scherm);
+    for (const v of ['sterren', 'winkelwaardeCenten', 'grootteMB', 'versie']) assert.equal(v in a, false, 'verzonnen veld ' + v);
+  }
+  const kvk = await api(base, '/api/overheid/bieb/catalogus', { afdeling: 'kvk' }, rijk);
+  assert.deepEqual(kvk.body.items.map(a => a.afdeling), ['kvk']);
 });
 
-test('2. zoeken, installeren en verwijderen; buiten het rijk blijft de bieb dicht', async () => {
-  const z = await api(base, '/api/overheid/bieb/catalogus', { zoek: 'dossierscan' }, rijk);
-  assert.ok(z.body.totaal > 0);
-  for (const a of z.body.items) assert.equal(a.taak, 'Dossierscan');
-  const eerste = z.body.items[0];
-  assert.equal(eerste.ambtenaarprijsCenten, 0, 'voor ambtenaren inbegrepen');
-  const i1 = await api(base, '/api/overheid/bieb/installeer', { id: eerste.id }, rijk);
+test('2. zoeken, bewaren en weghalen; buiten het rijk blijft de bieb dicht', async () => {
+  const z = await api(base, '/api/overheid/bieb/catalogus', { zoek: 'zitting' }, rijk);
+  assert.ok(z.body.items.some(a => a.id === 'rijk-zittingsrol'));
+  assert.match((await api(base, '/api/overheid/bieb/catalogus', { zoek: 'dossierscan' }, rijk)).body.hint, /Niets gevonden/);
+  const i1 = await api(base, '/api/overheid/bieb/installeer', { id: 'rijk-zittingsrol' }, rijk);
   assert.equal(i1.body.aantal, 1);
-  assert.ok((await api(base, '/api/overheid/bieb/installeer', { id: eerste.id }, rijk)).body.alGeinstalleerd);
+  assert.ok((await api(base, '/api/overheid/bieb/installeer', { id: 'rijk-zittingsrol' }, rijk)).body.alGeinstalleerd);
+  assert.equal((await api(base, '/api/overheid/bieb/installeer', { id: 'rijk-5' }, rijk)).status, 404, 'een oude verzonnen app');
   const mijn = await api(base, '/api/overheid/bieb/mijn', {}, rijk);
-  assert.equal(mijn.body.apps.length, 1);
-  assert.equal((await api(base, '/api/overheid/bieb/weg', { id: eerste.id }, rijk)).body.aantal, 0);
+  assert.deepEqual(mijn.body.apps.map(a => a.id), ['rijk-zittingsrol']);
+  assert.equal((await api(base, '/api/overheid/bieb/weg', { id: 'rijk-zittingsrol' }, rijk)).body.aantal, 0);
+  assert.equal((await api(base, '/api/overheid/bieb/weg', { id: 'rijk-zittingsrol' }, rijk)).status, 404);
   // een gewone partner en een anonieme bezoeker komen er niet in
   assert.equal((await api(base, '/api/overheid/bieb', {}, partner)).status, 403);
   assert.equal((await api(base, '/api/overheid/bieb', {})).status, 401);

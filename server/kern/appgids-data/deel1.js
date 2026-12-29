@@ -58,7 +58,7 @@ module.exports = Object.assign({
     'Je leeftijdslaag bepaalt wat je ziet; dat is voor je eigen veiligheid en die van de zaak.'),
   '/apps/mall.html': G('De RTG Mall: de enige plek waar je bij RTG koopt, van eigen-merk tot boutieks, plus de bibliotheken.',
     ['Bestel eigen-merk en boerderijproducten direct', 'Blader door de App- en Reis-Bibliotheek; installeren is inbegrepen', 'Leg mode apart of laat een maat naar de paskamer brengen'],
-    'De bibliotheken zijn een pas-voordeel: tienduizenden apps en een miljoen reisgidsen, zonder bijbetalen.'),
+    'De bibliotheken horen bij je pas: je betaalt er niet voor bij.'),
   '/apps/pay.html': G('RTG Pay: betalen en tikken tussen vrienden, veilig en direct.',
     ['Stuur of vraag een tik', 'Bekijk je saldo en geschiedenis', 'Splits een rekening met je gezelschap'],
     'Voor elke betaling zie je eerst een bevestiging; niets gaat er zonder jouw akkoord uit.'),

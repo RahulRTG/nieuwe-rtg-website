@@ -257,7 +257,7 @@ function start(){
   $('#tabs').innerHTML = TABS.map(([t,n]) => '<button class="tab" data-t="'+t+'">'+n+'</button>').join('');
   $('#tabs').querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => toon(b.dataset.t)));
   $('#rolDatum').value = new Date().toISOString().slice(0,10);
-  laadCockpit(); toon('rol');
+  laadCockpit(); toon(TABS.some(t => '#'+t[0] === location.hash) ? location.hash.slice(1) : 'rol');
 }
 
 async function laadCockpit(){

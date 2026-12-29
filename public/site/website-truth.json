@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "848b434aa24c0b7cc8decbac9723cd1a5eed61b925fe9278af41149ce378c18a",
+  "sourceHash": "fcd4d707263016d84ae3e4ee99fc591ef55661ef0c4fd7aedeea59385518d4d1",
   "platform": [
     {
       "id": "organisatie",
@@ -637,7 +637,7 @@
                 "Blader door de App- en Reis-Bibliotheek; installeren is inbegrepen",
                 "Leg mode apart of laat een maat naar de paskamer brengen"
               ],
-              "note": "De bibliotheken zijn een pas-voordeel: tienduizenden apps en een miljoen reisgidsen, zonder bijbetalen."
+              "note": "De bibliotheken horen bij je pas: je betaalt er niet voor bij."
             },
             {
               "id": "link:mijnmall",

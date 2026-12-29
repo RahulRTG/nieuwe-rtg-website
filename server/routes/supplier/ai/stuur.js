@@ -1,4 +1,5 @@
 'use strict';
+const { routeUitkomst } = require('../../../kern/stuur/bon');
 
 /* Eén antwoordsvorm voor vaste workflowacties van de leveranciersassistent.
    Mutaties blijven voorstellen totdat de mens het exacte servervoorstel via
@@ -12,7 +13,8 @@ module.exports = async (kern, req, wereld, antwoord, pad, body, klaar) => {
       goedkeuringWereld: wereld
     });
   const fout = uit && (uit.error || (uit.antwoord && uit.antwoord.error));
-  return antwoord(fout || klaar, !!(uit && uit.status < 400), {
-    stuur: [{ pad, status: uit && uit.status }]
+  const resultaat = routeUitkomst(uit || {});
+  return antwoord(fout || (resultaat.gelukt ? klaar : 'De handeling is niet bevestigd. Controleer de bron.'), resultaat.gelukt, {
+    stuur: [{ pad, status: uit && uit.status, onzeker: resultaat.onzeker || undefined }]
   });
 };

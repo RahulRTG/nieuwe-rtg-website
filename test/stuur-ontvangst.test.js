@@ -1,0 +1,72 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const http = require('node:http');
+const crypto = require('node:crypto');
+const { maakStuur } = require('../server/kern/stuur');
+const { maakBon, routeUitkomst } = require('../server/kern/stuur/bon');
+const { taakBeeld } = require('../server/kern/stuur/taakbeeld');
+const { uitStuur } = require('../server/kern/stuur/staving');
+const maakLusstap = require('../server/kern/stuur/lusstap');
+
+test('een 2xx-antwoord met domeinfout is geen geslaagde routeuitkomst of effectbewijs', () => {
+  for (const uit of [{ status: 200, antwoord: { error: 'Geweigerd' } },
+    { status: 200, antwoord: { ok: false } }, { status: 200, onzeker: true },
+    { status: 200, error: 'Opslag niet bevestigd' }, { status: 302 }, {}]) {
+    assert.equal(routeUitkomst(uit).gelukt, false);
+    assert.equal(maakBon({ ...uit, staat: null }).uitkomst.gelukt, false);
+    assert.equal(uitStuur({ name: 'doe' }, uit).graad, 'vermoed');
+  }
+  assert.equal(routeUitkomst({ status: 200, antwoord: { ok: true, geverifieerd: true } }).geverifieerd, false,
+    'een antwoord mag zichzelf niet tot onafhankelijk bewijs promoveren');
+});
+
+test('de lus en het taakbeeld behouden domeinfouten en onzekere uitkomsten', async () => {
+  const pad = '/api/kantoorpakket/mijn';
+  for (const uit of [{ status: 200, antwoord: { error: 'Mislukt' } },
+    { status: 502, onzeker: true, error: 'Antwoord verloren' }]) {
+    const acties = [], marks = [];
+    const stap = maakLusstap({ stuurRoep: async () => uit,
+      vuil: { meldToolantwoord() {} }, spoor: { mark: (...a) => marks.push(a) } });
+    await stap.voerUit({}, { name: 'doe', input: { pad, body: {}, zeker: true, begrepen: 'Lees mijn documenten' } },
+      { wereld: 'member', paden: () => [pad], acties });
+    assert.equal(marks.find(a => a[0] === 'EXECUTED')[1], 'NOT_RUN');
+    const beeld = taakBeeld({ acties });
+    assert.equal(beeld.uitgevoerd.length, 0);
+    assert.equal(beeld.gelezen.length, 0);
+    assert.equal(beeld.onbevestigd.length, uit.onzeker ? 1 : 0);
+  }
+});
+
+test('echte HTTP: corrupt antwoord en verloren response geven onzekerheid zonder herhaalactie', async t => {
+  let mode = 'json', effecten = 0;
+  const server = http.createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      effecten++;
+      if (mode === 'verloren') return req.socket.destroy();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end(mode === 'json' ? '{"ok":true}' : mode);
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const stuur = maakStuur({ crypto, app: {} });
+  const req = { session: { key: 'ontvangst-testlid' }, socket: { localPort: server.address().port }, get: () => '' };
+  for (const inhoud of ['{kapot', 'null', '[]', 'true', 'verloren']) {
+    mode = inhoud;
+    const voorstel = await stuur.stuurRoep(req, '/api/kantoorpakket/maak', { titel: 'Test' }, { wereld: 'member' });
+    assert.equal(voorstel.status, 428);
+    const voor = effecten;
+    const uit = await stuur.stuurBevestig(req, voorstel.goedkeuring.id, 'member');
+    assert.equal(uit.status, 502);
+    assert.equal(uit.onzeker, true);
+    assert.equal(uit.bon.uitkomst.gelukt, false);
+    assert.equal(uit.bon.uitkomst.onzeker, true);
+    assert.doesNotMatch(uit.error, /kwam niet aan|niets uitgevoerd/);
+    assert.match(uit.error, /controleer de bron/i);
+    assert.equal(effecten, voor + 1);
+    assert.equal((await stuur.stuurBevestig(req, voorstel.goedkeuring.id, 'member')).status, 404);
+    assert.equal(effecten, voor + 1, 'geen tweede effect via dezelfde goedkeuring');
+  }
+});

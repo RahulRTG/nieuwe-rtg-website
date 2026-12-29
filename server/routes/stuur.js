@@ -9,6 +9,7 @@
    Een wijziging levert een eenmalig servervoorstel; alleen /doe/bevestig kan
    dat exacte voorstel uitvoeren. De tool-lus zelf mag die route nooit zien. */
 const { dragersVanVerzoek } = require('../kern/isolatie/sessiedragers');
+const { routeUitkomst } = require('../kern/stuur/bon');
 
 module.exports = (kern) => {
   const { app, auth, supplierAuth, naamAuth, stuurRoep, stuurBevestig, stuurPaden } = kern;
@@ -45,9 +46,12 @@ module.exports = (kern) => {
 
   const antwoord = (res, r) => {
     if (r.bevestigNodig) return res.status(428).json(r);
-    if (r.error) return res.status(r.status || 500).json({ error: r.error });
+    if (r.error) return res.status(r.status || 500).json({ error: r.error,
+      ...(r.onzeker ? { onzeker: true } : {}), ...(r.bon ? { bon: r.bon } : {}) });
     // de buitenkant is gelukt; de binnenkant vertelt hoe de actie afliep
-    return res.json({ ok: r.status < 400, status: r.status, antwoord: r.antwoord, agent: r.agent || null, oorzaak: r.oorzaak || null });
+    return res.json({ ok: routeUitkomst(r).gelukt,
+      status: r.status, antwoord: r.antwoord, agent: r.agent || null, oorzaak: r.oorzaak || null,
+      ...(r.bon ? { bon: r.bon } : {}) });
   };
   const alleenPersoneel = (req, res, wereld) => {
     if (wereld === 'staff' && (!req.actor || !req.actor.staffId)) {

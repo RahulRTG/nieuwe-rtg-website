@@ -72,14 +72,24 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
         method: 'POST', headers: koppen, body: JSON.stringify(body == null ? {} : body),
         signal: AbortSignal.timeout(TIMEOUT_MS)
       }));
-      const antwoord = await r.json().catch(() => ({}));
+      let antwoord;
+      try { antwoord = await r.json(); }
+      catch (e) {
+        return { status: 502, onzeker: true,
+          error: 'Geen leesbare bevestiging ontvangen. De handeling kan al zijn verwerkt; controleer de bron voordat u opnieuw probeert.' };
+      }
+      if (!antwoord || typeof antwoord !== 'object' || Array.isArray(antwoord))
+        return { status: 502, onzeker: true,
+          error: 'Geen geldig routeantwoord ontvangen. De uitkomst is onbekend; controleer de bron voordat u opnieuw probeert.' };
       // wat de route zelf over de handelaar zegt; null als niemand het vastlegde
       const agent = r.headers.get('x-rtg-handelaar') || null;
       const keten = r.headers.get('x-rtg-oorzaak') || null;   // wat het frame daar als oorzaak nam
       try { log && log.info && log.info('stuur', { pad, s: r.status, agent }); } catch (e) {}
       return { status: r.status, antwoord, agent, oorzaak: keten };
     } catch (e) {
-      return { status: 502, error: 'De actie kwam niet aan: ' + (e && e.name === 'TimeoutError' ? 'tijd verstreken.' : 'interne fout.') };
+      return { status: 502, onzeker: true,
+        error: 'Geen bevestiging ontvangen: ' + (e && e.name === 'TimeoutError' ? 'tijd verstreken. ' : 'verbinding onderbroken. ') +
+          'De handeling kan al zijn verwerkt; controleer de bron voordat u opnieuw probeert.' };
     }
   }
 

@@ -56,8 +56,8 @@ function uitkomsten(acties) {
   for (const a of acties || []) {
     if (!a || !a.pad || a.pad === 'plan') continue;
     const st = typeof a.status === 'number' ? a.status : null;
-    const succes = st !== null && st >= 200 && st < 300;
-    const uitkomst = a.goedkeuring ? 'WACHT' : !succes ? 'GEWEIGERD'
+    const succes = st !== null && st >= 200 && st < 300 && !a.mislukt;
+    const uitkomst = a.goedkeuring ? 'WACHT' : a.onzeker ? 'ONBEVESTIGD' : !succes ? 'GEWEIGERD'
       : a.niveau === NIVEAUS.lezen ? 'GELEZEN'
       : [NIVEAUS.klein, NIVEAUS.voorstel].includes(a.niveau) ? 'UITGEVOERD'
       : 'ONBEVESTIGD';

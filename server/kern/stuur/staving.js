@@ -23,6 +23,7 @@
    stelt waarheid vast. */
 'use strict';
 const { GRADEN } = require('./gevolgcontract/woorden');
+const { routeUitkomst } = require('./bon');
 
 const MAX_ANKERS = 40;
 const RX_ROUTE = /\/api\/[\w/:.-]*[\w:]/g;
@@ -137,8 +138,7 @@ function registerVan(uit) {
    kaart is de lijst die het beleid nu geeft (gemeten); een weigering, een
    voorstel of een plan draagt geen stand van zaken (vermoed). */
 function uitStuur(t, uit) {
-  const st = uit && typeof uit.status === 'number' ? uit.status : null;
-  const live = t.name === 'kaart' || (t.name === 'doe' && st >= 200 && st < 300 && !uit.bevestigNodig);
+  const live = t.name === 'kaart' || (t.name === 'doe' && routeUitkomst(uit || {}).gelukt);
   return { gereedschap: t.name, invoer: t.input || {}, uit, graad: live ? 'gemeten' : 'vermoed' };
 }
 

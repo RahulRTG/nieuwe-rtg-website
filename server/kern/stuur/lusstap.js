@@ -25,6 +25,7 @@ const { resolveer } = require('./resolver');
 const { woordenUit } = require('./resolver-woorden');
 const planStap = require('./lusstap-plan');
 const { beleidVoor } = require('./beleid');
+const { routeUitkomst } = require('./bon');
 
 /* De herkomstpoort en zijn schaduwtelling staan in ./lusstap-herkomst.js: een
    beveiligingspoort met een eigen meting is iets anders dan het uitvoeren van
@@ -36,6 +37,9 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
   const { herkomstpoort, schaduw, AFDWINGEN } = maakHerkomstpoort({ filter, vuil });
 
   async function voerUit(req, t, { wereld, kaartVraag, paden, acties, ctxWoorden }) {
+    if (!t || !['plan', 'kaart', 'doe'].includes(t.name))
+      return { ok: false, reden: 'ONBEKEND_GEREEDSCHAP',
+        uitleg: 'Dit gereedschap bestaat niet. Er is niets aangeroepen.' };
     if (t.name === 'plan') {
       /* Wegen, niet doen -- de hele tak woont in ./lusstap-plan.js. */
       return planStap(t, { wereld, acties, spoor });
@@ -93,6 +97,14 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     }
     const pad = String((t.input || {}).pad || '');
 
+    // De kaart versmalt ook op het plafond van deze vraag en de actuele
+    // isolatiestand. Een eerdere kaart of modelkeuze is geen blijvend recht.
+    if (!paden().includes(pad)) {
+      acties.push({ pad, status: 403, geweigerd: 'BUITEN_WERKVELD' });
+      return { status: 403, error: 'Deze handeling is nu niet beschikbaar binnen deze opdracht.',
+        geweigerd: 'BUITEN_WERKVELD' };
+    }
+
     /* DE HERKOMSTPOORT, voor de aanroep en niet erna. */
     const h = herkomstpoort(pad, wereld);
     if (!h.mag) {
@@ -117,12 +129,14 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
        niet kunnen zien, is de valse nul andersom. Zie MENS.md par. 3e. */
     const st = uit && typeof uit.status === 'number' ? uit.status : null;
     const voorstel = !!(uit && uit.bevestigNodig);
-    const gelukt = st !== null && st >= 200 && st < 300 && !voorstel;
+    const resultaat = routeUitkomst(uit || {});
+    const gelukt = resultaat.gelukt;
     spoor && spoor.mark('EXECUTED', gelukt ? 'PASS' : 'NOT_RUN',
       { status: st === null ? undefined : st, voorstel: voorstel || undefined,
         geweigerd: (!gelukt && !voorstel) || undefined,
         statusOnbekend: st === null || undefined });
-    acties.push({ pad, status: uit.status, niveau,
+    acties.push({ pad, status: st, niveau, mislukt: !gelukt && !voorstel || undefined,
+      onzeker: uit && uit.onzeker || undefined,
       goedkeuring: uit && uit.goedkeuring ? uit.goedkeuring : undefined });
     /* MELDEN VOOR HET ANTWOORD HET GESPREK IN GAAT. Zie de kop: erna is de
        eerste besmette beurt gratis. */

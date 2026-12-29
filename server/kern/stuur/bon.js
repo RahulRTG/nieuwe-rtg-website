@@ -46,9 +46,16 @@ const NIET_GEMETEN = Object.freeze([
 /* Puur: alles komt binnen, niets wordt opgehaald behalve de vervalstaat (die
    uit de gedeelde lezer komt en dus dezelfde waarheid is als de bewijspoort en
    de schorspoort). Los toetsbaar, zoals elke regel in dit huis. */
-function maakBon({ pad, wereld, niveau, voorstelId, status, op, staat }) {
+function routeUitkomst(uit = {}) {
+  const status = typeof uit.status === 'number' ? uit.status : 0;
+  const fout = !!(uit.error || (uit.antwoord && (uit.antwoord.error || uit.antwoord.ok === false)));
+  return { status, gelukt: status >= 200 && status < 300 && !fout && !uit.onzeker && !uit.bevestigNodig,
+    onzeker: !!uit.onzeker, geverifieerd: false,
+    grens: 'Dit beschrijft het routeantwoord; de domeinpostconditie en essentiële invarianten zijn hier niet onafhankelijk gecontroleerd.' };
+}
+
+function maakBon({ pad, wereld, niveau, voorstelId, status, antwoord, error, onzeker, op, staat }) {
   const s = staat !== undefined ? staat : staatVan('POST', String(pad || ''));
-  const code = Number(status) || 0;
   return {
     wat: 'POST ' + String(pad || ''),
     wereld: String(wereld || ''),
@@ -69,9 +76,9 @@ function maakBon({ pad, wereld, niveau, voorstelId, status, op, staat }) {
       ? { vervalstaat: s.staat, reden: s.reden || '' }
       : { vervalstaat: 'onbekend',
           reden: 'deze route staat niet in VERTROUWEN.json; er is geen gemeten vervalstaat om te tonen' },
-    uitkomst: { status: code, gelukt: code >= 200 && code < 300 },
+    uitkomst: routeUitkomst({ status, antwoord, error, onzeker }),
     nietGemeten: NIET_GEMETEN.slice()
   };
 }
 
-module.exports = { maakBon, NIET_GEMETEN };
+module.exports = { maakBon, routeUitkomst, NIET_GEMETEN };

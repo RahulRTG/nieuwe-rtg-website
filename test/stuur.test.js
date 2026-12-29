@@ -46,6 +46,8 @@ test('1. de AI doet een echte actie via het stuur: een Office-document maken en 
   const m = await bevestig(voorstel, lid);
   assert.equal(m.status, 200);
   assert.equal(m.body.ok, true, 'de actie zelf is gelukt');
+  assert.ok(m.body.bon, 'de bestaande ontvangstbon bereikt ook de HTTP-client');
+  assert.equal(m.body.bon.uitkomst.geverifieerd, false, 'een routeantwoord is geen onafhankelijke domeinverificatie');
   const id = m.body.antwoord.id;
   assert.ok(id, 'het document bestaat echt');
   const op = await doe('/api/kantoorpakket/open', { id }, lid);

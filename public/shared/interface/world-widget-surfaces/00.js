@@ -54,12 +54,12 @@
           input.dataset.taskId = n.id; input.dataset.taskIndex = String(index);
           label.appendChild(input); label.appendChild(text('span', '', item.t)); root.appendChild(label);
           input.onchange = function () {
-            var desired = input.checked; input.checked = !desired; input.disabled = true;
+            var desired = input.checked; input.checked = !desired;
+            root.querySelectorAll('input[data-task-id]').forEach(function (control) { control.disabled = true; });
             o.run('desktop.task.check', { id: n.id, index: index, af: desired, revisie: n.revisie || 0 }).then(function () {
               input.checked = desired; o.changed('notities');
-            }).catch(function () { var warning = copy('p', 'wd-widget-warning', 'taskError'); warning.setAttribute('role', 'alert'); root.appendChild(warning);
-              root.appendChild(button('retry', function () { o.changed('notities'); }, 'wd-text-button')); })
-              .finally(function () { input.disabled = false; });
+            }).catch(function () { if (!input.isConnected || !root.contains(input)) return; var warning = copy('p', 'wd-widget-warning', 'taskError'); warning.setAttribute('role', 'alert'); root.appendChild(warning);
+              root.appendChild(button('retry', function () { o.changed('notities'); }, 'wd-text-button')); });
           };
         });
       });

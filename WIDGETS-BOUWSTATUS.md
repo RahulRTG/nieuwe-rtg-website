@@ -577,3 +577,17 @@ Op de herbouwde bron slagen **31 gerichte toetsen, 0 mislukt en 0 overgeslagen**
 De Experience-bronhash is bijgewerkt voor deze productcode. **17 Experience-registertoetsen** slagen. Alleen de bronhash verandert; kwalificaties en gereedheidsstatus blijven gelijk.
 
 De volledige lokale voorbereiding vond daarna één achterlopende handelingindex: de knop Alle relaties ontbrak en een oude Privékantoorknop stond nog geregistreerd. De generator heeft uitsluitend deze twee records hersteld; **5 sprongindextoetsen** slagen en de herbouw verandert geen overige bronbestanden. De eerste registerrun gaf 841 geslaagd en één mislukt over 842 toetsen; deze fout wordt niet als groen bewijs geboekt.
+
+## Tweeëndertigste bouwronde: taakherstel zonder opnieuw schrijven
+
+Basis `ff511f9c99f31d048a0cfb2ccbbaf528af6067dd`. De gedeelde widgetruntime laat één taakmutatie tegelijk toe. Tijdens de aanvraag worden geen nieuwe taakverzoeken of Notities-lezingen gestart. Na succes of een onbevestigde uitkomst moet eerst een geldig bronantwoord opnieuw worden gelezen. Dit geldt binnen dezelfde runtime; andere apparaten en de bronapp behouden hun bestaande revisiecontrole. Geen nieuwe serveridempotentie, automatische herhaling of opslag.
+
+Begin en einde van een taakmutatie trekken oudere Notities-cache en lopende lezingen in. Een eerder gestart bronantwoord, inclusief een nog te leveren cacheantwoord, kan daarna niet meer als actuele stand terugkomen of herstel vrijgeven. Alleen een geldige, later gestarte lezing met de bestaande lijsten maakt vervolgbediening weer mogelijk. Een foutantwoord houdt de herstelgrens vast.
+
+De zichtbare taakbediening wordt tijdens wachten uitgeschakeld en wordt niet onvoorwaardelijk heractiveerd na een fout. De bestaande herleesknop vraagt uitsluitend de bron op. Een laat foutantwoord voegt geen melding toe aan een inmiddels vervangen weergave. Een bevestigde actie gebruikt het bestaande ververssignaal; de nieuwe bronweergave levert weer actuele bediening.
+
+Twee negatieve moduleproeven faalden vóór de wijziging op een tweede schrijfverzoek en een oude lezing na mutatie. Een aanvullende cacheproef faalde vóór de correctie van de aflevergrens. De eerste nulmeting is gestopt omdat de nieuwe proef zelf op het onbevestigde tweede verzoek bleef wachten; daarna is eerst het aantal uitgaande verzoeken getoetst, zodat het defect direct faalt. De browserketen laat de echte server aftekenen en verliest daarna het antwoord. De widget toont geen bevestigd vinkje en houdt bediening uitgeschakeld; herlezen vindt de bewaarde stand terug. Er vertrekt precies één schrijfverzoek.
+
+CURE: schuldreductie sluit vervolgverzoeken tijdens onzekerheid en oude bronpublicatie na schrijven. Consolidatie gebruikt dezelfde widgetmodule, bronwriter, revisies en herleesbediening. Retirement vervangt onvoorwaardelijk heractiveren door brongebonden herstel. De architectuurvoorcontrole houdt contextonbekenden. Volledige appdekking, domeinoverschrijdende uitvoering, daadwerkelijke apparaatwisseling en releasekwalificatie blijven open.
+
+Op de herbouwde bron slagen **35 gerichte toetsen, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst en afgeleide inventarissen zijn vernieuwd; beeldbytes en handelingindex blijven gelijk. Geen volledige app- of releasekwalificatie.

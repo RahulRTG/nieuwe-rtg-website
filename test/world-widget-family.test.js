@@ -133,3 +133,35 @@ test('taakbevestiging vereist expliciet succes en precies de volgende bronrevisi
  }
  const f=fixture(null),p=f.module.actions['desktop.task.check'].run({id:'nt1234abcd',index:0,af:true,revisie:4});f.requests[0].resolve({ok:true,revisie:5});assert.equal((await p).revisie,5);f.module.destroy();
 });
+test('taakmutatie blokkeert vervolgverzoeken tot een geldige bronherlezing', async () => {
+  const f = fixture(null), payload = {id:'nt1234abcd', index:0, af:true, revisie:4};
+  const run = () => f.module.actions['desktop.task.check'].run(payload);
+  const pending = run();
+  const duplicate = run(); assert.equal(f.requests.length, 1); await assert.rejects(duplicate);
+  await assert.rejects(f.read('notities', true)); assert.equal(f.requests.length, 1);
+  f.requests[0].reject(new Error('antwoord verloren')); await assert.rejects(pending);
+  await assert.rejects(run()); assert.equal(f.requests.length, 1);
+  const bad = f.read('notities', true); f.requests[1].resolve({ok:true}); await assert.rejects(bad);
+  await assert.rejects(run()); assert.equal(f.requests.length, 2);
+  const read = f.read('notities', true); f.requests[2].resolve({eigen:[],gedeeld:[]}); await read;
+  const next = run(); f.requests[3].resolve({ok:true,revisie:5}); await next;
+  await assert.rejects(run()); assert.equal(f.requests.length, 4, 'ook na succes eerst de nieuwe bron lezen');
+  f.module.destroy();
+});
+test('een lezing van voor een taakmutatie kan het herstel niet vrijgeven of de cache vullen', async () => {
+  const f=fixture(null), old=f.read('notities');
+  const write=f.module.actions['desktop.task.check'].run({id:'nt1234abcd',index:0,af:true,revisie:4});
+  f.requests[1].resolve({ok:true,revisie:5}); await write;
+  f.requests[0].resolve({eigen:[],gedeeld:[]}); await assert.rejects(old);
+  const read=f.read('notities'); assert.equal(f.requests.length,3);
+  f.requests[2].resolve({eigen:[],gedeeld:[]}); await read;
+  f.module.destroy();
+});
+test('een cachelezing die nog moet worden geleverd overleeft geen taakmutatie', async () => {
+  const f=fixture(null), first=f.read('notities');
+  f.requests[0].resolve({eigen:[],gedeeld:[]}); await first;
+  const cached=f.read('notities');
+  const write=f.module.actions['desktop.task.check'].run({id:'nt1234abcd',index:0,af:true,revisie:4});
+  await assert.rejects(cached);
+  f.requests[1].resolve({ok:true,revisie:5}); await write; f.module.destroy();
+});

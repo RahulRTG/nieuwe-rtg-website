@@ -464,7 +464,7 @@ function labelVoor(route, maat) { return route.naam + ' @ ' + maat.naam; }
    balk, meerdere echte panelen, geen afgesneden canvas, en toegankelijk. */
 async function keurDsWereld(page, route, maat) {
   const label = labelVoor(route, maat);
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { timeout: geduld(20000) });
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached', timeout: geduld(20000) });
   await page.waitForSelector('#reisVolgende:not([hidden]), #reisBronState:not([hidden])');
   const m = await page.evaluate((cfg) => {
     const zichtbaar = (el) => { if (!el) return false; const r = el.getBoundingClientRect(), st = getComputedStyle(el);

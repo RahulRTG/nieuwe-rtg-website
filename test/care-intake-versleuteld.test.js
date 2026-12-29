@@ -98,7 +98,9 @@ test('intakedeling blijft per lid en aanbieder, werkt dezelfde deling bij en laa
   let saves = 0;
   const sleutel = require('../server/kern/care/intakesleutel')({ haalSleutel: () => Buffer.alloc(32, 7) });
   const leden = require('../server/kern/care/leden')({
-    opslag: { bak: n => { assert.equal(n, 'careIntake'); return rows; } },
+    // van de afspraken leest de deling alleen welke er al staan; hier geen
+    opslag: { bak: n => { assert.ok(['careIntake', 'careBoekingen'].includes(n)); return n === 'careIntake' ? rows : []; } },
+    vandaag: () => '2026-10-20',
     save: () => { saves++; }, crypto, schoon: (s, n) => String(s || '').slice(0, n),
     notify: (key, bericht) => meldingen.push({ key, bericht }), nu: () => '2026-10-20T00:00:00Z',
     INTAKE_DAGEN: 90, lijsten: () => {},

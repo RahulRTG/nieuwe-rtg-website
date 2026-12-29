@@ -13,6 +13,7 @@
         dir="rtl" zonder overloop.
    Zet RTG_DS_BEELDEN=<map> om de schermafbeeldingen te bewaren. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const fixtureFs = require('node:fs'), fixtureOs = require('node:os'), fixturePath = require('node:path');
 const betaaldData = fixtureFs.mkdtempSync(fixturePath.join(fixtureOs.tmpdir(), 'rtg-'+'rit-ds'+'-'));
 
@@ -39,7 +40,7 @@ async function open(breedte, hoogte, taal = 'nl', adres = '/apps/rit.html') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + adres, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('#transferForm, #inhoud .ds-status__titel, [data-chauffeurkaart]');
   return { ctx, page, fouten };
 }
@@ -85,7 +86,7 @@ test('alleen het Design System: geen erfenisblad, de ds-poort klopt, de Edge sta
   assert.equal(await page.locator('html[data-ds]').count(), 1);
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
   assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   assert.match(await page.locator('#dsEdgeBlad').textContent(), /Vraag uw rit aan/, 'Acties toont de hoofdhandeling');
   await page.keyboard.press('Escape');
   assert.deepEqual(fouten, []);

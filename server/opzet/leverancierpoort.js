@@ -41,7 +41,8 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
       ...(alleenVoor ? { alleenVoor } : {}) });
   }
 
-  const notifySupplier = require('./leveranciersmeldingen')({ meldingen: () => db.data.supplierNotifications, save, crypto, rtgKlok, sseToSupplier });
+  const notifySupplier = require('./leveranciersmeldingen')({ meldingen: () => db.data.supplierNotifications, save, crypto, rtgKlok, sseToSupplier,
+    bewerkCollectie: (...a) => require('../db').bewerkCollectie(...a) });
 
   const supplierIndex = require('./leverancierindex')(() => db.data.suppliers);
   function findSupplier(code) {
@@ -61,11 +62,11 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
     if (req.supplier.partnerStatus === 'geschorst' || req.supplier.partnerStatus === 'beeindigd')
       return res.status(401).json({ error: 'Deze partnerwerkplek is door RTG gesloten.' });
     // Wie is er aan het werk (voor toeschrijving van activiteiten).
-    req.actor = { name: sess.actor || 'Beheer', role: sess.staffRole || 'manager', staffId: sess.staffId || null, manager: !!sess.manager, lid: sess.lid || null, lidKey: sess.lidKey || null };
-    envelop.zet(req, { soort: 'medewerker', id: sess.staffId || sess.lidKey || null,
-      naam: sess.actor || null, rol: sess.staffRole || 'manager',
+    req.actor = identiteit.actor;
+    envelop.zet(req, { soort: 'medewerker', id: req.actor.staffId || req.actor.lidKey || null,
+      naam: req.actor.name, rol: req.actor.role,
       tenantSoort: 'zaak', tenantId: req.supplier.code || null,
-      gezagBron: 'zaakrol', gezagBaas: !!sess.manager });
+      gezagBron: 'zaakrol', gezagBaas: req.actor.manager });
     /* DE PERSOONSEIS. Hier en niet bij de inlog, want dit is het enige keelgat
        waar ELKE supplier-route doorheen moet -- een tweede poort bij /login zou
        de route missen die iemand er later naast bouwt (LAT-regel 5: niets slaat
@@ -93,6 +94,28 @@ module.exports = ({ db, save, crypto, rtgKlok, sessionFor, DEMO, accounts,
        reserveringsbeslisroute worden verbruikt. */
     if (typeof markeerHospitalityRequest === 'function')
       markeerHospitalityRequest(req, req.supplier, req.actor);
+
+    // Hergebruik dezelfde poorten wanneer een domein op zijn collectieslot
+    // moest wachten. Geen sessie- of rolgegevens uit de requestbody.
+    const zaakCode = req.supplier.code, staffId = req.actor.staffId ?? null;
+    const lidKey = req.actor.lidKey ?? sess.lidKey ?? null;
+    const lid = req.actor.lid ?? null;
+    const pad = req.path;
+    req.zaakAuthority = (opties = {}) => {
+      try {
+        const nu = token && sessionFor(token);
+        if (!nu || String(nu.code || '').toUpperCase() !== zaakCode) return false;
+        const recht = accounts.controleerStaffSessie(nu);
+        if (!recht.ok || (recht.actor.staffId ?? null) !== staffId ||
+            (recht.actor.lid ?? null) !== lid ||
+            (recht.actor.lidKey ?? nu.lidKey ?? null) !== lidKey ||
+            (opties.manager === true && !recht.actor.manager)) return false;
+        const zaak = findSupplier(zaakCode);
+        if (!zaak || ['geschorst', 'beeindigd'].includes(zaak.partnerStatus) ||
+            !persoonsPoort(zaak, recht.actor).ok) return false;
+        return routepoort.voorZaak(kern.zaakAbonnement, zaakCode, pad, kern.handhavingSchaduw).ok === true;
+      } catch (_) { return false; }
+    };
 
     // Kostencontext op de ZAAKCODE en NA de abonnementspoort (KOSTEN.md par. 6).
     const drager = kostenhaak.drager('zaak', req.supplier.code);

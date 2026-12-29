@@ -24,15 +24,16 @@ async function tekenAanvragen() {
         '<span class="duw"></span>' +
         '<span class="aanvraag-acties"></span>' +
       '</div>' +
+      (a.offerte ? '<p class="oms">Offerte ' + esc(a.offerte.id) + ' · ' + esc(a.offerte.status) + (a.offerte.boekingRef ? ' · boeking ' + esc(a.offerte.boekingRef) + ' · ' + esc(a.offerte.boekingStatus) : '') + ' · <a href="/apps/mall.html">Bekijk uw offerte in het Dienstenplein</a></p>' : '') +
       (a.resultaat ? '<p class="oms">Antwoord van ' + esc(a.resultaat.door) + ': ' + esc(a.resultaat.tekst) + '</p>' : '') +
       (a.budget ? '<div class="meta">budget ' + euro(a.budget) + '</div>' : '') +
       (a.reacties.length
         ? a.reacties.map((r) =>
             '<div class="regel"><div><b>' + esc(r.zaak) + '</b>' +
             '<div class="oms">' + esc(r.tekst) + '</div>' +
-            (r.prijs ? '<div class="meta">' + euro(r.prijs) + '</div>' : '') +
+            (r.prijs ? '<div class="meta">' + euro(r.prijs) + (r.bovenBudget ? ' · boven uw budget' : '') + '</div>' : '') +
             (r.ingetrokken ? '<div class="meta">Reactie vervallen of ingetrokken.</div>' : '') +
-            (r.gekozen ? '<div class="meta goed">Gekozen; uw aanvraag staat in de werklijst van deze zaak. Er is nog niets geboekt of betaald.</div>' : '') +
+            (r.gekozen && !a.offerte ? '<div class="meta goed">Gekozen; uw aanvraag staat in de werklijst van deze zaak. Er is nog niets geboekt of betaald.</div>' : '') +
             '</div><div class="op">' +
             (!r.ingetrokken && (a.acties || []).some(x => x.id === 'kies') ? '<button class="knop kies" data-id="' + esc(a.id) + '" data-code="' + esc(r.code) + '" type="button">Kiezen</button>' : '') +
             '</div></div>').join('')

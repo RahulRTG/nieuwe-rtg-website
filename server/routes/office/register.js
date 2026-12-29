@@ -79,14 +79,9 @@ module.exports = (octx) => {
 
   /* Niet OF het register er ligt, maar of het nog bij DEZE code hoort. Zie
      scripts/versheid.js: een verouderd register ziet er identiek uit aan een
-     verse, en dat is precies waarom dit veld bestaat. */
-  const versheidMeter = require('../../../scripts/versheid');
-  const { versheid, nuCommit } = require('../../../scripts/lib/stempel');
-  const versheidVan = (naam) => {
-    const s = versheidMeter.stempelVan(naam);
-    if (s === undefined) return null;                 // het bestand is er niet
-    return versheid(s, nuCommit());
-  };
+     verse, en dat is precies waarom dit veld bestaat. Dat oordeel vraagt git, en
+     git wacht hier in een eigen proces: de server mag er niet op stilstaan. */
+  const { versheidApart } = require('../../../scripts/lib/versheid-apart');
 
   const gidsVan = () => {
     try { return require('../../kern/appgids').GIDS || {}; } catch (e) { return {}; }
@@ -99,10 +94,17 @@ module.exports = (octx) => {
     } catch (e) { return null; }
   };
 
-  let cache = null;
-  function bouwRegister() {
+  let cache = null, bezig = null;
+  /* Vragen die tegelijk binnenkomen delen een bouw. */
+  function register() {
     const nu = stempel();
-    if (cache && cache.stempel === nu) return cache.reg;
+    if (cache && cache.stempel === nu) return Promise.resolve(cache.reg);
+    if (!bezig) bezig = bouwRegister(nu).finally(() => { bezig = null; });
+    return bezig;
+  }
+  async function bouwRegister(nu) {
+    const beheersing = controls();
+    const v = await versheidApart(beheersing.map(c => c.dekking && c.dekking.register).filter(Boolean));
 
     const { tabel, bewakers } = injectie();
     const m = matrix.bouw({ tabel, bewakers });
@@ -122,16 +124,16 @@ module.exports = (octx) => {
       sam.functieRecords(functies.FUNCTIES, perDing, standVan, waarom),
       sam.bedieningRecords(perDing, waarom),
       schermstand.schermRecords(schermenMeter, sam, WORTEL, gidsVan()),
-      sam.controlRecords(controls(), versheidVan)
+      sam.controlRecords(beheersing, naam => v.perNaam[naam])
     );
 
     const reg = { dingen: alle, onbenoemd, herkomst: m.herkomst, routes: m.routes };
-    cache = { stempel: nu, reg };
+    if (v.gelukt) cache = { stempel: nu, reg };   // een mislukte vraag wordt opnieuw gesteld
     return reg;
   }
 
-  function overzicht(vraag) {
-    const reg = bouwRegister();
+  async function overzicht(vraag) {
+    const reg = await register();
     const v = vraag || {};
     const zoek = String(v.zoek || '').trim().toLowerCase().slice(0, 120);
     const soort = String(v.soort || '').trim().slice(0, 20);
@@ -178,9 +180,9 @@ module.exports = (octx) => {
     };
   }
 
-  app.post('/api/office/platformregister', officeAuth, (req, res) => {
+  app.post('/api/office/platformregister', officeAuth, async (req, res) => {
     res.set('Cache-Control', 'no-store');
-    res.json(overzicht(req.body || {}));
+    res.json(await overzicht(req.body || {}));
   });
 
   return { overzicht };

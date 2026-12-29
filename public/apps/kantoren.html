@@ -760,13 +760,13 @@
       <p class="stil tstVoet">Wat deze lijst <strong>niet</strong> zegt: een sleutelhanger-passkey (iCloud, Google) reist mee met uw hanger en dekt dus meer dan één apparaat. En een sleutel bewijst dat dit dezelfde authenticator is als vorige keer -- niet wie hem vasthield. Toevoegen en intrekken doet u op <a href="/apps/passkeys.html">Passkeys</a>; dat is de enige plek, met opzet.</p>
     </div>
 
-    <!-- Het papierwerk: de achttien dingen die alleen een mens kan invullen.
+    <!-- Het papierwerk: de negentien dingen die alleen een mens kan invullen.
          Alleen voor de eigenaar: hier staan het KvK-nummer, het prive-nummer
          van de jurist en de afspraak wie er 's nachts gebeld wordt. -->
     <h3 class="sec" id="bPapKop" hidden>Het papierwerk</h3>
     <div class="kaart" id="bPapieren" hidden>
       <p class="stil s-8juoui">
-        Achttien dingen die geen enkel systeem kan verzinnen: onder welke naam RTG draait, wie het privacy-aanspreekpunt is,
+        Negentien dingen die geen enkel systeem kan verzinnen: onder welke naam RTG draait, wie het privacy-aanspreekpunt is,
         hoe lang een paspoortscan bewaard blijft, en wie er bij een datalek om drie uur 's nachts gebeld wordt.
         Vul in, wijzig later gerust, en weet je iets nog niet, park het dan; dan blijft het zichtbaar openstaan
         in plaats van weg te vallen.</p>
@@ -4096,7 +4096,7 @@ $('#bToegangGeef').addEventListener('click', async () => {
   try { await metVinger('boardroom/toegang/geef', { codenaam: c }); $('#bToegangCode').value = ''; meld('Toegang gegeven.'); laadToegang(true); }
   catch (e) { meld(e.message); }
 });
-/* HET PAPIERWERK. Achttien vragen die alleen een mens kan beantwoorden; de
+/* HET PAPIERWERK. Negentien vragen die alleen een mens kan beantwoorden; de
    server verzint hier nooit iets (zie server/papieren/vragen.js). Invullen,
    wijzigen en parkeren zijn dezelfde handeling: het antwoord op vraag X is
    voortaan dit. Alleen zichtbaar voor de eigenaar. */
@@ -4107,7 +4107,7 @@ async function laadPapieren(baas){
   try { d = await api('papieren'); } catch (e) { $('#bPapStand').textContent = e.message; return; }
 
   $('#bPapStand').innerHTML = d.klaar
-    ? '<span class="s-12itpbj">Alle achttien zijn ingevuld.</span>'
+    ? '<span class="s-12itpbj">Alle negentien zijn ingevuld.</span>'
     : '<b>' + d.open + '</b> van de ' + d.totaal + ' staan nog open.' +
       (d.bijgewerkt ? ' <span class="s-1pv2lmv">Laatst bijgewerkt ' + new Date(d.bijgewerkt).toLocaleString('nl-NL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '.</span>' : '');
 

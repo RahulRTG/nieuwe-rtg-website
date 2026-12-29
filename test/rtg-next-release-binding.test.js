@@ -10,32 +10,35 @@ const commit = 'a'.repeat(40);
 const qualificationArgs = ['scripts/lokale-toetsomgeving.js', process.execPath,
   'scripts/experience.js', '--prove', '--next-gate=G3'];
 
-function releaseFixture(productie, stopAt, env = {}) {
-  const calls = [], writes = [], exit = {code:null};
-  const fakeProcess = {execPath:process.execPath, argv:['node', 'scripts/release-gate.js', ...(productie ? ['--productie'] : [])],
-    env, pid:1, exit(code) { exit.code = code; throw Error('STOPPED_BY_GATE'); }};
+async function releaseFixture(productie, stopAt, env = {}) {
+  const calls = [], writes = [], exit = {code:null}, module = {exports:{}};
+  const fakeProcess = {execPath:process.execPath, env, pid:1};
+  const bron = {commit, releaseBewijs:{'SUITE.json':'fixture'}};
   const imports = {
-    child_process:{spawnSync(command, args, options) {
-      calls.push({command, args, options});
-      return {status:args.join(' ') === stopAt ? 71 : 0};
-    }},
-    fs:{rmSync() {}, mkdirSync() {}, writeFileSync(...args) { writes.push(args); }, renameSync() {}},
-    path,
+    fs:{existsSync() { return false; }, mkdirSync() {}}, path,
     './afbouw-slot':{pak:() => () => {}, kindOmgeving:env => env},
     './lib/afbouw-afloop':{magStarten:() => ({mag:true}), lees:() => ({runId:'unit-only'})},
-    './lib/stempel':{exactStempel:() => ({commit, boomVuil:false})}
+    './lib/stempel':{exactStempel:() => ({commit, boomVuil:false})},
+    './lib/pr-voorbereiding':{bronpoort:async () => ({kandidaat:bron,
+      rapportPad:path.join(ROOT,'.release/bron.json'),ronde:'fixture',rapportHash:'fixture'}), zelfde() {}},
+    './lib/voorbereidingsslot':{metHost:async (_root,werk) => werk(),
+      async proces(command,args,options) {
+        calls.push({command,args,options});
+        return {status:args.join(' ') === stopAt ? 71 : 0};
+      }},
+    './lib/voorbereidingsrapport':{schrijf(...args) { writes.push([args[0], JSON.stringify(args[1])]); }}
   };
-  try {
-    vm.runInNewContext(source('scripts/release-gate.js'), {
-      require(name) { if (!(name in imports)) throw Error('Onverwachte afhankelijkheid: ' + name); return imports[name]; },
-      __dirname:path.join(ROOT, 'scripts'), process:fakeProcess, console:silent
-    });
-  } catch (error) { if (error.message !== 'STOPPED_BY_GATE') throw error; }
+  vm.runInNewContext(source('scripts/release-gate.js'), {
+    require(name) { if (!(name in imports)) throw Error('Onverwachte afhankelijkheid: ' + name); return imports[name]; },
+    module, __dirname:path.join(ROOT, 'scripts'), process:fakeProcess, console:silent
+  });
+  try { await module.exports.hoofd(productie ? ['--productie'] : []); }
+  catch (error) { exit.code = error.exitCode || 1; }
   return {calls:calls.map(call => call.args.join(' ')), commands:calls, writes, exitCode:exit.code};
 }
 
-test('gewone releasepoort voert planningcheck uit maar vraagt geen productiegate', () => {
-  const run = releaseFixture(false);
+test('gewone releasepoort voert planningcheck uit maar vraagt geen productiegate', async () => {
+  const run = await releaseFixture(false);
   assert.ok(run.calls.includes('scripts/rtg-next-programma.js --check'));
   assert.equal(run.calls.some(call => /--(?:next-)?gate=/.test(call)), false);
   assert.equal(run.calls.some(call => call.includes('scripts/experience.js')), false);
@@ -45,15 +48,15 @@ test('gewone releasepoort voert planningcheck uit maar vraagt geen productiegate
   assert.equal(report.productie, false);
 });
 
-test('ongeldige planning stopt release vóór inhoudsbewijs en vóór groen releasepoortbewijs', () => {
-  const run = releaseFixture(false, 'scripts/rtg-next-programma.js --check');
+test('ongeldige planning stopt release vóór inhoudsbewijs en vóór groen releasepoortbewijs', async () => {
+  const run = await releaseFixture(false, 'scripts/rtg-next-programma.js --check');
   assert.equal(run.exitCode, 71);
   assert.equal(run.calls.includes('scripts/release-bewijs.js'), false);
   assert.equal(run.writes.length, 0);
 });
 
-test('productierelease voert volledige Experience uit met G3 vóór bewijsaanmaak, nooit G4', () => {
-  const run = releaseFixture(true);
+test('productierelease voert volledige Experience uit met G3 vóór bewijsaanmaak, nooit G4', async () => {
+  const run = await releaseFixture(true);
   const qualification = run.calls.indexOf(qualificationArgs.join(' '));
   assert.ok(qualification > run.calls.indexOf('scripts/rtg-next-programma.js --check'));
   assert.ok(qualification < run.calls.indexOf('scripts/release-bewijs.js'));
@@ -65,17 +68,17 @@ test('productierelease voert volledige Experience uit met G3 vóór bewijsaanmaa
   assert.ok(report.controles.some(row => row.naam === 'RTG NEXT-onafhankelijke kwalificatie' && row.geslaagd === true));
 });
 
-test('rode onafhankelijke kwalificatie voorkomt nieuw releasebewijs en groene afsluiting', () => {
-  const run = releaseFixture(true, qualificationArgs.join(' '));
+test('rode onafhankelijke kwalificatie voorkomt nieuw releasebewijs en groene afsluiting', async () => {
+  const run = await releaseFixture(true, qualificationArgs.join(' '));
   assert.equal(run.exitCode, 71);
   assert.equal(run.calls.includes('scripts/release-bewijs.js'), false);
   assert.equal(run.writes.length, 0);
 });
 
-test('G3-proeven erven geen productieopslag en hun rode exit blijft blokkerend', () => {
+test('G3-proeven erven geen productieopslag en hun rode exit blijft blokkerend', async () => {
   const env = {DATABASE_URL:'postgres://example.invalid/live', PG_URL:'postgres://example.invalid/backup',
     REDIS_URL:'redis://example.invalid', RTG_STORE:'postgres', KEEP_TEST_OPTION:'retained'};
-  const run = releaseFixture(true, undefined, env);
+  const run = await releaseFixture(true, undefined, env);
   const call = run.commands.find(command => command.args.includes('scripts/experience.js'));
   assert.ok(call, 'de echte Experience-uitvoering moet door de lokale-omgevingswikkel lopen');
   assert.equal(call.command, process.execPath);
@@ -184,4 +187,20 @@ test('OCI gebruikt de versterkte vrijgave tweemaal vóór de echte wissel; rollb
   assert.doesNotMatch(rollback, /qualification-gates|--gate=G4|live-vrijgave/);
   assert.match(rollback, /eis-rollback/);
   assert.match(source('scripts/native-activate.js'), /host\.select\(root, commit, 'rollback'\)/);
+});
+
+
+test('SecurityOS-inventaris staat vóór releasebouw en een rode inventaris stopt die bouw', async () => {
+  const run = await releaseFixture(false, 'scripts/securityos.js --controle');
+  assert.equal(run.exitCode, 71);
+  assert.equal(run.calls.includes('scripts/build.js'), false);
+  assert.equal(run.writes.length, 0);
+});
+
+test('ontbrekende SecurityOS-vrijgave stopt productiebouw vóór kostbare stappen', async () => {
+  const run = await releaseFixture(true, 'scripts/securityos.js --vrijgave');
+  assert.equal(run.exitCode, 71);
+  assert.equal(run.calls.includes('scripts/build.js'), false);
+  assert.equal(run.calls.includes(qualificationArgs.join(' ')), false);
+  assert.equal(run.writes.length, 0);
 });

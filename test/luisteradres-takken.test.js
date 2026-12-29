@@ -140,3 +140,23 @@ test('bewezenLokaal zonder env leest process.env', () => {
   metEnv({ ...SCHOON, NODE_ENV: 'test' }, () => assert.equal(omgeving.bewezenLokaal().ja, true));
   metEnv({ ...SCHOON, APP_URL: 'https://rtg.nl' }, () => assert.equal(omgeving.bewezenLokaal(null).ja, false));
 });
+
+/* server/poort.js: de gateway kiest per padvoorvoegsel een server. Een pad dat er
+   alleen op LIJKT (/api/officeraar) mag niet bij het kantoor uitkomen. */
+test('de gateway stuurt elk pad naar zijn eigen server en meldt een dode server eerlijk', async t => {
+  const http = require('node:http');
+  const luister = (h, poort = 0) => new Promise(r => { const s = http.createServer(h).listen(poort, '127.0.0.1', () => r(s)); t.after(() => { s.closeAllConnections(); s.close(); }); });
+  const zeg = naam => (req, res) => { let b = ''; req.on('data', d => { b += d; }).on('end', () => res.writeHead(201, { 'x-wie': naam }).end(req.method + ' ' + req.url + ' ' + b)); };
+  const gewoon = await luister(zeg('gewoon')), kantoor = await luister(zeg('kantoor'));
+  const dood = await luister(zeg('dood')), doodPoort = dood.address().port; await new Promise(r => dood.close(r));
+  const vrij = await luister(zeg('')), poort = vrij.address().port; await new Promise(r => vrij.close(r));
+  const kind = require('node:child_process').fork(require.resolve('../server/poort.js'), { silent: true, env: { ...process.env, RTG_POORT: String(poort),
+    RTG_UP_DEFAULT: 'http://127.0.0.1:' + gewoon.address().port + '/', RTG_UP_OFFICE: 'http://127.0.0.1:' + kantoor.address().port, RTG_UP_MEMBER: 'http://127.0.0.1:' + doodPoort } });
+  t.after(() => kind.kill());
+  await new Promise((r, x) => { kind.stdout.once('data', r); kind.once('exit', () => x(new Error('de gateway stopte'))); });
+  const vraag = async (pad, opties) => { const r = await fetch('http://127.0.0.1:' + poort + pad, opties); return [r.status, r.headers.get('x-wie'), await r.text()]; };
+  assert.deepEqual(await vraag('/api/office/state?x=1', { method: 'POST', body: 'lijf' }), [201, 'kantoor', 'POST /api/office/state?x=1 lijf']);
+  assert.deepEqual(await vraag('/api/officeraar'), [201, 'gewoon', 'GET /api/officeraar ']);
+  assert.deepEqual(await vraag('/'), [201, 'gewoon', 'GET / ']);
+  assert.equal((await vraag('/api/member/x'))[0], 502);
+});

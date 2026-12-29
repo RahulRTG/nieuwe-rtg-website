@@ -125,10 +125,11 @@ module.exports = (ctx) => {
     if (door.length < 2) return { status: 400, error: 'Een besluit draagt de naam van wie het neemt.' };
     const reden = schoon(b.reden, 600);
     if (reden.length < 10) return { status: 400, error: 'Waarom dit besluit? Juist bij "gestopt" is dat de waardevolle regel.' };
-    s.besluit = { soort, door, reden, at: nu() };
-    s.dossier.besluitenlog.unshift({ id: rid(), tekst: 'Besluit: ' + soort + ' -- ' + reden, wie: door, at: nu() });
-    audit(s.labId, 'cyclus.besluit', door, s.id, soort);
-    if (soort === 'gestopt') spel.beloon(s, 'gestopt', door);
+    const actor = schoon(wie, 80) || 'lab';
+    s.besluit = { soort, door, actor, reden, at: nu() };
+    s.dossier.besluitenlog.unshift({ id: rid(), tekst: 'Besluit: ' + soort + ' -- ' + reden, wie: actor, namens: door, at: nu() });
+    audit(s.labId, 'cyclus.besluit', actor, s.id, soort);
+    if (soort === 'gestopt') spel.beloon(s, 'gestopt', actor);
     save();
     return { ok: true, besluit: s.besluit };
   }

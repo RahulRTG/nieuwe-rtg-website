@@ -63,7 +63,7 @@ module.exports = ({ save }) => {
      daar ook, en de prestatiemeting van stap 6 is nog open.
      ========================================================================== */
   function saveDuurzaam(sleutels) {
-    if (!db.writable) return { duurzaam: false, stand: null, reden: 'de opslag staat niet open' };
+    if (!db.writable) return { duurzaam: false, afgewezen: true, stand: null, reden: 'de opslag staat niet open' };
 
     /* HET VERRAAD GELDT OOK HIER, en dat ontbrak in de eerste versie.
 

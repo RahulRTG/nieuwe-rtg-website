@@ -122,6 +122,10 @@ function start() {
   $('#nieuwReis').addEventListener('click', () => maakLijst('reis'));
   $('#aPlaats').addEventListener('click', plaatsAanvraag);
   vulVerdiepingen();
+  if (new URLSearchParams(location.search).get('recept') === 'vakman') {
+    $('#aGenre').value = 'bouw';
+    $('#aWat').placeholder = 'Beschrijf uw klus, het gewenste resultaat en uw voorwaarden';
+  }
   tekenLijsten();
   tekenAanvragen();
   // en het derde deel (bewaard, wijzigingen, bestellingen, collecties)
@@ -145,7 +149,9 @@ let aanvraagVerzending = null;
 async function plaatsAanvraag() {
   const body = {
     wat: $('#aWat').value.trim(),
-    verdieping: $('#aVerdieping').value,
+    verdieping: $('#aGenre').value === 'bouw' ? 'diensten' : $('#aVerdieping').value,
+    genre: $('#aGenre').value || null,
+    zaakCode: new URLSearchParams(location.search).get('zaak') || null,
     plek: $('#aPlek').value.trim(),
     wanneer: $('#aWanneer').value || null,
     budget: Number($('#aBudget').value) || null

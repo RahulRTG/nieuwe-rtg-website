@@ -54,7 +54,8 @@ function fixture(t, { wrongCommit = false, missing = false, afwijkend = '' } = {
     catch (e) { return { status: 1, stderr: e.message }; }
   } };
   const mod = { exports: {} };
-  const req = name => name === 'child_process' ? fakeCp : name === './lib/kwalificatie' ? kw : require(name);
+  const req = name => name === 'child_process' ? fakeCp : name === './lib/kwalificatie' ? kw
+    : name.startsWith('./lib/') ? require('../scripts/' + name.slice(2)) : require(name);
   const source = fs.readFileSync(path.join(__dirname, '../scripts/kwalificatie.js'), 'utf8');
   vm.runInNewContext(source, { Buffer, require: req, module: mod, __dirname: path.join(root, 'scripts'),
     process: { argv: ['node', 'kwalificatie.js', '--uit-image', '--image=app', '--backup=backup'] },

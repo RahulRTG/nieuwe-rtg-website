@@ -7,6 +7,8 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const crypto = require('node:crypto');
+const vm = require('node:vm');
 const { schermBronHash } = require('../scripts/websitewaarheid');
 
 function fixture(t) {
@@ -96,4 +98,92 @@ test('schermbron leest geen externe URLs of bestanden buiten de echte public-roo
   f.zet('public-neighbor/private.css', '.private { color: blue; }');
   assert.equal(f.hash(), begin, 'traversal, siblingprefix en symlink dragen geen buitenbytes bij');
   assert.throws(() => schermBronHash('../public-neighbor/private.css', f.root), /buiten public/);
+});
+
+// De echte opnamebesturing met een geheugenbestandssysteem en browserfixture.
+// Alleen de browser levert pixels; de buildvoorbereiding levert geen bewijs.
+function opname({ bronwijziging = false, voorbereidingsfout = false } = {}) {
+  const doel = '/rtg-opname/public/images/start/app-schermen';
+  const register = doel + '/HERKOMST.json', beeld = doel + '/organisatie.png';
+  const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
+  const bestanden = new Map([[beeld, Buffer.from('vorig beeld')], [register, JSON.stringify({ screens: [{
+    id: 'organisatie', route: '/apps/werk.html', sourceHash: 'voor-bouw', imageHash: sha('vorig beeld')
+  }] })]]);
+  const stappen = [];
+  let bron = 'voor-bouw', voorbereid = false;
+  const page = {
+    goto: async () => { assert.equal(voorbereid, true); stappen.push('open'); },
+    waitForSelector: async () => {}, waitForTimeout: async () => {}, evaluate: async () => {},
+    screenshot: async () => {
+      stappen.push('beeld');
+      if (bronwijziging) bron = 'tijdens-opname';
+      return Buffer.from('echt fixturebeeld');
+    }
+  };
+  const browser = {
+    version: () => 'fixture', close: async () => { stappen.push('sluit-browser'); },
+    newContext: async () => ({ addInitScript: async () => {}, newPage: async () => page })
+  };
+  const modules = {
+    fs: {
+      mkdirSync: () => {}, existsSync: p => bestanden.has(p),
+      readFileSync: p => { if (!bestanden.has(p)) throw new Error(p); return bestanden.get(p); },
+      writeFileSync: (p, bytes) => { stappen.push('schrijf'); bestanden.set(p, bytes); }
+    }, path, crypto,
+    './build': { bereidSchermbronVoor: async () => {
+      stappen.push('voorbereid'); await Promise.resolve();
+      if (voorbereidingsfout) throw new Error('bouwfout');
+      bron = 'na-bouw'; voorbereid = true;
+    } },
+    './lib/wegwerpserver': { start: async () => {
+      assert.equal(voorbereid, true, 'ook de server start pas na de definitieve bouwbytes');
+      stappen.push('server'); return { basis: 'http://fixture.invalid', klaar: () => stappen.push('sluit-server') };
+    } },
+    './lib/scherm': { startChromium: async () => ({ browser, waarmee: 'fixture' }) },
+    './lib/proefsessies': {
+      haalSessies: async () => ({ overgeslagen: [], sessies: [] }),
+      opslagVoor: () => ({}), rondLidAf: async () => {}
+    },
+    './websitewaarheid': {
+      schermBronHash: () => bron, PLATFORM: [{ id: 'organisatie', route: '/apps/werk.html' }]
+    }
+  };
+  const module = { exports: {} }, require = naam => {
+    if (!Object.hasOwn(modules, naam)) throw new Error('onverwachte module: ' + naam);
+    return modules[naam];
+  };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../scripts/websitebeelden.js'), 'utf8'), {
+    __dirname: '/rtg-opname/scripts', require, module, process: { env: {} },
+    console: { log: () => {} }, fetch: async () => ({ ok: true, json: async () => ({
+      werkruimte: 'werk', beheerToken: 'beheer', lidId: 'lid', lidToken: 'token', token: 'sessie'
+    }) })
+  });
+  assert.deepEqual(stappen, [], 'importeren maakt geen beelden of bouwartefacten');
+  return { main: module.exports.main, bestanden, stappen, register, beeld };
+}
+
+test('beeldopname bindt aan voorbereide bron; alleen gelijk beeld en bron worden hergebruikt', async () => {
+  const p = opname();
+  await p.main();
+  assert.deepEqual(p.stappen.slice(0, 4), ['voorbereid', 'server', 'open', 'beeld']);
+  assert.equal(JSON.parse(p.bestanden.get(p.register)).screens[0].sourceHash, 'na-bouw');
+  await p.main();
+  assert.equal(p.stappen.filter(s => s === 'beeld').length, 1, 'gelijk bewijs hergebruikt');
+  p.bestanden.set(p.beeld, Buffer.from('beeld buiten opname gewijzigd'));
+  await p.main();
+  assert.equal(p.stappen.filter(s => s === 'beeld').length, 2, 'gewijzigd beeld vereist een nieuwe opname');
+});
+
+test('bronwijziging tijdens opname bewaart het vorige register en alle vorige beelden', async () => {
+  const p = opname({ bronwijziging: true }), voor = new Map(p.bestanden);
+  await assert.rejects(p.main(), /schermbron gewijzigd tijdens beeldopname/);
+  assert.deepEqual(p.bestanden, voor);
+  assert.deepEqual(p.stappen.slice(-2), ['sluit-browser', 'sluit-server']);
+});
+
+test('mislukte bouwvoorbereiding start geen opname en schrijft geen bewijs', async () => {
+  const p = opname({ voorbereidingsfout: true }), voor = new Map(p.bestanden);
+  await assert.rejects(p.main(), /bouwfout/);
+  assert.deepEqual(p.stappen, ['voorbereid']);
+  assert.deepEqual(p.bestanden, voor);
 });

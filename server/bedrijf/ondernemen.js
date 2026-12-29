@@ -14,7 +14,7 @@ const VELDEN = [
   ['bouw', 'Ontwikkeling en releases', 'bouw']
 ];
 module.exports = sctx => {
-  const { app, crypto, werkPoort, nu, gezondheidVan } = sctx;
+  const { app, db, crypto, werkPoort, nu, gezondheidVan, productieIdentiteit } = sctx;
   const betalen = sctx.praktijkBetalen;
   const geld = require('./ondernemen-geld')({ regelStand: (...a) => sctx.regelStand(...a), betalen });
   const stuur = (res, r) => { res.set('Cache-Control', 'no-store'); res.status(r.status || 200).json(r); };
@@ -95,13 +95,25 @@ module.exports = sctx => {
         'Administratief afgerond is geen factuur- of betaalbewijs.',
         'Voorraad, productie, payroll en publicatie blijven bij hun specialistische eigenaar.'] };
   }
-  app.post('/api/bedrijf/ondernemen', (req, res) => {
+  async function actueel(req, res, lees) {
+    if (productieIdentiteit?.productie) {
+      if (typeof db?.verversVerzoekCollectie !== 'function')
+        return stuur(res, V.fout('De actuele ondernemersbronnen zijn niet beschikbaar.', 503));
+      for (const k of ['werkruimtes', 'concern', 'betaalWaarheid', 'bankRekeningen'])
+        await db.verversVerzoekCollectie(k, { bewaarLezing: true });
+      return productieIdentiteit.laadContext(req, res, lees);
+    }
+    if (process.env.NODE_ENV === 'production')
+      return stuur(res, V.fout('De actuele WerkOS-identiteit is niet beschikbaar.', 503));
+    return lees();
+  }
+  app.post('/api/bedrijf/ondernemen', (req, res) => actueel(req, res, () => {
     const g = poort(req, res); if (g) stuur(res, beeld(g, req.body || {}));
-  });
-  app.post('/api/bedrijf/ondernemen/scenario', (req, res) => {
+  }));
+  app.post('/api/bedrijf/ondernemen/scenario', (req, res) => actueel(req, res, () => {
     const g = poort(req, res, true); if (!g) return;
     const b = req.body || {}, p = lees(g).opdrachten.find(x => x.id === b.projectId);
     stuur(res, p ? scenario(p, b) : V.fout('Deze opdracht is niet gevonden.', 404));
-  });
+  }));
   return { ondernemersbeeld: beeld };
 };

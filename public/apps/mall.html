@@ -1456,24 +1456,25 @@ function tekenDiensten(genres){
    je hier akkoord (de klus staat dan bevestigd in je boekingen) of trek je in. */
 async function tekenOffertes(){
   const w = $('#dpOff'); if (!w) return;
-  let d; try { d = await api('/api/vak/offertes/mijn'); } catch(e){ w.innerHTML=''; return; }
+  let d; try { d = await api('/api/vak/offertes/mijn'); } catch(e){ w.textContent = 'Offertes niet geladen: ' + e.message; return; }
   const off = (d.offertes || []).filter(o => o.status !== 'ingetrokken');
   if (!off.length){ w.innerHTML=''; return; }
   const LBL = { aangevraagd:'wacht op antwoord', aangeboden:'aanbod ontvangen', akkoord:'akkoord · geboekt', afgewezen:'kon niet' };
   w.innerHTML = '<div class="dp-sub">Mijn offertes <span class="n">· '+off.length+'</span></div>'+
     '<div class="boutieks">'+off.slice(0,6).map(o =>
       '<div class="boutiek s-101m0pp">'+
-        '<span class="stad">'+esc(o.zaak)+' · '+esc(LBL[o.status]||o.status)+'</span>'+
+        '<span class="stad">'+esc(o.zaak)+' · '+esc(o.status === 'akkoord' ? 'akkoord · boeking ' + o.boekingStatus : LBL[o.status]||o.status)+'</span>'+
         '<span class="tag">'+esc(o.omschrijving)+'</span>'+
-        (o.prijs!=null?'<span class="prijs s-oil8rv">'+euro(o.prijs)+(o.toelichting?' <span class="s-1elbo4a">· '+esc(o.toelichting)+'</span>':'')+'</span>':'')+
-        (o.status==='akkoord'&&o.boekingRef?'<span class="meta">boeking '+esc(o.boekingRef)+' · de zaak neemt contact op</span>':'')+
+        (o.prijs!=null?'<span class="prijs s-oil8rv">'+euro(o.prijs)+(o.bovenBudget?' · boven uw budget':'')+(o.toelichting?' <span class="s-1elbo4a">· '+esc(o.toelichting)+'</span>':'')+'</span>':'')+
+        (o.afspraak?'<span class="meta">'+esc(o.afspraak.datum)+' om '+esc(o.afspraak.tijd)+' · '+esc(o.afspraak.duurMin)+' minuten · geldig tot '+esc(o.geldigTot)+'</span>':'')+
+        (o.boekingRef?'<span class="meta">boeking '+esc(o.boekingRef)+' · '+esc(o.boekingStatus)+' · <a href="/apps/mijnmall.html">Beheren bij mijn bestellingen</a></span>':'')+
         (o.status==='aangeboden'
           ? '<div class="rij"><button class="knop offok" data-id="'+esc(o.id)+'">Akkoord</button><button class="knop stil offweg" data-id="'+esc(o.id)+'">Intrekken</button></div>'
           : (o.status==='aangevraagd'?'<div class="rij"><button class="knop stil offweg" data-id="'+esc(o.id)+'">Intrekken</button></div>':''))+
       '</div>').join('')+'</div>';
   w.querySelectorAll('.offok').forEach(b => b.addEventListener('click', async () => {
-    try { const r = await api('/api/vak/offerte/akkoord', { id: b.dataset.id });
-      meld('Akkoord; de klus staat als bevestigde boeking klaar ('+r.boeking.ref+').'); tekenOffertes(); }
+    try { const r = await api('/api/vak/offerte/akkoord', { id: b.dataset.id, versie: off.find(o => o.id === b.dataset.id).versie });
+      meld('Boeking '+r.boeking.ref+' · '+r.boeking.status+'.'); tekenOffertes(); }
     catch(e){ meld(e.message); }
   }));
   w.querySelectorAll('.offweg').forEach(b => b.addEventListener('click', async () => {

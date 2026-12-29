@@ -31,29 +31,7 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
   const { H, nu } = horeca;
   const { bouwRegel } = regelbouw;
   const { tijdlijn, gastBeeld } = require('./order-beeld')({ horeca });
-
-  /* ---------- idempotentie ----------
-     Per zaak een kleine kaart van sleutel naar antwoord. Bewust begrensd (300)
-     en op tijd (12 uur): een sleutel die een dag later terugkomt is geen
-     dubbele tik meer maar een nieuwe handeling. */
-  function idemZoek(zaakcode, sleutel) {
-    const h = H(zaakcode);
-    if (!h.idem) h.idem = {};
-    const s = schoon(sleutel, 80);
-    if (!s) return { sleutel: null, eerder: null };
-    const grens = Date.now() - 12 * 3600 * 1000;
-    for (const [k, v] of Object.entries(h.idem)) if (Date.parse(v.at) < grens) delete h.idem[k];
-    return { sleutel: s, eerder: h.idem[s] ? h.idem[s].uit : null };
-  }
-  function idemLeg(zaakcode, sleutel, uit) {
-    if (!sleutel) return uit;
-    const h = H(zaakcode);
-    if (!h.idem) h.idem = {};
-    const namen = Object.keys(h.idem);
-    if (namen.length > 300) delete h.idem[namen[0]];
-    h.idem[sleutel] = { at: nu(), uit };
-    return uit;
-  }
+  const herhaling = require('../horeca/gastherhaling')({ H, nu, schoon });
 
   /* ---------- audit ----------
      Elke mutatie krijgt dezelfde velden. `bron` zegt waar hij vandaan kwam
@@ -81,8 +59,9 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
     if (!magHet.mag) return { status: 403, error: magHet.uitleg, code: magHet.code };
     if (rek.status !== 'open') return { status: 409, error: 'Deze rekening is al ' + rek.status + '.', code: 'gesloten' };
 
-    const { sleutel, eerder } = idemZoek(zaakcode, idem);
-    if (eerder) return Object.assign({}, eerder, { herhaald: true });
+    const intentie = herhaling.zoek(zaakcode, rek, deelnemer, 'bestel', idem,
+      { items, allergie: allergie || null, apparaat: apparaat || null });
+    if (intentie.fout || intentie.eerder) return intentie.fout || intentie.eerder;
 
     const mandje = Array.isArray(items) ? items.slice(0, 40) : [];
     if (!mandje.length) return { status: 400, error: 'Er staat niets in je bestelling.', code: 'leeg' };
@@ -124,13 +103,13 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
         wat: 'regel-erop', naar: r.naam + ' × ' + r.aantal, reden: bevestig ? bevestig.code : null });
     }
     zetReis(rek, 'besteld');
-    save();
-
     const uit = { ok: true, toegevoegd: klaar.length, centen: som,
       bevestiging: bevestig ? { code: bevestig.code, uitleg: bevestig.uitleg } : null,
       rekening: gastBeeld(rek, deelnemer) };
-    return idemLeg(zaakcode, sleutel, uit);
+    herhaling.leg(intentie, uit);
+    save();
+    return uit;
   }
 
-  return { REIS, idemZoek, idemLeg, audit, zetReis, tijdlijn, gastBeeld, bestel };
+  return { REIS, herhaling, audit, zetReis, tijdlijn, gastBeeld, bestel };
 };

@@ -41,7 +41,7 @@ async function open(breedte, hoogte, taal = 'nl', lid = token) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/flits.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector(lid ? '#vRit:not([hidden]) #meldrij button' : '#vPoort:not([hidden])', { timeout: 20000 });
   return { ctx, page, fouten };
 }

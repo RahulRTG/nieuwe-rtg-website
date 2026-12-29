@@ -1,17 +1,17 @@
 {
   "stempel": {
-    "op": "2026-10-24T14:50:00.551Z",
-    "commit": "897d49afc0",
+    "op": "2026-12-26T21:17:11.400Z",
+    "commit": "4a5a5dca2",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 3,
     "instrument": "scripts/bodemdruk.js",
-    "node": "v26.12.1"
+    "node": "v26.15.0"
   },
   "graad": "vermoed",
   "uitleg": "Per scherm dat een pad van de universele bodem aanroept (afgeleid uit de verklaring, het functieregister en SCHERMROUTES.json): staat er een uitnodiging om te betalen op? SAMENLEVING.md par. 6, eis 5.",
   "grens": "Lexicaal en zonder commentaar gelezen, dus een ONDERGRENS: druk zonder deze woorden (een slotje, een kleur, een badge) ziet deze meter niet. Een deur die zegt dat iets bij een pas hoort is een weigering en geen druk; of die weigering op de bodem mag, meet npm run onvervreemdbaar. Gebruikstijd wordt niet gemeten (SAM-05).",
   "gemeten": {
-    "schermen": 59,
+    "schermen": 60,
     "metDruk": 0,
     "treffers": 0
   },
@@ -28,7 +28,7 @@
       ]
     },
     {
-      "bestand": "public/apps/app-main/app-main-11.js",
+      "bestand": "public/apps/app-main/app-main-11a.js",
       "werkwoorden": [
         "verbinden"
       ],
@@ -485,6 +485,15 @@
       ],
       "functies": [
         "kern-gids"
+      ]
+    },
+    {
+      "bestand": "public/shared/appstore-feedback.js",
+      "werkwoorden": [
+        "hulp-vinden"
+      ],
+      "functies": [
+        "service"
       ]
     },
     {

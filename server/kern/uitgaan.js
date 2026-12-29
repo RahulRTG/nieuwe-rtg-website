@@ -21,7 +21,7 @@ function maakUitgaan({ db, save, crypto }) {
         s.events.push({
           id: crypto.randomBytes(4).toString('hex'),
           name: 'Sunset Session', date: overNdagen(3), time: '20:00',
-          capacity: 120, published: true, guests: [], at: nu()
+          capacity: 120, published: true, voorbeeld: true, guests: [], at: nu()
         });
       }
     }

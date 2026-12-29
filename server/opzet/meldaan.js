@@ -35,6 +35,7 @@
 'use strict';
 
 const verraad = require('../lib/verraad');
+const meldingsprojectie = require('./meldingsprojectie');
 
 module.exports = ({ kern, db, save, crypto, sseToCustomer, sendPush, sendPushToUser }) => {
 
@@ -56,7 +57,7 @@ module.exports = ({ kern, db, save, crypto, sseToCustomer, sendPush, sendPushToU
     if (verraad.sla('sterf-voor-bericht')) {
       try { process.kill(process.pid, 'SIGKILL'); } catch (e) { process.abort(); }
     }
-    const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...note };
+    const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: new Date().toISOString(), ...meldingsprojectie(note) };
     /* Tegengehouden is NIET bezorgd, en het antwoord zegt dat: null. Wie op de
        uitslag leunt (kern/democratie legt er de trede `gewekt` op vast), mag een
        melding die de rust of de voorkeur van het lid tegenhield niet als

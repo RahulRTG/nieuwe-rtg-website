@@ -110,12 +110,12 @@ async function los(scanner, tekst) {
   if (rem.deurDicht())
     return { status: 429, error: 'Het oplossen van codes ligt even stil. Probeer het zo opnieuw.' };
 
-  const uit = await onderwerpVan(g, wie, mij, scanner && scanner.code);
+  const uit = await onderwerpVan(g, wie, mij, scanner && scanner.code, scanner && scanner.documentContext, scanner && scanner.continuityContext);
   if (uit.error) return uit;
   return { status: 200, type: g.type, wat: (TYPES[g.type] || {}).wat, vorm: g.vorm,
     onderwerp: uit.onderwerp,
     bevestiging: uit.bevestiging, bevestigingVervalt: uit.bevestigingVervalt,
-    intenties: intenties.voor({ type: g.type, scanner: wie, vorm: g.vorm, band: uit.band, mag: uit.mag }) };
+    intenties: intenties.voor({ type: g.type, scanner: wie, vorm: g.vorm, band: uit.band, mag: uit.mag, vervolg: uit.vervolg }) };
 }
 
 return { linkLos: los, linkBon: bonSchrijf, linkBonnen: bonnenVan,

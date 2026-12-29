@@ -1,9 +1,10 @@
 /* ============================================================================
    HET BELEID ACHTER HET AI-BUDGET: WAT MAG WIE, EN WAT SLUIT NOOIT.
 
-   ./ai-budget.js is het MECHANISME -- op welke sleutel wordt geteld, in welk
-   venster, waar wordt het bewaard. Dit bestand is het BELEID: de bedragen, de
-   vensters, de koers en de lijst met oppervlakken die nooit dichtgaan.
+   ./ai-budget.js is het MECHANISME -- wie dit is en wat een aanroep kost. Dit
+   bestand is het BELEID: de koers, de vertaling van sessie naar pas en de
+   lijst met oppervlakken die nooit dichtgaan. De bedragen staan in het
+   AI-tegoed (kern/commercie/tegoed/inhoud.js).
 
    Die twee staan apart omdat ze door verschillende mensen om verschillende
    redenen worden aangeraakt. Een bedrag verandert omdat de eigenaar dat wil;
@@ -28,34 +29,16 @@ function koers() {
 }
 const usdNaarEuro = (usd) => (Number(usd) || 0) / koers();
 
-/* De budgetten, in EUROCENT zodat er nergens met halve centen wordt gerekend.
-   `venster` is 'dag' of 'maand'. Te overschrijven met RTG_AI_BUDGETTEN (JSON),
-   zodat een wijziging geen codewijziging hoeft te zijn. */
-const BUDGETTEN = {
-  gratis:    { venster: 'dag',   cent: 50 },
-  rtg:       { venster: 'maand', cent: 1500 },
-  lifestyle: { venster: 'maand', cent: 500000 },
-  business:  { venster: 'maand', cent: 500000 }
-};
-
-function budgetten() {
-  if (!process.env.RTG_AI_BUDGETTEN) return BUDGETTEN;
-  try {
-    const uit = {};
-    const eigen = JSON.parse(process.env.RTG_AI_BUDGETTEN);
-    for (const pas of Object.keys(BUDGETTEN)) {
-      const b = eigen[pas];
-      uit[pas] = (b && ['dag', 'maand'].includes(b.venster) && Number.isFinite(Number(b.cent)) && Number(b.cent) >= 0)
-        ? { venster: b.venster, cent: Number(b.cent) } : BUDGETTEN[pas];
-    }
-    return uit;
-  } catch (e) { return BUDGETTEN; }
-}
+/* De bedragen staan hier NIET meer. Sinds 22 december 2026 (PRIJZEN.md par.
+   10.5) is het AI-tegoed de enige tabel: kern/commercie/tegoed/inhoud.js, in
+   credits per maand (1 credit = 1 eurocent extern), te overschrijven met
+   RTG_AI_TEGOED. Een tweede tabel hier liep uiteen met die eerste, en een
+   gekochte bundel telde hier niet mee. */
 
 /* De pas van een sessie. Dezelfde vertaling als kern/ledenregister.js maakt:
    tier 'guest' heet naar buiten 'gratis'. Geen sessie = gratis, want uitloggen
    hoort geen manier te zijn om ergens onderuit te komen. */
-const PASSEN = ['gratis', 'rtg', 'lifestyle', 'business'];
+const PASSEN = Object.keys(require('./kern/commercie/tegoed/inhoud').INBEGREPEN);
 function pasVan(sessie) {
   const tier = sessie && sessie.tier;
   if (!tier || tier === 'guest') return 'gratis';
@@ -94,5 +77,4 @@ function vrijgesteldPad(pad) {
   return VRIJ_PADEN.some(v => p === v || p.startsWith(v + '/'));
 }
 
-module.exports = { koers, usdNaarEuro, budgetten, pasVan, vrijgesteldPad,
-  BUDGETTEN, VRIJGESTELD, KOERS_PEILDATUM };
+module.exports = { koers, usdNaarEuro, pasVan, vrijgesteldPad, VRIJGESTELD, KOERS_PEILDATUM };

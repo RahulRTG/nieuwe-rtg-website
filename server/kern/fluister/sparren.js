@@ -5,14 +5,15 @@
       halen: hij helpt het idee beter te maken. Deze houding reist mee in de
       systeemprompt en in de eigen (canned) antwoorden.
    2. Terugkomen op een rustig moment. Zeg je iets terwijl je druk bent, dan
-      parkeert Rahul het. Ziet de halfuurlijkse ronde dat je rustig thuis bent
-      (niet onderweg) en niets meer op je agenda hebt staan vandaag, dan kaart
-      hij het zelf nog een keer aan: "je noemde laatst X, zullen we er even over
-      sparren?". Rustig, nooit zeurend (een koeling per onderwerp), en je kunt
+      parkeert Rahul het. Bij geen actieve reis en geen open agendapunten
+      vandaag kan de halfuurlijkse ronde een algemene herinnering sturen. Die
+      signalen bewijzen niet waar je bent of hoe je je voelt. Het onderwerp
+      zelf blijft in de persoonlijke sparlijst. Rustig, nooit zeurend (een koeling per onderwerp), en je kunt
       elk onderwerp als besproken of weg zetten.
 
    De opslag hangt aan het fluister-profiel van het lid (p.spar), dus het is
-   privacy-by-design van de gebruiker zelf en wist mee met "vergeet alles". */
+   aan de gebruiker gebonden en wordt door de gedeelde wisfunctie opgeruimd
+   bij "vergeet alles". */
 const tijdzone = require('../tijdzone');
 module.exports = (ctx) => {
   const { db, save, schoon, notify, van, nu } = ctx;
@@ -59,13 +60,13 @@ module.exports = (ctx) => {
     return { ok: true, spar: openLijst(key) };
   }
 
-  // rustig thuis + niks meer op de agenda + een net moment op de dag
+  // Geen actieve reis of open agendapunten, binnen het bestaande tijdvenster.
   function rustMoment(key, nuDate) {
     const d = nuDate || new Date();
     const uur = tijdzone.uurIn(d);
     if (uur < 9 || uur > 22) return false;                 // geen nachtelijke pings
     const L = (db.data.live || {})[key];
-    if (L && L.active) return false;                        // onderweg is niet "rustig thuis"
+    if (L && L.active) return false;                        // actieve reis: geen herinnering
     const dag = tijdzone.datumIn(d);
     const items = (db.data.agendas || {})['lid:' + key] || [];
     if (items.some(i => !i.gedaan && String(i.datum) === dag)) return false; // vandaag nog iets te doen
@@ -84,7 +85,9 @@ module.exports = (ctx) => {
     const t = due[due.length - 1]; // het langst geleden geparkeerde onderwerp eerst
     t.laatst = d.toISOString();
     t.getoond = (t.getoond || 0) + 1;
-    notify(key, { icon: 'berichten', title: 'Rahul', body: 'Je zei laatst iets toen je het druk had: "' + t.tekst + '". Je bent nu rustig thuis en je agenda is leeg. Zullen we er even samen over sparren?', scope: 'fluister' });
+    // Deze melding gaat ook naar opslag, SSE en push. Geen onderwerp, bron of
+    // afgeleide persoonlijke context buiten de eigen, ingelogde sparlijst.
+    notify(key, { icon: 'berichten', title: 'Rahul', body: 'Wil je verder sparren? Open Rahul wanneer het je uitkomt.', scope: 'fluister' });
     save();
     return 1;
   }

@@ -23,12 +23,19 @@ module.exports = ({ schoon, nu, rid, log, crypto }, toon) => (g, b) => {
   if (b.idem !== undefined && (typeof b.idem !== 'string' || !/^[\w-]{16,100}$/.test(b.idem))) return fout('De herhaalsleutel is ongeldig.');
   const sleutel = b.idem ? hash(g.l.id + '|' + b.idem) : null, vinger = hash(JSON.stringify(inhoud));
   const oud = sleutel && Object.values(g.w.uitgaven || {}).find(u => u.herhaal?.sleutel === sleutel);
-  if (oud) return oud.herhaal.vinger === vinger ? { ok: true, uitgave: toon(g.w, oud), herhaald: true }
-    : fout('Deze herhaalsleutel hoort bij andere gegevens.', 409);
+  if (oud) {
+    // Bonnen van vóór de contractkoppeling bevatten deze twee velden nog niet.
+    // Alleen dezelfde contractloze inhoud mag die oude ontvangst hernemen.
+    const { contractId, contractVersie, ...zonderContract } = inhoud;
+    const dezelfdeBon = oud.herhaal.vinger === vinger || (!contractId && !contractVersie &&
+      !oud.contractId && !oud.contractBronVersie && oud.herhaal.vinger === hash(JSON.stringify(zonderContract)));
+    return dezelfdeBon ? { ok: true, uitgave: toon(g.w, oud), herhaald: true }
+      : fout('Deze herhaalsleutel hoort bij andere gegevens.', 409);
+  }
   const ref = projectRef(g, b, centen); if (ref.error) return ref;
   const contract = require('./contract-beheer-kern').uitgaveRef(g, b); if (contract.error) return contract;
   const dubbel = require('./uitgave-bewaking').dubbel(g.w, inhoud);
-  if (dubbel) return { ...fout('Dit factuurnummer en IBAN staan al bij een uitgave. Controleer het oorspronkelijke dossier.', 409), uitgaveId: dubbel.id };
+  if (dubbel) return { ...fout('Deze factuur bij deze rekening of dit contract is al ingediend. Controleer het oorspronkelijke dossier.', 409), uitgaveId: dubbel.id };
   const u = { id: rid(5), omschrijving, begunstigde, factuur: inhoud.factuur,
     waardeCenten: centen, afdeling: inhoud.afdeling, land: inhoud.land,
     iban: /^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/.test(inhoud.iban) ? inhoud.iban : null,

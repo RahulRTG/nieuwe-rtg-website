@@ -201,3 +201,67 @@ test('de gastdeur en de zaaldeur geven exact dezelfde verdeling', async () => {
     assert.equal(gast.wijze, zaak.verdeling.wijze);
   }
 });
+
+for (const geval of [
+  { naam: 'eigen product', tafel: 'V-DINER-EIGEN', verwijder: 'Anne gerecht', verwacht: [0, 1000],
+    regels: [{ naam: 'Anne gerecht', prijs: 10, voor: 1 }, { naam: 'Sam gerecht', prijs: 10, voor: 2 }] },
+  { naam: 'gedeeld product', tafel: 'V-DINER-GEDEELD', verwijder: 'Tafelgerecht', verwacht: [1000, 2000],
+    regels: [{ naam: 'Anne gerecht', prijs: 10, voor: 1 }, { naam: 'Sam gerecht', prijs: 20, voor: 2 },
+      { naam: 'Tafelgerecht', prijs: 6 }] }
+]) {
+  test('Diner: productverdeling na correctie van een ' + geval.naam + ' belast de juiste gast', async () => {
+    const r = await tafel(geval.tafel, ['Anne', 'Sam'], geval.regels);
+    const teCorrigeren = r.regels.find(x => x.naam === geval.verwijder);
+    assert.ok(teCorrigeren, 'het te corrigeren product staat op de bestaande rekening');
+    const afspraak = await H('/api/supplier/horeca/rekening/verdeel', { rekeningId: r.id, wijze: 'product' });
+    assert.equal(afspraak.status, 200, JSON.stringify(afspraak.body));
+    assert.ok(afspraak.body.rekening.verdeling, 'er staat vooraf een verdeling op de rekening');
+    const correctie = await H('/api/supplier/horeca/rekening/regel/corrigeer', {
+      rekeningId: r.id, regelId: teCorrigeren.id, grond: 'niet-gebracht', reden: 'Dit gerecht is niet geleverd'
+    });
+    assert.equal(correctie.status, 200, JSON.stringify(correctie.body));
+    const na = correctie.body.rekening;
+    assert.deepEqual(na.regels.map(x => x.id), r.regels.map(x => x.id), 'correctie bewaart alle oorspronkelijke regels');
+    assert.ok(na.regels.find(x => x.id === teCorrigeren.id).gecorrigeerd);
+    const verwachtTotaal = geval.verwacht.reduce((n, bedrag) => n + bedrag, 0);
+    assert.equal(na.totalen.teBetalen, verwachtTotaal, 'de bestaande horecasom telt het gecorrigeerde product nul');
+    assert.equal(na.verdeling, null, 'het correctieantwoord toont geen verouderde afspraak');
+    const ongeldig = await H('/api/supplier/horeca/rekening', { rekeningId: r.id });
+    assert.equal(ongeldig.status, 200);
+    assert.equal(ongeldig.body.rekening.verdeling, null, 'ook de opgeslagen rekening heeft geen verouderde afspraak');
+
+    const uit = await H('/api/supplier/horeca/rekening/verdeel', { rekeningId: r.id, wijze: 'product' });
+    assert.equal(uit.status, 200, JSON.stringify(uit.body));
+    assert.deepEqual(uit.body.verdeling.delen.map(d => ({ handle: d.handle, centen: d.centen })),
+      ['Anne', 'Sam'].map((handle, i) => ({ handle, centen: geval.verwacht[i] })),
+      'een kloppende totaalsom mag niet verbergen dat de verkeerde gast betaalt');
+    assert.equal(uit.body.verdeling.teBetalen, na.totalen.teBetalen);
+    assert.equal(uit.body.verdeling.delen.reduce((n, d) => n + d.centen, 0), na.totalen.teBetalen);
+    const bewaard = await H('/api/supplier/horeca/rekening', { rekeningId: r.id });
+    assert.equal(bewaard.status, 200);
+    assert.equal(bewaard.body.rekening.id, r.id);
+    assert.deepEqual(bewaard.body.rekening.betalingen, [], 'verdelen verplaatst geen geld');
+  });
+}
+
+test('Diner-betaalselectie: regelbedragen delen korting en fooi centexact zonder gecorrigeerde nulregel', () => {
+  const horeca = require('../server/kern/horeca')({ db: { data: {} }, crypto: require('node:crypto') });
+  const verdeling = require('../server/kern/horeca/verdeling')({ horeca });
+  const rekening = { status: 'open', deelnemers: [{ nr: 1 }, { nr: 2 }, { nr: 3 }],
+    regels: [
+      { id: 'oud', centen: 500, aantal: 1, gecorrigeerd: true },
+      { id: 'a', centen: 333, aantal: 1, gastNr: 1 },
+      { id: 'b', centen: 333, aantal: 1, gastNr: 2 },
+      { id: 'c', centen: 334, aantal: 1, gastNr: 3 }
+    ], kortingen: [{ procent: 10 }], fooiCenten: 101, betalingen: [] };
+  const voor = JSON.stringify(rekening), regels = verdeling.berekenRegels(rekening);
+  assert.deepEqual(regels.delen, [{ regelId: 'a', centen: 334 }, { regelId: 'b', centen: 333 },
+    { regelId: 'c', centen: 334 }]);
+  assert.equal(regels.basis.teBetalen, 1001);
+  assert.equal(regels.delen.reduce((s, d) => s + d.centen, 0), horeca.totaal(rekening).teBetalen);
+  assert.deepEqual(regels.delen.map(d => d.centen),
+    verdeling.bereken(rekening, { wijze: 'product' }).verdeling.delen.map(d => d.centen),
+    'een product per stoel gebruikt precies dezelfde rekensom');
+  assert.equal(regels.basis.regels[0].centen, 0, 'correctie blijft in de basis staan en krijgt geen restcent');
+  assert.equal(JSON.stringify(rekening), voor, 'de regelprojectie schrijft niets');
+});

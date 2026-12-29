@@ -5,6 +5,8 @@
 /* Wat dit scherm NIET dekt, met reden. Deze regels gaan mee naar het scherm,
    want een lezer hoort te weten waar de lijst ophoudt. */
 const NIET_GEDEKT = [
+  { id: 'drop-sync', naam: 'RTG Drop in synchrone bronprojecties',
+    reden: 'Deze projectie leest geen transactionele Drop-grants. Het HTTP Consent Center en Bestanden lezen ze actueel bij de bron en kunnen ze intrekken. De synthetische proef blijft gesloten voor productie.' },
   { naam: 'Uw aankomststatus bij Invisible Arrival',
     reden: 'Deze tijdelijke statusdeling staat nog niet in dit overzicht. U deelt zelf een aankomststatus met de zaak, geen GPS of route. ' +
       'Bij uw aanvraag ontvangt de zaak ook de reserveringsgegevens en opgegeven wensen, zoals allergie, toegankelijkheid, gelegenheid en voorkeurszone. ' +

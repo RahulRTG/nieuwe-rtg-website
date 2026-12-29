@@ -130,7 +130,7 @@ const NIET_IN_UITVOER = { SCHAALDIER: /in de Mall/, HULPHOND: /in de Mall/, BRUI
    ook over wat deze wandeling niet aanraakt: een rit, een datingapp, een saldo. Valt er een
    regel weg terwijl die gegevens er nog steeds niet in zitten, dan lijkt het alsof RTG ze niet heeft. */
 const ONTBREEKT_NOG = [/RTMAIL/, /Voorstellen die zaken/, /in de Mall/, /Notities die een zaak/, /De Salon/, /identiteitsbewijs/, /favoriete adressen/, /wallet/, /Pulse/, /RTDocs/,
-  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /ritten.*gezamenlijke reis/, /uw toestellen/,
+  /Vonk en Rendez-vous/, /Leren/, /Mijn loopbaan/, /RTG iD/, /reisverzekering.*maandgift/, /ritten.*gezamenlijke reis/, /uw toestellen/,
   /Uw eigen website/, /werkruimtes van Werk OS/];
 
 test('1b. de uitvoer belooft niet meer dan erin zit, en noemt elke soort die ontbreekt', async () => {
@@ -239,7 +239,9 @@ test('7. de bel: elke melding over haar is een neutrale regel, zonder haar woord
       assert.equal(is.at, was.at.slice(0, 10) + 'T00:00:00.000Z', 'het moment wees nog naar de reservering ernaast');
     }
     assert.deepEqual(teLezen(wilma, na[bel]), []);
-    assert.equal(JSON.stringify(na[bel]).split('19:15').length, bel === 'bel' ? 2 : 1, 'alleen de reservering van Bram noemt zijn tijd nog');
+    // de vraag om een allergie opnieuw na te gaan noemt de tafel wel: de zaak moet weten welke
+    const gewoon = na[bel].filter((n) => n.title !== 'Vraag allergieën en wensen opnieuw');
+    assert.equal(JSON.stringify(gewoon).split('19:15').length, bel === 'bel' ? 2 : 1, 'alleen de reservering van Bram noemt zijn tijd nog');
     const vanBram = (lijst) => lijst.filter((n) => JSON.stringify(n).includes(bram.codenaam));
     assert.deepEqual(vanBram(na[bel]).filter((n) => vanBram(voor[bel]).some((x) => x.id === n.id)), vanBram(voor[bel]), 'die van Bram blijven zoals ze waren');
   }

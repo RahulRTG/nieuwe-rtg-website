@@ -8,32 +8,32 @@ test('jaar → nulmaand → upgrade draagt ongebruikte termijn én onuitgegeven 
   f.stand.at = '2026-11-29T10:00:00.000Z';
   const r = f.plan(), voor = JSON.stringify(f.input());
   assert.equal(r.ok, true, r.redenen.join('; '));
-  assert.equal(r.beschikbaarCenten, k - 12500); assert.equal(r.creditCenten, 25000);
-  assert.equal(r.overCenten, k - 37500);
+  assert.equal(r.beschikbaarCenten, k - 3250); assert.equal(r.creditCenten, 6500);
+  assert.equal(r.overCenten, k - 9750);
   const maand = r.regels.find(x => x.factuurId), rest = r.regels.find(x => x.soort === 'resttegoed');
-  assert.equal(maand.brutoCenten, 25000); assert.equal(maand.creditHerkomst.cashCenten, 0);
-  assert.equal(rest.beschikbaarCenten, k - 25000); assert.equal(rest.toegewezenCenten, 25000);
+  assert.equal(maand.brutoCenten, 6500); assert.equal(maand.creditHerkomst.cashCenten, 0);
+  assert.equal(rest.beschikbaarCenten, k - 6500); assert.equal(rest.toegewezenCenten, 6500);
   assert.equal(rest.factuurId, undefined, 'contractrest is geen verzonnen factuur');
   assert.ok(rest.betaalWaarheidIds.length); assert.ok(rest.bronFactuurIds.length);
   assert.deepEqual(f.plan(), r); assert.equal(JSON.stringify(f.input()), voor);
   const derde = await activeer(f);
-  assert.equal(f.lees(derde).verrekening.creditCenten, k - 12500);
+  assert.equal(f.lees(derde).verrekening.creditCenten, k - 3250);
   assert.equal(f.lees(f.huidig).vervangenDoor, derde); assert.equal(f.providers.size, 1);
   const vierde = await activeer(f);
-  assert.equal(f.lees(vierde).verrekening.creditCenten, k - 12500, 'op dezelfde tijd wordt geen cent bijgemaakt');
+  assert.equal(f.lees(vierde).verrekening.creditCenten, k - 3250, 'op dezelfde tijd wordt geen cent bijgemaakt');
   assert.equal(f.providers.size, 1);
 });
 test('hybride termijnwaarde omvat werkelijk cash én eerder betaald credit, niet alleen nieuwe cash', async () => {
   const f = await creditketen(true); f.stand.at = '2026-12-13T10:00:00.000Z';
-  const r = f.plan(2000000);
-  assert.equal(r.ok, true, r.redenen.join('; ')); assert.equal(r.creditCenten, 1000000);
-  assert.equal(r.teBetalenCenten, 1000000); assert.equal(r.regels[0].brutoCenten, 2000000);
-  assert.equal(r.regels[0].creditHerkomst.cashCenten, 1987500);
-  assert.equal(r.regels[0].creditHerkomst.creditCenten, 12500);
+  const r = f.plan(1400000);
+  assert.equal(r.ok, true, r.redenen.join('; ')); assert.equal(r.creditCenten, 700000);
+  assert.equal(r.teBetalenCenten, 700000); assert.equal(r.regels[0].brutoCenten, 1400000);
+  assert.equal(r.regels[0].creditHerkomst.cashCenten, 1396750);
+  assert.equal(r.regels[0].creditHerkomst.creditCenten, 3250);
   assert.equal(r.regels[0].betaalWaarheidIds.length, 2);
   const derde = await activeer(f, f.keuze);
-  assert.equal(f.lees(derde).aanbod.verrekening.creditCenten, 1000000);
-  assert.equal(f.lees(derde).aanbod.verrekening.teBetalenCenten, 1000000);
+  assert.equal(f.lees(derde).aanbod.verrekening.creditCenten, 700000);
+  assert.equal(f.lees(derde).aanbod.verrekening.teBetalenCenten, 700000);
 });
 test('reeds gebruikte credittermijnen worden afgetrokken vóór het resterende saldo wordt doorgegeven', async () => {
   const f = await creditketen(), k = f.lees(f.huidig).verrekening.creditCenten;
@@ -41,8 +41,8 @@ test('reeds gebruikte credittermijnen worden afgetrokken vóór het resterende s
   f.stand.at = '2026-12-29T10:00:00.000Z';
   const r = f.plan(999999);
   assert.equal(r.ok, true, r.redenen.join('; '));
-  assert.equal(r.beschikbaarCenten, k - 50000 + Math.floor(25000 * 16 / 31));
-  assert.equal(r.regels.find(x => x.soort === 'resttegoed').toegewezenCenten, 50000);
+  assert.equal(r.beschikbaarCenten, k - 13000 + Math.floor(6500 * 16 / 31));
+  assert.equal(r.regels.find(x => x.soort === 'resttegoed').toegewezenCenten, 13000);
   const facturen = f.dossiers.get(1).invoices;
   const ontbreekt = facturen.findIndex(x => x.abonnement.contractId === f.huidig && x.abonnement.termijn === 1);
   facturen.splice(ontbreekt, 1);
@@ -68,8 +68,8 @@ test('refund of pending refund op de oorspronkelijke cash maakt afgeleide overdr
 test('huidige hybride cashrefund wordt voorzichtig volledig van de ongebruikte totale waarde afgetrokken', async () => {
   const f = await creditketen(true); f.stand.at = '2026-12-13T10:00:00.000Z';
   const w = Object.values(f.db.data.betaalWaarheid).find(w => w.context.contractId === f.huidig);
-  w.status = 'GEDEELTELIJK_TERUGBETAALD'; w.terugbetaaldCenten = 900000;
-  assert.equal(f.plan(2000000).creditCenten, 100000);
+  w.status = 'GEDEELTELIJK_TERUGBETAALD'; w.terugbetaaldCenten = 600000;
+  assert.equal(f.plan(1400000).creditCenten, 100000);
   w.terugbetaalOpdrachten = [{ status: 'IN_BEHANDELING', centen: 1 }];
   assert.equal(f.plan().controleNodig, true);
 });
@@ -77,7 +77,7 @@ test('clamp en afronding behouden alle beschikbare centen, ook bij een doel van 
   const f = await creditketen(); f.stand.at = '2026-11-29T10:00:00.001Z';
   const r = f.plan(0), k = f.lees(f.huidig).verrekening.creditCenten;
   assert.equal(r.ok, true); assert.equal(r.creditCenten, 0); assert.equal(r.teBetalenCenten, 0);
-  assert.equal(r.overCenten, k - 12501);
+  assert.equal(r.overCenten, k - 3251);
   assert.equal(r.regels.reduce((s, r) => s + r.centen + r.overCenten, 0), r.beschikbaarCenten);
 });
 test('ongeldige bronverzamelingen blijven een duidelijk controleantwoord, geen exception of stille nul', () => {

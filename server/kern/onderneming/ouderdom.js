@@ -12,6 +12,7 @@
    Zou dit bestand ze ook dragen, dan stond er aan een van beide kanten binnen
    een maand een zin die er niet hoort. */
 'use strict';
+
 const { datumIn } = require('../tijdzone');
 
 const DAG = 86400000;
@@ -38,8 +39,7 @@ function dagenOver(post, nuMs) {
   if (!v) return null;
   const t = Date.parse(v + 'T00:00:00Z');
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== v || !Number.isFinite(nuMs)) return null;
-  // Vandaag is de Nederlandse dag, net als de factuurdatum (facturatie/motor.js).
-  // Met de UTC-dag stond elke post in het eerste uur van de nacht een dag verder weg.
+  // Een vervaldatum telt vanaf `f.datum`, de Nederlandse kalenderdag; vandaag dus ook.
   const vandaag = Date.parse(datumIn(new Date(nuMs)) + 'T00:00:00Z');
   return Math.round((vandaag - t) / DAG);
 }

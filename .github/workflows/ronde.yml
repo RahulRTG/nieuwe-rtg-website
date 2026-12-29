@@ -93,7 +93,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  voorbereiding:
+    if: inputs.scope != 'mutationproof'
+    uses: ./.github/workflows/voorbereiding.yml
+    with:
+      candidate: ${{ inputs.scope != 'full' && inputs.candidate || github.sha }}
+      label: ronde
+      doel: ${{ inputs.scope == 'performance' && 'prestatiebewijs' || 'voorbereiding' }}
   staging:
+    needs: voorbereiding
     name: Geïsoleerde stagingrepetitie op een afzonderlijke kandidaat
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'staging'
     runs-on: ubuntu-24.04
@@ -102,7 +110,7 @@ jobs:
       contents: read
     env:
       CANDIDATE_SHA: ${{ inputs.candidate }}
-      RUNNER_SHA: ${{ github.sha }}
+      WORKFLOW_SHA: ${{ github.sha }} # geen RUNNER_*: die naam geeft scripts/ci-lokaal.js nooit door
       RTG_AI_UIT: '1'
       RTG_EXTERNE_AI_UIT: '1'
     steps:
@@ -125,7 +133,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir -p .release
-          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+          node -e 'require("fs").writeFileSync(".release/staging-runner.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version}))'
       - name: Trio, belasting, failover en Sentinel in wegwerpdata
         run: node scripts/lokale-toetsomgeving.js node scripts/staging-repetitie.js 2>&1 | tee .release/staging-run.log
       - name: Bewijs aan de exacte kandidaat binden
@@ -143,6 +151,7 @@ jobs:
           include-hidden-files: true
 
   appbewijs:
+    needs: voorbereiding
     name: Volledige appmeting op een afzonderlijke kandidaat
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'appbewijs'
     runs-on: ubuntu-24.04
@@ -151,7 +160,7 @@ jobs:
       contents: read
     env:
       CANDIDATE_SHA: ${{ inputs.candidate }}
-      RUNNER_SHA: ${{ github.sha }}
+      WORKFLOW_SHA: ${{ github.sha }} # geen RUNNER_*: die naam geeft scripts/ci-lokaal.js nooit door
       RTG_AI_UIT: '1'
       RTG_EXTERNE_AI_UIT: '1'
     steps:
@@ -172,7 +181,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE_SHA"
           mkdir -p .release/appbewijs
-          node -e 'require("fs").writeFileSync(".release/appbewijs/start.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,startedAt:new Date().toISOString(),node:process.version}))'
+          node -e 'require("fs").writeFileSync(".release/appbewijs/start.json",JSON.stringify({commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,startedAt:new Date().toISOString(),node:process.version}))'
       # Iedere proef heeft eigen wegwerpdata. Continue-on-error bewaart ook
       # de andere bevindingen; het gezamenlijke oordeel hieronder blijft rood
       # zodra een proef faalt, bewijs oud is of een app nog niet bewezen is.
@@ -226,6 +235,7 @@ jobs:
       candidate: ${{ inputs.candidate }}
 
   output-plan:
+    needs: voorbereiding
     name: Outputproef — bron en volledige journals verifiëren
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'outputproof'
     runs-on: ubuntu-24.04
@@ -371,6 +381,7 @@ jobs:
           retention-days: 30
 
   performance-debt:
+    needs: voorbereiding
     name: Prestatieschuld (geïsoleerde SQLite-storm)
     if: github.event_name == 'workflow_dispatch' && inputs.scope == 'performance'
     runs-on: ubuntu-24.04
@@ -381,6 +392,8 @@ jobs:
       RTG_STORE: sqlite
       SMTP_URL: ''
       RTG_AI_UIT: '1'
+      RTG_EXTERNE_AI_UIT: '1'
+      RTG_PREPARATION_HASH: ${{ needs.voorbereiding.outputs.rapport_hash }}
       ANTHROPIC_API_KEY: ''
       STORM_WERKERS: '12'
       SOAK_MIN: '3'
@@ -388,7 +401,7 @@ jobs:
       LEK_MS: '15000'
       LEK_RONDES: '2'
       RTG_PERFORMANCE_COMMIT: ${{ inputs.candidate || github.sha }}
-      RTG_PERFORMANCE_WORKFLOW_COMMIT: ${{ github.sha }}
+      RTG_PERFORMANCE_WORKFLOW_COMMIT: ${{ github.workflow_sha }}
       RTG_CPU_PROFILE_DIR: ${{ inputs.profile && format('{0}/artifacts/performance-debt/profiles', github.workspace) || '' }}
     steps:
       - name: Alleen exacte bronidentiteiten vóór checkout
@@ -399,18 +412,29 @@ jobs:
         with:
           ref: ${{ env.RTG_PERFORMANCE_COMMIT }}
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: bronvoorbereiding-ronde-${{ env.RTG_PERFORMANCE_COMMIT }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .release/pr-voorbereiding/
       - name: Bewaar de vorige meting; accepteer alleen vers bewijs
         run: node scripts/performance-debt.js prepare
       - name: Bewaar workflowherkomst afzonderlijk van de gemeten kandidaat
         run: |
           printf '{"candidateCommit":"%s","workflowCommit":"%s"}\n' "$RTG_PERFORMANCE_COMMIT" "$RTG_PERFORMANCE_WORKFLOW_COMMIT" > artifacts/performance-debt/WORKFLOW-IDENTITY.json
       - name: Bestaande storm, geld, misbruik en herstel
-        run: node scripts/beproeving.js 2>&1 | tee artifacts/performance-debt/beproeving.log
+        run: |
+          set +e
+          node scripts/beproeving.js 2>&1 | tee artifacts/performance-debt/beproeving.log
+          uitkomsten=("${PIPESTATUS[@]}")
+          set -e
+          printf '{"exitcode":%s,"logExitcode":%s}\n' "${uitkomsten[0]}" "${uitkomsten[1]}" > artifacts/performance-debt/PROCESS-RESULT.json
+          test "${uitkomsten[0]}" = 0 && test "${uitkomsten[1]}" = 0
       - name: Toets de oorspronkelijke doelen zonder de norm te verplaatsen
         if: always()
         run: node scripts/performance-debt.js evaluate
@@ -426,14 +450,18 @@ jobs:
           retention-days: 30
 
   beproeving:
+    needs: voorbereiding
     if: github.event_name != 'workflow_dispatch' || inputs.scope == 'full'
     name: De Beproeving (storm, geld, misbruik, herstel)
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      # De meting moet aan het event-SHA hangen, niet aan een branchnaam die
-      # tijdens de run kan verschuiven. De validator eist de volle 40 tekens.
-      RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
+      # Alleen wat ELKE stap mag zien. De verwachte commit staat niet hier maar
+      # op de twee stappen die hem lezen (scripts/beproeving-ci-bewijs.js). Een
+      # ketenwaarde op jobniveau erft elke stap, en dan kon scripts/ci-lokaal.js
+      # het verval, de verstrengeling, de activering, de wekkers, de tredeproef
+      # en de zaakwig hier niet draaien om een waarde die ze nooit lezen.
+      # test/beproeving-ci-bewijs.test.js houdt beide kanten vast.
       RTG_BEPROEVING_NODE_MAJOR: '26'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -451,6 +479,10 @@ jobs:
       # LAATSTE_METING.json staat in Git. De wachtstand leeft daarom uitsluitend
       # onder .release: voorbereiden mag de tracked boom niet zelf vervuilen.
       - name: Bron, runtime en schone commit binden
+        env:
+          # De meting moet aan het event-SHA hangen, niet aan een branchnaam die
+          # tijdens de run kan verschuiven. De validator eist de volle 40 tekens.
+          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
         run: node scripts/beproeving-ci-bewijs.js --voorbereiden
       # Pas na de wachtstand installeren. Ook een npm-ci-storing levert zo een
       # actueel NIET_GEMETEN-register op in plaats van het ingecheckte oude.
@@ -461,13 +493,20 @@ jobs:
       # in beeld was, en dan weet je wel DAT hij zakte en niet waarop.
       - name: De Beproeving (sqlite-schaal)
         run: npm run beproeving 2>&1 | tee beproeving.log
-      # Ook na een crash of rood oordeel uitvoeren. Deze poort vergelijkt alleen
-      # met exact de bron uit NORM.json en een kalibratie binnen factor 1,4. De
-      # verlopen p99- en event-loop-schuld gebruikt de oude lat uit datzelfde
-      # register; een gewone groene Beproeving of een getal van andere hardware volstaat
-      # dus niet. De log wordt apart bewaard omdat ook de validator kan zakken.
-      - name: Exacte prestatie-aflossing controleren
+      # DEZELFDE MACHINE, TWEE VERSIES (besluit eigenaar, 28 december 2026). GitHub
+      # wijst elke ronde een andere machine toe, en een commit gaf daardoor een
+      # event-loop-p99 die tot een factor drie uiteenliep. Deze stap meet main en
+      # daarna nog eens de kandidaat: rood betekent dat onze code trager werd.
+      - name: Main en nog eens de kandidaat op dezelfde machine
+        run: node scripts/beproeving-ci-bewijs.js --paar 2>&1 | tee beproeving-paar.log
+      # Ook na een crash of rood oordeel uitvoeren. De snelheid wordt hier tegen
+      # main op dezelfde machine gelegd (scripts/lib/machinepaar.js); de lat uit
+      # NORM.json staat er als streefdoel bij. Ontbreekt de vergelijking, dan zakt
+      # deze stap. Commit, schone boom, Node en de Beproeving zelf blijven hard.
+      - name: Niet trager dan main, en hoe ver het streefdoel is
         if: always()
+        env:
+          RTG_BEPROEVING_EXPECTED_COMMIT: ${{ github.sha }}
         run: node scripts/beproeving-ci-bewijs.js --controleer 2>&1 | tee beproeving-ci-controle.log
       # Ook als de stap hierboven zakt willen we de cijfers hebben.
       # DE TIJD VERSTRIJKT ALLEEN HIER. Een schuld met een vervaldatum wordt in
@@ -526,8 +565,8 @@ jobs:
             fi
             echo ''
             echo '> De prestatiecijfers hierboven zijn op een GitHub-runner gemeten.'
-            echo '> Alleen dezelfde bronvingerafdruk én vergelijkbare kalibratie worden beoordeeld.'
-            echo '> Een andere machine wordt niet goedgekeurd: het CI-oordeel wordt dan fail-closed ONVERGELIJKBAAR.'
+            echo '> De snelheid is vergeleken met main op dezelfde runner; de vaste lat is een streefdoel.'
+            echo '> Ontbreekt die vergelijking, dan zakt de controle.'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: De uitvoer bewaren
         if: always()
@@ -537,15 +576,18 @@ jobs:
           include-hidden-files: true
           path: |
             beproeving.log
+            beproeving-paar.log
             beproeving-ci-controle.log
             BEPROEVING.json
             .release/beproeving-ci-start.json
             .release/beproeving-ci-meting.json
             .release/beproeving-ci-oordeel.json
+            .release/beproeving-ci-paar.json
           if-no-files-found: error
           retention-days: 30
 
   tot-crash:
+    needs: voorbereiding
     name: Tot crash (escalerende druk tot iets breekt)
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -585,6 +627,7 @@ jobs:
           retention-days: 30
 
   heapproef:
+    needs: voorbereiding
     name: Heapproef (houdt de server geheugen vast?)
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -624,7 +667,52 @@ jobs:
             HEAPPROEF.json
           retention-days: 30
 
+  # EEN EIGEN JOB sinds 28 december 2026: hij leest niets van de suite, en als stap
+  # van `dekking` drukte hij de meetronde over de tijdsgrens (suite 181 minuten,
+  # samenhang 46, sabotage 33 -- en toen werd de meetronde afgekapt).
+  sabotage:
+    needs: voorbereiding
+    name: De sabotage (zet elke handhaver echt uit)
+    if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+      - run: npm ci
+      # De sabotage: elke systeemwet ECHT overtreden en kijken of er iets rood
+      # wordt. Dit hoort hier en niet in de CI -- elke wet die aan de keuring
+      # hangt kost bijna twee minuten, want de keuring moet er twee keer
+      # overheen. De uitslag gaat als artefact mee; AFGESLAGEN is een bevinding
+      # en geen storing, dus de stap zakt daar bewust niet op (dat telt de meter
+      # wettenOnbewezen). Hij zakt wel als een RECEPT nergens meer naar wijst.
+      - name: De sabotage (zet elke handhaver echt uit)
+        run: node scripts/sabotage.js
+      # HIER STOND `|| true`, en dat was de laatste in deze keten die een gat was.
+      # De kop van scripts/zekerheid.js past de regel juist op ZICHZELF toe:
+      # "Ontbreekt een bron, dan staat dat er met naam EN krijgt dit script
+      # exitcode 1 -- niet omdat er iets stuk is, maar omdat 'geen oordeel' geen
+      # groen is." De `|| true` maakte exact die exitcode onzichtbaar, dus het
+      # script deed netjes wat het beloofde en niemand kon het zien.
+      - name: Wat we weten, en wat niet
+        if: always()
+        run: npm run zekerheid
+      - name: De sabotage-uitslag bewaren
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: sabotage
+          path: SABOTAGE.json
+          retention-days: 30
+
   dekking:
+    needs: voorbereiding
     name: Waargenomen endpoint-dekking en de samenhang
     if: github.event_name != 'workflow_dispatch' || (inputs.scope == 'full' && inputs.omvang == 'alles')
     runs-on: ubuntu-latest
@@ -632,11 +720,42 @@ jobs:
     # ongeveer vijfendertig minuten bij (zeven instrumenten, elk tegen een eigen
     # wegwerpserver). Een ronde die halverwege wordt afgekapt levert halve
     # registers op, en die zien er hetzelfde uit als hele.
-    timeout-minutes: 150
+    # 150 bleek wekenlang te kort: op 27 december 2026 kostte de suite met
+    # dekking 90 minuten, de samenhang 25 en de sabotage 15, en werd de meetronde
+    # na 25 van zijn 35 minuten afgekapt. Minstens acht weken op rij leverde deze
+    # job dus geen registers op. Daar komt nu de PostgreSQL-lijst bij (~15 min).
+    # Op 28 december kostte alleen de suite al 181 minuten; 340 blijft onder de grens
+    # van GitHub (360) en maakt geen enkel oordeel zachter.
+    timeout-minutes: 340
+    services:
+      # De hele suite bevat ook de PostgreSQL-toetsen, en die EISEN hun database
+      # (39 bestanden zakten hier op [infra:pg]). Met DATABASE_URL geeft
+      # scripts/lib/suite-pg.js elk van die bestanden een eigen database en houdt
+      # hij de overige toetsen op hun eigen lokale opslag.
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rtgtest
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 10s
+          --health-timeout 5s --health-retries 5
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping" --health-interval 10s
+          --health-timeout 5s --health-retries 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
+          # Toetsen over herkomst en versheid lezen eerdere commits.
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version-file: '.nvmrc'
@@ -644,8 +763,15 @@ jobs:
       - run: npm ci
       # xmllint is de scheidsrechter van test/samlc14n.test.js en die toets slaat
       # zichzelf niet over; ubuntu-latest draagt hem niet. Zie ci.yml voor waarom.
-      - name: libxml2 (de scheidsrechter van de c14n-toets)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils
+      # Redis, coturn en de Rust-motor: dezelfde voorbereiding als een toetsscherf
+      # in ci.yml, want dit draait dezelfde toetsen.
+      - name: libxml2, Redis en coturn (dezelfde omgeving als een toetsscherf)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxml2-utils redis-server coturn espeak-ng
+          sudo systemctl disable --now coturn || true
+      - name: De Rust-motor en de Sentinel bouwen
+        working-directory: motor
+        run: cargo build --release --locked
       # De hele suite draait hier met het routejournaal aan. Wat daarin staat is
       # ECHT aangeroepen -- geen tekstzoektocht door de tests, die telt ook een
       # routenaam in een commentaarregel mee.
@@ -660,6 +786,11 @@ jobs:
         run: npm test -- --dekking=dekkinglcov
         env:
           RTG_ROUTELOG: ${{ github.workspace }}/routejournaal.log
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rtgtest
+          REDIS_URL: redis://localhost:6379
+          # Zelfde eis als een toetsscherf. De PostgreSQL-lijst bewaakt zichzelf:
+          # scripts/pgtoetsen.js zakt op elke overgeslagen toets.
+          RTG_EIS_INFRA: redis-server,xmllint,openssl,proc,ps
       # De census leest EEN lcov-bestand, dus de batches gaan hier bij elkaar.
       # `if: always()`, want ook na een gezakte suite is het beter dat de census
       # zegt wat hij ziet dan dat hij zwijgt -- en zijn eigen controle (minstens
@@ -692,31 +823,6 @@ jobs:
       - name: De samenhang (wie bewaakt wat)
         if: always()
         run: npm run samenhang
-      # De sabotage: elke systeemwet ECHT overtreden en kijken of er iets rood
-      # wordt. Dit hoort hier en niet in de CI -- elke wet die aan de keuring
-      # hangt kost bijna twee minuten, want de keuring moet er twee keer
-      # overheen. De uitslag gaat als artefact mee; AFGESLAGEN is een bevinding
-      # en geen storing, dus de stap zakt daar bewust niet op (dat telt de meter
-      # wettenOnbewezen). Hij zakt wel als een RECEPT nergens meer naar wijst.
-      - name: De sabotage (zet elke handhaver echt uit)
-        if: always()
-        run: node scripts/sabotage.js
-      # HIER STOND `|| true`, en dat was de laatste in deze keten die een gat was.
-      # De kop van scripts/zekerheid.js past de regel juist op ZICHZELF toe:
-      # "Ontbreekt een bron, dan staat dat er met naam EN krijgt dit script
-      # exitcode 1 -- niet omdat er iets stuk is, maar omdat 'geen oordeel' geen
-      # groen is." De `|| true` maakte exact die exitcode onzichtbaar, dus het
-      # script deed netjes wat het beloofde en niemand kon het zien.
-      - name: Wat we weten, en wat niet
-        if: always()
-        run: npm run zekerheid
-      - name: De sabotage-uitslag bewaren
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: sabotage
-          path: SABOTAGE.json
-          retention-days: 30
       # ---- DE MEETRONDE: de bewijslaag, die tot nu toe NERGENS vanzelf draaide ----
       #
       # Poortwacht, de vier proeven, de ketenronde en de bewijsmatrix vulden acht
@@ -731,7 +837,7 @@ jobs:
       # op en commit hem met een reden.
       - name: De meetronde (poortwacht, de vier proeven, de keten, de matrix)
         if: always()
-        run: npm run meetronde
+        run: npm run meetronde -- --journaal=routejournaal.log
       # Welk register hoort nog bij deze commit.
       #
       # HIER STOND `|| true`, met als reden: een register dat achterloopt op een
@@ -789,7 +895,9 @@ jobs:
   registers-pr:
     name: De registers van de ronde als voorstel (concept-PR)
     needs: dekking
-    if: always() && needs.dekking.result != 'skipped' && needs.dekking.result != 'cancelled'
+    # Alleen vanaf main: het voorstel gaat naar main. Een ronde op een andere tak
+    # zou al het werk van die tak meenemen; daar blijft het artefact `registers`.
+    if: always() && github.ref == 'refs/heads/main' && needs.dekking.result != 'skipped' && needs.dekking.result != 'cancelled'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

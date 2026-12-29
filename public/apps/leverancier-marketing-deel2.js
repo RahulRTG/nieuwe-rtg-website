@@ -66,7 +66,7 @@ async function laadVindbaar() {
     ? '<p class="ds-meta">Beschrijving: ' + esc(v.vindbaar.beschrijving) + '</p><p class="ds-meta">Trefwoorden: ' + esc(v.vindbaar.trefwoorden.join(', ') || 'geen') + '</p>'
     : '<p class="ds-meta">Er staat nog geen beschrijving en geen trefwoord op uw site.</p>';
   $('#vbGezocht').innerHTML = v.suggesties.length
-    ? '<p class="ds-meta">Leden zochten zonder resultaat op woorden die uw site dekt: ' + v.suggesties.map((g) => esc(g.term) + ' (' + g.aantal + ')').join(', ') + '.</p>' : '';
+    ? '<p class="ds-meta">Suggesties uit uw eigen inhoud: ' + v.suggesties.map((g) => esc(g.term) + ' (' + g.bronnen.map(esc).join(', ') + ')').join(', ') + '. Zoekvraag is niet gemeten.</p>' : '';
 }
 async function vindbaarVoorstel() {
   const k = $('#vbVoorstel'); k.disabled = true;

@@ -7,11 +7,12 @@ const bron = alle => ({ alle, posten: alle.slice(0, 50) });
 test('een factuurvervaldag valt voor en na de middag in dezelfde week', () => {
   const { dagenOver } = require('../server/kern/onderneming/ouderdom');
   for (const uur of ['00:01', '10:00', '23:59']) {
-    const nu = Date.parse('2026-12-12T' + uur + ':00+01:00'); // de factuurdag is de Nederlandse dag
+    const nu = Date.parse('2026-12-12T' + uur + ':00+01:00'); // de factuur rekent in Nederlandse dagen
     assert.equal(dagenOver({ vervaldatum: '2026-12-26' }, nu), -14);
     assert.equal(dagenOver({ vervaldatum: '2026-12-12' }, nu), 0);
     assert.equal(dagenOver({ vervaldatum: '2026-02-31' }, nu), null);
   }
+  assert.equal(dagenOver({ vervaldatum: '2026-12-12' }, Date.parse('2026-12-12T23:30:00Z')), 1, 'na middernacht hier is hij een dag te laat, ook al is het in UTC nog de twaalfde');
 });
 test('dertien weken tellen elke vervaldatum eenmaal, onzeker geld apart en btw slechts eenmaal', () => {
   const deb = bron([post(7, -7), post(8, -8), post(91, -91), post(92, -92), post(1000, 1), post(2000, null)]);

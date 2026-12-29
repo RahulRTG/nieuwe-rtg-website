@@ -42,6 +42,15 @@ const BEWIJS_NAAR_STDOUT = process.argv.includes('--bewijs-stdout');
 const K = { rood: '\x1b[31m', groen: '\x1b[32m', geel: '\x1b[33m', grijs: '\x1b[2m', reset: '\x1b[0m' };
 try { fs.rmSync(RAPPORT, { force: true }); } catch (e) {}
 
+/* DE MAP VAN DE DUURMETING MAAKT HIJ ZELF, voor hij iets draait. De toetsen
+   schrijven hun duur via test/toetsnaam.js naar RTG_TOETSDUUR, en dat slikt een
+   schrijffout: een meting mag een toets nooit omgooien. Een pad in een map die
+   er niet was, gaf zo geen duurmeting en geen melding. De Slotsuite geeft dit
+   script een pad in een verse map van haar ronde (scripts/slotsuite.js); in de
+   keten is het de werkmap, en daar verandert dit niets. Net als
+   scripts/test-runner.js en scripts/e2e.js. */
+if (process.env.RTG_TOETSDUUR) fs.mkdirSync(path.dirname(process.env.RTG_TOETSDUUR), { recursive: true });
+
 /* De bestanden die een echte PostgreSQL nodig hebben. Bewust een expliciete
    lijst en geen glob: een bestand hoort hier pas in als iemand heeft nagedacht
    of het een eigen database wil. */

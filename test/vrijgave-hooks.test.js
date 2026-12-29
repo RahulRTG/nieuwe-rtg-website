@@ -60,8 +60,9 @@ const dicht = (r, capability) => {
 test.before(async () => {
   /* B3 is vastgelegd in deze toetswereld: zonder B3 is de IBAN-uitbetaling van
      een lid altijd dicht (toets 4 laat dat ook zien door hem in te trekken). */
-  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  // Na de start: een datamap met inhoud maar zonder store.db weigert de server.
+  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
   base = srv.base;
   baas = (await api('/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' })).body.token;
   assert.ok(baas, 'de eigenaar is ingelogd');

@@ -10,15 +10,15 @@
    en pas daarna het bericht aan de zaak -- betaald is definitief.
 
    Krijgt dezelfde gedeelde context als ./bestellen.js. */
-const subsidie = require('../commercie/subsidie');
 
 module.exports = (ctx) => {
-  const { save, findSupplier, fooiUit, pasTegoedToe, verdienPunten, ledenvoordeelVoor,
+  const { findSupplier, fooiUit,
     keuken, notifySupplier, sseToSupplier, sseToOffice, orderMetRef, factuurVoorLid, afhaalcode } = ctx;
   const { regelsVanItems } = require('./factuur');
-  const { rekenAf } = require('./afrekenen')(ctx);
+  const { rekenAf, metBetaalslot } = require('./afrekenen')(ctx);
 async function betaalOrderVoor(session, body) {
-  const o = orderMetRef(body.ref);
+  return metBetaalslot(session, async () => {
+  let o = orderMetRef(body.ref);
   if (!o || (o.customerKey || o.customerTier) !== session.key) return { status: 404, error: 'Bestelling niet gevonden.' };
   /* Een terugbetaalde of geannuleerde bon mag NIET opnieuw betaald worden, en
      deze grendel staat VOOR die op `o.paid` -- anders krijgt een teruggestorte
@@ -40,7 +40,9 @@ async function betaalOrderVoor(session, body) {
     return { status: 409, error: 'Deze bestelling is geannuleerd (' + o.status + ') en kan niet opnieuw betaald worden.' };
   if (o.paid) return { status: 409, error: 'Al betaald.' };
   // de verloopgrens geldt alleen voor vooraf betalen; achteraf mag later
-  if (o.status === 'wacht-op-betaling' && Date.now() - new Date(o.at) > 30 * 60000) return { status: 410, error: 'Deze bestelling is verlopen. Plaats hem opnieuw.' };
+  const ontvangst = ctx.pay.ontvangstZaak({ codenaam: ctx.liveCodename(session), supplierCode: o.supplierCode,
+    idem: 'order:' + o.ref, ref: o.ref });
+  if (!ontvangst && o.status === 'wacht-op-betaling' && Date.now() - new Date(o.at) > 30 * 60000) return { status: 410, error: 'Deze bestelling is verlopen. Plaats hem opnieuw.' };
   /* EEN BALIE-BON HEEFT TWEE BETAALWEGEN: deze app, en de kassa die op de
      afhaalcode afrekent. Wie eerst is, legt dat vast in de collectietransactie
      van kern/afhaalcode.js; de ander krijgt daarna 409 in plaats van een tweede
@@ -53,32 +55,9 @@ async function betaalOrderVoor(session, body) {
     catch (e) { return { status: 503, error: 'De betaling kon niet veilig worden vastgelegd. Er is niets afgeschreven.' }; }
     if (weg.error) return weg;
   }
-  // fooi (gaat naar het team), punten-tegoed (RTG legt bij) en spaarpunten
-  const fooi = fooiUit(body, o.total);
-  if (fooi) o.fooi = fooi;
-  const korting = pasTegoedToe(session.key, o.total);
-  if (korting) o.puntenKorting = korting;
-  /* Het RTG-ledenvoordeel per genre. De boardroom bepaalt het percentage; RTG
-     legt bij, dus de zaak houdt het volle bedrag en de nettoprijzen-belofte
-     blijft staan.
-
-     De VIER bedragen worden hier in een keer vastgelegd
-     (kern/commercie/subsidie.js). Hier stond alleen `o.regieKorting = voordeel`
-     -- het bedrag op het scherm, en verder niets: geen vastgelegde verplichting
-     van RTG aan de zaak, en geen enkele plek waar na te rekenen viel of lid +
-     RTG samen het brutobedrag opleveren. */
-  const voordeel = ledenvoordeelVoor(findSupplier(o.supplierCode), o.total - korting);
-  if (voordeel) {
-    o.regieKorting = voordeel;
-    o.voordeelOpbouw = subsidie.opbouwVan(o.total - korting, voordeel);
-  }
-  /* HET GELD, EN PAS DAARNA `paid`. Deze functie zette alleen de vlag om; er
-     kwam geen boeking aan te pas. De volgorde is nu: eerst betalen, dan pas
-     zeggen dat er betaald is -- mislukt de betaling, dan blijft de bestelling
-     staan zoals hij stond. Zie kern/pay/zaakbetaling.js voor de driehoek
-     (lid -> zaak, RTG -> zaak) en waarom die alles-of-niets is. */
   const geld = await rekenAf({ session, supplierCode: o.supplierCode, supplierNaam: o.supplierName,
-    bedrag: o.total, fooi, korting, voordeel, soort: 'bestelling', ref: o.ref, idem: 'order:' + o.ref });
+    bedrag: o.total, fooi: fooiUit(body, o.total), soort: 'bestelling', ref: o.ref, idem: 'order:' + o.ref,
+    onderwerpen: [o], collectie: 'orders' });
   /* Mislukt het afmelden, dan blijft de betaalweg 'app' open staan en wacht de
      kassa het venster af; dat is de voorzichtige kant, en het staat in het log. */
   /* In SQLite en JSON is de transactie synchroon, in PostgreSQL een belofte;
@@ -86,30 +65,13 @@ async function betaalOrderVoor(session, body) {
   if (balie) await Promise.resolve().then(() => afhaalcode.betaalEinde(o, !geld.error))
     .catch(e => require('../../log').log.uitzondering(e, { bron: 'afhaalcode-betaalweg', ref: o.ref }));
   if (geld.error) return geld;   // rekenAf gaf het tegoed al terug
-  /* EEN HERHALING IS GEEN TWEEDE BETALING, en mag dus ook de gevolgen niet nog
-     eens hebben. De grendel hierboven (`o.paid`) vangt de tweede tik pas als de
-     eerste KLAAR is; twee tikken tegelijk glippen er allebei langs, want op dat
-     moment staat paid nog op false. Het geld ging dan wel een keer -- daar is de
-     idem-sleutel voor, en die werkte -- maar alles erna liep twee keer: punten
-     erbij, een tweede factuur, de ingredienten nog eens afgeboekt en de zaak
-     kreeg "Nieuwe bestelling (betaald)" in tweevoud. `herhaald` is precies het
-     signaal dat de kas dit verzoek al kende, dus hier hoort dezelfde 409 als
-     hierboven. rekenAf heeft het verrekende tegoed al teruggegeven. */
   if (geld.herhaald) return { status: 409, error: 'Al betaald.' };
-  o.payBetaaldCenten = geld.betaaldCenten;
-  o.payBijgelegdCenten = geld.bijgelegdCenten;
-  o.paid = true;
-  o.paidAt = new Date().toISOString();
-  // WAARMEE er is betaald, en niet alleen DAT. De dagafsluiting zet elke euro
-  // omzet onder zijn werkelijke betaalwijze (TAKEN.md 4.59); hier is dat de app.
-  o.betaaldMet = 'app';
-  if (o.status === 'wacht-op-betaling') o.status = 'nieuw';
-  verdienPunten(session.key, o.total - korting - voordeel, o.supplierName);
-  save(['orders', 'punten']);
+  // De collectiepoort kan het object hebben vervangen; gebruik het bevestigde exemplaar.
+  o = orderMetRef(body.ref);
   /* Betaald = definitief, dus ook: een factuur voor beide partijen. Zie de kop
      van ./factuur.js -- deze transactie had er geen, en dat was de oorzaak
      achter "omzet zonder factuur" in de btw-aangifte. */
-  factuurVoorLid({ supplierCode: o.supplierCode, supplierNaam: o.supplierName,
+  const factuur = await factuurVoorLid({ supplierCode: o.supplierCode, supplierNaam: o.supplierName,
     codenaam: o.customerCodename, ref: o.ref, methode: 'rtg', regels: regelsVanItems(o.items) });
   // betaald = definitief: het keukenbrein boekt de ingredienten af via de recepten
   try { keuken.boekVerkoopAf(findSupplier(o.supplierCode), o.items || [], 'bestelling ' + o.ref); } catch (e) {}
@@ -117,7 +79,8 @@ async function betaalOrderVoor(session, body) {
   (notifySupplier.naOpslag || notifySupplier)(o.supplierCode, { icon: 'hotel', title: 'Nieuwe bestelling (betaald)', body: o.customerCodename + ', ' + o.items.reduce((n, i) => n + i.qty, 0) + ' item(s), \u20AC ' + o.total + (o.allergyNote ? ' \u00B7 allergie: ' + o.allergyNote : '') });
   sseToSupplier(o.supplierCode, 'sync', { scope: 'orders' });
   sseToOffice('sync', { scope: 'orders' });
-  return { ok: true, order: o, bijgeladen: geld.bijgeladen || 0 };
+  return { ok: true, order: o, bijgeladen: geld.bijgeladen || 0, ...factuur };
+  });
 }
 
   return { betaalOrderVoor };

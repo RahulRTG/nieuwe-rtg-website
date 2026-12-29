@@ -76,7 +76,9 @@ module.exports = (bronnen) => ({
      voorstel als herkomst (`ref`), en daar wordt eerst op gezocht: ging het na het
      boeken mis en keurt de manager nog eens goed, dan is dit dezelfde factuur en
      geen tweede. */
-  async factuurBoeken(code, concept, voorstel) {
+  async factuurBoeken(code, concept, voorstel, actueel) {
+    // na het wachten op de kluis mag het nog steeds: boekVast vraagt het vlak voor het vastleggen opnieuw
+    if (typeof actueel !== 'function' || actueel() !== true) return { error: 'uw actuele bevoegdheid voor deze factuur ontbreekt; er is niets geboekt' };
     const f = bronnen.facturatie();
     if (!f) return { error: 'de facturatie is niet beschikbaar' };
     const p = require('../kern/facturatie/plan').uitTekst(concept);
@@ -87,7 +89,7 @@ module.exports = (bronnen) => ({
     const al = ref && ((d && d.data && d.data.facturen) || []).find((x) => x && x.ref === ref && x.verkoper && x.verkoper.code === z);
     if (al) return { ok: true, uitkomst: 'factuur ' + al.nummer + ' was al geboekt; er is geen tweede gemaakt' };
     const r = await f.boekVast({ soort: 'dienst', verkoperCode: z, verkoperNaam: zaak ? zaak.name : z, koper: { naam: p.plan.koper }, ref,
-      regels: [{ omschrijving: p.plan.omschrijving, aantal: p.plan.aantal, stuk: p.plan.stuk }], methode: 'factuur' }, p.plan.koper);
+      regels: [{ omschrijving: p.plan.omschrijving, aantal: p.plan.aantal, stuk: p.plan.stuk }], methode: 'factuur' }, p.plan.koper, { actueel });
     if (!r || r.error) return { error: (r && r.error) || 'de factuur is niet geboekt' };
     return { ok: true, uitkomst: 'factuur ' + r.factuur.nummer + ' geboekt: EUR ' + Number(r.factuur.totaal).toFixed(2) + ' inclusief btw' +
       (r.factuur.vervaldatum ? ', te betalen uiterlijk ' + dag(r.factuur.vervaldatum) : '') };

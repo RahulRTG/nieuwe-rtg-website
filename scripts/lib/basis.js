@@ -47,4 +47,43 @@ function versieBij(wortel, ref, pad) {
   catch (e) { return null; }
 }
 
-module.exports = { bepaalBasis, versieBij, maakGit };
+/* Git-paden zijn gegevens, geen regels tekst. -z voorkomt C-quoting en houdt
+   tabs, nieuwe regels en Unicode intact. Beide poorten delen dit protocol;
+   hun oordeel over hernoeming of verwijdering blijft bij de aanroeper. */
+function gewijzigdePaden(wortel, van, tegen = 'werkboom', opties = {}) {
+  for (const ref of [van, tegen]) {
+    if (typeof ref !== 'string' || !ref || ref.startsWith('-') || ref.includes('\0'))
+      throw new Error('Ongeldige Git-referentie.');
+  }
+  // Onvertaalbare padbytes zijn onbekend, nooit een vervangteken dat een
+  // andere bestandsidentiteit kan opleveren. De gewone Git-tekstlezer blijft
+  // ongewijzigd voor zijn bestaande afnemers.
+  const git = args => new TextDecoder('utf-8', { fatal: true }).decode(
+    cp.execFileSync('git', args, { cwd: wortel, maxBuffer: 64 * 1024 * 1024 }));
+  const args = ['diff', '--no-ext-diff', '--no-textconv', '--name-status', '-z',
+    opties.hernoemingen === false ? '--no-renames' : '-M', van];
+  if (tegen !== 'werkboom') args.push(tegen);
+  args.push('--');
+  const velden = git(args).split('\0');
+  if (velden.pop() !== '') throw new Error('Onvolledige Git-paduitvoer.');
+  const uit = [];
+  for (let i = 0; i < velden.length;) {
+    const soort = velden[i++];
+    if (!/^(?:[AMDT]|[RC]\d{1,3})$/.test(soort))
+      throw new Error('Onbekende of onopgeloste Git-wijziging: ' + soort);
+    const status = soort[0], oud = velden[i++];
+    const pad = status === 'R' || status === 'C' ? velden[i++] : oud;
+    if (!oud || !pad) throw new Error('Onvolledig Git-padrecord.');
+    uit.push({ status, oudPad: status === 'A' ? null : oud, pad });
+  }
+  if (opties.ongevolgd) {
+    if (tegen !== 'werkboom') throw new Error('Ongevolgde paden horen uitsluitend bij de werkboom.');
+    const gezien = new Set(uit.map(b => b.pad));
+    for (const pad of git(['ls-files', '-z', '--others', '--exclude-standard']).split('\0')) {
+      if (pad && !gezien.has(pad)) uit.push({ status: 'A', oudPad: null, pad });
+    }
+  }
+  return uit;
+}
+
+module.exports = { bepaalBasis, versieBij, maakGit, gewijzigdePaden };

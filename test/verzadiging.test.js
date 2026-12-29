@@ -132,3 +132,23 @@ test('de reeks van 2 augustus: acht rondes druk, daarna meet het harnas zichzelf
      "24 / 24 rondes gehaald, geen crash t/m 4.000 werkers". */
   assert.equal(oordelen.filter(o => o === 'druk').length, 8);
 });
+
+/* Tot week 52 van 2026 las tot-crash een veld dat niet bestond: elk POST-adres
+   kreeg GET, dus overal 404 en nooit een breuk. En zijn invoer groeide zonder
+   grens, waardoor het harnas zelf omviel. Beide zien er van buiten uit als een
+   uitslag over de server. */
+test('tot-crash stuurt elke route met zijn eigen methode, en weigert er een zonder', () => {
+  const { alleRoutes, verzoek } = require('../scripts/tot-crash.js');
+  const routes = alleRoutes();
+  assert.ok(routes.length > 1000);
+  assert.deepEqual(routes.filter(r => !/^(GET|POST|PUT|DELETE)$/.test(r.methode)), []);
+  assert.ok(routes.filter(r => r.methode === 'POST').length > routes.length / 2);
+  assert.throws(() => verzoek(undefined, '/api/x', null, {}), /zonder methode/);
+});
+test('tot-crash: ook de zwaarste ronde bouwt een lijf binnen het budget', () => {
+  const { lijf, LIJF_BUDGET } = require('../scripts/tot-crash.js');
+  let grootste = 0;
+  for (let i = 0; i < 400; i++) grootste = Math.max(grootste, JSON.stringify(lijf(13)).length);
+  assert.ok(grootste > 100000, 'de invoer is niet zwaar meer: ' + grootste);
+  assert.ok(grootste < LIJF_BUDGET * 1.5, 'de invoer groeit weer buiten zijn budget: ' + grootste);
+});

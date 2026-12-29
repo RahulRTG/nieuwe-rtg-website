@@ -81,14 +81,8 @@ async function minifyGedeeld() {
   console.log(`[build] geminificeerd: ${bronnen.length} bestanden, ${voor} -> ${na} bytes (${Math.round((1 - na / voor) * 100)}% kleiner)`);
 }
 
-/* De bouwstempel: app.html en app-main.js krijgen hetzelfde getal.
-
-   Waarom dit bestaat: een browser, CDN of service worker kan de pagina vers
-   hebben en het script nog uren oud. Die mix bouwt het beginscherm niet meer op
-   en levert een zwart scherm zonder foutmelding. Met een gedeelde stempel ziet
-   het script zelf dat het niet bij deze pagina hoort, en haalt het zich eenmalig
-   vers op (zie app-main-01.js). De stempel is de inhoud van de bundel, dus hij
-   verandert precies wanneer het script verandert en niet vaker. */
+/* HTML en app-main krijgen dezelfde inhoudstempel. app-main-01.js herkent
+   daarmee een oude cachemix en haalt het script eenmalig opnieuw op. */
 function stempelBouw() {
   const html = path.join(PUB, 'apps', 'app.html');
   const js = path.join(PUB, 'apps', 'app-main.js');
@@ -179,7 +173,9 @@ function stempelServiceWorkers() {
   }
 }
 
-(async () => {
+// Ook websitebeelden moet deze definitieve bytes serveren vóór de opname.
+// Voorbereiden levert zelf geen beeldbewijs en schrijft geen websitewaarheid.
+async function bereidSchermbronVoor() {
   require('./workspace-worlds').schrijf();
   require('./world-widgets').schrijf();
   const gebundeld = schrijfBundels();
@@ -189,9 +185,15 @@ function stempelServiceWorkers() {
   await minifyGedeeld();
   await minifyServe();
   stempelServiceWorkers();
-  /* Beeldbewijs bindt aan de definitieve schermbron. Bij stale bewijs faalt
-     deze build nog steeds, maar staan de bronnen nu klaar voor één echte
-     websitebeelden-meting; de volgende build verandert die bytes niet meer. */
+}
+
+async function bouw() {
+  await bereidSchermbronVoor();
   require('./websitewaarheid').schrijf();
   console.log('[build] klaar.');
-})().catch((e) => { console.error('[build] mislukt:', e); process.exit(1); });
+}
+
+module.exports = { bereidSchermbronVoor };
+if (require.main === module) {
+  bouw().catch((e) => { console.error('[build] mislukt:', e); process.exit(1); });
+}

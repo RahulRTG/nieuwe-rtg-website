@@ -226,16 +226,29 @@ test('13. de app-betaling legt haar betaalweg vast VOOR het geld beweegt', async
   const o = w.order('R14');
   const { code } = w.kern.uitgeven({ order: o, key: 'lid:R14' });
   let kassaTijdens = null;
+  w.db.data.orders = [o]; w.db.data.punten = {};
+  w.db.data.paySaldi = { 'lid:Kobalt': 10000, 'extern:oplaad': -10000 }; w.db.data.payBoekingen = [];
+  // Deze control-proef gebruikt de echte Pay/receipt-logica met een geheugen-
+  // opslagdouble. Fysieke duurzaamheid wordt in lidbetaling-crash bewezen.
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db: w.db,
+    save() {}, saveDuurzaam: () => ({ duurzaam: true }) });
+  const pay = require('../server/kern/pay')({ db: w.db, save() {}, bijeen: async werk => werk(),
+    payBoekingenVoegToe: b => w.db.data.payBoekingen.unshift(b), crypto, schoon: x => String(x || ''),
+    betaal: { AANBIEDER: 'simulatie' }, vrijgave: require('../scripts/lib/proefvrijgave').proefVrijgave(),
+    keyVanCodenaam: () => ({ key: 'lid:R14' }), sseToCustomer() {}, betaaldienstKosten: () => 0,
+    betaalOpdrachten: { registreerTeruggang() {} } }).pay;
+  const betaalZaak = pay.betaalZaak;
+  pay.betaalZaak = async (...args) => {
+    kassaTijdens = w.kern.claim({ code, supplierCode: 'ZAAK', actor: 'k', orderVan: w.orderVan });
+    return betaalZaak(...args);
+  };
   const ctx = {
+    db: w.db, bewerkCollectie, store: 'json', pay,
     save() {}, findSupplier: () => ({ code: 'ZAAK', name: 'De Zaak' }), fooiUit: () => 0,
     pasTegoedToe: () => 0, herstelTegoed() {}, verdienPunten() {}, ledenvoordeelVoor: () => 0,
     keuken: { boekVerkoopAf() {} }, notifySupplier() {}, sseToSupplier() {}, sseToOffice() {},
-    orderMetRef: ref => w.orderVan(ref), factuurVoorLid() {}, liveCodename: () => 'Kobalt',
-    afhaalcode: w.kern,
-    pay: { async betaalZaak() {
-      kassaTijdens = w.kern.claim({ code, supplierCode: 'ZAAK', actor: 'k', orderVan: w.orderVan });
-      return { ok: true, betaaldCenten: 1200, bijgelegdCenten: 0 };
-    } }
+    orderMetRef: ref => w.db.data.orders.find(o => o.ref === ref) || w.orderVan(ref),
+    factuurVoorLid() {}, liveCodename: () => 'Kobalt', afhaalcode: w.kern
   };
   const { betaalOrderVoor } = require('../server/kern/lidacties/betalen')(ctx);
   const uit = await betaalOrderVoor({ key: 'lid:R14', tier: 'rtg' }, { ref: 'R14' });

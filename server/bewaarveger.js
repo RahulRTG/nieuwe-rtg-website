@@ -28,7 +28,10 @@ const DAG = 86400000;
    bij de bewaartermijn-vragen wat het systeem VANDAAG doet; die tekst hoort uit
    deze getallen te komen en niet uit een tweede versie ervan, want dan gaat het
    register liegen zodra hier iets verandert (LAT-regel 4). */
-const STANDAARD = { locatieDagen: 7, idDagen: 365 };
+/* `loskoppelDagen`: hoe lang een bestelling of boeking na een wissing nog aan het lid hangt
+   (opzet/vergeetlos.js). null = nog niet vastgesteld door een jurist of accountant; dan wordt er
+   niets losgekoppeld. Het papierwerkregister vraagt ernaar (`loskoppeltermijn`). */
+const STANDAARD = { locatieDagen: 7, idDagen: 365, loskoppelDagen: null };
 
 function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, log, nu, instel, accountWerk, radarVeeg, sosVeeg, leidingVeeg, verificatieWiswerk, vergeetRest, bijlageVeeg }) {
   const I = Object.assign({}, STANDAARD, instel || {});

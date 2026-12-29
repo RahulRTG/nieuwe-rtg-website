@@ -40,6 +40,9 @@ function run(map, code) {
 async function fixture(t) {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-document-sqlite-'));
   t.after(() => fs.rmSync(map, { recursive: true, force: true }));
+  // Initialize the authoritative store while the directory is empty. Existing
+  // blobs without a store correctly require recovery, not an implicit reseed.
+  await run(map, `console.log('{}');`);
   fs.writeFileSync(path.join(map, 'blob-1'), 'current');
   fs.writeFileSync(path.join(map, 'blob-0'), 'history');
   await run(map, `d.bewerkCollectie('bestanden',s=>{s['lid:owner']={items:[${JSON.stringify(item)}],mappen:[]}});console.log('{}');`);

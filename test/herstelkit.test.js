@@ -68,9 +68,8 @@ if (a[0] === 'run' && a.at(-1).includes('uname -m')) console.log(require('os').m
 if (a[0] === 'cp') { const n = a[1].split('/').pop(); fs.copyFileSync(${JSON.stringify(path.join(ROOT, 'scripts/docker') + '/')} + (BRON[n] || n), a[2]); }
 if (a[0] === 'export') process.stdout.write('een bestandssysteem');
 `, { mode: 0o755 });
-  /* De kit wil een Linux-machine. Wat hier getoetst wordt gebeurt voor het uitpakken en
-     is overal hetzelfde, dus elke ontwikkelmachine mag het nadoen. */
-  fs.writeFileSync(path.join(root, 'bin/uname'), '#!/bin/sh\n[ "$1" = -s ] && { echo Linux; exit; }\nPATH=/usr/bin:/bin exec uname "$@"\n', { mode: 0o755 });
+  // De kit is er alleen voor Linux; de proef speelt die machine na en hangt dus niet aan de host.
+  fs.writeFileSync(path.join(root, 'bin/uname'), '#!/bin/sh\n[ "$1" = -m ] && echo ' + os.machine() + ' || echo Linux\n', { mode: 0o755 });
   const PATH = path.join(root, 'bin') + ':' + process.env.PATH;
   const maak = (naam, { kaart = ids.join(':'), uit = path.join(root, naam), env = {} } = {}) => {
     const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/herstelkit.js'), '--image=rtg-backup:test', '--sleutelmap=' + sleutelmap, '--wortel=' + kaart, '--uit=' + uit],
@@ -154,7 +153,7 @@ test('3. de kitmaker neemt geen privesleutel mee en laat geen halve kit achter',
     ['een map die al bestaat', () => w.maak('goed'), 73, /nooit over een andere heen/],
     ['een andere kaart', () => w.maak('a', { kaart: w.ids.toReversed().join(':') }), 65, /niet die van de vertrouwenskaart/],
     ['een kit in de sleutelmap', () => w.maak('b', { uit: path.join(w.sleutelmap, 'kit') }), 78, /niet in de sleutelmap/],
-    ['een open privesleutel', () => { fs.writeFileSync(inSleutelmap, '-----BEGIN ' + 'PRIVATE KEY-----\n'); return w.maak('c'); }, 65, /open privésleutel \(.*vergeten\)/],
+    ['een open privesleutel', () => { fs.writeFileSync(inSleutelmap, ['-----BEGIN', 'PRIVATE KEY-----\n'].join(' ')); return w.maak('c'); }, 65, /open privésleutel \(.*vergeten\)/],
     ['een koppeling', () => { fs.rmSync(inSleutelmap); fs.symlinkSync('/etc/passwd', inSleutelmap); return w.maak('d'); }, 65, /alleen gewone bestanden/],
     ['een register dat het image afkeurt', () => { fs.rmSync(inSleutelmap); return w.maak('e', { env: { NEP_STUK: 'run' } }); }, 70, /docker run mislukt/],
     ['een export die halverwege stopt', () => w.maak('f', { env: { NEP_STUK: 'export' } }), 70, /docker export stopte met code 1/],

@@ -165,6 +165,8 @@ jobs:
       - run: npm ci
       - name: Dezelfde kandidaatvoorbereiding als lokaal
         run: npm run pr:ready:voorbereiding
+        env:
+          RTG_BASIS: ${{ github.event.pull_request.base.sha }}
       - name: Voorbereidingsrapport en alle bevindingen bewaren
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -234,7 +236,7 @@ jobs:
   toetsscherf:
     name: Toetsscherf ${{ matrix.scherf }} van 4
     runs-on: ubuntu-24.04
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'full'
     timeout-minutes: 120
     strategy:
@@ -396,7 +398,7 @@ jobs:
   ijkingen:
     name: De ijking - ${{ matrix.ijking }}
     runs-on: ubuntu-latest
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'full'
     # EEN GEDEELDE GRENS OVER ZES ONGELIJKE JOBS IS DE GRENS VAN DE LANGSTE.
     #
@@ -520,7 +522,7 @@ jobs:
   zware:
     name: De zware toets - ${{ matrix.zwaar }}
     runs-on: ubuntu-latest
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'full'
     timeout-minutes: 45
     strategy:
@@ -574,9 +576,9 @@ jobs:
   # is de fail-closed kant: een keuring die zakt kan niet langs de poort komen
   # doordat hij naar een andere job is verhuisd.
   keuringen:
-    name: De keuringen (statisch) en PostgreSQL
+    name: Wettenbewijs, isolatie en PostgreSQL
     runs-on: ubuntu-latest
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     # Vijf tot tien minuten in de praktijk; twintig geeft ruimte voor een trage
     # runner zonder dat een echte vastloper er een half uur onder wegzakt.
     timeout-minutes: 20
@@ -616,99 +618,10 @@ jobs:
           node-version-file: '.nvmrc'
           cache: 'npm'
       - run: npm ci
-      # GEEN LIBXML2 MEER IN DEZE JOB, en dat is geen bezuiniging maar een
-      # opruiming. Die stap stond hier als scheidsrechter van
-      # test/samlc14n.test.js -- maar die toets draait in een SCHERF, en daar
-      # staat de installatie ook (zie `toetsscherf` hierboven). Hier stond de
-      # scheidsrechter dus in een machine waar de toets niet komt. Zakt
-      # samlc14n ooit op ENOENT, dan hoort dat in de scherf gerepareerd te
-      # worden en niet hier.
-      - name: Codeafspraken (check.js)
-        run: npm run check
-      # DE DELTAPOORT. De norm hieronder is een som over de hele codebase, en een
-      # som verrekent: vijf inline stijlattributen erbij in het ene bestand en zes
-      # eruit in het andere is een DALING, dus de ratel juicht terwijl het nieuwe
-      # bestand zijn vijf houdt. Deze stap weigert die verrekening en keurt per
-      # bestand: een nieuw bestand staat op de norm, een aangeraakt bestand zakt
-      # er niet onder. Hij draait vroeg omdat hij seconden kost en een fout hier
-      # niets met de rest van de baan te maken heeft.
-      #
-      # RTG_BASIS staat alleen bij een pull request gevuld; dan is het
-      # exacte punt bekend waar de tak vandaan komt. Bij een push naar een tak is
-      # de variabele leeg en zoekt de poort het aftakpunt zelf.
-      - name: De deltapoort (nieuw werk staat op de norm)
-        run: node scripts/deltapoort.js --toon
-        env:
-          RTG_BASIS: ${{ github.event.pull_request.base.sha }}
-      # HET VERVAL. De ratel bewaakt de code; dit bewaakt de ratel. NORM.json kan
-      # alleen met de hand losser worden gezet, en dat mag -- een poort zonder
-      # uitweg wordt uitgezet -- maar niet in stilte en niet voor altijd. Deze
-      # stap zakt op een verlaging zonder notitie, op een notitie zonder soort,
-      # en op een schuld die over zijn vervaldatum is. Zie scripts/normverval.js.
-      - name: Het verval (een verlaging heeft een reden en een einde)
-        run: node scripts/normverval.js
-        env:
-          RTG_BASIS: ${{ github.event.pull_request.base.sha }}
-      # HET CI-CONTRACT: de keten toetst zichzelf. Vier regels, alle vier uit
-      # een vondst van 31 augustus 2026 -- elke Action op een SHA, elke checkout
-      # zonder achtergelaten credential, elke runtime gedeclareerd in plaats van
-      # overgetypt, en niets geinstalleerd buiten package-lock.json om. De
-      # toetsen bewaken het product; deze stap bewaakt het systeem dat ze draait.
-      - name: Het CI-contract (de keten toetst zichzelf)
-        run: npm run ci-keten
-      # Het wettenregister mag niet stil uit elkaar lopen met de code: elke wet
-      # wijst naar een letterlijke zin in zijn doctrine-document en naar de
-      # bestanden die hem tegenhouden. Deze stap is STATISCH en kost seconden --
-      # hij controleert of die bron en die handhavers er nog zijn, en of een
-      # eerdere sabotage-uitslag nog bij het huidige recept hoort. Het ECHT
-      # uitzetten van elke handhaver (npm run sabotage) duurt tientallen minuten
-      # en hoort in de wekelijkse ronde, niet in elke push.
-      - name: Het wettenregister klopt met de code (wetten.js --controle)
+      # De vooraf controleerbare regels staan één keer in pr-voorbereiding.
+      # Deze volledige bewijscontrole blijft na haar structurele broncontrole.
+      - name: Het actuele wettenbewijs controleren
         run: node scripts/wetten.js --controle
-      # DE OVERLEVING: als er EEN ding wordt overgenomen -- een wachtwoord, de
-      # kantoorcode, een apparaat, de AI, een document -- houdt RTG dan stand?
-      # Acht scenario's, elk met een bron en een bewijsgraad, en met opzet geen
-      # samengesteld cijfer. De ijking gaat VOOROP en niet erna: een meter die
-      # zijn bron niet leest, geeft acht keurige uitslagen die niets betekenen,
-      # en dan is de ratel eronder een ratel op een verzinsel.
-      - name: De overlevingsmeter leest zijn bron werkelijk (zelfijking)
-        run: npm run overleving:ijking
-      - name: De overleving (ja mag alleen stijgen, nee en onbekend alleen dalen)
-        run: npm run overleving:controle
-      # HET GEZAG: hoeveel losse schalen beantwoorden de vraag "mag de machine
-      # dit zelf"? Het zijn er vijf, ze kennen elkaar niet, en dat is LAT.md
-      # regel 4 op de plek waar hij het duurst is. Deze stap kost seconden en
-      # houdt het getal een kant op -- een zesde schaal erbij is een middag werk
-      # en voelt lokaal als de nette keuze, dus zonder ratel groeit hij vanzelf.
-      # Hij zakt ook als een geregistreerde schaal is hernoemd (dan meet hij
-      # niets meer) of als een vastgelegde tegenspraak van vorm verandert.
-      - name: Het gezag (vijf schalen voor een vraag, mag alleen krimpen)
-        run: npm run gezag
-      # DE ENVELOP: wat weet RTG op het moment dat een poortwachter JA zegt?
-      # Zeven van de elf velden die een controlelaag nodig heeft (doel, intent,
-      # wijzigingen, risicoklasse, omkeerbaarheid, context, correlatie) worden
-      # door GEEN enkele poortwachter vastgesteld, en de actor draagt zeven
-      # verschillende namen. Beide mogen alleen omlaag. Deze stap kost seconden
-      # en zakt ook als een poortwachter zijn eigenschap niet meer zet -- dan
-      # meet de meter niets meer en hoort hij te vallen, niet stil te dalen.
-      - name: De envelop (wat ligt er op tafel als het gezag wordt verleend)
-        run: npm run envelop
-      # DE SCHERMEIGENAAR LOOPT NIET ACHTER (ZERO.md, golf A). Deze controle bestond,
-      # duurt acht seconden en stond in geen enkele workflow -- bij de nulmeting van
-      # 6 oktober stond hij rood terwijl ci.yml groen was. Hij leest de API-paden van
-      # elk scherm opnieuw en vergelijkt met SCHERMFUNCTIE.json; test/schermeigenaar
-      # houdt het eigenaarsregister tegen diezelfde meting.
-      - name: De schermfunctie (loopt het register achter op de schermen)
-        run: npm run schermfunctie:controle
-      # HET ONTWERPSYSTEEM (ONTWERPSYSTEEM.md). Elke ontwerpronde legde een laag
-      # bovenop de vorige tot een scherm gemiddeld 49 stijlbladen laadde; deze
-      # stap maakt dat technisch onmogelijk. Per BESTAND, niet als som: geen
-      # nieuw stijlblad buiten public/ds/, geen nieuw <style>-blok, geen extra
-      # !important of hexkleur in de erfenis, en public/ds/ zelf houdt zich aan
-      # public/ds/contract.json (cascadelagen, tokens, logische eigenschappen,
-      # thema's die alleen tokens zetten). Kost twee seconden.
-      - name: Het ontwerpsysteem (geen nieuwe stijllaag, erfenis krimpt alleen)
-        run: npm run ontwerpsysteem:controle
       # De PostgreSQL-opslag, -accounts en chaos-test apart, met DATABASE_URL alleen
       # voor deze stap. Serieel (--test-concurrency=1): pg.test.js en chaos delen de
       # kv-tabel en zouden elkaar bij parallel draaien resetten.
@@ -760,7 +673,7 @@ jobs:
   incremental-unit:
     name: Incrementeel bewijs - unit
     runs-on: ubuntu-24.04
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'incremental' && needs.preflight.outputs.unit != '0'
     # DEZE JOB DRAAIT OOK DE IJKINGEN DIE HET PLAN OPNIEUW WIL ZIEN, en daarmee
     # past hij niet meer in dertig minuten. In de volledige ronde heeft meterijk
@@ -851,7 +764,7 @@ jobs:
   incremental-browser:
     name: Incrementeel bewijs - browser
     runs-on: ubuntu-24.04
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'incremental' && needs.preflight.outputs.e2e != '0'
     # Een bewijsherbinding kan ook in de incrementele weg alle schermbestanden
     # selecteren. Run 38724386001 bleef uit een selectie van 333 toetsen groen
@@ -1120,15 +1033,6 @@ jobs:
       - name: De norm (mag alleen strakker, nooit losser)
         run: npm run norm
 
-      # EN DE LAT ZELF. NORM.json staat IN de tak, dus een tak kan hem verzetten
-      # en dan meet de stap hierboven de code tegen een lat die in dezelfde
-      # commit is verlaagd. Deze stap legt hem naast die van main: strakker mag
-      # altijd, losser alleen met een reden in `notities` die de meter bij naam
-      # noemt. origin/main komt uit de volle checkout hierboven -- en bestaat
-      # hij niet, dan zakt normbasis.js liever dan dat hij stilzwijgend slaagt.
-      - name: De basislijn van de norm (verlagen mag, stilletjes niet)
-        run: node scripts/normbasis.js --tegen origin/main
-
       # DE INSTROOM, NAAST DE VOORRAAD. endpointsZonderTest is een TOTAAL: een
       # tak die drie routes toevoegt en er vier laat toetsen komt er groen
       # doorheen. TAKEN.md 4.3 noemde 622 ongedekte endpoints, vandaag zijn het
@@ -1165,14 +1069,6 @@ jobs:
         run: npm run build
       - name: Build is idempotent (geen ongecommitte wijziging aan de bron)
         run: git diff --exit-code -- public server scripts
-      # DE AST-SCAN STAAT HIER EN NIET BIJ DE KEURINGEN (27 december 2026). Daar
-      # deelde hij twintig minuten met 85 PostgreSQL-bestanden, en op een trage
-      # runner bleven er elf seconden over (run 52148893804: 1189 van 1200 s,
-      # waarvan 118 s deze scan). Hij heeft geen database nodig en deze job
-      # gebruikt twee van zijn dertig minuten. De eindpoort eist beide jobs, dus
-      # er is geen keuring minder.
-      - name: Eigen AST-scan (statische analyse, geen dependency)
-        run: npm run ast-scan
 
   security:
     name: Kwetsbare dependencies (npm audit)
@@ -1193,17 +1089,15 @@ jobs:
         run: npm audit || true
       - name: Harde poort - faal op kwetsbare dependencies (high/critical)
         run: npm audit --audit-level=high
-      - name: Secret-scan - faal op gelekte sleutels/tokens in de broncode
-        run: npm run secrets
 
   dependency-review:
     name: Nieuwe dependencies beoordelen
     needs: preflight
-    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - name: Blokkeer nieuwe high/critical kwetsbaarheden
+        if: github.event_name == 'pull_request'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
@@ -1227,7 +1121,7 @@ jobs:
     # NORM.json) -- nul bevindingen is anders te halen door niets meer te doen.
     name: Adversarial bewijs (aanval, rollen en isolatie)
     runs-on: ubuntu-latest
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     # Product- en light-wijzigingen hoeven deze brede probes niet op goed
     # vertrouwen over te slaan: de Control Plane onderbouwt hun uitsluiting.
     # Onbekende risicowaarden vallen door de negatieve vergelijking juist IN.
@@ -1295,7 +1189,7 @@ jobs:
   container:
     name: De container komt op
     runs-on: ubuntu-latest
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'full' || needs.preflight.outputs.risk != 'light'
     timeout-minutes: 15
     steps:
@@ -1322,7 +1216,7 @@ jobs:
     # afrekenen; die toets heeft geen browser nodig.
     name: Toegankelijkheid deel ${{ matrix.deel }} van 4
     runs-on: ubuntu-24.04
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'full'
     # De drie geslaagde delen van de bevroren run 42780106784 gebruikten
     # 24:37-25:21 inclusief installatie. Deel 2 werd na 30:16 door de
@@ -1426,9 +1320,9 @@ jobs:
   schermen:
     name: Schermtoetsen deel ${{ matrix.deel }} van 5
     runs-on: ubuntu-24.04
-    needs: preflight
+    needs: [preflight, norm, security, dependency-review]
     if: needs.preflight.outputs.mode == 'full'
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:

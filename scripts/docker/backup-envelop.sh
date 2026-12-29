@@ -775,7 +775,9 @@ envelop_rijen_som() { awk -F'|' '{ n += $NF } END { printf "%.0f\n", n }' "$1"; 
 # schijf kapot is of een bestand weg.
 envelop_som_klopt() {
   if (cd "$1" && sha256sum -c "$2") > "$ENVELOP_WERK/som.uitslag" 2>/dev/null; then return 0; fi
-  sk_pad="$(grep -v ': OK$' "$ENVELOP_WERK/som.uitslag" 2>/dev/null | sed -n '1s/: [^:]*$//p')"
+  # de naam komt uit de lijst zelf: niet elke sha256sum schrijft een naam met een spatie hetzelfde op
+  sk_nr="$(grep -nv ': OK$' "$ENVELOP_WERK/som.uitslag" 2>/dev/null | sed -n '1s/:.*//p')"; sk_pad=''
+  if [ -n "$sk_nr" ]; then sk_pad="$(cd "$1" && sed -n 's/^[0-9a-f]\{64\} [ *]//p' "$2" | sed -n "${sk_nr}p")"; fi
   if [ -n "$sk_pad" ] && [ ! -e "$1/$sk_pad" ]; then ENVELOP_REDEN="$sk_pad ontbreekt"
   else ENVELOP_REDEN="${sk_pad:-een bestand} is beschadigd of veranderd; de controlesom klopt niet"
   fi

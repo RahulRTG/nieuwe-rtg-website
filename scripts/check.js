@@ -994,6 +994,16 @@ console.log('\n16) elk leden-pad met een derde partij gaat langs de gegevenspoor
     ['/api/member/rechterhand/logboek/object/weg', 'idem'],
     ['/api/member/rechterhand/logboek/regel', 'idem: een onderhoudsregel bij eigen bezit'],
     ['/api/member/rechterhand/logboek/regel/weg', 'idem'],
+    ['/api/member/vluchten/orders', 'je eigen vluchtorders opvragen; de papieren zijn bij het maken gevraagd'],
+    ['/api/member/vluchten/zoek', 'een reis zoeken; er gebeurt nog niets en de papieren vragen we bij het boeken'],
+    ['/api/member/vluchten/order/voorstel', 'een wijziging laten voorrekenen; er gebeurt nog niets'],
+    ['/api/member/reisoverzicht', 'je eigen reis bekijken; er gebeurt nog niets'],
+    ['/api/member/reispolis', 'je eigen reisverzekering bekijken; er gebeurt nog niets'],
+    ['/api/member/reispolis/koppel', 'toestemming geven of intrekken voor je eigen verzekeraar; er wordt niets afgesloten'],
+    ['/api/member/reispolis/vraag', 'je eigen verzekeraar iets vragen over een order; de papieren zijn bij het boeken gevraagd'],
+    ['/api/mob/heelreis/plan', 'een hele reis laten voorrekenen; er gebeurt nog niets'],
+    ['/api/mob/heelreis/aanbod', 'het aanbod op de bestemming bekijken; er gebeurt nog niets'],
+    ['/api/mob/heelreis/loslaten', 'een vastgelopen boeking terugdraaien; er komt geen derde bij'],
     ['/api/tickets/aanbod', 'het aanbod bekijken; er gebeurt nog niets'],
     /* De afhaalcode van een eigen bestelling. De bestelling zelf ging AL langs de
        poort (/api/order en /api/bezorg/bestel); tonen en intrekken delen met de
@@ -2232,8 +2242,11 @@ console.log('\n29) de Authorization-kop wordt gelezen om een token te halen, nie
   /* `officeQueryMag`/`officeQueryOpNaam` (routes/office.js) zijn sessionFor en
      verifyToken achter een naam; `sessiestroom.geef` (kern/sessiestroom.js) geeft
      pas een stroomticket nadat de deur van de gevraagde soort het token heeft
-     goedgekeurd -- dezelfde vraag als die deur stelt. */
-  const VERIFIER = /\b(verifyToken|resolveSession|sessionFor|veiligGelijk|verifyActionToken|magAi|scimSleutelOk|apiSleutelOk|magMeten|vanSleutel|officeQueryMag|officeQueryOpNaam|sessiestroom\.geef|accounts\.\w+)\s*\(/;
+     goedgekeurd -- dezelfde vraag als die deur stelt. `kern.auth` is de
+     canonieke ledenpoort uit opzet/lid-auth.js via diensten2 en de domeinnaad;
+     zij controleert resolveSession voordat de callback mag lopen. Dit is
+     naamherkenning, geen zelfstandig bewijs van uitvoerende authenticatie. */
+  const VERIFIER = /\b(verifyToken|resolveSession|sessionFor|veiligGelijk|verifyActionToken|magAi|scimSleutelOk|apiSleutelOk|magMeten|vanSleutel|officeQueryMag|officeQueryOpNaam|sessiestroom\.geef|kern\.auth|accounts\.\w+)\s*\(/;
   const VENSTER = 12;   // regels waarbinnen de verificatie moet volgen
   /* Plekken die de kop bewust lezen zonder te verifieren. Vandaag leeg, en dat
      hoort zo te blijven: wie hier iets toevoegt legt uit waarom betasten hier
@@ -3518,13 +3531,41 @@ console.log('\n46) de SLO-tabel in SLO.md is een afdruk van SLO.json');
 console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestiging moet');
 {
   const TOEGESTAAN = new Map([
+    ['test/collectie-afwijzing.test.js', 'toetst gecontroleerde JSON-terugrol en weigering van hergebruikte opslaguitkomsten; schrijvers moeten bij afwijzing ongebruikt blijven, geen productaanroeper'],
+    ['test/lib/ovkaart-opslag.js', 'gecontroleerde JSON-collectiefixture voor OV-kaartbetaalbewijs en herhaalbinding; meldt pas duurzaam na de afgesproken schrijver, fysieke opslag wordt afzonderlijk beproefd'],
+    ['test/ovkaart-koopherstel.test.js', 'toetst oorspronkelijke koopvoorwaarden en herstel via de echte collectiepoort met een gecontroleerde JSON-schrijver; geen productaanroeper of bewijs van fysieke database-duurzaamheid'],
+    ['test/factuur-teller-opslag.test.js', 'toetst de fysieke factuurteller en weigert nummering buiten de aangewezen collectiepoort; gecontroleerde foutfixtures zijn geen afzonderlijk opslagbewijs'],
+    ['test/factuur-teller.pg.test.js', 'seedt expliciet bewijs en toetst factuurnummering via de echte PostgreSQL-collectiepoort; geen bewijs van de volledige Pay-requestketen'],
+    ['test/factuur-creditnota.test.js', 'controleert de duurzaamheidsvraag aan een geïsoleerde collectiepoort bij nummering en creditnota; fysieke opslag wordt afzonderlijk getoetst'],
+    ['test/facturatie-opslagvorm.test.js', 'controleert de duurzaamheidsvraag in de geïsoleerde factuurcollectiefixture; de afzonderlijke echte SQLite- en herstartproef blijft behouden'],
+    ['test/zaakgeldduurzaam.test.js', 'controleert de bestaande handfactuurfixture via de expliciet gecontroleerde collectiepoort; geen productaanroeper'],
+    ['server/foundation/gezinsidentiteit.js', 'eigen passkeybewijs, teller en gezinstoken worden binnen de bestaande getypeerde foundation- en WebAuthn-commit samen bevestigd'],
+    ['server/routes/welzijn.js', 'Steun-toestemming, intrekking en eigen versleutelde historie worden na herauthenticatie en revisiecontrole samen duurzaam bevestigd'],
+    ['test/gezin-eigen-authenticatie.test.js', 'bewijst de echte account-, passkey- en foundation-commit bij herhaling, intrekking en opslagfalen; geen productaanroeper'],
+    ['test/welzijn-steun.test.js', 'bewijst duurzame Steun-publicatie en weigering bij opslagfouten via getypeerde testfixtures; geen productaanroeper'],
     ['server/opzet/vergeetrest.js', 'streept een wissing af zodra paspoortscan, kluisbestanden, foto\'s en gidsregel echt weg zijn; dat gebeurt een keer per gewist lid, buiten elk verzoek, en stond het niet vast dan ging de opdracht eeuwig opnieuw'],
     ['server/bedrijf/experience-commit.js', 'interne zakelijke werkkopie moet tenantquotum en werkruimtemutatie duurzaam samen bewaren voordat de aanroeper een uitkomst krijgt'],
+    ['server/bedrijf/uitgave.js', 'uitgave-invoer en haar herhaalsleutel moeten in dezelfde bestaande zakelijke bundel duurzaam bevestigd worden'],
+    ['server/bedrijf/uitgave-beoordeling.js', 'de onafhankelijke uitgavebeoordeling en haar ontvangst delen dezelfde bestaande duurzame zakelijke bundel'],
+    ['server/kern/mobiliteit/kaartherstel.js', 'een halve kaartaankoop moet aantoonbaar gestaakt zijn vóór er geld terug mag, en een terugbetaald kaartje moet na een uitval ongeldig blijven; anders heeft het lid zijn geld terug en nog een geldig kaartje'],
+    ['server/kern/lidacties/afrekenen.js', 'bevestigt een bestaande Pay-ontvangst samen met betaald onderwerp en punten in de getypeerde werkkopie; herstel mag geen tweede geldbeweging doen'],
+    ['server/kern/lidacties/kosteloze-boeking.js', 'controleert de bestaande nulontvangst en boekingsclaim onder de fysieke collectiepoort; geweigerde controle rolt terug en bevestiging geeft geen factuur, nummer of geldbeweging'],
+    ['server/kern/mall/aanvraagpoort.js', 'aanvraagkeuze en offerteverwijzing moeten samen duurzaam zijn; Vakwerk bouwt de offerte binnen dezelfde bestaande collectiepoort'],
+    ['server/kern/vakwerk/boekingsclaim.js', 'capaciteit en annuleringspoging moeten op de bestaande boekingsrij duurzaam staan vóór de eerste Pay-aanroep; een herstart mag een onzekere geldstap niet opnieuw beginnen'],
+    ['test/boeking-betaalclaim-opslag.test.js', 'bereidt tijdelijke SQLite via dezelfde duurzame collectiepoort voor en toetst twee workers, SIGKILL en geweigerde claimcommit; geen nieuwe productaanroeper of PostgreSQL-bewijs'],
+    ['test/afhaalcode.test.js', 'bootst de collectiepoort voor de bestaande afhaalcode-betaalketen na; fysieke duurzaamheid wordt in de afzonderlijke crashproeven bewezen'],
+    ['test/personeelsuitnodiging-montage.test.js', 'toetst de bestaande duurzame claimopties via een geïsoleerde montagefixture; geen productaanroeper of bewijs van fysieke database-duurzaamheid'],
+    ['test/boeking-opslag.test.js', 'toetst met afzonderlijke SQLite-processen het behoud van actieve boekingen bij achterlopende collecties en retentiekap; de duurzame collectiecommit hoort uitsluitend bij de geïsoleerde proef, geen nieuwe productaanroeper of PostgreSQL-/crashbewijs'],
+    ['test/boeking-opslag-historie.test.js', 'reconstrueert een historische ingekorte KV-snapshot naast het echte tx-ledger in tijdelijke SQLite en toetst in een verse worker index en agenda na topup; duurzame collectiecommits zijn fixturevoorbereiding, geen productcaller of PostgreSQL-/crashbewijs'],
+    ['test/sqlite-brontoelating.test.js', 'toetst met tijdelijke SQLite en verse childworkers bronweigering, seedcommit en fysieke schrijfweigering via bestaande opslagpoorten; duurzame aanroepen zijn gerichte negatieve fixtures, geen nieuwe productcaller of historische volledigheids-/PostgreSQL-/crashbewijs'],
     ['test/werkcontext-duurzaam.test.js', 'bewijst gezamenlijke zakelijke JSON- en SQLite-terugrol en herstel na harde processtop'],
+    ['test/uitgave-betaalstart.test.js', 'legt de zakelijke betaalproef vast en publiceert een gelijktijdige collectie om herlezing na bankawait en intrekking te toetsen'],
+    ['test/ondernemen-kassaldo-identiteit.test.js', 'geisoleerde collectiefixture voor actuele kassaldorechten, bronwissels en opslagfalen; geen productaanroeper of bewijs van fysieke database-duurzaamheid'],
     ['test/werkcontext-collectie.pg.test.js', 'bewijst zakelijke quota- en planserialisatie met twee echte processen op de PostgreSQL-collectiepoort'],
     ['test/werkcontext-crash.pg.test.js', 'bewijst gezamenlijk herstel van tenantquotum en werkhandeling bij SIGKILL voor en na SQL-COMMIT'],
     ['test/experience-workos.pg.test.js', 'bewijst de echte zakelijke brokerpreview, bevestiging, geautoriseerde replay en gezamenlijke PostgreSQL-rollback onder races en procesuitval'],
     ['test/experience-workos-http.pg.test.js', 'bewijst de bestaande zakelijke HTTP-routes met PostgreSQL, rechtenintrekking, opslagfouten en sessie-intrekking achter een echte opslaggrendel'],
+    ['test/werk-overdracht-account.pg.test.js', 'richt uitsluitend synthetische tenants duurzaam in via de bestaande typed PostgreSQL-collectiepoort voor de echte account- en overdrachtketen; geen productaanroeper of kwalificatie van tenantbeheer'],
     ['test/experience-workos-regels.pg.test.js', 'bewijst versiegebonden regelpublicatie en brokerontvangst binnen dezelfde duurzame PostgreSQL-commit, met rollback en actuele rechten'],
     ['test/experience-workos-duurzaam.test.js', 'bewijst de echte zakelijke brokerketen op JSON en SQLite over rollback en harde herstart met geautoriseerde replay'],
     ['test/lib/werkcontext-pg-seed.js', 'legt de expliciete previewfixture duurzaam vast voor de zakelijke drie-collectie race- en crashproeven'],
@@ -3532,6 +3573,16 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['test/experience-crash.pg.test.js', 'bewijst attention-herstel bij SIGKILL voor en na de echte PostgreSQL-commit'],
     ['test/experience-platform.test.js', 'toetst de echte collectiepoort met gecontroleerde duurzame schrijver voor attention-rollback en idempotente herhaling'],
     ['test/collectie-meervoudig.pg.test.js', 'bewijst expliciete PostgreSQL-durability bij async sessiebeleid, herbevestiging en rollback in een geïsoleerde database'],
+    ['server/kern/care/intakecommit.js', 'Medische opslagmigratie mag pas bevestigen na bronvergelijking, duurzame commit en autoritatieve herlezing; geen gewone write-behind.'],
+    ['test/care-vault-backupketen.test.js', 'Toetst de bestaande dagbackup en echte JSON/SQLite-opslag na intrekking, processtop en terugzetten van database plus medische payload; autoriteit blijft buiten herstel.'],
+    ['server/opzet/fluister-opslag.js', 'De productiebedrading omsluit Rahul-geheugenwissen en afgeleide meldingen met de bestaande duurzame antwoordwrapper; geen succes voor een onbevestigde commit.'],
+    ['test/care-opslaguitkomst.test.js', 'Toetst de bestaande duurzame antwoordwrapper met synthetische bundelfouten en schrijfpoortvarianten; geen nieuw product-schrijfpad.'],
+    ['server/kern/fluister/wisherstel.js', 'Herbevestigt de eigen wisontvangst via de bestaande tweecollectiepoort, zonder de wisbewerking opnieuw uit te voeren.'],
+    ['test/care-wisherstel-opslag.test.js', 'Toetst herbevestiging met synthetische JSON/SQLite-opslag, fouten voor en na schrijven, herstart en behoud van later werk.'],
+    ['test/care-opslaguitkomst-herstel.test.js', 'Toetst gesloten JSON/SQLite-poorten en fouten na schrijven met synthetische gegevens; echte duurzame opslag en herlezing, zonder nieuw product-schrijfpad.'],
+    ['test/care-rahul-meldingenwissen-opslag.test.js', 'Synthetische JSON/SQLite-seeding en bestaande duurzame wiswrapper; herladen, SIGKILL en verloren schrijfactie zonder echte gebruikersgegevens.'],
+    ['test/care-intakecommit-opslag.test.js', 'Bewijst echte JSON/SQLite-migratie over SIGKILL, verloren writes en intrekking vanuit een tweede proces.'],
+    ['test/care-intakecommit.test.js', 'Bewijst duurzame bevestiging, bronconflicten, onzekere commits en herlezing zonder rollback naar oude toestemming.'],
     ['test/collectie-duurzaam-json.test.js', 'bewijst expliciete JSON-collectiecommit over SIGKILL, verloren writes, rollback en herhaling met de echte schrijver'],
     ['server/db/collectie-bewerken.js', 'voert uitsluitend de expliciete duurzaamheidsvraag van een collectieaanroeper uit via de bestaande JSON-schrijver; rollback bij ontbrekende bevestiging'],
     ['test/collectie-meervoudig-sqlite.test.js', 'bewijst expliciete FULL-collectiecommit, rollback en noopbarrière; geen productaanroeper'],
@@ -3591,6 +3642,7 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/lib/idem-behouden.js', 'migreert een beschermde ontvangst binnen dezelfde in-vluchtpoort en draagt uitsluitend de duurzaam-vlag van de bestaande idem-aanroeper door; kiest zelf geen nieuw duurzaam domein'],
     ['server/lib/idem-zondersleutel.js', 'de tak van lib/idem.js voor werk ZONDER sleutel in een laag die duurzaam verklaarde: dezelfde belofte als met sleutel (schrijfproef 18 oktober 2026: /api/bank/rekening/open en /api/bank/pas/uitgeven gaven 200 over een opslag die niets had)'],
     ['server/lib/duurzaam.js', 'hier woont de gedeelde vastleg-helper voor werk van een lid'],
+    ['server/opzet/care.js', 'intrekken van een zorgdeling: een bevestigde intrekking die na een herstart weg is, geeft de aanbieder zijn leesrecht terug (nalezing RTG Health, 28 december 2026)'],
     ['server/opzet/lijfpoort.js', 'bouwt de duurzame vastlegger voor het kritiekspoor: een geldhandeling, privacyexport of machtiging gaat pas door als de regel `toegestaan` aantoonbaar staat (A-P1-05)'],
     ['server/kern/pay/idemlaag.js', 'geld: bevestigen vóór duurzaamheid is een belofte die de opslag nog niet deed (de idem-laag van RTG Pay; stond op kern/pay/index.js tot die op 7 oktober 2026 is geknipt -- VERPLAATST, niet gegroeid)'],
     ['server/betaal/connect/index.js', 'geld naar een partner: een afrekening staat duurzaam op schijf VOOR Stripe wordt aangeroepen, en een Connect-melding krijgt pas 200 als haar stand en boeking vaststaan -- anders weet de veeg na een herstart niet wat er al vertrok (7 oktober 2026)'],
@@ -3617,6 +3669,8 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/kern/agenda-pro.js', 'schrijft in dezelfde agenda en doet dus dezelfde belofte'],
     ['server/kern/betaalcode.js', 'geld aan de kassa: een betaalcode is eenmalig, dus een verbruik dat een crash niet overleeft is een code die twee keer afrekent, en een verwijzing die een herstart niet overleeft is een code die het scherm toont en de kassa weigert (test/betaalcode.test.js)'],
     ['server/kern/bestanden.js', 'werk van een lid: de bytes staan al duurzaam, de verwijzing ernaartoe nu ook'],
+    ['test/bestanden-drop-admission.test.js', 'toetst dat de Drop-toelatingsadapter de duurzame transactieoptie doorgeeft terwijl hij contactcollecties uitsluitend leest'],
+    ['server/kern/bestanden-drop.js', 'Drop bevestigt grants, ontvangsten en intrekkingen via de bestaande Bestanden-collectiepoort; herhaling mag een asynchrone PostgreSQL-commit niet als duurzaam bevestigen (test/bestanden-drop-storage.pg.test.js)'],
     ['server/kern/berichten/index.js', 'werk van een lid: een weggezet gesprek hoort niet terug te komen'],
     ['server/kern/vergeten.js', 'AVG-wissing: verwijderd mag pas worden bevestigd nadat de opslag het vastlegt'],
     /* HET DERDE BEEN UIT GELDLAT.md (6 september 2026): een rem die een mens

@@ -50,7 +50,8 @@ module.exports = function koppelRoutetoegang(kern) {
   Object.assign(kern, require('./kanalentoegang')({
     rtmailSchrijf: () => kern.rtmailSchrijf, webmaker: () => kern.webmaker,
     rtmail: () => kern.rtmail, db: () => kern.db, facturatie: () => kern.facturatie,
-    commGast: () => kern.communicatieZaak && kern.communicatieZaak.commGast, notify: () => kern.notify,
+    // De interne kanaaladapter bindt aan de eigenaar; routes houden hun beperkte vensters.
+    commGast: () => kern.commGast, comm: () => kern.comm, notify: () => kern.notify,
     bedrijf: () => (require('../config/werkos-vrijgave').open() ? kern.bedrijf : null), aansluiting: () => kern.aansluiting, rtmailTeam: () => kern.rtmailTeam,
     mall: () => kern.mall && kern.mall.mallAanvragen, save: () => kern.save, accounts: () => kern.accounts
   }));

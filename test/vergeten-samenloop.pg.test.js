@@ -15,7 +15,9 @@
    - lukt het vastleggen niet, dan is er NIETS weg: zijn account niet, zijn bestanden niet
      en zijn regel in de ledengids niet. Vraagt hij het opnieuw, dan gaat alles weg;
    - valt de server uit op het moment dat de wissing vaststaat en het opruimen begint, dan
-     haalt de volgende start alsnog alles weg (kern/vergeten/rest.js).
+     haalt de volgende start alsnog alles weg (kern/vergeten/rest.js);
+   - een afgeronde bestelling houdt haar klant tot de termijn om is, en daarna in de opslag en in
+     het grootboek niet meer (opzet/vergeetlos.js).
 
    Het lid en de ander zitten elk op een eigen server. Een buitenstaander houdt het slot op het
    spoor vast tot beide verzoeken wachten; PostgreSQL laat ze daarna op volgorde door. Of ze ook
@@ -33,7 +35,9 @@ const { commandHeel } = require('../server/pg/spoorketen');
 
 const BRON = process.env.DATABASE_URL || process.env.PG_URL;
 require('./infra').verplicht('pg', !!BRON, 'DATABASE_URL ontbreekt; twee verzoeken tegelijk vragen PostgreSQL');
-const datum = (over) => new Date(Date.now() + over * 86400000).toISOString().slice(0, 10);
+// 'vandaag' is de dag van het huis, niet die van UTC: na middernacht in Amsterdam is het in UTC nog gisteren
+const { datumIn, plusDagen } = require('../server/kern/tijdzone');
+const datum = (over) => plusDagen(datumIn(), over);
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';
 
 /* Servers op een eigen, verse database, met een tweede verbinding ernaast. */
@@ -66,7 +70,7 @@ async function opzet(aantal, extra, werk, alleenEerst) {
       const lees = (d) => fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? lees(path.join(d, e.name)) : [e.name]) : [];
       return lees(path.join(eigen, m)).length;
     });
-    const deze = { api, lukt, nieuwLid, schijf, map: eigen, child: srv.child, herstart: () => start(eigen, omgeving) };
+    const deze = { api, lukt, nieuwLid, schijf, map: eigen, child: srv.child, herstart: (alleenNu) => start(eigen, omgeving, alleenNu) };
     servers.push(deze);
     return deze;
   };
@@ -89,10 +93,15 @@ async function opVolgorde(pool, stappen) {
   try {
     await slot.query("SELECT pg_advisory_lock(hashtext('apiSpoor')::bigint)");
     for (const stap of stappen) {
-      samen.push(stap());
+      /* Dezelfde 503 van het ankeralarm als bij `lukt`: dat verzoek komt nooit bij het slot, en er is niets
+         bewaard. Zolang deze stap nog niet wacht, gaat hij dus opnieuw; daarna telt elk antwoord. */
+      const beurt = { wacht: false };
+      const probeer = async () => { for (;;) { const r = await stap(); if (r.status !== 503 || beurt.wacht) return r; await new Promise((k) => setTimeout(k, 100)); } };
+      samen.push(probeer());
       await wachtOpWaarde(async () => Number((await pool.query("SELECT count(*) AS n FROM pg_locks l JOIN pg_database d ON d.oid = l.database"
         + " WHERE l.locktype = 'advisory' AND NOT l.granted AND d.datname = current_database()")).rows[0].n) >= samen.length,
       { ms: 20000, wat: samen.length + ' verzoek(en) voor het slot' });
+      beurt.wacht = true;
     }
     await slot.query("SELECT pg_advisory_unlock(hashtext('apiSpoor')::bigint)");
     return await Promise.all(samen);
@@ -226,6 +235,40 @@ test('lukt het vastleggen niet, dan is er niets weg; vraagt hij het opnieuw, dan
     await wachtOpWaarde(async () => JSON.stringify(await stand()) === JSON.stringify(leeg), { ms: 10000, wat: 'dat zijn bestanden weg zijn' }).catch(() => {});
     assert.deepEqual(await stand(), leeg, 'en nu is alles weg');
     assert.equal(await lid.login(), 401);
+  }));
+
+/* De termijn staat nog open (server/bewaarveger.js, loskoppelDagen); deze proef zet hem in het
+   serverproces op een paar seconden. */
+test('na de termijn zit een bestelling in de opslag en in het grootboek niet meer aan het lid vast', { timeout: 240000 }, () => opzet(1,
+  proefstand, async ({ servers: [srv], bak, pool }) => {
+    const lid = await srv.nieuwLid('wilma'), blijver = await srv.nieuwLid('karel'), refs = [];
+    const baas = (await srv.lukt('/api/supplier/roster', { code: 'KIKUNOI' })).staff.find((x) => x.role === 'manager');
+    const { token } = await srv.lukt('/api/supplier/login', { code: 'KIKUNOI', staffId: baas.id, pin: '1234' });
+    for (const wie of [lid, blijver]) {
+      maakBetaaldRtgTestaccount(srv.map, wie.email);
+      const { order } = await srv.lukt('/api/order', { supplierCode: 'KIKUNOI', items: [{ id: 'm1', qty: 1 }], allergieAkkoord: true }, wie.token);
+      await srv.lukt('/api/supplier/order/status', { ref: order.ref, status: 'geweigerd' }, token);
+      refs.push(order.ref); wie.naam = order.customerCodename || (await bak('orders')).find((o) => o.ref === order.ref).customerCodename;
+    }
+    const klanten = async () => Object.fromEntries((await pool.query("SELECT ref, klant FROM tx_ledger WHERE soort = 'order' ORDER BY ref")).rows
+      .filter((r) => refs.includes(r.ref)).sort((a, b) => refs.indexOf(a.ref) - refs.indexOf(b.ref)).map((r) => [r.ref, r.klant]));
+    await wachtOpWaarde(async () => Object.keys(await klanten()).length === 2, { ms: 20000, wat: 'de bestellingen in het grootboek' });
+    await srv.lukt('/api/privacy/delete', {}, lid.token);
+    await wachtOpWaarde(async () => JSON.stringify((await bak('vergeetRest')).map((r) => r.stukken)) === JSON.stringify([[{ soort: 'loskoppelen', wat: lid.sleutel }]]),
+      { ms: 20000, wat: 'dat alleen het loskoppelen nog wacht' });
+    assert.deepEqual(await klanten(), { [refs[0]]: lid.sleutel, [refs[1]]: blijver.sleutel }, 'voor de termijn kan de zaak nog bij het lid');
+
+    await stopHard(srv.child);
+    const kort = path.join(srv.map, 'termijn.cjs');
+    fs.writeFileSync(kort, 'require(' + JSON.stringify(path.join(__dirname, '..', 'server', 'bewaarveger')) + ').STANDAARD.loskoppelDagen = 1 / 86400;');
+    await srv.herstart({ NODE_OPTIONS: '-r ' + kort });
+    await wachtOpWaarde(async () => (await bak('vergeetRest')).length === 0, { ms: 30000, wat: 'dat het loskoppelen af is' });
+    assert.deepEqual(await klanten(), { [refs[0]]: '(verwijderd)', [refs[1]]: blijver.sleutel });
+    const [zijn, haar] = refs, orders = await bak('orders');
+    const los = orders.find((o) => o.ref === zijn), blijft = orders.find((o) => o.ref === haar);
+    assert.deepEqual([los.customerKey, los.customerCodename, los.supplierCode, los.items.length], ['(verwijderd)', '(verwijderd)', 'KIKUNOI', 1]);
+    assert.equal(JSON.stringify(orders).includes(lid.naam), false);
+    assert.equal(blijft.customerKey, blijver.sleutel);
   }));
 
 /* In de productiestand gaat het account in de vastlegging zelf mee en staan de foto's elders (S3,

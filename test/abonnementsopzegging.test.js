@@ -107,9 +107,9 @@ test('opzeg-leesprojectie begrenst laatste maand maar herprijst een gestarte ter
   const einde = '2027-12-28T10:00:00.000Z', op = Date.parse('2027-11-28T10:00:00.000Z');
   const rij = { termijnen: [] };
   const nieuw = lees({ rij, contract: c, contracten: d.contracten, op, eindigtOp: einde });
-  assert.equal(nieuw.length, 1); assert.equal(nieuw[0].brutoCenten, 12097);
+  assert.equal(nieuw.length, 1); assert.equal(nieuw[0].brutoCenten, 3145);
   assert.equal(nieuw[0].tot, einde);
-  rij.termijnen.push({ nr: nieuw[0].nr, brutoCenten: 25000, centen: 20661, status: 'open',
+  rij.termijnen.push({ nr: nieuw[0].nr, brutoCenten: 6500, centen: 5372, status: 'open',
     vervalt: nieuw[0].vervalt, invoiceId: 'bestaande-factuur', betaalWaarheidId: 'bestaande-betaalopdracht' });
   assert.deepEqual(lees({ rij, contract: c, contracten: d.contracten, op, eindigtOp: einde }), rij.termijnen);
 });

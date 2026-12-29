@@ -13,7 +13,7 @@
   laadStijl('/shared/rahul-tab/helpers.js');
 
   var selectors='.wk-tabs,.rv-tabs>div,.lo-tabs,.pn-tabs,.pn-top>div,.po-tabs,.ir-tabs,.ir-shell>main>header>div,.cmd-tabs,[data-tabs],[role="tablist"],main>header>div,.topbar,.appbar,body>header,.wd-page>header'.split(','),host=null;
-  for(var i=0;i<selectors.length&&!host;i++)host=document.querySelector(selectors[i]);
+  for(var i=0;i<selectors.length&&!host;i++)host=[].filter.call(document.querySelectorAll(selectors[i]),function(x){return !x.closest('.ds-edge');})[0];
   if(!host||document.getElementById('wkRahulTab')||host.querySelector('.rtg-rahul-tab'))return;
 
   var tab=document.createElement('button');tab.type='button';tab.className='rtg-rahul-tab ds-rahul-tab';tab.innerHTML='Rahul<small>KOMPAS</small>';host.appendChild(tab);
@@ -41,7 +41,18 @@
   function beslissingen(){return approval||(approval=RTGRahulApproval.create({win:window,page:page,sync:synchroniseer,owner:function(){return sessieOwner},add:voeg}))}
   async function synchroniseer(){if(!window.RTGRahulSession)return false;if(!sessieStore)sessieStore=RTGRahulSession.create(window);var s=await sessieStore.read();if(s.owner!==sessieOwner){if(sessieOwner)RTGRahulTabHelpers.wis(page);sessieOwner=s.owner;historie=s.history;if(approval)approval.clear();render(false)}return!!s.owner}
 // Opent Rahul met de actuele appcontext en herstelt de vorige focus.
-  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');setTimeout(function(){var nu=document.activeElement;if(nu&&nu!==input&&page.contains(nu)&&nu.matches('input,textarea,select'))return;try{input.focus({preventScroll:true})}catch(e){input.focus()}page.scrollTop=0},120)}else if(vorige)vorige.classList.add('actief')}
+  function focusNaOpen(){
+    var vertrek=document.activeElement;
+    setTimeout(function(){
+      var nu=document.activeElement;
+      // De gebruiker kan intussen een concept, knop of ander werkblad kiezen.
+      // Een late openingsactie mag die keuze en de volgende toetsaanslag niet overnemen.
+      if(page.hidden||page.contains(nu)||(nu!==vertrek&&nu!==document.body))return;
+      try{input.focus({preventScroll:true})}catch(e){input.focus()}
+      page.scrollTop=0;
+    },120);
+  }
+  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');focusNaOpen()}else if(vorige)vorige.classList.add('actief')}
   /* Een vraag draagt de context van het Edge Blikveld. Laadt dat nog (traag
      toestel), dan wacht hij daar hooguit 4 s op: anders ging hij met de
      terugvalcontext weg en wees actueel() het antwoord af zodra het Blikveld er

@@ -4,8 +4,14 @@
    alleen een melding onderdrukken is onvoldoende. LEGACY betekent: bekend,
    fout en nog niet opgelost. Noem zo'n relatie geen DOMEINRELATIE. */
 module.exports = [
+  { van: 'domein:consent-lezers', naar: 'domein:care', soort: 'DOMEINRELATIE',
+    reden: 'Het toestemmingsoverzicht van het lid toont zorgdelingen via de projectie die Zorg zelf bezit (care/consentprojectie.js). Die zet alleen het al opgehaalde zorgoverzicht om in overzichtsregels; zij opent geen kluis of opslag, en delen en intrekken blijven bij Zorg' },
+  { van: 'domein:experience', naar: 'domein:webplatform-recepten', soort: 'DOMEINRELATIE',
+    reden: 'World Network leest de versiegebonden vakmanreceptbeschrijving uit het webplatform, dezelfde bron die de zaakmaker gebruikt. Het netwerk kopieert geen receptadministratie en krijgt geen publicatie-, aanvraag-, offerte- of boekingsbevoegdheid; die blijven bij hun bestaande domeinpoorten.' },
+  { van: 'domein:reispolis', naar: 'domein:reisoverzicht', soort: 'GEDEELDE_PRIMITIEF',
+    reden: 'Reispolis gebruikt de pure reisnummerVan-projectie van de bestaande vluchtorder, zodat lid en verzekeraar hetzelfde reisnummer zien. De import opent geen reisgegevens en geeft geen bevoegdheid; eigendom, expliciete toestemming en minimale verzekeraarsprojectie blijven bij reispolis.' },
   { van: 'domein:onderneming', naar: 'domein:facturatie', soort: 'DOMEINRELATIE',
-    reden: 'Debiteuren en crediteuren lezen het canonieke openstaande, betwiste en verwachte saldo uit facturatie/afwikkeling. Facturatie blijft eigenaar van ontvangsten en tegenboekingen; Onderneming gebruikt die uitkomst voor ouderdom en kas, zonder een tweede saldoformule of schrijfbevoegdheid.' },
+    reden: 'Debiteuren en crediteuren lezen het canonieke openstaande, betwiste en verwachte saldo uit facturatie/afwikkeling. Facturatie blijft eigenaar van ontvangsten en tegenboekingen; Onderneming gebruikt die uitkomst voor ouderdom en kas, zonder een tweede saldoformule of schrijfbevoegdheid. Grootboek-bronnen leest voor historische projecties saldoOpDatum en registratiedag van dezelfde eigenaar; het grootboek boekt geen betaling.' },
   { van: 'domein:appstore', naar: 'domein:uploadquarantaine', soort: 'GEDEELDE_PRIMITIEF',
     reden: 'De appfoto-upload gebruikt de bestaande pure decodeerfunctie voor dezelfde strikte data-URL en bytegrens als de quarantaine. De scanner blijft via de bestaande antiviruspoort aangesloten; app-eigendom en bevestigde mediaontvangsten blijven bij App Store.' },
   { van: 'ingang:member', naar: 'ingang:creator', soort: 'ORKESTRATIE',
@@ -125,6 +131,8 @@ module.exports = [
     reden: 'bij een verwijdering wist kern/vergeten/zaakboeken.js zijn dossier bij een winkel via de regel in kern/retail/vergeten.js; een verkoop blijft als boekhouding van de winkel staan' },
   { van: 'domein:vergeten', naar: 'domein:rtmail-schrijf', soort: 'BELEID',
     reden: 'bij een verwijdering haalt kern/vergeten/zaakboeken.js zijn adres uit de mailconcepten van een zaak via de `vergeet` van kern/rtmail-schrijf.js, de eigenaar van die lade' },
+  { van: 'domein:vergeten', naar: 'domein:rtmail-vergeten', soort: 'BELEID',
+    reden: 'bij een verwijdering laat kern/vergeten/zaakboeken.js de post zelf opruimen: wat hij schreef gaat weg, de ander houdt zijn eigen tekst; de regel en de juridische bewaring wonen in kern/rtmail-vergeten.js' },
   /* EEN VAK DAT LEZEN EN SCHRIJVEN UIT ELKAAR HOUDT (22 december 2026). Kosten en economie
      bezitten elk een collectie met vakken en maakten zo'n vak aan bij het kijken; op een verse
      PostgreSQL werd een kijkbeurt dan een schrijfactie, en eindigde andermans verzoek in 500. */
@@ -207,6 +215,8 @@ module.exports = [
     reden: 'modelrail: de providerketting bouwt de beschikbare adapters; uitvoering, budget en uitwijkbeleid blijven bij motor:ai' },
   { van: 'motor:ai-providerketting', naar: 'motor:gemini', soort: 'DOMEINRELATIE',
     reden: 'modelrail: de providerketting bouwt de beschikbare adapters; uitvoering, budget en uitwijkbeleid blijven bij motor:ai' },
+  { van: 'motor:ai-providerketting', naar: 'motor:loes', soort: 'DOMEINRELATIE',
+    reden: 'modelrail: de providerketting bouwt de beschikbare adapters; Loes is een OpenAI-compatibele externe rail, overgeslagen bij RTG_EXTERNE_AI_UIT=1' },
   { van: 'motor:ai', naar: 'motor:local-ai', soort: 'DOMEINRELATIE',
     reden: 'modelrail, en de enige die zonder externe verbinding werkt (RTG_EXTERNE_AI_UIT=1 laat deze over)' },
   { van: 'motor:betaal', naar: 'motor:stripe', soort: 'DOMEINRELATIE',
@@ -295,10 +305,16 @@ module.exports = [
     reden: 'vakwerk/index.js r.28 gebruikt geldDag uit het klantenboek: de vakman werkt op de dagen die bij de klant staan' },
   { van: 'domein:school', naar: 'domein:schooladvies', soort: 'DOMEINRELATIE',
     reden: 'school/analyse-signalen.js r.15 gebruikt uitspraak(): het advies is een eigen onderwerp met een eigen grens, en de analyse leest het' },
+  { van: 'motor:config', naar: 'motor:loes', soort: 'DOMEINRELATIE',
+    reden: 'productie-ai.js keurt LOES_API_URL met dezelfde normalisatie als de client zelf, zodat een fout adres bij het opstarten zakt en niet bij de eerste vraag' },
   { van: 'motor:config', naar: 'motor:local-ai', soort: 'DOMEINRELATIE',
     reden: 'config/productie-ai.js r.16 gebruikt de URL-normalisatie van de lokale AI om de opstelling te keuren; de regel voor een geldige URL staat bij de client en niet twee keer' },
   { van: 'motor:config', naar: 'motor:media', soort: 'DOMEINRELATIE',
     reden: 'config/productie-media.js gebruikt de S3-runtimeparser om de productieopstelling te keuren; dezelfde configuratieregels horen niet in twee parsers uiteen te lopen' },
+  { van: 'motor:config', naar: 'domein:auditboek', soort: 'DOMEINRELATIE',
+    reden: 'productie-auditboek.js leest de publieke ankersleutels met laadPubliek() uit kern/auditboek/sleutels.js, dezelfde lezer als de ankercontrole: een ongeldige sleutel zakt bij het opstarten en niet bij het eerste anker' },
+  { van: 'motor:techniek-basis', naar: 'motor:backupketenstand', soort: 'DOMEINRELATIE',
+    reden: 'de techniekcontrole BAK-02 toont oordeel() uit backupketenstand.js, dezelfde uitspraak als het alarm in kern/command/alarm-aanvullend.js; een tweede oordeel over dezelfde back-ups zou daarvan kunnen afwijken' },
   { van: 'motor:middleware', naar: 'motor:config', soort: 'BELEID',
     reden: 'foundation-productiepoort.js handhaaft het ene commitgebonden Foundation-vrijgavebesluit uit config/foundation-vrijgave; de requestpoort mag dat besluit niet opnieuw interpreteren' },
   { van: 'domein:rtfos', naar: 'domein:codekoppel', soort: 'DOMEINRELATIE',
@@ -553,10 +569,6 @@ module.exports = [
     reden: 'pgaccounts.js r.49: de identiteitskluis gebruikt hetzelfde draadprotocol' },
   { van: 'motor:seed', naar: 'domein:muziek-stijlen', soort: 'DOMEINRELATIE',
     reden: 'seed/media.js r.32: de zaaiset maakt voorbeelden met de echte stijlenlijst in plaats van met verzonnen waarden' },
-  { van: 'motor:config', naar: 'domein:auditboek', soort: 'GEDEELDE_PRIMITIEF',
-    reden: 'config/productie-auditboek.js keurt voor de start of de twee publieke ankersleutels er zijn, met dezelfde lezer (kern/auditboek/sleutels.js) als het boek zelf; een tweede lezer zou een sleutel kunnen goedkeuren die het boek weigert' },
-  { van: 'motor:techniek-basis', naar: 'motor:backupketenstand', soort: 'DOMEINRELATIE',
-    reden: 'techniek-basis.js toont BAK-02, het oordeel over de laatste back-upronde en haar sleutelset; backupketenstand leest alleen het bewijsstuk en beslist niets over de back-up' },
   { van: 'motor:techniek-basis', naar: 'motor:trio-stand', soort: 'DOMEINRELATIE',
     reden: 'techniek-basis.js r.105: de technische pagina toont de stand van het failover-trio' },
 
@@ -614,6 +626,8 @@ module.exports = [
      een aangifte die een cent van het grootboek afwijkt laat een boekhouder het
      hele systeem wantrouwen. De som staat nu in kern/afgeleid.js, waar btwSplit
      al stond, en beide kanten tellen dezelfde afgeronde centen op. */
+  { van: 'domein:fiscaal', naar: 'domein:kassa', soort: 'DOMEINRELATIE',
+    reden: 'kern/fiscaal/maandomzet.js en kern/fiscaal/rapporten.js lezen bonomzet uit kern/kassa/bonregels.js: de korting op een hele bon wordt op EEN plek over de artikelen verdeeld, dezelfde plek die de factuurregels maakt. Met een eigen verdeling zouden boekhouding, dagrapport en btw-aangifte over dezelfde bon verschillen. De functie is puur: zij leest geen opslag en kiest geen tarief' },
   { van: 'domein:fiscaal', naar: 'domein:afgeleid', soort: 'DOMEINRELATIE',
     reden: 'kern/fiscaal/index.js en kern/fiscaal/btwtelling.js lezen allebei btwCenten uit kern/afgeleid.js. Dat is met opzet EEN plek: de aangifte telt per factuurregel en de maandboekhouding per bestelregel, en alleen met dezelfde afrondregel komen die twee op hetzelfde getal uit. Stond de som in het fiscale domein zelf, dan had de boekhouding hem opnieuw geschreven -- wat zij deed, en wat de cent opleverde' },
 

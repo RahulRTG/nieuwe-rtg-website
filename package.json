@@ -46,6 +46,7 @@
     "ssogeheim:ouderdom": "node scripts/ssogeheim-ouderdom.js",
     "outbox": "node scripts/outbox.js",
     "archief": "node scripts/archief.js",
+    "store:uit-json": "node scripts/store-uit-json.js",
     "eigenpost": "node scripts/eigenpost.js",
     "golive": "node scripts/golive.js",
     "poortwacht": "node scripts/poortwacht.js",
@@ -104,6 +105,10 @@
     "menselijkeuitvoering:controle": "node scripts/menselijkeuitvoering.js --controle",
     "railvergelijk": "node scripts/railvergelijk.js",
     "railvergelijk:controle": "node scripts/railvergelijk.js --controle",
+    "finetune:genereer": "node scripts/finetune/genereer.js",
+    "finetune:keur": "node scripts/finetune/keur.js",
+    "finetune:exporteer": "node scripts/finetune/exporteer.js",
+    "finetune:vergelijk": "node scripts/finetune/vergelijk.js",
     "vindbaar:controle": "node scripts/vindbaar.js --controle",
     "beproeving:mega": "node --max-old-space-size=8192 scripts/beproeving.js",
     "slotsuite": "node scripts/slotsuite.js",
@@ -152,6 +157,10 @@
     "bron:bewijs": "node scripts/bron-release-bewijs.js",
     "release:controle": "node scripts/release-bewijs.js --controle",
     "release:gate": "node scripts/release-gate.js",
+    "securityos": "node scripts/securityos.js --toets",
+    "securityos:inventaris": "node scripts/securityos.js --inventaris",
+    "securityos:controle": "node scripts/securityos.js --controle",
+    "securityos:vrijgave": "node scripts/securityos.js --vrijgave",
     "sbom": "node scripts/imageherkomst.js --sbom",
     "cryptografie": "node scripts/cryptografie.js",
     "pqc:meting": "node scripts/pqc-meting.js",
@@ -573,7 +582,7 @@
     "bezorgproef": "node scripts/bezorgproef.js"
   },
   "devDependencies": {
-    "playwright": "^1.66.0"
+    "playwright": "^1.66.1"
   },
   "bin": {
     "rtg": "scripts/rtg.js"

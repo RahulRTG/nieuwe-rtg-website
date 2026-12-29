@@ -24,11 +24,12 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
-const { startServer } = require('./helper');
+const { startServer, stopHard } = require('./helper');
 
 let BASE;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-bureau-'));
 let child;
+const proefleden = { lifestyle: [], rtg: [], business: [] };
 
 const raw = (pad, body, token) => fetch(BASE + '/api' + pad, {
   method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
@@ -41,20 +42,36 @@ const oc = (pad, body, token) => raw('/office/' + pad, body, token);
 const officeTok = async () => (await json(await raw('/office/login', { code: 'RTG-OFFICE' }))).token;
 
 test.before(async () => {
+  // Elk gebruik krijgt een eigen historisch account. Leg ze aan vóór er een
+  // server schrijft; de broncontrole mag een actieve wijziging niet negeren.
+  let nummer = 0;
+  for (const [tier, aantal] of Object.entries({ lifestyle: 28, rtg: 5, business: 2 })) {
+    for (let i = 0; i < aantal; i++) {
+      const email = 'bureau-' + tier + '-' + i + '@v.test';
+      require('./lib/historisch-account')(TMP, { name: 'Lid ' + tier + ' ' + i, email,
+        phone: '06' + String(++nummer).padStart(8, '0'), password: 'geheim123', tier });
+      proefleden[tier].push(email);
+    }
+  }
   ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' } }));
 });
-test.after(() => {
-  if (child) try { child.kill('SIGKILL'); } catch (e) {}
-  try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+test.after(async () => {
+  if (child) {
+    await stopHard(child);
+    assert.ok(child.exitCode != null || child.signalCode != null, 'server is beëindigd vóór opruimen');
+  }
+  fs.rmSync(TMP, { recursive: true, force: true });
 });
 
-let teller = 0;
 async function lidMet(tier) {
-  const t = Date.now() + '' + (teller++);
-  const email = 'b' + t + '@v.test';
-  require('./lib/historisch-account')(TMP, { name: 'Lid ' + t, email,
-    phone: '06' + String(t).slice(-8), password: 'geheim123', tier });
-  return (await json(await raw('/auth/login', { login: email, password: 'geheim123', pasApp: tier }))).token;
+  const email = proefleden[tier]?.shift();
+  assert.ok(email, 'een eigen vooraf aangelegd proefaccount voor ' + tier);
+  const antwoord = await raw('/auth/login', { login: email, password: 'geheim123', pasApp: tier });
+  const body = await json(antwoord);
+  assert.equal(antwoord.status, 200, JSON.stringify(body));
+  assert.equal(body.state.user.tier, tier);
+  assert.ok(body.token);
+  return body.token;
 }
 const tijdzone = require('../server/kern/tijdzone');
 const overDagen = n => tijdzone.plusDagen(tijdzone.datumIn(), n);
@@ -843,13 +860,12 @@ test('de boekingen van EEN lid, niet die van het hele platform', async () => {
      toen een mutatie die het filter op customerKey sloopte hem NIET liet zakken.
      Regel 3 en 9 van de lat in een regel code: een toets die zichzelf uitzet bij
      ontbrekende invoer, hoort te zakken. */
-  const lijstA = await json(await raw('/suppliers', {}, a));
-  const zaak = (lijstA.suppliers || []).find(p => (p.services || []).length);
-  assert.ok(zaak, 'de seed hoort een partner met een dienst te hebben; zonder bewijst deze toets niets');
-  const dienst = zaak.services[0];
+  const [zaak] = await zakenMetDienst(a, 1);
+  const dienst = zaak.dienst;
   for (const tok of [a, b]) {
+    const moment = await vrijBoekmoment(zaak, tok, overDagen(4));
     const r = await raw('/booking/request', { supplierCode: zaak.code, serviceId: dienst.id,
-      date: overDagen(4), time: '19:30' }, tok);
+      ...moment }, tok);
     assert.equal(r.status, 200, 'de boeking moet echt zijn aangelegd');
   }
   const ga = await json(await bu('graaf', {}, a));
@@ -928,11 +944,10 @@ test('een RTG-pas ziet zijn eigen termijnen, ook zonder Privekantoor', async () 
   assert.equal(leeg.totaal, 0, 'nog niets: hij heeft nog niets gedaan');
 
   // een boeking bij een partner: geen enkele extra handeling, wel een datum
-  const zaken = await json(await raw('/suppliers', {}, rtg));
-  const zaak = (zaken.suppliers || []).find(p => (p.services || []).length);
-  assert.ok(zaak, 'de seed hoort een partner met een dienst te hebben');
+  const [zaak] = await zakenMetDienst(rtg, 1);
+  const moment = await vrijBoekmoment(zaak, rtg, overDagen(3));
   assert.equal((await raw('/booking/request', { supplierCode: zaak.code,
-    serviceId: zaak.services[0].id, date: overDagen(3), time: '19:30' }, rtg)).status, 200);
+    serviceId: zaak.dienst.id, ...moment }, rtg)).status, 200);
 
   const na = await json(await raw('/member/vooruit', {}, rtg));
   assert.equal(na.totaal, 1);
@@ -1025,6 +1040,21 @@ async function zakenMetDienst(lidToken, hoeveel) {
   assert.fail('de seed hoort ' + hoeveel + ' partners met een dienst en een manager te hebben');
 }
 
+async function vrijBoekmoment(zaak, lidToken, datum) {
+  // De weekvensters blijven dezelfde. Deze proefzaak werkt ook in het weekend;
+  // de manager biedt de uren aan, daarna kiest het lid een echt vrij tijdvak.
+  const uren = await raw('/supplier/vak/uren-zet', {
+    dagen: [true, true, true, true, true, true, true], van: '09:00', tot: '18:00', capaciteit: 1
+  }, zaak.token);
+  assert.equal(uren.status, 200, 'de manager stelt de vakuren voor de boekingsfixture in');
+  const vrij = await raw('/booking/slots', { supplierCode: zaak.code, serviceId: zaak.dienst.id,
+    date: datum }, lidToken);
+  assert.equal(vrij.status, 200);
+  const slots = await json(vrij);
+  assert.ok(slots.tijden.length, 'de zaak moet een werkelijk vrij tijdvak aanbieden');
+  return { date: datum, time: slots.tijden[0] };
+}
+
 test('een zaak ziet wat er op HAAR afkomt, zonder dat iemand iets typt', async () => {
   const lid = await lidMet('rtg');
   const [z, ander] = await zakenMetDienst(lid, 2);
@@ -1033,8 +1063,9 @@ test('een zaak ziet wat er op HAAR afkomt, zonder dat iemand iets typt', async (
   const begin = voor.totaal;
 
   // het lid boekt: EEN handeling van de klant, nul van de zaak
+  const moment = await vrijBoekmoment(z, lid, overDagen(4));
   const geboekt = await json(await raw('/booking/request', { supplierCode: z.code,
-    serviceId: z.dienst.id, date: overDagen(4), time: '20:00' }, lid));
+    serviceId: z.dienst.id, ...moment }, lid));
   assert.equal(geboekt.ok, true);
 
   const na = await json(await raw('/supplier/vooruit', {}, z.token));
@@ -1063,8 +1094,9 @@ test('een zaak ziet wat er op HAAR afkomt, zonder dat iemand iets typt', async (
      agenda van het platform staat, groeit de teller even hard met filter als
      zonder (regel 2 van de lat). Dus boekt hetzelfde lid nu ook bij een ANDERE
      zaak, en dan moet deze teller stilstaan. */
+  const anderMoment = await vrijBoekmoment(ander, lid, overDagen(5));
   assert.equal((await raw('/booking/request', { supplierCode: ander.code,
-    serviceId: ander.dienst.id, date: overDagen(5), time: '20:00' }, lid)).status, 200);
+    serviceId: ander.dienst.id, ...anderMoment }, lid)).status, 200);
   assert.equal((await json(await raw('/supplier/vooruit', {}, z.token))).totaal, begin + 1,
     'de boeking bij een andere zaak hoort hier niet te staan');
   assert.equal((await json(await raw('/supplier/vooruit', {}, ander.token))).totaal, 1,
@@ -1082,14 +1114,32 @@ test('een zaak ziet wat er op HAAR afkomt, zonder dat iemand iets typt', async (
      zetten zou de zaak elke ochtend een lijst laten wegklikken die vanzelf
      groeit, en dan gelooft niemand de rode teller nog.
 
-     Dit staat er omdat de mutatie die de datumfilter uit de bron haalde AFSLOEG:
-     er was in deze toets nog geen boeking uit het verleden, dus er was niets te
-     zien (regel 2 van de lat). Nu is die er wel. */
-  assert.equal((await json(await raw('/booking/request', { supplierCode: z.code,
-    serviceId: z.dienst.id, date: overDagen(-7), time: '20:00' }, lid))).ok, true);
-  const na3 = await json(await raw('/supplier/vooruit', {}, z.token));
-  assert.equal(na3.totaal, begin + 2, 'een avond die geweest is telt niet mee');
+     Dit blijft een proef van de DATUMFILTER. Een nieuwe historische aanvraag
+     hoort niet door de boekroute. Daarom hier een expliciete lokale fixture
+     bij dezelfde levensgraaf-eigenaar die /supplier/vooruit gebruikt: de echte
+     ontvangen boeking, eerst toekomstig, daarna uitsluitend de datum verzet.
+     De status blijft gelijk; "afgerond" zou de datumfiltermutatie verbergen
+     achter de aparte statusfilter. Dit bewijst de projectie, geen HTTP-boeking
+     in het verleden, en verandert de serveropslag niet. */
+  const historisch = structuredClone(geboekt.boeking);
+  const db = { data: { boekingen: [historisch] } };
+  const Z = require('../server/kern/levensgraaf')({ db }).levensgraaf.zaak;
+  const toekomstigeGraaf = Z.graaf(z.code);
+  assert.deepEqual(toekomstigeGraaf.stuk, []);
+  assert.deepEqual(toekomstigeGraaf.knopen.map(k => k.id), ['zboeking:' + historisch.ref],
+    'positieve controle: dezelfde boeking telt met deze status toekomstig wel mee');
+  assert.equal(Z.tower(z.code, toekomstigeGraaf).totaal, 1);
+  const vroeger = overDagen(-7) + historisch.wanneer.slice(10);
+  historisch.wanneer = vroeger;
+  assert.deepEqual(historisch, { ...geboekt.boeking, wanneer: vroeger }, 'alleen de datum is gewijzigd');
+  const voorProjectie = structuredClone(db.data);
+  const historischeGraaf = Z.graaf(z.code);
+  assert.deepEqual(historischeGraaf.stuk, []);
+  assert.equal(historischeGraaf.knopen.length, 0);
+  const na3 = Z.tower(z.code, historischeGraaf);
+  assert.equal(na3.totaal, 0, 'een avond die geweest is telt niet mee');
   assert.equal(na3.achterstallig.length, 0, 'en staat zeker niet in het rood');
+  assert.deepEqual(db.data, voorProjectie, 'de projectie verandert de historische fixture niet');
 });
 
 test('een graaf met een eigen dossierlezer laat zijn bronnen niets anders zien', () => {

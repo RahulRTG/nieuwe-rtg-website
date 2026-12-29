@@ -1,5 +1,24 @@
 # Zero
 
+**Uitvoeringsprogramma CURE 3.0 (28 december 2026).** De eigenaar breidt dit
+programma uit met Verified Continuous Software Evolution: iedere bewezen
+verbetering moet, waar aantoonbaar mogelijk, ook volgende verbeteringen
+betrouwbaarder maken. De veertien CURE 2.0-vermogens en acht aanvullingen
+worden uitgevoerd binnen de bestaande architectuur. `docs/cure.md` bevat de
+broninventaris, fasen, acceptatiegrenzen en eerste reparatieproef. Die proef is
+geen kwalificatie van het gehele programma. Schuldreductie, consolidatie en
+codeverwijdering blijven drie afzonderlijke beoordelingen; geen saldering,
+geforceerde centralisatie of codeverwijdering zonder gedragsbewijs. De zeven
+regels gelden blijvend: geen nieuwe schuld, verplichte schuldinspectie, veilige
+relevante reductie, oorzaakverwijdering, bescherming binnen bewezen dekking,
+geen schuldverplaatsing en geen verbergen van schuld. Normen, schuldregistratie
+en bewijsautoriteit blijven bij hun huidige eigenaren. VELOCITY is geen
+afhankelijkheid.
+
+Bij iedere ontwikkelopdracht is het protocol in `docs/cure.md` verplicht:
+vooraf onderzoeken, tijdens het werk veilig verbeteren en achteraf de drie
+beoordelingen met bronnen, bewijs, resterende schuld en onbekenden leveren.
+
 _Wanneer RTG "nul" mag zeggen, en wat er nodig is om dat te blijven kunnen._
 
 Dit programma is geen schoonmaakronde. Een codebase die op één dag schoon is,

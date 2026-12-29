@@ -16,5 +16,7 @@
   }
   .ds-toestel__scherm { position: relative; block-size: 100%; min-block-size: 0; overflow: hidden auto; scrollbar-width: none; border-radius: var(--ds-radius-systeem); background: var(--ds-grond); --ds-schermhoogte: 100%; }
   .ds-toestel .ds-edge { position: absolute; inset-inline: var(--ds-ruimte-3); inset-block-end: var(--ds-ruimte-3); }
+  .ds-toestel .ds-edge::before { inset-inline: calc(-1 * var(--ds-ruimte-3)); }
+  .ds-toestel .ds-edge__balk { background: var(--ds-grond); }
   .ds-toestel__naam { margin: 0; font-family: var(--ds-letter-display); font-size: 1.5rem; }
 }

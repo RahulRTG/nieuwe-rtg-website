@@ -23,21 +23,21 @@ gevonden. Dus eerst meten — `npm run codewereld`, uitslag in `CODEWERELD.json`
 
 | Wat | Uitslag |
 |---|---|
-| Registers in de wortel | <!--getal:codewereld.registers-->217<!--/getal--> (37 op route, 31 op bestand, 1 op symbool, 9 zonder as) |
+| Registers in de wortel | <!--getal:codewereld.registers-->219<!--/getal--> (37 op route, 31 op bestand, 1 op symbool, 9 zonder as) |
 | As **route** | 5709 paden, in 42 registers |
 | As **bestand** | 1457 bestanden, in 54 registers |
-| As **symbool** | <!--getal:codewereld.symboolSleutels-->28873<!--/getal--> symbolen — *stond op 0 tot 3 september 2026, zie §0.2* |
-| Ruggengraat | **<!--getal:codewereld.ruggengraat-->6471<!--/getal--> van <!--getal:codewereld.paden-->6959<!--/getal--> paden (<!--getal:codewereld.ruggengraatPct-->93<!--/getal-->%) staan in meer dan één register** |
-| Brug route → bestand | <!--getal:codewereld.brugPaden-->5894<!--/getal--> paden, uit **2** registers |
-| Verschillen in die brug | 1, getoetst op <!--getal:codewereld.brugToetsbaar-->5691<!--/getal--> paden (<!--getal:codewereld.brugDekkingPct-->96.6<!--/getal-->%) — soort: zie §0.3 |
-| Bronbereik **structuur** | <!--getal:codewereld.bronGenoemd-->6094<!--/getal--> van <!--getal:codewereld.bronBestanden-->6094<!--/getal--> (<!--getal:codewereld.bronPct-->100<!--/getal-->%) — welke functies er wonen, wie ervan afhangt |
-| Bronbereik **gedrag** | **<!--getal:codewereld.bronGedrag-->4797<!--/getal--> van 3987 (<!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->%)** — schrijft het, is het bewezen, is het herhaalbaar |
-| — gedrag in `server/` | <!--getal:codewereld.bronServerPct-->89.5<!--/getal-->% |
-| — gedrag in `public/` | <!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->% |
+| As **symbool** | <!--getal:codewereld.symboolSleutels-->29911<!--/getal--> symbolen — *stond op 0 tot 3 september 2026, zie §0.2* |
+| Ruggengraat | **<!--getal:codewereld.ruggengraat-->6669<!--/getal--> van <!--getal:codewereld.paden-->7261<!--/getal--> paden (<!--getal:codewereld.ruggengraatPct-->91.8<!--/getal-->%) staan in meer dan één register** |
+| Brug route → bestand | <!--getal:codewereld.brugPaden-->6082<!--/getal--> paden, uit **2** registers |
+| Verschillen in die brug | 1, getoetst op <!--getal:codewereld.brugToetsbaar-->5801<!--/getal--> paden (<!--getal:codewereld.brugDekkingPct-->95.4<!--/getal-->%) — soort: zie §0.3 |
+| Bronbereik **structuur** | <!--getal:codewereld.bronGenoemd-->6937<!--/getal--> van <!--getal:codewereld.bronBestanden-->6945<!--/getal--> (<!--getal:codewereld.bronPct-->99.9<!--/getal-->%) — welke functies er wonen, wie ervan afhangt |
+| Bronbereik **gedrag** | **<!--getal:codewereld.bronGedrag-->6830<!--/getal--> van 3987 (<!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->%)** — schrijft het, is het bewezen, is het herhaalbaar |
+| — gedrag in `server/` | <!--getal:codewereld.bronServerPct-->98.9<!--/getal-->% |
+| — gedrag in `public/` | <!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->% |
 
 Vier dingen volgen daaruit, en ze zijn belangrijker dan het plan zelf.
 
-**De Codewereld is te bouwen, maar op de as ROUTE.** <!--getal:codewereld.ruggengraatPct-->93<!--/getal-->% van de paden staat in
+**De Codewereld is te bouwen, maar op de as ROUTE.** <!--getal:codewereld.ruggengraatPct-->91.8<!--/getal-->% van de paden staat in
 meer dan één register: er is een echte ruggengraat, geen verzameling losse
 lenzen. Dat is de sterkste uitslag hier.
 
@@ -53,9 +53,9 @@ en er daarna een meter bij zoeken.
 Over **0,7%** van de paden viel er iets te vergelijken; over de rest sprak
 niemand tegen omdat er niemand tweede was. De meter zei daarom `niet vast te
 stellen` en geen `0` — dezelfde regel als in `BESTUUR.md`. Die tweede bron is er
-sinds 3 september (§0.3) en de dekking staat nu op <!--getal:codewereld.brugDekkingPct-->96.6<!--/getal-->%.
+sinds 3 september (§0.3) en de dekking staat nu op <!--getal:codewereld.brugDekkingPct-->95.4<!--/getal-->%.
 
-**De belofte "80–95% zonder bron te beantwoorden" haalt vandaag <!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->%** —
+**De belofte "80–95% zonder bron te beantwoorden" haalt vandaag <!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->%** —
 en stond op 33% voordat de schermen erbij kwamen. Over de meerderheid van de
 bronbestanden zegt geen enkel register iets over gedrag: `server/accounts/`
 vrijwel volledig, de hele `server/ai-*`-familie. Dat is de eerlijke bovengrens
@@ -64,7 +64,7 @@ maar omdat ze vrijwel allemaal op ROUTES kijken en een groot deel van de code
 geen route is.
 
 Het getal staat gesplitst omdat het gemengde cijfer een verschil verbergt:
-`server/` haalt <!--getal:codewereld.bronServerPct-->89.5<!--/getal-->%, `public/` <!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->%. Dat tweede was **6,6%** tot
+`server/` haalt <!--getal:codewereld.bronServerPct-->98.9<!--/getal-->%, `public/` <!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->%. Dat tweede was **6,6%** tot
 `SCHERMGEDRAG.json` er was (§0.5) — over de schermen wisten de registers
 toen niets over gedrag, en een Architect die gevraagd wordt waarom een knop niet
 werkt, stond daarmee meteen op niveau 3 van de ladder hieronder. Ook nu nog
@@ -77,7 +77,7 @@ verschilt.
 parser in `scripts/ast/` (lexer, recursive-descent parser, walker — geen enkele
 dependency) is over de hele serverboom gehaald:
 
-**<!--getal:codewereld.geparsed-->4700<!--/getal--> bestanden geparsed, <!--getal:codewereld.parseFout-->0<!--/getal--> gefaald, <!--getal:codewereld.symbolen-->20181<!--/getal--> benoemde
+**<!--getal:codewereld.geparsed-->5422<!--/getal--> bestanden geparsed, <!--getal:codewereld.parseFout-->0<!--/getal--> gefaald, <!--getal:codewereld.symbolen-->22239<!--/getal--> benoemde
 symbolen, in vijf seconden.**
 
 Nul gefaald telt hier dubbel, want deze parser gooit op wat hij niet begrijpt in
@@ -134,8 +134,8 @@ elke dekkingsvraag triviaal waar; alleen de tweede teller zegt nog iets.
 bronboom aflopen (dat doet `SCHRIJFANALYSE.json`) maar het de **router** vragen —
 wat de server werkelijk aanbiedt — en daar de plek in de bron bij zoeken.
 
-<!--getal:routebron.vergeleken-->4915<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->4896<!--/getal--> geven hetzelfde bestand,
-**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->19<!--/getal--> verschil dat er geen is.
+<!--getal:routebron.vergeleken-->5025<!--/getal--> routes kennen beide wegen (was 32), <!--getal:routebron.gelijk-->5025<!--/getal--> geven hetzelfde bestand,
+**<!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken** en <!--getal:routebron.verouderd-->0<!--/getal--> verschil dat er geen is.
 
 Dat ene verschil is de opbrengst van de hele oefening. `POST /api/auth/me` staat
 volgens de router in `inlog-pas.js` en volgens `SCHRIJFANALYSE.json` in
@@ -158,8 +158,8 @@ twee betekenissen is precies wat `SEMANTIEK.json` hier 99 keer heeft geteld.
 
 **Gat 2 — over de schermen wisten de registers niets** (gedragsdekking 6,6%).
 `scripts/schermroutes.js` → `SCHERMROUTES.json` (`npm run schermroutes`) leest
-per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->497<!--/getal--> schermen,
-<!--getal:schermroutes.paden-->1864<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2181<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->91<!--/getal--> voorvoegsels.
+per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->543<!--/getal--> schermen,
+<!--getal:schermroutes.paden-->1982<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2331<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->96<!--/getal--> voorvoegsels.
 Daarmee bestaat de keten **scherm → route** die een impactvraag nodig heeft.
 
 **Correctie op een eerdere versie van deze paragraaf.** Hier stond dat `public/`
@@ -167,7 +167,7 @@ daarmee van 6,6% naar 26,6% gedragsdekking ging. Dat was onjuist.
 `SCHERMROUTES.json` legt een RELATIE (welk scherm noemt welk pad) en doet geen
 uitspraak over gedrag: niet of er geschreven wordt, niet of het klopt, niet of
 het bewezen is. De gedragsteller staat onveranderd op
-<!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->% voor `public/`; wat er wél bij kwam heeft sinds §0.4 een
+<!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->% voor `public/`; wat er wél bij kwam heeft sinds §0.4 een
 eigen teller.
 
 Met de **lexer** en niet de parser, want de 303 bundeldelen parsen niet maar
@@ -197,11 +197,11 @@ geldt:
    bestaan er". Daardoor heette `/api/instant-reality/event` dood terwijl de
    router hem gewoon aanbiedt — zijn routebestand staat op één regel, dus de
    bronindex vond hem niet. `ROUTEBRON.json` draagt daarom **twee** lijsten:
-   `alleRoutes` (<!--getal:routebron.routerRoutes-->5751<!--/getal-->, bestaan) en `perRoute` (met bestand), en
+   `alleRoutes` (<!--getal:routebron.routerRoutes-->5799<!--/getal-->, bestaan) en `perRoute` (met bestand), en
    <!--getal:routebron.zonderBestand-->4<!--/getal--> routes zitten wél in de eerste en niet in de tweede.
 
-Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->1864<!--/getal--> exacte paden zijn tegen
-<!--getal:routebron.routerRoutes-->5751<!--/getal--> echte routes gehouden.
+Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->1982<!--/getal--> exacte paden zijn tegen
+<!--getal:routebron.routerRoutes-->5799<!--/getal--> echte routes gehouden.
 
 ### 0.4 De aanroepgraaf en de brug route → symbool (3 september 2026)
 
@@ -311,9 +311,9 @@ boom, dan is hij het, wat hij ook beweert).
 
 | teller | wat het zegt | stand |
 |---|---|---|
-| structuur | dit bestand bestaat, en dit woont erin | <!--getal:codewereld.bronPct-->100<!--/getal-->% |
-| relatie | waar hangt het mee samen, welk scherm gebruikt het | <!--getal:codewereld.relatie-->6094<!--/getal--> bestanden |
-| **gedrag** | schrijft het, klopt het, is het bewezen | **<!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->%** |
+| structuur | dit bestand bestaat, en dit woont erin | <!--getal:codewereld.bronPct-->99.9<!--/getal-->% |
+| relatie | waar hangt het mee samen, welk scherm gebruikt het | <!--getal:codewereld.relatie-->6906<!--/getal--> bestanden |
+| **gedrag** | schrijft het, klopt het, is het bewezen | **<!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->%** |
 
 Alleen die laatste is de bovengrens voor een Architect die over gedrag wordt
 bevraagd, en juist die bewoog bij deze ronde niet: hij bleef op 33,4% en ging
@@ -322,7 +322,7 @@ pas omhoog toen er in §0.5 een echte gedragsmeting bij kwam.
 ### 0.5 Gedrag voor `public/` (3 september 2026)
 
 Het grootste gat uit §7 was: over een scherm was geen enkele gedragsuitspraak te
-doen (<!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->% — daarvóór 6,6%). `scripts/schermgedrag.js` →
+doen (<!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->% — daarvóór 6,6%). `scripts/schermgedrag.js` →
 `SCHERMGEDRAG.json` (`npm run schermgedrag`) lost dat op zonder iets nieuws te
 meten: het **stelt samen** uit metingen die er al zijn.
 
@@ -334,8 +334,8 @@ EXECUTION_MAP    welke rol vraagt hij, wat is het bewijs waard
 IDEMPROEF        wat doet een tweede aanroep
 ```
 
-<!--getal:schermgedrag.schermen-->497<!--/getal--> schermen, waarvan <!--getal:schermgedrag.metGrond-->420<!--/getal--> met een echte uitspraak:
-<!--getal:schermgedrag.schrijftJa-->121<!--/getal--> schermen kunnen via de API iets veranderen, <!--getal:schermgedrag.verzwakt-->384<!--/getal--> raken een route
+<!--getal:schermgedrag.schermen-->538<!--/getal--> schermen, waarvan <!--getal:schermgedrag.metGrond-->450<!--/getal--> met een echte uitspraak:
+<!--getal:schermgedrag.schrijftJa-->134<!--/getal--> schermen kunnen via de API iets veranderen, <!--getal:schermgedrag.verzwakt-->373<!--/getal--> raken een route
 met verzwakt bewijs, en **<!--getal:schermgedrag.bewezen-->0<!--/getal--> schermen raken uitsluitend bewezen routes** — dat
 laatste is geen verrassing (`VERTROUWEN.json` staat huisbreed op 0 bewezen)
 maar het staat nu per scherm.
@@ -364,7 +364,7 @@ uitkomst.
 
 #### Dezelfde val, een derde keer — en nu vooraf gezien
 
-<!--getal:schermgedrag.zonderGrond-->77<!--/getal--> van de 368 schermen krijgen `niet vast te stellen`, elk met een reden:
+<!--getal:schermgedrag.zonderGrond-->88<!--/getal--> van de 368 schermen krijgen `niet vast te stellen`, elk met een reden:
 134 bouwen hun paden op uit een sjabloon of een optelling, 3 noemen een stam.
 Die schermen staan wél in het register — dat is de helft van zijn waarde — maar
 ze mogen niet als dekking tellen. Anders stijgt de gedragsteller doordat er een
@@ -372,7 +372,7 @@ meter bij komt die over een derde van zijn onderwerp zwijgt.
 
 Een register mag daarom nu `zonderUitspraak` declareren, en `CODEWERELD.json`
 trekt die bestanden af. Zonder die aftrek stond `public/` op 26,1%; met de
-aftrek op <!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->%. Dat verschil van vijf punten is precies het deel waarover
+aftrek op <!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->%. Dat verschil van vijf punten is precies het deel waarover
 niemand iets weet, en het hoort niet aan onze kant van de streep.
 
 ### 0.6 De runtime-meting — en waarom zij mijn eigen voorspelling omkeerde
@@ -448,8 +448,8 @@ De runtime-meting van §0.6 wees de weg: het contextobject wordt vooral bij het
 `KERNHERKOMST.json` (`npm run kernherkomst`) beantwoordt de vraag die niemand had
 gesteld: welke module legt welke naam in de zak?
 
-<!--getal:kern.namen-->1348<!--/getal--> namen met een herkomst, over <!--getal:kern.vulplekken-->344<!--/getal--> vulplekken, met
-<!--getal:kern.onopgelost-->30<!--/getal--> plekken die niet te volgen zijn — elk met een reden, geen daarvan geraden.
+<!--getal:kern.namen-->1137<!--/getal--> namen met een herkomst, over <!--getal:kern.vulplekken-->363<!--/getal--> vulplekken, met
+<!--getal:kern.onopgelost-->45<!--/getal--> plekken die niet te volgen zijn — elk met een reden, geen daarvan geraden.
 Drie vormen vullen de zak:
 
 ```
@@ -572,7 +572,7 @@ import verstopt.
 
 ### 0.9 De eerste bewezen route — en waarom er nul waren (3 september 2026)
 
-Na §0.8 stond er dat gedrag (<!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->%) alleen omhoog gaat met méér bewijs,
+Na §0.8 stond er dat gedrag (<!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->%) alleen omhoog gaat met méér bewijs,
 en dat `VERTROUWEN.json` huisbreed op **0 bewezen** staat. Dat getal is
 nagetrokken, en het bleek geen achterstand maar een **fout in de bewijsketen**.
 
@@ -716,9 +716,9 @@ sleutels, geen productiegegevens, en een dak op wat er per vraag uit mag.
 
 | Onderdeel | Stand |
 |---|---|
-| Deterministische code-analyse | **staat** — <!--getal:codewereld.registers-->217<!--/getal--> registers, alle uit `scripts/`, geen model |
+| Deterministische code-analyse | **staat** — <!--getal:codewereld.registers-->219<!--/getal--> registers, alle uit `scripts/`, geen model |
 | Scheiding runtime ↔ bron | **staat**, en afgedwongen (`test/codegrens.test.js`) |
-| Ruggengraat op route | **staat** — <!--getal:codewereld.ruggengraatPct-->93<!--/getal-->%, gemeten |
+| Ruggengraat op route | **staat** — <!--getal:codewereld.ruggengraatPct-->91.8<!--/getal-->%, gemeten |
 | Symboolas | **staat** — `SYMBOLEN.json`, §0.2 |
 | Codewereld als één object | **een stap weg** — drie assen, en de brug route→bestand heeft sinds §0.3 twee bronnen |
 | Brug scherm → route | **staat** — `SCHERMROUTES.json`, §0.3 |
@@ -814,23 +814,23 @@ meter dan zelf zijn tegenvoorbeeld kiest.
 Beide zijn gedicht op 3 september 2026, en de meting staat in §0.3:
 
 1. **De brug route → bestand heeft een tweede bron** (`ROUTEBRON.json`):
-   <!--getal:codewereld.brugDekkingPct-->96.6<!--/getal-->% toetsbaar in plaats van 0,7%, met <!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken.
-2. **`public/` heeft gedragsdekking** (`SCHERMROUTES.json`): <!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->% in plaats
+   <!--getal:codewereld.brugDekkingPct-->95.4<!--/getal-->% toetsbaar in plaats van 0,7%, met <!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken.
+2. **`public/` heeft gedragsdekking** (`SCHERMROUTES.json`): <!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->% in plaats
    van 6,6%, en de keten scherm → route bestaat.
 
 ### Wat daarmee de eerstvolgende stap is
 
 De aanroepgraaf en de brug route → symbool staan sinds §0.4; de impactketen loopt
 van scherm tot functie. Wat de Architect nog steeds tegenhoudt is één ding, en
-het is niet de graaf: **over gedrag weet dit huis <!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->%** — structuur
+het is niet de graaf: **over gedrag weet dit huis <!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->%** — structuur
 100%, relaties compleet, gedrag een derde. Een Architect die daarop wordt losgelaten,
 beantwoordt "waar staat het" en "wat hangt ermee samen" uitstekend en "klopt het"
 niet.
 
 Drie stappen, in deze volgorde:
 
-1. ~~**Gedragsdekking van `public/`**~~ — gedaan in §0.5: 6,6% → <!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->%.
-   Wat er nu nog onder zit zijn de <!--getal:schermgedrag.zonderGrond-->77<!--/getal--> schermen die hun paden opbouwen; die
+1. ~~**Gedragsdekking van `public/`**~~ — gedaan in §0.5: 6,6% → <!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->%.
+   Wat er nu nog onder zit zijn de <!--getal:schermgedrag.zonderGrond-->88<!--/getal--> schermen die hun paden opbouwen; die
    zijn statisch niet te volgen en vallen onder punt 2.
 2. ~~**De <!--getal:graaf.contextobject-->20795<!--/getal--> contextobject-aanroepen via een runtime-meting**~~ — gemeten in
    §0.6, en de uitkomst keert de stap om: maar <!--getal:context.metSpoor-->213<!--/getal--> routes reiken tijdens een
@@ -838,13 +838,13 @@ Drie stappen, in deze volgorde:
    statisch zichtbaar. Wat overblijft voor runtime is de late binding, en dat is
    klein.
 3. ~~**`kern.save` terugvoeren naar de module die hem erin zette**~~ — gedaan in
-   §0.7. Het wás goedkoper dan de runtime-weg: <!--getal:kern.namen-->1348<!--/getal--> namen met een herkomst,
+   §0.7. Het wás goedkoper dan de runtime-weg: <!--getal:kern.namen-->1137<!--/getal--> namen met een herkomst,
    <!--getal:graaf.viaKern-->4899<!--/getal--> nieuwe kanten, en de graaf van 18,1% naar <!--getal:graaf.opgelostPct-->25.4<!--/getal-->%.
 4. **Pas dan de Architect**, met een eerlijke opgave van wat hij niet weet.
 
 Wat er ná deze ronde nog ligt, in volgorde van wat het waard is:
 
-- **De gedragsteller staat op <!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->%** en dat is nog steeds het enige getal dat
+- **De gedragsteller staat op <!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->%** en dat is nog steeds het enige getal dat
   telt voor "klopt het". Structuur en relaties zijn compleet; gedrag is een
   derde. Dat lost geen graaf op — daar is meer BEWIJS voor nodig. §0.9 laat zien
   waar dat op vastzit, en het was niet wat het leek: één helft was een fout in

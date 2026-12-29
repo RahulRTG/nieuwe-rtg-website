@@ -9,6 +9,7 @@ const actie = {
   afgetekend: { door: 'Codex, code and local tests; no human release attestation', op: '2026-09-22' }
 };
 module.exports = { CONTRACTEN: {
+  ...require('./mutatiecontracten-drop').CONTRACTEN,
   'POST /api/bestanden/actie': actie,
   'POST /api/bestanden/wis': {
     mutatieId: 'bestanden.legacy-purge', herkomst: 'mens', semantiek: { klasse: 'hooguitEens' },

@@ -389,7 +389,27 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
      deze toets zakken, en dan hoort de VORM erbij te komen. `token` om dezelfde
      reden (11 oktober 2026): gezin/sessie/intrek en /roteer krijgen een VERSE
      gezinssessie van gezin/inloggen, anders trekken ze die van de wereld in. */
-  const post = async () => ({ status: 200, data: { pas: { id: 'p1' }, code: 'k1',
+  /* DE AGENDA IS DE UITZONDERING: die voorziening zoekt haar EIGEN afspraak terug
+     op titel en datum, en vraagt twee leden met een eigen codenaam. Een vast
+     antwoord kan dat niet, dus houdt de neppe wereld hier per sessie een lijst bij.
+     Een uitnodiging landt als kopie bij de ander, met een eigen id. De locatie gaat
+     net zo: een verse deling bij een bestaande zaak, die de voorziening terugleest. */
+  const agenda = new Map(), van = t => { if (!agenda.has(t)) agenda.set(t, []); return agenda.get(t); };
+  const naamVan = t => 'CN-' + t;
+  let teller = 0;
+  const eigenPost = (pad, lijf, t) => {
+    if (pad === '/api/suppliers') return { suppliers: [{ code: 'ZAAK-1' }] };
+    if (pad === '/api/locatie/mijn') return { actief: [] };
+    if (pad === '/api/locatie/deel') return { ok: true, deel: { id: 'l' + ++teller, supplierCode: lijf.supplierCode, status: 'actief' } };
+    if (pad === '/api/state') return { state: { user: { codename: naamVan(t) } } };
+    if (pad.endsWith('/agenda/toevoegen')) van(t).push({ id: 'a' + ++teller, titel: lijf.titel, datum: lijf.datum });
+    else if (pad === '/api/agenda/uitnodig') {
+      const bron = van(t).find(i => i.id === lijf.id), ander = [...agenda.keys(), 'token'].find(k => naamVan(k) === lijf.codenaam);
+      van(ander).push({ id: 'a' + ++teller, titel: bron.titel, datum: bron.datum, van: naamVan(t), status: 'uitgenodigd' });
+    } else if (pad !== '/api/agenda/bereik') return null;
+    return { ok: true, items: van(t) };
+  };
+  const post = async (pad, lijf, t) => ({ status: 200, data: eigenPost(pad, lijf, t) || { pas: { id: 'p1' }, code: 'k1',
     verzoeken: [{ id: 'v1' }], regel: { id: 'r1' }, factuur: { id: 'F-1' },
     voorstel: { id: 'vs1' },
     /* `id` en `items` sinds het documentcontract een voorziening is (6 oktober 2026):

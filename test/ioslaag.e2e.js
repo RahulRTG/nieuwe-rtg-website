@@ -148,7 +148,7 @@ test('een app-pagina draagt geen woordmerk meer in zijn chrome',
          RTG-woordmerk blijft uit de chrome. De wereld-eyebrow hoort juist bij
          de inhoudelijke DS-kop en bewaart de eigen identiteit van de app. */
       if (await page.locator('html[data-ds]').count()) {
-        await page.waitForSelector('.ds-edge__balk');
+        await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
         const ds = await page.evaluate(() => ({
           merk: document.querySelectorAll('.os-merk, .os-merk-logo, .osbar, .os-kick, img[alt="RTG"]').length,
           identiteit: Array.from(document.querySelectorAll('body .ey, body .ds-label'))

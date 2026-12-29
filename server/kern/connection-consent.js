@@ -64,6 +64,12 @@ function toestand(ledger, input, now) {
   return Number.isFinite(einde) && Number.isFinite(tijd) && einde <= tijd ? STATES.EXPIRED : STATES.ACTIVE;
 }
 
+/* De collecties waarin een toestemmingsledger woont, en of er nu een overgang
+   loopt. De bewijslaag leest dit om ledger en bewijs samen vast te leggen. */
+const EIGENAARS = Object.freeze(['connectionCommunication', 'rendezvous']);
+let overgangen = 0;
+const bezig = () => overgangen > 0;
+
 function consentGebeurtenis(ledger, input, state, opties) {
   if (!ledger || typeof ledger !== 'object') throw new Error('Een toestemmingsledger is vereist.');
   const b = consentNormaliseer(input);
@@ -89,6 +95,7 @@ function consentGebeurtenis(ledger, input, state, opties) {
   const assertion = { subjectRef, state, at, revision: event.revision,
     purpose: b.purpose, capability: b.capability, scope: b.scope, version: b.version };
   ownerProof.mark(event, { purpose: 'authority-transition', factType, eventRef, subjectRef, assertion });
+  overgangen++;
   try {
     const result = trustAuthority.transition({ binding: b, state, at, revision: event.revision,
       eventRef, ownerProof: ownerProof.issue(event), ownerAssertion: assertion });
@@ -102,7 +109,7 @@ function consentGebeurtenis(ledger, input, state, opties) {
     if (bestond) ledger[id] = oud;
     else delete ledger[id];
     throw error;
-  }
+  } finally { overgangen--; }
   return ledger[id];
 }
 
@@ -154,5 +161,5 @@ function wederzijds(ledger, a, b, now) {
 }
 
 module.exports = { STATES, MUTUAL_STATES, normaliseer: consentNormaliseer, sleutel: consentSleutel,
-  record, toestand, grant, revoke, expire, actief: consentActief, wederzijds, propagated,
+  EIGENAARS, bezig, record, toestand, grant, revoke, expire, actief: consentActief, wederzijds, propagated,
   verifyEvidenceProof: ownerProof.verify };

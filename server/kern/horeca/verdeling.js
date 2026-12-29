@@ -30,7 +30,7 @@
 const WIJZEN = ['gelijk', 'product', 'persoon', 'percentage', 'een'];
 
 module.exports = ({ horeca }) => {
-  const { heleCenten, totaal } = horeca;
+  const { heleCenten, regelSom, totaal } = horeca;
 
   /* Verdeel een bedrag over n delen zonder een cent te verliezen: de rest gaat
      naar de eerste delen. Dezelfde som als in schuif.js. */
@@ -38,6 +38,25 @@ module.exports = ({ horeca }) => {
     const basis = Math.floor(bedrag / n);
     const rest = bedrag - basis * n;
     return Array.from({ length: n }, (_, i) => basis + (i < rest ? 1 : 0));
+  }
+
+  // De bestaande productsom, ook voor een afzonderlijke betaalregel. Alleen
+  // de gewichten verschillen: stoelen bij verdelen, bonregels bij selecteren.
+  function evenredig(bedrag, gewichten) {
+    if (!gewichten.length) return [];
+    const bruto = gewichten.reduce((t, x) => t + x, 0);
+    const uit = bruto ? gewichten.map(x => Math.floor(x * bedrag / bruto)) : gewichten.map(() => 0);
+    let rest = bedrag - uit.reduce((t, x) => t + x, 0);
+    for (let i = 0; rest > 0; i = (i + 1) % uit.length, rest--) uit[i] += 1;
+    return uit;
+  }
+
+  function berekenRegels(rek) {
+    const grondslag = (rek.regels || []).map(r => ({ regelId: r.id, centen: regelSom(r) }));
+    const levend = grondslag.filter(r => r.centen > 0), t = totaal(rek);
+    const bedragen = evenredig(t.teBetalen, levend.map(r => r.centen));
+    return { basis: { versie: 1, regels: grondslag, korting: t.korting, fooi: t.fooi, teBetalen: t.teBetalen },
+      delen: levend.map((r, i) => ({ regelId: r.regelId, centen: bedragen[i] })) };
   }
 
   /* De rekensom, zonder bijwerkingen. Geeft { verdeling } of { status, error }. */
@@ -66,17 +85,14 @@ module.exports = ({ horeca }) => {
       const eigen = Object.fromEntries(mensen.map((n) => [n, 0]));
       let gedeeld = 0;
       for (const r of (rek.regels || [])) {
-        const som = heleCenten(r.centen * r.aantal);
+        const som = regelSom(r);
         if (r.gastNr && eigen[r.gastNr] != null) eigen[r.gastNr] += som; else gedeeld += som;
       }
       /* De korting en de fooi hangen aan de hele rekening, dus die gaan
          evenredig mee in plaats van bij een van de gasten te blijven hangen. */
-      const bruto = Object.values(eigen).reduce((t, x) => t + x, 0) + gedeeld;
       const stukken = knip(gedeeld, mensen.length);
       const ruw = mensen.map((n, i) => eigen[n] + stukken[i]);
-      const schaal = bruto ? mensen.map((n, i) => Math.floor(ruw[i] * teBetalen / bruto)) : mensen.map(() => 0);
-      let rest = teBetalen - schaal.reduce((t, x) => t + x, 0);
-      for (let i = 0; rest > 0; i = (i + 1) % mensen.length, rest--) schaal[i] += 1;
+      const schaal = evenredig(teBetalen, ruw);
       uit = mensen.map((n, i) => ({ nr: n, centen: schaal[i] }));
 
     } else if (w === 'persoon' || w === 'percentage') {
@@ -107,5 +123,5 @@ module.exports = ({ horeca }) => {
     return { verdeling: { wijze: w, teBetalen, delen: uit } };
   }
 
-  return { WIJZEN, knip, bereken };
+  return { WIJZEN, knip, bereken, berekenRegels };
 };

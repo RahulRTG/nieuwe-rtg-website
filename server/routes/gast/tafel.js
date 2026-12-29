@@ -1,7 +1,8 @@
 /* Guest OS (deellaag): DE TAFEL -- scannen, aanschuiven en de kaart lezen.
 
    Dit is de plek in het gastdomein waar iemand binnenkomt zonder tafelsleutel:
-   de QR op tafel is hier de sleutel, naast het account dat elke route eist. Dat token is geen gemakje maar de
+   de QR op tafel is hier de sleutel. Alleen een expliciete diner-tafel-QR
+   opent zonder account; overige plekcodes behouden hun accountdeur. Het token is de
    toegangscontrole, en daarom staat er een rem op (`tooManyTries`) -- anders is
    een tafelsessie te raden door genoeg te proberen.
 
@@ -12,8 +13,8 @@
    waarom iets niet besteld kan worden. */
 'use strict';
 
-module.exports = (kern) => {
-  const { app, auth, schoon, findSupplier, beleid, sessie, orderlaag, gastAuth, stuur,
+module.exports = (kern, gastInstap) => {
+  const { app, schoon, findSupplier, beleid, sessie, orderlaag, gastAuth, stuur,
     tooManyTries, noteFailedTry, naad } = kern;
   /* Het doorgeefluik naar de hotellaag komt uit routes/gast.js en leest de
      ECHTE kern op het moment van aanroepen; de folio-laag wordt later gemount. */
@@ -30,6 +31,34 @@ module.exports = (kern) => {
     req.gastBucket = bucket;
     return false;
   };
+  // Pure QR-controle vóór het bestaande replayantwoord. Alleen de echte
+  // handler verbruikt de QR; een retry maakt geen tweede deelnemer.
+  const plekInstap = soort => (req, res, next) => {
+    if (geremd(req, res, soort)) return;
+    const token = (req.body || {}).token, account = req.gastAccount;
+    const b = req.body || {};
+    const nonces = [req.get('Idempotency-Key'), b.idem, b.idempotentieSleutel, b.idempotencyKey];
+    if (!account && soort === 'aanschuif' && nonces.some(nonce => nonce !== undefined &&
+        (typeof nonce !== 'string' || !/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/i.test(nonce))))
+      return res.status(400).json({ code: 'gast-herhaalnonce',
+        error: 'Gebruik voor hervatten een willekeurige sleutel van 16 bytes of een UUIDv4.' });
+    const lees = () => sessie.zaakBijToken(token, { account, verbruik: false });
+    const plek = lees();
+    if (plek?.error) return stuur(res, plek);
+    if (!plek) { noteFailedTry(req.gastBucket, req.ip); return res.status(404).json({
+      error: 'Deze code hoort niet bij een tafel of kamer die wij kennen.', code: 'qr-onbekend' }); }
+    if (plek.soort === 'kamer' && !folioVan(plek.zaakcode, plek.plek))
+      return res.status(409).json({ code: 'geen-verblijf', kamer: plek.plek,
+        error: 'Er staat geen open gastrekening op kamer ' + plek.plek + '. Roomservice loopt via de receptie.' });
+    const toegang = () => {
+      if (account && (typeof req.lidAuthority !== 'function' || !req.lidAuthority(req.routePatroon))) return false;
+      const actueel = lees();
+      return !!actueel && !actueel.error && ['zaakcode', 'plek', 'soort', 'hash', 'gastToegang']
+        .every(k => actueel[k] === plek[k]) && (plek.soort !== 'kamer' || !!folioVan(plek.zaakcode, plek.plek));
+    };
+    if (req.idemNaToegang) return req.idemNaToegang(toegang, next);
+    next();
+  };
 
   /* De kaart van een zaak. De opbouw staat sinds 23 augustus 2026 in
      kern/horeca/kaart.js en niet meer hier: de bediening leest op de PDA
@@ -42,42 +71,32 @@ module.exports = (kern) => {
      Geeft nog geen sessie: eerst zie je waar je bent en wat er speelt. Pas bij
      aanschuiven ontstaat er een deelnemer. Dat scheelt lege deelnemers op elke
      rekening van iedereen die per ongeluk scant. */
-  app.post('/api/gast/tafel', auth, (req, res) => {
-    if (geremd(req, res, 'qr')) return;
-    const plek = sessie.zaakBijToken((req.body || {}).token);
+  app.post('/api/gast/tafel', gastInstap, plekInstap('qr'), (req, res) => {
+    const plek = sessie.zaakBijToken((req.body || {}).token, { account: req.gastAccount });
+    if (plek?.error) return stuur(res, plek);
     if (!plek) { noteFailedTry(req.gastBucket, req.ip); return res.status(404).json({ error: 'Deze code hoort niet bij een tafel of kamer die wij kennen.', code: 'qr-onbekend' }); }
     const s = findSupplier(plek.zaakcode);
-    /* Bij een KAMER wordt hier al gekeken of er een gastrekening op staat, dus
-       voordat iemand een kaart doorbladert. Wie is uitgecheckt hoort dat meteen
-       te lezen in plaats van pas bij het bestellen. */
-    if (plek.soort === 'kamer' && !folioVan(plek.zaakcode, plek.plek)) {
-      return res.status(409).json({ error: 'Er staat geen open gastrekening op kamer ' + plek.plek +
-        '. Roomservice loopt via de receptie.', code: 'geen-verblijf', kamer: plek.plek });
-    }
     const bestaand = sessie.rekeningVoorPlek(plek.zaakcode, plek.soort, plek.plek, { open: false });
     res.json({ ok: true, zaak: { code: plek.zaakcode, naam: s ? s.name : plek.zaakcode, plaats: s ? s.city : null },
-      soort: plek.soort, plek: plek.plek, tafel: plek.soort === 'tafel' ? plek.plek : null,
+      soort: plek.soort, plek: plek.plek, gastToegang: plek.gastToegang || null, tafel: plek.soort === 'tafel' ? plek.plek : null,
       kamer: plek.soort === 'kamer' ? plek.plek : null,
       beleid: beleid.beleidVan(plek.zaakcode),
       lopendeRekening: bestaand && !bestaand.error ? { gasten: (bestaand.deelnemers || []).length, regels: bestaand.regels.length } : null,
       kaart: kaartVanZaak(plek.zaakcode) });
   });
 
-  /* ---------- aanschuiven ----------
-     Alleen met een account (eigenaarsbesluit 19 oktober 2026). De deelnemer
-     wordt de CODENAAM van dat account (kern/gast/naad.js), en die staat ook als
-     `account` bij de deelnemer: gastAuth laat de tafelsleutel alleen werken
-     voor de sessie die aanschoof. Een meegestuurde naam telt niet meer -- de
-     codenaam is genoeg om te weten wie welk biertje bestelde, en is bewust
-     NIET de echte naam. */
-  app.post('/api/gast/aanschuiven', auth, (req, res) => {
-    if (geremd(req, res, 'aanschuif')) return;
+  /* Alleen de servergelezen uitgifte bepaalt of accountloos aanschuiven mag.
+     Een account houdt zijn codenaam en binding; de Diner-gast krijgt Gast N. */
+  app.post('/api/gast/aanschuiven', gastInstap, plekInstap('aanschuif'), (req, res) => {
     const b = req.body || {};
-    const plek = sessie.zaakBijToken(b.token);
+    const plek = sessie.zaakBijToken(b.token, { account: req.gastAccount });
+    if (plek?.error) return stuur(res, plek);
     if (!plek) { noteFailedTry(req.gastBucket, req.ip); return res.status(404).json({ error: 'Deze code hoort niet bij een tafel die wij kennen.', code: 'qr-onbekend' }); }
+    const account = req.gastAccount ? naad.handleVan(req.session) : null;
     const uit = sessie.schuifAan(plek.zaakcode, plek.plek, {
       soort: plek.soort, folioVan,
-      codenaam: naad.handleVan(req.session), account: naad.handleVan(req.session), lid: true,
+      codenaam: account, account, lid: !!account,
+      plekbewijs: plek.gastToegang === 'diner-tafel' ? plek : undefined,
       /* De leeftijd telt alleen als hij GEVERIFIEERD is. Een gast die zelf
          invult dat hij 19 is, opent hier geen alcoholdeur: beleid.js kijkt naar
          `leeftijdGeverifieerd`, en dat vlaggetje kan een gast niet zetten. */

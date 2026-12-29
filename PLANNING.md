@@ -42,8 +42,8 @@ beveiliging, festival, taxi, ov, verblijf, school):
 
 | | velden | in álle domeinen | in de helft | in precies één |
 |---|---|---|---|---|
-| ruim | <!--getal:planvorm.velden-->269<!--/getal--> | <!--getal:planvorm.inAlle-->0<!--/getal--> | 0 | <!--getal:planvorm.domeineigenPct-->91.8<!--/getal--> % |
-| smal | <!--getal:planvorm.smalVelden-->48<!--/getal--> | 0 | 0 | <!--getal:planvorm.smalDomeineigenPct-->97.9<!--/getal--> % |
+| ruim | <!--getal:planvorm.velden-->357<!--/getal--> | <!--getal:planvorm.inAlle-->0<!--/getal--> | 0 | <!--getal:planvorm.domeineigenPct-->91.6<!--/getal--> % |
+| smal | <!--getal:planvorm.smalVelden-->69<!--/getal--> | 0 | 0 | <!--getal:planvorm.smalDomeineigenPct-->98.6<!--/getal--> % |
 
 Platformbreed is 70,4 % van de velden domeineigen (`OBJECTMODEL.json`, 1441 van
 2046). **De plandomeinen zijn dus mínder verwant dan een willekeurige doorsnede

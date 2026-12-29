@@ -338,3 +338,80 @@ test('zitten lid en medewerker op een ander proces, dan komt het gesprek ook tot
     fs.rmSync(TMP, { recursive: true, force: true });
   }
 });
+
+/* De kern zonder server, met een klok die wij zetten: twee minuten wachten of
+   vijfduizend gesprekken voeren hoort niet in een toets. */
+function kern(data = {}) {
+  const teller = { vers: 0 }, zaken = new Map(), regels = [], post = [], kantoor = [], lid = [];
+  const db = { data, verversVerzoekCollectie: async () => { teller.vers += 1; } };
+  let n = 0;
+  const maak = { vind: id => zaken.get(id) || null,
+    open: ({ melder }) => { const z = { id: 'SUP-' + (++n), melder }; zaken.set(z.id, z); return { zaak: z }; } };
+  const g = require('../server/kern/service/gesprek')({ db, save() {}, crypto: require('node:crypto'), zaken: maak,
+    loop: { noteer: (z, r) => regels.push(r), zetStand() {}, bericht: (id, b) => post.push(b) },
+    sseToCustomer: (m, _s, b) => lid.push(b.kind), sseToOffice: (_s, b, voor) => kantoor.push([b.kind, voor]) });
+  return { g, db, teller, regels, post, kantoor, lid };
+}
+const minuten = m => new Date(Date.now() - m * 60000).toISOString();
+
+test('kijken naar gesprekken legt op een lege database niets aan', async () => {
+  const k = kern();
+  assert.deepEqual(await k.g.rij(), []);
+  assert.deepEqual(await k.g.mijne('user-1'), []);
+  assert.equal((await k.g.eind('GSP-X', {})).status, 404);
+  assert.deepEqual(Object.keys(k.db.data), [], 'een lezing maakte de lijst aan; PostgreSQL weigert dat zonder save');
+  await k.g.bel({ melder: 'user-1', tier: 'business' });
+  assert.equal(k.db.data.serviceGesprekken.length, 1);
+});
+
+test('een verlopen oproep is gemist, ook als het lid daarna pas ophangt', async () => {
+  const k = kern();
+  const { gesprek } = await k.g.bel({ melder: 'user-1', tier: 'business' });
+  k.db.data.serviceGesprekken[0].at = minuten(3);
+  assert.equal((await k.g.eind(gesprek.id, { melder: 'user-2' })).status, 404, 'een ander hing dit gesprek op');
+  assert.equal((await k.g.eind(gesprek.id, { melder: 'user-1' })).status, undefined);
+  assert.equal(k.regels.at(-1).naar, 'gemist');
+  assert.match(k.post[0].tekst, /niet opgenomen/);
+});
+
+test('bij een volle lijst gaat het oudste afgelopen gesprek weg, nooit een lopend', async () => {
+  const oud = Array.from({ length: 5000 }, (_, i) => ({ id: 'GSP-' + i, melder: 'user-' + i, status: 'beeindigd', at: minuten(9000 - i) }));
+  const lopend = { id: 'GSP-LOPEND', melder: 'user-L', status: 'bezig', mens: 'user-9', at: minuten(9999) };
+  const k = kern({ serviceGesprekken: [...oud.slice(1), lopend] });
+  k.db.data.serviceGesprekken.splice(40, 0, { ...oud[0], at: minuten(9500) });
+  k.db.data.serviceGesprekken.splice(50, 1);
+  await k.g.bel({ melder: 'user-nieuw', tier: 'business' });
+  const over = k.db.data.serviceGesprekken;
+  assert.equal(over.length, 5000);
+  assert.ok(over.some(g => g.id === 'GSP-LOPEND'), 'het lopende gesprek viel uit de lijst');
+  assert.ok(!over.some(g => g.id === 'GSP-0'), 'het oudste afgelopen gesprek bleef staan');
+  assert.equal((await k.g.rij())[0].melder, 'user-nieuw', 'de nieuwste oproep staat niet vooraan');
+});
+
+test('wie zijn kantoortoegang verliest, blijft niet aan de lijn', async () => {
+  const k = kern();
+  const a = (await k.g.bel({ melder: 'user-1', tier: 'business' })).gesprek.id;
+  const b = (await k.g.bel({ melder: 'user-2', tier: 'business' })).gesprek.id;
+  await k.g.neem(a, { mens: 'user-8' }); await k.g.neem(b, { mens: 'user-9' });
+  const volgorde = [];
+  const sluit = dienst => require('../server/kern/kantoor/intrekking')({ sessions: new Map([['t', { role: 'office', lidKey: 'user-8', sid: 's1' }]]),
+    accounts: { trekInSessie: async () => { volgorde.push('sessie'); } }, sseClients: [], gesprekken: () => dienst }).sluitKantoorVan('user-8');
+  await sluit({ eindVanMens: async m => { volgorde.push('gesprek'); return k.g.eindVanMens(m); } });
+  assert.deepEqual(volgorde, ['gesprek', 'sessie']);
+  assert.deepEqual(k.db.data.serviceGesprekken.map(g => g.status).sort(), ['beeindigd', 'bezig'], 'ook het gesprek van een collega stopte');
+  assert.deepEqual(k.lid, ['hangup']);
+  assert.deepEqual(k.kantoor.at(-1), ['hangup', { mens: 'user-8', balie: true }]);
+  volgorde.length = 0;
+  assert.equal((await sluit({ eindVanMens: async () => { throw new Error('stuk'); } })).sessies, 1);
+  assert.deepEqual(volgorde, ['sessie'], 'een fout bij het gesprek hield het intrekken tegen');
+});
+
+test('verversen leest op SQLite alleen het nieuws en geeft een fout door', async () => {
+  const maak = require('../server/db/verzoekbron');
+  const kreeg = [];
+  await maak({ store: 'sqlite', sqlite: { pollSqlite: o => kreeg.push(o) } })('serviceGesprekken');
+  assert.deepEqual(kreeg, [{ streng: true }]);
+  const poll = require('../server/db/sqlite-poll')({ lees() { throw new Error('schijf weg'); } });
+  assert.throws(() => poll({ streng: true }), /schijf weg/);
+  assert.doesNotThrow(() => poll(), 'de achtergrondronde hoort door te lopen');
+});

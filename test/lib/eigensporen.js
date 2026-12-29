@@ -16,8 +16,10 @@
    de gast in zijn huis, de genodigde bij zijn afspraak, de vriend van zijn lijstje. */
 const assert = require('node:assert/strict');
 
-// de Nederlandse dag, net als de server: de UTC-dag loopt 's nachts achter
-const dag = (n) => new Date(Date.parse(require('../../server/kern/tijdzone').datumIn() + 'T00:00:00Z') + n * 86400000).toISOString().slice(0, 10);
+const { datumIn, plusDagen } = require('../../server/kern/tijdzone');
+
+// 'vandaag' is de dag van het huis, niet die van UTC: na middernacht in Amsterdam is het in UTC nog gisteren
+const dag = (n) => plusDagen(datumIn(), n);
 
 /* Twee leden verbinden, zoals leden dat doen: een verzoek en een ja. Een keer is genoeg, ook
    als zij daarna in omgekeerde volgorde langskomen. */

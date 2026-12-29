@@ -16,7 +16,7 @@
 const { VAK_GENRES } = require('./genres');
 
 function maakVakwerk({ db, save, anthropic, findSupplier, boekingenVanZaak, ordersVanZaak, schoon,
-  crypto, notify, notifySupplier, sseToCustomer, sseToSupplier, boekingenVoegToe }) {
+  crypto, notify, notifySupplier, sseToCustomer, sseToSupplier, boekingenVoegToe, bewerkCollectie }) {
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
   const vandaagStr = () => new Date().toISOString().slice(0, 10);
   const rond = n => Math.round((Number(n) || 0) * 100) / 100;
@@ -109,8 +109,37 @@ function maakVakwerk({ db, save, anthropic, findSupplier, boekingenVanZaak, orde
   // de gedeelde ctx voor de deelbestanden
   const ctx = { db, save, anthropic, findSupplier, boekingenVanZaak, ordersVanZaak, scho, vandaagStr, rond,
     datumVan, tijdVan, geldDag, genreVan, isVak, geldigeTijd, naarMin, naarTijd, publiek, bord, VAK_GENRES,
-    crypto, notify, notifySupplier, sseToCustomer, sseToSupplier, boekingenVoegToe };
-  const api = { GENRES: VAK_GENRES, isVak, bord };
+    crypto, notify, notifySupplier, sseToCustomer, sseToSupplier, boekingenVoegToe, bewerkCollectie };
+  const claim = require('./boekingsclaim')(ctx);
+  ctx.boekingsWerk = claim.werk; ctx.claimGesloten = claim.gesloten;
+  // Een zorglezing schrijft haar eigen inzagejournaal. Die gebeurt pas na
+  // de capaciteitscommit en nooit binnen de synchrone collectiecallback.
+  async function boekingVraag(boeking, tijd, opties, leesZorg) {
+    const r = await claim.plaatsAanvraag(boeking, tijd, opties);
+    if (r.error || !leesZorg) return r;
+    const open = status => ({ status: status || 503, code: 'BOEKING_ZORG_OPEN', ref: boeking.ref,
+      boekingAangevraagd: true, zorgKoppeling: 'open',
+      error: 'Uw aanvraag is vastgelegd. De zorgkoppeling is nog niet voltooid; bekijk uw bestaande boeking.' });
+    if (opties.actueel() !== true) return open(403);
+    try {
+      const zorg = leesZorg();
+      if (zorg && typeof zorg.then === 'function') throw Error('De zorg-eigenaar moet synchroon lezen.');
+      const uit = await claim.werk(opties, w => {
+        const b = w.boekingen.find(x => x.ref === boeking.ref && x.customerKey === boeking.customerKey &&
+          x.supplierCode === boeking.supplierCode);
+        if (!b || ['geweigerd', 'geannuleerd', 'terugbetaald'].includes(b.status))
+          return { status: 409, error: 'De aanvraag is intussen gewijzigd.' };
+        b.zorg = zorg == null ? null : JSON.parse(JSON.stringify(zorg));
+        return { ok: true, boeking: JSON.parse(JSON.stringify(b)) };
+      });
+      return uit.error ? open(uit.status) : uit;
+    } catch (e) {
+      require('../../log').log.uitzondering(e, { bron: 'boeking-zorgkoppeling', ref: boeking.ref });
+      return open(503);
+    }
+  }
+  const { werk, gesloten, plaatsAanvraag, ...claimApi } = claim;
+  const api = { GENRES: VAK_GENRES, isVak, bord, ...claimApi, boekingVraag };
   Object.assign(api, require('./agenda')(ctx), require('./advies')(ctx),
     require('./pro')(ctx), require('./pro2')(ctx), require('./pro3')(ctx), require('./pro4')(ctx));
   return { vakwerk: api };

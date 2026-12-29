@@ -60,7 +60,7 @@ kern.berichten = require('../kern/berichten')({ db, save, bijeen, inBundel, soci
    hergebruikt) en voor kern.care. */
 require('./kernlaag4-comm')(kern, hulp);
 
-Object.assign(kern, require('./care')({ db, save, crypto, schoon, notify,
+Object.assign(kern, require('./care')({ db, save, crypto, schoon, notify, demoAanbod: kern.DEMO === true, persoonseis: kern.persoonseis,
   zorgVoor: kern.zorgVoor, zorgMee: kern.zorgMee,
   metingVanBehandelaar: (...a) => kern.metingVanBehandelaar(...a),
   betaalZaak: (...a) => kern.pay.betaalZaak(...a) }));

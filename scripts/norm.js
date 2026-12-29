@@ -200,13 +200,44 @@ const METERS = [
      zijn lokaal en de keten twee kwaliteitswerelden, en dan is een groene lokale
      ronde iets anders dan een groen vinkje.
 
-     ALLEEN OMLAAG, en niet omdat elk mechanisme lokaal MOET kunnen draaien: zeven
-     van de zestien lezen een artefact uit een andere job en kunnen hier per
-     definitie niet. Die staan in de teller omdat ze eerlijk geteld horen te
-     worden, niet omdat ze weg moeten. Wat de tand tegenhoudt is de andere kant:
-     er mag geen bewijs BIJKOMEN dat alleen GitHub kan leveren zonder dat iemand
-     dat opschrijft. */
-  { sleutel: 'bewijsAlleenKeten', richting: 'omlaag', wat: 'bewijsmechanismen die alleen in de keten draaien en niet lokaal (uit BEWIJSLADDER.json)' },
+     ALLEEN OMLAAG, met behoud van de volledige historische noemer.
+     telling.alleenKeten telt alle niet-lokale mechanismen. De nieuwe velden
+     alleenKetenLokaliseerbaar en ketenEigen verklaren het totaal, maar een
+     andere klasse verlaagt deze meter niet. */
+  { sleutel: 'bewijsAlleenKeten', richting: 'omlaag', wat: 'alle bewijsmechanismen die uitsluitend in de keten zijn gepland (uit BEWIJSLADDER.json)' },
+  /* WAT VAN NATURE ALLEEN IN DE KETEN KAN (BEWIJSLADDER.json,
+     telling.ketenEigen; eigenaarsbesluit D3 van 21 december 2026).
+
+     Een mechanisme telt hier als zijn rijen een klasse uit een gesloten
+     verzameling bewijzen (scripts/lib/ketenklasse.js): een geheim dat de rij
+     gebruikt, een invoer die een andere run noemt, een platform buiten het
+     profiel, de live productie of de duur van de GitHub-runners (een kleine
+     bewaakte restlijst), of een bestand dat alleen zo'n mechanisme maakt.
+
+     Een eigen ratel, ALLEEN OMLAAG. Niet omdat zo'n mechanisme weg moet, maar
+     omdat er geen bewijs mag BIJKOMEN dat alleen GitHub kan leveren zonder dat
+     iemand dat opschrijft. Schuift een mechanisme van alleenKeten hierheen
+     (iemand geeft het een geheim of een macOS-runner), dan blijft die totaaltand gelijk en
+     stijgt deze: een versoepeling met een notitie, geen gratis daling. */
+  { sleutel: 'bewijsKetenEigen', richting: 'omlaag', wat: 'bewijsmechanismen die van nature alleen in de keten kunnen draaien, met een bewezen klasse (uit BEWIJSLADDER.json)' },
+  /* WAT DEELS LOKAAL MIST (BEWIJSLADDER.json, telling.deelsLokaalRijen;
+     eigenaarsbesluit D2 van 20 december 2026).
+
+     Een mechanisme dat lokaal draait maar een rij van de keten hier niet doet
+     (een artefact uit een andere job, een ketenwaarde, een geheim), telt niet
+     meer als alleen-keten: het telt als lokaal, met dat gat zichtbaar in
+     lokaalNiet. Dat is eerlijk zolang het gat een getal is dat niet stil kan
+     groeien. Deze tand is dat getal: de rijen die de deels-lokale mechanismen
+     samen lokaal missen, per mechanisme een keer.
+
+     Hij hoort naast bewijsAlleenKeten en niet erin. Haalt iemand een
+     mechanisme uit alleen-keten door er een lokale stap naast te zetten die
+     maar een deel van de keten doet, dan zakt die teller en stijgt deze; de
+     verschuiving is dan een versoepeling hier, met een notitie, en geen gratis
+     daling daar. Omgekeerd zakt deze teller pas als een rij echt lokaal gaat
+     draaien in dezelfde vorm als de keten (een gemarkeerde laag van de
+     Slotsuite) of als de keten hem niet meer heeft. */
+  { sleutel: 'bewijsDeelsLokaalRijen', richting: 'omlaag', wat: 'rijen van de keten die de deels lokaal draaiende bewijsmechanismen lokaal missen (uit BEWIJSLADDER.json)' },
   /* TOETSEN ZONDER VASTGESTELD BEREIK (VERANDERBEREIK-RONDE.json,
      npm run veranderbereik).
 
@@ -1144,6 +1175,7 @@ function telInlineStijl(lees, bestanden) {
       Zelfde behandeling.
    ========================================================================== */
 const PRESTATIEBESTAND = path.join(WORTEL, 'BEPROEVING.json');
+const MACHINEPAAR = require('./lib/machinepaar');
 /* De ACTUELE meting, los van de geaccepteerde lat hierboven. scripts/beproeving.js
    schrijft dit bestand na ELKE ronde, ook een gezakte -- zie de uitleg daar. Punt
    1 hierboven ("het bestand ontbreekt") kende maar twee standen, en daardoor
@@ -2007,6 +2039,8 @@ function meet(bronnen) {
     verwijzingGebreken: leesRegister('MENSTAALPROEF.json', (j) => (j.verwijzingveiligheid.gebreken || []).length),
     mensmutatieZonderWacht: leesRegister('MENSMUTATIE.json', (j) => j.telling.geenWacht),
     bewijsAlleenKeten: leesRegister('BEWIJSLADDER.json', (j) => j.telling.alleenKeten),
+    bewijsKetenEigen: leesRegister('BEWIJSLADDER.json', (j) => j.telling.ketenEigen),
+    bewijsDeelsLokaalRijen: leesRegister('BEWIJSLADDER.json', (j) => j.telling.deelsLokaalRijen),
     veranderbereikZonderBereik: leesRegister('VERANDERBEREIK-RONDE.json', (j) => j.gemeten.zonderBereik),
     veranderbereikStatisch: leesRegister('VERANDERBEREIK-KENNIS.json', (j) => j.gemeten.statischBereik),
     /* Vers gerekend en niet uit het register gelezen: deze meting kost een paar
@@ -2240,6 +2274,7 @@ function main() {
 
   /* ---------- de prestatiehelft ---------- */
   const pres = leesPrestatie();
+  const machinepaar = MACHINEPAAR.lees();
   const presNorm = norm.prestatie || {};
   const heeftGrond = Object.keys(presNorm).length > 0;
   const presNieuw = [], presBeter = [];
@@ -2307,7 +2342,12 @@ function main() {
       const o = oordeel(m, v, n);
       const merk = o === 'slechter' ? '\x1b[31mSLECHTER\x1b[0m' : o === 'beter' ? '\x1b[32mbeter   \x1b[0m' : '\x1b[2mgelijk  \x1b[0m';
       console.log('  ' + merk + '  ' + m.sleutel.padEnd(22) + String(v).padStart(6) + '\x1b[2m  (norm: ' + n + ')\x1b[0m');
-      if (o === 'slechter') slechter.push({ m, nu: v, norm: n });
+      /* Mat de weekronde main op dezelfde machine (lib/machinepaar.js), en is deze meting niet
+         trager, dan is de lat hier een streefdoel. Zonder zo'n paar blijft hij hard. */
+      const paarUitslag = o === 'slechter' && MACHINEPAAR.geldtVoor(machinepaar, pres) && machinepaar.resultaten[m.sleutel];
+      if (paarUitslag && !paarUitslag.trager)
+        console.log('  \x1b[33mSTREEFDOEL OPEN\x1b[0m  niet trager dan main; ' + MACHINEPAAR.zin(m.sleutel, paarUitslag));
+      else if (o === 'slechter') slechter.push({ m, nu: v, norm: n });
       if (o === 'beter') presBeter.push({ m, nu: v, norm: n });
     }
     for (const n of presNieuw)

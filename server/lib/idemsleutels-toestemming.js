@@ -11,6 +11,14 @@
 const SLEUTELS = {
   'POST /api/foundation/gezin/toestemming/gezondheid': { zelfdeVerzoek: true },
   'POST /api/rtf/welzijn/toestemming': { zelfdeVerzoek: true },
+  // Steun passeert alle antwoordcaches: autorisatie en revisie worden iedere
+  // keer opnieuw beoordeeld. De domeinontvangst bindt verzoekId aan de inhoud.
+  'POST /api/rtf/welzijn/steun/historie': { leest: true },
+  'POST /api/rtf/welzijn/steun/ouderstatus': { leest: true },
+  'POST /api/rtf/welzijn/steun/toestemming': { velden: ['verzoekId'] },
+  'POST /api/rtf/welzijn/steun/oudertoestemming': { velden: ['verzoekId'] },
+  'POST /api/rtf/welzijn/steun/bewaar': { velden: ['verzoekId'] },
+  'POST /api/rtf/welzijn/steun/import': { velden: ['verzoekId'] },
   /* De wisronde van de gezinnen (foundation/gezinbewaren.js) is een RONDE, net als
      /api/techniek/bewaren/veeg: elke oproep rekent opnieuw na wat rijp is. Een
      afgespeeld antwoord zou "2 gewist" melden over een ronde die niets deed. */

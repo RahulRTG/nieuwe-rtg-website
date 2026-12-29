@@ -103,7 +103,7 @@ test('browser: Lite gebruikt bestaande intake en eigen ontvangst; intrekken wist
     assert.equal(await p.locator('#lmAanbodAanvraag').inputValue(), a.id);
     assert.equal((f.db.data.contracten || []).length, 0);
     await p.locator('#lmAanbodVraag button').click(); await bericht(p, 'aanbod staat klaar');
-    const c = f.db.data.contracten[0]; assert.equal(c.aanbod.prijs.maand.nettoCenten, 40000);
+    const c = f.db.data.contracten[0]; assert.equal(c.aanbod.prijs.maand.nettoCenten, 15000);
     assert.equal(c.aanbod.scope.soort, 'zaak'); assert.equal(c.status, 'AANGEBODEN');
     p.once('dialog', d => d.accept());
     await p.locator('[data-abo-actie=intrekken]').click(); await bericht(p, 'actuele stand');

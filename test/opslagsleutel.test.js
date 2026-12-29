@@ -72,9 +72,9 @@ const { TABELLEN, MAPPEN } = require('../scripts/lib/opslagsleutel-lijst');
 const LIGT_IN = { tx_ledger: 'grootboek.db', ontvangsten: 'storingen.db' };
 const mappen = MAPPEN.map(m => m.map + '/').filter(m => m !== 'geheugen/');
 const PLEKKEN = {
-  sqlite: [...TABELLEN.map(x => (LIGT_IN[x.tabel] || 'store.db') + ' ' + x.tabel), 'store.db kv: contact in hulpvragen', ...mappen],
-  json: ['storingen.db ontvangsten', 'db.json', 'db.json: contact in hulpvragen', ...mappen],
-  geheugen: ['storingen.db ontvangsten', 'geheugen/', 'geheugen/: contact in hulpvragen', ...mappen]
+  sqlite: [...TABELLEN.map(x => (LIGT_IN[x.tabel] || 'store.db') + ' ' + x.tabel), 'store.db kv: contact in hulpvragen', 'store.db kv: Steun-historie', ...mappen],
+  json: ['storingen.db ontvangsten', 'db.json', 'db.json: contact in hulpvragen', 'db.json: Steun-historie', ...mappen],
+  geheugen: ['storingen.db ontvangsten', 'geheugen/', 'geheugen/: contact in hulpvragen', 'geheugen/: Steun-historie', ...mappen]
 };
 for (const store of Object.keys(PLEKKEN)) test(store + ': alles gaat van sleutel A naar B, en daarna mag A weg', async t => {
   const map = verseMap(t), onder = (sleutel, ring) => omgeving(map, sleutel, ring, store);
@@ -344,6 +344,7 @@ test('een zegel op een plek die het commando niet kent, houdt de oude sleutel va
   plant('storingen.db ontvangsten.notitie', () => sql('storingen.db', 'ALTER TABLE ontvangsten ADD COLUMN notitie TEXT', "UPDATE ontvangsten SET notitie=? WHERE id='melding-1'", geheim));
   plant('rtg.db los.veld', () => sql('rtg.db', 'CREATE TABLE los (veld TEXT)', 'INSERT INTO los VALUES (?)', geheim));
   plant('store.db kv proef7 (binnenin)', () => sql('store.db', '', "UPDATE kv SET val=? WHERE key='proef7'", onderB.versleutel(JSON.stringify({ diep: JSON.stringify({ geheim }) }))));
+  plant('store.db kv proef6 (binnenin)', () => sql('store.db', '', "UPDATE kv SET val=? WHERE key='proef6'", onderB.versleutel(JSON.stringify({ gebonden: onderA.versleutelBestand(Buffer.from('x'.repeat(40)), 'context').toString('base64') }))));
   plant('los.bin', () => bestand('los.bin', onderA.versleutelBuf(Buffer.from('x'))));
   plant('nieuw/briefje.txt', () => bestand('nieuw/briefje.txt', geheim));
   plant('media/vreemd.png', () => bestand('media/vreemd.png', onderA.versleutelBestand(Buffer.from('x'), 'vreemd.png')));
@@ -361,7 +362,7 @@ test('een zegel op een plek die het commando niet kent, houdt de oude sleutel va
     assert.deepEqual(regel[1].split(', ').sort(), [...plekken].sort());
   }
   for (const n of ['los.bin', 'nieuw', 'media/vreemd.png', 'vloot']) fs.rmSync(pad(n), { recursive: true });
-  sql('storingen.db', 'UPDATE ontvangsten SET notitie=NULL'); sql('rtg.db', 'DROP TABLE los'); sql('store.db', "DELETE FROM kv WHERE key='proef7'");
+  sql('storingen.db', 'UPDATE ontvangsten SET notitie=NULL'); sql('rtg.db', 'DROP TABLE los'); sql('store.db', "DELETE FROM kv WHERE key IN ('proef6','proef7')");
   assert.equal((await opdracht(env)).status, 0);
 });
 

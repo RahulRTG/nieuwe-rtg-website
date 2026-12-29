@@ -122,7 +122,7 @@ test('anonieme of lege vragen starten geen transport', async () => {
 // Geen vriendelijker hookstub: voer ook de bestaande Rahul-tab zelf uit,
 // inclusief de echte accountgebonden sessieopslag. DOM/transport blijven
 // testgrenzen; serverautorisatie en browsergeometrie vragen aparte bewijzen.
-function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcrypto } = {}) {
+function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcrypto, timers = null } = {}) {
   const verzoeken = [], wachtenden = [], beslissingen = [];
   let gewist = 0;
   function node() {
@@ -130,7 +130,9 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
     return { value: '', innerHTML: '', hidden: false, textContent: '', dataset: {},
       classList: { add: k => klassen.add(k), remove: k => klassen.delete(k),
         toggle(k, aan) { if (aan) klassen.add(k); else klassen.delete(k); } },
-      appendChild() {}, insertAdjacentHTML() {}, setAttribute() {}, focus() {}, remove() { this.removed = true; },
+      appendChild() {}, insertAdjacentHTML() {}, setAttribute() {},
+      contains(el) { return this === el || [...kinderen.values()].some(child => child.contains(el)); },
+      focus() { document.activeElement = this; }, remove() { this.removed = true; },
       querySelector(k) { if (!kinderen.has(k)) kinderen.set(k, node()); return kinderen.get(k); },
       querySelectorAll: () => []
     };
@@ -142,13 +144,16 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
   }
   const document = {
     body: node(), head: node(), createElement: () => node(), getElementById: () => null, addEventListener() {},
-    querySelector: k => k === '.wk-tabs' ? host : null
+    querySelector: k => k === '.wk-tabs' ? host : null,
+    /* De schil zoekt haar plek met querySelectorAll, om tabs van de Edge zelf over te slaan. */
+    querySelectorAll: k => k === '.wk-tabs' ? [Object.assign(host, { closest: () => null })] : []
   };
+  document.activeElement = document.body;
   const context = { app: 'Werkblad', deel: 'Aanvraag', verwijzingen: [{ soort: 'aanvraag', id: '123' }] };
   const env = {
     document, localStorage: opslag(tokenData), sessionStorage: opslag(),
     crypto, TextEncoder,
-    addEventListener() {}, setTimeout: fn => fn(),
+    addEventListener() {}, setTimeout: fn => timers ? timers.push(fn) : fn(),
     RTGRahulSession: require('../public/shared/rahul-tab/session'),
     RTGRahulTabHelpers: { tekst: x => String(x), context: () => context, suggesties: () => [],
       bericht: b => b.tekst, noot: () => '', werk() {} },
@@ -359,4 +364,23 @@ test('HTTP- en productfouten publiceren geen concept, akkoord of uitvoeringsclai
     assert.doesNotMatch(r.log.innerHTML, /Onterecht resultaat/);
     assert.equal(r.window.__rahulTabCommand.page.querySelector('[data-done]').textContent, 'Geen actuele uitvoeringsbevestiging');
   }
+});
+
+
+test('Rahul-opening geeft bij ongewijzigde focus het vraagveld focus', async () => {
+  const timers=[],r=echteRahul({timers});
+  assert.equal(await r.window.RTGMetgezel.rahul(),true);
+  assert.equal(timers.length,1);timers.shift()();
+  assert.equal(r.window.document.activeElement,r.veld);
+});
+for(const keuze of ['concept','ander werkblad','gesloten'])test('late Rahul-opening respecteert '+keuze,async()=>{
+  const timers=[],r=echteRahul({timers}),page=r.window.__rahulTabCommand.page;
+  assert.equal(await r.window.RTGMetgezel.rahul(),true);
+  const doel=keuze==='concept'?page.querySelector('conceptveld'):r.window.document.createElement('input');
+  doel.value='Onverzonden invoer';doel.focus();
+  if(keuze==='gesloten')page.querySelector('.rtg-command-close').onclick();
+  assert.equal(timers.length,1);timers.shift()();
+  assert.equal(r.window.document.activeElement,doel);
+  assert.equal(doel.value,'Onverzonden invoer');
+  assert.equal(r.verzoeken.length,0);
 });

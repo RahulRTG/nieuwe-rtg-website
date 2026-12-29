@@ -23,17 +23,27 @@ const TIJDELIJK = /^\.\d{4}-\d{2}-\d{2}-\d+-(\d+)$/;
 
 module.exports = function maakKopie({ fs, path }) {
   /* Een map kopieren, plat en zonder verrassingen: alleen gewone mappen en
-     bestanden, geen symlinks. Wat hij niet kent, slaat hij over. */
-  function kopieerMap(van, naar) {
-    let namen;
-    try { namen = fs.readdirSync(van, { withFileTypes: true }); }
-    catch (e) { if (e && e.code === 'ENOENT') return 0; throw e; }
+     bestanden. Een symlink of iets anders weigert hij: stil overslaan geeft een
+     back-up die volledig lijkt en het niet is. */
+  function bronType(bron, type, optioneel = false) {
+    let st;
+    try { st = fs.lstatSync(bron); }
+    catch (e) { if (optioneel && e.code === 'ENOENT') return false; throw e; }
+    if (st.isSymbolicLink() || !(type === 'map' ? st.isDirectory() : st.isFile()))
+      throw new Error('back-upbron is geen reguliere ' + type);
+    return true;
+  }
+  const vreemd = () => new Error('back-upbron bevat een niet-regulier item');
+  function kopieerMap(van, naar, optioneel = false) {
+    if (!bronType(van, 'map', optioneel)) return 0;
+    const namen = fs.readdirSync(van, { withFileTypes: true });
     fs.mkdirSync(naar, { recursive: true, mode: 0o700 });
     let aantal = 0;
     for (const d of namen) {
       const bron = path.join(van, d.name), doel = path.join(naar, d.name);
       if (d.isDirectory()) aantal += kopieerMap(bron, doel);
-      else if (d.isFile()) { kopieerBestand(bron, doel); aantal++; }
+      else if (d.isFile()) { bronType(bron, 'bestand'); kopieerBestand(bron, doel); aantal++; }
+      else throw vreemd();
     }
     return aantal;
   }
@@ -53,18 +63,18 @@ module.exports = function maakKopie({ fs, path }) {
 
   /* Losse bestanden. `eerder` is dezelfde map in de vorige ronde van vandaag, of
      null: dan wordt alles gekopieerd. */
-  async function kopieerInhoud(van, naar, eerder, beurt = { sinds: klok.nu() }) {
-    let namen;
-    try { namen = fs.readdirSync(van, { withFileTypes: true }); }
-    catch (e) { if (e && e.code === 'ENOENT') return 0; throw e; }
+  async function kopieerInhoud(van, naar, eerder, optioneel = false, beurt = { sinds: klok.nu() }) {
+    if (!bronType(van, 'map', optioneel)) return 0;
+    const namen = fs.readdirSync(van, { withFileTypes: true });
     fs.mkdirSync(naar, { recursive: true, mode: 0o700 });
     let aantal = 0;
     for (const d of namen) {
       const bron = path.join(van, d.name), doel = path.join(naar, d.name), vorig = eerder && path.join(eerder, d.name);
-      if (d.isDirectory()) { aantal += await kopieerInhoud(bron, doel, vorig, beurt); continue; }
-      if (!d.isFile()) continue;
+      if (d.isDirectory()) { aantal += await kopieerInhoud(bron, doel, vorig, true, beurt); continue; }
+      if (!d.isFile()) throw vreemd();
       try {
         const st = fs.lstatSync(bron);
+        if (!st.isFile()) throw vreemd();
         if (!vorig || !koppel(st, vorig, doel)) {
           kopieerBestand(bron, doel);
           fs.utimesSync(doel, st.atimeMs / 1000, st.mtimeMs / 1000);
@@ -113,5 +123,5 @@ module.exports = function maakKopie({ fs, path }) {
     }
   }
 
-  return { kopieerMap, kopieerInhoud, herstelWissel, vervangAtomisch, ruimVervangen };
+  return { bronType, kopieerMap, kopieerInhoud, herstelWissel, vervangAtomisch, ruimVervangen };
 };

@@ -15,11 +15,11 @@ module.exports = (kern, factuur, opslag) => {
     res.json(r);
   });
 
-  app.post('/api/supplier/tafelticket/afrekenen', supplierAuth, (req, res) => {
+  app.post('/api/supplier/tafelticket/afrekenen', supplierAuth, async (req, res) => {
     const chk = tafelticket.afrekenCheck(req.supplier, req.body.table, req.body.zegel, req.body.at);
     if (chk.error) return res.status(chk.status).json({ error: chk.error });
     const method = ['rtgpay', 'contant', 'rtg'].includes(req.body.method) ? req.body.method : 'contant';
-    const codenames = [];
+    const codenames = [], factuurOpdrachten = [];
     for (const o of chk.bonnen) {
       o.paid = true;
       o.paidAt = nu();
@@ -29,7 +29,7 @@ module.exports = (kern, factuur, opslag) => {
       if (!codenames.includes(o.customerCodename)) codenames.push(o.customerCodename);
       /* De gebundelde kassabon hieronder vervangt de factuur per bestelling
          niet; de boekhouding en btw-aangifte lezen juist die bronbonnen. */
-      factuurVoorLid({ supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
+      factuurOpdrachten.push({ supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
         codenaam: o.customerCodename, ref: o.ref, methode: method, regels: regelsVanItems(o.items) });
       sseToCustomer(o.customerKey || o.customerTier, 'sync', { scope: 'orders' });
       notify(o.customerKey, { icon: '\u{1F9FE}', title: req.supplier.name,
@@ -48,12 +48,17 @@ module.exports = (kern, factuur, opslag) => {
     const tf = (req.supplier.tables || []).find(t => t.name === chk.table);
     if (tf) tf.status = 'vrij';
     save();
+    const facturen = [];
+    for (const opdracht of factuurOpdrachten)
+      facturen.push({ ref: opdracht.ref, ...await factuurVoorLid(opdracht) });
+    const open = facturen.find(f => f.factuurOpen !== false);
     logActivity(req.supplier.code, req.actor, 'rekende tafelticket ' + chk.table + ' af: € ' + chk.subtotaal +
       ' (' + chk.bonnen.length + ' bon(nen), ' + method + ')');
     sseToSupplier(req.supplier.code, 'sync', { scope: 'orders' });
     sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });
     sseToOffice('sync', { scope: 'orders' });
     res.json({ ok: true, sale, table: chk.table, aantalBonnen: chk.bonnen.length,
-      subtotaal: chk.subtotaal, gasten: codenames.length });
+      subtotaal: chk.subtotaal, gasten: codenames.length, facturen, factuurOpen: !!open,
+      ...(open ? { waarschuwing: open.waarschuwing } : {}) });
   });
 };

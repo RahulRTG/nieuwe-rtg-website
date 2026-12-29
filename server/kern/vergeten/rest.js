@@ -12,12 +12,19 @@
    weg. Zo werkt het ook na een afgekeurd identiteitsbewijs (../../verificatie-wiswerk.js).
 
    IN DE OPDRACHT STAAT GEEN NAAM: een accountnummer, bestandsnamen die toeval zijn, en de sleutel
-   van zijn regel in de gids. `weg` zegt per soort hoe iets verdwijnt (../../opzet/vergeetrest.js),
-   en gooit als het niet lukte. */
+   van zijn regel in de gids. Een uitzondering: post die onder een juridische bewaring ligt draagt
+   zijn codenaam, en de opdracht dan ook (../rtmail-vergeten.js). `weg` zegt per soort hoe iets
+   verdwijnt (../../opzet/vergeetrest.js), en gooit als het niet lukte.
+
+   WAT NOG NIET WEG MAG, WACHT. Een bestelling houdt haar klant een vaste termijn, bewaarde post tot
+   de bewaring eraf is. Zo'n weg geeft WACHT terug. Dat is geen storing: er komt geen melding, de
+   rest van de opdracht is klaar en alleen wat wacht blijft staan. */
 'use strict';
 const crypto = require('crypto');
 const context = require('../../db/verzoekcontext');
 const maakEigen = require('../eigencollectie');
+
+const WACHT = 'wacht';
 
 module.exports = ({ db, inSlot, weg }) => {
   const eigen = maakEigen({ db, domein: 'kern/vergeten/rest', bezit: { vergeetRest: 'lijst' } });
@@ -38,21 +45,24 @@ module.exports = ({ db, inSlot, weg }) => {
     return opdracht;
   }
 
-  async function voer({ id, stukken }) {
+  async function voer({ id, at, stukken }) {
     let mis = null;
-    for (const { soort, wat } of stukken) {
+    const wacht = [];
+    for (const stuk of stukken) {
+      const { soort, wat } = stuk;
       try {
         if (!Object.hasOwn(weg, soort)) throw new Error('onbekende soort "' + soort + '"');
-        await weg[soort](wat);
+        if (await weg[soort](wat, at) === WACHT) wacht.push(stuk);
       } catch (e) { mis = e; } // de rest gaat door; de opdracht blijft staan
     }
     try {
       if (mis) throw mis;
-      await inSlot(({ vergeetRest }) => {
+      if (wacht.length < stukken.length) await inSlot(({ vergeetRest }) => {
         const i = vergeetRest.findIndex((r) => r && r.id === id);
-        if (i >= 0) vergeetRest.splice(i, 1);
+        if (i >= 0 && wacht.length) vergeetRest[i].stukken = wacht;
+        else if (i >= 0) vergeetRest.splice(i, 1);
       });
-      return true;
+      return !wacht.length;
     } catch (e) {
       console.error('[vergeten] een wissing is nog niet helemaal af en wordt opnieuw geprobeerd:', String(e.code || e.message));
       return false;
@@ -62,8 +72,8 @@ module.exports = ({ db, inSlot, weg }) => {
   /* Direct na de commit; is er geen verzoek met een commit, dan nu, en wacht de aanroeper erop. */
   async function maakAf(opdracht) {
     if (!opdracht) return;
-    const { id, stukken } = JSON.parse(JSON.stringify(opdracht));
-    const ronde = () => context.zonder(() => voer({ id, stukken }));
+    const kopie = JSON.parse(JSON.stringify(opdracht));
+    const ronde = () => context.zonder(() => voer(kopie));
     if (!context.haakNaCommit(ronde)) await ronde();
   }
 
@@ -76,3 +86,4 @@ module.exports = ({ db, inSlot, weg }) => {
 
   return { begin, leg, maakAf, hervat };
 };
+module.exports.WACHT = WACHT;

@@ -29,7 +29,7 @@ module.exports = ({ db, save, schoon, model, uitgangen, klanten, web, cijfers, s
   let draaiboeken = null;
   /* Welk teampostvak er NU bij de zaak hoort (./teampost.js): de balie verbergt wat uit een ander komt. */
   const teampost = require('./teampost')({ db, save, teamNu: supportBron && supportBron.teamNu });
-  const balie = require('./balie')({ db: plek.db, save: plek.save, schoon, dossier, uitgangen, journaal, meelezers, gekoppeldTeam: teampost.team,
+  const balie = require('./balie')({ db: plek.db, save: plek.save, schoon, dossier, uitgangen, journaal, meelezers, gekoppeldTeam: teampost.team, gastOpen: supportBron && supportBron.gastOpen,
     ontvangers: (code, regel) => (draaiboeken ? draaiboeken.ontvangers(code, regel) : []) });
   /* Een lokaal model mag de opzet van de agents herschrijven (./schrijver.js). */
   const schrijver = require('./schrijver')({ model, toets, aiVrij: () => isAiVrij() });

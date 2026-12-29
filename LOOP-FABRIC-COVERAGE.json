@@ -13,7 +13,7 @@
   "measured": {
     "capabilities": 229,
     "routes": 5795,
-    "mutationContracts": 5666,
+    "mutationContracts": 5667,
     "screens": 330
   },
   "classifications": [
@@ -4774,6 +4774,7 @@
       "server/routes/member/overheid.js",
       "server/routes/member/partneraanmelding.js",
       "server/routes/member/persoonlijk-care.js",
+      "server/routes/member/prijsgarantie.js",
       "server/routes/member/rendezvous.js",
       "server/routes/member/toestellen.js",
       "server/routes/member/tweefactor.js",
@@ -8773,7 +8774,7 @@
       "behaviourEvidence": {
         "routeCount": 485,
         "mutationRoutes": 484,
-        "declaredMutationSemantics": 206,
+        "declaredMutationSemantics": 207,
         "sourceFileCount": 45,
         "kernelDependencyCount": 203,
         "screenCount": 28,
@@ -16758,7 +16759,7 @@
       "behaviourEvidence": {
         "routeCount": 1083,
         "mutationRoutes": 1082,
-        "declaredMutationSemantics": 393,
+        "declaredMutationSemantics": 395,
         "sourceFileCount": 211,
         "kernelDependencyCount": 180,
         "screenCount": 41,
@@ -17790,8 +17791,8 @@
       ],
       "behaviourEvidence": {
         "routeCount": 704,
-        "mutationRoutes": 684,
-        "declaredMutationSemantics": 417,
+        "mutationRoutes": 685,
+        "declaredMutationSemantics": 420,
         "sourceFileCount": 117,
         "kernelDependencyCount": 196,
         "screenCount": 21,
@@ -31288,7 +31289,7 @@
       "behaviourEvidence": {
         "routeCount": 2,
         "mutationRoutes": 2,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 3,
         "screenCount": 0,

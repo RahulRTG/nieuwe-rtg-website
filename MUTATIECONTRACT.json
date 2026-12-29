@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-29T05:25:50.539Z",
-  "commit": "fe8b59ce3d",
+  "op": "2026-12-29T09:24:39.856Z",
+  "commit": "a2166c89",
   "boomVuil": false,
-  "boomAnders": 3,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v26.15.1"
+  "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5666,
-  "geclassificeerd": 5666,
+  "totaal": 5667,
+  "geclassificeerd": 5667,
   "perStand": {
-   "BLOCKED_BY_TEST_FIXTURE": 3135,
+   "BLOCKED_BY_TEST_FIXTURE": 3130,
    "NOT_APPLICABLE": 1405,
-   "PROTECTED": 853,
+   "PROTECTED": 859,
    "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2604,
-  "afgeleidDoorScript": 3062,
+  "vastgesteldDoorMens": 2610,
+  "afgeleidDoorScript": 3057,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4683,
+   "AUTHENTICATED": 4684,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 838,
    "(niet af te leiden -- vraagt een verklaring)": 42,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 166,
    "kale ronde: onbeschermd": 122,
    "kale ronde: geen uitspraak": 5299,
-   "niet gemeten": 79
+   "niet gemeten": 80
   },
   "voorstellen": {},
   "metingVan": "2026-12-28T12:12:30.918Z"
@@ -430,6 +430,12 @@
   },
   {
    "route": "POST /api/member/magnaat/teamkamer/code/intrek",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/member/prijsgarantie/meld",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -880,6 +886,18 @@
   },
   {
    "route": "POST /api/supplier/guest/aangekomen",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/prijsgarantie/betwist",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/prijsgarantie/erken",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -5020,7 +5038,7 @@
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": null,
+    "uitHandler": "Lifestyle of Business Pass",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
      "auth"
@@ -53845,13 +53863,13 @@
    "mutatieId": "member.prijsgarantie.meld",
    "route": "POST /api/member/prijsgarantie/meld",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "auth"
     ]
@@ -53863,8 +53881,8 @@
     "grond": null,
     "hindernis": "Bij welke zaak was dit?"
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -75496,7 +75514,7 @@
    "mutatieId": "office.prijsgarantie.afwijzen",
    "route": "POST /api/office/prijsgarantie/afwijzen",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -75514,8 +75532,29 @@
     "grond": null,
     "hindernis": "Deze melding bestaat niet."
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "office.prijsgarantie.erken",
+   "route": "POST /api/office/prijsgarantie/erken",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -75523,7 +75562,7 @@
    "mutatieId": "office.prijsgarantie.rechtzetten",
    "route": "POST /api/office/prijsgarantie/rechtzetten",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
@@ -75541,8 +75580,8 @@
     "grond": null,
     "hindernis": "Deze melding bestaat niet."
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -133136,13 +133175,13 @@
    "mutatieId": "supplier.prijsgarantie.betwist",
    "route": "POST /api/supplier/prijsgarantie/betwist",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -133154,8 +133193,8 @@
     "grond": null,
     "hindernis": "Deze melding hoort niet bij uw zaak."
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -133163,13 +133202,13 @@
    "mutatieId": "supplier.prijsgarantie.erken",
    "route": "POST /api/supplier/prijsgarantie/erken",
    "semantiek": {
-    "klasse": "onbekend"
+    "klasse": "idempotent"
    },
    "duplicaatregel": null,
    "toegang": {
     "waargenomen": "AUTHENTICATED",
-    "uitHandler": null,
-    "bedoeld": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "OBJECT_SCOPED",
     "bewakers": [
      "supplierAuth"
     ]
@@ -133181,8 +133220,8 @@
     "grond": null,
     "hindernis": "Deze melding hoort niet bij uw zaak."
    },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "herkomst": "afgeleid",
+   "stand": "PROTECTED",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },

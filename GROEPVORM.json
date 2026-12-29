@@ -1,18 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-29T18:00:10.544Z",
-    "commit": "201fb191a",
+    "op": "2026-12-29T18:01:17.588Z",
+    "commit": "27f91fee0",
     "boomVuil": false,
-    "boomAnders": 20,
+    "boomAnders": 9,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "OBJECTMODEL.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",

@@ -1,18 +1,16 @@
 {
   "stempel": {
-    "op": "2026-12-29T18:00:14.352Z",
-    "commit": "201fb191a",
+    "op": "2026-12-29T18:01:21.473Z",
+    "commit": "27f91fee0",
     "boomVuil": false,
-    "boomAnders": 21,
+    "boomAnders": 10,
     "instrument": "scripts/plaatsvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [
-        "OBJECTMODEL.json"
-      ],
+      "ongecommitteInvoer": [],
       "bestanden": [
         ".release/afbouw-slot/eigenaar.json",
         "OBJECTMODEL.json",

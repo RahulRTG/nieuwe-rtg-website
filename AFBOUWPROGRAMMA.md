@@ -40,6 +40,15 @@ paginering en volledige verwerking van grote documenten blijven open. Oudere
 contextparen behouden hun bestaande expliciet gemarkeerde inkorting.
 Dit begrenst modelcontext, niet de omvang van het ontvangen HTTP-antwoord in
 geheugen. Brede CI, normcontrole en kandidaatvoorbereiding blijven afzonderlijk.
+Aanvullend 71/71 integratietoetsen groen, nul skips (stuur, aanval, spoor,
+plafond, Experience en Loop Fabric-registers). Gerichte bronmutatie op
+`38ee2a338` gevangen: verwijderen van de groottecontrole laat de echte
+HTTP-regressie falen. Baseline en herstel 5/5 groen, nul skips; bronbinding in
+MUTATIES.json en `../rahul-mutation-evidence-antwoordgrens`.
+Eerste normmeting wees uitsluitend het nieuwe, nog niet gemuteerde testbestand
+aan (283 bij norm 282). Na de gerichte mutatie is de volledige normcontrole
+groen zonder normwijziging. Logs `antwoordgrens-integratie.log`,
+`antwoordgrens-mutatie.log` en `antwoordgrens-norm-herhaling.log`.
 
 ### Bestaande werkbonnen via Rahul teruglezen — vervolg op 255755475
 

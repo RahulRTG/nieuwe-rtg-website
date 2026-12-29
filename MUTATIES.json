@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T12:59:32.560Z",
-    "commit": "475b4cdea",
+    "op": "2026-12-29T13:52:34.717Z",
+    "commit": "38ee2a338",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25165,6 +25165,21 @@
         "commit": "4d8a6128936a821b13f745f7f91b10ae7111bb52",
         "sourceSha256": "9de21bd38366e28b68e62602f49f517205d9856e86323be002ce8ae0c23b52f1",
         "testSha256": "fa4e284927e5e30cd9b4069f6d3c7823c7687789611b59f5dd445fbbfbfdc827"
+      }
+    },
+    "stuurlus-antwoordgrens.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/luspakket.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-antwoordgrens/stuurlus-antwoordgrens.test.js.evidence.json",
+        "sha256": "5e56cd86105a39710df8928c52038f8afe68ef3b62dabbd4dc549962b26ba535",
+        "commit": "38ee2a338e8ee44a084546450af3f5920828f545",
+        "sourceSha256": "c9da6b470931a4860ec797d4255d30206eeea3c3d41cfec32c2b45bf6122dd3a",
+        "testSha256": "ad06ab823e27a2d19a2f25663be3b2612eb1292909020c1cfaff73b875254a7b"
       }
     },
     "stuurlus-grenzen.test.js": {

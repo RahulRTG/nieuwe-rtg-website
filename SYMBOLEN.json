@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "a12ed946",
-  "seconden": 10.5,
+  "commit": "5aaed1e6",
+  "seconden": 13,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -8911,7 +8911,7 @@
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 33884,
+  "symbolen": 33886,
   "bestandenMetUitvoer": 5769,
   "uitvoerMetNamen": 2588,
   "uitvoerOnvolledig": 13,
@@ -325270,19 +325270,25 @@
     {
      "naam": "kom",
      "soort": "functie",
-     "lijn": 68,
+     "lijn": 70,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stop",
+     "soort": "functie",
+     "lijn": 72,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "probeer",
      "soort": "functie",
-     "lijn": 70,
+     "lijn": 73,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "komInKader",
      "soort": "functie",
-     "lijn": 91,
+     "lijn": 95,
      "geexporteerd": "onbekend"
     }
    ],
@@ -325423,121 +325429,127 @@
     {
      "naam": "kom",
      "soort": "functie",
-     "lijn": 159,
+     "lijn": 161,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stop",
+     "soort": "functie",
+     "lijn": 163,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "probeer",
      "soort": "functie",
-     "lijn": 161,
+     "lijn": 164,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "komInKader",
      "soort": "functie",
-     "lijn": 182,
+     "lijn": 186,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "volg",
      "soort": "functie",
-     "lijn": 201,
+     "lijn": 205,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "onbewaard",
      "soort": "functie",
-     "lijn": 207,
+     "lijn": 211,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "naar",
      "soort": "functie",
-     "lijn": 208,
+     "lijn": 212,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kort",
      "soort": "functie",
-     "lijn": 210,
+     "lijn": 214,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "mag",
      "soort": "functie",
-     "lijn": 229,
+     "lijn": 233,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pak",
      "soort": "functie",
-     "lijn": 235,
+     "lijn": 239,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "haal",
      "soort": "functie",
-     "lijn": 240,
+     "lijn": 244,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "plekken",
      "soort": "functie",
-     "lijn": 245,
+     "lijn": 249,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "opNaam",
      "soort": "functie",
-     "lijn": 250,
+     "lijn": 254,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "start",
      "soort": "functie",
-     "lijn": 256,
+     "lijn": 260,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "naam",
      "soort": "functie",
-     "lijn": 264,
+     "lijn": 268,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "knoppen",
      "soort": "functie",
-     "lijn": 265,
+     "lijn": 269,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "hier",
      "soort": "functie",
-     "lijn": 280,
+     "lijn": 284,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "bij",
      "soort": "functie",
-     "lijn": 287,
+     "lijn": 291,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "handeling",
      "soort": "functie",
-     "lijn": 295,
+     "lijn": 299,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "vanScherm",
      "soort": "functie",
-     "lijn": 297,
+     "lijn": 301,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "punt",
      "soort": "functie",
-     "lijn": 298,
+     "lijn": 302,
      "geexporteerd": "onbekend"
     }
    ],

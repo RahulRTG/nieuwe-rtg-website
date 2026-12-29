@@ -95,6 +95,7 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
      omdat hij aanbiedersVanSupplier gebruikt. De metingen-deur komt laat
      gebonden binnen (zie opzet/kernlaag4.js): die laag hangt verderop. */
   const deelVast = require('./care/vastleggen')({ ...ctx, metingVanBehandelaar });
+  ctx.vastleggingActief = deelVast.vastleggingActief; // de agenda toont de knop alleen met toestemming
   const { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, aanbiedersVanSupplier } = deelLeden;
   const { careAgenda, careAfronden, carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, boekBehandelingActie } = deelZaak;
 

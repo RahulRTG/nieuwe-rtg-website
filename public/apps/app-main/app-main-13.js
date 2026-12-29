@@ -72,6 +72,7 @@
       try { carePakMijn = (await API.call('/api/care/pakket/mijn', {})).pakketten || []; } catch(e){ carePakMijn = []; }
       renderCareMijn(mijn);
       renderCareIntakes();
+      await laadCareKeuzes();
       renderCarePakketten();
       renderCareAanbod();
       await laadVerzorging(); // de kapper en de barbier, apart gehouden van de zorg
@@ -90,7 +91,8 @@
           (b.paid ? '<span class="s-muqwc6">'+T('care.betaald','betaald')+'</span>' : '<span class="s-1poh6kx">'+T('care.tebetalen','nog te betalen')+'</span>')+'</div>'+
         '<div style="display:flex;gap:0.4rem;margin-top:0.5rem;">'+
           (b.paid ? '' : '<button class="bz-groot h-flex1" data-care-pay="'+esc(b.ref)+'">'+T('care.betaal','Betaal')+' · '+eur(b.prijs)+'</button>')+
-          '<button class="bz-btn" data-care-annul="'+esc(b.ref)+'">'+T('care.annuleer','Annuleer')+'</button>'+
+          (b.status === 'nietVerschenen' ? '<span class="soft-sm">'+T('care.gemist','Niet verschenen')+'</span>' : b.status === 'afgerond' ? '<span class="soft-sm">'+T('care.geweest','Afgerond')+'</span>' :
+          '<button class="bz-btn" data-care-annul="'+esc(b.ref)+'">'+T('care.annuleer','Annuleer')+'</button>')+
         '</div></div>').join('');
     el.querySelectorAll('[data-care-pay]').forEach(x => x.addEventListener('click', async () => {
       try { await API.call('/api/care/betaal', { ref: x.dataset.carePay }); toast(T('care.paytoast','Betaald. Tot uw afspraak.')); laadCare(); }

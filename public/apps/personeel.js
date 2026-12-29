@@ -3138,11 +3138,12 @@
      Alleen zaken die als zorgaanbieder gekoppeld zijn (bijv. Zenith, Clara)
      krijgen deze tab; de agenda toont per behandelaar wie er komt, met de
      zorgcontext (allergenen, intake) die het lid met toestemming deelt. */
-  let zbData = null, zbDatum = null;
+  let zbData = null, zbDatum = null, zbGemist = null, zbMeet = null, zbInvoer = {};
   async function laadZorgbalie(){
     if (!API.token) return;
     try { zbData = await API.call('/supplier/care/agenda', zbDatum ? { datum: zbDatum } : {}); }
     catch(e){ zbData = null; }
+    try { zbGemist = zbData ? await API.call('/supplier/care/gemist', {}) : null; } catch(e){ zbGemist = null; }
     renderZorgbalie();
   }
   function renderZorgbalie(){
@@ -3169,20 +3170,60 @@
             (a.intake ? '<span class="s-12agxa1">'+esc(a.intake)+'</span>' : '')+
           '</div>'+
           (a.status === 'afgerond' ? '<span class="pill g">'+T('pd.zb.klaar','Afgerond')+'</span>'
+            : a.status === 'nietVerschenen' ? '<span class="pill">'+T('pd.zb.gemist','Niet verschenen')+'</span>'
             : '<button class="abtn" data-zbklaar="'+esc(a.ref)+'">'+T('pd.zb.afronden','Afronden')+'</button>')+
-          '</div>').join('')
+          '</div>'+zbExtra(a)).join('')
         : '<div class="s-121iqeb">'+T('pd.zb.leeg','Geen afspraken op deze dag.')+'</div>')+
       '</div>';
     }).join('');
     wrap.innerHTML = '<div class="card"><div class="k">'+esc(zbData.aanbieder || '')+'</div>'+
-      '<div class="row s-171yguq">'+dagen.join('')+'</div></div>' + perBehandelaar;
+      '<div class="row s-171yguq">'+dagen.join('')+'</div></div>' + perBehandelaar + zbGemistKaart();
+    koppelZbExtra(wrap);
     wrap.querySelectorAll('[data-zbdag]').forEach(b => b.addEventListener('click', () => { zbDatum = b.dataset.zbdag; laadZorgbalie(); }));
     wrap.querySelectorAll('[data-zbklaar]').forEach(b => b.addEventListener('click', async () => {
       try { await API.call('/supplier/care/afronden', { ref: b.dataset.zbklaar }); toast(T('pd.zb.klaar','Afgerond') + ' '); laadZorgbalie(); }
       catch(e){ toast(e.message); }
     }));
   }
-
+  /* Onder een afspraak die er al is (vandaag of eerder): niet verschenen, en een
+     meting vastleggen als het lid dat aan deze aanbieder heeft toegestaan. */
+  function zbExtra(a){
+    if (zbData.datum > new Date().toISOString().slice(0, 10) || a.status === 'nietVerschenen') return '';
+    const weg = a.status === 'afgerond' ? '' : '<button class="abtn ghost" data-zbweg="'+esc(a.ref)+'">'+T('pd.zb.weg','Niet verschenen')+'</button>';
+    if (!a.vastleggen) return weg ? '<div class="row s-171yguq">'+weg+'</div>' : '';
+    if (zbMeet !== a.ref) return '<div class="row s-171yguq">'+weg+'<button class="abtn ghost" data-zbmeet="'+esc(a.ref)+'">'+T('pd.zb.meting','Meting vastleggen')+'</button></div>';
+    return '<form class="row s-171yguq" data-zbform="'+esc(a.ref)+'">'+
+      '<select name="onderwerp" class="vlin h-flex1" aria-label="'+T('pd.zb.wat','Wat u meet')+'">'+(zbData.metingen || []).map(m =>
+        '<option value="'+esc(m.id)+'"'+(m.id === (zbInvoer.onderwerp || 'gewicht') ? ' selected' : '')+'>'+esc(m.label)+' ('+esc(m.eenheid)+')</option>').join('')+'</select>'+
+      '<input name="waarde" class="vlin h-flex1" inputmode="decimal" autocomplete="off" required value="'+esc(zbInvoer.waarde || '')+'" aria-label="'+T('pd.zb.waarde','Waarde')+'" placeholder="'+T('pd.zb.waarde','Waarde')+'">'+
+      '<button class="abtn">'+T('pd.zb.vastleg','Leg vast')+'</button></form>';
+  }
+  function zbGemistKaart(){
+    if (!zbGemist || !zbGemist.aantal) return '';
+    return '<div class="card"><div class="k">'+T('pd.zb.gemistkop','Niet verschenen')+' · '+zbGemist.aantal+'</div>'+
+      zbGemist.gemist.map(g => '<div class="task"><div class="t"><b class="s-167v99s">'+esc(g.datum)+' · '+esc(g.tijd)+'</b><span>'+esc(g.codenaam || '')+' · '+esc(g.behandelingNaam)+'</span></div></div>').join('')+
+      '<div class="s-121iqeb">'+esc(zbGemist.grens)+'</div></div>';
+  }
+  function koppelZbExtra(wrap){
+    wrap.querySelectorAll('[data-zbweg]').forEach(b => b.addEventListener('click', async () => {
+      try { await API.call('/supplier/care/nietverschenen', { ref: b.dataset.zbweg }); toast(T('pd.zb.genoteerd','Genoteerd in uw eigen agenda.')); laadZorgbalie(); }
+      catch(e){ toast(e.message); }
+    }));
+    wrap.querySelectorAll('[data-zbmeet]').forEach(b => b.addEventListener('click', () => { zbMeet = b.dataset.zbmeet; zbInvoer = {}; renderZorgbalie(); }));
+    // een live verversing tekent opnieuw; wat er staat blijft staan
+    wrap.querySelectorAll('[data-zbform]').forEach(f => f.addEventListener('input', () => {
+      zbInvoer = { onderwerp: f.elements.onderwerp.value, waarde: f.elements.waarde.value };
+    }));
+    wrap.querySelectorAll('[data-zbform]').forEach(f => f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await API.call('/supplier/care/vastleggen', { ref: f.dataset.zbform, onderwerp: f.elements.onderwerp.value,
+          waarde: String(f.elements.waarde.value).trim().replace(',', '.') });
+        zbMeet = null; zbInvoer = {}; toast(T('pd.zb.vast','Vastgelegd. Het lid krijgt bericht.')); laadZorgbalie();
+      } catch(err){ toast(err.message); }
+    }));
+  }
+/* de meldkamer: korps, medische receptie en eerste hulp */
   /* ---------- de meldkamer op de PDA: het korps in de binnenzak ----------
      Voor de hulpdiensten (politie, brandweer, ambulance, special forces) de
      open meldingen met de veld-knoppen (ter plaatse, afronden); voor de

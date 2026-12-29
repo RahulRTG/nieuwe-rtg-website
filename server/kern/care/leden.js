@@ -116,6 +116,7 @@ module.exports = (ctx) => {
     const bk = C.bak('careBoekingen').find(x => x.ref === String(refIn || '') && x.key === key);
     if (!bk) return { status: 404, error: 'Boeking niet gevonden.' };
     if (bk.status === 'geannuleerd') return { status: 409, error: 'Al geannuleerd.' };
+    if (['afgerond', 'nietVerschenen'].includes(bk.status)) return { status: 409, error: 'Deze afspraak is al geweest.' };
     bk.status = 'geannuleerd';
     bk.geannuleerdOp = nu();
     save();

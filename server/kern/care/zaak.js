@@ -13,6 +13,7 @@ module.exports = (ctx) => {
   const gedeeldeIntake = require('./intakebron')(ctx).voorBoeking;
   const zorgBevoegd = require('./bevoegdheid')(ctx);
   const casusToegang = require('./casus')(ctx);
+  const { ONDERWERPEN } = require('../metingen-beeld');
   function careAgenda(supplierCode, datumIn, actor) {
     lijsten();
     const eigen = aanbiedersVanSupplier(supplierCode);
@@ -38,9 +39,12 @@ module.exports = (ctx) => {
         zorgToegang: bevoegd ? 'toegestaan' : 'niet-toegestaan',
         zorg: bevoegd && (x.zorgGedeeld === true || x.zorg) ? zorgVoor(x.key, { zaak: 'care:' + x.aanbiederId,
           reden: 'actueel gedeeld zorgprofiel bij een zorgafspraak' }) : null,
-        intake: bevoegd ? gedeeldeIntake(x) : null
+        intake: bevoegd ? gedeeldeIntake(x) : null,
+        // of het lid toestaat dat deze aanbieder iets vastlegt; alleen voor wie het ook mag
+        vastleggen: bevoegd && typeof ctx.vastleggingActief === 'function' && !!ctx.vastleggingActief(x.key, x.aanbiederId)
       }; });
-    return { ok: true, datum, aanbieder: eigen[0].naam, behandelaars, afspraken };
+    return { ok: true, datum, aanbieder: eigen[0].naam, behandelaars, afspraken,
+      metingen: Object.entries(ONDERWERPEN).map(([id, o]) => ({ id, label: o.label, eenheid: o.eenheid })) };
   }
 
   function careAfronden(supplierCode, refIn, actor) {

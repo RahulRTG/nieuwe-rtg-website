@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T09:40:18.949Z",
-  "commit": "7bfce9057",
+  "op": "2026-12-29T10:13:06.102Z",
+  "commit": "2aad0fd39",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -32834,31 +32834,31 @@
   {
    "route": "POST /api/overheid/bieb",
    "bestand": "server/routes/overheid-bieb.js",
-   "regel": 19,
+   "regel": 17,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/bieb/catalogus",
    "bestand": "server/routes/overheid-bieb.js",
-   "regel": 20,
+   "regel": 18,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/bieb/installeer",
    "bestand": "server/routes/overheid-bieb.js",
-   "regel": 21,
+   "regel": 19,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/bieb/mijn",
    "bestand": "server/routes/overheid-bieb.js",
-   "regel": 31,
+   "regel": 29,
    "samengesteld": false
   },
   {
    "route": "POST /api/overheid/bieb/weg",
    "bestand": "server/routes/overheid-bieb.js",
-   "regel": 26,
+   "regel": 24,
    "samengesteld": false
   },
   {

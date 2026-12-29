@@ -3,7 +3,7 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-29",
-    "commit": "7bfce9057"
+    "commit": "2aad0fd39"
   },
   "bronnen": {
     "schermroutes": {
@@ -3494,13 +3494,14 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
         "server/kern/bureau/plattegrond.js",
         "server/kern/overheid/kantoor-ai.js",
+        "server/kern/rijksbieb-data.js",
         "server/routes/overheid-bd.js"
       ]
     },
@@ -12107,14 +12108,15 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 5,
+      "inkomend": 6,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/belastingkantoor.html",
         "public/apps/rechtbank.html",
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
-        "server/kern/overheid/pda/bode.js"
+        "server/kern/overheid/pda/bode.js",
+        "server/kern/rijksbieb-data.js"
       ]
     },
     {
@@ -12666,12 +12668,13 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/rijksloket.html",
         "server/kern/appgids-data/overheid-loketten.js",
-        "server/kern/overheid/rechtbank-ai.js"
+        "server/kern/overheid/rechtbank-ai.js",
+        "server/kern/rijksbieb-data.js"
       ]
     },
     {
@@ -13227,12 +13230,13 @@
         "/api/supplier"
       ],
       "zonderServer": false,
-      "inkomend": 3,
+      "inkomend": 4,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/belastingkantoor.html",
         "public/apps/rechtbank.html",
-        "server/kern/appgids-data/overheid-loketten.js"
+        "server/kern/appgids-data/overheid-loketten.js",
+        "server/kern/rijksbieb-data.js"
       ]
     },
     {

@@ -4,14 +4,14 @@
   "gemeten": {
     "bestanden": 3797,
     "vormen": 2397,
-    "velden": 3162,
+    "velden": 3157,
     "modules": 1282,
     "domeinen": 392,
     "envelopDrempel": 24,
-    "envelop": 36,
-    "veldenDomeineigen": 2089,
-    "veldenGedeeldVanafVier": 353,
-    "gelijkendeVormparen": 97
+    "envelop": 35,
+    "veldenDomeineigen": 2087,
+    "veldenGedeeldVanafVier": 354,
+    "gelijkendeVormparen": 89
   },
   "envelop": [
     "aantal",
@@ -47,11 +47,22 @@
     "uitleg",
     "van",
     "verplicht",
-    "versie",
     "wat",
     "wie"
   ],
   "gedeeld": [
+    {
+      "veld": "versie",
+      "domeinen": 23,
+      "waar": [
+        "bedrijf",
+        "kern/appstore",
+        "kern/bedrijfsmaat",
+        "kern/command",
+        "kern/creator-groei",
+        "kern/envelop"
+      ]
+    },
     {
       "veld": "categorie",
       "domeinen": 21,
@@ -518,18 +529,6 @@
         "kern/cadeaukaart",
         "kern/carriereledger",
         "kern/connect"
-      ]
-    },
-    {
-      "veld": "version",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/bestanden-drop-sluiten",
-        "kern/bewijsvlak",
-        "kern/connection-communication-media",
-        "kern/connection-profile-media",
-        "kern/document-contracten"
       ]
     }
   ],

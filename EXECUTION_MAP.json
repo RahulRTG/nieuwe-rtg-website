@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T09:40:18.949Z",
-   "commit": "7bfce9057",
+   "op": "2026-12-29T10:13:06.102Z",
+   "commit": "2aad0fd39",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7080,7 +7080,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "ef0c3a775aabc575",
+  "ROUTEBRON.json": "1a211240f6815537",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -50162,7 +50162,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/overheid-bieb.js",
-    "regel": 19,
+    "regel": 17,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50175,7 +50175,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/overheid-bieb.js",
-    "regel": 20,
+    "regel": 18,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50188,7 +50188,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/overheid-bieb.js",
-    "regel": 21,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -50201,7 +50201,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/overheid-bieb.js",
-    "regel": 31,
+    "regel": 29,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -50214,7 +50214,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/overheid-bieb.js",
-    "regel": 26,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

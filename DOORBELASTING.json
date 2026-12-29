@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T09:40:46.947Z",
-    "commit": "7bfce9057",
+    "op": "2026-12-29T10:13:35.576Z",
+    "commit": "2aad0fd39",
     "boomVuil": false,
-    "boomAnders": 9,
+    "boomAnders": 11,
     "instrument": "scripts/doorbelasting.js",
     "node": "v22.24.0"
   },
@@ -22,17 +22,17 @@
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
     "vormenTotaal": 2397,
-    "geldvormen": 323,
-    "volgbaar": 93,
+    "geldvormen": 321,
+    "volgbaar": 92,
     "perHerkomstveld": {
-      "bron": 66,
+      "bron": 65,
       "provider": 2,
       "herkomst": 7,
       "aanbieder": 19,
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 230,
+    "nietVolgbaar": 229,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
@@ -125,8 +125,7 @@
       "server/kern/vakwerk/offertebeeld.js",
       "server/kern/verblijf/receptie.js",
       "server/kern/wallet.js",
-      "server/kern/werkbetaling.js",
-      "server/kern/werkplaats.js"
+      "server/kern/werkbetaling.js"
     ],
     "perModule": {
       "server/kern/aanmeldingen": {
@@ -437,10 +436,6 @@
         "geldvormen": 1,
         "volgbaar": 1
       },
-      "server/kern/rijksbieb.js": {
-        "geldvormen": 1,
-        "volgbaar": 0
-      },
       "server/kern/rtfbieb.js": {
         "geldvormen": 1,
         "volgbaar": 0
@@ -506,10 +501,6 @@
         "volgbaar": 0
       },
       "server/kern/werkbetaling.js": {
-        "geldvormen": 1,
-        "volgbaar": 1
-      },
-      "server/kern/werkplaats.js": {
         "geldvormen": 1,
         "volgbaar": 1
       },

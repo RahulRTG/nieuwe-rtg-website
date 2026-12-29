@@ -21,6 +21,7 @@ module.exports = { maakSettlement };
 
 function maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRegistreerBevestigd, payOplaadAfronden, payIbanBevestigd, naAbonnementsbetaling }) {
   const settleAbonnement = require('./aanmeldingen/abonnementssettlement')({ accounts, db, fonds, naAbonnementsbetaling });
+  const afdracht = require('./settlement-afdracht')({ db, save, fonds, log });
   async function settleFactuur(ctx, betaling) {
   if (!ctx) return { status: 400, error: 'Settlementcontext ontbreekt.' };
   // Een rechtstreekse betaling aan een partner: pas na een geverifieerde
@@ -150,56 +151,14 @@ function maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRe
   // reisonderdelen mee in dezelfde save (deed alleen de route, nooit de webhook)
   for (const item of (md.trip && md.trip.items) || []) if (item.invoiceId === inv.id) { item.status = 'paid'; item.label = 'Bevestigd'; }
   if (fonds.isAbonnement(inv.desc)) {
-    /* DE AFDRACHT MAG DE SETTLEMENT NIET BLOKKEREN -- EN OOK NIET VERDWIJNEN.
-       Hier stond een lege catch: mislukte de boeking van het Foundation-deel,
-       dan was de factuur betaald en wist niemand dat de bijdrage ontbrak. De
-       provider biedt een geslaagde betaling niet opnieuw aan, dus er kwam ook
-       geen tweede kans. Nu blijft een mislukte afdracht als open post staan
-       (db.data.afdrachtOpen), met een foutregel in het log, en haalt
-       haalAfdrachtenIn() hem later in. boekAfdracht is per factuur idempotent:
-       een tweede poging na een halve eerste boekt niet dubbel. */
-    const opdracht = { invoiceId: inv.id, wie: ctx.wie, bijdrage: inv.bijdrage, betaalId: betaling.id, omschrijving: inv.desc };
-    try { await fonds.boekAfdracht(opdracht); }
-    catch (e) { zetAfdrachtOpen(opdracht, e); }
+    // mislukt de afdracht, dan blijft hij als open post staan (./settlement-afdracht.js)
+    await afdracht.boek({ invoiceId: inv.id, wie: ctx.wie, bijdrage: inv.bijdrage, betaalId: betaling.id, omschrijving: inv.desc });
   }
   await bewaar();
   return { ok: true };
 }
 
-  function openPosten() {
-    if (!Array.isArray(db.data.afdrachtOpen)) db.data.afdrachtOpen = [];
-    return db.data.afdrachtOpen;
-  }
-  function zetAfdrachtOpen(opdracht, fout) {
-    const rijen = openPosten();
-    let rij = rijen.find(x => x.invoiceId === opdracht.invoiceId && x.wie === opdracht.wie);
-    if (!rij) { rij = { ...opdracht, sinds: new Date().toISOString(), pogingen: 0 }; rijen.push(rij); }
-    rij.pogingen += 1; rij.laatst = new Date().toISOString();
-    rij.fout = String((fout && fout.message) || fout || 'onbekend').slice(0, 200);
-    if (log && log.error) log.error('settlement: afdracht aan de RTFoundation NIET geboekt; staat als open post',
-      { factuur: opdracht.invoiceId, betaalId: opdracht.betaalId, pogingen: rij.pogingen, fout: rij.fout });
-    try { save(); } catch (e) { /* de ledenstaat wordt hierna bewaard; de open post staat in het log */ }
-  }
-  /* De inhaalronde: elke open afdracht nog eens, een voor een. Wat lukt gaat van
-     de lijst; wat weer mislukt blijft staan met een hogere teller. */
-  async function haalAfdrachtenIn() {
-    const uit = { geprobeerd: 0, geboekt: 0, open: 0 };
-    for (const rij of openPosten().slice()) {
-      uit.geprobeerd++;
-      try {
-        await fonds.boekAfdracht({ invoiceId: rij.invoiceId, wie: rij.wie, bijdrage: rij.bijdrage,
-          betaalId: rij.betaalId, omschrijving: rij.omschrijving });
-        const i = db.data.afdrachtOpen.indexOf(rij);
-        if (i >= 0) db.data.afdrachtOpen.splice(i, 1);
-        uit.geboekt++;
-        if (log && log.info) log.info('settlement: open afdracht alsnog geboekt', { factuur: rij.invoiceId });
-      } catch (e) { zetAfdrachtOpen(rij, e); }
-    }
-    uit.open = openPosten().length;
-    if (uit.geboekt) save();
-    return uit;
-  }
-  settleFactuur.haalAfdrachtenIn = haalAfdrachtenIn;
-  settleFactuur.afdrachtenOpen = () => openPosten().map(x => ({ ...x }));
+  settleFactuur.haalAfdrachtenIn = afdracht.haalAfdrachtenIn;
+  settleFactuur.afdrachtenOpen = afdracht.afdrachtenOpen;
   return settleFactuur;
 }

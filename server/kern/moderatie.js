@@ -18,6 +18,7 @@
 
    Privacy: het kantoor ziet codenamen en hoeveel melders, nooit wie meldde. */
 'use strict';
+const crypto = require('crypto');
 
 module.exports = function moderatie({ db, save, notify, codenaamVan }) {
   const nu = () => new Date().toISOString();
@@ -25,6 +26,10 @@ module.exports = function moderatie({ db, save, notify, codenaamVan }) {
   const salonPosts = () => (Array.isArray(d().posts) ? d().posts : []);
   const pulsePosts = () => ((d().pulse && Array.isArray(d().pulse.posts)) ? d().pulse.posts : []);
   const reports = () => (Array.isArray(d().reports) ? d().reports : []);
+  /* Een gemelde persoon heeft geen eigen nummer in de lijst. Het wordt afgeleid en niet opgeslagen:
+     de wachtrij bekijken verandert niets. */
+  const idVan = m => m.id || 'mm_' + crypto.createHash('sha256')
+    .update([m.at, m.doel, m.reden].join('|')).digest('hex').slice(0, 20);
   const kort = t => String(t || '').slice(0, 280);
   /* Welke meldingen staan open: die van NA het laatste besluit. Niet op tijd
      vergeleken (twee meldingen in dezelfde milliseconde als het besluit vielen
@@ -52,10 +57,9 @@ module.exports = function moderatie({ db, save, notify, codenaamVan }) {
         melders: open.length, redenen: open.map(m => m.reden).filter(Boolean).slice(0, 5),
         verborgen: !!p.verborgen, sinds: open.map(m => m.at).sort()[0], eerderBesluit: p.moderatie ? p.moderatie.besluit : null });
     }
-    reports().forEach((m, i) => {
+    reports().forEach((m) => {
       if (m.afgehandeld) return;
-      if (!m.id) m.id = 'mm_' + Buffer.from(String(m.at) + ':' + i).toString('hex').slice(0, 20);
-      uit.push({ soort: 'persoon', id: m.id, codenaam: m.codenaamDoel || null, tekst: kort(m.reden),
+      uit.push({ soort: 'persoon', id: idVan(m), codenaam: m.codenaamDoel || null, tekst: kort(m.reden),
         melders: 1, redenen: [], verborgen: false, sinds: m.at, eerderBesluit: null });
     });
     uit.sort((a, b) => String(a.sinds || '').localeCompare(String(b.sinds || '')));
@@ -71,11 +75,11 @@ module.exports = function moderatie({ db, save, notify, codenaamVan }) {
     if (waarom.length < 10) return { status: 400, error: 'Schrijf op wat u zag en waarom u zo beslist (minstens tien tekens).' };
     const stempel = { besluit, door: wie, at: nu(), reden: waarom.slice(0, 300) };
     if (soort === 'persoon') {
-      const m = reports().find(x => x.id === String(id) && !x.afgehandeld);
+      const m = reports().find(x => !x.afgehandeld && idVan(x) === String(id));
       if (!m) return { status: 404, error: 'Deze melding staat niet (meer) open.' };
       m.afgehandeld = stempel;
       save();
-      return { status: 200, ok: true, soort, id: m.id, besluit };
+      return { status: 200, ok: true, soort, id: idVan(m), besluit };
     }
     const p = soort === 'salon' ? salonPosts().find(x => String(x.id) === String(id))
       : pulsePosts().find(x => String(x.id) === String(id));

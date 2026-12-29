@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-29T05:25:50.539Z",
-  "commit": "fe8b59ce3d",
-  "boomVuil": false,
-  "boomAnders": 3,
+  "op": "2026-12-29T16:11:39.227Z",
+  "commit": "d642d318",
+  "boomVuil": true,
+  "boomAnders": 0,
   "instrument": "scripts/mutatiecontract.js",
-  "node": "v26.15.1"
+  "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5666,
-  "geclassificeerd": 5666,
+  "totaal": 5669,
+  "geclassificeerd": 5669,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3135,
-   "NOT_APPLICABLE": 1405,
-   "PROTECTED": 853,
+   "NOT_APPLICABLE": 1406,
+   "PROTECTED": 855,
    "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2604,
+  "vastgesteldDoorMens": 2607,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4683,
+   "AUTHENTICATED": 4686,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 838,
    "(niet af te leiden -- vraagt een verklaring)": 42,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 166,
    "kale ronde: onbeschermd": 122,
    "kale ronde: geen uitspraak": 5299,
-   "niet gemeten": 79
+   "niet gemeten": 82
   },
   "voorstellen": {},
   "metingVan": "2026-12-28T12:12:30.918Z"
@@ -73275,6 +73275,48 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "office.moderatie.lezen",
+   "route": "POST /api/office/moderatie",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "officeAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "office.moderatie.beslissen",
+   "route": "POST /api/office/moderatie/beslis",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "naamAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "office.muziek",
    "route": "POST /api/office/muziek",
    "semantiek": {
@@ -111883,6 +111925,27 @@
     "hindernis": null
    },
    "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "staff.verlof.beter",
+   "route": "POST /api/staff/leave/beter",
+   "semantiek": {
+    "klasse": "hooguitEens"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null

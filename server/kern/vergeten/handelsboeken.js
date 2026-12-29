@@ -25,6 +25,7 @@
    als haar eigen boek, zonder dat er nog iemand aan hangt. */
 'use strict';
 const heelnaam = require('../../lib/heelnaam');
+const { datumIn } = require('../tijdzone');
 const { WEG, OP_VERZOEK } = heelnaam;
 
 const lijst = (x) => (Array.isArray(x) ? x : []);
@@ -81,7 +82,7 @@ const REGELS = {
         if (!v || v.memberKey !== key) continue;
         passen.add(v.pas);
         v.memberKey = null; v.codenaam = WEG;
-        if (v.status === 'actief') { v.status = 'beeindigd'; v.tot = new Date().toISOString().slice(0, 10); }
+        if (v.status === 'actief') { v.status = 'beeindigd'; v.tot = datumIn(); }
         n++;
       }
       for (const x of lijst(z && z.declaraties)) {
@@ -130,11 +131,12 @@ const REGELS = {
   }
 };
 
-module.exports = ({ db, accounts, notifySupplier }) => {
+module.exports = (kern) => {
   /* Een rij zonder zaak (het eigen merk van RTG) heeft geen bel; die blijft op de lijst van het
      kantoor staan zonder naam. */
   function wisHandelsboeken(key, codenaam, sessie) {
     if (!key) return {};
+    const { db, accounts, notifySupplier } = kern; // pas hier: bij het aanleggen is de kern nog niet compleet
     let email = '';
     try { email = klein(sessie && sessie.account && accounts && accounts.emailOf(sessie.account)); } catch (e) { email = ''; }
     const wie = { key, codenaam: codenaam || null, email, accountId: sessie && sessie.account ? sessie.account.id : null };

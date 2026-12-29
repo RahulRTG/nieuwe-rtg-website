@@ -24,4 +24,9 @@ function kortKaslijst(lijst, max) {
   return staart.length ? rij.slice(0, grens).concat(staart) : rij.slice(0, grens);
 }
 
-module.exports = { kortKaslijst, openKamerlast, MAX_BONNEN };
+// een nieuwe bon vooraan op de lijst van de zaak
+function zetBon(db, code, bon) {
+  db.data.posSales[code] = kortKaslijst([bon].concat(db.data.posSales[code] || []));
+}
+
+module.exports = { kortKaslijst, zetBon, openKamerlast, MAX_BONNEN };

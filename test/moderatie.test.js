@@ -58,11 +58,16 @@ test('een gemelde persoon en een gemeld Pulse-bericht staan in dezelfde wachtrij
   t.db.data.pulse.posts.push({ id: 'p1', key: 'k-x', codenaam: 'Rode Vos', tekst: 'hoi', verborgen: true,
     melders: { a: { reden: 'pesten', at: '2026-12-02T10:00:00.000Z' }, b: { reden: '', at: '2026-12-02T10:01:00.000Z' }, c: { reden: '', at: '2026-12-02T10:02:00.000Z' } } });
   t.db.data.pulse.posts.push({ id: 'p2', key: 'k-y', codenaam: 'Zelf Weg', tekst: 'x', weg: true, melders: { a: { reden: '', at: '2026-12-02T10:00:00.000Z' } } });
+  const voor = JSON.stringify(t.db.data);
   const rij = t.mod.wachtrij();
+  // ZAKT OP: een id wegschrijven bij het lezen
+  assert.equal(JSON.stringify(t.db.data), voor, 'de wachtrij bekijken verandert niets');
+  assert.deepEqual(t.mod.wachtrij(), rij, 'twee keer kijken geeft hetzelfde');
   assert.deepEqual(rij.wachtrij.map(x => x.soort), ['persoon', 'pulse'], 'oudste eerst; wat de schrijver zelf weghaalde telt niet');
   assert.equal(rij.wachtrij[0].codenaam, 'Wilde Gans');
   assert.ok(!JSON.stringify(rij).includes('h-a'), 'de melder blijft buiten beeld');
   assert.equal(t.mod.beslis({ soort: 'persoon', id: rij.wachtrij[0].id, besluit: 'afgehandeld', reden: 'Lid gesproken en gewaarschuwd.', door: 'k-mw' }).ok, true);
+  assert.equal(t.mod.beslis({ soort: 'persoon', id: rij.wachtrij[0].id, besluit: 'afgehandeld', reden: 'Lid gesproken en gewaarschuwd.', door: 'k-mw' }).status, 404, 'een tweede tik beslist niet nog eens');
   assert.equal(t.mod.beslis({ soort: 'pulse', id: 'p1', besluit: 'terugzetten', reden: 'Onschuldig bericht, geen pesten.', door: 'k-mw' }).ok, true);
   assert.equal(t.db.data.pulse.posts[0].verborgen, false);
   assert.equal(t.mod.wachtrij().open, 0);

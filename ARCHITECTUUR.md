@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5799 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5802 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,13 +18,13 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5799 |
-| servermodules (`server/**/*.js`) | 5673 |
-| routebestanden (`server/routes/**`) | 721 |
-| kernmodules (`server/kern/**`) | 3570 |
+| API-endpoints | 5802 |
+| servermodules (`server/**/*.js`) | 5689 |
+| routebestanden (`server/routes/**`) | 725 |
+| kernmodules (`server/kern/**`) | 3580 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 493 |
-| toetsbestanden (`test/*.test.js`) | 3460 |
+| toetsbestanden (`test/*.test.js`) | 3468 |
 | schermtoetsen (`test/*.e2e.js`) | 550 |
 
 ## 2. De weg van een verzoek
@@ -128,15 +128,15 @@ luister
 Acht domeinen, uit `server/opzet/routes.js`. Met `RTG_DOMAINS=member,social` draait
 een proces alleen die domeinen; een gateway (`server/poort.js`) stuurt de
 padvoorvoegsels dan naar het juiste proces. **Die belofte is nog niet waargemaakt:**
-zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
+zie §5 -- er zijn nog 194 kern-namen die meer dan één domein aanraakt.
 
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 782 | 82 | 15 | 330 |
-| `supplier` | 692 | 145 | 5 | 261 |
+| `member` | 782 | 82 | 15 | 331 |
+| `supplier` | 692 | 147 | 5 | 261 |
 | `office` | 100 | 22 | 3 | 94 |
-| `staff` | 27 | 10 | 0 | 44 |
+| `staff` | 28 | 11 | 0 | 44 |
 | `social` | 79 | 12 | 30 | 41 |
 | `techniek` | 80 | 20 | 1 | 64 |
 | `zakelijk` | 13 | 2 | 0 | 0 |
@@ -150,7 +150,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 3975 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 3977 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -159,8 +159,8 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 | Meting | Nu |
 |---|---|
 | kern-namen die routes aanraken | 1318 |
-| daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1125 |
+| daarvan door **meer dan één** domein (de echte koppeling) | 194 |
+| daarvan door precies één domein | 1124 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -180,7 +180,7 @@ payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)
 loginFails(8) stuur(8) logActivity(8) resolveSession(8) mail(7) naamAuth(7)
 sseToSupplier(7) logInlog(6) zwaarbewijs(6) veilig(6) notifySupplier(6) talen(6)
 tweefactor(5) sessieregister(5) kluisAuth(5) tenant(5) afdelingen(5) boardroomBaas(5)
-overheid(5) sseToCustomer(5)
+notify(5) overheid(5) sseToCustomer(5)
 ```
 
 **De breedste routebestanden** -- hier zou je beginnen:

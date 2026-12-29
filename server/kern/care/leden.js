@@ -3,7 +3,7 @@
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/care.js. */
 module.exports = (ctx) => {
   const { save, crypto, schoon, notify, zorgVoor, zorgMee,
-    nu, vandaag, eur, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief } = ctx;
+    nu, vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief } = ctx;
   const C = ctx.opslag || require('./opslag')(ctx); // ./opslag.js, gebouwd in ../care.js
   const kluisje = ctx.intakesleutel || require('./intakesleutel')(); // art. 9: per veld, gebonden aan de rij
   const intakebron = require('./intakebron')({ intakeActief, intakesleutel: kluisje, healthVault: ctx.healthVault });
@@ -11,6 +11,7 @@ module.exports = (ctx) => {
     intakes: () => C.bak('careIntake'), save, crypto, schoon, notify, nu,
     boekingen: () => C.bak('careBoekingen'), vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, intakeActief, kluisje, healthVault: ctx.healthVault
   });
+  const { BETAALTIJD_MS, verlopenOnbetaald, geldTerug, meldTerug } = require('./geldterug')({ ctx, aanbiederVan, save, nu });
 
   /* ---- het overzicht voor het lid: aanbieders, behandelingen en de eigen
      lopende intakes ---- */
@@ -31,14 +32,6 @@ module.exports = (ctx) => {
         .map(i => ({ id: i.id, aanbiederNaam: i.aanbiederNaam, vervaltOp: i.vervaltOp, ...(i.stopOnbevestigd ? { stopOnbevestigd: true } : {}) }))
     };
   }
-
-  /* Een boeking die na dertig minuten niet betaald is, kan niet meer betaald
-     worden (careBetaal: 410). Dan houdt hij ook het tijdslot niet meer vast:
-     anders blokkeert een afgebroken boeking de agenda van de behandelaar voor
-     altijd, zonder dat iemand hem nog kan gebruiken of opruimen. */
-  const BETAALTIJD_MS = 30 * 60000;
-  const verlopenOnbetaald = x => !x.paid && x.status === 'wacht-op-betaling' &&
-    Date.now() - Date.parse(x.at) > BETAALTIJD_MS;
 
   /* ---- een behandeling boeken. De behandelaar-agenda is de schaarste: een
      behandeling per behandelaar per tijdslot. Betalen volgt via careBetaal. */
@@ -127,26 +120,6 @@ module.exports = (ctx) => {
     return { ok: true, boeking: betaalProjectie(bk) };
   }
 
-  /* GELD TERUG BIJ EEN BETAALDE AFSPRAAK. Annuleren zette alleen de stand; het
-     geld bleef bij de aanbieder en het lid las "Afspraak geannuleerd". De
-     terugweg is die van RTG Pay zelf (pay.terugZaak), met een sleutel per
-     boeking: twee keer annuleren is een keer terugbetalen. */
-  async function geldTerug(bk) {
-    const b = bk.betaling;
-    if (!bk.paid || bk.terugbetaald || !b || !(b.centen + (b.bijgelegd || 0) > 0)) return { ok: true, overgeslagen: true };
-    const code = b.supplierCode || (aanbiederVan(bk.aanbiederId) || {}).supplierCode;
-    if (typeof ctx.terugZaak !== 'function' || !code)
-      return { status: 503, error: 'RTG Pay is niet bereikbaar; de afspraak is niet geannuleerd en er is niets veranderd.' };
-    let r;
-    try { r = await ctx.terugZaak({ codenaam: bk.codenaam, supplierCode: code, centen: b.centen,
-      bijlageCenten: b.bijgelegd || 0, oms: 'Afspraak geannuleerd ' + bk.ref, ref: bk.ref, idem: 'care-terug:' + bk.ref }); }
-    catch (e) { r = { status: 503, error: 'De terugbetaling kon niet worden geboekt; de afspraak is niet geannuleerd.' }; }
-    if (r.error) return r;
-    bk.terugbetaald = { centen: r.terugCenten, op: nu() };
-    save();
-    return r;
-  }
-
   async function careAnnuleer(key, refIn) {
     lijsten();
     const bk = C.bak('careBoekingen').find(x => x.ref === String(refIn || '') && x.key === key);
@@ -159,9 +132,7 @@ module.exports = (ctx) => {
     bk.status = 'geannuleerd';
     bk.geannuleerdOp = nu();
     save();
-    const terugCenten = terug.overgeslagen ? 0 : terug.terugCenten;
-    if (terugCenten > 0) notify(key, { icon: 'betalen', title: bk.aanbiederNaam, scope: 'orders',
-      body: 'Afspraak geannuleerd. ' + eur(terugCenten) + ' staat terug op uw RTG Pay-saldo.' });
+    const terugCenten = meldTerug(bk, terug);
     /* Er komt een slot vrij. De wachtlijst hangt LATER in de opbouw dan deze
        laag, dus hij wordt op aanroepmoment uit de context gepakt; ontbreekt hij,
        dan annuleert het gewoon door -- een wachtlijst die niet kan seinen mag

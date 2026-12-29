@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3975 bestanden en 27304 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3975 bestanden en 27310 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3975 |
-| losse beweringen (`test(...)`) | 27304 |
+| losse beweringen (`test(...)`) | 27310 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3428 bestanden, 26198 beweringen.
+3428 bestanden, 26204 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2885,7 +2885,7 @@ toets omvalt.
 | `stuur-resolver.test.js` | 15 | gezakt op `===->!==#0` | DE CAPABILITY-RESOLVER (server/kern/stuur/resolver.js, EXECUTIE.md blok 0). Wat hier bewezen moet worden is niet "hij kiest goed" maar iets hardere: hij kan de bevoegdheid niet veranderen. |
 | `stuur.test.js` | 11 | gezakt op `liegpoort /api/` | Het AI-stuur: Rahul voert acties uit op elk toegestaan API-pad via een interne aanroep met de eigen inlog van de gebruiker. Dezelfde rechten en dezelfde schakelkast als de app-knoppen; infrastructuur is verboden... |
 | `stuurlus-grenzen.test.js` | 9 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `stuurlus-voltooiing.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `stuurlus-voltooiing.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurplafond.test.js` | 9 | gezakt op `===->!==#0` | HET UITVOERINGSPLAFOND (server/kern/stuur/plafond.js). Dit bestand bewaakt de regel waarop de hele omlegging van de vraagbalk rust: geen enkele bestaande vraag mag door een routewissel automatisch een side effect... |
 | `stuurrail.test.js` | 14 | gezakt op `===->!==#0` | DE INTERPRETATIERAIL -- is hij werkelijk vervangbaar, en grendelt hij dicht? Dit bestand bewaakt één belofte: de RTG-keten (resolver -> plan -> gevolg -> plafond -> capability) moet te beproeven zijn ZONDER extern... |
 | `stuurspoor.test.js` | 12 | gezakt op `===->!==#0` | HET STUURSPOOR -- observeert het, en bewijst het iets? Twee beloften. |
@@ -2909,7 +2909,7 @@ toets omvalt.
 | `taak-uren.test.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `taakbeeld-lezen.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | Leesdiagnostiek is geen voltooide handeling. De echte stuur- en luscode roept hier een lokale HTTP-fixture aan; volledige lid-/browserketen staat daarnaast in taakbeeld-model.test.js en taakbeeld.e2e.js. |
 | `taakbeeld-model.test.js` | 7 | gezakt op `liegpoort /api/` | RAHUL AAN HET STUUR BIJ EEN AANGEWEZEN OBJECT -- en wat de Edge daarvan ziet, op een echte server (EDGE.md par. 14.4, stap 2). |
-| `taakbeeld.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | HET TAAKBEELD -- wat de Edge van een beurt van Rahul laat zien, en dat een model daar geen stand in kan zetten (EDGE.md par. 14.4, stap 2). |
+| `taakbeeld.test.js` | 12 | gezakt op `voorwaarde-omkeren#0` | HET TAAKBEELD -- wat de Edge van een beurt van Rahul laat zien, en dat een model daar geen stand in kan zetten (EDGE.md par. 14.4, stap 2). |
 | `taalcheck.test.js` | 5 | gezakt op `liegpoort /api/` | De Language Independence Test: dezelfde vraag opnieuw gesteld in de thuistaal. De beloftes die hier hard worden gemaakt: - de vraag wordt OPNIEUW GESTELD uit dezelfde bouwstenen en niet vertaald, dus het antwoord... |
 | `taaldekking.test.js` | 6 | gezakt op `===->!==#0` | De vertaaldekking: wat "114 talen" waard is. De beloftes die hier hard worden gemaakt: - elke taal in het register draagt een eigen naam en een Engelse, en geen code staat er twee keer in; - elke DOELtaal draagt de... |
 | `taalkeuring.test.js` | 12 | gezakt op `===->!==#0` | De taalkeuring: mag dit modelantwoord een vertaling heten? Het gat dat deze laag dicht is GEMETEN en niet vermoed: met een nagebootst model kwamen zes faalvormen ongehinderd langs de oude weg, waaronder een antwoord... |

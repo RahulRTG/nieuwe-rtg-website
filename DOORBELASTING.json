@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:09:43.831Z",
-    "commit": "4477d4343",
+    "op": "2026-12-29T21:51:23.515Z",
+    "commit": "9e9ff4218",
     "boomVuil": false,
-    "boomAnders": 14,
+    "boomAnders": 25,
     "instrument": "scripts/doorbelasting.js",
     "node": "v24.24.0"
   },
@@ -21,23 +21,24 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 2412,
-    "geldvormen": 324,
-    "volgbaar": 93,
+    "vormenTotaal": 2415,
+    "geldvormen": 325,
+    "volgbaar": 95,
     "perHerkomstveld": {
-      "bron": 66,
+      "bron": 67,
+      "herkomst": 8,
       "provider": 2,
-      "herkomst": 7,
       "aanbieder": 19,
       "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 231,
+    "nietVolgbaar": 230,
     "volgbareModules": [
       "server/bedrijf/praktijk-werk.js",
       "server/bedrijf/praktijk-werk.js",
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
+      "server/kern/bankingos/afrekening.js",
       "server/kern/bankingos/invoer.js",
       "server/kern/bestemmingsaanbod.js",
       "server/kern/bestemmingsaanbod.js",
@@ -58,6 +59,7 @@
       "server/kern/eten/orderbeeld-legacy.js",
       "server/kern/eten/orderbeeld-rekening.js",
       "server/kern/facturatie/posten.js",
+      "server/kern/factuurcorrectie/keur.js",
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
       "server/kern/horeca/bon-migratie.js",
@@ -159,7 +161,7 @@
       },
       "server/kern/bankingos": {
         "geldvormen": 3,
-        "volgbaar": 1
+        "volgbaar": 2
       },
       "server/kern/bestemmingsaanbod.js": {
         "geldvormen": 4,
@@ -231,6 +233,10 @@
       },
       "server/kern/facturatie": {
         "geldvormen": 5,
+        "volgbaar": 1
+      },
+      "server/kern/factuurcorrectie": {
+        "geldvormen": 1,
         "volgbaar": 1
       },
       "server/kern/festival": {

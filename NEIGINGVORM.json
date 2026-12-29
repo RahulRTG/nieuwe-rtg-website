@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:09:09.911Z",
-    "commit": "4477d4343",
+    "op": "2026-12-29T21:50:56.862Z",
+    "commit": "9e9ff4218",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 8,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,9 +11,14 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
+        "CAPABILITEIT.json",
+        "COMMERCE.json",
         "HANDLERWACHT.json",
+        "MAGNAATLAB.json",
         "MUTATIECONTRACT.json",
-        "ROUTEBRON.json"
+        "OBJECTMODEL.json",
+        "ROUTEBRON.json",
+        "SEMANTIEK.json"
       ],
       "bestanden": [
         ".claude/launch.json",
@@ -25,6 +30,7 @@
         ".ontwerp/foundationos/Telefoon.dc.html",
         ".ontwerp/foundationos/canvas.json",
         ".release/afbouw-afloop.json",
+        ".release/afbouw-slot/eigenaar.json",
         ".release/unit-test-fouten.json",
         "9PLUS-BASELINE.json",
         "A11Y-INGELOGD.json",
@@ -1112,6 +1118,11 @@
         "public/apps/juridisch/partnervoorwaarden.html",
         "public/apps/juridisch/privacy.html",
         "public/apps/juridisch/voorwaarden.html",
+        "public/apps/kantoor-geld.html",
+        "public/apps/kantoor-geld/context.js",
+        "public/apps/kantoor-geld/factuur.js",
+        "public/apps/kantoor-geld/kern.js",
+        "public/apps/kantoor-geld/overig.js",
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren-atelier3d.js",
@@ -1604,6 +1615,7 @@
         "public/apps/reisketen-bedrijfsbeeld.js",
         "public/apps/reisketen-briefing.js",
         "public/apps/reisketen-bronkeuze.js",
+        "public/apps/reisketen-commissie.js",
         "public/apps/reisketen-feedback.js",
         "public/apps/reisketen-leverancier.js",
         "public/apps/reisketen-nazorg.js",
@@ -2009,6 +2021,7 @@
         "public/ds/componenten/meelezen.css",
         "public/ds/componenten/melding.css",
         "public/ds/componenten/meter.css",
+        "public/ds/componenten/nodig.css",
         "public/ds/componenten/ondernemerpoort.css",
         "public/ds/componenten/ondernemerssturing.css",
         "public/ds/componenten/ondertitelband.css",
@@ -2371,7 +2384,9 @@
         "public/shared/interface/world-widget-catalog.json",
         "public/shared/interface/world-widget-copy.js",
         "public/shared/interface/world-widget-data.js",
+        "public/shared/interface/world-widget-geld.js",
         "public/shared/interface/world-widget-live.js",
+        "public/shared/interface/world-widget-nodig.js",
         "public/shared/interface/world-widget-surfaces.js",
         "public/shared/interface/world-widget-surfaces/00.js",
         "public/shared/interface/world-widget-surfaces/01.js",
@@ -2461,6 +2476,10 @@
         "public/shared/rahul-tab-entry/01.js",
         "public/shared/rahul-tab.js",
         "public/shared/rahul-tab/approval.js",
+        "public/shared/rahul-tab/brengen.js",
+        "public/shared/rahul-tab/brengen/01-zoek.js",
+        "public/shared/rahul-tab/brengen/02-aankomst.js",
+        "public/shared/rahul-tab/brengen/03-reis.js",
         "public/shared/rahul-tab/dialog.js",
         "public/shared/rahul-tab/helpers.js",
         "public/shared/rahul-tab/inkt.js",
@@ -3169,6 +3188,7 @@
         "scripts/lib/golive-env.js",
         "scripts/lib/golive-uitgangen.js",
         "scripts/lib/gratisaccount.js",
+        "scripts/lib/handelingcontract.js",
         "scripts/lib/handrotatie.js",
         "scripts/lib/heapstat.js",
         "scripts/lib/herhaalpakket.js",
@@ -3306,6 +3326,7 @@
         "scripts/lib/runtime-release-stempel.js",
         "scripts/lib/scherm.js",
         "scripts/lib/schermbron-hash.js",
+        "scripts/lib/schermbron.js",
         "scripts/lib/schermbronnen.js",
         "scripts/lib/schermleugen.js",
         "scripts/lib/schermroutepaden.js",
@@ -4954,6 +4975,7 @@
         "server/kern/commercie/claims.js",
         "server/kern/commercie/claims/open.js",
         "server/kern/commercie/claims/poort.js",
+        "server/kern/commercie/commissiebeoordeling.js",
         "server/kern/commercie/commissiefactuur.js",
         "server/kern/commercie/commissiematrix.js",
         "server/kern/commercie/commissieoverzicht.js",
@@ -4976,6 +4998,7 @@
         "server/kern/commercie/prijsmelding.js",
         "server/kern/commercie/prijsverrekening.js",
         "server/kern/commercie/rechten.js",
+        "server/kern/commercie/reisverkopen.js",
         "server/kern/commercie/risicouitzondering.js",
         "server/kern/commercie/ronde.js",
         "server/kern/commercie/routepoort.js",
@@ -5251,6 +5274,7 @@
         "server/kern/factuurcorrectie-gronden.js",
         "server/kern/factuurcorrectie.js",
         "server/kern/factuurcorrectie/afdracht.js",
+        "server/kern/factuurcorrectie/keur.js",
         "server/kern/factuursaldo.js",
         "server/kern/festival/artiest.js",
         "server/kern/festival/bezetting.js",
@@ -5676,6 +5700,7 @@
         "server/kern/kantoor/tweedehandtekening.js",
         "server/kern/kantoor/uitnodiging.js",
         "server/kern/kantoorgesprek.js",
+        "server/kern/kantoorrahul.js",
         "server/kern/kantoorwereld.js",
         "server/kern/kantoorwissen.js",
         "server/kern/kappen.js",
@@ -6541,6 +6566,7 @@
         "server/kern/onderneming/mallprofiel.js",
         "server/kern/onderneming/meter.js",
         "server/kern/onderneming/offertebouw.js",
+        "server/kern/onderneming/omzetmaand.js",
         "server/kern/onderneming/ontwerper.js",
         "server/kern/onderneming/oprichting.js",
         "server/kern/onderneming/oprichtingsvoorwaarden.js",
@@ -6548,6 +6574,7 @@
         "server/kern/onderneming/pijplijn-opvolging.js",
         "server/kern/onderneming/pijplijn.js",
         "server/kern/onderneming/plan.js",
+        "server/kern/onderneming/ploeg.js",
         "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
         "server/kern/onderneming/rechtsvorm-be.js",
         "server/kern/onderneming/rechtsvorm-de.js",
@@ -6862,6 +6889,7 @@
         "server/kern/reisbureau-ketenafrekening.js",
         "server/kern/reisbureau-ketenbetaling.js",
         "server/kern/reisbureau-ketenbronnen.js",
+        "server/kern/reisbureau-ketencommissie.js",
         "server/kern/reisbureau-ketencontract.js",
         "server/kern/reisbureau-ketenexport.js",
         "server/kern/reisbureau-ketenleren.js",
@@ -8133,6 +8161,7 @@
         "server/lib/mutatiecontracten-geld-tegenboeking.js",
         "server/lib/mutatiecontracten-geld.js",
         "server/lib/mutatiecontracten-geldgrens.js",
+        "server/lib/mutatiecontracten-geldherstel.js",
         "server/lib/mutatiecontracten-gelduit.js",
         "server/lib/mutatiecontracten-gezinsdeur.js",
         "server/lib/mutatiecontracten-gezinstoken.js",
@@ -8783,6 +8812,7 @@
         "server/routes/kantoren/bureaus.js",
         "server/routes/kantoren/connect.js",
         "server/routes/kantoren/doossleutels.js",
+        "server/routes/kantoren/factuurcorrectie.js",
         "server/routes/kantoren/geld.js",
         "server/routes/kantoren/geld/bankingos.js",
         "server/routes/kantoren/geld/capgezondheid.js",
@@ -8795,6 +8825,7 @@
         "server/routes/kantoren/integraties.js",
         "server/routes/kantoren/magnaat-leren.js",
         "server/routes/kantoren/moderatie.js",
+        "server/routes/kantoren/rahul.js",
         "server/routes/kantoren/redactie.js",
         "server/routes/kantoren/regie-schakel.js",
         "server/routes/kantoren/regie-toegang.js",
@@ -8992,7 +9023,6 @@
         "server/routes/overheid-bieb.js",
         "server/routes/overheid.js",
         "server/routes/papieren-deur.js",
-        "server/routes/pay-correctie.js",
         "server/routes/pay-tegoed.js",
         "server/routes/pay-terug.js",
         "server/routes/pay-waarde.js",
@@ -10489,6 +10519,7 @@
         "test/economie.test.js",
         "test/economische-boeking-isolatie.test.js",
         "test/economische-boeking-tekst.test.js",
+        "test/ecosysteem-verbinding.e2e.js",
         "test/edge-action-binding.test.js",
         "test/edge-call-presentation.test.js",
         "test/edge-command-center.e2e.js",
@@ -10918,6 +10949,7 @@
         "test/handeling-uitvoering.test.js",
         "test/handeling-voorstel.test.js",
         "test/handeling.test.js",
+        "test/handelingcontract.test.js",
         "test/handelingselectie.test.js",
         "test/handelingsklasse.test.js",
         "test/handelingsspoor-echt.test.js",
@@ -11161,6 +11193,7 @@
         "test/kaart.test.js",
         "test/kaarttoegang.test.js",
         "test/kantoor-eerste-account.test.js",
+        "test/kantoor-geld.e2e.js",
         "test/kantoor-koppel-passkey.test.js",
         "test/kantoor-productiedeur.test.js",
         "test/kantoor-wacht.e2e.js",
@@ -11185,6 +11218,7 @@
         "test/kantoormacht.test.js",
         "test/kantoorpakket-alle.test.js",
         "test/kantoorpasskey.js",
+        "test/kantoorrahul.test.js",
         "test/kantoorregisters.e2e.js",
         "test/kantoorroutes.test.js",
         "test/kantooruitnodiging-credential.test.js",
@@ -11450,6 +11484,7 @@
         "test/lib/proefrunner.js",
         "test/lib/projectie-deur.js",
         "test/lib/reis-pg.js",
+        "test/lib/reiscommissie-keten.js",
         "test/lib/reisketen-fixture.js",
         "test/lib/reisketen-prestatiemeter.js",
         "test/lib/scriptboom.js",
@@ -12030,6 +12065,7 @@
         "test/onderneming-relaties.test.js",
         "test/onderneming-routes.test.js",
         "test/onderneming-scherm.e2e.js",
+        "test/onderneming-stand-nu.test.js",
         "test/onderneming-toegang.test.js",
         "test/onderneming-verkenning.test.js",
         "test/onderneming-voorraad.test.js",
@@ -12384,7 +12420,10 @@
         "test/raakvlak.test.js",
         "test/rahul-ai-service.test.js",
         "test/rahul-boeking-gezag.test.js",
+        "test/rahul-brengen.e2e.js",
+        "test/rahul-brengen.test.js",
         "test/rahul-capability-manifest.test.js",
+        "test/rahul-een-ingang.e2e.js",
         "test/rahul-eerlijk.test.js",
         "test/rahul-escape.e2e.js",
         "test/rahul-hart.test.js",
@@ -12482,6 +12521,8 @@
         "test/reisbureau-thuis.test.js",
         "test/reisbureau-toegang.test.js",
         "test/reisbureau.test.js",
+        "test/reiscommissie.e2e.js",
+        "test/reiscommissie.test.js",
         "test/reisgezelschap-instemming.e2e.js",
         "test/reisgezelschap-instemming.test.js",
         "test/reisgezelschap-opgave.test.js",
@@ -13738,6 +13779,7 @@
         "test/widget-edge-binding.e2e.js",
         "test/widget-gesprek-context.test.js",
         "test/widget-gesprek-hervatten.e2e.js",
+        "test/widget-handelingen.e2e.js",
         "test/widget-live-refresh.test.js",
         "test/widget-native-close.e2e.js",
         "test/widget-native-create.e2e.js",
@@ -13761,6 +13803,7 @@
         "test/widget-training-hervatten.e2e.js",
         "test/widget-training-werkstuk.test.js",
         "test/widget-workpieces.e2e.js",
+        "test/widgets-nodig.e2e.js",
         "test/winkel-scherm.e2e.js",
         "test/winkel-voorzijde.test.js",
         "test/winkelvloer-betaalcode.test.js",
@@ -14162,6 +14205,9 @@
           "pad": ".release"
         },
         {
+          "pad": ".release/afbouw-slot"
+        },
+        {
           "pad": "artifacts"
         },
         {
@@ -14337,6 +14383,9 @@
         },
         {
           "pad": "public/apps/juridisch"
+        },
+        {
+          "pad": "public/apps/kantoor-geld"
         },
         {
           "pad": "public/apps/kassa"
@@ -14670,6 +14719,9 @@
         },
         {
           "pad": "public/shared/rahul-tab-entry"
+        },
+        {
+          "pad": "public/shared/rahul-tab/brengen"
         },
         {
           "pad": "public/shared/rahul-tab/style-base"
@@ -15819,9 +15871,9 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2863,
+        "plekken": 2875,
         "domeinen": 451,
-        "alsVeld": 342,
+        "alsVeld": 343,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -15834,9 +15886,9 @@
       },
       {
         "naam": "moment",
-        "plekken": 2353,
+        "plekken": 2357,
         "domeinen": 550,
-        "alsVeld": 165,
+        "alsVeld": 166,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -15849,7 +15901,7 @@
       },
       {
         "naam": "groep",
-        "plekken": 1771,
+        "plekken": 1772,
         "domeinen": 384,
         "alsVeld": 370,
         "vrij": false,
@@ -15864,8 +15916,8 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1751,
-        "domeinen": 395,
+        "plekken": 1750,
+        "domeinen": 394,
         "alsVeld": 338,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15879,9 +15931,9 @@
       },
       {
         "naam": "verval",
-        "plekken": 1502,
+        "plekken": 1507,
         "domeinen": 381,
-        "alsVeld": 252,
+        "alsVeld": 256,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",
@@ -15939,7 +15991,7 @@
       },
       {
         "naam": "intent",
-        "plekken": 696,
+        "plekken": 697,
         "domeinen": 204,
         "alsVeld": 132,
         "vrij": false,
@@ -15984,7 +16036,7 @@
       },
       {
         "naam": "adaptief",
-        "plekken": 330,
+        "plekken": 332,
         "domeinen": 61,
         "alsVeld": 1,
         "vrij": false,
@@ -15999,7 +16051,7 @@
       },
       {
         "naam": "situatie",
-        "plekken": 225,
+        "plekken": 226,
         "domeinen": 93,
         "alsVeld": 21,
         "vrij": false,
@@ -16059,7 +16111,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2412,
+      "vormenTotaal": 2415,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

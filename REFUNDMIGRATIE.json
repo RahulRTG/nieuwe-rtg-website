@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T21:09:37.919Z",
-  "commit": "4477d4343",
+  "op": "2026-12-29T21:51:18.625Z",
+  "commit": "9e9ff4218",
   "boomVuil": false,
-  "boomAnders": 10,
+  "boomAnders": 22,
   "instrument": "scripts/refundmigratie.js",
   "node": "v24.24.0"
  },
@@ -38,9 +38,9 @@
   "boekingen": {
    "verklaard": 22,
    "onbekend": 0,
-   "om": 1,
+   "om": 2,
    "geenWerk": 11,
-   "wacht": 10,
+   "wacht": 9,
    "scherm": 1
   }
  },
@@ -347,17 +347,6 @@
    "gedaan": "leest nu `paid && !refunded`; anders zag het lid \"betaald\" bij een teruggestorte bon"
   },
   {
-   "bestand": "server/kern/onderneming/dagbeeld.js",
-   "treffers": 2,
-   "laag": "server",
-   "leesbreedte": "venster",
-   "collectie": "boekingen",
-   "soort": "telt",
-   "stand": "wacht",
-   "wat": "de maandomzet en het dagbeeld van een onderneming uit haar boekingen",
-   "tedoen": "twee optellingen op `b.paid` zonder `refunded` ernaast -- dit is de stille soort, dus hij gaat mee op de dag dat boekingen omgaan"
-  },
-  {
    "bestand": "server/kern/onderneming/klussen.js",
    "treffers": 1,
    "laag": "server",
@@ -367,6 +356,17 @@
    "stand": "geen-werk",
    "wat": "het stadium van een klus (\"klaar\" zodra boeking of factuur betaald is)",
    "gedaan": "leest `paid` pas als de status `afgerond` is; annuleren weigert een afgeronde boeking en zet een teruggestorte op `geweigerd`, dus die komt hier nooit"
+  },
+  {
+   "bestand": "server/kern/onderneming/omzetmaand.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collectie": "boekingen",
+   "soort": "telt",
+   "stand": "om",
+   "wat": "de maandomzet van een onderneming en dezelfde dagen van vorige maand, uit haar boekingen",
+   "gedaan": "een optelling voor cijfer en gezondheid, die `refunded` uitsluit voordat zij optelt"
   },
   {
    "bestand": "server/kern/pay/zaakbetaling.js",

@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:09:29.626Z",
-    "commit": "4477d4343",
+    "op": "2026-12-29T21:51:11.358Z",
+    "commit": "9e9ff4218",
     "boomVuil": false,
-    "boomAnders": 7,
+    "boomAnders": 19,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v24.24.0"
   },
@@ -55,7 +55,7 @@
       "zegt": "Boeken kan alleen met een lidmaatschap."
     },
     {
-      "plek": "server/kern/commercie/commissiematrix.js:37",
+      "plek": "server/kern/commercie/commissiematrix.js:42",
       "soort": "vertakt",
       "zegt": null
     },

@@ -1384,3 +1384,10 @@ context melden. De verse PR-snapshot toont uitsluitend overlap in het
 canonieke `MUTATIES.json`, niet in de gewijzigde code; registerhistorie moet
 bij integratie behouden blijven. De uiteindelijke kandidaat vraagt opnieuw
 volledige voorbereiding, normmeting en GitHub CI.
+
+Gerichte herkwalificatie op `5f5db1eba`: capture 12 groen / zeven rood /
+12 groen; geheimenscanner 20 groen / drie rood / 20 groen, zonder skips.
+Beide mutaties brengen regelsplitsing terug na de gedeelde padlezer. De
+scanner-mutatie wordt door de synthetische lekgevallen gedetecteerd. De
+canonieke mutatieregistratie bewaart de nieuwe bronbinding; de vorige
+capture-meting blijft historisch beschreven.

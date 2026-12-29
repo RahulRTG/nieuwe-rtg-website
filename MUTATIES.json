@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T12:00:34.829Z",
-    "commit": "b3bf8c87e",
+    "op": "2026-12-29T12:08:29.683Z",
+    "commit": "5f5db1eba",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -8652,6 +8652,21 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "geheimen-paden.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/geheimen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-index-path-proof/geheimen-paden.test.js.evidence.json",
+        "sha256": "f238fed4abcab9a385f958fdeabd402e073e024a001a8c5d5ab2cdd99966e80f",
+        "commit": "5f5db1ebac488337276adc3c2283b9267f19942d",
+        "sourceSha256": "dc48e4bddbe575d8e947054f4d22ecff15e8d4b19da1f49d9504e061133fb810",
+        "testSha256": "9bbfc0627917ed6a06541dad98c63ae481e35a565b42466de3187c3472ebf315"
+      }
+    },
     "geheimkanarie.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
@@ -15780,9 +15795,9 @@
       "gezakt": 7,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-mutation-path-proof/mutationproof-capture.test.js.evidence.json",
-        "sha256": "4ae6410db8dd4ccc779720d3172c7b06325ce62ea861308fe74c7b4c8f6b9f29",
-        "commit": "b3bf8c87eb2505ac68054ba94bb3afb3e6a80815",
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-index-path-proof/mutationproof-capture.test.js.evidence.json",
+        "sha256": "0d881d70d2d54511027248daab4131ffc914075a0a926eab7754745d876bd35c",
+        "commit": "5f5db1ebac488337276adc3c2283b9267f19942d",
         "sourceSha256": "394e5cbcbd9cea7c917b09fe5ef302ec49cfa9716b575bfce7782eb0e4958a69",
         "testSha256": "99d111b14b1caf63252440e7d5381e10ed1d6cc5f9cbb70b92b69dfe0c036247"
       }

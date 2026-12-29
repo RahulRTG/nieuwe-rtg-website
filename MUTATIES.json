@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T20:49:00.211Z",
-    "commit": "2ecc1bc6",
+    "op": "2026-12-29T22:12:58.728Z",
+    "commit": "b60fc669",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -16852,6 +16852,14 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 2
+    },
+    "onderneming-antwoord.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/antwoord.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "onderneming-belasting.test.js": {
       "soort": "puur",

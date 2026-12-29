@@ -155,26 +155,30 @@
     p.textContent = zin; p.classList.add('toon');
     w.setTimeout(function () { p.classList.remove('toon'); p.textContent = ''; }, WACHT);
   }
-  /* `boven` is het venster dat de mens ziet, als het scherm in een kader staat. */
+  /* `boven` is het venster dat de mens ziet, als het scherm in een kader staat.
+     Een traag scherm kan zijn eigen begintabblad pas openen als u er al bent; dan staat
+     de knop weer dicht. Daarom blijft dit kijken tot WACHT om is of u zelf iets doet. */
   function kom(w, doel, boven) {
-    var d = w.document, klaar = false, oog = null, open = 0;
+    var d = w.document, staat = null, gemeld = false, oog = null, open = 0;
+    function stop() { if (oog) oog.disconnect(); oog = null; ['pointerdown', 'keydown'].forEach(function (n) { d.removeEventListener(n, stop, true); }); }
     function probeer() {
-      if (klaar) return true;
+      if (staat && staat.isConnected && zichtbaar(staat)) return;
       var el = vind(d, doel);
       if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { open++; ontsluit(w, dicht); el = vind(d, doel); } }
-      if (!el) return false;
-      klaar = true; if (oog) oog.disconnect();
+      if (!el) return;
+      staat = el;
       if (el.tabIndex < 0) el.tabIndex = -1;
       el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
       el.classList.add('ds-aangewezen');
       el.addEventListener('blur', function () { el.classList.remove('ds-aangewezen'); }, { once: true });
-      meldAankomst(boven || w, doel, el);
-      return true;
+      if (!gemeld) { gemeld = true; meldAankomst(boven || w, doel, el); }
     }
-    if (probeer() || !w.MutationObserver) return;
+    probeer();
+    if (!w.MutationObserver) return;
     oog = new w.MutationObserver(probeer);
     oog.observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
-    w.setTimeout(function () { if (klaar) return; klaar = true; oog.disconnect(); meldAankomst(boven || w, doel, null); }, WACHT);
+    ['pointerdown', 'keydown'].forEach(function (n) { d.addEventListener(n, stop, true); });
+    w.setTimeout(function () { stop(); if (!gemeld) meldAankomst(boven || w, doel, null); }, WACHT);
   }
   /* Een app in een kader (een widgetvlak, een blad van de leden-app) laadt deze module
      niet altijd zelf. Dan wijst het scherm eromheen aan; haalt het kader het doel zelf

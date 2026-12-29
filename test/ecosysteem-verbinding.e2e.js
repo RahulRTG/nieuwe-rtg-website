@@ -63,6 +63,11 @@ test('Rahul haalt u niet stil weg bij iets wat nog niet bewaard is, en terug kan
   assert.equal(await page.locator('#ntTitel').inputValue(), 'Nog niet klaar'); assert.match(page.url(), /notities\.html/);
   page.once('dialog', d => d.accept()); await ga().catch(() => null);
   await page.locator('#gZet:focus').waitFor();
+  /* Een traag scherm opent zijn begintabblad pas na de aankomst: dan komt u alsnog aan. Kiest u daarna zelf, dan blijft hij van uw scherm af. */
+  const weg = () => page.evaluate(() => window.RTGDeel.toon([...document.querySelectorAll('h3.sec,.kaart')].find(e => e.closest('.rtgdeel-weg'))));
+  await weg(); await page.locator('#gZet:focus').waitFor();
+  await page.keyboard.press('Shift'); await weg(); await page.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+  assert.equal(await page.locator('#gZet').isVisible(), false, 'uw eigen keuze wint');
   await page.goBack(); await page.waitForURL(/notities\.html/);
 }));
 

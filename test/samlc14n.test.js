@@ -35,7 +35,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { execFileSync } = require('child_process');
-const X = require('../server/sso/saml/xml');
+const X = require('../server/lib/xml');
 const { canoniek, EXCLUSIEF, INCLUSIEF } = require('../server/sso/saml/c14n');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-c14n-'));

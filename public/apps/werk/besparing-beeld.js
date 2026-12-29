@@ -25,9 +25,12 @@
       (q.besluit && q.besluit.centen > 0 && !q.geschil ? knop('betwist', 'Betwisten', { ...b, bedrag: true }, 'Waarom betwist u dit?') : '') +
       (q.geschil ? knop('geschil-besluit', 'Geschil afronden', { ...b, bedrag: true }, 'Wat is de uitkomst, en waarom?') : '') + '</div>' + (q.geschil ? '' : F.periode(p, q)) + '</details>';
   }
+  /* Welk bestand is gelezen, wat het zelf bewijst en wat er niet uit is meegenomen. */
+  const bestanden = a => ['intern', 'extern'].map(k => [k === 'intern' ? 'Eigen lijst' : 'Externe lijst', a.bestanden && a.bestanden[k]]).filter(x => x[1]).map(([t, b]) => '<p>' + e(t + ': ' + b.naam + ' · ' + b.vorm + ' · ' + b.regels + ' regel(s)') +
+    (b.saldocontrole ? ' · begin- en eindsaldo sluiten' : ' · zonder saldocontrole') + (b.buitenMaand ? ' · ' + b.buitenMaand + ' uit een andere maand overgeslagen' : '') + (b.nietGeboekt ? ' · ' + b.nietGeboekt + ' nog niet geboekt overgeslagen' : '') + '<br><small>SHA-256 ' + e(b.sha256) + '</small></p>').join('');
   function afstemming(o, p, a) {
     const open = a.verschillen.filter(v => v.stand === 'open');
-    return '<details><summary>Afstemming ' + e(a.maand) + ' · ' + a.aantal.gelijk + ' gelijk · ' + open.length + ' verschil(len) open</summary><ul>' + a.verschillen.map(v => '<li>' + e(v.ref || 'zonder referentie') + ' · ' + e(v.oorzaak) + ' · ' + e(euro(v.verschilCenten)) + '<br>' +
+    return '<details><summary>Afstemming ' + e(a.maand) + ' · ' + a.aantal.gelijk + ' gelijk · ' + open.length + ' verschil(len) open</summary>' + bestanden(a) + '<ul>' + a.verschillen.map(v => '<li>' + e(v.ref || 'zonder referentie') + ' · ' + e(v.oorzaak) + ' · ' + e(euro(v.verschilCenten)) + '<br>' +
       (v.stand === 'open' ? e(v.voorstel) + ' ' + knop('afstemming-besluit', 'Opgelost', { overeenkomstId: o.id, projectId: p.id, afstemmingId: a.id, verschilId: v.id }, 'Hoe is het opgelost?') : 'Opgelost: ' + e(v.oplossing.tekst)) + '</li>').join('') + '</ul></details>';
   }
   function project(o, p) {

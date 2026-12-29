@@ -37,7 +37,7 @@
    ========================================================================== */
 'use strict';
 const crypto = require('crypto');
-const X = require('./xml');
+const X = require('../../lib/xml');
 const { canoniek, EXCLUSIEF, INCLUSIEF, TOEGESTAAN } = require('./c14n');
 const { rsaBezwaar } = require('../../lib/rsasterkte');
 

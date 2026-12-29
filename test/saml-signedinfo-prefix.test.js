@@ -34,7 +34,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto');
-const X = require('../server/sso/saml/xml');
+const X = require('../server/lib/xml');
 const { canoniek, EXCLUSIEF } = require('../server/sso/saml/c14n');
 const { controleer, DS } = require('../server/sso/saml/handtekening');
 const idp = require('./saml-idp');

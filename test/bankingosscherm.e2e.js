@@ -3,6 +3,7 @@
    Draai los: node --test test/bankingosscherm.e2e.js */
 'use strict';
 const test = require('node:test'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), os = require('node:os');
+const { camt } = require('./lib/bankbestanden');
 const { letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const opzet = require('./lib/bankingos');
 const pw = laadPlaywright();
@@ -59,7 +60,8 @@ test('van aanbod tot factuur en terug, met de knoppen', { skip: geenBrowser(pw),
     await directie.open2(); await directie.knop('Nulmeting goedkeuren'); await meter.open2();
     const csv = (n, r) => { const p = path.join(tmp, n); fs.writeFileSync(p, 'referentie;bedrag;valuta;datum\n' + r.join('\n')); return p; };
     await meter.vorm('afstemming', { '[name="maand"]': '2027-01', '[name="bronIntern"]': 'grootboek', '[name="bronExtern"]': 'afschrift' },
-      { intern: csv('i.csv', ['A;1.000,00;EUR;2027-01-10', 'B;2,00;EUR;2027-01-10']), extern: csv('e.csv', ['A;1000.00;EUR;2027-01-10', 'B;2,50;EUR;2027-01-10']) });
+      { intern: csv('i.csv', ['A;1.000,00;EUR;2027-01-10', 'B;2,00;EUR;2027-01-10']), extern: (() => { const p = path.join(tmp, 'bank.xml'); fs.writeFileSync(p, camt({ regels: [{ ref: 'A', c: 100000 }, { ref: 'B', c: 250 }] })); return p; })() });
+    assert.match(await meter.textContent('#mLijst'), /camt\.053\.001\.02 · 2 regel\(s\) · begin- en eindsaldo sluiten/);
     await meter.knop('Opgelost', { reden: 'Kosten van de externe bank' });
     await meter.vorm('periode', { '[name="van"]': '2027-01', '[name="tot"]': '2027-01', '[data-bo-groep="werkelijk"] [name="bedrag"]': '2000', '[data-bo-groep="werkelijk"] [name="bron"]': 'Factuur 2027-001', '[data-bo-groep="kwaliteit"] [name="waarde"]': '1' });
     const controleur = await als(a.controleur, 390); await controleur.knop('Klopt', { reden: 'Naast het grootboek gelegd' });

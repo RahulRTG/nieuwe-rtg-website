@@ -35,7 +35,7 @@
    ========================================================================== */
 'use strict';
 
-const { XML_NS } = require('./xml');
+const { XML_NS } = require('../../lib/xml');
 
 const EXCLUSIEF = 'http://www.w3.org/2001/10/xml-exc-c14n#';
 const INCLUSIEF = 'http://www.w3.org/TR/2001/REC-xml-c14n-20010315';

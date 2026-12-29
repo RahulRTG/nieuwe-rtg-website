@@ -39,7 +39,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('crypto'), fs = require('fs'), os = require('os'), path = require('path');
 const { execFileSync } = require('child_process');
-const X = require('../server/sso/saml/xml');
+const X = require('../server/lib/xml');
 const { canoniek, EXCLUSIEF, INCLUSIEF } = require('../server/sso/saml/c14n');
 const { controleer, certificaatBezwaar, DS } = require('../server/sso/saml/handtekening');
 const idp = require('./saml-idp');

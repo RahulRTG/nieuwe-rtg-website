@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T12:25:31.365Z",
-    "commit": "d6519db8",
+    "op": "2026-12-29T15:44:14.787Z",
+    "commit": "3315b73d",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -4264,6 +4264,14 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 10,
       "geprobeerd": 8
+    },
+    "care-teruggave.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/care.js",
+      "operator": "===->!==#0",
+      "gezakt": 8,
+      "geprobeerd": 3
     },
     "care-vault-backupketen.test.js": {
       "soort": "puur",

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-28T21:28:11.699Z",
-  "commit": "2f5058db0",
+  "op": "2026-12-28T12:12:30.918Z",
+  "commit": "ab1acc01",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/idemproef-route.js",
@@ -12,7 +12,7 @@
  "redenenNietBeproefbaar": [
   {
    "reden": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "aantal": 641
+   "aantal": 633
   },
   {
    "reden": "lichaamssleutel: gezinsPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
@@ -59,17 +59,17 @@
    "aantal": 1
   }
  ],
- "zonderRolAangeroepen": 890,
- "routesGevonden": 5599,
+ "zonderRolAangeroepen": 882,
+ "routesGevonden": 5587,
  "gemeten": {
-  "routesAangeroepen": 5599,
-  "routesMetRol": 4709,
-  "routesZonderRol": 890,
-  "beoordeeld": 1849,
-  "beschermd": 1841,
+  "routesAangeroepen": 5587,
+  "routesMetRol": 4705,
+  "routesZonderRol": 882,
+  "beoordeeld": 1840,
+  "beschermd": 1832,
   "onbeschermd": 8,
-  "ongemeten": 3750,
-  "oproepen": 30855,
+  "ongemeten": 3747,
+  "oproepen": 30782,
   "tokensHernieuwd": 60,
   "uitOpslag": 6,
   "ruisGeijkt": [
@@ -221,16 +221,16 @@
    "gekeurd": true
   },
   "zonderSleutel": {
-   "beschermd": 165,
-   "onbeschermd": 124,
-   "ongemeten": 5310
+   "beschermd": 166,
+   "onbeschermd": 122,
+   "ongemeten": 5299
   },
   "pasGewisseld": 190
  },
  "zonderBesluit": [],
  "tegenspraken": [],
  "vastleggingVerdacht": [],
- "vermoedensVerworpen": 1,
+ "vermoedensVerworpen": 5,
  "perRoute": [
   {
    "methode": "POST",
@@ -1775,9 +1775,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "zetelGebruik": 1
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -2029,7 +2027,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "zetelGebruik": 1
+     }
     },
     "effect": {
      "d": "geen",
@@ -2410,9 +2410,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "veilig": 1
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -2996,7 +2994,9 @@
      409
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "veilig": 1
+     },
      "e": {}
     },
     "effect": {
@@ -10751,9 +10751,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": 9
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -12219,7 +12217,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": 9
+     }
     },
     "effect": {
      "d": "geen",
@@ -13404,7 +13404,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-wapx5t",
+   "hindernis": "Die regel bestaat niet: proef-t8wx3m",
    "opslag": {
     "a": {
      "commandBeleid": 9
@@ -13442,7 +13442,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-txh24b",
+   "hindernis": "Die regel bestaat niet: proef-tty18f",
    "opslag": {
     "a": {},
     "b": {},
@@ -13907,7 +13907,7 @@
     404,
     404
    ],
-   "hindernis": "Onbekende functie: proef-nffij0",
+   "hindernis": "Onbekende functie: proef-h30x72",
    "opslag": {
     "a": {},
     "b": {},
@@ -15509,7 +15509,7 @@
     404,
     404
    ],
-   "hindernis": "Dat runbook bestaat niet: proef-eq373x",
+   "hindernis": "Dat runbook bestaat niet: proef-5dcsgu",
    "opslag": {
     "a": {},
     "b": {},
@@ -22339,9 +22339,7 @@
     200
    ],
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -24659,7 +24657,9 @@
      400
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -31462,9 +31462,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -34523,7 +34521,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -36532,114 +36532,6 @@
     "statussen": [
      404,
      404
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "geen",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/leerstof/nakijken",
-   "rol": "member",
-   "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 403)",
-   "statussen": [
-    403,
-    403,
-    403
-   ],
-   "hindernis": "Nakijken kan alleen met een eigen RTG-account.",
-   "opslag": {
-    "a": {},
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep deed geen werk (status 403)",
-    "statussen": [
-     403,
-     403
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "geen",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/leerstof/nakijken/oordeel",
-   "rol": "member",
-   "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 403)",
-   "statussen": [
-    403,
-    403,
-    403
-   ],
-   "hindernis": "Nakijken kan alleen met een eigen RTG-account.",
-   "opslag": {
-    "a": {},
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep deed geen werk (status 403)",
-    "statussen": [
-     403,
-     403
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "geen",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/leerstof/nakijken/stuk",
-   "rol": "member",
-   "idempotentie": "ongemeten",
-   "reden": "de eerste oproep deed geen werk (status 403)",
-   "statussen": [
-    403,
-    403,
-    403
-   ],
-   "hindernis": "Nakijken kan alleen met een eigen RTG-account.",
-   "opslag": {
-    "a": {},
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep deed geen werk (status 403)",
-    "statussen": [
-     403,
-     403
     ],
     "opslag": {
      "d": {},
@@ -39629,9 +39521,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -43703,7 +43593,9 @@
    "hindernis": "Deze bundel bestaat niet.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -46107,9 +45999,7 @@
    "viaPas": "lid-lifestyle",
    "hindernis": "Deze reis staat niet in uw reisboek.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -49789,7 +49679,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -51708,9 +51600,7 @@
      400
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -55311,7 +55201,9 @@
      403
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -56567,8 +56459,7 @@
    ],
    "opslag": {
     "a": {
-     "rtmailSchrijf": "gewijzigd",
-     "rtgai": "gewijzigd"
+     "rtmailSchrijf": "gewijzigd"
     },
     "b": {},
     "c": {}
@@ -60897,7 +60788,9 @@
      400
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -61827,9 +61720,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -65749,7 +65640,9 @@
    ],
    "hindernis": "Notitie niet gevonden.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -66446,9 +66339,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -67997,9 +67888,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "zetelGebruik": 1
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -68025,15 +67914,17 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
+    "stand": "beschermd",
+    "grond": "opslag",
+    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "zetelGebruik": 1
+     },
      "e": {}
     },
     "effect": {
@@ -68796,9 +68687,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "zetelGebruik": 1
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -68842,7 +68731,8 @@
      },
      "e": {
       "kantoorAudit": 1,
-      "bankregie": "gewijzigd"
+      "bankregie": "gewijzigd",
+      "zetelGebruik": 1
      }
     },
     "effect": {
@@ -71392,7 +71282,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -71677,9 +71569,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -76072,41 +75962,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/office/leerstof/afgekeurd",
-   "rol": "office",
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "opslag": {
-    "a": {},
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "geen",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   }
-  },
-  {
-   "methode": "POST",
    "pad": "/api/office/login",
    "rol": "eigen-poort",
    "idempotentie": "ongemeten",
@@ -76485,7 +76340,8 @@
      "magnaatWereld": "gewijzigd"
     },
     "c": {
-     "magnaatWereld": "gewijzigd"
+     "magnaatWereld": "gewijzigd",
+     "rtgai": "gewijzigd"
     }
    },
    "zonderSleutel": {
@@ -76498,8 +76354,7 @@
     ],
     "opslag": {
      "d": {
-      "magnaatWereld": "gewijzigd",
-      "rtgai": "gewijzigd"
+      "magnaatWereld": "gewijzigd"
      },
      "e": {
       "magnaatWereld": "gewijzigd"
@@ -80313,9 +80168,7 @@
     200
    ],
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -81024,7 +80877,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -83898,9 +83753,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -85717,7 +85570,9 @@
    ],
    "hindernis": "Concept niet gevonden.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -87693,9 +87548,7 @@
    "hindernis": "Onbekende opdracht.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -90167,7 +90020,9 @@
     "a": {
      "werkplaats": 2
     },
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -90187,7 +90042,8 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   }
+   },
+   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
   },
   {
    "methode": "POST",
@@ -91136,9 +90992,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -93522,15 +93376,17 @@
     "c": {}
    },
    "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
+    "stand": "beschermd",
+    "grond": "opslag",
+    "reden": "de eerste kale oproep veranderde de opslag en de woordelijk gelijke herhaling niet",
     "statussen": [
      200,
      200
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -93697,9 +93553,7 @@
    "viaPas": "lid-business",
    "hindernis": "Operatie niet gevonden.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -96893,9 +96747,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -97113,7 +96965,8 @@
     },
     "b": {},
     "c": {
-     "rijkVerkiezing": "gewijzigd"
+     "rijkVerkiezing": "gewijzigd",
+     "rtgai": "gewijzigd"
     }
    },
    "zonderSleutel": {
@@ -99433,9 +99286,7 @@
    ],
    "hindernis": "De plaatslaag vraagt uw eigen account.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -100223,7 +100074,9 @@
    ],
    "hindernis": "Deze schermcode doet het niet (meer).",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -101983,9 +101836,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -103266,7 +103117,9 @@
     200
    ],
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -104490,9 +104343,7 @@
    ],
    "hindernis": "Vul eerst de geboortedatum in; zonder leeftijdspas blijft het leerpaspoort dicht.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -106000,7 +105851,9 @@
    ],
    "hindernis": "Deze activiteit bestaat niet.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -107383,9 +107236,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -109238,7 +109089,9 @@
      401
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -110243,9 +110096,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -112415,7 +112266,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -113372,8 +113225,7 @@
    ],
    "opslag": {
     "a": {
-     "rtfos": 1,
-     "rtgai": "gewijzigd"
+     "rtfos": 1
     },
     "b": {},
     "c": {}
@@ -115363,7 +115215,9 @@
    ],
    "hindernis": "Poll niet gevonden.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -116025,9 +115879,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -118136,7 +117988,9 @@
    ],
    "hindernis": "Dat spar-onderwerp ken ik niet (meer).",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -118639,9 +118493,7 @@
    ],
    "hindernis": "Alleen voor de sportclub.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -121177,7 +121029,9 @@
      403
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -121593,9 +121447,7 @@
    ],
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -121615,8 +121467,7 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   },
-   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
+   }
   },
   {
    "methode": "POST",
@@ -124402,7 +124253,9 @@
      400
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -124750,9 +124603,7 @@
    ],
    "hindernis": "Dit is geen boerderij.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -126618,7 +126469,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-j8bsoa",
+   "hindernis": "Die regel bestaat niet: proef-gby51j",
    "opslag": {
     "a": {
      "zaakCommand": 1
@@ -126656,7 +126507,7 @@
     404,
     404
    ],
-   "hindernis": "Die regel bestaat niet: proef-d95lzl",
+   "hindernis": "Die regel bestaat niet: proef-fjgv3w",
    "opslag": {
     "a": {},
     "b": {},
@@ -127059,7 +126910,7 @@
     404,
     404
    ],
-   "hindernis": "Dat runbook bestaat niet: proef-45iedx",
+   "hindernis": "Dat runbook bestaat niet: proef-kct7r7",
    "opslag": {
     "a": {},
     "b": {},
@@ -127606,7 +127457,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -127844,9 +127697,7 @@
    ],
    "hindernis": "Dit is geen content-creator-account.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -131057,11 +130908,11 @@
    ],
    "hindernis": "Welke plek (bijv. P1-04)?",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -134181,9 +134032,7 @@
    "hindernis": "Deze rekening kennen we niet.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -134433,7 +134282,9 @@
    ],
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -134453,7 +134304,8 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   }
+   },
+   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
   },
   {
    "methode": "POST",
@@ -137162,9 +137014,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -137726,7 +137576,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -140080,9 +139932,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -141024,7 +140874,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -142891,9 +142743,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -144344,7 +144194,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -145637,9 +145489,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -147345,7 +147195,9 @@
    ],
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -147365,7 +147217,8 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   }
+   },
+   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
   },
   {
    "methode": "POST",
@@ -148275,9 +148128,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -149985,7 +149836,9 @@
      409
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -150934,9 +150787,7 @@
     200
    ],
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -153200,7 +153051,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -153330,9 +153183,7 @@
    "hindernis": "Samenwerking niet gevonden.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -155579,9 +155430,7 @@
    ],
    "hindernis": "Kies een tafel.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -156135,7 +155984,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -157859,9 +157710,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -158783,7 +158632,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -160546,9 +160397,7 @@
    ],
    "hindernis": "Onbekende betaalprovider.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -161484,7 +161333,9 @@
    ],
    "hindernis": "Onbekende koppeling.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -162773,9 +162624,7 @@
    ],
    "hindernis": "Deze boeking is er niet.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -163737,7 +163586,9 @@
    ],
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -163757,7 +163608,8 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   }
+   },
+   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
   },
   {
    "methode": "POST",
@@ -164671,9 +164523,7 @@
    ],
    "hindernis": "Deze zaak kent geen vaste afspraken.",
    "opslag": {
-    "a": {
-     "rtgai": "gewijzigd"
-    },
+    "a": {},
     "b": {},
     "c": {}
    },
@@ -166035,7 +165885,9 @@
    ],
    "hindernis": "Dit adres heeft geen kamers.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -166586,9 +166438,7 @@
      404
     ],
     "opslag": {
-     "d": {
-      "rtgai": "gewijzigd"
-     },
+     "d": {},
      "e": {}
     },
     "effect": {
@@ -167989,7 +167839,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -168304,9 +168156,7 @@
    "hindernis": "Dit zit niet in uw wallet.",
    "opslag": {
     "a": {},
-    "b": {
-     "rtgai": "gewijzigd"
-    },
+    "b": {},
     "c": {}
    },
    "zonderSleutel": {
@@ -168951,7 +168801,7 @@
     403,
     403
    ],
-   "hindernis": "Je bent nog niet verbonden met Witte Reiger C723.",
+   "hindernis": "Je bent nog niet verbonden met Zilveren Lynx EFB2.",
    "opslag": {
     "a": {},
     "b": {},
@@ -170330,7 +170180,9 @@
    ],
    "hindernis": "Meld u eerst aan met uw eigen actieve RTG-account.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -170368,7 +170220,6 @@
    "hindernis": "Profiel niet gevonden.",
    "opslag": {
     "a": {
-     "rtgai": "gewijzigd",
      "zakelijk": 3
     },
     "b": {},
@@ -172874,7 +172725,9 @@
     "a": {
      "werkruimtes": "gewijzigd"
     },
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {
      "werkruimtes": "gewijzigd"
     }
@@ -172891,9 +172744,7 @@
      "d": {
       "werkruimtes": "gewijzigd"
      },
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "opslag=1",
@@ -172901,7 +172752,8 @@
      "nietGemeten": "bestand,externe-aanroep"
     },
     "laag": "idem-poort (verklaring in idemsleutels.js)"
-   }
+   },
+   "vermoedenVerworpen": "bij B bewoog een wijziging in rtgai, maar een vierde oproep met dezelfde sleutel deed dat niet opnieuw: niet van deze route"
   },
   {
    "methode": "POST",
@@ -175735,7 +175587,9 @@
    "hindernis": "Onbekende werkruimte of verkeerd beheer-token.",
    "opslag": {
     "a": {},
-    "b": {},
+    "b": {
+     "rtgai": "gewijzigd"
+    },
     "c": {}
    },
    "zonderSleutel": {
@@ -175748,9 +175602,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -178603,7 +178455,8 @@
     ],
     "opslag": {
      "d": {
-      "foundation": "gewijzigd"
+      "foundation": "gewijzigd",
+      "rtgai": "gewijzigd"
      },
      "e": {
       "foundation": "gewijzigd"
@@ -178645,9 +178498,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "opslag=1",
@@ -181421,9 +181272,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -181471,7 +181320,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -182420,52 +182271,6 @@
      "e": "geen",
      "nietGemeten": "bestand,externe-aanroep"
     }
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/foundation/school/directie/bijlagetermijn",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {
-     "foundation": "gewijzigd"
-    },
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "geen",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "schoolCode",
-     "beheerToken",
-     "dagen"
-    ]
    }
   },
   {
@@ -184029,9 +183834,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -184247,107 +184050,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/foundation/school/invoer/lees",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {
-     "av": "gewijzigd"
-    },
-    "b": {},
-    "c": {
-     "av": "gewijzigd"
-    }
-   },
-   "zonderSleutel": {
-    "stand": "onbeschermd",
-    "grond": null,
-    "reden": "een woordelijk gelijke herhaling ZONDER sleutel deed het werk opnieuw -- dit is de dubbeltik",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {
-      "av": "gewijzigd"
-     },
-     "e": {
-      "av": "gewijzigd"
-     }
-    },
-    "effect": {
-     "d": "opslag=4",
-     "e": "opslag=4",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "naam",
-     "dataUrl"
-    ]
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/foundation/school/invoer/neem",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {
-     "foundation": "gewijzigd"
-    },
-    "b": {},
-    "c": {
-     "foundation": "gewijzigd"
-    }
-   },
-   "zonderSleutel": {
-    "stand": "beschermd",
-    "grond": "gemerkt",
-    "reden": "de server merkte de herhaling zelf (herhaald: true) terwijl er GEEN sleutel is gestuurd -- dat kan alleen van de idem-poort komen, op grond van de verklaring in idemsleutels.js",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {
-      "foundation": "gewijzigd"
-     },
-     "e": {}
-    },
-    "effect": {
-     "d": "opslag=1",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    },
-    "laag": "idem-poort (verklaring in idemsleutels.js)"
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "modules",
-     "gebruik"
-    ]
-   }
-  },
-  {
-   "methode": "POST",
    "pad": "/api/foundation/school/journaal",
    "rol": null,
    "idempotentie": "beschermd",
@@ -184472,7 +184174,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -186221,246 +185925,6 @@
   },
   {
    "methode": "POST",
-   "pad": "/api/foundation/school/opdracht/bijlage/kies",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {
-     "foundation": "gewijzigd",
-     "av": "gewijzigd"
-    },
-    "b": {},
-    "c": {
-     "av": "gewijzigd"
-    }
-   },
-   "zonderSleutel": {
-    "stand": "onbeschermd",
-    "grond": null,
-    "reden": "een woordelijk gelijke herhaling ZONDER sleutel deed het werk opnieuw -- dit is de dubbeltik",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {
-      "av": "gewijzigd"
-     },
-     "e": {
-      "av": "gewijzigd"
-     }
-    },
-    "effect": {
-     "d": "opslag=2",
-     "e": "opslag=2",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "dataUrl",
-     "opdrachtId",
-     "code",
-     "token",
-     "klasCode",
-     "sleutel"
-    ]
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/foundation/school/opdracht/bijlage/lees",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {},
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "geen",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "opdrachtId",
-     "bijlageId"
-    ]
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/foundation/school/opdracht/bijlage/toon",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {},
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "geen",
-     "e": "geen",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "opdrachtId",
-     "bijlageId",
-     "code",
-     "token",
-     "klasCode",
-     "sleutel"
-    ]
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/foundation/school/opdracht/bijlage/weg",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {
-     "foundation": "gewijzigd"
-    },
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "opslag=1",
-     "e": "opslag=1",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "opdrachtId",
-     "bijlageId",
-     "code",
-     "token",
-     "klasCode",
-     "sleutel"
-    ]
-   }
-  },
-  {
-   "methode": "POST",
-   "pad": "/api/foundation/school/opdracht/bijlage/wis",
-   "rol": null,
-   "idempotentie": "beschermd",
-   "reden": "de server merkte de herhaling zelf (herhaald: true)",
-   "statussen": [
-    200,
-    200,
-    200
-   ],
-   "zonderRol": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "opslag": {
-    "a": {
-     "foundation": "gewijzigd"
-    },
-    "b": {},
-    "c": {}
-   },
-   "zonderSleutel": {
-    "stand": "ongemeten",
-    "grond": null,
-    "reden": "de eerste kale oproep liet niets achter in de gemeten collecties; dan is er geen tweede effect om te zien",
-    "statussen": [
-     200,
-     200
-    ],
-    "opslag": {
-     "d": {},
-     "e": {}
-    },
-    "effect": {
-     "d": "opslag=1",
-     "e": "opslag=1",
-     "nietGemeten": "bestand,externe-aanroep"
-    }
-   },
-   "voorziening": {
-    "stand": "gelukt",
-    "velden": [
-     "opdrachtId",
-     "bijlageId"
-    ]
-   }
-  },
-  {
-   "methode": "POST",
    "pad": "/api/foundation/school/opdracht/inleveren",
    "rol": null,
    "idempotentie": "beschermd",
@@ -187187,7 +186651,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -189276,9 +188742,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -189690,7 +189154,9 @@
      404
     ],
     "opslag": {
-     "d": {},
+     "d": {
+      "rtgai": "gewijzigd"
+     },
      "e": {}
     },
     "effect": {
@@ -191835,9 +191301,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -192256,7 +191720,9 @@
     ],
     "opslag": {
      "d": {},
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "geen",
@@ -194359,8 +193825,7 @@
     ],
     "opslag": {
      "d": {
-      "officeDocs": 1,
-      "rtgai": "gewijzigd"
+      "officeDocs": 1
      },
      "e": {}
     },
@@ -194955,7 +194420,9 @@
    ],
    "zonderRol": "lichaamssleutel: gezinsPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -196775,9 +196242,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -197578,7 +197043,9 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {}
+    "c": {
+     "rtgai": "gewijzigd"
+    }
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -199407,9 +198874,7 @@
    "opslag": {
     "a": {},
     "b": {},
-    "c": {
-     "rtgai": "gewijzigd"
-    }
+    "c": {}
    },
    "zonderSleutel": {
     "stand": "ongemeten",
@@ -200417,7 +199882,9 @@
    "zonderRol": "lichaamssleutel: gezinsPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
    "hindernis": "Deze toets staat er niet meer.",
    "opslag": {
-    "a": {},
+    "a": {
+     "rtgai": "gewijzigd"
+    },
     "b": {},
     "c": {}
    },
@@ -202131,9 +201598,7 @@
     ],
     "opslag": {
      "d": {},
-     "e": {
-      "rtgai": "gewijzigd"
-     }
+     "e": {}
     },
     "effect": {
      "d": "geen",
@@ -203294,7 +202759,9 @@
      "d": {
       "studio": "gewijzigd"
      },
-     "e": {}
+     "e": {
+      "rtgai": "gewijzigd"
+     }
     },
     "effect": {
      "d": "opslag=1",

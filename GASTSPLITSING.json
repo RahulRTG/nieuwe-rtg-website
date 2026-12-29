@@ -1,23 +1,23 @@
 {
   "stempel": {
-    "op": "2026-12-29T08:48:23.761Z",
-    "commit": "f90e4988",
+    "op": "2026-12-29T05:25:57.740Z",
+    "commit": "fe8b59ce3d",
     "boomVuil": false,
     "boomAnders": 4,
     "instrument": "scripts/gastsplitsing.js",
-    "node": "v22.24.0"
+    "node": "v26.15.1"
   },
   "graad": "vermoed",
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 129,
-    "plekken": 139,
+    "bestanden": 131,
+    "plekken": 140,
     "perSoort": {
       "vertakt": 27,
       "onderscheidt": 35,
       "pas-eis": 12,
-      "leden": 64,
+      "leden": 65,
       "anders": 1
     },
     "tegenspraak": 0
@@ -55,7 +55,7 @@
       "zegt": "Boeken kan alleen met een lidmaatschap."
     },
     {
-      "plek": "server/kern/drm.js:43",
+      "plek": "server/kern/drm.js:45",
       "soort": "leden",
       "zegt": "Beschermde inhoud is alleen voor leden."
     },
@@ -75,7 +75,7 @@
       "zegt": "Reserveren kan alleen met een lidmaatschap."
     },
     {
-      "plek": "server/kern/gids.js:18",
+      "plek": "server/kern/gids.js:19",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -325,17 +325,17 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/betalen.js:27",
+      "plek": "server/routes/member/betalen.js:28",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/betalen.js:97",
+      "plek": "server/routes/member/betalen.js:100",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/betalen.js:108",
+      "plek": "server/routes/member/betalen.js:111",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -401,6 +401,11 @@
     },
     {
       "plek": "server/routes/member/handel/uitjes.js:120",
+      "soort": "leden",
+      "zegt": "Alleen voor leden."
+    },
+    {
+      "plek": "server/routes/member/herstelkanaal.js:38",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -500,22 +505,22 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/terplaatse.js:40",
+      "plek": "server/routes/member/terplaatse.js:41",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/terplaatse.js:64",
+      "plek": "server/routes/member/terplaatse.js:65",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/terplaatse.js:71",
+      "plek": "server/routes/member/terplaatse.js:72",
       "soort": "vertakt",
       "zegt": null
     },
     {
-      "plek": "server/routes/member/terplaatse.js:107",
+      "plek": "server/routes/member/terplaatse.js:108",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -705,17 +710,17 @@
       "zegt": null
     },
     {
-      "plek": "server/server.js:293",
+      "plek": "server/server.js:285",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:677",
+      "plek": "server/server.js:669",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:703",
+      "plek": "server/server.js:695",
       "soort": "vertakt",
       "zegt": null
     }

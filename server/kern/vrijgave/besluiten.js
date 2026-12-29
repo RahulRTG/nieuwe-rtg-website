@@ -3,7 +3,7 @@
    feit (een contract, een juridisch oordeel), en het wordt in de boardroom met
    bron en hash vastgelegd (./stand.js). Een besluitnaam die hier niet staat,
    kan niet worden vastgelegd -- anders is "autorisatie" een vrij tekstveld. */
-const BESLUITEN = Object.freeze({
+const BESLUITEN = Object.freeze({ __proto__: null,
   'inkomend.handelaar': 'Handelaarscontract en KYB-dossier bij de betaalprovider zijn rond.',
   'provider.stripe': 'Overeenkomst met Stripe als betaalprovider, met afgerond KYB-dossier.',
   'provider.stripe_connect': 'Connect-platformovereenkomst met Stripe, inclusief de verantwoordelijkheid voor onboarding van verbonden accounts.',

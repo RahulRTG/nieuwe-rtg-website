@@ -99,33 +99,39 @@ module.exports = (ctx) => {
   }
 
   /* De ronde: alles wat aan de beurt is opnieuw indienen. Draait niet over
-     zichzelf heen (een tweede ronde tijdens een lopende doet niets), want twee
-     rondes zouden dezelfde opdracht twee keer bij de rail aanbieden -- de
-     idempotentiesleutel vangt dat op, maar erop leunen is geen ontwerp.
+     zichzelf heen, want twee rondes zouden dezelfde opdracht twee keer bij de rail
+     aanbieden -- de idempotentiesleutel vangt dat op, maar erop leunen is geen ontwerp.
 
      Een opgegeven opdracht (MISLUKT) blijft liggen: die is al zes keer
      geprobeerd en het geld is terug. Hem weer oppakken is een besluit van het
      kantoor, geen werk van een tik. Een ONBEKENDE ook: die wacht op een
-     uitspraak van de rail, en blijven aanbieden verandert daar niets aan. */
+     uitspraak van de rail, en blijven aanbieden verandert daar niets aan.
+
+     De klok geeft `stap` mee (../bank/rondes.js): elke opdracht een eigen vastlegging. */
   let bezig = false;
-  async function ronde({ tot } = {}) {
+  async function ronde({ tot, stap = fn => fn() } = {}) {
     if (bezig) return { ok: true, overgeslagen: true, reden: 'er loopt al een ronde' };
     bezig = true;
     const grens = Number.isFinite(tot) ? tot : nu();
     let gedaan = 0, gelukt = 0, opgegeven = 0;
+    const klaar = x => !AF.has(x.status) && x.status !== STATUS.MISLUKT && x.status !== STATUS.ONBEKEND && (x.volgendeAt || 0) <= grens;
+    const haakOpen = x => x.status === STATUS.AFGEWIKKELD && x.afwikkelingNodig && !x.afwikkelingVerwerktAt;
+    const elk = async (wie, doe) => {
+      for (const id of rijLezen().filter(wie).map(x => x.id))
+        await stap(async () => { const o = vind(id); if (o && wie(o)) await doe(o); });
+    };
     try {
-      for (const o of rijLezen().filter(x => !AF.has(x.status) && x.status !== STATUS.MISLUKT && x.status !== STATUS.ONBEKEND && (x.volgendeAt || 0) <= grens)) {
+      await elk(klaar, async o => {
         const voor = o.status;
         await ctx.dienIn(o);
         gedaan++;
         if ((o.status === STATUS.INGEDIEND || o.status === STATUS.AFGEWIKKELD) && voor === STATUS.GEBOEKT) gelukt++;
         if (o.status === STATUS.MISLUKT || o.status === STATUS.TERUGGEBOEKT) opgegeven++;
-      }
+      });
       /* Crash tussen externe bevestiging en de interne claim-/ledgerfinalisatie:
          AFGEWIKKELD blijft waar over de rail, maar is pas klaar als ook de hook
          duurzaam is verwerkt. De ronde herstelt precies die naad. */
-      for (const o of rijLezen().filter(x => x.status === STATUS.AFGEWIKKELD && x.afwikkelingNodig && !x.afwikkelingVerwerktAt))
-        await ctx.verwerkAfwikkeling(o);
+      await elk(haakOpen, ctx.verwerkAfwikkeling);
     } finally { bezig = false; }
     return { ok: true, gedaan, gelukt, opgegeven };
   }
@@ -141,9 +147,7 @@ module.exports = (ctx) => {
   /* Opzoeken op de referentie van de rail. NIEUWSTE EERST, en dat is het enige
      wat hier gedrag is: dezelfde ref kan aan twee opdrachten hangen als er met
      de hand opnieuw is ingediend, en dan gaat de webhook over de laatste poging.
-     De lege-ref-afslag eronder is een snelkoppeling en geen grendel -- een
-     settlementRef is null of een echte string, nooit leeg, dus zonder die regel
-     zou de lus alleen zinloos de hele rij aflopen. */
+     De lege-ref-afslag eronder is een snelkoppeling, geen grendel (vindOpIdem). */
   function vindOpSettlement(ref) {
     const r = String(ref || '');
     if (!r) return null;

@@ -140,6 +140,7 @@ module.exports = (ctx) => {
       const v = vragen.genereer(pak(['luchtig', 'luchtig', 'lach', 'zakelijk', 'intiem']));
       uit = { tekst: v.tekst, van: 'huis', niveau: v.genre };
     }
+    save(); // de adempauze en de beurtteller staan op de kamer
     sein(id, 'vraag', uit, key);
     return Object.assign({ status: 200, ok: true }, uit);
   }

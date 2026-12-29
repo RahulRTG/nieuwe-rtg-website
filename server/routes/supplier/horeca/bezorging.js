@@ -66,8 +66,8 @@ module.exports = (kern) => {
      De rem telt in keukenminuten, niet in bestellingen: tien pizza's zijn geen
      tien diners. Een vol slot noemt altijd het eerstvolgende dat wel kan. */
   app.post('/api/supplier/horeca/bezorg/sloten', supplierAuth, (req, res) => {
-    const b = B(req.supplier.code);
-    if (req.body.sloten && typeof req.body.sloten === 'object') {
+    if (req.body.sloten && typeof req.body.sloten === 'object') { // zonder sloten is dit alleen kijken
+      const b = B(req.supplier.code);
       b.slotInstel = {};
       for (const [tijd, cap] of Object.entries(req.body.sloten).slice(0, 96)) {
         const t = schoon(tijd, 5);

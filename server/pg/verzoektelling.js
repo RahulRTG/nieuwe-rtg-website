@@ -1,0 +1,67 @@
+/* PostgreSQL-opslag, deel "verzoektelling": TWEE GELIJKE WIJZIGINGEN ZIJN SOMS TWEE WIJZIGINGEN.
+
+   Verkopen twee servers tegelijk elk een stuk, dan schrijven ze allebei hetzelfde nieuwe getal, en gelijk aan
+   elkaar zien ze eruit als een. ./verzoekmerge.js vraagt hier, als beide kanten op hetzelfde uitkwamen, of dat een
+   botsing is. Hier staat dus welk getal telt, en hoe je in een lijst ziet welk getal er veranderde. */
+'use strict';
+
+const { itemSleutel } = require('../db/merge');
+const { exactNodig } = require('../db/voorcheck');
+
+const json = (v) => JSON.stringify(v);
+const veld = (naam) => (rij) => rij && typeof rij === 'object' && typeof rij[naam] === 'string' && rij[naam] ? rij[naam] : null;
+const NUMMERS = [itemSleutel, veld('ref'), veld('code')];
+const uniek = (lijst, nummer) => {
+  const gezien = new Set(lijst.map(nummer));
+  return gezien.size === lijst.length && !gezien.has(null);
+};
+/* Zonder eigen nummer heet een rij naar zijn inhoud; de tweede die precies gelijk is, is "de tweede". */
+function naarInhoud(lijst) {
+  const keer = new Map();
+  return lijst.map((rij) => { const j = json(rij), n = keer.get(j) || 0; keer.set(j, n + 1); return j + '#' + n; });
+}
+
+/* Welke rij van nu bij welke rij van toen hoort. Op eigen nummer, en anders op inhoud: wat gelijk bleef valt weg, de rest
+   hoort op volgorde bij elkaar. Op plaats vergelijken zag na het weghalen van een rij overal andere getallen staan. */
+function paren(a, b) {
+  const nummer = NUMMERS.find((n) => uniek(a, n) && uniek(b, n));
+  if (nummer) { const oud = new Map(a.map((rij) => [nummer(rij), rij])); return b.map((rij) => [oud.get(nummer(rij)), rij]); }
+  const na = naarInhoud(a), nb = naarInhoud(b), inA = new Set(na), inB = new Set(nb), rest = a.filter((_, i) => !inB.has(na[i]));
+  return b.filter((_, i) => !inA.has(nb[i])).map((rij, i) => [rest[i], rij]);
+}
+/* Veranderde er tussen `a` en `b` een getal waar `telt` ja op zegt? Een nieuw record brengt een beginstand mee en is
+   geen wijziging, behalve waar dat er met zoveel woorden bij staat (`ookNieuw`). */
+const anders = (telt, ookNieuw) => function loop(a, b, pad) {
+  if (typeof b === 'number') return (ookNieuw || typeof a === 'number') && a !== b && telt(pad);
+  if (!b || typeof b !== 'object') return false;
+  if (!a || typeof a !== 'object') return !!ookNieuw && Object.keys(b).some((k) => loop(undefined, b[k], pad + '.' + k));
+  if (Array.isArray(a) && Array.isArray(b)) return paren(a, b).some(([x, y]) => loop(x, y, pad));
+  return Object.keys(b).some((k) => loop(a[k], b[k], pad + '.' + k));
+};
+const getalAnders = anders(() => true);
+
+/* Voor een verzoek dat zelf twee keer aan dezelfde collectie schreef (../db/verzoekwijziging.js). */
+const TELT = { lijst: () => null, telde: getalAnders };
+
+/* EEN SALDO IS EEN OPTELLING. Boeken twee verzoeken tegelijk hetzelfde bedrag, dan komen ze op hetzelfde getal uit, en
+   dat is twee keer en niet een keer. Ook op een rekening die er nog niet was: die stond op nul. */
+const saldoAnders = (a, b) => (typeof b === 'number' ? b !== (a || 0)
+  : !!b && typeof b === 'object' && Object.keys(b).some((k) => saldoAnders((a || {})[k], b[k])));
+const SALDO = { lijst: () => null, telde: saldoAnders };
+const SALDI = new Set(['paySaldi', 'bankSaldi', 'directOntvangsten']);
+
+/* IN EEN GELDCOLLECTIE TELT ELK GETAL, ook een dat er nog niet stond. Was de hele collectie er nog niet, dan zetten
+   beide servers dezelfde beginstand klaar, en dat is geen botsing. Dezelfde regel als ./verzoekmerge.js zonder meer
+   toepast, maar dan per rij: twee mensen die dezelfde rij weghalen veranderen geen bedrag. */
+const geldAnders = anders(() => true, true);
+const GELD = { lijst: () => null, telde: (a, b, pad) => !(a === undefined && !/[.[]/.test(pad)) && geldAnders(a, b, pad) };
+
+/* WAT OPRAAKT OF WAARDE HEEFT, OOK, in welke collectie het ook staat: twee klanten die tegelijk elk een stuk kopen,
+   halen er samen twee van de plank. Op naam, want bij een ander getal (een teller van kijkers, een stand die twee
+   mensen op hetzelfde zetten) is hetzelfde antwoord geen verlies, en een "laad opnieuw" wel. Bij een nieuw record is
+   het een beginstand en geen wijziging. */
+const OP_NAAM = /(?:^|\.)(?:voorraad|saldo|tegoed(?:Centen)?|restCenten|punten|pot|besteed|uitgekeerd|opgehaald(?:Centen)?|bezet|beschikbaar)$/;
+const OPRAAK = { lijst: () => null, telde: anders((pad) => OP_NAAM.test(pad)) };
+const telling = ({ sleutel, dubbel }) => (SALDI.has(sleutel) ? SALDO : exactNodig(sleutel) ? GELD : dubbel ? TELT : OPRAAK);
+
+module.exports = { NUMMERS, uniek, naarInhoud, getalAnders, telling };

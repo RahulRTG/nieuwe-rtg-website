@@ -21,12 +21,25 @@
    module-PRIVÉ symbool. Toets 4 en 5 houden vast dat hij nergens uitlekt: wie
    hem kan zien, kan hem ook zetten.
 
+   Toets 9 gaat over een verzoek dat onderweg op iets WACHT. Een ander verzoek kan
+   dan een nieuwe versie van dezelfde collectie bewaren, en een verwijzing van
+   daarvoor staat niet in die nieuwe versie. De schrijfactie viel terug op de
+   wortel van de collectie: van vijf zaken bleven er drie over, en het antwoord
+   was 200.
+
+   Toets 10 gaat over een object uit de ENE collectie dat in een ANDERE wordt gezet.
+   Zolang het in zijn eigen collectie nog niet gewijzigd is, bestaat er geen
+   werkkopie van. Uitgepakt kwam daar het gedeelde object te hangen: de volgende
+   schrijfactie trof iedereen, zonder commit. Daar blijft de wikkel dus staan (zie
+   ook 3b). Duurzaam wordt hij niet: de commit bewaart en publiceert JSON.
+
    Draai los: node --test test/verzoekcontext-wikkel.test.js */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const util = require('node:util');
 const ctxmod = require('../server/db/verzoekcontext');
+const { voegVeilig } = require('../server/pg/verzoekmerge');
 
 function bronMaken() {
   return { boeken: [{ id: 1, sub: { a: 1 } }, { id: 2, sub: { a: 2 } }], leden: [{ id: 9 }] };
@@ -57,7 +70,7 @@ test('2. ook via defineProperty en via de wortel wordt er uitgepakt', async () =
   const bron = bronMaken();
   const { ctx } = await inVerzoek(bron, (d) => {
     Object.defineProperty(d.boeken[0], 'viaDefine', { value: d.boeken[1], writable: true, enumerable: true, configurable: true });
-    d.kopie = d.leden;                      // een wikkel op de WORTEL zetten
+    d.kopie = d.boeken;                     // een wikkel op de WORTEL zetten
     ctxmod.noteerSave();
   });
   assert.ok(!util.types.isProxy(ctx.vakken.get('boeken').waarde[0].viaDefine), 'defineProperty pakte niet uit');
@@ -95,7 +108,7 @@ test('3b. een dataveld dat via defineProperty op de WORTEL komt, landt in de wer
   assert.deepEqual([Object.hasOwn(bron, 'nieuw'), Object.hasOwn(bron, 'laat'), typeof Object.getOwnPropertyDescriptor(bron, 'acc').get], [false, false, 'function'],
     'het dataveld viel door naar de gedeelde bron');
   assert.deepEqual(Object.getOwnPropertyDescriptor(bron, MERK), { value: 7, writable: false, enumerable: false, configurable: true }, 'een symboolsleutel gaat als voorheen met zijn descriptor naar de bron');
-  assert.deepEqual([[...ctx.vakken.keys()], ctx.vakken.get('nieuw').waarde === waarde, util.types.isProxy(ctx.vakken.get('gewikkeld').waarde)], [['nieuw', 'gewikkeld'], true, false]);
+  assert.deepEqual([[...ctx.vakken.keys()], ctx.vakken.get('nieuw').waarde === waarde, util.types.isProxy(ctx.vakken.get('gewikkeld').waarde)], [['nieuw', 'gewikkeld'], true, true]);
   assert.deepEqual(ctxmod.onbevestigdeWijzigingen(ctx).map(w => [w.sleutel, w.basisBestaat, w.waardeJson]), [['gewikkeld', false, JSON.stringify(bron.boeken)], ['nieuw', false, '[1,2]']]);
 });
 
@@ -169,6 +182,166 @@ for (const val of ['getPrototypeOf', 'isExtensible', 'setPrototypeOf']) for (con
     assert.equal(JSON.stringify(bron), voor, 'de gedeelde bron is onaangeroerd');
     assert.equal(geroepen, 0, 'de val wordt niet geroepen');
   });
+
+/* 9. Twee verzoeken tegelijk. `anderBewaart` doet wat de commit van een ander doet:
+   de collectie wordt vervangen. `naCommit` rekent uit wat er in de database staat
+   als dit verzoek daarna commit, met de samenvoeging van de requestcommit zelf. */
+const zaken = () => [1, 2, 3, 4, 5].map(n => ({ id: 'Z' + n, naam: 'Zaak ' + n, berichten: [{ id: 'b' + n }] }));
+function anderBewaart(bron, sleutel, werk) {
+  const vers = JSON.parse(JSON.stringify(bron[sleutel]));
+  werk(vers); bron[sleutel] = vers;
+}
+function naCommit(ctx, bron, sleutel) {
+  const w = ctxmod.wijzigingen(ctx).filter(x => x.sleutel === sleutel);
+  assert.ok(w.length, 'er is niets om te bewaren van ' + sleutel);
+  return w.reduce((stand, x) => JSON.parse(JSON.stringify(voegVeilig(JSON.parse(x.basisJson), JSON.parse(x.waardeJson), stand, sleutel))),
+    JSON.parse(JSON.stringify(bron[sleutel])));
+}
+
+test('9a. wie tijdens het wachten een lijst vasthoudt, schrijft op zijn eigen plek en niet tussen de rijen van de collectie', async () => {
+  const bron = { zaken: zaken() };
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const zaak = d.zaken.find(z => z.id === 'Z2');
+    await null;
+    anderBewaart(bron, 'zaken', v => { v[4].naam = 'Zaak vijf'; });
+    zaak.berichten.push({ id: 'nieuw' });
+    zaak.naam = 'Zaak twee';
+    ctxmod.noteerSave();
+    assert.deepEqual(d.zaken.map(z => z.id), ['Z1', 'Z2', 'Z3', 'Z4', 'Z5'], 'het verzoek zelf ziet een heel andere lijst');
+    assert.equal(d.zaken[1].berichten.length, 2, 'het verzoek leest zijn eigen wijziging niet terug');
+  });
+  const na = naCommit(ctx, bron, 'zaken');
+  assert.deepEqual(na.map(z => z.id), ['Z1', 'Z2', 'Z3', 'Z4', 'Z5']);
+  assert.deepEqual([na[1].naam, na[1].berichten.map(b => b.id), na[4].naam], ['Zaak twee', ['b2', 'nieuw'], 'Zaak vijf'],
+    'de eigen wijziging en die van de ander horen er allebei te staan');
+});
+
+test('9b. hetzelfde in een kaart: de sleutel komt niet in de wortel terecht, ook niet via defineProperty en delete', async () => {
+  const bron = { kamers: { W1: { c: { titel: 'oud', weg: 1, plat: 1 } }, W2: { c: { titel: 'x' } } } };
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const c = d.kamers.W1.c;
+    await null;
+    anderBewaart(bron, 'kamers', v => { v.W2.c.titel = 'y'; });
+    c.titel = 'NIEUW'; delete c.weg;
+    Object.defineProperty(c, 'plat', { value: 2, writable: true, enumerable: true, configurable: true });
+    ctxmod.noteerSave();
+  });
+  assert.deepEqual(naCommit(ctx, bron, 'kamers'), { W1: { c: { titel: 'NIEUW', plat: 2 } }, W2: { c: { titel: 'y' } } });
+});
+
+test('9c. staat het object ook in de nieuwe versie, dan bouwt het verzoek daarop verder en verliest het niets uit het oog', async () => {
+  const bron = { kaart: { a: { n: 1 }, b: { n: 1 } } };
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const b = d.kaart.b;
+    await null;
+    bron.kaart = { a: { n: 2 }, b: bron.kaart.b };   // een vroege eigen commit laat ongewijzigde stukken staan
+    assert.equal(d.kaart.b, b, 'hetzelfde object hoort dezelfde wikkel te houden');
+    b.n = 5; ctxmod.noteerSave();
+    assert.deepEqual([d.kaart.a.n, d.kaart.b.n, b.n], [2, 5, 5]);
+  });
+  const w = ctxmod.wijzigingen(ctx)[0];
+  assert.deepEqual([JSON.parse(w.basisJson), JSON.parse(w.waardeJson)], [{ a: { n: 2 }, b: { n: 1 } }, { a: { n: 2 }, b: { n: 5 } }]);
+});
+
+test('9d. schreef het verzoek al in de nieuwe versie, dan landt een oudere verwijzing ernaast, en wat echt botst blijft een botsing', async () => {
+  const doe = async (werk) => {
+    const bron = { zaken: zaken() };
+    const { ctx } = await inVerzoek(bron, async (d) => {
+      const oud = d.zaken[1], lijst = oud.berichten;
+      await null;
+      anderBewaart(bron, 'zaken', v => { v[1].naam = 'door een ander'; });
+      d.zaken[0].naam = 'vers'; ctxmod.noteerSave();
+      werk(oud, lijst, d);
+    });
+    assert.deepEqual(bron.zaken.map(z => z.naam), ['Zaak 1', 'door een ander', 'Zaak 3', 'Zaak 4', 'Zaak 5'], 'de gedeelde bron bleef niet heel');
+    return naCommit(ctx, bron, 'zaken');
+  };
+  const na = await doe((oud, lijst, d) => {
+    lijst.push({ id: 'y' });
+    Object.defineProperty(oud, 'z', { value: 1, writable: true, enumerable: true, configurable: true });
+    oud.sinds = 'vandaag'; delete oud.sinds;
+    assert.deepEqual([oud.naam, oud.z, lijst.length, d.zaken[0].naam], ['Zaak 2', 1, 2, 'vers'], 'elke verwijzing leest terug wat er langs haar is geschreven');
+  });
+  assert.deepEqual([na.map(z => z.naam), na[1].berichten.map(b => b.id), na[1].z, Object.keys(na)],
+    [['vers', 'door een ander', 'Zaak 3', 'Zaak 4', 'Zaak 5'], ['b2', 'y'], 1, ['0', '1', '2', '3', '4']]);
+  for (const werk of [(oud) => { oud.naam = 'x'; }, (oud) => { delete oud.naam; }])
+    await assert.rejects(doe(werk), { code: 'PG_REQUEST_CONFLICT' }, 'hetzelfde veld dat een ander intussen wijzigde');
+});
+
+test('9e. een object dat uit de gedeelde lijst is gehaald, krijgt geen schrijfactie meer; na het verzoek gaat zij nergens heen', async () => {
+  const bron = { zaken: zaken() };
+  let laat;
+  const { ctx } = await inVerzoek(bron, async (d) => {
+    const weg = d.zaken[4];
+    await null;
+    bron.zaken.pop();                                 // werk buiten een verzoek om wijzigt de lijst op haar plek
+    assert.throws(() => { weg.naam = 'x'; }, { code: 'PG_REQUEST_CONFLICT' });
+    laat = () => { weg.naam = 'te laat'; return weg.naam; };
+  });
+  ctxmod.sluit(ctx);
+  assert.equal(laat(), 'Zaak 5');
+  assert.deepEqual(bron.zaken.map(z => z.naam), ['Zaak 1', 'Zaak 2', 'Zaak 3', 'Zaak 4']);
+});
+
+/* `lijst = lijst.filter(...)` en dan de hele lijst terugzetten is gewoon hier. Was de lijst van voor
+   het wachten, dan haalde dat stil weg wat een ander intussen had toegevoegd. */
+test('9f. een lijst of kaart van voor het wachten in haar geheel terugzetten draait het werk van een ander niet terug', async () => {
+  for (const eerstVers of [false, true]) {
+    const bron = { zaken: zaken(), kaart: { a: { n: 1 }, b: { n: 1 } } };
+    const { ctx } = await inVerzoek(bron, async (d) => {
+      const lijst = d.zaken, kaart = d.kaart;
+      await null;
+      anderBewaart(bron, 'zaken', v => { v.push({ id: 'Z6', naam: 'van een ander', berichten: [] }); v[2].naam = 'Zaak drie'; });
+      anderBewaart(bron, 'kaart', v => { v.c = { n: 3 }; });
+      if (eerstVers) { d.zaken[4].naam = 'Zaak vijf'; d.kaart.b.n = 2; }
+      d.zaken = lijst.filter(z => z.id !== 'Z1');
+      d.kaart = Object.fromEntries(Object.entries(kaart).filter(([k]) => k !== 'a'));
+      ctxmod.noteerSave();
+    });
+    assert.deepEqual(naCommit(ctx, bron, 'zaken').map(z => z.id + ' ' + z.naam),
+      ['Z2 Zaak 2', 'Z3 Zaak drie', 'Z4 Zaak 4', 'Z5 ' + (eerstVers ? 'Zaak vijf' : 'Zaak 5'), 'Z6 van een ander']);
+    assert.deepEqual(naCommit(ctx, bron, 'kaart'), { b: { n: eerstVers ? 2 : 1 }, c: { n: 3 } });
+  }
+  // Een lijst uit een ANDERE collectie zegt niets over deze: die vervangt gewoon.
+  const bron = { zaken: zaken(), oud: [{ id: 'O1' }] };
+  const { ctx } = await inVerzoek(bron, (d) => { d.oud = d.zaken.filter(z => z.id === 'Z2'); ctxmod.noteerSave(); });
+  assert.deepEqual(naCommit(ctx, bron, 'oud').map(z => z.id), ['Z2']);
+});
+
+test('9g. bevriezen treft nooit de gedeelde data: het gooit bij wie het doet, en een ander kan de rij gewoon wijzigen', async () => {
+  const bron = { zaken: zaken() };
+  await inVerzoek(bron, (d) => {
+    for (const wat of [() => Object.freeze(d.zaken[0]), () => Object.freeze(d.zaken), () => Object.seal(d.zaken[0].berichten), () => Object.freeze(d)])
+      assert.throws(wat, TypeError);
+  });
+  assert.deepEqual([bron, bron.zaken, bron.zaken[0], bron.zaken[0].berichten].map(Object.isExtensible), [true, true, true, true]);
+  const { ctx } = await inVerzoek(bron, (d) => { d.zaken[0].naam = 'gewijzigd'; ctxmod.noteerSave(); });
+  assert.equal(naCommit(ctx, bron, 'zaken')[0].naam, 'gewijzigd');
+});
+
+test('10. een object uit een andere collectie blijft een wikkel: een latere wijziging raakt de gedeelde data niet en gaat nergens verloren', async () => {
+  const bron = { actief: [{ id: 1, naam: 'Een' }, { id: 2, naam: 'Twee' }], archief: [], leden: [{ id: 9 }] };
+  const voor = JSON.stringify(bron);
+  const { ctx } = await inVerzoek(bron, d => {
+    const rij = d.actief[0];
+    d.archief.push(rij);
+    d.archief[0].klaar = 'via het archief';
+    rij.naam = 'via de lijst';
+    d.actief.splice(0, 1);
+    d.kopie = d.leden;
+    d.kopie[0].naam = 'via de wortel';
+    Object.defineProperty(d.archief[0], 'lid', { value: d.leden[0], writable: true, enumerable: true, configurable: true });
+    d.archief[0].lid.pas = 'rtg';
+    ctxmod.noteerSave();
+  });
+  assert.equal(JSON.stringify(bron), voor, 'er kwam iets in de gedeelde data zonder commit');
+  const lid = { id: 9, naam: 'via de wortel', pas: 'rtg' };
+  assert.deepEqual(Object.fromEntries(ctxmod.wijzigingen(ctx).map(w => [w.sleutel, JSON.parse(w.waardeJson)])), {
+    actief: [{ id: 2, naam: 'Twee' }],
+    archief: [{ id: 1, naam: 'via de lijst', klaar: 'via het archief', lid }],
+    kopie: [lid], leden: [lid]
+  });
+});
 
 test('collectiesleutels blijven vers, geordend en uitsluitend eigen enumerable strings', () => {
   const budget = require('../server/opzet/begroting');

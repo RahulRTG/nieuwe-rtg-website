@@ -135,7 +135,7 @@ module.exports = (tctx) => {
     }
 
     const vorige = eigenaar.eigenaarEmail();
-    if (!eigenaar.zetEigenaarEmail(doelEmail)) {
+    if (!eigenaar.geldigAdres(doelEmail)) {
       return res.status(400).json({ error: 'Dat is geen geldig e-mailadres.' });
     }
     t.eigenaarEmail = doelEmail;

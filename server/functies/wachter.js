@@ -12,7 +12,9 @@
       serverfouten binnen het venster EN als de fouten de meerderheid van de
       antwoorden zijn. Een functie die 5x faalt tussen 500 successen heeft een
       bug, geen uitval; dichtgooien zou de 500 tevreden gebruikers straffen
-      voor de 5.
+      voor de 5. EN BIJ MEER DAN EEN BEZOEKER: struikelt er maar een (een zaak,
+      een lid, een adres), dan is er iets met die ene en blijft de functie open
+      voor de rest. De techniek ziet het wel: een regel per venster in het log.
    2. EEN 503 TELT NIET MEE. Dat is de taal van "bewust dicht" (de schakelaar
       zelf, de opslagpoort, de hoofdzekering). De wachter die zijn eigen
       slotwerk als storing telt, klapt zichzelf in een kringetje dicht.
@@ -72,29 +74,39 @@ function maakWachter({ db, save, sseToOffice, log, nu, instel }) {
     t.wachterLog.unshift(Object.assign({ at: new Date(klok()).toISOString() }, regel));
     if (t.wachterLog.length > 200) t.wachterLog.length = 200;
   }
-  function zeg(regel) {
+  function schrijf(regel) {
     if (log && log.schrijf) { try { log.schrijf('warn', 'wachter', regel); } catch (e) {} }
+  }
+  function zeg(regel) {
+    schrijf(regel);
     if (sseToOffice) { try { sseToOffice('sync', { scope: 'functies' }); } catch (e) {} }
   }
 
-  // Elke afgeronde API-respons telt. Alleen een echte serverfout evalueert.
-  function meet(pad, status) {
+  /* Elke afgeronde API-respons telt. Alleen een echte serverfout evalueert.
+     `wie` is de bezoeker (middleware/functieschakelaars.js); wie hem niet noemt, telt
+     bij elke fout als een ander. Bewaard worden alleen de laatste fout en de laatste
+     fout van een ANDER: meer is er niet nodig om te weten of het er twee zijn. */
+  function meet(pad, status, wie) {
     if (status === 503) return;                      // regel 2
     const f = functieVoorPad(pad);
     if (!f) return;
     const t = klok();
     let raam = ramen.get(f.id);
-    if (!raam) ramen.set(f.id, raam = { rijen: [], aantal: 0, fouten: 0 });
+    if (!raam) ramen.set(f.id, raam = { rijen: [], aantal: 0, fouten: 0, laatst: null, ander: null });
     let rij = raam.rijen[raam.rijen.length - 1];
     if (!rij || rij.t !== t) raam.rijen.push(rij = { t, aantal: 0, fouten: 0 });
     const fout = Number(status >= 500);
     rij.aantal++; rij.fouten += fout;
     raam.aantal++; raam.fouten += fout;
     snoei(raam, t);
-    if (status >= 500) evalueer(f.id, raam);
+    if (!fout) return;
+    const van = wie == null ? Symbol('onbekend') : String(wie);
+    if (raam.laatst && raam.laatst.van !== van) raam.ander = raam.laatst;
+    raam.laatst = { van, t };
+    evalueer(f.id, raam, t);
   }
 
-  function evalueer(id, raam) {
+  function evalueer(id, raam, t) {
     const st = staat();
     const cur = st[id] || {};
     if (cur.wachter === false) return;               // automaat uit voor deze functie
@@ -102,6 +114,11 @@ function maakWachter({ db, save, sseToOffice, log, nu, instel }) {
     const fouten = raam.fouten;
     if (fouten < I.drempel) return;                  // regel 1a
     if (fouten <= raam.aantal * I.aandeel) return;   // regel 1b
+    if (!raam.ander || raam.ander.t < t - I.vensterMs) {   // regel 1c
+      if (raam.gezegd >= t - I.vensterMs) return;
+      raam.gezegd = t;
+      return schrijf('functie ' + id + ' blijft open: ' + fouten + ' serverfouten bij een en dezelfde bezoeker');
+    }
     st[id] = cur;
     const ronde = ((cur.automaat && cur.automaat.ronde) || 0) + 1;
     cur.aan = false;

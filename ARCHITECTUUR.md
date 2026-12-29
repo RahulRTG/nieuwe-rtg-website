@@ -19,13 +19,13 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | Wat | Aantal |
 |---|---|
 | API-endpoints | 5799 |
-| servermodules (`server/**/*.js`) | 5636 |
-| routebestanden (`server/routes/**`) | 719 |
-| kernmodules (`server/kern/**`) | 3548 |
+| servermodules (`server/**/*.js`) | 5673 |
+| routebestanden (`server/routes/**`) | 721 |
+| kernmodules (`server/kern/**`) | 3570 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 493 |
-| toetsbestanden (`test/*.test.js`) | 3427 |
-| schermtoetsen (`test/*.e2e.js`) | 549 |
+| toetsbestanden (`test/*.test.js`) | 3460 |
+| schermtoetsen (`test/*.e2e.js`) | 550 |
 
 ## 2. De weg van een verzoek
 
@@ -189,6 +189,7 @@ overheid(5) sseToCustomer(5)
 |---|---|
 | 44 | `server/routes/auth/account.js` |
 | 40 | `server/routes/staff.js` |
+| 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
 | 33 | `server/routes/auth/verificatie.js` |
 | 33 | `server/routes/member/voertuigen.js` |
@@ -196,7 +197,6 @@ overheid(5) sseToCustomer(5)
 | 32 | `server/routes/techniek.js` |
 | 30 | `server/routes/member/voertuigen/charter.js` |
 | 30 | `server/routes/member/voertuigen/verkoop.js` |
-| 30 | `server/routes/staff/dienst.js` |
 
 ## 6. Waar de waarheid staat
 

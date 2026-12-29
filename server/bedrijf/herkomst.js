@@ -63,11 +63,11 @@ module.exports = (sctx) => {
   /* Waar een herkomst op mag hangen. Bewust kort: dit zijn de twee soorten waar
      werk van buiten binnenkomt. Een verwijzing op alles toestaan zou een veld
      zijn dat overal staat en nergens wordt gelezen. */
-  const BAK = {
+  const BAK = { __proto__: null,
     ticket: (w) => sctx.TICKETS(w),
     taak: (w) => sctx.TAKEN(w)
   };
-  const RECHT = { ticket: 'service', taak: 'project' };
+  const RECHT = { __proto__: null, ticket: 'service', taak: 'project' };
 
   /* De verwijzing in de vorm waarin hij naar buiten gaat. `opent` is null als
      dit huis de soort niet in zijn kaart heeft -- met de reden erbij, want een

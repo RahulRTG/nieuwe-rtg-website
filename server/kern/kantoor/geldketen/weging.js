@@ -14,6 +14,7 @@
 
 const envelopLaag = require('../../envelop');
 const { KLASSEN } = require('./klassen');
+const { werkStaat } = require('../../../db/blijvend');
 
 const EINDSTAND = new Set(['GESTAAKT', 'AFGEWEZEN', 'UITGEVOERD']);
 
@@ -80,6 +81,7 @@ function maakWeging({ voornemens, tijd, leg, noteer, bewaar, publiek }) {
           reden: 'de keuring kwam niet tot een besluit: ' + (gekeurd.error || 'onbekende storing') });
         bewaar(dossier);
         noteer(env, 'geldketen.klaarzet.gestrand', { voornemen: vid, klasse, fout: gekeurd.error || null });
+        werkStaat(); // het journaal houdt ook wat strandde
         return gekeurd;
       }
       leg(dossier, 'autoriteit', { graad: 'gemeten', uitslag: besluit ? besluit.uitkomst : null,

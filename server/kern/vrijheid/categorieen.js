@@ -20,7 +20,7 @@
 /* teller: de enige teller waar deze categorie van mag afschrijven, of null.
    aanvullend: bovenop een recht, nooit in plaats ervan.
    betaald: 'ja' | 'nee' | 'beleid' (dan beslist de laag die het recht kent). */
-const CATEGORIEEN = Object.freeze({
+const CATEGORIEEN = Object.freeze({ __proto__: null,
   STATUTORY_LEAVE:      Object.freeze({ naam: 'Vakantie',                teller: 'wettelijk',   aanvullend: false, betaald: 'ja',     bron: 'LEGAL_BASELINE' }),
   CONTRACTUAL_LEAVE:    Object.freeze({ naam: 'Bovenwettelijk verlof',   teller: 'contractueel', aanvullend: false, betaald: 'ja',    bron: 'CONTRACT' }),
   RTG_DAY:              Object.freeze({ naam: 'RTG Day',                 teller: 'rtgDag',      aanvullend: true,  betaald: 'ja',     bron: 'RTG_ADDITIONAL_BENEFIT' }),

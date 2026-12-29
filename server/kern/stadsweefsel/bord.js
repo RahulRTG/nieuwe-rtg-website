@@ -17,18 +17,18 @@ module.exports = (ctx) => {
     const objecten = obj.zoek({});
     const zaken = zkn.lijst({});
     const orders = werk.werklijst({});
-    const perCategorie = {};
+    const perCategorie = { __proto__: null };
     for (const z of zaken) perCategorie[z.categorie] = (perCategorie[z.categorie] || 0) + 1;
     const waarde = objecten.reduce((s, o) => s + (o.waarde.vervanging || 0), 0);
     return {
       status: 200,
       gebieden: geo.NIVEAUS.map(n => ({ niveau: n, aantal: geo.opNiveau(n).length })),
       objecten: { totaal: objecten.length, vervangingswaarde: waarde,
-        perSoort: objecten.reduce((m, o) => { m[o.soort] = (m[o.soort] || 0) + 1; return m; }, {}),
+        perSoort: objecten.reduce((m, o) => { m[o.soort] = (m[o.soort] || 0) + 1; return m; }, { __proto__: null }),
         storing: objecten.filter(o => o.status === 'storing').length },
       relaties: rel.relaties().length,
       zaken: { open: zaken.length, perCategorie, urgent: zaken.filter(z => z.prioriteit === 'urgent').length },
-      werk: { open: orders.length, perPloeg: orders.reduce((m, w) => { m[w.ploeg] = (m[w.ploeg] || 0) + 1; return m; }, {}) },
+      werk: { open: orders.length, perPloeg: orders.reduce((m, w) => { m[w.ploeg] = (m[w.ploeg] || 0) + 1; return m; }, { __proto__: null }) },
       aandacht: obj.api.weefselAandacht().objecten.slice(0, 8),
       onderhoud: { teDoen: ond.teDoen({}).length, zwaarste: ond.teDoen({}).slice(0, 3).map(x => ({ naam: x.object.naam, score: x.score, redenen: x.redenen })) },
       contracten: con.contracten().filter(c => c.actief).length,

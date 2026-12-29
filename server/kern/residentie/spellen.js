@@ -6,6 +6,7 @@
    de wereld zichtbaar mee. */
 
 const SPELLEN = {
+  __proto__: null,
   golf: { zaal: 'golf', naam: 'Midgetgolf', beurten: 3, laag: true, eenheid: 'slagen',
     punt: a => a >= 90 ? 1 : a >= 72 ? 2 : a >= 45 ? 3 : 4 },
   darts: { zaal: 'bar', naam: 'Darts', beurten: 6, eenheid: 'punten',

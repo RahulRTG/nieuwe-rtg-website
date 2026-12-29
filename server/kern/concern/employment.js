@@ -31,8 +31,10 @@
    staat is een codenaam, een rol en een venster -- dezelfde regel die
    kern/onderneming/toegang.js al hanteert. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const SOORTEN = {
+  __proto__: null,
   employment: { label: 'Dienstverband', telt: true,
     uitleg: 'Deze persoon werkt hier.' },
   mandaat: { label: 'Mandaat', telt: false,
@@ -48,7 +50,7 @@ module.exports = (ctx) => {
 
   const bak = () => opslag.leesTak('employments');
 
-  const vind = (id) => bak()[String(id || '')] || null;
+  const vind = (id) => eigenVeld(bak(), String(id || '')) || null;
 
   // zie ./employment-wie.js
   const wie = require('./employment-wie')(codenaamVan);

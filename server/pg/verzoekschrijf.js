@@ -20,10 +20,11 @@
 'use strict';
 
 const { KANAAL } = require('./schrijflanen');
+const { onthoud } = require('./verzoekbasis');
 
 module.exports = (ctx, voegSamen) => {
   const { uitStore, naarStore, toegepast, laatsteJson,
-    laatsteGrootte, laatsteLengte, laatsteCheck } = ctx;
+    laatsteGrootte, laatsteLengte, laatsteCheck, wacht = () => false } = ctx;
   const lengte = v => Array.isArray(v) ? v.length :
     (v && typeof v === 'object' ? Object.keys(v).length : 0);
   const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
@@ -69,19 +70,40 @@ module.exports = (ctx, voegSamen) => {
         }
         await client.query('SELECT pg_notify($1,$2)', [KANAAL, w.sleutel]);
       }
-      publicaties.push({ sleutel: w.sleutel, ...samen, versie });
+      publicaties.push({ sleutel: w.sleutel, ...samen, versie, was: w.gedeeld ? w.waardeJson : undefined });
     }
     return publicaties;
+  }
+
+  /* Wat hier meer staat dan vastligt, op de stand die nu vastligt. `was` is wat het herstel zelf al uit het
+     geheugen nam: dat ligt nu vast, en hoeft niet nog eens. */
+  function erop(p, hier) {
+    const basisJson = p.was || laatsteJson.get(p.sleutel), waardeJson = JSON.stringify(hier);
+    if (waardeJson === undefined || waardeJson === basisJson) return p.waarde;
+    return voegSamen({ sleutel: p.sleutel, basisBestaat: basisJson !== undefined, basisJson, waardeBestaat: true, waardeJson },
+      { weg: !p.bestaat }, p.dbJson).waarde;
   }
 
   /* Publiceer pas na COMMIT. Een versie die ouder is dan wat deze instance al
      toepaste, schrijft niet terug: de vroege paden draaien buiten het
      opslag-slot van de requestcommit, en een latere commit van een ander
-     verzoek mag niet door een eerdere worden overschreven. */
+     verzoek mag niet door een eerdere worden overschreven.
+
+     VERANDERDE ER TIJDENS HET VASTLEGGEN IETS BUITEN EEN VERZOEK (`wacht`), dan staat dat alleen in dit
+     geheugen. Het komt boven op wat er nu vastligt, en het herstel legt het hierna vast (../db/resync.js).
+     Botst het, dan blijft die collectie hier staan zoals zij stond: het herstel botst er dan ook op, zegt dat
+     in het log, en laat weg wat op die wijziging wachtte. */
   function publiceer(dataNu, publicaties) {
+    const open = wacht();
     for (const p of publicaties) {
       if (p.versie != null && Number(toegepast.get(p.sleutel) || 0) > p.versie) continue;
-      if (p.bestaat) dataNu[p.sleutel] = p.waarde;
+      let nu = p.waarde;
+      if (open) try { nu = erop(p, dataNu[p.sleutel]); } catch (e) {
+        if (p.was) laatsteJson.set(p.sleutel, p.was);
+        else if (p.was === null) laatsteJson.delete(p.sleutel);
+        continue;
+      }
+      if (p.bestaat) dataNu[p.sleutel] = onthoud(nu, p.dbJson);
       else delete dataNu[p.sleutel];
       if (p.bestaat) laatsteJson.set(p.sleutel, p.dbJson);
       else laatsteJson.delete(p.sleutel);
@@ -96,5 +118,5 @@ module.exports = (ctx, voegSamen) => {
     }
   }
 
-  return { sorteer, schrijfIn, publiceer };
+  return { sorteer, schrijfIn, publiceer, voegSamen };
 };

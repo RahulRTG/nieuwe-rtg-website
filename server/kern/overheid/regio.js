@@ -1,10 +1,12 @@
 /* Overheid-domein "regio": de regionale laag naast het rijk. Provincie levert
    subsidieregelingen (aanvragen gecapt op het maximum, met een besluit van de
-   ambtenaar). Waterschap kent de jaarlijkse waterschapsbelasting (verschijnt
-   automatisch, betalen loopt via de geld-drempel omdat het pad "betaal" bevat) en
+   ambtenaar). Waterschap kent de jaarlijkse waterschapsbelasting (in Magnaat Test
+   een voorbeeldaanslag per inwoner; een echte server kent geen waterschap en
+   verzint er dus geen, net als kern/gemeente/info.js) en
    de meldingen aan het waterschap met hun afhandeling. Krijgt de gedeelde ctx van
    kern/overheid/index.js. */
 const { zelfdeMeldingKortGeleden } = require('../dubbelemelding');
+const { demoAan } = require('../demostand');
 module.exports = (ctx) => {
   const { db, save, nu, jaar, id, ref, schoon, hash, eur, seed, bericht, SUBSIDIES, WATERHEFFINGEN, WATERMELD, WATER_STATUS } = ctx;
   const eigen = require('../eigencollectie')({ db, domein: 'kern/overheid/regio', bezit: { rijkSubsidies: 'lijst', waterAanslagen: 'lijst', waterMeldingen: 'lijst' } });
@@ -60,7 +62,7 @@ module.exports = (ctx) => {
 
   /* ---- waterschap: belasting + meldingen ---- */
   function ensureWaterAanslagen(key) {
-    if (!key) return;
+    if (!key || !demoAan()) return;
     const j = jaar();
     if (eigen.bak('waterAanslagen').some(a => a.key === key && a.jaar === j)) return;
     const h = hash('water' + String(key) + j);

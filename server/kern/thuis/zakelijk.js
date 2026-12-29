@@ -20,6 +20,7 @@
    transparant, de uitbetaling staat "gepland" en een factuur "volgt".
    Krijgt de gedeelde ctx van kern/thuis/index.js. */
 const vergoeding = require('../commercie/vergoeding');
+const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
   const { save, schoon, huizen, boekingen, nachten, TYPES, LANDEN, findSupplier, hostNaam, ratingVan } = ctx;
@@ -53,7 +54,7 @@ module.exports = (ctx) => {
 
   /* ---------- het commerciele profiel van een huis ---------- */
   function zakelijkZet(hostVlag, id, data) {
-    const h = huizen()[String(id || '')];
+    const h = eigenVeld(huizen(), String(id || ''));
     if (!h || h.host !== hostVlag) return { status: 404, error: 'Dit huis beheert u niet.' };
     if (!isZaak(h)) return { status: 403, error: 'De commerciele tak is voor zaken. Een prive-host verhuurt zonder btw.' };
     data = data || {};

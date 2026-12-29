@@ -77,7 +77,7 @@ const MODULES = [
     uitleg: 'Hoger tarief bij drukte. Staat uit: RTG rekent geen schaarstepremie.' }
 ];
 
-const OP_ID = Object.fromEntries(MODULES.map(m => [m.id, m]));
+const OP_ID = { __proto__: null, ...Object.fromEntries(MODULES.map(m => [m.id, m])) };
 
 /* Fail-fast bij het opstarten, in de geest van de functiecatalogus: een dubbele
    id, een verwijzing naar een module die niet bestaat, en een kring van modules

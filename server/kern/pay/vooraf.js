@@ -1,7 +1,7 @@
 /* RTG Pay, deelbestand "vooraf": de pre-autorisatie aan de kassa.
 
    ./kassa.js kent EEN afrekenmoment; een hotel, een taxi of een open rekening
-   heeft er twee met tijd ertussen. Daarom drie handelingen:
+   heeft er twee met tijd ertussen. Dus drie handelingen:
 
      vooraf     de zaak zet met een kascode een MAXIMUM vast; er wordt niets
                 geboekt, het lid kan dat deel alleen niet meer uitgeven. De
@@ -130,7 +130,7 @@ module.exports = (ctx) => {
     const uitkomst = Object.assign({}, u, voor.uitkomst);
     const af = await opRij(y => { y.stand = 'vastgelegd'; y.uitkomst = uitkomst; return true; });
     if (!af) return AFGEHANDELD;
-    const na = ctx.kasKosten.naAfronden(r, uitkomst, voor);
+    const na = await ctx.kasKosten.naAfronden(r, uitkomst, voor);
     if (s1.vreemd) return AFGEHANDELD;
     return Object.assign({}, uitkomst, na);
   }

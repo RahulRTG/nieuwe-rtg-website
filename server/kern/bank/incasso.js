@@ -5,11 +5,12 @@ const { magBij } = require('./eigendom');/* RTG Bank, deel "incasso": terugkeren
    als de renteronde: idempotent op de klok (een uitvoering zet de volgende datum
    vooruit, dus twee keer draaien op dezelfde dag boekt niet dubbel). Krijgt de
    gedeelde ctx van kern/bank/index.js. */
+const { maakSleutel } = require('../../db/economische-identiteit');
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, nu, d, boekAsync, rekMeta, metIdem } = ctx;
 
   const DAG_MS = 86400000;
-  const INTERVAL = { week: 7 * DAG_MS, maand: 30 * DAG_MS };
+  const INTERVAL = { __proto__: null, week: 7 * DAG_MS, maand: 30 * DAG_MS };
   function reeks() { if (!Array.isArray(d().bankTerugkerend)) d().bankTerugkerend = []; return d().bankTerugkerend; }
   const publiek = t => ({ id: t.id, vanIban: t.vanIban, naarIban: t.naarIban, centen: t.centen, interval: t.interval,
     oms: t.oms, actief: t.actief, volgendeAt: t.volgendeAt, laatsteAt: t.laatsteAt || null, mislukt: t.mislukt || 0 });
@@ -49,22 +50,43 @@ module.exports = (ctx) => {
     save();
     return { ok: true, id, actief: false };
   }
+  const aanDeBeurt = (t, grens) => t.actief && t.volgendeAt <= grens;
+
+  /* EEN TERMIJN: de boeking en de volgende datum horen bij elkaar. Staat het een er en het ander
+     niet, dan int de volgende ronde dezelfde termijn nog een keer.
+
+     Met de losse motor KUNNEN zij uiteenlopen: die heeft de boeking al voordat wij de datum
+     vastleggen. Daarom draagt elke termijn een eigen sleutel, uit de vaste betaling en de datum
+     waarop zij aan de beurt was. Komt dezelfde termijn terug, dan geeft de motor die ene boeking
+     terug en telt hij niets bij. Drie maanden achter zijn drie datums, dus drie boekingen. */
+  async function boekTermijn(id, grens) {
+    const t = reeks().find(x => x.id === id);
+    if (!t || !aanDeBeurt(t, grens)) return null;
+    const beurt = t.volgendeAt;
+    const b = await boekAsync({ van: t.vanIban, naar: t.naarIban, centen: t.centen, soort: 'incasso', oms: t.oms,
+      economischeSleutel: maakSleutel('pay-handeling', ['bank-incasso', t.id, String(beurt)]) });
+    if (b.error) { t.mislukt = (t.mislukt || 0) + 1; if (t.mislukt >= 5) t.actief = false; }
+    // een ronde die er gelijk mee liep was ons voor: die telt hem, en de datum schuift een keer op
+    else if (t.volgendeAt !== beurt) return { gelukt: true, elders: true };
+    else { t.laatsteAt = beurt; t.volgendeAt = beurt + INTERVAL[t.interval]; t.mislukt = 0; }
+    save();
+    return { gelukt: !b.error, centen: t.centen };
+  }
+
   /* De incassoronde: voer alles uit wat aan de beurt is. Met { nu: t } of
-     { vooruitMs } kan het kantoor (of een test) de klok vooruitzetten. */
-  async function ronde({ tot } = {}) {
+     { vooruitMs } kan het kantoor (of een test) de klok vooruitzetten. De klok geeft `stap` mee:
+     elke termijn is dan een eigen vastlegging (./rondes.js). */
+  async function ronde({ tot, stap = fn => fn() } = {}) {
     const grens = Number.isFinite(tot) ? tot : nu();
     let uitgevoerd = 0, mislukt = 0, bedrag = 0;
-    for (const t of reeks()) {
-      if (!t.actief) continue;
-      let veiligheid = 0;
-      while (t.volgendeAt <= grens && veiligheid++ < 500) {
-        const b = await boekAsync({ van: t.vanIban, naar: t.naarIban, centen: t.centen, soort: 'incasso', oms: t.oms });
-        if (b.error) { t.mislukt = (t.mislukt || 0) + 1; mislukt++; if (t.mislukt >= 5) t.actief = false; break; }
-        t.laatsteAt = t.volgendeAt; t.volgendeAt += INTERVAL[t.interval]; t.mislukt = 0;
-        uitgevoerd++; bedrag += t.centen;
+    for (const id of reeks().filter(t => aanDeBeurt(t, grens)).map(t => t.id)) {
+      let r, veiligheid = 0;
+      while (veiligheid++ < 500 && (r = await stap(() => boekTermijn(id, grens)))) {
+        if (!r.gelukt) { mislukt++; break; }
+        if (r.elders) continue;
+        uitgevoerd++; bedrag += r.centen;
       }
     }
-    save();
     return { ok: true, uitgevoerd, mislukt, bedragCenten: bedrag };
   }
 

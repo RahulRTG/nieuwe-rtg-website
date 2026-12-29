@@ -49,6 +49,7 @@
    deze teller rekent in DAGEN, en een dagteller die de dag niet mee kan
    verzetten, is niet te toetsen op de dag waarop hij de oudste laat vallen. */
 const { nu: klokNu, datum } = require('../../lib/klok');
+const { blijvend } = require('../../db/blijvend');
 
 const DAGEN_MAX = 90;          // drie maanden terugkijken, daarna valt de oudste dag eraf
 const SCHRIJFRUST = 30000;     // hooguit eens per dertig seconden naar schijf
@@ -81,21 +82,24 @@ function maakMeting({ S, save, nu, perVerzoek = false }) {
      RTG_ARGUMENT_ONGELDIG.
 
      Wat er NIET wordt meegegeven is het lid, en dat is geen vergeetachtigheid:
-     deze functie heeft er geen parameter voor. */
+     deze functie heeft er geen parameter voor. Een geweigerde aanroep telt ook
+     mee als het antwoord een nee is (../../db/blijvend.js). */
   function tel(sleutel, code) {
     if (!sleutel) return;
-    const r = rij(sleutel);
     const d = dag();
-    if (!r.dagen[d]) r.dagen[d] = { aanroepen: 0, weigeringen: 0, codes: {} };
-    const t = r.dagen[d];
-    t.aanroepen++;
-    if (code) {
-      t.weigeringen++;
-      t.codes[code] = (t.codes[code] || 0) + 1;
-    }
-    snoei(r);
-    const n = klokNu();
-    if (perVerzoek || n - laatsteSchrijf > SCHRIJFRUST) { laatsteSchrijf = n; try { save(); } catch (e) { console.warn('[appstore] de appmeting niet bewaard:', e && e.message); } }
+    blijvend(() => {
+      const r = rij(sleutel);
+      if (!r.dagen[d]) r.dagen[d] = { aanroepen: 0, weigeringen: 0, codes: {} };
+      const t = r.dagen[d];
+      t.aanroepen++;
+      if (code) {
+        t.weigeringen++;
+        t.codes[code] = (t.codes[code] || 0) + 1;
+      }
+      snoei(r);
+      const n = klokNu();
+      if (perVerzoek || n - laatsteSchrijf > SCHRIJFRUST) { laatsteSchrijf = n; try { save(); } catch (e) { console.warn('[appstore] de appmeting niet bewaard:', e && e.message); } }
+    });
   }
 
   /* De cijfers van EEN app. `dagen` is een lijst van jong naar oud, zodat een

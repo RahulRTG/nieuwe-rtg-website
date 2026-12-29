@@ -16,9 +16,10 @@
 'use strict';
 
 const { stappenVan, minutenPerStation } = require('./stappen');
+const { eigenVeld } = require('../util');
 
 // hoe lang een gerecht normaal duurt zonder eigen opgave van de zaak
-const STANDAARD = { koud: 6, warm: 14, grill: 12, frituur: 8, pizza: 9, sushi: 10,
+const STANDAARD = { __proto__: null, koud: 6, warm: 14, grill: 12, frituur: 8, pizza: 9, sushi: 10,
   patisserie: 10, bar: 3, koffie: 3, roomservice: 18, afhaal: 10 };
 
 // de kanalen waarbij iemand fysiek in de zaak zit: die tellen mee voor bezetting
@@ -34,7 +35,7 @@ const BINNEN = ['tafel', 'qr', 'bar', 'terras', 'club', 'hotelrestaurant'];
 function bereidingsMinuten(h, regel) {
   const stappen = stappenVan(h, regel.naam);
   if (stappen) return Math.max(1, Math.min(180, stappen.reduce((n, s) => n + s.minuten, 0)));
-  const eigen = ((h.instel || {}).bereidingstijden || {})[String(regel.naam || '').toLowerCase()];
+  const eigen = eigenVeld((h.instel || {}).bereidingstijden, String(regel.naam || '').toLowerCase());
   if (eigen) return Math.max(1, Math.min(180, Number(eigen)));
   return STANDAARD[String(regel.station || '').toLowerCase()] || 12;
 }
@@ -44,7 +45,7 @@ function bereidingsMinuten(h, regel) {
    zaakinstelling en anders is het er drie. */
 function openWerk(h, kokken) {
   const capaciteit = Math.max(1, Math.min(60, parseInt(kokken, 10) || (h.instel || {}).kokken || 3));
-  const perStation = {};
+  const perStation = { __proto__: null };
   let regels = 0;
   for (const rek of Object.values(h.rekeningen || {})) {
     if (rek.status !== 'open') continue;

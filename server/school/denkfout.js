@@ -17,6 +17,7 @@
    anders staat er over een maand een berg die niets meer betekent. */
 const { DOELEN } = require('../kern/leerstof');
 const { DENKFOUTEN } = require('../kern/leerstof-denkfout-lijst');
+const { eigenVeld } = require('../kern/util');
 
 const MAX_PATRONEN = 200;
 
@@ -56,10 +57,11 @@ module.exports = (sctx) => {
     const k = klasVan(req, res); if (!k) return;
     const doel = String(req.body.doel || '').trim();
     const id = String(req.body.denkfout || '').trim();
-    if (!k.patronen || !k.patronen[doel] || !k.patronen[doel][id])
+    const perDoel = eigenVeld(k.patronen, doel);
+    if (!eigenVeld(perDoel, id))
       return res.status(404).json({ error: 'Dit patroon staat niet (meer) open in deze klas.' });
-    delete k.patronen[doel][id];
-    if (!Object.keys(k.patronen[doel]).length) delete k.patronen[doel];
+    delete perDoel[id];
+    if (!Object.keys(perDoel).length) delete k.patronen[doel];
     save();
     res.json({ ok: true, uitleg: 'Weg uit het overzicht. Er is niets bewaard over wie het betrof; dat was er ook niet.' });
   });

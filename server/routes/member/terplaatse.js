@@ -3,6 +3,7 @@
    de gastchat met de zaak per afdeling en de event-aanmelding (RSVP op de
    gastenlijst). Gemount vanuit routes/member.js. */
 const wie = require('../../kern/comm/wie');
+const { eigenVeld } = require('../../kern/util');
 module.exports = (kern) => {
   const { app, auth, db, save, crypto, findSupplier, optieAan, unlockDoor, logActivity, notifySupplier, notify, sseToSupplier, sseToOffice, sseToCustomer, schoon, PERSONAS, DOOR_RELOCK_MS, validDept, talen } = kern;
   const { commGast, comm } = kern.communicatieLid;
@@ -46,7 +47,7 @@ module.exports = (kern) => {
     // niet spammen: een openstaand verzoek van dezelfde gast telt als één
     const bestaand = lijst.find(x => !x.klaar && x.key === req.session.key);
     const redenen = { rekening: 'Vraagt om de rekening', bestellen: 'Wil bestellen', hulp: 'Vraagt om hulp' };
-    const reden = redenen[req.body.reden] || schoon(req.body.reden, 120) || 'Vraagt om aandacht';
+    const reden = eigenVeld(redenen, req.body.reden) || schoon(req.body.reden, 120) || 'Vraagt om aandacht';
     if (bestaand) { bestaand.reden = reden; bestaand.at = new Date().toISOString(); }
     else {
       lijst.unshift({ id: crypto.randomBytes(4).toString('hex'), key: req.session.key, codename,

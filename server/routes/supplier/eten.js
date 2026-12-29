@@ -1,6 +1,7 @@
 /* RTG Eten aan de partnerkant. Een operationeel werkblad boven dezelfde
    horecarekeningen die de gast, kassa en keuken al gebruiken. */
 'use strict';
+const { eigenVeld } = require('../../kern/util');
 
 module.exports = (kern) => {
   const { app, supplierAuth, managerOnly, save, schoon, sseToSupplier, logActivity } = kern;
@@ -68,7 +69,7 @@ module.exports = (kern) => {
   });
 
   function rekeningVan(req, res) {
-    const r = leesdoos(req.supplier.code).rekeningen[String((req.body || {}).rekeningId || '')];
+    const r = eigenVeld(leesdoos(req.supplier.code).rekeningen, (req.body || {}).rekeningId);
     if (!r || !beeld.OPEN_KANALEN.includes(r.kanaal)) { res.status(404).json({ error:'Deze RTG Eten-order is niet gevonden.' }); return null; }
     return r;
   }

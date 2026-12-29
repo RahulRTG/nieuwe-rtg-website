@@ -24,7 +24,7 @@
    Dat is geen netheid maar een eis: een campagne moet na een herstart nog
    hetzelfde bord hebben, en een toets moet een kavel bij naam kunnen noemen. */
 
-const STEDEN = { ijmuiden: require('./kaart-data/ijmuiden') };
+const STEDEN = { __proto__: null, ijmuiden: require('./kaart-data/ijmuiden') };
 
 /* Een kleine, stabiele hash: dezelfde tekst geeft altijd hetzelfde getal in
    [0,1). Geen crypto -- dit is geen geheim, het is een SPREIDING, en hij moet

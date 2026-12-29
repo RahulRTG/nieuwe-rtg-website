@@ -11,6 +11,7 @@
    in bakje 1, vandaag). */
 const tijdzone = require('../../tijdzone');
 const klok = require('../../../lib/klok');
+const { eigenVeld } = require('../../util');
 module.exports = (ctx) => {
   const { save, L, schud } = ctx;
   // rustdagen per bakje (index = bakje): 1 dagelijks .. 5 elke twee weken
@@ -18,12 +19,11 @@ module.exports = (ctx) => {
   const vandaag = () => tijdzone.datumIn(klok.datum());
   const plus = n => tijdzone.plusDagen(vandaag(), n);
 
-  // de bakjes van een lijst, lui aangemaakt en meegroeiend met de paren
+  /* de bakjes van een lijst, meegroeiend met de paren. Uitgerekend, niet bewaard: wie zijn
+     stapel of zijn stand opent verandert niets. Pas een antwoord legt ze vast. */
   function bakken(l) {
-    if (!Array.isArray(l.curve)) l.curve = [];
-    while (l.curve.length < l.paren.length) l.curve.push({ bak: 1, weer: vandaag() });
-    if (l.curve.length > l.paren.length) l.curve.length = l.paren.length;
-    return l.curve;
+    const curve = Array.isArray(l.curve) ? l.curve : [];
+    return l.paren.map((_, i) => curve[i] || { bak: 1, weer: vandaag() });
   }
 
   /* de dagstapel: alles wat vandaag (of eerder) aan de beurt is, door elkaar
@@ -43,10 +43,11 @@ module.exports = (ctx) => {
   }
 
   function herhaalAntwoord(mij, { lijstId, idx, goed }) {
-    const l = L().lijsten[String(lijstId || '')];
+    const l = eigenVeld(L().lijsten, lijstId);
     if (!l || l.van !== mij) return { status: 404, error: 'Deze lijst is er niet (meer).' };
-    const c = bakken(l)[Math.floor(Number(idx))];
+    const b = bakken(l), c = b[Math.floor(Number(idx))];
     if (!c) return { status: 404, error: 'Die vraag hoort niet bij deze lijst.' };
+    l.curve = b;
     if (goed === true) { c.bak = Math.min(5, c.bak + 1); c.weer = plus(WACHT[c.bak]); }
     else { c.bak = 1; c.weer = vandaag(); } // fout: vandaag nog een keer, zonder straf
     save();

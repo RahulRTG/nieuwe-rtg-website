@@ -1,6 +1,6 @@
 /* RTG app-schil: network-first, met een offline vangnet. */
 /* Schilhash: draai npm run swcache na een wijziging. */
-const CACHE = 'rtg-app-e2a2e892';
+const CACHE = 'rtg-app-2b9995b9';
 const SHELL = [
   '/shared/sw-response-cache.js',
   '/shared/command/surfaces.js', '/shared/edge/brand.js', '/shared/edge/command-center.js',
@@ -112,6 +112,8 @@ self.addEventListener('activate', e => {
   );
   self.clients.claim();
 });
+// Wie de claim hierboven miste omdat hij net laadde, vraagt hem zelf (shared/basis.js).
+self.addEventListener('message', e => { if (e.data && e.data.type === 'rtg-neem-over') e.waitUntil(self.clients.claim()); });
 
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);

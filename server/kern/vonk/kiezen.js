@@ -51,16 +51,18 @@ module.exports = (ctx) => {
     if (!hw || !(hw.opties || []).length) return { status: 409, error: 'Er staan geen plekken klaar voor deze match.' };
     const optie = hw.opties.find(o => o.id === String(optieId || ''));
     if (!optie) return { status: 400, error: 'Die plek staat niet in uw drie.' };
-    if (!partnerEligible(optie.supplierCode, { date: m.tafel && m.tafel.datum, time: m.tafel && m.tafel.tijd, service: optie.soort }))
+    // na een teruggave staat er geen tafel meer; het moment van de vorige staat dan bij de plekken (./terugbetaling.js)
+    const vorige = m.tafel || hw.moment;
+    if (!partnerEligible(optie.supplierCode, { date: vorige && vorige.datum, time: vorige && vorige.tijd, service: optie.soort }))
       return { status: 409, error: 'Deze partner neemt niet meer deel aan nieuwe Vonk-dates. Vernieuw de plaatskeuzes.' };
     hw.keuzes[key] = optie.id;
 
     const ander = m.a === key ? m.b : m.a;
     const beide = !!hw.keuzes[ander];
     const rond = beide && hw.keuzes[ander] === optie.id;
-    if (rond && m.tafel) {
+    if (rond && vorige) {
       // dezelfde keuze: de tafel verhuist naar die plek, de rest blijft
-      m.tafel = { ...m.tafel, supplierCode: optie.supplierCode, supplierName: optie.supplierName,
+      m.tafel = { ...vorige, supplierCode: optie.supplierCode, supplierName: optie.supplierName,
         plek: optie.plek, soort: optie.soort, middenAfstandKm: optie.middenAfstandKm };
       for (const wie of [m.a, m.b]) {
         try { notify(wie, { icon: 'bar', title: 'U koos hetzelfde', body: optie.soortLabel + ' bij ' + optie.supplierName + '. Bevestig met EUR ' + (m.tafel.prijsPP) + ' p.p.' }); } catch (e) {}

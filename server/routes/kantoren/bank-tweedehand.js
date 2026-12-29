@@ -150,8 +150,8 @@ module.exports = (ctx) => {
     });
   });
 
-  app.post('/api/office/bank/handtekening/intrek', kluisAuth, (req, res) => veilig(res, () => {
-    const r = tweedeHand.annuleer({ id: String((req.body || {}).id || ''), door: req.officeKey });
+  app.post('/api/office/bank/handtekening/intrek', kluisAuth, (req, res) => veilig(res, async () => {
+    const r = await tweedeHand.annuleer({ id: String((req.body || {}).id || ''), door: req.officeKey });
     if (r.ok) afdelingen.audit(req.officeKey, 'Aanvraag ingetrokken: ' + r.ingetrokken.wat);
     return r;
   }));

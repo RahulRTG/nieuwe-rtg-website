@@ -116,7 +116,7 @@ test('voor een buitenlandse rechtsvorm rekent de belastinglaag niets uit', () =>
     online: true, salon: { bio: 'Ramen wassen bij bedrijven.', foto: 'f.jpg' },
     rondleiding: { kassa: 'j', werk: 'j' }, services: [{ id: 's', name: 'K', price: 100 }],
     boekingen: [], orders: [] };
-  const jaar = new Date().getUTCFullYear();
+  const jaar = require('../server/kern/tijdzone').jaarIn(Date.now());   // het Nederlandse jaar, zoals op een factuur
   const factuur = { id: 'F1', datum: jaar + '-03-01', subtotaal: 20000, btwBedrag: 4200,
     verkoper: { code: 'GLAS' }, koper: {} };
   const data = { ondernemingen: [], suppliers: [zaak], posts: [], vakOffertes: [],

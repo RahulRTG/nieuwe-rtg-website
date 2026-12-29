@@ -123,8 +123,10 @@ module.exports = (ctx) => {
   }
   function sudokuOpschonen(t) {
     const s = S();
+    let weg = 0;
     for (const [k, v] of Object.entries(s.sudoku || {}))
-      if (t - (v.start || 0) > (ruw.OUD_MS || 6 * 3600000)) delete s.sudoku[k];
+      if (t - (v.start || 0) > (ruw.OUD_MS || 6 * 3600000)) { delete s.sudoku[k]; weg++; }
+    return weg;
   }
 
   return { arcadeScore, arcadeBord, sneekScore, sneekBord, sudokuNieuw, sudokuKlaar, arcadeVergeet, sudokuOpschonen };

@@ -40,7 +40,7 @@ module.exports = function maakLevensdossier({ db }) {
   function leesRecord(key) {
     const c = db.data[COLLECTIE];
     if (!c || typeof c !== 'object' || Array.isArray(c)) return {};
-    const d = c[String(key == null ? '' : key)];
+    const d = require('../util').eigenVeld(c, key);
     return (d && typeof d === 'object' && !Array.isArray(d)) ? d : {};
   }
 

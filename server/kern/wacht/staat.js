@@ -23,19 +23,28 @@ const TOEGESTAAN = new Set(['quarantaine', 'vrij', 'hygiene', 'zekering', 'dremp
 
 /* De opslag van de Wacht, met alle vakjes gegarandeerd aanwezig. Elke functie
    begint hiermee, zodat geen enkele plek hoeft te controleren of een lijst al
-   bestaat. */
+   bestaat. Twee ingangen:
+
+   - `W()` is voor wie iets VERANDERT; hij legt de opslag aan als die er niet is.
+   - `W.kijk()` is voor wie alleen LEEST: dezelfde vakjes, op een los exemplaar,
+     en er ontstaat niets. Het schild stelt zijn vraag ("staat deze bezoeker in
+     quarantaine?") bij elk verzoek van buiten. Legde die vraag de opslag aan,
+     dan gaf een lege productiedatabase elke bezoeker een foutmelding in plaats
+     van een pagina (server/db/legebak.js). */
+function vakjes(w) {
+  if (!Array.isArray(w.grafiek)) w.grafiek = [];
+  if (!w.quarantaine) w.quarantaine = {};       // bron -> { reden, sinds, tot }
+  if (!Array.isArray(w.raad)) w.raad = [];      // voorstellen
+  if (!w.hygiene) w.hygiene = { laatst: null, totaalOpgeruimd: 0 };
+  if (!w.drempels) w.drempels = {};
+  if (!w.lastafworp) w.lastafworp = { actief: false }; // automatische L7-zekering
+  return w;
+}
 function maakW(db) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/wacht/staat', bezit: { wacht: 'kaart' } });
-  return function W() {
-    const w = eigen.bak('wacht');
-    if (!Array.isArray(w.grafiek)) w.grafiek = [];
-    if (!w.quarantaine) w.quarantaine = {};       // bron -> { reden, sinds, tot }
-    if (!Array.isArray(w.raad)) w.raad = [];      // voorstellen
-    if (!w.hygiene) w.hygiene = { laatst: null, totaalOpgeruimd: 0 };
-    if (!w.drempels) w.drempels = {};
-    if (!w.lastafworp) w.lastafworp = { actief: false }; // automatische L7-zekering
-    return w;
-  };
+  const W = () => vakjes(eigen.bak('wacht'));
+  W.kijk = () => vakjes({ ...eigen.kijk('wacht') });
+  return W;
 }
 
 module.exports = {

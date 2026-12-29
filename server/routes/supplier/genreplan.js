@@ -122,7 +122,7 @@ module.exports = (kern) => {
 
   app.post('/api/supplier/puls/plan/klaar', supplierAuth, (req, res) => {
     const id = String(req.body.taakId || '').slice(0, 60);
-    if (!id) return res.status(400).json({ error: 'Welke taak vink je af?' });
+    if (!id || !require('../../kern/util').kanSleutel(id)) return res.status(400).json({ error: 'Welke taak vink je af?' });
     const d = vandaag();
     const m = db.data.genrePlanKlaar = db.data.genrePlanKlaar || {};
     const perZaak = m[req.supplier.code] = m[req.supplier.code] || {};

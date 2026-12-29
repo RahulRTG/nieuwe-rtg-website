@@ -6,6 +6,7 @@ const assert = require('node:assert/strict');
 const { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP, maakFiscaal } = require('../server/kern/fiscaal');
 const { rondEuro } = require('../server/kern/util');
 const { btwSplit } = require('../server/kern/afgeleid');
+const { huismaand } = require('./lib/huisperiode');
 
 // Minimale db met precies de collecties die financeVoor leest.
 function stubDb(extra) {
@@ -28,7 +29,7 @@ test('tabellen zijn compleet en het peiljaar is een jaartal', () => {
 });
 
 test('financeVoor: btw per categorie, keuken=eten en bar=drank (NL)', () => {
-  const maand = new Date().toISOString().slice(0, 7);
+  const maand = huismaand();
   const s = {
     code: 'KIKUNOI', type: 'horeca',
     menu: [{ name: 'Sushi', station: 'keuken' }, { name: 'Sake', station: 'bar' }],
@@ -52,7 +53,7 @@ test('financeVoor: btw per categorie, keuken=eten en bar=drank (NL)', () => {
 });
 
 test('financeVoor: personeelskosten uit klokuren met land-specifieke lasten', () => {
-  const maand = new Date().toISOString().slice(0, 7);
+  const maand = huismaand();
   const s = { code: 'KIKUNOI', type: 'horeca', menu: [], settings: { land: 'NL', uurloon: 20 } };
   const db = stubDb({
     klok: { KIKUNOI: [{ staffId: 'a', in: maand + '-03T09:00:00.000Z', out: maand + '-03T19:00:00.000Z' }] } // 10 uur
@@ -79,7 +80,7 @@ test('financeVoor: personeelskosten uit klokuren met land-specifieke lasten', ()
    legde. Vandaar deze twee toetsen: ze vergelijken de getelde omzet met de som
    van wat er werkelijk verkocht is. */
 test('financeVoor: een tafelticket telt de bestellingen een keer, niet ook de bundelbon', () => {
-  const maand = new Date().toISOString().slice(0, 7);
+  const maand = huismaand();
   const s = { code: 'KIKUNOI', type: 'horeca', menu: [{ name: 'Sushi', station: 'keuken' }], settings: { land: 'NL' } };
   const db = stubDb({
     orders: [
@@ -95,7 +96,7 @@ test('financeVoor: een tafelticket telt de bestellingen een keer, niet ook de bu
 });
 
 test('financeVoor: een openstaande tafelrekening telt pas bij het afrekenen mee', () => {
-  const maand = new Date().toISOString().slice(0, 7);
+  const maand = huismaand();
   const s = { code: 'KIKUNOI', type: 'horeca', menu: [], settings: { land: 'NL' } };
   const bon = m => ({ total: 50, method: m, items: null, room: 'Tafel 7', at: maand + '-05' });
   const { financeVoor } = maakFiscaal({ db: stubDb({ posSales: { KIKUNOI: [bon('tafel')] } }), rondEuro, btwSplit });
@@ -147,7 +148,7 @@ test('dagrapport: een bestelling van VOOR de betaalwijze-ronde valt terug op de 
    ook aansloeg -- gemeten 100 bij 50 verkocht. Sinds die ronde is 'cadeaukaart'
    een betaalwijze aan de kassa en draagt de gewone bon de omzet. */
 test('financeVoor: een cadeaukaart aan de kassa telt een keer, via de bon', () => {
-  const maand = new Date().toISOString().slice(0, 7);
+  const maand = huismaand();
   const s = { code: 'KIKUNOI', type: 'horeca', menu: [], settings: { land: 'NL' } };
   const kaart = bron => ({ supplierCode: 'KIKUNOI', bedrag: 100, saldo: 50, at: maand + '-01',
     verzilveringen: [{ bedrag: 50, at: maand + '-05', bron }] });
@@ -293,7 +294,7 @@ test('tarief: het percentage komt uit de landentabel, en dus per land anders', (
 });
 
 test('tarief: de factuurmotor en de maandboekhouding rekenen met hetzelfde percentage', () => {
-  const maand = new Date().toISOString().slice(0, 7);
+  const maand = huismaand();
   const zaak = { code: 'IBZ', type: 'restaurant',
     menu: [{ name: 'Gazpacho', station: 'keuken' }], settings: { land: 'ES', uurloon: 20 } };
   const db = stubDb({
@@ -395,8 +396,8 @@ test('tarief: het Z-rapport rekent met dezelfde categorie als de maandboekhoudin
    zoveel woorden openstaat.
    ========================================================================== */
 function vorigeMaand() {
-  const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - 1);
-  return d.toISOString().slice(0, 7);
+  const [jaar, maand] = huismaand().split('-').map(Number);
+  return new Date(Date.UTC(jaar, maand - 2, 1)).toISOString().slice(0, 7);
 }
 function zaakMetBon({ betaaldOp, teruggestortOp }) {
   const s = { code: 'KIKUNOI', type: 'horeca', menu: [{ name: 'Sushi', station: 'keuken' }],
@@ -417,7 +418,7 @@ test('tegenboeking: een terugstorting van DEZE maand raakt de omzet van VORIGE m
      verkoop uit de vorige maand; die maand veranderde dus met terugwerkende
      kracht, ook als de aangifte er al over was gedaan. */
   const vorige = vorigeMaand();
-  const nu = new Date().toISOString().slice(0, 7);
+  const nu = huismaand();
   const { s, db } = zaakMetBon({ betaaldOp: vorige, teruggestortOp: nu });
   const { financeVoor } = maakFiscaal({ db, rondEuro, btwSplit });
   const fin = financeVoor(s);
@@ -443,7 +444,7 @@ test('tegenboeking: zonder refundedAt telt hij NIET mee, en dat is eerlijker dan
 
      Deze toets houdt vast dat een tegenboeking zonder eigen datum niet stilletjes
      op de verkoopdatum belandt. */
-  const nu = new Date().toISOString().slice(0, 7);
+  const nu = huismaand();
   const { s, db } = zaakMetBon({ betaaldOp: nu });
   db.data.orders[0].refunded = true;            // wel gemarkeerd, geen datum
   const fin = maakFiscaal({ db, rondEuro, btwSplit }).financeVoor(s);

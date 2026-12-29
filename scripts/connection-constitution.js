@@ -63,6 +63,7 @@ const BRONNEN = [
   'server/kern/vonk/payment.js',
   'server/kern/vonk/projecties.js',
   'server/kern/vonk/selectie.js',
+  'server/kern/vonk/terugbetaling.js',
   'server/opzet/kernlaag4.js',
   'server/opzet/kernlaag7.js',
   'server/opzet/kernlaag7-vonk.js',

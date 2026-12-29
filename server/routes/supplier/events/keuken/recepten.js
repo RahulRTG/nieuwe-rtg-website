@@ -47,7 +47,7 @@ app.post('/api/supplier/menu/recipe', supplierAuth, async (req, res) => {
    recept, de bereidingswijze, de allergenen met vervangers of een drank-
    suggestie op. Elke soort wordt een keer gemaakt (Claude waar mogelijk,
    anders een vakkundige fallback) en daarna op het gerecht bewaard. */
-const KENNIS_SOORTEN = {
+const KENNIS_SOORTEN = { __proto__: null,
   recept: {
     sys: 'Je bent een chef-kok die werkinstructies schrijft voor nieuwe keukenkrachten. Antwoord in het Nederlands, platte tekst, maximaal 10 korte genummerde stappen: mise en place, bereiding, afwerking en bord. Concreet, geen inleiding.',
     val: (s, m) => '1. Mise en place: alle ingredienten voor ' + m.name + ' afwegen en klaarzetten.\n' +

@@ -62,9 +62,7 @@ Object.assign(kern, (() => {
   const timer = setInterval(() => {
     if (bezig) return;                 // een ronde die uitloopt, krijgt geen tweede
     bezig = true;
-    ronde.draai()
-      .catch(e => console.warn('[commercie] ronde mislukt:', e.message))
-      .finally(() => { bezig = false; });
+    require('../lib/klokbeurt').nooitStil('commercie', ronde.draai).finally(() => { bezig = false; });
   }, RONDE_MS);
   if (timer.unref) timer.unref();
 

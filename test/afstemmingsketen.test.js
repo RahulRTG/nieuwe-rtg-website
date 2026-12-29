@@ -21,7 +21,9 @@
      3. de aanvrager tekent zijn eigen afstemming niet af;
      4. de tweede mens tekent met passkey af en het geld komt PRECIES een keer terug;
      5. een tweede aanvraag op dezelfde opdracht wordt geweigerd (hij is niet meer ONBEKEND);
-     6. het dossier zegt eerlijk dat de keten NIET rond is, met `atomair` open.
+     6. het dossier zegt eerlijk dat de keten NIET rond is, met `atomair` open;
+     7. de tweede mens kan ook na vijf van de tien minuten nog tekenen;
+     8. na een gestaakte uitvoering kan dezelfde afstemming opnieuw, na een nee niet.
    Draai los: node --test test/afstemmingsketen.test.js
    ========================================================================== */
 'use strict';
@@ -77,7 +79,7 @@ function zetStand(id, stand) {
   } finally { db.close(); }
 }
 
-let lid, iban, opdrachtId, opdracht2, A, B, pk, sleutelA, sleutelB;
+let lid, iban, opdrachtId, opdracht2, opdracht3, A, B, pk, sleutelA, sleutelB;
 
 test.before(async () => {
   srv = await startServer({ env: ENV });
@@ -99,11 +101,15 @@ test.before(async () => {
     begunstigde: 'Ontvanger', oms: 'Afstemketen twee', idem: 'afst-sepa-2' }, lid);
   opdracht2 = uit2.body.opdrachtId;
   assert.ok(opdracht2, 'er is een tweede betaalopdracht');
+  opdracht3 = (await api('/api/bank/sepa', { iban, centen: 900, naarIban: 'NL91ABNA0417164300',
+    begunstigde: 'Ontvanger', oms: 'Afstemketen drie', idem: 'afst-sepa-3' }, lid)).body.opdrachtId;
+  assert.ok(opdracht3, 'er is een derde betaalopdracht');
 
   // de rail zwijgt: herstart op dezelfde data met de opdracht op ONBEKEND
   await stopNet(srv.child);   // netjes: de opslag is dicht voordat hij wordt gelezen
   zetStand(opdrachtId, 'ONBEKEND');
   zetStand(opdracht2, 'ONBEKEND');
+  zetStand(opdracht3, 'ONBEKEND');
   srv = await startServer({ env: ENV });
   base = srv.base;
 
@@ -214,4 +220,77 @@ test('na een VERSCHIL kan dezelfde opdracht alsnog worden BEVESTIGD, en een cere
   assert.notEqual(twee.r.body.voornemen.id, een.r.body.voornemen.id, 'de correctie kreeg het oude voornemen terug');
   assert.equal(twee.ok.status, 200, 'de correctie liep vast: ' + JSON.stringify(twee.ok.body).slice(0, 200));
   assert.equal(twee.ok.body.uitkomst, 'BEVESTIGD');
+});
+
+/* De aanvraag staat tien minuten op het scherm van een collega. Het bewijs bij het voornemen geldt er twee, en dat
+   blijft zo: het wordt gemaakt als hij tekent. De klok van de server gaat hier vijf minuten vooruit (lib/klok.js). */
+test('wie na vijf minuten tekent, rondt de afstemming gewoon af', async () => {
+  const c = await pk.ceremonie(sleutelA, '/api/office/bank/afstemming/opties', { id: opdracht3, uitspraak: 'niet-uitgevoerd' }, A.kantoor);
+  const r = await api('/api/office/bank/opdrachten/afstemming',
+    { id: opdracht3, uitspraak: 'niet-uitgevoerd', bron: 'afschrift 11-10, regel 6', ...c }, A.kantoor);
+  assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200));
+  assert.equal(r.body.voornemen.stand, 'GEKEURD', 'een klein bedrag is bij de aanvraag al goedgekeurd');
+  const voor = await saldo();
+
+  await stopNet(srv.child);
+  srv = await startServer({ env: { ...ENV, RTG_KLOK: '+5m' } });
+  base = srv.base; pk = kantoorPasskey(base);
+
+  const h = await pk.ceremonie(sleutelB, '/api/office/bank/handtekening/opties', { id: r.body.aanvraag.id }, B.kantoor);
+  const ok = await api('/api/office/bank/handtekening/bevestig', { id: r.body.aanvraag.id, ...h }, B.kantoor);
+  assert.equal(ok.status, 200, JSON.stringify(ok.body).slice(0, 200));
+  assert.equal(ok.body.uitkomst, 'NIET_UITGEVOERD');
+  assert.ok(await saldo() - voor >= 900, 'het geld kwam terug');
+});
+
+/* De route met de echte geldketen en het echte voornemen; alleen de bank, de deur en de ceremonie zijn nagemaakt. */
+function baan() {
+  const bakken = {}, db = { data: {} }, routes = {}, vragen = [];
+  const bewijs = require('../server/kern/commercie/bewijstoken');
+  const token = bewijs.maakBewijstoken({ sleutel: Buffer.alloc(32, 7), gezien: bewijs.geheugenGezien() });
+  const stand = { beslis: require('../server/kern/kantoor/geldbevoegdheid').maakBeslis({ munt: token.munt }).beslis };
+  const voornemens = require('../server/kern/commercie/voornemen').maakVoornemens({ db, save() {}, verbruikToken: token.verbruik,
+    beslis: vraag => stand.beslis(vraag) });
+  const geldketen = require('../server/kern/kantoor/geldketen').maakGeldketen({ voornemens, bak: n => (bakken[n] = bakken[n] || []),
+    frictie: require('../server/kern/frictie').maakRisico({ beleid: { getal: (n, x) => x, waarde: (n, x) => x } }) });
+  require('../server/routes/kantoren/bank-afstemming')({ app: { post: (pad, ...h) => { routes[pad] = h[h.length - 1]; } },
+    kluisAuth() {}, boardroomUser: () => ({}), naam: () => 'ans', sync() {}, afdelingen: { audit() {} },
+    veilig: (res, f) => { const r = f(); return res.status(r.status || 200).json(r); },
+    zwaar: { eis: async () => ({ ok: true, bewezen: true }) },
+    tweedeHand: { registreer() {}, vraag: v => { vragen.push(v); return { ok: true, needsAuth: true }; } },
+    kern: { geldketen, bank: { bankOpdrachtVind: id => ({ id, status: 'ONBEKEND', centen: 900 }),
+      bankAfstemBlik: () => ({ ok: true, uitkomst: 'NIET_UITGEVOERD', bedragCenten: 900, grens: 'bovengrens',
+        effecten: ['GELD_BEWEGEN', 'SCHRIJVEN_ANDERMANS'] }) } } });
+  const vraagAan = () => new Promise(klaar => routes['/api/office/bank/opdrachten/afstemming'](
+    { body: { id: 'BO1', uitspraak: 'niet-uitgevoerd', bron: 'afschrift' }, officeKey: 'user-1' },
+    { status(c) { this.c = c; return this; }, json(b) { klaar({ status: this.c || 200, body: b }); } }));
+  return { voornemens, vragen, vraagAan, stand };
+}
+
+test('na een gestaakte uitvoering krijgt dezelfde afstemming een nieuw voornemen, en na een afwijzing niet', async () => {
+  const { voornemens, vragen, vraagAan } = baan();
+  const een = await vraagAan();
+  assert.equal(een.status, 200, JSON.stringify(een.body).slice(0, 200));
+  assert.equal((await vraagAan()).body.voornemen.id, een.body.voornemen.id, 'twee keer drukken is hetzelfde voornemen');
+  let vorige = een.body.voornemen;
+  for (let keer = 0; keer < 3; keer++) {
+    voornemens.staak(vorige.id, 'het liep vast');
+    const weer = await vraagAan();
+    assert.equal(weer.status, 200, JSON.stringify(weer.body).slice(0, 200));
+    assert.equal(weer.body.voornemen.stand, 'GEKEURD');
+    assert.equal(weer.body.voornemen.sleutel, een.body.voornemen.sleutel + ':na:' + vorige.id, 'de nieuwe poging noemt het gestaakte voornemen');
+    assert.equal(vragen.at(-1).lijf.voornemen, weer.body.voornemen.id, 'en de tweede mens tekent het nieuwe');
+    assert.equal((await vraagAan()).body.voornemen.id, weer.body.voornemen.id, 'nog eens drukken is dezelfde nieuwe poging');
+    vorige = weer.body.voornemen;
+  }
+
+  const nee = baan();
+  nee.stand.beslis = () => ({ uitkomst: 'WEIGEREN', reden: 'Deze bevoegdheid is ingetrokken.' });
+  for (let keer = 0; keer < 2; keer++) {
+    const r = await nee.vraagAan();
+    assert.equal(r.status, 409, JSON.stringify(r.body).slice(0, 200));
+    assert.equal(r.body.voornemen.stand, 'AFGEWEZEN');
+  }
+  assert.equal(nee.vragen.length, 0, 'er is niets voorgelegd aan een tweede mens');
+  assert.equal(nee.voornemens.lijst({}).aantal, 1, 'een nee werd een ja door het nog eens te vragen');
 });

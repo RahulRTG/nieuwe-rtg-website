@@ -18,6 +18,8 @@
    verkocht. */
 'use strict';
 
+const { eigenVeld } = require('../util');
+
 const MAX_DIEPTE = 6;
 
 module.exports = (ctx) => {
@@ -46,7 +48,7 @@ module.exports = (ctx) => {
      ketenDiepte blijft wel staan: die loopt zonder verzameling en zou op een
      met de hand gemaakte lus wel oneindig doorgaan. */
   function keten(e, id, uit) {
-    const p = (e.producten || {})[String(id || '')];
+    const p = eigenVeld(e.producten, id);
     if (!p) return null;
     if (uit.has(p.id)) return uit;                // al geteld: een ruit, geen lus
     uit.add(p.id);
@@ -65,7 +67,7 @@ module.exports = (ctx) => {
     if ((diepte || 0) > MAX_DIEPTE) return Infinity;
     let diepst = diepte || 0;
     for (const id of (ids || [])) {
-      const p = (e.producten || {})[String(id)];
+      const p = eigenVeld(e.producten, id);
       if (!p) continue;
       const d = ketenDiepte(e, p.onderdelen, (diepte || 0) + 1);
       if (d > diepst) diepst = d;
@@ -105,7 +107,9 @@ module.exports = (ctx) => {
      de keten wint. Oneindig als niets in de keten een voorraad heeft. */
   function ruimte(fid, eid, productId, moment) {
     const e = editieVind(fid, eid);
-    if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
+    return e ? ruimteIn(e, productId, moment) : { status: 404, error: 'Deze editie bestaat niet.' };
+  }
+  function ruimteIn(e, productId, moment) {
     const id = String(productId || '');
     const k = keten(e, id, new Set());
     if (!k) return { status: 409, error: 'Deze bundel is niet te lezen; kijk de onderdelen na.' };
@@ -119,6 +123,6 @@ module.exports = (ctx) => {
     return { ok: true, product: id, ruimte: vrij === Infinity ? null : Math.max(0, vrij), krapste };
   }
 
-  return { keten, ketenDiepte, productRechten, verbruikt, ruimte, actief,
+  return { keten, ketenDiepte, productRechten, verbruikt, ruimte, ruimteIn, actief,
     KETEN_MAX: MAX_DIEPTE };
 };

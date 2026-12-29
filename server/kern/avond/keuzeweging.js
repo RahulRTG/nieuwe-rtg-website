@@ -14,7 +14,7 @@
   function prijsPP(s) {
     const kaart = (s.menu || []).map(m => Math.round(Number(m.price) * 100)).filter(x => x > 0);
     if (!kaart.length) return 0;
-    const cats = {};
+    const cats = { __proto__: null };
     for (const m of (s.menu || [])) {
       const c = String(m.cat || 'overig').toLowerCase();
       (cats[c] = cats[c] || []).push(Math.round(Number(m.price) * 100));

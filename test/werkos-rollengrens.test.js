@@ -18,6 +18,11 @@
    3. De lijst van open routes staat vast. Laat een nieuwe route ook "extern"
       door, dan zakt deze toets tot iemand hem bewust op de lijst zet.
 
+   5. HET RECHT OP EEN ROUTE IS NIET HET RECHT OP ALLES WAT AAN EEN RIJ HANGT. Een taak draagt
+      de afspraak met een leverancier, de overdracht en de uren mee, een vraag wat er met de klant
+      is besproken, een dossier de reden van elke handeling. Elk daarvan heeft een eigen scherm met
+      eigen rechten; de tweede toets zoekt ze op de andere wegen.
+
    Buiten deze toets: de routes die alleen het beheer-token aanneemt (ook
    directie-als-lid komt daar niet in, punt 4), de routes met een RTG-sessie
    (werkos-sessiegrens.test.js) en de twee sleutelroutes, die de sleutel van
@@ -28,6 +33,9 @@ const crypto = require('node:crypto');
 const fixture = require('./lib/ondernemen');
 const { alleRoutes } = require('../scripts/lib/routes');
 const { ROLLEN } = require('../server/bedrijf/rollen-register');
+const overdracht = require('./lib/werk-overdracht');
+const { dagNa } = require('../server/bedrijf/overdracht-bron');
+const { journaalRedenMag } = require('../server/bedrijf/gebeurtenis-zicht');
 
 const OPEN_VOOR_ELK_LID = [
   // eigen gegevens van het lid
@@ -124,4 +132,93 @@ test('elk Werk OS-recht is de deur van zijn routes, en wie het mist ziet niets',
     }
     assert.deepEqual(fouten, [], fouten.join('\n'));
   } finally { await f.sluit(); }
+});
+
+test('een lijst, een klantkaart en een dossier tonen niet meer dan het gewone scherm van dezelfde lezer', { timeout: 120000 }, async () => {
+  let f;
+  try {
+    f = await overdracht();
+    const D = f.eigenaar.context, api = (pad, b, token) => f.api('/api/bedrijf/' + pad, b, token);
+    const lukt = async (pad, b, token) => { const r = await api(pad, b, token); assert.equal(r.status, 200, pad + ' ' + JSON.stringify(r.body)); return r.body; };
+    const lees = async (wie, pad, b = {}) => JSON.stringify(await lukt(pad, { ...wie.context, ...b }));
+    const uren = (taakId, omschrijving) => lukt('uren/schrijf', { ...D, taakId, minuten: 60, datum: f.vandaag, factureerbaar: false, omschrijving, idem: crypto.randomUUID() });
+    const buiten = await f.lid('Bureau Buiten', ['projectleider', 'financieel', 'verkoop'], { extern: true });
+    const binnen = await f.lid('Ina Intern', ['projectleider', 'verkoop']), jurist = await f.lid('Jet Jurist', ['jurist']);
+
+    // elk gegeven op zijn eigen scherm vastgelegd, met een zin om op te zoeken
+    assert.equal((await f.schrijf({ ...await f.invoer('voorstellen'), toelichting: 'Zin instructie' })).status, 200);
+    await uren(f.taakId, 'Zin uren');
+    const werk = await f.maakWerk('Klant Twee');
+    const stand = async () => (await f.beeld()).body.opdrachten.find(p => p.id === werk);
+    let p = await stand();
+    const marge = await f.doe('stap', { projectId: werk, versie: p.versie, stap: 'budget', budgetMinor: 5000, resterendMinor: 0,
+      kostenBron: p.budget.kostenBron, akkoord: true, toelichting: 'Zin marge' });
+    assert.equal(marge.status, 200, JSON.stringify(marge.body)); p = await stand();
+    const lev = await f.doe('leverancier', { projectId: werk, versie: p.versie, actie: 'aanvragen', leverancier: 'Zaal Zes',
+      onderdeel: 'Zaalhuur', voorwaarden: 'Zin inkoop', locatie: 'Haarlem', datum: dagNa(f.vandaag, 5), bedragMinor: 41300 });
+    assert.equal(lev.status, 200, JSON.stringify(lev.body));
+    const HANGT = ['Zin instructie', 'Zin uren', 'Zin inkoop'];
+    const eigen = await lees(f.eigenaar, 'overdracht/beeld') + await lees(f.eigenaar, 'uren/beeld', { projectId: f.projectId }) + await lees(f.eigenaar, 'praktijk/beeld');
+    HANGT.forEach(zin => assert.ok(eigen.includes(zin), 'de tegenproef: ' + zin + ' staat op zijn eigen scherm'));
+
+    // de takenlijst en het project: de taak zelf, en niet wat eraan hangt; ook niet als hetzelfde verzoek nog eens komt
+    const nieuw = { ...buiten.context, titel: 'Van buiten', projectId: f.projectId, idem: crypto.randomUUID() };
+    await uren((await lukt('taak/maak', nieuw)).taak.id, 'Zin uren');
+    for (const wie of [buiten, binnen, f.eigenaar]) {
+      const uit = await lees(wie, 'taken') + await lees(wie, 'project', { projectId: f.projectId }) + await lees(wie, 'project', { projectId: werk });
+      HANGT.forEach(zin => assert.ok(!uit.includes(zin), zin + ' reist niet mee in een lijst'));
+    }
+    await f.herstart();                                        // daarna antwoordt de route zelf en niet het geheugen ervoor
+    const opnieuw = await lukt('taak/maak', nieuw);
+    assert.equal(opnieuw.herhaald, true); assert.ok(!JSON.stringify(opnieuw).includes('Zin uren'), 'ook het herhaalde antwoord is de taak zelf');
+    const taken = (await lukt('taken', buiten.context)).taken, taak = id => taken.find(t => t.id === id);
+    assert.deepEqual([taak(f.taakId).uren, taak(f.taakId).extern, taak(lev.body.taakId).titel, taak(lev.body.taakId).extern], [1, false, 'Zaalhuur', true]);
+
+    // hoe een budget zover kwam: op het project en in het dossier alleen voor wie Ondernemerssturing opent
+    const budgetRegel = async wie => (await lukt('dossier', { ...wie.context, type: 'project', id: werk })).tijdlijn.find(r => r.wat === 'praktijk-budget');
+    assert.ok((await lees(f.eigenaar, 'project', { projectId: werk })).includes('Zin marge'), 'de tegenproef: de directie leest haar');
+    assert.ok(!(await lees(buiten, 'project', { projectId: werk })).includes('Zin marge'));
+    assert.equal((await budgetRegel(f.eigenaar)).reden, 'Zin marge');
+    for (const wie of [binnen, buiten]) { const r = await budgetRegel(wie); assert.deepEqual([r.reden, r.redenAfgeschermd, r.door], [null, true, 'Ondernemer']); }
+
+    // de klantkaart: de kans zelf, en wat er is afgesproken alleen voor wie Dagelijks werk opent
+    const klantId = (await lukt('klant', D)).klanten.find(k => k.naam === 'Klant Twee').id;
+    const kaart = wie => lukt('klant', { ...wie.context, klantId }), verkoper = await f.lid('Vera Verkoop', ['verkoop']);
+    const eigenKaart = await kaart(binnen);
+    assert.equal(eigenKaart.kansen[0].praktijk.voorstel, 'Workshop inclusief locatie'); assert.doesNotMatch(eigenKaart.let, /Dagelijks werk/);
+    for (const wie of [buiten, verkoper]) {
+      assert.equal((await api('praktijk/beeld', wie.context)).status, 403);
+      const k = await kaart(wie); assert.equal(k.kansen[0].klant, 'Klant Twee'); assert.equal(k.kansen[0].praktijk, undefined);
+      assert.match(k.let, /staat in Dagelijks werk/, 'wat er niet staat, wordt gezegd');
+    }
+
+    // een besluit telt wat het raakt; het dossier van dat besluit noemt het dan ook niet
+    const besluit = (await lukt('besluit/maak', { ...D, titel: 'Reorganisatie', onderbouwing: 'Zie bijlage' })).besluit;
+    const { koppeling } = await lukt('besluit/raakt', { ...D, besluitId: besluit.id, type: 'klant', id: klantId });
+    assert.equal((await lukt('besluit/geheugen', { ...jurist.context, besluitId: besluit.id })).verborgen, 1);
+    const besluitDossier = await lukt('dossier', { ...jurist.context, type: 'besluit', id: besluit.id });
+    assert.ok(besluitDossier.tijdlijn.some(r => r.wat === 'besluit-raakt')); assert.ok(!JSON.stringify(besluitDossier).includes('Klant Twee'));
+    const journaal = (await lukt('journaal', { ...D, wat: 'besluit-raakt', reden: 'controle' })).regels;
+    assert.deepEqual(journaal.map(r => r.reden), [koppeling.koppelId + ' (klant)'], 'het journaal bewaart het nummer en niet de naam');
+
+    // een medewerker: zijn RTG-codenaam staat nergens naast zijn naam, zijn tekengrens en vertrek alleen waar dat hoort
+    const wim = await f.lid('Wim Weg', ['medewerker']);
+    const account = (await f.api('/api/auth/register', { name: 'Wim Weg', email: 'wim@voorbeeld.test', phone: '0612345678', password: 'Geheim123!', geboortedatum: '1980-01-01', tier: 'rtg', pasApp: 'rtg' })).body;
+    const { codenaam } = await lukt('lid/koppel', wim.context, account.token); assert.ok(codenaam);
+    await lukt('lid/tekengrens', { ...f.beheer, lidId: wim.id, bedrag: 2577 });
+    await lukt('lid/uit-dienst', { ...f.beheer, lidId: wim.id, reden: 'Zin vertrek' });
+    const hr = await f.lid('Hugo HR', ['hr']), hrBuiten = await f.lid('Hana HR', ['hr'], { extern: true });
+    const ziet = async wie => {
+      const d = await lukt('dossier', { ...wie.context, type: 'lid', id: wim.id }), feit = veld => d.feiten.find(x => x.veld === veld);
+      assert.ok(!JSON.stringify(d).includes(codenaam)); assert.equal(feit('rtgCodenaam').kluis, true);
+      return [feit('tekengrensCenten').waarde === '257700', d.tijdlijn.find(r => r.wat === 'tekengrens').reden === '2577.00', feit('uitReden').waarde === 'Zin vertrek',
+        JSON.stringify(d).includes('2577') || JSON.stringify(d).includes('Zin vertrek')];
+    };
+    assert.deepEqual(await ziet(f.eigenaar), [true, true, true, true]);
+    assert.deepEqual(await ziet(hr), [false, false, true, true]);
+    assert.deepEqual(await ziet(hrBuiten), [false, false, false, false]);
+
+    const alles = { rechten: ROLLEN.find(r => r.id === 'directie').rechten, l: { extern: false } };
+    assert.equal(journaalRedenMag(alles, 'release'), true); assert.equal(journaalRedenMag(alles, 'iets-nieuws'), false, 'een handeling die niemand indeelde is dicht');
+  } finally { if (f) await f.sluit(); }
 });

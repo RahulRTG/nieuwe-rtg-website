@@ -32,6 +32,7 @@
    dekt: een dag met maar een klik en een reservering, net als bij de campagnes. */
 'use strict';
 
+const { eigenVeld } = require('../util');
 const klein = require('../kleinaantal');
 const klok = require('../../lib/klok');
 const tijdzone = require('../tijdzone');
@@ -75,7 +76,7 @@ module.exports = ({ db, save, vandaag }) => {
     return { ok: true, geregistreerd: bezorgd };
   }
   function klik(berichtId, url, zending) {
-    const w = eigen.kijk('marketingklikindex')[String(zending || berichtId || '')];
+    const w = eigenVeld(eigen.kijk('marketingklikindex'), zending || berichtId);
     if (!w) return { ok: true, geteld: false };
     const per = eigen.bak('marketingkliks')[w.zaak] || {};
     const m = per[w.ref];
@@ -92,7 +93,7 @@ module.exports = ({ db, save, vandaag }) => {
   const vaakst = (perLink) => Object.entries(perLink || {}).filter(([, n]) => klein.vanaf(n) !== null)
     .sort(([a, x], [b, y]) => y - x || (a < b ? -1 : 1)).map(([url]) => ({ url }));
   function perMail(code) {
-    const per = eigen.kijk('marketingkliks')[String(code || '')] || {};
+    const per = eigenVeld(eigen.kijk('marketingkliks'), code) || {};
     /* Onder de vijf ontvangers ook geen kliks: een klik bij een mail aan een
        iemand zegt wie er klikte (../kleinaantal.js). Is het aantal zelf dicht, dan
        altijd: kliks die er soms wel en soms niet staan, zeggen anders of het er vijf waren. */

@@ -7,13 +7,14 @@ const klok = require('../../lib/klok');
 
 module.exports = (kern, horeca) => {
   const { ordersVanZaak, schoon } = kern;
-  const doos = code => horeca.H(code);
+  // Dit is de LEESzijde (zie de kop): het blad openen legt geen horeca-doos aan.
+  const doos = code => horeca.Hlees(code);
+  const STANDAARD = { auto:true, open:true, extraMinuten:0,
+    limietMinuten:35, afhalenPromoten:false, gepauzeerdeItems:[] };
 
   const capaciteitVan = s => {
     const h = doos(s.code);
-    h.etenCapaciteit = h.etenCapaciteit || { auto:true, open:true, extraMinuten:0,
-      limietMinuten:35, afhalenPromoten:false, gepauzeerdeItems:[] };
-    const uit = capaciteit.bereken(h);
+    const uit = capaciteit.bereken({ ...h, etenCapaciteit: h.etenCapaciteit || STANDAARD });
     uit.advies = uit.stand === 'vol' ? 'Pauzeer bezorging of gerechten met lange bereiding en zet afhalen voorop.'
       : uit.stand === 'druk' ? 'Toon de extra tijd en stem keuken, verpakking en overdracht op hetzelfde moment af.'
         : 'De lijn heeft ruimte; de normale belofte kan blijven staan.';

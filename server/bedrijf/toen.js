@@ -23,8 +23,8 @@
      /api/bedrijf/toen           BESTOND HET?          uit `at`, een gemeten feit
      /api/bedrijf/toen/object    WAT WAS DE TOESTAND?  de huidige waarde, met
                                  elke gebeurtenis van na die dag teruggedraaid
-     /api/bedrijf/pad            HOE IS HET DAAR       het wijzigingspad, met
-                                 GEKOMEN?              actor en reden
+     /api/bedrijf/verloop        HOE IS HET DAAR       de gebeurtenissen zelf,
+                                 GEKOMEN?              met actor en reden
 
    Die derde is waar het om begonnen is. "Status vertraagd" is een feit; "op 12
    februari op vertraagd gezet door Lisa, omdat leverancier X drie dagen
@@ -34,13 +34,13 @@
    en het log heeft twee gaten die allebei worden GETELD in plaats van
    gladgestreken:
 
-     - wijzigingen van VOOR de gebeurtenislaag bestaan niet. Een object dat
-       sindsdien niet is aangeraakt toont zijn huidige waarde -- meestal juist,
-       niet bewijsbaar.
+     - van een object waarvan het log het ONTSTAAN niet kent, is de geschiedenis
+       niet compleet: het is van voor deze laag, of zijn soort is nog niet omgezet.
+       Het toont zijn huidige waarde, en het antwoord zegt dat dit niet te bewijzen is.
      - wijzigingen die BUITEN werkMutatie() om gingen worden door het vangnet
        opgemerkt maar dragen geen tijdstip. Op de vier omgezette families geldt
-       dat als een DEFECT (/api/bedrijf/gebeurtenis/defecten), want daar is een
-       wijziging zonder geschiedenis een fout.
+       dat als een DEFECT (`defect` op de regel in /api/bedrijf/verloop), want
+       daar is een wijziging zonder geschiedenis een fout.
 
    Wie een toestand krijgt met `zeker: false` heeft geen fout gevonden maar een
    eerlijke marge gelezen.
@@ -57,7 +57,9 @@
 'use strict';
 
 const { maakWerkRegister } = require('../kern/werkcommand/register');
-const { meetOngemeten, toestandOp, pad } = require('./gebeurtenis-lezen');
+const { SOORTEN } = require('../kern/werkcommand/soorten');
+const { meetOngemeten, toestandOp } = require('./gebeurtenis-lezen');
+const { eventsVoor, nietGetoond } = require('./gebeurtenis-zicht');
 
 module.exports = (sctx) => {
   const { app, db, schoon, werkPoort } = sctx;
@@ -92,12 +94,12 @@ module.exports = (sctx) => {
   /* ---- DE TOESTAND VAN EEN OBJECT OP EEN DAG ----
 
      Dit is wat hier jarenlang niet kon. De reconstructie loopt van nu terug
-     langs ./verloop.js; wat buiten de gebeurtenislaag om is gewijzigd, wordt
-     geteld en maakt het antwoord `zeker: false`.
+     langs ./gebeurtenis.js; wat buiten de gebeurtenislaag om is gewijzigd,
+     wordt geteld en maakt het antwoord `zeker: false`.
 
-     HET VANGNET DRAAIT HIER, VLAK VOOR HET LEZEN. Dat is met opzet: een sweep
-     die op een timer loopt, mist precies de wijziging die iemand net deed en
-     nu opvraagt. Hij is goedkoop (een vergelijking per gevolgd veld) en hij
+     HET VANGNET DRAAIT TIJDENS HET LEZEN. Dat is met opzet: een sweep die op een
+     timer loopt, mist precies de wijziging die iemand net deed en nu opvraagt. Hij
+     is goedkoop (een vergelijking per gevolgd veld), hij schrijft niets op, en hij
      hoort bij de LEESKANT, want daar wordt de belofte gedaan. */
   app.post('/api/bedrijf/toen/object', (req, res) => {
     const g = werkPoort(req, res); if (!g) return;
@@ -115,7 +117,6 @@ module.exports = (sctx) => {
        verschil zou verklappen welke soorten er zijn. */
     if (!so) return res.status(404).json({ error: 'Dit object bestaat niet.' });
 
-    meetOngemeten(g.w, register.SOORTEN);
     const rij = register.rijen(db, so).find(r => String(r[so.sleutel || 'id']) === id);
     if (!rij) return res.status(404).json({ error: 'Dit object bestaat niet.' });
 
@@ -131,19 +132,27 @@ module.exports = (sctx) => {
   });
 
   /* Het verloop zelf: de regels achter de reconstructie. Wie een toestand niet
-     vertrouwt, hoort te kunnen zien waarop zij rust. */
+     vertrouwt, hoort te kunnen zien waarop zij rust.
+
+     DEZE ROUTE GAF ALTIJD EEN LEGE LIJST: hij las `w.verloop`, een naam die geen
+     enkele schrijver kent. De gebeurtenissen staan in `w.gebeurtenissen`.
+
+     DE SCOPE GAAT PER RIJ en niet alleen per soort: wie een kennisartikel niet mag
+     zien, ziet zijn geschiedenis ook niet. En per gebeurtenis (./gebeurtenis-zicht.js). */
   app.post('/api/bedrijf/verloop', (req, res) => {
     const g = werkPoort(req, res); if (!g) return;
     const register = maakWerkRegister(g.w.code, g.rechten);
-    meetOngemeten(g.w, register.SOORTEN);
-    const zichtbaar = new Set(register.SOORTEN.map(s => s.type));
+    const zichtbaar = new Set(register.SOORTEN.flatMap(so =>
+      register.rijen(db, so).map(r => so.type + ' ' + r[so.sleutel || 'id'])));
     const type = schoon(req.body.type, 40), id = schoon(req.body.id, 80);
-    const regels = (g.w.verloop || [])
-      .filter(e => zichtbaar.has(e.soort) && (!type || e.soort === type) && (!id || e.id === id))
-      .slice(-300).reverse();
-    res.json({ ok: true, regels, aantal: regels.length,
+    const alle = eventsVoor(g, (g.w.gebeurtenissen || []).concat(meetOngemeten(g.w, register.SOORTEN))
+      .filter(e => zichtbaar.has(e.objectType + ' ' + e.objectId) &&
+        (!type || e.objectType === type) && (!id || String(e.objectId) === id)));
+    const verborgen = type ? !register.SOORTEN.some(so => so.type === type) : register.SOORTEN.length < SOORTEN.length;
+    const regels = alle.slice(-300).reverse();
+    res.json({ ok: true, regels, aantal: regels.length, totaal: alle.length,
       ongemeten: regels.filter(e => e.ongemeten).length,
-      afgekapt: !!g.w.verloopAfgekapt,
-      let: 'Regels zonder tijdstip zijn buiten de gebeurtenislaag om gegaan en door het vangnet opgemerkt; van die wijzigingen weten wij de oude waarde wel en het moment niet.' });
+      afgekapt: !!g.w.gebeurtenisAfgekapt || alle.length > regels.length,
+      let: 'Regels zonder tijdstip zijn buiten de gebeurtenislaag om gegaan en door het vangnet opgemerkt; van die wijzigingen weten wij de oude waarde wel en het moment niet. Niet elk veld wordt gevolgd: wat hier niet staat, kan wel zijn gewijzigd.' + nietGetoond(g, verborgen) });
   });
 };

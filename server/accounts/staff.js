@@ -112,7 +112,7 @@ function deactivateStaffVanZaak(code) {
   for (const r of rijen) deactivateStaff(r.id);
   return rijen.length;
 }
-const { staffByMember, staffPositions, setStaffMember, claimStaffMember, releaseStaffMember } =
+const { staffByMember, staffPositions, werkteBij, setStaffMember, claimStaffMember, releaseStaffMember } =
   require('./staff-lidkoppeling')({ getStaffById });
 
 function publicStaff(s) { return s ? { id: s.id, name: s.name, role: s.role, func: s.func || null, lid: s.member_id != null } : null; }
@@ -123,6 +123,6 @@ module.exports = {
   createStaff, createStaffSync, createStaffZaai, createAccountStaff,
   legacyStaffPinToegestaan, ACCOUNT_ONLY_HASH, getStaffById, getStaffByIdAny,
   listStaff, countStaff, verifyStaffPin, setStaffPin, activateStaff, deactivateStaff,
-  deactivateStaffVanZaak, staffByMember, staffPositions,
+  deactivateStaffVanZaak, staffByMember, staffPositions, werkteBij,
   setStaffMember, claimStaffMember, releaseStaffMember, publicStaff, makePin
 };

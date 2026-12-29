@@ -4,7 +4,7 @@ const tijdzone = require('../tijdzone');
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, anthropic, schoon,
     BTYPES, GEWASSEN, DIEREN,
-    isBoer, ensure, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal } = ctx;
+    isBoer, kijk, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal } = ctx;
   function gewasFase(p) {
     const g = GEWASSEN[p.gewas];
     if (!p.gewas || !g || !p.gezaaidOp) return { fase: 'leeg', voortgang: 0, restDagen: null };
@@ -42,7 +42,7 @@ module.exports = (ctx) => {
 
   /* ---- de Vandaag-briefing: wat vraagt nu aandacht? (seizoensbewust) ---- */
   function briefing(s) {
-    const b = ensure(s);
+    const b = kijk(s);
     const seiz = seizoen();
     const punten = [];
     // oogstklare percelen
@@ -87,7 +87,7 @@ module.exports = (ctx) => {
 
   // Het volledige dashboard voor de boer-app.
   function overzicht(s) {
-    const b = ensure(s);
+    const b = kijk(s);
     const t = b.type ? BTYPES[b.type] : null;
     return {
       opgezet: b.opgezet, type: b.type, typeLabel: t ? t.label : null, kind: t ? t.kind : null, typeIcon: t ? t.icon : null,

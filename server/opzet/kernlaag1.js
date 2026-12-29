@@ -120,7 +120,7 @@ Object.assign(kern, require('../kern/kletspraat')({
    zijn idempotent (elke stap kijkt eerst naar de huidige status), dus een
    dubbele sweep levert hooguit een dubbele melding op, nooit een dubbele
    toestand. */
-setInterval(() => { try { veiligheid.veiligSweep(); } catch (e) { console.error('[veilig] sweep:', e.message); } }, 30 * 1000).unref();
+setInterval(() => require('../lib/klokbeurt').klokbeurt('veilig', veiligheid.veiligSweep), 30 * 1000).unref();
 
 /* De leerlaag (kern/leren.js): overhoorlijsten, het overhoorduel, samen aan
    projecten en schrijven met buddy-feedback; RTF- en RTG-leden doen samen mee. */

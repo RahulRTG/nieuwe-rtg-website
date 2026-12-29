@@ -35,7 +35,7 @@ module.exports = (ctx) => {
     return { ok: true, vergunning: { ...d().vergunning }, wie: wie || 'boardroom' };
   }
   function partnerRailZet({ rail, aan }) {
-    if (!(rail in d().partnerRails)) return { status: 400, error: 'Onbekende partnerrail.' };
+    if (!Object.hasOwn(d().partnerRails, rail)) return { status: 400, error: 'Onbekende partnerrail.' };
     d().partnerRails[rail] = aan === true; save();
     return { ok: true, partnerRails: { ...d().partnerRails } };
   }

@@ -198,6 +198,34 @@ test('directe mutatie zonder save faalt hard en blijft uit gedeeld RAM', async (
   } finally { grens.stop(); await s.stop(); }
 });
 
+test('een handler die een botsing op een verouderde verwijzing opvangt, geeft toch 409 en bewaart niets', async () => {
+  state.setRuweData({ bewijs: [{ id: 'a', n: 1 }, { id: 'b', n: 1 }] });
+  let commits = 0;
+  const motor = { pool: { query: async () => ({ rows: [] }) }, laadAlles: async () => ({}),
+    openstaandeWijzigingen: () => [], commitVerzoek: async () => { commits++; return { geschreven: 1 }; } };
+  const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor,
+    slot: fn => fn(), basisKlaar: () => true });
+  grens.gestart();
+  const app = web(); app.use(grens.middleware());
+  let opgevangen = null;
+  app.post('/api/proef', async (_req, res) => {
+    const oud = state.db.data.bewijs[0];
+    await new Promise(r => setImmediate(r));
+    state.getRuweData().bewijs.shift();   // de rij verdwijnt onder het verzoek vandaan, uit dezelfde lijst
+    state.db.data.bewijs[0].n = 2; context.noteerSave();
+    try { oud.n = 9; } catch (e) { opgevangen = e.code; }
+    res.json({ ok: true });
+  });
+  const s = await luister(app);
+  try {
+    const r = await fetch(s.basis + '/api/proef', { method: 'POST' });
+    assert.equal(r.status, 409); assert.match((await r.json()).error, /laad opnieuw/);
+    assert.equal(opgevangen, 'PG_REQUEST_CONFLICT');
+    assert.equal(commits, 0);
+    assert.deepEqual(state.getRuweData().bewijs, [{ id: 'b', n: 1 }]);
+  } finally { grens.stop(); await s.stop(); }
+});
+
 test('4xx rolt mutaties terug en voert geen na-commit-effect uit', async () => {
   state.setRuweData({ bewijs: [] });
   let effect = 0, commits = 0;
@@ -679,4 +707,20 @@ test('een save tijdens de pre-ready start vergiftigt de PostgreSQL-schrijver nie
   assert.equal(grens.stand().writeHealthy, true,
     'de pre-ready save mag de zojuist gestarte schrijver niet meteen sluiten');
   grens.stop();
+});
+
+test('na een botsing leest deze server eerst bij: wie meteen opnieuw tikt, ziet de stand van de ander', async t => {
+  const { opzet, save } = require('./lib/verzoekdeur');
+  let ander;
+  const d = await opzet(t, { taak: { t1: { stand: 'open' } } }, (app, _stap, o) => app.post('/af', (q, r) => {
+    const taak = state.db.data.taak.t1;
+    if (taak.stand !== 'open') return r.status(400).json({ error: 'Al ' + taak.stand + '.' });
+    taak.stand = 'klaar'; save();
+    if (ander) { ander = false; o.ander('taak', v => { v.t1.stand = 'geannuleerd'; }); }   // op een andere server, terwijl dit loopt
+    r.json({ ok: true });
+  }));
+  ander = true;
+  assert.equal((await d.post('/af')).status, 409);
+  assert.equal(d.data().taak.t1.stand, 'geannuleerd', 'al voor het antwoord wegging, en niet pas bij LISTEN of de poll');
+  assert.deepEqual(await d.post('/af'), { status: 400, body: { error: 'Al geannuleerd.' } });
 });

@@ -41,8 +41,7 @@ const STANDAARD_BEWAARDAGEN = 90;
 const MIN_DAGEN = 30;
 const MAX_DAGEN = 3650;
 
-/* Welke stap mag na welke. 'vernietigd' staat bij niemand in de lijst: daar kom
-   je alleen via vernietig(), en daar kom je nooit meer vandaan. */
+/* Welke stap mag na welke. 'vernietigd' staat nergens: daar kom je alleen via vernietig(). */
 const MAG = {
   actief: ['opzegging'],
   opzegging: ['actief', 'bewaring'],
@@ -58,8 +57,10 @@ module.exports = ({ db, save, schoon, register, uitgang, wisKopieen }) => {
     const w = opslag.werkruimtesKijk();
     return Object.prototype.hasOwnProperty.call(w, String(code)) ? w[String(code)] : null;
   }
+  // `kijk` legt niets aan: elke reisaanvraag leest de stand. `vak` is voor wie schrijft.
+  const kijk = (t) => t.levensloop || { stand: 'actief', sinds: t.bij || nu(), legalHold: false, log: [] };
   function vak(t) {
-    if (!t.levensloop) t.levensloop = { stand: 'actief', sinds: t.bij || nu(), legalHold: false, log: [] };
+    if (!t.levensloop) t.levensloop = kijk(t);
     return t.levensloop;
   }
   function noteer(t, wat, reden, door) {
@@ -72,7 +73,7 @@ module.exports = ({ db, save, schoon, register, uitgang, wisKopieen }) => {
   function stand(org) {
     const t = register.haal(org);
     if (!t) return null;
-    const v = vak(t);
+    const v = kijk(t);
     return { org: t.org, stand: v.stand, sinds: v.sinds, legalHold: !!v.legalHold,
       legalHoldReden: v.legalHoldReden || null, bewaarTot: v.bewaarTot || null,
       teVernietigenVanaf: v.bewaarTot || null,
@@ -80,8 +81,7 @@ module.exports = ({ db, save, schoon, register, uitgang, wisKopieen }) => {
       let: 'Uitvoer kan in elke stand behalve "vernietigd" -- ook in bewaring, en ook bij een betalingsachterstand.' };
   }
 
-  /* De sleutels van alle leden intrekken. Draait bij het ingaan van de
-     bewaring, en levert het aantal terug zodat het in het bewijs kan. */
+  /* De sleutels van alle leden intrekken, bij het ingaan van de bewaring. Het aantal gaat in het bewijs. */
   function sluitToegang(t, reden) {
     let n = 0;
     for (const code of t.werkruimtes) {
@@ -133,8 +133,7 @@ module.exports = ({ db, save, schoon, register, uitgang, wisKopieen }) => {
     return { ok: true, levensloop: stand(org) };
   }
 
-  /* De bewaringsplicht. Staat los van de stand: hij kan in elke stand aan, en
-     zolang hij aan staat gebeurt er niets onomkeerbaars. */
+  /* De bewaringsplicht, los van de stand: zolang hij aan staat gebeurt er niets onomkeerbaars. */
   function houdVast(org, aan, reden, door) {
     const t = register.haal(org);
     if (!t) return { error: 'Die tenant kennen we niet.', status: 404 };

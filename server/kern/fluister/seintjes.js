@@ -114,10 +114,13 @@ module.exports = (ctx) => {
 
   /* Een nieuw seintje wordt vanzelf een melding op het toestel (de bel plus
      web-push). Met geheugen: elk seintje piept precies een keer. */
-  function fluisterPush(key, idx) {
-    if (String(key).startsWith('staff:') || !notify) return { ok: true, gepusht: 0 };
+  function nieuweVoor(key, idx) {
+    if (String(key).startsWith('staff:') || !notify) return [];
     const gezien = kijk(key).geseind || {};
-    const nieuw = fluisterSeintjes(key, idx).filter(s => !gezien[s.tekst]);
+    return fluisterSeintjes(key, idx).filter(s => !gezien[s.tekst]);
+  }
+  function fluisterPush(key, idx) {
+    const nieuw = nieuweVoor(key, idx);
     if (!nieuw.length) return { ok: true, gepusht: 0 };
     const p = van(key);
     if (!p.geseind) p.geseind = {};
@@ -135,23 +138,17 @@ module.exports = (ctx) => {
     return { ok: true, gepusht: n };
   }
 
-  // de halfuurlijkse ronde over alle gebruikers: een index, een datapass. Naast
-  // ieder die Rahul al gebruikt, nemen we leden mee van wie het paspoort binnen
-  // een half jaar verloopt -- zodat die het seintje ook krijgen zonder Rahul
-  // eerst geopend te hebben (alleen die, om geen profielen aan te maken die niets
-  // te melden hebben).
-  function fluisterPushAlle() {
-    const idx = maakSeintjesIndex();
+  // wie er in de halfuurlijkse ronde meedoet
+  function rondeLeden() {
     const keys = new Set(Object.keys(db.data.fluister || {}));
     const profs = ((db.data.onboarding || {}).profielen) || {};
     for (const k in profs) {
       const vv = profs[k] && profs[k].paspoort && profs[k].paspoort.vervaldatum;
       if (vv && dagenTot(vv) <= 183) keys.add(k);
     }
-    let n = 0;
-    for (const k of keys) n += fluisterPush(k, idx).gepusht;
-    return { ok: true, gepusht: n };
+    return keys;
   }
+  const fluisterPushAlle = require('./pushronde')({ leden: rondeLeden, maakSeintjesIndex, nieuweVoor, fluisterPush });
 
   function fluisterProfiel(key) {
     const p = kijk(key);

@@ -100,8 +100,8 @@ app.post('/api/supplier/login', async (req, res) => {
       staffRole: actor.role, manager: actor.manager,
       ...(binding || {}) };
     rememberSession(token, werksessie);
-  // Alleen de gedeelde demo-inlog heeft uitsluitend spoor + sessie gewijzigd.
-  // Personeel kan ook werkvenster-defaults initialiseren; behoud daar brede opslag.
+  // Alleen de gedeelde demo-inlog heeft uitsluitend spoor + sessie gewijzigd;
+  // bij personeel blijft de brede opslag staan.
   const noteerInlog = !staff && DEMO ? logActivity.alleenActiviteit || logActivity : logActivity;
   noteerInlog(s.code, actor, actor.name + ' logde in', 'klok-inlog');
   res.json({ token, state: supplierState(s, actor) });

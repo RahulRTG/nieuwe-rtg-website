@@ -168,12 +168,12 @@ test('PG-boekingsync (fakepool): ontbrekende basis behoudt bestaande bronkeuze e
   assert.deepEqual(botsing.staat(), voor); assert.deepEqual(botsing.fysiek(), fysiek);
 });
 
-test('PG-boekingsync (fakepool): andere collectie en geneste boekingen houden de generieke keuze', async () => {
+test('PG-boekingsync (fakepool): in een andere collectie, of genest, geldt wat de ander vastlegde', async () => {
   const basis = [rij('A')], ons = [rij('LOKAAL'), ...basis], hun = [rij('EXTERN'), ...basis];
   for (const [b, o, h] of [[basis, ons, hun], [{ boekingen: basis }, { boekingen: ons }, { boekingen: hun }]]) {
     const f = fixture(b, o, h, { sleutel: 'andere' });
-    await f.poll(); assert.deepEqual(f.data.andere, o);
-    assert.equal(f.laatsteJson.get('andere'), JSON.stringify(b), 'basisbeleid van andere collecties blijft gelijk');
-    await f.schrijf(); assert.deepEqual(JSON.parse(f.fysiek()[0][1].val), o);
+    await f.poll(); assert.deepEqual(f.data.andere, h);
+    assert.equal(f.laatsteJson.get('andere'), JSON.stringify(h), 'de vastgelegde stand is daarna de basis');
+    await f.schrijf(); assert.deepEqual(JSON.parse(f.fysiek()[0][1].val), h);
   }
 });

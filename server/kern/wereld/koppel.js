@@ -30,7 +30,7 @@
    worden. Dat is geen cosmetica: een verhaal en een snap zijn bewust vluchtig
    (24 uur, of één keer bekijken), en een link die dat overleeft zou die belofte
    stil breken. Wie hier een soort bijzet, beantwoordt die vraag dus expliciet. */
-const KAART = {
+const KAART = { __proto__: null,
   salon:        { app: '/apps/salon.html',   param: 'post',   titel: 'Uit De Salon',   deel: true },
   pulse:        { app: '/apps/pulse.html',   param: 'post',   titel: 'Pulse',          deel: true },
   zakelijk:     { app: '/apps/zakelijk.html', param: 'post',  titel: 'RTG Zakelijk',   deel: true },
@@ -121,7 +121,7 @@ const magDelen = (ref) => { const d = ontleed(ref); return !!(d && KAART[d.soort
    bij die wel onderscheidt, dan komt hij hier -- en test/wereldlaag.test.js
    houdt deze kaart tegen de ECHTE ladenlijst van kern/comm aan, zodat een la die
    daar hernoemd wordt hier niet stil blijft staan. */
-const MODUS_LADE = { business: 'zaken' };
+const MODUS_LADE = { __proto__: null, business: 'zaken' };
 const ladeVoorModus = (modus) => MODUS_LADE[modus] || null;
 
 /* DE NAAD NAAR DE BERICHTEN-APP. Overal in de wereld waar een mens staat, staat

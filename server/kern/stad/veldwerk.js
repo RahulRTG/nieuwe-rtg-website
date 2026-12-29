@@ -21,6 +21,8 @@ module.exports = (ctx) => {
   const DEMPER_MS = 4 * 60 * 60 * 1000;      // klaargemeld = vier uur stil
   const BEWAAR_MS = 7 * 24 * 60 * 60 * 1000; // oude klaarmeldingen ruimen zichzelf op
 
+  // KIJKEN ruimt niets op, want de lijst bewaart niet: een oude klaarmelding telt alleen niet meer mee
+  const klaarNu = () => Object.fromEntries(Object.entries(d().stadKlaar || {}).filter(([, v]) => nu() - v.at <= BEWAAR_MS));
   function klaarStore() {
     if (!d().stadKlaar || typeof d().stadKlaar !== 'object') d().stadKlaar = {};
     const s = d().stadKlaar;
@@ -77,7 +79,7 @@ module.exports = (ctx) => {
   }
 
   function werklijst() {
-    const klaar = klaarStore();
+    const klaar = klaarNu();
     const open = ruweKlussen().filter(k => !(klaar[k.sleutel] && nu() - klaar[k.sleutel].at < DEMPER_MS));
     return { status: 200, klussen: open,
       klaargemeld: Object.entries(klaar).sort((a, b) => b[1].at - a[1].at).slice(0, 8)

@@ -9249,13 +9249,19 @@
         body.payCode = await payCodeMetKaart(); if (!body.payCode) return;
       }
       if (wvKlant) body.klantKey = wvKlant.key;
+      const verkoop = extra => API.call('/supplier/retail/verkoop', { ...body, ...extra });
       try {
-        const r = await API.call('/supplier/retail/verkoop', body);
-        toast(''+T('wv.verkocht','Verkocht')+' · '+eur(r.sale.total));
+        let r;
+        try { r = await verkoop(); } catch(e){
+          if (!e.data || e.data.code !== 'AL_BETAALD') throw e;
+          if (!window.confirm(e.message+' '+T('wv.nogeens','Nog een keer laten betalen?'))) return;
+          r = await verkoop({ nogmaals: true });
+        }
+        toast(r.herhaald ? T('wv.al','Al afgerekend. Een tweede verkoop vraagt een nieuwe code.') : T('wv.verkocht','Verkocht')+' · '+eur(r.sale.total));
         wvCart = [];
         if (wvKlant){ try { wvKlant = (await API.call('/supplier/retail/klant', { key: wvKlant.key })).klant; } catch(e){} }
         await laadWinkelvloer();
-      } catch(e){ toast(e.message); }
+      } catch(e){ body.payCode ? window.alert(e.message) : toast(e.message); }   // over geld: blijft staan tot het gelezen is
     }));
     const doeZoek = async () => {
       const uit = wrap.querySelector('#wvZoekUit');

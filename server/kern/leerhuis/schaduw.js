@@ -37,7 +37,7 @@ const SCHADUW = Object.freeze({
 });
 const VELDEN = ['eens', 'oneens', 'onbekend'];
 
-function maakLeerhuisSchaduw({ db, save, sessionFor }) {
+function maakLeerhuisSchaduw({ db, save, bewerkCollectie, sessionFor }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/leerhuis', bezit: { leerhuisSchaduw: 'kaart' } });
   const lh = maakLeerhuis({ db, save });
 
@@ -58,10 +58,17 @@ function maakLeerhuisSchaduw({ db, save, sessionFor }) {
     return lh.lees.geschiktheid(d.org, p, d.handeling).uitkomst === 'AUTHORITY_ELIGIBLE' ? 'eens' : 'oneens';
   }
 
-  function tel(sleutel, veld) {
-    const bak = eigen.bak('leerhuisSchaduw');
+  function pasToe(bak, sleutel, veld) {
     const r = bak[sleutel] || (bak[sleutel] = { eens: 0, oneens: 0, onbekend: 0, sinds: new Date().toISOString() });
     r[veld] = (r[veld] || 0) + 1;
+  }
+  /* HET ANTWOORD IS AL WEG, dus er is geen verzoek meer dat deze tik meebewaart. Een
+     losse save() zet op PostgreSQL dan de opslag voor iedereen even dicht (de les van
+     ../kantoor/mensdeur-spoel.js): na elke factuurcorrectie kreeg de eerstvolgende
+     bezoeker een 503. De collectiebaan legt deze ene tik zelf vast. */
+  async function tel(sleutel, veld) {
+    if (typeof bewerkCollectie === 'function') return bewerkCollectie('leerhuisSchaduw', bak => pasToe(bak, sleutel, veld));
+    pasToe(eigen.bak('leerhuisSchaduw'), sleutel, veld);
     save();
   }
 
@@ -77,7 +84,7 @@ function maakLeerhuisSchaduw({ db, save, sessionFor }) {
         try {
           if (res.writableFinished === false || res.statusCode < 200 || res.statusCode >= 300) return;
           const veld = schaduwOordeel(sleutel, req);
-          if (veld && VELDEN.includes(veld)) tel(sleutel, veld);
+          if (veld && VELDEN.includes(veld)) tel(sleutel, veld).catch(() => {});
         } catch (e) { /* een meting raakt geen antwoord */ }
       });
     }

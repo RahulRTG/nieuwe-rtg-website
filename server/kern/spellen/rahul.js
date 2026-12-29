@@ -5,6 +5,7 @@
    het spel, de stand (wiens beurt) en jouw vraag mee, niet het bord of de handen.
    Met een echte sleutel praat Rahul; zonder sleutel geeft dezelfde motor een
    vaste, uitlegbare tip (demo). Gedeelde context vanuit kern/spellen.js. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { S, SOORTEN, codenaamVan, anthropic } = ctx;
   const { rahulLeadVoor } = require('../rahul');
@@ -53,7 +54,7 @@ module.exports = (ctx) => {
   }
 
   async function spelRahul(mij, id, vraag) {
-    const p = S().potjes[id];
+    const p = eigenVeld(S().potjes, id);
     if (!p || !p.spelers.includes(mij)) return { status: 404, error: 'Dit potje bestaat niet (meer).' };
     const kennis = KENNIS[p.soort] || { uitleg: SOORTEN[p.soort] || 'dit spel', tips: [] };
     const stand = standVan(p, mij);

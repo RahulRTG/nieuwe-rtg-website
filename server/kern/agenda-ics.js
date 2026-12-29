@@ -12,6 +12,7 @@
    toestel. Bij een herhalende afspraak geldt de herinnering voor elke
    keer dat hij valt; 'herinnerdOp' onthoudt per datum dat het seintje al
    geweest is. De timer is unref'd, zodat hij een test nooit wakker houdt. */
+const { nooitStil } = require('../lib/klokbeurt');
 
 module.exports = ({ db, store }, h) => {
   const RR = { dag: 'DAILY', week: 'WEEKLY', maand: 'MONTHLY', jaar: 'YEARLY' };
@@ -79,33 +80,38 @@ module.exports = ({ db, store }, h) => {
   }
 
   let timer = null;
+  /* De herinneringen die nu aan de beurt zijn: alleen kijken. De klok vraagt dit elke halve minuut
+     over alle leden, en pas als er iets is komt er een beurt die iets vastlegt. */
+  function* aanDeBeurt() {
+    // een koude start of een replica heeft niets te melden
+    if (!db?.writable || typeof h.opslagKlaar !== 'function' || !h.opslagKlaar()) return;
+    const nuMs = Date.now();
+    const vandaag = new Date(nuMs).toISOString().slice(0, 10);
+    for (const [owner, arr] of Object.entries(store())) {
+      const lk = h.lidVan(owner);
+      if (!lk || !Array.isArray(arr)) continue;
+      for (const i of arr) {
+        if (i.gedaan || i.herinner == null || !i.tijd) continue;
+        if (i.herinnerdOp === vandaag || !valtOp(i, vandaag)) continue;
+        const start = new Date(vandaag + 'T' + i.tijd + ':00').getTime();
+        if (nuMs >= start - i.herinner * 60000 && nuMs < start) yield { lk, i, vandaag };
+      }
+    }
+  }
   function veeg() {
     try {
-      // Deze ronde is synchroon. Controleer vóór store(), dat zelf een lege
-      // collectie kan maken; een koude start of replica heeft niets te melden.
-      if (!db?.writable || typeof h.opslagKlaar !== 'function' || !h.opslagKlaar()) return;
-      const nuMs = Date.now();
-      const vandaag = new Date(nuMs).toISOString().slice(0, 10);
-      for (const [owner, arr] of Object.entries(store())) {
-        const lk = h.lidVan(owner);
-        if (!lk || !Array.isArray(arr)) continue;
-        for (const i of arr) {
-          if (i.gedaan || i.herinner == null || !i.tijd) continue;
-          if (i.herinnerdOp === vandaag || !valtOp(i, vandaag)) continue;
-          const start = new Date(vandaag + 'T' + i.tijd + ':00').getTime();
-          if (nuMs >= start - i.herinner * 60000 && nuMs < start) {
-            i.herinnerdOp = vandaag;
-            h.save();
-            try { h.sseToCustomer(lk, 'agenda', { kind: 'herinnering', titel: i.titel, datum: vandaag,
-              tijd: i.tijd, plek: i.plek || null }); } catch (e) {}
-          }
-        }
+      for (const { lk, i, vandaag } of aanDeBeurt()) {
+        i.herinnerdOp = vandaag;
+        h.save();
+        try { h.sseToCustomer(lk, 'agenda', { kind: 'herinnering', titel: i.titel, datum: vandaag,
+          tijd: i.tijd, plek: i.plek || null }); } catch (e) {}
       }
     } catch (e) { /* de veger valt nooit de zaak om, maar zwijgt er ook niet over */ console.warn('[agenda] de herinneringsronde niet bewaard:', e && e.message); }
   }
   function startHerinneringen() {
     if (timer) return;
-    timer = setInterval(() => require('./dienstidentiteit').alsDienst('agenda-ics', veeg), 30000);
+    timer = setInterval(() => nooitStil('agenda', () => require('./dienstidentiteit').alsDienst('agenda-ics', veeg),
+      { als: () => !aanDeBeurt().next().done }), 30000);
     if (timer.unref) timer.unref();
   }
 

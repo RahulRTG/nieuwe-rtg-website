@@ -8,7 +8,7 @@
    Opslag per haven in db.data.marina[code]. */
 
 const SERVICE_SOORTEN = ['hijs', 'helling', 'onderhoud', 'schoonmaak'];
-const CONCIERGE_SOORTEN = {
+const CONCIERGE_SOORTEN = { __proto__: null,
   tender: 'Tender naar het jacht', catering: 'Catering aan boord',
   crew: 'Crew voor een dag', 'charter-transfer': 'Charter-transfer via RTG Charter'
 };

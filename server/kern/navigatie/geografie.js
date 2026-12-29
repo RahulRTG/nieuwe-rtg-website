@@ -17,7 +17,7 @@ const BOUNDS = { lat0: 38.855, lat1: 38.995, lng0: 1.28, lng1: 1.56 };
 const GRID = 22;                                                 // rasterknopen per as
 const ARTERIE = 3;                                               // elke 3e lijn is hoofdweg
 const V_HOOFD = 22, V_STAD = 11;                                 // m/s (~80 / ~40 km/h)
-const MODI = { auto: 13.9, ev: 13.9, fiets: 4.4, lopen: 1.4 };  // terugval-ETA per m/s
+const MODI = { __proto__: null, auto: 13.9, ev: 13.9, fiets: 4.4, lopen: 1.4 };  // terugval-ETA per m/s
 const LANGS_M = 450;                                             // "langs de route" straal
 // de eigen POI-lagen: tankstations, laadpalen en civiele loketten rond Ibiza
 const POI = {

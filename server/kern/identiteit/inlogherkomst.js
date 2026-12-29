@@ -15,8 +15,10 @@
    de graad niets meer.
    ========================================================================== */
 'use strict';
+const { randomBytes } = require('crypto');
 const klok = require('../../lib/klok');
 const keten = require('../../lib/keten');
+const { blijvend } = require('../../db/blijvend');
 
 /* Elke inlogpoging (gelukt of mislukt, op elk kanaal) komt in een afgeschermd
    log: wie, waar vandaan, wanneer. Het kantoor leest dit spoor in RTG HQ.
@@ -25,7 +27,10 @@ const keten = require('../../lib/keten');
    Hashloze regels van vóór de keten worden door verifieer apart geteld.
 
    Dit spoor bezit alleen securityLog. Een opslagfout gaat naar de aanroeper;
-   een mislukte vastlegging wordt hier nooit stil als geslaagd behandeld. */
+   een mislukte vastlegging wordt hier nooit stil als geslaagd behandeld.
+
+   Een MISLUKTE inlog hoort er net zo goed in te staan als een gelukte, en die
+   eindigt in een weigering: daarom blijft de regel ook dan (../../db/blijvend.js). */
 function maakInlogspoor({ db, save, schoon }) {
   const opslag = require('../eigencollectie')({ db, domein: 'inlogherkomst',
     bezit: { securityLog: 'lijst' } });
@@ -35,8 +40,10 @@ function maakInlogspoor({ db, save, schoon }) {
     // SQLite bewaart dezelfde regels via de bestaande auditrijeigenaar.
     // Pas op de eerste schrijfactie openen: alleen lezen schept geen log.
     if (audit === undefined) audit = save.audit?.open('securityLog') || null;
+    /* Een eigen kenmerk per poging: twee gokken in dezelfde milliseconde, ook op twee servers,
+       zijn twee regels, en dat is anders niet te zien (../../pg/verzoekinlog.js). */
     const regel = {
-      at: new Date().toISOString(), kanaal, ok: !!ok,
+      id: randomBytes(6).toString('hex'), at: new Date().toISOString(), kanaal, ok: !!ok,
       wie: schoon(wie, 60) || null, ip: String((req && req.ip) || '')
     };
     if (audit) {
@@ -44,8 +51,10 @@ function maakInlogspoor({ db, save, schoon }) {
         (Number(vorige?.nr) || 0) + 1), r => Boolean(r?.hash));
       return;
     }
-    keten.noteerIn(opslag.bak('securityLog'), regel, 5000);
-    save.sleutels(['securityLog']);
+    blijvend(() => {
+      keten.noteerIn(opslag.bak('securityLog'), regel, 5000);
+      save.sleutels(['securityLog']);
+    });
   }
   function securityLogKeten() {
     const vast = opslag.kijk('securityLog');

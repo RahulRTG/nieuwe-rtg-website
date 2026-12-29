@@ -32,12 +32,17 @@
    bestand voor bestaat: main schreef hem drie keer over, en dat is de tweede
    keer dat deze vijf regels in drieën veranderden.
 
+   ELKE TIK LEGT ZELF VAST (../../lib/klokbeurt.js): een klok heeft geen verzoek
+   dat dat voor hem doet. Een ronde telt daarom pas als zij vaststaat, en een fout
+   bij het vastleggen telt net zo goed als een fout in de weging.
+
    Wat hij NIET doet: de tik overslaan als de vorige nog loopt. Alle drie de
    wegingen zijn vandaag synchroon, dus dat geval bestaat niet -- en een
    voorziening voor een geval dat niet bestaat is een belofte zonder toets. */
 'use strict';
 
 const { tikkersUit } = require('./tikkerstand');
+const { klokbeurt } = require('../../lib/klokbeurt');
 
 /* EN EEN TIKKER MET EEN NAAM STEMPELT ZIJN RONDE (./sensorstilte.js,
    WEERBAARHEID.md par. 9 punt 1). De lus breekt nog steeds nooit, maar een
@@ -52,10 +57,10 @@ function maakTikker(weeg, ms, naam) {
        te kunnen zien dat er geen loopt. */
     if (tikkersUit()) { if (stilte) stilte.aangemeld(naam, { uit: true }); return null; }
     if (stilte) stilte.gestart(naam, ms);
-    const t = setInterval(() => {
-      try { weeg(); if (stilte) stilte.ronde(naam); }
-      catch (e) { if (stilte) stilte.fout(naam, e); /* nooit de lus breken */ }
-    }, ms);
+    const t = setInterval(() => klokbeurt(naam || 'tikker', weeg, {
+      klaar: () => { if (stilte) stilte.ronde(naam); },
+      fout: e => { if (stilte) stilte.fout(naam, e); /* nooit de lus breken */ }
+    }), ms);
     if (t.unref) t.unref();
     return t;
   };

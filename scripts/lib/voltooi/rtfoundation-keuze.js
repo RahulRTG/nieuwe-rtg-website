@@ -42,7 +42,12 @@ const sc = {
         await observeer('#vWelkom');
       };
       for (const [groep, naam] of groepen) {
-        await toets(stap, 'voltooibaar', 'via Rahul naar ' + naam, async () => { await open(); await kies(groep, naam); });
+        await toets(stap, 'voltooibaar', 'via Rahul naar ' + naam, async () => {
+          // De vorige groep eindigt met dit blad open, via Rahul en na een verse
+          // lading. Dat blad is de volgende keuze; nogmaals laden bewijst niets extra.
+          if (groep === groepen[0][0]) await open(); else await observeer('#osBelScrim.open');
+          await kies(groep, naam);
+        });
         await toets(stap, 'menselijk', naam + ': zichtbare en bedienbare toegang zonder verzonnen gezin', async () => {
           await welkom();
           assert.match(await p.locator('#vWelkom h2').innerText(), /gezin/i);

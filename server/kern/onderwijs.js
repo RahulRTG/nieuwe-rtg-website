@@ -21,12 +21,15 @@ function maakOnderwijs({ db, save, schoon }) {
   function borden() {
     return eigen.bak('onderwijs');
   }
+  const leegPaspoort = () => ({ fase: null, jaar: 1, historie: [], doelen: {}, at: nu() });
   function paspoort(key) {
     const alle = borden();
     const k = 'lid:' + key;
-    if (!alle[k]) alle[k] = { fase: null, jaar: 1, historie: [], doelen: {}, at: nu() };
+    if (!alle[k]) alle[k] = leegPaspoort();
     return alle[k];
   }
+  // Wie alleen kijkt en nog geen paspoort heeft, ziet een leeg beeld; er komt geen rij van.
+  const paspoortKijk = (key) => eigen.kijk('onderwijs')['lid:' + key] || leegPaspoort();
 
   /* Mag je van hier naar daar? Binnen dezelfde reeks is de volgende fase
      altijd goed (groep 3 naar groep 4, of een leerjaar erbij binnen je
@@ -50,7 +53,7 @@ function maakOnderwijs({ db, save, schoon }) {
 
   /* ---- het eigen paspoort ---- */
   function mijn(key) {
-    const p = paspoort(key);
+    const p = paspoortKijk(key);
     const f = p.fase ? faseVan(p.fase) : null;
     const kaart = p.fase ? (DOORSTROOM.find(d => d.van === p.fase) || null) : null;
     const ix = p.fase ? faseIx(p.fase) : -1;
@@ -97,10 +100,10 @@ function maakOnderwijs({ db, save, schoon }) {
   /* ---- leerdoelen en hun bewijs ----
      Proof of Learning woont in een eigen module: het paspoort weet WAT je
      kunt, die laag weet WAAROM we dat denken. Zelfde opslag, andere vraag. */
-  const { doelBehaald, bewijsVan } = maakBewijs({ paspoort, save, nu, scho });
+  const { doelBehaald, bewijsVan } = maakBewijs({ paspoort, kijk: paspoortKijk, save, nu, scho });
   /* De Memory Engine: wanneer komt een behaald doel terug. Ook hier geldt dat
      het bij het leerdoel in het paspoort hoort en niet in een lijst ernaast. */
-  const { herhalingen, noteerOphaling, staatOpen } = maakGeheugen({ paspoort, save, nu });
+  const { herhalingen, noteerOphaling, staatOpen } = maakGeheugen({ paspoort: paspoortKijk, save, nu });
 
   return { ladder, mijn, inschrijf, jaarOver, doelBehaald, bewijsVan, beheersingVan,
     herhalingen, noteerOphaling, staatOpen, magNaar, FASEN, BEWIJSSOORTEN };

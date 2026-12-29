@@ -31,7 +31,7 @@ module.exports = ({ db, save, crypto }) => {
   const kantoorBeeld = c => Object.assign({ id: c.id, code: c.code, contact: c.contact, at: c.at }, clubBeeld(c));
 
   function overzicht() {
-    const perStad = {};
+    const perStad = { __proto__: null };
     for (const c of L()) { (perStad[c.stad] = perStad[c.stad] || []).push(kantoorBeeld(c)); }
     return { ok: true, totaal: L().length, statussen: STATUS, ideeen: PROGRAMMA_IDEEEN,
       steden: Object.keys(perStad).sort().map(stad => ({ stad, clubs: perStad[stad] })) };

@@ -9,7 +9,7 @@ module.exports = (ctx) => {
 
   const STIL_NA = 15 * 60 * 1000; // een doos die een kwartier niets meldt, staat op oranje
   function laatstePerDoos() {
-    const per = {};
+    const per = { __proto__: null };
     for (const m of lijst(d().doosMetingen)) if (!per[m.doos]) per[m.doos] = m;
     return per;
   }

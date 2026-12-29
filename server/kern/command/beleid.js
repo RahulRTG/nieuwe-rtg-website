@@ -46,13 +46,13 @@ function maakBeleid({ db, save, crypto, journaal, vak, start, opslag, zwaar }) {
   /* De opslagvorm van het register staat in ./beleidregister.js. Kern daarvan:
      LEZEN MAG NIET SCHRIJVEN -- regLees()/voorstellenLees() leggen niets vast,
      reg()/voorstellen() wel, en die horen alleen op paden die met save() eindigen. */
-  const { regLees, voorstellenLees, reg, voorstellen } = require('./beleidregister')(V, REGELS);
+  const { regLees, voorstellenLees, reg, voorstellen, regel, regelLees } = require('./beleidregister')(V, REGELS);
 
   const nu = () => new Date().toISOString();
   const huidige = (b) => b.versies[b.versies.length - 1];
 
   function waarde(id, standaard) {
-    const b = regLees()[String(id)];
+    const b = regelLees(id);
     return b ? huidige(b).waarde : standaard;
   }
   function getal(id, standaard) {
@@ -73,7 +73,7 @@ function maakBeleid({ db, save, crypto, journaal, vak, start, opslag, zwaar }) {
      de nieuwe waarde erin -- dat is wat "iedere handeling met oude en nieuwe
      toestand" betekent. */
   function zet(id, nieuweWaarde, door, reden, bereik, spoed) {
-    const b = reg()[String(id)];
+    const b = regel(id);
     if (!b) return { error: 'Die regel bestaat niet: ' + id, status: 404 };
     if (!door) return { error: 'Zonder herleidbare actor wordt er geen regel gezet.', status: 403 };
     if (!reden || String(reden).trim().length < 4) return { error: 'Een beleidswijziging vraagt een reden.', status: 400 };
@@ -126,7 +126,7 @@ function maakBeleid({ db, save, crypto, journaal, vak, start, opslag, zwaar }) {
   /* ÉÉN KNOP TERUG. Zet de vorige versie opnieuw bovenop -- niet door de
      laatste weg te gooien, want dan zou het spoor van de fout meeverdwijnen. */
   function terug(id, door, reden) {
-    const b = reg()[String(id)];
+    const b = regel(id);
     if (!b) return { error: 'Die regel bestaat niet: ' + id, status: 404 };
     if (b.versies.length < 2) return { error: 'Er is geen eerdere versie om naar terug te gaan.', status: 409 };
     if (!door) return { error: 'Zonder herleidbare actor wordt er niets teruggezet.', status: 403 };
@@ -141,7 +141,7 @@ function maakBeleid({ db, save, crypto, journaal, vak, start, opslag, zwaar }) {
   }
 
   function beleidsregelGeschiedenis(id) {
-    const b = regLees()[String(id)];
+    const b = regelLees(id);
     return b ? { id: b.id, wat: b.wat, versies: b.versies.slice().reverse() } : { error: 'Die regel bestaat niet.', status: 404 };
   }
   const openVoorstellen = () => voorstellenLees().filter(v => v.status === 'wacht');

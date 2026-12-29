@@ -73,10 +73,8 @@ module.exports = (sctx) => {
      `req.body.door`, een naam die de aanroeper zelf typte onder een
      toegangswijziging. Zonder lid op naam is het het gedeelde beheer-token, en
      dan zegt het spoor dat ook in plaats van een verzonnen naam te dragen. */
-  const wieBeheert = (req) => {
-    const l = req.werkosContext && req.werkosContext.lid;
-    return l && l.id ? 'lid:' + l.id : 'beheer (gedeeld token)';
-  };
+  const beheerLid = (req) => { const l = req.werkosContext && req.werkosContext.lid; return l && l.id ? l : null; };
+  const wieBeheert = (req) => { const l = beheerLid(req); return l ? 'lid:' + l.id : 'beheer (gedeeld token)'; };
 
   /* ---------- de rollenkaart ---------- */
   app.post('/api/bedrijf/rollen', (req, res) => {
@@ -116,7 +114,7 @@ module.exports = (sctx) => {
          gewone personeelshandeling, en hij komt in het journaal. */
       if (eind && eind < dag() && !had.has(id))
         return res.status(400).json({ error: 'Rol ' + id + ' zou al verlopen zijn voordat hij ingaat. Laat de einddatum weg of kies een datum vanaf vandaag.' });
-      if (eind && eind < dag()) log(w, null, 'rol-beeindigd', l.id, id + ' per ' + eind);
+      if (eind && eind < dag()) log(w, beheerLid(req), 'rol-beeindigd', l.id, id + ' per ' + eind);
       // Dezelfde rol nog eens zetten is geen nieuw begin (./rollen-beleid.js `sinds`).
       nieuw.push({ id, van: start, tot: eind, at: beleid.sinds(l, { id, van: start, tot: eind }, nu(), dag()) });
     }
@@ -125,7 +123,7 @@ module.exports = (sctx) => {
     const gm = werkVeld(w, 'lid', l, { rollen: nieuw },
       { actor: wieBeheert(req), reden: schoon(req.body.reden, 500), bron: 'werk/rollen' });
     if (!gm.ok) return res.status(gm.status).json(gm);
-    log(w, null, 'rollen-gezet', l.id, l.rollen.map(r => r.id + (r.tot ? ' tot ' + r.tot : '')).join(', '));
+    log(w, beheerLid(req), 'rollen-gezet', l.id, l.rollen.map(r => r.id + (r.tot ? ' tot ' + r.tot : '')).join(', '));
     save();
     res.json({ ok: true, lid: { id: l.id, naam: l.naam, rollen: l.rollen, rechten: rechtenVan(l) },
       let: tot ? 'Tijdelijke toegang vervalt vanzelf op ' + tot + '. Een tijdelijk recht dat je zelf moet intrekken, is een permanent recht.' : null });

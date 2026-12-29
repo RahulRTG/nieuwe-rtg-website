@@ -38,8 +38,9 @@
 const VOORRANG = new Set(['payIdem', 'payIdemAfdruk', 'bankIdem', 'bankIdemAfdruk',
   'paySaldi', 'betaalIdem', 'muntIdem']);
 
-/* Is deze collectie bij een herstart opnieuw op te bouwen? Alleen wat een
-   rij-voor-rij grootboek achter zich heeft (vensterTopUp vult die bij). De
+/* Staat elke rij van deze collectie ook in het rij-voor-rij grootboek? Wordt de
+   afsluiting afgekapt, dan is daar het minst aan verloren: de rijen zijn er nog,
+   en elk verzoek had zijn lijst al vastgelegd vóór het antwoord. De
    lijst komt uit het grootboek zelf, zodat er maar een waarheid is. Lukt de
    require niet, dan noemen we niets herstelbaar -- dan schrijft de afsluiting
    alles in de oude volgorde weg, wat hooguit trager is en nooit onveiliger. */
@@ -123,8 +124,8 @@ module.exports = (ctx) => {
        grace-venster niet -- De Beproeving kapt na acht seconden af, en een
        deploy wacht ook niet. Wat er dan nog in de rij staat, is weg.
 
-       Dus gaat eerst wat NIET terug te halen is, en pas daarna wat wel uit het
-       transactie-grootboek wordt bijgevuld (vensterTopUp). Op klein-eerst
+       Dus gaat eerst wat NIET terug te halen is, en pas daarna wat ook rij voor
+       rij in het transactie-grootboek staat. Op klein-eerst
        gesorteerd stond directBetalingen met zijn 25 MB juist achteraan -- de
        plek die als eerste sneuvelt. Achtendertig megabyte aan betalingen en
        betaalverzoeken had geen enkel grootboek achter zich en stond op de

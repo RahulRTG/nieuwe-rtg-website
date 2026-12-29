@@ -30,7 +30,7 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { startServer, kantoorAlsPersoon, keurLidGoed } = require('./helper');
+const { startServer, kantoorAlsPersoon, keurLidGoed, wachtOpWaarde } = require('./helper');
 const historischAccount = require('./lib/historisch-account');
 
 let BASE, child, E, N, X, office, eId, nId;
@@ -187,7 +187,11 @@ test('7. B1 in de schaduw: een echte terugboeking wordt meegelezen en niemand wo
   const r = await post('/api/office/pay/factuurcorrectie',
     { userId, invoiceId: factuur.id, grond: 'niet-geleverd', reden: 'schaduwproef' }, office);
   assert.equal(r.status, 200, 'de schaduw houdt niemand tegen: ' + JSON.stringify(r.body));
-  const na = (await lees(eig, 'schaduw', { org: 'RTG' })).body.antwoord.routes[0];
+  // de tik valt na het antwoord, op PostgreSQL in een eigen vastlegging
+  const na = await wachtOpWaarde(async () => {
+    const x = (await lees(eig, 'schaduw', { org: 'RTG' })).body.antwoord.routes[0];
+    return x.oneens !== voor.oneens && x;
+  }, { wat: 'de tik van de schaduw' });
   assert.equal(na.route, 'POST /api/office/pay/factuurcorrectie');
   assert.equal(na.oneens, voor.oneens + 1, 'toegelaten maar niet geschikt: precies wat afdwingen had tegengehouden');
   assert.ok(!JSON.stringify(na).includes('lid:'), 'een teller en geen journaal: er staat geen mens in');

@@ -23,6 +23,9 @@
    echt slaapt), een start() met een uurinterval, en elke greep telbaar in het
    resultaat. De veger meldt zich in het logboek maar vraagt niemand om
    bevestiging: dit zijn de regels die de eigenaar al bevestigd HEEFT. */
+const { voer } = require('./db/achtergrondverzoek');
+const { nooitStil } = require('./lib/klokbeurt');
+
 const DAG = 86400000;
 /* De standaardtermijnen, gedeeld en niet overgeschreven. Het papierwerk toont
    bij de bewaartermijn-vragen wat het systeem VANDAAG doet; die tekst hoort uit
@@ -47,7 +50,7 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
 
   async function ronde() {
     const t = klok();
-    let posities = 0, dossiers = 0, klokGestart = 0, sosPosities = 0;
+    let dossiers = 0, klokGestart = 0;
     if (verificatieWiswerk) {
       try { dossiers += Number(await verificatieWiswerk()) || 0; }
       catch (e) { meldAccountFout(e); }
@@ -59,13 +62,36 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
       try { await vergeetRest(); } catch (e) { meldAccountFout(e); }
     }
 
-    /* 0b. FOTO'S EN PDF'S BIJ SCHOOLWERK. De termijn is van School
+    /* 0b. FOTO'S EN PDF'S BIJ SCHOOLWERK, als eigen vastlegging. De termijn is van School
        (school/bijlage-regels.js); de veger roept alleen aan. */
     if (typeof bijlageVeeg === 'function') {
-      try { await bijlageVeeg(); } catch (e) { meldAccountFout(e); }
+      try { await voer(bijlageVeeg); } catch (e) { meldAccountFout(e); }
     }
 
-    // 1. locatiesporen ouder dan de termijn
+    /* 1. De posities en de leidingpost: EEN vastlegging. Wat hierboven en hieronder in de
+       identiteitskluis gebeurt staat er met opzet buiten: een scan mag pas weg als zijn eigen
+       transactie er staat (./accounts/achtergrond.js). Botst dit deel, dan gaat de
+       identiteitskluis gewoon door; de posities komen de volgende ronde aan de beurt. */
+    let opslag = { posities: 0, sosPosities: 0, leidingpost: null };
+    try { opslag = await voer(() => veegOpslag(t)); } catch (e) { meldAccountFout(e); }
+    const { posities, sosPosities, leidingpost } = opslag;
+    if (leidingpost && (leidingpost.verwijderd || leidingpost.wachtOpToets || leidingpost.holdsVerlopen || leidingpost.fout) && log && log.schrijf) {
+      try { log.schrijf(leidingpost.fout ? 'warn' : 'info', 'bewaarveger-leidingpost', leidingpost); } catch (x) { /* de logger zelf faalt */ }
+    }
+
+    const identiteit = await veegIdentiteitsbewijzen(t);
+    dossiers += identiteit.dossiers;
+    klokGestart += identiteit.klokGestart;
+
+    if ((posities || dossiers || sosPosities) && log && log.schrijf) {
+      try { log.schrijf('info', 'bewaarveger', { posities, dossiers, sosPosities }); } catch (e) {}
+    }
+    return Object.assign({ posities, dossiers, klokGestart, sosPosities }, leidingpost ? { leidingpost } : {});
+  }
+
+  function veegOpslag(t) {
+    let posities = 0, sosPosities = 0;
+    // 1a. locatiesporen ouder dan de termijn
     const live = db.data.live || {};
     for (const key of Object.keys(live)) {
       const L = live[key] || {};
@@ -105,22 +131,9 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
     if (typeof leidingVeeg === 'function') {
       try { leidingpost = leidingVeeg(t); }
       catch (e) { leidingpost = { fout: String((e && e.message) || e) }; }
-      if (leidingpost && (leidingpost.verwijderd || leidingpost.wachtOpToets || leidingpost.holdsVerlopen || leidingpost.fout) && log && log.schrijf) {
-        try { log.schrijf(leidingpost.fout ? 'warn' : 'info', 'bewaarveger-leidingpost', leidingpost); } catch (x) { /* de logger zelf faalt */ }
-      }
     }
-
-    const identiteit = await veegIdentiteitsbewijzen(t);
-    dossiers += identiteit.dossiers;
-    klokGestart += identiteit.klokGestart;
-
-    if (posities || dossiers || sosPosities) {
-      save();
-      if (log && log.schrijf) {
-        try { log.schrijf('info', 'bewaarveger', { posities, dossiers, sosPosities }); } catch (e) {}
-      }
-    }
-    return Object.assign({ posities, dossiers, klokGestart, sosPosities }, leidingpost ? { leidingpost } : {});
+    if (posities || sosPosities) save();
+    return { posities, sosPosities, leidingpost };
   }
 
   let lopend = null;
@@ -129,8 +142,8 @@ function maakBewaarveger({ db, save, accounts, identiteitsmap, lidmaatschapTot, 
     return lopend;
   }
   function start() {
-    const t = setInterval(() => require('./kern/dienstidentiteit').alsDienst('bewaarveger',
-      () => veeg().catch(meldAccountFout)), 3600000);
+    const t = setInterval(() => nooitStil('bewaarveger', () => require('./kern/dienstidentiteit').alsDienst('bewaarveger', veeg,
+      { eigenVastlegging: true }), { fout: meldAccountFout }), 3600000);
     if (t.unref) t.unref();
     return t;
   }

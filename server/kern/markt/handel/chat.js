@@ -2,6 +2,7 @@
    per aanroep uit de deallaag (late binding via de context). Krijgt de
    gedeelde context een keer bij het opstarten vanuit kern/markt/handel.js. */
 const { RESPECTLOOS, SCAM_WOORDEN, CONTACT_BUITEN } = require('../regels');
+const { eigenVeld } = require('../../util');
 module.exports = (ctx) => {
   const { save, notify, notifySupplier, store, nu, clip, pk, zichtbaar, vind } = ctx;
   const chatPub = (chat, kijker) => ctx.chatPub(chat, kijker);
@@ -37,7 +38,7 @@ module.exports = (ctx) => {
   }
   // De verkoper (of koper) antwoordt in een bestaande chat.
   function antwoord(cid, partij, tekst) {
-    const chat = store().chats[cid];
+    const chat = eigenVeld(store().chats, cid);
     if (!chat) return { error: 'Gesprek niet gevonden.', status: 404 };
     if (pk(partij) !== pk(chat.koper) && pk(partij) !== pk(chat.verkoper)) return { error: 'Dit gesprek is niet van jou.', status: 403 };
     const t = clip(tekst, 800);
@@ -54,7 +55,7 @@ module.exports = (ctx) => {
   }
   // Een bestaand gesprek openen (zonder iets te versturen).
   function chatOpen(cid, partij) {
-    const chat = store().chats[cid];
+    const chat = eigenVeld(store().chats, cid);
     if (!chat) return { error: 'Gesprek niet gevonden.', status: 404 };
     if (pk(partij) !== pk(chat.koper) && pk(partij) !== pk(chat.verkoper)) return { error: 'Dit gesprek is niet van jou.', status: 403 };
     return { ok: true, chat: chatPub(chat, partij) };

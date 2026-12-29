@@ -16,7 +16,7 @@ const BRONNEN = Object.freeze({
   privacy:'https://www.autoriteitpersoonsgegevens.nl/themas/onderwijs/gebruik-van-persoonsgegevens-in-het-onderwijs/privacyregels-voor-scholen'
 });
 
-const TYPES = Object.freeze({
+const TYPES = Object.freeze({ __proto__: null,
   school:{ label:'School of onderwijsinstelling', uitleg:'De directie meldt de officiële onderwijsinstelling aan.', nummer:'BRIN' },
   vrijwilliger:{ label:'Vrijwilliger', uitleg:'Eerst kennismaken en passend screenen; daarna pas een persoonlijke code.', nummer:null },
   partnerstichting:{ label:'Partnerstichting', uitleg:'Een bestaande maatschappelijke organisatie die lokaal met FOUNDATION wil samenwerken.', nummer:'officiële registratie' }

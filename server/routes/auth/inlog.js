@@ -41,7 +41,7 @@ app.post('/api/auth/login', async (req, res) => {
   let user = accounts.findByLogin(login);
   const sessiegrensVoor = Number(user && user.sessies_vanaf || 0);
   if (rem.dicht(res, req.ip, login, user)) return;
-  if (!user || !await accounts.verifyPassword(req.body.password, user.password_hash)) {
+  if (!await accounts.verifyPassword(req.body.password, user && user.password_hash) || !user) {
     /* De emmers worden hier meteen gevuld, nog voor het spoor: faalt het spoor,
        dan telt de poging toch. Afgewacht wordt pas onderaan. */
     const remming = rem.mis(req.ip, login, user);

@@ -38,6 +38,7 @@ const ERNST = { hoog: 3, midden: 2, laag: 1 };
    risicomodel verhuisde van command/risico.js naar frictie/motor.js); de
    naam is dezelfde, de plek niet. */
 const { NIVEAUS } = require('../frictie');
+const { eigenVeld } = require('../util');
 
 function maakAlarm({ opslag, save, journaal, slo, sonde, canary, kwaliteit, norm, sein, foutmelder }) {
   const D = () => {
@@ -56,31 +57,35 @@ function maakAlarm({ opslag, save, journaal, slo, sonde, canary, kwaliteit, norm
 
   const nu = () => new Date().toISOString();
 
+  /* WAT EEN LOPEND ALARM NU MEET, STAAT NIET IN DE OPSLAG. Daar staan het ontstaan en
+     het oplossen. Elke ronde `laatst` bijschrijven maakte van elke blik op het bord een
+     wijziging zonder opslag, en op PostgreSQL is dat een 500: het bedieningsvlak ging dicht
+     zolang er een alarm liep. Een andere server vult dit bij zijn eigen ronde. */
+  const gemeten = new Map();                       // id -> { wat, laatst }
+
   /* Wegen: wat is er nieuw, wat is er opgelost, en wat loopt er door. Alleen
      het eerste en het tweede gaan de deur uit. */
   function weeg() {
     const staat = vak();
     const gevonden = controles();
     const gezien = new Set(gevonden.map(x => x.id));
+    for (const g of gevonden) gemeten.set(g.id, { wat: g.wat, laatst: nu() });
     const nieuw = [], opgelost = [];
 
     for (const g of gevonden) {
       const oud = staat[g.id];
-      if (oud && oud.actief) {
-        oud.wat = g.wat; oud.laatst = nu();
-        continue;
-      }
+      if (oud && oud.actief) continue;
       staat[g.id] = { id: g.id, naam: g.naam, ernst: g.ernst, wat: g.wat, sinds: nu(), laatst: nu(),
         actief: true, stilTot: oud && oud.stilTot ? oud.stilTot : null };
       nieuw.push(staat[g.id]);
     }
     for (const id of Object.keys(staat)) {
       if (gezien.has(id) || !staat[id].actief) continue;
-      staat[id].actief = false;
-      staat[id].opgelostAt = nu();
+      Object.assign(staat[id], gemeten.get(id), { actief: false, opgelostAt: nu() });
       opgelost.push(staat[id]);
     }
 
+    for (const id of [...gemeten.keys()]) if (!gezien.has(id)) gemeten.delete(id);
     for (const a of nieuw) meld(a, 'aan');
     for (const a of opgelost) meld(a, 'af');
     if (nieuw.length || opgelost.length) save();
@@ -97,7 +102,7 @@ function maakAlarm({ opslag, save, journaal, slo, sonde, canary, kwaliteit, norm
      en een reden die in het journaal komt. */
   function stilzetten(id, uren, door, reden) {
     const d = D();
-    const a = vak()[String(id)];
+    const a = eigenVeld(vak(), id);
     if (!a) return { error: 'Dat alarm staat er niet.', status: 404 };
     const u = Math.max(1, Math.min(Number(uren || 8), d.stilteMaxUren));
     a.stilTot = new Date(Date.now() + u * 3600000).toISOString();
@@ -111,7 +116,7 @@ function maakAlarm({ opslag, save, journaal, slo, sonde, canary, kwaliteit, norm
     const r = weeg();
     const staat = vak();
     const buiten = buitenStand();  // een keer, niet vijf keer
-    const lijst = Object.keys(staat).map(id => staat[id])
+    const lijst = Object.keys(staat).map(id => Object.assign({}, staat[id], gemeten.get(id)))
       .sort((a, b) => (ERNST[b.ernst] || 0) - (ERNST[a.ernst] || 0));
     const actief = lijst.filter(a => a.actief);
     return {

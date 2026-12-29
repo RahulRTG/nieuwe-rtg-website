@@ -463,3 +463,45 @@ test('oorzaakproef trekt ondersteuning in bij budgetoverschrijding na meting', a
   assert.equal(r.oorzaakproef.stand, 'ONVOLDOENDE_BEWIJS', 'Ongeldige meting levert geen ondersteunde hypothese');
   assert.equal(r.budget.uitgeput, true);
 });
+
+
+for (const vooraf of [false, true]) test('Git-boomlezer gewijzigd voor vergelijking, vooraf geladen: ' + vooraf, async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lezerbinding-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const naam of ['herhaalvergelijking', 'ci-beleidsgrens'])
+    fs.copyFileSync(path.join(__dirname, '../scripts/lib', naam + '.js'), path.join(dir, naam + '.js'));
+  const bron = path.join(dir, 'ci-beleidsgrens.js'), f = fixture(t);
+  if (vooraf) require(bron);
+  const geladen = vooraf ? null : require(path.join(dir, 'herhaalvergelijking.js'));
+  fs.appendFileSync(bron, '\n// gewijzigde gedeelde lezer\n');
+  const uitvoerder = geladen || require(path.join(dir, 'herhaalvergelijking.js'));
+  await assert.rejects(uitvoerder.vergelijk(f), /Geladen meetbron gewijzigd/,
+    'Gewijzigde Git-boomlezer mag geen proef starten');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+  const child = cp.spawnSync(process.execPath, ['-e',
+    "require(process.argv[1]).vergelijk(JSON.parse(process.argv[2])).then(r=>console.log(JSON.stringify(r)))",
+    path.join(dir, 'herhaalvergelijking.js'), JSON.stringify(f)], { encoding: 'utf8', timeout: 30000 });
+  assert.equal(child.status, 0, child.stderr);
+  const r = JSON.parse(child.stdout);
+  assert.equal(r.oordeel.stand, 'VOORSTEL');
+  assert.deepEqual(r.bronLezer, { hash: require('node:crypto').createHash('sha256').update(fs.readFileSync(bron)).digest('hex'), geldig: true });
+});
+for (const verwijderd of [false, true]) test('Git-boomlezer verandert tijdens vergelijking, verwijderd: ' + verwijderd, async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-lezerbinding-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const naam of ['herhaalvergelijking', 'ci-beleidsgrens'])
+    fs.copyFileSync(path.join(__dirname, '../scripts/lib', naam + '.js'), path.join(dir, naam + '.js'));
+  const bron = path.join(dir, 'ci-beleidsgrens.js');
+  const geladen = require(path.join(dir, 'herhaalvergelijking.js')), f = fixture(t);
+  const verwacht = require('node:crypto').createHash('sha256').update(fs.readFileSync(bron)).digest('hex');
+  const lopend = geladen.vergelijk(f);
+  if (verwijderd) fs.unlinkSync(bron); else fs.appendFileSync(bron, '\n// gewijzigde lezer tijdens proef\n');
+  const r = await lopend;
+  assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS', 'Gewijzigde Git-boomlezer trekt bewijs in');
+  assert.equal(r.oordeel.voorstel, null);
+  assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
+  assert.deepEqual(r.oorzaakSignalen, []);
+  assert.deepEqual(r.bronLezer, { hash: verwacht, geldig: false });
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});

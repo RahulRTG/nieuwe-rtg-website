@@ -7,7 +7,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
-const { boom } = require('./ci-beleidsgrens');
+const { boom, bronBinding } = require('./ci-beleidsgrens');
 const hash = x => createHash('sha256').update(x).digest('hex');
 // CommonJS bewaart geladen code; een latere schijfversie is niet die uitvoerder.
 const uitvoerderHash = hash(fs.readFileSync(__filename));
@@ -191,7 +191,7 @@ async function vergelijk({ root, plan, basis, instrument }) {
   const start = performance.now();
   // De aanroeper mag zijn plan wijzigen zonder deze uitvoering te veranderen.
   plan = structuredClone(plan);
-  if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
+  if (hash(fs.readFileSync(__filename)) !== uitvoerderHash || !bronBinding().geldig)
     throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const meter = planControle(root, plan, basis, instrument);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaalvergelijking-'));
@@ -234,14 +234,15 @@ async function vergelijk({ root, plan, basis, instrument }) {
       Object.keys(a.uitslag[soort]).every(k => a.uitslag[soort][k] === b.uitslag[soort][k]));
     return stabiel ? a : { ...a, stand: 'ONBEPAALD', reden: 'herhaling ontbreekt, is onbekend of wijkt af' };
   });
-  const bronGeldig = hash(fs.readFileSync(__filename)) === uitvoerderHash;
+  const bronLezer = bronBinding();
+  const bronGeldig = hash(fs.readFileSync(__filename)) === uitvoerderHash && bronLezer.geldig;
   const duurMs = performance.now() - start, budget = { ...plan.budget,
     proevenMs: waarnemingen.reduce((s, k) => s + (k.proces?.duurMs || 0), 0), uitgeput: duurMs >= plan.budget.totaalMs };
   const geldig = !budget.uitgeput && bronGeldig &&
     waarnemingen.length === 2 * (plan.kandidaten.length + 1);
   const oordeel = geldig ? keuze(kolommen)
     : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
-  return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
+  return { formaat: plan.formaat, uitvoerderHash, bronLezer, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
     omgeving: plan.omgeving, node: process.version, duurMs, budget, waarnemingen, kolommen, oordeel,
     oorzaakSignalen: geldig ? oorzaakSignalen(kolommen) : [],
     oorzaakproef: oorzaakUitslag(meter.oorzaakproef, kolommen, geldig),

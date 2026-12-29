@@ -271,3 +271,25 @@ for (const tijdens of [true, false]) test('invoer blijft eigendom van aanroeper,
   assert.equal(f.git('status', '--porcelain'), '');
   assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
 });
+
+
+for (const vooraf of [false, true]) test('Git-boomlezer gewijzigd voor recept, vooraf geladen: ' + vooraf, async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-recept-lezerbinding-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const naam of ['herhaaltransformatie', 'herhaalvergelijking', 'ci-beleidsgrens'])
+    fs.copyFileSync(path.join(__dirname, '../scripts/lib', naam + '.js'), path.join(dir, naam + '.js'));
+  const bron = path.join(dir, 'ci-beleidsgrens.js'), f = fixture(t);
+  if (vooraf) require(bron);
+  const geladen = vooraf ? null : require(path.join(dir, 'herhaaltransformatie.js'));
+  fs.appendFileSync(bron, '\n// gewijzigde gedeelde lezer\n');
+  const uitvoerder = geladen || require(path.join(dir, 'herhaaltransformatie.js'));
+  const exec = cp.execFileSync;
+  let gitStappen = 0;
+  t.mock.method(cp, 'execFileSync', (...args) => { gitStappen++; return exec(...args); });
+  await assert.rejects(uitvoerder.voerUit(f), /Geladen meetbron gewijzigd/,
+    'Gewijzigde Git-boomlezer mag geen recept starten');
+  assert.equal(gitStappen, 0, 'Lezerweigering gaat vooraf aan kandidaatopbouw');
+  t.mock.restoreAll();
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});

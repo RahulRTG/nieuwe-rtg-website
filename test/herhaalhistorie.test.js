@@ -278,3 +278,21 @@ for (const tijdens of [true, false]) test('invoer blijft eigendom van aanroeper,
   assert.equal(f.git('status', '--porcelain'), '');
   assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
 });
+
+
+test('gewijzigde Git-boomlezer levert geen historische herstelkennis', async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-historie-lezerbinding-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const naam of ['herhaalhistorie', 'herhaalvergelijking', 'ci-beleidsgrens'])
+    fs.copyFileSync(path.join(__dirname, '../scripts/lib', naam + '.js'), path.join(dir, naam + '.js'));
+  const geladen = require(path.join(dir, 'herhaalhistorie.js')), f = fixture(t);
+  const lopend = geladen.onderzoek(f);
+  fs.appendFileSync(path.join(dir, 'ci-beleidsgrens.js'), '\n// gewijzigde lezer tijdens historie\n');
+  const r = await lopend;
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS', 'Gewijzigde Git-boomlezer trekt herstelkennis in');
+  assert.deepEqual(r.overgangen, []);
+  assert.deepEqual(r.herstelverloop, []);
+  assert.deepEqual(r.oorzaakSignalen, []);
+  assert.equal(r.metingen[0].bronLezer.geldig, false);
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});

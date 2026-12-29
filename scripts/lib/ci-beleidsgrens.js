@@ -5,6 +5,16 @@
 // kandidaatconfiguratie, .gitmodules, filters of aangeleverde bewijsrapporten.
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
+const fs = require('node:fs');
+const bronHash = createHash('sha256').update(fs.readFileSync(__filename)).digest('hex');
+
+// Identiteit van de geladen lezer, ook wanneer een afnemer hem later importeert.
+function bronBinding() {
+  let geldig = false;
+  try { geldig = createHash('sha256').update(fs.readFileSync(__filename)).digest('hex') === bronHash; }
+  catch { /* Ontbrekende of onleesbare bron kwalificeert geen bewijs. */ }
+  return { hash: bronHash, geldig };
+}
 
 function git(root, args, encoding = 'utf8') {
   return execFileSync('git', ['--no-replace-objects', ...args], {
@@ -61,4 +71,4 @@ function controleer({ root, policyRoot = root, policy, basis, kandidaat }) {
   return { ...rapport, rapportHash: createHash('sha256').update(JSON.stringify(rapport)).digest('hex') };
 }
 
-module.exports = { controleer, beleidsbestand, boom };
+module.exports = { controleer, beleidsbestand, boom, bronBinding };

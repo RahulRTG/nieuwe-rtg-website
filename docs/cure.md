@@ -1212,3 +1212,31 @@ Op de aangescherpte bron `13a13838d` zijn beide historische padcontrasten opnieu
 uitgevoerd met dezelfde uitkomsten. De verse gerichte combinatie-mutatie meet
 78 groen / twee rood / 78 groen, zonder skips; dit is de huidige binding in
 `MUTATIES.json`. De eerdere 77/2/77-ronde blijft historisch bewaard.
+
+
+### Bronbinding van de gedeelde Git-boomlezer
+
+De CURE-uitvoerders bewaakten hun eigen geladen bron, maar niet de gedeelde
+`ci-beleidsgrens`-lezer die de Git-objecten levert. Een wijziging na laden kon
+daardoor onzichtbaar blijven bij de kwalificatie. De bestaande lezer levert nu
+zijn bij module-initialisatie vastgelegde hash en actuele bronvaliditeit.
+Vergelijking en reparatierecept controleren die binding vóór uitvoering en bij
+het eindbesluit. Dit werkt ook wanneer de lezer al vóór de uitvoerder in de
+CommonJS-cache stond. Ontbrekende of onleesbare lezerbron is ongeldig.
+
+Rapporten bewaren `bronLezer` met de geladen hash en validiteit. Een gewijzigde
+lezer trekt voorstellen, behoudsclaims en oorzaakonderzoek in; de bestaande
+historie ontvangt dezelfde ongeldige vergelijking en levert geen herstelkennis.
+Een nieuw proces kan het gewijzigde bronbeeld expliciet laden en opnieuw meten.
+Dit is geen onafhankelijke goedkeuring, bescherming tegen een vijandige loader
+of volledige transitieve attestatie van Node, Git en alle runtimeafhankelijkheden.
+Wijziging en herstel tussen de controlepunten worden hiermee niet bewezen.
+
+Zeven nieuwe tegenproeven falen op de oude code. Na de reparatie slagen 195
+gecombineerde vergelijkings-, historie-, transformatie-, retirement-, semantiek-
+en beleidsgrenstests op Node 26.15.1 zonder skips. De tests gebruiken geïsoleerde
+modulekopieën en synthetische repositories; er zijn geen productgegevens of
+productcode gewijzigd. Schuldreductie: de onzichtbare lezerwijziging wordt
+geweigerd. Consolidatie: dezelfde lezer en dezelfde vergelijking blijven de
+bron voor alle drie uitvoerders. Retirement: geen relevante productverwijdering
+binnen deze bronbindingsreparatie; geen geforceerde refactor.

@@ -8,7 +8,7 @@ const path = require('node:path');
 const cp = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
-const { boom } = require('./ci-beleidsgrens');
+const { boom, bronBinding } = require('./ci-beleidsgrens');
 const { vergelijk, budgetControle } = require('./herhaalvergelijking');
 const hash = x => createHash('sha256').update(x).digest('hex');
 // CommonJS bewaart geladen code; een latere schijfversie is niet die uitvoerder.
@@ -84,7 +84,7 @@ async function voerUit({ root, regel, basis, instrument }) {
   // Recept en geneste proef blijven dezelfde opdracht gedurende alle fasen.
   regel = structuredClone(regel);
   const budget = budgetControle(regel?.proef?.budget);
-  if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
+  if (hash(fs.readFileSync(__filename)) !== uitvoerderHash || !bronBinding().geldig)
     throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const rest = () => {
     const ms = Math.floor(budget.totaalMs - (performance.now() - start));
@@ -124,11 +124,12 @@ async function voerUit({ root, regel, basis, instrument }) {
     formaat: 'rtg-herhaalvergelijking-v1', basis, scope: regel.paden,
     kandidaten: [{ id: 'reparatie', commit: kandidaat }] };
   const bewijs = await vergelijk({ root, plan, basis, instrument });
-  const bronGeldig = hash(fs.readFileSync(__filename)) === uitvoerderHash;
+  const bronLezer = bronBinding();
+  const bronGeldig = hash(fs.readFileSync(__filename)) === uitvoerderHash && bronLezer.geldig;
   const duurMs = performance.now() - start, uitgeput = duurMs >= budget.totaalMs;
   const behouden = !uitgeput && (!behoud.paden.length || (bewijs.oordeel.stand !== 'ONVOLDOENDE_BEWIJS' && bewijs.kolommen.length === 2 &&
     bewijs.kolommen.every(k => k.stand === 'GEMETEN' && behoud.garanties.every(g => k.uitslag?.garanties?.[g] === 'PASS'))));
-  return { formaat: regel.formaat, uitvoerderHash, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
+  return { formaat: regel.formaat, uitvoerderHash, bronLezer, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
     basis, kandidaat, bewijs, duurMs, budget: { ...budget, uitgeput }, retirement: { ...behoud, stand: !behoud.paden.length
       ? 'NIET_VAN_TOEPASSING' : behouden ? 'BEHOUDEN' : 'ONVOLDOENDE_BEWIJS' },
     stand: behouden && bronGeldig && bewijs.oordeel.stand === 'VOORSTEL'

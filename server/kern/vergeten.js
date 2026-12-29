@@ -50,6 +50,7 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
   const { wisBijZaken } = require('./vergeten/zaken')({ db, save });
   const { wisZaakboeken } = require('./vergeten/zaakboeken')(kern);
   const { wisBestellingen, vraagOpnieuw } = require('./vergeten/bestellingen')(kern);
+  const { wisHandelsboeken } = require('./vergeten/handelsboeken')({ db, accounts, notifySupplier: kern.notifySupplier });
   const aanwezigheid = require('./aanwezigheid');
   const pasgeschiedenis = require('./pasgeschiedenis');
 
@@ -80,6 +81,8 @@ module.exports = function maakVergeten(kern, aanvraagPrivacy = {}) {
        een ja, dan gaat die aanvraag eraf: voor wie er niet meer is zoekt RTG niet door. */
     if (aanvraagPrivacy.herstelStop) aanvraagPrivacy.herstelStop(key);
     wisZaakboeken(key, codenaam, lopend, teWissen); // met dezelfde eis (./vergeten/zaakboeken.js)
+    // de handel en de hulp: winkel, groothandel, auto, zorgpolis, klacht en hulpvraag (./vergeten/handelsboeken.js)
+    wisHandelsboeken(key, codenaam, sessie);
     // bestellingen, tafels, kamers; grootboek en archief volgen na het vastleggen
     const vragen = wisBestellingen(key, codenaam, { oud, lopend, teWissen });
     /* DE EERSTE SOORT: alles wat alleen over dit lid gaat -- zijn voorkeuren,

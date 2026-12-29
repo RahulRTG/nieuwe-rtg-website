@@ -1,0 +1,151 @@
+/* Vergeten, deelbestand "handelsboeken": WAT ER VAN EEN LID STAAT IN DE BOEKEN VAN DE HANDEL EN
+   DE HULP. Acht plekken die geen ander deelbestand noemde, en waar de wandeling van de bezem
+   (test/vergeten.test.js) niet langs kwam. Na "verwijder mijn account" stond er dus nog:
+
+     winkelBestellingen   zijn ECHTE naam en e-mailadres bij een bestelling van het eigen merk of
+                          van een boerderij: de enige plek buiten de kluis waar die leesbaar stonden
+     groothandelOrders    zijn sleutel en codenaam als klant van een groothandel
+     verkoopDeals         zijn proefrit, zijn bod, zijn inruilauto en zijn adres bij een autobedrijf
+     zorgpolis            zijn sleutel en codenaam als verzekerde, en zijn declaraties
+     synergieKopen        welk pakket hij kocht, op codenaam
+     codekoppelingen      welke toegangscode van een stichting aan zijn sleutel hing
+     balieKlachten        zijn klacht bij de ledenbalie, met zijn accountnummer
+     serviceZaken         zijn hulpvraag, met zijn eigen woorden
+
+   DE REGEL IS OVERAL DEZELFDE ALS IN ./bestellingen.js EN ./anoniem.js: de administratie van de
+   zaak blijft (wat er is verkocht, voor hoeveel, wat er is besloten), de PERSOON gaat eruit en
+   zijn eigen woorden ook. Niets wordt geannuleerd of terugbetaald: wie vergeten wil worden heeft
+   niets opgezegd. Wat nog LOOPT kan de zaak daarna niet meer aan hem leveren; zij krijgt daar een
+   bericht over, zonder te horen wie het was, in plaats van het zelf te ontdekken.
+
+   EEN KOPPELING IS GEEN ADMINISTRATIE en gaat helemaal weg: een toegangscode die aan niemand
+   meer hangt, bewijst niets.
+
+   De zorgpas zelf wordt beeindigd, niet gewist: de verzekeraar houdt de polis en de declaraties
+   als haar eigen boek, zonder dat er nog iemand aan hangt. */
+'use strict';
+const heelnaam = require('../../lib/heelnaam');
+const { WEG, OP_VERZOEK } = heelnaam;
+
+const lijst = (x) => (Array.isArray(x) ? x : []);
+const kaart = (x) => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
+const klein = (x) => String(x || '').trim().toLowerCase();
+// waar niets meer te leveren valt, hoeft de zaak niets te horen
+const KLAAR = new Set(['geleverd', 'afgeleverd', 'geannuleerd', 'geweigerd', 'afgewezen', 'verkocht', 'gereden', 'vervallen']);
+
+/* Per collectie: wat er van hem is. Elk geeft terug hoeveel rijen hij raakte. */
+const REGELS = {
+  winkelBestellingen(d, { email }, lopend) {
+    if (!email) return 0;
+    let n = 0;
+    for (const o of lijst(d.winkelBestellingen)) {
+      if (!o || klein(o.email) !== email) continue;
+      if (o.status === 'nieuw') lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
+      o.contactName = OP_VERZOEK; o.email = ''; if ('note' in o) o.note = '';
+      n++;
+    }
+    return n;
+  },
+  groothandelOrders(d, { key }, lopend) {
+    let n = 0;
+    for (const o of lijst(d.groothandelOrders)) {
+      if (!o || !o.klant || o.klant.soort !== 'lid' || o.klant.id !== key) continue;
+      if (!KLAAR.has(o.status)) lopend.push({ code: o.groothandelCode, wat: 'bestelling ' + o.ref });
+      o.klant = { soort: 'lid', id: WEG, naam: WEG };
+      if (o.adres) o.adres = ''; if (o.notitie) o.notitie = '';
+      n++;
+    }
+    return n;
+  },
+  verkoopDeals(d, { key }, lopend) {
+    let n = 0;
+    for (const x of lijst(d.verkoopDeals)) {
+      if (!x || x.key !== key) continue;
+      if (!KLAAR.has(x.status)) lopend.push({ code: x.supplierCode, wat: (x.soort === 'proefrit' ? 'proefrit ' : 'koop ') + x.ref });
+      x.key = WEG; x.codenaam = WEG;
+      for (const veld of ['wens', 'adres']) if (x[veld]) x[veld] = '';
+      // de inruilauto is van hem: kenteken en staat horen niet in een boek zonder eigenaar
+      if (x.inruil) x.inruil = { taxatie: x.inruil.taxatie == null ? null : x.inruil.taxatie };
+      // het contract noemt hem bij zijn codenaam; de getekende tekst blijft, zijn naam niet
+      if (x.contract && typeof x.contract.tekst === 'string') x.contract.tekst = OP_VERZOEK;
+      if (x.contract && x.contract.getekend && typeof x.contract.getekend === 'object') x.contract.getekend = { at: x.contract.getekend.at || null };
+      n++;
+    }
+    return n;
+  },
+  zorgpolis(d, { key, codenaam }) {
+    let n = 0;
+    for (const z of Object.values(kaart(d.zorgpolis))) {
+      const passen = new Set();
+      for (const v of lijst(z && z.verzekerden)) {
+        if (!v || v.memberKey !== key) continue;
+        passen.add(v.pas);
+        v.memberKey = null; v.codenaam = WEG;
+        if (v.status === 'actief') { v.status = 'beeindigd'; v.tot = new Date().toISOString().slice(0, 10); }
+        n++;
+      }
+      for (const x of lijst(z && z.declaraties)) {
+        if (!x || !(passen.has(x.pas) || (codenaam && x.codenaam === codenaam))) continue;
+        x.codenaam = WEG; x.omschrijving = OP_VERZOEK;
+        n++;
+      }
+    }
+    return n;
+  },
+  synergieKopen(d, { codenaam }) {
+    let n = 0;
+    for (const k of lijst(d.synergieKopen)) if (k && codenaam && k.codenaam === codenaam) { k.codenaam = WEG; n++; }
+    return n;
+  },
+  codekoppelingen(d, { key }) {
+    let n = 0;
+    const alle = kaart(d.codekoppelingen);
+    for (const [k, rij] of Object.entries(alle)) if (rij && rij.key === key) { delete alle[k]; n++; }
+    return n;
+  },
+  balieKlachten(d, { accountId, codenaam }) {
+    let n = 0;
+    for (const k of lijst(d.balieKlachten)) {
+      if (!k || !((accountId != null && k.lidId === accountId) || (codenaam && k.codenaam === codenaam))) continue;
+      k.lidId = null; k.codenaam = null; k.tekst = OP_VERZOEK;
+      n++;
+    }
+    return n;
+  },
+  serviceZaken(d, { key, codenaam }) {
+    let n = 0;
+    const naam = heelnaam(codenaam);
+    for (const z of lijst(d.serviceZaken)) {
+      if (!z || !(z.melder === key || (codenaam && z.melder === codenaam))) continue;
+      z.melder = WEG; z.titel = OP_VERZOEK;
+      for (const t of lijst(z.tijdlijn)) {
+        if (!t) continue;
+        // zijn eigen woorden gaan weg; wat een medewerker antwoordde blijft, zonder zijn naam
+        if (t.van === 'melder' || t.door === 'melder') { if (t.tekst) t.tekst = OP_VERZOEK; }
+        else for (const veld of ['tekst', 'notitie']) if (naam.noemt(t[veld])) t[veld] = naam.zonder(t[veld], WEG);
+      }
+      n++;
+    }
+    return n;
+  }
+};
+
+module.exports = ({ db, accounts, notifySupplier }) => {
+  /* Een rij zonder zaak (het eigen merk van RTG) heeft geen bel; die blijft op de lijst van het
+     kantoor staan zonder naam. */
+  function wisHandelsboeken(key, codenaam, sessie) {
+    if (!key) return {};
+    let email = '';
+    try { email = klein(sessie && sessie.account && accounts && accounts.emailOf(sessie.account)); } catch (e) { email = ''; }
+    const wie = { key, codenaam: codenaam || null, email, accountId: sessie && sessie.account ? sessie.account.id : null };
+    const mijn = [], uit = {};
+    for (const [tak, regel] of Object.entries(REGELS)) uit[tak] = regel(db.data, wie, mijn);
+    for (const x of mijn) {
+      if (!x.code || typeof notifySupplier !== 'function') continue;
+      try { notifySupplier(x.code, { icon: 'info', title: 'Een klant liet zijn gegevens wissen',
+        body: 'Bij ' + x.wat + ' staan geen naam en contactgegevens meer. U kunt deze niet meer afleveren of afronden met de klant.' }); } catch (e) {}
+    }
+    return uit;
+  }
+  return { wisHandelsboeken, HANDELSBOEKEN: Object.keys(REGELS) };
+};

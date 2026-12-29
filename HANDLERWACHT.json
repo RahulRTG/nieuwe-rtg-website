@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T10:14:44.237Z",
-  "commit": "a6d824af",
+  "op": "2026-12-29T10:58:25.233Z",
+  "commit": "77f9ae59",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -1211,7 +1211,6 @@
     "server/kern/commercie/routepoort.js",
     "server/kern/commercie/schaduw.js",
     "server/kern/commercie/schaduw/rijpheid.js",
-    "server/kern/commercie/subsidie.js",
     "server/kern/commercie/tarieven.js",
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
@@ -1967,6 +1966,7 @@
     "server/kern/ledenbalie.js",
     "server/kern/ledenregister.js",
     "server/kern/ledenregister/omzet.js",
+    "server/kern/ledenvoordeel.js",
     "server/kern/leerhuis/aanwijzen.js",
     "server/kern/leerhuis/acties-bouw.js",
     "server/kern/leerhuis/acties-cert.js",
@@ -5706,7 +5706,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -6062,9 +6061,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
     },
     {
      "pad": "server/db"
@@ -10662,7 +10658,7 @@
   },
   {
    "sleutel": "POST /api/partner",
-   "bestand": "server/routes/member/kopen/bezorg.js:14",
+   "bestand": "server/routes/member/kopen/bezorg.js:15",
    "staat": "openbaar",
    "reden": "het partnerkanaal is bedoeld voor niet-leden"
   },

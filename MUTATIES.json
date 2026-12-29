@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:12:58.728Z",
-    "commit": "b60fc669",
+    "op": "2026-12-29T22:12:59.441Z",
+    "commit": "8580a134",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -17033,7 +17033,7 @@
       "staat": "gezakt",
       "module": "server/kern/onderneming/omzetmaand.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
+      "gezakt": 6,
       "geprobeerd": 1
     },
     "onderneming-toegang.test.js": {

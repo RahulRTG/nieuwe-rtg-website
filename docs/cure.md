@@ -1622,3 +1622,10 @@ Alle elf andere open PR's zijn met hun volledige beschikbare bestandslijsten op
 deze vier bronpaden gecontroleerd; geen overlap aangetroffen in die momentopname.
 De voorafgaande Envelope is geldig maar houdt algemene architectuur- en
 toetscontext onvoldoende. Onafhankelijke kwalificatie blijft afzonderlijk nodig.
+
+
+De bestaande mutatiemotor kwalificeert de harde afwijzing op `38d201b78`:
+33 groen, twee rode asserties na het terugzetten naar een waarschuwing en opnieuw
+33 groen na herstel. Geen skips of timeouts. `MUTATIES.json` en
+`../cure-ast-immunity-proof/` bewaren bron-, toets- en runtimebinding. Dit is
+gevoeligheid voor deze terugval, geen onafhankelijk examen van CURE.

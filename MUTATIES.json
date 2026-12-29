@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T22:18:04.628Z",
-    "commit": "95cb8347c",
+    "op": "2026-12-29T22:59:01.520Z",
+    "commit": "38d201b78",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -1838,11 +1838,19 @@
       "gezakt": 1
     },
     "ast-scan.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/ast/parser.js",
-      "operator": "===->!==",
-      "gezakt": 12
+      "module": "scripts/ast-scan.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-ast-immunity-proof/ast-scan.test.js.evidence.json",
+        "sha256": "863330f9c8f379fa9067cd7d33e600db214c29a842b81857080705d395a4f3f4",
+        "commit": "38d201b78c1a41871360503aec6442cb756338ce",
+        "sourceSha256": "a575a51b8c44f0bafcd76abe14bd8fde0154500f1ec409011b5f07967369f23f",
+        "testSha256": "2d8a14ca51b8fc6994b750ff482074c14ddddca559518bbdb98d32f2a3de74a1"
+      }
     },
     "atelier.test.js": {
       "soort": "server",

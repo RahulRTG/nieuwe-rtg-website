@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4020 bestanden en 27912 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4020 bestanden en 27920 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4020 |
-| losse beweringen (`test(...)`) | 27912 |
+| losse beweringen (`test(...)`) | 27920 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 931 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3660 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3470 bestanden, 26803 beweringen.
+3470 bestanden, 26811 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -249,7 +249,7 @@ toets omvalt.
 | `assets-waarheid-saveherstel.test.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `assets.test.js` | 18 | gezakt op `liegpoort /api/` | Toren 3, RTG Shared Assets: altijd 300 tickets per object, een ticket is 24 uur per jaar, tien jaar lang. Access loopt af; Asset heeft een aandeel in de restwaarde (waarde / 300) en stapt uit via een Tik. |
 | `ast-grens.test.js` | 2 | gezakt op `===->!==` | DE SNELLE EN DE UITPUTTENDE VARIANT MOETEN HETZELFDE ZEGGEN. WAAROM DEZE TOETS ER IS scripts/ast-scan.js kwam lokaal in negen minuten niet rond, terwijl hij in CI een blokkerende stap is (TAKEN 4.6). |
-| `ast-scan.test.js` | 13 | gezakt op `===->!==` | Test voor de zelfgebouwde AST-scanner (scripts/ast/* + scripts/ast-scan.js). Drie soorten borging: 1. |
+| `ast-scan.test.js` | 21 | gezakt op `expliciete bronmutatie` | Test voor de zelfgebouwde AST-scanner (scripts/ast/* + scripts/ast-scan.js). Drie soorten borging: 1. |
 | `atelier.test.js` | 5 | gezakt op `liegpoort /api/` | RTG Atelier: het besloten ontwerpbureau van de kantoren. Ontwerpen voor mode en alles wat je aan het lijf draagt, met een AI die het concept uittekent (silhouet, materialen, gedempt palet, verhaal), een tech pack... |
 | `attributie.test.js` | 12 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `audit-haakpunten.test.js` | 25 | gezakt op `voorwaarde-omkeren#0` | DE HAAKPUNTEN VAN DE ONTHOUDEN AUDITCONTROLE (ongemoeid() in server/db/audit-vorm.js, en wie erop leunt: db/audit-projectie.js afgeleid(), lib/stukgeheugen.js perStuk). WAT HIER BEWEZEN WORDT. |

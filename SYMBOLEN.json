@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "92998bdeb",
-  "seconden": 9.6,
+  "commit": "ff5836f45",
+  "seconden": 10.4,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -46073,7 +46073,7 @@
    "bestand": "server/kern/bankingos/invoer.js",
    "symbolen": [
     {
-     "naam": "centen",
+     "naam": "isCenten",
      "soort": "pijl",
      "lijn": 10,
      "geexporteerd": false
@@ -315253,7 +315253,7 @@
    "bestand": "public/apps/werk/besparing-formulieren.js",
    "symbolen": [
     {
-     "naam": "centen",
+     "naam": "naarCenten",
      "soort": "pijl",
      "lijn": 6,
      "geexporteerd": "onbekend"

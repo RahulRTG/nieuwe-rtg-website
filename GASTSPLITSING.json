@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T16:01:42.845Z",
-    "commit": "642a47c37",
+    "op": "2026-12-29T16:50:45.263Z",
+    "commit": "a7fac51bb",
     "boomVuil": false,
-    "boomAnders": 12,
+    "boomAnders": 23,
     "instrument": "scripts/gastsplitsing.js",
     "node": "v22.24.0"
   },
@@ -11,7 +11,7 @@
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 133,
+    "bestanden": 132,
     "plekken": 142,
     "perSoort": {
       "vertakt": 28,

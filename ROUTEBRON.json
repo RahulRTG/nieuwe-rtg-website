@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T16:01:13.169Z",
-  "commit": "642a47c37",
+  "op": "2026-12-29T16:50:12.103Z",
+  "commit": "a7fac51bb",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1193,6 +1193,7 @@
     "server/kern/commercie/claims.js",
     "server/kern/commercie/claims/open.js",
     "server/kern/commercie/claims/poort.js",
+    "server/kern/commercie/commissiefactuur.js",
     "server/kern/commercie/commissiematrix.js",
     "server/kern/commercie/commissieoverzicht.js",
     "server/kern/commercie/commissierekening.js",
@@ -1481,6 +1482,7 @@
     "server/kern/facturatie/twijfel.js",
     "server/kern/facturatie/zonderbtw.js",
     "server/kern/factuur.js",
+    "server/kern/factuur/commissiekop.js",
     "server/kern/factuur/pdf.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
@@ -7112,9 +7114,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5840,
+  "routerRoutes": 5841,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5836,
+  "routerRoutesMetBestand": 5837,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7122,7 +7124,7 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 811,
+  "alleenRouter": 812,
   "alleenBron": 335,
   "toetsbaarPct": 86.1
  },
@@ -12536,6 +12538,7 @@
   "POST /api/supplier/verkoop/overzicht",
   "POST /api/supplier/verkoopafspraak",
   "POST /api/supplier/verkoopafspraak/aanvaard",
+  "POST /api/supplier/verkoopafspraak/factuurgegevens",
   "POST /api/supplier/verkoopweg/lijst",
   "POST /api/supplier/verkoopweg/publiceer",
   "POST /api/supplier/verkoopweg/wis",
@@ -30099,7 +30102,7 @@
   {
    "route": "POST /api/office/partner/decide",
    "bestand": "server/routes/office/partners.js",
-   "regel": 12,
+   "regel": 13,
    "samengesteld": false
   },
   {
@@ -30129,7 +30132,7 @@
   {
    "route": "POST /api/office/partner/status",
    "bestand": "server/routes/office/partners.js",
-   "regel": 112,
+   "regel": 108,
    "samengesteld": false
   },
   {
@@ -33327,13 +33330,13 @@
   {
    "route": "POST /api/partner/applications/mijn",
    "bestand": "server/routes/member/partneraanmelding.js",
-   "regel": 77,
+   "regel": 70,
    "samengesteld": false
   },
   {
    "route": "POST /api/partner/apply",
    "bestand": "server/routes/member/partneraanmelding-aanvraag.js",
-   "regel": 20,
+   "regel": 19,
    "samengesteld": false
   },
   {
@@ -33351,7 +33354,7 @@
   {
    "route": "POST /api/partner/types",
    "bestand": "server/routes/member/partneraanmelding.js",
-   "regel": 60,
+   "regel": 54,
    "samengesteld": false
   },
   {
@@ -45021,13 +45024,19 @@
   {
    "route": "POST /api/supplier/verkoopafspraak",
    "bestand": "server/routes/supplier/verkoopafspraak.js",
-   "regel": 20,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/verkoopafspraak/aanvaard",
    "bestand": "server/routes/supplier/verkoopafspraak.js",
-   "regel": 26,
+   "regel": 30,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/supplier/verkoopafspraak/factuurgegevens",
+   "bestand": "server/routes/supplier/verkoopafspraak.js",
+   "regel": 40,
    "samengesteld": false
   },
   {

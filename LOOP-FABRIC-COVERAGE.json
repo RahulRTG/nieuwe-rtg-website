@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5836,
-    "mutationContracts": 5707,
+    "routes": 5837,
+    "mutationContracts": 5708,
     "screens": 330
   },
   "classifications": [
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3596,
+    "kernelFiles": 3598,
     "kernelGroups": [
       {
         "group": "_root",
@@ -202,7 +202,7 @@
       },
       {
         "group": "commercie",
-        "files": 64
+        "files": 65
       },
       {
         "group": "concern",
@@ -258,7 +258,7 @@
       },
       {
         "group": "factuur",
-        "files": 1
+        "files": 2
       },
       {
         "group": "factuurcorrectie",
@@ -1506,6 +1506,7 @@
       "server/kern/commercie/allocatie.js",
       "server/kern/commercie/allocatie/regels.js",
       "server/kern/commercie/capgezondheid.js",
+      "server/kern/commercie/commissiefactuur.js",
       "server/kern/commercie/commissieoverzicht.js",
       "server/kern/commercie/commissierekening.js",
       "server/kern/commercie/contract.js",
@@ -3816,6 +3817,7 @@
       "server/routes/supplier/pda/posities.js",
       "server/routes/supplier/pda/vloer-missies.js",
       "server/routes/supplier/pda/vloer.js",
+      "server/routes/supplier/poort.js",
       "server/routes/supplier/prplus-klok.js",
       "server/routes/supplier/prplus-plan.js",
       "server/routes/supplier/prplus.js",
@@ -5335,6 +5337,7 @@
       "server/kern/facturatie/posten.js",
       "server/kern/facturatie/saldo-op-datum.js",
       "server/kern/factuur.js",
+      "server/kern/factuur/commissiekop.js",
       "server/kern/factuurcorrectie-gronden.js",
       "server/kern/factuurcorrectie.js",
       "server/kern/factuurcorrectie/afdracht.js",
@@ -7944,7 +7947,6 @@
       "server/kern/pakketten/catalogus.js",
       "server/kern/partnerpersoneelscode-migratie.js",
       "server/kern/partnerpersoneelscode.js",
-      "server/kern/paseis.js",
       "server/kern/paspoort.js",
       "server/kern/paspoort/opslag.js",
       "server/kern/pay/bewijs.js",
@@ -9406,7 +9408,7 @@
         "mutationRoutes": 484,
         "declaredMutationSemantics": 206,
         "sourceFileCount": 45,
-        "kernelDependencyCount": 369,
+        "kernelDependencyCount": 370,
         "screenCount": 28,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -9453,7 +9455,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 345,
+        "kernelDependenciesOmitted": 346,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -17471,11 +17473,11 @@
         "/api/partner"
       ],
       "behaviourEvidence": {
-        "routeCount": 1089,
-        "mutationRoutes": 1088,
-        "declaredMutationSemantics": 399,
+        "routeCount": 1090,
+        "mutationRoutes": 1089,
+        "declaredMutationSemantics": 400,
         "sourceFileCount": 213,
-        "kernelDependencyCount": 278,
+        "kernelDependencyCount": 282,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -17522,7 +17524,7 @@
           "server/kern/bedrijfscontrole-catalogus.js",
           "server/kern/bedrijfscontrole.js"
         ],
-        "kernelDependenciesOmitted": 254,
+        "kernelDependenciesOmitted": 258,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -18527,7 +18529,7 @@
         "mutationRoutes": 688,
         "declaredMutationSemantics": 421,
         "sourceFileCount": 118,
-        "kernelDependencyCount": 210,
+        "kernelDependencyCount": 211,
         "screenCount": 21,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18574,7 +18576,7 @@
           "server/kern/appgids-data/deel2b.js",
           "server/kern/appgids-data/deel3.js"
         ],
-        "kernelDependenciesOmitted": 186,
+        "kernelDependenciesOmitted": 187,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -26449,7 +26451,7 @@
         "mutationRoutes": 33,
         "declaredMutationSemantics": 25,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/bank.js",
@@ -26461,6 +26463,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -26726,7 +26729,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js",
@@ -26738,6 +26741,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -26831,7 +26835,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -26842,6 +26846,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -26935,7 +26940,7 @@
         "mutationRoutes": 1,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -26946,6 +26951,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27039,7 +27045,7 @@
         "mutationRoutes": 1,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27050,6 +27056,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27143,7 +27150,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27154,6 +27161,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27246,7 +27254,7 @@
         "mutationRoutes": 6,
         "declaredMutationSemantics": 6,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27257,6 +27265,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27350,7 +27359,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27361,6 +27370,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27453,7 +27463,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27464,6 +27474,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -27555,7 +27566,7 @@
         "mutationRoutes": 1,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 8,
+        "kernelDependencyCount": 9,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
@@ -27566,6 +27577,7 @@
           "server/kern/facturatie/betaalregeling-beeld.js",
           "server/kern/facturatie/stand.js",
           "server/kern/factuur.js",
+          "server/kern/factuur/commissiekop.js",
           "server/kern/factuur/pdf.js",
           "server/kern/tijdzone-format.js",
           "server/kern/tijdzone-instant.js",
@@ -29283,7 +29295,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 372,
+        "kernelDependencyCount": 373,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -29319,7 +29331,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 348,
+        "kernelDependenciesOmitted": 349,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -30630,7 +30642,7 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 26,
+        "kernelDependencyCount": 27,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/member/boeken.js",
@@ -30659,12 +30671,12 @@
           "server/kern/marketing/campagnes.js",
           "server/kern/marketing/kliks.js",
           "server/kern/partnerstand.js",
+          "server/kern/paseis.js",
           "server/kern/pasladder.js",
           "server/kern/ssrf.js",
-          "server/kern/tijdzone-format.js",
-          "server/kern/tijdzone-instant.js"
+          "server/kern/tijdzone-format.js"
         ],
-        "kernelDependenciesOmitted": 2,
+        "kernelDependenciesOmitted": 3,
         "screens": [
           "public/apps/app.html",
           "public/apps/hotels.html",

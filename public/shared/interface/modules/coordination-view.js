@@ -89,12 +89,17 @@
       warning.setAttribute('role', 'status'); root.appendChild(warning);
       root.appendChild(button('Opnieuw proberen', 'refresh'));
     }
+    if (m.selectedId && !items.some(function (x) { return x.id === m.selectedId; })) {
+      var missing = el('p', 'rtg-coordination-attention', 'Uw gekozen zaak staat niet meer in dit overzicht. Ververs of kies zelf een andere zaak.');
+      missing.setAttribute('role', 'status'); root.appendChild(missing);
+      if (items.length && (!m.missingSources || !m.missingSources.length)) root.appendChild(button('Verversen', 'refresh'));
+    }
     if (!items.length) {
       if (!m.missingSources || !m.missingSources.length)
         root.appendChild(el('p', 'rtg-ss-quiet', 'Er zijn geen lopende service- of conciergezaken.'));
       if (!m.missingSources || !m.missingSources.length) root.appendChild(button('Verversen', 'refresh')); return;
     }
-    var selected = items.find(function (x) { return x.id === m.selectedId; }) || items[0];
+    var selected = items.find(function (x) { return x.id === m.selectedId; }) || (!m.selectedId && items[0]);
     var list = el('div', 'rtg-coordination-list');
     items.slice(0, m.state === 'peek' ? 2 : 8).forEach(function (item) {
       list.appendChild(card(item, item === selected, m.state));

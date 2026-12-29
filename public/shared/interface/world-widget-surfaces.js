@@ -76,7 +76,16 @@
     function people(j) {
       var people = app.id === 'comm' ? array(j, 'gesprekken') : array(j, 'relaties');
       people.slice(0, 2).forEach(function (p) { var r = row(p.naam || p.titel, p.band || p.laatste || '', 'people');
-        var avatar = U.el('span', 'wd-avatar', String(p.naam || p.titel || '').slice(0, 1)); r.replaceChild(avatar, r.firstChild); });
+        var avatar = U.el('span', 'wd-avatar', String(p.naam || p.titel || '').slice(0, 1)); r.replaceChild(avatar, r.firstChild);
+        if (app.id === 'attenties' && /^[a-f0-9]{8}$/.test(p.id || '')) {
+          var resume = button('resumeRelation', function () { o.open({ relationId: p.id }); }, 'wd-text-button');
+          resume.dataset.resumeRelation = p.id; resume.setAttribute('aria-label', T('resumeRelation') + ': ' + (p.naam || '')); r.appendChild(resume);
+        }
+        if (app.id === 'comm' && /^gsp_[a-f0-9]{16}$/.test(p.id || '')) {
+          var b = button('resumeConversation', function () { o.open({ conversationId: p.id }); }, 'wd-text-button');
+          b.dataset.resumeConversation = p.id; b.setAttribute('aria-label', T('resumeConversation') + ': ' + (p.titel || '')); r.appendChild(b);
+        }
+      });
       if (!people.length) empty(); root.appendChild(open());
     }
     function money(j) {
@@ -120,7 +129,13 @@
         list.slice(0, 2).forEach(function (x) { row(x.naam, [x.stad || x.locatie, x.keuken || x.datum].filter(Boolean).join(' · ')); });
         if (!list.length) empty(); root.appendChild(open('restaurants')); }
       else if (app.id === 'training') { root.appendChild(copy('p', 'wd-muted', 'health'));
-        var today = array(j, 'vandaagOpSchema'); today.slice(0, 3).forEach(function (x) { row(x.naam, x.duurMin ? x.duurMin + ' min' : '', 'heart'); });
+        var today = array(j, 'vandaagOpSchema'); today.slice(0, 3).forEach(function (x) {
+          var target = row(x.naam, [x.duurMin ? x.duurMin + ' min' : '', x.gedaan ? T('trainingDone') : ''].filter(Boolean).join(' · '), 'heart');
+          if (/^[a-f0-9]{8}$/.test(x.id || '')) {
+            var b = button('resumeTraining', function () { o.open({ trainingId: x.id }); }, 'wd-text-button');
+            b.dataset.resumeTraining = x.id; b.setAttribute('aria-label', T('resumeTraining') + ': ' + (x.naam || '')); target.appendChild(b);
+          }
+        });
         if (!today.length) empty('noHealth'); root.appendChild(open()); }
       else if (app.id === 'veilig') { if (!j.wachten || !Array.isArray(j.wachten.lopend)) throw new Error('invalid-safety');
         j.wachten.lopend.slice(0, 3).forEach(function (x) { row(x.label || x.soort, '', 'shield'); });

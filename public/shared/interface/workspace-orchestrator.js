@@ -42,13 +42,36 @@
       return gebruikt;
     }
     function snapshot() { return JSON.parse(JSON.stringify(layout)); }
+    function instances(module) {
+      return Object.keys(layout).filter(function (id) { return layout[id].module === module; });
+    }
+    function source(event, module) {
+      // De broker levert herkomst; een payload kan geen exemplaar kiezen.
+      if (event.instanceId) return event.source === module && layout[event.instanceId] &&
+        layout[event.instanceId].module === module ? event.instanceId : null;
+      // Bestaande enkelvoudige hostevents blijven bruikbaar, nooit bij ambiguiteit.
+      var ids = instances(module);
+      return (!event.source || event.source === module) && ids.length === 1 ? ids[0] : null;
+    }
+    function unique(plan, module, surface) {
+      var ids = instances(module); if (ids.length === 1) plan[ids[0]] = surface;
+    }
     rule({ id: 'critical-safety-takeover', event: 'safety.incident.started', priority: 100,
-      when: function (e) { return e.payload && e.payload.severity === 'critical'; },
-      apply: function () { return { safety: 'focus', messages: 'suspended', travel: 'panel' }; } });
+      when: function (e) { return !!source(e, 'safety') && e.payload && e.payload.severity === 'critical'; },
+      apply: function () {
+        var plan = {};
+        // Dit bestaande veiligheidsbeleid geldt voor de gehele werkruimte.
+        ['safety', 'messages', 'travel'].forEach(function (module) {
+          instances(module).forEach(function (id) { plan[id] = { safety: 'focus', messages: 'suspended', travel: 'panel' }[module]; });
+        });
+        return plan;
+      } });
     rule({ id: 'driver-context', event: 'messages.driver-details.detected', priority: 40,
-      apply: function () { return { travel: 'peek' }; } });
+      when: function (e) { return !!source(e, 'messages'); },
+      apply: function () { var plan = {}; unique(plan, 'travel', 'peek'); return plan; } });
     rule({ id: 'trip-monitoring-context', event: 'travel.driver.attached', priority: 50,
-      apply: function () { return { travel: 'panel', safety: 'peek' }; } });
+      when: function (e) { return !!source(e, 'travel'); },
+      apply: function (e) { var plan = {}; plan[source(e, 'travel')] = 'panel'; unique(plan, 'safety', 'peek'); return plan; } });
     return { modes: MODES.slice(), register: register, addRule: rule, handle: handle, apply: apply,
       layout: snapshot, unregister: function (id) { delete layout[id]; }, destroy: function () { regels.length = 0; layout = Object.create(null); } };
   };

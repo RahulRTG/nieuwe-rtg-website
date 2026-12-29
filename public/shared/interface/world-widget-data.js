@@ -26,6 +26,15 @@
     return JSON.stringify([s && s.code, s && s.token, p && p.id, p && p.rol, p && p.leeftijdBevestigd, p && p.gast]);
   }
   function changed() { var e = new Error('signed-out'); e.status = 401; return e; }
+  function confirmed(data) {
+    if (!data || typeof data !== 'object' || Array.isArray(data) || data.ok === false || data.error ||
+        typeof data.status === 'number' && data.status >= 400) {
+      var error = new Error('invalid-widget-response');
+      if (data && (data.status === 401 || data.status === 403)) error.status = data.status;
+      throw error;
+    }
+    return data;
+  }
   w.RTGWidgetData = {
     previewAvailable: previewAvailable,
     supports: function (id) { return Object.prototype.hasOwnProperty.call(sources, id) || Object.prototype.hasOwnProperty.call(family, id); }, date: date,
@@ -66,7 +75,7 @@
           var job = family[id] ? ctx.services.familyRequest(family[id], body) :
             ctx.request(sources[id], body, { signal: controller.signal });
           var entry = { fresh: !!p.fresh };
-          var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
+          var task = job.then(function (j) { stillCurrent(); confirmed(j); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             if (pending[key] === entry) cache[key] = { at: data.widgetReadAt, data: data }; return data; })
             .finally(function () { if (pending[key] === entry) delete pending[key]; });
           entry.task = task; pending[key] = entry; return task;
@@ -80,6 +89,8 @@
             return ctx.request('/api/notities/vink', { id: p.id, index: p.index, af: p.af, revisie: p.revisie }, { signal: controller.signal })
               .then(function (j) {
                 if (destroyed || !ctx.session.unchanged()) throw changed();
+                confirmed(j);
+                if (j.ok !== true || !Number.isSafeInteger(j.revisie) || j.revisie !== p.revisie + 1) throw new Error('unconfirmed-task');
                 delete cache['notities:0']; return j;
               }); } }
         }, destroy: function () { destroyed = true; invalidate(); controller.abort();

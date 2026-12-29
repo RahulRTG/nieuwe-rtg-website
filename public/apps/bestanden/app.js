@@ -23,7 +23,17 @@
     return window.RTGOperation.requestJson(window.fetch.bind(window), '/api/bestanden/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
-    }).then(function (r) { return token === localStorage.getItem('rtg_member_token') ? r : sessieFout(); });
+    }).then(function (r) {
+      if (token !== localStorage.getItem('rtg_member_token')) return sessieFout();
+      var b = r.body || {}, bevestigd = false;
+      if (pad === 'upload' || pad === 'upklaar') bevestigd = /^b[a-f0-9]{12}$/.test(b.id || '');
+      else if (pad === 'map') bevestigd = b.ok === true || /^b[a-f0-9]{12}$/.test(b.id || '');
+      else if (pad === 'deel') bevestigd = Array.isArray(b.gedeeldMet);
+      else if (['wijzig', 'versieterug', 'actie', 'weg', 'herstel', 'wis', 'leeg'].indexOf(pad) >= 0) bevestigd = b.ok === true;
+      if (r.status === 200 && !b.error && bevestigd)
+        document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'bestanden' } }));
+      return r;
+    });
   };
   var meldT; var meld = function (t) {
     var m = $('#melding'); m.textContent = t; m.classList.add('zie');

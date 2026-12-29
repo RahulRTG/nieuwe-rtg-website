@@ -10,6 +10,35 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Servicelezing werkelijk voorbereiden voor de herhaalproef — vervolg op ce4d4e24b
+
+De vorige PR-kandidaat heeft inmiddels een groene remote bewijs-preflight,
+broncontroles, CodeQL, norm/build en WebKit-kernroutes. De brede CI was bij
+start van deze doorsnede nog bezig; dit is geen releasekwalificatie.
+
+De algemene idempotentieproef stuurde een niet-bestaand servicezaaknummer en
+mat alleen een 404. De bestaande voorzieningentabel bereidt nu voor deze route
+een werkelijk eigen dossier voor via `/api/service/open`, met de sessie van de
+gemeten pas. Alleen een succesvol domeinantwoord met bevestigd dossier-ID wordt
+gebruikt. Een ontbrekende sessie, foutstatus, domeinfout of ongeldig ID levert een
+zichtbare voorzieningsfout. Geen directe database-invoer of gewijzigde poort.
+De bestaande meetmotor herijkt de opbouw vóór hij de leesroute meet.
+
+Twee nieuwe regressies rood vóór aansluiting. Daarna 24 tests groen, nul skips:
+voorziening, toerekening van voorwerk, bestaande serviceaansluiting en de echte
+HTTP-herhaalproef. Het opslagmeetpunt ziet eerst de dossieropbouw; de volgende
+lezingen met en zonder sleutel veranderen de servicecollectie niet. Het dossier
+is daadwerkelijk teruggelezen en voor een tweede account ontoegankelijk. Deze
+uitkomst betreft de servicecollectie, niet alle platformeffecten. Logs:
+`.release/rahul-universal/servicefixture-voor.log` en `servicefixture-na.log`.
+
+CURE: de oorzaak van het ontbreken van een bruikbaar proefobject hersteld.
+Consolidatie: voorziening en herijking in de bestaande meetketen; geen tweede
+meetinstrument of register. Retirement: geen module verwijderd. IDEMPROEF.json
+en de daaruit afgeleide open bewijsstand blijven ongewijzigd: pas een volledige
+canonieke meetronde mag dat register vervangen. Geen gedeeltelijke overschrijving
+of onterechte schuldaflossing. Mutatiebewijs en kandidaatcontroles volgen.
+
 ### Eigen serviceopvolging via Rahul — vervolg op cd049758f
 
 Rahul kan nu de bestaande eigen servicezaken vinden en hun klanttijdlijn lezen

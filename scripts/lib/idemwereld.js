@@ -1259,6 +1259,18 @@ const siteOnline = (basis, rol, sleutel) => async ({ post, tokenVoor, w }) => {
 };
 
 const VOORZIENINGEN = {
+  // Een eigen dossier, na de pasijking; opbouw wordt door de meetmotor herijkt.
+  '/api/service/zaak': async ({ post, tokenVoor, rol }) => {
+    const token = tokenVoor(rol || 'member');
+    if (!token) return { fout: 'geen servicesessie voor de gemeten actor' };
+    const r = await post('/api/service/open', { onderwerp: 'bestelling',
+      titel: 'Proefdossier voor herhaalde lezing', tekst: 'De levering is nog niet aangekomen.',
+      idem: versSleutel('service') }, token);
+    const id = r && r.data && r.data.zaak && r.data.zaak.id;
+    return r && r.status === 200 && r.data.ok === true && !r.data.error &&
+      typeof id === 'string' && id.trim()
+      ? { id } : { fout: 'service/open gaf geen bevestigd dossier (' + (r && r.status) + ')' };
+  },
   ...require('./idemwereld-agenda')(versSleutel),
   ...require('./idemwereld-locatie')(versSleutel),
   ...require('./idemschoolles').schoolles,

@@ -24,9 +24,8 @@ function treffers(basis, ons, hun) {
 function voegScannerSamen(basis, ons, hun) {
   const b = basis || {}, o = ons || {}, h = hun || {}, uit = {};
   for (const k of new Set([...Object.keys(h), ...Object.keys(o)])) {
-    const v = TELLERS.has(k) ? getal(h[k]) + getal(o[k]) - getal(b[k])
+    uit[k] = TELLERS.has(k) ? getal(h[k]) + getal(o[k]) - getal(b[k])
       : k === 'laatste' ? treffers(b[k], o[k], h[k]) : voegVeilig(b[k], o[k], h[k], 'av.' + k);
-    if (v !== undefined) uit[k] = v;
   }
   return uit;
 }

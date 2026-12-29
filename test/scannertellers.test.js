@@ -71,6 +71,11 @@ test('de laatste treffers: van ons vooraan, die van de ander erbij, een oude nie
   assert.deepEqual(kort.slice(0, 3).map(r => r.naam), ['ons', 'hun', 'v0']);
 });
 
+test('elke soort telt op, ook besmet', () => {
+  const soort = (besmet, verdacht, schoon) => ({ ...stand(besmet + verdacht + schoon), besmet, verdacht, schoon });
+  assert.deepEqual(voeg(soort(1, 1, 1), soort(3, 1, 2), soort(2, 4, 1)), soort(4, 4, 2));
+});
+
 test('een bord dat nog niet bestond, begint bij nul', () => {
   assert.deepEqual(voeg(undefined, stand(1), stand(2)), stand(3));
 });

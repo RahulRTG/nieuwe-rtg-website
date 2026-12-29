@@ -104,9 +104,11 @@ test('de les: wie de stroom opent hoort meteen wie er is; dat wacht nergens op',
   const k = await klas(t), tot = await k.kijk(k.les.token);
   const [een] = await tot(b => b.event === 'presentie');
   assert.deepEqual(een.leerlingen.map(l => [l.naam, l.online]), [[LEERLING, false]]);
-  await k.kijk(k.kind.token);
+  const kind = await k.kijk(k.kind.token);
   const later = await tot(b => b.event === 'presentie' && b.leerlingen[0].online);
   assert.ok(later.length >= 2);
+  await k.opgave('Som');
+  assert.deepEqual((await kind(b => b.tekst === 'Som')).map(b => b.event), ['opgave'], 'wie er in de klas zitten ziet alleen de begeleider');
 });
 
 async function gezin(t) {

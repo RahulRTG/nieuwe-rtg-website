@@ -523,3 +523,5 @@ Tegenproeven faalden vóór de wijziging op verkeerde bron-id/domein, foutantwoo
 CURE: schuldreductie sluit verkeerd gekoppelde bronantwoorden en onbedoeld wisselende actiedoelen; consolidatie gebruikt dezelfde Regie-lezer, weergave en Edge-adapter. Retirement verwijdert de terugval op een andere zaak na een bestaande selectie. De voorcontrole houdt contextonbekenden. Volledige appdekking, organisatieketens, domeinoverschrijdende uitvoering en releasekwalificatie blijven open.
 
 De 15 gerichte toetsen slagen ook op de herbouwde bron, naast **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De ontbrekende-selectiemelding en het gebruikersbeeld zijn visueel gecontroleerd; dit is geen volledige visuele of releasekwalificatie.
+
+De Experience-bronhash is opnieuw vastgelegd; **17 Experience-registertoetsen** slagen. Geen kwalificatie of gereedheidsstatus is verhoogd.

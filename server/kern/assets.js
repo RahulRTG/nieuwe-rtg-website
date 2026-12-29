@@ -129,10 +129,9 @@ module.exports = ({ db, save, bijeen, inBundel, crypto, schoon, notify, pay, bet
   const { assetsOverzicht, assetDocument, assetWachtlijstZet } = deelWinkel;
   // kopen is een aanvraag die een mens beoordeelt (./assets/aanvraag.js, 19 oktober 2026)
   const { assetKoop, assetHerroep, assetHerroepBijwerken, assetAanvragenMijn, assetAanvragenKantoor, assetAanvraagBeslis, assetAanvraagBetaal } = require('./assets/aanvraag')(ctx);
-  const { assetGebruik } = deelGebruik;
+  const { assetGebruik, assetUitstap } = deelGebruik;
   const assetMijn = (key) => { assetHerroepBijwerken(key); return deelGebruik.assetMijn(key); };
-  const { assetHertaxeer, assetKantoor, assetFeesInnen } = deelKantoor;
-  const { assetUitstap, assetTerugkoopUit } = require('./assets/uitbetalen')(ctx);
+  const { assetHertaxeer, assetKantoor, assetTerugkoopUit, assetFeesInnen } = deelKantoor;
 
   return { assetsOverzicht, assetDocument, assetKoop, assetHerroep, assetWachtlijstZet, assetMijn, assetGebruik, assetUitstap, assetHertaxeer, assetKantoor, assetTerugkoopUit, assetFeesInnen,
     assetAanvragenMijn, assetAanvragenKantoor, assetAanvraagBeslis, assetAanvraagBetaal };

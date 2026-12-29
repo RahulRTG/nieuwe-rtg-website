@@ -1,13 +1,11 @@
-/* Shared-assets (deelmodule): mijn tickets, en een 24-uursblok boeken.
+/* Shared-assets (deelmodule): mijn tickets, een 24-uursblok boeken en de uitstap (terugkoop of overdracht).
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/assets.js. */
 const tijdzone = require('../tijdzone');
 module.exports = (ctx) => {
-  const { db, save, crypto, schoon, notify, pay,
-    TICKETS_PER_OBJECT, UREN_PER_TICKET, JAREN_GELDIG, BETALENDE_PASSEN, BEDENKTIJD_DAGEN,
-    TERUGKOOP_VENSTER_DAGEN, SERVICE_FEE_PCT, OVERDRACHT_FEE_PCT, ONDERHOUD_DAGEN, PIEK_MAANDEN,
-    ACCESS_FACTOR, ASSET_FACTOR, netjes,
-    nu, vandaag, lijsten, objectVan, ticketWaarde, prijsAccessVan, prijsAssetVan, serviceFeeVan,
-    actieveVan, bezetVan, magKopen, kasAdd, binnenBedenktijd } = ctx;
+  const { db, save, crypto, schoon, notify, pay, UREN_PER_TICKET, TERUGKOOP_VENSTER_DAGEN, OVERDRACHT_FEE_PCT,
+    PIEK_MAANDEN, netjes, nu, vandaag, lijsten, objectVan, ticketWaarde, serviceFeeVan, actieveVan, kasAdd,
+    binnenBedenktijd } = ctx;
+  const loopt = new Set(); // tickets waarvan de overdracht op de betaling wacht
   function assetMijn(key) {
     lijsten();
     const jaar = tijdzone.jaarIn();
@@ -71,5 +69,56 @@ module.exports = (ctx) => {
     return { ok: true, gebruik: g, dagenTegoed: mijn.length - gebruikt.length - 1 };
   }
 
-  return { assetMijn, assetGebruik };
+
+  /* Uitstappen (alleen de Asset-smaak), langs de trap:
+     1. wachtlijst-koper aanwezig -> directe overdracht (verkoper ontvangt de
+        ticketwaarde, koper betaalt ticketwaarde + 5% naar de poolkas);
+     2. anders een terugkoopverzoek: RTG-kantoor betaalt uiterlijk binnen
+        dertig dagen uit via een Tik, uit de poolkas. */
+  async function assetUitstap(sess, codenaam, ticketIdIn) {
+    lijsten();
+    const t = db.data.assetTickets.find(x => x.id === String(ticketIdIn || '') && x.key === sess.key && x.status === 'actief');
+    if (!t) return { status: 404, error: 'Ticket niet gevonden.' };
+    if (loopt.has(t.id)) return { status: 409, error: 'Voor dit ticket loopt al een overdracht. Kijk zo nog eens.' };
+    if (t.smaak !== 'asset') return { status: 400, error: 'Access-tickets hebben geen restwaarde; ze lopen gewoon af. Binnen de bedenktijd kunt u wel herroepen.' };
+    const a = objectVan(t.assetId);
+    const waarde = ticketWaarde(a);
+    const wi = db.data.assetWachtlijst.findIndex(w => w.assetId === a.id && w.key !== sess.key);
+    if (wi >= 0) {
+      /* trap 1: de wachtlijst neemt over, maar alleen als het geld er echt is. Het
+         ticket verhuisde hier eerst en de betaling mocht daarna stil mislukken: de
+         koper had het dan gratis en de verkoper kreeg niets. Lukt het niet, dan
+         blijft de wachtende staan en wordt het gewoon trap 2. */
+      const koper = db.data.assetWachtlijst[wi], fee = netjes(waarde * OVERDRACHT_FEE_PCT);
+      const betaal = async (f, wat) => { try { return await f(wat); } catch (e) { return { error: e.message }; } };
+      const slot = t.id + '-' + koper.id;
+      loopt.add(t.id);
+      const erin = await betaal(pay.huisIn, { vanCodenaam: koper.codenaam, centen: (waarde + fee) * 100, oms: 'Overname Asset-ticket ' + a.naam + ' (incl. ' + Math.round(OVERDRACHT_FEE_PCT * 100) + '% overdracht)', idem: 'overname-' + slot });
+      const eruit = erin && erin.ok && await betaal(pay.huisUit, { aanCodenaam: codenaam, centen: waarde * 100, oms: 'Verkoop Asset-ticket ' + a.naam + ' via de wachtlijst', idem: 'uitstap-' + slot });
+      if (erin && erin.ok && !(eruit && eruit.ok)) await betaal(pay.huisUit, { aanCodenaam: koper.codenaam, centen: (waarde + fee) * 100, oms: 'Overname Asset-ticket ging niet door', idem: 'overname-terug-' + slot });
+      loopt.delete(t.id);
+      if (eruit && eruit.ok) {
+        const t = db.data.assetTickets.find(x => x.id === String(ticketIdIn)); // na het wachten opnieuw gelezen
+        db.data.assetWachtlijst = db.data.assetWachtlijst.filter(w => w.id !== koper.id);
+        t.key = koper.key; t.codenaam = koper.codenaam; t.tier = koper.tier;
+        t.akkoord = nu(); t.at = nu(); // nieuwe eigenaar, nieuwe bedenktijd
+        kasAdd(a.id, fee * 100);
+        save();
+        notify(sess.key, { icon: 'betalen', title: 'Verkocht via de wachtlijst', body: a.naam + ': de Tik van € ' + waarde + ' staat in uw tegoed.', scope: 'assets' });
+        notify(koper.key, { icon: a.icon, title: 'U bent aan de beurt: ' + a.naam, body: 'Het Asset-ticket is van u (€ ' + waarde + ' + € ' + fee + ' overdracht). Restlooptijd tot ' + t.vervaltOp + '.', scope: 'assets' });
+        return { ok: true, soort: 'overdracht', waarde, naar: koper.codenaam };
+      }
+    }
+    // trap 2: terugkoop door RTG, uitbetaling binnen het venster door het kantoor
+    const uiterlijk = new Date(Date.now() + TERUGKOOP_VENSTER_DAGEN * 86400000).toISOString().slice(0, 10);
+    db.data.assetTickets.find(x => x.id === t.id).status = 'uitstap-aangevraagd';
+    const v = { id: crypto.randomBytes(4).toString('hex'), ticketId: t.id, assetId: a.id, assetNaam: a.naam, key: sess.key, codenaam: schoon(codenaam, 40), waarde, at: nu(), uiterlijk, status: 'aangevraagd' };
+    db.data.assetTerugkoop.unshift(v);
+    db.data.assetTerugkoop = db.data.assetTerugkoop.slice(0, 50000);
+    save();
+    notify(sess.key, { icon: 'agenda', title: 'Terugkoop aangevraagd: ' + a.naam, body: 'Er staat nu geen koper op de wachtlijst; RTG koopt terug en betaalt u uiterlijk ' + uiterlijk + ' € ' + waarde + ' uit.', scope: 'assets' });
+    return { ok: true, soort: 'terugkoop-aangevraagd', waarde, uiterlijk, verzoek: v };
+  }
+
+  return { assetMijn, assetGebruik, assetUitstap };
 };

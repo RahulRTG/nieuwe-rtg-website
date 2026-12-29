@@ -34,6 +34,11 @@ const SLEUTELS = {
   'POST /api/rtf/leerling/peiling-antwoord': { nietIdempotent: true, waarom: 'het vraagnummer weigert een tweede antwoord met 409; in een volgende check is dezelfde oproep een nieuw antwoord' },
   'POST /api/foundation/school/vraag/weg': { zelfdeVerzoek: true },        // op id, en een id komt nooit terug
   'POST /api/foundation/school/tekst/lijst': { leest: true },
+  'POST /api/foundation/school/opdracht/reacties': { leest: true },
+  'POST /api/foundation/school/opdracht/reacties-zet': { nietIdempotent: true, waarom: 'zet een stand: aan blijft aan, en de poort hoort elke keer te kijken' },
+  'POST /api/foundation/school/opdracht/reactie-besluit': { nietIdempotent: true, waarom: 'zet een stand per reactie; hetzelfde besluit twee keer geeft dezelfde stand' },
+  'POST /api/foundation/school/opdracht/reactie': { nietIdempotent: true, waarom: 'dezelfde tekst van hetzelfde kind komt er geen tweede keer bij' },
+  'POST /api/foundation/school/opdracht/reactie-terug': { nietIdempotent: true, waarom: 'wat al weg is, blijft weg; de poort hoort elke keer te kijken' },
   'POST /api/foundation/school/ai-concept': { nietIdempotent: true, waarom: 'geeft een voorstel en bewaart niets; opnieuw vragen hoort een nieuw voorstel te geven' },
   'POST /api/foundation/school/vraag/lees': { nietIdempotent: true,
     waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },

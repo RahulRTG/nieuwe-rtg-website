@@ -57,6 +57,7 @@
           '<button class="knop mini" data-geef="' + sleutel + '|' + esc(p.id) + '">Geef feedback</button>' +
           '<div class="mini">Je leraar leest het eerst. Je klasgenoot ziet niet van wie het komt.</div></div>';
       }).join('')) +
+      window.SchoolReactie.vak(sleutel, o, ouder, x.kind.naam) +
       '<div class="mini" role="status" data-meld="' + sleutel + '"></div></div>';
   }
 
@@ -87,15 +88,17 @@
   /* Een bijlage erbij tekent alles opnieuw; wat er getypt stond, komt terug. */
   async function opnieuw(s, tekst) {
     var getypt = {}, was = GEWIJZIGD;
-    wortel.querySelectorAll('[data-werk]').forEach(function (t) { getypt[t.dataset.werk] = t.value; });
+    var velden = function (doe) { wortel.querySelectorAll('[data-werk],[data-reactie]').forEach(function (t) { doe(t, t.dataset.werk || 'r' + t.dataset.reactie); }); };
+    velden(function (t, id) { getypt[id] = t.value; });
     await laad();
-    wortel.querySelectorAll('[data-werk]').forEach(function (t) { if (t.dataset.werk in getypt) t.value = getypt[t.dataset.werk]; });
+    velden(function (t, id) { if (id in getypt) t.value = getypt[id]; });
     GEWIJZIGD = was;
     meldBij(s, tekst);
   }
 
   function bind() {
     BIJ.bind(wortel, function (klas) { return OUDER[klas] || {}; }, meldBij, opnieuw);
+    window.SchoolReactie.bind(wortel, meldBij, opnieuw);
     wortel.querySelectorAll('[data-werk]').forEach(function (t) { t.addEventListener('input', function () { GEWIJZIGD = true; }); });
     wortel.querySelectorAll('[data-inleveren]').forEach(function (b) {
       b.addEventListener('click', async function () {

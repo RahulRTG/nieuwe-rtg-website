@@ -91,6 +91,15 @@ function maakVoorzieningen() {
     return v;
   };
 
+  // een opdracht waar gereageerd mag worden, met zo nodig een reactie erbij
+  const metReactie = async (x, stuur) => {
+    const opdrachtId = await opdracht(x), kind = (await x.kinderen())[0];
+    await x.roep('/school/opdracht/reacties-zet', Object.assign({ opdrachtId, aan: true }, x.leraar));
+    if (!stuur) return { opdrachtId, kind };
+    await x.roep('/school/opdracht/reactie', Object.assign({ opdrachtId, tekst: vers('reactie') }, kind));
+    const o = (await x.roep('/school/opdracht/mijn', kind)).opdrachten.find(q => q.id === opdrachtId);
+    return { opdrachtId, kind, reactieId: o.reacties.mijn[0].id };
+  };
   const metLeerjaar = async (x) => ({ klasCode: groep3 = groep3 || (await x.roep('/school/leraar/klas/maak',
     { schoolCode: x.w.schoolCode, personeelToken: x.w.personeelToken, naam: vers('groep 3'), trap: 'po', fase: 'po-g3' })).code });
 
@@ -124,6 +133,11 @@ function maakVoorzieningen() {
     [p('invoer/neem')]: vak(async () => ({ modules: [{ titel: vers('les'), stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }],
       gebruik: { grond: 'eigen-werk', houder: 'Juf Vos' } })),
     [p('tekst/lijst')]: vak(async () => ({})),
+    [p('opdracht/reacties')]: vak(async (x) => { await metReactie(x, true); return {}; }),
+    [p('opdracht/reacties-zet')]: vak(async (x) => ({ opdrachtId: await opdracht(x), aan: true })),
+    [p('opdracht/reactie-besluit')]: vak(async (x) => { const r = await metReactie(x, true); return { opdrachtId: r.opdrachtId, reactieId: r.reactieId, besluit: 'door' }; }),
+    [p('opdracht/reactie')]: vak(async (x) => { const r = await metReactie(x); return Object.assign({ opdrachtId: r.opdrachtId, tekst: vers('reactie') }, r.kind); }),
+    [p('opdracht/reactie-terug')]: vak(async (x) => { const r = await metReactie(x, true); return Object.assign({ opdrachtId: r.opdrachtId, reactieId: r.reactieId }, r.kind); }),
     [p('ai-concept')]: vak(async () => ({ wat: 'les', doel: 'rekenen.g3.optellen-tot-20' })),
     [p('vraag/bewaar')]: vak(async () => ({ vragen: [{ doel: 'rekenen.g3.optellen-tot-20', vraag: vers('vraag'), antwoord: '4' }] })),
     [p('vraag/lees')]: vak(async () => ({ dataUrl: VRAGEN })),

@@ -10,6 +10,7 @@ const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
 const { inzendingVan, groepVan, deadlineVoor, kanInleveren } = require('../kern/opdracht');
 const { toonbaar, klaargezet, kies, opnameVan, magIets, termijnVan, inWoorden } = require('./bijlage-regels');
+const { reactiesVoor } = require('./opdracht-reactie');
 
 const MAX_TEKST = 20000;
 const MAX_VERSIES = 10;
@@ -44,7 +45,7 @@ module.exports = (sctx) => {
 
   router.post('/school/opdracht/mijn', (req, res) => {
     const v = klasLeerling(req, res, false); if (!v) return;
-    res.json({ ok: true, opdrachten: (v.k.opdrachten || []).map(o => beeld(v.k, o, v.l)) });
+    res.json({ ok: true, opdrachten: (v.k.opdrachten || []).map(o => Object.assign(beeld(v.k, o, v.l), { reacties: reactiesVoor(v.k, o, v.l, !!req.body.profielId) })) });
   });
 
   router.post('/school/opdracht/inleveren', (req, res) => {

@@ -81,7 +81,7 @@ window.SPart.opdrachten = function () {
             '<button class="knop" data-uitstel="' + esc(o.id) + '">Geef uitstel</button></div>' : '') +
           '<div data-werkvak="' + esc(o.id) + '"></div></div>';
       }).join('') || '<p class="stil">Nog geen opdrachten.</p>';
-      bind();
+      bind(); P.opdrachtreacties();
       if (OPEN) lees(OPEN[0], OPEN[1]);
     });
   }

@@ -424,7 +424,7 @@ test('elke voorziening overleeft het contract waarmee de crashproef haar aanroep
     gezinscode: 'GC-1', profiel: { id: 'kind-1' }, toets: { id: 't1' }, vragen: [{ id: 'q1' }],
     module: { id: 'm1', stukken: [{ id: 'st1' }] }, modules: [{ moduleId: 'm1', klasCode: 'KLAS-1', merk: 'a1' }], opdracht: { id: 'o1' }, bijlage: { id: 'bij1' },
     leerlijn: { id: 'l1', rev: 1, opzet: { blokken: [{ id: 'blok1' }] } },
-    opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], teLezen: [{ id: 'in2' }] }] } });
+    opdrachten: [{ id: 'o1', inzendingen: [{ id: 'in1' }], reacties: { mijn: [{ id: 'r1' }] }, teLezen: [{ id: 'in2' }] }] } });
   const tokenVoor = () => 'token';
   /* `anderToken` hoort hier sinds de tik een voorziening is (14 september 2026): die
      haalt een verse tikcode bij het TWEEDE lid, want kern/pay/tik.js weigert je eigen

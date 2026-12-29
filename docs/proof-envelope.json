@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "14cca3de70806f9a1f915a7e479f5a8faca8f8eb"
+        "sha": "72a8fc683a6054b9951a29f6d2b2b41a40eb0762"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "d89721df1ba7394beac21de5ecf8fb54a8b480db"
+        "sha": "a5c5fc03dcdaaf867461c352971cddd6657c59bd"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "4c1f66bc5d2dacb2f1e5858efd089e53993e211e"
+        "sha": "5d7eac86393ee482ca5f660e15a42498c16410d7"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "8d9ae76f130a76bb111dbefcf61be1cf8eb6cca9"
+        "sha": "91b31dcf781caec37ba57f1e60e6d4ac9c4299dc"
       }
     },
     {
@@ -125,7 +125,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "90bf3609ce09285ebd6e74649fd50c3eb5684fb2"
+        "sha": "be07dc6b0c1005b96abc2e886305097ac723cb40"
       }
     },
     {
@@ -221,7 +221,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "3a073a059571d158f912f5cbfe9ac0213831060a"
+        "sha": "cc5061414096192701bd54cfeaa63ae68e761e34"
       }
     },
     {
@@ -384,7 +384,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "999966d97d257899f1734c1033a0332a4417d483"
+        "sha": "2ff08cdc39fdaf84c9895e78b5717c88d242aceb"
       }
     },
     {
@@ -956,7 +956,7 @@
             },
             {
               "path": "test/herhaaltransformatie.test.js",
-              "blob": "999966d97d257899f1734c1033a0332a4417d483"
+              "blob": "2ff08cdc39fdaf84c9895e78b5717c88d242aceb"
             },
             {
               "path": "test/fixtures/cure-git-paden.cjs",
@@ -980,7 +980,7 @@
             },
             {
               "path": "scripts/lib/herhaaltransformatie.js",
-              "blob": "3a073a059571d158f912f5cbfe9ac0213831060a"
+              "blob": "cc5061414096192701bd54cfeaa63ae68e761e34"
             }
           ]
         },
@@ -992,11 +992,11 @@
           "sources": [
             {
               "path": "test/herhaaltransformatie.test.js",
-              "blob": "999966d97d257899f1734c1033a0332a4417d483"
+              "blob": "2ff08cdc39fdaf84c9895e78b5717c88d242aceb"
             },
             {
               "path": "docs/cure.md",
-              "blob": "90bf3609ce09285ebd6e74649fd50c3eb5684fb2"
+              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
             }
           ]
         }
@@ -1093,7 +1093,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "4c1f66bc5d2dacb2f1e5858efd089e53993e211e"
+              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
             }
           ]
         },
@@ -1129,7 +1129,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "90bf3609ce09285ebd6e74649fd50c3eb5684fb2"
+              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
             }
           ]
         }
@@ -1211,7 +1211,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "4c1f66bc5d2dacb2f1e5858efd089e53993e211e"
+              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
             }
           ]
         },
@@ -1243,7 +1243,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "90bf3609ce09285ebd6e74649fd50c3eb5684fb2"
+              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
             }
           ]
         }
@@ -1335,7 +1335,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "4c1f66bc5d2dacb2f1e5858efd089e53993e211e"
+              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
             }
           ]
         },
@@ -1375,7 +1375,155 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "90bf3609ce09285ebd6e74649fd50c3eb5684fb2"
+              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "version": 1,
+      "taskId": "cure-transform-git-environment",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/lib/herhaaltransformatie.js",
+        "test/herhaaltransformatie.test.js",
+        "docs/cure.md",
+        "MUTATIES.json"
+      ],
+      "sources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
+        },
+        {
+          "path": "scripts/mutatie.js",
+          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "De patchlezer erft GIT_* terwijl boomlezing en overige transformatieaanroepen die wissen.",
+          "rationale": "Een geerfde GIT_DIR kan bronlezing naar een andere repository verplaatsen; reproduceer dit in een synthetische subprocess. De bestaande CURE-bron is onderzocht op inspectionCommit en gebonden in inspectionSources; de PR-basis bevat de oorspronkelijke eigenaar en normen.",
+          "validationPlan": "Afwijkende GIT_DIR, GIT_WORK_TREE en GIT_INDEX_FILE in een kindproces; voor/na-counterexample, binaire patch en bestaande transformatieproeven.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/mutatie.js",
+            "MUTATIES.json",
+            "NORM.json"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "Twee Git-aanroeppaden binnen dezelfde transformatie hebben verschillende omgevingsregels.",
+          "rationale": "Hergebruik de bestaande lokale wrapper met expliciete binaire uitvoer. De bestaande CURE-bron is onderzocht op inspectionCommit en gebonden in inspectionSources; de PR-basis bevat de oorspronkelijke eigenaar en normen.",
+          "validationPlan": "Afwijkende GIT_DIR, GIT_WORK_TREE en GIT_INDEX_FILE in een kindproces; voor/na-counterexample, binaire patch en bestaande transformatieproeven.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/mutatie.js",
+            "MUTATIES.json",
+            "NORM.json"
+          ]
+        },
+        "retirement": {
+          "decision": "planned",
+          "finding": "De afzonderlijke diff-aanroep dupliceert procesopties.",
+          "rationale": "Verwijder die duplicatie zonder een nieuwe algemene Git-laag te bouwen. De bestaande CURE-bron is onderzocht op inspectionCommit en gebonden in inspectionSources; de PR-basis bevat de oorspronkelijke eigenaar en normen.",
+          "validationPlan": "Afwijkende GIT_DIR, GIT_WORK_TREE en GIT_INDEX_FILE in een kindproces; voor/na-counterexample, binaire patch en bestaande transformatieproeven.",
+          "sources": [
+            "scripts/herhaalpakket.js",
+            "scripts/mutatie.js",
+            "MUTATIES.json",
+            "NORM.json"
+          ]
+        }
+      },
+      "inspectionCommit": "a2a749eba8edef34b0a4356304793edad462b33b",
+      "inspectionSources": [
+        {
+          "path": "scripts/lib/herhaaltransformatie.js",
+          "blob": "3a073a059571d158f912f5cbfe9ac0213831060a"
+        },
+        {
+          "path": "scripts/lib/ci-beleidsgrens.js",
+          "blob": "fd4dc4dc799630c9d3a89ab2d7ae8378f4b736a6"
+        },
+        {
+          "path": "test/herhaaltransformatie.test.js",
+          "blob": "999966d97d257899f1734c1033a0332a4417d483"
+        },
+        {
+          "path": "docs/cure.md",
+          "blob": "90bf3609ce09285ebd6e74649fd50c3eb5684fb2"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "4c1f66bc5d2dacb2f1e5858efd089e53993e211e"
+        }
+      ],
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Patchlezing gebruikt dezelfde expliciete repository en gefilterde Git-omgeving als bronvoorwaarden en toepassing.",
+          "remaining": "Geen algemene sandbox of semantische gelijkwaardigheidsclaim; andere Git-aanroepers vallen buiten deze meting.",
+          "verification": "Tegenvoorbeeld faalt op de oude implementatie (14/15 groen); 93 gecombineerde tests groen. Gerichte mutatie: 15 groen, een assertiefout, 15 groen na herstel.",
+          "sources": [
+            {
+              "path": "scripts/lib/herhaaltransformatie.js",
+              "blob": "cc5061414096192701bd54cfeaa63ae68e761e34"
+            },
+            {
+              "path": "test/herhaaltransformatie.test.js",
+              "blob": "2ff08cdc39fdaf84c9895e78b5717c88d242aceb"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "De patchlezer hergebruikt de lokale Git-wrapper met expliciete binaire uitvoer.",
+          "remaining": "Geen algemene Git-abstractielaag of consolidatie van productdomeinen toegevoegd.",
+          "verification": "Binaire bytes blijven intact; afwijkende GIT_DIR, worktree, index en configuratie veranderen de bronkeuze niet.",
+          "sources": [
+            {
+              "path": "scripts/lib/herhaaltransformatie.js",
+              "blob": "cc5061414096192701bd54cfeaa63ae68e761e34"
+            },
+            {
+              "path": "test/herhaaltransformatie.test.js",
+              "blob": "2ff08cdc39fdaf84c9895e78b5717c88d242aceb"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "improved",
+          "summary": "De afzonderlijke procesaanroep voor git diff is verwijderd.",
+          "remaining": "Geen productcode of aanvullende dynamisch aangeroepen implementatie veilig te verwijderen binnen deze scope.",
+          "verification": "Bestaande reparatie-, toevoegings- en verwijderingsproeven blijven groen; geen nieuwe module.",
+          "sources": [
+            {
+              "path": "scripts/lib/herhaaltransformatie.js",
+              "blob": "cc5061414096192701bd54cfeaa63ae68e761e34"
+            },
+            {
+              "path": "test/herhaaltransformatie.test.js",
+              "blob": "2ff08cdc39fdaf84c9895e78b5717c88d242aceb"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
             }
           ]
         }

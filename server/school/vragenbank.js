@@ -20,7 +20,7 @@ const { zoals } = maakBank;
 const { leesVragen, MAX_VRAGEN, MAX_OPTIES, MAX_OOK } = require('./vraag-lezer');
 
 const MAX_BANK = 1000, MAX_BYTES = 4 * 1024 * 1024;
-const VAN_ANDER = 'Deze vraag is gedeeld door een andere klas. Neem hem over in uw eigen bank om hem aan te passen.';
+const VAN_ANDER = 'Deze vraag is gedeeld door een andere klas. Neem hem over in uw eigen vragenbank om hem aan te passen.';
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 const hoekjes = (t) => String(t == null ? '' : t).replace(/</g, '‹').replace(/>/g, '›');
 

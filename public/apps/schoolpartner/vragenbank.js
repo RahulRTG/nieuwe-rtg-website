@@ -88,7 +88,7 @@ window.SPart.vragenbank = function () {
   function open(id) {
     var v = lijst.filter(function (x) { return x.id === id; })[0]; if (v) vul(v, true);
   }
-  // `zelf`: deze vraag wijzigen; anders wordt het een nieuwe in uw eigen bank
+  // `zelf`: deze vraag wijzigen; anders wordt het een nieuwe in uw eigen vragenbank
   function vul(v, zelf) {
     bewerk = zelf ? v.id : null; van = zelf ? null : v.id; q('vbKop').textContent = zelf ? 'Vraag wijzigen' : 'Nieuwe vraag, overgenomen van een collega';
     q('vbDoel').value = v.doel; q('vbVraag').value = v.vraag; q('vbOpties').value = (v.opties || []).join('\n');

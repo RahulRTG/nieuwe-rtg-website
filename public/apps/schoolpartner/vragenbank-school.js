@@ -1,7 +1,7 @@
 /* RTG School Partner: de vragenbank van de hele school. Hoort bij vragenbank.js.
 
    Er staat bij van wie een vraag komt. Wijzigen kan alleen de klas die hem deelde
-   of de directie; ieder ander neemt hem over in de eigen bank. */
+   of de directie; ieder ander neemt hem over in de eigen vragenbank. */
 window.SPart = window.SPart || {};
 window.SPart.vragenSchool = function (d, stand) {
   var P = window.SPart, esc = P.esc, vak = document.getElementById('vbSchool');

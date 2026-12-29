@@ -1145,7 +1145,7 @@ de gekozen modules daarna als concept in de klas, alles of niets.
 
 Een klas heeft een eigen vragenbank (`school/vragenbank.js`, regels in
 `school/vraag-regels.js`): keuzevragen en korte antwoorden, elk bij een leerdoel. Bij
-het maken van een toets kiest de leraar tussen verse opgaven en de eigen bank.
+het maken van een toets kiest de leraar tussen verse opgaven en de eigen vragenbank.
 
 - **Vragen van elders komen als voorstel binnen**: QTI 1.2 (ook uit Common
   Cartridge), QTI 2 en 3, en Moodle XML. Er wordt pas bewaard met een leerdoel en
@@ -1163,7 +1163,7 @@ het maken van een toets kiest de leraar tussen verse opgaven en de eigen bank.
 - **Een leerdoel dat om een opdracht vraagt, krijgt ook hier geen toetsvraag.**
 - **De school heeft ook een vragenbank** (`school/vraag-bank.js`, `vraag-deel.js`).
   Delen verhuist een vraag, zodat er nooit twee versies zijn. Collega's gebruiken
-  hem in hun toetsen of nemen hem over in de eigen bank, met het gebruiksrecht
+  hem in hun toetsen of nemen hem over in de eigen vragenbank, met het gebruiksrecht
   erbij. Wijzigen, terughalen en verwijderen kan alleen de klas die hem deelde, of
   de directie. Een andere school ziet niets. Hooguit 5000 vragen per school.
 - De bestanden in de proef zijn zelf gemaakt; een echte export is nog niet geprobeerd.

@@ -1,4 +1,4 @@
-/* School (deelmodule): welke vragen een klas mag gebruiken -- haar eigen bank en
+/* School (deelmodule): welke vragen een klas mag gebruiken -- haar eigen vragenbank en
    die van de school. Hoort bij ./vragenbank.js.
 
    EEN VRAAG STAAT OP EEN PLEK. Delen verhuist hem van de klas naar de school en

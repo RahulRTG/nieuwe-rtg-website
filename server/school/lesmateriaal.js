@@ -19,6 +19,7 @@ const { datum } = require('../lib/klok');
 const { SOORTEN, MAX_STUKKEN, moduleAf, kring } = require('../kern/lesroute');
 
 const { leesEigen } = require('./lesmateriaal-herkomst');
+const { kopieerStukken } = require('./lesmateriaal-kopie');
 const maakMeelezen = require('./lesmateriaal-meelezen');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
@@ -77,6 +78,8 @@ module.exports = (sctx) => {
     const dicht = meelezen.magOpen(k, oud, velden);
     return dicht ? { error: dicht } : { velden };
   }
+  // uit welke leerlijn van de school een module komt, met de naam zoals de klas hem kreeg
+  const lijnNaam = (k, m) => (m.lijn && ((k.leerlijnen || []).find(x => x.id === m.lijn.id) || {}).naam) || null;
   const vol = (k) => (k.modules || []).length >= MAX_MODULES;
 
   router.post('/school/module/maak', (req, res) => {
@@ -106,7 +109,7 @@ module.exports = (sctx) => {
     const t = nu();
     res.json({ ok: true, leerlingen: (k.leerlingen || []).length, school: !!k.schoolCode, meelezenMoet: meelezen.moet(k),
       modules: (k.modules || []).map(m => ({ id: m.id, titel: m.titel, intro: m.intro, vanaf: m.vanaf, na: m.na,
-        zichtbaar: m.zichtbaar, stukken: m.stukken, meelees: maakMeelezen.standVan(m),
+        zichtbaar: m.zichtbaar, stukken: m.stukken, lijn: lijnNaam(k, m), meelees: maakMeelezen.standVan(m),
         af: m.stukken.length ? (k.leerlingen || []).filter(l => moduleAf(k, m, l.sleutel, t)).length : 0 })),
       uitleg: 'U ziet hoeveel leerlingen een module af hebben, niet wie of hoe lang ze keken.' });
   });
@@ -130,20 +133,7 @@ module.exports = (sctx) => {
     const m = zoek(van, req.body.moduleId);
     if (!m) return res.status(404).json({ error: 'Module niet gevonden in die klas.' });
     if (vol(naar)) return res.status(400).json({ error: 'Deze klas zit aan het maximum van ' + MAX_MODULES + ' modules.' });
-    const stukken = []; let overgeslagen = 0;
-    const opdrachten = [];
-    for (const s of m.stukken) {
-      const kopie = Object.assign({}, s, { id: rid(4) });
-      if (s.soort === 'toets') { overgeslagen++; continue; } // een toets hoort bij de klas die hem maakt
-      if (s.soort === 'opdracht') {
-        const o = (van.opdrachten || []).find(x => x.id === s.ref);
-        if (!o) { overgeslagen++; continue; }
-        const n = Object.assign(JSON.parse(JSON.stringify(Object.assign({}, o, { werk: {}, bijlagen: {}, peer: null, uitstel: {}, groepen: [] }))),
-          { id: rid(5), deadline: null, status: 'open', at: nu() });
-        opdrachten.push(n); kopie.ref = n.id;
-      }
-      stukken.push(kopie);
-    }
+    const { stukken, opdrachten, overgeslagen } = kopieerStukken(m.stukken, van.opdrachten, sctx);
     const nieuw = { id: rid(5), at: nu(), gedaan: {}, titel: m.titel, intro: m.intro, vanaf: null, na: null, zichtbaar: false, stukken };
     naar.opdrachten = opdrachten.concat(naar.opdrachten || []);
     naar.modules = (naar.modules || []).concat([nieuw]);

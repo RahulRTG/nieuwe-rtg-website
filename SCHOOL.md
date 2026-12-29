@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 96 modules, **258 endpoints** | `server/school/` |
+| schooladministratie (server) | 100 modules, **265 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **258 van 258** endpoints verantwoord (255 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **265 van 265** endpoints verantwoord (262 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -406,7 +406,7 @@ worden -- door de school, door ons, door een toezichthouder.
 | Een AI-tekst die iets vaststelt wordt gemeld | keuring op besluitende zinsdelen | **ja** -- de tekst wordt gemeld, niet stil bijgeschaafd |
 | Geen hulpvraag raakt zoek | SLA + opvolgbewijs | **ja** sinds 19 augustus 2026 (`test/opvolging.test.js`), met mutatie beproefd |
 | 114 talen | vertaaldekking, gerekend uit de tabel zelf | **dekking ja** (`test/taaldekking.test.js`): 114 talen in het register, 113 van de 113 doeltalen met alle 30 kernwoorden; **kwaliteit ongemeten** -- er is nog nooit een spreker langs deze tabel gelopen |
-| Elk endpoint heeft een scherm | registertoets | **ja**, 258 van 258 (gemeten 28 december 2026; 255 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
+| Elk endpoint heeft een scherm | registertoets | **ja**, 265 van 265 (gemeten 29 december 2026; 262 met een scherm, 3 met naam en reden in OPEN -- zie test/schoolschermen.test.js) |
 | Een leerling ziet vooraf waarop wordt gelet | rubric in het antwoord vóór het inleveren | **ja** (`test/schoollesruimte.test.js`) |
 | Anoniem beoordelen lekt geen naam | geen naam en geen sleutel in lijst of inzending tot het oordeel er is | **ja** (`test/schoollesruimte.test.js`) |
 | Feedback van een klasgenoot gaat eerst langs de leraar | niets bereikt een leerling vóór de vrijgave | **ja** (`test/schoollesruimte.test.js`) |
@@ -1184,6 +1184,30 @@ voordat de klas hem ziet (`school/lesmateriaal-meelezen.js`).
   vakinhoudelijke goedkeuring door RTG; die loopt via het nakijkscherm voor
   vakspecialisten.
 
+### Eigen leerlijnen en cursussen
+
+Een school stelt zelf een leerlijn of cursus samen uit lessen die haar leraren al
+gebruiken (`school/leerlijn.js`, `leerlijn-regels.js` en `leerlijn-klas.js`). Een
+leerlijn is een rij blokken; een blok heeft leerdoelen van RTG, eigen doelen in
+woorden, een aantal weken en lessen.
+
+- **Leraren maken, de directie stelt vast.** Een klas werkt alleen met een
+  vastgestelde versie. Een wijziging is weer een concept, en wie vaststelt moet
+  precies die tekst voor zich hebben gehad. De laatste tien versies blijven staan.
+- **Een les is een kopie, zonder iets van een kind.** Een opdracht gaat mee als
+  sjabloon; een toets niet, die hoort bij de klas die hem maakt.
+- **In de klas komen de lessen als concept.** De leraar opent ze zelf, en meelezen
+  blijft gelden. Nog een keer starten geeft geen dubbele lessen. Een nieuwe versie
+  van een les komt naast de oude, want in de oude zit werk van leerlingen.
+- **Een eerste dag telt schoolweken door**, zonder vakanties; dat staat erbij.
+- **De leerling ziet zijn blokken**, wat hij er leert en welke les open is. Geen
+  percentage en geen vergelijking.
+- **Nakijken is geen goedkeuring.** Het scherm noemt een blok zonder les, een
+  leerdoel zonder les, voorkennis die te laat komt en verlopen gebruiksrecht. Bij
+  eigen doelen heeft RTG geen oefeningen of toetsvragen, en RTG keurt de inhoud niet.
+- **Een cursus is een klas.** Wie over klassen heen een groep wil, maakt daar een
+  klas voor; er is geen aparte inschrijving op een cursus.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1266,7 +1290,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 2. Universal Knowledge | de Fabric | 195 leerdoelen met voorkennis; geen versie per leerdoel |
 | 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen, en een collega van dezelfde school kan meelezen vóór publicatie; geen vakinhoudelijke redactie |
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
-| 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
+| 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | **uitgebreid**: School heeft eigen leerlijnen en cursussen, van concept tot in de klas (§17). Geen diploma's, studiepunten of inschrijving over klassen heen |
 | 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een vragenbank per klas en een voor de hele school (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. |
 | 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |
 | 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word, PowerPoint, pdf en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |

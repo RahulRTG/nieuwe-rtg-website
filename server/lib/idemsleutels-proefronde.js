@@ -43,6 +43,13 @@ const SLEUTELS = {
   'POST /api/foundation/school/module/meelees-oordeel': { nietIdempotent: true, waarom: 'gaat een les terug naar een eerdere tekst, dan is hetzelfde oordeel weer nieuw; de route zelf legt een geldend oordeel niet twee keer vast' },
   'POST /api/foundation/school/module/meelees-lijst': { leest: true },
   'POST /api/foundation/school/directie/meelezen': { nietIdempotent: true, waarom: 'een stand aan of uit; heen en terug moet elke keer doorgaan, en dezelfde stand geeft ongewijzigd' },
+  'POST /api/foundation/school/leerlijn/zet': { zelfdeVerzoek: true, nietMet: 'leerlijnId' }, // naam, verplicht; met leerlijnId werkt hij bij
+  'POST /api/foundation/school/leerlijn/les': { nietIdempotent: true, waarom: 'gaat een les terug naar een eerdere tekst, dan hoort dezelfde oproep opnieuw te werken; staat hij er al zo in, dan verandert er niets' },
+  'POST /api/foundation/school/leerlijn/stand': { nietIdempotent: true, waarom: 'sluiten, openen en weer sluiten moet elke keer doorgaan; dezelfde stand geeft ongewijzigd' },
+  'POST /api/foundation/school/leerlijn/start': { nietIdempotent: true, waarom: 'na het weghalen van een les zet dezelfde oproep hem terug; staat alles er al, dan verandert er niets' },
+  'POST /api/foundation/school/leerlijn/lijst': { leest: true },
+  'POST /api/foundation/school/leerlijn/open': { leest: true },
+  'POST /api/foundation/school/leerlijn/klas': { leest: true },
   'POST /api/foundation/school/vraag/weg': { zelfdeVerzoek: true },        // op id, en een id komt nooit terug
   'POST /api/foundation/school/vraag/lees': { nietIdempotent: true,
     waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },

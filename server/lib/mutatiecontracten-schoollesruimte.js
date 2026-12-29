@@ -21,6 +21,8 @@ const DIRECTIE = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
   uitleg: 'de schoolcode plus het beheertoken van DIE school (school/poorten.js schoolVan); een personeeltoken krijgt 403' };
 const COLLEGA = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
   uitleg: 'de schoolcode plus het token van een actief personeelslid van DIE school (school/poorten.js personeelVan); een ander token krijgt 403' };
+const MAKER = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
+  uitleg: 'de schoolcode plus het beheertoken, of het token van een actieve docent of mentor van DIE school (school/leerlijn.js maker); vaststellen en sluiten alleen met het beheertoken; anders 403' };
 const LEERLING = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
   uitleg: 'de gezinssessie plus een plek in DIE klas (school/poorten.js klasLeerling); een ander gezin of een andere klas krijgt 403' };
 
@@ -33,6 +35,8 @@ const zetIn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolinvoer.test.js: ' + gemeten; return r; };
 const zetMee = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolmeelezen.test.js: ' + gemeten; return r; };
+const zetLijn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolleerlijn.test.js: ' + gemeten; return r; };
 const zetVraag = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolvragenbank.test.js: ' + gemeten; return r; };
 /* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
@@ -78,6 +82,13 @@ const CONTRACTEN = Object.fromEntries([
   zetMee('module/meelees-oordeel', COLLEGA, 'hetzelfde oordeel een tweede keer verandert niets, ook de tijd niet'),
   leest('module/meelees-lijst', COLLEGA),
   zetMee('directie/meelezen', DIRECTIE, 'dezelfde keuze een tweede keer geeft ongewijzigd en geen tweede regel in het journaal'),
+  zetLijn('leerlijn/zet', MAKER, DUBBELTIK + '; met leerlijnId geeft dezelfde opzet ongewijzigd'),
+  zetLijn('leerlijn/les', MAKER, 'dezelfde les een tweede keer geeft ongewijzigd en geen tweede exemplaar'),
+  zetLijn('leerlijn/stand', MAKER, 'twee keer vaststellen geeft een versie en een regel in het journaal'),
+  zetLijn('leerlijn/start', KLAS, 'twee keer starten geeft een keer de lessen'),
+  leest('leerlijn/lijst', MAKER),
+  leest('leerlijn/open', MAKER),
+  leest('leerlijn/klas', KLAS),
   zet('module/zet', KLAS, TWEEMAAL),
   zet('module/weg', KLAS, TWEEMAAL),
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),

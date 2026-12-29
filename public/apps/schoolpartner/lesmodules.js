@@ -100,7 +100,7 @@ window.SPart.lesmodules = function () {
     var M = P.meeleesModule;
     q('modLijst').innerHTML = (MODULES.map(function (m) {
       return '<div class="item"><span><b>' + esc(m.titel) + '</b> <span class="stil">' + m.stukken.length + (m.stukken.length === 1 ? ' stuk · ' : ' stukken · ') +
-        (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + '</span>' + M.regel(m) + '</span><span>' + M.knop(m, school) +
+        (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + (m.lijn ? ' · ' + esc(m.lijn) : '') + '</span>' + M.regel(m) + '</span><span>' + M.knop(m, school) +
         '<button class="knop" data-mod="' + esc(m.id) + '">Pas aan</button> <button class="knop" data-modweg="' + esc(m.id) + '">Verwijder</button></span></div>';
     }).join('') || '<p class="stil">Nog geen modules.</p>') +
       '<p class="stil">' + esc(uitleg) + '</p>' +
@@ -146,6 +146,7 @@ window.SPart.lesmodules = function () {
       if (r.body.error) return;
       MODULES = r.body.modules;
       lijst(r.body.leerlingen, r.body.uitleg, r.body.school);
+      P.leerlijnVers(MODULES);
       if (opnieuw || !q('modTitel')) vorm();
     });
   }

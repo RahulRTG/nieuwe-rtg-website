@@ -55,6 +55,8 @@
       '<select class="veld" id="dpTaalStand" aria-label="Hoeveel steun"><option value="volledig">volledig</option>' +
       '<option value="instructie">alleen de vraagstelling</option><option value="geen">geen</option></select>' +
       '<button class="knop" id="dpTaal" type="button">Vastleggen</button></div></div>';
+    h += '<div class="kaart"><div class="kop">Leerlijnen en cursussen van de school</div>' +
+      '<p class="stil">Docenten stellen ze samen uit hun lessen. Pas als u er een vaststelt, kan een klas ermee werken. RTG keurt de inhoud niet.</p><div id="dpLeerlijnen"></div></div>';
     h += '<div class="kaart" id="dpBijlagen"></div><div class="kaart" id="dpMeelezen"></div>';
     w.innerHTML = h;
   }
@@ -74,6 +76,9 @@
     window.SPart.meelezenkeuze(w.querySelector('#dpMeelezen'), laatste.meelezenVerplicht, function (v) {
       return api('/school/directie/meelezen', Object.assign({ schoolCode: S.code, beheerToken: S.token }, v));
     }, meld);
+    window.SPart.leerlijnen(w.querySelector('#dpLeerlijnen'), function (pad, v) {
+      return api(pad, Object.assign({ schoolCode: S.code, beheerToken: S.token }, v));
+    }, null, esc, meld);
     w.querySelector('#dpRapport').addEventListener('click', function () { rapport(esc); });
     /* Het taalbeleid per vak. Hier en niet bij de leraar, want dit is een
        schoolbesluit -- en de server zet een taalvak terug naar wat het toelaat

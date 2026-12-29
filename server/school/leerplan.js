@@ -12,6 +12,8 @@ module.exports = (sctx) => {
   const { router, klasVan, poort, K } = sctx;
   const vandaag = () => datumIn(datum());
 
+  require('./leerlijn')(sctx); // eigen leerlijnen en cursussen van de school
+
   router.post('/school/leerplan/keur', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const eind = (Array.isArray(req.body.einddoelen) ? req.body.einddoelen : []).slice(0, 50).map(String);

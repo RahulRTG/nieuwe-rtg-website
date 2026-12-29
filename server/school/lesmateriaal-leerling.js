@@ -2,7 +2,9 @@
    en dit heb ik gelezen. Hoort bij ./lesmateriaal.js, dat de grenzen opschrijft.
    Een ouder kijkt mee; afvinken doet het kind zelf. */
 const { DOELEN } = require('../kern/leerstof');
-const { ZELF_AF, stukAf, toegang, gebruikDicht } = require('../kern/lesroute');
+const { ZELF_AF, stukAf, moduleAf, toegang, gebruikDicht } = require('../kern/lesroute');
+
+const { voorLeerling } = require('./leerlijn-klas');
 
 module.exports = (sctx, { zoek, vandaag }) => {
   const { router, save, nu, klasLeerling } = sctx;
@@ -10,7 +12,7 @@ module.exports = (sctx, { zoek, vandaag }) => {
   router.post('/school/module/mijn', (req, res) => {
     const v = klasLeerling(req, res, false); if (!v) return;
     const { k, l } = v; const t = nu(), dag = vandaag();
-    res.json({ ok: true, modules: (k.modules || []).filter(m => m.zichtbaar).map(m => {
+    res.json({ ok: true, leerlijnen: voorLeerling(k, m => moduleAf(k, m, l.sleutel, t)), modules: (k.modules || []).filter(m => m.zichtbaar).map(m => {
       const toe = toegang(k, m, l.sleutel, dag, t);
       // een dichte module laat zien DAT hij er is, niet wat erin staat
       return { id: m.id, titel: m.titel, intro: m.intro, open: toe.open, waarom: toe.waarom || null,

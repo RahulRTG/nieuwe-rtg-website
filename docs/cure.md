@@ -1300,3 +1300,42 @@ zonder skips: weerlegging, onbekend bewijs en budgetuitputting worden ontdekt.
 De brongebonden registratie staat in `MUTATIES.json`, met artefacten in
 `../cure-causal-recipe-proof/`. Eerdere transformatie-mutaties blijven
 historische kwalificaties van hun eigen bronbeelden.
+
+### Hergebruik van de padreparatie in mutatiebewijs
+
+Dezelfde probleemklasse is aangetroffen in `mutationproof-capture.changes`: twee
+lokale Git-aanroepen trimden uitvoer en splitsten bestandsnamen op regeleinden.
+Daardoor kon de registratie gewijzigde, verwijderde of ongevolgde bronbestanden
+met bijzondere namen verkeerd benoemen. Dit is nieuw ontdekte bestaande schuld,
+geen door deze wijziging geïntroduceerde regressie.
+
+De registratie gebruikt nu `basis.gewijzigdePaden`, met ongevolgde paden en
+zonder rename-vouwing. Zo blijven beide kanten van hernoeming zichtbaar. De
+bestaande capture blijft een verdwenen bron weigeren. Exacte padnamen,
+inhoudshashes, symlinkweigering en de uitsluiting van alleen `MUTATIES.json`
+blijven behouden. Twee lokale padlezingen verdwijnen; geen nieuwe lezer,
+architectuurlaag of schuldregister.
+
+Tien nieuwe toetsen gebruiken echte tijdelijke Git-repositories voor index-,
+werkboom- en ongevolgde wijzigingen, beide quotePath-instellingen, tabs,
+regeleinden, aanhalingstekens, Unicode, randspaties, pathspec-tekens, hernoeming,
+verwijdering, ongewijzigde bron en symlinks. Een grensproef levert ongeldige
+UTF-8-padbytes aan de bestaande lezer. Acht toetsen faalden vóór de reparatie;
+na de reparatie slagen alle twaalf capture-toetsen. De bestaande VM-protocolproef
+laadt de echte gedeelde lezer met een procesfixture; hij simuleert PostgreSQL
+en Redis en is geen containerintegratiebewijs. De gecombineerde zes suites
+slagen met 31 toetsen op Node 26.15.1, zonder skips.
+
+De voorafgaande Envelope-inspectie valideert haar brongebonden beoordelingen,
+maar meldt `INSUFFICIENT_CONTEXT`: de algemene architectuurindex dekt de
+HTTP-afhankelijkheden niet volledig en een PR-snapshot ontbrak. Deze stand is
+behouden in `.release/cure/mutation-path-preflight.json`, niet als groen
+gepresenteerd. De huidige open PR-bestanden zijn apart op de geraakte
+codepaden gecontroleerd; er was geen overlap. Volledige CI en onafhankelijke
+beoordeling blijven afzonderlijk nodig.
+
+Dit is een gekwalificeerde extra variant van de bestaande padreparatie, geen
+algemene AST-immuniteit. Onderzoek naar een AST-regel vond ook wrapperaanroepen
+waarvan de betekenis niet uit een tekstpatroon vaststaat. Er is daarom geen
+onbewezen brede blokkeerregel toegevoegd. Overige Git-padlezers blijven
+onderzoekssignalen totdat hun gedrag afzonderlijk is beproefd.

@@ -114,7 +114,7 @@ test('een hernoeming blijft als twee te inspecteren kanten zichtbaar', t => {
 
 test('de bestaande lokale en CI-voorbereiding verplicht de kandidaatcontrole', () => {
   const { STAPPEN } = require('../scripts/lib/pr-voorbereiding');
-  assert.deepEqual(STAPPEN[0], { fase: 'bron', id: 'cure-inspectie', script: 'scripts/codearchitect.js', args: ['verify-candidate'] });
+  assert.deepEqual(STAPPEN[0], { fase: 'bron', id: 'cure-inspectie', script: 'scripts/codearchitect.js', args: ['verify-candidate'] }, 'CURE-inspectie moet de bronfase bewaken');
   const workflow = fs.readFileSync(path.join(__dirname, '../.github/workflows/ci.yml'), 'utf8');
   assert.match(workflow, /RTG_CURE_BASIS:.*github\.event\.pull_request\.base\.sha.*github\.event\.before/);
   const { beleidsbestand } = require('../scripts/lib/ci-beleidsgrens');

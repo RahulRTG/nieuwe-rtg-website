@@ -4,8 +4,8 @@
     "server/kern/gastzorg-profiel.js"
   ],
   "stempel": {
-    "op": "2026-12-29T17:44:54.148Z",
-    "commit": "09777578",
+    "op": "2026-12-29T18:40:05.998Z",
+    "commit": "4537a4fc",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/doorwerking.js",

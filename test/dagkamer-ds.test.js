@@ -34,11 +34,11 @@ test('kalender gebruikt canonieke gevulde chips en zeven bruikbare weekacties',(
 test('notitie gebruikt dezelfde editor met native open/Escape/focus en behoud bij dubbele opening',()=>{
  const source=read('public/apps/notities/app/app-02.js'),nodes={},events={};let focused;
  const node=id=>nodes[id]||(nodes[id]={id,open:false,isConnected:true,value:'',style:{},classList:{add(){},remove(){}},focus(){focused=this;},showModal(){this.open=true;},close(){this.open=false;},addEventListener(k,f){events[id+':'+k]=f;}});
- const opener=node('bron'),d={activeElement:opener};let calls=0;
+ const opener=node('bron'),d={activeElement:opener},bronnen=[];let calls=0;
  const init=source.slice(0,source.indexOf('  function vul()'));
  const close=source.slice(source.indexOf('  function dicht()'),source.indexOf("  $('#nieuwNotitie')"));
- const c={$:id=>node(id.replace(/^#/,'')),document:d,stand:{eigen:[{id:'a',titel:'Bestaat'}]},saving:false,vul(){calls++;},JSON};vm.createContext(c);vm.runInContext(init+'\n'+close,c);
- vm.runInContext("nieuw('notitie')",c);assert.equal(node('ntScrim').open,true);assert.equal(focused,node('ntTitel'));vm.runInContext("open.titel='Eigen concept';nieuw('lijst')",c);assert.equal(c.open.titel,'Eigen concept');assert.equal(calls,1);
+ const c={$:id=>node(id.replace(/^#/,'')),document:d,stand:{eigen:[{id:'a',titel:'Bestaat'}]},saving:false,vul(){calls++;},bron(n){bronnen.push(n);},JSON};vm.createContext(c);vm.runInContext(init+'\n'+close,c);
+ vm.runInContext("nieuw('notitie')",c);assert.deepEqual(bronnen,[c.open],'de geopende notitie is het werkstuk');assert.equal(node('ntScrim').open,true);assert.equal(focused,node('ntTitel'));vm.runInContext("open.titel='Eigen concept';nieuw('lijst')",c);assert.equal(c.open.titel,'Eigen concept');assert.equal(calls,1);
  let prevented=false;events['ntScrim:cancel']({preventDefault(){prevented=true;}});assert.ok(prevented);assert.equal(node('ntScrim').open,false);assert.equal(focused,opener);
  vm.runInContext("toon('a')",c);opener.isConnected=false;focused=null;vm.runInContext('dicht()',c);assert.equal(focused,null);
  assert.match(source,/class="t ds-invoer/);assert.match(read('public/apps/notities.html'),/<dialog[^>]+id="ntScrim"/);

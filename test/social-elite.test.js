@@ -216,7 +216,7 @@ test('bestaande Social-functies hebben een bedienbare ingang in hun eigen ruimte
     'pulse.html': ["api('profiel'", "api('volg'"],
     'cercle.html': ["api('cercle/club'", "api('cercle/gast/terug'"],
     'entourage.html': ["api('entourage/persoon'", "api('entourage/doc'", "api('entourage/doc/weg'"],
-    'attenties.html': ["api('attenties/relatie'", "api('attenties/gift'", "api('attenties/gift/weg'"]
+    'attenties.html': ["schrijf('attenties/relatie'", "schrijf('attenties/gift'", "schrijf('attenties/gift/weg'"]
   };
   for (const [bestand, routes] of Object.entries(verwachtingen)) {
     const html = lees('public/apps/' + bestand);

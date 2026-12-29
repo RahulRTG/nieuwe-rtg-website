@@ -18,7 +18,8 @@ function opstelling(db, bank) {
     ] }] } };
   bank = bank || new Map();
   const save = () => {};
-  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save });
+  const bewerkCollectie = require('../server/db/collectie-bewerken')({ store: 'json', db, save,
+    saveDuurzaam: () => ({ duurzaam: true }) });   // de aanvraag eist een bevestigde opslag
   const pay = { vrijgavePoort: { intern: () => null }, boekBekend: async args => {
     const boeking = bank.get(args.economischeSleutel);
     if (!boeking) return { status: 404, onbekend: true, code: 'PAY_BOEKING_ONBEKEND' };

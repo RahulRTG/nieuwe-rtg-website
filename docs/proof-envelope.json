@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5dbca0694d61e563a51c81e63546de4719586288"
+        "sha": "d6dc37021b38a28ec8f4ff732f8a91a4d9705500"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "c5b281f6184b5ad0d74b3729afe5078861bb659d"
+        "sha": "6b74caee290124411f1b7d6e0bf567b07b733726"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b5bf2b80df6f624e4cd29b93b27eb104c14a2d17"
+        "sha": "011da8a88c221dcabf857b39dff5233155b52076"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6c1815f7a76f2c2a66dac47b2212a940cfd1594a"
+        "sha": "91b5487fa091361ab705ae1593665afd08fedd21"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6d9e0b808b70d476a37652a691359e750e8c80ac"
+        "sha": "6b813900feb034bd45ce87b1ffec2e19a20116fc"
       }
     },
     {
@@ -116,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "16c70db815e711e8168dea2946e2e8e6679d5127"
+        "sha": "281539da5d1559172c4e75af0c630b1867c24e32"
       }
     },
     {
@@ -190,7 +190,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e6e38419a6d2e4b7bab13ee5fb33c01588e8f836"
+        "sha": "aeca7c926496c8278789ed1b860fec84d0d8ff72"
       }
     },
     {
@@ -199,7 +199,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e8ae36de6bd0b3f45a08bdb5adfd922fd1b0e228"
+        "sha": "0ee807dd1fccb76d1292b20a92062978dc79dec1"
       }
     },
     {
@@ -208,7 +208,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "2bf2513030ad07270d31c074728dac648c92172f"
+        "sha": "e7911726240c56ff6900ca492067f4cad14a586b"
       }
     },
     {
@@ -367,7 +367,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "42e8fd6c087cdf7cfe01dc6ba4b07ed7f715b838"
+        "sha": "1023f9ef5bea6eb2269dd21619d88e52504ffa69"
       }
     },
     {
@@ -605,7 +605,7 @@
       "assessments": {
         "debtReduction": {
           "decision": "planned",
-          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten. Remote CI vond een nieuwe workflow-expressie buiten het expliciete jobreplaycorpus; die toets ontbrak bovendien in de lokale registerpoort. De bestaande historie bewaart overgangen maar nog geen volledig brongebonden herstelverloop per garantie; herhaalde basiswaarnemingen mogen behoud niet opblazen. Een enkele gunstige meting kon een voorstel dragen; meetstabiliteit vereist herhaling binnen hetzelfde budget.",
+          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten. Remote CI vond een nieuwe workflow-expressie buiten het expliciete jobreplaycorpus; die toets ontbrak bovendien in de lokale registerpoort. De bestaande historie bewaart overgangen maar nog geen volledig brongebonden herstelverloop per garantie; herhaalde basiswaarnemingen mogen behoud niet opblazen. Een enkele gunstige meting kon een voorstel dragen; meetstabiliteit vereist herhaling binnen hetzelfde budget. Receptvoorbereiding kon buiten het vergelijkingsbudget vallen; faseovergang mag geen nieuw budget geven.",
           "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
           "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
@@ -712,9 +712,9 @@
       "results": {
         "debtReduction": {
           "outcome": "improved",
-          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten. Het expressiecorpus controleert nu de CURE-basisvoorrang en ontbrekende invoer; de bestaande markering neemt de replaytoets mee in voorbereiding. Historie rapporteert herstel, behouden meetcommits en terugkeer per garantie; onvolledige, instabiele of verouderde meting levert geen herstelverloop. Iedere basis en kandidaat wordt tweemaal in verse worktrees en processen gemeten; afwijking, ontbrekende herhaling of onbekend bewijs blokkeert voorstellen en herstelkennis.",
+          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten. Het expressiecorpus controleert nu de CURE-basisvoorrang en ontbrekende invoer; de bestaande markering neemt de replaytoets mee in voorbereiding. Historie rapporteert herstel, behouden meetcommits en terugkeer per garantie; onvolledige, instabiele of verouderde meting levert geen herstelverloop. Iedere basis en kandidaat wordt tweemaal in verse worktrees en processen gemeten; afwijking, ontbrekende herhaling of onbekend bewijs blokkeert voorstellen en herstelkennis. Het oorspronkelijke receptbudget omvat broninspectie, patch, kandidaatopbouw en opruiming; de vergelijking krijgt resterende tijd en de laatste broncontrole bewaakt het eindbesluit.",
           "remaining": "Algemene oorzaakanalyse, onafhankelijke examens, portfolio-optimalisatie en langdurige effectiviteit blijven open. Lokale instrumentproeven zijn geen volledige productkwalificatie.",
-          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten. De remote corpusfout is lokaal gereproduceerd; daarna slagen 153 replay- en CI-modeltests op Node 26.15.1 (.release/cure/replay-corpus-after.tap). Nieuwe historische uitbreiding: 113 gecombineerde instrumenttests groen en gerichte mutatie 24/3/24 op Node 26.15.1. Oude aantallen hierboven zijn historische metingen; nieuwe volledige voorbereiding kwalificeert de huidige kandidaat afzonderlijk. Stabiliteitsuitbreiding: 123 gecombineerde instrumenttests groen, mutatie 48/8/48 op Node 26.15.1; zie .release/cure/stability-after.tap en de bestaande mutatieregistratie. De eerdere historie-mutatie blijft historisch: haar fixture is aangepast aan twee processen per kolom.",
+          "verification": "313 gecombineerde CURE-, CI-model- en voorbereidingsproeven slagen op Node 26.15.1. Daarnaast 89 ketenproeven; bronfasemutatie 25/1/25 en dispatchmutatie 118/3/118. Volledige kandidaatvoorbereiding blijft afzonderlijk gemeten. De remote corpusfout is lokaal gereproduceerd; daarna slagen 153 replay- en CI-modeltests op Node 26.15.1 (.release/cure/replay-corpus-after.tap). Nieuwe historische uitbreiding: 113 gecombineerde instrumenttests groen en gerichte mutatie 24/3/24 op Node 26.15.1. Oude aantallen hierboven zijn historische metingen; nieuwe volledige voorbereiding kwalificeert de huidige kandidaat afzonderlijk. Stabiliteitsuitbreiding: 123 gecombineerde instrumenttests groen, mutatie 48/8/48 op Node 26.15.1; zie .release/cure/stability-after.tap en de bestaande mutatieregistratie. De eerdere historie-mutatie blijft historisch: haar fixture is aangepast aan twee processen per kolom. Receptbudget: 133 gecombineerde tests groen; gerichte mutatie 26/2/26 op Node 26.15.1. Oude mutaties blijven historisch gebonden; de gedeelde budgetvalidatie wijzigt ook de vergelijkerbron. Bewijs: .release/cure/recipe-budget-final.tap en MUTATIES.json.",
           "sources": [
             {
               "path": "scripts/lib/proof-envelope.js",
@@ -742,7 +742,7 @@
             },
             {
               "path": "scripts/lib/herhaalhistorie.js",
-              "blob": "e6e38419a6d2e4b7bab13ee5fb33c01588e8f836"
+              "blob": "aeca7c926496c8278789ed1b860fec84d0d8ff72"
             },
             {
               "path": "test/herhaalhistorie.test.js",
@@ -750,17 +750,25 @@
             },
             {
               "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "2bf2513030ad07270d31c074728dac648c92172f"
+              "blob": "e7911726240c56ff6900ca492067f4cad14a586b"
             },
             {
               "path": "test/herhaalvergelijking.test.js",
               "blob": "7b98e4cd0aafbe7faa571e328ae658268924e195"
+            },
+            {
+              "path": "scripts/lib/herhaaltransformatie.js",
+              "blob": "0ee807dd1fccb76d1292b20a92062978dc79dec1"
+            },
+            {
+              "path": "test/herhaaltransformatie.test.js",
+              "blob": "1023f9ef5bea6eb2269dd21619d88e52504ffa69"
             }
           ]
         },
         "consolidation": {
           "outcome": "improved",
-          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen. Herstelkennis is uitvoer van het bestaande herhaalpakket, zonder eigen opslag of autoriteit. Herhaling gebruikt dezelfde proces-, worktree- en budgetcontroles; de bestaande kolomuitvoer blijft behouden naast ruwe waarnemingen. Geen tweede uitvoerder.",
+          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten. De bestaande gesloten herleidingstabel ondersteunt uitsluitend de exacte CURE-dispatchvorm; meerdere waarden moeten dezelfde gebeurtenis delen. Herstelkennis is uitvoer van het bestaande herhaalpakket, zonder eigen opslag of autoriteit. Herhaling gebruikt dezelfde proces-, worktree- en budgetcontroles; de bestaande kolomuitvoer blijft behouden naast ruwe waarnemingen. Geen tweede uitvoerder. Vergelijking, historie en transformatie delen budgetvalidatie; geen nieuwe uitvoeringslaag.",
           "remaining": "Geen algemene semantische consolidatie of onafhankelijke bewijsautoriteit toegevoegd; bronlabels bewijzen geen volledige garantie.",
           "verification": "Voorbereidingsproeven controleren bronfasering, weigering, hergebruik en locks; semantische tegenvoorbeelden blijven behouden. De merge neemt de overige main-bronnen ongewijzigd over.",
           "sources": [
@@ -796,7 +804,7 @@
         },
         "retirement": {
           "outcome": "improved",
-          "summary": "De overlappende factuurtestwijziging is vervangen door de bestaande main-oplossing; oude padlezingen en dubbele historische lezingen verdwijnen. Geen productcomponent is verwijderd. De stabiliteitsuitbreiding verwijdert geen productcode of historische gegevens.",
+          "summary": "De overlappende factuurtestwijziging is vervangen door de bestaande main-oplossing; oude padlezingen en dubbele historische lezingen verdwijnen. Geen productcomponent is verwijderd. De stabiliteitsuitbreiding verwijdert geen productcode of historische gegevens. Dubbele historische budgetvalidatie is vervangen door de bestaande vergelijkerfunctie; geen productcode verwijderd.",
           "remaining": "Algemene veilige productretirement blijft open; volledige bestandsverwijdering via recepten vereist afzonderlijke garanties op basis en kandidaat.",
           "verification": "Main-factuurtest behouden op bytes; gerichte discovery- en retirementproeven controleren behoud en weigering. Samengevoegde mutatieregistraties behouden hun historische bronbinding en zijn geen nieuwe meting.",
           "sources": [
@@ -818,7 +826,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "6c1815f7a76f2c2a66dac47b2212a940cfd1594a"
+              "blob": "91b5487fa091361ab705ae1593665afd08fedd21"
             }
           ]
         }

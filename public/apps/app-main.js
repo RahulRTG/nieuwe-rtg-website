@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = '36107dd6';
+var RTG_BOUW = 'f5012fff';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -676,12 +676,6 @@ var RTG_BOUW = '36107dd6';
     personalOSLaadnummer++; personalOSComposition=null; personalOSPreferences=null;
     try { delete window.RTGPersonalOS; } catch(e) { window.RTGPersonalOS=null; }
     try { if (API.live) await API.call('/logout'); } catch(e){}
-    // ook op de server uit, alleen dit toestel (shared/appshell.js)
-    try {
-      const lees = k => localStorage.getItem(k);
-      await RTGApp.meldAf([lees('rtg_pda_token'), lees('rtg_sup_token'), lees('rtg_office_token'),
-        (JSON.parse(lees('rtg_werk_sessie') || '{}') || {}).lidToken]);
-    } catch(e){}
     try { localStorage.removeItem('rtg_member_token'); } catch(e){}
     try { localStorage.removeItem('rtg_actieve_tab'); } catch(e){} // de volgende gast begint op het beginscherm
     try { localStorage.removeItem('rtg_werktafel_pas'); } catch(e){} // en zijn pas reist niet mee naar de volgende
@@ -694,6 +688,12 @@ var RTG_BOUW = '36107dd6';
        of de werkruimte was ingelogd, liet die sessies staan voor de volgende
        mens op dat toestel. De lijst:  shared/adaptief/register.js; de test
        test/uitloggen-werksleutels.test.js houdt de twee gelijk. */
+    // ook op de server uit, alleen dit toestel (shared/appshell.js)
+    try {
+      const lees = k => localStorage.getItem(k);
+      await RTGApp.meldAf([lees('rtg_pda_token'), lees('rtg_sup_token'), lees('rtg_office_token'),
+        (JSON.parse(lees('rtg_werk_sessie') || '{}') || {}).lidToken]);
+    } catch(e){}
     ['rtg_pda_token', 'rtg_pda_code', 'rtg_sup_token', 'rtg_sup_station', 'rtg_office_token', 'rtg_werk_sessie']
       .forEach(function(k){ try { localStorage.removeItem(k); } catch(e){} });
     location.reload();

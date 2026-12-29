@@ -1,16 +1,21 @@
 {
  "stempel": {
-  "op": "2026-12-29T18:52:24.607Z",
-  "commit": "864c20a0",
-  "boomVuil": false,
+  "op": "2026-12-29T19:02:00.189Z",
+  "commit": "21b7e348",
+  "boomVuil": true,
   "boomAnders": 0,
   "instrument": "scripts/refundmigratie.js",
   "node": "v22.24.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/apps/app-main.js",
+    "public/apps/app-main/app-main-04.js",
+    "public/apps/app-main.js",
+    "public/apps/app-main/app-main-04.js"
+   ],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",

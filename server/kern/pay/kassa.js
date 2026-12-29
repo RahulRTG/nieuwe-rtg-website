@@ -12,6 +12,7 @@
    is een andere beweging dan deze: hier geeft een lid een KASSA toestemming, en
    daar betaalt hij zelf. Krijgt de gedeelde ctx van kern/pay/index.js. */
 'use strict';
+const { nuVast } = require('../../db/blijvend');
 
 module.exports = (ctx) => {
   const { crypto, save, nu, d, bewerkCollectie, rekPartner, boekAsync, seintje, betaaldienstKosten, db,
@@ -65,7 +66,7 @@ module.exports = (ctx) => {
       centen: k, soort: 'betaaldienstkosten', oms: 'Betaaldienstkosten, direct verrekend', ref: 'KC/' + r.claim.id + '/kosten' });
     return { uitkomst: { kosten: k }, kb };
   }
-  function naAfronden(r, u, voor) {
+  async function naAfronden(r, u, voor) {
     const supplierCode = r.claim.supplierCode;
     let kostenStatus = null;
     if (u.kosten > 0) {
@@ -79,6 +80,10 @@ module.exports = (ctx) => {
     let apart = 0;
     try { apart = (ctx.bijOntvangst(supplierCode, u.centen - u.kosten) || {}).apart || 0; } catch (e) { apart = 0; }
     save();
+    /* Dit gebeurt een keer, en de betaling staat al vast. Botst het verzoek hierna nog, dan zou het weg zijn; daarom nu.
+       Lukt dat niet, dan gaat het met het verzoek mee, zoals eerst. */
+    try { await nuVast(bewerkCollectie, { betaaldienstFees: 'lijst', waardeOormerken: 'kaart' }); }
+    catch (e) { console.error('[kassa] de vergoeding van ' + r.claim.id + ' ligt nog niet vast:', (e && e.message) || e); }
     seintje(r.codenaam);
     return { kostenStatus, apartGezet: apart };
   }

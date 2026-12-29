@@ -84,7 +84,7 @@ function volgorde(basis, ons, vast, uit) {
   let rij = namen;
   for (const k of erbij) { if (staat.has(k)) achter.set(k, rij = []); else rij.push(k); }
   const laatste = rij === namen ? [] : rij;
-  for (const k of kern) { namen.push(k); if (achter.get(k) !== laatste) namen.push(...(achter.get(k) || [])); }
+  for (const k of kern) { namen.push(k); if (achter.get(k) !== laatste) for (const x of achter.get(k) || []) namen.push(x); }
   return namen.concat(laatste).map(k => uit.get(k));
 }
 module.exports = { merge3, itemSleutel, soort, volgorde };

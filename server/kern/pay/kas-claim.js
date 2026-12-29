@@ -41,7 +41,7 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
   const boeking = c => ({ ref: 'KC/' + c.id, delen: c.delen, naar: rekPartner(c.supplierCode), soort: 'kassa' });
   async function kas(r) {
     const c = r.claim;
-    if (!c.delen && !c.terug) {
+    if (!c.delen) {
       const s = stelSamen({ codenaam: r.codenaam, centen: c.centen, genre: c.genre, ontvanger: c.supplierCode, soort: 'kassa' });
       if (s.error) { if (weigering(s)) await geefVrij(r); return s; }
       const eigen = s.delen.find(x => x.eigen);
@@ -108,11 +108,9 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
     if (s1.klaar) return s1.klaar;
     if (s1.fout) return s1.fout.code === 'KASCODE_BEZIG' ? { bezig: true } : {};
     const { r } = s1;
-    if (!r.claim.terug) {
-      const al = r.claim.delen ? await eersteGeboekt(boeking(r.claim)) : false;
-      if (al === null) return { bezig: true };   // het grootboek zegt het niet: de volgende ronde weer
-      if (!al) { await geefVrij(r); return {}; }
-    }
+    const al = r.claim.delen ? await eersteGeboekt(boeking(r.claim)) : false;
+    if (al === null) return { bezig: true };   // het grootboek zegt het niet: de volgende ronde weer
+    if (!al) { await geefVrij(r); return {}; }
     const u = await maakAf(s1, args, stappen);
     return u.ok ? u : u.code === 'KASCLAIM_HERVATBAAR' ? { bezig: true } : {};
   }

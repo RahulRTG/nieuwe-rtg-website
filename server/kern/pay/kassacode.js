@@ -85,6 +85,13 @@ module.exports = ({ pay, schoon }) => ({
     return { centen, oms: schoon(invoer && invoer.oms, 80) || 'Kassa', ...(bon ? { bon } : {}) };
   },
 
+  /* Bleef een betaling hangen, dan maakt dezelfde kassa haar later af met dezelfde code. Maar alleen voor DEZELFDE
+     verkoop: een code die hing bij een andere bon of een ander bedrag, betaalt deze niet, en betaalt die ook niet alsnog
+     omdat er nu iets anders op de kassa ligt. */
+  anders: (toen, nu) => (toen.centen === nu.centen && (toen.bon || null) === (nu.bon || null) ? null :
+    { status: 409, code: 'KASCODE_ANDERE_VERKOOP', error: 'Met deze code liep al een betaling van ' + euro(toen.centen) +
+      ' voor een andere verkoop. Deze verkoop is niet betaald; vraag de klant om een nieuwe code.' }),
+
   doe({ opdracht, invoer, aanvaarder, idem }) {
     return pay.kasInt({ supplierCode: aanvaarder.code, code: opdracht.code,
       centen: invoer.centen, oms: invoer.oms, idem, bon: invoer.bon });

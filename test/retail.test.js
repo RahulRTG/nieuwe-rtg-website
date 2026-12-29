@@ -231,7 +231,8 @@ test('11. de winkelvloer neemt ook de ondertekende RTG-code, langs dezelfde inne
      betaald, is een artikel dat uit de kast is zonder dat iemand het meenam. */
   const nogEens = await api(base, '/api/supplier/retail/verkoop',
     { method: 'rtgpay', payCode: cap.body.token, regels: [{ vsku: vL.vsku, aantal: 1 }] }, brand.token);
-  assert.equal(nogEens.status, 404, 'een opgebruikte code levert geen tweede bon op');
+  assert.deepEqual([nogEens.status, nogEens.body.herhaald, nogEens.body.sale.id], [200, true, verk.body.sale.id],
+    'een opgebruikte code levert geen tweede bon op: het is dezelfde verkoop, en dat zegt hij erbij');
   assert.equal(await saldo(), voor - Math.round(verk.body.sale.total * 100), 'er is niets extra afgeschreven');
   const na = (await retail()).artikelen.find(a => a.naam === 'Linnen overhemd').varianten.find(v => v.vsku === vL.vsku).voorraad;
   assert.equal(na, voorraadVoor - 1, 'de afgeketste verkoop is teruggedraaid; alleen de gelukte telt');

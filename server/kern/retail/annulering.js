@@ -92,7 +92,7 @@ module.exports = (ctx) => {
     bon.geannuleerd = { at, door: schoon(o.door, 60) || 'Team', grond: grond.id,
       toelichting: schoon(o.toelichting, 300) || '' };
     // er wordt niet meer op deze bon gewacht; het merk botst met wie hem op dit moment afsluit (./afrekenen.js)
-    if (bon.betaling) { bon.kwijting = id(); delete bon.betaling; }
+    if (bon.betaling) { bon.kwijting = { at, merk: id() }; delete bon.betaling; }
 
     /* DE SPIEGEL. Zelfde vorm als de bon (kern/retail/vloer.js maakt hem), met
        een min voor het bedrag en voor elk aantal. `soort` en `vanBon` maken hem

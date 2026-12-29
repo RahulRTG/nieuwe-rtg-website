@@ -9,17 +9,26 @@ const { LEASE_MS } = require('../server/kern/pay/kas-bezit');
 require('../server/kern/pay/kas-claim'); require('../server/kern/pay/kas-boek');
 const maakInnen = require('../server/kern/pay/kasinnen');
 
-const Z = 'WINKEL', BON = 'bon-1';
+const Z = 'WINKEL', BON = 'bon-1', TWEE = { bon: 'bon-2', idem: 'bon-2' };   // twee verkopen met dezelfde code
+const DELEN = [{ rek: 'budget:X', centen: 300 }, { rek: 'lid:A', centen: 400, eigen: true }];
 const rij = (w, i = 0) => Object.values(w.data.payKasToegang)[i];
 const geboekt = w => w.regels('kassa').length;
-async function opzet(wie = 'A') {
-  const w = kaswereld(), k = await w.kassa.kasCode({ codenaam: wie, maxCenten: 5000 });
+async function opzet(wereld) {
+  const w = kaswereld(wereld), k = await w.kassa.kasCode({ codenaam: 'A', maxCenten: 5000 });
+  if (wereld) w.saldi()['budget:X'] = 300;
   const int = (extra = {}) => w.kassa.kasInt({ supplierCode: Z, code: k.code, centen: 700, idem: BON, bon: BON, ...extra });
   return { w, code: k.code, int, later: () => { w.klok.t += LEASE_MS + 1000; }, vanBon: (bon = BON, supplierCode = Z) => w.kassa.kasVanBon({ supplierCode, bon }),
     naloop: (bon = BON, supplierCode = Z) => w.kassa.kasNaloop({ supplierCode, bon }) };
 }
 // na de boeking viel het antwoord weg: de claim blijft staan
-async function hangt(wie) { const o = await opzet(wie); o.w.stuk.crash = true; assert.equal((await o.int()).status, 503); return o; }
+async function hangt(wereld) { const o = await opzet(wereld); o.w.stuk.crash = true; assert.equal((await o.int()).status, 503); return o; }
+/* Een poging die blijft hangen op `plek` (`opladen`: voor er iets vaststaat, `tussen`: vlak voor de boeking), tot `door()`. */
+async function traag(o, plek, extra) {
+  let door; const staat = new Promise(ja => { o.w.stuk[plek] = () => { o.w.stuk[plek] = null; ja(); return new Promise(r => { door = r; }); }; });
+  const poging = o.int(extra);
+  await Promise.race([staat, poging]); assert.ok(door, 'de poging loopt nog');
+  return () => { door(); return poging; };
+}
 
 test('de bon vraagt de betaling wat er gebeurd is: niets, bezig, of betaald', async () => {
   const o = await opzet();
@@ -49,17 +58,63 @@ test('zonder code gaat alleen een betaling verder die er al is', async () => {
   assert.equal(geboekt(o.w), 1);
 });
 
-test('wie ingehaald wordt, hoort de uitkomst en niet "ongeldig"', async () => {
-  const o = await opzet();
-  let door; const staat = new Promise(ja => { o.w.stuk.tussen = () => { o.w.stuk.tussen = null; ja(); return new Promise(r => { door = r; }); }; });
-  const traag = o.int();
-  await Promise.race([staat, traag]); assert.ok(door, 'de eerste betaling loopt nog');
+for (const plek of ['opladen', 'tussen']) test('wie ingehaald wordt bij `' + plek + '`, hoort de uitkomst en niet "ongeldig"', async () => {
+  const o = await opzet(), verder = await traag(o, plek);
   o.later();
-  const tweede = await o.int();
-  door();
-  const eerste = await traag;
+  const tweede = await o.int(), eerste = await verder();
   assert.deepEqual([tweede.ok, eerste.ok, eerste.herhaald, eerste.van, geboekt(o.w)], [true, true, true, 'A', 1]);
   assert.equal(o.w.saldi()['partner:' + Z], 700 - 17, 'en de kosten zijn een keer geboekt');
+});
+
+for (const klaar of [false, true]) test('een trage poging raakt de volgende verkoop met dezelfde code niet aan: die ' + (klaar ? 'is al betaald' : 'loopt nog'), async () => {
+  const o = await opzet(), verder = await traag(o, 'opladen');
+  o.later(); o.w.stuk.opladen = { status: 402, error: 'Onvoldoende saldo.' };
+  assert.equal((await o.int()).status, 402);   // de tweede poging is geweigerd: de code gaat terug, en betaalt iets anders
+  o.w.stuk.opladen = null; o.w.stuk.crash = !klaar;
+  assert.equal((await o.int(TWEE)).status, klaar ? undefined : 503);
+  const r = await verder();
+  assert.deepEqual([r.ok, r.status, geboekt(o.w), await o.vanBon()], [undefined, 404, 1, {}]);
+});
+
+test('zolang een betaling loopt, blijft een ander eraf; wie haar overneemt, heeft haar weer een minuut', async () => {
+  const o = await hangt();
+  assert.deepEqual([(await o.int()).code, (await o.int(TWEE)).status, (await o.int(TWEE)).code], ['KASCODE_BEZIG', 404, undefined]);
+  o.later();
+  const verder = await traag(o, 'tussen');
+  assert.equal((await o.int()).code, 'KASCODE_BEZIG');
+  assert.deepEqual([(await verder()).ok, geboekt(o.w)], [true, 1]);
+});
+
+test('maakt een andere verkoop de betaling af, dan is die andere daar niet mee betaald', async () => {
+  const o = await hangt(); o.later();
+  const r = await o.int(TWEE);
+  assert.deepEqual([r.ok, r.status, r.bon, (await o.vanBon()).ok, geboekt(o.w)], [undefined, 404, BON, true, 1]);
+  const m = await hangt(); m.later();   // en ook niet als hij onderweg wordt ingehaald
+  const verder = await traag(m, 'tussen', TWEE); m.later();
+  assert.equal((await m.int()).ok, true);
+  const u = await verder();
+  assert.deepEqual([u.ok, u.status, u.bon, geboekt(m.w)], [undefined, 404, BON, 1]);
+});
+
+test('uit welke potjes het komt, ligt vast voor er geld beweegt; en half geboekt is nog niet klaar', async () => {
+  const o = await hangt({ delen: DELEN });   // het eerste potje is geboekt, en het antwoord viel weg
+  o.w.stuk.samen = { ok: true, delen: [{ rek: 'lid:A', centen: 700, eigen: true }] };   // nu zou het anders vallen
+  o.later();
+  let n = 0; o.w.stuk.tussen = () => { if (++n === 3) throw new Error('verbinding weg'); };   // kijken, potje een, potje twee
+  assert.deepEqual([await o.naloop(), rij(o.w).stand], [{ bezig: true }, 'claimend']);
+  o.w.stuk.tussen = null; o.later();
+  assert.equal((await o.naloop()).ok, true);
+  assert.deepEqual([o.w.saldi()['budget:X'], o.w.saldi()['lid:A'], o.w.saldi()['partner:' + Z], o.w.data.betaaldienstFees.length], [0, 20000 - 400, 700 - 17, 1]);
+});
+
+test('kan het bedrag niet worden samengesteld of bijgeladen, dan gaat de code terug naar het lid', async () => {
+  for (const [plek, nee] of [['samen', { status: 403, error: 'grens' }], ['opladen', { status: 402, error: 'Onvoldoende saldo.' }]]) {
+    const o = await opzet({ delen: [{ rek: 'lid:A', centen: 700, eigen: true }] });
+    o.w.stuk[plek] = nee;
+    assert.deepEqual([(await o.int()).status, rij(o.w).stand, geboekt(o.w)], [nee.status, 'open', 0]);
+    o.w.stuk[plek] = null;
+    assert.equal((await o.int()).ok, true);
+  }
 });
 
 test('een gebruikte code noemt haar bon alleen aan de zaak van die bon', async () => {
@@ -111,7 +166,7 @@ test('de naloop: geboekt wordt afgemaakt, niet geboekt gaat terug, en weet het g
 });
 
 test('de naloop maakt een terugboeking af die al begonnen was', async () => {
-  const w = kaswereld({ delen: [{ rek: 'budget:X', centen: 300 }, { rek: 'lid:A', centen: 400, eigen: true }] });
+  const w = kaswereld({ delen: DELEN });
   w.saldi()['budget:X'] = 300; Object.assign(w.stuk, { weiger: { status: 403, error: 'grens' }, weigerRek: 'lid:A' });
   const k = await w.kassa.kasCode({ codenaam: 'A', maxCenten: 5000 });
   let n = 0; w.stuk.tussen = () => { if (++n === 3) throw new Error('verbinding weg'); };   // de derde vraag is de terugboeking
@@ -126,7 +181,7 @@ test('een code betaalt een bedrag: ligt er intussen een ander mandje, dan is dat
   const o = await hangt(); o.later();
   const innen = maakInnen({ pay: o.w.kassa });
   const r = await innen({ supplierCode: Z, code: o.code, centen: 900, idem: BON });
-  assert.deepEqual([r.status, r.code, geboekt(o.w)], [409, 'KASCODE_ANDER_BEDRAG', 1]);
+  assert.deepEqual([r.status, r.code, geboekt(o.w)], [409, 'KASCODE_ANDERE_VERKOOP', 1]);
   assert.match(r.error, /al € 7,00 betaald, voor een eerdere verkoop\. Deze verkoop is niet betaald/);
   assert.equal((await innen({ supplierCode: Z, code: o.code, centen: 700, idem: BON })).ok, true);
 });

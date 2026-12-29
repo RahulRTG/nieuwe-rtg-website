@@ -2616,18 +2616,24 @@
         if (!code){
           const c = window.prompt(T('pd.w.paycode','Betaalcode van de klant (uit de app):'));
           if (!c) return;
-          code = c.trim().toUpperCase();
+          code = c.trim();   // een ondertekende code is hoofdlettergevoelig; de server leest de andere ook zo
         }
         body.payCode = code;
       }
       if (winkelKlant) body.klantKey = winkelKlant.key;
+      const verkoop = extra => API.call('/supplier/retail/verkoop', { ...body, ...extra });
       try {
-        const r = await API.call('/supplier/retail/verkoop', body);
-        toast(''+T('pd.w.verkocht','Verkocht')+' · '+eur(r.sale.total));
+        let r;
+        try { r = await verkoop(); } catch(e){
+          if (!e.data || e.data.code !== 'AL_BETAALD') throw e;
+          if (!window.confirm(e.message)) return;
+          r = await verkoop({ nogmaals: true });
+        }
+        toast(r.herhaald ? T('pd.w.al','Al afgerekend. Een tweede verkoop vraagt een nieuwe code.') : T('pd.w.verkocht','Verkocht')+' · '+eur(r.sale.total));
         winkelCart = [];
         if (winkelKlant){ try { winkelKlant = (await API.call('/supplier/retail/klant', { key: winkelKlant.key })).klant; } catch(e){} }
         await laadWinkel();
-      } catch(e){ toast(e.message); }
+      } catch(e){ body.payCode ? window.alert(e.message) : toast(e.message); }   // over geld: blijft staan tot het gelezen is
     }));
     // zoeken
     const doeZoek = async () => {

@@ -57,6 +57,12 @@ test('welke rijen er ook bij komen of weggaan, wat vastligt houdt zijn volgorde 
   }
 });
 
+test('ook tweehonderdduizend nieuwe rijen op een plek passen', () => {
+  const veel = Array.from({ length: 200000 }, (_, i) => ({ id: 'n' + i }));
+  const uit = voegVeilig(lijst('ab'), [...lijst('a'), ...veel, ...lijst('b')], lijst('abc'), 'proef');
+  assert.deepEqual([uit.length, uit[0].id, uit[1].id, uit.at(-2).id, uit.at(-1).id], [200003, 'a', 'n0', 'b', 'c']);
+});
+
 test('twee verkopen tegelijk op een volle bonnenlijst, daarna nog een: alle drie de bonnen staan er', async t => {
   const vol = Array.from({ length: 300 }, (_, i) => ({ id: 'oud' + i }));
   const k = await opzet(t, { posSales: { ZAAK: vol } }, app => app.post('/verkoop', (q, r) => {

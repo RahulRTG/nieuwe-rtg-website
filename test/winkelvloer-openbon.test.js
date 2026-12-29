@@ -71,6 +71,14 @@ test('komt de klant terug terwijl de ronde bezig is, dan blijft het een betaling
   assert.deepEqual([k.open(), k.geld().length, k.facturen().length, k.voorraad()], [0, 1, 1, 4]);
 });
 
+test('sluit de klant de bon zelf af terwijl de ronde het uitzoekt, dan komt er geen tweede factuur', async t => {
+  const { k, code } = await openBon(t);
+  await k.later(11 * MIN);
+  let r; k.ogen.naloop = async (a, echt) => { const u = await echt(); r = await k.koop(code); return u; };
+  await k.ronde();
+  assert.deepEqual([r.status, k.open(), k.geld().length, k.facturen().length, k.voorraad()], [200, 0, 1, 1, 4]);
+});
+
 test('een bon die hoger in de lijst terugkwam, houdt de andere open bonnen niet uit beeld', async t => {
   const { k, id } = await openBon(t);
   const uur = 60 * MIN, at = ms => new Date(Date.now() - ms).toISOString();

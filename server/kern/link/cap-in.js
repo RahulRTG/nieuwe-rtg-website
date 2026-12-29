@@ -60,14 +60,18 @@ async function capKijk(kijker, token) {
    domein (4xx, bijvoorbeeld te weinig saldo), dan gaat de code TERUG: een vraag
    die je niet nog een keer kunt beantwoorden is erger dan een herhaling. Een
    crash laat de claim staan; dezelfde aanvaarder maakt hem na de lease af, met
-   de invoer die bij de claim bevroren werd en dezelfde idempotentiesleutel. */
+   de invoer die bij de claim bevroren werd en dezelfde idempotentiesleutel.
+   Vraagt hij intussen om iets anders, dan zegt het domein dat (`anders`): een
+   verkoop van toen wordt niet uitgevoerd omdat er nu een andere op de kassa ligt. */
 async function capAanvaard(aanvaarder, token, sessie, ruw) {
   const wie = idVan(aanvaarder);
   const r = await openen(token);
   let invoer = null, geclaimd;
   if (r.fout && !(r.code && wie)) return weg(r);
+  const anders = (handeling, toen, opdracht) => { const d = handelingen.haal(handeling);
+    return d && d.anders ? d.anders(toen, d.neem(ruw, opdracht)) : null; };
   if (r.fout) {
-    geclaimd = await bak.claim(r.code, { door: wie, alleenHervat: true });
+    geclaimd = await bak.claim(r.code, { door: wie, alleenHervat: true, anders });
   } else {
     const def = r.def;
     if (!def.aanvaarder.includes(aanvaarder.soort)) return { status: 403, error: 'Deze code is niet voor u bedoeld.' };
@@ -79,8 +83,9 @@ async function capAanvaard(aanvaarder, token, sessie, ruw) {
       invoer = def.neem(ruw, r.cap.opdracht);
       if (!invoer || invoer.error) return invoer || { status: 400, error: 'Deze invoer kan niet.' };
     }
-    geclaimd = await bak.claim(r.code, { door: wie, invoer });
+    geclaimd = await bak.claim(r.code, { door: wie, invoer, anders });
   }
+  if (geclaimd.fout === 'anders') return geclaimd.nee;
   if (geclaimd.fout === 'bezig') return { status: 409, code: 'CAPABILITY_BEZIG',
     error: 'Deze code wordt nog verwerkt. Probeer het zo opnieuw.' };
   if (geclaimd.fout === 'eigen') return { status: 400, error: 'Dat is je eigen code.' };
@@ -90,7 +95,8 @@ async function capAanvaard(aanvaarder, token, sessie, ruw) {
   const uit = await def.doe({ opdracht: geclaimd.opdracht, invoer: geclaimd.invoer, uitgeverKey: geclaimd.uitgeverKey,
     aanvaarder, sessie, idem: 'cap:' + geclaimd.id });
   if (!uit || uit.error) {
-    if (uit && Number(uit.status) >= 400 && Number(uit.status) < 500) await bak.teruggeven(geclaimd);
+    // een dichte vrijgavepoort (`capability`) is ook een nee: er is niets gebeurd
+    if (uit && (uit.capability || (Number(uit.status) >= 400 && Number(uit.status) < 500))) await bak.teruggeven(geclaimd);
     return uit || { status: 500, error: 'De handeling gaf geen antwoord.' };
   }
   await bak.afronden(geclaimd, def.eenmalig);

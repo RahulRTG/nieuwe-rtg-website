@@ -6,7 +6,8 @@
 
    `opslag` zet dezelfde wereld op een andere opslag dan dit losse geheugen
    (./winkelkassa.js: de verzoekgrens van PostgreSQL). `stuk.opladen` is wat
-   opladen antwoordt, `stuk.tussen` draait vlak voor elke boeking. */
+   opladen antwoordt (of een functie die het zegt), `stuk.tussen` draait vlak
+   voor elke boeking, en `stuk.samen` komt in de plaats van `delen`. */
 'use strict';
 const crypto = require('node:crypto');
 
@@ -30,7 +31,8 @@ module.exports = function kaswereld({ cryptoIn = crypto, delen, opslag } = {}) {
   const ctx = { crypto: cryptoIn, save, nu: () => klok.t, d: () => db.data, db, ...(opslag ? { bewerkCollectie: opslag.bewerkCollectie } : {}),
     schoon: (s, m) => String(s == null ? '' : s).slice(0, m), rekLid: c => 'lid:' + c, rekPartner: c => 'partner:' + c,
     saldoVan: r => Math.round(saldi()[r] || 0), grootboek: () => db.data.payBoekingen, boek, boekAsync: async a => boek(a),
-    geldModus: 'schaduw', zorgSaldo: async () => stuk.opladen || { ok: true, bijgeladen: 0 }, seintje() {}, waarde: null,
+    geldModus: 'schaduw', zorgSaldo: async () => (typeof stuk.opladen === 'function' ? await stuk.opladen() : stuk.opladen) || { ok: true, bijgeladen: 0 },
+    seintje() {}, waarde: null,
     economischeBoekingEenmaal: async (i, w) => {
       if (stuk.tussen) await stuk.tussen(i);
       const r = await eenmaal(i, w);
@@ -43,7 +45,7 @@ module.exports = function kaswereld({ cryptoIn = crypto, delen, opslag } = {}) {
     boekEenmaal: ctx.economischeBoekingEenmaal });
   Object.assign(ctx, require('../../server/kern/pay/samen')(ctx));
   // een betaling uit twee potjes (budget, dan eigen wallet), zoals ./samen.js die met een waardelaag geeft
-  if (delen) ctx.stelSamen = () => ({ ok: true, delen: delen.map(x => Object.assign({}, x)) });
+  if (delen) ctx.stelSamen = () => stuk.samen || { ok: true, delen: delen.map(x => Object.assign({}, x)) };
   const r = require('../../server/kern/waarde/reserve').maakReserve({ db, save, crypto, nu: () => klok.t });
   ctx.waarde = { reservering: r.vind, reserveer: r.reserveer, vastleggen: r.vastleggen, vrijgeven: r.vrijgeven,
     reserveringenVan: r.voorRef };

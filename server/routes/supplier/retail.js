@@ -7,7 +7,7 @@ module.exports = (kern) => {
   } = kern;
   // dezelfde factuurroutine als de kassa; zie kern/lidacties/factuur.js
   const factuurVoorLid = require('../../kern/lidacties/factuur').maakFactuurVoorLid(facturatie);
-  const { factuurVan, OPEN } = require('../../kern/retail/afrekenen');
+  const { factuurVan } = require('../../kern/retail/afrekenen');
   /* De betaalkant van een verkoop op de vloer (kern/retail/afrekenen.js). TWEE DRAGERS, EEN INNING
      (kern/pay/kasinnen.js) -- zie de kassa. De winkelvloer nam alleen de code van zes tekens, en dat was geen besluit
      maar de helft van een verhuizing. */
@@ -18,8 +18,8 @@ module.exports = (kern) => {
       int: bon => kern.kasInnen({ ...wat(bon), supplierNaam: req.supplier.name, code, idem: bon.id }),
       vanBon: bon => kern.pay.kasVanBon({ supplierCode, bon }),
       vervolg: bon => kern.pay.kasInt(wat(bon)),
-      // vanaf nu staat er een bon open, dus dan zegt "laad opnieuw" te weinig (server/db/opslagfout.js)
-      bonStaat: () => { req.bijOpslagfout = OPEN; }
+      // server/db/opslagfout.js
+      bonStaat: tekst => { req.bijOpslagfout = tekst; }
     };
   }
 
@@ -108,7 +108,7 @@ app.post('/api/supplier/retail/verkoop', supplierAuth, async (req, res) => {
   /* RTG Pay: het totaal staat pas na de verkoop vast (serverprijzen), dus eerst de bon, dan het geld; ketst de code
      af, dan draait de bon terug (kern/retail/afrekenen.js). */
   const r = await retailZaak.retailVerkoop(req.supplier, req.body, req.actor, betaalkant(req));
-  if (r.error) return res.status(r.status).json({ error: r.error });
+  if (r.error) return res.status(r.status).json({ error: r.error, code: r.code });
   if (r.herhaald) return res.json(r);   // al afgerekend, en toen kwam de factuur er ook
   logActivity(req.supplier.code, req.actor, 'verkocht ' + r.sale.items.reduce((n, i) => n + i.qty, 0) + ' stuk(s) · € ' + r.sale.total);
 

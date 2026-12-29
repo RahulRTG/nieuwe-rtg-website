@@ -34,6 +34,13 @@ test('getypeerde lijst en kaart delen één save; de stringinterface blijft geli
   assert.deepEqual(f.db.data.legacy, { x: 1 }); assert.equal(saves, 2);
 });
 
+test('alleen verversen kost op een los proces niets: niemand anders schrijft, dus er wordt niets gekopieerd', () => {
+  const kast = { toJSON: () => assert.fail('hier hoort geen kopie van gemaakt te worden') };
+  const f = fixture({ ontvangsten: kast }, () => assert.fail('en er valt niets te bewaren'));
+  assert.equal(f.bewerk({ ontvangsten: 'kaart' }, f.bewerk.alleenVerversen), undefined);
+  assert.equal(f.db.data.ontvangsten, kast);
+});
+
 test('JSON bevestigt een expliciete commit en herhaling via de duurzame schrijver', () => {
   const db = { data: {}, writable: true }; let gewone = 0, duurzame = 0;
   const bewerk = maak({ store: 'json', db, save: () => { gewone++; }, saveDuurzaam: () => {

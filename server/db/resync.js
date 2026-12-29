@@ -50,7 +50,8 @@ module.exports = function maakResync({ state, extern }) {
   /* Niet vastgelegd: dan gebeurt ook niet wat op die vastlegging wachtte, en het staat in het log. */
   function verlies(wat, waarom) {
     context.annuleerAchtergrond();
-    console.error('[opslagpoort] een wijziging buiten een verzoek is NIET vastgelegd (' + wat + '):', waarom);
+    console.error('[opslagpoort] een wijziging buiten een verzoek is NIET vastgelegd (' + wat + '), en wat er op dat ' +
+      'moment op een vastlegging wachtte gebeurt niet:', waarom);
   }
 
   return {

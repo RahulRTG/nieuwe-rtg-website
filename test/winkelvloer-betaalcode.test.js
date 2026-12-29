@@ -12,7 +12,7 @@ const winkel = require('./lib/winkelkassa');
 const { LEASE_MS } = require('../server/kern/pay/kas-bezit');
 require('../server/kern/retail/afrekenen'); require('../server/kern/retail/annulering');
 
-const JURK = 'JURK-M';
+const JURK = 'JURK-M', MIN = 60000;
 const vanKobalt = ['lid:Kobalt', 4000];
 /* Een verkoop, precies een keer: een bon die dicht is, een betaling, een factuur en een stuk minder. */
 function eenVerkoop(k, wie = 'Kobalt') {
@@ -100,6 +100,19 @@ test('staat opladen even dicht, dan is dat een nee: later haalt dezelfde code al
   assert.deepEqual([weer.status, k.geld(), k.voorraad(), k.facturen().length], [200, [vanKobalt], 4, 1]);
 });
 
+/* De laatste vastlegging van het verzoek mislukt: het geld is binnen, en de bon staat nog open. */
+async function eindeMislukt(k, code, extra) {
+  k.motor.faal = w => w.some(x => x.sleutel === 'posSales');
+  const [r] = await stil(() => k.koop(code, extra));
+  k.motor.faal = null;
+  assert.deepEqual([r.status, k.open(), k.geld(), k.facturen()], [503, 1, [vanKobalt], []]);
+  for (let i = 0, open = false; i < 40 && !open; i++) { open = (await k.post('/api/supplier/retail')).status !== 503; if (!open) await new Promise(x => setTimeout(x, 50)); }
+  return r;
+}
+const vraagt = (r, wanneer) => {
+  assert.deepEqual([r.status, r.body.code], [409, 'AL_BETAALD']);
+  assert.match(r.body.error, new RegExp('^Deze klant betaalde precies dit mandje ' + wanneer + ' al: € 40,00\\. Reken het alleen nog eens af als het een tweede verkoop is'));
+};
 /* Het antwoord valt weg: het grootboek boekte, en de kassa hoorde het niet. */
 async function wegval(k, code, extra) {
   k.stuk.crash = true;
@@ -144,6 +157,101 @@ test('geen antwoord, en de klant maakt een nieuwe code voor hetzelfde mandje: hi
   assert.equal((await k.koop(nieuw)).status, 200);
   eenVerkoop(k);
   assert.ok(k.kas.kassa.kasStand(nieuw), 'en zijn nieuwe code is nog van hem');
+});
+for (const drager of ['code', 'qr']) test('de nieuwe ' + drager + ' die een open bon afmaakte, hoort daarna bij die bon', async t => {
+  const k = await winkel(t);
+  await wegval(k, await k.code());
+  k.kas.klok.t += LEASE_MS + 1000;
+  const nieuw = await k[drager](), af = await k.koop(nieuw), nog = await k.koop(nieuw);
+  assert.deepEqual([af.status, af.body.herhaald, nog.status, nog.body.herhaald, nog.body.sale.id], [200, undefined, 200, true, af.body.sale.id]);
+  eenVerkoop(k);
+});
+test('de ronde sloot de bon al: met een nieuwe code betaalt de klant niet nog eens, tenzij het een tweede verkoop is', async t => {
+  const k = await winkel(t);
+  await wegval(k, await k.code());
+  await k.later(12 * MIN); await k.ronde();
+  eenVerkoop(k);
+  const nieuw = await k.code();
+  vraagt(await k.koop(nieuw), 'zojuist');
+  await k.later(3 * MIN);
+  vraagt(await k.koop(nieuw), '3 minuten geleden');
+  eenVerkoop(k);
+  assert.equal((await k.koop(await k.code('Amber'))).status, 200, 'een ander met hetzelfde mandje krijgt die vraag niet');
+  assert.equal((await k.koop(await k.code(), { regels: [{ vsku: 'JURK-L', aantal: 1 }] })).status, 200, 'en hijzelf met een ander mandje ook niet');
+  const tweede = await k.koop(await k.code(), { nogmaals: true });
+  assert.deepEqual([tweede.status, tweede.body.herhaald, k.open()], [200, undefined, 0]);
+  assert.deepEqual([k.geld().map(g => g[0]).sort(), k.facturen().length, k.voorraad()], [['lid:Amber', 'lid:Kobalt', 'lid:Kobalt', 'lid:Kobalt'], 4, 2]);
+  await k.later(61 * MIN);
+  assert.equal((await k.koop(await k.code())).status, 200, 'na een uur is het gewoon een nieuwe verkoop');
+});
+for (const drager of ['code', 'qr']) test('een ' + drager + ' die al gebruikt is: even dezelfde verkoop, dan een vraag, en daarna niets meer waard', async t => {
+  const k = await winkel(t), code = await k[drager](), r = await k.koop(code), nog = await k.koop(code);
+  assert.deepEqual([r.status, nog.status, nog.body.herhaald, nog.body.sale.id], [200, 200, true, r.body.sale.id]);
+  const dood = async extra => { const x = await k.koop(code, extra); assert.deepEqual([x.status, x.body.sale], [404, undefined]); };
+  await dood({ regels: [{ vsku: 'JURK-L', aantal: 1 }] });   // een ander mandje is er niet mee betaald
+  await k.later(6 * MIN);
+  vraagt(await k.koop(code), '6 minuten geleden');
+  await dood({ nogmaals: true });
+  await k.later(55 * MIN);
+  await dood();
+  eenVerkoop(k);
+});
+test('een betaalde bon die is teruggedraaid, telt niet als betaald', async t => {
+  const k = await winkel(t), code = await k.code(), r = await k.koop(code);
+  assert.equal((await k.annuleer(r.body.sale.id)).status, 200);
+  assert.equal((await k.koop(code)).status, 404);
+  assert.equal((await k.koop(await k.code())).status, 200);
+  assert.deepEqual([k.geld().length, k.voorraad()], [2, 4]);
+});
+test('sluiten twee pogingen dezelfde bon tegelijk, dan is er een factuur, en hoort de ander dat het geld binnen is', async t => {
+  const k = await winkel(t), code = await k.code();
+  await eindeMislukt(k, code);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });   // op dezelfde milliseconde
+  let ander; k.ogen.klaar = async () => { ander = await k.koop(code); };
+  const r = await k.koop(code);
+  assert.deepEqual([ander.status, ander.body.herhaald, r.status], [200, undefined, 409]);
+  assert.match(r.body.error, /betaling van € 40,00 is binnen\. Reken niet opnieuw af/);
+  eenVerkoop(k);
+  vraagt(await k.koop(await k.code()), 'zojuist');   // en wie het toch doet, betaalt niet nog eens
+  eenVerkoop(k);
+});
+test('sluit de klant de bon terwijl een manager hem terugdraait, dan gebeurt er een van de twee', async t => {
+  const k = await winkel(t), code = await k.code();
+  await eindeMislukt(k, code);
+  await k.later(25 * 60 * MIN);
+  t.mock.timers.enable({ apis: ['Date'], now: Date.now() });
+  let ander; k.ogen.klaar = async () => { ander = await k.annuleer(k.bonnen()[0].id); };
+  const r = await k.koop(code), bon = k.bonnen().find(b => b.soort !== 'annulering');
+  assert.deepEqual([ander.status, r.status], [200, 409]);
+  assert.deepEqual([!!bon.geannuleerd, bon.betaler, k.facturen()], [true, undefined, []]);
+});
+test('een bon die een andere server schreef, kent deze kassa ook: open of al betaald', async t => {
+  for (const open of [true, false]) {
+    const k = await winkel(t), code = await k.code();
+    if (open) await wegval(k, code); else await k.koop(code);
+    const [bon] = k.bonnen();
+    await k.zet(d => { d.posSales.MODE = []; });
+    k.ander('posSales', d => { d.MODE = [bon]; });
+    k.kas.klok.t += LEASE_MS + 1000;
+    const r = await k.koop(open ? await k.code() : code);
+    assert.deepEqual([r.status, r.body.herhaald, r.body.sale.id], [200, open ? undefined : true, bon.id]);
+    assert.deepEqual([k.bonnen().length, k.geld()], [1, [vanKobalt]]);
+  }
+});
+test('een betaling die al begon, gaat zonder nieuwe code verder; begon zij nooit, dan met de code van nu', async t => {
+  const gevraagd = [], ogen = { int: (a, echt) => { gevraagd.push(!!a.code); return echt(); } };
+  const k = await winkel(t, { ogen });
+  await wegval(k, await k.code());
+  k.kas.klok.t += LEASE_MS + 1000;
+  await k.koop(await k.code());
+  assert.deepEqual(gevraagd, [true, false]);
+  const om = () => { throw new Error('verbinding weg'); }, m = await winkel(t, { ogen: { int: om, vanBon: om } }), code = await m.code();
+  await stil(() => m.koop(code));
+  assert.deepEqual([m.open(), m.geld()], [1, []]);
+  delete m.ogen.vanBon; m.ogen.int = ogen.int;
+  assert.equal((await m.koop(code)).status, 200);
+  assert.deepEqual(gevraagd, [true, false, true]);
+  eenVerkoop(m);
 });
 test('een andere klant met hetzelfde mandje, of dezelfde klant met een ander, koopt gewoon iets nieuws', async t => {
   const k = await winkel(t), code = await k.code();
@@ -192,6 +300,36 @@ test('pakt een ander verzoek een ondertekende code net op, dan draait dit de bon
   assert.deepEqual([k.open(), k.voorraad()], [1, 4]);
 });
 
+test('een QR betaalt de verkoop waarvoor zij getoond werd, en aan een andere kassa geen andere', async t => {
+  const k = await winkel(t), qr = await k.qr();
+  await wegval(k, qr);
+  k.kas.klok.t += LEASE_MS + 1000;
+  for (const centen of [4000, 2500]) {
+    const r = await k.gewoneKassa(qr, centen, 'los-' + centen);
+    assert.deepEqual([r.status, r.body.code], [409, 'KASCODE_ANDERE_VERKOOP']);
+    assert.match(r.body.error, /betaling van € 40,00 voor een andere verkoop\. Deze verkoop is niet betaald/);
+  }
+  assert.deepEqual([k.geld(), k.open()], [[vanKobalt], 1]);
+  assert.equal((await k.koop(qr)).status, 200);
+  eenVerkoop(k);
+});
+test('staat opladen dicht, dan blijft de QR van de klant: zij betaalt straks alleen de verkoop die doorgaat', async t => {
+  const k = await winkel(t), qr = await k.qr();
+  k.stuk.opladen = { status: 503, error: 'Nu even niet.', capability: 'geld.opwaarderen' };
+  assert.equal((await k.koop(qr)).status, 503);
+  geenVerkoop(k, true);
+  k.stuk.opladen = null;
+  const r = await k.koop(qr, { regels: [{ vsku: 'JURK-L', aantal: 2 }] });
+  assert.deepEqual([r.status, k.geld()], [200, [['lid:Kobalt', 8000]]]);
+});
+test('een geweigerde poging draait een bon niet terug die intussen is betaald', async t => {
+  const k = await winkel(t), code = (await k.zet(d => { d.paySaldi['lid:Arm'] = 100; }), await k.code('Arm'));
+  let ander; k.ogen.klaar = async () => { await k.zet(d => { d.paySaldi['lid:Arm'] = 9000; }); ander = await k.koop(code); };
+  const r = await k.koop(code);
+  assert.deepEqual([r.status, ander.status], [402, 200]);
+  eenVerkoop(k, 'Arm');
+});
+
 test('zolang er een betaling loopt, draait ook een manager de bon niet terug; blijft hij een dag open, dan wel', async t => {
   const k = await winkel(t);
   await wegval(k, await k.code());
@@ -224,16 +362,15 @@ test('was de bon intussen toch teruggedraaid, dan zegt de kassa dat het geld bin
   assert.deepEqual([k.geld(), k.facturen()], [[vanKobalt], []]);
 });
 
-test('hapert de opslag na het geld, dan zegt de kassa wat er aan de hand is, en de volgende poging maakt het af', async t => {
-  const k = await winkel(t), code = await k.code();
-  k.motor.faal = w => w.some(x => x.sleutel === 'posSales');   // de laatste vastlegging van dit verzoek
-  const [r] = await stil(() => k.koop(code));
-  assert.equal(r.status, 503); assert.match(r.body.error, /de bon staat open/);
-  k.motor.faal = null;
-  assert.deepEqual([k.open(), k.geld(), k.facturen()], [1, [vanKobalt], []]);
-  for (let i = 0; i < 40 && !r.klaar; i++) { r.klaar = (await k.post('/api/supplier/retail')).status !== 503; if (!r.klaar) await new Promise(x => setTimeout(x, 50)); }
-  assert.equal((await k.koop(code)).status, 200);
-  eenVerkoop(k);
+test('hapert de opslag na het geld, dan zegt de kassa dat het binnen is; de volgende poging of de ronde maakt het af', async t => {
+  for (const door of ['code', 'ronde']) {
+    const k = await winkel(t), code = await k.code(), r = await eindeMislukt(k, code);
+    assert.match(r.body.error, /^De betaling van € 40,00 is binnen\. Reken niet opnieuw af: de bon sluit vanzelf, binnen een kwartier/);
+    if (door === 'code') assert.equal((await k.koop(code)).status, 200); else { await k.later(11 * MIN); await k.ronde(); }
+    eenVerkoop(k);
+    // wat de zaak voor deze betaling verschuldigd is, stond er toen al
+    assert.deepEqual(k.vergoedingen(), [[50, 'GEBOEKT']]);
+  }
 });
 
 test('valt het innen zelf om, dan vraagt de kassa het de betaling: niets geboekt, dus de bon draait terug', async t => {

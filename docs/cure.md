@@ -598,3 +598,20 @@ geordende JSON-sleutels geldig blijven. Die presentatievariatie veroorzaakte
 vóór de correctie ten onrechte ONVOLDOENDE_BEWIJS. De vergelijking gebruikt nu
 de afzonderlijke garantie- en maatwaarden; veranderde waarden blijven een
 blokkade. De gerichte stabiliteitsmutatie is opnieuw op deze versie gemeten.
+
+## Eenduidige Git-omgeving bij reparaties (29 december 2026)
+
+Een reproduceerbaar tegenvoorbeeld liet zien dat de patchlezer een geerfde
+`GIT_DIR` gebruikte, terwijl de bronvoorwaarden uit de expliciete repository
+werden gelezen. Daardoor werd een geldig recept ten onrechte geweigerd. De
+patch gebruikt nu dezelfde lokale Git-wrapper als de overige transformatiestappen:
+geerfde `GIT_*`-variabelen worden verwijderd en hooks zijn uitgeschakeld. De
+afzonderlijke procesaanroep is verwijderd; er is geen nieuwe abstractielaag.
+
+De wrapper behoudt binaire uitvoer als Buffer, zonder trimmen of tekstdecodering.
+Een tweede repository, afwijkende worktree/index/configuratie en een binaire
+patch zijn als regressies getest. De gecombineerde historie-, vergelijkings-,
+transformatie- en replayset slaagt met 93/93 tests zonder skips. De oorspronkelijke
+implementatie faalde op precies het omgevingsgeval (14/15 groen). Dit kwalificeert
+de Git-omgeving van deze uitvoerder, geen sandbox voor willekeurige code en geen
+algemene semantische consolidatie of onafhankelijke goedkeuring.

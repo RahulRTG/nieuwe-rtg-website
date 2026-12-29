@@ -14,11 +14,14 @@ const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const tekst = x => typeof x === 'string' && x.trim().length > 0;
 const regulier = x => !x || (x.type === 'blob' && ['100644', '100755'].includes(x.mode));
 const gelijk = (a, b) => JSON.stringify(a || null) === JSON.stringify(b || null);
-const git = (root, args, input) => cp.execFileSync('git', ['-c', 'core.hooksPath=' + os.devNull, '--no-replace-objects', ...args], {
-  cwd: root, encoding: 'utf8', input, timeout: 30000, maxBuffer: 8 * 1024 * 1024,
+const git = (root, args, input, encoding = 'utf8') => {
+  const uit = cp.execFileSync('git', ['-c', 'core.hooksPath=' + os.devNull, '--no-replace-objects', ...args], {
+  cwd: root, encoding, input, timeout: 30000, maxBuffer: 8 * 1024 * 1024,
   env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
   stdio: ['pipe', 'pipe', 'pipe']
-}).trim();
+  });
+  return encoding === null ? uit : uit.trim();
+};
 
 function controleer(root, regel, basis) {
   if (!regel || regel.formaat !== 'rtg-herhaaltransformatie-v1' || !sha(basis) ||
@@ -44,9 +47,9 @@ function controleer(root, regel, basis) {
         gelijk(voor.get(p), na.get(p))) throw new Error('Geen begrensde transformatie voor ' + p);
   }
   // Letterlijke Git-paden, geen pathspecs of vrij aangeleverde shell/patchcode.
-  const patch = cp.execFileSync('git', ['--no-replace-objects', 'diff', '--no-ext-diff', '--no-textconv',
+  const patch = git(root, ['diff', '--no-ext-diff', '--no-textconv',
     '--binary', '--full-index', regel.voor, regel.na, '--', ...regel.paden.map(p => ':(literal)' + p)],
-  { cwd: root, timeout: 30000, maxBuffer: 8 * 1024 * 1024 });
+  undefined, null);
   return { patch, na, huidig };
 }
 

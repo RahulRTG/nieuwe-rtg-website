@@ -103,3 +103,40 @@ test('afwezige bronvoorwaarde moet expliciet null zijn', async t => {
   f.regel.voorwaarden.push({ pad: 'onbekend.txt' });
   await assert.rejects(T.voerUit(f), /Bronvoorwaarde/);
 });
+
+test('geerfde Git-omgeving verandert de repository van de patch niet', t => {
+  const f = fixture(t), vreemd = fixture(t);
+  // Een echte tweede repository zonder de reparatiecommit van de eerste.
+  fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => 2 * x;\n');
+  f.regel.na = f.commit();
+  const index = path.join(vreemd.root, 'vreemde-index');
+  const runner = `const T=require(${JSON.stringify(require.resolve('../scripts/lib/herhaaltransformatie'))});
+T.voerUit(JSON.parse(process.argv[1])).then(r=>console.log(JSON.stringify(r)));`;
+  const child = cp.spawnSync(process.execPath, ['-e', runner, JSON.stringify(f)], {
+    cwd: f.root, encoding: 'utf8', timeout: 30000,
+    env: { ...process.env, GIT_DIR: path.join(vreemd.root, '.git'), GIT_WORK_TREE: vreemd.root,
+      GIT_INDEX_FILE: index, GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'diff.noprefix', GIT_CONFIG_VALUE_0: 'true' },
+    stdio: ['ignore', 'pipe', 'pipe']
+  });
+  assert.equal(child.status, 0, 'Transformatie moet de expliciete repository gebruiken');
+  const r = JSON.parse(child.stdout);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(vreemd.git('status', '--porcelain'), '');
+  assert.equal(fs.existsSync(index), false);
+  assert.equal(f.git('rev-parse', r.kandidaat + ':bron.js'), f.git('rev-parse', f.regel.na + ':bron.js'));
+});
+
+test('binaire patch behoudt alle bytes bij hergebruik van de Git-wrapper', async t => {
+  const f = fixture(t), voor = Buffer.from([0, 255, 13, 10, 32]), na = Buffer.from([0, 254, 10, 9, 32]);
+  fs.writeFileSync(path.join(f.root, 'gegevens.bin'), voor);
+  f.basis = f.commit(); f.regel.voor = f.basis;
+  fs.writeFileSync(path.join(f.root, 'gegevens.bin'), na);
+  fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => x * 2;\n');
+  f.regel.na = f.commit();
+  f.regel.paden.push('gegevens.bin');
+  f.regel.voorwaarden.push({ pad: 'gegevens.bin', object: boom(f.root, f.basis).get('gegevens.bin') });
+  const r = await T.voerUit(f);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.deepEqual(cp.execFileSync('git', ['show', r.kandidaat + ':gegevens.bin'], { cwd: f.root }), na);
+});

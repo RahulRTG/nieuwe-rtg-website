@@ -46,6 +46,25 @@ nul skips (`pr831-registertoets.log`). Geen bewijsmetadata opzettelijk verwijder
 Eerstvolgende kwalificatiestap: officiële voorpoort op de nieuwe schone kandidaat
 zodra het hostslot vrij is, plus volledige PR-CI. Geen merge of deployment.
 
+### Herstel CI-voorpoort op schone bron
+
+Op `d08ae5ff8` stopten CI, CodeQL en de desktopworkflow op dezelfde
+Deltapoort: BEWIJSSCHULD.json droeg nog een vuile-bronstempel. In de remote
+CI-voorbereiding slaagden de overige zeventien controles; vervolgtests waren
+overgeslagen en leveren dus geen bewijs. De lokale herhaling bevestigde deze
+fout en kreeg daarnaast ENOSPC bij de contracttelling in huisregels.
+
+De bestaande bewijsschuldgenerator is opnieuw uitgevoerd op de schone commit
+`d08ae5ff8`. Alleen tijd, commit en werkboomstempel veranderden; aantallen,
+classificaties, historie en groeiverklaring bleven gelijk. Negen schuldtests
+slagen zonder skips en de deltapoort tegen `origin/main` is groen. Geen norm
+verruimd, geen schuldpost gesloten en geen runtimecode gewijzigd. CURE:
+herkomstfout hersteld, bestaande generator hergebruikt, codeverwijdering niet
+van toepassing. Logs: `.release/rahul-universal/pr831-d08-*`,
+`pr831-schuld-hermeting.log`, `pr831-schuld-tests.log` en
+`pr831-delta-herstel.log`. Volledige kwalificatie blijft open tot de
+voorbereiding en vervolgchecks op de herstelkandidaat werkelijk slagen.
+
 ### Vervolg na PR: intrekking boven oude bevestigingen
 
 Op geïntegreerde basis `bbae69aaf` bleven gastberichten na intrekking soms

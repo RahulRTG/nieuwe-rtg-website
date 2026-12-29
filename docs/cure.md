@@ -1128,3 +1128,12 @@ Bewijs: `.release/cure/input-snapshot-before.tap` en `input-snapshot-after.tap`.
 Dit kwalificeert de bestaande JSON-opdrachten en hun objectlevensduur; geen
 vijandige JavaScript-getters, gedeeld geheugen of externe onafhankelijke
 beoordeling. De overige open CURE-vermogens blijven open.
+
+
+Gerichte mutaties op `1c0fc9c97` bewaken vergelijking (60 groen / twee rood /
+60 groen) en transformatie (30/1/30). De eerste historiedeclaratie verwachtte
+een hashfout, maar de gerepareerde vergelijker weigerde al de gewijzigde omgeving
+bij de volgende batch. Die ronde blijft als onvolledig bewijs bewaard. Met de
+specifieke rapport-aliasfout als verwacht tegenvoorbeeld kwalificeert dezelfde
+historiebron op `59a45b629` met 30/2/30, zonder skips of normwijziging.
+`MUTATIES.json` volgt de nieuwe bronbinding; oudere bronmutaties blijven historisch.

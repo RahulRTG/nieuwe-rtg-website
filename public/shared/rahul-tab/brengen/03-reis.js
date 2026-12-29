@@ -25,7 +25,7 @@
     /* Een widget opent zijn app in zijn eigen vlak; het doel reist gewoon mee. */
     if (opener) { opener(href); komInKader(w, doel, pad); }
     else if (blad) { w.RTGCommand.open(href, plek.label); if (doel.doel || doel.id) komInKader(w, doel, pad); }
-    else w.location.href = '/apps/' + href.slice('/apps/'.length);
+    else w.location.assign('/apps/' + href.slice('/apps/'.length));
     return true;
   }
   /* Een handeling van het kantoor of van een zaak tonen we alleen aan wie daar in deze
@@ -67,18 +67,25 @@
     if (rij.doel || rij.id || rij.href.indexOf('#') > 0) kom(w, rij);
   }
   function naam(p) { return 'Breng me naar ' + p.label + (p.waar ? ' · ' + p.waar : ''); }
-  function knoppen(w, log, lijst, sluit) {
-    Array.prototype.forEach.call(log.parentNode.querySelectorAll('.rtg-rahul-plek'), function (b) { b.remove(); });
+  function knoppen(w, log, lijst, sluit, klasse) {
+    klasse = klasse || 'rtg-rahul-plek';
+    Array.prototype.forEach.call(log.parentNode.querySelectorAll('.' + klasse), function (b) { b.remove(); });
     (lijst || []).filter(function (p) { return p && veilig(p.href); }).slice(0, RUIM).reverse().forEach(function (p) {
-      var a = w.document.createElement('a');
-      a.className = 'ds-knop rtg-rahul-plek'; a.href = p.href;
+      var a = w.document.createElement('button');
+      a.type = 'button'; a.className = 'ds-knop ' + klasse;
       a.textContent = naam(p);
-      a.addEventListener('click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault(); Promise.resolve(sluit()).then(function () { naar(w, p); });
+      a.addEventListener('click', function () {
+        Promise.resolve(sluit()).then(function () { naar(w, p); });
       });
       log.after(a);
     });
+  }
+  /* Wie op Rahul drukt, hoeft niet te typen: de handelingen van het scherm waar u bent
+     staan er meteen, elk als knop die u ernaartoe brengt. */
+  function hier(w, onder, sluit) {
+    return vanScherm(w, w.location.pathname, 40).then(function (l) {
+      knoppen(w, onder, l.filter(function (h) { return bereikbaar(w, plekVan(h)); }).slice(0, MEEST).map(function (h) { var p = plekVan(h); p.waar = ''; return p; }), sluit, 'rtg-rahul-hier');
+    }).catch(function () { /* zonder index blijft vragen gewoon werken */ });
   }
   /* Voor een DS-scherm zonder Rahul-tab (ds/edge-modi.js): `true` als u al onderweg
      bent, anders staan de plekken onder het antwoord en gaat de vraag door. */
@@ -92,12 +99,12 @@
   /* Een regel uit de handelingindex, voor de Edge, de sprong, Spotlight en de widgets. */
   function handeling(w, h, opener) { return naar(w, plekVan(h), opener); }
   /* Wat u op een scherm meteen kunt doen: eerst wat een vaste naam heeft en iets zegt. */
-  function vanScherm(w, url) {
+  function vanScherm(w, url, meest) {
     var pad = String(url).split(/[?#]/)[0], punt = function (h) { return (h.id.indexOf('.') > 0 ? 2 : 0) + (h.label.indexOf(' ') > 0 ? 1 : 0); };
     return haal(w).then(function (x) {
       return x.items.filter(function (h) { return !h.later && veilig(h.url) && h.url.split(/[?#]/)[0] === pad; })
-        .sort(function (a, b) { return punt(b) - punt(a); }).slice(0, MEEST);
+        .sort(function (a, b) { return punt(b) - punt(a); }).slice(0, meest || MEEST);
     });
   }
-  return Object.freeze({ bij: bij, mag: mag, ontdek: ontdek, handeling: handeling, ontsluit: ontsluit, opNaam: opNaam, vanScherm: vanScherm, zoek: zoek, opdracht: opdracht, veilig: veilig, vind: vind, naar: naar, start: start, plekken: plekken, knoppen: knoppen });
+  return Object.freeze({ raakt: raakt, bij: bij, hier: hier, mag: mag, ontdek: ontdek, handeling: handeling, ontsluit: ontsluit, opNaam: opNaam, vanScherm: vanScherm, zoek: zoek, opdracht: opdracht, veilig: veilig, vind: vind, naar: naar, start: start, plekken: plekken, knoppen: knoppen });
 });

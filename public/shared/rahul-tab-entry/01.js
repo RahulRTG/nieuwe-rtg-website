@@ -10,7 +10,9 @@
       page.scrollTop=0;
     },120);
   }
-  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');focusNaOpen()}else if(vorige)vorige.classList.add('actief')}
+  /* De widgets luisteren zelf (interface/world-widget-nodig.js); Rahul kent ze niet. */
+  function meld(d){document.dispatchEvent(new CustomEvent('rtg-rahul-onderwerp',{detail:Object.assign({open:!page.hidden,sluit:function(){return open(false)}},d)}))}
+  async function open(ja){if(ja)await synchroniseer();page.hidden=!ja;meld({});tab.classList.toggle('actief',ja);if(ja){page.scrollTop=0;vorige=document.querySelector('.rtg-rahul-tab~.actief,.wk-tabs>.actief,.lo-tabs>.actief,.po-tabs>.actief')||vorige;var c=context();page.querySelector('[data-app]').textContent=c.app;page.querySelector('[data-selection]').textContent=c.selectie||c.deel||'Geen selectie gemeten';page.querySelector('[data-context]').textContent='Ik zie '+c.deel+' in '+c.app+'. Ik combineer alleen gegevens waarvoor uw huidige rol toegang heeft.';page.querySelector('[data-greeting]').textContent=c.deel+' staat klaar.';voorstellen(c);if(window.RTGRahulBrengen)RTGRahulBrengen.hier(window,page.querySelector('.rtg-command-chat h1'),function(){return open(false)});if(window.RTGLiveTwin)RTGLiveTwin.context(c);if(!historie.length)voeg('rahul','Vertel het gewenste resultaat; ik toon de stappen, uitzonderingen en beslissingen.');focusNaOpen()}else if(vorige)vorige.classList.add('actief')}
   /* Een vraag draagt de context van het Edge Blikveld. Laadt dat nog (traag
      toestel), dan wacht hij daar hooguit 4 s op: anders ging hij met de
      terugvalcontext weg en wees actueel() het antwoord af zodra het Blikveld er
@@ -34,7 +36,7 @@
       RTGRahulTabHelpers.begin(page,beslissingen());
       var eigenaar=sessieOwner;
       if(typeof voorstel!=='string')input.value='';
-      voeg('user',q);
+      voeg('user',q);meld({vraag:q});
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
       var in_=RTGRahulSession.ingang(window),pad=in_.pad,auth=in_.auth,token=in_.wereld==='member'?auth:'',kantoor=in_.wereld==='office',nee='';
@@ -62,6 +64,7 @@
         voeg('rahul',(d&&(d.antwoord||d.reply||d.error))||'Ik kon dit nog niet afronden.',window.RTGRahulTabHelpers.noot(d)||(kantoor&&d.let)||void 0);
         plek(kantoor?d.plekken:plekken,q);
         if(token)RTGRahulTabHelpers.werk(d,page,token);
+        meld({paden:[].concat(d.goedkeuringen||[],d.gedaan||[]).map(function(x){return x&&x.pad})});
         beslissingen().show(d,auth,!!token,sessieOwner,c);
         if(log.lastElementChild&&log.lastElementChild.scrollIntoView)log.lastElementChild.scrollIntoView({block:'center'});
         if(d&&d.gedaan)document.dispatchEvent(new CustomEvent('rtg-widget-changed',{detail:{alle:true}}));

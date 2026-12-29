@@ -33,6 +33,11 @@
   /* "verdelen" en "verdeel", "facturen" en "factuur": dezelfde stam. */
   var stam = function (w) { var k = w.length > 4 ? w.replace(/(?:en|s|t|n)$/, '') : w; return k.replace(/([a-z])\1/g, '$1'); };
   function past(a, b) { return a === b || (Math.min(a.length, b.length) >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)); }
+  /* Gaat de vraag over dit onderwerp? Voor de widgets die Rahul erbij legt. */
+  function raakt(vraag, onderwerp) {
+    var q = woorden(vraag).map(stam);
+    return woorden(onderwerp).map(stam).some(function (w) { return w.length > 2 && w !== 'rtg' && q.indexOf(w) >= 0; });
+  }
   /* Een OPDRACHT ("breng me naar ...") past als elk woord ervan in het etiket, de app
      of de zoekwoorden staat; hoe meer van het etiket genoemd is, hoe beter. Een gewone
      VRAAG past alleen als het hele etiket erin staat, en dat telt twee woorden of meer. */

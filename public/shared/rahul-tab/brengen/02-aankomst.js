@@ -1,14 +1,32 @@
   /* AANKOMEN: de knop vinden, een dicht deel openen, de focus zetten en zeggen waar u staat. */
 
-  function zichtbaar(el) { return !!(el && el.getClientRects().length && !el.closest('[hidden],[aria-hidden="true"],.rtg-rahul-page,.ds-edge')); }
+  function zichtbaar(el) { return !!(el && el.getClientRects().length && !el.closest('[hidden],[aria-hidden="true"],.rtg-rahul-page,.ds-edge,.ds-nodig,.wd-doen')); }
   function etiket(el) { return kaal(el.getAttribute('aria-label') || el.textContent || el.value); }
   /* De knop met zijn vaste id ("pay.gZet"), anders op zijn etiket. */
   function knopVan(d, doel) {
     var punt = String(doel.id || '').indexOf('.'), vast = punt > 0 ? d.getElementById(doel.id.slice(punt + 1)) : null;
     if (vast) return vast;
     var wil = kaal(doel.doel), raak = Array.prototype.filter.call(d.querySelectorAll('button,a[href],[role="tab"],[role="button"],summary,input[type="submit"]'),
-      function (el) { return !el.closest('.rtg-rahul-page,.ds-edge') && etiket(el) === wil; });
+      function (el) { return !el.closest('.rtg-rahul-page,.ds-edge,.ds-nodig,.wd-doen') && etiket(el) === wil; });
     return raak.filter(zichtbaar)[0] || raak[0] || null;
+  }
+  /* De tab die volgens het scherm bij een dicht vlak hoort. */
+  function tabVan(d, n) {
+    var tab = n.id ? d.querySelector('[aria-controls="' + n.id + '"]') : null;
+    if (!tab && /^p-[a-z]+$/.test(n.id)) tab = d.querySelector('button[data-t="' + n.id.slice(2) + '"]');
+    if (!tab && n.hasAttribute('data-inhoud')) tab = d.querySelector('button[data-paneel="' + n.getAttribute('data-inhoud') + '"]');
+    return zichtbaar(tab) ? tab : null;
+  }
+  /* Kan Rahul u er nu brengen? Een knop die pas na een keuze verschijnt of achter een
+     slot zit, wordt niet aangeboden: dan staat er geen belofte die niet uitkomt. */
+  function bereikbaar(w, doel) {
+    var d = w.document, el = knopVan(d, doel), x = el;
+    if (!el || zichtbaar(el)) return !!el;
+    for (; x && x !== d.body; x = x.parentElement) {
+      if (w.getComputedStyle(x).display !== 'none') continue;
+      if (x === el || !(tabVan(d, x) || x.classList.contains('rtgdeel-weg') || x.closest('.fx-dicht'))) return false;
+    }
+    return true;
   }
   /* Een dicht deel openen, van buiten naar binnen en alleen langs zijn eigenaar:
      het deelmenu, een inklapkaart, <details> of de tab die er volgens het scherm bij hoort. Een slot, een
@@ -20,13 +38,7 @@
       if (n.tagName === 'DETAILS') n.open = true;
       else if (n.classList.contains('rtgdeel-weg')) { if (w.RTGDeel && w.RTGDeel.toon) w.RTGDeel.toon(el); }
       else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) tab.click(); }
-      else if (n.id && !n.getClientRects().length) {
-        tab = d.querySelector('[aria-controls="' + n.id + '"]');
-        if (zichtbaar(tab)) tab.click();
-      } else if (n.hasAttribute('data-inhoud') && !n.getClientRects().length) {
-        tab = d.querySelector('button[data-paneel="' + n.getAttribute('data-inhoud') + '"]');
-        if (zichtbaar(tab)) tab.click();
-      }
+      else if (!n.getClientRects().length) { tab = tabVan(d, n); if (tab) tab.click(); }
     });
   }
   /* Het element waar het werk begint; null zolang het er niet staat. */
@@ -63,8 +75,8 @@
       klaar = true; if (oog) oog.disconnect();
       if (el.tabIndex < 0) el.tabIndex = -1;
       el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
-      el.setAttribute('data-ds-aangewezen', '1');
-      el.addEventListener('blur', function () { el.removeAttribute('data-ds-aangewezen'); }, { once: true });
+      el.classList.add('ds-aangewezen');
+      el.addEventListener('blur', function () { el.classList.remove('ds-aangewezen'); }, { once: true });
       meldAankomst(boven || w, doel, el);
       return true;
     }

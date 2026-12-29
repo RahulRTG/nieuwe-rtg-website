@@ -131,7 +131,6 @@ test('Rahul antwoordt vanuit de Edge, met alleen een kantoorsessie', { skip }, a
   assert.match(await log.textContent(), /doet u zelf/);
   await veld.fill('Hoe boek ik een reis terug?'); await veld.press('Enter');
   const plekknop = page.locator('.rtg-rahul-plek'); await plekknop.waitFor();
-  assert.equal(await plekknop.getAttribute('href'), PAD + '#reis');
   await beeld(page, 'kantoor-geld-rahul');
   assert.equal(await page.locator('.rtg-rahul-page [data-approve]').isVisible(), false, 'er is niets goed te keuren');
   assert.match(await plekknop.textContent(), /^Breng me naar Reis terugboeken/);

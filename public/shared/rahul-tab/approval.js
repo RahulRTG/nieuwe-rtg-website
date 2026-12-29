@@ -15,7 +15,7 @@
       if (oud && oud.remove) oud.remove();
       if (!tekst || !log || !log.after || !win.document) return;
       var b = win.document.createElement('button');
-      b.type = 'button'; b.className = 'ds-knop rtg-rahul-plek'; b.setAttribute('data-voorstel', '');
+      b.type = 'button'; b.className = 'ds-knop rtg-rahul-voorstel'; b.setAttribute('data-voorstel', '');
       b.textContent = 'Controleer en bevestig: ' + tekst; b.onclick = function () { button.click(); };
       log.after(b);
     }

@@ -1419,3 +1419,30 @@ hij twee schermen lager. `test/rahul-een-ingang.e2e.js` houdt dit vast.
 **Wat nog een eigen vak heeft.** De balies `gemeenteloket`, `rijksloket` en `gemeentepda`
 praten met de assistent van hun eigen dienst en niet met de Rahul van het lid. Die zijn
 hier niet aangeraakt.
+
+### 16.6 De widgets komen naar u toe (29 december 2026)
+
+De eigenaar vroeg dat de benodigde widgets vanzelf verschijnen, en om een eigen vorm
+voor de telefoon. Er is geen scherm bij verzonnen: Rahul meldt waar het over gaat, en
+`public/shared/interface/world-widget-nodig.js` zet de bestaande levende widgets neer.
+
+| waar | in het gesprek | als Rahul dicht is |
+|---|---|---|
+| breed scherm | rechts, in het vak "Alleen wat u nodig heeft" | rechts in beeld |
+| telefoon | veegbare kaarten onder het antwoord | een greep boven de Edge; tik of veeg omhoog |
+
+- **Wanneer.** Als een woord in uw vraag bij de app hoort, of als een voorstel van Rahul
+  aan die app raakt. Een vervolgvraag wisselt de widgets. Hoogstens drie, en geen als er
+  geen nodig is. Dit is een vaste regel, geen keuze van een taalmodel.
+- **Wat ze mogen.** Precies wat ze al mochten: eigen bron, eigen rechten, eigen knoppen.
+  Er wordt niets bewaard en "Leg weg" haalt ze weg. Gezinsgegevens van de Foundation
+  komen hier nooit tussen; op de schermen van de Foundation verschijnt dit vak niet.
+- **Uw onderneming.** Omzet, klanten en openstaande en verlopen facturen komen uit
+  `/api/onderneming/dagbeeld`, dat bij elke lezing toetst of de zaak nog van u is. Een
+  personeelsbudget en een vergelijking met vorige maand staan er niet in: die bron is er niet.
+  Wie meer ondernemingen heeft, ziet de eerste, met haar naam erbij.
+- **Tikken in plaats van typen.** Wie Rahul opent, ziet bovenaan maximaal drie handelingen
+  van het scherm waar hij is. Een tik brengt hem erheen, ook als die op een ander tabblad
+  staat. Wat nu niet te bereiken is, wordt niet aangeboden.
+
+`test/widgets-nodig.e2e.js` houdt dit vast, op beide schermmaten.

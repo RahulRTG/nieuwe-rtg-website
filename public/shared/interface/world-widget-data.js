@@ -7,7 +7,8 @@
     foodcourt: '/api/foodcourt', table: '/api/member/rechterhand/table', attenties: '/api/member/rechterhand/attenties',
     verificatie: '/api/auth/me', geld: '/api/pay/overzicht', bestanden: '/api/bestanden/mijn',
     training: '/api/training', kantoor: '/api/kantoor/wereld', veilig: '/api/veiligheid', comm: '/api/comm/inbox',
-    reisboek: '/api/member/rechterhand/reisboek', 'mijn-isolatie': '/api/isolatie/mijn'
+    reisboek: '/api/member/rechterhand/reisboek', 'mijn-isolatie': '/api/isolatie/mijn',
+    onderneming: '/api/onderneming/mijn'
   };
   var family = { 'foundation-agenda': '/api/foundation/gezin/agenda/bereik',
     'foundation-leren': '/api/rtf/leerling/dag', 'foundation-schrijven': '/api/rtf/leren/schrijfsels' };
@@ -27,6 +28,9 @@
   }
   function changed() { var e = new Error('signed-out'); e.status = 401; return e; }
   w.RTGWidgetData = {
+    /* Hoort een serverhandeling (/api/pay/...) bij de bron van deze widget? */
+    bijPad: function (id, pad) { var deel = function (p) { return String(p || '').split('/')[2]; };
+      return !!sources[id] && deel(pad) === deel(sources[id]) && ['member', 'auth'].indexOf(deel(pad)) < 0; },
     previewAvailable: previewAvailable,
     supports: function (id) { return Object.prototype.hasOwnProperty.call(sources, id) || Object.prototype.hasOwnProperty.call(family, id); }, date: date,
     definition: function () {
@@ -65,6 +69,9 @@
           var body = id === 'agenda' || id === 'foundation-agenda' ? { van: date(offset), tot: date(offset + 6) } : {};
           var job = family[id] ? ctx.services.familyRequest(family[id], body) :
             ctx.request(sources[id], body, { signal: controller.signal });
+          /* Eerst welke onderneming van u is, dan haar dagbeeld; de server toetst beide. */
+          if (id === 'onderneming') job = job.then(function (j) { var eigen = (j.ondernemingen || [])[0];
+            return eigen ? ctx.request('/api/onderneming/dagbeeld', { id: eigen.id }, { signal: controller.signal }) : { geen: true }; });
           var task = job.then(function (j) { stillCurrent(); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             cache[key] = { at: data.widgetReadAt, data: data }; return data; })
             .finally(function () { if (pending[key] === task) delete pending[key]; });

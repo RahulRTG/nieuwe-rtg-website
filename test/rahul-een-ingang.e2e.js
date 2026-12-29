@@ -44,5 +44,20 @@ test('een voorstel van Rahul is in alle zes te zien en te bevestigen', { skip },
       assert.deepEqual(bevestigd, [], app + ': niets gebeurt zonder uw akkoord'); assert.deepEqual(fouten, [], app);
       assert.equal(new URL(page.url()).pathname, '/apps/' + app + '.html'); await page.close();
     }
+    /* Tikken in plaats van typen: elke aangeboden handeling komt ook aan, ook op een ander tabblad. */
+    let gebracht = 0;
+    for (const app of ['gemeente', 'overheid', 'muziek']) {
+      const page = await ctx.newPage(); page.setDefaultTimeout(15000);
+      await page.goto(srv.base + '/apps/' + app + '.html', { waitUntil: 'domcontentloaded' });
+      await page.waitForFunction(() => window.RTGRahulBrengen && window.RTGMetgezel && window.RTGMetgezel.rahul && window.RTGRahulTabHelpers && window.RTGRahulSession && window.RTGRahulApproval && (document.querySelector('#tabs .tab') || document.querySelector('#muziekKies')));
+      const open = () => page.evaluate(() => { window.RTGMetgezel.rahul(); }), knop = page.locator('.rtg-rahul-hier');
+      await open(); await knop.first().waitFor(); const namen = await knop.allTextContents(); assert.ok(namen.length <= 3);
+      for (let i = 0; i < namen.length; i++) {
+        if (i) { await open(); await knop.nth(i).waitFor(); } await knop.nth(i).click();
+        await page.waitForFunction(n => { const e = document.activeElement; return e.classList.contains('ds-aangewezen') && 'Breng me naar ' + e.textContent.trim() === n; }, namen[i]); gebracht++;
+      }
+      await page.close();
+    }
+    assert.ok(gebracht >= 6, 'er is ook echt getikt: ' + gebracht);
   } finally { await browser.close(); stop(srv.child); }
 });

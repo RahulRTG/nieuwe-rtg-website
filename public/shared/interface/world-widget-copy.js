@@ -33,6 +33,10 @@
     current: ['Opgehaald', 'Retrieved'], grid: ['Toon kaarten', 'Show cards'], list: ['Toon een lijst', 'Show a list'],
     week: ['Week kiezen', 'Choose week'], doen: ['Wat u hier kunt doen', 'What you can do here'],
     rahul: ['Vraag Rahul hierover', 'Ask Rahul about this'], rahulVraag: ['Wat kan ik doen in {app}?', 'Wat kan ik doen in {app}?'],
+    zaakEmpty: ['Er staat nog geen onderneming op uw naam.', 'There is no business in your name yet.'],
+    zaakOpen: ['Openstaand: {n} facturen, waarvan {v} te laat', 'Outstanding: {n} invoices, {v} of them overdue'],
+    zaakLaat: ['Verlopen facturen', 'Overdue invoices'], zaakDagen: ['{n} dagen te laat', '{n} days overdue'],
+    nodig: ['Nu van pas', 'Useful now'], weg: ['Leg weg', 'Put away'],
     all: ['Alle apps', 'All apps'], favorites: ['Mijn widgets', 'My widgets']
   };
   w.I18N = w.I18N || {}; w.I18N.en = w.I18N.en || {};

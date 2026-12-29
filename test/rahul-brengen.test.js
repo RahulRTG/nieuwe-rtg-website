@@ -33,10 +33,10 @@ test('een adres buiten het huis komt er niet door', () => {
   assert.equal(B.naar({ location: {} }, { href: 'https://kwaad.nl' }), false);
 });
 test('op een ander scherm reist het doel mee: kort, eenmalig en alleen voor dat scherm', () => {
-  const kluis = new Map(), w = pad => ({ location: { pathname: pad, hash: '', search: '' }, document: { querySelectorAll: () => { w.keek = pad; return []; }, body: {} },
+  const kluis = new Map(), w = pad => ({ location: { pathname: pad, hash: '', search: '', assign(h) { this.naar = h; } }, document: { querySelectorAll: () => { w.keek = pad; return []; }, body: {} },
     sessionStorage: { getItem: k => kluis.get(k) || null, setItem: (k, v) => kluis.set(k, v), removeItem: k => kluis.delete(k) } });
   const van = w('/apps/a.html'), plek = { label: 'X', doel: 'Doe iets', href: '/apps/b.html' };
-  assert.equal(B.naar(van, plek), true); assert.equal(van.location.href, '/apps/b.html');
+  assert.equal(B.naar(van, plek), true); assert.equal(van.location.naar, '/apps/b.html');
   B.start(w('/apps/c.html')); assert.equal(w.keek, undefined, 'een ander scherm doet er niets mee'); assert.equal(kluis.size, 0, 'en het doel is weg');
   B.naar(van, plek); B.start(w('/apps/b.html')); assert.equal(w.keek, '/apps/b.html');
 });
@@ -44,8 +44,8 @@ test('hij drukt nooit op een knop en vult niets in', () => {
   const bron = fs.readFileSync(path.join(__dirname, '../public/shared/rahul-tab/brengen.js'), 'utf8');
   assert.doesNotMatch(bron, /\.submit\(|requestSubmit|\.value\s*=[^=]/);
   /* Klikken mag alleen op wat een dicht deel opent: de kop van een inklapkaart of een echte tab. */
-  assert.deepEqual([...bron.matchAll(/(\w+)\.click\(/g)].map(m => m[1]), ['tab', 'tab', 'tab']);
-  assert.deepEqual([...bron.matchAll(/\btab = [^;]*?querySelector\('([^']*)'/g)].map(m => m[1]), ['.fx-kop', '[aria-controls="', 'button[data-paneel="']);
+  assert.deepEqual([...bron.matchAll(/(\w+)\.click\(/g)].map(m => m[1]), ['tab', 'tab']);
+  assert.deepEqual([...bron.matchAll(/\btab = [^;]*?querySelector\('([^']*)'/g)].map(m => m[1]), ['[aria-controls="', 'button[data-t="', 'button[data-paneel="', '.fx-kop']);
 });
 test('elke handeling heeft een vaste, unieke naam', () => {
   const namen = new Map();

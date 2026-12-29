@@ -81,6 +81,8 @@
       var cards = w.RTGDesktopCards({ world: world, apps: apps, favorites: favorites, library: library, runtime: runtime,
         defaults: defaults[world].filter(function (id) { return w.RTGWidgetData.previewAvailable(id) && apps.some(function (a) { return a.id === id; }); }),
         open: function (app, trigger, action) { runtime.navigation.open(app.url, app.name, 'desktop-catalog'); if (action) frame.prepare(action); } });
+      w.RTGWidgetNodig({ apps: all, runtime: runtime, world: world,
+        open: function (app, action) { runtime.navigation.open(app.url, app.name, 'desktop-catalog'); if (action) frame.prepare(action); } });
       d.body.dataset.rtgDesktopState = 'ready';
       function edge() {
         if (!w.RTGAdaptiveEdge) return;

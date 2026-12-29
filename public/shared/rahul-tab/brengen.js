@@ -33,6 +33,11 @@
   /* "verdelen" en "verdeel", "facturen" en "factuur": dezelfde stam. */
   var stam = function (w) { var k = w.length > 4 ? w.replace(/(?:en|s|t|n)$/, '') : w; return k.replace(/([a-z])\1/g, '$1'); };
   function past(a, b) { return a === b || (Math.min(a.length, b.length) >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)); }
+  /* Gaat de vraag over dit onderwerp? Voor de widgets die Rahul erbij legt. */
+  function raakt(vraag, onderwerp) {
+    var q = woorden(vraag).map(stam);
+    return woorden(onderwerp).map(stam).some(function (w) { return w.length > 2 && w !== 'rtg' && q.indexOf(w) >= 0; });
+  }
   /* Een OPDRACHT ("breng me naar ...") past als elk woord ervan in het etiket, de app
      of de zoekwoorden staat; hoe meer van het etiket genoemd is, hoe beter. Een gewone
      VRAAG past alleen als het hele etiket erin staat, en dat telt twee woorden of meer. */
@@ -86,15 +91,33 @@
 
   /* AANKOMEN: de knop vinden, een dicht deel openen, de focus zetten en zeggen waar u staat. */
 
-  function zichtbaar(el) { return !!(el && el.getClientRects().length && !el.closest('[hidden],[aria-hidden="true"],.rtg-rahul-page,.ds-edge')); }
+  function zichtbaar(el) { return !!(el && el.getClientRects().length && !el.closest('[hidden],[aria-hidden="true"],.rtg-rahul-page,.ds-edge,.ds-nodig,.wd-doen')); }
   function etiket(el) { return kaal(el.getAttribute('aria-label') || el.textContent || el.value); }
   /* De knop met zijn vaste id ("pay.gZet"), anders op zijn etiket. */
   function knopVan(d, doel) {
     var punt = String(doel.id || '').indexOf('.'), vast = punt > 0 ? d.getElementById(doel.id.slice(punt + 1)) : null;
     if (vast) return vast;
     var wil = kaal(doel.doel), raak = Array.prototype.filter.call(d.querySelectorAll('button,a[href],[role="tab"],[role="button"],summary,input[type="submit"]'),
-      function (el) { return !el.closest('.rtg-rahul-page,.ds-edge') && etiket(el) === wil; });
+      function (el) { return !el.closest('.rtg-rahul-page,.ds-edge,.ds-nodig,.wd-doen') && etiket(el) === wil; });
     return raak.filter(zichtbaar)[0] || raak[0] || null;
+  }
+  /* De tab die volgens het scherm bij een dicht vlak hoort. */
+  function tabVan(d, n) {
+    var tab = n.id ? d.querySelector('[aria-controls="' + n.id + '"]') : null;
+    if (!tab && /^p-[a-z]+$/.test(n.id)) tab = d.querySelector('button[data-t="' + n.id.slice(2) + '"]');
+    if (!tab && n.hasAttribute('data-inhoud')) tab = d.querySelector('button[data-paneel="' + n.getAttribute('data-inhoud') + '"]');
+    return zichtbaar(tab) ? tab : null;
+  }
+  /* Kan Rahul u er nu brengen? Een knop die pas na een keuze verschijnt of achter een
+     slot zit, wordt niet aangeboden: dan staat er geen belofte die niet uitkomt. */
+  function bereikbaar(w, doel) {
+    var d = w.document, el = knopVan(d, doel), x = el;
+    if (!el || zichtbaar(el)) return !!el;
+    for (; x && x !== d.body; x = x.parentElement) {
+      if (w.getComputedStyle(x).display !== 'none') continue;
+      if (x === el || !(tabVan(d, x) || x.classList.contains('rtgdeel-weg') || x.closest('.fx-dicht'))) return false;
+    }
+    return true;
   }
   /* Een dicht deel openen, van buiten naar binnen en alleen langs zijn eigenaar:
      het deelmenu, een inklapkaart, <details> of de tab die er volgens het scherm bij hoort. Een slot, een
@@ -106,13 +129,7 @@
       if (n.tagName === 'DETAILS') n.open = true;
       else if (n.classList.contains('rtgdeel-weg')) { if (w.RTGDeel && w.RTGDeel.toon) w.RTGDeel.toon(el); }
       else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) tab.click(); }
-      else if (n.id && !n.getClientRects().length) {
-        tab = d.querySelector('[aria-controls="' + n.id + '"]');
-        if (zichtbaar(tab)) tab.click();
-      } else if (n.hasAttribute('data-inhoud') && !n.getClientRects().length) {
-        tab = d.querySelector('button[data-paneel="' + n.getAttribute('data-inhoud') + '"]');
-        if (zichtbaar(tab)) tab.click();
-      }
+      else if (!n.getClientRects().length) { tab = tabVan(d, n); if (tab) tab.click(); }
     });
   }
   /* Het element waar het werk begint; null zolang het er niet staat. */
@@ -149,8 +166,8 @@
       klaar = true; if (oog) oog.disconnect();
       if (el.tabIndex < 0) el.tabIndex = -1;
       el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
-      el.setAttribute('data-ds-aangewezen', '1');
-      el.addEventListener('blur', function () { el.removeAttribute('data-ds-aangewezen'); }, { once: true });
+      el.classList.add('ds-aangewezen');
+      el.addEventListener('blur', function () { el.classList.remove('ds-aangewezen'); }, { once: true });
       meldAankomst(boven || w, doel, el);
       return true;
     }
@@ -203,7 +220,7 @@
     /* Een widget opent zijn app in zijn eigen vlak; het doel reist gewoon mee. */
     if (opener) { opener(href); komInKader(w, doel, pad); }
     else if (blad) { w.RTGCommand.open(href, plek.label); if (doel.doel || doel.id) komInKader(w, doel, pad); }
-    else w.location.href = '/apps/' + href.slice('/apps/'.length);
+    else w.location.assign('/apps/' + href.slice('/apps/'.length));
     return true;
   }
   /* Een handeling van het kantoor of van een zaak tonen we alleen aan wie daar in deze
@@ -245,18 +262,25 @@
     if (rij.doel || rij.id || rij.href.indexOf('#') > 0) kom(w, rij);
   }
   function naam(p) { return 'Breng me naar ' + p.label + (p.waar ? ' · ' + p.waar : ''); }
-  function knoppen(w, log, lijst, sluit) {
-    Array.prototype.forEach.call(log.parentNode.querySelectorAll('.rtg-rahul-plek'), function (b) { b.remove(); });
+  function knoppen(w, log, lijst, sluit, klasse) {
+    klasse = klasse || 'rtg-rahul-plek';
+    Array.prototype.forEach.call(log.parentNode.querySelectorAll('.' + klasse), function (b) { b.remove(); });
     (lijst || []).filter(function (p) { return p && veilig(p.href); }).slice(0, RUIM).reverse().forEach(function (p) {
-      var a = w.document.createElement('a');
-      a.className = 'ds-knop rtg-rahul-plek'; a.href = p.href;
+      var a = w.document.createElement('button');
+      a.type = 'button'; a.className = 'ds-knop ' + klasse;
       a.textContent = naam(p);
-      a.addEventListener('click', function (e) {
-        if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-        e.preventDefault(); Promise.resolve(sluit()).then(function () { naar(w, p); });
+      a.addEventListener('click', function () {
+        Promise.resolve(sluit()).then(function () { naar(w, p); });
       });
       log.after(a);
     });
+  }
+  /* Wie op Rahul drukt, hoeft niet te typen: de handelingen van het scherm waar u bent
+     staan er meteen, elk als knop die u ernaartoe brengt. */
+  function hier(w, onder, sluit) {
+    return vanScherm(w, w.location.pathname, 40).then(function (l) {
+      knoppen(w, onder, l.filter(function (h) { return bereikbaar(w, plekVan(h)); }).slice(0, MEEST).map(function (h) { var p = plekVan(h); p.waar = ''; return p; }), sluit, 'rtg-rahul-hier');
+    }).catch(function () { /* zonder index blijft vragen gewoon werken */ });
   }
   /* Voor een DS-scherm zonder Rahul-tab (ds/edge-modi.js): `true` als u al onderweg
      bent, anders staan de plekken onder het antwoord en gaat de vraag door. */
@@ -270,12 +294,12 @@
   /* Een regel uit de handelingindex, voor de Edge, de sprong, Spotlight en de widgets. */
   function handeling(w, h, opener) { return naar(w, plekVan(h), opener); }
   /* Wat u op een scherm meteen kunt doen: eerst wat een vaste naam heeft en iets zegt. */
-  function vanScherm(w, url) {
+  function vanScherm(w, url, meest) {
     var pad = String(url).split(/[?#]/)[0], punt = function (h) { return (h.id.indexOf('.') > 0 ? 2 : 0) + (h.label.indexOf(' ') > 0 ? 1 : 0); };
     return haal(w).then(function (x) {
       return x.items.filter(function (h) { return !h.later && veilig(h.url) && h.url.split(/[?#]/)[0] === pad; })
-        .sort(function (a, b) { return punt(b) - punt(a); }).slice(0, MEEST);
+        .sort(function (a, b) { return punt(b) - punt(a); }).slice(0, meest || MEEST);
     });
   }
-  return Object.freeze({ bij: bij, mag: mag, ontdek: ontdek, handeling: handeling, ontsluit: ontsluit, opNaam: opNaam, vanScherm: vanScherm, zoek: zoek, opdracht: opdracht, veilig: veilig, vind: vind, naar: naar, start: start, plekken: plekken, knoppen: knoppen });
+  return Object.freeze({ raakt: raakt, bij: bij, hier: hier, mag: mag, ontdek: ontdek, handeling: handeling, ontsluit: ontsluit, opNaam: opNaam, vanScherm: vanScherm, zoek: zoek, opdracht: opdracht, veilig: veilig, vind: vind, naar: naar, start: start, plekken: plekken, knoppen: knoppen });
 });

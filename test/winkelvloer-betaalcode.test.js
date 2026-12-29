@@ -267,6 +267,18 @@ test('betaalde de klant dit mandje vaker, dan zegt de vraag hoe vaak en wanneer'
     'Deze klant betaalde precies dit mandje al 2 keer: zojuist (€ 40,00), 12 minuten geleden (€ 40,00).']);
   assert.deepEqual([k.geld().length, k.voorraad()], [2, 3]);
 });
+test('een betaalde bon die open bleef staan, telt een uur mee, en de vraag noemt de jongste verkoop eerst', async t => {
+  const k = await winkel(t);
+  await eindeMislukt(k, await k.code());
+  await k.later(12 * MIN);
+  assert.equal((await k.koop(await k.code(), { nogmaals: true })).status, 200);
+  const r = await k.koop(await k.code());
+  assert.deepEqual([r.status, r.body.error], [409,
+    'Deze klant betaalde precies dit mandje al 2 keer: zojuist (€ 40,00), 12 minuten geleden (€ 40,00).']);
+  await k.later(50 * MIN);
+  vraagt(await k.koop(await k.code()), '50 minuten geleden');
+  assert.deepEqual([k.open(), k.geld().length, k.voorraad()], [1, 2, 3], 'en de oudste staat nog steeds open');
+});
 
 test('contant, terwijl er voor precies dit mandje een betaling bleef hangen: eerst de vraag', async t => {
   const contant = (k, extra) => k.koop(undefined, { method: 'contant', ...extra });

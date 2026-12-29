@@ -3,15 +3,13 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "f9fd5435e",
-  "seconden": 9.9,
+  "commit": "2a399ada9",
+  "seconden": 8.8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
-   "ongecommitteInvoer": [
-    "public/apps/kantoren-commissie.js"
-   ],
+   "boomVuil": false,
+   "ongecommitteInvoer": [],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -67347,10 +67345,10 @@
      "geexporteerd": true
     },
     {
-     "naam": "grondslag",
+     "naam": "commissiegrondslag",
      "soort": "functie",
      "lijn": 48,
-     "geexporteerd": true
+     "geexporteerd": false
     },
     {
      "naam": "bereken",
@@ -67444,67 +67442,61 @@
     {
      "naam": "maakCommissierekening",
      "soort": "functie",
-     "lijn": 40,
+     "lijn": 39,
      "geexporteerd": true
     },
     {
-     "naam": "verkopen",
+     "naam": "verkoopregels",
      "soort": "functie",
-     "lijn": 43,
-     "geexporteerd": false
-    },
-    {
-     "naam": "regelsVan",
-     "soort": "functie",
-     "lijn": 51,
+     "lijn": 42,
      "geexporteerd": false
     },
     {
      "naam": "beoordeelVerkoop",
      "soort": "functie",
-     "lijn": 61,
+     "lijn": 52,
      "geexporteerd": false
     },
     {
      "naam": "boekregel",
      "soort": "pijl",
-     "lijn": 80,
+     "lijn": 71,
      "geexporteerd": false
     },
     {
      "naam": "probeer",
      "soort": "pijl",
-     "lijn": 83,
+     "lijn": 74,
      "geexporteerd": false
     },
     {
      "naam": "geboekt",
      "soort": "pijl",
-     "lijn": 84,
+     "lijn": 75,
      "geexporteerd": false
     },
     {
      "naam": "terugDoel",
      "soort": "functie",
-     "lijn": 88,
+     "lijn": 79,
      "geexporteerd": false
     },
     {
      "naam": "terugboeken",
      "soort": "functie",
-     "lijn": 96,
+     "lijn": 87,
      "geexporteerd": false
     },
     {
      "naam": "beslisCommissie",
      "soort": "functie",
-     "lijn": 119,
+     "lijn": 110,
      "geexporteerd": false
     },
     {
      "naam": "verrekenCommissie",
      "soort": "functie",
-     "lijn": 138,
+     "lijn": 129,
      "geexporteerd": false
     }
    ],
@@ -69221,31 +69213,31 @@
     {
      "naam": "isOpen",
      "soort": "functie",
-     "lijn": 158,
+     "lijn": 150,
      "geexporteerd": true
     },
     {
      "naam": "isActief",
      "soort": "functie",
-     "lijn": 164,
+     "lijn": 156,
      "geexporteerd": true
     },
     {
      "naam": "commissieVoor",
      "soort": "functie",
-     "lijn": 173,
+     "lijn": 165,
      "geexporteerd": true
     },
     {
      "naam": "waaromGeenCommissie",
      "soort": "functie",
-     "lijn": 177,
+     "lijn": 169,
      "geexporteerd": true
     },
     {
      "naam": "soorten",
      "soort": "functie",
-     "lijn": 190,
+     "lijn": 182,
      "geexporteerd": true
     }
    ],
@@ -69358,13 +69350,19 @@
     {
      "naam": "maakVerrekening",
      "soort": "functie",
-     "lijn": 59,
+     "lijn": 55,
      "geexporteerd": true
     },
     {
      "naam": "orders",
      "soort": "functie",
-     "lijn": 63,
+     "lijn": 59,
+     "geexporteerd": false
+    },
+    {
+     "naam": "verkopenVia",
+     "soort": "pijl",
+     "lijn": 61,
      "geexporteerd": false
     },
     {
@@ -230285,7 +230283,7 @@
     {
      "naam": "btwTarief",
      "soort": "pijl",
-     "lijn": 16,
+     "lijn": 17,
      "geexporteerd": "onbekend"
     }
    ],

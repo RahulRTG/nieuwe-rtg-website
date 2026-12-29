@@ -7436,7 +7436,6 @@
       "server/kern/commercie/claims.js",
       "server/kern/commercie/claims/open.js",
       "server/kern/commercie/claims/poort.js",
-      "server/kern/commercie/commissierekening.js",
       "server/kern/commercie/handhaving.js",
       "server/kern/commercie/handhaving/routebewijs.js",
       "server/kern/commercie/handhaving/spoken.js",

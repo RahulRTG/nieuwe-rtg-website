@@ -22,7 +22,7 @@
    DRIE REKENINGEN, en ze heten wat ze zijn:
 
      rtg:ledenvoordeel   RTG betaalt de korting die het lid kreeg, aan de zaak
-     rtg:prijsgarantie   RTG zet een prijsverschil recht bij het lid
+     extern:treasury     RTG zet een prijsverschil recht bij het lid, uit de eigen kas
      rtg:sociaal         de sociale afdracht, tot de rail hem oppakt
 
    WAT DIT NIET DOET: geld het huis uit sturen. De sociale afdracht gaat naar een
@@ -48,7 +48,9 @@ const { maakSleutel } = require('../../db/economische-identiteit');
 
 const REK = {
   ledenvoordeel: 'rtg:ledenvoordeel',
-  prijsgarantie: 'rtg:prijsgarantie',
+  /* De RTG-kas, net als wat RTG op een bestelling bijlegt (../pay/zaakbetaling.js). Hier stond
+     een eigen rekening die nergens gevuld wordt: elke boeking liep stuk op "Onvoldoende saldo". */
+  prijsgarantie: 'extern:treasury',
   sociaal: 'rtg:sociaal'
 };
 
@@ -78,6 +80,12 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
         o.voordeelOpbouw.status = 'afgekeurd';
         o.voordeelOpbouw.bezwaar = bezwaar;
         afgekeurd++;
+        continue;
+      }
+      /* Bij afrekenen in de app legt RTG het voordeel er meteen bij (../pay/zaakbetaling.js).
+         De zaak heeft het dan al; hier nog eens boeken is twee keer betalen. */
+      if (o.payBetaaldCenten != null || o.refunded) {
+        Object.assign(o.voordeelOpbouw, { status: o.refunded ? 'geen_voordeel' : 'verrekend', verrekendOp: tijd() });
         continue;
       }
       const bedrag = o.voordeelOpbouw.rtgLegtBijCenten;

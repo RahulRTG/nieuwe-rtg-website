@@ -15,9 +15,13 @@
       });
       const rb = el.querySelector('.js-orev');
       if (rb) rb.addEventListener('click', () => reviewUI(el, o));
+      const gb = el.querySelector('.js-oprijs');
+      if (gb) gb.addEventListener('click', () => prijsUI(el, o));
       const sb = el.querySelector('.js-osplit');
       if (sb) sb.addEventListener('click', () => splitsUI(el, o));
     });
+
+    laadPrijsmeldingen();
 
     // partners: op afstand tonen en sorteren wanneer we de locatie weten
     const mijnPlek = window.Geo ? Geo.laatste() : null;

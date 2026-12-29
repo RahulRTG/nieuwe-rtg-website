@@ -452,6 +452,8 @@ module.exports = [
     reden: 'stand, uitstel en inlevering van een opdracht zijn pure regels; de opdrachtroutes, het dagplan, de planner, de aandachtslijst en de werkdruk lezen dezelfde stand. De klas en haar opslag blijven van School' },
   { van: 'domein:school', naar: 'domein:rubric', soort: 'DOMEINRELATIE',
     reden: 'de rubric keurt criteria en rekent een voorstel uit; server/school/ bewaart hem bij de opdracht en de leraar stelt het cijfer vast' },
+  { van: 'domein:school', naar: 'domein:lescasus', soort: 'DOMEINRELATIE',
+    reden: 'de lescasus keurt een praktijkcasus en speelt de keuzes na; server/school/lesmateriaal*.js bewaart hem in de module en bewaakt wie erbij mag' },
   { van: 'domein:school', naar: 'domein:lesroute', soort: 'DOMEINRELATIE',
     reden: 'de lesroute bepaalt wanneer een module open en een stuk af is; server/school/lesmateriaal*.js bewaart de modules en bewaakt wie erbij mag' },
   { van: 'domein:school', naar: 'domein:lesconcept', soort: 'DOMEINRELATIE',

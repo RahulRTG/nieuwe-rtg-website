@@ -144,3 +144,15 @@ test('10. er wordt niets automatisch beoordeeld en niets automatisch overgemaakt
   const verboden = requires.filter(r => /pay|bank|grootboek|betaalopdracht|verrekening/.test(r));
   assert.deepEqual(verboden, [], 'het grootboek hoort hier niet binnen te komen: ' + verboden.join(', '));
 });
+
+test('11. een vertrekkend lid: wat niet is uitbetaald gaat weg, wat betaald is houdt alleen het bedrag', () => {
+  const db = { data: { prijsmeldingen: [] } }, p = maakPrijsmeldingen({ db, save() {} });
+  const meld = (codenaam, ref) => p.meld({ codenaam, supplierCode: 'X', omschrijving: 'Ramen', betaaldCenten: 2000, gezienCenten: 1500, ref, regel: 'r', bewijs: 'bord' }).melding.id;
+  meld('Anemoon', 'A'); const betaald = meld('Anemoon', 'B'); meld('Kolibrie', 'C');
+  p.erken(betaald, 'X'); p.zetRecht(betaald); p.vind(betaald).verrekendOp = 1;
+  assert.equal(p.prijsmeldingenVergeet('Anemoon'), 2);
+  assert.equal(JSON.stringify(db.data).includes('Anemoon'), false);
+  assert.equal(p.vind(betaald).rechtgezetCenten, 500);
+  assert.equal(p.vind(betaald).bewijs, null);
+  assert.equal(p.lijst({ codenaam: 'Kolibrie' }).length, 1);
+});

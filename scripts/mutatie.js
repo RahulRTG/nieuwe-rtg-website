@@ -585,6 +585,12 @@ function draaiToets(bestand, env, wacht, forceer, logPrefix) {
    De tien andere staan nog open; dat is een geteld gat in TAKEN.md en geen
    vergeten hoekje. */
 const EIGEN_MODULE = new Map([
+  /* De widgettoetsen van #830 laden browsermodules als tekst in een VM of een kale
+     pagina en starten geen server, dus de liegpoort zegt niets over ze. */
+  ['widget-coordination-sources.test.js', ['public/shared/interface/modules/coordination.js']],
+  ['widget-edge-binding.e2e.js', ['public/shared/edge/blikveld.js', 'public/shared/interface/workspace-runtime.js']],
+  ['widget-native-close.e2e.js', ['public/shared/interface/workspace-runtime.js']],
+  ['widget-native-instances.e2e.js', ['public/shared/interface/workspace-runtime.js']],
   // Deze toetsen draaien hun onderwerp in een kindproces, met een eigen omgeving
   // en sleutelring. De heuristiek ziet dan geen module of alleen de liegpoort.
   ['haal.test.js', ['server/lib/haal.js']],
@@ -1582,6 +1588,12 @@ const EIGEN_MODULE = new Map([
    Elke reden noemt hoeveel mutaties er zijn geprobeerd, want een reden zonder
    poging is een vermoeden. */
 const GEEN_BRONMUTATIE = new Map([
+  /* Drie toetsen die een stuk schermbron als tekst knippen en uitvoeren. De motor
+     vindt daar geen bruikbare plek; op 29 december 2026 met de hand gemuteerd in een
+     aparte werkboom en teruggezet, en elke wijziging liet de toets zakken. */
+  ['uitloggen-werksleutels.test.js', 'doLogout is een lijst sleutelnamen zonder operator; rtg_pda_token uit die lijst halen laat toets 1 zakken (app-main-04.js) en toets 2 (de bundel)'],
+  ['widget-comm-bronsignaal.test.js', 'de bron staat in public/apps/comm.html; d.ok === true omkeren laat een toets zakken, /api/comm/wis uit de lijst halen ook'],
+  ['widget-notitie-bronsignaal.test.js', 'app-01.js is een deelbestand dat los niet ontleedt; b.ok === true omkeren laat 2 toetsen zakken, de sessiecontrole altijd waar maken 1'],
   /* Het onderwerp is een shellscript, en de operatoren kennen alleen JavaScript. Op
      27 december 2026 met de hand gemuteerd en teruggezet. */
   ['livebeheer.test.js', 'scripts/docker/live.sh is een shellscript; ieder script toelaten bij `beheer` laat toets 2 zakken, de opdracht stop-app hernoemen laat 3 en 4 zakken'],

@@ -1,7 +1,7 @@
 /* Lidacties (deelmodule): ritten: vraagRitVoor (slimme offerte op afstand
    en tarief, leeftijdsgrens voor jets/helikopters, vooruit, het
    zorgprofiel voor de chauffeur) en betaalRitVoor.
-   Context komt uit kern/lidacties.js. */
+   Context: kern/lidacties.js. */
 const ritreferentie = require('./ritreferentie');
 const voordeel = require('../ledenvoordeel');
 module.exports = (ctx) => {
@@ -51,7 +51,7 @@ function vraagRitVoor(session, body) {
   let km = s.type === 'jet' ? 350 : (s.type === 'helikopter' ? 60 : 9);
   const meters = haversine(van, naar);
   if (meters != null && meters > 200) km = Math.max(1, meters / 1000);
-  // zonder tarief geen prijs
+  // geen tarief, geen prijs
   const t = s.settings && s.settings.tarief;
   if (!t) return { status: 409, error: s.name + ' heeft nog geen tarief ingesteld, dus een rit aanvragen kan nog niet.' };
   const tarief = Math.round(Math.max(t.minimum || 0, (t.start || 0) + (t.perKm || 0) * km));

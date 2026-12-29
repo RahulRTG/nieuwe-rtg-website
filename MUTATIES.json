@@ -27058,15 +27058,8 @@
     },
     "uitloggen-werksleutels.test.js": {
       "soort": "puur",
-      "staat": "overleefd",
-      "modules": [
-        "public/apps/app-main/app-main-04.js",
-        "public/shared/adaptief/register.js",
-        "public/apps/app-main.js"
-      ],
-      "geprobeerd": 26,
-      "posities": 1,
-      "dekking": "beproefd"
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "doLogout is een lijst sleutelnamen zonder operator; rtg_pda_token uit die lijst halen laat toets 1 zakken (app-main-04.js) en toets 2 (de bundel)"
     },
     "uitloggen.test.js": {
       "soort": "server",
@@ -29928,16 +29921,24 @@
     },
     "widget-comm-bronsignaal.test.js": {
       "soort": "puur",
-      "staat": "geen module gevonden"
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "de bron staat in public/apps/comm.html; d.ok === true omkeren laat een toets zakken, /api/comm/wis uit de lijst halen ook"
     },
     "widget-coordination-sources.test.js": {
       "soort": "puur",
-      "staat": "geen module gevonden"
+      "staat": "gezakt",
+      "module": "public/shared/interface/modules/coordination.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 7,
+      "geprobeerd": 1
     },
     "widget-edge-binding.e2e.js": {
-      "soort": "server",
-      "staat": "overleefd",
-      "operator": "liegpoort /api/"
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/edge/blikveld.js",
+      "operator": "===->!==#0",
+      "gezakt": 1,
+      "geprobeerd": 2
     },
     "widget-gesprek-context.test.js": {
       "soort": "puur",
@@ -29963,9 +29964,12 @@
       "geprobeerd": 1
     },
     "widget-native-close.e2e.js": {
-      "soort": "server",
-      "staat": "overleefd",
-      "operator": "liegpoort /api/"
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-runtime.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "widget-native-create.e2e.js": {
       "soort": "server",
@@ -29975,9 +29979,12 @@
       "scherp": "gezakt"
     },
     "widget-native-instances.e2e.js": {
-      "soort": "server",
-      "staat": "overleefd",
-      "operator": "liegpoort /api/"
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/shared/interface/workspace-runtime.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "widget-native-instances.test.js": {
       "soort": "puur",
@@ -29996,11 +30003,8 @@
     },
     "widget-notitie-bronsignaal.test.js": {
       "soort": "puur",
-      "staat": "geen bruikbare mutatie",
-      "modules": [
-        "public/apps/notities/app/app-01.js"
-      ],
-      "posities": 1
+      "staat": "geen bronmutatie mogelijk",
+      "reden": "app-01.js is een deelbestand dat los niet ontleedt; b.ok === true omkeren laat 2 toetsen zakken, de sessiecontrole altijd waar maken 1"
     },
     "widget-notitie-hervatten.e2e.js": {
       "soort": "server",

@@ -55,7 +55,12 @@ zijn niet vergelijkbaar. Volledige voorbereiding op bf5a4752b: 17 broncontroles
 groen, huisregels rood op twee achterlopende bestandsaantallen in OBJECTMODEL
 en COMMERCE (3758 naar 3759). Ronde 07e8a019-2450-44cc-8013-e4662d3dd685,
 log kaartpagina-ready.log. Beide registers opnieuw gegenereerd via hun bestaande
-eigenaars; geen normwijziging. Herhaling volgt op de nieuwe kandidaat.
+eigenaars; geen normwijziging. Herhaling ef8ebdfbf: alle 18 broncontroles groen,
+registerbatch 843/844 met MAGNAATLAB-kernmoduletelling achterlopend; aparte
+capabilities-reeks 8/9 met CAPABILITEIT-bestandstelling achterlopend. De andere
+aparte reeks 8/8 groen. Ronde 4ed2f3b5-7e16-44bb-ab7f-72b997cad1a9. Beide
+registers via bestaande generators bijgewerkt, daarna 19/19 gerichte registertests
+groen, nul skips (kaartpagina-registerherstel.log). Volledige herhaling volgt.
 
 ### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
 

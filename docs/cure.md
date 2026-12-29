@@ -1498,3 +1498,19 @@ zijtak, teruggedraaide scopewijziging, ongemeten ouders, behoud van lineair
 herstelgedrag en CLI-gebruik. Zie `.release/cure/history-parents-*.tap`.
 De voorafinspectie houdt algemene architectuur- en HTTP-toetscontext expliciet
 onvoldoende; volledige kandidaatvoorbereiding en CI blijven afzonderlijk nodig.
+
+
+Een geïsoleerde mergeproef op `734b96530` gebruikt bytegelijke historische
+RTG-padmodules uit `64d5f345c` en `7b2149459`, plus het eerder gepinde
+quotePath-instrument. Zij meet vier commits, vier echte ouderkanten en acht
+proefuitvoeringen. Basis: 2/8 garanties; reparatie: 8/8; contextwijziging: 4/8;
+merge: 8/8. Alleen de echte ouderovergangen worden gerapporteerd; er ontstaat
+geen lineaire behoudsclaim. De bewijsmap is `../cure-history-parents-fixture/`,
+het verslag `.release/cure/history-parents-real.json`. Dit is geen volledige
+historische RTG-runtimekwalificatie of onafhankelijk examen.
+
+Gerichte terugplaatsing van de foutieve overgang naar de vorige opgesomde
+commit geeft op dezelfde bron 43 groen, één rood en opnieuw 43 groen, zonder
+skips of timeouts. `MUTATIES.json` en `../cure-history-parents-proof/` bewaren
+de bron-, toets- en runtimebinding. De negatieve proef bewaakt dat een zijtak
+niet als ouder van een andere zijtak wordt behandeld.

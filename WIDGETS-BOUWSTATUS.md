@@ -573,3 +573,5 @@ Drie nieuwe negatieve unittests faalden vóór de correctie. De browserketen con
 CURE: schuldreductie sluit foutantwoorden die als inhoud of taakbevestiging werden geaccepteerd. Consolidatie gebruikt dezelfde gedeelde lezer en dezelfde bronwriter. Retirement vervangt onvoorwaardelijke antwoordacceptatie door controle op bronstatus en volgende revisie. De architectuurvoorcontrole houdt contextonbekenden. Volledige appdekking, domeinoverschrijdende uitvoering en releasekwalificatie blijven open; geen merge of uitrol.
 
 Op de herbouwde bron slagen **31 gerichte toetsen, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst is vernieuwd; de beeldbytes zijn ongewijzigd. Deze ronde kwalificeert geen nieuwe appfamilie en geen volledige release.
+
+De Experience-bronhash is bijgewerkt voor deze productcode. **17 Experience-registertoetsen** slagen. Alleen de bronhash verandert; kwalificaties en gereedheidsstatus blijven gelijk.

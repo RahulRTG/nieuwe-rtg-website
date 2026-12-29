@@ -13,8 +13,8 @@
    fout of rollback lekt er niets half naar db.data of een volgende save().
 
    `stap.eigen`: wat de bewerker ZELF gooide of verkeerd achterliet, na een bevestigde ROLLBACK
-   (geen storing, zie ../db/postgres-poorten.js). `opties.nuVast`: het eigen werk van het verzoek
-   gaat ook vast als de bewerker niets deed (../db/blijvend.js). */
+   (geen storing, zie ../db/postgres-poorten.js). `stap.vast`: hier is iets veranderd. `opties.nuVast`:
+   eigen werk gaat ook vast als de bewerker niets deed (../db/blijvend.js). */
 'use strict';
 const { KANAAL } = require('./schrijflanen');
 const contractVan = require('../db/collectie-contract');
@@ -107,6 +107,7 @@ module.exports = (ctx, schrijver) => {
       // dan accounts. Een geweigerde accountwrite rolt ook de claim terug.
       await deelnemerProtocol.pasToe(deelnemers, client);
       commitVerstuurd = true;
+      stap.vast = !!deelnemers.length || standen.some(s => s.jsonNa !== s.jsonVoor || s.grafsteen);
       await client.query('COMMIT');
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
       if (deed) eigen.gecommit();
@@ -118,8 +119,7 @@ module.exports = (ctx, schrijver) => {
       if (contract.vergelijk) Object.assign(e, { collectieCommit: commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd, voorBewerker: !bewerkt && terug });
       throw e;
     } finally { client.release(); }
-    // Pas NA COMMIT publiceren, met de live-voorbasis: gewone routes kunnen tijdens
-    // de I/O lokaal iets wijzigen. De cache houdt de gecommitte JSON.
+    // Pas NA COMMIT publiceren, met de live-voorbasis: tijdens de I/O kan er lokaal iets wijzigen.
     try {
       if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
       publiceerCollectie.reeks({ dataNu, standen, contract, toegepast, laatsteJson,

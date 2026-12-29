@@ -25,6 +25,9 @@ const context = require('../../db/verzoekcontext');
 const maakEigen = require('../eigencollectie');
 
 const WACHT = 'wacht';
+/* Wie hij is gaat eerst: buiten productie leeft zijn sessie zolang het account er nog staat. Het grootboek en het
+   archief vragen elk een rit naar de database, en die mogen daar niet voor zitten. */
+const EERST = ['scans', 'account', 'gids'], rang = ({ soort }) => { const i = EERST.indexOf(soort); return i < 0 ? EERST.length : i; };
 
 module.exports = ({ db, inSlot, weg }) => {
   const eigen = maakEigen({ db, domein: 'kern/vergeten/rest', bezit: { vergeetRest: 'lijst' } });
@@ -38,7 +41,7 @@ module.exports = ({ db, inSlot, weg }) => {
 
   /* Aanroepen VOOR het vastleggen. Een verwijzing naar een foto mag kaal in de verzameling staan. */
   function leg(teWissen) {
-    const stukken = [...teWissen].map((s) => (typeof s === 'string' ? { soort: 'media', wat: s } : s));
+    const stukken = [...teWissen].map((s) => (typeof s === 'string' ? { soort: 'media', wat: s } : s)).sort((a, b) => rang(a) - rang(b));
     if (!stukken.length) return null;
     const opdracht = { id: crypto.randomUUID(), at: new Date().toISOString(), stukken };
     eigen.bak('vergeetRest').push(opdracht);

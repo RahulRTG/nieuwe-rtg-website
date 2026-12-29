@@ -9,6 +9,7 @@
 
 const context = require('./verzoekcontext');
 const { foutAntwoord } = require('./opslagfout');
+const { voorrang } = require('./herkans');
 const GEEN_STORING = new Set(['PG_REQUEST_CONFLICT', 'PG_AUDIT_KETEN_GEBROKEN']);
 
 module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden, ongezond }) {
@@ -17,6 +18,7 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
   }
 
   async function commit(ctx) {
+    await voorrang(ctx);
     if (!gezond()) throw Object.assign(new Error(reden() || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' });
     const p = motor();
     if (!p || typeof p.commitVerzoek !== 'function')

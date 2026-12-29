@@ -50,7 +50,7 @@ async function opzet(t, basis, routes) {
     return { status: r.status, body: await r.json().catch(() => null) };
   };
   const zet = doe => o.verzoek(() => { doe(state.db.data); save(); });
-  return { motor, post, zet, data: () => state.getRuweData(), bewaard: o.bewaard, storingen: o.storingen };
+  return { motor, post, zet, adres: basisUrl, stap: o.stap, data: () => state.getRuweData(), bewaard: o.bewaard, storingen: o.storingen };
 }
 
 module.exports = { opzet, save, state, context };

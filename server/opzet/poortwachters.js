@@ -102,6 +102,10 @@ const { scriptbundel, PAD: scriptbundelPad } = require('../middleware/scriptbund
   const auditspoor = maakAuditspoor({ db, save, sessionFor: (t) => sessionFor(t) });
   app.use(auditspoor.middleware());
 
+  /* DE TWEEDE KANS (../db/herkans.js): vanaf hier kan een verzoek dat botst nog een keer lopen. Alles
+     hierboven draait een keer; de naverwerkers (spoor, dubbeltik) zien alleen het antwoord dat vertrekt. */
+  app.use(require('../db/herkans').terugpunt);
+
   let scanNet = null;
   app.use((req, res, next) => (scanNet ? scanNet(req, res, next) : next()));
 

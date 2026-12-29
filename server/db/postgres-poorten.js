@@ -24,6 +24,7 @@ function vergelijkingAfgewezen(e) {
 }
 
 module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
+  const { laatAchter } = require('./herkans');
   const collectie = require('./collectie-postgres')({ store, db, motor, klaar });
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
   /* EEN NEE VAN DE BEWERKER IS GEEN STORING. Hij gooit soms zijn weigering ("deze handeling is nu niet
@@ -34,6 +35,7 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
     const stap = {};
     try { return await slot(() => doe(stap)); }
     catch (e) { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && !(e && e === stap.eigen) && onFout) onFout(e, bron); throw e; }
+    finally { if (stap.vast) laatAchter('vastgelegd'); }   // ook als er na de COMMIT nog iets misging
   };
   return {
     bewerkCollectiePostgres: (sleutel, werk, opties) => poging('collectietransactie', stap => collectie(sleutel, werk, opties, stap)),

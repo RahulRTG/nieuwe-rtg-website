@@ -142,12 +142,13 @@ module.exports = (ctx, schrijver) => {
           [sleutel, afdruk, naarStore(JSON.stringify(antwoord))]);
         if (spoorLijst.length) spoorPublicaties = await schrijver.schrijfIn(client, spoorLijst);
       }
+      if (!bestaand) stap.vast = true;
       await client.query('COMMIT');
       gecommit = true;
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
       if (!bestaand) eigen.gecommit();
     } catch (e) {
-      // `stap.eigen`: zie ./collectietransactie.js
+      // `stap`: zie ./collectietransactie.js
       if (!gecommit) try { await client.query('ROLLBACK'); if (e === eigenFout) stap.eigen = e; } catch (x) {}
       throw e;
     } finally { client.release(); }

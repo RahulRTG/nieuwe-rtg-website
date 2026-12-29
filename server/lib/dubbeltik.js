@@ -34,6 +34,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { AsyncLocalStorage } = require('async_hooks');
 const klok = require('./klok');
 const { naAntwoord } = require('./antwoord-einde');
 const { bewaarBijEind } = require('./eindstatus');   // N11: pas bij de eindstatus
@@ -146,15 +147,14 @@ function maakDubbeltik(opties) {
       if (bestaand) {
         if (bestaand.afdruk !== afdruk) { staat.doorgelaten++; return next(); }   // grens 3
         if (bestaand.klaar) return herhaal(res, bestaand);
-        /* IN VLUCHT. Het eerste verzoek is nog bezig; het tweede wacht op
-           diens uitslag in plaats van het werk nog een keer te doen. Zonder dit
-           venster passen twee gelijktijdige verzoeken er allebei doorheen --
-           precies het geval waar een dubbeltik uit bestaat. */
-        return bestaand.wachters.push((uitslag) => {
+        /* IN VLUCHT. Het eerste verzoek is nog bezig; het tweede wacht op diens
+           uitslag. Zonder dit venster passen twee gelijktijdige verzoeken er
+           allebei doorheen -- precies waar een dubbeltik uit bestaat. */
+        return bestaand.wachters.push(AsyncLocalStorage.bind((uitslag) => {   // in zijn EIGEN verzoek
           if (!mag()) return geweigerd();
           if (uitslag && uitslag.klaar) return herhaal(res, uitslag);
-          next();   // het eerste verzoek mislukte: dit mag het gewoon proberen
-        });
+          dubbeltik(req, res, next, toegang);   // de eerste mislukte; weer door de poort, er kunnen er meer wachten
+        }));
       }
 
       const rij = kast.zet(id, { afdruk, klaar: false, status: 200, data: null, at: nu(), wachters: [] });
@@ -168,15 +168,12 @@ function maakDubbeltik(opties) {
             wek(rij, rij);
           };
           bewaarBijEind(res, bewaar);
-        } else {
-          kast.verwijder(id);
-          wek(rij, null);
-        }
+        }   // geen 2xx: de rij valt vrij als dit antwoord echt vertrekt (hieronder)
         return echteJson(data);
       };
-      /* Geen JSON-antwoord (download, redirect, stream) of een
-         verbinding die afbreekt: dan is er niets om te herhalen, en een rij die
-         voor eeuwig "in vlucht" staat zou elke volgende poging laten hangen. */
+      /* Geen 2xx, geen JSON-antwoord (download, redirect, stream) of een verbinding
+         die afbreekt: dan is er niets om te herhalen, en een rij die voor eeuwig
+         "in vlucht" staat zou elke volgende poging laten hangen. */
       naAntwoord(res, () => {
         if (rij.klaar) { kast.meet(id, res.getHeader && res.getHeader('content-length')); return; }
         kast.verwijder(id);

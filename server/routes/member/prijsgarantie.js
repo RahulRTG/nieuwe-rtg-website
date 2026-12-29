@@ -42,10 +42,10 @@ module.exports = (kern) => {
      lid komt alleen wat het bij de zaak zelf zag, per stuk. */
   app.post('/api/member/prijsgarantie/meld', auth, (req, res) => veilig(res, () => {
     const b = req.body || {};
-    const p = bon.post(req.session.key, { ref: b.ref, itemId: b.itemId });
-    if (p.error) return p;
     const gezien = Math.round(Number(b.gezien) * 100);
     if (!(gezien > 0)) return { status: 400, error: 'Vul in welke prijs u bij de zaak zelf zag.' };
+    const p = bon.post(req.session.key, { ref: b.ref, itemId: b.itemId });
+    if (p.error) return p;
     return na(meldingen.meld({
       codenaam: liveCodename(req.session), key: req.session.key,
       supplierCode: p.supplierCode, omschrijving: p.naam, ref: p.ref, itemId: p.itemId, aantal: p.aantal,

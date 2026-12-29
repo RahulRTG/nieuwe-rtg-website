@@ -70,3 +70,44 @@ test('echte HTTP: corrupt antwoord en verloren response geven onzekerheid zonder
     assert.equal(effecten, voor + 1, 'geen tweede effect via dezelfde goedkeuring');
   }
 });
+
+
+test('echte HTTP: de modellus stopt na effect met verloren of corrupt antwoord', async t => {
+  const maakLus = require('../server/kern/stuur/lus');
+  const { classificeer, parseSubs } = require('../server/kern/stuur/classificatie');
+  let mode = 'verloren', effecten = 0;
+  const server = http.createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      effecten++;
+      if (mode === 'verloren') return req.socket.destroy();
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{kapot');
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const { stuurRoep } = maakStuur({ crypto, app: {} });
+  const pad = '/api/mediaos/volg';
+  const req = { session: { key: 'lus-ontvangst-testlid' }, socket: { localPort: server.address().port }, get: () => '' };
+  for (mode of ['verloren', 'corrupt']) {
+    let modelcalls = 0;
+    const lus = maakLus({ app: {}, classificeer, parseSubs, stuurRoep,
+      stuurPaden: () => [pad], anthropic: { messages: { create: async () => {
+        modelcalls++;
+        return { stop_reason: 'tool_use', content: ['eerste', 'dubbel'].map(id => ({
+          type: 'tool_use', id, name: 'doe',
+          input: { pad, body: { onderwerp: 'test' }, zeker: true, begrepen: 'Volg mijn onderwerp' }
+        })) };
+      } } } });
+    const voor = effecten;
+    const uit = await lus(req, { vraag: 'Volg mijn onderwerp', wereld: 'member' });
+    assert.equal(effecten, voor + 1, 'de HTTP-ontvanger krijgt precies één effectpoging');
+    assert.equal(modelcalls, 1);
+    assert.equal(uit.onderbroken, true);
+    assert.equal(uit.acties.length, 1);
+    assert.equal(uit.acties[0].onzeker, true);
+    assert.equal(taakBeeld({ acties: uit.acties }).uitgevoerd.length, 0);
+    assert.equal(taakBeeld({ acties: uit.acties }).onbevestigd.length, 1);
+  }
+});

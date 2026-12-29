@@ -10,6 +10,39 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Onzeker effect onderbreekt de volledige modellus
+
+Basis `0283d16c1`. De HTTP-laag meldde een verloren of onleesbaar antwoord
+terecht als onzeker, maar `lusstap` liet de modellus doorgaan. Daardoor kon
+het model dezelfde muterende route opnieuw aanroepen binnen dezelfde batch,
+of vervolgstappen uitvoeren zonder betrouwbare uitkomst van de vorige stap.
+Een echte HTTP-foutproef ontving vóór herstel vier effectpogingen in plaats
+van één. Ook de batch- en deeltakentoets faalden vóór herstel.
+
+De bestaande lusstap onderbreekt nu na het vastleggen van een onzekere uitkomst
+als het serverbeleid de route niet als lezen classificeert. De bestaande
+lusvangst bewaart eerdere uitkomsten en toont dat broncontrole nodig is.
+Ook volgende tools in dezelfde batch, latere deeltaken en synthese stoppen.
+Modelinvoer en routeantwoord kunnen de route niet als lezen herclassificeren.
+Onzekere lezingen blijven beschikbaar voor verdere analyse. Er is geen nieuwe
+opslag, nieuwe bevoegdheid, automatische compensatie of claim van rollback.
+Dit is een stop binnen één opdracht, geen duurzame deduplicatie tussen losse
+opdrachten; hervatten na onafhankelijke bronverificatie blijft open werk.
+
+Bewijs: 234 gecombineerde functionele tests groen, nul skips, daarna 13
+gerichte varianten groen met een extra toets voor behoud van eerdere successen
+bij een misleidende leesclaim. Deze reeksen overlappen en worden niet opgeteld.
+De echte HTTP-proef gebruikt de daadwerkelijke stuurtransportlaag en een
+gecontroleerde ontvanger die eerst het effect telt en daarna zijn antwoord
+verliest of corrupt maakt; dit kwalificeert geen productieprovider of database.
+Deltapoort tegen main groen. Logs: `.release/rahul-universal/onzeker-*`.
+
+CURE: één aangetoonde oorzaak van herhaalde effectpogingen weggenomen; bestaande
+beleidseigenaar en foutopvang hergebruikt; codeverwijdering niet van toepassing.
+De lusstap groeit van 8012 naar 8484 bytes en blijft onder de bestaande grens
+van 10240; geen normwijziging. Volledige CI, duurzame effectdeduplicatie en
+onafhankelijke releasekwalificatie blijven open.
+
 ### PR #831 en aansluiting op actuele main
 
 Concept-PR: https://github.com/RahulRTG/nieuwe-rtg-website/pull/831.

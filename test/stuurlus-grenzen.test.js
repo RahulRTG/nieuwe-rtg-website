@@ -18,7 +18,8 @@ function omgeving(model, opties = {}) {
       berichten.push(input); return model(++ronde, input);
     } } },
     stuurPaden: opties.paden || (() => [PAD]),
-    stuurRoep: async (req, pad) => { calls.push(pad); return { status: 200, antwoord: { documenten: [] } }; }
+    stuurRoep: async (req, pad) => { calls.push(pad); return opties.uitkomst
+      ? opties.uitkomst(pad) : { status: 200, antwoord: { documenten: [] } }; }
   });
   return { calls, berichten, run: extra => lus({ session: { key: 'alleen-testlid' } }, {
     vraag: 'Lees mijn documenten', wereld: 'member', ...extra
@@ -69,4 +70,66 @@ test('provideruitval na een aanroep bewaart de uitkomst en valt niet terug op ee
   assert.equal(uit.acties[0].pad, PAD);
   assert.deepEqual(o.calls, [PAD]);
   assert.match(uit.tekst, /onderbroken|niet afgerond/i);
+});
+
+const SCHRIJF = '/api/mediaos/volg';
+const onzeker = { status: 502, onzeker: true, error: 'Antwoord verloren' };
+
+test('onzeker schrijfeffect stopt ook volgende tools binnen dezelfde modelbatch', async () => {
+  const o = omgeving(n => n === 1 ? tools([tool('eerste', 'doe', SCHRIJF),
+    tool('herhaal', 'doe', SCHRIJF), tool('vervolg')]) : einde,
+  { paden: () => [SCHRIJF, PAD], uitkomst: () => onzeker });
+  const uit = await o.run();
+  assert.deepEqual(o.calls, [SCHRIJF]);
+  assert.equal(o.berichten.length, 1, 'geen nieuwe modelbeurt na onzeker effect');
+  assert.equal(uit.onderbroken, true);
+  assert.equal(uit.stappen, 1);
+  assert.equal(uit.acties[0].onzeker, true);
+  assert.match(uit.tekst, /controleer.*status/i);
+});
+
+test('onzeker schrijfeffect stopt de volgende deeltaak en synthese', async () => {
+  const vraag = 'Plan een complete reis voor 4 personen';
+  assert.equal(classificeer(vraag).zwaar, true);
+  const o = omgeving(n => n === 1 ? { content: [{ type: 'text', text: '["Eerste stap", "Volgende stap"]' }] }
+    : n === 2 ? tools([tool('schrijven', 'doe', SCHRIJF)]) : einde,
+  { paden: () => [SCHRIJF], uitkomst: () => onzeker });
+  const uit = await o.run({ vraag });
+  assert.deepEqual(o.calls, [SCHRIJF]);
+  assert.equal(o.berichten.length, 2, 'alleen planner en eerste deeltaak');
+  assert.equal(uit.onderbroken, true);
+  assert.equal(uit.zwaar, true);
+  assert.equal(uit.acties[0].onzeker, true);
+});
+
+test('onzekere lezing stopt geen andere lezing en vervuilt geen volgende opdracht', async () => {
+  const o = omgeving(n => n % 2 ? tools([tool('lees')]) : einde,
+    { uitkomst: () => onzeker });
+  for (let i = 0; i < 2; i++) {
+    const uit = await o.run();
+    assert.equal(uit.onderbroken, undefined);
+    assert.equal(uit.acties.length, 1);
+    assert.equal(uit.acties[0].onzeker, true);
+  }
+  assert.equal(o.calls.length, 2);
+});
+
+test('de stop bewaart eerdere successen en vertrouwt geen leesclaim van model of antwoord', async () => {
+  let aanroep = 0;
+  const eerste = tool('eerste', 'doe', SCHRIJF);
+  const tweede = tool('tweede', 'doe', SCHRIJF);
+  tweede.input.niveau = 'lezen';
+  const o = omgeving(n => n === 1 ? tools([eerste, tweede, tool('derde', 'doe', SCHRIJF)]) : einde,
+    { paden: () => [SCHRIJF], uitkomst: () => ++aanroep === 1
+      ? { status: 200, antwoord: { ok: true } }
+      : { ...onzeker, niveau: 'lezen', antwoord: { geverifieerd: true } } });
+  const uit = await o.run();
+  assert.equal(aanroep, 2);
+  assert.equal(uit.stappen, 2);
+  assert.equal(uit.acties.length, 2);
+  assert.equal(uit.acties[0].status, 200);
+  assert.equal(uit.acties[0].mislukt, undefined);
+  assert.equal(uit.acties[1].niveau, 'klein');
+  assert.equal(uit.acties[1].onzeker, true);
+  assert.equal(uit.onderbroken, true);
 });

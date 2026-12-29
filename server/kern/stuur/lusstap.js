@@ -141,6 +141,12 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     /* MELDEN VOOR HET ANTWOORD HET GESPREK IN GAAT. Zie de kop: erna is de
        eerste besmette beurt gratis. */
     vuil.meldToolantwoord(pad);
+    // Een ontbrekende bevestiging kan een uitgevoerd effect verbergen.
+    // Stop de hele opdracht (ook batch en deeltaken) na het vastleggen ervan.
+    // De bestaande lusvangst bewaart de uitkomsten; het model mag niet
+    // zelfstandig herhalen of verdergaan alsof de voorafgaande stap slaagde.
+    if (uit && uit.onzeker && niveau !== 'lezen')
+      throw Object.assign(new Error('Uitkomst van handeling onzeker; controleer de bron.'), { code: 'ONZEKER_EFFECT' });
     return uit;
   }
 

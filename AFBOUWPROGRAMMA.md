@@ -68,6 +68,25 @@ Gerichte registertoets daarna 7/7 groen, nul skips. Logs:
 `.release/rahul-universal/werkbewijs-ready-vervolg.log` en
 `werkbewijs-stillezing-test.log`. Volledige herhaling volgt op de vastgelegde
 registerreparatie; deze gefaalde ronde blijft bewaard.
+Herhaling op `4a2b2221f`, ronde `dede39d7-2d07-4f15-89e3-db237357ea82`:
+**VOORBEREID**, alle achttien broncontroles en geselecteerde registertests groen.
+Log `.release/rahul-universal/werkbewijs-ready-registerherstel.log`.
+CI-run `52527617023` van push `b4d333705` bevestigde dezelfde enige registerfout
+op zijn samengestelde kandidaat `829a213cd`; het gedownloade voorbereidingsbewijs
+staat onder `.release/rahul-universal/werkbewijs-ci-voorbereiding/`.
+De reparatie is daarmee gericht op zowel de lokale als de remote bevinding.
+Volledige CI blijft vereist (447 unit- en 14 browserbestanden); deze lokale
+voorbereiding vervangt geen productiekwalificatie of onafhankelijke review.
+
+Vervolgonderzoek: `experience/resume.js` bewaart navigatie, geen uitvoerbare
+Rahul-opdracht. Voor verdere taakcontinuïteit blijft de bestaande WorkOS-broker
+de uitvoerings- en bewijseigenaar. Geen algemene hervatclaim toegevoegd.
+De kaarttool levert paden; de bestaande plantool levert beleid en gevolgen
+per gekozen stap. Een volledige kopie van routebeleid naast de ledenpaden zou
+in de huidige registerprojectie 14.715 tekens vragen tegenover 2.907 nu,
+terwijl `stuur/lus.js` toolantwoorden op 6.000 tekens afkapt. Uitbreiding van
+capabilitymetadata vraagt daarom eerst begrensde, expliciet volledige of
+onvolledige antwoorden; geen extra register of blind toegevoegd contextvolume.
 
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 

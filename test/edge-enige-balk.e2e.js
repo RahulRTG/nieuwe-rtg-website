@@ -311,10 +311,11 @@ test('leverancier houdt één schil met echte tab-, meldings- en actorbediening'
     };
     const rooster = await post('/api/supplier/roster', { code: 'KIKUNOI' });
     const manager = rooster.staff.find(p => p.role === 'manager'); assert.ok(manager);
-    const sessie = await post('/api/supplier/login', { code: 'KIKUNOI', staffId: manager.id, pin: '1234' });
-    assert.ok(sessie.token);
     browser = await pw.chromium.launch(browserOpties(pw));
     for (const width of [390, 1440]) {
+      /* Per breedte een eigen inlog: de ronde eindigt met uitloggen, en dat trekt de sessie in. */
+      const sessie = await post('/api/supplier/login', { code: 'KIKUNOI', staffId: manager.id, pin: '1234' });
+      assert.ok(sessie.token);
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce', locale: 'nl-NL' });
       try {
         await ctx.addInitScript(token => {

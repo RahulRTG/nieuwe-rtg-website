@@ -286,6 +286,8 @@ const EIGENAAR = {
   '9PLUS-BASELINE.json': { handmatig: true, lezer: 'scripts/9plus.js',
     waarom: 'Bestuurlijk 9+-programma- en risicodossier met expliciete IN UITVOERING-statussen; ' +
       'scripts/9plus.js leest en valideert de domeinen en bewijsverwijzingen, maar genereert geen score.' },
+  'BANKINGOS.md': { soort: 'BRON',
+    waarom: 'met de hand geschreven: de regels van BankingOS en wat er van een volledige bank wel en niet is' },
   'PLAN-9PLUS-RTG-2026-12-07.md': { soort: 'BRON',
     waarom: 'Handgeschreven plan voor investeerders- en partnergereedheid; het beschrijft doelen en gates, ' +
       'en wordt niet door een generator samengesteld.' },

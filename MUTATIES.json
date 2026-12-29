@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:42:11.335Z",
-    "commit": "4ec21b64",
+    "op": "2026-12-29T19:42:37.694Z",
+    "commit": "18b7031d",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -29472,6 +29472,13 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "widget-handelingen.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "winkel-scherm.e2e.js": {
       "soort": "server",

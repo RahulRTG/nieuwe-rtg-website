@@ -9,6 +9,7 @@
    haalAfdrachtenIn() hem later in. boekAfdracht is per factuur idempotent:
    een tweede poging na een halve eerste boekt niet dubbel. */
 'use strict';
+const { klokbeurt } = require('../lib/klokbeurt');
 
 module.exports = ({ db, save, fonds, log }) => {
   async function boek(opdracht) {
@@ -48,5 +49,11 @@ module.exports = ({ db, save, fonds, log }) => {
     if (uit.geboekt) save();
     return uit;
   }
+  /* De klok van de inhaalronde. Hij kijkt eerst of er iets ligt; meestal is dat
+     niets. Hij start hier en niet in server.js, zodat de open post en wie hem
+     inhaalt bij elkaar staan. */
+  setInterval(() => klokbeurt('afdracht-inhaal', haalAfdrachtenIn,
+    { als: () => Array.isArray(db.data.afdrachtOpen) && db.data.afdrachtOpen.length > 0 }),
+  Number(process.env.AFDRACHT_INHAAL_MS || 15 * 60000)).unref();
   return { boek, haalAfdrachtenIn, afdrachtenOpen: () => openPosten().map(x => ({ ...x })) };
 };

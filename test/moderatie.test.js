@@ -80,3 +80,32 @@ test('de wachtrij hangt aan een route en aan een scherm', () => {
   assert.match(lees('public/apps/kantoren.html'), /RTGModeratie\(\{ api, meld, esc \}\)\.laad/);
   assert.match(lees('server/kern/pulse/index.js'), /beoordeeldGoed\(post\)/);
 });
+
+test('de routes: alleen het kantoor leest de wachtrij, en alleen een mens op naam beslist', async () => {
+  const { startServer, stop, kantoorAlsPersoon } = require('./helper');
+  const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-mod-'));
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: 'KANTOOR-MOD-1' } });
+  const post = (pad, body, token) => fetch(base + pad, { method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: JSON.stringify(body || {}) }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
+  try {
+    const lid = (await post('/api/auth/register', { name: 'Gewoon Lid', email: 'mod@x.nl', phone: '0612345611',
+      password: 'geheim123', geboortedatum: '1990-01-01', pasApp: 'rtg' })).body.token;
+    for (const token of ['', lid]) {
+      assert.ok([401, 403].includes((await post('/api/office/moderatie', {}, token)).status), 'een lid leest de wachtrij niet');
+      assert.ok([401, 403].includes((await post('/api/office/moderatie/beslis', { soort: 'pulse', id: 'x', besluit: 'weghalen', reden: 'zomaar een reden' }, token)).status), 'en beslist niet');
+    }
+    const gedeeld = (await post('/api/office/login', { code: 'KANTOOR-MOD-1' })).body.token;
+    if (gedeeld) assert.ok([401, 403].includes((await post('/api/office/moderatie/beslis',
+      { soort: 'pulse', id: 'x', besluit: 'weghalen', reden: 'zomaar een reden' }, gedeeld)).status), 'de gedeelde code is geen naam');
+    const mens = await kantoorAlsPersoon(base);
+    const rij = await post('/api/office/moderatie', {}, mens);
+    assert.equal(rij.status, 200, JSON.stringify(rij.body));
+    assert.ok(Array.isArray(rij.body.wachtrij));
+    assert.equal((await post('/api/office/moderatie/beslis',
+      { soort: 'pulse', id: 'bestaat-niet', besluit: 'weghalen', reden: 'Deze bestaat niet.' }, mens)).status, 404);
+  } finally {
+    stop(child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) { /* opruimen mag falen */ }
+  }
+});

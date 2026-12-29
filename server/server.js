@@ -1090,19 +1090,13 @@ const munten = maakMunten({ db, save, muntbetaal });
 /* Munt en kaart delen dezelfde getoetste factuurafwikkeling. */
 const { maakSettlement } = require('./kern/settlement');
 /* payOplaadAfronden als LATE binding: de betaalkern wordt pas verderop gebouwd
-   (kernlaag), maar deze functie draait pas als er een webhook binnenkomt -- dan
-   staat hij er. Sinds MONEY-012 alleen nog voor oude kaartWachtend-rijen. */
+   (kernlaag); bij een webhook staat hij er. Sinds MONEY-012 alleen nog voor
+   oude kaartWachtend-rijen. */
 const settleFactuur = maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRegistreerBevestigd,
   naAbonnementsbetaling: (ctx) => kern.pasAfgewikkeld(ctx), // met de maandgift erachter (kern/maandgift-haak.js)
   payOplaadAfronden: (a) => (kern.pay && kern.pay.oplaadAfronden ? kern.pay.oplaadAfronden(a) : null),
   // bevestigt het IBAN waarvandaan is opgeladen, zodat de wachttijd op DIE rekening vervalt
   payIbanBevestigd: (a) => (kern.pay && kern.pay.ibanBevestigd ? kern.pay.ibanBevestigd(a) : null) });
-/* Een afdracht aan de RTFoundation die bij de afwikkeling niet te boeken was,
-   staat als open post en wordt hier ingehaald (kern/settlement.js). De klok
-   kijkt eerst of er iets ligt; meestal is dat niets. */
-setInterval(() => require('./lib/klokbeurt').klokbeurt('afdracht-inhaal', () => settleFactuur.haalAfdrachtenIn(),
-  { als: () => Array.isArray(db.data.afdrachtOpen) && db.data.afdrachtOpen.length > 0 }),
-  Number(process.env.AFDRACHT_INHAAL_MS || 15 * 60000)).unref();
 
 /* De maandfactuur uit het eigen RTG Pay-saldo (kern/factuursaldo.js): de derde
    betaalweg naast kaart en munten. De afschrijving loopt via pay.huisIn en de

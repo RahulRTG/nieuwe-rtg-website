@@ -37,6 +37,11 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     : (liveCodename ? liveCodename(sessieOfKey) : '') || 'Een lid';
   const tags = t => [...new Set((String(t).match(/#([a-z0-9_]{2,30})/gi) || []).map(x => x.slice(1).toLowerCase()))].slice(0, 6);
   const zichtbaar = x => !x.weg && !x.verborgen;
+  /* Zichtbaar VOOR DEZE KIJKER: niet als er een blokkade tussen hem en de
+     schrijver staat (kern/sociaal/blokkade.js). `zichtbaar` blijft de stand van
+     het bericht zelf; dit is wie het mag zien. */
+  const blokkade = require('../sociaal/blokkade')({ db });
+  const zietVan = (mij, x) => zichtbaar(x) && !blokkade.tussen(mij, x.key);
 
   function pulsePost(key, naam, tekst) {
     const t = String(tekst || '').trim().slice(0, 280);
@@ -62,14 +67,14 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     return { status: 200, ok: true };
   }
   function pulseLike(key, id) {
-    const post = kijkP().posts.find(x => x.id === id && zichtbaar(x));
+    const post = kijkP().posts.find(x => x.id === id && zietVan(key, x));
     if (!post) return { status: 404, error: 'Bericht niet gevonden.' };
     if (post.likes[key]) delete post.likes[key]; else post.likes[key] = true;
     save();
     return { status: 200, ok: true, likes: Object.keys(post.likes).length, mijn: !!post.likes[key] };
   }
   function pulseReactie(key, naam, id, tekst) {
-    const post = kijkP().posts.find(x => x.id === id && zichtbaar(x));
+    const post = kijkP().posts.find(x => x.id === id && zietVan(key, x));
     if (!post) return { status: 404, error: 'Bericht niet gevonden.' };
     const t = String(tekst || '').trim().slice(0, 280);
     if (!t) return { status: 400, error: 'Schrijf eerst iets.' };
@@ -82,7 +87,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     return { status: 200, ok: true };
   }
   function pulseVolg(key, anderKey) {
-    if (!anderKey || anderKey === key) return { status: 400, error: 'Die codenaam kun je niet volgen.' };
+    if (!anderKey || anderKey === key || blokkade.tussen(key, anderKey)) return { status: 400, error: 'Die codenaam kun je niet volgen.' };
     const p = P();
     if (!p.volgt[key]) p.volgt[key] = {};
     const al = Object.hasOwn(p.volgt[key], anderKey);
@@ -97,7 +102,8 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     if (!post) return { status: 404, error: 'Bericht niet gevonden.' };
     if (post.key === key) return { status: 400, error: 'Je eigen bericht meld je niet; haal het gewoon weg.' };
     post.melders[key] = { reden: String(reden || '').slice(0, 120), at: nu() };
-    if (Object.keys(post.melders).length >= 3) post.verborgen = true;
+    // heeft het kantoor al gekeken en het bericht laten staan, dan beslist daarna alleen nog een mens (kern/moderatie.js)
+    if (Object.keys(post.melders).length >= 3 && !require('../moderatie').beoordeeldGoed(post)) post.verborgen = true;
     save();
     return { status: 200, ok: true, verborgen: !!post.verborgen };
   }
@@ -105,7 +111,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
   function publiek(x, mij) {
     return { id: x.id, codenaam: x.codenaam, van: x.key === mij ? 'ik' : x.key, tekst: x.tekst, tags: x.tags, at: x.at,
       likes: Object.keys(x.likes).length, mijnLike: !!x.likes[mij],
-      reacties: x.reacties.slice(-30).map(r => ({ codenaam: r.codenaam, tekst: r.tekst, at: r.at, eigen: r.key === mij })),
+      reacties: x.reacties.filter(r => !blokkade.tussen(mij, r.key)).slice(-30).map(r => ({ codenaam: r.codenaam, tekst: r.tekst, at: r.at, eigen: r.key === mij })),
       eigen: x.key === mij,
       // een bewerking is nooit onzichtbaar: het staat erbij, met hoeveel versies
       bewerkt: x.bewerkt || null, versies: (x.versies || []).length,
@@ -119,7 +125,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
   function pulseFeed(key, soort, voor) {
     const p = P();
     const mijnVolgt = p.volgt[key] || {};
-    let lijst = p.posts.filter(zichtbaar);
+    let lijst = p.posts.filter(x => zietVan(key, x));
     if (soort !== 'ontdek') lijst = lijst.filter(x => x.key === key || mijnVolgt[x.key]);
     if (voor) lijst = lijst.filter(x => x.at < voor);
     const uit = lijst.slice(0, 40);
@@ -130,7 +136,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     const trending = Object.entries(tel).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([tag, n]) => ({ tag, n }));
     // het Moment van de week: het meest gewaardeerde bericht van de laatste 7
     // dagen -- een enkel lichtpunt om te vieren, bewust geen ranglijst
-    const kandidaten = p.posts.filter(x => zichtbaar(x) && x.at > grens && Object.keys(x.likes).length > 0);
+    const kandidaten = p.posts.filter(x => zietVan(key, x) && x.at > grens && Object.keys(x.likes).length > 0);
     const top = kandidaten.sort((a, b) => Object.keys(b.likes).length - Object.keys(a.likes).length)[0] || null;
     return { status: 200, feed: uit.map(x => publiek(x, key)), volgend: Object.keys(mijnVolgt).length,
       cursor: uit.length === 40 ? uit[uit.length - 1].at : null, trending, leeftijd: '9+',
@@ -139,6 +145,7 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
   function pulseProfiel(key, anderKey) {
     const p = P();
     const wie = anderKey || key;
+    if (blokkade.tussen(key, wie)) return { status: 404, error: 'Dit profiel is niet beschikbaar.' };
     const posts = p.posts.filter(x => zichtbaar(x) && x.key === wie).slice(0, 40);
     return { status: 200, codenaam: posts[0] ? posts[0].codenaam : codenaam(wie),
       posts: posts.map(x => publiek(x, key)),

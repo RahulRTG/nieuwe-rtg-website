@@ -882,7 +882,7 @@ const {
 const {
   reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
   tafelplanning, reserveringTafel, reserveringKomst, walkIn, tafelHerstel,
-  annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
+  annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
   betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet,
   puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan, zetVoorkeur
@@ -1090,8 +1090,8 @@ const munten = maakMunten({ db, save, muntbetaal });
 /* Munt en kaart delen dezelfde getoetste factuurafwikkeling. */
 const { maakSettlement } = require('./kern/settlement');
 /* payOplaadAfronden als LATE binding: de betaalkern wordt pas verderop gebouwd
-   (kernlaag), maar deze functie draait pas als er een webhook binnenkomt -- dan
-   staat hij er. Sinds MONEY-012 alleen nog voor oude kaartWachtend-rijen. */
+   (kernlaag); bij een webhook staat hij er. Sinds MONEY-012 alleen nog voor
+   oude kaartWachtend-rijen. */
 const settleFactuur = maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRegistreerBevestigd,
   naAbonnementsbetaling: (ctx) => kern.pasAfgewikkeld(ctx), // met de maandgift erachter (kern/maandgift-haak.js)
   payOplaadAfronden: (a) => (kern.pay && kern.pay.oplaadAfronden ? kern.pay.oplaadAfronden(a) : null),
@@ -1447,7 +1447,7 @@ const kern = {
   ...require('./opzet/gastentoegang')({
     ervaring: {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
-      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
+      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
       mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,

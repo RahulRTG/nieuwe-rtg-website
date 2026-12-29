@@ -16,6 +16,7 @@
       andere knop te zijn. */
 module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVrienden, salon, notify }) => {
   const { keur } = require('../veilig');
+  const blokkade = require('../sociaal/blokkade')({ db });
   const TEKST_MAX = 300;
   const MELD_GRENS = 3;
   const nu = () => new Date().toISOString();
@@ -95,7 +96,9 @@ module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVri
   function reacties(sess, postId) {
     const p = salon.postMet(postId);
     if (!salon.magLezen(sess, p)) return { error: 'Deze post is niet beschikbaar.', status: 404 };
-    const alle = (p.comments || []).map(c => publiekeReactie(c, sess));
+    // de reactie van iemand met wie je een blokkade hebt, zie je niet (kern/sociaal/blokkade.js)
+    const alle = (p.comments || []).filter(c => !blokkade.tussen(sess && sess.key, c.key || c.authorKey))
+      .map(c => publiekeReactie(c, sess));
     const hoofd = alle.filter(c => !c.op);
     return {
       ok: true,
@@ -151,7 +154,17 @@ module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVri
     if (!Array.isArray(p.meldingen)) p.meldingen = [];
     if (p.meldingen.some(m => m.key === sess.key)) return { ok: true, al: true, meldingen: p.meldingen.length };
     p.meldingen.push({ key: sess.key, reden: String(reden || '').slice(0, 200), at: nu() });
-    if (p.meldingen.length >= MELD_GRENS) p.weg = true;   // uit de feed tot het kantoor kijkt
+    /* uit de feed tot het kantoor kijkt (kern/moderatie.js). Heeft het kantoor
+       al gekeken en de post laten staan, dan verbergen drie nieuwe melders hem
+       niet opnieuw: ze komen in de wachtrij en een mens beslist. */
+    if (p.meldingen.length >= MELD_GRENS && !p.weg && !require('../moderatie').beoordeeldGoed(p)) {
+      p.weg = true;
+      if (notify && p.authorKey) {
+        try { notify(p.authorKey, { icon: 'schild', title: 'Je bericht is tijdelijk verborgen',
+          body: 'Meerdere leden hebben je bericht gemeld. Het is verborgen tot een medewerker van RTG ernaar heeft gekeken; je hoort de uitkomst.', scope: 'salon' }); }
+        catch (e) { /* de melding zelf telt, ook als het seintje niet aankomt */ }
+      }
+    }
     save();
     return { ok: true, meldingen: p.meldingen.length, verborgen: !!p.weg };
   }

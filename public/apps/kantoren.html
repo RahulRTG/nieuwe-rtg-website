@@ -1311,6 +1311,10 @@
       <p class="stil s-8v4t78" id="balDichtTekst"></p>
     </div>
 
+    <h3 class="sec">Meldingen van leden</h3>
+    <p class="stil">Wat leden melden in De Salon, in Pulse of over een persoon. Een bericht dat door meldingen verborgen is, blijft verborgen tot u hier beslist.</p>
+    <div id="balModeratie"></div>
+
     <div id="balWerk">
       <h3 class="sec">Zoeken op codenaam of steuncode</h3>
       <div class="kaart s-1fw8npy">
@@ -1401,6 +1405,7 @@
 <script src="/apps/kantoren-reisuitnodiging.js"></script>
 <script src="/apps/kantoren-reisteruggave.js"></script>
 <script src="/apps/kantoren-terugbetaling.js"></script>
+<script src="/apps/kantoren-moderatie.js"></script>
 <script src="/apps/reisprogramma-velden.js"></script>
 <script src="/apps/reisprogramma-weergave.js"></script>
 <script src="/apps/reisprogramma-editor.js"></script>
@@ -3687,6 +3692,7 @@ async function openBalie(){
      komt er wel uit. Zo staat de uitleg er al voordat iemand voor niets een
      codenaam intypt; een 400 ("vul iets in") negeren we hier bewust. */
   try { await balieApi('zoek', {}); } catch (e) {}
+  RTGModeratie({ api, meld, esc }).laad($('#balModeratie'));
 }
 $('#balTerug').addEventListener('click', () => laadKamers());
 

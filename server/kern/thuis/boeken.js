@@ -151,7 +151,7 @@ module.exports = (ctx) => {
   function checkin(codenaam, ref) {
     const b = boekingen().find(x => x.ref === String(ref || ''));
     if (!b || b.gast !== codenaam) return { status: 404, error: 'Deze boeking is er niet.' };
-    if (b.status !== 'bevestigd') return { status: 409, error: 'Deze boeking is niet klaar voor check-in.' };
+    const nee = require('./checkindag')(b); if (nee) return nee;
     b.status = 'ingecheckt';
     save();
     return { ok: true, boeking: gastZicht(b) };

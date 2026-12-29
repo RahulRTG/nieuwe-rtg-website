@@ -235,3 +235,58 @@ test('de hele keten: van contract en ziekmelding tot een berekende strook', () =
   assert.equal(g.loonheffing, strook.brutoCenten,
     'alles op deze strook is belast loon');
 });
+
+/* ---- 29 december 2026: een periode heeft dagen, en ziekte heeft een einde ---- */
+test('WIE HALVERWEGE DE MAAND BEGINT, KRIJGT EEN STROOK OVER ZIJN EIGEN DAGEN', () => {
+  const k = opzet();
+  // begint op maandag 16 maart 2026: 12 van de 22 werkdagen
+  k.contracten.leg('MERIDIAAN', 8, vastContract({ vanaf: '2026-03-16', maandloonCenten: 220000 }), 'M. de Wit');
+  const uit = k.samenstellen.stel({ code: 'MERIDIAAN', periode: PERIODE, personeel: [{ id: 8, naam: 'Nieuw' }] });
+  // ZAKT OP: als stel() alleen het contract van de eerste dag van de maand zoekt
+  assert.equal(uit.regels.length, 1, 'op de 1e had hij geen contract, en dus geen strook');
+  const basis = uit.regels[0].invoer.find(x => x.component === 'basissalaris');
+  assert.equal(basis.dagen, 12);
+  assert.equal(basis.centen, Math.round(220000 * 12 / 22), 'naar rato, niet de hele maand en niet niets');
+  assert.ok(uit.bevindingen.some(b => b.soort === 'deel_van_periode'), 'en het staat als bevinding op de run');
+});
+
+test('WIE VOOR HET EIND VAN DE MAAND WEGGAAT, KRIJGT LOON TOT ZIJN LAATSTE DAG', () => {
+  const k = opzet();
+  // laatste dag dinsdag 10 maart 2026: 7 werkdagen
+  k.contracten.leg('MERIDIAAN', 9, vastContract({ soort: 'tijdelijk', tot: '2026-03-10', maandloonCenten: 220000 }), 'M. de Wit');
+  const uit = k.samenstellen.stel({ code: 'MERIDIAAN', periode: PERIODE, personeel: [{ id: 9, naam: 'Vertrekker' }] });
+  const basis = uit.regels[0].invoer.find(x => x.component === 'basissalaris');
+  // ZAKT OP: zonder de dienstdagen krijgt hij de hele maand
+  assert.equal(basis.dagen, 7);
+  assert.equal(basis.centen, Math.round(220000 * 7 / 22));
+  // en de maand erna staat hij er niet meer in
+  assert.equal(k.samenstellen.stel({ code: 'MERIDIAAN', periode: '2026-04', personeel: [{ id: 9, naam: 'Vertrekker' }] }).regels.length, 0);
+  // de run vindt hem ook als hij al van de personeelslijst is
+  assert.deepEqual(k.contracten.staffIdsVan('MERIDIAAN'), ['9']);
+});
+
+test('een loonsverhoging halverwege de maand is geen gat in het dienstverband', () => {
+  const k = opzet();
+  k.contracten.leg('MERIDIAAN', 10, vastContract({ soort: 'tijdelijk', tot: '2026-03-15', maandloonCenten: 300000 }), 'M. de Wit');
+  k.contracten.leg('MERIDIAAN', 10, vastContract({ vanaf: '2026-03-16', maandloonCenten: 320000 }), 'M. de Wit');
+  const uit = k.samenstellen.stel({ code: 'MERIDIAAN', periode: PERIODE, personeel: [{ id: 10, naam: 'Blijver' }] });
+  assert.equal(uit.regels[0].invoer.find(x => x.component === 'basissalaris').dagen, 22, 'alle werkdagen in dienst');
+  assert.ok(!uit.bevindingen.some(b => b.soort === 'deel_van_periode'));
+});
+
+test('ZIEKTE HEEFT EEN EINDE: na beter melden is de volgende maand gewoon loon', () => {
+  const k = opzet();
+  k.contracten.leg('MERIDIAAN', 11, vastContract({ maandloonCenten: 220000 }), 'M. de Wit');
+  assert.equal(k.verzuim.meld('MERIDIAAN', 11, { soort: 'ziek', van: '2026-03-02' }, 'Zelf').ok, true);
+  const zonder = k.samenstellen.stel({ code: 'MERIDIAAN', periode: '2026-04', personeel: [{ id: 11, naam: 'Ziek' }] });
+  assert.ok(!zonder.regels[0].invoer.some(x => x.component === 'basissalaris'), 'zonder einde is ook april volledig ziek');
+  assert.equal(k.verzuim.sluit('MERIDIAAN', 11, '2026-02-28', 'Zelf').status, 400, 'niet voor het begin');
+  assert.equal(k.verzuim.sluit('MERIDIAAN', 11, '2026-03-06', 'Zelf').ok, true);
+  // ZAKT OP: zonder sluit() blijft de melding open en is april weer ziek
+  const april = k.samenstellen.stel({ code: 'MERIDIAAN', periode: '2026-04', personeel: [{ id: 11, naam: 'Ziek' }] });
+  assert.equal(april.regels[0].invoer.find(x => x.component === 'basissalaris').dagen, 22);
+  assert.ok(!april.regels[0].invoer.some(x => x.component === 'loondoorbetaling'));
+  const maart = k.samenstellen.stel({ code: 'MERIDIAAN', periode: PERIODE, personeel: [{ id: 11, naam: 'Ziek' }] });
+  assert.equal(maart.regels[0].invoer.find(x => x.component === 'loondoorbetaling').dagen, 5, 'maandag 2 t/m vrijdag 6 maart');
+  assert.equal(k.verzuim.sluit('MERIDIAAN', 11, '2026-03-09', 'Zelf').status, 404, 'er loopt daarna niets meer');
+});

@@ -4,42 +4,40 @@
     "server/kern/gastzorg-profiel.js"
   ],
   "stempel": {
-    "op": "2026-09-19T19:07:15.005Z",
-    "commit": "6083f652",
+    "op": "2026-12-29T16:39:20.224Z",
+    "commit": "3d3a7280",
     "boomVuil": false,
-    "boomAnders": 39,
+    "boomAnders": 0,
     "instrument": "scripts/doorwerking.js",
-    "node": "v22.22.2"
+    "node": "v22.24.0"
   },
   "grens": "Dit is een LEESMETING op de bron: hij telt aanroepen van zorgVoor en zorgMee en kijkt of er een zaak bij staat en of het antwoord wordt bewaard. Hij bewijst NIET dat een doorgegeven profiel klopt, niet dat de ontvanger het gebruikt, en niet dat kopieën die al in de database staan een stempel hebben gekregen. Het is een van de doorwerkingen in dit huis en niet alle.",
   "telling": {
-    "punten": 18,
-    "eigen": 6,
+    "punten": 16,
+    "eigen": 4,
     "derde": 12,
     "benoemd": 12,
     "naamloos": 0,
-    "kopieen": 10,
-    "gestempeld": 10,
+    "kopieen": 8,
+    "gestempeld": 8,
     "bevroren": 0
   },
   "naamloos": [],
   "bevroren": [],
   "gestempeld": [
-    "server/kern/care/leden.js:83",
     "server/kern/fluister/bevestig.js:117",
     "server/kern/fluister/gegevens.js:47",
-    "server/kern/lidacties/ritten.js:79",
-    "server/kern/lidacties.js:61",
-    "server/routes/member/boeken.js:43",
-    "server/routes/member/kopen/bezorg.js:79",
-    "server/routes/member/kopen/tickets.js:78",
-    "server/routes/member/voertuigen/charter.js:72",
-    "server/routes/member/voertuigen/huur.js:78"
+    "server/kern/lidacties/ritten.js:75",
+    "server/kern/lidacties.js:67",
+    "server/routes/member/kopen/bezorg.js:96",
+    "server/routes/member/kopen/tickets.js:93",
+    "server/routes/member/voertuigen/charter.js:66",
+    "server/routes/member/voertuigen/huur.js:76"
   ],
   "punten": [
     {
       "plek": "server/kern/avond/voorkeuren.js",
-      "regel": 121,
+      "regel": 123,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": false,
@@ -49,7 +47,7 @@
     },
     {
       "plek": "server/kern/avond/voorkeuren.js",
-      "regel": 139,
+      "regel": 141,
       "benoemd": false,
       "bewaard": false,
       "gestempeld": false,
@@ -59,23 +57,13 @@
     },
     {
       "plek": "server/kern/care/leden.js",
-      "regel": 83,
+      "regel": 53,
       "benoemd": true,
-      "bewaard": true,
+      "bewaard": false,
       "gestempeld": true,
       "eigen": false,
       "waarom": null,
-      "code": "zorg: zorgMee(sess.key, { zaak: 'care:' + a.id, reden: 'zorgprofiel meegegeven bij een zorgboeking' }),"
-    },
-    {
-      "plek": "server/kern/fluister/bevestig.js",
-      "regel": 68,
-      "benoemd": false,
-      "bewaard": false,
-      "gestempeld": false,
-      "eigen": true,
-      "waarom": "de zorgVoor-lezing schrijft een zin AAN het lid (de kopie verderop loopt via zorgMee en telt gewoon mee)",
-      "code": "const zorgNu = zorgVoor && zorgVoor(key);"
+      "code": "const zorg = zorgMee(sess.key, { zaak: 'care:' + a.id, reden: 'zorgprofiel gedeeld bij een zorgboeking' });"
     },
     {
       "plek": "server/kern/fluister/bevestig.js",
@@ -98,28 +86,8 @@
       "code": "const z = zorgMee && zorgMee(key, { zaak: b.supplierCode, reden: 'zorgprofiel meegegeven bij een tafelreservering' });"
     },
     {
-      "plek": "server/kern/fluister/reis/kleding.js",
-      "regel": 56,
-      "benoemd": false,
-      "bewaard": false,
-      "gestempeld": false,
-      "eigen": true,
-      "waarom": "schrijft één zin in het antwoord AAN het lid",
-      "code": "const zorgNu = zorgVoor && zorgVoor(key);"
-    },
-    {
-      "plek": "server/kern/fluister/reis/reisplan.js",
-      "regel": 70,
-      "benoemd": false,
-      "bewaard": false,
-      "gestempeld": false,
-      "eigen": true,
-      "waarom": "schrijft één zin in het antwoord AAN het lid",
-      "code": "const zorgNu = zorgVoor && zorgVoor(key);"
-    },
-    {
       "plek": "server/kern/lidacties/bestellen.js",
-      "regel": 72,
+      "regel": 64,
       "benoemd": false,
       "bewaard": false,
       "gestempeld": false,
@@ -129,7 +97,7 @@
     },
     {
       "plek": "server/kern/lidacties/ritten.js",
-      "regel": 79,
+      "regel": 75,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -139,7 +107,7 @@
     },
     {
       "plek": "server/kern/lidacties.js",
-      "regel": 61,
+      "regel": 67,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -169,27 +137,37 @@
     },
     {
       "plek": "server/routes/member/boeken.js",
-      "regel": 43,
+      "regel": 57,
       "benoemd": true,
-      "bewaard": true,
+      "bewaard": false,
       "gestempeld": true,
       "eigen": false,
       "waarom": null,
-      "code": "zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }),"
+      "code": "() => zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een boeking' }));"
     },
     {
       "plek": "server/routes/member/kopen/bezorg.js",
-      "regel": 79,
+      "regel": 69,
+      "benoemd": false,
+      "bewaard": false,
+      "gestempeld": false,
+      "eigen": true,
+      "waarom": "de zorgVoor-lezing vergelijkt de eigen allergenen met de bezorging om het lid te waarschuwen (de kopie voor de zaak loopt via zorgMee en telt gewoon mee)",
+      "code": "const botsing = veiligheid.allergieWeigering({ zorg: kern.zorgVoor(req.session.key), items, akkoord: req.body.allergieAk"
+    },
+    {
+      "plek": "server/routes/member/kopen/bezorg.js",
+      "regel": 96,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
       "eigen": false,
-      "waarom": null,
+      "waarom": "de zorgVoor-lezing vergelijkt de eigen allergenen met de bezorging om het lid te waarschuwen (de kopie voor de zaak loopt via zorgMee en telt gewoon mee)",
       "code": "zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een bestelling' }),"
     },
     {
       "plek": "server/routes/member/kopen/tickets.js",
-      "regel": 78,
+      "regel": 93,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -199,7 +177,7 @@
     },
     {
       "plek": "server/routes/member/voertuigen/charter.js",
-      "regel": 72,
+      "regel": 66,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,
@@ -209,7 +187,7 @@
     },
     {
       "plek": "server/routes/member/voertuigen/huur.js",
-      "regel": 78,
+      "regel": 76,
       "benoemd": true,
       "bewaard": true,
       "gestempeld": true,

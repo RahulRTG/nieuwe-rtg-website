@@ -49,7 +49,7 @@ module.exports = (kern) => {
     res.json(r);
   });
   app.post('/api/supplier/markt/deal/hier', supplierAuth, (req, res) => {
-    const r = markt.dealHier(String(req.body.chatId || ''), partij(req), req.body.lat, req.body.lng);
+    const r = markt.dealHier(String(req.body.chatId || ''), partij(req), req.body.lat, req.body.lng, req.body.bedrag);
     if (r.error) return res.status(r.status || 400).json(r);
     res.json(r);
   });

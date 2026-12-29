@@ -1,0 +1,56 @@
+/* UITLOGGEN IS UIT, OOK UIT HET WERK (public/apps/app-main/app-main-04.js).
+
+   Geen browser hier: de test voert doLogout zelf uit tegen een nagemaakte
+   localStorage en kijkt wat er overblijft. De lijst van sessiesleutels komt uit
+   shared/adaptief/register.js, zodat een NIEUWE werksleutel die niemand bij het
+   uitloggen wist deze test laat zakken. */
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const lees = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+
+function logoutBron(bron) {
+  const begin = bron.indexOf('async function doLogout(){');
+  assert.ok(begin >= 0, 'doLogout bestaat');
+  let diep = 0, i = bron.indexOf('{', begin);
+  for (; i < bron.length; i++) { if (bron[i] === '{') diep++; else if (bron[i] === '}' && --diep === 0) break; }
+  return bron.slice(begin, i + 1);
+}
+
+async function logUit(bron) {
+  const opslag = new Map(Object.entries({
+    rtg_member_token: 'lid', rtg_pda_token: 'kassa', rtg_pda_code: 'ZAAK', rtg_sup_token: 'leverancier',
+    rtg_sup_station: 'bar', rtg_office_token: 'kantoor', rtg_werk_sessie: '{"lidToken":"lid"}',
+    rtf_sessie: 'foundation', rtg_taal: 'nl' }));
+  const ctx = { personalOSLaadnummer: 0, personalOSComposition: 1, personalOSPreferences: 1,
+    window: {}, API: { live: false, call: async () => {} }, location: { reload() { ctx.herladen = true; } },
+    localStorage: { removeItem: k => opslag.delete(k), getItem: k => opslag.get(k) || null } };
+  vm.createContext(ctx);
+  vm.runInContext(logoutBron(bron) + '\nthis.klaar = doLogout();', ctx);
+  await ctx.klaar;
+  assert.equal(ctx.herladen, true);
+  return opslag;
+}
+
+test('na uitloggen staat er geen enkele werksessie meer op het toestel', async () => {
+  const over = await logUit(lees('public/apps/app-main/app-main-04.js'));
+  // ZAKT OP: de oude doLogout wiste alleen rtg_member_token
+  for (const k of ['rtg_member_token', 'rtg_pda_token', 'rtg_sup_token', 'rtg_office_token', 'rtg_werk_sessie'])
+    assert.equal(over.has(k), false, k + ' is weg');
+  assert.equal(over.get('rtg_taal'), 'nl', 'een voorkeur is geen sessie en blijft');
+  assert.equal(over.get('rtf_sessie'), 'foundation', 'de Foundation heeft een eigen inlog en een eigen uitlog (vaak een ander gezinslid)');
+});
+
+test('elke sessiesleutel die het huis kent wordt bij uitloggen gewist, ook in de bundel', async () => {
+  const register = lees('public/shared/adaptief/register.js');
+  const lijst = /\['rtg_member_token'[^\]]*\]/.exec(register);
+  assert.ok(lijst, 'de lijst van sessiesleutels staat in het register');
+  const sleutels = lijst[0].match(/'[a-z_]+'/g).map(s => s.slice(1, -1)).filter(k => k !== 'rtf_sessie');
+  assert.ok(sleutels.length >= 5);
+  const over = await logUit(lees('public/apps/app-main.js'));
+  for (const k of sleutels) assert.equal(over.has(k), false, k + ' overleeft het uitloggen niet (bundel)');
+});

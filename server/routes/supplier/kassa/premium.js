@@ -74,8 +74,7 @@ module.exports = (kern) => {
       kassa: req.body.kassa ? String(req.body.kassa).slice(0, 40) : null,
       desc: 'Retour' + (req.body.reden ? ': ' + schoon(req.body.reden, 120) : ''),
       room: null, items, total: -bedrag, method: 'contant', retour: true, at: nuIso() };
-    const l = (db.data.posSales[req.supplier.code] = db.data.posSales[req.supplier.code] || []);
-    l.unshift(sale); db.data.posSales[req.supplier.code] = l.slice(0, 300);
+    require('../../../kern/kasbonnen').zetBon(db, req.supplier.code, sale);
     save();
     logActivity(req.supplier.code, req.actor, 'boekte een retour van € ' + bedrag + (req.body.reden ? ' (' + schoon(req.body.reden, 60) + ')' : ''));
     sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });

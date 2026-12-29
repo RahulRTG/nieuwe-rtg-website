@@ -49,13 +49,21 @@ app.post('/api/supplier/bezorg/product', supplierAuth, (req, res) => {
   if (!name) return res.status(400).json({ error: 'Geef het product een naam.' });
   if (!(price > 0) || price > 10000) return res.status(400).json({ error: 'Geef een geldige prijs op.' });
   const desc = schoon(req.body.desc, 140);
+  /* Wat de zaak over het product zegt, en waar de bezorgbestelling op toetst
+     (kern/lidacties/bestelveiligheid.js): bevat het alcohol, en welke allergenen
+     zitten erin. Zonder `alcohol` is een product niet ingedeeld en beslist een
+     woordenlijst; dat is een vangnet, geen indeling. */
+  const extra = {};
+  if (req.body.alcohol != null) extra.alcohol = !!req.body.alcohol;
+  if (req.body.allergens != null) extra.allergens = (Array.isArray(req.body.allergens) ? req.body.allergens : String(req.body.allergens).split(','))
+    .map(a => schoon(a, 20).toLowerCase()).filter(Boolean).slice(0, 12);
   if (req.body.id) {
     const p = b.producten.find(x => x.id === req.body.id);
     if (!p) return res.status(404).json({ error: 'Product niet gevonden.' });
-    p.name = name; p.price = price; p.desc = desc;
+    p.name = name; p.price = price; p.desc = desc; Object.assign(p, extra);
   } else {
     if (b.producten.length >= 60) return res.status(400).json({ error: 'Het assortiment kan tot 60 producten hebben.' });
-    b.producten.push({ id: 'bz' + crypto.randomBytes(3).toString('hex'), name, desc, price });
+    b.producten.push(Object.assign({ id: 'bz' + crypto.randomBytes(3).toString('hex'), name, desc, price }, extra));
   }
   save();
   sseToSupplier(s.code, 'sync', { scope: 'bezorg' });

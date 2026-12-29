@@ -47,6 +47,8 @@ module.exports = (ctx) => {
   /* Overdracht: bij dure stukken eerst ID (dat kost geen poging), dan de
      bezorgcode -- geclaimd in de collectietransactie van ./bezorgcode.js, die
      ook de foute pogingen telt. De bezorging krijgt daarna de projectie. */
+  const stukkenVan = b => (Array.isArray(ctx.db.data.retailApart) ? ctx.db.data.retailApart : [])
+    .filter(r => r && r.bezorgRef === b.ref && r.status === 'apart');
   async function overhandig(code, ref, opts, actor) {
     const b = bezorging(code, ref);
     if (!b) return { status: 404, error: 'Bezorging niet gevonden.' };
@@ -59,6 +61,8 @@ module.exports = (ctx) => {
     b.idOk = !!(opts && opts.idOk);
     b.status = 'afgeleverd';
     b.afgeleverdAt = nu();
+    // het stuk ligt niet meer apart: het is bij de klant
+    for (const r of stukkenVan(b)) { r.status = 'bezorgd'; r.bezorgdAt = b.afgeleverdAt; }
     wisPunt(b);
     b.stappen.push({ status: 'afgeleverd', at: b.afgeleverdAt, door: (actor && actor.name) || null });
     save();
@@ -77,10 +81,17 @@ module.exports = (ctx) => {
     const dicht = await bezorgcode.sluit({ ref, supplierCode: code, door: (actor && actor.name) || 'koerier', waarom: 'retour aan de deur' });
     if (dicht.error) return dicht;
     b.status = 'retour'; b.retourReden = schoon(reden, 160) || 'Retour aan de deur';
+    /* Het stuk komt terug in de winkel en gaat terug in de vrije verkoop: de
+       reservering had het uit de voorraad gehaald (retail/klant.js, legApart). */
+    for (const r of stukkenVan(b)) {
+      r.status = 'vervallen'; r.retourAt = nu();
+      const v = ((s && s.artikelen) || []).flatMap(a => (a && a.varianten) || []).find(x => x && x.vsku === r.vsku);
+      if (v) v.voorraad = (v.voorraad || 0) + 1;
+    }
     wisPunt(b);
     b.stappen.push({ status: 'retour', at: nu(), door: (actor && actor.name) || null });
     save();
-    notify(b.key, { icon: 'betalen', title: b.supplierName, body: 'Uw bezorging is retour genomen. Het bedrag wordt teruggestort.', scope: 'orders' });
+    notify(b.key, { icon: 'betalen', title: b.supplierName, body: 'Uw bezorging is retour genomen. Het stuk gaat terug naar de winkel.', scope: 'orders' });
     sseToSupplier(code, 'sync', { scope: 'modebezorg' });
     return { status: 200, ok: true };
   }

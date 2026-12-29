@@ -17,6 +17,10 @@ module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap }) 
   const REACTIE_MAX = 300;
   const PER_GROEP = 300;           // begrensd venster per genootschap
   const PAGINA = 20;
+  /* Een blokkade geldt ook binnen een genootschap (kern/sociaal/blokkade.js):
+     je blijft allebei lid, maar je ziet elkaars berichten en reacties niet. */
+  const blokkade = require('../sociaal/blokkade')({ db });
+  const zietVan = (sess, vanKey) => !blokkade.tussen(sess && sess.key, vanKey);
   const nu = () => new Date().toISOString();
 
   /* bord SCHEPT: hij zet een lege rij neer voor een genootschap zonder prikbord.
@@ -91,7 +95,7 @@ module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap }) 
     const p = poort(sess, groepId);
     if (p.error) return p;
     const b = kijk(groepId).find(x => String(x.id) === String(id));
-    if (!b) return { error: 'Dit bericht staat niet op het prikbord.' };
+    if (!b || !zietVan(sess, b.vanKey)) return { error: 'Dit bericht staat niet op het prikbord.' };
     const t = String(tekst || '').trim().slice(0, REACTIE_MAX);
     if (!t) return { error: 'Schrijf eerst iets.' };
     const k = keur(t); if (!k.ok) return { error: k.reden };
@@ -143,10 +147,10 @@ module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap }) 
     };
   };
 
-  const publiek = (b, sess) => ({
+  const publiek = (b, sess, alles) => ({
     id: b.id, van: codenaamVan(b.vanKey), tekst: b.tekst, at: b.at,
     vanMij: !!(sess && b.vanKey === sess.key),
-    reacties: (b.reacties || []).map(r => ({ id: r.id, van: codenaamVan(r.vanKey), tekst: r.tekst, at: r.at,
+    reacties: (b.reacties || []).filter(r => alles || zietVan(sess, r.vanKey)).map(r => ({ id: r.id, van: codenaamVan(r.vanKey), tekst: r.tekst, at: r.at,
       vanMij: !!(sess && r.vanKey === sess.key) })),
     peiling: b.peiling ? uitslagVan(b.peiling, sess) : null
   });
@@ -157,7 +161,9 @@ module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap }) 
     const p = poort(sess, groepId);
     if (p.error) return p;
     const o = opties || {};
-    let lijst = kijk(groepId);
+    // een beheerder ziet alles: wie het bord modereert, kan dat niet met gaten erin
+    const alles = !!(genootschap.isBeheer && genootschap.isBeheer(p.gr, sess.key));
+    let lijst = kijk(groepId).filter(b => alles || zietVan(sess, b.vanKey));
     const totaal = lijst.length;
     if (o.na != null) {
       const i = lijst.findIndex(b => String(b.id) === String(o.na));
@@ -166,7 +172,7 @@ module.exports = ({ db, save, codenaamVan, liveCodename, notify, genootschap }) 
     const bladzijde = lijst.slice(0, PAGINA);
     return {
       ok: true, groep: genootschap.publiek(p.gr, sess.key),
-      berichten: bladzijde.map(b => publiek(b, sess)),
+      berichten: bladzijde.map(b => publiek(b, sess, alles)),
       totaal, meer: lijst.length > bladzijde.length,
       volgende: bladzijde.length ? bladzijde[bladzijde.length - 1].id : null
     };

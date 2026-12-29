@@ -44,7 +44,7 @@ module.exports = (kern, factuur, opslag) => {
     };
     const list = opslag.posSalesVan(req.supplier.code);
     list.unshift(sale);
-    opslag.bewaarPosSales(req.supplier.code, list.slice(0, 300));
+    opslag.bewaarPosSales(req.supplier.code, require('../../../kern/kasbonnen').kortKaslijst(list));
     const tf = (req.supplier.tables || []).find(t => t.name === chk.table);
     if (tf) tf.status = 'vrij';
     save();

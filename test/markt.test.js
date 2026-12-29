@@ -156,14 +156,14 @@ test('veilig samen betalen: pas als de GPS bij elkaar is komt de factuur vrij en
   // betalen kan NOG NIET (niet samen)
   assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code: code2, token: volw2Token, chatId })).status, 409);
   // alleen de koper is er: nog niet samen
-  const stap1 = await json(await rtf('/api/foundation/markt/deal/hier', { code: code2, token: volw2Token, chatId, lat: 38.9080, lng: 1.4320 }));
+  const stap1 = await json(await rtf('/api/foundation/markt/deal/hier', { code: code2, token: volw2Token, chatId, lat: 38.9080, lng: 1.4320, bedrag: 40 }));
   assert.equal(stap1.samen, false, 'met één locatie zijn ze nog niet samen');
   // de verkoper is ver weg: nog steeds niet samen (buiten de straal)
-  const ver = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 39.5000, lng: 2.6500 }));
+  const ver = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 39.5000, lng: 2.6500, bedrag: 40 }));
   assert.equal(ver.samen, false, 'te ver uit elkaar telt niet als samen');
   assert.equal((await rtf('/api/foundation/markt/deal/betaal', { code: code2, token: volw2Token, chatId })).status, 409);
   // nu is de verkoper vlakbij de koper (paar meter): samen -> factuur klaar
-  const samen = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 38.9081, lng: 1.4321 }));
+  const samen = await json(await rtf('/api/foundation/markt/deal/hier', { code, token: volwToken, chatId, lat: 38.9081, lng: 1.4321, bedrag: 40 }));
   assert.equal(samen.samen, true, 'dichtbij en vers = samen');
   assert.ok(samen.chat.deal.factuur && /^SAL-\d{4}-\d{6}$/.test(samen.chat.deal.factuur.nummer), 'er is een factuur');
   assert.equal(samen.chat.deal.factuur.bedrag, 40);

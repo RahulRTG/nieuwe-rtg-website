@@ -337,6 +337,22 @@ test('8b. een rit zonder vervoerder ligt op de markt en is voor elke planner zic
   assert.ok(bord.body.open.some(o => o.ref === rit.body.opdracht.ref),
     'de planner ziet de vrije opdracht op zijn bord staan');
 
+  /* DE MARKT IS VOOR WIE KAN RIJDEN (29 december 2026). Dezelfde route gaf elke
+     zaak met een inlog -- een restaurant, een hotel -- de vrije ritten van de
+     stad, met wie er reist en waarheen. */
+  const opMarkt = bord.body.open.find(o => o.ref === rit.body.opdracht.ref);
+  assert.equal(opMarkt.opDeMarkt, true);
+  assert.equal(opMarkt.reizigerCodenaam, null, 'wie er reist hoort bij de vervoerder die de rit aanneemt');
+  assert.ok(opMarkt.van && opMarkt.naar, 'de rit zelf staat er wel: zonder ophaalpunt valt er niets te beslissen');
+  const rooster = (await api('/api/supplier/roster', { code: 'KIKUNOI' }, null)).body.staff.find(x => x.role === 'manager');
+  const restaurant = (await api('/api/supplier/login', { code: 'KIKUNOI', staffId: rooster.id, pin: '1234' }, null)).body.token;
+  assert.ok(restaurant, 'het restaurant logt in');
+  const vreemd = await api('/api/supplier/mob/dispatch', {}, restaurant);
+  assert.equal(vreemd.status, 200);
+  // ZAKT OP: zonder de vlootcontrole in kern/mobiliteit/dispatch.js staat de rit hier
+  assert.deepEqual(vreemd.body.open, [], 'een zaak zonder vloot ziet geen enkele vrije rit');
+  assert.ok(!JSON.stringify(vreemd.body).includes(rit.body.opdracht.ref));
+
   // en wie hem toewijst, krijgt hem: daarna is hij van deze vervoerder
   const toe = await api('/api/supplier/mob/toewijzen', { ref: rit.body.opdracht.ref }, zaak);
   assert.equal(toe.status, 200, toe.body.error || '');

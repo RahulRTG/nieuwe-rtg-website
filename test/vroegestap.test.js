@@ -185,3 +185,61 @@ test('meteen vastleggen draagt de sleutel mee', async t => {
   botst(w); w.ronde = 0;
   assert.deepEqual(await w.doe({}, 'vastgelegd'), [409, 'opslag-botsing', 1]); assert.deepEqual(w.bewaard('betaling'), { 'BW-1': { gebeld: 3 } });
 });
+
+/* DE BEZORGCODE VAN EEN MODEBEZORGING ligt vast voor de bezorging zelf op afgeleverd gaat: de foute pogingen tellen in
+   diezelfde transactie, en die moeten een weigering overleven. Botste het verzoek daarna, dan was de code gebruikt en stond
+   de bezorging voorgoed op onderweg: afronden, retour en een nieuwe code zeiden alle drie "al afgerond". */
+async function modebezorging(t) {
+  const fs = require('node:fs'), os = require('node:os'), pad = require('node:path'), crypto = require('node:crypto');
+  const dir = fs.mkdtempSync(pad.join(os.tmpdir(), 'modecode-')); t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const zaak = { code: 'WINKEL', name: 'Winkel', type: 'retail', modebezorg: { aan: true } }, stil = () => {};
+  const w = await wereld(t, { modeBezorg: [], modeBezorgCode: {} }, async (ronde, req, { stap }) => {
+    const mb = require('../server/kern/modebezorg').maakModebezorg({ db: state.db, save, crypto, bewerkCollectie: stap, dataDir: dir,
+      findSupplier: () => zaak, accounts: { getUserById: () => ({ verified: 'verified' }) }, notify: stil, notifySupplier: stil,
+      sseToCustomer: stil, sseToSupplier: stil, sseToOffice: stil, haversine: () => 100, etaMinutes: () => 5, leesUploadDataUrl: stil });
+    const b = req.body, koerier = { name: 'Koerier', staffId: 's1' };
+    if (b.wat === 'aanvraag') return mb.mbAanvraag('lid-1', 'lid-1', 'WINKEL', [{ naam: 'Jurk', prijs: 90, aantal: 1 }], { adres: 'Laan 1' });
+    if (b.wat === 'code') return mb.mbCode('lid-1', b.ref);
+    if (b.wat === 'neem') return mb.mbNeem('WINKEL', b.ref, koerier);
+    if (b.wat === 'retour') return mb.mbRetour('WINKEL', b.ref, 'past niet', koerier);
+    return mb.mbOverhandig('WINKEL', b.ref, { bezorgcode: b.code, idOk: true }, koerier);
+  });
+  const vraag = async body => (await w.post('/api/doe', body));
+  const ref = (await vraag({ wat: 'aanvraag' })).body.bezorging.ref, code = (await vraag({ wat: 'code', ref })).body.bezorgcode;
+  await vraag({ wat: 'neem', ref });
+  const stand = () => { const b = w.bewaard('modeBezorg').find(x => x.ref === ref), c = w.bewaard('modeBezorgCode')[ref]; return [b.status, !!c.afgerond, c.toegang.fout]; };
+  return { w, ref, code, stand, over: (c = code) => vraag({ wat: 'overhandig', ref, code: c }).then(r => [r.status, r.body.reden || r.body.error || r.body.status2]),
+    retour: () => vraag({ wat: 'retour', ref }).then(r => [r.status, r.body.error || r.body.ok]) };
+}
+
+test('een modebezorging: botst het verzoek na de bezorgcode, dan maakt de server de overdracht zelf af', async t => {
+  const m = await modebezorging(t);
+  botst(m.w);
+  assert.deepEqual(await m.over(), [200, 'afgeleverd']);
+  assert.deepEqual(m.stand(), ['afgeleverd', true, 0], 'een keer gebruikt, en de bezorging staat op afgeleverd');
+  assert.deepEqual(await m.over(), [409, 'Deze bezorging is al afgerond.'], 'en daarna is zij gewoon klaar');
+});
+
+test('een modebezorging: blijft het botsen, dan maakt de volgende die het probeert de overdracht af, met het moment van toen', async t => {
+  const m = await modebezorging(t);
+  botst(m.w, 99);
+  assert.deepEqual(await m.over(), [409, 'opslag-botsing']);
+  assert.deepEqual(m.stand(), ['onderweg', true, 0], 'de code is gebruikt, de bezorging staat nog open');
+  const toen = m.w.bewaard('modeBezorgCode')[m.ref].afgerond.at;
+  m.w.motor.faal = null;
+  assert.deepEqual(await m.over('0000'), [200, 'afgeleverd'], 'de juiste code is al ingetikt: wie het nu afmaakt hoeft hem niet meer te weten');
+  const b = m.w.bewaard('modeBezorg').find(x => x.ref === m.ref);
+  assert.deepEqual([b.status, b.afgeleverdAt, b.stappen[b.stappen.length - 1].door], ['afgeleverd', toen, 'Koerier']);
+  assert.deepEqual(await m.retour(), [409, 'Deze bezorging is al afgerond.']);
+});
+
+test('een modebezorging: een foute code telt en maakt niets af, en retour sluit haar ook na een botsing', async t => {
+  const m = await modebezorging(t);
+  const fout = m.code === '0000' ? '1111' : '0000';
+  assert.deepEqual(await m.over(fout), [403, 'De bezorgcode klopt niet. Vraag de klant om de code uit de app.']);
+  assert.deepEqual(m.stand(), ['onderweg', false, 1]);
+  botst(m.w);
+  assert.deepEqual(await m.retour(), [200, true]);
+  assert.equal(m.w.bewaard('modeBezorg').find(x => x.ref === m.ref).status, 'retour');
+  assert.deepEqual(await m.over(), [409, 'Deze bezorging is al afgerond.'], 'een gesloten bezorging rondt niemand meer af');
+});

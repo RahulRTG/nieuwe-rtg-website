@@ -509,3 +509,5 @@ De negatieve proeven faalden vóór de wijziging op het ontbrekende signaal, ver
 CURE: schuldreductie sluit verouderde overzichten na bevestigde handelingen en verloren invalidaties; consolidatie hergebruikt de bestaande bronroutes, widgetbrug en projecties. Retirement vervangt de weggooiguard door een samengevoegde vervolglezing. De architectuurpreflight houdt contextonbekenden. Het volledige plan en de overige appfamilies blijven open.
 
 Eindcontrole op de herbouwde bron: **28 gerichte toetsen geslaagd, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst is vernieuwd en het gebruikersbeeld is visueel gecontroleerd. De browserproef bewaakt de vijfsecondenverversing van beide overzichten; geen algemene prestatie- of releasekwalificatie.
+
+De Experience-bronhash is bijgewerkt zonder kwalificaties toe te kennen. **17 Experience-registertoetsen** slagen.

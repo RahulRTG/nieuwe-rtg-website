@@ -3,13 +3,15 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "0583efc5e",
-  "seconden": 9.2,
+  "commit": "b088cfb52",
+  "seconden": 7.6,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
-   "ongecommitteInvoer": [],
+   "boomVuil": true,
+   "ongecommitteInvoer": [
+    "public/apps/foundation/sw.js"
+   ],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -258,7 +260,9 @@
     "public/apps/foundation/school-extra.js",
     "public/apps/foundation/school-hulplijn.js",
     "public/apps/foundation/school-lessen.js",
+    "public/apps/foundation/school-oefenbedrijf.js",
     "public/apps/foundation/school-oefenen.js",
+    "public/apps/foundation/school-oefenzaak.js",
     "public/apps/foundation/school-opdrachten.js",
     "public/apps/foundation/school-portaal.js",
     "public/apps/foundation/school-reactie.js",
@@ -900,6 +904,7 @@
     "public/apps/schoolpartner/mail.js",
     "public/apps/schoolpartner/meelezen.js",
     "public/apps/schoolpartner/mijnhr.js",
+    "public/apps/schoolpartner/oefenbedrijf.js",
     "public/apps/schoolpartner/omroep.js",
     "public/apps/schoolpartner/opdrachten.js",
     "public/apps/schoolpartner/opdrachtreacties.js",
@@ -2405,13 +2410,28 @@
     "server/kern/berichten/vergeten.js",
     "server/kern/beroepenbieb/data.js",
     "server/kern/beroepenbieb/index.js",
+    "server/kern/beroepenbieb/lessen-afbouw.js",
     "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-dieren.js",
+    "server/kern/beroepenbieb/lessen-gasten.js",
     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-geldzaken.js",
+    "server/kern/beroepenbieb/lessen-grens.js",
     "server/kern/beroepenbieb/lessen-groen.js",
     "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-hout-energie.js",
+    "server/kern/beroepenbieb/lessen-infra.js",
     "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-land.js",
+    "server/kern/beroepenbieb/lessen-leiden.js",
+    "server/kern/beroepenbieb/lessen-media.js",
     "server/kern/beroepenbieb/lessen-metaal.js",
     "server/kern/beroepenbieb/lessen-ondernemen.js",
+    "server/kern/beroepenbieb/lessen-online.js",
+    "server/kern/beroepenbieb/lessen-raad.js",
+    "server/kern/beroepenbieb/lessen-techniek.js",
+    "server/kern/beroepenbieb/lessen-voertuigen.js",
+    "server/kern/beroepenbieb/lessen-zaak.js",
     "server/kern/beschermstand-lijst.js",
     "server/kern/beschermstand.js",
     "server/kern/beschermzaak/deurstand.js",
@@ -4255,6 +4275,9 @@
     "server/kern/objectlaag/persoon.js",
     "server/kern/objectlaag/samen.js",
     "server/kern/ochtendkaart.js",
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js",
     "server/kern/office.js",
     "server/kern/office/basis.js",
     "server/kern/office/delen.js",
@@ -5953,6 +5976,7 @@
     "server/lib/mutatiecontracten-neiging.js",
     "server/lib/mutatiecontracten-network.js",
     "server/lib/mutatiecontracten-objectronde.js",
+    "server/lib/mutatiecontracten-oefenbedrijf.js",
     "server/lib/mutatiecontracten-officeformaten.js",
     "server/lib/mutatiecontracten-onderwijs.js",
     "server/lib/mutatiecontracten-ontmoeting-sos.js",
@@ -7160,6 +7184,8 @@
     "server/school/lesmateriaal.js",
     "server/school/lestekst.js",
     "server/school/machtiging.js",
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js",
     "server/school/omroep.js",
     "server/school/opdracht-bijlage-toon.js",
     "server/school/opdracht-bijlage.js",
@@ -8941,18 +8967,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7305,
-  "gelezen": 6964,
+  "bestandenGezien": 7329,
+  "gelezen": 6988,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 34084,
-  "bestandenMetUitvoer": 5802,
-  "uitvoerMetNamen": 2620,
+  "symbolen": 34150,
+  "bestandenMetUitvoer": 5823,
+  "uitvoerMetNamen": 2639,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3169,
-  "zonderUitvoer": 1162,
-  "requireKanten": 11213
+  "uitvoerZonderNamen": 3171,
+  "zonderUitvoer": 1165,
+  "requireKanten": 11242
  },
  "nietGelezen": [
   {
@@ -48734,63 +48760,69 @@
    "bestand": "server/kern/beroepenbieb/index.js",
    "symbolen": [
     {
+     "naam": "plat",
+     "soort": "pijl",
+     "lijn": 34,
+     "geexporteerd": false
+    },
+    {
      "naam": "slak",
      "soort": "pijl",
-     "lijn": 27,
+     "lijn": 35,
      "geexporteerd": false
     },
     {
      "naam": "maakBeroepenBieb",
      "soort": "functie",
-     "lijn": 36,
+     "lijn": 44,
      "geexporteerd": true
     },
     {
      "naam": "rij",
      "soort": "pijl",
-     "lijn": 38,
+     "lijn": 46,
      "geexporteerd": false
     },
     {
      "naam": "bewaard",
      "soort": "pijl",
-     "lijn": 45,
+     "lijn": 53,
      "geexporteerd": false
     },
     {
      "naam": "overzicht",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 58,
      "geexporteerd": false
     },
     {
      "naam": "catalogus",
      "soort": "functie",
-     "lijn": 59,
+     "lijn": 67,
      "geexporteerd": false
     },
     {
      "naam": "kop",
      "soort": "pijl",
-     "lijn": 65,
+     "lijn": 73,
      "geexporteerd": false
     },
     {
      "naam": "installeer",
      "soort": "functie",
-     "lijn": 74,
+     "lijn": 82,
      "geexporteerd": false
     },
     {
      "naam": "verwijder",
      "soort": "functie",
-     "lijn": 84,
+     "lijn": 92,
      "geexporteerd": false
     },
     {
      "naam": "metLes",
      "soort": "pijl",
-     "lijn": 94,
+     "lijn": 102,
      "geexporteerd": true
     }
    ],
@@ -48804,19 +48836,47 @@
    },
    "requires": [
     "server/kern/beroepenbieb/data.js",
+    "server/kern/beroepenbieb/lessen-afbouw.js",
     "server/kern/beroepenbieb/lessen-bouw.js",
+    "server/kern/beroepenbieb/lessen-dieren.js",
+    "server/kern/beroepenbieb/lessen-gasten.js",
     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+    "server/kern/beroepenbieb/lessen-geldzaken.js",
+    "server/kern/beroepenbieb/lessen-grens.js",
     "server/kern/beroepenbieb/lessen-groen.js",
     "server/kern/beroepenbieb/lessen-handel-advies.js",
+    "server/kern/beroepenbieb/lessen-hout-energie.js",
+    "server/kern/beroepenbieb/lessen-infra.js",
     "server/kern/beroepenbieb/lessen-installatie.js",
+    "server/kern/beroepenbieb/lessen-land.js",
+    "server/kern/beroepenbieb/lessen-leiden.js",
+    "server/kern/beroepenbieb/lessen-media.js",
     "server/kern/beroepenbieb/lessen-metaal.js",
     "server/kern/beroepenbieb/lessen-ondernemen.js",
+    "server/kern/beroepenbieb/lessen-online.js",
+    "server/kern/beroepenbieb/lessen-raad.js",
+    "server/kern/beroepenbieb/lessen-techniek.js",
+    "server/kern/beroepenbieb/lessen-voertuigen.js",
+    "server/kern/beroepenbieb/lessen-zaak.js",
     "server/kern/eigencollectie.js"
    ],
    "extern": [],
    "gebruiktDoor": [
     "server/opzet/aanbouw.js",
     "server/opzet/weefseldraden.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-afbouw.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
    ]
   },
   {
@@ -48833,7 +48893,59 @@
    ]
   },
   {
+   "bestand": "server/kern/beroepenbieb/lessen-dieren.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-gasten.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
    "bestand": "server/kern/beroepenbieb/lessen-geld-mensen.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-geldzaken.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-grens.js",
    "symbolen": [],
    "uitvoer": {
     "vorm": "object",
@@ -48872,7 +48984,72 @@
    ]
   },
   {
+   "bestand": "server/kern/beroepenbieb/lessen-hout-energie.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-infra.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
    "bestand": "server/kern/beroepenbieb/lessen-installatie.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-land.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-leiden.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-media.js",
    "symbolen": [],
    "uitvoer": {
     "vorm": "object",
@@ -48899,6 +49076,71 @@
   },
   {
    "bestand": "server/kern/beroepenbieb/lessen-ondernemen.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-online.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-raad.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-techniek.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-voertuigen.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": []
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/beroepenbieb/index.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/beroepenbieb/lessen-zaak.js",
    "symbolen": [],
    "uitvoer": {
     "vorm": "object",
@@ -84221,6 +84463,7 @@
     "server/kern/fiscaal/zzpwacht.js",
     "server/kern/internationalehandel.js",
     "server/kern/metier/loon.js",
+    "server/kern/oefenbedrijf-soorten.js",
     "server/kern/payroll/index.js"
    ]
   },
@@ -141554,6 +141797,209 @@
    ]
   },
   {
+   "bestand": "server/kern/oefenbedrijf-beeld.js",
+   "symbolen": [
+    {
+     "naam": "som",
+     "soort": "pijl",
+     "lijn": 8,
+     "geexporteerd": false
+    },
+    {
+     "naam": "reken",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": true
+    },
+    {
+     "naam": "dicht",
+     "soort": "pijl",
+     "lijn": 23,
+     "geexporteerd": false
+    },
+    {
+     "naam": "regels",
+     "soort": "functie",
+     "lijn": 33,
+     "geexporteerd": true
+    },
+    {
+     "naam": "weekVooruit",
+     "soort": "functie",
+     "lijn": 39,
+     "geexporteerd": false
+    },
+    {
+     "naam": "weekBeeld",
+     "soort": "functie",
+     "lijn": 46,
+     "geexporteerd": false
+    },
+    {
+     "naam": "bedrijfBeeld",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "bedrijfBeeld",
+     "regels",
+     "reken"
+    ]
+   },
+   "requires": [
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/oefenbedrijf-soorten.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "pijl",
+     "lijn": 26,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "NIEUWS",
+     "RECLAME",
+     "SOORTEN",
+     "TARIEVEN",
+     "euro"
+    ]
+   },
+   "requires": [
+    "server/kern/fiscaal/landen.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf.js",
+    "server/school/oefenbedrijf.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/oefenbedrijf.js",
+   "symbolen": [
+    {
+     "naam": "eigen",
+     "soort": "pijl",
+     "lijn": 24,
+     "geexporteerd": false
+    },
+    {
+     "naam": "heel",
+     "soort": "pijl",
+     "lijn": 25,
+     "geexporteerd": false
+    },
+    {
+     "naam": "getallen",
+     "soort": "pijl",
+     "lijn": 26,
+     "geexporteerd": false
+    },
+    {
+     "naam": "maakSpel",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": true
+    },
+    {
+     "naam": "nieuwBedrijf",
+     "soort": "pijl",
+     "lijn": 47,
+     "geexporteerd": true
+    },
+    {
+     "naam": "bedrijfVan",
+     "soort": "pijl",
+     "lijn": 49,
+     "geexporteerd": true
+    },
+    {
+     "naam": "ledenVoor",
+     "soort": "pijl",
+     "lijn": 50,
+     "geexporteerd": true
+    },
+    {
+     "naam": "stand",
+     "soort": "functie",
+     "lijn": 53,
+     "geexporteerd": true
+    },
+    {
+     "naam": "nieuwsVan",
+     "soort": "pijl",
+     "lijn": 61,
+     "geexporteerd": false
+    },
+    {
+     "naam": "inkoopPrijs",
+     "soort": "pijl",
+     "lijn": 62,
+     "geexporteerd": true
+    },
+    {
+     "naam": "minimaal",
+     "soort": "pijl",
+     "lijn": 65,
+     "geexporteerd": true
+    },
+    {
+     "naam": "speelWeek",
+     "soort": "functie",
+     "lijn": 71,
+     "geexporteerd": true
+    },
+    {
+     "naam": "leenBij",
+     "soort": "functie",
+     "lijn": 103,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "MAX_WEKEN",
+     "MIN_WEKEN",
+     "bedrijfVan",
+     "inkoopPrijs",
+     "ledenVoor",
+     "leenBij",
+     "maakSpel",
+     "minimaal",
+     "nieuwBedrijf",
+     "speelWeek",
+     "stand"
+    ]
+   },
+   "requires": [
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/opdracht.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/school/oefenbedrijf-leerling.js",
+    "server/school/oefenbedrijf.js"
+   ]
+  },
+  {
    "bestand": "server/kern/office/basis.js",
    "symbolen": [
     {
@@ -147313,39 +147759,45 @@
      "geexporteerd": true
     },
     {
+     "naam": "leesGroepen",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": true
+    },
+    {
      "naam": "deadlineVoor",
      "soort": "pijl",
-     "lijn": 17,
+     "lijn": 27,
      "geexporteerd": true
     },
     {
      "naam": "kanInleveren",
      "soort": "functie",
-     "lijn": 22,
+     "lijn": 32,
      "geexporteerd": true
     },
     {
      "naam": "staatOpen",
      "soort": "functie",
-     "lijn": 31,
+     "lijn": 41,
      "geexporteerd": true
     },
     {
      "naam": "openVoor",
      "soort": "pijl",
-     "lijn": 35,
+     "lijn": 45,
      "geexporteerd": true
     },
     {
      "naam": "teBeoordelen",
      "soort": "pijl",
-     "lijn": 36,
+     "lijn": 46,
      "geexporteerd": true
     },
     {
      "naam": "verdeel",
      "soort": "functie",
-     "lijn": 44,
+     "lijn": 54,
      "geexporteerd": true
     }
    ],
@@ -147358,6 +147810,7 @@
      "inzendingVan",
      "inzendingen",
      "kanInleveren",
+     "leesGroepen",
      "opdrachtenVan",
      "openVoor",
      "staatOpen",
@@ -147369,10 +147822,12 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/lesroute.js",
+    "server/kern/oefenbedrijf.js",
     "server/school/aandacht.js",
     "server/school/belasting.js",
     "server/school/bijlage-regels.js",
     "server/school/dag.js",
+    "server/school/oefenbedrijf.js",
     "server/school/opdracht-bijlage.js",
     "server/school/opdracht-leerling.js",
     "server/school/opdracht-oordeel.js",
@@ -220395,6 +220850,34 @@
    ]
   },
   {
+   "bestand": "server/lib/mutatiecontracten-oefenbedrijf.js",
+   "symbolen": [
+    {
+     "naam": "zet",
+     "soort": "pijl",
+     "lijn": 12,
+     "geexporteerd": false
+    },
+    {
+     "naam": "leest",
+     "soort": "pijl",
+     "lijn": 16,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "CONTRACTEN"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/lib/mutatiecontracten-onderwijs.js"
+   ]
+  },
+  {
    "bestand": "server/lib/mutatiecontracten-officeformaten.js",
    "symbolen": [
     {
@@ -220428,6 +220911,7 @@
    "requires": [
     "server/lib/mutatiecontracten-leerhuis.js",
     "server/lib/mutatiecontracten-leerstofnakijk.js",
+    "server/lib/mutatiecontracten-oefenbedrijf.js",
     "server/lib/mutatiecontracten-schoollesruimte.js"
    ],
    "extern": [],
@@ -258517,6 +259001,91 @@
    ]
   },
   {
+   "bestand": "server/school/oefenbedrijf-leerling.js",
+   "symbolen": [
+    {
+     "naam": "beeld",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "werk",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/school/oefenbedrijf.js"
+   ]
+  },
+  {
+   "bestand": "server/school/oefenbedrijf.js",
+   "symbolen": [
+    {
+     "naam": "naamVan",
+     "soort": "pijl",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "zoek",
+     "soort": "pijl",
+     "lijn": 24,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "oefeningVan",
+     "soort": "functie",
+     "lijn": 26,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bedrijfUit",
+     "soort": "functie",
+     "lijn": 32,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kort",
+     "soort": "pijl",
+     "lijn": 38,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "beeld",
+     "soort": "pijl",
+     "lijn": 42,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/kern/oefenbedrijf-beeld.js",
+    "server/kern/oefenbedrijf-soorten.js",
+    "server/kern/oefenbedrijf.js",
+    "server/kern/opdracht.js",
+    "server/school/oefenbedrijf-leerling.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/school.js"
+   ]
+  },
+  {
    "bestand": "server/school/omroep.js",
    "symbolen": [
     {
@@ -261217,6 +261786,7 @@
     "server/school/les.js",
     "server/school/lesmateriaal.js",
     "server/school/machtiging.js",
+    "server/school/oefenbedrijf.js",
     "server/school/omroep.js",
     "server/school/opdracht.js",
     "server/school/opvolging.js",
@@ -278498,6 +279068,63 @@
    "gebruiktDoor": []
   },
   {
+   "bestand": "public/apps/foundation/school-oefenbedrijf.js",
+   "symbolen": [
+    {
+     "naam": "teken",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stuur",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "begin",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "beslis",
+     "soort": "functie",
+     "lijn": 41,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "tel",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rekenen",
+     "soort": "functie",
+     "lijn": 70,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "klaar",
+     "soort": "functie",
+     "lijn": 89,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "laad",
+     "soort": "functie",
+     "lijn": 109,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
    "bestand": "public/apps/foundation/school-oefenen.js",
    "symbolen": [
     {
@@ -278534,6 +279161,93 @@
      "naam": "antwoord",
      "soort": "functie",
      "lijn": 80,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/foundation/school-oefenzaak.js",
+   "symbolen": [
+    {
+     "naam": "el",
+     "soort": "functie",
+     "lijn": 6,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "centen",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rij",
+     "soort": "functie",
+     "lijn": 19,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "knop",
+     "soort": "functie",
+     "lijn": 22,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "veld",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "hoeveel",
+     "soort": "functie",
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "verhaal",
+     "soort": "functie",
+     "lijn": 32,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "somrijen",
+     "soort": "functie",
+     "lijn": 40,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "btwzin",
+     "soort": "functie",
+     "lijn": 41,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vorige",
+     "soort": "functie",
+     "lijn": 43,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "nu",
+     "soort": "functie",
+     "lijn": 56,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "eind",
+     "soort": "functie",
+     "lijn": 63,
      "geexporteerd": "onbekend"
     }
    ],
@@ -306226,19 +306940,19 @@
     {
      "naam": "doelkies",
      "soort": "functie",
-     "lijn": 227,
+     "lijn": 228,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gekozen",
      "soort": "functie",
-     "lijn": 244,
+     "lijn": 245,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "teamLijst",
      "soort": "functie",
-     "lijn": 275,
+     "lijn": 276,
      "geexporteerd": "onbekend"
     }
    ],
@@ -307425,6 +308139,87 @@
      "naam": "stand",
      "soort": "functie",
      "lijn": 126,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/schoolpartner/oefenbedrijf.js",
+   "symbolen": [
+    {
+     "naam": "q",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "geld",
+     "soort": "functie",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "stand",
+     "soort": "functie",
+     "lijn": 16,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "vorm",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "soort",
+     "soort": "functie",
+     "lijn": 30,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "nieuws",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "bedrijf",
+     "soort": "functie",
+     "lijn": 51,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kaart",
+     "soort": "functie",
+     "lijn": 58,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "dossier",
+     "soort": "functie",
+     "lijn": 71,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "klik",
+     "soort": "functie",
+     "lijn": 81,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "daarna",
+     "soort": "functie",
+     "lijn": 82,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lijst",
+     "soort": "functie",
+     "lijn": 83,
      "geexporteerd": "onbekend"
     }
    ],

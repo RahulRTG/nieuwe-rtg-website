@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T21:08:34.078Z",
-    "commit": "eaf6c9f93979df754c03c9e8b0af4e142017d846",
+    "op": "2026-12-29T22:03:55.837Z",
+    "commit": "96aa6107648006d2edb49285ef529f787e9a84e0",
     "broncommit": null,
-    "routesToen": 5858
+    "routesToen": 5864
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 7,
+    "aantalBestanden": 10,
     "bestanden": [
       {
         "pad": "route0",
@@ -45,6 +45,21 @@
         "pad": "route6",
         "bytes": 27154,
         "sha256": "3681009822c24b99c582bbebc1ce42e222fdc7a20e8853833ed76cbcf0d73b54"
+      },
+      {
+        "pad": "route7",
+        "bytes": 28921,
+        "sha256": "eaa7577469eff2899d38cce8e08c4a5a850847587f15749cc17b88f30b2ff23a"
+      },
+      {
+        "pad": "route8",
+        "bytes": 154334,
+        "sha256": "f55853194a7f406b89698bfffe2477eda15377c3238564e69eed6187c3dbe404"
+      },
+      {
+        "pad": "route9",
+        "bytes": 63209,
+        "sha256": "9cc8f7f492fe51e8c609a3f9bf87a1347bdd5dce6b886e696a8d1e470efedb2f"
       }
     ],
     "suiteStatus": null
@@ -2565,6 +2580,7 @@
     "POST /api/office/asset/aanvraag/beslis",
     "POST /api/office/asset/aanvragen",
     "POST /api/office/asset/fees",
+    "POST /api/office/asset/fees/opties",
     "POST /api/office/asset/overzicht",
     "POST /api/office/asset/terugkoop",
     "POST /api/office/asset/terugkoop/opties",
@@ -2931,6 +2947,8 @@
     "POST /api/office/pay/bewijs",
     "POST /api/office/pay/factuurcorrectie",
     "GET /api/office/pay/factuurcorrectie/gronden",
+    "POST /api/office/pay/factuurcorrectie/opties",
+    "POST /api/office/pay/factuurcorrectie/zoek",
     "POST /api/office/payroll/aangifte",
     "POST /api/office/payroll/aangifte/aansluiting",
     "POST /api/office/payroll/aangifte/indienen",
@@ -2970,6 +2988,7 @@
     "POST /api/office/prijsgarantie/afwijzen",
     "POST /api/office/prijsgarantie/erken",
     "POST /api/office/prijsgarantie/rechtzetten",
+    "POST /api/office/rahul",
     "POST /api/office/rampbeeld",
     "POST /api/office/rampbeeld/ai",
     "POST /api/office/rampbeeld/evaluatie",
@@ -3587,6 +3606,7 @@
     "POST /api/reisbureau/keten/akkoord",
     "POST /api/reisbureau/keten/betaal",
     "POST /api/reisbureau/keten/nazorg",
+    "POST /api/reisbureau/keten/nazorg/akkoord",
     "POST /api/reisbureau/keten/programma/feedback",
     "POST /api/reisbureau/keten/start",
     "POST /api/reisbureau/mijn",
@@ -5174,6 +5194,7 @@
     "POST /api/supplier/reisbureau/keten/nazorg/antwoord",
     "POST /api/supplier/reisbureau/keten/offerte",
     "POST /api/supplier/reisbureau/keten/programma/evaluatie",
+    "POST /api/supplier/reisbureau/keten/teruggave",
     "POST /api/supplier/reisbureau/opdracht/besluit",
     "POST /api/supplier/reisbureau/opdrachten",
     "POST /api/supplier/reispolis",

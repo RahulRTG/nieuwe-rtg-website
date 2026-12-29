@@ -611,10 +611,10 @@ const notities = require('./kern/notities').maakNotities({
 const vertegenwoordiging = require('./kern/vertegenwoordiging').maakVertegenwoordiging({
   db, notify, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan,
   volwassen: (handle) => kern.volwassen(handle),
-  /* En de STAND erbij, niet alleen de poort. Het jeugdbestuur moet onderscheid
+  /* En de STAND, niet alleen de poort. Het jeugdbestuur moet onderscheid
      maken tussen "niet volwassen" en "bewezen minderjarig", en dat verschil zit
      in de leeftijdBron: `volwassen()` geeft een boolean, maar een voogd mag
-     alleen meetekenen als de geboortedatum van het DOCUMENT komt. */
+     alleen tekenen als de geboortedatum van het DOCUMENT komt. */
   lidstandVan: require('./kern/betrouwbaarheid').maakLidstand({ accounts }) });
 /* RTG Rugdekking (kern/rugdekking/): het programma waarmee RTG achter een mens
    gaat staan die van zijn talent leeft. Twee soorten die elkaar uitsluiten, en

@@ -1,7 +1,6 @@
-/* Shared-assets (deelmodule): hertaxatie, het kantooroverzicht, terugkoop uitbetalen en de service-fees.
+/* Shared-assets (deelmodule): hertaxatie, het kantooroverzicht en de service-fees.
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/assets.js. */
 const tijdzone = require('../tijdzone');
-const UIT_MAX = 5000; // euro per boeking, kern/pay/stand.js#MAX_CENTEN
 module.exports = (ctx) => {
   const { db, save, vastleggen, crypto, schoon, notify, pay,
     TICKETS_PER_OBJECT, UREN_PER_TICKET, JAREN_GELDIG, BETALENDE_PASSEN, BEDENKTIJD_DAGEN,
@@ -49,38 +48,6 @@ module.exports = (ctx) => {
         };
       })
     };
-  }
-  // een terugkoop uitbetalen: de Tik gaat eruit, het ticket valt terug in de pool
-  async function assetTerugkoopUit(verzoekIdIn, wie) {
-    lijsten();
-    const v = db.data.assetTerugkoop.find(x => x.id === String(verzoekIdIn || '') && x.status === 'aangevraagd');
-    if (!v) return { status: 404, error: 'Terugkoopverzoek niet gevonden (of al uitbetaald).' };
-    /* EERST BETALEN, DAN PAS "UITBETAALD". Dit stond andersom, met een lege catch
-       om de betaling: een ticket van 20.000 euro heette uitbetaald terwijl RTG Pay
-       hem weigerde (hooguit 5.000 per boeking) en het lid nul euro kreeg. De
-       idem-sleutel maakt een tweede tik veilig. */
-    let b;
-    try { b = await pay.huisUit({ aanCodenaam: v.codenaam, centen: v.waarde * 100, oms: 'Terugkoop ' + v.assetNaam + ' (RTG Asset)', idem: 'terugkoop-' + v.id }); }
-    catch (e) { b = { error: e.message }; }
-    if (!b || !b.ok) {
-      return { status: 409, error: 'Niet uitbetaald; het verzoek blijft open. ' + (v.waarde > UIT_MAX
-        ? 'RTG Pay boekt hooguit € ' + UIT_MAX + ' per keer en dit is € ' + v.waarde + '.' : (b && b.error) || 'RTG Pay gaf geen antwoord.') };
-    }
-    // na het wachten opnieuw lezen: een gelijktijdige tik of een ververste werkkopie kan eerst zijn geweest
-    let was = false;
-    const boek = () => {
-      const v = db.data.assetTerugkoop.find(x => x.id === String(verzoekIdIn));
-      if (!v) throw new Error('Het betaalde terugkoopverzoek ontbreekt bij de vastlegging.');
-      if (v.status !== 'aangevraagd') { was = true; return; }
-      const t = db.data.assetTickets.find(x => x.id === v.ticketId);
-      v.status = 'uitbetaald'; v.uitbetaaldAt = nu(); v.door = schoon(wie, 40) || 'RTG-kantoor';
-      if (t) { t.status = 'uitgestapt'; t.uitstap = { waarde: v.waarde, at: nu(), soort: 'terugkoop' }; }
-      kasAdd(v.assetId, -v.waarde * 100);
-    };
-    if (vastleggen) { const mis = await vastleggen(boek); if (mis) return mis; } else { boek(); save(); }
-    if (was) return { ok: true, herhaald: true, waarde: v.waarde };
-    notify(v.key, { icon: 'betalen', title: 'Terugkoop uitbetaald: ' + v.assetNaam, body: 'De Tik van € ' + v.waarde + ' staat in uw tegoed. Het ticket is terug in de pool.', scope: 'assets' });
-    return { ok: true, waarde: v.waarde, verzoek: db.data.assetTerugkoop.find(x => x.id === v.id) };
   }
   // de jaarlijkse servicefee innen: per actief ticket een keer per jaar, naar de poolkas
   async function assetFeesInnen(wie) {
@@ -160,5 +127,5 @@ module.exports = (ctx) => {
       ...(vastleggen ? {} : { vastgelegd: false, waarom: 'deze opstelling heeft geen duurzame bundel' }) };
   }
 
-  return { assetHertaxeer, assetKantoor, assetTerugkoopUit, assetFeesInnen };
+  return { assetHertaxeer, assetKantoor, assetFeesInnen };
 };

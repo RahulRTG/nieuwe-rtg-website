@@ -12,7 +12,7 @@
 'use strict';
 
 module.exports = (h) => {
-  const { dossier, dossierKijk, vastleggen, nu, naam, scho, keyVanCodenaam, volw, spoor, bericht = () => {},
+  const { dossier, dossierKijk, vastleggen, nu, naam, scho, keyVanCodenaam, volw, spoor, bericht,
     jeugdstand, voogdVan, jeugdbeeld, zoekAlsVoogd } = h;
 
   /* 1. De jongere wijst een volwassene aan. Op zijn eigen account, want het is

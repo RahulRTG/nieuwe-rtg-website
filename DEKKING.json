@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T12:44:45.528Z",
-    "commit": "14e97bc81a15082dece7513eac95311d00bd8dee",
+    "op": "2026-12-29T13:12:51.199Z",
+    "commit": "0322f2f879138718932d0dd8a18ed1ee42455a77",
     "broncommit": null,
-    "routesToen": 5834
+    "routesToen": 5835
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,8 +13,8 @@
     "bestanden": [
       {
         "pad": "dek.txt",
-        "bytes": 199283,
-        "sha256": "ccd444258aec8d1c8b243ee813d5a3f049aeb45166ebd9540700918f54ed9251"
+        "bytes": 193105,
+        "sha256": "85f5d56f2a8c7e83dbe24a6b8c632602b5b8089ffeff0878c62778db2cbf6cb5"
       }
     ],
     "suiteStatus": null
@@ -2922,6 +2922,7 @@
     "POST /api/office/podium/beslis",
     "POST /api/office/prijsgarantie",
     "POST /api/office/prijsgarantie/afwijzen",
+    "POST /api/office/prijsgarantie/erken",
     "POST /api/office/prijsgarantie/rechtzetten",
     "POST /api/office/rampbeeld",
     "POST /api/office/rampbeeld/ai",

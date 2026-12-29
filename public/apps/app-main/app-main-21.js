@@ -56,7 +56,7 @@
         toast(d.favoriet ? T('fav.on','Bewaard bij mijn adressen.') : T('fav.off','Uit mijn adressen gehaald.'));
       } catch(e){ toast(e.message); }
     }));
-    // eenmalig de locatie ophalen zodat partners op afstand worden getoond en gesorteerd
+    // eenmalig de locatie ophalen, voor partners op afstand
     /* `Geo.mag()` erbij: staat de locatieschakelaar uit, dan geeft Geo.positie()
        meteen null, en zonder deze toets zou de grendel hieronder wel gezet zijn.
        Wie de schakelaar daarna aanzet, kreeg dan de rest van de sessie nog steeds

@@ -4,7 +4,7 @@
    ledenprijs wordt server-side afgekapt op de publieke prijs van de zaak, zowel
    bij het opslaan van de menukaart als bij het plaatsen van een bestelling
    (kern/util.js, routes/supplier/menukaart.js, lidacties/bestellen.js). Dat
-   werkt en er staat een toets op.
+   werkt en is getoetst.
 
    Maar de voorwaarden beloven meer:
 

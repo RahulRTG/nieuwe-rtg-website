@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4036 bestanden en 27871 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4036 bestanden en 27872 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,13 +13,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4036 |
-| losse beweringen (`test(...)`) | 27871 |
+| losse beweringen (`test(...)`) | 27872 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3674 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3676 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
-| niet te meten (al rood, geen module gevonden, ...) | 229 |
+| niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 128 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3478 bestanden, 26751 beweringen.
+3478 bestanden, 26752 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -644,7 +644,7 @@ toets omvalt.
 | `commercie.test.js` | 14 | gezakt op `return-weg#0` | DE COMMERCIELE KERN: twee invarianten die over geld gaan. Allebei komen ze uit een gat dat de doorlichting van 20 augustus 2026 vond, en allebei zijn ze van de soort "het scherm klopte en het geld niet". |
 | `commercieel-weerbaar.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | TOESTEMMING VOOR COMMERCIËLE POST, DE RANDEN, EN DE BEWAARTERMIJN OP DE GEGEVENSKAART (server/kern/identiteit/commercieel.js, gegevenstermijn.js). commercieel.mag() is de poort waar elke verzender langs moet: alleen... |
 | `commercieel.test.js` | 16 | gezakt op `!==->===#0` | COMMERCIELE COMMUNICATIE -- toestemming, en niet een voorkeur. DE BEWERING DIE ERTOE DOET staat in toets 1: alles staat standaard UIT. |
-| `commissiefactuur.test.js` | 7 | geen module gevonden | De factuur van RTG voor de commissie: een per maand, volledig, en nooit dubbel. |
+| `commissiefactuur.test.js` | 8 | gezakt op `voorwaarde-omkeren#0` | De factuur van RTG voor de commissie: een per maand, volledig, en nooit dubbel. |
 | `communication-call-intent.test.js` | 1 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `communication-call-owner.test.js` | 11 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `communication-thread-state.test.js` | 2 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3673,7 +3673,7 @@ toets omvalt.
 | `ghost-voertuig-herstel.e2e.js` | 5 | gezakt op `liegpoort /api/` | Gerichte ontwikkelcontrole van twee herstelpaden. De pagina's en geslaagde antwoorden komen van de lokale testserver; fouten worden in de browser geïnjecteerd. |
 | `gpsschakelaar.e2e.js` | 4 | gezakt op `liegpoort /api/` | Scherm-test voor de GPS-schakelaar van het OS-menu (rtg_os_gps). De schakelaar bestond, maar geen enkele locatie-aanroep las hem: wie hem op "uit" zette werd alsnog om de twintig seconden om een positie gevraagd (de... |
 | `grammatica.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE GRAMMATICA IN EEN ECHTE BROWSER. De regels staan in GRAMMATICA.md, de statische kant in test/grammatica.test.js. |
-| `gratis-ondernemer.e2e.js` | 1 | -- | De gratis ondernemer in een echte browser: het aanmeldscherm zegt wat het kost, en de ondernemer-poort brengt de manager naar de verkoopafspraak en daarna online. |
+| `gratis-ondernemer.e2e.js` | 1 | gezakt op `liegpoort /api/` | De gratis ondernemer in een echte browser: het aanmeldscherm zegt wat het kost, en de ondernemer-poort brengt de manager naar de verkoopafspraak en daarna online. |
 | `handelscherm.e2e.js` | 0 | gezakt op `liegpoort /api/` | Scherm-test: RTG Handel in een echte browser (Playwright). De endpoints van de handelsketen liggen vast in test/handelsketen.test.js. |
 | `handenvrij.e2e.js` | 1 | gezakt op `liegpoort /api/` | Muisvrij bedienen, in een echte browser. De zinsontleding is los getoetst (test/handenvrij.test.js). |
 | `hangar-ds.e2e.js` | 4 | gezakt op `voorwaarde-omkeren#0` | De Hangar op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server (stroom D). |

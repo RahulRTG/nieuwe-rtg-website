@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "a7fac51bb",
-  "seconden": 10.2,
+  "commit": "728f1f81e",
+  "seconden": 9.1,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5828,6 +5828,7 @@
     "server/lib/idemsleutels-tweedelid.js",
     "server/lib/idemsleutels-veilig.js",
     "server/lib/idemsleutels-verbond.js",
+    "server/lib/idemsleutels-verkoopcommissie.js",
     "server/lib/idemsleutels-vracht.js",
     "server/lib/idemsleutels-vrijgave.js",
     "server/lib/idemsleutels-weerbaarheid.js",
@@ -8954,18 +8955,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7318,
-  "gelezen": 6977,
+  "bestandenGezien": 7319,
+  "gelezen": 6978,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
   "symbolen": 34168,
-  "bestandenMetUitvoer": 5813,
-  "uitvoerMetNamen": 2626,
+  "bestandenMetUitvoer": 5814,
+  "uitvoerMetNamen": 2627,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3174,
   "zonderUitvoer": 1164,
-  "requireKanten": 11249
+  "requireKanten": 11250
  },
  "nietGelezen": [
   {
@@ -216802,6 +216803,7 @@
     "server/lib/idemsleutels-toestemming.js",
     "server/lib/idemsleutels-tweedelid.js",
     "server/lib/idemsleutels-veilig.js",
+    "server/lib/idemsleutels-verkoopcommissie.js",
     "server/lib/idemsleutels-vrijgave.js",
     "server/lib/idemsleutels-zaakregie.js"
    ],
@@ -217102,6 +217104,21 @@
    "extern": [],
    "gebruiktDoor": [
     "server/lib/idemsleutels-gemeenschap.js"
+   ]
+  },
+  {
+   "bestand": "server/lib/idemsleutels-verkoopcommissie.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "SLEUTELS"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/lib/idemsleutels-recent.js"
    ]
   },
   {

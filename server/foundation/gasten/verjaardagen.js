@@ -4,6 +4,8 @@
    ziet dat zelf niet), en een cadeaupotje per aankomende verjaardag waar het gezin
    in bijhoudt wie wat inlegt. Gedeeld per gezin (s.g), dicht voor gasten.
    Gemount vanuit foundation/gasten.js op de gedeelde context. */
+const { eigenVeld } = require('../../kern/util');
+
 module.exports = (ctx) => {
   const { router, nu, save, rid, schoon, familieVan } = ctx;
 
@@ -46,7 +48,7 @@ module.exports = (ctx) => {
     const maand = Math.round(Number(req.body.maand));
     if (!(dag >= 1 && dag <= 31 && maand >= 1 && maand <= 12)) return res.status(400).json({ error: 'Kies een geldige dag en maand.' });
     const jaar = Number(req.body.jaar) >= 1900 && Number(req.body.jaar) <= require('../../kern/tijdzone').jaarIn() ? Math.round(Number(req.body.jaar)) : null;
-    const pid = req.body.pid && s.g.profielen[req.body.pid] ? req.body.pid : '';
+    const pid = eigenVeld(s.g.profielen, req.body.pid) ? req.body.pid : '';
     const v = kijk(s.g);
     if (v.mensen.length >= 100) return res.status(400).json({ error: 'Het boek is vol.' });
     // een profiel maar een keer koppelen

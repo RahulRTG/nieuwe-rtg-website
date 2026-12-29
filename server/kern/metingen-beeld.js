@@ -8,7 +8,7 @@ const VENSTER = 7;          // waarover we een gemiddelde tonen
 
 /* De onderwerpen. Dit is de enige plek waar staat welke er zijn; het scherm
    rendert de invoervelden hieruit, dus een onderwerp erbij is een regel hier. */
-const ONDERWERPEN = {
+const ONDERWERPEN = { __proto__: null,
   slaap: { label: 'Slaap', eenheid: 'uur', stap: 0.5, max: 24,
     vraag: 'Hoeveel uur heeft u geslapen?', per: 'nacht' },
   beweging: { label: 'Beweging', eenheid: 'minuten', stap: 5, max: 1440,

@@ -27,6 +27,11 @@
    `meetOngemeten()` bij elke lezing de huidige velden met de laatst bekende
    stand.
 
+   KIJKEN SCHRIJFT NIETS OP. Wat hier wordt gevonden, hoort bij dit ene antwoord. In
+   het log komt het pas als iemand dat veld weer wijzigt (werkVeld in
+   ./gebeurtenis-veld.js). Zou een lezer het zelf bewaren, dan botst hij met wie er
+   intussen doorwerkt, en krijgt hij "laad opnieuw" in plaats van de geschiedenis.
+
    EEN WIJZIGING ZONDER GESCHIEDENIS IS VANAF DEZE LAAG EEN FOUT, en op de vier
    gemigreerde families wordt hij dus ook als FOUT gerapporteerd (`defect`) en
    niet als een gewone regel. Voor de rest van het Werk OS is hij een
@@ -37,7 +42,7 @@
    gat kijkt geeft `zeker: false` met de reden erbij. */
 'use strict';
 
-const { FAMILIES, plat, standSleutel, stand, bak } = require('./gebeurtenis');
+const { plat, standSleutel, buitenom } = require('./gebeurtenis');
 
 const IDENTITEIT = new Set(['id', 'naam', 'titel']);
 
@@ -52,7 +57,7 @@ function volgVelden(so) {
 
 /* ---- 3. HET PAD ---- */
 function gebeurtenissenVan(w, objectType, objectId) {
-  return bak(w)
+  return (w.gebeurtenissen || [])
     .filter(g => g.objectType === objectType && String(g.objectId) === String(objectId))
     .slice()
     .sort((a, b) => String(a.occurredAt || '').localeCompare(String(b.occurredAt || '')));
@@ -81,18 +86,22 @@ function pad(w, objectType, objectId) {
 /* ---- 2. DE TOESTAND OP EEN DAG ---- */
 function toestandOp(w, so, rij, datum) {
   const velden = volgVelden(so);
-  const objectType = so.type;
+  const objectType = so.type, id = rij[so.sleutel || 'id'];
   const toestand = {};
   for (const v of velden) toestand[v] = plat(rij[v]) === undefined ? null : rij[v];
 
   const grens = datum + 'T23:59:59.999Z';
-  const eigen = gebeurtenissenVan(w, objectType, rij.id)
+  const eigen = gebeurtenissenVan(w, objectType, id)
     .slice()
     .sort((a, b) => String(b.occurredAt || '9999').localeCompare(String(a.occurredAt || '9999')));
 
-  let onzeker = 0;
+  // wat buitenom ging en nog door niemand is opgeschreven, telt net zo goed mee
+  let onzeker = velden.filter(v => buitenom(w, objectType, id, v, plat(rij[v]))).length;
   for (const g of eigen) {
-    if (g.ongemeten || !g.occurredAt) { onzeker++; continue; }
+    if (g.ongemeten || !g.occurredAt) {             // telt alleen als het een veld is dat hier staat
+      if (Object.keys(g.van || {}).some(v => velden.includes(v))) onzeker++;
+      continue;
+    }
     if (String(g.occurredAt) <= grens) continue;
     /* Terugdraaien: de `van` van een gebeurtenis is de toestand van ervoor.
        Alleen velden die deze laag volgt; een gebeurtenis als `project.gekoppeld`
@@ -102,57 +111,53 @@ function toestandOp(w, so, rij, datum) {
     }
   }
 
+  /* ZEKER IS EEN BEWERING, en die rust op twee dingen: het log kent het ontstaan van dit
+     object, en van elk gevolgd veld is een stand bekend. Dan staat elke wijziging erin. Een
+     object van voor deze laag, een soort die nog niet is omgezet of een ingekort log mist er
+     een: de waarde klopt dan meestal, maar te bewijzen is het niet. */
+  const st = w.gebeurtenisStand || {};
+  const gevolgd = eigen.some(g => g.eventType === objectType + '.aangemaakt')
+    && velden.every(v => plat(rij[v]) === undefined || Object.hasOwn(st, standSleutel(objectType, id, v)));
+
   const bestond = !rij.at || String(rij.at) <= grens;
-  return { toestand, bestond, onzeker, zeker: onzeker === 0,
-    let: onzeker === 0 ? null
-      : onzeker + ' wijziging(en) aan dit object zijn buiten de gebeurtenislaag om gegaan; '
-        + 'wij weten niet wanneer ze plaatsvonden, dus deze toestand kan afwijken.' };
+  return { toestand, bestond, onzeker, zeker: gevolgd && onzeker === 0,
+    let: onzeker
+      ? onzeker + ' wijziging(en) aan dit object zijn buiten de gebeurtenislaag om gegaan; '
+        + 'wij weten niet wanneer ze plaatsvonden, dus deze toestand kan afwijken.'
+      : gevolgd ? null : 'Dit object wordt niet vanaf zijn ontstaan gevolgd. Dit is de stand van nu, teruggerekend '
+        + 'met de wijzigingen die wij kennen: meestal juist, niet te bewijzen.' };
 }
 
-/* ---- HET VANGNET ---- */
+/* ---- HET VANGNET ----
+
+   De wijzigingen die er wel zijn en niet in het log staan, als dezelfde regels die een
+   schrijver er later van maakt: zelfde id, zelfde oude waarde, geen tijdstip. Van een veld
+   waarvan geen stand bekend is, valt niets te zeggen; dat levert dus geen regel op.
+
+   ELK VELD MET EEN STAND TELT MEE, ook als je er niet op zoekt. De rollen van een lid en de
+   opzegtermijn van een contract staan niet in `zoek`; keek het vangnet alleen daar, dan zei
+   het "niets gemist" terwijl er buitenom een rol was veranderd. */
 function meetOngemeten(w, soorten) {
-  if (!w) return { gemeten: 0, ongemeten: 0, defecten: [] };
-  const log = bak(w);
-  const st = stand(w);
-  let gemeten = 0, ongemeten = 0;
-  const defecten = [];
-
+  const regels = [], metStand = new Map();
+  for (const s of Object.keys((w && w.gebeurtenisStand) || {})) {
+    if (s.endsWith(' #')) continue;                 // de teller naast de stand
+    const type = s.slice(0, s.indexOf(' '));
+    if (!metStand.has(type)) metStand.set(type, new Set());
+    metStand.get(type).add(s.slice(s.lastIndexOf(' ') + 1));
+  }
   for (const so of (soorten || [])) {
-    const velden = volgVelden(so);
-    if (!velden.length) continue;
-    const b = w[so.veld];
-    if (!b || typeof b !== 'object') continue;
+    const b = w && w[so.veld], velden = metStand.get(so.type);
+    if (!velden || !b || typeof b !== 'object') continue;
     for (const rij of Object.values(b)) {
-      if (!rij || typeof rij !== 'object' || !rij.id) continue;
+      const id = rij && rij[so.sleutel || 'id'];
+      if (!id) continue;
       for (const veld of velden) {
-        const huidig = plat(rij[veld]);
-        if (huidig === undefined) continue;
-        const s = standSleutel(so.type, rij.id, veld);
-        const bekend = Object.prototype.hasOwnProperty.call(st, s) ? st[s] : undefined;
-        gemeten++;
-        /* EEN RIJ DIE JE VOOR HET EERST ZIET IS ONTSTAAN, GEEN WIJZIGING. Zou
-           hier wel een regel komen, dan telt elke aanmaak als ongemeten
-           wijziging en is het vangnet een ruismachine in plaats van een alarm. */
-        if (bekend === undefined) { st[s] = huidig; continue; }
-        if (bekend === huidig) continue;
-
-        const familie = FAMILIES.includes(so.type);
-        log.push({ id: 'geb_ong_' + so.type + '_' + rij.id + '_' + veld,
-          objectType: so.type, objectId: rij.id, eventType: so.type + '.' + veld,
-          van: { [veld]: bekend }, naar: { [veld]: huidig },
-          actor: null, reden: null, bron: null,
-          occurredAt: null, ongemeten: true, defect: familie });
-        st[s] = huidig;
-        ongemeten++;
-        if (familie) {
-          defecten.push({ objectType: so.type, objectId: rij.id, veld,
-            van: bekend, naar: huidig,
-            waarom: 'Deze familie is omgezet naar de gebeurtenislaag; een wijziging buiten werkMutatie() om hoort hier niet meer voor te komen.' });
-        }
+        const regel = buitenom(w, so.type, id, veld, plat(rij[veld]));
+        if (regel) regels.push(regel);
       }
     }
   }
-  return { gemeten, ongemeten, defecten };
+  return regels;
 }
 
 module.exports = { volgVelden, gebeurtenissenVan, pad, toestandOp, meetOngemeten };

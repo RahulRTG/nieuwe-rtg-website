@@ -1,5 +1,5 @@
 /* Kern-module "beveiliging": een commandocentrum voor de meest geavanceerde
-   beveiligingsteams die met RTG samenwerken. Een handige POS die het zware
+   beveiligingsteams die met RTG samenwerken. Een POS die het zware
    werk overneemt:
    - het ROOSTER: wie staat wanneer op welke post; de AI neemt het over en
      vult de open diensten zelf in (rust tussen diensten, geen dubbeldiensten),
@@ -64,7 +64,9 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
     if (!b.budget || typeof b.budget !== 'object') b.budget = { periodeUren: 480, tariefUur: 45 };
     return b;
   }
-  function functieAan(s, fid) { return defaults(s).functies[fid] !== false; }
+  // leest alleen
+  const kijk = ({ beveiliging: b }) => defaults({ beveiliging: b && { ...b, functies: { ...b.functies } } });
+  function functieAan(s, fid) { return kijk(s).functies[fid] !== false; }
 
   // gedeelde tabellen, achter de deur van dit domein (./beveiliging/opslag.js)
   const opslag = require('./beveiliging/opslag')({ db });
@@ -72,12 +74,12 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
 
   function guards(s) { try { return accounts.listStaff(s.code).map(accounts.publicStaff); } catch (e) { return []; } }
   function guardNaam(s, gid) { const g = guards(s).find(x => x.id === gid); return g ? g.name : null; }
-  function postVan(s, pid) { return defaults(s).posten.find(p => p.id === pid) || null; }
+  function postVan(s, pid) { return s.beveiliging?.posten?.find(p => p.id === pid) || null; }
 
   /* ---- functies ---- */
   function beveiligingsFuncties(s) {
-    const b = defaults(s);
-    return BEV_FUNCTIES.map(f => ({ id: f.id, naam: f.naam, aan: b.functies[f.id] !== false }));
+    const b = kijk(s);
+    return BEV_FUNCTIES.map(({ id, naam }) => ({ id, naam, aan: b.functies[id] !== false }));
   }
   function zetFunctie(s, fid, aan) {
     if (!BEV_FUNCTIES.some(f => f.id === fid)) return { status: 400, error: 'Onbekende functie.' };
@@ -127,7 +129,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
 
   const ctx = { db, opslag, save, accounts, findSupplier, notify, notifySupplier, sseToSupplier, sseToOffice, logActivity, haversine, laat, afwezigOp,
     BEV_FUNCTIES, BEV_SHIFTS, BEV_ERNST, AANVR_KLAAR,
-    id, nu, vandaag, schoon, getal, shiftVan, isBeveiliging, defaults, functieAan,
+    id, nu, vandaag, schoon, getal, shiftVan, isBeveiliging, defaults, kijk, functieAan,
     diensten, aanvragen, incidenten, rondes, guards, guardNaam, postVan, functieLijst: beveiligingsFuncties, zetPost };
   const deelRooster = require('./beveiliging/rooster')(ctx);
   Object.assign(ctx, deelRooster);
@@ -139,7 +141,7 @@ function maakBeveiliging({ db, save, crypto, accounts, findSupplier, notify, not
     BEVEILIGING_FUNCTIES: BEV_FUNCTIES, BEVEILIGING_SHIFTS: BEV_SHIFTS, BEVEILIGING_ERNST: BEV_ERNST,
     bevIsBeveiliging: isBeveiliging, bevDefaults: defaults, bevFunctieAan: functieAan,
     bevFunctieLijst: beveiligingsFuncties, bevZetFunctie: zetFunctie,
-    bevPosten: (s) => defaults(s).posten, bevZetPost: zetPost, bevVerwijderPost: verwijderPost,
+    bevPosten: (s) => kijk(s).posten, bevZetPost: zetPost, bevVerwijderPost: verwijderPost,
     bevBudget: budget, bevZetBudget: zetBudget,
     bevRooster: rooster, bevZetDienst: zetDienst, bevSchrapDienst: schrapDienst, bevPlanAuto: planAuto,
     bevDienstVervalt: deelRooster.dienstVervalt,

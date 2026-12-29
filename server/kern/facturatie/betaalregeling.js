@@ -21,7 +21,7 @@ module.exports = ({ vind, save, crypto, nu, inBundel }) => {
       plan.vervangt = h.at(-1).id;
     } else {
       if (!Number.isSafeInteger(s.verwachtMinor) || s.verwachtMinor <= 0) return fout('Er is geen onbetwist openstaand bedrag om te verdelen.', 409);
-      if (!datum(b.afgesprokenOp) || b.afgesprokenOp > T.datumIn(nu(), 'UTC')) return fout('Geef de geldige datum waarop de klant de afspraak bevestigde; niet in de toekomst.');
+      if (!datum(b.afgesprokenOp) || b.afgesprokenOp > T.datumIn(nu())) return fout('Geef de geldige datum waarop de klant de afspraak bevestigde; niet in de toekomst.');
       const klantBevestiging = tekst(b.klantBevestiging, 500);
       if (!klantBevestiging) return fout('Beschrijf waar het klantakkoord is vastgelegd, maximaal 500 tekens.');
       if (!Array.isArray(b.termijnen) || !b.termijnen.length || b.termijnen.length > 60) return fout('Geef 1 tot 60 termijnen.');

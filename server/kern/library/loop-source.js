@@ -1,12 +1,13 @@
 'use strict';
 const P=require('../loop-fabric/protocol'),E=require('../loop-fabric/learning-eligibility');
 const serviceReceipt=require('../loop-fabric/service-receipt'),policy=require('./policy'),M=require('./model');
+const {eigenVeld}=require('../util');
 
 module.exports=function makeLibraryLoopSource({read,deliver,identities,time,serviceProof}) {
   const workRef=work=>({domain:'library',type:'work',id:work.id,version:null});
   const observationRef=feedback=>({domain:'library',type:'feedback-observation',id:feedback.id,version:feedback.createdAt});
   const editionRef=(work,edition)=>({domain:'library',type:'edition',id:work.id+':'+edition.id,version:edition.snapshotHash});
-  function work(id){const row=read().works[String(id||'')];if(!row)P.fail('SOURCE_MISSING','Dit Library Work bestaat niet meer.',404);return row;}
+  function work(id){const row=eigenVeld(read().works,id);if(!row)P.fail('SOURCE_MISSING','Dit Library Work bestaat niet meer.',404);return row;}
   function libraryContext(actor,row){return {actor,identities,w:row};}
   function authorization(actorRef,workId,required=['kennis']) {
     try {const row=work(workId),ctx=libraryContext(actorRef,row);if(!identities.exists(actorRef)||!policy.member(ctx))

@@ -7,6 +7,7 @@
    wikkellaag werd verbouwd (9 september 2026) en het bestand daarmee over de
    10 kB van keuringsregel 13 ging. */
 'use strict';
+const { HERKOMST, stamVan, overschrijft } = require('./versiewissel');
 
 /* HOE JE AAN EEN WIKKEL VRAAGT WAT HIJ ECHT IS.
 
@@ -25,20 +26,44 @@
    ownKeys(), niet in has() en niet in een descriptor. */
 const ACTUEEL = Symbol('rtg.verzoekcontext.actueel');
 
-/* De twee dingen die deze laag van de verzoekcontext nodig heeft, en verder
-   niets: waar het vak van een sleutel woont, en of er nog gemuteerd mag worden.
-   Ze komen als parameter binnen, zodat er geen kringverwijzing ontstaat. */
-module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
+/* De drie dingen die deze laag van de verzoekcontext nodig heeft, en verder
+   niets: waar het vak van een sleutel woont, het vak van een oudere versie, en of er
+   nog gemuteerd mag worden. Ze komen als parameter binnen, zodat er geen kringverwijzing ontstaat. */
+module.exports = function maakWikkel({ vakVoor, bijStam, eisMutatieOpen }) {
 
   function losWaarde(v) {
     if (!v || typeof v !== 'object') return v;
-    /* Een gewone waarde kent dit symbool niet en geeft undefined; een wikkel
-       geeft altijd een object terug, dus die twee zijn niet te verwarren. */
-    const echt = v[ACTUEEL];
-    return echt === undefined ? v : echt;
+    /* Een gewone waarde kent dit symbool niet, een wikkel geeft zijn werkkopie. Is er
+       nog geen (het object komt uit een andere collectie), dan blijft de wikkel staan:
+       uitgepakt zou hier het GEDEELDE object komen te hangen, en de volgende
+       schrijfactie trof dan iedereen, zonder commit. */
+    const kopie = v[ACTUEEL];
+    return kopie === undefined ? v : kopie;
   }
 
-  /* EEN HANDLER PER VAK, NIET PER OBJECT.
+  /* EEN VERWIJZING HOORT BIJ DE VERSIE WAARUIT ZIJ GELEZEN IS.
+
+     Een commit van een ander verzoek vervangt een collectie. Wie tussen lezen en
+     schrijven op iets wacht, houdt daarna een object vast dat in de huidige versie
+     niet voorkomt. Zijn schrijfactie viel dan terug op de WORTEL van de collectie:
+     een bericht van een zaak werd een rij tussen de zaken, en van een lijst van
+     vijf bleven er drie over.
+
+     Daarom weet een handler uit welke versie (`stam`) zijn objecten komen. Staat
+     het object nog in de huidige versie, dan komt de werkkopie daaruit. Zo niet,
+     dan uit de stam: de commit legt de wijziging dan naast het werk van de ander.
+     Schreef het verzoek al in een andere versie, dan komt er een tweede werkkopie
+     naast (./verzoekwijziging.js). Is er nergens een plek, dan is dat een botsing
+     en geen gok. */
+  function verouderd(ctx, sleutel) {
+    const e = Object.assign(new Error('De collectie ' + sleutel +
+      ' is tijdens dit verzoek gewijzigd; opnieuw laden is vereist.'), { code: 'PG_REQUEST_CONFLICT' });
+    // Ook een handler die deze fout opvangt, mag er geen 200 van maken.
+    if (!ctx.hardeFout) ctx.hardeFout = e;
+    return e;
+  }
+
+  /* EEN HANDLER PER VAK, NIET PER OBJECT (en een per versie die het verzoek zag).
 
      Hier werd per gewikkeld object een verse handler gebouwd: negen traps, elk
      een eigen closure, plus `actueel` en `pak` -- twaalf functieobjecten per
@@ -53,63 +78,94 @@ module.exports = function maakWikkel({ vakVoor, eisMutatieOpen }) {
      VAK -- dat ontstaat pas bij de eerste schrijfactie, en de oude code loste
      dat op met een gelegenheids-object met getters (zie wortelVoor). Op de
      sleutel opzoeken doet hetzelfde en is er één begrip minder. */
-  function handlerVoor(ctx, sleutel) {
-    const bestaand = ctx.handlers.get(sleutel);
+  function handlerVoor(ctx, sleutel, stam) {
+    // Zwak op de stam: een stroom die uren open staat, houdt geen oude versie vast.
+    let versies = ctx.handlers.get(sleutel);
+    if (!versies) { versies = new WeakMap(); ctx.handlers.set(sleutel, versies); }
+    const bestaand = versies.get(stam);
     if (bestaand) return bestaand;
 
     /* Vóór de eerste schrijfactie bestaat het vak nog niet; dan is er ook niets
        gekloond en is het doelwit zelf de actuele waarde. */
     const levend = () => ctx.vakken.get(sleutel);
-    const actueel = (t) => { const v = levend(); return (v && v.heen.get(t)) || t; };
+    /* Een rij van voor een vroege commit staat in het vak dat toen is losgelaten (./verzoekwijziging.js). */
+    const vakMet = (t) => {
+      const v = levend();
+      if (!ctx.eerder || (v && v.heen.has(t))) return v;
+      return (ctx.eerder.get(sleutel) || []).find((e) => e.heen.has(t)) || v;
+    };
+    const actueel = (t) => { const v = vakMet(t); return (v && v.heen.get(t)) || t; };
 
-    const pak = (v) => {
-      if (!v || typeof v !== 'object') return v;
-      const echt = levend();
-      /* Voor de eerste schrijfactie komt `v` rechtstreeks uit de gedeelde
-         objectgraaf en moet ieder niveau gewikkeld blijven. Na de kopie herkennen
-         heen/terug welke clone nog bij zo'n oud object hoort. Een nieuw object
-         dat de request zelf invoegde staat niet in die kaarten en is al veilig. */
-      if (!echt) return objectProxy(ctx, sleutel, v);
-      const oud = echt.terug.get(v) || v;
-      return echt.heen.has(oud) || oud === echt.origineel ? objectProxy(ctx, sleutel, oud) : v;
+    /* Waarheen een schrijfactie gaat: de werkkopie van dit doelwit. vakVoor() zet
+       het vak zelf al in ctx.vakken. Na het verzoek telt een schrijfactie niet
+       meer mee; die gaat, als voorheen, nergens heen. */
+    const doel = (t) => {
+      const al = vakMet(t);
+      if (al && al.heen.has(t)) return al.heen.get(t);
+      const eerste = !levend();
+      let f = vakVoor(ctx, sleutel);
+      if (!f.heen.has(t) && f.origineel !== stam) {
+        if (eerste) ctx.vakken.delete(sleutel);
+        if (eerste || ctx.open) f = bijStam(ctx, sleutel, stam);
+      }
+      if (f.heen.has(t)) return f.heen.get(t);
+      if (!ctx.open) return {};
+      throw verouderd(ctx, sleutel);
     };
 
-    /* Waarheen een schrijfactie gaat: de werkkopie van dit doelwit, en anders de
-       wortel van het vak. vakVoor() zet het vak zelf al in ctx.vakken. */
-    const doel = (t) => { const f = vakVoor(ctx, sleutel); return f.heen.get(t) || f.waarde; };
-
+    const ouder = (a, b) => (versies.get(a) || handler).nr < (versies.get(b) || { nr: Infinity }).nr;
+    const herkomst = { sleutel, stam };
     const handler = { __proto__: null, // erft geen val van Object.prototype
+      nr: ctx.versienr = (ctx.versienr || 0) + 1, // wie het eerst gezien is, is de oudste
+      preventExtensions() { return false; }, // bevriezen trof anders het gedeelde object (./verzoekcontext.js)
       get(t, p, r) {
-        if (p === ACTUEEL) return actueel(t);
-        return pak(Reflect.get(actueel(t), p, r));
+        const echt = vakMet(t), kopie = echt && echt.heen.get(t);
+        if (p === ACTUEEL) return kopie;
+        if (p === HERKOMST) return herkomst;
+        const v = Reflect.get(kopie || t, p, r);
+        if (!v || typeof v !== 'object') return v;
+        /* Zolang het doelwit zelf niet gekopieerd is, komt `v` rechtstreeks uit de
+           gedeelde objectgraaf en moet ieder niveau gewikkeld blijven. Na de kopie
+           herkennen heen/terug welke clone nog bij zo'n oud object hoort. Een nieuw
+           object dat de request zelf invoegde staat niet in die kaarten en is al
+           veilig. */
+        if (!kopie) return objectProxy(ctx, sleutel, v, stam);
+        const oud = echt.terug.get(v) || v;
+        return echt.heen.has(oud) ? objectProxy(ctx, sleutel, oud, echt.origineel) : v;
       },
-      set(t, p, v) { eisMutatieOpen(ctx); return Reflect.set(doel(t), p, losWaarde(v)); },
+      set(t, p, v) {
+        eisMutatieOpen(ctx);
+        const rij = doel(t), uit = stamVan(v, sleutel), vak = uit && vakMet(t);
+        if (vak && overschrijft(v, uit, { sleutel, vak, t, rij, p, ouder,
+          eigen: ctx.eerder && ctx.eerder.get(sleutel) })) throw verouderd(ctx, sleutel);
+        return Reflect.set(rij, p, losWaarde(v));
+      },
       deleteProperty(t, p) { eisMutatieOpen(ctx); return Reflect.deleteProperty(doel(t), p); },
       defineProperty(t, p, d) {
         eisMutatieOpen(ctx);
         // Zonder prototype: een setter of getter value ERBIJ op Object.prototype doet niet mee.
-        const x = { __proto__: null, ...d };
+        const x = { __proto__: null, ...d }, kopie = doel(t);
         if ('value' in x) x.value = losWaarde(x.value);
-        return Reflect.defineProperty(doel(t), p, x);
+        return Reflect.defineProperty(kopie, p, x);
       },
       ownKeys(t) { return Reflect.ownKeys(actueel(t)); },
       has(t, p) { return Reflect.has(actueel(t), p); },
       getOwnPropertyDescriptor(t, p) { return Reflect.getOwnPropertyDescriptor(actueel(t), p); },
       getPrototypeOf(t) { return Reflect.getPrototypeOf(actueel(t)); }
     };
-    ctx.handlers.set(sleutel, handler);
+    versies.set(stam, handler);
     return handler;
   }
 
-  function objectProxy(ctx, sleutel, origineel) {
+  function objectProxy(ctx, sleutel, origineel, stam) {
     let kaart = ctx.proxies.get(sleutel);
     if (!kaart) { kaart = new WeakMap(); ctx.proxies.set(sleutel, kaart); }
     const bestaand = kaart.get(origineel);
     if (bestaand) return bestaand;
-    const proxy = new Proxy(origineel, handlerVoor(ctx, sleutel));
+    const proxy = new Proxy(origineel, handlerVoor(ctx, sleutel, stam));
     kaart.set(origineel, proxy);
     return proxy;
   }
 
-  return { losWaarde, objectProxy };
+  return { losWaarde, objectProxy, stamVan };
 };

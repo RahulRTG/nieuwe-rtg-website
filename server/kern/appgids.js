@@ -15,7 +15,7 @@ const { wereldVanRoute } = require('./wereldroutes');
    en de keuring merkte dat niet, want die keek alleen naar bestanden VLAK
    ONDER de grens en liet alles erboven lopen. Geknipt op een entry-grens; de
    samengevoegde gids is er niet door veranderd. */
-const GIDS = Object.assign({},
+const GIDS = Object.assign({ __proto__: null },
   require('./appgids-data/deel1'), require('./appgids-data/deel2'),
   require('./appgids-data/deel3'), require('./appgids-data/deel4'),
   require('./appgids-data/deel5'), require('./appgids-data/deel6'),

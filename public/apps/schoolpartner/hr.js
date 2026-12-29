@@ -17,6 +17,9 @@ window.RTGSchoolHR = (function () {
   'use strict';
   var A = null, S = null, esc = null, meld = null, wortel = null, MENSEN = [], KLASSEN = [], OPEN = null;
 
+  // voor hoe lang iemand invalt, in dagen (de grens van negentig staat in server/school/waarneming.js)
+  var DUUR = [[1, '1 dag'], [2, '2 dagen'], [3, '3 dagen'], [7, '1 week'], [14, '2 weken'], [28, '4 weken'], [56, '8 weken'], [90, '90 dagen']];
+
   var sleutels = function (extra) {
     var o = { schoolCode: S.code, beheerToken: S.token }, k;
     for (k in (extra || {})) if (Object.prototype.hasOwnProperty.call(extra, k)) o[k] = extra[k];
@@ -63,9 +66,11 @@ window.RTGSchoolHR = (function () {
         '<div class="kaart"><div class="kop">Bevoegdheden die aflopen</div>' + verloopt + '</div>' +
         '<div class="kaart"><div class="kop">Vervanging</div>' +
         '<div class="rij"><select class="veld" id="hrKlas" aria-label="Voor welke klas">' + opties(KLASSEN, 'code', 'naam') + '</select>' +
+        '<select class="veld h-kolom8" id="hrDagen" aria-label="Voor hoe lang">' + DUUR.map(function (d) {
+          return '<option value="' + d[0] + '"' + (d[0] === 14 ? ' selected' : '') + '>' + d[1] + '</option>'; }).join('') + '</select>' +
         '<button class="knop" id="hrVrij" type="button">Wie is er vrij?</button></div>' +
         '<div id="hrVrijUit" class="h-mt50"></div>' +
-        '<p class="stil">Toewijzen zet de bestaande waarnemer op de klas; het lerarenteam en de online les weten het meteen.</p></div>' +
+        '<p class="stil">U kiest voor hoe lang, hoogstens negentig dagen; daarna stopt de vervanging vanzelf. Duurt het langer, zet de collega dan opnieuw in. Het lerarenteam en de online les weten het meteen.</p></div>' +
         '<div class="kaart enterprise-breed"><div class="kop">Personeelsdossier</div>' +
         '<div class="rij"><select class="veld" id="hrWie" aria-label="Welk personeelslid">' + opties(MENSEN, 'id', 'naam') + '</select>' +
         '<input class="veld" id="hrReden" maxlength="120" placeholder="Waarom opent u dit dossier?" aria-label="Reden om het dossier te openen">' +
@@ -93,8 +98,8 @@ window.RTGSchoolHR = (function () {
         }).join('') || '<p class="stil">Niemand vrij: iedereen staat voor de klas, ziek of met verlof.</p>';
         Array.prototype.forEach.call(document.querySelectorAll('[data-verv]'), function (b) {
           b.addEventListener('click', function () {
-            A('/school/hr/vervanging', sleutels({ klasCode: q('hrKlas').value, personeelId: b.dataset.verv }))
-              .then(function (r2) { meld(r2.body.error || (r2.body.waarnemer.naam + ' staat op ' + r2.body.klas + '.')); });
+            A('/school/hr/vervanging', sleutels({ klasCode: q('hrKlas').value, personeelId: b.dataset.verv, dagen: Number(q('hrDagen').value) }))
+              .then(function (r2) { meld(r2.body.error || (r2.body.waarnemer.naam + ' staat op ' + r2.body.klas + ' tot ' + r2.body.waarnemer.tot.slice(0, 10) + '.')); });
           });
         });
       });

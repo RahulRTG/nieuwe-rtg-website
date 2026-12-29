@@ -16,6 +16,7 @@
 const { agendaGezinSleutel } = require('../../kern/agenda');
 const { keerN } = require('../../kern/agenda-pro');
 const { schoolPunten } = require('../../school/planner');
+const { eigenVeld } = require('../../kern/util');
 
 module.exports = (ctx) => {
   const { router, F, G, db, save, schoon, isGast } = ctx;
@@ -74,7 +75,7 @@ module.exports = (ctx) => {
     const titel = schoon(req.body.titel, 80);
     if (!titel) return res.status(400).json({ error: 'Waar gaat het agendapunt over?' });
     if (!/^\d{4}-\d{2}-\d{2}$/.test(req.body.datum || '')) return res.status(400).json({ error: 'Kies een datum.' });
-    const wie = req.body.wie && s.g.profielen[req.body.wie] ? req.body.wie : '';
+    const wie = eigenVeld(s.g.profielen, req.body.wie) ? req.body.wie : '';
     if (punten(s.g).length >= 200) return res.status(400).json({ error: 'De agenda is vol. Haal eerst iets weg.' });
     const r = await agenda.bewaarAfspraak(sleutel(s.g), Object.assign(velden(req.body),
       { titel, datum: req.body.datum, tijd: req.body.tijd, wie, door: s.p.id }));

@@ -60,10 +60,13 @@ function maakJournaalOpslag(kaartVan) {
       }
       volgende += 1;
     }
-    for (const g of lijst) {
+    for (const bron of lijst) {
       /* Bevroren op het moment dat hij bewijs wordt: code die een geboekte
          gebeurtenis achteraf "even" bijwerkt, gooit dan in plaats van stil te
-         herschrijven. Een correctie is een nieuwe gebeurtenis. */
+         herschrijven. Een correctie is een nieuwe gebeurtenis.
+         Een eigen kopie: wat hier binnenkomt is vaak een rij uit de opslag (een post
+         die de vorige speler liet wachten), en die zelf bevriezen weigert PostgreSQL. */
+      const g = { ...bron, regels: (bron.regels || []).map(r => ({ ...r })), labels: (bron.labels || []).slice() };
       for (const r of g.regels || []) Object.freeze(r);
       Object.freeze(g.regels); Object.freeze(g.labels); Object.freeze(g);
       b.gebeurtenissen.push(g);

@@ -41,6 +41,7 @@ const K = require('./klasse');
    vraag aan iemand die het op dat moment zwaar heeft, en een keuzemenu is dan
    geen zorgvuldigheid maar een drempel. */
 const BEWAREN = {
+  __proto__: null,
   alleen_dat: 'Alleen dat ik hulp zocht, en verder niets.',
   ook_wat: 'Ook kort wat er speelt, zodat iemand het meteen begrijpt.'
 };

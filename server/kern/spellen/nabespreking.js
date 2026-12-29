@@ -42,6 +42,7 @@
    ZONDER API-SLEUTEL geeft dezelfde ingang een vaste, narekenbare samenvatting:
    hoeveel zetten, wie won, hoeveel zetten van jou. Dat is smal en het is waar;
    analyse verzinnen die er niet is zou erger zijn dan niets zeggen. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { S, SOORTEN, codenaamVan, anthropic, spelReplay, _KENNIS } = ctx;
   const { rahulLeadVoor } = require('../rahul');
@@ -52,7 +53,7 @@ module.exports = (ctx) => {
     /* DE REGEL. Een lopend potje staat altijd in `S().potjes` met status
        'bezig'; staat het er niet meer, dan is het afgelopen en opgeruimd -- het
        verloop leeft dertig dagen en overleeft het potje dus ruim. */
-    const p = S().potjes[String(id || '')];
+    const p = eigenVeld(S().potjes, id);
     if (p && p.status !== 'klaar')
       return { status: 409, error: 'Een partij bespreek je na afloop. Tijdens het spelen kun je Rahul om een hint vragen.' };
 

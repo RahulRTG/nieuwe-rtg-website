@@ -270,6 +270,9 @@ test('7. buiten een verzoek: een eigen transactie voor accounts, en nooit een co
       verzoekcontext.dataVoor(state.getRuweData()).iets = [1];
     }), e => e.code === 'PG_ACCOUNTS_ACHTERGROND_COLLECTIE');
     assert.equal(resetVan(u.id), 'h7', 'de geweigerde achtergrondmutatie liet niets achter');
+    // een lezer die onderweg een lege bak klaarlegt is geen collectiemutatie (db/legebak.js), en die bak blijft nergens staan
+    await achtergrond.buitenVerzoek(() => { verzoekcontext.dataVoor(state.getRuweData()).leeg = []; });
+    assert.deepEqual(state.getRuweData(), { iets: [] });
     assert.equal(transactie.bezet(), false);
   } finally { mirror.accountPool = echtPool; }
 }));

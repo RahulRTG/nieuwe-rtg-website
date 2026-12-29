@@ -27,6 +27,7 @@
 const tijdzone = require('../tijdzone');
 
 const ONDERWERPEN = {
+  __proto__: null,
   wachttijd: { naam: 'Wachttijd in de keuken', eenheid: 'min', bronnen: ['gemeten'] },
   bezetting: { naam: 'Hoe vol het is', eenheid: '%', bronnen: ['gemeten'] },
   drukte: { naam: 'Drukte', standen: ['rustig', 'gezellig', 'druk', 'vol'], bronnen: ['zaak', 'gasten'] },
@@ -41,13 +42,14 @@ const ONDERWERPEN = {
 const VERS = { zaak: 180, gasten: 120 };
 
 module.exports = ({ save, schoon, horeca }) => {
-  const { H, nu } = horeca;
+  const { H, Hlees, nu } = horeca;
   const gemeten = require('./polsmeting')({ horeca, ONDERWERPEN });
   const minutenSinds = (at) => at ? Math.max(0, Math.round((Date.now() - Date.parse(at)) / 60000)) : 1e9;
   const klok = (at) => tijdzone.hhmmIn(new Date(at));
 
-  function P(zaakcode) {
-    const h = H(zaakcode);
+  // Wie alleen kijkt, geeft Hlees mee: een onbekende code laat dan niets achter.
+  function P(zaakcode, doos = H) {
+    const h = doos(zaakcode);
     if (!h.pols) h.pols = { zaak: {}, meldingen: [] };
     if (!h.pols.zaak) h.pols.zaak = {};
     if (!Array.isArray(h.pols.meldingen)) h.pols.meldingen = [];
@@ -81,8 +83,7 @@ module.exports = ({ save, schoon, horeca }) => {
     return { ok: true, gezet, geweigerd, zaakZegt: beeld };
   }
 
-  function zaakZegt(zaakcode) {
-    const p = P(zaakcode);
+  function zaakZegt(zaakcode, p = P(zaakcode)) {
     const uit = [];
     for (const [onderwerp, rij] of Object.entries(p.zaak)) {
       const min = minutenSinds(rij.at);
@@ -123,8 +124,7 @@ module.exports = ({ save, schoon, horeca }) => {
   /* Samenvatten zonder over de standen te middelen: we tonen de stand die het
      vaakst genoemd is, met de hele verdeling en het aantal erbij. Bij twee
      meldingen is "levendig" geen feit, en dat mag je zien. */
-  function gastenZeggen(zaakcode) {
-    const p = P(zaakcode);
+  function gastenZeggen(zaakcode, p = P(zaakcode)) {
     p.meldingen = p.meldingen.filter(m => minutenSinds(m.at) <= VERS.gasten);
     const per = new Map();
     for (const m of p.meldingen) {
@@ -152,11 +152,11 @@ module.exports = ({ save, schoon, horeca }) => {
        dus kan een LEESACTIE de opslag veranderen. Alleen dan schrijven we ook:
        een save() bij elke opvraging betekent een schrijfronde per zaak per
        plan, en dat is werk dat niemand heeft gevraagd. */
-    const p = P(zaakcode);
+    const p = P(zaakcode, Hlees);
     const voor = Object.keys(p.zaak).length + p.meldingen.length;
     const g = gemeten(zaakcode);
-    const zegt = zaakZegt(zaakcode);
-    const zeggen = gastenZeggen(zaakcode);
+    const zegt = zaakZegt(zaakcode, p);
+    const zeggen = gastenZeggen(zaakcode, p);
     if (Object.keys(p.zaak).length + p.meldingen.length !== voor) save();
     return { zaak: String(zaakcode || ''), gemeten: g.gemeten, nietGemeten: g.nietGemeten,
       zaakZegt: zegt, gastenZeggen: zeggen,

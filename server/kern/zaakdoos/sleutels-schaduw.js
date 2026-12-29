@@ -13,7 +13,9 @@
    is er voor de omgevingen buiten productie. */
 'use strict';
 
-const NAAM = /^[a-z0-9][a-z0-9-]{1,39}$/;
+const { blijvend } = require('../../db/blijvend');
+const { naamVan, naamFout } = require('./doosnaam');
+
 const MAX_GEZIEN = 200, VERGEET = 30 * 86400000, VENSTER = 7 * 86400000;
 
 module.exports = ({ db, save, nu, heeftEigen }) => {
@@ -21,14 +23,14 @@ module.exports = ({ db, save, nu, heeftEigen }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/zaakdoos/sleutels-schaduw',
     bezit: { doosSleutelwegen: 'kaart', doosGedeeldGezien: 'kaart', doosGedeeldDicht: 'kaart' } });
 
-  function telWeg(weg, opgegeven) {
+  // Een doos die een nee krijgt, telt ook: juist die moet nog een eigen sleutel.
+  const telWeg = (weg, opgegeven) => blijvend(() => {
     const k = eigen.bak('doosSleutelwegen');
     k[weg] = (k[weg] || 0) + 1;
     if (weg === 'gedeeld') {
       const g = eigen.bak('doosGedeeldGezien');
       const nuT = tijd();
-      const n = String(opgegeven || '').trim().toLowerCase();
-      const naam = NAAM.test(n) ? n : '(geen geldige naam)';
+      const n = naamVan(opgegeven), naam = naamFout(n) ? '(geen geldige naam)' : n;
       for (const x of Object.keys(g)) if (nuT - Date.parse(g[x].laatst) > VERGEET) delete g[x];
       if (!g[naam] && Object.keys(g).length >= MAX_GEZIEN) {
         const oudste = Object.keys(g).sort((a, b) => Date.parse(g[a].laatst) - Date.parse(g[b].laatst))[0];
@@ -37,7 +39,7 @@ module.exports = ({ db, save, nu, heeftEigen }) => {
       g[naam] = { laatst: new Date(nuT).toISOString(), aantal: ((g[naam] && g[naam].aantal) || 0) + 1 };
     }
     save();
-  }
+  });
 
   function gedeeldeSleutel() {
     const d = eigen.kijk('doosGedeeldDicht') || {};

@@ -6,6 +6,7 @@ module.exports = (kern) => {
   const { app, auth, db, accounts, memberTemplate, betaal, betaalWaarheid, fonds, factuur, broadcastSync, stateFor,
           liveCodename } = kern;
   const { principalVoorSession } = require('../../kern/economie/principal');
+  const { werkStaat } = require('../../db/blijvend');
 
   /* Het dossier van dit lid: een echt account heeft een eigen ledenstaat, een
      demo-sessie deelt de gedeelde demo. Deze twee regels stonden op DRIE
@@ -69,6 +70,8 @@ module.exports = (kern) => {
           context: { invoiceId: inv.id, wie, own, accountId: own ? req.session.account.id : null } });
         uit = await betaalWaarheid.begin(w.id, { omschrijving: 'RTG factuur ' + inv.id });
       } catch (e) {
+        // wat hiervoor betaald is, is betaald: alleen half domeinwerk (een mislukte afwikkeling) gaat terug
+        if (!e || e.code !== 'BETAAL_AFHANDELING_MISLUKT') werkStaat();
         return res.status(502).json({ betalingId: w ? w.id : null,
           error: w ? 'De betaling gaf geen uitsluitsel. Betaal niet opnieuw: RTG zoekt het na met dezelfde sleutel.'
             : 'Betaling kon niet worden gestart.' });

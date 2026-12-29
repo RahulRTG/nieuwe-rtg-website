@@ -122,8 +122,8 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     // en antwoordinhoud mogen een leesroute nooit tot een mutatie promoveren.
     const niveau = beleidVoor(pad, wereld).niveau;
     const uit = await stuurRoep(req, pad, (t.input || {}).body, { wereld });
-    /* EXECUTED: DRIE UITKOMSTEN IN TWEE STANDEN (2xx = PASS, 428 = voorstel,
-       al het andere = geweigerd). Hier stond `bevestigNodig ? NOT_RUN : PASS`,
+    /* EXECUTED: een geslaagd routeantwoord is PASS; een voorstel, een
+       lopende verwerking of een fout blijft NOT_RUN. Hier stond `bevestigNodig ? NOT_RUN : PASS`,
        en daarmee las een GEWEIGERDE aanroep -- 403, 409, 503 -- als een
        uitgevoerde. Zonder status is het NOT_RUN: een uitvoering claimen die we
        niet kunnen zien, is de valse nul andersom. Zie MENS.md par. 3e. */

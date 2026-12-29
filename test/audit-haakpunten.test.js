@@ -1097,8 +1097,9 @@ for (const moment of ['voor', 'later'])
 test('de echte server, geladen en luisterend: ongemoeid() is waar', async () => {
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-haakpunten-')), uit = path.join(map, 'stand.json'), kijk = path.join(map, 'kijk.js');
   fs.writeFileSync(kijk, `
-    const fs = require('fs'), vorm = require(${JSON.stringify(VORM)});
-    const meld = () => { try { fs.writeFileSync(${JSON.stringify(uit)}, JSON.stringify({ t: Date.now(), ongemoeid: vorm.ongemoeid(),
+    // de module zoals de server hem zelf laadde: na het voorouderslot van server.js, en niet door deze kijker
+    const fs = require('fs');
+    const meld = () => { try { const vorm = require.cache[${JSON.stringify(VORM)}].exports; fs.writeFileSync(${JSON.stringify(uit)}, JSON.stringify({ t: Date.now(), ongemoeid: vorm.ongemoeid(),
       anders: vorm.INGEBOUWD.filter(e => { const nu = Reflect.ownKeys(e.proto); return nu.length !== e.stand.length || nu.some((k, i) => k !== e.stand[i]) || Object.getPrototypeOf(e.proto) !== e.ouder; })
         .map(e => e.naam + ' erbij: ' + Reflect.ownKeys(e.proto).filter(k => !e.stand.includes(k)).map(String) + ' eraf: ' + e.stand.filter(k => !Reflect.ownKeys(e.proto).includes(k)).map(String)
           + (Object.getPrototypeOf(e.proto) !== e.ouder ? ' (andere ouder)' : '')) })); } catch (e) {} };

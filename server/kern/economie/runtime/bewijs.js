@@ -46,7 +46,7 @@ module.exports = function bewijsEngine(opslag, intentEngine) {
   }
 
   function proof(intentId) {
-    const intent = intentEngine.herbereken(intentId);
+    const intent = intentEngine.bekijk(intentId);
     if (!intent) return { status: 404, error: 'Economic intent bestaat niet.', code: 'INTENT_NOT_FOUND' };
     const integrity = integriteit(intentId);
     let status = 'PARTIALLY_PROVEN';

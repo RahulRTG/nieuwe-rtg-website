@@ -6,6 +6,7 @@
 'use strict';
 
 const klok = require('../lib/klok');
+const { eigenVeld } = require('./util');
 const maakActies = require('./magnaat-trainingslobby-acties');
 const maakRegie = require('./magnaat-trainingslobby-regie');
 const maakToegang = require('./magnaat-teamkamer-toegang');
@@ -32,12 +33,11 @@ module.exports = ({ db, save, bewerkCollectie = null, crypto, partnerstudio, cod
     return s;
   }
   const eigen = require('./eigencollectie')({ db, domein: 'kern/magnaat-trainingslobby', bezit: { magnaatTrainingslobbies: 'kaart' } });
-  function staat() {
+  function staat(lees) { // lees: los exemplaar
     if (actieveStaat) return normaliseer(actieveStaat);
-    return normaliseer(eigen.bak('magnaatTrainingslobbies'));
+    return normaliseer(lees ? { ...eigen.kijk('magnaatTrainingslobbies') } : eigen.bak('magnaatTrainingslobbies'));
   }
-  /* Productie: een database-slot rond een synchrone callback. Zonder
-     opslagprimitive blijft het synchrone contract. */
+  /* Productie: een database-slot rond een synchrone callback. */
   function metActueleStaat(werk) {
     if (typeof bewerkCollectie !== 'function') return werk();
     return bewerkCollectie('magnaatTrainingslobbies', bron => {
@@ -53,7 +53,7 @@ module.exports = ({ db, save, bewerkCollectie = null, crypto, partnerstudio, cod
   }
   function deelnemer(kamer, key) { return kamer.deelnemers.find(d => d.key === tekst(key, 150)); }
   function vind(key, kamerId) {
-    const kamer = staat().kamers[tekst(kamerId, 100)];
+    const kamer = eigenVeld(staat().kamers, tekst(kamerId, 100));
     if (!kamer) return { fout: fout('Deze teamkamer bestaat niet.', 404) };
     const d = deelnemer(kamer, key);
     if (!d) return { fout: fout('U bent geen deelnemer van deze teamkamer.', 403) };
@@ -158,7 +158,7 @@ module.exports = ({ db, save, bewerkCollectie = null, crypto, partnerstudio, cod
   }
   function mijnBinnen(key, kamerId) {
     if (kamerId) { const v = vind(key, kamerId); return v.fout || { ok: true, kamer: publiek(v.kamer, key) }; }
-    const kamers = Object.values(staat().kamers).filter(k => deelnemer(k, key))
+    const kamers = Object.values(staat(true).kamers).filter(k => deelnemer(k, key))
       .sort((a, b) => String(b.bijgewerktAt).localeCompare(String(a.bijgewerktAt))).slice(0, 20)
       .map(k => publiek(k, key, true));
     return { ok: true, kamers };

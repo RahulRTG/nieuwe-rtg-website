@@ -5,12 +5,23 @@
 'use strict';
 const tarief = require('./tarief');
 const { FIN_CAT } = require('./landen');
+const { datumVan, inMaandVan } = require('../tijdzone');
 /* Dezelfde afrondregel als de aangifte, altijd per regel. */
 const { btwCenten } = require('../afgeleid');
 const { bonomzet } = require('../kassa/bonregels');
 
 module.exports = ({ regelbron }) => (s, landCode, maand, bronnen) => {
-  const inMaand = iso => String(iso || '').slice(0, 7) === maand;
+  /* DEZELFDE KALENDER ALS DE FACTUUR. Een betaalmoment staat in UTC, de factuur draagt
+     de Nederlandse dag. Uit de UTC-tekst gesneden viel een bon van net na middernacht
+     op de eerste nog in de vorige maand, terwijl de aangifte hem in de nieuwe telt.
+     Het tarief volgt dezelfde dag; de klok verspringt op hele uren, dus een uur is
+     een keer opzoeken genoeg. */
+  const inMaand = inMaandVan(maand), dagen = new Map();
+  const dagVan = iso => {
+    const uur = String(iso || '').slice(0, 13);
+    if (!dagen.has(uur)) dagen.set(uur, datumVan(iso) || '');
+    return dagen.get(uur);
+  };
   /* De categorie en het tarief komen uit ./tarief.js -- DEZELFDE routine als
      waarmee kern/facturatie/motor.js de bon van de klant opmaakt. Ze stonden
      hier los van elkaar en liepen uiteen zodra de zaak buiten Nederland zat;
@@ -33,7 +44,7 @@ module.exports = ({ regelbron }) => (s, landCode, maand, bronnen) => {
     /* Een tegenboeking is een negatief bedrag en moet dezelfde btw-pot weer
        verlagen. Alleen nul en ongeldige invoer dragen niets bij. */
     if (!Number.isFinite(bedrag) || bedrag === 0) return;
-    const t = regelbron.tariefOp(landCode, cat, String(datum || '').slice(0, 10));
+    const t = regelbron.tariefOp(landCode, cat, dagVan(datum));
     const sleutel = cat + '@' + t;
     const p = potten[sleutel] || (potten[sleutel] = { cat, tarief: t, omzet: 0, btwC: 0 });
     p.omzet += bedrag;

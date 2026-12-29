@@ -211,3 +211,18 @@ test('11. zonder stappen verandert er niets aan de borden', async () => {
   const grill = (await stationBord('grill')).bonnen.find(x => x.naam === 'Gazpacho');
   assert.equal(grill, undefined, 'en hij staat nergens anders');
 });
+
+test('12. een gerecht of station met een bijzondere naam telt gewoon mee', async () => {
+  /* Een zaak kiest haar eigen namen. Deze ene naam kent elk object al, en dan
+     rekende de keuken met iets dat geen getal is: geen minuten, geen bord. */
+  await opTafel('S12', 'Constructor', 'constructor');
+  const rij = await opBord('Constructor');
+  assert.ok(rij, 'het bord gaat open en het gerecht staat erop');
+  assert.equal(rij.norm, 12, 'zonder eigen tijd geldt de gewone norm voor een onbekend station');
+  const b = await bord();
+  assert.equal(b.perStation.constructor, 1, 'het station staat er met een gerecht bij');
+  const druk = (await M('/api/supplier/horeca/keuken/druk', {})).body;
+  assert.equal(druk.perStation.constructor, 12);
+  assert.equal(druk.openMinuten, Object.values(druk.perStation).reduce((t, x) => t + x, 0));
+  assert.ok(Number.isFinite(druk.verwachteWachttijd), 'de wachttijd is een getal');
+});

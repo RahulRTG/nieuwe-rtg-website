@@ -33,6 +33,7 @@
 'use strict';
 
 const crypto = require('crypto');
+const { eigenVeld } = require('./util');
 const NAAM = 'beslisgeheugen';
 const RICHTINGEN = Object.freeze(['omhoog', 'omlaag', 'gelijk']);
 const BEWAAR_DAGEN = 7 * 366;
@@ -81,7 +82,7 @@ module.exports = ({ db, save, nu, bedrijfsmaat }) => {
     const r = String(reden || '').replace(/[<>]/g, '').trim().slice(0, 300);
     if (r.length < 4) return { status: 400, error: 'Een besluit trekt u in met een reden.' };
     if (!wie) return { status: 403, error: 'Intrekken doet een mens op naam.' };
-    const b = eigen.bak(NAAM)[String(id || '')];
+    const b = eigenVeld(eigen.bak(NAAM), id);
     if (!b) return { status: 404, error: 'Dat besluit staat niet in het geheugen.' };
     if (b.ingetrokken) return { ok: true, ongewijzigd: true, besluit: vorm(String(id), b) };
     b.ingetrokken = { op: klok(), wie: String(wie).slice(0, 80), reden: r };

@@ -16,6 +16,7 @@
    ========================================================================== */
 'use strict';
 
+const { eigenVeld } = require('../util');
 const { verversen, blokkeert, certStand, certTelt, trainerGeldig, heeftBestuur, relatieActief, versheid } = require('./oordeel');
 
 const GAST = ['PARTNER', 'PROJECT'];
@@ -58,9 +59,10 @@ function teamGereed(st, eisen, nu) {
       if (r.klaar) { vervuld.push(k); if (r.verloopt.length) verloopt.push({ persoon: k, waarom: r.verloopt }); }
       else geblokkeerd.push({ persoon: k, waarom: r.ontbreekt });
     }
-    regels.push({ rol: rolId, bestaat: !!st.rollen[rolId], eis: aantal, vervuld: vervuld.length,
+    const rol = eigenVeld(st.rollen, rolId);
+    regels.push({ rol: rolId, bestaat: !!rol, eis: aantal, vervuld: vervuld.length,
       ontbreekt: Math.max(0, aantal - vervuld.length), verloopt, geblokkeerd,
-      bron: 'rol ' + rolId + (st.rollen[rolId] ? ' versie ' + st.rollen[rolId].versie : ' (onbekend)') });
+      bron: 'rol ' + rolId + (rol ? ' versie ' + rol.versie : ' (onbekend)') });
   }
   const tekort = regels.filter(r => !r.bestaat || r.ontbreekt > 0);
   /* Conditioneel: de eis wordt gehaald, maar alleen met mensen van wie iets

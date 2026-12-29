@@ -4,7 +4,8 @@
 const klok = require('../../lib/klok');
 
 const { hash, kopie } = require('./canon');
-const { veiligGelijk } = require('../util');
+const { veiligGelijk } = require('../util'); // apart: zo herkent scripts/idemidentiteit.js de veilige vergelijking
+const { eigenVeld } = require('../util');
 
 module.exports = function maakOpslag({ db, save, crypto, nu }) {
   const tijd = () => (nu ? nu() : klok.datum().toISOString());
@@ -68,7 +69,7 @@ module.exports = function maakOpslag({ db, save, crypto, nu }) {
   }
   function attentionLees(key, id) {
     const a = experienceWortel().attention[actor(key)] || {};
-    return kopie(a[id] || null);
+    return kopie(eigenVeld(a, id) || null);
   }
   function previewZet(key, waarde) {
     const r = experienceWortel(true); r.previews[waarde.id] = { ...kopie(waarde), actor: actor(key) };

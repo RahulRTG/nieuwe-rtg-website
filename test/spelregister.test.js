@@ -297,7 +297,7 @@ test('een arcadespel toevoegen is ook een bestand neerzetten', () => {
   metMap({ 'pinbal.js': ARCADE_GELDIG('pinbal', 'Pinbal') }, (map) => {
     const { SPEL, ARCADE } = maakRegister(stubCtx, map);
     assert.deepEqual(ARCADE.pinbal, { naam: 'Pinbal', werelden: ['rtg'], maxPunten: 1000 });
-    assert.deepEqual(SPEL, {}, 'een arcadespel hoort niet in de potjes-tabel te landen');
+    assert.deepEqual(Object.keys(SPEL), [], 'een arcadespel hoort niet in de potjes-tabel te landen');
   });
 });
 

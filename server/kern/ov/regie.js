@@ -16,7 +16,7 @@ const ERVARING = {
   }
 };
 
-const AUTOMATEN = {
+const AUTOMATEN = { __proto__: null,
   verstoring: { naam: 'Verstoringen opvangen', uitleg: 'Maakt een nieuw voorstel als een aansluiting dreigt te mislukken.', risico: 'laag', tiers: ['rtg', 'lifestyle', 'business'] },
   vertreksein: { naam: 'Vertreksein', uitleg: 'Waarschuwt wanneer het echt tijd is om te vertrekken.', risico: 'laag', tiers: ['rtg', 'lifestyle', 'business'] },
   comfort: { naam: 'Comfort voorbereiden', uitleg: 'Zet uw opgeslagen comfortwensen klaar voor de vervoerder.', risico: 'laag', tiers: ['lifestyle', 'business'] },

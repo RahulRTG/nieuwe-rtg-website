@@ -152,7 +152,7 @@ function stapVoorStation(h, regel, station) {
 function minutenPerStation(h, regel, valMinuten) {
   const stappen = stappenVan(h, regel.naam);
   const aantal = Math.max(1, parseInt(regel.aantal, 10) || 1);
-  const uit = {};
+  const uit = { __proto__: null };
   if (stappen) {
     for (const s of stappen) uit[s.station] = (uit[s.station] || 0) + s.minuten * aantal;
     return uit;

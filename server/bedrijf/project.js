@@ -21,7 +21,7 @@
 'use strict';
 
 /* Elke toestandswijziging loopt via de ene deur van de gebeurtenislaag. */
-const { werkVeld, werkFeit, werkBeginstand } = require('./gebeurtenis');
+const { werkVeld, werkOntstaan } = require('./gebeurtenis');
 
 const WERKVORMEN = ['software', 'stadsuitrol', 'horeca-implementatie', 'school-implementatie',
   'juridisch', 'campagne', 'expansie', 'algemeen'];
@@ -35,14 +35,15 @@ module.exports = (sctx) => {
 
   const P = (w) => { if (!w.projecten) w.projecten = {}; return w.projecten; };
   const T = (w) => { if (!w.taken) w.taken = {}; return w.taken; };
-  const { takenVan, voortgang, lijst } = require('./projectbeeld')({ dag, KOLOMMEN, WERKVORMEN });
+  const { takenVan, taakRij, voortgang, lijst } = require('./projectbeeld')({ dag, KOLOMMEN, WERKVORMEN });
   /* HEET NIET MEER `centen`. Die naam betekende in dit huis drie dingen: hier
      euro->cent, in kern/util.js euro->euro (afronden) en in kern/horeca.js
      alleen afronden. Zie de kop van kern/geld/eenheid.js; de grens die hier
      stond blijft staan. */
   const naarCenten = (x) => Math.min(100000000, EENHEID.naarCenten(Math.max(0, Number(x) || 0)) || 0);
+  /* Hoe een opdrachtbudget zover kwam hoort bij Ondernemerssturing, en die weigert externen. */
   const projectZicht = (g, p) => {
-    if (g.rechten.includes('geld')) return p;
+    if (g.rechten.includes('geld') && !g.l.extern) return p;
     const uit = { ...p }; delete uit.budgetHistorie; delete uit.budgetVerwachting; return uit;
   };
 
@@ -64,9 +65,7 @@ module.exports = (sctx) => {
     P(g.w)[p.id] = p;
     /* Het ONTSTAAN is een gebeurtenis, en de beginstand wordt vastgelegd zodat
        het vangnet dit project niet later als ongemeten wijziging ziet. */
-    werkFeit(g.w, 'project', p.id, 'aangemaakt', { actor: g.l.naam, bron: 'werk/project' },
-      { naam: p.naam, werkvorm: p.werkvorm, status: p.status, budgetCenten: p.budgetCenten });
-    werkBeginstand(g.w, 'project', p, ['status', 'eigenaar', 'werkvorm', 'budgetCenten']);
+    werkOntstaan(g.w, 'project', p, ['status', 'eigenaar', 'werkvorm', 'budgetCenten'], { actor: g.l.naam, bron: 'werk/project' });
     log(g.w, g.l, 'project-gemaakt', p.id, naam);
     save();
     res.json({ ok: true, project: projectZicht(g, p), eigenaarLet: eig.reden });
@@ -98,10 +97,9 @@ module.exports = (sctx) => {
     const r = werkVeld(g.w, 'project', p, velden,
       { actor: g.l.naam, reden: schoon(req.body.reden, 500), bron: 'werk/project' });
     if (!r.ok) return res.status(r.status).json(r);
+    if (r.gewijzigd) log(g.w, g.l, 'project-gewijzigd', p.id, Object.keys(velden).join(', '));
+    save();   // ook zonder wijziging: wat het vangnet had gemist, kan nu zijn opgeschreven
     if (!r.gewijzigd) return res.json({ ok: true, project: projectZicht(g, p), gewijzigd: 0, let: 'Er was niets veranderd.' });
-
-    log(g.w, g.l, 'project-gewijzigd', p.id, Object.keys(velden).join(', '));
-    save();
     res.json({ ok: true, project: projectZicht(g, p), gewijzigd: r.gewijzigd,
       gebeurtenissen: r.gebeurtenissen.map(x => ({ wat: x.eventType, van: x.van, naar: x.naar, reden: x.reden })) });
   });
@@ -141,7 +139,7 @@ module.exports = (sctx) => {
       const p = eigenVeld(g.w.projecten || {}, id);
       if (!p) return res.status(404).json({ error: 'Dat project kennen we niet.' });
       return res.json({ ok: true, project: projectZicht(g, p), voortgang: voortgang(g.w, p),
-        taken: takenVan(g.w, p.id).sort((a, b) => String(a.deadline || '~').localeCompare(String(b.deadline || '~'))) });
+        taken: takenVan(g.w, p.id).sort((a, b) => String(a.deadline || '~').localeCompare(String(b.deadline || '~'))).map(taakRij) });
     }
     res.json(lijst(g.w, req.body.werkvorm));
   });
@@ -150,5 +148,5 @@ module.exports = (sctx) => {
      botste met de tickets van de servicedesk, en dan hangt het van de
      mountvolgorde af welke van de twee je krijgt -- precies het soort
      verborgen draad waar dit huis eerder op is gestruikeld. */
-  return { WERKVORMEN, KOLOMMEN, PRIORITEITEN, voortgang, PROJECTEN: P, TAKEN: T, takenVan };
+  return { WERKVORMEN, KOLOMMEN, PRIORITEITEN, voortgang, PROJECTEN: P, TAKEN: T, takenVan, taakRij };
 };

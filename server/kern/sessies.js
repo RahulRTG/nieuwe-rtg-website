@@ -5,12 +5,12 @@
    verlopen na 30 dagen zonder gebruik.
 
    De fabriek geeft de Map terug (`sessions`) zodat het herstel- en migratiepad
-   in server.js er ongewijzigd op blijft werken; het gedrag is identiek aan de
-   oude inline-versie. */
+   in server.js er ongewijzigd op blijft werken. */
 const TOKEN_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const klok = require('../lib/klok');
 const intrekSignaal = require('./intreksignaal');
 const verzoekcontext = require('../db/verzoekcontext');
+const { inVerzoekOfBeurt } = require('../lib/klokbeurt');
 // Hoeveel gelijktijdige sessies we bewaren. Vroeger stond dit hard op 400, wat
 // bij een echte lancering de 401e ingelogde gebruiker de oudste eruit liet
 // gooien (stille uitlog). Nu een productie-ruime, instelbare bovengrens die
@@ -130,8 +130,9 @@ function maakSessies({ db, save, crypto, sessieIngetrokken }) {
     return true;
   }
 
-  // Centrale sessie-opzoeking: hasht het token, controleert het verloop en
-  // schuift het venster op bij actief gebruik (hooguit eens per uur wegschrijven).
+  /* Centrale sessie-opzoeking: hasht het token, controleert het verloop en schuift het venster op
+     (hooguit eens per uur wegschrijven). Ook buiten een verzoek, bij elk live bericht: dan in een eigen beurt. */
+  const bijwerken = werk => inVerzoekOfBeurt('sessies', werk);
   function sessionFor(token) {
     if (!token) return null;
     const h = tokenHash(token);
@@ -141,27 +142,30 @@ function maakSessies({ db, save, crypto, sessieIngetrokken }) {
        op het vluchtige `weg`-bericht laat een herstart na gemiste Pub/Sub de
        oude snapshot weer accepteren. De Redis-replay landt juist hier. */
     if (intrekSignaal.vingerIngetrokken(h)) { // dezelfde sha256 als tokenHash
-      verwijder(h, false); bewaar(); return null;
+      bijwerken(() => { verwijder(h, false); bewaar(); }); return null;
     }
     const leiding = intrekSignaal.stand();
     if (process.env.REDIS_URL && (!leiding.gekoppeld ||
         leiding.soort !== 'redis' || !leiding.gereed)) return null;
     const age = klok.nu() - new Date(sess.at || 0).getTime();
-    if (age > TOKEN_TTL_MS) { forgetSession(h); return null; }
+    if (age > TOKEN_TTL_MS) { bijwerken(() => forgetSession(h)); return null; }
     /* EEN INTREKKING OP DE SID GELDT OOK HIER. Dit huis heeft twee soorten
        sessies (staatloos lid-token en dit record), en zonder deze regel zou
        "sluit deze sessie" alleen op de eerste soort werken -- terwijl het
        scherm ze naast elkaar toont. Een knop die op de ene rij werkt en op de
        andere niet, is erger dan geen knop. */
     if (sess.sid && typeof sessieIngetrokken === 'function' && sessieIngetrokken(sess.sid)) {
-      forgetSession(h); return null;
+      bijwerken(() => forgetSession(h)); return null;
     }
     if (age > 60 * 60 * 1000) {
       const vernieuwd = Object.assign({}, sess, { at: klok.datum().toISOString() });
-      sessieBak()[h] = vernieuwd;
-      bewaar();
       const publiceer = () => { sessions.set(h, vernieuwd); zend('zet', h, vernieuwd, true); };
-      if (!verzoekcontext.haakNaCommit(publiceer)) publiceer();
+      bijwerken(() => {
+        const rij = sessieBak()[h];
+        if (!rij || rij.at !== sess.at) return; // intussen ingetrokken of al vernieuwd
+        sessieBak()[h] = vernieuwd; bewaar();
+        if (!verzoekcontext.haakNaCommit(publiceer)) publiceer();
+      });
       return vernieuwd;
     }
     return sess;

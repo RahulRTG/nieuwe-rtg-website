@@ -77,11 +77,10 @@ function maakPodium({ db, save, crypto, accounts, leeftijdVan, codenaamVan, keyV
   const kanaalMet = kid => { lijsten(); return P.bak('podiumKanalen').find(k => k.id === kid) || null; };
   const kanaalVan = key => { lijsten(); return P.bak('podiumKanalen').find(k => k.key === key) || null; };
   function isAbonnee(k, key) { const tot = (k.abonnees || {})[key]; return !!tot && new Date(tot).getTime() > Date.now(); }
+  // KIJKEN ruimt niets op: wie te lang stil is telt niet mee, en verdwijnt als iemand binnenkomt (./kanaal.js)
   function verseKijkers(k) {
     const grens = Date.now() - KIJKER_TTL_MS;
-    for (const key of Object.keys(k.kijkers || {}))
-      if (new Date(k.kijkers[key]).getTime() < grens) delete k.kijkers[key];
-    return Object.keys(k.kijkers || {});
+    return Object.keys(k.kijkers || {}).filter(key => new Date(k.kijkers[key]).getTime() >= grens);
   }
   // een podium-signaal naar de maker en alle verse kijkers
   function stuurRond(k, data) {

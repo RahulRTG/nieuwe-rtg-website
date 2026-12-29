@@ -26,6 +26,8 @@
       erbij. */
 'use strict';
 
+const { eigenVeld, kanSleutel } = require('./util');
+
 const NAAM = 'rtgCampagnes';
 const CODE = /^[a-z0-9][a-z0-9-]{1,31}$/;
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,7 +42,7 @@ module.exports = ({ db, save, nu, kanalen }) => {
 
   function maak({ code, naam, kanaal, van, tot, wie }) {
     const c = String(code || '').trim().toLowerCase();
-    if (!CODE.test(c)) return { status: 400, error: 'Een code is 2 tot 32 tekens: kleine letters, cijfers en streepjes.' };
+    if (!CODE.test(c) || !kanSleutel(c)) return { status: 400, error: 'Een code is 2 tot 32 tekens: kleine letters, cijfers en streepjes.' };
     const k = String(kanaal || '');
     if (k === 'vriend') return { status: 400, error: 'Een vriend die iemand meeneemt is geen campagne.' };
     if (!kanaalLijst().includes(k)) return { status: 400, error: 'Kies een van de kanalen: ' + kanaalLijst().filter(x => x !== 'vriend').join(', ') + '.' };
@@ -50,7 +52,7 @@ module.exports = ({ db, save, nu, kanalen }) => {
     if (n.length < 2) return { status: 400, error: 'Geef de campagne een naam.' };
     if (!wie) return { status: 403, error: 'Een campagne maakt een mens van Financien op naam, niet de gedeelde kantoorcode.' };
     const kaart = eigen.bak(NAAM);
-    const oud = kaart[c];
+    const oud = eigenVeld(kaart, c);
     if (oud) {
       // dezelfde aanvraag nog eens verandert niets; een andere onder dezelfde code weigert
       if (oud.naam === n && oud.kanaal === k && oud.van === van && oud.tot === tot) return { ok: true, ongewijzigd: true, campagne: vorm(c, oud) };
@@ -65,7 +67,7 @@ module.exports = ({ db, save, nu, kanalen }) => {
 
   /* Het register. Lezen maakt niets aan. */
   const lijst = () => Object.entries(eigen.kijk(NAAM)).map(([c, r]) => vorm(c, r)).sort((a, b) => (a.van < b.van ? -1 : a.van > b.van ? 1 : 0));
-  const van = (code) => { const r = eigen.kijk(NAAM)[String(code || '').toLowerCase()]; return r ? vorm(String(code).toLowerCase(), r) : null; };
+  const van = (code) => { const r = eigenVeld(eigen.kijk(NAAM), String(code || '').toLowerCase()); return r ? vorm(String(code).toLowerCase(), r) : null; };
   // de campagnes die in een maand liepen (een dag overlap is genoeg)
   const inMaand = (m) => lijst().filter(x => x.van.slice(0, 7) <= m && x.tot.slice(0, 7) >= m);
 

@@ -16,8 +16,8 @@ function verzoekFout(e) {
 }
 
 /* Alleen de fysieke vergelijking vóór de bewerker met bevestigde ROLLBACK
-   is een normale weigering. De transactielaag zet deze fase zelf. Callbackworpen,
-   corruptie en onzekere COMMIT/publicatie houden de bestaande storingsroute. */
+   is een normale weigering. De transactielaag zet deze fase zelf. Corruptie en
+   onzekere COMMIT/publicatie houden de bestaande storingsroute. */
 function vergelijkingAfgewezen(e) {
   return e?.code === 'COLLECTIE_VERGELIJK_CONFLICT' && e.collectieCommit === 'afgewezen' &&
     e.herlezen === false && e.voorBewerker === true;
@@ -26,22 +26,35 @@ function vergelijkingAfgewezen(e) {
 module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
   const collectie = require('./collectie-postgres')({ store, db, motor, klaar });
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
+  /* EEN NEE VAN DE BEWERKER IS GEEN STORING. Hij gooit soms zijn weigering ("deze handeling is nu niet
+     toegestaan"), de transactie is teruggedraaid en er is niets geschreven. Voor de opslag is dat een gewone
+     afloop: het verzoek hoort zijn fout, en de rest van het huis merkt niets. `stap` is van deze ene poging, dus
+     hetzelfde foutobject bij een echte storing sluit de poort gewoon. */
+  const poging = async (bron, doe) => {
+    const stap = {};
+    try { return await slot(() => doe(stap)); }
+    catch (e) { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && !(e && e === stap.eigen) && onFout) onFout(e, bron); throw e; }
+  };
   return {
-    bewerkCollectiePostgres: (sleutel, werk, opties) => slot(() => collectie(sleutel, werk, opties))
-      .catch(e => { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && onFout) onFout(e, 'collectietransactie'); throw e; }),
-    economischeBoekingPostgres: (invoer, werk) => slot(() => economisch(invoer, werk))
-      .catch(e => { if (!verzoekFout(e) && onFout) onFout(e, 'economische-transactie'); throw e; }),
+    bewerkCollectiePostgres: (sleutel, werk, opties) => poging('collectietransactie', stap => collectie(sleutel, werk, opties, stap)),
+    economischeBoekingPostgres: (invoer, werk) => poging('economische-transactie', stap => economisch(invoer, werk, stap)),
     /* Een VERSE basis voor een verzoek dat een gezagsbesluit neemt
        (bedrijf/productie-identiteit.js): dezelfde inlees als LISTEN en de poll,
        maar nu, op de commitrij, en buiten de requestcontext zodat de werkkopie
        van het verzoek daarna uit de actuele stand wordt gemaakt. Geen gezonde
-       motor is geen oude stand maar een fout: de deur blijft dan dicht. */
-    verversPostgres: () => slot(() => {
-      const pg = motor();
-      if (store !== 'postgres' || !pg || !klaar() || typeof pg.haalNieuwer !== 'function')
-        throw Object.assign(new Error('De actuele PostgreSQL-stand is niet leesbaar.'), { code: 'PG_ONGEZOND' });
-      const state = require('./state');
-      return require('./verzoekcontext').zonder(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()));
+       motor is geen oude stand maar een fout: de deur blijft dan dicht. Ook als
+       zij tijdens het lezen dichtging, want dan las het niet uit. */
+    verversPostgres: () => slot(async () => {
+      const gezond = () => {
+        const pg = motor();
+        if (store !== 'postgres' || !pg || !klaar() || typeof pg.haalNieuwer !== 'function')
+          throw Object.assign(new Error('De actuele PostgreSQL-stand is niet leesbaar.'), { code: 'PG_ONGEZOND' });
+        return pg;
+      };
+      const pg = gezond(), state = require('./state');
+      const aantal = await require('./verzoekcontext').zonder(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()));
+      gezond();
+      return aantal;
     })
   };
 };

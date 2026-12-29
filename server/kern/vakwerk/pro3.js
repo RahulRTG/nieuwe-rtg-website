@@ -1,8 +1,8 @@
 /* Vakwerk Pro, deel 3: vaste afspraken (ritmes) en de wachtlijst.
    Een ritme is een afgesproken herhaling (elke 1, 2 of 4 weken op een vaste
-   tijd): de motor plant telkens de VOLGENDE afspraak als aanvraag in zodra de
-   vorige voorbij is -- de zaak bevestigt gewoon elke afspraak, en stoppen kan
-   altijd, door beide kanten, zonder gedoe. De wachtlijst laat een lid weten
+   tijd): de motor plant de VOLGENDE afspraak als aanvraag in zodra de
+   vorige voorbij is -- de zaak bevestigt elke afspraak, en stoppen kan
+   altijd, door beide kanten. De wachtlijst laat een lid weten
    wanneer er plek vrijkomt; het lid boekt dan zelf, er wordt nooit
    automatisch geboekt of betaald. Alles op codenaam. */
 module.exports = (ctx) => {
@@ -51,7 +51,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true };
   }
   // auto-seintje: komt er een plek vrij (geweigerde/afgezegde boeking), dan
-  // krijgt de eerste wachtende voor die dag vanzelf netjes bericht
+  // krijgt de eerste wachtende voor die dag bericht
   function wachtVrij(code, datum) {
     const w = wachtLees().find(x => x.supplierCode === code && x.datum === datum && !x.uitgenodigd);
     if (!w) return 0;

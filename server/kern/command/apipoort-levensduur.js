@@ -40,10 +40,12 @@ function uitgifteFout(opties) {
   return null;
 }
 
+const { eigenVeld } = require('../util');
+
 function maakRoteer({ vak, save, journaal, NIVEAUS, maak, kort, nu }) {
   return function roteer(id, opties) {
     const o = opties || {};
-    const oud = vak().sleutels[String(id)];
+    const oud = eigenVeld(vak().sleutels, id);
     if (!oud) return { error: 'Die sleutel bestaat niet.', status: 404 };
     if (oud.ingetrokken) return { error: 'Een ingetrokken sleutel roteert niet; maak een nieuwe.', status: 409 };
     const r = maak(oud.naam, oud.scopes, { door: o.door, eigenaar: oud.eigenaar,

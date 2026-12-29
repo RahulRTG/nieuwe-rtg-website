@@ -4,6 +4,7 @@
    organisatiebeeld vraagt een bestuursrol. Schrijven staat in leerhuis.js. */
 const { relatieActief } = require('../kern/leerhuis/oordeel');
 const { metNamen } = require('../kern/leerhuis/namen');
+const { eigenVeld } = require('../kern/util');
 
 /* Wat een LID mag vragen, en wat alleen het bestuur van de organisatie mag
    lezen. Een lezer zonder relatie met de organisatie leest niets: ook dat is
@@ -39,7 +40,7 @@ module.exports = ({ actor, leerhuis, volwassenLid, naamVan, schaduw }) =>
         waaromTrainer: () => l.waaromTrainer(org, String(b.trainer || door), String(b.curriculum || '')),
         grond: () => l.grond(org, String(b.tekst || '')),
         /* Navragen voor opnieuw proberen, maar alleen over de EIGEN sleutels. */
-        uitkomst: () => { const r = st.sleutels[String(b.sleutel || '')];
+        uitkomst: () => { const r = eigenVeld(st.sleutels, b.sleutel);
           return r && r.door === door ? leerhuis.uitkomst(org, String(b.sleutel)) : { bekend: false }; } }[vraag];
       return res.json({ ok: true, vraag, antwoord: a() });
     }

@@ -2,20 +2,27 @@
    De ceremonie beslist wat er gebeurt; hier staan alleen bord, log en mail.
    Geen quorumdelen, verifier of registratievenster naar een meldkanaal.
    Het begrensde journaal blijft in dezelfde collectie en wordt door de
-   aanroeper opgeslagen, nooit met een zelfstandige tweede save. */
+   aanroeper opgeslagen, nooit met een zelfstandige tweede save. Hij geeft de
+   stand `s` mee waarop hij zelf schrijft. */
 'use strict';
 
-module.exports = ({ log, beveiligVan, mailVan, eigenaarEmail, herstelstand, klok }) => {
+module.exports = ({ log, beveiligVan, mailVan, eigenaarEmail, klok }) => {
   const beveilig = () => { try { return typeof beveiligVan === 'function' ? beveiligVan() : null; } catch (e) { return null; } };
 
-  function meld(code, niveau, zin) {
+  function waarschuw(code, niveau, zin) {
     if (log && log.warn) log.warn(code, { zin });
     const b = beveilig();
     if (b) b.meld(code, niveau, zin, { bron: 'eigenaarherstel' });
-    const s = herstelstand();
-    s.log.unshift({ code, at: new Date(klok()).toISOString() });
+  }
+  /* Een misgok na een misgok is dezelfde regel met een tel: anders duwt een
+     vreemde met vijftig pogingen de regel "er is een herstel gestart" eruit. */
+  function noteer(s, code) {
+    const at = new Date(klok()).toISOString(), kop = s.log[0];
+    if (kop && kop.code === code && code === 'eigenaarherstel-mislukt') return void Object.assign(kop, { at, aantal: (kop.aantal || 1) + 1 });
+    s.log.unshift({ code, at });
     if (s.log.length > 50) s.log.length = 50;
   }
+  function meld(s, code, niveau, zin) { waarschuw(code, niveau, zin); noteer(s, code); }
 
   function mailStart(klaarOp) {
     const mail = typeof mailVan === 'function' ? mailVan() : null;
@@ -30,5 +37,5 @@ module.exports = ({ log, beveiligVan, mailVan, eigenaarEmail, herstelstand, klok
     }
   }
 
-  return { meld, mailStart };
+  return { meld, waarschuw, noteer, mailStart };
 };

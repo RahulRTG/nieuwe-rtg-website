@@ -61,3 +61,14 @@ test('4. lezen projecteert de buffer en schrijft niets', () => {
   assert.equal(o.s.laatst('user-3', 'kantoorrol').laatstGebruikt, '2026-09-23', 'wat nog in de buffer zit telt mee');
   assert.equal(o.schrijf(), 0, 'en lezen heeft niets weggeschreven');
 });
+
+test('5. komt het nee van de opslag pas later (PostgreSQL), dan blijft de datum staan voor de volgende keer', async () => {
+  let stuk = true; const opslag = {};
+  const s = maakSlapend({ bak: () => opslag, kijk: () => opslag, save: () => {}, nu: () => Date.parse('2026-09-23T09:00:00Z'),
+    bewerkCollectie: async (_k, fn) => { await null; if (stuk) throw new Error('opslag even dicht'); fn(opslag); } });
+  s.noteer('user-4', 'balie');
+  s.spoel(); await new Promise(r => setImmediate(r));
+  assert.deepEqual([opslag, s.laatst('user-4', 'balie').laatstGebruikt], [{}, '2026-09-23']);
+  stuk = false; s.spoel(); await new Promise(r => setImmediate(r));
+  assert.equal(opslag['user-4|balie'], '2026-09-23');
+});

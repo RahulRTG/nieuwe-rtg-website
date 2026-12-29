@@ -9,6 +9,8 @@
    DE REGEL DIE OVER BEIDE BESTANDEN HEEN GELDT: het adres is gedeeld, de hand
    niet. Wie vanuit het team schrijft staat er altijd bij, en daar is geen
    schakelaar voor. Een gedeeld adres zonder naam eronder wordt een masker. */
+const { kanSleutel } = require('./util');
+
 module.exports = ({ save, rtmail, team }) => {
   const { teamMet, isLid, publiek } = team;
   const nu = () => new Date().toISOString();
@@ -38,7 +40,7 @@ module.exports = ({ save, rtmail, team }) => {
     if (!team) return { error: 'Dit team bestaat niet.' };
     if (!isLid(team, sess.key)) return { error: 'Je zit niet in dit team.' };
     const b = String(berichtId || '');
-    if (!b) return { error: 'Welk bericht?' };
+    if (!b || !kanSleutel(b)) return { error: 'Welk bericht?' };
     const nuVan = team.toegewezen[b];
     if (aan === false) {
       if (nuVan && nuVan !== sess.key) return { error: 'Een ander heeft dit opgepakt; vraag het hem.' };
@@ -56,7 +58,7 @@ module.exports = ({ save, rtmail, team }) => {
     if (!team) return { error: 'Dit team bestaat niet.' };
     if (!isLid(team, sess.key)) return { error: 'Je zit niet in dit team.' };
     const b = String(berichtId || '');
-    if (!b) return { error: 'Welk bericht?' };
+    if (!b || !kanSleutel(b)) return { error: 'Welk bericht?' };
     if (aan === false) delete team.afgehandeld[b];
     else team.afgehandeld[b] = { door: sess.key, at: nu() };
     save();

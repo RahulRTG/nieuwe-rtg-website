@@ -9,6 +9,7 @@
    klantdata zou kunnen raken wordt een ADVIES aan een mens, nooit een
    automatische ingreep. Elke run komt in het journaal: wat, wanneer, door
    wie, en precies welke acties. */
+const { nooitStil } = require('../../lib/klokbeurt');
 
 module.exports = (deps) => {
   const { db, save, achtergrondMutaties = true } = deps;
@@ -80,9 +81,7 @@ module.exports = (deps) => {
   };
   api.autoStart = () => {
     if (!api.automaatAan()) return null;
-    const t = setInterval(() => {
-      require('../dienstidentiteit').alsDienst('zelfzorg', () => api.autoRonde()).catch(() => { /* nooit de server omtrekken */ });
-    }, AUTO_MS);
+    const t = setInterval(() => nooitStil('zelfzorg', () => require('../dienstidentiteit').alsDienst('zelfzorg', () => api.autoRonde())), AUTO_MS);
     if (t.unref) t.unref();
     return t;
   };

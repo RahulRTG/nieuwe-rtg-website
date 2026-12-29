@@ -35,7 +35,7 @@ const { ontleed } = require('./haak');
    herinnering, vraag aan de klantenservice) meer dan de regel opbrengt. */
 const DREMPEL_CENTEN = 500;
 
-const BELEID = {
+const BELEID = { __proto__: null,
   gratis: { stand: 'inbegrepen', uitleg: 'De gratis app kent geen bijdrage. Wat deze gebruikers kosten draagt RTG zelf; het overzicht laat zien hoeveel dat is.' },
   rtg: { stand: 'inbegrepen', uitleg: 'De maandbijdrage van de RTG Pass dekt dit.' },
   lifestyle: { stand: 'inbegrepen', uitleg: 'De maandbijdrage van de Lifestyle Pass dekt dit.' },
@@ -56,7 +56,7 @@ const STANDEN = ['inbegrepen', 'doorbelasten', 'rtfoundation', 'huis'];
    schakelaar waarmee de RTFoundation alsnog gaat factureren, is geen
    configuratie maar het intrekken van "gratis voor elk gezin" -- dat hoort een
    besluit te zijn dat je opschrijft, niet een vinkje dat je omzet. */
-const VAST = {
+const VAST = { __proto__: null,
   lab: 'Een lab factureert zijn deelnemers niet. Onderzoek waarin de bewoner meebetaalt aan het onderzoek waaraan hij meedoet, is geen onderzoek maar een verkoop; die schakelaar hoort niet te bestaan.',
   gezin: 'De RTFoundation is gratis voor elk gezin. Dat is een belofte en geen instelling; wie dat wil veranderen verandert de RTFoundation, niet deze schakelaar.',
   dienst: 'Een dienst van RTG werkt voor het huis. Zijn verbruik aan een gebruiker toewijzen zou een rekening zijn voor iets dat die gebruiker niet heeft gedaan.',

@@ -1,6 +1,8 @@
 /* Leverancier (deelmodule): de zaak-helpers: publieke weergave, tickets, housekeeping, kassa-dag, deuren en AI-vinders.
    Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/leverancier.js. */
+const voorbeeldcodes = require('../../seed/voorbeeldcodes');
+
 module.exports = (ctx) => {
   const { db, save, crypto, i18n, notify, broadcastSync, sseToSupplier, sseToCustomer, logActivity,
     findSupplier, connectedSupplierCodes, guestsFor, gidsHaal, etaMinutes, haversine, accounts, werkgeverSollicitatie,
@@ -98,7 +100,7 @@ module.exports = (ctx) => {
     const today = new Date().toISOString().slice(0, 10);
     const all = db.data.posSales[code] || [];
     const sales = all.filter(s => s.at.slice(0, 10) === today);
-    const byMethod = {}, byActor = {};
+    const byMethod = {}, byActor = {__proto__: null};
     let total = 0;
     for (const s of sales) {
       byActor[s.actor] = (byActor[s.actor] || 0) + s.total;
@@ -107,7 +109,7 @@ module.exports = (ctx) => {
       byMethod[s.method] = (byMethod[s.method] || 0) + s.total;
     }
     // open kamerrekeningen (alle dagen): nog niet uitgecheckte kamerlasten
-    const openRooms = {};
+    const openRooms = {__proto__: null};
     for (const s of all) {
       if (s.method !== 'kamer' || s.settled || !s.room) continue;
       const r = openRooms[s.room] = openRooms[s.room] || { total: 0, count: 0 };
@@ -121,28 +123,13 @@ module.exports = (ctx) => {
     return { total, count: sales.length, byMethod, byActor, openRooms, fooien: Math.round(fooien * 100) / 100, sales: sales.slice(0, 25) };
   }
 
-  /* Slimme deuren (appartementen): openen is tijdelijk; na 10 seconden
-     vergrendelt de deur zichzelf weer, zoals een echt smart lock. */
-  function unlockDoor(s, door, who) {
-    door.locked = false;
-    door.lastBy = who;
-    door.lastAt = new Date().toISOString();
-    save();
-    sseToSupplier(s.code, 'sync', { scope: 'doors' });
-    setTimeout(() => {
-      const cur = (s.doors || []).find(d => d.id === door.id);
-      if (cur && !cur.locked) {
-        cur.locked = true;
-        save();
-        sseToSupplier(s.code, 'sync', { scope: 'doors' });
-      }
-    }, DOOR_RELOCK_MS);
-  }
+  // slimme deuren: openen is tijdelijk, het slot sluit zichzelf (./slimdeur.js)
+  const unlockDoor = require('./slimdeur')({ save, findSupplier, sseToSupplier, DOOR_RELOCK_MS });
 
   function makeSupplierCode(name) {
     let base = String(name).toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6) || 'PARTNER';
     let code = base, n = 2;
-    while (db.data.suppliers.find(s => s.code === code)) code = base + n++;
+    while (voorbeeldcodes.is(code) || db.data.suppliers.find(s => s.code === code)) code = base + n++;
     return code;
   }
 

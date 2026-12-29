@@ -80,12 +80,19 @@ test('grootboek op sqlite: RAM-venster, verlies-vrij vegen, historie en doorstro
   assert.equal(r.payNieuwsteEerst, true, 'en in de goede volgorde: nieuwste eerst, ook met een tijdstip in milliseconden');
   assert.equal(r.payTweedeRondeRaakteNiets, true, 'een tweede bijvulronde op een kloppend venster raakt niets aan: geen dubbele regels, geen nieuwe array');
   assert.equal(r.payTweedeRondeLas, 500, 'en hij leest daarvoor EEN bladzijde, niet het hele grootboek');
-  /* Het gat aan de ACHTERKANT: de blob draagt de 200 nieuwste, de rest ontbreekt.
-     Wat er dan bijkomt is ouder dan wat er staat, en alleen de sortering na het
-     samenvoegen zet het venster weer op volgorde. */
-  assert.equal(r.payGatAchteraanN, 700, 'ook een gat achteraan wordt helemaal gedicht');
-  assert.equal(r.payGatAchteraanOpVolgorde, true, 'en het venster staat daarna op volgorde, nieuwste eerst');
-  assert.equal(r.payGatAchteraanEerste, 'PB-SQ699', 'met de allernieuwste vooraan');
+  assert.equal(r.payGatAchteraanN, 200, 'wat ouder is dan wat er staat, is met opzet weg en komt niet terug');
+  assert.equal(r.payGatVooraanGoed, true,
+    'een gat vooraan wordt helemaal gedicht, op volgorde, en een rij die er intussen bij kwam staat er een keer');
+
+  // het archief: elke start opnieuw, en de teller blijft staan
+  assert.deepEqual(r.archiefRondes, ['KLAAR-NU,OPEN-OUD 1 19', 'KLAAR-NU,OPEN-OUD 1 19'],
+    'een gearchiveerde bestelling komt niet terug en telt een keer');
+  assert.equal(r.archiefNaGat, 'KLAAR-NU,OPEN-OUD', 'wat echt ontbrak komt wel terug, en de gearchiveerde ertussen niet');
+  assert.equal(r.archiefNaLeeg, 'KLAAR-NU', 'ook met een lege lijst blijft weg wat van voor de archiefgrens is');
+  assert.equal(r.volVenster, 'VOL9 11', 'een vol venster krijgt zijn nieuwste rij ook terug; de veegronde kapt het daarna');
+
+  // een boeking: 1 = goed; 2 = mislukt zonder rij, en daarna gewoon goed met een rij
+  assert.equal(r.boeking, 'true 0 mislukt true 1 50');
 });
 
 test('uit te zetten met TX_LEDGER_SQLITE=0: dan blijft alles in de blob', () => {

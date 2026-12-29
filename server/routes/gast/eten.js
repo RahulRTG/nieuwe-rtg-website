@@ -1,7 +1,7 @@
 /* RTG Eten voor het lid: drie ingangen, een resultaatcontract, plus de kleine
    relatielaag na levering. */
 'use strict';
-const { coord } = require('../../kern/util');
+const { coord, eigenVeld } = require('../../kern/util');
 const klok = require('../../lib/klok');
 
 module.exports = (kern) => {
@@ -57,7 +57,7 @@ module.exports = (kern) => {
     const code = schoon((req.body || {}).zaak, 30);
     const s = findSupplier(code);
     if (!s) { res.status(404).json({ error:'Deze zaak kennen we niet.' }); return null; }
-    const rek = horeca.Hlees(code).rekeningen[String((req.body || {}).rekeningId || '')];
+    const rek = eigenVeld(horeca.Hlees(code).rekeningen, (req.body || {}).rekeningId);
     if (!rek || !naad.isVan(rek, handleVan(req))) { res.status(404).json({ error:'Deze bestelling is niet van jou.' }); return null; }
     return { s, rek };
   }

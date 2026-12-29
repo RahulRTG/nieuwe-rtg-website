@@ -31,6 +31,7 @@
 const HHMM = /^([01]\d|2[0-3]):[0-5]\d$/;
 const STANDEN = ['voornemen', 'bevestigd', 'afgezegd'];
 
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { save, crypto, schoon, editieVind, dagVind, offset, plekVind } = ctx;
 
@@ -94,7 +95,7 @@ module.exports = (ctx) => {
       contact: schoon(d.contact, 80) || null,
       gage: heelBedrag(d.gage), voorschot: heelBedrag(d.voorschot) };
     if (d.id) {
-      const x = b[String(d.id)];
+      const x = eigenVeld(b, d.id);
       if (!x) return { status: 404, error: 'Deze boeking bestaat niet.' };
       Object.assign(x, velden);
       save();
@@ -114,7 +115,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const x = bak(e)[String(d.id || '')];
+    const x = eigenVeld(bak(e), d.id);
     if (!x) return { status: 404, error: 'Deze boeking bestaat niet.' };
     const stand = STANDEN.includes(String(d.stand)) ? String(d.stand) : null;
     if (!stand) return { status: 400, error: 'Kies een stand: ' + STANDEN.join(', ') + '.' };

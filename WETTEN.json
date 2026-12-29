@@ -1227,8 +1227,8 @@
       "sabotage": {
         "wat": "laat de tikker een mislukte ronde weer stil slikken, zodat een wachter die elke ronde omvalt niet als stil te zien is",
         "bestand": "server/kern/command/tikker.js",
-        "zoek": "catch (e) { if (stilte) stilte.fout(naam, e); /* nooit de lus breken */ }",
-        "zet": "catch (e) { /* nooit de lus breken */ }",
+        "zoek": "fout: e => { if (stilte) stilte.fout(naam, e); /* nooit de lus breken */ }",
+        "zet": "fout: e => { /* nooit de lus breken */ }",
         "wachters": [
           "test:test/sensorstilte.test.js"
         ]

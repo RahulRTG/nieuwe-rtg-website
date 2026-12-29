@@ -42,7 +42,7 @@ const { naarEigenaar } = require('./herkomstsplitsing');
    de reden staat erbij omdat de indeling een economisch oordeel is en geen
    technisch detail -- wie later iets wil verschuiven, hoort te lezen waarom het
    stond waar het stond. */
-const INDELING = Object.freeze({
+const INDELING = Object.freeze({ __proto__: null,
   rtg: { bak: 'bijdragebasis', waarom: 'waarde die RTG zelf levert -- dit IS de basis' },
   derde: { bak: 'doorbelasting', waarom: 'rechtstreeks doorbelast aan een leverancier buiten RTG' },
   zaak: { bak: 'doorbelasting', waarom: 'een onderneming met een leverancierscontract: ook een derde' },

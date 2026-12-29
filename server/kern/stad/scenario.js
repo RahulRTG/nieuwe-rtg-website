@@ -21,7 +21,7 @@ module.exports = (ctx) => {
     { naam: 'nood',      label: 'Nood',      uitleg: 'Calamiteit: alles op streng en vol; de meldkamer krijgt een melding.',
       regimes: { verkeer: 'streng', licht: 'vol', lucht: 'waarschuwen', geluid: 'waarschuwen', energie: 'piek', water: 'besparing', afval: 'op-afroep', parkeer: 'doseren' } }
   ];
-  const perNaam = Object.fromEntries(SCENARIOS.map(s => [s.naam, s]));
+  const perNaam = { __proto__: null, ...Object.fromEntries(SCENARIOS.map(s => [s.naam, s])) };
 
   function zet({ naam, wie }) {
     const s = perNaam[String(naam || '')];

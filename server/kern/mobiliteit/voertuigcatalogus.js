@@ -23,7 +23,7 @@
    aan, en niets daarvan mag een automaat besluiten. 'ervaring' is een oldtimer
    of een paard en wagen: je koopt geen verplaatsing maar een uur. */
 
-const CATEGORIEEN = {
+const CATEGORIEEN = { __proto__: null,
   // ---- weg, direct boekbaar ----
   auto:        { naam: 'Auto', laag: 'weg', module: 'ride_hailing', boeking: 'direct', plaatsen: 4, bagage: 2, bemanning: 1,
                  papieren: ['kenteken', 'verzekering', 'apk'] },

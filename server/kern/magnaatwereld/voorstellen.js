@@ -1,6 +1,7 @@
 /* De Future Engine registreert synthetische frictie en menselijke fasebesluiten. Zij heeft geen productie-uitvoerrail. */
 'use strict';
 const { KANSEN } = require('./voorstelkansen');
+const { eigenVeld } = require('../util');
 module.exports = ({ state, opId, nu, id, log, DAG, graaf, publiekeCapabilityGraph, verversCapabilityGraph, alleFuncties, save, tekst }) => {
   /* De Future Engine kijkt niet alleen naar vooraf bekende catalogusgaten,
      maar ook naar terugkerende frictie in de veilige spelmissies. Na minimaal
@@ -110,7 +111,7 @@ module.exports = ({ state, opId, nu, id, log, DAG, graaf, publiekeCapabilityGrap
       gepauzeerd: { heropen: 'voorstel', test: 'test', afwijzen: 'afgewezen' },
       afgewezen: { heropen: 'voorstel' }
     };
-    const volgende = overgangen[v.status] && overgangen[v.status][actie];
+    const volgende = eigenVeld(overgangen[v.status], actie);
     if (!volgende) return { status: 400, error: 'Deze stap kan niet vanuit de huidige fase.' };
     v.status = volgende;
     v.bijgewerkt = nu();

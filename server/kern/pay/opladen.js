@@ -89,7 +89,8 @@ function maakOpladen(basis) {
   }
 
   // de enige bijschrijving van een bevestigde oplading, precies een keer: ./oplaadwaarheid.js
-  require('./oplaadwaarheid')({ betaalWaarheid, oplaadAfronden, nu });
+  const staatInBoeken = (ref) => (d().payBoekingen || []).some(b => b && b.soort === 'oplaad' && b.ref === ref);
+  require('./oplaadwaarheid')({ betaalWaarheid, oplaadAfronden, staatInBoeken, nu });
 
   /* De kostprijslaag hangt hier LAAT aan: kern/kosten wordt na kern/pay gebouwd,
      en pay hoeft niets van de kosten te weten om te bestaan (zelfde draadje als

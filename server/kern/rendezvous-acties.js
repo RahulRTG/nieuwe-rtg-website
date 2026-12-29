@@ -2,6 +2,8 @@
    matchselectie los van mutaties tussen twee leden en van de meldingen voor
    kantoor. Naar de routelaag blijft dit bewust twee kernnamen breed: kiezen
    en meldingen lezen. */
+const { eigenVeld } = require('./util');
+
 module.exports = ({ R, save, crypto, notify, schoon, nu, codenaam, gedeeld, geblokkeerd, mag, connectionBlocking, Projection }) => {
   /* DE ONTMOETPOORT STAAT OOK OP DE MUTATIES, en dat komt uit de samenvoeging
      van twee rondes. Deze module komt uit de dating-premium-ronde (blokkades en
@@ -46,7 +48,7 @@ module.exports = ({ R, save, crypto, notify, schoon, nu, codenaam, gedeeld, gebl
   function blokkeer(key, targetKey, reden) {
     const dicht = poortDicht(key); if (dicht) return dicht;
     const r = R();
-    if (!targetKey || targetKey === key || !r.profielen[targetKey])
+    if (!targetKey || targetKey === key || !eigenVeld(r.profielen, targetKey))
       return { status: 400, error: 'Onbekend lid.' };
     if (!r.blokkades[key]) r.blokkades[key] = {};
     r.blokkades[key][targetKey] = nu();

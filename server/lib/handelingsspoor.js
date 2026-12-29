@@ -81,7 +81,7 @@ const MAX = 50000;          // ruim genoeg voor een jaar bij dit verkeer, en beg
 const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 /* De afdruk van een body en WIE er handelt: ./handelingwie.js. */
-const { afdrukVan, wieVan, maakRegel, isOud, naarBuiten } = require('./handelingwie');
+const { afdrukVan, wieVan, maakRegel, maakLeg, isOud, naarBuiten } = require('./handelingwie');
 const { selectie } = require('./handelingselectie');
 
 /* `sleutel(doel)` geeft de doelsleutel voor de afdruk (accounts.sleutelVoor).
@@ -102,6 +102,8 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
     if (opslag) return opslag.append(vorige => keten.schakel(regel, vorige?.hash || null, (Number(vorige?.nr) || 0) + 1), r => Boolean(r?.hash));
     return keten.noteerIn(rij(), regel, grens);
   }
+  const bewaar = () => { if (!opslag) { if (save.sleutels) save.sleutels(['handelingLog']); else save(['handelingLog']); } };
+  const leg = maakLeg({ noteer, bewaar });
 
   /* De ketenstand: klopt dit spoor nog met zichzelf? Zelfde vorm als bij de
      andere journalen, zodat een scherm ze naast elkaar kan tonen. */
@@ -142,12 +144,10 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
 
      scripts/handelingproef-route.js vond het: /api/assets en
      /api/avond/voorkeuren gaven 200 en stonden niet in het spoor. Een auditlog
-     dat zwijgt over wat er wél gebeurde is erger dan geen auditlog, want hij
-     wekt vertrouwen.
+     dat zwijgt over wat er wél gebeurde is erger dan geen auditlog.
 
-     'finish' vuurt ongeacht hoe het antwoord is verstuurd -- json, send, end of
-     een gecomprimeerde stroom. Bijkomend voordeel: het loggen gebeurt NA het
-     antwoord, dus een journaalstoring kan de gebruiker niets meer kosten.
+     'finish' vuurt ongeacht hoe het antwoord is verstuurd. Bijkomend voordeel: het
+     loggen gebeurt NA het antwoord, dus een journaalstoring kost de gebruiker niets.
 
      'close' zonder 'finish' betekent een afgebroken verbinding: er is niets
      afgemaakt, en dan hoort er ook niets in het spoor. */
@@ -163,7 +163,7 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
       const pseudoniem = burger.isBurgerpad(pad);
       noteer({ wie: pseudoniem ? burger.PSEUDONIEM : wieVan(req), methode: req.method,
         pad, status, afdruk: afdrukVoor(pad, req.body), grof: pseudoniem, verzoek: req.id });
-      if (!opslag) { if (save.sleutels) save.sleutels(['handelingLog']); else save(['handelingLog']); }
+      bewaar();
     };
     if (!verzoekcontext.haakVoorCommit(schrijf)) {
       antwoordspoor(res, schrijf, save.audit?.batch);
@@ -171,7 +171,7 @@ function maakHandelingsspoor({ db, save, nu, max, sleutel }) {
     next();
   }
 
-  return { middleware, noteer, lijst, beeld, ketenstand, regelVoorVroegeCommit, MAX: grens };
+  return { middleware, noteer, leg, lijst, beeld, ketenstand, regelVoorVroegeCommit, MAX: grens };
 }
 
 module.exports = maakHandelingsspoor;

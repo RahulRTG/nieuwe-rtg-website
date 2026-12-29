@@ -91,6 +91,10 @@ function taakBeeld(g, t, vandaag) {
       magIntrekken: o.stand === 'voorgesteld' && (beheer(g) || o.naarId === g.l.id),
       magTeruggeven: o.stand === 'actief' && (beheer(g) || o.naarId === g.l.id) } : null,
     historie: (t.overdrachtHistorie || []).filter(h => beheer(g) || [h.vanId, h.naarId, h.door].includes(g.l.id))
-      .map(h => ({ stand: h.stand, vanId: h.vanId, naarId: h.naarId, at: h.at, door: h.door })) };
+      /* Wat iemand bij zijn stap schreef, lezen de betrokkenen terug. Bij het voorstel is dat de
+         werkinstructie zelf, en die blijft bij het recht op het kennisartikel erachter. */
+      .map(h => ({ stand: h.stand, vanId: h.vanId, naarId: h.naarId, at: h.at, door: h.door,
+        doorNaam: (V.pak(g.w.leden, h.door) || {}).naam || null,
+        toelichting: h.handeling !== 'voorstellen' || kennisMag(g, V.pak(g.w.kennis, h.artikelId)) ? h.toelichting || null : null })) };
 }
 module.exports = { hash, dagNa, open, beheer, venster, vereist, toegang, bron, kennisMag, controle, taakBeeld, bevestiging };

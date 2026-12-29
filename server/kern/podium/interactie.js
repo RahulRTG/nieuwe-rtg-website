@@ -16,7 +16,7 @@ module.exports = (ctx) => {
     const k = kanaalMet(kid); if (!k || !k.live) return { status: 409, error: 'Dit kanaal is nu niet live.' };
     const m = poort.magKanaal(key, k); if (!m.ok) return { status: 403, error: m.reden };
     if ((k.geblokkeerd || []).includes(key)) return { status: 403, error: 'Dit kanaal is niet beschikbaar.' };
-    if (k.key !== key && !(k.kijkers || {})[key]) return { status: 403, error: 'Kijk eerst mee met dit kanaal.' };
+    if (k.key !== key && !ctx.verseKijkers(k).includes(key)) return { status: 403, error: 'Kijk eerst mee met dit kanaal.' };
     tekst = schoon(tekst, 300); if (!tekst) return { status: 400, error: 'Leeg bericht.' };
     const sleutel = typeof idem === 'string' && idem.trim() ? idem.trim().slice(0, 80) : null;
     const C = P.bak('podiumChat'), lijst = C[k.id] = C[k.id] || [];

@@ -90,13 +90,16 @@ const standSleutel = (objectType, objectId, veld) => objectType + ' ' + objectId
 /* Waarden worden plat vergeleken. Wat geen tekst, getal of boolean is, wordt
    niet gevolgd: een diepe vergelijking op lijsten en objecten belooft meer dan
    deze laag waar kan maken. Rollen zijn de uitzondering en gaan als SAMENVATTING
-   mee -- een lijst rol-ids is precies wat je van een rolwijziging wilt lezen. */
+   mee -- een lijst rol-ids is precies wat je van een rolwijziging wilt lezen. Een lijst
+   losse zinnen (de verplichtingen van een contract) gaat mee met elke zin tussen
+   aanhalingstekens: een zin in tweeen splitsen is dan ook een wijziging. */
 function plat(v) {
   if (v === undefined || v === null) return null;
   if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return String(v);
   if (Array.isArray(v) && v.every(x => x && typeof x === 'object' && x.id)) {
     return v.map(x => String(x.id) + (x.van ? '>' + x.van : '') + (x.tot ? '<' + x.tot : '')).sort().join(',');
   }
+  if (Array.isArray(v) && v.every(x => typeof x === 'string')) return v.map(x => JSON.stringify(x)).join(', ');
   return undefined;
 }
 
@@ -135,10 +138,17 @@ function werkMutatie(w, m) {
     bron: o.bron ? String(o.bron).slice(0, 60) : null,
     occurredAt: o.occurredAt || nu()
   };
+  if (o.samen) g.samen = o.samen === true ? g.id : String(o.samen);   // regels van dezelfde handeling
+  schrijf(w, g);
+  return { ok: true, gebeurtenis: g };
+}
+
+/* Een regel bijschrijven, met de grens op de lengte. Zonder eisen: die stelt de deur
+   hierboven. ./gebeurtenis-veld.js zet zo ook neer wat er buitenom ging. */
+function schrijf(w, g) {
   const log = bak(w);
   log.push(g);
   if (log.length > MAX_LOG) { log.splice(0, log.length - MAX_LOG); w.gebeurtenisAfgekapt = true; }
-  return { ok: true, gebeurtenis: g };
 }
 
 /* Een kleine, stabiele hash voor het id-achtervoegsel. Geen crypto: dit hoeft
@@ -159,5 +169,5 @@ function hash(s) {
    `kern.plat is not a function` eruit. Dat is precies wat er gebeurde bij de
    eerste poging. Vandaar: eerst exporteren, dan aanvullen. */
 module.exports = { werkMutatie, FAMILIES, REDEN_VERPLICHT, MAX_LOG,
-  plat, standSleutel, stand, bak };
+  plat, standSleutel, stand, bak, schrijf };
 Object.assign(module.exports, require('./gebeurtenis-veld'));

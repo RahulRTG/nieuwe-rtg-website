@@ -19,6 +19,7 @@
    iemand later aan gaat draaien. */
 'use strict';
 const klok = require('../../lib/klok');
+const { kanSleutel } = require('../util');
 
 const VLAGGEN = ['vast', 'stil', 'weg'];
 const WIJZIG_MS = 15 * 60000;   // een correctie mag een kwartier lang
@@ -82,7 +83,7 @@ function maakDeelnemer(binnen) {
     if (m.weg) throw new Error('Dit bericht is ingetrokken.');
     // een reactie is een teken, geen zin: langer dan dat is een bericht
     const t = String(teken || '').slice(0, 8);
-    if (!t) throw new Error('Welke reactie?');
+    if (!t || !kanSleutel(t)) throw new Error('Welke reactie?');
     m.reacties = m.reacties || {};
     const wie = m.reacties[t] = m.reacties[t] || [];
     const i = wie.indexOf(key);

@@ -14,6 +14,7 @@
    De AI-clubmanager adviseert; beslissen doet de club.
    Vast patroon: maakSportclub(state) -> { sport: api }. */
 const { demoAan } = require('../demostand');
+const { eigenVeld, kanSleutel } = require('../util');
 
 const TEAM_CATEGORIEEN = ['jeugd', 'senioren', 'vrouwen'];
 const VELD_STATUS = ['goed', 'onderhoud', 'afgekeurd'];
@@ -34,11 +35,17 @@ function maakSportclub({ db, save, crypto, anthropic, kern }) {
     if (!db.data.sportclubs || typeof db.data.sportclubs !== 'object') db.data.sportclubs = {};
     return db.data.sportclubs;
   }
+  /* Leden en het kantoor sturen de clubcode zelf mee. Onder een naam die geen
+     sleutel kan zijn staat geen club: wie ernaar vraagt ziet een leeg dossier,
+     en dat blijft nergens. */
   function club(code) {
     const s = S();
-    if (!s[code]) s[code] = { plattegrond: { vakken: [], voorzieningen: [] }, teams: [], wedstrijden: [],
-      tickets: [], velden: [], kampen: [], sponsors: [], momenten: [] };
-    const c = s[code];
+    let c = eigenVeld(s, code);
+    if (!c) {
+      c = { plattegrond: { vakken: [], voorzieningen: [] }, teams: [], wedstrijden: [],
+        tickets: [], velden: [], kampen: [], sponsors: [], momenten: [] };
+      if (kanSleutel(code)) { s[code] = c; c = s[code]; }
+    }
     for (const k of ['teams', 'wedstrijden', 'tickets', 'velden', 'kampen', 'sponsors', 'momenten']) if (!Array.isArray(c[k])) c[k] = [];
     if (!c.plattegrond) c.plattegrond = { vakken: [], voorzieningen: [] };
     return c;

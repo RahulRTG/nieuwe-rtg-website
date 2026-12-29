@@ -2,6 +2,7 @@
 // De betaallink is een extra sleutel bij een account (eigenaarsbesluit 19 oktober 2026).
 module.exports = ({ app, db, kern }, deel, betalen, stuur) => {
   const { auth } = kern, { handleVan } = require('../kern/gast/naad')();
+  const { werkStaat } = require('../db/blijvend');
   const weg = { status:404, error:'Deze link is verlopen, ingetrokken of niet geldig.' };
   async function actueel() {
     if (typeof db.verversVerzoekCollectie === 'function') {
@@ -20,6 +21,7 @@ module.exports = ({ app, db, kern }, deel, betalen, stuur) => {
       const uit = await kern.betaalWaarheid.begin(r.id,{});
       return stuur(res,{ ok:true, ...uit });
     } catch (_) {
+      werkStaat(); // de opdracht onthoudt haar betaling: anders past de bevestiging er straks niet op
       return stuur(res,{ status:502, error:'De betaalprovider gaf nog geen uitsluitsel. Vernieuw de betaalstatus; start geen andere betaling.' });
     }
   });

@@ -42,9 +42,10 @@ module.exports = ({ db, save, nu }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/commerce/mand', bezit: { commerceManden: 'kaart' } });
   const pot = () => eigen.bak('commerceManden');
 
-  /* Vervallen manden gaan eruit op het moment dat er toch al naar de tabel
-     wordt gekeken. Een eigen veger zou een tweede plek zijn die weet wanneer
-     een mand oud is. */
+  /* Vervallen manden gaan eruit zodra iemand iets in een mand legt. Een eigen veger zou een tweede plek
+     zijn die weet wanneer een mand oud is. KIJKEN ruimt niets op: dat bewaart niet, en op PostgreSQL gaf
+     de ene oude mand dan iedereen een fout. Voor wie kijkt telt een vervallen mand gewoon niet meer. */
+  const leeft = (m) => !!m && m.bij > klok() - VERVAL_MS;
   function ruim() {
     const p = pot(); const grens = klok() - VERVAL_MS;
     let weg = 0;
@@ -62,9 +63,8 @@ module.exports = ({ db, save, nu }) => {
   function lees(sleutel) {
     const s = sleutelVan(sleutel);
     if (!s) return { regels: [], bij: null };
-    ruim();
-    const m = pot()[s];
-    return m ? { regels: (m.regels || []).slice(), bij: m.bij || null } : { regels: [], bij: null };
+    const m = eigen.kijk('commerceManden')[s];
+    return leeft(m) ? { regels: (m.regels || []).slice(), bij: m.bij || null } : { regels: [], bij: null };
   }
 
   /* Een regel erbij, of het aantal van een bestaande regel ophogen. `aantal: 0`

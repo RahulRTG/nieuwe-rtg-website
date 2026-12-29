@@ -18,7 +18,7 @@ const pgLog = { warn: (m, v) => console.warn('[pg]', m, v || '') };
 const grafsteen = require('./grafsteen');
 const verzoeken = require('./postgres-verzoeken')({
   store: STORE, db, state, motor: () => pg, slot: metOpslagSlot,
-  topUp: () => tx.vensterTopUp(pgLog), extern: () => state.getExternCb(), basisKlaar: () => pgKlaar
+  extern: () => state.getExternCb(), basisKlaar: () => pgKlaar
 });
 
 /* Snelle geldstrook; selectie/reden staan bij VOORRANG in pg/sync.js. */
@@ -64,9 +64,7 @@ function planSave() { if (!verzoeken.achtergrondSave()) planFlush(); }
 // De lokale snapshot is met Postgres alleen een warme-start-cache: Postgres is
 // de duurzame waarheid en wint bij het opstarten. Hem bij elke flush (elke
 // ~150 ms) volledig serialiseren (bij een grote kast honderden MB's) blokkeert
-// de event-loop seconden lang. Daarom ten hoogste eens per PG_SNAP_MS (5 min):
-// een verse-genoeg cache, en de stringify-stall van het hele db.data raakt de
-// p99 dan hooguit een paar keer per uur in plaats van elke halve minuut.
+// de event-loop seconden lang. Daarom ten hoogste eens per PG_SNAP_MS (5 min).
 // (Bij het afsluiten schrijft flushBijAfsluiten sowieso nog een verse snapshot.)
 let laatsteLokaleSnap = 0;
 const PG_SNAP_MS = Number(process.env.PG_SNAP_MS || 300000);
@@ -94,8 +92,9 @@ async function flushNu() {
   finally { pgFlushBezig = false; if (pgVuil && pgKlaar) planFlush(); }
 }
 
-/* Eén start per laadgeneratie: schema, gedeelde data, ledger-topup, migraties,
-   LISTEN/poll. Oud startwerk kan geen nieuwe bron vrijgeven. */
+/* Eén start per laadgeneratie: schema, gidsen, tx-grootboek, gedeelde data (Postgres wint;
+   uit het grootboek komt niets bij, ./tx/topup.js), migraties, LISTEN/poll. Oud startwerk
+   kan geen nieuwe bron vrijgeven. */
 function startPostgres(voorGereed) {
   if (STORE !== 'postgres') return Promise.resolve(false);
   if (pgStart && pgGeneratie === tx.ledgerStartGeneratie() && (pgOpstart || tx.ledgerStartKlaar())) return pgStart;
@@ -111,7 +110,7 @@ async function voerStartPostgres(voorGereed, generatie) {
   pgPoll = pgVeilig = pgFlushTimer = snelTimer = null;
   const vorigePg = pg;
   const opstartPg = require('../pg').maakPg({ merge3, kluis, log: pgLog, url: DATABASE_URL,
-    onFout: (e, bron) => { if (pg === opstartPg) verzoeken.ongezond(e, bron); } });
+    onFout: (e, bron) => { if (pg === opstartPg) verzoeken.ongezond(e, bron); }, wacht: () => verzoeken.achtergrondOpen() });
   const controleer = () => tx.controleerLedgerStart(generatie);
   const haalNieuw = () => { controleer(); return opstartPg.haalNieuwer(state.getRuweData(), state.getExternCb()); };
   pg = opstartPg;
@@ -134,7 +133,7 @@ async function voerStartPostgres(voorGereed, generatie) {
     }
     controleer(); await tx.vensterTopUp(pgLog); controleer();
     pgBasisKlaar = true;
-    /* Migraties schrijven transactioneel; verkeer blijft nog dicht. */
+    // Migraties schrijven transactioneel; verkeer blijft nog dicht.
     if (typeof voorGereed === 'function') await voorGereed();
     controleer();
     // Synchrone opstarthelpers kunnen collectiecommits hebben ingepland.

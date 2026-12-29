@@ -7,7 +7,7 @@ module.exports = ({ beeld, DIM_MIN, RESERVE_PCT }) => {
      zijn grens en zijn terugvalstand -- dat laatste is het veld dat er in de
      praktijk altijd ontbreekt en dat het verschil maakt tussen een tijdelijke
      ingreep en een sluipende nieuwe normaal. */
-  const MAATREGELEN = {
+  const MAATREGELEN = { __proto__: null,
     'laden-uitstellen': { effect: 'gemeentelijke voertuigen laden twee uur later', winstKw: 60, terug: 'laden hervat automatisch', soorten: ['laadpaal'] },
     'verlichting-dimmen': { effect: 'niet-kritieke verlichting naar ' + DIM_MIN + '%', winstKw: 25, terug: 'verlichting terug naar het normale regime', soorten: ['lantaarn'] },
     'batterij-inzetten': { effect: 'gebouwbatterijen leveren tijdens de piek', winstKw: 120, terug: 'batterijen laden weer bij buiten de piek', soorten: [] },

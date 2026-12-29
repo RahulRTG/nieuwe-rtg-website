@@ -40,15 +40,17 @@ function maakSlapend({ bak, kijk, save, bewerkCollectie, nu }) {
   function spoel() {
     if (!wacht.size) return false;
     const batch = wacht; wacht = new Map();
-    try {
-      if (typeof bewerkCollectie === 'function') bewerkCollectie('zetelGebruik', (kaart) => pasToe(kaart, batch));
-      else { pasToe(bak(), batch); save(); }
-      return true;
-    } catch (e) {
+    const terug = () => {
       for (const [k, d] of batch) if (!wacht.has(k) || wacht.get(k) < d) wacht.set(k, d);
       plan();
       return false;
-    }
+    };
+    try {
+      // op PostgreSQL komt het antwoord later, en dan kan het nog nee zijn
+      if (typeof bewerkCollectie === 'function') Promise.resolve(bewerkCollectie('zetelGebruik', (kaart) => pasToe(kaart, batch))).catch(terug);
+      else { pasToe(bak(), batch); save(); }
+      return true;
+    } catch (e) { return terug(); }
   }
   function plan() {
     if (zetter) return;

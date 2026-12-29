@@ -24,7 +24,7 @@ const klok = require('../../lib/klok');
 /* De zware bevoegdheden. Alleen deze zijn tijdelijk uit te delen -- de rest
    hangt gewoon aan de kantoorinlog. Een lijst, want "alles kan tijdelijk" is
    hetzelfde als geen grens. */
-const ZWAAR = {
+const ZWAAR = { __proto__: null,
   'kluis-inzage': { wat: 'De echte naam achter een codenaam opvragen', maxMinuten: 60 },
   'massamutatie': { wat: 'Een wijziging op meer dan honderd objecten tegelijk', maxMinuten: 30 },
   'beleid-spoed': { wat: 'Een beleidsregel zetten zonder tweede paar ogen', maxMinuten: 30 },

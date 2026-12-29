@@ -82,7 +82,7 @@ app.post('/api/supplier/staff/join', async (req, res) => {
     s = findSupplierByName(bedrijf);
     if (!s || !(await uitnodiging.kassacodeHoortBij(kassacode, s.code))) return onjuist(false);
     // 2) een eigen RTG-account (een betaalde pas is niet nodig)
-    if (!lid || !(await accounts.verifyPassword(String(req.body.password || ''), lid.password_hash))) return onjuist(true);
+    if (!(await accounts.verifyPassword(String(req.body.password || ''), lid && lid.password_hash)) || !lid) return onjuist(true);
     // 3) de code voor dit lid, en een lid dat nog actief is
     if ((accounts.isActief && !accounts.isActief(lid)) ||
         !(await uitnodiging.kassacodeHoortBij(kassacode, s.code, lid))) return onjuist(false);

@@ -30,7 +30,7 @@ const { maakVoornemens } = require('../server/kern/commercie/voornemen');
 const { maakBeslis } = require('../server/kern/kantoor/geldbevoegdheid');
 const bewijs = require('../server/kern/commercie/bewijstoken');
 
-function huis({ zonderSleutel = false } = {}) {
+function huis({ zonderSleutel = false, nu } = {}) {
   const data = {};
   const bakken = {};
   const bak = (naam) => (bakken[naam] = bakken[naam] || []);
@@ -41,7 +41,7 @@ function huis({ zonderSleutel = false } = {}) {
      terecht dat een token een briefje is, en dan meet toets 1 iets anders dan
      hij denkt. Toets 5 gebruikt juist de variant zonder sleutel. */
   const token = bewijs.maakBewijstoken({
-    sleutel: zonderSleutel ? null : Buffer.from('01234567890123456789012345678901'),
+    sleutel: zonderSleutel ? null : Buffer.from('01234567890123456789012345678901'), nu,
     gezien: bewijs.geheugenGezien() });
   const beslisser = maakBeslis({ munt: token.munt });
 
@@ -58,7 +58,12 @@ function huis({ zonderSleutel = false } = {}) {
   const frictie = require('../server/kern/frictie').maakRisico({
     beleid: { getal: (naam, standaard) => standaard, waarde: (naam, standaard) => standaard } });
   const ketenlaag = maakGeldketen({ voornemens, frictie, bak });
-  return { ketenlaag, voornemens, bak, token };
+  /* Een vastlegging die niet doorgaat: de opslag staat weer zoals op de foto, het proces niet. */
+  const foto = () => {
+    const [d, b] = [JSON.stringify(db.data), JSON.stringify(bakken)];
+    return () => { db.data = JSON.parse(d); for (const k of Object.keys(bakken)) delete bakken[k]; Object.assign(bakken, JSON.parse(b)); };
+  };
+  return { ketenlaag, voornemens, bak, token, kern, foto };
 }
 
 const OPGAVE = (extra) => Object.assign({
@@ -397,4 +402,78 @@ test('16. een voornemen in een eindstand wordt niet opnieuw klaargezet, en er bl
   assert.equal(nogEens.eindstand, true);
   assert.equal(nogEens.voornemen.stand, 'GESTAAKT', 'de aanroeper hoort de stand te krijgen om zelf te beslissen');
   assert.equal(ketenlaag.lijst({ limit: 100 }).aantal, aantal, 'er is een dossier bijgezet voor een voornemen dat niet meer kan lopen');
+});
+
+/* HET BEWIJS BIJ DE TWEEDE HANDTEKENING. Een aanvraag staat tien minuten op het scherm van een collega, en een
+   bewijs geldt er twee. Boven de goedkeuringsgrens werd het al gemaakt als hij tekent (toets 15); eronder bij de
+   aanvraag, en dan was het verlopen voordat hij keek. */
+const klaargezet = (ketenlaag, sleutel) => {
+  const klaar = ketenlaag.klaarzet(OPGAVE({ sleutel }));
+  assert.equal(klaar.voornemen.stand, 'GEKEURD', JSON.stringify(klaar.voornemen));
+  return klaar.voornemen.id;
+};
+
+test('17. onder de grens tekent de tweede mens ook na negen minuten, en het bewijs zelf geldt geen seconde langer', async () => {
+  let nu = 1_800_000_000_000;
+  const { ketenlaag } = huis({ nu: () => nu });
+  for (const minuten of [0, 3, 9]) {
+    const id = klaargezet(ketenlaag, 'incasso:17:' + minuten);
+    nu += minuten * 60000;
+    assert.ok(ketenlaag.tekenAf({ id, door: 'bert' }).ok);
+    const r = await ketenlaag.uitvoer({ id, door: 'bert', doe: async () => ({ ok: true, uitgevoerd: 2 }) });
+    assert.ok(r.ok, 'na ' + minuten + ' minuten: ' + JSON.stringify(r).slice(0, 200));
+    assert.deepEqual(ketenlaag.dossier(id).dossier.open, []);
+  }
+  // na het tekenen gelden de twee minuten zoals altijd, en zonder tekenen vanaf de aanvraag
+  for (const tekent of [true, false]) {
+    const id = klaargezet(ketenlaag, 'incasso:17:laat:' + tekent);
+    if (tekent) { nu += 9 * 60000; assert.ok(ketenlaag.tekenAf({ id, door: 'bert' }).ok); }
+    nu += 121000;
+    let geraakt = false;
+    const r = await ketenlaag.uitvoer({ id, door: 'bert', doe: async () => { geraakt = true; return { ok: true }; } });
+    assert.equal(r.status, 409, JSON.stringify(r).slice(0, 200));
+    assert.match(r.error, /verlopen/);
+    assert.equal(geraakt, false);
+  }
+});
+
+test('18. kwam de eerste poging niet vast, dan tekent dezelfde collega nog eens en gaat het door', async () => {
+  const { ketenlaag, voornemens, foto } = huis();
+  const id = klaargezet(ketenlaag, 'incasso:18'), zetTerug = foto();
+  let keer = 0;
+  const teken = async () => {
+    const t = ketenlaag.tekenAf({ id, door: 'bert' });
+    return t.ok ? ketenlaag.uitvoer({ id, door: 'bert', doe: async () => { keer++; return { ok: true, uitgevoerd: 2 }; } }) : t;
+  };
+  assert.ok((await teken()).ok);
+  zetTerug();   // een ander verzoek was net eerder: van deze poging staat er niets, maar haar bewijs is op
+  const r = await teken();
+  assert.ok(r.ok, JSON.stringify(r).slice(0, 200));
+  assert.equal(keer, 2);
+  // staat hij er eenmaal, dan opent een derde handtekening niets meer
+  assert.equal((await teken()).status, 409);
+  assert.equal(keer, 2);
+  assert.equal(voornemens.vind(id).stand, 'UITGEVOERD');
+});
+
+test('19. zegt het beleid bij het tekenen geen ja, dan staakt het voornemen en beweegt er niets', async () => {
+  const { ketenlaag, voornemens, kern } = huis();
+  const ja = kern.beslis, id = klaargezet(ketenlaag, 'incasso:19');
+  const as = n => ketenlaag.dossier(id).dossier.assen.find(a => a.as === n);
+  kern.beslis = () => null;   // een storing is geen besluit: het voornemen blijft zoals het was
+  assert.equal(ketenlaag.tekenAf({ id, door: 'bert' }).status, 503);
+  assert.equal(voornemens.vind(id).stand, 'GEKEURD');
+
+  kern.beslis = () => ({ uitkomst: 'WEIGEREN', reden: 'Deze bevoegdheid is vanmiddag ingetrokken.' });
+  const t = ketenlaag.tekenAf({ id, door: 'bert' });
+  assert.equal(t.status, 403, JSON.stringify(t).slice(0, 200));
+  assert.match(t.error, /vanmiddag ingetrokken/);
+  assert.equal(voornemens.vind(id).stand, 'GESTAAKT');
+  assert.deepEqual([as('autoriteit').uitslag, as('tweedeMens').graad], ['WEIGEREN', 'onbekend']);
+
+  kern.beslis = ja;           // een nee wordt geen ja door het nog eens te vragen
+  assert.equal(ketenlaag.tekenAf({ id, door: 'bert' }).status, 409);
+  let geraakt = false;
+  assert.equal((await ketenlaag.uitvoer({ id, door: 'bert', doe: async () => { geraakt = true; return { ok: true }; } })).status, 409);
+  assert.equal(geraakt, false);
 });

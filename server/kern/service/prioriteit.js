@@ -34,7 +34,7 @@
 /* De ladder. `P0` is met opzet niet bereikbaar via de gewone termen: dat is
    een menselijk besluit, want "veiligheid of platformbrede geldintegriteit" is
    niets wat je uit een formulier afleidt. */
-const LADDER = {
+const LADDER = { __proto__: null,
   P0: { naam: 'P0 · kritiek',   wat: 'Veiligheid, of de financiele integriteit van het platform.', alleenMens: true },
   P1: { naam: 'P1 · hoog',      wat: 'Veel gebruikers of zaken kunnen hun werk niet doen.' },
   P2: { naam: 'P2 · verhoogd',  wat: 'Een zaak of organisatie ligt stil, of er staat geld vast.' },

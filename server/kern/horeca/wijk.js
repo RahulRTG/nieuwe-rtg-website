@@ -33,6 +33,7 @@
    dienst, en hem loslaten net zo -- geen planning vooraf, want die klopt op een
    drukke avond toch nooit. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const MAXWIJKEN = 24;
 const MAXTAFELS = 60;
@@ -142,7 +143,7 @@ module.exports = ({ horeca, schoon }) => {
      vrijmaken -- dezelfde regel als op de pas. */
   function laat(h, wijkId, wie) {
     const dienst = doosDienst(h);
-    const al = dienst[String(wijkId || '')];
+    const al = eigenVeld(dienst, String(wijkId || ''));
     if (!al) return { status: 404, error: 'Deze wijk draagt niemand.' };
     if (String(al.staffId) !== String(wie.staffId) && !wie.manager) {
       return { status: 409, error: al.naam + ' draagt deze wijk; alleen hij of een manager laat hem los.' };

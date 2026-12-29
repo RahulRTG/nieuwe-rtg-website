@@ -114,17 +114,19 @@ module.exports = ({ db, crypto, bewerkCollectie, nu }) => {
     });
   }
 
-  /* DE CLAIM: eenmalig en atomair. Dezelfde aanvaarder mag een claim hervatten
-     na zijn lease (een crash midden in de handeling); iemand anders krijgt
-     `weg`. De invoer wordt bij de claim BEVROREN en bij een hervatting
-     hergebruikt, zodat een tweede poging niet stil een ander bedrag doet. */
-  function claim(code, { door, invoer, alleenHervat }) {
+  /* DE CLAIM: eenmalig en atomair. Dezelfde aanvaarder mag hem hervatten na de
+     lease (een crash onderweg), met de invoer die bij de claim BEVROREN werd;
+     iemand anders krijgt `weg`. `anders` (./cap-in.js) keurt of het nog om
+     hetzelfde gaat. */
+  function claim(code, { door, invoer, alleenHervat, anders }) {
     return transactie(bron => {
       const r = zoek(bron, code);
       const opdracht = r ? open(code, r) : null;
       if (!r || !opdracht) return { fout: 'weg' };
       if (r.stand === 'claimend' && r.claim) {
         if (r.claim.door !== door) return { fout: 'weg' };
+        const nee = anders && anders(r.handeling, r.claim.invoer, opdracht);
+        if (nee) return { fout: 'anders', nee };
         if (Date.parse(r.claim.lease_tot) > klok()) return { fout: 'bezig' };
         r.claim.lease_tot = iso(klok() + LEASE_MS); r.bijgewerkt_at = iso();
         return Object.assign(smal(r, opdracht), { claimId: r.claim.id, invoer: kopie(r.claim.invoer), hervat: true });

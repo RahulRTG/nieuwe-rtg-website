@@ -33,6 +33,7 @@
       opschrijven is een drempel. */
 const adresLaag = require('./rtmail-adres');
 const klok = require('../lib/klok');
+const { blijvend } = require('../db/blijvend');
 const { maakLijn } = require('./rtmail-lijn');
 
 const RECHTEN = ['metadata', 'lezen', 'antwoorden', 'verzenden', 'namens', 'verwijderen',
@@ -143,21 +144,20 @@ module.exports = ({ db, save, crypto }) => {
     return { ok: false, waarom: 'U heeft op dit postvak geen recht "' + recht + '".' };
   }
 
-  /* De poort die routes gebruiken. Vraagt een reden waar dat hoort, weigert
-     zonder, en schrijft ALTIJD een regel in het journaal wanneer het om
-     andermans postvak gaat -- ook als het antwoord nee was. Een geweigerde
-     poging is precies wat een beveiligingsonderzoek wil zien. */
+  /* De poort die routes gebruiken. Vraagt een reden waar dat hoort, weigert zonder, en
+     schrijft bij andermans postvak ALTIJD een regel in het journaal, ook bij een nee: dat
+     is wat een beveiligingsonderzoek wil zien. */
   function poort(wie, postvak, recht, reden) {
     const r = mag(wie, postvak, recht);
     const eigenPostvak = busVan(wie) === busVan(postvak);
     if (REDEN_NODIG.includes(recht) && !kap(reden, 300)) {
       if (!eigenPostvak || recht !== 'exporteren') {
         const uit = { ok: false, waarom: 'Hiervoor is een reden nodig; die wordt vastgelegd in het journaal.' };
-        if (!eigenPostvak) log(wie, 'geweigerd: ' + recht, postvak, null, { waarom: uit.waarom });
+        if (!eigenPostvak) blijvend(() => log(wie, 'geweigerd: ' + recht, postvak, null, { waarom: uit.waarom }));
         return uit;
       }
     }
-    if (!eigenPostvak) log(wie, (r.ok ? '' : 'geweigerd: ') + recht, postvak, reden, r.ok ? {} : { waarom: r.waarom });
+    if (!eigenPostvak) blijvend(() => log(wie, (r.ok ? '' : 'geweigerd: ') + recht, postvak, reden, r.ok ? {} : { waarom: r.waarom }));
     return r;
   }
 

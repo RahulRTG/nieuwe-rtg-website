@@ -27,6 +27,8 @@ module.exports = ({ accounts, crypto, schoon, leeftijdVan, pasAppOk, PAS_FOUT })
        aanmelding te weigeren. */
     const telefoon = phone.replace(/\D/g, '').length >= 8 ? phone : null;
     if (password.length < 6) return { status: 400, error: 'Wachtwoord moet minstens 6 tekens zijn.' };
+    // Een naam met een apenstaartje leest als het adres van iemand, en die ander hoeft u niet te zijn.
+    if (String(req.body.username || '').includes('@')) return { status: 400, error: 'Een gebruikersnaam heeft geen @. Inloggen met uw e-mailadres kan altijd.' };
     // de geboortedatum bepaalt de leeftijdsgroep en dus wat er opengaat
     // (15-17 alleen met toestemming van ouder/voogd); het paspoort komt pas later,
     // bij een bestelling of reservering waar een derde partij bij komt

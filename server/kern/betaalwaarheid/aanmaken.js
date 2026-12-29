@@ -7,7 +7,11 @@ module.exports = function maakBetaalwaarheidAanmaker(deps) {
     const centen = Math.round(Number(invoer.centen));
     if (!actor || !idem) throw new Error('Betaling mist een eigenaar of idempotentiesleutel.');
     if (!Number.isFinite(centen) || centen <= 0) throw new Error('Betaling mist een geldig bedrag.');
-    const id = idVan(actor, idem), bestaand = doos()[id];
+    let id = idVan(actor, idem);
+    // `opnieuw`: een geweigerde of geannuleerde betaling is af, en een volgende poging op dezelfde knop is een nieuwe
+    const af = r => r && [STATUS.GEWEIGERD, STATUS.GEANNULEERD].includes(r.status);
+    for (let n = 2; invoer.opnieuw && af(doos()[id]); n++) id = idVan(actor, idem + '|' + n);
+    const bestaand = doos()[id];
     if (bestaand) {
       if (bestaand.actor !== actor || bestaand.centen !== centen ||
         bestaand.bronRef !== String(invoer.bronRef || ''))

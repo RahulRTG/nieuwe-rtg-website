@@ -29,20 +29,14 @@ const fs = require('fs');
 const path = require('path');
 const regels = require('./archiefregels');
 
+const { dagenVan, grensVan } = regels;
+
 module.exports = function maakArchief({ db, save, DATA_DIR }) {
-  // De archiefgrens (dagen) is instelbaar: een runtime-waarde die de eigenaar
-  // op de technische pagina zet (db.data.techniek.archiefDagen) wint, anders de
-  // omgevingsvariabele, anders 92. Minimaal 1 dag, zodat de lopende dag altijd
-  // levend blijft. Zo kun je het live-venster bijstellen zonder herstart.
-  const STANDAARD = Math.max(1, Number(process.env.RTG_ARCHIEF_DAGEN || 92));
   const MAP = path.join(DATA_DIR, 'archief');
   const KLAAR = { geserveerd: 1, geweigerd: 1, terugbetaald: 1, bezorgd: 1, opgehaald: 1 };
   const NUL = { aantal: 0, omzetBetaald: 0, perZaak: {}, perMaand: {} };
 
-  function dagen() {
-    const t = db.data.techniek && Number(db.data.techniek.archiefDagen);
-    return Number.isFinite(t) && t >= 1 ? Math.min(3650, Math.round(t)) : STANDAARD;
-  }
+  const dagen = () => dagenVan(db.data);
   function zetDagen(n) {
     const v = Math.min(3650, Math.max(1, Math.round(Number(n))));
     if (!Number.isFinite(v)) return dagen();
@@ -58,24 +52,33 @@ module.exports = function maakArchief({ db, save, DATA_DIR }) {
     return (db.data.archief && db.data.archief.orders) || NUL;
   }
 
+  /* Wat al op schijf staat terwijl de levende kast het nog had. Botst het vastleggen
+     hieronder, dan draait de ronde opnieuw (./lib/klokbeurt.js) en hoort hetzelfde ticket
+     niet nog een keer in het maandbestand. */
+  const opSchijf = new Set();
+
   function archiveerNu() {
     if (!db.writable) return { verplaatst: 0 };
-    const grens = Date.now() - dagen() * 86400000;
+    const grens = grensVan(db.data);
     const blijven = [], weg = [];
     for (const o of db.data.orders || []) {
       (KLAAR[o.status] && new Date(o.at).getTime() < grens ? weg : blijven).push(o);
     }
-    if (!weg.length) return { verplaatst: 0 };
+    if (!weg.length) { opSchijf.clear(); return { verplaatst: 0 }; }
 
     // 1) eerst duurzaam naar schijf, per maandbestand (append-only JSONL)
     fs.mkdirSync(MAP, { recursive: true, mode: 0o700 });
     const perBestand = new Map();
     for (const o of weg) {
+      if (o.ref && opSchijf.has(o.ref)) continue;
       const m = String(o.at).slice(0, 7) || 'onbekend';
       if (!perBestand.has(m)) perBestand.set(m, []);
       perBestand.get(m).push(o);
     }
-    for (const [m, orders] of perBestand) regels.voegToe(path.join(MAP, 'orders-' + m + '.jsonl'), orders);
+    for (const [m, orders] of perBestand) {
+      regels.voegToe(path.join(MAP, 'orders-' + m + '.jsonl'), orders);
+      for (const o of orders) if (o.ref) opSchijf.add(o.ref);
+    }
 
     // 2) dan de tellerstaat bijwerken en de levende kast verkleinen
     const a = db.data.archief = db.data.archief || {};

@@ -38,6 +38,7 @@
 'use strict';
 
 const klok = require('../../lib/klok');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const STAND = { GROEN: 'GROEN', AMBER: 'AMBER', ROOD: 'ROOD',
   QUARANTAINE: 'QUARANTAINE', ONGEMETEN: 'ONGEMETEN' };
@@ -57,17 +58,25 @@ function maakGezondheid({ db, save, nu }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/commercie/capgezondheid', bezit: { capGezondheid: 'kaart' } });
   function alles() { return eigen.bak('capGezondheid'); }
 
+  const leeg = (k) => ({ cap: k, goed: 0, mis: 0, vensterAt: tijd(), roodSinds: null,
+    quarantaine: null, laatsteFout: null, verloop: [] });
+
   function rij(cap) {
     const k = String(cap || '');
     const R = alles();
-    if (!R[k]) R[k] = { cap: k, goed: 0, mis: 0, vensterAt: tijd(), roodSinds: null,
-      quarantaine: null, laatsteFout: null, verloop: [] };
+    if (!eigenVeld(R, k)) R[k] = leeg(k);
     /* Het venster rolt: bij de eerste meting na een uur beginnen de tellers
        opnieuw. Geen timer, want een timer in een kernmodule is een tweede
        levenscyclus die niemand aanzet of uitzet. */
     const r = R[k];
     if (tijd() - r.vensterAt >= VENSTER_MS) { r.goed = 0; r.mis = 0; r.vensterAt = tijd(); }
     return r;
+  }
+
+  /* KIJKEN legt geen rij aan en draait het venster niet door: dat doet wie meldt of beslist, en die bewaart. */
+  function beeld(cap) {
+    const k = String(cap || ''), r = eigenVeld(eigen.kijk('capGezondheid'), k) || leeg(k);
+    return tijd() - r.vensterAt >= VENSTER_MS ? { ...r, goed: 0, mis: 0 } : r;
   }
 
   /* MELDEN. De aanroeper zegt of het lukte; deze laag telt en rekent de stand.
@@ -115,6 +124,7 @@ function maakGezondheid({ db, save, nu }) {
     if (t.length < 10) return { status: 400, error: 'Quarantaine vraagt een reden: wat is er aan de hand?' };
     const wie = String(door || '').slice(0, 60);
     if (!wie) return { status: 400, error: 'Wie zet dit onderdeel dicht?' };
+    if (!kanSleutel(cap)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(cap);
     zetQuarantaine(r, t, wie);
     save();
@@ -127,6 +137,7 @@ function maakGezondheid({ db, save, nu }) {
   function geefVrij(cap, door) {
     const wie = String(door || '').slice(0, 60);
     if (!wie) return { status: 400, error: 'Wie geeft dit onderdeel vrij?' };
+    if (!kanSleutel(cap)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(cap);
     if (!r.quarantaine) return { status: 409, error: 'Dit onderdeel staat niet in quarantaine.' };
     r.verloop.unshift({ at: tijd(), wat: 'vrijgegeven', reden: null, door: wie });
@@ -142,7 +153,7 @@ function maakGezondheid({ db, save, nu }) {
   /* DE VRAAG VAN DE AANROEPER, en zij gaat over EEN onderdeel. Er is geen
      variant die "alles" beantwoordt; zie de kop. */
   function mag(cap) {
-    const r = rij(cap);
+    const r = beeld(cap);
     if (r.quarantaine)
       return { door: false, stand: STAND.QUARANTAINE,
         error: 'Dit onderdeel staat tijdelijk uit: ' + r.quarantaine.reden,
@@ -151,7 +162,7 @@ function maakGezondheid({ db, save, nu }) {
   }
 
   function stand(cap) {
-    const r = rij(cap);
+    const r = beeld(cap);
     const n = r.goed + r.mis;
     return { cap: r.cap, stand: r.quarantaine ? STAND.QUARANTAINE : rekenStand(r),
       goed: r.goed, mis: r.mis, metingen: n, deelMis: n ? r.mis / n : null,
@@ -159,7 +170,7 @@ function maakGezondheid({ db, save, nu }) {
       verloop: r.verloop.slice(0, 5) };
   }
 
-  function lijst() { return Object.keys(alles()).sort().map(stand); }
+  function lijst() { return Object.keys(eigen.kijk('capGezondheid')).sort().map(stand); }
 
   /* De twee dingen die zichtbaar horen te blijven: wat er dicht staat, en wat
      er ONGEMETEN is. Dat tweede is geen storing maar het is ook geen groen, en

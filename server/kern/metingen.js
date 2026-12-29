@@ -26,6 +26,7 @@
 const { magHerkomst } = require('./herkomst');
 const klok = require('../lib/klok');
 const { datumIn: dagVan } = require('./tijdzone');
+const { eigenVeld } = require('./util');
 
 const MAX_DAGEN = 400;      // per onderwerp per lid
 const { VENSTER, ONDERWERPEN, beeldVan } = require('./metingen-beeld');
@@ -48,7 +49,7 @@ module.exports = ({ db, save }) => {
      en dan is het hele onderscheid weg. */
   function metingSchrijf(key, body, bron, nu = klok.datum(), door = null) {
     const onderwerp = String(body.onderwerp || '');
-    const def = ONDERWERPEN[onderwerp];
+    const def = eigenVeld(ONDERWERPEN, onderwerp);
     if (!def) return { status: 404, error: 'Dit meet RTG niet.' };
     if (!magHerkomst(bron)) return { status: 400, error: 'Onbekende herkomst voor deze meting.' };
 
@@ -83,7 +84,7 @@ module.exports = ({ db, save }) => {
      wissen en niet alleen kunnen overschrijven met een leugen. */
   function metingWeg(key, body, nu = klok.datum()) {
     const onderwerp = String(body.onderwerp || '');
-    if (!ONDERWERPEN[onderwerp]) return { status: 404, error: 'Dit meet RTG niet.' };
+    if (!eigenVeld(ONDERWERPEN, onderwerp)) return { status: 404, error: 'Dit meet RTG niet.' };
     const op = String(body.op || dagVan(nu));
     const rijen = rijenVan(key, onderwerp);
     const i = rijen.findIndex(r => r.op === op);

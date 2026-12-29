@@ -12,6 +12,17 @@ Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
 ### Aanvaarding is geen voltooiing — vervolg op efa674493
 
+Voorbereiding op `70a2ee47e` volledig VOORBEREID: achttien broncontroles en
+alle geselecteerde registercontroles groen. Brede scope vereist CI_FULL_REQUIRED;
+dit is geen mergebewijs. Main `152d98cba` (PR #834) wordt geïntegreerd.
+Geen overlap in de gewijzigde stuurcode; registerconflicten herleid tot hun
+eigenaars. De vier branchmutatiemetingen blijven naast die van main behouden.
+De normen komen ongewijzigd uit main. Routedekking is expliciet een unie van
+historische waarnemingen uit beide branches, geen nieuwe volledige suite.
+Andere asynchrone domeincontracten dan HTTP 202 blijven buiten deze reparatie.
+Na integratie: 237 gerichte tests groen, nul skips, inclusief Office en
+contextoverdracht. Volledige voorbereiding van de mergekandidaat volgt.
+
 HTTP 202 werd als verwerkte handeling geteld. De echte HTTP-regressie faalt
 vóór herstel op de bon (gelukt=true). RouteUitkomst onderscheidt nu aanvaarde
 verwerking van voltooiing. Lusstap bewaart dit en stopt de opdracht bij een

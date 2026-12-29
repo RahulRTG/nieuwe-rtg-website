@@ -50,6 +50,7 @@ const OVERGANG = {
 const KALIBRATIE_MAANDEN = 24;                     // daarna is een meting geen meting meer
 const BUFFER_DAGEN = 30;                           // zo ver mag een doos nabestellen
 
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { d, save, schoon, nu, nodes, seintje, sleutels } = ctx;
 
@@ -60,7 +61,7 @@ module.exports = (ctx) => {
      dat hij van vóór de registratie is -- in plaats van te doen alsof zijn
      herkomst bekend is. */
   function paspoort(serial) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     if (!n) return null;
     const p = paspoorten();
     if (!p[n.serial]) {
@@ -90,7 +91,7 @@ module.exports = (ctx) => {
      tussenstappen mee -- want dat zijn precies de stappen waarin iemand hem
      heeft nagekeken. */
   function apparaatFase({ serial, fase, wie, notitie }) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     if (!n) return { status: 404, error: 'Onbekende Stadsdoos.' };
     const pp = paspoort(n.serial);
     const doel = String(fase || '');
@@ -116,7 +117,7 @@ module.exports = (ctx) => {
   /* Sleutelrotatie. De nieuwe sleutel (met vervaldatum en manifestsleutel)
      wordt EEN keer getoond; de oude overlapt kort, zie ./doossleutel.js. */
   function sleutelNieuw({ serial, wie }) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     if (!n) return { status: 404, error: 'Onbekende Stadsdoos.' };
     if (n.demo) return { status: 400, error: 'Een demodoos heeft geen sleutel; die bestaat alleen op papier.' };
     const pp = paspoort(n.serial);
@@ -148,7 +149,7 @@ module.exports = (ctx) => {
       stadVloot: () => ({ status: 200, fasen: FASEN, overgangen: OVERGANG, updates: updates().slice(0, 10),
         kalibratieGeldigMaanden: KALIBRATIE_MAANDEN, apparaten: vloot() }),
       stadPaspoort: ({ serial }) => {
-        const n = nodes()[String(serial || '')];
+        const n = eigenVeld(nodes(), serial);
         return n ? { status: 200, paspoort: publiek(paspoort(n.serial), n) } : { status: 404, error: 'Onbekende Stadsdoos.' };
       },
       stadFaseZet: apparaatFase,

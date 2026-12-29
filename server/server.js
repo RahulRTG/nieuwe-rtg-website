@@ -3,9 +3,9 @@
    De kern werkt zonder model. Vrije taal kan lokaal via LOCAL_AI_URL; externe
    aanbieders zijn optionele, expliciete uitwijk. */
 
-/* Fail vóór ieder ander onderdeel wanneer de ingebouwde SQLite-runtime mist;
-   config/node-versie.js bezit de versiegrens en de uitleg. */
+/* Eerst: zonder de ingebouwde SQLite-runtime start er niets (config/node-versie.js). */
 require('./config/node-versie').eisOndersteundeNode();
+require('./lib/voorouderslot').sluit(); // vóór iedere module
 
 const { idVanKey } = require('./lib/lidsleutel');
 
@@ -113,17 +113,9 @@ const { betaalWaarheid, betaalRegie } = require('./opzet/betaalketen')({
    zie opzet/inzagespoor.js. */
 require('./opzet/inzagespoor')({ db, save, bijeen, inBundel, persistentieStand });
 
-/* Is het eigenaarschap ooit overgedragen vanuit de boardroom, dan staat de
-   opvolger in de database. Dat zetten we hier meteen terug in de eigenaar-
-   module, VOOR de routers geladen worden. Anders zou het platform na een
-   herstart terugvallen op het startadres en zou de vorige eigenaar er weer
-   doorheen komen, terwijl de nieuwe buiten staat. */
-try {
-  const bewaard = db.data && db.data.techniek && db.data.techniek.eigenaarEmail;
-  if (bewaard && eigenaar.zetEigenaarEmail(bewaard)) {
-    console.log('[eigenaar] overgedragen eigenaarschap hersteld: ' + eigenaar.eigenaarEmail());
-  }
-} catch (e) {}
+/* Is het eigenaarschap overgedragen vanuit de boardroom, dan staat de opvolger in de database; ./eigenaar.js
+   leest hem daar elke keer, ook als PostgreSQL de stand pas na het starten laadt. */
+eigenaar.volg(() => db.data && db.data.techniek && db.data.techniek.eigenaarEmail);
 /* accounts.init() draait ook de schemamigraties (server/migraties), dus de
    sso- en scim-tabellen komen daar vandaan. Ze stonden hier even als losse
    aanroep; twee plekken die hetzelfde schema maken is precies hoe ze uit elkaar
@@ -337,8 +329,8 @@ const { logInlog, securityLogKeten } =
    schrijven dus in hetzelfde journaal en zien elkaars regels. Wat NIET mag is
    twee verschillende opslagplekken, en die zijn er niet.
 
-   Deze instantie LEEST alleen: het kantoor het hele spoor, een lid zijn eigen
-   regels. Zij krijgt dus geen sleutel voor de afdruk. */
+   Deze instantie leest, en schrijft alleen regels met een naam (`leg`). Die dragen
+   geen afdruk; zij krijgt dus geen sleutel. */
 const handelingsspoor = require('./lib/handelingsspoor')({ db, save });
 
 /* DE ANKERDIENST: het ene getal dat naar buiten moet. Waarom, en waarom hij zelf
@@ -919,12 +911,12 @@ const {
   isRetail: retailIsRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop,
   klantProfiel, zetKlantMaten, voegKlantnotitie, wishlistToggle, legApart, mijnApart,
   vraagPaskamer, paskamerBreng, stuurStyling, mijnStyling, verkoop: retailVerkoop,
-  verkoopTerug: retailVerkoopTerug, prijsVan: retailPrijsVan,
-  annuleerVerkoop: retailAnnuleer, bonBeeld: retailBon, ANNULEERGRONDEN,
+  prijsVan: retailPrijsVan,
+  annuleerVerkoop: retailAnnuleer, bonBeeld: retailBon, openBonnen, ANNULEERGRONDEN,
   voorraadZoek, retailStats, retailState, catalogus: retailCatalogus
 } = maakRetail({
   db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer,
-  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts
+  sseToSupplier, sseToOffice, ledenPrijs, gidsHaal, meldWachtlijst, accounts, bewerkCollectie
 });
 
 /* De groothandel-/marktlaag (kern/groothandel.js): een brede B2B/B2C-marktplaats.
@@ -932,7 +924,7 @@ const {
    en aan andere groothandels, zet zijn eigen functies aan/uit, en de AI stelt op
    basis van verkoop + mise-en-place een bijbestelling voor de horeca voor. */
 const {
-  GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghDefaults, ghFunctieAan,
+  GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghKijk, ghFunctieAan,
   ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghMarkt, ghPlaatsBestelling,
   ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend, ghBijbestelVoorstel
 } = maakGroothandel({
@@ -1029,7 +1021,7 @@ betaal.koppelStore(maakIdemRing({ data: () => db.data, naam: 'betaalIdem', save 
 const {
   DP_MIN_CENTEN, DP_MAX_CENTEN, dpBetaalDirect, dpMijnBetalingen,
   dpVerzoekMaak, dpVerzoekenVoor, dpBetaalVerzoek, dpVerzoekIntrek, dpOntvangsten, dpRegistreerMunt, dpRegistreerBevestigd
-} = maakDirectpay({ db, save, crypto, findSupplier, betaal, betaalWaarheid, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, logActivity,
+} = maakDirectpay({ db, save, crypto, findSupplier, betaal, betaalWaarheid, bewerkCollectie, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, logActivity,
   /* De transactie-index voor de twee geldcollecties. Ze werden hier met
      unshift+slice bijgehouden, dus zonder index (O(N) zoeken) en met een
      stille kap op de staart. Nu langs dezelfde weg als orders en boekingen. */
@@ -1479,7 +1471,7 @@ const kern = {
     retail: {
       retailIsRetail, zetCollectie, zetArtikel, pasVoorraad, releaseDrop, klantProfiel, zetKlantMaten,
       voegKlantnotitie, wishlistToggle, legApart, mijnApart, vraagPaskamer, paskamerBreng, stuurStyling,
-      mijnStyling, retailVerkoop, retailVerkoopTerug, retailPrijsVan, retailAnnuleer, retailBon,
+      mijnStyling, retailVerkoop, retailPrijsVan, retailAnnuleer, retailBon,
       ANNULEERGRONDEN, voorraadZoek, retailStats, retailState, retailCatalogus, RETAIL_MATEN,
       RETAIL_SEIZOENEN
     },
@@ -1541,7 +1533,7 @@ const kern = {
      De destructurering hierboven blijft: server.js gebruikt sommige van deze
      namen zelf en geeft ghPlaatsBestelling door aan kern/agent.js. Alleen wat de
      DOMEINEN te zien krijgen, gaat onder een naam. */
-  groothandel: { GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghDefaults,
+  groothandel: { GROOTHANDEL_FUNCTIES, GROOTHANDEL_CATEGORIEEN, ghIsGroothandel, ghKijk,
     ghFunctieAan, ghFunctieLijst, ghZetFunctie, ghZetProduct, ghZetVoorraad, ghMarkt,
     ghPlaatsBestelling, ghOrderVerder, ghAnnuleer, ghMijnBestellingen, ghInkomend,
     ghBijbestelVoorstel },
@@ -1661,7 +1653,7 @@ const { server, backupData } = require('./opzet/start')({
   checkpointSqlite, checkpointGrootboek,
   initRealtime, startGedeeld, startSqliteSync,
   startPostgres: startPostgresMetToegang, flushBijAfsluiten,
-  DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer,
+  DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, openBonnen,
   // voor de kappen in de onderhoudsronde: een weggeknipte snap heeft ook een
   // bestand op schijf (zie kern/kappen.js)
   media

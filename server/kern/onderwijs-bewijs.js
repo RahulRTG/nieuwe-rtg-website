@@ -21,6 +21,7 @@
       stukken per doel; wat eruit valt, valt eruit omdat het oud is en niet
       omdat het slecht uitkwam. */
 const BEWIJSSOORTEN = {
+  __proto__: null,
   oefening: { naam: 'oefensessie', zelf: true },
   huiswerk: { naam: 'oefen-huiswerk', zelf: true },
   praktijk: { naam: 'praktijkopdracht', zelf: true },
@@ -35,6 +36,7 @@ const MAX_BEWIJS = 20;
    laten zien"). Het opschuiven van de reeks zelf gebeurt daar en nergens
    anders, anders heeft het rooster twee eigenaren. */
 const { begin, uitstel } = require('./onderwijs-geheugen');
+const { eigenVeld, kanSleutel } = require('./util');
 
 /* De beheersing volgt UIT het bewijs en wordt nooit opgeslagen: een
    opgeslagen oordeel raakt los van waar het op stoelde. */
@@ -58,12 +60,12 @@ function beheersingVan(rij) {
 
 /* paspoort/save/nu/scho komen uit onderwijs.js: dit is dezelfde opslag, geen
    tweede administratie naast het paspoort. */
-function maakBewijs({ paspoort, save, nu, scho }) {
+function maakBewijs({ paspoort, kijk, save, nu, scho }) {
   function doelBehaald(key, d, opties) {
     d = d || {}; opties = opties || {};
     // valideer de RAUWE invoer: rommel wordt geweigerd, niet stilletjes verbouwd
     const doel = String(d.doel == null ? '' : d.doel).trim();
-    if (!/^[a-z0-9][a-z0-9.-]{1,79}$/.test(doel)) return { status: 400, error: 'Geef een geldig leerdoel-id.' };
+    if (!/^[a-z0-9][a-z0-9.-]{1,79}$/.test(doel) || !kanSleutel(doel)) return { status: 400, error: 'Geef een geldig leerdoel-id.' };
     const soort = String((d.bewijs && d.bewijs.soort) || d.soort || '').trim();
     if (soort && !Object.prototype.hasOwnProperty.call(BEWIJSSOORTEN, soort))
       return { status: 400, error: 'Onbekend soort bewijs. Kies: ' + Object.keys(BEWIJSSOORTEN).join(', ') + '.' };
@@ -101,9 +103,9 @@ function maakBewijs({ paspoort, save, nu, scho }) {
      beantwoorden. Hier staat het antwoord: het bewijs zelf, op volgorde. */
   function bewijsVan(key, d) {
     const doel = String((d && d.doel) || '').trim();
-    const p = paspoort(key);
+    const p = kijk(key);
     if (doel) {
-      const rij = p.doelen[doel];
+      const rij = eigenVeld(p.doelen, doel);
       if (!rij) return { status: 404, error: 'Dit leerdoel staat (nog) niet in je paspoort.' };
       return { ok: true, doel, sinds: rij.op, beheersing: beheersingVan(rij),
         bewijs: (rij.bewijs || []).slice().reverse(),

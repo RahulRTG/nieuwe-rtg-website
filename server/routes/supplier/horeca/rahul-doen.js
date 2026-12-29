@@ -22,6 +22,7 @@
    mise-berekening geven; hem eruit tillen is een eigen snede. Tot die tijd
    levert hij een bon en verder niets, en dat staat er ook bij. */
 'use strict';
+const { eigenVeld } = require('../../../kern/util');
 
 module.exports = (kern) => {
   const { schoon, horeca, keuken } = kern;
@@ -35,9 +36,10 @@ module.exports = (kern) => {
   const regelVan = (rek, regelId) => (rek.regels || []).find((x) => x.id === String(regelId || ''));
 
   return {
+    __proto__: null,
     /* ---- geld: binnen de grens van de zaak, anders na bevestiging ---- */
     'korting.toekennen': (h, g, wie) => {
-      const rek = h.rekeningen[String((g || {}).rekeningId || '')];
+      const rek = eigenVeld(h.rekeningen, (g || {}).rekeningId);
       if (!rek) return { error: 'Deze rekening kennen we niet.' };
       if (rek.status !== 'open') return { error: 'Deze rekening is al ' + rek.status + '.' };
       const reden = schoon((g || {}).reden, 80);
@@ -62,7 +64,7 @@ module.exports = (kern) => {
        bord doorloopt op informatie die een model heeft aangeraakt, en dat is
        precies wat niet mag. */
     'allergie.aanpassen': (h, g, wie) => {
-      const rek = h.rekeningen[String((g || {}).rekeningId || '')];
+      const rek = eigenVeld(h.rekeningen, (g || {}).rekeningId);
       if (!rek) return { error: 'Deze rekening kennen we niet.' };
       const regel = regelVan(rek, (g || {}).regelId);
       if (!regel) return { error: 'Die regel staat niet op deze rekening.' };

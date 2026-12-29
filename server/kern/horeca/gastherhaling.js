@@ -39,7 +39,7 @@ function bewezen(rekening, rekeningen) {
   return true;
 }
 
-module.exports = ({ H, nu, schoon }) => {
+module.exports = ({ H, Hlees, nu, schoon }) => {
   function zoek(zaak, rekening, deelnemer, handeling, idem, inhoud) {
     const bewaard = rekening.gastherhaling;
     if (!bewezen(rekening, H(zaak).rekeningen)) return { fout: herstel() };
@@ -81,7 +81,24 @@ module.exports = ({ H, nu, schoon }) => {
       at: nu(), stand: 'voltooid', uit: kopie(uit) };
     return uit;
   }
-  return { zoek, begin, leg };
+  /* DEZELFDE KNOP NOG EENS, BIJ BEZORGEN EN AFHALEN. Een sleutel hoort bij een rekening, en daar
+     opent elke nieuwe bestelling er een. De opdracht wordt dus over de rekeningen heen gezocht.
+     Alleen kijken; van wie de bestelling is gaat de aanroeper na (routes/gast/herhaling-buiten.js).
+     HALF: de gerechten staan er, maar de bestelling kreeg nog geen tijd. Dan is dezelfde sleutel geen
+     herhaling van iets dat klaar is: zij maakt de bestelling af. */
+  function vind(zaak, idem) {
+    const s = schoon(idem, 80);
+    if (!s) return null;
+    for (const r of Object.values(Hlees(zaak).rekeningen))
+      for (const i of Object.values((r.gastherhaling || {}).intenties || {}))
+        if (i && i.stand === 'voltooid' && i.context.handeling === 'bestel' && i.context.idem === s) return i;
+    return null;
+  }
+  function zetHalf(zaak, idem, half) {
+    const i = vind(zaak, idem);
+    if (i && half) i.half = true; else if (i && i.half) delete i.half;
+  }
+  return { zoek, begin, leg, vind, zetHalf };
 };
 module.exports.nieuw = nieuw;
 module.exports.bewezen = bewezen;

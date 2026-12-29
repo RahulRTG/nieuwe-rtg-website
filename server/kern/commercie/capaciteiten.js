@@ -36,7 +36,7 @@
 
 /* De capabilities. Elke regel zegt wat hij betekent, want een sleutel zonder
    uitleg wordt bij de eerste twijfel verkeerd geraden. */
-const CAPS = {
+const CAPS = { __proto__: null,
   can_use_workos: 'het Werk OS: roosters, taken, werkplekken',
   can_manage_staff: 'personeel: contracten, uren, salaris',
   can_use_pos: 'de kassa en het afrekenen ter plaatse',

@@ -12,7 +12,7 @@ module.exports = (wctx) => {
     const b = req.body || {};
     const sess = rtf.verifieerProfiel(b.code, b.token);
     if (!sess || sess.gast) return res.status(403).json({ error: 'Log opnieuw in bij je gezin.' });
-    if (!rtf.magSolliciteren(sess.p.groep)) return res.status(403).json({ error: 'Werkmatches zijn beschikbaar vanaf 16 jaar.' });
+    if (!rtf.magSolliciteren(sess.groep)) return res.status(403).json({ error: 'Werkmatches zijn beschikbaar vanaf 16 jaar.' });
     const alle = werving.talent(); // pas vastgezet als er werkelijk een interesse bij komt
     const code = String(b.code).toUpperCase();
     const bestaand = alle.find(x => x.vacatureId === b.vacatureId && x.rtf && x.rtf.code === code && x.rtf.profielId === sess.p.id);
@@ -26,7 +26,7 @@ module.exports = (wctx) => {
       if (gevonden) { vac = gevonden; zaak = findSupplier(supplierCode); break; }
     }
     if (!vac || !zaak) return res.status(404).json({ error: 'Deze vacature staat niet meer open.' });
-    const lft = rtf.groepLeeftijd(sess.p.groep);
+    const lft = rtf.groepLeeftijd(sess.groep);
     if (!(lft >= vac.minLeeftijd)) return res.status(403).json({ error: 'Deze vacature vraagt een hogere leeftijd.' });
     if (bestaand) return res.json({ ok: true, interesse: { id: bestaand.id, status: bestaand.status } });
     const cv = b.cv && typeof b.cv === 'object' ? b.cv : {};

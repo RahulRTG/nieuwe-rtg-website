@@ -32,7 +32,7 @@ const GRENZEN = {
 };
 
 // wat een chauffeur tijdens zijn dienst kan registreren; de CDT kent deze soorten
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   rijden: { naam: 'Rijden', telt: ['arbeid', 'rij'] },
   ander: { naam: 'Andere werkzaamheden', telt: ['arbeid'] },
   beschikbaar: { naam: 'Beschikbaarheidsdienst', telt: ['arbeid'] },

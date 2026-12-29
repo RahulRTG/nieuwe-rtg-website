@@ -31,6 +31,7 @@
 'use strict';
 
 const { EISEN } = require('./persoonseis');
+const { demoPersoneelswachtwoord } = require('../testomgeving');
 
 /* Een demo-e-mailadres dat bij deze ene persoon hoort en bij elke start
    hetzelfde is. Zonder die vastigheid maakt elke herstart een nieuw account en
@@ -73,7 +74,7 @@ function zaaiPapieren({ db, save, accounts, findSupplier, log }) {
           let u = accounts.findByLogin(email);
           if (!u) {
             u = accounts.createUserZaai({ username: email.split('@')[0], email,
-              password: process.env.DEMO_STAFF_PASS || 'werk', tier: 'rtg', realName: st.name });
+              password: demoPersoneelswachtwoord(), tier: 'rtg', realName: st.name });
             accountsGemaakt++;
           }
           /* De identiteit is VASTGESTELD, want dat is wat het genre vraagt. In de

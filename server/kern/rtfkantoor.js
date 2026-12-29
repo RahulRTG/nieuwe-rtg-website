@@ -12,7 +12,7 @@ module.exports = ({ db, save, crypto, anthropic }) => {
   const tel = x => lijst(x).length;
   const recent = (x, veld, dagen) => lijst(x).filter(i => i && i[veld] && (nu() - new Date(i[veld]).getTime()) < dagen * 86400000).length;
 
-  const AFDELINGEN = require('./rtfkantoor-data')({ d, lijst, tel, recent });
+  const AFDELINGEN = { __proto__: null, ...require('./rtfkantoor-data')({ d, lijst, tel, recent }) };
   const KAMER_IDS = Object.keys(AFDELINGEN);
 
   function taken(afd) {

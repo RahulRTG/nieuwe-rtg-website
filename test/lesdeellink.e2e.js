@@ -113,7 +113,10 @@ test('een leerling komt via de deellink van het bord in de les, en het geheim bl
       const roteer = bord.waitForResponse((r) => r.url().endsWith('/api/foundation/les/code/roteer'));
       // De statische knop heet nog Kopieer. Pas de geladen schoolsessie
       // verklaart de echte actie Nieuwe lescode en sluit haar handler aan.
-      await bord.getByRole('button', { name: 'Nieuwe lescode', exact: true }).click();
+      /* De klik krijgt minder tijd dan het antwoord. Op 29 december 2026 zakte dit
+         in de CI op het antwoord, en bleef onbekend of er wel geklikt was; blijft
+         nu de klik hangen, dan zegt de uitval waarop. */
+      await bord.getByRole('button', { name: 'Nieuwe lescode', exact: true }).click({ timeout: 20000 });
       assert.equal((await roteer).status(), 200, 'de lescode is vernieuwd');
       await wachtTot(bord, () => /^LES\.[A-F0-9]{32}$/.test(document.querySelector('#lesCode').textContent), null, { wat: 'de lescode op het bord' });
       const lescode = await bord.evaluate(() => document.querySelector('#lesCode').textContent);

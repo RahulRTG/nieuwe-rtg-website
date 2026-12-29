@@ -564,3 +564,19 @@ test('12. alles-uit doet het in EEN handeling, en zegt wat er nooit uit kan', as
   assert.ok(uit.body.stand.altijd.some(a => /eveiliging/.test(a.naam)),
     'beveiligingswaarschuwingen staan niet op de lijst van wat nooit uit kan');
 });
+
+/* Aan een geweigerde poging ziet een lid dat iemand anders aan zijn account zit. Het spoor van geslaagde
+   schrijfacties noemt haar niet, dus deze regel schrijft het scherm zelf. */
+test('13. een geweigerde poging staat in het eigen dossier: wat en waarom, en niet wat er is ingetikt', async () => {
+  const lid = await nieuwLid(), ander = await nieuwLid();
+  const dossier = async (l) => (await api('/api/privacy/export', {}, l.token)).body.handelingen;
+  assert.equal((await dossier(lid)).regels.some(r => r.wat), false);
+
+  assert.equal((await api('/api/mijn/tweefactor/begin', { huidig: 'niet-dit-wachtwoord' }, lid.token)).status, 403);
+  const eigen = await dossier(lid), regels = eigen.regels.filter(r => r.wat);
+  assert.deepEqual(regels.map(r => [r.wat, r.reden, r.pad]),
+    [['tweefactor-geweigerd', 'wachtwoord', '/api/mijn/tweefactor/begin']]);
+  assert.equal(eigen.keten.ok, true);
+  assert.ok(!JSON.stringify(eigen).includes('niet-dit-wachtwoord'));
+  assert.equal((await dossier(ander)).regels.some(r => r.wat), false, 'een ander lid leest andermans poging');
+});

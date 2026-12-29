@@ -17,5 +17,7 @@ module.exports = ({ db, standaardScope, standaardMoment }) => {
     const p = db.data.onboarding && db.data.onboarding.profielen && db.data.onboarding.profielen[pid];
     return p || { velden: {}, ondertekend: {} };
   }
-  return { scopeLezen, profielLezen, normaliseerScope };
+  // alle profielen, voor de tellingen van het kantoor: tellen legt niets aan
+  const profielen = () => (db.data.onboarding && db.data.onboarding.profielen) || {};
+  return { scopeLezen, profielLezen, profielen, normaliseerScope };
 };

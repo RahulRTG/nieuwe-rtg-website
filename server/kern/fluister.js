@@ -124,7 +124,7 @@ module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, an
   /* Sparren (kern/fluister/sparren.js): Rahul denkt mee om het idee beter te
      maken (niet om zijn gelijk te halen), en komt op een geparkeerde gedachte
      terug als je rustig thuis bent met een lege agenda. */
-  const sparren = require('./fluister/sparren')({ db, save, schoon, notify, van, nu });
+  const sparren = require('./fluister/sparren')({ db, save, schoon, notify, van, kijk, nu });
   ctx.sparHouding = sparren.sparHouding;
   ctx.sparParkeer = sparren.parkeer;
 

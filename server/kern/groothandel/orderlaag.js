@@ -6,7 +6,7 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, anthropic, bijGeleverd,
     GH_FUNCTIES, GH_KETEN, GH_KLAAR, CATEGORIEEN,
-    id, nu, schoon, getal, isGroothandel, defaults, functieAan, klantSoortVan, functieVoorKlant, prijsVoor } = ctx;
+    id, nu, schoon, getal, isGroothandel, defaults, kijk, functieAan, klantSoortVan, functieVoorKlant, prijsVoor } = ctx;
   const { functieLijst, zetFunctie, zetProduct, zetVoorraad, orders, actieveGroothandels, publiekProduct, markt } = ctx;
   const { publiekeOrder, mijnBestellingen, inkomend } = require('./orderbeeld')({ orders, klantSoortVan, GH_KLAAR });
   function plaatsBestelling(groothandelCode, koper, regelsIn, opts) {
@@ -135,7 +135,7 @@ module.exports = (ctx) => {
   /* Het slimme bijbestelvoorstel is een eigen onderwerp (verkoopdata lezen,
      schatten, matchen) en woont daarom in ./bijbestel; deze laag gaat over de
      orderketen zelf. Afgesplitst toen dit bestand de 10 KB passeerde. */
-  const { bijbestelVoorstel } = require('./bijbestel')({ db, findSupplier, isGroothandel, defaults, functieAan, prijsVoor });
+  const { bijbestelVoorstel } = require('./bijbestel')({ db, findSupplier, isGroothandel, kijk, functieAan, prijsVoor });
 
   return { plaatsBestelling, orderVerder, annuleer, mijnBestellingen, inkomend, bijbestelVoorstel };
 };

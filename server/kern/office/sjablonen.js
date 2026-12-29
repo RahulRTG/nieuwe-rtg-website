@@ -9,7 +9,7 @@
    geldbedrag, een percentage of een gewoon getal is, zodat een blad er
    meteen uitziet als een blad en niet als los tekstwerk. */
 
-const SJABLONEN = {
+const SJABLONEN = { __proto__: null,
   /* ---- schrijven ---- */
   memo: { soort: 'tekst', groep: 'Bestuur', titel: 'Directiememo', inhoud: { tekst:
     '<h1>Memo</h1><p><b>Aan:</b> <br><b>Van:</b> <br><b>Datum:</b> <br><b>Betreft:</b> </p>' +

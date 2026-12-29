@@ -10,13 +10,14 @@
 
    De keten: aangemeld -> opvang -> statushouder -> gehuisvest (of vertrek).
    Elke stap is een menselijk besluit; het systeem rekent alleen mee. */
+const { eigenVeld } = require('./util');
 module.exports = ({ db, save, crypto }) => {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
   const locaties = () => { if (!d().opvangLocaties || typeof d().opvangLocaties !== 'object') d().opvangLocaties = {}; return d().opvangLocaties; };
   const dossiers = () => { if (!Array.isArray(d().opvangDossiers)) d().opvangDossiers = []; return d().opvangDossiers; };
 
-  const SOORTEN = { azc: 'Asielzoekerscentrum', nood: 'Noodopvang', gezin: 'Gezinslocatie',
+  const SOORTEN = { __proto__: null, azc: 'Asielzoekerscentrum', nood: 'Noodopvang', gezin: 'Gezinslocatie',
     amv: 'Alleenstaande minderjarigen', pol: 'Procesopvanglocatie', doorstroom: 'Doorstroomlocatie' };
   const FASEN = ['aangemeld', 'opvang', 'statushouder', 'gehuisvest', 'vertrokken'];
   const DIENSTEN = ['school', 'huisarts', 'ggz', 'juridisch', 'taalles', 'werk', 'sport', 'kinderopvang'];
@@ -27,7 +28,7 @@ module.exports = ({ db, save, crypto }) => {
   /* ---------- locaties ---------- */
   function locatieZet(data, id) {
     data = data || {};
-    const bestaand = id ? locaties()[id] : null;
+    const bestaand = id ? eigenVeld(locaties(), id) : null;
     if (id && !bestaand) return { status: 404, error: 'Die locatie bestaat niet.' };
     const naam = schoonTekst(data.naam, 60), plaats = schoonTekst(data.plaats, 60);
     if (!naam || !plaats) return { status: 400, error: 'Geef de locatie een naam en een plaats.' };
@@ -67,7 +68,7 @@ module.exports = ({ db, save, crypto }) => {
   /* ---------- dossiers (op nummer, nooit op naam) ---------- */
   function dossierMaak(data) {
     data = data || {};
-    const l = locaties()[String(data.locatie || '')];
+    const l = eigenVeld(locaties(), data.locatie);
     if (!l) return { status: 404, error: 'Kies een bestaande locatie.' };
     if (!l.open) return { status: 409, error: 'Deze locatie neemt niemand op dit moment op.' };
     const personen = getal(data.personen, 1, 12, 1);

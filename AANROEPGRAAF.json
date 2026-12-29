@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "a28baa568",
+  "commit": "ac7c8ac0b",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6861,7 +6861,7 @@
  "gemeten": {
   "bestanden": 5784,
   "nietGelezen": 0,
-  "aanroepen": 221619,
+  "aanroepen": 221622,
   "kanten": 39837,
   "kantenLokaal": 24121,
   "kantenIngevoerd": 4878,
@@ -6872,7 +6872,7 @@
   "kantenUitFabriek": 631,
   "kantenViaKernZonderSymbool": 4778,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 161779,
+  "onopgelosteAanroepen": 161782,
   "onopgelosteNamen": 16991,
   "onopgelostNaarSoort": {
    "ingebouwd": 45016,
@@ -6880,8 +6880,8 @@
    "kader": 13469,
    "contextobject": 22518,
    "uitgepaktObject": 1841,
-   "lokaleWaarde": 30483,
-   "methodeOpWaarde": 45759,
+   "lokaleWaarde": 30484,
+   "methodeOpWaarde": 45761,
    "overig": 1424
   },
   "opgelostPct": 27,
@@ -35738,7 +35738,7 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 41882
+   "aantal": 41884
   },
   {
    "naam": "require",
@@ -35968,7 +35968,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 41857
+     "aantal": 41859
     },
     {
      "naam": "CallExpression",
@@ -242188,7 +242188,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld-vooruitblik.js",
    "naar": "vooruitblikVanPlan",
    "hoe": "ingevoerd",
-   "lijn": 63
+   "lijn": 64
   },
   {
    "vanBestand": "server/kern/stuur/taakbeeld.js",
@@ -242196,7 +242196,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld-vooruitblik.js",
    "naar": "vooruitblikVanStap",
    "hoe": "ingevoerd",
-   "lijn": 69
+   "lijn": 70
   },
   {
    "vanBestand": "server/kern/stuur/taakbeeld.js",
@@ -242204,7 +242204,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld.js",
    "naar": "tekst",
    "hoe": "lokaal",
-   "lijn": 71
+   "lijn": 72
   },
   {
    "vanBestand": "server/kern/stuur/taakbeeld.js",
@@ -242212,7 +242212,7 @@
    "naarBestand": "server/kern/stuur/bon.js",
    "naar": "uitkomsten",
    "hoe": "ingevoerd",
-   "lijn": 97
+   "lijn": 98
   },
   {
    "vanBestand": "server/kern/stuur/taakbeeld.js",
@@ -242220,7 +242220,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld.js",
    "naar": "planBeeld",
    "hoe": "lokaal",
-   "lijn": 102
+   "lijn": 103
   },
   {
    "vanBestand": "server/kern/stuur/taakbeeld.js",
@@ -242228,7 +242228,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld.js",
    "naar": "aanroepUitkomsten",
    "hoe": "lokaal",
-   "lijn": 103
+   "lijn": 104
   },
   {
    "vanBestand": "server/kern/stuur/taakbeeld.js",
@@ -242236,7 +242236,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld.js",
    "naar": "tekst",
    "hoe": "lokaal",
-   "lijn": 108
+   "lijn": 109
   },
   {
    "vanBestand": "server/kern/stuur/taakbeeld.js",
@@ -242244,7 +242244,7 @@
    "naarBestand": "server/kern/stuur/taakbeeld.js",
    "naar": "aanroepUitkomsten",
    "hoe": "lokaal",
-   "lijn": 135
+   "lijn": 140
   },
   {
    "vanBestand": "server/kern/stuur/toets.js",

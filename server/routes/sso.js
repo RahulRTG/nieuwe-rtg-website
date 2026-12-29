@@ -26,7 +26,6 @@ const oidc = require('../sso/oidc');
 const staat = require('../sso/staat');
 const binnenkomst = require('../sso/binnenkomst');
 const { log } = require('../log');
-const instelling = require('../config/eigen-instelling');
 
 /* Geen destructurering, en dat is geen stijl. scripts/grenzen.js telt elk
    `{ naam } = iets;` in een routebestand als een naam die uit de KERN wordt
@@ -67,12 +66,7 @@ module.exports = (kern) => {
     res.json({ sso: true, org: k.org, naam: k.naam, start: '/api/sso/start?org=' + encodeURIComponent(k.org) });
   });
 
-  /* Hoort deze installatie bij een instelling, dan toont Werk OS haar knop. */
-  app.get('/api/sso/instelling', rem({ windowMs: 60000, limit: 60 }), (req, res) => {
-    const org = instelling.org(), k = org && koppelingen.vind(org);
-    res.set('Cache-Control', 'no-store').json(!org ? { eigen: false } : { eigen: true, naam: k ? k.naam : null,
-      start: k && k.actief ? '/api/sso/' + (require('../sso/saml').samlVan(org) ? 'saml/' : '') + 'start?org=' + encodeURIComponent(org) : null });
-  });
+  require('./sso-instelling')({ app, rem, koppelingen });
 
   /* ---------- 2. de heenreis ---------- */
   app.get('/api/sso/start', rem({ windowMs: 60000, limit: 30 }), async (req, res) => {

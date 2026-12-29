@@ -5,7 +5,7 @@
    Alleen GEBOEKTE regels tellen; wat de bank nog verwacht is geen boeking. */
 'use strict';
 const X = require('../../sso/saml/xml');
-const { naarCenten, datumUit, bruikbaar, stop } = require('./bankbestand-vorm');
+const { bankCenten, datumUit, bruikbaar, stop } = require('./bankbestand-vorm');
 const NS = /^urn:iso:std:iso:20022:tech:xsd:camt\.053\.001\.(\d{2})$/;
 
 function lees(tekst) {
@@ -16,7 +16,7 @@ function lees(tekst) {
   const waarde = (el, ...namen) => { const x = pad(el, ...namen); return x ? X.tekstVan(x).trim() : ''; };
   const bedrag = el => {
     if (!el) return null;
-    return { centen: naarCenten(X.tekstVan(el).trim()), valuta: X.attr(el, 'Ccy') || '' };
+    return { centen: bankCenten(X.tekstVan(el).trim()), valuta: X.attr(el, 'Ccy') || '' };
   };
   const richting = el => {
     const r = waarde(el, 'CdtDbtInd'); if (r !== 'CRDT' && r !== 'DBIT') throw stop('Een bedrag heeft geen richting (CdtDbtInd).');

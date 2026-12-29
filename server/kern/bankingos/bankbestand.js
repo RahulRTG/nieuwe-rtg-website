@@ -11,7 +11,7 @@
 'use strict';
 const crypto = require('node:crypto');
 const camt = require('./camt053'), mt940 = require('./mt940');
-const { naarCenten, datumUit, stop } = require('./bankbestand-vorm');
+const { bankCenten, datumUit, stop } = require('./bankbestand-vorm');
 const MAX_BYTES = 5 * 1024 * 1024;
 
 /* Een verkeerde tekenset verandert referenties. UTF-8 dus streng, en anders de westerse tabel. */
@@ -29,7 +29,7 @@ function csvBedrag(rauw) {
   if (/^\d{1,3}[.,]\d{3}$/.test(t)) throw stop('het bedrag ' + t + ' kan twee dingen betekenen. Schrijf het met twee decimalen.');
   const kaal = /^\d{1,3}(\.\d{3})+(,\d{1,2})?$/.test(t) ? t.replace(/\./g, '') : /^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(t) ? t.replace(/,/g, '') : t;
   if (!/^\d+([.,]\d{1,2})?$/.test(kaal)) throw stop('geen geldig bedrag.');
-  return (m[1] === '-' ? -1 : 1) * naarCenten(kaal);
+  return (m[1] === '-' ? -1 : 1) * bankCenten(kaal);
 }
 function csv(tekst) {
   const regels = tekst.split(/\r?\n/), rijen = [];

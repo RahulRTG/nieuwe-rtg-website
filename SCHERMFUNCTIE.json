@@ -2,8 +2,8 @@
   "soort": "schermfunctie",
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
-    "op": "2026-12-28",
-    "commit": "04126f3b7"
+    "op": "2026-12-29",
+    "commit": "75274491a"
   },
   "bronnen": {
     "schermroutes": {
@@ -6018,7 +6018,7 @@
         "/api/rtf"
       ],
       "zonderServer": false,
-      "inkomend": 9,
+      "inkomend": 10,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/foundation/campus.html",
@@ -6026,6 +6026,7 @@
         "public/apps/foundation/leren-groei.js",
         "public/apps/foundation/leren.html",
         "public/apps/foundation/school.html",
+        "public/apps/foundation/schoolbieb.html",
         "public/apps/foundation/voorzijde-weergave.js",
         "server/kern/appgids-data/deel8.js",
         "server/kern/experience/foundation-projectie.js",

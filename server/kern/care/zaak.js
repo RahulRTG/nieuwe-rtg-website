@@ -43,7 +43,7 @@ module.exports = (ctx) => {
         vastleggen: bevoegd && typeof ctx.vastleggingActief === 'function' && !!ctx.vastleggingActief(x.key, x.aanbiederId)
       }; });
     return { ok: true, datum, aanbieder: eigen[0].naam, behandelaars, afspraken,
-      metingen: Object.entries(ctx.meetbaar).map(([id, o]) => ({ id, label: o.label, eenheid: o.eenheid })) };
+      metingen: Object.entries(ctx.meetbaar || {}).map(([id, o]) => ({ id, label: o.label, eenheid: o.eenheid })) };
   }
 
   function careAfronden(supplierCode, refIn, actor) {

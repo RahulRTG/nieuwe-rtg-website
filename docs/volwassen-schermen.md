@@ -3474,3 +3474,48 @@ Build, DS-controle en alle 78 repositoryregels slagen op de laatste code;
 zie `.review/foundation-spelwereld-ds-final.log` en
 `.review/foundation-spelwereld-check-afwerking.log`. De bestaande melding
 over 912 verlopen APPWERKT-bewijzen blijft open.
+
+### Contacten en Sociëteit — 29 december 2026
+
+Contacten en Sociëteit gebruiken de centrale DS-root. Contacten behoudt de
+bestaande delen Verhalen, Toevoegen en Mijn vrienden, met rustige regels,
+leesbare velden en kleuraccenten uit de RTG-tokens. Gesprek, snap, verhaal,
+fotostudio en oproepvensters zijn native dialogen. Sluiten blijft bij de
+bestaande domeinbediening; Escape hangt een lopend gesprek niet op.
+Verhalen en tegenspelers zijn met het toetsenbord bedienbare knoppen.
+
+Edge bereidt een contactzoekopdracht of een quiz-, schat- of rangschikduel
+voor. Uitnodigen, aannemen, publiceren, bellen en verzenden blijven expliciete
+bronhandelingen. Beschermde kinderprofielen krijgen geen zoekactie of eigen
+contactpin. De decoratieve Sociëteit-animatie vervalt. Uitgestelde lokale
+callbacks worden bij schermwissels ingetrokken. Een contactwissel wist de
+oude gespreksweergave; een laadfout toont een melding, geen gesprek van een
+ander contact. Een vertraagd antwoord voor een ander contact wordt genegeerd.
+
+Zes nieuwe browserproeven controleren beschermde toegang, zoeken via Edge
+zonder verzending, expliciet verbinden, berichten versturen en na herladen
+teruglezen, zoek- en gespreksuitval, dialoogfocus, fotobewerking zonder
+publicatie, drie duelvoorbereidingen en drie echte serverduels. Deelnemers
+worden via codenamen uitgenodigd, nemen bewust aan en lezen een serveruitslag.
+Alle hoofdstanden worden op 390/820/1440 px, drie modi, RTL en 200% tekst
+gecontroleerd; gesprekken op drie breedtes en modi, de studio op drie breedtes en in alle drie kleurmodi.
+Dit is geen kwalificatie van camera-/microfoonhardware, externe belverbindingen
+of volledige toegankelijkheid van tekenen op canvas.
+
+De migratie komt op **272 van 332 HTML-schermen**; 60 blijven over. De bestaande
+gezins-, club- en spelregressies blijven onderdeel van de controle. Deze ronde
+wijzigt geen EAP- of Trust Anchor-garantie en levert geen productiekwalificatie.
+
+Lokale validatie: **37 unieke controles geslaagd** — 18 browser-/schermproeven,
+zes domeinproeven en dertien presentatiecontracten. De volledige groep van
+24 functionele/regressiecontroles staat in
+`.review/foundation-kring-gecontroleerd.log`; de acht geraakte schermproeven
+slagen opnieuw na de studio-afwerking (`.review/foundation-kring-studio.log`).
+De dertien presentatiecontracten staan in
+`.review/foundation-kring-presentatie.log`. Schermbeelden staan in
+`.review/foundation-kring-beelden/`. Build, DS-controle en alle 78
+repositoryregels slagen; zie `.review/foundation-kring-build-studio.log`,
+`.review/foundation-kring-ds-afgerond.log` en
+`.review/foundation-kring-check-gecontroleerd.log`. De bestaande melding over
+verouderde APPWERKT-bewijzen blijft een releasepunt; dit lokale bewijs sluit
+de platformbrede productiepoort niet. Geen merge of uitrol.

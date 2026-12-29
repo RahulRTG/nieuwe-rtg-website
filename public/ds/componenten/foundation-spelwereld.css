@@ -65,3 +65,16 @@
 .ds-foundation-spelwereld .ds-wereldnav .ds-knop:hover{border-block-end-color:var(--ds-detail-goud);}
 @media(max-width:30rem){.ds-foundation-spelwereld .kaart-a{flex-wrap:wrap;}.ds-foundation-spelwereld .duelbadge{margin-inline-start:0;}}
 }
+@layer rtg.component {
+.ds-societeit .cnrij{display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);}
+.ds-societeit :is(.cnrij input,.stofkeuze){font:inherit;min-block-size:var(--ds-doel);min-inline-size:0;max-inline-size:100%;padding:var(--ds-ruimte-3);border:1px solid var(--ds-lijnkleur);background:var(--ds-grond);color:var(--ds-inkt);}
+.ds-societeit .cnrij input{flex:1 1 10rem;}
+.ds-societeit .bronrij{display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);}
+.ds-societeit .bronrij .aan{border-color:var(--ds-detail-groen);background:var(--ds-detail-groen-vlak);}
+.ds-societeit .vraag{font:400 clamp(1.5rem,5vw,2.2rem)/1.3 var(--ds-letter-display);}
+.ds-societeit .opties{display:flex;flex-direction:column;gap:var(--ds-ruimte-3);}
+.ds-societeit .opties button{text-align:start;}
+.ds-societeit [data-start="schat"]{border-inline-start-color:var(--ds-detail-groen);}
+.ds-societeit [data-start="orde"]{border-inline-start-color:var(--ds-detail-blauw);}
+@media(max-width:30rem){.ds-societeit .kaart-a{flex-wrap:wrap;}}
+}

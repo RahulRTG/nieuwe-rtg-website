@@ -205,7 +205,8 @@ test('gedeelde herstel- en rustvensters laten hun vorm aan het Design System', (
     'public/apps/app.html', 'public/apps/vonk.html', 'public/apps/podium.html',
     'public/apps/media.html', 'public/apps/clips.html', 'public/apps/foundation/vrienden.html'
   ]) {
-    assert.match(lees(bestand), /\/ds\/componenten\/schermrust\.css/, bestand);
+    assert.match(lees(bestand), /\/ds\/(?:componenten\/schermrust|rtg-ds)\.css/, bestand);
+    assert.match(lees('public/ds/rtg-ds.css'), /componenten\/schermrust\.css/);
   }
   assert.match(lees('public/ds/componenten/pinherstel.css'), /^@layer rtg\.component/);
   assert.match(lees('public/ds/componenten/schermrust.css'), /^@layer rtg\.component/);
@@ -269,7 +270,8 @@ test('levende RTG-codes delen één presentatiecontract op beide hosts', () => {
   assert.match(bron, /className = 'ds-dyncode__ring'/);
   assert.match(bron, /className = 'ds-dyncode__beeld'/);
   for (const bestand of ['public/apps/app.html', 'public/apps/foundation/vrienden.html']) {
-    assert.match(lees(bestand), /\/ds\/componenten\/dyncode\.css/, bestand);
+    assert.match(lees(bestand), /\/ds\/(?:componenten\/dyncode|rtg-ds)\.css/, bestand);
+    assert.match(lees('public/ds/rtg-ds.css'), /componenten\/dyncode\.css/);
   }
   assert.match(lees('public/ds/componenten/dyncode.css'), /^\/\*[\s\S]*@layer rtg\.component/);
 });

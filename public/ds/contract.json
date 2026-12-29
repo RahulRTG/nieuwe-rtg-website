@@ -220,7 +220,8 @@
     "foundation-organisatie",
     "foundation-kansen",
     "foundation-uitvoering",
-    "foundation-spelwereld"
+    "foundation-spelwereld",
+    "foundation-vrienden"
   ],
   "themabaar": [
     "--ds-grond",
@@ -587,6 +588,8 @@
     "public/apps/foundation/os-bestuur.html": "test/foundation-uitvoering-ds.e2e.js",
     "public/apps/foundation/speeltuin.html": "test/foundation-spelwereld-ds.e2e.js",
     "public/apps/foundation/speelhal.html": "test/foundation-spelwereld-ds.e2e.js",
-    "public/apps/foundation/arena.html": "test/foundation-spelwereld-ds.e2e.js"
+    "public/apps/foundation/arena.html": "test/foundation-spelwereld-ds.e2e.js",
+    "public/apps/foundation/vrienden.html": "test/foundation-kring-ds.e2e.js",
+    "public/apps/foundation/societeit.html": "test/foundation-kring-ds.e2e.js"
   }
 }

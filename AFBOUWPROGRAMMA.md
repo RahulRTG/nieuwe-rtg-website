@@ -10,6 +10,32 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
+
+Bij onderzoek naar veilige voortzetting bleek de bestaande interne HTTP-aanroep
+redirects automatisch te volgen. Een mens bevestigt een exact pad en body; een
+Location-antwoord mag die opdracht niet naar een andere ontvanger verplaatsen.
+De bestaande stuurtransportlaag volgt nu geen redirects. Een 3xx, ook zonder
+Location, levert een onzekere uitkomst: de eerste ontvanger kan al hebben
+gehandeld. De redirect-body en bestemming gaan niet naar het model. De bestaande
+bon, eenmalige goedkeuring en lusstop behandelen deze onzekerheid; geen nieuwe
+orkestratie of toestemmingslaag.
+
+Twee echte HTTP-regressies faalden vóór de reparatie: een tweede ontvanger werd
+bereikt en een redirectlus veroorzaakte 21 aanroepen. Daarna 38/38 tests groen,
+nul skips: vijf redirectstatussen, dezelfde en andere lokale origin, ontbrekende
+Location, lezen en bevestigde mutatie, replay, lusstop en bestaande uitvoering.
+Een normaal 200-antwoord blijft werken. Logs: `.release/rahul-universal/omleiding-voor.log`
+en `omleiding-na.log`. Alleen synthetische gegevens en lokale proefontvangers;
+dit bewijst de transportgrens, geen productie-uitvoering of duurzame opslag.
+
+CURE: impliciete vervolgverzoeken buiten het getoetste pad verwijderd.
+Consolidatie: transportgrens in de bestaande eigenaar, status en stop gebruiken
+de bestaande uitvoeringsketen. Retirement: automatisch redirectgedrag vervallen;
+geen module verwijderd. De open fase-5-opdracht blijft staan: proceslokale
+voorstellen zijn nog geen duurzame opdrachten. Mutatiebewijs en volledige
+kandidaatvoorbereiding volgen hieronder; brede CI en releasekwalificatie open.
+
 ### Servicelezing werkelijk voorbereiden voor de herhaalproef — vervolg op ce4d4e24b
 
 De vorige PR-kandidaat heeft inmiddels een groene remote bewijs-preflight,

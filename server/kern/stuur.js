@@ -71,8 +71,17 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
          (I4, gevonden door de I11-meting). De keten gaat via de kop hierboven. */
       const r = await losVanVerzoek(() => fetch('http://127.0.0.1:' + poort + pad, {
         method: 'POST', headers: koppen, body: JSON.stringify(body == null ? {} : body),
+        redirect: 'manual',
         signal: AbortSignal.timeout(TIMEOUT_MS)
       }));
+      // Akkoord en bevoegdheid gelden voor het getoetste pad, nooit voor een
+      // Location uit het antwoord. Ook de eerste ontvanger kan al hebben
+      // geschreven: geen automatische vervolgactie of zekerheid over herstel.
+      if (r.status >= 300 && r.status < 400) {
+        if (r.body) await r.body.cancel();
+        return { status: 502, onzeker: true,
+          error: 'De route gaf een omleiding; die is niet gevolgd. De uitkomst is onbekend; controleer de bron voordat u opnieuw probeert.' };
+      }
       let antwoord;
       try { antwoord = await r.json(); }
       catch (e) {

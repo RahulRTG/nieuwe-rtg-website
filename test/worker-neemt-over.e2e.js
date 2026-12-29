@@ -54,7 +54,7 @@ for (const g of GEVALLEN) {
       const ctx = await browser.newContext({ serviceWorkers: 'allow' });
       const kijker = await ctx.newPage(), pagina = await ctx.newPage();
       await kijker.goto(base + '/icon.svg');
-      await pagina.goto(base + g.pagina, { waitUntil: 'load' });
+      await pagina.goto(base + g.pagina, { waitUntil: 'domcontentloaded' });
       /* wachtOpWaarde en niet wachtTot: Playwright wacht niet op een async voorwaarde, die telt daar
          meteen als "ja". */
       await wachtOpWaarde(() => pagina.evaluate(async (bereik) => {
@@ -67,7 +67,7 @@ for (const g of GEVALLEN) {
         w.addEventListener('statechange', () => { window.workerStand = w.state; });
       }, g.bereik);
 
-      const lading = pagina.goto(base + g.pagina + '?tweede=1', { waitUntil: 'load', timeout: 90000 });
+      const lading = pagina.goto(base + g.pagina + '?tweede=1', { waitUntil: 'domcontentloaded', timeout: 90000 });
       await wachtTot(kijker, () => window.workerStand === 'activated', null, { ms: 60000, wat: 'een actieve worker voor ' + g.bereik });
       workerActief.los();
       await lading;

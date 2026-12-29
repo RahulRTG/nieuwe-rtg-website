@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T05:50:07.298Z",
-    "commit": "469f2a753",
+    "op": "2026-12-29T02:51:19.409Z",
+    "commit": "ff1c7bd945",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/sabotage.js",
@@ -412,10 +412,10 @@
     },
     "beveiliging-stille-sensor-is-zichtbaar": {
       "stand": "raak",
-      "afdruk": "ac4cc74b28e5a136",
+      "afdruk": "21ee35db8c9ab8d5",
       "reden": "4. een tikker die elke ronde omvalt, telt zijn fouten en is stil",
       "wachter": "test:test/sensorstilte.test.js",
-      "duurMs": 8953
+      "duurMs": 9437
     }
   }
 }

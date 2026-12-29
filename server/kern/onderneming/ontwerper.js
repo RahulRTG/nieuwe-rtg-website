@@ -52,7 +52,7 @@ const GRENZEN = [
   'Je geeft afwegingen, geen besluiten, en zeker geen juridisch of fiscaal advies als zekerheid. Bij een rechtsvorm noem je de gevolgen en verwijs je naar de KvK of een adviseur.'
 ];
 
-const OPDRACHTEN = {
+const OPDRACHTEN = { __proto__: null,
   ontwerp: {
     label: 'Bedrijfsontwerper',
     wat: 'Meedenken over uw idee: wat u verkoopt, aan wie, en waarom bij u.',

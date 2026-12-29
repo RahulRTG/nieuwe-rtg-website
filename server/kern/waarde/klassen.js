@@ -39,7 +39,7 @@
    de klasse te wijzigen. */
 'use strict';
 
-const KLASSEN = {
+const KLASSEN = { __proto__: null,
   /* Het gewone walletsaldo: het lid laadt zelf op met eigen geld, en haalt het
      er ook weer uit. Dit is de klasse waar WALLET_SALDO over gaat -- ooit een
      besluit, sinds de terugstorting een rail met een vergunning erachter. Ook de

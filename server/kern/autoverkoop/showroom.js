@@ -5,7 +5,7 @@ const tijdzone = require('../tijdzone');
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, media,
     KETEN_PROEFRIT, KETEN_KOOP, KLAAR, BRANDSTOF,
-    deals, isVerkoopBedrijf, ver, magVerkopen, autoNaam, id, nu, schoon, getal } = ctx;
+    deals, isVerkoopBedrijf, ver, verKijk, magVerkopen, autoNaam, id, nu, schoon, getal } = ctx;
   function zetAan(s, aan) {
     if (!isVerkoopBedrijf(s)) return { status: 409, error: 'Autoverkoop hoort bij een verhuur/autobedrijf.' };
     ver(s).aan = aan !== false; save();
@@ -78,7 +78,7 @@ module.exports = (ctx) => {
     const zoek = String(opts.zoek || '').toLowerCase();
     const uit = [];
     for (const s of actieveAutodealers()) {
-      for (const a of ver(s).showroom) {
+      for (const a of verKijk(s).showroom) {
         if (a.status !== 'te koop') continue;   // gereserveerd/verkocht niet in de vrije showroom
         if (opts.brandstof && a.brandstof !== opts.brandstof) continue;
         if (opts.maxPrijs && a.prijs > Number(opts.maxPrijs)) continue;
@@ -97,7 +97,7 @@ module.exports = (ctx) => {
   function vindAuto(supplierCode, autoId) {
     const s = findSupplier(supplierCode);
     if (!magVerkopen(s)) return null;
-    const a = ver(s).showroom.find(x => x.id === autoId);
+    const a = verKijk(s).showroom.find(x => x.id === autoId);
     return a ? { s, a } : null;
   }
 

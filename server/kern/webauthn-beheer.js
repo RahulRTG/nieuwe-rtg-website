@@ -24,7 +24,7 @@
 
 const SPOOR_MAX = 20;                   // per account; oudste valt eraf
 
-module.exports = ({ lijsten, credsVan, index, spoorBak, spoorKijk, save }) => {
+module.exports = ({ lijsten, credsVan, spoorBak, spoorKijk, save }) => {
 
   /* De publieke vorm van een sleutel. `apparaat` is het enige eerlijke
      onderscheid dat WebAuthn geeft: `singleDevice` zit vast in dit toestel,
@@ -52,7 +52,6 @@ module.exports = ({ lijsten, credsVan, index, spoorBak, spoorKijk, save }) => {
     const cred = rij.find(c => c.id === id);
     if (!cred) return { status: 404, error: 'Passkey niet gevonden.' };
     lijsten()[user.id] = rij.filter(c => c.id !== id);
-    index().delete(id);
     const spoor = spoorVan(user.id);
     spoor.unshift({ naam: cred.naam || 'Passkey', apparaat: cred.apparaat || null,
       at: cred.at || null, weg: new Date().toISOString() });

@@ -1,5 +1,5 @@
 /* Foundation-shell: network-first met een offline vangnet. */
-const CACHE = 'rtf-premium-foundation-samen-ds-f4cf8325';
+const CACHE = 'rtf-premium-foundation-samen-ds-8a0d1636';
 const SHELL = [
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
@@ -114,8 +114,8 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  // Cache.addAll is atomic and rejects repeated URLs. Keep the previous worker
-  // active when an actual required download fails; never activate an empty shell.
+  // addAll is atomic and rejects repeated URLs: a failed required download keeps
+  // the previous worker active, never an empty shell.
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([...new Set(SHELL)])));
   self.skipWaiting();
 });
@@ -125,6 +125,8 @@ self.addEventListener('activate', e => {
     .then(() => caches.open(CACHE)).then(c => c.keys().then(k => Promise.all(k.filter(r => r.url.includes('/media/')).map(r => c.delete(r))))));
   self.clients.claim();
 });
+// Wie de claim miste, vraagt hem (basis.js).
+self.addEventListener('message', e => { if (e.data?.type === 'rtg-neem-over') e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return; // API, SSE en /media altijd live
@@ -136,8 +138,7 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(e.request).then(r => {
       if (r) return r;
-      // alleen een echte pagina-navigatie valt terug op de beginpagina;
-      // een mislukt script of fetch-verzoek hoort gewoon te falen
+      // alleen een navigatie krijgt de beginpagina
       if (e.request.mode === 'navigate') return caches.match('/apps/foundation/');
       return Response.error();
     }))

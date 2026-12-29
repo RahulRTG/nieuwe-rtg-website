@@ -40,7 +40,7 @@ function trek(tekst) {
      omzet  -- je ligt stil. Kost een deel van een maandomzet en verder niets.
      claim  -- iemand spreekt je aan. Een bedrag, los van je pand en je omzet. */
 
-const RISICOS = {
+const RISICOS = { __proto__: null,
   brand: {
     naam: 'Brand', schade: 'pand', basis: 0.004, zwaarte: [0.15, 0.60],
     /* Verwaarlozing is hier de grootste knop, en dat is de bedoeling: onderhoud

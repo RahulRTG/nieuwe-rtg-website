@@ -16,6 +16,7 @@
    heuristiek, net als de rest van het platform. Een echte-AI-laag mag de tekst
    later verrijken, maar de beslissing verandert er niet door. */
 const crypto = require('crypto');
+const { blijvend } = require('../../db/blijvend');
 const { TOEGESTAAN, RAAD_MAX, OUD_BESLUIT_MS, AANVAL_DREMPEL, LASTAFWORP_MS } = require('./staat');
 
 module.exports = (kamer) => {
@@ -68,7 +69,6 @@ module.exports = (kamer) => {
   /* De AI (of het bord) legt een voorstel neer. Voert NIETS uit; dat gebeurt
      pas als een gemachtigde het accepteert. */
   function voorstel({ soort, titel, uitleg, actie }) {
-    const w = W();
     const v = {
       id: crypto.randomBytes(4).toString('hex'),
       soort: soort || 'advies',
@@ -79,17 +79,20 @@ module.exports = (kamer) => {
       at: new Date().toISOString(), atMs: Date.now(),
       overleg: []
     };
-    w.raad.unshift(v);
-    if (w.raad.length > RAAD_MAX) w.raad.length = RAAD_MAX;
-    save();
+    /* Een voorstel komt vaak uit een weigering (een besmette upload) en blijft dan staan. */
+    blijvend(() => {
+      const w = W();
+      w.raad.unshift({ ...v, overleg: [] });
+      if (w.raad.length > RAAD_MAX) w.raad.length = RAAD_MAX;
+      save();
+    });
     return v;
   }
 
   // De boardroom-gemachtigde beslist: accepteren, afwijzen of inconclaaf.
   function beslis(id, verdict, notitie, wie) {
-    const w = W();
-    const v = w.raad.find(x => x.id === id);
-    if (!v) return { ok: false, error: 'Onbekend voorstel.' };
+    if (!W.kijk().raad.some(x => x.id === id)) return { ok: false, error: 'Onbekend voorstel.' };
+    const v = W().raad.find(x => x.id === id);
     const note = (t) => {
       if (t) v.overleg.push({ door: wie || 'eigenaar', tekst: String(t).slice(0, 400), at: new Date().toISOString() });
     };
@@ -116,11 +119,12 @@ module.exports = (kamer) => {
      nooit dubbele open voorstellen voor dezelfde bron of actie, anders loopt
      het bord vol met hetzelfde advies en kijkt niemand er meer naar. */
   function analyseer() {
-    const w = W(); const nu = Date.now(); const gemaakt = [];
+    const nu = Date.now(); const gemaakt = [];
+    const raad = () => W.kijk().raad;   // elke keer opnieuw: voorstel() hieronder vult hem aan
     // A. Verdachte bronnen (herhaalde aanvalstreffers) die nog niet zijn afgesneden.
     for (const s of (lees.verdachteBronnen() || [])) {
       if (!s || !s.bron || kamer.inQuarantaine(s.bron) || (s.treffers || 0) < AANVAL_DREMPEL) continue;
-      if (w.raad.some(v => v.status === 'open' && v.actie && v.actie.soort === 'quarantaine' && v.actie.bron === s.bron)) continue;
+      if (raad().some(v => v.status === 'open' && v.actie && v.actie.soort === 'quarantaine' && v.actie.bron === s.bron)) continue;
       gemaakt.push(voorstel({
         soort: 'afweer', titel: 'Indringer afsnijden: ' + s.bron,
         uitleg: 'Deze bron gaf ' + s.treffers + ' aanvals-/WAF-treffers. Voorstel: in quarantaine zetten zodat al het verkeer wordt afgesneden.',
@@ -128,9 +132,9 @@ module.exports = (kamer) => {
       }));
     }
     // B. Zelf opruimen als er verlopen quarantaines of oude besluiten liggen.
-    const verlopen = Object.values(w.quarantaine).filter(q => q.tot && q.tot <= nu).length;
-    const oud = w.raad.filter(v => ['geaccepteerd', 'afgewezen'].includes(v.status) && v.beslistOp && (nu - v.beslistOp) > OUD_BESLUIT_MS).length;
-    if ((verlopen + oud) > 0 && !w.raad.some(v => v.status === 'open' && v.actie && v.actie.soort === 'hygiene')) {
+    const verlopen = Object.values(W.kijk().quarantaine).filter(q => q.tot && q.tot <= nu).length;
+    const oud = raad().filter(v => ['geaccepteerd', 'afgewezen'].includes(v.status) && v.beslistOp && (nu - v.beslistOp) > OUD_BESLUIT_MS).length;
+    if ((verlopen + oud) > 0 && !raad().some(v => v.status === 'open' && v.actie && v.actie.soort === 'hygiene')) {
       gemaakt.push(voorstel({
         soort: 'hygiene', titel: 'Zelf opruimen',
         uitleg: 'Er staan ' + verlopen + ' verlopen quarantaine(s) en ' + oud + ' oude besluiten klaar om op te ruimen.',

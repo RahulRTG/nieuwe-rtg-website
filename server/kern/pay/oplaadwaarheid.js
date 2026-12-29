@@ -23,18 +23,22 @@
        motorstand ontdubbelt de motor erop, in het JS-grootboek commit hij in
        dezelfde transactie als de saldi;
      - een boeking die een fout TERUGGEEFT heeft niets geboekt, dus dan gaat het
-       bewijs weg; een boeking die GOOIT kan in het geheugen al gelopen zijn,
-       dus dan blijft het staan. */
+       bewijs weg; een boeking die GOOIT kan in het geheugen al gelopen zijn.
+       Dan beslist het grootboek zelf: staat de regel er, dan blijft het bewijs
+       staan, en anders moet de volgende ronde het gewoon opnieuw doen. De
+       sleutel zorgt dat dat nooit twee keer bijschrijft. */
 'use strict';
 
-module.exports = function hangOplaadwaarheid({ betaalWaarheid, oplaadAfronden, nu }) {
+module.exports = function hangOplaadwaarheid({ betaalWaarheid, oplaadAfronden, staatInBoeken, nu }) {
   if (!betaalWaarheid) return;
   betaalWaarheid.registreerAfhandeling('pay-oplaad', async (w) => {
     if (w.geboekt) return;
     const c = w.context || {};
     w.geboekt = { at: nu() };
     // de sleutel volgt in oplaadAfronden uit w.id: `pay-oplaad:<sha256>`
-    const r = await oplaadAfronden({ codenaam: c.codenaam, centen: w.centen, oms: c.oms, ref: w.id });
+    let r;
+    try { r = await oplaadAfronden({ codenaam: c.codenaam, centen: w.centen, oms: c.oms, ref: w.id }); }
+    catch (e) { if (staatInBoeken && !staatInBoeken(w.id)) delete w.geboekt; throw e; }
     if (r && r.error) { delete w.geboekt; throw new Error(r.error); }
   });
 };

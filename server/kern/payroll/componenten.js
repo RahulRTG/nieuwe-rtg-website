@@ -48,6 +48,7 @@
    NIETS HIERVAN BEVAT BEDRAGEN. Een component zegt WAT iets is, niet hoeveel.
    Het hoeveel komt uit het contract, de klok of een goedgekeurde invoer. */
 'use strict';
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 const { BASIS } = require('./componenten-catalogus');
 
 const SOORTEN = ['bruto', 'inhouding', 'netto', 'werkgever'];
@@ -64,6 +65,7 @@ function keur(c) {
   if (!c || typeof c !== 'object') return ['Geen component ontvangen.'];
   if (!/^[a-z][a-z0-9_]{1,39}$/.test(String(c.sleutel || '')))
     bez.push('sleutel ontbreekt of mag alleen kleine letters, cijfers en _ bevatten.');
+  if (!kanSleutel(c.sleutel)) bez.push(NAAM_KAN_NIET);
   if (!c.naam) bez.push('naam ontbreekt.');
   if (!SOORTEN.includes(c.soort)) bez.push('soort moet een van ' + SOORTEN.join(', ') + ' zijn.');
   if (typeof c.belast !== 'boolean') bez.push('belast moet true of false zijn -- niet leeg.');
@@ -94,7 +96,7 @@ function maakComponenten({ opslag, save, nu }) {
   });
 
   const alle = () => Object.values(bak());
-  const een = (sleutel) => bak()[String(sleutel || '')] || null;
+  const een = (sleutel) => eigenVeld(bak(), String(sleutel || '')) || null;
 
   /* Geldig op een datum. Een component die vervalt verdwijnt niet -- stroken
      van vorig jaar moeten leesbaar blijven -- maar telt niet meer mee. */
@@ -107,7 +109,7 @@ function maakComponenten({ opslag, save, nu }) {
     const bez = keur(component);
     if (bez.length) return { status: 422, error: 'Deze looncomponent is afgekeurd.', bezwaren: bez };
     const b = bak();
-    const oud = b[component.sleutel];
+    const oud = eigenVeld(b, component.sleutel);
     b[component.sleutel] = Object.assign({}, oud || {}, component, { at: tijd(), door: door || null });
     save();
     return { ok: true, component: b[component.sleutel], nieuw: !oud };

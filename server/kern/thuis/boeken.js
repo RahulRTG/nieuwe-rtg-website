@@ -4,6 +4,7 @@
    en check-uit met een geplande uitbetaling. Nooit de belofte dat een
    betaling al verwerkt is. Krijgt de gedeelde ctx. */
 const herhaal = require('./herhaal');
+const { eigenVeld } = require('../util');
 const annuleren = require('./annuleren');
 module.exports = (ctx) => {
   const { save, crypto, schoon, huizen, boekingen, TYPES, ANNULERING, geldigeDatum,
@@ -63,7 +64,7 @@ module.exports = (ctx) => {
   }
 
   function detail(id, van, tot) {
-    const h = huizen()[id];
+    const h = eigenVeld(huizen(), id);
     if (!h || !h.live) return { status: 404, error: 'Dit huis bestaat niet (meer).' };
     const uit = publiek(h);
     if (geldigeDatum(van) && geldigeDatum(tot) && van < tot) {
@@ -79,7 +80,7 @@ module.exports = (ctx) => {
     // een herhaalsleutel per aanvraag (./herhaal.js)
     const idem = herhaal.sleutelVan(data), al = herhaal.eerdereAanvraag(boekingen(), codenaam, data, idem, gastZicht);
     if (al) return al;
-    const h = huizen()[String(data.id || '')];
+    const h = eigenVeld(huizen(), String(data.id || ''));
     if (!h || !h.live) return { status: 404, error: 'Dit huis bestaat niet (meer).' };
     if (h.host === codenaam || (h.coHosts || []).includes(codenaam)) return { status: 400, error: 'Je eigen huis boeken hoeft niet -- je hebt de sleutel al.' };
     const van = data.van, tot = data.tot;

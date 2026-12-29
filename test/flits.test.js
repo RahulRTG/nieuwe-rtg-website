@@ -81,6 +81,9 @@ test('4. drie keer "weg" haalt een melding eraf; elke stem telt een keer', async
   const melder = await lid('rtg');
   const m = await api('/api/flits/meld', { soort: 'object', lat: IBIZA.lat - 0.05, lng: IBIZA.lng, land: 'ES' }, melder);
   const id = m.body.melding.id;
+  const beeld = () => api('/api/flits/rond', { lat: IBIZA.lat - 0.05, lng: IBIZA.lng, land: 'ES' }, melder);
+  let rond = await beeld();
+  assert.ok(rond.body.meldingen.some(x => x.id === id), 'de melding staat eerst in beeld');
   const s1 = await api('/api/flits/stem', { id, klopt: false }, await lid('rtg'));
   assert.equal(s1.body.weg, false);
   const kiezer = await lid('lifestyle');
@@ -89,8 +92,9 @@ test('4. drie keer "weg" haalt een melding eraf; elke stem telt een keer', async
   assert.equal(dubbel.body.al, true, 'dezelfde stemmer telt niet dubbel');
   const s3 = await api('/api/flits/stem', { id, klopt: false }, await lid('business'));
   assert.equal(s3.body.weg, true, 'drie stemmen "weg" en de melding is weg');
-  const rond = await api('/api/flits/rond', { lat: IBIZA.lat - 0.05, lng: IBIZA.lng, land: 'ES' }, melder);
-  assert.ok(!(rond.body.meldingen || []).some(x => x.id === id));
+  rond = await beeld();
+  assert.equal(rond.status, 200, 'het beeld gaat open, ook nu er een melding af is');
+  assert.ok(!rond.body.meldingen.some(x => x.id === id));
 });
 
 test('5. landregels: waar flitsermeldingen verboden zijn, doen we ze niet', async () => {
@@ -239,4 +243,27 @@ test('de rustpauze duurt exact twintig seconden en zelfherhaling blijft geen bev
   assert.equal(opnieuw.melding.id, eerste.melding.id);
   assert.notEqual(opnieuw.bevestigd, true);
   assert.equal(db.data.flitsMeldingen[0].bevestigingen, 0);
+});
+
+/* Het rijscherm vraagt het rondom-beeld de hele rit door op. Ruimde dat zelf op, dan veranderde een
+   LEZING de opslag: op PostgreSQL is dat een fout voor iedereen, zodra er een melding verlopen is. */
+test('het rondom-beeld verbergt een verlopen melding zonder iets op te ruimen; de volgende melding doet dat', (t) => {
+  const start = Date.parse('2026-10-20T12:00:00Z');
+  t.mock.timers.enable({ apis: ['Date'], now: start });
+  const db = { data: {} };
+  let bewaard = 0;
+  const flits = require('../server/kern/flits').maakFlits({ db, save() { bewaard++; }, crypto: require('node:crypto'), haversine: () => 5000 });
+  assert.deepEqual(flits.flitsRond(IBIZA, 'ES').meldingen, []);
+  assert.deepEqual(db.data, {}, 'kijken maakt niets aan');
+  flits.flitsMeld('A', 'MELDER A', { soort: 'ongeval', ...IBIZA, land: 'ES' });
+  assert.equal(flits.flitsRond(IBIZA, 'ES').meldingen.length, 1);
+  t.mock.timers.setTime(start + 48 * 3600 * 1000);
+  const rij = db.data.flitsMeldingen, voor = JSON.stringify(rij);
+  bewaard = 0;
+  assert.deepEqual(flits.flitsRond(IBIZA, 'ES').meldingen, [], 'verlopen is niet meer te zien');
+  assert.equal(db.data.flitsMeldingen, rij, 'het is nog dezelfde lijst');
+  assert.equal(JSON.stringify(rij), voor);
+  assert.equal(bewaard, 0);
+  flits.flitsMeld('B', 'MELDER B', { soort: 'file', ...IBIZA, land: 'ES' });
+  assert.deepEqual(db.data.flitsMeldingen.map(m => m.soort), ['file'], 'melden ruimt de verlopen melding op');
 });

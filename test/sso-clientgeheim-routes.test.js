@@ -20,6 +20,7 @@ const { startServer, stop, stopNet } = require('./helper');
 const { zwaarApi } = require('./zwaarpasskey');
 const { afleidSleutel } = require('../server/accounts/kluis');
 const { sluitMet } = require('../server/accounts/gebonden');
+const { geenDemo } = require('./lib/demonaarproductie');
 
 const KEYS = { RTG_ENC_KEY: 'k'.repeat(64), RTG_VAULT_KEY: 'v'.repeat(64), RTG_SECRET_KEY: 's'.repeat(64) };
 const GEHEIM = 'ssogeheim-' + crypto.randomBytes(10).toString('hex');
@@ -137,6 +138,7 @@ test('het clientgeheim: zetten, roteren met overlap, nooit terug, en dicht met d
   db.prepare('UPDATE sso_koppelingen SET enc_client_secret = ? WHERE org = ?').run('RTGSSO2:' + JSON.stringify(j), 'gerekt');
   db.prepare('UPDATE sso_koppelingen SET enc_client_secret = ? WHERE org = ?').run(oudeKluis('uit-de-oude-opslag'), 'oud');
   db.close();
+  geenDemo(tmp); // van een demo gaat elke koppeling uit; hier gaat het om een echt huis
 
   /* ---- deel 2: dezelfde opslag in productie ---- */
   const prod = await startServer({ env: { NODE_ENV: 'production', RTG_DEMO: '0', RTG_DATA_DIR: tmp,

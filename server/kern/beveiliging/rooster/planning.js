@@ -7,12 +7,12 @@ module.exports = (ctx) => {
   const inplanbaar = maakInplanbaar(ctx.afwezigOp);
   const { save, accounts, findSupplier, notify, notifySupplier, sseToSupplier, sseToOffice, logActivity, haversine,
     BEV_FUNCTIES, BEV_SHIFTS, BEV_ERNST, AANVR_KLAAR,
-    id, nu, vandaag, schoon, getal, shiftVan, isBeveiliging, defaults, functieAan,
+    id, nu, vandaag, schoon, getal, shiftVan, isBeveiliging, defaults, kijk, functieAan,
     diensten, aanvragen, incidenten, rondes, guards, guardNaam, postVan, functieLijst, zetPost } = ctx;
   // de deur van dit domein (../opslag.js); los gebouwd (een toets) uit dezelfde bron
   const opslag = ctx.opslag || require('../opslag')({ db: ctx.db });
   const { budget: bewakingsurenBudget, zetBudget } = require('./bewakingsbudget')({
-    defaults, vandaag, diensten, shiftVan, postVan, getal, save
+    defaults, kijk, vandaag, diensten, shiftVan, postVan, getal, save
   });
 
   /* ---- rooster: het raster van diensten, plus de open (ongedekte) plekken ---- */
@@ -31,7 +31,7 @@ module.exports = (ctx) => {
     };
   }
   function rooster(s, van, dagen) {
-    const b = defaults(s);
+    const b = kijk(s);
     const start = /^\d{4}-\d{2}-\d{2}$/.test(String(van)) ? van : vandaag(s); // de dag van de zaak die het rooster maakt
     const n = getal(dagen, 1, 31, 7);
     // een prefilter over de dienstentabel in plaats van een volledige scan per

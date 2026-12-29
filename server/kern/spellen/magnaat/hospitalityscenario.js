@@ -1,7 +1,7 @@
 /* Scenario-inhoud voor de synthetische hospitalitysimulatie: routes,
    verstoringen en fases. De simulatiemotor voert de overgangen uit. */
 'use strict';
-const ROUTES={
+const ROUTES={ __proto__: null,
   goud:{naam:'Gouden dienst',druk:64,chaos:0,tekst:'Een volledige gastreis met normale druk.'},
   rood:{naam:'Rode afwijking',druk:78,chaos:1,tekst:'Eén operationele fout vraagt zichtbaar herstel.'},
   zwart:{naam:'Zwarte samenloop',druk:96,chaos:3,tekst:'Meerdere verstoringen versterken elkaar.'},

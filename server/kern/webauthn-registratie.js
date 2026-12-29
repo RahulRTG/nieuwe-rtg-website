@@ -6,7 +6,7 @@
 'use strict';
 
 module.exports = ({ generateRegistrationOptions, verifyRegistrationResponse, credsVan, zetChallenge, pakChallenge,
-  lijsten, index, b64, save, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst }) => {
+  lijsten, kijkLijsten, b64, save, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst }) => {
   /* ---- registreren: een nieuwe passkey aan het eigen account hangen ----
 
      HET DOEL IS VERPLICHT (P1-2). Een passkey is een blijvende sleutel tot het
@@ -51,12 +51,13 @@ module.exports = ({ generateRegistrationOptions, verifyRegistrationResponse, cre
     } catch (e) { return { status: 400, error: 'Geen geldige passkey: ' + e.message }; }
     if (!uit.verified) return { status: 400, error: 'De passkey kon niet worden geverifieerd.' };
     const c = uit.registrationInfo.credential;
+    // Een credential-id hoort bij een account, waar hij ook is gemaakt: vandaar de lijsten zelf en geen geheugen.
+    if (Object.values(kijkLijsten()).some(rij => (rij || []).some(k => k && k.id === c.id)))
+      return { status: 409, error: 'Deze passkey staat er al.' };
     const rij = lijsten()[user.id] = lijsten()[user.id] || [];
-    if (index().has(c.id)) return { status: 409, error: 'Deze passkey staat er al.' };
     rij.push({ id: c.id, publicKey: b64(c.publicKey), counter: c.counter || 0,
       transports: c.transports || [], apparaat: uit.registrationInfo.credentialDeviceType,
       naam: schoon(naam, 40) || 'Passkey', at: new Date().toISOString() });
-    index().set(c.id, String(user.id));
     save();
     return { status: 200, ok: true, sleutels: publiekeLijst(user) };
   }

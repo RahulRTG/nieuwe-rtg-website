@@ -98,7 +98,7 @@ const scanNet = require('../middleware/malwarescan')({ antivirus, uploadquaranta
 
 const { aiPoort, sessieregister, toestellen, bezitsbewijs, tweefactor, commercieel,
   doelpoort, contractStandVoor, resolveSession } = require('./identiteitsdiensten')({
-  DEMO, PERSONAS, accounts, db, save, kernGeef, sessionFor
+  DEMO, PERSONAS, accounts, db, save, bewerkCollectie: deps.bewerkCollectie, kernGeef, sessionFor
 });
 const auth = require('./lid-auth')({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   contractStandVoor, bezitsbewijs, dirTouch });

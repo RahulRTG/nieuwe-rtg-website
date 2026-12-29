@@ -115,7 +115,9 @@ function maakVoornemens({ db, save, nu, beslis, munt, verbruikToken, veiligheids
     return { status: 200, ok: true, voornemen: publiek(v) };
   }
 
-  const { keur, tekenAf, risicoGoedkeur } = maakKeuring({ vind, zet, publiek, save, tijd, beslis });
+  const { keur, tekenAf, risicoGoedkeur, weeg } = maakKeuring({ vind, zet, publiek, save, tijd, beslis });
+  /* Het bewijs bij een handtekening onder een voornemen dat al goedgekeurd was. */
+  const versBewijs = require('./voornemen/versbewijs')({ vind, zet, publiek, save, weeg });
 
   const uitvoering = maakUitvoering({ vind, zet, publiek, save, tijd, verbruikToken, veiligheidskern });
   const voerUit = uitvoering.voerUit;
@@ -148,7 +150,7 @@ function maakVoornemens({ db, save, nu, beslis, munt, verbruikToken, veiligheids
     return { aantal: r.length, voornemens: r.slice(0, Math.min(200, Math.max(1, limit))).map(publiek) };
   }
 
-  return { stelOp, keur, tekenAf, risicoGoedkeur, voerUit, staak, vind, publiek, lijst, halverwege, STAND: P.STAND };
+  return { stelOp, keur, tekenAf, versBewijs, risicoGoedkeur, voerUit, staak, vind, publiek, lijst, halverwege, STAND: P.STAND };
 }
 
 module.exports = { maakVoornemens, STAND: P.STAND };

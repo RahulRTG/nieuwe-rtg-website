@@ -46,7 +46,7 @@ if (DEMO) {
   try {
     let nora = accounts.findByLogin('nora@rtg.example');
     if (!nora) {
-      nora = accounts.createUserZaai({ username: 'nora', email: 'nora@rtg.example', password: process.env.DEMO_STAFF_PASS || 'werk', tier: 'rtg', realName: 'Nora Prins', phone: '+31600000002' });
+      nora = accounts.createUserZaai({ username: 'nora', email: 'nora@rtg.example', password: require('../testomgeving').demoPersoneelswachtwoord(), tier: 'rtg', realName: 'Nora Prins', phone: '+31600000002' });
       accounts.setVerification(nora.id, 'verified');
     }
     for (const c of ['KIKUNOI', 'VORA']) {

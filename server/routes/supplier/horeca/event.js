@@ -20,6 +20,7 @@
       tegenover de opbrengst, met de marge erbij -- en als er geen kosten zijn
       ingevoerd, zegt hij dat in plaats van een prachtige marge te tonen. Een
       nacalculatie zonder kosten is geen nacalculatie. */
+const { eigenVeld } = require('../../../kern/util');
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, horeca } = kern;
   const { H, nu, id, heleCenten, uitEuro } = horeca;
@@ -55,7 +56,7 @@ module.exports = (kern) => {
   });
 
   const eventVan = (req, res) => {
-    const e = E(req.supplier.code)[String(req.body.eventId || '')];
+    const e = eigenVeld(E(req.supplier.code), req.body.eventId);
     if (!e) { res.status(404).json({ error: 'Dat event kennen we niet.' }); return null; }
     return e;
   };

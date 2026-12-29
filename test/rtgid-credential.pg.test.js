@@ -82,7 +82,8 @@ test('RTG-iD credentials zijn hash-only en atomair over twee PostgreSQL-instance
       ]);
       assert.equal(bevestigRace.filter(x => x.status === 200).length, 1,
         'precies een instance mag de passkeybevestiging vastleggen');
-      assert.equal(bevestigRace.filter(x => x.status === 409).length, 1,
+      // 409 als zij al had gekeken voor de ander klaar was, 404 als haar eerste blik erna kwam: onder drukte kan dat allebei
+      assert.equal(bevestigRace.filter(x => [404, 409].includes(x.status)).length, 1,
         'de verliezende instance ziet dat de koppeling al is afgehandeld');
       const bevestigStatus = await rb.statusVan(bevestigStart.koppelId);
       assert.equal(bevestigStatus.status, 200);

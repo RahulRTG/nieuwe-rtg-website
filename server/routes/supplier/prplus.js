@@ -13,12 +13,13 @@ module.exports = (kern) => {
   const { publiceerRijp, ronde, RONDE_MS } = require('./prplus-klok')(kern);
   /* De klok tikt HIER: dit bestand draagt de functie PR Plus, en een klok die aan geen
      functie hangt is voor de boardroom onzichtbaar (scripts/wekkers.js). */
-  const tik = setInterval(() => require('../../kern/dienstidentiteit').alsDienst('prplus', ronde), RONDE_MS);
+  const tik = setInterval(() => nooitStil('pr-klok', () => require('../../kern/dienstidentiteit').alsDienst('prplus', ronde, { eigenVastlegging: true })), RONDE_MS);
   if (tik.unref) tik.unref(); // houdt het proces niet wakker
   const zetOpPlanning = require('./prplus-plan')(kern);
   const mag = require('./salon/mag')(kern);
   const { teLang } = require('./salon/postvorm');
   const klok = require('../../lib/klok');
+  const { nooitStil } = require('../../lib/klokbeurt');
   const moment = require('../../kern/marketing/moment'), { momentVoor } = require('../../kern/marketing/uitgangregels');
 
   // Alleen wie zich bij deze zaak aanmeldde krijgt de brief: dezelfde regel

@@ -5,16 +5,17 @@
    een echte sleutel praat Rahul; zonder sleutel geeft dezelfde motor een vaste,
    regel-gebaseerde analyse (demo). Krijgt de gedeelde ctx van kern/stad/index.js. */
 module.exports = (ctx) => {
-  const { anthropic, nu, nodes, regie, ONLINE_MS, DOMEINEN, standVan, alerts } = ctx;
+  const { anthropic, nu, nodes, regieKijk, ONLINE_MS, DOMEINEN, standVan, alerts } = ctx;
 
   function foto() {
+    const r = regieKijk();
     const rij = Object.values(nodes()).filter(n => n.actief);
     const online = rij.filter(n => nu() - (n.laatsteContact || 0) < ONLINE_MS).length;
     const standen = DOMEINEN.map(x => {
       const s = standVan(x.id);
-      return { id: x.id, label: x.label, eenheid: x.eenheid, regime: regie().regimes[x.id] || x.regimes[0], ...s };
+      return { id: x.id, label: x.label, eenheid: x.eenheid, regime: r.regimes[x.id] || x.regimes[0], ...s };
     });
-    return { scenario: regie().scenario, standen, alerts: alerts(), vloot: { totaal: rij.length, online } };
+    return { scenario: r.scenario, standen, alerts: alerts(), vloot: { totaal: rij.length, online } };
   }
 
   // de vaste regels: concreet, uitlegbaar en nooit een besluit

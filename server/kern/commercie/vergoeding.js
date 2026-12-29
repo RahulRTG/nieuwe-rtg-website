@@ -65,7 +65,7 @@ const NIET_ACTIEF = 'NIET ACTIEF';
 /* De vier soorten. `overOmzet` is de vraag die telt: neemt deze vergoeding een
    aandeel in de omzet van de partner (dan is het een commissie, en die bestaat
    hier niet), of is het een prijs voor iets wat RTG levert? */
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   payment_service: {
     label: 'Betaaldienst',
     wat: 'het afhandelen van een betaling via RTG Pay',

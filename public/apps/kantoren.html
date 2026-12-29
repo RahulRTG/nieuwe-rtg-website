@@ -3346,11 +3346,11 @@ function bankRenderTweedeHand(rij){
       if (r.status >= 400) throw new Error((r.body && r.body.error) || 'De handtekening ging niet door.');
       const d = r.body;
       meld('Getekend en uitgevoerd: ' + (d.wat || d.handeling || 'gedaan') + '.'); bankVervers(); }
-    catch (e) { meld(e.message); }
+    catch (e) { meld(e.message); bankVervers(); }
   }));
   el.querySelectorAll('[data-intrek]').forEach(b => b.addEventListener('click', async () => {
     try { await api('bank/handtekening/intrek', { id: b.dataset.intrek }); meld('Ingetrokken.'); bankVervers(); }
-    catch (e) { meld(e.message); }
+    catch (e) { meld(e.message); bankVervers(); }
   }));
 }
 function bankRenderKrediet(rij){

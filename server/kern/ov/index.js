@@ -18,7 +18,7 @@
    hier; de ledenkant in ./reizen, de PDA/zaak-kant in ./dienst. */
 const { demoAan } = require('../demostand');
 
-const SOORTEN = { bus: '\u{1F68C}', trein: '\u{1F686}', metro: '\u{1F687}', veerboot: '\u{26F4}\u{FE0F}', tram: '\u{1F68A}' };
+const SOORTEN = { __proto__: null, bus: '\u{1F68C}', trein: '\u{1F686}', metro: '\u{1F687}', veerboot: '\u{26F4}\u{FE0F}', tram: '\u{1F68A}' };
 const VOERTUIG_TTL_MS = 120 * 1000;   // een positie is zo lang vers
 const CODE_TTL_MS = 5 * 60 * 1000;    // de oplichtende code
 const GPS_CHECKIN_M = 150;            // zo dichtbij is 'bij het voertuig'

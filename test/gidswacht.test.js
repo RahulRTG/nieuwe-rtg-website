@@ -98,3 +98,20 @@ test('een ambigue lokale codenaam kiest geen eerste lid voor een uitnodiging', a
   assert.equal((await kern.keyVanCodenaam('gouden ibis 1234')).key, 'user-uniek');
   assert.equal(await kern.keyVanCodenaam('onbekend'), null);
 });
+
+/* Op het scherm van een ANDER valt niets te wachten: een lijst van genodigden leest synchroon.
+   Na een herstart staat nog niemand in de cache, en dan zette de lezer de interne sleutel neer
+   waar een codenaam hoort. Het account zelf weet hem meteen. */
+test('koude gids: een lid met een account heeft meteen zijn codenaam, een onbekende of gewiste niet', () => {
+  const rijen = { 7: { codename: 'Noorse-Valk-07', tier: 'lifestyle', email: 'x' } }, gevraagd = [];
+  const maak = (warm, accounts) => require('../server/kern/gids')({ db: { data: { memberDir: {} } }, save() {}, accounts, liveCodename: () => null,
+    ledenGidsActief: () => true, ledenGidsHaal: k => { gevraagd.push(k); return warm[k] || null; }, ledenGidsHaalWacht: async () => null,
+    ledenGidsZet() {}, ledenGidsWeg() {}, ledenGidsExact: async () => null, ledenGidsZoek: async () => [], ledenGidsAantal: () => 0 });
+  const accounts = { getUserById: id => rijen[id] || undefined };
+  const g = maak({ 'user-8': { codename: 'Warme-Duif-08', tier: 'rtg' } }, accounts);
+  assert.deepEqual(g.gidsHaal('user-7'), { codename: 'Noorse-Valk-07', tier: 'lifestyle' }, 'en niets anders uit het account');
+  assert.deepEqual(gevraagd, ['user-7'], 'de gids zelf gaat voor, en laadt zijn rij');
+  assert.equal(g.gidsHaal('user-8').codename, 'Warme-Duif-08');
+  for (const k of ['user-9', 'partner:HOSHI', 'user-7x', '', null, undefined]) assert.equal(g.gidsHaal(k), null, String(k));
+  assert.equal(maak({}, undefined).gidsHaal('user-7'), null, 'zonder accounts blijft het bij de gids');
+});

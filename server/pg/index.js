@@ -23,8 +23,9 @@
    ./sync; hier de pool, het schema, het laden, het luisteren en het afsluiten. */
 
 const { KANAAL } = require('./schrijflanen');
+const { onthoud } = require('./verzoekbasis');
 
-function maakPg({ merge3, kluis, log, url, onFout }) {
+function maakPg({ merge3, kluis, log, url, onFout, wacht }) {
   const { Pool } = require('../pgwire');
   // Pool-grootte: de kv-flush, het transactie-grootboek en de ledengids delen
   // deze pool; onder gelijktijdige last is 10 te krap (wachtrij = latentie).
@@ -98,7 +99,7 @@ function maakPg({ merge3, kluis, log, url, onFout }) {
       versies.set(r.key, Number(r.ver));
       if (r.weg) { grafstenen.push(r.key); continue; }
       const j = uitStore(r.val);
-      data[r.key] = JSON.parse(j);
+      data[r.key] = onthoud(JSON.parse(j), j);
       jsons.set(r.key, j);
     }
     /* Publiceer de sync-caches pas nadat ALLE rijen zijn ontsleuteld en
@@ -130,7 +131,7 @@ function maakPg({ merge3, kluis, log, url, onFout }) {
   }
 
   // de write-behind flush en het inlezen van andermans wijzigingen (zie ./sync)
-  const ctx = { pool, merge3, uitStore, naarStore, vlag,
+  const ctx = { pool, merge3, uitStore, naarStore, vlag, wacht,
     toegepast, laatsteJson, laatsteGrootte, laatsteLengte, laatsteCheck };
   const { flush, VOORRANG } = require('./sync')(ctx);        // schrijfkant
   const { haalNieuwer } = require('./inlezen')(ctx);          // leeskant

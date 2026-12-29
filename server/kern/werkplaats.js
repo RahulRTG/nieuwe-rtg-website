@@ -11,6 +11,7 @@
    Volgt het vaste kern-patroon van de ontwerpbureaus: maak/zet/verwijder +
    AI-acties. */
 const { maakWerkplaatsAI } = require('./werkplaats-ai');
+const { demoAan } = require('./demostand');
 
 function maakWerkplaats({ db, save, crypto, anthropic, schoon }) {
   // een verwijdering is pas bevestigd als de opslag hem heeft: kern/kantoorwissen.js
@@ -20,15 +21,15 @@ function maakWerkplaats({ db, save, crypto, anthropic, schoon }) {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
   const STATUS = ['idee', 'uitgewerkt', 'in-bouw', 'klaar'];
-  const SOORTEN = { nieuw: 'Nieuwe app', verbeter: 'Verbeteren' };
-  const DOELSOORT = { app: 'Bestaande app', bieb: 'Bibliotheek', winkel: 'App Store' };
+  const SOORTEN = { __proto__: null, nieuw: 'Nieuwe app', verbeter: 'Verbeteren' };
+  const DOELSOORT = { __proto__: null, app: 'Bestaande app', bieb: 'Bibliotheek', winkel: 'App Store' };
   const lead = () => { try { return require('./rahul').RAHUL_LEAD; } catch (e) { return ''; } };
   const lijst = (a, n, m) => (Array.isArray(a) ? a : []).slice(0, m || 6).map(x => scho(x, n || 140)).filter(Boolean);
 
   function store() {
     if (!d().werkplaats || typeof d().werkplaats !== 'object') d().werkplaats = { items: [] };
     if (!Array.isArray(d().werkplaats.items)) d().werkplaats.items = [];
-    if (!d().werkplaats._seed) {
+    if (!d().werkplaats._seed && demoAan()) {
       d().werkplaats._seed = true;
       _maak({ soort: 'nieuw', naam: 'RTG Reisdagboek', brief: 'Een rustige app die je reis vanzelf tot een mooi dagboek maakt uit je boekingen en uitgelichte Salon-posts.' });
       _maak({ soort: 'verbeter', doelSoort: 'app', doel: 'RTG Pay', naam: 'Pay: sneller tikken', brief: 'Betalen met een tik nog sneller en duidelijker maken.' });

@@ -19,6 +19,7 @@
    inkoopkant (./bundelprijs.js); een verzonnen bedrag hier zou precies de fout
    zijn die PRIJZEN.md par. 4.12 beschrijft. */
 'use strict';
+const { eigenVeld } = require('../../util');
 
 /* Het inbegrepen tegoed per trede, in credits per maand. Nul betekent: deze
    trede heeft geen AI-tegoed, en dan is `mag()` altijd nee -- niet "onbeperkt".
@@ -37,14 +38,14 @@ const INBEGREPEN = {
    prijs ontbreekt met opzet: die wordt gerekend uit de inkoopkant, en die laag
    bestaat nog niet. Een verzonnen bedrag hier zou precies de fout zijn die
    PRIJZEN.md par. 4.12 beschrijft. */
-const BUNDELS = {
+const BUNDELS = { __proto__: null,
   'ai-s': { id: 'ai-s', naam: 'AI Extra S', credits: 1000, wat: 'een kleine aanvulling' },
   'ai-m': { id: 'ai-m', naam: 'AI Extra M', credits: 5000, wat: 'een normale zakelijke aanvulling' },
   'ai-l': { id: 'ai-l', naam: 'AI Extra L', credits: 25000, wat: 'zwaar gebruik' },
   'ai-xl': { id: 'ai-xl', naam: 'AI Enterprise', credits: null, wat: 'overeengekomen capaciteit' }
 };
 
-const BELEID = { STOP: 'STOP', VRAAG_MIJ: 'VRAAG_MIJ', AUTO_AANVULLEN: 'AUTO_AANVULLEN', CONTRACT: 'CONTRACT' };
+const BELEID = { __proto__: null, STOP: 'STOP', VRAAG_MIJ: 'VRAAG_MIJ', AUTO_AANVULLEN: 'AUTO_AANVULLEN', CONTRACT: 'CONTRACT' };
 
 // bij welk deel van het tegoed er gewaarschuwd wordt
 const WAARSCHUWING = 0.8;
@@ -70,7 +71,7 @@ function tabel() {
 }
 
 function inbegrepenVoor(pas) {
-  const v = tabel()[String(pas || '')];
+  const v = eigenVeld(tabel(), String(pas || ''));
   return v === undefined ? 0 : v;
 }
 

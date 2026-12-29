@@ -23,13 +23,14 @@
 'use strict';
 
 const { periodeVak, vorigeBtwPeriode: vorigVak } = require('../fiscaal/btwtelling');
+const { datumIn } = require('../tijdzone');
 
 module.exports = (ctx) => {
   /* telPerZaak komt uit de ctx en wordt hier NIET zelf opgebouwd: ./kantoor.js
      leest dezelfde. Twee keer maakBtwTelling({db}) aanroepen zou twee tellers
      geven die vandaag hetzelfde doen en morgen niet meer. */
   const { db, nu, seed, telPerZaak } = ctx;
-  const vandaag = () => (nu ? nu() : new Date().toISOString()).slice(0, 10);
+  const vandaag = () => datumIn(nu ? nu() : undefined); // de dag die ook op de facturen staat
   /* Bedragen in de signalen staan in centen in de data en horen in euro's op het
      scherm -- met een KOMMA, want dit is een Nederlands belastingkantoor en
      "€ 42.00" leest daar als een tikfout. */

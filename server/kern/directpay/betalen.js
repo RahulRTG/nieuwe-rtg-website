@@ -3,7 +3,7 @@
 
 module.exports = (ctx) => {
   const { save, crypto, betaal, betaalWaarheid, ensure, centenVan, id, schoon, nu, ledger, publiek,
-    idemZoek, idemBewaar, tempoOk, findSupplier, notifySupplier, logActivity,
+    idemZoek, idemVast, tempoOk, findSupplier, notifySupplier, logActivity,
     sseToSupplier, sseToCustomer, sseToOffice, MIN_CENTEN, MAX_CENTEN,
     directBetalingenVoegToe } = ctx;
 
@@ -28,11 +28,11 @@ module.exports = (ctx) => {
     // idempotentie tegen dubbeltik: zelfde lid + zelfde idem = zelfde betaling
     const idemSleutel = idem ? ('dp:' + key + ':' + String(idem).slice(0, 60)) : null;
     if (idemSleutel) {
-      const al = idemZoek(idemSleutel);
+      const al = idemZoek(idemSleutel, key);
       if (al && (al.bedrag !== cent || al.supplierCode !== s.code))
         return { status: 409, error: 'Deze sleutel hoort al bij een ander bedrag of een andere partner.' };
       if (al) {
-        // Een klantretry bevestigt eerst de mogelijk nog onopgeslagen RAM-idem.
+        // Een klantretry legt eerst vast wat bij de vorige poging misschien niet is opgeslagen.
         save();
         return { status: 200, ok: true, betaling: publiek(al), herhaald: true };
       }
@@ -78,9 +78,11 @@ module.exports = (ctx) => {
     }
     const r = betaalWaarheid.van(w.id);
     if (r && r.afgehandeldAt) {
-      const b = idemZoek(idemSleutel || ('waarheid:' + w.id));
+      const sleutel = idemSleutel || ('waarheid:' + w.id);
+      const b = idemZoek(sleutel, key) || await idemVast(sleutel);
+      if (!b) return { status: 409, betalingId: w.id, error: 'Deze betaling is al verwerkt. Betaal niet opnieuw; laad uw overzicht opnieuw.' };
       // wat onder deze sleutel staat, moet DEZE betaling zijn
-      if (!b || b.bedrag !== cent || b.supplierCode !== s.code)
+      if (b.bedrag !== cent || b.supplierCode !== s.code)
         return { status: 409, betalingId: w.id, error: 'Deze sleutel hoort al bij een ander bedrag of een andere partner.' };
       return { status: 200, ok: true, betaling: publiek(b), betalingId: w.id };
     }
@@ -99,7 +101,7 @@ module.exports = (ctx) => {
   }
 
   const { registreerMuntBetaling, registreerBevestigdeBetaling } = require('./bevestigd')({
-    save, ensure, centenVan, id, schoon, nu, ledger, publiek, idemZoek, idemBewaar,
+    save, ensure, centenVan, id, schoon, nu, ledger, publiek, idemZoek,
     findSupplier, notifySupplier, logActivity, sseToSupplier, sseToCustomer,
     sseToOffice, MIN_CENTEN, MAX_CENTEN, directBetalingenVoegToe
   });

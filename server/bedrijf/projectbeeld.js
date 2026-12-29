@@ -3,6 +3,17 @@
 'use strict';
 module.exports = ({ dag, KOLOMMEN, WERKVORMEN }) => {
   const takenVan = (w, id) => Object.values(w.taken || {}).filter(t => t.projectId === id);
+
+  /* EEN TAAK IN EEN LIJST is de taak zelf: wat er moet gebeuren, door wie en wanneer. Wat er aan
+     haar hangt, heeft een eigen scherm met eigen rechten en staat hier dus niet: wat er met een
+     leverancier is afgesproken (Dagelijks werk), wie haar van wie overneemt en met welke
+     instructie (de overdracht), en wie er wanneer aan werkte (de uren; het totaal staat er wel).
+     De velden zijn genoemd: wat er later bij komt, reist niet vanzelf mee. */
+  const TAAKVELDEN = ['id', 'titel', 'projectId', 'ouderId', 'omschrijving', 'wie', 'wieId', 'deadline',
+    'prioriteit', 'kolom', 'wachtOp', 'uren', 'sprint', 'herkomst', 'geannuleerd', 'klaarAt', 'klaarDoor', 'at', 'door'];
+  const taakRij = t => Object.assign(Object.fromEntries(
+    TAAKVELDEN.filter(k => t[k] !== undefined).map(k => [k, t[k]])), { extern: !!t.externeAfspraak });
+
   function voortgang(w, p) {
     const t = takenVan(w, p.id);
     const klaar = t.filter(x => x.kolom === 'klaar');
@@ -28,5 +39,5 @@ module.exports = ({ dag, KOLOMMEN, WERKVORMEN }) => {
         eigenaar: p.eigenaar, eind: p.eind }, { voortgang: voortgang(w, p) }));
     return { ok: true, aantal: rijen.length, projecten: rijen, werkvormen: WERKVORMEN };
   }
-  return { takenVan, voortgang, lijst };
+  return { takenVan, taakRij, voortgang, lijst };
 };

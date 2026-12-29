@@ -22,6 +22,15 @@ process.env.TX_KAP = '1000';
 // De WAL hoort erbij: een verse rij kan daar nog in staan in plaats van in het
 // hoofdbestand, en dan zou "staat het leesbaar op schijf" onterecht nee zeggen.
 const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'latin1') : '';
+const slaap = ms => new Promise(r => setTimeout(r, ms));
+// Wat er gebeurt terwijl de start het grootboek leest: op een vast moment, bij de eerstvolgende bladzijde.
+const achterPad = require.resolve('../server/db/tx/sqliteachter'), maakAchter = require(achterPad);
+let bijLezen = null;
+require.cache[achterPad].exports = opslag => {
+  const achter = maakAchter(opslag), recent = achter.recent;
+  achter.recent = (...wat) => { const uit = recent.apply(achter, wat), f = bijLezen; bijLezen = null; if (f) f(); return uit; };
+  return achter;
+};
 
 (async () => {
   const dbmod = require('../server/db');
@@ -131,38 +140,95 @@ const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'l
      maar wel de helft van de reparatie, dus staat het getal er. */
   const payTweedeRondeLas = (tweede.payBoekingen && tweede.payBoekingen.gelezen) || 0;
 
-  /* ==== DE VOLGORDE BIJ EEN GAT AAN DE ACHTERKANT ====
+  /* ==== EEN GAT AAN DE VOORKANT IS ACHTERSTAND, EEN GAT ERACHTER IS OPZET ====
 
-     Hierboven was de blob helemaal leeg, en dan staat alles wat terugkomt toch
-     al op volgorde. Deze ronde zet de blob op de 200 NIEUWSTE en laat de rest
-     ontbreken. Wat er dan bijkomt is OUDER dan wat er staat, dus vooraan
-     plakken (missend.concat(arr)) geeft een venster dat met de oudste begint.
-     Alleen het sorteren erna zet dat recht.
-
-     Zo'n stand ontstaat niet vanzelf -- de kv-blob wordt in zijn geheel
-     weggeschreven, dus een gat zit altijd aan de VOORkant -- maar de sortering
-     staat er wel, en wat er staat hoort gemeten te zijn. */
-  const nieuwste200 = db.data.payBoekingen.slice(0, 200);
-  db.data.payBoekingen = nieuwste200.map(x => x);
+     De kv-blob wordt in zijn geheel weggeschreven, dus een blob die achterloopt
+     mist de NIEUWSTE rijen. Ontbreekt er iets ouders, dan is het met opzet weg:
+     voorbij het venster gerold, of gearchiveerd. Dat hoort niet terug te komen.
+     Tussen de bladzijden door komt er hier ook een nieuwe rij bij, zoals een
+     huisklok dat kan doen. */
+  const alle700 = db.data.payBoekingen.slice();
+  db.data.payBoekingen = alle700.slice(0, 200);
   await vensterTopUp();
   const payGatAchteraanN = db.data.payBoekingen.length;
-  const payGatAchteraanOpVolgorde = db.data.payBoekingen.every((b, i, a) =>
-    i === 0 || String(a[i - 1].at) >= String(b.at));
-  const payGatAchteraanEerste = db.data.payBoekingen[0] && db.data.payBoekingen[0].id;
+  db.data.payBoekingen = alle700.slice(600);
+  bijLezen = () => payBoekingenVoegToe({ id: 'PB-TUSSENDOOR', van: 'lid:a', naar: 'lid:b', centen: 1, soort: 'boeking',
+    oms: 'rit', ref: null, at: BASIS + PAY_N * 1000 });
+  await vensterTopUp();
+  const payGatVooraan = db.data.payBoekingen.map(b => b.id);
+  const payGatVooraanGoed = payGatVooraan.length === PAY_N + 1 && new Set(payGatVooraan).size === PAY_N + 1 &&
+    payGatVooraan[0] === 'PB-TUSSENDOOR' && db.data.payBoekingen.every((b, i, a) => i === 0 || a[i - 1].at >= b.at);
+
+  const vensterNogVindbaar = !!orderMetRef(kop.ref);
+  const opRefUitVenster = !!orderMetRef(db.data.orders[1] && db.data.orders[1].ref);
+  const historieIsOud = historie.every(o => !db.data.orders.some(r => r.ref === o.ref));
+
+  /* ==== WAT GEARCHIVEERD IS, KOMT NIET TERUG ====
+
+     Het archief (server/archief.js) haalt een afgeronde, oude bestelling uit de
+     lijst en telt hem op; zijn rij in het grootboek blijft staan. Kwam hij bij de
+     volgende start terug in de lijst, dan ging hij nog een keer het archief in en
+     telde de omzet dubbel. Een vol venster mist zijn nieuwste rij net zo goed. */
+  const DAG = 86400000, nieuweOrder = (ref, dagen, status) => ({ ref, supplierCode: 'KIKUNOI', customerKey: 'user-7',
+    customerTier: 'rtg', total: 19, paid: true, status, at: new Date(Date.now() - dagen * DAG).toISOString() });
+  const { archiveerNu, stat } = require('../server/archief')({ db, save, DATA_DIR: TMP });
+  db.data.orders = [];
+  for (const [ref, dagen, status] of [['OPEN-OUD', 120, 'nieuw'], ['KLAAR-OUD', 100, 'opgehaald'], ['KLAAR-NU', 2, 'opgehaald']])
+    ordersVoegToe(nieuweOrder(ref, dagen, status));
+  await txVeegNu();
+  archiveerNu();
+  const archiefRondes = [];
+  for (let i = 0; i < 2; i++) {
+    await vensterTopUp();                                  // zoals bij elke start
+    archiveerNu();
+    archiefRondes.push([db.data.orders.map(o => o.ref).join(), stat().aantal, stat().omzetBetaald].join(' '));
+  }
+  db.data.orders = db.data.orders.filter(o => o.ref === 'OPEN-OUD');
+  await vensterTopUp();
+  const archiefNaGat = db.data.orders.map(o => o.ref).join();
+  db.data.orders = [];
+  await vensterTopUp();
+  const archiefNaLeeg = db.data.orders.map(o => o.ref).join();
+  for (let i = 0; i < 10; i++) ordersVoegToe(nieuweOrder('VOL' + i, 1 - i / 100, 'nieuw'));
+  await txVeegNu();
+  db.data.orders = db.data.orders.filter(o => o.ref !== 'VOL9').concat(nieuweOrder('KLAAR-NU', 2, 'opgehaald'));
+  await vensterTopUp();
+  const volVenster = [db.data.orders[0].ref, db.data.orders.length].join(' ');
+
+  /* ==== EEN BOEKING DIE NIET DOORGAAT, LAAT GEEN RIJ ACHTER ==== */
+  const { maakSleutel } = require('../server/db/economische-identiteit');
+  const boek = id => dbmod.economischeBoekingEenmaal({ sleutel: maakSleutel('pay-oplaad', [id]), afdruk: 'a'.repeat(64),
+    identiteit: { domein: 'pay', van: 'extern:kaart', naar: 'lid:z', centen: 25, soort: 'zaak', ref: id },
+    collecties: ['paySaldi', 'payBoekingen'] }, () => {
+    const rij = { id, van: 'extern:kaart', naar: 'lid:z', centen: 25, soort: 'zaak', ref: id, at: Date.now() };
+    const s = db.data.paySaldi; s['lid:z'] = (s['lid:z'] || 0) + 25; s['extern:kaart'] = (s['extern:kaart'] || 0) - 25;
+    payBoekingenVoegToe(rij); save();
+    return { ok: true, boeking: rij };
+  });
+  const sqlOpslag = regel => { const d = new DatabaseSync(path.join(TMP, 'store.db')); try { d.exec(regel); } finally { d.close(); } };
+  const rijen = async () => (await slaap(50), txLedgerTel('payBoekingen'));
+  db.data.paySaldi = db.data.paySaldi || {}; save();
+  const eerste = await boek('BOEK1'), naEerste = await rijen();
+  sqlOpslag("CREATE TRIGGER proef BEFORE INSERT ON economische_boekingen BEGIN SELECT RAISE(ABORT, 'proef'); END");
+  const mislukt = await boek('BOEK2').then(() => 'ging door', e => /proef/.test(e.message) ? 'mislukt' : e.message);
+  const naMislukt = await rijen();
+  sqlOpslag('DROP TRIGGER proef');
+  await vensterTopUp();                                    // en ook een start zet er geen neer
+  const opnieuw = await boek('BOEK2'), naOpnieuw = await rijen();
+  const boeking = [eerste.ok, naMislukt - naEerste, mislukt, opnieuw.ok, naOpnieuw - naMislukt, db.data.paySaldi['lid:z']].join(' ');
 
   console.log(JSON.stringify({
     actief: txLedgerActief(),
     ramOrders, ramBoekingen, ledgerOrders, ledgerBoekingen,
     historieN: historie.length,
-    historieIsOud: historie.every(o => !db.data.orders.some(r => r.ref === o.ref)),
+    historieIsOud,
     mutatieStatus: naMutatie && naMutatie.status,
     ramBetalingen, ramVerzoeken, ledgerBetalingen, ledgerVerzoeken,
     betalingenVanLid: betalingenVanLid.length,
     verzoekenVanCodenaam: verzoekenVanCodenaam.length,
     // klopt het BEDRAG in de rij, of staat er een 0 omdat de veldnaam niet paste?
     betalingBedragOk: betalingenVanLid.every(b => b.bedrag >= 500),
-    vensterNogVindbaar: !!orderMetRef(kop.ref),
-    opRefUitVenster: !!orderMetRef(db.data.orders[1] && db.data.orders[1].ref),
+    vensterNogVindbaar, opRefUitVenster,
     blobOrders, blobBytesVoor, blobBytesNa: ruweBlob.length,
     grootboekBestand: fs.existsSync(grootboekPad),
     // Versleuteling-at-rest: de INHOUD (data-kolom) hoort onleesbaar te zijn. De
@@ -175,7 +241,7 @@ const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'l
     inhoudLeesbaar: /customerTier/.test(ruwGrootboek + walTekst(grootboekPad)),
     sleutelLeesbaar: /RTG-O-SQ/.test(ruwGrootboek + walTekst(grootboekPad)),
     payLedger, payTopUp, payNieuwsteEerst, payTweedeRondeRaakteNiets, payTweedeRondeLas,
-    payGatAchteraanN, payGatAchteraanOpVolgorde, payGatAchteraanEerste
+    payGatAchteraanN, payGatVooraanGoed, archiefRondes, archiefNaGat, archiefNaLeeg, volVenster, boeking
   }));
   await dbmod.flushBijAfsluiten();
   fs.rmSync(TMP, { recursive: true, force: true });

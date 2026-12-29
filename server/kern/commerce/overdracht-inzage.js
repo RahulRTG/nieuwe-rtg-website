@@ -1,23 +1,24 @@
 /* Sleutelgebonden inzage van een handelsbriefje. Het eerste openen
    bewaart zijn ontvangsttijd; het publieke beeld bevat nooit de toegangssleutel. */
 'use strict';
-module.exports = ({ ruim, pot, tekst, sleutelVan, klok, save }) => {
+const { eigenVeld } = require('../util');
+module.exports = ({ kijk, tekst, sleutelVan, klok, save }) => {
+  /* KIJKEN ruimt niets op (dat doet wie een briefje maakt, en die bewaart); een verlopen briefje telt niet mee. */
+  const leeft = (r) => !!r && r.vervalt > klok();
   /* Lezen kan alleen met de sleutel waarop hij is gemaakt. Een overdracht-id in
      een adresbalk is anders een leesbaar briefje voor wie het adres deelt, en
      daar staat in wat iemand koopt en voor hoeveel. */
   function lees(id, sleutel) {
-    ruim();
-    const r = pot()[tekst(id, 60)];
-    if (!r) return { status: 404, error: 'Dit briefje bestaat niet meer. Een overdracht loopt na twee uur af.' };
+    const r = eigenVeld(kijk(), tekst(id, 60));
+    if (!leeft(r)) return { status: 404, error: 'Dit briefje bestaat niet meer. Een overdracht loopt na twee uur af.' };
     if (r.sleutel !== sleutelVan(sleutel)) return { status: 403, error: 'Dit briefje is niet van jou.' };
     if (!r.geopendOp) { r.geopendOp = klok(); save(); }
     return { ok: true, overdracht: publiek(r) };
   }
 
   const vanSleutel = (sleutel) => {
-    ruim();
-    const s = sleutelVan(sleutel); const p = pot();
-    return Object.keys(p).filter(k => p[k].sleutel === s)
+    const s = sleutelVan(sleutel); const p = kijk();
+    return Object.keys(p).filter(k => leeft(p[k]) && p[k].sleutel === s)
       .map(k => publiek(p[k])).sort((a, b) => b.at - a.at);
   };
 

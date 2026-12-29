@@ -193,7 +193,7 @@ test('5. een correctie maakt het onderdeel zeker; zonder correctie blijft het na
 
   const b = await post('/api/reis/invoer/lees', { tekst: PAS }, lid, true);
   const met = await post('/api/reis/invoer/bevestig', { id: b.body.voorstel.id,
-    velden: { titel: 'AC834 naar Frankfurt', bestemming: 'Monaco', van_datum: dag(60) } }, lid);
+    velden: { titel: 'AC834 naar Frankfurt', bestemming: 'Monaco', van_datum: dag(60), hasOwnProperty: 'x' } }, lid);   // een veld dat niet bestaat doet niets
   assert.equal(met.body.onderdeel.status, 'ingelezen', 'met de datum bevestigd is er niets meer na te kijken');
   assert.deepEqual(met.body.onderdeel.onzeker, []);
   assert.equal(met.body.onderdeel.van, dag(60));

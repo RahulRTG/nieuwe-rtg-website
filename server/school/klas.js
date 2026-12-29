@@ -1,7 +1,8 @@
 /* School (deelmodule): de klasweergave voor de leraar: koppelen, rooster, huiswerk, cijfers, mededelingen en absenties afhandelen.
    Krijgt de gedeelde schoolcontext een keer bij het opstarten vanuit
    server/school.js. */
-const { DOELEN } = require('../kern/leerstof'), { oefenbaar } = require('../kern/leerstof-fabric');
+const { DOELEN } = require('../kern/leerstof'), { waarnemerVan } = require('./waarneming');
+const { oefenbaar } = require('../kern/leerstof-fabric');
 module.exports = (sctx) => {
   const { router, F, G, save, rid, nu, schoon, gezinVan, profielVan, crypto,
     eigenVeld, K, S, schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, klasCode, schoolCode, leerlingSleutel, isActief } = sctx;
@@ -17,10 +18,10 @@ module.exports = (sctx) => {
     const alle = k.cijfers || [];
     res.json({
       code: k.code, naam: k.naam, leraar: k.leraar, school: k.school, leraarAccount: !!k.leraarId,
-      // het lerarenteam (max drie vast), de waarnemer en de online les
+      // het vaste team, wie nu waarneemt, de online les
       leraren: k.leraren || (k.leraarId ? [{ id: k.leraarId, naam: k.leraar }] : []),
-      waarnemer: k.waarnemer || null, onlineLes: k.onlineLes || null,
-      // per leerling het gewogen gemiddelde: de leraar ziet in een oogopslag wie aandacht nodig heeft
+      waarnemer: waarnemerVan(k), onlineLes: k.onlineLes || null,
+      // per leerling het gewogen gemiddelde: zo ziet de leraar wie aandacht nodig heeft
       leerlingen: (k.leerlingen || []).map(l => ({ sleutel: l.sleutel, naam: l.naam, at: l.at, taal: l.taal || null,
         gemiddelde: gemiddelde(alle.filter(c => c.leerling === l.sleutel)) })),
       klasGemiddelde: gemiddelde(alle),

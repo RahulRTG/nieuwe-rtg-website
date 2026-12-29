@@ -25,6 +25,7 @@
    tarief dat IN die periode gold. Herschrijven doen we niet. */
 'use strict';
 
+const { eigenVeld } = require('../util');
 const { soort, gemeten } = require('./soorten');
 
 const MAX_MILLICENT = 100000000;  // 1.000 euro per eenheid: een grens op het doel, tegen tikfouten
@@ -39,7 +40,7 @@ module.exports = (ctx) => {
      stand die niet ná dat moment is gezet wint. Geen enkele stand van voor dat
      moment betekent: er was toen geen tarief, en dan rekenen we niet. */
   function tariefOp(soortId, op) {
-    const rij = kijk()[String(soortId || '')];
+    const rij = eigenVeld(kijk(), soortId);
     if (!rij) return null;
     const grens = String(op || nu());
     const standen = [rij].concat(Array.isArray(rij.historie) ? rij.historie : [])

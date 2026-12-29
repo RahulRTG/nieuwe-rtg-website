@@ -43,18 +43,20 @@ const { STANDEN, VORMEN, ANBI_STANDEN } = require('./gift-vormen');
 module.exports = (ctx) => {
   const { nu, schoon, S, audit, naarCenten, euro, save } = ctx;
 
+  const dicht = () => ({ stand: 'dicht', ontvanger: null, vormen: [], anbi: 'onbekend', rsin: '', door: null, at: null });
+  const heeft = (s) => !!s.giftstand && typeof s.giftstand === 'object';
   const d = () => {
     const s = S();
-    if (!s.giftstand || typeof s.giftstand !== 'object') {
-      s.giftstand = { stand: 'dicht', ontvanger: null, vormen: [], anbi: 'onbekend', rsin: '', door: null, at: null };
-    }
+    if (!heeft(s)) s.giftstand = dicht();
     return s.giftstand;
   };
+  // Wie de stand alleen leest, legt hem niet vast.
+  const kijk = () => { const s = S(); return heeft(s) ? s.giftstand : dicht(); };
 
   /* Wat ontbreekt er nog voordat deze knop open KAN? Een lijst en geen boolean:
      "het kan niet" is voor de eigenaar geen bruikbaar antwoord. */
   function ontbreekt() {
-    const g = d();
+    const g = kijk();
     const uit = [];
     if (!g.ontvanger || !g.ontvanger.soort) {
       uit.push({ besluit: 1, wat: 'ontvanger',
@@ -76,7 +78,7 @@ module.exports = (ctx) => {
   }
 
   function stand() {
-    const g = d();
+    const g = kijk();
     const open = g.stand === 'open';
     const mist = ontbreekt();
     return { ok: true,

@@ -36,6 +36,7 @@
 const { STATUS, mag, waarom } = require('./staten');
 const { zekerheid } = require('../zekerheid');
 const { maakZegel } = require('./zegel');
+const { werkStaat } = require('../../../db/blijvend');
 
 function maakGateway({ db, save, crypto, nu, mandaat, kanalen }) {
   const tijd = nu || (() => new Date().toISOString());
@@ -129,7 +130,7 @@ function maakGateway({ db, save, crypto, nu, mandaat, kanalen }) {
     if (!uit || !uit.ok) {
       z.status = STATUS.MISLUKT;
       gebeurtenis(z, 'mislukt', { poging: z.pogingen, fout: (uit && uit.error) || 'onbekend' });
-      save();
+      save(); werkStaat();
       return { status: 502, error: (uit && uit.error) || 'Het aanbieden ging mis.', zending: z };
     }
     return zet(z, STATUS.AANGEBODEN, 'aangeboden', { poging: z.pogingen, door: String(door).trim() });
@@ -145,7 +146,7 @@ function maakGateway({ db, save, crypto, nu, mandaat, kanalen }) {
     const z = lees().find(x => x.idem === idem || x.id === idem);
     if (!z) {
       eigen.bak('gatewayLosseBewijzen').unshift({ idem: String(idem || ''), kenmerk: k, at: tijd(), aangenomen: !!aangenomen });
-      save();
+      save(); werkStaat();
       return { status: 404, error: 'Dit ontvangstbewijs hoort bij geen enkele zending die wij kennen.',
         bewaard: true, let: 'Het is vastgelegd; een bewijs dat je niet kunt plaatsen is een signaal en geen ruis.' };
     }

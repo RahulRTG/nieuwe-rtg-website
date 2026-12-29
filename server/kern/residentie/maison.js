@@ -5,7 +5,7 @@
    iemand uit te nodigen. Alles inbegrepen bij de pas -- geen koop-lussen.
    b/d = voetafdruk in tegels, zit = erop plaatsnemen, vlak = beloopbaar. */
 
-const MEUBELS = {
+const MEUBELS = { __proto__: null,
   /* zitten en salon */
   fauteuil: { naam: 'Fauteuil Marfil', b: 1, d: 1, zit: true },
   bank: { naam: 'Canape Riviera', b: 2, d: 1, zit: true },

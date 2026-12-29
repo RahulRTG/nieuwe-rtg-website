@@ -58,6 +58,7 @@ const NIVEAUS = Object.freeze({ hand: 'hand', assist: 'assist', auto: 'auto' });
    het verschil tussen "een notitie zetten" en "een identiteit wijzigen" is een
    afspraak, geen formule. De namen zijn de acties die Command kent. */
 const GRONDSLAG = {
+  __proto__: null,
   'lezen': 0,
   'notitie': 5,
   'zaak toewijzen': 10,

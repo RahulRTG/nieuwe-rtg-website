@@ -48,6 +48,7 @@ module.exports = ({ store, postgres, sqlite, db, save, saveDuurzaam }) =>
     if (duurzaam && (store !== 'json' || typeof saveDuurzaam !== 'function'))
       throw new Error('Deze collectiepoort ondersteunt nog geen expliciete duurzame commit voor deze opslag.');
     if (!db.writable) throw new Error('De opslag is niet schrijfbaar.');
+    if (werk === ALLEEN_VERVERSEN && !duurzaam) return undefined;   // een proces: niemand anders schrijft
     return require('./collectie-afwijzing').poging(stap => {
     const waarden = Object.create(null), standen = [];
     for (const k of contract.sleutels) {

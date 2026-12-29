@@ -8,6 +8,8 @@
    Nooit sleutels aan gasten of niet-ingelogde bezoekers; de sleutels staan in
    de datamap (niet in git). Volgt het vaste kern-patroon maakDrm(state). */
 
+const { kanSleutel } = require('./util');
+
 function maakDrm({ db, save, crypto }) {
   const nu = () => new Date().toISOString();
   // ruwe bytes -> base64url (het formaat dat EME/JWK verwacht)
@@ -42,7 +44,7 @@ function maakDrm({ db, save, crypto }) {
     data = data || {};
     if (!sess || sess.tier === 'guest') return { status: 403, error: 'Beschermde inhoud is alleen voor leden.' };
     const contentId = String(data.contentId || '').trim().slice(0, 120);
-    if (!contentId) return { status: 400, error: 'Geen content opgegeven.' };
+    if (!contentId || !kanSleutel(contentId)) return { status: 400, error: 'Geen content opgegeven.' };
     const k = ensureKey(contentId);
     const gevraagd = Array.isArray(data.kids) && data.kids.length && typeof data.kids[0] === 'string'
       ? data.kids[0].replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) : '';

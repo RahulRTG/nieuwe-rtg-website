@@ -10,6 +10,10 @@
    reservering vervalt: een koper die zijn code verkeerd typt, hoort de zaal
    niet een kwartier bezet te houden.
 
+   EN WIE BETAALT, HOUDT DE VERKOOP VAST: de betaling claimt haar eerst
+   (kern/festival/verkoop.js), zodat een tweede tik de plek niet loslaat terwijl
+   het geld van de eerste al onderweg is.
+
    HET GELD LOOPT OVER DE BETAALLAAG EN NERGENS ANDERS. kern/pay/kassa.js
    consumeert de kascode voor zijn eigen awaits en is idempotent; deze route
    voegt daar niets aan toe en houdt vooral geen tweede saldo bij.
@@ -53,55 +57,53 @@ module.exports = (kern, deur) => {
 
   /* Stap 1: de plek vastzetten. Elk personeelslid mag verkopen -- dat is het
      werk aan de kassa en aan de deur. */
-  app.post('/api/festival/verkoop', supplierAuth, (req, res) => {
+  app.post('/api/festival/verkoop', supplierAuth, async (req, res) => {
     const f = mijn(req);
     if (!f) return stuur(res, geenFestival);
     const b = req.body || {};
-    const r = festival.reserveer(f.id, editieVan(req), {
+    const r = await festival.reserveer(f.id, editieVan(req), {
       product: b.product, koper: b.koper, minuten: b.minuten, moment: nu()
     });
     stuur(res, r);
   });
 
-  app.post('/api/festival/verkoop/los', supplierAuth, (req, res) => {
+  app.post('/api/festival/verkoop/los', supplierAuth, async (req, res) => {
     const f = mijn(req);
     if (!f) return stuur(res, geenFestival);
-    stuur(res, festival.verkoopLos(f.id, editieVan(req), { id: (req.body || {}).id }));
+    stuur(res, await festival.verkoopLos(f.id, editieVan(req), { id: (req.body || {}).id }));
   });
 
-  /* Stap 2: betalen en de pas uitgeven. */
+  /* Stap 2: betalen en de pas uitgeven. Wat er te betalen valt, komt uit de
+     RESERVERING en niet uit het lichaam: een prijs die de koper meestuurt is
+     geen prijs. */
   app.post('/api/festival/verkoop/rond', supplierAuth, async (req, res) => {
     const f = mijn(req);
     if (!f) return stuur(res, geenFestival);
-    const eid = editieVan(req);
-    const b = req.body || {};
-    const id = String(b.id || '');
-
-    /* Wat er te betalen valt, komt uit de RESERVERING en niet uit het lichaam:
-       een prijs die de koper meestuurt is geen prijs. */
-    const staat = festival.verkopenVan(f.id, eid, nu());
-    if (staat.error) return stuur(res, staat);
-    const v = (staat.verkopen || []).find(x => x.id === id);
-    if (!v) return stuur(res, { status: 404, error: 'Deze reservering bestaat niet.' });
-    if (v.stand !== 'gereserveerd') return stuur(res, { status: 409, error: 'Deze verkoop staat op ' + v.stand + '.' });
-
+    const eid = editieVan(req), b = req.body || {}, id = String(b.id || '');
     const methode = b.methode === 'rtgpay' ? 'rtgpay' : 'contant';
-    const centen = Math.round(Number(v.prijs) * 100);
-    let betaler = null;
-    if (methode === 'rtgpay' && centen > 0) {
-      const p = await pay.kasInt({ supplierCode: req.supplier.code, code: b.payCode, centen,
-        oms: 'Festival ' + f.naam, idem: b.idem });
-      if (p.error) {
-        /* DE PLEK METEEN TERUG. Een mislukte betaling hoort geen kwartier
-           voorraad vast te houden. */
-        festival.verkoopLos(f.id, eid, { id });
-        return stuur(res, { status: p.status || 400, error: p.error, losgelaten: true });
+    let betaald = { methode }, claim = null;
+    if (methode === 'rtgpay') {
+      const c = await festival.verkoopClaim(f.id, eid, { id, code: b.payCode, moment: nu() });
+      if (c.error) return stuur(res, c);
+      claim = c.claim;
+      if (c.centen > 0) {
+        /* EEN VERKOOP IS EEN BETALING: de sleutel volgt uit de verkoop, dus een
+           herhaling met dezelfde code vindt de betaling terug in plaats van er
+           een bij te maken. Het scherm hoeft er geen te verzinnen. */
+        const p = await pay.kasInt({ supplierCode: req.supplier.code, code: b.payCode, centen: c.centen,
+          oms: 'Festival ' + f.naam, idem: 'festival:' + id });
+        if (p.error) {
+          /* DE PLEK METEEN TERUG, ook al is het antwoord een weigering -- maar
+             alleen als er zeker niets betaald is. Bij "wordt nog verwerkt" en bij
+             een storing met een code die al is aangenomen weten we dat niet. */
+          const onbeslist = p.code === 'KASCODE_BEZIG' || (p.status >= 500 && !pay.kasStand(b.payCode));
+          await festival[onbeslist ? 'verkoopOnbeslist' : 'verkoopLos'](f.id, eid, { id, claim, moment: nu() });
+          return stuur(res, { status: p.status || 400, error: p.error, losgelaten: !onbeslist });
+        }
+        betaald = { methode, betaler: p.van, centen: c.centen };
       }
-      betaler = p.van;
     }
-
-    const r = festival.verkoopRond(f.id, eid, { id, moment: nu(),
-      betaald: { methode, betaler, centen } });
+    const r = await festival.verkoopRond(f.id, eid, { id, claim, moment: nu(), betaald });
     if (r.ok) logActivity(req.supplier.code, req.actor, 'verkocht een pas aan ' + r.verkoop.koper);
     stuur(res, r);
   });

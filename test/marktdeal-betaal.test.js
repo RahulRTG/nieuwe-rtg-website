@@ -91,7 +91,8 @@ test('meteen betaald: betaald, en nog eens betalen kan niet en kost niets', asyn
 test('chat en deal werken met een onveranderlijke context zonder database- of providerobject', () => {
   const chats = {};
   const ad = { id: 'fiets', titel: 'Fiets', prijs: 120, verkoper: VERKOPER };
-  const ctx = Object.freeze({ save: () => {}, store: () => ({ chats, geblokkeerd: {} }),
+  const markt = () => ({ chats, geblokkeerd: {} });
+  const ctx = Object.freeze({ save: () => {}, store: markt, kijk: markt,
     nu: () => '2026-10-20T10:00:00Z', clip: (v, n) => String(v || '').slice(0, n),
     pk: p => p.soort + '|' + p.id, vind: id => id === ad.id ? ad : null,
     zichtbaar: () => true });

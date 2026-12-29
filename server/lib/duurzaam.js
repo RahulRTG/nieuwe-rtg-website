@@ -96,10 +96,15 @@ module.exports = function maakVastleggen({ bijeen, save, inBundel, bron, store, 
      vorm met een eigen betekenis: "leg vast wat er hierboven al in het geheugen
      is veranderd". Sommige handlers muteren over tientallen regels heen, met
      seintjes en kopieën ertussen; die in een callback persen zou de code
-     onleesbaarder maken dan de winst waard is. Het is veilig zolang er tussen de
-     mutatie en deze aanroep geen `await` staat -- dan kan geen ander verzoek de
-     halve toestand zien of wegschrijven. */
+     onleesbaarder maken. Het is veilig zolang er tussen de mutatie en deze aanroep
+     geen `await` staat: dan ziet geen ander verzoek de halve toestand. */
   const niets = () => {};
+  /* IN DEZELFDE TIK GEMELD. Met een await ertussen kwam save() na het antwoord van een route die
+     het logboek niet afwacht, en dat is op PostgreSQL een fout. */
+  function doe(mutatie) {
+    const bezig = mutatie();
+    return bezig && typeof bezig.then === 'function' ? bezig.then(() => save()) : save();
+  }
   async function vastleggen(mutatie = niets) {
     // Vóór iedere uitvoering; geen terugzetactie over later werk heen.
     if (schrijfbaar && schrijfbaar() !== true) return opslagfout.nietUitgevoerd();
@@ -112,19 +117,17 @@ module.exports = function maakVastleggen({ bijeen, save, inBundel, bron, store, 
        Een notitie met een datum maakt een agenda-afspraak, en allebei die lagen
        leggen duurzaam vast. Zou de binnenste zijn eigen commit doen, dan staat
        de afspraak vast voordat de notitie dat is -- twee commits met een gat
-       ertussen, precies wat bijeen() moest wegnemen. De buitenste bundel neemt
-       deze mutatie mee; faalt die, dan faalt alles samen.
+       ertussen. De buitenste bundel neemt deze mutatie mee; faalt die, dan
+       faalt alles samen.
 
        Een worp gaat hier BEWUST omhoog in plaats van als 503 terug: de
-       buitenste laag heeft zijn eigen antwoord al bedacht, en twee antwoorden
-       op een verzoek is er een te veel. */
+       buitenste laag heeft zijn eigen antwoord al bedacht. */
     if ((typeof inBundel === 'function' && inBundel()) || DUURZAAM_UIT) {
-      await mutatie();
-      save();
+      await doe(mutatie);
       return null;
     }
     try {
-      await bijeen(async () => { await mutatie(); save(); }, { duurzaam: true });
+      await bijeen(() => doe(mutatie), { duurzaam: true });
     } catch (e) {
       /* Niet stil (LAT.md, regel 5): het lid krijgt een nee, en waarom de opslag
          niet bevestigde hoort in het log -- anders is een app die 503'en

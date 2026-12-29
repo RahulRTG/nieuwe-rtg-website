@@ -11,7 +11,7 @@
    eraf gaat. */
 
 // zo veel krijgt een reiziger terug, per zwaarte van de storing
-const TERUGGAVE = {
+const TERUGGAVE = { __proto__: null,
   vertraging: { deel: 0.5, naam: 'vertraging' },
   uitval: { deel: 1, naam: 'uitgevallen rit' }
 };

@@ -16,6 +16,7 @@
 const T = require('./tijd');
 const D = require('./dekking');
 const S = require('./standen');
+const { werkStaat } = require('../../db/blijvend');
 const { werkstand } = require('./werkstand');
 const { rotatie, vrijheidsVolgorde } = require('./eerlijkheid');
 
@@ -72,7 +73,7 @@ module.exports = (ctx) => {
     const ws = werkstand(team, a.persoon, a.datum);
     if (ws.stand !== 'WORK_COMPLETE') return fout(409, 'Eerst de overdracht afronden: ' + ws.uitleg);
     const dek = D.toets(team, a.afwezigheid, afwezig(code, aid));
-    if (dek.stand !== 'SAFE') { a.reden = dek.uitleg; S.zet(a, 'vrijgaveAanbod', 'EXPIRED', 'systeem', tijd()); bewaar();
+    if (dek.stand !== 'SAFE') { a.reden = dek.uitleg; S.zet(a, 'vrijgaveAanbod', 'EXPIRED', 'systeem', tijd()); bewaar(); werkStaat();
       return fout(409, 'Intussen kan het niet meer: ' + dek.uitleg + ' Dat ligt niet aan u.'); }
     S.zet(a, 'vrijgaveAanbod', 'ACCEPTED', door, tijd());
     boek(code, a.id, { categorie: 'FREEDOM_RELEASE', uren: a.uren, datum: a.datum, persoon: a.persoon, betaaldeUren: a.uren }, a.afwezigheid);

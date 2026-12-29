@@ -138,8 +138,9 @@ function opzet(grens) {
   const schoon = (t, n) => String(t == null ? '' : t).slice(0, n).trim();
   const schrijfsels = { n: 0 };
   const contract = maakContract({ db, save: () => { schrijfsels.n++; }, schoon });
-  contract.van('O-Q');                                        // maakt het contractvak aan
-  db.data.tenants['O-Q'].contract.apiPerUur = grens;          // een grens die in een toets te halen is
+  assert.equal(contract.van('O-Q').pakket, 'proef');
+  assert.equal(db.data.tenants['O-Q'].contract, undefined, 'lezen legt niets aan');
+  db.data.tenants['O-Q'].contract = { pakket: 'proef', ingegaan: null, tot: null, door: null, apiPerUur: grens };   // een grens die in een toets te halen is
   return { db, contract, schrijfsels };
 }
 
@@ -216,4 +217,46 @@ test('9. een weigering gaat altijd naar schijf', () => {
   const over = contract.tel('O-Q');
   assert.equal(over.ok, false);
   assert.equal(schrijfsels.n, voor + 1, 'de weigering is weggeschreven');
+});
+
+/* OP POSTGRESQL HOORT DE TELLING NIET BIJ HET VERZOEK (kern/tenant/quotum.js). In het verzoek
+   geteld was elke lezer een schrijver zonder save(), en onder een contract ging geen scherm van
+   het Werk OS meer open. Hier dezelfde contractlaag met een eigen transactie ernaast. */
+test('10. met een eigen transactie telt een lezer zonder iets te schrijven, en twee servers tellen op', async () => {
+  const { db, contract, schrijfsels } = opzet(6);
+  const ander = maakContract({ db, save: () => {}, schoon: String });
+  const commits = [];
+  let stuk = false;
+  const eigen = async (sleutel, werk) => {
+    if (stuk) throw new Error('opslag even weg');
+    commits.push(sleutel);
+    werk(db.data[sleutel]);
+  };
+  contract.hangEigenCommit(eigen); ander.hangEigenCommit(eigen);
+  const voor = JSON.stringify(db.data);
+  assert.deepEqual([contract.tel('O-Q'), contract.tel('O-Q'), ander.tel('O-Q')].map(r => r.gebruikt), [1, 2, 1]);
+  assert.equal(contract.van('O-Q').verbruik.apiDitUur, 2, 'wat nog niet is vastgelegd telt al mee');
+  assert.equal(JSON.stringify(db.data), voor, 'tellen verandert niets in het verzoek');
+  assert.equal(schrijfsels.n, 0, 'en vraagt er geen save voor');
+
+  // Mislukt de transactie, dan blijft de telling staan voor de volgende ronde.
+  stuk = true; await contract.spoel(); stuk = false;
+  assert.equal(contract.van('O-Q').verbruik.apiDitUur, 2);
+  await contract.spoel(); await ander.spoel();
+  const teller = () => db.data.tenants['O-Q'].contract.teller;
+  assert.deepEqual([teller().n, teller().geweigerd, commits], [3, 0, ['tenants', 'tenants']], 'opgeteld, niet overschreven');
+  await contract.spoel();
+  assert.equal(commits.length, 2, 'niets nieuws geteld is geen transactie');
+
+  // De grens telt vastgelegd en nog niet vastgelegd samen, en een weigering gaat mee.
+  assert.deepEqual([1, 2, 3, 4].map(() => contract.tel('O-Q').ok), [true, true, true, false]);
+  await contract.spoel();
+  assert.deepEqual([teller().n, teller().geweigerd], [6, 1]);
+  // Een telling van een vorig uur verandert het nieuwe uur niet; een vertrokken tenant breekt niets.
+  teller().uur -= 1;
+  assert.equal(contract.van('O-Q').verbruik.apiDitUur, 0);
+  assert.equal(contract.tel('O-Q').gebruikt, 1);
+  delete db.data.tenants['O-Q'];
+  await contract.spoel();
+  assert.equal(contract.van('O-Q'), null);
 });

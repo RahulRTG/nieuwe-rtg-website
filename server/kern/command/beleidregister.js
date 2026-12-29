@@ -17,6 +17,7 @@
    daaruit altijd opnieuw af te leiden. Ze hoeven dus niet te worden opgeslagen om
    te bestaan. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 module.exports = function maakBeleidRegister(V, REGELS) {
   const startRegel = (b) => ({ id: b.id, wat: b.wat, eenheid: b.eenheid, vierOgen: b.vierOgen, bereik: 'globaal',
@@ -46,5 +47,7 @@ module.exports = function maakBeleidRegister(V, REGELS) {
     if (!Array.isArray(v.commandVoorstellen)) v.commandVoorstellen = [];
     return v.commandVoorstellen;
   }
-  return { startRegel, regLees, voorstellenLees, reg, voorstellen };
+  // een regel op zijn naam: alleen wat er echt staat
+  const regel = (id) => eigenVeld(reg(), id), regelLees = (id) => eigenVeld(regLees(), id);
+  return { startRegel, regLees, voorstellenLees, reg, voorstellen, regel, regelLees };
 };

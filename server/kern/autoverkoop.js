@@ -30,7 +30,9 @@ function maakAutoverkoop({ db, save, crypto, findSupplier, notify, notifySupplie
     if (!Array.isArray(s.verkoop.showroom)) s.verkoop.showroom = [];
     return s.verkoop;
   }
-  function magVerkopen(s) { return isVerkoopBedrijf(s) && ver(s).aan; }
+  // Wie alleen kijkt, legt bij de zaak geen verkoop aan: dezelfde vorm op een los exemplaar.
+  const verKijk = (s) => ver({ verkoop: s.verkoop && { ...s.verkoop } });
+  function magVerkopen(s) { return isVerkoopBedrijf(s) && verKijk(s).aan; }
   function autoNaam(a) { return [a.merk, a.model, a.jaar].filter(Boolean).join(' '); }
 
   /* ---- de zaak beheert de showroom ---- */
@@ -40,7 +42,7 @@ function maakAutoverkoop({ db, save, crypto, findSupplier, notify, notifySupplie
      eerst de context in omdat de dealketen vindAuto gebruikt. */
   const ctx = { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, media,
     KETEN_PROEFRIT, KETEN_KOOP, KLAAR, BRANDSTOF,
-    deals, isVerkoopBedrijf, ver, magVerkopen, autoNaam, id, nu, schoon, getal };
+    deals, isVerkoopBedrijf, ver, verKijk, magVerkopen, autoNaam, id, nu, schoon, getal };
   const deelShowroom = require('./autoverkoop/showroom')(ctx);
   Object.assign(ctx, deelShowroom);
   const deelDeal = require('./autoverkoop/deal')(ctx);

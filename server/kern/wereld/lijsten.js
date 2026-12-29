@@ -35,7 +35,7 @@
    toetsen. */
 'use strict';
 
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   talent: {
     vermogen: 'werving.talentpool',
     standen: ['gezien', 'benaderd', 'in gesprek', 'niet nu'],

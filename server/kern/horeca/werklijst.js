@@ -64,7 +64,7 @@ const PASMARGE = cadans.PASMARGE;
 
 /* Welke soort taak hoort bij welke lens. Bewust hier en niet op het scherm: de
    client mag de lijst tonen, niet bepalen wat erin hoort. */
-const MODI = {
+const MODI = { __proto__: null,
   bediening: { naam: 'Bediening', soorten: ['verzoek', 'belofte', 'opnemen'] },
   runner: { naam: 'Runner', soorten: ['pas'] },
   /* De host werkt op de aankomststroom: beloften die op een persoonlijke
@@ -128,7 +128,7 @@ module.exports = ({ horeca, schoon, verzoeklaag }) => {
     /* De keuring keek naar de TERUGVAL en gebruikte daarna de RAUWE waarde,
        en gaf zonder modus in het lijf een harde 500 -- de gewone oproep van de
        PDA. Zie test/horeca-werklijst.test.js en test/horeca-werklijst-modus.test.js
-       (twee takken vonden hem los van elkaar) voor het hele verhaal. */
+       voor het hele verhaal. */
     const gevraagd = String((opties && opties.modus) || 'alles');
     const modus = MODI[gevraagd] ? gevraagd : 'alles';
     const soorten = MODI[modus].soorten;

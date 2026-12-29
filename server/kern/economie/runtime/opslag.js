@@ -12,7 +12,7 @@
 const rtgKlok = require('../../../lib/klok');
 
 const { SCHEMA_VERSIE, postings: toetsPostings } = require('./regels');
-const { veiligGelijk } = require('../../util');
+const { veiligGelijk, eigenVeld } = require('../../util');
 
 const VAKKEN = ['intents', 'commitments', 'obligations', 'claims', 'facts',
   'ledgerTransactions', 'settlements', 'evidence', 'cases', 'idempotency'];
@@ -40,8 +40,10 @@ function maakOpslag({ db, save, crypto, nu }) {
   const sha = value => crypto.createHash('sha256').update(hashInvoer(value)).digest('hex');
   const id = (prefix, sleutel) => prefix + sha(String(sleutel)).slice(0, 24).toUpperCase();
 
-  function economischeWortel() {
-    const r = eigen.bak('economischeRuntime');
+  const economischeWortel = () => vorm(eigen.bak('economischeRuntime'));
+  // Voor wie alleen leest: dezelfde vorm op een los exemplaar, dus er ontstaat geen wortel.
+  const leesWortel = () => vorm({ ...eigen.kijk('economischeRuntime') });
+  function vorm(r) {
     if (!r.schemaVersion) r.schemaVersion = SCHEMA_VERSIE;
     if (r.schemaVersion !== SCHEMA_VERSIE)
       throw new Error('economic runtime: onbekende opslagversie ' + r.schemaVersion);
@@ -132,12 +134,12 @@ function maakOpslag({ db, save, crypto, nu }) {
   }
 
   function factLijst(intentId) {
-    return Object.values(economischeWortel().facts).filter(f => f.intentId === intentId)
+    return Object.values(leesWortel().facts).filter(f => f.intentId === intentId)
       .sort((a, b) => a.sequence - b.sequence);
   }
-  const pak = (vak, objectId) => economischeWortel()[vak][objectId] || null;
+  const pak = (vak, objectId) => eigenVeld(leesWortel()[vak], objectId) || null;
   const zet = (vak, objectId, waarde) => { economischeWortel()[vak][objectId] = waarde; save(); return waarde; };
-  const waarden = vak => Object.values(economischeWortel()[vak]);
+  const waarden = vak => Object.values(leesWortel()[vak]);
 
   return { wortel: economischeWortel, tijd, sha, id, canon, kopie, klok, idem, fact,
     ledger, bewijs: bewaarEconomicBewijs, factLijst, pak, zet, waarden };

@@ -2,7 +2,10 @@
    telt eenmaal; alleen actuele uitgavemacht telt mee vóór betaling. */
 'use strict';
 
+const { werkVeld } = require('./gebeurtenis');
 const WACHT = 'wacht op goedkeuring';
+const WAAROM = { actief: 'beide handtekeningen en alle goedkeuringen zijn rond', [WACHT]: 'getekend; er ontbreekt nog een goedkeuring',
+  concept: 'er ontbreekt een handtekening' };
 
 module.exports = (sctx) => {
   const { app, save, nu, rid, werkPoort, log, eigenVeld } = sctx;
@@ -37,27 +40,28 @@ module.exports = (sctx) => {
 
   /* De ENIGE plek die de status van een contract op actief zet of terugzet.
      Raakt nooit een contract dat is opgezegd of verlopen: dat zijn eindstanden
-     en geen wachtkamer. */
-  function herzie(w, c) {
+     en geen wachtkamer. `actor` tekende of keurde goed: door hem verandert de stand. */
+  function herzie(w, c, actor) {
+    const zet = status => werkVeld(w, 'contract', c, { status }, { actor: actor || 'systeem', reden: WAAROM[status], bron: 'werk/contract' });
     const s = stand(w, 'contract', c);
     if (c.status === 'opgezegd' || c.status === 'verlopen') return s;
-    if (s.mag) { if (c.status !== 'actief') { c.status = 'actief'; c.actiefAt = nu(); } }
-    else if (s.handtekeningenCompleet) { c.status = WACHT; }
-    else if (c.status === 'actief' || c.status === WACHT) { c.status = 'concept'; }
+    if (s.mag) { if (c.status !== 'actief') { zet('actief'); c.actiefAt = nu(); } }
+    else if (s.handtekeningenCompleet) zet(WACHT);
+    else if (c.status === 'actief' || c.status === WACHT) zet('concept');
     return s;
   }
 
   /* Een goedkeuring geldt voor het bedrag waarop hij is gegeven. Gaat de waarde
      omhoog, dan vervalt hij -- met het bedrag van toen erbij, zodat achteraf te
      lezen is waar iemand ja tegen zei. */
-  function herwaardeer(w, c, oudCenten) {
-    if (Number(c.waardeCenten || 0) <= Number(oudCenten || 0)) return herzie(w, c);
+  function herwaardeer(w, c, oudCenten, actor) {
+    if (Number(c.waardeCenten || 0) <= Number(oudCenten || 0)) return herzie(w, c, actor);
     for (const k of c.goedkeuringen || []) {
       if (!k.vervallen && Number(c.waardeCenten || 0) > Number(k.bijWaardeCenten || 0)) {
         k.vervallen = { reden: 'de waarde ging omhoog van ' + (k.bijWaardeCenten / 100) + ' naar ' + (c.waardeCenten / 100), at: nu() };
       }
     }
-    return herzie(w, c);
+    return herzie(w, c, actor);
   }
 
   /* De poort van het besluit. Geen eigen wachtstand: hij zegt ja of nee, en de
@@ -99,7 +103,7 @@ module.exports = (sctx) => {
     obj.goedkeuringen.push({ id: rid(3), lidId: g.l.id, naam: g.l.naam, recht,
       bijWaardeCenten: Number(obj.waardeCenten || 0), at: nu(), vervallen: null,
       ...(soort === 'uitgave' ? { bevoegdheid: uitgave.bevoegdheid(g.w, g.l) } : {}) });
-    const na = soort === 'contract' ? herzie(g.w, obj) : stand(g.w, soort, obj);
+    const na = soort === 'contract' ? herzie(g.w, obj, g.l.naam) : stand(g.w, soort, obj);
     log(g.w, g.l, soort + '-goedgekeurd', obj.id, recht);
     save();
     res.json({ ok: true, soort, status: obj.status, ontbreekt: na.ontbreekt,

@@ -18,6 +18,7 @@
 'use strict';
 
 const { PLEK_SOORTEN: SOORTEN } = require('./soorten');
+const { eigenVeld } = require('../util');
 
 const MAX_DIEPTE = 8;
 
@@ -25,7 +26,7 @@ module.exports = (ctx) => {
   const { save, crypto, schoon, editieVind } = ctx;
 
   const id = () => 'plek' + crypto.randomBytes(4).toString('hex');
-  const plekVind = (e, pid) => (e && e.plekken ? e.plekken[String(pid || '')] : null) || null;
+  const plekVind = (e, pid) => eigenVeld(e && e.plekken, pid) || null;
 
   /* HET PAD NAAR BOVEN: van deze plek tot de wortel. Elke capaciteitsregel,
      elke telling en elk recht loopt hierlangs, dus dit is de plek waar een

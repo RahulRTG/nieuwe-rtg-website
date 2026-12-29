@@ -2,6 +2,7 @@
 
 const P = require('../kern/loop-fabric/protocol');
 const envelope = require('../kern/envelop');
+const { eigenVeld } = require('../kern/util');
 const eligibility = require('../kern/loop-fabric/learning-eligibility');
 
 module.exports = function makeWorkLoopSource({leesCollectie,bewerkCollectie,serviceProof,now}) {
@@ -26,7 +27,7 @@ module.exports = function makeWorkLoopSource({leesCollectie,bewerkCollectie,serv
           if (previous.fingerprint!==fingerprint) P.fail('REPLAY_CONFLICT','Deze operatie-ID hoort bij andere invoer.',409);
           return {...P.clone(previous.result),replay:true};
         }
-        const incident=workspace.storingen && workspace.storingen[String(input.incidentId || '')];
+        const incident=eigenVeld(workspace.storingen, input.incidentId);
         if (!incident) P.fail('NOT_FOUND','Deze WorkOS-storing of near-miss bestaat niet.',404);
         const incidentVersion=P.hash({id:incident.id,at:incident.at,begonnenAt:incident.begonnenAt,wat:incident.wat}).slice(0,24);
         const subjectRef={domain:'workos',type:'incident',id:incident.id,version:incidentVersion};

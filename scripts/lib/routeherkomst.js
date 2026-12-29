@@ -245,6 +245,10 @@ function lees() {
   const DOELEN = [];
   const bijdragen = new WeakMap();
   const origAssign = Object.assign;
+  /* De server sluit het voorouderslot als eerste, en daarna is Object.assign niet
+     meer terug te zetten. Hier valt het dus pas als de meting klaar is met inwikkelen. */
+  const slot = require(path.join(WORTEL, 'server', 'lib', 'voorouderslot')), { sluit } = slot;
+  slot.sluit = () => {};
   Object.assign = function (doel, ...bronnen) {
     const uit = origAssign.apply(this, arguments);
     try {
@@ -273,7 +277,7 @@ function lees() {
   console.log = console.warn = console.info = () => {};
   let app;
   try { app = require(path.join(WORTEL, 'server', 'server')).app; }
-  finally { Object.assign = origAssign; herstelRequire(); Object.assign(console, echt); }
+  finally { Object.assign = origAssign; slot.sluit = sluit; sluit(); herstelRequire(); Object.assign(console, echt); }
 
   /* De tas herkennen: het doel met de meeste herleidbare sleutels. */
   let tas = null, grootste = 0;

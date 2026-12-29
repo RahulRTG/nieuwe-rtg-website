@@ -183,8 +183,10 @@ module.exports = (ctx) => {
      hij vandaag is. Alles wat dat niet is gaat weg, opgave en al. */
   function dagOpschonen() {
     const datum = vandaag();
+    let weg = 0;
     for (const perSpel of Object.values(S().dagopgave || {}))
-      for (const d of Object.keys(perSpel)) if (d !== datum) delete perSpel[d];
+      for (const d of Object.keys(perSpel)) if (d !== datum) { delete perSpel[d]; weg++; }
+    return weg;
   }
 
   return { dagStand, dagStart, dagKlaar, dagVergeet, dagOpschonen };

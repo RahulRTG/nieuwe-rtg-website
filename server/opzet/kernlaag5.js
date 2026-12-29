@@ -100,7 +100,8 @@ kern.fluister = require('../kern/fluister')({
 // nieuwe seintjes worden vanzelf een melding op het toestel; de sweep loopt
 // elk half uur, bouwt een index (een datapass voor alle gebruikers) en
 // fluisterPush zelf zorgt dat niets twee keer piept
-setInterval(() => { try { kern.fluister.fluisterPushAlle(); } catch (e) {} try { kern.fluister.sparSweepAlle && kern.fluister.sparSweepAlle(); } catch (e) {} }, 30 * 60 * 1000).unref();
+const { nooitStil } = require('../lib/klokbeurt');
+setInterval(() => { nooitStil('fluister', kern.fluister.fluisterPushAlle); nooitStil('sparren', () => kern.fluister.sparSweepAlle()); }, 30 * 60 * 1000).unref();
 /* De tiener-tools (kern/tiener.js): toetsplanner met leerplan en het
    zakgeldpotje met spaardoelen; eigen spullen van het profiel. */
 Object.assign(kern, require('../kern/tiener')({ save, crypto }));

@@ -16,6 +16,7 @@
    (23:00), en hoeft nergens anders in deze wereld nog een middernachtgeval te
    staan. Elke tijdvergelijking loopt hierlangs (LAT-regel 4). */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const { HHMM, DATUM, offset, momentOffset, duurVan } = require('./dagtijd');
 
@@ -30,12 +31,12 @@ module.exports = (ctx) => {
   // Een ontbrekende collectie blijft afwezig; een corrupte kaart wordt geweigerd.
   const festivalCollectieLezen = () => eigen.kijk('festivals');
 
-  const festivalVind = (fid) => bak()[String(fid || '')] || null;
+  const festivalVind = (fid) => eigenVeld(bak(), String(fid || '')) || null;
 
   function editieVind(fid, eid) {
     const f = festivalVind(fid);
     if (!f) return null;
-    return (f.edities || {})[String(eid || '')] || null;
+    return eigenVeld(f.edities, String(eid || '')) || null;
   }
 
   /* ---------- het festival ----------

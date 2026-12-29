@@ -27,6 +27,13 @@ test('vier weken afwezig: echte taak, persoonlijke acceptatie, audit en bewuste 
   assert.equal(f.m.wijzig(f.g('b'), f.b('teruggeven')).ok, true); assert.equal(f.w.taken.t.wieId, 'a');
   assert.equal(f.w.taken.t.overdracht, null); assert.equal(f.w.taken.t.overdrachtHistorie.length, 3);
   assert.ok(f.w.gebeurtenissen.some(x => x.eventType === 'taak.wieId' && x.actor === 'b'));
+  // wie de taak terugkrijgt, leest wat de vervanger schreef; de instructie zelf blijft bij het recht op het artikel
+  const leest = () => { const b = beeld(f.g('a'), { lidId: 'a' }, vandaag);
+    return [...b.taken, ...b.overdrachten].find(t => t.id === 't').historie.map(h => [h.stand, h.doorNaam, !!h.toelichting]); };
+  const namen = f.w.leden;
+  assert.deepEqual(leest(), [['voorgesteld', namen.a.naam, true], ['actief', namen.b.naam, true], ['teruggegeven', namen.b.naam, true]]);
+  f.w.kennis.k.recht = 'geld'; namen.a.rollen = [{ id: 'projectleider' }, { id: 'hr' }];
+  assert.deepEqual(leest().map(h => h[2]), [false, true, true]);
 });
 test('rollen worden elke dag getoetst, inclusief een gat tussen tijdelijke rollen', () => {
   const f = fixture(); f.w.leden.b.rollen = [{ id: 'directie', tot: '2026-12-20' }, { id: 'directie', van: '2026-12-22' }];

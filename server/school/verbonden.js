@@ -21,23 +21,22 @@ const { duiding, andersUitgelegd } = require('../kern/leerstof-denkfout');
 const { tel } = require('./denkfout');
 
 const MAX_LERAREN = 3;
-const { totWanneer } = require('./waarneming');
+const { totWanneer, waarnemerVan } = require('./waarneming');
 const norm = s => String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ' ').trim();
 
 module.exports = (sctx) => {
   const { router, save, rid, nu, eigenVeld, K, S, klasVan, personeelVan, gezinSessie, leerlingVan } = sctx;
 
-  /* migratie: oudere klassen hebben een losse leraarId; die wordt de eerste
-     van het team. De id's blijven staan, ook decennia later. */
-  function lerarenVan(k) {
-    if (!Array.isArray(k.leraren)) k.leraren = k.leraarId ? [{ id: k.leraarId, naam: k.leraar || 'Leraar' }] : [];
-    return k.leraren;
-  }
+  /* Een klas begint met een losse leraarId; die is de eerste van het team. Het
+     team zelf komt pas op de klas te staan als iemand het wijzigt: ernaar
+     kijken legt niets vast. */
+  const lerarenVan = (k) => Array.isArray(k.leraren) ? k.leraren
+    : k.leraarId ? [{ id: k.leraarId, naam: k.leraar || 'Leraar' }] : [];
 
   /* ---------- het lerarenteam: max drie vast, samen de klas ---------- */
   router.post('/school/klas/team', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
-    res.json({ ok: true, leraren: lerarenVan(k), max: MAX_LERAREN, waarnemer: k.waarnemer || null });
+    res.json({ ok: true, leraren: lerarenVan(k), max: MAX_LERAREN, waarnemer: waarnemerVan(k) });
   });
 
   router.post('/school/klas/leraar-koppel', (req, res) => {
@@ -48,17 +47,18 @@ module.exports = (sctx) => {
     const team = lerarenVan(k);
     if (team.some(x => x.id === p.id)) return res.json({ ok: true, leraren: team });
     if (team.length >= MAX_LERAREN) return res.status(400).json({ error: 'Er staan al drie leraren vast op deze klas; haal er eerst een van af.' });
-    team.push({ id: p.id, naam: p.naam });
+    k.leraren = [...team, { id: p.id, naam: p.naam }];
     save();
-    res.json({ ok: true, leraren: team });
+    res.json({ ok: true, leraren: k.leraren });
   });
 
   router.post('/school/klas/leraar-weg', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const team = lerarenVan(k);
     if (team.length <= 1) return res.status(400).json({ error: 'Een klas houdt altijd minstens een vaste leraar.' });
-    k.leraren = team.filter(x => x.id !== String(req.body.personeelId || ''));
-    if (k.leraren.length === team.length) return res.status(404).json({ error: 'Deze leraar staat niet op de klas.' });
+    const over = team.filter(x => x.id !== String(req.body.personeelId || ''));
+    if (over.length === team.length) return res.status(404).json({ error: 'Deze leraar staat niet op de klas.' });
+    k.leraren = over;
     // de eerste van het team blijft het gezicht van de klas voor de gezinnen
     k.leraarId = k.leraren[0].id; k.leraar = k.leraren[0].naam;
     save();
@@ -80,20 +80,21 @@ module.exports = (sctx) => {
     k.waarnemer = { id: p.id, naam: p.naam, at: nu(), tot: totWanneer(req.body.dagen, klokNu()) };
     save();
     res.json({ ok: true, waarnemer: k.waarnemer,
-      uitleg: 'De waarneming loopt tot ' + k.waarnemer.tot.slice(0, 10) + ' en stopt dan vanzelf. Eerder stoppen kan altijd.' });
+      uitleg: 'De waarneming loopt tot ' + k.waarnemer.tot.slice(0, 10) + ' en stopt dan vanzelf. Eerder stoppen kan met dezelfde klascode.' });
   });
 
   router.post('/school/klas/overname-stop', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
+    const nam = waarnemerVan(k);
     k.waarnemer = null; save();
-    res.json({ ok: true });
+    res.json({ ok: true, klas: k.naam, gestopt: !!nam });   // welke klas, want op het scherm staat er vaak een andere open
   });
 
   /* ---------- de online les: thuiswerken met een knop ---------- */
   router.post('/school/les/start', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     if (!k.onlineLes || !k.onlineLes.aan) {
-      k.onlineLes = { aan: true, kamercode: 'LES-' + rid(3).toUpperCase(), leraar: (k.waarnemer && k.waarnemer.naam) || (lerarenVan(k)[0] || {}).naam || k.leraar, at: nu() };
+      k.onlineLes = { aan: true, kamercode: 'LES-' + rid(3).toUpperCase(), leraar: (waarnemerVan(k) || lerarenVan(k)[0] || {}).naam || k.leraar, at: nu() };
       save();
     }
     res.json({ ok: true, onlineLes: k.onlineLes });

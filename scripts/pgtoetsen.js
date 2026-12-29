@@ -32,7 +32,7 @@
            (zonder DATABASE_URL: netjes overgeslagen, net als de toetsen zelf)
    ========================================================================== */
 'use strict';
-const { spawnSync } = require('child_process');
+const { spawn } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
@@ -54,7 +54,7 @@ if (process.env.RTG_TOETSDUUR) fs.mkdirSync(path.dirname(process.env.RTG_TOETSDU
 /* De bestanden die een echte PostgreSQL nodig hebben. Bewust een expliciete
    lijst en geen glob: een bestand hoort hier pas in als iemand heeft nagedacht
    of het een eigen database wil. */
-const { TOETSEN, toetslijstSha256 } = require('./lib/pg-toetslijst');
+const { TOETSEN, ZONDER_REDIS, databaseNaam, toetslijstSha256 } = require('./lib/pg-toetslijst');
 
 /* NUL TOETSEN IS GEEN GROEN.
 
@@ -135,22 +135,13 @@ async function beheer(sql) {
   finally { try { await pool.end(); } catch (e) {} }
 }
 
-(async () => {
-  console.log('\n\x1b[1mPOSTGRES-TOETSEN\x1b[0m ' + K.grijs + TOETSEN.length + ' bestanden, elk in een eigen database' + K.reset + '\n');
-  const uitslag = [];
-  for (const bestand of TOETSEN) {
-    const naam = voorvoegsel + '_' + path.basename(bestand).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
-    let gemaakt = false;
-    try {
-      await beheer('DROP DATABASE IF EXISTS ' + naam);
-      await beheer('CREATE DATABASE ' + naam);
-      gemaakt = true;
-    } catch (e) {
-      console.log('  ' + K.rood + 'FOUT' + K.reset + '  ' + bestand + K.grijs + '  (database aanmaken mislukte: ' + e.message.slice(0, 80) + ')' + K.reset);
-      uitslag.push({ bestand, code: 1 });
-      continue;
-    }
-    const t0 = Date.now();
+/* EEN TOETS ALS KIND, met alles wat hij drukt: eerst de gewone uitvoer, dan de foutuitvoer.
+   Bewust geen spawnSync: dat sluit een kind af zodra het meer dan 1 MB uitvoer geeft. Een toets
+   die duizenden adressen langsgaat (test/verse-database.pg.test.js, 1,2 MB serverlog) viel daar
+   op 29 december 2026 halverwege op: "0 geslaagd, afloop=7", terwijl hij rechtstreeks gestart
+   gewoon slaagt. */
+function draai(bestand, env) {
+  return new Promise((klaar) => {
     /* MET EEN VASTE VERSLAGGEVER. Zonder deze twee vlaggen kiest Node zelf, en
        dat verschilt per versie en per soort uitvoer: de ene drukt "# pass 4"
        (tap), de andere "i pass 4" (spec). De teller hieronder kende alleen de
@@ -158,12 +149,35 @@ async function beheer(sql) {
        toetsen en heette LEEG -- en tien lege bestanden lieten de hele stap
        zakken terwijl er niets stuk was. De teller verstaat nu allebei de
        vormen, en de vlag zorgt dat er niet nog een derde bij komt. */
-    const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap',
-      '--test-reporter-destination=stdout', bestand], {
-      cwd: WORTEL, stdio: ['ignore', 'pipe', 'pipe'],
-      env: { ...KIND_ENV, DATABASE_URL: metDb(BRON, naam), PG_URL: '' }
-    });
-    const uit = String(r.stdout || '') + String(r.stderr || '');
+    const kind = spawn(process.execPath, ['--test', '--test-reporter=tap',
+      '--test-reporter-destination=stdout', bestand], { cwd: WORTEL, stdio: ['ignore', 'pipe', 'pipe'], env });
+    const gewoon = [], fouten = [];
+    kind.stdout.on('data', d => gewoon.push(d));
+    kind.stderr.on('data', d => fouten.push(d));
+    kind.on('error', e => klaar({ status: 1, signal: null, uit: String(e.stack) }));
+    kind.on('close', (status, signal) => klaar({ status, signal, uit: Buffer.concat([...gewoon, ...fouten]).toString() }));
+  });
+}
+
+(async () => {
+  console.log('\n\x1b[1mPOSTGRES-TOETSEN\x1b[0m ' + K.grijs + TOETSEN.length + ' bestanden, elk in een eigen database' + K.reset + '\n');
+  const uitslagVan = new Map();
+  const beproef = async (bestand) => {
+    const naam = voorvoegsel + '_' + databaseNaam(bestand);
+    let gemaakt = false;
+    try {
+      await beheer('DROP DATABASE IF EXISTS ' + naam);
+      await beheer('CREATE DATABASE ' + naam);
+      gemaakt = true;
+    } catch (e) {
+      console.log('  ' + K.rood + 'FOUT' + K.reset + '  ' + bestand + K.grijs + '  (database aanmaken mislukte: ' + e.message.slice(0, 80) + ')' + K.reset);
+      uitslagVan.set(bestand, { bestand, code: 1 });
+      return;
+    }
+    const t0 = Date.now();
+    const r = await draai(bestand, { ...KIND_ENV, DATABASE_URL: metDb(BRON, naam), PG_URL: '',
+      ...(ZONDER_REDIS.includes(bestand) ? { REDIS_URL: '' } : {}) });
+    const { uit } = r;
     const geslaagd = r.status === 0;
     const lees = (naam) => Number((uit.match(new RegExp('^[#\u2139] ' + naam + ' (\\d+)', 'm')) || [])[1] || 0);
     const tests = lees('tests');
@@ -214,16 +228,27 @@ async function beheer(sql) {
           if (alles[j].trim() && !/^\s*(---|\*)/.test(alles[j])) gevallen.push('  ' + alles[j].trim());
         }
       }
-      const gezien = gevallen.length ? gevallen : alles
-        .filter(l => l.trim() && !/^(ok |# Subtest|# {2}|TAP version)/.test(l.trim()));
+      /* Zonder zo'n regel is het kind zelf omgevallen. Dan staat de reden achteraan (de
+         foutuitvoer komt na de gewone), en vooraan alleen het opstarten van zijn server. */
+      const gezien = gevallen.length ? gevallen.slice(0, 24) : alles
+        .filter(l => l.trim() && !/^(ok |# Subtest|# {2}|TAP version)/.test(l.trim())).slice(-24);
       console.log('        ' + K.grijs + 'afloop=' + r.status + ' signaal=' + r.signal + K.reset);
-      for (const regel of gezien.slice(0, 24)) console.log('        ' + K.rood + regel.slice(0, 160) + K.reset);
+      for (const regel of gezien) console.log('        ' + K.rood + regel.slice(0, 160) + K.reset);
       if (!gezien.length) console.log('        ' + K.grijs + '(het kind drukte niets af)' + K.reset);
     }
-    uitslag.push({ bestand, code: r.status, tapVolledig, tests, geslaagd:tel,
+    uitslagVan.set(bestand, { bestand, code: r.status, tapVolledig, tests, geslaagd:tel,
       mislukt, geannuleerd, over, todo });
     if (gemaakt) { try { await beheer('DROP DATABASE IF EXISTS ' + naam); } catch (e) {} }
-  }
+  };
+
+  /* TWEE BANEN. Wie Redis deelt draait nooit naast een ander die dat ook doet: die gaan een voor
+     een door de eerste baan. Wie geen Redis nodig heeft (ZONDER_REDIS) kan niemand raken en draait
+     ernaast; is de eerste baan leeg, dan helpt zij daar mee. Een voor een duurde de lijst op een
+     trage machine 18 van de 20 minuten die de job heeft. */
+  const gedeeld = TOETSEN.filter(b => !ZONDER_REDIS.includes(b)), los = TOETSEN.filter(b => ZONDER_REDIS.includes(b));
+  const baan = async (...rijen) => { for (const rij of rijen) while (rij.length) await beproef(rij.shift()); };
+  await Promise.all([baan(gedeeld, los), baan(los)]);
+  const uitslag = TOETSEN.map(b => uitslagVan.get(b));   // in de volgorde van de lijst, zoals het bewijs hem leest
 
   const stuk = uitslag.filter(x => x.code !== 0);
   const leeg = uitslag.filter(x => x.code === 0 && (!x.tapVolledig || !x.tests));

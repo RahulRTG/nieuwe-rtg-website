@@ -96,7 +96,8 @@ test('PG-boekingenprotocol (fakepool): onafhankelijke refs blijven heel vóór c
   const verwacht = [ons[0], hun[0], ons[1], hun[2]], f = fixture(basis, ons, hun);
   const audit = spoor(f.data, 'onafhankelijke refs'); let callbacks = 0;
   assert.equal(await f.pg.bewerkCollectie({ boekingen: 'lijst' }, f.data, w => {
-    callbacks++; assert.deepEqual(w.boekingen, verwacht); return 'samengevoegd';
+    callbacks++; assert.deepEqual(w.boekingen, verwacht);
+    w.boekingen[1].notitie = verwacht[1].notitie = 'gezien'; return 'samengevoegd'; // wie niets doet, legt niets vast
   }, audit), 'samengevoegd');
   assert.equal(callbacks, 1); assert.deepEqual(f.lees('boekingen'), verwacht);
   assert.deepEqual(f.data.boekingen, verwacht); assert.equal(audit.geschreven, true);
@@ -117,13 +118,13 @@ test('PG-boekingenprotocol (fakepool): ongewijzigde stale en identieke delta lez
   }
 });
 
-test('PG-boekingenprotocol (fakepool): andere collectie en geneste boekingen houden de generieke merge', async () => {
+test('PG-boekingenprotocol (fakepool): in een andere collectie, of genest, geldt wat de ander vastlegde', async () => {
   const basis = [rij('A')], ons = [rij('LOKAAL'), ...basis], hun = [rij('EXTERN'), ...basis];
   for (const [b, o, h, soort] of [[basis, ons, hun, 'lijst'],
     [{ boekingen: basis }, { boekingen: ons }, { boekingen: hun }, 'kaart']]) {
     const f = fixture(b, o, h, 'andere');
-    await f.pg.bewerkCollectie({ andere: soort }, f.data, w => assert.deepEqual(w.andere, o));
-    assert.deepEqual(f.lees('andere'), o); assert.deepEqual(f.data.andere, o);
+    await f.pg.bewerkCollectie({ andere: soort }, f.data, w => assert.deepEqual(w.andere, h));
+    assert.deepEqual(f.lees('andere'), h); assert.deepEqual(f.data.andere, h);
   }
 });
 
@@ -132,7 +133,10 @@ test('PG-boekingenprotocol (fakepool): auditfout rolt samengestelde rijwrite ter
   const hun = [basis[0], rij('B', { paid: true })], verwacht = [ons[0], hun[1]];
   const f = fixture(basis, ons, hun), fysiekVoor = f.fysiek(), lokaalVoor = f.lokaal();
   const audit = spoor(f.data, 'auditrollback'); let callbacks = 0;
-  const werk = w => { callbacks++; assert.deepEqual(w.boekingen, verwacht); return 'vast'; };
+  const werk = w => {
+    callbacks++; assert.deepEqual(w.boekingen, verwacht);
+    w.boekingen[0].notitie = 'gezien'; return 'vast'; // wie niets doet, legt niets vast
+  };
   f.fout.audit = true;
   await assert.rejects(f.pg.bewerkCollectie({ boekingen: 'lijst' }, f.data, werk, audit), /fakepool auditwrite geweigerd/);
   assert.equal(callbacks, 1); assert.equal(audit.geschreven, false);
@@ -143,6 +147,7 @@ test('PG-boekingenprotocol (fakepool): auditfout rolt samengestelde rijwrite ter
   f.fout.audit = false;
   assert.equal(await f.pg.bewerkCollectie({ boekingen: 'lijst' }, f.data, werk, audit), 'vast');
   assert.equal(callbacks, 2); assert.equal(audit.geschreven, true);
+  verwacht[0] = { ...verwacht[0], notitie: 'gezien' };
   assert.deepEqual(f.data.boekingen, verwacht); assert.deepEqual(f.lees('boekingen'), verwacht);
   assert.equal(f.lees('handelingLog').length, 1); assert.equal(keten.verifieer(f.lees('handelingLog')).ok, true);
   assert.equal(f.vrij(), 2);

@@ -21,7 +21,6 @@ const RP_NAAM = 'Rahul Travel Group';
 
 function maakWebauthn({ db, save, accounts, schoon }) {
   const ceremonies = maakCeremonieOpslag();
-  let credentialIndex = null;            // credential-id -> userId
   const b64 = buf => Buffer.from(buf).toString('base64url');
   const vanB64 = s => new Uint8Array(Buffer.from(String(s), 'base64url'));
   const eigen = require('./eigencollectie')({ db, domein: 'kern/webauthn', bezit: { webauthn: 'kaart', webauthnSpoor: 'kaart' } });
@@ -30,13 +29,6 @@ function maakWebauthn({ db, save, accounts, schoon }) {
   // lezen schept niets: bak() gaf een 500 op de 1e passkey onder PG
   const kijkLijsten = () => eigen.kijk('webauthn');
   const credsVan = userId => kijkLijsten()[userId] || [];
-  function index() {
-    if (credentialIndex) return credentialIndex;
-    credentialIndex = new Map();
-    for (const [userId, rij] of Object.entries(kijkLijsten()))
-      for (const cred of (rij || [])) if (cred && cred.id) credentialIndex.set(cred.id, userId);
-    return credentialIndex;
-  }
   function zetChallenge(sleutel, challenge, extra) {
     ceremonies.zet(sleutel, challenge, extra);
   }
@@ -49,15 +41,20 @@ function maakWebauthn({ db, save, accounts, schoon }) {
      draagt. `publiekeLijst` gaat mee als getter: hij wordt hieronder pas gemaakt. */
   const { regOpties, regMaak } = require('./webauthn-registratie')({
     generateRegistrationOptions, verifyRegistrationResponse, credsVan, zetChallenge, pakChallenge,
-    lijsten, index, b64, save, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst: u => publiekeLijst(u) });
+    lijsten, kijkLijsten, b64, save, schoon, SLEUTELS_MAX, RP_NAAM, publiekeLijst: u => publiekeLijst(u) });
 
   /* ---- inloggen met een passkey ---- */
   const loginNaam = login => String(login || '').trim().toLowerCase();
-  function vindCredential(id) {
-    const userId = index().get(id);
-    const cred = userId == null ? null : credsVan(userId).find(c => c.id === id);
-    if (cred) return { user: accounts.getUserById(userId), cred };
-    return { user: null, cred: null };
+  /* Zonder naam zegt het toestel van wie het is: een vindbare sleutel geeft altijd terug wat hij bij de
+     registratie kreeg ('rtg-' + account). Dat is een aanwijzing en geen bewijs: de sleutel moet in de lijst van
+     dat account staan, en pas de handtekening telt. Een eigen index in het geheugen van dit proces zou een
+     passkey van een andere server niet kennen; zoeken langs alle accounts zou iedereen laten wachten. */
+  function vindCredential(antwoord) {
+    const hint = antwoord && antwoord.response && antwoord.response.userHandle;
+    const wie = /^rtg-(\d{1,15})$/.exec(typeof hint === 'string' ? Buffer.from(hint, 'base64url').toString() : '');
+    const cred = wie && credsVan(wie[1]).find(c => c.id === antwoord.id);
+    const user = cred && accounts.getUserById(wie[1]);
+    return user ? { user, cred } : { user: null, cred: null };
   }
   async function loginOpties(login, hostnaam) {
     const naam = loginNaam(login);
@@ -88,7 +85,7 @@ function maakWebauthn({ db, save, accounts, schoon }) {
     const challenge = aanvraag.challenge;
     const gevonden = naam
       ? { user: accounts.findByLogin(naam), cred: null }
-      : vindCredential(antwoord && antwoord.id);
+      : vindCredential(antwoord);
     const user = gevonden.user;
     const cred = naam ? (user ? credsVan(user.id).find(c => c.id === (antwoord && antwoord.id)) : null) : gevonden.cred;
     if (!cred) return { status: 401, error: 'Onbekende passkey voor dit account.' };
@@ -128,7 +125,7 @@ function maakWebauthn({ db, save, accounts, schoon }) {
   /* Beheer (welke sleutels heeft dit account, en wat is er weggehaald) staat in
      ./webauthn-beheer.js -- zie de kop daar voor de naad en voor het spoor. */
   const { publiekeLijst, weg, spoorLees } = require('./webauthn-beheer')({
-    lijsten, credsVan, index, spoorBak: () => eigen.bak('webauthnSpoor'),
+    lijsten, credsVan, spoorBak: () => eigen.bak('webauthnSpoor'),
     spoorKijk: () => eigen.kijk('webauthnSpoor'), save });
 
   const { webauthn, pinBeveiliging, zwaarBeveiliging } = require('./webauthn-poorten')({

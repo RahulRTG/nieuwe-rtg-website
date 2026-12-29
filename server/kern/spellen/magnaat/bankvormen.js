@@ -12,6 +12,7 @@
    van waar het om gaat -- bij vastgoed de waarde van de zaak, bij de rest je
    eigen vermogen. */
 const VORMEN = {
+  __proto__: null,
   rekeningcourant: {
     naam: 'Rekening-courant', basis: 0.014, aflossend: false, looptijd: null,
     dekking: 0.35, onderpand: false, achtergesteld: false,

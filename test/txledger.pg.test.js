@@ -36,8 +36,7 @@ test('grootboek: RAM-venster + verlies-vrij vegen + historie + mutatie-doorstroo
   assert.equal(r.mutatieStatus, 'terugbetaald', 'statuswissel is in het grootboek geland');
   assert.equal(r.vensterNogVindbaar, true, 'het venster-item blijft via de index vindbaar');
 
-  /* ---- RTG Pay in het grootboek, en het venster voorbij een bladzijde
-         (TAKEN.md 4.39) ----
+  /* ---- RTG Pay in het grootboek (TAKEN.md 4.39) ----
 
      DIT IS DE PLEK WAAR DE TIMESTAMPTZ-VRAAG THUISHOORT. Een pay-boeking draagt
      `at` als GETAL en de kolom is een timestamptz; zonder normalisatie
@@ -51,9 +50,19 @@ test('grootboek: RAM-venster + verlies-vrij vegen + historie + mutatie-doorstroo
      `zelfpoortendeToetsen` in NORM.json mag alleen omlaag, en deze toets poort
      zichzelf al. */
   assert.equal(r.payLedger, 700, 'alle 700 pay-regels staan in het grootboek');
-  assert.equal(r.payTopUp, 700, 'na een verloren blob komt het HELE venster terug, niet de eerste bladzijde van 500');
-  assert.equal(r.payNieuwsteEerst, true, 'en in de goede volgorde: nieuwste eerst, ook met een tijdstip in milliseconden');
-  assert.equal(r.payTweedeRondeRaakteNiets, true, 'een tweede bijvulronde op een kloppend venster raakt niets aan: geen dubbele regels, geen nieuwe array');
+  assert.equal(r.payVulde, 0, 'op PostgreSQL vult de start niets bij: de database is de waarheid');
   assert.equal(r.payTijdstipIsBasis, true,
     'en het tijdstip in de timestamptz-kolom is het tijdstip van de boeking, niet een moment van invoegen');
+
+  /* ---- na een storing (zie de rit): de database is de waarheid, en niet het grootboek ---- */
+  assert.deepEqual(r.storing, {
+    eerste: true, mislukt: 'mislukt',
+    naStoring: { gesloten: true, grootboek: 'ARCHIEF,BOEK1', open: true, lijst: 'BOEK1', archief: false },
+    opnieuw: [true, false],
+    daarna: { grootboek: 'ARCHIEF,BOEK1,BOEK2', saldo: 50, orders: 'RTG-O-IT99' }
+  }, 'een boeking die niet doorging laat geen regel achter en lukt daarna gewoon; een gearchiveerde bestelling blijft weg');
+  const na = JSON.parse(execFileSync(process.execPath, [path.join(__dirname, 'txledger-rit.js'), 'herstart'],
+    { env: { ...process.env, DATABASE_URL: DB }, encoding: 'utf8', timeout: 60000 }).trim().split('\n').pop());
+  assert.equal(na.orders.includes('ARCHIEF'), false, 'ook niet bij een nieuwe start');
+  assert.equal(na.orders.includes('RTG-O-IT99'), true);
 });

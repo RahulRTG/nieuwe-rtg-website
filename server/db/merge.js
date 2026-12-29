@@ -113,11 +113,27 @@ function merge3(base, ours, theirs, opBotsing, pad, collectie) {
       const m = merge3(bo, oo, to, opBotsing, dieper('[' + k + ']'));
       if (m !== undefined) res.set(k, m);
     }
-    return [...res.values()];
+    return volgorde(mb, mo, mt, res);
   }
   if (_j(ours) === _j(base)) return theirs;
   if (_j(theirs) === _j(base)) return ours;
   if (_j(ours) !== _j(theirs)) botst();
   return ours;
 }
-module.exports = { merge3, itemSleutel, soort };
+/* WAAR EEN RIJ HOORT als twee kanten dezelfde lijst veranderden. Wat vastligt (`vast`) houdt zijn volgorde, tenzij alleen de
+   onze haar veranderde. Een rij die maar aan een kant staat, komt achter de buur die zij daar had; stond zij daar vooraan,
+   dan vooraan, en achteraan, dan achteraan. Veel lijsten staan nieuwste vooraan en laten achteraan het oudste vallen
+   (`unshift`, dan `slice(0, 300)`). Kwam een nieuwe rij hier achteraan, dan viel zij bij de volgende handeling van de
+   lijst: een kassabon die nergens meer stond. Alle kanten zijn kaarten op eigen nummer; `uit` is wat er overblijft. */
+function volgorde(basis, ons, vast, uit) {
+  const samen = (a, b) => [...a.keys()].filter(k => b.has(k));
+  const verzet = (nu) => { const toen = samen(basis, nu); return samen(nu, basis).some((k, i) => k !== toen[i]); };
+  const [erbij, kern] = (verzet(ons) && !verzet(vast) ? [vast, ons] : [ons, vast]).map(m => samen(m, uit));
+  const staat = new Set(kern), achter = new Map(), namen = [];
+  let rij = namen;
+  for (const k of erbij) { if (staat.has(k)) achter.set(k, rij = []); else rij.push(k); }
+  const laatste = rij === namen ? [] : rij;
+  for (const k of kern) { namen.push(k); if (achter.get(k) !== laatste) for (const x of achter.get(k) || []) namen.push(x); }
+  return namen.concat(laatste).map(k => uit.get(k));
+}
+module.exports = { merge3, itemSleutel, soort, volgorde };

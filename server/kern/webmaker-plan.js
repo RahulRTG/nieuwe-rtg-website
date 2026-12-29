@@ -14,6 +14,8 @@
    - PLANNEN KAN ALLEEN VOOR EEN SITE DIE AL ONLINE IS. Online gaan is een
      eigen besluit (met een adres erbij); dat hoort niet per ongeluk vannacht
      te gebeuren omdat iemand een moment invulde. */
+const { nooitStil } = require('../lib/klokbeurt');
+
 module.exports = ({ kijk, save, bevries, spoor }) => {
   const TIK_MS = 30000;
 
@@ -45,9 +47,9 @@ module.exports = ({ kijk, save, bevries, spoor }) => {
 
   /* Is het moment van DEZE site aangebroken, dan gaat hij nu naar buiten.
      Geeft true terug als er iets veranderde (de aanroeper bewaart). */
+  const aanDeBeurt = d => !!(d && d.plan && d.online && d.adres) && !(Date.parse(d.plan) > Date.now());
   function rijp(d) {
-    if (!d || !d.plan || !d.online || !d.adres) return false;
-    if (Date.parse(d.plan) > Date.now()) return false;
+    if (!aanDeBeurt(d)) return false;
     delete d.plan;
     bevries(d);
     spoor.noteer(d.id, 'gepubliceerd volgens planning', require('./dienstidentiteit').actorVan('webmaker-plan'));
@@ -64,7 +66,8 @@ module.exports = ({ kijk, save, bevries, spoor }) => {
     if (anders) save();
   }
 
-  const timer = setInterval(() => require('./dienstidentiteit').alsDienst('webmaker-plan', veeg), TIK_MS);
+  const timer = setInterval(() => nooitStil('webmaker-plan', () => require('./dienstidentiteit').alsDienst('webmaker-plan', veeg),
+    { als: () => kijk().lijst.some(aanDeBeurt) }), TIK_MS);
   if (timer.unref) timer.unref();
 
   return { plan, veeg, rijp };

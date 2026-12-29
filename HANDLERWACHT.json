@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-29T05:26:16.369Z",
-  "commit": "fe8b59ce3d",
+  "op": "2026-12-29T09:26:05.463Z",
+  "commit": "780f4863",
   "boomVuil": false,
-  "boomAnders": 7,
+  "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
-  "node": "v26.15.1",
+  "node": "v22.24.0",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1202,6 +1202,7 @@
     "server/kern/commercie/lidpoort.js",
     "server/kern/commercie/organisatieabonnement.js",
     "server/kern/commercie/overgang.js",
+    "server/kern/commercie/prijsbon.js",
     "server/kern/commercie/prijsmelding.js",
     "server/kern/commercie/rechten.js",
     "server/kern/commercie/risicouitzondering.js",
@@ -1786,6 +1787,7 @@
     "server/kern/identiteit/tweefactor-codes.js",
     "server/kern/identiteit/tweefactor.js",
     "server/kern/identiteit/vertrouwen.js",
+    "server/kern/identiteit/wachtwoordbevestiging.js",
     "server/kern/identiteit/wachtwoordrem.js",
     "server/kern/incidentcontrole-beeld.js",
     "server/kern/incidentcontrole-bescherm.js",
@@ -4371,6 +4373,7 @@
     "server/lib/mutatiecontracten-portaalrotatie.js",
     "server/lib/mutatiecontracten-praktijk.js",
     "server/lib/mutatiecontracten-premium-opdrachten.js",
+    "server/lib/mutatiecontracten-prijsgarantie.js",
     "server/lib/mutatiecontracten-proefronde-bouw.js",
     "server/lib/mutatiecontracten-proefronde-lijst.js",
     "server/lib/mutatiecontracten-proefronde-rijk.js",
@@ -5702,7 +5705,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -6058,9 +6060,6 @@
     },
     {
      "pad": "server/config"
-    },
-    {
-     "pad": "server/data"
     },
     {
      "pad": "server/db"
@@ -7030,11 +7029,13 @@
     }
    ],
    "omgevingGekopieerd": true,
-   "omgeving": [],
+   "omgeving": [
+    "SANDBOX_NODE_STARTUP"
+   ],
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 22
   }
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
@@ -7403,7 +7404,7 @@
   },
   {
    "sleutel": "POST /api/auth/tweede",
-   "bestand": "server/routes/member/tweefactor.js:130",
+   "bestand": "server/routes/member/tweefactor.js:126",
    "staat": "eigenControle"
   },
   {
@@ -10641,7 +10642,7 @@
   },
   {
    "sleutel": "POST /api/mijn/herstelkanaal/email/bevestig",
-   "bestand": "server/routes/member/herstelkanaal.js:138",
+   "bestand": "server/routes/member/herstelkanaal.js:136",
    "staat": "openbaar",
    "reden": "de bevestigingslink IS de geloofsbrief (verifyActionToken, doel mailwissel); komt uit de mailbox van het nieuwe adres en heeft dus geen sessie"
   },

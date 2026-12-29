@@ -116,7 +116,7 @@ async function teken(){
     if (nr !== tekenNr) return;
     GETOOND = d.items;
     grid.innerHTML = d.items.length ? d.items.map(b => kaart(b, ids.includes(b.id))).join('') : '<div class="leeg">'+
-      (ST.mijn ? 'Je hebt nog geen beroepen bewaard. Open een beroep en druk op Bewaren.' : 'Hierover is nog geen les. Probeer een ander woord, of kijk bij de andere wereld.')+'</div>';
+      (ST.mijn ? 'Je hebt nog geen beroepen bewaard. Open een beroep en druk op Bewaren.' : esc(d.hint))+'</div>';
     blader.innerHTML = d.paginas > 1 ? '<button class="knop stil" type="button" id="bbVorig" aria-label="Vorige pagina"'+(d.pagina<=1?' disabled':'')+'>←</button>'+
       '<span>pagina '+d.pagina+' van '+d.paginas+' · '+d.totaal+' beroepen</span>'+
       '<button class="knop stil" type="button" id="bbVolgend" aria-label="Volgende pagina"'+(d.pagina>=d.paginas?' disabled':'')+'>→</button>' : '';

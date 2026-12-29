@@ -65,7 +65,10 @@ function maakBeroepenBieb({ db, save }) {
     const kop = (b) => woorden.every(w => b.naam.toLowerCase().includes(w)) ? 0 : 1;
     if (woorden.length) raak.sort((a, b) => kop(a) - kop(b));
     const paginas = Math.max(1, Math.ceil(raak.length / n)), p = Math.max(1, Math.min(paginas, Math.floor(Number(pagina)) || 1));
-    return { items: raak.slice((p - 1) * n, p * n), totaal: raak.length, pagina: p, paginas };
+    // niets gevonden: zeg waarop je wel kunt zoeken, met beroepen uit deze wereld
+    const hint = raak.length ? undefined : 'Niets gevonden. Zoek op een beroep, zoals ' +
+      BEROEPEN.filter(b => b.wereld === wereld).slice(0, 2).map(b => b.naam.toLowerCase()).join(' of ') + '.';
+    return { items: raak.slice((p - 1) * n, p * n), totaal: raak.length, pagina: p, paginas, hint };
   }
 
   function installeer(handle, id) {

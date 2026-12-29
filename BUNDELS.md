@@ -427,7 +427,7 @@ omlaag.
 
 ## `apps/notities/app.js`
 
-`public/apps/notities/app/` -- 2 delen, 274 regels in de delen
+`public/apps/notities/app/` -- 2 delen, 278 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -901,7 +901,7 @@ omlaag.
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 2 delen, 139 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 2 delen, 140 regels in de delen, waarvan 2 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

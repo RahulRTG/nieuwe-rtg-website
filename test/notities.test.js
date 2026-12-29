@@ -135,3 +135,37 @@ test('5. een nieuw vinkje en ingetrokken deeltoegang blokkeren een oude editor',
   const bron=(await api('/api/notities/mijn',{},lidA)).body.eigen.find(n=>n.id===id);
   assert.equal(bron.items[0].af,true); assert.equal(bron.titel,'Reislijst');
 });
+
+test('6. een vinkje uit een oude lijst raakt na herschikking nooit de nieuwe taak op die positie', async () => {
+  const n = (await api('/api/notities/bewaar', { soort: 'lijst', titel: 'Volgorde', items: [{ t: 'Paspoort' }, { t: 'Lader' }] }, lidA)).body;
+  await api('/api/notities/bewaar', { id: n.id, revisie: n.revisie, items: [{ t: 'Lader' }, { t: 'Paspoort' }] }, lidA);
+  assert.equal((await api('/api/notities/vink', { id: n.id, index: 0, af: true, revisie: n.revisie }, lidA)).status, 409);
+  const lees = async () => (await api('/api/notities/mijn', {}, lidA)).body.eigen.find(x => x.id === n.id);
+  assert.deepEqual((await lees()).items, [{ t: 'Lader', af: false }, { t: 'Paspoort', af: false }]);
+  for (const revisie of [null, '2', -1, 2.5]) assert.equal((await api('/api/notities/vink', { id: n.id, index: 0, revisie }, lidA)).status, 409);
+  const uit = await Promise.all([0, 1].map(index => api('/api/notities/vink', { id: n.id, index, af: true, revisie: 2 }, lidA)));
+  assert.deepEqual(uit.map(x => x.status).sort(), [200, 409]);
+  assert.equal(uit.find(x => x.status === 200).body.revisie, 3);
+  assert.equal((await lees()).items.filter(x => x.af).length, 1);
+  await api('/api/notities/deel', { id: n.id, codenaam: codeB }, lidA);
+  assert.equal((await api('/api/notities/vink', { id: n.id, index: 0, af: false, revisie: 3 }, lidB)).status, 200);
+  await api('/api/notities/deel', { id: n.id, codenaam: codeB, aan: false }, lidA);
+  assert.equal((await api('/api/notities/vink', { id: n.id, index: 0, revisie: 4 }, lidB)).status, 404);
+});
+
+test('7. wachten op opslag herleest toegang en bewaart de eigen bevestigingsrevisie', async () => {
+  const maak = require('../server/kern/notities-vink');
+  const n = { revisie: 1, items: [{ t: 'Paspoort', af: false }] };
+  let toegang = true, release, begin;
+  const gestart = new Promise(resolve => { begin = resolve; });
+  const vink = maak({ vind: () => toegang ? { n } : {}, nu: () => 'nu', vastleggen: async fn => {
+    begin(); await new Promise(resolve => { release = resolve; }); fn(); return null;
+  } });
+  const wacht = vink('a', 'nt12345678', 0, true, 1);
+  await gestart; toegang = false; release();
+  assert.equal((await wacht).status, 404); assert.equal(n.items[0].af, false); assert.equal(n.revisie, 1);
+  toegang = true;
+  const direct = maak({ vind: () => ({ n }), nu: () => 'nu', vastleggen: async fn => { fn(); n.revisie++; return null; } });
+  assert.equal((await direct('a', 'nt12345678', 0, true, 1)).revisie, 2);
+  assert.equal(n.revisie, 3);
+});

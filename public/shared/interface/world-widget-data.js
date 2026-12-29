@@ -74,10 +74,10 @@
         return { actions: {
           'desktop.widget.read': { validate: function (p) { return !!p && w.RTGWidgetData.supports(p.id); }, run: read },
           'desktop.task.check': { audit: true, validate: function (p) {
-            return !!p && typeof p.id === 'string' && Number.isInteger(p.index) && p.index >= 0 && typeof p.af === 'boolean';
+            return !!p && typeof p.id === 'string' && Number.isInteger(p.index) && p.index >= 0 && typeof p.af === 'boolean' && Number.isSafeInteger(p.revisie) && p.revisie >= 0;
           }, run: function (p) {
             if (destroyed || !(ctx.session && ctx.session.unchanged && ctx.session.unchanged())) return Promise.reject(changed());
-            return ctx.request('/api/notities/vink', { id: p.id, index: p.index, af: p.af }, { signal: controller.signal })
+            return ctx.request('/api/notities/vink', { id: p.id, index: p.index, af: p.af, revisie: p.revisie }, { signal: controller.signal })
               .then(function (j) {
                 if (destroyed || !ctx.session.unchanged()) throw changed();
                 delete cache['notities:0']; return j;

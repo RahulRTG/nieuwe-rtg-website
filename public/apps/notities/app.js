@@ -82,7 +82,7 @@
     var lijf = n.soort === 'lijst'
       ? (n.items || []).slice(0, 6).map(function (x, i) {
           return '<span class="taak' + (x.af ? ' af' : '') + ' ds-dag-taak">' +
-            '<input type="checkbox" data-vink="' + n.id + ':' + i + '"' + (x.af ? ' checked' : '') +
+            '<input type="checkbox" data-vink="' + n.id + ':' + i + ':' + (n.revisie || 0) + '"' + (x.af ? ' checked' : '') +
             ' aria-label="' + esc(x.t) + '"> <span data-user-content>' + esc(x.t) + '</span></span>';
         }).join('') + ((n.items || []).length > 6 ? '<span class="meta ds-dag-meta">nog ' + (n.items.length - 6) + ' punten</span>' : '')
       : '<p data-user-content>' + esc(n.tekst || '') + '</p>';
@@ -121,7 +121,11 @@
       el.addEventListener('click', function (e) {
         e.stopPropagation();
         var p = el.dataset.vink.split(':');
-        api('vink', { id: p[0], index: +p[1], af: el.checked }).then(function (r) { if (r.status !== 200 || r.body.error) { el.checked = !el.checked; return meld(r.body.error || window.RTGDailyCopy.value('failed')); } laad(); });
+        var desired = el.checked; el.checked = !desired; el.disabled = true;
+        api('vink', { id: p[0], index: +p[1], revisie: +p[2], af: desired }).then(function (r) {
+          if (r.status !== 200 || r.body.error || r.body.ok !== true) return meld(r.body.error || window.RTGDailyCopy.value('failed'));
+          el.checked = desired; laad();
+        }).finally(function () { el.disabled = false; });
       });
     });
   }

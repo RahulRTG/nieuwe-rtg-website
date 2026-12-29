@@ -87,6 +87,8 @@ module.exports = ({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner, betaalDel
     const s1 = await claimen(args);
     if (s1.fout) return s1.fout;
     if (!s1.klaar) return maakAf(s1, args, stappen);
+    // laadde de vorige ronde bij, dan ging het afvinken van die oplading met haar verloren (./autoladen.js, alBijgeladen)
+    if (s1.eigen && s1.r.claim.bijgeladen) await bijladen(s1.r, 0);
     const weer = s1.r.claim.soort === 'vooraf' ? await vooraf(s1.r, args.urenGeldig) : {};
     if (weer.error) return weer;
     return Object.assign({}, s1.klaar, weer, s1.eigen ? await naKlaar(s1.r, s1.klaar, stappen) : { herhaald: true });

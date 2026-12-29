@@ -110,6 +110,16 @@ test('een betaling die zelf bijlaadt: na de botsing een oplading, een betaling, 
   assert.deepEqual([nog.body.herhaald, nog.body.bijgeladen, w.boekingen().length], [true, 2000, 2]);
 });
 
+test('ook aan de kassa is die oplading na de botsing meteen helemaal afgehandeld', async t => {
+  const w = await wereld(t, ({ pay }, req) => (req.body.maak ? pay.kasCode({ codenaam: 'Ibis', maxCenten: 5000 })
+    : pay.kasInt({ supplierCode: 'WINKEL', code: req.body.code, centen: 1700, idem: 'bon-1' })), { saldo: { Ibis: 200 }, basis: { payKasToegang: {}, betaaldienstFees: [] } });
+  const { code } = (await w.doe({ maak: true })).body;
+  botst(w);
+  const r = await w.doe({ code });
+  assert.deepEqual([r.status, w.bank(), w.saldo('Ibis'), w.boekingen()], [200, 1, 500, [oplaad('Ibis', 2000), aan('WINKEL', 'Ibis', 1700, 'kassa')]], JSON.stringify(r.body));
+  assert.deepEqual(w.betalingen().map(b => !!b.afgehandeldAt), [true]);
+});
+
 test('zonder sleutel is een nieuwe ronde dezelfde betaling, en een nieuwe tik een andere', async t => {
   const w = await wereld(t, ({ pay }) => pay.betaalZaak({ codenaam: 'Ibis', supplierCode: 'WINKEL', centen: 1000 }));
   botst(w, 2);

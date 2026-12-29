@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "2236d185fdb158ba4222812fce1b772653e621dc6780912580a8b66c60c056ba",
+  "sourceHash": "0609e4e47be9cba705d8cd574ec8cfd5944d0bf6d63cfb9ce21f74b46afc08dd",
   "platform": [
     {
       "id": "organisatie",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "460f8d84583a29d65092915e3bb47f75995c9a155c962b9738475114799f6612"
+      "sourceHash": "8410216b8a0c2697d819adca6d71ec71acc9ad5b433ab9aca15fbd3afc7b77ce"
     },
     {
       "id": "gebruiker",
@@ -61,7 +61,7 @@
         "Je ledenpas ligt in je wallet, de tegel rechts onder de klok"
       ],
       "note": "Je echte naam blijft in de kluis; partners zien alleen je codenaam. Dat is bewust ons ontwerp.",
-      "sourceHash": "ac87c327272fd1b1a83bd0adaaf5b0915ba9228e4166783489acd763e1a6484c"
+      "sourceHash": "5d8ea4a781b36638c03a3ad0b9a036212162729f2ed3e24657a461375d323c5e"
     }
   ],
   "worlds": {

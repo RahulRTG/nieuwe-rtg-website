@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3575,
+    "kernelFiles": 3574,
     "kernelGroups": [
       {
         "group": "_root",
@@ -86,7 +86,7 @@
       },
       {
         "group": "assets",
-        "files": 7
+        "files": 6
       },
       {
         "group": "atelier",
@@ -1232,7 +1232,6 @@
       "server/kern/assets/aanvraag.js",
       "server/kern/assets/gebruik.js",
       "server/kern/assets/kantoor.js",
-      "server/kern/assets/uitbetalen.js",
       "server/kern/assets/winkel.js",
       "server/kern/atelier/aiwerk.js",
       "server/kern/atelier/bank.js",
@@ -7250,7 +7249,7 @@
       "server/kern/arrivalpas.js",
       "server/kern/assets.js",
       "server/kern/assets/aanvraag-betaal.js",
-      "server/kern/assets/uitbetalen.js",
+      "server/kern/assets/gebruik.js",
       "server/kern/assets/winkel.js",
       "server/kern/auditboek/schema.js",
       "server/kern/automatisering.js",

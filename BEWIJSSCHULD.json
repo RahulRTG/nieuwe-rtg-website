@@ -1,24 +1,24 @@
 {
  "stempel": {
-  "op": "2026-12-29T04:02:42.519Z",
-  "commit": "d653d9e13a",
+  "op": "2026-12-29T09:32:48.329Z",
+  "commit": "7f001f1fd",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 5,
   "instrument": "scripts/bewijsschuld.js",
-  "node": "v26.15.1"
+  "node": "v24.18.0"
  },
  "uitleg": "Wat er nog niet gemeten is, en waarom niet. MAG ALLEEN KRIMPEN -- zie test/bewijsschuld.test.js. Een post van soort \"grens\" sluit nooit; die telt niet als achterstand maar als de rand van de methode.",
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 293,
+  "meetwerk": 295,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 759,
+  "staat": 761,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 759,
+  "achterstand": 761,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -43,7 +43,7 @@
   "rollback-gezakt": 0,
   "object-vooraf": 466,
   "proefruis": 1,
-  "gevolg-onbekend": 76,
+  "gevolg-onbekend": 78,
   "droogloop-onbeoordeeld": 2,
   "herstel-onbevestigd": 46,
   "idem-ongeclassificeerd": 112,
@@ -158,7 +158,7 @@
    "id": "gevolg-onbekend",
    "soort": "meetwerk",
    "wat": "bereikbare capabilities waarvan niemand heeft gemeten WAT ze veranderen",
-   "aantal": 76,
+   "aantal": 78,
    "waarom": "server/kern/stuur/gevolg.js projecteert een EERDERE proefronde op de stappen van een plan. Staat een pad niet in die ronde, dan is de eerlijke uitslag `onbekend` -- en een plan dat voor het merendeel uit onbekende gevolgen bestaat, is geen voorspelling.",
    "sluit": "de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
@@ -389,7 +389,7 @@
    },
    {
     "op": "2026-12-29",
-    "aantal": 76
+    "aantal": 78
    }
   ],
   "droogloop-onbeoordeeld": [
@@ -473,12 +473,6 @@
    "aantal": 1,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de ruis meten: tien rondes op dezelfde commit, en per as de spreiding vastleggen. Dan weet de ratel wat een echte verslechtering is en wat niet."
-  },
-  {
-   "id": "gevolg-onbekend",
-   "aantal": 76,
-   "meetdagen": 3,
-   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
   },
   {
    "id": "droogloop-onbeoordeeld",
@@ -631,6 +625,12 @@
    "van": 821,
    "naar": 831,
    "reden": "ROLPROEF.json en de herstelproef zijn op 18 oktober voor het eerst sinds weken vers gemeten: de rolproef loopt weer met een proeflid met gebonden toestel (objectpoort 52->54), en de herstelproef noemt nu de tegenhangers die het geldomein zelf benoemt (herstel-onbevestigd 49->57). Bestaande routes die in beeld kwamen, geen nieuwe schuld."
+  },
+  {
+   "op": "2026-12-29",
+   "van": 759,
+   "naar": 761,
+   "reden": "Integratie PR #831: /api/member/bureau/lus/zaak en /api/member/bureau/lus/zaken zijn via Rahul bereikbaar, maar hebben nog geen canonieke gevolgmeting. Deze twee eerder benoemde open posten blijven zichtbaar; functionele leestests vervangen de gevolgproef niet."
   }
  ]
 }

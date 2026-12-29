@@ -21,7 +21,10 @@ De normen komen ongewijzigd uit main. Routedekking is expliciet een unie van
 historische waarnemingen uit beide branches, geen nieuwe volledige suite.
 Andere asynchrone domeincontracten dan HTTP 202 blijven buiten deze reparatie.
 Na integratie: 237 gerichte tests groen, nul skips, inclusief Office en
-contextoverdracht. Volledige voorbereiding van de mergekandidaat volgt.
+contextoverdracht. Volledige voorbereiding van de mergekandidaat volgt. De canonieke schuldmeting
+telt 761 (main: 759): de twee al benoemde conciërgeroutes zonder gevolgmeting
+blijven expliciet open. De generator legt de reden vast; geen normverruiming.
+Bronregisters zijn na de mergecommit opnieuw op een schone bronboom gemeten.
 
 HTTP 202 werd als verwerkte handeling geteld. De echte HTTP-regressie faalt
 vóór herstel op de bon (gelukt=true). RouteUitkomst onderscheidt nu aanvaarde

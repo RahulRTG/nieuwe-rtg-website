@@ -213,6 +213,18 @@ test('het informatiedocument: eigen entiteit, kosten, risico en de uitstaptrap',
   assert.equal(fees.body.geind, 0, 'alle tickets zijn dit jaar gekocht; de fee loopt vanaf volgend jaar');
 });
 
+test('het kantooroverzicht telt wat er verkocht is, en alleen voor kantoor', async () => {
+  assert.equal((await api('office/asset/overzicht', {}, lid)).status, 401, 'een lid ziet de pool niet');
+  const kantoor = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
+  const r = await api('office/asset/overzicht', {}, kantoor);
+  assert.equal(r.status, 200);
+  const o = r.body.objecten.find(x => x.id === villa.id);
+  assert.equal(o.ticketWaarde, villa.ticketWaarde);
+  assert.ok(o.verkocht > 0, 'in deze toets zijn tickets verkocht');
+  assert.equal(o.verkocht, o.access + o.asset, 'elk ticket is het een of het ander');
+  assert.ok(Array.isArray(o.terugkoopOpen));
+});
+
 test('hertaxatie: de waarde beweegt, en beide prijzen en de uitstapwaarde schuiven mee', async () => {
   const gedeeld = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
   assert.equal((await api('office/asset/waarde', { assetId: villa.id, waarde: 900000 }, gedeeld)).status, 403, 'de taxatie bepaalt een uitbetaling: alleen op naam');

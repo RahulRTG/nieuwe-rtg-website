@@ -42,11 +42,11 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
-const { beleidVoor } = require('../server/kern/stuur/beleid');
+const { beleidVoor, LEZEN } = require('../server/kern/stuur/beleid');
 const { PROJECTIES } = require('./gezagsnoemer');
 
 const WORTEL = path.join(__dirname, '..');
-const ROLLEN = ['member', 'supplier', 'staff'];
+const ROLLEN = Object.keys(LEZEN);
 const UIT = 'EXECUTION_MAP.json';
 
 /* De bronnen, met hun vingerafdruk: verandert er een, dan hoort de kaart mee te

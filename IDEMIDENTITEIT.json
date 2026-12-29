@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-29T06:55:31.228Z",
-    "commit": "4ac16e8a71",
+    "op": "2026-12-29T21:58:33.728Z",
+    "commit": "76d6042e",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v26.15.1"
+    "node": "v22.24.0"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -183,7 +183,7 @@
     },
     {
       "bestand": "server/kern/bank/walletbrug.js",
-      "regel": 55,
+      "regel": 59,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [

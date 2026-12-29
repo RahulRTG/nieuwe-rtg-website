@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:46:11.112Z",
-    "commit": "e0425b32",
+    "op": "2026-12-29T21:58:33.546Z",
+    "commit": "76d6042e",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -6874,6 +6874,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "overleefd"
+    },
+    "eigen-instelling.e2e.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "public/apps/werk/instelling.js",
+      "operator": "browser-export-weg#0",
+      "gezakt": 1,
+      "geprobeerd": 1
     },
     "eigen-instelling.test.js": {
       "soort": "puur",

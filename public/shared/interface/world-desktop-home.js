@@ -81,14 +81,14 @@
       var cards = w.RTGDesktopCards({ world: world, apps: apps, favorites: favorites, library: library, runtime: runtime,
         defaults: defaults[world].filter(function (id) { return w.RTGWidgetData.previewAvailable(id) && apps.some(function (a) { return a.id === id; }); }),
         open: function (app, trigger, action) {
-          var reis = app.id === 'reisboek' && action && typeof action === 'object' && /^[a-f0-9]{8}$/.test(action.reisId || '');
-          var note = app.id === 'notities' && action && typeof action === 'object' && /^nt[a-f0-9]{8}$/.test(action.noteId || '');
-          var file = app.id === 'bestanden' && action && typeof action === 'object' && /^b[a-f0-9]{12}$/.test(action.fileId || '');
-          var afspraak = app.id === 'agenda' && action && /^ag[a-f0-9]{8}$/.test(action.appointmentId || '');
-          var gesprek = app.id === 'comm' && action && /^gsp_[a-f0-9]{16}$/.test(action.conversationId || '');
-          var training = app.id === 'training' && action && /^[a-f0-9]{8}$/.test(action.trainingId || '');
-          if (runtime.navigation.open(app.url + (reis ? '?reis=' + action.reisId : note ? '?notitie=' + action.noteId : file ? '?bestand=' + action.fileId : afspraak ? '?afspraak=' + action.appointmentId : gesprek ? '?gesprek=' + action.conversationId : training ? '?training=' + action.trainingId : ''), app.name, 'desktop-catalog') !== false &&
-              (typeof action === 'string' || note || file || afspraak)) frame.prepare(action);
+          var targets = { reisboek: ['reisId', 'reis', /^[a-f0-9]{8}$/], notities: ['noteId', 'notitie', /^nt[a-f0-9]{8}$/],
+            bestanden: ['fileId', 'bestand', /^b[a-f0-9]{12}$/], agenda: ['appointmentId', 'afspraak', /^ag[a-f0-9]{8}$/],
+            comm: ['conversationId', 'gesprek', /^gsp_[a-f0-9]{16}$/], training: ['trainingId', 'training', /^[a-f0-9]{8}$/],
+            attenties: ['relationId', 'relatie', /^[a-f0-9]{8}$/] };
+          var target = targets[app.id], value = target && action && typeof action === 'object' && action[target[0]];
+          var chosen = typeof value === 'string' && target[2].test(value);
+          if (runtime.navigation.open(app.url + (chosen ? '?' + target[1] + '=' + value : ''), app.name, 'desktop-catalog') !== false &&
+              (typeof action === 'string' || chosen && ['notities', 'bestanden', 'agenda'].includes(app.id))) frame.prepare(action);
         } });
       d.body.dataset.rtgDesktopState = 'ready';
       function edge() {

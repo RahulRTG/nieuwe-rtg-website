@@ -10,6 +10,10 @@
       var people = app.id === 'comm' ? array(j, 'gesprekken') : array(j, 'relaties');
       people.slice(0, 2).forEach(function (p) { var r = row(p.naam || p.titel, p.band || p.laatste || '', 'people');
         var avatar = U.el('span', 'wd-avatar', String(p.naam || p.titel || '').slice(0, 1)); r.replaceChild(avatar, r.firstChild);
+        if (app.id === 'attenties' && /^[a-f0-9]{8}$/.test(p.id || '')) {
+          var resume = button('resumeRelation', function () { o.open({ relationId: p.id }); }, 'wd-text-button');
+          resume.dataset.resumeRelation = p.id; resume.setAttribute('aria-label', T('resumeRelation') + ': ' + (p.naam || '')); r.appendChild(resume);
+        }
         if (app.id === 'comm' && /^gsp_[a-f0-9]{16}$/.test(p.id || '')) {
           var b = button('resumeConversation', function () { o.open({ conversationId: p.id }); }, 'wd-text-button');
           b.dataset.resumeConversation = p.id; b.setAttribute('aria-label', T('resumeConversation') + ': ' + (p.titel || '')); r.appendChild(b);

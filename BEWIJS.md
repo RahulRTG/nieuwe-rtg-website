@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4010 bestanden en 27375 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4012 bestanden en 27385 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4010 |
-| losse beweringen (`test(...)`) | 27375 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 932 |
+| toetsbestanden | 4012 |
+| losse beweringen (`test(...)`) | 27385 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 934 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
-| alleen in de kop *genoemd*, nog niet gemeten | 31 |
-| niets van beide | 354 |
+| alleen in de kop *genoemd*, nog niet gemeten | 32 |
+| niets van beide | 355 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3440 bestanden, 26246 beweringen.
+3441 bestanden, 26255 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3377,6 +3377,7 @@ toets omvalt.
 | `wervingcode-lifecycle.test.js` | 11 | gezakt op `===->!==#0` | P0-bewijs voor de personeelsuitnodiging als role-escalating bearer. Dit toetst de domeinkern zonder HTTP-cache: hash-only opslag, eenmalige onthulling, exclusieve claim, hervatten na een storing tussen de twee... |
 | `wetrelatie.test.js` | 5 | gezakt op `return-weg#0` | DE SPLITSING VAN `handhaver` -- en de reden dat twee kolommen niet genoeg zijn. LAT.md regel 14 zegt dat een bewijsveld een bewijsrelatie draagt. |
 | `wetten.test.js` | 14 | gezakt op `===->!==#0` | De ijking van het wettenregister: wie de wetten meet, wordt hier zelf gemeten. WAAROM DIT BESTAAT. |
+| `widget-aandacht-werkstuk.test.js` | 9 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-agenda-bronsignaal.test.js` | 4 | genoemd | Agenda bevestigt per domeinroute; een leesactie of handmatige planning is geen mutatie. |
 | `widget-agenda-context.test.js` | 4 | -- | Een widgetverwijzing is geen bron en geeft geen recht: Agenda beslist. |
 | `widget-agenda-revisie.test.js` | 3 | genoemd | De Agenda-bron beslist bij bewaren of de gelezen revisie nog actueel is. |
@@ -3480,7 +3481,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-570 bestanden, 1129 beweringen.
+571 bestanden, 1130 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4002,6 +4003,7 @@ toets omvalt.
 | `werktafel.e2e.js` | 4 | gezakt op `liegpoort /api/` | DE WERKTAFEL: wanneer hij er WEL mag staan, en wanneer niet. Deze toets bestaat om twee fouten die alleen op een breed venster bestonden, en die daarom niemand zag: de app wordt op een telefoon ontwikkeld en op een... |
 | `werkuitgaven.e2e.js` | 2 | gezakt op `liegpoort /api/` | HET WERK OS: DE MODULE UITGAVEN, IN EEN ECHTE BROWSER. De routes van een uitgave zijn beproefd in test/bedrijfuitgave.test.js. |
 | `werkvloer-modelvrij.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-aandacht-hervatten.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-agenda-antwoorden.e2e.js` | 1 | -- | Echte Agenda-opslag; alleen de aflevering van het serverantwoord wacht. |
 | `widget-agenda-bronsignaal.e2e.js` | 1 | -- | Nieuwe Agenda-bron wordt direct vindbaar in widget en Edge, terwijl vervolgwerk open blijft. |
 | `widget-agenda-hervatten.e2e.js` | 1 | -- | Afspraakwidgets hervatten actuele bronrecords, geen kopie van een kalenderdatum. |

@@ -16,6 +16,7 @@
     'protection.isolatie': ['Uw account is in isolatie gezet.', 'Your account has been isolated.'],
     notesEmpty: ['Maak ruimte voor uw volgende idee of taak.', 'Make room for your next idea or task.'],
     tripEmpty: ['Uw volgende reis begint met een idee.', 'Your next journey starts with an idea.'],
+    resumeRelation: ['Open eigen relatie', 'Open own relationship'],
     resumeTraining: ['Open training', 'Open training'],
     trainingDone: ['Afgetekend', 'Recorded'],
     resumeConversation: ['Hervat gesprek', 'Resume conversation'],

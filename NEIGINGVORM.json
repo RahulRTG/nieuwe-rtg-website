@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T18:00:59.369Z",
-    "commit": "27f91fee0",
+    "op": "2026-12-29T19:19:57.018Z",
+    "commit": "86fa88c55",
     "boomVuil": false,
-    "boomAnders": 4,
+    "boomAnders": 8,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,10 +11,14 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
-        "BEWIJSSCHULD.json",
+        "CAPABILITEIT.json",
+        "COMMERCE.json",
         "HANDLERWACHT.json",
+        "MAGNAATLAB.json",
         "MUTATIECONTRACT.json",
-        "ROUTEBRON.json"
+        "OBJECTMODEL.json",
+        "ROUTEBRON.json",
+        "SEMANTIEK.json"
       ],
       "bestanden": [
         ".claude/launch.json",
@@ -6367,7 +6371,9 @@
         "server/kern/mobiliteit/werktoegang.js",
         "server/kern/mobiliteit/zakelijk.js",
         "server/kern/modebezorg.js",
+        "server/kern/modebezorg/betaling.js",
         "server/kern/modebezorg/bezorgcode.js",
+        "server/kern/modebezorg/instellingen.js",
         "server/kern/modebezorg/koerier.js",
         "server/kern/modebezorg/winkel.js",
         "server/kern/moderatie.js",
@@ -11398,9 +11404,11 @@
         "test/lib/magnaat-geldkaart-dekking.js",
         "test/lib/magnaat-sandbox-fixture.js",
         "test/lib/magnaat-world-scenarios.js",
+        "test/lib/marktoudebetaling.js",
         "test/lib/meldingstub.js",
         "test/lib/merk-proef.js",
         "test/lib/modeapart.js",
+        "test/lib/modebetaal.js",
         "test/lib/modelserver.js",
         "test/lib/nep-docker.js",
         "test/lib/nep-s3.js",
@@ -11797,6 +11805,7 @@
         "test/mobiliteit-werktoegang.test.js",
         "test/mobiliteit.test.js",
         "test/mobiliteitscherm.e2e.js",
+        "test/modebezorg-betaling.test.js",
         "test/modebezorg.test.js",
         "test/modelkeuze.test.js",
         "test/modelvrij-breedte.test.js",
@@ -15786,7 +15795,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2859,
+        "plekken": 2860,
         "domeinen": 451,
         "alsVeld": 342,
         "vrij": false,
@@ -15801,7 +15810,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2352,
+        "plekken": 2353,
         "domeinen": 550,
         "alsVeld": 165,
         "vrij": false,

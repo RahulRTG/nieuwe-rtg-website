@@ -2,9 +2,9 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3844,
+    "bestanden": 3846,
     "domeinenTotaal": 916,
-    "koopbareVormen": 704,
+    "koopbareVormen": 706,
     "koopbareDomeinen": 143,
     "envelopDrempel": 9,
     "envelop": 41,
@@ -72,7 +72,7 @@
     "prijs": 50,
     "beschikbaarheid": 62,
     "reserveer": 41,
-    "bevestig": 70,
+    "bevestig": 71,
     "lever": 29,
     "annuleer": 41,
     "retour": 13
@@ -791,6 +791,27 @@
       "telt": 5
     },
     {
+      "domein": "kern/modebezorg",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": false,
+        "retour": true
+      },
+      "bewijs": {
+        "toon": "klantBeeld",
+        "reserveer": "claim",
+        "bevestig": "boekFactuur",
+        "lever": "bezorging",
+        "retour": "retour"
+      },
+      "telt": 5
+    },
+    {
       "domein": "kern/onderneming",
       "heeft": {
         "toon": true,
@@ -1112,26 +1133,6 @@
         "prijs": "berekenMarkt",
         "beschikbaarheid": "koopVoorraad",
         "bevestig": "boekBedrijfsdag"
-      },
-      "telt": 4
-    },
-    {
-      "domein": "kern/modebezorg",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": true,
-        "bevestig": false,
-        "lever": true,
-        "annuleer": false,
-        "retour": true
-      },
-      "bewijs": {
-        "toon": "apartLijst",
-        "reserveer": "apartLijst",
-        "lever": "bezorging",
-        "retour": "retour"
       },
       "telt": 4
     },

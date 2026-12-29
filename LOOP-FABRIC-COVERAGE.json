@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3626,
+    "kernelFiles": 3628,
     "kernelGroups": [
       {
         "group": "_root",
@@ -538,7 +538,7 @@
       },
       {
         "group": "modebezorg",
-        "files": 3
+        "files": 5
       },
       {
         "group": "move",
@@ -2299,7 +2299,9 @@
       "server/kern/mobiliteit/werktoegang.js",
       "server/kern/mobiliteit/zakelijk.js",
       "server/kern/modebezorg.js",
+      "server/kern/modebezorg/betaling.js",
       "server/kern/modebezorg/bezorgcode.js",
+      "server/kern/modebezorg/instellingen.js",
       "server/kern/modebezorg/koerier.js",
       "server/kern/modebezorg/winkel.js",
       "server/kern/moderatie.js",
@@ -4643,6 +4645,7 @@
       "server/kern/marketing/uitkomst.js",
       "server/kern/marketing/vindbaar.js",
       "server/kern/marketing/vorm.js",
+      "server/kern/markt/handel/dealbetaal.js",
       "server/kern/mediaos/aanwezigheid.js",
       "server/kern/mediaos/werkherkomst.js",
       "server/kern/mobiliteit/appbrug.js",
@@ -4658,6 +4661,8 @@
       "server/kern/mobiliteit/ritpunten.js",
       "server/kern/mobiliteit/storing.js",
       "server/kern/mobiliteit/zakelijk.js",
+      "server/kern/modebezorg/betaling.js",
+      "server/kern/modebezorg/winkel.js",
       "server/kern/moderatie.js",
       "server/kern/mutatiecontract/keuring.js",
       "server/kern/mutatiecontract/klassen.js",
@@ -7917,6 +7922,7 @@
       "server/kern/mobiliteit/zakelijk.js",
       "server/kern/modebezorg.js",
       "server/kern/modebezorg/bezorgcode.js",
+      "server/kern/modebezorg/instellingen.js",
       "server/kern/modebezorg/koerier.js",
       "server/kern/modebezorg/winkel.js",
       "server/kern/move/naad.js",

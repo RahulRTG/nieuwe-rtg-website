@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T18:00:51.478Z",
-  "commit": "27f91fee0",
+  "op": "2026-12-29T19:19:47.427Z",
+  "commit": "86fa88c55",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 6,
   "instrument": "scripts/handlerwacht.js",
   "node": "v24.24.0",
   "invoer": {
@@ -2626,7 +2626,9 @@
     "server/kern/mobiliteit/werktoegang.js",
     "server/kern/mobiliteit/zakelijk.js",
     "server/kern/modebezorg.js",
+    "server/kern/modebezorg/betaling.js",
     "server/kern/modebezorg/bezorgcode.js",
+    "server/kern/modebezorg/instellingen.js",
     "server/kern/modebezorg/koerier.js",
     "server/kern/modebezorg/winkel.js",
     "server/kern/moderatie.js",
@@ -6176,16 +6178,40 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798563302588-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798563302588-2026-12-29/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798566002155-2026-12-29"
     },
     {
      "pad": "server/data/backups/.weg-1798566002155-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798568116623-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798568116623-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798568693996-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798568693996-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798569873085-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798569873085-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798570879252-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798570879252-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798571516328-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798571516328-2026-12-29/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-28"

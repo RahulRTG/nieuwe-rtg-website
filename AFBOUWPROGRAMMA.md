@@ -50,8 +50,13 @@ blijft open en wordt niet door de gerichte HTTP-proef groen verklaard.
 Herhaling op `721a44885`: alle achttien broncontroles groen; registerbatch
 824/825 met uitsluitend achterlopende HANDELINGSKLASSE-telling. Aparte reeksen
 9/9 en 8/8 groen. Canonieke regeneratie verwerkt de twee extra leesroutes;
-13 gerichte handelingsklassetests groen, nul skips. Laatste volledige
-kandidaatvoorbereiding en onafhankelijke CI nog te kwalificeren.
+13 gerichte handelingsklassetests groen, nul skips. CI op `721a44885` bevestigt
+uitsluitend dezelfde registerfout (843/844, aparte reeksen 9/9 en 8/8 groen);
+artifact 18139642918 van run 52510231899 geïnspecteerd. De broncontroles en
+CodeQL van die versie zijn groen. Volledige herhaling op `dd8609d47` kon niet
+starten: een andere actieve werkboom bezet het gedeelde hostslot (proces 93425).
+Slot niet omzeild. Laatste kandidaat nog niet volledig lokaal VOORBEREID;
+onafhankelijke CI en releasekwalificatie blijven open.
 De gehele masteropdracht blijft in uitvoering volgens de open fasematrix.
 
 ### Planning binnen het actuele werkveld — vervolg op 0b122be82

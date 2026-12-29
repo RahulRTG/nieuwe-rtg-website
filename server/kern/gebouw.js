@@ -7,6 +7,7 @@
    security, facilitair en de concierge werken vanaf de PDA.
    Opslag per gebouw in db.data.gebouw[code]; nette demo-toren als start. */
 
+const hoogstens = require('../db/hoogstens');
 const ZAAL_VOORZ = ['scherm', 'video', 'whiteboard', 'catering'];
 const MELDING_SOORTEN = ['schoonmaak', 'onderhoud', 'catering'];
 const JETSET_SOORTEN = { __proto__: null,
@@ -45,12 +46,14 @@ module.exports = ({ db, save, crypto, schoon }) => {
     if (!huurder) return { status: 400, error: 'Voor welke huurder is de zaal?' };
     if (!/^\d{4}-\d{2}-\d{2}$/.test(datum)) return { status: 400, error: 'Kies een datum.' };
     if (!TIJD.test(van) || !TIJD.test(tot) || tot <= van) return { status: 400, error: 'Kies een geldig tijdvak (van voor tot).' };
-    const botst = t.boekingen.find(x => x.zaalId === zaal.id && x.datum === datum && van < x.tot && tot > x.van);
+    const danBezet = x => x.zaalId === zaal.id && x.datum === datum && van < x.tot && tot > x.van, botst = t.boekingen.find(danBezet);
     if (botst) return { status: 409, error: zaal.naam + ' is dan al geboekt (' + botst.van + ' tot ' + botst.tot + ').' };
     const uren = (Number(tot.slice(0, 2)) * 60 + Number(tot.slice(3)) - Number(van.slice(0, 2)) * 60 - Number(van.slice(3))) / 60;
     const boeking = { id: id('b'), zaalId: zaal.id, zaal: zaal.naam, huurder, titel: titel || 'Vergadering', datum, van, tot,
       prijs: Math.round(uren * zaal.uurprijs * 100) / 100 };
-    t.boekingen.unshift(boeking); cap(t.boekingen, MAX_LIJST); save();
+    t.boekingen.unshift(boeking); cap(t.boekingen, MAX_LIJST);
+    hoogstens('gebouw', (x, zaak) => (zaak === code ? x.boekingen.filter(danBezet).length : 0), 1);
+    save();
     return { ok: true, boeking };
   }
   function zaalWeg(code, boekingId) {

@@ -4,6 +4,7 @@
    Opslag in db.data.petcare[code]. */
 
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
+const hoogstens = require('../../db/hoogstens');
 const HOKKEN = 8, MAX_RONDE = 6;
 
 module.exports = ({ db, save, crypto, schoon }) => {
@@ -45,7 +46,9 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const bezet = new Set(p.gasten.map(g => g.hok));
     let hok = 1; while (bezet.has(hok)) hok += 1;
     const g = { id: id('d'), dier, naam, baasje, hok, dieet: schoon(b.dieet, 120), tot: String(b.tot || '').slice(0, 10), notities: [], sinds: vandaag() };
-    p.gasten.push(g); save();
+    p.gasten.push(g);
+    hoogstens('petcare', (x, zaak) => (zaak === code ? x.gasten.filter(y => y.hok === hok).length : 0), 1);
+    save();
     return { ok: true, gast: g };
   }
   function petCheckUit(code, gId) {
@@ -96,10 +99,12 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const datum = String(b.datum || '').slice(0, 10), tijd = String(b.tijd || '');
     if (!naam || !baasje) return { status: 400, error: 'Welk dier komt er, en van wie is het?' };
     if (!DATUM.test(datum) || !TIJD.test(tijd)) return { status: 400, error: 'Kies een datum en tijd.' };
-    const bezet = p.trim.find(t => t.datum === datum && t.tijd === tijd && t.status !== 'klaar');
+    const ditSlot = t => t.datum === datum && t.tijd === tijd && t.status !== 'klaar', bezet = p.trim.find(ditSlot);
     if (bezet) return { status: 409, error: 'De trimtafel is dan bezet (' + bezet.naam + ').' };
     const t = { id: id('t'), naam, baasje, datum, tijd, wens: schoon(b.wens, 120), status: 'gepland', gemaakt: nu() };
-    p.trim.unshift(t); cap(p.trim, MAX_LIJST); save();
+    p.trim.unshift(t); cap(p.trim, MAX_LIJST);
+    hoogstens('petcare', (x, zaak) => (zaak === code ? x.trim.filter(ditSlot).length : 0), 1);
+    save();
     return { ok: true, afspraak: t };
   }
   function trimKlaar(code, tId) {

@@ -5,6 +5,7 @@ const { createHash } = require('crypto');
 const beleid = require('../reservering/beleid');
 const capaciteit = require('../reservering/capaciteit');
 const { zaakbeeld } = require('../reservering/zaakbeeld');
+const hoogstens = require('../../db/hoogstens');
 
 module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, zijnVrienden, ticketsVoorSlot, optieAan,
@@ -53,9 +54,9 @@ module.exports = (ctx) => {
     if (!/^\d{2}:\d{2}$/.test(tijd)) return { status: 400, error: 'Kies een tijd (bijv. 20:00).' };
     const personen = Math.min(20, Math.max(1, parseInt(body.personen, 10) || 2));
     // dubbele aanvraag voor hetzelfde moment tegenhouden
-    if ((db.data.reserveringen || []).some(r => r.customerKey === sess.key && r.supplierCode === s.code &&
-      r.datum === datum && r.tijd === tijd && ['aangevraagd', 'bevestigd'].includes(r.status)))
-      return { status: 409, error: 'U heeft hier al een reservering voor dit moment.' };
+    const mijne = r => r.customerKey === sess.key && r.supplierCode === s.code &&
+      r.datum === datum && r.tijd === tijd && ['aangevraagd', 'bevestigd'].includes(r.status);
+    if ((db.data.reserveringen || []).some(mijne)) return { status: 409, error: 'U heeft hier al een reservering voor dit moment.' };
     // Beschikbaarheid opnieuw beoordelen bij uitvoering, niet alleen bij tonen.
     const capacityTimer = metricTimer({ capability: 'hospitality.availability.check',
       boundary: 'supplier:' + s.code });
@@ -89,6 +90,8 @@ module.exports = (ctx) => {
     Object.assign(r, beleid.beginToestand({ datum, tijd, perDirect: !!body.perDirect, aanbetalingCenten, nu: nu() }));
     db.data.reserveringen.unshift(r);
     db.data.reserveringen = db.data.reserveringen.slice(0, 20000);
+    hoogstens('reserveringen', mijne, 1);   // ook samen met wie op hetzelfde moment reserveert
+    capaciteit.houdPlek(s, datum, tijd);
     try { save(); }
     catch (e) {
       finish(bookingTimer, { outcome: 'FAILED', domainOutcome: 'REQUEST_NOT_PERSISTED',

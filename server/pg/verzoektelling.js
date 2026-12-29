@@ -44,11 +44,12 @@ const getalAnders = anders(() => true);
 const TELT = { lijst: () => null, telde: getalAnders };
 
 /* EEN SALDO IS EEN OPTELLING. Boeken twee verzoeken tegelijk hetzelfde bedrag, dan komen ze op hetzelfde getal uit, en
-   dat is twee keer en niet een keer. Ook op een rekening die er nog niet was: die stond op nul. */
+   dat is twee keer en niet een keer. Ook op een rekening die er nog niet was: die stond op nul. De sterren van een zaak
+   (`reviewStats`: som en aantal) tellen net zo op. */
 const saldoAnders = (a, b) => (typeof b === 'number' ? b !== (a || 0)
   : !!b && typeof b === 'object' && Object.keys(b).some((k) => saldoAnders((a || {})[k], b[k])));
 const SALDO = { lijst: () => null, telde: saldoAnders };
-const SALDI = new Set(['paySaldi', 'bankSaldi', 'directOntvangsten']);
+const SALDI = new Set(['paySaldi', 'bankSaldi', 'directOntvangsten', 'reviewStats']);
 
 /* IN EEN GELDCOLLECTIE TELT ELK GETAL, ook een dat er nog niet stond. Was de hele collectie er nog niet, dan zetten
    beide servers dezelfde beginstand klaar, en dat is geen botsing. Dezelfde regel als ./verzoekmerge.js zonder meer

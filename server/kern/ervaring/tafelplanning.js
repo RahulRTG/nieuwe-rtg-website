@@ -4,6 +4,7 @@
    tafel; de tafelstatussen lopen automatisch mee. Draait op dezelfde context als
    kern/ervaring/tafels.js, plus de gedeelde rijpMaak-sweep. */
 const { zaakbeeld } = require('../reservering/zaakbeeld');
+const hoogstens = require('../../db/hoogstens');
 module.exports = (ctx, { rijpMaak }) => {
   const { db, save, notify, sseToCustomer, sseToSupplier, id, nu, vandaag, tafeldekVan, trustPlane } = ctx;
 
@@ -126,6 +127,8 @@ module.exports = (ctx, { rijpMaak }) => {
     };
     db.data.reserveringen.unshift(r);
     db.data.reserveringen = db.data.reserveringen.slice(0, 20000);
+    // twee medewerkers die dezelfde vrije tafel tegelijk geven: een van beide
+    hoogstens('reserveringen', x => x.walkIn && x.status === 'aangekomen' && x.tafel === t.name && x.supplierCode === supplier.code, 1);
     save();
     sseToSupplier(supplier.code, 'sync', { scope: 'reserveringen' });
     return { ok: true, reservering: zaakbeeld(r) };

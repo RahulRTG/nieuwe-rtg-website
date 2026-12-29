@@ -8,7 +8,8 @@
    laatste plek net weg, dan zegt de tweede ronde dat.
 
    WAT DE OPSLAG WEIGERT, VERANDERT NIET (../pg/verzoekmerge.js). Soepeler samenvoegen was de
-   andere weg, maar "tel de plekken en zet er een bij" klopt alleen zolang de tweede botst.
+   andere weg, maar "tel de plekken en zet er een bij" klopt alleen zolang de tweede botst
+   (./hoogstens.js).
 
    WANNEER NIET. Een nieuwe ronde mag alleen als de vorige niets achterliet. Anders krijgt de
    klant het antwoord dat hij altijd al kreeg. Wat iets achterlaat (`ctx.achter`):

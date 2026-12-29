@@ -28,7 +28,7 @@ module.exports = (ctx) => {
       if (oud && oud.status === 'ingecheckt') return { status: 409, error: 'Deze gast is al ingecheckt in ' + oud.roomName + ' (' + oud.supplierName + '). Wijs deze aanvraag af.' };
       const bezet = overlapt(supplier.code, v.roomId, v.aankomst, v.vertrek, v.vervangt || v.id);
       if (bezet) return { status: 409, error: v.roomName + ' is inmiddels bezet in die periode.' };
-      v.status = 'bevestigd';
+      v.status = 'bevestigd'; ctx.houdKamer(v);
     } else v.status = 'geweigerd';
     save();
     const tekst = v.status === 'bevestigd'

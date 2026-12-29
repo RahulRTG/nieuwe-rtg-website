@@ -89,6 +89,12 @@ function versVak(ctx, sleutel) {
   return vak;
 }
 
+/* Wat er hoogstens mag staan (./hoogstens.js) gaat mee. Niet meer als het verzoek al iets vastlegde: dan kan er geld weg zijn. */
+function begrens(ctx, w) {
+  const grenzen = ctx.hoogstens && !ctx.achter && !ctx.stappen && !ctx.eerdereStappen && ctx.hoogstens.get(w.sleutel);
+  return grenzen ? Object.assign(w, { hoogstens: grenzen }) : w;
+}
+
 function verzamel(ctx) {
   if (!ctx) return [];
   const uit = [];
@@ -99,7 +105,7 @@ function verzamel(ctx) {
   for (const w of echt) keer.set(w.sleutel, (keer.get(w.sleutel) || 0) + 1);
   // Twee wijzigingen op EEN collectie: hetzelfde getal evenveel veranderd is dan twee keer, en niet een keer.
   for (const w of echt) if (keer.get(w.sleutel) > 1) w.dubbel = true;
-  return echt.sort((a, b) => a.sleutel.localeCompare(b.sleutel));
+  return echt.map((w) => begrens(ctx, w)).sort((a, b) => a.sleutel.localeCompare(b.sleutel));
 }
 function wijzigingen(ctx) { return ctx && ctx.opslaan ? verzamel(ctx) : []; }
 // Zonder save() telt een leeg klaargelegde bak niet mee (./legebak.js).
@@ -115,7 +121,7 @@ function eigenWerk(ctx, sleutels) {
     const vak = ctx.vakken.get(k), w = vak && verschil(vak);
     if (!w) continue;
     if (ctx.wissing) w.wissing = ctx.wissing;
-    eigen.set(k, w);
+    eigen.set(k, begrens(ctx, w));
   }
   return eigen;
 }

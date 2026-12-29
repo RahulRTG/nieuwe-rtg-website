@@ -12,6 +12,7 @@ const { voegWissingSamen } = require('./verzoekmerge-wissing');
 const { telling, dubbelBeslist } = require('./verzoektelling');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const { bekendeBasis } = require('./verzoekbasis');
+const { teVeel } = require('../db/hoogstens');
 const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx) => {
@@ -65,6 +66,7 @@ module.exports = (ctx) => {
         : voegVeilig(basis(), ons, hun, w.sleutel, telling(w));
     };
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
+    if (w.hoogstens && teVeel(w.hoogstens, waarde, ons)) return conflict(w.sleutel + ' (vol)');
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }
 

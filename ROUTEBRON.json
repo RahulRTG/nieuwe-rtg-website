@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T21:46:24.956Z",
-  "commit": "7f1cc494",
+  "op": "2026-12-29T21:58:49.531Z",
+  "commit": "2a6be322",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5255,6 +5255,7 @@
     "server/routes/spellen/projectie.js",
     "server/routes/sportclub.js",
     "server/routes/spraaktekst.js",
+    "server/routes/sso-instelling.js",
     "server/routes/sso-saml.js",
     "server/routes/sso.js",
     "server/routes/stad.js",
@@ -38233,8 +38234,8 @@
   },
   {
    "route": "GET /api/sso/instelling",
-   "bestand": "server/routes/sso.js",
-   "regel": 71,
+   "bestand": "server/routes/sso-instelling.js",
+   "regel": 9,
    "samengesteld": false
   },
   {
@@ -38258,25 +38259,25 @@
   {
    "route": "GET /api/sso/start",
    "bestand": "server/routes/sso.js",
-   "regel": 78,
+   "regel": 72,
    "samengesteld": false
   },
   {
    "route": "GET /api/sso/terug",
    "bestand": "server/routes/sso.js",
-   "regel": 105,
+   "regel": 99,
    "samengesteld": false
   },
   {
    "route": "POST /api/sso/waarheen",
    "bestand": "server/routes/sso.js",
-   "regel": 64,
+   "regel": 63,
    "samengesteld": false
   },
   {
    "route": "POST /api/sso/wissel",
    "bestand": "server/routes/sso.js",
-   "regel": 151,
+   "regel": 145,
    "samengesteld": false
   },
   {

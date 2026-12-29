@@ -377,6 +377,18 @@
       ]
     },
     {
+      "veld": "herkomst",
+      "domeinen": 15,
+      "waar": [
+        "bedrijf",
+        "kern/bankingos",
+        "kern/bedrijfsmaat",
+        "kern/bureau",
+        "kern/cadeaukaart",
+        "kern/carriereledger"
+      ]
+    },
+    {
       "veld": "actie",
       "domeinen": 15,
       "waar": [
@@ -518,18 +530,6 @@
         "kern/invoer-onderdelen",
         "kern/luchthaven",
         "kern/reisaanbod"
-      ]
-    },
-    {
-      "veld": "herkomst",
-      "domeinen": 14,
-      "waar": [
-        "bedrijf",
-        "kern/bedrijfsmaat",
-        "kern/bureau",
-        "kern/cadeaukaart",
-        "kern/carriereledger",
-        "kern/connect"
       ]
     }
   ],

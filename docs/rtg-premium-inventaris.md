@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-29T20:04:59.180Z. Branch: ``. Commit: `bf9bb1e7fd6f1fd20d6be702b862068af12d47ec`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-29T20:20:53.540Z. Branch: ``. Commit: `bec71532511cd4c0657824188dabdfa502371bec`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 333, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 428 | 113945309 |
+| (root) | 428 | 113944229 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
 | .github | 19 | 222405 |
@@ -55,7 +55,7 @@ Publieke fysieke schermbronnen: 333, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 26 | 458023 |
 | ontwerp | 36 | 330374 |
-| public | 2449 | 59564514 |
+| public | 2449 | 59564867 |
 | screenshots | 3 | 114378 |
 | scripts | 945 | 13189334 |
 | server | 5710 | 31856153 |
@@ -638,4 +638,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `a9b559f249a5937beb4940925da8fbbc2c3d78a808dddd1749606f798ff0943a`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `3a07430a63507a1ca79b533274ed6aa1aa1363f277f1c52e54f63b1d4fef9980`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

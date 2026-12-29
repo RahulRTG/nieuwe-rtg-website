@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "72a8fc683a6054b9951a29f6d2b2b41a40eb0762"
+        "sha": "a228d4105b6912081cb73789ac3e4d3a363204c9"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a5c5fc03dcdaaf867461c352971cddd6657c59bd"
+        "sha": "a1c4261a8df79210f411ae74ffc39a9794596899"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5d7eac86393ee482ca5f660e15a42498c16410d7"
+        "sha": "f1250e444231277c92c6a97e2ed97d546083bcec"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "91b31dcf781caec37ba57f1e60e6d4ac9c4299dc"
+        "sha": "e89a3ac4658439d4681d8e61182b147a294cfb35"
       }
     },
     {
@@ -125,7 +125,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+        "sha": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
       }
     },
     {
@@ -203,7 +203,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "dccb8e51528cf0da2c6ad56081064d35dfa4ec22"
+        "sha": "37b0eb344df108e275f04563bc5dcfc3f0a63955"
       }
     },
     {
@@ -265,7 +265,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "306f8e257abb09f88a749980f50b16767ca92967"
+        "sha": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
       }
     },
     {
@@ -274,7 +274,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "727448698f5da78d68597ad5f5d3aca430b563d8"
+        "sha": "b578b8f589196fe7b2101ad3471138b89ee0fb78"
       }
     },
     {
@@ -441,7 +441,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
+        "sha": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
       }
     },
     {
@@ -450,7 +450,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+        "sha": "aaa57e9a5dbf1479cc389e8266328b8c3e7bfe86"
       }
     }
   ],
@@ -657,11 +657,11 @@
           "sources": [
             {
               "path": "test/proof-envelope-candidate.test.js",
-              "blob": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
+              "blob": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
             },
             {
               "path": "test/proof-envelope-cure.test.js",
-              "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+              "blob": "aaa57e9a5dbf1479cc389e8266328b8c3e7bfe86"
             },
             {
               "path": "test/deltapoort.test.js",
@@ -996,7 +996,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
             }
           ]
         }
@@ -1093,7 +1093,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
+              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
             }
           ]
         },
@@ -1129,11 +1129,78 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
             }
           ]
         }
-      }
+      },
+      "inspectionSources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "8c842609ce2c406a961add2e5109968b42cacc1e"
+        },
+        {
+          "path": "scripts/lib/herhaalvergelijking.js",
+          "blob": "ea212414240cb857754b9cef535a3f99a742cd2a"
+        },
+        {
+          "path": "test/herhaalvergelijking.test.js",
+          "blob": "10418663d83d512eb69946905bdbd1ae3d290d6f"
+        },
+        {
+          "path": "test/lidfactuur.test.js",
+          "blob": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+        },
+        {
+          "path": "docs/cure.md",
+          "blob": "d41d96213797e3ab892619cb615ef59761b84e71"
+        },
+        {
+          "path": "scripts/mutatie.js",
+          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
+        },
+        {
+          "path": "server/kern/tijdzone.js",
+          "blob": "6ad4787214450e9290819446a580814df02e4ccc"
+        },
+        {
+          "path": "server/kern/facturatie/motor.js",
+          "blob": "b923cdc034ae78890da32fc3cab84f7ee14ee446"
+        },
+        {
+          "path": "scripts/lib/herhaaltransformatie.js",
+          "blob": "3a073a059571d158f912f5cbfe9ac0213831060a"
+        },
+        {
+          "path": "scripts/lib/proof-envelope-cure.js",
+          "blob": "727448698f5da78d68597ad5f5d3aca430b563d8"
+        },
+        {
+          "path": "scripts/lib/proof-envelope-candidate.js",
+          "blob": "306f8e257abb09f88a749980f50b16767ca92967"
+        },
+        {
+          "path": "test/herhaaltransformatie.test.js",
+          "blob": "999966d97d257899f1734c1033a0332a4417d483"
+        },
+        {
+          "path": "test/proof-envelope-cure.test.js",
+          "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+        },
+        {
+          "path": "test/proof-envelope-candidate.test.js",
+          "blob": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
+        },
+        {
+          "path": "test/thuis-host.e2e.js",
+          "blob": "915e6779adf711d51ec688a701076769775da389"
+        }
+      ],
+      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
     },
     {
       "version": 1,
@@ -1211,7 +1278,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
+              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
             }
           ]
         },
@@ -1243,11 +1310,38 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
             }
           ]
         }
-      }
+      },
+      "inspectionSources": [
+        {
+          "path": "scripts/lib/herhaalvergelijking.js",
+          "blob": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
+        },
+        {
+          "path": "test/herhaalvergelijking.test.js",
+          "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
+        },
+        {
+          "path": "docs/cure.md",
+          "blob": "688352fcb57b2fd567401ac68929a7deb661ac56"
+        },
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+        },
+        {
+          "path": "scripts/lib/pr-voorbereiding.js",
+          "blob": "779d633e4a465d4449a173a108fa2653e7198e56"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        }
+      ],
+      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
     },
     {
       "version": 1,
@@ -1335,7 +1429,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
+              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
             }
           ]
         },
@@ -1375,11 +1469,38 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
             }
           ]
         }
-      }
+      },
+      "inspectionSources": [
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
+        },
+        {
+          "path": "docs/cure.md",
+          "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
+        },
+        {
+          "path": "scripts/lib/herhaalpakket.js",
+          "blob": "48c6636d0351ad98ea041280082256255fa64105"
+        },
+        {
+          "path": "BEWIJSLUS.md",
+          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        },
+        {
+          "path": "scripts/lib/herhaalvergelijking.js",
+          "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
+        }
+      ],
+      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
     },
     {
       "version": 1,
@@ -1454,10 +1575,6 @@
           "blob": "3a073a059571d158f912f5cbfe9ac0213831060a"
         },
         {
-          "path": "scripts/lib/ci-beleidsgrens.js",
-          "blob": "fd4dc4dc799630c9d3a89ab2d7ae8378f4b736a6"
-        },
-        {
           "path": "test/herhaaltransformatie.test.js",
           "blob": "999966d97d257899f1734c1033a0332a4417d483"
         },
@@ -1468,6 +1585,22 @@
         {
           "path": "MUTATIES.json",
           "blob": "4c1f66bc5d2dacb2f1e5858efd089e53993e211e"
+        },
+        {
+          "path": "scripts/herhaalpakket.js",
+          "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
+        },
+        {
+          "path": "scripts/mutatie.js",
+          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        },
+        {
+          "path": "scripts/lib/ci-beleidsgrens.js",
+          "blob": "fd4dc4dc799630c9d3a89ab2d7ae8378f4b736a6"
         }
       ],
       "results": {
@@ -1487,7 +1620,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
+              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
             }
           ]
         },
@@ -1523,11 +1656,188 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
             }
           ]
         }
-      }
+      },
+      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
+    },
+    {
+      "version": 1,
+      "taskId": "cure-historical-inspection-binding",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/lib/proof-envelope-candidate.js",
+        "scripts/lib/proof-envelope-cure.js",
+        "scripts/lib/codearchitect-preflight-cli.js",
+        "test/proof-envelope-candidate.test.js",
+        "test/proof-envelope-cure.test.js",
+        "docs/cure.md",
+        "MUTATIES.json"
+      ],
+      "sources": [
+        {
+          "path": "scripts/lib/codearchitect-preflight-cli.js",
+          "blob": "37afb1f70720ff0aa1598eb6b6b7372b3642efa4"
+        },
+        {
+          "path": "scripts/mutatie.js",
+          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "Eerdere inspectionCommit en inspectionSources worden niet geverifieerd; Git-omgevingsvariabelen kunnen bronlezing en kandidaatselectie omleiden.",
+          "rationale": "Historische bronbinding moet binnen dezelfde basis-kandidaatgeschiedenis controleerbaar zijn, zonder claim over tijdstip of onafhankelijke inhoudelijke review. De onderzochte CURE-bronnen zijn apart aan inspectionCommit gebonden; de PR-basis bevat de bestaande eigenaar en normen.",
+          "validationPlan": "Geldige basis- en latere inspectie; ontbrekende/onjuiste bronnen, ongerelateerde of toekomstige commit en vervalste blob blokkeren. Positieve en negatieve subprocessproeven onder afwijkende Git-omgeving.",
+          "sources": [
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/mutatie.js",
+            "MUTATIES.json",
+            "NORM.json"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "De bestaande bronbeoordeling bezit scope-, blob- en budgetvalidatie.",
+          "rationale": "Hergebruik die validatie voor een expliciete historische inspectie; laat de CLI dezelfde Git-lezer gebruiken als de kandidaatcontrole. De onderzochte CURE-bronnen zijn apart aan inspectionCommit gebonden; de PR-basis bevat de bestaande eigenaar en normen.",
+          "validationPlan": "Geldige basis- en latere inspectie; ontbrekende/onjuiste bronnen, ongerelateerde of toekomstige commit en vervalste blob blokkeren. Positieve en negatieve subprocessproeven onder afwijkende Git-omgeving.",
+          "sources": [
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/mutatie.js",
+            "MUTATIES.json",
+            "NORM.json"
+          ]
+        },
+        "retirement": {
+          "decision": "planned",
+          "finding": "De CLI leest HEAD via een afzonderlijke procesaanroep zonder dezelfde Git-regels.",
+          "rationale": "Verwijder uitsluitend deze dubbele bronselectie; geen veilige productretirement aangetoond. De onderzochte CURE-bronnen zijn apart aan inspectionCommit gebonden; de PR-basis bevat de bestaande eigenaar en normen.",
+          "validationPlan": "Geldige basis- en latere inspectie; ontbrekende/onjuiste bronnen, ongerelateerde of toekomstige commit en vervalste blob blokkeren. Positieve en negatieve subprocessproeven onder afwijkende Git-omgeving.",
+          "sources": [
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/mutatie.js",
+            "MUTATIES.json",
+            "NORM.json"
+          ]
+        }
+      },
+      "inspectionCommit": "f236078b0301cb1db6de516b68a21d128b728183",
+      "inspectionSources": [
+        {
+          "path": "scripts/lib/proof-envelope-candidate.js",
+          "blob": "306f8e257abb09f88a749980f50b16767ca92967"
+        },
+        {
+          "path": "scripts/lib/proof-envelope-cure.js",
+          "blob": "727448698f5da78d68597ad5f5d3aca430b563d8"
+        },
+        {
+          "path": "scripts/lib/codearchitect-preflight-cli.js",
+          "blob": "dccb8e51528cf0da2c6ad56081064d35dfa4ec22"
+        },
+        {
+          "path": "test/proof-envelope-candidate.test.js",
+          "blob": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
+        },
+        {
+          "path": "test/proof-envelope-cure.test.js",
+          "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+        },
+        {
+          "path": "docs/cure.md",
+          "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
+        },
+        {
+          "path": "scripts/mutatie.js",
+          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
+        }
+      ],
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Historische inspectieverwijzingen worden gecontroleerd op ancestry, scope en exacte bronobjecten; geerfde Git-omgeving verandert de kandidaatbron niet.",
+          "remaining": "Bronbinding bewijst geen uitvoeringstijdstip, inhoudelijke waarheid of onafhankelijke goedkeuring. Algemene taakcontextprojectie blijft buiten de omgevingskwalificatie.",
+          "verification": "63 gerichte Envelope-, kandidaat-, voorbereiding- en beleidstests zonder skips. Ongeldige historische verwijzingen en omgeleide Git-bronlezing vooraf gereproduceerd.",
+          "sources": [
+            {
+              "path": "scripts/lib/proof-envelope-candidate.js",
+              "blob": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
+            },
+            {
+              "path": "test/proof-envelope-candidate.test.js",
+              "blob": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
+            },
+            {
+              "path": "test/proof-envelope-cure.test.js",
+              "blob": "aaa57e9a5dbf1479cc389e8266328b8c3e7bfe86"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Historische inspectie gebruikt dezelfde bron- en scopevalidator; kandidaat-CLI deelt de bestaande HEAD-lezer.",
+          "remaining": "Geen algemene semantische consolidatie of tweede bewijsengine.",
+          "verification": "Bestaande basisinspecties blijven geldig; latere inspecties en beide historiegrenzen zijn beproefd.",
+          "sources": [
+            {
+              "path": "scripts/lib/proof-envelope-candidate.js",
+              "blob": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
+            },
+            {
+              "path": "scripts/lib/proof-envelope-cure.js",
+              "blob": "b578b8f589196fe7b2101ad3471138b89ee0fb78"
+            },
+            {
+              "path": "scripts/lib/codearchitect-preflight-cli.js",
+              "blob": "37b0eb344df108e275f04563bc5dcfc3f0a63955"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "improved",
+          "summary": "Afzonderlijke HEAD-procesaanroep in de kandidaat-CLI verwijderd.",
+          "remaining": "Geen aantoonbaar veilige productcodeverwijdering binnen deze opdracht.",
+          "verification": "Geldige en ongeldige kandidaat blijven via CLI respectievelijk exit 0 en 2 geven onder afwijkende Git-omgeving.",
+          "sources": [
+            {
+              "path": "scripts/lib/codearchitect-preflight-cli.js",
+              "blob": "37b0eb344df108e275f04563bc5dcfc3f0a63955"
+            },
+            {
+              "path": "test/proof-envelope-candidate.test.js",
+              "blob": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+            }
+          ]
+        }
+      },
+      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
     }
   ]
 }

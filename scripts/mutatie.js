@@ -588,6 +588,14 @@ const EIGEN_MODULE = new Map([
   // Deze toetsen draaien hun onderwerp in een kindproces, met een eigen omgeving
   // en sleutelring. De heuristiek ziet dan geen module of alleen de liegpoort.
   ['haal.test.js', ['server/lib/haal.js']],
+  // De tweede kans op PostgreSQL draait op een echte HTTP-server met een nagespeelde database (test/lib/verzoekdeur.js).
+  // Daar is geen serverkind waar de liegpoort in kan; het onderwerp is de opslaglaag zelf.
+  ['tweede-kans.test.js', ['server/lib/antwoord-einde.js', 'server/db/blijvend.js', 'server/db/herkans.js']],
+  ['volgorde.test.js', ['server/db/overschrijft.js', 'server/db/volgorde.js']],
+  ['terugdraaien.test.js', ['server/db/terugdraaien.js']],
+  ['onbesliste-commit.test.js', ['server/db/terugdraaien.js', 'server/kern/bestanden-bytes.js']],
+  ['codes-alles-of-niets.test.js', ['server/kern/eten/kortingscode.js', 'server/db/metverzoek.js']],
+  ['kassabon-betaalcode.test.js', ['server/kern/kassa/herhaling.js', 'server/kern/kassa/betaalbon.js']],
   ['kluis-ring.test.js', ['server/kluis.js']],
   ['kluisring-dicht.test.js', ['server/accounts/ringbestand.js']],
   ['imap-plat.test.js', ['server/imap-server.js']],

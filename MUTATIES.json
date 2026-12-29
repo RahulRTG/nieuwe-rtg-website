@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T15:44:14.787Z",
-    "commit": "3315b73d",
+    "op": "2026-12-29T15:44:41.382Z",
+    "commit": "f83dddbc",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -4264,6 +4264,13 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 10,
       "geprobeerd": 8
+    },
+    "care-teruggave.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
     },
     "care-teruggave.test.js": {
       "soort": "puur",

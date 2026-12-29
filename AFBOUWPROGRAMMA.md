@@ -10,6 +10,33 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Planinvoer en afhankelijkheden blijven expliciet — vervolg op 2b1d9b4e7
+
+De vorige kandidaat `2b1d9b4e7` is volledig lokaal VOORBEREID: achttien
+broncontroles en de geselecteerde registertests groen. De volgende doorsnede
+herstelt de bestaande plancompiler, zonder een uitvoeringsmotor toe te voegen.
+Niet-serialiseerbare stapinvoer werd stilzwijgend een leeg object; losse waarden
+werden geaccepteerd. Een afhankelijkheid als tekst verdween uit de keten.
+Het stappenmaximum werd pas na het lezen en filteren van de invoer getoetst.
+Vier nieuwe regressies faalden vóór herstel, inclusief de echte plantool.
+
+De compiler weigert nu ongeldige JSON-objectinvoer en verkeerd gevormde
+lijsten van afhankelijkheden met een bezwaar bij het stapkenmerk. Ontbrekende
+of null-invoer blijft compatibel met een leeg object. Het bestaande maximum
+van 24 stappen wordt vóór inhoudelijke verwerking gehandhaafd. De tool bewaart
+de afwijzing in het taakresultaat; de proef telt nul domeinaanroepen. Dit is
+bewijs van planning en veilige afwijzing, niet van uitvoering of herstel.
+Zakelijke veldvalidatie en autorisatie blijven eigendom van de domeinen.
+
+Na herstel 199 gerichte tests groen, nul skips. Geldige geneste objecten en de
+juiste volgorde bij een geldige afhankelijkheid blijven werken. Logs:
+planinvoer-voor.log en planinvoer-na.log onder `.release/rahul-universal`.
+CURE: stilzwijgende wijziging van gebruikersbedoeling en late budgetcontrole
+hersteld. Consolidatie: de bestaande compiler blijft eigenaar van deze
+plancontroles. Retirement: de verliesgevende fallback, typecoercie van
+stapreferenties, late budgetcheck en ongebruikte optiesvariabele verwijderd.
+Geen nieuwe laag, register of bevoegdheid. Mutatieproef en voorbereiding volgen.
+
 ### Geen bestaansinformatie over andermans voorstel — vervolg op f61690195
 
 De vorige kandidaat `f61690195` is volledig lokaal VOORBEREID, met achttien

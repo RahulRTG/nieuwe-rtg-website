@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-29T03:55:04.501Z",
-    "commit": "24791f4004",
+    "op": "2026-12-29T05:25:57.740Z",
+    "commit": "fe8b59ce3d",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 4,
     "instrument": "scripts/gastsplitsing.js",
-    "node": "v22.23.5"
+    "node": "v26.15.1"
   },
   "graad": "vermoed",
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",

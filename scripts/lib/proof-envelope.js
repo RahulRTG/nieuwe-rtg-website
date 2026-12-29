@@ -28,13 +28,22 @@ function git(root, args, fallback = null) {
   return uit === null ? fallback : uit.trim();
 }
 
-function gitRaw(root, args, fallback = null) {
+function gitRaw(root, args, fallback = null, geenTreffer = false) {
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(cp.execFileSync('git',
       ['--no-replace-objects', ...args], { cwd: root, maxBuffer: 1 << 26, timeout: 30000,
         env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
         stdio: ['ignore', 'pipe', 'pipe'] }));
-  } catch (_) { return fallback; }
+  } catch (e) {
+    if (geenTreffer && e.status === 1 && !e.stdout?.length && !e.stderr?.length) return '';
+    return fallback;
+  }
+}
+
+function gitPaden(root, args, geenTreffer = false) {
+  const uit = gitRaw(root, args, null, geenTreffer);
+  if (uit === null || (uit && !uit.endsWith('\0'))) throw new Error('Git-padzoekopdracht is mislukt of onvolledig.');
+  return uit.split('\0').filter(Boolean);
 }
 
 function json(root, file) {
@@ -78,10 +87,12 @@ function literalVariants(file) {
 function grepTracked(root, area, needles) {
   const usable = unique(needles).filter(needle => needle.length > 2).slice(0, 240);
   if (!usable.length) return [];
-  const args = ['grep', '-Il', '-F'];
+  if (usable.some(needle => needle.includes('\n')))
+    throw new Error('Meerregelig zoekpatroon vereist afzonderlijke referentieanalyse.');
+  const args = ['--literal-pathspecs', 'grep', '-Il', '-z', '-F'];
   for (const needle of usable) args.push('-e', needle);
   args.push('--', area);
-  return String(git(root, args, '') || '').split('\n').filter(Boolean);
+  return gitPaden(root, args, true);
 }
 
 /* Browserimports staan niet altijd in de CommonJS-graaf. Deze begrensde
@@ -136,13 +147,17 @@ function testsFor(root, files, seeds) {
   const referenced = grepTracked(root, 'test', variants);
   const cochanged = new Set();
   const broadHistoryCommits = [];
+  const gelezen = new Set();
   for (const source of (seeds || files).slice(0, 25)) {
-    const commits = git(root, ['log', '--no-merges', '--format=%H', '-n', '8', '--', source], '');
-    for (const commit of String(commits || '').split('\n').filter(Boolean)) {
-      const names = git(root, ['show', '--pretty=format:', '--name-only', commit], '');
-      const changed = String(names || '').split('\n').filter(Boolean);
+    const commits = gitRaw(root, ['--literal-pathspecs', 'log', '--no-merges', '--format=%H', '-n', '8', '--', source]);
+    if (commits === null) throw new Error('Git-testhistorie is onleesbaar.');
+    for (const commit of commits.split('\n').filter(Boolean)) {
+      if (!/^[a-f0-9]{40}$/.test(commit)) throw new Error('Ongeldige Git-testhistorie.');
+      if (gelezen.has(commit)) continue;
+      gelezen.add(commit);
+      const changed = gitPaden(root, ['show', '--format=', '--name-only', '--no-renames', '-z', commit]);
       if (changed.length > 100) { broadHistoryCommits.push(commit); continue; }
-      for (const name of changed) if (/^test\/.*\.(?:js|cjs|mjs)$/.test(name)) cochanged.add(name);
+      for (const name of changed) if (/^test\/[\s\S]*\.(?:js|cjs|mjs)$/.test(name)) cochanged.add(name);
     }
   }
   return {

@@ -793,12 +793,37 @@ productbestanden en lopend werk worden niet aangepast.
 
 Dit is een gekwalificeerde uitbreiding van een bekende probleemklasse, geen
 algemene semantische overlapanalyse of volledige repositorybrede Git-audit.
-De historische testselectie en tekstuele referentiezoeker van de Envelope
-gebruiken nog andere padprotocollen; daarvoor wordt hier geen volledige
-paddekking geclaimd. Een geslaagde overlapcontrole geeft geen onafhankelijke
+De historische testselectie en tekstuele referentiezoeker vielen buiten deze
+worktreeproef; hun aanvullende kwalificatie staat hieronder. Een geslaagde overlapcontrole geeft geen onafhankelijke
 reparatiegoedkeuring en maakt beperkte testselectie niet toegestaan.
 
 Gerichte bronmutatie: 25 worktreeproeven groen, vier assertiefouten wanneer de
 padverzameling opnieuw op nieuwe regels wordt gesplitst, opnieuw 25 groen na
 herstel. De bestaande mutatiemotor registreert dit; de gevallen zijn door de
 bouwer gemaakt en vormen geen onafhankelijk examen.
+
+
+## Exacte paden bij referentie- en testontdekking (29 december 2026)
+
+De referentiezoeker en historische testselectie splitsten Git-uitvoer op nieuwe
+regels. De eerste zestien tegenproeven gaven tien fouten op de oude code.
+Beide routes lezen nu NUL-gescheiden paden via dezelfde lokale Git-lezer.
+Bronpaden met patroonhaken zijn letterlijk; een ontbrekende treffer is alleen
+geldig bij de daarvoor bedoelde Git-exitcode zonder foutuitvoer. Leesfalen,
+ongeldige UTF-8, afgebroken padrecords en ongeldige commitidentiteiten blokkeren
+de inspectie. Git behandelt meerregelige zoekpatronen als losse alternatieven;
+deze invoer wordt daarom expliciet geweigerd voor afzonderlijke analyse.
+Bestandsnamen met nieuwe regels in zoekresultaten blijven wel behouden.
+
+Gedeelde historische commits worden eenmaal uitgelezen, ook wanneer meerdere
+bronbestanden eraan gekoppeld zijn. De bestaande begrenzing tot acht commits
+per bron, 25 bronbestanden en maximaal honderd paden per historische wijziging
+blijft behouden. De testzoeker is contextinformatie, geen bewijs dat uitsluitend
+de gevonden tests hoeven te draaien. Letterlijke referenties bewijzen geen
+semantische afhankelijkheid; onbekende dynamische aanroepen blijven open.
+
+De nieuwe proeven gebruiken echte tijdelijke repositories voor Unicode, tabs,
+nieuwe regels, quotes, spaties, letterlijke patroonhaken, gedeelde historie en
+een afwijkende Git-omgeving. Afzonderlijke foutinjecties toetsen onleesbare en
+onvolledige uitvoer. De gedeelde leesroute vervangt de twee regelgebaseerde
+padlezingen; er is geen extra register of productcomponent toegevoegd.

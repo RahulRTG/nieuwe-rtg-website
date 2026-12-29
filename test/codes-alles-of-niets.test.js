@@ -10,10 +10,9 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const { opzet, save, state } = require('./lib/verzoekdeur');
+const { opzet, save, state, duurt } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
 
-const even = ms => new Promise(r => setTimeout(r, ms));
 const db = state.db, nu = new Date(), iso = nu.toISOString(), T0 = nu.getTime(), UUR = 3600000;
 const dag = n => new Date(T0 + n * 24 * UUR).toISOString().slice(0, 10);
 const ORDER = { ref: 'O1', supplierCode: 'ZAAK', customerKey: 'lid:1', customerTier: 'rtg', status: 'klaar', paid: true, aanBalie: true,
@@ -151,7 +150,7 @@ for (const [naam, p] of Object.entries(PLEKKEN)) for (const kans of [true, false
       const m = p.maak(stap);
       app.post('/api/vooraf', async (req, res) => { if (p.vooraf) await p.vooraf(m); res.json({}); });
       // de route doet daarna nog iets, zodat beide verzoeken al hebben gekeken voor een van de twee vastlegt
-      app.post('/api/neem', async (req, res) => { const uit = await p.neem(m, req.body.n); await even(5); res.status(uit.status || 200).json(uit); });
+      app.post('/api/neem', async (req, res) => { const uit = await p.neem(m, req.body.n); await duurt(5); res.status(uit.status || 200).json(uit); });
     });
     assert.equal((await w.post('/api/vooraf', {})).status, 200);
     w.motor.traag = 10;

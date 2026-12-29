@@ -26,7 +26,7 @@
       er geld vaststaat, is precies het soort belofte dat later niet waar is. */
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, horeca } = kern;
-  const { H, nu, id, heleCenten, uitEuro } = horeca;
+  const { H, nu, id, heleCenten, uitEuro, eenOpen } = horeca;
 
   /* De leeskant EN het boeken staan in kern/horeca/foliolaag.js. Niet uit
      netheid: de gastkant heeft dezelfde vraag en dezelfde boeking nodig voor
@@ -51,6 +51,7 @@ module.exports = (kern) => {
       status: 'open', regels: [], betalingen: [], nachten: [], borg: null,
       at: nu(), door: req.actor.name };
     F(req.supplier.code)[f.id] = f;
+    eenOpen(req.supplier.code, 'folios', x => x.kamer === kamer);
     save();
     logActivity(req.supplier.code, req.actor, 'opende de gastrekening van kamer ' + kamer);
     res.json({ ok: true, folio: publiek(f) });

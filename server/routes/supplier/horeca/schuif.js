@@ -19,7 +19,7 @@ const { eigenVeld } = require('../../../kern/util');
 
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
-  const { H, Hlees, nu, id, totaal, openstaand, controleerSom } = horeca;
+  const { H, Hlees, nu, id, totaal, openstaand, controleerSom, eenOpen } = horeca;
   const voorstel = require('../../../kern/horeca/schuifvoorstel')(horeca);
   const rekVan = kern.horecaRekVan;
   const publiek = kern.horecaPubliek;
@@ -45,8 +45,10 @@ module.exports = (kern) => {
     const h = Hlees(req.supplier.code);
     const naar = schoon(req.body.naarTafel, 30);
     if (!naar) return res.status(400).json({ error: 'Naar welke tafel?' });
-    const bezet = Object.values(h.rekeningen).find(x => x.status === 'open' && x.id !== r.id && x.kanaal === 'tafel' && x.tafel === naar);
+    const daar = x => x.kanaal === 'tafel' && x.tafel === naar;
+    const bezet = Object.values(h.rekeningen).find(x => x.status === 'open' && x.id !== r.id && daar(x));
     if (bezet) return res.status(409).json({ error: 'Op ' + naar + ' staat al een open rekening. Voeg ze samen als de gasten zijn geschoven.', rekeningId: bezet.id });
+    eenOpen(req.supplier.code, 'rekeningen', daar);
     const van = r.tafel;
     r.tafel = naar; r.kanaal = 'tafel';
     r.verplaatsingen = (r.verplaatsingen || []).concat([{ van, naar, at: nu(), door: req.actor.name }]).slice(-20);

@@ -20,7 +20,7 @@ const { eigenVeld } = require('../../../kern/util');
 
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
-  const { KANALEN, H, Hlees, nu, id, totaal, openstaand } = horeca;
+  const { KANALEN, H, Hlees, nu, id, totaal, openstaand, eenOpen } = horeca;
   const { bouwRegel } = require('../../../kern/horeca/regel')({ schoon, horeca });
   const correctie = require('../../../kern/horeca/correctie')({ horeca, schoon });
   kern.horecaCorrectie = correctie;
@@ -64,8 +64,10 @@ module.exports = (kern) => {
     // tafel 12 en betaalt de ene tafel de bestelling van de andere. Die controle
     // KIJKT alleen: een 409 hoort geen verse doos achter te laten.
     if (kanaal === 'tafel' && tafel) {
-      const bestaand = Object.values(Hlees(req.supplier.code).rekeningen).find(r => r.status === 'open' && r.kanaal === 'tafel' && r.tafel === tafel);
+      const daar = r => r.kanaal === 'tafel' && r.tafel === tafel;
+      const bestaand = Object.values(Hlees(req.supplier.code).rekeningen).find(r => r.status === 'open' && daar(r));
       if (bestaand) return res.status(409).json({ error: 'Op ' + tafel + ' staat al een open rekening.', rekeningId: bestaand.id });
+      eenOpen(req.supplier.code, 'rekeningen', daar);
     }
     const r = { id: id(5), kanaal, tafel, naam: schoon(req.body.naam, 60) || null,
       gasten: Math.max(1, Math.min(500, parseInt(req.body.gasten, 10) || 1)),

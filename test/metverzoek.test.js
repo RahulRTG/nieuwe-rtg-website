@@ -8,7 +8,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { opzet, save, state, context } = require('./lib/verzoekdeur');
+const { opzet, save, state, context, duurt } = require('./lib/verzoekdeur');
 const { opslag } = require('./lib/verzoekopslag');
 const herkans = require('../server/db/herkans');
 const { weiger, uitkomst } = require('../server/db/collectie-afwijzing');
@@ -16,7 +16,6 @@ const { dubbelBeslist } = require('../server/pg/verzoektelling');
 const { blijvend } = require('../server/db/blijvend');
 
 const MEE = { metVerzoek: true };
-const even = ms => new Promise(r => setTimeout(r, ms));
 const botst = (w, keer = 1) => { w.motor.code = 'PG_REQUEST_CONFLICT'; w.motor.faal = () => keer-- > 0; };
 /* `/api/doe` voert `doe(req, stap)` uit, en geeft terug wat dat gaf. `kans: false`: zonder tweede kans. */
 const wereld = (t, basis, doe, { kans = true } = {}) => opzet(t, { boek: [], ...basis }, (app, stap) => {
@@ -64,7 +63,7 @@ test('botst de rest, dan begint de server opnieuw en is de code nog vrij', async
 });
 
 for (const kans of [true, false]) test('vijf balies scannen tegelijk dezelfde code: een krijgt ja' + (kans ? '' : ', ook zonder tweede kans'), async t => {
-  const w = await wereld(t, { codes: { A: {} } }, async (req, stap) => { const uit = await balie(req, stap); await even(5); return uit; }, { kans });
+  const w = await wereld(t, { codes: { A: {} } }, async (req, stap) => { const uit = await balie(req, stap); await duurt(5); return uit; }, { kans });
   w.motor.traag = 10;
   const uit = await Promise.all([1, 2, 3, 4, 5].map(n => w.post('/api/doe', { code: 'A', wie: 'balie ' + n })));
   assert.deepEqual(uit.map(r => r.status).sort(), [200, 409, 409, 409, 409]);
@@ -77,7 +76,7 @@ test('ook als twee verzoeken er precies hetzelfde van maken, telt er een', async
   const w = await wereld(t, { codes: { A: {} }, uitgegeven: {} }, async (req, stap) => {
     const uit = await scan('A', 'balie', stap);
     if (uit.ok) { state.db.data.uitgegeven[req.body.nr] = true; save(); }
-    await even(5);
+    await duurt(5);
     return uit;
   });
   w.motor.traag = 10;
@@ -88,7 +87,7 @@ test('ook als twee verzoeken er precies hetzelfde van maken, telt er een', async
 
 test('twee balies met elk hun eigen code zitten elkaar niet in de weg', async t => {
   const w = await wereld(t, { codes: { A: {}, B: {} }, klaar: {} }, async (req, stap) => {
-    const uit = await scan(req.body.code, req.body.wie, stap); await even(5);
+    const uit = await scan(req.body.code, req.body.wie, stap); await duurt(5);
     state.db.data.klaar[req.body.code] = true; save();
     return uit;
   }, { kans: false });
@@ -226,7 +225,7 @@ test('komt een stap die niet werd afgewacht pas als het verzoek al vastlegt, dan
   let los;
   const w = await wereld(t, { codes: { A: {} } }, (req, stap) => {
     state.db.data.boek.push('regel'); save();
-    los = even(10).then(() => scan('A', 'laat', stap));   // het antwoord is dan al gegeven, en de database is bezig
+    los = duurt(10).then(() => scan('A', 'laat', stap));   // het antwoord is dan al gegeven, en de database is bezig
   });
   w.motor.traag = 40;
   assert.equal((await w.post('/api/doe', {})).status, 200);
@@ -238,7 +237,7 @@ test('leest zij nog bij terwijl het verzoek zijn werk al heeft klaargelegd, dan 
   let los;
   const w = await opzet(t, { boek: [], codes: { A: {} } }, (app, stap, o) => app.post('/api/doe', (req, res) => {
     state.db.data.boek.push('regel'); save();
-    o.slot(() => even(20));          // de database is nog met een ander bezig
+    o.slot(() => duurt(20));          // de database is nog met een ander bezig
     los = scan('A', 'laat', stap);   // en deze leest daarna pas bij; de vastlegging staat er dan al achter
     res.json({});
   }));
@@ -262,7 +261,7 @@ test('een tweede stap op dezelfde lijst vergeet de plek van de eerste niet', asy
   const w = await wereld(t, { codes: {} }, async (req, stap) => {
     await stap('codes', c => { c['nieuw' + req.body.n] = { van: 'balie' }; }, plek);
     await stap('codes', c => { c['nieuw' + req.body.n].klaar = true; }, req.body.anders ? { metVerzoek: { plek: r => r.anders } } : MEE);
-    await even(5);
+    await duurt(5);
   }, { kans: false });
   w.motor.traag = 10;
   for (const anders of [false, true]) {

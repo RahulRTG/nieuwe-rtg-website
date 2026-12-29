@@ -13,10 +13,11 @@
    dezelfde collectie had gezet (../pg/eigenwerk.js), en daar zegt de sleutel niets over: een boeking
    zonder sleutel die zo meeging, zou een nieuwe ronde nog eens doen. Dan komt er dus geen (`eigenMee`).
 
-   EN DE OPSLAG HOUDT DE REST TEGEN (`zetVast`, vlak voor de COMMIT). Na zo'n ronde legt een volgende
-   alleen nog iets halverwege vast onder een sleutel die een eerdere ronde ook had. Al het andere draait
-   terug, en de klant krijgt het antwoord van de botsing. De server begint dus nooit uit zichzelf aan een
-   tweede betaling. */
+   EN DE OPSLAG HOUDT DE REST TEGEN (`zetVast`, vlak voor de COMMIT). Een volgende ronde zet de stappen van
+   de vorige onder dezelfde sleutels, en mag verder komen dan zij: botste die tussen de code en het geld,
+   dan begint de betaling nu pas. Maar dezelfde SOORT stap onder een andere sleutel is er een te veel. Die
+   draait terug, en de klant krijgt het antwoord van de botsing. Al het geld is een soort, langs de bank of
+   in het grootboek: zo begint de server nooit uit zichzelf aan een tweede betaling. */
 'use strict';
 const { AsyncLocalStorage } = require('node:async_hooks');
 const context = require('./verzoekcontext');
@@ -30,12 +31,15 @@ function laatAchter(wat, stap) {
   else if (!ctx.achter) ctx.achter = wat;
 }
 
-const andereStap = () => Object.assign(new Error('Een nieuwe ronde zet geen stap die de vorige niet zette.'),
+const andereStap = () => Object.assign(new Error('Een nieuwe ronde zet deze stap niet nog eens onder een andere sleutel.'),
   { code: 'PG_REQUEST_CONFLICT', andereStap: true });
+/* Een stap heet `soort:nummer`. */
+const soort = stap => { const s = stap.split(':', 1)[0]; return s === 'betaling' ? 'boeking' : s; };
 /* Mag dit verzoek deze stap zetten? null, of de fout waarmee hij weigert. `eerdereStappen` komt van ./herkans.js. */
 function belet(stap) {
   const ctx = context.huidige(), eerder = ctx && ctx.open && ctx.eerdereStappen;
-  return !eerder || (stap && eerder.has(stap)) ? null : andereStap();
+  if (!eerder || (stap && eerder.has(stap))) return null;
+  return stap && ![...eerder].some(s => soort(s) === soort(stap)) ? null : andereStap();
 }
 
 /* Is dit een nieuwe ronde na een die al iets had vastgelegd? */

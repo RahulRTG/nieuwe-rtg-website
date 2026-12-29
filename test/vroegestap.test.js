@@ -2,7 +2,8 @@
 
    Een lid betaalt en zijn saldo is te laag: de bijlading is bij de bank betaald en bijgeschreven, en dan botst de bestelling
    met die van een ander. De server begint het verzoek opnieuw (./tweede-kans.test.js) en mag dan NOOIT nog een keer laten
-   afschrijven. Elke tussenstap draagt daarom een sleutel, en de opslag weigert in de nieuwe ronde elke andere.
+   afschrijven. Elke tussenstap draagt daarom een sleutel, en de opslag weigert in de nieuwe ronde dezelfde soort stap onder
+   een andere.
    Op een echte HTTP-server met de echte opslaglaag; alleen de databaseverbinding is nagespeeld (./lib/verzoekdeur.js). */
 'use strict';
 const test = require('node:test');
@@ -10,7 +11,7 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const { opzet, save, state } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
-const { metStap } = require('../server/db/vroegestap');
+const { metStap, naarBuiten } = require('../server/db/vroegestap');
 const { werkStaat, blijvend, nuVast } = require('../server/db/blijvend');
 const { maakSleutel } = require('../server/db/economische-identiteit');
 
@@ -153,6 +154,25 @@ test('wil de nieuwe ronde een ANDERE bijlading, dan komt die er niet: geen cent,
   botst(w);
   assert.deepEqual(await w.doe({}, 'andere-stap'), [409, 'opslag-botsing', 1]);
   assert.deepEqual([w.bewaard('paySaldi'), w.bewaard('payBoekingen').map(b => b.id)], [{ 'lid:a': 120, 'extern:oplaad': -100 }, ['BW-1']]);
+});
+
+test('botste de vorige ronde voor het geld, dan komt de nieuwe verder: er wordt nu betaald, en een keer', async t => {
+  const w = await wereld(t, { ...geld, claims: {} }, async (ronde, req, { boek, stap }) => {
+    await claim(stap, 'lid', 'claim:lid');
+    if (ronde > 1) await laadBij(boek, 'BW-1', 100);
+  });
+  botst(w, 3);
+  assert.deepEqual(await w.doe({}), [200, 4]);
+  assert.deepEqual([w.bewaard('paySaldi')['lid:a'], w.bewaard('payBoekingen').map(b => b.id), w.bewaard('boek')], [120, ['BW-1'], [{ ronde: 4 }]]);
+});
+
+test('al het geld is een soort: na een betaling langs de bank begint de nieuwe ronde er geen uit het grootboek', async t => {
+  const w = await wereld(t, geld, async (ronde, req, { boek }) => {
+    if (ronde === 1) await metStap('betaling:A', async () => { naarBuiten(); }); else await laadBij(boek, 'BW-1', 100);
+  });
+  botst(w);
+  assert.deepEqual(await w.doe({}, 'andere-stap'), [409, 'opslag-botsing', 1]);
+  assert.deepEqual([w.bewaard('paySaldi'), w.bewaard('payBoekingen')], [{ 'lid:a': 20 }, []]);
 });
 
 test('meteen vastleggen draagt de sleutel mee', async t => {

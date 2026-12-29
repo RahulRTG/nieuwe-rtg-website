@@ -89,8 +89,11 @@ function versVak(ctx, sleutel) {
   return vak;
 }
 
-/* Wat er hoogstens mag staan (./hoogstens.js) gaat mee. Niet meer als het verzoek al iets vastlegde: dan kan er geld weg zijn. */
+/* Wat er hoogstens mag staan (./hoogstens.js) gaat mee. Niet meer als het verzoek al iets vastlegde: dan kan er geld weg zijn.
+   `eigenStap`: in deze collectie legde het zelf al iets vast. Wat daar nieuw staat kan dus van hemzelf zijn, ook een stand
+   (../pg/verzoektelling.js); een botsing met zichzelf lost geen tweede kans op. */
 function begrens(ctx, w) {
+  if ((ctx.eerder && ctx.eerder.has(w.sleutel)) || (ctx.gezet && ctx.gezet.has(w.sleutel))) w.eigenStap = true;
   const grenzen = ctx.hoogstens && !ctx.achter && !ctx.stappen && !ctx.eerdereStappen && ctx.hoogstens.get(w.sleutel);
   return grenzen ? Object.assign(w, { hoogstens: grenzen }) : w;
 }
@@ -134,6 +137,7 @@ const eigenWerkElders = (ctx, sleutels) => verzamel(ctx).filter((w) => !sleutels
    commit iets bij (een stap die niet werd afgewacht), dan blijft het vak staan met alleen dat. */
 function laatLos(ctx, sleutels, spoor) {
   const { eigen, eigenMee: mee, bewerkt } = spoor || {};
+  ctx.gezet = new Set([...(ctx.gezet || []), ...sleutels]);
   for (const k of sleutels) {
     const vak = ctx.vakken.get(k), w = eigen && eigen.get(k);
     if (!vak || (w && !mee)) continue;

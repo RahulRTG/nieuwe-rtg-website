@@ -5,7 +5,7 @@
 'use strict';
 
 module.exports = ({ db, save, crypto, schoon, horeca }) => {
-  const { H, nu, id } = horeca;
+  const { H, nu, id, eenOpen } = horeca;
   // wie er aan een rekening zit is één rekensom; zie de opmerking bij schuifAan
   const gezelschap = require('../horeca/gezelschap')({ horeca, schoon });
 
@@ -58,8 +58,8 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
       return { status: 409, code: 'geen-verblijf',
         error: 'Er staat geen open gastrekening op kamer ' + naam + '. Roomservice loopt via de receptie.' };
     }
-    const bestaand = Object.values(h.rekeningen).find(r => r.status === 'open' && r.kanaal === kanaal
-      && (soort === 'kamer' ? r.kamer === naam : r.tafel === naam));
+    const daar = r => r.kanaal === kanaal && (soort === 'kamer' ? r.kamer === naam : r.tafel === naam);
+    const bestaand = Object.values(h.rekeningen).find(r => r.status === 'open' && daar(r));
     if (bestaand) return bestaand;
     if (!open) return null;
     if (soort === 'kamer' && !folioVan) {
@@ -72,6 +72,7 @@ module.exports = ({ db, save, crypto, schoon, horeca }) => {
       gastherhaling: require('../horeca/gastherhaling').nieuw(),
       geopendAt: nu(), door: 'gast', at: nu(), viaGast: true };
     h.rekeningen[r.id] = r;
+    eenOpen(zaakcode, 'rekeningen', daar);
     save();
     return r;
   }

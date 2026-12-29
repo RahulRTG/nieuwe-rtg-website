@@ -27,6 +27,8 @@
 const SOORTEN = ['kamer', 'toeristenbelasting', 'ontbijt', 'restaurant', 'minibar', 'bar', 'spa',
   'roomservice', 'parkeren', 'wasserij', 'activiteit', 'schade', 'overig'];
 
+const samenhang = require('../../db/samenhang');
+
 module.exports = ({ horeca, save, schoon }) => {
   const { H, Hlees, nu, id, heleCenten } = horeca;
 
@@ -34,6 +36,10 @@ module.exports = ({ horeca, save, schoon }) => {
   const som = (f) => (f.regels || []).reduce((t, r) => t + r.centen, 0);
   const betaald = (f) => (f.betalingen || []).reduce((t, b) => t + b.centen, 0);
   const openVan = (f) => som(f) - betaald(f);
+  /* Ook als er op hetzelfde moment iets op de kamer wordt geboekt en wordt afgerekend, en als de nachtrun twee keer
+     tegelijk draait: een nacht staat er een keer op. */
+  samenhang('horeca.folios', (f) => (f.status === 'open' ? openVan(f) > 0 || !betaald(f) : openVan(f) === 0) &&
+    f.regels.filter(r => r.door === 'nachtrun' && r.soort === 'kamer').length === f.nachten.length);
   const publiek = (f) => Object.assign({}, f, { totaal: som(f), betaald: betaald(f), openstaand: openVan(f) });
 
   /* De open gastrekening op een kamer, of niets. Dit is de grendel onder

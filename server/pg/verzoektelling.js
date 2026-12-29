@@ -40,30 +40,42 @@ const anders = (telt, ookNieuw) => function loop(a, b, pad) {
 };
 const getalAnders = anders(() => true);
 
+/* EEN STAND IS EEN BESLUIT OVER DE HELE RIJ. Tekent de een terwijl de ander de tekst aanpast, dan is er getekend voor
+   iets wat de tekenaar niet zag. Sluit de een af terwijl de ander er iets bij zet, dan hoort dat er niet meer bij.
+   Wijzigen twee verzoeken dezelfde rij, en een van de twee haar stand, dan botst het dus, ook in verschillende velden;
+   de tweede kans (../db/herkans.js) kijkt opnieuw, met de stand van nu. Alleen een stand in woorden: met punten is het
+   een uitslag. Wie iemand vergeet zet geen standen, en gaat hier niet langs (./verzoekmerge-wissing.js); en had het
+   verzoek hier zelf al een stap vastgelegd (`eigenStap`), dan kan de nieuwe stand de zijne zijn. */
+const stand = (was, ons, hun) => ['status', 'stand'].some((k) => [ons, hun].some((kant) => typeof kant[k] === 'string' && kant[k] !== was[k]));
+const regel = (telde) => ({ lijst: () => null, telde, stand });
+
 /* Voor een verzoek dat zelf twee keer aan dezelfde collectie schreef (../db/verzoekwijziging.js). */
-const TELT = { lijst: () => null, telde: getalAnders };
+const TELT = regel(getalAnders);
 
 /* EEN SALDO IS EEN OPTELLING. Boeken twee verzoeken tegelijk hetzelfde bedrag, dan komen ze op hetzelfde getal uit, en
    dat is twee keer en niet een keer. Ook op een rekening die er nog niet was: die stond op nul. De sterren van een zaak
    (`reviewStats`: som en aantal) tellen net zo op. */
 const saldoAnders = (a, b) => (typeof b === 'number' ? b !== (a || 0)
   : !!b && typeof b === 'object' && Object.keys(b).some((k) => saldoAnders((a || {})[k], b[k])));
-const SALDO = { lijst: () => null, telde: saldoAnders };
+const SALDO = regel(saldoAnders);
 const SALDI = new Set(['paySaldi', 'bankSaldi', 'directOntvangsten', 'reviewStats']);
 
 /* IN EEN GELDCOLLECTIE TELT ELK GETAL, ook een dat er nog niet stond. Was de hele collectie er nog niet, dan zetten
    beide servers dezelfde beginstand klaar, en dat is geen botsing. Dezelfde regel als ./verzoekmerge.js zonder meer
    toepast, maar dan per rij: twee mensen die dezelfde rij weghalen veranderen geen bedrag. */
 const geldAnders = anders(() => true, true);
-const GELD = { lijst: () => null, telde: (a, b, pad) => !(a === undefined && !/[.[]/.test(pad)) && geldAnders(a, b, pad) };
+const GELD = regel((a, b, pad) => !(a === undefined && !/[.[]/.test(pad)) && geldAnders(a, b, pad));
 
 /* WAT OPRAAKT OF WAARDE HEEFT, OOK, in welke collectie het ook staat: twee klanten die tegelijk elk een stuk kopen,
    halen er samen twee van de plank. Op naam, want bij een ander getal (een teller van kijkers, een stand die twee
    mensen op hetzelfde zetten) is hetzelfde antwoord geen verlies, en een "laad opnieuw" wel. Bij een nieuw record is
    het een beginstand en geen wijziging. */
 const OP_NAAM = /(?:^|\.)(?:voorraad|saldo|tegoed(?:Centen)?|restCenten|punten|pot|besteed|uitgekeerd|opgehaald(?:Centen)?|bezet|beschikbaar)$/;
-const OPRAAK = { lijst: () => null, telde: anders((pad) => OP_NAAM.test(pad)) };
-const telling = ({ sleutel, dubbel }) => (SALDI.has(sleutel) ? SALDO : exactNodig(sleutel) ? GELD : dubbel ? TELT : OPRAAK);
+const OPRAAK = regel(anders((pad) => OP_NAAM.test(pad)));
+function telling({ sleutel, dubbel, eigenStap }) {
+  const r = SALDI.has(sleutel) ? SALDO : exactNodig(sleutel) ? GELD : dubbel ? TELT : OPRAAK;
+  return eigenStap ? { lijst: r.lijst, telde: r.telde } : r;
+}
 
 /* EEN RIJ WAAR EEN STAP OVER BESLISTE, IS VAN EEN VERZOEK (../db/metverzoek.js). Die stap las de rij, vond hem nog vrij en
    nam hem in gebruik, zonder slot. Kwam een ander er intussen aan, dan klopt dat besluit niet meer, ook niet als ze er

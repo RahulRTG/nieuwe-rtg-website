@@ -12,13 +12,12 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
-const { opzet, save, state, context } = require('./lib/verzoekdeur');
+const { opzet, save, state, context, duurt } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
 const hoogstens = require('../server/db/hoogstens');
 const { nuVast } = require('../server/db/blijvend');
 
 const { db } = state;
-const even = ms => new Promise(r => setTimeout(r, ms));
 const stil = () => {};
 const schoon = (v, n) => String(v == null ? '' : v).slice(0, n);
 const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
@@ -33,7 +32,7 @@ async function wereld(t, basis, doe, { kans = true, routes = stil } = {}) {
   const w = await opzet(t, basis, (app, stap) => {
     app.use((req, res, door) => { req.session = { key: req.body.wie, tier: 'rtg', account: { codename: req.body.wie } }; door(); });
     if (kans) app.use(herkans.terugpunt);
-    app.post('/api/boek', async (req, res) => { const uit = (await doe(req.body, stap)) || {}; await even(5); res.status(uit.status || 200).json(uit); });
+    app.post('/api/boek', async (req, res) => { const uit = (await doe(req.body, stap)) || {}; await duurt(5); res.status(uit.status || 200).json(uit); });
     routes(app);
   });
   w.motor.traag = 10;
@@ -279,7 +278,7 @@ test('eerst de plek vastleggen en dan het geld: de opslag telt al na bij die eer
   const w = await wereld(t, { plekken: [] }, async (v, stap) => {
     const uit = neem({ wie: v.wie, max: 1 });
     if (!uit.ok) return uit;
-    await even(5);
+    await duurt(5);
     await nuVast(stap, { plekken: 'lijst' });
     betaald.push(v.wie);
     return uit;

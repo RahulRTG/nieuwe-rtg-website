@@ -9,7 +9,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
-const { opzet, save, state, context } = require('./lib/verzoekdeur');
+const { opzet, save, state, context, duurt } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
 const { werkStaat } = require('../server/db/blijvend');
 const { naAntwoord } = require('../server/lib/antwoord-einde');
@@ -17,7 +17,6 @@ const maakIdemPoort = require('../server/lib/idem-poort');
 const { maakDubbeltik } = require('../server/lib/dubbeltik');
 const { wachtOpWaarde } = require('./helper');
 
-const even = ms => new Promise(r => setTimeout(r, ms));
 const namen = n => Array.from({ length: n }, (_, i) => 'lid ' + (i + 1));
 const niet = async (reden, doe) => { const voor = herkans.stand().niet[reden] || 0; const uit = await doe(); return [uit, (herkans.stand().niet[reden] || 0) - voor]; };
 /* De database wijst de eerste `keer` vastleggingen af zoals zij een botsing afwijst. */
@@ -28,7 +27,7 @@ const plekken = (app, { kans = true } = {}) => {
   if (kans) app.use(herkans.terugpunt);
   app.post('/api/plek', async (req, res) => {
     const lijst = state.db.data.plekken, vrij = 3 - lijst.length;
-    await even(5);
+    await duurt(5);
     if (vrij < 1) return res.status(409).json({ error: 'Alles is bezet.' });
     lijst.push({ wie: req.body.wie }); save();
     return res.json({ ok: true, nr: lijst.length });
@@ -107,9 +106,9 @@ test('de tweede ronde begint pas als de eerste echt klaar is, en een laat antwoo
     app.post('/api/staart', async (req, res) => {
       const nr = ++ronde; log.push('begin ' + nr);
       if (nr === 1) setTimeout(() => { log.push('laat'); res.status(500).json({ laat: true }); }, 60);
-      else await even(120);
+      else await duurt(120);
       state.db.data.boek.push({ nr }); save(); res.json({ nr });
-      await even(20); log.push('eind ' + nr);
+      await duurt(20); log.push('eind ' + nr);
     });
   });
   botst(w.motor, 1);
@@ -234,7 +233,7 @@ test('een weigering van de route zelf is geen botsing, ook niet als zij die fout
 
 test('is de klant weg, dan loopt er niets opnieuw', async t => {
   let ronde = 0;
-  const w = await opzet(t, { boek: [] }, app => { app.use(herkans.terugpunt); app.post('/api/weg', async (req, res) => { ronde++; await even(60); state.db.data.boek.push({ ronde }); save(); res.json({ ronde }); }); });
+  const w = await opzet(t, { boek: [] }, app => { app.use(herkans.terugpunt); app.post('/api/weg', async (req, res) => { ronde++; await duurt(60); state.db.data.boek.push({ ronde }); save(); res.json({ ronde }); }); });
   botst(w.motor, 1);
   const stop = new AbortController(), voor = herkans.stand().niet['klant-weg'] || 0;
   const r = fetch(w.adres + '/api/weg', { method: 'POST', signal: stop.signal }).then(() => 'antwoord', () => 'weg');
@@ -262,7 +261,7 @@ test('zolang er een nieuwe ronde loopt, wacht een ander verzoek even met vastleg
   const log = []; let ronde = 0;
   const w = await opzet(t, { boek: [], stil: { n: 0 } }, app => {
     app.use(herkans.terugpunt);
-    app.post('/api/traag', async (req, res) => { const nr = ++ronde; if (nr === 2) await even(80); state.db.data.boek.push({ nr }); save(); res.json({ nr }); });
+    app.post('/api/traag', async (req, res) => { const nr = ++ronde; if (nr === 2) await duurt(80); state.db.data.boek.push({ nr }); save(); res.json({ nr }); });
     app.post('/api/vlug', (req, res) => { state.db.data.stil.n++; save(); res.json({ ok: true }); });
   });
   botst(w.motor, 1);

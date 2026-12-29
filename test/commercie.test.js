@@ -58,11 +58,12 @@ test('2. de geld-regie kent geen commissie meer, en zegt waarom', () => {
 /* De vier benoemde soorten bestaan niet voor de sier: het onderscheid tussen een
    prijs voor een dienst en een aandeel in andermans omzet is het hele punt. Een
    soort die WEL over omzet gaat, is een commissie met een andere naam. */
-test('3. geen enkele vergoedingssoort neemt een aandeel in de omzet van de partner', () => {
+test('3. alleen de aanvaarde verkoopcommissie neemt een aandeel in de omzet van de partner', () => {
   const soorten = vergoeding.soorten();
   assert.ok(soorten.length >= 4, 'er zijn benoemde soorten');
   for (const s of soorten) {
-    assert.equal(s.overOmzet, false,
+    // sinds PRIJZEN.md par. 9.3 bestaat er een, en die vraagt akkoord van de zaak zelf
+    assert.equal(s.overOmzet, s.id === 'agreed_sales_commission',
       s.id + ' gaat over omzet, en dan is het een commissie met een andere naam');
     assert.ok(s.label && s.wat && s.grondslag, s.id + ' hoort uit te leggen wat het is');
   }

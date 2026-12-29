@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "7ae6b87209947fb179b8774eae19adee1d75ed9bf3bc59991130512f95c2c928",
+  "sourceHash": "5c312bf050828ba341cf80e0a78f997cda34d12500b244f3f927531843724c11",
   "platform": [
     {
       "id": "organisatie",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "eacafe4b1c0cd3ea24ab42cc619b0e94b134f84601f4704738fb5d1bfce2f0ca"
+      "sourceHash": "3c8b6f9f8bf2bd2d3ac0c5492bbea5986ad9f2f457c3f3d70369d22a9cbcd1ae"
     },
     {
       "id": "gebruiker",
@@ -61,7 +61,7 @@
         "Je ledenpas ligt in je wallet, de tegel rechts onder de klok"
       ],
       "note": "Je echte naam blijft in de kluis; partners zien alleen je codenaam. Dat is bewust ons ontwerp.",
-      "sourceHash": "4a38bc213a5de0483a403600bdf644adb3c754209d7be8f1fb2c619b86a0d859"
+      "sourceHash": "aed4d9e0291c2ea74ef8c2c379897a6652fd98ee773a274d632ed2798e1474b3"
     }
   ],
   "worlds": {
@@ -1752,7 +1752,7 @@
       "contractPrice": false,
       "priceLabel": "€ 150",
       "billingNote": "Per maand, exclusief btw.",
-      "audience": "zzp en klein MKB: software-as-a-service, geen omzetcommissie"
+      "audience": "zzp en klein MKB: software-as-a-service; commissie op verkopen via RTG 5% bij gratis leden, 0% bij betaalde leden"
     },
     "business": {
       "appId": "business",

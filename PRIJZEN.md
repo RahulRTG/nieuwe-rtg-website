@@ -1756,6 +1756,23 @@ Rekenvoorbeeld zonder andere posten: product €121 inclusief 21% btw, grondslag
 Dit zijn kasbedragen vóór de eigen btw-afdracht en bedrijfskosten van de partner,
 geen winstberekening. RTG's afzonderlijke Connect-kosten zijn niet afgetrokken.
 
+**Gebouwd op 29 december 2026.** Tot dan rekende de code nul, terwijl de website
+15, 5 en 0% noemde.
+
+- **Matrix en rekenregel** in `server/kern/commercie/commissiematrix.js`.
+- **Akkoord** in `verkoopafspraak.js`. Zonder aanvaarde afspraak blijft het 0%.
+  Een overstap van abonnement geldt alleen voor latere verkopen.
+- **Boeking** in `commissierekening.js`. De ronde houdt in na levering en betaling
+  en geeft naar verhouding terug na een terugbetaling; twee keer draaien boekt een keer.
+- **Btw**: Nederland krijgt 21%. Voor een ander land kiest de boardroom de
+  behandeling; tot dan wordt niets ingehouden.
+- **Schermen**: de zaak aanvaardt en leest elke regel onder Kantoor, Boekhouding;
+  de boardroom ziet afspraken, open bedragen en gevallen die een mens beslist.
+
+Nog niet gebouwd: Connect-uitbetaling, reisopdrachten (15% verkoopmarge), een
+genummerde factuur van RTG voor de commissie, en zelf aanmelden als gratis
+ondernemer. Een fiscalist en een jurist hebben dit nog niet beoordeeld.
+
 #### 9.3.5 Aansluiting en objectieve acceptatie
 
 Gebruik de bestaande Commercial Core, orderbronnen, betaalwaarheid, fiscale

@@ -47,7 +47,7 @@ const { voer } = require('../../db/achtergrondverzoek');
    voor te staan. */
 const VERLENGVENSTER_DAGEN = 45;
 
-function maakRonde({ fees, contracten, tegoed, verrekening, allocatie, boekAsync, melden, env, nu }) {
+function maakRonde({ fees, contracten, tegoed, verrekening, commissies, allocatie, boekAsync, melden, env, nu }) {
   const tijd = nu || klok.nu;
   const omgeving = env || process.env;
 
@@ -139,6 +139,8 @@ function maakRonde({ fees, contracten, tegoed, verrekening, allocatie, boekAsync
     await stap('contracten', markeerVerlengbaar);
     await stap('tegoeden', meldTegoeden);
     await stap('verrekening', verreken);
+    /* 5. De commissie op geleverde verkopen, en de teruggave na een terugbetaling. */
+    await stap('commissie', () => (commissies ? commissies.verrekenCommissie({}) : { overgeslagen: 'geen commissielaag' }));
     uit.openstaand = verrekening ? verrekening.openstaand() : null;
     return uit;
   }

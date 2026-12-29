@@ -81,7 +81,7 @@ function claims() {
     id: 'claim.partner.commission',
     onderwerp: 'Partnervergoeding over omzet',
     waarde: vergoeding.PARTNER_COMMISSIE === 0 ? 'ZERO' : String(vergoeding.PARTNER_COMMISSIE),
-    tekst: 'RTG rekent geen commissie over de omzet van een partner',
+    tekst: 'zonder aanvaarde verkoopafspraak rekent RTG geen commissie over de omzet van een partner; met die afspraak 15, 5 of 0 procent over geleverde verkopen via RTG',
     bron: 'kern/commercie/vergoeding.js',
     dekking: DEKKING.AFGEDWONGEN,
     toets: 'test/commercie.test.js'

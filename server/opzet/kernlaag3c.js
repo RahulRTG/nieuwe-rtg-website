@@ -43,7 +43,7 @@ Object.assign(kern, (() => {
     rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner });
   const ronde = maakRonde({
     fees: kern.pay.fees, contracten: kern.aanmeldingen && kern.aanmeldingen.contracten,
-    tegoed, verrekening, allocatie,
+    tegoed, verrekening, allocatie, commissies: require('./kern-commissie')(kern, { db, save }),
     boekAsync: (b) => kern.pay.boekAsync(b),
     /* Meldingen gaan door het bestaande kanaal; faalt dat, dan mag de ronde niet
        omvallen -- een melding is geen geld. */

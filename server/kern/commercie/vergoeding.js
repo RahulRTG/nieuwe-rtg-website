@@ -2,7 +2,13 @@
 
    DE INVARIANT, en hij is er maar een:
 
-       De standaard partnervergoeding over omzet is NUL. Altijd.
+       Zonder aanvaarde verkoopafspraak is de vergoeding over omzet NUL.
+
+   Sinds het besluit van 12 november 2026 (PRIJZEN.md par. 9.3) bestaat er een
+   afgesproken verkoopcommissie van 15, 5 of 0 procent. Die staat niet hier als
+   getal maar in ./commissiematrix.js, geldt alleen voor een zaak die haar zelf
+   heeft aanvaard (./verkoopafspraak.js) en wordt per verkoop geboekt
+   (./commissierekening.js). Wat hieronder staat, is de stand zonder die afspraak.
 
    Dat is geen instelling, geen beginstand en geen knop op nul. Het is een
    eigenschap van het product. `partnervoorwaarden.html` art. 1 zegt het met
@@ -64,7 +70,7 @@ const NIET_ACTIEF = 'NIET ACTIEF';
 
 /* De vier soorten. `overOmzet` is de vraag die telt: neemt deze vergoeding een
    aandeel in de omzet van de partner (dan is het een commissie, en die bestaat
-   hier niet), of is het een prijs voor iets wat RTG levert? */
+   alleen als `agreed_sales_commission`, na akkoord van de zaak), of is het een prijs voor iets wat RTG levert? */
 const SOORTEN = { __proto__: null,
   payment_service: {
     label: 'Betaaldienst',
@@ -107,6 +113,17 @@ const SOORTEN = { __proto__: null,
     waar: 'nog niet gebouwd'
   },
 
+  agreed_sales_commission: {
+    label: 'Afgesproken verkoopcommissie',
+    wat: 'een geleverde en betaalde verkoop via RTG, na akkoord van de zaak',
+    grondslag: 'de verkoopprijs zonder btw, na korting van de zaak; 15, 5 of 0 procent',
+    berekening: 'kern/commercie/commissiematrix.js, geboekt door kern/commercie/commissierekening.js',
+    tegenpartij: 'partner',
+    overOmzet: true,
+    betaaldDoor: 'de zaak',
+    waar: 'kern/commercie/commissierekening.js, per verkoop verrekend op de partnerrekening'
+  },
+
   /* DE VIJFDE, EN HIJ IS MET OPZET LEEG (besluit van de eigenaar, 15 september
      2026). Geen commissie met een ander etiket: een exploitant betaalt voor wat
      RTG Amsterdam LEVERT, dus `overOmzet: false` net als de andere vier. Juist
@@ -143,7 +160,7 @@ function isOpen(v) { return v === OPEN; }
 /* WORDT DEZE VERGOEDING ERGENS UITGEREKEND? Elke soort draagt een EIGEN
    `berekening`: de plek in de code, of NIET_ACTIEF. Met opzet een veld en geen
    afleiding uit de zin in `waar` -- betekenis uit de vorm van proza halen is de
-   klasse die METERKLASSE.md telt. Van de vijf staat er vandaag EEN op actief. */
+   klasse die METERKLASSE.md telt. Vandaag staan er twee op actief: de betaaldienst en de verkoopcommissie. */
 function isActief(soort) {
   const s = SOORTEN[soort];
   if (!s) return false;
@@ -164,7 +181,7 @@ function waaromGeenCommissie() {
      geen gebruiker is -- en dat is precies het soort onduidelijkheid waar deze
      hele module tegen bestaat. */
   const voorPartners = Object.values(SOORTEN).filter(s => s.tegenpartij === 'partner');
-  return 'RTG rekent geen commissie over de omzet van een partner; dat staat in de partnervoorwaarden en is geen instelling. ' +
+  return 'Hier valt niets te zetten: RTG rekent geen commissie zonder dat de zaak zelf de verkoopafspraak heeft aanvaard. De percentages (15, 5 of 0) staan in de partnervoorwaarden en zijn geen instelling. ' +
     'Wat RTG wel in rekening kan brengen zijn benoemde diensten: ' +
     voorPartners.map(s => s.label.toLowerCase()).join(', ') + '.';
 }

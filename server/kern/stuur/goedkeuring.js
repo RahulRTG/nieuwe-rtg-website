@@ -44,15 +44,16 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
   function maak(req, pad, body, wereld) {
     const eigenaar = identiteit(req);
     if (!eigenaar) return { status: 401, error: 'Geen geldige sessie voor menselijke goedkeuring.' };
+    let vast;
+    try { vast = kopie(body); }
+    catch (e) { return { status: 400, error: 'De voorgestelde actie bevat geen geldige JSON-body.' }; }
+    // Een afgewezen invoer mag geen geldig, nog open voorstel verdringen.
     ruim();
     const bestaand = [...open.entries()].filter(([, v]) => v.eigenaar === eigenaar);
     while (bestaand.length >= MAX_PER_IDENTITEIT) {
       const [oud] = bestaand.shift();
       open.delete(oud);
     }
-    let vast;
-    try { vast = kopie(body); }
-    catch (e) { return { status: 400, error: 'De voorgestelde actie bevat geen geldige JSON-body.' }; }
     const id = crypto.randomBytes(32).toString('base64url');
     const nu = klokNu();
     const rij = { id, eigenaar, wereld, pad, body: vast.body, gemaakt: nu, verloopt: nu + ttl };
@@ -61,7 +62,8 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
     return {
       id,
       pad,
-      body: vast.body,
+      // De weergave deelt geen veranderbare gegevens met de vastgelegde actie.
+      body: JSON.parse(vast.tekst),
       verlooptAt: new Date(rij.verloopt).toISOString(),
       samenvatting: (pad + ' ' + vast.tekst).slice(0, 800)
     };
@@ -127,7 +129,8 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
     ruim();
     const eigenaar = identiteit(req);
     if (!eigenaar) return [];
-    return [...open.values()].filter((v) => v.eigenaar === eigenaar && v.wereld === wereld);
+    return [...open.values()].filter((v) => v.eigenaar === eigenaar && v.wereld === wereld)
+      .map((v) => ({ ...v, body: kopie(v.body).body }));
   }
 
   function trekEnige(req, wereld) {

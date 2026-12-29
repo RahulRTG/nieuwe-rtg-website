@@ -170,3 +170,31 @@ test('promptinjectie kan het bevestigingsendpoint en een andere rol niet aanroep
     });
   }
 });
+
+
+test('voorstelinvoer en teruggegeven weergaven kunnen de vastgelegde actie niet wijzigen', () => {
+  const g = maakGoedkeuring({ crypto }), a = req('vaste-actie');
+  const body = { titel: 'Origineel', onderdelen: [{ tekst: 'Afgesproken' }] };
+  const voorstel = g.maak(a, '/api/kantoorpakket/maak', body, 'member');
+  body.onderdelen[0].tekst = 'Invoer gewijzigd';
+  voorstel.body.onderdelen[0].tekst = 'Weergave gewijzigd';
+  const lijst = g.mijne(a, 'member');
+  lijst[0].pad = '/api/kantoorpakket/deel';
+  lijst[0].body.titel = 'Lijst gewijzigd';
+  lijst[0].verloopt = 0;
+  const vast = g.neem(a, voorstel.id, 'member');
+  assert.equal(vast.status, 200);
+  assert.deepEqual(vast.voorstel, { pad: '/api/kantoorpakket/maak', wereld: 'member',
+    body: { titel: 'Origineel', onderdelen: [{ tekst: 'Afgesproken' }] } });
+  assert.equal(g.neem(a, voorstel.id, 'member').status, 404);
+});
+
+test('een ongeldig nieuw voorstel verdringt geen geldige open goedkeuring', () => {
+  const g = maakGoedkeuring({ crypto }), a = req('volle-voorstellen');
+  const ids = Array.from({ length: 8 }, (_, i) =>
+    g.maak(a, '/api/kantoorpakket/maak', { titel: String(i) }, 'member').id);
+  const ongeldig = {}; ongeldig.zelf = ongeldig;
+  assert.equal(g.maak(a, '/api/kantoorpakket/maak', ongeldig, 'member').status, 400);
+  assert.equal(g.aantal(), 8);
+  for (const id of ids) assert.equal(g.neem(a, id, 'member').status, 200);
+});

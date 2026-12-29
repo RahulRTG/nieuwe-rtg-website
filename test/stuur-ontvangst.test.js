@@ -111,3 +111,33 @@ test('echte HTTP: de modellus stopt na effect met verloren of corrupt antwoord',
     assert.equal(taakBeeld({ acties: uit.acties }).onbevestigd.length, 1);
   }
 });
+
+
+test('echte HTTP: bevestiging verstuurt het oorspronkelijke voorstel ondanks gewijzigde weergave', async t => {
+  const ontvangen = [];
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', chunk => { body += chunk; });
+    req.on('end', () => {
+      ontvangen.push({ pad: req.url, body: JSON.parse(body) });
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const stuur = maakStuur({ crypto, app: {} });
+  const req = { session: { key: 'voorstel-testlid' }, socket: { localPort: server.address().port }, get: () => '' };
+  const pad = '/api/kantoorpakket/maak';
+  const body = { titel: 'Vast voorstel', inhoud: { tekst: 'Oorspronkelijk' } };
+  const uit = await stuur.stuurRoep(req, pad, body, { wereld: 'member' });
+  assert.equal(uit.status, 428);
+  assert.equal(ontvangen.length, 0, 'klaarzetten voert niets uit');
+  body.inhoud.tekst = 'Nieuwe invoer';
+  uit.goedkeuring.body.inhoud.tekst = 'Andere opdracht';
+  uit.goedkeuring.pad = '/api/kantoorpakket/deel';
+  assert.equal((await stuur.stuurBevestig(req, uit.goedkeuring.id, 'member')).status, 200);
+  assert.deepEqual(ontvangen, [{ pad, body: { titel: 'Vast voorstel', inhoud: { tekst: 'Oorspronkelijk' } } }]);
+  assert.equal((await stuur.stuurBevestig(req, uit.goedkeuring.id, 'member')).status, 404);
+  assert.equal(ontvangen.length, 1);
+});

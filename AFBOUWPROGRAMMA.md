@@ -10,6 +10,36 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Vastgelegde voorstellen blijven gelijk aan de aangeboden actie
+
+Basis `5cab1b2fe`. De goedkeuringspoort deelde haar interne body-object met de
+teruggegeven voorstelweergave en gaf via `mijne()` interne rijen terug.
+Een interne aanroeper kon daardoor na klaarzetten de vastgelegde actie wijzigen.
+De bestaande poort retourneert nu onafhankelijke kopieën, ook van geneste
+gegevens. `neem()` blijft de enige vrijgave en verbruikt het voorstel vóór
+transport. Geen nieuwe goedkeuringsroute, register of bevoegdheid.
+
+Daarnaast valideert dezelfde poort JSON vóór verdringing bij de bestaande
+limiet van acht voorstellen per identiteit. Een ongeldig negende voorstel
+verwijdert zo geen nog geldige menselijke keuze. De limieten blijven gelijk.
+
+Drie regressies faalden vóór herstel. Na herstel slagen 244 gecombineerde
+functionele tests, nul skips. De echte HTTP-ontvanger krijgt de oorspronkelijke
+body, ondanks wijzigingen aan invoer en teruggegeven weergave; klaarzetten
+geeft nul aanroepen en herbevestigen geen tweede aanroep. De unitproef bewaakt
+ook wijzigingen aan pad, vervaltijd en geneste body via de overzichtsfunctie.
+Ook de bestaande serverproeven voor intrekken, meerdere voorstellen en
+actorisolatie slagen: 26 gerichte tests, nul skips (overlap met de 244).
+Logs: `.release/rahul-universal/voorstel-vast-*`.
+
+CURE: twee bestaande oorzaken hersteld: gedeelde veranderbare referenties en
+verdringing vóór invoervalidatie. Consolidatie: de bestaande eigenaar en
+JSON-kopieerfunctie blijven leidend. Retirement: geen aparte module verwijderd;
+de onveilige referentieteruggave is vervangen. Geen extra modelaanroep of
+infrastructuur. De poort blijft proceslokaal: duurzame hervatting en gedeelde
+opslag zijn hiermee niet gebouwd. Deze proef bewijst transport en eenmalige
+vrijgave, geen werkelijke documentopslag of volledige releasekwalificatie.
+
 ### Eindmelding volgt bekende actieuitkomsten
 
 Basis `da0c74691`. `taakbeeld.eindtekst` gaf vrije modeltekst onvoorwaardelijk

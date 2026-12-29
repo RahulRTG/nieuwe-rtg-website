@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "733baed9",
-  "seconden": 8.9,
+  "commit": "61276392",
+  "seconden": 8.4,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2263,6 +2263,7 @@
     "server/kern/assets/aanvraag.js",
     "server/kern/assets/gebruik.js",
     "server/kern/assets/kantoor.js",
+    "server/kern/assets/uitbetalen.js",
     "server/kern/assets/vergeten.js",
     "server/kern/assets/winkel.js",
     "server/kern/atelier/aiwerk.js",
@@ -8872,18 +8873,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7238,
-  "gelezen": 6896,
+  "bestandenGezien": 7239,
+  "gelezen": 6897,
   "nietGelezen": 342,
   "waarvanBundeldeel": 342,
   "waarvanParsefout": 0,
   "symbolen": 33723,
-  "bestandenMetUitvoer": 5751,
+  "bestandenMetUitvoer": 5752,
   "uitvoerMetNamen": 2581,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3157,
+  "uitvoerZonderNamen": 3158,
   "zonderUitvoer": 1145,
-  "requireKanten": 11069
+  "requireKanten": 11070
  },
  "nietGelezen": [
   {
@@ -42169,25 +42170,13 @@
     {
      "naam": "assetMijn",
      "soort": "functie",
-     "lijn": 12,
+     "lijn": 11,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetGebruik",
      "soort": "functie",
-     "lijn": 46,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "assetUitstap",
-     "soort": "functie",
-     "lijn": 80,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "betaal",
-     "soort": "pijl",
-     "lijn": 95,
+     "lijn": 45,
      "geexporteerd": "onbekend"
     }
    ],
@@ -42209,37 +42198,25 @@
     {
      "naam": "assetHertaxeer",
      "soort": "functie",
-     "lijn": 12,
+     "lijn": 11,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetKantoor",
      "soort": "functie",
-     "lijn": 33,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "assetTerugkoopUit",
-     "soort": "functie",
-     "lijn": 54,
-     "geexporteerd": "onbekend"
-    },
-    {
-     "naam": "boek",
-     "soort": "pijl",
-     "lijn": 71,
+     "lijn": 32,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "assetFeesInnen",
      "soort": "functie",
-     "lijn": 86,
+     "lijn": 53,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boekFee",
      "soort": "pijl",
-     "lijn": 130,
+     "lijn": 97,
      "geexporteerd": "onbekend"
     }
    ],
@@ -42250,6 +42227,44 @@
    "requires": [
     "server/kern/tijdzone.js"
    ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/assets.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/assets/uitbetalen.js",
+   "symbolen": [
+    {
+     "naam": "assetUitstap",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "betaal",
+     "soort": "pijl",
+     "lijn": 33,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "assetTerugkoopUit",
+     "soort": "functie",
+     "lijn": 64,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "boek",
+     "soort": "pijl",
+     "lijn": 81,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/assets.js"
@@ -42422,6 +42437,7 @@
     "server/kern/assets/aanvraag.js",
     "server/kern/assets/gebruik.js",
     "server/kern/assets/kantoor.js",
+    "server/kern/assets/uitbetalen.js",
     "server/kern/assets/winkel.js",
     "server/kern/passen.js",
     "server/lib/duurzaam.js"

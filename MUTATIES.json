@@ -4136,9 +4136,9 @@
       "soort": "puur",
       "staat": "gezakt",
       "module": "server/db/collectie-bewerken.js",
-      "operator": "===->!==#0",
-      "gezakt": 4,
-      "geprobeerd": 2
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
     },
     "collectie-snelpad.test.js": {
       "soort": "puur",
@@ -10889,7 +10889,7 @@
       "staat": "gezakt",
       "module": "server/kern/pay/kas-bezit.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 9,
+      "gezakt": 17,
       "geprobeerd": 1
     },
     "kascode-credential.pg.test.js": {
@@ -19638,7 +19638,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 10,
+      "gezakt": 12,
       "scherp": "gezakt"
     },
     "revenue-catalog-contract-v1.test.js": {
@@ -19701,7 +19701,7 @@
       "staat": "gezakt",
       "module": "server/db/merge.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 6,
+      "gezakt": 7,
       "geprobeerd": 1
     },
     "risico.test.js": {
@@ -27921,7 +27921,7 @@
       "staat": "gezakt",
       "module": "server/kern/pay/kas-bezit.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 19,
+      "gezakt": 33,
       "geprobeerd": 1
     },
     "winkelvloer-openbon.test.js": {
@@ -27929,8 +27929,15 @@
       "staat": "gezakt",
       "module": "server/kern/retail/openbonnen.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 5,
+      "gezakt": 6,
       "geprobeerd": 1
+    },
+    "winkelvloer-scherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "wiring-contract.test.js": {
       "soort": "puur",

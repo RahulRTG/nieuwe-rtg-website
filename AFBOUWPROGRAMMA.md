@@ -45,7 +45,11 @@ achttien broncontroles groen; registerbatch 843/844 met uitsluitend achterlopend
 LOOP-FABRIC-COVERAGE, aparte reeksen 9/9 en 8/8 groen. De canonieke generator
 voegt uitsluitend de gewijzigde stuurbron aan de bestaande bronlijst toe.
 Na regeneratie 8/8 gerichte coverage-, execution- en redirecttests groen,
-nul skips. Volledige herhaling blijft nodig op de herstelde kandidaat.
+nul skips. Volledige herhaling op `59478862a`: VOORBEREID, alle achttien
+broncontroles en geselecteerde registertests geslaagd. Log:
+`.release/rahul-universal/omleiding-ready-herstel.log`, ronde
+`141cd31c-c353-46eb-9f77-c8209454cf64`. De brede PR vereist volledige CI
+(444 unit- en 14 browserbestanden); geen merge- of releasekwalificatie.
 
 Vervolgbron voor duurzame uitvoering: `server/bedrijf/handeling-voorstel.js`
 bewaart een plan bij zijn werkruimte, `handeling-bevestiging.js` toetst actuele

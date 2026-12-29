@@ -50,6 +50,15 @@ Volledige CI, performance en onafhankelijke releasekwalificatie blijven open.
 De vorige lokale voorpoort eindigde op ENOSPC bij het opslaan van het rapport;
 losse groene controles kwalificeren deze nieuwe kandidaat niet.
 
+**Kwalificatievervolg eindmelding:** op `903b78ec1` slagen alle achttien
+broncontroles. De registerronde rapporteert 842/843 geslaagd, nul skips; alleen
+de bronhash van EXPERIENCEWERKT.json loopt achter. De bestaande generator
+vernieuwt exact die ene hash, zonder dekking of bewijsstatus te wijzigen.
+Daarna slagen alle zeventien experience-coverage-tests. De volledige voorpoort
+is daarmee niet alsnog als groen geboekt; CI op de herstelkandidaat blijft
+leidend. Logs: `eindmelding-preparation.log`, `eindmelding-experience.log` en
+`eindmelding-experience-test.log` onder `.release/rahul-universal/`.
+
 ### Onzeker effect onderbreekt de volledige modellus
 
 Basis `0283d16c1`. De HTTP-laag meldde een verloren of onleesbaar antwoord

@@ -157,6 +157,8 @@ test('M1+L2. verzuim: een collega ziet alleen vandaag, en geen aanvraag die nog 
 
 test('L1+M5+L2. meldingen: per lezer gelezen, oude titels herkend, een eigen grens per bak', async () => {
   // L1: Zora leest haar eigen ziekmelding; voor de manager blijft hij nieuw
+  // Zora staat nog ziek gemeld uit de vorige toets; een tweede melding kan pas na beter melden
+  assert.equal((await h('/api/staff/leave/beter', {}, zora.tok)).status, 200);
   assert.equal((await h('/api/staff/leave/request', { soort: 'ziek' }, zora.tok)).status, 200);
   assert.equal((await h('/api/supplier/notifications/read', {}, zora.tok)).status, 200);
   assert.equal((await h('/api/supplier/notifications/read', {}, abel.tok)).status, 200);
@@ -177,7 +179,10 @@ test('L1+M5+L2. meldingen: per lezer gelezen, oude titels herkend, een eigen gre
   assert.equal((await h('/api/supplier/staff/reset-pin', { staffId: pim.id }, tokM)).status, 200, 'een gewone melding voor iedereen');
   const voor = (await h('/api/supplier/notifications', {}, abel.tok)).body.notifications.map(n => n.id);
   assert.ok(voor.length >= 1, 'Abel ziet een gewone melding');
-  for (let i = 0; i < 41; i++) assert.equal((await h('/api/staff/leave/request', { soort: 'ziek' }, zora.tok)).status, 200);
+  for (let i = 0; i < 41; i++) {
+    assert.equal((await h('/api/staff/leave/beter', {}, zora.tok)).status, 200);
+    assert.equal((await h('/api/staff/leave/request', { soort: 'ziek' }, zora.tok)).status, 200);
+  }
   const na = (await h('/api/supplier/notifications', {}, abel.tok)).body.notifications.map(n => n.id);
   assert.deepEqual(na, voor, 'een collega houdt zijn meldingen');
 });

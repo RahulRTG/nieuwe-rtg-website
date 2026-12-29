@@ -1780,7 +1780,7 @@
       '<div class="compose s-oeboaz"><input id="tpText" placeholder="'+T('pd.tp.ph','Vertel in vertrouwen wat er speelt...')+'"><button id="tpSend">'+T('pd.send','Stuur')+'</button></div></div>'+
 
       '<div class="card"><div class="k">'+T('pd.ad.h','Mijn administratie')+'</div>'+
-      '<button class="abtn ghost" id="ziekBtn" style="width:100%;margin-top:0.5rem;">'+(ziekArm ? ''+T('pd.ad.ziek2','Tik nogmaals om de ziekmelding te bevestigen') : ''+T('pd.ad.ziek','Ziek melden'))+'</button>'+
+      '<button class="abtn ghost" id="'+(vl.some(v => v.soort === 'ziek' && !v.tot) ? 'beterBtn' : 'ziekBtn')+'" style="width:100%;margin-top:0.5rem;">'+(vl.some(v => v.soort === 'ziek' && !v.tot) ? T('pd.ad.beter','Ik ben weer beter') : ziekArm ? ''+T('pd.ad.ziek2','Tik nogmaals om de ziekmelding te bevestigen') : ''+T('pd.ad.ziek','Ziek melden'))+'</button>'+
       '<div class="s-md2d33">'+T('pd.ad.verlof','Verlof aanvragen')+'</div>'+
       '<div class="s-v4g2d9"><input type="date" id="vlVan" class="vlin s-1ujuoye"><input type="date" id="vlTot" class="vlin s-1ujuoye"></div>'+
       '<div class="compose s-1ult97w"><span class="h-flex1 h-zachter">'+T('pd.ad.geenreden','Een reden is niet nodig.')+'</span><button id="vlGo">'+T('pd.ad.vraag','Vraag aan')+'</button></div>'+
@@ -1895,6 +1895,14 @@
         toast(''+T('pd.ad.ziekok','Ziekmelding doorgegeven. Beterschap!'));
         await laadZaken(); renderHulp(); openTab('hulp');
       } catch(e){ toast(e.message); renderHulp(); }
+    });
+    const bb = document.getElementById('beterBtn');
+    if (bb) bb.addEventListener('click', async () => {
+      try {
+        await API.call('/staff/leave/beter', {});
+        toast(''+T('pd.ad.beterok','Je bent beter gemeld. Welkom terug!'));
+        await laadZaken(); renderHulp(); openTab('hulp');
+      } catch(e){ toast(e.message); }
     });
     const vg = document.getElementById('vlGo');
     if (vg) vg.addEventListener('click', async () => {

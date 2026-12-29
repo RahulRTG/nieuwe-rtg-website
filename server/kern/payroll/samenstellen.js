@@ -64,12 +64,19 @@ function maakSamenstellen({ contracten, uren, verzuim }) {
     const loon = periodeloonVan(contract);
     const werkdagen = werkdagenVan(periode);
     const totaal = werkdagen.length || 1;
+    /* ALLEEN DE DAGEN DAT IEMAND IN DIENST WAS. Wie op de 15e begint of op de
+       10e weggaat, krijgt loon over zijn eigen werkdagen en niet over de hele
+       maand -- en ook niet niets, zoals het was. Opvolgende contractversies
+       sluiten op elkaar aan: een loonsverhoging halverwege is geen gat. */
+    const dienstdagen = typeof contracten.inDienstOp === 'function'
+      ? werkdagen.filter(d => contracten.inDienstOp(code, staffId, d)) : werkdagen;
+    const inDienst = new Set(dienstdagen);
 
     /* Afwezige werkdagen per verlofsoort. Alleen WERKdagen tellen: ziek zijn op
        een zaterdag verlaagt geen maandsalaris. */
     const perSoort = new Map();
     for (const m of verzuim.voorPayroll(code, staffId, werkdagen[0], werkdagen[totaal - 1])) {
-      for (const dag of werkdagen) {
+      for (const dag of dienstdagen) {
         if (dag < m.van) continue;
         if (m.tot && dag > m.tot) continue;
         if (!perSoort.has(m.soort)) perSoort.set(m.soort, { soort: m.soort, naam: m.naam,
@@ -90,7 +97,11 @@ function maakSamenstellen({ contracten, uren, verzuim }) {
     }
 
     const afwezig = gezien.size;
-    const aanwezig = totaal - afwezig;
+    const aanwezig = inDienst.size - afwezig;
+    if (inDienst.size < totaal) bevindingen.push({ soort: 'deel_van_periode', ernst: 'laag',
+      staffId, eigenaar: 'administrateur', status: 'open',
+      uitleg: naam + ' was ' + inDienst.size + ' van de ' + totaal + ' werkdagen in dienst (' +
+        (dienstdagen[0] || '-') + ' t/m ' + (dienstdagen[dienstdagen.length - 1] || '-') + '). Het loon is naar rato; controleer de eindafrekening (vakantiegeld, openstaand verlof) met de hand.' });
 
     if (aanwezig > 0) invoer.push({ component: 'basissalaris',
       centen: Math.round(loon.centen * (aanwezig / totaal)),
@@ -131,11 +142,15 @@ function maakSamenstellen({ contracten, uren, verzuim }) {
     const meting = uren.meet(code, periode);
     const perId = new Map(meting.feiten.map(f => [f.staffId, f]));
     const dag = periode + '-01';
+    const [jaar, maand] = periode.split('-').map(Number);
+    const laatste = periode + '-' + String(new Date(Date.UTC(jaar, maand, 0)).getUTCDate()).padStart(2, '0');
     const regels = [];
     const bevindingen = meting.bevindingen.slice();
 
     for (const p of (personeel || [])) {
-      const contract = contracten.opDatum(code, p.id, dag);
+      // het contract van dag een, of anders het contract dat IN de periode ingaat
+      const contract = typeof contracten.inPeriode === 'function'
+        ? contracten.inPeriode(code, p.id, dag, laatste) : contracten.opDatum(code, p.id, dag);
       if (!contract) continue; // de controlelaag meldt dit; hier niets verzinnen
       const uit = voorMens({ code, periode, staffId: p.id, naam: p.naam || p.name,
         contract, feit: perId.get(p.id), toeslagen });
@@ -146,7 +161,8 @@ function maakSamenstellen({ contracten, uren, verzuim }) {
         leeftijdsgroep: p.leeftijdsgroep || leeftijdsgroep || '21+' });
     }
     return { regels, bevindingen, contracten: Object.fromEntries(
-      (personeel || []).map(p => [p.id, contracten.opDatum(code, p.id, dag)])) };
+      (personeel || []).map(p => [p.id, typeof contracten.inPeriode === 'function'
+        ? contracten.inPeriode(code, p.id, dag, laatste) : contracten.opDatum(code, p.id, dag)])) };
   }
 
   return { stel, voorMens, werkdagenVan, periodeloonVan, heeftVasteOmvang, VASTE_OMVANG };

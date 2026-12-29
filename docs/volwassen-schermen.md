@@ -2764,3 +2764,49 @@ Trust Anchor-productiekwalificatie. Niet samengevoegd of live gepubliceerd.
 Build, DS-controle (238 schermen, geen schendingen) en alle 78 repositoryregels
 slagen. Log: `.review/dienst-check-final.log`. De ontwerpgrens is aangescherpt;
 de 912 verlopen APPWERKT-bewijzen blijven buiten deze lokale schermkwalificatie.
+
+## Ontdekken en Onderzoekslab — centrale verkenningsschermen (29 december 2026)
+
+Ontdekken (`connect.html`) en het Onderzoekslab (`lab.html`) laden nu de
+centrale DS-root. Hun eigen stijlblokken, legacybladen en gegenereerde
+stijlhulpklassen zijn verwijderd. De gedeelde component `verkenning` verzorgt
+koppen, bronkaarten, filters, invoer en statusregels. De bestaande controllers,
+leden- en gezinsdeur, kantoorbevoegdheden en domeinservers blijven eigenaar
+van gegevens en handelingen.
+
+Edge biedt plaats invullen, een onderzoeksproject voorbereiden en de
+kennisbank doorzoeken wanneer het betreffende onderdeel zichtbaar is. Deze
+acties focussen uitsluitend het invoerveld. Een project wordt pas gemaakt
+met de bestaande startknop; de menselijke veiligheids- en ethiektoets en
+fasevolgorde blijven ongewijzigd. Een ingevulde plaats is een zoekopdracht,
+geen opgeslagen voorkeur. De ontdekschuif blijft wel behouden na herladen.
+
+Ook het afdrukbare onderzoeksdossier gebruikt centrale DS-typografie en
+kleuren. Het statische `ds/sjablonen/lab-dossier.html` is het afdruksjabloon; projectgegevens
+worden ontsnapt in een tijdelijk document geplaatst. Het sjabloon bevat de
+expliciete stylesheetverwijzingen, zodat de ontwerpcontrole de laadweg kan
+beoordelen. Het afdrukdocument heeft bewust geen Edge. Een niet beschikbaar
+sjabloon geeft een foutmelding in plaats van een leeg dossier.
+
+De nieuwe browserketens meten drie thema's op 390/820/1440 pixels, RTL,
+200% tekst, uitsluitend DS-stijlen, één Edge per app, voorbereiding zonder
+mutatie, opslaan en herladen. Het dossier wordt ook op mobiel en met
+printmedia gecontroleerd. De bestaande proeven behouden leden- en
+gezinsroutes, expliciete werkimport, broninformatie, Lab Pro, projectfasen,
+menselijke goedkeuring en afscherming van onderzoeksgegevens.
+
+Bewijs: `.review/verkenning-tests-final.log`, `.review/verkenning-beelden/`,
+`.review/verkenning-build-final.log` en `.review/verkenning-check-final.log`.
+Mobiele en desktopbeelden en het afdrukbare dossier zijn visueel beoordeeld.
+Dit is lokale schermvalidatie, geen volledige APPWERKT-, EAP- of Trust
+Anchor-productiekwalificatie. Niet samengevoegd of live gepubliceerd.
+
+De DS-controle bevestigt **240 gemigreerde schermen**, zonder schendingen.
+Van de oorspronkelijke 332 schermen resteren er 92. Het nieuwe interne
+DS-afdruksjabloon is geen zelfstandige app en telt niet mee als gemigreerd
+appscherm. De ontwerpgrens is aangescherpt van 79 naar 77 schermen met een
+eigen stijlblok.
+
+Alle twaalf geselecteerde browser- en domeintests, build en alle 78
+repositoryregels slagen op de definitieve indeling. De 912 verlopen
+APPWERKT-bewijzen blijven buiten deze lokale schermkwalificatie.

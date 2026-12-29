@@ -199,7 +199,8 @@
     "krant",
     "uiteten",
     "sport",
-    "dienst"
+    "dienst",
+    "verkenning"
   ],
   "themabaar": [
     "--ds-grond",
@@ -533,6 +534,9 @@
     "public/apps/sport.html": "test/sport-ds.e2e.js",
     "public/apps/sportclub.html": "test/sport-ds.e2e.js",
     "public/apps/defensie.html": "test/dienst-ds.e2e.js",
-    "public/apps/meldkamer.html": "test/dienst-ds.e2e.js"
+    "public/apps/meldkamer.html": "test/dienst-ds.e2e.js",
+    "public/apps/lab.html": "test/verkenning-ds.e2e.js",
+    "public/apps/connect.html": "test/verkenning-ds.e2e.js",
+    "public/ds/sjablonen/lab-dossier.html": "test/verkenning-ds.e2e.js"
   }
 }

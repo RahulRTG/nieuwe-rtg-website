@@ -22,10 +22,10 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 | servermodules (`server/**/*.js`) | 5281 |
 | routebestanden (`server/routes/**`) | 703 |
 | kernmodules (`server/kern/**`) | 3300 |
-| schermen (`public/**/*.html`) | 330 |
+| schermen (`public/**/*.html`) | 331 |
 | gedeelde browsermodules (`public/shared/*.js`) | 485 |
 | toetsbestanden (`test/*.test.js`) | 3129 |
-| schermtoetsen (`test/*.e2e.js`) | 589 |
+| schermtoetsen (`test/*.e2e.js`) | 590 |
 
 ## 2. De weg van een verzoek
 

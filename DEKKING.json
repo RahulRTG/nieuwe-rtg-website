@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T21:21:08.303Z",
-    "commit": "f05ac0eca1769b460f0c37709ec765e9b8f2661b",
+    "op": "2026-12-29T17:40:32.917Z",
+    "commit": "fe8be28a0b140095a6d2caa7baad73e4e0de1c28",
     "broncommit": null,
-    "routesToen": 5799
+    "routesToen": 5802
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "dekking-813.lijst",
-        "bytes": 186368,
-        "sha256": "38329711976d16aa121ba9bc2532676667a4acc806a21425acd1e0520d3ab369"
+        "pad": "dekking-main.lijst",
+        "bytes": 187944,
+        "sha256": "4b1446c3e476173f65293ece7c7c3dd9a4a701c05c0294f67503997b7641ffd7"
       },
       {
-        "pad": "dekking-826.lijst",
-        "bytes": 185974,
-        "sha256": "608728c943f2a1fe0ffb1c6cd6564e600855bb4bd6de1599adca3cdb468da17e"
+        "pad": "eigen-ronde.log",
+        "bytes": 9887,
+        "sha256": "46a338858b78dc289785a43e9270f139434ec022cb230fc840ec7bdd3279b5a9"
       }
     ],
     "suiteStatus": null
@@ -2812,6 +2812,8 @@
     "POST /api/office/mob/overeenkomst",
     "POST /api/office/mob/proef",
     "POST /api/office/mob/storing",
+    "POST /api/office/moderatie",
+    "POST /api/office/moderatie/beslis",
     "POST /api/office/muziek",
     "POST /api/office/muziek/beslis",
     "POST /api/office/nudge",
@@ -4277,6 +4279,7 @@
     "POST /api/staff/inzetbaarheid",
     "POST /api/staff/klok/correctie",
     "POST /api/staff/klok/overzicht",
+    "POST /api/staff/leave/beter",
     "POST /api/staff/leave/request",
     "POST /api/staff/mine",
     "POST /api/staff/mob/cdt/aanmelden",

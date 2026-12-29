@@ -797,3 +797,8 @@ De historische testselectie en tekstuele referentiezoeker van de Envelope
 gebruiken nog andere padprotocollen; daarvoor wordt hier geen volledige
 paddekking geclaimd. Een geslaagde overlapcontrole geeft geen onafhankelijke
 reparatiegoedkeuring en maakt beperkte testselectie niet toegestaan.
+
+Gerichte bronmutatie: 25 worktreeproeven groen, vier assertiefouten wanneer de
+padverzameling opnieuw op nieuwe regels wordt gesplitst, opnieuw 25 groen na
+herstel. De bestaande mutatiemotor registreert dit; de gevallen zijn door de
+bouwer gemaakt en vormen geen onafhankelijk examen.

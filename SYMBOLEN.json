@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "8bf2cb41c",
-  "seconden": 7.2,
+  "commit": "0f9b846b7",
+  "seconden": 7,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -919,6 +919,7 @@
     "public/apps/schoolpartner/vragenbank-invoer.js",
     "public/apps/schoolpartner/vragenbank-school.js",
     "public/apps/schoolpartner/vragenbank.js",
+    "public/apps/schoolpartner/watals.js",
     "public/apps/service-bel-tekst.js",
     "public/apps/service-bel.js",
     "public/apps/spelscherm.js",
@@ -7200,6 +7201,8 @@
     "server/school/vraag-regels.js",
     "server/school/vragenbank.js",
     "server/school/waarneming.js",
+    "server/school/watals-regels.js",
+    "server/school/watals.js",
     "server/school/webhook.js",
     "server/school/zorg.js",
     "server/scim/filter.js",
@@ -8927,18 +8930,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7291,
-  "gelezen": 6950,
+  "bestandenGezien": 7294,
+  "gelezen": 6953,
   "nietGelezen": 341,
   "waarvanBundeldeel": 341,
   "waarvanParsefout": 0,
-  "symbolen": 33993,
-  "bestandenMetUitvoer": 5796,
-  "uitvoerMetNamen": 2617,
+  "symbolen": 34025,
+  "bestandenMetUitvoer": 5798,
+  "uitvoerMetNamen": 2618,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3166,
-  "zonderUitvoer": 1154,
-  "requireKanten": 11199
+  "uitvoerZonderNamen": 3167,
+  "zonderUitvoer": 1155,
+  "requireKanten": 11201
  },
  "nietGelezen": [
   {
@@ -256945,7 +256948,8 @@
     "namen": null
    },
    "requires": [
-    "server/school/bijlage-regels.js"
+    "server/school/bijlage-regels.js",
+    "server/school/watals.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -260691,6 +260695,164 @@
     "server/school/klas.js",
     "server/school/poorten.js",
     "server/school/verbonden.js"
+   ]
+  },
+  {
+   "bestand": "server/school/watals-regels.js",
+   "symbolen": [
+    {
+     "naam": "minuut",
+     "soort": "pijl",
+     "lijn": 14,
+     "geexporteerd": false
+    },
+    {
+     "naam": "les",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": false
+    },
+    {
+     "naam": "lessenVan",
+     "soort": "pijl",
+     "lijn": 20,
+     "geexporteerd": true
+    },
+    {
+     "naam": "raakt",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": false
+    },
+    {
+     "naam": "uren",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": false
+    },
+    {
+     "naam": "lokaalNaam",
+     "soort": "pijl",
+     "lijn": 23,
+     "geexporteerd": false
+    },
+    {
+     "naam": "teamVan",
+     "soort": "pijl",
+     "lijn": 24,
+     "geexporteerd": false
+    },
+    {
+     "naam": "toon",
+     "soort": "pijl",
+     "lijn": 25,
+     "geexporteerd": false
+    },
+    {
+     "naam": "zonderRooster",
+     "soort": "pijl",
+     "lijn": 28,
+     "geexporteerd": true
+    },
+    {
+     "naam": "leerlingen",
+     "soort": "functie",
+     "lijn": 32,
+     "geexporteerd": true
+    },
+    {
+     "naam": "uitval",
+     "soort": "functie",
+     "lijn": 54,
+     "geexporteerd": true
+    },
+    {
+     "naam": "vrijBij",
+     "soort": "pijl",
+     "lijn": 63,
+     "geexporteerd": false
+    },
+    {
+     "naam": "lokalenVan",
+     "soort": "pijl",
+     "lijn": 78,
+     "geexporteerd": true
+    },
+    {
+     "naam": "lokaalDicht",
+     "soort": "functie",
+     "lijn": 83,
+     "geexporteerd": true
+    },
+    {
+     "naam": "budget",
+     "soort": "functie",
+     "lijn": 96,
+     "geexporteerd": true
+    },
+    {
+     "naam": "som",
+     "soort": "pijl",
+     "lijn": 99,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "budget",
+     "leerlingen",
+     "lessenVan",
+     "lokaalDicht",
+     "lokalenVan",
+     "uitval",
+     "zonderRooster"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/school/watals.js"
+   ]
+  },
+  {
+   "bestand": "server/school/watals.js",
+   "symbolen": [
+    {
+     "naam": "getal",
+     "soort": "pijl",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "fout",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "klaar",
+     "soort": "pijl",
+     "lijn": 20,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "roosterGat",
+     "soort": "pijl",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/school/watals-regels.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/school/directie.js"
    ]
   },
   {
@@ -305865,7 +306027,7 @@
     {
      "naam": "rapport",
      "soort": "functie",
-     "lijn": 113,
+     "lijn": 116,
      "geexporteerd": "onbekend"
     }
    ],
@@ -307666,6 +307828,87 @@
      "naam": "keuzes",
      "soort": "functie",
      "lijn": 104,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": null,
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": []
+  },
+  {
+   "bestand": "public/apps/schoolpartner/watals.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "functie",
+     "lijn": 8,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "getal",
+     "soort": "functie",
+     "lijn": 9,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "meer",
+     "soort": "functie",
+     "lijn": 10,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "rij",
+     "soort": "functie",
+     "lijn": 11,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "invoer",
+     "soort": "functie",
+     "lijn": 12,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "kiezer",
+     "soort": "functie",
+     "lijn": 15,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "velden",
+     "soort": "functie",
+     "lijn": 21,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lesrij",
+     "soort": "functie",
+     "lijn": 29,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "lijst",
+     "soort": "functie",
+     "lijn": 31,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "reken",
+     "soort": "functie",
+     "lijn": 65,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "w",
+     "soort": "functie",
+     "lijn": 66,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "wissel",
+     "soort": "functie",
+     "lijn": 84,
      "geexporteerd": "onbekend"
     }
    ],

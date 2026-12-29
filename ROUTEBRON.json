@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T12:00:27.896Z",
-  "commit": "8bf2cb41c",
+  "op": "2026-12-29T12:22:37.636Z",
+  "commit": "0f9b846b7",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -5633,6 +5633,8 @@
     "server/school/vraag-regels.js",
     "server/school/vragenbank.js",
     "server/school/waarneming.js",
+    "server/school/watals-regels.js",
+    "server/school/watals.js",
     "server/school/webhook.js",
     "server/school/zorg.js",
     "server/scim/filter.js",
@@ -7098,9 +7100,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5831,
+  "routerRoutes": 5832,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5827,
+  "routerRoutesMetBestand": 5828,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7108,7 +7110,7 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 802,
+  "alleenRouter": 803,
   "alleenBron": 335,
   "toetsbaarPct": 86.2
  },
@@ -8499,6 +8501,7 @@
   "POST /api/foundation/school/vraag/lees",
   "POST /api/foundation/school/vraag/lijst",
   "POST /api/foundation/school/vraag/weg",
+  "POST /api/foundation/school/watals",
   "POST /api/foundation/school/webhook/lijst",
   "POST /api/foundation/school/webhook/proef",
   "POST /api/foundation/school/webhook/weg",
@@ -19252,7 +19255,7 @@
   {
    "route": "POST /api/foundation/school/directie/mededeling",
    "bestand": "server/school/directie.js",
-   "regel": 61,
+   "regel": 63,
    "samengesteld": false
   },
   {
@@ -20585,6 +20588,12 @@
    "route": "POST /api/foundation/school/vraag/weg",
    "bestand": "server/school/vragenbank.js",
    "regel": 123,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/foundation/school/watals",
+   "bestand": "server/school/watals.js",
+   "regel": 12,
    "samengesteld": false
   },
   {

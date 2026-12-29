@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5827,
-    "mutationContracts": 5698,
+    "routes": 5828,
+    "mutationContracts": 5699,
     "screens": 330
   },
   "classifications": [
@@ -3994,6 +3994,7 @@
       "server/school/vraag-deel.js",
       "server/school/vragenbank.js",
       "server/school/waarneming.js",
+      "server/school/watals.js",
       "server/school/webhook.js",
       "server/school/zorg.js",
       "server/scim/groep-sync.js",
@@ -5257,6 +5258,7 @@
       "server/school/rapport-tekst.js",
       "server/school/toets.js",
       "server/school/verlof.js",
+      "server/school/watals-regels.js",
       "server/scim/groepen.js",
       "server/scim/sleutels.js",
       "server/seed/genres-lijst-b.js",
@@ -8999,6 +9001,7 @@
       "server/school/verlof.js",
       "server/school/vragenbank.js",
       "server/school/waarneming.js",
+      "server/school/watals.js",
       "server/school/webhook.js",
       "server/school/zorg.js",
       "server/scim/groepen.js",
@@ -18752,10 +18755,10 @@
         "/api/foundation"
       ],
       "behaviourEvidence": {
-        "routeCount": 425,
-        "mutationRoutes": 397,
-        "declaredMutationSemantics": 198,
-        "sourceFileCount": 104,
+        "routeCount": 426,
+        "mutationRoutes": 398,
+        "declaredMutationSemantics": 199,
+        "sourceFileCount": 105,
         "kernelDependencyCount": 160,
         "screenCount": 26,
         "sourceFiles": [
@@ -18776,7 +18779,7 @@
           "server/foundation/gezinsuitnodiging.js",
           "server/foundation/gezondheidstoestemming.js"
         ],
-        "sourceFilesOmitted": 88,
+        "sourceFilesOmitted": 89,
         "kernelDependencies": [
           "server/kern/agenda-ics.js",
           "server/kern/agenda-idempotentie.js",
@@ -18898,10 +18901,10 @@
         "/api/foundation/school"
       ],
       "behaviourEvidence": {
-        "routeCount": 272,
-        "mutationRoutes": 271,
-        "declaredMutationSemantics": 147,
-        "sourceFileCount": 77,
+        "routeCount": 273,
+        "mutationRoutes": 272,
+        "declaredMutationSemantics": 148,
+        "sourceFileCount": 78,
         "kernelDependencyCount": 140,
         "screenCount": 0,
         "sourceFiles": [
@@ -18922,7 +18925,7 @@
           "server/school/directie.js",
           "server/school/dossier.js"
         ],
-        "sourceFilesOmitted": 61,
+        "sourceFilesOmitted": 62,
         "kernelDependencies": [
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",

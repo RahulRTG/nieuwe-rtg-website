@@ -1,16 +1,16 @@
 {
  "stempel": {
-  "op": "2026-12-29T12:00:19.219Z",
-  "commit": "8bf2cb41c",
+  "op": "2026-12-29T12:22:29.740Z",
+  "commit": "0f9b846b7",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
   "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute ZONDER bewakerslaag: roept de handler een bekende gezagsfunctie aan, en gebeurt dat voor het eerste antwoord? Dit is geen oordeel over de controle zelf -- alleen of er een staat. Zie de kop van scripts/handlerwacht.js voor de drie uitkomsten en waarom nietGelezen apart telt.",
  "gemeten": {
-  "zonderBewakerslaag": 731,
-  "bewaakt": 643,
+  "zonderBewakerslaag": 732,
+  "bewaakt": 644,
   "openbaarMetReden": 45,
   "eigenControle": 26,
   "sleutelDoorgegeven": 10,
@@ -52,7 +52,7 @@
   },
   {
    "naam": "poort",
-   "aantal": 107
+   "aantal": 108
   },
   {
    "naam": "klasVan",
@@ -2247,7 +2247,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/directie/mededeling",
-   "bestand": "server/school/directie.js:61",
+   "bestand": "server/school/directie.js:63",
    "staat": "bewaakt",
    "wacht": "schoolVan"
   },
@@ -3577,6 +3577,12 @@
    "bestand": "server/school/vragenbank.js:123",
    "staat": "bewaakt",
    "wacht": "klasVan"
+  },
+  {
+   "sleutel": "POST /api/foundation/school/watals",
+   "bestand": "server/school/watals.js:12",
+   "staat": "bewaakt",
+   "wacht": "poort"
   },
   {
    "sleutel": "POST /api/foundation/school/webhook/lijst",

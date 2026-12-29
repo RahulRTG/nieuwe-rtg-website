@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T12:00:27.896Z",
-   "commit": "8bf2cb41c",
+   "op": "2026-12-29T12:22:37.636Z",
+   "commit": "0f9b846b7",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -5635,6 +5635,8 @@
      "server/school/vraag-regels.js",
      "server/school/vragenbank.js",
      "server/school/waarneming.js",
+     "server/school/watals-regels.js",
+     "server/school/watals.js",
      "server/school/webhook.js",
      "server/school/zorg.js",
      "server/scim/filter.js",
@@ -7090,7 +7092,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "dc757f3da82b03a2",
+  "ROUTEBRON.json": "cb9baaa4451bf533",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7172,10 +7174,10 @@
   }
  },
  "telling": {
-  "capabilities": 5720,
+  "capabilities": 5721,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 36,
+  "zonderHerhaalproef": 37,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -20620,7 +20622,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/directie.js",
-    "regel": 61,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -23526,6 +23528,19 @@
     "samengesteld": false
    },
    "herhaling": "beschermd",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/foundation/school/watals",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/school/watals.js",
+    "regel": 12,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"

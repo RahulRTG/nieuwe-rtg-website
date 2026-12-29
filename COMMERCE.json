@@ -2,7 +2,7 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3804,
+    "bestanden": 3806,
     "domeinenTotaal": 907,
     "koopbareVormen": 695,
     "koopbareDomeinen": 143,
@@ -69,7 +69,7 @@
   ],
   "perWerkwoord": {
     "toon": 101,
-    "prijs": 49,
+    "prijs": 50,
     "beschikbaarheid": 61,
     "reserveer": 41,
     "bevestig": 70,
@@ -287,6 +287,29 @@
         "bevestig": "afkoopsom",
         "lever": "levering",
         "annuleer": "vervalMs"
+      },
+      "telt": 7
+    },
+    {
+      "domein": "school",
+      "heeft": {
+        "toon": true,
+        "prijs": true,
+        "beschikbaarheid": true,
+        "reserveer": true,
+        "bevestig": true,
+        "lever": true,
+        "annuleer": true,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "beeld",
+        "prijs": "som",
+        "beschikbaarheid": "knopen",
+        "reserveer": "inhoud",
+        "bevestig": "akkoord",
+        "lever": "bezorg",
+        "annuleer": "vervalt"
       },
       "telt": 7
     },
@@ -595,28 +618,6 @@
         "reserveer": "annuleerClaim",
         "bevestig": "boekingStatus",
         "annuleer": "annuleerClaim"
-      },
-      "telt": 6
-    },
-    {
-      "domein": "school",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": true,
-        "reserveer": true,
-        "bevestig": true,
-        "lever": true,
-        "annuleer": true,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "beeld",
-        "beschikbaarheid": "knopen",
-        "reserveer": "inhoud",
-        "bevestig": "akkoord",
-        "lever": "bezorg",
-        "annuleer": "vervalt"
       },
       "telt": 6
     },

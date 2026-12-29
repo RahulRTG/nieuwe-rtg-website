@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T11:53:32.338Z",
-  "commit": "82a50d51",
+  "op": "2026-12-29T12:27:44.432Z",
+  "commit": "9c8cbe86",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -3831,6 +3831,7 @@
     "server/kern/vertegenwoordiging/handelen.js",
     "server/kern/vertegenwoordiging/index.js",
     "server/kern/vertegenwoordiging/jeugd-acties.js",
+    "server/kern/vertegenwoordiging/jeugd-lezen.js",
     "server/kern/vertegenwoordiging/jeugd-tekent.js",
     "server/kern/vertegenwoordiging/jeugd.js",
     "server/kern/vertegenwoordiging/machtiging-gebruik.js",

@@ -69,6 +69,13 @@ test('een collega leest mee, en het oordeel geldt voor de tekst die hij las', as
   assert.deepEqual([s.stand, s.naam, s.opmerking], ['akkoord', 'Meester Sam', 'Mooi.']);
   assert.equal(await teLezen(m.id), undefined);
 
+  // heen naar een andere tekst en terug: hetzelfde oordeel is dan weer nieuw
+  const zet = (tekst) => kl('module/zet', { moduleId: m.id, titel: 'Breuken', stukken: stukken(tekst) });
+  await zet('Heen.'); await kl(VRAAG, { moduleId: m.id }); await zet('Eerste tekst.');
+  assert.equal((await stand(m.id)).stand, 'gevraagd');
+  await oordeel(meester, sch, await teLezen(m.id), { opmerking: 'Mooi.' });
+  assert.equal((await stand(m.id)).stand, 'akkoord');
+
   // een dag vooruit zetten verandert de les niet, een andere tekst wel
   await kl('module/zet', { moduleId: m.id, titel: 'Breuken', vanaf: '2099-01-01', stukken: stukken('Eerste tekst.') });
   assert.equal((await stand(m.id)).stand, 'akkoord');

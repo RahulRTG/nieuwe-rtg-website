@@ -1095,3 +1095,12 @@ attestatie tegen een vijandige host, gemanipuleerde moduleloader of wijziging di
 tussen controles wordt aangebracht en teruggedraaid. De volledige transitieve
 afhankelijkheidssluiting is hiermee niet opnieuw gekwalificeerd. Onafhankelijke
 beoordeling en de resterende CURE-vermogens blijven afzonderlijk nodig.
+
+
+De bestaande mutatiemotor kwalificeerde op broncommit
+`ecc587ff1` alle drie de regressies zonder skips: vergelijking 58 groen / 2 rood
+onder mutatie / 58 groen na herstel; historie 28/2/28; transformatie 28/2/28.
+De mutant herstelt precies de per-aanroep-bronidentiteit. `MUTATIES.json` verwijst
+naar deze nieuwe, brongebonden uitslagen. Oudere patroon-, budget- en
+herstelmutaties blijven historische metingen in Git; de gewijzigde bronhashes
+maken daarvan geen nieuwe kwalificatie van deze bron.

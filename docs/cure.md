@@ -869,3 +869,20 @@ tellen die voorwaarde nu naast de rijvoorwaarden en weigeren expliciet een
 profiel zonder die eis. Alle 89 ketenproeven slagen. Geen productvoorwaarde of
 uitvoeringscontrole is verwijderd. Registers worden via hun bestaande eigenaar
 opnieuw afgeleid; de oorspronkelijke rode ronde blijft bewaard.
+
+De extra CI-only-classificatie bleek te ontstaan doordat de lokale keten de
+nieuwe CURE-basisexpressie niet kende. De bestaande gesloten herleidingstabel
+ondersteunt nu uitsluitend het exacte veld en de exacte expressie in de
+`workflow_dispatch`-vorm. PR- en push-bases worden niet leeggemaakt, voorwaarden
+en shelloverschrijvingen blijven blokkeren, en meerdere waarden moeten bij
+dezelfde gebeurtenis horen. Dit hergebruikt de bestaande parser en guards.
+GitHub documenteert de lege waarde van ontbrekende contextvelden in de
+[contextreferentie](https://docs.github.com/en/actions/reference/workflows-and-actions/contexts);
+de beperking tot dispatch gebruikt de
+[gedocumenteerde gebeurtenis](https://docs.github.com/en/webhooks/webhook-events-and-payloads#workflow_dispatch).
+
+De eerste positieve dispatchproef faalde op de oude tabel. Na herstel slagen
+313 gecombineerde CURE-, CI-model- en voorbereidingsproeven zonder skips op
+Node 26.15.1, de exacte repositoryversie. Deze runtime is via de officiële
+distributie opgehaald en tegen haar gepubliceerde SHA-256 gecontroleerd. De
+eerdere Node 26.15.0-resultaten blijven historische, afzonderlijke metingen.

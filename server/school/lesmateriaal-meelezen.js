@@ -31,7 +31,7 @@ function standVan(m) {
 
 const MOET = 'Uw school laat een collega meelezen voordat de klas een module ziet. Bewaar hem als concept en vraag een collega.';
 
-module.exports = (sctx, { zoek }) => {
+module.exports = (sctx, { zoek, teksten }) => {
   const { router, save, nu, schoon, eigenVeld, klasVan, schoolVan, personeelVan, K, S } = sctx;
   const { schoolVanKlas, wie } = require('./vraag-bank')({ S, eigenVeld });
 
@@ -66,7 +66,7 @@ module.exports = (sctx, { zoek }) => {
     for (const k of Object.values(K())) if (k.schoolCode === v.sch.code) for (const m of k.modules || [])
       if (open(m) && !vanJezelf(k, m, v.p)) uit.push({ klasCode: k.code, klas: k.naam, moduleId: m.id, titel: m.titel, intro: m.intro, merk: merkVan(m),
         gevraagdDoor: m.meelees.vraag.naam, at: m.meelees.vraag.at,
-        stukken: m.stukken.map(s => ({ soort: s.soort, titel: s.titel, tekst: s.tekst, url: s.url, gebruik: s.gebruik })) });
+        stukken: m.stukken.map(s => Object.assign({ soort: s.soort, titel: s.titel, tekst: s.tekst, url: s.url, gebruik: s.gebruik }, teksten.erbij(k, s))) });
     uit.sort((a, b) => String(a.at).localeCompare(String(b.at)));
     res.json({ ok: true, modules: uit.slice(0, 50), aantal: uit.length });
   });

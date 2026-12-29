@@ -65,14 +65,14 @@ function rights(ctx) {
   }
   M.fail('UNKNOWN_ACTION', 'Onbekende rechtenhandeling.');
 }
-function educationApplicable(g, edition, nodeIds, publisher, academyOrganization, academyContext, at) {
+function educationApplicable(g, edition, nodeIds, publisher, purpose, at) {
   return active(g, at) && g.grantee === publisher && g.actions.includes('education') &&
-    g.purpose === `education.internal:${academyOrganization}:${academyContext}` && g.languages.includes(edition.language) &&
+    g.purpose === purpose && g.languages.includes(edition.language) &&
     (g.territories.includes('WORLD') || g.territories.includes(edition.territory)) && g.scope.type === 'edition-nodes' &&
     g.scope.id === edition.id && nodeIds.every(id => g.scope.nodeIds.includes(id)) && g.conditions.attributionRequired === true;
 }
-function missingEducation(w, edition, nodeIds, agreement, academyOrganization, academyContext, at) {
+function missingEducation(w, edition, nodeIds, agreement, purpose, at) {
   return agreement.rightsHolders.filter(holder => !Object.values(w.grants).some(g => g.grantor === holder &&
-    educationApplicable(g, edition, nodeIds, agreement.publisher, academyOrganization, academyContext, at)));
+    educationApplicable(g, edition, nodeIds, agreement.publisher, purpose, at)));
 }
 module.exports = { rights, applicable, active, educationApplicable, missingEducation, ACTIONS };

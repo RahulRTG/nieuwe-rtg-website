@@ -26,7 +26,9 @@ function workspace(w) {
       language: e.language, changeSummary: e.changeSummary, status: e.status, contentHash: e.contentHash,
       snapshotHash: e.snapshotHash, createdAt: e.createdAt, frozenAt: e.frozenAt, releasedAt: e.releasedAt,
       distribution: e.distribution, warnings: e.warnings }))),
-    activeAgreementId: w.activeAgreementId
+    activeAgreementId: w.activeAgreementId,
+    publisher: (w.agreements[w.activeAgreementId] || {}).publisher || null,
+    schoolReleases: require('./education-school').summary(w)
   };
 }
 

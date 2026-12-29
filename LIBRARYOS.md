@@ -165,6 +165,22 @@ onzeker: 503 `OUTCOME_UNKNOWN`; herhaal exact dezelfde invoer en operatie-ID.
 Herhaling met andere payload, actie of verwachte revisie: 409 `REPLAY_CONFLICT`.
 Een succesvol herhaald verzoek heeft geen tweede gevolg.
 
+## Lezen in de lessen van een school (29 december 2026)
+
+Besluit van de eigenaar. `education.release-school` geeft geselecteerde onderdelen van
+een vrijgegeven editie vrij om te lezen, voor precies een schoolcode.
+
+- Eigen doel in de rechtenverlening: `education.school:<schoolcode>`. Een verlening voor
+  een Academy (`education.internal:…`) telt hier niet, want leerlingen zijn een ander
+  publiek. Elke rechthebbende geeft dit zelf; alleen de publisher geeft vrij.
+- Alleen lezen, met bronvermelding. Geen bewerkingen en geen AI-gebruik.
+- School bewaart de verwijzing en vraagt de tekst bij elke keer openen op. Na
+  terugtrekken van de vrijgave, de editie of een recht komt hij niet meer.
+- LibraryOS krijgt niet te horen welke klas of leerling leest, en er wordt niets over
+  het lezen bewaard. De Reader zelf blijft dicht voor leerlingen.
+- LibraryOS kent de scholen niet en controleert de schoolcode dus niet. RTG beoordeelt de
+  tekst niet; de docent leest hem voordat de klas hem ziet.
+
 ## Opslag, migratie, audit en events
 
 Eén nieuwe eigen collectie `libraryKernel`, schemaversie 1, via bestaande

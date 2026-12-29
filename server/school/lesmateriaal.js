@@ -30,7 +30,8 @@ module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, eigenVeld, klasVan } = sctx;
   const vandaag = () => datumIn(datum());
   const zoek = (k, id) => (k.modules || []).find(m => m.id === String(id || '')) || null;
-  const meelezen = maakMeelezen(sctx, { zoek }); // een collega kijkt eerst, als de school dat wil
+  const teksten = require('./lestekst')(sctx); // uit LibraryOS: alleen de verwijzing
+  const meelezen = maakMeelezen(sctx, { zoek, teksten }); // een collega kijkt eerst, als de school dat wil
 
   /* Geeft { stukken } of { error }. Een bestaand stuk houdt zijn id, anders is
      alles wat een leerling had afgevinkt na een tikfoutcorrectie weer open. */
@@ -55,6 +56,13 @@ module.exports = (sctx) => {
         if (!b) return { error: 'Deze ' + soort + ' staat niet in deze klas.' };
         if (b.soort === 'mo') return { error: 'Een mondelinge toets neemt u zelf af; die hoort niet in een module.' };
         s.ref = b.id; s.titel = s.titel || b.titel || b.naam;
+      }
+      if (soort === 'tekst') {
+        s.ref = String(x.ref || '');
+        const t = teksten.haal(k, s.ref);
+        // wat al in de les stond, mag blijven staan; het is dan dicht voor de klas
+        if (t.dicht && !(bekend && bekend.ref === s.ref)) return { error: t.dicht };
+        s.titel = s.titel || t.titel;
       }
       if (!s.titel) return { error: 'Geef elk stuk een titel.' };
       stukken.push(s);
@@ -112,7 +120,7 @@ module.exports = (sctx) => {
     const t = nu();
     res.json({ ok: true, leerlingen: (k.leerlingen || []).length, school: !!k.schoolCode, meelezenMoet: meelezen.moet(k),
       modules: (k.modules || []).map(m => ({ id: m.id, titel: m.titel, intro: m.intro, vanaf: m.vanaf, na: m.na,
-        zichtbaar: m.zichtbaar, stukken: m.stukken, lijn: lijnNaam(k, m), meelees: maakMeelezen.standVan(m),
+        zichtbaar: m.zichtbaar, stukken: m.stukken.map(s => Object.assign({}, s, teksten.erbij(k, s))), lijn: lijnNaam(k, m), meelees: maakMeelezen.standVan(m),
         af: m.stukken.length ? (k.leerlingen || []).filter(l => moduleAf(k, m, l.sleutel, t)).length : 0 })),
       uitleg: 'U ziet hoeveel leerlingen een module af hebben, niet wie of hoe lang ze keken.' });
   });
@@ -145,7 +153,7 @@ module.exports = (sctx) => {
       uitleg: 'Overgenomen als concept, zonder werk van leerlingen.' + (overgeslagen ? ' ' + overgeslagen + ' toets(en) zijn niet meegekomen; zet die in deze klas zelf klaar.' : '') });
   });
 
-  require('./lesmateriaal-leerling')(sctx, { zoek, vandaag });
+  require('./lesmateriaal-leerling')(sctx, { zoek, vandaag, teksten });
   require('./ai-concept')(sctx); // AI bereidt voor, de leraar kijkt na
   require('./vragenbank')(sctx); // eigen toetsvragen, ook uit een ander systeem
   require('./invoer')(sctx, { leesModule, max: MAX_MODULES });

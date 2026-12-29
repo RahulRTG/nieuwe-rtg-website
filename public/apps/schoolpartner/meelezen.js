@@ -7,7 +7,7 @@ window.SPart = window.SPart || {};
 (function () {
   'use strict';
   var P = window.SPart;
-  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets' };
+  var SOORT = { uitleg: 'Uitleg', link: 'Link', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Tekst uit LibraryOS' };
   var LAATST = {};
 
   P.meeleesModule = {
@@ -42,6 +42,7 @@ window.SPart = window.SPart || {};
     return '<div class="item"><span><b>' + esc(s.titel || s.ref || SOORT[s.soort]) + '</b> <span class="stil">' + esc(SOORT[s.soort] || s.soort) +
       (s.gebruik ? ' &middot; van ' + esc(s.gebruik.houder) : '') + '</span>' +
       (s.tekst ? '<br><span class="ds-schooltekst">' + esc(s.tekst) + '</span>' : '') +
+      window.SPart.herkomst.lezen(s) +
       (s.url ? '<br><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">' + esc(s.url) + '</a>' : '') + '</span></div>';
   }
 

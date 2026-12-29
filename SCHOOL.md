@@ -1275,6 +1275,14 @@ leerdoel; `school/ai-concept.js` geeft dat als voorstel terug en bewaart niets.
 Gemeten met een nagebootste modelserver (`test/schoolaiconcept.test.js`). Hoe goed de
 lessen van een echt model zijn, is nog niet beoordeeld.
 
+### Een tekst uit LibraryOS in een les
+
+Een maker geeft een tekst vrij voor een school (`LIBRARYOS.md`); de docent zet hem in een
+module (`school/lestekst.js`). School bewaart alleen de verwijzing. Trekt de maker hem
+terug, dan ziet de klas meteen dat hij dicht is en gaat de les verder. Er is geen knop
+"gelezen" bij zo'n tekst, want wij houden niet bij wie las. Een leerling met een
+schermafdruk of kopie houdt die; dat kan techniek niet terughalen.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1285,7 +1293,7 @@ en het meten van klikgedrag.
 klas. Dat raakt de kinderbescherming.
 
 *Nog niet gebouwd:* aantekeningen in een document,
-LTI en SCORM, videolessen via een externe dienst, een koppeling met LibraryOS (dat laat nog geen leerlingen toe) en lesstof die AI
+LTI en SCORM, videolessen via een externe dienst,  lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 
 ---
@@ -1355,7 +1363,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 1. Official Curriculum Registry | de Fabric: `kern/leerstof-officieel.js` | **nieuw**, met twee vakken (po): Nederlands uit 2026 (19 doelzinnen), en rekenen en wiskunde uit 2026 (15) met de reeks van 2006 (11) ernaast. Er stonden alleen losse labels als `1F`, zonder bron |
 | 2. Universal Knowledge | de Fabric | 195 leerdoelen met voorkennis; geen versie per leerdoel |
 | 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen, en een collega van dezelfde school kan meelezen vóór publicatie; geen vakinhoudelijke redactie |
-| 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
+| 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; een docent kan een vrijgegeven tekst in een les zetten (29 december 2026) |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | **uitgebreid**: School heeft eigen leerlijnen en cursussen, van concept tot in de klas (§17). Geen diploma's, studiepunten of inschrijving over klassen heen |
 | 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een vragenbank per klas en een voor de hele school (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. |
 | 7. Simulation Studio | scenario's in het Leerhuis, Magnaat | geen ingang vanuit School |

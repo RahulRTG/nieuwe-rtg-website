@@ -123,6 +123,7 @@ function maakVoorzieningen() {
     [p('invoer/lees')]: vak(async () => ({ naam: 'les.docx', dataUrl: WORD })),
     [p('invoer/neem')]: vak(async () => ({ modules: [{ titel: vers('les'), stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }],
       gebruik: { grond: 'eigen-werk', houder: 'Juf Vos' } })),
+    [p('tekst/lijst')]: vak(async () => ({})),
     [p('ai-concept')]: vak(async () => ({ wat: 'les', doel: 'rekenen.g3.optellen-tot-20' })),
     [p('vraag/bewaar')]: vak(async () => ({ vragen: [{ doel: 'rekenen.g3.optellen-tot-20', vraag: vers('vraag'), antwoord: '4' }] })),
     [p('vraag/lees')]: vak(async () => ({ dataUrl: VRAGEN })),

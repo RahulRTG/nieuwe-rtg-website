@@ -12,11 +12,12 @@
     });
   };
   var wortel = null, OPEN = {};
-  var SOORT = { uitleg: 'Lezen', link: 'Bekijken', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets' };
+  var SOORT = { uitleg: 'Lezen', link: 'Bekijken', doel: 'Leerdoel', opdracht: 'Opdracht', toets: 'Toets', tekst: 'Lezen' };
 
   function stuk(x, m, s, ouder) {
     var binnen = s.dicht ? '<div class="mini">' + esc(s.dicht) + ' Je hoeft hier niets mee.</div>'
       : s.soort === 'uitleg' ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>'
+      : s.soort === 'tekst' ? s.delen.map(function (d) { return '<div><b>' + esc(d.titel) + '</b></div><div class="ds-schooltekst">' + esc(d.tekst) + '</div>'; }).join('') + '<div class="mini">Bron: ' + esc(s.bron) + '</div>'
       : s.soort === 'link' ? '<div class="mini"><a href="' + esc(s.url) + '" target="_blank" rel="noopener noreferrer">Open ' + esc(new URL(s.url).hostname) + '</a> (buiten RTG)</div>'
       : s.soort === 'doel' ? '<div class="ds-schooltekst">' + esc(s.tekst) + '</div>' + (s.uitleg || []).map(function (u) {
           return '<details class="mini"><summary>Leg het anders uit</summary><div class="ds-schooltekst">' + esc(u) + '</div></details>';
@@ -25,7 +26,7 @@
     // wie iets overneemt, noemt de maker; ook voor de klas
     if (s.gebruik && !s.dicht) binnen += '<div class="mini">Bron: ' + esc(s.gebruik.houder) + '</div>';
     if (s.ai) binnen += '<div class="mini">Voorbereid met AI, nagekeken door je leraar.</div>';
-    return '<div class="h-my40"><b>' + esc(s.titel) + '</b> <span class="mini">' + SOORT[s.soort] + (s.af && !s.dicht ? ' · af' : '') + '</span>' + binnen +
+    return '<div class="h-my40"><b>' + esc(s.titel) + '</b> <span class="mini">' + SOORT[s.soort] + (s.af && !s.dicht && s.soort !== 'tekst' ? ' · af' : '') + '</span>' + binnen +
       (s.zelfAf && !ouder && !s.dicht ? '<button class="knop grijs mini" data-stuk="' + esc(x.klas.code) + '|' + esc(m.id) + '|' + esc(s.id) + '|' + (s.af ? '0' : '1') + '">' +
         (s.af ? 'Zet weer open' : 'Dit heb ik gedaan') + '</button>' : '') + '</div>';
   }

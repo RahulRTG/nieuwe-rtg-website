@@ -9,7 +9,8 @@
    - wat de school heeft gevraagd, als de leerling in een klas zit
      (school/dag.js voegt dat vooraan toe);
    - wie lang weg was, haalt eerst op wat hij nu nodig heeft
-     (kern/leerstof-hervat.js).
+     (kern/leerstof-hervat.js);
+   - wie een startcheck deed, begint waar die uitkwam (kern/leerstof-startpunt.js).
 
    DEZE MODULE KRIJGT GEEN db EN GEEN save. Dat is geen vergetelheid maar de
    kern van het ontwerp: een dagplan wordt telkens opnieuw UITGEREKEND en nooit
@@ -29,6 +30,7 @@
       een uitnodiging is en geen bevel van een machine. */
 const { oefenbaar, pad } = require('./leerstof-fabric');
 const { wasWeg, oudeVoorkennis, nieuweUitgave } = require('./leerstof-hervat');
+const { gekend, begin, peilbaar } = require('./leerstof-startpunt');
 const { datum } = require('../lib/klok');
 const MAX_HERHALEN = 3;
 const MAX_VERDER = 3;
@@ -71,10 +73,12 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE, nu = () => datum().to
       let: 'Je staat nog niet op de ladder. Kies eerst je fase; daarna staat hier elke dag wat er klaarstaat.',
       uitleg: 'Dit is een voorstel voor vandaag en geen opdracht.' };
 
+    // wat iemand in de startcheck liet zien, telt mee als voorkennis en niet als behaald
+    const kennis = gekend(behaald, pas.startpunt, DOELEN);
     const tijd = nu(), weg = wasWeg(behaald, tijd), lijn = lijnVan(fase);
     const zet = (soort, id, waarom) => stukken.push({ soort, doel: id, naam: DOELEN[id].naam, vak: DOELEN[id].vak, waarom });
     // open doelen waarvan de voorkennis af is; een opdracht komt van de leraar en staat dan bij `extra`
-    const klaar = lijn.filter(id => oefenbaar(DOELEN[id]) && !behaald[id] && kanNu(DOELEN[id], behaald));
+    const klaar = lijn.filter(id => oefenbaar(DOELEN[id]) && !kennis[id] && kanNu(DOELEN[id], kennis));
 
     /* Voorkennis die lang niet is gezien, gaat voor op het nieuwe doel dat erop
        staat. `voor` onthoudt bij elk stuk waar het nodig voor is. */
@@ -95,8 +99,15 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE, nu = () => datum().to
         (uitgave ? ' De officiele eis hierbij is intussen vernieuwd. Wat je eerder liet zien, blijft staan.' : ''));
     }
 
+    // na een startcheck: per vak waar je begint
+    const start = pas.startpunt || {};
+    for (const vak of Object.keys(start)) {
+      const id = begin(vak, fase.id, kennis, DOELEN, start[vak].niet);
+      if (id && stukken.length < MAX_STUKKEN) zet('verder', id, 'Vanaf je startcheck is dit aan de beurt bij ' + vak + '.');
+    }
+
     // dan waar je gebleven bent
-    const verder = klaar.filter(id => !oudeVoorkennis(DOELEN[id], behaald, tijd).some(v => voor.has(v)));
+    const verder = klaar.filter(id => !oudeVoorkennis(DOELEN[id], behaald, tijd).some(v => voor.has(v)) && !stukken.some(s => s.doel === id));
     for (const id of verder.slice(0, MAX_VERDER)) {
       if (stukken.length >= MAX_STUKKEN) break;
       zet('verder', id, 'Hier ben je gebleven, en alles wat hieronder ligt is af.');
@@ -106,8 +117,8 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE, nu = () => datum().to
        lijn zelf niets aan de beurt. Dan staat hier de onderste open steen. */
     if (!klaar.length) {
       const onder = new Map();
-      for (const id of lijn) if (oefenbaar(DOELEN[id]) && !behaald[id]) for (const x of pad(id, behaald, DOELEN))
-        if (x.id !== id && !x.behaald && !onder.has(x.id) && kanNu(DOELEN[x.id], behaald)) onder.set(x.id, DOELEN[id].naam);
+      for (const id of lijn) if (oefenbaar(DOELEN[id]) && !kennis[id] && !start[DOELEN[id].vak]) for (const x of pad(id, kennis, DOELEN))
+        if (x.id !== id && !x.behaald && !onder.has(x.id) && !stukken.some(s => s.doel === x.id) && kanNu(DOELEN[x.id], kennis)) onder.set(x.id, DOELEN[id].naam);
       for (const [id, naam] of [...onder].slice(0, MAX_VERDER)) {
         if (stukken.length >= MAX_STUKKEN) break;
         zet('verder', id, 'Dit ligt onder ' + naam + '. Kun je het al, dan ben je er zo doorheen.');
@@ -118,7 +129,7 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE, nu = () => datum().to
        WEET waar je staat. Is er niets open, dan staat dat er ook -- met de
        volgende trede erbij in plaats van een lege lijst. */
     const openNog = lijn.filter(id => !behaald[id]), restant = openNog.filter(id => oefenbaar(DOELEN[id])).length;
-    return { ok: true, fase: { id: fase.id, naam: fase.naam }, stukken,
+    return { ok: true, fase: { id: fase.id, naam: fase.naam }, stukken, peilen: pas.fase ? peilbaar(fase.id, kennis, DOELEN) : [],
       let: stukken.length ? null
         : restant
           ? 'Alles wat nu aan de beurt is, ligt achter een leerdoel dat nog open staat. Kies er hieronder een uit de leerlijn.'

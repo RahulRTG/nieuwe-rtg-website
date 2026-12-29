@@ -17,7 +17,7 @@ module.exports = bronnen => Object.freeze({
     onderwijs: leerdienst(bronnen.onderwijs, ["mijn"])
   }),
   leerMateriaal: Object.freeze({
-    leerstof: leerdienst(bronnen.leerstof, ["leerstofDag","leerstofHerhaalStart","leerstofHerhalen","leerstofLes","leerstofOefenAntwoord","leerstofOefenStart","leerstofPad","leerstofVakken"]),
+    leerstof: leerdienst(bronnen.leerstof, ["leerstofDag","leerstofHerhaalStart","leerstofHerhalen","leerstofLes","leerstofOefenAntwoord","leerstofOefenStart","leerstofPad","leerstofPeilAntwoord","leerstofPeilStart","leerstofVakken"]),
     vervolg: leerdienst(bronnen.vervolg, ["examenAntwoord","examenStart"]),
     nakijk: leerdienst(bronnen.leerstofNakijk, ["afgekeurd","oordeel","overzicht","stuk"])
   }),
@@ -41,7 +41,7 @@ module.exports = bronnen => Object.freeze({
   }),
   leerLeerling: Object.freeze({
     onderwijs: leerdienst(bronnen.onderwijs, ["bewijsVan","inschrijf","jaarOver","ladder","mijn"]),
-    leerstof: leerdienst(bronnen.leerstof, ["leerstofDag","leerstofHerhaalStart","leerstofHerhalen","leerstofLes","leerstofOefenAntwoord","leerstofOefenStart","leerstofPad","leerstofVakken"]),
+    leerstof: leerdienst(bronnen.leerstof, ["leerstofDag","leerstofHerhaalStart","leerstofHerhalen","leerstofLes","leerstofOefenAntwoord","leerstofOefenStart","leerstofPad","leerstofPeilAntwoord","leerstofPeilStart","leerstofVakken"]),
     vervolg: leerdienst(bronnen.vervolg, ["advies","examenAntwoord","examenStart"]),
     bijles: leerdienst(bronnen.bijles, ["gesprek","vraag"])
   }),

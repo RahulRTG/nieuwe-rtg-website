@@ -216,6 +216,7 @@
     if (!el) return;
     try {
       var d = await api('/api/leerstof/dag');
+      if (window.RTGSchoolPeiling) RTGSchoolPeiling.toon(d.peilen || []);
       el.innerHTML = (d.stukken.length
         ? d.stukken.map(function (x) {
             var knop = x.soort === 'herhalen' ? 'herhaal' : 'oefen';
@@ -361,7 +362,7 @@
     document.getElementById('inschrijfKnop').addEventListener('click', async function () {
       var f = document.getElementById('ladderKies').value;
       if (!f) { meld('Kies eerst een fase op de ladder.'); return; }
-      try { await api('/api/onderwijs/inschrijf', { fase: f }); meld('Ingeschreven; je paspoort loopt vanaf hier mee.'); laadPaspoort(); }
+      try { await api('/api/onderwijs/inschrijf', { fase: f }); meld('Ingeschreven; je paspoort loopt vanaf hier mee.'); laadPaspoort(); toonDag(); }
       catch (e) { meld(e.message); }
     });
     document.getElementById('jaarKnop').addEventListener('click', async function () {
@@ -382,5 +383,5 @@
     if (window.RTGSchoolMeer) RTGSchoolMeer.start();
   }
 
-  window.RTGSchool = { start: start, laadPaspoort: laadPaspoort, oefenAntwoord: oefenAntwoord };
+  window.RTGSchool = { start: start, laadPaspoort: laadPaspoort, oefenAntwoord: oefenAntwoord, toonDag: toonDag };
 })();

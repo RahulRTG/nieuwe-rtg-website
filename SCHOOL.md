@@ -1224,6 +1224,22 @@ van `kern/leerstof-dag.js`). Er is geen nieuwe route en er wordt niets bewaard.
 - **Grens:** RTG kijkt alleen naar de directe voorkennis en alleen naar bewijs in het
   eigen leerpaspoort. Of een vakdiploma of bevoegdheid nog geldt, bepaalt RTG niet.
 
+### De startcheck: kijk wat ik al kan
+
+Voor wie zonder school begint of na jaren terugkomt (`kern/leerstof-startpunt.js`
+met de regels, `kern/leerstof-peiling.js` met de vragen). Je kiest een fase en een
+vak; in hooguit acht stappen van twee opgaven staat er een leerdoel om mee te
+beginnen, en dat komt in het dagplan. Beide deuren hebben hem: het lid en de
+leerling met een gezinsprofiel.
+
+- **Een startpunt is geen bewijs.** Er komt niets bij de behaalde leerdoelen.
+- **Alleen echte voorkennis telt.** Wie een doel laat zien, slaat over wat eronder
+  ligt. Een hogere groep alleen zegt niets.
+- **Geen cijfer en geen niveau.** Tussendoor staat er niet of een antwoord goed was,
+  en "weet ik nog niet" is een gewoon antwoord.
+- **Grens:** twee opgaven per doel is weinig. Wie zich vergist, begint iets te laag en
+  kan de check opnieuw doen. Alleen doelen met oefenvragen doen mee.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1264,7 +1280,7 @@ er komt geen tweede naast.
 | 10. Civic Academy | burgerschap en maatschappijleer in de leerlijn; Beraad als aparte motor | de Discussiekamer is in deze repository niet gevonden |
 | 11. Institutional Intelligence | belasting, financiën, HR en waarneming; twee wat-als-motoren buiten School | die vraag voor een schoolbestuur stellen |
 | 12. Institutional Memory | het lesgeheugen en de instap voor een nieuwe docent (§9) | delen tussen scholen |
-| 13. Education Recovery | bouwstenen: paspoort, voorkennispad, oefenen zonder klas | een ingang voor wie nergens staat ingeschreven |
+| 13. Education Recovery | **uitgebreid**: paspoort, voorkennispad, oefenen zonder klas en de startcheck (§17) | erkenning door een instelling of begeleider |
 | 14. Knowledge Evolution | **nieuw**: welke lessen, opdrachten en toetsen een leerdoel raakt; in het Leerhuis per organisatie | broncontrole, schoolbreed zoeken en gecontroleerd publiceren |
 | 15. Education Runtime | niets voor derden in School; `APPSTORE.md` is het derdenkanaal | vraagt een besluit over code van derden bij kinderen |
 | 16. Trust Network | bewijs onder elk leerdoel; de hybride handtekening van het auditboek | een kwalificatie die buiten RTG om na te kijken is |
@@ -1285,9 +1301,8 @@ vragen welke activiteiten in deze klas een mens moet nakijken als het verandert.
 
 ### De volgorde die hieruit volgt
 
-Twee motoren leunen op wat er al is en vragen geen bron van buiten: een
-kwalificatie die buiten RTG om te controleren is (16) en de ingang voor
-herstelonderwijs (13). Motoren 5, 7, 8 en 9 vragen echte partners
+Een motor leunt op wat er al is en vraagt geen bron van buiten: een
+kwalificatie die buiten RTG om te controleren is (16). Motoren 5, 7, 8 en 9 vragen echte partners
 of officiële gegevens; zonder die bron zou het verzonnen inhoud zijn.
 
 ---

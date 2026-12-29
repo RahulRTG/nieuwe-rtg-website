@@ -65,7 +65,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser,
-  wachtTot, wachtOpTekst, wachtOpZichtbaar } = require('./helper');
+  wachtTot, wachtOpTekst, wachtOpZichtbaar, wachtOpVloeiend, klikEnWacht } = require('./helper');
 
 const pw = laadPlaywright();
 const OVERSLAAN = geenBrowser(pw);
@@ -319,7 +319,8 @@ test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
       await page.click('#sbGrid a[href^="leerpaspoort.html?doel="] >> nth=0');
       await wachtOpZichtbaar(page, '#lesKaart');
       await wachtOpTekst(page, naam, { in: '#lesInhoud' });
-      await page.click('#lesOefen');
+      await wachtOpVloeiend(page);
+      await klikEnWacht(page, '#lesOefen', '/leerling/oefen');
       await wachtOpZichtbaar(page, '#oefenKaart');
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }

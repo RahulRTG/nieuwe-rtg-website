@@ -1,3 +1,5 @@
+/* De retirementpoort vereist vijf afzonderlijke behoudsgebieden op basis en kandidaat.
+   Synthetische meteruitslagen kwalificeren uitsluitend de poort, geen productverwijdering. */
 'use strict';
 // Kwalificatie van de bewijsPOORT, geen onafhankelijk examen van productcode.
 // De gepinde meter levert synthetische uitslagen om ieder veto te beproeven.

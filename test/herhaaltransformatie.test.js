@@ -1,3 +1,5 @@
+/* Exacte reparatierecepten blijven binnen bronvoorwaarden en tijdelijke worktrees.
+   Ongeldige bronnen, ontbrekend verwijderbewijs en Git-omleidingen worden geweigerd. */
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');

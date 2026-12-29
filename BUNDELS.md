@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 546 delen, 0 zonder onderwerp.**
+**75 bundels, 547 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10905 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10907 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -251,7 +251,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 121 delen, 10285 regels in de delen
+`public/apps/leverancier/` -- 122 delen, 10313 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -374,6 +374,7 @@ omlaag.
 | `leverancier-84.js` | de meldingenlijst van de zaak |
 | `leverancier-84a.js` | HET ETEN-WERKBLAD AAN ZIJN KNOPPEN, en de rest van het werkblad zelf |
 | `leverancier-84a1.js` | ledenprijsgarantie: een lid zag uw prijs elders lager |
+| `leverancier-84a2.js` | HET LEDENVOORDEEL van deze zaak (server/kern/ledenvoordeel.js) |
 | `leverancier-84ab.js` | Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag |
 | `leverancier-84b.js` | Een algemene reserveringsschakelaar geeft RTG geen toestemming voor een Connection-programma |
 

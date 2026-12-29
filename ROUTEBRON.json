@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T10:05:31.884Z",
-  "commit": "4f779106",
+  "op": "2026-12-29T10:56:45.281Z",
+  "commit": "e7e85ace",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1208,7 +1208,6 @@
     "server/kern/commercie/routepoort.js",
     "server/kern/commercie/schaduw.js",
     "server/kern/commercie/schaduw/rijpheid.js",
-    "server/kern/commercie/subsidie.js",
     "server/kern/commercie/tarieven.js",
     "server/kern/commercie/tegenfeit.js",
     "server/kern/commercie/tegoed.js",
@@ -1964,6 +1963,7 @@
     "server/kern/ledenbalie.js",
     "server/kern/ledenregister.js",
     "server/kern/ledenregister/omzet.js",
+    "server/kern/ledenvoordeel.js",
     "server/kern/leerhuis/aanwijzen.js",
     "server/kern/leerhuis/acties-bouw.js",
     "server/kern/leerhuis/acties-cert.js",
@@ -5704,7 +5704,6 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
-    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -15356,19 +15355,19 @@
   {
    "route": "POST /api/bezorg/bestel",
    "bestand": "server/routes/member/kopen/bezorg.js",
-   "regel": 34,
+   "regel": 36,
    "samengesteld": false
   },
   {
    "route": "POST /api/bezorg/partners",
    "bestand": "server/routes/member/kopen/bezorg.js",
-   "regel": 25,
+   "regel": 26,
    "samengesteld": false
   },
   {
    "route": "POST /api/bezorg/volg",
    "bestand": "server/routes/member/kopen/bezorg.js",
-   "regel": 89,
+   "regel": 94,
    "samengesteld": false
   },
   {
@@ -15518,25 +15517,25 @@
   {
    "route": "POST /api/booking/pay",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 69,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/booking/request",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 16,
+   "regel": 17,
    "samengesteld": false
   },
   {
    "route": "POST /api/booking/slots",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 76,
+   "regel": 78,
    "samengesteld": false
   },
   {
    "route": "POST /api/bookings/mine",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 84,
+   "regel": 86,
    "samengesteld": false
   },
   {
@@ -15716,37 +15715,37 @@
   {
    "route": "POST /api/charter/aanbod",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 21,
+   "regel": 22,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/boek",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 29,
+   "regel": 31,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/foto",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 102,
+   "regel": 103,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/locatie",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 137,
+   "regel": 138,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/mijn",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 79,
+   "regel": 80,
    "samengesteld": false
   },
   {
    "route": "POST /api/charter/sos",
    "bestand": "server/routes/member/voertuigen/charter.js",
-   "regel": 121,
+   "regel": 122,
    "samengesteld": false
   },
   {
@@ -21326,31 +21325,31 @@
   {
    "route": "POST /api/huur/boek",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 41,
+   "regel": 42,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/foto",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 114,
+   "regel": 113,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/locatie",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 152,
+   "regel": 151,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/mijn",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 90,
+   "regel": 89,
    "samengesteld": false
   },
   {
    "route": "POST /api/huur/sos",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 135,
+   "regel": 134,
    "samengesteld": false
   },
   {
@@ -27674,13 +27673,13 @@
   {
    "route": "POST /api/office/aidata",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 110,
+   "regel": 107,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/aidata/export",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 111,
+   "regel": 108,
    "samengesteld": false
   },
   {
@@ -28856,7 +28855,7 @@
   {
    "route": "POST /api/office/geld/korting",
    "bestand": "server/routes/kantoren/geld.js",
-   "regel": 101,
+   "regel": 102,
    "samengesteld": false
   },
   {
@@ -32312,7 +32311,7 @@
   {
    "route": "POST /api/order",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 113,
+   "regel": 115,
    "samengesteld": false
   },
   {
@@ -32330,13 +32329,13 @@
   {
    "route": "POST /api/order/pay",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 125,
+   "regel": 127,
    "samengesteld": false
   },
   {
    "route": "POST /api/orders/mine",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 143,
+   "regel": 145,
    "samengesteld": false
   },
   {
@@ -33026,7 +33025,7 @@
   {
    "route": "POST /api/partner",
    "bestand": "server/routes/member/kopen/bezorg.js",
-   "regel": 14,
+   "regel": 15,
    "samengesteld": false
   },
   {
@@ -33866,13 +33865,13 @@
   {
    "route": "POST /api/rekening",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 132,
+   "regel": 134,
    "samengesteld": false
   },
   {
    "route": "POST /api/rekening/betaal",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 137,
+   "regel": 139,
    "samengesteld": false
   },
   {
@@ -42272,7 +42271,7 @@
   {
    "route": "POST /api/supplier/menu",
    "bestand": "server/routes/supplier/menukaart.js",
-   "regel": 36,
+   "regel": 37,
    "samengesteld": false
   },
   {
@@ -42284,13 +42283,13 @@
   {
    "route": "POST /api/supplier/menu/foto",
    "bestand": "server/routes/supplier/menukaart.js",
-   "regel": 96,
+   "regel": 97,
    "samengesteld": false
   },
   {
    "route": "POST /api/supplier/menu/get",
    "bestand": "server/routes/supplier/menukaart.js",
-   "regel": 115,
+   "regel": 116,
    "samengesteld": false
   },
   {
@@ -43124,7 +43123,7 @@
   {
    "route": "POST /api/supplier/price",
    "bestand": "server/routes/supplier/menukaart.js",
-   "regel": 16,
+   "regel": 17,
    "samengesteld": false
   },
   {
@@ -44078,7 +44077,7 @@
   {
    "route": "POST /api/supplier/settings",
    "bestand": "server/routes/supplier/toegang-settings.js",
-   "regel": 14,
+   "regel": 15,
    "samengesteld": false
   },
   {
@@ -45092,7 +45091,7 @@
   {
    "route": "POST /api/suppliers",
    "bestand": "server/routes/member/boeken.js",
-   "regel": 95,
+   "regel": 97,
    "samengesteld": false
   },
   {
@@ -45878,25 +45877,25 @@
   {
    "route": "POST /api/ticket/koop",
    "bestand": "server/routes/member/kopen/tickets.js",
-   "regel": 22,
+   "regel": 24,
    "samengesteld": false
   },
   {
    "route": "POST /api/ticket/toon",
    "bestand": "server/routes/member/kopen/tickets.js",
-   "regel": 33,
+   "regel": 35,
    "samengesteld": false
   },
   {
    "route": "POST /api/tickets/aanbod",
    "bestand": "server/routes/member/kopen/tickets.js",
-   "regel": 12,
+   "regel": 13,
    "samengesteld": false
   },
   {
    "route": "POST /api/tickets/mijn",
    "bestand": "server/routes/member/kopen/tickets.js",
-   "regel": 42,
+   "regel": 44,
    "samengesteld": false
   },
   {
@@ -46010,7 +46009,7 @@
   {
    "route": "POST /api/transfer/aanvraag",
    "bestand": "server/routes/member/kopen/tickets.js",
-   "regel": 66,
+   "regel": 68,
    "samengesteld": false
   },
   {
@@ -46358,7 +46357,7 @@
   {
    "route": "POST /api/verhuur/aanbod",
    "bestand": "server/routes/member/voertuigen/huur.js",
-   "regel": 32,
+   "regel": 33,
    "samengesteld": false
   },
   {

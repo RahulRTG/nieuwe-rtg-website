@@ -4280,3 +4280,51 @@ Logs: `.review/edge-focus-tests.log`, `.review/edge-focus-build.log` en
 
 Afsluitende controle: **78/78 repositoryregels geslaagd**; DS-controle zonder
 schendingen. De bestaande 912 verlopen APPWERKT-bewijzen blijven een melding.
+
+## LivingOS en WorkOS — gedeelde schermtaal en Edge (30 december 2026)
+
+`/apps/rtg.html` en `/apps/kantoor.html` laden nu de volledige DS-root, zonder
+lokale stijlblokken of eigen legacy-stijlbladen. LivingOS houdt Vandaag,
+Alle diensten, Mensen, de paslagen en het private reisdossier. WorkOS houdt
+de werkdag, de drie organisatie-ingangen, de specialistpoorten en de volledige
+appcatalogus. De bestaande desktopwerkruimte blijft beschikbaar.
+
+De nieuwe componenten gebruiken de centrale kleuren en lettertypen. De
+beeldhoogte is begrensd, knoppen en links hebben dunne accentlijnen, en de
+mobiele datumregel loopt horizontaal zodat woorden niet in een smalle kolom
+breken. De volledige WorkOS-appcatalogus staat achter een uitklapbare ingang,
+waardoor hij het eerste scherm niet meer verdringt.
+
+Edge opent in LivingOS de drie onderdelen, agenda en dagplanning; bij een
+gevuld reisdossier zijn meenemen en Rahul ook contextueel bereikbaar. In
+WorkOS opent Edge de werkruimte, organisatiekeuze en appcatalogus. Binnen de
+organisatiekeuze verschijnen de ingangen voor team, onderneming en aanmelden.
+De bestaande pagina-elementen blijven eigenaar van deze acties; er is geen
+extra uitvoerings- of bevoegdhedenlaag toegevoegd.
+
+Een gevonden bronfout is hersteld: een geweigerde of onbereikbare LivingOS-
+agendabron wordt niet meer als een lege agenda getoond. HTTP-fouten en
+ongeldige agenda-antwoorden leiden tot de expliciete bronmelding en verbergen
+het volgende moment. De browserproef bewijst ook het opnieuw ophalen daarna.
+
+Lokaal slagen **66/66 gerichte tests**, zonder skips: DS-contracten, pas- en
+doelgroepsgrenzen, het echte reisdossier, de koppeling met de echte agenda,
+Edge-aansluiting en de twee nieuwe schermketens. Na de laatste mobiele
+vormcorrectie zijn beide nieuwe browserketens opnieuw groen (**2/2**).
+Beide schermen zijn gecontroleerd in licht, donker en bordeaux op
+390/820/1440 pixels, RTL en 200% tekst. De mobiele overzichten en de geopende
+WorkOS-inhoud zijn visueel bekeken. Build en websitebeeldgeneratie slagen.
+
+Stand: **313/330 productroutes aangesloten; 17 resteren**. Logs:
+`.review/world-homes-tests.log`, `.review/world-homes-browser-final.log`,
+`.review/world-homes-build.log`, `.review/world-homes-check.log`.
+Inventaris: `.review/world-homes-ds-final.json`. Beelden:
+`.review/world-homes-beelden/`.
+
+Dit is lokale scherm- en regressievalidatie. EAP/Trust Anchor, onafhankelijke
+productiekwalificatie en de resterende schermmigraties zijn hiermee niet
+voltooid. Er is niet gedeployd.
+
+Afsluitende repositorycontrole: **78/78 geslaagd**. DS-controle: geen
+schendingen, 313 gemigreerde schermen. De bestaande 912 verlopen APPWERKT-
+bewijzen blijven gemeld en zijn niet door deze schermproeven gekwalificeerd.

@@ -242,7 +242,9 @@
     "one",
     "backoffice",
     "pay",
-    "thuis"
+    "thuis",
+    "living-home",
+    "work-home"
   ],
   "themabaar": [
     "--ds-grond",
@@ -638,6 +640,8 @@
     "public/apps/rtgone.html": "test/rtgone-ds.e2e.js",
     "public/apps/backoffice.html": "test/backoffice-ds.e2e.js",
     "public/apps/pay.html": "test/pay-ds.e2e.js",
-    "public/apps/thuis.html": "test/thuis-ds.e2e.js"
+    "public/apps/thuis.html": "test/thuis-ds.e2e.js",
+    "public/apps/rtg.html": "test/living-home-ds.e2e.js",
+    "public/apps/kantoor.html": "test/work-home-ds.e2e.js"
   }
 }

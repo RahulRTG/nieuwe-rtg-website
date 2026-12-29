@@ -1,4 +1,3 @@
-RTGSterren.hang(document.body, { dichtheid: .9, helderheid: .75 });
 (function (w, d) {
   'use strict';
   var tabs = ['vandaag', 'alles', 'mensen'], active = 'vandaag';
@@ -8,10 +7,12 @@ RTGSterren.hang(document.body, { dichtheid: .9, helderheid: .75 });
     d.querySelectorAll('[data-paneel]').forEach(function (button) {
       var on = button.dataset.paneel === id;
       button.classList.toggle('actief', on);
+      button.setAttribute('aria-pressed', String(on));
       if (on) button.setAttribute('aria-current', 'page'); else button.removeAttribute('aria-current');
     });
     d.querySelectorAll('[data-inhoud]').forEach(function (panel) {
       panel.classList.toggle('actief', panel.dataset.inhoud === id);
+      panel.hidden = panel.dataset.inhoud !== id;
     });
     return true;
   }

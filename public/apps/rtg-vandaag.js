@@ -40,7 +40,10 @@
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
-    }).then(function (r) { return r.json(); });
+    }).then(function (r) {
+      if (r.ok === false) throw new Error('Bron niet beschikbaar');
+      return r.json();
+    });
   }
   /* Een blok dat niets kan tonen zegt WAAROM. Drie redenen en niet een:
      niet ingelogd, niets te melden, of niet op te halen -- die drie betekenen
@@ -132,7 +135,8 @@
 
   /* --------------------------------------------------------------- kompas */
   api('/api/agenda/mijn-lijst').then(function (d) {
-    var items = (d && d.items) || [];
+    if (!d || !Array.isArray(d.items)) throw new Error('Geen agendabron');
+    var items = d.items;
     /* De dag op de klok van het lid, zoals hij de datum invoerde; de UTC-dag
        liep na middernacht een dag achter (test/rtg-vandaag-lokaal.test.js). */
     var nu = new Date();

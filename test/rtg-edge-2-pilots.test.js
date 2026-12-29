@@ -54,7 +54,8 @@ test('acht pilots gebruiken hun route-entrypagina\'s met de gesloten contextmatr
        geen Edge 2 ernaast, want twee randen is wat deze toets tegenhoudt. */
     if (html.includes('/ds/shell.js')) {
       assert.equal((html.match(/\/ds\/shell\.js/g) || []).length, 1, pagina.bestand + ' houdt één Edge-ingang (ds)');
-      assert.doesNotMatch(html, /shared\/randen\.js|rtg-edge-2-(?:loader|context)\.js|rtg-edge-2\.js|rtg-edge-2\.css/,
+      assert.match(RANDEN, /function startPlatformEdge\(\) \{\s*if \(document\.documentElement\.hasAttribute\('data-ds'\)\) return false;/, 'de gedeelde gebareningang start op DS geen tweede Edge');
+      assert.doesNotMatch(html, /rtg-edge-2-(?:loader|context)\.js|rtg-edge-2\.js|rtg-edge-2\.css/,
         pagina.bestand + ' laadt naast de ds-Edge geen tweede rand');
       continue;
     }
@@ -78,12 +79,18 @@ test('acht pilots gebruiken hun route-entrypagina\'s met de gesloten contextmatr
 
 test('vier homes zijn native dashboards; drie subroutes houden alleen hun wereldpalet', () => {
   for (const [bestand, wereld] of [
-    ['public/apps/rtg.html', 'living'], ['public/apps/kantoor.html', 'work'],
     ['public/apps/foundation/os-publiek.html', 'foundation']
   ]) {
     assert.match(bodyVan(lees(bestand)),
       new RegExp('data-rtg-world-dashboard="' + wereld + '"[^>]+data-rtg-vandaag-luxe(?:\\s|>)'), bestand);
   }
+  assert.match(lees('public/apps/kantoor.html'), /data-ds="1"/);
+  assert.match(bodyVan(lees('public/apps/kantoor.html')), /ds-work-home/);
+  const living = lees('public/apps/rtg.html');
+  assert.match(living, /data-ds="1"/);
+  assert.match(bodyVan(living), /ds-living-home/);
+  assert.match(living, /living-dining\.webp/);
+  assert.equal((living.match(/data-paneel=/g) || []).length, 3);
   /* Het huis van TravelOS is sinds de migratie een Cover op het Design System:
      de wereld draagt zijn eigen beeld en wereldnaam, niet de dashboardlaag. */
   assert.match(bodyVan(lees('public/apps/reizen.html')), /class="ds-scherm" data-rtg-world="travel"[^>]*data-ds-schermtype="cover"/);

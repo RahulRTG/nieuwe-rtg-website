@@ -65,7 +65,7 @@
     renderAfspraken();
   }
 
-  // review: de actie-rij wordt vijf sterren; een tik plaatst de beoordeling
+  // review: vijf sterren in de actie-rij; een tik plaatst hem
   function reviewUI(el, o){
     const acts = el.querySelector('.acts');
     acts.innerHTML = '<span style="font-size:0.72rem;color:var(--soft);align-self:center;">' + T('erv.hoewas','Hoe was het?') + '</span>' +

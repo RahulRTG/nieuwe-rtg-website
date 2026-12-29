@@ -30,7 +30,9 @@ const WERELDEN = { __proto__: null,
 };
 const MAX_BEWAARD = 200;
 
-const slak = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+/* Zonder accenten: wie "cooperatie" typt, bedoelt "coöperatie". */
+const plat = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const slak = (t) => plat(t).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const BEROEPEN = Object.entries(LESSEN).flatMap(([sector, rijen]) => rijen.map(([naam, uitleg, les, vraag, antwoord, probeer, doelen]) => {
   const wereld = Object.keys(WERELDEN).find(w => WERELDEN[w].namen.includes(naam));
   if (!wereld || !doelen) throw new Error('beroepenbieb: ' + naam + ' staat niet in de beroepenlijst of is niet compleet');
@@ -65,10 +67,10 @@ function maakBeroepenBieb({ db, save }) {
   function catalogus(wereld, { sector, zoek, pagina, per } = {}) {
     if (!WERELDEN[wereld]) return { status: 404, error: 'Kies een wereld: techniek of zaken.' };
     const n = Math.max(1, Math.min(48, Math.floor(Number(per)) || 24));
-    const woorden = String(zoek || '').toLowerCase().trim().slice(0, 60).split(/\s+/).filter(Boolean);
+    const woorden = plat(String(zoek || '')).trim().slice(0, 60).split(/\s+/).filter(Boolean);
     const raak = BEROEPEN.filter(b => b.wereld === wereld && (!sector || b.sector === sector) &&
-      woorden.every(w => (b.naam + ' ' + b.sector + ' ' + b.uitleg).toLowerCase().includes(w)));
-    const kop = (b) => woorden.every(w => b.naam.toLowerCase().includes(w)) ? 0 : 1;
+      woorden.every(w => plat(b.naam + ' ' + b.sector + ' ' + b.uitleg).includes(w)));
+    const kop = (b) => woorden.every(w => plat(b.naam).includes(w)) ? 0 : 1;
     if (woorden.length) raak.sort((a, b) => kop(a) - kop(b));
     const paginas = Math.max(1, Math.ceil(raak.length / n)), p = Math.max(1, Math.min(paginas, Math.floor(Number(pagina)) || 1));
     // niets gevonden: zeg waarop je wel kunt zoeken, met beroepen uit deze wereld

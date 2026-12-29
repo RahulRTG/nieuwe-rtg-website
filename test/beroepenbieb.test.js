@@ -53,6 +53,7 @@ test('2. het overzicht telt wat er is, en zoeken vindt het beroep zelf', async (
   const sector = o.body.werelden.find(w => w.id === 'zaken').sectoren[0];
   const per = await api(base, '/catalogus', { ...sess, wereld: 'zaken', sector });
   assert.ok(per.body.items.length && per.body.items.every(b => b.sector === sector && b.wereld === 'zaken'));
+  for (const zoek of ['cooperatie', 'Coöperatie']) assert.ok((await api(base, '/catalogus', { ...sess, wereld: 'zaken', zoek })).body.items.some(b => b.naam === 'Coöperatiebestuurder'), zoek);
   const niks = await api(base, '/catalogus', { ...sess, wereld: 'techniek', zoek: 'qqqxyz' });
   assert.deepEqual([niks.body.totaal, niks.body.items.length], [0, 0]);
   const een = await api(base, '/catalogus', { ...sess, wereld: 'techniek', per: 24, pagina: 1 }), ids = een.body.items.map(b => b.id);

@@ -1,35 +1,30 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T06:47:54.811Z",
-    "commit": "5afbb190394b2b12c8186520cb53173ca5f5d374",
+    "op": "2026-12-29T11:20:15.377Z",
+    "commit": "e9c8e41797558f760692f1d13979c011ff5e3b74",
     "broncommit": null,
-    "routesToen": 5827
+    "routesToen": 5829
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 4,
+    "aantalBestanden": 3,
     "bestanden": [
       {
-        "pad": "unie5.log",
-        "bytes": 188336,
-        "sha256": "50a5b092b5d45efc05db144fd84816e8f26a3404dbb90d79d24fafad2b3df49a"
+        "pad": "dekking-bestaand.lijst",
+        "bytes": 189132,
+        "sha256": "bae08a543ecc0ff83c310e86bc5736067eb10428f4269fce68aeed50ceb23afd"
       },
       {
-        "pad": "j5.log",
-        "bytes": 6961,
-        "sha256": "9510e7c1185378edcf57432b0ea8e31b43adb9b3079dff2bf6d18e279b43bf30"
+        "pad": "lus.log",
+        "bytes": 3232,
+        "sha256": "e631e8dcf3b605f36968ffb75b2277c8cbbf92ae07514a6272b40bbb866c2e65"
       },
       {
-        "pad": "k1.log",
-        "bytes": 11464,
-        "sha256": "505ebd648bf4b576bc0e3dbc98c1d0cdb291996c66986c54116e9de9457a1365"
-      },
-      {
-        "pad": "k2.log",
-        "bytes": 16147,
-        "sha256": "c48309980afb2d0cdf97c5d6d8aabb3d224517ef5d5c4531899c764e0cb17e15"
+        "pad": "prijs.log",
+        "bytes": 15901,
+        "sha256": "402e8f2816da39d16998a714c603e76d61ba4623b315528951191025c438d910"
       }
     ],
     "suiteStatus": null
@@ -1943,6 +1938,7 @@
     "POST /api/member/bureau/lus/toelichting",
     "POST /api/member/bureau/lus/verrassing",
     "POST /api/member/bureau/lus/zaak",
+    "POST /api/member/bureau/lus/zaken",
     "POST /api/member/bureau/nu",
     "POST /api/member/bureau/overzicht",
     "POST /api/member/bureau/raakvlak",
@@ -2934,6 +2930,7 @@
     "POST /api/office/podium/beslis",
     "POST /api/office/prijsgarantie",
     "POST /api/office/prijsgarantie/afwijzen",
+    "POST /api/office/prijsgarantie/erken",
     "POST /api/office/prijsgarantie/rechtzetten",
     "POST /api/office/rampbeeld",
     "POST /api/office/rampbeeld/ai",

@@ -1,11 +1,11 @@
 {
  "stempel": {
-  "op": "2026-12-29T09:07:10.775Z",
-  "commit": "f79e45c87",
-  "boomVuil": false,
-  "boomAnders": 0,
+  "op": "2026-12-29T11:21:10.808Z",
+  "commit": "e9c8e4179",
+  "boomVuil": true,
+  "boomAnders": 6,
   "instrument": "scripts/bewijsschuld.js",
-  "node": "v22.24.0"
+  "node": "v24.24.0"
  },
  "uitleg": "Wat er nog niet gemeten is, en waarom niet. MAG ALLEEN KRIMPEN -- zie test/bewijsschuld.test.js. Een post van soort \"grens\" sluit nooit; die telt niet als achterstand maar als de rand van de methode.",
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",

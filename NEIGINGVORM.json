@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T17:13:32.269Z",
-    "commit": "421a9c3a6",
+    "op": "2026-12-29T17:17:26.878Z",
+    "commit": "2e8d9d6a1",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,14 +11,9 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
-        "CAPABILITEIT.json",
-        "COMMERCE.json",
         "HANDLERWACHT.json",
-        "MAGNAATLAB.json",
         "MUTATIECONTRACT.json",
-        "OBJECTMODEL.json",
-        "ROUTEBRON.json",
-        "SEMANTIEK.json"
+        "ROUTEBRON.json"
       ],
       "bestanden": [
         ".claude/launch.json",

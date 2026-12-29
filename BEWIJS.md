@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4018 bestanden en 27802 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4019 bestanden en 27807 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4018 |
-| losse beweringen (`test(...)`) | 27802 |
+| toetsbestanden | 4019 |
+| losse beweringen (`test(...)`) | 27807 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 930 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3658 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 128 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3468 bestanden, 26693 beweringen.
+3469 bestanden, 26698 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2912,6 +2912,7 @@ toets omvalt.
 | `stuur-service.test.js` | 4 | gezakt op `expliciete bronmutatie` | Eigen hulpvragen via Rahul: echte domeinlezingen, accountisolatie en de klantprojectie blijven gelijk aan handmatige bediening. Een werkelijk kantoorantwoord blijft na nette herstart leesbaar. |
 | `stuur-workos-bewijs.test.js` | 4 | gezakt op `expliciete bronmutatie` | Echte stuur- en domeinroute, SQLite-opslag en WorkOS-poort. Sessies worden door de bestaande HTTP-fixture uitgegeven; geen volledige passkeyproef. |
 | `stuur.test.js` | 12 | gezakt op `expliciete bronmutatie` | Het AI-stuur: Rahul voert acties uit op elk toegestaan API-pad via een interne aanroep met de eigen inlog van de gebruiker. Dezelfde rechten en dezelfde schakelkast als de app-knoppen; infrastructuur is verboden... |
+| `stuurlus-antwoordgrens.test.js` | 5 | -- | Nieuwe toolantwoorden gaan volledig naar het model of stoppen de taak. Echte HTTP toetst geen vervolgaanroep; bronuitkomsten en menselijke voorstellen blijven intact. |
 | `stuurlus-grenzen.test.js` | 9 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurlus-voltooiing.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurplafond.test.js` | 9 | gezakt op `===->!==#0` | HET UITVOERINGSPLAFOND (server/kern/stuur/plafond.js). Dit bestand bewaakt de regel waarop de hele omlegging van de vraagbalk rust: geen enkele bestaande vraag mag door een routewissel automatisch een side effect... |

@@ -21,6 +21,16 @@ const { stelContextSamen } = require('../ai/contextpakket');
 
 const KORT_TEKENS = 400;
 
+/* Een nieuwe uitkomst gaat heel naar het model of helemaal niet. De oude
+   slice(0, 6000) kon een fout of voorwaarde achteraan stil verwijderen.
+   Dit is een contextgrens, geen uitspraak over het al uitgevoerde domeineffect. */
+function toolTekst(uit) {
+  const tekst = JSON.stringify(uit);
+  if (typeof tekst !== 'string' || tekst.length > 6000)
+    throw Object.assign(new Error('Toolantwoord past niet volledig in de context.'), { code: 'TOOLANTWOORD_TE_GROOT' });
+  return tekst;
+}
+
 function inkort(bericht) {
   if (!Array.isArray(bericht.content)) return bericht;
   return Object.assign({}, bericht, { content: bericht.content.map((c) => {
@@ -46,4 +56,4 @@ function lusPakket({ systeem, messages, tools, venster, antwoord }) {
   return stelContextSamen({ blokken, venster, antwoord, gereedschap: tools });
 }
 
-module.exports = { lusPakket, inkort };
+module.exports = { lusPakket, inkort, toolTekst };

@@ -11,6 +11,36 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Volledige toolantwoorden of expliciete onderbreking — vervolg op da2bd1596
+
+De stuurlus kapte nieuwe toolantwoorden stil op 6.000 tekens af. Daardoor kon
+een fout of voorwaarde achteraan ontbreken en kon dezelfde modelbatch daarna
+nog een handeling uitvoeren. De bestaande contextsamensteller bezit nu de
+serialisatiegrens: een nieuw antwoord past geheel of de hele taak stopt.
+Geen gedeeltelijk JSON-antwoord naar het model, geen volgende tool, deeltaak
+of synthese op basis daarvan. Ook een te grote kaart zonder domeinactie geeft
+een expliciete onderbreking, geen null die een tweede interpretatiepad opent.
+De oorspronkelijke route-uitkomst en eventuele exacte menselijke voorstellen
+blijven behouden. Grootte is geen bewijs dat een al aangeroepen domein faalde.
+
+Drie nieuwe regressies rood vóór herstel (waaronder twee HTTP-aanroepen waar
+er één hoorde te blijven); de bestaande werking voor kleine antwoorden groen.
+Daarna 43/43 gerichte tests groen, nul skips. Getoetst: exacte grens, JSON-escaping,
+kleine antwoorden bytegelijk, fout achteraan, lezen en kleine mutatie via echte
+HTTP, lichte en zware taak, kaart zonder domeinactie, groot voorstel met exacte
+menselijke bevestiging en geweigerde replay. Modeluitvoer en HTTP-domeinantwoorden
+zijn gecontroleerde fixtures; geen modelkwaliteits- of productie-effectbewijs.
+Logs `.release/rahul-universal/antwoordgrens-voor.log` en `antwoordgrens-na.log`.
+
+CURE: de stille afkapoperatie is verwijderd. Consolidatie: de bestaande
+contextpakket- en onderbrekingspaden hergebruikt; geen nieuw register of runtime.
+Retirement: geen module verwijderd. Grens blijft 6.000 geserialiseerde tekens;
+grotere antwoorden vragen een kleinere bronselectie of de bronapp. Automatische
+paginering en volledige verwerking van grote documenten blijven open. Oudere
+contextparen behouden hun bestaande expliciet gemarkeerde inkorting.
+Dit begrenst modelcontext, niet de omvang van het ontvangen HTTP-antwoord in
+geheugen. Brede CI, normcontrole en kandidaatvoorbereiding blijven afzonderlijk.
+
 ### Bestaande werkbonnen via Rahul teruglezen — vervolg op 255755475
 
 Rahul kan `/api/experience/evidence` nu gebruiken als member-lezing. De resolver

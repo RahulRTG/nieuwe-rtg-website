@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-27T20:06:54.173Z",
-    "commit": "a68e31e03cb7493c9a9e240dbd3d5bbc1c24d85e",
+    "op": "2026-12-29T02:02:38.637Z",
+    "commit": "4fdce1f8678198a6ce7b4d8d9ae1a143678ffbaf",
     "broncommit": null,
-    "routesToen": 5706
+    "routesToen": 5707
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "vorige-unie-d5c5db072374.log",
-        "bytes": 184312,
-        "sha256": "55221de6ef8451a37b72b80795354cb5614173230da63f61547fc10eecbbaa65"
+        "pad": "dekking-historisch-2591026e9b61.log",
+        "bytes": 184398,
+        "sha256": "89e7eac2211dbec87f9a7a26dda8435977f30523f4e679b4f260c655de6ffe10"
       },
       {
-        "pad": "werkos-koppeling-routes.log",
-        "bytes": 83989,
-        "sha256": "ad1d67f6a32efdd267fba1b8635a20a47810691119154d626d9dc3aa66129cae"
+        "pad": "concierge-ontdekking-routes.log",
+        "bytes": 3232,
+        "sha256": "e631e8dcf3b605f36968ffb75b2277c8cbbf92ae07514a6272b40bbb866c2e65"
       }
     ],
     "suiteStatus": null
@@ -1851,6 +1851,7 @@
     "POST /api/member/bureau/lus/toelichting",
     "POST /api/member/bureau/lus/verrassing",
     "POST /api/member/bureau/lus/zaak",
+    "POST /api/member/bureau/lus/zaken",
     "POST /api/member/bureau/nu",
     "POST /api/member/bureau/overzicht",
     "POST /api/member/bureau/raakvlak",

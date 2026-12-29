@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5702,
-    "mutationContracts": 5573,
+    "routes": 5703,
+    "mutationContracts": 5574,
     "screens": 329
   },
   "classifications": [
@@ -8721,9 +8721,9 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 475,
-        "mutationRoutes": 474,
-        "declaredMutationSemantics": 196,
+        "routeCount": 476,
+        "mutationRoutes": 475,
+        "declaredMutationSemantics": 197,
         "sourceFileCount": 44,
         "kernelDependencyCount": 203,
         "screenCount": 27,
@@ -10058,9 +10058,9 @@
         "/api/office/bureau"
       ],
       "behaviourEvidence": {
-        "routeCount": 84,
-        "mutationRoutes": 84,
-        "declaredMutationSemantics": 35,
+        "routeCount": 85,
+        "mutationRoutes": 85,
+        "declaredMutationSemantics": 36,
         "sourceFileCount": 3,
         "kernelDependencyCount": 0,
         "screenCount": 3,

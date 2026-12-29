@@ -32,6 +32,30 @@ ongewijzigde bron. Log: `.release/rahul-universal/concierge-ontdekking-suite.log
 Dezelfde testcommando's hieronder blijven bruikbaar. Geen modelkwaliteit,
 menselijke overdracht, productiegeschiktheid of platformbrede dekking geclaimd.
 
+**Kwalificatievervolg:** de voorpoort kon op `4fdce1f86` starten zodra het
+hostslot vrij was. Vier controles slaagden; huisregels en registers zakten op
+verouderde afleidingen door de nieuwe route. Het bestaande conciërgecontract
+verklaart de nieuwe route als lezen, met testherkomst en expliciet zonder
+onafhankelijke menselijke review. Mutatiecontract, inventaris, semantiek,
+handelingsklasse en Loop Fabric worden met hun eigen generators bijgewerkt.
+Normwaarden blijven ongewijzigd.
+
+De nieuwe HTTP-proef schrijft een echt routejournaal
+(`concierge-ontdekking-routes.log`). `DEKKING.json` combineert die nieuwe
+waarnemingen met een expliciet historische export van de bestaande unie
+(SHA-256 van het oorspronkelijke register:
+`2591026e9b61`, prefix; volledige hash en oorspronkelijke herkomst in
+`.release/rahul-universal/dekking-historische-herkomst.json`). De unie telt
+5707 routeparen; **geen volledige actuele suite of releasekwalificatie**.
+De executionmap telt 5596 POST-routes en 188 toegestane rol-routeparen.
+
+De bewijsschuldmeter stijgt van 763 naar 765, volledig in gevolg-onbekend
+(76 naar 78). De reden staat in het bestaande register: de extra leesbereikbaarheid
+heeft lokale leesproeven, maar de historische effectmeting is niet vernieuwd.
+Dit is open meetwerk bij de bureau-/stuur-eigenaar, geen schulddaling en geen
+reden om de norm te verlagen. De gewijzigde domeinmodules blijven onder 5 kB;
+geen nieuwe infrastructuur of gekopieerde domeinregels.
+
 ### Tweede verticale doorsnede: bestaande conciërgestatus via Rahul
 
 Opvolging op kandidaat `d3e3a5c05`: twee bestaande leesroutes zijn aangesloten

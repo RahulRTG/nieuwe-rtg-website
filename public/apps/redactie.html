@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -11,173 +11,46 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="RTG Redactie">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/webblok.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; --green:#4C9A75; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;}
-  h1,h2,h3{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,transparent));backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-    padding:calc(env(safe-area-inset-top) + .7rem) 1.1rem .2rem;}
-  .kop{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap;}
-  .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.35rem .6rem;font:inherit;font-size:.78rem;cursor:pointer;text-decoration:none;}
-  .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.1rem;}
-  .sp{flex:1 1 auto;}
-  .snelbtn{background:var(--burgundy);border:1px solid var(--burgundy);color:#fff;font:inherit;font-weight:700;border-radius:0;padding:.5rem 1.1rem;cursor:pointer;box-shadow:0 8px 24px rgba(194,58,94,.35);}
-  /* De tabs in de kop (Vandaag / Artikelen / Huisstijl-site / Cijfers) zijn de
-     eigen schakelaar van deze redactie: EEN deel tegelijk, precies wat het
-     deelmenu elders doet. main wordt bij elke wissel opnieuw getekend, dus het
-     mechanisme blijft staan waar het staat; alleen de vorm gaat mee met het
-     huis -- kleine kapitalen en een gouden streep onder het deel waar je staat.
-     De rij zakt met een negatieve ondermarge op de onderrand van de kop, zodat
-     er EEN lijn staat en niet twee. De selector moet dieper dan `.tabs > button`:
-     de kit tekent die rij zelf al met `body.rtg-stijl .tabs > button`. */
-  body.rtg-stijl nav.tabs{display:flex;gap:.15rem;flex-wrap:wrap;margin:.6rem 0 -.2rem;padding:0;}
-  body.rtg-stijl nav.tabs > button{background:none;border:0;border-bottom:2px solid transparent;margin-bottom:-1px;
-    border-radius:0;cursor:pointer;padding:.5rem .7rem .55rem;
-    font-family:'Inter',system-ui,sans-serif;font-size:.72rem;font-weight:600;letter-spacing:.12em;
-    text-transform:uppercase;color:var(--muted);white-space:nowrap;}
-  body.rtg-stijl nav.tabs > button:hover{color:var(--txt);}
-  body.rtg-stijl nav.tabs > button.aan{background:none;border-width:0 0 2px;color:var(--txt);border-bottom-color:var(--gold);}
-  main{padding:1.3rem 1.1rem 4rem;max-width:1180px;margin:0 auto;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1rem;margin-bottom:1rem;}
-  .veld,textarea,select{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:0;color:var(--txt);font:inherit;font-size:.9rem;padding:.55rem .7rem;}
-  textarea{resize:vertical;line-height:1.6;}
-  .rij{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  label.lab{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);display:block;margin:.6rem 0 .25rem;}
-  .knop{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.82rem;font-weight:600;border-radius:0;padding:.5rem .9rem;cursor:pointer;white-space:nowrap;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .knop.groen{background:var(--green);border-color:var(--rtg-leesgroen,var(--green));color:#fff;}
-  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;margin-bottom:1rem;}
-  .kpi{background:var(--card);border:1px solid var(--line);border-radius:0;padding:.9rem;text-align:center;}
-  .kpi b{display:block;font-family:'Bodoni Moda',serif;font-size:1.7rem;}
-  .kpi span{font-size:.7rem;color:var(--soft);letter-spacing:.06em;text-transform:uppercase;}
-  .art{display:flex;align-items:center;gap:.7rem;border-bottom:1px solid var(--line);padding:.6rem 0;}
-  .art:last-child{border-bottom:0;}
-  .art .t{flex:1;min-width:0;}
-  .art .t b{display:block;font-size:.92rem;}
-  .art .t small{color:var(--soft);}
-  .badge{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;padding:.14rem .5rem;border-radius:0;border:1px solid var(--line);}
-  .badge.live{color:var(--rtg-leesgroen,var(--green));border-color:var(--rtg-leesgroen,var(--green));}
-  .badge.concept{color:var(--rtg-leesgoud,var(--gold));border-color:var(--gold);}
-  .mini{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:0;padding:.28rem .55rem;font:inherit;font-size:.74rem;cursor:pointer;}
-  .mini:hover{border-color:var(--gold);color:var(--txt);}
-  .chip{font:inherit;font-size:.76rem;border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:0;padding:.28rem .7rem;cursor:pointer;}
-  .chip.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .swatches{display:flex;gap:.35rem;flex-wrap:wrap;}
-  .swatch{width:1.5rem;height:1.5rem;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;}
-  .swatch.actief{border-color:#fff;}
-  /* de bouwer */
-  .bouwbalk{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;margin-bottom:.8rem;}
-  .apparaten{display:flex;gap:.15rem;background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.15rem;}
-  .apparaten button{background:transparent;border:0;color:var(--muted);font:inherit;font-size:.72rem;font-weight:600;padding:.3rem .55rem;border-radius:0;cursor:pointer;}
-  .apparaten button.aan{background:var(--bg);color:var(--rtg-leesgoud,var(--gold));}
-  .doekwrap{display:flex;justify-content:center;}
-  .doek{border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.4);transition:max-width .28s ease;}
-  .doek.mobielkader{border-radius:0;border:2px solid var(--line);}
-  .bewerk .wb-blok{outline:1px dashed transparent;transition:outline-color .15s;}
-  .bewerk .wb-blok:hover{outline-color:color-mix(in srgb,var(--gold) 55%,transparent);}
-  .bew{outline:none;border-radius:0;cursor:text;}
-  .bewerk .bew:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent);}
-  .bewerk .b-beeld img,.bewerk .b-gal img{cursor:pointer;}
-  .bwbalk{position:absolute;top:6px;right:6px;display:none;gap:.25rem;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--line);border-radius:0;padding:.2rem;}
-  .bewerk .wb-blok:hover>.bwbalk{display:flex;}
-  .bwbalk button{width:26px;height:26px;border-radius:0;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-size:.85rem;line-height:1;display:grid;place-items:center;}
-  .bwbalk button:hover{border-color:var(--gold);}
-  .bwbalk button.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .bwbalk button svg{display:block;}
-  .bwbalk .weg:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .wb-blok.sleep{opacity:.5;}
-  .bewerk .wb-blok.dim{opacity:.4;}
-  .vlabel{position:absolute;top:6px;left:6px;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;padding:.16rem .45rem;border-radius:0;}
-  .vlabel.var{border-color:var(--rtg-leesgroen,var(--green));color:var(--rtg-leesgroen,var(--green));}
-  .leegdoek{padding:4rem 1.4rem;text-align:center;color:var(--dmut);}
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:40;padding:1.2rem;}
-  .sheet.open{display:grid;}
-  .sheet .box{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem;max-width:560px;width:100%;max-height:84vh;overflow:auto;}
-  .blokkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;}
-  .blokkies button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.7rem .5rem;font:inherit;font-size:.82rem;cursor:pointer;text-align:left;}
-  .blokkies button:hover{border-color:var(--gold);}
-  .blokkies .k{display:block;font-size:.66rem;color:var(--soft);margin-top:.2rem;}
-  .beeldgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem;}
-  .beeldgrid button{padding:0;border:2px solid var(--line);border-radius:0;overflow:hidden;cursor:pointer;background:none;}
-  .beeldgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;}
-  .inlog{max-width:460px;margin:5rem auto;text-align:center;padding:0 1.2rem;}
-  /* een link die in zijn eentje een alinea vult is geen link IN een zin: WCAG
-     2.5.8 zondert hem niet uit, dus hij hoort 24px hoog te zijn */
-  .inlog a{display:inline-block;padding:.25rem 0;min-height:24px;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));}
-  .hint{color:var(--soft);font-size:.82rem;line-height:1.6;}
-  .kaart summary{min-height:30px;padding:.4rem 0;cursor:pointer;}
-  @media(max-width:560px){ .kpis{grid-template-columns:1fr 1fr;} }
-
-  /* Uit inline style-attributen gehaald door scripts/inlinestijl-omzet.js (TAKEN.md 4.51). Bewezen gelijk met
-     scripts/inlinestijl-proef.js: elk element, elke aangeraakte eigenschap,
-     berekend in een echte browser. Letterlijk wat er stond -- geen ontwerpbesluit. */
-  .i-x8hihn{margin:0.25rem 0 0.75rem}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-16gpxl2:not(#_#_#_){color:var(--muted);margin-top:0.5rem;line-height:1.6}
-.s-1cv8ghr:not(#_#_#_){flex:1;min-width:12rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-werktools ds-redactie" data-ds-schermtype="taak" data-rtg-world="work">
+<a class="ds-skip" href="#hoofd">Naar de inhoud</a>
 <header>
   <div class="kop">
     <a class="terug" href="/apps/leverancier.html">← Zaak</a>
     <div><div class="ey">RTG Journalistiek</div><h1 id="krantNaam">Redactie</h1></div>
     <span class="sp"></span>
-    <button class="snelbtn" id="snelKnop">Snel nieuws</button>
+    <button class="snelbtn" id="snelKnop" data-ds-actie="Nieuws voorbereiden">Snel nieuws</button>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-t="vandaag" class="aan">Vandaag</button>
-    <button data-t="artikelen">Artikelen</button>
-    <button data-t="huisstijl">Huisstijl-site</button>
-    <button data-t="cijfers">Cijfers</button>
+    <button data-t="vandaag" data-ds-actie="Vandaag" aria-pressed="true" class="aan">Vandaag</button>
+    <button data-t="artikelen" data-ds-actie="Artikelen" aria-pressed="false">Artikelen</button>
+    <button data-t="huisstijl" data-ds-actie="Huisstijl-site" aria-pressed="false">Huisstijl-site</button>
+    <button data-t="cijfers" data-ds-actie="Cijfers" aria-pressed="false">Cijfers</button>
   </nav>
 </header>
-<main id="hoofd"></main>
+<main id="hoofd" tabindex="-1"></main>
 
 <!-- snel nieuws -->
-<div class="sheet" id="snelSheet"><div class="box">
+<dialog class="sheet" id="snelSheet" aria-label="Snel nieuws plaatsen"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-sluit="snelSheet" aria-label="Sluiten">×</button>
   <h2>Snel nieuws plaatsen</h2>
   <p class="i-x8hihn hint">Schrijf kort en publiceer meteen. Je kunt het later bijschaven.</p>
-  <input class="veld" id="snTitel" maxlength="160" placeholder="Kop">
-  <label class="lab">Rubriek</label><select id="snRubriek"></select>
-  <label class="lab">Tekst</label><textarea id="snTekst" rows="5" maxlength="20000" placeholder="Wat is er gebeurd?"></textarea>
-  <div class="rij h-mt70">
+  <input class="veld" id="snTitel" aria-label="Kop" autofocus maxlength="160" placeholder="Kop">
+  <label class="lab" for="snRubriek">Rubriek</label><select id="snRubriek"></select>
+  <label class="lab" for="snTekst">Tekst</label><textarea id="snTekst" rows="5" maxlength="20000" placeholder="Wat is er gebeurd?"></textarea>
+  <div class="rij ds-werktools-mt70">
     <button class="knop" id="snAssist">Rahul: kop &amp; chapo</button>
     <span class="sp"></span>
     <button class="knop groen" id="snPubliceer">Publiceer nu</button>
   </div>
-  <div id="snAI" class="hint h-mt60"></div>
-</div></div>
+  <div id="snAI" class="hint ds-werktools-mt60"></div>
+</div></dialog>
 <!-- blok-kiezer -->
-<div class="sheet" id="blokSheet"><div class="box"><h2>Nieuw blok</h2><div class="i-x8hihn hint">Kies een blok voor je homepage.</div><div class="blokkies" id="blokkies"></div></div></div>
+<dialog class="sheet" id="blokSheet" aria-label="Nieuw blok"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-sluit="blokSheet" aria-label="Sluiten">×</button><h2>Nieuw blok</h2><div class="i-x8hihn hint">Kies een blok voor je homepage.</div><div class="blokkies" id="blokkies"></div></div></dialog>
 <!-- beeld-kiezer -->
-<div class="sheet" id="beeldSheet"><div class="box"><h2>Kies beeld</h2><div class="i-x8hihn hint">Eigen RTG-campagnebeeld. Geen stockfoto's.</div><div class="beeldgrid" id="beeldgrid"></div></div></div>
+<dialog class="sheet" id="beeldSheet" aria-label="Kies beeld"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-sluit="beeldSheet" aria-label="Sluiten">×</button><h2>Kies beeld</h2><div class="i-x8hihn hint">Eigen RTG-campagnebeeld. Geen stockfoto's.</div><div class="beeldgrid" id="beeldgrid"></div></div></dialog>
 
 <div class="melding" id="melding" role="status"></div>
 
@@ -189,14 +62,14 @@ const $=s=>document.querySelector(s);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_sup_token'); }catch(e){}
 const api=(pad,body)=>fetch('/api/supplier/redactie/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Er ging iets mis.');return d;});
-function meld(t){const m=$('#melding');m.textContent=t;m.style.opacity='1';clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity='0',2600);}
+function meld(t){const m=$('#melding');m.textContent=t;m.classList.add('zien');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('zien'),4000);}
 
 let STAAT={huisstijl:{naam:'Redactie',accent:'#7F1634',thema:'donker',payoff:''},rubrieken:[],tellers:{},recent:[],site:{blokken:[]}};
 const BEELDEN=['bamboe','hero','huis-omslag','jet','kaiseki','kyoto-suite','onsen','palacio','riad'].map(n=>'/campagne/'+n+'.jpg');
 const ACCENTEN=['#7F1634','#9E1C40','#C23A5E','#857007','#A98F1C','#0C0C0B','#2E5D48'];
 
 /* ---------- newsroom ---------- */
-async function laad(){ try{ STAAT=await api('staat'); const kop=$('#krantNaam'); if(kop)kop.textContent=STAAT.huisstijl.naam||'Redactie'; vulRubrieken(); toon(HUIDIG); }catch(e){ meld(e.message); } }
+async function laad(){ try{ STAAT=await api('staat'); const kop=$('#krantNaam'); if(kop)kop.textContent=STAAT.huisstijl.naam||'Redactie'; vulRubrieken(); toon(HUIDIG); }catch(e){ LIJST=null; $('#hoofd').textContent='De redactie kan niet worden opgehaald. Vernieuw om opnieuw te proberen.'; meld(e.message); } }
 function vulRubrieken(){ const s=$('#snRubriek'); if(s){ s.innerHTML=(STAAT.rubrieken||[]).map(r=>'<option>'+esc(r)+'</option>').join(''); } }
 
 let HUIDIG='vandaag';
@@ -212,13 +85,13 @@ if(window.RTGUitvoer) RTGUitvoer.bron(function(){
     rijen:LIJST.map(function(a){
       return [a.titel||'', a.rubriek||'', a.auteur||'Redactie', a.status||'', a.gelezen||0, String(a.bij||'').slice(0,10)]; }) };
 });
-function toon(t){ HUIDIG=t; LIJST=null; document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('aan',b.dataset.t===t));
+function toon(t){ HUIDIG=t; LIJST=null; document.querySelectorAll('#tabs button').forEach(b=>{b.classList.toggle('aan',b.dataset.t===t);b.setAttribute('aria-pressed',String(b.dataset.t===t));});
   if(t==='vandaag')vandaag(); else if(t==='artikelen')artikelenTab(); else if(t==='huisstijl')huisstijlTab(); else cijfersTab();
 }
 function vandaag(){
   const T=STAAT.tellers||{};
   $('#hoofd').innerHTML='<div class="kpis"><div class="kpi"><b>'+(T.live||0)+'</b><span>live</span></div><div class="kpi"><b>'+(T.concept||0)+'</b><span>concept</span></div><div class="kpi"><b>'+(T.gelezen||0)+'</b><span>gelezen</span></div></div>'+
-    '<div class="kaart"><div class="rij"><h3 class="h-flex1">Vandaag op de redactie</h3><button class="knop prim" id="v_snel">Snel nieuws</button></div><div class="h-mt50" id="recent"></div></div>';
+    '<div class="kaart"><div class="rij"><h3 class="ds-werktools-flex1">Vandaag op de redactie</h3><button class="knop prim" id="v_snel">Snel nieuws</button></div><div class="ds-werktools-mt50" id="recent"></div></div>';
   $('#v_snel').addEventListener('click',openSnel);
   const r=$('#recent'); const lijst=STAAT.recent||[]; LIJST=lijst;
   if(!lijst.length){ r.innerHTML='<div class="hint">Nog geen artikelen. Klik op "Snel nieuws" om te beginnen.</div>'; return; }
@@ -237,18 +110,18 @@ function artRij(a){
   el.appendChild(acties); return el;
 }
 async function artikelenTab(){
-  $('#hoofd').innerHTML='<div class="kaart"><div class="rij"><h3 class="h-flex1">Artikelen</h3><button class="knop prim" id="nieuwArt">Nieuw artikel</button></div>'+
-    '<div class="rij" id="filters" style="margin:0.5rem 0;"></div><div id="artlijst"></div></div>';
+  $('#hoofd').innerHTML='<div class="kaart"><div class="rij"><h3 class="ds-werktools-flex1">Artikelen</h3><button class="knop prim" id="nieuwArt" data-ds-actie="Artikel voorbereiden">Nieuw artikel</button></div>'+
+    '<div class="rij ds-werktools-filterruimte" id="filters"></div><div id="artlijst"></div></div>';
   $('#nieuwArt').addEventListener('click',()=>editArtikel(null));
   const f=$('#filters'); ['alle','concept','eindredactie','live'].forEach(s=>{const c=document.createElement('button');c.className='chip'+(s==='alle'?' aan':'');c.textContent=s==='alle'?'Alle':(s==='live'?'Live':s==='eindredactie'?'Eindredactie':'Concept');c.dataset.s=s;c.addEventListener('click',()=>laadArtikelen(s));f.appendChild(c);});
   laadArtikelen('alle');
 }
 async function laadArtikelen(status){
   document.querySelectorAll('#filters .chip').forEach(c=>c.classList.toggle('aan',c.dataset.s===status));
-  try{ const d=await api('artikelen',status==='alle'?{}:{status}); const l=$('#artlijst'); l.innerHTML=''; LIJST=d.lijst||[];
+  try{ const d=await api('artikelen',status==='alle'?{}:{status}); const l=$('#artlijst'); if(!l)return; l.innerHTML=''; LIJST=d.lijst||[];
     if(!(d.lijst||[]).length){ l.innerHTML='<div class="hint">Geen artikelen.</div>'; return; }
     d.lijst.forEach(a=>l.appendChild(artRij(a)));
-  }catch(e){ meld(e.message); }
+  }catch(e){ LIJST=null; const l=$('#artlijst'); if(l)l.textContent='Artikelen konden niet worden geladen.'; meld(e.message); }
 }
 function editArtikel(id){
   LIJST=null;
@@ -258,16 +131,16 @@ function cijfersTab(){
   const T=STAAT.tellers||{}; const top=(STAAT.recent||[]).filter(a=>a.status==='live').sort((a,b)=>(b.gelezen||0)-(a.gelezen||0)).slice(0,8);
   LIJST=top;
   $('#hoofd').innerHTML='<div class="kpis"><div class="kpi"><b>'+(T.live||0)+'</b><span>live artikelen</span></div><div class="kpi"><b>'+(T.gelezen||0)+'</b><span>keer gelezen</span></div><div class="kpi"><b>'+(STAAT.rubrieken||[]).length+'</b><span>rubrieken</span></div></div>'+
-    '<div class="kaart"><h3>Best gelezen</h3><div class="h-mt50" id="top"></div></div>';
+    '<div class="kaart"><h3>Best gelezen</h3><div class="ds-werktools-mt50" id="top"></div></div>';
   const t=$('#top'); if(!top.length){ t.innerHTML='<div class="hint">Nog geen gelezen artikelen.</div>'; return; }
   t.innerHTML=''; top.forEach(a=>{const el=document.createElement('div');el.className='art';el.innerHTML='<div class="t"><b>'+esc(a.titel)+'</b><small>'+esc(a.rubriek)+'</small></div><b>'+(a.gelezen||0)+'</b>';t.appendChild(el);});
 }
 
 /* ---------- snel nieuws ---------- */
-function openSnel(){ vulRubrieken(); $('#snTitel').value='';$('#snTekst').value='';$('#snAI').textContent=''; $('#snelSheet').classList.add('open'); }
+function openSnel(){ vulRubrieken(); $('#snTitel').value='';$('#snTekst').value='';$('#snAI').textContent=''; $('#snelSheet').showModal(); }
 $('#snelKnop')&&$('#snelKnop').addEventListener('click',openSnel);
 $('#snAssist')&&$('#snAssist').addEventListener('click',async()=>{ try{ const r=await api('assist',{titel:$('#snTitel').value,inhoud:$('#snTekst').value}); $('#snAI').innerHTML='Kop-ideeën: '+(r.koppen||[]).map(esc).join(' · ')+(r.chapo?('<br>Chapo: '+esc(r.chapo)):''); }catch(e){meld(e.message);} });
-$('#snPubliceer')&&$('#snPubliceer').addEventListener('click',async()=>{ const titel=$('#snTitel').value.trim(); if(!titel){meld('Geef een kop.');return;} try{ await api('snel',{titel,rubriek:$('#snRubriek').value,inhoud:$('#snTekst').value}); $('#snelSheet').classList.remove('open'); meld('Gepubliceerd.'); await laad(); }catch(e){meld(e.message);} });
+$('#snPubliceer')&&$('#snPubliceer').addEventListener('click',async()=>{ const titel=$('#snTitel').value.trim(); if(!titel){meld('Geef een kop.');return;} try{ await api('snel',{titel,rubriek:$('#snRubriek').value,inhoud:$('#snTekst').value}); $('#snelSheet').close(); meld('Gepubliceerd.'); await laad(); }catch(e){meld(e.message);} });
 
 /* ---------- huisstijl + homepage-bouwer ---------- */
 let DESIGN={blokken:[],volgorde:null}, BEWERK=true, beeldDoel=null, APPARAAT='desktop';
@@ -297,12 +170,12 @@ function toggleZicht(b){ const s=new Set(b.verberg||[]); if(s.has(APPARAAT))s.de
 function resetVersie(b){ if(b.varianten){delete b.varianten[APPARAAT];if(!Object.keys(b.varianten).length)delete b.varianten;} teken(); }
 function veld(w,zetter,meer){ const el=document.createElement(meer?'div':'span'); el.textContent=w||''; if(BEWERK){el.contentEditable='true';el.className='bew';el.spellcheck=false;el.addEventListener('blur',()=>zetter(el.textContent));el.addEventListener('keydown',e=>{if(!meer&&e.key==='Enter'){e.preventDefault();el.blur();}});} return el; }
 function balk(b,p){ const bar=document.createElement('div');bar.className='bwbalk';
-  const mk=(txt,cls,fn,ti,html)=>{const x=document.createElement('button');x.type='button';if(html)x.innerHTML=txt;else x.textContent=txt;if(cls)x.className=cls;x.title=ti||'';x.addEventListener('click',ev=>{ev.stopPropagation();fn();});return x;};
+  const mk=(txt,cls,fn,ti,html)=>{const x=document.createElement('button');x.type='button';if(html)x.innerHTML=txt;else x.textContent=txt;if(cls)x.className=cls;x.title=ti||'';if(ti)x.setAttribute('aria-label',ti);x.addEventListener('click',ev=>{ev.stopPropagation();fn();});return x;};
   bar.appendChild(mk('↑','',()=>verplaats(p,-1),'Omhoog')); bar.appendChild(mk('↓','',()=>verplaats(p,1),'Omlaag')); bar.appendChild(mk('⧉','',()=>dupliceer(b),'Dupliceren'));
   const verb=(b.verberg||[]).includes(APPARAAT); bar.appendChild(mk(verb?OOG_UIT:OOG,verb?'aan':'',()=>toggleZicht(b),(verb?'Weer tonen op ':'Verbergen op ')+APPARAAT,true));
   if(heeftVariant(b))bar.appendChild(mk('↺','',()=>resetVersie(b),'Gelijk aan basis'));
   bar.appendChild(mk('×','weg',()=>verwijder(b),'Verwijderen')); return bar; }
-function blokEl(b,p){ const s=document.createElement('section');s.className='wb-blok';const T=toon2(b);const t=b.type;
+function blokEl(b,p){ const s=document.createElement('section');s.className='wb-blok ds-webblok__blok';const T=toon2(b);const t=b.type;
   if(BEWERK){s.draggable=true;s.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p);s.classList.add('sleep');});s.addEventListener('dragend',()=>s.classList.remove('sleep'));s.addEventListener('dragover',e=>e.preventDefault());s.addEventListener('drop',e=>{e.preventDefault();const v=+e.dataTransfer.getData('text/plain');if(!isNaN(v))herorden(v,p);});}
   if(t==='hero'){s.classList.add('b-hero');const h=document.createElement('h1');h.appendChild(veld(T.kop,v=>zetVeld(b,'kop',v)));s.appendChild(h);const pp=document.createElement('div');pp.className='sub';pp.appendChild(veld(T.sub,v=>zetVeld(b,'sub',v),true));s.appendChild(pp);const a=document.createElement('span');a.className='b-knop';a.appendChild(veld(T.knop,v=>zetVeld(b,'knop',v)));s.appendChild(a);}
   else if(t==='kop'){s.classList.add('b-kop');const h=document.createElement('h2');h.appendChild(veld(T.tekst,v=>zetVeld(b,'tekst',v)));s.appendChild(h);}
@@ -315,48 +188,50 @@ function blokEl(b,p){ const s=document.createElement('section');s.className='wb-
   else if(t==='ruimte'){s.style.height=(b.hoogte||40)+'px';}
   else if(t==='voettekst'){s.classList.add('b-voet');s.appendChild(veld(T.tekst,v=>zetVeld(b,'tekst',v)));}
   (b.verberg||[]).forEach(d=>s.classList.add('v-weg-'+d));
+  s.hidden=!BEWERK&&(b.verberg||[]).includes(APPARAAT);
   if(BEWERK&&(b.verberg||[]).includes(APPARAAT)){s.classList.add('dim');const lb=document.createElement('div');lb.className='vlabel';lb.textContent='Verborgen op '+APPARAAT;s.appendChild(lb);}
   else if(BEWERK&&heeftVariant(b)){const lb=document.createElement('div');lb.className='vlabel var';lb.textContent='Eigen tekst op '+APPARAAT;s.appendChild(lb);}
   if(BEWERK)s.appendChild(balk(b,p)); return s; }
-function teken(){ const doek=$('#doek'); if(!doek)return; doek.dataset.thema=STAAT.huisstijl.thema; doek.style.setProperty('--acc',STAAT.huisstijl.accent);
+function teken(){ const doek=$('#doek'); if(!doek)return; doek.dataset.thema=STAAT.huisstijl.thema; doek.style.setProperty('--ds-webblok-accent',STAAT.huisstijl.accent);
   const dev=APPARATEN.find(d=>d.k===APPARAAT)||APPARATEN[2]; doek.style.maxWidth=dev.w+'px';
-  doek.className='doek'+(BEWERK?' bewerk':'')+(APPARAAT!=='desktop'?' mobielkader':''); doek.textContent='';
+  doek.className='doek ds-webblok'+(BEWERK?' bewerk':'')+(APPARAAT!=='desktop'?' mobielkader':''); doek.textContent='';
   const l=ordening(); if(!l.length){const e=document.createElement('div');e.className='leegdoek';e.textContent='Nog leeg. Klik op "+ Blok".';doek.appendChild(e);return;} l.forEach((b,p)=>doek.appendChild(blokEl(b,p))); }
 function verplaats(p,d){const l=ordening();const j=p+d;if(j<0||j>=l.length)return;if(APPARAAT==='desktop'){const a=DESIGN.blokken;const ia=a.indexOf(l[p]),ib=a.indexOf(l[j]);[a[ia],a[ib]]=[a[ib],a[ia]];}else{const ids=l.map(b=>b.id);[ids[p],ids[j]]=[ids[j],ids[p]];DESIGN.volgorde=DESIGN.volgorde||{};DESIGN.volgorde[APPARAAT]=ids;}teken();}
 function herorden(vp,np){const ids=ordening().map(b=>b.id);const [x]=ids.splice(vp,1);ids.splice(np,0,x);if(APPARAAT==='desktop'){const m={};DESIGN.blokken.forEach(b=>m[b.id]=b);DESIGN.blokken=ids.map(id=>m[id]);}else{DESIGN.volgorde=DESIGN.volgorde||{};DESIGN.volgorde[APPARAAT]=ids;}teken();}
 function dupliceer(b){const k=JSON.parse(JSON.stringify(b));k.id=RTGId('b');const i=DESIGN.blokken.indexOf(b);DESIGN.blokken.splice(i+1,0,k);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(kk=>{const arr=DESIGN.volgorde[kk];const ix=arr.indexOf(b.id);if(ix>=0)arr.splice(ix+1,0,k.id);else arr.push(k.id);});teken();}
 function verwijder(b){DESIGN.blokken=DESIGN.blokken.filter(x=>x!==b);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>{DESIGN.volgorde[k]=DESIGN.volgorde[k].filter(x=>x!==b.id);});teken();}
-function kiesBeeld(doel){beeldDoel=doel;$('#beeldSheet').classList.add('open');}
+function kiesBeeld(doel){beeldDoel=doel;$('#beeldSheet').showModal();}
 function huisstijlTab(){
   LIJST=null;   // de bouwer toont geen artikelenlijst
   DESIGN=STAAT.site&&STAAT.site.blokken?JSON.parse(JSON.stringify(STAAT.site)):{blokken:[],volgorde:null}; DESIGN.volgorde=DESIGN.volgorde||null;
   const H=STAAT.huisstijl;
-  $('#hoofd').innerHTML='<div class="kaart"><h3>Huisstijl</h3>'+
-    '<div class="rij h-mt60"><div class="s-1cv8ghr"><label class="lab">Naam van de krant</label><input class="veld" id="h_naam" maxlength="60" value="'+esc(H.naam)+'"></div>'+
-    '<div class="s-1cv8ghr"><label class="lab">Pay-off</label><input class="veld" id="h_payoff" maxlength="100" value="'+esc(H.payoff||'')+'"></div></div>'+
+  $('#hoofd').innerHTML='<div class="kaart"><h3>Huisstijl</h3><button class="knop" type="button" data-ds-actie="Huisstijl voorbereiden" data-burgerrecht-doel="h_naam">Naam en pay-off invullen</button>'+
+    '<div class="rij ds-werktools-mt60"><div class="s-1cv8ghr"><label class="lab">Naam van de krant</label><input class="veld" id="h_naam" aria-label="Naam van de krant" maxlength="60" value="'+esc(H.naam)+'"></div>'+
+    '<div class="s-1cv8ghr"><label class="lab">Pay-off</label><input class="veld" id="h_payoff" aria-label="Pay-off" maxlength="100" value="'+esc(H.payoff||'')+'"></div></div>'+
     '<label class="lab">Accentkleur</label><div class="swatches" id="h_swatches"></div>'+
-    '<div class="rij h-mt70"><button class="knop" id="h_thema">Thema: '+(H.thema==='licht'?'Licht':'Donker')+'</button><button class="knop" id="h_bewaar">Huisstijl bewaren</button></div></div>'+
-    '<div class="kaart"><div class="bouwbalk"><h3 class="h-flex1">Homepage</h3>'+
+    '<div class="rij ds-werktools-mt70"><button class="knop" id="h_thema">Thema: '+(H.thema==='licht'?'Licht':'Donker')+'</button><button class="knop" id="h_bewaar">Huisstijl bewaren</button></div></div>'+
+    '<div class="kaart"><div class="bouwbalk"><h3 class="ds-werktools-flex1">Homepage</h3>'+
     '<div class="apparaten" id="apparaten"><button data-a="telefoon">Telefoon</button><button data-a="tablet">Tablet</button><button data-a="desktop" class="aan">Desktop</button></div>'+
-    '<button class="knop" id="b_blok">+ Blok</button><button class="knop" id="b_voorbeeld">Voorbeeld</button><button class="knop groen" id="b_bewaar">Site bewaren</button></div>'+
+    '<button class="knop" id="b_blok" data-ds-actie="Homepageblok toevoegen">+ Blok</button><button class="knop" id="b_voorbeeld">Voorbeeld</button><button class="knop groen" id="b_bewaar">Site bewaren</button></div>'+
     '<div class="doekwrap"><div class="doek" id="doek" data-thema="donker"></div></div></div>';
-  const sw=$('#h_swatches'); ACCENTEN.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===H.accent?' actief':'');b.style.background=c;b.title=c;b.addEventListener('click',()=>{H.accent=c;document.querySelectorAll('#h_swatches .swatch').forEach(x=>x.classList.toggle('actief',x.style.background===b.style.background));teken();});sw.appendChild(b);});
+  const sw=$('#h_swatches'); ACCENTEN.forEach(c=>{const b=document.createElement('button');b.className='swatch'+(c===H.accent?' actief':'');b.style.background=c;b.title=c;b.setAttribute('aria-label','Accentkleur '+c);b.addEventListener('click',()=>{H.accent=c;document.querySelectorAll('#h_swatches .swatch').forEach(x=>x.classList.toggle('actief',x.style.background===b.style.background));teken();});sw.appendChild(b);});
   $('#h_thema').addEventListener('click',()=>{H.thema=H.thema==='donker'?'licht':'donker';$('#h_thema').textContent='Thema: '+(H.thema==='licht'?'Licht':'Donker');teken();});
   $('#h_bewaar').addEventListener('click',async()=>{ try{ await api('huisstijl',{naam:$('#h_naam').value,payoff:$('#h_payoff').value,accent:H.accent,thema:H.thema}); STAAT.huisstijl.naam=$('#h_naam').value; const kop=$('#krantNaam'); if(kop)kop.textContent=$('#h_naam').value; meld('Huisstijl bewaard.'); }catch(e){meld(e.message);} });
-  $('#b_blok').addEventListener('click',()=>$('#blokSheet').classList.add('open'));
+  $('#b_blok').addEventListener('click',()=>$('#blokSheet').showModal());
   $('#b_voorbeeld').addEventListener('click',()=>{BEWERK=!BEWERK;$('#b_voorbeeld').textContent=BEWERK?'Voorbeeld':'Bewerken';teken();});
   $('#b_bewaar').addEventListener('click',async()=>{ try{ await api('site/bewaar',{design:DESIGN}); STAAT.site=JSON.parse(JSON.stringify(DESIGN)); meld('Site bewaard.'); }catch(e){meld(e.message);} });
   document.querySelectorAll('#apparaten button').forEach(b=>b.addEventListener('click',()=>{APPARAAT=b.dataset.a;document.querySelectorAll('#apparaten button').forEach(x=>x.classList.toggle('aan',x.dataset.a===APPARAAT));teken();}));
   BEWERK=true; APPARAAT='desktop'; teken();
 }
-function bouwBlokkies(){const g=$('#blokkies');g.innerHTML='';BLOKTYPES.forEach(bt=>{const b=document.createElement('button');b.type='button';b.innerHTML=esc(bt.n)+'<span class="k">'+esc(bt.k)+'</span>';b.addEventListener('click',()=>{const nb=nieuwBlok(bt.t);DESIGN.blokken.push(nb);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>DESIGN.volgorde[k].push(nb.id));$('#blokSheet').classList.remove('open');teken();});g.appendChild(b);});}
-function bouwBeeldgrid(){const g=$('#beeldgrid');g.innerHTML='';BEELDEN.forEach(src=>{const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.src=src;im.alt='';b.appendChild(im);b.addEventListener('click',()=>{if(beeldDoel&&beeldDoel.zet)beeldDoel.zet(src);$('#beeldSheet').classList.remove('open');});g.appendChild(b);});}
+function bouwBlokkies(){const g=$('#blokkies');g.innerHTML='';BLOKTYPES.forEach(bt=>{const b=document.createElement('button');b.type='button';b.innerHTML=esc(bt.n)+'<span class="k">'+esc(bt.k)+'</span>';b.addEventListener('click',()=>{const nb=nieuwBlok(bt.t);DESIGN.blokken.push(nb);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>DESIGN.volgorde[k].push(nb.id));$('#blokSheet').close();teken();});g.appendChild(b);});}
+function bouwBeeldgrid(){const g=$('#beeldgrid');g.innerHTML='';BEELDEN.forEach(src=>{const b=document.createElement('button');b.type='button';const im=document.createElement('img');im.src=src;im.alt='';b.setAttribute('aria-label','Kies beeld '+src.split('/').pop().split('.')[0]);b.appendChild(im);b.addEventListener('click',()=>{if(beeldDoel&&beeldDoel.zet)beeldDoel.zet(src);$('#beeldSheet').close();});g.appendChild(b);});}
 
+document.querySelectorAll('[data-sluit]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.sluit).close()));
 /* ---------- bediening ---------- */
-if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de zaak-app</h2><p class="s-16gpxl2">De redactie hoort bij je nieuwsbedrijf. Log in op de leverancier-app; kom dan hierheen terug.</p><p class="h-mt100"><a href="/apps/leverancier.html">Naar de zaak-app →</a></p></div>'; document.querySelector('nav.tabs').style.display='none'; $('#snelKnop').style.display='none'; }
+if(!TOKEN){ $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">Log in op de zaak-app</h2><p class="s-16gpxl2">De redactie hoort bij je nieuwsbedrijf. Log in op de leverancier-app; kom dan hierheen terug.</p><p class="ds-werktools-mt100"><a href="/apps/leverancier.html">Naar de zaak-app →</a></p></div>'; $('#tabs').hidden=true; $('#snelKnop').hidden=true; }
 else {
   document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>toon(b.dataset.t)));
-  document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.classList.remove('open');}));
+  document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.close();}));
   bouwBlokkies(); bouwBeeldgrid(); laad();
 }
 </script>

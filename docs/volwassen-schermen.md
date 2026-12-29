@@ -3569,3 +3569,39 @@ De DS-ratel is aangescherpt naar **273/332 HTML-schermen**; 59 resteren.
 Niet iedere aanvullende schooldienst, externe taal-/AI-koppeling of productierol
 is hiermee opnieuw end-to-end gekwalificeerd. EAP, Trust Anchor, de 912 verlopen
 APPWERKT-bewijzen en de bestaande releasepoorten blijven afzonderlijk open.
+
+## Redactie en RTG Eye — gedeelde werkruimtes en bewuste camerabediening
+
+Redactiedag, artikellijst, editor, huisstijl, homepagebouwer en cijfers gebruiken
+nu de DS-root, net als voertuigschouw, werkvloer en de toegangsschermen van Eye.
+De centrale component `werktools.css` vervangt de lokale stijlblokken. Edge biedt
+contextuele navigatie en voorbereiding; publiceren, opslaan, nulmeting en schouw
+blijven bij de bronbediening. De huisstijl van de uitgever en apparaatvarianten
+blijven ontwerpgegevens. De mobiele voorbeeldstand respecteert verborgen blokken.
+Nieuws-, blok- en beelddialogen gebruiken native modaliteit, een sluitknop en Escape.
+De blokbediening is ook zonder hover beschikbaar.
+
+De camera start uitsluitend via de zichtbare startknop. Stoppen, achtergrond en
+vertrek sluiten de stream; een toestemming die daarna terugkomt sluit eveneens.
+Beeld uit een gestopte stream kan niet meer worden verwerkt. Edge activeert geen
+camera. Fouten bij het lezen van schouwen of het uitgifteregister geven een
+herstelmelding in plaats van een schijnbaar leeg register. De lokale beeldanalyse
+en bestaande domeinbevoegdheden blijven bij hun oorspronkelijke eigenaar.
+
+Validatie: 16 gerichte controles geslaagd zonder skips. Vijf nieuwe browserproeven,
+één bestaande redactie-publicatie-/correctieketen, vier Eye-domeinproeven en zes
+media-, toegang- en genrecontroles. Echte tijdelijke servers en databases; geen
+positieve zakelijke API-stubs. De camera-lifecycle is met een lokale canvasstream
+beproefd, niet met echte hardware. Gemeten op 390/820/1440 px, drie thema's en RTL,
+met één Edge en uitsluitend DS. Native modalfocus, voorbereiding zonder mutatie,
+duurzame huisstijl/homepage, mobiele blokzichtbaarheid, camerafout, expliciet stoppen
+en late toestemming na vertrek zijn getest. Mobiele werkruimte en desktopeditor
+zijn visueel beoordeeld.
+
+Logs: `.review/werktools-tests.log` (10), `.review/werktools-regressie.log` (6),
+`.review/werktools-build.log`, `.review/werktools-ds.log` en
+`.review/werktools-check.log`; beelden in `.review/werktools-beelden/`.
+De migratie staat op **275/332 HTML-schermen**; 57 resteren. Lokale controles
+kwalificeren geen echte camera, volledige productieomgeving of alle applicaties.
+De bestaande EAP-, Trust Anchor-, APPWERKT- en releasepoorten blijven open.
+Geen merge of deployment.

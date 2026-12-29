@@ -222,7 +222,8 @@
     "foundation-uitvoering",
     "foundation-spelwereld",
     "foundation-vrienden",
-    "foundation-school"
+    "foundation-school",
+    "werktools"
   ],
   "themabaar": [
     "--ds-grond",
@@ -592,6 +593,8 @@
     "public/apps/foundation/arena.html": "test/foundation-spelwereld-ds.e2e.js",
     "public/apps/foundation/vrienden.html": "test/foundation-kring-ds.e2e.js",
     "public/apps/foundation/societeit.html": "test/foundation-kring-ds.e2e.js",
-    "public/apps/foundation/school.html": "test/foundation-school-ds.e2e.js"
+    "public/apps/foundation/school.html": "test/foundation-school-ds.e2e.js",
+    "public/apps/redactie.html": "test/werktools-ds.e2e.js",
+    "public/apps/oog.html": "test/werktools-ds.e2e.js"
   }
 }

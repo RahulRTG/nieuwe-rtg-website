@@ -292,7 +292,7 @@ test('bank, schakelaar AAN: een pas bevriezen, begrenzen en opzeggen, en een vas
     await page.fill('#bkRbed', '25');
     await page.selectOption('#bkRper', 'week');
     /* Een binnenkomende boeking hertekent het paneel; wat er getypt is blijft staan. */
-    await page.evaluate(async () => { const el = document.querySelector('#bkRzet'); window.RTGGeldDeel.bank.stil = true; await window.RTGGeldDeel.bank.herlaad(); if (el.isConnected) throw new Error('er is niets hertekend'); });
+    await page.evaluate(async () => { const el = document.querySelector('#bkRzet'); await window.RTGGeldDeel.bank.herlaad(true); if (el.isConnected) throw new Error('er is niets hertekend'); });
     assert.deepEqual(await page.evaluate(() => ['#bkRvan', '#bkRbed', '#bkRper'].map(s => document.querySelector(s).value)), [van, '25', 'week']);
     await klik('#bkRzet', 'terugkerend/zet');
     let vast = (await vraag('terugkerend')).terugkerend;

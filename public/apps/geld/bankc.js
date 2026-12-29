@@ -26,7 +26,7 @@
     };
   }
 
-  function render() {
+  function render(stil) {
     var Geld = w.Geld, el = $('#bkApp');
     if (!el) return; // een laat antwoord na het wisselen van stand
     if (!B.ov.online) { el.innerHTML = B.offline(); return; }
@@ -38,7 +38,7 @@
       });
       return;
     }
-    var terug = B.stil ? onthoud(el) : null;
+    var terug = stil ? onthoud(el) : null;
     el.innerHTML = B.vol() + B.beheerHtml();
     B.bind();
     B.beheer();
@@ -46,11 +46,10 @@
     hartLaad();
     // na een seintje van de stream ververst het paneel stil: de AI-bankier
     // hoeft niet bij elke binnenkomende boeking opnieuw het woord te nemen
-    if (!B.stil) B.ai();
-    B.stil = false;
+    if (!stil) B.ai();
   }
 
-  B.herlaad = async function () { B.ov = await w.Geld.api('/api/bank/overzicht'); render(); };
+  B.herlaad = async function (stil) { B.ov = await w.Geld.api('/api/bank/overzicht'); render(stil); };
 
   async function laad() {
     try { B.ov = await w.Geld.api('/api/bank/overzicht'); render(); }
@@ -129,8 +128,7 @@
       if (scope !== 'bank' || !B.ov) return;
       clearTimeout(EST);
       EST = setTimeout(function () {
-        B.stil = true;
-        B.herlaad().catch(function () { B.stil = false; });
+        B.herlaad(true).catch(function () { /* het volgende seintje probeert het weer */ });
       }, 400);
     });
   }
@@ -145,7 +143,7 @@
   }
 
   function start() {
-    B.ov = null; B.hart = null; B.stil = false;
+    B.ov = null; B.hart = null;
     /* Meenemen (shared/uitvoer.js): het financiele hart als CSV/JSON, met de
        velden los. De datum komt als getal (ms) uit het grootboek; dus via
        new Date(), anders staat er "1785764826" in het bestand. Bij stop()

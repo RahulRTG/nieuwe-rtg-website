@@ -14,12 +14,11 @@
 'use strict';
 const { maakSleutel } = require('../../db/economische-identiteit');
 
-function maakPrijsverrekening({ db, save, boek, rekLid, rekPartner, teruggestort, tijd }) {
-  const open = () => ((db.data && db.data.prijsmeldingen) || []).filter(m => m.status === 'RECHTGEZET' &&
-    !m.boekingRef && !m.vervallenOp && m.rechtgezetCenten > 0);
+function maakPrijsverrekening({ prijsmeldingen, save, boek, rekLid, rekPartner, teruggestort, tijd }) {
+  const open = () => (prijsmeldingen ? prijsmeldingen.teBetalen() : []);
 
   async function verreken({ maxPerRonde = 100 } = {}) {
-    if (!boek) return { ok: false, error: 'geen boekfunctie of meldingen' };
+    if (!boek || !prijsmeldingen) return { ok: false, error: 'geen boekfunctie of meldingen' };
     const rijen = open()
       .sort((a, b) => (a.geprobeerdOp || 0) - (b.geprobeerdOp || 0)).slice(0, maxPerRonde);
 

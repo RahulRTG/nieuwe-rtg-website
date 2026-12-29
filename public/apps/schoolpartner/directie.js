@@ -57,7 +57,7 @@
       '<button class="knop" id="dpTaal" type="button">Vastleggen</button></div></div>';
     h += '<div class="kaart"><div class="kop">Leerlijnen en cursussen van de school</div>' +
       '<p class="stil">Docenten stellen ze samen uit hun lessen. Pas als u er een vaststelt, kan een klas ermee werken. RTG keurt de inhoud niet.</p><div id="dpLeerlijnen"></div></div>';
-    h += '<div class="kaart" id="dpBijlagen"></div><div class="kaart" id="dpMeelezen"></div>';
+    h += '<div class="kaart" id="dpWatals"></div><div class="kaart" id="dpBijlagen"></div><div class="kaart" id="dpMeelezen"></div>';
     w.innerHTML = h;
   }
 
@@ -70,6 +70,9 @@
         bind(api, S, esc, meld);
       });
     });
+    window.SPart.watals(w.querySelector('#dpWatals'), function (v) {
+      return api('/school/watals', Object.assign({ schoolCode: S.code, beheerToken: S.token }, v));
+    }, esc, meld);
     window.SPart.bijlagetermijn(w.querySelector('#dpBijlagen'), laatste.bijlagen, function (v) {
       return api('/school/directie/bijlagetermijn', Object.assign({ schoolCode: S.code, beheerToken: S.token }, v));
     }, esc, meld);

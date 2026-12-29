@@ -53,7 +53,8 @@ const SLEUTELS = {
   'POST /api/foundation/school/opdracht/bijlage/wis': { nietIdempotent: true, waarom: 'zet een stand: weg blijft weg, en de poort hoort elke keer te kijken' },
   'POST /api/foundation/school/directie/bijlagetermijn': { nietIdempotent: true, waarom: 'zet een stand, en telt elke keer opnieuw hoeveel bijlagen er dan verdwijnen' },
   'POST /api/foundation/school/opdracht/bijlage/toon': { leest: true },
-  'POST /api/foundation/school/opdracht/bijlage/lees': { leest: true }
+  'POST /api/foundation/school/opdracht/bijlage/lees': { leest: true },
+  'POST /api/foundation/school/watals': { leest: true }
 };
 
 module.exports = { SLEUTELS };

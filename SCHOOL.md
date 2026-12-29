@@ -1306,6 +1306,16 @@ Bekijkt een leraar of directie de oude reeks, dan staat eronder wat overgaan vra
 (`kern/leerplan-overstap.js`): welk eigen werk mee kan na nalezen, wat bij geen nieuwe eis
 hoort, en waar nog iets ontbreekt. Het leest alleen en rust op onze eigen koppeling.
 
+### Wat als? (directie en bestuur)
+
+Vier vragen: meer of minder leerlingen, docenten die uitvallen, een lokaal dicht,
+en een ander budget. `server/school/watals-regels.js` rekent alleen met klassen,
+roosters, vaste docenten en budgetten die de school zelf invulde. Een norm (de
+grootste klas, lesuren per docent) vult de school in; zonder norm komt er geen
+antwoord. Wat ontbreekt staat bij de uitkomst. Er wordt niets bewaard, en het
+recht is `bestuur`. Een vestiging sluiten kan nog niet: een klas is niet aan een
+vestiging gekoppeld.
+
 ### De Beroepen-Bibliotheek
 
 Hier stonden twee miljoen leer-apps uit een formule. Nu staan er zestig beroepen met elk
@@ -1352,7 +1362,7 @@ er komt geen tweede naast.
 | 8. Opportunity Engine | de niveauladder (`kern/onderwijs-ladder.js`) en Carrière | routes met kosten, eisen en beurzen uit een echte bron |
 | 9. Global Exchange | overstappakket en adapters (§13) | een activiteit tussen twee zelfstandige instellingen |
 | 10. Civic Academy | burgerschap en maatschappijleer in de leerlijn; Beraad als aparte motor | de Discussiekamer is in deze repository niet gevonden |
-| 11. Institutional Intelligence | belasting, financiën, HR en waarneming; twee wat-als-motoren buiten School | die vraag voor een schoolbestuur stellen |
+| 11. Institutional Intelligence | belasting, financiën, HR, waarneming en de wat-als-vragen voor directie en bestuur | een vestiging sluiten, een nieuw programma |
 | 12. Institutional Memory | het lesgeheugen en de instap voor een nieuwe docent (§9) | delen tussen scholen |
 | 13. Education Recovery | **uitgebreid**: paspoort, voorkennispad, oefenen zonder klas en de startcheck (§17) | erkenning door een instelling of begeleider |
 | 14. Knowledge Evolution | **nieuw**: welke lessen, opdrachten en toetsen een leerdoel raakt; in het Leerhuis per organisatie | broncontrole, schoolbreed zoeken en gecontroleerd publiceren |

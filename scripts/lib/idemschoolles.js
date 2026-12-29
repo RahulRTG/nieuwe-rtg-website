@@ -112,6 +112,7 @@ function maakVoorzieningen() {
     [p('opdracht/bijlage/kies')]: vak(async (x) => Object.assign({ dataUrl: FOTO, opdrachtId: (await x.roep('/school/opdracht/maak',
       Object.assign({ titel: vers('opdracht'), uitleg: 'Maak een foto.', magBijlagen: true }, x.leraar))).opdracht.id }, (await x.kinderen())[0])),
     [p('directie/bijlagetermijn')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, beheerToken: x.w.schoolBeheerToken, dagen: 365 })),
+    [p('watals')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, beheerToken: x.w.schoolBeheerToken, soort: 'leerlingen', procent: 10 })),
     [p('opdracht/bijlage/weg')]: vanKind,
     [p('opdracht/bijlage/toon')]: vanKind,
     [p('opdracht/bijlage/wis')]: vanLeraar,

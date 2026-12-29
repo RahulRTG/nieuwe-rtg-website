@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T11:33:08.127Z",
-    "commit": "fe5fbbcfb7190d718e4e2ddaa6643b878cdd1ab2",
+    "op": "2026-12-29T12:21:54.740Z",
+    "commit": "53b6d6392d8ba2f8334e6fa38a2a6042b83d5105",
     "broncommit": null,
-    "routesToen": 5831
+    "routesToen": 5832
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,8 +13,8 @@
     "bestanden": [
       {
         "pad": "dek.txt",
-        "bytes": 193378,
-        "sha256": "7e768145967a1ab41deba360bee5ccda46039c06eaab8a40489a7ebfe57e3a51"
+        "bytes": 192196,
+        "sha256": "d413ad3323aba7c2c14726ce1e549d930c358f4aeaaae5e9a8aa6836ebaa4355"
       }
     ],
     "suiteStatus": null
@@ -1290,6 +1290,7 @@
     "POST /api/foundation/school/vraag/lees",
     "POST /api/foundation/school/vraag/lijst",
     "POST /api/foundation/school/vraag/weg",
+    "POST /api/foundation/school/watals",
     "POST /api/foundation/school/webhook/lijst",
     "POST /api/foundation/school/webhook/proef",
     "POST /api/foundation/school/webhook/weg",

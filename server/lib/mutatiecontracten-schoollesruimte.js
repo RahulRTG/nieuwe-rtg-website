@@ -51,6 +51,9 @@ const leest = (pad, toegang) => ['POST /api/foundation/school/' + pad, {
   bewijs: { gemeten: 'scripts/idemproef-route.js met de klas uit scripts/lib/idemschoolles.js: geslaagde oproepen met en zonder sleutel, en geen enkele liet iets achter in de gemeten collecties', op: OP },
   nagekeken: 'de handler en de rekenregels eronder gelezen door Claude: geen save(), geen toewijzing aan de klas, geen bestand, bericht of externe dienst',
   afgetekend: AF }];
+const leestWatals = leest('watals', { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
+  uitleg: 'het beheertoken van DIE school, of een actief personeelslid van die school met het recht bestuur (school/rollen.js poort); een ander krijgt 403' });
+leestWatals[1].bewijs.gemeten = 'test/schoolwatals.test.js: vier vragen laten klassen, roosters en budgetten precies zoals ze waren';
 const TWEEMAAL = 'dezelfde oproep twee keer geeft twee keer 200 en daarna exact dezelfde opgeslagen stand';
 const DUBBELTIK = 'dezelfde oproep twee keer achter elkaar laat een nieuw stuk achter en geen twee';
 
@@ -67,6 +70,7 @@ const CONTRACTEN = Object.fromEntries([
   zetBij('opdracht/bijlage/weg', LEERLING, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
   zetBij('opdracht/bijlage/wis', KLAS, 'de tweede keer staat hij al op weg; er blijft geen bestand over'),
   zetBij('directie/bijlagetermijn', DIRECTIE, 'dezelfde termijn een tweede keer geeft ongewijzigd en geen tweede regel in het journaal'),
+  leestWatals,
   leest('opdracht/bijlage/toon', LEERLING),
   leest('opdracht/bijlage/lees', KLAS),
   leest('opdracht/rubric-concept', KLAS),

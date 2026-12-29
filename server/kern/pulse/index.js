@@ -97,7 +97,8 @@ module.exports = ({ db, save, crypto, liveCodename, notify, stemmingVan, jarigVa
     if (!post) return { status: 404, error: 'Bericht niet gevonden.' };
     if (post.key === key) return { status: 400, error: 'Je eigen bericht meld je niet; haal het gewoon weg.' };
     post.melders[key] = { reden: String(reden || '').slice(0, 120), at: nu() };
-    if (Object.keys(post.melders).length >= 3) post.verborgen = true;
+    // heeft het kantoor al gekeken en het bericht laten staan, dan beslist daarna alleen nog een mens (kern/moderatie.js)
+    if (Object.keys(post.melders).length >= 3 && !require('../moderatie').beoordeeldGoed(post)) post.verborgen = true;
     save();
     return { status: 200, ok: true, verborgen: !!post.verborgen };
   }

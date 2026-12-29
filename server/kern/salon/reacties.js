@@ -151,7 +151,17 @@ module.exports = ({ db, save, liveCodename, codenaamVan, keyVanCodenaam, zijnVri
     if (!Array.isArray(p.meldingen)) p.meldingen = [];
     if (p.meldingen.some(m => m.key === sess.key)) return { ok: true, al: true, meldingen: p.meldingen.length };
     p.meldingen.push({ key: sess.key, reden: String(reden || '').slice(0, 200), at: nu() });
-    if (p.meldingen.length >= MELD_GRENS) p.weg = true;   // uit de feed tot het kantoor kijkt
+    /* uit de feed tot het kantoor kijkt (kern/moderatie.js). Heeft het kantoor
+       al gekeken en de post laten staan, dan verbergen drie nieuwe melders hem
+       niet opnieuw: ze komen in de wachtrij en een mens beslist. */
+    if (p.meldingen.length >= MELD_GRENS && !p.weg && !require('../moderatie').beoordeeldGoed(p)) {
+      p.weg = true;
+      if (notify && p.authorKey) {
+        try { notify(p.authorKey, { icon: 'schild', title: 'Je bericht is tijdelijk verborgen',
+          body: 'Meerdere leden hebben je bericht gemeld. Het is verborgen tot een medewerker van RTG ernaar heeft gekeken; je hoort de uitkomst.', scope: 'salon' }); }
+        catch (e) { /* de melding zelf telt, ook als het seintje niet aankomt */ }
+      }
+    }
     save();
     return { ok: true, meldingen: p.meldingen.length, verborgen: !!p.weg };
   }

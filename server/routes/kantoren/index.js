@@ -111,6 +111,7 @@ module.exports = (kern) => {
   require('./bureaus')(ctx);
   require('./regie')(ctx);
   require('./salon')(ctx);
+  require('./moderatie')(ctx);
   require('./bank')(ctx);
   require('./stad')(ctx);
   require('./weefsel')(ctx);

@@ -3680,3 +3680,36 @@ ongewijzigd open. Geen merge of deployment.
 De 27 taalcontroles zijn opnieuw geslaagd; de afgeleide taal- en
 websitebewijzen zijn vernieuwd. Volledige taalproductiekwalificatie blijft open.
 Build, DS-controle en alle 78 repositoryregels slagen voor deze batch.
+
+### Loonkantoor en Genootschap — 29 december 2026
+
+Payroll en Genootschap gebruiken het centrale designsysteem en één Edge.
+Het loonkantoor behoudt vijf werktafels: overzicht, loonrun, matching,
+Payroll OS en wereldwijde dekking. Edge opent deze bestaande onderdelen;
+keuring, contracten, aangiften en definitieve loonbesluiten blijven bij hun
+expliciete bronbediening. De exportknop bedekt op mobiel geen inhoud meer en
+blijft via Edge bereikbaar. De bestaande kantoordeur blijft bevoegdheden bewaken.
+
+Genootschap behoudt oprichten, ledenbeheer, uitnodigingen, bijeenkomsten,
+peilingen en persoonlijke agenda. Edge bereidt naam, bijeenkomst en prikbord
+voor door het bijbehorende veld te openen; voorbereiding schrijft niets weg.
+Oprichten en opnieuw ophalen zijn via de echte server en opslag gecontroleerd.
+
+Validatie: **55 gerichte tests geslaagd, geen skips**: de bestaande
+Genootschap-keten en domeincontroles, loonregelkeuring, contractinvoer,
+loonruncontroles en drie nieuwe DS-schermproeven. Na de laatste presentatieaanpassingen zijn de drie schermproeven en
+de Genootschap-keten opnieuw geslaagd; de herhaling
+wordt niet bij het totaal opgeteld. Geen positieve zakelijke API-stubs.
+Gecontroleerd: 390/820/1440 px, drie thema's, RTL, één Edge, alleen DS, 200%
+tekst, voorbereiding zonder mutatie, opslag/heropenen en gesloten kantoortoegang.
+Alle vijf loonwerktafels en de verschillende Genootschap-onderdelen zijn
+doorlopen. Mobiele loonwerktafel en Genootschap zijn visueel bekeken.
+
+Logs: `.review/loon-kring-tests-final.log`,
+`.review/loon-kring-presentatie-final.log`, `.review/loon-kring-build-final.log`,
+`.review/loon-kring-ds.log` en `.review/loon-kring-check-final.log`.
+Beelden: `.review/loon-kring-beelden/`.
+De DS-controle telt **283/332 HTML-schermen**; 49 resteren.
+De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+Build, DS-controle en alle 78 repositoryregels slagen voor deze batch.

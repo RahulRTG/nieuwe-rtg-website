@@ -227,7 +227,9 @@
     "webstudio",
     "appcel",
     "organisatie",
-    "life"
+    "life",
+    "loonkantoor",
+    "genootschap"
   ],
   "themabaar": [
     "--ds-grond",
@@ -605,6 +607,8 @@
     "public/apps/appcel.html": "test/appstore.e2e.js",
     "public/apps/concern.html": "test/organisatie-ds.e2e.js",
     "public/apps/onderneming.html": "test/organisatie-ds.e2e.js",
-    "public/apps/life.html": "test/life-ds.e2e.js"
+    "public/apps/life.html": "test/life-ds.e2e.js",
+    "public/apps/payroll.html": "test/loon-kring-ds.e2e.js",
+    "public/apps/genootschap.html": "test/loon-kring-ds.e2e.js"
   }
 }

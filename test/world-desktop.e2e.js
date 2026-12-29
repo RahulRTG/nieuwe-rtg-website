@@ -169,8 +169,8 @@ test('a widget expands into a real app, preserves input, and delegates controls 
 test('unavailable and forbidden widget data are never rendered as an empty confirmed account', { skip }, async () => {
   const ctx = await context(), page = await ctx.newPage();
   try {
-    for (const status of [503, 403]) {
-      await page.route('**/api/notities/mijn', r => r.fulfill({ status, contentType: 'application/json', body: '{"error":"Unavailable test source"}' }));
+    for (const status of [503, 403, 200]) {
+      await page.route('**/api/notities/mijn', r => r.fulfill({ status, contentType: 'application/json', body: JSON.stringify({ok:false,error:'Unavailable test source',eigen:[],gedeeld:[]}) }));
       await open(page);
       await page.waitForSelector('.wd-favorites [data-widget="notities"] [data-state="' + (status === 403 ? 'locked' : 'error') + '"]');
       assert.equal(await page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').count(), 0);
@@ -183,7 +183,7 @@ test('unavailable and forbidden widget data are never rendered as an empty confi
       }));
       assert.equal(state.minHeight, '0px'); assert.equal(state.content, undefined);
       assert.equal(state.timestamp, 0, 'failed or forbidden reads cannot masquerade as retrieved records');
-      assert.equal(state.retry, status === 503, 'only a failed read offers the existing retry');
+      assert.equal(state.retry, status !== 403, 'only a failed read offers the existing retry');
       await page.unroute('**/api/notities/mijn');
     }
   } finally { await ctx.close(); }
@@ -202,6 +202,24 @@ test('the direct task action opens the original form and a rejected update never
     const frame = page.frameLocator('iframe[data-desktop-app="/apps/notities.html"]');
     await frame.locator('#ntTitel').fill('Een echte nieuwe lijst');
     assert.equal(await frame.locator('#ntTitel').inputValue(), 'Een echte nieuwe lijst');
+  } finally { await ctx.close(); }
+});
+test('HTTP-200 without a confirmed task revision never checks the task and a reread permits recovery', { skip }, async () => {
+  const ctx=await context(), page=await ctx.newPage();
+  try {
+    for (const answer of [{ok:false},{ok:true},{ok:true,revisie:-1}]) {
+      await page.route('**/api/notities/vink',r=>r.fulfill({json:answer}));await open(page);
+      const check=page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').first();
+      await check.click();await page.waitForSelector('.wd-favorites .wd-widget-warning[role="alert"]');
+      assert.equal(await check.isChecked(),false);
+      assert.equal((await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id).items[0].af,false);
+      await page.unroute('**/api/notities/vink');
+    }
+    await open(page);await page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').first().click();
+    await page.waitForFunction(()=>document.querySelector('.wd-favorites [data-widget="notities"] input[type="checkbox"]')?.checked===true);
+    assert.equal((await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id).items[0].af,true);
+    const source=(await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id);
+    await post('/api/notities/vink',{id:note.id,index:0,af:false,revisie:source.revisie});
   } finally { await ctx.close(); }
 });
 test('Foundation widgets read the chosen family profile without a paid member account', { skip }, async () => {

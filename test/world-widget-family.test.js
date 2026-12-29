@@ -115,3 +115,21 @@ test('ontbrekend member-sessioncontract faalt gesloten; familie blijft eigen gre
   f.requests[0].resolve({ afspraken: [] }); await familie;
   f.module.destroy();
 });
+test('expliciete bronfouten worden niet als lege inhoud gecachet, voor leden en gezinnen', async () => {
+  for (const id of ['notities', 'geld', 'attenties', 'training', 'foundation-leren', 'foundation-agenda', 'foundation-schrijven']) {
+    for (const bad of [{ ok:false, eigen:[], stukken:[] }, { error:'uitval', saldo:0 }, { status:503, items:[] }, null, []]) {
+      const f=fixture(), failed=f.read(id);f.requests[0].resolve(bad);await assert.rejects(failed);
+      const next=f.read(id);assert.equal(f.requests.length,2,'een fout is geen cachetreffer');f.requests[1].resolve({ok:true,items:[]});await next;
+      assert.equal((await f.read(id)).ok,true);assert.equal(f.requests.length,2);f.module.destroy();
+    }
+  }
+});
+test('een expliciete toegangsfout behoudt de toegangstoestand bij HTTP 200',async()=>{
+ for(const status of [401,403]){const f=fixture(),p=f.read('notities');f.requests[0].resolve({status,error:'geen toegang',eigen:[]});await assert.rejects(p,e=>e.status===status);f.module.destroy();}
+});
+test('taakbevestiging vereist expliciet succes en precies de volgende bronrevisie',async()=>{
+ for(const bad of [{},{ok:false,revisie:5},{ok:true,error:'niet bewaard',revisie:5},{ok:true,status:503,revisie:5},{ok:true},{ok:true,revisie:4},{ok:true,revisie:6},{ok:true,revisie:'5'}]){
+  const f=fixture(null),p=f.module.actions['desktop.task.check'].run({id:'nt1234abcd',index:0,af:true,revisie:4});f.requests[0].resolve(bad);await assert.rejects(p);f.module.destroy();
+ }
+ const f=fixture(null),p=f.module.actions['desktop.task.check'].run({id:'nt1234abcd',index:0,af:true,revisie:4});f.requests[0].resolve({ok:true,revisie:5});assert.equal((await p).revisie,5);f.module.destroy();
+});

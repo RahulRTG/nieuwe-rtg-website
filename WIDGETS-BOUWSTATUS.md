@@ -561,3 +561,15 @@ De gedeelde opener gebruikt nu een compacte tabel van de bestaande id- en routev
 **27 taalbewijstoetsen** slagen. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. Appbeeldherkomst en afgeleide inventarissen zijn vernieuwd. Alle overige fases van het volledige plan blijven open, waaronder volledige appdekking, organisatieketens, native opt-in, menselijke gebruiksmeting, apparaten, crash-/PostgreSQL-ketens en releasekwalificatie. Geen merge of uitrol.
 
 De Experience-bronhash is opnieuw vastgelegd voor deze productcode. **17 Experience-registertoetsen** slagen. De registerwijziging raakt uitsluitend de bronhash; kwalificaties en gereedheidsstatus blijven gelijk.
+
+## Eenendertigste bouwronde: bronfouten zijn geen bevestigde widgetinhoud
+
+Basis `243e10d258897cd7332b812300be30259721a5c1`. De gedeelde widgetlezer weigert nu expliciete bronfouten, numerieke foutstatussen en ongeldige antwoordvormen vóór het toevoegen van een leestijdstip of cache-item. Dit geldt voor leden- en gezinsbronnen. Een HTTP-200-antwoord met bijvoorbeeld `ok: false` en lege lijsten wordt niet meer als bevestigd leeg overzicht behandeld. Toegangsstatus 401/403 in het bronantwoord behoudt de bestaande toegangsweergave. Bestaande geldige bronobjecten zonder `ok` blijven leesbaar; de afzonderlijke projecties houden hun eigen inhoudscontrole.
+
+De directe taakactie vereist expliciet succes én precies de volgende veilige numerieke bronrevisie, zoals de bestaande vinkwriter die teruggeeft. Ontbrekende, oude, overgeslagen of tekstuele revisies bevestigen het vinkje niet. Bronrevisie, opslag, eigenaarscontrole en de bestaande fout-/herleesbediening blijven bij dezelfde keten. Dit controleert het antwoordcontract; de writer geeft geen id of taakpositie terug en er is geen nieuwe serveridempotentie of duurzaamheidskwalificatie toegevoegd.
+
+Drie nieuwe negatieve unittests faalden vóór de correctie. De browserketen controleert dat een expliciete bronfout bij HTTP 200 geen lege succesvolle widget of leestijdstip oplevert. Onbevestigde taakantwoorden laten het vinkje uit; de echte bron blijft ongewijzigd. Na herlezen slaagt een echte vinkactie met readback. Ook de bestaande proef tegen een verouderde takenlijst slaagt.
+
+CURE: schuldreductie sluit foutantwoorden die als inhoud of taakbevestiging werden geaccepteerd. Consolidatie gebruikt dezelfde gedeelde lezer en dezelfde bronwriter. Retirement vervangt onvoorwaardelijke antwoordacceptatie door controle op bronstatus en volgende revisie. De architectuurvoorcontrole houdt contextonbekenden. Volledige appdekking, domeinoverschrijdende uitvoering en releasekwalificatie blijven open; geen merge of uitrol.
+
+Op de herbouwde bron slagen **31 gerichte toetsen, 0 mislukt en 0 overgeslagen**, plus **27 taalbewijstoetsen**. Build, broncontrole, deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. De gepinde appbeeldherkomst is vernieuwd; de beeldbytes zijn ongewijzigd. Deze ronde kwalificeert geen nieuwe appfamilie en geen volledige release.

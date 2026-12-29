@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "dd3ece4f",
+  "commit": "4b2aba30",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6774,9 +6774,9 @@
  "gemeten": {
   "bestanden": 5699,
   "nietGelezen": 0,
-  "aanroepen": 217657,
-  "kanten": 39113,
-  "kantenLokaal": 23771,
+  "aanroepen": 217660,
+  "kanten": 39114,
+  "kantenLokaal": 23772,
   "kantenIngevoerd": 4665,
   "kantenLid": 4075,
   "kantenViaKern": 5297,
@@ -6785,23 +6785,23 @@
   "kantenUitFabriek": 569,
   "kantenViaKernZonderSymbool": 4751,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 158975,
+  "onopgelosteAanroepen": 158977,
   "onopgelosteNamen": 16730,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44303,
+   "ingebouwd": 44304,
    "externeModule": 1266,
    "kader": 13269,
    "contextobject": 22382,
    "uitgepaktObject": 1801,
    "lokaleWaarde": 29736,
-   "methodeOpWaarde": 44868,
+   "methodeOpWaarde": 44869,
    "overig": 1350
   },
   "opgelostPct": 27,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 15800,
+  "symbolenMetAanroeper": 15801,
   "routesMetSymbool": 3499,
   "routeSymboolKanten": 7511
  },
@@ -35315,11 +35315,11 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 41042
+   "aantal": 41043
   },
   {
    "naam": "require",
-   "aantal": 11947
+   "aantal": 11948
   },
   {
    "naam": "String",
@@ -35480,7 +35480,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 11947
+     "aantal": 11948
     },
     {
      "naam": "String",
@@ -35545,7 +35545,7 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 41018
+     "aantal": 41019
     },
     {
      "naam": "CallExpression",
@@ -118001,9 +118001,17 @@
    "vanBestand": "server/kern/fiscaal/index.js",
    "van": "financeVoor",
    "naarBestand": "server/kern/fiscaal/index.js",
+   "naar": "omzetbronnen",
+   "hoe": "lokaal",
+   "lijn": 63
+  },
+  {
+   "vanBestand": "server/kern/fiscaal/index.js",
+   "van": "financeVoor",
+   "naarBestand": "server/kern/fiscaal/index.js",
    "naar": "regelsNu",
    "hoe": "lokaal",
-   "lijn": 91
+   "lijn": 89
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
@@ -118011,7 +118019,7 @@
    "naarBestand": "server/kern/fiscaal/index.js",
    "naar": "personeelskosten",
    "hoe": "lokaal",
-   "lijn": 99
+   "lijn": 97
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
@@ -118019,7 +118027,7 @@
    "naarBestand": "server/kern/fiscaal/zekerheid.js",
    "naar": "zekerheid",
    "hoe": "ingevoerd",
-   "lijn": 107
+   "lijn": 105
   },
   {
    "vanBestand": "server/kern/fiscaal/index.js",
@@ -118027,7 +118035,7 @@
    "naarBestand": "server/kern/fiscaal/zekerheid.js",
    "naar": "zin",
    "hoe": "ingevoerd",
-   "lijn": 114
+   "lijn": 112
   },
   {
    "vanBestand": "server/kern/fiscaal/jaargangen-projectie.js",
@@ -187375,7 +187383,7 @@
   },
   {
    "vanBestand": "server/kern/onderneming/antwoord.js",
-   "van": "budget",
+   "van": "budgetzin",
    "naarBestand": "server/kern/onderneming/antwoord.js",
    "naar": "euro",
    "hoe": "lokaal",
@@ -187383,7 +187391,7 @@
   },
   {
    "vanBestand": "server/kern/onderneming/antwoord.js",
-   "van": "budget",
+   "van": "budgetzin",
    "naarBestand": "server/kern/onderneming/antwoord.js",
    "naar": "pct",
    "hoe": "lokaal",
@@ -187391,7 +187399,7 @@
   },
   {
    "vanBestand": "server/kern/onderneming/antwoord.js",
-   "van": "voorraad",
+   "van": "voorraadzin",
    "naarBestand": "server/kern/onderneming/antwoord.js",
    "naar": "tel",
    "hoe": "lokaal",
@@ -189224,10 +189232,10 @@
   {
    "vanBestand": "server/kern/onderneming/omzetmaand.js",
    "van": "maakOmzetVan",
-   "naarBestand": "server/archiefregels.js",
-   "naar": "grensVan",
+   "naarBestand": "server/kern/fiscaal/index.js",
+   "naar": "omzetbronnen",
    "hoe": "ingevoerd",
-   "lijn": 57
+   "lijn": 56
   },
   {
    "vanBestand": "server/kern/onderneming/omzetmaand.js",

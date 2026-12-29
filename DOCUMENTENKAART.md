@@ -2574,8 +2574,8 @@ in plaats van aangenomen -- zelfde reden als bij `Asset`: <!--getal:codewereld.r
 loopt over de as ROUTE. De as SYMBOOL is **nul** -- geen register kent een
 functienaam met een plaats, dus het objectvoorbeeld `pay.boeken` met een
 `symbol`-veld belooft iets wat geen enkele meter vult. Die as is
-inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->33908<!--/getal--> benoemde symbolen
-met een regelnummer en <!--getal:symbolen.kanten-->11125<!--/getal--> require-kanten heen en terug, met de eigen parser
+inmiddels GEBOUWD (`npm run symbolen`, `SYMBOLEN.json`): <!--getal:symbolen.totaal-->33909<!--/getal--> benoemde symbolen
+met een regelnummer en <!--getal:symbolen.kanten-->11126<!--/getal--> require-kanten heen en terug, met de eigen parser
 en <!--getal:symbolen.parsefout-->0<!--/getal--> parsefouten. De <!--getal:symbolen.nietGelezen-->344<!--/getal--> niet-gelezen bestanden staan er MET reden in
 (bundeldelen die pas samengevoegd een programma vormen) -- weglaten zou ze
 onzichtbaar maken. Wat hij met opzet niet doet: aanroepers raden (een naam in
@@ -2595,7 +2595,7 @@ grens vandaag niet -- en dat ene getal verbergt nog iets, want `server/` haalt
 vrijwel niets (6,6%) tot `SCHERMROUTES.json` erbij kwam, dat per bestand in
 public/ leest welke API-paden het noemt en daarmee de keten scherm -> route legt.
 De aanroepgraaf ligt er sinds dezelfde dag naast (`AANROEPGRAAF.json`,
-<!--getal:graaf.kanten-->39113<!--/getal--> kanten): wie roept wie aan, en welk symbool handelt welke route af
+<!--getal:graaf.kanten-->39114<!--/getal--> kanten): wie roept wie aan, en welk symbool handelt welke route af
 (<!--getal:graaf.routesMetSymbool-->3499<!--/getal--> routes). Daarmee loopt de impactketen scherm -> route -> bestand ->
 functie uit registers alleen. Let daar op twee dingen. Ten eerste is
 <!--getal:graaf.opgelostPct-->27<!--/getal-->% opgelost geen tekort maar een indeling: het meeste dat overblijft is
@@ -2630,7 +2630,7 @@ bewijs waard). Twee dingen daar niet wegpoetsen: het is AFGELEID gedrag, dus
 niets"; en de <!--getal:schermgedrag.zonderGrond-->88<!--/getal--> schermen waarover het niets kan zeggen staan er MET reden
 in maar tellen niet als dekking (`zonderUitspraak`) -- anders stijgt een
 dekkingsgetal doordat er een meter bij komt die zwijgt. Die meter begon
-op 118 "dode paden" en eindigde op <!--getal:schermroutes.dood-->1<!--/getal-->; de aanroepgraaf begon op 587 onbekende
+op 118 "dode paden" en eindigde op <!--getal:schermroutes.dood-->0<!--/getal-->; de aanroepgraaf begon op 587 onbekende
 doelen en eindigde op <!--getal:graaf.doelOnbekend-->0<!--/getal-->, en in beide gevallen zat de fout in de METER en niet
 in de code. Dat laatste nul is sinds 20 september 2026 een ANDER nul: er staat een derde
 soort naast, `bewaakteVooruitwijzing` (<!--getal:graaf.bewaakteVooruitwijzing-->0<!--/getal-->), voor een aanroep naar een integratie die

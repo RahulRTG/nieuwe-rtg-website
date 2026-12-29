@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "dd3ece4f",
-  "seconden": 8,
+  "commit": "4b2aba30",
+  "seconden": 8.7,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -8915,13 +8915,13 @@
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 33908,
+  "symbolen": 33909,
   "bestandenMetUitvoer": 5773,
   "uitvoerMetNamen": 2591,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3169,
   "zonderUitvoer": 1153,
-  "requireKanten": 11125
+  "requireKanten": 11126
  },
  "nietGelezen": [
   {
@@ -14070,7 +14070,7 @@
     "server/archief.js",
     "server/db/tx/staart.js",
     "server/db/tx/topup.js",
-    "server/kern/onderneming/omzetmaand.js",
+    "server/kern/fiscaal/index.js",
     "server/opzet/backup.js"
    ]
   },
@@ -84196,6 +84196,12 @@
      "soort": "functie",
      "lijn": 57,
      "geexporteerd": false
+    },
+    {
+     "naam": "omzetbronnen",
+     "soort": "functie",
+     "lijn": 129,
+     "geexporteerd": true
     }
    ],
    "uitvoer": {
@@ -84206,10 +84212,12 @@
      "LANDEN",
      "ZZP",
      "maakFiscaal",
+     "omzetbronnen",
      "zzpBerekening"
     ]
    },
    "requires": [
+    "server/archiefregels.js",
     "server/kern/fiscaal/boekhouder.js",
     "server/kern/fiscaal/landen.js",
     "server/kern/fiscaal/maandomzet.js",
@@ -84224,6 +84232,7 @@
    "gebruiktDoor": [
     "server/kern/bank/zakelijk.js",
     "server/kern/onderneming/belasting.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/routes/member/zakelijk.js",
     "server/routes/supplier/agent.js",
     "server/server.js"
@@ -143245,13 +143254,13 @@
      "geexporteerd": false
     },
     {
-     "naam": "budget",
+     "naam": "budgetzin",
      "soort": "functie",
      "lijn": 55,
      "geexporteerd": false
     },
     {
-     "naam": "voorraad",
+     "naam": "voorraadzin",
      "soort": "functie",
      "lijn": 64,
      "geexporteerd": false
@@ -144829,7 +144838,7 @@
     ]
    },
    "requires": [
-    "server/archiefregels.js",
+    "server/kern/fiscaal/index.js",
     "server/kern/fiscaal/omzetposten.js",
     "server/kern/kassa/bonlade.js",
     "server/kern/tijdzone.js"

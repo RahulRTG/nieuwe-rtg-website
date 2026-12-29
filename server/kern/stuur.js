@@ -26,6 +26,7 @@ const agentteken = require('./agentteken');
 const { losVanVerzoek } = require('../lib/losvanverzoek');
 const { VERBODEN, classificeer, parseSubs } = require('./stuur/classificatie');
 const rail = require('./stuur/rail');
+const { modelpoortVoorOpen } = require('./office/uitgangspoort');
 
 function maakStuur({ log, anthropic, app, crypto, isolatie }) {
   const goedkeuring = require('./stuur/goedkeuring')({ crypto, log });
@@ -81,6 +82,12 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
       if (!antwoord || typeof antwoord !== 'object' || Array.isArray(antwoord))
         return { status: 502, onzeker: true,
           error: 'Geen geldig routeantwoord ontvangen. De uitkomst is onbekend; controleer de bron voordat u opnieuw probeert.' };
+      // Handmatig mogen lezen is geen toestemming om documenttekst naar een
+      // model te sturen. De domeineigen uitgangspoort beslist vóór teruggave.
+      if (r.ok && /^\/api\/(?:supplier\/|office\/|rtf\/|werkplek\/)?kantoorpakket\/open$/.test(pad)) {
+        const oordeel = modelpoortVoorOpen(antwoord);
+        if (!oordeel.mag) return { status: 403, geweigerd: oordeel.code, error: oordeel.reden };
+      }
       // wat de route zelf over de handelaar zegt; null als niemand het vastlegde
       const agent = r.headers.get('x-rtg-handelaar') || null;
       const keten = r.headers.get('x-rtg-oorzaak') || null;   // wat het frame daar als oorzaak nam

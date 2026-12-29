@@ -10,6 +10,38 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Office-documentinhoud passeert de bestaande modeluitgang
+
+Basis `1a9807299`. Onderzoek naar aanvullende zakelijke documentkoppelingen
+vond eerst een bestaande privacyfout: de eigenaar mocht een strikt document
+handmatig openen, waarna dezelfde open-route via Rahul de inhoud doorgaf.
+De echte serverproef gaf vóór herstel HTTP 200 met documentinhoud terug.
+
+De stuurtransportlaag toetst geopende Office-documenten nu vóór teruggave aan
+de modellus met de bestaande domeineigen modelpoort. De poorteigenaar vertaalt
+de autoritatieve open-projectie; de classificatieregel wordt niet gekopieerd.
+Ontbrekende of onbekende markering valt dicht. Modelinvoer kan de markering
+niet vervangen. Geen nieuw register, nieuwe modelcall of uitbreiding van
+lees- of schrijfrechten. De overwogen extra supplier-documentroutes blijven
+vooralsnog gesloten.
+
+Bewijs: 188 tests groen, nul skips, inclusief de bestaande kantoorpakketketen,
+stuursuites en codegrenzen. De echte serverproef doorloopt intern, vertrouwelijk,
+strikt en terug naar intern. Alleen strikt wordt geweigerd aan het stuur;
+de eigenaar behoudt handmatige toegang en de documenttoestand blijft gelijk.
+De unitproef controleert ontbrekende en onbekende classificaties. Een eerste
+hertest wees een verkeerde verwachting in de nieuwe test aan: de bestaande
+stuur-HTTP-route retourneert fouten als buitenste HTTP-status, niet als
+binnenste statusveld. Die verwachting is gecorrigeerd zonder routewijziging.
+Logs: `.release/rahul-universal/documentpoort-*`.
+
+CURE: één aangetoonde ontbrekende privacycontrole hersteld. Consolidatie:
+bestaande Office-uitgangspoort bepaalt het beleid, stuur bewaakt zijn eigen
+modeluitgang. Retirement: geen module verwijderd; onvoorwaardelijke teruggave
+van deze documentinhoud vervangen. De scope is de Office-openroute, niet een
+volledige audit van alle metadata-, zoek- en documentuitgangen. Geen claim van
+productiegereedheid, providerkwaliteit of duurzame artifactcontinuïteit.
+
 ### Vastgelegde voorstellen blijven gelijk aan de aangeboden actie
 
 Basis `5cab1b2fe`. De goedkeuringspoort deelde haar interne body-object met de

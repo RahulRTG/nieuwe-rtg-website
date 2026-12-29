@@ -912,7 +912,7 @@ omlaag.
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 2 delen, 145 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 2 delen, 151 regels in de delen, waarvan 2 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

@@ -129,6 +129,13 @@
 
   <div id="onder" class="rtgdeel-vast"></div>
 </main>
+<script src="/shared/adaptief.js" defer></script>
+<script src="/shared/objectverwijzing.js" defer></script>
+<script src="/shared/adaptief/vorm.js" defer></script>
+<script src="/shared/adaptief/register.js" defer></script>
+<script src="/shared/adaptief/brug.js" defer></script>
+<script src="/shared/edge/blikveld.js" defer></script>
+<script src="/apps/training-werkstuk.js"></script>
 <script>
 (() => {
   const $ = s => document.querySelector(s);
@@ -161,7 +168,7 @@
       '</div>').join('');
     el.querySelectorAll('[data-deed]').forEach(b => b.addEventListener('click', async () => {
       try {
-        const d = await Veilig.api('/api/training/deed', { schemaId: b.dataset.deed });
+        const d = await RTGTrainingWerkstuk.api('/api/training/deed', { schemaId: b.dataset.deed });
         teken(d);
         Veilig.melding(d.meting && d.meting.uitleg ? d.meting.uitleg : 'Genoteerd.');
       } catch (e) { Veilig.melding(e.message); }
@@ -180,7 +187,7 @@
       '</div>').join('');
     el.querySelectorAll('[data-weg]').forEach(b => b.addEventListener('click', async () => {
       if (!window.confirm('Deze training uit uw schema halen?')) return;
-      try { teken(await Veilig.api('/api/training/weg', { id: b.dataset.weg })); }
+      try { teken(await RTGTrainingWerkstuk.api('/api/training/weg', { id: b.dataset.weg })); }
       catch (e) { Veilig.melding(e.message); }
     }));
   }
@@ -194,7 +201,7 @@
         '<button class="knop mini" data-logweg="' + esc(g.id) + '">Weg</button></span></div>').join('');
     el.querySelectorAll('[data-logweg]').forEach(b => b.addEventListener('click', async () => {
       try {
-        const d = await Veilig.api('/api/training/deed-weg', { id: b.dataset.logweg });
+        const d = await RTGTrainingWerkstuk.api('/api/training/deed-weg', { id: b.dataset.logweg });
         teken(d);
         Veilig.melding(d.meting && d.meting.uitleg ? d.meting.uitleg : 'Weggehaald.');
       } catch (e) { Veilig.melding(e.message); }
@@ -202,6 +209,11 @@
   }
 
   function teken(d) {
+    d = RTGTrainingWerkstuk.project(d);
+    if (!d) {
+      $('#vandaag').textContent = 'Deze training is niet beschikbaar in uw schema.';
+      $('#schema').textContent = ''; $('#log').textContent = ''; return;
+    }
     tekenGrens(d.grens);
     tekenVandaag(d.vandaagOpSchema || []);
     tekenSchema(d.schema || []);
@@ -240,15 +252,23 @@
   }
 
   async function laad() {
-    try { teken(await Veilig.api('/api/training')); }
+    try { teken(await RTGTrainingWerkstuk.api('/api/training')); }
     catch (e) { $('#vandaag').innerHTML = '<p class="stil">' + esc(e.message) + '</p>'; }
-    await laadVoorstellen();
+    if (!RTGTrainingWerkstuk.selected) await laadVoorstellen();
   }
 
   function start() {
+    if (RTGTrainingWerkstuk.selected) {
+      ['#tNaam', '#lWat', '#log', '#voorstellen'].forEach(id => $(id).closest('section').hidden = true);
+      const nav = document.createElement('p'), all = document.createElement('a'), reload = document.createElement('button');
+      all.href = '/apps/training.html'; all.textContent = 'Hele schema';
+      reload.type = 'button'; reload.className = 'knop mini'; reload.textContent = 'Opnieuw laden'; reload.onclick = () => location.reload();
+      nav.append(all, document.createTextNode(' · '), reload); $('#inhoud').prepend(nav);
+      if (window.RTGDeel) RTGDeel.herscan();
+    }
     $('#tMaak').addEventListener('click', async () => {
       try {
-        teken(await Veilig.api('/api/training/zet', {
+        teken(await RTGTrainingWerkstuk.api('/api/training/zet', {
           naam: $('#tNaam').value, wat: $('#tWat').value, dagen: $('#tDagen').value,
           duurMin: $('#tDuur').value, vanWie: $('#tVanWie').value }));
         $('#tNaam').value = ''; $('#tWat').value = ''; $('#tDagen').value = '';
@@ -258,7 +278,7 @@
     });
     $('#lNoteer').addEventListener('click', async () => {
       try {
-        const d = await Veilig.api('/api/training/deed',
+        const d = await RTGTrainingWerkstuk.api('/api/training/deed',
           { wat: $('#lWat').value, duurMin: $('#lDuur').value });
         $('#lWat').value = ''; $('#lDuur').value = '';
         teken(d);

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T01:43:57.765Z",
-   "commit": "c470b900c",
+   "op": "2026-12-29T02:42:09.988Z",
+   "commit": "3a41351f6",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -7026,8 +7026,8 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "83a80c916f184661",
-  "IDEMPROEF.json": "cdea38e559d809d0",
+  "ROUTEBRON.json": "bc8b865f642dcd0a",
+  "IDEMPROEF.json": "f0d3967c0efc5953",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
   "VERTROUWEN.json": "a029397fcef72f91",
@@ -7111,7 +7111,7 @@
   "capabilities": 5704,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 100,
+  "zonderHerhaalproef": 32,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -7414,7 +7414,7 @@
     "regel": 67,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "bereik": {
@@ -7431,7 +7431,7 @@
     "regel": 47,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "bereik": {
@@ -7448,7 +7448,7 @@
     "regel": 55,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "herstel": "bevestigd",
@@ -7538,7 +7538,7 @@
     "regel": 61,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "bereik": {
@@ -7577,7 +7577,7 @@
     "regel": 28,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "bereik": {
@@ -12166,7 +12166,7 @@
   },
   {
    "pad": "/api/bestanden/drop/accept",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 13,
@@ -12179,7 +12179,7 @@
   },
   {
    "pad": "/api/bestanden/drop/inspect",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 16,
@@ -12192,7 +12192,7 @@
   },
   {
    "pad": "/api/bestanden/drop/list",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 18,
@@ -12205,7 +12205,7 @@
   },
   {
    "pad": "/api/bestanden/drop/offer",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 12,
@@ -12218,7 +12218,7 @@
   },
   {
    "pad": "/api/bestanden/drop/prepare",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 11,
@@ -12231,7 +12231,7 @@
   },
   {
    "pad": "/api/bestanden/drop/read",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 17,
@@ -12244,7 +12244,7 @@
   },
   {
    "pad": "/api/bestanden/drop/reject",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 14,
@@ -12257,7 +12257,7 @@
   },
   {
    "pad": "/api/bestanden/drop/revoke",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/bestanden-drop-routes.js",
     "regel": 15,
@@ -20559,7 +20559,7 @@
     "regel": 94,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21343,7 +21343,7 @@
     "regel": 41,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21356,7 +21356,7 @@
     "regel": 75,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21369,7 +21369,7 @@
     "regel": 42,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21382,7 +21382,7 @@
     "regel": 47,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21395,7 +21395,7 @@
     "regel": 108,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21408,7 +21408,7 @@
     "regel": 59,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21421,7 +21421,7 @@
     "regel": 53,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21795,7 +21795,7 @@
     "regel": 63,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21808,7 +21808,7 @@
     "regel": 74,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -21821,7 +21821,7 @@
     "regel": 38,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -23572,7 +23572,7 @@
   },
   {
    "pad": "/api/gast/aanschuiven",
-   "rol": "member",
+   "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/gast/tafel.js",
     "regel": 90,
@@ -23949,7 +23949,7 @@
   },
   {
    "pad": "/api/gast/tafel",
-   "rol": "member",
+   "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/gast/tafel.js",
     "regel": 74,
@@ -25615,7 +25615,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/accept",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 20,
@@ -25628,7 +25628,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/inspect",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 21,
@@ -25641,7 +25641,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/list",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 16,
@@ -25654,7 +25654,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/offer",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 19,
@@ -25667,7 +25667,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/prepare",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 18,
@@ -25680,7 +25680,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/read",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 22,
@@ -25693,7 +25693,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/review",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 17,
@@ -25706,7 +25706,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/revoke",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 24,
@@ -25719,7 +25719,7 @@
   },
   {
    "pad": "/api/ik/workspace/continuity/status",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/ik-workspace-continuity.js",
     "regel": 23,
@@ -29334,7 +29334,7 @@
     "regel": 19,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "bereik": {
@@ -29368,7 +29368,7 @@
     "regel": 25,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "bereik": {
@@ -29561,7 +29561,7 @@
   },
   {
    "pad": "/api/lucht/elders/maak",
-   "rol": "",
+   "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 51,
@@ -29613,13 +29613,13 @@
   },
   {
    "pad": "/api/lucht/orders",
-   "rol": "",
+   "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 52,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -29652,7 +29652,7 @@
   },
   {
    "pad": "/api/lucht/verkoop/zet",
-   "rol": "",
+   "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 50,
@@ -34901,33 +34901,33 @@
   },
   {
    "pad": "/api/member/reisoverzicht",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/reispolis.js",
     "regel": 13,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
    "pad": "/api/member/reispolis",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/reispolis.js",
     "regel": 14,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
    "pad": "/api/member/reispolis/koppel",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/reispolis.js",
     "regel": 15,
@@ -34940,7 +34940,7 @@
   },
   {
    "pad": "/api/member/reispolis/vraag",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/reispolis.js",
     "regel": 16,
@@ -37012,7 +37012,7 @@
   },
   {
    "pad": "/api/member/vluchten/order/maak",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 113,
@@ -37025,7 +37025,7 @@
   },
   {
    "pad": "/api/member/vluchten/order/voorstel",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 118,
@@ -37038,7 +37038,7 @@
   },
   {
    "pad": "/api/member/vluchten/order/wijzig",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 119,
@@ -37051,13 +37051,13 @@
   },
   {
    "pad": "/api/member/vluchten/orders",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 111,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -37090,7 +37090,7 @@
   },
   {
    "pad": "/api/member/vluchten/reisinfo",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 128,
@@ -37103,13 +37103,13 @@
   },
   {
    "pad": "/api/member/vluchten/zoek",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/luchthaven.js",
     "regel": 112,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
@@ -38044,7 +38044,7 @@
   },
   {
    "pad": "/api/mob/heelreis/aanbod",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/mobiliteit/heelreis.js",
     "regel": 33,
@@ -38057,7 +38057,7 @@
   },
   {
    "pad": "/api/mob/heelreis/bijwerken",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/mobiliteit/heelreis.js",
     "regel": 42,
@@ -38070,7 +38070,7 @@
   },
   {
    "pad": "/api/mob/heelreis/boek",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/mobiliteit/heelreis.js",
     "regel": 27,
@@ -38083,7 +38083,7 @@
   },
   {
    "pad": "/api/mob/heelreis/loslaten",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/mobiliteit/heelreis.js",
     "regel": 39,
@@ -38096,20 +38096,20 @@
   },
   {
    "pad": "/api/mob/heelreis/mijn",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/mobiliteit/heelreis.js",
     "regel": 36,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
    "pad": "/api/mob/heelreis/plan",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/mobiliteit/heelreis.js",
     "regel": 24,
@@ -46589,20 +46589,20 @@
   },
   {
    "pad": "/api/office/tarieven",
-   "rol": "",
+   "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/tarieven.js",
     "regel": 17,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
    "pad": "/api/office/tarieven/zet",
-   "rol": "",
+   "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/tarieven.js",
     "regel": 21,
@@ -57797,7 +57797,7 @@
   },
   {
    "pad": "/api/rtfos/gift/incasso/contract/zet",
-   "rol": "",
+   "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/incasso.js",
     "regel": 8,
@@ -57810,33 +57810,33 @@
   },
   {
    "pad": "/api/rtfos/gift/incasso/stand",
-   "rol": "",
+   "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/incasso.js",
     "regel": 6,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
    "pad": "/api/rtfos/gift/maand/mijn",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/maandgift.js",
     "regel": 30,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "ONBEPAALD",
    "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
    "pad": "/api/rtfos/gift/maand/stop",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/maandgift.js",
     "regel": 38,
@@ -57849,7 +57849,7 @@
   },
   {
    "pad": "/api/rtfos/gift/maand/zet",
-   "rol": "",
+   "rol": "member",
    "bronregistratie": {
     "bestand": "server/routes/rtfos/maandgift.js",
     "regel": 34,
@@ -60025,7 +60025,7 @@
   },
   {
    "pad": "/api/rtgone/automatisering/vervalt",
-   "rol": "",
+   "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
     "regel": 21,
@@ -60091,7 +60091,7 @@
   },
   {
    "pad": "/api/rtgone/frictie/sluit",
-   "rol": "",
+   "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
     "regel": 20,
@@ -60130,7 +60130,7 @@
   },
   {
    "pad": "/api/rtgone/goedkeuring/intrek",
-   "rol": "",
+   "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
     "regel": 22,
@@ -60156,7 +60156,7 @@
   },
   {
    "pad": "/api/rtgone/intentie/herzie",
-   "rol": "",
+   "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/rtgone.js",
     "regel": 19,
@@ -63207,7 +63207,7 @@
     "regel": 90,
     "samengesteld": false
    },
-   "herhaling": "ongemeten",
+   "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
    "bereik": {
@@ -73122,7 +73122,7 @@
   },
   {
    "pad": "/api/supplier/reispolis",
-   "rol": "",
+   "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/reispolis.js",
     "regel": 17,
@@ -73135,7 +73135,7 @@
   },
   {
    "pad": "/api/supplier/reispolis/antwoord",
-   "rol": "",
+   "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/reispolis.js",
     "regel": 19,
@@ -73148,7 +73148,7 @@
   },
   {
    "pad": "/api/supplier/reispolis/uitnodigen",
-   "rol": "",
+   "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/reispolis.js",
     "regel": 18,
@@ -77989,7 +77989,7 @@
     "regel": 59,
     "samengesteld": false
    },
-   "herhaling": "beschermd",
+   "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 7 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE, ROLLBACK)",
    "bereik": "verboden"
@@ -78722,7 +78722,7 @@
     "regel": 51,
     "samengesteld": false
    },
-   "herhaling": "beschermd",
+   "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 4 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
    "bereik": "verboden"
@@ -78774,7 +78774,7 @@
     "regel": 53,
     "samengesteld": false
    },
-   "herhaling": "beschermd",
+   "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
    "bereik": "verboden"

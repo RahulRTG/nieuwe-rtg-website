@@ -126,6 +126,15 @@ const KETENS = Object.freeze([
       '/api/office/bank/incasso/dossier',          // het dossier is per voornemen, niet per handeling
     ]),
   }),
+  Object.freeze({
+    naam: 'terugkoop',
+    klasse: 'geld-eenmalig',
+    wat: 'een Asset-ticket van een lid terugkopen; altijd met een tweede mens',
+    handeling: 'GELD_TERUGKOPEN',
+    routes: Object.freeze([
+      '/api/office/asset/terugkoop', '/api/office/bank/handtekening/bevestig', '/api/office/bank/incasso/dossier',
+    ]),
+  }),
   /* DE DERDE KETEN (11 oktober 2026, naast de reisteruggave): een ONBEKENDE uitbetaling afstemmen op een
      afschriftregel. Een geldbeweging (bij `niet-uitgevoerd` komt het geld terug), dus
      `geld-eenmalig` -- en daarmee verplicht `atomair`. Die as is met opzet OPEN: de

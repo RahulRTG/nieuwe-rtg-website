@@ -110,6 +110,17 @@ const CONTRACTEN = Object.fromEntries([
     'volwassene nog moest aanvaarden terwijl die dat allang had gedaan. De reden is daarna ' +
     'standafhankelijk gemaakt; zie de kop bij voogdBesluit in kern/vertegenwoordiging/jeugd-acties.js.'),
 
+  ['POST /api/office/voogdij/open', {
+    mutatieId: 'office.voogdij.open', herkomst: 'mens',
+    semantiek: { klasse: 'idempotent' },
+    toegang: { klasse: 'AUTHENTICATED', deur: 'kluisAuth' },
+    stand: 'NOT_APPLICABLE',
+    bewijs: { gemeten: 'leesweg: test/vertegenwoordiging.test.js roept hem twee keer aan en vergelijkt ' +
+      'de volle opslag ervoor en erna; er verandert niets en er komt geen collectie bij', op: '2026-12-29' },
+    nagekeken: 'server/routes/office/voogdij.js en kern/vertegenwoordiging/jeugd-lezen.js bevatten hier geen schrijfvorm',
+    afgetekend: { door: 'Claude, op grond van die toets; niet door een mens nagelezen', op: '2026-12-29' }
+  }],
+
   zelfdeStand('POST /api/vertegenwoordiging/voogd/tekent', 'vertegenwoordiging.voogdTekent',
     'De tweede oproep kwam terug met 409 ("U heeft hier al voor getekend") en de machtiging bleef ' +
     'op EEN tweede handtekening staan. Een toestandscontrole, geen duplicaatlaag (par. 5o).'),

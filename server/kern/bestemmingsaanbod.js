@@ -19,6 +19,7 @@
 'use strict';
 
 const { dichtOp } = require('./activiteitendicht');
+const { prijsVoorLid } = require('./ledenvoordeel');
 const { SLAAPHUIS } = require('./logies');
 const DAG = 86400000, MAX_DAGEN = 14, MAX_PER_SOORT = 6;
 const LABEL = { verblijf: 'Slapen', tafel: 'Uit eten', club: 'Clubs en uitgaan', shopping: 'Vip-shopping', wellness: 'Wellness', activiteit: 'Activiteiten', auto: 'Huurauto' };
@@ -40,7 +41,7 @@ function maakBestemmingsaanbod({ kern }) {
   const haalbaar = (w, dag, tijd) => (tijd ? dag + ' ' + tijd >= verzet(w.geland, NA_LANDING) && (!w.weg || dag + ' ' + tijd < verzet(w.weg, -VOOR_VERTREK)) : dag >= w.geland.slice(0, 10));
   const diensten = (s, w, soort) => (s.services || []).filter(x => x.soort !== 'product').map(x => {
     const vrij = eersteDag(w, d => (kern.vakwerk.slots(s.code, x.id, d).tijden || []));
-    return vrij && Object.assign({ soort, code: s.code, zaak: s.name, bron: 'aanbod:' + s.code, id: x.id, titel: x.name, prijs: cent(x.price), regel: w.vooraf(s) ? 'open' : 'vraag', link: '/apps/mall.html' }, vrij);
+    return vrij && Object.assign({ soort, code: s.code, zaak: s.name, bron: 'aanbod:' + s.code, id: x.id, titel: x.name, prijs: cent(prijsVoorLid(s, x.price)), regel: w.vooraf(s) ? 'open' : 'vraag', link: '/apps/mall.html' }, vrij);
   }).filter(Boolean);
 
   const BRON = {
@@ -60,7 +61,7 @@ function maakBestemmingsaanbod({ kern }) {
     activiteit: (s, w) => (w.caps(s).includes('tickets') ? s.activiteiten || [] : []).map(a => {
       const vrij = eersteDag(w, d => (dichtOp(s, d, a.id) ? [] : (a.tijden || []).filter(t =>
         kern.ticketsVoorSlot(s.code, a.id, d, t).reduce((n, x) => n + (x.personen || 1), 0) + w.personen <= a.capaciteit)));
-      return vrij && Object.assign({ soort: 'activiteit', code: s.code, zaak: s.name, bron: 'aanbod:' + s.code, id: a.id, titel: a.name, prijs: cent(a.prijs * w.personen), regel: 'open', link: '/apps/mall.html' }, vrij);
+      return vrij && Object.assign({ soort: 'activiteit', code: s.code, zaak: s.name, bron: 'aanbod:' + s.code, id: a.id, titel: a.name, prijs: cent(prijsVoorLid(s, a.prijs) * w.personen), regel: 'open', link: '/apps/mall.html' }, vrij);
     }).filter(Boolean),
     auto(s, w) {
       const van = w.geland.slice(0, 10) > w.van ? w.geland.slice(0, 10) : w.van;   // rijden kan pas na de landing
@@ -68,7 +69,7 @@ function maakBestemmingsaanbod({ kern }) {
       const bezet = new Set(kern.transactiesLid.boekingenVanZaak(s.code).filter(b => b.kind === 'huur' && b.van < w.tot && van < b.tot &&
         !['geannuleerd', 'geweigerd', 'afgerond'].includes(b.status)).map(b => b.autoId));
       return (s.autos || []).filter(a => a.actief !== false && !bezet.has(a.id) && (!a.minLeeftijd || w.leeftijd >= a.minLeeftijd))
-        .map(a => ({ soort: 'auto', code: s.code, zaak: s.name, bron: 'aanbod:' + s.code, id: a.id, titel: a.name, datum: van, tot: w.tot, tijden: [], prijs: a.dagprijs != null ? cent(a.dagprijs * nachten(van, w.tot)) : null, regel: 'open', link: '/apps/mall.html' }));
+        .map(a => ({ soort: 'auto', code: s.code, zaak: s.name, bron: 'aanbod:' + s.code, id: a.id, titel: a.name, datum: van, tot: w.tot, tijden: [], prijs: a.dagprijs != null ? cent(prijsVoorLid(s, a.dagprijs) * nachten(van, w.tot)) : null, regel: 'open', link: '/apps/mall.html' }));
     }
   };
 

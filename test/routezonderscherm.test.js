@@ -15,7 +15,7 @@ const assert = require('node:assert/strict');
 const { meet, genoemd } = require('../scripts/lib/routezonderscherm');
 const LIJST = require('../scripts/lib/routes-zonder-scherm.json');
 
-const PLAFOND = 527;   // aantal open routes op de invoerdag; alleen omlaag
+const PLAFOND = 514;   // aantal open routes, 527 op de invoerdag; alleen omlaag
 
 const uitslag = meet();
 const extern = (r) => LIJST.extern.find((e) => r.split(' ')[1].startsWith(e.begin));

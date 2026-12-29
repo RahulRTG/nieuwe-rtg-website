@@ -7,9 +7,11 @@
    keer bij het opstarten vanuit kern/lidacties.js. */
 const { servicekostenVoor } = require('../servicekosten');
 
+const voordeel = require('../ledenvoordeel');
+
 module.exports = (ctx) => {
   /* De namen die BETALEN nodig had (fooiUit, pasTegoedToe, verdienPunten,
-     ledenvoordeelVoor, orderMetRef, factuurVoorLid) staan hier niet meer: die
+     orderMetRef, factuurVoorLid) staan hier niet meer: die
      zijn met betaalOrderVoor mee naar ./betalen.js gegaan. */
   const { db, save, crypto, schoon, PERSONAS, findSupplier, ledenPrijs, optieAan,
     leeftijdVan, geborenVan, idGeverifieerd, alcoholGrensVan, pickupCode, entreeCode, ticketsVoorSlot,
@@ -23,7 +25,7 @@ function plaatsOrderVoor(session, body) {
   if (s.settings && s.settings.ordersOpen === false) return { status: 409, error: s.name + ' neemt op dit moment geen bestellingen aan.' };
   const wanted = Array.isArray(body.items) ? body.items : [];
   const items = [];
-  let total = 0;
+  let total = 0, lijst = 0;
   for (const w of wanted) {
     const m = (s.menu || []).find(x => x.id === w.id);
     const qty = Math.min(20, Math.max(1, parseInt(w.qty, 10) || 1));
@@ -37,10 +39,12 @@ function plaatsOrderVoor(session, body) {
        etenpot zodra de zaak het item van de kaart haalde. Een bestelregel hoort
        vast te leggen WAT er verkocht is, niet te verwijzen naar iets dat nog
        kan veranderen. Gemeten met scripts/omzetproef.js. */
-    if (m) { const unit = ledenPrijs(m.publiekePrijs, m.price);
+    if (m) { const kaart = ledenPrijs(m.publiekePrijs, m.price), unit = voordeel.prijsVoorLid(s, kaart);
       items.push({ id: m.id, name: m.name, qty, price: unit, station: m.station === 'bar' ? 'bar' : 'keuken' });
-      total += unit * qty; }
+      total += unit * qty; lijst += kaart * qty; }
   }
+  const merk = voordeel.merk(s, lijst, total);
+  if (merk.ledenvoordeel) total = Math.round(total * 100) / 100;
   if (!items.length) return { status: 400, error: 'Geen geldige gerechten gekozen.' };
   const codename = session.account ? session.account.codename : PERSONAS[session.tier].codename;
   // leeftijd uit het paspoort: alcohol (bar-items) alleen boven de grens van
@@ -109,7 +113,7 @@ function plaatsOrderVoor(session, body) {
     pickup: pickupCode(),
     supplierCode: s.code, supplierName: s.name, type: s.type,
     customerTier: session.tier, customerKey: session.key, customerCodename: codename,
-    items, total,
+    items, total, ...merk,
     // alleen als er echt iets te melden is: een lid krijgt geen veld, geen nul
     ...(servicekosten ? { servicekosten } : {}),
     table: schoon(body.table, 24),

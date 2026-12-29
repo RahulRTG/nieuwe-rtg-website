@@ -87,6 +87,19 @@
     <div id="team"><p class="leeg">Laden…</p></div>
   </section>
 
+  <section aria-labelledby="kopVoogd" id="voogdBlok" hidden>
+    <h2 id="kopVoogd">Mijn voogd</h2>
+    <p class="uitleg">Bent u jonger dan achttien, dan tekent er iemand met u mee. U wijst die persoon
+      zelf aan, hij aanvaardt, en RTG bevestigt hem nadat een medewerker een bewijsstuk heeft gezien.</p>
+    <div id="voogd"></div>
+  </section>
+
+  <section aria-labelledby="kopKind" id="kindBlok" hidden>
+    <h2 id="kopKind">Ik ben voogd van</h2>
+    <p class="uitleg">De jongere tekent altijd eerst; daarna leest en tekent u.</p>
+    <div id="kind"></div>
+  </section>
+
   <section aria-labelledby="kopGrens">
     <h2 id="kopGrens">Mijn eigen grens</h2>
     <p class="uitleg">Deze bevoegdheden geeft u aan niemand - ook niet aan wie u al gemachtigd heeft.
@@ -180,6 +193,24 @@ function teken(){
     : '<p class="leeg">Er is nog niets namens u gedaan.</p>';
 }
 
+/* Het jeugdbestuur: de jongere wijst aan, de volwassene aanvaardt en tekent mee. */
+const VOOGDSTAND={ gevraagd:'wacht op deze persoon', aanvaard:'wacht op RTG', bevestigd:'bevestigd', afgewezen:'niet bevestigd' };
+function tekenVoogdij(){
+  const j=MIJN.jeugd||{}, v=j.voogd, kinderen=MIJN.voogdVoor||[];
+  $('#voogdBlok').hidden=!(j.minderjarig||v||!j.leeftijdGezien);
+  $('#voogd').innerHTML=(v?'<article class="kaart"><h3>'+esc(v.wie)+'<span class="stand '+(v.stand==='bevestigd'?'actief':'voorgesteld')+'">'+esc(VOOGDSTAND[v.stand]||v.stand)+'</span></h3>'+
+      (v.stand==='afgewezen'&&v.reden?'<p class="meta">RTG: '+esc(v.reden)+'</p>':'')+'</article>':'')+
+    (j.minderjarig&&j.nodig?'<div class="rij"><input class="veld" id="voogdNaam" maxlength="80" placeholder="Codenaam van uw ouder of voogd" aria-label="Codenaam van uw ouder of voogd"><button class="knop" id="voogdVraag" type="button">'+(v?'Iemand anders vragen':'Vragen')+'</button></div>':'')+
+    (!j.leeftijdGezien?'<p class="meta">RTG heeft uw identiteitsbewijs nog niet gezien. <a href="/apps/verificatie.html">Laat het eerst zien</a>; daarna kunt u hier een voogd aanwijzen.</p>':'');
+  $('#kindBlok').hidden=!kinderen.length;
+  $('#kind').innerHTML=kinderen.map(k=>'<article class="kaart"><h3>'+esc(k.client)+'<span class="stand '+(k.stand==='bevestigd'?'actief':'voorgesteld')+'">'+esc(k.stand==='gevraagd'?'vraagt u':VOOGDSTAND[k.stand]||k.stand)+'</span></h3>'+
+    (k.stand==='gevraagd'?'<p class="meta">Aanvaard alleen als u de wettelijk vertegenwoordiger bent. RTG vraagt daarna om bewijs.</p><div class="rij"><button class="knop" data-rol="'+esc(k.client)+'" type="button">Ik ben de voogd</button></div>':'')+
+    (k.stand==='bevestigd'&&!k.teTekenen.length?'<p class="meta">Er ligt niets om te tekenen.</p>':'')+
+    k.teTekenen.map(m=>'<p class="meta"><b>'+esc(m.wie)+'</b> als '+esc(m.hoedanigheid)+' · tot '+esc(dat(m.tot))+(m.plafondCenten!=null?' · plafond '+esc(eur(m.plafondCenten)):' · geen plafond')+'</p>'+
+      '<ul class="lijst">'+m.bevoegdheden.map(bevRegel).join('')+'</ul><div class="rij"><button class="knop" data-voogdteken="'+esc(m.id)+'" type="button">Meetekenen</button><button class="knop weg" data-intrek="'+esc(m.id)+'" type="button">Tegenhouden</button></div>').join('')+
+    '</article>').join('');
+}
+
 function toonSimulatie(s){
   SIM_ID=s.id;
   const deel=(kop,items,klasse)=>items.length
@@ -205,7 +236,7 @@ async function laad(){
     MIJN = await api('/api/vertegenwoordiging/mijn');
     /* Zonder lijsten geen "Er staat niemand naast u" -- dat zou beweren dat er niets is (LIEGRONDE.json). */
     if(!(LIJST && Array.isArray(LIJST.bevoegdheden) && MIJN && Array.isArray(MIJN.team) && Array.isArray(MIJN.ikSta) && Array.isArray(MIJN.log))) throw new Error('Het antwoord was onvolledig, dus dit kon niet worden geladen.');
-    teken();
+    teken(); tekenVoogdij();
   }catch(e){ $('#team').innerHTML='<p class="leeg">'+esc(e.message)+'</p>'; }
 }
 
@@ -213,6 +244,14 @@ document.addEventListener('click', async ev=>{
   const sim=ev.target.closest('[data-sim]'); const weg=ev.target.closest('[data-intrek]');
   if(sim){ try{ toonSimulatie(await api('/api/vertegenwoordiging/simulatie',{id:sim.dataset.sim})); }catch(e){ meld(e.message); } return; }
   if(weg){ try{ const r=await api('/api/vertegenwoordiging/intrek',{id:weg.dataset.intrek}); meld(r.let||'Ingetrokken.'); await laad(); }catch(e){ meld(e.message); } return; }
+  const rol=ev.target.closest('[data-rol]'), mee=ev.target.closest('[data-voogdteken]');
+  if(rol||mee||ev.target.id==='voogdVraag'){
+    const naam=($('#voogdNaam')||{}).value||'';
+    if(!rol&&!mee&&!naam.trim()){ meld('Vul de codenaam in.'); return; }
+    try{ const r=rol?await api('/api/vertegenwoordiging/voogd/rol',{client:rol.dataset.rol}):mee?await api('/api/vertegenwoordiging/voogd/tekent',{id:mee.dataset.voogdteken}):await api('/api/vertegenwoordiging/voogd/vraag',{voogd:naam.trim()});
+      meld(r.let||'Vastgelegd.'); await laad(); }catch(e){ meld(e.message); }
+    return;
+  }
   if(ev.target.id==='grensOp'){
     const gekozen=[...document.querySelectorAll('[data-grens]')].filter(i=>i.checked).map(i=>i.dataset.grens);
     try{ const r=await api('/api/vertegenwoordiging/grens',{bevoegdheden:gekozen}); meld(r.let||'Bewaard.'); await laad(); }catch(e){ meld(e.message); }

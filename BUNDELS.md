@@ -9,21 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**84 bundels, 568 delen, 10 zonder onderwerp.**
-
-## `apps/agenda/app.js`
-
-`public/apps/agenda/app/` -- 3 delen, 244 regels in de delen
-
-| deel | onderwerp |
-|---|---|
-| `01-overzicht.js` | RTG Agenda, de bediening: welk venster u ziet (maand, week of lijst), het laden van afspraken plus de RTG-laag, Rahul... |
-| `02-hervatten.js` | De lijst vindt de huidige basisdatum; bereik levert het actuele pro-record |
-| `03-bediening.js` | Meenemen: de agenda kent zijn eigen model, dus geeft hij dat door in plaats van de gedeelde laag naar het scherm te l... |
+**75 bundels, 551 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10905 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10965 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -143,7 +133,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 11 delen, 1220 regels in de delen
+`public/apps/backoffice/` -- 13 delen, 1319 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -156,27 +146,19 @@ omlaag.
 | `backoffice-03.js` | Live meekijken bij een SOS: het lid stuurt een WebRTC-aanbod via de office- stream ('ontmoeting-signaal'); wij openen... |
 | `backoffice-03c.js` | DE REISBALIE EN DE INSTELLINGEN -- twee kantoorschermen voor twee deuren die er wel waren maar nergens op uitkwamen |
 | `backoffice-03d.js` | LEDENPRIJSGARANTIE: hier ligt een melding als de zaak haar betwist, als de zaak niet antwoordt, en als zij erkend is... |
+| `backoffice-03e.js` | SHARED ASSETS: een lid vraagt een ticket aan of wil zijn geld terug, en daar beslist een mens over |
+| `backoffice-03f.js` | TWEE STAPELS WAAR EEN MENS OP HET KANTOOR WACHT: de voogdij van een jongere (alleen op naam) en de trainingskampen di... |
 | `backoffice-04.js` | De tijdlijn is schaalvast: de server bladert en zoekt door de volledige historie; het scherm toont altijd 25 regels p... |
 | `backoffice-05.js` | de backoffice: RENDEZ-VOUS -- THE TABLE |
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 2 delen, 208 regels in de delen
+`public/apps/bestanden/app/` -- 2 delen, 206 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `01-overzicht.js` | Documents presentation and transport; lifecycle meaning belongs to the server |
 | `02-upload-bediening.js` | uploaden: kiezen of slepen; groot gaat in stukken |
-
-## `apps/bestanden/paneel.js`
-
-`public/apps/bestanden/paneel/` -- 3 delen, 251 regels in de delen, waarvan 1 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `01-voorvertoning.js` | RTG Bestanden, het paneel: een bestand openen met voorvertoning (beeld en tekst meteen zichtbaar), hernoemen en verpl... |
-| `02-bediening.js` | -- |
-| `03-uitvoer.js` | Meenemen: de kluis geeft zijn EIGEN model mee (naam, map, grootte, soort, datum, versies) in plaats van de gedeelde l... |
 
 ## `apps/boardroom.js`
 
@@ -271,7 +253,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 121 delen, 10285 regels in de delen
+`public/apps/leverancier/` -- 122 delen, 10313 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -394,18 +376,18 @@ omlaag.
 | `leverancier-84.js` | de meldingenlijst van de zaak |
 | `leverancier-84a.js` | HET ETEN-WERKBLAD AAN ZIJN KNOPPEN, en de rest van het werkblad zelf |
 | `leverancier-84a1.js` | ledenprijsgarantie: een lid zag uw prijs elders lager |
+| `leverancier-84a2.js` | HET LEDENVOORDEEL van deze zaak (server/kern/ledenvoordeel.js) |
 | `leverancier-84ab.js` | Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag |
 | `leverancier-84b.js` | Een algemene reserveringsschakelaar geeft RTG geen toestemming voor een Connection-programma |
 
 ## `apps/library/app.js`
 
-`public/apps/library/app/` -- 4 delen, 53 regels in de delen
+`public/apps/library/app/` -- 3 delen, 35 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `app-01.js` | LibraryOS, het scherm: Studio (werken, knooppunten, publiceren, vrijgeven en feedback) |
 | `app-01b.js` | Dezelfde Library-owner: expliciete rechten, publicatie en inhoudelijke feedback |
-| `app-01c.js` | LibraryOS: een editie vrijgeven om te lezen in de lessen van een school |
 | `app-02.js` | LibraryOS, de private Reader: een editie openen en lezen, feedback sturen, en de mobiele weergave |
 
 ## `apps/magnaat-leven.js`
@@ -431,7 +413,7 @@ omlaag.
 
 ## `apps/notities/app.js`
 
-`public/apps/notities/app/` -- 2 delen, 306 regels in de delen
+`public/apps/notities/app/` -- 2 delen, 252 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -475,7 +457,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 33 delen, 3373 regels in de delen
+`public/apps/personeel/` -- 35 delen, 3451 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -511,6 +493,8 @@ omlaag.
 | `personeel-22.js` | de deals: koop of huur |
 | `personeel-23.js` | het team van vandaag |
 | `personeel-24.js` | het alarm: trillen en tonen |
+| `personeel-24a.js` | annuleren en terugbetalen op de zorgbalie |
+| `personeel-24b.js` | de meldkamer: korps, medische receptie en eerste hulp |
 | `personeel-25.js` | de ketenchat tussen zaken |
 
 ## `apps/reizen-veilig.js`
@@ -556,7 +540,7 @@ omlaag.
 
 ## `apps/rtgschool/leer.js`
 
-`public/apps/rtgschool/leer/` -- 4 delen, 394 regels in de delen
+`public/apps/rtgschool/leer/` -- 4 delen, 386 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -567,7 +551,7 @@ omlaag.
 
 ## `apps/schoolpartner/app.js`
 
-`public/apps/schoolpartner/app/` -- 3 delen, 319 regels in de delen
+`public/apps/schoolpartner/app/` -- 3 delen, 315 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -761,24 +745,6 @@ omlaag.
 | `drie-01.js` | Drie: de kleine, huiseigen 3D-laag van RTG |
 | `drie-02.js` | de buffers van een mesh naar de GPU |
 
-## `shared/edge/blikveld.js`
-
-`public/shared/edge/blikveld/` -- 2 delen, 185 regels in de delen, waarvan 1 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `00.js` | HET EDGE BLIKVELD -- wat de Edge op dit moment van de werkelijkheid ziet |
-| `01.js` | -- |
-
-## `shared/edge/rahulzicht.js`
-
-`public/shared/edge/rahulzicht/` -- 2 delen, 196 regels in de delen, waarvan 1 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `00.js` | Positieve, vluchtige Rahul-projectie van Edge en Workspace |
-| `01.js` | -- |
-
 ## `shared/gebaar.js`
 
 `public/shared/gebaar/` -- 8 delen, 1108 regels in de delen
@@ -857,60 +823,14 @@ omlaag.
 | `i18n-02.js` | spreken: de eigen stem invullen en meteen laten herkennen |
 | `i18n-03.js` | De keuze mag nooit de pagina gijzelen: klik ernaast = huidige taal houden |
 
-## `shared/interface/modules/travel.js`
-
-`public/shared/interface/modules/travel/` -- 2 delen, 142 regels in de delen, waarvan 1 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `00.js` | TravelOS Living Module boven de bestaande Reisbureau-API |
-| `01.js` | -- |
-
-## `shared/interface/workspace-composer.js`
-
-`public/shared/interface/workspace-composer/` -- 2 delen, 161 regels in de delen, waarvan 1 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `00.js` | Persoonlijke compositie van Adaptive Workspace |
-| `01.js` | -- |
-
-## `shared/interface/workspace-continuity.js`
-
-`public/shared/interface/workspace-continuity/` -- 2 delen, 197 regels in de delen, waarvan 1 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `00.js` | RTG WORKSPACE CONTINUITY |
-| `01.js` | -- |
-
-## `shared/interface/workspace-runtime.js`
-
-`public/shared/interface/workspace-runtime/` -- 3 delen, 232 regels in de delen, waarvan 2 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `00.js` | -- |
-| `00a-instances.js` | Alleen identiteit en appsoort reizen in de bestaande compositie mee |
-| `01.js` | -- |
-
 ## `shared/interface/world-desktop-frame.js`
 
-`public/shared/interface/world-desktop-frame/` -- 2 delen, 241 regels in de delen
+`public/shared/interface/world-desktop-frame/` -- 2 delen, 168 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | Same-origin legacy app surface |
 | `01.js` | Opent en herstelt wereldpanelen binnen het gedeelde bureaublad |
-
-## `shared/interface/world-widget-surfaces.js`
-
-`public/shared/interface/world-widget-surfaces/` -- 2 delen, 140 regels in de delen, waarvan 2 zonder onderwerp
-
-| deel | onderwerp |
-|---|---|
-| `00.js` | -- |
-| `01.js` | -- |
 
 ## `shared/ios.js`
 
@@ -996,7 +916,7 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 129 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 127 regels in de delen
 
 | deel | onderwerp |
 |---|---|

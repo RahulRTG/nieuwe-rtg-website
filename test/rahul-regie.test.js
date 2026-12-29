@@ -73,13 +73,12 @@ test('3. de geld-regie in gewone taal: pasprijs en ledenvoordeel, met de vaste g
   await api('/api/boardroom/toepassen', { voorstel: [w] }, tech);
   assert.equal((await api('/api/pasprijzen', {})).body.passen.rtg.maandCenten, 7000, 'na toepassen geldt de nieuwe prijs');
   await api('/api/boardroom/toepassen', { voorstel: [{ soort: 'pasprijs', pas: 'rtg', euro: 65 }] }, tech);
-  // ledenvoordeel via taal
+  // ledenvoordeel is van de zaak: Rahul stelt niets voor en zegt waarom
   const ai2 = await api('/api/boardroom/ai', { vraag: 'Geef ' + genre + ' 10 procent ledenvoordeel' }, tech);
-  const w2 = ai2.body.voorstel.find(x => x.soort === 'korting' && x.genre === genre && x.pct === 10);
-  assert.ok(w2, 'het kortingsvoorstel staat klaar: ' + JSON.stringify(ai2.body.voorstel));
-  await api('/api/boardroom/toepassen', { voorstel: [w2] }, tech);
-  assert.equal((await api('/api/office/geld', {}, office)).body.kortingen[genre], 10);
-  await api('/api/boardroom/toepassen', { voorstel: [{ soort: 'korting', genre, pct: 0 }] }, tech);
+  assert.deepEqual(ai2.body.voorstel, []);
+  assert.match(ai2.body.antwoord, /elke zaak zelf/);
+  const toch = await api('/api/boardroom/toepassen', { voorstel: [{ soort: 'korting', genre, pct: 10 }] }, tech);
+  assert.equal(toch.body.toegepast, 0, 'ook een zelfgemaakt voorstel zet niets');
   // de vaste afspraken blijven vast, ook via taal
   const gratis = await api('/api/boardroom/ai', { vraag: 'Zet de gratis pas op 5 euro' }, tech);
   assert.equal(gratis.body.voorstel.length, 0, 'de gratis app blijft gratis; Rahul stelt niets voor');

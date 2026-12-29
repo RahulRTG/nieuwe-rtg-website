@@ -4,6 +4,7 @@
    tik, de klompjes betalen) zet eerst een voorstel klaar dat op "ja" wacht;
    een Klompje maken haalt niets van uw rekening en mag dus direct. Krijgt
    {q,p,klaar,key,codenaam,sess} en geeft klaar(...) of null. */
+const { prijsVoorLid } = require('../ledenvoordeel');
 module.exports = (ctx) => {
   const { db, save, pay, acties, nu, eur } = ctx;
 
@@ -24,7 +25,7 @@ module.exports = (ctx) => {
       const w = (m.name || '').toLowerCase().split(/[^a-z0-9]+/).find(x => x.length > 3 && ql.includes(x));
       if (!w) continue;
       const qty = Math.min(20, Math.max(1, parseInt((ql.match(new RegExp('(\\d{1,2})\\s+(?:[a-z]+\\s+){0,2}?' + w)) || [])[1], 10) || 1));
-      items.push({ id: m.id, qty, naam: m.name, prijs: Number(m.price) || 0 });
+      items.push({ id: m.id, qty, naam: m.name, prijs: prijsVoorLid(s, Number(m.price) || 0) });
     }
     if (!items.length) return klaar('Wat mag het zijn bij ' + s.name + '? Op de kaart staat onder meer: ' + (s.menu || []).slice(0, 5).map(m => m.name).join(', ') + '.');
     const oms = items.map(i => i.qty + 'x ' + i.naam).join(', ');

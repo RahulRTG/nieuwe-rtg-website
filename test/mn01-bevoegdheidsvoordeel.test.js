@@ -52,7 +52,9 @@ const WORTEL = path.join(__dirname, '..');
    gezag over een kind hoort herleidbaar te zijn tot een mens. */
 const UITZONDERINGEN = new Map([
   ['POST /api/office/voogdij/besluit', { deur: 'kluisAuth',
-    waarom: 'een voogdijbesluit gaat over een minderjarige; daar kan de cliënt zelf geen toestemming geven' }]
+    waarom: 'een voogdijbesluit gaat over een minderjarige; daar kan de cliënt zelf geen toestemming geven' }],
+  ['POST /api/office/voogdij/open', { deur: 'kluisAuth',
+    waarom: 'de stapel bij datzelfde besluit: alleen lezen, twee codenamen en de datums, geen machtigingen' }]
 ]);
 
 /* De laag waar het om gaat. Niet alleen de map: `vertegenwoordiging` komt ook

@@ -80,6 +80,10 @@ const HANDELINGEN = Object.freeze({
     wat: 'de teruggave van een betaalde reis', rail: 'rtg-pay-intern', naar: 'lid',
     grond: 'server/kern/reisbureau-teruggave.js#uitvoeren -> kern/pay/verkoop.js#terugGave: van rtg:reisbureau naar het betaaladres van het lid (rekLid)',
   }),
+  GELD_TERUGKOPEN: Object.freeze({
+    wat: 'de terugkoop van een Asset-ticket', rail: 'rtg-bank-intern', naar: 'lid',
+    grond: 'server/kern/assets/terugkoop.js#assetTerugkoopUit -> kern/bank/huis.js#bankHuisUit: van de huisrekening naar de RTG Rekening van het lid (zonder rekening en binnen de grens naar RTG Pay)',
+  }),
   GELD_INNEN: Object.freeze({
     wat: 'de incassoronde: vaste betalingen van leden innen', rail: 'rtg-bank-intern', naar: 'klant',
     grond: 'server/kern/bank/incasso.js#ronde: van de rekening van het lid naar de begunstigde van zijn vaste betaling; een ' +

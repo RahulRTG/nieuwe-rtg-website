@@ -18,7 +18,7 @@
       niets zonder een "ja", en niet langer dan nodig.
 
    Alleen voor leden (geen gasten). */
-module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak, demoAanbod = false, persoonseis, healthVault, stopVastleggen }) => {
+module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, meetbaar = {}, betaalZaak, terugZaak, demoAanbod = false, persoonseis, healthVault, stopVastleggen }) => {
   const nu = () => new Date().toISOString();
   const vandaag = () => new Date().toISOString().slice(0, 10);
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -79,7 +79,7 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
      gedeelde context, een keer opgebouwd bij het opstarten; de ledenlaag
      gaat eerst de context in omdat de pakketlaag careBoek/careBetaal
      hergebruikt. */
-  const ctx = { db, opslag: C, save, crypto, schoon, notify, zorgVoor, zorgMee, betaalZaak, demoAanbod, persoonseis, healthVault,
+  const ctx = { db, opslag: C, save, crypto, schoon, notify, zorgVoor, zorgMee, meetbaar, betaalZaak, terugZaak, demoAanbod, persoonseis, healthVault,
     nu, vandaag, eur, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief,
     // de medische context van een intake, per veld versleuteld (./care/intakesleutel.js)
     intakesleutel: require('./care/intakesleutel')() };
@@ -95,7 +95,9 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
      omdat hij aanbiedersVanSupplier gebruikt. De metingen-deur komt laat
      gebonden binnen (zie opzet/kernlaag4.js): die laag hangt verderop. */
   const deelVast = require('./care/vastleggen')({ ...ctx, metingVanBehandelaar });
+  ctx.vastleggingActief = deelVast.vastleggingActief; // de agenda toont de knop alleen met toestemming
   const { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, aanbiedersVanSupplier } = deelLeden;
+  const { careZaakTerug, careTerugRonde, careTermijnZet } = ctx.annuleren;
   const { careAgenda, careAfronden, carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn, boekBehandelingActie } = deelZaak;
 
   /* INTREKKEN TELT PAS ALS DE OPSLAG HET BEVESTIGT. Een intrekking die met "ok"
@@ -112,10 +114,12 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
   const careVergeet = require('./care/vergeten')({ C, aanbiederVan, healthVault });
 
   return {
-    careVergeet, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn,
+    careVergeet, careOverzicht, careBoek, careBetaal, careAnnuleer, careZaakTerug, careTerugRonde, careTermijnZet, careMijn,
     careIntakeDeel, careIntakeStop: bevestigd('careIntake', careIntakeStop), boekBehandelingActie,
     careAgenda, careAfronden, aanbiedersVanSupplier,
     carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn,
+    // een afspraak die niet doorging: gemist, geannuleerd of terugbetaald
+    careUitval: { nietVerschenen: deelWacht.careNietVerschenen, gemist: deelWacht.careGemist, terug: careZaakTerug, termijnZet: careTermijnZet },
     aanbiederVan, ...deelVast, vastleggingStop: bevestigd('careVastlegging', deelVast.vastleggingStop), ...deelWacht
   };
 };

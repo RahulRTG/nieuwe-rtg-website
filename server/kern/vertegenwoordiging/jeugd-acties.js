@@ -12,7 +12,7 @@
 'use strict';
 
 module.exports = (h) => {
-  const { dossier, dossierKijk, vastleggen, nu, naam, scho, keyVanCodenaam, volw, spoor,
+  const { dossier, dossierKijk, vastleggen, nu, naam, scho, keyVanCodenaam, volw, spoor, bericht,
     jeugdstand, voogdVan, jeugdbeeld, zoekAlsVoogd } = h;
 
   /* 1. De jongere wijst een volwassene aan. Op zijn eigen account, want het is
@@ -64,6 +64,7 @@ module.exports = (h) => {
       spoor(jongereKey, { soort: 'voogd-gevraagd', door: naam(jongereKey), gelukt: true });
     });
     if (mis) return mis;
+    bericht(voogdKey, 'Een jongere vraagt u als voogd', naam(jongereKey) + ' wijst u aan. Aanvaarden doet u zelf, bij Het team om mij heen.');
     return { status: 200, ok: true, voogd: jeugdbeeld(jongereKey).voogd,
       let: 'Gevraagd. Deze persoon moet de rol zelf aanvaarden, en daarna bevestigt RTG hem na bewijs.' };
   }
@@ -132,6 +133,8 @@ module.exports = (h) => {
       spoor(jongereKey, { soort: akkoord ? 'voogd-bevestigd' : 'voogd-afgewezen', door: wie, gelukt: !!akkoord });
     });
     if (mis) return mis;
+    for (const k of [jongereKey, v.key]) bericht(k, akkoord ? 'Voogdij bevestigd' : 'Voogdij niet bevestigd',
+      akkoord ? 'RTG heeft het stuk gezien. Een machtiging vraagt vanaf nu twee handtekeningen.' : 'De reden staat bij Het team om mij heen.');
     return { status: 200, ok: true, stand: dossierKijk(jongereKey).voogd.stand,
       let: akkoord
         ? 'Bevestigd. Vanaf nu kan er een machtiging worden voorgesteld, en die vraagt twee handtekeningen.'

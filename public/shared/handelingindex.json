@@ -1310,6 +1310,12 @@
       "url": "/apps/vertegenwoordiging.html"
     },
     {
+      "label": "Meetekenen",
+      "app": "Mijn team",
+      "wereld": "WorkOS",
+      "url": "/apps/vertegenwoordiging.html"
+    },
+    {
       "label": "Mijn grens bewaren",
       "app": "Mijn team",
       "wereld": "WorkOS",
@@ -1317,6 +1323,12 @@
     },
     {
       "label": "Nog niet",
+      "app": "Mijn team",
+      "wereld": "WorkOS",
+      "url": "/apps/vertegenwoordiging.html"
+    },
+    {
+      "label": "Tegenhouden",
       "app": "Mijn team",
       "wereld": "WorkOS",
       "url": "/apps/vertegenwoordiging.html"

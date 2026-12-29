@@ -55,7 +55,7 @@ Object.assign(kern, require('../kern/lidacties')({
   // zie de kop van kern/lidacties/factuur.js
   facturatie,
   zorgVoor: kern.zorgVoor, zorgMee: kern.zorgMee, zorgContact, keuken: kern.keuken,
-  ledenvoordeelVoor: kern.ledenvoordeelVoor, afhaalcode
+  afhaalcode
 }));
 kern.rahulActies = {
   plaatsOrder: kern.plaatsOrderVoor, betaalOrder: kern.betaalOrderVoor,

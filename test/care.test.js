@@ -127,10 +127,17 @@ test('de aanbieder-agenda: de behandelaar ziet de dag met zorgcontext en rondt a
   assert.ok(mijn.zorg && /pinda/.test(mijn.zorg.allergenen), 'de behandelaar ziet de allergie vooraf');
   assert.ok(ag.body.behandelaars.length, 'de behandelaars staan erbij');
   // afronden zet de afspraak op afgerond
-  const af = await api('supplier/care/afronden', { ref: boek.body.boeking.ref }, sup);
+  /* Vooraf afronden kan niet: daarna kan het lid niet meer met geld terug
+     annuleren (server/kern/care/annuleren.js). */
+  assert.equal((await api('supplier/care/afronden', { ref: boek.body.boeking.ref }, sup)).status, 409);
+  const vandaag = new Date().toISOString().slice(0, 10); // zoals kern/care.js
+  const nu = await api('care/boek', { aanbiederId: spa.id, behandelingId: beh.id, datum: vandaag, tijd }, lid);
+  assert.equal(nu.status, 200, JSON.stringify(nu.body));
+  await api('care/betaal', { ref: nu.body.boeking.ref }, lid);
+  const af = await api('supplier/care/afronden', { ref: nu.body.boeking.ref }, sup);
   assert.equal(af.status, 200);
-  const ag2 = await api('supplier/care/agenda', { datum: morgen() }, sup);
-  assert.equal(ag2.body.afspraken.find(x => x.ref === boek.body.boeking.ref).status, 'afgerond');
+  const ag2 = await api('supplier/care/agenda', { datum: vandaag }, sup);
+  assert.equal(ag2.body.afspraken.find(x => x.ref === nu.body.boeking.ref).status, 'afgerond');
   // een gewoon restaurant is geen zorgaanbieder: 409
   const geen = (await api('care', {}, lid)); // alleen om base te houden
   assert.ok(geen.status === 200);

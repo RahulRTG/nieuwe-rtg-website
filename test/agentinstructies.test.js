@@ -30,7 +30,8 @@ const BESTEMMINGEN = ['CLAUDE.md', 'AGENTS.md', 'DOCUMENTENKAART.md'];
    (geen stijllaag buiten public/ds/, capsule en wereldaccent via tokens, mensen
    in beeld) moet bij de START staan, want een agent die het pas in de kaart
    leest heeft zijn <style>-blok al geschreven. Vier regels, de rest in de kaart.
-   Blokken 99 en 103 van de inventaris kregen daarom een nieuwe hash. */
+   Blokken 99 en 103 van de inventaris kregen daarom een nieuwe hash. Blok 38 op 29
+   december 2026: het ledenvoordeel is sindsdien van de zaak zelf (eigenaarsbesluit B1). */
 const MAX_START_BYTES = 18500;
 const MAX_CLAUDE_BYTES = 1000;
 

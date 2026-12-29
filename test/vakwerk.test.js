@@ -590,7 +590,7 @@ function agendaBetaalFixture() {
     return echtRequire(id);
   } }, { filename: bestand });
   const acties = module.exports({ db, save, crypto, findSupplier, vakwerk, pay, liveCodename: () => 'EIGEN',
-    pasTegoedToe: tel('tegoed'), herstelTegoed: tel('herstel'), ledenvoordeelVoor: tel('voordeel'),
+    pasTegoedToe: tel('tegoed'), herstelTegoed: tel('herstel'),
     zorgContact: tel('contact'), facturatie,
     notifySupplier: tel('melding'), sseToSupplier: tel('zaak-sync'), sseToOffice: tel('office-sync') });
   const session = { key: boeking.customerKey, tier: 'rtg' };
@@ -636,7 +636,7 @@ test('Agenda: vrije betaalactivatie voert dezelfde effectentellers uit en herhal
   const p = agendaBetaalFixture();
   p.boeking.at = new Date(Date.now() - 29 * 60000).toISOString();
   assert.equal((await p.betaal()).ok, true); assert.equal(p.boeking.status, 'aangevraagd'); assert.equal(p.boeking.paid, true);
-  assert.deepEqual(p.effecten, ['tegoed', 'voordeel', 'pay', 'factuur', 'contact', 'melding', 'zaak-sync', 'office-sync']);
+  assert.deepEqual(p.effecten, ['tegoed', 'pay', 'factuur', 'contact', 'melding', 'zaak-sync', 'office-sync']);
   const voor = structuredClone(p.db.data), aantal = p.effecten.length;
   const herhaald = await p.betaal();
   assert.equal(herhaald.ok, true); assert.equal(herhaald.herhaald, true);

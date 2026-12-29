@@ -1,5 +1,5 @@
 /* Care (deelmodule): de ledenkant: de veilige intake-deling (vervalt
-   vanzelf), het aanbod, boeken, betalen, annuleren en mijn behandelingen.
+   vanzelf), het aanbod, boeken, betalen en mijn behandelingen.
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/care.js. */
 module.exports = (ctx) => {
   const { save, crypto, schoon, notify, zorgVoor, zorgMee,
@@ -11,6 +11,9 @@ module.exports = (ctx) => {
     intakes: () => C.bak('careIntake'), save, crypto, schoon, notify, nu,
     boekingen: () => C.bak('careBoekingen'), vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, intakeActief, kluisje, healthVault: ctx.healthVault
   });
+
+  // annuleren en terugbetalen; de deelbestanden delen dit ene exemplaar via ctx
+  const annuleren = ctx.annuleren = ctx.annuleren || require('./annuleren')(ctx);
 
   /* ---- het overzicht voor het lid: aanbieders, behandelingen en de eigen
      lopende intakes ---- */
@@ -25,7 +28,7 @@ module.exports = (ctx) => {
           id: b.id, naam: b.naam, soort: b.soort, duurMin: b.duurMin, prijs: b.prijs,
           tijden: b.tijden || [], behandelaarId: b.behandelaarId
         })),
-        intakeActief: !!intakeActief(key, a.id)
+        intakeActief: !!intakeActief(key, a.id), annuleerUren: annuleren.termijnVan(a)
       })),
       intakes: C.bak('careIntake').filter(i => i.key === key && ((i.status === 'actief' && !Object.hasOwn(i, 'migratieGeblokkeerd') && i.vervaltOp >= vandaag()) || i.stopOnbevestigd === true))
         .map(i => ({ id: i.id, aanbiederNaam: i.aanbiederNaam, vervaltOp: i.vervaltOp, ...(i.stopOnbevestigd ? { stopOnbevestigd: true } : {}) }))
@@ -58,7 +61,7 @@ module.exports = (ctx) => {
       behandelaarId: b.behandelaarId,
       behandelaarNaam: (a.behandelaars || []).find(x => x.id === b.behandelaarId) ? (a.behandelaars.find(x => x.id === b.behandelaarId).naam) : '',
       key: sess.key, codenaam: schoon(codenaam, 40), tier: sess.tier,
-      datum, tijd, duurMin: b.duurMin, prijs: b.prijs,
+      datum, tijd, duurMin: b.duurMin, prijs: b.prijs, annuleerUren: annuleren.termijnVan(a), // bevroren
       // Alleen een deelindicatie; medische inhoud blijft bij de bron.
       zorgGedeeld: !!zorg,
       status: 'wacht-op-betaling', paid: false, at: nu()
@@ -104,30 +107,12 @@ module.exports = (ctx) => {
     bk.paidAt = nu();
     // geannuleerd terwijl de betaling liep: het slot kan al van een ander zijn
     if (bk.status !== 'geannuleerd') bk.status = 'geboekt';
-    bk.betaling = { boeking: r.boeking || null, centen: r.betaaldCenten };
+    bk.betaling = { boeking: r.boeking || null, centen: r.betaaldCenten, zaak: a.supplierCode };
     save();
+    if (bk.status === 'geannuleerd') return { ok: true, boeking: betaalProjectie(bk), teruggave: await annuleren.naLateBetaling(bk.ref) };
     // Zorgbetalingen blijven in de financiële administratie; geen doorgifte aan het commerciële puntenprofiel.
-    if (bk.status === 'geboekt') notify(sess.key, { icon: 'agenda', title: bk.aanbiederNaam + ': ' + bk.behandelingNaam, body: bk.datum + ' om ' + bk.tijd + ' bij ' + (bk.behandelaarNaam || 'de behandelaar') + '. Tot dan.', scope: 'care' });
+    notify(sess.key, { icon: 'agenda', title: bk.aanbiederNaam + ': ' + bk.behandelingNaam, body: bk.datum + ' om ' + bk.tijd + ' bij ' + (bk.behandelaarNaam || 'de behandelaar') + '. Tot dan.', scope: 'care' });
     return { ok: true, boeking: betaalProjectie(bk) };
-  }
-
-  function careAnnuleer(key, refIn) {
-    lijsten();
-    const bk = C.bak('careBoekingen').find(x => x.ref === String(refIn || '') && x.key === key);
-    if (!bk) return { status: 404, error: 'Boeking niet gevonden.' };
-    if (bk.status === 'geannuleerd') return { status: 409, error: 'Al geannuleerd.' };
-    bk.status = 'geannuleerd';
-    bk.geannuleerdOp = nu();
-    save();
-    /* Er komt een slot vrij. De wachtlijst hangt LATER in de opbouw dan deze
-       laag, dus hij wordt op aanroepmoment uit de context gepakt; ontbreekt hij,
-       dan annuleert het gewoon door -- een wachtlijst die niet kan seinen mag
-       geen annulering tegenhouden. */
-    let gewekt = 0;
-    if (typeof ctx.slotVrij === 'function') {
-      gewekt = ctx.slotVrij(bk.aanbiederId, bk.datum, bk.tijd, bk.behandelingNaam) || 0;
-    }
-    return { ok: true, ref: bk.ref, wachtlijstGewekt: gewekt };
   }
 
   function careMijn(key) {
@@ -136,7 +121,9 @@ module.exports = (ctx) => {
       ok: true,
       boekingen: C.bak('careBoekingen').filter(x => x.key === key && x.status !== 'geannuleerd').slice(0, 30)
         .map(x => ({ ref: x.ref, aanbiederNaam: x.aanbiederNaam, behandelingNaam: x.behandelingNaam,
-          behandelaarNaam: x.behandelaarNaam, datum: x.datum, tijd: x.tijd, prijs: x.prijs, paid: x.paid, status: x.status }))
+          behandelaarNaam: x.behandelaarNaam, datum: x.datum, tijd: x.tijd, prijs: x.prijs, paid: x.paid, status: x.status,
+          annuleer: annuleren.voorwaarde(x) })),
+      terug: annuleren.lidBeeld(key)
     };
   }
 
@@ -147,5 +134,5 @@ module.exports = (ctx) => {
   const aanbiedersVanSupplier = code => C.kijk('careAanbieders')
     .filter(a => String(a.supplierCode || '').toUpperCase() === String(code || '').toUpperCase());
 
-  return { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer, careMijn, aanbiedersVanSupplier };
+  return { careIntakeDeel, careIntakeStop, careOverzicht, careBoek, careBetaal, careAnnuleer: annuleren.careAnnuleer, careMijn, aanbiedersVanSupplier };
 };

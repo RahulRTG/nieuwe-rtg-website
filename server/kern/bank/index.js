@@ -116,7 +116,8 @@ module.exports = (deps) => {
   const pas = require('./passen')(ctx);
   const krediet = require('./krediet')(ctx);
   const incasso = require('./incasso')(ctx);
-  const zakelijk = require('./zakelijk')(ctx);
+  const { eersteBetaalRekening, ...huis } = require('./huis')(ctx);
+  const zakelijk = require('./zakelijk')({ ...ctx, eersteBetaalRekening });
   const advies = require('./advies')(ctx);
   // het financiele hart leunt op de rekening-opening (auto-spaarpot bij de veeg)
   ctx.rekeningOpen = rek.rekeningOpen;
@@ -141,7 +142,7 @@ module.exports = (deps) => {
     bankOpdrachtBevestig: (a) => opdrachten.bevestig(a || {}),
     bankOpdrachtVind: (id) => opdrachten.vind(id), bankOpdrachtStemAf: (a) => opdrachten.stemAf(a || {}), bankAfstemBlik: (a) => opdrachten.afstemBlik(a) };
   const boekhoudAfschrift = require('./entiteit-afschrift')({ lezen, saldoVan: iban => lezen.saldi()[iban] });
-  Object.assign(api, rek, over, brug, spaar, pas, krediet, incasso, zakelijk, advies, hart, entiteit, boekhoudAfschrift, afstemming);
+  Object.assign(api, rek, over, brug, spaar, pas, krediet, incasso, zakelijk, huis, advies, hart, entiteit, boekhoudAfschrift, afstemming);
 
   // Periodieke uitvoering heeft eigen overlapbewaking; boekhouding blijft in haar bestaande eigenaars.
   require('./rondes')({ rente: () => api.bankRenteRonde({}), motor: geldModus === 'motor',

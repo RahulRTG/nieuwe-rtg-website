@@ -63,13 +63,11 @@ require('./kernlaag4-comm')(kern, hulp);
 Object.assign(kern, require('./care')({ db, save, crypto, schoon, notify, demoAanbod: kern.DEMO === true, persoonseis: kern.persoonseis,
   zorgVoor: kern.zorgVoor, zorgMee: kern.zorgMee,
   metingVanBehandelaar: (...a) => kern.metingVanBehandelaar(...a),
-  betaalZaak: (...a) => kern.pay.betaalZaak(...a) }));
+  betaalZaak: (...a) => kern.pay.betaalZaak(...a), terugZaak: (...a) => kern.pay.terugZaak(...a) }));
 // Fluister: de persoonlijke assistent met geheugen (weetjes + focus)
 /* Geldregie (kern/geldregie.js): RTG bepaalt de geldkant vanuit de boardroom:
-   pasprijzen (publiek zichtbaar), de interne partnervergoeding per genre of
-   zaak, en het RTG-ledenvoordeel per genre (RTG legt bij; de nettoprijzen-
-   belofte uit de voorwaarden blijft intact). Voor lidacties gemount, want
-   de betaal-seams rekenen het voordeel mee. */
+   pasprijzen (publiek zichtbaar) en de betaaldienst. Het ledenvoordeel kiest
+   elke zaak zelf (kern/ledenvoordeel.js); hier is het alleen te lezen. */
 Object.assign(kern, require('../kern/geldregie').maakGeldregie({ db, save }));
 /* Ledenregister (kern/ledenregister.js): het kantooroverzicht van alle leden op
    codenaam, gesplitst per stad/land/alfabet/geslacht en pas, met de omzet per pas

@@ -166,55 +166,17 @@ test('een object, een gezelschap per dag; en de piekregel houdt augustus eerlijk
   assert.ok(/Piekseizoen/.test(piek.body.error), 'de derde piekdag ketst af');
 });
 
-test('uitstappen zonder wachtlijst: terugkoop, kantoor betaalt binnen het venster', async () => {
+test('uitstappen: een vers ticket herroept u, en Access heeft geen restwaarde', async () => {
+  /* De uitbetaling zelf, met passkeys en meerdere mensen: test/assets-terugkoop.test.js. */
   const mijn = (await api('asset/mijn', {}, lid)).body.posities.find(p => p.assetId === villa.id);
   assert.equal(mijn.uitstapWaarde, mijn.ticketWaarde, 'een Asset-ticket = waarde / 300');
-  // trap 2: er staat niemand op de wachtlijst, dus het wordt een terugkoopverzoek
-  const uit = await api('asset/uitstap', { ticketId: mijn.assetTicketIds[0] }, lid);
-  assert.equal(uit.status, 200);
-  assert.equal(uit.body.soort, 'terugkoop-aangevraagd');
-  assert.equal(uit.body.waarde, mijn.ticketWaarde);
-  assert.ok(uit.body.uiterlijk > new Date().toISOString().slice(0, 10), 'met een harde uiterste betaaldatum');
-  // het ticket valt pas terug in de pool na de uitbetaling
-  assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).beschikbaar, 0);
-  const tussen = (await api('asset/mijn', {}, lid)).body.posities.find(p => p.assetId === villa.id);
-  assert.equal(tussen.terugkoopOnderweg.length, 1);
-  // het kantoor betaalt uit: de Tik gaat eruit en de pool krijgt het ticket terug
-  const kantoor = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
-  const bord = (await api('office/asset/overzicht', {}, kantoor)).body.objecten.find(o => o.id === villa.id);
-  assert.equal(bord.terugkoopOpen.length, 1);
-  assert.ok(bord.kas > 0, 'de premies staan in de poolkas');
-  assert.ok(bord.restdagen < 365 && bord.restdagen > 300, 'de restdagen zijn zichtbaar om te verhuren');
-  const betaald = await api('office/asset/terugkoop', { verzoekId: bord.terugkoopOpen[0].id }, kantoor);
-  assert.equal(betaald.status, 200);
-  assert.equal(betaald.body.waarde, mijn.ticketWaarde);
-  assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).beschikbaar, 1);
-  const na = (await api('asset/mijn', {}, lid)).body.posities.find(p => p.assetId === villa.id);
-  assert.equal(na.tickets, 2);
-  assert.equal(na.asset, 0);
-  // Access heeft geen restwaarde en een vreemd ticket bestaat niet
+  const vers = await api('asset/uitstap', { ticketId: mijn.assetTicketIds[0] }, lid);
+  assert.equal(vers.status, 409);
+  assert.match(vers.body.error, /bedenktijd/, 'geld van een verse aankoop gaat terug waar het vandaan kwam');
   assert.equal((await api('asset/uitstap', { ticketId: accessTicketId }, lid)).status, 400);
   assert.equal((await api('asset/uitstap', { ticketId: 'bestaat-niet' }, lid)).status, 404);
-});
-
-test('uitstappen met wachtlijst: directe overdracht, koper betaalt de 5% naar de poolkas', async () => {
-  // het lid koopt het vrijgevallen ticket weer in (pool weer vol)
-  const vers = (await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id);
-  const k = await koop(lid, 'rtg', { assetId: villa.id, smaak: 'asset', aantal: 1, akkoord: true });
-  assert.equal(k.status, 200);
-  // het zakelijke lid meldt zich op de wachtlijst (dubbel melden kan niet)
   assert.equal((await api('asset/wachtlijst', { assetId: villa.id }, zakelijk)).status, 200);
-  assert.equal((await api('asset/wachtlijst', { assetId: villa.id }, zakelijk)).status, 409);
-  assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).wachtenden, 1);
-  // trap 1: de uitstapper matcht direct met de wachtende koper
-  const uit = await api('asset/uitstap', { ticketId: k.body.ticketIds[0] }, lid);
-  assert.equal(uit.status, 200);
-  assert.equal(uit.body.soort, 'overdracht');
-  assert.equal(uit.body.waarde, vers.ticketWaarde);
-  // het ticket is nu van de koper, de wachtlijst is leeg
-  const koperPos = (await api('asset/mijn', {}, zakelijk)).body.posities.find(p => p.assetId === villa.id);
-  assert.ok(koperPos && koperPos.asset >= 1, 'de koper heeft het Asset-ticket');
-  assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).wachtenden, 0);
+  assert.equal((await api('asset/wachtlijst', { assetId: villa.id }, zakelijk)).status, 409, 'dubbel melden kan niet');
 });
 
 test('bedenktijd: herroepen na betaling heet pas terugbetaald als de bank het bevestigt', async () => {
@@ -251,9 +213,22 @@ test('het informatiedocument: eigen entiteit, kosten, risico en de uitstaptrap',
   assert.equal(fees.body.geind, 0, 'alle tickets zijn dit jaar gekocht; de fee loopt vanaf volgend jaar');
 });
 
-test('hertaxatie: de waarde beweegt, en beide prijzen en de uitstapwaarde schuiven mee', async () => {
+test('het kantooroverzicht telt wat er verkocht is, en alleen voor kantoor', async () => {
+  assert.equal((await api('office/asset/overzicht', {}, lid)).status, 401, 'een lid ziet de pool niet');
   const kantoor = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
-  assert.ok(kantoor, 'het kantoor is binnen');
+  const r = await api('office/asset/overzicht', {}, kantoor);
+  assert.equal(r.status, 200);
+  const o = r.body.objecten.find(x => x.id === villa.id);
+  assert.equal(o.ticketWaarde, villa.ticketWaarde);
+  assert.ok(o.verkocht > 0, 'in deze toets zijn tickets verkocht');
+  assert.equal(o.verkocht, o.access + o.asset, 'elk ticket is het een of het ander');
+  assert.ok(Array.isArray(o.terugkoopOpen));
+});
+
+test('hertaxatie: de waarde beweegt, en beide prijzen en de uitstapwaarde schuiven mee', async () => {
+  const gedeeld = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
+  assert.equal((await api('office/asset/waarde', { assetId: villa.id, waarde: 900000 }, gedeeld)).status, 403, 'de taxatie bepaalt een uitbetaling: alleen op naam');
+  const kantoor = opNaam;
   const rond = n => Math.round(n / 100) * 100;
   // de villa wordt hoger getaxeerd: waarde keer anderhalf
   const nieuw = Math.round(villa.waarde * 1.5);
@@ -428,7 +403,7 @@ test('assetbedrading houdt leden- en kantoorhandelingen gescheiden', () => {
   assert.deepEqual([...Object.keys(nieuw.assetsLid), ...Object.keys(nieuw.assetsKantoor)].sort(), Object.keys(oud).sort(), 'alle bestaande handelingen blijven beschikbaar');
   assert.equal(nieuw.assetsLid.assetAanvraagBeslis, undefined, 'ledeninterface heeft geen goedkeuring');
   assert.equal(nieuw.assetsKantoor.assetAanvraagBetaal, undefined, 'kantoorinterface heeft geen ledenbetaling');
-  for (const [rol, naam] of [['member', 'assetsLid'], ['office', 'assetsKantoor']]) {
+  for (const [rol, naam] of [['member', 'assetsLid'], ['kantoren', 'assetsKantoor']]) {
     assert.ok(Object.isFrozen(nieuw[naam]));
     const toegestaan = require('../GRENZEN.json').domeinen[rol];
     assert.ok(toegestaan.includes(naam));

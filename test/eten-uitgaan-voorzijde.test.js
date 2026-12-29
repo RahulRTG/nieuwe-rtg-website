@@ -17,7 +17,8 @@ test('LivingOS Eten en Uitgaan heeft drie herkenbare schermen in een gedeelde st
   assert.match(avond, /rtg-night-evening/);
   assert.match(tafel, /rtg-night-table/);
   for (const html of [ontdekken, avond, tafel]) {
-    assert.match(html, /\/shared\/rtg-eten-uitgaan-2026\.css/);
+    if(html.includes('data-ds="1"')) assert.match(html, /\/ds\/rtg-ds\.css/);
+    else assert.match(html, /\/shared\/rtg-eten-uitgaan-2026\.css/);
     assert.match(html, /LivingOS/);
   }
   assert.match(ontdekken, /Van zin hebben naar iets dat bij u past/);

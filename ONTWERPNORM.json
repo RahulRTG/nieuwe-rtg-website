@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 85,
-    "important": 7396
+    "schermenMetStijlblok": 83,
+    "important": 7395
   },
   "uitzonderingen": [],
   "bladen": {
@@ -882,12 +882,6 @@
       "important": 0,
       "hex": 0
     },
-    "public/apps/foodcourt.html": {
-      "blokken": 2,
-      "bytes": 6699,
-      "important": 1,
-      "hex": 5
-    },
     "public/apps/foundation/arena.html": {
       "blokken": 2,
       "bytes": 6451,
@@ -1283,12 +1277,6 @@
       "bytes": 8847,
       "important": 0,
       "hex": 20
-    },
-    "public/apps/uitgaan.html": {
-      "blokken": 3,
-      "bytes": 7346,
-      "important": 0,
-      "hex": 12
     },
     "public/apps/vonk.html": {
       "blokken": 1,

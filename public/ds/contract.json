@@ -196,7 +196,8 @@
     "training",
     "zaal",
     "avond",
-    "krant"
+    "krant",
+    "uiteten"
   ],
   "themabaar": [
     "--ds-grond",
@@ -524,6 +525,8 @@
     "public/apps/training.html": "test/leefritme-ds.e2e.js",
     "public/apps/zaal.html": "test/leefritme-ds.e2e.js",
     "public/apps/avond.html": "test/avond-krant-ds.e2e.js",
-    "public/apps/krant.html": "test/avond-krant-ds.e2e.js"
+    "public/apps/krant.html": "test/avond-krant-ds.e2e.js",
+    "public/apps/foodcourt.html": "test/uiteten-ds.e2e.js",
+    "public/apps/uitgaan.html": "test/uiteten-ds.e2e.js"
   }
 }

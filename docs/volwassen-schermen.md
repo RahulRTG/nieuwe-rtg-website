@@ -2642,3 +2642,39 @@ Niet samengevoegd of live gepubliceerd.
 Build, DS-controle (232 schermen, geen schendingen) en alle 78 repositoryregels
 slagen. Logs: `.review/avond-krant-build-final.log`,
 `.review/avond-krant-ds-final.log`, `.review/avond-krant-check-final.log`.
+
+### Restaurants en Uitgaan — gedeelde DS en brongetrouwe avond
+
+Restaurants (`foodcourt.html`) en Uitgaan gebruiken nu uitsluitend de centrale
+DS-stijlen, met één gedeelde component voor zoeken, filters, locaties, vrije
+tijden en de eigen avond. Stand: **234/332 HTML-schermen**, 98 resterend.
+Edge opent restaurantzoeken, het opnieuw lezen van de avond en de bestaande
+Rahul-invoer. De vijf bestaande bestemmingen blijven bereikbaar via Edge en
+navigatie in de inhoud; er staat geen tweede vaste navigatiebalk boven Edge.
+
+Een restaurantaanvraag blijft een aanvraag totdat de aanbieder bevestigt.
+Voorbereiden schrijft niets. Onbereikbare vrije tijden verwijderen oude
+keuzemogelijkheden. Uitgaan herleest na aanmelden de opgeslagen gastenlijst en
+behoudt die na browserherladen. Tijdens aanmelden worden dubbele klikken
+tegengehouden. Een onbereikbare bron wordt expliciet als onvolledige avond
+getoond, niet als een lege agenda. Aanbiederrechten en betaalde toegang blijven
+bij de bestaande domeinserver.
+
+**23 lokale tests geslaagd**: vier browserketens en negentien domein- en
+voorzijdecontroles. De twee nieuwe schermproeven meten 390/820/1440 pixels,
+licht/donker/bordeaux, RTL, 200% tekst, één Edge, DS-only stijlen, bronuitval,
+gasttoegang en herladen. De bestaande dinerketen toetst ook een verloren
+antwoord na opslag, reconciliatie, leverancierbevestiging en agenda op mobiel
+en desktop. Mobiele en desktopbeelden zijn visueel gecontroleerd; de te grote
+checkbox is daarna verfijnd en de volledige gerichte suite is opnieuw geslaagd.
+
+Bewijs: `.review/uiteten-final-tests.log`; beelden:
+`.review/uiteten-beelden/`. Deze lokale proeven zijn geen productiekwalificatie
+van EAP of Trust Anchor. De 912 verlopen APPWERKT-bewijzen blijven open.
+Niet samengevoegd of live gepubliceerd.
+
+Build, DS-controle (234 schermen, geen schendingen) en alle 78 repositoryregels
+slagen. Twee achtergebleven hulpklassen bij gastinlog zijn verwijderd. De laatste
+browserherhaling gebruikt de opnieuw gebouwde stijlen. Logs:
+`.review/uiteten-build.log`, `.review/uiteten-ds-final.log`,
+`.review/uiteten-check-final.log`, `.review/uiteten-layout-final.log`.

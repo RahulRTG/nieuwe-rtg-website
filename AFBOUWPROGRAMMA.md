@@ -36,8 +36,13 @@ CURE: stille reparatie naar een andere opdracht verwijderd. Consolidatie:
 bestaande adapters en gedeelde modelantwoordcontrole hergebruikt. Retirement:
 geen module verwijderd. Dit controleert inputvorm, niet het volledige model-
 contract; andere modelclients, namen/IDs en inhoudsschema's vragen verdere audit.
-Mutatiebewijs, volledige voorbereiding en remote CI blijven voor deze wijziging
-nog te voltooien. De gehele masteropdracht blijft in uitvoering.
+Gerichte bronmutatie op 2ac4d5a73 gevangen: uitschakelen van de batchcontrole
+laat de nieuwe HTTP-regressie falen. Baseline en herstel 12/12 groen, bewijs
+in MUTATIES.json en ../rahul-mutation-evidence-toolinvoer. Normcontrole groen
+zonder normwijziging (toolinvoer-norm.log); historische prestaties niet
+vergelijkbaar. Volledige voorbereiding
+en remote CI blijven voor deze wijziging nog te voltooien. De gehele
+masteropdracht blijft in uitvoering.
 
 ### Providerstop blijft een stop — vervolg op ab73291e6
 

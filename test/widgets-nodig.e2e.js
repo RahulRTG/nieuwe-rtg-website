@@ -73,6 +73,21 @@ test('een ondernemer vraagt hoe zijn zaak ervoor staat en ziet zijn echte cijfer
   await kaart.getByText('Omzet deze maand').waitFor();
   assert.ok((await kaart.textContent()).replace(/\D/g, '').includes(String(omzet.waarde)), 'het getal van de server, niet van het scherm');
   await kaart.getByText('Voor vandaag is geen rooster vastgesteld.').waitFor();
+  /* Rahul zegt hetzelfde bedrag, uit hetzelfde beeld. */
+  const zegt = (await post('/api/fluister', { q: 'Hoe staat mijn bedrijf ervoor?' }, token)).antwoord;
+  assert.ok(zegt.replace(/\D/g, '').includes(String(omzet.waarde)), zegt);
+  /* Een kassabon telt mee, een keer. */
+  assert.ok((await post('/api/supplier/pos/sale', { total: 41, desc: 'Proef', method: 'contant' }, zaak)).ok);
+  assert.equal((await post('/api/onderneming/dagbeeld', { id: o.id }, token)).cijfers.find(c => c.id === 'omzet').waarde, omzet.waarde + 41);
+  assert.ok((await post('/api/onderneming/personeelsbudget', { id: o.id, bedrag: 25000 }, token)).ok);
+  const pb = async () => (await post('/api/onderneming/dagbeeld', { id: o.id }, token)).personeelsbudget, eerst = await pb();
+  assert.equal(eerst.budget, 25000);
+  /* Acht geklokte uren erbij: het budget beweegt mee, met hetzelfde bedrag als de boekhouding van de zaak. */
+  const wie = (await post('/api/supplier/roster', { code: 'KIKUNOI' })).staff[0].id, nu = Date.now();
+  assert.ok((await post('/api/staff/klok/correctie', { staffId: wie, in: new Date(nu - 1000).toISOString(), uit: new Date(nu + 8 * 3600000).toISOString() }, zaak)).ok);
+  const daarna = await pb();
+  assert.ok(daarna.gemeten && daarna.gebruikt > (eerst.gebruikt || 0) && daarna.uren >= 8, JSON.stringify(daarna));
+  assert.match((await post('/api/fluister', { q: 'Hoeveel van mijn personeelsbudget is op?' }, token)).antwoord, /Van uw personeelsbudget van € 25\.000 is € [\d.,]+ gebruikt/);
   /* De eigenaar stelt een rooster vast: daarna, en niet eerder, staat er een bezetting. */
   for (const [pad, body] of [['voorstel', {}], ['beslis', { actie: 'akkoord' }]]) assert.ok((await post('/api/supplier/rooster/' + pad, body, zaak)).ok);
   const ploeg = (await post('/api/onderneming/dagbeeld', { id: o.id }, token)).ploeg;
@@ -81,12 +96,20 @@ test('een ondernemer vraagt hoe zijn zaak ervoor staat en ziet zijn echte cijfer
   await kaart.getByText(ploeg.ingepland + ' van ' + ploeg.team + ' ingepland vandaag').waitFor();
   /* Verlopen facturen: de vorm van de server, met een te laat, een groei en een tekort erin. */
   await page.route('**/api/onderneming/dagbeeld', r => r.fulfill({ json: Object.assign({}, beeld, { cijfers: [Object.assign({}, omzet, { vorige: { waarde: 1000, tot: '2026-11-29', procent: 8.4 } })],
-    voorraad: { laag: 1, delen: [{ laag: 1, laagRijen: [{ naam: 'Zalm' }] }] }, debiteuren: { aantal: 4, bedrag: 4190.5, vervallenAantal: 1, posten: [{ nummer: '2026-081', totaal: 1250, dagenOver: 12 }, { nummer: '2026-099', totaal: 900, dagenOver: -3 }] } }) }));
+    personeelsbudget: { gemeten: true, budget: 25000, gebruikt: 21480, procent: 85.9 }, voorraad: { laag: 1, delen: [{ laag: 1, laagRijen: [{ naam: 'Zalm' }] }] }, debiteuren: { aantal: 4, bedrag: 4190.5, vervallenAantal: 1, posten: [{ nummer: '2026-081', totaal: 1250, dagenOver: 12 }, { nummer: '2026-099', totaal: 900, dagenOver: -3 }] } }) }));
   await page.locator('.rtg-command-close').click();
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'onderneming' } })));
   await kaart.getByText('2026-081 · 12 dagen te laat').waitFor();
-  await kaart.getByText(/\+8,4% t\.o\.v\. .*1\.000 t\/m 29 november/).waitFor(); await kaart.getByText('1 onder het bestelpunt').waitFor(); await kaart.getByText('Zalm').waitFor();
+  await kaart.getByText(/\+8,4% t\.o\.v\. .*1\.000 t\/m 29 november/).waitFor(); await kaart.getByText('1 onder het bestelpunt').waitFor(); await kaart.getByText('Zalm').waitFor(); await kaart.getByText(/Personeelskosten, 85,9% van/).waitFor();
   assert.equal(await kaart.getByText('2026-099').count(), 0, 'wat nog loopt is niet te laat');
   assert.match(await kaart.textContent(), /4 facturen, waarvan 1 te laat/);
   assert.deepEqual(await widgets(), ['onderneming']);
+  /* Het budget stelt de ondernemer zelf in, op het scherm Onderneming. */
+  await page.unroute('**/api/onderneming/dagbeeld');
+  await page.goto(page.url().replace(/\/apps\/.*/, '/apps/onderneming.html'), { waitUntil: 'domcontentloaded' });
+  await page.locator('#budgetIn').waitFor();
+  assert.equal(await page.locator('#budgetIn').inputValue(), '25000');
+  await page.locator('#budgetIn').fill('30000'); await page.locator('#budgetKnop').click();
+  await page.waitForFunction(() => document.querySelector('#budgetIn').defaultValue === '30000');
+  if (process.env.PROEFBEELD) await page.locator('#budgetVak').screenshot({ path: process.env.PROEFBEELD });
 }));

@@ -71,9 +71,7 @@ app.post('/api/supplier/pos/redeem', supplierAuth, async (req, res) => {
       items: o.items, total: o.total, method: 'rtg',
       at: require('../../../lib/klok').datum().toISOString()
     };
-    const list = db.data.posSales[req.supplier.code] = (db.data.posSales[req.supplier.code] || []);
-    list.unshift(sale);
-    db.data.posSales[req.supplier.code] = require('../../../kern/kasbonnen').kortKaslijst(list);
+    db.data.posSales[req.supplier.code] = require('../../../kern/kassa/bonlade').bonErbij(db.data.posSales[req.supplier.code], sale);
     /* HIER wordt de bestelling afgerekend, dus hier hoort de factuur -- en
        nergens anders: betaalde het lid al in de app, dan is hij daar geboekt en
        staat deze tak (`if (!o.paid)`) niet aan. Deze bon krijgt method 'rtg' en

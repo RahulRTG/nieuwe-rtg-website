@@ -1,6 +1,6 @@
 /* De omzet van een maand per belastingcategorie en historisch tarief.
-   Deze leesprojectie bewaakt betaalmomenten, terugstortingen, bundelbonnen en
-   afronding per regel. Personeelskosten, kaartverplichtingen en rapporttekst
+   Welke verkoop telt en wanneer, zegt ./omzetposten.js; deze leesprojectie hangt er
+   het tarief van die dag aan en rondt af per regel. Personeelskosten, kaartverplichtingen en rapporttekst
    blijven bij het maandrapport; dit bestand schrijft geen boekingen. */
 'use strict';
 const tarief = require('./tarief');
@@ -8,7 +8,7 @@ const { FIN_CAT } = require('./landen');
 const { datumVan, inMaandVan } = require('../tijdzone');
 /* Dezelfde afrondregel als de aangifte, altijd per regel. */
 const { btwCenten } = require('../afgeleid');
-const { bonomzet } = require('../kassa/bonregels');
+const { omzetposten } = require('./omzetposten');
 
 module.exports = ({ regelbron }) => (s, landCode, maand, bronnen) => {
   /* DEZELFDE KALENDER ALS DE FACTUUR. Een betaalmoment staat in UTC, de factuur draagt
@@ -55,60 +55,9 @@ module.exports = ({ regelbron }) => (s, landCode, maand, bronnen) => {
        9% liep de aangifte er een cent naast. */
     p.btwC += btwCenten(bedrag, t);
   };
-  /* TWEE GEBEURTENISSEN PER BON, ELK IN ZIJN EIGEN MAAND.
-
-     De verkoop telt in de maand waarin er betaald is. Een terugstorting is een
-     APARTE economische gebeurtenis met een eigen datum en telt negatief in de
-     maand waarin zij plaatsvond -- vaak een andere. `tel()` is daarvoor
-     gemaakt: "een tegenboeking is een negatief bedrag en moet dezelfde btw-pot
-     weer verlagen".
-
-     Hier stond alleen de eerste lus, op `o.paid`, en /api/supplier/refund zette
-     die vlag op false. De verkoop verdween dus uit zijn eigen maand in plaats
-     van een tegenboeking te krijgen, en een afgesloten maand veranderde met
-     terugwerkende kracht. Gemeten met scripts/omzetproef.js.
-
-     LET OP WELKE DATUM WELKE LUS STUURT: de eerste leest `paidAt`, de tweede
-     `refundedAt`. Wie in de tweede lus per ongeluk `paidAt` gebruikt, boekt de
-     correctie terug de geschiedenis in en is precies weer waar we vandaan
-     kwamen -- alleen minder zichtbaar. */
-  for (const o of bronnen.orders) {
-    if (o.supplierCode !== s.code || !o.paid) continue;
-    if (inMaand(o.paidAt || o.at)) {
-      for (const it of o.items || []) tel(catVan(it.name, it), (it.price || 0) * (it.qty || 1), o.paidAt || o.at);
-    }
-    /* De tegenboeking. Zonder `refundedAt` is er geen datum om hem aan op te
-       hangen; dan telt hij niet mee en dat is eerlijker dan hem op de
-       verkoopdatum te zetten. Oude bonnen van voor deze wijziging dragen geen
-       refundedAt en staan bovendien al op `paid: false` -- die vallen dus
-       hierboven al weg en worden niet dubbel gecorrigeerd. */
-    if (o.refunded && o.refundedAt && inMaand(o.refundedAt)) {
-      for (const it of o.items || []) tel(catVan(it.name, it), -((it.price || 0) * (it.qty || 1)), o.refundedAt);
-    }
-  }
-  /* Vier soorten kassabonnen tellen hier niet mee, alle vier omdat hun omzet
-     al ergens anders in deze telling staat (TAKEN.md 4.28): `rtg` hoort bij
-     een bestelling hierboven; `kamer` en `tafel` zijn open rekeningen die pas
-     bij de check-out binnenkomen; en `omzetElders` merkt een gebundelde bon
-     waarvan de onderdelen al geteld zijn. Dat laatste is een merk en geen
-     methode: de methode moet blijven zeggen hoe er echt betaald is. */
-  for (const v of bronnen.kassabonnen) {
-    /* `omzetElders` is het merk van een kassabon die alleen HET STUK is en
-       niet de omzet: het tafelticket bundelt bonnen die hierboven al per
-       bestelling zijn geteld. Zonder deze regel stond de maand van een zaak
-       die tafels contant laat afrekenen twee keer zo hoog (TAKEN.md 4.28). */
-    if (v.omzetElders || v.method === 'rtg' || v.method === 'kamer' || v.method === 'tafel' || !inMaand(v.at)) continue;
-    if (v.items && v.items.length) for (const r of bonomzet(v)) tel(catVan(r.item.name, r.item), r.bedrag, v.at);
-    else tel(basisCat, v.total || 0, v.at);
-  }
-  for (const r of bronnen.ritten) {
-    if (r.supplierCode !== s.code || !r.paid || !inMaand(r.paidAt || r.at)) continue;
-    tel(s.type === 'jet' ? 'jet' : 'vervoer', r.quote || 0, r.paidAt || r.at);
-  }
-  for (const b of bronnen.boekingen) {
-    if (b.supplierCode !== s.code || !b.paid || b.status === 'geweigerd' || !inMaand(b.paidAt || b.at)) continue;
-    tel('dienst', b.price || 0, b.paidAt || b.at);
-  }
+  /* Welke rij de omzet draagt, en op welk moment, staat in ./omzetposten.js. */
+  for (const p of omzetposten(s, bronnen, inMaand))
+    tel(p.cat || (p.item ? catVan(p.item.name, p.item) : basisCat), p.bedrag, p.at);
   return Object.values(potten)
     .map(p => {
       const omzet = Math.round(p.omzet * 100) / 100;

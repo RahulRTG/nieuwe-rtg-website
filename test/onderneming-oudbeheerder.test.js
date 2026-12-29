@@ -40,7 +40,7 @@ const ZAAKDELEN = { relaties: 'relaties', debiteuren: 'debiteuren', crediteuren:
    elkaar krijgen het vorige ANTWOORD terug (het tegen-dubbel-klikken van de server),
    en dan zou een geweigerde poging hier op een geslaagde lijken. */
 let beurt = 0;
-const schrijft = () => { beurt++; return { 'relaties/notitie': { codenaam: 'Rode Vos', tekst: 'aantekening ' + beurt }, 'kas/saldo': { bedrag: 4000 + beurt } }; };
+const schrijft = () => { beurt++; return { 'relaties/notitie': { codenaam: 'Rode Vos', tekst: 'aantekening ' + beurt }, 'kas/saldo': { bedrag: 4000 + beurt }, personeelsbudget: { bedrag: 4000 + beurt } }; };
 const EIGEN = ['mijn', 'beeld', 'dagbeeld', 'toegang', 'intake', 'verkenning', 'oprichting', 'aanvraag/stand', 'contracten', 'bestuur', 'ontwerp/opdrachten'];
 /* Schrijven aan de onderneming zelf, of een deur die hieronder apart wordt gelopen. */
 const APART = ['rechtsvormen', 'nieuw', 'koppel', 'rechtsvorm', 'ingeschreven', 'oprichting/zet', 'aanvraag', 'werkruimte',

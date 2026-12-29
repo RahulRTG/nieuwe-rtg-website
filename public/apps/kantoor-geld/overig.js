@@ -24,7 +24,7 @@
     return K.api('bank/mislukking', { sleutel: v.sleutel, reden: v.reden }).then(function (r) {
       f.reset();
       return (r.herhaald ? 'Deze betaling was al gemeld en telt niet nog eens. ' : 'Gemeld. ') +
-        (r.nood ? 'De bank staat in de noodstand; betalingen lopen via de kaart. Herstellen doet u in de kamer RTG Rekening.'
+        (r.nood ? 'RTG Rekening staat in de noodstand; betalingen lopen via de kaart. Herstellen doet u in de kamer RTG Rekening.'
           : 'De teller staat op ' + r.mislukt + ' van 3.');
     });
   });

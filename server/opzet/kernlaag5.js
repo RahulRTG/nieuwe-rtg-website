@@ -90,6 +90,7 @@ kern.fluister = require('../kern/fluister')({
   // leggen en voorspellen -- via exact dezelfde functies als de app-knoppen
   verblijfBoek: (session, body) => kern.verblijfBoek(session, liveCodename(session), body),
   retailLegApart: legApart, retailKlantProfiel: klantProfiel,
+  zaakAntwoord: require('../kern/onderneming/antwoord').vanLid(kern),
   /* Het gegevensgesprek komt verderop pas op de kern, dus we pakken het hier
      laat op. Rahul doet zijn acties buiten de routes om -- en zou zonder dit de
      enige zijn die ongemerkt langs de gegevenspoort kan. Hij voert hetzelfde

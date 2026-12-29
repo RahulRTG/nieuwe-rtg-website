@@ -6562,7 +6562,7 @@
       "staat": "gezakt",
       "module": "public/shared/rahul-tab/session.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
+      "gezakt": 3,
       "geprobeerd": 1
     },
     "ds-edge-scroll.test.js": {
@@ -31105,7 +31105,7 @@
       "staat": "gezakt",
       "module": "server/kern/onderneming/omzetmaand.js",
       "operator": "voorwaarde-omkeren#0",
-      "gezakt": 3,
+      "gezakt": 6,
       "geprobeerd": 1
     },
     "rahul-brengen.e2e.js": {
@@ -31189,6 +31189,14 @@
       "module": "server/kern/bank/hoofdboek.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "onderneming-antwoord.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/onderneming/antwoord.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
       "geprobeerd": 1
     }
   }

@@ -154,7 +154,7 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
     return { getItem: k => map.get(k) || null, setItem: (k, v) => map.set(k, v), removeItem: k => map.delete(k) };
   }
   const document = {
-    body: node(), head: node(), createElement: () => node(), getElementById: () => null, addEventListener() {},
+    body: node(), head: node(), createElement: () => node(), getElementById: () => null, addEventListener() {}, dispatchEvent() {},
     querySelector: k => k === '.wk-tabs' ? host : null,
     /* De schil zoekt haar plek met querySelectorAll, om tabs van de Edge zelf over te slaan. */
     querySelectorAll: k => k === '.wk-tabs' ? [Object.assign(host, { closest: () => null })] : []
@@ -163,7 +163,7 @@ function echteRahul({ soort = 'supplier', crypto = require('node:crypto').webcry
   const context = { app: 'Werkblad', deel: 'Aanvraag', verwijzingen: [{ soort: 'aanvraag', id: '123' }] };
   const env = {
     document, localStorage: opslag(tokenData), sessionStorage: opslag(),
-    crypto, TextEncoder,
+    crypto, TextEncoder, CustomEvent,
     addEventListener() {}, setTimeout: fn => timers ? timers.push(fn) : fn(),
     RTGRahulSession: require('../public/shared/rahul-tab/session'),
     RTGRahulTabHelpers: { tekst: x => String(x), context: () => context, suggesties: () => [],

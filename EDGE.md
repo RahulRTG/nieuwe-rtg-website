@@ -1441,11 +1441,18 @@ voor de telefoon. Er is geen scherm bij verzonnen: Rahul meldt waar het over gaa
 - **Uw onderneming.** Omzet, klanten en openstaande en verlopen facturen komen uit
   `/api/onderneming/dagbeeld`, dat bij elke lezing toetst of de zaak nog van u is. Omzet
   staat naast dezelfde dagen van vorige maand (`kern/onderneming/omzetmaand.js`) en telt
-  betaalde boekingen, geen kassabonnen. De ploeg van vandaag (`ploeg.js`) telt alleen een
+  bestellingen, kassabonnen, ritten en boekingen, elke verkoop een keer: dezelfde lijst als
+  de maandboekhouding (`kern/fiscaal/omzetposten.js`). Gaan de bewaarde bonnen niet ver
+  genoeg terug, dan komt er geen vergelijking (`kern/kassa/bonlade.js`). De ploeg van vandaag (`ploeg.js`) telt alleen een
   VASTGESTELD rooster: het standaardpatroon op het weekscherm is geen planning. Voorraad
-  onder het bestelpunt komt uit de registers van de zaak. Een personeelsbudget staat er
-  niet in: die bron is er niet.
+  onder het bestelpunt komt uit de registers van de zaak. Het
+  personeelsbudget is een bedrag dat de ondernemer zelf kiest; wat ervan op is, zijn de
+  geklokte uren maal het uurloon plus lasten (`personeelsbudget.js`), geen loonrun.
   Wie meer ondernemingen heeft, ziet de eerste, met haar naam erbij.
+- **Rahul zegt het ook.** Vraagt u hoe uw onderneming ervoor staat, dan antwoordt hij uit
+  hetzelfde dagbeeld (`kern/onderneming/antwoord.js`), ook als er een taalmodel aanstaat:
+  een bedrag komt uit de boeken. Alleen op een vraag, nooit op een opdracht. Die cijfers
+  gaan niet zijn geheugen in en niet naar een model.
 - **Tikken in plaats van typen.** Wie Rahul opent, ziet bovenaan maximaal drie handelingen
   van het scherm waar hij is. Een tik brengt hem erheen, ook als die op een ander tabblad
   staat. Wat nu niet te bereiken is, wordt niet aangeboden.

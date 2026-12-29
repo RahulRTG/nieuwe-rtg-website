@@ -23,7 +23,6 @@
 'use strict';
 
 const meter = require('./meter');
-const { omzetmaand } = require('./omzetmaand');
 
 /* Onder twee meetbare bronnen geen gezondheidscijfer. Zelfde drempel als de
    kansverkenning, en om dezelfde reden. */
@@ -43,12 +42,12 @@ const GROET = {
   groep: 'Een groep. U stuurt niet meer op één bedrijf maar op het geheel.'
 };
 
-module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
+module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt, omzetVan }) => {
 
   /* ---- de cijfers ----
      Alleen wat er echt is. `gemeten:false` betekent "hier valt niets te meten",
      en het scherm laat die rij weg in plaats van er een nul neer te zetten. */
-  function cijfers({ feiten, zaak, zaakVervallen }, nu) {
+  function cijfers({ feiten, zaak, zaakVervallen }, omzet) {
     const uit = [];
     if (!zaak) {
       return [{ id: 'nog-geen-zaak', label: 'Omzet', gemeten: false,
@@ -56,10 +55,10 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
     }
     const boekingen = (boekingenVanZaak(zaak.code) || []);
     const orders = (ordersVanZaak(zaak.code) || []);
-    const { waarde, vorige } = omzetmaand(boekingen, nu);
 
-    uit.push({ id: 'omzet', label: 'Omzet deze maand', gemeten: true, waarde, eenheid: 'euro', vorige,
-      grondslag: 'Betaalde boekingen; kassabonnen tellen niet mee.' });
+    uit.push({ id: 'omzet', label: 'Omzet deze maand', gemeten: true, waarde: omzet.waarde, eenheid: 'euro',
+      vorige: omzet.vorige, let: omzet.let || null,
+      grondslag: 'Betaalde bestellingen, kassabonnen, ritten en boekingen, elke verkoop een keer.' });
     uit.push({ id: 'klanten', label: 'Klanten', gemeten: true, waarde: feiten.klanten, eenheid: 'totaal' });
 
     const wacht = boekingen.filter(b => b && b.status === 'aangevraagd').length;
@@ -68,7 +67,7 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
     if (feiten.personeel > 0) {
       uit.push({ id: 'personeel', label: 'Mensen in dienst', gemeten: true, waarde: feiten.personeel, eenheid: 'personen' });
     }
-    uit.push({ id: 'bonnen', label: 'Bonnen', gemeten: true, waarde: orders.length, eenheid: 'totaal' });
+    uit.push({ id: 'bonnen', label: 'Bestellingen', gemeten: true, waarde: orders.length, eenheid: 'totaal' });
     return uit;
   }
 
@@ -89,7 +88,7 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
       uitleg: vast ? 'U heeft een doorgerekend plan vastgelegd.' : 'Er ligt nog geen doorgerekend plan.' };
   }
 
-  function gezondheid(o, { feiten, zaak, zaakVervallen }, nu) {
+  function gezondheid(o, { feiten, zaak, zaakVervallen }, maand) {
     if (!zaak) {
       const geen = (id, label) => ({ id, label, gemeten: false,
         reden: zaakVervallen ? zaakVervallen.kort : 'Er is nog geen zaak gekoppeld.' });
@@ -98,7 +97,7 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
     }
 
     const boekingen = (boekingenVanZaak(zaak.code) || []);
-    const omzet = omzetmaand(boekingen, nu).waarde;
+    const omzet = maand.waarde;
     const wacht = boekingen.filter(b => b && b.status === 'aangevraagd').length;
 
     const bronnen = [
@@ -132,7 +131,9 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
   /* Het hele beeld. Krijgt de verkenning mee in plaats van hem zelf te draaien:
      de route heeft hem toch al, en twee keer rekenen zou twee antwoorden kunnen
      geven op dezelfde vraag. */
-  function dagbeeld(o, beeld, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, bst, vrd, klu, tgn, plg, nu) {
+  function dagbeeld(o, beeld, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, bst, vrd, klu, tgn, plg, bdg, nu) {
+    /* Een keer geteld; het cijfer en de gezondheid lezen allebei dit antwoord. */
+    const omzet = beeld.zaak ? omzetVan(beeld.zaak, nu) : null;
     return {
       ok: true,
       naam: beeld.naam,
@@ -140,8 +141,8 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
       groet: GROET[beeld.fase] || null,
       volgende: beeld.volgende,
       ladder: beeld.ladder,
-      cijfers: cijfers(beeld, nu),
-      gezondheid: gezondheid(o, beeld, nu),
+      cijfers: cijfers(beeld, omzet),
+      gezondheid: gezondheid(o, beeld, omzet),
       acties: acties(o, beeld, verk, project, eersteklant, mall, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn),
       oprichting: project || null,
       eersteklant: eersteklant || null,
@@ -158,6 +159,7 @@ module.exports = ({ boekingenVanZaak, ordersVanZaak, intakeOntbreekt }) => {
       bestuur: bst || null,
       voorraad: vrd || null,
       ploeg: plg || null,
+      personeelsbudget: bdg || null,
       klussen: klu || null,
       toegang: tgn || null,
       rechtsvorm: beeld.rechtsvorm,

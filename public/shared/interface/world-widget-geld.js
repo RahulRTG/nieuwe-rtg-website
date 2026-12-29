@@ -23,10 +23,12 @@
         .replace('{p}', new Intl.NumberFormat(d.documentElement.lang || 'nl', { signDisplay: 'exceptZero' }).format(c.vorige.procent))
         .replace('{b}', euro(c.vorige.waarde)).replace('{d}', h.date(c.vorige.tot, { day: 'numeric', month: 'long' }))));
     });
-    var p = j.ploeg, v = j.voorraad;
+    if (j.cijfers[0] && j.cijfers[0].let) h.root.appendChild(h.text('p', 'wd-muted', j.cijfers[0].let));
+    var p = j.ploeg, b = j.personeelsbudget, v = j.voorraad;
     if (p && p.gemeten) h.row(h.T('zaakPloeg').replace('{n}', p.ingepland).replace('{t}', p.team),
       h.T(p.open === null ? 'zaakVerzuimOnbekend' : p.open ? 'zaakOpenDienst' : 'zaakPloegRond').replace('{n}', p.open));
     else if (p) h.root.appendChild(h.text('p', 'wd-muted', p.reden));
+    if (b && b.gemeten) h.row(euro(b.gebruikt), b.budget ? h.T('zaakBudget').replace('{b}', euro(b.budget)).replace('{p}', new Intl.NumberFormat(d.documentElement.lang || 'nl').format(b.procent)) : h.T('zaakLoon'));
     if (v && v.delen.some(function (x) { return x.laag !== null; })) {
       h.row(h.T(v.laag ? 'zaakLaag' : 'zaakVoorraadGoed').replace('{n}', v.laag),
         v.delen.reduce(function (uit, x) { return uit.concat(x.laagRijen || []); }, []).slice(0, 3).map(function (x) { return x.naam; }).join(', '));

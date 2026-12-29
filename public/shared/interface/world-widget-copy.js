@@ -51,6 +51,7 @@
     zaakGroei: ['{p}% t.o.v. {b} t/m {d}', '{p}% vs {b} by {d}'], zaakVorige: ['vorige maand t/m {d}: {b}', 'last month by {d}: {b}'],
     zaakPloeg: ['{n} van {t} ingepland vandaag', '{n} of {t} scheduled today'], zaakPloegRond: ['Geen uitval gemeld', 'No absences reported'],
     zaakOpenDienst: ['{n} open door afwezigheid', '{n} open due to absence'], zaakVerzuimOnbekend: ['Afwezigheid is nu niet te lezen', 'Absence cannot be read right now'],
+    zaakBudget: ['Personeelskosten, {p}% van {b}', 'Staff costs, {p}% of {b}'], zaakLoon: ['Personeelskosten deze maand', 'Staff costs this month'],
     zaakLaag: ['{n} onder het bestelpunt', '{n} below reorder point'], zaakVoorraadGoed: ['Voorraad op peil', 'Stock is fine'],
     zaakLaat: ['Verlopen facturen', 'Overdue invoices'], zaakDagen: ['{n} dagen te laat', '{n} days overdue'],
     nodig: ['Nu van pas', 'Useful now'], weg: ['Leg weg', 'Put away'],

@@ -94,7 +94,7 @@ test('eigen project → privétester → echte cel → verbeterde versie → bev
     const cel = await browser.newPage(); volg(cel); await cel.addInitScript(t => { try { localStorage.setItem('rtg_member_token', t); } catch (e) {} }, lid);
     await tester.evaluate(async () => { await navigator.serviceWorker.register('/sw.js'); await navigator.serviceWorker.ready; });
     await cel.goto(srv.base + '/apps/appcel.html?app=prive-browser');
-    await cel.locator('#opening[data-weg="1"]').waitFor();
+    await cel.locator('#opening[data-weg="1"]').waitFor({state:'attached'});
     await cel.frameLocator('iframe').locator('#actie').hover();
     await cel.frameLocator('iframe').locator('#actie').click();
     await cel.frameLocator('iframe').locator('#resultaat').filter({ hasText: 'Mijn wijziging werkt' }).waitFor();

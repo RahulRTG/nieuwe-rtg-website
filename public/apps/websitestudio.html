@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <meta charset="utf-8">
 <!-- id.js zonder defer en vooraan: RTGId levert id's die al tijdens het parsen nodig zijn -->
@@ -10,159 +10,33 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Website-studio">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{ --bg:var(--rtg-bg); --card:var(--rtg-card); --card2:var(--rtg-card2); --line:var(--rtg-line);
-    --txt:var(--rtg-txt); --muted:var(--rtg-muted); --soft:var(--rtg-soft); --burgundy:#C23A5E; --gold:#A98F1C; }
-  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
-  body{background:var(--bg);color:var(--txt);font-family:'Inter',system-ui,sans-serif;}
-  h1,h2{font-family:'Bodoni Moda',serif;font-weight:500;letter-spacing:-.01em;}
-  /* de werkbalk van de studio */
-  header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg),color-mix(in srgb,var(--bg) 92%,transparent));backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
-    display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;padding:calc(env(safe-area-inset-top) + .7rem) 1rem .7rem;}
-  header .ey{font-size:.6rem;letter-spacing:.24em;text-transform:uppercase;color:var(--rtg-leesgoud,var(--gold));}
-  header h1{font-size:1.05rem;}
-  header .terug{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.35rem .6rem;font:inherit;font-size:.78rem;cursor:pointer;text-decoration:none;}
-  .titelin{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.85rem;border-radius:0;padding:.4rem .6rem;min-width:12rem;}
-  .sp{flex:1 1 auto;}
-  .knop{background:var(--card2);border:1px solid var(--line);color:var(--txt);font:inherit;font-size:.8rem;font-weight:600;border-radius:0;padding:.45rem .8rem;cursor:pointer;white-space:nowrap;}
-  .knop:hover{border-color:var(--gold);}
-  .knop.prim{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .knop.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .swatches{display:flex;gap:.35rem;align-items:center;}
-  .swatch{width:1.35rem;height:1.35rem;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0;}
-  .swatch.actief{border-color:#fff;}
-  .kleurbalk{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap;flex-wrap:wrap;min-width:0;}
-  .kleurbalk label{display:flex;flex-direction:column;align-items:center;gap:.15rem;font-size:.52rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);cursor:pointer;}
-  .kleurbalk input[type=color]{width:1.7rem;height:1.4rem;border:1px solid var(--line);border-radius:0;background:none;padding:0;cursor:pointer;}
-  .kleurbalk .knop{padding:.3rem .55rem;font-size:.7rem;}
-  /* toestelkiezer: telefoon / tablet / desktop -- schaalt het doek naar die
-     versie. Het schakelen blijft van zetApparaat(); de rij draagt alleen de
-     stijl van het deelmenu (shared/deelmenu.js): een haarlijn met kale knoppen
-     in kleine kapitalen en een gouden streep onder de open versie, zodat de
-     schakelaars in het hele huis er hetzelfde uitzien. */
-  .apparaten{display:flex;gap:.15rem;padding:0 0 .1rem;border-bottom:1px solid var(--line);}
-  .apparaten button{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;
-    margin-bottom:-1px;color:var(--muted);font-family:'Inter',system-ui,sans-serif;font-size:.72rem;
-    font-weight:600;letter-spacing:.12em;text-transform:uppercase;padding:.55rem .8rem .6rem;
-    cursor:pointer;white-space:nowrap;}
-  .apparaten button:hover{color:var(--txt);}
-  .apparaten button.aan{background:none;color:var(--txt);border-bottom-color:var(--gold);}
-  /* het doek (de website die je bouwt) -- een container, zodat de blokken
-     meebuigen met de DOEK-breedte (de gekozen versie), niet met het venster */
-  /* min-width:0 op de flexrij en zijn kind: zonder dat zakt een flexitem
-   nooit onder de breedte van zijn inhoud, en dan steekt het doek er aan de
-   rechterkant uit. Op 390px liep dit scherm 9px buiten beeld. */
-  main{padding:1.3rem;display:flex;justify-content:center;min-height:60vh;min-width:0;overflow-x:hidden;}
-  main>*{min-width:0;max-width:100%;}
-  .doek{width:100%;max-width:1080px;border-radius:0;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.4);container-type:inline-size;transition:max-width .28s ease;}
-  .doek.mobielkader{border-radius:0;border:2px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.5);}
-  /* thema-tokens op het doek zelf */
-  .doek[data-thema="donker"]{ --dbg:#0C0C0B; --dtxt:#F4F1EC; --dmut:rgba(244,241,236,.66); --dline:rgba(255,255,255,.12); --dcard:#151312; }
-  .doek[data-thema="licht"]{ --dbg:#F5F1EA; --dtxt:#20160F; --dmut:rgba(32,22,15,.66); --dline:rgba(32,22,15,.14); --dcard:#FBF8F2; }
-  .doek{background:var(--dbg);color:var(--dtxt);font-family:'Inter',system-ui,sans-serif;}
-  .blok{position:relative;}
-  .blok h1,.blok h2,.blok h3{font-family:'Bodoni Moda',serif;font-weight:500;color:var(--dtxt);line-height:1.1;}
-  .b-hero{padding:clamp(2.4rem,7cqw,5rem) clamp(1.4rem,5cqw,3.4rem);text-align:center;background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 22%,var(--dbg)),var(--dbg));}
-  .b-hero h1{font-size:clamp(1.9rem,5cqw,3.4rem);}
-  .b-hero .sub{color:var(--dmut);font-size:clamp(1rem,2cqw,1.2rem);margin:.9rem auto 0;max-width:44ch;line-height:1.6;}
-  .b-knop{display:inline-block;margin-top:1.4rem;background:var(--acc);color:#fff;border-radius:0;padding:.7rem 1.5rem;font-weight:600;font-size:.95rem;text-decoration:none;border:0;cursor:inherit;}
-  .b-kop{padding:1.6rem clamp(1.4rem,5cqw,3.4rem) .3rem;}
-  .b-kop h2{font-size:clamp(1.4rem,3cqw,2rem);}
-  .b-tekst{padding:.6rem clamp(1.4rem,5cqw,3.4rem);color:var(--dmut);font-size:1rem;line-height:1.7;max-width:62ch;}
-  .b-knoprij{padding:1rem clamp(1.4rem,5cqw,3.4rem);}
-  .b-beeld{padding:1rem clamp(1.4rem,5cqw,3.4rem);}
-  .b-beeld img{width:100%;border-radius:0;display:block;}
-  .b-beeld .bij{font-size:.78rem;color:var(--dmut);margin-top:.4rem;text-align:center;}
-  .b-kol{display:grid;grid-template-columns:1fr 1fr;gap:1.4rem;padding:1.2rem clamp(1.4rem,5cqw,3.4rem);}
-  .b-kol h3{font-size:1.15rem;margin-bottom:.4rem;}
-  .b-kol .kt{color:var(--dmut);line-height:1.6;font-size:.95rem;}
-  .b-gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:.6rem;padding:1.2rem clamp(1.4rem,5cqw,3.4rem);}
-  .b-gal img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:0;display:block;}
-  .b-citaat{padding:2rem clamp(1.4rem,5cqw,3.4rem);text-align:center;}
-  .b-citaat .q{font-family:'Bodoni Moda',serif;font-size:clamp(1.3rem,3cqw,1.9rem);line-height:1.35;color:var(--dtxt);}
-  .b-citaat .bron{color:var(--acc);font-size:.82rem;letter-spacing:.1em;text-transform:uppercase;margin-top:.8rem;}
-  .b-voet{padding:1.6rem clamp(1.4rem,5cqw,3.4rem);border-top:1px solid var(--dline);color:var(--dmut);font-size:.82rem;text-align:center;}
-  /* de versies buigen mee met de doek-breedte (container), niet met het venster */
-  @container (max-width:640px){ .b-kol{grid-template-columns:1fr;} .b-gal{grid-template-columns:repeat(auto-fill,minmax(46%,1fr));} }
-  /* per versie verbergen: geldt in het voorbeeld en in de export, niet tijdens bewerken */
-  @container (max-width:640px){ .doek:not(.bewerk) .v-weg-telefoon{display:none!important;} }
-  @container (min-width:641px) and (max-width:1000px){ .doek:not(.bewerk) .v-weg-tablet{display:none!important;} }
-  @container (min-width:1001px){ .doek:not(.bewerk) .v-weg-desktop{display:none!important;} }
-  /* bewerk-affordances (alleen in bewerk-modus) */
-  .bewerk .blok{outline:1px dashed transparent;transition:outline-color .15s;}
-  .bewerk .blok:hover{outline-color:color-mix(in srgb,var(--gold) 55%,transparent);}
-  .bew{outline:none;border-radius:0;cursor:text;}
-  .bewerk .bew:hover{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 30%,transparent);}
-  .bewerk .b-beeld img,.bewerk .b-gal img{cursor:pointer;}
-  .bwbalk{position:absolute;top:6px;right:6px;display:none;gap:.25rem;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--line);border-radius:0;padding:.2rem;}
-  .bewerk .blok:hover>.bwbalk{display:flex;}
-  .bwbalk button{width:26px;height:26px;border-radius:0;border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer;font-size:.85rem;line-height:1;display:grid;place-items:center;}
-  .bwbalk button:hover{border-color:var(--gold);}
-  .bwbalk button.aan{border-color:var(--gold);color:var(--rtg-leesgoud,var(--gold));}
-  .bwbalk button svg{display:block;}
-  .bwbalk .weg:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff;}
-  .grip{cursor:grab;}
-  .blok.sleep{opacity:.5;}
-  /* blok dat op de HUIDIGE versie verborgen is: tijdens bewerken vaag met een label */
-  .bewerk .blok.dim{opacity:.4;}
-  .vlabel{position:absolute;top:6px;left:6px;z-index:3;background:rgba(12,12,11,.86);border:1px solid var(--gold);color:var(--rtg-leesgoud,var(--gold));font-family:'Inter',sans-serif;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;padding:.16rem .45rem;border-radius:0;}
-  .vlabel.var{border-color:var(--rtg-leesgroen,var(--green,#4C9A75));color:var(--rtg-leesgroen,var(--green,#4C9A75));}
-  .vnoot{padding:.5rem 1rem;background:var(--card);border-bottom:1px solid var(--line);font-size:.82rem;color:var(--rtg-leesgroen,var(--green,#4C9A75));}
-  .leegdoek{padding:4rem 1.4rem;text-align:center;color:var(--dmut);}
-  /* sheets */
-  .sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;place-items:center;z-index:40;padding:1.2rem;}
-  .sheet.open{display:grid;}
-  .sheet .box{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.1rem;max-width:520px;width:100%;max-height:82vh;overflow:auto;}
-  .sheet h2{font-size:1.15rem;margin-bottom:.2rem;}
-  .sheet .sub{font-size:.8rem;color:var(--soft);margin-bottom:.9rem;}
-  .blokkies{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:.5rem;}
-  .blokkies button{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:0;padding:.7rem .5rem;font:inherit;font-size:.82rem;cursor:pointer;text-align:left;}
-  .blokkies button:hover{border-color:var(--gold);}
-  .blokkies .k{display:block;font-size:.66rem;color:var(--soft);margin-top:.2rem;}
-  .beeldgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:.5rem;}
-  .beeldgrid button{padding:0;border:2px solid var(--line);border-radius:0;overflow:hidden;cursor:pointer;background:none;}
-  .beeldgrid button:hover{border-color:var(--gold);}
-  .beeldgrid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;}
-  .lijstrij{display:flex;align-items:center;gap:.6rem;background:var(--card2);border:1px solid var(--line);border-radius:0;padding:.55rem .7rem;margin-bottom:.4rem;}
-  .lijstrij .nm{flex:1;font-size:.9rem;font-weight:600;}
-  .lijstrij .mt{font-size:.72rem;color:var(--soft);}
-  .lijstrij button{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:0;padding:.3rem .55rem;font:inherit;font-size:.75rem;cursor:pointer;}
-  .melding{position:fixed;left:50%;bottom:1.2rem;transform:translateX(-50%);background:#000;border:1px solid var(--gold);color:var(--txt);padding:.55rem .9rem;border-radius:0;font-size:.82rem;opacity:0;transition:opacity .25s;pointer-events:none;z-index:60;}
-  .inlog{max-width:440px;margin:5rem auto;text-align:center;padding:0 1.2rem;}
-  .inlog a{color:var(--rtg-leesgoud,var(--gold));}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-14jo6ez:not(#_#_#_){font-family:'Bodoni Moda',serif}
-.s-1eltjr2:not(#_#_#_){color:var(--soft);font-size:.85rem}
-.s-axy1rr:not(#_#_#_){color:var(--muted);margin-top:.6rem;line-height:1.6}
-.s-x8hihn:not(#_#_#_){margin:0.25rem 0 0.75rem}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/presentatierol.css" rel="stylesheet">
+
+
+
+
+
+
+
+
+
+
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body data-rtg-context-bron="websitestudio" class="rtg-stijl" data-rtg-world="work" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
+<body class="ds-scherm ds-werktools ds-webstudio" data-ds-schermtype="canvas" data-rtg-world="work" data-rtg-context-bron="websitestudio">
+<a class="ds-skip" href="#hoofd">Naar het ontwerp</a>
 <header>
   <a class="terug" href="/apps/kantoren.html">← Kantoren</a>
   <div><div class="ey">RTG Atelier</div><h1>Website-studio</h1></div>
   <input class="titelin" id="titel" maxlength="80" placeholder="Naam van je sjabloon" aria-label="Naam van het sjabloon">
-  <div class="swatches" id="swatches" aria-label="Accentkleur"></div>
+  <details class="ds-studio-instellingen"><summary>Vormgeving en toestellen</summary><div class="swatches" id="swatches" aria-label="Accentkleur"></div>
   <button class="knop" id="themaKnop" title="Licht of donker">Donker</button>
   <div class="kleurbalk" role="group" aria-label="Kleuren zelf kiezen">
     <label title="Accentkleur"><span>Accent</span><input type="color" id="kAcc" aria-label="Accentkleur"></label>
@@ -176,10 +50,10 @@
     <button type="button" data-a="tablet">Tablet</button>
     <button type="button" data-a="desktop">Desktop</button>
   </div>
-  <span class="sp"></span>
-  <button class="knop" id="blokKnop">+ Blok</button>
-  <button class="knop" id="bewerkKnop">Voorbeeld</button>
-  <button class="knop" id="openKnop">Openen</button>
+  </details><button class="knop" type="button" data-ds-actie="Ontwerp benoemen" data-burgerrecht-doel="titel">Naam invullen</button><span class="sp"></span>
+  <button class="knop" id="blokKnop" data-ds-actie="Blok voorbereiden">+ Blok</button>
+  <button class="knop" id="bewerkKnop" data-ds-actie="Voorbeeld wisselen">Voorbeeld</button>
+  <button class="knop" id="openKnop" data-ds-actie="Ontwerpen openen">Openen</button>
   <button class="knop" id="exportKnop">Exporteer</button>
 </header>
 <!-- Opslaan stond in de werkbalk hierboven, en die scrolt op een telefoon in
@@ -188,26 +62,26 @@
      "ik wil iets doen -> mijn duim vindt het onderaan", dus hij staat nu in de
      vaste strook (shared/rtg-ui.css, .rtg-duimbalk). Boven telefoonmaat is dat
      gewoon een rij onder de kop. -->
-<div class="rtg-duimbalk"><button class="knop prim hoofd" id="bewaarKnop" data-hoofdactie>Opslaan</button></div>
+<div class="ds-studio-acties"><button class="knop prim hoofd" id="bewaarKnop" data-hoofdactie>Opslaan</button></div>
 <div class="vnoot" id="versienoot" hidden></div>
-<main id="hoofd"><div class="doek" id="doek" data-thema="donker"></div></main>
+<main id="hoofd" tabindex="-1"><div class="doek ds-webblok" id="doek" data-thema="donker"></div></main>
 
 <!-- blok-kiezer -->
-<div class="sheet" id="blokSheet"><div class="box">
+<dialog class="sheet" id="blokSheet" aria-label="Nieuw blok"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-studio-sluit="blokSheet" aria-label="Sluiten">×</button>
   <h2>Nieuw blok</h2><div class="sub">Kies een blok; je kunt het daarna vrij verplaatsen en de tekst aanpassen.</div>
   <div class="blokkies" id="blokkies"></div>
-</div></div>
+</div></dialog>
 <!-- beeld-kiezer -->
-<div class="sheet" id="beeldSheet"><div class="box">
+<dialog class="sheet" id="beeldSheet" aria-label="Kies beeld"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-studio-sluit="beeldSheet" aria-label="Sluiten">×</button>
   <h2>Kies beeld</h2><div class="sub">Eigen foto's, "Uit De Salon" en het RTG-campagnebeeld (quiet luxury). Geen stockfoto's.</div>
   <div class="s-x8hihn"><button type="button" id="uploadKnop" class="knop stil ds-presentatie-tekst-compact">Upload eigen foto</button><input type="file" id="fotoIn" accept="image/*" hidden><span id="uploadStatus" class="sub ds-presentatie-status-opzij"></span></div>
   <div class="beeldgrid" id="beeldgrid"></div>
-</div></div>
+</div></dialog>
 <!-- opgeslagen sjablonen -->
-<div class="sheet" id="openSheet"><div class="box">
+<dialog class="sheet" id="openSheet" aria-label="Opgeslagen ontwerpen"><div class="box"><button type="button" class="knop ds-werktools-sluit" data-studio-sluit="openSheet" aria-label="Sluiten">×</button>
   <h2>Opgeslagen sjablonen</h2><div class="sub">Open een eerder bewaard ontwerp om verder te werken.</div>
   <div id="openlijst"></div>
-</div></div>
+</div></dialog>
 
 <div class="melding" id="melding" role="status"></div>
 
@@ -215,15 +89,17 @@
      model aan met RTGUitvoer.bron(). In de <head> hield hij het parsen op
      zonder dat het iets won. -->
 <script src="/shared/uitvoer.js"></script>
+<script src="/apps/webstudio-export.js"></script>
 <!-- De kantoordeur van het huis: hij probeert eerst het RTG-account dat op
      dit toestel is ingelogd en vraagt pas om de kantoorcode als dat niet gaat. -->
 <script src="/shared/kantoorgesprek.js"></script>
 <script>
 const $=s=>document.querySelector(s);
+document.querySelectorAll('[data-studio-sluit]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.studioSluit).close()));
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let TOKEN=null; try{ TOKEN=localStorage.getItem('rtg_office_token'); }catch(e){}
 const api=(pad,body)=>fetch('/api/office/atelierweb/'+pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+TOKEN},body:JSON.stringify(body||{})}).then(async r=>{const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||'Er ging iets mis.');return d;});
-function meld(t){const m=$('#melding');m.textContent=t;m.style.opacity='1';clearTimeout(m._t);m._t=setTimeout(()=>m.style.opacity='0',2600);}
+function meld(t){const m=$('#melding');m.textContent=t;m.classList.add('zien');clearTimeout(m._t);m._t=setTimeout(()=>m.classList.remove('zien'),2600);}
 
 const BEELDEN=['bamboe','hero','huis-omslag','jet','kaiseki','kyoto-suite','onsen','palacio','riad'].map(n=>'/campagne/'+n+'.jpg');
 const ACCENTEN=['#7F1634','#9E1C40','#C23A5E','#857007','#A98F1C','#0C0C0B','#2E5D48'];
@@ -251,17 +127,17 @@ let DESIGN={id:null,titel:'',thema:'donker',accent:'#7F1634',kleuren:{},blokken:
 const THEMA_KLEUR={donker:{bg:'#0C0C0B',txt:'#F4F1EC',card:'#151312'},licht:{bg:'#F5F1EA',txt:'#20160F',card:'#FBF8F2'}};
 function pasDoekKleur(doek,d){
   doek.dataset.thema=d.thema||'donker';
-  doek.style.setProperty('--acc',d.accent||'#7F1634');
+  doek.style.setProperty('--ds-webblok-accent',d.accent||'#7F1634');
   const k=d.kleuren||{};
-  if(k.bg) doek.style.setProperty('--dbg',k.bg); else doek.style.removeProperty('--dbg');
-  if(k.card) doek.style.setProperty('--dcard',k.card); else doek.style.removeProperty('--dcard');
-  if(k.txt){ doek.style.setProperty('--dtxt',k.txt); doek.style.setProperty('--dmut','color-mix(in srgb,'+k.txt+' 66%,transparent)'); doek.style.setProperty('--dline','color-mix(in srgb,'+k.txt+' 16%,transparent)'); }
-  else { doek.style.removeProperty('--dtxt'); doek.style.removeProperty('--dmut'); doek.style.removeProperty('--dline'); }
+  if(k.bg) doek.style.setProperty('--ds-webblok-grond',k.bg); else doek.style.removeProperty('--ds-webblok-grond');
+  if(k.card) doek.style.setProperty('--ds-webblok-kaart',k.card); else doek.style.removeProperty('--ds-webblok-kaart');
+  if(k.txt){ doek.style.setProperty('--ds-webblok-inkt',k.txt); doek.style.setProperty('--ds-webblok-inkt-zacht','color-mix(in srgb,'+k.txt+' 66%,transparent)'); doek.style.setProperty('--ds-webblok-lijn','color-mix(in srgb,'+k.txt+' 16%,transparent)'); }
+  else { doek.style.removeProperty('--ds-webblok-inkt'); doek.style.removeProperty('--ds-webblok-inkt-zacht'); doek.style.removeProperty('--ds-webblok-lijn'); }
 }
 function kleurStijl(d){
-  const k=d.kleuren||{}; let s='--acc:'+(d.accent||'#7F1634')+';';
-  if(k.bg) s+='--dbg:'+k.bg+';'; if(k.card) s+='--dcard:'+k.card+';';
-  if(k.txt) s+='--dtxt:'+k.txt+';--dmut:color-mix(in srgb,'+k.txt+' 66%,transparent);--dline:color-mix(in srgb,'+k.txt+' 16%,transparent);';
+  const k=d.kleuren||{}; let s='--ds-webblok-accent:'+(d.accent||'#7F1634')+';';
+  if(k.bg) s+='--ds-webblok-grond:'+k.bg+';'; if(k.card) s+='--ds-webblok-kaart:'+k.card+';';
+  if(k.txt) s+='--ds-webblok-inkt:'+k.txt+';--ds-webblok-inkt-zacht:color-mix(in srgb,'+k.txt+' 66%,transparent);--ds-webblok-lijn:color-mix(in srgb,'+k.txt+' 16%,transparent);';
   return s;
 }
 function syncKleurInputs(){
@@ -313,7 +189,7 @@ function veld(waarde,zetter,meer){
 }
 function balk(blok,p){
   const b=document.createElement('div'); b.className='bwbalk';
-  const mk=(txt,cls,fn,titel,html)=>{const x=document.createElement('button');x.type='button';if(html)x.innerHTML=txt;else x.textContent=txt;if(cls)x.className=cls;x.title=titel||'';x.addEventListener('click',ev=>{ev.stopPropagation();fn();});return x;};
+  const mk=(txt,cls,fn,titel,html)=>{const x=document.createElement('button');x.type='button';if(html)x.innerHTML=txt;else x.textContent=txt;if(cls)x.className=cls;x.title=titel||'';if(titel)x.setAttribute('aria-label',titel);x.addEventListener('click',ev=>{ev.stopPropagation();fn();});return x;};
   b.appendChild(mk('↑','',()=>verplaats(p,-1),'Omhoog'));
   b.appendChild(mk('↓','',()=>verplaats(p,1),'Omlaag'));
   b.appendChild(mk('⧉','',()=>dupliceer(blok),'Dupliceren'));
@@ -324,7 +200,7 @@ function balk(blok,p){
   return b;
 }
 function renderBlok(blok,p){
-  const s=document.createElement('section'); s.className='blok'; s.dataset.p=p; const T=toon(blok);
+  const s=document.createElement('section'); s.className='blok wb-blok ds-webblok__blok'; s.dataset.p=p; const T=toon(blok);
   if(BEWERK){ s.draggable=true;
     s.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',p);s.classList.add('sleep');});
     s.addEventListener('dragend',()=>s.classList.remove('sleep'));
@@ -352,6 +228,7 @@ function renderBlok(blok,p){
   } else if(t==='voettekst'){ s.classList.add('b-voet'); s.appendChild(veld(T.tekst,v=>zetVeld(blok,'tekst',v)));
   }
   (blok.verberg||[]).forEach(d=>s.classList.add('v-weg-'+d));
+  s.hidden=!BEWERK&&(blok.verberg||[]).includes(APPARAAT);
   if(BEWERK && (blok.verberg||[]).includes(APPARAAT)){ s.classList.add('dim'); const lb=document.createElement('div'); lb.className='vlabel'; lb.textContent='Verborgen op '+devNaam(APPARAAT); s.appendChild(lb); }
   else if(BEWERK && heeftVariant(blok)){ const lb=document.createElement('div'); lb.className='vlabel var'; lb.textContent='Eigen tekst op '+devNaam(APPARAAT); s.appendChild(lb); }
   if(BEWERK) s.appendChild(balk(blok,p));
@@ -360,7 +237,7 @@ function renderBlok(blok,p){
 function render(){
   const doek=$('#doek'); pasDoekKleur(doek,DESIGN);
   const dev=APPARATEN.find(d=>d.k===APPARAAT)||APPARATEN[2]; doek.style.maxWidth=dev.w+'px';
-  doek.className='doek'+(BEWERK?' bewerk':'')+(APPARAAT!=='desktop'?' mobielkader':''); doek.textContent='';
+  doek.className='doek ds-webblok'+(BEWERK?' bewerk':'')+(APPARAAT!=='desktop'?' mobielkader':''); doek.textContent='';
   const lijst=ordening();
   if(!lijst.length){ const l=document.createElement('div'); l.className='leegdoek'; l.textContent='Leeg doek. Klik op "+ Blok" om te beginnen.'; doek.appendChild(l); return; }
   lijst.forEach((b,p)=>doek.appendChild(renderBlok(b,p)));
@@ -391,9 +268,9 @@ function verwijder(blok){
   render();
 }
 
-function kiesBeeld(doel){beeldDoel=doel;$('#beeldSheet').classList.add('open');}
+function kiesBeeld(doel){beeldDoel=doel;$('#beeldSheet').showModal();}
 let MIJNFOTOS=[], SALONFOTOS=[];
-function kiesSrc(src){if(!beeldDoel)return;if(beeldDoel.veld)beeldDoel.blok[beeldDoel.veld]=src;else if(beeldDoel.index!=null)beeldDoel.blok.beelden[beeldDoel.index]=src;$('#beeldSheet').classList.remove('open');render();}
+function kiesSrc(src){if(!beeldDoel)return;if(beeldDoel.veld)beeldDoel.blok[beeldDoel.veld]=src;else if(beeldDoel.index!=null)beeldDoel.blok.beelden[beeldDoel.index]=src;$('#beeldSheet').close();render();}
 function beeldTegel(g,src,titel){const b=document.createElement('button');b.type='button';if(titel)b.title=titel;const im=document.createElement('img');im.src=src;im.alt=titel||'';b.appendChild(im);b.addEventListener('click',()=>kiesSrc(src));g.appendChild(b);}
 function bouwBeeldgrid(){
   const g=$('#beeldgrid');g.textContent='';
@@ -405,8 +282,8 @@ function bouwBeeldgrid(){
 function leesBestand(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=()=>rej(new Error('lezen mislukt'));fr.readAsDataURL(file);});}
 async function laadMijnFotos(){try{const r=await api('fotos');MIJNFOTOS=(r.fotos||[]);}catch(e){}}
 async function laadSalon(){try{const r=await api('salon');SALONFOTOS=(r.fotos||[]);}catch(e){}}
-function bouwBlokkies(){const g=$('#blokkies');g.textContent='';BLOKTYPES.forEach(bt=>{const b=document.createElement('button');b.type='button';b.innerHTML=esc(bt.n)+'<span class="k">'+esc(bt.k)+'</span>';b.addEventListener('click',()=>{const nb=nieuwBlok(bt.t);DESIGN.blokken.push(nb);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>DESIGN.volgorde[k].push(nb.id));$('#blokSheet').classList.remove('open');render();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),40);});g.appendChild(b);});}
-function bouwSwatches(){const g=$('#swatches');g.textContent='';ACCENTEN.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='swatch'+(c===DESIGN.accent?' actief':'');b.style.background=c;b.title=c;b.addEventListener('click',()=>{DESIGN.accent=c;bouwSwatches();render();});g.appendChild(b);});}
+function bouwBlokkies(){const g=$('#blokkies');g.textContent='';BLOKTYPES.forEach(bt=>{const b=document.createElement('button');b.type='button';b.innerHTML=esc(bt.n)+'<span class="k">'+esc(bt.k)+'</span>';b.addEventListener('click',()=>{const nb=nieuwBlok(bt.t);DESIGN.blokken.push(nb);if(DESIGN.volgorde)Object.keys(DESIGN.volgorde).forEach(k=>DESIGN.volgorde[k].push(nb.id));$('#blokSheet').close();render();setTimeout(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}),40);});g.appendChild(b);});}
+function bouwSwatches(){const g=$('#swatches');g.textContent='';ACCENTEN.forEach(c=>{const b=document.createElement('button');b.type='button';b.className='swatch'+(c===DESIGN.accent?' actief':'');b.style.background=c;b.title=c;b.setAttribute('aria-label','Accentkleur '+c);b.addEventListener('click',()=>{DESIGN.accent=c;bouwSwatches();render();});g.appendChild(b);});}
 
 function zetBewerk(aan){BEWERK=aan;$('#bewerkKnop').textContent=aan?'Voorbeeld':'Bewerken';$('#bewerkKnop').classList.toggle('aan',!aan);render();}
 
@@ -434,8 +311,8 @@ async function openen(){
       const eb=document.createElement('button');eb.textContent=it.etalage?'Uit etalage':'In etalage';
       eb.addEventListener('click',async()=>{try{await api('etalage',{id:it.id,aan:!it.etalage});meld(it.etalage?'Uit de etalage gehaald.':'In de etalage gezet: leden kunnen hiermee beginnen.');openen();}catch(e){meld(e.message);}});
       r.appendChild(eb);
-      const ob=document.createElement('button');ob.textContent='Open';ob.addEventListener('click',async()=>{try{const dd=await api('haal',{id:it.id});DESIGN=dd.design;DESIGN.blokken=DESIGN.blokken||[];DESIGN.kleuren=DESIGN.kleuren||{};$('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();$('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';$('#openSheet').classList.remove('open');zetBewerk(true);meld('Geopend.');}catch(e){meld(e.message);}});r.appendChild(ob);l.appendChild(r);});
-    $('#openSheet').classList.add('open');
+      const ob=document.createElement('button');ob.textContent='Open';ob.addEventListener('click',async()=>{try{const dd=await api('haal',{id:it.id});DESIGN=dd.design;DESIGN.blokken=DESIGN.blokken||[];DESIGN.kleuren=DESIGN.kleuren||{};$('#titel').value=DESIGN.titel;bouwSwatches();syncKleurInputs();$('#themaKnop').textContent=DESIGN.thema==='licht'?'Licht':'Donker';$('#openSheet').close();zetBewerk(true);meld('Geopend.');}catch(e){meld(e.message);}});r.appendChild(ob);l.appendChild(r);});
+    $('#openSheet').showModal();
   }catch(e){ meld(e.message); }
 }
 // De export is een op zichzelf staande pagina met een kleine runtime: hij kiest
@@ -447,7 +324,7 @@ const EXPORT_RUNTIME=
 "function toon(b,v){if(v==='desktop')return b;var o=b.varianten&&b.varianten[v];return o?Object.assign({},b,o):b;}"+
 "function orden(v){var vs=D.volgorde&&D.volgorde[v];if(v!=='desktop'&&vs&&vs.length){var m={};D.blokken.forEach(function(b){m[b.id]=b;});var u=[];vs.forEach(function(id){if(m[id]){u.push(m[id]);delete m[id];}});D.blokken.forEach(function(b){if(m[b.id])u.push(b);});return u;}return (D.blokken||[]).slice();}"+
 "function tk(el,v){el.textContent=v||'';return el;}"+
-"function tb(b,v){var T=toon(b,v),s=document.createElement('section');s.className='blok';var t=b.type;"+
+"function tb(b,v){var T=toon(b,v),s=document.createElement('section');s.className='blok wb-blok ds-webblok__blok';var t=b.type;"+
 "if(t==='hero'){s.className+=' b-hero';s.appendChild(tk(document.createElement('h1'),T.kop));var p=document.createElement('div');p.className='sub';tk(p,T.sub);s.appendChild(p);if(T.knop){var a=document.createElement('span');a.className='b-knop';tk(a,T.knop);s.appendChild(a);}}"+
 "else if(t==='kop'){s.className+=' b-kop';s.appendChild(tk(document.createElement('h2'),T.tekst));}"+
 "else if(t==='tekst'){s.className+=' b-tekst';var d=document.createElement('div');tk(d,T.tekst);s.appendChild(d);}"+
@@ -461,23 +338,13 @@ const EXPORT_RUNTIME=
 "return s;}"+
 "function verf(){var v=ver();var d=document.querySelector('.doek');if(!d||d.dataset.ver===v)return;d.dataset.ver=v;d.textContent='';orden(v).forEach(function(b){if((b.verberg||[]).indexOf(v)>=0)return;d.appendChild(tb(b,v));});}"+
 "addEventListener('resize',function(){clearTimeout(window._t);window._t=setTimeout(verf,120);});verf();})();";
-function exporteer(){
-  const css=document.querySelector('style').textContent.replace(/\/\* bewerk[\s\S]*?\}\n/,'');
-  const data=JSON.stringify({titel:DESIGN.titel,thema:DESIGN.thema,accent:DESIGN.accent,kleuren:DESIGN.kleuren||null,blokken:DESIGN.blokken,volgorde:DESIGN.volgorde||null}).replace(/</g,'\\u003c');
-  const paginaBg=(DESIGN.kleuren&&DESIGN.kleuren.bg)||(DESIGN.thema==='licht'?'#F5F1EA':'#0C0C0B');
-  const html='<!doctype html><html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(DESIGN.titel||'RTG sjabloon')+'</title>'+
-    '<link href="/fonts/fonts.css" rel="stylesheet"><style>body{margin:0;background:'+paginaBg+';}'+css+'</style>    </head>'+
-    '<body><div class="doek" data-thema="'+DESIGN.thema+'" data-ver="" style="'+kleurStijl(DESIGN)+'max-width:1080px;margin:0 auto;"></div>'+
-    '<script>window.__RTG__='+data+';<\/script><script>'+EXPORT_RUNTIME+'<\/script></body></html>';
-  const blob=new Blob([html],{type:'text/html'}); const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob); a.download=(DESIGN.titel||'rtg-sjabloon').replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.html';
-  document.body.appendChild(a); a.click(); a.remove(); meld('Sjabloon geëxporteerd: past zich per toestel aan.');
-}
+function exporteer(){return window.RTGWebstudioExport({design:DESIGN,runtime:EXPORT_RUNTIME,kleurStijl,esc,meld,knop:$('#exportKnop')});}
 
 // bediening
 /* De studio stuurde je naar de Kantoren om te doen wat hier kan. De gedeelde
    kantoordeur (shared/kantoorgesprek.js) opent hem op deze pagina zelf: eerst
    met het RTG-account dat al is ingelogd, de kantoorcode als terugval. */
+document.body.dataset.studioToegang=TOKEN?'ja':'nee';
 if(!TOKEN){
   $('#hoofd').innerHTML='<div class="inlog"><h2 class="s-14jo6ez">De Website-studio</h2>'+
     '<p class="s-axy1rr">De studio hoort bij het RTG Atelier en draait op een kantoorsessie.</p><div id="kgDeur"></div></div>';
@@ -497,7 +364,7 @@ else {
     try{ const dataUrl=await leesBestand(f); const r=await api('foto',{dataUrl}); MIJNFOTOS=r.fotos||MIJNFOTOS; bouwBeeldgrid(); $('#uploadStatus').textContent='Toegevoegd. Klik de foto om hem te plaatsen.'; }
     catch(err){ $('#uploadStatus').textContent=err.message||'Upload mislukt.'; }
   });
-  $('#blokKnop').addEventListener('click',()=>$('#blokSheet').classList.add('open'));
+  $('#blokKnop').addEventListener('click',()=>$('#blokSheet').showModal());
   $('#bewaarKnop').addEventListener('click',bewaar);
   $('#openKnop').addEventListener('click',openen);
   $('#exportKnop').addEventListener('click',exporteer);
@@ -510,7 +377,7 @@ else {
   $('#kReset').addEventListener('click',()=>{DESIGN.kleuren={};syncKleurInputs();render();});
   syncKleurInputs();
   document.querySelectorAll('#apparaten button').forEach(b=>b.addEventListener('click',()=>zetApparaat(b.dataset.a)));
-  document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.classList.remove('open');}));
+  document.querySelectorAll('.sheet').forEach(sh=>sh.addEventListener('click',e=>{if(e.target===sh)sh.close();}));
   // eventueel meteen in een gekozen versie openen (?versie=telefoon/tablet/desktop)
   const wens=new URLSearchParams(location.search).get('versie');
   zetApparaat(APPARATEN.some(d=>d.k===wens)?wens:'desktop');

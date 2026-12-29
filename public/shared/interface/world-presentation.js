@@ -105,7 +105,7 @@
     var scene = d.body.dataset.worldHome && !d.body.dataset.publicPlatform ? homeScene(o.home, o.root) : null;
     responsive(o, scene);
     function toolbar() {
-      var top = d.querySelector('.rtg-v4-header-actions') || d.querySelector('.rtg-edge-top'); if (!P || !top) return;
+      var top = d.querySelector('.rtg-v4-header-actions') || d.querySelector('.rtg-edge-top') || d.querySelector('.ds-wereldwerkruimte .wd-greeting'); if (!P || !top) return;
       /* De sfeerknop woonde in een decoratieve laag achter de werkruimte. Op
          middelbrede schermen ving de kop of de titel daardoor de muis af. Het
          is dezelfde bestaande handeling, nu in de bestaande gereedschapskop. */

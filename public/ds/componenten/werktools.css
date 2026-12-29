@@ -38,16 +38,16 @@
  .ds-werktools .melding.zien { opacity:1; }
  .ds-werktools :is(.ds-werktools-mt50,.ds-werktools-mt60,.ds-werktools-mt70,.ds-werktools-mt100,.ds-werktools-filterruimte) { margin-block-start:var(--ds-ruimte-4); }
  .ds-werktools .ds-werktools-mt0 { margin-block-start:0; }
- .ds-redactie .s-1cv8ghr { flex:1 1 16rem; min-inline-size:0; }
- .ds-redactie .swatch { inline-size:var(--ds-doel); block-size:var(--ds-doel); border:3px solid var(--ds-grond); }
- .ds-redactie .swatch.actief { outline:1px solid var(--ds-focus); }
- .ds-redactie .doekwrap { margin-block-start:var(--ds-ruimte-6); }
- .ds-redactie .bwbalk { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); padding:var(--ds-ruimte-3); background:var(--ds-grond); color:var(--ds-inkt); border-block-end:1px solid var(--ds-lijnkleur); }
- .ds-redactie .bwbalk svg { inline-size:1.25rem; block-size:1.25rem; }
- .ds-redactie .bew:focus { outline:1px solid var(--ds-focus); outline-offset:2px; }
- .ds-redactie .vlabel { padding:var(--ds-ruimte-3); background:var(--ds-grond); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
- .ds-redactie .dim { opacity:.65; }
- .ds-redactie .leegdoek { padding:var(--ds-ruimte-6); }
+ .ds-werktools .s-1cv8ghr { flex:1 1 16rem; min-inline-size:0; }
+ .ds-werktools .swatch { inline-size:var(--ds-doel); block-size:var(--ds-doel); border:3px solid var(--ds-grond); }
+ .ds-werktools .swatch.actief { outline:1px solid var(--ds-focus); }
+ .ds-werktools .doekwrap { margin-block-start:var(--ds-ruimte-6); }
+ .ds-werktools .bwbalk { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); padding:var(--ds-ruimte-3); background:var(--ds-grond); color:var(--ds-inkt); border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-werktools .bwbalk svg { inline-size:1.25rem; block-size:1.25rem; }
+ .ds-werktools .bew:focus { outline:1px solid var(--ds-focus); outline-offset:2px; }
+ .ds-werktools .vlabel { padding:var(--ds-ruimte-3); background:var(--ds-grond); color:var(--ds-inkt-zacht); font-size:var(--ds-maat-klein); }
+ .ds-werktools .dim { opacity:.65; }
+ .ds-werktools .leegdoek { padding:var(--ds-ruimte-6); }
  .ds-oog .weg { display:none; }
  .ds-oog .scherm { position:relative; aspect-ratio:16/9; overflow:hidden; background:var(--ds-oppervlak-zacht); border:1px solid var(--ds-lijnkleur); }
  .ds-oog .scherm :is(video,canvas) { inline-size:100%; block-size:100%; object-fit:cover; }

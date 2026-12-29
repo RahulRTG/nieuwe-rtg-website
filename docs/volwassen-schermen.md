@@ -3605,3 +3605,39 @@ De migratie staat op **275/332 HTML-schermen**; 57 resteren. Lokale controles
 kwalificeren geen echte camera, volledige productieomgeving of alle applicaties.
 De bestaande EAP-, Trust Anchor-, APPWERKT- en releasepoorten blijven open.
 Geen merge of deployment.
+
+### Websitebouwers en App Store-cel — 29 december 2026
+
+Website-maker, Website-studio en de host van derde-apps gebruiken nu het centrale
+designsysteem en één Edge. De bouwers behouden eigen inhoud, huisstijl,
+apparaatvarianten, versiegeschiedenis en bronbediening voor opslag/publicatie.
+Edge opent passende voorbereiding: naam, blokken, ontwerpen, voorbeeld en waar
+beschikbaar versiegeschiedenis. Native dialogen houden focus en sluiten met Escape.
+De bestaande desktopbeeldknoppen blijven bereikbaar in de DS-werkruimte.
+
+De Atelier-export leest de werkelijk geladen centrale blokstijl en maakt een
+zelfstandig HTML-ontwerp. Ontbreekt die stijl, dan volgt een foutmelding zonder
+onvolledige download. Lettertypebestanden blijven via absolute RTG-adressen geladen;
+volledig offline gebruik van de lettertypen is hiermee niet gekwalificeerd.
+De App Store-cel behoudt exact `sandbox="allow-scripts"`, de bestaande brug en
+servercontrole. Edge opent alleen de rechteninzage. Delen en toestemming blijven
+expliciet; het externe appdocument krijgt geen toegang tot de RTG-ouder.
+
+Validatie: **32 gerichte tests geslaagd, geen skips**: 30 gezamenlijke scherm-,
+sandbox-, desktopbeeld- en regressiecontroles, plus twee volledige ketens voor
+privétesten en gedeelde appinhoud. Echte tijdelijke servers en databases;
+geen positieve zakelijke API-stubs. Gecontroleerd: 390/820/1440 px, drie thema's,
+RTL, één Edge, native modalfocus, voorbereiding zonder mutatie, opslag/heropenen,
+apparaatgebonden blokzichtbaarheid, export en ontbrekende stijlbron. De bouwers
+zijn ook met 200% tekst getest. Mobiele bouwer en App Store-host visueel bekeken.
+
+Logs: `.review/webstudio-compleet.log`, `.review/webstudio-toestemming.log`,
+`.review/webstudio-build-final.log`, `.review/webstudio-ds.log` en
+`.review/webstudio-check.log`; beelden in `.review/webstudio-beelden/`.
+De 27 taalcontroles zijn opnieuw geslaagd; de afgeleide taal- en websitebewijzen
+zijn vernieuwd. Dit kwalificeert geen volledige ondersteuning van 114 talen.
+Build en alle 78 repositoryregels slagen.
+De DS-controle telt **278/332 HTML-schermen**; 54 resteren.
+Dit is geen afronding van de volledige migratie of productiekwalificatie.
+EAP, Trust Anchor, APPWERKT, onafhankelijke beoordeling en releasepoorten blijven
+ongewijzigd open. Geen merge of deployment.

@@ -20,7 +20,9 @@ const api = (pad, body, token) => fetch(base + (pad.startsWith('/api/') ? pad : 
 }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 const login = tier => fetch(base + '/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ tier }) }).then(r => r.json());
 
-const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+// dagen in de huiszone, dezelfde klok als de check-in (kern/tijdzone.js): rond middernacht UTC scheelt dat een dag
+const tijdzone = require('../server/kern/tijdzone');
+const dag = n => tijdzone.plusDagen(tijdzone.datumIn(), n);
 
 test.before(async () => {
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
@@ -110,7 +112,8 @@ test('boeken: instant is meteen bevestigd; een aanvraag wacht op de host; dubbel
   assert.equal(dubbel.status, 409, 'overlappende periode geweigerd');
   const kort = await api('/api/thuis/boek', { id: huisId, van: dag(10), tot: dag(11), gasten: 2 }, gastLid.token);
   assert.equal(kort.status, 400, 'minimaal aantal nachten wordt bewaakt');
-  const aan = await api('/api/thuis/boek', { id: huisId, van: dag(10), tot: dag(14), gasten: 4 }, gastLid.token);
+  // dit verblijf begint vandaag: inchecken kan alleen op de dagen van het verblijf
+  const aan = await api('/api/thuis/boek', { id: huisId, van: dag(0), tot: dag(4), gasten: 4 }, gastLid.token);
   assert.equal(aan.body.boeking.status, 'aangevraagd');
   aanvraagRef = aan.body.boeking.ref;
   assert.equal((await api('/api/thuis/boek', { id: huisId, van: dag(1), tot: dag(4), gasten: 1 }, host.token)).status, 400, 'je eigen huis boeken hoeft niet');
@@ -122,9 +125,20 @@ test('de host ziet de aanvraag op zijn bord en accepteert; de gast checkt in en 
   const ok = await api('/api/thuis/beslis', { ref: aanvraagRef, akkoord: true }, host.token);
   assert.equal(ok.body.boeking.status, 'bevestigd');
   // de instant-boeking (keyless is uit op de loft): geen deurcode; de finca heeft keyless
+  /* EEN VERBLIJF VER WEG: geen deurcode, en inchecken kan nog niet. Er stond
+     geen datumcontrole op de check-in, dus wie voor over een maand boekte kon
+     meteen inchecken en had dan de deurcode. */
+  const ver = await api('/api/thuis/boek', { id: huisId, van: dag(100), tot: dag(104), gasten: 2 }, gastLid.token);
+  await api('/api/thuis/beslis', { ref: ver.body.boeking.ref, akkoord: true }, host.token);
   const mijnVoor = await api('/api/thuis/mijn', {}, gastLid.token);
-  const finca = mijnVoor.body.reizen.find(b => b.ref === aanvraagRef);
+  const finca = mijnVoor.body.reizen.find(b => b.ref === ver.body.boeking.ref);
   assert.equal(finca.deurcode, null, 'de deurcode is er pas dichtbij aankomst of na check-in');
+  const teVroeg = await api('/api/thuis/checkin', { ref: ver.body.boeking.ref }, gastLid.token);
+  // ZAKT OP: zonder de datumcontrole in kern/thuis/boeken.js geeft dit 200 met de deurcode erbij
+  assert.equal(teVroeg.status, 409, 'inchecken kan pas op de dag van aankomst');
+  assert.match(teVroeg.body.error, new RegExp(dag(100)), 'en de melding zegt vanaf wanneer');
+  assert.equal((await api('/api/thuis/mijn', {}, gastLid.token)).body.reizen.find(b => b.ref === ver.body.boeking.ref).deurcode, null, 'en de deurcode blijft dicht');
+  assert.equal((await api('/api/thuis/annuleer', { ref: ver.body.boeking.ref }, gastLid.token)).status, 200, 'annuleren kan dan ook nog gewoon');
   const inChk = await api('/api/thuis/checkin', { ref: aanvraagRef }, gastLid.token);
   assert.equal(inChk.body.boeking.status, 'ingecheckt');
   assert.match(inChk.body.boeking.deurcode, /^\d{6}$/, 'na check-in staat de keyless deurcode klaar');

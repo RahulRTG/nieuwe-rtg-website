@@ -22,7 +22,9 @@ const api = (pad, body, token) => fetch(BASE + pad, {
   body: JSON.stringify(body || {})
 }).then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 
-const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+// dagen in de huiszone, dezelfde klok als de check-in (kern/tijdzone.js): rond middernacht UTC scheelt dat een dag
+const tijdzone = require('../server/kern/tijdzone');
+const dag = n => tijdzone.plusDagen(tijdzone.datumIn(), n);
 
 test.before(async () => {
   ({ child, base: BASE } = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '' } }));
@@ -106,7 +108,7 @@ test('langverblijf rekent op het maandtarief van de zaak, niet op de nachtprijs'
 });
 
 test('op factuur boeken met een kostenplaats, en nooit de belofte dat er betaald is', async () => {
-  const b = await api('/api/thuis/boek', { id: huisId, van: dag(20), tot: dag(23), gasten: 2,
+  const b = await api('/api/thuis/boek', { id: huisId, van: dag(0), tot: dag(3), gasten: 2, // begint vandaag: straks wordt er ingecheckt
     kostenplaats: 'PROJECT-IBIZA-07', bericht: 'Twee collegas, aankomst in de avond.' }, lid);
   assert.equal(b.status, 200);
   assert.equal(b.body.boeking.status, 'bevestigd', 'instant boeken');

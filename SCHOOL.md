@@ -1240,6 +1240,24 @@ leerling met een gezinsprofiel.
 - **Grens:** twee opgaven per doel is weinig. Wie zich vergist, begint iets te laag en
   kan de check opnieuw doen. Alleen doelen met oefenvragen doen mee.
 
+### De schoolbibliotheek: alleen echte lessen
+
+Tot 29 december 2026 toonde `kern/schoolbieb.js` vijftigduizend apps die niet
+bestonden, met verzonnen sterren en prijzen. Nu toont hij de lessen uit de leerlijn
+zelf: lezen, bewaren en doorklikken naar oefenen in het leerpaspoort. De
+leeftijdspoort is gebleven. Een ouder leest mee en krijgt geen oefenknop.
+
+### Vijf besluiten van de eigenaar (29 december 2026)
+
+1. **AI bereidt lesstof voor als concept.** Een leraar leest, past aan en keurt goed;
+   daarvoor ziet geen leerling het.
+2. **Praten kan bij een opdracht.** De leraar laat elke reactie eerst door. Er komt
+   geen open forum.
+3. **Geen software van anderen in School**, tot er privacyregels voor zijn.
+4. **De schoolbibliotheek toont onze eigen lessen**, geen verzonnen apps.
+5. **LibraryOS-teksten mogen in een les**, alleen om te lezen, met bronvermelding en
+   zonder leesgegevens te bewaren. Vervalt het recht, dan gaat de tekst dicht.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1250,7 +1268,7 @@ en het meten van klikgedrag.
 klas. Dat raakt de kinderbescherming.
 
 *Nog niet gebouwd:* aantekeningen in een document,
-LTI en SCORM, videolessen via een externe dienst, een koppeling met de schoolbibliotheek (die bevat nog geen lesstof) of LibraryOS (dat laat nog geen leerlingen toe) en lesstof die AI
+LTI en SCORM, videolessen via een externe dienst, een koppeling met LibraryOS (dat laat nog geen leerlingen toe) en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 
 ---

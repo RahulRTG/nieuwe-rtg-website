@@ -302,3 +302,25 @@ test('6. de startcheck: van "weet ik nog niet" naar een begin in het dagplan',
       assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
     } finally { await ctx.close(); }
   });
+
+test('7. van de schoolbibliotheek naar de les: lezen, bewaren en oefenen',
+  { skip: OVERSLAAN }, async () => {
+    const { ctx, page, fouten } = await openAls(MILAN);
+    try {
+      await page.goto(base + '/apps/foundation/schoolbieb.html', { waitUntil: 'domcontentloaded' });
+      await wachtOpTekst(page, 'lessen van RTG', { in: '#sbIntro' });
+      await page.fill('#sbZoek', 'breuken');
+      await wachtTot(page, () => /breuk/i.test((document.querySelector('#sbGrid .app b') || {}).textContent || ''), null, { wat: 'een les over breuken' });
+      const naam = await page.textContent('#sbGrid .app b >> nth=0');
+      await page.click('#sbGrid summary >> nth=0');
+      assert.ok((await page.innerText('#sbGrid details >> nth=0')).length > 80, 'de les staat er echt');
+      await page.click('#sbGrid .sin >> nth=0');
+      await wachtOpZichtbaar(page, '#sbGrid .sweg');
+      await page.click('#sbGrid a[href^="leerpaspoort.html?doel="] >> nth=0');
+      await wachtOpZichtbaar(page, '#lesKaart');
+      await wachtOpTekst(page, naam, { in: '#lesInhoud' });
+      await page.click('#lesOefen');
+      await wachtOpZichtbaar(page, '#oefenKaart');
+      assert.deepEqual(fouten, [], 'geen JS-fouten: ' + fouten.join(' | '));
+    } finally { await ctx.close(); }
+  });

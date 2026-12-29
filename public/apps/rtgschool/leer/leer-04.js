@@ -63,6 +63,10 @@
     document.getElementById('oefenIn').addEventListener('keydown', function (e) { if (e.key === 'Enter') oefenAntwoord(this.value); });
     toonHerhalingen();
     toonDag();
+    /* Vanuit de schoolbibliotheek kom je binnen op een les; de server bepaalt of
+       die bij je leeftijd hoort. */
+    var gevraagd = new URLSearchParams(location.search).get('doel');
+    if (gevraagd) toonLes(gevraagd);
     if (window.RTGSchoolMeer) RTGSchoolMeer.start();
   }
 

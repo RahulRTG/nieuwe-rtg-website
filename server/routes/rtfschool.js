@@ -1,7 +1,7 @@
-/* Domein "rtfschool": de School-Bibliotheek (10.000 apps per leeftijdsgroep)
-   en Samen voor de gezinsapps. Achter de gezinscode + het profieltoken; de
+/* Domein "rtfschool": de School-Bibliotheek (de eigen lessen van RTG) en Samen
+   voor de gezinsapps. Achter de gezinscode + het profieltoken; de
    leeftijdsgroep van het profiel is de poort. Gasten kijken mee in de
-   bibliotheek maar installeren niet, en doen niet mee met Samen. */
+   bibliotheek maar bewaren niets, en doen niet mee met Samen. */
 'use strict';
 
 const { isAiVrij } = require('../lib/ai-vrij');
@@ -23,7 +23,10 @@ module.exports = (kern) => {
   /* ---- de School-Bibliotheek ---- */
   app.post('/api/rtf/school', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    res.json(schoolbieb.overzicht(s.groep));
+    /* Oefenen kan alleen wie een leerpaspoort heeft: een leerlingprofiel met een
+       bevestigde leeftijd. Een ouder leest de les hier. */
+    const pas = rtf.leerlingPassen(s);
+    res.json(Object.assign(schoolbieb.overzicht(s.groep), { bewaren: !s.gast, oefenen: !!(pas && pas.leerling && pas.leeftijdBevestigd) }));
   });
   app.post('/api/rtf/school/catalogus', (req, res) => {
     const s = profiel(req, res); if (!s) return;
@@ -31,12 +34,12 @@ module.exports = (kern) => {
   });
   app.post('/api/rtf/school/installeer', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; installeren doet het gezin zelf.' });
+    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; lessen bewaren doet het gezin zelf.' });
     stuur(res, schoolbieb.installeer(s.handle, s.groep, req.body.id));
   });
   app.post('/api/rtf/school/weg', (req, res) => {
     const s = profiel(req, res); if (!s) return;
-    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; installeren doet het gezin zelf.' });
+    if (s.gast) return res.status(403).json({ error: 'Als oppas of familielid kijk je mee; lessen bewaren doet het gezin zelf.' });
     stuur(res, schoolbieb.verwijder(s.handle, req.body.id));
   });
   app.post('/api/rtf/school/mijn', (req, res) => {

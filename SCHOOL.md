@@ -1292,6 +1292,12 @@ staan. De klas ziet de naam erbij, een ouder alleen wat het eigen kind schreef. 
 priveberichten, likes, tellers of meldingen. Bij anoniem beoordelen kan het niet aan, want
 een reactie met naam kan verraden wie welk werk maakte.
 
+### Overgaan naar de nieuwe kerndoelen
+
+Bekijkt een leraar of directie de oude reeks, dan staat eronder wat overgaan vraagt
+(`kern/leerplan-overstap.js`): welk eigen werk mee kan na nalezen, wat bij geen nieuwe eis
+hoort, en waar nog iets ontbreekt. Het leest alleen en rust op onze eigen koppeling.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een

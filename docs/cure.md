@@ -1026,3 +1026,26 @@ De nieuwe tegenproeven reproduceerden het ontbreken van deze uitvoer: 54 van
 historie-, transformatie-, retirement- en semantiektests op Node 26.15.1, zonder
 skips. Deze dekking betreft instrumentgedrag, geen onafhankelijke kwalificatie
 van de volledige CURE-opdracht.
+
+De gerichte mutatiemotor mat op broncommit
+`2e4e9d38b5816874ba2d74adcf090c43491b562f`: 56 groen, twee mislukkingen wanneer
+alleen begin en einde meetellen, en opnieuw 56 groen na herstel. `MUTATIES.json`
+bindt deze tegenproef aan bron en toets; eerdere mutaties blijven historisch.
+
+Een nieuwe, kleine Git-reproductie exporteerde `basis.js` en `invoerspoor.js`
+bytegelijk uit de oorspronkelijke commits `64d5f345cf5815278ad502669db0e8c2b6a7d77b`,
+`a832b8b252ed7f7f80ce6ff830fdfaafb289491e` en
+`7b214945921d952c0d54d895e5dd44c47f2657d9`. Het vastgepinde instrument uit
+`aefb1e50b78298df2112d69c33dd36cc8aadcef2` gebruikte uitsluitend synthetische
+Git-paden. Iedere kandidaat werd tweemaal gemeten. Basis, quotePath-variant en
+NUL-reparatie haalden respectievelijk 2/8, 4/8 en 8/8 garanties.
+
+Zonder tussenvariant vormen zes garanties één groep. De quotePath-variant
+splitst die in unicode/hernoeming en newline/quote/retirement/tab (2 en 4).
+Dat demonstreert het nut van een onderscheidende proef, niet twee bewezen
+oorzaken. Beide vergelijkingen blijven bij hetzelfde reparatievoorstel.
+Bronblobs, SHA-256, fixturecommits, plannen en ruwe waarnemingen staan lokaal in
+`.release/cure/causal-signals-real.json`; reproduceerscript:
+`.release/cure/causal-signals-real.cjs`. Dit is een nieuwe meting van geëxporteerde
+functies, geen volledige herkwalificatie van de historische repository. De
+schijfruimte laat hier geen volledige extra repositoryworktrees toe.

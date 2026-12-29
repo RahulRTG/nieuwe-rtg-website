@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T07:36:54.817Z",
-    "commit": "cf77f5b34",
+    "op": "2026-12-29T08:57:15.024Z",
+    "commit": "2e4e9d38b",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9206,14 +9206,14 @@
       "staat": "gezakt",
       "module": "scripts/lib/herhaalvergelijking.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 8,
+      "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-stability-proof/herhaalvergelijking.test.js.evidence.json",
-        "sha256": "82e4d9e39cc3639eca19cd71972895f0e30e5134fa72433b0bfd984807c762a7",
-        "commit": "ea01bd230350884e95003e0264de0c64799dd643",
-        "sourceSha256": "41e90abef5baeb46528582ef26215c2f2c8bd7062f0d58f324f5a5850334c192",
-        "testSha256": "eba8cf740735806d33250a5aaf0f7c6066df164409a94e1adb9fdc784170e95a"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-causal-signals-proof/herhaalvergelijking.test.js.evidence.json",
+        "sha256": "ac4efc4653c5bbc69b40c148c082c80c73fe089d6e793f5f5eff4dfc2cc23a1a",
+        "commit": "2e4e9d38b5816874ba2d74adcf090c43491b562f",
+        "sourceSha256": "0052515ac134f6759efd53c570762a8a3b1d8c4902f50c804bb0a0a7682b173d",
+        "testSha256": "7e511ce286f34e95c403c0b0de8afa6267b6cc9d249dfc40bb959fde76ebe8dd"
       }
     },
     "heritage-context.e2e.js": {

@@ -53,12 +53,15 @@
       (prods.length ? prods.map(p =>
         '<div class="mitem"><div class="r1"><span class="nm">'+esc(p.name)+'</span><span class="row-mid-gap"><span class="pr">'+eur(p.price)+'</span>'+
         (canEdit?'<button class="rr-del" data-bzdel="'+p.id+'">\u2715</button>':'')+'</span></div>'+
-        (p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+'</div>'
+        (p.desc?'<div class="ds">'+esc(p.desc)+'</div>':'')+
+        ((p.alcohol||(p.allergens&&p.allergens.length))?'<div class="ds">'+esc([p.alcohol?T('bz.alcohol','bevat alcohol'):'',(p.allergens||[]).join(', ')].filter(Boolean).join(' \u00B7 '))+'</div>':'')+'</div>'
       ).join('') : '<div class="empty">'+T('bz.leeg','Nog geen producten. Voeg ze hieronder toe; dan kan de dienst open.')+'</div>')+
       (canEdit ? '<div class="h-mt100">'+
         '<div class="field"><label>'+T('bz.f.naam','Product')+'</label><input id="bzName" placeholder="'+T('bz.f.naamph','Bijv. paella om mee te nemen')+'"></div>'+
         '<div class="row-gap"><div class="field h-flex2"><label>'+T('bz.f.desc','Omschrijving')+'</label><input id="bzDesc" placeholder="'+T('bz.f.descph','Kort en duidelijk')+'"></div>'+
         '<div class="field h-flex1"><label>'+T('bz.f.prijs','Prijs (\u20AC)')+'</label><input id="bzPrice" type="number" inputmode="decimal" placeholder="24"></div></div>'+
+        '<div class="field"><label>'+T('bz.f.allerg','Allergenen (met komma\u2019s)')+'</label><input id="bzAllergenen" placeholder="'+T('bz.f.allergph','Bijv. gluten, noten, melk')+'"></div>'+
+        '<label class="field s-hakdr6"><input type="checkbox" id="bzAlcohol" class="s-mcabm6"> '+T('bz.f.alcohol','Bevat alcohol (alleen voor leden met een geverifieerde leeftijd)')+'</label>'+
         '<button class="obtn primary" id="bzAdd">'+T('bz.f.voeg','Toevoegen')+'</button></div>' : '')+'</div>';
     el.innerHTML = html;
     // acties
@@ -80,7 +83,8 @@
     const voeg = document.getElementById('bzAdd');
     if (voeg) voeg.addEventListener('click', async () => {
       try {
-        await API.call('/supplier/bezorg/product', { name: $('#bzName').value, desc: $('#bzDesc').value, price: Number($('#bzPrice').value) });
+        await API.call('/supplier/bezorg/product', { name: $('#bzName').value, desc: $('#bzDesc').value, price: Number($('#bzPrice').value),
+          alcohol: $('#bzAlcohol').checked, allergens: $('#bzAllergenen').value });
         toast(T('bz.f.ok','Het product staat in het assortiment.'));
         await refresh(); openTab('bezorg');
       } catch(e){ toast(e.message); }

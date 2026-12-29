@@ -5,6 +5,7 @@
 const { coord } = require('../../../kern/util');
 const { servicekostenVoor } = require('../../../kern/servicekosten');
 const bezorgvolg = require('../../../kern/bezorgvolg');
+const veiligheid = require('../../../kern/lidacties/bestelveiligheid');
 module.exports = (kern) => {
   const { PERSONAS, app, auth, crypto, db, findPartner, findSupplier, magBezorgen, pickupCode, save, schoon, salonZichtbaar, zorgMee, gegevensStop } = kern;
   const { orderMetRef, ordersVoegToe } = kern.transactiesLid;
@@ -39,6 +40,13 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
   if (!s) return res.status(404).json({ error: 'Partner niet gevonden.' });
   if (!magBezorgen(s) || !s.bezorg || !s.bezorg.aan || !s.bezorg.producten.length)
     return res.status(409).json({ error: s.name + ' heeft op dit moment geen ophaal/bezorgdienst.' });
+  /* DEZELFDE DRIE GRENZEN ALS DE GEWONE BESTELLING (kern/lidacties/bestellen.js).
+     Deze route had ze geen van drieen: een zaak die zijn bestellingen had
+     dichtgezet kreeg ze langs deze weg toch, een lid zonder geverifieerde
+     leeftijd bestelde er alcohol aan huis, en het allergieprofiel werd niet
+     geraadpleegd. */
+  if (s.settings && s.settings.ordersOpen === false)
+    return res.status(409).json({ error: s.name + ' neemt op dit moment geen bestellingen aan.' });
   const levering = req.body.levering === 'bezorgen' ? 'bezorgen' : 'ophalen';
   if (levering === 'bezorgen' && s.bezorg.bezorgen === false)
     return res.status(409).json({ error: s.name + ' bezorgt niet; ophalen kan wel.' });
@@ -53,6 +61,14 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
     if (p) { items.push({ id: p.id, name: p.name, qty, price: p.price }); total += p.price * qty; }
   }
   if (!items.length) return res.status(400).json({ error: 'Kies eerst iets uit het assortiment.' });
+  const product = it => s.bezorg.producten.find(x => x.id === it.id);
+  const leeftijd = veiligheid.alcoholWeigering({ session: req.session, zaak: s,
+    metAlcohol: items.some(it => veiligheid.bezorgAlcohol(product(it))),
+    idGeverifieerd: kern.idGeverifieerd, leeftijdVan: kern.leeftijdVan, geborenVan: kern.geborenVan, alcoholGrensVan: kern.alcoholGrensVan });
+  if (leeftijd.weigering) return res.status(leeftijd.weigering.status).json({ error: leeftijd.weigering.error });
+  const botsing = veiligheid.allergieWeigering({ zorg: kern.zorgVoor(req.session.key), items, akkoord: req.body.allergieAkkoord,
+    allergenenVan: it => (product(it) || {}).allergens });
+  if (botsing) return res.status(botsing.status).json({ error: botsing.error, allergieBotsing: botsing.allergieBotsing });
   let adres = null, geo = null;
   if (levering === 'bezorgen') {
     adres = schoon(req.body.adres, 120);
@@ -75,6 +91,8 @@ app.post('/api/bezorg/bestel', auth, (req, res) => {
     ...(servicekosten ? { servicekosten } : {}),   // een lid krijgt geen veld, geen nul
     levering, adres, geo,
     allergyNote: schoon(req.body.note, 200),
+    ...(req.body.allergieAkkoord ? { allergieAkkoord: true } : {}),
+    ...(leeftijd.lft != null && items.some(it => veiligheid.bezorgAlcohol(product(it))) ? { leeftijdOk: true } : {}),
     zorg: zorgMee(req.session.key, { zaak: s.code, reden: 'zorgprofiel meegegeven bij een bestelling' }),
     betaalMoment: 'vooraf',
     status: 'wacht-op-betaling', paid: false, at: new Date().toISOString()

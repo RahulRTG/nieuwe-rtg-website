@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "6fcde6a4",
+  "commit": "ba40fd77",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -91551,7 +91551,7 @@
    "naarBestand": "server/kern/gastzorg.js",
    "naar": "zorgVoor",
    "hoe": "viaKern",
-   "lijn": 40
+   "lijn": 39
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91559,7 +91559,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 61
+   "lijn": 60
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91567,7 +91567,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 82
+   "lijn": 81
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91575,7 +91575,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketten",
    "hoe": "lokaal",
-   "lijn": 96
+   "lijn": 95
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91583,7 +91583,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "nachtprijsVan",
    "hoe": "lokaal",
-   "lijn": 102
+   "lijn": 101
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91591,7 +91591,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketten",
    "hoe": "lokaal",
-   "lijn": 114
+   "lijn": 113
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91599,7 +91599,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketVan",
    "hoe": "lokaal",
-   "lijn": 116
+   "lijn": 115
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91607,7 +91607,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 124
+   "lijn": 123
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -91615,7 +91615,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketten",
    "hoe": "lokaal",
-   "lijn": 142
+   "lijn": 141
   },
   {
    "vanBestand": "server/kern/care.js",

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "6fcde6a4",
-  "seconden": 9.7,
+  "commit": "ba40fd77",
+  "seconden": 12.3,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -58497,61 +58497,61 @@
     {
      "naam": "careAgenda",
      "soort": "functie",
-     "lijn": 17,
+     "lijn": 16,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "careAfronden",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 49,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pakketten",
      "soort": "pijl",
-     "lijn": 71,
+     "lijn": 70,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pakketVan",
      "soort": "pijl",
-     "lijn": 85,
+     "lijn": 84,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nachtprijsVan",
      "soort": "pijl",
-     "lijn": 89,
+     "lijn": 88,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketOverzicht",
      "soort": "functie",
-     "lijn": 95,
+     "lijn": 94,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketBoek",
      "soort": "functie",
-     "lijn": 113,
+     "lijn": 112,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketBetaal",
      "soort": "pijl",
-     "lijn": 139,
+     "lijn": 138,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketMijn",
      "soort": "functie",
-     "lijn": 141,
+     "lijn": 140,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boekBehandelingActie",
      "soort": "functie",
-     "lijn": 152,
+     "lijn": 151,
      "geexporteerd": "onbekend"
     }
    ],
@@ -58564,8 +58564,7 @@
     "server/kern/care/casus.js",
     "server/kern/care/intakebron.js",
     "server/kern/care/opslag.js",
-    "server/kern/care/pakketbetaal.js",
-    "server/kern/metingen-beeld.js"
+    "server/kern/care/pakketbetaal.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -133772,7 +133771,6 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/care/zaak.js",
     "server/kern/metingen.js"
    ]
   },
@@ -133859,7 +133857,8 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/life.js",
-    "server/opzet/aanbouw3.js"
+    "server/opzet/aanbouw3.js",
+    "server/opzet/care.js"
    ]
   },
   {
@@ -227720,6 +227719,7 @@
    "requires": [
     "server/db/index.js",
     "server/kern/care.js",
+    "server/kern/metingen.js",
     "server/lib/duurzaam.js"
    ],
    "extern": [],

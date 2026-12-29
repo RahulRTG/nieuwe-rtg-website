@@ -32,7 +32,8 @@ test.before(async () => {
 test.after(() => stop(srv && srv.child));
 
 test('1. elk beroep heeft een echte, eigen les en verwijst naar lessen die bestaan', () => {
-  assert.ok(BEROEPEN.length >= 60);
+  const { TECHNIEK_BEROEPEN, ZAKEN_BEROEPEN } = require('../server/kern/beroepenbieb/data');
+  assert.deepEqual(BEROEPEN.map(b => b.naam).sort(), [...TECHNIEK_BEROEPEN, ...ZAKEN_BEROEPEN].sort(), 'elk beroep op de lijst heeft een les, en andersom');
   for (const b of BEROEPEN) {
     assert.ok(b.les.length > 200, b.naam + ': de les is te kort om een les te zijn');
     for (const veld of ['uitleg', 'vraag', 'antwoord', 'probeer']) assert.ok(b[veld].length > 15, b.naam + ' mist ' + veld);
@@ -40,7 +41,7 @@ test('1. elk beroep heeft een echte, eigen les en verwijst naar lessen die besta
     for (const veld of ['sterren', 'versie', 'winkelwaardeCenten', 'grootteMB', 'niveau']) assert.ok(!(veld in b), 'verzonnen cijfer terug: ' + veld);
   }
   assert.equal(new Set(BEROEPEN.map(b => b.les)).size, BEROEPEN.length, 'geen les staat er twee keer in');
-  assert.ok(metLes('Lasser')); assert.ok(!metLes('Duiker (onderwaterwerk)'), 'een naam op de lijst is nog geen les');
+  assert.ok(metLes('Lasser')); assert.ok(!metLes('Astronaut'), 'wat er niet is, belooft hij niet');
 });
 
 test('2. het overzicht telt wat er is, en zoeken vindt het beroep zelf', async () => {
@@ -52,11 +53,12 @@ test('2. het overzicht telt wat er is, en zoeken vindt het beroep zelf', async (
   const sector = o.body.werelden.find(w => w.id === 'zaken').sectoren[0];
   const per = await api(base, '/catalogus', { ...sess, wereld: 'zaken', sector });
   assert.ok(per.body.items.length && per.body.items.every(b => b.sector === sector && b.wereld === 'zaken'));
+  for (const zoek of ['cooperatie', 'Coöperatie']) assert.ok((await api(base, '/catalogus', { ...sess, wereld: 'zaken', zoek })).body.items.some(b => b.naam === 'Coöperatiebestuurder'), zoek);
   const niks = await api(base, '/catalogus', { ...sess, wereld: 'techniek', zoek: 'qqqxyz' });
   assert.deepEqual([niks.body.totaal, niks.body.items.length], [0, 0]);
-  const een = await api(base, '/catalogus', { ...sess, wereld: 'techniek', per: 24, pagina: 1 });
-  const twee = await api(base, '/catalogus', { ...sess, wereld: 'techniek', per: 24, pagina: 2 });
-  const ids = [...een.body.items, ...twee.body.items].map(b => b.id);
+  const een = await api(base, '/catalogus', { ...sess, wereld: 'techniek', per: 24, pagina: 1 }), ids = een.body.items.map(b => b.id);
+  assert.equal(een.body.totaal, 100);
+  for (let p = 2; p <= een.body.paginas; p++) ids.push(...(await api(base, '/catalogus', { ...sess, wereld: 'techniek', per: 24, pagina: p })).body.items.map(b => b.id));
   assert.equal(new Set(ids).size, een.body.totaal, 'bladeren toont alles, en niets dubbel');
   assert.equal((await api(base, '/catalogus', { ...sess, wereld: 'bestaatniet' })).status, 404);
 });

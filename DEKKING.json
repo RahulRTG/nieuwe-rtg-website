@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T21:39:04.688Z",
-    "commit": "2d4343f47bcf02f29653fd65edcab5acf0e22569",
+    "op": "2026-12-29T23:56:53.892Z",
+    "commit": "867775bbd47bb0c1db53ed65552c8928c1a32a6b",
     "broncommit": null,
-    "routesToen": 5843
+    "routesToen": 5854
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,9 +12,9 @@
     "aantalBestanden": 1,
     "bestanden": [
       {
-        "pad": "dekw3.txt",
-        "bytes": 195175,
-        "sha256": "ab68f7dfd262f0b4fba1929342c20944dc42aa365d7a931ddc5c4ac082527aee"
+        "pad": "dekm.txt",
+        "bytes": 199216,
+        "sha256": "adf5a73a572cd4dd74540355677f0b4cdd3c7a1b9c869c614c782a7a37e9a5f7"
       }
     ],
     "suiteStatus": null
@@ -1172,6 +1172,17 @@
     "POST /api/foundation/school/module/zet",
     "POST /api/foundation/school/nieuwsbrief",
     "POST /api/foundation/school/nieuwsbrief/lijst",
+    "POST /api/foundation/school/oefenbedrijf/bedrijf",
+    "POST /api/foundation/school/oefenbedrijf/begin",
+    "POST /api/foundation/school/oefenbedrijf/leen",
+    "POST /api/foundation/school/oefenbedrijf/lijst",
+    "POST /api/foundation/school/oefenbedrijf/maak",
+    "POST /api/foundation/school/oefenbedrijf/mijn",
+    "POST /api/foundation/school/oefenbedrijf/reken",
+    "POST /api/foundation/school/oefenbedrijf/stel",
+    "POST /api/foundation/school/oefenbedrijf/terugblik",
+    "POST /api/foundation/school/oefenbedrijf/week",
+    "POST /api/foundation/school/oefenbedrijf/weg",
     "POST /api/foundation/school/ontruiming",
     "POST /api/foundation/school/opdracht/beoordeel",
     "POST /api/foundation/school/opdracht/bijlage/kies",

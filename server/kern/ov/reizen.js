@@ -4,6 +4,11 @@
    + kilometers, betaald uit de RTG Pay-wallet met autolaad) en de eigen ritten. Krijgt
    de gedeelde ctx van kern/ov/index.js. */
 const { maakSleutel } = require('../../db/economische-identiteit');
+const { pasAlsVast } = require('../../db/terugdraaien');
+const dienstBoeking = require('../pay/dienstboeking');
+
+// de afstand zoals zij op de boeking staat: zo blijven prijs en kilometers van een rit bij elkaar
+const kmOp = b => { const m = / ([\d.]+) km$/.exec(String((b && b.oms) || '')); return m ? Number(m[1]) : null; };
 
 module.exports = (ctx) => {
   const { db, save, crypto, nu, codenaamVan, haversine, etaMinutes, pay, codes,
@@ -72,27 +77,26 @@ module.exports = (ctx) => {
       (db.data.ovVoertuigen.find(v => v.id === rit.voertuigId) || vanPunt);
     const km = vanPunt && uitPunt ? Math.max(0, (haversine(vanPunt, uitPunt) || 0) / 1000) : 0;
     const prijs = ovPrijsVan(lijn, km);   // een formule, ook gebruikt door de kaartverkoop
-    // betalen met autolaad: de wallet laadt zelf bij als het saldo tekortschiet
+    /* Een rit wordt een keer afgerekend, ook als het uitchecken na een crash
+       of op een tweede instantie opnieuw binnenkomt: de sleutel hangt aan de RIT.
+       De wallet laadt zelf bij als het saldo tekortschiet (../pay/dienstboeking.js). */
     const codenaam = codenaamVan(key);
     const rek = 'lid:' + codenaam;
-    const tekort = prijs - pay.saldoVan(rek);
-    if (tekort > 0) {
-      const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000), idem: idem ? 'ovlaad:' + idem : undefined });
-      if (l.error) return { status: l.status || 402, error: l.error };
-    }
-    /* Een rit wordt een keer afgerekend, ook als het uitchecken na een crash
-       of op een tweede instantie opnieuw binnenkomt: de sleutel hangt aan de RIT. */
-    const b = await pay.boekAsync({ van: rek, naar: 'partner:' + rit.code, centen: prijs, soort: 'ov',
-      oms: 'OV · ' + (lijn ? lijn.naam : rit.lijnId) + ' · ' + (Math.round(km * 10) / 10) + ' km',
-      ref: rit.id, economischeSleutel: maakSleutel('pay-handeling', ['ov-uit', rit.id]) });
+    const b = await dienstBoeking({ pay, boekingen: () => db.data.payBoekingen,
+      boeking: { van: rek, naar: 'partner:' + rit.code, centen: prijs, soort: 'ov',
+        oms: 'OV · ' + (lijn ? lijn.naam : rit.lijnId) + ' · ' + (Math.round(km * 10) / 10) + ' km',
+        ref: rit.id, economischeSleutel: maakSleutel('pay-handeling', ['ov-uit', rit.id]) },
+      laad: tekort => pay.laadOp({ codenaam, centen: Math.max(tekort, 1000), idem: idem ? 'ovlaad:' + idem : undefined }) });
     if (b.error) return { status: b.status || 400, error: b.error };
     /* Na het rekenen blijft de uitstapHALTE en de afstand; de eigen GPS van het
        lid wordt niet bewaard (NAVIGATIE.md N17). */
     rit.status = 'uit'; rit.uit = { ...halteBij(lijn, uitPunt || {}), at: nu() };
-    rit.prijs = prijs; rit.km = Math.round(km * 10) / 10;
-    inPunten.delete(rit.id);
+    rit.prijs = b.boeking ? b.boeking.centen : prijs;
+    rit.km = kmOp(b.boeking) ?? Math.round(km * 10) / 10;
+    // het instappunt gaat pas weg als het uitchecken vastligt: een tweede poging rekent dezelfde rit na
+    pasAlsVast(() => inPunten.delete(rit.id));
     save();
-    return { status: 200, ok: true, prijs, km: rit.km, saldo: pay.saldoVan(rek), rit: ritBeeld(rit) };
+    return { status: 200, ok: true, prijs: rit.prijs, km: rit.km, saldo: pay.saldoVan(rek), rit: ritBeeld(rit) };
   }
   function mijn(key) {
     ensureOv();

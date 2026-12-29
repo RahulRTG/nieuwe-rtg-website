@@ -24,6 +24,7 @@
 const PERIODE_MAX = 366;
 
 const { maakSleutel } = require('../../db/economische-identiteit');
+const dienstBoeking = require('../pay/dienstboeking');
 
 module.exports = (ctx) => {
   const { db, save, crypto, id, schoon, nu, codenaamVan, pay, findSupplier,
@@ -77,25 +78,21 @@ module.exports = (ctx) => {
       ' tot ' + lopend.geldigTot.slice(0, 10) + '.' };
 
     const dagen = Math.min(PERIODE_MAX, Math.max(1, Math.round(o.abonnementDagen || 30)));
-    const prijs = Math.round(o.abonnementPrijs);
 
-    // betalen met autolaad, dezelfde weg als een los kaartje
-    const codenaam = codenaamVan(session.key);
-    const rek = 'lid:' + codenaam;
-    const tekort = prijs - pay.saldoVan(rek);
-    if (tekort > 0) {
-      const l = await pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
-        idem: body.idem ? 'abolaad:' + schoon(body.idem, 60) : undefined });
-      if (l.error) return { status: l.status || 402, error: l.error };
-    }
     /* De aankoop kreeg haar id hierboven, VOOR de boeking, en de sleutel hangt
        eraan: met een idem van de client is een herhaling dezelfde aankoop,
-       zonder is elke aankoop er een (zoals altijd). */
-    const b = await pay.boekAsync({ van: rek, naar: 'partner:' + zaak.code, centen: prijs, soort: 'ovabo',
-      oms: 'Abonnement ' + zaak.name + ' · ' + dagen + ' dagen', ref: aankoopId,
-      economischeSleutel: maakSleutel('pay-handeling', body.idem
-        ? ['ovabo', codenaam, schoon(body.idem, 60)] : ['ovabo', aankoopId]) });
+       zonder is elke aankoop er een (zoals altijd). De wallet laadt zelf bij als
+       het saldo tekortschiet (../pay/dienstboeking.js). */
+    const codenaam = codenaamVan(session.key);
+    const b = await dienstBoeking({ pay, boekingen: () => db.data.payBoekingen,
+      boeking: { van: 'lid:' + codenaam, naar: 'partner:' + zaak.code, centen: Math.round(o.abonnementPrijs), soort: 'ovabo',
+        oms: 'Abonnement ' + zaak.name + ' · ' + dagen + ' dagen', ref: aankoopId,
+        economischeSleutel: maakSleutel('pay-handeling', body.idem
+          ? ['ovabo', codenaam, schoon(body.idem, 60)] : ['ovabo', aankoopId]) },
+      laad: tekort => pay.laadOp({ codenaam, centen: Math.max(tekort, 1000),
+        idem: body.idem ? 'abolaad:' + schoon(body.idem, 60) : undefined }) });
     if (b.error) return { status: b.status || 400, error: b.error };
+    const prijs = b.boeking ? b.boeking.centen : Math.round(o.abonnementPrijs);
     // een gelijktijdige herhaling kan tijdens het boeken al zijn afgerond
     const intussen = herhaal();
     if (intussen) return intussen;

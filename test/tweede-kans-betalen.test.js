@@ -15,6 +15,7 @@ const tx = require('../server/db');
 const herkans = require('../server/db/herkans');
 const { opzet, save, state } = require('./lib/verzoekdeur');
 const { proefVrijgave } = require('../scripts/lib/proefvrijgave');
+const { haversine } = require('../server/lib/geo');
 
 const niets = () => {}, schoon = (v, n) => String(v == null ? '' : v).slice(0, n || 200);
 let nummer = 0;   // het bewijsvlak is van het hele proces en kent een betaling een keer
@@ -211,4 +212,116 @@ test('rechtstreeks betalen zonder sleutel van de app: na de botsing een betaling
   const r = await w.doe();
   assert.equal(r.status, 200, JSON.stringify(r.body));
   assert.deepEqual([w.bank(), w.bewaard('directBetalingen').map(b => b.bedrag), w.bewaard('directOntvangsten').WINKEL.som, w.bewaard('administratie').length], [1, [900], 900, 1]);
+});
+
+/* EEN RIT IN HET OPENBAAR VERVOER (server/kern/ov en server/kern/pay/dienstboeking.js). De prijs volgt uit waar je in- en
+   uitstapt, en dat instappunt woont alleen in het geheugen van de server. De bus staat hier naast de halte: rekent een
+   tweede poging vanaf de halte, dan is dat een andere prijs. */
+const BUS = { lat: 38.905, lng: 1.428 }, UITSTAP = { lat: 38.915, lng: 1.455 }, VERDEROP = { lat: 38.985, lng: 1.535 };
+async function ovWereld(t, saldo) {
+  let ov;
+  const w = await wereld(t, (kern, req) => {
+    ov = ov || require('../server/kern/ov').maakOv({ ...kern, codenaamVan: () => 'Ibis', notify: niets, haversine, etaMinutes: () => 5 });
+    return req.body.in ? ov.ovHierIn('ibis', BUS) : ov.ovCheckUit('ibis', req.body.hier || UITSTAP, req.body.idem || 'uit-1');
+  }, { saldo, basis: { ovRitten: [], ovVoertuigen: [{ id: 'v1', code: 'OVT', lijnId: 'L1', soort: 'bus', naam: 'Bus 1', ...BUS, at: new Date().toISOString() }],
+    suppliers: [{ code: 'OVT', name: 'Proef OV', type: 'ov', lijnen: [{ id: 'L1', soort: 'bus', naam: 'Kustlijn', tarief: { basis: 180, perKm: 22 },
+      haltes: [{ id: 'h1', naam: 'Stad', lat: 38.908, lng: 1.432 }, { id: 'h2', naam: 'Strand', lat: 38.915, lng: 1.455 }] }] }] } });
+  assert.equal((await w.doe({ in: true })).status, 200);
+  await w.zet(d => { d.administratie = []; });
+  const rit = () => { const r = w.bewaard('ovRitten')[0]; return [r.status, r.prijs, r.km]; };
+  return { ...w, rit, herstart: () => { ov = null; } };
+}
+const ritVan = centen => ['ov', 'lid:Ibis', 'partner:OVT', centen];
+const RIT = 237, KM = 2.6;   // van de bus naar het strand
+
+test('een rit uitchecken uit een saldo dat net genoeg is: na de botsing dezelfde prijs, een keer betaald en niets bijgeladen', async t => {
+  const w = await ovWereld(t, { Ibis: 400 });
+  botst(w, 2);
+  const r = await w.doe();
+  eenKeer(w, r, [ritVan(RIT)]);
+  assert.deepEqual([r.body.prijs, r.body.km, w.rit(), w.bank(), w.saldo('Ibis')], [RIT, KM, ['uit', RIT, KM], 0, 400 - RIT]);
+  assert.equal((await w.doe()).status, 409, 'wie uit is, checkt niet nog eens uit');
+});
+
+test('een rit uitchecken met te weinig saldo: na de botsing een oplading en een rit', async t => {
+  const w = await ovWereld(t, { Ibis: 100 });
+  botst(w, 2);
+  eenKeer(w, await w.doe(), [oplaad('Ibis', 1000), ritVan(RIT)]);
+  assert.deepEqual([w.bank(), w.rit()], [1, ['uit', RIT, KM]]);
+});
+
+for (const [naam, hier, herstart] of [['verderop', VERDEROP, false], ['op dezelfde plek, na een herstart van de server', UITSTAP, true]]) {
+  test('de rit is betaald maar het uitchecken ging verloren: ' + naam + ' alsnog uit, voor wat er betaald is', async t => {
+    const w = await ovWereld(t, { Ibis: 400 });
+    botst(w, 99);
+    assert.equal((await w.doe()).status, 409);
+    assert.deepEqual([w.boekingen(), w.rit()], [[ritVan(RIT)], ['in', null, undefined]], 'betaald, en nog niet uit');
+    w.motor.faal = null;
+    if (herstart) w.herstart();
+    const r = await w.doe({ hier, idem: 'uit-2' });
+    eenKeer(w, r, [ritVan(RIT)]);
+    assert.deepEqual([r.body.prijs, r.body.km, w.rit(), w.bank()], [RIT, KM, ['uit', RIT, KM], 0]);
+  });
+}
+
+test('weigerde de bank, dan staat de prijs niet vast: wie doorrijdt, betaalt de hele rit', async t => {
+  const w = await ovWereld(t, {});
+  w.rail.stand = 'geweigerd';
+  assert.equal((await w.doe()).status, 402);
+  assert.deepEqual([w.boekingen(), w.rit()], [[], ['in', null, undefined]]);
+  w.rail.stand = 'betaald';
+  const r = await w.doe({ hier: VERDEROP });
+  assert.equal(r.status, 200, JSON.stringify(r.body));
+  assert.deepEqual([r.body.km, r.body.prijs, w.boekingen()], [12.8, 462, [oplaad('Ibis', 1000), ritVan(462)]]);
+});
+
+/* Met de losse geldmotor staat de boeking alleen daar vast: de eigen grootboekregel gaat met het verzoek mee, en is na een
+   botsing weg. Dan moet de nieuwe ronde uit zichzelf op hetzelfde bedrag uitkomen. */
+test('met de losse geldmotor rekent de nieuwe ronde precies dezelfde rit na', async t => {
+  const w = await ovWereld(t, { Ibis: 400 }), motor = new Map();
+  w.kern().pay.boekAsync = async b => {
+    const al = motor.get(b.economischeSleutel);
+    if (al) return al === b.centen ? { ok: true, herhaald: true, boeking: { ...b } } : { status: 409, error: 'Deze economische sleutel hoort al bij een andere boeking.' };
+    motor.set(b.economischeSleutel, b.centen);
+    return { ok: true, boeking: { ...b } };
+  };
+  botst(w, 2);
+  const r = await w.doe();
+  assert.deepEqual([r.status, r.body.prijs, w.rit(), [...motor.values()]], [200, RIT, ['uit', RIT, KM], [RIT]], JSON.stringify(r.body));
+});
+
+test('een andere weigering dan te weinig saldo laadt niets bij, en blijft staan', async t => {
+  const w = await ovWereld(t, { Ibis: 100 });
+  const { pay } = w.kern(), echt = pay.boekAsync;
+  for (const nee of [{ status: 409, error: 'Deze rekening is geblokkeerd.' }, { status: 503, error: 'Even niet.' }]) {
+    pay.boekAsync = async () => nee;
+    const r = await w.doe();
+    assert.deepEqual([r.status, r.body.error, w.boekingen(), w.bank()], [nee.status, nee.error, [], 0]);
+  }
+  pay.boekAsync = echt;
+  assert.equal((await w.doe()).status, 200);
+});
+
+/* EEN ABONNEMENT OP HETZELFDE VERVOER (server/kern/mobiliteit/abonnement.js). */
+test('een abonnement uit een saldo dat net genoeg is: na de botsing een keer betaald, en ook na een tariefwijziging klopt het', async t => {
+  const afspraak = { id: 'ok1', producten: ['abonnement'], lijnen: ['L1'], abonnementPrijs: 4500, abonnementDagen: 30 };
+  const sessie = { key: 'user-1', tier: 'rtg' };
+  const w = await wereld(t, (kern, req) => {
+    const { db } = kern;
+    return require('../server/kern/mobiliteit/abonnement')({ ...kern, id: p => p + crypto.randomBytes(4).toString('hex'), nu: () => new Date().toISOString(),
+      codenaamVan: () => 'Ibis', findSupplier: code => ({ code, name: 'Proef OV', type: 'ov' }), modAan: () => ({ aan: true }), notify: niets, ensureKaartjes: niets,
+      overeenkomstVoor: () => ({ geldig: true, overeenkomst: afspraak }), magVerkopen: () => ({ mag: true }),
+      kaartenVan: key => db.data.mobKaartjes.filter(k => k.key === key), opslag: { bak: naam => db.data[naam] } })
+      .aboKoop(sessie, { vervoerder: 'OVT', idem: req.body.idem });
+  }, { saldo: { Ibis: 5000 }, basis: { mobKaartjes: [] } });
+  const abo = centen => ['ovabo', 'lid:Ibis', 'partner:OVT', centen];
+  botst(w, 2);
+  eenKeer(w, await w.doe({ idem: 'abo-1' }), [abo(4500)]);
+  assert.deepEqual([w.bank(), w.saldo('Ibis'), w.bewaard('mobKaartjes').map(k => k.prijs)], [0, 500, [4500]]);
+  await w.zet(d => { d.mobKaartjes = []; d.administratie = []; d.paySaldi['lid:Ibis'] = 4600; });
+  botst(w, 99);
+  assert.equal((await w.doe({ idem: 'abo-2' })).status, 409);
+  w.motor.faal = null; afspraak.abonnementPrijs = 5200;
+  eenKeer(w, await w.doe({ idem: 'abo-2' }), [abo(4500), abo(4500)]);
+  assert.deepEqual([w.bank(), w.bewaard('mobKaartjes').map(k => k.prijs)], [0, [4500]], 'het abonnement kost wat er betaald is');
 });

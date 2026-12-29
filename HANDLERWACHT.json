@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T13:09:46.600Z",
-  "commit": "3b730446",
+  "op": "2026-12-29T13:56:35.164Z",
+  "commit": "f7270c81",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -707,7 +707,6 @@
     "server/kern/assets/aanvraag.js",
     "server/kern/assets/gebruik.js",
     "server/kern/assets/kantoor.js",
-    "server/kern/assets/uitbetalen.js",
     "server/kern/assets/vergeten.js",
     "server/kern/assets/winkel.js",
     "server/kern/atelier/aiwerk.js",

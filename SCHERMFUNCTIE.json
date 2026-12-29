@@ -3,19 +3,17 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-29",
-    "commit": "01c0a76db"
+    "commit": "05b94cfb6"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-29",
-      "commit": "01c0a76db",
+      "commit": "05b94cfb6",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
-        "boomVuil": true,
-        "ongecommitteInvoer": [
-          "public/shared/interface/world-desktop-home.js"
-        ],
+        "boomVuil": false,
+        "ongecommitteInvoer": [],
         "bestanden": [
           "ROUTEBRON.json",
           "public/apps/access/meaning.js",
@@ -560,6 +558,7 @@
           "public/apps/kantoren-bankingos.js",
           "public/apps/kantoren-collectieboek.js",
           "public/apps/kantoren-commissie.js",
+          "public/apps/kantoren-hoofdboek.js",
           "public/apps/kantoren-moderatie.js",
           "public/apps/kantoren-reisteruggave.js",
           "public/apps/kantoren-reisuitnodiging.js",
@@ -1219,6 +1218,8 @@
           "public/apps/stad.js",
           "public/apps/stadsdoos.html",
           "public/apps/studio-pda.html",
+          "public/apps/table-app.js",
+          "public/apps/table-werkstuk.js",
           "public/apps/table.html",
           "public/apps/techniek.html",
           "public/apps/techniek/techniek-01.js",
@@ -1294,6 +1295,7 @@
           "public/apps/werk/command-herstel.js",
           "public/apps/werk/command.js",
           "public/apps/werk/contract-beheer.js",
+          "public/apps/werk/instelling.js",
           "public/apps/werk/kern.js",
           "public/apps/werk/klant-contacten.js",
           "public/apps/werk/merk.js",
@@ -9424,7 +9426,8 @@
         "public/ds/shell.js"
       ],
       "paden": [
-        "/api/office/"
+        "/api/office/",
+        "/api/office/doe/kaart"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -9531,7 +9534,7 @@
         "/api/webauthn"
       ],
       "zonderServer": false,
-      "inkomend": 19,
+      "inkomend": 20,
       "inIndex": 5,
       "inkomendVan": [
         "public/apps/backoffice.html",
@@ -11954,6 +11957,7 @@
         "/api/onderneming/mijn",
         "/api/onderneming/nieuw",
         "/api/onderneming/oprichting/zet",
+        "/api/onderneming/personeelsbudget",
         "/api/onderneming/plan/vastleggen",
         "/api/onderneming/rechtsvorm",
         "/api/onderneming/rechtsvormen",
@@ -13683,7 +13687,7 @@
         "/api/office"
       ],
       "zonderServer": false,
-      "inkomend": 7,
+      "inkomend": 8,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/command.js",
@@ -13692,7 +13696,8 @@
         "public/apps/project-room.js",
         "public/apps/rtgone.html",
         "server/kern/appgids-data/besturing-en-verantwoording.js",
-        "server/kern/werkplek-kantoren-onderbouw.js"
+        "server/kern/werkplek-kantoren-onderbouw.js",
+        "server/middleware/eigen-instelling.js"
       ]
     },
     {
@@ -14570,14 +14575,7 @@
       "schrijft": "onbekend",
       "schil": [],
       "paden": [
-        "/api/member/rechterhand/ai",
-        "/api/member/rechterhand/table",
-        "/api/member/rechterhand/table/gast",
-        "/api/member/rechterhand/table/gast/weg",
-        "/api/member/rechterhand/table/menu",
-        "/api/member/rechterhand/table/menu/weg",
-        "/api/member/rechterhand/table/weg",
-        "/api/member/rechterhand/table/zet"
+        "/api/member/rechterhand/"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -14651,7 +14649,7 @@
         "/api/techniek"
       ],
       "zonderServer": false,
-      "inkomend": 7,
+      "inkomend": 8,
       "inIndex": 3,
       "inkomendVan": [
         "public/apps/backoffice.html",
@@ -14660,6 +14658,7 @@
         "public/apps/kantoren.html",
         "server/kern/appgids-data/deel2.js",
         "server/kern/werkplek-kantoren-onderbouw.js",
+        "server/middleware/eigen-instelling.js",
         "server/routes/kantoren/techniek.js"
       ]
     },
@@ -15569,6 +15568,8 @@
         "/api/bedrijf/uren/beeld",
         "/api/experience/intent/execute",
         "/api/experience/intent/preview",
+        "/api/sso/instelling",
+        "/api/sso/wissel",
         "/api/tenant/bijstand",
         "/api/tenant/bootstrap",
         "/api/tenant/herstelproef",
@@ -15581,12 +15582,13 @@
         "/api/",
         "/api/bedrijf",
         "/api/experience",
+        "/api/sso",
         "/api/tenant",
         "/api/werk-gast",
         "/api/werk-leverancier"
       ],
       "zonderServer": false,
-      "inkomend": 25,
+      "inkomend": 27,
       "inIndex": 8,
       "inkomendVan": [
         "public/apps/app-main/app-main-24.js",

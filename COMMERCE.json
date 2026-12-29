@@ -17,12 +17,12 @@
     "wagenVormen": 38,
     "wagenVormenUniek": 35,
     "wagenDomeinen": 22,
-    "optellingen": 150,
+    "optellingen": 149,
     "optelDomeinen": 69,
     "optelCenten": 75,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 70
+    "optelOnbekend": 69
   },
   "envelop": [
     "aantal",
@@ -3112,12 +3112,12 @@
   "optelling": [
     {
       "domein": "kern/onderneming",
-      "plekken": 10,
+      "plekken": 9,
       "waar": [
         "server/kern/onderneming/crediteuren.js",
-        "server/kern/onderneming/dagbeeld.js",
         "server/kern/onderneming/debiteuren.js",
-        "server/kern/onderneming/kas.js"
+        "server/kern/onderneming/kas.js",
+        "server/kern/onderneming/klussen.js"
       ]
     },
     {

@@ -13,8 +13,8 @@
   "measured": {
     "capabilities": 229,
     "routes": 5807,
-    "mutationContracts": 5674,
-    "screens": 330
+    "mutationContracts": 5678,
+    "screens": 331
   },
   "classifications": [
     "LOOP_CAPABLE",
@@ -18491,11 +18491,11 @@
       ],
       "behaviourEvidence": {
         "routeCount": 714,
-        "mutationRoutes": 690,
-        "declaredMutationSemantics": 426,
+        "mutationRoutes": 694,
+        "declaredMutationSemantics": 430,
         "sourceFileCount": 120,
         "kernelDependencyCount": 213,
-        "screenCount": 21,
+        "screenCount": 22,
         "sourceFiles": [
           "server/routes/atelierweb.js",
           "server/routes/bankhart.js",
@@ -18548,15 +18548,15 @@
           "public/apps/concierge.html",
           "public/apps/foundation/kantoor.html",
           "public/apps/foundation/kwestiekantoor.html",
+          "public/apps/kantoor-geld.html",
           "public/apps/kantoren.html",
           "public/apps/klankwerk-kantoor.html",
           "public/apps/kosten.html",
           "public/apps/magnaat-kantoor.html",
           "public/apps/merken.html",
-          "public/apps/office.html",
-          "public/apps/payroll.html"
+          "public/apps/office.html"
         ],
-        "screensOmitted": 9,
+        "screensOmitted": 10,
         "signals": [
           "decision",
           "feedback",
@@ -20844,14 +20844,16 @@
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/vakbewijs.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/rtgschool.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -23112,7 +23114,7 @@
         "declaredMutationSemantics": 3,
         "sourceFileCount": 3,
         "kernelDependencyCount": 39,
-        "screenCount": 9,
+        "screenCount": 3,
         "sourceFiles": [
           "server/routes/member/persoonlijk-concept.js",
           "server/routes/member/persoonlijk-rahul.js",
@@ -23148,14 +23150,8 @@
         "kernelDependenciesOmitted": 15,
         "screens": [
           "public/apps/app.html",
-          "public/apps/camera.html",
-          "public/apps/gemeente.html",
           "public/apps/living-os.html",
-          "public/apps/mall.html",
-          "public/apps/muziek.html",
-          "public/apps/overheid.html",
-          "public/apps/reizen.html",
-          "public/apps/uitgaan.html"
+          "public/apps/reizen.html"
         ],
         "screensOmitted": 0,
         "signals": [
@@ -27107,7 +27103,7 @@
         "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 8,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/bank.js"
         ],
@@ -27123,7 +27119,9 @@
           "server/kern/tijdzone.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/geld.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",

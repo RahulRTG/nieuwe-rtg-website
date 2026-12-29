@@ -925,7 +925,7 @@ omlaag.
 
 ## `shared/rahul-tab/brengen.js`
 
-`public/shared/rahul-tab/brengen/` -- 3 delen, 305 regels in de delen
+`public/shared/rahul-tab/brengen/` -- 3 delen, 309 regels in de delen
 
 | deel | onderwerp |
 |---|---|

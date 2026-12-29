@@ -13,7 +13,7 @@ omlaag.
 
 ## `apps/agenda/app.js`
 
-`public/apps/agenda/app/` -- 3 delen, 236 regels in de delen
+`public/apps/agenda/app/` -- 3 delen, 244 regels in de delen
 
 | deel | onderwerp |
 |---|---|

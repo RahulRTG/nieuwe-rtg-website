@@ -37,7 +37,7 @@
       window.RTGAgendaContext.zet(eco ? null : open);
       var uitnodiging = !!open.van && !eco;
       $('#afBewaar').setAttribute('data-rtg-action-state', 'idle');
-      window.RTGDailyFields.set($('#afKop'), eco ? 'readOnlyAppointment' : open.id ? 'appointment' : 'newAppointmentHeading');
+      bronbediening();
       $('#afTitel').value = open.titel || '';
       $('#afDatum').value = open.datum || '';
       $('#afPlek').value = open.plek || '';
@@ -47,19 +47,23 @@
       $('#afHerhaalTot').value = open.herhaalTot || '';
       $('#afHerinner').value = open.herinner == null ? '' : String(open.herinner);
       $('#afNotitie').value = open.notitie || '';
-      $('#afWeg').hidden = !(open.id && !eco);
       // een uitnodiging bewerkt u niet: u zegt ja of nee, en de organisator
       // houdt de afspraak zelf bij
       $('#uitnodigingBlok').hidden = !uitnodiging;
       if (uitnodiging) $('#uitnodigingTekst').textContent = 'Uitnodiging van ' + open.van +
         (open.status === 'ja' ? ' · u zei: ik kom.' : open.status === 'nee' ? ' · u zei: ik kom niet.' : ' · nog niet beantwoord.');
       zetVelden(!eco && !uitnodiging);
-      $('#deelBlok').hidden = !(open.id && !eco && !uitnodiging);
-      // de Vergaderruimte (RTG Meet): voor de organisator en de genodigden
-      $('#afMeet').hidden = !(open.id && !eco);
       tekenDeelnemers();
       $('#afScrim').classList.add('open');
       if (!eco && !uitnodiging) $('#afTitel').focus();
+    }
+    function bronbediening() {
+      var eco = open.bron === 'boeking', uitnodiging = !!open.van && !eco;
+      window.RTGDailyFields.set($('#afKop'), eco ? 'readOnlyAppointment' : open.id ? 'appointment' : 'newAppointmentHeading');
+      $('#afWeg').hidden = !(open.id && !eco);
+      $('#deelBlok').hidden = !(open.id && !eco && !uitnodiging);
+      // Meet blijft bij de organisator en diens eigen uitnodigingskopie.
+      $('#afMeet').hidden = !(open.id && !eco);
     }
     function dicht() { beurt += 1; $('#afScrim').classList.remove('open'); open = null; window.RTGAgendaContext.zet(null); }
     window.RTGSideSheet.attach($('#afScrim'), dicht);
@@ -93,6 +97,7 @@
         }
         if (invoer() !== ingestuurd) {
           open.id = r.body.id; open.revisie = r.body.revisie; knop.setAttribute('data-rtg-action-state', 'idle');
+          bronbediening(); window.RTGAgendaContext.zet({ id: open.id, titel: b.titel });
           meld('Bewaard. Uw nieuwe wijzigingen staan nog open.'); herlaad(); return;
         }
         knop.setAttribute('data-rtg-action-state', 'success');

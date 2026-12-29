@@ -16,7 +16,16 @@
     return window.RTGOperation.requestJson(window.fetch.bind(window), '/api/agenda/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
-    }).then(function (r) { return zelfde() ? r : sessieFout(); });
+    }).then(function (r) {
+      if (!zelfde()) return sessieFout();
+      var b = r.body || {}, bevestigd = pad === 'ai' ? b.gedaan === true && b.handmatig !== true :
+        ['bewaar', 'toevoegen', 'wijzig', 'verwijder', 'uitnodig', 'antwoord'].indexOf(pad) !== -1 && b.ok === true;
+      // Alleen invalidatie; de widget leest zelf opnieuw bij Agenda. De
+      // broncontext van een open editor blijft bij diens eigen paneelbeurt.
+      if (r.status === 200 && !b.error && bevestigd)
+        document.dispatchEvent(new CustomEvent('rtg-widget-changed', { detail: { id: 'agenda' } }));
+      return r;
+    });
   };
   var meldT; var meld = function (t) {
     var m = $('#melding'); m.textContent = t; m.classList.add('zie');
@@ -82,7 +91,6 @@
     });
   }
   window.addEventListener('rtglang', teken);
-
   // De lijst vindt de huidige basisdatum; bereik levert het actuele pro-record.
   // Een widgetmoment is nooit zelfstandig de schrijfdatum van een hele reeks.
   var hervatten = false;

@@ -51,3 +51,30 @@ test('scroll laat alleen vrije lippen over; openen, invoer en moduswisseling beh
   assert.equal(await page.locator('.ds-edge').getAttribute('data-ds-ingeklapt'), null);
   await page.close();
 });
+
+
+test('ingeklapte Edge behoudt focus bij openen en sluiten van een nieuw actieblad', { skip }, async () => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 650 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    await page.goto(srv.base + '/apps/reizen.html');
+    await page.waitForSelector('.ds-edge__balk');
+    await page.evaluate(() => {
+      const vloer = document.createElement('div'); vloer.style.height = '1800px'; document.body.append(vloer);
+      window.scrollTo(0, 300);
+    });
+    await page.waitForSelector('.ds-edge[data-ds-ingeklapt]');
+    await page.evaluate(() => {
+      const inhoud = document.createElement('div'), veld = document.createElement('input');
+      veld.setAttribute('aria-label', 'Actie voorbereiden'); inhoud.append(veld);
+      RTGDs.edge.delen.openBlad('Voorbereiding', document.querySelector('.ds-edge__ontvouw'), inhoud);
+    });
+    await page.waitForFunction(() => !document.querySelector('.ds-edge').hasAttribute('data-ds-ingeklapt'));
+    const veld = page.getByRole('textbox', { name: 'Actie voorbereiden', exact: true });
+    assert.equal(await veld.evaluate(e => e === document.activeElement), true, 'automatisch ontvouwen mag de focus van het blad niet afpakken');
+    await page.keyboard.type('Mijn bestemming');
+    assert.equal(await veld.inputValue(), 'Mijn bestemming');
+    await page.keyboard.press('Escape');
+    assert.equal(await page.locator('#dsEdgeBlad').isVisible(), false);
+    assert.equal(await page.evaluate(() => document.activeElement.closest('.ds-edge__balk') !== null), true, 'sluiten keert terug naar zichtbare bediening');
+  } finally { await page.close(); }
+});

@@ -12,7 +12,7 @@
     balk.id = 'dsEdgeBalk';
     edge.appendChild(knop);
     var dicht = false, laatste = 0, posities = new WeakMap();
-    function open() {
+    function open(viaKnop) {
       if (!dicht) return;
       dicht = false;
       edge.removeAttribute('data-ds-ingeklapt');
@@ -22,9 +22,11 @@
       knop.setAttribute('aria-expanded', 'true');
       laatste = Date.now();
       var midden = balk.querySelector('[data-ds-edge="rahul"]') || balk.querySelector('button,a,input');
-      if (midden) midden.focus({ preventScroll: true });
+      // Een automatisch geopend blad of invoerveld heeft zijn focus al.
+      // Alleen een bewuste tik op de lippen verplaatst die naar de balk.
+      if (viaKnop && midden) midden.focus({ preventScroll: true });
     }
-    knop.addEventListener('click', open);
+    knop.addEventListener('click', function () { open(true); });
     function scroll(ev) {
       var bron = ev.target === d ? d.scrollingElement : ev.target;
       if (!bron || edge.contains(bron)) return;
@@ -45,7 +47,7 @@
     // Een domein kan tijdens het scrollen een bericht- of objectmodus openen.
     // Die nieuwe bediening mag niet achter de ingeklapte navigatie verdwijnen.
     new MutationObserver(function () {
-      if (dicht && (balk.dataset.dsModus !== 'navigatie' || !blad.hidden)) open();
+      if (dicht && (balk.dataset.dsModus !== 'navigatie' || !blad.hidden)) open(false);
     }).observe(edge, { subtree: true, attributes: true, attributeFilter: ['data-ds-modus', 'hidden'] });
   };
 }(window, document));

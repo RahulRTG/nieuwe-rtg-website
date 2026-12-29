@@ -4259,3 +4259,24 @@ en de overige open afsluitcriteria blijven afzonderlijk staan.
 
 De afsluitende repositorycontrole slaagt met **78/78 regels**. De 912 verlopen
 APPWERKT-bewijzen blijven gemeld; deze wijziging is niet gedeployd.
+
+## Gedeelde Edge — focus bij automatisch ontvouwen (29 december 2026)
+
+Wanneer een actieblad opende terwijl de navigatie was ingeklapt, verplaatste
+het automatische ontvouwen de focus opnieuw naar de balk. De invoer in het
+blad verloor daardoor zijn toetsenbordfocus. Automatisch ontvouwen behoudt
+nu de focus die het blad zelf heeft gezet; een bewuste tik op de lippen geeft
+nog steeds focus aan de zichtbare balk. Escape keert terug naar zichtbare
+bediening wanneer de oorspronkelijke lippenknop inmiddels verborgen is.
+
+De echte browserproef controleert inklappen, programmatisch openen van een
+voorbereidingsveld, direct typen en sluiten met Escape. Samen met de bestaande
+Edge-proeven slagen lokaal **33/33 tests**, zonder skips. Build geslaagd.
+Er zijn in deze reparatie geen extra schermen gemigreerd: de laatst gemeten
+stand blijft **311/330 productroutes**, met **19 resterend**. De reparatie zit
+in de gedeelde Edge-presentatie, zonder wijziging aan uitvoeringsbevoegdheden.
+Logs: `.review/edge-focus-tests.log`, `.review/edge-focus-build.log` en
+`.review/edge-focus-check.log`. Productiekwalificatie blijft afzonderlijk.
+
+Afsluitende controle: **78/78 repositoryregels geslaagd**; DS-controle zonder
+schendingen. De bestaande 912 verlopen APPWERKT-bewijzen blijven een melding.

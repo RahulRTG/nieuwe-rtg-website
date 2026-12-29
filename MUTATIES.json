@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T06:48:09.859Z",
-    "commit": "a24860804",
+    "op": "2026-12-29T06:48:41.061Z",
+    "commit": "d2cfc1905",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -21421,6 +21421,13 @@
       "gezakt": 17,
       "scherp": "gezakt"
     },
+    "schoollestekst.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "schoolmeelezen.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21461,6 +21468,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "schoolreactie.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "schoolrest.test.js": {

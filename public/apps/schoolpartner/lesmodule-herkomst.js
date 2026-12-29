@@ -10,6 +10,12 @@ window.SPart.herkomst = (function () {
   var GROND = { 'open-licentie': 'Open licentie', licentie: 'Licentie van de school', 'eigen-werk': 'Eigen werk' };
   function esc(t) { return window.SPart.esc(t); }
 
+  // waaruit de docent kiest; een mondelinge toets kan niet in een les
+  var LIJST = { opdracht: ['/school/opdracht/lijst', 'opdrachten'], toets: ['/school/toets/lijst', 'toetsen'], tekst: ['/school/tekst/lijst', 'teksten'] };
+  function keuzes(s) {
+    return window.SPart.kl(LIJST[s][0]).then(function (r) { return (r.body[LIJST[s][1]] || []).filter(function (t) { return t.soort !== 'mo'; }); });
+  }
+
   // een tekst uit LibraryOS: de maker biedt hem aan, de docent leest hem eerst
   function lezen(s) {
     if (s.soort !== 'tekst') return '';
@@ -57,5 +63,5 @@ window.SPart.herkomst = (function () {
       });
     });
   }
-  return { velden: velden, lezen: lezen, kaal: kaal, lees: lees, regel: regel, knop: knop, bind: bind };
+  return { velden: velden, lezen: lezen, keuzes: keuzes, kaal: kaal, lees: lees, regel: regel, knop: knop, bind: bind };
 })();

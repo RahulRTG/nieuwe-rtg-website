@@ -6,7 +6,7 @@ const source=html.slice(html.indexOf('  function api(pad, body)'),html.indexOf('
 function fixture(){
  let current=true,reply;const signals=[],requests=[],document=new EventTarget();
  document.addEventListener('rtg-widget-changed',e=>signals.push(e.detail));
- const context={window:{RTGCommContext:true},RTGCommContext:{sessieActueel:()=>current},document,CustomEvent,token:'eerste',
+ const context={window:{RTGCommContext:true},RTGCommContext:{sessieActueel:()=>current},document,CustomEvent,token:'eerste',staat:{context:'alles'},
  fetch:(url,options)=>{requests.push({url,options});return new Promise(r=>reply=r);}};
  vm.runInNewContext(source,context);
  return {api:context.api,signals,requests,change:()=>current=false,

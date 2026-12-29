@@ -3,7 +3,7 @@
    bij hun bestaande registers. De historische nulmeting blijft intact. */
 'use strict';
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
-const ROOT = path.join(__dirname, '..'), TARGET = 'WIDGET-INVENTARIS.json';
+const ROOT = path.join(__dirname, '..'), TARGET = 'docs/widget-inventaris.json';
 const INPUTS = ['public/shared/interface/world-widget-catalog.json', 'SCHERMEIGENAAR.json',
   'EXPERIENCEWERKT.json', 'public/shared/interface/world-widget-data.js'];
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');

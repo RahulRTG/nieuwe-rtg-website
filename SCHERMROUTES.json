@@ -3,14 +3,12 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "01c0a76db",
+  "commit": "9cdbc1d9e",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": true,
-   "ongecommitteInvoer": [
-    "public/shared/interface/world-desktop-home.js"
-   ],
+   "ongecommitteInvoer": [],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
@@ -555,6 +553,7 @@
     "public/apps/kantoren-bankingos.js",
     "public/apps/kantoren-collectieboek.js",
     "public/apps/kantoren-commissie.js",
+    "public/apps/kantoren-hoofdboek.js",
     "public/apps/kantoren-moderatie.js",
     "public/apps/kantoren-reisteruggave.js",
     "public/apps/kantoren-reisuitnodiging.js",
@@ -1214,6 +1213,8 @@
     "public/apps/stad.js",
     "public/apps/stadsdoos.html",
     "public/apps/studio-pda.html",
+    "public/apps/table-app.js",
+    "public/apps/table-werkstuk.js",
     "public/apps/table.html",
     "public/apps/techniek.html",
     "public/apps/techniek/techniek-01.js",
@@ -1289,6 +1290,7 @@
     "public/apps/werk/command-herstel.js",
     "public/apps/werk/command.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/instelling.js",
     "public/apps/werk/kern.js",
     "public/apps/werk/klant-contacten.js",
     "public/apps/werk/merk.js",
@@ -2401,8 +2403,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T22:37:44.927Z",
-   "commit": "c48c695c4",
+   "op": "2026-12-29T22:47:45.009Z",
+   "commit": "93828b8dd",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -9577,21 +9579,30 @@
   "bekendePaden": 5842
  },
  "gemeten": {
-  "schermenMetPad": 562,
+  "schermenMetPad": 563,
   "nietGelezen": 0,
-  "exactePaden": 1987,
-  "verwijzingen": 2353,
+  "exactePaden": 1985,
+  "verwijzingen": 2350,
   "voorvoegsels": 101,
   "basisPaden": 3,
-  "doodPad": 0,
-  "doodPadVerwijzingen": 0
+  "doodPad": 2,
+  "doodPadVerwijzingen": 2
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [],
+ "doodPad": [
+  {
+   "pad": "/api/onderneming/personeelsbudget",
+   "scherm": "public/apps/onderneming.html"
+  },
+  {
+   "pad": "/api/sso/instelling",
+   "scherm": "public/apps/werk/instelling.js"
+  }
+ ],
  "nietGelezen": [],
  "perPad": [
   {
@@ -9632,21 +9643,6 @@
    "aantal": 9
   },
   {
-   "pad": "/api/member/rechterhand/ai",
-   "schermen": [
-    "public/apps/cellier.html",
-    "public/apps/cercle.html",
-    "public/apps/entourage.html",
-    "public/apps/garderobe.html",
-    "public/apps/geld/logboekb.js",
-    "public/apps/geld/mecenaatb.js",
-    "public/apps/geld/nalatenschapb.js",
-    "public/apps/maison.html",
-    "public/apps/table.html"
-   ],
-   "aantal": 9
-  },
-  {
    "pad": "/api/supplier/login",
    "schermen": [
     "public/apps/belastingkantoor.html",
@@ -9671,6 +9667,20 @@
     "public/apps/rijksloket.html",
     "public/apps/sportclub.html",
     "public/apps/werkvloer.js"
+   ],
+   "aantal": 8
+  },
+  {
+   "pad": "/api/member/rechterhand/ai",
+   "schermen": [
+    "public/apps/cellier.html",
+    "public/apps/cercle.html",
+    "public/apps/entourage.html",
+    "public/apps/garderobe.html",
+    "public/apps/geld/logboekb.js",
+    "public/apps/geld/mecenaatb.js",
+    "public/apps/geld/nalatenschapb.js",
+    "public/apps/maison.html"
    ],
    "aantal": 8
   },
@@ -11333,14 +11343,6 @@
    "aantal": 2
   },
   {
-   "pad": "/api/member/rechterhand/table",
-   "schermen": [
-    "public/apps/table.html",
-    "public/shared/interface/world-widget-data.js"
-   ],
-   "aantal": 2
-  },
-  {
    "pad": "/api/techniek/toegang",
    "schermen": [
     "public/apps/techniek/techniek-01.js",
@@ -11441,6 +11443,14 @@
    "schermen": [
     "public/apps/vluchten-net.js",
     "public/apps/vluchten-overzicht.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/logout",
+   "schermen": [
+    "public/apps/werk/instelling.js",
+    "public/shared/appshell.js"
    ],
    "aantal": 2
   },
@@ -16324,6 +16334,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/office/doe/kaart",
+   "schermen": [
+    "public/apps/kantoor-geld/kern.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/labfonds/boardroom",
    "schermen": [
     "public/apps/kantoren.html"
@@ -18992,6 +19009,13 @@
   },
   {
    "pad": "/api/onderneming/oprichting/zet",
+   "schermen": [
+    "public/apps/onderneming.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/onderneming/personeelsbudget",
    "schermen": [
     "public/apps/onderneming.html"
    ],
@@ -21959,48 +21983,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/member/rechterhand/table/gast",
-   "schermen": [
-    "public/apps/table.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/table/gast/weg",
-   "schermen": [
-    "public/apps/table.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/table/menu",
-   "schermen": [
-    "public/apps/table.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/table/menu/weg",
-   "schermen": [
-    "public/apps/table.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/table/weg",
-   "schermen": [
-    "public/apps/table.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/table/zet",
-   "schermen": [
-    "public/apps/table.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/techniek/ai",
    "schermen": [
     "public/apps/techniek/techniek-01.js"
@@ -22981,6 +22963,20 @@
    "aantal": 1
   },
   {
+   "pad": "/api/sso/instelling",
+   "schermen": [
+    "public/apps/werk/instelling.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/sso/wissel",
+   "schermen": [
+    "public/apps/werk/instelling.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/bedrijf/klant",
    "schermen": [
     "public/apps/werk/klant-contacten.js"
@@ -23345,13 +23341,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/logout",
-   "schermen": [
-    "public/shared/appshell.js"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/appstore",
    "schermen": [
     "public/shared/appstore-feedback.js"
@@ -23626,6 +23615,13 @@
   },
   {
    "pad": "/api/member/rechterhand/attenties",
+   "schermen": [
+    "public/shared/interface/world-widget-data.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/rechterhand/table",
    "schermen": [
     "public/shared/interface/world-widget-data.js"
    ],
@@ -26461,7 +26457,9 @@
   },
   {
    "bestand": "public/apps/kantoor-geld/kern.js",
-   "exact": [],
+   "exact": [
+    "/api/office/doe/kaart"
+   ],
    "voorvoegsels": [
     "/api/office/"
    ]
@@ -27662,6 +27660,7 @@
     "/api/onderneming/mijn",
     "/api/onderneming/nieuw",
     "/api/onderneming/oprichting/zet",
+    "/api/onderneming/personeelsbudget",
     "/api/onderneming/plan/vastleggen",
     "/api/onderneming/rechtsvorm",
     "/api/onderneming/rechtsvormen",
@@ -29014,33 +29013,10 @@
    ]
   },
   {
-   "bestand": "public/apps/table.html",
-   "exact": [
-    "/api/member/rechterhand/ai",
-    "/api/member/rechterhand/table",
-    "/api/member/rechterhand/table/gast",
-    "/api/member/rechterhand/table/gast/weg",
-    "/api/member/rechterhand/table/menu",
-    "/api/member/rechterhand/table/menu/weg",
-    "/api/member/rechterhand/table/weg",
-    "/api/member/rechterhand/table/zet"
-   ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/member/rechterhand/",
-     "exactePaden": [
-      "/api/member/rechterhand/ai",
-      "/api/member/rechterhand/table",
-      "/api/member/rechterhand/table/gast",
-      "/api/member/rechterhand/table/gast/weg",
-      "/api/member/rechterhand/table/menu",
-      "/api/member/rechterhand/table/menu/weg",
-      "/api/member/rechterhand/table/weg",
-      "/api/member/rechterhand/table/zet"
-     ]
-    }
+   "bestand": "public/apps/table-app.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/member/rechterhand/"
    ]
   },
   {
@@ -29529,6 +29505,15 @@
    "exact": [
     "/api/experience/intent/execute",
     "/api/experience/intent/preview"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/instelling.js",
+   "exact": [
+    "/api/logout",
+    "/api/sso/instelling",
+    "/api/sso/wissel"
    ],
    "voorvoegsels": []
   },

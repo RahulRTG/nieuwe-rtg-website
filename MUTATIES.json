@@ -1,8 +1,8 @@
 {
   "stempel": {
-    "op": "2026-12-29T13:29:33.214Z",
-    "commit": "d0fde38ae",
-    "boomVuil": false,
+    "op": "2026-12-29T15:15:46.926Z",
+    "commit": "69ec47246",
+    "boomVuil": true,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v22.24.0"
@@ -27306,6 +27306,28 @@
       "module": "server/kern/luchthaven/verkoop-opgave.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "verkoopafspraak.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
+    },
+    "verkoopafspraak.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 6,
+      "scherp": "gezakt"
+    },
+    "verkoopcommissie.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/commissiematrix.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 11,
       "geprobeerd": 1
     },
     "verraad.test.js": {

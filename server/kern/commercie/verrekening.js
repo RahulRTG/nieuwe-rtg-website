@@ -32,7 +32,7 @@
 
    EN HET BOEKT NOOIT TWEE KEER. Elke bron draagt zijn eigen stempel zodra hij is
    verrekend (`voordeelOpbouw.status`, `verrekenRef`, de allocatie-status); een
-   ronde die twee keer draait, vindt de tweede keer niets. */
+   ronde die opnieuw draait, vindt niets meer. */
 'use strict';
 
 /* Tijd komt uit de tijdmachine en niet van het besturingssysteem: alleen zo is

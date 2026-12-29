@@ -52,7 +52,7 @@ function ploeg(b, precies) {
     (p.open === null ? '. Of er iemand is uitgevallen, kan ik nu niet lezen.' : p.open ? '; ' + tel(p.open, 'dienst staat', 'diensten staan') + ' open door afwezigheid.' : '.');
 }
 
-function budget(b, precies) {
+function budgetzin(b, precies) {
   const p = b.personeelsbudget;
   if (!p) return null;
   if (!p.gemeten) return precies ? p.reden + (p.budget ? ' Uw personeelsbudget is ' + euro(p.budget) + '.' : '') : null;
@@ -61,7 +61,7 @@ function budget(b, precies) {
     (p.over < 0 ? '. Dat is ' + euro(-p.over) + ' te veel.' : '.') + (precies ? ' ' + p.grondslag : '');
 }
 
-function voorraad(b, precies) {
+function voorraadzin(b, precies) {
   const v = b.voorraad;
   if (!v || !v.delen.some(d => d.laag !== null)) return precies ? 'Van uw zaak is geen voorraad met een bestelpunt bekend.' : null;
   const namen = v.delen.flatMap(d => d.laagRijen || []).slice(0, 3).map(r => r.naam);
@@ -72,9 +72,9 @@ function voorraad(b, precies) {
 const DELEN = [
   { id: 'omzet', past: /\bomzet\b/i, zeg: omzet },
   { id: 'facturen', past: /\b(openstaande|verlopen|onbetaalde|te late) facturen\b|\bdebiteuren\b/i, zeg: facturen },
-  { id: 'budget', past: /\b(personeelsbudget|personeelskosten|loonkosten)\b/i, zeg: budget },
+  { id: 'budget', past: /\b(personeelsbudget|personeelskosten|loonkosten)\b/i, zeg: budgetzin },
   { id: 'ploeg', past: /\bbezetting\b|\bpersoneel\b.*\b(ingepland|vandaag)\b|\bopen diensten\b/i, zeg: ploeg },
-  { id: 'voorraad', past: /\b(mijn|onze|lage) voorraad\b|\bvoorraad\b.*\b(laag|op peil)\b/i, zeg: voorraad }
+  { id: 'voorraad', past: /\b(mijn|onze|lage) voorraad\b|\bvoorraad\b.*\b(laag|op peil)\b/i, zeg: voorraadzin }
 ];
 
 /* Waar de vraag over gaat: 'alles', een lijst onderwerpen, of null als het geen vraag

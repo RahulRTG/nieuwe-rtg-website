@@ -51,12 +51,11 @@ function omzetmaand(zaak, bronnen, wanneer, sinds) {
 /* De bronnen van een zaak, met het moment vanaf waar ze samen compleet zijn. */
 function maakOmzetVan({ db, ordersVanZaak, boekingenVanZaak }) {
   const { volledigSinds } = require('../kassa/bonlade');
-  const { grensVan } = require('../../archiefregels');
+  const { omzetbronnen } = require('../fiscaal');
   return (zaak, wanneer) => {
-    const kassabonnen = (db.data.posSales || {})[zaak.code] || [];
-    const archief = new Date(grensVan(db.data)).toISOString(), lade = volledigSinds(kassabonnen);
-    return omzetmaand(zaak, { orders: ordersVanZaak(zaak.code), boekingen: boekingenVanZaak(zaak.code),
-      ritten: db.data.rides, kassabonnen }, wanneer, lade && lade > archief ? lade : archief);
+    const bronnen = { ...omzetbronnen(db, zaak), orders: ordersVanZaak(zaak.code), boekingen: boekingenVanZaak(zaak.code) };
+    const archief = new Date(bronnen.archief).toISOString(), lade = volledigSinds(bronnen.kassabonnen);
+    return omzetmaand(zaak, bronnen, wanneer, lade && lade > archief ? lade : archief);
   };
 }
 

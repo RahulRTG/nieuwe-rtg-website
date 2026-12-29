@@ -60,9 +60,7 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
     // de maand van het huis, zoals op de factuur; zie ./maandomzet.js
     const maand = datumIn().slice(0, 7), inMaand = inMaandVan(maand);
     const btw = maandomzet(s, landCode, maand, {
-      caps: db.capsVan(s), orders: db.data.orders,
-      kassabonnen: db.data.posSales[s.code] || [],
-      ritten: db.data.rides, boekingen: db.data.boekingen
+      caps: db.capsVan(s), ...omzetbronnen(db, s)
     });
     /* Cadeaukaarten (meervoudig inwisselbaar): het btw-moment is de INWISSELING,
        niet de verkoop -- de verkoop is een schuld aan de klant.
@@ -126,4 +124,13 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
   return { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting };
 }
 
-module.exports = { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP, maakFiscaal, zzpBerekening };
+/* De rijen waar de omzet van een zaak in staat (./omzetposten.js). Een leesplek, ook voor het
+   beeld van de onderneming. */
+function omzetbronnen(db, s) {
+  return { orders: db.data.orders, kassabonnen: (db.data.posSales || {})[s.code] || [],
+    ritten: db.data.rides, boekingen: db.data.boekingen,
+    /* Wat ouder is, kan naar het archief zijn verhuisd. */
+    archief: require('../../archiefregels').grensVan(db.data) };
+}
+
+module.exports = { omzetbronnen, FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP, maakFiscaal, zzpBerekening };

@@ -124,6 +124,11 @@ function bepaalBasis() { return zoekBasis(WORTEL, arg('--basis', process.env.RTG
 
 /* ------------------------------------------------- de bestanden en hun twee versies */
 
+/* MET -z (herstelronde 6). Zonder die vlag zet git een pad met een
+   niet-ASCII-teken tussen aanhalingstekens, met het teken als octale reeks
+   (core.quotepath staat standaard aan, ook op de runner): `"public/\303\251.html"`
+   begon dan niet met public/, en geen regel keurde het. Met -z staat elk pad
+   letterlijk, gescheiden door NUL, en een hernoeming als drie velden. */
 function gewijzigdeBestanden(basis) {
   // Een hernoeming behoudt haar oude basis; ongevolgd nieuw werk telt mee.
   // Verwijdering is geen nieuweschuldmeting en blijft buiten deze poort.

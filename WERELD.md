@@ -75,6 +75,9 @@ weer in de weg.
 *Waar dat staat:* `shared/command/beginscherm.js` (eigen bestand; de werelden
 komen uit `o.werelden()`, dezelfde bron als de bank, en de ingang opent de
 bestaande balk van Rahul — geen tweede lijst, geen tweede pad).
+De vorm staat in `public/ds/componenten/begin.css` en nergens anders; hij volgt
+dezelfde weergave als de Edge (Licht, Donker, RTG Bordeaux). De rij met open
+bladen verschijnt pas als er een blad open is.
 *Wat het bewaakt:* `npm run eersteminuut` (`EERSTEMINUUT.json`), met de tand
 `eersteMinuutGezakt` in `NORM.json` op nul: die mag alleen omlaag.
 

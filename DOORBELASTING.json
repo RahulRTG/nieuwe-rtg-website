@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T20:04:52.839Z",
-    "commit": "a68e31e03c",
+    "op": "2026-12-27T17:55:48.673Z",
+    "commit": "89fe34d75",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 3,
     "instrument": "scripts/doorbelasting.js",
-    "node": "v22.23.5"
+    "node": "v26.15.0"
   },
   "graad": "gemeten",
   "wat": "of de doorbelasting van RTG aantoonbaar te classificeren is: per vorm en per euro",
@@ -21,66 +21,116 @@
   ],
   "regel": "onbekend is een uitkomst en nooit een aanname: een bedrag zonder aantoonbare herkomst wordt niet naar rtgEigen of derdePartij geduwd, want beide fouten zijn onzichtbaar en komen allebei iemand goed uit",
   "vorm": {
-    "vormenTotaal": 1718,
-    "geldvormen": 225,
-    "volgbaar": 43,
+    "vormenTotaal": 2352,
+    "geldvormen": 325,
+    "volgbaar": 93,
     "perHerkomstveld": {
-      "bron": 23,
-      "provider": 1,
-      "herkomst": 4,
-      "aanbieder": 8,
-      "leverancier": 8,
+      "bron": 66,
+      "provider": 2,
+      "herkomst": 7,
+      "aanbieder": 19,
+      "leverancier": 11,
       "economischeHerkomst": 4
     },
-    "nietVolgbaar": 182,
+    "nietVolgbaar": 232,
     "volgbareModules": [
+      "server/bedrijf/praktijk-werk.js",
+      "server/bedrijf/praktijk-werk.js",
       "server/kern/appbieb.js",
       "server/kern/bank/afstembron.js",
+      "server/kern/bestemmingsaanbod.js",
+      "server/kern/bestemmingsaanbod.js",
+      "server/kern/bestemmingsaanbod.js",
+      "server/kern/bestemmingsaanbod.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalopdracht/index.js",
       "server/kern/betaalregie-waarheid.js",
+      "server/kern/betaalwaarheid/beeld.js",
       "server/kern/boerderij.js",
       "server/kern/boerderij/beheer.js",
       "server/kern/boerderij/erf.js",
+      "server/kern/bureau/lus.js",
       "server/kern/cadeaukaart.js",
       "server/kern/commerce/koopbaar.js",
+      "server/kern/commerce/retour.js",
+      "server/kern/commerce/retour.js",
+      "server/kern/eten/orderbeeld-legacy.js",
+      "server/kern/eten/orderbeeld-rekening.js",
       "server/kern/facturatie/posten.js",
       "server/kern/groothandel/assortiment.js",
       "server/kern/horeca/bon-maak.js",
+      "server/kern/horeca/bon-migratie.js",
       "server/kern/horeca/foliolaag.js",
+      "server/kern/horeca/offline.js",
+      "server/kern/horeca/offline.js",
       "server/kern/horeca/schuifvoorstel.js",
       "server/kern/horeca/schuifvoorstel.js",
       "server/kern/horeca/teruggave.js",
       "server/kern/horeca/teruggave.js",
       "server/kern/kosten/providerfactuur.js",
       "server/kern/kosten/providerfactuur.js",
+      "server/kern/luchthaven/order-beeld.js",
+      "server/kern/luchthaven/order-verkoop.js",
+      "server/kern/luchthaven/verbinding-beeld.js",
+      "server/kern/luchthaven/verbinding-beeld.js",
       "server/kern/magnaat-leven/contract.js",
       "server/kern/magnaat-leven/markt.js",
+      "server/kern/magnaat-leven/regels-start.js",
       "server/kern/magnaat-leven/regels.js",
       "server/kern/magnaat-leven/weergave-bedrijf.js",
       "server/kern/magnaat-leven/weergave.js",
+      "server/kern/mall/aanbodrtg.js",
+      "server/kern/mall/aanbodrtg.js",
+      "server/kern/mall/aanbodrtg.js",
+      "server/kern/mall/aanbodrtg.js",
+      "server/kern/mall/aanbodrtg.js",
+      "server/kern/mall/aanbodzaken.js",
+      "server/kern/mall/aanbodzaken.js",
+      "server/kern/mall/aanbodzaken.js",
+      "server/kern/mall/aanbodzaken.js",
+      "server/kern/mall/aanbodzaken.js",
+      "server/kern/mall/aanbodzaken.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
       "server/kern/mall/bestellingen.js",
+      "server/kern/mall/catalogus.js",
       "server/kern/mall/demozaken.js",
       "server/kern/mall/kaart.js",
+      "server/kern/mobiliteit/heelreis-beeld.js",
+      "server/kern/mobiliteit/heelreis-beeld.js",
+      "server/kern/mobiliteit/heelreis-plan.js",
+      "server/kern/mobiliteit/heelreis-stappen.js",
+      "server/kern/mobiliteit/heelreis.js",
+      "server/kern/mobiliteit/heelreis.js",
+      "server/kern/mobiliteit/heelreis.js",
+      "server/kern/mobiliteit/heelreis.js",
       "server/kern/munten.js",
       "server/kern/ov/operatie.js",
       "server/kern/reisbureau-betalingsrijen.js",
       "server/kern/reisbureau-betalingsrijen.js",
+      "server/kern/reisbureau-keten.js",
+      "server/kern/reisbureau-keten.js",
+      "server/kern/reisbureau-ketencontract.js",
       "server/kern/reisbureau-ketencontract.js",
       "server/kern/reisbureau-teruggave.js",
       "server/kern/reisbureau-teruggave.js",
+      "server/kern/reisoverzicht-vlucht.js",
+      "server/kern/reisoverzicht.js",
+      "server/kern/reispolis-lijst.js",
       "server/kern/rtfos/geld-uitgaven.js",
       "server/kern/rtfos/inkoop.js",
+      "server/kern/rtfos/inkoop.js",
+      "server/kern/vakwerk/offertebeeld.js",
+      "server/kern/vakwerk/offertebeeld.js",
+      "server/kern/verblijf/receptie.js",
       "server/kern/wallet.js",
       "server/kern/werkbetaling.js",
       "server/kern/werkplaats.js"
     ],
     "perModule": {
       "server/kern/aanmeldingen": {
-        "geldvormen": 2,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/alpine.js": {
@@ -92,11 +142,11 @@
         "volgbaar": 1
       },
       "server/kern/appstore": {
-        "geldvormen": 1,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/assets": {
-        "geldvormen": 2,
+        "geldvormen": 4,
         "volgbaar": 0
       },
       "server/kern/autoverkoop": {
@@ -111,11 +161,19 @@
         "geldvormen": 1,
         "volgbaar": 0
       },
+      "server/kern/bestemmingsaanbod.js": {
+        "geldvormen": 4,
+        "volgbaar": 4
+      },
       "server/kern/betaalopdracht": {
         "geldvormen": 2,
         "volgbaar": 2
       },
       "server/kern/betaalregie-waarheid.js": {
+        "geldvormen": 1,
+        "volgbaar": 1
+      },
+      "server/kern/betaalwaarheid": {
         "geldvormen": 1,
         "volgbaar": 1
       },
@@ -128,7 +186,11 @@
         "volgbaar": 1
       },
       "server/kern/bureau": {
-        "geldvormen": 4,
+        "geldvormen": 7,
+        "volgbaar": 1
+      },
+      "server/kern/cadeaukaart-toegang.js": {
+        "geldvormen": 1,
         "volgbaar": 0
       },
       "server/kern/cadeaukaart.js": {
@@ -136,7 +198,7 @@
         "volgbaar": 1
       },
       "server/kern/care": {
-        "geldvormen": 4,
+        "geldvormen": 5,
         "volgbaar": 0
       },
       "server/kern/care.js": {
@@ -147,27 +209,35 @@
         "geldvormen": 3,
         "volgbaar": 0
       },
+      "server/kern/comm": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
       "server/kern/command": {
         "geldvormen": 2,
         "volgbaar": 0
       },
       "server/kern/commerce": {
-        "geldvormen": 3,
-        "volgbaar": 1
+        "geldvormen": 6,
+        "volgbaar": 3
       },
       "server/kern/commercie": {
-        "geldvormen": 8,
+        "geldvormen": 11,
         "volgbaar": 0
       },
       "server/kern/eten": {
-        "geldvormen": 3,
-        "volgbaar": 0
+        "geldvormen": 5,
+        "volgbaar": 2
       },
       "server/kern/facturatie": {
-        "geldvormen": 4,
+        "geldvormen": 5,
         "volgbaar": 1
       },
       "server/kern/festival": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
+      "server/kern/fiscaal": {
         "geldvormen": 1,
         "volgbaar": 0
       },
@@ -175,8 +245,12 @@
         "geldvormen": 1,
         "volgbaar": 0
       },
+      "server/kern/fonds.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
       "server/kern/gast": {
-        "geldvormen": 4,
+        "geldvormen": 5,
         "volgbaar": 0
       },
       "server/kern/gebouw.js": {
@@ -184,11 +258,11 @@
         "volgbaar": 0
       },
       "server/kern/geldbeleid": {
-        "geldvormen": 3,
+        "geldvormen": 4,
         "volgbaar": 0
       },
       "server/kern/geldgraaf": {
-        "geldvormen": 1,
+        "geldvormen": 2,
         "volgbaar": 0
       },
       "server/kern/geloofbieb.js": {
@@ -204,23 +278,23 @@
         "volgbaar": 1
       },
       "server/kern/horeca": {
-        "geldvormen": 7,
-        "volgbaar": 6
+        "geldvormen": 13,
+        "volgbaar": 9
       },
       "server/kern/koppel.js": {
-        "geldvormen": 2,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/kosten": {
-        "geldvormen": 2,
+        "geldvormen": 3,
         "volgbaar": 2
       },
       "server/kern/labfonds": {
-        "geldvormen": 2,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/labfonds.js": {
-        "geldvormen": 1,
+        "geldvormen": 2,
         "volgbaar": 0
       },
       "server/kern/levensband": {
@@ -239,6 +313,10 @@
         "geldvormen": 1,
         "volgbaar": 0
       },
+      "server/kern/luchthaven": {
+        "geldvormen": 5,
+        "volgbaar": 4
+      },
       "server/kern/machtiging.js": {
         "geldvormen": 1,
         "volgbaar": 0
@@ -256,51 +334,63 @@
         "volgbaar": 0
       },
       "server/kern/magnaat-leven": {
-        "geldvormen": 5,
-        "volgbaar": 5
+        "geldvormen": 6,
+        "volgbaar": 6
+      },
+      "server/kern/magnaat-trainingslobby.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
       },
       "server/kern/mall": {
-        "geldvormen": 11,
-        "volgbaar": 6
+        "geldvormen": 24,
+        "volgbaar": 18
       },
       "server/kern/marketing": {
         "geldvormen": 1,
         "volgbaar": 0
       },
+      "server/kern/markt.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
       "server/kern/mediaos": {
-        "geldvormen": 2,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/mobiliteit": {
-        "geldvormen": 2,
-        "volgbaar": 0
+        "geldvormen": 12,
+        "volgbaar": 8
       },
       "server/kern/munten.js": {
         "geldvormen": 2,
         "volgbaar": 1
       },
       "server/kern/onderneming": {
-        "geldvormen": 3,
+        "geldvormen": 4,
         "volgbaar": 0
       },
       "server/kern/ov": {
-        "geldvormen": 2,
+        "geldvormen": 3,
         "volgbaar": 1
       },
       "server/kern/overheid": {
+        "geldvormen": 2,
+        "volgbaar": 0
+      },
+      "server/kern/pasladder.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },
       "server/kern/pay": {
-        "geldvormen": 14,
+        "geldvormen": 15,
         "volgbaar": 0
       },
       "server/kern/payroll": {
-        "geldvormen": 1,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/podium": {
-        "geldvormen": 4,
+        "geldvormen": 6,
         "volgbaar": 0
       },
       "server/kern/rechterhand": {
@@ -319,9 +409,17 @@
         "geldvormen": 2,
         "volgbaar": 2
       },
-      "server/kern/reisbureau-ketencontract.js": {
+      "server/kern/reisbureau-keten.js": {
+        "geldvormen": 2,
+        "volgbaar": 2
+      },
+      "server/kern/reisbureau-ketenafrekening.js": {
         "geldvormen": 1,
-        "volgbaar": 1
+        "volgbaar": 0
+      },
+      "server/kern/reisbureau-ketencontract.js": {
+        "geldvormen": 2,
+        "volgbaar": 2
       },
       "server/kern/reisbureau-teruggave.js": {
         "geldvormen": 2,
@@ -330,6 +428,18 @@
       "server/kern/reisbureau.js": {
         "geldvormen": 1,
         "volgbaar": 0
+      },
+      "server/kern/reisoverzicht-vlucht.js": {
+        "geldvormen": 1,
+        "volgbaar": 1
+      },
+      "server/kern/reisoverzicht.js": {
+        "geldvormen": 1,
+        "volgbaar": 1
+      },
+      "server/kern/reispolis-lijst.js": {
+        "geldvormen": 1,
+        "volgbaar": 1
       },
       "server/kern/rijksbieb.js": {
         "geldvormen": 1,
@@ -340,8 +450,8 @@
         "volgbaar": 0
       },
       "server/kern/rtfos": {
-        "geldvormen": 14,
-        "volgbaar": 2
+        "geldvormen": 18,
+        "volgbaar": 3
       },
       "server/kern/rugdekking": {
         "geldvormen": 1,
@@ -368,7 +478,7 @@
         "volgbaar": 0
       },
       "server/kern/thuis": {
-        "geldvormen": 1,
+        "geldvormen": 3,
         "volgbaar": 0
       },
       "server/kern/tiener.js": {
@@ -377,10 +487,14 @@
       },
       "server/kern/vakwerk": {
         "geldvormen": 2,
-        "volgbaar": 0
+        "volgbaar": 2
       },
       "server/kern/verblijf": {
         "geldvormen": 2,
+        "volgbaar": 1
+      },
+      "server/kern/vertegenwoordiging": {
+        "geldvormen": 1,
         "volgbaar": 0
       },
       "server/kern/verzorging": {
@@ -415,11 +529,19 @@
         "geldvormen": 2,
         "volgbaar": 0
       },
+      "server/bedrijf/praktijk-werk.js": {
+        "geldvormen": 2,
+        "volgbaar": 2
+      },
       "server/bedrijf/project.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },
       "server/bedrijf/regelsimulatie.js": {
+        "geldvormen": 1,
+        "volgbaar": 0
+      },
+      "server/bedrijf/uitgavebeeld.js": {
         "geldvormen": 1,
         "volgbaar": 0
       },
@@ -429,6 +551,10 @@
       },
       "server/bedrijf/zaakwerk.js": {
         "geldvormen": 1,
+        "volgbaar": 0
+      },
+      "server/school/bijdrage.js": {
+        "geldvormen": 2,
         "volgbaar": 0
       },
       "server/school/financien-beheer.js": {

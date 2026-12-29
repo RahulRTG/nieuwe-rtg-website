@@ -13,7 +13,7 @@
    keer dat hij valt; 'herinnerdOp' onthoudt per datum dat het seintje al
    geweest is. De timer is unref'd, zodat hij een test nooit wakker houdt. */
 
-module.exports = ({ store }, h) => {
+module.exports = ({ db, store }, h) => {
   const RR = { dag: 'DAILY', week: 'WEEKLY', maand: 'MONTHLY', jaar: 'YEARLY' };
   const escI = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
@@ -81,6 +81,9 @@ module.exports = ({ store }, h) => {
   let timer = null;
   function veeg() {
     try {
+      // Deze ronde is synchroon. Controleer vóór store(), dat zelf een lege
+      // collectie kan maken; een koude start of replica heeft niets te melden.
+      if (!db?.writable || typeof h.opslagKlaar !== 'function' || !h.opslagKlaar()) return;
       const nuMs = Date.now();
       const vandaag = new Date(nuMs).toISOString().slice(0, 10);
       for (const [owner, arr] of Object.entries(store())) {

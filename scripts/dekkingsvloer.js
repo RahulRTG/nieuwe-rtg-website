@@ -64,8 +64,12 @@ function eisen() {
   return uit;
 }
 
+/* Zonder map leest de vloer dekking-scherven in de wortel: daar legt de
+   download van test-volledig in ci.yml de lcov neer. scripts/slotsuite.js leest
+   deze naam en eist dat die download er ook staat (vloerVanKeten). */
+const STANDAARDMAP = 'dekking-scherven';
 const map = ARG.includes('--map') ? ARG[ARG.indexOf('--map') + 1]
-  : (ARG[0] && !ARG[0].startsWith('--') ? ARG[0] : path.join(WORTEL, 'dekking-scherven'));
+  : (ARG[0] && !ARG[0].startsWith('--') ? ARG[0] : path.join(WORTEL, STANDAARDMAP));
 const verwacht = getal('--scherven', 0);
 
 function main() {
@@ -235,4 +239,4 @@ function tel(kaart) {
 }
 
 if (require.main === module) main();
-module.exports = { VLOER: eisen(), voegSamen, tel };
+module.exports = { VLOER: eisen(), STANDAARDMAP, voegSamen, tel };

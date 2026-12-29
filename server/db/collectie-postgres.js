@@ -8,7 +8,11 @@ const verzoekspoor = require('./verzoekspoor');
 const contractVan = require('./collectie-contract');
 
 module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPostgres(sleutel, werk, opties) {
-  const contract = contractVan(sleutel, werk);
+  const contract = contractVan(sleutel, werk, opties);
+  if (contract.vergelijk) {
+    contract.vergelijk.poort(store);
+    sleutel = contract.invoer; opties = contract.opties;
+  }
   const pg = motor();
   /* PG_ONGEZOND, en die code draagt hier betekenis. Deze fout ontstaat juist
      WANNEER de schrijfpoort al dicht staat, dus hij is een gevolg en geen
@@ -26,6 +30,8 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
   const deelnemers = opties && opties.verzoekdeelnemers === true
     ? context.deelnemersMetWerk(context.huidige()) : [];
   const uit = await pg.bewerkCollectie(sleutel, state.getRuweData(), werk, spoor, opties, deelnemers);
+  // Een bevestigde rollback heeft geen eigen commit of geschreven auditspoor.
+  if (require('./collectie-afwijzing').afgewezen(uit)) return uit;
   context.eigenCommit(contract.sleutels);
   verzoekspoor.naVroegeCommit(spoor);
   return uit;

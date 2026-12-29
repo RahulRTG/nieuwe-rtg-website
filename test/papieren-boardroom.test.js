@@ -1,7 +1,7 @@
 /* ============================================================================
    HET PAPIERWERK IN DE BOARDROOM.
 
-   De 18 vragen die alleen een mens kan beantwoorden -- de juridische naam en
+   De 19 vragen die alleen een mens kan beantwoorden -- de juridische naam en
    het KvK-nummer, het privacy-aanspreekpunt, of er een FG is, hoe lang een
    paspoortscan bewaard wordt, welke verwerkers er zijn, en wie er bij een
    datalek om drie uur 's nachts gebeld wordt.
@@ -68,11 +68,11 @@ test.after(() => {
   try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
 });
 
-test('1. de eigenaar ziet alle achttien vragen, met de reden erbij', async () => {
+test('1. de eigenaar ziet alle negentien vragen, met de reden erbij', async () => {
   const r = await api('/api/office/papieren', {}, baas);
   assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 160));
-  assert.equal(r.body.totaal, 18, 'achttien vragen');
-  assert.equal(r.body.open, 18, 'op een verse installatie staat alles open');
+  assert.equal(r.body.totaal, 19, 'negentien vragen');
+  assert.equal(r.body.open, 19, 'op een verse installatie staat alles open');
   assert.equal(r.body.klaar, false);
   assert.ok(r.body.volgende && r.body.volgende.vraag, 'er is een eerstvolgende vraag');
   assert.ok(r.body.volgende.waarom, 'met waarom hij het vraagt -- anders is het een invullijst');
@@ -83,7 +83,7 @@ test('2. invullen, en daarna WIJZIGEN -- allebei via de boardroom', async () => 
   const eerst = await api('/api/office/papieren/antwoord',
     { id: 'privacycontact', waarde: 'Iemand Achternaam, privacy@rtg.example' }, baas);
   assert.equal(eerst.status, 200, JSON.stringify(eerst.body).slice(0, 160));
-  assert.equal(eerst.body.open, 17, 'er staat er een minder open');
+  assert.equal(eerst.body.open, 18, 'er staat er een minder open');
   const regel = eerst.body.regels.find(x => x.id === 'privacycontact');
   assert.equal(regel.status, 'ingevuld');
   assert.match(regel.waarde, /privacy@rtg\.example/);
@@ -96,7 +96,7 @@ test('2. invullen, en daarna WIJZIGEN -- allebei via de boardroom', async () => 
   const na = opnieuw.body.regels.find(x => x.id === 'privacycontact');
   assert.match(na.waarde, /avg@rtg\.example/, 'de nieuwe waarde staat er');
   assert.doesNotMatch(na.waarde, /privacy@rtg\.example/, 'de oude niet meer');
-  assert.equal(opnieuw.body.open, 17, 'bijwerken opent niets opnieuw');
+  assert.equal(opnieuw.body.open, 18, 'bijwerken opent niets opnieuw');
 });
 
 test('3. het spoor zegt WIE en WANNEER, en bewust niet WAT het was', async () => {

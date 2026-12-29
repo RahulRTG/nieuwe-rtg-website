@@ -13,7 +13,7 @@
 'use strict';
 
 const kluis = require('../../kluis');
-const { COLLECTIES, TX_SOORT, klantVan, sleutelVan } = require('./collecties');
+const { COLLECTIES, TX_SOORT, klantVan, sleutelVan, behoudInVenster } = require('./collecties');
 
 /* Ontdubbelen op de SLEUTEL van de collectie, niet op `t.ref`: payBoekingen
    draagt zijn identiteit in `id` en zou hier anders in zijn geheel wegvallen. */
@@ -34,11 +34,12 @@ function veegplan(naam, alle, ruw) {
     const k = String(sleutelVan(naam, t)); m.set(k, (m.get(k) || 0) + 1);
   } return m; };
   const totaal = tel(alle), gekozen = tel(ruw);
-  const items = ruw.filter(t => totaal.get(String(sleutelVan(naam, t))) === gekozen.get(String(sleutelVan(naam, t))));
+  const items = behoudInVenster(naam) ? [] : ruw.filter(t => totaal.get(String(sleutelVan(naam, t))) === gekozen.get(String(sleutelVan(naam, t))));
   const afdrukken = new Map();
   for (const t of items) { const k = JSON.stringify(t); afdrukken.set(k, (afdrukken.get(k) || 0) + 1); }
   function verwijder(verzameling) {
     if (!Array.isArray(verzameling)) throw new Error('tx-collectie ' + naam + ' is geen lijst');
+    if (behoudInVenster(naam)) return 0; // opnieuw bij de autoritatieve verwijdering, na het await
     let n = 0;
     for (let i = verzameling.length - 1; i >= 0; i--) {
       const k = JSON.stringify(verzameling[i]), over = afdrukken.get(k) || 0;

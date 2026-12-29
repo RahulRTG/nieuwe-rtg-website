@@ -1,46 +1,46 @@
 {
   "uitleg": "Kan er een canonieke Codewereld bestaan? Gemeten over de registers in de wortel: op welke as staan ze, hoeveel sleutels delen ze, en spreken ze elkaar tegen. Deze meter voegt niets samen en kiest bij tegenspraak geen winnaar.",
   "stempel": {
-    "op": "2026-11-12",
-    "commit": "b99fd4c8ab"
+    "op": "2026-12-27",
+    "commit": "356eefe38"
   },
   "registers": {
-    "geteld": 217,
-    "opRoute": 68,
-    "opBestand": 128,
+    "geteld": 219,
+    "opRoute": 65,
+    "opBestand": 133,
     "opSymbool": 1,
     "zonderAs": 20
   },
   "assen": {
     "route": {
-      "sleutels": 6959,
+      "sleutels": 7261,
       "registers": 88
     },
     "bestand": {
-      "sleutels": 7452,
-      "registers": 181
+      "sleutels": 8616,
+      "registers": 183
     },
     "symbool": {
-      "sleutels": 28873,
+      "sleutels": 29911,
       "registers": 1,
       "reden": null,
       "gereedschapAanwezig": true,
       "gereedschap": "scripts/ast/ (eigen parser, met lijn- en positie-informatie)",
       "proef": {
         "gedraaid": true,
-        "bestanden": 4700,
-        "geparsed": 4700,
+        "bestanden": 5422,
+        "geparsed": 5422,
         "gefaald": 0,
         "gefaaldLijst": [],
-        "symbolen": 20181,
-        "seconden": 2.3
+        "symbolen": 22239,
+        "seconden": 4.2
       }
     }
   },
   "ruggengraat": {
-    "paden": 6959,
-    "inMeerDanEenRegister": 6471,
-    "pct": 93,
+    "paden": 7261,
+    "inMeerDanEenRegister": 6669,
+    "pct": 91.8,
     "verdeling": [
       {
         "registers": 38,
@@ -60,83 +60,83 @@
       },
       {
         "registers": 34,
-        "paden": 4
+        "paden": 3
       },
       {
         "registers": 33,
-        "paden": 2
+        "paden": 3
       },
       {
         "registers": 32,
-        "paden": 9
+        "paden": 10
       },
       {
         "registers": 31,
-        "paden": 34
+        "paden": 31
       },
       {
         "registers": 30,
-        "paden": 38
+        "paden": 41
       },
       {
         "registers": 29,
-        "paden": 92
+        "paden": 86
       },
       {
         "registers": 28,
-        "paden": 184
+        "paden": 187
       },
       {
         "registers": 27,
-        "paden": 391
+        "paden": 390
       },
       {
         "registers": 26,
-        "paden": 456
+        "paden": 443
       },
       {
         "registers": 25,
-        "paden": 642
+        "paden": 656
       },
       {
         "registers": 24,
-        "paden": 898
+        "paden": 887
       },
       {
         "registers": 23,
-        "paden": 655
+        "paden": 659
       },
       {
         "registers": 22,
-        "paden": 384
+        "paden": 390
       },
       {
         "registers": 21,
-        "paden": 297
+        "paden": 296
       },
       {
         "registers": 20,
-        "paden": 256
+        "paden": 267
       },
       {
         "registers": 19,
-        "paden": 105
+        "paden": 121
       },
       {
         "registers": 18,
-        "paden": 191
+        "paden": 181
       },
       {
         "registers": 17,
-        "paden": 283
+        "paden": 309
       },
       {
         "registers": 16,
-        "paden": 88
+        "paden": 119
       },
       {
         "registers": 15,
-        "paden": 116
+        "paden": 134
       },
       {
         "registers": 14,
@@ -144,61 +144,61 @@
       },
       {
         "registers": 13,
-        "paden": 61
+        "paden": 44
       },
       {
         "registers": 12,
-        "paden": 47
+        "paden": 37
       },
       {
         "registers": 11,
-        "paden": 38
+        "paden": 35
       },
       {
         "registers": 10,
-        "paden": 89
+        "paden": 105
       },
       {
         "registers": 9,
-        "paden": 43
+        "paden": 62
       },
       {
         "registers": 8,
-        "paden": 28
+        "paden": 55
       },
       {
         "registers": 7,
-        "paden": 19
+        "paden": 38
       },
       {
         "registers": 6,
-        "paden": 28
+        "paden": 55
       },
       {
         "registers": 5,
-        "paden": 41
+        "paden": 55
       },
       {
         "registers": 4,
-        "paden": 254
+        "paden": 261
       },
       {
         "registers": 3,
-        "paden": 218
+        "paden": 221
       },
       {
         "registers": 2,
-        "paden": 370
+        "paden": 378
       },
       {
         "registers": 1,
-        "paden": 488
+        "paden": 592
       }
     ]
   },
   "brug": {
     "uitleg": "paren route -> bestand die BINNEN EEN RIJ van een register staan; alleen daar beweert een register dat die twee bij elkaar horen",
-    "paden": 5894,
+    "paden": 6082,
     "registersDieSpreken": [
       "AANROEPGRAAF.json",
       "DOELGROEPBEREIK.json",
@@ -208,25 +208,154 @@
       "ROUTEBRON.json",
       "SCHRIJFANALYSE.json"
     ],
-    "verschilToetsbaar": 5691,
-    "verschilDekkingPct": 96.6,
-    "verschillen": 17,
+    "verschilToetsbaar": 5801,
+    "verschilDekkingPct": 95.4,
+    "verschillen": 36,
     "soortBeslistIn": "ROUTEBRON.json -- daar wordt een verschil ingedeeld als `verouderd` of `tegenspraak`; deze meter telt alleen DAT ze verschillen",
     "verschilReden": null,
     "verschilLijst": [
+      {
+        "pad": "/api/cluster/:actie",
+        "bestanden": [
+          {
+            "bestand": "server/server.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/opzet/clusterbesturing.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/supplier/aanwezig/leeg",
+        "bestanden": [
+          {
+            "bestand": "server/server.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/opzet/aanwezigheidsroutes.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/bedrijf/contract/teken",
+        "bestanden": [
+          {
+            "bestand": "server/bedrijf/contract.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/bedrijf/contract-tekenen.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/salon/profiel",
+        "bestanden": [
+          {
+            "bestand": "server/routes/member/salon.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/routes/member/salon-etalage.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/school/bericht/gezin",
+        "bestanden": [
+          {
+            "bestand": "server/school/gezin.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/school/gezinsberichten.js",
+            "volgens": [
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/school/bericht/leraar",
+        "bestanden": [
+          {
+            "bestand": "server/school/gezin.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/school/gezinsberichten.js",
+            "volgens": [
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/supplier/aanwezig/pas",
+        "bestanden": [
+          {
+            "bestand": "server/server.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/opzet/aanwezigheidsroutes.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
       {
         "pad": "/api/aanmelding/aanvraag",
         "bestanden": [
           {
             "bestand": "server/routes/aanmeldingen.js",
             "volgens": [
-              "AANROEPGRAAF.json",
-              "MACHINEDEKKING.json"
+              "AANROEPGRAAF.json"
             ]
           },
           {
             "bestand": "server/routes/aanmeldingen/aanvraag.js",
             "volgens": [
+              "MACHINEDEKKING.json",
               "ROUTEBRON.json",
               "SCHRIJFANALYSE.json"
             ]
@@ -282,6 +411,42 @@
           },
           {
             "bestand": "server/routes/supplier/horeca/wijk-nemen.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/ready",
+        "bestanden": [
+          {
+            "bestand": "server/server.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/opzet/beschikbaarheidsroutes.js",
+            "volgens": [
+              "ROUTEBRON.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/bedrijf/taak/uren",
+        "bestanden": [
+          {
+            "bestand": "server/bedrijf/taak.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/bedrijf/taak-uren-routes.js",
             "volgens": [
               "MACHINEDEKKING.json",
               "ROUTEBRON.json",
@@ -348,18 +513,37 @@
         ]
       },
       {
+        "pad": "/api/salon/volg",
+        "bestanden": [
+          {
+            "bestand": "server/routes/member/salon.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/routes/member/salon-etalage.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
         "pad": "/api/projectie/koppel",
         "bestanden": [
           {
             "bestand": "server/routes/spellen.js",
             "volgens": [
-              "AANROEPGRAAF.json",
-              "MACHINEDEKKING.json"
+              "AANROEPGRAAF.json"
             ]
           },
           {
             "bestand": "server/routes/spellen/projectie.js",
             "volgens": [
+              "MACHINEDEKKING.json",
               "ROUTEBRON.json",
               "SCHRIJFANALYSE.json"
             ]
@@ -372,13 +556,13 @@
           {
             "bestand": "server/routes/spellen.js",
             "volgens": [
-              "AANROEPGRAAF.json",
-              "MACHINEDEKKING.json"
+              "AANROEPGRAAF.json"
             ]
           },
           {
             "bestand": "server/routes/spellen/projectie.js",
             "volgens": [
+              "MACHINEDEKKING.json",
               "ROUTEBRON.json",
               "SCHRIJFANALYSE.json"
             ]
@@ -391,12 +575,66 @@
           {
             "bestand": "server/routes/supplier/kassa/afrekenen.js",
             "volgens": [
-              "AANROEPGRAAF.json",
-              "MACHINEDEKKING.json"
+              "AANROEPGRAAF.json"
             ]
           },
           {
             "bestand": "server/routes/supplier/kassa/tafelticket-afrekenen.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/theater/kijk/:id",
+        "bestanden": [
+          {
+            "bestand": "server/routes/theater.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/routes/theater/stream.js",
+            "volgens": [
+              "ROUTEBRON.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/notifications/read",
+        "bestanden": [
+          {
+            "bestand": "server/server.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/opzet/meldingsroutes.js",
+            "volgens": [
+              "MACHINEDEKKING.json",
+              "ROUTEBRON.json",
+              "SCHRIJFANALYSE.json"
+            ]
+          }
+        ]
+      },
+      {
+        "pad": "/api/supplier/aanwezig",
+        "bestanden": [
+          {
+            "bestand": "server/server.js",
+            "volgens": [
+              "AANROEPGRAAF.json"
+            ]
+          },
+          {
+            "bestand": "server/opzet/aanwezigheidsroutes.js",
             "volgens": [
               "ROUTEBRON.json",
               "SCHRIJFANALYSE.json"
@@ -430,106 +668,13 @@
             "bestand": "server/routes/livinglab/bewoner.js",
             "volgens": [
               "AANROEPGRAAF.json",
-              "DOELGROEPBEREIK.json",
-              "MACHINEDEKKING.json"
+              "DOELGROEPBEREIK.json"
             ]
           },
           {
             "bestand": "server/routes/livinglab/bewonerpas.js",
             "volgens": [
-              "ROUTEBRON.json",
-              "SCHRIJFANALYSE.json"
-            ]
-          }
-        ]
-      },
-      {
-        "pad": "/api/lab2/bewoner/klacht",
-        "bestanden": [
-          {
-            "bestand": "server/routes/livinglab/bewoner.js",
-            "volgens": [
-              "AANROEPGRAAF.json",
-              "MACHINEDEKKING.json"
-            ]
-          },
-          {
-            "bestand": "server/routes/livinglab/bewonerpas.js",
-            "volgens": [
-              "ROUTEBRON.json",
-              "SCHRIJFANALYSE.json"
-            ]
-          }
-        ]
-      },
-      {
-        "pad": "/api/lab2/bewoner/paspoort",
-        "bestanden": [
-          {
-            "bestand": "server/routes/livinglab/bewoner.js",
-            "volgens": [
-              "AANROEPGRAAF.json",
-              "MACHINEDEKKING.json"
-            ]
-          },
-          {
-            "bestand": "server/routes/livinglab/bewonerpas.js",
-            "volgens": [
-              "ROUTEBRON.json",
-              "SCHRIJFANALYSE.json"
-            ]
-          }
-        ]
-      },
-      {
-        "pad": "/api/lab2/bewoner/paspoort-maak",
-        "bestanden": [
-          {
-            "bestand": "server/routes/livinglab/bewoner.js",
-            "volgens": [
-              "AANROEPGRAAF.json",
-              "MACHINEDEKKING.json"
-            ]
-          },
-          {
-            "bestand": "server/routes/livinglab/bewonerpas.js",
-            "volgens": [
-              "ROUTEBRON.json",
-              "SCHRIJFANALYSE.json"
-            ]
-          }
-        ]
-      },
-      {
-        "pad": "/api/supplier/horeca/kaart",
-        "bestanden": [
-          {
-            "bestand": "server/routes/supplier/horeca/rekening.js",
-            "volgens": [
-              "AANROEPGRAAF.json"
-            ]
-          },
-          {
-            "bestand": "server/routes/supplier/horeca/kaart.js",
-            "volgens": [
-              "ROUTEBRON.json",
-              "SCHRIJFANALYSE.json"
-            ]
-          }
-        ]
-      },
-      {
-        "pad": "/api/supplier/tafelticket",
-        "bestanden": [
-          {
-            "bestand": "server/routes/supplier/kassa/afrekenen.js",
-            "volgens": [
-              "MACHINEDEKKING.json"
-            ]
-          },
-          {
-            "bestand": "server/routes/supplier/kassa/tafelticket-afrekenen.js",
-            "volgens": [
+              "MACHINEDEKKING.json",
               "ROUTEBRON.json",
               "SCHRIJFANALYSE.json"
             ]
@@ -540,19 +685,23 @@
   },
   "bronbereik": {
     "uitleg": "twee getallen, met opzet. `genoemd` = door enig register (de symboolindex noemt alles, dus dit meet STRUCTUUR: welke functies, wat uitgevoerd, wie hangt ervan af). `gedrag` = door minstens een register buiten die index (schrijft het, is het bewezen, is het herhaalbaar). Alleen het tweede is de bovengrens voor een vraag over gedrag.",
-    "bestanden": 6094,
-    "genoemd": 6094,
-    "pct": 100,
-    "gedrag": 4797,
-    "gedragPct": 78.7,
-    "relatie": 6094,
+    "bestanden": 6945,
+    "genoemd": 6937,
+    "pct": 99.9,
+    "gedrag": 6830,
+    "gedragPct": 98.3,
+    "relatie": 6906,
     "indexregisters": [
       {
         "register": "AANROEPGRAAF.json",
         "waarom": "verklaart zichzelf als index"
       },
       {
-        "register": "APPWERKT-RAAKVLAK.json",
+        "register": "EXECUTION_MAP.json",
+        "waarom": "noemt 99% van server/"
+      },
+      {
+        "register": "HANDLERWACHT.json",
         "waarom": "noemt 99% van server/"
       },
       {
@@ -564,12 +713,32 @@
         "waarom": "verklaart zichzelf als index"
       },
       {
-        "register": "ROLRONDE.json",
+        "register": "MACHINEDEKKING.json",
+        "waarom": "noemt 96% van server/"
+      },
+      {
+        "register": "MUTATIECONTRACT-AFGELEID.json",
+        "waarom": "noemt 99% van server/"
+      },
+      {
+        "register": "MUTATIECONTRACT.json",
+        "waarom": "noemt 99% van server/"
+      },
+      {
+        "register": "MUTATIEINVENTARIS.json",
+        "waarom": "noemt 99% van server/"
+      },
+      {
+        "register": "NEIGINGVORM.json",
+        "waarom": "noemt 99% van server/"
+      },
+      {
+        "register": "REFUNDMIGRATIE.json",
         "waarom": "noemt 99% van server/"
       },
       {
         "register": "ROUTEBRON.json",
-        "waarom": "noemt 100% van server/"
+        "waarom": "noemt 99% van server/"
       },
       {
         "register": "SCHERMFUNCTIE.json",
@@ -587,52 +756,61 @@
     "zwijgendeRegisters": [
       {
         "register": "SCHERMGEDRAG.json",
-        "bestanden": 77
+        "bestanden": 88
       }
     ],
     "indexgrens": "een register telt als index als hij zichzelf zo verklaart (soort: index) of minstens 95% van een boom noemt. Een index zegt WAAR iets woont en WAT met wat samenhangt; hij zegt niet of het schrijft, klopt of bewezen is -- daarom telt hij niet mee voor de gedragsteller.",
     "perBoom": [
       {
         "boom": "server",
-        "bestanden": 4700,
-        "genoemd": 4700,
-        "pct": 100,
-        "gedrag": 4207,
-        "gedragPct": 89.5
+        "bestanden": 5422,
+        "genoemd": 5417,
+        "pct": 99.9,
+        "gedrag": 5360,
+        "gedragPct": 98.9
       },
       {
         "boom": "public",
-        "bestanden": 1394,
-        "genoemd": 1394,
-        "pct": 100,
-        "gedrag": 590,
-        "gedragPct": 42.3
+        "bestanden": 1523,
+        "genoemd": 1520,
+        "pct": 99.8,
+        "gedrag": 1470,
+        "gedragPct": 96.5
       }
     ],
-    "serverPct": 89.5,
-    "publicPct": 42.3,
-    "nooitGenoemdVoorbeeld": [],
+    "serverPct": 98.9,
+    "publicPct": 96.5,
+    "nooitGenoemdVoorbeeld": [
+      "server/lib/meldingsprojectie.js",
+      "server/lib/opslagfout.js",
+      "server/opzet/fluister-opslag.js",
+      "server/opzet/meldingenwissen.js",
+      "server/opzet/meldingsprojectie.js",
+      "public/apps/app-main/app-main-33a.js",
+      "public/apps/vluchten-polis.js",
+      "public/shared/sw-response-cache.js"
+    ],
     "zonderGedragVoorbeeld": [
-      "server/accounts/demohash.js",
-      "server/accounts/mirror-wachtrij.js",
-      "server/accounts/tokenvorm.js",
-      "server/accounts/transactie-volgers.js",
-      "server/bedrijf/loop-context.js",
-      "server/bedrijf/oplosbaar.js",
-      "server/bedrijf/rollen-beleid.js",
-      "server/bedrijf/taak-idem.js",
-      "server/betaal/betaler.js",
-      "server/betaal/connect/opslag.js",
-      "server/betaal-connect.js",
-      "server/betaal-sandbox.js",
-      "server/bewaarbeleid-eigenregie.js",
-      "server/config/connection-realtime-evidence.js",
-      "server/config/node-versie.js",
-      "server/config/productie-invoer.js",
-      "server/config/productie-pin.js",
-      "server/config/registratie.js",
-      "server/db/audit-projectie.js",
-      "server/db/audit-stage.js"
+      "server/accounts/sessiereferentie.js",
+      "server/ai-stroomwacht.js",
+      "server/bewaarjournaal.js",
+      "server/config/werkos-vrijgave.js",
+      "server/db/audit-ingang.js",
+      "server/db/audit-stukken.js",
+      "server/db/audit-vallen.js",
+      "server/db/collectie-afwijzing.js",
+      "server/db/collectie-snelpad.js",
+      "server/db/sqlite-bron.js",
+      "server/db/tx/boekingenbron.js",
+      "server/db/tx/staart.js",
+      "server/db/tx/startstatus.js",
+      "server/lib/handelingselectie.js",
+      "server/lib/http-stroom.js",
+      "server/lib/idemsleutels-continuity.js",
+      "server/lib/idemsleutels-marketing.js",
+      "server/lib/keten-stukken.js",
+      "server/lib/meldingsprojectie.js",
+      "server/lib/mutatiecontracten-buiten.js"
     ]
   },
   "noemers": {
@@ -640,11 +818,23 @@
     "perRegister": [
       {
         "register": "ROUTEBRON.json",
-        "paden": 5571
+        "paden": 5759
       },
       {
         "register": "DEKKING.json",
-        "paden": 5536
+        "paden": 5691
+      },
+      {
+        "register": "EXECUTION_MAP.json",
+        "paden": 5650
+      },
+      {
+        "register": "MUTATIECONTRACT.json",
+        "paden": 5624
+      },
+      {
+        "register": "IDEMPROEF.json",
+        "paden": 5523
       },
       {
         "register": "POORTWACHT.json",
@@ -652,11 +842,11 @@
       },
       {
         "register": "ROLPROEF.json",
-        "paden": 5438
+        "paden": 5480
       },
       {
-        "register": "MUTATIECONTRACT.json",
-        "paden": 5436
+        "register": "SCHRIJFANALYSE.json",
+        "paden": 5360
       },
       {
         "register": "OUTPUTPROEF.json",
@@ -667,20 +857,8 @@
         "paden": 5252
       },
       {
-        "register": "SCHRIJFANALYSE.json",
-        "paden": 5250
-      },
-      {
         "register": "FAALPROEF.json",
         "paden": 5184
-      },
-      {
-        "register": "EXECUTION_MAP.json",
-        "paden": 5148
-      },
-      {
-        "register": "IDEMPROEF.json",
-        "paden": 5148
       },
       {
         "register": "WAAROM.json",
@@ -703,16 +881,20 @@
         "paden": 4376
       },
       {
+        "register": "MACHINEDEKKING.json",
+        "paden": 4202
+      },
+      {
         "register": "UITVOERPROEF.json",
         "paden": 4150
       },
       {
-        "register": "MACHINEDEKKING.json",
-        "paden": 4127
-      },
-      {
         "register": "MENSGROND.json",
         "paden": 4126
+      },
+      {
+        "register": "IDOR.json",
+        "paden": 4015
       },
       {
         "register": "HANDELINGPROEF.json",
@@ -723,32 +905,28 @@
         "paden": 3999
       },
       {
-        "register": "IDOR.json",
-        "paden": 3986
-      },
-      {
         "register": "AANROEPGRAAF.json",
         "paden": 3364
       },
       {
         "register": "MUTATIECONTRACT-AFGELEID.json",
-        "paden": 3111
+        "paden": 3062
       },
       {
         "register": "SCHERMFUNCTIE.json",
-        "paden": 2375
+        "paden": 2472
       },
       {
         "register": "ROLRONDE.json",
-        "paden": 2051
+        "paden": 2101
       },
       {
         "register": "SCHERMROUTES.json",
-        "paden": 1993
+        "paden": 2097
       },
       {
         "register": "CODECREDENTIALS.json",
-        "paden": 1070
+        "paden": 1136
       },
       {
         "register": "MUTATIECONTRACT-VOORSTEL.json",
@@ -756,7 +934,7 @@
       },
       {
         "register": "HANDLERWACHT.json",
-        "paden": 666
+        "paden": 688
       },
       {
         "register": "TIKKEN.json",
@@ -768,7 +946,7 @@
       },
       {
         "register": "LOOP-FABRIC-COVERAGE.json",
-        "paden": 438
+        "paden": 441
       },
       {
         "register": "KANTOORMACHT.json",
@@ -788,11 +966,11 @@
       },
       {
         "register": "EXPERIENCEWERKT.json",
-        "paden": 342
+        "paden": 343
       },
       {
         "register": "EDGEDEKKING.json",
-        "paden": 316
+        "paden": 317
       },
       {
         "register": "DOELGROEPBEREIK.json",
@@ -800,19 +978,23 @@
       },
       {
         "register": "GEVOLGDEKKING.json",
-        "paden": 176
+        "paden": 184
+      },
+      {
+        "register": "IDEMBESLUIT.json",
+        "paden": 171
+      },
+      {
+        "register": "MUTATIES.json",
+        "paden": 171
       },
       {
         "register": "ONVERVREEMDBAAR.json",
         "paden": 171
       },
       {
-        "register": "IDEMBESLUIT.json",
-        "paden": 168
-      },
-      {
         "register": "APPWERKT.json",
-        "paden": 124
+        "paden": 122
       },
       {
         "register": "BEVOEGD.json",
@@ -844,16 +1026,56 @@
     {
       "register": "ROUTEBRON.json",
       "as": "route",
-      "paden": 5571,
-      "bestanden": 4708,
+      "paden": 5759,
+      "bestanden": 5394,
       "symbolen": 0,
-      "paren": 5569
+      "paren": 5757
+    },
+    {
+      "register": "EXECUTION_MAP.json",
+      "as": "route",
+      "paden": 5650,
+      "bestanden": 5395,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "MUTATIECONTRACT.json",
+      "as": "route",
+      "paden": 5624,
+      "bestanden": 5395,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "MACHINEDEKKING.json",
+      "as": "bestand",
+      "paden": 4202,
+      "bestanden": 5210,
+      "symbolen": 0,
+      "paren": 4205
     },
     {
       "register": "SCHERMROUTES.json",
       "as": "bestand",
-      "paden": 1993,
-      "bestanden": 6358,
+      "paden": 2097,
+      "bestanden": 7158,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "MUTATIECONTRACT-AFGELEID.json",
+      "as": "bestand",
+      "paden": 3062,
+      "bestanden": 5382,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "NEIGINGVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 8367,
       "symbolen": 0,
       "paren": 0
     },
@@ -866,18 +1088,18 @@
       "paren": 3373
     },
     {
-      "register": "APPWERKT-RAAKVLAK.json",
+      "register": "REFUNDMIGRATIE.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 6783,
+      "bestanden": 7487,
       "symbolen": 0,
       "paren": 0
     },
     {
-      "register": "ROLRONDE.json",
+      "register": "APPWERKT-RAAKVLAK.json",
       "as": "bestand",
-      "paden": 2051,
-      "bestanden": 4665,
+      "paden": 0,
+      "bestanden": 7059,
       "symbolen": 0,
       "paren": 0
     },
@@ -885,23 +1107,39 @@
       "register": "SYMBOLEN.json",
       "as": "symbool",
       "paden": 0,
-      "bestanden": 6264,
-      "symbolen": 28873,
+      "bestanden": 6778,
+      "symbolen": 29911,
       "paren": 0
     },
     {
       "register": "SCHRIJFANALYSE.json",
       "as": "route",
-      "paden": 5250,
-      "bestanden": 752,
+      "paden": 5360,
+      "bestanden": 783,
       "symbolen": 0,
-      "paren": 5465
+      "paren": 5576
+    },
+    {
+      "register": "HANDLERWACHT.json",
+      "as": "bestand",
+      "paden": 688,
+      "bestanden": 5395,
+      "symbolen": 0,
+      "paren": 0
     },
     {
       "register": "DEKKING.json",
       "as": "route",
-      "paden": 5536,
+      "paden": 5691,
       "bestanden": 0,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "IDEMPROEF.json",
+      "as": "route",
+      "paden": 5523,
+      "bestanden": 1,
       "symbolen": 0,
       "paren": 0
     },
@@ -916,16 +1154,16 @@
     {
       "register": "ROLPROEF.json",
       "as": "route",
-      "paden": 5438,
+      "paden": 5480,
       "bestanden": 1,
       "symbolen": 0,
       "paren": 0
     },
     {
-      "register": "MUTATIECONTRACT.json",
-      "as": "route",
-      "paden": 5436,
-      "bestanden": 1,
+      "register": "MUTATIEINVENTARIS.json",
+      "as": "bestand",
+      "paden": 2,
+      "bestanden": 5393,
       "symbolen": 0,
       "paren": 0
     },
@@ -954,34 +1192,18 @@
       "paren": 0
     },
     {
-      "register": "EXECUTION_MAP.json",
-      "as": "route",
-      "paden": 5148,
-      "bestanden": 4,
+      "register": "SOEVEREIN.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 5149,
       "symbolen": 0,
       "paren": 0
-    },
-    {
-      "register": "IDEMPROEF.json",
-      "as": "route",
-      "paden": 5148,
-      "bestanden": 1,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "MACHINEDEKKING.json",
-      "as": "route",
-      "paden": 4127,
-      "bestanden": 740,
-      "symbolen": 0,
-      "paren": 4130
     },
     {
       "register": "LOOP-FABRIC-COVERAGE.json",
       "as": "bestand",
-      "paden": 438,
-      "bestanden": 4168,
+      "paden": 441,
+      "bestanden": 4492,
       "symbolen": 0,
       "paren": 0
     },
@@ -1018,6 +1240,14 @@
       "paren": 0
     },
     {
+      "register": "SCHERMFUNCTIE.json",
+      "as": "route",
+      "paden": 2472,
+      "bestanden": 1918,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
       "register": "INVOERPROEF.json",
       "as": "route",
       "paden": 4376,
@@ -1034,18 +1264,18 @@
       "paren": 0
     },
     {
-      "register": "SCHERMFUNCTIE.json",
-      "as": "route",
-      "paden": 2375,
-      "bestanden": 1765,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "MENSGROND.json",
       "as": "route",
       "paden": 4126,
       "bestanden": 2,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "IDOR.json",
+      "as": "route",
+      "paden": 4015,
+      "bestanden": 1,
       "symbolen": 0,
       "paren": 0
     },
@@ -1066,18 +1296,90 @@
       "paren": 0
     },
     {
-      "register": "IDOR.json",
-      "as": "route",
-      "paden": 3986,
-      "bestanden": 1,
+      "register": "GROEPVORM.json",
+      "as": "bestand",
+      "paden": 1,
+      "bestanden": 3636,
       "symbolen": 0,
       "paren": 0
     },
     {
-      "register": "MUTATIECONTRACT-AFGELEID.json",
-      "as": "route",
-      "paden": 3111,
-      "bestanden": 1,
+      "register": "DOORBELASTING.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3609,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "PLAATSVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3579,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "OVERGANGSVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3564,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "AANVOERVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3555,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "CARRIEREVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3555,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "CONNECTLUS.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3555,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "NAMENSVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3555,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "OFFICEVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3555,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "PLANVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3555,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "STAGEVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3555,
       "symbolen": 0,
       "paren": 0
     },
@@ -1090,10 +1392,26 @@
       "paren": 0
     },
     {
+      "register": "ROLRONDE.json",
+      "as": "route",
+      "paden": 2101,
+      "bestanden": 1,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
       "register": "CODECREDENTIALS.json",
       "as": "route",
-      "paden": 1070,
-      "bestanden": 563,
+      "paden": 1136,
+      "bestanden": 593,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "MUTATIES.json",
+      "as": "bestand",
+      "paden": 171,
+      "bestanden": 1381,
       "symbolen": 0,
       "paren": 0
     },
@@ -1106,26 +1424,10 @@
       "paren": 0
     },
     {
-      "register": "MUTATIES.json",
-      "as": "bestand",
-      "paden": 66,
-      "bestanden": 1193,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "MUTATIECONTRACT-VOORSTEL.json",
       "as": "route",
       "paden": 1026,
       "bestanden": 0,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "HANDLERWACHT.json",
-      "as": "route",
-      "paden": 666,
-      "bestanden": 13,
       "symbolen": 0,
       "paren": 0
     },
@@ -1149,7 +1451,7 @@
       "register": "SCHERMGEDRAG.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 495,
+      "bestanden": 538,
       "symbolen": 0,
       "paren": 0
     },
@@ -1165,7 +1467,7 @@
       "register": "ONTWERPNORM.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 447,
+      "bestanden": 446,
       "symbolen": 0,
       "paren": 0
     },
@@ -1204,7 +1506,7 @@
     {
       "register": "EXPERIENCEWERKT.json",
       "as": "route",
-      "paden": 342,
+      "paden": 343,
       "bestanden": 0,
       "symbolen": 0,
       "paren": 0
@@ -1212,7 +1514,7 @@
     {
       "register": "EDGEDEKKING.json",
       "as": "route",
-      "paden": 316,
+      "paden": 317,
       "bestanden": 1,
       "symbolen": 0,
       "paren": 0
@@ -1221,7 +1523,7 @@
       "register": "KERNHERKOMST.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 266,
+      "bestanden": 272,
       "symbolen": 0,
       "paren": 0
     },
@@ -1229,15 +1531,15 @@
       "register": "SEMANTIEK.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 259,
+      "bestanden": 271,
       "symbolen": 0,
       "paren": 0
     },
     {
       "register": "APPWERKT.json",
       "as": "bestand",
-      "paden": 124,
-      "bestanden": 126,
+      "paden": 122,
+      "bestanden": 124,
       "symbolen": 0,
       "paren": 0
     },
@@ -1266,6 +1568,14 @@
       "paren": 0
     },
     {
+      "register": "ISOLATIEPROEF.json",
+      "as": "bestand",
+      "paden": 54,
+      "bestanden": 143,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
       "register": "TEKSTOPPERVLAK.json",
       "as": "bestand",
       "paden": 0,
@@ -1276,7 +1586,7 @@
     {
       "register": "GEVOLGDEKKING.json",
       "as": "route",
-      "paden": 176,
+      "paden": 184,
       "bestanden": 1,
       "symbolen": 0,
       "paren": 0
@@ -1292,7 +1602,7 @@
     {
       "register": "IDEMBESLUIT.json",
       "as": "route",
-      "paden": 168,
+      "paden": 171,
       "bestanden": 0,
       "symbolen": 0,
       "paren": 0
@@ -1302,14 +1612,6 @@
       "as": "bestand",
       "paden": 37,
       "bestanden": 123,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "ISOLATIEPROEF.json",
-      "as": "bestand",
-      "paden": 55,
-      "bestanden": 89,
       "symbolen": 0,
       "paren": 0
     },
@@ -1354,18 +1656,10 @@
       "paren": 0
     },
     {
-      "register": "AANVOERVORM.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 90,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "COMMERCE.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 89,
+      "bestanden": 100,
       "symbolen": 0,
       "paren": 0
     },
@@ -1373,7 +1667,23 @@
       "register": "STILLEZING.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 88,
+      "bestanden": 90,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "MUTATIESEMANTIEK.json",
+      "as": "route",
+      "paden": 77,
+      "bestanden": 12,
+      "symbolen": 0,
+      "paren": 77
+    },
+    {
+      "register": "EDGEKAART.json",
+      "as": "bestand",
+      "paden": 5,
+      "bestanden": 83,
       "symbolen": 0,
       "paren": 0
     },
@@ -1386,18 +1696,10 @@
       "paren": 0
     },
     {
-      "register": "EDGEKAART.json",
-      "as": "bestand",
-      "paden": 5,
-      "bestanden": 81,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "BEWIJSLADDER.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 77,
+      "bestanden": 76,
       "symbolen": 0,
       "paren": 0
     },
@@ -1410,25 +1712,9 @@
       "paren": 0
     },
     {
-      "register": "GROEPVORM.json",
-      "as": "bestand",
-      "paden": 1,
-      "bestanden": 72,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "BEDRIJFSMAAT.json",
       "as": "bestand",
       "paden": 1,
-      "bestanden": 70,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "PLANVORM.json",
-      "as": "bestand",
-      "paden": 0,
       "bestanden": 70,
       "symbolen": 0,
       "paren": 0
@@ -1442,7 +1728,7 @@
       "paren": 0
     },
     {
-      "register": "SOEVEREIN.json",
+      "register": "VERSTRENGELING.json",
       "as": "bestand",
       "paden": 0,
       "bestanden": 67,
@@ -1450,10 +1736,10 @@
       "paren": 0
     },
     {
-      "register": "VERSTRENGELING.json",
+      "register": "WETTEN.json",
       "as": "bestand",
-      "paden": 0,
-      "bestanden": 62,
+      "paden": 4,
+      "bestanden": 58,
       "symbolen": 0,
       "paren": 0
     },
@@ -1461,28 +1747,20 @@
       "register": "BODEMDRUK.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 60,
+      "bestanden": 61,
       "symbolen": 0,
       "paren": 0
     },
     {
-      "register": "DOORBELASTING.json",
+      "register": "SECURITYOS.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 60,
+      "bestanden": 58,
       "symbolen": 0,
       "paren": 0
     },
     {
-      "register": "WETTEN.json",
-      "as": "bestand",
-      "paden": 4,
-      "bestanden": 55,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "REFUNDMIGRATIE.json",
+      "register": "VERBAND.json",
       "as": "bestand",
       "paden": 0,
       "bestanden": 55,
@@ -1498,34 +1776,10 @@
       "paren": 0
     },
     {
-      "register": "VERBAND.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 52,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "CRASHAS.json",
       "as": "route",
       "paden": 45,
       "bestanden": 4,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "MUTATIESEMANTIEK.json",
-      "as": "route",
-      "paden": 39,
-      "bestanden": 8,
-      "symbolen": 0,
-      "paren": 39
-    },
-    {
-      "register": "PLAATSVORM.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 47,
       "symbolen": 0,
       "paren": 0
     },
@@ -1562,7 +1816,7 @@
       "paren": 0
     },
     {
-      "register": "OVERGANGSVORM.json",
+      "register": "MAGNAATLAB.json",
       "as": "bestand",
       "paden": 0,
       "bestanden": 41,
@@ -1573,7 +1827,7 @@
       "register": "POSITIESTROOM.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 40,
+      "bestanden": 41,
       "symbolen": 0,
       "paren": 0
     },
@@ -1581,31 +1835,7 @@
       "register": "MEANINGPARITY.json",
       "as": "bestand",
       "paden": 8,
-      "bestanden": 28,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "OFFICEVORM.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 33,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "MAGNAATLAB.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 31,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "IDEMIDENTITEIT.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 30,
+      "bestanden": 29,
       "symbolen": 0,
       "paren": 0
     },
@@ -1613,7 +1843,15 @@
       "register": "OBJECTMODEL.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 29,
+      "bestanden": 37,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "IDEMIDENTITEIT.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 33,
       "symbolen": 0,
       "paren": 0
     },
@@ -1621,7 +1859,7 @@
       "register": "LANGUAGECAPABILITY.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 28,
+      "bestanden": 29,
       "symbolen": 0,
       "paren": 0
     },
@@ -1629,23 +1867,7 @@
       "register": "LANGUAGEFAILOVER.json",
       "as": "bestand",
       "paden": 0,
-      "bestanden": 28,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "NEIGINGVORM.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 27,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "CONNECTLUS.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 24,
+      "bestanden": 29,
       "symbolen": 0,
       "paren": 0
     },
@@ -1670,14 +1892,6 @@
       "as": "route",
       "paden": 20,
       "bestanden": 0,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "STAGEVORM.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 20,
       "symbolen": 0,
       "paren": 0
     },
@@ -1710,6 +1924,14 @@
       "as": "route",
       "paden": 17,
       "bestanden": 0,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "SPOORVORM.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 16,
       "symbolen": 0,
       "paren": 0
     },
@@ -1762,14 +1984,6 @@
       "paren": 0
     },
     {
-      "register": "SPOORVORM.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 11,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "POSITIEPROEF.json",
       "as": "route",
       "paden": 9,
@@ -1782,6 +1996,14 @@
       "as": "bestand",
       "paden": 0,
       "bestanden": 10,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "MAKERS.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 9,
       "symbolen": 0,
       "paren": 0
     },
@@ -1922,14 +2144,6 @@
       "paren": 0
     },
     {
-      "register": "MAKERS.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 5,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "LANDDEKKING.json",
       "as": "bestand",
       "paden": 0,
@@ -1938,18 +2152,18 @@
       "paren": 0
     },
     {
-      "register": "MUTATIEINVENTARIS.json",
-      "as": "route",
-      "paden": 3,
-      "bestanden": 1,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "ROLLBACKBESLUIT.json",
       "as": "bestand",
       "paden": 2,
       "bestanden": 2,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "ROMEPROEF.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 4,
       "symbolen": 0,
       "paren": 0
     },
@@ -1966,6 +2180,14 @@
       "as": "bestand",
       "paden": 0,
       "bestanden": 4,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
+      "register": "GEMEENSCHAPSPROEF.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 3,
       "symbolen": 0,
       "paren": 0
     },
@@ -2042,6 +2264,14 @@
       "paren": 0
     },
     {
+      "register": "9PLUS-BASELINE.json",
+      "as": "bestand",
+      "paden": 0,
+      "bestanden": 1,
+      "symbolen": 0,
+      "paren": 0
+    },
+    {
       "register": "ADAMPROEF.json",
       "as": "bestand",
       "paden": 0,
@@ -2067,14 +2297,6 @@
     },
     {
       "register": "BEWIJSSCHULD.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 1,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "CARRIEREVORM.json",
       "as": "bestand",
       "paden": 0,
       "bestanden": 1,
@@ -2115,14 +2337,6 @@
     },
     {
       "register": "GASTSPLITSING.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 1,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "GEMEENSCHAPSPROEF.json",
       "as": "bestand",
       "paden": 0,
       "bestanden": 1,
@@ -2218,14 +2432,6 @@
       "paren": 0
     },
     {
-      "register": "NAMENSVORM.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 1,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
       "register": "NORM.json",
       "as": "bestand",
       "paden": 0,
@@ -2275,14 +2481,6 @@
     },
     {
       "register": "RITPROEF.json",
-      "as": "bestand",
-      "paden": 0,
-      "bestanden": 1,
-      "symbolen": 0,
-      "paren": 0
-    },
-    {
-      "register": "ROMEPROEF.json",
       "as": "bestand",
       "paden": 0,
       "bestanden": 1,

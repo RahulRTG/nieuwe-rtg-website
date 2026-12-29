@@ -50,11 +50,13 @@ module.exports = (ctx) => {
       if (lokaalOpen) {
         const basis = JSON.parse(baseJson), hun = JSON.parse(hunJson);
         const bijzonder = voegBijzonderSamen(r.key, basis, dataNu[r.key], hun);
-        dataNu[r.key] = bijzonder === null ? merge3(basis, dataNu[r.key], hun) : bijzonder;
+        dataNu[r.key] = bijzonder === null ? merge3(basis, dataNu[r.key], hun, undefined, undefined, r.key) : bijzonder;
         /* Een speciale delta-merge heeft de lokale wijziging op de actuele
            databasebasis herbaseerd. Bewaar die basis, anders telt de latere
            achtergrondcommit dezelfde remote delta nogmaals mee. */
-        if (bijzonder !== null) laatsteJson.set(r.key, hunJson);
+        // Ook de boekingenmerge laat alleen de eigen delta openstaan. Zonder
+        // deze basis wordt de volgende remote wijziging een schijnconflict.
+        if (bijzonder !== null || r.key === 'boekingen') laatsteJson.set(r.key, hunJson);
       } else {
         dataNu[r.key] = JSON.parse(hunJson);
         laatsteJson.set(r.key, hunJson);

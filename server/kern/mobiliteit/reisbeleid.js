@@ -54,11 +54,18 @@ module.exports = (ctx) => {
   /* Het beleid vastleggen. Alleen de manager van het bedrijf (de route bewaakt
      dat): een medewerker die zijn eigen maximum kan zetten, heeft geen maximum. */
   function beleidZet(org, body = {}, door) {
-    ensureBeleid();
     const code = schoon(org, 20).toUpperCase();
     if (!findSupplier(code)) return { status: 404, error: 'Onbekende organisatie.' };
 
-    const b = opslag.bak('mobBeleid')[code] || (opslag.bak('mobBeleid')[code] = { org: code, gemaakt: nu() });
+    /* Eerst een kandidaat, zonder initialisatie of normalisatie van de bron.
+       Een verkeerde aanwezige kaart/rij is herstelwerk, geen leeg beleid. */
+    const bron = opslag.kijk('mobBeleid');
+    const kaart = bron.aanwezig && bron.geldig ? bron.waarde : {};
+    const aanwezig = Object.hasOwn(kaart, code), oud = kaart[code];
+    const rijGeldig = !aanwezig || !!(oud && typeof oud === 'object' && !Array.isArray(oud) &&
+      oud.org === code && ['dagen', 'steden', 'kostenplaatsen', 'ritsoorten']
+        .every(k => oud[k] == null || Array.isArray(oud[k])));
+    const b = Object.assign({}, aanwezig && rijGeldig ? oud : { org: code, gemaakt: nu() });
     const getal = (v, max) => {
       if (v == null) return undefined;
       const n = Math.round(Number(v));
@@ -100,8 +107,11 @@ module.exports = (ctx) => {
     if (Array.isArray(body.kostenplaatsen)) b.kostenplaatsen = body.kostenplaatsen.slice(0, 60).map(x => schoon(x, 40)).filter(Boolean);
     if (body.kostenplaatsVerplicht != null) b.kostenplaatsVerplicht = !!body.kostenplaatsVerplicht;
     if (Array.isArray(body.ritsoorten)) b.ritsoorten = body.ritsoorten.slice(0, 20).map(x => schoon(x, 20)).filter(Boolean);
+    if (!bron.geldig || !rijGeldig)
+      return { status: 409, error: 'Het opgeslagen reisbeleid heeft een ongeldige vorm of organisatie. Laat de bron eerst herstellen.' };
     b.gewijzigd = nu();
     b.door = schoon(door, 60) || 'werkgever';
+    opslag.zetBak('mobBeleid', Object.assign({}, kaart, { [code]: b }));
     save();
     return { ok: true, beleid: beleidBeeld(b) };
   }

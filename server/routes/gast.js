@@ -8,13 +8,11 @@
    tweede horecasysteem. De rekening waar een gast op bestelt is dezelfde rij in
    dezelfde opslag die de bediening op haar scherm ziet.
 
-   DE POORT IS EEN ACCOUNT PLUS DE TAFELSLEUTEL (eigenaarsbesluit 19 oktober
-   2026: gebruiken vraagt een account). Wie de QR scant, maakt in het scherm een
-   gratis account en schuift dan aan; hij krijgt een sleutel die bij DEZE open
-   rekening EN bij zijn account hoort. Gaat de rekening dicht, dan is de sleutel
-   niets meer waard; zonder de sessie die aanschoof is hij dat ook niet. Op de
-   rekening staat de codenaam van het account -- nooit een echte naam, nooit een
-   ledensleutel (CLAUDE.md, privacy by design).
+   De accountdeur blijft voor bestaande gastcontexten gelden. De opdracht van
+   20 december 2026 voegt alleen de manageruitgegeven diner-tafel-QR toe:
+   accountloos, met een eigen tijdelijke deelnemer en actuele QR-binding.
+   Een meegekomen accountcredential wordt altijd gecontroleerd. Een betaalde
+   rekening opent alleen het eigen bestaande bewijs, geen nieuwe opdracht.
 
    DE HORECA-KERN WORDT HIER OPNIEUW OPGEBOUWD en dat is geen tweede waarheid:
    kern/horeca.js is een fabriek zonder eigen geheugen die alles uit db.data
@@ -39,24 +37,56 @@ module.exports = (kern) => {
 
   /* De poort. Hij doet drie dingen tegelijk en dat is met opzet: een handler
      die zelf de sleutel moet opzoeken, is een handler die het een keer vergeet.
-     Wat hier langskomt heeft altijd een zaak, een open rekening en een
-     deelnemer -- of het komt er niet langs. */
-  function gastAuth(req, res, next) { kern.auth(req, res, () => tafelSleutel(req, res, next)); }
+     Wat hier langskomt heeft altijd een zaak, een rekening en een deelnemer.
+     Alleen de betaalroute mag een betaalde rekening bereiken om de bestaande
+     ontvangst te lezen; alle andere routes vereisen een open rekening. */
+  const dinerRoutes = new Set(['kaart', 'concierge', 'bestel', 'rekening', 'waarom',
+    'verdeel', 'fooi', 'betaal', 'logboek', 'band', 'verzoek/soorten', 'verzoek', 'verzoek/intrekken']
+    .map(p => '/api/gast/' + p));
+  function gastInstap(req, res, next) {
+    // Ook een lege header of een verkeerd schema is een aangeboden credential.
+    // Cookies zijn hier geen accountauth; voorkeurcookies veranderen de deur niet.
+    req.gastAccount = false;
+    if (req.get('authorization') !== undefined)
+      return kern.auth(req, res, () => { req.gastAccount = true; next(); });
+    next();
+  }
+  function gastAuth(req, res, next) { gastInstap(req, res, () => tafelSleutel(req, res, next)); }
   function tafelSleutel(req, res, next) {
-    const gevonden = sessie.herken((req.body || {}).sleutel);
+    // De RTG-router zet routePatroon vanuit de gematchte laag, niet uit de clientbody.
+    const betaalbewijs = req.routePatroon === '/api/gast/betaal';
+    const sleutel = (req.body || {}).sleutel;
+    const gevonden = sessie.herken(sleutel, { betaalbewijs });
     if (!gevonden) return res.status(401).json({
       error: 'Deze tafelsessie is niet meer geldig. Scan de QR op tafel opnieuw.', code: 'sessie-weg' });
-    // de sleutel hoort bij het account dat aanschoof, en bij geen ander
-    if (!gevonden.deelnemer.account || gevonden.deelnemer.account !== naad.handleVan(req.session))
+    const rekening = gevonden.rekening, deelnemer = gevonden.deelnemer, zaakcode = gevonden.zaakcode;
+    if (deelnemer.account && !req.gastAccount)
+      return res.status(401).json({ error: 'Log in met het account dat aanschoof.', code: 'account-nodig' });
+    if (deelnemer.account && deelnemer.account !== naad.handleVan(req.session))
       return res.status(403).json({ error: 'Deze tafelsessie hoort bij een ander account. Scan de QR en schuif zelf aan.', code: 'ander-account' });
+    if (!deelnemer.account && (deelnemer.gastToegang !== 'diner-tafel' || !dinerRoutes.has(req.routePatroon)))
+      return res.status(403).json({ error: 'Deze handeling hoort niet bij accountloos Diner.', code: 'gast-scope' });
     req.gast = gevonden;
+    const actor = { nr: deelnemer.nr, hash: deelnemer.hash, handle: deelnemer.handle, account: deelnemer.account,
+      scope: JSON.stringify([deelnemer.gastToegang, deelnemer.plekbewijs]) };
+    const pad = req.routePatroon, accountControle = req.gastAccount;
+    req.gastToegang = () => {
+      try {
+        if (accountControle && (typeof req.lidAuthority !== 'function' || !req.lidAuthority(pad))) return false;
+        const actueel = sessie.herken(sleutel, { betaalbewijs });
+        return !!actueel && actueel.zaakcode === zaakcode && actueel.rekening === rekening && actueel.deelnemer === deelnemer &&
+          ['nr', 'hash', 'handle', 'account'].every(k => actor[k] === deelnemer[k]) &&
+          actor.scope === JSON.stringify([deelnemer.gastToegang, deelnemer.plekbewijs]);
+      } catch (_) { return false; }
+    };
     /* De actor is hier een TAFEL en geen persoon, en dat is juist -- een gast
        hoeft zich niet te identificeren om te bestellen. De envelop zegt dat
        met zoveel woorden ('anoniem'), zodat een handeling die wel een persoon
        eist er verderop iets mee kan in plaats van er per ongeluk een aan te nemen. */
-    envelop.zet(req, { soort: 'tafel', id: gevonden.id || gevonden.sleutel || null,
+    envelop.zet(req, { soort: 'tafel', id: rekening.id + ':' + deelnemer.nr,
       identiteit: 'anoniem',
-      tenantSoort: 'zaak', tenantId: gevonden.code || gevonden.supplierCode || null });
+      tenantSoort: 'zaak', tenantId: zaakcode });
+    if (req.idemNaToegang) return req.idemNaToegang(req.gastToegang, next);
     next();
   }
 
@@ -102,7 +132,7 @@ module.exports = (kern) => {
 
   const ctx = Object.assign({}, kern, { horeca, beleid, sessie, orderlaag, afrekenlaag,
     buitenshuis, bezorglaag, foodcourtlaag, polslaag, naad, verzoeklaag, gastAuth, stuur, folioBoek, folioVan });
-  require('./gast/tafel')(ctx);     // de QR, aanschuiven, de kaart en het beleid
+  require('./gast/tafel')(ctx, gastInstap);     // de QR, aanschuiven, de kaart en het beleid
   require('./gast/bestellen')(ctx); // bestellen, de rekening lezen, waarom-vragen
   require('./gast/afrekenen')(ctx); // verdelen, fooi, betalen
   require('./gast/bezorgen')(ctx);  // bezorgen en afhalen vanaf de ledenapp

@@ -11,6 +11,7 @@
    dan valt het gesprek terug op zijn eigen regels. */
 'use strict';
 const { isAiVrij } = require('../../lib/ai-vrij');
+const { voorModel } = require('./gesprekscontext');
 
 module.exports = ({ anthropic, sparHouding, topFocus }) => async function modelAntwoord({ key, codenaam, q, p, stand, seintjes, sch }) {
   if (isAiVrij() || !anthropic) return null;
@@ -23,7 +24,7 @@ module.exports = ({ anthropic, sparHouding, topFocus }) => async function modelA
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-5', max_tokens: 300,
       system: require('../rahul').rahulLeadVoor(key) + 'je bent de persoonlijke rechterhand in de RTG-app. Antwoord kort, warm en concreet, in de taal van de vraag. Gebruik het persoonlijke beeld alleen als het helpt. ' + (sparHouding ? sparHouding() + ' ' : '') + 'Context: ' + ctx + (sch ? ' ' + sch.uitleg : ''),
-      messages: [...p.gesprek.flatMap(g => [{ role: 'user', content: g.u }, { role: 'assistant', content: g.a }]), { role: 'user', content: sch ? q + '\n\nActieve context: ' + sch.regel : q }]
+      messages: [...voorModel(p.gesprek), { role: 'user', content: sch ? q + '\n\nActieve context: ' + sch.regel : q }]
     });
     return response.content[0].text;
   } catch (e) { return null; }

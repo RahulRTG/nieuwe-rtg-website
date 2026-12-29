@@ -21,7 +21,7 @@ for(const width of [390,1440])test(width+'px: Travel bewaart context, herstelt a
      het huis, op telefoon en desktop dezelfde weg. Er is precies een Edge, die
      van het scherm zelf; de reisapp opent in hetzelfde venster. */
   await page.goto(srv.base+'/apps/reizen.html',{waitUntil:'domcontentloaded'});
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   assert.equal(await page.locator('.ds-edge').count(),1,'één Edge rondom TravelOS');
   await page.locator('.ds-kaart--beeld[href="/apps/reisbureau.html"]').click();
   await page.waitForURL('**/apps/reisbureau.html');
@@ -62,7 +62,7 @@ for(const width of [390,1440])test(width+'px: Travel bewaart context, herstelt a
   await api('/api/office/reisbureau/besluit',{ref,besluit:'bevestigd',bericht:'Uw vertrek is bevestigd.'},office);
   await druk('#rTrips');
   await app.waitForURL('**/apps/reizen.html#reizen',{waitUntil:'domcontentloaded'});
-  await app.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await app.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await app.waitForFunction(()=>!document.querySelector('[data-blad="reizen"]').hidden,null);
   try { await app.waitForFunction(ref=>{const el=document.querySelector('#komend');return el&&el.innerText.includes(ref)&&el.innerText.toLowerCase().includes('bevestigd');},ref); }
   catch(e) { await page.screenshot({path:path.join(out,'travel-overview-error-'+width+'.png')}); console.log('Reisoverzicht',ref,await app.locator('#komend').innerText(),await app.locator('#komend').textContent()); throw e; }

@@ -82,6 +82,10 @@ module.exports = function projectenMaak(h) {
     if (!Array.isArray(p.tijdlijn)) p.tijdlijn = [];
     p.oplevering = { uitkomst, leren, door: tekst(context.label, 100), key: context.key, at: nu() };
     p.status = 'afgerond'; p.voortgang = 100; p.tijdlijn.push({ at: nu(), soort: 'oplevering', tekst: 'Project menselijk opgeleverd: ' + uitkomst });
+    /* De bron kreeg wel 'project gestart' en nooit de afloop: wie het bericht
+       opende zag een project dat voor altijd leek te lopen. */
+    const mail = p.bron && p.bron.mailId && rtmailBerichten().find(m => m.id === p.bron.mailId);
+    if (mail) { if (!Array.isArray(mail.workflow)) mail.workflow = []; mail.workflow.push({ id: id('wf-'), soort: 'project', label: 'RTG One-project opgeleverd: ' + tekst(uitkomst, 120), ref: p.id, at: klokDatum().toISOString() }); }
     log(context.label, 'project-opgeleverd', p.id, p.huis); save(); return { ok: true, project: p };
   }
 

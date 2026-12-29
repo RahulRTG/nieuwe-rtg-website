@@ -1,7 +1,7 @@
 /* ============================================================================
    DE EERSTE BRON -- leerstof, voor twee motoren tegelijk.
 
-   kern/leerstof.js draagt 166 leerdoelen over 26 vakken, elk met een naam, een
+   kern/leerstof.js draagt 195 leerdoelen over 26 vakken, elk met een naam, een
    les en een uitleg. Deze bron maakt er ontdekkingen van, en hij voedt twee
    motoren van ./mixer.js die het TEGENOVERGESTELDE doen:
 

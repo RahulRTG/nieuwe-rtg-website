@@ -43,7 +43,8 @@ function maakPoll(deps) {
   const { lees, publiceerAudit, toegepast, laatsteJson, db, uitStore, merge3,
     voorcheck, mutaties, externCb } = deps;
 
-  return function pollSqlite() {
+  // `streng`: wie op de uitslag beslist, krijgt een mislukte lezing als fout.
+  return function pollSqlite({ streng = false } = {}) {
     try {
       const gelezen = lees();
       if (!gelezen) return;
@@ -58,7 +59,7 @@ function maakPoll(deps) {
           (basis !== undefined && JSON.stringify(db.data[sleutel]) !== basis);
         const waarde = lokaalOpenstaand
           ? merge3(basis === undefined ? undefined : JSON.parse(basis), db.data[sleutel], JSON.parse(hunJson),
-            db.writable ? melder(sleutel) : undefined)   // C6: alleen de schrijver meldt een botsing
+            db.writable ? melder(sleutel) : undefined, undefined, sleutel) // C6: alleen de schrijver meldt een botsing
           : JSON.parse(hunJson);
         voorbereid.push({ sleutel, waarde, hunJson, lokaalOpenstaand, ver: r.ver });
       }
@@ -76,7 +77,11 @@ function maakPoll(deps) {
         } else {
           db.data[v.sleutel] = v.waarde;
           // Openstaand lokaal werk blijft vuil, zodat de volgende save het wegschrijft.
-          if (!v.lokaalOpenstaand) { laatsteJson.set(v.sleutel, v.hunJson); mutaties.vergeet(v.sleutel); }
+          // De boekingenmerge zet lokale wijzigingen op de verse DB-basis.
+          // Anders lijkt een extern toegevoegde en later verwijderde afspraak
+          // bij de tweede poll een eigen toevoeging, en herrijst zij bij save.
+          if (!v.lokaalOpenstaand || v.sleutel === 'boekingen') laatsteJson.set(v.sleutel, v.hunJson);
+          if (!v.lokaalOpenstaand) mutaties.vergeet(v.sleutel);
         }
         toegepast.set(v.sleutel, v.ver);
         // De inhoud komt van BUITEN: wat de voorcheck van deze collectie meende te
@@ -86,6 +91,7 @@ function maakPoll(deps) {
       }
       if (sessieGewijzigd) { const cb = externCb(); if (cb) cb(); }
     } catch (e) {
+      if (streng) throw e;
       console.warn('[db] sqlite-sync mislukt:', e.message);
     }
   };

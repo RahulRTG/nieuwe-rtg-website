@@ -1,6 +1,7 @@
 /* Een DS-Edge draagt de bestaande Rahul-owner, zonder een tweede kopknop.
    Vier echte renders; de negatieve toestanden toetsen de presentatiegrens. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test'), assert = require('node:assert/strict');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
@@ -35,7 +36,7 @@ test('Wonen en Studio houden één Rahul-ingang en dezelfde werkruimte op 390 en
         await page.waitForFunction(() => document.body.classList.contains('ds-rahul-eigenaar') &&
           !!window.RTGMetgezel?.rahul && !!window.RTGRahulTabHelpers && !!window.RTGRahulSession && !!window.RTGRahulApproval);
         const tab = page.locator('.ds-rahul-tab'), werk = page.locator('.ds-rahul'), edge = page.locator('body > .ds-edge');
-        await page.locator('[data-ds-edge="rahul"]').waitFor();
+        await page.locator('[data-ds-edge="rahul"]').waitFor({ state: 'attached' });
         assert.equal(await page.locator('html[data-ds]').count(), 1);
         assert.equal(await tab.count(), 1, 'de bestaande gedragshaak blijft bestaan');
         assert.equal(await tab.isVisible(), false, route + width + ': geen dubbele kopknop');
@@ -56,7 +57,7 @@ test('Wonen en Studio houden één Rahul-ingang en dezelfde werkruimte op 390 en
         assert.equal(await tab.isVisible(), false);
 
         async function openViaActies() {
-          await page.locator('[data-ds-edge="acties"]').click();
+          await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
           await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Rahul openen', exact: true }).click();
           await werk.waitFor({ state: 'visible' });
         }

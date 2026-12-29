@@ -1,0 +1,71 @@
+GET /api/health
+TOETS GET /api/health bestanden-drop-http.test.js
+AUDIT GET /api/health 2xx geen
+GET /api/ready
+TOETS GET /api/ready bestanden-drop-http.test.js
+AUDIT GET /api/ready 2xx geen
+POST /api/auth/register
+TOETS POST /api/auth/register bestanden-drop-http.test.js
+AUDIT POST /api/auth/register 2xx geen
+POST /api/state
+TOETS POST /api/state bestanden-drop-http.test.js
+AUDIT POST /api/state 2xx geen
+POST /api/bestanden/upload
+TOETS POST /api/bestanden/upload bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/upload 2xx geen
+POST /api/bestanden/mijn
+TOETS POST /api/bestanden/mijn bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/mijn 2xx geen
+POST /api/bestanden/drop/prepare
+TOETS POST /api/bestanden/drop/prepare bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/prepare 4xx geen
+AUDIT POST /api/bestanden/drop/prepare 2xx geen
+POST /api/bestanden/drop/list
+TOETS POST /api/bestanden/drop/list bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/list 2xx geen
+POST /api/bestanden/drop/inspect
+TOETS POST /api/bestanden/drop/inspect bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/inspect 4xx geen
+POST /api/bestanden/drop/offer
+TOETS POST /api/bestanden/drop/offer bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/offer 2xx geen
+POST /api/bestanden/drop/read
+TOETS POST /api/bestanden/drop/read bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/read 4xx geen
+POST /api/bestanden/drop/accept
+TOETS POST /api/bestanden/drop/accept bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/accept 2xx geen
+AUDIT POST /api/bestanden/drop/read 2xx geen
+POST /api/bestanden/haal
+TOETS POST /api/bestanden/haal bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/haal 4xx geen
+POST /api/bestanden/drop/revoke
+TOETS POST /api/bestanden/drop/revoke bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/revoke 2xx geen
+AUDIT POST /api/bestanden/drop/accept 4xx geen
+AUDIT POST /api/bestanden/drop/list 4xx geen
+POST /api/toestemming
+TOETS POST /api/toestemming bestanden-drop-http.test.js
+AUDIT POST /api/toestemming 2xx geen
+POST /api/toestemming/intrek
+TOETS POST /api/toestemming/intrek bestanden-drop-http.test.js
+AUDIT POST /api/toestemming/intrek 4xx geen
+POST /api/toestemming/relatie/gevolgen
+TOETS POST /api/toestemming/relatie/gevolgen bestanden-drop-http.test.js
+AUDIT POST /api/toestemming/relatie/gevolgen 2xx geen
+POST /api/toestemming/relatie/sluit
+TOETS POST /api/toestemming/relatie/sluit bestanden-drop-http.test.js
+AUDIT POST /api/toestemming/relatie/sluit 2xx geen
+AUDIT POST /api/toestemming/intrek 2xx geen
+AUDIT POST /api/bestanden/drop/inspect 2xx geen
+POST /api/bestanden/drop/reject
+TOETS POST /api/bestanden/drop/reject bestanden-drop-http.test.js
+AUDIT POST /api/bestanden/drop/reject 2xx geen
+AUDIT POST /api/bestanden/drop/offer 4xx geen
+AUDIT POST /api/toestemming/relatie/sluit 4xx geen
+POST /api/mijn/post/zet
+TOETS POST /api/mijn/post/zet bestanden-drop-http.test.js
+AUDIT POST /api/mijn/post/zet 2xx geen
+POST /api/mijn/post
+TOETS POST /api/mijn/post bestanden-drop-http.test.js
+AUDIT POST /api/mijn/post 2xx geen

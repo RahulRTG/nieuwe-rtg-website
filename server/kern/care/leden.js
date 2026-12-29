@@ -6,9 +6,10 @@ module.exports = (ctx) => {
     nu, vandaag, eur, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief } = ctx;
   const C = ctx.opslag || require('./opslag')(ctx); // ./opslag.js, gebouwd in ../care.js
   const kluisje = ctx.intakesleutel || require('./intakesleutel')(); // art. 9: per veld, gebonden aan de rij
+  const intakebron = require('./intakebron')({ intakeActief, intakesleutel: kluisje, healthVault: ctx.healthVault });
   const { careIntakeDeel, careIntakeStop } = require('./intakedeling')({
     intakes: () => C.bak('careIntake'), save, crypto, schoon, notify, nu,
-    INTAKE_DAGEN, lijsten, aanbiederVan, intakeActief, kluisje
+    boekingen: () => C.bak('careBoekingen'), vandaag, INTAKE_DAGEN, lijsten, aanbiederVan, intakeActief, kluisje, healthVault: ctx.healthVault
   });
 
   /* ---- het overzicht voor het lid: aanbieders, behandelingen en de eigen
@@ -18,7 +19,7 @@ module.exports = (ctx) => {
     return {
       ok: true,
       aanbieders: C.bak('careAanbieders').map(a => ({
-        id: a.id, naam: a.naam, soort: a.soort, icon: a.icon, waar: a.waar, beschrijving: a.beschrijving,
+        id: a.id, demonstratie: a.demonstratie === true, naam: a.naam, soort: a.soort, icon: a.icon, waar: a.waar, beschrijving: a.beschrijving,
         behandelaars: (a.behandelaars || []).map(b => ({ id: b.id, naam: b.naam, functie: b.functie })),
         behandelingen: (a.behandelingen || []).map(b => ({
           id: b.id, naam: b.naam, soort: b.soort, duurMin: b.duurMin, prijs: b.prijs,
@@ -26,8 +27,8 @@ module.exports = (ctx) => {
         })),
         intakeActief: !!intakeActief(key, a.id)
       })),
-      intakes: C.bak('careIntake').filter(i => i.key === key && i.status === 'actief' && i.vervaltOp >= vandaag())
-        .map(i => ({ id: i.id, aanbiederNaam: i.aanbiederNaam, vervaltOp: i.vervaltOp }))
+      intakes: C.bak('careIntake').filter(i => i.key === key && ((i.status === 'actief' && !Object.hasOwn(i, 'migratieGeblokkeerd') && i.vervaltOp >= vandaag()) || i.stopOnbevestigd === true))
+        .map(i => ({ id: i.id, aanbiederNaam: i.aanbiederNaam, vervaltOp: i.vervaltOp, ...(i.stopOnbevestigd ? { stopOnbevestigd: true } : {}) }))
     };
   }
 
@@ -48,6 +49,7 @@ module.exports = (ctx) => {
     const bezet = C.bak('careBoekingen').find(x => x.aanbiederId === a.id && x.behandelaarId === b.behandelaarId &&
       x.datum === datum && x.tijd === tijd && !['geannuleerd'].includes(x.status));
     if (bezet) return { status: 409, error: 'Dat tijdslot is al bezet. Kies een ander moment.' };
+    const zorg = zorgMee(sess.key, { zaak: 'care:' + a.id, reden: 'zorgprofiel gedeeld bij een zorgboeking' });
     const boeking = {
       id: crypto.randomBytes(4).toString('hex'),
       ref: 'RTG-C-' + crypto.randomBytes(3).toString('hex').toUpperCase(),
@@ -57,21 +59,29 @@ module.exports = (ctx) => {
       behandelaarNaam: (a.behandelaars || []).find(x => x.id === b.behandelaarId) ? (a.behandelaars.find(x => x.id === b.behandelaarId).naam) : '',
       key: sess.key, codenaam: schoon(codenaam, 40), tier: sess.tier,
       datum, tijd, duurMin: b.duurMin, prijs: b.prijs,
-      // het algemene zorgprofiel reist mee (met toestemming); een aparte,
-      // uitdrukkelijk gedeelde intake voor deze aanbieder gaat er bovenop
-      zorg: zorgMee(sess.key, { zaak: 'care:' + a.id, reden: 'zorgprofiel meegegeven bij een zorgboeking' }),
-      intake: null,   // hieronder, versleuteld en aan deze boeking gebonden
+      // Alleen een deelindicatie; medische inhoud blijft bij de bron.
+      zorgGedeeld: !!zorg,
       status: 'wacht-op-betaling', paid: false, at: nu()
     };
     const ik = intakeActief(sess.key, a.id);
-    const tekst = ik ? kluisje.open(ik.medisch, 'intake|' + ik.id + '|' + sess.key) : null;
-    if (tekst) { try { boeking.intake = kluisje.sluit(tekst, 'boeking|' + boeking.id); } catch (e) { /* dicht: dan reist hij niet mee */ } }
+    const tekst = intakebron.lees(ik, sess.key);
+    if (tekst) {
+      boeking.intakeId = ik.id;
+      boeking.intakeVersie = ik.versie || 1;
+    }
     C.bak('careBoekingen').unshift(boeking);
     C.zetBak('careBoekingen', C.bak('careBoekingen').slice(0, 200000));
     save();
-    // het lid ziet zijn eigen intake terug; in de opslag staat hij alleen versleuteld
-    return { ok: true, boeking: Object.assign({}, boeking, { intake: tekst || null }) };
+    // Een eenmalige eigen projectie; de boekingsopslag bevat geen medische inhoud.
+    return { ok: true, boeking: Object.assign({}, boeking, { intake: tekst || null, zorg }) };
   }
+
+  // Betalen en de Rahul-boekactie krijgen alleen de administratieve projectie.
+  // Ook bij historische records: de bron zelf wordt niet aangepast of gewist.
+  const betaalProjectie = boeking => {
+    const { zorg, intake, intakeId, intakeVersie, zorgGedeeld, ...administratie } = boeking;
+    return administratie;
+  };
 
   /* Betaald is: er bewoog geld. Het lid betaalt de zorgaanbieder via RTG Pay
      (pay.betaalZaak); de sleutel hangt aan de boeking (test/carebetaal.test.js). */
@@ -79,6 +89,7 @@ module.exports = (ctx) => {
     lijsten();
     const bk = C.bak('careBoekingen').find(x => x.ref === String(refIn || '') && x.key === sess.key);
     if (!bk) return { status: 404, error: 'Boeking niet gevonden.' };
+    if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd. Er is niets afgeschreven.' };
     if (bk.paid) return { status: 409, error: 'Al betaald.' };
     if (Date.now() - Date.parse(bk.at) > 30 * 60000) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
     const a = aanbiederVan(bk.aanbiederId);
@@ -86,17 +97,18 @@ module.exports = (ctx) => {
     if (typeof ctx.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet aangesloten; er is niets afgeschreven.' };
     const r = await ctx.betaalZaak({ codenaam: bk.codenaam, supplierCode: a.supplierCode,
       centen: Math.round(Number(bk.prijs) * 100), soort: 'zorg',
-      oms: 'Zorg bij ' + bk.aanbiederNaam + ': ' + bk.behandelingNaam, ref: bk.ref, idem: 'care:' + bk.ref });
+      oms: 'Reservering ' + bk.ref, ref: bk.ref, idem: 'care:' + bk.ref });
     if (r.error) return r;
-    if (bk.paid) return { ok: true, herhaald: true, boeking: bk }; // een gelijktijdige tik was eerst
+    if (bk.paid) return { ok: true, herhaald: true, boeking: betaalProjectie(bk) }; // een gelijktijdige tik was eerst
     bk.paid = true;
     bk.paidAt = nu();
-    bk.status = 'geboekt';
+    // geannuleerd terwijl de betaling liep: het slot kan al van een ander zijn
+    if (bk.status !== 'geannuleerd') bk.status = 'geboekt';
     bk.betaling = { boeking: r.boeking || null, centen: r.betaaldCenten };
     save();
-    if (typeof verdien === 'function') { try { verdien(sess.key, bk.prijs, bk.aanbiederNaam); } catch (e) {} }
-    notify(sess.key, { icon: 'agenda', title: bk.aanbiederNaam + ': ' + bk.behandelingNaam, body: bk.datum + ' om ' + bk.tijd + ' bij ' + (bk.behandelaarNaam || 'de behandelaar') + '. Tot dan.', scope: 'care' });
-    return { ok: true, boeking: bk };
+    // Zorgbetalingen blijven in de financiële administratie; geen doorgifte aan het commerciële puntenprofiel.
+    if (bk.status === 'geboekt') notify(sess.key, { icon: 'agenda', title: bk.aanbiederNaam + ': ' + bk.behandelingNaam, body: bk.datum + ' om ' + bk.tijd + ' bij ' + (bk.behandelaarNaam || 'de behandelaar') + '. Tot dan.', scope: 'care' });
+    return { ok: true, boeking: betaalProjectie(bk) };
   }
 
   function careAnnuleer(key, refIn) {

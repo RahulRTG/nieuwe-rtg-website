@@ -360,8 +360,9 @@ deze routes met een 403 weigeren; alleen het scherm gooide het weg.
 
 Draait RTG op meer dan één proces (`RTG_SPREIDING`), dan weet het proces van het
 lid pas even later wat er op dat van de medewerker gebeurde, terwijl een sein er
-meteen is. Wie over de stand van een oproep beslist, leest hem daarom eerst
-opnieuw uit de gedeelde opslag (`ververs` in `kern/service/gesprek.js`).
+meteen is. Opnemen, ophangen, de belrij en een sein vóór het opnemen lezen de
+stand daarom eerst opnieuw uit de gedeelde opslag (`ververs` in
+`kern/service/gesprek.js`). Opbellen doet dat ook; zie par. 13j.
 
 ### De schermen, en de meeleesbaan
 
@@ -701,6 +702,44 @@ RTG biedt geen opnamepad en stoppen sluit de track. Een ander account kan de
 sessie niet aan de zaak hangen. De betaalde beldienst blijft apart; schriftelijke
 menselijke hulp en zaakgebonden meekijken zijn geen premiumgrendel.
 
+## 13j. Bellen en meekijken betrouwbaar: zes punten, gebouwd
+
+Uitgezocht op 27 december 2026, gebouwd op 28 december. De toetsen staan in
+`test/servicegesprek.test.js`, `test/servicebel.e2e.js` en
+`test/kantoorintrekking.test.js`.
+
+1. **Een gesprek komt altijd tot stand.** De verbinding wacht niet op de
+   microfoon. De beller legt de plek voor geluid vooraf aan
+   (`public/shared/servicebel.js`); de microfoon komt er zonder nieuwe
+   onderhandeling bij. Wie toestemming weigert, kan luisteren, meetypen en zijn
+   scherm delen. Het lid luistert eerst en laat dan rinkelen.
+2. **Ophangen beëindigt het gesprek echt.** Een microfoon of scherm dat pas na het
+   ophangen vrijkomt, gaat meteen weer uit. Een dubbelklik is één oproep. Stoppen
+   met delen haalt het beeld ook bij de medewerker weg
+   (`public/shared/servicebel-scherm.js`). En wie zijn kantoortoegang verliest,
+   verliest eerst zijn lopende gesprek en dan zijn sessie
+   (`kern/kantoor/intrekking.js`).
+3. **De server blijft vlot.** `ververs()` leest de versies en alleen het nieuws in
+   plaats van de hele lijst (`server/db/verzoekbron.js`, ook op SQLite). Is de
+   lijst vol, dan gaat het oudste afgelopen gesprek eruit en nooit een lopend.
+4. **Medewerkers zien elke oproep.** Het kantoorbord luistert vanaf het openen en
+   toont op elk blad een balk met Opnemen. Na een herverbinding vraagt het opnieuw
+   wie er belt, en een laat antwoord overschrijft geen nieuwer.
+5. **Eerlijke meldingen voor het lid.** Na twee minuten vraagt het scherm de server
+   of er is opgenomen; zo niet, dan staat dat er, gaat de microfoon uit en kan het
+   lid opnieuw bellen in dezelfde zaak. Een verlopen oproep is ook daarna gemist.
+   Of scherm delen kan, staat er vooraf, en een regel die niet aankwam zegt dat.
+6. **Bellen werkt op een lege PostgreSQL-database.** Lezen legt de lijst niet meer
+   aan; dat doet alleen `bel()`. `magBoardroom` leest op dezelfde manier.
+
+De census in `test/appmenu.e2e.js` draait weer mét service worker: de vastloper
+die daar aan de browser werd toegeschreven, zat in onze eigen app.
+
+**Grens.** Sluit het lid het scherm terwijl het nog rinkelt, dan verloopt de oproep
+op de server wel, maar komt er geen regel "gemist" in de zaak. En een gesprek
+hervatten na herladen, het beeld van het lid bij videobellen en betere bediening
+met schermlezer en toetsenbord horen hier niet bij.
+
 ## 14. Wat er staat, en wat er niet staat
 
 **Staat** (gemeten, met toetsen die zijn zien zakken):
@@ -741,6 +780,8 @@ menselijke hulp en zaakgebonden meekijken zijn geen premiumgrendel.
 
 **Staat niet**, met de reden en niet als lege functie:
 
+- **een gesprek hervatten na herladen**, en het beeld van het lid bij videobellen
+  (par. 13j).
 - **kanalen**: telefoon, terugbellen en API staan in `klassen.js` met
   `gebouwd: false` en een reden (mail staat er sinds par. 13c niet meer bij). Een
   zaak uit zo'n kanaal is dezelfde zaak; alleen het transport ontbreekt, en wie er

@@ -56,7 +56,7 @@
     laadTimeline();
     loadAanmeldingen();
     loadVerify();
-    loadVakbewijzen();
+    loadVakbewijzen(); loadLeerstofAfgekeurd();
     loadConcierge();
     laadTafels();
     loadIncidenten();

@@ -106,6 +106,7 @@
      #main opnieuw; stond de gesprekskaart daar, dan veegde een tweede oproep of
      "Open de zaak" het beeld en de ophangknop weg terwijl het lid doordeelde. -->
 <main>
+<div id="belbalk" role="status" aria-live="polite"></div>
 <div id="belblad"></div>
 <div id="main"><div class="kaart"><p class="sub">Bezig met laden&hellip;</p></div></div>
 </main>
@@ -114,6 +115,7 @@
 <script src="/shared/media.js"></script>
 <script src="/shared/meelezen.js"></script>
 <script src="/shared/meeluister.js"></script>
+<script src="/shared/servicebel-scherm.js"></script>
 <script src="/shared/servicebel.js"></script>
 <!-- De kantoordeur van het huis gebruikt het gewone RTG-account dat op dit
      toestel is ingelogd. Een gedeelde kantoorcode is geen terugvalroute. -->
@@ -165,6 +167,8 @@ function tijd(s) { if (!s) return ''; const d = new Date(s); return d.getDate() 
 function klok(k) { return !k ? '' : (k.nietGemeten ? '<span class="stil">niet gemeten &middot; ' + esc(k.waarom) + '</span>' : esc(k.minuten) + ' min'); }
 
 let STAND = { blad: 'wachtrij', zaak: null, keuzes: null };
+/* Van blad wisselen: de oproepbalk hoort op elk blad behalve Bellen. */
+function zetBlad(blad) { STAND.blad = blad; tekenBalk(); }
 
 /* ELKE HANDELING KRIJGT EEN VANGNET, EN DAT IS GEEN NETHEID.
 
@@ -184,9 +188,10 @@ async function poging(fn) {
 
 /* ------------------------------------------------------------- wachtrij -- */
 async function wachtrij() {
-  STAND.blad = 'wachtrij'; STAND.zaak = null;
+  zetBlad('wachtrij'); STAND.zaak = null;
   kop('#terug', el => { el.hidden = true; }); kop('#titel', el => { el.textContent = 'RTG Service'; });
   const d = await api('wachtrij', {});
+  if (STAND.blad !== 'wachtrij') return; // intussen doorgeklikt
   STAND.keuzes = d.keuzes;
   const t = d.tel || {};
   const teams = Object.entries(t.perTeam || {}).map(([k, n]) => esc(k) + ' ' + n).join(' &middot; ') || 'niets open';
@@ -232,7 +237,7 @@ function bindRijen() {
    van de DOM bleek dat #titel weg was. */
 async function openZaak(id) {
   const d = await api('zaak', { id });
-  STAND.blad = 'zaak'; STAND.zaak = d;
+  zetBlad('zaak'); STAND.zaak = d;
   const z = d.zaak;
   kop('#terug', el => { el.hidden = false; }); kop('#titel', el => { el.textContent = z.id; });
   $('#main').innerHTML =
@@ -389,7 +394,7 @@ function bindZaak(z) {
 /* -------------------------------------------------------------- patronen -- */
 async function patronen() {
   const d = await api('patronen', {});
-  STAND.blad = 'patronen';
+  zetBlad('patronen');
   $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
     + '<button class="knop" aria-current="true">Patronen</button>'
     + '<button class="knop" id="tFouten">Foutsignalen</button>'
@@ -426,7 +431,7 @@ async function patronen() {
 /* ---------------------------------------------------------- foutsignalen -- */
 async function fouten() {
   const d = await api('foutsignalen', {});
-  STAND.blad = 'fouten';
+  zetBlad('fouten');
   const t = d.tel || {};
   $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
     + '<button class="knop" id="tPatronen">Patronen</button>'
@@ -460,7 +465,7 @@ async function fouten() {
    is precies wat BESTUUR.md verbiedt. */
 async function kanalen() {
   const d = await api('kanalen', {});
-  STAND.blad = 'kanalen';
+  zetBlad('kanalen');
   const rij = (k) => '<div class="waarom"><b>' + esc(k.naam) + '</b> &middot; '
     + '<span class="stil">' + esc(k.stand) + ' (' + esc(k.graad) + ')</span>'
     + (k.adres ? '<br><code>' + esc(k.adres) + '</code>' : '')
@@ -490,7 +495,7 @@ async function kanalen() {
 
 async function kwaliteit() {
   const d = await api('kwaliteit', {});
-  STAND.blad = 'kwaliteit';
+  zetBlad('kwaliteit');
   const maat = (m) => m.nietTeZeggen
     ? '<span class="stil">niet te zeggen &middot; ' + esc(m.waarom) + '</span>'
     : esc(m.procent) + '% <span class="stil">(' + esc(m.deel) + ' van ' + esc(m.van) + ')</span>';
@@ -525,40 +530,77 @@ async function kwaliteit() {
    die van het lid; twee kopieen van dezelfde onderhandeling lopen gegarandeerd
    uit elkaar. */
 let BELMOTOR = null, BELGESPREK = null, BELBRON = null, BELMEE = null, BELNEEMT = false;
+let BELRIJNR = 0, BELRIJ = [], BELKLOK = null;
 
+/* Vanaf het openen van het bord en niet pas op het blad Bellen: een oproep die
+   rinkelt terwijl iemand in de wachtrij werkt, hoort hij ook te zien. */
 function belLuister() {
   if (!window.EventSource || BELBRON) return;
   /* De KANTOORstroom: een kantoorsessie krijgt op de ledenstroom een 401, en dan
      komt er na het opnemen nooit een signaal binnen. */
   BELBRON = RTGStroom.open('/api/office/stream', { stroom: 'kantoor', token: TOKEN });
+  /* De kantoorstroom speelt niets na. Na elke (her)verbinding daarom opnieuw
+     vragen wie er belt. */
+  BELBRON.addEventListener('open', () => poging(belStand));
+  BELBRON.addEventListener('error', (e) => {
+    if (e && (e.status === 401 || e.status === 403)) { BELBRON = null; if (BELMOTOR) BELMOTOR.stop(); }
+  });
   BELBRON.addEventListener('servicebel', (ev) => {
     let d = null; try { d = JSON.parse(ev.data); } catch (e) { return; }
     if (!d) return;
     /* Een rinkel is voor de hele balie, een signaal alleen voor wie opnam. Dat
        regelt de server (kern/service/gesprek-lijn.js); de toets hieronder houdt
        alleen twee tabbladen van dezelfde medewerker uit elkaar. */
-    if (d.kind === 'rinkelt') { if (STAND.blad === 'bel') poging(belrij); return; }
+    if (d.kind === 'rinkelt') { poging(belStand); return; }
     if (!BELGESPREK || d.gesprek !== BELGESPREK.id || !BELMOTOR) return;
     BELMOTOR.ontvang(d.kind, d.payload);
   });
 }
 
-async function belrij() {
-  STAND.blad = 'bel';
-  belLuister();
+/* WIE ER NU BELT, op een plek opgehaald. Elk verzoek krijgt een nummer: een laat
+   antwoord op een oude vraag mag een nieuwere stand niet overschrijven. */
+async function belStand() {
+  const nr = ++BELRIJNR;
   const d = await api('gesprekken', {});
-  /* Een oproep ververst deze rij vanzelf. Is de medewerker intussen doorgeklikt,
-     dan blijft staan wat hij nu voor zich heeft. */
-  if (STAND.blad !== 'bel') return;
+  if (nr !== BELRIJNR) return false;
+  const oud = JSON.stringify(BELRIJ);
+  BELRIJ = d.gesprekken || [];
+  /* Een oproep verloopt of gaat naar een collega zonder dat hier een sein komt. */
+  clearTimeout(BELKLOK);
+  if (BELRIJ.some(g => g.status === 'rinkelt')) BELKLOK = setTimeout(() => poging(belStand), 10000);
+  if (oud !== JSON.stringify(BELRIJ)) { tekenBalk(); if (STAND.blad === 'bel') tekenBelrij(); }
+  return true;
+}
+
+/* DE OPROEPBALK, op elk blad behalve Bellen: daar staat de rij zelf. */
+function tekenBalk() {
+  const balk = $('#belbalk'), belt = STAND.blad === 'bel' ? [] : BELRIJ.filter(g => g.status === 'rinkelt');
+  const html = !belt.length ? '' : '<div class="kaart">' + belt.map(g => '<div class="rij"><span>Er belt iemand over zaak '
+    + esc(g.zaak) + (g.ondersteuning ? ' (meekijken)' : g.video ? ' (video)' : '') + '</span>'
+    + '<button class="knop doe" data-balkneem="' + esc(g.id) + '" aria-label="Opnemen, zaak ' + esc(g.zaak) + '">Opnemen</button></div>').join('') + '</div>';
+  if (balk._html === html) return;
+  balk._html = html; balk.innerHTML = html;
+  balk.querySelectorAll('[data-balkneem]').forEach(b => { b.onclick = () => poging(() => neemOp(b.dataset.balkneem)); });
+}
+
+async function belrij() {
+  zetBlad('bel');
+  const vers = await belStand();
+  /* Is de medewerker intussen doorgeklikt, dan blijft staan wat hij nu voor zich
+     heeft; en een nieuwere vraag tekent zelf. */
+  if (STAND.blad === 'bel' && (vers || !$('#belrij'))) tekenBelrij();
+}
+
+function tekenBelrij() {
   $('#main').innerHTML = '<div class="tabs"><button class="knop" id="tWachtrij">Wachtrij</button>'
     + '<button class="knop" id="tPatronen">Patronen</button>'
     + '<button class="knop" id="tFouten">Foutsignalen</button>'
     + '<button class="knop" id="tKwaliteit">Kwaliteit</button>'
     + '<button class="knop" aria-current="true">Bellen</button></div>'
-    + '<div class="kaart"><h2>Wie er belt</h2>'
-    + ((d.gesprekken || []).length
+    + '<div class="kaart" id="belrij"><h2>Wie er belt</h2>'
+    + ((BELRIJ).length
       ? '<table><thead><tr><th>Oproep</th><th>Zaak</th><th>Stand</th><th></th></tr></thead><tbody>'
-        + d.gesprekken.map(g => '<tr><td>' + esc(g.id) + (g.video ? ' <span class="pil">video</span>' : '')
+        + BELRIJ.map(g => '<tr><td>' + esc(g.id) + (g.video ? ' <span class="pil">video</span>' : '')
           + (g.ondersteuning ? ' <span class="pil">meekijken</span>' : '') + '</td>'
           + '<td>' + esc(g.zaak) + '</td><td>' + esc(g.status) + '</td>'
           + '<td>' + (g.status === 'rinkelt' ? '<button class="knop doe" data-neem="' + esc(g.id) + '">Opnemen</button>'
@@ -572,6 +614,10 @@ async function belrij() {
   $('#tFouten').onclick = () => poging(fouten); $('#tKwaliteit').onclick = () => poging(kwaliteit);
   document.querySelectorAll('[data-neem]').forEach(b => { b.onclick = () => poging(() => neemOp(b.dataset.neem)); });
 }
+
+const BELTEKST = { opnemen: 'Verbinden…', verbonden: 'Verbonden.', weggevallen: 'De verbinding hapert.',
+  opgehangen: 'Het gesprek is beëindigd.', gestopt: 'Het gesprek is beëindigd.', mislukt: 'De verbinding kwam niet tot stand.',
+  beeldweg: 'Verbonden. Het scherm wordt niet meer gedeeld.' };
 
 async function neemOp(id) {
   /* EEN GESPREK TEGELIJK. De kaart blijft staan als er een tweede oproep
@@ -600,7 +646,7 @@ async function neemOp(id) {
   if (window.RTGMeelezen) {
     BELMEE = window.RTGMeelezen.maak({ ik: 'RTG',
       stroom: () => BELMOTOR && BELMOTOR.stroom,
-      stuur: (regel) => api('gesprek/signaal', { gesprek: r.gesprek.id, kind: 'tekst', payload: { r: regel } }).catch(() => {}) });
+      stuur: (regel) => api('gesprek/signaal', { gesprek: r.gesprek.id, kind: 'tekst', payload: { r: regel } }) });
     $('#belMeelees').appendChild(BELMEE.el);
   }
   $('#bOpen').onclick = () => poging(() => openZaak(r.gesprek.zaak));
@@ -613,15 +659,19 @@ async function neemOp(id) {
     elLokaal: $('#bLokaal'), elExtern: $('#bExtern'),
     stuur: (kind, payload) => api('gesprek/signaal', { gesprek: r.gesprek.id, kind, payload }),
     opStand: (stand) => {
-      const el = $('#belStand'); if (el) el.textContent = stand;
+      /* Een afgelopen gesprek schrijft niet meer in de kaart van het volgende. */
+      if (BELGESPREK !== r.gesprek) return;
+      if (stand === 'geenmedia') return meld('Uw microfoon doet niet mee. Meetypen en meekijken kan wel.');
+      if (stand === 'geenscherm') return;
+      const el = $('#belStand'); if (el) el.textContent = BELTEKST[stand] || stand;
       /* De kaart blijft staan tot de medewerker hem sluit: wat er in de
          meeleesbaan staat, komt daarna niet terug en is misschien nog nodig. */
       const b = $('#bStop'); if (b && stand === 'opgehangen') b.textContent = 'Sluiten';
     },
     opTekst: (regel) => { if (BELMEE && regel) BELMEE.voed(regel, { wie: 'De beller', bron: 'mens' }); }
   });
-  if (STAND.blad === 'bel') poging(belrij);
-  if (!(await BELMOTOR.start())) meld('Wij kunnen uw microfoon niet gebruiken.');
+  poging(belStand);
+  await BELMOTOR.start();
 }
 
 async function belStop() {
@@ -633,7 +683,7 @@ async function belStop() {
   BELGESPREK = null; BELMOTOR = null;
   $('#belblad').innerHTML = '';
   meld('Opgehangen.');
-  if (STAND.blad === 'bel') await belrij();
+  await belStand();
 }
 
 /* ------------------------------------------------------------------ start -- */
@@ -656,6 +706,7 @@ function inlog() {
 
 async function start() {
   if (!TOKEN) return inlog();
+  belLuister();
   try { await wachtrij(); }
   catch (e) {
     if (e.status === 401) return inlog();

@@ -104,10 +104,37 @@ test('een body die ERBIJ hangt aan Object.prototype boekt, wikkelt af, zet en he
     const motor = naam => () => { geroepen.push(naam); return { ok: true, uit: { factuur: { id: 'F1' } }, afstemming: {}, herinnering: {} }; };
     a.g.w.klanten.k.contacten = [{ naam: 'Contact', email: 'klant@rtmail' }];
     Object.assign(a.g, { rechten: ['project', 'klant', 'geld', 'geld.goedkeuren'], l: { id: 'lid', rtgKey: 'user-7' } });
+    a.g.w.leden = { lid: a.g.l };
+    const concern = { entiteiten: { [a.e.id]: a.e } };
+    const supplier = a.kern.findSupplier(a.o.supplierCode);
+    let beleidsBron = concern;
+    a.kern.concernWerk = {
+      entiteitVind: id => beleidsBron.entiteiten[id] || null,
+      metBetaalBeleid(wortel, werk) {
+        assert.equal(wortel, concern, 'de verkoper wordt binnen de aangeboden concernbron beoordeeld');
+        const voor = beleidsBron; beleidsBron = wortel;
+        try { const r = werk(); assert.equal(typeof r?.then, 'undefined'); return r; }
+        finally { beleidsBron = voor; }
+      }
+    };
     Object.assign(a.kern, { bijeen: async fn => fn(), ondernemingKasSaldo: motor('kas'), entiteitAfstemmingInBundel: motor('bank'),
       rtmail: { soortVoor: () => 'lid', adresVoor: () => 'gever@rtmail', normAdres: s => s, ontleed: () => ({ binnenshuis: true }) },
-      facturatie: { vind: () => ({ id: 'F1', ref: 'werk:WA:p', verkoper: { code: 'ZAAK' } }), boekInBundel: motor('boek'),
-        afwikkelInBundel: motor('opgave'), regelingInBundel: motor('regeling'), herinneringInBundel: motor('herinnering') } });
+      facturatie: { vind: () => ({ id: 'F1', ref: 'werk:WA:p', verkoper: { code: 'ZAAK' } }),
+        boekInBundel: () => assert.fail('nummering buiten de gebonden fixturemotor'),
+        afwikkelInBundel: motor('opgave'), regelingInBundel: motor('regeling'), herinneringInBundel: motor('herinnering'),
+        async metCollecties(vorm, opties, werk) {
+          // Gecontroleerde routepoort: actuele bronnen en een gebonden motor;
+          // dit is geen fysieke factuurteller- of opslagproef.
+          assert.deepEqual(vorm, { werkruimtes: 'kaart', concern: 'kaart', ondernemingen: 'lijst' });
+          assert.deepEqual(opties, {});
+          const waarden = { werkruimtes: { [a.g.w.code]: a.g.w }, concern,
+            ondernemingen: [a.o], suppliers: [supplier], facturen: [], factuurTeller: 0 };
+          assert.equal(waarden.werkruimtes.WA.leden.lid, a.g.l);
+          const gebondenMotor = { ...a.kern.facturatie, boekInBundel: motor('boek') };
+          const r = werk(waarden, gebondenMotor, () => assert.fail('deze route verstuurt geen factuur'));
+          assert.equal(typeof r?.then, 'undefined', 'collectiewerk beslist synchroon, met het prototype nog aanwezig');
+          return r;
+        } } });
     const sctx = { app: { post: (pad, ...h) => paden.set(pad, h.at(-1)) }, kern: a.kern, crypto, log() {}, werkPoort: () => a.g,
       praktijk: { wijzig: (_g, _soort, _b, doe) => doe() }, db: { verversVerzoekCollectie: async () => {} } };
     require('../server/bedrijf/ondernemen-factuurroutes')(sctx); require('../server/bedrijf/ondernemen-financien')(sctx);

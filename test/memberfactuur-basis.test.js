@@ -19,6 +19,11 @@ let srv, base, provider, providerUrl, gestart = 0, fixtures;
 function zaaiBestaandeDossiers() {
   const code = `
     const assert = require('node:assert/strict');
+    // De normale eigenaar legt de verse hoofdstore vast vóór de accountkluis
+    // de testmap vult. Een bestaande onvolledige bron blijft geweigerd.
+    const dbm = require('./server/db');
+    dbm.load();
+    assert.equal(dbm.checkpointSqlite(), true, 'verse hoofdstore is vastgelegd');
     const accounts = require('./server/accounts');
     accounts.init();
     const uit = {};
@@ -37,8 +42,6 @@ function zaaiBestaandeDossiers() {
       assert.equal(accounts.getMemberState(user.id).invoices[0].id, invoice.id);
       uit[naam] = { id: user.id, email, invoice };
     }
-    const dbm = require('./server/db');
-    dbm.load();
     const contracten = require('./server/kern/commercie/contract')
       .maakContracten({ db: dbm.db, save: dbm.save, nu: () => Date.now() });
     const aanvraagId = 'fixture-bestaand-contract';

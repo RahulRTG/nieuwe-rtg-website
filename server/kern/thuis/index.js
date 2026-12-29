@@ -8,11 +8,11 @@
    - de Reiswijzer van het land automatisch bij elke boeking;
    - privacy by design: host en gast kennen elkaar als codenaam.
    Nooit de belofte dat een betaling al verwerkt is: de prijsopbouw is
-   transparant, de uitbetaling staat als "gepland" richting de RTG Bank.
+   transparant, de uitbetaling staat als "gepland" richting de RTG Rekening.
    Orkestrator: de stores en gedeelde helpers; het aanbod (host) in
    ./aanbod, zoeken/boeken in ./boeken, reviews/wenslijst/berichten/bord
    in ./extra. */
-module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier, LANDEN }) => {
+module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier, LANDEN, dienstTarieven }) => {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
   const huizen = (schrijf = false) => {
@@ -70,8 +70,9 @@ module.exports = ({ db, save, crypto, schoon, reiswijzer, landVind, findSupplier
     return (z && z.name) || 'RTG-zaak';
   }
 
+  const servicePct = () => (dienstTarieven && dienstTarieven.waarde ? dienstTarieven.waarde('thuis.servicekosten_lid_pct') : 0);
   const ctx = { db, save, crypto, schoon, reiswijzer, landVind, findSupplier, LANDEN, nu, d, huizen, boekingen, reviews, wensen,
-    TYPES, VOORZIENINGEN, ANNULERING, geldigeDatum, nachten, raakt, vrij, ratingVan, gastScore, superhost, magBeheren, hostNaam };
+    TYPES, VOORZIENINGEN, ANNULERING, geldigeDatum, nachten, raakt, vrij, ratingVan, gastScore, superhost, magBeheren, hostNaam, servicePct };
 
   const aanbod = require('./aanbod')(ctx);
   /* De commerciele tak staat voor het boeken: zij levert de prijsopbouw die

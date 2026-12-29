@@ -16,5 +16,8 @@ const { TAAL_G12 } = require('./taal-g12');
 const { TAAL_G34 } = require('./taal-g34');
 const { TAAL_G56 } = require('./taal-g56');
 const { TAAL_G78 } = require('./taal-g78');
+const { TAAL_GEBRUIK } = require('./taal-gebruik'); // lezen met een oordeel, literatuur, taalvariatie
+const { TAAL_MAKEN } = require('./taal-maken'); // wat je zelf maakt of zegt: een opdracht, geen oefenvragen
+const { TAAL_MAKEN_G78 } = require('./taal-maken-g78');
 
-module.exports.TAAL = TAAL_G12.concat(TAAL_G34, TAAL_G56, TAAL_G78);
+module.exports.TAAL = TAAL_G12.concat(TAAL_G34, TAAL_G56, TAAL_G78, TAAL_GEBRUIK, TAAL_MAKEN, TAAL_MAKEN_G78);

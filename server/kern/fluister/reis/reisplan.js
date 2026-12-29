@@ -15,7 +15,7 @@
    antwoord zegt dat, want een vervallen rit waar je op rekende is erger dan een
    betaalknop. */
 module.exports = (ctx) => {
-  const { acties, reserveerTafel, zorgVoor, eur, datumInZin, plusDagen,
+  const { acties, reserveerTafel, eur, datumInZin, plusDagen,
     verblijfBoek, zaken, open, caps, datumPlus } = ctx;
 
   function bouwReisplan(q) {
@@ -75,11 +75,11 @@ module.exports = (ctx) => {
         }
       } catch (e) { regels.push('✕ ' + d.oms + ': dat lukte net niet; probeer dat onderdeel los.'); }
     }
-    const zorgNu = zorgVoor && zorgVoor(key);
+    // Een reisbevestiging bewijst geen gegevensdeling. De domeinhandeling
+    // beheert die afzonderlijk; lees hier geen gezondheidsprofiel.
     return { tekst: 'Uw reis staat klaar: ' + regels.join(' | ') + '.' +
       (tebetalen ? ' Er is niets afgeschreven. Reken de onderdelen met "nog te betalen" binnen dertig minuten zelf af in de app; daarna vervallen ze.' : '') +
       (gelukt < w.delen.length ? ' De onderdelen met een ✕ regel ik graag alsnog; zeg het maar.' : '') +
-      (zorgNu && (zorgNu.allergenen || []).length ? ' Uw allergenen reizen overal automatisch mee.' : '') +
       ' Alles staat in uw app: het verblijf onder Reizen, de rit onder Onderweg, de tickets met oplichtende code.', gedaan: true };
   }
 

@@ -1,21 +1,21 @@
 {
   "stempel": {
-    "op": "2026-10-18T09:37:13.307Z",
-    "commit": "b7696160",
+    "op": "2026-12-28T04:18:01.015Z",
+    "commit": "0fa8c9a57",
     "boomVuil": false,
-    "boomAnders": 2,
+    "boomAnders": 0,
     "instrument": "scripts/wekkers.js",
-    "node": "v22.22.0"
+    "node": "v26.15.1"
   },
   "hoe": "npm run wekkers:vast",
   "grens": "Dit vindt ingangen aan hun PATROON in de code (setInterval, subscribe, createServer, spawn) plus de verklaarde webhooks. Wat hij NIET aantoont: dat een gevonden wekker ook echt loopt, en dat de lijst compleet is -- een ingang in een vorm die hier niet staat, bestaat voor deze meter niet. Een wekker BINNEN de envelop van een functie gaat bovendien niet vanzelf uit als die functie uit gaat.",
-  "gemetenOp": "2026-10-18",
+  "gemetenOp": "2026-12-28",
   "meetAlleen": "deze meter blokkeert niets; hij loopt in de schaduw (CONTROLPLANE.md: je kunt niet afdwingen wat nooit in de schaduw heeft gelopen)",
   "aiIsGeenGat": "kern/stuur.js r.130 roept zijn paden aan met fetch('http://127.0.0.1:'+poort+pad): de AI gaat over echte HTTP en komt dus langs dezelfde functieschakelaars als een mens",
   "watDitNietZegt": "een wekker IN de envelop van een functie wordt niet automatisch uitgezet als die functie uit gaat -- de schakelaar staat op de route, niet op de timer. De nul is wel hard: nul functies betekent dat niets hem raakt.",
-  "wekkers": 65,
+  "wekkers": 66,
   "perSoort": {
-    "KLOK": 42,
+    "KLOK": 43,
     "BUS": 7,
     "LUISTERAAR": 12,
     "WERKER": 4
@@ -109,7 +109,7 @@
     },
     {
       "soort": "KLOK",
-      "bestand": "server/db/tx/ledger.js",
+      "bestand": "server/db/tx/startstatus.js",
       "aantal": 1,
       "functies": 0,
       "welke": [],
@@ -246,15 +246,6 @@
     },
     {
       "soort": "KLOK",
-      "bestand": "server/opzet/kernlaag4b.js",
-      "aantal": 1,
-      "functies": 0,
-      "welke": [],
-      "verklaard": "bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen",
-      "trede": null
-    },
-    {
-      "soort": "KLOK",
       "bestand": "server/opzet/kernlaag4c.js",
       "aantal": 2,
       "functies": 0,
@@ -274,6 +265,15 @@
     {
       "soort": "KLOK",
       "bestand": "server/opzet/kernlaag7b.js",
+      "aantal": 1,
+      "functies": 0,
+      "welke": [],
+      "verklaard": "bedrading: deze klok hoort bij het OPHANGEN van een dienst en niet bij een functie van RTG; zet je hem uit, dan is de dienst niet uit maar half opgehangen",
+      "trede": null
+    },
+    {
+      "soort": "KLOK",
+      "bestand": "server/opzet/ondernemingslaag.js",
       "aantal": 1,
       "functies": 0,
       "welke": [],
@@ -412,16 +412,6 @@
       "trede": "alles"
     },
     {
-      "soort": "WERKER",
-      "bestand": "server/kern/residentie/index.js",
-      "aantal": 1,
-      "functies": 1,
-      "welke": [
-        "dom-residentie"
-      ],
-      "trede": "alles"
-    },
-    {
       "soort": "KLOK",
       "bestand": "server/kern/rtgai.js",
       "aantal": 1,
@@ -430,16 +420,6 @@
         "office"
       ],
       "trede": "alles"
-    },
-    {
-      "soort": "KLOK",
-      "bestand": "server/kern/spellen/woord.js",
-      "aantal": 1,
-      "functies": 1,
-      "welke": [
-        "spellen"
-      ],
-      "trede": "stad"
     },
     {
       "soort": "KLOK",
@@ -514,24 +494,49 @@
     },
     {
       "soort": "KLOK",
-      "bestand": "server/kern/aanmeldingen/naargast.js",
+      "bestand": "server/kern/appstore/media-inhoud.js",
       "aantal": 1,
       "functies": 3,
       "welke": [
         "office",
-        "ondernemersos",
-        "tg-aanmeld"
+        "dom-appstore",
+        "dom-appstore-uitgever"
       ],
       "trede": "alles"
+    },
+    {
+      "soort": "WERKER",
+      "bestand": "server/kern/residentie/index.js",
+      "aantal": 1,
+      "functies": 3,
+      "welke": [
+        "member",
+        "kern-state",
+        "dom-residentie"
+      ],
+      "trede": "start"
+    },
+    {
+      "soort": "KLOK",
+      "bestand": "server/kern/spellen/woord.js",
+      "aantal": 1,
+      "functies": 3,
+      "welke": [
+        "spellen",
+        "dom-livinglab-bewoner",
+        "dom-livinglab"
+      ],
+      "trede": "stad"
     },
     {
       "soort": "KLOK",
       "bestand": "server/kern/zaakdoos/index.js",
       "aantal": 1,
-      "functies": 3,
+      "functies": 4,
       "welke": [
         "supplier",
         "office",
+        "tg-inlog",
         "dom-doos"
       ],
       "trede": "partners"
@@ -552,35 +557,18 @@
     },
     {
       "soort": "KLOK",
-      "bestand": "server/kern/agenda-ics.js",
+      "bestand": "server/kern/payroll/bijwerken.js",
       "aantal": 1,
-      "functies": 16,
+      "functies": 12,
       "welke": [
         "supplier",
         "office",
         "member",
-        "rtf-contacten",
-        "foundation",
-        "dom-werkplek",
-        "werk-rtf",
-        "levenos"
-      ],
-      "trede": "partners"
-    },
-    {
-      "soort": "KLOK",
-      "bestand": "server/kern/bank/index.js",
-      "aantal": 2,
-      "functies": 16,
-      "welke": [
-        "supplier",
-        "office",
-        "ondernemersos",
-        "bedrijf",
-        "dom-bank-spaardoel",
-        "dom-bank-inzicht",
-        "dom-bank-vastelasten",
-        "dom-rekening"
+        "staff",
+        "fs-werk",
+        "command-zien",
+        "command-doen",
+        "command-besturen"
       ],
       "trede": "partners"
     },
@@ -588,24 +576,24 @@
       "soort": "BUS",
       "bestand": "server/kern/link/rem.js",
       "aantal": 1,
-      "functies": 16,
+      "functies": 17,
       "welke": [
         "supplier",
         "office",
         "member",
         "levenos",
+        "bedrijf",
         "staff",
-        "ov-browser",
         "leerhuis",
-        "ov-mail-binnen"
+        "ov-browser"
       ],
       "trede": "partners"
     },
     {
       "soort": "KLOK",
-      "bestand": "server/foundation/berichten.js",
+      "bestand": "server/kern/agenda-ics.js",
       "aantal": 1,
-      "functies": 17,
+      "functies": 19,
       "welke": [
         "supplier",
         "office",
@@ -613,7 +601,41 @@
         "rtf-contacten",
         "foundation",
         "dom-werkplek",
-        "werk-rtf",
+        "levenos",
+        "kantoorpakket"
+      ],
+      "trede": "partners"
+    },
+    {
+      "soort": "KLOK",
+      "bestand": "server/school/bellen.js",
+      "aantal": 1,
+      "functies": 20,
+      "welke": [
+        "supplier",
+        "office",
+        "member",
+        "rtf-contacten",
+        "foundation",
+        "dom-werkplek",
+        "levenos",
+        "kantoorpakket"
+      ],
+      "trede": "partners"
+    },
+    {
+      "soort": "KLOK",
+      "bestand": "server/foundation/berichten.js",
+      "aantal": 1,
+      "functies": 22,
+      "welke": [
+        "supplier",
+        "office",
+        "member",
+        "kern-state",
+        "rtf-contacten",
+        "foundation",
+        "dom-werkplek",
         "levenos"
       ],
       "trede": "partners"
@@ -622,84 +644,33 @@
       "soort": "KLOK",
       "bestand": "server/foundation/onderwijs/les.js",
       "aantal": 1,
-      "functies": 17,
+      "functies": 22,
       "welke": [
         "supplier",
         "office",
         "member",
+        "kern-state",
         "rtf-contacten",
         "foundation",
         "dom-werkplek",
-        "werk-rtf",
         "levenos"
       ],
       "trede": "partners"
     },
     {
       "soort": "KLOK",
-      "bestand": "server/kern/payroll/bijwerken.js",
+      "bestand": "server/kern/aanmeldingen/naargast.js",
       "aantal": 1,
-      "functies": 17,
+      "functies": 25,
       "welke": [
         "supplier",
         "office",
         "member",
-        "foundation",
-        "foundation-school",
-        "staff",
+        "kern-state",
+        "tg-inlog",
         "bedrijf",
-        "zakelijk"
-      ],
-      "trede": "partners"
-    },
-    {
-      "soort": "KLOK",
-      "bestand": "server/school/bellen.js",
-      "aantal": 1,
-      "functies": 17,
-      "welke": [
-        "supplier",
-        "office",
-        "member",
-        "rtf-contacten",
-        "foundation",
-        "dom-werkplek",
-        "werk-rtf",
-        "levenos"
-      ],
-      "trede": "partners"
-    },
-    {
-      "soort": "KLOK",
-      "bestand": "server/kern/rtc/relaystand.js",
-      "aantal": 1,
-      "functies": 23,
-      "welke": [
-        "supplier",
-        "office",
-        "member",
-        "rtf-contacten",
-        "foundation",
-        "dom-werkplek",
-        "werk-rtf",
-        "levenos"
-      ],
-      "trede": "partners"
-    },
-    {
-      "soort": "LUISTERAAR",
-      "bestand": "server/kern/rtc/turnclient.js",
-      "aantal": 1,
-      "functies": 23,
-      "welke": [
-        "supplier",
-        "office",
-        "member",
-        "rtf-contacten",
-        "foundation",
-        "dom-werkplek",
-        "werk-rtf",
-        "levenos"
+        "ondernemersos",
+        "kern-rahul"
       ],
       "trede": "partners"
     },
@@ -713,10 +684,44 @@
         "office",
         "betalen",
         "supplier-pos",
-        "fs-werk",
+        "gld-cadeau",
+        "dom-bank-spaardoel",
         "dom-pay-wallet",
-        "fs-terrein",
-        "dom-bank-spaardoel"
+        "dom-rekening"
+      ],
+      "trede": "partners"
+    },
+    {
+      "soort": "KLOK",
+      "bestand": "server/kern/rtc/relaystand.js",
+      "aantal": 1,
+      "functies": 26,
+      "welke": [
+        "supplier",
+        "office",
+        "member",
+        "kern-state",
+        "rtf-contacten",
+        "foundation",
+        "dom-werkplek",
+        "levenos"
+      ],
+      "trede": "partners"
+    },
+    {
+      "soort": "LUISTERAAR",
+      "bestand": "server/kern/rtc/turnclient.js",
+      "aantal": 1,
+      "functies": 26,
+      "welke": [
+        "supplier",
+        "office",
+        "member",
+        "kern-state",
+        "rtf-contacten",
+        "foundation",
+        "dom-werkplek",
+        "levenos"
       ],
       "trede": "partners"
     },
@@ -724,15 +729,15 @@
       "soort": "BUS",
       "bestand": "server/kern/sessies.js",
       "aantal": 1,
-      "functies": 27,
+      "functies": 34,
       "welke": [
         "supplier",
         "office",
         "member",
+        "kern-state",
         "rtf-contacten",
         "foundation",
         "dom-werkplek",
-        "werk-rtf",
         "levenos"
       ],
       "trede": "partners"
@@ -741,15 +746,15 @@
       "soort": "BUS",
       "bestand": "server/kern/intreksignaal.js",
       "aantal": 1,
-      "functies": 54,
+      "functies": 61,
       "welke": [
         "supplier",
         "office",
         "member",
+        "kern-state",
         "rtf-contacten",
         "foundation",
         "dom-werkplek",
-        "werk-rtf",
         "levenos"
       ],
       "trede": "partners"
@@ -758,15 +763,32 @@
       "soort": "KLOK",
       "bestand": "server/kern/command/tikker.js",
       "aantal": 1,
-      "functies": 211,
+      "functies": 215,
       "welke": [
         "supplier",
         "office",
         "member",
+        "kern-state",
         "rtf-contacten",
         "foundation",
         "dom-werkplek",
-        "werk-rtf",
+        "levenos"
+      ],
+      "trede": "partners"
+    },
+    {
+      "soort": "KLOK",
+      "bestand": "server/kern/auditboek/ankersink.js",
+      "aantal": 1,
+      "functies": 217,
+      "welke": [
+        "supplier",
+        "office",
+        "member",
+        "kern-state",
+        "rtf-contacten",
+        "foundation",
+        "dom-werkplek",
         "levenos"
       ],
       "trede": "partners"

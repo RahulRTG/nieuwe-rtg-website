@@ -1,0 +1,90 @@
+{
+ "id": "nl-po-rekenen@slo-2026.7",
+ "land": "NL",
+ "trap": "po",
+ "vak": "rekenen",
+ "naam": "Kerndoelen basisonderwijs, Rekenen en wiskunde",
+ "uitgever": "SLO",
+ "bron": "https://github.com/slonl/curriculum-kerndoelen",
+ "vastlegging": "b48855bb3fa27eddf8dd012708e6e4167f2d94db",
+ "gepubliceerd": "2026-08-17",
+ "eisen": [
+  {
+   "id": "ca8a7c55-b038-4eb7-ab26-e87fa58bced0",
+   "code": "PO Kerndoel 23",
+   "kort": "Wiskundetaal gebruiken",
+   "tekst": "De leerlingen leren wiskundetaal gebruiken.",
+   "domein": "Wiskundig inzicht en handelen"
+  },
+  {
+   "id": "7efa59c6-b263-42c3-9199-bf818c6a1b4b",
+   "code": "PO Kerndoel 24",
+   "kort": "Wiskundige problemen oplossen",
+   "tekst": "De leerlingen leren praktische en formele reken-wiskundige problemen op te lossen en redeneringen helder weer te geven.",
+   "domein": "Wiskundig inzicht en handelen"
+  },
+  {
+   "id": "b24b831e-ba83-4118-91d3-00ec1bc13650",
+   "code": "PO Kerndoel 25",
+   "kort": "Strategieen beoordelen",
+   "tekst": "De leerlingen leren aanpakken bij het oplossen van reken wiskundeproblemen te onderbouwen en leren oplossingen te beoordelen.",
+   "domein": "Wiskundig inzicht en handelen"
+  },
+  {
+   "id": "1ed1e736-c541-4b47-9061-34117d70c859",
+   "code": "PO Kerndoel 26",
+   "kort": "Structuren doorzien",
+   "tekst": "De leerlingen leren structuur en samenhang van aantallen, gehele getallen, kommagetallen, breuken, procenten en verhoudingen op hoofdlijnen te doorzien en er in praktische situaties mee te rekenen.",
+   "domein": "Getallen en bewerkingen"
+  },
+  {
+   "id": "c2bfba34-1ca1-4560-9131-67cd068f9713",
+   "code": "PO Kerndoel 27",
+   "kort": "Basisbewerkingen automatiseren",
+   "tekst": "De leerlingen leren de basisbewerkingen met gehele getallen in elk geval tot 100 snel uit het hoofd uitvoeren, waarbij optellen en aftrekken tot 20 en de tafels van buiten gekend zijn.",
+   "domein": "Getallen en bewerkingen"
+  },
+  {
+   "id": "ff515534-6ed1-45cb-9767-ee4a70119b19",
+   "code": "PO Kerndoel 28",
+   "kort": "Schattend rekenen",
+   "tekst": "De leerlingen leren schattend tellen en rekenen.",
+   "domein": "Getallen en bewerkingen"
+  },
+  {
+   "id": "1ef4dfbf-1810-4fc5-94ef-d455fdcf3661",
+   "code": "PO Kerndoel 29",
+   "kort": "Handig rekenen",
+   "tekst": "De leerlingen leren handig optellen, aftrekken, vermenigvuldigen en delen.",
+   "domein": "Getallen en bewerkingen"
+  },
+  {
+   "id": "93556d3a-c7d0-4a49-a692-6fddf17f9aa5",
+   "code": "PO Kerndoel 30",
+   "kort": "Standaardprocedures",
+   "tekst": "De leerlingen leren schriftelijk optellen, aftrekken, vermenigvuldigen en delen volgens meer of minder verkorte standaardprocedures.",
+   "domein": "Getallen en bewerkingen"
+  },
+  {
+   "id": "a40c6b0a-cb46-4fc3-b42d-23a4457ab21e",
+   "code": "PO Kerndoel 31",
+   "kort": "Rekenmachine",
+   "tekst": "De leerlingen leren de rekenmachine met inzicht te gebruiken.",
+   "domein": "Getallen en bewerkingen"
+  },
+  {
+   "id": "9ed074c3-29f2-475b-bbe3-aaca1b78077b",
+   "code": "PO Kerndoel 32",
+   "kort": "Meetkundige problemen oplossen",
+   "tekst": "De leerlingen leren eenvoudige meetkundige problemen op te lossen.",
+   "domein": "Meten en meetkunde"
+  },
+  {
+   "id": "d4b16fc2-8c8a-46ae-956c-d5cdfc6ff03d",
+   "code": "PO Kerndoel 33",
+   "kort": "Eenheden en maten",
+   "tekst": "De leerlingen leren meten en leren te rekenen met eenheden en maten, zoals bij tijd, geld, lengte, omtrek, oppervlakte, inhoud, gewicht, snelheid en temperatuur.",
+   "domein": "Meten en meetkunde"
+  }
+ ]
+}

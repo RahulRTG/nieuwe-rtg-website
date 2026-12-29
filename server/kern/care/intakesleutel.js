@@ -13,8 +13,9 @@
       naar een andere rij wordt gekopieerd, gaat niet open.
    2. DICHT FALEN. Kan er niet versleuteld worden, dan gooit sluit() en bewaart
       de aanroeper niets -- nooit een leesbare terugval. open() geeft null bij
-      een blob die niet opengaat, en laat een oude platte waarde (van voor deze
-      module) leesbaar door, zodat er niets verdwijnt.
+      een blob die niet opengaat of geen versleutelde waarde is. Historische
+      platte opslag blijft onaangeroerd, maar wordt niet als medische inhoud
+      gepubliceerd. Migratie vraagt een afzonderlijk gecontroleerde stap.
 
    `haalSleutel` is in te spuiten voor een toets; standaard staat de sleutel in
    care-intake.key in de datamap, net als foundation.key. */
@@ -37,7 +38,7 @@ module.exports = function maakIntakesleutel(opties) {
   const aad = (rij) => Buffer.from('rtg-care-intake|' + String(rij || ''), 'utf8');
 
   function sluit(tekst, rij) {
-    if (!rij) throw new Error('sluit() vraagt de rij waar de tekst bij hoort.');
+    if (typeof rij !== 'string' || !rij.trim()) throw new Error('sluit() vraagt de rij waar de tekst bij hoort.');
     const iv = crypto.randomBytes(12);
     const c = crypto.createCipheriv('aes-256-gcm', k(), iv);
     c.setAAD(aad(rij));
@@ -45,7 +46,8 @@ module.exports = function maakIntakesleutel(opties) {
     return MERK + Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
   }
   function open(blob, rij) {
-    if (typeof blob !== 'string' || !blob.startsWith(MERK)) return blob == null ? null : blob;
+    if (typeof rij !== 'string' || !rij.trim() ||
+        typeof blob !== 'string' || !blob.startsWith(MERK)) return null;
     try {
       const buf = Buffer.from(blob.slice(MERK.length), 'base64');
       const d = crypto.createDecipheriv('aes-256-gcm', k(), buf.subarray(0, 12));

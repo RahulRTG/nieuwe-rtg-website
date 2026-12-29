@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-29T01:33:51.313Z",
-    "commit": "928a07997",
+    "op": "2026-12-28T21:03:59.119Z",
+    "commit": "06021b518",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v26.15.0"
+    "node": "v24.24.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -1997,6 +1997,14 @@
       "module": "scripts/lib/backup-hostkeuring.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
+      "geprobeerd": 1
+    },
+    "backup-ritme.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/lib/klok.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "backup-sqlite-snapshot.test.js": {
@@ -5207,21 +5215,6 @@
       "gezakt": 1,
       "geprobeerd": 1
     },
-    "cure-semantiek.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaalvergelijking.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-semantics-proof/cure-semantiek.test.js.evidence.json",
-        "sha256": "f866b902f062b893276fcba01cd65df91bd9e6e3864e533a6645baf5ac2d0137",
-        "commit": "6caba6dfd9e47a87620509c92c8c6bb602425037",
-        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
-        "testSha256": "1b244834763071de17ac4f1dd7e9984e37d64a951f3bd8e69e5769f3886a6753"
-      }
-    },
     "dagcoach.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -6934,7 +6927,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 6,
+      "gezakt": 5,
       "scherp": "gezakt"
     },
     "factuur-afwikkeling.test.js": {
@@ -8888,11 +8881,7 @@
     },
     "handeling-snapshot.test.js": {
       "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/bedrijf/handeling-commit.js",
-      "operator": "optie-uit#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "staat": "geen module gevonden"
     },
     "handeling-uitvoering.test.js": {
       "soort": "puur",
@@ -9137,21 +9126,6 @@
       "gezakt": 2,
       "geprobeerd": 1
     },
-    "herhaalhistorie.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaalhistorie.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-history-order-proof/herhaalhistorie.test.js.evidence.json",
-        "sha256": "90c20417d980eea31edff6ab27b4e35b13e7de18f56efad9fd134cf6a2c77dc4",
-        "commit": "94b97fa926f98fb522b45d7fb0e0431ce6e8e373",
-        "sourceSha256": "2aa6a64f0689097803ea18fe69f25b1da4af3140df8a0ed6b6b4c4e7cd917fc2",
-        "testSha256": "189e4d9a1b7c0b89005ba7749e5019ec4909bcbd7656c532b2bdce5ad1706b41"
-      }
-    },
     "herhaalpakket.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -9159,51 +9133,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "herhaalretirement.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaaltransformatie.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 5,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaalretirement.test.js.evidence.json",
-        "sha256": "61d887439cbda39eef2c9dfa651fdb893c5c4bbd9c225d2b0e7db27c27ddeb46",
-        "commit": "edfed76a1038e73f0d4ddc9c50e7cb8205f567b5",
-        "sourceSha256": "2740550b66c0ce6fc158c5841cfd15ecba6fdbe273c5958bc60e53651827041f",
-        "testSha256": "a72d8c0712d05ce8356ce406cfc73f4b21889e17be822db29d88e40949c26c71"
-      }
-    },
-    "herhaaltransformatie.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaalvergelijking.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 1,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaaltransformatie.test.js.evidence.json",
-        "sha256": "9889543263f092441bc129bc9d403d06232412f5b850ca531b91e6dbe9ae4c11",
-        "commit": "edfed76a1038e73f0d4ddc9c50e7cb8205f567b5",
-        "sourceSha256": "4fe8f891d5b04375d635dc937279145d332b3bc487f3a60ff0016fe4b7ca2e9b",
-        "testSha256": "c99666b31d70a2ca9d56ec54c31a437da0e4ac2eecb7729018d1f472f38d81f1"
-      }
-    },
-    "herhaalvergelijking.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/herhaalvergelijking.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-budget-proof/herhaalvergelijking.test.js.evidence.json",
-        "sha256": "d5baec2b3c8ad56642abb9900a11b41397ef3efabb549d27111e1ac705ef1d98",
-        "commit": "ccf9276ed42cabb4019854d8fe6da0ce26f3015b",
-        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
-        "testSha256": "ca6dd53b2ea08a9482042682313cc58c8d4a6d29b830357e28d7e3fbe15bf456"
-      }
     },
     "heritage-context.e2e.js": {
       "soort": "server",
@@ -11777,6 +11706,13 @@
       "gezakt": 1,
       "geprobeerd": 8
     },
+    "leerstofnakijk.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "leerstofvo.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -11938,13 +11874,6 @@
       "gezakt": 6,
       "scherp": "gezakt"
     },
-    "leverancier-marketing-ds.e2e.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
-    },
     "leverancier-overlays-presentatie.test.js": {
       "soort": "puur",
       "staat": "geen bronmutatie mogelijk",
@@ -12088,19 +12017,11 @@
       "scherp": "gezakt"
     },
     "lidfactuur.test.js": {
-      "soort": "gericht",
+      "soort": "server",
       "staat": "gezakt",
-      "module": "server/kern/facturatie/motor.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 3,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-requalification-proof/lidfactuur.test.js.evidence.json",
-        "sha256": "c6c6c6f131ba6da578f8853053bc0a8d65169499ff8e88f065fe7abbbe5205cc",
-        "commit": "b8c9aec3adbedfaa903922ebae9a8989fca523bf",
-        "sourceSha256": "52522606797658ff9e662a377c04782b10a952bd4e4525aa23632c2e4d268637",
-        "testSha256": "ba29df4c8e0fc85c6305554ecfba54c3134b9d4e9a447e98491db13b258f2bf8"
-      }
+      "operator": "liegpoort /api/",
+      "gezakt": 7,
+      "scherp": "gezakt"
     },
     "lidmaatschap.test.js": {
       "soort": "puur",
@@ -13449,14 +13370,6 @@
       "gezakt": 7,
       "scherp": "gezakt"
     },
-    "marketing-analyse.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/analyse.js",
-      "operator": "===->!==#0",
-      "gezakt": 3,
-      "geprobeerd": 2
-    },
     "marketing-beeld.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13473,13 +13386,6 @@
       "gezakt": 17,
       "geprobeerd": 1
     },
-    "marketing-campagnes-routes.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
-    },
     "marketing-campagnes.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13487,29 +13393,6 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 4,
       "geprobeerd": 1
-    },
-    "marketing-delivery.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/vorm.js",
-      "operator": "false->true#0",
-      "gezakt": 4,
-      "geprobeerd": 2
-    },
-    "marketing-draaiboeken-routes.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 6,
-      "scherp": "gezakt"
-    },
-    "marketing-draaiboeken.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/lib/klok.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 7
     },
     "marketing-factuurketen.test.js": {
       "soort": "server",
@@ -13524,22 +13407,6 @@
       "module": "server/kern/marketing/finance-ochtend.js",
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 2,
-      "geprobeerd": 1
-    },
-    "marketing-finance.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/finance.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 5,
-      "geprobeerd": 2
-    },
-    "marketing-kern.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/vorm.js",
-      "operator": "false->true#0",
-      "gezakt": 4,
       "geprobeerd": 1
     },
     "marketing-kleine-regel-routes.test.js": {
@@ -13586,14 +13453,6 @@
       "gezakt": 12,
       "geprobeerd": 1
     },
-    "marketing-ochtend.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/tijdzone.js",
-      "operator": "-->+#0",
-      "gezakt": 1,
-      "geprobeerd": 5
-    },
     "marketing-ontvangers-routes.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -13615,45 +13474,6 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
-    "marketing-outreach.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/outreach.js",
-      "operator": "===->!==#0",
-      "gezakt": 2,
-      "geprobeerd": 3
-    },
-    "marketing-pipeline.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/pipeline.js",
-      "operator": "optie-uit#0",
-      "gezakt": 2,
-      "geprobeerd": 3
-    },
-    "marketing-proza.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/proza.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 5,
-      "geprobeerd": 1
-    },
-    "marketing-repurposer.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/hergebruik.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 6,
-      "geprobeerd": 1
-    },
-    "marketing-routes.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 17,
-      "scherp": "gezakt"
-    },
     "marketing-schrijver.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13670,13 +13490,6 @@
       "gezakt": 3,
       "geprobeerd": 1
     },
-    "marketing-studio-routes.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 5,
-      "scherp": "gezakt"
-    },
     "marketing-studio.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13684,14 +13497,6 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "marketing-support.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/support.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 1,
-      "geprobeerd": 2
     },
     "marketing-teampost-scherm.e2e.js": {
       "soort": "server",
@@ -13738,21 +13543,6 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
-    "marketing-vindbaar-routes.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
-    },
-    "marketing-vindbaar.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/marketing/vindbaar.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
-    },
     "marketing-werkos-keten.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -13760,14 +13550,6 @@
       "operator": "voorwaarde-omkeren#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "marketing-werkos.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/bedrijf/zaakwerk.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 2
     },
     "markt-waarheid-saveherstel.test.js": {
       "soort": "gericht",
@@ -15064,6 +14846,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 4,
+      "scherp": "gezakt"
+    },
+    "nederlands.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "negenplus.test.js": {
@@ -17884,10 +17673,8 @@
     },
     "praktijk.e2e.js": {
       "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 2,
-      "scherp": "gezakt"
+      "staat": "al rood",
+      "gezakteZonderMutatie": 2
     },
     "praktijk.test.js": {
       "soort": "puur",
@@ -18188,21 +17975,6 @@
       "gezakt": 5,
       "geprobeerd": 1
     },
-    "proof-envelope-candidate.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/proof-envelope-candidate.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 9,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-inspection-proof/proof-envelope-candidate.test.js.evidence.json",
-        "sha256": "66c5866e44e6f8e1c6645d45537582c906d5aae59e76f66be17583bad9b3fdda",
-        "commit": "176879cede3ace624055edcd5e06a7c8a27ec534",
-        "sourceSha256": "b48f05d979b620a91a86d400850c8193402c69d026b8a27498aa376d9a072e68",
-        "testSha256": "61093b19eb8c65b09e26694e7c92b31a7d5403743860a1567a42262f51aff423"
-      }
-    },
     "proof-envelope-cure.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
@@ -18216,36 +17988,6 @@
         "commit": "176879cede3ace624055edcd5e06a7c8a27ec534",
         "sourceSha256": "cf639dd5eea9b8b729dcbb02e076934fb450f34d2ab4cfee44b30e1852356390",
         "testSha256": "6cd36243327919f4608ed3525f7464dfbb7fd21a8d468617be7e7c66e58572cc"
-      }
-    },
-    "proof-envelope-discovery.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/proof-envelope.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-discovery-proof/proof-envelope-discovery.test.js.evidence.json",
-        "sha256": "fd2df92a472336b378b46de02f10491b3c543bfef884c9b93688a25cd074da38",
-        "commit": "928a07997463fcb5477c63ccb9efa1b21fbfb6ae",
-        "sourceSha256": "fdb5f0100c342ffc5db22830798bc46152c31d921d2757ebe9f5d85e3d29ef67",
-        "testSha256": "30d9259786cb9183c3801e77eb466fcddd1cb1e744f21ca2db6b700ef547567d"
-      }
-    },
-    "proof-envelope-worktrees.test.js": {
-      "soort": "gericht",
-      "staat": "gezakt",
-      "module": "scripts/lib/proof-envelope.js",
-      "operator": "expliciete bronmutatie",
-      "gezakt": 4,
-      "geprobeerd": 1,
-      "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-worktrees-proof/proof-envelope-worktrees.test.js.evidence.json",
-        "sha256": "d064d22a87662d48083205039e7a79946d8c43d67bf183a1b3d297c6687f88a3",
-        "commit": "23180602079281009bcdd2c0149098e9cc6f5f94",
-        "sourceSha256": "648bc0156517db76ca3e3901a3ff72d0ff3ccba3bfcdc37804d8e74901481cfe",
-        "testSha256": "e5f4f5304f81feb9f90c0903ca3b8b40e04ed20d8691ae9653844cf207ed3560"
       }
     },
     "provider-sandbox.test.js": {
@@ -19407,6 +19149,13 @@
       "scherp": "gezakt"
     },
     "reizenscherm.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "rekenaanpak.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
@@ -21579,6 +21328,13 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "schoolbijlage.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 15,
+      "scherp": "gezakt"
+    },
     "schooldirectie.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21614,6 +21370,13 @@
       "gezakt": 3,
       "scherp": "gezakt"
     },
+    "schoolinvoer.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "schoolkoppel.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21621,11 +21384,32 @@
       "gezakt": 9,
       "scherp": "gezakt"
     },
+    "schoolleerplan.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoollesruimte.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 17,
+      "scherp": "gezakt"
+    },
     "schoolniveau.test.js": {
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 3,
+      "scherp": "gezakt"
+    },
+    "schoolofficieel.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
       "scherp": "gezakt"
     },
     "schoolpeiling.test.js": {
@@ -22939,12 +22723,19 @@
       }
     },
     "sqlite-audit-rijen.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
-      "module": "server/lib/keten.js",
-      "operator": "===->!==#0",
-      "gezakt": 8,
-      "geprobeerd": 3
+      "module": "server/db/audit-sqlite.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-09-06/kan-je-main-live-zetten/output/editorial-live-20261001/quality-mutation-proofs-e9254cb/sqlite-audit-rijen.test.js.evidence.json",
+        "sha256": "5b8553f1a7a663c0cded5707ebf59043242b69816033fd7dd700427f8b8c63af",
+        "commit": "e9254cb184dd3b3ce4ef310d072bab9fb9c96210",
+        "sourceSha256": "084276ae99b17eb87d9639273b7cfd5271eca6953e17ebf475c0fb214934d58b",
+        "testSha256": "226f495b9f280ca2d3327a4a6628d78e1af81ce261aebad64a79f31a5268e2c3"
+      }
     },
     "sqlite-audit-selectief.test.js": {
       "soort": "gericht",
@@ -26910,14 +26701,6 @@
       "gezakt": 1,
       "geprobeerd": 3
     },
-    "webvindbaar.test.js": {
-      "soort": "puur",
-      "staat": "gezakt",
-      "module": "server/kern/webmaker-vindbaar.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 5,
-      "geprobeerd": 1
-    },
     "wegwerpserver-takken.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -27826,6 +27609,13 @@
       "staat": "geen bronmutatie mogelijk",
       "reden": "vergelijkt de accounts-exportlijst met de aanroepen in de bron; geen bronoperator raakt een exportlijst. Met de hand tweemaal raak: een verzonnen aanroep laat toets 1 zakken, verifyToken uit de export halen laat beide toetsen zakken"
     },
+    "wiskunde2026.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 1,
+      "scherp": "gezakt"
+    },
     "wisselen-en-historie.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -28318,7 +28108,7 @@
       "soort": "server",
       "staat": "gezakt",
       "operator": "liegpoort /api/",
-      "gezakt": 5,
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "zaakregie.e2e.js": {
@@ -28510,6 +28300,126 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
+    },
+    "cure-semantiek.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalvergelijking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-semantics-proof/cure-semantiek.test.js.evidence.json",
+        "sha256": "f866b902f062b893276fcba01cd65df91bd9e6e3864e533a6645baf5ac2d0137",
+        "commit": "6caba6dfd9e47a87620509c92c8c6bb602425037",
+        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
+        "testSha256": "1b244834763071de17ac4f1dd7e9984e37d64a951f3bd8e69e5769f3886a6753"
+      }
+    },
+    "herhaalhistorie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalhistorie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-history-order-proof/herhaalhistorie.test.js.evidence.json",
+        "sha256": "90c20417d980eea31edff6ab27b4e35b13e7de18f56efad9fd134cf6a2c77dc4",
+        "commit": "94b97fa926f98fb522b45d7fb0e0431ce6e8e373",
+        "sourceSha256": "2aa6a64f0689097803ea18fe69f25b1da4af3140df8a0ed6b6b4c4e7cd917fc2",
+        "testSha256": "189e4d9a1b7c0b89005ba7749e5019ec4909bcbd7656c532b2bdce5ad1706b41"
+      }
+    },
+    "herhaalretirement.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaaltransformatie.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 5,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaalretirement.test.js.evidence.json",
+        "sha256": "61d887439cbda39eef2c9dfa651fdb893c5c4bbd9c225d2b0e7db27c27ddeb46",
+        "commit": "edfed76a1038e73f0d4ddc9c50e7cb8205f567b5",
+        "sourceSha256": "2740550b66c0ce6fc158c5841cfd15ecba6fdbe273c5958bc60e53651827041f",
+        "testSha256": "a72d8c0712d05ce8356ce406cfc73f4b21889e17be822db29d88e40949c26c71"
+      }
+    },
+    "herhaaltransformatie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalvergelijking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaaltransformatie.test.js.evidence.json",
+        "sha256": "9889543263f092441bc129bc9d403d06232412f5b850ca531b91e6dbe9ae4c11",
+        "commit": "edfed76a1038e73f0d4ddc9c50e7cb8205f567b5",
+        "sourceSha256": "4fe8f891d5b04375d635dc937279145d332b3bc487f3a60ff0016fe4b7ca2e9b",
+        "testSha256": "c99666b31d70a2ca9d56ec54c31a437da0e4ac2eecb7729018d1f472f38d81f1"
+      }
+    },
+    "herhaalvergelijking.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/herhaalvergelijking.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-budget-proof/herhaalvergelijking.test.js.evidence.json",
+        "sha256": "d5baec2b3c8ad56642abb9900a11b41397ef3efabb549d27111e1ac705ef1d98",
+        "commit": "ccf9276ed42cabb4019854d8fe6da0ce26f3015b",
+        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
+        "testSha256": "ca6dd53b2ea08a9482042682313cc58c8d4a6d29b830357e28d7e3fbe15bf456"
+      }
+    },
+    "proof-envelope-candidate.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/proof-envelope-candidate.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 9,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-inspection-proof/proof-envelope-candidate.test.js.evidence.json",
+        "sha256": "66c5866e44e6f8e1c6645d45537582c906d5aae59e76f66be17583bad9b3fdda",
+        "commit": "176879cede3ace624055edcd5e06a7c8a27ec534",
+        "sourceSha256": "b48f05d979b620a91a86d400850c8193402c69d026b8a27498aa376d9a072e68",
+        "testSha256": "61093b19eb8c65b09e26694e7c92b31a7d5403743860a1567a42262f51aff423"
+      }
+    },
+    "proof-envelope-discovery.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/proof-envelope.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-discovery-proof/proof-envelope-discovery.test.js.evidence.json",
+        "sha256": "fd2df92a472336b378b46de02f10491b3c543bfef884c9b93688a25cd074da38",
+        "commit": "928a07997463fcb5477c63ccb9efa1b21fbfb6ae",
+        "sourceSha256": "fdb5f0100c342ffc5db22830798bc46152c31d921d2757ebe9f5d85e3d29ef67",
+        "testSha256": "30d9259786cb9183c3801e77eb466fcddd1cb1e744f21ca2db6b700ef547567d"
+      }
+    },
+    "proof-envelope-worktrees.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/proof-envelope.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-worktrees-proof/proof-envelope-worktrees.test.js.evidence.json",
+        "sha256": "d064d22a87662d48083205039e7a79946d8c43d67bf183a1b3d297c6687f88a3",
+        "commit": "23180602079281009bcdd2c0149098e9cc6f5f94",
+        "sourceSha256": "648bc0156517db76ca3e3901a3ff72d0ff3ccba3bfcdc37804d8e74901481cfe",
+        "testSha256": "e5f4f5304f81feb9f90c0903ca3b8b40e04ed20d8691ae9653844cf207ed3560"
+      }
     }
   }
 }

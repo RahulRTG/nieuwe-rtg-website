@@ -57,7 +57,19 @@ function controleer(accounts, sess) {
       return { ok: false, status: 401, error: 'Uw RTG-sessies zijn ingetrokken. Log opnieuw in.' };
   }
 
-  return { ok: true, staff };
+  /* Eén actuele gezagsprojectie, pas NA alle identiteitscontroles. Een actieve
+     plek ontleent managergezag alleen aan haar huidige, expliciete rol. Ook
+     in Magnaat mag een oude sessieclaim een aanwezige plek niet overrulen.
+     Alleen de hierboven toegestane legacyvariant ZONDER plek behoudt haar
+     sessieclaims. Geen wijziging van de sessie of van de personeelsrij. */
+  const manager = staff ? staff.role === 'manager' : sess.manager === true;
+  const actor = {
+    name: (staff && staff.name) || sess.actor || 'Beheer',
+    role: staff ? (manager ? 'manager' : 'staff') : (sess.staffRole || 'manager'),
+    staffId: staff ? staff.id : null,
+    manager, lid: sess.lid || null, lidKey: sess.lidKey || null
+  };
+  return { ok: true, staff, actor };
 }
 
 /* Hetzelfde oordeel zonder sessie, voor wie iets UITGAF: een personeelsuitnodiging

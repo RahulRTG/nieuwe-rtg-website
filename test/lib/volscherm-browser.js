@@ -60,7 +60,7 @@ async function mobiel(page, width) {
   assert.equal(await page.evaluate(() => localStorage.getItem('rtg_volscherm')), '1', 'mobiel wist de desktopkeuze niet');
   assert.equal(await page.locator('.wd-shell').evaluate(el => getComputedStyle(el).display), 'contents');
   for (const sel of ['.wd-people', '.wd-favorites', '.wd-library']) assert.equal(await page.locator(sel).isVisible(), false);
-  const rand = await page.locator('.ds-edge__balk').boundingBox();
+  const rand = await page.locator('.ds-edge__mond').boundingBox();
   assert.ok(rand && rand.width > 0 && rand.x >= 0 && rand.x + rand.width <= width + 1);
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), true);
 }

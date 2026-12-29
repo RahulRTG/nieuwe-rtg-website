@@ -75,16 +75,14 @@
 
 const { GRONDEN, GROND, NIET_GEBOUWD } = require('./correctielijst');
 module.exports = ({ horeca, schoon }) => {
-  const { regelSom, nu, id, heleCenten } = horeca;
+  const { regelSom, totaal, nu, id } = horeca;
 
   const tekst = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 200);
 
-  /* Wat er al betaald is, telt mee voor de vraag of er geld TERUG moet. Het
-     staat hier en niet in horeca.js omdat het een vraag van deze laag is:
-     `totaal()` weet wat er betaald is, maar niet of dat na een correctie te
-     veel is geworden. */
+  /* Behoud het bestaande leespunt; de rekening bepaalt zelf wat na reeds
+     uitgevoerde teruggaven nog betaald is. */
   function betaaldCenten(rek) {
-    return (rek.betalingen || []).reduce((t, b) => t + heleCenten(b.centen || 0), 0) - horeca.teruggegeven(rek);
+    return totaal(rek).betaald;
   }
 
   /* De regels die nog meetellen -- dus zonder de al gecorrigeerde. */
@@ -105,12 +103,15 @@ module.exports = ({ horeca, schoon }) => {
        aan happy hour op zat (die zit al in `regel.centen`). */
     const centen = regelSom(regel);
 
-    /* Was de rekening al (deels) betaald, dan is er meer binnen dan er nu nog
-       te betalen valt. Het VERSCHIL is wat er terug hoort; meer dan de
-       correctie zelf kan het nooit zijn, want de rest van de bon staat nog. */
-    const teBetalenNa = levend(rek).reduce((t, r) => t + regelSom(r), 0) - centen;
-    const betaald = betaaldCenten(rek);
-    const teveel = Math.max(0, Math.min(centen, betaald - teBetalenNa));
+    /* Alleen het EXTRA teveel door deze correctie wordt een nieuw recht.
+       De echte horecasom houdt korting, fooi en uitgevoerde teruggaven bij.
+       Reken eerst op een los beeld: eerdere rechten en regels blijven staan. */
+    const voor = totaal(rek);
+    const na = totaal({ ...rek,
+      regels: rek.regels.map(r => r === regel ? { ...r, gecorrigeerd: true } : r) });
+    const teveelVoor = Math.max(0, voor.betaald - voor.teBetalen);
+    const teveelNa = Math.max(0, na.betaald - na.teBetalen);
+    const teveel = Math.max(0, teveelNa - teveelVoor);
 
     const c = {
       id: id ? id(4) : Math.random().toString(36).slice(2, 10),
@@ -133,6 +134,9 @@ module.exports = ({ horeca, schoon }) => {
     regel.gecorrigeerd = c;
     if (!Array.isArray(rek.correcties)) rek.correcties = [];
     rek.correcties.push(c);
+    /* De oude afspraak geldt voor een andere rekening. Laat de gasten opnieuw
+       verdelen; wijzig hun persoonlijke bedragen of percentages niet stil. */
+    if (rek.verdeling) rek.verdeling = null;
     return { ok: true, correctie: c };
   }
 

@@ -30,6 +30,9 @@
   };
   var wortel = null, BEZIG = null;
 
+  // de server bepaalt het einde; hier staat het alleen, zonder aftelklok
+  function klok(iso) { return new Date(iso).toLocaleTimeString(document.documentElement.lang || undefined, { hour: '2-digit', minute: '2-digit' }); }
+
   function kaart(titel, binnen) {
     return '<div class="sec">' + titel + '</div><div class="kaart blok">' + binnen + '</div>';
   }
@@ -54,13 +57,15 @@
     if (!r || !r.ok) return '';
     var lijst = (r.toetsen || []).map(function (t) {
       var stand = t.klaar
-        ? '<span class="mini">Ingeleverd · ' + t.uitslag.goed + ' van ' + t.uitslag.totaal + ' goed. Je leraar geeft het cijfer.</span>'
+        ? '<span class="mini">Ingeleverd · ' + t.uitslag.goed + ' van ' + t.uitslag.totaal + ' goed. Je leraar geeft het cijfer.</span>' +
+          (t.opnieuw && !ouder ? '<br><button class="knop mini" data-toets="' + esc(t.id) + '" data-klas="' + esc(x.klas.code) + '">Maak hem opnieuw, met andere vragen</button>' : '')
         : t.status !== 'open' ? '<span class="mini">Gesloten.</span>'
         : ouder ? '<span class="mini">' + (t.bezig ? 'Bezig' : 'Nog niet gemaakt') + '. ' + esc(x.kind.naam) + ' maakt de toets zelf, op het eigen profiel.</span>'
         : '<button class="knop mini" data-toets="' + esc(t.id) + '" data-klas="' + esc(x.klas.code) + '">' +
           (t.bezig ? 'Ga verder' : 'Maak de toets') + '</button>';
       return '<div class="mini h-my35"><b>' + esc(t.naam) + '</b> · ' + esc(t.soort) +
-        ' · ' + t.vragen + ' vragen<br>' + stand + '</div>';
+        ' · ' + t.vragen + ' vragen' + (t.minuten ? ' · ' + t.minuten + ' minuten, vanaf dat je begint' : '') +
+        (t.eindigt ? ' · loopt tot ' + klok(t.eindigt) : '') + '<br>' + stand + '</div>';
     }).join('');
     if (!lijst) return '';
     return kaart('Toetsen · ' + esc(x.kind.naam) + ' (' + esc(x.klas.naam) + ')',
@@ -107,7 +112,7 @@
     var vak = loopVak();
     if (!vak) return;
     vak.innerHTML = '<div class="kaart blok h-mt50">' +
-      '<div class="mini"><b>' + esc(r.naam || 'Toets') + '</b> · vraag ' + r.nr + ' van ' + r.totaal + '</div>' +
+      '<div class="mini"><b>' + esc(r.naam || 'Toets') + '</b> · vraag ' + r.nr + ' van ' + r.totaal + (r.eindigt ? ' · je hebt tot ' + klok(r.eindigt) : '') + '</div>' +
       '<div class="school-opgave-vraag" >' + esc(r.vraag) + '</div>' +
       ((r.opties || []).length
         ? '<div class="h-stapel">' + r.opties.map(function (o) {

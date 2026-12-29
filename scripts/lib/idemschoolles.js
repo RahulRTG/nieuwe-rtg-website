@@ -1,0 +1,135 @@
+/* De idemproef in de klas: lesmodules, inleveropdrachten en de aanpassing bij
+   een toets. Hoort bij ./idemwereld.js (VOORZIENINGEN).
+
+   Deze routes vragen een klas met LEERLINGEN erin, en de gedeelde wereld heeft
+   alleen de sleutel van de ouder. Een ouder levert niets in, dus gaf elke
+   leerlingroute terecht 403. Hier staat daarom een gezin met drie kinderen in de
+   proefklas: drie, omdat klasgenoten elkaars werk pas vanaf drie inzendingen
+   lezen. Alles gaat langs de gewone routes.
+
+   Elke route krijgt een VERS onderwerp. Sluiten, weggooien en verdelen kunnen
+   maar een keer, en een gedeeld onderwerp zou de volgende route laten meten dat
+   het al op was. */
+'use strict';
+const F = '/api/foundation';
+let teller = 0;
+const vers = (wat) => 'Proef ' + wat + ' ' + Date.now().toString(36) + '-' + (++teller);
+
+function maakVoorzieningen() {
+  let klas = null;     // de drie kinderen, een keer per ronde
+  let groep3 = null;   // de klas met een leerjaar, ook een keer
+
+  /* Een oproep die mislukt, zegt welke en waarom; de proef legt dat als reden
+     vast in plaats van een route stil ongemeten te laten. */
+  const roep = async (post, pad, lijf) => {
+    const r = await post(F + pad, Object.assign({ idem: vers('sleutel') }, lijf));
+    if (!(r.status >= 200 && r.status < 300)) throw new Error(pad + ' gaf ' + r.status + ' ' + ((r.data && r.data.error) || ''));
+    return r.data;
+  };
+
+  /* Een keer proberen en de uitkomst onthouden, ook een mislukking: elke nieuwe
+     poging telt mee bij de rem op gezin/maak, en die remt dan andere routes af. */
+  const leerlingen = (post, w) => (klas = klas || maakLeerlingen(post, w));
+  async function maakLeerlingen(post, w) {
+    const uit = [];
+    // een gezin met drie kinderen: aanmaken zit achter een rem per adres
+    const g = await roep(post, '/gezin/maak', { gezinsnaam: 'Proefklas', naam: 'Ouder', pin: '1234', bevoegdGezin: true, privacyAkkoord: true });
+    for (const [naam, pin] of [['Proefkind een', '2461'], ['Proefkind twee', '2462'], ['Proefkind drie', '2463']]) {
+      const p = (await roep(post, '/gezin/profiel/maak', { code: g.code, token: g.token, naam, rol: 'kind', groep: 'kind', geboortedatum: '2016-05-05', pin })).profiel;
+      const token = (await roep(post, '/gezin/profiel/kies', { gezinscode: g.gezinscode, profielId: p.id, pin })).token;
+      const kind = { code: g.code, token, klasCode: w.klasCode, sleutel: g.code + ':' + p.id };
+      await roep(post, '/school/koppel', kind);
+      uit.push(kind);
+    }
+    return uit;
+  }
+
+  const vak = (stappen) => async ({ post, w }) => {
+    if (!w.klasCode || !w.personeelToken) return { fout: 'geen klas in de wereld' };
+    const leraar = { klasCode: w.klasCode, personeelToken: w.personeelToken };
+    try { return await stappen({ w, leraar, kinderen: () => leerlingen(post, w), roep: (pad, lijf) => roep(post, pad, lijf) }); }
+    catch (e) { return { fout: e.message }; }
+  };
+  const opdracht = async ({ roep: r, leraar }) => (await r('/school/opdracht/maak', Object.assign({ titel: vers('opdracht'), uitleg: 'Schrijf iets.' }, leraar))).opdracht.id;
+  const module = async ({ roep: r, leraar }) => (await r('/school/module/maak', Object.assign({ titel: vers('les'), zichtbaar: true,
+    stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }, leraar))).module;
+  const ingeleverd = async (x) => {
+    const opdrachtId = await opdracht(x), kinderen = await x.kinderen();
+    for (const k of kinderen) await x.roep('/school/opdracht/inleveren', Object.assign({ opdrachtId, tekst: 'Werk van ' + k.sleutel }, k));
+    return { opdrachtId, kinderen };
+  };
+  const FOTO = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
+  // een Word-bestand van een alinea, gemaakt met de schrijver van RTG Office
+  const WORD = 'data:application/zip;base64,' + require('../../server/kern/office/zip').pak({
+    'word/document.xml': '<w:document xmlns:w="w"><w:body><w:p><w:r><w:t>Een korte uitleg.</w:t></w:r></w:p></w:body></w:document>' }).toString('base64');
+  const bijlage = async (x) => {
+    const kind = (await x.kinderen())[0];
+    const { opdracht: o } = await x.roep('/school/opdracht/maak', Object.assign({ titel: vers('opdracht'), uitleg: 'Maak een foto.', magBijlagen: true }, x.leraar));
+    const b = (await x.roep('/school/opdracht/bijlage/kies', Object.assign({ opdrachtId: o.id, dataUrl: FOTO }, kind))).bijlage;
+    await x.roep('/school/opdracht/inleveren', Object.assign({ opdrachtId: o.id, tekst: '', bijlagen: [b.id] }, kind));
+    return { kind, over: { opdrachtId: o.id, bijlageId: b.id } };
+  };
+  const vanKind = vak(async (x) => { const b = await bijlage(x); return Object.assign(b.over, b.kind); });
+  const vanLeraar = vak(async (x) => (await bijlage(x)).over);
+  const verdeeld = async (x) => {
+    const v = await ingeleverd(x);
+    await x.roep('/school/opdracht/peer-verdeel', Object.assign({ opdrachtId: v.opdrachtId }, x.leraar));
+    return v;
+  };
+
+  const metLeerjaar = async (x) => ({ klasCode: groep3 = groep3 || (await x.roep('/school/leraar/klas/maak',
+    { schoolCode: x.w.schoolCode, personeelToken: x.w.personeelToken, naam: vers('groep 3'), trap: 'po', fase: 'po-g3' })).code });
+
+  const p = (naam) => F + '/school/' + naam;
+  return {
+    [p('opdracht/maak')]: vak(async () => ({ titel: vers('opdracht'), uitleg: 'Schrijf iets.' })),
+    [p('opdracht/uitstel')]: vak(async (x) => ({ opdrachtId: await opdracht(x), leerling: (await x.kinderen())[0].sleutel, deadline: '2099-01-01' })),
+    [p('opdracht/sluit')]: vak(async (x) => ({ opdrachtId: await opdracht(x) })),
+    [p('opdracht/inleveren')]: vak(async (x) => Object.assign({ opdrachtId: await opdracht(x), tekst: 'Mijn werk.' }, (await x.kinderen())[0])),
+    [p('opdracht/bijlage/kies')]: vak(async (x) => Object.assign({ dataUrl: FOTO, opdrachtId: (await x.roep('/school/opdracht/maak',
+      Object.assign({ titel: vers('opdracht'), uitleg: 'Maak een foto.', magBijlagen: true }, x.leraar))).opdracht.id }, (await x.kinderen())[0])),
+    [p('directie/bijlagetermijn')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, beheerToken: x.w.schoolBeheerToken, dagen: 365 })),
+    [p('opdracht/bijlage/weg')]: vanKind,
+    [p('opdracht/bijlage/toon')]: vanKind,
+    [p('opdracht/bijlage/wis')]: vanLeraar,
+    [p('opdracht/bijlage/lees')]: vanLeraar,
+    [p('opdracht/beoordeel')]: vak(async (x) => {
+      const { opdrachtId } = await ingeleverd(x);
+      const o = (await x.roep('/school/opdracht/lijst', x.leraar)).opdrachten.find(q => q.id === opdrachtId);
+      return { opdrachtId, inzendingId: o.inzendingen[0].id, cijfer: 7, feedback: 'Goed gedaan.' };
+    }),
+    [p('opdracht/peer-verdeel')]: vak(async (x) => ({ opdrachtId: (await ingeleverd(x)).opdrachtId, aantal: 1 })),
+    [p('opdracht/peer-vrijgeven')]: vak(async (x) => ({ opdrachtId: (await verdeeld(x)).opdrachtId, gelezen: true })),
+    [p('opdracht/peer-geef')]: vak(async (x) => {
+      const { opdrachtId, kinderen } = await verdeeld(x);
+      const o = (await x.roep('/school/opdracht/mijn', kinderen[0])).opdrachten.find(q => q.id === opdrachtId);
+      return Object.assign({ opdrachtId, peerId: o.teLezen[0].id, sterk: 'Duidelijk.', tip: 'Noem je bron.' }, kinderen[0]);
+    }),
+    [p('module/maak')]: vak(async () => ({ titel: vers('les'), stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] })),
+    [p('invoer/lees')]: vak(async () => ({ naam: 'les.docx', dataUrl: WORD })),
+    [p('invoer/neem')]: vak(async () => ({ modules: [{ titel: vers('les'), stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }],
+      gebruik: { grond: 'eigen-werk', houder: 'Juf Vos' } })),
+    [p('module/zet')]: vak(async (x) => { const m = await module(x); return { moduleId: m.id, titel: vers('les'), zichtbaar: true, stukken: m.stukken }; }),
+    [p('module/weg')]: vak(async (x) => ({ moduleId: (await module(x)).id })),
+    [p('module/kopieer')]: vak(async (x) => ({ moduleId: (await module(x)).id, vanKlas: x.w.klasCode })),
+    [p('module/stuk-af')]: vak(async (x) => { const m = await module(x); return Object.assign({ moduleId: m.id, stukId: m.stukken[0].id, af: true }, (await x.kinderen())[0]); }),
+    [p('toets/aanpassing')]: vak(async (x) => {
+      const t = (await x.roep('/school/toets/maak', Object.assign({ soort: 'so', naam: vers('toets'), doelen: ['rekenen.g3.optellen-tot-20'], perDoel: 2, minuten: 10 }, x.leraar))).toets;
+      return { toetsId: t.id, leerling: (await x.kinderen())[0].sleutel, extraMinuten: 5 };
+    }),
+    // de leesroutes die een sessie of een onderwerp nodig hebben
+    [p('opdracht/mijn')]: vak(async (x) => (await x.kinderen())[0]),
+    [p('module/mijn')]: vak(async (x) => (await x.kinderen())[0]),
+    [p('opdracht/inzending')]: vak(async (x) => {
+      const { opdrachtId } = await ingeleverd(x);
+      const o = (await x.roep('/school/opdracht/lijst', x.leraar)).opdrachten.find(q => q.id === opdrachtId);
+      return { opdrachtId, inzendingId: o.inzendingen[0].id };
+    }),
+    // het leerplan vraagt een klas met een leerjaar; die heeft de gedeelde wereld niet
+    [p('leerplan/keur')]: vak(metLeerjaar),
+    [p('leerplan/officieel')]: vak(metLeerjaar),
+    [p('leerplan/raakt')]: vak(async (x) => Object.assign({ doel: 'rekenen.g3.optellen-tot-20' }, await metLeerjaar(x))),
+    [p('leerplan/school')]: vak(async (x) => { await metLeerjaar(x); return {}; })
+  };
+}
+module.exports = { schoolles: maakVoorzieningen() };

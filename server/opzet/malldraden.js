@@ -18,8 +18,9 @@
    precies zo uitzien als ervoor (LAT-regel 3). */
 'use strict';
 
-module.exports = function mallDraden(kern) {
+module.exports = function mallDraden(kern, hulp) {
   return {
+    bewerkCollectie: hulp.bewerkCollectie,
     // de landbepaling van de Reiswijzer: van welke bestemming ligt in welk land
     haalLandVind: () => (typeof kern.landVind === 'function' ? kern.landVind : null),
     // de verdieping RTG Thuis (kern/thuis), met haar eigen commerciele aanbod

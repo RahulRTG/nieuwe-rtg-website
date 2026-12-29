@@ -29,6 +29,7 @@ module.exports = (ctx) => {
   const aanbiedersVanSupplier = (code) => ctx.aanbiedersVanSupplier(code);
 
   const C = ctx.opslag || require('./opslag')(ctx); // ./opslag.js, gebouwd in ../care.js
+  const casusToegang = require('./casus')(ctx);
   const bak = () => C.bak('careWachtlijst');
   const opLijst = (key, aanbiederId) =>
     bak().find(w => w.key === key && w.aanbiederId === aanbiederId && w.status === 'actief');
@@ -73,13 +74,16 @@ module.exports = (ctx) => {
 
   /* ---- de gemiste afspraak, aan de kant van de aanbieder ---- */
 
-  function careNietVerschenen(supplierCode, body) {
+  function careNietVerschenen(supplierCode, body, actor) {
     lijsten();
     const ids = aanbiedersVanSupplier(supplierCode).map(a => a.id);
     if (!ids.length) return { status: 409, error: 'Dit account is geen zorgaanbieder.' };
     const bk = C.bak('careBoekingen').find(x => x.ref === String(body.ref || '') && ids.includes(x.aanbiederId));
     if (!bk) return { status: 404, error: 'Afspraak niet gevonden.' };
+    if (!casusToegang(aanbiederVan(bk.aanbiederId), bk, actor))
+      return { status: 403, error: 'Uw persoonlijke bevoegdheid voor deze afspraak is niet vastgesteld.' };
     if (bk.datum > vandaag()) return { status: 400, error: 'Die afspraak moet nog komen.' };
+    if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd.' };
     if (bk.status === 'nietVerschenen') return { status: 409, error: 'Die staat al genoteerd.' };
     bk.status = 'nietVerschenen';
     bk.nietVerschenenOp = nu();
@@ -96,11 +100,12 @@ module.exports = (ctx) => {
 
   /* Wat een AANBIEDER ziet: zijn eigen gemiste afspraken. Bewust per aanbieder
      en niet per lid: een telling die met het lid meereist, is een strafblad. */
-  function careGemist(supplierCode) {
+  function careGemist(supplierCode, actor) {
     lijsten();
     const ids = aanbiedersVanSupplier(supplierCode).map(a => a.id);
     if (!ids.length) return { status: 409, error: 'Dit account is geen zorgaanbieder.' };
-    const eigen = C.bak('careBoekingen').filter(x => ids.includes(x.aanbiederId) && x.status === 'nietVerschenen');
+    const eigen = C.bak('careBoekingen').filter(x => ids.includes(x.aanbiederId) && x.status === 'nietVerschenen')
+      .filter(x => casusToegang(aanbiederVan(x.aanbiederId), x, actor));
     return { ok: true, aantal: eigen.length,
       gemist: eigen.slice(0, 30).map(x => ({ ref: x.ref, datum: x.datum, tijd: x.tijd,
         codenaam: x.codenaam, behandelingNaam: x.behandelingNaam })),

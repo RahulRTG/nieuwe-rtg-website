@@ -1100,15 +1100,13 @@ test('diepte: een ongewijzigd record dieper dan de grens loopt het gewone pad, o
    prototype een toJSON draagt (zij kijkt niet naar het prototype van een
    lijst). Zolang die toJSON zuiver is, blijven de werelden gelijk. Telt hij
    zijn eigen aanroepen, dan is elk verschil in het AANTAL serialisaties
-   zichtbaar: het gewone pad serialiseert de levende waarde twee keer per
-   verversing (voor de samenvoeging en bij de publicatie), het snelpad een keer.
-   Dat verschil is niet weg te nemen zonder de tweede serialisatie terug te
-   zetten, en het gewone pad is het daar met zichzelf oneens (rijtekst en
-   publicatiebasis verschillen). De plek om het te dichten is de keuring in
-   server/db/collectie-contract.js: een lijst met een vreemd prototype weigeren.
-   Tot dan pint deze toets de grens: wat op schijf landt is ook dan gelijk, en
-   het aantal is precies een tegen twee. */
-test('grens van de belofte: een zuivere toJSON blijft gelijk, een tellende toont een serialisatie minder', t => {
+   zichtbaar. Het gewone pad serialiseerde de levende waarde twee keer per
+   verversing (voor de samenvoeging en bij de publicatie) en was het daar met
+   zichzelf oneens. Sinds 28 december 2026 leest de publicatie een commit die niets
+   veranderde niet meer terug: beide paden doen het een keer. De keuring in
+   server/db/collectie-contract.js laat zo'n lijst nog steeds door; deze toets pint
+   dat wat op schijf landt gelijk is, en dat het aantal in beide paden een is. */
+test('grens van de belofte: een zuivere toJSON blijft gelijk, en een tellende telt in beide paden een keer', t => {
   const tel = { traag: 0, snel: 0 };
   const zetLijst = uitvoer => (w, rol) => {
     class Lijst extends Array { toJSON() { tel[rol]++; return uitvoer(rol); } }
@@ -1136,7 +1134,7 @@ test('grens van de belofte: een zuivere toJSON blijft gelijk, een tellende toont
   assert.deepEqual(tw.snel.snelpad.meting(), { genomen: 1, geweigerd: {} });
   assert.deepEqual({ ...uit.snel, aanroepen: 0 }, { ...uit.traag, aanroepen: 0 }, 'antwoord, rij, versie en cache zijn gelijk');
   assert.deepEqual(JSON.parse(uit.snel.rij.tekst).raar, { id: 'raar', lijst: [1] }, 'de rij draagt de EERSTE serialisatie, in beide paden');
-  assert.deepEqual([uit.traag.aanroepen, uit.snel.aanroepen], [2, 1], 'het gewone pad serialiseert twee keer, het snelpad een keer');
+  assert.deepEqual([uit.traag.aanroepen, uit.snel.aanroepen], [1, 1], 'beide paden serialiseren een keer');
   tw.sluit();
 });
 
@@ -1248,8 +1246,8 @@ test('grens van de belofte, geen tekst: een levende collectie zonder tekstserial
    verversing en blijft de rij staan; met snelpad slaagt ze en draagt een
    nieuwe versie de tekst van die tweede keer. Het snelpad raakte de waarde
    tot waar ze gooide, net als het gewone pad zonder snelpad; daarna keurt
-   het gewone pad haar en serialiseert het haar twee keer (ownKeys, toJSON
-   ownKeys, toJSON ownKeys). */
+   het gewone pad haar en serialiseert het haar een keer (ownKeys, toJSON
+   ownKeys). */
 test('grens van de belofte, de uitzondering: haalt de basis de keuring niet, dan raakte alleen het snelpad de levende waarde; gooit die alleen de eerste keer, dan telt de tweede keer', t => {
   const verboden = ookLive => () => {
     const tw = tweeling(t, {}, begin());
@@ -1296,7 +1294,7 @@ test('grens van de belofte, de uitzondering: haalt de basis de keuring niet, dan
     if (eenmalig) {
       assert.deepEqual([uit.traag.antwoord.fout, uit.snel.antwoord.fout], [{ naam: 'Error', code: undefined, bericht: eenmalig + ' gooit de eerste keer' }, undefined],
         geval + ': zonder snelpad gooit de verversing, met snelpad slaagt ze');
-      assert.deepEqual([uit.traag.spoor, uit.snel.spoor], [snelSpoor, snelSpoor + ' ownKeys toJSON ownKeys toJSON ownKeys'],
+      assert.deepEqual([uit.traag.spoor, uit.snel.spoor], [snelSpoor, snelSpoor + ' ownKeys toJSON ownKeys'],
         geval + ': het snelpad raakte haar tot waar ze gooide, daarna keurde en serialiseerde het gewone pad haar zelf');
       assert.equal(uit.traag.rij.tekst, begin().proef, geval + ': zonder snelpad blijft de rij staan');
       assert.deepEqual([uit.snel.rij.ver, JSON.parse(uit.snel.rij.tekst).raar], [uit.traag.rij.ver + 1, { id: 'raar', lijst: [0], p: { a: 1 } }],

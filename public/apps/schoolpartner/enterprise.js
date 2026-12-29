@@ -77,6 +77,9 @@
           ' · verzuim ' + (k.verzuim == null ? '-' : Math.round(k.verzuim * 100) + '%'));
       }).join('') || '<p class="stil">Nog geen klassen.</p>', 'Op naam gesorteerd, nooit op prestatie.');
 
+      h += kaart('Lesprogramma naast de kerndoelen', '<button class="knop" id="lpSchool" type="button">Vergelijk de school</button><div id="lpSchoolUit"></div>',
+        'Alleen het lesprogramma, geen leerlingen en geen vergelijking tussen klassen. Nu: rekenen en wiskunde in het basisonderwijs.');
+
       h += '<div class="deel">Geld</div>';
       h += kaart('Debiteuren', (deb.debiteuren || []).slice(0, 8).map(function (d) {
         return rij(esc(d.naam) + ' <span class="stil">· ' + esc(d.soort) + (d.vrijwillig ? ' (vrijwillig)' : '') + '</span>',
@@ -100,6 +103,7 @@
 
   function knoppen() {
     var q = function (id) { return document.getElementById(id); };
+    window.SPart.leerplanSchool(A, sleutels, esc, meld);
     q('enAanmeld').addEventListener('click', function () {
       var naam = q('enNaam').value.trim();
       if (!naam) return meld('Vul de naam van de leerling in.');

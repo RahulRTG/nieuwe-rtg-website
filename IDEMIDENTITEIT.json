@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-27T20:06:36.898Z",
-    "commit": "a68e31e03c",
+    "op": "2026-12-27T18:04:26.787Z",
+    "commit": "ca4c7947a",
     "boomVuil": false,
-    "boomAnders": 16,
+    "boomAnders": 4,
     "instrument": "scripts/idemidentiteit.js",
-    "node": "v22.23.5"
+    "node": "v26.15.0"
   },
   "soort": "triage",
   "uitleg": "Waaraan ziet dit huis dat twee aanroepen hetzelfde verzoek dragen -- per plek waar idempotentie wordt gedaan, in twee families: langs metIdem en met de hand ernaast. Gelezen is elke metIdem-aanroep onder server/, plus elke opzoeking op een idem-sleutel die daar met de hand omheen gaat; lexicaal, dus zonder iets uit te voeren.",
@@ -19,8 +19,8 @@
   "voegtToe": 25,
   "nietTeLezen": 4,
   "voegtToeIsGeenGoedkeuring": true,
-  "handwerkPlekken": 7,
-  "handwerkVergelijkt": 7,
+  "handwerkPlekken": 8,
+  "handwerkVergelijkt": 8,
   "handwerkGeenVergelijking": 0,
   "plekken": [
     {
@@ -538,8 +538,27 @@
       "uitspraak": "voegtToe"
     },
     {
+      "bestand": "server/kern/pay/zaakbetaling-terug.js",
+      "regel": 66,
+      "soort": "kern",
+      "binding": "server/lib/idem.js",
+      "sleutelNamen": [
+        "sleutel",
+        "v"
+      ],
+      "afdrukNamen": [
+        "afdruk",
+        "v"
+      ],
+      "regelTekst": "return metIdem(v.sleutel, v.afdruk, async () => {",
+      "afdrukExtra": [
+        "afdruk"
+      ],
+      "uitspraak": "voegtToe"
+    },
+    {
       "bestand": "server/kern/pay/zaakbetaling.js",
-      "regel": 62,
+      "regel": 41,
       "soort": "kern",
       "binding": "server/lib/idem.js",
       "sleutelNamen": [
@@ -553,29 +572,6 @@
         "zaak"
       ],
       "regelTekst": "return metIdem(idem ? 'zaakbetaling:' + lid + ':' + idem : null,",
-      "afdrukExtra": [
-        "bij",
-        "c",
-        "zaak"
-      ],
-      "uitspraak": "voegtToe"
-    },
-    {
-      "bestand": "server/kern/pay/zaakbetaling.js",
-      "regel": 118,
-      "soort": "kern",
-      "binding": "server/lib/idem.js",
-      "sleutelNamen": [
-        "idem",
-        "lid"
-      ],
-      "afdrukNamen": [
-        "bij",
-        "c",
-        "lid",
-        "zaak"
-      ],
-      "regelTekst": "return metIdem(idem ? 'zaakterug:' + lid + ':' + idem : null,",
       "afdrukExtra": [
         "bij",
         "c",
@@ -723,6 +719,17 @@
       ],
       "uitspraak": "vergelijkt",
       "regelTekst": "const eerder = idemLees(key, idemKey);"
+    },
+    {
+      "bestand": "server/kern/horeca/rahul-recht.js",
+      "regel": 107,
+      "opzoeker": "idemZoek",
+      "gevondenAls": "al",
+      "vergeleken": [
+        "idemAfdruk"
+      ],
+      "uitspraak": "vergelijkt",
+      "regelTekst": "const al = idemZoek(h, sleutel);"
     }
   ]
 }

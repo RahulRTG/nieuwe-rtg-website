@@ -145,8 +145,10 @@ test('startup bindt alle toegangsmigraties aan dezelfde gereedheidspoort', () =>
   assert.match(bron, /opslagKlaar:\s*opslagMotorKlaar/);
   assert.match(bron, /require\('\.\/opzet\/toegangsmigraties'\)\(\{/);
   assert.match(bron, /motorKlaar: opslagMotorKlaar/);
-  assert.match(bron, /accountsKlaar: \(\) => accounts\.postgresKlaar\(\)/);
-  assert.match(bron, /salon: \(\) => salonClaimcode\.migreerAlles\(\)/);
+  const bronnen = fs.readFileSync(path.join(__dirname, '..', 'server', 'opzet', 'toegangsmigratie-bronnen.js'), 'utf8');
+  assert.match(bron, /\.\.\.require\('\.\/opzet\/toegangsmigratie-bronnen'\)\(\{ kernVan: \(\) => kern, salonVan: \(\) => salonClaimcode,/);
+  assert.match(bronnen, /accountsKlaar: \(\) => accountsVan\(\)\.postgresKlaar\(\)/);
+  assert.match(bronnen, /salon: \(\) => salonVan\(\)\.migreerAlles\(\)/);
   assert.match(bron, /startPostgres:\s*startPostgresMetToegang/);
   assert.match(bron, /if \(STORE !== 'postgres' && db\.writable\) migreerLokaleToegang\(\)/);
 });

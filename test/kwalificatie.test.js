@@ -89,3 +89,40 @@ test('de kandidaatcontrole eist exact het gekwalificeerde image-ID en de juiste 
   assert.match(kw.controleer(blok, { imageId: BCK, rol: 'backup' }).join(' '), /rol app/);
   assert.match(kw.controleer(null, { imageId: APP }).join(' '), /geen kwalificatie/);
 });
+
+test('lokale kwalificatie controleert cleanup van eigen werkboom en beide images', async t => {
+  const slots = require('../scripts/lib/voorbereidingsslot');
+  const { ruimLokaalOp } = require('../scripts/kwalificatie');
+  const opdrachten = [];
+  t.mock.method(slots, 'proces', async (cmd, args, opties) => {
+    opdrachten.push([cmd, args]);
+    assert.equal(opties.opruimen, true);
+    assert.equal(opties.timeout, 30000);
+    return cmd === 'git' ? { status: 0 } : { status: 1, stderr: 'Error: No such image: fixture' };
+  });
+  await ruimLokaalOp(path.join(os.tmpdir(), 'rtg-niet-bestaande-fixture-' + process.pid), ['fixture:app', 'fixture:backup']);
+  // Registratie vooraf en achteraf, plus beide images; een onbekende boom wordt niet weggehaald.
+  assert.deepEqual(opdrachten.map(([c, a]) => c + ' ' + (c === 'git' ? a[3] : a[1])), ['git list', 'git list', 'docker inspect', 'docker inspect']);
+});
+
+test('mislukte cleanup laat het hostslot behouden en probeert de overige eigen resources', async t => {
+  const slots = require('../scripts/lib/voorbereidingsslot');
+  const { ruimLokaalOp } = require('../scripts/kwalificatie');
+  let bewaard, aantal = 0;
+  t.mock.method(slots, 'behoud', reden => { bewaard = reden; });
+  t.mock.method(slots, 'proces', async () => { aantal++; return { status: null, error: new Error('timeout') }; });
+  await assert.rejects(ruimLokaalOp(path.join(os.tmpdir(), 'rtg-niet-bestaande-fixture-' + process.pid), ['fixture:app', 'fixture:backup']), /Opruimen niet bewezen/);
+  assert.equal(aantal, 4);
+  assert.match(bewaard, /werkboomregistratie.*fixture:app.*fixture:backup/);
+});
+
+test('een exception uit de opruimrunner houdt eveneens het slot dicht', async t => {
+  const slots = require('../scripts/lib/voorbereidingsslot');
+  const { ruimLokaalOp } = require('../scripts/kwalificatie');
+  let behouden = false, pogingen = 0;
+  t.mock.method(slots, 'behoud', () => { behouden = true; });
+  t.mock.method(slots, 'proces', async () => { pogingen++; throw new Error('procesinformatie onleesbaar'); });
+  await assert.rejects(ruimLokaalOp(path.join(os.tmpdir(), 'rtg-niet-bestaande-fixture-' + process.pid), ['fixture:app', 'fixture:backup']), /Opruimen niet bewezen/);
+  assert.equal(behouden, true);
+  assert.equal(pogingen, 4);
+});

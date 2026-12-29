@@ -75,11 +75,11 @@ test('DS-domeinen behouden bibliotheek, favorieten, appvenster en persoonlijke b
         await frame.locator('#zoek').fill('Mijn open concept ' + route);
         assert.equal(await page.locator('.wd-home').isVisible(), false);
         assert.equal(await page.locator('.ds-edge').evaluate(el => !el.closest('.wd-home')), true);
-        await zichtbaarInVenster(page.locator('.ds-edge__balk'));
+        await zichtbaarInVenster(page.locator('.ds-edge__mond'));
         for (const width of [390, 820]) {
           await page.setViewportSize({ width, height: 844 });
           await alleenDs(page); await geenOverloop(page); await zichtbaarInVenster(iframe);
-          await zichtbaarInVenster(page.locator('.ds-edge__balk'));
+          await zichtbaarInVenster(page.locator('.ds-edge__mond'));
           if (route === 'wonen' && width === 390) await beeld(page, 'wereldwerkruimte-frame-mobiel');
           assert.equal(await frame.locator('#zoek').inputValue(), 'Mijn open concept ' + route);
         }

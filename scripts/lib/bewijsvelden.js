@@ -56,7 +56,7 @@ const GESPLITST = {
       'verklaarde gelding -- valse dekking.',
     relaties: {
       WACHT: { waar: 'MAGNAATLAB.json:bereik + SOEVEREIN.json:bereik', uitleg: 'welke onderdelen een laag WERKELIJK raakt -- kernmodules voor de simulatielaag, toegangswegen voor de isolatielaag. Twee registers, EEN relatie: allebei meten zij waarneembare reik en geen verklaarde gelding, dus ze mogen naast elkaar staan en nooit bij CLAIM worden opgeteld.' },
-      CLAIM: { waar: 'TAALOORDEEL.json:vorm.bereik', uitleg: 'waarover dit oordeel gaat' },
+      CLAIM: { waar: 'TAALOORDEEL.json:vorm.bereik + SECURITYOS.json:bereik', uitleg: 'waarover dit oordeel of dit programma gaat' },
       BEVOEGDHEID: { waar: 'EXECUTION_MAP.json:capabilities[].bereik', uitleg: 'wat een rol via het AI-stuur mag' },
     },
     bronGesplitst: false,
@@ -84,7 +84,7 @@ const GEBRUIKERS = {
      zijn `bereik` telt welke toegangswegen de isolatielaag raakt, en dat is dezelfde vraag die
      MAGNAATLAB.json over kernmodules stelt. Een tweede meetplek voor DEZELFDE relatie is
      consistentie; een tweede relatie onder dezelfde naam zou de overbelasting zijn. */
-  bereik: ['MAGNAATLAB.json', 'TAALOORDEEL.json', 'EXECUTION_MAP.json', 'SOEVEREIN.json'],
+  bereik: ['MAGNAATLAB.json', 'TAALOORDEEL.json', 'EXECUTION_MAP.json', 'SOEVEREIN.json', 'SECURITYOS.json'],
   /* Sinds de splitsing draagt WETTEN.json het veld niet meer; wat overblijft is
      de LEGACY-terugval in de lezers, die test/wetrelatie.test.js leeg houdt. */
   handhaver: [],

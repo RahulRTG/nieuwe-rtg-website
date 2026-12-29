@@ -441,7 +441,7 @@ function herstel({ stand, reden, door } = {}) {
    EEN RONDE BEGINNEN. Geeft een klaar()-functie terug; wordt die niet
    aangeroepen, dan blijft ABORTED staan.
 --------------------------------------------------------------------------- */
-function begin({ taak, commit, basis, verwachteUitvoer, poorten, uitExitcode } = {}) {
+function begin({ taak, commit, basis, verwachteUitvoer, poorten, uitExitcode, signalen } = {}) {
   const runId = 'run-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
   const wortel = merk(process.pid);
   const start = {
@@ -524,7 +524,7 @@ function begin({ taak, commit, basis, verwachteUitvoer, poorten, uitExitcode } =
      Dan weigert de poort voortaan altijd, en een poort die nooit opengaat is
      geen poort (dezelfde les als de wortel-als-wees hierboven). */
   process.once('exit', (code) => leg(uitExitcode ? (code === 0 ? 'PASSED' : 'FAILED') : 'ABORTED'));
-  for (const [sig, code] of [['SIGINT', 2], ['SIGTERM', 15]]) {
+  for (const [sig, code] of signalen === false ? [] : [['SIGINT', 2], ['SIGTERM', 15]]) {
     process.once(sig, () => { leg('ABORTED'); process.exit(128 + code); });
   }
   return {

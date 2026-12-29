@@ -3,7 +3,7 @@
 /* Bind de CI-meting aan de exacte bron; dit geeft geen productievrijgave. */
 const fs=require('node:fs'), cp=require('node:child_process'), crypto=require('node:crypto');
 const dir='.release/appbewijs'; fs.mkdirSync(dir,{recursive:true});
-const report={schema:'rtg-app-measurement-run-v1',commit:process.env.CANDIDATE_SHA,runner:process.env.RUNNER_SHA,
+const report={schema:'rtg-app-measurement-run-v1',commit:process.env.CANDIDATE_SHA,runner:process.env.WORKFLOW_SHA,
   scope:'Geisoleerde appmetingen; geen productie- of onafhankelijke vrijgave.',status:'INCOMPLETE',files:[],steps:{}};
 try {
   const start=JSON.parse(fs.readFileSync(dir+'/start.json'));

@@ -115,7 +115,8 @@ module.exports = function start(deps) {
     // sollicitatiepost op de leidingsplek van RTMail (584A): de ronde blijft van het domein
     leidingVeeg: (t) => (kern.rtmailBewaar ? kern.rtmailBewaar.leiding.ronde(t,
       { meld: (...a) => kern.beveilig && kern.beveilig.meld(...a) }) : null),
-    vergeetRest: hervat });
+    vergeetRest: hervat,
+    bijlageVeeg: () => (kern.rtf.bijlageBrug.veeg ? kern.rtf.bijlageBrug.veeg() : 0) });
 
   require('./startcontrole')({ PRODUCTION, DEMO, accounts, eigenaar });
 

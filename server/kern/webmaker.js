@@ -14,8 +14,7 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
      een adres en een kleur eruitzien) staat in ./webmaker-schoon.js -- elke
      ingang die iets van buiten aanneemt loopt daarlangs. */
   const { TYPES, slug, schoonBlok, schoonVolgorde, schoonKleuren } = require('./webmaker-schoon')({ scho, crypto });
-  const PER_LID = 12;         // hoeveel sites een lid mag hebben
-  const TOTAAL = 20000;       // harde bovengrens op de opslag
+  const ruimteVoor = require('./webmaker-capaciteit');
 
   // lezen (kijk) en schrijven (store) zijn twee deuren: ./webmaker-opslag.js
   const { store, kijk } = require('./webmaker-opslag')({ db });
@@ -79,9 +78,7 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
        herstart), dan bewaart de volgende in dezelfde site in plaats van een
        tweede te maken (gevonden door scripts/lib/voltooi/sitemaker.js). */
     if (!bestaand && !d.id && d.idem) bestaand = s.lijst.find(x => x.eigenaar === key && x.idem && x.idem === scho(d.idem, 60)) || null;
-    if (!bestaand && s.lijst.filter(x => x.eigenaar === key).length >= PER_LID) {
-      return { error: 'Je hebt het maximum aantal websites bereikt. Verwijder er eerst een.', status: 400 };
-    }
+    const vol = ruimteVoor(s.lijst, key, bestaand); if (vol) return vol;
     const design = bouwOntwerp({ d, key, opts, bestaand });
     const vg = schoonVolgorde(d, design.blokken); if (vg) design.volgorde = vg;
     const pg = paginalaag.schoonPaginas(d); if (pg) design.paginas = pg;
@@ -102,7 +99,7 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
     if (bestaand) versielaag.leg(bestaand, (opts && opts.reden) || 'bewaard');
     spoor.noteer(design.id, bestaand ? ((opts && opts.reden) || 'bewaard') : 'gemaakt', opts && opts.wie);
     if (bestaand) { const i = s.lijst.indexOf(bestaand); s.lijst[i] = design; }
-    else { s.lijst.unshift(design); s.lijst = s.lijst.slice(0, TOTAAL); }
+    else { s.lijst.unshift(design); }
     save();
     return { ok: true, design };
   }
@@ -143,10 +140,8 @@ module.exports = ({ db, save, crypto, schoon, media, merkHuisstijl }) => {
   const vindbaar = require('./webmaker-vindbaar')({ store, kijk });
   const blader = require('./webmaker-blader')({ kijk, save, slug, publiek, rijp: d => pub.rijp(d), meting, vindbaar });
 
-  /* haal() geeft met opzet de LEVENDE regel terug (publiceer, herstel en
-     zetLive schrijven erin), dus de afgeleide "wacht"-vlag hangen we er niet
-     aan vast maar reiken we los aan -- zo staat de regel nog steeds op een
-     plek en breken we het schrijven niet. */
+  /* haal() geeft de levende rij voor publiceer/herstel/zetLive. De afgeleide
+     wacht-vlag reiken we los aan: lezen schrijft haar niet op die rij. */
   return { mijn, haal, bewaar, verwijder, slug, versies, herstel, wacht, cijfers, domein, publiekeStand: publiek, siteVoorHost: domeinlaag.siteVoorHost, siteVanZaak: domeinlaag.siteVanZaak, webOverzicht: meting.overzicht, telFormulier: meting.formulier,
            publiceer: pub.publiceer, zetLive: pub.zetLive, offline: pub.offline, plan: pub.plan, spoorVan: pub.spoorVan, planVeeg: pub.veeg,
            gids: blader.gids, open: blader.open, zoek: blader.zoek, adresVanZaak: blader.adresVanZaak, zaakVanAdres: blader.zaakVanAdres, eigenaarVanAdres: blader.eigenaarVanAdres, idVanAdres: blader.idVanAdres,

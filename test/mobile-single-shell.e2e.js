@@ -18,7 +18,7 @@ async function open(route, width = 390) {
   await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
   /* Een wereld op het RTG Design System (TravelOS) draagt de oude
      desktopschil niet; hij is gereed als zijn ene ds-Edge staat. */
-  await page.waitForSelector('body[data-rtg-desktop-state="ready"][data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk');
+  await page.waitForSelector('body[data-rtg-desktop-state="ready"][data-rtg-adaptive-ready="true"], html[data-ds] .ds-edge__balk', { state: 'attached' });
   return { page, ctx };
 }
 /* Hetzelfde bewijs voor een ds-wereld: de Cover is de ene kop (de scene), er

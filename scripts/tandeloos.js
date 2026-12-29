@@ -91,7 +91,11 @@ function isNietLeegVerklaard(blok, expr) {
     /* some/find ergens in een grotere uitdrukking: (await api('...')).body.X.some(
        Zonder ! ertussen, anders dekt "!x.some(...)" zichzelf af. */
     new RegExp('assert\\.ok\\(\\s*\\(?[^;\\n!]*?\\.' + veld + '\\.some\\('),
-    new RegExp('\\.' + veld + '\\.find\\(')
+    new RegExp('\\.' + veld + '\\.find\\('),
+    /* Exact gelijk aan een GEVULDE lijst, al dan niet na een map: de strengste
+       vulcontrole die er is, want hij noemt ook wat erin hoort te staan. Het
+       eerste teken na [ mag geen ] zijn, anders dekt de vacuum-vorm zichzelf. */
+    new RegExp('assert\\.deepEqual\\([^;\\n]*?\\.' + veld + '(?:\\.map\\([^;\\n]*?\\))?\\s*,\\s*\\[\\s*[^\\]\\s]')
   );
   return kandidaten.some(r => r.test(blok));
 }

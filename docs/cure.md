@@ -834,3 +834,20 @@ waarschuwingen. Gerichte bronmutatie: 26 groen, vier assertiefouten bij opnieuw
 splitsen van paden op nieuwe regels, opnieuw 26 groen na herstel. De bestaande
 mutatiemotor bewaart de bronbinding en uitslagen. Dit is instrumentkwalificatie
 met eigen testgevallen, geen onafhankelijk examen of volledige CURE-oplevering.
+
+## Aansluiting op de vernieuwde hoofdlijn (29 december 2026)
+
+Tijdens de ontdekkingstoetsen is integratie-PR #828 extern gemerged naar
+`04c8dae862dc88021a5262930827db455458f019`. Die hoofdlijn bevat een eerdere
+CURE-stand en een uitgebreidere bronvoorbereiding. De ontwikkeltak neemt alle
+bestaande broncontroles over; CURE-inspectie staat vóór uitvoering in dezelfde
+bronfase. Beide CI-basisvariabelen staan in één omgevingsblok. De inmiddels
+op main gerepareerde factuurtest blijft eigendom van die hoofdlijn. Historische
+mutatiegevallen van beide takken blijven behouden; samenvoegen is geen nieuwe
+mutatiemeting. Oudere resultaten in dit document blijven gekoppeld aan hun
+oorspronkelijke bron, runtime en scope. Zij kwalificeren deze integratie niet.
+
+Het nieuwe kandidaatrapport beoordeelt het verschil met deze actuele hoofdlijn.
+De eerdere taakrapporten blijven in Git bewaard; hun oude inspectiecommits
+worden niet voorgesteld als inspecties na de nieuwe basis. Algemene semantische
+consolidatie, onafhankelijke examens en langetermijnresultaten blijven open.

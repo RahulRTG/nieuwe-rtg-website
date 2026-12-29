@@ -54,11 +54,13 @@ module.exports = ({ save }) => {
 
   // het dagboek: de laatste veertien dagen, plus wat er vandaag al staat
   function dagboek(s) {
-    const b = bak(s.p);
+    // Lezen maakt geen welzijnsvak aan en herstelt geen opslag. In een
+    // PG-request zou zelfs zo'n lege mutatie een onbevestigde write zijn.
+    const stemmingen = Array.isArray(s.p.welzijn?.stemmingen) ? s.p.welzijn.stemmingen : [];
     const van = tijdzone.plusDagen(vandaag(), -13);
-    const recent = b.stemmingen.filter(x => x.dag >= van).sort((a, z) => a.dag.localeCompare(z.dag));
+    const recent = stemmingen.filter(x => x.dag >= van).sort((a, z) => a.dag.localeCompare(z.dag));
     return { ok: true, vandaag: vandaag(), toestemming: heeftToestemming(s), zelfToestemming: !onder16(s.p),
-      dagVandaag: b.stemmingen.find(x => x.dag === vandaag()) || null,
+      dagVandaag: stemmingen.find(x => x.dag === vandaag()) || null,
       stemmingen: recent };
   }
 
@@ -101,5 +103,5 @@ module.exports = ({ save }) => {
     return fout(400, 'Zeg aan of uit.');
   }
 
-  return { welzijn: { dagboek, stemming, dagboekToestemming } };
+  return { welzijn: { dagboek, stemming, dagboekToestemming, steun: require('./welzijn-steun')() } };
 };

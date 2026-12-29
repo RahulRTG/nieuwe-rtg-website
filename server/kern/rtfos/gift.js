@@ -122,6 +122,8 @@ module.exports = (ctx) => {
       if (Array.isArray(b.vormen) && v.length !== b.vormen.length) {
         return { status: 400, error: 'Kies uit: ' + VORMEN.join(', ') + '.' };
       }
+      if (!v.length && g.stand === 'open' && b.stand !== 'dicht')
+        return { status: 409, error: 'Zet giften eerst dicht: zonder vorm kan er niets binnenkomen.' };
       g.vormen = v;
     }
     if (b.anbi !== undefined) {
@@ -156,9 +158,8 @@ module.exports = (ctx) => {
 
   /* Het voornemen woont hiernaast: dit bestand ging over de 10 KB, en de naad
      loopt langs de lezer -- hier de eigenaar, daar de gever. */
-  /* Waar een geoormerkte gift heen KAN. Hij gaat voor het voornemen, want dat
-     zoekt de projectnaam bij het gekozen id -- de browser mag hem niet meer
-     meesturen (./gift-projecten.js). */
+  /* Hij gaat voor het voornemen, want dat zoekt de projectnaam bij het gekozen
+     id -- de browser mag hem niet meesturen (./gift-projecten.js). */
   const projecten = require('./gift-projecten')(ctx);
   const voornemen = require('./gift-voornemen')(ctx, {
     standVan: d, uitlegVan: () => stand().uitleg, ontbreektVan: ontbreekt,
@@ -184,9 +185,10 @@ module.exports = (ctx) => {
     bronUitGift: (x) => ctx.bronUitGift(x),
     termijnAf: periodiek.termijnAf
   });
+  const maand = require('./gift-maand')(ctx, { standVan: stand, betalen });
 
   return { stand, standZet, voorbereid: voornemen.voorbereid, bevestig: betalen.bevestig,
-    plan: periodiek, machtiging, projecten, ontbreekt, STANDEN, VORMEN, ANBI_STANDEN };
+    plan: periodiek, machtiging, maand, projecten, ontbreekt, STANDEN, VORMEN, ANBI_STANDEN };
 };
 module.exports.STANDEN = STANDEN;
 module.exports.VORMEN = VORMEN;

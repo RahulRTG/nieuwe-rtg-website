@@ -30,9 +30,11 @@ function lijst(s) {
 }
 
 /* Is deze dag dicht voor deze activiteit? Een regel zonder activiteitId sluit
-   de hele zaak die dag; een regel met id alleen die activiteit. */
+   de hele zaak die dag; een regel met id alleen die activiteit.
+   Wie alleen kijkt, legt niets aan: op PostgreSQL is een lege lijst die bij het
+   lezen ontstaat een wijziging zonder opslag, en dan mislukt het hele verzoek. */
 function dichtOp(s, datum, activiteitId) {
-  return lijst(s).find(r => r.datum === datum && (!r.activiteitId || r.activiteitId === String(activiteitId || ''))) || null;
+  return (Array.isArray(s.activiteitenDicht) ? s.activiteitenDicht : []).find(r => r.datum === datum && (!r.activiteitId || r.activiteitId === String(activiteitId || ''))) || null;
 }
 
 /* Sluiten. Idempotent: dezelfde dag nog eens sluiten verandert niets. Geeft

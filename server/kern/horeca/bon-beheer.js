@@ -24,7 +24,7 @@ module.exports = ({ transactie, zoekIn, vanId, geldig, mutatie, t }) => {
 
   /* `leeft(binding)` vertelt of de rekening van een bestaande binding nog open
      is; dat weet alleen de horecalaag. */
-  function koppel({ zaak, code, rekeningId, deelnemer, leeft }) {
+  function koppel({ zaak, code, rekeningId, deelnemer, leeft, toegang }) {
     if (!rekeningId || !deelnemer) return Promise.resolve({ status: 401, error: 'Geen tafelsessie.', code: 'sessie-weg' });
     return transactie(bron => {
       const v = zoekIn(bron, zaak, code);
@@ -32,6 +32,13 @@ module.exports = ({ transactie, zoekIn, vanId, geldig, mutatie, t }) => {
       const b = v.bon;
       const fout = geldig(b, { negeerGebruik: true });
       if (fout) return fout;
+      // Na migratie/opslagwacht en vóór elke bindingsmutatie. De route kent
+      // de actuele tafelsessie; alleen deze transactie kent de echte bonsoort.
+      if (toegang !== undefined) {
+        let mag = false;
+        try { mag = typeof toegang === 'function' && toegang(b) === true; } catch (_) { /* gesloten */ }
+        if (!mag) return { status: 403, code: 'bon-toegang', error: 'Deze bon kan niet aan deze tafelsessie worden gekoppeld.' };
+      }
       const nu0 = b.binding;
       const zelfde = nu0 && nu0.rekeningId === rekeningId && nu0.deelnemer === deelnemer;
       if (nu0 && !zelfde && leeft(nu0))

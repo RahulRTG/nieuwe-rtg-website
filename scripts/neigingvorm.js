@@ -195,11 +195,26 @@ const GROND = ['grond', 'herkomst', 'bron', 'gezegd', 'expliciet'];
 const ZEKERHEID = ['zekerheid', 'confidence', 'graad', 'sterkte', 'gewicht'];
 const VERVAL = ['vervalt', 'verval', 'verloopt', 'geldigTot', 'tot', 'termijn'];
 
+/* BEOORDEELD, MET REDEN: hetzelfde woord, een ander begrip. Deze velden zeggen
+   niets over wat iemand leuk vindt en horen dus geen grond, zekerheid of verval
+   te dragen. Per module en per veld, zodat een ECHTE voorkeur in hetzelfde
+   bestand gewoon blijft meetellen. Een regel waarvan het veld verdwijnt, laat
+   test/neiging.test.js zakken: een vrijstelling voor niets is geen oordeel. */
+const ANDER_BEGRIP = new Map([
+  ['server/kern/assets/aanvraag.js::smaak', 'de productsoort van een ticket: access of asset'],
+  ['server/kern/assets/aanvraag-betaal.js::smaak', 'dezelfde productsoort, op het betaalde ticket'],
+  ['server/kern/magnaatwereld/catalogus.js::voorkeur', 'het toesteltype waarop een spelvorm het best past: pda of computer'],
+  ['server/kern/vakwerk/offerte-aanvraag.js::wens', 'de gevraagde uitvoerdatum van een klus, of null'],
+  ['server/kern/vakwerk/pro.js::wens', 'dezelfde gevraagde uitvoerdatum, getoetst op JJJJ-MM-DD'],
+  ['server/kern/vakwerk/offertebeeld.js::wens', 'dezelfde gevraagde uitvoerdatum, in het beeld van de offerte']
+]);
+const affiniteitVan = v => v.velden.filter(f => !ANDER_BEGRIP.has(v.module + '::' + f));
+
 const heeft = (velden, lijst) => velden.some(v => lijst.some(w => v.toLowerCase() === w.toLowerCase()));
 
-function voorkeurslaag() {
-  const { vormen } = om.lees();
-  const metAffiniteit = vormen.filter(v => heeft(v.velden, AFFINITEIT));
+function voorkeurslaag(gegeven) {
+  const vormen = gegeven || om.lees().vormen;
+  const metAffiniteit = vormen.filter(v => heeft(affiniteitVan(v), AFFINITEIT));
   const scoor = v => ({
     module: v.module, domein: om.domeinVan(v.module),
     grond: heeft(v.velden, GROND), zekerheid: heeft(v.velden, ZEKERHEID),
@@ -294,7 +309,7 @@ function meet() {
   return { gemeten: { naam: namen(), voorkeur: voorkeurslaag(), voorstel: voorstel() } };
 }
 
-module.exports = { meet, BEGRIPPEN, AFFINITEIT, VOORSTEL };
+module.exports = { meet, voorkeurslaag, ANDER_BEGRIP, BEGRIPPEN, AFFINITEIT, VOORSTEL };
 
 if (require.main === module) {
   const r = meet();

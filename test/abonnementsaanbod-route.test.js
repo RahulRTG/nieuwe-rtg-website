@@ -55,7 +55,7 @@ test('async aanbod/teken gebruiken sessieaccount en bewaren concrete ondertekeni
   const f = deur({ RTG_ABONNEMENTEN_ZELFSERVICE: '1' });
   const r = await f.api('aanbod', { ...body(), accountId: 2, prijs: 1, door: 'Kantoor' }, 1);
   assert.equal(r.status, 200); assert.equal(r.body.contract.aanbod.accountId, 1);
-  assert.equal(r.body.contract.aanbod.prijs.maand.brutoCenten, 25000);
+  assert.equal(r.body.contract.aanbod.prijs.maand.brutoCenten, 6500);
   const vreemd = await f.api('teken', { ...tekenen(r.body), accountId: 1 }, 2);
   assert.equal(vreemd.status, 404);
   const eigen = await f.api('teken', { ...tekenen(r.body), accountId: 2 }, 1);

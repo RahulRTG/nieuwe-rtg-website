@@ -29,6 +29,8 @@
    is dit bestand niet te beproeven op schrikkeldag, zomertijd of een verlopen
    termijn. Zie server/lib/klok.js. */
 const { datum } = require('../lib/klok');
+const { teBecijferen } = require('../kern/toetsvoorwaarden');
+const { teBeoordelen } = require('../kern/opdracht');
 const MAX_PER_BAK = 6;
 
 module.exports = (sctx) => {
@@ -43,8 +45,8 @@ module.exports = (sctx) => {
     const hulp = (k.hulplijn || []).filter(m => m.status === 'open');
     const presentieVandaag = (presentieLijst && sch ? presentieLijst(sch) : [])
       .filter(p => p.klasCode === k.code && p.datum === vandaag).length;
-    const nakijken = (k.toetsen || []).reduce((n, t) => n + Object.values(t.werk || {})
-      .filter(w => w.klaar && !w.becijferd).length, 0);
+    const nakijken = (k.toetsen || []).reduce((n, t) => n + teBecijferen(t, datum().toISOString()), 0);
+    const ingeleverd = teBeoordelen(k);
     const deadlineVandaag = (k.huiswerk || []).filter(h => h.deadline === vandaag).length;
     const patronen = Object.values(k.patronen || {})
       .reduce((n, perDoel) => n + Object.values(perDoel).filter(r => r.aantal >= 3).length, 0);
@@ -64,6 +66,8 @@ module.exports = (sctx) => {
           waarom: 'Een kind heeft om hulp gevraagd.', waarheen: 'hulplijn' },
         nakijken && { wat: 'Ingeleverd toetswerk zonder cijfer', aantal: nakijken,
           waarom: 'De leerling ziet de uitslag pas als u het cijfer heeft gegeven.', waarheen: 'toetsen' },
+        ingeleverd && { wat: 'Ingeleverde opdrachten zonder oordeel', aantal: ingeleverd,
+          waarom: 'Wie werk inlevert, wil horen wat ervan is gevonden.', waarheen: 'opdrachten' },
         deadlineVandaag && { wat: 'Huiswerk dat vandaag afloopt', aantal: deadlineVandaag,
           waarom: 'Vandaag is de dag die u er zelf bij hebt gezet.', waarheen: 'huiswerk' }
       ],

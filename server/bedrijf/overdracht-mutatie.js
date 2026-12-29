@@ -56,6 +56,11 @@ module.exports = ({ rid, nu, dag }) => {
       t.overdracht = o;
     } else {
       if (!o || o.id !== b.overdrachtId) return V.fout('Deze overdracht is niet meer actueel.', 409);
+      if (!Object.hasOwn(b, 'confirmationDigest') || typeof b.confirmationDigest !== 'string' ||
+          !/^[a-f0-9]{64}$/.test(b.confirmationDigest))
+        return { ...V.fout('Bekijk en bevestig eerst de actuele overdracht.', 428), code: 'HANDOFF_CONFIRMATION_REQUIRED' };
+      if (b.confirmationDigest !== B.bevestiging(w, t, b.handeling))
+        return { ...V.fout('De getoonde overdracht is gewijzigd. Bekijk en bevestig haar opnieuw.', 409), code: 'HANDOFF_CONFIRMATION_CHANGED' };
       if (['aannemen', 'herbevestigen'].includes(b.handeling)) {
         if (o.stand !== (b.handeling === 'aannemen' ? 'voorgesteld' : 'actief')) return V.fout('Deze stap past niet bij de overdracht.', 409);
         const fouten = B.controle(w, t, o, vandaag).filter(s => b.handeling !== 'herbevestigen' || !s.startsWith('De bron is na acceptatie'));

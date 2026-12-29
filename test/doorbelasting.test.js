@@ -17,9 +17,12 @@ const { VERWACHT } = require('../scripts/lib/economiewereld.js');
 
 /* GRONDWAARDEN, met de datum. Alleen met de hand te verschuiven. */
 const GROND = {
-  gezet: '2026-09-15',
+  /* 27 december 2026, besluit van de eigenaar: nietVolgbaar eenmalig van 182 naar
+     233. De meter ziet sinds die dag meer vormen; 233 is de stand van main met
+     dezelfde meter. Geen precedent: hierna gaat hij alleen nog omlaag. */
+  gezet: '2026-12-27',
   volgbaar: 26,      // geldvormen met een herkomst ernaast -- mag alleen OMHOOG
-  nietVolgbaar: 182  // mag alleen OMLAAG
+  nietVolgbaar: 233  // mag alleen OMLAAG
 };
 
 const vers = meet();

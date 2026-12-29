@@ -160,7 +160,16 @@ function afleidSleutel(basis, doel) {
   if (!b.length) return null;
   return Buffer.from(crypto.hkdfSync('sha256', b, Buffer.alloc(0), Buffer.from('rtg-doel:' + d), 32));
 }
-function sleutelVoor(doel) { return afleidSleutel(S.SECRET, doel); }
+/* Elke auditregel vraagt dezelfde sleutel. De afleiding ligt vast door geheim en
+   doel, dus zij wordt per doel een keer gedaan; een ander geheim begint opnieuw.
+   De aanroeper krijgt een kopie en kan de bewaarde sleutel niet wijzigen. */
+let afgeleid = new Map(), afgeleidVan = null;
+function sleutelVoor(doel) {
+  if (afgeleidVan !== S.SECRET || afgeleid.size > 256) { afgeleid = new Map(); afgeleidVan = S.SECRET; }
+  if (!afgeleid.has(doel)) afgeleid.set(doel, afleidSleutel(S.SECRET, doel));
+  const k = afgeleid.get(doel);
+  return k && Buffer.from(k);
+}
 
 module.exports = {
   CODENAMES, enc, dec, encVeld, decVeld, emailHash, normalizePhone, phoneHash,

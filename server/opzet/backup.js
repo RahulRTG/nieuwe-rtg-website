@@ -47,7 +47,7 @@ module.exports = function maakBackup(deps) {
   const groep = process.env.RTG_DOMAINS;
   const zetOm = STORE !== 'postgres' || !groep || /\boffice\b/.test(groep);
 
-  const { kopieerMap, kopieerInhoud, herstelWissel, vervangAtomisch, ruimVervangen } = require('./backup-kopie')({ fs, path });
+  const { bronType, kopieerMap, kopieerInhoud, herstelWissel, vervangAtomisch, ruimVervangen } = require('./backup-kopie')({ fs, path });
 
   async function vulDagmap(dir, day, eerder) {
     const begin = klok.datum().toISOString();
@@ -57,7 +57,7 @@ module.exports = function maakBackup(deps) {
     for (const f of BACKUP_BESTANDEN) {
       if (f.endsWith('.db-wal')) continue; // verwerkt door SQLite, nooit los kopiëren
       const from = bronVan(DATA_DIR, f);
-      if (fs.existsSync(from)) {
+      if (bronType(from, 'bestand', true)) {
         const doel = path.join(dir, f);
         if (f.endsWith('.db')) {
           await sqliteSnapshot(from, doel);
@@ -69,7 +69,7 @@ module.exports = function maakBackup(deps) {
     }
     for (const m of BACKUP_MAPPEN) {
       const van = path.join(DATA_DIR, m), naar = path.join(dir, m);
-      aantal += INHOUD_MAPPEN.has(m) ? await kopieerInhoud(van, naar, path.join(eerder, m)) : kopieerMap(van, naar);
+      aantal += INHOUD_MAPPEN.has(m) ? await kopieerInhoud(van, naar, path.join(eerder, m), true) : kopieerMap(van, naar, true);
     }
     if (!aantal) throw new Error('geen enkel databestand gevonden; lege back-up wordt geweigerd');
     fs.writeFileSync(path.join(dir, '.complete'), JSON.stringify({ dag: day, begin, klaar: klok.datum().toISOString(), bestanden: aantal, sqliteSnapshots }) + '\n', { mode: 0o600 });
@@ -88,7 +88,7 @@ module.exports = function maakBackup(deps) {
       for (const d of fs.readdirSync(bron, { withFileTypes: true })) {
         const van = path.join(bron, d.name), naar = path.join(tijdelijk, d.name);
         if (d.isDirectory()) await kopieerInhoud(van, naar, path.join(doel, d.name));
-        else if (d.isFile()) { fs.copyFileSync(van, naar); try { fs.chmodSync(naar, 0o600); } catch (e) {} }
+        else { bronType(van, 'bestand'); fs.copyFileSync(van, naar); try { fs.chmodSync(naar, 0o600); } catch (e) {} }
       }
       if (!fs.existsSync(path.join(tijdelijk, '.complete')))
         throw new Error('bronback-up heeft geen .complete-marker');

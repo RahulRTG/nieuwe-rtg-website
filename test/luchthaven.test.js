@@ -124,6 +124,15 @@ test('4. vertraging: de tijd schuift, de reden staat op het bord en telt op', as
   assert.equal((await api(base, '/api/lucht/vlucht/vertraag', { id: v.id, minuten: 2 }, ops)).status, 400, 'onder de 5 minuten is geen vertraging');
   const r2 = await api(base, '/api/lucht/vlucht/vertraag', { id: v.id, minuten: 15, reden: 'druk luchtruim' }, ops);
   assert.equal(r2.body.vlucht.vertraging.minuten, 60, 'vertraging telt op');
+  // kwam het antwoord niet door, dan is nog eens dezelfde tik dezelfde vertraging, ook als de leiding de reden
+  // anders typt: de luchthaven beslist dat zelf, en niet de algemene kas met oude antwoorden
+  const tik = { id: v.id, minuten: 5, reden: 'druk luchtruim', idem: 'vertraging-tik-1' };
+  assert.equal((await api(base, '/api/lucht/vlucht/vertraag', tik, ops)).body.vlucht.vertraging.minuten, 65);
+  assert.equal((await api(base, '/api/lucht/vlucht/vertraag', { id: v.id, minuten: 10, reden: 'mist' }, ops)).body.vlucht.vertraging.minuten, 75, 'intussen gaf een collega ook iets door');
+  const weer = await api(base, '/api/lucht/vlucht/vertraag', Object.assign({}, tik, { reden: 'drukte in de lucht' }), ops);
+  assert.deepEqual([weer.status, weer.body.herhaald, weer.body.vlucht.vertraging.minuten, weer.body.vlucht.vertraging.reden], [200, true, 75, 'mist'], 'een tik telt een keer, en het antwoord is het bord van nu');
+  assert.equal((await api(base, '/api/lucht/vlucht/vertraag', Object.assign({}, tik, { minuten: 45 }), ops)).status, 409, 'een sleutel hoort bij een vertraging');
+  assert.equal((await api(base, '/api/lucht/vlucht/vertraag', { id: v.id, minuten: -15, reden: 'druk luchtruim' }, ops)).body.vlucht.vertraging.minuten, 60);
   // het lid ziet het op het bord
   const mb = await api(base, '/api/member/vluchten/bord', {}, lid);
   assert.equal(mb.body.vluchten.find(x => x.nummer === 'RT101').vertraging.minuten, 60);

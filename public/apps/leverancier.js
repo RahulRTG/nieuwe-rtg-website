@@ -264,6 +264,16 @@
   let toastTimer;
   function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),3000); }
 
+  /* LADEN MISLUKT: ZEG HET, EN STOP. Een laadfunctie die hier haar tekenfunctie
+     weer aanroept, laadt opnieuw zolang de gegevens leeg zijn: een eindeloze lus
+     (test/laadlus.test.js). De knop laat de mens bepalen wanneer het opnieuw gaat. */
+  function laadMislukt(doel, klas, e, opnieuw){
+    const el = $(doel); if (!el) return;
+    el.innerHTML = '<div class="'+klas+'"><p></p><button class="obtn" type="button">'+T('laden.opnieuw','Probeer opnieuw')+'</button></div>';
+    el.querySelector('p').textContent = (e && e.message) || T('laden.mislukt','Laden lukte niet.');
+    el.querySelector('button').addEventListener('click', opnieuw);
+  }
+
   // ---- sollicitatiechat: samen met de kandidaat een afspraak maken ----
   let apChatId = null, apChatTimer = null;
   function escT(s){ return String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
@@ -1199,11 +1209,15 @@
     const el = $('#stBody'); if (!el || !state) return;
     $('#stBiz').textContent = S ? S.name : '';
     $('#stLabel').textContent = stationLabel(stationMode) + (stationMode === 'keuken' ? ' \u00b7 ' + T('ks.'+keukenSectie, (KSECTIES[keukenSectie]||['',''])[1]) : '');
-    // Alleen het bewerkte reiscontract behoudt zijn vluchtige concept en
-    // mutatieslot; de bestaande reispoort controleert opnieuw de bevoegdheid.
-    const reis = el.querySelector('#zaakReisContracten');
-    if (stationMode === 'kantoor' && kantoorSec === 'reiscontracten' && reis && reis.querySelector('form') && reis._reisControle) {
-      reis._reisControle(); return;
+    // Een bewerkt reiscontract en een half ingevulde bronreferentie blijven bij
+    // een update staan; elke reispoort controleert opnieuw de bevoegdheid.
+    const reis = el.querySelector('#zaakReisContracten'), opdrachten = el.querySelector('#zaakReisOpdrachten');
+    if (stationMode === 'kantoor' && kantoorSec === 'reiscontracten' &&
+      ((reis && reis._reisControle && reis.querySelector('form')) ||
+       (opdrachten && opdrachten._opdrachtControle && opdrachten.querySelector('[name="bewijsRef"]')))) {
+      if (reis && reis._reisControle) reis._reisControle();
+      if (opdrachten && opdrachten._opdrachtControle) opdrachten._opdrachtControle();
+      return;
     }
     const live = (state.orders||[]).filter(o => !['geserveerd','geweigerd','terugbetaald'].includes(o.status));
     let html = '';
@@ -3172,6 +3186,14 @@
     /* Vakwerk Pro, tweede laag: vaste afspraken, wachtlijst, beoordelingen
        en de team-capaciteit -- ook dit elders betaalde functies. */
     if (kantoorSec === 'vandaag' && vakData && !vakData.error && vakPro && vakPro.ok){
+      if ((vakPro.offertes || []).length) html += '<div class="tkc h-volbreed"><h3>Offertes</h3>' + vakPro.offertes.map(o => {
+        const id = esc(o.id);
+        const veld = (naam, type, label, waarde) => '<label>' + label + '<input class="st-in" type="' + type + '" data-vp' + naam + '="' + id + '" value="' + esc(waarde || '') + '"></label>';
+        return '<div class="st-row"><div><b>' + esc(o.klant) + '</b><p>' + esc(o.omschrijving) + '</p><p>' + esc(o.status) + (o.boekingStatus ? ' · boeking ' + esc(o.boekingStatus) : '') + '</p>' +
+          (o.status === 'aangevraagd' ? veld('prijs', 'number', 'Prijs in euro', '') + veld('toel', 'text', 'Toelichting', '') +
+            (o.aanvraagId ? veld('datum', 'date', 'Datum', o.wens) + veld('tijd', 'time', 'Begintijd bij de zaak', '') + veld('duur', 'number', 'Duur in minuten', 60) + veld('geldig', 'datetime-local', 'Geldig tot', '') : '') +
+            '<button class="obtn" data-vpbied="' + id + '">Offerte aanbieden</button><button class="obtn" data-vpwei="' + id + '">Afwijzen</button>' : '') + '</div></div>';
+      }).join('') + '</div>';
       // vaste afspraken: het ritme per klant; de motor plant, u bevestigt
       if ((vakPro.ritmes || []).length) html += '<div class="tkc h-volbreed"><h3>'+T('vp.ritmes','Vaste afspraken')+' ('+vakPro.ritmes.length+')</h3>'+
         '<div class="tkc-who h-mt0">'+T('vp.ritmes.s','Terugkerende klussen: de app plant telkens de volgende afspraak als aanvraag in; u bevestigt gewoon. Stoppen kan door beide kanten.')+'</div>'+
@@ -3853,7 +3875,9 @@
     el.querySelectorAll('[data-vpbied]').forEach(b => b.addEventListener('click', async () => {
       const id = b.dataset.vpbied;
       const p = el.querySelector('[data-vpprijs="'+id+'"]'), t2 = el.querySelector('[data-vptoel="'+id+'"]');
-      try { await API.call('/supplier/vak/offerte/antwoord', { id, prijs: p && p.value, toelichting: t2 && t2.value });
+      const waarde = naam => el.querySelector('[data-vp' + naam + '="' + id + '"]')?.value;
+      const geldig = waarde('geldig');
+      try { await API.call('/supplier/vak/offerte/antwoord', { id, versie: vakPro.offertes.find(o => o.id === id).versie, prijs: p && p.value, toelichting: t2 && t2.value, datum: waarde('datum'), tijd: waarde('tijd'), duurMin: waarde('duur'), geldigTot: geldig ? new Date(geldig).toISOString() : null });
         vakPro = null; vakData = null; kantoorMsg = ''+T('vp.biedok','Offerte verstuurd; het lid krijgt bericht en kan akkoord geven.'); await refresh(); } catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-vpwei]').forEach(b => b.addEventListener('click', async () => {
@@ -4403,7 +4427,7 @@
   const URG_KL = { 'hoog':'#E0736A', 'midden':'var(--gold)', 'laag':'var(--soft)' };
   async function laadBoerderij(){
     if (!has('boerderij') || !API.live) return;
-    try { boer = await API.call('/supplier/boerderij/overzicht', {}); } catch(e){ boer = null; }
+    try { boer = await API.call('/supplier/boerderij/overzicht', {}); } catch(e){ boer = null; return laadMislukt('#boerWrap', 'empty', e, laadBoerderij); }
     renderBoerderij();
   }
   function boerToe(r){ if (r && r.overzicht){ boer = r.overzicht; } else if (r && r.percelen){ boer = r; } renderBoerderij(); }
@@ -4523,7 +4547,7 @@
   const PLAT_ICO = { instagram:'', tiktok:'', youtube:'▶', x:'𝕏', twitch:'', podcast:'', blog:'' };
   async function laadCreator(){
     if (!has('creator') || !API.live) return;
-    try { cr = await API.call('/supplier/creator/overzicht', {}); } catch(e){ cr = null; }
+    try { cr = await API.call('/supplier/creator/overzicht', {}); } catch(e){ cr = null; return laadMislukt('#creatorWrap', 'empty', e, laadCreator); }
     renderCreator();
   }
   function crToe(r){ if (r && r.overzicht) cr = r.overzicht; else if (r && r.stats) cr = r; renderCreator(); }
@@ -4672,7 +4696,7 @@
   const kortN = n => n >= 1000 ? (Math.round(n/100)/10)+'K' : String(n);
   async function laadSamenwerking(){
     if (!API.live) return;
-    try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; }
+    try { sw = await API.call('/supplier/samenwerking/mijn', {}); } catch(e){ sw = null; return laadMislukt('#swWrap', 'empty', e, laadSamenwerking); }
     try { swLijst = { creators: (await API.call('/supplier/samenwerking/creators', {})).creators };
       if (sw && sw.isCreator) swLijst.leveranciers = (await API.call('/supplier/samenwerking/leveranciers', {})).leveranciers;
     } catch(e){ swLijst = {}; }
@@ -6685,6 +6709,52 @@
       catch(e){ toast(e.message); }
     }));
   }
+  /* DE REISVERZEKERAAR TIJDENS EEN VERSTORING (kern/reispolis.js). Een lid legt
+     een andere vlucht voor; hier zegt een medewerker wat gedekt is en tot welk
+     bedrag. Wat RTG niet weet staat er als onbekend, want op deze bedragen wordt
+     beslist. Staat tussen twee hele functies (na 55d), zie de kop van 55e. */
+  async function renderReispolis(){
+    const el = $('#polReisWrap'); if (!el) return;
+    if (!has('polis')){ el.innerHTML = ''; return; }
+    let d; try { d = await API.call('/supplier/reispolis'); } catch(e){ el.innerHTML = '<p class="sub">'+esc(e.message)+'</p>'; return; }
+    const SOORT = { vlucht:T('rp.vlucht','Vlucht'), rit:T('rp.rit','Vervoer'), verblijf:T('rp.verblijf','Verblijf') };
+    const STAND = { open:T('rp.open','wacht op uw antwoord'), antwoord:T('rp.antwoord','beantwoord'), gekozen:T('rp.gekozen','opgelost: het lid koos deze vlucht'), vervallen:T('rp.vervallen','niet meer actueel: de reis of de prijs is veranderd') };
+    const mist = v => v.waardeMist.length ? ' · '+T('rp.mist','niet meegeteld')+': '+esc(v.waardeMist.join(', ')) : '';
+    const waarde = v => v.waarde===null ? T('rp.waardeweg','De waarde van de hele reis is nu niet bekend') : (v.waardeMist.length?T('rp.waardedeel','Waarde van de reis, voor zover bekend'):T('rp.waarde','Waarde van de hele reis'))+': '+eur(v.waarde/100)+mist(v);
+    const posten = o => Object.keys(SOORT).map(k=>SOORT[k]+' '+(o.kosten[k]===null?T('rp.onbekend','onbekend'):eur(o.kosten[k]/100))).join(', ');
+    const minder = o => { const m = Object.keys(o.goedkoper).filter(k=>o.goedkoper[k]); return m.length ? ' · '+T('rp.minder','wordt goedkoper, niet afgetrokken')+': '+m.map(k=>SOORT[k]+' '+eur(o.goedkoper[k]/100)).join(', ') : ''; };
+    const kaart = v => '<div class="'+(v.stand==='open'?'s-dbavhu':'s-q8bqou')+'" data-rpv="'+v.id+'">'+
+      '<div class="s-tbd6xd"><b class="s-1q6kbkp">'+esc(v.codenaam)+' · '+esc(v.reisnummer)+'</b><span class="sub">'+STAND[v.stand]+'</span></div>'+
+      '<div class="sub">'+(v.reden==='geschrapt'?T('rp.geschrapt','De airline heeft de vlucht geschrapt.'):v.reden==='overstap-gemist'?T('rp.gemist','Het lid mist een overstap door een vertraging.'):v.reden==='terugreis-gemist'?T('rp.laat','Het lid landt te laat voor de terugreis.'):T('rp.zelf','Het lid wil een andere vlucht.'))+' '+waarde(v)+'</div>'+
+      v.opties.map(o=>'<div class="sub h-mt30">'+(o.gekozen?'✓ ':'')+(o.richting==='terug'?T('rp.terug','Terug'):T('rp.heen','Heen'))+' '+esc(o.nummer||'')+' · '+esc(o.datum)+' '+esc(o.tijd)+(o.nlTijd?' ('+T('rp.nltijd','NL-tijd')+')':'')+' · '+T('rp.extra','extra kosten')+' '+eur(o.totaal/100)+' ('+posten(o)+')'+minder(o)+
+        (o.zelfRegelen?' · '+o.zelfRegelen+' '+T('rp.zelfreg','keer moet het lid zelf iets verzetten; die kosten zijn onbekend'):'')+(o.vergoed===undefined?'':' · '+T('rp.vergoed','u vergoedt')+' '+eur(o.vergoed/100))+'</div>').join('')+
+      [...new Set(v.opties.map(o=>o.bron))].map(b=>'<div class="sub h-mt30">'+T('rp.bron','De bedragen komen uit')+' '+esc(b)+'.</div>').join('')+
+      (v.antwoord?'<div class="sub h-mt30">'+esc(v.antwoord.toelichting)+'</div>':'')+
+      (v.stand==='open'?'<div class="h-mt45">'+Object.keys(SOORT).map(k=>'<label class="sub"><input type="checkbox" data-rpd="'+k+'"> '+SOORT[k]+' '+T('rp.gedekt','gedekt')+'</label> ').join('')+
+        '<label class="sub"><input type="checkbox" data-rpr> '+T('rp.direct','Wij betalen de zaken rechtstreeks')+'</label></div>'+
+        '<div class="row-gap h-mt45"><input class="st-in h-flex1" data-rpm type="number" min="0" step="0.01" placeholder="'+T('rp.max','Hoogste bedrag')+'" aria-label="'+T('rp.max','Hoogste bedrag')+'">'+
+        '<input class="st-in h-flex2" data-rpt maxlength="240" placeholder="'+T('rp.uitleg','Uitleg voor het lid')+'" aria-label="'+T('rp.uitleg','Uitleg voor het lid')+'"><button class="abtn" data-rpja>'+T('rp.stuur','Stuur antwoord')+'</button></div>':'')+'</div>';
+    /* Wat bij een andere vraag al is ingevuld blijft staan, en ook waar iemand typt. */
+    const vak = id => [...el.querySelectorAll('[data-rpv]')].find(k => k.dataset.rpv === id), velden = k => k ? [...k.querySelectorAll('input')] : [], WAT = x => x.type === 'checkbox' ? 'checked' : 'value';
+    const was = [...el.querySelectorAll('[data-rpv]')].map(k => [k.dataset.rpv, velden(k).map(x => x[WAT(x)])]), hier = el.contains(document.activeElement) && document.activeElement.closest('[data-rpv]'), plek = hier && [hier.dataset.rpv, velden(hier).indexOf(document.activeElement)];
+    el.innerHTML = '<div class="st-sec h-mt140">'+T('rp.kop','Hulp tijdens een reis')+'</div><p class="sub">'+T('rp.sub','U antwoordt terwijl het lid nog kan kiezen. RTG beslist nooit over de dekking.')+'</p>'+
+      '<div class="s-1ah2knl">'+[[d.kpi.open,T('rp.k1','vragen open')],[d.kpi.opgelost,T('rp.k2','reizen opgelost')],[eur(d.kpi.toegezegd/100),T('rp.k3','door u toegezegd')]].map(x=>'<div class="s-1fk9glc"><b class="s-123kxff">'+x[0]+'</b><span class="sub">'+x[1]+'</span></div>').join('')+'</div>'+
+      (d.vragen.map(kaart).join('')||'<p class="sub">'+T('rp.leeg','Er zijn nu geen vragen.')+'</p>')+
+      '<div class="st-sec h-mt100">'+T('rp.polissen','Gekoppelde reispolissen')+'</div><div class="row-gap" data-rpv="nodig"><input id="rpCode" class="st-in h-flex2" maxlength="60" placeholder="'+T('zp.codenaam','Codenaam van het lid')+'" aria-label="'+T('zp.codenaam','Codenaam van het lid')+'">'+
+      '<input id="rpVan" class="st-in h-flex1" type="date" aria-label="'+T('rp.van','Geldig vanaf')+'"><input id="rpTot" class="st-in h-flex1" type="date" aria-label="'+T('rp.tot','Geldig tot en met')+'"><button class="abtn" id="rpNodig">'+T('rp.nodig','Nodig uit')+'</button></div>'+
+      '<p class="sub h-mt30">'+T('rp.ja','Het lid moet zelf ja zeggen. Daarvoor ziet u niets.')+'</p>'+
+      d.polissen.map(p=>'<div class="sub">'+esc(p.codenaam)+' · '+esc(p.van)+' '+T('rp.totm','t/m')+' '+esc(p.tot)+' · '+esc(p.status)+'</div>').join('');
+    was.forEach(([id, w]) => velden(vak(id)).forEach((x, i) => { if (w[i] !== undefined) x[WAT(x)] = w[i]; }));
+    if (plek && velden(vak(plek[0]))[plek[1]]) velden(vak(plek[0]))[plek[1]].focus();
+    /* Is de vraag intussen veranderd (409), dan toont het scherm meteen hoe hij er
+       nu voor staat. Bij een andere fout blijft staan wat er was ingevuld. */
+    const stuur = async (pad, body) => { try { await API.call(pad, body); } catch(e){ toast(e.message); if (e.status !== 409 || !body.id) return; } if (!body.id) velden(vak('nodig')).forEach(x => { x.value = ''; }); renderReispolis(); };
+    $('#rpNodig').addEventListener('click', () => stuur('/supplier/reispolis/uitnodigen', { codenaam: $('#rpCode').value, van: $('#rpVan').value, tot: $('#rpTot').value }));
+    el.querySelectorAll('[data-rpja]').forEach(b => b.addEventListener('click', () => {
+      const k = b.closest('[data-rpv]'), dekt = {}; k.querySelectorAll('[data-rpd]').forEach(x => { dekt[x.dataset.rpd] = x.checked; });
+      stuur('/supplier/reispolis/antwoord', { id: k.dataset.rpv, dekt, max: Math.round(Number(k.querySelector('[data-rpm]').value) * 100), rechtstreeks: k.querySelector('[data-rpr]').checked, toelichting: k.querySelector('[data-rpt]').value });
+    }));
+  }
 /* TIJD VAN HET TEAM (VRIJHEID.md): de kaart in het Kantoor waarin een
    leidinggevende beoordeelt wat op een MENS wacht en de bezetting per weekdag
    vastlegt. leverancier-16.js zet de lege kaart neer, bindKantoor roept
@@ -7014,7 +7084,7 @@
     renderActor();
     if (stationMode){ renderStation(); return; }
 /* alles opnieuw tekenen, en het actieve tabblad zichtbaar maken */
-    renderHome(); renderOrders(); renderRides(); renderMenu(); renderPrice(); renderLocation(); renderKassa(); renderBezorg(); renderTickets(); renderVerhuur(); renderCharter(); renderVastgoed(); renderVracht(); renderGebouw(); renderGolf(); renderFitclub(); renderBeauty(); renderPetcare(); renderOpvang(); renderMarina(); renderWeddings(); renderAdvies(); renderPolis(); renderZorgpolis(); renderAlpine(); renderBoerderij(); renderCreator(); renderSamenwerking(); renderFacturen(); renderRtfMarkt(); renderRetail(); renderModeBezorg(); renderWinkelvloer(); renderZorgbalieLev(); renderVerkoop(); renderGroothandel(); renderInkoop(); renderZaakBoard(); renderBeveiliging(); renderPaspoort(); renderContracten(); renderOnbCfg(); renderRooms(); renderDorp(); renderMinibar(); renderKlussen(); renderTafels(); renderBeheer(); renderDoors(); renderGasten(); renderGChat(); laadInbox(); renderPage(); renderTeam(); renderBorden(); renderReviews(); renderRegie(); renderVoorraad(); renderMeer(); renderAIChips();
+    renderHome(); renderOrders(); renderRides(); renderMenu(); renderPrice(); renderLocation(); renderKassa(); renderBezorg(); renderTickets(); renderVerhuur(); renderCharter(); renderVastgoed(); renderVracht(); renderGebouw(); renderGolf(); renderFitclub(); renderBeauty(); renderPetcare(); renderOpvang(); renderMarina(); renderWeddings(); renderAdvies(); renderPolis(); renderZorgpolis(); renderReispolis(); renderAlpine(); renderBoerderij(); renderCreator(); renderSamenwerking(); renderFacturen(); renderRtfMarkt(); renderRetail(); renderModeBezorg(); renderWinkelvloer(); renderZorgbalieLev(); renderVerkoop(); renderGroothandel(); renderInkoop(); renderZaakBoard(); renderBeveiliging(); renderPaspoort(); renderContracten(); renderOnbCfg(); renderRooms(); renderDorp(); renderMinibar(); renderKlussen(); renderTafels(); renderBeheer(); renderDoors(); renderGasten(); renderGChat(); laadInbox(); renderPage(); renderTeam(); renderBorden(); renderReviews(); renderRegie(); renderVoorraad(); renderMeer(); renderAIChips();
     // Zorg dat het actieve tabblad ook echt zichtbaar is: de tabbar-knop staat al
     // op 'active', maar zonder deze aanroep krijgt geen enkele .view de active-klasse
     // en blijft het overzicht leeg bij de eerste render.
@@ -9229,7 +9299,7 @@
   async function laadZorgbalieLev(){
     if (!has('care') || !API.live) return;
     try { zbLev = await API.call('/supplier/care/agenda', zbLevDatum ? { datum: zbLevDatum } : {}); }
-    catch(e){ zbLev = null; }
+    catch(e){ zbLev = null; return laadMislukt('#zbWrap', 'empty', e, laadZorgbalieLev); }
     renderZorgbalieLev();
   }
   function renderZorgbalieLev(){

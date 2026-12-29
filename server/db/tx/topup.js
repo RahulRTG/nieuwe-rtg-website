@@ -37,6 +37,7 @@
    bovendien over de 10 kB-grens uit keuringsregel 13.
    ========================================================================== */
 'use strict';
+const { behoudInVenster } = require('./collecties');
 
 const TOPUP_BROK = Math.max(1, Number(process.env.TX_TOPUP_BROK || 500));
 const adem = () => new Promise(r => setImmediate(r));
@@ -46,6 +47,23 @@ const adem = () => new Promise(r => setImmediate(r));
    consistent, en in allebei sorteert de tekstvergelijking gelijk aan de tijd --
    een epoch in milliseconden is tot het jaar 2286 dertien cijfers lang. */
 const nieuwsteEerst = (a, b) => String((b && b.at) || '').localeCompare(String((a && a.at) || ''));
+
+/* Alleen de bestaande KV-bron beslist of een collectie gewist is. Versies
+   vergelijken voorkomt publicatie na een waargenomen wijziging; dit vormt
+   geen gezamenlijke transactie met ledgerlezing en herstelt geen oude generaties. */
+async function leesMeta(kant, naam) {
+  const fout = (code, tekst) => Object.assign(new Error(tekst), { code });
+  if (typeof kant.collectieMeta !== 'function') throw fout('metadata-ontbreekt', 'KV-metadatalezer ontbreekt');
+  let meta;
+  try { meta = await kant.collectieMeta(naam); }
+  catch (e) { throw fout('metadata-onleesbaar', 'KV-metadata niet leesbaar: ' + e.message); }
+  if (!meta || typeof meta.aanwezig !== 'boolean' || typeof meta.gewist !== 'boolean' ||
+      (meta.aanwezig ? typeof meta.versie !== 'string' || !/^(0|[1-9]\d*)$/.test(meta.versie)
+        : meta.gewist || meta.versie !== null)) throw fout('metadata-ongeldig', 'KV-metadata heeft een ongeldige vorm');
+  // Een bewezen ontbrekende KV-rij behoudt het bestaande beperkte herstelpad.
+  // Wissen heeft juist een grafsteen; ontbrekende metadata is hierboven fout.
+  return { aanwezig: meta.aanwezig, gewist: meta.gewist, versie: meta.versie };
+}
 
 /* `achter` komt als FUNCTIE binnen en niet als waarde: de achterkant wordt pas
    gezet als het grootboek start, en een waarde die bij het bouwen wordt
@@ -58,17 +76,32 @@ const nieuwsteEerst = (a, b) => String((b && b.at) || '').localeCompare(String((
    zonder meter, en test/txledger-sqlite-rit.js rekent hem na. */
 module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees }) =>
   async function vensterTopUp(log) {
-    const warn = m => { if (log && log.warn) log.warn(m); };
+    const warn = m => { if (log && typeof log.warn === 'function') log.warn(m); else console.warn(m); };
     const verslag = {};
+    const breekAf = (naam, gelezen, reden, detail = reden) => {
+      verslag[naam] = { gelezen, teruggezet: 0, afgebroken: reden };
+      warn('[db] venster-top-up ' + naam + ' afgebroken: ' + detail + '; niets gepubliceerd.');
+    };
     const kant = achter();
     if (!kant || !db.data) return verslag;
     for (const naam of NAMEN) {
+      let gelezen = 0;
       try {
-        const arr = Array.isArray(db.data[naam]) ? db.data[naam] : (db.data[naam] = []);
+        const voor = await leesMeta(kant, naam);
+        if (voor.gewist) { breekAf(naam, gelezen, 'collectie-gewist'); continue; }
+        const geladen = db.data[naam];
+        const arr = Array.isArray(geladen) ? geladen : []; // pas bij geslaagde publicatie aanmaken
+        const beschermd = behoudInVenster(naam);
         const ramMax = COLLECTIES[naam].ramMax;
+        if (beschermd && arr.length >= ramMax) {
+          verslag[naam] = { gelezen: 0, teruggezet: 0 };
+          continue; // geladen rijen behouden; herstel van oude ledger-rijen blijft apart nodig
+        }
+        // Alleen beschermde collecties: een vervanging of in-place wijziging
+        // tijdens het lezen mag niet door deze oudere momentopname verdwijnen.
+        const basis = beschermd ? arr.map(t => JSON.stringify(t)) : null;
         const bekend = new Set(arr.map(t => t && sleutelVan(naam, t)).filter(x => x != null));
         const missend = [];
-        let gelezen = 0;
         for (let off = 0; arr.length + missend.length < ramMax && off < ramMax; off += TOPUP_BROK) {
           const rijen = await kant.recent(TX_SOORT[naam], Math.min(TOPUP_BROK, ramMax - off), off);
           if (!rijen.length) break;             // het grootboek is op
@@ -83,6 +116,15 @@ module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees })
           if (missend.length === voor) break;   // deze bladzijde gaf niets nieuws: de rest staat er al
           await adem();                         // de event-loop even teruggeven
         }
+        const na = await leesMeta(kant, naam);
+        if (na.gewist) { breekAf(naam, gelezen, 'collectie-gewist'); continue; }
+        if (na.aanwezig !== voor.aanwezig || na.versie !== voor.versie) {
+          breekAf(naam, gelezen, 'collectieversie-gewijzigd'); continue;
+        }
+        if (db.data[naam] !== geladen || (beschermd && (arr.length !== basis.length ||
+            arr.some((t, i) => JSON.stringify(t) !== basis[i])))) {
+          breekAf(naam, gelezen, 'venster-gewijzigd'); continue;
+        }
         verslag[naam] = { gelezen, teruggezet: missend.length };
         if (!missend.length) continue;
 
@@ -92,10 +134,10 @@ module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees })
            herstelpad, dus een normale start herschikt niets. */
         const samen = missend.concat(arr);
         samen.sort(nieuwsteEerst);
-        db.data[naam] = samen.slice(0, ramMax);
+        db.data[naam] = beschermd ? samen : samen.slice(0, ramMax);
         console.log('[tx] ' + missend.length + ' ' + naam + ' uit het grootboek teruggezet in het venster (kv liep achter); ' +
           gelezen + ' rijen gelezen, venster nu ' + db.data[naam].length + '.');
-      } catch (e) { warn('[db] venster-top-up ' + naam + ' mislukt: ' + e.message); }
+      } catch (e) { breekAf(naam, gelezen, e.code || 'lezen-mislukt', e.message); }
     }
     return verslag;
   };

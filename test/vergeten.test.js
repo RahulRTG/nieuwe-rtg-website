@@ -235,6 +235,32 @@ test('een lid aanmaken dat overal sporen achterlaat', async () => {
      hieronder groen staan zonder iets te hebben geveegd. */
   assert.ok(geland.length >= 6, 'te weinig sporen geland (' + geland.length + '): ' + geland.join(', '));
 
+  /* EN VLIEGEN. De vergeetroute kende de luchthaven niet, en deze wandeling vloog
+     nergens heen: haar sleutel en codenaam bleven dus staan op elke order, elke
+     boeking en elk charter, en de bezem zweeg. Alle drie nu, met wat er vanzelf bij
+     komt: het paspoort dat een vlucht vraagt, een visumtaak in haar agenda (daarom
+     New York), en een instapkaart met een koffer op haar codenaam. Hier telt elke
+     stap; een vlucht die niet landt, zegt niets over vergeten. */
+  const goed = async (pad, lijf, tok) => {
+    const r = await post(pad, lijf, tok), uit = await r.json();
+    assert.equal(r.status, 200, pad + ' landt: ' + JSON.stringify(uit).slice(0, 200));
+    return uit;
+  };
+  const chef = (await goed('/api/supplier/roster', { code: 'LUCHT' })).staff.find(m => m.role === 'manager');
+  const ops = (await goed('/api/supplier/login', { code: 'LUCHT', staffId: chef.id, pin: '1234' })).token;
+  const dag = n => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+  await goed('/api/onboarding/paspoort', { nummer: 'NXWILMA77', vervaldatum: '2099-01-01', nationaliteit: 'Nederlandse', geboortedatum: '1988-05-05' }, token);
+  const vlucht = (await goed('/api/lucht/vlucht/maak', { nummer: 'RT931', soort: 'vertrek', bestemming: 'New York', datum: dag(20), tijd: '11:00' }, ops)).vlucht;
+  await goed('/api/lucht/verkoop/zet', { id: vlucht.id, stoelen: 5, prijs: 45000 }, ops);
+  const { kenmerk } = (await goed('/api/member/vluchten/bord', {}, token)).vluchten.find(x => x.id === vlucht.id).verkoop;
+  await goed('/api/member/vluchten/order/maak', { id: vlucht.id, aantal: 2, prijs: 45000, kenmerk, idem: 'wilma-vliegt' }, token);
+  const los = (await goed('/api/lucht/vlucht/maak', { nummer: 'RT932', soort: 'vertrek', bestemming: 'Nice', datum: dag(30), tijd: '09:00' }, ops)).vlucht;
+  await goed('/api/member/vluchten/boek', { id: los.id }, token);
+  const aanvraag = await goed('/api/member/vluchten/charter', { soort: 'helikopter', bestemming: 'Mallorca', datum: dag(0), tijd: '23:30', idem: 'wilma-chartert' }, token);
+  const charter = (await goed('/api/lucht/charters', {}, ops)).charters.find(c => c.code === aanvraag.charter.code);
+  const beslist = await goed('/api/lucht/charter/beslis', { id: charter.id, akkoord: true }, ops);
+  await goed('/api/member/vluchten/incheck', { id: beslist.boeking.id, koffers: 1 }, token);
+
   /* DE CADEAUKAART IS VAN HAAR, en dat hoort ze ook te ZIEN. Dit staat hier en
      niet in een eigen bestand omdat de kaart hierboven net gekocht is: een
      toets die zijn eigen aanleiding maakt, meet de keten en niet de vorm.
@@ -398,16 +424,13 @@ const AUDITTAK = new Map([
    een besluit of een andere eigenaar. Er kan niets bij komen zonder dat de toets zakt, en de
    laatste toets hieronder zakt als een plek intussen WEL schoon is: dan hoort de regel weg. */
 const NOG_OPEN = new Map([
-  /* HET RTMAIL-POSTVAK ZELF. Een verstuurd bericht ligt in twee postvakken, het hare en dat
-     van wie het kreeg. Wat daarmee gebeurt is een apart besluit van de eigenaar. */
-  ['rtmail', ['RTMAIL-adres', 'POSTVAKPROEF']],
-  /* Een bestelling, een reservering en een boeking houden haar sleutel, haar codenaam en
-     haar opmerking erbij. Bij een bestelling en een boeking is die sleutel de index van de
-     transactielaag; het punt staat open in server/kern/vergeten/positie.js. Zolang sleutel
-     en codenaam daar naast elkaar staan, is het grootboek hierboven nog aan haar sleutel te
-     koppelen. */
-  ['orders', ['sleutel', 'codenaam', 'LATEXPROEF']],
-  ['reserveringen', ['sleutel', 'codenaam', 'RAAMPROEF', 'GEBARENTOLKPROEF']],
+  /* Een bestelling en een boeking houden haar sleutel en haar codenaam EEN VASTE TERMIJN, en de
+     opdracht om ze daarna los te koppelen draagt die sleutel ook (server/opzet/vergeetlos.js). De
+     termijn is nog niet vastgesteld; tot die er is staat dit open. Haar eigen
+     woorden gaan er wel uit (server/kern/vergeten/bestellingen.js). Zolang sleutel en codenaam
+     daar naast elkaar staan, is het grootboek hierboven nog aan haar sleutel te koppelen. */
+  ['vergeetRest', ['sleutel']],
+  ['orders', ['sleutel', 'codenaam']],
   ['boekingen', ['sleutel', 'codenaam']],
   // het logboek van de medewerkers van een zaak: "beantwoordde ... van <codenaam>"
   ['supplierActivity', ['codenaam']],
@@ -598,13 +621,9 @@ test('als de zaken daarna gewoon doorwerken, komt zij op geen nieuwe plek terug'
     const d = JSON.parse(fs.readFileSync(bestand, 'utf8')), r = d.handelingLog.find(x => x.pad === '/api/supplier/vak/pro' && x.status === 200);
     return r && d.handelingLog.some(x => x.pad === '/api/privacy/delete' && x.nr < r.nr) ? d : null;
   });
-  /* DE BALIE, en dit hangt aan het RTMAIL-postvak hierboven. Support leest de post die nog
-     onbeantwoord bij de zaak ligt en maakt daar een voorstel van, met haar adres en haar
-     woorden. Een mail waar al een voorstel van was slaat hij na een wissing over
-     (kern/marketing/balie-vergeten.js, isGewist); van deze was er nog geen. Zolang het
-     bericht blijft liggen, blijft dit open. */
-  const UIT_HET_POSTVAK = new Map([['marketingbalie', ['RTMAIL-adres', 'POSTVAKPROEF']]]);
-  const raak = zonderReden(vindplaatsen(data), AUDITTAK, NOG_OPEN, UIT_HET_POSTVAK);
+  /* Ook de balie van de zaak: support maakt een voorstel van de post die nog onbeantwoord ligt,
+     en haar bericht ligt er niet meer (server/kern/rtmail-vergeten.js). */
+  const raak = zonderReden(vindplaatsen(data), AUDITTAK, NOG_OPEN);
   assert.deepEqual(raak, [], 'zij is teruggekomen in:\n  ' + raak.join('\n  '));
 });
 

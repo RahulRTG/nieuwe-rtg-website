@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4012 bestanden en 27393 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4014 bestanden en 27402 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,13 +12,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4012 |
-| losse beweringen (`test(...)`) | 27393 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 934 |
+| toetsbestanden | 4014 |
+| losse beweringen (`test(...)`) | 27402 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 935 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
-| alleen in de kop *genoemd*, nog niet gemeten | 32 |
+| alleen in de kop *genoemd*, nog niet gemeten | 34 |
 | niets van beide | 355 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3441 bestanden, 26261 beweringen.
+3442 bestanden, 26269 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3392,6 +3392,7 @@ toets omvalt.
 | `widget-people-actualiseren.test.js` | 4 | -- | Een bevestigde bronwijziging gaat niet verloren achter een lopende inboxlezing. |
 | `widget-reisaanvraag.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-table-werkstuk.test.js` | 8 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-training-werkstuk.test.js` | 8 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkel-voorzijde.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `wiring-contract.test.js` | 2 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3481,7 +3482,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-571 bestanden, 1132 beweringen.
+572 bestanden, 1133 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4025,6 +4026,7 @@ toets omvalt.
 | `widget-reisconcept.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reiswijzer.e2e.js` | 1 | -- | Een laat bronantwoord mag het inmiddels gekozen aanbod niet overschrijven. |
 | `widget-taak-revisie.e2e.js` | 1 | -- | Een oude widget of bordkaart mag na herschikking nooit de andere taak raken. |
+| `widget-table-hervatten.e2e.js` | 1 | genoemd | Eigen Table-bron, twee frames en bevestigde mutaties; geen externe reservering. |
 | `widget-training-hervatten.e2e.js` | 1 | -- | Een eigen training wordt hervat bij de bestaande bron, zonder advies of tweede meting. |
 | `widget-workpieces.e2e.js` | 1 | -- | Twee echte Notities-vensters bewaren afzonderlijke invoer en bronrecords. Desktop, mobiel en oude Edge-callbacks gebruiken dezelfde actieve instantie. |
 | `winkel-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | DE WINKEL VAN DE RTFOUNDATION (/apps/foundation/winkel.html) IN EEN ECHTE BROWSER. kern/rtfos/winkel.js draagt vier grendels en test/rtfos-gift-ruil-routes.test.js beproeft ze over de draad: geen voorraad geen... |

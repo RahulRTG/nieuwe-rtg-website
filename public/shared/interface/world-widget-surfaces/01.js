@@ -59,8 +59,14 @@
         root.appendChild(copy('p', '', j.user.emailVerified === true ? 'verified' : 'unverified')); root.appendChild(open('account')); }
       else if (app.id === 'foodcourt' || app.id === 'table') { photo(app.id === 'table' ? '/images/editorial/widget-table.webp' : '/images/editorial/widget-restaurants.webp');
         var list = array(j, app.id === 'table' ? 'events' : 'restaurants');
-        list.slice(0, 2).forEach(function (x) { row(x.naam, [x.stad || x.locatie, x.keuken || x.datum].filter(Boolean).join(' · ')); });
-        if (!list.length) empty(); root.appendChild(open('restaurants')); }
+        list.slice(0, 2).forEach(function (x) {
+          var target = row(x.naam, [x.stad || x.locatie, x.keuken || x.datum, app.id === 'table' && Number.isInteger(x.gastenAantal) ? x.gastenAantal + ' ' + T(x.gastenAantal === 1 ? 'guest' : 'guests') : ''].filter(Boolean).join(' · '));
+          if (app.id === 'table' && /^[a-f0-9]{8}$/.test(x.id || '')) {
+            var b = button('resumeOccasion', function () { o.open({ occasionId: x.id }); }, 'wd-text-button');
+            b.dataset.resumeOccasion = x.id; b.setAttribute('aria-label', T('resumeOccasion') + ': ' + (x.naam || '')); target.appendChild(b);
+          }
+        });
+        if (!list.length) empty(); root.appendChild(open(app.id === 'table' ? 'open' : 'restaurants')); }
       else if (app.id === 'training') { root.appendChild(copy('p', 'wd-muted', 'health'));
         var today = array(j, 'vandaagOpSchema'); today.slice(0, 3).forEach(function (x) {
           var target = row(x.naam, [x.duurMin ? x.duurMin + ' min' : '', x.gedaan ? T('trainingDone') : ''].filter(Boolean).join(' · '), 'heart');

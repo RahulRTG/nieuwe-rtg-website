@@ -33,6 +33,11 @@ verwijderd. Geen algemene paginering: onbekende zoekwoorden kunnen nog steeds
 een te grote kaart opleveren en stoppen dan expliciet. Grote domeinantwoorden,
 duurzame taken en de overige masteropdracht blijven open. Mutatiebewijs,
 normcontrole, kandidaatvoorbereiding en brede CI worden afzonderlijk vastgelegd.
+Gerichte bronmutatie op `7312d5183` gevangen: vervangen van de zoekvraag door
+de oorspronkelijke opdracht laat de HTTP-regressie falen. Baseline en herstel
+4/4 groen, nul skips; bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-kaartzoeken`. Normcontrole groen, zonder normwijziging
+(`kaartzoeken-norm.log`); historische prestatiecijfers zijn niet vergelijkbaar.
 
 ### Volledige toolantwoorden of expliciete onderbreking — vervolg op da2bd1596
 

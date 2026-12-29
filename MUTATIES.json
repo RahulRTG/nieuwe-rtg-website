@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T13:52:34.717Z",
-    "commit": "38ee2a338",
+    "op": "2026-12-29T14:06:41.982Z",
+    "commit": "7312d5183",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25029,6 +25029,21 @@
       "operator": "!==->===#0",
       "gezakt": 2,
       "geprobeerd": 1
+    },
+    "stuur-kaartzoeken.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 3,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-kaartzoeken/stuur-kaartzoeken.test.js.evidence.json",
+        "sha256": "0b1f78e5639f6dbf42248ab806c8c6c07e71c7730970b0de846a9b9f5741f163",
+        "commit": "7312d518388b2b6047b34ee4c334532aaa6ff653",
+        "sourceSha256": "1ca529fd63183772084a660f1bf9c8ec5ea6549b14e411c3fea7b11b0afb1078",
+        "testSha256": "0d0724b7016f5c469d9b384707d3f7a94774d75667efcff27ba9ce244d235981"
+      }
     },
     "stuur-kantoor.test.js": {
       "soort": "server",

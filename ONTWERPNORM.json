@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 34,
-    "important": 7379
+    "schermenMetStijlblok": 32,
+    "important": 7375
   },
   "uitzonderingen": [],
   "bladen": {
@@ -936,12 +936,6 @@
       "important": 0,
       "hex": 63
     },
-    "public/apps/podium.html": {
-      "blokken": 2,
-      "bytes": 5670,
-      "important": 2,
-      "hex": 8
-    },
     "public/apps/rtg.html": {
       "blokken": 2,
       "bytes": 13109,
@@ -977,12 +971,6 @@
       "bytes": 11774,
       "important": 0,
       "hex": 44
-    },
-    "public/apps/theater.html": {
-      "blokken": 2,
-      "bytes": 5145,
-      "important": 2,
-      "hex": 6
     },
     "public/apps/thuis.html": {
       "blokken": 2,

@@ -3713,3 +3713,38 @@ De DS-controle telt **283/332 HTML-schermen**; 49 resteren.
 De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
 Build, DS-controle en alle 78 repositoryregels slagen voor deze batch.
+
+## 29 december 2026 — Theater en Podium
+
+Theater en Podium gebruiken één DS-root, de gedeelde formulierpresentatie en
+één contextuele Edge. Vier oude stijlblokken en de legacybladen zijn verwijderd.
+De zaal, lege toestanden, kanaalaanmelding, bedrijfsbibliotheek, videodetail en
+studio delen dunne lijnen, rustige knoppen, drie thema's en logische richtingen.
+Edge bereidt een kanaal, video of kanaalinstelling voor en brengt de gebruiker
+terug naar de zaal. Aanmelden, publiceren, uitzenden en betalingen blijven bij
+de bestaande expliciete bronhandelingen. De interne huisstijl blijft binnen
+het eigen organisatieblok; de RTG-omgeving wordt niet meegekleurd.
+
+De bestaande media-owner houdt zijn watermerk, slot en ontgrendeling via een
+centrale DS-component. Ondertitels blijven bij de bestaande ondertitelowner.
+Dit is behoud van de zichtbare bescherming, geen nieuwe DRM-kwalificatie.
+De opnamepreview gebruikt native `hidden` in plaats van vaste inline opmaak.
+
+Validatie: **47 gerichte controles geslaagd, geen skips**: zes nieuwe browserproeven, de bestaande bedrijfsbibliotheekketen,
+Theater- en Podium-domeincontroles, zonerechten, herhaalsleutels, ondertitelband
+en presentatierollen. Browsercontrole omvat 390/820/1440 px, drie thema's,
+RTL, één Edge, alleen DS, vergrote tekst, voorbereiding zonder aanmelding,
+opslag/heropenen, gesloten toegang en een goedgekeurde studio die niet vanzelf
+live gaat. De studio gebruikt Chromium-testcamera en -microfoon; geen externe
+media. De bedrijfsbibliotheek gebruikt een synthetische uploadfixture om
+navigatie te toetsen, niet om afspeelbare video te bewijzen. Mobiele zaal,
+bedrijfsbibliotheek en studio zijn visueel bekeken.
+
+Een parallelle run werd ongeldig door lokale schijfruimte-uitputting (ENOSPC).
+Daarom is de definitieve reeks sequentieel uitgevoerd. Lokale logs:
+`.review/mediazaal-tests-sequentieel.log`, `.review/mediazaal-build.log`,
+`.review/mediazaal-ds-controle.log` en `.review/mediazaal-check-final.log`.
+Beelden: `.review/mediazaal-beelden/`.
+De DS-controle telt **285/332 HTML-schermen**; 47 resteren.
+De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.

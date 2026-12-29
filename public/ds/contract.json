@@ -229,7 +229,9 @@
     "organisatie",
     "life",
     "loonkantoor",
-    "genootschap"
+    "genootschap",
+    "mediazaal",
+    "mediabescherming"
   ],
   "themabaar": [
     "--ds-grond",
@@ -609,6 +611,8 @@
     "public/apps/onderneming.html": "test/organisatie-ds.e2e.js",
     "public/apps/life.html": "test/life-ds.e2e.js",
     "public/apps/payroll.html": "test/loon-kring-ds.e2e.js",
-    "public/apps/genootschap.html": "test/loon-kring-ds.e2e.js"
+    "public/apps/genootschap.html": "test/loon-kring-ds.e2e.js",
+    "public/apps/theater.html": "test/mediazaal-ds.e2e.js",
+    "public/apps/podium.html": "test/mediazaal-ds.e2e.js"
   }
 }

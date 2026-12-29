@@ -1,5 +1,5 @@
-/* Vervolg van basis-02: de hulplaag van de app-gids, plus de afsluiting van
-   start() en van de omhulling. Geknipt omdat basis-02.js met 15,6 KB over de
+/* Vervolg van basis-02: de algemene hulp van de app-gids. Het gekozen gesprek
+   en de afsluiting staan in basis-02c. Geknipt omdat basis-02.js met 15,6 KB over de
    grens van keuringsregel 13 ging; de delen worden rauw aaneengeplakt op
    alfabet, dus dit bestand begint en eindigt midden in een scope. Zelfde vorm
    als de knip tussen basis-01, -01b en -01c.
@@ -25,7 +25,7 @@
         body: JSON.stringify(lijf || {}) }).then(function (r) {
         return r.json().then(function (d) {
           if (!hulpActueel(blok)) { blok.remove(); throw new Error('sessie gewijzigd'); }
-          if (!r.ok || !d || d.error || d.ok === false || (/\/(bevestig|weiger|mens|open)$/.test(pad) && d.ok !== true)) throw new Error('service niet bevestigd');
+          if (!r.ok || !d || d.error || d.ok === false || (/\/(bevestig|weiger|mens|open|bericht)$/.test(pad) && d.ok !== true)) throw new Error('service niet bevestigd');
           return d;
         });
       });
@@ -119,6 +119,7 @@
         blok.appendChild(r);
       });
 
+      if (blok._zaak && lopend.length) zaakGesprek(blok, blok._zaak);
       var rij = el('div', 'bss-rij');
       rij.appendChild(knop(null, lopend.length ? 'Nog iets melden' : 'Iets melden', function () { meldForm(blok); }));
       /* "IK WIL EEN MENS", en dit is de knop die er niet was. Een lid kon wel
@@ -177,10 +178,3 @@
       blok.appendChild(f);
       veld.focus();
     }
-
-    window.RTGGids = { open: openGids, sluit: sluit };
-    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') sluit(); });
-  }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
-})();

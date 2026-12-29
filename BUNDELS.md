@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**84 bundels, 565 delen, 11 zonder onderwerp.**
+**84 bundels, 566 delen, 11 zonder onderwerp.**
 
 ## `apps/agenda/app.js`
 
@@ -676,7 +676,7 @@ omlaag.
 
 ## `shared/basis.js`
 
-`public/shared/basis/` -- 13 delen, 958 regels in de delen
+`public/shared/basis/` -- 14 delen, 1019 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -692,7 +692,8 @@ omlaag.
 | `basis-01ba.js` | In een split-paneel is de grote titel dubbelop: je hebt de app zelf net // Beheert de toegankelijke titel en acties v... |
 | `basis-01c.js` | de toegankelijkheidshelpers van de gedeelde laag |
 | `basis-02.js` | 5. het lopende werk: de gangreserve-laag van het huis |
-| `basis-02b.js` | Vervolg van basis-02: de hulplaag van de app-gids, plus de afsluiting van start() en van de omhulling |
+| `basis-02b.js` | Vervolg van basis-02: de algemene hulp van de app-gids |
+| `basis-02c.js` | Het gekozen Servicegesprek blijft in de bestaande gids en bij de ledenbron |
 
 ## `shared/bediening.js`
 

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4001 bestanden en 27347 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4002 bestanden en 27348 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4001 |
-| losse beweringen (`test(...)`) | 27347 |
+| toetsbestanden | 4002 |
+| losse beweringen (`test(...)`) | 27348 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 928 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 30 |
-| niets van beide | 346 |
+| niets van beide | 347 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3475,7 +3475,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-566 bestanden, 1125 beweringen.
+567 bestanden, 1126 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4010,6 +4010,7 @@ toets omvalt.
 | `widget-notitie-bronsignaal.e2e.js` | 1 | -- | Een bewaarde notitie vernieuwt de twee echte bronwidgets zonder de editor te verlaten. |
 | `widget-notitie-hervatten.e2e.js` | 1 | -- | Brongebonden hervatten met echte accountopslag, frames en conflicten. |
 | `widget-notitie-invoer.e2e.js` | 1 | -- | Echte bronbewaring, met uitsluitend de ontvangst van het antwoord vertraagd. |
+| `widget-regie-gesprek.e2e.js` | 1 | -- | De gekozen zaak houdt gesprek, bevestiging en vervolgtekst bij dezelfde ledenbron. |
 | `widget-regie-hulpzaak.e2e.js` | 1 | -- | Regie draagt de gekozen bronzaak over aan bestaande hulp, nooit een toevallige eerste zaak. |
 | `widget-reisaanvraag.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

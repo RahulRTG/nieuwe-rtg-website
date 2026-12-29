@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T00:29:32.099Z",
-    "commit": "76475afb5",
+    "op": "2026-12-29T00:40:14.248Z",
+    "commit": "176879ced",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -18159,20 +18159,34 @@
       "geprobeerd": 1
     },
     "proof-envelope-candidate.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/proof-envelope-candidate.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 2,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 9,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-inspection-proof/proof-envelope-candidate.test.js.evidence.json",
+        "sha256": "66c5866e44e6f8e1c6645d45537582c906d5aae59e76f66be17583bad9b3fdda",
+        "commit": "176879cede3ace624055edcd5e06a7c8a27ec534",
+        "sourceSha256": "b48f05d979b620a91a86d400850c8193402c69d026b8a27498aa376d9a072e68",
+        "testSha256": "61093b19eb8c65b09e26694e7c92b31a7d5403743860a1567a42262f51aff423"
+      }
     },
     "proof-envelope-cure.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/proof-envelope-cure.js",
-      "operator": "voorwaarde-omkeren#0",
+      "operator": "expliciete bronmutatie",
       "gezakt": 1,
-      "geprobeerd": 1
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-inspection-proof/proof-envelope-cure.test.js.evidence.json",
+        "sha256": "5e1e7f2576d7b7489db5150f3940df31d56025a0174b7006039d3961e3b5e755",
+        "commit": "176879cede3ace624055edcd5e06a7c8a27ec534",
+        "sourceSha256": "cf639dd5eea9b8b729dcbb02e076934fb450f34d2ab4cfee44b30e1852356390",
+        "testSha256": "6cd36243327919f4608ed3525f7464dfbb7fd21a8d468617be7e7c66e58572cc"
+      }
     },
     "provider-sandbox.test.js": {
       "soort": "puur",

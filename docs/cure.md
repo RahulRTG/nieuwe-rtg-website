@@ -644,3 +644,10 @@ procesaanroep is verwijderd. De gewone taakcontextprojectie is hiermee niet
 algemeen als omgevingsonafhankelijk gekwalificeerd. Er is geen nieuwe bewijsmachine,
 contractlaag of register toegevoegd. Positieve en negatieve fixtures bewaken
 beide historiegrenzen en de bronkeuze onder een afwijkende Git-omgeving.
+
+Kwalificatie: 63 Envelope-, kandidaat-, voorbereiding- en beleidstests slagen
+zonder skips. De bestaande mutatiemotor mat voor de kandidaatcontrole 25/25
+groen, negen assertiefouten zonder historische inspectievalidatie en 25/25 groen
+na herstel. De bronlezer mat 8/8 groen, een assertiefout zonder omgevingsfilter
+en 8/8 groen na herstel. Dit is instrumentkwalificatie binnen deze scope;
+onafhankelijke examencases en brede semantische kwalificatie blijven open.

@@ -51,7 +51,14 @@ CI van vorige kandidaat `f9499c89c` (run 52538050835, samengestelde kandidaat
 streepje in de nieuwe zoekmelding. De tekst is veranderd naar `1 tot 200`,
 zonder wijziging van de invoergrens. Alle andere 17 broncontroles waren groen;
 deze bronronde blijft historisch GEZAKT. Rapport en log lokaal bewaard onder
-`modelgrens-vorige-ci/`. Nieuwe kandidaat moet de bronronde opnieuw doorlopen.
+`modelgrens-vorige-ci/`. De volledige lokale herhaling op
+`ba805d2e353216fbd1a99db8b012cd429464cc07` is VOORBEREID: alle 18 broncontroles
+en geselecteerde registertests groen, ronde
+`6832b2f3-4a2d-429f-8780-57e70ee890fe`. Deze ronde omvat ook de eerder door
+hostbezetting geblokkeerde zoek- en toolantwoordgrens. Log `modelgrens-ready.log`.
+Impactselectie: 1079 unit- en 18 browserbestanden; volledige CI blijft vereist.
+Dit is geen uitgevoerde volledige suite, live providerkwalificatie of release.
+De daaropvolgende documentatiecommit registreert uitsluitend deze uitslag.
 
 
 ### Gericht capabilities ontdekken — vervolg op 1dc7b645f

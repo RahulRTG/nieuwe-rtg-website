@@ -1,31 +1,18 @@
 {
   "format": "rtg-proof-envelope-candidate-v1",
-  "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+  "baseCommit": "04c8dae862dc88021a5262930827db455458f019",
   "changes": [
     {
       "path": ".github/workflows/ci.yml",
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "7f0da6248b2c8625ce2ba8ee98dc877519a93254"
+        "sha": "71eef40420dfda054dc5b2a1b6d907b394722cec"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "dc9da9f82b8891b1418e6ae94a7a2f6f94fc22cc"
-      }
-    },
-    {
-      "path": "AGENTS.md",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "7e7568a4f896b44bd8da693fef22ee9ef4e717d3"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "3fde2d12bd72bb9ede149bf744f6f1adc2ce2d34"
+        "sha": "c5d277ce939dbdfc9799a8ac900c047bb063498c"
       }
     },
     {
@@ -33,12 +20,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "b0290d92ea3a88ba868a22dc7edbb0464c479b40"
+        "sha": "e2a9343fa17f67a55557391cf961ad25ce370673"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "4784c0307c4d3b9e4bbd89d96d774228d730a190"
+        "sha": "616ec9bb2559b4689550fc366b73440ebfe37c04"
       }
     },
     {
@@ -46,12 +33,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
+        "sha": "a54551070e0a8c78a583fc90cea1ec4ac9b73d26"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a8e8573e1eae374413a826f35b8dc33900ad2106"
+        "sha": "46a414895c02dec74a143cbe99ee1b9f3023caf8"
       }
     },
     {
@@ -59,12 +46,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5357429ff466dcd5017839b82a90213684df04cb"
+        "sha": "f1052ec8efcee6cb57f7a942f1a82addd795b46e"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "d6c1a00d53e2bd01d7be09645aaa74e95e9bbb0f"
+        "sha": "f3f1b743d240275c0a13d72c521339b539f52542"
       }
     },
     {
@@ -72,12 +59,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "c75fc0a69b32b5688b71e8aef62c736984d6788e"
+        "sha": "26186407b972c1d6eb2cd1992cb1e92148387dde"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "8212e074ffb69d6b8d4d764daea6489f96f04f19"
+        "sha": "a8afa37430681f1d74a24b16cf2d45ecbb30bd1e"
       }
     },
     {
@@ -85,12 +72,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "aabee7ff79123aa015300981dca495df255d5217"
+        "sha": "34a7f0b0c13a56784969a98396db654b52cb718f"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
+        "sha": "e333bc4024841de757a138d5c3bc0cdaa39d9dfd"
       }
     },
     {
@@ -98,34 +85,25 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f3c3380a7473ce19c37d09af62274bf4185e9809"
+        "sha": "548025469d06b11ef1e2db71dc6cef41a5b1e7ed"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "3d4af4e0327127a1b8ff88a4040cf02f6d2a7767"
-      }
-    },
-    {
-      "path": "ZERO.md",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "a7133db637fa702f32ee885863c1047359e31a2e"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "913305642b33f18fea8755ebfe78f181fde4a1b6"
+        "sha": "be1feeb1dbd37b0d38bff52555aa8327e65f3e35"
       }
     },
     {
       "path": "docs/cure.md",
-      "before": null,
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "01e8bfffa1eb0efdc434c62f6ae711e638dd3977"
+      },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "4558162a7279c125779c0812c909f867ccf73f51"
+        "sha": "6bf51f8add590aa72ae060b9fbe048a2d0b3b18a"
       }
     },
     {
@@ -133,25 +111,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ed181b122799ce15adc85febc7e752361a7e8171"
+        "sha": "c4ee10e987c091e4af71c8828b3a7061727ef548"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
         "sha": "4697748a050f2a511bb034ff9c23f1abde9d0966"
-      }
-    },
-    {
-      "path": "scripts/deltapoort.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "c7519d57f06f59d9a9d71060a62b5b072b4cf6bf"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "abf45e8d497e0a33d53736469edbc664e108ed41"
       }
     },
     {
@@ -172,7 +137,7 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
+        "sha": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
       },
       "after": {
         "mode": "100644",
@@ -198,7 +163,7 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "37afb1f70720ff0aa1598eb6b6b7372b3642efa4"
+        "sha": "3715fac2d0e1d71a989199e349965cbaf04bb075"
       },
       "after": {
         "mode": "100644",
@@ -234,29 +199,16 @@
       }
     },
     {
-      "path": "scripts/lib/invoerspoor.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "ea9b8e13a47c227ef5a1c6fd7f1fd7927f5d32e3"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "6b121070c77cd2f04ae7f1cac32a6df7011b14d2"
-      }
-    },
-    {
       "path": "scripts/lib/pr-voorbereiding.js",
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ff1f9a2e492bb75dda79c78b10b0ee93a6c121b5"
+        "sha": "2f53e0cd690df8601f769abcd0af4b12153c3c09"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "779d633e4a465d4449a173a108fa2653e7198e56"
+        "sha": "140a27a130e3a004a115372b14b386df6f27a27c"
       }
     },
     {
@@ -270,7 +222,11 @@
     },
     {
       "path": "scripts/lib/proof-envelope-cure.js",
-      "before": null,
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "727448698f5da78d68597ad5f5d3aca430b563d8"
+      },
       "after": {
         "mode": "100644",
         "type": "blob",
@@ -282,38 +238,12 @@
       "before": {
         "mode": "100644",
         "type": "blob",
-        "sha": "cebe97a76cb7b38695549f42c7765d60884afaf7"
+        "sha": "489d35074c7dad93f731a5562b782fe5e832fb4a"
       },
       "after": {
         "mode": "100644",
         "type": "blob",
         "sha": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
-      }
-    },
-    {
-      "path": "test/codearchitect-preflight-cli.test.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "e899b7fef085bbb37ef41df517b4bca5af880c2e"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "af7457a40fda60fed52ff18d24306a783fba9c80"
-      }
-    },
-    {
-      "path": "test/codearchitect-preflight.test.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "33d2b19cbe46661a54212deba739c79962214e8b"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "ee638a3e9972a5e42180c11670bf975f9a926e3b"
       }
     },
     {
@@ -323,19 +253,6 @@
         "mode": "100644",
         "type": "blob",
         "sha": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
-      }
-    },
-    {
-      "path": "test/deltapoort.test.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "910bce28207120d8e8d42206145b5daf6cbe604d"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "f13ba0fb7e408ed0b875ba19dbb51d3fa1beb5a0"
       }
     },
     {
@@ -424,56 +341,21 @@
       }
     },
     {
-      "path": "test/invoerspoor-takken.test.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "1c293ccecaa22ecda2ff430954d7a0618504c87f"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "24440d4d21aa0e76bcb3ef23c1df0b85ec516c4c"
-      }
-    },
-    {
-      "path": "test/invoerspoor.test.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "054d29812e55d51a4b50b5bbd99b53e885d86661"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
-      }
-    },
-    {
-      "path": "test/lidfactuur.test.js",
-      "before": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
-      },
-      "after": {
-        "mode": "100644",
-        "type": "blob",
-        "sha": "c8be85f3d5bed3fe38e1304967964d738bd40657"
-      }
-    },
-    {
       "path": "test/proof-envelope-candidate.test.js",
       "before": null,
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
+        "sha": "f2f6a5a308abb00963347ae44dc85cb561d28e57"
       }
     },
     {
       "path": "test/proof-envelope-cure.test.js",
-      "before": null,
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+      },
       "after": {
         "mode": "100644",
         "type": "blob",
@@ -502,21 +384,18 @@
   "tasks": [
     {
       "version": 1,
-      "taskId": "cure-inspection-and-path-identity",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "taskId": "cure-current-main-integration",
+      "baseCommit": "04c8dae862dc88021a5262930827db455458f019",
       "scope": [
         ".github/workflows/ci.yml",
-        "AGENTS.md",
         "ARCHITECTUUR.md",
         "BEWIJS.md",
         "EXPERIENCEWERKT.json",
         "FUNCTIES.md",
         "MUTATIES.json",
         "STILLEZING.json",
-        "ZERO.md",
         "docs/cure.md",
         "scripts/codearchitect.js",
-        "scripts/deltapoort.js",
         "scripts/herhaalpakket.js",
         "scripts/lib/basis.js",
         "scripts/lib/ci-beleidsgrens.js",
@@ -524,15 +403,11 @@
         "scripts/lib/herhaalhistorie.js",
         "scripts/lib/herhaaltransformatie.js",
         "scripts/lib/herhaalvergelijking.js",
-        "scripts/lib/invoerspoor.js",
         "scripts/lib/pr-voorbereiding.js",
         "scripts/lib/proof-envelope-candidate.js",
         "scripts/lib/proof-envelope-cure.js",
         "scripts/lib/proof-envelope.js",
-        "test/codearchitect-preflight-cli.test.js",
-        "test/codearchitect-preflight.test.js",
         "test/cure-semantiek.test.js",
-        "test/deltapoort.test.js",
         "test/fixtures/cure-git-historie.json",
         "test/fixtures/cure-git-paden-recept.json",
         "test/fixtures/cure-git-paden.cjs",
@@ -542,9 +417,6 @@
         "test/herhaalretirement.test.js",
         "test/herhaaltransformatie.test.js",
         "test/herhaalvergelijking.test.js",
-        "test/invoerspoor-takken.test.js",
-        "test/invoerspoor.test.js",
-        "test/lidfactuur.test.js",
         "test/proof-envelope-candidate.test.js",
         "test/proof-envelope-cure.test.js",
         "test/proof-envelope-discovery.test.js",
@@ -553,1939 +425,248 @@
       "sources": [
         {
           "path": ".github/workflows/ci.yml",
-          "blob": "7f0da6248b2c8625ce2ba8ee98dc877519a93254"
-        },
-        {
-          "path": "AGENTS.md",
-          "blob": "7e7568a4f896b44bd8da693fef22ee9ef4e717d3"
+          "blob": "71eef40420dfda054dc5b2a1b6d907b394722cec"
         },
         {
           "path": "ARCHITECTUUR.md",
-          "blob": "b0290d92ea3a88ba868a22dc7edbb0464c479b40"
+          "blob": "e2a9343fa17f67a55557391cf961ad25ce370673"
         },
         {
           "path": "BEWIJS.md",
-          "blob": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
+          "blob": "a54551070e0a8c78a583fc90cea1ec4ac9b73d26"
         },
         {
           "path": "EXPERIENCEWERKT.json",
-          "blob": "5357429ff466dcd5017839b82a90213684df04cb"
+          "blob": "f1052ec8efcee6cb57f7a942f1a82addd795b46e"
         },
         {
           "path": "FUNCTIES.md",
-          "blob": "c75fc0a69b32b5688b71e8aef62c736984d6788e"
+          "blob": "26186407b972c1d6eb2cd1992cb1e92148387dde"
         },
         {
           "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+          "blob": "34a7f0b0c13a56784969a98396db654b52cb718f"
         },
         {
           "path": "STILLEZING.json",
-          "blob": "f3c3380a7473ce19c37d09af62274bf4185e9809"
+          "blob": "548025469d06b11ef1e2db71dc6cef41a5b1e7ed"
         },
         {
-          "path": "ZERO.md",
-          "blob": "a7133db637fa702f32ee885863c1047359e31a2e"
+          "path": "docs/cure.md",
+          "blob": "01e8bfffa1eb0efdc434c62f6ae711e638dd3977"
         },
         {
           "path": "scripts/codearchitect.js",
-          "blob": "ed181b122799ce15adc85febc7e752361a7e8171"
-        },
-        {
-          "path": "scripts/deltapoort.js",
-          "blob": "c7519d57f06f59d9a9d71060a62b5b072b4cf6bf"
+          "blob": "c4ee10e987c091e4af71c8828b3a7061727ef548"
         },
         {
           "path": "scripts/herhaalpakket.js",
           "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "scripts/lib/basis.js",
-          "blob": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
-        },
-        {
-          "path": "scripts/lib/ci-beleidsgrens.js",
-          "blob": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
-        },
-        {
-          "path": "scripts/lib/codearchitect-preflight-cli.js",
-          "blob": "37afb1f70720ff0aa1598eb6b6b7372b3642efa4"
-        },
-        {
-          "path": "scripts/lib/invoerspoor.js",
-          "blob": "ea9b8e13a47c227ef5a1c6fd7f1fd7927f5d32e3"
-        },
-        {
-          "path": "scripts/lib/pr-voorbereiding.js",
-          "blob": "ff1f9a2e492bb75dda79c78b10b0ee93a6c121b5"
-        },
-        {
-          "path": "scripts/lib/proof-envelope.js",
-          "blob": "cebe97a76cb7b38695549f42c7765d60884afaf7"
-        },
-        {
-          "path": "test/codearchitect-preflight-cli.test.js",
-          "blob": "e899b7fef085bbb37ef41df517b4bca5af880c2e"
-        },
-        {
-          "path": "test/codearchitect-preflight.test.js",
-          "blob": "33d2b19cbe46661a54212deba739c79962214e8b"
-        },
-        {
-          "path": "test/deltapoort.test.js",
-          "blob": "910bce28207120d8e8d42206145b5daf6cbe604d"
-        },
-        {
-          "path": "test/herhaalpakket.test.js",
-          "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
-        },
-        {
-          "path": "test/invoerspoor-takken.test.js",
-          "blob": "1c293ccecaa22ecda2ff430954d7a0618504c87f"
-        },
-        {
-          "path": "test/invoerspoor.test.js",
-          "blob": "054d29812e55d51a4b50b5bbd99b53e885d86661"
-        },
-        {
-          "path": "test/lidfactuur.test.js",
-          "blob": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
-        },
-        {
-          "path": "CONSOLIDATIE.md",
-          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
-        },
-        {
-          "path": "BEWIJSLUS.md",
-          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "De basis parseert Git-padpresentatie met regels/tabs; leesfalen kan als afwezig worden behandeld. De taakpreflight vereist nog geen afzonderlijke schuldinspectie.",
-          "rationale": "Herleidbare beoordeling van de oorspronkelijke basis, geen achteraf geclaimde preflight-tijdstempel. Deze fouten raken de betrouwbaarheid van bestaande kwaliteitscontroles.",
-          "validationPlan": "Speciale padnamen, onleesbare invoer, ontbrekende beoordelingen en gewijzigde Git-bronnen moeten falen; geldige gevallen moeten slagen.",
-          "sources": [
-            "scripts/deltapoort.js",
-            "scripts/lib/invoerspoor.js",
-            "scripts/lib/proof-envelope.js"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "Deltapoort en invoerspoor ontleden hetzelfde Git-protocol afzonderlijk. Envelope en PR-voorbereiding bestaan al.",
-          "rationale": "De protocollezing kan één eigenaar krijgen zonder hun verschillende betekenis van hernoemingen te verliezen. Inspectie hoort in de bestaande Envelope en voorbereiding.",
-          "validationPlan": "Vergelijk drie Git-padvarianten; behoud rename-baseline in delta en delete/add in invoerspoor. Beproef de bestaande lokale/CI-keten.",
-          "sources": [
-            "scripts/lib/invoerspoor.js",
-            "scripts/deltapoort.js",
-            "scripts/lib/pr-voorbereiding.js"
-          ]
-        },
-        "retirement": {
-          "decision": "planned",
-          "finding": "De dubbele Git-naamstatusparser en een ongebruikte Git-wrapper kunnen bij deze vervanging verdwijnen.",
-          "rationale": "Alleen de vervangen ontwikkelhulpfuncties vallen binnen scope. Algemene verwijdering van productcode heeft onvoldoende bewijs.",
-          "validationPlan": "Bestaande invoerspoor- en delta-tests, hernoeming, verwijdering en ongeldige Git-invoer blijven vereist.",
-          "sources": [
-            "scripts/lib/invoerspoor.js",
-            "scripts/deltapoort.js"
-          ]
-        }
-      },
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Stille Git-padmeetfouten gerepareerd; drie taakbeoordelingen en complete kandidaatbinding zijn nu verplicht in de bestaande voorcontrole.",
-          "remaining": "Geen algemene garantie van nul schuld. Semantische waarheid, veilige reparaties en onafhankelijke beleidsgoedkeuring blijven afzonderlijk nodig.",
-          "verification": "174 gerichte tests zonder skips. Vier kandidaatmutaties en eerder drie inspectiemutaties worden gevangen. Volledige CI op deze kandidaat blijft een aparte kwalificatie.",
-          "sources": [
-            {
-              "path": "test/proof-envelope-candidate.test.js",
-              "blob": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
-            },
-            {
-              "path": "test/proof-envelope-cure.test.js",
-              "blob": "aaa57e9a5dbf1479cc389e8266328b8c3e7bfe86"
-            },
-            {
-              "path": "test/deltapoort.test.js",
-              "blob": "f13ba0fb7e408ed0b875ba19dbb51d3fa1beb5a0"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "Eén NUL-gescheiden Git-padlezer met twee bestaande afnemers; kandidaatcontrole hergebruikt de bestaande Git-boomlezer, Envelope en PR-voorbereiding.",
-          "remaining": "Geen samenvoeging van domeinlogica of nieuwe runtime. Gelijke bedrijfssemantiek is hiermee niet bewezen.",
-          "verification": "Regressies voor bestaande afnemers en voorbereiding slagen. Geen eigen schuldregistratie, meetlat of goedkeuringsmotor toegevoegd.",
-          "sources": [
-            {
-              "path": "scripts/lib/basis.js",
-              "blob": "e45732a72c5d63a6ac1eb2639a3e5cb2a7e1a5f3"
-            },
-            {
-              "path": "test/invoerspoor.test.js",
-              "blob": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
-            },
-            {
-              "path": "test/pr-voorbereiding.test.js",
-              "blob": "6928088f641a1fea828559f6f0dbb46df15273da"
-            },
-            {
-              "path": "test/ci-beleidsgrens.test.js",
-              "blob": "3f36885e10f1942e38ab5d2facafb7162eeb0e2a"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "improved",
-          "summary": "De twee oude naamstatusparsers en ongebruikte wrapper zijn vervangen door de gedeelde lezer.",
-          "remaining": "Geen productimplementatie verwijderd. Algemene dynamische aanroepen, historische data en migratiepaden vallen buiten deze kwalificatie.",
-          "verification": "Positieve en negatieve Git-padfixtures, hernoemingen, verwijderingen en mislukte Git-aanroepen zijn getest. Herstel verloopt via reviewbare Git-commits, niet automatische productierollback.",
-          "sources": [
-            {
-              "path": "scripts/lib/invoerspoor.js",
-              "blob": "6b121070c77cd2f04ae7f1cac32a6df7011b14d2"
-            },
-            {
-              "path": "scripts/deltapoort.js",
-              "blob": "abf45e8d497e0a33d53736469edbc664e108ed41"
-            },
-            {
-              "path": "test/invoerspoor.test.js",
-              "blob": "a2abad0987abd2eff3d87fc8d5c84d8bf0c1d801"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "version": 1,
-      "taskId": "cure-matrix-process-proof",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/herhaalpakket.js",
-        "test/herhaalpakket.test.js"
-      ],
-      "sources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "test/herhaalpakket.test.js",
-          "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
-        },
-        {
-          "path": "BEWIJS.md",
-          "blob": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
-        },
-        {
-          "path": "EXPERIENCEWERKT.json",
-          "blob": "5357429ff466dcd5017839b82a90213684df04cb"
-        },
-        {
-          "path": "STILLEZING.json",
-          "blob": "f3c3380a7473ce19c37d09af62274bf4185e9809"
-        },
-        {
-          "path": "scripts/lib/herhaalpakket.js",
-          "blob": "48c6636d0351ad98ea041280082256255fa64105"
-        },
-        {
-          "path": "BEWIJSLUS.md",
-          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
-        },
-        {
-          "path": "CONSOLIDATIE.md",
-          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "De herhaalmatrix accepteert JSON zonder processtatus of artefactbinding.",
-          "rationale": "Een gecrashte proef kan daardoor als houdt tellen.",
-          "validationPlan": "Tegenvoorbeelden voor crash, timeout, onbekende uitslag en verkeerde commit; bestaande replays behouden.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "test/herhaalpakket.test.js"
-          ]
-        },
-        "consolidation": {
-          "decision": "none",
-          "finding": "De bestaande matrix beheert worktrees en replay al.",
-          "rationale": "De reparatie blijft bij die bestaande eigenaar; geen tweede laboratorium.",
-          "validationPlan": "Bestaande CLI en herhaalpakketproeven blijven werken.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "test/herhaalpakket.test.js"
-          ]
-        },
-        "retirement": {
-          "decision": "planned",
-          "finding": "De onbeperkte overname van kindproces-JSON vervangt ook de rev-identiteit.",
-          "rationale": "Vervang deze acceptatieroute door gecontroleerde velden; geen productcode verwijderen.",
-          "validationPlan": "Onverwachte velden mogen niet als geldig bewijs of andere kolomidentiteit meetellen.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "test/herhaalpakket.test.js"
-          ]
-        }
-      },
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Een gecrashte of verkeerd gebonden matrixproef kan niet meer alleen op groene JSON worden aanvaard.",
-          "remaining": "Geen algemene sandbox, onafhankelijke beoordelaar of generieke reparatievergelijking.",
-          "verification": "31 replay-, divergentie- en tegenvoorbeeldtests geslaagd; 13 procesproeven; drie instrumentmutaties gevangen.",
-          "sources": [
-            {
-              "path": "scripts/herhaalpakket.js",
-              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-            },
-            {
-              "path": "test/herhaalpakket.test.js",
-              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "unchanged",
-          "summary": "Bestaande worktree-matrix en synthetische proefwereld hergebruikt.",
-          "remaining": "Geen relevante afzonderlijke matrix-eigenaar om veilig samen te voegen.",
-          "verification": "De bestaande echte worktree-replay blijft slagen; geen nieuwe module of registratie toegevoegd.",
-          "sources": [
-            {
-              "path": "scripts/herhaalpakket.js",
-              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-            },
-            {
-              "path": "test/herhaalpakket.test.js",
-              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "improved",
-          "summary": "Vrije overname van kindproces-JSON vervangen door gecontroleerde uitslagvelden.",
-          "remaining": "Geen productimplementatie verwijderd; algemene code retirement niet bewezen.",
-          "verification": "Positieve proeven behouden houdt, breekt en breekt-anders; negatieve gevallen eindigen onbepaald.",
-          "sources": [
-            {
-              "path": "scripts/herhaalpakket.js",
-              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-            },
-            {
-              "path": "test/herhaalpakket.test.js",
-              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "version": 1,
-      "taskId": "cure-counterfactual-comparison",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/herhaalpakket.js",
-        "scripts/lib/herhaalvergelijking.js",
-        "test/herhaalvergelijking.test.js",
-        "docs/cure.md",
-        "BEWIJS.md",
-        "ARCHITECTUUR.md",
-        "FUNCTIES.md",
-        "STILLEZING.json",
-        "EXPERIENCEWERKT.json",
-        "scripts/lib/herhaaltransformatie.js",
-        "test/herhaaltransformatie.test.js",
-        "test/fixtures/cure-git-paden.cjs",
-        "test/fixtures/cure-git-paden-recept.json"
-      ],
-      "sources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "scripts/lib/herhaalpakket.js",
-          "blob": "48c6636d0351ad98ea041280082256255fa64105"
-        },
-        {
-          "path": "scripts/lib/ci-beleidsgrens.js",
-          "blob": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
-        },
-        {
-          "path": "scripts/lib/evidence-dag.js",
-          "blob": "35955e0ec7296f742327b734f07cf62fbec50456"
-        },
-        {
-          "path": "BEWIJSLUS.md",
-          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
-        },
-        {
-          "path": "CONSOLIDATIE.md",
-          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
-        },
-        {
-          "path": "BEWIJS.md",
-          "blob": "f8b7d6e50e958c4275a3480a02c70e115a37687e"
-        },
-        {
-          "path": "ARCHITECTUUR.md",
-          "blob": "b0290d92ea3a88ba868a22dc7edbb0464c479b40"
-        },
-        {
-          "path": "FUNCTIES.md",
-          "blob": "c75fc0a69b32b5688b71e8aef62c736984d6788e"
-        },
-        {
-          "path": "STILLEZING.json",
-          "blob": "f3c3380a7473ce19c37d09af62274bf4185e9809"
-        },
-        {
-          "path": "EXPERIENCEWERKT.json",
-          "blob": "5357429ff466dcd5017839b82a90213684df04cb"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "De huidige matrix vergelijkt alleen een Pay-replay en heeft geen algemene bewijsgebonden keuze inclusief niets wijzigen. Gekwalificeerde reparaties zijn nog niet als begrensde Git-transformatie opnieuw te beproeven.",
-          "rationale": "Onvoldoende bewijs mag geen keuze opleveren.",
-          "validationPlan": "Echte geïsoleerde Git-fixtures: basis, reparatie, gelijkstand, regressie, ontbrekende meting, gewijzigd instrument, scope en budget. Geen automatische goedkeuring. Exacte voor-/nabeelden en voorwaarden voor transformatie; stale invoer weigeren, alleen geïsoleerde worktree muteren en opnieuw beproeven.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "BEWIJSLUS.md"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "CLI, Git-boomlezer en herhaalpakket bestaan al.",
-          "rationale": "De ontbrekende vergelijking wordt onderdeel van het bestaande herhaalpakket; geen runtime of registratie erbij.",
-          "validationPlan": "Echte geïsoleerde Git-fixtures: basis, reparatie, gelijkstand, regressie, ontbrekende meting, gewijzigd instrument, scope en budget. Geen automatische goedkeuring.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "BEWIJSLUS.md"
-          ]
-        },
-        "retirement": {
-          "decision": "none",
-          "finding": "Er wordt nog geen productimplementatie vervangen.",
-          "rationale": "Algemene codeverwijdering is zonder contractbewijs niet veilig.",
-          "validationPlan": "Echte geïsoleerde Git-fixtures: basis, reparatie, gelijkstand, regressie, ontbrekende meting, gewijzigd instrument, scope en budget. Geen automatische goedkeuring.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "BEWIJSLUS.md"
-          ]
-        }
-      },
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Begrensde kandidaatvergelijking weigert onbekend bewijs, garantieverlies en niet-aantoonbare winst; exacte reparaties worden opnieuw beproefd.",
-          "remaining": "Algemene semantische dekking, onafhankelijke examens, portfolioplanning en langetermijneffectiviteit blijven open.",
-          "verification": "244 gerichte tests zonder skips. Vier aanvullende instrumentmutaties gevangen. Git-padproef op dezelfde basis: origineel 2/8, quotePath 4/8, gedeelde NUL-lezer 8/8.",
-          "sources": [
-            {
-              "path": "test/herhaalvergelijking.test.js",
-              "blob": "a9e03058034bc197cc292997842508681a386629"
-            },
-            {
-              "path": "test/herhaaltransformatie.test.js",
-              "blob": "42e8fd6c087cdf7cfe01dc6ba4b07ed7f715b838"
-            },
-            {
-              "path": "test/fixtures/cure-git-paden.cjs",
-              "blob": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "Bestaand herhaalpakket, Git-boomlezer en CLI hergebruikt; reparatierecepten gebruiken dezelfde vergelijking als alternatieven.",
-          "remaining": "Geen algemene samenvoeging van bedrijfsregels; geen nieuwe database, bewijsmachine of productruntime.",
-          "verification": "Vergelijking en transformatie delen de uitvoerings- en weigeringsregels; bronvoorwaarden en garanties blijven afzonderlijk.",
-          "sources": [
-            {
-              "path": "scripts/herhaalpakket.js",
-              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-            },
-            {
-              "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "3d310765de5dd3c52fe2997c08b8a625c4acf711"
-            },
-            {
-              "path": "scripts/lib/herhaaltransformatie.js",
-              "blob": "e8ae36de6bd0b3f45a08bdb5adfd922fd1b0e228"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "unchanged",
-          "summary": "Geen aanvullende productcode veilig te verwijderen binnen deze instrumentopdracht.",
-          "remaining": "Brede verwijdering van dynamisch gebruikte code, historische data of migraties vraagt afzonderlijk gedrags- en herstelbewijs.",
-          "verification": "Toevoeging en verwijdering uitsluitend als synthetische transformatie getest; callerbranch blijft intact. Eerdere parserretirement blijft behouden.",
-          "sources": [
-            {
-              "path": "test/herhaaltransformatie.test.js",
-              "blob": "42e8fd6c087cdf7cfe01dc6ba4b07ed7f715b838"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      }
-    },
-    {
-      "version": 1,
-      "taskId": "cure-ci-qualification-and-revalidation",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/herhaalpakket.js",
-        "scripts/lib/herhaalvergelijking.js",
-        "test/herhaalvergelijking.test.js",
-        "test/lidfactuur.test.js",
-        "MUTATIES.json",
-        "docs/cure.md"
-      ],
-      "sources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "server/kern/tijdzone.js",
-          "blob": "6ad4787214450e9290819446a580814df02e4ccc"
-        },
-        {
-          "path": "server/kern/facturatie/motor.js",
-          "blob": "b923cdc034ae78890da32fc3cab84f7ee14ee446"
-        },
-        {
-          "path": "test/lidfactuur.test.js",
-          "blob": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "CI meldt ontbrekend mutatiebewijs, een UTC/lokale-dagvergelijking en een ontbrekende schermrij.",
-          "rationale": "Eerst oorzaken reproduceren; bestaande mutatiemotor en tijdzonecontract hergebruiken. Inspectiecommit is afzonderlijk vermeld; deze kandidaatbinding vergelijkt tegen de PR-basis en claimt geen preflight op die oudere commit.",
-          "validationPlan": "Mutatie baseline/fout/herstel; datums en schermbron vergelijken; geen normversoepeling.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "test/lidfactuur.test.js"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "Brongebonden vergelijking en transformatie bestaan; herkwalificatie kan dezelfde proefuitvoering gebruiken.",
-          "rationale": "Geen tweede bewijsregister of vergelijking nodig. Inspectiecommit is afzonderlijk vermeld; deze kandidaatbinding vergelijkt tegen de PR-basis en claimt geen preflight op die oudere commit.",
-          "validationPlan": "Bron-, instrument- en omgevingswijziging moeten verouderd bewijs blokkeren.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "test/lidfactuur.test.js"
-          ]
-        },
-        "retirement": {
-          "decision": "none",
-          "finding": "Geen bewezen ongebruikte productcomponent binnen instrumentkwalificatie.",
-          "rationale": "Geen ongerelateerde verwijdering; alleen aantoonbaar vervangen hulpmiddelen. Inspectiecommit is afzonderlijk vermeld; deze kandidaatbinding vergelijkt tegen de PR-basis en claimt geen preflight op die oudere commit.",
-          "validationPlan": "Regressies en Git-delta controleren; resterende scope expliciet begrenzen.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "test/lidfactuur.test.js"
-          ]
-        }
-      },
-      "inspectionCommit": "c042ffcffb97375585747ca94b9f07b37d1a4617",
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Werkelijke mutatiemetingen vullen ontbrekend CURE-bewijs aan; herkwalificatie weigert regressies en onbekende resultaten; de factuurtest volgt het bestaande lokale datumcontract.",
-          "remaining": "De CI-time-out van thuis-host is lokaal niet gereproduceerd en blijft remote te kwalificeren. Geen platformbrede nulschuldclaim of langdurige effectiviteitsclaim.",
-          "verification": "Positieve en negatieve herkwalificatieproeven en CLI-exitcodes; 32 factuur- en tijdzonetests; echte browserproef zonder skips. Mutatiebewijs blijft bij de bestaande producent MUTATIES.json.",
-          "sources": [
-            {
-              "path": "test/herhaalvergelijking.test.js",
-              "blob": "a9e03058034bc197cc292997842508681a386629"
-            },
-            {
-              "path": "test/lidfactuur.test.js",
-              "blob": "c8be85f3d5bed3fe38e1304967964d738bd40657"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "Herkwalificatie gebruikt dezelfde vergelijking, worktrees en instrumentbinding. De datumtest hergebruikt datumVan uit de bestaande tijdzone-eigenaar.",
-          "remaining": "Geen algemene semantische consolidatie van productdomeinen; onafhankelijke beoordeling en brede ecosysteemkwalificatie blijven open.",
-          "verification": "Geen nieuwe module, registry of runtime; vergelijkings- en reparatieproeven blijven groen.",
-          "sources": [
-            {
-              "path": "scripts/herhaalpakket.js",
-              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-            },
-            {
-              "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "3d310765de5dd3c52fe2997c08b8a625c4acf711"
-            },
-            {
-              "path": "test/herhaalvergelijking.test.js",
-              "blob": "a9e03058034bc197cc292997842508681a386629"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "unchanged",
-          "summary": "Geen productimplementatie verwijderd; alleen de onjuiste UTC-datumvergelijking in de toets vervangen.",
-          "remaining": "Geen andere aantoonbaar ongebruikte component binnen deze veilige instrumentopdracht.",
-          "verification": "De daggrensasserties blijven expliciet en testen winter, zomer en jaarwisseling; financiële productcode is ongewijzigd.",
-          "sources": [
-            {
-              "path": "test/lidfactuur.test.js",
-              "blob": "c8be85f3d5bed3fe38e1304967964d738bd40657"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionSources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "8c842609ce2c406a961add2e5109968b42cacc1e"
-        },
-        {
-          "path": "scripts/lib/herhaalvergelijking.js",
-          "blob": "ea212414240cb857754b9cef535a3f99a742cd2a"
-        },
-        {
-          "path": "test/herhaalvergelijking.test.js",
-          "blob": "10418663d83d512eb69946905bdbd1ae3d290d6f"
-        },
-        {
-          "path": "test/lidfactuur.test.js",
-          "blob": "cf0346e49994671a42a0ba4691ffcc3c70355b86"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
-        },
-        {
-          "path": "docs/cure.md",
-          "blob": "d41d96213797e3ab892619cb615ef59761b84e71"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "server/kern/tijdzone.js",
-          "blob": "6ad4787214450e9290819446a580814df02e4ccc"
-        },
-        {
-          "path": "server/kern/facturatie/motor.js",
-          "blob": "b923cdc034ae78890da32fc3cab84f7ee14ee446"
-        },
-        {
-          "path": "scripts/lib/herhaaltransformatie.js",
-          "blob": "3a073a059571d158f912f5cbfe9ac0213831060a"
-        },
-        {
-          "path": "scripts/lib/proof-envelope-cure.js",
-          "blob": "727448698f5da78d68597ad5f5d3aca430b563d8"
-        },
-        {
-          "path": "scripts/lib/proof-envelope-candidate.js",
-          "blob": "306f8e257abb09f88a749980f50b16767ca92967"
-        },
-        {
-          "path": "test/herhaaltransformatie.test.js",
-          "blob": "999966d97d257899f1734c1033a0332a4417d483"
-        },
-        {
-          "path": "test/proof-envelope-cure.test.js",
-          "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
-        },
-        {
-          "path": "test/proof-envelope-candidate.test.js",
-          "blob": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
-        },
-        {
-          "path": "test/thuis-host.e2e.js",
-          "blob": "915e6779adf711d51ec688a701076769775da389"
-        }
-      ],
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-complete-budget",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/lib/herhaalvergelijking.js",
-        "test/herhaalvergelijking.test.js",
-        "docs/cure.md"
-      ],
-      "sources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "scripts/lib/pr-voorbereiding.js",
-          "blob": "ff1f9a2e492bb75dda79c78b10b0ee93a6c121b5"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "Laatste Git-controle en worktreeherstel kunnen na het totaalbudget toch een voorstel opleveren.",
-          "rationale": "Monotone tijd en een afsluitende budgetbeslissing voorkomen een ongeldige succesclaim. Inspectie van de nieuwe vergelijker vond plaats op inspectionCommit. De oudere PR-basis bevat de bestaande eigenaar en normen; dit claimt geen preflight op die basis.",
-          "validationPlan": "Echte Git-fixtures: budget overschrijden tijdens laatste opruiming, exacte grens, klokcorrectie en verbruiksvelden; bestaande suites blijven vereist.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/pr-voorbereiding.js",
-            "NORM.json"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "Dezelfde bekende-meetuitkomstvoorwaarde staat in keuze en behoud.",
-          "rationale": "Een gedeelde lokale predicate behoudt beide betekenissen zonder nieuwe laag. Inspectie van de nieuwe vergelijker vond plaats op inspectionCommit. De oudere PR-basis bevat de bestaande eigenaar en normen; dit claimt geen preflight op die basis.",
-          "validationPlan": "Echte Git-fixtures: budget overschrijden tijdens laatste opruiming, exacte grens, klokcorrectie en verbruiksvelden; bestaande suites blijven vereist.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/pr-voorbereiding.js",
-            "NORM.json"
-          ]
-        },
-        "retirement": {
-          "decision": "planned",
-          "finding": "Dubbele predicate en wandklokafhankelijke looptijdmeting zijn vervangbaar.",
-          "rationale": "Alleen vervangen ontwikkelcode verwijderen; geen bewezen productretirement in deze scope. Inspectie van de nieuwe vergelijker vond plaats op inspectionCommit. De oudere PR-basis bevat de bestaande eigenaar en normen; dit claimt geen preflight op die basis.",
-          "validationPlan": "Echte Git-fixtures: budget overschrijden tijdens laatste opruiming, exacte grens, klokcorrectie en verbruiksvelden; bestaande suites blijven vereist.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/pr-voorbereiding.js",
-            "NORM.json"
-          ]
-        }
-      },
-      "inspectionCommit": "12b1ca0401d2ea544ca77c6401748d47c133acc2",
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Budgetuitputting tijdens laatste controles en opruiming verhindert zowel voorstellen als behoudclaims; monotone tijd voorkomt wandklokvervorming.",
-          "remaining": "Geen harde hostprocesdeadline of volledige token-, review- en CI-accountbudgethandhaving.",
-          "verification": "51 vergelijkings- en transformatietests zonder skips. Reproduceerbare grensgevallen en gerichte budgetmutatie; verbruik blijft apart van kwaliteit.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "3d310765de5dd3c52fe2997c08b8a625c4acf711"
-            },
-            {
-              "path": "test/herhaalvergelijking.test.js",
-              "blob": "a9e03058034bc197cc292997842508681a386629"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "Keuze en behoud delen één bekende-meetuitkomstpredicate binnen de bestaande vergelijker.",
-          "remaining": "Dit kwalificeert geen algemene semantische consolidatie van productdomeinen.",
-          "verification": "Bestaande garanties, onbekende uitslagen, individuele maten en transformaties blijven beproefd.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "3d310765de5dd3c52fe2997c08b8a625c4acf711"
-            },
-            {
-              "path": "test/herhaalvergelijking.test.js",
-              "blob": "a9e03058034bc197cc292997842508681a386629"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "improved",
-          "summary": "Dubbele predicate en wandklokafhankelijke looptijdmeting vervangen; geen nieuwe module.",
-          "remaining": "Geen productcode veilig te verwijderen binnen deze instrumentopdracht.",
-          "verification": "Klokcorrectie en beide soorten opruiming getest; bestaande worktrees worden verwijderd.",
-          "sources": [
-            {
-              "path": "test/herhaalvergelijking.test.js",
-              "blob": "a9e03058034bc197cc292997842508681a386629"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionSources": [
-        {
-          "path": "scripts/lib/herhaalvergelijking.js",
-          "blob": "4f5721f23bcce0667c80bbcef6bc836abb1c036f"
-        },
-        {
-          "path": "test/herhaalvergelijking.test.js",
-          "blob": "64c218734c7ba091252e2f2f1872845a0c0e6cbf"
-        },
-        {
-          "path": "docs/cure.md",
-          "blob": "688352fcb57b2fd567401ac68929a7deb661ac56"
-        },
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
-        },
-        {
-          "path": "scripts/lib/pr-voorbereiding.js",
-          "blob": "779d633e4a465d4449a173a108fa2653e7198e56"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-history-transitions",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/herhaalpakket.js",
-        "scripts/lib/herhaalhistorie.js",
-        "test/herhaalhistorie.test.js",
-        "docs/cure.md",
-        "test/fixtures/cure-git-historie.json"
-      ],
-      "sources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "scripts/lib/herhaalpakket.js",
-          "blob": "48c6636d0351ad98ea041280082256255fa64105"
-        },
-        {
-          "path": "BEWIJSLUS.md",
-          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "De huidige vergelijking en herkwalificatie lokaliseren geen herhaalde breuk/herstelovergangen in een commitreeks.",
-          "rationale": "Volledig bemeten begrensde lineaire historie kan aanwijzingen opleveren zonder een monotone foutgeschiedenis te veronderstellen. De inspectie van bestaande CURE-code is gebonden aan inspectionCommit; de PR-basis bevat de oorspronkelijke eigenaar en regels, geen achteraf geclaimde preflight.",
-          "validationPlan": "Echte Git-reeksen met breuk, herstel en herhaling; onbekende tussenstand, merge, niet-lineaire of te lange reeks en budgetuitputting blokkeren volledige conclusies. Alle garanties en maten afzonderlijk.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "BEWIJSLUS.md",
-            "NORM.json"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "De comparator bezit al de bronbinding, instrumentpin, garanties, budgetten en worktreeopruiming.",
-          "rationale": "Historie orkestreert uitsluitend dezelfde comparator in batches; geen tweede proefrunner of architectuurgraaf. De inspectie van bestaande CURE-code is gebonden aan inspectionCommit; de PR-basis bevat de oorspronkelijke eigenaar en regels, geen achteraf geclaimde preflight.",
-          "validationPlan": "Echte Git-reeksen met breuk, herstel en herhaling; onbekende tussenstand, merge, niet-lineaire of te lange reeks en budgetuitputting blokkeren volledige conclusies. Alle garanties en maten afzonderlijk.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "BEWIJSLUS.md",
-            "NORM.json"
-          ]
-        },
-        "retirement": {
-          "decision": "none",
-          "finding": "Er is nog geen historische lokalisator om veilig te vervangen.",
-          "rationale": "Bestaande replaymatrix heeft andere contracten; geen bewezen productcodeverwijdering in deze scope. De inspectie van bestaande CURE-code is gebonden aan inspectionCommit; de PR-basis bevat de oorspronkelijke eigenaar en regels, geen achteraf geclaimde preflight.",
-          "validationPlan": "Echte Git-reeksen met breuk, herstel en herhaling; onbekende tussenstand, merge, niet-lineaire of te lange reeks en budgetuitputting blokkeren volledige conclusies. Alle garanties en maten afzonderlijk.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/lib/herhaalpakket.js",
-            "BEWIJSLUS.md",
-            "NORM.json"
-          ]
-        }
-      },
-      "scopeExpansion": "Na de echte historieproef wordt het gemeten plan als herbruikbare fixture opgenomen; dit is geen achteraf geclaimde inspectie van een eerder bestaand bestand.",
-      "inspectionCommit": "56219c91f96a35588f4aa6d320ce6f0834a9a27d",
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Begrensde lineaire historie lokaliseert gemeten breuk, herstel en herhaling zonder monotone foutaanname; onbekende tussenstanden en instabiele basis blokkeren conclusies.",
-          "remaining": "Geen algemene causaliteitsverklaring, mergegeschiedenis of onafhankelijke kwalificatie.",
-          "verification": "91 gecombineerde tests; echte zes-commitproef lokaliseert zes Git-padverbeteringen bij 9a2e258ee. Bronmutatie controleert de weigeringsgrens bij een instabiele basis.",
-          "sources": [
-            {
-              "path": "test/herhaalhistorie.test.js",
-              "blob": "9d22e95dc1df32f602b5e0fbd2cf8a379466953e"
-            },
-            {
-              "path": "test/fixtures/cure-git-historie.json",
-              "blob": "5bd1e648e1dbd55173240e35939cea359b355577"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "Historie orkestreert dezelfde vergelijker en worktrees; geen tweede procesrunner, schuldregister of architectuurgraaf.",
-          "remaining": "De nieuwe helper heeft uitsluitend verantwoordelijkheid voor de historische reeks; semantische productconsolidatie blijft open.",
-          "verification": "Bestaande vergelijkings-, transformatie- en replaytests blijven groen; dezelfde basis en instrumentbinding worden per batch opnieuw gecontroleerd.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaalhistorie.js",
-              "blob": "990efb352112e7a28595d155b4f5d5d504cfe29e"
-            },
-            {
-              "path": "scripts/lib/herhaalvergelijking.js",
-              "blob": "3d310765de5dd3c52fe2997c08b8a625c4acf711"
-            },
-            {
-              "path": "scripts/herhaalpakket.js",
-              "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "unchanged",
-          "summary": "Geen bestaande productcode of replaymatrix verwijderd; die heeft andere contracten.",
-          "remaining": "Geen aanvullende veilige codeverwijdering aangetoond in deze instrumentopdracht.",
-          "verification": "Bestaande herhaalpakketproeven blijven behouden; werkboom en branch worden niet gewijzigd.",
-          "sources": [
-            {
-              "path": "test/herhaalpakket.test.js",
-              "blob": "d4719e2f2b67e6c21f1672fd298da7992280089b"
-            },
-            {
-              "path": "test/herhaalhistorie.test.js",
-              "blob": "9d22e95dc1df32f602b5e0fbd2cf8a379466953e"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionSources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "b30e910d58a046fbe677ff56537c37dfcd96d6bf"
-        },
-        {
-          "path": "docs/cure.md",
-          "blob": "ff60af5e7866b0009a1f5a00ed573dc7a450e02a"
-        },
-        {
-          "path": "scripts/lib/herhaalpakket.js",
-          "blob": "48c6636d0351ad98ea041280082256255fa64105"
-        },
-        {
-          "path": "BEWIJSLUS.md",
-          "blob": "cd10888d795f74e118cd54b19e0ae7cb4a1476b6"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        },
-        {
-          "path": "scripts/lib/herhaalvergelijking.js",
-          "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
-        }
-      ],
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-transform-git-environment",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/lib/herhaaltransformatie.js",
-        "test/herhaaltransformatie.test.js",
-        "docs/cure.md",
-        "MUTATIES.json"
-      ],
-      "sources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "De patchlezer erft GIT_* terwijl boomlezing en overige transformatieaanroepen die wissen.",
-          "rationale": "Een geerfde GIT_DIR kan bronlezing naar een andere repository verplaatsen; reproduceer dit in een synthetische subprocess. De bestaande CURE-bron is onderzocht op inspectionCommit en gebonden in inspectionSources; de PR-basis bevat de oorspronkelijke eigenaar en normen.",
-          "validationPlan": "Afwijkende GIT_DIR, GIT_WORK_TREE en GIT_INDEX_FILE in een kindproces; voor/na-counterexample, binaire patch en bestaande transformatieproeven.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "Twee Git-aanroeppaden binnen dezelfde transformatie hebben verschillende omgevingsregels.",
-          "rationale": "Hergebruik de bestaande lokale wrapper met expliciete binaire uitvoer. De bestaande CURE-bron is onderzocht op inspectionCommit en gebonden in inspectionSources; de PR-basis bevat de oorspronkelijke eigenaar en normen.",
-          "validationPlan": "Afwijkende GIT_DIR, GIT_WORK_TREE en GIT_INDEX_FILE in een kindproces; voor/na-counterexample, binaire patch en bestaande transformatieproeven.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        },
-        "retirement": {
-          "decision": "planned",
-          "finding": "De afzonderlijke diff-aanroep dupliceert procesopties.",
-          "rationale": "Verwijder die duplicatie zonder een nieuwe algemene Git-laag te bouwen. De bestaande CURE-bron is onderzocht op inspectionCommit en gebonden in inspectionSources; de PR-basis bevat de oorspronkelijke eigenaar en normen.",
-          "validationPlan": "Afwijkende GIT_DIR, GIT_WORK_TREE en GIT_INDEX_FILE in een kindproces; voor/na-counterexample, binaire patch en bestaande transformatieproeven.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        }
-      },
-      "inspectionCommit": "a2a749eba8edef34b0a4356304793edad462b33b",
-      "inspectionSources": [
-        {
-          "path": "scripts/lib/herhaaltransformatie.js",
-          "blob": "3a073a059571d158f912f5cbfe9ac0213831060a"
-        },
-        {
-          "path": "test/herhaaltransformatie.test.js",
-          "blob": "999966d97d257899f1734c1033a0332a4417d483"
-        },
-        {
-          "path": "docs/cure.md",
-          "blob": "90bf3609ce09285ebd6e74649fd50c3eb5684fb2"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "4c1f66bc5d2dacb2f1e5858efd089e53993e211e"
-        },
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        },
-        {
-          "path": "scripts/lib/ci-beleidsgrens.js",
-          "blob": "fd4dc4dc799630c9d3a89ab2d7ae8378f4b736a6"
-        }
-      ],
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Patchlezing gebruikt dezelfde expliciete repository en gefilterde Git-omgeving als bronvoorwaarden en toepassing.",
-          "remaining": "Geen algemene sandbox of semantische gelijkwaardigheidsclaim; andere Git-aanroepers vallen buiten deze meting.",
-          "verification": "Tegenvoorbeeld faalt op de oude implementatie (14/15 groen); 93 gecombineerde tests groen. Gerichte mutatie: 15 groen, een assertiefout, 15 groen na herstel.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaaltransformatie.js",
-              "blob": "e8ae36de6bd0b3f45a08bdb5adfd922fd1b0e228"
-            },
-            {
-              "path": "test/herhaaltransformatie.test.js",
-              "blob": "42e8fd6c087cdf7cfe01dc6ba4b07ed7f715b838"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "De patchlezer hergebruikt de lokale Git-wrapper met expliciete binaire uitvoer.",
-          "remaining": "Geen algemene Git-abstractielaag of consolidatie van productdomeinen toegevoegd.",
-          "verification": "Binaire bytes blijven intact; afwijkende GIT_DIR, worktree, index en configuratie veranderen de bronkeuze niet.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaaltransformatie.js",
-              "blob": "e8ae36de6bd0b3f45a08bdb5adfd922fd1b0e228"
-            },
-            {
-              "path": "test/herhaaltransformatie.test.js",
-              "blob": "42e8fd6c087cdf7cfe01dc6ba4b07ed7f715b838"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "improved",
-          "summary": "De afzonderlijke procesaanroep voor git diff is verwijderd.",
-          "remaining": "Geen productcode of aanvullende dynamisch aangeroepen implementatie veilig te verwijderen binnen deze scope.",
-          "verification": "Bestaande reparatie-, toevoegings- en verwijderingsproeven blijven groen; geen nieuwe module.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaaltransformatie.js",
-              "blob": "e8ae36de6bd0b3f45a08bdb5adfd922fd1b0e228"
-            },
-            {
-              "path": "test/herhaaltransformatie.test.js",
-              "blob": "42e8fd6c087cdf7cfe01dc6ba4b07ed7f715b838"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-historical-inspection-binding",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/lib/proof-envelope-candidate.js",
-        "scripts/lib/proof-envelope-cure.js",
-        "scripts/lib/codearchitect-preflight-cli.js",
-        "test/proof-envelope-candidate.test.js",
-        "test/proof-envelope-cure.test.js",
-        "docs/cure.md",
-        "MUTATIES.json"
-      ],
-      "sources": [
-        {
-          "path": "scripts/lib/codearchitect-preflight-cli.js",
-          "blob": "37afb1f70720ff0aa1598eb6b6b7372b3642efa4"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "Eerdere inspectionCommit en inspectionSources worden niet geverifieerd; Git-omgevingsvariabelen kunnen bronlezing en kandidaatselectie omleiden.",
-          "rationale": "Historische bronbinding moet binnen dezelfde basis-kandidaatgeschiedenis controleerbaar zijn, zonder claim over tijdstip of onafhankelijke inhoudelijke review. De onderzochte CURE-bronnen zijn apart aan inspectionCommit gebonden; de PR-basis bevat de bestaande eigenaar en normen.",
-          "validationPlan": "Geldige basis- en latere inspectie; ontbrekende/onjuiste bronnen, ongerelateerde of toekomstige commit en vervalste blob blokkeren. Positieve en negatieve subprocessproeven onder afwijkende Git-omgeving.",
-          "sources": [
-            "scripts/lib/codearchitect-preflight-cli.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "De bestaande bronbeoordeling bezit scope-, blob- en budgetvalidatie.",
-          "rationale": "Hergebruik die validatie voor een expliciete historische inspectie; laat de CLI dezelfde Git-lezer gebruiken als de kandidaatcontrole. De onderzochte CURE-bronnen zijn apart aan inspectionCommit gebonden; de PR-basis bevat de bestaande eigenaar en normen.",
-          "validationPlan": "Geldige basis- en latere inspectie; ontbrekende/onjuiste bronnen, ongerelateerde of toekomstige commit en vervalste blob blokkeren. Positieve en negatieve subprocessproeven onder afwijkende Git-omgeving.",
-          "sources": [
-            "scripts/lib/codearchitect-preflight-cli.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        },
-        "retirement": {
-          "decision": "planned",
-          "finding": "De CLI leest HEAD via een afzonderlijke procesaanroep zonder dezelfde Git-regels.",
-          "rationale": "Verwijder uitsluitend deze dubbele bronselectie; geen veilige productretirement aangetoond. De onderzochte CURE-bronnen zijn apart aan inspectionCommit gebonden; de PR-basis bevat de bestaande eigenaar en normen.",
-          "validationPlan": "Geldige basis- en latere inspectie; ontbrekende/onjuiste bronnen, ongerelateerde of toekomstige commit en vervalste blob blokkeren. Positieve en negatieve subprocessproeven onder afwijkende Git-omgeving.",
-          "sources": [
-            "scripts/lib/codearchitect-preflight-cli.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        }
-      },
-      "inspectionCommit": "f236078b0301cb1db6de516b68a21d128b728183",
-      "inspectionSources": [
-        {
-          "path": "scripts/lib/proof-envelope-candidate.js",
-          "blob": "306f8e257abb09f88a749980f50b16767ca92967"
-        },
-        {
-          "path": "scripts/lib/proof-envelope-cure.js",
-          "blob": "727448698f5da78d68597ad5f5d3aca430b563d8"
-        },
-        {
-          "path": "scripts/lib/codearchitect-preflight-cli.js",
-          "blob": "dccb8e51528cf0da2c6ad56081064d35dfa4ec22"
-        },
-        {
-          "path": "test/proof-envelope-candidate.test.js",
-          "blob": "05fc7480b4c5b1a0f991f05affa7767a3c76887f"
-        },
-        {
-          "path": "test/proof-envelope-cure.test.js",
-          "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
-        },
-        {
-          "path": "docs/cure.md",
-          "blob": "be07dc6b0c1005b96abc2e886305097ac723cb40"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "5d7eac86393ee482ca5f660e15a42498c16410d7"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Historische inspectieverwijzingen worden gecontroleerd op ancestry, scope en exacte bronobjecten; geerfde Git-omgeving verandert de kandidaatbron niet.",
-          "remaining": "Bronbinding bewijst geen uitvoeringstijdstip, inhoudelijke waarheid of onafhankelijke goedkeuring. Algemene taakcontextprojectie blijft buiten de omgevingskwalificatie.",
-          "verification": "63 gerichte Envelope-, kandidaat-, voorbereiding- en beleidstests zonder skips. Ongeldige historische verwijzingen en omgeleide Git-bronlezing vooraf gereproduceerd.",
-          "sources": [
-            {
-              "path": "scripts/lib/proof-envelope-candidate.js",
-              "blob": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
-            },
-            {
-              "path": "test/proof-envelope-candidate.test.js",
-              "blob": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
-            },
-            {
-              "path": "test/proof-envelope-cure.test.js",
-              "blob": "aaa57e9a5dbf1479cc389e8266328b8c3e7bfe86"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "Historische inspectie gebruikt dezelfde bron- en scopevalidator; kandidaat-CLI deelt de bestaande HEAD-lezer.",
-          "remaining": "Geen algemene semantische consolidatie of tweede bewijsengine.",
-          "verification": "Bestaande basisinspecties blijven geldig; latere inspecties en beide historiegrenzen zijn beproefd.",
-          "sources": [
-            {
-              "path": "scripts/lib/proof-envelope-candidate.js",
-              "blob": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
-            },
-            {
-              "path": "scripts/lib/proof-envelope-cure.js",
-              "blob": "b578b8f589196fe7b2101ad3471138b89ee0fb78"
-            },
-            {
-              "path": "scripts/lib/codearchitect-preflight-cli.js",
-              "blob": "37b0eb344df108e275f04563bc5dcfc3f0a63955"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "improved",
-          "summary": "Afzonderlijke HEAD-procesaanroep in de kandidaat-CLI verwijderd.",
-          "remaining": "Geen aantoonbaar veilige productcodeverwijdering binnen deze opdracht.",
-          "verification": "Geldige en ongeldige kandidaat blijven via CLI respectievelijk exit 0 en 2 geven onder afwijkende Git-omgeving.",
-          "sources": [
-            {
-              "path": "scripts/lib/codearchitect-preflight-cli.js",
-              "blob": "37b0eb344df108e275f04563bc5dcfc3f0a63955"
-            },
-            {
-              "path": "test/proof-envelope-candidate.test.js",
-              "blob": "ff1d4fd35722389fddf8791e115778ea2a7d3393"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-semantic-person-scope",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "test/fixtures/cure-persoonseis.cjs",
-        "test/cure-semantiek.test.js",
-        "docs/cure.md",
-        "MUTATIES.json"
-      ],
-      "sources": [
-        {
-          "path": "server/kern/persoonseis.js",
-          "blob": "ed4aca140f74ee032621432908b8bf7a5acfcd9f"
-        },
-        {
-          "path": "server/kern/persoonseis-lijst.js",
-          "blob": "84d97163d13dfa9631409cf28e8a567d1993ac89"
-        },
-        {
-          "path": "test/persoonseis.test.js",
-          "blob": "845199adbdbf01907e73a9ddb7fc4ee99bebb96b"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "CURE-kandidaatvergelijking heeft nog geen domeinproef voor misleidende samenvoeging van werk- en handelingsrechten.",
-          "rationale": "Meet dit met bestaande persoonsregels en synthetische bronantwoorden; geen productiegegevens of nieuw contractregister. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; de oorspronkelijke persoonsregels staan ook op de PR-basis.",
-          "validationPlan": "Bestaande persoonsproeven plus brongebonden semantisch instrument; echte Git-fixtures met twee kortere foutieve kandidaten, geldige ongewijzigde basis en onleesbare kandidaat. Mutatie moet de weigering doorbreken en daardoor falen.",
-          "sources": [
-            "server/kern/persoonseis.js",
-            "server/kern/persoonseis-lijst.js",
-            "test/persoonseis.test.js",
-            "MUTATIES.json"
-          ]
-        },
-        "consolidation": {
-          "decision": "none",
-          "finding": "De twee persoonsfuncties delen codevorm maar beschermen verschillende handelingen en werksituaties.",
-          "rationale": "De bestaande domeinregels zijn niet semantisch gelijk; beproef twee foutieve alternatieven in de bestaande worktreevergelijker. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; de oorspronkelijke persoonsregels staan ook op de PR-basis.",
-          "validationPlan": "Bestaande persoonsproeven plus brongebonden semantisch instrument; echte Git-fixtures met twee kortere foutieve kandidaten, geldige ongewijzigde basis en onleesbare kandidaat. Mutatie moet de weigering doorbreken en daardoor falen.",
-          "sources": [
-            "server/kern/persoonseis.js",
-            "server/kern/persoonseis-lijst.js",
-            "test/persoonseis.test.js",
-            "MUTATIES.json"
-          ]
-        },
-        "retirement": {
-          "decision": "none",
-          "finding": "Geen veilig verwijderbare productimplementatie aangetoond.",
-          "rationale": "Een kortere implementatie mag geen rechtvaardiging zijn voor verlies van bevoegdheidsgrenzen. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; de oorspronkelijke persoonsregels staan ook op de PR-basis.",
-          "validationPlan": "Bestaande persoonsproeven plus brongebonden semantisch instrument; echte Git-fixtures met twee kortere foutieve kandidaten, geldige ongewijzigde basis en onleesbare kandidaat. Mutatie moet de weigering doorbreken en daardoor falen.",
-          "sources": [
-            "server/kern/persoonseis.js",
-            "server/kern/persoonseis-lijst.js",
-            "test/persoonseis.test.js",
-            "MUTATIES.json"
-          ]
-        }
-      },
-      "inspectionCommit": "11a1fffef552ab79bf5505b97671514b848f774f",
-      "inspectionSources": [
-        {
-          "path": "docs/cure.md",
-          "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
-        },
-        {
-          "path": "server/kern/persoonseis.js",
-          "blob": "ed4aca140f74ee032621432908b8bf7a5acfcd9f"
-        },
-        {
-          "path": "server/kern/persoonseis-lijst.js",
-          "blob": "84d97163d13dfa9631409cf28e8a567d1993ac89"
-        },
-        {
-          "path": "test/persoonseis.test.js",
-          "blob": "845199adbdbf01907e73a9ddb7fc4ee99bebb96b"
-        },
-        {
-          "path": "scripts/lib/herhaalvergelijking.js",
-          "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
-        }
-      ],
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Een ontbrekende domeinproef voor semantisch verlies is toegevoegd aan de bestaande CURE-vergelijker en gewone testsuite.",
-          "remaining": "Geen algemene semantische gelijkwaardigheid, echte bronverificatie of onafhankelijk examen bewezen.",
-          "verification": "52 gerichte tests zonder skips. Veertien garanties op de basis; twee kortere varianten verliezen zes en drie garanties en worden afgewezen. Gerichte mutatie toetst het garantieveto.",
-          "sources": [
-            {
-              "path": "test/cure-semantiek.test.js",
-              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
-            },
-            {
-              "path": "test/fixtures/cure-persoonseis.cjs",
-              "blob": "92a19d12dbe53969d04debb585664672ebb15e5f"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "unchanged",
-          "summary": "Werk- en handelingspoorten behouden hun afzonderlijke betekenis; beide beproefde samenvoegingen zijn ongeschikt.",
-          "remaining": "Geen veilige productconsolidatie aangetoond. Bytes zijn geen zelfstandig onderhoudsbewijs.",
-          "verification": "Bestaande persoonsregels met synthetische bronantwoorden in echte tijdelijke Git-worktrees; bestaand vergelijkingsinstrument hergebruikt.",
-          "sources": [
-            {
-              "path": "test/cure-semantiek.test.js",
-              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
-            },
-            {
-              "path": "test/fixtures/cure-persoonseis.cjs",
-              "blob": "92a19d12dbe53969d04debb585664672ebb15e5f"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "unchanged",
-          "summary": "Geen productimplementatie verwijderd omdat de kortere varianten bevoegdheidsgrenzen verliezen.",
-          "remaining": "Algemene veilige code retirement blijft open.",
-          "verification": "Onleesbare en onvolledige kandidaten blijven onbekend; tijdelijke worktrees worden opgeruimd en de callerbranch blijft intact.",
-          "sources": [
-            {
-              "path": "test/cure-semantiek.test.js",
-              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-retirement-proof-gate",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/lib/herhaaltransformatie.js",
-        "test/herhaaltransformatie.test.js",
-        "scripts/lib/herhaalvergelijking.js",
-        "docs/cure.md",
-        "MUTATIES.json",
-        "test/herhaalretirement.test.js"
-      ],
-      "sources": [
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "3153afc17c7b740abafc187d22c5ccd91996a62b"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "Bestandsverwijdering kan nu een voorstel krijgen met alleen een ongerelateerde gedragsproef.",
-          "rationale": "Voeg een begrensde bestandsverwijderingspoort toe aan het bestaande reparatierecept; geen automatische productverwijdering. De onderzochte CURE-bron is afzonderlijk gebonden aan inspectionCommit; de PR-basis bevat de eigenaar en normen.",
-          "validationPlan": "Synthetische verwijdering, ontbrekende gebieden, foutieve of onbekende basis en kandidaat, vervallen voorwaarden en herstel van de caller toetsen. Geen semantische volledigheidsclaim.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "Herbruik de bestaande bronvoorwaarden, werkboomvergelijker en garantieuitslagen; geen nieuwe bewijslaag.",
-          "rationale": "Voeg een begrensde bestandsverwijderingspoort toe aan het bestaande reparatierecept; geen automatische productverwijdering. De onderzochte CURE-bron is afzonderlijk gebonden aan inspectionCommit; de PR-basis bevat de eigenaar en normen.",
-          "validationPlan": "Synthetische verwijdering, ontbrekende gebieden, foutieve of onbekende basis en kandidaat, vervallen voorwaarden en herstel van de caller toetsen. Geen semantische volledigheidsclaim.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        },
-        "retirement": {
-          "decision": "planned",
-          "finding": "Verwijderingen moeten vijf afzonderlijke behoudsgebieden in het bestaande instrument aanwijzen en voor en na slagen.",
-          "rationale": "Voeg een begrensde bestandsverwijderingspoort toe aan het bestaande reparatierecept; geen automatische productverwijdering. De onderzochte CURE-bron is afzonderlijk gebonden aan inspectionCommit; de PR-basis bevat de eigenaar en normen.",
-          "validationPlan": "Synthetische verwijdering, ontbrekende gebieden, foutieve of onbekende basis en kandidaat, vervallen voorwaarden en herstel van de caller toetsen. Geen semantische volledigheidsclaim.",
-          "sources": [
-            "scripts/herhaalpakket.js",
-            "scripts/mutatie.js",
-            "MUTATIES.json",
-            "NORM.json"
-          ]
-        }
-      },
-      "inspectionCommit": "13a694b200a479fa6aaa83038dd4dcc4d3687c04",
-      "inspectionSources": [
-        {
-          "path": "scripts/lib/herhaaltransformatie.js",
-          "blob": "cc5061414096192701bd54cfeaa63ae68e761e34"
-        },
-        {
-          "path": "test/herhaaltransformatie.test.js",
-          "blob": "2ff08cdc39fdaf84c9895e78b5717c88d242aceb"
-        },
-        {
-          "path": "scripts/lib/herhaalvergelijking.js",
-          "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
-        },
-        {
-          "path": "docs/cure.md",
-          "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "25d875548fe1f9135bfb6189ed793823b7ba4561"
-        },
-        {
-          "path": "scripts/herhaalpakket.js",
-          "blob": "536fbe67accc74c583fac5214609247fbfd5fcf8"
-        },
-        {
-          "path": "scripts/mutatie.js",
-          "blob": "e49d2aec21f5381fa376bd6e82721466af12e079"
-        },
-        {
-          "path": "NORM.json",
-          "blob": "7e95fdc44d9c218183715b6d4835708f9a3de0e7"
-        }
-      ],
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Onvoldoende bewezen bestandsverwijderingen worden geweigerd; vijf afzonderlijke behoudsgebieden moeten op beide bronbeelden slagen.",
-          "remaining": "Synthetische poortkwalificatie bewijst geen inhoudelijke volledigheid of onafhankelijke beoordeling van een productinstrument.",
-          "verification": "106 gerichte tests zonder skips. Bronmutaties geven vijf behoudsasserties en een Git-omgevingsassertie; respectievelijk 31 en 16 tests zijn voor en na groen.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaaltransformatie.js",
-              "blob": "e8ae36de6bd0b3f45a08bdb5adfd922fd1b0e228"
-            },
-            {
-              "path": "test/herhaalretirement.test.js",
-              "blob": "9f7a705e087a7d4b525c20f5696d87c9b3f15f30"
-            },
-            {
-              "path": "test/herhaaltransformatie.test.js",
-              "blob": "42e8fd6c087cdf7cfe01dc6ba4b07ed7f715b838"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
-        },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "De bestaande reparatierecepten verwijzen naar de bestaande proefgaranties; dezelfde vergelijker en worktrees leveren de metingen. De instrumentlezer hergebruikt de gefilterde Git-wrapper.",
-          "remaining": "Geen nieuwe motor, database of contractregister. Semantische productconsolidatie blijft open.",
-          "verification": "Bestaande vergelijkings-, historie- en transformatieproeven blijven onderdeel van de gerichte verificatie.",
-          "sources": [
-            {
-              "path": "scripts/lib/herhaaltransformatie.js",
-              "blob": "e8ae36de6bd0b3f45a08bdb5adfd922fd1b0e228"
-            },
-            {
-              "path": "test/herhaalvergelijking.test.js",
-              "blob": "a9e03058034bc197cc292997842508681a386629"
-            },
-            {
-              "path": "test/herhaalhistorie.test.js",
-              "blob": "9d22e95dc1df32f602b5e0fbd2cf8a379466953e"
-            }
-          ]
-        },
-        "retirement": {
-          "outcome": "unchanged",
-          "summary": "Geen productcode verwijderd; verplichte behoudsproeven voor volledige bestandsverwijdering toegevoegd.",
-          "remaining": "Verwijderingen binnen behouden bestanden, echte migraties en productierollback zijn niet gekwalificeerd.",
-          "verification": "Callerbron en branch blijven behouden, bronverval weigert, iedere behoudsas faalt afzonderlijk op basis en kandidaat.",
-          "sources": [
-            {
-              "path": "test/herhaalretirement.test.js",
-              "blob": "9f7a705e087a7d4b525c20f5696d87c9b3f15f30"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-worktree-path-immunity",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/lib/proof-envelope.js",
-        "scripts/lib/basis.js",
-        "test/codearchitect-preflight.test.js",
-        "docs/cure.md",
-        "MUTATIES.json",
-        "test/proof-envelope-worktrees.test.js"
-      ],
-      "sources": [
-        {
-          "path": "scripts/lib/proof-envelope.js",
-          "blob": "cebe97a76cb7b38695549f42c7765d60884afaf7"
-        },
-        {
-          "path": "scripts/lib/basis.js",
-          "blob": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
-        },
-        {
-          "path": "test/codearchitect-preflight.test.js",
-          "blob": "33d2b19cbe46661a54212deba739c79962214e8b"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
-        }
-      ],
-      "assessments": {
-        "debtReduction": {
-          "decision": "planned",
-          "finding": "Regelgebaseerde Git-paden kunnen gelijktijdige wijzigingen in andere worktrees onzichtbaar maken.",
-          "rationale": "Onderzoek dezelfde probleemklasse in de bestaande Proof Envelope, zonder nieuw register of massale refactor. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
-          "validationPlan": "Echte worktrees met speciale bestands- en mapnamen, commits, lokale wijzigingen, hernoeming, onafhankelijke scope, leesfalen en afwijkende Git-omgeving. Bestaande Envelope- en padproeven behouden.",
-          "sources": [
-            "scripts/lib/proof-envelope.js",
-            "scripts/lib/basis.js",
-            "test/codearchitect-preflight.test.js",
-            "MUTATIES.json"
-          ]
-        },
-        "consolidation": {
-          "decision": "planned",
-          "finding": "De gekwalificeerde gewijzigdePaden-lezer bestaat al en kan de twee worktree-difflezers vervangen.",
-          "rationale": "Onderzoek dezelfde probleemklasse in de bestaande Proof Envelope, zonder nieuw register of massale refactor. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
-          "validationPlan": "Echte worktrees met speciale bestands- en mapnamen, commits, lokale wijzigingen, hernoeming, onafhankelijke scope, leesfalen en afwijkende Git-omgeving. Bestaande Envelope- en padproeven behouden.",
-          "sources": [
-            "scripts/lib/proof-envelope.js",
-            "scripts/lib/basis.js",
-            "test/codearchitect-preflight.test.js",
-            "MUTATIES.json"
-          ]
-        },
-        "retirement": {
-          "decision": "planned",
-          "finding": "De oude statusparser en dubbele tekstprocesaanroep kunnen binnen deze scope verdwijnen.",
-          "rationale": "Onderzoek dezelfde probleemklasse in de bestaande Proof Envelope, zonder nieuw register of massale refactor. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
-          "validationPlan": "Echte worktrees met speciale bestands- en mapnamen, commits, lokale wijzigingen, hernoeming, onafhankelijke scope, leesfalen en afwijkende Git-omgeving. Bestaande Envelope- en padproeven behouden.",
-          "sources": [
-            "scripts/lib/proof-envelope.js",
-            "scripts/lib/basis.js",
-            "test/codearchitect-preflight.test.js",
-            "MUTATIES.json"
-          ]
-        }
-      },
-      "inspectionCommit": "d3f0809660f60f622ce2ea3a20a35416637364c6",
-      "inspectionSources": [
-        {
-          "path": "scripts/lib/proof-envelope.js",
-          "blob": "489d35074c7dad93f731a5562b782fe5e832fb4a"
         },
         {
           "path": "scripts/lib/basis.js",
           "blob": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
         },
         {
-          "path": "test/codearchitect-preflight.test.js",
-          "blob": "ee638a3e9972a5e42180c11670bf975f9a926e3b"
+          "path": "scripts/lib/ci-beleidsgrens.js",
+          "blob": "e9d81df2b09b28d194aa68055e9eb5426ecb7a66"
         },
         {
-          "path": "docs/cure.md",
-          "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+          "path": "scripts/lib/codearchitect-preflight-cli.js",
+          "blob": "3715fac2d0e1d71a989199e349965cbaf04bb075"
         },
         {
-          "path": "MUTATIES.json",
-          "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
-        }
-      ],
-      "results": {
-        "debtReduction": {
-          "outcome": "improved",
-          "summary": "Worktree-overlap behoudt speciale Git-paden en beide hernoemingskanten; detached werk en hoofdbranchnamen zijn geen vrijstelling. Leesfalen geeft geen conflictvrije uitslag.",
-          "remaining": "Geen algemene semantische overlapanalyse; historische testselectie en tekstuele referentiezoeker zijn nog niet volledig op padidentiteit gekwalificeerd.",
-          "verification": "122 gerichte tests zonder skips. Eerste tegenproef: 14 assertiefouten in 18 gevallen op de oude code. Een gerichte bronmutatie beproeft hernieuwde regelgebaseerde padfragmentatie.",
-          "sources": [
-            {
-              "path": "scripts/lib/proof-envelope.js",
-              "blob": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
-            },
-            {
-              "path": "test/proof-envelope-worktrees.test.js",
-              "blob": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
-            },
-            {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
-            }
-          ]
+          "path": "scripts/lib/pr-voorbereiding.js",
+          "blob": "2f53e0cd690df8601f769abcd0af4b12153c3c09"
         },
-        "consolidation": {
-          "outcome": "improved",
-          "summary": "Worktree-inspectie hergebruikt de bestaande gewijzigdePaden-lezer; tekst-Git-aanroepen delen de lokale raw-lezer.",
-          "remaining": "Geen tweede graaf, padparser of werkboomregister. Andere Git-afnemers worden niet als volledig gekwalificeerd gepresenteerd.",
-          "verification": "Bestaande deltapoort-, invoerspoor-, taakpreflight-, CLI- en kandidaatproeven blijven groen. Expliciete repositorybinding wordt ook onder vreemde Git-omgeving beproefd.",
-          "sources": [
-            {
-              "path": "scripts/lib/basis.js",
-              "blob": "e45732a72c5d63a6ac1eb2639a3e5cb2a7e1a5f3"
-            },
-            {
-              "path": "scripts/lib/proof-envelope.js",
-              "blob": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
-            },
-            {
-              "path": "test/proof-envelope-worktrees.test.js",
-              "blob": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
-            }
-          ]
+        {
+          "path": "scripts/lib/proof-envelope-cure.js",
+          "blob": "727448698f5da78d68597ad5f5d3aca430b563d8"
         },
-        "retirement": {
-          "outcome": "improved",
-          "summary": "De oude statusparser en dubbele tekstprocesaanroep zijn verwijderd; hun benodigde gedrag wordt met bestaande instrumenten behouden.",
-          "remaining": "Geen productcode of domeinverantwoordelijkheid verwijderd; algemene code retirement blijft open.",
-          "verification": "Speciale namen, hernoeming, verwijdering, ongevolgde en genegeerde bron, onafhankelijke scope en onleesbare bronnen worden met echte tijdelijke worktrees getoetst.",
-          "sources": [
-            {
-              "path": "scripts/lib/proof-envelope.js",
-              "blob": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
-            },
-            {
-              "path": "test/proof-envelope-worktrees.test.js",
-              "blob": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
-            },
-            {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
-            }
-          ]
-        }
-      },
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
-    },
-    {
-      "version": 1,
-      "taskId": "cure-test-discovery-paths",
-      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
-      "scope": [
-        "scripts/lib/proof-envelope.js",
-        "test/codearchitect-preflight.test.js",
-        "docs/cure.md",
-        "MUTATIES.json",
-        "test/proof-envelope-discovery.test.js"
-      ],
-      "sources": [
         {
           "path": "scripts/lib/proof-envelope.js",
-          "blob": "cebe97a76cb7b38695549f42c7765d60884afaf7"
+          "blob": "489d35074c7dad93f731a5562b782fe5e832fb4a"
         },
         {
-          "path": "test/codearchitect-preflight.test.js",
-          "blob": "33d2b19cbe46661a54212deba739c79962214e8b"
+          "path": "test/herhaalpakket.test.js",
+          "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
         },
         {
-          "path": "MUTATIES.json",
-          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+          "path": "test/proof-envelope-cure.test.js",
+          "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
+        },
+        {
+          "path": "CONSOLIDATIE.md",
+          "blob": "cc002b9ebbd64b0e4cdecb992ec44d44a3022082"
+        },
+        {
+          "path": "NORM.json",
+          "blob": "fac5049cdad2ac4de2a4fd23e6bdd80d3d92e6cc"
+        },
+        {
+          "path": "BEWIJSLUS.md",
+          "blob": "add84be0b89e05729501c8353ffe9f2284077840"
+        },
+        {
+          "path": "scripts/lib/voorbereidingsrapport.js",
+          "blob": "4af9459ef54f8d2b1970e3d7b56a40ae2fe9972a"
         }
       ],
       "assessments": {
         "debtReduction": {
           "decision": "planned",
-          "finding": "Referentiezoeker en historische testselectie splitsen Git-paduitvoer op nieuwe regels; zoekfouten kunnen als geen treffers worden behandeld.",
-          "rationale": "Breid de bestaande padbescherming uit in de taakcontext, zonder nieuw register of bewijsautoriteit. De onderzochte CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
-          "validationPlan": "Echte kleine repositories met speciale testnamen, letterlijke bronpaden, geen treffers, zoekfalen en gedeelde historie. Bestaande Envelope- en worktreeproeven behouden.",
+          "finding": "De huidige main bevat de eerste padreparatie en taakinspectie, maar mist latere kandidaatbinding, begrensde evolutieproeven en bescherming van worktree- en ontdekkingstrajecten.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
+            ".github/workflows/ci.yml",
+            "ARCHITECTUUR.md",
+            "BEWIJS.md",
+            "EXPERIENCEWERKT.json",
+            "FUNCTIES.md",
+            "MUTATIES.json",
+            "STILLEZING.json",
+            "docs/cure.md",
+            "scripts/codearchitect.js",
+            "scripts/herhaalpakket.js",
+            "scripts/lib/basis.js",
+            "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
-            "test/codearchitect-preflight.test.js",
-            "MUTATIES.json"
+            "test/herhaalpakket.test.js",
+            "test/proof-envelope-cure.test.js",
+            "CONSOLIDATIE.md",
+            "NORM.json",
+            "BEWIJSLUS.md",
+            "scripts/lib/voorbereidingsrapport.js"
           ]
         },
         "consolidation": {
           "decision": "planned",
-          "finding": "Gebruik dezelfde lokale Git-lezer en een gezamenlijke NUL-padlezing voor beide zoekroutes.",
-          "rationale": "Breid de bestaande padbescherming uit in de taakcontext, zonder nieuw register of bewijsautoriteit. De onderzochte CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
-          "validationPlan": "Echte kleine repositories met speciale testnamen, letterlijke bronpaden, geen treffers, zoekfalen en gedeelde historie. Bestaande Envelope- en worktreeproeven behouden.",
+          "finding": "De vernieuwde bronvoorbereiding en de CURE-kandidaatcontrole moeten één vaste voorpoort blijven; dubbele CI-omgevingsblokken en parallelle ketens zijn onjuist.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
+            ".github/workflows/ci.yml",
+            "ARCHITECTUUR.md",
+            "BEWIJS.md",
+            "EXPERIENCEWERKT.json",
+            "FUNCTIES.md",
+            "MUTATIES.json",
+            "STILLEZING.json",
+            "docs/cure.md",
+            "scripts/codearchitect.js",
+            "scripts/herhaalpakket.js",
+            "scripts/lib/basis.js",
+            "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
-            "test/codearchitect-preflight.test.js",
-            "MUTATIES.json"
+            "test/herhaalpakket.test.js",
+            "test/proof-envelope-cure.test.js",
+            "CONSOLIDATIE.md",
+            "NORM.json",
+            "BEWIJSLUS.md",
+            "scripts/lib/voorbereidingsrapport.js"
           ]
         },
         "retirement": {
           "decision": "planned",
-          "finding": "Verwijder dubbele historische commitlezingen en de twee regelgebaseerde padlezingen.",
-          "rationale": "Breid de bestaande padbescherming uit in de taakcontext, zonder nieuw register of bewijsautoriteit. De onderzochte CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
-          "validationPlan": "Echte kleine repositories met speciale testnamen, letterlijke bronpaden, geen treffers, zoekfalen en gedeelde historie. Bestaande Envelope- en worktreeproeven behouden.",
+          "finding": "De hoofdlijn heeft de factuurdatumtoets zelf gerepareerd; de overlappende oude testwijziging vervalt. Regelgebaseerde padlezing en herhaalde historische commitlezing verdwijnen alleen binnen de bewezen scope.",
+          "rationale": "Herbeoordeling van het integratieverschil na de externe merge van #828. Geen oorspronkelijke preflight-tijdstempel of onafhankelijke goedkeuring geclaimd.",
+          "validationPlan": "Behoud alle broncontroles van main; herhaal Envelope-, voorbereiding-, historie-, vergelijking-, transformatie-, retirement- en semantische proeven. Genereer registers via hun eigenaren en laat de bronpoort falen bij ontbrekend bewijs.",
           "sources": [
+            ".github/workflows/ci.yml",
+            "ARCHITECTUUR.md",
+            "BEWIJS.md",
+            "EXPERIENCEWERKT.json",
+            "FUNCTIES.md",
+            "MUTATIES.json",
+            "STILLEZING.json",
+            "docs/cure.md",
+            "scripts/codearchitect.js",
+            "scripts/herhaalpakket.js",
+            "scripts/lib/basis.js",
+            "scripts/lib/ci-beleidsgrens.js",
+            "scripts/lib/codearchitect-preflight-cli.js",
+            "scripts/lib/pr-voorbereiding.js",
+            "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
-            "test/codearchitect-preflight.test.js",
-            "MUTATIES.json"
+            "test/herhaalpakket.test.js",
+            "test/proof-envelope-cure.test.js",
+            "CONSOLIDATIE.md",
+            "NORM.json",
+            "BEWIJSLUS.md",
+            "scripts/lib/voorbereidingsrapport.js"
           ]
         }
       },
-      "inspectionCommit": "94bcbb3c2a59265d2c02a17b19330029b5de1ac7",
-      "inspectionSources": [
-        {
-          "path": "scripts/lib/proof-envelope.js",
-          "blob": "06f6e14859566fcc9cc4bf8e9ce25f635a9b0173"
-        },
-        {
-          "path": "test/codearchitect-preflight.test.js",
-          "blob": "ee638a3e9972a5e42180c11670bf975f9a926e3b"
-        },
-        {
-          "path": "docs/cure.md",
-          "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
-        },
-        {
-          "path": "MUTATIES.json",
-          "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
-        }
-      ],
       "results": {
         "debtReduction": {
           "outcome": "improved",
-          "summary": "Referentiezoeker en testhistorie behouden exacte NUL-gescheiden paden; leesfalen, onvolledige records en meerregelige zoekpatronen worden geweigerd.",
-          "remaining": "Letterlijke referenties zijn geen semantische afhankelijkheden; de bestaande contextlimieten bewijzen geen volledige testdekking.",
-          "verification": "148 gerichte tests zonder skips, waaronder 26 nieuwe ontdekkingsproeven. Eerste zestien tegenproeven gaven tien fouten op de oude code. Gerichte mutatie toetst terugkerende padfragmentatie.",
+          "summary": "Latere CURE-meetgrenzen en weigeringen sluiten aan op de actuele hoofdlijn; inspectie blijft verplicht voordat uitvoerende controles starten.",
+          "remaining": "Algemene oorzaakanalyse, onafhankelijke examens, portfolio-optimalisatie en langdurige effectiviteit blijven open. Lokale instrumentproeven zijn geen volledige productkwalificatie.",
+          "verification": "Gerichte integratieproeven in .release/cure/integration-tests-final.tap; eerdere bronmutaties zijn per exacte historische bron in MUTATIES.json geregistreerd. De volledige kandidaatvoorbereiding wordt afzonderlijk uitgevoerd.",
           "sources": [
             {
               "path": "scripts/lib/proof-envelope.js",
               "blob": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
             },
             {
-              "path": "test/proof-envelope-discovery.test.js",
-              "blob": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
+              "path": "scripts/lib/proof-envelope-candidate.js",
+              "blob": "5f8c800d0ae5851b3f7b9065b077e67a0a51da74"
             },
             {
-              "path": "MUTATIES.json",
-              "blob": "ff163f1babc6b390b58cd2a7e591a33bfb4a732f"
+              "path": "scripts/lib/pr-voorbereiding.js",
+              "blob": "140a27a130e3a004a115372b14b386df6f27a27c"
+            },
+            {
+              "path": "test/proof-envelope-candidate.test.js",
+              "blob": "f2f6a5a308abb00963347ae44dc85cb561d28e57"
+            },
+            {
+              "path": "test/proof-envelope-discovery.test.js",
+              "blob": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
             }
           ]
         },
         "consolidation": {
           "outcome": "improved",
-          "summary": "Referentie- en historiepadlezing delen de bestaande lokale Git-lezer; gemeenschappelijke commits worden eenmaal uitgelezen.",
-          "remaining": "Geen algemene repositorybrede Git-audit of nieuwe registratielaag.",
-          "verification": "Twee bronbestanden in dezelfde commit houden dezelfde historische test met precies een commitlezing; bestaande Envelope-, CLI-, kandidaat-, delta- en invoerspoorproeven blijven groen.",
+          "summary": "De bestaande bronfase omvat CURE-inspectie naast alle bestaande main-controles. Beide basisvariabelen delen één CI-omgevingsblok. Vergelijking, transformatie en historie hergebruiken bestaande Git- en bewijsinstrumenten.",
+          "remaining": "Geen algemene semantische consolidatie of onafhankelijke bewijsautoriteit toegevoegd; bronlabels bewijzen geen volledige garantie.",
+          "verification": "Voorbereidingsproeven controleren bronfasering, weigering, hergebruik en locks; semantische tegenvoorbeelden blijven behouden. De merge neemt de overige main-bronnen ongewijzigd over.",
           "sources": [
             {
-              "path": "scripts/lib/proof-envelope.js",
-              "blob": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
+              "path": "scripts/lib/pr-voorbereiding.js",
+              "blob": "140a27a130e3a004a115372b14b386df6f27a27c"
             },
             {
-              "path": "test/proof-envelope-discovery.test.js",
-              "blob": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
+              "path": ".github/workflows/ci.yml",
+              "blob": "c5d277ce939dbdfc9799a8ac900c047bb063498c"
+            },
+            {
+              "path": "test/pr-voorbereiding.test.js",
+              "blob": "212f5b33f425d8ab21f8f405e1e5964008cfe0c5"
+            },
+            {
+              "path": "test/cure-semantiek.test.js",
+              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
             }
           ]
         },
         "retirement": {
           "outcome": "improved",
-          "summary": "Twee regelgebaseerde padlezingen en herhaalde historische commitlezingen zijn verwijderd.",
-          "remaining": "Geen productcodeverwijdering; algemene veilige retirement blijft open.",
-          "verification": "Echte tijdelijke repositories bewaken bestaande contextuitvoer, bijzondere bestandsnamen en bronpadliteraliteit; foutinjecties bewaken weigering bij onbekende uitvoer.",
+          "summary": "De overlappende factuurtestwijziging is vervangen door de bestaande main-oplossing; oude padlezingen en dubbele historische lezingen verdwijnen. Geen productcomponent is verwijderd.",
+          "remaining": "Algemene veilige productretirement blijft open; volledige bestandsverwijdering via recepten vereist afzonderlijke garanties op basis en kandidaat.",
+          "verification": "Main-factuurtest behouden op bytes; gerichte discovery- en retirementproeven controleren behoud en weigering. Samengevoegde mutatieregistraties behouden hun historische bronbinding en zijn geen nieuwe meting.",
           "sources": [
+            {
+              "path": "test/lidfactuur.test.js",
+              "blob": "1a5557b36f8ef20c44b087f895304b8fa355530f"
+            },
             {
               "path": "scripts/lib/proof-envelope.js",
               "blob": "432cbd3b7bfda133406e5498751940ba6edfdf3a"
@@ -2495,13 +676,16 @@
               "blob": "3f48bc5f5c54b5fd921012bc7f67c021f3e7626d"
             },
             {
-              "path": "docs/cure.md",
-              "blob": "4558162a7279c125779c0812c909f867ccf73f51"
+              "path": "test/herhaalretirement.test.js",
+              "blob": "9f7a705e087a7d4b525c20f5696d87c9b3f15f30"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "e333bc4024841de757a138d5c3bc0cdaa39d9dfd"
             }
           ]
         }
-      },
-      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
+      }
     }
   ]
 }

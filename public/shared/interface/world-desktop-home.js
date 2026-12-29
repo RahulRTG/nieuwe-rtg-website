@@ -62,7 +62,7 @@
       var greeting = U.el('header', 'wd-greeting'), welcome = U.el('h1'), calendar = U.el('time'), name = '';
       greeting.appendChild(welcome); greeting.appendChild(calendar); greeting.appendChild(U.copy(U.el('p'), world === 'foundation' ? 'free' : 'tagline'));
       loadingHeader.replaceWith(greeting);
-      /* Beginscherm zonder eigen rij: werkstukken bij de kop. */
+      /* Geen eigen rij: werkstukken bij de kop. */
       if (!d.body.classList.contains('ds-wereldwerkruimte')) greeting.append(root.querySelector('.wd-workpieces'));
       library.removeAttribute('aria-busy');
       function greet() {

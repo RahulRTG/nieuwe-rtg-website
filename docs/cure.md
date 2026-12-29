@@ -1292,3 +1292,11 @@ Schuldreductie: een opgegeven oorzaakproef kan niet meer worden genegeerd.
 Consolidatie: bestaande vergelijking en receptuitvoerder vormen één begrensde
 cyclus zonder nieuwe motor of registratie. Retirement: geen productverwijdering
 binnen deze koppeling; de bestaande verwijdergaranties blijven gelden.
+
+
+De gerichte mutatie schakelt uitsluitend de oorzaakweigering uit. Op broncommit
+`f3bd8f2e3` meet de bestaande mutatiemotor 48 groen / drie rood / 48 groen,
+zonder skips: weerlegging, onbekend bewijs en budgetuitputting worden ontdekt.
+De brongebonden registratie staat in `MUTATIES.json`, met artefacten in
+`../cure-causal-recipe-proof/`. Eerdere transformatie-mutaties blijven
+historische kwalificaties van hun eigen bronbeelden.

@@ -395,3 +395,5 @@ De definitieve gerichte reeks slaagt: **8 toetsen zonder mislukkingen of skips**
 CURE: schuldreductie sluit verlies van vervolgwerk bij een late bevestiging. Consolidatie gebruikt dezelfde editor, bewaarroute, revisie en contextaansluiting. Retirement vervangt drie onvoorwaardelijke afsluitingen door één inhoudsgebonden afronding. De preflight houdt contextonbekenden. Andere apps, native kwalificatie en de overige fases van WIDGETWERKPLEKKEN.md blijven open. Geen merge of uitrol.
 
 Build en afgeleide inventarissen zijn vernieuwd; de bestaande appbeelden zijn hergebruikt. **27 taalbewijstoetsen** slagen zonder skips. Algemene broncontrole (`Alles in orde`), deltapoort, ontwerpsysteemcontrole en `git diff --check` slagen. Dit blijft lokale deelkwalificatie; de volledige voorbereiding wordt op de schone kandidaat afzonderlijk uitgevoerd.
+
+De betrokken Experience-bronhash is opnieuw gemeten en de bestaande broninventarissen behouden hun invoersporen. **31 gerichte registertoetsen** slagen zonder skips. Alleen de bronhash en meetstempels veranderen; geen norm, inventarisinhoud of gereedheidsstatus is aangepast.

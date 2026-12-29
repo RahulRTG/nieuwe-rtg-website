@@ -3,14 +3,14 @@
   'use strict';
   w.RTGWidgetLive = function (app, root, o) {
     var U = w.RTGDesktopUI, T = w.RTGWidgetCopy, offset = o.state.offset || 0, revision = 0;
-    var timer = null, destroyed = false, blocked = false, busy = false, queued = false;
+    var timer = null, destroyed = false, blocked = false, busy = false, queued = false, lijstje = null;
     function schedule() {
       clearTimeout(timer);
       if (!destroyed && !blocked && !d.hidden) timer = setTimeout(background, 30000);
     }
     function background() {
       if (destroyed || blocked || d.hidden || !root.isConnected) return;
-      if (root.contains(d.activeElement) || root.querySelector('details[open]') || !root.getClientRects().length) { schedule(); return; }
+      if (root.contains(d.activeElement) || lijstje && lijstje.open || !root.getClientRects().length) { schedule(); return; }
       load(true, true);
     }
     var ui = w.RTGWidgetSurfaces(app, root, { state:o.state, compact: o.compact, open: o.open, days: function () { return offset; },
@@ -37,7 +37,7 @@
         /* En terug: Rahul krijgt de vraag over DEZE app, langs zijn ene ingang. */
         var R = w.RTGMetgezel && w.RTGMetgezel.rahul ? w.RTGMetgezel.rahul : w.RTGVraag;
         if (R) { var v = ui.button('rahul', function () { R(T('rahulVraag').replace('{app}', app.name)); }, 'wd-text-button'); meer.appendChild(v); }
-        root.appendChild(meer);
+        root.appendChild(meer); lijstje = meer;
       });
     }
     function load(fresh, quietly) {
@@ -45,12 +45,12 @@
       if (busy) { if (!quietly) { queued = true; revision++; } return; }
       busy = true; clearTimeout(timer);
       var version = ++revision;
-      if (!quietly) { root.textContent = ''; root.dataset.state = 'loading'; delete root.dataset.contentState;
+      if (!quietly) { lijstje = null; root.textContent = ''; root.dataset.state = 'loading'; delete root.dataset.contentState;
         root.appendChild(ui.copy('p', 'wd-widget-empty', 'loading')); }
       o.run('desktop.widget.read', { id: app.id, offset: offset, fresh: fresh }).then(function (j) {
         if (version !== revision || !root.isConnected) return;
         if (quietly && root.contains(d.activeElement)) return;
-        ui.render(j); root.dataset.state = 'ready'; blocked = false;
+        ui.render(j); lijstje = null; root.dataset.state = 'ready'; blocked = false;
         var time = U.el('time', 'wd-widget-updated'), at = new Date(j.widgetReadAt); time.dateTime = at.toISOString();
         time.textContent = T('current') + ' ' + new Intl.DateTimeFormat(d.documentElement.lang || 'nl', { hour: '2-digit', minute: '2-digit' }).format(at);
         root.appendChild(time); doen();

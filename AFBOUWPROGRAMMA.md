@@ -42,7 +42,7 @@ vrijgave, geen werkelijke documentopslag of volledige releasekwalificatie.
 
 Kwalificatie op `8ed62f73c`: twintig experience-coverage- en codegrenstoetsen
 slagen, nul skips; deltapoort tegen `cf8fc2ef9` groen. De poortmodule groeit van
-7505 naar 7723 bytes, onder 10240; geen normwijziging. BEWIJS.md is gegenereerd
+7505 naar 7729 bytes, onder 10240; geen normwijziging. BEWIJS.md is gegenereerd
 en EXPERIENCEWERKT.json wijzigt uitsluitend zijn bronhash. De volledige lokale
 voorbereiding kon niet starten: het gedeelde slot behoort aan de nog actieve
 voorbereiding van de werkboom van 28 december (PID 7545). Dat slot is niet

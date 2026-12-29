@@ -33,7 +33,7 @@ const MOET = 'Uw school laat een collega meelezen voordat de klas een module zie
 
 module.exports = (sctx, { zoek }) => {
   const { router, save, nu, schoon, eigenVeld, klasVan, schoolVan, personeelVan, K, S } = sctx;
-  const schoolVanKlas = (k) => (k.schoolCode ? eigenVeld(S(), k.schoolCode) || null : null);
+  const { schoolVanKlas, wie } = require('./vraag-bank')({ S, eigenVeld });
 
   router.post('/school/module/meelees-vraag', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
@@ -43,10 +43,9 @@ module.exports = (sctx, { zoek }) => {
     if (!m) return res.status(404).json({ error: 'Module niet gevonden.' });
     if (!m.stukken.length) return res.status(400).json({ error: 'Er zit nog niets in deze module.' });
     if (geldt(m)) return res.json({ ok: true, ongewijzigd: true, meelees: standVan(m) });
-    const tok = String(req.body.leraarToken || req.body.personeelToken || req.body.beheerToken || '');
-    const p = Object.values(sch.personeel || {}).find(x => x.token === tok);
     if (m.meelees && !m.meelees.oordeel) return res.json({ ok: true, ongewijzigd: true, meelees: standVan(m) });
-    m.meelees = { vraag: { door: p ? p.id : null, naam: p ? p.naam : k.leraar || 'Directie', at: nu() }, oordeel: null };
+    const w = wie(k, req.body);
+    m.meelees = { vraag: { door: w.id, naam: w.naam || k.leraar || 'Directie', at: nu() }, oordeel: null };
     save();
     res.json({ ok: true, meelees: standVan(m) });
   });

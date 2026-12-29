@@ -34,7 +34,7 @@ module.exports = ({ S, eigenVeld }) => {
   function wie(k, body) {
     const s = schoolVanKlas(k), tok = String(body.leraarToken || body.personeelToken || body.beheerToken || '');
     const p = s && tok ? Object.values(s.personeel || {}).find(x => x.token === tok) : null;
-    return { directie: !!s && s.token === tok, naam: p ? p.naam : '' };
+    return { directie: !!s && s.token === tok, naam: p ? p.naam : '', id: p ? p.id : null };
   }
   const magWijzigen = (k, q, w) => w.directie || q.klas === k.code;
 

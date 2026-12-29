@@ -124,11 +124,7 @@ test('DE TWEE ASSEN WORDEN NOOIT OPGETELD: een onbekende meting blokkeert geen v
      die twee assen meten verschillende dingen. Wat zo'n contract NIET mag, is
      ergens `gemeten` claimen; dat vangt de poort hierboven. Zonder dit onderscheid
      zou het werk aan de verklaring wachten op een proef die er niet komt. */
-  /* Uit het register gekozen en niet vast ingevuld: '/api/agenda/bewaar' stond hier
-     tot de proef er op 29 december 2026 wel bij kwam. */
-  const blind = Object.values(require('../IDEMPROEF.json').perRoute).map(r => r.pad)
-    .find(p => gevolg.gevolgVan(p).graad === 'onbekend');
-  assert.ok(blind, 'elk pad is gemeten; dan is dit onderscheid niet meer te toetsen');
+  const { ONGEMETEN: blind } = require('./lib/ongemetenpad');
   assert.strictEqual(gevolg.gevolgVan(blind).graad, 'onbekend', 'dit pad hoort ongemeten te zijn');
   const c = {
     capability: blind,

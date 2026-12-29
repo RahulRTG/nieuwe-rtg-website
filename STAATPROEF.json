@@ -1,33 +1,37 @@
 {
  "stempel": {
-  "op": "2026-09-29T19:04:22.922Z",
-  "commit": "4c9e9b53d",
+  "op": "2026-12-29T00:35:03.291Z",
+  "commit": "da9db53d1e",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/staatproef-route.js",
-  "node": "v22.22.2"
+  "node": "v26.15.1"
  },
  "uitleg": "Per route drie vingerafdrukken rond twee gelijke oproepen. De eerste oproep IJKT: bewoog de toestand niet, dan is er over deze route niets te zeggen en staat alles op ongemeten. Een route die hier NIET in staat is niet beproefd. De rijen STAPELEN over rondes heen: elke rij draagt zijn eigen op-stempel, een nieuwe ronde hermeet eerst wat geen rij heeft en dan de oudste. Zie scripts/lib/staatproef.js voor de grens.",
- "nietBeproefbaar": 772,
+ "nietBeproefbaar": 858,
  "redenenNietBeproefbaar": [
   {
    "reden": "geen bewakerslaag (bewaking zit in de handler, bijv. een capability-token)",
-   "aantal": 560
+   "aantal": 609
+  },
+  {
+   "reden": "lichaamssleutel: gezinsPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
+   "aantal": 67
   },
   {
    "reden": "objectpoort: huisAuth -- eigenaarschap van een object uit het lichaam; zonder bestaand object van een ander is 404 het enige antwoord",
    "aantal": 62
   },
   {
-   "reden": "lichaamssleutel: gezinsPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
-   "aantal": 59
-  },
-  {
    "reden": "objectpoort: huisPoort -- eigenaarschap van een object uit het lichaam; zonder bestaand object van een ander is 404 het enige antwoord",
-   "aantal": 44
+   "aantal": 46
   },
   {
    "reden": "lichaamssleutel: rtfPoort -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
+   "aantal": 19
+  },
+  {
+   "reden": "geenBewaker: mw -- geen autorisatielaag -- alleen een rem of cache",
    "aantal": 17
   },
   {
@@ -40,10 +44,14 @@
   },
   {
    "reden": "geenBewaker: mw+mw -- geen autorisatielaag -- alleen een rem of cache",
+   "aantal": 8
+  },
+  {
+   "reden": "geenBewaker: actueleOnboarding -- geen autorisatielaag -- alleen een rem of cache",
    "aantal": 3
   },
   {
-   "reden": "lichaamssleutel: mw+arrivalPassAuth -- de sleutel staat in het lichaam en niet in de kop, dus rollen kruisen meet niets",
+   "reden": "verzoeksignatuur: mailpoort -- de HMAC is aan lichaam, event-id en tijd gebonden; een bearer kruisen meet dit niet, de eigen HTTP-proef tekent het verzoek",
    "aantal": 2
   },
   {
@@ -51,28 +59,28 @@
    "aantal": 1
   }
  ],
- "routesGevonden": 5146,
+ "routesGevonden": 5561,
  "gemeten": {
-  "routesMetRol": 4374,
+  "routesMetRol": 4703,
   "beoordeeld": 3409,
-  "versGemeten": 4374,
-  "oproepen": 8762,
+  "versGemeten": 2,
+  "oproepen": 4,
   "state": 412,
   "sideEffect": 412,
-  "rollback": 2996,
-  "rollbackGezakt": 1,
+  "rollback": 2997,
+  "rollbackGezakt": 0,
   "idemBewezen": 410,
   "idemGezakt": 2,
   "ongemeten": 987,
-  "tokensHernieuwd": 7,
+  "tokensHernieuwd": 0,
   "blindeRondes": 0,
-  "collectiesInVingerafdruk": 167,
+  "collectiesInVingerafdruk": 165,
   "ruisCollecties": 6,
   "tijdruisCollecties": 3,
   "naloopruisCollecties": 3,
   "stilleRondes": 3,
   "stilteMs": 11000,
-  "begrenzing": 20000
+  "begrenzing": 0
  },
  "omgevingsruis": [
   "apiSpoor",
@@ -97,13 +105,12 @@
   "kosten",
   "rtgai",
   "wacht",
-  "ledenSites",
+  "appstore",
   "veilig"
  ],
  "inStilteSomsBewogen": [
   "beleidsmotor",
-  "kosten",
-  "ledenSites",
+  "appstore",
   "veilig"
  ],
  "perRoute": [
@@ -70114,13 +70121,11 @@
    ],
    "state": "ongemeten",
    "sideEffect": "ongemeten",
-   "rollback": "GEZAKT",
+   "rollback": "bewezen",
    "idempotentie": "ongemeten",
-   "collecties": [
-    "techniek"
-   ],
-   "reden": "geweigerd (status 400) en de toestand veranderde toch, ook bij de herhaling: techniek",
-   "op": "2026-09-29T19:04:22.864Z"
+   "collecties": [],
+   "reden": "geweigerd (status 400) en er bleef niets staan",
+   "op": "2026-12-29T00:35:03.190Z"
   },
   {
    "methode": "POST",
@@ -70139,7 +70144,7 @@
    ],
    "reden": "bevestigd, en gemeten welke collecties bewogen (1)",
    "idemReden": "de herhaling liet de toestand ongemoeid terwijl de eerste oproep hem wel bewoog",
-   "op": "2026-09-29T19:04:22.864Z"
+   "op": "2026-12-29T00:35:03.190Z"
   },
   {
    "methode": "POST",

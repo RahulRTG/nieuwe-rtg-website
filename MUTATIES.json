@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T10:13:42.103Z",
-    "commit": "c99db9c19",
+    "op": "2026-12-29T11:20:38.540Z",
+    "commit": "03646eefe",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -16022,6 +16022,14 @@
       "module": "server/kern/neiging/ladder.js",
       "operator": "===->!==#0",
       "gezakt": 6,
+      "geprobeerd": 1
+    },
+    "niets-bedacht.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/zorgpolis.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "nieuwe-endpoints.test.js": {

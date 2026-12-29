@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4014 bestanden en 27402 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4015 bestanden en 27403 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 4014 |
-| losse beweringen (`test(...)`) | 27402 |
+| toetsbestanden | 4015 |
+| losse beweringen (`test(...)`) | 27403 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 935 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 34 |
-| niets van beide | 355 |
+| niets van beide | 356 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3482,7 +3482,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-572 bestanden, 1133 beweringen.
+573 bestanden, 1134 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4012,6 +4012,7 @@ toets omvalt.
 | `widget-bestand-bronsignaal.e2e.js` | 1 | -- | Documentwidgets volgen bevestigde kluiswijzigingen terwijl een ander document open blijft. |
 | `widget-bestand-hervatten.e2e.js` | 1 | -- | Documentwidgets openen de echte kluisbron; geen tweede editor of opslag. |
 | `widget-edge-binding.e2e.js` | 1 | -- | Real Edge register, Blikveld, runtime and Rahul projection; probe module. |
+| `widget-foodcourt-hervatten.e2e.js` | 1 | -- | Restaurantkeuze uit de widget gebruikt de bestaande Food Court-bron. |
 | `widget-gesprek-hervatten.e2e.js` | 1 | -- | De widget hervat de bestaande communicatiebron; verzenden blijft bij het gesprek. |
 | `widget-native-close.e2e.js` | 1 | -- | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
 | `widget-native-create.e2e.js` | 1 | -- | Real runtime/composer and account HTTP storage; probe app, not full-app qualification. |

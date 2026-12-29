@@ -61,6 +61,10 @@
         var list = array(j, app.id === 'table' ? 'events' : 'restaurants');
         list.slice(0, 2).forEach(function (x) {
           var target = row(x.naam, [x.stad || x.locatie, x.keuken || x.datum, app.id === 'table' && Number.isInteger(x.gastenAantal) ? x.gastenAantal + ' ' + T(x.gastenAantal === 1 ? 'guest' : 'guests') : ''].filter(Boolean).join(' · '));
+          if (app.id === 'foodcourt' && /^[a-zA-Z0-9_-]{1,100}$/.test(x.code || '')) {
+            var restaurant = button('resumeRestaurant', function () { o.open({ restaurantCode: x.code }); }, 'wd-text-button');
+            restaurant.dataset.resumeRestaurant = x.code; restaurant.setAttribute('aria-label', T('resumeRestaurant') + ': ' + (x.naam || '')); target.appendChild(restaurant);
+          }
           if (app.id === 'table' && /^[a-f0-9]{8}$/.test(x.id || '')) {
             var b = button('resumeOccasion', function () { o.open({ occasionId: x.id }); }, 'wd-text-button');
             b.dataset.resumeOccasion = x.id; b.setAttribute('aria-label', T('resumeOccasion') + ': ' + (x.naam || '')); target.appendChild(b);

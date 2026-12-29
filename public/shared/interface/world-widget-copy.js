@@ -17,6 +17,7 @@
     notesEmpty: ['Maak ruimte voor uw volgende idee of taak.', 'Make room for your next idea or task.'],
     tripEmpty: ['Uw volgende reis begint met een idee.', 'Your next journey starts with an idea.'],
     resumeOccasion: ['Open gelegenheid', 'Open occasion'],
+    resumeRestaurant: ['Bekijk vrije tafels', 'View available tables'],
     guest: ['gast', 'guest'],
     guests: ['gasten', 'guests'],
     resumeRelation: ['Open eigen relatie', 'Open own relationship'],

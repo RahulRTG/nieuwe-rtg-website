@@ -10,6 +10,7 @@ module.exports = (ctx) => {
   /* Een bewaarde kopie is geen zelfstandig raadpleegrecht. Oude boekingen
      zonder herkomst worden niet automatisch aan een nieuwe toestemming
      gekoppeld. Intrekken, verlopen en bijwerken sluiten de oude kopie. */
+  const annuleren = ctx.annuleren = ctx.annuleren || require('./annuleren')(ctx);
   const gedeeldeIntake = require('./intakebron')(ctx).voorBoeking;
   const zorgBevoegd = require('./bevoegdheid')(ctx);
   const casusToegang = require('./casus')(ctx);
@@ -42,7 +43,7 @@ module.exports = (ctx) => {
         // of het lid toestaat dat deze aanbieder iets vastlegt; alleen voor wie het ook mag
         vastleggen: bevoegd && typeof ctx.vastleggingActief === 'function' && !!ctx.vastleggingActief(x.key, x.aanbiederId)
       }; });
-    return { ok: true, datum, aanbieder: eigen[0].naam, behandelaars, afspraken,
+    return { ok: true, datum, aanbieder: eigen[0].naam, behandelaars, afspraken, ...annuleren.zaakBeeld(eigen, actor),
       metingen: Object.entries(ctx.meetbaar || {}).map(([id, o]) => ({ id, label: o.label, eenheid: o.eenheid })) };
   }
 
@@ -55,6 +56,8 @@ module.exports = (ctx) => {
       return { status: 403, error: 'Uw persoonlijke bevoegdheid voor deze afspraak is niet vastgesteld.' };
     if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd.' };
     if (!bk.paid) return { status: 409, error: 'Deze afspraak is nog niet betaald.' };
+    // afronden sluit het annuleren af: dat kan dus niet vooraf
+    if (bk.datum > vandaag()) return { status: 409, error: 'Die afspraak moet nog komen.' };
     bk.status = 'afgerond';
     bk.afgerondOp = nu();
     save();
@@ -103,7 +106,7 @@ module.exports = (ctx) => {
           id: p.id, demonstratie: p.demonstratie === true, naam: p.naam, beschrijving: p.beschrijving, prijs: p.prijs,
           aanbiederNaam: a ? a.naam : '', behandelingNaam: b ? b.naam : '', duurMin: b ? b.duurMin : 0,
           tijden: b ? (b.tijden || []) : [], hotelNaam: p.hotelNaam, nachten: p.nachten,
-          bespaar: Math.max(0, los - p.prijs)
+          bespaar: Math.max(0, los - p.prijs), annuleerUren: annuleren.termijnVan(a)
         };
       })
     };
@@ -142,7 +145,8 @@ module.exports = (ctx) => {
     return {
       ok: true,
       pakketten: C.bak('carePakketBoekingen').filter(x => x.key === key && x.status !== 'geannuleerd').slice(0, 20)
-        .map(x => ({ ref: x.ref, naam: x.naam, hotelNaam: x.hotelNaam, nachten: x.nachten, datum: x.datum, tijd: x.tijd, prijs: x.prijs, paid: x.paid, status: x.status }))
+        .map(x => ({ ref: x.ref, naam: x.naam, hotelNaam: x.hotelNaam, nachten: x.nachten, datum: x.datum, tijd: x.tijd, prijs: x.prijs, paid: x.paid, status: x.status,
+          behandelingWeg: C.kijk('careBoekingen').some(b => b.ref === x.careRef && b.key === key && b.status === 'geannuleerd') }))
     };
   }
 

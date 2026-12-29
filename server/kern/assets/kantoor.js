@@ -1,10 +1,13 @@
-/* Shared-assets (deelmodule): hertaxatie, het kantooroverzicht, terugkoop uitbetalen en de service-fees.
+/* Shared-assets (deelmodule): hertaxatie, het kantooroverzicht, en de service-fees.
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/assets.js. */
 const tijdzone = require('../tijdzone');
-const UIT_MAX = 5000; // euro per boeking, kern/pay/stand.js#MAX_CENTEN
 module.exports = (ctx) => {
   const { vastleggen, db, save, schoon, notify, pay, ONDERHOUD_DAGEN, nu, lijsten, objectVan, ticketWaarde,
     prijsAccessVan, prijsAssetVan, serviceFeeVan, actieveVan, bezetVan, kasAdd } = ctx;
+  // uitbetalen of afwijzen staat in ./terugkoop.js; de opslag blijft hier
+  const { regel, ...terugkoop } = require('./terugkoop')(ctx, {
+    verzoekVan: id => { lijsten(); return db.data.assetTerugkoop.find(x => x.id === String(id || '')); },
+    ticketVan: id => { lijsten(); return db.data.assetTickets.find(x => x.id === id); } });
   function assetHertaxeer(assetIdIn, waardeIn, wie) {
     lijsten();
     const a = objectVan(assetIdIn);
@@ -39,43 +42,13 @@ module.exports = (ctx) => {
           verkocht: bezet.length, access: bezet.filter(t => t.smaak === 'access').length, asset: bezet.filter(t => t.smaak === 'asset').length,
           kas: Math.round((db.data.assetKas[a.id] || 0) / 100),
           wachtenden: db.data.assetWachtlijst.filter(w => w.assetId === a.id).length,
-          terugkoopOpen: db.data.assetTerugkoop.filter(v => v.assetId === a.id && v.status === 'aangevraagd').map(v => ({ id: v.id, codenaam: v.codenaam, waarde: v.waarde, uiterlijk: v.uiterlijk })),
+          terugkoopOpen: db.data.assetTerugkoop.filter(v => v.assetId === a.id && v.status === 'aangevraagd').map(regel),
+          taxatie: a.taxatie ? { door: a.taxatie.door, at: a.taxatie.at, vorige: a.taxatie.vorige } : null,
           // wat er dit jaar nog te verhuren valt: 365 minus geboekt minus onderhoud
           restdagen: Math.max(0, 365 - geboekt - ONDERHOUD_DAGEN)
         };
       })
     };
-  }
-  // een terugkoop uitbetalen: de Tik gaat eruit, het ticket valt terug in de pool
-  async function assetTerugkoopUit(verzoekIdIn, wie) {
-    lijsten();
-    const v = db.data.assetTerugkoop.find(x => x.id === String(verzoekIdIn || '') && x.status === 'aangevraagd');
-    if (!v) return { status: 404, error: 'Terugkoopverzoek niet gevonden (of al uitbetaald).' };
-    /* EERST BETALEN, DAN PAS "UITBETAALD". Dit stond andersom, met een lege catch
-       eromheen: 20.000 euro heette uitbetaald terwijl het lid niets kreeg. De
-       idem-sleutel maakt een tweede tik veilig. */
-    let b;
-    try { b = await pay.huisUit({ aanCodenaam: v.codenaam, centen: v.waarde * 100, oms: 'Terugkoop ' + v.assetNaam + ' (RTG Asset)', idem: 'terugkoop-' + v.id }); }
-    catch (e) { b = { error: e.message }; }
-    if (!b || !b.ok) {
-      return { status: 409, error: 'Niet uitbetaald; het verzoek blijft open. ' + (v.waarde > UIT_MAX
-        ? 'RTG Pay boekt hooguit € ' + UIT_MAX + ' per keer en dit is € ' + v.waarde + '.' : (b && b.error) || 'RTG Pay gaf geen antwoord.') };
-    }
-    // na het wachten opnieuw lezen: een gelijktijdige tik of een ververste werkkopie kan eerst zijn geweest
-    let was = false;
-    const boek = () => {
-      const v = db.data.assetTerugkoop.find(x => x.id === String(verzoekIdIn));
-      if (!v) throw new Error('Het betaalde terugkoopverzoek ontbreekt bij de vastlegging.');
-      if (v.status !== 'aangevraagd') { was = true; return; }
-      const t = db.data.assetTickets.find(x => x.id === v.ticketId);
-      v.status = 'uitbetaald'; v.uitbetaaldAt = nu(); v.door = schoon(wie, 40) || 'RTG-kantoor';
-      if (t) { t.status = 'uitgestapt'; t.uitstap = { waarde: v.waarde, at: nu(), soort: 'terugkoop' }; }
-      kasAdd(v.assetId, -v.waarde * 100);
-    };
-    if (vastleggen) { const mis = await vastleggen(boek); if (mis) return mis; } else { boek(); save(); }
-    if (was) return { ok: true, herhaald: true, waarde: v.waarde };
-    notify(v.key, { icon: 'betalen', title: 'Terugkoop uitbetaald: ' + v.assetNaam, body: 'De Tik van € ' + v.waarde + ' staat in uw tegoed. Het ticket is terug in de pool.', scope: 'assets' });
-    return { ok: true, waarde: v.waarde, verzoek: db.data.assetTerugkoop.find(x => x.id === v.id) };
   }
   // de jaarlijkse servicefee innen: per actief ticket een keer per jaar, naar de poolkas
   async function assetFeesInnen(wie) {
@@ -155,5 +128,5 @@ module.exports = (ctx) => {
       ...(vastleggen ? {} : { vastgelegd: false, waarom: 'deze opstelling heeft geen duurzame bundel' }) };
   }
 
-  return { assetHertaxeer, assetKantoor, assetTerugkoopUit, assetFeesInnen };
+  return { assetHertaxeer, assetKantoor, ...terugkoop, assetFeesInnen };
 };

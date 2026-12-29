@@ -27601,22 +27601,6 @@
    },
    "watErMoetKomen": "de proef kwam hier niet bij: \"Concept niet gevonden.\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
   },
-  "POST /api/office/asset/terugkoop": {
-   "mutatieId": "office.asset.terugkoop",
-   "herkomst": "afgeleid",
-   "semantiek": {
-    "klasse": "onbekend"
-   },
-   "toegang": {
-    "klasse": "AUTHENTICATED"
-   },
-   "stand": "BLOCKED_BY_TEST_FIXTURE",
-   "afgetekend": {
-    "door": "scripts/mutatiecontract.js --afleiden, op grond van de gemeten hindernis; geen mens heeft deze route gelezen",
-    "op": "2026-12-27"
-   },
-   "watErMoetKomen": "de proef kwam hier niet bij: \"Terugkoopverzoek niet gevonden (of al uitbetaald).\". Bouw die toestand in scripts/lib/idemwereld.js voordat deze route iets over zijn duplicaatgedrag kan zeggen."
-  },
   "POST /api/office/asset/waarde": {
    "mutatieId": "office.asset.waarde",
    "herkomst": "afgeleid",

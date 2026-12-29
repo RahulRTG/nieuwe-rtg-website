@@ -26,19 +26,15 @@ module.exports = (octx) => {
      ticketwaarde, de uitstapwaarde en de prijzen van beide smaken (Access
      25% van de ticketwaarde, Asset ticketwaarde + 15%) schuiven automatisch
      mee; de pool-leden krijgen direct bericht. */
-  app.post('/api/office/asset/waarde', officeAuth, (req, res) => {
-    const r = kern.assetsKantoor.assetHertaxeer(req.body.assetId, req.body.waarde, 'RTG-kantoor');
+  /* Op naam: de taxatie bepaalt wat een terugkoop uitbetaalt, dus de gedeelde code zet haar niet. */
+  app.post('/api/office/asset/waarde', kern.kluisAuth, (req, res) => {
+    const r = kern.assetsKantoor.assetHertaxeer(req.body.assetId, req.body.waarde, req.officeKey);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
   // het poolbestuur: verkoop, poolkas, wachtlijst, open terugkopen en restdagen
   app.post('/api/office/asset/overzicht', officeAuth, (req, res) => res.json(kern.assetsKantoor.assetKantoor()));
-  // een terugkoop uitbetalen (uiterlijk binnen het venster van dertig dagen)
-  app.post('/api/office/asset/terugkoop', officeAuth, async (req, res) => {
-    const r = await kern.assetsKantoor.assetTerugkoopUit(req.body.verzoekId, 'RTG-kantoor');
-    if (r.error) return res.status(r.status).json({ error: r.error });
-    res.json(r);
-  });
+  // een terugkoop uitbetalen of afwijzen: routes/kantoren/terugkoop.js
   /* De aanvragen van Shared Assets: een mens van RTG OP NAAM beoordeelt
      (kern/assets/aanvraag.js). De sleutel komt uit de kantoorsessie, nooit uit
      het lijf; de gedeelde code heeft er geen en wordt geweigerd. */

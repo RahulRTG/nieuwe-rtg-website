@@ -75,14 +75,15 @@
           '</div>'+
           (a.status === 'afgerond' ? '<span class="pill g">'+T('pd.zb.klaar','Afgerond')+'</span>'
             : a.status === 'nietVerschenen' ? '<span class="pill">'+T('pd.zb.gemist','Niet verschenen')+'</span>'
-            : '<button class="abtn" data-zbklaar="'+esc(a.ref)+'">'+T('pd.zb.afronden','Afronden')+'</button>')+
+            : zbData.datum > new Date().toISOString().slice(0, 10) ? '' : '<button class="abtn" data-zbklaar="'+esc(a.ref)+'">'+T('pd.zb.afronden','Afronden')+'</button>')+
           '</div>'+zbExtra(a)).join('')
         : '<div class="s-121iqeb">'+T('pd.zb.leeg','Geen afspraken op deze dag.')+'</div>')+
       '</div>';
     }).join('');
     wrap.innerHTML = '<div class="card"><div class="k">'+esc(zbData.aanbieder || '')+'</div>'+
-      '<div class="row s-171yguq">'+dagen.join('')+'</div></div>' + perBehandelaar + zbGemistKaart();
+      '<div class="row s-171yguq">'+dagen.join('')+'</div></div>' + perBehandelaar + zbGeldKaart() + zbGemistKaart();
     koppelZbExtra(wrap);
+    koppelZbGeld(wrap);
     wrap.querySelectorAll('[data-zbdag]').forEach(b => b.addEventListener('click', () => { zbDatum = b.dataset.zbdag; laadZorgbalie(); }));
     wrap.querySelectorAll('[data-zbklaar]').forEach(b => b.addEventListener('click', async () => {
       try { await API.call('/supplier/care/afronden', { ref: b.dataset.zbklaar }); toast(T('pd.zb.klaar','Afgerond') + ' '); laadZorgbalie(); }
@@ -91,7 +92,8 @@
   }
   /* Onder een afspraak die er al is (vandaag of eerder): niet verschenen, en een
      meting vastleggen als het lid dat aan deze aanbieder heeft toegestaan. */
-  function zbExtra(a){
+  const zbExtra = a => zbNu(a) + zbTerug(a);
+  function zbNu(a){
     if (zbData.datum > new Date().toISOString().slice(0, 10) || a.status === 'nietVerschenen') return '';
     const weg = a.status === 'afgerond' ? '' : '<button class="abtn ghost" data-zbweg="'+esc(a.ref)+'">'+T('pd.zb.weg','Niet verschenen')+'</button>';
     if (!a.vastleggen) return weg ? '<div class="row s-171yguq">'+weg+'</div>' : '';

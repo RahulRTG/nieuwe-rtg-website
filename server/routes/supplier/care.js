@@ -5,7 +5,7 @@
    Draait op de gedeelde kern; de logica woont in kern/care.js. */
 module.exports = (kern) => {
   const { app, supplierAuth, careAgenda, careAfronden, careVastleg,
-    careNietVerschenen, careGemist, sseToSupplier } = kern;
+    careNietVerschenen, careGemist, sseToSupplier, managerOnly, careZaakTerug, careTermijnZet, logActivity } = kern;
 
   app.post('/api/supplier/care/agenda', supplierAuth, (req, res) => {
     const r = careAgenda(req.supplier.code, req.body.datum, req.actor);
@@ -17,6 +17,25 @@ module.exports = (kern) => {
     const r = careAfronden(req.supplier.code, req.body.ref, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     sseToSupplier(req.supplier.code, 'sync', { scope: 'care' });
+    res.json(r);
+  });
+
+  /* Annuleren door de aanbieder, of coulance: het lid krijgt alles terug uit het
+     saldo van de zaak. Dat is geld van de zaak, dus alleen de manager. */
+  app.post('/api/supplier/care/terugbetaal', supplierAuth, async (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const r = await careZaakTerug(req.supplier.code, req.body.ref, req.actor);
+    if (r.error) return res.status(r.status).json({ error: r.error });
+    logActivity(req.supplier.code, req.actor, (r.geannuleerd ? 'annuleerde afspraak ' : 'betaalde afspraak ') + r.ref + (r.geannuleerd ? '' : ' terug'));
+    sseToSupplier(req.supplier.code, 'sync', { scope: 'care' });
+    res.json(r);
+  });
+  // tot hoeveel uur voor de afspraak een lid zijn geld terugkrijgt; geldt voor nieuwe boekingen
+  app.post('/api/supplier/care/termijn', supplierAuth, (req, res) => {
+    if (!managerOnly(req, res)) return;
+    const r = careTermijnZet(req.supplier.code, req.body.uren);
+    if (r.error) return res.status(r.status).json({ error: r.error });
+    logActivity(req.supplier.code, req.actor, 'zette de annuleringstermijn op ' + r.annuleerUren + ' uur');
     res.json(r);
   });
 

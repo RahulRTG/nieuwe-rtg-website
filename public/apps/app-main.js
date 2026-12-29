@@ -3116,11 +3116,11 @@ var RTG_BOUW = 'dfd25427';
     if (view) view.setAttribute('aria-busy', 'true');
     try {
       try { careOv = await API.call('/api/care', {}); } catch(e){ careOv = null; }
-      let mijn = [];
-      try { mijn = (await API.call('/api/care/mijn', {})).boekingen || []; } catch(e){}
+      let mijn = [], terug = [];
+      try { const r = await API.call('/api/care/mijn', {}); mijn = r.boekingen || []; terug = r.terug || []; } catch(e){}
       try { carePak = (await API.call('/api/care/pakketten', {})).pakketten || []; } catch(e){ carePak = []; }
       try { carePakMijn = (await API.call('/api/care/pakket/mijn', {})).pakketten || []; } catch(e){ carePakMijn = []; }
-      renderCareMijn(mijn);
+      renderCareMijn(mijn, terug);
       renderCareIntakes();
       await laadCareKeuzes();
       renderCarePakketten();
@@ -3130,9 +3130,9 @@ var RTG_BOUW = 'dfd25427';
       if (view) view.removeAttribute('aria-busy');
     }
   }
-  function renderCareMijn(mijn){
+  function renderCareMijn(mijn, terug){
     const el = $('#careMijn'); if (!el) return;
-    if (!mijn.length){ el.innerHTML = ''; return; }
+    if (!mijn.length && !terug.length){ el.innerHTML = ''; return; }
     el.innerHTML = '<div style="font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--soft);margin:0 0 0.5rem;">'+T('care.mijn','Mijn afspraken')+'</div>'+
       mijn.map(b => '<div class="card s-1poinxc">'+
         '<div class="s-1p9m2ch">'+esc(b.aanbiederNaam)+'</div>'+
@@ -3143,13 +3143,18 @@ var RTG_BOUW = 'dfd25427';
           (b.paid ? '' : '<button class="bz-groot h-flex1" data-care-pay="'+esc(b.ref)+'">'+T('care.betaal','Betaal')+' · '+eur(b.prijs)+'</button>')+
           (b.status === 'nietVerschenen' ? '<span class="soft-sm">'+T('care.gemist','Niet verschenen')+'</span>' : b.status === 'afgerond' ? '<span class="soft-sm">'+T('care.geweest','Afgerond')+'</span>' :
           '<button class="bz-btn" data-care-annul="'+esc(b.ref)+'">'+T('care.annuleer','Annuleer')+'</button>')+
-        '</div></div>').join('');
+        '</div>'+(b.paid && b.status === 'geboekt' ? '<div class="soft-sm h-mt15">'+careGeldZin(b)+'</div>' : '')+'</div>').join('')+careTerugKaart(terug);
     el.querySelectorAll('[data-care-pay]').forEach(x => x.addEventListener('click', async () => {
       try { await API.call('/api/care/betaal', { ref: x.dataset.carePay }); toast(T('care.paytoast','Betaald. Tot uw afspraak.')); laadCare(); }
       catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('[data-care-annul]').forEach(x => x.addEventListener('click', async () => {
-      try { await API.call('/api/care/annuleer', { ref: x.dataset.careAnnul }); toast(T('care.annultoast','Afspraak geannuleerd.')); laadCare(); }
+      const b = mijn.find(m => m.ref === x.dataset.careAnnul);
+      if (b.paid && !confirm(T('care.annulvraag','Deze afspraak annuleren?')+' '+careGeldZin(b))) return;
+      try {
+        const r = await API.call('/api/care/annuleer', { ref: x.dataset.careAnnul });
+        toast(T('care.annultoast','Afspraak geannuleerd.')+(r.teruggave ? ' '+careTerugZin(r.teruggave) : '')); laadCare();
+      }
       catch(e){ toast(e.message); }
     }));
   }
@@ -3194,7 +3199,7 @@ var RTG_BOUW = 'dfd25427';
             '<button class="bz-btn h-mt40" data-care-intakedeel="'+esc(a.id)+'">'+T('care.intakedeel','Deel met deze kliniek')+'</button>')+
           '</div>';
       }
-      html += careKeuzeRegels(a, medisch);
+      html += careKeuzeRegels(a, medisch)+'<div class="soft-sm h-mt20">'+careUren(a.annuleerUren)+'</div>';
       for (const b of (a.behandelingen || [])){
         const open = careOpen === a.id + ':' + b.id;
         const behlr = (a.behandelaars || []).find(x => x.id === b.behandelaarId);
@@ -3361,6 +3366,18 @@ var RTG_BOUW = 'dfd25427';
     });
   }
 /* de zorgpakketten: wat er loopt en wat er te kiezen valt */
+  /* Wat er met het geld gebeurt, VOOR het annuleren en erna. De termijn stelt de
+     aanbieder in; op de afspraak staat zij vast (server/kern/care/annuleren.js). */
+  const careUren = n => n > 0 ? T('care.termijn1','Tot')+' '+n+' '+T('care.termijn2','uur van tevoren annuleert u met uw geld terug. Daarna niet meer.')
+    : T('care.termijn0','Tot het begin van de afspraak annuleert u met uw geld terug.');
+  const careGeldZin = b => b.annuleer.opTijd
+    ? T('care.gratistot','U krijgt alles terug als u annuleert voor')+' '+new Date(b.annuleer.tot).toLocaleString(document.documentElement.lang || undefined, { weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' })+'.'
+    : T('care.telaat','De annuleringstermijn is voorbij: u krijgt bij annuleren geen geld terug.');
+  const careTerugZin = t => t.status === 'betaald' ? eur(t.centen / 100)+' '+T('care.terug1','staat weer in RTG Pay.')
+    : t.status === 'open' ? eur(t.centen / 100)+' '+T('care.terug2','krijgt u nog terug. De aanbieder heeft nu te weinig saldo; wij proberen het vanzelf opnieuw.')
+    : T('care.terug3','De termijn was voorbij, dus u krijgt geen geld terug.');
+  const careTerugKaart = lijst => lijst.map(t => '<div class="card s-1poinxc"><div class="s-g18z7m"><b>'+esc(t.aanbiederNaam)+'</b> · '+esc(t.datum)+' · '+T('care.weg','geannuleerd')+'</div>'+
+    '<div class="soft-sm h-mt15" data-care-terug="'+esc(t.status)+'">'+careTerugZin(t)+'</div></div>').join('');
   function renderCarePakketten(){
     const el = $('#carePakketten'); if (!el) return;
     if (!carePak.length && !carePakMijn.length){ el.innerHTML = ''; return; }
@@ -3374,7 +3391,8 @@ var RTG_BOUW = 'dfd25427';
         '<div class="s-g18z7m"><b>'+esc(b.naam)+'</b></div>'+
         '<div class="soft-sm">'+b.nachten+' '+T('care.nachten','nachten')+' · '+esc(b.hotelNaam)+' · '+b.datum+' '+b.tijd+' · '+eur(b.prijs)+
           ' · '+(b.paid?'<span class="s-muqwc6">'+T('care.betaald','betaald')+'</span>':'<span class="s-1poh6kx">'+T('care.tebetalen','nog te betalen')+'</span>')+'</div>'+
-        (b.paid?'':'<button class="bz-groot h-mt50" data-carepakpay="'+esc(b.ref)+'">'+T('care.betaal','Betaal')+' · '+eur(b.prijs)+'</button>')+
+        (b.behandelingWeg?'<div class="soft-sm h-mt15">'+T('care.pakweg','De behandeling is geannuleerd.')+(b.paid?' '+T('care.pakblijft','Uw verblijf bij het hotel staat nog.'):'')+'</div>':'')+
+        (b.paid||b.behandelingWeg?'':'<button class="bz-groot h-mt50" data-carepakpay="'+esc(b.ref)+'">'+T('care.betaal','Betaal')+' · '+eur(b.prijs)+'</button>')+
         '</div>';
     }
     // aanbod
@@ -3383,7 +3401,8 @@ var RTG_BOUW = 'dfd25427';
       html += '<div class="card"><div style="display:flex;justify-content:space-between;gap:0.5rem;">'+
         '<div class="h-flex1"><b>'+esc(p.naam)+'</b>'+
         '<div class="soft-sm h-mt15">'+esc(p.beschrijving)+'</div>'+
-        '<div class="soft-sm h-mt25">'+esc(p.hotelNaam)+' · '+p.nachten+' '+T('care.nachten','nachten')+' + '+esc(p.behandelingNaam)+' ('+p.duurMin+' min)</div></div>'+
+        '<div class="soft-sm h-mt25">'+esc(p.hotelNaam)+' · '+p.nachten+' '+T('care.nachten','nachten')+' + '+esc(p.behandelingNaam)+' ('+p.duurMin+' min)</div>'+
+        '<div class="soft-sm h-mt15">'+careUren(p.annuleerUren)+' '+T('care.pakzorg','Dit geldt voor de behandeling; het verblijf blijft geboekt.')+'</div></div>'+
         '<div class="s-hfmpdj"><div class="s-1ixwj23">'+eur(p.prijs)+'</div>'+
         (p.bespaar>0?'<div class="soft-sm s-muqwc6">'+T('care.bespaar','bespaar')+' '+eur(p.bespaar)+'</div>':'')+'</div></div>';
       if (open){
@@ -7030,12 +7049,13 @@ var RTG_BOUW = 'dfd25427';
     el.querySelectorAll('.js-asboek').forEach(b => b.addEventListener('click', async () => {
       const datum = (el.querySelector('[data-asdatum="' + b.dataset.id + '"]') || {}).value;
       if (!datum){ toast(T('as.kiesdag','Kies eerst een dag.')); return; }
-      try { const r = await API.call('/api/asset/gebruik', { assetId: b.dataset.id, datum }); toast('' + datum + ' ' + T('as.vast','staat vast.') + ' ' + r.dagenTegoed + ' ' + T('as.dagenover','x 24 uur over dit jaar.')); renderAssets(); }
+      try { const r = await API.call('/api/asset/gebruik', { assetId: b.dataset.id, datum }); toast(datum + ' ' + T('as.vast','staat vast.') + ' ' + r.dagenTegoed + ' ' + T('as.dagenover','x 24 uur over dit jaar.')); renderAssets(); }
       catch(e){ toast(e.message); }
     }));
     el.querySelectorAll('.js-asuit').forEach(b => b.addEventListener('click', async () => {
-      if (!window.confirm(T('as.uitvraag','Uitstappen? RTG betaalt de actuele ticketwaarde') + ' (' + eur(Number(b.dataset.w)) + ') ' + T('as.uitvraag2','uit via een Tik en het ticket gaat terug in de pool.'))) return;
-      try { const r = await API.call('/api/asset/uitstap', { ticketId: b.dataset.tid }); toast('' + T('as.uitok','Uitgestapt. De Tik van') + ' ' + eur(r.waarde) + ' ' + T('as.uitok2','staat in uw tegoed.')); renderAssets(); }
+      if (!window.confirm(T('as.uitvraag','Uitstappen? RTG betaalt de actuele ticketwaarde') + ' (' + eur(Number(b.dataset.w)) + ') ' + T('as.uitvraag2','uit en het ticket gaat terug in de pool.'))) return;
+      try { const r = await API.call('/api/asset/uitstap', { ticketId: b.dataset.tid }); toast(r.soort === 'overdracht' ? T('as.uitok','Uitgestapt. De Tik van') + ' ' + eur(r.waarde) + ' ' + T('as.uitok2','staat in uw tegoed.')
+        : T('as.uitwacht','Terugkoop aangevraagd. RTG betaalt u') + ' ' + eur(r.waarde) + ' ' + T('as.uitwacht2','uit, uiterlijk op') + ' ' + r.uiterlijk + '.'); renderAssets(); }
       catch(e){ toast(e.message); }
     }));
   }

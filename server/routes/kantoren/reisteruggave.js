@@ -80,22 +80,7 @@ module.exports = (ctx) => {
       const al = (tweedeHand.open().aanvragen || []).find(a => a.actie === 'reisbureau.teruggave' && a.onderwerp === id);
       if (al) return veilig(res, () => ({ status: 409,
         error: 'Voor deze teruggave staat al een aanvraag voor een tweede mens open (' + al.id + '). Die tekent een collega bij RTG Bank, of u trekt hem daar in.' }));
-      /* EEN NIEUWE POGING NA EEN MISLUKTE UITVOERING. Liep de uitvoering vast (de
-         betaallaag gaf een fout, de kas was te krap), dan staat het voornemen op GESTAAKT
-         en het recht nog open. Met dezelfde sleutel kwam dan steeds dat gestaakte voornemen
-         terug en zat de teruggave voorgoed vast. Een nieuwe poging krijgt daarom een sleutel
-         die het gestaakte voornemen noemt -- nog steeds idempotent: twee keer drukken na
-         dezelfde mislukking is dezelfde nieuwe poging. Een AFGEWEZEN voornemen krijgt geen
-         nieuwe poging: een nee wordt geen ja door het nog eens te vragen. */
-      let sleutel = 'teruggave:' + id, klaar = null;
-      for (let poging = 0; poging < 20; poging++) {
-        klaar = zetKlaar(sleutel);
-        if (klaar.eindstand && klaar.voornemen && klaar.voornemen.stand === 'GESTAAKT') {
-          sleutel = 'teruggave:' + id + ':na:' + klaar.voornemen.id;
-          continue;
-        }
-        break;
-      }
+      const klaar = require('./geldpoging')('teruggave:' + id, zetKlaar); // ook na een gestaakte poging
       if (!klaar.ok) return veilig(res, () => klaar);
       return veilig(res, () => {
         const vraag = tweedeHand.vraag({ actie: 'reisbureau.teruggave', lijf: { id, voornemen: klaar.voornemen.id },

@@ -46,14 +46,16 @@ test('wellnessadministratie houdt bestaande leveranciersrechten',()=>{
  assert.equal(w.care.careAgenda('W','2000-01-01',{manager:true}).afspraken.length,1);
  assert.equal(w.care.careAfronden('W','MEDISCH',{manager:true}).ok,true);
 });
-test('alle leveranciersroutes gebruiken de sessieactor, nooit een actor uit de body',()=>{
+test('alle leveranciersroutes gebruiken de sessieactor, nooit een actor uit de body',async()=>{
  const handlers=new Map(),calls=[];const actor={lid:7};
- const kern={app:{post:(path,...f)=>handlers.set(path,f.at(-1))},supplierAuth(){},sseToSupplier(){}};
- for(const naam of ['careAgenda','careAfronden','careVastleg','careNietVerschenen','careGemist'])
+ const kern={app:{post:(path,...f)=>handlers.set(path,f.at(-1))},supplierAuth(){},sseToSupplier(){},logActivity(){},managerOnly:()=>true};
+ for(const naam of ['careAgenda','careAfronden','careVastleg','careNietVerschenen','careGemist','careZaakTerug'])
   kern[naam]=(...args)=>{calls.push({naam,args});return {ok:true};};
  require('../server/routes/supplier/care')(kern);
+ /* de termijn is een instelling van de zaak en leest geen afspraak: geen casus, dus geen actor */
+ handlers.delete('/api/supplier/care/termijn');
  for(const [path,f] of handlers){
-  f({supplier:{code:'A'},actor,body:{ref:'x',datum:'2000-01-01',actor:{lid:999}}},{json(){},status(){return this;}});
+  await f({supplier:{code:'A'},actor,body:{ref:'x',datum:'2000-01-01',actor:{lid:999}}},{json(){},status(){return this;}});
   const c=calls.at(-1);assert.equal(c.args.at(-1),actor,path);
  }
 });

@@ -49,7 +49,7 @@ Object.assign(kern, (() => {
     /* Meldingen gaan door het bestaande kanaal; faalt dat, dan mag de ronde niet
        omvallen -- een melding is geen geld. */
     melden: (m) => { try { if (typeof notify === 'function') notify(m.houder || 'kantoor', { icon: 'geld', title: 'RTG', body: m.tekst }); } catch (e) {} },
-    env: process.env });
+    env: process.env, zorgTerug: () => (kern.careTerugRonde ? kern.careTerugRonde() : null) });
   /* De tik. Zelfde patroon als de opdrachtenronde van de bank: een vaste
      interval die alleen KIJKT, en die zichzelf niet in de weg zit als een ronde
      langer duurt (elke ronde is idempotent). `unref` zodat een test-server niet

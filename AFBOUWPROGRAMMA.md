@@ -48,7 +48,15 @@ Eerste voorbereiding op `a3d96a88f`: zeventien broncontroles groen; huisregel
 47 meldt de nog niet geregistreerde duurzame testopbouw. De bestaande expliciete
 aanroeperslijst vermeldt nu uitsluitend deze SQLite-fixture met haar reden.
 Geen productaanroeper, normverruiming of omzeiling. Herhaling van de HTTP- en
-harde-herstartproeven 6/6 groen, nul skips. Volledige herhaling volgt.
+harde-herstartproeven 6/6 groen, nul skips. De nieuwe bronhash van de bestaande
+Experience-projectie gesynchroniseerd. Eindcontrole op `e97ad3bac`: 36/36 groen,
+nul skips (Experience-coverage, handelingsklasse, Rahul-inzage en harde herstart).
+Volledige herhaling kan niet starten: de bestaande hostlease wordt gehouden door
+een actieve pr-ready van de werkboom van 28 december (PID 36812 gecontroleerd).
+Niet omzeild. Log `.release/rahul-universal/werkbewijs-ready-herstel.log`;
+deze kandidaat is nog niet volledig lokaal VOORBEREID. Impact: 447 unit- en
+14 browserbestanden; volledige CI blijft vereist. De broncheck van een remote
+ronde op de vorige PR-kandidaat is geannuleerd, niet groen; geen releaseclaim.
 
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 

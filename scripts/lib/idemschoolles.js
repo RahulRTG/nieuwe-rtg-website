@@ -55,6 +55,20 @@ function maakVoorzieningen() {
     stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }, leraar))).module;
   const concept = async ({ roep: r, leraar }) => (await r('/school/module/maak', Object.assign({ titel: vers('les'),
     stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }, leraar))).module;
+  const oefening = async (x, extra) => (await x.roep('/school/oefenbedrijf/maak', Object.assign({ titel: vers('bedrijf'), soort: 'webwinkel', weken: 2 }, extra, x.leraar))).oefening.id;
+  const KEUZE = { prijs: 2420, inkoop: 10, uren: 5, reclame: 'geen', waarom: 'Voorzichtig beginnen.' };
+  /* Hoe ver het bedrijf is: 0 begonnen, 1 een week gespeeld, 2 het geld op, 3 alle weken klaar. */
+  const zaakje = async (x, ver) => {
+    const oefeningId = await oefening(x, ver === 2 ? { startCenten: 50000 } : {}), kind = (await x.kinderen())[0];
+    const wie = Object.assign({ oefeningId }, kind);
+    let o = (await x.roep('/school/oefenbedrijf/begin', Object.assign({ naam: 'Proefzaak' }, wie))).oefening;
+    for (let week = 1; week <= (ver === 3 ? 2 : ver ? 1 : 0); week++) {
+      await x.roep('/school/oefenbedrijf/week', Object.assign({ week }, KEUZE, ver === 2 ? { inkoop: 0, uren: 17 } : {}, wie));
+      if (ver > 1) o = (await x.roep('/school/oefenbedrijf/reken', Object.assign({ week, toon: true }, wie))).oefening;
+    }
+    const lijst = (await x.roep('/school/oefenbedrijf/lijst', x.leraar)).oefeningen.find(q => q.id === oefeningId);
+    return { oefeningId, kind, bedrijfId: lijst.bedrijven[0].id, stand: o.bedrijf.stand.fase };
+  };
   const ingeleverd = async (x) => {
     const opdrachtId = await opdracht(x), kinderen = await x.kinderen();
     for (const k of kinderen) await x.roep('/school/opdracht/inleveren', Object.assign({ opdrachtId, tekst: 'Werk van ' + k.sleutel }, k));
@@ -179,6 +193,18 @@ function maakVoorzieningen() {
         stappen: [{ vraag: 'Wat doe je?', keuzes: [{ tekst: 'Groeten', gevolg: 'Zij groet terug.', goed: true }, { tekst: 'Niets', gevolg: 'Zij loopt weg.' }] }] } }] }, x.leraar))).module;
       return Object.assign({ moduleId: m.id, stukId: m.stukken[0].id, keuzes: [0] }, (await x.kinderen())[0]);
     }),
+    // het oefenbedrijf: elke route een verse oefening
+    [p('oefenbedrijf/maak')]: vak(async () => ({ titel: vers('bedrijf'), soort: 'webwinkel', weken: 3 })),
+    [p('oefenbedrijf/lijst')]: vak(async () => ({})),
+    [p('oefenbedrijf/stel')]: vak(async (x) => ({ oefeningId: await oefening(x), open: 2, status: 'open' })),
+    [p('oefenbedrijf/weg')]: vak(async (x) => ({ oefeningId: await oefening(x) })),
+    [p('oefenbedrijf/bedrijf')]: vak(async (x) => { const b = await zaakje(x, 0); return { oefeningId: b.oefeningId, bedrijfId: b.bedrijfId }; }),
+    [p('oefenbedrijf/leen')]: vak(async (x) => { const b = await zaakje(x, 2); return { oefeningId: b.oefeningId, bedrijfId: b.bedrijfId, centen: 200000 }; }),
+    [p('oefenbedrijf/mijn')]: vak(async (x) => (await x.kinderen())[0]),
+    [p('oefenbedrijf/begin')]: vak(async (x) => Object.assign({ oefeningId: await oefening(x), naam: 'Proefzaak' }, (await x.kinderen())[0])),
+    [p('oefenbedrijf/week')]: vak(async (x) => { const b = await zaakje(x, 0); return Object.assign({ oefeningId: b.oefeningId, week: 1 }, KEUZE, b.kind); }),
+    [p('oefenbedrijf/reken')]: vak(async (x) => { const b = await zaakje(x, 1); return Object.assign({ oefeningId: b.oefeningId, week: 1, toon: true }, b.kind); }),
+    [p('oefenbedrijf/terugblik')]: vak(async (x) => { const b = await zaakje(x, 3); return Object.assign({ oefeningId: b.oefeningId, tekst: 'Volgende keer koop ik minder in.' }, b.kind); }),
     [p('toets/aanpassing')]: vak(async (x) => {
       const t = (await x.roep('/school/toets/maak', Object.assign({ soort: 'so', naam: vers('toets'), doelen: ['rekenen.g3.optellen-tot-20'], perDoel: 2, minuten: 10 }, x.leraar))).toets;
       return { toetsId: t.id, leerling: (await x.kinderen())[0].sleutel, extraMinuten: 5 };

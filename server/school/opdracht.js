@@ -23,7 +23,7 @@ const { datumIn } = require('../kern/tijdzone');
 const { datum } = require('../lib/klok');
 const { eisGrondslag } = require('../kern/leerstof-officieel');
 const { leesRubric, concept } = require('../kern/rubric');
-const { inzendingen, inzendingVan, deadlineVoor } = require('../kern/opdracht');
+const { inzendingen, inzendingVan, deadlineVoor, leesGroepen } = require('../kern/opdracht');
 const { toonbaar, gesproken } = require('./bijlage-regels');
 const { OPNAMES } = require('./bijlage-opname');
 
@@ -74,12 +74,9 @@ module.exports = (sctx) => {
     if (deadline && !DAG.test(deadline)) return res.status(400).json({ error: 'Schrijf de inleverdag als JJJJ-MM-DD.' });
     const r = leesRubric(req.body.rubric, schoon);
     if (r.error) return res.status(400).json({ error: r.error });
-    const groepen = (Array.isArray(req.body.groepen) ? req.body.groepen : [])
-      .map(g => [...new Set((Array.isArray(g) ? g : []).map(String))]).filter(g => g.length > 1);
-    const alle = groepen.flat();
-    if (new Set(alle).size !== alle.length) return res.status(400).json({ error: 'Een leerling zit in hoogstens een groep.' });
-    if (alle.some(s => !(k.leerlingen || []).some(l => l.sleutel === s)))
-      return res.status(400).json({ error: 'Een van deze leerlingen zit niet in jouw klas.' });
+    const g = leesGroepen(req.body.groepen, k.leerlingen);
+    if (g.error) return res.status(400).json({ error: g.error });
+    const groepen = g.groepen;
     const opname = req.body.magOpname || null;
     if (opname && !OPNAMES.includes(opname)) return res.status(400).json({ error: 'Kies: geen opname, geluid, of geluid en beeld.' });
     if (opname && req.body.anoniem === true) return res.status(400).json({ error: 'Aan een stem of gezicht herkent u de leerling. Anoniem beoordelen kan niet samen met een opname.' });

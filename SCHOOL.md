@@ -1323,6 +1323,25 @@ kiest de leerling opnieuw. Dat bewaren wij niet, en de leraar ziet alleen hoevee
 leerlingen de module af hebben. De goede keuze gaat nooit vooraf naar het scherm. Een
 casus reist mee naar een andere klas en in een leerlijn, en een collega leest hem mee.
 
+### Het oefenbedrijf
+Een klas runt een verzonnen zaak, week voor week: een lunchroom, een webwinkel of een
+telefoonreparatie. De leraar kiest het aantal weken, het startgeld, de groepen en het nieuws
+per week. De leerling kiest prijs, inkoop, uren en reclame, en schrijft op waarom. Daarna
+rekent hij zelf de winst uit; pas dan gaat het bedrijf verder.
+(`kern/oefenbedrijf.js`, `kern/oefenbedrijf-beeld.js`, `school/oefenbedrijf*.js`)
+1. **Geen kans en geen model.** Dezelfde keuzes geven dezelfde week, en elke stap staat er.
+   Het nieuws is bekend voordat iemand beslist.
+2. **De getallen zijn oefengetallen van RTG** en zeggen niets over een echte zaak. Alleen het
+   btw-tarief komt uit de tabel van het huis. Inkoop staat zonder btw; dat is een
+   vereenvoudiging, en die staat op het scherm.
+3. **Het blijft in de klas.** Er is geen zaakcode, klant of betaling, en geen verband met WorkOS.
+   Dit is dus geen oefenversie van WorkOS maar een eigen spel met dezelfde vakken: kassa,
+   voorraad, rooster en boekhouding.
+4. **Geen cijfer en geen ranglijst.** De lijst van de leraar staat op naam. Hoe vaak iemand zich
+   verrekende, wordt niet bewaard. Beoordelen kan met een gewone inleveropdracht ernaast.
+5. **Niemand strandt.** Is het geld op, dan kan de leraar geld bijlenen. Dat staat als lening in
+   beeld en kan alleen als het bedrijf echt stilstaat.
+
 ### Wat als? (directie en bestuur)
 
 Vier vragen: meer of minder leerlingen, docenten die uitvallen, een lokaal dicht,
@@ -1372,7 +1391,7 @@ er komt geen tweede naast.
 | 1. Universal Knowledge | de Fabric: 195 leerdoelen met voorkennis en uitlegvormen (`kern/leerstof-fabric.js`) | versies, bronnen en beroepscompetenties per leerdoel; een brede inhoud |
 | 2. Curriculum Compiler | **nieuw**: gaten, volgorde en niet-getoetste doelen (`kern/leerplan.js`); de cykluscontrole van het Leerhuis | een programma ontwerpen vanuit een einddoel in gewone taal; kerndoelen van een land |
 | 3. Digital Learning Twin | Student Twin, geheugen, denkfouten, dagplan (§3 t/m §5b) | een route die uitlegt waarom hij van die van een ander verschilt |
-| 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | de praktijkcasus in een les staat er; een afgeschermde oefen-WorkOS niet |
+| 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | **uitgebreid**: de praktijkcasus in een les en het oefenbedrijf voor een klas (§17). Geen koppeling met WorkOS |
 | 5. Real World Learning | praktijkvoorstellen binnen een eigen organisatie (Leerhuis) | opdrachtgevers van buiten, met toezicht van de school |
 | 6. Continuity Engine | leerpaspoort en overstap tussen twee RTG-scholen (§13) | **uitgebreid**: hervatten na jaren zit in het dagplan (§17). Kwalificaties van buiten RTG lezen wij niet |
 | 7. Qualification Translator | niets | alles; vraagt officiële bronnen per land |
@@ -1424,7 +1443,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; een docent kan een vrijgegeven tekst in een les zetten (29 december 2026) |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | **uitgebreid**: School heeft eigen leerlijnen en cursussen, van concept tot in de klas (§17). Geen diploma's, studiepunten of inschrijving over klassen heen |
 | 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een vragenbank per klas en een voor de hele school (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. |
-| 7. Simulation Studio | de praktijkcasus in een les, scenario's in het Leerhuis, Magnaat | proefjes met echte modellen, en een oefenbedrijf voor een klas |
+| 7. Simulation Studio | de praktijkcasus in een les, scenario's in het Leerhuis, Magnaat | **uitgebreid**: een oefenbedrijf voor een klas (§17). Proefjes met echte modellen ontbreken |
 | 8. Existing Education Integration | lesmodules, adapters (§13) | **uitgebreid**: verwijzing met grond, houder en einddatum. Sinds 28 december 2026 ook invoer van Word, PowerPoint, pdf en Common Cartridge, en van toetsvragen uit QTI en Moodle XML (§17). Geen LTI, SCORM of CASE |
 | 9. Curriculum Compliance | `kern/leerplan-officieel.js` | **nieuw**: per eis wat er is en wat er mist, voor een klas en de hele school |
 | 10. Content Supply Chain | LibraryOS (instemming, bevroren editie) en Leerhuis (schrijver keurt niet goed) | niet aangesloten op de lessen van RTG zelf |

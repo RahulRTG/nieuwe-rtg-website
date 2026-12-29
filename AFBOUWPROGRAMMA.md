@@ -44,6 +44,11 @@ Normcontrole groen zonder normwijziging. Canonieke bewijsschuld opnieuw gemeten
 op `7ebadbe58`: 762, gevolg-onbekend 79, beide ongewijzigd. Geen open
 bewijsstand met de gerichte proeven afgelost. De volledige kandidaatvoorbereiding
 en onafhankelijke CI blijven afzonderlijke poorten.
+Eerste voorbereiding op `a3d96a88f`: zeventien broncontroles groen; huisregel
+47 meldt de nog niet geregistreerde duurzame testopbouw. De bestaande expliciete
+aanroeperslijst vermeldt nu uitsluitend deze SQLite-fixture met haar reden.
+Geen productaanroeper, normverruiming of omzeiling. Herhaling van de HTTP- en
+harde-herstartproeven 6/6 groen, nul skips. Volledige herhaling volgt.
 
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 

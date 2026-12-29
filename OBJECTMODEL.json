@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/objectmodel.js; de vraag en de methode staan in de kop van dat bestand en in DEVELOPERCLOUD.md par. 2. Een gedeelde NAAM is geen gedeelde BETEKENIS: dit wijst kandidaten aan, een mens beslist.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3790,
-    "vormen": 2397,
-    "velden": 3164,
-    "modules": 1283,
+    "bestanden": 3801,
+    "vormen": 2399,
+    "velden": 3166,
+    "modules": 1284,
     "domeinen": 393,
     "envelopDrempel": 24,
     "envelop": 36,
-    "veldenDomeineigen": 2091,
+    "veldenDomeineigen": 2093,
     "veldenGedeeldVanafVier": 353,
     "gelijkendeVormparen": 97
   },
@@ -53,6 +53,18 @@
   ],
   "gedeeld": [
     {
+      "veld": "key",
+      "domeinen": 22,
+      "waar": [
+        "kern/appstore",
+        "kern/assets",
+        "kern/care",
+        "kern/commercie",
+        "kern/ervaring",
+        "kern/gemeente"
+      ]
+    },
+    {
       "veld": "categorie",
       "domeinen": 21,
       "waar": [
@@ -62,18 +74,6 @@
         "kern/command",
         "kern/democratie",
         "kern/geloofbieb"
-      ]
-    },
-    {
-      "veld": "key",
-      "domeinen": 21,
-      "waar": [
-        "kern/appstore",
-        "kern/assets",
-        "kern/care",
-        "kern/ervaring",
-        "kern/gemeente",
-        "kern/instant-reality"
       ]
     },
     {
@@ -377,6 +377,18 @@
       ]
     },
     {
+      "veld": "bestemming",
+      "domeinen": 15,
+      "waar": [
+        "kern/bank",
+        "kern/betaalopdracht",
+        "kern/invoer-bevestiging",
+        "kern/invoer-onderdelen",
+        "kern/luchthaven",
+        "kern/rechterhand"
+      ]
+    },
+    {
       "veld": "actie",
       "domeinen": 15,
       "waar": [
@@ -494,18 +506,6 @@
         "kern/command",
         "kern/concern",
         "kern/leerhuis"
-      ]
-    },
-    {
-      "veld": "bestemming",
-      "domeinen": 14,
-      "waar": [
-        "kern/bank",
-        "kern/betaalopdracht",
-        "kern/invoer-bevestiging",
-        "kern/invoer-onderdelen",
-        "kern/luchthaven",
-        "kern/reisaanbod"
       ]
     },
     {

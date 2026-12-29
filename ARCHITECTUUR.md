@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5827 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5829 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5827 |
-| servermodules (`server/**/*.js`) | 5706 |
+| API-endpoints | 5829 |
+| servermodules (`server/**/*.js`) | 5718 |
 | routebestanden (`server/routes/**`) | 721 |
-| kernmodules (`server/kern/**`) | 3576 |
+| kernmodules (`server/kern/**`) | 3587 |
 | schermen (`public/**/*.html`) | 330 |
-| gedeelde browsermodules (`public/shared/*.js`) | 493 |
-| toetsbestanden (`test/*.test.js`) | 3470 |
-| schermtoetsen (`test/*.e2e.js`) | 550 |
+| gedeelde browsermodules (`public/shared/*.js`) | 511 |
+| toetsbestanden (`test/*.test.js`) | 3486 |
+| schermtoetsen (`test/*.e2e.js`) | 569 |
 
 ## 2. De weg van een verzoek
 
@@ -133,7 +133,7 @@ zie §5 -- er zijn nog 193 kern-namen die meer dan één domein aanraakt.
 | Domein | Endpoints | Routebestanden | Zonder bewaker | Bereik in kern |
 |---|---|---|---|---|
 | `auth` | 21 | 6 | 8 | 54 |
-| `member` | 782 | 82 | 15 | 330 |
+| `member` | 784 | 82 | 15 | 331 |
 | `supplier` | 692 | 145 | 5 | 261 |
 | `office` | 100 | 22 | 3 | 94 |
 | `staff` | 27 | 10 | 0 | 44 |
@@ -173,7 +173,7 @@ domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
 app(217) auth(136) supplierAuth(68) officeAuth(51) db(43) liveCodename(36) status(33)
-accounts(31) schoon(23) rtf(23) boardroomWie(22) codenaamVan(21) managerOnly(20)
+accounts(31) schoon(23) rtf(23) boardroomWie(22) managerOnly(21) codenaamVan(21)
 save(20) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14) findSupplier(13)
 crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)
 payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)
@@ -189,7 +189,6 @@ overheid(5) sseToCustomer(5)
 |---|---|
 | 44 | `server/routes/auth/account.js` |
 | 40 | `server/routes/staff.js` |
-| 35 | `server/routes/auth/herstel.js` |
 | 35 | `server/routes/auth.js` |
 | 33 | `server/routes/auth/verificatie.js` |
 | 33 | `server/routes/member/voertuigen.js` |
@@ -197,6 +196,7 @@ overheid(5) sseToCustomer(5)
 | 32 | `server/routes/techniek.js` |
 | 30 | `server/routes/member/voertuigen/charter.js` |
 | 30 | `server/routes/member/voertuigen/verkoop.js` |
+| 30 | `server/routes/staff/dienst.js` |
 
 ## 6. Waar de waarheid staat
 

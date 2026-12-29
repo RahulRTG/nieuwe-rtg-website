@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5823,
-    "mutationContracts": 5694,
+    "routes": 5825,
+    "mutationContracts": 5696,
     "screens": 330
   },
   "classifications": [
@@ -2709,7 +2709,7 @@
       "server/kern/stuur/herkomstpoort.js",
       "server/kern/stuur/herkomstschakelaar.js",
       "server/kern/stuur/isolatiefilter.js",
-      "server/kern/stuur/lus.js",
+      "server/kern/stuur/luscontext.js",
       "server/kern/stuur/lusstap.js",
       "server/kern/stuur/menscontext-opzoek.js",
       "server/kern/stuur/menscontext-ref.js",
@@ -2718,7 +2718,6 @@
       "server/kern/stuur/schaduwtelling.js",
       "server/kern/stuur/spoor.js",
       "server/kern/stuur/staving.js",
-      "server/kern/stuur/taakbeeld.js",
       "server/kern/stuur/toets.js",
       "server/kern/stuur/waarborgcontract.js",
       "server/kern/supplierdefaults.js",
@@ -4007,6 +4006,7 @@
       "server/kern/commercie/tegoed/plafond.js",
       "server/kern/commercie/veiligheidskern.js",
       "server/kern/commercie/vergoeding.js",
+      "server/kern/commercie/verrekening.js",
       "server/kern/commercie/voornemen.js",
       "server/kern/commercie/voornemen/keuring.js",
       "server/kern/commercie/voornemen/plan.js",
@@ -4775,6 +4775,7 @@
       "server/routes/member/overheid.js",
       "server/routes/member/partneraanmelding.js",
       "server/routes/member/persoonlijk-care.js",
+      "server/routes/member/prijsgarantie.js",
       "server/routes/member/rendezvous.js",
       "server/routes/member/toestellen.js",
       "server/routes/member/tweefactor.js",
@@ -7313,6 +7314,7 @@
       "server/kern/office/delen.js",
       "server/kern/office/docs.js",
       "server/kern/office/formaten.js",
+      "server/kern/office/formulier.js",
       "server/kern/office/gezinsdeling.js",
       "server/kern/office/rechten.js",
       "server/kern/office/schrijfhulp.js",
@@ -8159,6 +8161,7 @@
       "server/routes/member/handel/uitjes.js",
       "server/routes/member/handel/vastgoed.js",
       "server/routes/member/handel/winkel.js",
+      "server/routes/member/herstelkanaal.js",
       "server/routes/member/kopen/tickets.js",
       "server/routes/member/onderneming-geld.js",
       "server/routes/member/onderneming.js",
@@ -8771,9 +8774,9 @@
         "/api/member"
       ],
       "behaviourEvidence": {
-        "routeCount": 485,
-        "mutationRoutes": 484,
-        "declaredMutationSemantics": 206,
+        "routeCount": 486,
+        "mutationRoutes": 485,
+        "declaredMutationSemantics": 208,
         "sourceFileCount": 45,
         "kernelDependencyCount": 203,
         "screenCount": 28,
@@ -10108,9 +10111,9 @@
         "/api/office/bureau"
       ],
       "behaviourEvidence": {
-        "routeCount": 84,
-        "mutationRoutes": 84,
-        "declaredMutationSemantics": 35,
+        "routeCount": 85,
+        "mutationRoutes": 85,
+        "declaredMutationSemantics": 36,
         "sourceFileCount": 3,
         "kernelDependencyCount": 0,
         "screenCount": 3,
@@ -16758,7 +16761,7 @@
       "behaviourEvidence": {
         "routeCount": 1083,
         "mutationRoutes": 1082,
-        "declaredMutationSemantics": 393,
+        "declaredMutationSemantics": 395,
         "sourceFileCount": 211,
         "kernelDependencyCount": 180,
         "screenCount": 41,
@@ -17789,9 +17792,9 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 704,
-        "mutationRoutes": 684,
-        "declaredMutationSemantics": 417,
+        "routeCount": 705,
+        "mutationRoutes": 685,
+        "declaredMutationSemantics": 420,
         "sourceFileCount": 117,
         "kernelDependencyCount": 196,
         "screenCount": 21,
@@ -31288,7 +31291,7 @@
       "behaviourEvidence": {
         "routeCount": 2,
         "mutationRoutes": 2,
-        "declaredMutationSemantics": 1,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 3,
         "screenCount": 0,

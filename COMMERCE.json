@@ -2,13 +2,13 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3790,
-    "domeinenTotaal": 901,
-    "koopbareVormen": 693,
+    "bestanden": 3801,
+    "domeinenTotaal": 905,
+    "koopbareVormen": 695,
     "koopbareDomeinen": 142,
     "envelopDrempel": 9,
     "envelop": 42,
-    "veldenDomeineigen": 858,
+    "veldenDomeineigen": 857,
     "veldenNietEnvelop": 1165,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
@@ -17,12 +17,12 @@
     "wagenVormen": 38,
     "wagenVormenUniek": 35,
     "wagenDomeinen": 22,
-    "optellingen": 147,
+    "optellingen": 148,
     "optelDomeinen": 68,
     "optelCenten": 74,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 68
+    "optelOnbekend": 69
   },
   "envelop": [
     "aantal",
@@ -3138,6 +3138,16 @@
       ]
     },
     {
+      "domein": "kern/commercie",
+      "plekken": 5,
+      "waar": [
+        "server/kern/commercie/allocatie/regels.js",
+        "server/kern/commercie/fee.js",
+        "server/kern/commercie/prijsbon.js",
+        "server/kern/commercie/verrekening.js"
+      ]
+    },
+    {
       "domein": "kern/pay",
       "plekken": 5,
       "waar": [
@@ -3155,16 +3165,6 @@
         "server/kern/rtfos/geld.js",
         "server/kern/rtfos/gift-incasso.js",
         "server/kern/rtfos/inkoop-sluiten.js"
-      ]
-    },
-    {
-      "domein": "kern/commercie",
-      "plekken": 4,
-      "waar": [
-        "server/kern/commercie/allocatie/regels.js",
-        "server/kern/commercie/fee.js",
-        "server/kern/commercie/verrekening.js",
-        "server/kern/commercie/voornemen/plan.js"
       ]
     },
     {

@@ -3,13 +3,12 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "a3c64e8ce",
+  "commit": "58e699c74",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
    "boomVuil": true,
    "ongecommitteInvoer": [
-    "public/ds/edge-modi.js",
     "public/shared/interface/world-desktop-home.js"
    ],
    "bestanden": [
@@ -2402,8 +2401,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T22:04:12.547Z",
-   "commit": "ed37cee01",
+   "op": "2026-12-29T22:10:48.749Z",
+   "commit": "c7df09ebc",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,

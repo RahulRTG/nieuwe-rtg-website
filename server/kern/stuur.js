@@ -26,7 +26,7 @@ const agentteken = require('./agentteken');
 const { losVanVerzoek } = require('../lib/losvanverzoek');
 const { VERBODEN, classificeer, parseSubs } = require('./stuur/classificatie');
 const rail = require('./stuur/rail');
-const { modelpoortVoorOpen } = require('./office/uitgangspoort');
+const { toetsModelprojectie } = require('./office/uitgangspoort');
 
 function maakStuur({ log, anthropic, app, crypto, isolatie }) {
   const goedkeuring = require('./stuur/goedkeuring')({ crypto, log });
@@ -85,7 +85,7 @@ function maakStuur({ log, anthropic, app, crypto, isolatie }) {
       // Handmatig mogen lezen is geen toestemming om documenttekst naar een
       // model te sturen. De domeineigen uitgangspoort beslist vóór teruggave.
       if (r.ok && /^\/api\/(?:supplier\/|office\/|rtf\/|werkplek\/)?kantoorpakket\/open$/.test(pad)) {
-        const oordeel = modelpoortVoorOpen(antwoord);
+        const oordeel = toetsModelprojectie(antwoord);
         if (!oordeel.mag) return { status: 403, geweigerd: oordeel.code, error: oordeel.reden };
       }
       // wat de route zelf over de handelaar zegt; null als niemand het vastlegde

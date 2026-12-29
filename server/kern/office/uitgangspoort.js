@@ -75,7 +75,7 @@ function poort(d, uitgang) {
    vertaalt alleen die autoritatieve markering terug naar het bestaande beleid.
    Een ontbrekende/onbekende markering is hier geen bewijs van intern: een
    gewijzigde antwoordvorm moet dichtvallen voordat tekst het model bereikt. */
-function modelpoortVoorOpen(antwoord) {
+function toetsModelprojectie(antwoord) {
   const classificatie = antwoord && antwoord.samenwerken && antwoord.samenwerken.classificatie;
   if (!CLASSIFICATIES.includes(classificatie))
     return { mag: false, code: 'CLASSIFICATIE_ONBEKEND',
@@ -83,4 +83,4 @@ function modelpoortVoorOpen(antwoord) {
   return poort({ beheer: { classificatie } }, 'model');
 }
 
-module.exports = { CLASSIFICATIES, LABELS, UITGANGEN, classificatieVan, poort, modelpoortVoorOpen };
+module.exports = { CLASSIFICATIES, LABELS, UITGANGEN, classificatieVan, poort, toetsModelprojectie };

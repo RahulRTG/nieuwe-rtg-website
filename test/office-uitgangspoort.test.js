@@ -101,13 +101,13 @@ test('de dwang ziet de omwegen die de tegenlezing vond', () => {
 
 
 test('de modeluitgang gebruikt de open-projectie en weigert een ontbrekende of onbekende markering', () => {
-  const { modelpoortVoorOpen } = require('../server/kern/office/uitgangspoort');
+  const { toetsModelprojectie } = require('../server/kern/office/uitgangspoort');
   for (const classificatie of ['intern', 'vertrouwelijk', 'strikt'])
-    assert.deepEqual(modelpoortVoorOpen({ samenwerken: { classificatie } }),
+    assert.deepEqual(toetsModelprojectie({ samenwerken: { classificatie } }),
       poort(doc(classificatie), 'model'));
   for (const antwoord of [null, {}, { classificatie: 'intern' },
     { samenwerken: {} }, { samenwerken: { classificatie: 'onbekend' } }]) {
-    assert.equal(modelpoortVoorOpen(antwoord).mag, false);
-    assert.equal(modelpoortVoorOpen(antwoord).code, 'CLASSIFICATIE_ONBEKEND');
+    assert.equal(toetsModelprojectie(antwoord).mag, false);
+    assert.equal(toetsModelprojectie(antwoord).code, 'CLASSIFICATIE_ONBEKEND');
   }
 });

@@ -42,6 +42,17 @@ van deze documentinhoud vervangen. De scope is de Office-openroute, niet een
 volledige audit van alle metadata-, zoek- en documentuitgangen. Geen claim van
 productiegereedheid, providerkwaliteit of duurzame artifactcontinuïteit.
 
+Kwalificatievervolg: op `581165d0a` slagen zeventien broncontroles. Huisregels
+vindt drie achterlopende afgeleide bestanden, die via de bestaande generators
+zijn bijgewerkt. Op `6afd5c9a9` slagen de huisregels en de gerichte registertests.
+De commerce-generator classificeerde de nieuwe naam `modelpoortVoorOpen`
+abusievelijk als beschikbaarheidsfunctie. De adapter heet daarom nauwkeuriger
+`toetsModelprojectie`: hij opent niets en levert geen beschikbaarheid. Het
+gegenereerde bewijs verwijst daardoor weer naar de bestaande `open`-functie.
+De naamheuristiek van dit register blijft een beperking, geen onafhankelijk
+bewijs van werking. Volledige CI, registerkwalificatie, performance en
+onafhankelijke releasebeoordeling blijven open op de uiteindelijke kandidaat.
+
 ### Vastgelegde voorstellen blijven gelijk aan de aangeboden actie
 
 Basis `5cab1b2fe`. De goedkeuringspoort deelde haar interne body-object met de

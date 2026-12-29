@@ -10,6 +10,7 @@
    processen nooit allebei dezelfde code kunnen gebruiken. Zonder Redis is er
    alleen een synchrone geheugenvariant voor ontwikkeling en unittoetsen. */
 'use strict';
+const { houdRij } = require('../../db/terugdraaien'), { laatAchter } = require('../../db/herkans');
 
 module.exports = ({ crypto, ttlMs, maxOpen }) => {
   const redisUrl = String(process.env.REDIS_URL || '');
@@ -106,10 +107,12 @@ module.exports = ({ crypto, ttlMs, maxOpen }) => {
   function neem(ref, nu) {
     if (!redisUrl) {
       const v = lees(open.get(ref), nu);
+      houdRij(open, ref); if (v) houdRij(perUitgever, v.uitgever);
       open.delete(ref);
       if (v && perUitgever.get(v.uitgever) === ref) perUitgever.delete(v.uitgever);
       return v;
     }
+    laatAchter('buiten');
     return redis().then(c => c.eval(INNEMEN, [codeSleutel(ref)], []))
       .then(v => lees(v, nu));
   }

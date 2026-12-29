@@ -22,6 +22,8 @@
      niet. Het kaartje houdt zijn waarde: de reiziger tikt Toon. */
 'use strict';
 
+const { alsNietVast } = require('../../db/terugdraaien');
+
 const DOEL = 'ov-vervoerbewijs';
 const SCOPE = Object.freeze(['vervoerder.kaart.controle']);
 
@@ -49,7 +51,7 @@ module.exports = (ctx) => {
         if (e && e.kaartje && perCode.has(e.kaartje)) { e.kaartje = perCode.get(e.kaartje); n++; }
     for (const k of kaartjes)
       if (k && Object.prototype.hasOwnProperty.call(k, 'code')) { delete k.code; k.codeLegacy = true; n++; }
-    if (n) save();
+    if (n) { save(); alsNietVast(() => { legacyKlaar = false; }); }
     legacyKlaar = true;
     return n;
   }

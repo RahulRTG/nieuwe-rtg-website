@@ -21,6 +21,7 @@
    elders al met RTG_PIN_ENTERPRISE=1. */
 'use strict';
 const klok = require('../../lib/klok');
+const { houdRij } = require('../../db/terugdraaien'), { laatAchter } = require('../../db/herkans');
 
 module.exports = ({ crypto }) => {
   const TTL_MS = 90 * 1000;
@@ -94,6 +95,7 @@ module.exports = ({ crypto }) => {
         return false;
       }
     }
+    houdRij(gebruikt, v.n); if (redisUrl) laatAchter('buiten');
     gebruikt.set(v.n, v.e);
     while (gebruikt.size > MAX_GEBRUIKT) gebruikt.delete(gebruikt.keys().next().value);
     return true;

@@ -24,6 +24,7 @@
 
 const klok = require('../lib/klok');
 const beleid = require('./tickettoegang/beleid');
+const { alsNietVast } = require('../db/terugdraaien');
 const { DOEL, SCOPE, BEWAAR_MS, DICHT } = beleid;
 
 // oudeRijen(): boekingen en kassabonnen voor ruimLegacy(), van hun eigenaar
@@ -55,7 +56,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto, oudeRijen, nu = () => klo
         if (x && /^Deurverkoop /.test(String(x.desc || '')) && /^[0-9A-F]{6}$/.test(String(x.bon || ''))) {
           x.bon = null; x.bonLegacy = true; n++;   // de oude deurcode stond hier als bonnummer
         }
-    if (n) save();
+    if (n) { save(); alsNietVast(() => { legacyKlaar = false; }); }
     legacyKlaar = true;
     return n;
   }

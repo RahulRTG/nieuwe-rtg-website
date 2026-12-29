@@ -7,6 +7,7 @@ const houdVast = require('./antwoordbuffer');
 const herkans = require('./herkans');
 const { naAntwoord } = require('../lib/antwoord-einde');
 const { naWeigering } = require('./blijvend');
+const { antwoordGegeven } = require('./terugdraaien');
 /* Fout -> antwoord + serverlog: ./opslagfout.js (raakt geen toestand hier). */
 const { namenVan } = require('./opslagfout');
 
@@ -121,6 +122,7 @@ module.exports = function maakPostgresVerzoeken(o) {
 
   async function rondAf(r, args, eisGezond) {
     const { ctx } = r, status = r.res.statusCode || 200;
+    antwoordGegeven(ctx);
     if (ctx.hardeFout) throw ctx.hardeFout;
     eisGezond(); herkans.keur(r, status);
     /* Een redirect kan de succesvolle uitkomst van een mutatie zijn (onder

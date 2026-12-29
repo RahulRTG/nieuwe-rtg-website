@@ -37,21 +37,8 @@
 'use strict';
 
 const RV = require('./rechtsvorm');
-
-const TEKSTEN = { label: 90, kort: 30, aansprakelijk: 300 };
-const MAX_STAPPEN = 25;
-const MAX_STAP = 140;
-
-const schoonTekst = (v, max) => String(v).replace(/[<>]/g, '').trim().slice(0, max);
-const isLandcode = (v) => typeof v === 'string' && /^[A-Z]{2}$/.test(v);
-
-/* De caps uit een update: alleen wat in het woordenboek staat, ontdubbeld. */
-const filterCaps = (lijst) => (Array.isArray(lijst)
-  ? [...new Set(lijst.filter(c => RV.CAPS_WOORDENBOEK.includes(c)))] : null);
-
-const filterStappen = (lijst) => (Array.isArray(lijst)
-  ? lijst.filter(s => typeof s === 'string' && s.trim())
-    .map(s => schoonTekst(s, MAX_STAP)).slice(0, MAX_STAPPEN) : null);
+const { werkBij, maakNieuw, maakProjectie } = require('./rechtsvormregister');
+const { alsNietVast } = require('../../db/terugdraaien');
 
 module.exports = ({ db, save, fetchImpl }) => {
   const haal = fetchImpl || require('../../lib/haal').extern;
@@ -59,54 +46,8 @@ module.exports = ({ db, save, fetchImpl }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/onderneming/rechtsvormwacht', bezit: { rechtsvormRegels: 'kaart' } });
   const staat = () => eigen.bak('rechtsvormRegels',
     b => Object.assign(b, { versie: null, bron: null, at: null, wijzigingen: {} }));
-
-  /* Een BESTAANDE vorm bijwerken. Geeft terug wat er echt veranderde, zodat de
-     overlay alleen draagt wat hij ook heeft gedaan. */
-  function werkBij(vorm, velden) {
-    const wijz = {};
-    for (const [veld, waarde] of Object.entries(velden)) {
-      if (TEKSTEN[veld] && typeof waarde === 'string' && waarde.trim()) {
-        const s = schoonTekst(waarde, TEKSTEN[veld]);
-        if (vorm[veld] !== s) { vorm[veld] = s; wijz[veld] = s; }
-      } else if (veld === 'oprichting') {
-        const st = filterStappen(waarde);
-        if (st && st.length && JSON.stringify(vorm.oprichting) !== JSON.stringify(st)) {
-          vorm.oprichting = st; wijz.oprichting = st;
-        }
-      } else if (veld === 'caps') {
-        const c = filterCaps(waarde);
-        if (c && JSON.stringify(vorm.caps) !== JSON.stringify(c)) { vorm.caps = c; wijz.caps = c; }
-      } else if (veld === 'verboden') {
-        /* Grendel 1: alleen erbij. Zie de kop. */
-        const nieuw = filterCaps(waarde) || [];
-        const erbij = nieuw.filter(v => !vorm.verboden.includes(v));
-        if (erbij.length) { vorm.verboden = vorm.verboden.concat(erbij); wijz.verboden = vorm.verboden.slice(); }
-      }
-      /* rechtspersoon, notarieel en land staan hier NIET: grendel 3. */
-    }
-    return wijz;
-  }
-
-  /* Een NIEUWE vorm. Alles wat een lezer nodig heeft moet erin staan; een halve
-     rechtsvorm is erger dan geen, want hij verschijnt wel in de keuzelijst. */
-  function maakNieuw(id, v) {
-    if (!/^[a-z]{2}-[a-z0-9-]{2,40}$/.test(id)) return null;
-    if (typeof v.label !== 'string' || !v.label.trim()) return null;
-    if (typeof v.rechtspersoon !== 'boolean') return null;
-    if (!isLandcode(v.land)) return null;
-    const oprichting = filterStappen(v.oprichting);
-    if (!oprichting || !oprichting.length) return null;
-    return {
-      land: v.land, label: schoonTekst(v.label, TEKSTEN.label),
-      kort: typeof v.kort === 'string' && v.kort.trim() ? schoonTekst(v.kort, TEKSTEN.kort) : id,
-      rechtspersoon: v.rechtspersoon, notarieel: v.notarieel === true,
-      aansprakelijk: typeof v.aansprakelijk === 'string' && v.aansprakelijk.trim()
-        ? schoonTekst(v.aansprakelijk, TEKSTEN.aansprakelijk)
-        : 'De aansprakelijkheid van deze rechtsvorm staat niet in onze bron. Ga hem na bij een adviseur ter plaatse.',
-      caps: filterCaps(v.caps) || [], verboden: filterCaps(v.verboden) || [],
-      oprichting, nieuwUitBron: true
-    };
-  }
+  const projecteer = maakProjectie();
+  const herstelOverlay = (ook) => projecteer(eigen.kijk('rechtsvormRegels').wijzigingen, ook);
 
   function pasToe(update, bron, versie) {
     const inkomend = (update && update.rechtsvormen) || update || {};
@@ -121,6 +62,8 @@ module.exports = ({ db, save, fetchImpl }) => {
         if (vorm) { RV.RECHTSVORMEN[id] = vorm; gedaan[id] = Object.assign({}, vorm); }
       }
     }
+    // wordt dit niet vastgelegd, dan staat het register weer op wat er wel is bewaard
+    if (Object.keys(gedaan).length) alsNietVast(() => herstelOverlay(Object.keys(gedaan)));
     const st = staat();
     /* De overlay stapelt: latere updates winnen per veld, zodat een herstart op
        de laatste stand uitkomt. Precies zoals de Regelwacht het doet. */
@@ -136,10 +79,14 @@ module.exports = ({ db, save, fetchImpl }) => {
     return { ok: true, gedaan, vormen: Object.keys(gedaan).length };
   }
 
-  /* Bij het opstarten: de bewaarde overlay opnieuw op het register zetten. */
-  function herstelOverlay() {
-    const st = staat();
-    if (Object.keys(st.wijzigingen || {}).length) pasToe({ rechtsvormen: st.wijzigingen }, st.bron, st.versie);
+  /* Bij het opstarten staat de bewaarde overlay zo weer op het register (herstelOverlay), en een klok kijkt of een
+     andere server er intussen een wijziging bij zette. */
+  let gezien = null;
+  function volg() {
+    const st = eigen.kijk('rechtsvormRegels'), merk = String(st.at || '') + '|' + Object.keys(st.wijzigingen || {}).join(',');
+    if (merk === gezien) return false;
+    herstelOverlay(); gezien = merk;
+    return true;
   }
 
   /* De dagelijkse controle. Nooit een crash: een onbereikbare of rare bron laat
@@ -191,5 +138,5 @@ module.exports = ({ db, save, fetchImpl }) => {
     };
   }
 
-  return { rechtsvormwacht: { pasToe, herstelOverlay, check, status } };
+  return { rechtsvormwacht: { pasToe, herstelOverlay, volg, check, status } };
 };

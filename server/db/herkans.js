@@ -25,6 +25,7 @@
 const context = require('./verzoekcontext');
 const maakFoto = require('./verzoekfoto');
 const { houBij, stil } = require('../lib/verzoekwerk');
+const { nieuweRonde, vanafHier, volgtAl, kanTerug } = require('./terugdraaien');
 
 const RONDE = Symbol.for('rtg.ronde');   // ../web/routing.js: een next() uit een verlaten ronde doet niets
 const SCHRIJFT = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -48,7 +49,7 @@ const nietGegeven = reden => { teller.niet[reden] = (teller.niet[reden] || 0) + 
 function koppel(k) { thuis = k; }
 
 const begonnen = ctx => !!(ctx.opslaan || ctx.achter || ctx.stroom || context.heeftDeelnemers(ctx) ||
-  context.onbevestigdeWijzigingen(ctx).length);
+  context.onbevestigdeWijzigingen(ctx).length || volgtAl(ctx));
 
 /* De laag waarachter een verzoek opnieuw begint (../opzet/poortwachters.js). Alles ervoor draait een
    keer: de rem, het lezen van de invoer, het wachten van een dubbeltik op de eerste. */
@@ -58,7 +59,7 @@ function terugpunt(req, res, next) {
       String(req.path).startsWith('/api/') && !ZONDER.test(req.path)) {
     if (begonnen(ctx)) nietGegeven('al-begonnen');
     else {
-      houBij(req);
+      houBij(req); vanafHier(ctx);
       punten.set(req, { opnieuw: next.opnieuw, foto: maakFoto(req, res), begin: performance.now(), keer: 0,
         voor: [...ctx.voorCommit], na: [...ctx.naCommit], blijft: ctx.blijft && [...ctx.blijft], eerste: null, los: null });
     }
@@ -119,8 +120,10 @@ async function ronde(r, p, e, antwoord) {
   try {
     if (e.code === ACCOUNTS_BEZET) await binnen(require('../accounts/transactie').wachtVrij(), HOUD_MS);
     await thuis.commits.leesBij(e);
-    const nee = klantWeg(r) ? 'klant-weg' : performance.now() - p.begin > TE_LAAT_MS ? 'te-laat' : !thuis.gezond() ? 'opslag-dicht' : null;
+    const nee = klantWeg(r) ? 'klant-weg' : performance.now() - p.begin > TE_LAAT_MS ? 'te-laat' : !thuis.gezond() ? 'opslag-dicht' :
+      kanTerug(r.ctx) ? null : 'geheugen';   // een ander kwam intussen aan dezelfde stap of code
     if (nee) { nietGegeven(nee); return void antwoord(); }
+    nieuweRonde(r.ctx);   // wat zij uit het geheugen van de server opmaakte
     p.foto.zetTerug();
     const ctx = beurt.ctx = r.ctx = context.zonder(() => context.nieuw(r.req));
     ctx.voorCommit.push(...p.voor); ctx.naCommit.push(...p.na);

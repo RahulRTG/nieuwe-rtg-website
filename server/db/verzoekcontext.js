@@ -1,11 +1,11 @@
-/* Request-lokale copy-on-write werkkopie. De synchrone save() markeert alleen;
-   de responsepoort bevestigt later asynchroon en publiceert pas na COMMIT. */
+/* Request-lokale copy-on-write werkkopie. save() markeert alleen; de responspoort
+   bevestigt later asynchroon en publiceert pas na COMMIT. */
 'use strict';
 
 const { AsyncLocalStorage } = require('async_hooks');
-/* Dit bestand is de LEVENSLOOP van een verzoek; hoe een object er tijdens dat
-   verzoek uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie
-   mee zodat er geen kring ontstaat. */
+/* Dit bestand is de LEVENSLOOP van een verzoek; hoe een object er onderweg
+   uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie mee: geen
+   kring. */
 const wijziging = require('./verzoekwijziging');
 const { losWaarde, objectProxy, stamVan } = require('./verzoekwikkel')({ vakVoor, bijStam: wijziging.bijStam, eisMutatieOpen });
 const deelnemers = require('./deelnemers');
@@ -147,7 +147,7 @@ function haakVoorCommit(fn) {
 }
 function haakNaCommit(fn) {
   const ctx = huidige();
-  if (ctx && (ctx.open || ctx.eigenOpslag) && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
+  if (ctx && (ctx.open || ctx.eigenOpslag) && ctx.naCommit && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
   if (achtergrondEffecten && typeof fn === 'function') { achtergrondEffecten.push(fn); return true; }
   return false;
 }
@@ -170,7 +170,7 @@ function draaiNaCommit(ctx) {
 }
 
 /* De vroege collectiepoort heeft de actuele waarde al gepubliceerd. Laat de
-   oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
+   oude werkkopie los en bouw een volgende mutatie vanaf die commit.
    Sluit de sleutel niet blijvend uit: betaalwaarheid muteert dezelfde collectie
    na een vroege startcontrole, en die status moet vóór het antwoord vaststaan.
    `spoor`: wat het verzoek er zelf al had staan, en wat het nu in handen heeft (./verzoekwijziging.js). */
@@ -190,8 +190,8 @@ function voltooiAchtergrond() {
 function annuleerAchtergrond() { achtergrondEffecten = null; }
 
 /* Opslag buiten de kv-collecties die in DEZELFDE commit moet landen (de
-   accountcache). Het protocol staat in ./deelnemers.js. Een streaming antwoord
-   heeft geen commit meer voor zich, dus daar mag niemand zich nog aanmelden. */
+   accountcache): ./deelnemers.js. Een streaming antwoord heeft geen commit
+   meer voor zich, dus daar mag niemand zich nog aanmelden. */
 function registreerDeelnemer(naam, d) {
   const ctx = huidige();
   if (!ctx || !ctx.open) return false;
@@ -203,15 +203,16 @@ function deelnemersMetWerk(ctx) {
 }
 function heeftDeelnemers(ctx) { return !!(ctx && ctx.deelnemers && ctx.deelnemers.size); }
 
-/* sluit() is de enige plek waar een verzoek eindigt: geslaagd, gezakt, of als
-   stroom verbroken. Een deelnemer die nog 'open' staat had geen commit en gaat
-   terug; een deelnemer in 'toepassen' is van de lopende commit. */
+/* sluit() is de enige plek waar een verzoek eindigt: geslaagd, gezakt of als
+   verbroken stroom. Een deelnemer die nog 'open' staat gaat terug; een in
+   'toepassen' is van de lopende commit. `geheugen`: ./terugdraaien.js. */
 function sluit(ctx) {
   if (!ctx) return;
   ctx.open = false;
   if (ctx.voorCommit) ctx.voorCommit.length = 0;
   if (ctx.naCommit) ctx.naCommit.length = 0;
   if (ctx.deelnemers && ctx.deelnemers.size) deelnemers.annuleer([...ctx.deelnemers.values()], false);
+  if (ctx.geheugen) ctx.geheugen.sluit();
 }
 
 module.exports = { nieuw, huidige, voer, zonder, eigenWerk, dataVoor, zetWortel, noteerSave, bewaarLezing,

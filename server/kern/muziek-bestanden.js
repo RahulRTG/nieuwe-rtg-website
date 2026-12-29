@@ -72,7 +72,7 @@ module.exports = ({ db, save, crypto, schoon, media, codenaamVan }) => {
     eigen.bak('muziekBestanden').unshift(item);
     try { save(); } catch (e) {
       eigen.zetBak('muziekBestanden', lijst().filter(x => x !== item));
-      media.verwijder(item.ref); throw e;
+      media.verwijder(item.ref, { nu: true }); throw e;
     }
     return { status: 200, ok: true, nummer: publiek(item, key) };
   }

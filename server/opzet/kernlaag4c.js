@@ -66,7 +66,10 @@ Object.assign(kern, require('../kern/fiscaal/gateway/mandaat').maakMandaat({ db,
 Object.assign(kern, require('../kern/fiscaal/gateway').maakGateway({ db, save, crypto,
   mandaat: kern.mandaat, kanalen: { sbr: require('../kern/fiscaal/gateway/sbr').kanaal } }));
 /* De drie wachters schrijven hun bevinding zelf weg: elk met een eigen vastlegging. */
-const { klokbeurt } = require('../lib/klokbeurt');
+const { klokbeurt, nooitStil } = require('../lib/klokbeurt');
+/* De gedeelde tabellen volgen de opslag: een regel van een andere server, of een die vandaag ingaat. Alleen kijken. */
+const volgTimer = setInterval(() => nooitStil('regels-volgen', () => { kern.regelwacht.jaargangen.volg(); kern.zzpwacht.volg(); }), 10000);
+if (volgTimer.unref) volgTimer.unref();
 const regelTimer = setInterval(() => klokbeurt('regelwacht', kern.regelwacht.check), Number(process.env.FISCAAL_CHECK_MS || 86400000));
 if (regelTimer.unref) regelTimer.unref();
 

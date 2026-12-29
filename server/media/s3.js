@@ -6,11 +6,9 @@ const crypto = require('crypto');
 const https = require('https');
 const http = require('http');
 const beleid = require('../lib/tls-beleid');
+const { losVanVerzoek } = require('../lib/losvanverzoek');
 
-/* De mediastore draagt inmiddels ook korte Salon-video's. De productlaag legt
-   per soort een strengere grens op (foto 12 MiB, video 60 MiB); deze laag moet
-   alleen groot genoeg zijn voor het grootste geldige bronbestand plus de
-   AEAD-envelop. Een kapotte objectserver blijft dus nog altijd begrensd. */
+// Groot genoeg voor het grootste bronbestand plus de envelop; de productlaag is strenger.
 const MAX_OBJECT_BYTES = 64 * 1024 * 1024 + 64;
 
 /* ---------- AWS Signature V4 (dependency-vrij) ---------------------------------
@@ -103,7 +101,8 @@ function maakS3Backend(cfg) {
   function verzoek(method, naam, body, vraag = '') {
     if (body && body.length > MAX_OBJECT_BYTES)
       return Promise.reject(new Error('S3-object overschrijdt de maximale mediagrootte.'));
-    return new Promise((resolve, reject) => {
+    // onze eigen opslag, net als de database: geen stap naar buiten (../db/buitenshuis.js)
+    return losVanVerzoek(() => new Promise((resolve, reject) => {
       const amzDate = amzNu();
       const canonUri = vraag ? basis + '/' : objectPad(naam);
       const payload = body || Buffer.alloc(0);
@@ -147,7 +146,7 @@ function maakS3Backend(cfg) {
       req.setTimeout(cfg.timeoutMs || 8000, () => req.destroy(new Error('S3 antwoordde niet binnen de ingestelde tijd.')));
       if (body) req.write(body);
       req.end();
-    });
+    }));
   }
   return {
     naam: 's3',

@@ -1,6 +1,7 @@
 /* RTG Bestanden owns the vault, quotas and metadata. Its private byte adapter
    uses the existing kluis encryption configuration; no extra transport profile. */
 const { maakBestandenDelen } = require('./bestanden-delen');
+const { pasAlsVast } = require('../db/terugdraaien');
 
 const QUOTUM = 200 * 1024 * 1024;       // per lid, alles bij elkaar (ook de prullenbak)
 const MAX_BESTAND = 15 * 1024 * 1024;   // per bestand; groot genoeg voor kantoorwerk
@@ -42,7 +43,8 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
 
   const { schrijfBytes, leesBytes, wisBytes } = require('./bestanden-bytes')({ dir, crypto });
   // Alle verwijzingen van een item (huidige + versies) opruimen.
-  function wisItem(it) { wisBytes(it.ref); for (const v of (it.versies || [])) wisBytes(v.ref); }
+  // de bytes gaan pas weg als de rij ook echt weg is
+  function wisItem(it) { const refs = [it.ref, ...(it.versies || []).map(v => v.ref)]; pasAlsVast(() => refs.forEach(wisBytes)); }
 
   function gebruik(key, gelezenBord) {
     let n = 0;

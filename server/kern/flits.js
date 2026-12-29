@@ -1,8 +1,7 @@
 /* Kern-module "flits": RTG Flits, de rijhulp van het netwerk. Leden en
    chauffeurs melden onderweg met een tik wat ze zien (flitser, file, ongeval,
    object op de weg, wegwerkzaamheden); wie er aan komt rijden wordt op tijd
-   gewaarschuwd. Bewust zonder enige spelmechaniek: geen punten, geen scores,
-   geen ranglijsten. Melden is een tik, meer niet.
+   gewaarschuwd. Bewust zonder spelmechaniek: geen punten, geen ranglijsten.
 
    Spelregels:
    - Alles op codenaam; een melding draagt nooit een echte naam.
@@ -14,12 +13,12 @@
      Duitsland, Zwitserland) doen we ze daar simpelweg niet: melden geweigerd
      met uitleg, en bestaande flitsers verschijnen daar niet in het beeld.
      File- en gevaarmeldingen blijven overal aan.
-   - Officiele flitserdata is een externe bron die deze demo niet heeft; het
-     beeld komt eerlijk van het eigen netwerk. In productie schuift een
-     officiele feed in via dezelfde lijstfunctie.
+   - Officiele flitserdata is een externe bron die deze demo niet heeft; in
+     productie schuift een officiele feed in via dezelfde lijstfunctie.
 
    maakFlits(state) volgt het vaste kern-patroon. */
 const { coord } = require('./util');
+const { zetVolgend } = require('../db/terugdraaien');
 
 const SOORTEN = { __proto__: null,
   flitser: { naam: 'Flitser', icoon: '\u{1F4F8}', ttlMin: 480 },
@@ -84,7 +83,7 @@ function maakFlits({ db, save, crypto, haversine, ghostSimuleer }) {
     const rij = schoonFlitsmeldingen();
     // dichtbij dezelfde soort? Dan telt de tik als bevestiging, niet als nieuw.
     const buurman = rij.find(m => m.soort === soort && haversine({ lat, lng }, m) <= DEDUPE_M);
-    laatsteMelder.set(key, Date.now());
+    zetVolgend(laatsteMelder, key, Date.now());
     const onthoud = (m) => { if (merk) { m.idems = (m.idems || []).concat(merk).slice(-50); } };
     if (buurman) {
       /* EEN MELDER BEVESTIGT ZICHZELF NIET. Wie hem zelf meldde of al

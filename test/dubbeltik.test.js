@@ -25,6 +25,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const http = require('node:http');
+const { AsyncLocalStorage } = require('node:async_hooks');
 const { maakDubbeltik, canoniek, sleutelUit } = require('../server/lib/dubbeltik');
 
 /* Een piepklein Express-achtig serviertje: genoeg voor deze middleware, en
@@ -269,6 +270,28 @@ test('als het eerste verzoek faalt, mag de wachter het alsnog proberen', async (
     assert.strictEqual(a.status, 503);
     assert.strictEqual(b.status, 200, 'de wachter hoort niet mee te vallen met een fout die niet van hem was');
     assert.strictEqual(staat.gedaan, 2);
+  } finally { srv.close(); }
+});
+
+test('wachten er meer op een eerste die mislukt, dan doet er een het werk over, en in zijn eigen verzoek', async () => {
+  /* De wachters worden gewekt door het verzoek dat mislukte. Zij horen niet in ZIJN verzoek verder te werken (op
+     PostgreSQL hangt daar de werkkopie aan), en ook niet allemaal: dan gebeurt het werk per wachter nog een keer. */
+  const lopend = new AsyncLocalStorage(), gedaan = [];
+  let nr = 0;
+  const handler = async (req, res) => {
+    const mijn = gedaan.push([req.nr, lopend.getStore()]);
+    while (nr < 4) await new Promise(r => setImmediate(r));   // tot alle vier de tikken binnen zijn
+    for (let i = 0; i < 5; i++) await new Promise(r => setImmediate(r));
+    if (mijn === 1) return res.status(503).json({ error: 'druk' });
+    res.status(200).json({ id: 'nr-' + mijn });
+  };
+  const { srv, poort } = await maakServer(handler, maakDubbeltik(), (req, res, verder) => { req.nr = ++nr; lopend.run(req.nr, verder); });
+  try {
+    const uit = await Promise.all([1, 2, 3, 4].map(() => post(poort, '/api/traag', { idem: 'sleutel-vier-tikken' })));
+    assert.deepStrictEqual(uit.map(r => r.status).sort(), [200, 200, 200, 503]);
+    assert.strictEqual(gedaan.length, 2, 'na de mislukte poging gebeurt het werk nog een keer, niet drie keer');
+    for (const [verzoek, context] of gedaan) assert.strictEqual(context, verzoek, 'wie het werk doet, doet dat in zijn eigen verzoek');
+    assert.deepStrictEqual([...new Set(uit.filter(r => r.status === 200).map(r => r.data.id))], ['nr-2']);
   } finally { srv.close(); }
 });
 

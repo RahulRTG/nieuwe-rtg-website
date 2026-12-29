@@ -12,6 +12,7 @@ const http = require('node:http');
 const { AsyncLocalStorage } = require('node:async_hooks');
 const effectmeter = require('../effectmeter');
 const { rijVan } = require('../lib/antwoord-einde');
+const { kopie } = require('./terugdraaien');
 
 const kaalReq = new http.IncomingMessage(null);
 /* Wat Node er pas tijdens een echt verzoek bij zet, en wat de eigen HTTP-motor (../lib/http1.js) draagt. */
@@ -27,24 +28,13 @@ function zetVelden(o, oud) {
   for (const [k, v] of oud) if (o[k] !== v) o[k] = v;
 }
 
-/* Een route mag aan `req.body` sleutelen; de volgende ronde krijgt weer wat de klant stuurde. */
-function kopie(v) {
-  if (Array.isArray(v)) return v.map(kopie);
-  if (!v || typeof v !== 'object') return v;
-  const vorm = Object.getPrototypeOf(v);
-  if (vorm !== Object.prototype && vorm !== null) return v;   // een Buffer blijft wie hij is
-  const uit = Object.create(vorm);
-  for (const k of Object.keys(v)) Object.defineProperty(uit, k, { value: kopie(v[k]), writable: true, enumerable: true, configurable: true });
-  return uit;
-}
-
 const koppenVan = res => new Map(typeof res.getHeaderNames === 'function' ? res.getHeaderNames().map(n => [n, res.getHeader(n)]) : []);
 const luisteraars = o => new Map(typeof o.rawListeners === 'function' ? LUISTER.map(e => [e, o.rawListeners(e)]) : []);
 const effect = t => t && { opslag: t.opslag, mail: t.mail, sms: t.sms, huisspoor: t.huisspoor, collecties: [...(t.collecties || [])] };
 
 module.exports = function maakFoto(req, res) {
   const opReq = velden(req), opRes = velden(res), koppen = koppenVan(res), oor = luisteraars(res);
-  const lijf = opReq.get('_body') ? kopie(req.body) : undefined;
+  const lijf = opReq.get('_body') ? kopie(req.body) : undefined;   // een route mag eraan sleutelen
   const { statusCode, statusMessage } = res;
   const rij = (rijVan(res) || []).slice();
   const h = req.handeling, gezien = h && h.observaties instanceof Map && [...h.observaties].map(([k, v]) => [k, { ...v }]);

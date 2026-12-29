@@ -20,6 +20,7 @@
 'use strict';
 const klok = require('../../lib/klok');
 const { kanSleutel } = require('../util');
+const { zetVolgend } = require('../../db/terugdraaien');
 
 const VLAGGEN = ['vast', 'stil', 'weg'];
 const WIJZIG_MS = 15 * 60000;   // een correctie mag een kwartier lang
@@ -155,7 +156,7 @@ function maakDeelnemer(binnen) {
     if (klok.nu() - laatst < NUDGE_MS) {
       throw new Error('Even wachten -- een por mag een keer per minuut.');
     }
-    nudges.set(s, klok.nu());
+    zetVolgend(nudges, s, klok.nu());
     seinNaarDeRest(g, key, 'nudge', { gesprekId: g.id, wie: noem(key) });
     return true;
   }

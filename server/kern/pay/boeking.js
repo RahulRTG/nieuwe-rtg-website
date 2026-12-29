@@ -26,6 +26,7 @@
 
 const { SLEUTEL, maakSleutel } = require('../../db/economische-identiteit');
 const { volgendeStap } = require('../../lib/idem-handeling');
+const { pasAlsVast } = require('../../db/terugdraaien');
 const { boekOpSleutel } = require('../betaalopdracht/terugboeking');
 
 /* Een programmeerfout op het geldpad is LUID: een sleutel die de motor straks
@@ -65,7 +66,7 @@ module.exports = ({ saldi, saldoVan, grootboek, payBoekingenVoegToe, save, id, s
     if (dicht) return dicht;
     const rij = { id: id('PB'), van, naar, centen: c, soort: soort || 'boeking', oms: schoon(oms, 120), ref: ref || null, at: nu() };
     pasToe(rij);
-    schaduw.spiegel(rij); // schaduw-modus: naar de Rust-motor (no-op als uit)
+    pasAlsVast(() => schaduw.spiegel(rij)); // schaduw-modus: naar de Rust-motor (no-op als uit)
     return { ok: true, boeking: rij };
   }
 

@@ -4,6 +4,7 @@
    gebruikt). Krijgt de gedeelde context een keer bij het opstarten vanuit
    kern/modebezorg.js. */
 const { idVanKey } = require('../../lib/lidsleutel');
+const { alsNietVast } = require('../../db/terugdraaien');
 
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, accounts, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice, haversine, etaMinutes, leesUploadDataUrl,
@@ -52,7 +53,7 @@ module.exports = (ctx) => {
     if (legacyKlaar) return;
     let n = 0;
     for (const b of lijst()) if (b && Object.prototype.hasOwnProperty.call(b, 'bezorgcode')) { delete b.bezorgcode; n++; }
-    if (n) save();
+    if (n) { save(); alsNietVast(() => { legacyKlaar = false; }); }
     legacyKlaar = true;
   }
   function aanvraag(key, codenaam, supplierCode, itemsIn, opts) {

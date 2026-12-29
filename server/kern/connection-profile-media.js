@@ -120,7 +120,7 @@ module.exports = function maakConnectionProfileMedia({ db, save, crypto, media, 
       createdAt: at, updatedAt: at,
       lifecycle: [{ state: 'UPLOADED', at }, { state: 'PROCESSING', at }, { state: 'READY', at }] };
     bak().push(item);
-    try { save(); } catch (e) { media.verwijder(item.ref); throw e; }
+    try { save(); } catch (e) { media.verwijder(item.ref, { nu: true }); throw e; }
     return { status: 200, ok: true, media: projecteerEen(item, owner, 'owner') };
   }
 

@@ -12,6 +12,8 @@ const http = require('node:http');
 const { opzet, save, state, context } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
 const { naAntwoord } = require('../server/lib/antwoord-einde');
+const maakIdemPoort = require('../server/lib/idem-poort');
+const { maakDubbeltik } = require('../server/lib/dubbeltik');
 const { wachtOpWaarde } = require('./helper');
 
 const even = ms => new Promise(r => setTimeout(r, ms));
@@ -113,6 +115,21 @@ test('de tweede ronde begint pas als de eerste echt klaar is, en een laat antwoo
   const r = await w.post('/api/staart');
   await wachtOpWaarde(() => log.includes('eind 2'), { wat: 'de tweede ronde is klaar' });
   assert.deepEqual([r.status, r.body, log], [200, { nr: 2 }, ['begin 1', 'eind 1', 'begin 2', 'laat', 'eind 2']]);
+});
+
+test('een herhaling met dezelfde sleutel krijgt het antwoord van de ronde die vaststond', async t => {
+  let ronde = 0;
+  const w = await opzet(t, { boek: [] }, app => {
+    app.use(maakIdemPoort()); app.use(maakDubbeltik().middleware()); app.use(herkans.terugpunt);   // zoals in de keten: ../server/opzet/poortwachters.js
+    app.post('/api/koop', (req, res) => { ronde++; state.db.data.boek.push({ ronde }); save(); res.json({ nr: ronde }); });
+  });
+  const koop = (kop, idem) => fetch(w.adres + '/api/koop', { method: 'POST', headers: { 'Content-Type': 'application/json', ...kop }, body: JSON.stringify({ idem }) }).then(r => r.json());
+  for (const [kop, idem] of [[{ 'Idempotency-Key': 'sleutel-in-de-kop' }], [{}, 'sleutel-in-het-lijf']]) {
+    const nr = ronde + 2; botst(w.motor, 1);
+    assert.deepEqual(await koop(kop, idem), { nr });
+    assert.deepEqual(await koop(kop, idem), { nr, herhaald: true });
+  }
+  assert.deepEqual(w.bewaard('boek'), [{ ronde: 2 }, { ronde: 4 }]);
 });
 
 /* WANNEER ER GEEN TWEEDE RONDE KOMT: de klant krijgt dan het antwoord dat hij altijd al kreeg, en de route liep een keer. */

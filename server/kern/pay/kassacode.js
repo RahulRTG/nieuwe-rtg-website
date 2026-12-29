@@ -69,6 +69,13 @@ module.exports = ({ pay, schoon }) => ({
   // leeft de code eronder nog? (een verse code van hetzelfde lid verdringt hem)
   nog: (o) => !!pay.kasStand(o.code),
 
+  /* En is hij gebruikt, voor welke bon? Las de klant hem al voor, dan is de QR die hij daarna toont dezelfde betaling.
+     Alleen de zaak waar dat was, krijgt antwoord (./kas-bezit.js). */
+  async gebruikt(o, aanvaarder) {
+    const { bon } = await pay.kasKijk({ supplierCode: aanvaarder.code, code: o.code, centen: o.maxCenten });
+    return bon ? { bon } : {};
+  },
+
   beschrijf: (o) => ({
     wat: 'Afrekenen',
     velden: [{ naam: 'Maximaal', waarde: euro(o.maxCenten) }],

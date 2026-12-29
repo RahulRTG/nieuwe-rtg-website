@@ -9184,7 +9184,7 @@
         let r;
         try { r = await verkoop(); } catch(e){
           if (!e.data || e.data.code !== 'AL_BETAALD') throw e;
-          if (!window.confirm(e.message+' '+T('wv.tweede','Is dit een tweede verkoop?'))) return;
+          if (!window.confirm(e.message+' '+T('wv.nogeens','Nog een keer laten betalen?'))) return;
           r = await verkoop({ nogmaals: true });
         }
         toast(r.herhaald ? T('wv.al','Al afgerekend. Een tweede verkoop vraagt een nieuwe code.') : T('wv.verkocht','Verkocht')+' · '+eur(r.sale.total));

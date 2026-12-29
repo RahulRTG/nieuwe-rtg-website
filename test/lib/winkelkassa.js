@@ -58,6 +58,8 @@ module.exports = async function winkelkassa(t, { bonnen = [], ogen = {} } = {}) 
   return { ...k, kas, kern, retail, facturatie, VSKU, stuk: kas.stuk, ander, ogen,
     code: async (wie = 'Kobalt', maxCenten = 15000) => (await kas.kassa.kasCode({ codenaam: wie, maxCenten })).code,
     qr: async (wie = 'Kobalt') => { const r = await kern.qr(wie); if (!r.token) throw new Error(JSON.stringify(r)); return r.token; },
+    // een code in haar twee vormen: de QR, en wat het lid voorleest als de kassa geen camera heeft
+    beide: async (wie = 'Kobalt') => { const r = await kern.qr(wie); return { qr: r.token, code: r.eigen.code }; },
     koop: (payCode, extra) => k.post('/api/supplier/retail/verkoop', { method: 'rtgpay', payCode, regels: [{ vsku: VSKU, aantal: 1 }], ...extra }),
     gewoneKassa: (code, centen, idem) => k.post('/gewone-kassa', { code, centen, idem }),
     annuleer: saleId => k.post('/api/supplier/retail/annuleer', { saleId, grond: 'vergissing' }),

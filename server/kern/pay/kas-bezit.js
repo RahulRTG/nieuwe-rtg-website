@@ -68,11 +68,14 @@ module.exports = ({ bak, crypto, nu, schoon, vrijgavePoort }) => {
   /* Een weigering: de code gaat terug naar het lid. */
   const geefVrij = r => opClaim(r, x => { x.stand = 'open'; x.claim = null; x.toegang.gebruik = 0; return true; });
 
-  /* KIJKEN VERANDERT NIETS. `kijk`: wat zou claimen van deze code vinden, en van wie is zij? `vanBon`: de uitkomst van de
-     betaling van deze bon, `{ bezig, van }` zolang die niet vaststaat, of `{}`: er is niets voor geboekt. */
-  const kijk = ({ code, centen }) => transactie(bron => {
-    const r = zoek(bron, code);
-    return !r || r.claim ? NIET : keur(r, centen) || { ok: true, van: r.codenaam };
+  /* KIJKEN VERANDERT NIETS. `kijk`: wat zou claimen van deze code vinden, en van wie is zij? Is zij al gebruikt, dan
+     hoort alleen de zaak waar dat was voor welke bon: daar toont de klant haar misschien in een andere vorm nog eens.
+     `vanBon`: de uitkomst van de betaling van deze bon, `{ bezig, van }` zolang die niet vaststaat, of `{}`: er is niets
+     voor geboekt. */
+  const kijk = ({ supplierCode, code, centen }) => transactie(bron => {
+    const r = zoek(bron, code), c = r && r.claim;
+    if (c) return c.bon && c.supplierCode === supplierCode ? { ...NIET, bon: c.bon } : NIET;
+    return r ? keur(r, centen) || { ok: true, van: r.codenaam } : NIET;
   });
   const vanBon = ({ supplierCode, bon }) => transactie(bron => {
     const r = metBon(bron, supplierCode, bon);

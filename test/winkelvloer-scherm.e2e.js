@@ -95,7 +95,7 @@ for (const [naam, scherm] of Object.entries(SCHERMEN)) test('afrekenen met een b
     // dezelfde klant, hetzelfde mandje, een nieuwe code: de kassa vraagt het, en "nee" doet niets
     await opDeBon();
     assert.equal(await reken(), 409);
-    assert.match(await vraag(), /^Deze klant betaalde precies dit mandje zojuist al: € [\d,]+\. Is dit een tweede verkoop\?$/);
+    assert.match(await vraag(), /^Deze klant betaalde precies dit mandje zojuist al: € [\d,]+\. Nog een keer laten betalen\?$/);
     assert.equal(await saldo(), begin - prijs);
     assert.ok(await page.$(scherm.regel), 'het mandje ligt er nog');
 

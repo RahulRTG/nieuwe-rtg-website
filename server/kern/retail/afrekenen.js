@@ -16,28 +16,25 @@
 
    WIE OPNIEUW AFREKENT, BETAALT NIET TWEE KEER. Een code hoort bij een bon, in welke vorm de klant haar ook toont.
    Staat die bon nog open, dan gaat DIE verder. Komt dezelfde klant met een nieuwe code voor precies hetzelfde mandje,
-   terwijl er nog zo'n bon van hem openstaat, dan ook: hij kreeg geen antwoord en maakte een verse code. Een ander
-   mandje is wel een nieuwe verkoop, en vraagt een nieuwe code.
+   terwijl er van zo'n bon van hem nog niet zeker is of zij betaald is, dan ook: hij kreeg geen antwoord en maakte een
+   verse code. Een ander mandje is wel een nieuwe verkoop, en vraagt een nieuwe code.
 
-   IS DIE BON INTUSSEN BETAALD, bijvoorbeeld door de ronde of door een trage eerste poging, dan beweegt er ook niets:
+   IS HET GELD ER AL, dan beweegt er niets (./albetaald.js), ook als de bon zelf nog moet sluiten:
    - dezelfde code binnen vijf minuten: dezelfde verkoop nog eens (`herhaald`), en geen tweede factuur;
-   - anders, binnen een uur: AL_BETAALD. De kassa vraagt of het een tweede verkoop is, en stuurt dan `nogmaals`.
+   - anders, binnen een uur: AL_BETAALD. De kassa vraagt of er nog een keer betaald moet worden, en stuurt dan `nogmaals`.
 
    EEN BON WORDT EEN KEER AFGESLOTEN. `kwijting` zegt wanneer en met welke codes. Handelen twee verzoeken hem precies
    tegelijk af (sluiten of terugdraaien), dan botst het tweede op `merk`: dat is elke keer anders. */
 'use strict';
 const { blijvend, nuVast } = require('../../db/blijvend');
 const { vorm } = require('../pay/kasinnen');
+const { inEuro, zelfdeMandje } = require('./albetaald');
 
 const OPEN = 'De betaling is nog niet bevestigd en de bon staat open. Reken zo precies hetzelfde opnieuw af; een nieuwe code van dezelfde klant mag ook, hij betaalt niet twee keer.';
 const NIET_DOOR = 'De betaling ging niet door en er is niets afgeschreven. Reken opnieuw af.';
-const HERHAALD_MS = 5 * 60000, EERDER_MS = 3600000;
-const inEuro = bedrag => '€ ' + Number(bedrag || 0).toFixed(2).replace('.', ',');
-const geleden = ms => (ms < 90000 ? 'zojuist' : Math.round(ms / 60000) + ' minuten geleden');
-const mandje = (rijen, aantal) => JSON.stringify(rijen.map(r => [r.vsku, r[aantal]]).sort());
 const kopie = v => JSON.parse(JSON.stringify(v));
 
-module.exports = ({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbij, verkoopTerug }) => {
+module.exports = ({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbij, verkoopTerug, bijCode }) => {
   const afdruk = code => crypto.createHash('sha256').update('winkelvloer|' + vorm(code)).digest('hex');
   const bonVan = (s, id) => bonnen(s.code).find(b => b.id === id);
   // wat andere verzoeken en andere servers intussen met de bonnen deden
@@ -50,14 +47,18 @@ module.exports = ({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbi
   async function metCode(s, { payCode, klantKey, nogmaals }, kas, reken, schrijf) {
     const nu = reken();
     if (nu.error) return nu;
-    const code = afdruk(payCode), wat = mandje(nu.regels, 'aantal'), zelfde = b => mandje(b.items || [], 'qty') === wat;
+    const code = afdruk(payCode), zelfde = zelfdeMandje(nu.regels);
     const k = await kas.kijk(Math.round(nu.totaal * 100));
     await vers();   // na het kijken: is de code gebruikt, dan is haar bon hier ook bekend
-    let bon = bonnen(s.code).find(b => b.betaling && b.betaling.code === code);
-    for (const b of bon || k.error ? [] : bonnen(s.code).filter(b => b.betaling && zelfde(b)))
-      if ((await kas.vanBon(b.id)).van === k.van) { bon = b; break; }
+    let bon = bonnen(s.code).find(b => b.betaling && (b.betaling.code === code || b.id === k.bon));
+    const binnen = [];   // van deze klant en betaald, en alleen nog niet gesloten
+    for (const b of bon || k.error ? [] : bonnen(s.code).filter(b => b.betaling && zelfde(b))) {
+      const u = await kas.vanBon(b.id);
+      if (u.van !== k.van) continue;
+      if (u.ok) binnen.push(b); else { bon = b; break; }
+    }
     if (!bon) {
-      const al = eerder(s, zelfde, code, k.van);
+      const al = bijCode(s, zelfde, { code, bon: k.bon, van: k.van, binnen });
       if (al && (al.herhaald || !nogmaals)) return al;
       // een code die niet deugt, laat zo geen bon en geen tegenboeking achter
       if (k.error) return { status: k.status || 400, error: k.error };
@@ -67,18 +68,6 @@ module.exports = ({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbi
     if (!zelfde(bon)) return { status: 409, error: 'Met deze code staat nog een bon open van ' + inEuro(bon.total) + ' (' +
       bon.items.map(i => i.qty + 'x ' + i.name).join(', ') + '). Reken die eerst af met deze code, en dit mandje met een nieuwe.' };
     return innen(s, bon.id, { kas, code, hervat: true });
-  }
-
-  /* Betaalde deze klant precies dit mandje al? Eerst de bon van deze code zelf, dan een andere bon van dezelfde klant. */
-  function eerder(s, zelfde, code, van) {
-    const sinds = new Date(Date.now() - EERDER_MS).toISOString();
-    const dicht = bonnen(s.code).filter(b => b.kwijting && b.kwijting.at > sinds && !b.geannuleerd && zelfde(b));
-    const eigen = dicht.find(b => b.kwijting.codes.includes(code)), bon = eigen || dicht.find(b => b.betaler === van);
-    if (!bon) return null;
-    const oud = Date.now() - Date.parse(bon.kwijting.at);
-    if (eigen && oud < HERHAALD_MS) return { ok: true, sale: eigen, herhaald: true };
-    return { status: 409, code: 'AL_BETAALD', error: 'Deze klant betaalde precies dit mandje ' + geleden(oud) + ' al: ' +
-      inEuro(bon.total) + '.' };
   }
 
   /* `hervat`: deze bon lag al vast, dus eerst de vraag wat er van zijn betaling geworden is. */

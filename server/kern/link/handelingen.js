@@ -52,13 +52,14 @@ function registreer(def) {
   eis(typeof def.lees === 'function', def.id + ': `lees` maakt van de invoer een gebonden opdracht');
   eis(typeof def.beschrijf === 'function', def.id + ': `beschrijf` maakt het bedoelingsscherm');
   eis(typeof def.doe === 'function', def.id + ': `doe` voert hem uit');
-  /* De vier die MOGEN ontbreken, maar geen half werk mogen zijn: `neem` leest
+  /* De vijf die MOGEN ontbreken, maar geen half werk mogen zijn: `neem` leest
      wat de aanvaarder zelf invult (een bedrag binnen een maximum), `anders`
      vergelijkt dat met wat hij de vorige keer invulde als de code bleef hangen
-     (./cap-in.js), `nog` zegt of datgene waar de code aan hangt nog leeft, en
+     (./cap-in.js), `nog` zegt of datgene waar de code aan hangt nog leeft,
+     `gebruikt` zegt de aanvaarder die dat zelf deed waarvoor, en
      `voorUitgever` is wat alleen de maker terugkrijgt. Staat er iets anders dan
      een functie, dan is dat een tikfout die anders pas bij het eerste gebruik opvalt. */
-  for (const naam of ['neem', 'anders', 'nog', 'voorUitgever'])
+  for (const naam of ['neem', 'anders', 'nog', 'gebruikt', 'voorUitgever'])
     eis(def[naam] === undefined || typeof def[naam] === 'function', def.id + ': `' + naam + '` moet een functie zijn (of ontbreken)');
   eis(!def.anders || def.neem, def.id + ': `anders` vergelijkt wat `neem` leest, en die ontbreekt');
   register.set(def.id, Object.freeze({ ...def }));

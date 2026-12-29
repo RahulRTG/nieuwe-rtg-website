@@ -10,7 +10,8 @@ module.exports = (ctx) => {
      gelegd (zie kern/retail.js). Zo staat de prijs op één plek en rekent de
      kassa hem niet zelf nog eens uit. */
   const { prijsVan } = ctx;
-  const afrekening = require('./afrekenen')({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbij, verkoopTerug });
+  const { bijCode, bijContant } = require('./albetaald')({ bonnen });
+  const afrekening = require('./afrekenen')({ crypto, save, findSupplier, bewerkCollectie, bonnen, bonErbij, verkoopTerug, bijCode });
   const openBonnen = require('./openbonnen')({ findSupplier, kassasMetBon, bonnen, sluit: afrekening.sluit, terug: afrekening.terug });
 
   /* EERST REKENEN, DAN PAS MUTEREN. Dit liep vroeger door elkaar: de voorraad
@@ -19,12 +20,13 @@ module.exports = (ctx) => {
      de regels ervoor al afgeboekt, zonder bon. Die volgorde is nu onmogelijk:
      prijsVan (./assortiment.js) raakt niets aan, en er wordt hieronder geen
      voorraad aangeraakt zolang er een tekort is.
-     `kas` haalt het geld op bij een betaalcode; dan komt het antwoord als
-     belofte (./afrekenen.js). */
+     `kas` is de betaalkant (./afrekenen.js); met haar erbij komt het antwoord
+     als belofte. */
   function verkoop(s, body, actor, kas) {
-    if (body.method !== 'rtgpay' || !kas) return schrijf(s, body, actor);
-    // de zaak opnieuw opzoeken: terwijl er naar de code werd gekeken, kan een ander haar hebben bijgewerkt
-    return afrekening.metCode(s, body, kas, () => bonVooraf(s, body), betaling => schrijf(findSupplier(s.code), body, actor, betaling));
+    if (!kas) return schrijf(s, body, actor);
+    // de zaak opnieuw opzoeken: terwijl er naar een betaling werd gekeken, kan een ander haar hebben bijgewerkt
+    const reken = () => bonVooraf(s, body), boek = betaling => schrijf(findSupplier(s.code), body, actor, betaling);
+    return (body.method === 'rtgpay' ? afrekening.metCode : bijContant)(s, body, kas, reken, boek);
   }
   function bonVooraf(s, body) {
     const berekend = prijsVan(s, body.regels);

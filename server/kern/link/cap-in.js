@@ -30,7 +30,7 @@ async function openen(token) {
   if (!h) return { fout: 'weg', code: t.code };
   const def = handelingen.haal(h.handeling);
   if (!def) return { fout: 'weg' };
-  if (typeof def.nog === 'function' && !def.nog(h.opdracht)) return { fout: 'weg' };
+  if (typeof def.nog === 'function' && !def.nog(h.opdracht)) return { fout: 'weg', def, opdracht: h.opdracht };
   return { code: t.code, cap: h, def };
 }
 const weg = (r) => {
@@ -41,7 +41,10 @@ const weg = (r) => {
 
 async function capKijk(kijker, token) {
   const r = await openen(token);
-  if (r.fout) return weg(r);
+  /* Waar de code aan hing, is op. Heeft deze kijker dat zelf gedaan, dan zegt het domein hem waarvoor (`gebruikt`). Dat
+     is voor de code hierbinnen (../pay/kasinnen.js): naar buiten blijft het antwoord hetzelfde als bij elke andere. */
+  if (r.fout) return { ...weg(r), ...(r.def && r.def.gebruikt && r.def.aanvaarder.includes(kijker && kijker.soort)
+    ? await r.def.gebruikt(r.opdracht, kijker) : null) };
   return { status: 200, kaart: kaartVan(r.cap),
     eigen: !!(idVan(kijker) && idVan(kijker) === r.cap.uitgeverId),
     /* Mag DEZE kijker hem ook aanvaarden? Dat hangt aan zijn rol en aan de

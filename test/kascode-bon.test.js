@@ -125,10 +125,15 @@ test('kan het bedrag niet worden samengesteld of bijgeladen, dan gaat de code te
   }
 });
 
-test('wie een gebruikte code nog eens probeert, hoort niet waarvoor zij gebruikt is', async () => {
-  const o = await opzet(); await o.int();
+test('wie een gebruikte code nog eens probeert, hoort alleen bij de zaak waar dat was voor welke bon', async () => {
   const nee = { status: 404, error: 'Deze betaalcode is niet (meer) geldig.' };
-  assert.deepEqual([await o.w.kassa.kasKijk({ supplierCode: Z, code: o.code, centen: 900 }), await o.int(TWEE)], [nee, nee]);
+  const o = await hangt(), kijk = (supplierCode = Z) => o.w.kassa.kasKijk({ supplierCode, code: o.code, centen: 900 });
+  assert.deepEqual([await kijk(), await kijk('ANDER')], [{ ...nee, bon: BON }, nee], 'ook zolang nog niet vaststaat of er betaald is');
+  o.later(); await o.int();
+  assert.deepEqual([await kijk(), await kijk('ANDER'), await o.int(TWEE)], [{ ...nee, bon: BON }, nee, nee]);
+
+  const zonder = await opzet(); await zonder.int({ bon: undefined });
+  assert.deepEqual(await zonder.w.kassa.kasKijk({ supplierCode: Z, code: zonder.code, centen: 900 }), nee, 'de gewone kassa noemt geen bon');
 });
 
 test('kijken verandert niets, en zegt van wie de code is of waarom het niet kan', async () => {

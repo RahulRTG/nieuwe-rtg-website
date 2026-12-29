@@ -615,3 +615,7 @@ transformatie- en replayset slaagt met 93/93 tests zonder skips. De oorspronkeli
 implementatie faalde op precies het omgevingsgeval (14/15 groen). Dit kwalificeert
 de Git-omgeving van deze uitvoerder, geen sandbox voor willekeurige code en geen
 algemene semantische consolidatie of onafhankelijke goedkeuring.
+
+De bestaande mutatiemotor kwalificeerde de omgevingsgrens: 15/15 tests groen,
+een assertiefout wanneer de filtering wordt verwijderd, en opnieuw 15/15 groen
+na herstel. De meting blijft bij MUTATIES.json en is geen onafhankelijk examen.

@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-28T23:59:58.983Z",
-    "commit": "94b97fa92",
+    "op": "2026-12-29T00:29:32.099Z",
+    "commit": "76475afb5",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9146,12 +9146,19 @@
       "geprobeerd": 1
     },
     "herhaaltransformatie.test.js": {
-      "soort": "puur",
+      "soort": "gericht",
       "staat": "gezakt",
       "module": "scripts/lib/herhaaltransformatie.js",
-      "operator": "voorwaarde-omkeren#0",
-      "gezakt": 7,
-      "geprobeerd": 1
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-environment-proof/herhaaltransformatie.test.js.evidence.json",
+        "sha256": "83b25345aac96f497245b892682a412d75b503dac05a0e05b06e6d44217bc2dd",
+        "commit": "76475afb5e2ce38fb9e142121f69d85355ec3051",
+        "sourceSha256": "6cd996df94c209dff187471267db022425b37524978950dac1508f132f4e97b1",
+        "testSha256": "dd634be67630b0d95b2b24afda0f58cb40c75aabe8639d90de19adb682c2c4ba"
+      }
     },
     "herhaalvergelijking.test.js": {
       "soort": "gericht",

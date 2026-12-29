@@ -36,8 +36,20 @@ rechten of uitvoeringsmotor. Planning is nog steeds geen toestemming; de control
 vóór iedere daadwerkelijke uitvoering blijft bestaan. Gerichte bronmutatie op
 `0e270f984` gevangen: overslaan van de werkveldcontrole laat de regressies falen.
 Baseline en herstelrun groen, nul skips; bronbinding via MUTATIES.json en
-`../rahul-mutation-evidence-planwerkveld`. Normcontrole, volledige voorbereiding
-en remote CI blijven open.
+`../rahul-mutation-evidence-planwerkveld`. Normcontrole op `1b3e4afd8` groen,
+zonder normwijziging. Eerste volledige voorbereiding: zeventien broncontroles
+groen, huisregels rood op het achterlopende appbeeld van de gebruiker. Dezelfde
+enige fout bevestigd in het CI-artifact van de vorige PR-versie `0b122be82`.
+
+Herstel via bestaande `websitebeelden`- en `websitewaarheid`-generators: één
+werkelijk appbeeld vernieuwd en visueel bekeken, twee ongewijzigde beelden
+hergebruikt. Geen bronhash handmatig aangepast. De meegeleverde Playwright 1.62.1
+via NODE_PATH en reeds geïnstalleerde Chromium 161.0.8219.4 via RTG_CHROMIUM
+gebruikt; herkomst vastgelegd in het beeldenregister. Deze lokale combinatie
+vervangt de gepinde CI-browser niet. De eerder overgeslagen taakbeeld-browserproef
+nu met dezelfde browser via RTG_BROWSER_PATH: 1/1 groen, nul skips. Logs:
+planwerkveld-websitebeelden-runtime.log en planwerkveld-browser.log. Volledige
+voorbereiding wordt na dit herstel herhaald; remote CI blijft open.
 
 ### Planstappen en aanroepen eerlijk onderscheiden — vervolg op d4ae09976
 

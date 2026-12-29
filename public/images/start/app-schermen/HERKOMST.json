@@ -1,8 +1,8 @@
 {
   "kind": "Schermafbeeldingen uit de echte RTG-app in een lokale wegwerpomgeving",
   "browser": {
-    "versie": "158.0.8127.88",
-    "infrastructuur": "/opt/pw-browsers/chromium"
+    "versie": "161.0.8219.4",
+    "infrastructuur": "/Users/rahultravelgroup/Library/Caches/ms-playwright/chromium-1260/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"
   },
   "viewport": {
     "width": 390,
@@ -30,8 +30,8 @@
       "route": "/apps/app.html",
       "file": "gebruiker.png",
       "weergave": "Standaard Home, zonder extra bediening",
-      "sourceHash": "3ceae3f38cf6c91730af8bc2cce4c45cc75b5b42d0434064ade122ffa01527a1",
-      "imageHash": "0203c34c1faa3abe33e9a7e6e6484dbc48fbe2212f4c9a03f5c682806fb260e4"
+      "sourceHash": "409847f911c1f402381df7c3bbd73bc5261906b1db0a53a2bc5599e35c6afde1",
+      "imageHash": "5155c550354ac265df15d9768cb367bc788a2d7b4944d264fd8df142742a2d02"
     }
   ]
 }

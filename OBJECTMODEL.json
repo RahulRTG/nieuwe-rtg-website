@@ -3,7 +3,7 @@
   "vastgelegd": "2026-12-29",
   "gemeten": {
     "bestanden": 3761,
-    "vormen": 2382,
+    "vormen": 2384,
     "velden": 3152,
     "modules": 1275,
     "domeinen": 393,
@@ -65,6 +65,18 @@
       ]
     },
     {
+      "veld": "sinds",
+      "domeinen": 21,
+      "waar": [
+        "bedrijf",
+        "kern/afdelingen",
+        "kern/care",
+        "kern/clubs",
+        "kern/command",
+        "kern/commercie"
+      ]
+    },
+    {
       "veld": "categorie",
       "domeinen": 21,
       "waar": [
@@ -74,18 +86,6 @@
         "kern/command",
         "kern/democratie",
         "kern/geloofbieb"
-      ]
-    },
-    {
-      "veld": "sinds",
-      "domeinen": 20,
-      "waar": [
-        "bedrijf",
-        "kern/afdelingen",
-        "kern/clubs",
-        "kern/command",
-        "kern/commercie",
-        "kern/ledenbalie-inzage"
       ]
     },
     {

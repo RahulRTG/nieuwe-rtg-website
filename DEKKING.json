@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T10:13:37.736Z",
-    "commit": "28ac4b984930acb5dedfc44084a8d59ee364541d",
+    "op": "2026-12-29T13:02:39.117Z",
+    "commit": "4632ded4001042ed4d13aeb6e74a83886a564bd4",
     "broncommit": null,
-    "routesToen": 5800
+    "routesToen": 5801
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,13 +13,13 @@
     "bestanden": [
       {
         "pad": "dekking-bestaand.lijst",
-        "bytes": 187944,
-        "sha256": "4b1446c3e476173f65293ece7c7c3dd9a4a701c05c0294f67503997b7641ffd7"
+        "bytes": 187981,
+        "sha256": "8892bc007bb14942ec8ca7c34befbb2e0884c4712828719e9c8d91a0476e27f0"
       },
       {
-        "pad": "dekking-835-prijsgarantie.lijst",
-        "bytes": 15901,
-        "sha256": "9dbef871ad36fe7494f0943e8fee564bd430b59db7c0fd32af85eabfb29f4339"
+        "pad": "dekking-835-kantoor.lijst",
+        "bytes": 7574,
+        "sha256": "36e63493c37fdc1845623de29cf6e937cfed89bbfa6504072a205a5253f42e69"
       }
     ],
     "suiteStatus": null
@@ -3085,6 +3085,7 @@
     "POST /api/office/verify",
     "POST /api/office/vonk/meldingen",
     "POST /api/office/voogdij/besluit",
+    "POST /api/office/voogdij/open",
     "POST /api/office/voornemen/staak",
     "POST /api/office/voornemen/teken",
     "POST /api/office/voornemens",

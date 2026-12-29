@@ -188,7 +188,11 @@ test('gedeelde bediening maakt dynamische markup zonder inline presentatie', () 
     ['public/apps/schoolpartner.html', '/ds/componenten/schoolbel.css']
   ];
   for (const [bestand, component] of contracten) {
-    assert.match(lees(bestand), new RegExp(component.replace(/[/.]/g, '\\$&')), bestand + ': ' + component);
+    const bron = lees(bestand);
+    if (/data-ds=/.test(bron)) {
+      assert.match(bron, /\/ds\/rtg-ds\.css/);
+      assert.ok(lees('public/ds/rtg-ds.css').includes(component.replace('/ds/', '')));
+    } else assert.match(bron, new RegExp(component.replace(/[/.]/g, '\\$&')), bestand + ': ' + component);
   }
   assert.match(lees('public/ds/componenten/paspoortscan.css'), /^@layer rtg\.component/);
   assert.match(lees('public/ds/componenten/schoolbel.css'), /^@layer rtg\.component/);

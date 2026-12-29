@@ -3519,3 +3519,53 @@ repositoryregels slagen; zie `.review/foundation-kring-build-studio.log`,
 `.review/foundation-kring-check-gecontroleerd.log`. De bestaande melding over
 verouderde APPWERKT-bewijzen blijft een releasepunt; dit lokale bewijs sluit
 de platformbrede productiepoort niet. Geen merge of uitrol.
+
+### Foundation School — gezin, leerling, leraar en directie (29 december 2026)
+
+`public/apps/foundation/school.html` gebruikt nu uitsluitend fonts en de centrale
+DS-root. De bron behoudt de bestaande gezinssessie, tijdelijke schoolsessies,
+serverrechten en gescheiden gezins-/oudergesprekken. De nieuwe component
+`foundation-school.css` sluit aan op de bestaande leercomponent `school.css`.
+De acht bijbehorende modules (dagplan, extra schooldiensten, ouderportaal,
+toetsen, verlof, oefenen, hulplijn en taal) gebruiken dezelfde componentvormen;
+vaste template-stijlattributen en oude hulpopmaak zijn daar verwijderd.
+
+De leerling, ouder, leraar, klas, directie en fouttoestand delen licht/donker/
+bordeaux, subtiele kleuraccenten en een compacte mobiele kop. Profiel en
+schoolnavigatie blijven bereikbaar via inklapbare bediening. Het professionele
+introductieblok verdwijnt zodra de bevoegde werkruimte geopend is. Knoppen die
+voorheen leeg waren hebben een zichtbare betekenis; formulierinvoer en teruggaan
+zijn ook met het toetsenbord bruikbaar.
+
+Edge bereidt klasaansluiting, schooltoegang, een nieuwe klas, huiswerk en een
+bericht voor. Deze acties richten de bestaande invoer of openen de bestaande
+werkruimte; aansluiten, klas aanmaken, huiswerk opgeven en berichten versturen
+blijven expliciete bronhandelingen. Berichten gebruiken een native dialoog met
+focusbegrenzing en Escape. Een mislukt leesverzoek toont geen oude gesprekstekst.
+Een verloren antwoord na daadwerkelijke berichtopslag geeft een onzekere uitkomst,
+behoudt de invoer en herhaalt niets automatisch; na sluiten en opnieuw openen
+wordt het opgeslagen bericht één keer teruggelezen. Dit is geen algemene
+servergarantie tegen handmatig dubbel versturen.
+
+Validatie: 43 unieke gerichte controles geslaagd, zonder skips: zes nieuwe
+schoolbrowserproeven, de bestaande school-/agendaketen, twee RTG School/Lesmaker-
+proeven en 34 markup-/schoolcontractcontroles. De eerste gecombineerde reeks had
+42 controles; de aanvullende herstelproef brengt het unieke totaal op 43. De zes
+schoolproeven zijn daarna gezamenlijk opnieuw geslaagd. Echte tijdelijke server,
+database, schoolgoedkeuring, klas, personeel en gezin; geen positieve API-stubs.
+Getoetst op 390/820/1440 px, drie thema's, RTL, 200% tekst, één Edge, alleen DS,
+huiswerk na herladen, ouderkeuze, private draad, klasaanmaak, huiswerkopdracht,
+directieteruglezing en ontbrekende schoolgegevens. Mobiele klas- en gesprekbeelden
+zijn visueel beoordeeld. De aanvullende uitvalproef onderbreekt alleen het
+browserantwoord nadat de echte server het bericht heeft opgeslagen.
+
+Logs: `.review/foundation-school-final.log` (42),
+`.review/foundation-school-herstel.log` (6, waarvan 5 herhaald),
+`.review/foundation-school-build-final.log`, `.review/foundation-school-ds.log`
+en `.review/foundation-school-check-final.log` (alle 78 repositoryregels geslaagd); beelden onder
+`.review/foundation-school-beelden/`. Deze lokale bestanden zijn geen onafhankelijke
+kwalificatie. Het bewijsregister is na de aanvullende herstelproef opnieuw gegenereerd.
+De DS-ratel is aangescherpt naar **273/332 HTML-schermen**; 59 resteren.
+Niet iedere aanvullende schooldienst, externe taal-/AI-koppeling of productierol
+is hiermee opnieuw end-to-end gekwalificeerd. EAP, Trust Anchor, de 912 verlopen
+APPWERKT-bewijzen en de bestaande releasepoorten blijven afzonderlijk open.

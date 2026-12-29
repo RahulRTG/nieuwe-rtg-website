@@ -26,14 +26,19 @@ const sessie = lees('shared', 'rtg-school-session.js');
 const schil = lees('shared', 'rtg-school-shell.css');
 const offline = lees('apps', 'foundation', 'sw.js');
 
-test('School en School Partner gebruiken dezelfde vaste RTG-randen', () => {
-  for (const [naam, bron] of [['School', school], ['Leerpaspoort', leerpaspoort], ['School Partner', partner]]) {
-    assert.match(bron, /rtg-school-shell\.css/, naam + ' mist de gedeelde schoolstijl');
-    assert.match(bron, /class="school-kader"/, naam + ' mist het vaste kader');
-    assert.match(bron, /class="school-zij"/, naam + ' mist de linkernavigatie');
-    assert.match(bron, /class="school-boven/, naam + ' mist de bovenbalk');
-    assert.match(bron, /enterprise-hero/, naam + ' mist het enterprise-overzicht');
+test('School, Leerpaspoort en School Partner behouden hun eigen bediening onder gedeelde RTG-vormgeving', () => {
+  for (const [naam, bron, component] of [['School', school, 'foundation-school'], ['Leerpaspoort', leerpaspoort, 'foundation-leren']]) {
+    assert.match(bron, /data-ds="1"/, naam);
+    assert.match(bron, /\/ds\/rtg-ds\.css/, naam);
+    assert.ok(lees('ds', 'rtg-ds.css').includes('componenten/' + component + '.css'));
+    assert.match(bron, /enterprise-hero/, naam);
   }
+  assert.match(school, /class="school-kader"/);
+  assert.match(school, /class="school-zij"/);
+  assert.match(school, /class="school-boven/);
+  assert.match(leerpaspoort, /class="ds-leerpaspoort-nav"/);
+  assert.match(partner, /rtg-school-shell\.css/);
+  assert.match(partner, /class="school-kader"/);
   assert.match(schil, /\.school-kader/);
   assert.match(schil, /\.school-dashboard-grid/);
 });
@@ -64,7 +69,8 @@ test('schoolsleutels blijven tijdelijk en verlopen na dertig minuten', () => {
   assert.match(partner, /\/shared\/rtg-school-session\.js/);
   assert.match(partner, /\/ds\/componenten\/accountdeur\.css/);
   assert.match(school, /\/shared\/rtg-school-session\.js/);
-  assert.match(school, /\/ds\/componenten\/accountdeur\.css/);
+  assert.match(school, /\/ds\/rtg-ds\.css/);
+  assert.match(lees('ds','rtg-ds.css'), /componenten\/accountdeur\.css/);
   assert.match(partnerApp, /RTGSchoolSession/);
   assert.match(school, /RTGSchoolSession/);
   assert.doesNotMatch(partnerApp, /localStorage\.(?:setItem|getItem)\s*\(/);

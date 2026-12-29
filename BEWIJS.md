@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3736 bestanden en 24247 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3737 bestanden en 24253 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3736 |
-| losse beweringen (`test(...)`) | 24247 |
+| toetsbestanden | 3737 |
+| losse beweringen (`test(...)`) | 24253 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 854 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
 | alleen in de kop *genoemd*, nog niet gemeten | 20 |
-| niets van beide | 199 |
+| niets van beide | 200 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-607 bestanden, 1192 beweringen.
+608 bestanden, 1198 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3328,6 +3328,7 @@ toets omvalt.
 | `foundation-publiek-ds.e2e.js` | 1 | -- | Buurtingang: serverstad, contextuele Edge en openbare gegevens blijven dezelfde keten. |
 | `foundation-registreren-ds.e2e.js` | 2 | -- | Registratie: echte intake, status na heropenen, Edge zonder indiening en zichtbare storingen. |
 | `foundation-route-ds.e2e.js` | 5 | -- | Echte leer-, geld- en buurtketens; geen positieve API-stubs. |
+| `foundation-school-ds.e2e.js` | 6 | -- | /apps/foundation/school.html: gezin, leerling, personeel, directie en gesprek. |
 | `foundation-spelen-ds.e2e.js` | 3 | -- | Spelen blijft lokaal: geen ranglijst of blijvende prestatie, wel toetsenbord en Edge. |
 | `foundation-spelwereld-ds.e2e.js` | 6 | genoemd | Spelkeuze en lokale oefening op DS; uitdagen blijft een expliciete domeinactie. |
 | `foundation-sw-cache.e2e.js` | 1 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |

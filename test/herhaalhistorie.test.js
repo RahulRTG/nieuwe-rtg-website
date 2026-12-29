@@ -16,7 +16,7 @@ function fixture(t, states = ['PASS', 'FAIL', 'PASS', 'FAIL'], unstable = false)
   fs.writeFileSync(path.join(root, 'instrument.cjs'), `const fs=require('node:fs'),path=require('node:path');
 const x=JSON.parse(fs.readFileSync(path.join(process.argv[2],'state.json')));
 if(x.controller)fs.appendFileSync(x.controller,'\\n// gewijzigde historie');
-${unstable ? `const p=${counter},n=fs.existsSync(p)?Number(fs.readFileSync(p)):0;fs.writeFileSync(p,String(n+1));if(n>=4)${unstable === 'volgorde' ? 'x.reverse=true;' : "x.state='FAIL';"}` : ''}
+${unstable ? `const p=${counter},n=fs.existsSync(p)?Number(fs.readFileSync(p)):0;fs.writeFileSync(p,String(n+1));if(n>=8)${unstable === 'volgorde' ? 'x.reverse=true;' : "x.state='FAIL';"}` : ''}
 if(x.state==='crash')process.exit(1);
 console.log(JSON.stringify({versie:1,garanties:x.reverse?{isolation:'PASS',contract:x.state}:{contract:x.state,isolation:'PASS'},maten:x.reverse?{onderhoud:x.cost,lagen:x.layers}:{lagen:x.layers,onderhoud:x.cost}}));`);
   const commit = state => {

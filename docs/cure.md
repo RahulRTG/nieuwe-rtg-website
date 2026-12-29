@@ -41,7 +41,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 |---|---|---|---|
 | 1 | Architectural Intelligence | `scripts/lib/codearchitect.js`, `symbolen.js`, `aanroepgraaf.js`, `impactbereik.js` | Deels: statische relaties en kennisgaten; geen volledig semantisch architectuurbegrip |
 | 2 | Causal Debt Analysis | `scripts/lib/tegenvoorbeeld.js`, `divergentie.js`, `herhaalpakket.js` | Deels: zoeken, krimpen en divergentie voor begrensde proefwerelden; algemene oorzaakclusters ontbreken |
-| 3 | Counterfactual Architecture Laboratory | `scripts/herhaalpakket.js`, Git-worktrees | Deels: algemene vergelijking met gepind instrument en terughoudendheid toegevoegd; ecosysteembrede en onafhankelijke kwalificatie blijven open |
+| 3 | Counterfactual Architecture Laboratory | `scripts/herhaalpakket.js`, Git-worktrees | Deels: algemene vergelijking met gepind instrument, tweevoudige stabiliteitsmeting en terughoudendheid toegevoegd; ecosysteembrede en onafhankelijke kwalificatie blijven open |
 | 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden en herbeproeving in isolatie; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
 | 6 | Architectural Entropy Control | `keuring.js`, `verstrengeling.js`, `deltapoort.js`, NORM | Deels: meetbare aspecten; geen volledige meting van onnodige complexiteit |
@@ -937,3 +937,30 @@ botste met deze ontwikkeltak; de lezersmeting wordt opnieuw afgeleid. De
 normadministratie van main blijft ongewijzigd. Deze integratie vereist opnieuw
 kandidaatbinding en voorbereiding; eerdere groene rondes gelden niet als
 bewijs voor de nieuwe kandidaat.
+
+
+### Herhaalde metingen vóór een voorstel
+
+De bestaande vergelijker voert iedere basis en kandidaat tweemaal uit, telkens
+in een vers proces en opnieuw aangemaakte worktree. `waarnemingen` bewaart de
+ruwe uitslagen en procesafloop; `kolommen` blijft de samenvatting per commit.
+Alle garanties én afzonderlijke maten moeten overeenkomen. JSON-sleutelvolgorde
+is geen inhoudelijk verschil. Een ontbrekende tweede meting, UNKNOWN, crash,
+bronwijziging of verschillende uitslag levert `ONVOLDOENDE_BEWIJS` op; een goede
+eerste uitslag mag dat niet compenseren. Er is geen meerderheid of gemiddelde.
+
+Dit geldt via dezelfde vergelijker ook voor reparatierecepten, retirement en
+historisch herstelverloop. Alle processen, Git-handelingen en opruiming delen
+het bestaande totaalbudget. `budget.proevenMs` telt beide uitvoeringen; de
+per-proeflimiet en totale limiet worden niet verhoogd. De historische fixture
+laat de basis na acht in plaats van vier processen veranderen: twee processen
+per kolom houden de bestaande tegenproef op dezelfde batchgrens.
+
+De nieuwe tegenproeven waren rood op de oude vergelijker. Daarna slagen 123
+gecombineerde vergelijkings-, historie-, transformatie-, retirement- en
+semantiekproeven op Node 26.15.1. Dit kwalificeert de meet- en weigeringslogica,
+niet de inhoudelijke dekking van ieder instrument. Twee gelijke metingen zijn
+geen statistische betrouwbaarheid, oorzaakbewijs of onafhankelijke goedkeuring.
+Worktrees vormen geen beveiligingssandbox; externe toestand kan beide metingen
+beïnvloeden. Niet-deterministische meetwaarden worden veilig geweigerd, niet
+met zelfgekozen toleranties passend gemaakt.

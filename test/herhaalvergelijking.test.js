@@ -17,7 +17,13 @@ else {
  if(x.mode==='edit')fs.writeFileSync(path.join(root,'case.json'),'{}');
  if(x.mode==='meter')fs.writeFileSync(__filename,'throw Error("vervangen")');
  if(x.mode==='secret' && process.env.CURE_TEST_SECRET)throw Error('omgeving gelekt');
+ let n=0;if(x.counter){n=fs.existsSync(x.counter)?Number(fs.readFileSync(x.counter)):0;fs.writeFileSync(x.counter,String(n+1));}
+ if(n===1 && x.repeat==='crash')process.exit(1);
+ if(n===1 && x.repeat==='guarantee')x.value=1;
+ if(n===1 && x.repeat==='metric')x.cost++;
+ if(n===1 && x.repeat==='unknown')x.mode='unknown';
  const r={versie:1,garanties:{correct:x.value===2?'PASS':'FAIL',isolation:x.mode==='unknown'?'UNKNOWN':'PASS'},maten:{complexiteit:x.size,onderhoud:x.cost}};
+ if(n===1 && x.repeat==='order'){r.garanties={isolation:r.garanties.isolation,correct:r.garanties.correct};r.maten={onderhoud:x.cost,complexiteit:x.size};}
  console.log(x.mode==='json'?'{}':JSON.stringify(r));
  if(x.mode==='crash')process.exitCode=1;
 }`;
@@ -28,6 +34,8 @@ function fixture(t, changes = [{ value: 2, size: 1, cost: 1 }], base = { value: 
   git('init'); git('config', 'user.email', 'test@invalid'); git('config', 'user.name', 'test');
   fs.writeFileSync(path.join(root, 'instrument.cjs'), HARNESS);
   const commit = x => { fs.writeFileSync(path.join(root, 'case.json'), JSON.stringify(x)); git('add', '.'); git('commit', '-m', 'fixture'); return git('rev-parse', 'HEAD'); };
+  const counter=path.join(root,'.git','repeat-counter');
+  for(const x of [base,...changes])if(x.repeat)x.counter=counter;
   const basis = commit(base), kandidaten = changes.map((x, i) => { git('checkout', '--detach', basis); return { id: 'k' + i, commit: commit(x) }; });
   const plan = { omgeving: { node: process.version, platform: process.platform, arch: process.arch }, formaat: 'rtg-herhaalvergelijking-v1', basis,
     instrument: { commit: basis, pad: 'instrument.cjs', blob: git('rev-parse', basis + ':instrument.cjs') },
@@ -177,7 +185,7 @@ for (const overschrijding of [0, 1]) test('laatste opruiming telt mee in totaalb
   const exec = cp.execFileSync;
   t.mock.method(cp, 'execFileSync', function (cmd, args, options) {
     const result = exec.call(this, cmd, args, options);
-    if (args.includes('worktree') && args.includes('remove') && ++opgeruimd === 2)
+    if (args.includes('worktree') && args.includes('remove') && ++opgeruimd === 4)
       tijd = f.plan.budget.totaalMs + overschrijding;
     return result;
   });
@@ -199,7 +207,7 @@ test('verbruik is monotoon en afzonderlijk van kwaliteit', async t => {
   assert.equal(r.budget.uitgeput, false);
   assert.equal(r.budget.totaalMs, f.plan.budget.totaalMs);
   assert.equal(r.budget.perProefMs, f.plan.budget.perProefMs);
-  assert.equal(r.budget.proevenMs, r.kolommen.reduce((s, k) => s + k.proces.duurMs, 0));
+  assert.equal(r.budget.proevenMs, r.waarnemingen.reduce((s, k) => s + (k.proces?.duurMs || 0), 0));
   assert.ok(r.budget.proevenMs > 0);
   assert.ok(r.duurMs >= r.budget.proevenMs);
   assert.ok(r.kolommen.every(k => k.proces.duurMs >= 0));
@@ -218,5 +226,46 @@ test('tijdelijke instrumentmap opruimen valt binnen de gemeten budgetgrens', asy
   });
   const r = await H.vergelijk(f);
   assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS', 'budget na instrumentopruiming moet beslissen');
+  assert.equal(r.budget.uitgeput, true);
+});
+
+// Meetstabiliteit: een tweede uitvoering is geen retry die rood mag wegpoetsen.
+for (const repeat of ['guarantee', 'metric', 'unknown', 'crash']) {
+  for (const target of ['basis', 'kandidaat']) test('onthoudt zich bij tweede ' + target + '-meting: ' + repeat, async t => {
+    const base = { value: 2, size: 2, cost: 2 };
+    const candidate = { value: 2, size: 1, cost: 1 };
+    (target === 'basis' ? base : candidate).repeat = repeat;
+    const f = fixture(t, [candidate], base), r = await H.vergelijk(f);
+    assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS', 'Tegenstrijdige herhalingen leveren geen voorstel');
+    assert.equal(r.oordeel.voorstel, null);
+    assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
+    assert.equal(r.waarnemingen.length, 4);
+    assert.equal(r.kolommen.length, 2);
+    assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+  });
+}
+test('herhaalt elke commit in een verse worktree en proces, met behoud van ruwe uitslagen', async t => {
+  const f = fixture(t, [{ value: 2, size: 1, cost: 1, repeat: 'order' }]);
+  const r = await H.vergelijk(f);
+  assert.equal(r.oordeel.stand, 'VOORSTEL', 'Veldvolgorde is geen gedragsverschil');
+  assert.deepEqual(r.waarnemingen.map(k => k.commit), [f.basis, f.basis, f.plan.kandidaten[0].commit, f.plan.kandidaten[0].commit]);
+  assert.ok(r.waarnemingen.every(k => k.stand === 'GEMETEN' && k.proces.code === 0));
+  assert.notEqual(r.waarnemingen[2].proces.stdoutHash, r.waarnemingen[3].proces.stdoutHash);
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
+});
+test('onvoldoende budget voor herhaling kan een eerste groene uitslag niet kwalificeren', async t => {
+  const f = fixture(t), { performance } = require('node:perf_hooks');
+  let tijd = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  const exec = cp.execFileSync;
+  t.mock.method(cp, 'execFileSync', function (cmd, args, options) {
+    const result = exec.call(this, cmd, args, options);
+    if (args.includes('worktree') && args.includes('remove')) tijd = f.plan.budget.totaalMs;
+    return result;
+  });
+  const r = await H.vergelijk(f);
+  assert.equal(r.waarnemingen[0].stand, 'GEMETEN');
+  assert.equal(r.oordeel.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.behoud, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.budget.uitgeput, true);
 });

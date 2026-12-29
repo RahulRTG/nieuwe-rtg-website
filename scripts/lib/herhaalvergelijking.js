@@ -129,10 +129,10 @@ async function vergelijk({ root, plan, basis, instrument }) {
   const meter = planControle(root, plan, basis, instrument);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaalvergelijking-'));
   const script = path.join(temp, 'instrument.cjs');
-  const kolommen = [];
+  const waarnemingen = [];
   fs.writeFileSync(script, meter.inhoud, { mode: 0o400 });
   try {
-    for (const k of [{ id: 'basis', commit: basis }, ...plan.kandidaten]) {
+    for (const k of [{ id: 'basis', commit: basis }, ...plan.kandidaten].flatMap(k => [k, k])) {
       const worktree = path.join(temp, k.id), kolom = { ...k, stand: 'ONBEPAALD' };
       let gemaakt = false;
       try {
@@ -154,20 +154,28 @@ async function vergelijk({ root, plan, basis, instrument }) {
           catch (e) { kolom.stand = 'ONBEPAALD'; kolom.reden = 'worktreeherstel mislukt: ' + e.message; }
         }
       }
-      kolommen.push(kolom);
+      waarnemingen.push(kolom);
       // Een gewijzigd instrument mag nooit bij de volgende proef worden gebruikt.
       if (hash(fs.readFileSync(script)) !== meter.hash) break;
     }
   } finally { fs.rmSync(temp, { recursive: true, force: true }); }
+  // Twee verse worktrees/processen per commit. Geen meerderheid, gemiddelde of
+  // retry: iedere onbekende of afwijkende uitslag blokkeert de vergelijking.
+  const kolommen = waarnemingen.filter((_, i) => i % 2 === 0).map((a, i) => {
+    const b = waarnemingen[i * 2 + 1];
+    const stabiel = b && [a, b].every(bekend) && ['garanties', 'maten'].every(soort =>
+      Object.keys(a.uitslag[soort]).every(k => a.uitslag[soort][k] === b.uitslag[soort][k]));
+    return stabiel ? a : { ...a, stand: 'ONBEPAALD', reden: 'herhaling ontbreekt, is onbekend of wijkt af' };
+  });
   const bronGeldig = hash(fs.readFileSync(__filename)) === uitvoerderHash;
   const duurMs = performance.now() - start, budget = { ...plan.budget,
-    proevenMs: kolommen.reduce((s, k) => s + (k.proces?.duurMs || 0), 0), uitgeput: duurMs >= plan.budget.totaalMs };
+    proevenMs: waarnemingen.reduce((s, k) => s + (k.proces?.duurMs || 0), 0), uitgeput: duurMs >= plan.budget.totaalMs };
   const geldig = !budget.uitgeput && bronGeldig &&
-    kolommen.length === plan.kandidaten.length + 1;
+    waarnemingen.length === 2 * (plan.kandidaten.length + 1);
   const oordeel = geldig ? keuze(kolommen)
     : { stand: 'ONVOLDOENDE_BEWIJS', voorstel: null };
   return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
-    omgeving: plan.omgeving, node: process.version, duurMs, budget, kolommen, oordeel,
+    omgeving: plan.omgeving, node: process.version, duurMs, budget, waarnemingen, kolommen, oordeel,
     behoud: geldig ? behoud(kolommen) : 'ONVOLDOENDE_BEWIJS', onafhankelijkeGoedkeuring: false };
 }
 

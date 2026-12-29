@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 77,
+    "schermenMetStijlblok": 75,
     "important": 7395
   },
   "uitzonderingen": [],
@@ -984,12 +984,6 @@
       "important": 0,
       "hex": 15
     },
-    "public/apps/gemeenteloket.html": {
-      "blokken": 3,
-      "bytes": 6802,
-      "important": 0,
-      "hex": 7
-    },
     "public/apps/genootschap.html": {
       "blokken": 2,
       "bytes": 5990,
@@ -1157,12 +1151,6 @@
       "bytes": 10356,
       "important": 0,
       "hex": 9
-    },
-    "public/apps/rijksloket.html": {
-      "blokken": 3,
-      "bytes": 7866,
-      "important": 0,
-      "hex": 8
     },
     "public/apps/rtg.html": {
       "blokken": 2,

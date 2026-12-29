@@ -2810,3 +2810,48 @@ eigen stijlblok.
 Alle twaalf geselecteerde browser- en domeintests, build en alle 78
 repositoryregels slagen op de definitieve indeling. De 912 verlopen
 APPWERKT-bewijzen blijven buiten deze lokale schermkwalificatie.
+
+## Gemeente- en Rijksloket — medewerkerswerk (29 december 2026)
+
+De DS-controle bevestigt **242 gemigreerde schermen**, zonder schendingen.
+Van de oorspronkelijke 332 schermen resteren er 90. `gemeenteloket.html` en
+`rijksloket.html` gebruiken nu de centrale component `loket`; hun zes eigen
+stijlblokken en legacybladen zijn verwijderd. De grens voor schermen met
+eigen stijlblokken is aangescherpt van 77 naar 75. Ook de dynamische
+Wissel-knop krijgt zijn presentatie uit het DS.
+
+De vier gemeenteonderdelen en negen rijksonderdelen houden hun bestaande
+controllers en toegangsregels. Koppen, aantallen, dunne tabselecties, dossiers,
+velden en meldingen delen dezelfde vormgeving. Edge kan een bekendmaking
+voorbereiden en in de rijksbibliotheek het zoekveld focussen; dit plaatst
+niets en neemt geen ambtelijk besluit. De bestaande knop Plaatsen blijft de
+expliciete bronhandeling. Inloggen, herladen en wisselen blijven werken.
+
+De volledige tabproef vond een bestaande fout: de stemmingstab stuurde een
+medewerkerstoken naar een inwonersroute en werd daardoor afgemeld. Het
+Rijksloket leest nu de geaggregeerde stemstand via de al bestaande, met
+`supplierAuth` en de rijksbevoegdheid beschermde regieroute. Alleen titel,
+open/gesloten, opties, aantallen en identificatie worden toegevoegd; geen
+persoonsgebonden stemrecht of stemkeuze. Er is geen nieuwe route of ruimere
+autorisatie toegevoegd. Openen en sluiten blijven expliciete bronhandelingen.
+
+**40 controles slagen** in `loket-ds.e2e.js`, `gemeente.test.js`,
+`overheid.test.js` en `overheidschermen.e2e.js`. De twee nieuwe browserketens
+openen alle onderdelen, controleren voorbereiding zonder mutatie, eenmaal
+plaatsen, teruglezen na herladen en afmelden. De deur, werkplek en
+bekendmaking worden in drie thema's op 390/820/1440 pixels gemeten; daarnaast
+worden RTL, 200% tekst, uitsluitend DS-stijlen en één Edge gecontroleerd.
+De bestaande proeven bewaken onder meer de scheiding tussen inwoners en
+medewerkers, eigen dossiers en menselijke besluitvorming.
+
+Mobiele en desktopbeelden zijn visueel gecontroleerd. Bewijs:
+`.review/loket-tests-final.log`, `.review/loket-beelden/`,
+`.review/loket-build.log`, `.review/loket-ds-final.log` en
+`.review/loket-check-verified.log`. Dit is lokale schermvalidatie, geen volledige
+APPWERKT-, EAP- of Trust Anchor-productiekwalificatie. Niet samengevoegd of
+live gepubliceerd.
+
+Build, DS-controle en alle 78 repositoryregels slagen op de definitieve
+bron. De object- en commerceregisters zijn opnieuw gegenereerd voor de
+uitbreiding van het regieantwoord. De 912 verlopen APPWERKT-bewijzen blijven
+buiten deze lokale schermkwalificatie.

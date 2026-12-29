@@ -6,7 +6,7 @@ const test = require('node:test'), assert = require('node:assert/strict');
 const http = require('node:http'), crypto = require('node:crypto');
 const { maakStuur, classificeer, parseSubs } = require('../server/kern/stuur');
 const maakLus = require('../server/kern/stuur/lus');
-const { toolTekst } = require('../server/kern/stuur/luspakket');
+const { toolTekst, planEenKeer } = require('../server/kern/stuur/luspakket');
 const einde = { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Alles volledig verwerkt.' }] };
 const doe = pad => ({ type: 'tool_use', id: 'eerste', name: 'doe',
   input: { pad, body: {}, zeker: true, begrepen: 'Verwerk mijn eigen onderwerp' } });
@@ -104,4 +104,25 @@ test('groot voorstel blijft exact voor de mens beschikbaar en wordt niet stil ui
   assert.deepEqual(ontvangen, [body]);
   assert.equal((await stuur.stuurBevestig(req, voorstel.id, 'member')).status, 404);
   assert.equal(ontvangen.length, 1);
+});
+
+test('een plan noemt elk feit een keer: het past, en geen feit of afwijkend scenario verdwijnt', () => {
+  const { bouw } = require('../server/kern/stuur/plantweeling');
+  const { voorspelMet } = require('../server/kern/stuur/gevolgcontract/voorspelling');
+  const plan = { doel: 'Mijn reis regelen', uitvoerbaar: true, stappen: ['/api/agenda/mijn', '/api/agenda/toevoegen', '/api/verzonnen/boek']
+    .map((capability, i) => ({ id: 's' + (i + 1), capability, uitkomst: 'Stap ' + (i + 1), afhankelijkVan: [], niveau: 'lezen' })) };
+  const gevolg = voorspelMet(plan), uit = { ...plan, gevolg, tweeling: bouw(plan, { gevolg }) };
+  const voor = structuredClone(uit), kort = planEenKeer(uit);
+  assert.deepEqual(uit, voor, 'het scherm houdt het volledige plan');
+  assert.ok(toolTekst(uit).length < JSON.stringify(uit).length * 0.75, 'de herhaling is weg');
+  const terug = kort.tweeling.scenarios.map(s => {
+    const g = kort.gevolg.stappen.find(x => x.id === s.id), w = kort.tweeling.waarborgen.find(x => x.voor.includes(s.id));
+    assert.equal(s.gevolg, 'zie gevolg.stappen');
+    return { ...s, basis: kort.tweeling.basis, waarborg: { capability: s.capability, ...w.waarborg },
+      gevolg: { graad: g.graad, collecties: g.collecties, verklaring: g.verklaring, reden: g.reden } };
+  });
+  assert.deepEqual(terug, voor.tweeling.scenarios, 'alles is uit de korte vorm terug te lezen');
+  const anders = structuredClone(uit); anders.tweeling.scenarios[1].gevolg.reden = 'wijkt af'; anders.tweeling.scenarios[2].basis.actueel = true;
+  const k = planEenKeer(anders).tweeling;
+  assert.equal(k.scenarios[1].gevolg.reden, 'wijkt af'); assert.equal(k.scenarios[2].basis.actueel, true); assert.equal(k.basis, undefined);
 });

@@ -46,6 +46,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
+const { gevolgdePaden } = require('./lib/basis');
 
 const WORTEL = path.join(__dirname, '..');
 const PUBLIC = path.join(WORTEL, 'public');
@@ -112,7 +113,7 @@ const wereldVan = new Map();
 
 /* ---------- inkomende links ---------- */
 function alleBronbestanden() {
-  const uit = execSync("git ls-files -- public server", { cwd: WORTEL, maxBuffer: 1 << 26 }).toString().trim().split('\n');
+  const uit = gevolgdePaden(WORTEL, ['public', 'server']);
   return uit.filter(f => /\.(html|js|json|mjs)$/.test(f) && fs.existsSync(path.join(WORTEL, f)));
 }
 const bron = alleBronbestanden().map(f => [f, fs.readFileSync(path.join(WORTEL, f), 'utf8')]);

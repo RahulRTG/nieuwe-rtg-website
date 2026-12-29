@@ -8,7 +8,7 @@
    Draai:  node scripts/geheimen.js            (scant git ls-files)
            node scripts/geheimen.js <bestand>  (scant losse bestanden; voor de zelftest) */
 const fs = require('fs');
-const { execSync } = require('child_process');
+const { gevolgdePaden } = require('./lib/basis');
 const path = require('path');
 
 // Hoog-vertrouwen patronen: een herkenbaar voorvoegsel + vaste lengte. Generieke
@@ -31,8 +31,7 @@ const BINAIR = /\.(png|jpe?g|gif|webp|ico|mp4|webm|mov|woff2?|ttf|otf|pdf|zip|gz
 
 function bestanden() {
   if (process.argv.length > 2) return process.argv.slice(2);
-  return execSync('git ls-files', { cwd: path.join(__dirname, '..'), encoding: 'utf8' })
-    .split('\n').map(s => s.trim()).filter(Boolean);
+  return gevolgdePaden(path.join(__dirname, '..'));
 }
 
 const wortel = path.join(__dirname, '..');

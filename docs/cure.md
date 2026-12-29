@@ -1323,7 +1323,7 @@ verwijdering, ongewijzigde bron en symlinks. Een grensproef levert ongeldige
 UTF-8-padbytes aan de bestaande lezer. Acht toetsen faalden vóór de reparatie;
 na de reparatie slagen alle twaalf capture-toetsen. De bestaande VM-protocolproef
 laadt de echte gedeelde lezer met een procesfixture; hij simuleert PostgreSQL
-en Redis en is geen containerintegratiebewijs. De gecombineerde zes suites
+en Redis en is geen containerintegratiebewijs. De gecombineerde vijf bestaande suites
 slagen met 31 toetsen op Node 26.15.1, zonder skips.
 
 De voorafgaande Envelope-inspectie valideert haar brongebonden beoordelingen,
@@ -1346,3 +1346,41 @@ op regeleinden. De echte Git-proeven ontdekken het verlies van padidentiteit;
 de canonieke mutatiemotor bindt bron, test, ruwe uitvoer en herstel in
 `MUTATIES.json`. Dit bewijst regressiegevoeligheid binnen deze capture-scope,
 geen algemene correctheid van alle Git-consumenten.
+
+### Gecontroleerde uitbreiding naar gevolgde bestanden en secret-scan
+
+Het alleen-lezen AST-onderzoek bekeek 920 gevolgde scripts, zonder parsefouten,
+en vond drie directe ketens met Git-indexpaden en regelsplitsing: `geheimen`,
+`invoerijking` en `schermfunctie`. Dit is begrensde syntactische herkenning,
+geen complete alias- of gegevensstroomanalyse. De signalen zijn afzonderlijk
+van bewezen schuld vastgelegd in de tijdelijke onderzoeksuitvoer.
+
+Een echte tijdelijke Git-repository bevestigde vervolgens dat de bestaande
+geheimenscanner `schoon` meldde bij een synthetisch sleutelpatroon in een
+gevolgd bestand met een regeleinde in de naam. Er zijn geen echte geheimen
+gebruikt of uitgelezen. Van twintig nieuwe grens- en gedragstoetsen faalden
+er veertien vóór de reparatie, waaronder de nog ontbrekende gedeelde API.
+
+`basis.gevolgdePaden` leest nu de Git-index via dezelfde UTF-8-strikte,
+NUL-gescheiden procesgrens als `gewijzigdePaden`. Optionele scopes zijn
+letterlijke Git-paden; ontbrekende terminators, lege records en onleesbare
+padbytes worden geweigerd. De decoder is binnen `basis` gedeeld, zonder
+nieuwe laag of dependency. Drie lokale indexlezingen zijn vervangen. De
+geheimenscanner behoudt zijn patronen, bestandsuitsluitingen en expliciete
+CLI-selectie. De scherminventaris behoudt zijn `public`/`server`-scope en
+bestandstypefilter; de invoerijking behoudt haar bestaande selectieregels.
+
+De twintig nieuwe toetsen beproeven synthetische geheimen én veilige inhoud,
+beide quotePath-instellingen, acht naamvarianten, gevolgde versus ongevolgde
+bestanden, CLI-selectie, uitsluitingen, letterlijke scopes en beschadigde
+paduitvoer. Samen met de bestaande invoerspoor-, deltapoort- en capturetoetsen
+slagen 96 toetsen op Node 26.15.1 zonder skips. Dit kwalificeert padselectie en
+de onderzochte scannergevallen; geen volledige geheime- of semantische dekking.
+
+De eerdere kandidaatvoorbereiding wachtte nog op een ander proces en is door
+ons gestopt vóór eigen uitvoering; zij telt niet als groene ronde. De
+voorafgaande broninspectie voor deze uitbreiding blijft onvoldoende algemene
+context melden. De verse PR-snapshot toont uitsluitend overlap in het
+canonieke `MUTATIES.json`, niet in de gewijzigde code; registerhistorie moet
+bij integratie behouden blijven. De uiteindelijke kandidaat vraagt opnieuw
+volledige voorbereiding, normmeting en GitHub CI.

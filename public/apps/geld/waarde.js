@@ -119,7 +119,7 @@
         '</span><span>' + G.euro(r.centen) + ' <span class="stil">tot ' + datum(r.tot) + '</span></span></div>';
     }).join('');
     return '<div class="kaart"><div class="kop">Wat er vaststaat</div>' + rijen +
-      '<p class="stil h-mt40">Een zaak heeft dit bedrag vastgezet voor iets dat nog loopt &mdash; een borg, een open rekening, een rit waarvan de prijs nog niet vast is. Het is niet afgeschreven; u kunt het alleen even niet uitgeven.</p></div>';
+      '<p class="stil geld-afstand">Een zaak heeft dit bedrag vastgezet voor iets dat nog loopt &mdash; een borg, een open rekening, een rit waarvan de prijs nog niet vast is. Het is niet afgeschreven; u kunt het alleen even niet uitgeven.</p></div>';
   }
 
   /* DE WAARDEGRAAF: waar ging het heen. Alles hier is afgeleid uit het

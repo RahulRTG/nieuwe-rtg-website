@@ -540,6 +540,7 @@
     "public/apps/connect.html": "test/verkenning-ds.e2e.js",
     "public/ds/sjablonen/lab-dossier.html": "test/verkenning-ds.e2e.js",
     "public/apps/gemeenteloket.html": "test/loket-ds.e2e.js",
-    "public/apps/rijksloket.html": "test/loket-ds.e2e.js"
+    "public/apps/rijksloket.html": "test/loket-ds.e2e.js",
+    "public/apps/geld.html": "test/geld-ds.e2e.js"
   }
 }

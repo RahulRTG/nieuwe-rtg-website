@@ -2855,3 +2855,37 @@ Build, DS-controle en alle 78 repositoryregels slagen op de definitieve
 bron. De object- en commerceregisters zijn opnieuw gegenereerd voor de
 uitbreiding van het regieantwoord. De 912 verlopen APPWERKT-bewijzen blijven
 buiten deze lokale schermkwalificatie.
+
+## RTG Geld — alle zeventien standen op één centrale huid
+
+RTG Geld gebruikt nu uitsluitend de DS-root, de bestaande centrale
+Geld-component en de gedeelde wereldnavigatie. De twee eigen stijlblokken,
+legacybladen en gegenereerde hulpklassen zijn vervangen. Overzicht, Betalen,
+Vooruit, Meer en de dertien onderliggende standen blijven bereikbaar. Dit is
+één HTML-scherm met zeventien toestanden: **243 gemigreerde schermen, 89 van
+de oorspronkelijke 332 resterend**.
+
+Edge biedt de vier hoofdingangen en, wanneer Vooruit is geladen, ‘Spaardoel
+voorbereiden’. Die laatste opent alleen het bestaande formulier. De eigen
+opslagknop blijft de enige bevestiging; de domeinroutes, financiële rechten
+en idempotentiesleutel zijn ongewijzigd. De voorbereiding veroorzaakt geen
+opslag, één bevestiging bewaart één doel en herladen leest hetzelfde doel.
+
+De browserproef wacht per stand op afgeronde verzoeken en meet de geladen
+inhoud op 390/820/1440 pixels. Overzicht en voorbereiding worden daarnaast
+in Licht, Donker en Bordeaux gecontroleerd, evenals RTL, 200% tekst,
+uitsluitend DS-stijlen en één Edge. De positieve spaardoelproef gebruikt het
+bestaande historische ledenfixture in een tijdelijke database; dit bewijst
+geen nieuwe betaalde inschrijving. Gast- en premiumweigeringen blijven
+zichtbaar. De bestaande proeven bewaken ook omleidingen, lidmaatschap
+opzeggen en dubbele spaardoelverzoeken.
+
+**Twaalf gerichte tests slagen.** Bewijs: `.review/geld-tests-release.log`,
+`.review/geld-beelden/`, `.review/geld-build-release.log` en
+`.review/geld-ds-release.log`. Herhaalde runs tellen niet als extra tests.
+Lokale schermvalidatie, geen financiële productiekwalificatie, volledige
+APPWERKT-keuring of uitbreiding van EAP/Trust Anchor. Niet live gepubliceerd.
+
+Ook de definitieve repositorycontrole slaagt: alle 78 huisregels groen
+(`.review/geld-check-release.log`). De 912 verlopen APPWERKT-bewijzen blijven
+buiten deze lokale schermkwalificatie.

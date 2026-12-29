@@ -6,6 +6,8 @@
    met KLEIN hieronder, en niet in een commentaarregel. */
 const LEZEN = Object.freeze({
   member: [
+    // Eigen klantprojectie; service controleert de sessiesleutel bij iedere lezing.
+    /^\/api\/service\/(mijn|zaak)$/,
     // Bestaande lidprojectie; pas en eigendom worden opnieuw door de domeinroute getoetst.
     /^\/api\/member\/bureau\/lus\/(zaak|zaken)$/,
     /^\/api\/bestanden\/mijn$/,

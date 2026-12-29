@@ -866,3 +866,14 @@ tijdlijn meeneemt.
 Eén route is niet volledig te meten met de huidige opstelling
 (`/machtiging/tekenbij`); die draagt `BLOCKED_BY_TEST_FIXTURE` met het adres van
 het werk erbij, en niet "geen effect".
+
+## Eigen servicezaken via Rahul
+
+Rahul leest voor een ingelogd lid de bestaande klantprojecties van
+`/api/service/mijn` en `/api/service/zaak`. De sessiesleutel wordt bij iedere
+lezing door de serviceroute gecontroleerd; modelvelden bepalen geen melder.
+Interne triage blijft buiten het klantbeeld. Het lid kan zo ook na opnieuw
+inloggen de menselijke opvolging raadplegen. De bestaande servicebediening
+blijft eigenaar van aanvragen, berichten, menselijke overdracht en machtigingen.
+`test/stuur-service.test.js` toetst de werkelijke HTTP-keten, accountgrenzen en
+lezing na nette serverherstart. Dit bewijst geen duurzame algemene Rahul-workflow.

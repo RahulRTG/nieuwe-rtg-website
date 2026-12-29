@@ -10,6 +10,37 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Eigen serviceopvolging via Rahul — vervolg op cd049758f
+
+Rahul kan nu de bestaande eigen servicezaken vinden en hun klanttijdlijn lezen
+via `/api/service/mijn` en `/api/service/zaak`. De domeinroute blijft eigenaar
+van de sessiecontrole, klantprojectie en werkelijke stand. De resolver herkent
+klantenservice en hulpvragen. Geen tweede dossier, opslag of wachtrij toegevoegd.
+De twee routes zijn uitsluitend voor de member-rol geopend; aanvragen, berichten,
+menselijke overdracht en supportmachtigingen blijven bij de bestaande bediening.
+De aansluiting vereist geen betaalde pas. Leveranciersprojecties zijn in deze
+doorsnede niet geopend: die hebben een ander dossiercontract.
+
+42 gerichte tests groen, nul skips: de nieuwe echte HTTP-keten, bestaande
+conciërge-aansluiting, resolver, servicebasis en menselijke hulp per pas. Een eigen
+zaak met werkelijk kantoorantwoord blijft na nette serverherstart en opnieuw
+inloggen via Rahul leesbaar; een ander account wordt nog steeds geweigerd. Geen
+bewijs van stroomuitvalherstel of een duurzame Rahul-opdracht: het bestaande
+servicedossier overleeft hier de herstart. Interne triagevelden blijven buiten de
+klantprojectie; lezen verandert de tijdlijn niet. Onbekend en andermans dossier
+geven dezelfde afwijzing. Logs: `.release/rahul-universal/service-voor.log` en
+`service-na.log`. De eerste proef legde drie ontbrekende aansluitingen bloot;
+een vierde mislukking was een foutieve testveldnaam, hersteld naar `tekst`.
+
+CURE: twee bestaande maar voor Rahul onbereikbare lezingen aangesloten.
+Consolidatie: service houdt dossier, tijdlijn, toegang en menselijke SLA in eigen
+beheer. Retirement: geen module verwijderd; geen duplicatie geïntroduceerd.
+De bredere stuursuite: 212/214 groen, uitsluitend twee ontbrekende verklaringen
+voor de bewuste bereikuitbreiding. Beide toegevoegd aan de bestaande historische
+bevoegdhedentoets; herhaling daarvan en de serviceketen 14/14 groen, nul skips.
+Volledige CI, mutatiecontrole en kandidaatvoorbereiding nog te kwalificeren.
+De gehele masteropdracht blijft in uitvoering volgens de open fasematrix.
+
 ### Planning binnen het actuele werkveld — vervolg op 0b122be82
 
 De plantool woog alleen het rolbeleid; kaart en uitvoering gebruikten daarnaast

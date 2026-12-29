@@ -7044,7 +7044,7 @@
   "VERTROUWEN.json": "a029397fcef72f91",
   "server/kern/stuur/beleid.js": "8dc821a9959c82e0",
   "server/kern/stuur/beleid-lijsten.js": "8963c24b6f6d0c80",
-  "server/kern/stuur/beleid-lezen.js": "dafc1fc53629efb2",
+  "server/kern/stuur/beleid-lezen.js": "d78303a4278afe94",
   "scripts/gezagsnoemer.js": "6f03917150dcd838",
   "scripts/executionmap.js": "f0901ff1b367c904"
  },
@@ -7122,7 +7122,7 @@
  },
  "telling": {
   "capabilities": 5689,
-  "bereikbaarPerRol": 188,
+  "bereikbaarPerRol": 190,
   "conflicten": 0,
   "zonderHerhaalproef": 102,
   "zonderBronregistratie": 0,
@@ -60928,7 +60928,12 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/service/open",
@@ -60980,7 +60985,12 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
-   "bereik": "verboden"
+   "bereik": {
+    "member": "lezen",
+    "supplier": "verboden",
+    "staff": "verboden",
+    "office": "verboden"
+   }
   },
   {
    "pad": "/api/site/ai",

@@ -14,8 +14,10 @@
 
    WIE DE AFZENDER IS. Deze laag draait voor de inlogcontrole, dus er is nog geen account. Wel de legitimatie die
    het verzoek aanbiedt. Die gaat er gehasht in, zoals bij ../lib/dubbeltik.js: er staat geen token in het
-   geheugen. Zonder legitimatie telt het adres met het pad. Vreemden achter een adres krijgen dan soms het
-   antwoord van de botsing terug, en nooit een oudere waarde over een nieuwere heen.
+   geheugen. Zonder legitimatie is er geen afzender en geldt de regel niet: een adres is geen mens. Een klas die
+   zich vanaf een schooladres tegelijk aanmeldt, of een zaal op een wifi, zou anders als een afzender tellen en de
+   nieuwe ronde kwijt zijn die juist voor hen bedoeld is. Wie een legitimatie deelt (een toestel met een
+   personeelscode) telt wel als een afzender en krijgt dan soms het antwoord van de botsing terug.
 
    DE GRENS. Dit is het geheugen van een server. Komt het latere verzoek bij een andere server binnen, dan weet
    deze het niet. Een scherm dat uit zichzelf blijft bewaren stuurt daarom een bewaring tegelijk. */
@@ -36,8 +38,8 @@ const laatst = new Map();                  // afzender -> { waar: collectie -> h
 function afzender(req) {
   const kop = (req.headers && req.headers.authorization) || '', koek = (req.headers && req.headers.cookie) || '';
   const lijf = req.body && typeof req.body.token === 'string' ? req.body.token : '';
-  const ruw = kop || koek || lijf ? 'wie|' + kop + '|' + koek + '|' + lijf : 'adres|' + (req.ip || '') + '|' + (req.path || '');
-  return crypto.createHash('sha256').update(ruw).digest('hex').slice(0, 32);
+  if (!kop && !koek && !lijf) return null;
+  return crypto.createHash('sha256').update('wie|' + kop + '|' + koek + '|' + lijf).digest('hex').slice(0, 32);
 }
 
 /* Bij binnenkomst: het volgnummer. Wie de afzender is volgt pas als het telt; dan is de invoer gelezen. */
@@ -45,8 +47,8 @@ function komtAan(req) { if (!kwam.has(req)) kwam.set(req, { nr: ++teller, wie: n
 
 function van(req) {
   const k = req && kwam.get(req);
-  if (k && !k.wie) k.wie = afzender(req);
-  return k;
+  if (k && k.wie === null) k.wie = afzender(req) || '';
+  return k && k.wie ? k : null;   // zonder legitimatie doet het verzoek niet mee
 }
 
 /* De collecties waar dit verzoek in schrijft: wat al vroeg vastlag (./verzoekwijziging.js) en wat klaarstaat. */

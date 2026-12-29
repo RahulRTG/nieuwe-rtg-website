@@ -63,12 +63,12 @@ async function proef(t, haltes, doe) {
 
 /* WIE WIJKT. */
 
-for (const wie of ['anna', null]) test('twee keer bewaren en het tweede is eerder klaar: het laatste blijft staan' + (wie ? '' : ' (zonder legitimatie telt het adres met het pad)'), t => {
+test('twee keer bewaren en het tweede is eerder klaar: het laatste blijft staan', t => {
   const haltes = { 'een 1': halte() };
   return proef(t, haltes, async (h, w, voor) => {
-    const een = stuur(w, wie, { plek: 'a', tekst: 'een' });
+    const een = stuur(w, 'anna', { plek: 'a', tekst: 'een' });
     await haltes['een 1'].er;
-    const twee = await stuur(w, wie, { plek: 'a', tekst: 'twee' });
+    const twee = await stuur(w, 'anna', { plek: 'a', tekst: 'twee' });
     haltes['een 1'].laatDoor();
     assert.deepEqual([(await een).status, twee.status, w.bewaard('schrift')], [409, 200, { a: 'twee' }]);
     assert.deepEqual([h.liep, sinds(voor)], [{ een: 1, twee: 1 }, [0, 1]], 'het eerste liep een keer en kreeg geen nieuwe ronde');
@@ -134,6 +134,19 @@ test('ook wat het latere verzoek halverwege al vastlegde, telt', t => {
 
 /* WIE GEWOON DOORGAAT. In elk geval botst "een" eerst, en komt het andere verzoek erdoor terwijl de nieuwe ronde loopt. */
 
+/* Zonder legitimatie is er geen afzender: een adres is geen mens. Het zijn dan twee verzoeken als tussen twee mensen,
+   en het eerste krijgt zijn nieuwe ronde. */
+test('zonder legitimatie geldt de regel niet: het verzoek dat botst krijgt zijn nieuwe ronde', t => {
+  const haltes = { 'een 1': halte() };
+  return proef(t, haltes, async (h, w, voor) => {
+    const een = stuur(w, null, { plek: 'a', tekst: 'een' });
+    await haltes['een 1'].er;
+    const twee = await stuur(w, null, { plek: 'a', tekst: 'twee' });
+    haltes['een 1'].laatDoor();
+    assert.deepEqual([(await een).status, twee.status, h.liep, sinds(voor)], [200, 200, { een: 2, twee: 1 }, [1, 0]]);
+  });
+});
+
 const gaatDoor = (naam, ander, verwacht, wie = 'anna') => test(naam, t => {
   const haltes = { 'een 2': halte(true) };
   return proef(t, haltes, async (h, w, voor) => {
@@ -170,7 +183,7 @@ const kwam = (wie, extra) => { const req = { headers: wie ? { authorization: 'Be
 const in_ = (...namen) => namen.map(sleutel => ({ sleutel }));
 const ingehaald = (req, wijzigingen, ctx) => volgorde.ingehaald({ req, ctx: { req, ...ctx } }, wijzigingen);
 
-test('de afzender is de legitimatie van het verzoek, gehasht; zonder legitimatie het adres met het pad', () => {
+test('de afzender is de legitimatie van het verzoek, gehasht; zonder legitimatie is er geen afzender', () => {
   const a = volgorde.afzender, kop = authorization => ({ headers: { authorization }, ip: '10.0.0.1', path: '/api/x' });
   assert.equal(a(kop('Bearer geheim-token')), a({ ...kop('Bearer geheim-token'), ip: '10.9.9.9', path: '/api/y' }), 'dezelfde legitimatie is dezelfde afzender, waar hij ook vandaan komt');
   assert.notEqual(a(kop('Bearer geheim-token')), a(kop('Bearer ander-token')));
@@ -179,11 +192,13 @@ test('de afzender is de legitimatie van het verzoek, gehasht; zonder legitimatie
   assert.notEqual(a({ headers: { cookie: 'sessie=1' } }), a({ headers: { cookie: 'sessie=2' } }));
   assert.equal(a({ headers: {}, body: { token: 'gast-1' }, ip: '10.0.0.1' }), a({ headers: {}, body: { token: 'gast-1' }, ip: '10.0.0.2' }));
   assert.notEqual(a({ headers: {}, body: { token: 'gast-1' } }), a({ headers: {}, body: { token: 'gast-2' } }));
-  const adres = (ip, path, body) => a({ headers: {}, ip, path, body });
-  assert.equal(adres('10.0.0.1', '/api/x'), adres('10.0.0.1', '/api/x', { token: 7 }), 'een token dat geen tekst is, telt niet');
-  assert.notEqual(adres('10.0.0.1', '/api/x'), adres('10.0.0.2', '/api/x'));
-  assert.notEqual(adres('10.0.0.1', '/api/x'), adres('10.0.0.1', '/api/y'));
-  assert.equal(a({}), a({ headers: {} }), 'een verzoek zonder koppen breekt niets');
+  assert.deepEqual([a({ headers: {}, ip: '10.0.0.1', path: '/api/x' }), a({ headers: {}, body: { token: 7 } }), a({}), a({ headers: { authorization: '' } })],
+    [null, null, null, null], 'een adres is geen mens, en een token dat geen tekst is telt niet');
+  /* en wie geen afzender heeft, doet nergens mee: hij haalt niemand in en wordt niet ingehaald */
+  const oud = kwam(null), nieuw = kwam(null);
+  volgorde.legdeVast({ req: nieuw }, in_('schrift'), false, 5e8);
+  assert.equal(ingehaald(oud, in_('schrift')), false);
+  assert.equal(ingehaald(oud, in_('schrift')), false, 'ook een tweede keer gevraagd niet');
 });
 
 test('de logboeken tellen niet mee, en het zijn dezelfde als die van het spoor', () => {

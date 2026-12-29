@@ -349,7 +349,7 @@ test('8b. een rit zonder vervoerder ligt op de markt en is voor elke planner zic
   assert.ok(restaurant, 'het restaurant logt in');
   const vreemd = await api('/api/supplier/mob/dispatch', {}, restaurant);
   assert.equal(vreemd.status, 200);
-  // ZAKT OP: zonder de vlootcontrole in kern/mobiliteit/dispatch.js staat de rit hier
+  // ZAKT OP: zonder kanRijden in kern/mobiliteit/dispatch.js staat de rit hier
   assert.deepEqual(vreemd.body.open, [], 'een zaak zonder vloot ziet geen enkele vrije rit');
   assert.ok(!JSON.stringify(vreemd.body).includes(rit.body.opdracht.ref));
 
@@ -358,6 +358,24 @@ test('8b. een rit zonder vervoerder ligt op de markt en is voor elke planner zic
   assert.equal(toe.status, 200, toe.body.error || '');
   assert.equal(toe.body.opdracht.vervoerder, 'MKKX', 'de opdracht staat nu op naam van wie hem oppakte');
   await api('/api/mob/annuleer', { ref: rit.body.opdracht.ref }, lidB);
+});
+
+test('8c. vrije ritten ziet een vervoersbedrijf ook zonder ingevoerde wagens, een andere zaak niet', () => {
+  /* De eerste vorm van deze grens keek alleen naar het voertuigregister. Een
+     taxibedrijf dat zijn wagens daar nog niet had ingevoerd, zag geen enkele
+     aanvraag meer.
+     ZAKT OP: haal de `rides`-helft, of de uitzondering voor events, uit
+     kanRijden in kern/mobiliteit/dispatch.js. */
+  const zaken = [['TAXI', 'taxi', ['rides']], ['FEEST', 'events', ['tickets', 'rides']],
+    ['UITJE', 'activiteit', ['tickets', 'rides']], ['RESTO', 'restaurant', ['menu']], ['HOTEL', 'hotel', ['rooms']]]
+    .map(([code, type, caps]) => ({ code, type, caps, city: 'Ibiza' }));
+  const { dispatchBeeld } = require('../server/kern/mobiliteit/dispatch')({
+    db: { capsVan: z => z.caps }, opslag: { vreemd: { leveranciers: () => zaken } },
+    assetsVan: code => (code === 'HOTEL' ? [{ id: 'busje' }] : []), assetBeeld: a => a,
+    opdrachtBeeld: o => ({ ...o }), opdrachtenVanVervoerder: () => [], wachtOpAkkoord: () => false,
+    opdrachtenOpen: () => [{ ref: 'R1', status: 'aangevraagd', stad: 'Ibiza', vervoerder: null }] });
+  const ziet = zaken.filter(z => dispatchBeeld(z.code).open.length === 1).map(z => z.code);
+  assert.deepEqual(ziet, ['TAXI', 'HOTEL']);
 });
 
 test('9b. pech onderweg: een vervangend voertuig is opnieuw toe te wijzen', async () => {

@@ -78,11 +78,13 @@ module.exports = (ctx) => {
        zaak-inlog, dus elk restaurant, elke winkel en elk hotel vroeg het bord
        op en zag de vrije ritten van zijn stad: waar een lid wordt opgehaald,
        waar hij heen gaat, wanneer, onder welke codenaam en voor welk bedrijf.
-       Een zaak zonder vloot kan zo'n rit niet oppakken en heeft er dus niets
-       te zoeken. En wie hem WEL kan oppakken, ziet tot het toewijzen alleen
-       wat nodig is om te beslissen (marktBeeld hieronder). */
-    const eigenVloot = assetsVan(vervoerder);
-    const markt = !eigenVloot.length ? [] : opdrachtenOpen().filter(o => !o.vervoerder &&
+       Rijden kan een vervoersbedrijf (`rides`), ook als het zijn wagens hier nog
+       niet invoerde, of elke zaak met een eigen vloot. Een uitje of festival heeft
+       `rides` voor zijn pendel en is geen vervoerder. Wie de rit kan oppakken,
+       ziet tot het toewijzen alleen wat nodig is om te beslissen (marktBeeld). */
+    const kanRijden = assetsVan(vervoerder).length > 0 ||
+      (!!zaak && !['activiteit', 'events'].includes(zaak.type) && db.capsVan(zaak).includes('rides'));
+    const markt = !kanRijden ? [] : opdrachtenOpen().filter(o => !o.vervoerder &&
       ['aangevraagd', 'geprijsd', 'aangeboden'].includes(o.status) &&
       (!o.stad || !stad || o.stad === stad));
     const opdrachten = eigen;

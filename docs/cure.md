@@ -890,3 +890,14 @@ eerdere Node 26.15.0-resultaten blijven historische, afzonderlijke metingen.
 Gerichte mutatie van deze grens: 118 proeven groen, drie assertiefouten wanneer
 ook push ten onrechte een lege CURE-basis krijgt, opnieuw 118 groen na herstel.
 Het bestaande mutatieregister bewaart de bronbinding en de exacte runtime.
+
+De remote CI van kandidaat `3410f55f4` vond vervolgens een ontbrekende
+CURE-expressie in het expliciete corpus van de bestaande jobreplaytoets.
+De fout is lokaal gereproduceerd. Het corpus bevat nu die expressie, met
+controle van PR-voorrang, push-terugval, lege dispatch en ontbrekende invoer.
+De replay blijft echte eventcontext weigeren wanneer die niet beschikbaar is;
+grammaticale ondersteuning verleent geen bevoegdheid om waarden te verzinnen.
+Alle 153 replay- en CI-modelproeven slagen op Node 26.15.1. De bestaande
+registercontrolemarkering neemt deze toets voortaan mee in de lokale
+voorbereiding. Dit herstelt de gevonden integratiefout; een nieuwe volledige
+voorbereiding en remote CI blijven nodig voor de gewijzigde kandidaat.

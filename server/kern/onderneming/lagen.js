@@ -54,8 +54,8 @@ module.exports = (ctx) => {
      derde bij. `staffLijst` komt van de accountslaag; zonder die lijst blijft
      de zaak-kant leeg in plaats van te gokken. */
   const tgn = require('./toegang')({ db, band, staffLijst, entiteitVind });
-  /* De ploeg van vandaag LEEST het vastgestelde rooster, de prikklok en het verzuim. */
-  const plg = require('./ploeg')({ db, zaakVan, staffLijst, afwezigOp });
+  /* De ploeg van vandaag LEEST het vastgestelde rooster en het verzuim. */
+  const plg = require('./ploeg')({ zaakVan, staffLijst, afwezigOp });
   /* De AI-laag: de bedrijfsontwerper en de Mall-bouwer. Hij krijgt de bestaande
      poort (kern/aipoort.js) mee en bouwt die niet na; zonder sleutel valt hij
      terug op een antwoord uit de eigen data. */

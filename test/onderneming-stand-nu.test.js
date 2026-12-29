@@ -9,7 +9,8 @@ const b = (at, price, paid = true) => ({ at, price, paid });
 
 test('vorige maand telt tot hetzelfde moment, niet tot haar laatste dag', () => {
   const rijen = [b('2026-12-03T10:00:00Z', 300), b('2026-11-10T10:00:00Z', 200), b('2026-11-15T11:00:00Z', 50),
-    b('2026-11-15T13:00:00Z', 900), b('2026-11-28T10:00:00Z', 900), b('2026-12-04T10:00:00Z', 999, false)];
+    b('2026-11-15T13:00:00Z', 900), b('2026-11-28T10:00:00Z', 900), b('2026-12-04T10:00:00Z', 999, false),
+    Object.assign(b('2026-12-05T10:00:00Z', 400), { refunded: true })];
   const r = omzetmaand(rijen, Date.parse('2026-12-15T12:00:00Z'));
   assert.deepEqual(r, { waarde: 300, vorige: { waarde: 250, van: '2026-11-01', tot: '2026-11-15', procent: 20 } });
 });
@@ -28,9 +29,9 @@ test('zonder verleden geen vergelijking, en na een lege maand geen percentage', 
 
 const NU = Date.parse('2026-12-15T12:00:00Z'), DAG = '2026-12-15';
 const AVOND = 'Avond 15:00-23:00';
-function ploegVan({ rooster, klok = [], afwezig = () => null, team = [{ id: 1 }, { id: 2 }, { id: 3 }], zaak = true }) {
+function ploegVan({ rooster, afwezig = () => null, team = [{ id: 1 }, { id: 2 }, { id: 3 }], zaak = true }) {
   const s = { code: 'Z', roosterVast: rooster };
-  return maakPloeg({ db: { data: { klok: { Z: klok } } }, zaakVan: () => (zaak ? s : null), staffLijst: () => team, afwezigOp: afwezig }).ploeg({}, NU);
+  return maakPloeg({ zaakVan: () => (zaak ? s : null), staffLijst: () => team, afwezigOp: afwezig }).ploeg({}, NU);
 }
 
 test('zonder vastgesteld rooster noemt hij geen bezetting, maar zegt hij waarom', () => {
@@ -42,13 +43,11 @@ test('zonder vastgesteld rooster noemt hij geen bezetting, maar zegt hij waarom'
   }
 });
 
-test('ingepland, uitgevallen en nu binnen worden echt geteld', () => {
+test('ingepland en uitgevallen worden echt geteld', () => {
   const p = ploegVan({ rooster: { [DAG]: { 1: AVOND, 2: 'Ochtend 07:00-15:00', 3: 'Vrij', 99: AVOND } },
-    afwezig: (code, id, datum) => (code === 'Z' && datum === DAG && id !== 1 ? { inzetbaarheid: 'niet', wat: 'afwezig' } : null),
-    klok: [{ staffId: 1, in: '2026-12-15T08:00:00Z' }, { staffId: 2, in: '2026-12-15T06:00:00Z', out: '2026-12-15T10:00:00Z' },
-      { staffId: 3, in: '2026-12-10T08:00:00Z' }] });
-  assert.deepEqual(p, { gemeten: true, datum: DAG, team: 3, binnen: 1, ingepland: 2, open: 1 },
-    'wie vrij is en wie niet meer in het team zit, is geen open dienst; een vergeten uitklok is niet "binnen"');
+    afwezig: (code, id, datum) => (code === 'Z' && datum === DAG && id !== 1 ? { inzetbaarheid: 'niet', wat: 'afwezig' } : null) });
+  assert.deepEqual(p, { gemeten: true, datum: DAG, team: 3, ingepland: 2, open: 1 },
+    'wie vrij is en wie niet meer in het team zit, is geen open dienst');
 });
 
 test('een onleesbaar verzuimregister is geen nul open diensten', () => {

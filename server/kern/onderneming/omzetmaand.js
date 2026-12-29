@@ -10,8 +10,8 @@
    komt er null en geen "+100%". Was vorige maand nul, dan staat het bedrag er
    en geen percentage: delen door nul is geen groei.
 
-   Telt betaalde boekingen, net als het cijfer erboven; kassabonnen zitten er
-   niet in. */
+   Telt betaalde boekingen die niet zijn teruggestort. Kassabonnen zitten er niet
+   in. Dit is de enige optelling: het cijfer en de gezondheid lezen allebei hier. */
 'use strict';
 
 const tijdzone = require('../tijdzone');
@@ -27,7 +27,7 @@ function omzetmaand(boekingen, wanneer) {
   const vorigeStart = tijdzone.middernacht(vorigeEerste).toISOString();
   const tot = zelfdeDag < eerste ? tijdzone.moment(zelfdeDag, h.minuten).toISOString() : start;
 
-  const betaald = (boekingen || []).filter(b => b && b.paid).map(b => ({ at: String(b.at || ''), price: b.price }));
+  const betaald = (boekingen || []).filter(b => b && b.paid && !b.refunded).map(b => ({ at: String(b.at || ''), price: b.price }));
   const waarde = Math.round(som(betaald.filter(b => b.at >= start)));
   if (!betaald.some(b => b.at && b.at < start)) return { waarde, vorige: null };
   const toen = Math.round(som(betaald.filter(b => b.at >= vorigeStart && b.at < tot)));

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3977 bestanden en 27307 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3978 bestanden en 27312 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,10 +12,10 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3977 |
-| losse beweringen (`test(...)`) | 27307 |
+| toetsbestanden | 3978 |
+| losse beweringen (`test(...)`) | 27312 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 924 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3432 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3433 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 27 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3430 bestanden, 26201 beweringen.
+3431 bestanden, 26206 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1202,6 +1202,7 @@ toets omvalt.
 | `herstelquorum.test.js` | 8 | gezakt op `false->true#0` | HET HERSTELQUORUM: klopt de rekenkant, en klopt vooral wat er NIET uit komt. Dit is het bestand waar een fout niet opvalt door te falen maar door te slagen: een quorum dat met een deel te openen is, doet in elke... |
 | `hersteltransactie.test.js` | 9 | gezakt op `!==->===#0` | HERSTEL ALS TRANSACTIE: negen beweringen over de twee stappen die een herstelknop normaal gesproken NIET heeft. 1. |
 | `herstelzondertelefoon.test.js` | 4 | gezakt op `liegpoort /api/` | HERSTELLEN MOET KUNNEN, OOK ZONDER TELEFOONNUMMER. WAT ER MISGING. |
+| `hervatten.test.js` | 5 | gezakt op `voorwaarde-omkeren#0` | Hervatten na lange tijd: wie weg was, begint niet opnieuw en loopt niet vast. - vooraan staat de voorkennis van het eerstvolgende doel, niet een berg; - het nieuwe doel wacht tot die is opgehaald, en komt daarna... |
 | `historisch-account-fixture.test.js` | 8 | -- | Echte tijdelijke SQLite-opslag, accountkluis en verse workers. Dit toetst uitsluitend de historische testfixture: normale verse seed vóór accounts, behoud van bestaande bron en weigering zonder reparatie. |
 | `homekit.test.js` | 7 | gezakt op `liegpoort /api/` | De RTG Home Kit: alle elektronica op een plek, scenes met AI-hulp, en de vaste veiligheidsregel dat sloten nooit via een scene of de AI gaan. |
 | `hoofdzekering-weerbaar.test.js` | 3 | gezakt op `false->true#0` | DE HOOFDZEKERING -- in onderhoud komt alleen de eigenaar erbij, ook via een stroomticket. server/middleware/remmen.js (hoofdzekering) zet bij een gesprongen onder- houdszekering elke API op 503, behalve... |

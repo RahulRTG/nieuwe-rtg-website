@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T02:42:09.988Z",
-   "commit": "3a41351f6",
+   "op": "2026-12-29T03:05:47.136Z",
+   "commit": "0cc0747c6",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2032,6 +2032,7 @@
      "server/kern/leerstof-gen.js",
      "server/kern/leerstof-gen/toeval.js",
      "server/kern/leerstof-herhalen.js",
+     "server/kern/leerstof-hervat.js",
      "server/kern/leerstof-lijn.js",
      "server/kern/leerstof-nakijk.js",
      "server/kern/leerstof-officieel.js",
@@ -7026,7 +7027,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "bc8b865f642dcd0a",
+  "ROUTEBRON.json": "feb2fda861dbec21",
   "IDEMPROEF.json": "f0d3967c0efc5953",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",

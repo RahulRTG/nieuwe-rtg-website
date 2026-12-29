@@ -7,7 +7,7 @@ const fs = require('node:fs'), os = require('node:os'), path = require('node:pat
 const { startServer, stop, letOpFouten, laadPlaywright, browserOpties, geenBrowser } = require('./helper');
 const pw = laadPlaywright();
 
-test('de drie geldmodellen zijn met een knop om te zetten', { skip: pw ? false : geenBrowser(), timeout: 120000 }, async () => {
+test('de drie geldmodellen zijn met een knop om te zetten', { skip: geenBrowser(pw), timeout: 120000 }, async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-geldmodelscherm-'));
   const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
   let browser;

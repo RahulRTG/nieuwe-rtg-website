@@ -33,6 +33,90 @@ console.log(JSON.stringify({versie:1,garanties:x.reverse?{isolation:x.linked?x.s
   return { root, plan, basis, einde, instrument, commits, git, commit };
 }
 
+function diamant(t, rechtsStand = 'FAIL', buitenScope = false) {
+  const f = fixture(t, ['FAIL']);
+  f.git('checkout', '-b', 'links', f.basis);
+  const links = f.commit({ state: 'PASS', index: 1, layers: 2, cost: 2 });
+  f.git('checkout', '-b', 'rechts', f.basis);
+  if (buitenScope) fs.writeFileSync(path.join(f.root, 'andere-bron.txt'), 'zijtak');
+  const rechts = f.commit({ state: rechtsStand, index: 2, layers: 2, cost: 3 });
+  f.einde = f.plan.einde = f.git('commit-tree', f.git('rev-parse', links + '^{tree}'),
+    '-p', links, '-p', rechts, '-m', 'samenvoeging');
+  f.git('reset', '--hard', f.einde);
+  f.plan.afstamming = 'alle-ouders';
+  return { ...f, links, rechts };
+}
+
+test('mergegeschiedenis meet echte ouderkanten zonder fictieve overgang tussen zijtakken', async t => {
+  const f = diamant(t), r = await H.onderzoek(f);
+  assert.equal(r.stand, 'GEMETEN');
+  assert.equal(r.afstamming, 'alle-ouders');
+  assert.equal(new Set(r.commits).size, 4);
+  assert.deepEqual(new Set(r.commits), new Set([f.basis, f.links, f.rechts, f.einde]));
+  assert.deepEqual(r.ouders.find(x => x.commit === f.einde).ouders, [f.links, f.rechts]);
+  const gewijzigdeGaranties = r.overgangen.filter(x => x.garanties.length);
+  assert.deepEqual(gewijzigdeGaranties.map(x => [x.voor, x.na]).sort(),
+    [[f.basis, f.links], [f.rechts, f.einde]].sort(), 'Alleen echte ouderkanten mogen historisch herstel dragen');
+  assert.ok(!r.overgangen.some(x => [f.links, f.rechts].includes(x.voor) && [f.links, f.rechts].includes(x.na)));
+  assert.deepEqual(r.herstelverloop, [], 'Vertakkingen zijn geen lineaire behoudsreeks');
+  assert.match(r.herstelverloopGrens, /niet-lineair/);
+  assert.equal(r.causaleConclusie, false); assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('rev-parse', 'HEAD'), f.einde);
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+
+for (const modus of [null, false, 'eerste-ouder', {}]) test('onbekende afstammingskeuze wordt geweigerd: ' + JSON.stringify(modus), t => {
+  const f = fixture(t); f.plan.afstamming = modus;
+  assert.throws(() => H.reeks(f.root, f.plan, f.basis, f.einde), /afstamming/);
+});
+
+test('alle-ouders behoudt bestaand herstelverloop wanneer de geschiedenis echt lineair is', async t => {
+  const f = fixture(t, ['FAIL', 'PASS', 'PASS']); f.plan.afstamming = 'alle-ouders';
+  const r = await H.onderzoek(f);
+  assert.equal(r.stand, 'GEMETEN');
+  assert.equal(r.herstelverloop[0].herstellingen[0].behoudWaarnemingen, 2);
+  assert.equal(r.herstelverloopGrens, null);
+});
+
+test('iedere mergeouder moet binnen de vastgezette afstamming vallen', t => {
+  const f = fixture(t, ['PASS', 'FAIL']); const buiten = f.basis;
+  f.basis = f.plan.basis = f.einde;
+  f.einde = f.plan.einde = f.git('commit-tree', f.git('rev-parse', 'HEAD^{tree}'),
+    '-p', f.basis, '-p', buiten, '-m', 'ouder buiten de meting');
+  f.plan.afstamming = 'alle-ouders';
+  assert.throws(() => H.reeks(f.root, f.plan, f.basis, f.einde), /ouder.*afstamming/,
+    'Iedere mergeouder moet in de gemeten afstamming zitten');
+});
+
+test('dubbele ouderrecords mogen geen dubbele historische waarneming worden', t => {
+  const f = fixture(t, ['FAIL', 'PASS']); f.plan.afstamming = 'alle-ouders';
+  const exec = cp.execFileSync;
+  t.mock.method(cp, 'execFileSync', (cmd, args, ...rest) => args.includes('rev-list')
+    ? `${f.einde} ${f.basis} ${f.basis}\n` : exec(cmd, args, ...rest));
+  assert.throws(() => H.reeks(f.root, f.plan, f.basis, f.einde), /afstamming/);
+});
+
+for (const toestand of ['UNKNOWN', 'crash']) test('ongemeten zijtak laat geen kennis over mergegeschiedenis ontstaan: ' + toestand, async t => {
+  const r = await H.onderzoek(diamant(t, toestand));
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.deepEqual(r.overgangen, []); assert.deepEqual(r.herstelverloop, []); assert.deepEqual(r.oorzaakSignalen, []);
+});
+
+test('teruggedraaide scopewijziging op een zijtak wordt niet verborgen door de merge', async t => {
+  await assert.rejects(H.onderzoek(diamant(t, 'FAIL', true)), /buiten gekwalificeerde scope/);
+});
+
+test('CLI kan expliciete mergegeschiedenis meten met dezelfde gepinde grenzen', t => {
+  const f = diamant(t), input = path.join(f.root, '.git', 'merge-plan.json');
+  fs.writeFileSync(input, JSON.stringify(f.plan));
+  const r = cp.spawnSync(process.execPath, [path.join(__dirname, '../scripts/herhaalpakket.js'), 'historie', input,
+    '--wortel=' + f.root, '--basis=' + f.basis, '--einde=' + f.einde, '--instrument=' + f.instrument],
+  { encoding: 'utf8', timeout: 30000 });
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(JSON.parse(r.stdout).afstamming, 'alle-ouders');
+});
+
 test('meet breuk, herstel en herhaling zonder monotone bisect-aanname', async t => {
   const f = fixture(t), r = await H.onderzoek(f);
   assert.equal(r.stand, 'GEMETEN');

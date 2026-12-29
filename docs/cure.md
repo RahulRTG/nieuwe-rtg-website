@@ -45,7 +45,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden, herbeproeving en optioneel opnieuw uitgevoerd, brongebonden oorzaakonderzoek; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
 | 6 | Architectural Entropy Control | `keuring.js`, `verstrengeling.js`, `deltapoort.js`, NORM | Deels: meetbare aspecten; geen volledige meting van onnodige complexiteit |
-| 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: begrensde lineaire historie met opnieuw gemeten garantie- en maatovergangen; mergehistorie en algemeen causaal besluitonderzoek blijven open |
+| 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: begrensde lineaire of expliciete alle-ouders-historie met opnieuw gemeten garantie- en maatovergangen; algemeen causaal besluitonderzoek blijft open |
 | 8 | Proof-Carrying Remediation | `proof-envelope.js`, `evidence-dag.js`, `bewijsboek.js`, releasebewijs | Deels: bronbinding en bewijserfenis; geen algemeen complete achtvoudige reparatiekwalificatie |
 | 9 | Intelligent Architecture Evolution | Impactgraaf, keuring, normhistorie | Deels: signalen; longitudinaal gekwalificeerde voorstellen ontbreken |
 | 10 | Debt Portfolio Optimizer | ZERO-prioriteiten, NORM, BEWIJSSCHULD en producent | Deels: voorraad/prioriteit; causale afhankelijkheidsplanning en opbrengstonderzoek ontbreken |
@@ -1469,3 +1469,32 @@ EXECUTION-MATRIX zijn daarna via hun bestaande producenten vernieuwd;
 alle zes gerichte coverage/execution-toetsen slagen. Geen beleid, norm of
 productbron is voor deze correctie veranderd. Deze gerichte ronde vervangt
 niet de vereiste volledige voorbereiding van de volgende kandidaat.
+
+
+## Historisch onderzoek langs echte mergeouders
+
+Een historieplan kan nu expliciet `afstamming: "alle-ouders"` kiezen. Zonder
+keuze blijft de bestaande lineaire eis gelden. De bestaande Git-lezer selecteert
+maximaal 24 vervolgcommits topologisch tussen de vastgezette basis en het einde.
+Iedere ouder moet de basis zijn of een eerder opgenomen commit; een zijouder
+vóór/buiten de basis, onvolledige afstamming, dubbele ouderrecords en een
+onbekende modus worden geweigerd. Geen nieuwe geschiedenis- of architectuurgraaf
+is toegevoegd: het rapport benoemt de al bestaande Git-ouderrelaties.
+
+De bestaande vergelijker meet iedere commit met hetzelfde gepinde instrument,
+dezelfde scope, dubbele metingen en hetzelfde totaalbudget. Overgangen worden
+per echte ouderkindrelatie gerapporteerd. De volgorde waarin twee zijtakken zijn
+opgesomd wordt nooit een verzonnen gedragsovergang. Bij vertakkingen blijft
+`herstelverloop` leeg met een expliciete grens: één lineaire behoudsreeks is daar
+niet vastgesteld. Onbekend, onstabiel, gewijzigd, buiten scope of onvolledig
+bewijs levert ook geen overgangs- of oorzaakkennis op. Dit is gemeten gedrag,
+geen bewijs dat een merge of een specifieke ouder de oorzaak is.
+
+Elf nieuwe gevallen falen vóór implementatie; een aanvullende tegenproef vangt
+ook dubbel aangeboden ouderrecords. Daarna slagen 208 gecombineerde historie-,
+vergelijkings-, transformatie-, retirement- en semantische tests zonder skips.
+De echte Git-fixtures toetsen onder meer diamanten, een onbekende/crashende
+zijtak, teruggedraaide scopewijziging, ongemeten ouders, behoud van lineair
+herstelgedrag en CLI-gebruik. Zie `.release/cure/history-parents-*.tap`.
+De voorafinspectie houdt algemene architectuur- en HTTP-toetscontext expliciet
+onvoldoende; volledige kandidaatvoorbereiding en CI blijven afzonderlijk nodig.

@@ -13,31 +13,49 @@ const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const zelfdeUitslag = (a, b) => ['garanties', 'maten'].every(soort =>
   Object.keys(a[soort]).every(k => a[soort][k] === b[soort][k]));
 
-function reeks(root, plan, basis, einde) {
+function leesAfstamming(root, plan, basis, einde) {
   if (!plan || plan.formaat !== 'rtg-herhaalhistorie-v1' || !sha(basis) || !sha(einde) ||
       basis === einde || plan.basis !== basis || plan.einde !== einde)
     throw new Error('Historie vereist afzonderlijk vastgezette basis en einde.');
+  const modus = plan.afstamming === undefined ? 'lineair' : plan.afstamming;
+  if (!['lineair', 'alle-ouders'].includes(modus)) throw new Error('Onbekende afstamming.');
   const git = args => cp.execFileSync('git', ['--no-replace-objects', ...args], { cwd: root,
     encoding: 'utf8', timeout: 10000, maxBuffer: 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'],
     env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) }).trim();
   git(['merge-base', '--is-ancestor', basis, einde]);
-  const regels = git(['rev-list', '--parents', '--reverse', '--ancestry-path', '--max-count=25', basis + '..' + einde]).split('\n');
+  const regels = git(['rev-list', '--parents', '--topo-order', '--reverse', '--ancestry-path', '--max-count=25', basis + '..' + einde]).split('\n');
   if (!regels.length || regels.length > 24) throw new Error('Historie vereist 1 tot 24 opvolgende commits.');
-  const commits = [basis];
+  const commits = [basis], oudersPerCommit = [], gezien = new Set(commits);
+  let lineair = true;
   for (const regel of regels) {
     const [commit, ...ouders] = regel.split(' ');
-    if (!sha(commit) || ouders.length !== 1 || ouders[0] !== commits.at(-1))
+    if (!sha(commit) || gezien.has(commit) || !ouders.length || new Set(ouders).size !== ouders.length ||
+        ouders.some(ouder => !sha(ouder)))
+      throw new Error('Onvolledige Git-afstamming.');
+    if (modus === 'lineair' && (ouders.length !== 1 || ouders[0] !== commits.at(-1)))
       throw new Error('Onvolledige of niet-lineaire historie; merges vereisen afzonderlijk onderzoek.');
+    // --ancestry-path kan een zijouder vóór/buiten de basis weglaten. Die
+    // ouder is dan niet gemeten: nooit stil een gedeeltelijke merge aanvaarden.
+    if (ouders.some(ouder => !gezien.has(ouder)))
+      throw new Error('Mergeouder buiten de vastgezette afstamming.');
+    if (ouders.length !== 1 || ouders[0] !== commits.at(-1)) lineair = false;
+    oudersPerCommit.push({ commit, ouders });
     commits.push(commit);
+    gezien.add(commit);
   }
   if (commits.at(-1) !== einde) throw new Error('Historie bereikt het vastgezette einde niet.');
-  return commits;
+  return { commits, ouders: oudersPerCommit, lineair, modus };
 }
 
-function overgangen(kolommen) {
+function reeks(root, plan, basis, einde) {
+  return leesAfstamming(root, plan, basis, einde).commits;
+}
+
+function overgangen(kolommen, ouders) {
+  const perCommit = new Map(kolommen.map(k => [k.commit, k]));
   const uit = [];
-  for (let i = 1; i < kolommen.length; i++) {
-    const voor = kolommen[i - 1], na = kolommen[i];
+  for (const rij of ouders) for (const ouder of rij.ouders) {
+    const voor = perCommit.get(ouder), na = perCommit.get(rij.commit);
     const garanties = Object.keys(voor.uitslag.garanties).filter(g =>
       voor.uitslag.garanties[g] !== na.uitslag.garanties[g]).map(g => ({ garantie: g,
       van: voor.uitslag.garanties[g], naar: na.uitslag.garanties[g] }));
@@ -84,7 +102,8 @@ async function onderzoek({ root, plan, basis, einde, instrument }) {
   plan = structuredClone(plan);
   if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
     throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
-  const commits = reeks(root, plan, basis, einde), metingen = [], kolommen = [];
+  const { commits, ouders, lineair, modus } = leesAfstamming(root, plan, basis, einde);
+  const metingen = [], kolommen = [];
   const b = budgetControle(plan.budget);
   let reden = null;
   for (let i = 1; i < commits.length; i += 3) {
@@ -111,13 +130,14 @@ async function onderzoek({ root, plan, basis, einde, instrument }) {
   if (duurMs >= b.totaalMs) reden = 'totaalbudget uitgeput';
   const volledig = !reden && kolommen.length === commits.length;
   return { formaat: plan.formaat, uitvoerderHash, planHash: hash(JSON.stringify(plan)), basis, einde,
-    instrument: plan.instrument, omgeving: plan.omgeving, commits, metingen, duurMs,
+    instrument: plan.instrument, omgeving: plan.omgeving, afstamming: modus, ouders, commits, metingen, duurMs,
     stand: volledig ? 'GEMETEN' : 'ONVOLDOENDE_BEWIJS', reden,
-    overgangen: volledig ? overgangen(kolommen) : [],
+    overgangen: volledig ? overgangen(kolommen, ouders) : [],
     oorzaakSignalen: volledig ? oorzaakSignalen(kolommen) : [],
-    herstelverloop: volledig ? herstelverloop(kolommen) : [],
+    herstelverloop: volledig && lineair ? herstelverloop(kolommen) : [],
+    herstelverloopGrens: lineair ? null : 'Niet berekend: niet-lineaire afstamming is geen enkele behoudsreeks.',
     causaleConclusie: false, onafhankelijkeGoedkeuring: false,
-    grens: 'Alleen waargenomen overgangen binnen deze lineaire reeks en scope; geen bewezen oorzaak.' };
+    grens: 'Alleen waargenomen ouderovergangen binnen deze begrensde afstamming en scope; geen bewezen oorzaak.' };
 }
 
 module.exports = { reeks, onderzoek };

@@ -2,7 +2,7 @@
    servicekosten innen, een mislukte bankbetaling melden en de terugstortstand. */
 (function (w, d) {
   'use strict';
-  var K = w.KantoorGeld, $ = K.$, stand = '';
+  var K = w.KantoorGeld, $ = K.$, stand = '', gezien = false;
 
   K.formulier('reisForm', 'reisUit', function (v, f) {
     return K.api('reisbureau/terugboeking', { ref: v.ref, reden: v.reden }).then(function (r) {
@@ -29,17 +29,26 @@
     });
   });
 
+  /* De stand volgt uit het geldmodel (server/kern/bankregie/geldmodel.js): dicht is
+     model C, open is model A. Model B kiest de boardroom in de kamer RTG Rekening. */
   function toonStand(s) {
-    stand = s;
+    stand = s; gezien = false;
     var open = s === 'open';
     $('stortStand').textContent = open ? 'Leden kunnen hun saldo nu terugstorten.' : 'Leden kunnen hun saldo nu niet terugstorten.';
-    $('stortVraag').textContent = open ? 'Ik wil terugstorten voor alle leden dichtzetten' : 'Ik wil terugstorten voor alle leden openzetten, en de vergunning is geregeld';
+    $('stortVraag').textContent = open ? 'Ik wil terugstorten voor alle leden dichtzetten' : 'Ik wil terugstorten voor alle leden openzetten; een partner met vergunning bewaart het geld';
     var k = $('stortKnop'), t = open ? 'Zet terugstorten dicht' : 'Zet terugstorten open';
     k.textContent = t + ' met passkey'; k.setAttribute('data-ds-actie', t);
   }
   K.formulier('stortForm', 'stortUit', function (v, f) {
-    return K.metVinger('bank/terugstorting', { stand: stand === 'open' ? 'gesloten' : 'open' }, 'boardroom/bevestig/opties').then(function (r) {
+    return K.metVinger('bank/terugstorting', { model: stand === 'open' ? 'gesloten' : 'partner', tegoedGezien: gezien }, 'boardroom/bevestig/opties').then(function (r) {
       f.reset(); toonStand(r.terugstorting); return r.uitleg;
+    }, function (fout) {
+      /* Leden hebben nog saldo: eerst het bedrag laten zien, dan pas opnieuw laten tekenen. */
+      if (fout.code === 'tegoed-open' && fout.tegoed) {
+        f.reset(); gezien = true;
+        $('stortVraag').textContent = 'Ik zet terugstorten dicht en weet dat leden hun ' + K.euro(fout.tegoed.centen) + ' dan niet meer kunnen terugvragen';
+      }
+      throw fout;
     });
   });
   d.addEventListener('kantoorgeld:open', function () {

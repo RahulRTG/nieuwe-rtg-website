@@ -42,6 +42,8 @@ body[data-rtg-desktop] .wd-page[data-rtg-canvas-surface]>[data-rtg-native-canvas
 body[data-rtg-desktop] :is(.saloon-shell,.saloon-feed-layout,.wd-home .dag,.wd-home .wh-travel-layout,.wd-home .tweeluik){max-width:100%;grid-template-columns:minmax(0,1fr)!important}
 body[data-rtg-desktop="living"] .schil{display:contents!important;min-height:0!important}body[data-rtg-desktop="living"] .schil>:is(.bank,.topbar){display:none!important}
 body[data-rtg-desktop] .wd-home .kompas{position:static}.wp-tabs{display:none}
+/* De balk met open werkstukken staat boven het werkvlak, ook op de wereldbeginschermen. */
+@media(min-width:1000px){body[data-rtg-desktop] .wd-shell>.wd-workpieces{grid-column:2;grid-row:2;min-width:0}body[data-rtg-desktop] .wd-has-workpieces>.wd-home,body[data-rtg-desktop] .wd-has-workpieces>.wd-focus,body[data-rtg-desktop] .wd-has-workpieces>main.wd-home:is(#inhoud,#hoofd,#main){grid-row:3}body[data-rtg-desktop] .wd-has-workpieces>.wd-favorites{grid-row:1/4}}
 @media(min-width:1000px) and (max-width:1199px){body[data-rtg-desktop] .wd-shell{grid-template-columns:176px minmax(0,1fr) 232px;width:calc(100% - 48px);gap:20px}}
 @media(max-width:999px){
  body[data-rtg-desktop] .wd-shell{display:flex;flex-direction:column;width:calc(100% - 32px);margin:72px auto calc(110px + env(safe-area-inset-bottom,0px))!important;gap:20px;max-width:680px}

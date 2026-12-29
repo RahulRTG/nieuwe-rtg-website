@@ -20,7 +20,7 @@
   function goed(r) {
     if (r.status < 400) return r.body;
     if ((r.status === 401 && !r.body.bevestigingNodig) || r.body.watNu === 'inloggen-op-naam') poort(r.body.error);
-    throw new Error(r.body.error || 'Er ging iets mis. Probeer het opnieuw.');
+    throw Object.assign(new Error(r.body.error || 'Er ging iets mis. Probeer het opnieuw.'), { code: r.body.code, tegoed: r.body.tegoed });
   }
   var api = function (pad, body) { return kaal(pad, body).then(goed); };
   /* Een zware handeling: `loket` geeft de uitdaging voor precies deze handeling. */

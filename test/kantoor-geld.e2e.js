@@ -117,7 +117,13 @@ test('de vier andere handelingen zeggen hun uitslag', { skip }, async () => {
   }
   const was = await page.locator('#stortStand').textContent();
   await page.locator('#stortForm [name=akkoord]').check(); await page.locator('#stortKnop').click();
-  await page.locator('#stortUit', { hasText: /saldo/i }).waitFor();
+  /* Er staat saldo van leden: het bedrag komt eerst in beeld, en er verandert niets. */
+  await klaar('stortUit', 'niet meer terugvragen');
+  assert.equal(await page.locator('#stortStand').textContent(), was);
+  assert.match(await page.locator('#stortVraag').textContent(), /weet dat leden hun .*78,65/);
+  assert.equal(await page.locator('#stortForm [name=akkoord]').isChecked(), false, 'opnieuw tekenen');
+  await page.locator('#stortForm [name=akkoord]').check(); await page.locator('#stortKnop').click();
+  await klaar('stortUit', 'Saldo blijft binnen RTG');
   assert.notEqual(await page.locator('#stortStand').textContent(), was, 'de stand op het scherm is die van de server');
 });
 

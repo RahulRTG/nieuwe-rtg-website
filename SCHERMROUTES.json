@@ -3,19 +3,22 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "73710c4b",
+  "commit": "41dc593f2",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": false,
+   "boomVuil": true,
    "ongecommitteInvoer": [
-    "ROUTEBRON.json"
+    "public/apps/kantoor-geld/kern.js",
+    "public/apps/kantoor-geld/overig.js"
    ],
    "bestanden": [
     "ROUTEBRON.json",
     "public/apps/access/meaning.js",
     "public/apps/agenda.html",
-    "public/apps/agenda/app.js",
+    "public/apps/agenda/app/01-overzicht.js",
+    "public/apps/agenda/app/02-hervatten.js",
+    "public/apps/agenda/app/03-bediening.js",
     "public/apps/agenda/context.js",
     "public/apps/agenda/editorial.js",
     "public/apps/agenda/kalender.js",
@@ -67,6 +70,7 @@
     "public/apps/app-main/app-main-21.js",
     "public/apps/app-main/app-main-22.js",
     "public/apps/app-main/app-main-23.js",
+    "public/apps/app-main/app-main-230.js",
     "public/apps/app-main/app-main-23a.js",
     "public/apps/app-main/app-main-23b.js",
     "public/apps/app-main/app-main-24.js",
@@ -140,6 +144,7 @@
     "public/apps/architect-pda.html",
     "public/apps/arrival-voorzijde.js",
     "public/apps/arrival.html",
+    "public/apps/attenties-werkstuk.js",
     "public/apps/attenties.html",
     "public/apps/avond.html",
     "public/apps/backoffice.html",
@@ -151,6 +156,9 @@
     "public/apps/backoffice/backoffice-02.js",
     "public/apps/backoffice/backoffice-03.js",
     "public/apps/backoffice/backoffice-03c.js",
+    "public/apps/backoffice/backoffice-03d.js",
+    "public/apps/backoffice/backoffice-03e.js",
+    "public/apps/backoffice/backoffice-03f.js",
     "public/apps/backoffice/backoffice-04.js",
     "public/apps/backoffice/backoffice-05.js",
     "public/apps/balans.html",
@@ -159,6 +167,7 @@
     "public/apps/berichten.html",
     "public/apps/bestanden.html",
     "public/apps/bestanden/adaptief.js",
+    "public/apps/bestanden/app/00-transport.js",
     "public/apps/bestanden/app/01-overzicht.js",
     "public/apps/bestanden/app/02-upload-bediening.js",
     "public/apps/bestanden/context.js",
@@ -166,7 +175,9 @@
     "public/apps/bestanden/drop-voorbereiding.js",
     "public/apps/bestanden/drop.js",
     "public/apps/bestanden/gebaren.js",
-    "public/apps/bestanden/paneel.js",
+    "public/apps/bestanden/paneel/01-voorvertoning.js",
+    "public/apps/bestanden/paneel/02-bediening.js",
+    "public/apps/bestanden/paneel/03-uitvoer.js",
     "public/apps/bestellen.html",
     "public/apps/bewijsmap.html",
     "public/apps/boardroom-besluiten.js",
@@ -184,6 +195,7 @@
     "public/apps/chauffeur.js",
     "public/apps/clips.html",
     "public/apps/codewoord.html",
+    "public/apps/comm-context.js",
     "public/apps/comm.html",
     "public/apps/command.html",
     "public/apps/command/command-01.js",
@@ -353,6 +365,7 @@
     "public/apps/foundation/samendoen.js",
     "public/apps/foundation/schil-os.js",
     "public/apps/foundation/school-bijlage.js",
+    "public/apps/foundation/school-casus.js",
     "public/apps/foundation/school-dag.js",
     "public/apps/foundation/school-extra.js",
     "public/apps/foundation/school-hulplijn.js",
@@ -360,6 +373,7 @@
     "public/apps/foundation/school-oefenen.js",
     "public/apps/foundation/school-opdrachten.js",
     "public/apps/foundation/school-portaal.js",
+    "public/apps/foundation/school-reactie.js",
     "public/apps/foundation/school-taal.js",
     "public/apps/foundation/school-toets.js",
     "public/apps/foundation/school-verlof.js",
@@ -415,6 +429,7 @@
     "public/apps/geld/bank.js",
     "public/apps/geld/bankb.js",
     "public/apps/geld/bankc.js",
+    "public/apps/geld/bankd.js",
     "public/apps/geld/hulp.js",
     "public/apps/geld/kosten.js",
     "public/apps/geld/labfonds.js",
@@ -530,11 +545,18 @@
     "public/apps/juridisch/partnervoorwaarden.html",
     "public/apps/juridisch/privacy.html",
     "public/apps/juridisch/voorwaarden.html",
+    "public/apps/kantoor-geld.html",
+    "public/apps/kantoor-geld/context.js",
+    "public/apps/kantoor-geld/factuur.js",
+    "public/apps/kantoor-geld/kern.js",
+    "public/apps/kantoor-geld/overig.js",
     "public/apps/kantoor.html",
     "public/apps/kantoorpda.html",
     "public/apps/kantoren-atelier3d.js",
     "public/apps/kantoren-bankingos.js",
     "public/apps/kantoren-collectieboek.js",
+    "public/apps/kantoren-commissie.js",
+    "public/apps/kantoren-moderatie.js",
     "public/apps/kantoren-reisteruggave.js",
     "public/apps/kantoren-reisuitnodiging.js",
     "public/apps/kantoren-rtgboek.js",
@@ -638,6 +660,7 @@
     "public/apps/leverancier/leverancier-12a1.js",
     "public/apps/leverancier/leverancier-12a2.js",
     "public/apps/leverancier/leverancier-12a3.js",
+    "public/apps/leverancier/leverancier-12a4.js",
     "public/apps/leverancier/leverancier-12b.js",
     "public/apps/leverancier/leverancier-13.js",
     "public/apps/leverancier/leverancier-14.js",
@@ -701,6 +724,7 @@
     "public/apps/leverancier/leverancier-55d.js",
     "public/apps/leverancier/leverancier-55d1.js",
     "public/apps/leverancier/leverancier-55e.js",
+    "public/apps/leverancier/leverancier-55z.js",
     "public/apps/leverancier/leverancier-56.js",
     "public/apps/leverancier/leverancier-56a.js",
     "public/apps/leverancier/leverancier-57.js",
@@ -735,16 +759,21 @@
     "public/apps/leverancier/leverancier-83.js",
     "public/apps/leverancier/leverancier-84.js",
     "public/apps/leverancier/leverancier-84a.js",
+    "public/apps/leverancier/leverancier-84a1.js",
+    "public/apps/leverancier/leverancier-84a2.js",
     "public/apps/leverancier/leverancier-84ab.js",
     "public/apps/leverancier/leverancier-84b.js",
     "public/apps/library.html",
     "public/apps/library/api.js",
     "public/apps/library/app/app-01.js",
     "public/apps/library/app/app-01b.js",
+    "public/apps/library/app/app-01c.js",
     "public/apps/library/app/app-02.js",
     "public/apps/life-lagen.js",
     "public/apps/life.html",
-    "public/apps/lifestyle-lus.js",
+    "public/apps/lifestyle-lus/00-weergave.js",
+    "public/apps/lifestyle-lus/01-bediening.js",
+    "public/apps/lifestyle-zaken.js",
     "public/apps/lifestyle.html",
     "public/apps/living-os-data.js",
     "public/apps/living-os-render.js",
@@ -830,6 +859,7 @@
     "public/apps/memo/app.js",
     "public/apps/merken.html",
     "public/apps/metier.html",
+    "public/apps/mijn-beveiliging.js",
     "public/apps/mijn-gegevens.html",
     "public/apps/mijn-isolatie-terug.js",
     "public/apps/mijn-isolatie.html",
@@ -959,6 +989,8 @@
     "public/apps/personeel/personeel-22.js",
     "public/apps/personeel/personeel-23.js",
     "public/apps/personeel/personeel-24.js",
+    "public/apps/personeel/personeel-24a.js",
+    "public/apps/personeel/personeel-24b.js",
     "public/apps/personeel/personeel-25.js",
     "public/apps/platformregister.html",
     "public/apps/podium.html",
@@ -974,7 +1006,9 @@
     "public/apps/redactie/artikel.js",
     "public/apps/redactie/publicatie.js",
     "public/apps/redactiekantoor.html",
+    "public/apps/reisboek-aanvragen.js",
     "public/apps/reisboek-beheer.js",
+    "public/apps/reisboek-context.js",
     "public/apps/reisboek-documenten.js",
     "public/apps/reisboek-momenten.js",
     "public/apps/reisboek.html",
@@ -984,12 +1018,14 @@
     "public/apps/reisbureau-api.js",
     "public/apps/reisbureau-experience.js",
     "public/apps/reisbureau-keten.js",
+    "public/apps/reisbureau-voorbereiding.js",
     "public/apps/reisbureau-voorzijde.js",
     "public/apps/reisbureau.html",
     "public/apps/reisketen-afrekening.js",
     "public/apps/reisketen-bedrijfsbeeld.js",
     "public/apps/reisketen-briefing.js",
     "public/apps/reisketen-bronkeuze.js",
+    "public/apps/reisketen-commissie.js",
     "public/apps/reisketen-feedback.js",
     "public/apps/reisketen-leverancier.js",
     "public/apps/reisketen-nazorg.js",
@@ -1076,6 +1112,7 @@
     "public/apps/rtgschool/leer/leer-04.js",
     "public/apps/rtgschool/nakijk-beeld.js",
     "public/apps/rtgschool/nakijken.js",
+    "public/apps/rtgschool/peiling.js",
     "public/apps/rtmail-compose.js",
     "public/apps/rtmail-instellingen.js",
     "public/apps/rtmail-voorzijde-gesprek.js",
@@ -1097,6 +1134,7 @@
     "public/apps/schermcontext.js",
     "public/apps/schoolpartner.html",
     "public/apps/schoolpartner/aandacht.js",
+    "public/apps/schoolpartner/ai-concept.js",
     "public/apps/schoolpartner/app/app-01.js",
     "public/apps/schoolpartner/app/app-02.js",
     "public/apps/schoolpartner/app/app-03.js",
@@ -1115,20 +1153,30 @@
     "public/apps/schoolpartner/excursie.js",
     "public/apps/schoolpartner/geld/geld-01.js",
     "public/apps/schoolpartner/geld/geld-02.js",
+    "public/apps/schoolpartner/gesproken.js",
     "public/apps/schoolpartner/hr/hr-01.js",
     "public/apps/schoolpartner/hr/hr-02.js",
     "public/apps/schoolpartner/hulplijn.js",
     "public/apps/schoolpartner/instap.js",
     "public/apps/schoolpartner/invoer-pakket.js",
+    "public/apps/schoolpartner/invoer-pdf.js",
     "public/apps/schoolpartner/invoer.js",
+    "public/apps/schoolpartner/leerlijn-bouw.js",
+    "public/apps/schoolpartner/leerlijn-deel.js",
+    "public/apps/schoolpartner/leerlijnen.js",
     "public/apps/schoolpartner/leerplan-officieel.js",
     "public/apps/schoolpartner/leerplan.js",
+    "public/apps/schoolpartner/lesmodule-casus.js",
     "public/apps/schoolpartner/lesmodule-herkomst.js",
+    "public/apps/schoolpartner/lesmodule-lijst.js",
+    "public/apps/schoolpartner/lesmodule-overnemen.js",
     "public/apps/schoolpartner/lesmodules.js",
     "public/apps/schoolpartner/mail.js",
+    "public/apps/schoolpartner/meelezen.js",
     "public/apps/schoolpartner/mijnhr.js",
     "public/apps/schoolpartner/omroep.js",
     "public/apps/schoolpartner/opdrachten.js",
+    "public/apps/schoolpartner/opdrachtreacties.js",
     "public/apps/schoolpartner/opdrachtrubric.js",
     "public/apps/schoolpartner/opdrachtwerk.js",
     "public/apps/schoolpartner/opvolging.js",
@@ -1143,9 +1191,14 @@
     "public/apps/schoolpartner/toegang.js",
     "public/apps/schoolpartner/toetsen.js",
     "public/apps/schoolpartner/toetskeuring.js",
+    "public/apps/schoolpartner/toetsmatrijs.js",
     "public/apps/schoolpartner/veiligheid/veiligheid-01.js",
     "public/apps/schoolpartner/veiligheid/veiligheid-02.js",
     "public/apps/schoolpartner/verlof.js",
+    "public/apps/schoolpartner/vragenbank-invoer.js",
+    "public/apps/schoolpartner/vragenbank-school.js",
+    "public/apps/schoolpartner/vragenbank.js",
+    "public/apps/schoolpartner/watals.js",
     "public/apps/service-bel-tekst.js",
     "public/apps/service-bel.html",
     "public/apps/service-bel.js",
@@ -1180,6 +1233,7 @@
     "public/apps/thuiswacht.html",
     "public/apps/tijdlijn.html",
     "public/apps/toestemming.html",
+    "public/apps/training-werkstuk.js",
     "public/apps/training.html",
     "public/apps/translate.js",
     "public/apps/uitgaan.html",
@@ -1358,6 +1412,7 @@
     "public/shared/basis/basis-01c.js",
     "public/shared/basis/basis-02.js",
     "public/shared/basis/basis-02b.js",
+    "public/shared/basis/basis-02c.js",
     "public/shared/bediening/bediening-01.js",
     "public/shared/bediening/bediening-02.js",
     "public/shared/bestand-upload.js",
@@ -1402,12 +1457,15 @@
     "public/shared/dyncode.js",
     "public/shared/edge/actiestaat.js",
     "public/shared/edge/blikveld-hoofdactie.js",
-    "public/shared/edge/blikveld.js",
+    "public/shared/edge/blikveld/00.js",
+    "public/shared/edge/blikveld/01.js",
     "public/shared/edge/brand.js",
     "public/shared/edge/command-center.js",
     "public/shared/edge/communication.js",
+    "public/shared/edge/concepthost.js",
     "public/shared/edge/conceptwerk.js",
-    "public/shared/edge/rahulzicht.js",
+    "public/shared/edge/rahulzicht/00.js",
+    "public/shared/edge/rahulzicht/01.js",
     "public/shared/edge/taakbeeld.js",
     "public/shared/emoji.js",
     "public/shared/experience-actions.js",
@@ -1470,7 +1528,8 @@
     "public/shared/interface/modules/travel-dossier-view.js",
     "public/shared/interface/modules/travel-edge.js",
     "public/shared/interface/modules/travel-view.js",
-    "public/shared/interface/modules/travel.js",
+    "public/shared/interface/modules/travel/00.js",
+    "public/shared/interface/modules/travel/01.js",
     "public/shared/interface/modules/work-edge.js",
     "public/shared/interface/modules/work-view.js",
     "public/shared/interface/modules/work.js",
@@ -1483,9 +1542,11 @@
     "public/shared/interface/workspace-assistant-manifest.js",
     "public/shared/interface/workspace-blueprints.js",
     "public/shared/interface/workspace-broker.js",
-    "public/shared/interface/workspace-composer.js",
+    "public/shared/interface/workspace-composer/00.js",
+    "public/shared/interface/workspace-composer/01.js",
     "public/shared/interface/workspace-context.js",
-    "public/shared/interface/workspace-continuity.js",
+    "public/shared/interface/workspace-continuity/00.js",
+    "public/shared/interface/workspace-continuity/01.js",
     "public/shared/interface/workspace-directory.js",
     "public/shared/interface/workspace-drop-flow.js",
     "public/shared/interface/workspace-drop-panel.js",
@@ -1502,7 +1563,9 @@
     "public/shared/interface/workspace-policy.js",
     "public/shared/interface/workspace-recovery.js",
     "public/shared/interface/workspace-registries.js",
-    "public/shared/interface/workspace-runtime.js",
+    "public/shared/interface/workspace-runtime/00.js",
+    "public/shared/interface/workspace-runtime/00a-instances.js",
+    "public/shared/interface/workspace-runtime/01.js",
     "public/shared/interface/workspace-session.js",
     "public/shared/interface/workspace-state.js",
     "public/shared/interface/workspace-world-catalog.js",
@@ -1517,8 +1580,12 @@
     "public/shared/interface/world-presentation.js",
     "public/shared/interface/world-widget-copy.js",
     "public/shared/interface/world-widget-data.js",
+    "public/shared/interface/world-widget-geld.js",
     "public/shared/interface/world-widget-live.js",
-    "public/shared/interface/world-widget-surfaces.js",
+    "public/shared/interface/world-widget-nodig.js",
+    "public/shared/interface/world-widget-surfaces/00.js",
+    "public/shared/interface/world-widget-surfaces/01.js",
+    "public/shared/interface/world-widget-tripbook.js",
     "public/shared/ios/ios-01.js",
     "public/shared/ios/ios-01b.js",
     "public/shared/ios/ios-02.js",
@@ -1584,10 +1651,14 @@
     "public/shared/rahul-tab-entry/00.js",
     "public/shared/rahul-tab-entry/01.js",
     "public/shared/rahul-tab/approval.js",
+    "public/shared/rahul-tab/brengen/01-zoek.js",
+    "public/shared/rahul-tab/brengen/02-aankomst.js",
+    "public/shared/rahul-tab/brengen/03-reis.js",
     "public/shared/rahul-tab/dialog.js",
     "public/shared/rahul-tab/helpers.js",
     "public/shared/rahul-tab/inkt.js",
     "public/shared/rahul-tab/kompas.js",
+    "public/shared/rahul-tab/reisbewaren.js",
     "public/shared/rahul-tab/session.js",
     "public/shared/rahul-tab/style-base/01-tab-kop.js",
     "public/shared/rahul-tab/style-base/02-werkruimte.js",
@@ -1683,6 +1754,7 @@
     "public/shared/schermrust.js",
     "public/shared/schoolbel.js",
     "public/shared/schoolbijlage-toon.js",
+    "public/shared/schoolopname.js",
     "public/shared/seizoen.js",
     "public/shared/servicebel-scherm.js",
     "public/shared/servicebel.js",
@@ -1846,6 +1918,9 @@
      "pad": "public/apps/agenda"
     },
     {
+     "pad": "public/apps/agenda/app"
+    },
+    {
      "pad": "public/apps/app-main"
     },
     {
@@ -1856,6 +1931,9 @@
     },
     {
      "pad": "public/apps/bestanden/app"
+    },
+    {
+     "pad": "public/apps/bestanden/paneel"
     },
     {
      "pad": "public/apps/boardroom"
@@ -1906,6 +1984,9 @@
      "pad": "public/apps/juridisch"
     },
     {
+     "pad": "public/apps/kantoor-geld"
+    },
+    {
      "pad": "public/apps/kassa"
     },
     {
@@ -1919,6 +2000,9 @@
     },
     {
      "pad": "public/apps/library/app"
+    },
+    {
+     "pad": "public/apps/lifestyle-lus"
     },
     {
      "pad": "public/apps/living-world"
@@ -2155,6 +2239,12 @@
      "pad": "public/shared/edge"
     },
     {
+     "pad": "public/shared/edge/blikveld"
+    },
+    {
+     "pad": "public/shared/edge/rahulzicht"
+    },
+    {
      "pad": "public/shared/gebaar"
     },
     {
@@ -2182,7 +2272,22 @@
      "pad": "public/shared/interface/modules"
     },
     {
+     "pad": "public/shared/interface/modules/travel"
+    },
+    {
+     "pad": "public/shared/interface/workspace-composer"
+    },
+    {
+     "pad": "public/shared/interface/workspace-continuity"
+    },
+    {
+     "pad": "public/shared/interface/workspace-runtime"
+    },
+    {
      "pad": "public/shared/interface/world-desktop-frame"
+    },
+    {
+     "pad": "public/shared/interface/world-widget-surfaces"
     },
     {
      "pad": "public/shared/ios"
@@ -2213,6 +2318,9 @@
     },
     {
      "pad": "public/shared/rahul-tab-entry"
+    },
+    {
+     "pad": "public/shared/rahul-tab/brengen"
     },
     {
      "pad": "public/shared/rahul-tab/style-base"
@@ -2285,19 +2393,17 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [],
-   "nodeHoofdversie": 22
+   "nodeHoofdversie": 24
   }
  },
  "grens": "Een voorvoegsel uit een sjabloon met een gat is GEEN route en wordt nooit tegen de routelijst gelegd. Exacte paden wel: een exact pad dat niet bestaat, is een dood pad.",
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T20:22:29.624Z",
-   "commit": "73710c4b",
+   "op": "2026-12-29T21:08:54.756Z",
+   "commit": "4477d4343",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2854,6 +2960,8 @@
      "server/kern/afgeleid.js",
      "server/kern/afhaalcode-toegang.js",
      "server/kern/afhaalcode.js",
+     "server/kern/agenda-bewaren.js",
+     "server/kern/agenda-context.js",
      "server/kern/agenda-ics.js",
      "server/kern/agenda-idempotentie.js",
      "server/kern/agenda-opslag.js",
@@ -2999,7 +3107,10 @@
      "server/kern/assets/aanvraag.js",
      "server/kern/assets/gebruik.js",
      "server/kern/assets/kantoor.js",
+     "server/kern/assets/overname.js",
+     "server/kern/assets/terugkoop.js",
      "server/kern/assets/vergeten.js",
+     "server/kern/assets/voorbeelden.js",
      "server/kern/assets/winkel.js",
      "server/kern/atelier/aiwerk.js",
      "server/kern/atelier/bank.js",
@@ -3043,6 +3154,7 @@
      "server/kern/bank/entiteit.js",
      "server/kern/bank/grootboek.js",
      "server/kern/bank/hart.js",
+     "server/kern/bank/huis.js",
      "server/kern/bank/incasso.js",
      "server/kern/bank/index.js",
      "server/kern/bank/krediet.js",
@@ -3134,6 +3246,13 @@
      "server/kern/berichten/vergeten.js",
      "server/kern/beroepenbieb/data.js",
      "server/kern/beroepenbieb/index.js",
+     "server/kern/beroepenbieb/lessen-bouw.js",
+     "server/kern/beroepenbieb/lessen-geld-mensen.js",
+     "server/kern/beroepenbieb/lessen-groen.js",
+     "server/kern/beroepenbieb/lessen-handel-advies.js",
+     "server/kern/beroepenbieb/lessen-installatie.js",
+     "server/kern/beroepenbieb/lessen-metaal.js",
+     "server/kern/beroepenbieb/lessen-ondernemen.js",
      "server/kern/beschermstand-lijst.js",
      "server/kern/beschermstand.js",
      "server/kern/beschermzaak/deurstand.js",
@@ -3201,6 +3320,7 @@
      "server/kern/betaalwaarheid/terug-opdracht.js",
      "server/kern/betaalwaarheid/terug-uitvoering.js",
      "server/kern/betaalwaarheid/terug.js",
+     "server/kern/betaalwaarheid/terugboeking.js",
      "server/kern/betaalwaarheid/terugveeg.js",
      "server/kern/betekenis.js",
      "server/kern/betrouwbaarheid.js",
@@ -3320,6 +3440,8 @@
      "server/kern/cadeaukaart-toegang.js",
      "server/kern/cadeaukaart.js",
      "server/kern/care.js",
+     "server/kern/care/annuleren.js",
+     "server/kern/care/betaaltijd.js",
      "server/kern/care/bevoegdheid.js",
      "server/kern/care/casus.js",
      "server/kern/care/consentprojectie.js",
@@ -3490,6 +3612,10 @@
      "server/kern/commercie/claims.js",
      "server/kern/commercie/claims/open.js",
      "server/kern/commercie/claims/poort.js",
+     "server/kern/commercie/commissiefactuur.js",
+     "server/kern/commercie/commissiematrix.js",
+     "server/kern/commercie/commissieoverzicht.js",
+     "server/kern/commercie/commissierekening.js",
      "server/kern/commercie/contract.js",
      "server/kern/commercie/contract/abonnement.js",
      "server/kern/commercie/contract/verplichting.js",
@@ -3504,14 +3630,15 @@
      "server/kern/commercie/lidpoort.js",
      "server/kern/commercie/organisatieabonnement.js",
      "server/kern/commercie/overgang.js",
+     "server/kern/commercie/prijsbon.js",
      "server/kern/commercie/prijsmelding.js",
+     "server/kern/commercie/prijsverrekening.js",
      "server/kern/commercie/rechten.js",
      "server/kern/commercie/risicouitzondering.js",
      "server/kern/commercie/ronde.js",
      "server/kern/commercie/routepoort.js",
      "server/kern/commercie/schaduw.js",
      "server/kern/commercie/schaduw/rijpheid.js",
-     "server/kern/commercie/subsidie.js",
      "server/kern/commercie/tarieven.js",
      "server/kern/commercie/tegenfeit.js",
      "server/kern/commercie/tegoed.js",
@@ -3522,6 +3649,7 @@
      "server/kern/commercie/tegoed/rij.js",
      "server/kern/commercie/veiligheidskern.js",
      "server/kern/commercie/vergoeding.js",
+     "server/kern/commercie/verkoopafspraak.js",
      "server/kern/commercie/verrekening.js",
      "server/kern/commercie/voornemen.js",
      "server/kern/commercie/voornemen/keuring.js",
@@ -3774,6 +3902,7 @@
      "server/kern/facturatie/twijfel.js",
      "server/kern/facturatie/zonderbtw.js",
      "server/kern/factuur.js",
+     "server/kern/factuur/commissiekop.js",
      "server/kern/factuur/pdf.js",
      "server/kern/factuurcorrectie-gronden.js",
      "server/kern/factuurcorrectie.js",
@@ -3957,6 +4086,7 @@
      "server/kern/genrehulp.js",
      "server/kern/geschikt.js",
      "server/kern/gewoonten.js",
+     "server/kern/ghost-feiten.js",
      "server/kern/ghost-ritme.js",
      "server/kern/ghost-uitloop.js",
      "server/kern/ghost.js",
@@ -4053,6 +4183,7 @@
      "server/kern/hulpdienst/index.js",
      "server/kern/hulpdienst/meldkamer.js",
      "server/kern/hulpdienst/zorg.js",
+     "server/kern/huurapk.js",
      "server/kern/huurherhaal.js",
      "server/kern/ideeen-uitwerking.js",
      "server/kern/ideeen.js",
@@ -4088,6 +4219,7 @@
      "server/kern/identiteit/tweefactor-codes.js",
      "server/kern/identiteit/tweefactor.js",
      "server/kern/identiteit/vertrouwen.js",
+     "server/kern/identiteit/wachtwoordbevestiging.js",
      "server/kern/identiteit/wachtwoordrem.js",
      "server/kern/incidentcontrole-beeld.js",
      "server/kern/incidentcontrole-bescherm.js",
@@ -4112,6 +4244,8 @@
      "server/kern/initdata/isolatiesleutels.js",
      "server/kern/initdata/na-laden.js",
      "server/kern/initdata/voorbeelden.js",
+     "server/kern/inrichting-schema.js",
+     "server/kern/inrichting.js",
      "server/kern/instant-reality.js",
      "server/kern/instelling.js",
      "server/kern/integriteitswacht.js",
@@ -4200,6 +4334,7 @@
      "server/kern/kantoorwereld.js",
      "server/kern/kantoorwissen.js",
      "server/kern/kappen.js",
+     "server/kern/kasbonnen.js",
      "server/kern/kassa/bonregels.js",
      "server/kern/kassa/herhaling.js",
      "server/kern/ketenchat.js",
@@ -4266,6 +4401,7 @@
      "server/kern/ledenbalie.js",
      "server/kern/ledenregister.js",
      "server/kern/ledenregister/omzet.js",
+     "server/kern/ledenvoordeel.js",
      "server/kern/leerhuis/aanwijzen.js",
      "server/kern/leerhuis/acties-bouw.js",
      "server/kern/leerhuis/acties-cert.js",
@@ -4300,6 +4436,7 @@
      "server/kern/leerhuis/zicht-eigen.js",
      "server/kern/leerhuis/zicht.js",
      "server/kern/leerplan-officieel.js",
+     "server/kern/leerplan-overstap.js",
      "server/kern/leerplan.js",
      "server/kern/leerstof-bibliotheek.js",
      "server/kern/leerstof-dag.js",
@@ -4356,9 +4493,12 @@
      "server/kern/leerstof-gen.js",
      "server/kern/leerstof-gen/toeval.js",
      "server/kern/leerstof-herhalen.js",
+     "server/kern/leerstof-hervat.js",
      "server/kern/leerstof-lijn.js",
      "server/kern/leerstof-nakijk.js",
      "server/kern/leerstof-officieel.js",
+     "server/kern/leerstof-peiling.js",
+     "server/kern/leerstof-startpunt.js",
      "server/kern/leerstof-taalvorm.js",
      "server/kern/leerstof-vervolg.js",
      "server/kern/leerstof-vinger.js",
@@ -4372,7 +4512,9 @@
      "server/kern/leren/projecten.js",
      "server/kern/leren/schrijven.js",
      "server/kern/leren/vergeten.js",
-     "server/kern/lesmaker-demo.js",
+     "server/kern/lescasus.js",
+     "server/kern/lesconcept.js",
+     "server/kern/lesmaker-leerlijn.js",
      "server/kern/lesmaker.js",
      "server/kern/lesroute.js",
      "server/kern/levensband/banden.js",
@@ -4418,6 +4560,7 @@
      "server/kern/leverancier/zaak.js",
      "server/kern/library/agreements.js",
      "server/kern/library/editions.js",
+     "server/kern/library/education-school.js",
      "server/kern/library/education.js",
      "server/kern/library/feedback.js",
      "server/kern/library/index.js",
@@ -4438,6 +4581,7 @@
      "server/kern/lidacties.js",
      "server/kern/lidacties/afrekenen.js",
      "server/kern/lidacties/bestellen.js",
+     "server/kern/lidacties/bestelveiligheid.js",
      "server/kern/lidacties/betalen.js",
      "server/kern/lidacties/boekingen.js",
      "server/kern/lidacties/factuur.js",
@@ -4529,6 +4673,7 @@
      "server/kern/livinglab/waarnemen.js",
      "server/kern/livinglab/werkplaats.js",
      "server/kern/logies.js",
+     "server/kern/loketaansluiting.js",
      "server/kern/loop-fabric/constitution.js",
      "server/kern/loop-fabric/coverage-policy.js",
      "server/kern/loop-fabric/decision-context.js",
@@ -4782,6 +4927,7 @@
      "server/kern/markt/handel.js",
      "server/kern/markt/handel/chat.js",
      "server/kern/markt/handel/deal.js",
+     "server/kern/markt/handel/dealbeeld.js",
      "server/kern/markt/handel/dealbetaal.js",
      "server/kern/markt/handel/samenkomst.js",
      "server/kern/markt/ingang.js",
@@ -4888,9 +5034,12 @@
      "server/kern/mobiliteit/werktoegang.js",
      "server/kern/mobiliteit/zakelijk.js",
      "server/kern/modebezorg.js",
+     "server/kern/modebezorg/betaling.js",
      "server/kern/modebezorg/bezorgcode.js",
+     "server/kern/modebezorg/instellingen.js",
      "server/kern/modebezorg/koerier.js",
      "server/kern/modebezorg/winkel.js",
+     "server/kern/moderatie.js",
      "server/kern/motorverbinding.js",
      "server/kern/motorzekering.js",
      "server/kern/move/gevolg.js",
@@ -4954,6 +5103,7 @@
      "server/kern/notities-lezen.js",
      "server/kern/notities-opslag.js",
      "server/kern/notities-vergeten.js",
+     "server/kern/notities-vink.js",
      "server/kern/notities.js",
      "server/kern/objectlaag/caps.js",
      "server/kern/objectlaag/event.js",
@@ -5151,6 +5301,7 @@
      "server/kern/pay/bewijs.js",
      "server/kern/pay/boeking-bekend.js",
      "server/kern/pay/boeking.js",
+     "server/kern/pay/bonterug.js",
      "server/kern/pay/budget.js",
      "server/kern/pay/dekking.js",
      "server/kern/pay/graaf.js",
@@ -5237,6 +5388,7 @@
      "server/kern/payroll/samenstellen.js",
      "server/kern/payroll/uren.js",
      "server/kern/payroll/valuta.js",
+     "server/kern/payroll/verzuim-sluit.js",
      "server/kern/payroll/verzuim.js",
      "server/kern/pda/modules.js",
      "server/kern/pdf-bouw.js",
@@ -5287,6 +5439,7 @@
      "server/kern/postdatum.js",
      "server/kern/presentatie-beelden.js",
      "server/kern/pulse/index.js",
+     "server/kern/pulse/opslag.js",
      "server/kern/pulse/vergeten.js",
      "server/kern/pulse/vrij.js",
      "server/kern/rahul-fases.js",
@@ -5314,7 +5467,11 @@
      "server/kern/rechterhand/maison.js",
      "server/kern/rechterhand/mecenaat.js",
      "server/kern/rechterhand/nalatenschap.js",
+     "server/kern/rechterhand/reisboek-aanvraagbron.js",
+     "server/kern/rechterhand/reisboek-context.js",
+     "server/kern/rechterhand/reisboek-schrijf.js",
      "server/kern/rechterhand/reisboek.js",
+     "server/kern/rechterhand/reisconcept.js",
      "server/kern/rechterhand/table.js",
      "server/kern/redactie/hoofdredacteur.js",
      "server/kern/redactie/index.js",
@@ -5340,6 +5497,7 @@
      "server/kern/reisbieb/gidsen/midden-oosten-noord-afrika.js",
      "server/kern/reisbieb/gidsen/oceanie.js",
      "server/kern/reisbieb/index.js",
+     "server/kern/reisbureau-aanvraag.js",
      "server/kern/reisbureau-advies.js",
      "server/kern/reisbureau-bedrijfsbeeld.js",
      "server/kern/reisbureau-besluit.js",
@@ -5693,11 +5851,13 @@
      "server/kern/sessies.js",
      "server/kern/sessiestroom-kijk.js",
      "server/kern/sessiestroom.js",
+     "server/kern/settlement-afdracht.js",
      "server/kern/settlement.js",
      "server/kern/sleutelwoorden-kluis.js",
      "server/kern/sleutelwoorden-uitdaging.js",
      "server/kern/sleutelwoorden.js",
      "server/kern/sociaal.js",
+     "server/kern/sociaal/blokkade.js",
      "server/kern/sociaal/dagopdracht.js",
      "server/kern/sociaal/dmpost.js",
      "server/kern/sociaal/opslag.js",
@@ -6033,6 +6193,7 @@
      "server/kern/thuis/aanbod.js",
      "server/kern/thuis/annuleren.js",
      "server/kern/thuis/boeken.js",
+     "server/kern/thuis/checkindag.js",
      "server/kern/thuis/extra.js",
      "server/kern/thuis/herhaal.js",
      "server/kern/thuis/index.js",
@@ -6117,6 +6278,7 @@
      "server/kern/vergeten/eigen.js",
      "server/kern/vergeten/eigenladen.js",
      "server/kern/vergeten/gesprekken.js",
+     "server/kern/vergeten/handelsboeken.js",
      "server/kern/vergeten/inloggen.js",
      "server/kern/vergeten/ledenbel.js",
      "server/kern/vergeten/positie.js",
@@ -6130,6 +6292,7 @@
      "server/kern/vertegenwoordiging/handelen.js",
      "server/kern/vertegenwoordiging/index.js",
      "server/kern/vertegenwoordiging/jeugd-acties.js",
+     "server/kern/vertegenwoordiging/jeugd-lezen.js",
      "server/kern/vertegenwoordiging/jeugd-tekent.js",
      "server/kern/vertegenwoordiging/jeugd.js",
      "server/kern/vertegenwoordiging/machtiging-gebruik.js",
@@ -6162,6 +6325,7 @@
      "server/kern/voorspel/index.js",
      "server/kern/voorspel/plaatsweging.js",
      "server/kern/voorspel/rekenen.js",
+     "server/kern/vormen.js",
      "server/kern/vracht-handelingen.js",
      "server/kern/vracht-toegang.js",
      "server/kern/vracht-toegang/legacy.js",
@@ -6461,6 +6625,7 @@
      "server/lib/idemsleutels-geld.js",
      "server/lib/idemsleutels-gemeenschap.js",
      "server/lib/idemsleutels-horecateruggave.js",
+     "server/lib/idemsleutels-inrichting.js",
      "server/lib/idemsleutels-isolatie.js",
      "server/lib/idemsleutels-kaarten.js",
      "server/lib/idemsleutels-kaleronde-b.js",
@@ -6521,12 +6686,15 @@
      "server/lib/idemsleutels-rtgid.js",
      "server/lib/idemsleutels-salon.js",
      "server/lib/idemsleutels-samenvoeging.js",
+     "server/lib/idemsleutels-schoollesruimte.js",
      "server/lib/idemsleutels-stage.js",
+     "server/lib/idemsleutels-terugboeken.js",
      "server/lib/idemsleutels-toestemming.js",
      "server/lib/idemsleutels-travelos.js",
      "server/lib/idemsleutels-tweedelid.js",
      "server/lib/idemsleutels-veilig.js",
      "server/lib/idemsleutels-verbond.js",
+     "server/lib/idemsleutels-verkoopcommissie.js",
      "server/lib/idemsleutels-vracht.js",
      "server/lib/idemsleutels-vrijgave.js",
      "server/lib/idemsleutels-weerbaarheid.js",
@@ -6606,6 +6774,7 @@
      "server/lib/mutatiecontracten-eigengezin.js",
      "server/lib/mutatiecontracten-entiteitkoppeling.js",
      "server/lib/mutatiecontracten-finance.js",
+     "server/lib/mutatiecontracten-gatendicht.js",
      "server/lib/mutatiecontracten-geld-b.js",
      "server/lib/mutatiecontracten-geld-lees.js",
      "server/lib/mutatiecontracten-geld-tegenboeking.js",
@@ -6622,6 +6791,7 @@
      "server/lib/mutatiecontracten-horecateruggave.js",
      "server/lib/mutatiecontracten-ijs.js",
      "server/lib/mutatiecontracten-inhaal.js",
+     "server/lib/mutatiecontracten-inrichting.js",
      "server/lib/mutatiecontracten-integratie.js",
      "server/lib/mutatiecontracten-isolatie-lid.js",
      "server/lib/mutatiecontracten-isolatie.js",
@@ -6675,6 +6845,7 @@
      "server/lib/mutatiecontracten-portaalrotatie.js",
      "server/lib/mutatiecontracten-praktijk.js",
      "server/lib/mutatiecontracten-premium-opdrachten.js",
+     "server/lib/mutatiecontracten-prijsgarantie.js",
      "server/lib/mutatiecontracten-proefronde-bouw.js",
      "server/lib/mutatiecontracten-proefronde-lijst.js",
      "server/lib/mutatiecontracten-proefronde-rijk.js",
@@ -6714,6 +6885,7 @@
      "server/lib/mutatiecontracten-supplier-notificaties.js",
      "server/lib/mutatiecontracten-tarieven.js",
      "server/lib/mutatiecontracten-tegoedbon.js",
+     "server/lib/mutatiecontracten-terugboeken.js",
      "server/lib/mutatiecontracten-teruggave.js",
      "server/lib/mutatiecontracten-terugvast.js",
      "server/lib/mutatiecontracten-terugweg.js",
@@ -6726,6 +6898,7 @@
      "server/lib/mutatiecontracten-uitvoer.js",
      "server/lib/mutatiecontracten-vakschema.js",
      "server/lib/mutatiecontracten-verbond.js",
+     "server/lib/mutatiecontracten-verkoopcommissie.js",
      "server/lib/mutatiecontracten-verseronde-b.js",
      "server/lib/mutatiecontracten-verseronde.js",
      "server/lib/mutatiecontracten-vertegenwoordiging.js",
@@ -6914,6 +7087,7 @@
      "server/opzet/identiteitsdiensten.js",
      "server/opzet/inzagespoor.js",
      "server/opzet/kaartpayout.js",
+     "server/opzet/kaartterugboeking.js",
      "server/opzet/kaartwebhooks.js",
      "server/opzet/kanalentoegang-afdelingen.js",
      "server/opzet/kanalentoegang-buiten.js",
@@ -6923,6 +7097,7 @@
      "server/opzet/kanalentoegang-post.js",
      "server/opzet/kanalentoegang.js",
      "server/opzet/kantoordeur.js",
+     "server/opzet/kern-commissie.js",
      "server/opzet/kern-geldbeleid.js",
      "server/opzet/kern-geldketen.js",
      "server/opzet/kern-geldnaden.js",
@@ -7226,6 +7401,7 @@
      "server/routes/ik-workspace-continuity.js",
      "server/routes/ik-workspace-rechten.js",
      "server/routes/ik.js",
+     "server/routes/inrichting.js",
      "server/routes/instant-reality.js",
      "server/routes/inzagekaart.js",
      "server/routes/isolatie-ceremonie.js",
@@ -7238,6 +7414,7 @@
      "server/routes/kantoorpakket-huis.js",
      "server/routes/kantoorpakket-samen.js",
      "server/routes/kantoorpakket.js",
+     "server/routes/kantoren/assets.js",
      "server/routes/kantoren/bank-afstemming-uitvoer.js",
      "server/routes/kantoren/bank-afstemming.js",
      "server/routes/kantoren/bank-bevoegd.js",
@@ -7257,11 +7434,14 @@
      "server/routes/kantoren/geld/bankingos.js",
      "server/routes/kantoren/geld/capgezondheid.js",
      "server/routes/kantoren/geld/commercie.js",
+     "server/routes/kantoren/geld/commissie.js",
      "server/routes/kantoren/geld/terugval.js",
+     "server/routes/kantoren/geldpoging.js",
      "server/routes/kantoren/index.js",
      "server/routes/kantoren/integraties-proef.js",
      "server/routes/kantoren/integraties.js",
      "server/routes/kantoren/magnaat-leren.js",
+     "server/routes/kantoren/moderatie.js",
      "server/routes/kantoren/redactie.js",
      "server/routes/kantoren/regie-schakel.js",
      "server/routes/kantoren/regie-toegang.js",
@@ -7271,10 +7451,13 @@
      "server/routes/kantoren/reisteruggave-keten.js",
      "server/routes/kantoren/reisteruggave.js",
      "server/routes/kantoren/reizen.js",
+     "server/routes/kantoren/risicotekenaar.js",
      "server/routes/kantoren/salon.js",
      "server/routes/kantoren/stad.js",
      "server/routes/kantoren/tarieven.js",
      "server/routes/kantoren/techniek.js",
+     "server/routes/kantoren/terugkoop-keten.js",
+     "server/routes/kantoren/terugkoop.js",
      "server/routes/kantoren/uitnodiging.js",
      "server/routes/kantoren/vrijgave.js",
      "server/routes/kantoren/weefsel.js",
@@ -7548,6 +7731,7 @@
      "server/routes/staff.js",
      "server/routes/staff/bellen.js",
      "server/routes/staff/collega.js",
+     "server/routes/staff/dienst-beter.js",
      "server/routes/staff/dienst-fluister.js",
      "server/routes/staff/dienst-klok.js",
      "server/routes/staff/dienst-vertrouwen.js",
@@ -7675,6 +7859,7 @@
      "server/routes/supplier/orders.js",
      "server/routes/supplier/orders/afhandeling.js",
      "server/routes/supplier/orders/keukenlijn.js",
+     "server/routes/supplier/orders/terugstorten.js",
      "server/routes/supplier/paspoort.js",
      "server/routes/supplier/pda.js",
      "server/routes/supplier/pda/netwerk.js",
@@ -7690,6 +7875,7 @@
      "server/routes/supplier/reserveringen.js",
      "server/routes/supplier/retail.js",
      "server/routes/supplier/retour.js",
+     "server/routes/supplier/rithistorie.js",
      "server/routes/supplier/salon.js",
      "server/routes/supplier/salon/claims.js",
      "server/routes/supplier/salon/mag.js",
@@ -7718,6 +7904,7 @@
      "server/routes/supplier/verhuur.js",
      "server/routes/supplier/verhuur/rit.js",
      "server/routes/supplier/verhuur/vloot.js",
+     "server/routes/supplier/verkoopafspraak.js",
      "server/routes/supplier/verkoopweg.js",
      "server/routes/supplier/vervoer.js",
      "server/routes/supplier/vooruit.js",
@@ -7817,6 +8004,7 @@
      "server/school.js",
      "server/school/aandacht.js",
      "server/school/aanwezigheid.js",
+     "server/school/ai-concept.js",
      "server/school/analyse-signalen.js",
      "server/school/analyse.js",
      "server/school/beheer.js",
@@ -7824,6 +8012,7 @@
      "server/school/bellen.js",
      "server/school/bewijs.js",
      "server/school/bijdrage.js",
+     "server/school/bijlage-opname.js",
      "server/school/bijlage-regels.js",
      "server/school/bijlage-termijn.js",
      "server/school/bijles.js",
@@ -7843,28 +8032,46 @@
      "server/school/inschrijving.js",
      "server/school/instap.js",
      "server/school/invoer-lezer.js",
+     "server/school/invoer-pdf.js",
+     "server/school/invoer-powerpoint.js",
      "server/school/invoer-word.js",
      "server/school/invoer-xml.js",
      "server/school/invoer.js",
      "server/school/klas.js",
      "server/school/koppelbeleid.js",
      "server/school/koppelingen.js",
+     "server/school/leerlijn-beeld.js",
+     "server/school/leerlijn-klas.js",
+     "server/school/leerlijn-regels.js",
+     "server/school/leerlijn.js",
      "server/school/leerplan.js",
      "server/school/les.js",
+     "server/school/lesmateriaal-casus.js",
      "server/school/lesmateriaal-herkomst.js",
+     "server/school/lesmateriaal-kopie.js",
      "server/school/lesmateriaal-leerling.js",
+     "server/school/lesmateriaal-meelezen.js",
      "server/school/lesmateriaal.js",
+     "server/school/lestekst.js",
      "server/school/machtiging.js",
      "server/school/omroep.js",
+     "server/school/opdracht-bijlage-toon.js",
      "server/school/opdracht-bijlage.js",
+     "server/school/opdracht-gesproken.js",
      "server/school/opdracht-leerling.js",
      "server/school/opdracht-oordeel.js",
+     "server/school/opdracht-reactie.js",
      "server/school/opdracht.js",
      "server/school/opvolging.js",
      "server/school/organisatie.js",
      "server/school/ouderportaal-mijn.js",
      "server/school/ouderportaal.js",
      "server/school/overdracht.js",
+     "server/school/pdf-filters.js",
+     "server/school/pdf-letters.js",
+     "server/school/pdf-objecten.js",
+     "server/school/pdf-opmaak.js",
+     "server/school/pdf-pagina.js",
      "server/school/peiling-antwoord.js",
      "server/school/peiling-telling.js",
      "server/school/peiling.js",
@@ -7883,6 +8090,7 @@
      "server/school/toets-aanpassing.js",
      "server/school/toets-bewijs.js",
      "server/school/toets-leerling.js",
+     "server/school/toets-vragen.js",
      "server/school/toets.js",
      "server/school/toetsbieb.js",
      "server/school/toetskeuring.js",
@@ -7890,7 +8098,16 @@
      "server/school/veiligheid.js",
      "server/school/verbonden.js",
      "server/school/verlof.js",
+     "server/school/vraag-bank.js",
+     "server/school/vraag-boom.js",
+     "server/school/vraag-deel.js",
+     "server/school/vraag-lezer.js",
+     "server/school/vraag-qti.js",
+     "server/school/vraag-regels.js",
+     "server/school/vragenbank.js",
      "server/school/waarneming.js",
+     "server/school/watals-regels.js",
+     "server/school/watals.js",
      "server/school/webhook.js",
      "server/school/zorg.js",
      "server/scim/filter.js",
@@ -9338,33 +9555,37 @@
      }
     ],
     "omgevingGekopieerd": true,
-    "omgeving": [
-     "SANDBOX_NODE_STARTUP"
-    ],
+    "omgeving": [],
     "onwaarneembaar": [
+     "git log -1 --format=%cI",
      "node scripts/routekaart.js --json"
     ],
-    "nodeHoofdversie": 22
+    "nodeHoofdversie": 24
    }
   },
-  "bekendePaden": 5783
+  "bekendePaden": 5836
  },
  "gemeten": {
-  "schermenMetPad": 551,
+  "schermenMetPad": 562,
   "nietGelezen": 0,
-  "exactePaden": 1976,
-  "verwijzingen": 2334,
-  "voorvoegsels": 97,
+  "exactePaden": 1987,
+  "verwijzingen": 2353,
+  "voorvoegsels": 101,
   "basisPaden": 3,
-  "doodPad": 0,
-  "doodPadVerwijzingen": 0
+  "doodPad": 1,
+  "doodPadVerwijzingen": 1
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [],
+ "doodPad": [
+  {
+   "pad": "/api/office/rahul",
+   "scherm": "public/shared/rahul-tab/session.js"
+  }
+ ],
  "nietGelezen": [],
  "perPad": [
   {
@@ -9390,39 +9611,6 @@
    "aantal": 16
   },
   {
-   "pad": "/api/fluister",
-   "schermen": [
-    "public/apps/camera.html",
-    "public/apps/gemeente.html",
-    "public/apps/living-os-data.js",
-    "public/apps/mall.html",
-    "public/apps/muziek.html",
-    "public/apps/overheid.html",
-    "public/apps/reizen-performance-rahul.js",
-    "public/apps/uitgaan.html",
-    "public/ds/edge-modi.js",
-    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
-    "public/shared/rahul-tab-entry/01.js"
-   ],
-   "aantal": 11
-  },
-  {
-   "pad": "/api/member/rechterhand/ai",
-   "schermen": [
-    "public/apps/attenties.html",
-    "public/apps/cellier.html",
-    "public/apps/cercle.html",
-    "public/apps/entourage.html",
-    "public/apps/garderobe.html",
-    "public/apps/geld/logboekb.js",
-    "public/apps/geld/mecenaatb.js",
-    "public/apps/geld/nalatenschapb.js",
-    "public/apps/maison.html",
-    "public/apps/table.html"
-   ],
-   "aantal": 10
-  },
-  {
    "pad": "/api/bestanden/mijn",
    "schermen": [
     "public/apps/bestanden/drop-voorbereiding.js",
@@ -9434,6 +9622,21 @@
     "public/shared/interface/personal-image-editor.js",
     "public/shared/interface/world-widget-data.js",
     "public/shared/kluismap.js"
+   ],
+   "aantal": 9
+  },
+  {
+   "pad": "/api/member/rechterhand/ai",
+   "schermen": [
+    "public/apps/cellier.html",
+    "public/apps/cercle.html",
+    "public/apps/entourage.html",
+    "public/apps/garderobe.html",
+    "public/apps/geld/logboekb.js",
+    "public/apps/geld/mecenaatb.js",
+    "public/apps/geld/nalatenschapb.js",
+    "public/apps/maison.html",
+    "public/apps/table.html"
    ],
    "aantal": 9
   },
@@ -9513,7 +9716,7 @@
     "public/apps/rijksloket.html",
     "public/shared/handenvrij-balk/handenvrij-balk-01.js",
     "public/shared/rahul-mond.js",
-    "public/shared/rahul-tab-entry/01.js"
+    "public/shared/rahul-tab/session.js"
    ],
    "aantal": 6
   },
@@ -9558,6 +9761,28 @@
     "public/apps/werkvloer.js",
     "public/shared/basis/basis-02.js",
     "public/shared/deur.js"
+   ],
+   "aantal": 5
+  },
+  {
+   "pad": "/api/fluister",
+   "schermen": [
+    "public/apps/living-os-data.js",
+    "public/apps/reizen-performance-rahul.js",
+    "public/ds/edge-modi.js",
+    "public/shared/handenvrij-balk/handenvrij-balk-01.js",
+    "public/shared/rahul-tab/session.js"
+   ],
+   "aantal": 5
+  },
+  {
+   "pad": "/api/reisbureau/mijn",
+   "schermen": [
+    "public/apps/reisboek-aanvragen.js",
+    "public/apps/reisbureau-aanvragen.js",
+    "public/shared/interface/modules/travel-actions.js",
+    "public/shared/travel-request-controller.js",
+    "public/site/travel-demo.js"
    ],
    "aantal": 5
   },
@@ -9682,16 +9907,6 @@
    "aantal": 4
   },
   {
-   "pad": "/api/reisbureau/mijn",
-   "schermen": [
-    "public/apps/reisbureau-aanvragen.js",
-    "public/shared/interface/modules/travel-actions.js",
-    "public/shared/travel-request-controller.js",
-    "public/site/travel-demo.js"
-   ],
-   "aantal": 4
-  },
-  {
    "pad": "/api/veiligheid",
    "schermen": [
     "public/apps/veilig/vandaag.js",
@@ -9744,6 +9959,15 @@
     "public/apps/bestanden/drop.js",
     "public/apps/pay.html",
     "public/shared/interface/workspace-drop-flow.js"
+   ],
+   "aantal": 3
+  },
+  {
+   "pad": "/api/onderneming/mijn",
+   "schermen": [
+    "public/apps/concern.html",
+    "public/apps/onderneming.html",
+    "public/shared/interface/world-widget-data.js"
    ],
    "aantal": 3
   },
@@ -9856,9 +10080,27 @@
    "aantal": 3
   },
   {
+   "pad": "/api/member/bureau/delegatie",
+   "schermen": [
+    "public/apps/lifestyle-zaken.js",
+    "public/apps/lifestyle.html",
+    "public/apps/living-os-data.js"
+   ],
+   "aantal": 3
+  },
+  {
+   "pad": "/api/member/bureau/zaak/beslis",
+   "schermen": [
+    "public/apps/lifestyle-zaken.js",
+    "public/apps/lifestyle.html",
+    "public/apps/living-os-data.js"
+   ],
+   "aantal": 3
+  },
+  {
    "pad": "/api/member/bureau/zaken",
    "schermen": [
-    "public/apps/lifestyle.html",
+    "public/apps/lifestyle-zaken.js",
     "public/apps/living-os-data.js",
     "public/shared/interface/modules/coordination.js"
    ],
@@ -9892,11 +10134,29 @@
    "aantal": 3
   },
   {
+   "pad": "/api/member/rechterhand/reisboek",
+   "schermen": [
+    "public/apps/reisboek.js",
+    "public/apps/reisbureau-voorbereiding.js",
+    "public/shared/interface/world-widget-data.js"
+   ],
+   "aantal": 3
+  },
+  {
    "pad": "/api/reisbureau",
    "schermen": [
     "public/apps/reisbureau-voorzijde.js",
     "public/apps/reizen-veilig-reis.js",
-    "public/shared/interface/modules/travel.js"
+    "public/shared/interface/modules/travel/00.js"
+   ],
+   "aantal": 3
+  },
+  {
+   "pad": "/api/training",
+   "schermen": [
+    "public/apps/training-werkstuk.js",
+    "public/apps/training.html",
+    "public/shared/interface/world-widget-data.js"
    ],
    "aantal": 3
   },
@@ -9937,9 +10197,18 @@
    "aantal": 3
   },
   {
+   "pad": "/api/service/zaak",
+   "schermen": [
+    "public/shared/appstore-feedback.js",
+    "public/shared/basis/basis-02c.js",
+    "public/shared/interface/modules/coordination.js"
+   ],
+   "aantal": 3
+  },
+  {
    "pad": "/api/ik/workspace",
    "schermen": [
-    "public/shared/interface/workspace-continuity.js",
+    "public/shared/interface/workspace-continuity/01.js",
     "public/shared/interface/workspace-drop-panel.js",
     "public/shared/interface/world-desktop-people.js"
    ],
@@ -10098,14 +10367,6 @@
    "aantal": 2
   },
   {
-   "pad": "/api/member/rechterhand/attenties",
-   "schermen": [
-    "public/apps/attenties.html",
-    "public/shared/interface/world-widget-data.js"
-   ],
-   "aantal": 2
-  },
-  {
    "pad": "/api/office/boardroom/bevestig/opties",
    "schermen": [
     "public/apps/boardroom-besluiten.js",
@@ -10126,14 +10387,6 @@
    "schermen": [
     "public/apps/chauffeur.js",
     "public/apps/dispatch-voorzijde.js"
-   ],
-   "aantal": 2
-  },
-  {
-   "pad": "/api/onderneming/mijn",
-   "schermen": [
-    "public/apps/concern.html",
-    "public/apps/onderneming.html"
    ],
    "aantal": 2
   },
@@ -10294,6 +10547,22 @@
    "schermen": [
     "public/apps/foundation/leerpaspoort.html",
     "public/apps/rtgschool/leer/leer-03.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/leerstof/peiling",
+   "schermen": [
+    "public/apps/foundation/leerpaspoort.html",
+    "public/apps/rtgschool/peiling.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/leerstof/peiling-antwoord",
+   "schermen": [
+    "public/apps/foundation/leerpaspoort.html",
+    "public/apps/rtgschool/peiling.js"
    ],
    "aantal": 2
   },
@@ -10586,18 +10855,26 @@
    "aantal": 2
   },
   {
-   "pad": "/api/medicatie",
+   "pad": "/api/library/rights/grant",
    "schermen": [
-    "public/apps/life.html",
-    "public/apps/medicijnen.html"
+    "public/apps/library/app/app-01b.js",
+    "public/apps/library/app/app-01c.js"
    ],
    "aantal": 2
   },
   {
-   "pad": "/api/member/bureau/delegatie",
+   "pad": "/api/library/reader/open",
    "schermen": [
-    "public/apps/lifestyle.html",
-    "public/apps/living-os-data.js"
+    "public/apps/library/app/app-01c.js",
+    "public/apps/library/app/app-02.js"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/medicatie",
+   "schermen": [
+    "public/apps/life.html",
+    "public/apps/medicijnen.html"
    ],
    "aantal": 2
   },
@@ -10611,14 +10888,6 @@
   },
   {
    "pad": "/api/member/bureau/tower",
-   "schermen": [
-    "public/apps/lifestyle.html",
-    "public/apps/living-os-data.js"
-   ],
-   "aantal": 2
-  },
-  {
-   "pad": "/api/member/bureau/zaak/beslis",
    "schermen": [
     "public/apps/lifestyle.html",
     "public/apps/living-os-data.js"
@@ -10794,6 +11063,14 @@
    "aantal": 2
   },
   {
+   "pad": "/api/onderneming/dagbeeld",
+   "schermen": [
+    "public/apps/onderneming.html",
+    "public/shared/interface/world-widget-data.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/mob/volg",
    "schermen": [
     "public/apps/ov.html",
@@ -10874,10 +11151,10 @@
    "aantal": 2
   },
   {
-   "pad": "/api/member/rechterhand/reisboek",
+   "pad": "/api/member/rechterhand/reis/zet",
    "schermen": [
-    "public/apps/reisboek.js",
-    "public/shared/interface/world-widget-data.js"
+    "public/apps/reisboek-beheer.js",
+    "public/shared/rahul-tab/reisbewaren.js"
    ],
    "aantal": 2
   },
@@ -10989,7 +11266,7 @@
    "pad": "/api/member/huis/dossier",
    "schermen": [
     "public/apps/rtg-dossier.js",
-    "public/shared/interface/modules/travel.js"
+    "public/shared/interface/modules/travel/00.js"
    ],
    "aantal": 2
   },
@@ -11074,10 +11351,18 @@
    "aantal": 2
   },
   {
-   "pad": "/api/training",
+   "pad": "/api/training/deed",
    "schermen": [
-    "public/apps/training.html",
-    "public/shared/interface/world-widget-data.js"
+    "public/apps/training-werkstuk.js",
+    "public/apps/training.html"
+   ],
+   "aantal": 2
+  },
+  {
+   "pad": "/api/training/weg",
+   "schermen": [
+    "public/apps/training-werkstuk.js",
+    "public/apps/training.html"
    ],
    "aantal": 2
   },
@@ -11194,14 +11479,6 @@
    "aantal": 2
   },
   {
-   "pad": "/api/service/zaak",
-   "schermen": [
-    "public/shared/appstore-feedback.js",
-    "public/shared/interface/modules/coordination.js"
-   ],
-   "aantal": 2
-  },
-  {
    "pad": "/api/service/mens",
    "schermen": [
     "public/shared/basis/basis-02b.js",
@@ -11226,6 +11503,14 @@
    "aantal": 2
   },
   {
+   "pad": "/api/fluister/concept",
+   "schermen": [
+    "public/shared/edge/concepthost.js",
+    "public/shared/rahul-tab/reisbewaren.js"
+   ],
+   "aantal": 2
+  },
+  {
    "pad": "/api/vertaal/ui",
    "schermen": [
     "public/shared/i18n/i18n-00c.js",
@@ -11236,7 +11521,7 @@
   {
    "pad": "/api/ik/workspace/zet",
    "schermen": [
-    "public/shared/interface/workspace-continuity.js",
+    "public/shared/interface/workspace-continuity/01.js",
     "public/shared/interface/world-desktop-people.js"
    ],
    "aantal": 2
@@ -11268,7 +11553,7 @@
   {
    "pad": "/api/agenda/ai",
    "schermen": [
-    "public/apps/agenda/app.js"
+    "public/apps/agenda/app/03-bediening.js"
    ],
    "aantal": 1
   },
@@ -11421,6 +11706,20 @@
   },
   {
    "pad": "/api/care/intake/deel",
+   "schermen": [
+    "public/apps/app-main/app-main-14.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/care/vastleggen/mijn",
+   "schermen": [
+    "public/apps/app-main/app-main-14.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/care/wachtlijst",
    "schermen": [
     "public/apps/app-main/app-main-14.js"
    ],
@@ -12004,34 +12303,6 @@
    "pad": "/api/arrival/request",
    "schermen": [
     "public/apps/arrival-voorzijde.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/attenties/gift",
-   "schermen": [
-    "public/apps/attenties.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/attenties/gift/weg",
-   "schermen": [
-    "public/apps/attenties.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/attenties/relatie",
-   "schermen": [
-    "public/apps/attenties.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/attenties/relatie/weg",
-   "schermen": [
-    "public/apps/attenties.html"
    ],
    "aantal": 1
   },
@@ -13695,41 +13966,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/rtf/beroepen",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/catalogus",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/installeer",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/mijn",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/beroepen/weg",
-   "schermen": [
-    "public/apps/foundation/beroepen.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/rtf/bieb",
    "schermen": [
     "public/apps/foundation/bieb.html"
@@ -14675,41 +14911,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/rtf/school",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/catalogus",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/installeer",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/mijn",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/rtf/school/weg",
-   "schermen": [
-    "public/apps/foundation/schoolbieb.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/foundation/ai",
    "schermen": [
     "public/apps/foundation/schrift.html"
@@ -15011,6 +15212,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/rtf/social/unblock",
+   "schermen": [
+    "public/apps/foundation/vrienden.html"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/rtfos/winkel",
    "schermen": [
     "public/apps/foundation/winkel.html"
@@ -15217,6 +15425,55 @@
    "pad": "/api/bank/veeg",
    "schermen": [
     "public/apps/geld/bankc.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bank/pas/bevries",
+   "schermen": [
+    "public/apps/geld/bankd.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bank/pas/limiet",
+   "schermen": [
+    "public/apps/geld/bankd.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bank/pas/sluit",
+   "schermen": [
+    "public/apps/geld/bankd.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bank/passen",
+   "schermen": [
+    "public/apps/geld/bankd.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bank/terugkerend",
+   "schermen": [
+    "public/apps/geld/bankd.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bank/terugkerend/stop",
+   "schermen": [
+    "public/apps/geld/bankd.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/bank/terugkerend/zet",
+   "schermen": [
+    "public/apps/geld/bankd.js"
    ],
    "aantal": 1
   },
@@ -16740,9 +16997,16 @@
    "aantal": 1
   },
   {
-   "pad": "/api/library/rights/grant",
+   "pad": "/api/library/education/release-school",
    "schermen": [
-    "public/apps/library/app/app-01b.js"
+    "public/apps/library/app/app-01c.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/library/education/withdraw",
+   "schermen": [
+    "public/apps/library/app/app-01c.js"
    ],
    "aantal": 1
   },
@@ -16769,13 +17033,6 @@
   },
   {
    "pad": "/api/library/reader/note",
-   "schermen": [
-    "public/apps/library/app/app-02.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/library/reader/open",
    "schermen": [
     "public/apps/library/app/app-02.js"
    ],
@@ -16950,37 +17207,23 @@
    "aantal": 1
   },
   {
-   "pad": "/api/member/bureau/lus/beslis",
-   "schermen": [
-    "public/apps/lifestyle-lus.js"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/member/bureau/lus/intake",
    "schermen": [
-    "public/apps/lifestyle-lus.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/bureau/lus/toelichting",
-   "schermen": [
-    "public/apps/lifestyle-lus.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/bureau/lus/verrassing",
-   "schermen": [
-    "public/apps/lifestyle-lus.js"
+    "public/apps/lifestyle-lus/01-bediening.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/member/bureau/lus/zaak",
    "schermen": [
-    "public/apps/lifestyle-lus.js"
+    "public/apps/lifestyle-lus/01-bediening.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/bureau/zaak/open",
+   "schermen": [
+    "public/apps/lifestyle-zaken.js"
    ],
    "aantal": 1
   },
@@ -17231,13 +17474,6 @@
   },
   {
    "pad": "/api/member/bureau/twin/ruimte",
-   "schermen": [
-    "public/apps/lifestyle.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/bureau/zaak/open",
    "schermen": [
     "public/apps/lifestyle.html"
    ],
@@ -18210,6 +18446,62 @@
    "aantal": 1
   },
   {
+   "pad": "/api/mijn/herstelkanaal/email",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/herstelkanaal/email/bevestig",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/herstelkanaal/telefoon",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/tweefactor",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/tweefactor/begin",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/tweefactor/bevestig",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/tweefactor/codes",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/mijn/tweefactor/uit",
+   "schermen": [
+    "public/apps/mijn-beveiliging.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/mijn/gegevens",
    "schermen": [
     "public/apps/mijn-gegevens.html"
@@ -18659,13 +18951,6 @@
   },
   {
    "pad": "/api/onderneming/aanvraag/stand",
-   "schermen": [
-    "public/apps/onderneming.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/onderneming/dagbeeld",
    "schermen": [
     "public/apps/onderneming.html"
    ],
@@ -19870,13 +20155,6 @@
   },
   {
    "pad": "/api/member/rechterhand/reis/weg",
-   "schermen": [
-    "public/apps/reisboek-beheer.js"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/member/rechterhand/reis/zet",
    "schermen": [
     "public/apps/reisboek-beheer.js"
    ],
@@ -22165,13 +22443,6 @@
    "aantal": 1
   },
   {
-   "pad": "/api/training/deed",
-   "schermen": [
-    "public/apps/training.html"
-   ],
-   "aantal": 1
-  },
-  {
    "pad": "/api/training/deed-weg",
    "schermen": [
     "public/apps/training.html"
@@ -22194,13 +22465,6 @@
   },
   {
    "pad": "/api/training/voorstellen",
-   "schermen": [
-    "public/apps/training.html"
-   ],
-   "aantal": 1
-  },
-  {
-   "pad": "/api/training/weg",
    "schermen": [
     "public/apps/training.html"
    ],
@@ -22355,6 +22619,27 @@
   },
   {
    "pad": "/api/vertegenwoordiging/simulatie",
+   "schermen": [
+    "public/apps/vertegenwoordiging.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/vertegenwoordiging/voogd/rol",
+   "schermen": [
+    "public/apps/vertegenwoordiging.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/vertegenwoordiging/voogd/tekent",
+   "schermen": [
+    "public/apps/vertegenwoordiging.html"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/vertegenwoordiging/voogd/vraag",
    "schermen": [
     "public/apps/vertegenwoordiging.html"
    ],
@@ -23054,6 +23339,13 @@
    "aantal": 1
   },
   {
+   "pad": "/api/logout",
+   "schermen": [
+    "public/shared/appshell.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/appstore",
    "schermen": [
     "public/shared/appstore-feedback.js"
@@ -23141,6 +23433,13 @@
    "pad": "/api/service/weiger",
    "schermen": [
     "public/shared/basis/basis-02b.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/service/bericht",
+   "schermen": [
+    "public/shared/basis/basis-02c.js"
    ],
    "aantal": 1
   },
@@ -23301,19 +23600,26 @@
   {
    "pad": "/api/ik/workspace/audit/noteer",
    "schermen": [
-    "public/shared/interface/workspace-runtime.js"
+    "public/shared/interface/workspace-runtime/00.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/ik/workspace/rechten",
    "schermen": [
-    "public/shared/interface/workspace-runtime.js"
+    "public/shared/interface/workspace-runtime/00.js"
    ],
    "aantal": 1
   },
   {
    "pad": "/api/foundation/gezin/agenda/bereik",
+   "schermen": [
+    "public/shared/interface/world-widget-data.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/member/rechterhand/attenties",
    "schermen": [
     "public/shared/interface/world-widget-data.js"
    ],
@@ -23362,9 +23668,9 @@
    "aantal": 1
   },
   {
-   "pad": "/api/fluister/concept",
+   "pad": "/api/office/rahul",
    "schermen": [
-    "public/shared/rahul-tab/helpers.js"
+    "public/shared/rahul-tab/session.js"
    ],
    "aantal": 1
   },
@@ -23560,13 +23866,18 @@
  ],
  "perScherm": [
   {
-   "bestand": "public/apps/agenda/app.js",
-   "exact": [
-    "/api/agenda/ai"
-   ],
+   "bestand": "public/apps/agenda/app/01-overzicht.js",
+   "exact": [],
    "voorvoegsels": [
     "/api/agenda/"
    ]
+  },
+  {
+   "bestand": "public/apps/agenda/app/03-bediening.js",
+   "exact": [
+    "/api/agenda/ai"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/agenda/paneel.js",
@@ -23676,9 +23987,13 @@
    "exact": [
     "/api/care/betaal",
     "/api/care/boek",
-    "/api/care/intake/deel"
+    "/api/care/intake/deel",
+    "/api/care/vastleggen/mijn",
+    "/api/care/wachtlijst"
    ],
-   "voorvoegsels": []
+   "voorvoegsels": [
+    "/api/care/"
+   ]
   },
   {
    "bestand": "public/apps/app-main/app-main-15.js",
@@ -23939,29 +24254,9 @@
   },
   {
    "bestand": "public/apps/attenties.html",
-   "exact": [
-    "/api/member/rechterhand/ai",
-    "/api/member/rechterhand/attenties",
-    "/api/member/rechterhand/attenties/gift",
-    "/api/member/rechterhand/attenties/gift/weg",
-    "/api/member/rechterhand/attenties/relatie",
-    "/api/member/rechterhand/attenties/relatie/weg"
-   ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/member/rechterhand/",
-     "exactePaden": [
-      "/api/member/rechterhand/ai",
-      "/api/member/rechterhand/attenties",
-      "/api/member/rechterhand/attenties/gift",
-      "/api/member/rechterhand/attenties/gift/weg",
-      "/api/member/rechterhand/attenties/relatie",
-      "/api/member/rechterhand/attenties/relatie",
-      "/api/member/rechterhand/attenties/relatie/weg"
-     ]
-    }
+   "exact": [],
+   "voorvoegsels": [
+    "/api/member/rechterhand/"
    ]
   },
   {
@@ -24022,7 +24317,7 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/bestanden/app/01-overzicht.js",
+   "bestand": "public/apps/bestanden/app/00-transport.js",
    "exact": [],
    "voorvoegsels": [
     "/api/bestanden/"
@@ -24167,13 +24462,6 @@
     "/api/browser/gids",
     "/api/browser/open",
     "/api/browser/zoek"
-   ],
-   "voorvoegsels": []
-  },
-  {
-   "bestand": "public/apps/camera.html",
-   "exact": [
-    "/api/fluister"
    ],
    "voorvoegsels": []
   },
@@ -24680,27 +24968,9 @@
   },
   {
    "bestand": "public/apps/foundation/beroepen.html",
-   "exact": [
-    "/api/rtf/beroepen",
-    "/api/rtf/beroepen/catalogus",
-    "/api/rtf/beroepen/installeer",
-    "/api/rtf/beroepen/mijn",
-    "/api/rtf/beroepen/weg"
-   ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/rtf/beroepen",
-     "exactePaden": [
-      "/api/rtf/beroepen",
-      "/api/rtf/beroepen/catalogus",
-      "/api/rtf/beroepen/installeer",
-      "/api/rtf/beroepen/mijn",
-      "/api/rtf/beroepen/mijn",
-      "/api/rtf/beroepen/weg"
-     ]
-    }
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtf/beroepen"
    ]
   },
   {
@@ -25075,6 +25345,8 @@
     "/api/leerstof/herhalen",
     "/api/leerstof/les",
     "/api/leerstof/oefen",
+    "/api/leerstof/peiling",
+    "/api/leerstof/peiling-antwoord",
     "/api/leerstof/vakken",
     "/api/onderwijs/advies",
     "/api/onderwijs/bewijs",
@@ -25421,26 +25693,9 @@
   },
   {
    "bestand": "public/apps/foundation/schoolbieb.html",
-   "exact": [
-    "/api/rtf/school",
-    "/api/rtf/school/catalogus",
-    "/api/rtf/school/installeer",
-    "/api/rtf/school/mijn",
-    "/api/rtf/school/weg"
-   ],
-   "voorvoegsels": [],
-   "verfijndeHelpers": [
-    {
-     "naam": "api",
-     "prefix": "/api/rtf/school",
-     "exactePaden": [
-      "/api/rtf/school",
-      "/api/rtf/school/catalogus",
-      "/api/rtf/school/installeer",
-      "/api/rtf/school/mijn",
-      "/api/rtf/school/weg"
-     ]
-    }
+   "exact": [],
+   "voorvoegsels": [
+    "/api/rtf/school"
    ]
   },
   {
@@ -25608,7 +25863,8 @@
     "/api/rtf/social/snaps",
     "/api/rtf/social/stories",
     "/api/rtf/social/story/post",
-    "/api/rtf/social/story/view"
+    "/api/rtf/social/story/view",
+    "/api/rtf/social/unblock"
    ],
    "voorvoegsels": [
     "/api/rtf/",
@@ -25774,6 +26030,19 @@
     "/api/bank/vastelasten",
     "/api/bank/veeg",
     "/api/stream"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/geld/bankd.js",
+   "exact": [
+    "/api/bank/pas/bevries",
+    "/api/bank/pas/limiet",
+    "/api/bank/pas/sluit",
+    "/api/bank/passen",
+    "/api/bank/terugkerend",
+    "/api/bank/terugkerend/stop",
+    "/api/bank/terugkerend/zet"
    ],
    "voorvoegsels": []
   },
@@ -25987,7 +26256,6 @@
   {
    "bestand": "public/apps/gemeente.html",
    "exact": [
-    "/api/fluister",
     "/api/gemeente/afspraak",
     "/api/gemeente/afspraak/annuleer",
     "/api/gemeente/afspraken/mijn",
@@ -26184,6 +26452,13 @@
     "/api/pasprijzen"
    ],
    "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/kantoor-geld/kern.js",
+   "exact": [],
+   "voorvoegsels": [
+    "/api/office/"
+   ]
   },
   {
    "bestand": "public/apps/kantoor.html",
@@ -26563,6 +26838,16 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/library/app/app-01c.js",
+   "exact": [
+    "/api/library/education/release-school",
+    "/api/library/education/withdraw",
+    "/api/library/reader/open",
+    "/api/library/rights/grant"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/library/app/app-02.js",
    "exact": [
     "/api/library/context",
@@ -26612,13 +26897,22 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/apps/lifestyle-lus.js",
+   "bestand": "public/apps/lifestyle-lus/01-bediening.js",
    "exact": [
-    "/api/member/bureau/lus/beslis",
     "/api/member/bureau/lus/intake",
-    "/api/member/bureau/lus/toelichting",
-    "/api/member/bureau/lus/verrassing",
     "/api/member/bureau/lus/zaak"
+   ],
+   "voorvoegsels": [
+    "/api/member/bureau/lus/"
+   ]
+  },
+  {
+   "bestand": "public/apps/lifestyle-zaken.js",
+   "exact": [
+    "/api/member/bureau/delegatie",
+    "/api/member/bureau/zaak/beslis",
+    "/api/member/bureau/zaak/open",
+    "/api/member/bureau/zaken"
    ],
    "voorvoegsels": []
   },
@@ -26664,9 +26958,7 @@
     "/api/member/bureau/twin/beurt",
     "/api/member/bureau/twin/installatie",
     "/api/member/bureau/twin/ruimte",
-    "/api/member/bureau/zaak/beslis",
-    "/api/member/bureau/zaak/open",
-    "/api/member/bureau/zaken"
+    "/api/member/bureau/zaak/beslis"
    ],
    "voorvoegsels": []
   },
@@ -26931,7 +27223,6 @@
     "/api/bieb/ai",
     "/api/booking/request",
     "/api/booking/slots",
-    "/api/fluister",
     "/api/mall",
     "/api/mall/apps",
     "/api/mall/apps/catalogus",
@@ -27128,6 +27419,20 @@
    ]
   },
   {
+   "bestand": "public/apps/mijn-beveiliging.js",
+   "exact": [
+    "/api/mijn/herstelkanaal/email",
+    "/api/mijn/herstelkanaal/email/bevestig",
+    "/api/mijn/herstelkanaal/telefoon",
+    "/api/mijn/tweefactor",
+    "/api/mijn/tweefactor/begin",
+    "/api/mijn/tweefactor/bevestig",
+    "/api/mijn/tweefactor/codes",
+    "/api/mijn/tweefactor/uit"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/mijn-gegevens.html",
    "exact": [
     "/api/mijn/gegevens",
@@ -27268,7 +27573,6 @@
   {
    "bestand": "public/apps/muziek.html",
    "exact": [
-    "/api/fluister",
     "/api/samen/code",
     "/api/samen/maak",
     "/api/samen/mee",
@@ -27445,7 +27749,6 @@
   {
    "bestand": "public/apps/overheid.html",
    "exact": [
-    "/api/fluister",
     "/api/overheid/aangifte",
     "/api/overheid/aangifte/advies",
     "/api/overheid/aanslag/betaal",
@@ -27795,6 +28098,13 @@
    ]
   },
   {
+   "bestand": "public/apps/reisboek-aanvragen.js",
+   "exact": [
+    "/api/reisbureau/mijn"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/reisboek-beheer.js",
    "exact": [
     "/api/member/rechterhand/reis/item",
@@ -27850,6 +28160,13 @@
    "voorvoegsels": [
     "/api/reisbureau/"
    ]
+  },
+  {
+   "bestand": "public/apps/reisbureau-voorbereiding.js",
+   "exact": [
+    "/api/member/rechterhand/reisboek"
+   ],
+   "voorvoegsels": []
   },
   {
    "bestand": "public/apps/reisbureau-voorzijde.js",
@@ -28382,6 +28699,14 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/rtgschool/peiling.js",
+   "exact": [
+    "/api/leerstof/peiling",
+    "/api/leerstof/peiling-antwoord"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/rtmail-voorzijde-werk.js",
    "exact": [
     "/api/account/start",
@@ -28870,6 +29195,15 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/apps/training-werkstuk.js",
+   "exact": [
+    "/api/training",
+    "/api/training/deed",
+    "/api/training/weg"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/apps/training.html",
    "exact": [
     "/api/training",
@@ -28895,7 +29229,6 @@
    "exact": [
     "/api/event/rsvp",
     "/api/event/rsvp/annuleer",
-    "/api/fluister",
     "/api/mall/bestellingen",
     "/api/uitgaan",
     "/api/uitgaan/mijn"
@@ -28978,7 +29311,10 @@
     "/api/vertegenwoordiging/grens",
     "/api/vertegenwoordiging/intrek",
     "/api/vertegenwoordiging/mijn",
-    "/api/vertegenwoordiging/simulatie"
+    "/api/vertegenwoordiging/simulatie",
+    "/api/vertegenwoordiging/voogd/rol",
+    "/api/vertegenwoordiging/voogd/tekent",
+    "/api/vertegenwoordiging/voogd/vraag"
    ],
    "voorvoegsels": []
   },
@@ -29524,7 +29860,9 @@
   },
   {
    "bestand": "public/shared/appshell.js",
-   "exact": [],
+   "exact": [
+    "/api/logout"
+   ],
    "voorvoegsels": [
     "/api/"
    ]
@@ -29579,6 +29917,14 @@
    "voorvoegsels": []
   },
   {
+   "bestand": "public/shared/basis/basis-02c.js",
+   "exact": [
+    "/api/service/bericht",
+    "/api/service/zaak"
+   ],
+   "voorvoegsels": []
+  },
+  {
    "bestand": "public/shared/bureaupda/bureaupda-02.js",
    "exact": [],
    "voorvoegsels": [
@@ -29623,6 +29969,13 @@
    "exact": [
     "/api/code/dyn",
     "/api/code/scan"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/shared/edge/concepthost.js",
+   "exact": [
+    "/api/fluister/concept"
    ],
    "voorvoegsels": []
   },
@@ -29725,17 +30078,17 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/shared/interface/modules/travel-actions.js",
+   "bestand": "public/shared/interface/modules/travel/00.js",
    "exact": [
-    "/api/reisbureau/mijn"
+    "/api/member/huis/dossier",
+    "/api/reisbureau"
    ],
    "voorvoegsels": []
   },
   {
-   "bestand": "public/shared/interface/modules/travel.js",
+   "bestand": "public/shared/interface/modules/travel-actions.js",
    "exact": [
-    "/api/member/huis/dossier",
-    "/api/reisbureau"
+    "/api/reisbureau/mijn"
    ],
    "voorvoegsels": []
   },
@@ -29781,7 +30134,7 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/shared/interface/workspace-continuity.js",
+   "bestand": "public/shared/interface/workspace-continuity/01.js",
    "exact": [
     "/api/ik/workspace",
     "/api/ik/workspace/zet"
@@ -29814,7 +30167,7 @@
    "voorvoegsels": []
   },
   {
-   "bestand": "public/shared/interface/workspace-runtime.js",
+   "bestand": "public/shared/interface/workspace-runtime/00.js",
    "exact": [
     "/api/ik/workspace/audit/noteer",
     "/api/ik/workspace/rechten"
@@ -29858,6 +30211,8 @@
     "/api/member/rechterhand/table",
     "/api/notities/mijn",
     "/api/notities/vink",
+    "/api/onderneming/dagbeeld",
+    "/api/onderneming/mijn",
     "/api/pay/overzicht",
     "/api/reis/reizen",
     "/api/rtf/leerling/dag",
@@ -29995,16 +30350,18 @@
    ]
   },
   {
-   "bestand": "public/shared/rahul-tab/helpers.js",
+   "bestand": "public/shared/rahul-tab/reisbewaren.js",
    "exact": [
-    "/api/fluister/concept"
+    "/api/fluister/concept",
+    "/api/member/rechterhand/reis/zet"
    ],
    "voorvoegsels": []
   },
   {
-   "bestand": "public/shared/rahul-tab-entry/01.js",
+   "bestand": "public/shared/rahul-tab/session.js",
    "exact": [
     "/api/fluister",
+    "/api/office/rahul",
     "/api/supplier/ai"
    ],
    "voorvoegsels": []

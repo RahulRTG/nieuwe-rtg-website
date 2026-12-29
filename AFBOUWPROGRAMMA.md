@@ -51,7 +51,11 @@ blijven open. Gerichte bronmutatie op b3a578718 gevangen: weglaten van de
 paginabegrenzing laat de nieuwe regressie falen. Baseline en herstel 6/6 groen.
 Bewijs: MUTATIES.json en ../rahul-mutation-evidence-kaartpagina. Normcontrole
 groen zonder normwijziging (kaartpagina-norm.log). Historische prestatiecijfers
-zijn niet vergelijkbaar. Volledige voorbereiding volgt op deze kandidaat.
+zijn niet vergelijkbaar. Volledige voorbereiding op bf5a4752b: 17 broncontroles
+groen, huisregels rood op twee achterlopende bestandsaantallen in OBJECTMODEL
+en COMMERCE (3758 naar 3759). Ronde 07e8a019-2450-44cc-8013-e4662d3dd685,
+log kaartpagina-ready.log. Beide registers opnieuw gegenereerd via hun bestaande
+eigenaars; geen normwijziging. Herhaling volgt op de nieuwe kandidaat.
 
 ### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
 

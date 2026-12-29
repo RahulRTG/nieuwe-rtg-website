@@ -3,15 +3,12 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "b0262228",
+  "commit": "dd5c111d",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
-   "ongecommitteInvoer": [
-    "server/kern/waarde/herkomstsplitsing.js",
-    "server/kern/waarde/herkomstsplitsing.js"
-   ],
+   "boomVuil": false,
+   "ongecommitteInvoer": [],
    "bestanden": [
     "KERNHERKOMST.json",
     "scripts/aanroepgraaf.js",
@@ -6746,9 +6743,7 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [],
    "nodeHoofdversie": 22
   }

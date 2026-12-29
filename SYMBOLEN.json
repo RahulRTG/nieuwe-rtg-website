@@ -3,16 +3,13 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "b0262228",
-  "seconden": 12.2,
+  "commit": "dd5c111d",
+  "seconden": 10,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
-   "boomVuil": true,
-   "ongecommitteInvoer": [
-    "server/kern/waarde/herkomstsplitsing.js",
-    "server/kern/waarde/herkomstsplitsing.js"
-   ],
+   "boomVuil": false,
+   "ongecommitteInvoer": [],
    "bestanden": [
     "public/apps/access/meaning.js",
     "public/apps/agenda/app.js",
@@ -8864,9 +8861,7 @@
     }
    ],
    "omgevingGekopieerd": false,
-   "omgeving": [
-    "SANDBOX_NODE_STARTUP"
-   ],
+   "omgeving": [],
    "onwaarneembaar": [],
    "nodeHoofdversie": 22
   }

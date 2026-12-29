@@ -1,3 +1,4 @@
+/* De bouwstenen van een widgetvlak: tekst, rijen, knoppen, foto en hervatten. */
 (function (w, d) {
   'use strict';
   w.RTGWidgetSurfaces = function (app, root, o) {

@@ -120,6 +120,8 @@ const EIGENAAR = {
   'SYSTEEMWETTEN.md': { soort: 'BRON', waarom: 'Handgeschreven technische nulmeting en architectuur van het gedeelde systeemwetten-fundament (gezag, frictie, droogloop, idempotentie, zegelketen); test/systeemwetten-fundament.test.js levert het uitvoerbare bewijs.' },
   'TRAVELOS-MIGRATIE.md': { soort: 'BRON', waarom: 'Handgeschreven werkdossier van de TravelOS-migratie (nulmeting, batches, open punten); de browsertoetsen per scherm leveren het bewijs.' },
   'KOPPELPOORT.md': { soort: 'BRON', waarom: 'Handgeschreven architectuur- en partnerplan voor externe ontwikkelaars (OAuth 2.1 + PKCE, capabilities, 0% commissie); goedgekeurd als bronplan in PR #801.' },
+  'WIDGETWERKPLEKKEN.md': { soort: 'BRON', waarom: 'Handgeschreven bouwplan en nulmeting van de widgetwerkplekken; de uitvoering staat in WIDGETS-BOUWSTATUS.md.' },
+  'WIDGETS-BOUWSTATUS.md': { soort: 'BRON', waarom: 'Handgeschreven voortgang van de widgetwerkplekken met de nog open eisen; een generator kent die status niet.' },
   'OPEN-PLANNEN.md': { soort: 'BRON', waarom: 'Handgeschreven hoofdindex van nog niet uitgevoerde plannen in de repository; de gelinkte bronbestanden worden bewaakt door test/adressen.test.js.' },
   'TRAVELOS-UITVOERING.md': { soort: 'BRON', waarom: 'Handgeschreven uitvoeringsbijlage bij REIZEN.md en TRAVELCOMMERCE.md met contractgrenzen en open kwalificatiepunten; geen generator schrijft dit document en het vervangt geen uitvoeringsbewijs.' },
   'ONTWERPSTANDAARD-METING.md': { soort: 'BRON', waarom: 'Handgeschreven meetverslag van website tegenover app (#585), op een genoemde commit; verandert geen code.' },

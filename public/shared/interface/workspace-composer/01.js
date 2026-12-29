@@ -1,3 +1,4 @@
+    /* Werkstukken maken, verplaatsen en verbergen in de werkruimte. */
     function creationButtons() {
       if (!runtime.creation) return;
       runtime.manifests().filter(function (m) { return m.multipleInstances && !m.pinned; }).forEach(function (m) {

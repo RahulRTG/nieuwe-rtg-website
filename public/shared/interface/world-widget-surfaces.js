@@ -1,3 +1,4 @@
+/* De bouwstenen van een widgetvlak: tekst, rijen, knoppen, foto en hervatten. */
 (function (w, d) {
   'use strict';
   w.RTGWidgetSurfaces = function (app, root, o) {
@@ -65,6 +66,7 @@
       });
       if (!notes.length) empty('notesEmpty'); root.appendChild(button('newTask', function () { o.open('newList'); }));
     }
+    /* De widgetvlakken per onderwerp: reizen, geld, mensen en documenten. */
     function travel(j) {
       var trips = array(j, 'reizen');
       if (app.id === 'reisboek') return w.RTGWidgetTripbook(trips, { empty, row, date, button, open }, o, root);

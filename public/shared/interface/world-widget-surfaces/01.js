@@ -1,3 +1,4 @@
+    /* De widgetvlakken per onderwerp: reizen, geld, mensen en documenten. */
     function travel(j) {
       var trips = array(j, 'reizen');
       if (app.id === 'reisboek') return w.RTGWidgetTripbook(trips, { empty, row, date, button, open }, o, root);

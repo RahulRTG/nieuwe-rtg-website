@@ -51,10 +51,10 @@ module.exports = ({ db, save, crypto, bewerkCollectie, nu }) => {
     // Historische losse domeinproeven hebben geen opslagmotor. Een gekoppelde
     // aanvraag mag zonder de gezamenlijke opslaggrendel nooit slagen.
     if (data.reisboekId != null) return { status: 503, error: 'De bronkoppeling is niet beschikbaar.' };
-    const bron = JSON.parse(JSON.stringify(db.data));
+    const opslag = maakOpslag({ db }), oud = opslag.aanvragen();
+    const bron = JSON.parse(JSON.stringify({ partnerTrips: opslag.reizen(), reisAanvragen: oud }));
     const r = maak(bron, sess, codename, data);
     if (r.error) return r;
-    const opslag = maakOpslag({ db }), oud = opslag.aanvragen();
     opslag.zetAanvragen(bron.reisAanvragen);
     try { save(); } catch (e) { opslag.zetAanvragen(oud); throw e; }
     return r;

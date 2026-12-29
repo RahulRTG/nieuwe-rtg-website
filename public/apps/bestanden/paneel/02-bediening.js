@@ -1,3 +1,4 @@
+  /* De knoppen van het bestandspaneel: bewaren, verplaatsen en sluiten. */
   $('#bkBewaar').addEventListener('click', function () {
     if (!open) return;
     var g = beurt;

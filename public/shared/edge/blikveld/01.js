@@ -1,3 +1,4 @@
+  /* Stelt het blikveld samen: context, object, voortzetting en acties met hun herkomst. */
   function contextVan(bij, c, t) {
     if (c && c.bron) {
       var value = { bron: c.bron, titel: c.titel || '', selectie: !!c.selectie };

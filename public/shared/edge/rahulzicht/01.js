@@ -1,3 +1,4 @@
+  /* Maakt van het actuele blikveld de beperkte context die Rahul mag zien. */
   function projecteer(blik, werkruimte, assistent) {
     var v = blik && blik.velden;
     if (!v || typeof v !== 'object') return null;

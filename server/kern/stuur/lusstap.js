@@ -48,7 +48,7 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     if (t.name === 'kaart') {
       const zoek = t.input ? t.input.zoek : undefined;
       if (zoek !== undefined && (typeof zoek !== 'string' || !zoek.trim() || zoek.length > 200 || t.input.alles))
-        return { ok: false, reden: 'ONGELDIGE_ZOEKVRAAG', uitleg: 'Gebruik een zoekvraag van 1–200 tekens, zonder alles=true.' };
+        return { ok: false, reden: 'ONGELDIGE_ZOEKVRAAG', uitleg: 'Gebruik een zoekvraag van 1 tot 200 tekens, zonder alles=true.' };
       const toegestaan = paden();
       const uit = (t.input && t.input.alles)
         ? { paden: toegestaan, versmald: false, reden: 'De volledige lijst voor deze rol, op verzoek.' }

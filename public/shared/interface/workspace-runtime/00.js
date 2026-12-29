@@ -1,3 +1,4 @@
+/* De werkruimte-runtime: vereiste onderdelen en de registratie van modules. */
 (function (w, d) {
   'use strict';
   var SDK = w.RTGModuleSDK, nummer = 0, rechtenGedeeld = null;

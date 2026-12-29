@@ -78,6 +78,7 @@
       tekenAanvraag(); edgeSync();
     }
 
+    /* De reismodule: verwerkt de uitkomst van een aanvraag en handelt de knoppen af. */
     function run(id, payload) { ctx.actions.run(id, payload).catch(function () {}); }
     function verwerk(uitkomst) {
       requestResult = uitkomst;

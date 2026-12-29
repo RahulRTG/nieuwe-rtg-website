@@ -1,35 +1,17 @@
 /* DE LEDENPRIJSGARANTIE: het plafond bestond, de rechtzetting niet.
 
-   HET GAT (PRIJZEN.md 4.11). De garantie is voor de helft echt gebouwd: de
-   ledenprijs wordt server-side afgekapt op de publieke prijs van de zaak, zowel
-   bij het opslaan van de menukaart als bij het plaatsen van een bestelling
-   (kern/util.js, routes/supplier/menukaart.js, lidacties/bestellen.js). Dat
-   werkt en er staat een toets op.
+   De app kapt de ledenprijs af op de publieke prijs die RTG KENT (PRIJZEN.md 4.11).
+   Vraagt de zaak op haar eigen website of op het bord aan de deur minder, dan ziet
+   RTG dat niet. Daarvoor is de melding: het lid meldt, de zaak past de prijs aan en
+   het verschil wordt rechtgezet, zoals de voorwaarden beloven.
 
-   Maar de voorwaarden beloven meer:
-
-       "Ziet u het bij de zaak zelf toch goedkoper, meld het via de app: de
-        partner past de prijs aan en het verschil wordt voor u rechtgezet."
-
-   Er was geen meldknop en geen terugbetaalstroom. Het plafond vangt alleen wat
-   RTG KAN ZIEN -- de prijs in de app tegenover de publieke prijs zoals die in de
-   app staat. Wat het niet ziet: dat de zaak op haar eigen website of op het bord
-   aan de deur iets anders vraagt. Precies daarvoor is de melding bedoeld, en
-   precies dat ontbrak.
-
-   DRIE DINGEN DIE HIER NIET GEBEUREN, en ze zijn alle drie een besluit:
-
-   1. RTG BEOORDEELT NIET AUTOMATISCH. Een melding is een bewering van een lid
-      over een prijs die RTG niet kan waarnemen. Automatisch terugbetalen op zo'n
-      bewering zou van elke melding een knop maken; automatisch afwijzen zou de
-      garantie waardeloos maken. Dus: de ZAAK reageert, en een mens van RTG kan
-      erbij als het vastloopt.
-   2. ER WORDT NIETS OVERGEMAAKT VANUIT DEZE LAAG. Het bedrag dat rechtgezet
-      wordt, is een verplichting met een status -- dezelfde scheiding als bij
-      ./fee.js en ./allocatie.js. Wat er echt beweegt, weet het grootboek.
-   3. HET IS GEEN GESCHILLENSYSTEEM. Een melding gaat over EEN prijs op EEN
-      moment. Bewijs, hoor en wederhoor, een beroepsronde -- dat is een ander
-      ding, en dat verzinnen we hier niet.
+   DRIE BESLUITEN:
+   1. RTG BEOORDEELT NIET AUTOMATISCH. Een melding is een bewering over een prijs
+      die RTG niet kan waarnemen. De ZAAK reageert; loopt het vast, dan beslist
+      een mens van RTG.
+   2. DEZE LAAG MAAKT NIETS OVER. Het bedrag is een verplichting met een status;
+      wat er echt beweegt, weet het grootboek (zie ./prijsverrekening.js).
+   3. HET IS GEEN GESCHILLENSYSTEEM: een melding gaat over EEN prijs op EEN moment.
 
    DE STANDEN:
 
@@ -41,10 +23,7 @@
 */
 'use strict';
 
-/* Tijd komt uit de tijdmachine en niet van het besturingssysteem: alleen zo is
-   "wat gebeurt er op 29 februari" een vraag die je kunt stellen (server/lib/klok.js).
-   De injecteerbare `nu` blijft bestaan -- toetsen zetten hem -- maar de TERUGVAL
-   is de klok en niet Date.now(). */
+// Tijd komt uit de klok en niet van Date.now(); toetsen mogen `nu` meegeven.
 const klok = require('../../lib/klok');
 
 const STATUS = {

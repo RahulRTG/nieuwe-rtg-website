@@ -42,12 +42,7 @@ Object.assign(kern, (() => {
     boekAsync: (b) => kern.pay.boekAsync(b), prijsmeldingen, allocatie,
     rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner,
     teruggestort: (ref) => require('../kern/commercie/prijsbon')(kern.transactiesLid).teruggestort(ref) });
-  /* Het abonnement van een ZAAK. Zonder dit gegeven kan het capability-profiel
-     niets afdwingen: een zaak droeg helemaal geen trede, en dan is
-     `mag(zaak, 'can_use_pos')` een vraag zonder onderwerp. Zie
-     kern/commercie/zaakabonnement.js, met name waarom een zaak zonder
-     vastgelegd abonnement op `business` terugvalt en waarom die terugval
-     telbaar moet blijven. */
+  // waarom een zaak zonder vastgelegd abonnement op `business` terugvalt: zie zaakabonnement.js
   const zaakAbonnement = require('../kern/commercie/zaakabonnement').maakZaakabonnement({ db, save });
   const ronde = maakRonde({
     fees: kern.pay.fees, contracten: kern.aanmeldingen && kern.aanmeldingen.contracten,

@@ -96,6 +96,7 @@
         local: clean(huidig, alle), server: clean(conflict, alle)
       } : null);
     }
+    /* Bewaart en synchroniseert de stand van de werkruimte, met keuze bij een conflict. */
     function schedule() {
       clearTimeout(timer);
       timer = setTimeout(function () {

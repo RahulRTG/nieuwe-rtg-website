@@ -1,10 +1,10 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1332,
-  "verschillendeNamen": 802,
-  "namenInMeerDomeinen": 148,
-  "woordenMetMeerBetekenissen": 129,
-  "betekenissenTotaal": 486,
+  "catalogi": 1334,
+  "verschillendeNamen": 805,
+  "namenInMeerDomeinen": 147,
+  "woordenMetMeerBetekenissen": 128,
+  "betekenissenTotaal": 484,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 50,
   "dubbelingen": 39,
@@ -3970,5 +3970,5 @@
       ]
     }
   ],
-  "bestanden": 5686
+  "bestanden": 5695
 }

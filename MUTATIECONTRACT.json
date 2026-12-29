@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T10:13:50.643Z",
-  "commit": "d3b89d803",
+  "op": "2026-12-29T11:19:53.484Z",
+  "commit": "3135efc53",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
@@ -10,18 +10,19 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5694,
-  "geclassificeerd": 5694,
+  "totaal": 5698,
+  "geclassificeerd": 5697,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3135,
    "NOT_APPLICABLE": 1412,
-   "PROTECTED": 874,
-   "INTENTIONALLY_NON_IDEMPOTENT": 273
+   "PROTECTED": 877,
+   "INTENTIONALLY_NON_IDEMPOTENT": 273,
+   "LEGACY_PENDING_CLASSIFICATION": 1
   },
-  "vastgesteldDoorMens": 2632,
+  "vastgesteldDoorMens": 2635,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4688,
+   "AUTHENTICATED": 4692,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 850,
    "(niet af te leiden -- vraagt een verklaring)": 53,
@@ -32,7 +33,7 @@
    "kale ronde: beschermd": 172,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 10
+   "niet gemeten": 14
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T07:54:46.019Z"
@@ -880,6 +881,24 @@
   },
   {
    "route": "POST /api/supplier/guest/aangekomen",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/inrichting/basis",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/inrichting/rij",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/inrichting/rij/weg",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -86717,7 +86736,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -86744,7 +86764,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -86771,7 +86792,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -86798,7 +86820,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87385,7 +87408,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87412,7 +87436,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87439,7 +87464,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87493,7 +87519,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87520,7 +87547,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87603,7 +87631,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87770,7 +87799,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -87825,7 +87855,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88468,7 +88499,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88550,7 +88582,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88577,7 +88610,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88604,7 +88638,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88659,7 +88694,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88714,7 +88750,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88741,7 +88778,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88824,7 +88862,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -88963,7 +89002,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89046,7 +89086,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89073,7 +89114,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89128,7 +89170,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89155,7 +89198,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89182,7 +89226,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89209,7 +89254,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89292,7 +89338,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89319,7 +89366,8 @@
     "uitHandler": "geen gast",
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -89373,7 +89421,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "auth"
+     "auth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -126735,6 +126784,88 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "supplier.inrichting",
+   "route": "POST /api/supplier/inrichting",
+   "semantiek": null,
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": null,
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "LEGACY_PENDING_CLASSIFICATION",
+   "herkomst": null,
+   "voorstel": null,
+   "voorstelGrond": "niet gemeten"
+  },
+  {
+   "mutatieId": "supplier.inrichting.basis",
+   "route": "POST /api/supplier/inrichting/basis",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.inrichting.rij",
+   "route": "POST /api/supplier/inrichting/rij",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.inrichting.rij.weg",
+   "route": "POST /api/supplier/inrichting/rij/weg",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "supplier.kamerplanning",
    "route": "POST /api/supplier/kamerplanning",
    "semantiek": {
@@ -132387,7 +132518,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "supplierAuth"
+     "supplierAuth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -132414,7 +132546,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "supplierAuth"
+     "supplierAuth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -132441,7 +132574,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "supplierAuth"
+     "supplierAuth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -132468,7 +132602,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "supplierAuth"
+     "supplierAuth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -132495,7 +132630,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "supplierAuth"
+     "supplierAuth",
+     "rijkPoort"
     ]
    },
    "bewijs": {
@@ -132522,7 +132658,8 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "supplierAuth"
+     "supplierAuth",
+     "rijkPoort"
     ]
    },
    "bewijs": {

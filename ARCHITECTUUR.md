@@ -9,7 +9,7 @@ Er staat met opzet **geen datum** in dit bestand: een tijdstempel zou de control
 elke dag laten zakken, en dan wordt de regel binnen een week uitgezet. Wanneer de
 kaart voor het laatst is bijgewerkt, staat in de git-historie.
 
-Waarom dit bestaat: 1253 servermodules en 5827 endpoints houdt niemand in zijn hoofd.
+Waarom dit bestaat: 1253 servermodules en 5831 endpoints houdt niemand in zijn hoofd.
 Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 ---
@@ -18,14 +18,14 @@ Een meetkast vertelt je of er iets stuk is, niet waar de dingen staan.
 
 | Wat | Aantal |
 |---|---|
-| API-endpoints | 5827 |
-| servermodules (`server/**/*.js`) | 5713 |
-| routebestanden (`server/routes/**`) | 721 |
-| kernmodules (`server/kern/**`) | 3583 |
+| API-endpoints | 5831 |
+| servermodules (`server/**/*.js`) | 5722 |
+| routebestanden (`server/routes/**`) | 722 |
+| kernmodules (`server/kern/**`) | 3589 |
 | schermen (`public/**/*.html`) | 330 |
 | gedeelde browsermodules (`public/shared/*.js`) | 493 |
-| toetsbestanden (`test/*.test.js`) | 3470 |
-| schermtoetsen (`test/*.e2e.js`) | 551 |
+| toetsbestanden (`test/*.test.js`) | 3472 |
+| schermtoetsen (`test/*.e2e.js`) | 552 |
 
 ## 2. De weg van een verzoek
 
@@ -150,7 +150,7 @@ lessen en schoolborden van de RTFoundation bijvoorbeeld) en hebben dus geen
 bewakerslaag. Regel 28 van de keuring eist per route een poort **of** een plek op de
 publieke lijst met reden. Deze kolom is een wegwijzer, geen verdict.
 
-Daarnaast 4003 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
+Daarnaast 4007 `/api/`-endpoints buiten deze acht: de infra (health, stream, push,
 cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takken
 (school, bank, pay, bestanden, agenda). Die draaien altijd mee.
 
@@ -158,9 +158,9 @@ cluster, translate), de foundation-mount, SSO, SCIM, onboarding en de losse takk
 
 | Meting | Nu |
 |---|---|
-| kern-namen die routes aanraken | 1318 |
+| kern-namen die routes aanraken | 1319 |
 | daarvan door **meer dan één** domein (de echte koppeling) | 193 |
-| daarvan door precies één domein | 1125 |
+| daarvan door precies één domein | 1126 |
 | breedste enkele routebestand | 44 namen |
 | gepakt uit kern en nergens gebruikt | 0 |
 
@@ -172,8 +172,8 @@ domein. Alle vijf getallen staan in `NORM.json` aan een ratel en mogen alleen za
 domein van buiten nodig heeft, en dus wat er zou moeten overblijven:
 
 ```
-app(217) auth(136) supplierAuth(68) officeAuth(51) db(43) liveCodename(36) status(33)
-accounts(31) schoon(23) rtf(23) boardroomWie(22) codenaamVan(21) managerOnly(20)
+app(218) auth(136) supplierAuth(69) officeAuth(51) db(44) liveCodename(36) status(33)
+accounts(31) schoon(23) rtf(23) boardroomWie(22) managerOnly(21) codenaamVan(21)
 save(20) tooManyTries(14) geenGast(14) express(14) boardroomAuth(14) findSupplier(13)
 crypto(12) keyVanCodenaam(12) appUrl(11) pay(11) anthropic(11) noteFailedTry(10)
 payrollOS(10) rtmail(10) kern(9) gegevensStop(9) sseToOffice(9) onboarding(8)

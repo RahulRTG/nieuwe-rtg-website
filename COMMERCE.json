@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3797,
-    "domeinenTotaal": 901,
-    "koopbareVormen": 692,
-    "koopbareDomeinen": 141,
+    "bestanden": 3803,
+    "domeinenTotaal": 906,
+    "koopbareVormen": 695,
+    "koopbareDomeinen": 143,
     "envelopDrempel": 9,
     "envelop": 41,
-    "veldenDomeineigen": 859,
-    "veldenNietEnvelop": 1166,
+    "veldenDomeineigen": 860,
+    "veldenNietEnvelop": 1168,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
@@ -68,11 +68,11 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 100,
+    "toon": 101,
     "prijs": 49,
     "beschikbaarheid": 61,
     "reserveer": 41,
-    "bevestig": 69,
+    "bevestig": 70,
     "lever": 28,
     "annuleer": 41,
     "retour": 11
@@ -1342,7 +1342,7 @@
       },
       "bewijs": {
         "toon": "afsprakenLijst",
-        "beschikbaarheid": "burgerzakenSlots",
+        "beschikbaarheid": "aangesloten",
         "annuleer": "afspraakAnnuleer"
       },
       "telt": 3
@@ -1474,7 +1474,7 @@
         "retour": false
       },
       "bewijs": {
-        "toon": "overzicht",
+        "toon": "kaart",
         "bevestig": "chaletBoek"
       },
       "telt": 2
@@ -1674,6 +1674,24 @@
       "bewijs": {
         "toon": "boardroomControleOverzicht",
         "annuleer": "teamkamerCodeIntrek"
+      },
+      "telt": 2
+    },
+    {
+      "domein": "kern/marina",
+      "heeft": {
+        "toon": true,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": true,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {
+        "toon": "kaart",
+        "bevestig": "plaats"
       },
       "telt": 2
     },
@@ -2443,6 +2461,21 @@
     },
     {
       "domein": "kern/geldwereld",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {},
+      "telt": 0
+    },
+    {
+      "domein": "kern/inrichting-schema",
       "heeft": {
         "toon": false,
         "prijs": false,

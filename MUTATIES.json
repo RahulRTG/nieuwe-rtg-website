@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T06:48:31.483Z",
-    "commit": "5038a201b",
+    "op": "2026-12-29T07:15:47.126Z",
+    "commit": "ea01bd230",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9206,14 +9206,14 @@
       "staat": "gezakt",
       "module": "scripts/lib/herhaalvergelijking.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 3,
+      "gezakt": 8,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-budget-proof/herhaalvergelijking.test.js.evidence.json",
-        "sha256": "d5baec2b3c8ad56642abb9900a11b41397ef3efabb549d27111e1ac705ef1d98",
-        "commit": "ccf9276ed42cabb4019854d8fe6da0ce26f3015b",
-        "sourceSha256": "96d3c28bb0263014548630f77533c34249418d4347c7a0a7a80d9d37d2f2d9db",
-        "testSha256": "ca6dd53b2ea08a9482042682313cc58c8d4a6d29b830357e28d7e3fbe15bf456"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-stability-proof/herhaalvergelijking.test.js.evidence.json",
+        "sha256": "82e4d9e39cc3639eca19cd71972895f0e30e5134fa72433b0bfd984807c762a7",
+        "commit": "ea01bd230350884e95003e0264de0c64799dd643",
+        "sourceSha256": "41e90abef5baeb46528582ef26215c2f2c8bd7062f0d58f324f5a5850334c192",
+        "testSha256": "eba8cf740735806d33250a5aaf0f7c6066df164409a94e1adb9fdc784170e95a"
       }
     },
     "heritage-context.e2e.js": {

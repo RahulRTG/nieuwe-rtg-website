@@ -964,3 +964,8 @@ geen statistische betrouwbaarheid, oorzaakbewijs of onafhankelijke goedkeuring.
 Worktrees vormen geen beveiligingssandbox; externe toestand kan beide metingen
 beïnvloeden. Niet-deterministische meetwaarden worden veilig geweigerd, niet
 met zelfgekozen toleranties passend gemaakt.
+
+Gerichte bronmutatie op `ea01bd230350884e95003e0264de0c64799dd643`: 48 tests
+groen, acht concrete assertiefouten wanneer de eerste meting de tweede mag
+negeren, en opnieuw 48 groen na herstel. Bron, toets, runtime en logs zijn
+gebonden in de bestaande mutatieregistratie. Geen onafhankelijke goedkeuring.

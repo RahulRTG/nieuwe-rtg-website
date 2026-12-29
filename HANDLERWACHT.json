@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T01:30:15.552Z",
-  "commit": "f32eaf2e6",
+  "op": "2026-12-29T03:29:48.201Z",
+  "commit": "d03bd3835",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/handlerwacht.js",
@@ -6029,34 +6029,46 @@
      "pad": "server/data/backups"
     },
     {
-     "pad": "server/data/backups/.weg-1798500547667-2026-12-28"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798500547667-2026-12-28/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798503683795-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798503683795-2026-12-29/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798504251939-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798504251939-2026-12-29/journaal"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798505351927-2026-12-29"
-    },
-    {
-     "pad": "server/data/backups/.weg-1798505351927-2026-12-29/journaal"
-    },
-    {
      "pad": "server/data/backups/.weg-1798507575238-2026-12-29"
     },
     {
      "pad": "server/data/backups/.weg-1798507575238-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798508752561-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798508752561-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798509163515-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798509163515-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798510291766-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798510291766-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798511349126-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798511349126-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798512764813-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798512764813-2026-12-29/journaal"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798514068869-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798514068869-2026-12-29/journaal"
     },
     {
      "pad": "server/data/backups/2026-12-28"

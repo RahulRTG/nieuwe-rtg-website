@@ -134,15 +134,26 @@ function taakBeeld({ vraag, sch, acties, plafond, concept }) {
   };
 }
 
-/* DE EINDTEKST VAN EEN LUS ZONDER WOORDEN VAN HET MODEL. Hier stond in
-   ./lus.js en ./lus-zwaar.js `tekst || 'Gedaan.'`: een leeg antwoord werd
-   "Gedaan." ook als er niets was gedaan. Een leesaanroep meldt nu alleen
-   opgehaalde informatie; een ontbrekende betekenis bevestigt niets. */
+/* Een modelafsluiting is geen uitvoeringsbewijs. Open uitkomsten uit dezelfde
+   projectie als de actiekaarten gaan vóór vrije tekst, ook bij een deels
+   geslaagde opdracht. Geen analyse van modeltaal of tweede statusschaal. */
 function eindtekst(tekst, acties) {
+  // Een vraag om verduidelijking is nog geen domeinaanroep. Behoud daar de
+  // concrete vraag; een herkomstweigering blijft wel een blokkade.
+  // Hetzelfde pad kan verschillende objecten bedienen. Een latere 200 is
+  // geen herstelbewijs voor een eerdere fout: beoordeel iedere aanroep.
+  const uit = (acties || []).filter(a => a && (!a.gevraagd || a.geweigerd))
+    .flatMap(a => [...uitkomsten([a]).values()]);
+  const open = [];
+  if (uit.some(u => u.uitkomst === 'ONBEVESTIGD'))
+    open.push('Een of meer uitkomsten zijn nog niet bevestigd. Controleer de bron voordat u opnieuw probeert.');
+  if (uit.some(u => u.uitkomst === 'WACHT'))
+    open.push('Er staan voorstellen klaar die uw bevestiging nodig hebben.');
+  if (uit.some(u => u.uitkomst === 'GEWEIGERD'))
+    open.push('Een of meer handelingen zijn geweigerd of mislukt.');
+  if (open.length) return 'Niet alles afgerond. ' + open.join(' ') + ' Bekijk de afzonderlijke uitkomsten.';
   if (tekst) return tekst;
-  const uit = [...uitkomsten(acties).values()];
   if (uit.some(u => u.uitkomst === 'UITGEVOERD')) return 'De handeling is verwerkt.';
-  if (uit.some(u => u.uitkomst === 'ONBEVESTIGD')) return 'De uitkomst is nog niet bevestigd.';
   return uit.some(u => u.uitkomst === 'GELEZEN') ? 'De informatie is opgehaald.' : '';
 }
 

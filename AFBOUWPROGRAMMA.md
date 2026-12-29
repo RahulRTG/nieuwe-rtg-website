@@ -10,6 +10,46 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Eindmelding volgt bekende actieuitkomsten
+
+Basis `da0c74691`. `taakbeeld.eindtekst` gaf vrije modeltekst onvoorwaardelijk
+terug. Een weigering, een domeinfout binnen HTTP 200 of een voorstel dat op
+menselijke bevestiging wacht, kon daardoor als afgerond worden samengevat.
+De bestaande eindtekstfunctie toetst nu eerst iedere aanroep met de bestaande
+uitkomstclassificatie. Open uitkomsten vervangen vrije afsluittekst door een
+concrete melding van onzekerheid, vereiste bevestiging en/of mislukking.
+Eerdere geslaagde acties blijven in de actielijst beschikbaar.
+
+Iedere aanroep telt afzonderlijk: hetzelfde endpoint kan verschillende
+objecten bedienen en een latere 200 bewijst geen herstel van een eerdere fout.
+Er is geen nieuwe statusadministratie. Een gewone verduidelijkingsvraag zonder
+domeinaanroep behoudt haar concrete vraag; een herkomstweigering blijft een
+blokkade. Zonder bekende open uitkomst blijft bruikbare modeltekst behouden.
+Dit is geen algemene factchecker of bewijs van iedere vrije modeluitspraak.
+Bij gemengde resultaten vervangt de veilige melding de vrije samenvatting;
+verdere inhoud staat nog niet als afzonderlijk geverifieerd resultaat klaar.
+
+Bewijs: twee oorspronkelijke regressies faalden vóór herstel; een aanvullende
+proef vond het wegvallen van een eerdere fout bij herhaald gebruik van hetzelfde
+pad. Na herstel 241 gecombineerde functionele tests groen, nul skips. Getest:
+lichte en zware lus, domeinfout in 200, onzekerheid, gedeeltelijke uitvoering,
+herkomstweigering, verduidelijking en de echte servervoorstelpoort. Die laatste
+maakt een voorstel met id; de eindmelding beweert geen opgeslagen document.
+Twee bestaande tests zijn explicieter gemaakt: de leesfixture draagt haar echte
+beleidsniveau en een leeg modelantwoord bij een voorstel meldt nu de wachtstand.
+Logs: `.release/rahul-universal/eindmelding-*`.
+
+CURE: twee aangetoonde oorzaken van misleidende afronding aangepakt (blind
+vertrouwen in afsluittekst en verlies van eerdere uitkomsten per endpoint).
+Consolidatie: dezelfde taakbeeldclassificatie voor korte en samengestelde lussen,
+geen nieuw register of model. Retirement: de onvoorwaardelijke vroege terugkeer
+van modeltekst is vervangen; geen andere code zonder bewijs verwijderd.
+De module groeit van 8503 naar 9248 bytes, onder de norm van 10240. Geen extra
+modelaanroep; maximaal het bestaande begrensde aantal toolpogingen wordt gewogen.
+Volledige CI, performance en onafhankelijke releasekwalificatie blijven open.
+De vorige lokale voorpoort eindigde op ENOSPC bij het opslaan van het rapport;
+losse groene controles kwalificeren deze nieuwe kandidaat niet.
+
 ### Onzeker effect onderbreekt de volledige modellus
 
 Basis `0283d16c1`. De HTTP-laag meldde een verloren of onleesbaar antwoord

@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "42ae045f",
+  "commit": "7cfabfce",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2314,8 +2314,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T20:50:02.740Z",
-   "commit": "a9c84a3e",
+   "op": "2026-12-29T22:17:30.516Z",
+   "commit": "3443e1a6",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -3843,6 +3843,7 @@
      "server/kern/fiscaal/landen.js",
      "server/kern/fiscaal/maandomzet.js",
      "server/kern/fiscaal/meegeleverd/index.js",
+     "server/kern/fiscaal/omzetposten.js",
      "server/kern/fiscaal/preflight.js",
      "server/kern/fiscaal/rapporten.js",
      "server/kern/fiscaal/regel-btw.js",
@@ -4215,6 +4216,7 @@
      "server/kern/kantoorwereld.js",
      "server/kern/kantoorwissen.js",
      "server/kern/kappen.js",
+     "server/kern/kassa/bonlade.js",
      "server/kern/kassa/bonregels.js",
      "server/kern/kassa/herhaling.js",
      "server/kern/ketenchat.js",
@@ -5028,6 +5030,7 @@
      "server/kern/onboarding/vergeten.js",
      "server/kern/ondernemerpoort.js",
      "server/kern/onderneming/aanvraag.js",
+     "server/kern/onderneming/antwoord.js",
      "server/kern/onderneming/beeld.js",
      "server/kern/onderneming/belasting.js",
      "server/kern/onderneming/bestuur-handelingen.js",
@@ -5064,6 +5067,7 @@
      "server/kern/onderneming/oprichting.js",
      "server/kern/onderneming/oprichtingsvoorwaarden.js",
      "server/kern/onderneming/ouderdom.js",
+     "server/kern/onderneming/personeelsbudget.js",
      "server/kern/onderneming/pijplijn-opvolging.js",
      "server/kern/onderneming/pijplijn.js",
      "server/kern/onderneming/plan.js",
@@ -9367,7 +9371,7 @@
     "nodeHoofdversie": 22
    }
   },
-  "bekendePaden": 5789
+  "bekendePaden": 5790
  },
  "gemeten": {
   "schermenMetPad": 552,
@@ -9376,20 +9380,15 @@
   "verwijzingen": 2351,
   "voorvoegsels": 98,
   "basisPaden": 3,
-  "doodPad": 1,
-  "doodPadVerwijzingen": 1
+  "doodPad": 0,
+  "doodPadVerwijzingen": 0
  },
  "basisPadLijst": [
   "/api/appstore",
   "/api/appstore/kantoor",
   "/api/foundation"
  ],
- "doodPad": [
-  {
-   "pad": "/api/onderneming/personeelsbudget",
-   "scherm": "public/apps/onderneming.html"
-  }
- ],
+ "doodPad": [],
  "nietGelezen": [],
  "perPad": [
   {

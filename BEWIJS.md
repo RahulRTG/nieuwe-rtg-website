@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3998 bestanden en 27341 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4001 bestanden en 27347 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3998 |
-| losse beweringen (`test(...)`) | 27341 |
+| toetsbestanden | 4001 |
+| losse beweringen (`test(...)`) | 27347 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 928 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 30 |
-| niets van beide | 343 |
+| niets van beide | 346 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3434 bestanden, 26218 beweringen.
+3435 bestanden, 26222 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3380,6 +3380,7 @@ toets omvalt.
 | `widget-agenda-bronsignaal.test.js` | 4 | genoemd | Agenda bevestigt per domeinroute; een leesactie of handmatige planning is geen mutatie. |
 | `widget-agenda-context.test.js` | 4 | -- | Een widgetverwijzing is geen bron en geeft geen recht: Agenda beslist. |
 | `widget-agenda-revisie.test.js` | 3 | genoemd | De Agenda-bron beslist bij bewaren of de gelezen revisie nog actueel is. |
+| `widget-bestand-bronsignaal.test.js` | 4 | -- | Document transport confirms source changes, not intermediate upload work. |
 | `widget-coordination-sources.test.js` | 4 | -- | Regie mag bronuitval of ongeldige details nooit als bevestigd leeg tonen. Alleen expliciet herproberen leest een mislukte bron opnieuw. |
 | `widget-live-refresh.test.js` | 2 | -- | Begrensd verversen behoudt invoer, pauzeert onzichtbaar en stopt bij ingetrokken toegang. Late antwoorden overleven vernietiging niet. |
 | `widget-native-instances.test.js` | 7 | -- | Native exemplaren delen een appcontract, nooit een uitvoerder of wachtende actie. |
@@ -3474,7 +3475,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-564 bestanden, 1123 beweringen.
+566 bestanden, 1125 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -4000,6 +4001,7 @@ toets omvalt.
 | `widget-agenda-bronsignaal.e2e.js` | 1 | -- | Nieuwe Agenda-bron wordt direct vindbaar in widget en Edge, terwijl vervolgwerk open blijft. |
 | `widget-agenda-hervatten.e2e.js` | 1 | -- | Afspraakwidgets hervatten actuele bronrecords, geen kopie van een kalenderdatum. |
 | `widget-bestand-antwoorden.e2e.js` | 1 | -- | Een laat documentantwoord behoort aan zijn oorspronkelijke openbeurt. |
+| `widget-bestand-bronsignaal.e2e.js` | 1 | -- | Documentwidgets volgen bevestigde kluiswijzigingen terwijl een ander document open blijft. |
 | `widget-bestand-hervatten.e2e.js` | 1 | -- | Documentwidgets openen de echte kluisbron; geen tweede editor of opslag. |
 | `widget-edge-binding.e2e.js` | 1 | -- | Real Edge register, Blikveld, runtime and Rahul projection; probe module. |
 | `widget-native-close.e2e.js` | 1 | -- | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
@@ -4008,6 +4010,7 @@ toets omvalt.
 | `widget-notitie-bronsignaal.e2e.js` | 1 | -- | Een bewaarde notitie vernieuwt de twee echte bronwidgets zonder de editor te verlaten. |
 | `widget-notitie-hervatten.e2e.js` | 1 | -- | Brongebonden hervatten met echte accountopslag, frames en conflicten. |
 | `widget-notitie-invoer.e2e.js` | 1 | -- | Echte bronbewaring, met uitsluitend de ontvangst van het antwoord vertraagd. |
+| `widget-regie-hulpzaak.e2e.js` | 1 | -- | Regie draagt de gekozen bronzaak over aan bestaande hulp, nooit een toevallige eerste zaak. |
 | `widget-reisaanvraag.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reiswijzer.e2e.js` | 1 | -- | Een laat bronantwoord mag het inmiddels gekozen aanbod niet overschrijven. |

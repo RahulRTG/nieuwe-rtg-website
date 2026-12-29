@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**84 bundels, 564 delen, 10 zonder onderwerp.**
+**84 bundels, 565 delen, 11 zonder onderwerp.**
 
 ## `apps/agenda/app.js`
 
@@ -159,11 +159,12 @@ omlaag.
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 2 delen, 208 regels in de delen
+`public/apps/bestanden/app/` -- 3 delen, 218 regels in de delen, waarvan 1 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|
-| `01-overzicht.js` | Documents presentation and transport; lifecycle meaning belongs to the server |
+| `00-transport.js` | Documents presentation and transport; lifecycle meaning belongs to the server |
+| `01-overzicht.js` | -- |
 | `02-upload-bediening.js` | uploaden: kiezen of slepen; groot gaat in stukken |
 
 ## `apps/bestanden/paneel.js`
@@ -675,7 +676,7 @@ omlaag.
 
 ## `shared/basis.js`
 
-`public/shared/basis/` -- 13 delen, 953 regels in de delen
+`public/shared/basis/` -- 13 delen, 958 regels in de delen
 
 | deel | onderwerp |
 |---|---|

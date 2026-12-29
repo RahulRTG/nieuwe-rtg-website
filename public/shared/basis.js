@@ -729,8 +729,9 @@
       if (gidsFocus && gidsFocus.isConnected) gidsFocus.focus({ preventScroll: true });
       gidsFocus = null;
     }
-    function openGids() {
-      if (sheet && sheet.isConnected) return;
+    function openGids(opties) {
+      var zaak = opties && typeof opties.zaak === 'string' ? opties.zaak : '';
+      if (sheet && sheet.isConnected) { if (!zaak) return; sluit(); }
       gidsFocus = document.activeElement;
       sheet = document.createElement(ds ? 'dialog' : 'section');
       sheet.className = 'bss-sheet' + (ds ? ' ds-basis__gids ds-dialoog' : '');
@@ -762,7 +763,7 @@
           sheet.appendChild(tip);
         })
         .catch(function () { if (actueel()) sheet.querySelector('.bss-wat').textContent = 'De uitleg is er zo weer; sluit dit venster en probeer opnieuw.'; });
-      hulplaag();
+      hulplaag(zaak);
     }
 
     /* De hulplaag (4b) staat in ./basis-02b.js: dit bestand ging er met 15,6 KB
@@ -813,10 +814,10 @@
       b.addEventListener('click', doe);
       return b;
     }
-    function hulplaag() {
+    function hulplaag(zaak) {
       if (!tok() || !sheet) return;
       var blok = el('div', 'bss-hulp');
-      blok._token = tok(); blok._sheet = sheet;
+      blok._token = tok(); blok._sheet = sheet; blok._zaak = zaak || '';
       blok.appendChild(el('b', null, 'Hulp nodig?'));
       sheet.appendChild(blok);
       Promise.all([
@@ -879,6 +880,10 @@
       var lopend = ((mijn && mijn.zaken) || []).filter(function (z) {
         return z.stand !== 'opgelost' && z.stand !== 'gesloten';
       });
+      if (blok._zaak) {
+        lopend = lopend.filter(function (z) { return z.id === blok._zaak; });
+        if (!lopend.length) blok.appendChild(el('p', null, 'Deze zaak is niet meer beschikbaar in uw lopende zaken.'));
+      }
       lopend.slice(0, 3).forEach(function (z) {
         var r = el('div', 'bss-zaak');
         r.appendChild(el('i', null, z.id + ' / ' + z.standNaam));
@@ -909,7 +914,7 @@
          geen weglating). Een mens vragen staat er al; dat is een ondergrens
          (kern/service/mens.js). Een eigen scherm, want deze la verdwijnt zodra
          je navigeert, en een gesprek dat daarmee wegvalt is erger dan geen knop. */
-      if (bel && bel.mag && bel.mag.mag) {
+      if (bel && bel.mag && bel.mag.mag && (!blok._zaak || lopend.length)) {
         rij.appendChild(knop(null, 'Bel RTG', function () {
           var z = lopend.length ? ('?zaak=' + encodeURIComponent(lopend[0].id)) : '';
           location.href = '/apps/service-bel.html' + z;

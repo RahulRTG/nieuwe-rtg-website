@@ -137,6 +137,7 @@
   </section>
   <h2 class="night-title">Voor u gevonden</h2>
   <div class="chips" id="keukens"></div>
+  <p id="zaakStatus" role="status"></p>
   <div class="lijst" id="lijst"></div>
 </main>
 
@@ -203,14 +204,22 @@ if (window.RTGUitvoer) RTGUitvoer.bron(() => ({
 }));
 async function laad(){
   let d;
-  try { d = await api('/api/foodcourt'); } catch(e){ $('#lijst').innerHTML = '<div class="leeg">'+esc(e.message)+'</div><button class="terug" id="zoekOpnieuw">Opnieuw laden</button>'; $('#zoekOpnieuw').addEventListener('click',laad); return; }
-  ALLE = d.restaurants || [];
+  try {
+    d = await api('/api/foodcourt');
+    if (!d || d.ok === false || !Array.isArray(d.restaurants) || !Array.isArray(d.keukens) ||
+        !d.restaurants.every(r => r && typeof r.code === 'string' && typeof r.naam === 'string')) throw new Error('De restaurantlijst kon niet volledig worden gelezen. Probeer opnieuw.');
+  } catch(e){ $('#lijst').innerHTML = '<div class="leeg">'+esc(e.message)+'</div><button class="terug" id="zoekOpnieuw">Opnieuw laden</button>'; $('#zoekOpnieuw').addEventListener('click',laad); return; }
+  ALLE = d.restaurants;
   $('#keukens').innerHTML = '<button class="chip'+(keuken===''?' aan':'')+'" data-k="">Alle keukens</button>' +
     (d.keukens||[]).map(k => '<button class="chip'+(keuken===k?' aan':'')+'" data-k="'+esc(k)+'">'+esc(k)+'</button>').join('');
   $('#keukens').querySelectorAll('.chip').forEach(b => b.addEventListener('click', () => { keuken = b.dataset.k; RTGDinnerIntent.changed(); tekenRestaurants(); }));
   tekenRestaurants();
-  const doel = CAMPAGNE && CAMPAGNE.open && $('#lijst').querySelector('.resto[data-code="' + CSS.escape(CAMPAGNE.zaak) + '"]');
-  if (doel) { CAMPAGNE.open = false; openResto(doel.dataset); }
+  if (CAMPAGNE && CAMPAGNE.open) {
+    const doel = ALLE.find(r => r.code === CAMPAGNE.zaak);
+    CAMPAGNE.open = false;
+    if (doel) openResto(doel);
+    else $('#zaakStatus').textContent = 'Het gekozen restaurant is niet beschikbaar in de actuele restaurantlijst. U kunt zelf een ander restaurant kiezen.';
+  }
 }
 function tekenRestaurants(){
   const q = zoek.toLowerCase();
@@ -238,6 +247,7 @@ function contextZet(v){
   tekenRestaurants(); if (HUIDIG && $('#blad').classList.contains('open')) laadTijden();
 }
 function openResto(ds){
+  $('#zaakStatus').textContent = '';
   HUIDIG = ds.code; DATUM = DATUM && DATUM >= datumVandaag() ? DATUM : datumVandaag();
   $('#bladNaam').textContent = ds.naam; $('#bladMeta').textContent = ds.keuken;
   $('#bladDeal').innerHTML = ds.deal ? '<span class="deal">'+esc(ds.deal)+'</span>' : '';
@@ -314,7 +324,15 @@ async function reserveer(){
 $('#rSubmit').addEventListener('click',reserveer);
 $('#rCheck').addEventListener('click',controleer);
 $('#rRetry').addEventListener('click',laadTijden);
-$('#bladTerug').addEventListener('click',() => { if (!bezig) { $('#blad').classList.remove('open'); const b = $('#lijst').querySelector('[data-code="'+HUIDIG+'"]'); if(b) b.focus(); } });
+$('#bladTerug').addEventListener('click',() => {
+  if (bezig) return;
+  $('#blad').classList.remove('open');
+  requestAnimationFrame(() => {
+    if ($('#blad').classList.contains('open')) return;
+    const b = $('#lijst').querySelector('[data-code="'+CSS.escape(HUIDIG)+'"]');
+    (b || $('#avondZoek')).focus();
+  });
+});
 $('#rDatum').addEventListener('change',() => { DATUM = $('#rDatum').value; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rMin').addEventListener('click',() => { AANTAL = Math.max(1,AANTAL-1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });
 $('#rPlus').addEventListener('click',() => { AANTAL = Math.min(20,AANTAL+1); $('#rAantal').textContent = AANTAL; RTGDinnerIntent.changed(); laadTijden(); });

@@ -222,6 +222,32 @@ test('HTTP-200 without a confirmed task revision never checks the task and a rer
     await post('/api/notities/vink',{id:note.id,index:0,af:false,revisie:source.revisie});
   } finally { await ctx.close(); }
 });
+test('lost task response requires a reread and never resends the already committed action', { skip }, async () => {
+  const ctx=await context(), page=await ctx.newPage();
+  let release, arrived, calls=0;
+  const gate=new Promise(resolve=>{release=resolve;}), started=new Promise(resolve=>{arrived=resolve;});
+  try {
+    await page.route('**/api/notities/vink',async route=>{
+      calls++; arrived(); await gate;
+      await route.fetch(); await route.abort('failed');
+    });
+    await open(page);
+    const check=page.locator('.wd-favorites [data-widget="notities"] input[type="checkbox"]').first();
+    await check.click(); await started;
+    assert.equal(await check.isDisabled(),true,'pending action disables task controls');
+    release(); await page.waitForSelector('.wd-favorites .wd-widget-warning[role="alert"]');
+    assert.equal(await check.isChecked(),false,'a lost answer is not success');
+    assert.equal(await check.isDisabled(),true,'uncertain action cannot be submitted again');
+    assert.equal((await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id).items[0].af,true,'the original write really committed');
+    await page.locator('.wd-favorites [data-widget="notities"]').getByRole('button',{name:'Probeer opnieuw',exact:true}).click();
+    await page.waitForFunction(()=>{const n=document.querySelector('.wd-favorites [data-widget="notities"] input[type="checkbox"]');return n&&n.checked&&!n.disabled;});
+    assert.equal(calls,1,'recovery only reads the source');
+  } finally {
+    release(); await ctx.close();
+    const source=(await post('/api/notities/mijn')).eigen.find(x=>x.id===note.id);
+    if(source.items[0].af) await post('/api/notities/vink',{id:note.id,index:0,af:false,revisie:source.revisie});
+  }
+});
 test('Foundation widgets read the chosen family profile without a paid member account', { skip }, async () => {
   /* Een gezin hangt aan een (gratis, gekeurd) ouderaccount: test/gezinaccount.js.
      De keuring vraagt de demo, dus deze subtoets krijgt een eigen server met de

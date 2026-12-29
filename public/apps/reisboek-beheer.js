@@ -4,7 +4,10 @@
    en daarin de route, verblijven, documenten en het programma bijhouden. Dit
    is wat het lid zelf vastlegt, geen reservering bij een vervoerder of hotel. */
 function maak(c){
-  let actief='';
+  let actief='',beurt=0;
+  const huidig=t=>t.beurt===beurt&&t.id===actief&&c.$('#rbBeheer').open;
+  function invoer(){return Object.fromEntries([...c.$('#rbBeheerInhoud').querySelectorAll('form[data-lijst]')].map(f=>[f.dataset.lijst,Object.fromEntries(new FormData(f))]));}
+  function herstel(waarden){c.$('#rbBeheerInhoud').querySelectorAll('form[data-lijst]').forEach(f=>{for(const n of f.querySelectorAll('input[name]'))if(waarden[f.dataset.lijst]&&Object.hasOwn(waarden[f.dataset.lijst],n.name))n.value=waarden[f.dataset.lijst][n.name]});}
   const veld=(label,naam,extra)=>'<label class="ds-veldlabel">'+label+'<input class="ds-invoer" name="'+naam+'"'+(extra||'')+'></label>';
   const groep=inhoud=>'<div class="ds-veldgroep">'+inhoud+'</div>';
   const opslaan=tekst=>'<div><button class="ds-knop ds-knop--primair" type="submit">'+tekst+'</button></div>';
@@ -29,12 +32,31 @@ function maak(c){
     if(w.RTGReisboekAanvragen)w.RTGReisboekAanvragen(vak.querySelector('[data-reis-aanvraag]'),r,c.api);
     vak.querySelector('[data-terug-beheer]').addEventListener('click',()=>open(''));
     vak.querySelector('[data-reis-weg]').addEventListener('click',async()=>{if(!confirm('Deze reis uit uw reisboek verwijderen? Bestaande aanvragen bij het reisbureau blijven staan.'))return;try{await c.api('/api/member/rechterhand/reis/weg',{id:r.id});actief='';c.meld('De reis is verwijderd.');await c.herlaad(true)}catch(err){c.meld(err.message)}});
-    vak.querySelectorAll('form[data-lijst]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const fd=new FormData(e.currentTarget),body={reisId:r.id,lijst:e.currentTarget.dataset.lijst};for(const [k,v] of fd)body[k]=v;const b=e.currentTarget.querySelector('button[type="submit"]');b.disabled=true;try{await c.api('/api/member/rechterhand/reis/item',body);c.meld('Toegevoegd aan uw reis.');await c.herlaad(true)}catch(err){c.meld(err.message);b.disabled=false}}));
+    vak.querySelectorAll('form[data-lijst]').forEach(f=>f.addEventListener('submit',async e=>{
+      e.preventDefault();const fd=new FormData(e.currentTarget),body={reisId:r.id,lijst:e.currentTarget.dataset.lijst};
+      for(const [k,v] of fd)body[k]=v;
+      const b=e.currentTarget.querySelector('button[type="submit"]');if(b.disabled)return;
+      const ticket={id:actief,beurt,submitted:{[body.lijst]:Object.fromEntries(fd)}};b.disabled=true;
+      try{
+        const d=await c.api('/api/member/rechterhand/reis/item',body);
+        if(!huidig(ticket))return;
+        if(!d||d.ok!==true||d.error||!d.item||typeof d.item.id!=='string')throw new Error('Geen bevestiging ontvangen. Controleer uw reis voordat u opnieuw toevoegt.');
+        c.meld('Toegevoegd aan uw reis.');await c.herlaad(ticket);
+      }catch(err){if(huidig(ticket)){c.meld(err.message);b.disabled=false}}
+    }));
     vak.querySelectorAll('[data-item-weg]').forEach(b=>b.addEventListener('click',async()=>{try{await c.api('/api/member/rechterhand/reis/item/weg',{reisId:r.id,lijst:b.dataset.lijst,itemId:b.dataset.itemWeg});await c.herlaad(true)}catch(err){c.meld(err.message)}}));
   }
-  function open(id){const dialoog=c.$('#rbBeheer'),vak=c.$('#rbBeheerInhoud');actief=id||'';const r=(c.boek().reizen||[]).find(x=>x.id===actief);r?bestaand(vak,r):nieuw(vak);if(w.RTGReisboekContext)w.RTGReisboekContext.zet(r);if(!dialoog.open)dialoog.showModal()}
+  function open(id){const dialoog=c.$('#rbBeheer'),vak=c.$('#rbBeheerInhoud');beurt++;actief=id||'';const r=(c.boek().reizen||[]).find(x=>x.id===actief);r?bestaand(vak,r):nieuw(vak);if(w.RTGReisboekContext)w.RTGReisboekContext.zet(r);if(!dialoog.open)dialoog.showModal()}
   function bind(){c.$$('#inhoud [data-beheer]').forEach(b=>b.addEventListener('click',()=>open('')));c.$$('#inhoud [data-open-reis]').forEach(b=>b.addEventListener('click',()=>open(b.dataset.openReis)))}
-  function ververs(){if(c.$('#rbBeheer').open)open(actief)}
+  function ververs(ticket){
+    if(!c.$('#rbBeheer').open)return;
+    if(!ticket||typeof ticket!=='object'){open(actief);return}
+    if(!huidig(ticket))return;
+    const waarden=invoer();
+    for(const [lijst,velden] of Object.entries(ticket.submitted))for(const [naam,waarde] of Object.entries(velden))if(waarden[lijst]&&waarden[lijst][naam]===waarde)waarden[lijst][naam]='';
+    open(actief);herstel(waarden);
+  }
+  c.$('#rbBeheer').addEventListener('close',()=>{beurt++});
   c.$('[data-beheer-sluit]').addEventListener('click',()=>c.$('#rbBeheer').close());c.$('#rbBeheer').addEventListener('click',e=>{if(e.target===c.$('#rbBeheer'))c.$('#rbBeheer').close()});
   return{open,bind,ververs};
 }

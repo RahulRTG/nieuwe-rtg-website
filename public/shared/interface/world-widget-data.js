@@ -48,7 +48,11 @@
         actions: ['desktop.widget.read', 'desktop.task.check'], permissions: [], state: { persistence: 'session' }
       }, function (ctx) {
         var cache = Object.create(null), pending = Object.create(null), controller = new AbortController();
-        var current = scope(), generation = 0, destroyed = false;
+        var current = scope(), generation = 0, destroyed = false, taskState = 'ready', taskEpoch = 0;
+        function discardNotes() {
+          taskEpoch++;
+          [cache, pending].forEach(function (map) { Object.keys(map).forEach(function (key) { if (key.indexOf('notities:') === 0) delete map[key]; }); });
+        }
         function invalidate() {
           current = scope(); generation++; cache = Object.create(null); pending = Object.create(null);
         }
@@ -59,9 +63,11 @@
         function read(p) {
           if (destroyed) return Promise.reject(changed());
           if (current !== scope()) invalidate();
-          var epoch = generation;
+          var epoch = generation, noteEpoch = taskEpoch;
+          if (p.id === 'notities' && taskState === 'pending') return Promise.reject(new Error('task-busy'));
           function stillCurrent() {
             if (destroyed || epoch !== generation || current !== scope()) throw changed();
+            if (p.id === 'notities' && noteEpoch !== taskEpoch) throw new Error('stale-task-read');
             // Family sources have their own profile boundary above. Member
             // sources must retain the identity captured by the existing runtime.
             if (!family[p.id] && !(ctx.session && typeof ctx.session.unchanged === 'function' && ctx.session.unchanged())) throw changed();
@@ -82,7 +88,14 @@
           if (id === 'onderneming') job = job.then(function (j) { var eigen = (j.ondernemingen || [])[0];
             return eigen ? ctx.request('/api/onderneming/dagbeeld', { id: eigen.id }, { signal: controller.signal }) : { geen: true }; });
           var entry = { fresh: !!p.fresh };
-          var task = job.then(function (j) { stillCurrent(); confirmed(j); var data = Object.assign({}, j, { widgetReadAt: Date.now() });
+          var task = job.then(function (j) { stillCurrent(); confirmed(j);
+            if (id === 'notities') {
+              if (taskState === 'reload') {
+                if (!Array.isArray(j.eigen) || j.gedeeld != null && !Array.isArray(j.gedeeld)) throw new Error('invalid-task-read');
+                taskState = 'ready';
+              }
+            }
+            var data = Object.assign({}, j, { widgetReadAt: Date.now() });
             if (pending[key] === entry) cache[key] = { at: data.widgetReadAt, data: data }; return data; })
             .finally(function () { if (pending[key] === entry) delete pending[key]; });
           entry.task = task; pending[key] = entry; return task;
@@ -93,13 +106,15 @@
             return !!p && typeof p.id === 'string' && Number.isInteger(p.index) && p.index >= 0 && typeof p.af === 'boolean' && Number.isSafeInteger(p.revisie) && p.revisie >= 0;
           }, run: function (p) {
             if (destroyed || !(ctx.session && ctx.session.unchanged && ctx.session.unchanged())) return Promise.reject(changed());
+            if (taskState !== 'ready') return Promise.reject(new Error('task-reread-required'));
+            taskState = 'pending'; discardNotes();
             return ctx.request('/api/notities/vink', { id: p.id, index: p.index, af: p.af, revisie: p.revisie }, { signal: controller.signal })
               .then(function (j) {
                 if (destroyed || !ctx.session.unchanged()) throw changed();
                 confirmed(j);
                 if (j.ok !== true || !Number.isSafeInteger(j.revisie) || j.revisie !== p.revisie + 1) throw new Error('unconfirmed-task');
-                delete cache['notities:0']; return j;
-              }); } }
+                return j;
+              }).finally(function () { taskState = 'reload'; discardNotes(); }); } }
         }, destroy: function () { destroyed = true; invalidate(); controller.abort();
           w.removeEventListener('rtf-session-changed', invalidate); w.removeEventListener('storage', storage); } };
       });

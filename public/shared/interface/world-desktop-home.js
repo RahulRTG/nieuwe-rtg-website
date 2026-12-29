@@ -86,7 +86,8 @@
           var targets = { reisboek: ['reisId', 'reis', /^[a-f0-9]{8}$/], notities: ['noteId', 'notitie', /^nt[a-f0-9]{8}$/],
             bestanden: ['fileId', 'bestand', /^b[a-f0-9]{12}$/], agenda: ['appointmentId', 'afspraak', /^ag[a-f0-9]{8}$/],
             comm: ['conversationId', 'gesprek', /^gsp_[a-f0-9]{16}$/], training: ['trainingId', 'training', /^[a-f0-9]{8}$/],
-            attenties: ['relationId', 'relatie', /^[a-f0-9]{8}$/] };
+            foodcourt: ['restaurantCode', 'zaak', /^[a-zA-Z0-9_-]{1,100}$/],
+            table: ['occasionId', 'gelegenheid', /^[a-f0-9]{8}$/], attenties: ['relationId', 'relatie', /^[a-f0-9]{8}$/] };
           var target = targets[app.id], value = target && action && typeof action === 'object' && action[target[0]];
           var chosen = typeof value === 'string' && target[2].test(value);
           if (runtime.navigation.open(app.url + (chosen ? '?' + target[1] + '=' + value : ''), app.name, 'desktop-catalog') !== false &&

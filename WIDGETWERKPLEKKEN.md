@@ -214,3 +214,78 @@ Het voorstel behoudt de oorspronkelijke ambitie voor alle apps. De eerste keten 
 - De bronapp en widget tonen na uitvoering dezelfde werkelijke uitkomst.
 
 Toekomstige kwalificatie moet deze punten per app en per relevante rol in browserketens bewijzen. De 24 geslaagde deeltests uit dit onderzoek zijn daarvoor een nuttige basis, geen vervanging.
+
+## 8. Afbouwroute vanaf bouwronde 34
+
+Opgesteld op 30 december 2026 op basis van productcommit `f056848d513a7cbe0489fbe2a1132e4ee03833d9` en het bouwverslag. Dit is de uitvoeringsvolgorde voor de resterende scope, geen nieuwe voltooiingsclaim. P0–P3 zijn gedeeltelijk gebouwd; P4 en P5 blijven open. De 34 bouwrondes zeggen niet hoeveel procent van alle hoofdtaakroutes af is.
+
+Het beoogde resultaat: een gebruiker maakt van een reis, gesprek, afspraak of zaak een eigen werkplek. De juiste apps werken op hetzelfde onderwerp, Edge biedt de passende bediening en Rahul helpt binnen de actuele rechten. De gebruiker hoeft gegevens en bedoeling niet bij elke overgang opnieuw in te voeren. Uitvoering en bewaren blijven bij de bestaande domeinen.
+
+### A. Maak de resterende omvang sluitend — eerst
+
+Controleer de actuele canonieke catalogus tegen de oorspronkelijke 313 ingangen. Leg toevoegingen, aliassen en verdwenen ingangen expliciet vast; verklein de oorspronkelijke scope niet stilzwijgend. Gebruik bestaande catalogus-, eigenaars- en bewijsregisters en het bouwverslag, geen tweede appregister.
+
+Leg per ingang vast: bronhouder, hoofdtaak, benodigde rollen, bestaande widgetbediening, ontbrekend domeinwerk, bewaarbeleid, afhankelijkheden, eindproef en bewijscommit. Onderscheid gebouwd, gericht getoetst, volledig gekwalificeerd en geblokkeerd. Alleen een aantoonbare alias mag hetzelfde bewijs delen; een eigen taak of rol vereist eigen dekking.
+
+**Sluitcriterium:** elke oorspronkelijke en actuele ingang heeft een verklaarde plaats en een concrete resterende taak. Daarna kan de omvang per familie worden geraamd. Voor die inventaris is een betrouwbare einddatum of een voltooiingspercentage niet beschikbaar.
+
+### B. Sluit werkidentiteit en herstel voor de aangesloten apps — P0/P1
+
+Rond voor de al aangesloten apps dezelfde basis af: twee afzonderlijke werkstukken, juiste actieve bron voor Edge/Rahul, actuele rechten, conflicten, onzekere uitkomst en hervatten. Controleer per app of tijdelijke invoer, langdurige concepten en opdrachten werkelijk gescheiden blijven. Native exemplaren pas vrijgeven na de eigen app-proef; twee frames bewijzen geen native opslagisolatie.
+
+Concrete vervolgaudit: Food Court heeft nu gerichte navigatie, maar nog geen gekwalificeerde restaurantcontext voor Rahul of nieuwe sessie-/opslaggrenzen. Table publiceert een begrensde objectverwijzing; inhoudelijke toegang door Rahul is daarmee niet bewezen. Bepaal benodigde vervolgstappen vanuit de hoofdtaak en bestaande rechten.
+
+**Sluitcriterium:** per aangesloten app slagen twee-werkstukken-, sessiewissel-, late-antwoorden-, bronuitval- en hervatproeven. Onbewaarde inhoud wordt nooit als bewaard gepresenteerd; onbekende uitvoering leidt eerst naar broncontrole.
+
+### C. Maak de volledige reisketen af — P2
+
+Volg één reis van Rahul-concept via eigen Reisboek, actueel aanbod en expliciete aanvraag naar bevestigde bronstatus, open vragen en opvolging. Sluit nog ontbrekende datum-/duur-/capaciteitscontracten en gevolgen van gewijzigd aanbod. Maak de bestaande pasgrens zichtbaar; een eventuele verruiming van huisbrede voorbereiding is een afzonderlijk productbesluit, geen impliciete toegangsverlening.
+
+**Sluitcriterium:** dezelfde reis blijft herkenbaar na verversen, onderbreken en wisselen van apparaat. Verloren ontvangst leidt niet tot dubbel uitvoeren. Bronuitval, ingetrokken toegang en ontbrekend aanbod hebben bruikbare herstelpaden. Vereiste PostgreSQL-proeven met meerdere processen slagen; lokale JSON- of SQLite-proeven vervangen die niet.
+
+### D. Maak organisatieoverdracht af — P3
+
+Rond Regie, Service en Privékantoor af voor de keten lid → bevoegde medewerker → organisatie → terugkoppeling. Sluit inhoudelijke reacties, ondersteunde besluiten, verantwoordelijkheid, afhankelijkheden en herstel aan op bestaande zaakacties. Leg ontbrekende bronacties bij het domein neer.
+
+**Sluitcriterium:** elke relevante rol kan haar eigen stap uitvoeren en het echte resultaat terugzien. Overdracht verliest geen zaakidentiteit of vervolgwerk. Intrekken van rechten en wisselen van organisatie verbreekt ook oude bediening en context.
+
+### E. Werk alle overige appfamilies af — P4
+
+Gebruik de uitkomsten van A om kleine, sluitbare pakketten te maken. Binnen iedere familie gaat een complete hoofdtaak vóór verdere verbreding. De lanceerbare kern heeft prioriteit; dit schrapt geen overige wereld.
+
+| Volgorde | Familie | Af te sluiten werk |
+|---|---|---|
+| 1 | TravelOS, WorkOS en leveranciers | Overige voorbereidings-, verblijf-, opdracht- en operationele taken; rolgebonden uitvoering en opvolging. |
+| 2 | Geld en commerce | Verzoeken en transacties begrijpen, bevoegd uitvoeren en volgen via de bestaande geldlaag. |
+| 3 | Documenten, communicatie en planning | Bewerken, beoordelen, afstemmen en plannen; conflicten en gevolgen voor gekoppeld werk. |
+| 4 | Overig LivingOS | Eigen volledige taak per app, waaronder Table/Food Court; een restaurantkeuze is nog geen complete gezamenlijke avondplanning. |
+| 5 | Foundation, leren, media, spellen en gereedschap | Eigen leeractiviteit, hulpactiviteit, canvas of sessie; behoud van leeftijds-, profiel-, bewaar- en rechtenregels. |
+
+**Sluitcriterium per ingang:** de acht voorwaarden uit paragraaf 7 zijn bewezen voor de hoofdtaak en relevante rollen. Een kaart, snelkoppeling of algemene iframe-ingang alleen sluit geen ingang af. Onbeschikbare domeinverbindingen blijven als blokkade meetellen.
+
+### F. Bouw de onderscheidende samenwerking — P5
+
+Werk vervolgens concrete samenwerking uit op bestaande bronrelaties:
+
+- Een gewijzigde reis maakt relevante gevolgen voor vervoer, verblijf, Agenda en communicatie zichtbaar. Voorstellen blijven gescheiden van bevestigde afspraken.
+- Een zaak verbindt gesprek, documenten, verantwoordelijke en vervolgstap, zodat het werk bij overdracht niet opnieuw hoeft te worden uitgelegd.
+- Domeinspecifieke alternatieven tonen echte verschillen, aannames en onbekende gevolgen.
+- Loop Fabric levert alleen relevante, geldige lessen voor het huidige doel en de actuele bevoegdheid. Toepassen loopt via het oorspronkelijke domein.
+
+Afhankelijkheden mogen al tijdens C–E worden gebouwd; een samenwerking sluit pas als alle betrokken broncontracten werken. Geen tweede centrale taakadministratie, onbeperkt Rahul-geheugen of afgeleide uitvoeringsrechten.
+
+**Sluitcriterium:** één concrete wijziging raakt aantoonbaar precies de juiste gekoppelde werkzaamheden. De gebruiker kan begrijpen wat verandert, kiezen wat hij uitvoert en de bevestigde uitkomst terugvinden.
+
+### G. Bewijs gebruiksgemak en kwalificeer de release
+
+Meet gebruiksgemak al bij C en D en herhaal dit per familie: dezelfde taak via de bestaande bediening en via widgets. Vergelijk afronding, tijd, opnieuw invoeren, navigatiewissels, fouten, herstel en begrip van bewaard/aangevraagd/bevestigd. Leg per taak de acceptatiegrens vóór de meting vast. Geslaagde codeproeven zijn geen menselijke gebruiksmeting.
+
+Toets relevante formaten en browsers, toetsenbord en toegankelijkheid, lang werk, verbindingverlies, apparaatwisseling en uitvoering onder meerdere processen. Bind de volledige CI, actuele gedragsbewijzen, performance- en stagingcontroles aan één exacte kandidaat. De geblokkeerde lokale voorbereiding uit ronde 34 moet opnieuw worden uitgevoerd zodra de gedeelde vergrendeling vrij is; het rapport van ronde 33 geldt niet voor nieuwere code.
+
+**Eindcriterium:** alle ingangen en hoofdtaakroutes zijn verantwoord, verplichte eindproeven en releasepoorten zijn geslaagd en het gebruiksgemak is aantoonbaar beter. Een onopgeloste bronblokkade blijft open scope. Review en het expliciete integratie-/uitrolbesluit blijven afzonderlijke stappen.
+
+### Voortgang tijdens de afbouw
+
+Elke bouwronde sluit een benoemde hoofdtaak of een noodzakelijke blokkade daarvan. Het bouwverslag vermeldt telkens het gebruikersresultaat, de geraakte oorspronkelijke eisen, het actuele bewijs en wat nog openstaat. Rapporteer aantallen geïnventariseerd, gebouwd, gekwalificeerd en geblokkeerd afzonderlijk; tel eerdere tests niet op tot een fictief platformbewijs.
+
+De eerstvolgende uitvoering is A, gevolgd door de noodzakelijke gaten uit B voor C. Daarna C en D inhoudelijk sluiten, de resterende families volgens E afwerken en F/G per bewezen keten afronden. Voor ontbrekend aanbod, productbesluiten, menselijke metingen of testinfrastructuur wordt de concrete afhankelijkheid vastgelegd; die wachttijd wordt niet als bouwwerk of voltooiing geboekt.

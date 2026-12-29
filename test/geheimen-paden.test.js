@@ -51,3 +51,42 @@ test('gevolgde padselectie weigert onvolledige records en onleesbare UTF-8', () 
     }
   } finally { cp.execFileSync = nativeExec; }
 });
+
+function onvolledig(r) {
+  assert.equal(r.status, 2, 'Ongelezen geselecteerde bron mag geen schone scan geven');
+  assert.match(r.stderr, /ONVOLLEDIG/);
+  assert.doesNotMatch(r.stdout, /schoon/);
+  assert.ok(!r.stderr.includes(sleutel), 'Ook leesfouten mogen geen geheimwaarde tonen');
+}
+test('ontbrekende expliciete invoer wordt zichtbaar geweigerd', t => {
+  const f = fixture(t); onvolledig(f.scan('mist.txt'));
+});
+test('werkboomverwijdering blijft ongelezen tot de index de verwijdering bevat', t => {
+  const f = fixture(t); f.schrijf('weg.txt', 'veilig'); f.git('add', '--all');
+  fs.unlinkSync(path.join(f.root, 'weg.txt')); onvolledig(f.scan());
+  f.git('add', '--all'); assert.equal(f.scan().status, 0);
+});
+for (const doel of ['veilig.txt', 'ontbreekt.txt']) test(`symlink ${doel} wordt niet als gelezen bron aanvaard`, t => {
+  const f = fixture(t); f.schrijf('veilig.txt', 'veilig');
+  fs.symlinkSync(doel, path.join(f.root, 'link.txt')); f.git('add', '--all');
+  onvolledig(f.scan());
+});
+test('een directory in plaats van de geselecteerde bron wordt geweigerd', t => {
+  const f = fixture(t); fs.mkdirSync(path.join(f.root, 'map.txt')); onvolledig(f.scan('map.txt'));
+});
+test('een FIFO wordt zonder blokkeren als onleesbare bron geweigerd', t => {
+  const f = fixture(t); cp.execFileSync('mkfifo', [path.join(f.root, 'pijp.txt')]);
+  const r = cp.spawnSync(process.execPath, ['scripts/geheimen.js', 'pijp.txt'], { cwd: f.root, encoding: 'utf8', timeout: 5000 });
+  assert.equal(r.error, undefined, 'Scanner mag niet op een niet-reguliere bron blijven wachten');
+  onvolledig(r);
+});
+test('gedeeltelijke scan meldt zowel gevonden patroon als ontbrekende bron', t => {
+  const f = fixture(t); f.schrijf('bron.txt', sleutel);
+  const r = f.scan('bron.txt', 'mist.txt'); onvolledig(r); assert.match(r.stderr, /LEK/);
+});
+test('leesfout na openen geeft geen succes en lekt geen foutberichtinhoud', t => {
+  const f = fixture(t); f.schrijf('bron.txt', 'veilig');
+  f.schrijf('leesfout.cjs', `const fs=require('node:fs');const read=fs.readFileSync;fs.readFileSync=function(p,...args){if(typeof p==='number'||String(p).endsWith('bron.txt')){const e=new Error(${JSON.stringify(sleutel)});e.code='EIO';throw e;}return read.call(this,p,...args);};`);
+  const r = cp.spawnSync(process.execPath, ['--require', './leesfout.cjs', 'scripts/geheimen.js', 'bron.txt'], { cwd: f.root, encoding: 'utf8' });
+  onvolledig(r);
+});

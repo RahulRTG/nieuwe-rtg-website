@@ -1391,3 +1391,32 @@ Beide mutaties brengen regelsplitsing terug na de gedeelde padlezer. De
 scanner-mutatie wordt door de synthetische lekgevallen gedetecteerd. De
 canonieke mutatieregistratie bewaart de nieuwe bronbinding; de vorige
 capture-meting blijft historisch beschreven.
+
+
+## Onvolledige geheimenscan wordt geen schoon bewijs
+
+De scanner sloeg iedere leesfout stil over. Acht nieuwe tegenproeven op
+`40caf2971` bevestigen dat ontbrekende invoer, een werkboomverwijdering,
+symlinks, een directory en een geïnjecteerde leesfout geen betrouwbaar oordeel
+opleveren; een FIFO bleef bovendien wachten tot de testtimeout. De oude ronde
+blijft bewaard in `.release/cure/secret-read-before.tap` (spec-uitvoer ondanks
+bestandsnaam): twintig groen, acht rood.
+
+De bestaande scanner opent nu een reguliere bron via één descriptor, zonder
+de laatste symlink te volgen en zonder op een FIFO te blokkeren. Ongelezen
+invoer wordt afzonderlijk gemeld en geeft exit 2, ook wanneer elders een patroon
+is gevonden. Een volledig gelezen scan met een patroon behoudt exit 1. De
+foutmelding bevat geen inhoud of foutbericht van de bron. Een verwijdering in
+de werkboom blijft onbekend zolang het bestand in de Git-index staat; na
+vastlegging van de verwijdering behoort het niet meer tot die indexselectie.
+De bestaande patroon-, lockfile- en binaire uitsluitingen blijven gelijk.
+
+104 gecombineerde scanner-, pad-, invoerspoor-, delta- en capturetoetsen slagen
+zonder skips op Node 26.15.1 (`.release/cure/secret-read-after.tap`). Dit is
+begrensde bescherming tegen onterecht schoon verklaarde metingen, geen algemene
+geheimendekking, bestandssysteemsandbox of garantie tegen gelijktijdige
+inhoudswijziging. De voorafinspectie meldt onvoldoende algemene architectuur-
+en HTTP-toetscontext; volledige CI blijft nodig. Geen relevante productlaag
+kan door deze reparatie worden samengevoegd of verwijderd; alleen het
+misleidende succespad vervalt. Onafhankelijke examens en langetermijneffecten
+blijven afzonderlijke, open onderdelen van CURE.

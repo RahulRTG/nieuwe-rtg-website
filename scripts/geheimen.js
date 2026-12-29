@@ -36,11 +36,24 @@ function bestanden() {
 
 const wortel = path.join(__dirname, '..');
 let vondsten = 0;
+let ongelezen = 0;
 for (const rel of bestanden()) {
   if (OVERSLAAN.test(rel) || BINAIR.test(rel)) continue;
   const pad = path.isAbsolute(rel) ? rel : path.join(wortel, rel);
-  let tekst;
-  try { tekst = fs.readFileSync(pad, 'utf8'); } catch (e) { continue; }
+  let tekst, fd;
+  try {
+    // Lees alleen reguliere bestanden via dezelfde descriptor. Volg geen
+    // symlink en wacht niet op een FIFO die nooit broncode kan zijn.
+    fd = fs.openSync(pad, fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW | fs.constants.O_NONBLOCK);
+    if (!fs.fstatSync(fd).isFile()) throw new Error('Geen reguliere bron');
+    tekst = fs.readFileSync(fd, 'utf8');
+  } catch (e) {
+    console.error('ONVOLLEDIG  ' + JSON.stringify(rel) + '  (bron niet gelezen)');
+    ongelezen++;
+    continue;
+  } finally {
+    if (fd !== undefined) fs.closeSync(fd);
+  }
   if (tekst.indexOf('\x00') !== -1) continue; // binair bestand: overslaan
   const regels = tekst.split('\n');
   for (let i = 0; i < regels.length; i++) {
@@ -55,6 +68,10 @@ for (const rel of bestanden()) {
 
 if (vondsten) {
   console.error('\n' + vondsten + ' mogelijk geheim(en) in de broncode. Haal ze eruit (en roteer de sleutel) voordat je pusht.');
-  process.exit(1);
 }
+if (ongelezen) {
+  console.error('\n' + ongelezen + ' geselecteerde bron(nen) niet gelezen; scan is onvolledig.');
+  process.exit(2);
+}
+if (vondsten) process.exit(1);
 console.log('secret-scan: schoon (geen sleutels of tokens in de getrackte bestanden).');

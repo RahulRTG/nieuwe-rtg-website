@@ -1459,3 +1459,13 @@ skips na integratie. Bronnen, aantallen en het niet-wijzigen-oordeel staan in
 `.release/cure/intelligence-assessment.json`; de proefuitvoer staat in
 `intelligence-integrated-tests.tap`. Dit kwalificeert de gebruikte invoer en
 begrensde controles, niet alle 22 CURE-vermogens of onafhankelijke goedkeuring.
+
+
+De volledige voorbereiding van `3d7cf916b` slaagde op negentien poorten maar
+zakte in de registerpoort: 876 van 878 toetsen slaagden, twee Loop Fabric-
+projecties liepen achter omdat zij SYMBOLEN lezen. De mislukte ronde
+`d0f1628e-d9f5-4e59-a4e5-96f9e7104c61` blijft bewaard. COVERAGE en
+EXECUTION-MATRIX zijn daarna via hun bestaande producenten vernieuwd;
+alle zes gerichte coverage/execution-toetsen slagen. Geen beleid, norm of
+productbron is voor deze correctie veranderd. Deze gerichte ronde vervangt
+niet de vereiste volledige voorbereiding van de volgende kandidaat.

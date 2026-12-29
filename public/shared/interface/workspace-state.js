@@ -46,6 +46,10 @@
       validators[id] = typeof validator === 'function' ? validator : null;
       persist[id] = persistence || manifest.state.persistence;
     }
+    function unregister(id) {
+      delete data.module[id]; delete validators[id]; delete persist[id];
+      emit('module', id, {}, 'instance-removed');
+    }
     function moduleSet(id, patch, reason) {
       if (!Object.prototype.hasOwnProperty.call(data.module, id)) throw new Error('Onbekend module-statevak: ' + id);
       var next = samen(data.module[id], patch || {}), valid = validators[id];
@@ -63,7 +67,7 @@
         workspace: get('workspace'), module: get('module', id) }) : {};
     }
     function subscribe(fn) { listeners.push(fn); return function () { var i = listeners.indexOf(fn); if (i >= 0) listeners.splice(i, 1); }; }
-    return { scopes: SCOPE.slice(), get: get, hostSet: hostSet, registerModule: register,
+    return { scopes: SCOPE.slice(), get: get, hostSet: hostSet, registerModule: register, unregisterModule: unregister,
       module: moduleApi, view: view, subscribe: subscribe,
       destroy: function () { listeners.length = 0; validators = Object.create(null); data.module = Object.create(null); } };
   };

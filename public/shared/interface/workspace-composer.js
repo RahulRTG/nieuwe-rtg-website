@@ -62,6 +62,10 @@
         b.textContent = item.title + (hidden ? ' toevoegen' : ' verbergen');
         b.dataset.ssAction = hidden ? 'show' : 'hide'; b.dataset.ssModuleId = id;
         o.editorList.appendChild(b);
+        if (m.multipleInstances && id !== m.id) {
+          var close = document.createElement('button'); close.type = 'button';
+          close.textContent = item.title + ' sluiten'; close.dataset.widgetClose = id; o.editorList.appendChild(close);
+        }
       });
       o.bank.toggleAttribute('data-ss-editing', editing); o.editor.hidden = !editing;
       if (runtime.blueprints && typeof runtime.blueprints.templates === 'function') {
@@ -81,6 +85,14 @@
         b.setAttribute('aria-pressed', b.dataset.ssAction === 'density-' + layout.density ? 'true' : 'false');
       });
     }
+    function closeClick(event) {
+      var b = event.target.closest('[data-widget-close]'); if (!b) return;
+      if (!w.confirm('Dit werkstuk sluiten? Niet-bewaarde invoer gaat verloren. Bewaarde brongegevens blijven bestaan.')) return;
+      var id = b.dataset.widgetClose; if (!runtime.removeInstance(id)) return;
+      layout = continuity.forget(id); save(); draw(state, editing);
+      var next = o.editorList.querySelector('button'); if (next) next.focus();
+    }
+    if (o.editorList.addEventListener) o.editorList.addEventListener('click', closeClick);
     function move(id, richting) {
       var i = layout.order.indexOf(id), j = i + richting; if (i < 0 || j < 0 || j >= layout.order.length) return;
       if (vast(id) || vast(layout.order[j])) return;   // een vaste module verschuift niet, en niets schuift eroverheen
@@ -123,7 +135,7 @@
       active: function () { return layout.active || runtime.active(); }, activeOrFirst: activeOrFirst,
       applyBlueprint: blueprint, applyTemplate: template,
       sync: function () { if (syncBegonnen) return Promise.resolve(layout); syncBegonnen = true; return continuity.sync(runtime.ids()); },
-      destroy: function () { continuity.destroy(); recovery.destroy(); if (dropPanel) dropPanel.destroy(); }
+      destroy: function () { if (o.editorList.removeEventListener) o.editorList.removeEventListener('click', closeClick); continuity.destroy(); recovery.destroy(); if (dropPanel) dropPanel.destroy(); }
     };
   };
 })(window);

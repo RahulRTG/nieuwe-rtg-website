@@ -817,7 +817,7 @@ omlaag.
 
 ## `shared/interface/workspace-runtime.js`
 
-`public/shared/interface/workspace-runtime/` -- 2 delen, 144 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/workspace-runtime/` -- 2 delen, 156 regels in de delen, waarvan 2 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

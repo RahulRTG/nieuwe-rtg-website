@@ -11,13 +11,13 @@
       });
     }
     function contextVoor(mid, status) {
-      function unchanged() { return !dood && identity.sameSession(); }
+      function unchanged() { return !dood && !!defs[mid] && identity.sameSession(); }
       var type = defs[mid].manifest.id, vak = state.module(mid), ctx = { id: type, instanceId: mid, manifest: defs[mid].manifest, services: o.services || {},
-        context: contextEngine.get, session: Object.freeze({ unchanged: unchanged }), intents: w.RTGWorkspaceIntents({ identity: { sameSession: unchanged, headers: identity.headers }, instanceId: defs[mid].manifest.multipleInstances ? id.replace('rtg-workspace', 'widget-native') + '-' + Object.keys(defs).indexOf(mid) : undefined }),
-        state: { get: vak.get, set: vak.set, snapshot: function () { return state.view(mid); } }, request: aanvraag,
-        open: function (url, title) { return navigation.open(url, title, mid); },
+        context: contextEngine.get, session: Object.freeze({ unchanged: unchanged }), intents: w.RTGWorkspaceIntents({ identity: { sameSession: unchanged, headers: identity.headers }, instanceId: defs[mid].manifest.multipleInstances ? id.replace('rtg-workspace', 'widget-native') + '-' + ordinals[mid].scope : undefined }),
+        state: { get: vak.get, set: vak.set, snapshot: function () { return state.view(mid); } }, request: function (url, body, extra) { return !dood && defs[mid] ? aanvraag(url, body, extra) : Promise.reject(new Error('Workspace niet beschikbaar.')); },
+        open: function (url, title) { if (dood || !defs[mid]) return false; return navigation.open(url, title, mid); },
         permission: function (p) { return policy.allowed(p, type); },
-        setStatus: function (tekst, toon) { status.textContent = String(tekst || ''); status.dataset.tone = toon || 'quiet'; },
+        setStatus: function (tekst, toon) { if (dood || !defs[mid]) return; status.textContent = String(tekst || ''); status.dataset.tone = toon || 'quiet'; },
         events: { publish: function (type, data) { return broker.publish(type, data, mid, false); },
           subscribe: function (type, fn) { return broker.subscribe(mid, type, fn, false); } },
         actions: { run: function (actionId, data, target) { return broker.run(mid, actionId, data, target); } } };
@@ -41,9 +41,9 @@
     }
     function instance(mid) {
       var def = defs[mid]; if (!def) return null;
-      var m = def.manifest, siblings = Object.keys(defs).filter(function (iid) { return defs[iid].manifest === m; });
+      var m = def.manifest;
       return { id: mid, moduleId: m.id, manifest: m,
-        title: m.title + (siblings.length > 1 ? ' ' + (siblings.indexOf(mid) + 1) : '') };
+        title: m.title + (counts[m.id] > 1 ? ' ' + ordinals[mid].label : '') };
     }
     function mount(container, order) {
       if (dood) return [];
@@ -65,12 +65,22 @@
       if (verwerkt) { actief = mid; toepassen(orchestrator.layout()); }
       return verwerkt;
     }
+    function removeInstance(mid) {
+      var def = defs[mid], item = mounted[mid];
+      if (dood || (gestartIngelogd ? !identity.sameSession() : identity.authenticated()) || !def || !def.manifest.multipleInstances || mid === def.manifest.id || def.manifest.pinned) return false;
+      retired[mid] = true; delete defs[mid]; delete mounted[mid];
+      broker.removeInstance(mid); orchestrator.unregister(mid); state.unregisterModule(mid);
+      if (item) { item.destroy(); item.root.remove(); }
+      if (actief === mid) actief = Object.keys(mounted).find(function (iid) { return !mounted[iid].root.hidden; }) || null;
+      state.hostSet('workspace', { active: actief, layout: orchestrator.layout() }, 'instance-removed');
+      toepassen(orchestrator.layout()); return true;
+    }
     function destroy() {
       dood = true; Object.keys(mounted).forEach(function (mid) { mounted[mid].destroy(); mounted[mid].root.remove(); });
       broker.destroy(); orchestrator.destroy(); navigation.destroy(); session.destroy(); state.destroy();
       defs = Object.create(null); mounted = Object.create(null);
     }
-    return { version: SDK.version, id: id, register: registreer, instance: instance, mount: mount, setState: setState, dispatch: dispatch,
+    return { version: SDK.version, id: id, register: registreer, instance: instance, removeInstance: removeInstance, mount: mount, setState: setState, dispatch: dispatch,
       setActive: function (mid) { if (mounted[mid]) { actief = mid; setState(surface, mid); } return actief; },
       setHidden: function (mid, hidden) { if (mounted[mid]) { mounted[mid].setHidden(hidden); toepassen(orchestrator.layout()); } },
       ids: function () { return Object.keys(defs).filter(function (mid) { return zichtbaar(defs[mid]); }); },

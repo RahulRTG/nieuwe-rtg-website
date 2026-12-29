@@ -20,7 +20,7 @@
     if (fout) throw new Error('Workspace-berichten mogen geen geheimen dragen.'); return uit;
   }
   w.RTGWorkspaceBroker = function (opties) {
-    var o = opties || {}, acties = Object.create(null), luisteraars = Object.create(null), pending = Object.create(null), dood = false;
+    var o = opties || {}, acties = Object.create(null), luisteraars = Object.create(null), pending = Object.create(null), retired = Object.create(null), dood = false;
     var registries = o.registries, policy = o.policy;
     function def(id) { return typeof o.definition === 'function' ? o.definition(id) : null; }
     function moduleId(id) { var d = def(id); return d ? d.manifest.id : id; }
@@ -36,7 +36,7 @@
       return bekend || { version: 1 };
     }
     function publish(type, data, bron, intern) {
-      var definitie = def(bron); if (dood || !SDK.isEvent(type) || (!intern && typeof o.unchanged === 'function' && !o.unchanged())) return false;
+      var definitie = def(bron); if (dood || retired[bron] || !SDK.isEvent(type) || (!intern && typeof o.unchanged === 'function' && !o.unchanged())) return false;
       if (!intern && (!definitie || definitie.manifest.events.publishes.indexOf(type) < 0))
         throw new Error('Module ' + bron + ' declareert publicatie ' + type + ' niet.');
       var schema = eventSchema(type), actor = policy && policy.actor ? policy.actor() : {};
@@ -45,14 +45,14 @@
         actorId: actor && actor.id || null, payload: kopie(data) };
       if (Object.freeze) Object.freeze(event);
       (luisteraars[type] || []).slice().forEach(function (x) {
-        try { x.fn(event); } catch (e) { meld('event:' + type + ':' + x.owner, e); }
+        try { if (!retired[x.owner]) x.fn(event); } catch (e) { meld('event:' + type + ':' + x.owner, e); }
       });
       if (typeof o.observe === 'function') { try { o.observe(event); } catch (e) { meld('event-observer:' + type, e); } }
       return true;
     }
     function subscribe(owner, type, fn, intern) {
       var definitie = def(owner);
-      if (!SDK.isEvent(type) || typeof fn !== 'function') throw new TypeError('Ongeldig workspace-abonnement.');
+      if (dood || retired[owner] || !SDK.isEvent(type) || typeof fn !== 'function') throw new TypeError('Ongeldig workspace-abonnement.');
       if (!intern && (!definitie || definitie.manifest.events.subscribes.indexOf(type) < 0))
         throw new Error('Module ' + owner + ' declareert abonnement ' + type + ' niet.');
       eventSchema(type); var rij = luisteraars[type] || (luisteraars[type] = []), x = { owner: owner, fn: fn }; rij.push(x);
@@ -60,7 +60,7 @@
     }
     function registerAction(owner, actionId, spec) {
       var definitie = def(owner), s = spec || {};
-      if (!definitie || definitie.manifest.actions.indexOf(actionId) < 0)
+      if (dood || retired[owner] || !definitie || definitie.manifest.actions.indexOf(actionId) < 0)
         throw new Error('Module ' + owner + ' declareert actie ' + actionId + ' niet.');
       var bindings = acties[actionId] || (acties[actionId] = Object.create(null));
       if (bindings[owner]) throw new Error('Dubbele workspace-actie: ' + actionId);
@@ -81,7 +81,7 @@
     }
     function run(vrager, actionId, data, target) {
       var bindings = acties[actionId] || {}, definitie = def(vrager), keys = Object.keys(bindings);
-      if (dood || (vrager && !definitie) || (typeof o.unchanged === 'function' && !o.unchanged())) return Promise.reject(new Error('Workspace niet beschikbaar.'));
+      if (dood || retired[vrager] || (vrager && !definitie) || (typeof o.unchanged === 'function' && !o.unchanged())) return Promise.reject(new Error('Workspace niet beschikbaar.'));
       var iid = target || (bindings[vrager] ? vrager : keys.length === 1 ? keys[0] : null);
       if (!iid && keys.length > 1) return Promise.reject(new Error('Kies een widgetexemplaar voor ' + actionId + '.'));
       var a = bindings[iid];
@@ -100,7 +100,7 @@
       var key = a.instanceId + ':' + actionId + ':' + JSON.stringify(payload); if (a.idempotent && pending[key]) return pending[key];
       var werk = bevestig(besluit.confirmationRequired ? a.confirm : null, payload).then(function (ja) {
         if (!ja) return { ok: false, cancelled: true };
-        if (dood || (typeof o.unchanged === 'function' && !o.unchanged())) throw new Error('Workspace niet beschikbaar.');
+        if (dood || retired[vrager] || retired[iid] || (acties[actionId] || {})[iid] !== a || (typeof o.unchanged === 'function' && !o.unchanged())) throw new Error('Workspace niet beschikbaar.');
         besluit = decide();
         if (!besluit.allowed) throw new Error('Actie geweigerd: ' + besluit.reason + '.');
         audit('requested', actionId, a, besluit); return Promise.resolve(a.run(payload, besluit)).then(function (resultaat) {
@@ -109,10 +109,19 @@
         });
       }).catch(function (e) { audit('failed', actionId, a, besluit, String(e && e.message || e)); meld('actie:' + actionId, e); throw e; });
       if (a.idempotent) { pending[key] = werk; werk.then(klaar, klaar); }
-      function klaar() { delete pending[key]; }
+      function klaar() { if (pending[key] === werk) delete pending[key]; }
       return werk;
     }
-    return { allowed: allowed, publish: publish, subscribe: subscribe, registerAction: registerAction, run: run,
+    function removeInstance(owner) {
+      retired[owner] = true;
+      Object.keys(acties).forEach(function (id) { delete acties[id][owner]; });
+      Object.keys(luisteraars).forEach(function (type) {
+        luisteraars[type] = luisteraars[type].filter(function (x) { return x.owner !== owner; });
+      });
+      Object.keys(pending).forEach(function (key) { if (key.indexOf(owner + ':') === 0) delete pending[key]; });
+      if (registries) registries.removeInstance(owner);
+    }
+    return { removeInstance: removeInstance, allowed: allowed, publish: publish, subscribe: subscribe, registerAction: registerAction, run: run,
       destroy: function () { dood = true; acties = Object.create(null); luisteraars = Object.create(null); pending = Object.create(null); } };
   };
 })(window);

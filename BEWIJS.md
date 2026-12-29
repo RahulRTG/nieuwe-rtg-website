@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3982 bestanden en 27306 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3983 bestanden en 27310 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3982 |
-| losse beweringen (`test(...)`) | 27306 |
+| toetsbestanden | 3983 |
+| losse beweringen (`test(...)`) | 27310 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 928 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3427 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 27 |
-| niets van beide | 330 |
+| niets van beide | 331 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3430 bestanden, 26195 beweringen.
+3430 bestanden, 26198 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3379,7 +3379,7 @@ toets omvalt.
 | `wetten.test.js` | 14 | gezakt op `===->!==#0` | De ijking van het wettenregister: wie de wetten meet, wordt hier zelf gemeten. WAAROM DIT BESTAAT. |
 | `widget-coordination-sources.test.js` | 4 | -- | Regie mag bronuitval of ongeldige details nooit als bevestigd leeg tonen. Alleen expliciet herproberen leest een mislukte bron opnieuw. |
 | `widget-live-refresh.test.js` | 2 | -- | Begrensd verversen behoudt invoer, pauzeert onzichtbaar en stopt bij ingetrokken toegang. Late antwoorden overleven vernietiging niet. |
-| `widget-native-instances.test.js` | 4 | -- | Native exemplaren delen een appcontract, nooit een uitvoerder of wachtende actie. |
+| `widget-native-instances.test.js` | 7 | -- | Native exemplaren delen een appcontract, nooit een uitvoerder of wachtende actie. |
 | `widget-reisaanvraag.test.js` | 3 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.test.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `winkel-voorzijde.test.js` | 3 | geen module gevonden | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3470,7 +3470,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-552 bestanden, 1111 beweringen.
+553 bestanden, 1112 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3992,6 +3992,7 @@ toets omvalt.
 | `werktafel.e2e.js` | 4 | gezakt op `liegpoort /api/` | DE WERKTAFEL: wanneer hij er WEL mag staan, en wanneer niet. Deze toets bestaat om twee fouten die alleen op een breed venster bestonden, en die daarom niemand zag: de app wordt op een telefoon ontwikkeld en op een... |
 | `werkuitgaven.e2e.js` | 2 | gezakt op `liegpoort /api/` | HET WERK OS: DE MODULE UITGAVEN, IN EEN ECHTE BROWSER. De routes van een uitgave zijn beproefd in test/bedrijfuitgave.test.js. |
 | `werkvloer-modelvrij.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `widget-native-close.e2e.js` | 1 | -- | Native lifecycleproef met de echte runtime; geen domeinappkwalificatie. |
 | `widget-native-instances.e2e.js` | 1 | -- | Chromium-integratie van de echte runtime met een expliciet opt-in proefmodule. Dit kwalificeert de hostgrens, niet een domeinapp of leveranciersketen. |
 | `widget-reisaanvraag.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `widget-reisconcept.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |

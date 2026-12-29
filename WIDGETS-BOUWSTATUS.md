@@ -203,3 +203,23 @@ CURE: schuldreductie vervangt app-id-lookups die exemplaren oversloegen; consoli
 Deze ronde voegt nog geen aanmaak-/verwijderknoppen of duurzaam exemplaarherstel toe. Echte domeinapps vereisen nog opt-in, objectbinding en Edge-publicatie voordat meerdere native exemplaren voor leden worden aangeboden. De volledige P1 en het widgetplan blijven open.
 
 Nacontrole zesde ronde: de twee bestaande server/browserproeven voor Travel-aanvraag en WorkOS slagen. De broncontrole vond drie achterlopende afgeleide bestanden/bewijzen: bundelindex, taalbewijs en appbeeld. Bundelindex, build en appbeeld zijn opnieuw gegenereerd. Het bestaande taalbewijs is vernieuwd na **27 geslaagde toetsen, geen overgeslagen toetsen**; de expliciete beperking voor productiegeschiktheid van 114 talen blijft staan. `git diff --check` slaagt. De volledige PR-kwalificatie wordt afzonderlijk op de schone commit uitgevoerd.
+
+
+## Zevende bouwronde: afzonderlijk sluiten van native exemplaren
+
+Basis `c6fed429ddb8e35b5a1c032a73e4dcbe4f4d07cd`, domein Workspace-lifecycle en compositie. Een extra opt-in exemplaar heeft nu in de bestaande indelingseditor een sluitknop. Annuleren bewaart het werkstuk; bevestigen waarschuwt voor niet-bewaarde invoer en verwijdert uitsluitend dat exemplaar. Standaardmodules en vaste modules kunnen niet via deze functie worden verwijderd.
+
+- Runtime, broker, registry, orchestrator en state-eigenaar ruimen samen de DOM, actiebindings, abonnementen, layout en het statevak op. Het appcontract en duurzame brongegevens blijven bestaan.
+- Late bevestigingen worden vóór uitvoering opnieuw aan de nog bestaande uitvoerder én vrager getoetst. Oude contexten kunnen geen nieuwe bronverzoeken, acties of intentwrites doen. Gesloten ids worden binnen dezelfde runtime niet hergebruikt. Een nieuwe registratie krijgt een nieuwe identiteit.
+- Een reeds gestarte domeinoperatie wordt niet als geannuleerd of teruggedraaid voorgesteld. De bron blijft eigenaar van de uitkomst. Tijdelijke intenties volgen hun bestaande verval; deze ronde verwijdert geen duurzame broninhoud.
+- Het andere exemplaar houdt zijn invoer, state, acties en naam. Bij sluiten van het actieve exemplaar kiest de runtime een resterende zichtbare host. De bestaande continuity-eigenaar verwijdert de gesloten identiteit uit de compositie.
+
+Bewijs: 20 gerichte host-/broker-/composer-/platformtoetsen slagen. Na stabilisatie van de exemplaarnummers slagen 27 regressietoetsen, waaronder beide native Chromiumproeven, bestaande continuïteitsproeven en de Travel- en WorkOS-server/browserroutes. Deze aantallen overlappen en worden niet opgeteld. Geen overgeslagen toetsen.
+
+CURE: schuldreductie sluit de ontbrekende afzonderlijke lifecycle af; consolidatie hergebruikt de zes bestaande eigenaren; retirement verwijdert uitsluitend de bindings van een gesloten exemplaar. De contextpreflight is niet groen: commitgebonden PR-snapshot en vastgestelde schermeigenaar voor de gedeelde laag ontbreken.
+
+De sluitbediening is getoetst met expliciete opt-in proefmodules. Echte domeinapps zijn nog niet automatisch omgezet. Aanmaken vanuit de editor, duurzaam herstel van native exemplaren, objectbinding en Edge-publicatie per app blijven open binnen P1. Het volledige widgetplan en releasekwalificatie zijn niet voltooid.
+
+Laatste review vond en reproduceerde vermenging van tijdelijke intenties na sluiten en opnieuw registreren: de oude positiegebonden scope liet 6 reizigers in het overblijvende werkstuk verschijnen in plaats van 2. Elke registratie krijgt nu een niet-hergebruikte scope binnen de runtime. Dezelfde Chromiumtegenproef slaagt daarna, samen met de exemplaar-, composer-, platform-, contract- en continuïteitstoetsen: **35 geslaagd, geen overgeslagen toetsen**. Dit blijft tijdelijke context; er wordt geen duurzaam hersteladres beloofd.
+
+Na de scope-reparatie zijn build, appbeeld en afgeleide registers opnieuw gegenereerd. De bestaande taalbewijsronde slaagt opnieuw met 27 toetsen zonder overslaan. `git diff --check` slaagt. De afsluitende broncontrole en PR-voorbereiding worden op de vastgelegde kandidaat afzonderlijk gerapporteerd; de gedragstoetsen zijn geen releasebewijs.

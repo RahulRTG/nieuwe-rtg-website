@@ -5,7 +5,7 @@
     'WorkspaceNavigation', 'WorkspaceState', 'WorkspacePolicy', 'WorkspaceOrchestrator', 'WorkspaceBroker',
     'WorkspaceModuleHost', 'WorkspaceBlueprints', 'WorkspaceAssistantManifest'].some(function (n) { return !w['RTG' + n]; })) return;
   w.RTGWorkspaceRuntime = function (opties) {
-    var o = opties || {}, id = 'rtg-workspace-' + (++nummer), defs = Object.create(null), mounted = Object.create(null);
+    var o = opties || {}, id = 'rtg-workspace-' + (++nummer), defs = Object.create(null), mounted = Object.create(null), retired = Object.create(null), ordinals = Object.create(null), counts = Object.create(null), sequence = 0;
     var surface = 'peek', actief = null, dood = false, registries = w.RTGWorkspaceRegistries();
     registries.registerWorldCatalog(w.RTGWorkspaceWorldCatalog || []);
     function fout(waar, error) { if (typeof o.error === 'function') o.error(waar, error); }
@@ -49,10 +49,12 @@
       var type = def.manifest.id, mid = options && options.instanceId || type;
       if (mid !== type && (!def.manifest.multipleInstances || !/^widget-[a-z0-9-]{1,64}$/.test(mid)))
         throw new Error('Module staat dit widgetexemplaar niet toe.');
+      if (retired[mid]) throw new Error('Gesloten widgetidentiteit kan niet opnieuw worden gebruikt.');
       if (defs[mid]) throw new Error('Dubbele module in workspace: ' + mid);
       var known = registries.get('module', type);
       if (known && known !== def.manifest) throw new Error('Afwijkende definitie voor ' + type);
-      if (!known) registries.registerManifest(def.manifest); defs[mid] = def; orchestrator.register(def.manifest, mid);
+      if (!known) registries.registerManifest(def.manifest); defs[mid] = def;
+      counts[type] = (counts[type] || 0) + 1; ordinals[mid] = { label: counts[type], scope: ++sequence }; orchestrator.register(def.manifest, mid);
       state.registerModule(def.manifest, def.validators && def.validators.state, def.manifest.state.persistence, mid);
       var install = def.lifecycle && def.lifecycle.onInstall;
       if (!known && typeof install === 'function') try { install({ manifest: def.manifest }); } catch (e) { fout('onInstall:' + mid, e); }

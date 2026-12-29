@@ -20,7 +20,7 @@ function setup(options = {}) {
   const policy = w.RTGWorkspacePolicy({ permission: (p, owner) => { owners.push(owner); return state.allowed && owner === 'probe'; } });
   const broker = w.RTGWorkspaceBroker({ definition: id => defs[id], registries, policy,
     unchanged: () => state.same, ...options });
-  return { w, definition, registries, broker, owners, state, policy };
+  return { w, definition, defs, registries, broker, owners, state, policy };
 }
 test('gelijke opdrachten dedupliceren alleen binnen het gekozen exemplaar', async () => {
   const { broker, registries, owners } = setup(), ends = {}, calls = [];
@@ -77,4 +77,44 @@ test('Rahul krijgt uitsluitend mogelijkheden van het actieve exemplaar met passe
   active = 'widget-b'; assert.equal(reader.read().reason, 'context-mismatch');
   edge.velden.context.waarde.instanceId = 'widget-b'; assert.equal(reader.read().instanceId, 'widget-b');
   delete edge.velden.context.waarde.instanceId; assert.equal(reader.read().reason, 'context-mismatch');
+});
+
+test('afzonderlijk sluiten trekt bindings en late bevestiging in, zuster blijft werken', async () => {
+  const confirmations = [], calls = [], events = [];
+  const { broker, registries } = setup({ confirm: () => new Promise(resolve => confirmations.push(resolve)) });
+  for (const id of ['widget-a', 'widget-b']) {
+    broker.registerAction(id, 'probe.open', { confirm: 'Doorgaan?', run: () => { calls.push(id); return id; } });
+    broker.subscribe(id, 'probe.changed', () => events.push(id));
+  }
+  const a = broker.run('widget-a', 'probe.open', {}), b = broker.run('widget-b', 'probe.open', {});
+  broker.removeInstance('widget-a');
+  confirmations[0](true); confirmations[1](true);
+  await assert.rejects(a, /niet beschikbaar/); assert.equal(await b, 'widget-b');
+  broker.publish('probe.changed', {}, 'widget-b');
+  assert.deepEqual(calls, ['widget-b']); assert.deepEqual(events, ['widget-b']);
+  assert.equal(broker.publish('probe.changed', {}, 'widget-a'), false);
+  assert.throws(() => broker.subscribe('widget-a', 'probe.changed', () => {}), /Ongeldig/);
+  assert.throws(() => broker.registerAction('widget-a', 'probe.open', { run() {} }), /declareert/);
+  assert.deepEqual(Array.from(registries.get('action', 'probe.open').instances), ['widget-b']);
+  broker.removeInstance('widget-b');
+  assert.equal(registries.get('action', 'probe.open').registered, false);
+  assert.ok(registries.get('module', 'probe'), 'het appcontract blijft bestaan');
+});
+test('een gesloten vrager kan een bevestigde opdracht aan een andere module niet starten', async () => {
+  let confirm, runs = 0;
+  const { broker, defs, w } = setup({ confirm: () => new Promise(resolve => { confirm = resolve; }) });
+  defs.caller = w.RTGModuleSDK.define({ id: 'caller', name: 'Vrager', invokes: ['probe.open'] }, () => ({}));
+  broker.registerAction('widget-b', 'probe.open', { confirm: 'Doorgaan?', run: () => ++runs });
+  const pending = broker.run('caller', 'probe.open', {}, 'widget-b');
+  broker.removeInstance('caller'); confirm(true);
+  await assert.rejects(pending, /niet beschikbaar/); assert.equal(runs, 0);
+});
+test('sluiten draait een reeds gestarte domeinoperatie niet terug', async () => {
+  let finish;
+  const { broker } = setup();
+  broker.registerAction('widget-a', 'probe.open', { run: () => new Promise(resolve => { finish = resolve; }) });
+  const running = broker.run('widget-a', 'probe.open', {}); await Promise.resolve();
+  broker.removeInstance('widget-a'); finish({ receipt: 'source-receipt' });
+  assert.equal((await running).receipt, 'source-receipt');
+  await assert.rejects(broker.run('widget-a', 'probe.open', {}), /niet beschikbaar/);
 });

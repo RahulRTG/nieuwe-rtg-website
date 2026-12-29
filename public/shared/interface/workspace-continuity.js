@@ -163,6 +163,11 @@
       }).catch(function () { syncError(true); return geldig() ? huidig : schoon(null, alle); }).finally(function () { bezig = null; });
       return bezig;
     }
+    function forget(id) {
+      if (!geldig()) return schoon(null, alle);
+      alle = alle.filter(function (iid) { return iid !== id; });
+      return bewaar(schoon(huidig, alle));
+    }
     function changed() { if (!geldig() && typeof o.onChange === 'function') o.onChange(schoon(null, alle)); }
     function applyCheckpoint(cp, expected, available) {
       var schema = w.RTGWorkspaceDropSchema;
@@ -183,7 +188,7 @@
       dood = true; clearTimeout(timer); timer = null;
       if (w.removeEventListener) w.removeEventListener('storage', changed);
     }
-    return { load: load, save: bewaar, sync: sync, resolve: resolve, applyCheckpoint: applyCheckpoint,
+    return { load: load, save: bewaar, forget: forget, sync: sync, resolve: resolve, applyCheckpoint: applyCheckpoint,
       current: function () { return geldig() ? huidig : schoon(null, alle); }, destroy: destroy };
   };
 })(window);

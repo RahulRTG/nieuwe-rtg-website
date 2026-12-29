@@ -50,6 +50,6 @@
     rule({ id: 'trip-monitoring-context', event: 'travel.driver.attached', priority: 50,
       apply: function () { return { travel: 'panel', safety: 'peek' }; } });
     return { modes: MODES.slice(), register: register, addRule: rule, handle: handle, apply: apply,
-      layout: snapshot, destroy: function () { regels.length = 0; layout = Object.create(null); } };
+      layout: snapshot, unregister: function (id) { delete layout[id]; }, destroy: function () { regels.length = 0; layout = Object.create(null); } };
   };
 })(window);

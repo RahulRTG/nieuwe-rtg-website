@@ -13,6 +13,9 @@
    bon. Wat RTG bijlegt aan ledenvoordeel is geen korting van de zaak en gaat er
    dus ook niet af.
 
+   EEN REIS VAN EEN ANDER REISBUREAU telt voor het eigen deel van dat bureau
+   (./reisverkopen.js). Een reis van RTG zelf kost geen commissie.
+
    ONBEKEND IS GEEN GRATIS EN GEEN BETAALD. Is de pas van de koper of het
    abonnement van de zaak niet bekend, dan geeft `pctVoor` null. De aanroeper
    legt zo'n verkoop aan een mens voor en gokt geen percentage. */
@@ -21,7 +24,9 @@ const btw = require('./btw');
 const { btwCenten } = require('../afgeleid');
 const { naarCenten } = require('../geld/eenheid');
 
-const VERSIE = '2026-11-12.1';
+/* De versie van de afspraak die een zaak aanvaardt. 2026-12-29.1 voegt de regel voor
+   reizen van een ander reisbureau toe; de percentages zijn die van 2026-11-12.1. */
+const VERSIE = '2026-12-29.1';
 const MATRIX = {
   gratis: { gratis: 15, betaald: 15 },
   betaald: { gratis: 5, betaald: 0 }

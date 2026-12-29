@@ -9,10 +9,13 @@ const { maakCommissierekening } = require('../../server/kern/commercie/commissie
 
 const T0 = Date.parse('2026-11-20T10:00:00Z');
 function huis({ pas = 'business', herkomst = 'vastgelegd', land = 'NL', akkoord = true, saldo = 1e9 } = {}) {
-  const db = { data: { orders: [], rides: [], boekingen: [], suppliers: [{ code: 'Z', type: 'restaurant' }] } };
+  const db = { data: { orders: [], rides: [], boekingen: [], reisAanvragen: [], suppliers: [{ code: 'Z', type: 'restaurant' }] } };
   const w = { db, klok: T0, abo: { pas, herkomst }, saldo: { 'partner:Z': saldo, 'rtg:commissie': 0 }, boek: [], stuk: false };
   const nu = () => w.klok;
   w.afspraak = maakVerkoopafspraak({ db, save() {}, nu, zaakAbonnement: { van: () => w.abo } });
+  const reizen = require('../../server/kern/commercie/reisverkopen')({ afspraken: w.afspraak,
+    aanvragen: require('../../server/kern/reisbureau-opslag')({ db }).ketenrijen });
+  const verkopen = c => [...maakVerrekening({ db, save() {} }).verkopenVia(c), ...reizen.reisverkopenVia(c)];
   const doe = async b => {
     const al = w.boek.find(x => x.economischeSleutel === b.economischeSleutel);
     if (al) return { ok: true, boeking: al, herhaald: true };
@@ -22,7 +25,7 @@ function huis({ pas = 'business', herkomst = 'vastgelegd', land = 'NL', akkoord 
     if (w.stuk) throw new Error('antwoord kwijt');
     return { ok: true, boeking: rij };
   };
-  w.rek = maakCommissierekening({ verkopen: maakVerrekening({ db, save() {} }).verkopenVia, save() {}, afspraken: w.afspraak, nu, rekPartner: c => 'partner:' + c,
+  w.rek = maakCommissierekening({ verkopen, save() {}, afspraken: w.afspraak, nu, rekPartner: c => 'partner:' + c,
     zaakMet: () => db.data.suppliers[0], btwTarief: (z, s, r) => (r && r.tarief) ?? 21, boekAsync: doe,
     boekBekend: async b => { const al = w.boek.find(x => x.economischeSleutel === b.economischeSleutel);
       return al ? { ok: true, boeking: al } : { status: 404, onbekend: true }; } });
@@ -39,12 +42,20 @@ function huis({ pas = 'business', herkomst = 'vastgelegd', land = 'NL', akkoord 
     } });
   w.facturatie = facturatie; w.seinen = [];
   Object.assign(w.rek, require('../../server/kern/commercie/commissiefactuur').maakCommissiefactuur({ facturatie: () => facturatie,
-    verkopen: maakVerrekening({ db, save() {} }).verkopenVia, afspraken: w.afspraak, nu, seinZaak: (...x) => w.seinen.push(x) }));
+    verkopen, afspraken: w.afspraak, nu, seinZaak: (...x) => w.seinen.push(x) }));
   if (akkoord) w.akkoord = w.afspraak.aanvaardAfspraak('Z', { versie: m.VERSIE, land, door: 'Manager' });
   let n = 0;
   w.bestel = (extra = {}) => { const o = { ref: 'O' + (++n), supplierCode: 'Z', customerKey: 'k', customerTier: 'rtg',
     items: [{ name: 'x', qty: 1, price: 121 }], total: 121, paid: true, status: 'geserveerd',
     at: new Date(w.klok).toISOString(), ...extra }; db.data.orders.push(o); return o; };
+  /* Een reis die bureau Z via RTG verkoopt: 1.000 euro, waarvan 900 naar de leverancier. */
+  w.reis = ({ onderdelen = [{ id: 'a', supplierCode: 'HOTEL', centen: 100000, verschuldigdCenten: 90000, btwGebied: 'buiten-eu' }],
+    pas = 'rtg', status = 'geleverd', betaald = true, verkoper = 'Z' } = {}) => {
+    const at = new Date(w.klok).toISOString(), a = { ref: 'R' + (++n), titel: 'Proefreis', at, status, customerKey: 'k',
+      keten: { verkoper: { supplierCode: verkoper }, akkoord: { offerteHash: 'h', at, koperPas: pas },
+        offerte: { hash: 'h', onderdelen, totaalCenten: onderdelen.reduce((s, p) => s + p.centen, 0) },
+        betaling: betaald ? { status: 'betaald', at } : null } };
+    db.data.reisAanvragen.push(a); return a; };
   return w;
 }
 

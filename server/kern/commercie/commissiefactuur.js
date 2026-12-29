@@ -75,7 +75,7 @@ function maakCommissiefactuur({ facturatie, verkopen, afspraken, seinZaak, nu })
         koper: { supplierCode: a.code, naam: g.naam }, methode: 'verrekend', betaald: true, classificatie: 'zakelijk',
         ref: 'commissie ' + p.maand,
         regels: rijen.map(x => ({ omschrijving: 'Commissie ' + x.pct + '% over EUR ' + (x.grondslagCenten / 100).toFixed(2).replace('.', ',') +
-          ' zonder btw, ' + x.soort + ' ' + x.ref, aantal: 1, stuk: x.centen / 100, btw: x.btw })) }).uit;
+          ' zonder btw, ' + (x.soort === 'reis' ? 'eigen deel van reis' : x.soort) + ' ' + x.ref, aantal: 1, stuk: x.centen / 100, btw: x.btw })) }).uit;
       if (r.error) return r;
       const f = w.facturen.find(x => x.id === r.factuur.id);
       f.commissie = { zaak: a.code, maand: p.maand, btwProfiel: p.btwProfiel, vermelding: VERMELDING[p.btwProfiel] || null,

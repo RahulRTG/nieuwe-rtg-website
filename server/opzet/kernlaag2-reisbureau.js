@@ -17,7 +17,8 @@ module.exports = (kern, hulp) => {
 
   const toegang = require('../kern/reisbureau-toegang').maakReisToegang(kern);
   const keten = require('../kern/reisbureau-keten').maakReisketen({
-    bewerkCollectie: hulp.bewerkCollectie, toegang, payVan: () => kern.pay, commerceVan: () => kern.commerce });
+    bewerkCollectie: hulp.bewerkCollectie, toegang, payVan: () => kern.pay, commerceVan: () => kern.commerce,
+    commissie: require('../kern/reisbureau-ketencommissie')(() => kern.zaakAbonnement) });
   keten.toegang = toegang;
   keten.export = require('../kern/reisbureau-ketenexport')({
     bewerkCollectie: hulp.bewerkCollectie, toegang,

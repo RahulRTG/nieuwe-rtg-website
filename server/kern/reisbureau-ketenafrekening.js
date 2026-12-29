@@ -2,8 +2,9 @@
    geen allocatieboeking, geen Connect-aanvraag en geen afsluitbevoegdheid. */
 'use strict';
 const C = require('./reisbureau-ketencontract');
+const { VERSIE } = require('./commercie/commissiematrix');
 const { maakSleutel } = require('../db/economische-identiteit');
-module.exports = ({ O, payVan, toegang, nu }) => {
+module.exports = ({ O, payVan, toegang, nu, commissie }) => {
   const uitkomst = (status, centen = null) => ({ status, ontvangenCenten: centen });
   async function inning(a) {
     const k = a.keten, p = k.betaling, o = k.offerte;
@@ -65,8 +66,8 @@ module.exports = ({ O, payVan, toegang, nu }) => {
       status: 'niet-afgewikkeld', betaling, regels, verkoopCenten: o.totaalCenten, leveranciersCenten,
       verkopersVerschilCenten: o.totaalCenten - leveranciersCenten,
       pspKostenCenten: null, terugbetaaldCenten: null, uitbetaaldCenten: null,
-      beleid: { bron: 'PRIJZEN.md §9.3', versie: '2026-11-12.1', providerkeuze: 'Stripe Payments / Connect',
-        commissie: k.verkoper.supplierCode ? 'niet-uit-accountstatus-afleiden' : 'geen-commissie-aan-zichzelf' },
+      beleid: { bron: 'PRIJZEN.md §9.3', versie: VERSIE, providerkeuze: 'Stripe Payments / Connect' },
+      commissie: commissie.beeld(a),
       blokkades: [
         ...(betaling.status !== 'bevestigd' ? ['Inning is niet volledig aangesloten op contract en grootboek.'] : []),
         'Ordergebonden transfer, payout en refund zijn niet aangesloten op deze contractketen.',

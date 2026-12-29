@@ -1,8 +1,9 @@
 /* DE COMMISSIE PER VERKOOP: vaststellen, inhouden en bij terugbetaling teruggeven.
 
    Het percentage komt uit ./commissiematrix.js, de afspraak uit
-   ./verkoopafspraak.js. Hier komt de verkoop erbij: een bestelling, een rit of een
-   boeking die via RTG is gedaan. De uitkomst staat als `verkoopcommissie` op die
+   ./verkoopafspraak.js, het oordeel per verkoop uit ./commissiebeoordeling.js. Hier
+   komt de verkoop erbij: een bestelling, rit of boeking via RTG, of een reis van een
+   ander reisbureau (./reisverkopen.js). De uitkomst staat als `verkoopcommissie` op die
    verkoop zelf, zodat het geld en de regel op de afrekening een bron delen.
 
    PAS NA LEVERING EN BETALING. Een aanvraag, een reservering of een betaalde maar
@@ -24,49 +25,22 @@
 const klok = require('../../lib/klok');
 const { maakSleutel } = require('../../db/economische-identiteit');
 const { naarCenten } = require('../geld/eenheid');
-const matrix = require('./commissiematrix');
+const maakBeoordeling = require('./commissiebeoordeling');
+const { TOTAAL } = maakBeoordeling;
 
 const KAS = 'rtg:commissie';
 const GELEVERD = {
   bestelling: ['geserveerd', 'bezorgd', 'opgehaald'],
   rit: ['afgerond', 'gearriveerd'],
-  boeking: ['afgerond']
+  boeking: ['afgerond'],
+  reis: ['geleverd']
 };
-const TOTAAL = { bestelling: 'total', rit: 'quote', boeking: 'price' };
 const WACHT = ['open', 'uit-te-zoeken'];
 
 function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, boekAsync, boekBekend, rekPartner, nu }) {
   const tijd = nu || klok.nu;
 
-  function verkoopregels(soort, v) {
-    const zaak = zaakMet(v.supplierCode), op = v.paidAt || v.at;
-    if (!zaak) return [];
-    if (soort !== 'bestelling')
-      return [{ euro: Number(v[TOTAAL[soort]]) || 0, tarief: btwTarief(zaak, soort, null, op) }];
-    return (v.items || []).map(r => ({ euro: Math.round((r.price || 0) * (r.qty || 1) * 100) / 100,
-      tarief: btwTarief(zaak, soort, r, op) }));
-  }
-
-  /* Wat kost deze verkoop? Leest alleen. null = er geldt geen commissieafspraak. */
-  function beoordeelVerkoop(soort, v) {
-    const regime = afspraken.opMoment(v.supplierCode, v.at);
-    if (!regime) return null;
-    const koper = v.koperOnbekend ? (v.koperBesluit || null) : matrix.koperVan(v.customerTier);
-    const regels = verkoopregels(soort, v), pct = matrix.pctVoor(regime.verkoper, koper);
-    const basis = { versie: regime.versie, verkoper: regime.verkoper, koper, pct,
-      verkoopCenten: regels.reduce((s, r) => s + (naarCenten(r.euro) || 0), 0) };
-    if (pct == null) return { ...basis, status: 'uit-te-zoeken',
-      reden: koper ? 'Het abonnement van de zaak was op dat moment niet vastgelegd.' : 'De pas van de koper was op dat moment niet te bevestigen.' };
-    if (!regels.length || regels.some(r => !Number.isFinite(r.tarief)))
-      return { ...basis, status: 'uit-te-zoeken', reden: 'Het btw-tarief van deze verkoop is niet bekend.' };
-    const grondslagCenten = matrix.grondslag(regels);
-    const som = matrix.bereken(grondslagCenten, pct, regime.btwProfiel);
-    if (!som) return { ...basis, grondslagCenten, status: 'uit-te-zoeken',
-      reden: 'De btw op de dienst van RTG aan deze zaak is nog niet vastgesteld.' };
-    return { ...basis, grondslagCenten, btwProfiel: regime.btwProfiel, ...som,
-      status: som.inhoudingCenten ? 'open' : 'geen' };
-  }
-
+  const beoordeelVerkoop = maakBeoordeling({ afspraken, zaakMet, btwTarief });
   const boekregel = (v, centen) => ({ van: rekPartner(v.supplierCode), naar: KAS, centen,
     soort: 'verkoopcommissie', oms: 'RTG-commissie ' + v.ref, ref: v.ref,
     economischeSleutel: maakSleutel('pay-handeling', ['verkoopcommissie', v.ref]) });
@@ -154,8 +128,19 @@ function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, 
     return uit;
   }
 
+  /* Wat betekent deze reis voor de commissie van het bureau? Voor de afrekening van de
+     reis zelf; de vastgestelde stand gaat voor een verse berekening. */
+  function reisCommissie(code, ref) {
+    const rij = verkopen(code).find(x => x.soort === 'reis' && x.v.ref === ref);
+    if (!rij) return null;
+    const c = rij.v.verkoopcommissie;
+    if (c) return { ...c, vastgesteld: true };
+    const nu = beoordeelVerkoop('reis', rij.v);
+    return nu && { ...nu, vastgesteld: false };
+  }
+
+  const rekening = { reisCommissie, beoordeelVerkoop, beslisCommissie, verrekenCommissie };
   /* `wachtOp` komt er later bij (./commissiefactuur.js), dus hij wordt bij het lezen gevraagd. */
-  const rekening = { beoordeelVerkoop, beslisCommissie, verrekenCommissie };
   return Object.assign(rekening, require('./commissieoverzicht')({ afspraken, verkopen, tijd,
     wachtOp: code => (rekening.wachtOp ? rekening.wachtOp(code) : null) }));
 }

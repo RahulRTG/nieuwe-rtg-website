@@ -2266,9 +2266,9 @@
   function vaRegel(r){
     const terug = r.terugCenten > 0 ? ' · '+T('va.terug','teruggegeven')+' '+vaEur(r.terugCenten) : '';
     const som = r.pct == null || r.commissieCenten == null ? escT(r.reden || '')
-      : T('va.over','over')+' '+vaEur(r.grondslagCenten)+' '+T('va.zonderbtw','zonder btw')+' · '+r.pct+'% = '+vaEur(r.commissieCenten)+
+      : T('va.over','over')+' '+vaEur(r.grondslagCenten)+' '+(r.soort === 'reis' ? T('va.eigendeel','eigen deel')+' ' : '')+T('va.zonderbtw','zonder btw')+' · '+r.pct+'% = '+vaEur(r.commissieCenten)+
         (r.btwCenten ? ' + '+vaEur(r.btwCenten)+' btw' : '');
-    return '<div class="st-row"><span>'+escT(r.ref)+' · '+(r.koper === 'betaald' ? T('va.lidb','betaald lid') : r.koper === 'gratis' ? T('va.lidg','gratis lid') : T('va.lido','lid onbekend'))+
+    return '<div class="st-row"><span>'+(r.soort === 'reis' ? T('va.reis','Reis')+' '+escT(r.titel || r.ref)+' · '+T('va.reisv','verkocht voor')+' '+vaEur(r.verkoopCenten) : escT(r.ref))+' · '+(r.koper === 'betaald' ? T('va.lidb','betaald lid') : r.koper === 'gratis' ? T('va.lidg','gratis lid') : T('va.lido','lid onbekend'))+
       '<span class="sub">'+som+'</span><span class="sub">'+vaStand(r.status)+terug+'</span></span><b>'+(r.inhoudingCenten == null ? '' : vaEur(r.inhoudingCenten))+'</b></div>';
   }
   function vaTarief(naam, rij, eigen){
@@ -2308,6 +2308,7 @@
     h += vaTarief(T('va.zg','Gratis ondernemer'), d.matrix.gratis, d.verkoper === 'gratis')+
       vaTarief(T('va.zb','Betaalde ondernemer'), d.matrix.betaald, d.verkoper === 'betaald')+
       '<div class="tkc-who">'+T('va.regel','U betaalt alleen over verkopen via RTG die geleverd en betaald zijn, over het bedrag zonder btw. Fooi en bezorgkosten tellen niet mee. Uw eigen kassa valt erbuiten. Bij een terugbetaling krijgt u de commissie terug.')+'</div>'+
+      '<div class="tkc-who">'+T('va.regelreis','Verkoopt u als reisbureau een reis via RTG? Dan telt alleen uw eigen deel: de verkoopprijs min wat u aan de leveranciers van die reis betaalt. Onderdelen die u zelf levert, tellen helemaal mee.')+'</div>'+
       '<div class="tkc-who">'+T('va.vb','Voorbeeld: een verkoop van')+' '+vaEur(d.voorbeeld.verkoopCenten)+' '+T('va.vb2','inclusief 21% btw')+'. '+
       d.voorbeeld.regels.map(r => r.pct+'%: '+vaEur(r.commissieCenten)+(r.btwCenten ? ' + '+vaEur(r.btwCenten)+' btw' : '')).join('; ')+'.</div>';
     if (a) h += '<div class="tkc-who">'+T('va.door','Aanvaard door')+' '+escT(a.door)+' · '+new Date(a.at).toLocaleDateString(document.documentElement.lang || undefined)+' · '+T('va.versie','versie')+' '+escT(a.versie)+'</div>'+vaFactuur(d.factuur);

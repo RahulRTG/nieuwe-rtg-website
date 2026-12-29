@@ -3,8 +3,8 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 74,
-    "important": 7395
+    "schermenMetStijlblok": 72,
+    "important": 7394
   },
   "uitzonderingen": [],
   "bladen": {
@@ -1170,12 +1170,6 @@
       "important": 2,
       "hex": 8
     },
-    "public/apps/scherm.html": {
-      "blokken": 2,
-      "bytes": 4496,
-      "important": 1,
-      "hex": 4
-    },
     "public/apps/schoolpartner.html": {
       "blokken": 2,
       "bytes": 6009,
@@ -1205,12 +1199,6 @@
       "bytes": 11774,
       "important": 0,
       "hex": 44
-    },
-    "public/apps/techniek.html": {
-      "blokken": 2,
-      "bytes": 12915,
-      "important": 0,
-      "hex": 29
     },
     "public/apps/theater.html": {
       "blokken": 2,

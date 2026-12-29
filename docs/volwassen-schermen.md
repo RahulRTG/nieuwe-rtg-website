@@ -2889,3 +2889,42 @@ APPWERKT-keuring of uitbreiding van EAP/Trust Anchor. Niet live gepubliceerd.
 Ook de definitieve repositorycontrole slaagt: alle 78 huisregels groen
 (`.review/geld-check-release.log`). De 912 verlopen APPWERKT-bewijzen blijven
 buiten deze lokale schermkwalificatie.
+
+## 29 december 2026 — technische regie en tweede bedrijfsscherm
+
+`techniek.html` en `scherm.html` gebruiken nu de centrale component
+`bedrijfsborden`, de drie DS-weergaven en één contextuele Edge. Hun lokale
+stijlblokken en legacybladen zijn verwijderd; de ontwerpratel is met twee
+schermen aangescherpt. De centrale meting telt **245 gemigreerde schermen,
+87 van de oorspronkelijke 332 resterend**.
+
+De vier technische standen (Statusbord, Betaalproviders, De Wacht en
+Controlekamer) zijn via Edge bereikbaar. Status vernieuwen gebruikt alleen
+de bestaande leesroute. De bestaande bevestigingen, eigenaarsrechten en
+servercontroles blijven verantwoordelijk voor technische mutaties.
+
+Het tweede scherm biedt de werkplekken die de ingelogde zaak daadwerkelijk
+beschikbaar heeft, plus het volgen van het hoofdscherm. De restaurantproef
+loopt door keuken, bar, uitserveren, kassa en reserveringen. Het hotel toont
+zijn beschikbare kassa en reserveringen; de ontbrekende `rooms`-capability
+wordt niet verzonnen of alsnog toegekend. De spiegelproef gebruikt een echt
+BroadcastChannel. De niet-aangesloten klokplaceholder en de letterlijke
+iconcode voor de zaaknaam zijn verwijderd.
+
+De browserproeven controleren de toegangsdeuren, ingelogde schermen,
+herladen na uitloggen, 390/820/1440 pixels, Licht/Donker/Bordeaux, RTL,
+200% tekst, uitsluitend DS-stijlen en één Edge. Vergrote tabteksten breken
+nu af in plaats van buiten het scherm te vallen; statusregels behouden
+voldoende tekstbreedte. De bedrijfsgegevens komen uit tijdelijke lokale
+fixtures, niet uit productie.
+
+**26 gerichte tests slagen.** Bewijs: `test/bedrijfsborden-ds.e2e.js`, de bestaande registratie-deurproef
+en drie technische testbestanden; `.review/borden-tests-final.log` en
+`.review/borden-beelden/`. Deze lokale scherm- en domeincontroles zijn geen
+productiekwalificatie van EAP, SecurityOS of Trust Anchor en vervangen de
+912 verlopen APPWERKT-bewijzen niet. Geen merge of livepublicatie.
+
+Build en centrale DS-controle slagen (`.review/borden-build-definitief.log`,
+`.review/borden-ds-definitief.log`); alle 78 repositoryregels slagen in
+`.review/borden-check-release.log`. Herhaalde proefruns zijn niet als extra
+tests geteld.

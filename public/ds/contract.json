@@ -201,7 +201,8 @@
     "sport",
     "dienst",
     "verkenning",
-    "loket"
+    "loket",
+    "bedrijfsborden"
   ],
   "themabaar": [
     "--ds-grond",
@@ -541,6 +542,8 @@
     "public/ds/sjablonen/lab-dossier.html": "test/verkenning-ds.e2e.js",
     "public/apps/gemeenteloket.html": "test/loket-ds.e2e.js",
     "public/apps/rijksloket.html": "test/loket-ds.e2e.js",
-    "public/apps/geld.html": "test/geld-ds.e2e.js"
+    "public/apps/geld.html": "test/geld-ds.e2e.js",
+    "public/apps/techniek.html": "test/bedrijfsborden-ds.e2e.js",
+    "public/apps/scherm.html": "test/bedrijfsborden-ds.e2e.js"
   }
 }

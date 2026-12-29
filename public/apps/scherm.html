@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="bordeaux">
+<html data-ds="1" lang="nl" data-rtg-thema="bordeaux">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -8,97 +8,30 @@
 <meta name="theme-color" content="#0C0C0B">
 <meta name="robots" content="noindex,nofollow">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  :root{--bg:var(--rtg-bg);--card:var(--rtg-card);--card2:var(--rtg-card2);--line:var(--rtg-line);--txt:var(--rtg-txt);
-    --soft:var(--rtg-soft);--gold:#C9A24B;--groen:#69B891;--rood:#DE6E92;--oranje:#E2B93B;}
-  *{margin:0;padding:0;box-sizing:border-box;}
-  body{background:var(--bg);color:var(--txt);font-family:Inter,system-ui,sans-serif;height:100dvh;overflow:hidden;
-    display:flex;flex-direction:column;}
-  button{font:inherit;cursor:pointer;}
-  .kop{display:flex;align-items:center;gap:1rem;padding:1rem 1.6rem;border-bottom:1px solid var(--line);flex-wrap:wrap;}
-  .kop h1{font-family:'Bodoni Moda',serif;font-weight:600;font-size:1.5rem;}
-  .kop .zaak{color:var(--rtg-leesgoud,var(--gold));font-size:0.95rem;}
-  .kop .rek{flex:1;}
-  .kop .klok{font-variant-numeric:tabular-nums;font-size:1.4rem;font-weight:600;letter-spacing:0.04em;}
-  /* De werkplekkeuze draagt de stijl van het deelmenu (shared/deelmenu.js):
-     stille hoofdletters, de open werkplek op een gouden streep. De keuze zelf
-     verandert niet; alleen de vorm, zodat het huis er een is. De balk krijgt
-     geen eigen lijn: de onderrand van de kop is die lijn al. */
-  .kies{display:flex;gap:0.15rem;flex-wrap:wrap;align-items:center;}
-  .kies button{background:none;border:0;border-bottom:2px solid transparent;color:var(--soft);
-    font-family:Inter,system-ui,sans-serif;font-size:0.72rem;font-weight:600;letter-spacing:0.12em;
-    text-transform:uppercase;padding:0.5rem 0.8rem 0.45rem;white-space:nowrap;}
-  .kies button:hover{color:var(--txt);}
-  .kies button.aan{color:var(--txt);border-bottom-color:var(--gold);}
-  .kies button.spiegel.aan{border-bottom-color:var(--groen);}
-  main{flex:1;min-height:0;overflow-y:auto;padding:1.4rem 1.6rem 2rem;}
-  .vol{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.2rem;}
-  .kaart{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.15rem 1.25rem;}
-  .kaart.laat{border-color:rgba(226,185,59,0.6);}
-  .kaart.langlaat{border-color:rgba(222,110,146,0.7);}
-  .kaart .bon{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:0.6rem;}
-  .kaart .bon b{font-family:'Bodoni Moda',serif;font-size:1.5rem;}
-  .kaart .tijd{font-size:1.5rem;font-variant-numeric:tabular-nums;font-weight:600;color:var(--rtg-leesgoud,var(--gold));}
-  .kaart.laat .tijd{color:var(--oranje);} .kaart.langlaat .tijd{color:var(--rood);}
-  .kaart ul{list-style:none;} .kaart li{font-size:1.15rem;padding:0.22rem 0;display:flex;gap:0.6rem;}
-  .kaart li .q{color:var(--rtg-leesgoud,var(--gold));font-weight:700;min-width:1.6rem;}
-  .kaart .meta{margin-top:0.5rem;font-size:0.85rem;color:var(--soft);}
-  .groot{font-family:'Bodoni Moda',serif;font-size:3.2rem;line-height:1.1;}
-  .cijfers{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.2rem;}
-  .cijfer{background:var(--card);border:1px solid var(--line);border-radius:0;padding:1.4rem 1.5rem;}
-  .cijfer span{font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--soft);}
-  .rij{background:var(--card);border:1px solid var(--line);border-radius:0;padding:0.9rem 1.1rem;margin-bottom:0.7rem;
-    display:flex;align-items:center;gap:1rem;font-size:1.1rem;}
-  .rij .pill{font-size:0.8rem;padding:0.25rem 0.7rem;border-radius:0;border:1px solid var(--line);color:var(--soft);}
-  .rij .pill.g{color:var(--groen);border-color:rgba(105,184,145,0.5);}
-  .rij .rek{flex:1;}
-  .leeg{color:var(--soft);font-size:1.3rem;text-align:center;padding:4rem 1rem;}
-  .melding{position:fixed;left:50%;bottom:1rem;transform:translateX(-50%);background:var(--card2);
-    border:1px solid var(--line);border-radius:0;padding:0.6rem 1.1rem;font-size:0.9rem;opacity:0;transition:opacity .25s;}
-  .melding.zien{opacity:1;}
-  @media (prefers-reduced-motion: reduce){*{transition:none !important;}}
-</style>
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-194qh3n:not(#_#_#_){font-size:1.3rem;color:var(--rtg-leesgoud,var(--gold))}
-.s-b8zzye:not(#_#_#_){color:var(--oranje)}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
+<body class="ds-scherm ds-bedrijfsscherm ds-leefruimte" data-ds-schermtype="status" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-edge-2-state="compact" data-rtg-edge-2-auto="false" data-rtg-layout="standard">
 <div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
+  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b></a>
   <div class="os-switcher__links">
     <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
     <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
     <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
     <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
   </div>
-  <span class="os-switcher__state">Kern verbonden</span>
+
 </div>
 <header class="kop">
   <h1>Tweede scherm</h1>
   <span class="zaak" id="zaakNaam"></span>
   <span class="rek"></span>
   <div class="kies" id="kies"></div>
-  <span class="klok" id="klok" data-rtg-klok>--:--</span>
 </header>
 <main id="doek"><div class="leeg" id="poort">Log eerst in op de leverancier-app op dit toestel; open dit tweede scherm daarna vanuit "Meer → Tweede scherm".</div></main>
 <div class="melding" id="melding" role="status"></div>
@@ -121,8 +54,6 @@
   };
   let modus = 'keuken', spiegel = false, state = null, kanaal = null;
 
-  function klok(){ /* de klok komt van de ene RTG-klok (/shared/klok.js) */ }
-  klok(); setInterval(klok, 15000);
 
   async function haal(){
     if (!token) return;
@@ -131,7 +62,7 @@
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: '{}' });
       if (r.status !== 200) { $('#doek').innerHTML = '<div class="leeg">De inlog is verlopen. Log opnieuw in op de leverancier-app.</div>'; return; }
       const d = await r.json(); state = d.state || d;
-      $('#zaakNaam').textContent = (state.supplier && (state.supplier.icon + ' ' + state.supplier.name)) || '';
+      $('#zaakNaam').textContent = (state.supplier && state.supplier.name) || '';
       bouwKies();
       teken();
     } catch (e) {}
@@ -173,8 +104,8 @@
     const kies = $('#kies');
     const werk = passendWerk();
     if (modus !== 'spiegel' && !werk.some(([k]) => k === modus)) modus = werk[0] ? werk[0][0] : 'kassa';
-    kies.innerHTML = werk.map(([k, w]) => '<button data-werk="'+k+'"'+(modus===k&&!spiegel?' class="aan"':'')+'>'+esc(w.naam)+'</button>').join('') +
-      '<button data-spiegel="1" class="spiegel'+(spiegel?' aan':'')+'">Spiegel hoofdscherm</button>';
+    kies.innerHTML = werk.map(([k, w]) => '<button data-ds-actie="'+esc(w.naam)+'" data-werk="'+k+'"'+(modus===k&&!spiegel?' class="aan"':'')+'>'+esc(w.naam)+'</button>').join('') +
+      '<button data-ds-actie="Hoofdscherm volgen" data-spiegel="1" class="spiegel'+(spiegel?' aan':'')+'">Spiegel hoofdscherm</button>';
     kies.querySelectorAll('[data-werk]').forEach(b => b.addEventListener('click', () => { spiegel = false; modus = b.dataset.werk; bouwKies(); teken(); }));
     kies.querySelector('[data-spiegel]').addEventListener('click', () => { spiegel = !spiegel; if (spiegel) zeg('Spiegel aan: dit scherm volgt de werkplek van de hoofd-app.'); bouwKies(); teken(); });
   }
@@ -188,7 +119,7 @@
     return '<div class="kaart '+kl+'"><div class="bon"><b>'+esc(o.pickup || o.ref || '')+'</b><span class="tijd">'+m+"'</span></div>"+
       '<ul>'+items.map(it => '<li><span class="q">'+it.qty+'×</span><span>'+esc(it.name)+'</span></li>').join('')+'</ul>'+
       (o.table ? '<div class="meta">Tafel '+esc(o.table)+'</div>' : '')+
-      (o.allergyNote ? '<div class="meta s-b8zzye">'+esc(o.allergyNote)+'</div>' : '')+'</div>';
+      (o.allergyNote ? '<div class="meta scherm-vorm-2">'+esc(o.allergyNote)+'</div>' : '')+'</div>';
   }
   function menuStation(id){ const m = (state.menu||[]).find(x => x.id === id); return m && m.station === 'bar' ? 'bar' : 'keuken'; }
   function lopende(){ return (state.orders||[]).filter(o => o.paid && !['klaar','geserveerd','geweigerd','terugbetaald','bezorgd','opgehaald'].includes(o.status)); }
@@ -216,7 +147,7 @@
   function gasten(){
     const rij = state.reserveringen || [];
     if (!rij.length) return leeg('Geen komende reserveringen.');
-    return rij.map(r => '<div class="rij"><span class="tijd s-194qh3n">'+esc(r.tijd)+'</span>'+
+    return rij.map(r => '<div class="rij"><span class="tijd scherm-vorm-1">'+esc(r.tijd)+'</span>'+
       '<span class="rek">'+esc(r.codenaam || r.codename || 'Gast')+' · '+ (r.personen||r.people||2) +' pers.'+(r.notitie?' · '+esc(r.notitie):'')+'</span>'+
       '<span class="pill'+(r.status==='bevestigd'?' g':'')+'">'+esc(r.status)+'</span></div>').join('');
   }

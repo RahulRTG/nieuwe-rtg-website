@@ -80,9 +80,14 @@
       return out;
     }
     function prepare(action) {
-      if (!current || action !== 'newList' || new URL(current.url, w.location.origin).pathname !== '/apps/notities.html') return;
+      var note = action && typeof action === 'object' && /^nt[a-f0-9]{8}$/.test(action.noteId || '');
+      if (!current || (!note && action !== 'newList') || new URL(current.url, w.location.origin).pathname !== '/apps/notities.html') return;
       current.action = action;
       if (!current.ready || !w.RTGIdentityRuntime().authenticated()) return;
+      if (note) {
+        var app = current.frame.contentWindow.RTGNotities;
+        if (app && app.hervat) { current.action = null; app.hervat(action.noteId); } return;
+      }
       var source = current.frame.contentDocument.getElementById('nieuwLijst');
       if (source && !source.disabled) { current.action = null; source.click(); }
     }

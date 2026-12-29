@@ -31,10 +31,18 @@
         more.append(copy('summary', '', 'week'), nav); more.ontoggle = function () { if (more.isConnected) o.state.calendarExpanded = more.open; }; root.appendChild(more);
       } else root.appendChild(nav); root.appendChild(open('calendar'));
     }
+    function resume(n, target) {
+      if (!/^nt[a-f0-9]{8}$/.test(n.id || '')) return;
+      var b = button('resumeNote', function () { o.open({ noteId: n.id }); }, 'wd-text-button');
+      b.dataset.resumeNote = n.id; b.setAttribute('aria-label', T('resumeNote') + ': ' + (n.titel || ''));
+      target.appendChild(b);
+    }
     function notes(j) {
       var notes = array(j, 'eigen').concat(j.gedeeld || []).filter(function (n) { return !n.archief; }), count = 0;
       notes.forEach(function (n) { if (count >= 3) return;
-        if (n.soort !== 'lijst') { row(n.titel, String(n.tekst || '').slice(0, 90), 'doc'); count++; return; }
+        if (n.soort !== 'lijst') { var r = row(n.titel, String(n.tekst || '').slice(0, 90), 'doc');
+          resume(n, r); count++; return; }
+        resume(n, root); if (!(n.items || []).length) count++;
         (n.items || []).forEach(function (item, index) { if (count++ >= 3) return;
           var label = U.el('label', 'wd-task'), input = U.el('input'); input.type = 'checkbox'; input.checked = item.af === true;
           input.dataset.taskId = n.id; input.dataset.taskIndex = String(index);

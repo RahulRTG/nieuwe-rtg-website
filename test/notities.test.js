@@ -109,3 +109,29 @@ test('3. een datum en tijd wordt een gekoppelde agenda-afspraak; weghalen ruimt 
   ag = await api('/api/agenda/bereik', { van: '2026-12-01', tot: '2026-12-31' }, lidA);
   assert.ok(!ag.body.items.find(x => x.titel === 'Wijn ophalen'), 'geen wees-afspraak achtergelaten');
 });
+
+
+test('4. twee editors bewaren niet stil over dezelfde revisie heen', async () => {
+  const n = await api('/api/notities/bewaar', { titel: 'Gedeelde bron', tekst: 'Begin' }, lidA);
+  const id = n.body.id, revisie = n.body.revisie;
+  assert.equal(revisie, 1);
+  const uit = await Promise.all(['Eerste', 'Tweede'].map(tekst => api('/api/notities/bewaar', { id, revisie, tekst }, lidA)));
+  assert.deepEqual(uit.map(r=>r.status).sort(), [200,409]);
+  const bron = (await api('/api/notities/mijn', {}, lidA)).body.eigen.find(n=>n.id===id);
+  assert.equal(bron.revisie, 2);
+  assert.equal(bron.tekst, uit[0].status===200?'Eerste':'Tweede');
+  assert.equal((await api('/api/notities/bewaar', { id, revisie: '2', tekst:'Geen' }, lidA)).status,409);
+  assert.equal((await api('/api/notities/bewaar', { id, revisie:2, tekst:'Vervolg' }, lidA)).status,200);
+});
+
+test('5. een nieuw vinkje en ingetrokken deeltoegang blokkeren een oude editor', async () => {
+  const n = await api('/api/notities/bewaar', { soort:'lijst', titel:'Reislijst', items:[{t:'Paspoort',af:false}] }, lidA);
+  const id=n.body.id, revisie=n.body.revisie;
+  await api('/api/notities/deel',{id,codenaam:codeB},lidA);
+  assert.equal((await api('/api/notities/vink',{id,index:0,af:true},lidB)).status,200);
+  assert.equal((await api('/api/notities/bewaar',{id,revisie,items:[{t:'Paspoort',af:false}]},lidA)).status,409);
+  await api('/api/notities/deel',{id,codenaam:codeB,aan:false},lidA);
+  assert.equal((await api('/api/notities/bewaar',{id,revisie:2,titel:'Niet meer bevoegd'},lidB)).status,404);
+  const bron=(await api('/api/notities/mijn',{},lidA)).body.eigen.find(n=>n.id===id);
+  assert.equal(bron.items[0].af,true); assert.equal(bron.titel,'Reislijst');
+});

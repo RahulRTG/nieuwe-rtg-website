@@ -26,6 +26,7 @@ const PUB = path.join(__dirname, '..', 'public');
 const bundels = {
   'shared/interface/modules/travel.js': 'shared/interface/modules/travel',
   'shared/edge/rahulzicht.js': 'shared/edge/rahulzicht',
+  'shared/interface/world-widget-surfaces.js': 'shared/interface/world-widget-surfaces',
   'shared/edge/blikveld.js': 'shared/edge/blikveld',
   'shared/interface/workspace-composer.js': 'shared/interface/workspace-composer',
   'shared/interface/workspace-continuity.js': 'shared/interface/workspace-continuity',

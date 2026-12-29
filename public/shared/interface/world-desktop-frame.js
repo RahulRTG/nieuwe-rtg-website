@@ -84,13 +84,13 @@
         if (!doc || win.location.origin !== w.location.origin) throw new Error('unavailable');
         // Een blad kan naar een andere app navigeren: titel en herstel volgen
         // die werkelijke bestemming, zodat Agenda niet Food Court blijft heten.
-        var actual = win.location.pathname + win.location.search + win.location.hash;
-        if (o.paths.has(win.location.pathname) && actual !== x.url) {
-          x.url = actual; x.currentTitle = doc.title; x.frame.title = doc.title;
-          x.frame.dataset.desktopApp = actual;
-          if (current === x) { title.textContent = doc.title; directNaar(actual, true); } drawDeck();
-        }
         function naam() {
+          var actual = win.location.pathname + win.location.search + win.location.hash;
+          if (o.paths.has(win.location.pathname) && actual !== x.url) {
+            x.url = actual; x.currentTitle = doc.title; x.frame.title = doc.title;
+            x.frame.dataset.desktopApp = actual;
+            if (current === x) { title.textContent = doc.title; directNaar(actual, true); } drawDeck();
+          }
           var next = String(doc.title || x.name).slice(0, 100);
           if (next === x.currentTitle) return;
           x.currentTitle = next; x.frame.title = next;
@@ -200,9 +200,14 @@
       return out;
     }
     function prepare(action) {
-      if (!current || action !== 'newList' || new URL(current.url, w.location.origin).pathname !== '/apps/notities.html') return;
+      var note = action && typeof action === 'object' && /^nt[a-f0-9]{8}$/.test(action.noteId || '');
+      if (!current || (!note && action !== 'newList') || new URL(current.url, w.location.origin).pathname !== '/apps/notities.html') return;
       current.action = action;
       if (!current.ready || !w.RTGIdentityRuntime().authenticated()) return;
+      if (note) {
+        var app = current.frame.contentWindow.RTGNotities;
+        if (app && app.hervat) { current.action = null; app.hervat(action.noteId); } return;
+      }
       var source = current.frame.contentDocument.getElementById('nieuwLijst');
       if (source && !source.disabled) { current.action = null; source.click(); }
     }

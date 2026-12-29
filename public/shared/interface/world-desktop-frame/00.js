@@ -84,13 +84,13 @@
         if (!doc || win.location.origin !== w.location.origin) throw new Error('unavailable');
         // Een blad kan naar een andere app navigeren: titel en herstel volgen
         // die werkelijke bestemming, zodat Agenda niet Food Court blijft heten.
-        var actual = win.location.pathname + win.location.search + win.location.hash;
-        if (o.paths.has(win.location.pathname) && actual !== x.url) {
-          x.url = actual; x.currentTitle = doc.title; x.frame.title = doc.title;
-          x.frame.dataset.desktopApp = actual;
-          if (current === x) { title.textContent = doc.title; directNaar(actual, true); } drawDeck();
-        }
         function naam() {
+          var actual = win.location.pathname + win.location.search + win.location.hash;
+          if (o.paths.has(win.location.pathname) && actual !== x.url) {
+            x.url = actual; x.currentTitle = doc.title; x.frame.title = doc.title;
+            x.frame.dataset.desktopApp = actual;
+            if (current === x) { title.textContent = doc.title; directNaar(actual, true); } drawDeck();
+          }
           var next = String(doc.title || x.name).slice(0, 100);
           if (next === x.currentTitle) return;
           x.currentTitle = next; x.frame.title = next;

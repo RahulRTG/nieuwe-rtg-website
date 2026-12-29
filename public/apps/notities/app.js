@@ -12,12 +12,14 @@
   };
   var token = null;
   try { token = localStorage.getItem('rtg_member_token'); } catch (e) {}
+  function zelfde() { try { return localStorage.getItem('rtg_member_token') === token; } catch (e) { return false; } }
   var api = function (pad, body) {
+    if (!zelfde()) return Promise.resolve({ status: 401, body: { error: window.RTGDailyCopy.value('sessionChanged') } });
     return fetch('/api/notities/' + pad, { method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
       body: JSON.stringify(body || {})
     }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b }; });
+      return r.json().catch(function () { return {}; }).then(function (b) { return zelfde() ? { status: r.status, body: b } : { status: 401, body: { error: window.RTGDailyCopy.value('sessionChanged') } }; });
     }).catch(function () { return { status: 0, body: { error: window.RTGDailyCopy.value('failed') } }; });
   };
   var meldT; var meld = function (t) {
@@ -29,12 +31,28 @@
   };
 
   var stand = null, open = null, archief = false;
+  var hervatId = new URLSearchParams(location.search).get('notitie');
+  function bron(n, behoud) {
+    var u = new URL(location.href);
+    if (n && n.id) u.searchParams.set('notitie', n.id); else if (!behoud) u.searchParams.delete('notitie');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+    if (window.RTGNotitiesContext) window.RTGNotitiesContext.zet(n);
+  }
+  function hervat(id) {
+    if (!/^nt[a-f0-9]{8}$/.test(id || '') || $('#ntScrim').open || saving) return;
+    hervatId = id; return laad();
+  }
 
   function laad() {
     return api('mijn').then(function (r) {
       if (r.status !== 200) { window.RTGDaily.render('notities', 'error', { retry: laad }); return meld(r.body.error || window.RTGDailyCopy.value('failed')); }
       stand = r.body;
       teken();
+      if (hervatId && !$('#ntScrim').open) {
+        var id = hervatId; hervatId = null;
+        if (/^nt[a-f0-9]{8}$/.test(id) && alle().some(function (n) { return n.id === id; })) toon(id);
+        else { bron(null); meld(window.RTGDailyCopy.value('noteUnavailable')); }
+      }
     });
   }
 
@@ -130,12 +148,14 @@
     if (!open) return;
     open = JSON.parse(JSON.stringify(open));
     vul();
+    bron(open);
     openEditor();
   }
   function nieuw(soort) {
     if ($('#ntScrim').open || saving) return;
     open = { soort: soort, titel: '', tekst: '', items: [], vanMij: true };
     vul();
+    bron(open);
     openEditor();
   }
   function vul() {
@@ -183,11 +203,13 @@
   function bewaar(extra) {
     if (saving || !open) return Promise.resolve(null);
     saving = true;
-    var b = Object.assign({ id: open.id, soort: open.soort, titel: $('#ntTitel').value,
+    var doel = open;
+    var b = Object.assign({ id: open.id, revisie: open.id ? open.revisie : undefined, soort: open.soort, titel: $('#ntTitel').value,
       tekst: $('#ntTekst').value, items: open.items,
       herinnerOp: $('#ntDatum').value || null, herinnerTijd: $('#ntTijd').value || null }, extra || {});
     return api('bewaar', b).then(function (r) {
       if (r.status !== 200 || r.body.error || !r.body.id) { meld(r.body.error || window.RTGDailyCopy.value('failed')); return null; }
+      if (open === doel) { open.id = r.body.id; open.revisie = r.body.revisie; bron(open); }
       return r.body.id;
     }).finally(function () { saving = false; });
   }
@@ -229,7 +251,7 @@
     });
   });
   function dicht() {
-    var laag = $('#ntScrim'); laag.classList.remove('open'); if (laag.open) laag.close(); open = null;
+    var laag = $('#ntScrim'); laag.classList.remove('open'); if (laag.open) laag.close(); open = null; bron(null, true);
     if (terugFocus && terugFocus.isConnected) terugFocus.focus({ preventScroll: true });
     terugFocus = null;
   }
@@ -243,7 +265,7 @@
      en de veeg heeft allebei nodig. Apart bestand, zelfde reden als bij de kluis
      en de post: de bediening van een scherm hoort niet door het scherm zelf
      heen te lopen. */
-  window.RTGNotities = { api: api, laad: laad, meld: meld,
+  window.RTGNotities = { api: api, laad: laad, meld: meld, hervat: hervat,
     archief: function () { return archief; },
     notitie: function (id) {
       return (stand && (stand.eigen || []).filter(function (n) { return n.id === id; })[0]) || null;

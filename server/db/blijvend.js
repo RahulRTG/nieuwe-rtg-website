@@ -19,11 +19,12 @@
    - `werkStaat()` zegt dat dit verzoek zijn werk AF heeft, al is het antwoord een 4xx: de
      bestelling staat, alleen het tijdslot is vol. Dan ligt alles vast alsof het slaagde.
      Alleen voor een route die dat in haar antwoord ook zegt.
-   - `nuVast(bewerkCollectie, vorm, keur, stap)` legt wat dit verzoek in DIE collecties al veranderde meteen
+   - `nuVast(bewerkCollectie, vorm, keur, stap, mee)` legt wat dit verzoek in DIE collecties al veranderde meteen
      vast, met zijn spoor. `keur` ziet de stand onder het slot en mag met een fout nee zeggen. Voor wat zeker moet staan voordat er buiten het huis iets gebeurt:
      een betaling voordat de bank wordt gebeld. Het blijft staan, wat het antwoord ook wordt.
      Lees je rij daarna opnieuw: wat je van ervoor vasthoudt, gaat pas aan het eind mee. `stap` is de
-     sleutel van die stap, als dezelfde stap nog eens zetten niets verandert (./vroegestap.js).
+     sleutel van die stap, als dezelfde stap nog eens zetten niets verandert (./vroegestap.js), en `mee`
+     noemt collecties waarvan het werk van dit verzoek er als spoor in meegaat (./verzoekspoor.js).
 
    Buiten een verzoek, en op de andere opslagen, draait fn meteen en een keer. Botst of faalt
    de commit van het verzoek zelf, dan is er niets gebeurd en doet de klant het opnieuw; dan
@@ -57,10 +58,10 @@ function aanHetEind(fn) {
   return undefined;
 }
 function werkStaat() { const ctx = context.huidige(); if (ctx && ctx.open) ctx.werkStaat = true; }
-function nuVast(bewerkCollectie, vorm, keur, stap) {
+function nuVast(bewerkCollectie, vorm, keur, stap, mee) {
   const ctx = context.huidige();
   return ctx && ctx.open && bewerkCollectie
-    ? bewerkCollectie(vorm, kast => { if (keur) keur(kast); }, { nuVast: true, stap }) : undefined;
+    ? bewerkCollectie(vorm, kast => { if (keur) keur(kast); }, { nuVast: true, stap, mee }) : undefined;
 }
 
 const klaag = e => console.error('[weigering] wat hierbij hoort is niet vastgelegd:', (e && e.message) || e);

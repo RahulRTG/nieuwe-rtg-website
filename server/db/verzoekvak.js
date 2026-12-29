@@ -31,7 +31,7 @@ function vakStand(ctx, sleutel, ruw) {
   const vak = ctx && ctx.vakken && ctx.vakken.get(sleutel);
   if (vak) {
     const na = vak.bestaat ? JSON.stringify(vak.waarde) : null;
-    return { basisBestaat: vak.basisBestaat, basisJson: vak.basisJson, bestaat: vak.bestaat,
+    return { basisBestaat: vak.basisBestaat, basisJson: vak.basisJson, kende: vak.kende, bestaat: vak.bestaat,
       waardeJson: na, gewijzigd: !(vak.basisBestaat === vak.bestaat && vak.basisJson === na) };
   }
   const bron = (ctx && ctx.bron) || ruw;

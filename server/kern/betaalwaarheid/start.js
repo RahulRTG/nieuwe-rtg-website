@@ -91,9 +91,12 @@ module.exports = (ctx) => {
       if (actueel && !GEEN_PROVIDERFOUT.includes(e && e.code)) {
         const nu = actueel();
         gebeurtenis(nu, 'PROVIDER_FOUT', { fout: String(e && e.message || e).slice(0, 180) }); save();
-        // eerst vast, dan pas het bewijsvlak: dat mag zelf weigeren. Een misser hier meldt de opslag.
+        // De poging en haar bewijs liggen samen vast. Weigert het bewijsvlak, dan staat de poging er toch;
+        // een misser bij het vastleggen meldt de opslag.
+        let nee = null;
+        if (!e || e.nietVerstuurd !== true) try { bewijs.unknown(nu, e); } catch (x) { nee = x; }
         if (vast) await Promise.resolve(vast(null, stapVan(nu))).catch(() => {});
-        if (!e || e.nietVerstuurd !== true) bewijs.unknown(nu, e);
+        if (nee) throw nee;
       }
       throw e;
     } finally { startend.delete(id); }

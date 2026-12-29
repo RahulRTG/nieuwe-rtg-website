@@ -57,7 +57,7 @@ module.exports = (ctx) => {
     if (!dbBestaat && w.basisBestaat)
       throw fout('PG_REQUEST_DRIFT', 'De lokale collectie ontbreekt in PostgreSQL; herstel is vereist.');
     const bijzonder = !dbBestaat ? null
-      : voegBijzonderSamen(w.sleutel, las, ons, hun);
+      : voegBijzonderSamen(w.sleutel, las, ons, hun, basis);
     const gewoon = () => (w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
       : voegVeilig(basis(), ons, hun, w.sleutel, telling(w)));
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;

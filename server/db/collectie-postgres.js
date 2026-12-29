@@ -29,7 +29,7 @@ module.exports = ({ store, db, motor, klaar }) => async function collectieSlotPo
      vlak voor deze stap klaarlegt (eigencollectie.bak); zonder die lijst kreeg de
      bewerker op een verse database een kaart en gooide hij: geen eerste
      kantooruitnodiging, geen eerste Meet-kamer. */
-  const spoor = verzoekspoor.voorVroegeCommit(contract.sleutels, state.getRuweData());
+  const spoor = verzoekspoor.voorVroegeCommit(contract.sleutels, state.getRuweData(), opties && opties.mee);
   // Een expliciete domeinstap kan al geopende accountwerkkopieën samen met
   // haar claim bevestigen. Zonder deze keuze blijft de responsecommit eigenaar.
   const deelnemers = opties && opties.verzoekdeelnemers === true

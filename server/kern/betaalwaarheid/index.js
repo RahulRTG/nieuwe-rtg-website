@@ -53,8 +53,14 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     return true;
   }
 
-  // De uitkomst van de bank staat vast voordat het domein eraan begint (waarom: ./start.js).
-  const leg = async r => { save(); if (vast) await vast(null, stapVan(r)); };
+  /* De uitkomst van de bank staat vast voordat het domein eraan begint (waarom: ./start.js), en haar bewijs ligt
+     in dezelfde vastlegging. Weigert het bewijsvlak, dan staat de uitkomst er toch en krijgt de aanroeper dat nee. */
+  const leg = async (r, bewijzen) => {
+    let nee = null; save();
+    if (bewijzen) try { bewijzen(); } catch (e) { nee = e; }
+    if (vast) await vast(null, stapVan(r));
+    if (nee) throw nee;
+  };
   async function pasProviderToe(r, p, eventId, gebeurtenisType, providerProof) {
     if (!r) return null;
     const actueel = anker(r);
@@ -84,9 +90,8 @@ module.exports = function maakBetaalWaarheid({ d, save, crypto, betaal, nu, log,
     r.providerStatus = p.status || r.providerStatus;
     naar(r, providerStatus(r.provider, r.providerStatus, gebeurtenisType), {
       bron: r.provider, providerEventId: eventId || null, providerStatus: r.providerStatus });
-    await leg(r);
+    await leg(r, definitiefBetaald(r.status) && (() => bewijs.confirmed(r, eventId, providerProof, p)));
     r = actueel();
-    if (definitiefBetaald(r.status)) bewijs.confirmed(r, eventId, providerProof, p);
     await afhandeling.handelAf(r);
     return publiek(actueel());
   }

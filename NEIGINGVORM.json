@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T00:08:19.900Z",
-    "commit": "0961cca55",
+    "op": "2026-12-29T01:30:25.209Z",
+    "commit": "f32eaf2e6",
     "boomVuil": false,
-    "boomAnders": 5,
+    "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,10 +11,8 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
-        "COMMERCE.json",
         "HANDLERWACHT.json",
         "MUTATIECONTRACT.json",
-        "OBJECTMODEL.json",
         "ROUTEBRON.json"
       ],
       "bestanden": [

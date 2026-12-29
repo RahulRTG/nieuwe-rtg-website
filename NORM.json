@@ -536,7 +536,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 338 -> 339",
       "reden": "Na de samenvoeging met main (#426) staat de norm op de stand van main; daarbovenop komt test/bedrijfsmaattoelating.test.js (C20-C23) van deze tak, met de hand nagetrokken met twaalf mutaties die alle twaalf zakten (zie de regel 302 -> 303).",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 339,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/bedrijfsmaattoelating.test.js heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 467 toegewezen; deze tranche vraagt er 1. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-30",
@@ -546,7 +555,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 303 -> 305",
       "reden": "Binnengekomen met de samenvoeging van main (#430, #432): test/mobile-content.e2e.js en test/pass-startup.e2e.js staan ook op main niet in MUTATIES.json. Geen toets van deze tak; de mutatiemotor kent geen filter per bestand, en de hele achterstand draaien kost uren.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee, of een meting op main zelf."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee, of een meting op main zelf.",
+      "naar": 305,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/mobile-content.e2e.js en test/pass-startup.e2e.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 468 toegewezen; deze tranche vraagt er 2. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-30",
@@ -556,7 +574,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 302 -> 303",
       "reden": "test/bedrijfsmaattoelating.test.js (C20-C23) is nieuw. Met de hand nagetrokken, twaalf mutaties die alle twaalf zakten: klaargezet als geaccepteerd geteld, aanmeldingen zonder bedrijf meegeteld, besluiten buiten de maand in de doorlooptijd, de eerste in plaats van de mediaan, een verschoven begin van de maand, een niet-lopend contract in de noemer, de ledengrens vervangen door die van zaken, een maand in plaats van het kwartaal, een vast tarief, de klasse bepaald in plaats van advies, een nul waar de bron ontbrak, en een groepsgrens van een.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 303,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/bedrijfsmaattoelating.test.js heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 470 toegewezen; deze tranche vraagt er 1. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -566,7 +593,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 300 -> 302",
       "reden": "test/margeperlid.test.js (C15) en test/boardroombesluiten.e2e.js (de tab Besluiten) zijn nieuw. Met de hand nagetrokken, elf mutaties die alle elf zakten: de noemer alleen over leden met verbruik, kosten van een zaak meegeteld, geen secundaire onderdrukking, een lid zonder contract genegeerd, verbruik zonder tarief genegeerd, een oude maand gerekend, guest niet als gratis gelezen, een trede van de ladder bij RTG Pass geboekt; op het scherm de cadeaubon omzetten zonder passkey, de gekozen richting kwijt, en een uitgifte die niet mag verzwegen.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 302,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/margeperlid.test.js en test/boardroombesluiten.e2e.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 471 toegewezen; deze tranche vraagt er 2. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-28",
@@ -4498,7 +4534,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 298 -> 313 (samenvoeging #426: de nieuwe toetsbestanden van elf open PR-takken naast elkaar)",
       "reden": "Geen nieuwe schuld van de samenvoeging zelf, op een na: test/presentatie-gezinsbeelden.test.js is in deze samenvoeging geschreven om de gezinsbeeldroutes van #413 een treffer op een echte server te geven. De rest komt uit de takken (#403 de codefamilie, #409 gastsplitsing, #420 routeversheid, #425 beslisgeheugen, #429 plaatsvorm en positiestroom, #428 pass-cache en world-palette, en andere), die elk hun eigen post op hun eigen basis hebben. De posten blijven apart staan zodat elk bestand zijn eigen reden houdt.",
-      "waarheen": "npm run mutatie over de nieuwe toetsbestanden; de schermtoetsen via npm run mutatie:scherm."
+      "waarheen": "npm run mutatie over de nieuwe toetsbestanden; de schermtoetsen via npm run mutatie:scherm.",
+      "naar": 313,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "Nagezocht op de toetsbestanden die op 29 september 2026 op main bijkwamen en toen ongemeten waren (44): 42 hebben in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor. Twee kan hij niet meten: test/meetronde.test.js (geen bronmutatie mogelijk) en test/partnerpersoneelscode.pg.test.js (slaat zichzelf over zonder PostgreSQL); die tellen nog mee in de meter en dus in de schuld van 27 december 2026. Van de 545 punten verbetering 674 -> 129 waren er 475 toegewezen; deze tranche vraagt er 15. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4558,7 +4603,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 300 -> 302",
       "reden": "test/margeperlid.test.js (C15) en test/boardroombesluiten.e2e.js (de tab Besluiten) zijn nieuw. Met de hand nagetrokken, elf mutaties die alle elf zakten: de noemer alleen over leden met verbruik, kosten van een zaak meegeteld, geen secundaire onderdrukking, een lid zonder contract genegeerd, verbruik zonder tarief genegeerd, een oude maand gerekend, guest niet als gratis gelezen, een trede van de ladder bij RTG Pass geboekt; op het scherm de cadeaubon omzetten zonder passkey, de gekozen richting kwijt, en een uitgifte die niet mag verzwegen.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 302,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/margeperlid.test.js en test/boardroombesluiten.e2e.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 473 toegewezen; deze tranche vraagt er 2. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4588,7 +4642,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 313 -> 338 (samenvoeging #426 ronde 3: de nieuwe toetsbestanden van #403, #404, #409, #420, #422, #424, #425, #429, #430-#433)",
       "reden": "Geen nieuwe schuld van de samenvoeging zelf: elk toetsbestand komt uit een PR-tak met een eigen post op zijn eigen basis (#403 onder meer de gezinsuitnodiging en de lescredentials, #431 de operationele meter, #432 de experiencetoetsen, #433 de political connector). De posten blijven apart staan zodat elk bestand zijn eigen reden houdt.",
-      "waarheen": "npm run mutatie over de nieuwe toetsbestanden op een schone boom."
+      "waarheen": "npm run mutatie over de nieuwe toetsbestanden op een schone boom.",
+      "naar": 338,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "Nagezocht op de toetsbestanden die op 29 september 2026 op main bijkwamen en toen ongemeten waren (44): 42 hebben in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor. Twee kan hij niet meten: test/meetronde.test.js (geen bronmutatie mogelijk) en test/partnerpersoneelscode.pg.test.js (slaat zichzelf over zonder PostgreSQL); die tellen nog mee in de meter en dus in de schuld van 27 december 2026. Van de 545 punten verbetering 674 -> 129 waren er 490 toegewezen; deze tranche vraagt er 25. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4634,7 +4697,16 @@
       "vervalt": "2026-12-30",
       "meter": "toetsenNietGemeten 338 -> 343",
       "reden": "Vijf toetsbestanden zijn nieuw: test/conciergelus.test.js, -regels, -kern, -dubbel en test/tafeluitzondering.test.js. Met de hand nagetrokken met vijf mutaties op de dragende regels (een verlopen aanbod toch vastzetten, een verrassing naar een gedeeld kanaal laten gaan, een veld aan de deelnemersweergave toevoegen, afsluiten met een onbevestigd onderdeel, versturen zonder alles gezien te hebben); alle vijf laten een toets zakken. De mutatiemotor is er nog niet langs geweest.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 343,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "De vier conciergelus-toetsen en test/tafeluitzondering.test.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 515 toegewezen; deze tranche vraagt er 5. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-30",

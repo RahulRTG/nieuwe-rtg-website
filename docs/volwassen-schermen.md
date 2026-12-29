@@ -3965,3 +3965,48 @@ Logs: `.review/liedjes-build.log`, `.review/liedjes-tests-final.log`,
 `.review/liedjes-ds.log`, `.review/liedjes-norm.log`, `.review/liedjes-check.log`.
 Beelden: `.review/liedjes-beelden/`. De volledige EAP-/Trust Anchor-kwalificatie,
 onafhankelijke beoordeling en releasepoorten blijven open.
+
+## WorkOS — overzicht, twaalf modules en personeelswerk (29 december 2026)
+
+`/apps/werk.html` gebruikt één DS-root voor toegang, de dagelijkse werktafel,
+projecten, kennis, klanten, service, ontwikkeling, apparaten, contracten,
+besluiten, uitgaven, financiën, overdracht en ondernemerssturing. Ook de vier
+personeelsweergaven, instellingen en Rahul gebruiken deze vormtaal. Dit zijn
+verschillende toestanden van één HTML-route, geen afzonderlijke routemigraties.
+De navigatie is inklapbaar; kolommen volgen de beschikbare inhoudsbreedte.
+Oude losse stijlbladen en het lokale stijlblok zijn verwijderd. Functionele
+labels en knoppen zijn verfijnd, zonder bevoegdheden opnieuw te implementeren.
+
+Edge opent het formulier van de actuele module via een voorbereidingsknop.
+Die zet uitsluitend focus; de bestaande opslagknop en server blijven eigenaar.
+De werkdag- en overzichtsknoppen bovenaan zijn nu ook bedraad. Het bestaande
+actieregister is afgesplitst van de formulieruitvoering, zodat beide bronmodules
+binnen de maximale bestandsgrootte blijven. De bestaande
+Rahul-keten blijft afzonderlijk voorstellen, bevestigen en uitvoeren. Twee
+lokale ankers kregen unieke variabelen, zodat de laadgraaf hun bestaande
+navigatiefunctie aantoonbaar herkent; er is geen gate-uitzondering toegevoegd.
+
+De browserproeven openen twaalf modules, vier personeelsweergaven, toegang,
+overzicht en instellingen op 390/820/1440 px in drie thema's, met RTL, één Edge,
+alleen DS en zonder horizontale overloop. Instellingen zijn ook met verdubbelde
+tekstgrootte gecontroleerd. Voorbereiden schrijft niets; een expliciet gemaakt
+project wordt na herladen teruggelezen. Uitloggen sluit de inhoud. Bij ontbrekende
+Concern-identiteit blijft bedrijfsinzage geweigerd; de aparte bedrijfsprofielproef
+controleert de positieve koppeling en echte bronactiviteiten.
+
+Gerichte regressies bewaken rollen, sessies en werkruimtegrenzen, ondernemerskosten
+en scenario's, voorstel/aannemen/teruggeven van werk en de gedeelde WorkOS-presentatie.
+De hoofdreeks heeft negen geslaagde toetsen. De afwerkingsreeks heeft vijf,
+waarvan twee herhaalde browserproeven: twaalf verschillende toetsen, geen skips.
+Een aanvullende herhaling controleert de laatste responsieve kolomverdeling.
+Dit kwalificeert niet alle financiële, juridische of personeelsmutaties van WorkOS.
+Het echte websitevoorbeeld van organisatie is opnieuw vastgelegd met herkomsthash;
+de twee ongewijzigde andere voorbeelden zijn behouden.
+
+Bewijs: `.review/werktafel-tests-final.log`, `.review/werktafel-afwerking-tests.log`,
+`.review/werktafel-responsive-tests.log`, `.review/werktafel-build.log`,
+`.review/werktafel-websitebeelden.log`, `.review/werktafel-ds.log`,
+`.review/werktafel-norm.log`, `.review/werktafel-check.log`.
+Beelden: `.review/werktafel-beelden/`. De migratieteller staat op **295/332**;
+37 HTML-routes resteren. De volledige EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.

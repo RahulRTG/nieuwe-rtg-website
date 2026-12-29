@@ -49,6 +49,8 @@
     K.wis(); K.poort();
     K.meld('U bent uitgelogd uit deze werkruimte.');
   });
+  $('wkDagTab').addEventListener('click', function () { toon('start'); });
+  $('wkContextTab').addEventListener('click', function () { toon('modules'); });
   $('tabStart').addEventListener('click', function () { toon('start'); });
   $('tabModules').addEventListener('click', function () { toon('modules'); });
   $('mKeuze').addEventListener('change', function () { window.RTGWerkModules.laad(); });

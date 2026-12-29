@@ -48,7 +48,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: begrensde lineaire of expliciete alle-ouders-historie met opnieuw gemeten garantie- en maatovergangen; algemeen causaal besluitonderzoek blijft open |
 | 8 | Proof-Carrying Remediation | `proof-envelope.js`, `evidence-dag.js`, `bewijsboek.js`, releasebewijs | Deels: bronbinding en bewijserfenis; geen algemeen complete achtvoudige reparatiekwalificatie |
 | 9 | Intelligent Architecture Evolution | Impactgraaf, keuring, normhistorie | Deels: signalen; longitudinaal gekwalificeerde voorstellen ontbreken |
-| 10 | Debt Portfolio Optimizer | ZERO-prioriteiten, NORM, BEWIJSSCHULD en producent | Deels: voorraad/prioriteit; causale afhankelijkheidsplanning en opbrengstonderzoek ontbreken |
+| 10 | Debt Portfolio Optimizer | ZERO-prioriteiten, NORM, BEWIJSSCHULD en producent | Deels: brongebonden voorstelplanning over bestaande posten, prioriteiten en verklaarde afhankelijkheden; causale bevestiging en opbrengstonderzoek ontbreken |
 | 11 | Adversarial Engineering | Tegenvoorbeeld, sabotage, mutatie, verraad, faal- en herstelproeven | Deels: vele bestaande proeven; dekking per reparatie vast te stellen |
 | 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven en weigering van gewijzigde geladen meetbronnen; geen bewezen langetermijneffectiviteit van CURE |
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
@@ -1537,3 +1537,43 @@ zonder skips. De geselecteerde voorbereidingslijst bevat de getallentoets.
 Deze verbetering bewaakt gemarkeerde getallen; los ingetypte getallen en algemene
 documentsemantiek vallen buiten deze dekking. Algemene preflight-context bleef
 onvoldoende en onafhankelijke goedkeuring wordt niet geclaimd.
+
+
+### Schuldportefeuille: brongebonden onderzoeksvolgorde
+
+`node scripts/bewijsschuld.js --plan=BESTAND --json` maakt een alleen-lezen
+projectie over `BEWIJSSCHULD.json`. Het plan heeft formaat `rtg-schuldplan-v1`,
+de SHA-256 van de exacte registerbytes en 1–100 taken. Iedere taak bevat `id`,
+`posten` (bestaande open post-id's), `prioriteit`, `vereist` (taak-id's), `paden`
+(letterlijke relatieve paden) en een verklaarde `reden`. De zeven prioriteiten
+zijn `geld-data`, `veiligheid-privacy`, `bewijs`, `herstelbaarheid`,
+`architectuur`, `onderhoudbaarheid` en `vereenvoudiging`.
+
+Noodzakelijke voorwaarden erven de hoogste prioriteit van afhankelijke taken.
+Een topologische volgorde respecteert eerst die voorwaarden en daarna de
+prioriteit; id's beslissen gelijke gevallen deterministisch. Een onbekende
+telling blokkeert de betrokken taak en afhankelijke taken; het gehele verslag
+houdt dan een uitvoervolgorde achter. Niet-geselecteerde posten, nultellingen en
+methodegrenzen blijven zichtbaar. De voorraad wordt niet opgeteld of afgelost.
+Exacte pad- en postoverlap wordt vermeld; geen overlap bewijst geen isolatie.
+
+Verkeerde bronbinding, cycli, ontbrekende taken, dubbele verwijzingen,
+methodegrenzen als reparatiedoel en ongeldige invoer worden geweigerd. Plan en
+register zijn maximaal 1 MiB, regulier en leesbaar als UTF-8. De lezer weigert
+symlinks, directories en FIFO's. De eigen uitvoerder wordt voor en na de
+invoersnapshot gecontroleerd; dit is geen transitieve runtime-attestatie.
+`--vastleggen` is niet combineerbaar met deze leesmodus. Registerversheid,
+causaliteit, kosten/baten, semantische onafhankelijkheid en onafhankelijke
+beoordeling worden niet uit een geldig plan afgeleid. Het verslag geeft nooit
+uitvoerings- of parallelle toestemming.
+
+De 33 gerichte planproeven en negen bestaande schuldproeven slagen zonder skips.
+Een aparte rode tegenproef bracht een ontbrekende broncontrole ná de
+invoersnapshot aan het licht; na herstel wordt die bronverandering geweigerd.
+De registerproef gebruikt vier bestaande posten en laat de volledige resterende
+voorraad zichtbaar. De afhankelijkheid tussen objectketenonderzoek en een
+objectpoorthermeting is daarin een onderzoeksverklaring, geen bevestigd causaal
+verband. Zie `.release/cure/portfolio-*.json` en `portfolio-final-tests.tap`.
+Er is geen tweede schuldregister, reparatie-uitvoerder of productruntime
+bijgekomen. Algemene portfolio-optimalisatie en onafhankelijke kwalificatie
+blijven open; lokale toetsuitslagen vervangen geen kandidaatvoorbereiding of CI.

@@ -514,6 +514,24 @@ module.exports = { meet, POSTEN, stilstandUit, HISTORIE_DIEP };
 
 if (require.main !== module) return;
 
+// Een plan leest de bestaande voorraad; het meet of schrijft haar nooit opnieuw.
+const planArgs = process.argv.slice(2).filter(a => a === '--plan' || a.startsWith('--plan='));
+if (planArgs.length) {
+  try {
+    if (planArgs.length !== 1 || !planArgs[0].startsWith('--plan=') ||
+        !planArgs[0].slice(7) || process.argv.slice(2).some(a => a !== planArgs[0] && a !== '--json'))
+      throw new Error('Planmodus accepteert uitsluitend --plan=BESTAND en optioneel --json.');
+    const planner = require('./lib/bewijsschuld-plan');
+    const rapport = planner.plan(planner.leesBestand(UITSLAG), JSON.parse(planner.leesBestand(planArgs[0].slice(7)).toString('utf8')));
+    console.log(JSON.stringify(rapport, null, 1));
+    process.exitCode = rapport.staat === 'VOORSTEL' ? 0 : 2;
+  } catch (e) {
+    console.error('Geen geldig brongebonden schuldplan; geen wijziging uitgevoerd.');
+    process.exitCode = 2;
+  }
+  return;
+}
+
 const uit = meet();
 if (process.argv.includes('--json')) { console.log(JSON.stringify(uit, null, 1)); process.exitCode = 0; return; }
 

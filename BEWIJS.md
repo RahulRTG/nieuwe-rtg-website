@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4029 |
 | losse beweringen (`test(...)`) | 27825 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 927 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3667 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3669 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 129 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -2638,7 +2638,7 @@ toets omvalt.
 | `schoolbel.test.js` | 4 | gezakt op `liegpoort /api/` | RTF School, bellen binnen de app: het klas-belkanaal (SSE) en de belsignalen. Ouders bellen de leraar of een boom-tak-gezin; kinderen bewust niet (geen privekanaal leraar-kind). |
 | `schoolbijlage-opslag.test.js` | 2 | gezakt op `voorwaarde-omkeren#0` | Een foto bij schoolwerk raakt nooit zoek, ook niet op PostgreSQL. Daar bewaart een verzoek pas aan het eind; gaat het dan niet door, dan stond er een bestand waar niemand van wist. |
 | `schoolbijlage.test.js` | 15 | gezakt op `liegpoort /api/` | RTG School: foto's en pdf's bij een inleveropdracht. Wat hier hard wordt gemaakt: - de leraar zet het aan, en alleen echte foto's en eenvoudige pdf's komen erin; - de opgeslagen foto draagt geen locatie, en op de... |
-| `schoolcasus.test.js` | 3 | -- | RTG School: de praktijkcasus in een les. De leraar schrijft wat er gebeurt, de leerling kiest, en alleen dat hij hem uitspeelde wordt bewaard. |
+| `schoolcasus.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School: de praktijkcasus in een les. De leraar schrijft wat er gebeurt, de leerling kiest, en alleen dat hij hem uitspeelde wordt bewaard. |
 | `schooldirectie.test.js` | 1 | gezakt op `liegpoort /api/` | Golf 3: de directie-cockpit van de schoolpartner op kantoren-niveau, met de onderwijsregels leidend. Getoetst: signalen op organisatieniveau (wachtend personeel, klas zonder rooster), de schoolbrede mededeling die in... |
 | `schoolenterprise.test.js` | 8 | gezakt op `liegpoort /api/` | De enterprise-laag van RTG School, deel 1: rollen en rechten, het inzagejournaal, en de leerlingadministratie (aanmelding -> wachtlijst -> plaatsing -> uitschrijving -> overstap). Wat hier bewezen wordt, zijn... |
 | `schoolexcursie.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School, de exclusieve laag: de vrijwillige ouderbijdrage, de excursie met tijdelijke GPS (toestemming vooraf, kijklog voor het gezin, wissen bij de stop) en de telefoonboom. |
@@ -3948,7 +3948,7 @@ toets omvalt.
 | `schermcontext.e2e.js` | 1 | gezakt op `liegpoort /api/` | AGENDA EN NOTITIES ZEGGEN ZELF WAAR JE BENT (EDGE.md besluit 11). Beide schermen wijzen een eigen hoofdactie aan en stonden daarom op CONTEXT_SCHULD in scripts/edgedekking.js. |
 | `schermrust.e2e.js` | 1 | geen bronmutatie mogelijk | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `schil-taal.e2e.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `schoolcasus.e2e.js` | 1 | -- | RTG School: een praktijkcasus schrijven in het formulier van de leraar en hem spelen als leerling, op een groot en een klein scherm. De regels staan in schoolcasus.test.js. |
+| `schoolcasus.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: een praktijkcasus schrijven in het formulier van de leraar en hem spelen als leerling, op een groot en een klein scherm. De regels staan in schoolcasus.test.js. |
 | `schoolgesproken.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: gesproken feedback van begin tot eind, met een echte opname uit de nepcamera van Chromium. De leraar spreekt in, de leerling hoort niets tot het oordeel vastligt, en daarna staat er ook in woorden wat er... |
 | `schoolwatals.e2e.js` | 1 | gezakt op `liegpoort /api/` | RTG School: het bestuur rekent een verandering door, op het scherm zelf. De directie ziet het in haar centrum, een medewerker met de bestuursrol in de eigen werkruimte, en een leraar nergens. |
 | `schuif.e2e.js` | 1 | gezakt op `liegpoort /api/` | GEEN SCHERM SCHUIFT ZIJWAARTS. Waarom deze toets bestaat. |

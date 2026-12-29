@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5801,
+    "routes": 5802,
     "mutationContracts": 5672,
     "screens": 330
   },
@@ -27782,12 +27782,12 @@
         "/api/scim"
       ],
       "behaviourEvidence": {
-        "routeCount": 22,
+        "routeCount": 23,
         "mutationRoutes": 11,
         "declaredMutationSemantics": 9,
         "sourceFileCount": 4,
         "kernelDependencyCount": 6,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/scim-groepen.js",
           "server/routes/scim.js",
@@ -27804,7 +27804,9 @@
           "server/kern/journaalvorm.js"
         ],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/werk.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",

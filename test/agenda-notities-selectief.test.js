@@ -27,6 +27,7 @@ test('agenda en notities bewaren hun hele keten zonder vreemde collecties te sca
   assert.equal(a.ok, true);
   await basis.wijzig('lid:a', { id: a.item.id, titel: 'Gewijzigd' });
   assert.equal(p.lees('agendas')['lid:a'][0].titel, 'Gewijzigd');
+  assert.equal(p.lees('agendas')['lid:a'][0].revisie, 2);
   await basis.verwijder('lid:a', a.item.id);
   assert.deepEqual(p.lees('agendas')['lid:a'], []);
 
@@ -37,6 +38,8 @@ test('agenda en notities bewaren hun hele keten zonder vreemde collecties te sca
   assert.equal(p.lees('agendas')['lid:a'][0].deelnemers[0].status, 'ja');
   await pro.bewaarAfspraak('lid:a', { id: afspraak.id, titel: 'Verplaatst', datum: '2030-01-03' });
   assert.equal(p.lees('agendas')['lid:b'][0].datum, '2030-01-03');
+  assert.equal(p.lees('agendas')['lid:a'][0].revisie, 2);
+  assert.equal(p.lees('agendas')['lid:b'][0].revisie, 1);
   await pro.verwijder('lid:a', afspraak.id);
   assert.deepEqual(p.lees('agendas')['lid:b'], []);
 

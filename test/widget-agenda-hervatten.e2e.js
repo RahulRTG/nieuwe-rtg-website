@@ -75,9 +75,36 @@ test('Agenda-widget hervat afzonderlijke bronnen, basisdatum en uitnodiging met 
     await direct.locator('#afScrim.open').waitFor();
     await direct.locator('#afTitel').fill('Rotterdam bewaard'); await direct.locator('#afBewaar').click();
     await direct.locator('#afScrim.open').waitFor({ state: 'hidden' });
+    await page.locator('nav[data-widget-instances] [data-widget-instance="widget-2"]').click();
+    await second.locator('#afTitel').fill('Mijn oudere alternatief');
+    await second.locator('#afBewaar').click();
+    await second.locator('#melding').getByText(/elders gewijzigd/).waitFor();
+    assert.equal(await second.locator('#afScrim.open').count(), 1);
+    assert.equal(await second.locator('#afTitel').inputValue(), 'Mijn oudere alternatief');
+    assert.equal((await api('/api/agenda/bereik', { van: datum, tot: datum }, token)).items.find(x => x.id === b.id).titel, 'Rotterdam bewaard');
     await direct.reload(); await direct.locator('#afScrim.open').waitFor();
     assert.equal(await direct.locator('#afTitel').inputValue(), 'Rotterdam bewaard');
     assert.equal(await direct.evaluate(() => RTGAdaptief.context().object.id), b.id);
+    // Verder typen tijdens bewaren behoudt de invoer én de zojuist bevestigde revisie.
+    await direct.evaluate(() => {
+      const fetcher = window.fetch; window.__ready = false;
+      window.fetch = function(url, options) {
+        const result = fetcher.call(this, url, options);
+        if (!String(url).endsWith('/api/agenda/bewaar')) return result;
+        window.fetch = fetcher;
+        return result.then(reply => new Promise(resolve => {
+          window.__release = () => resolve(reply); window.__ready = true;
+        }));
+      };
+    });
+    await direct.locator('#afTitel').fill('Eerste vervolg'); await direct.locator('#afBewaar').click();
+    await direct.waitForFunction(() => window.__ready);
+    await direct.locator('#afTitel').fill('Doorgetypt vervolg'); await direct.evaluate(() => window.__release());
+    await direct.locator('#melding').getByText(/nieuwe wijzigingen staan nog open/).waitFor();
+    assert.equal(await direct.locator('#afTitel').inputValue(), 'Doorgetypt vervolg');
+    await direct.locator('#afBewaar').click(); await direct.locator('#afScrim.open').waitFor({ state: 'hidden' });
+    await direct.reload(); await direct.locator('#afScrim.open').waitFor();
+    assert.equal(await direct.locator('#afTitel').inputValue(), 'Doorgetypt vervolg');
     await direct.locator('#afDicht').click();
     assert.equal(await direct.evaluate(() => RTGAdaptief.context().object), null);
     // Een trage bronlezing mag een nieuwere paneelkeuze niet terugdraaien.

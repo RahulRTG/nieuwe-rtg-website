@@ -81,7 +81,7 @@
       var ingestuurd = invoer();
       knop.disabled = true; knop.setAttribute('aria-busy', 'true');
       knop.setAttribute('data-rtg-action-state', 'pending');
-      var b = { id: open && open.id, titel: $('#afTitel').value, datum: $('#afDatum').value,
+      var b = { id: open && open.id, revisie: open && open.id ? open.revisie || 0 : undefined, titel: $('#afTitel').value, datum: $('#afDatum').value,
         tijd: $('#afTijd').value || null, eind: $('#afEind').value || null, plek: $('#afPlek').value,
         notitie: $('#afNotitie').value, herhaal: $('#afHerhaal').value,
         herhaalTot: $('#afHerhaalTot').value || null,
@@ -92,7 +92,7 @@
           knop.setAttribute('data-rtg-action-state', 'error'); return meld(r.body.error || 'Geen bevestiging ontvangen.');
         }
         if (invoer() !== ingestuurd) {
-          open.id = r.body.id; knop.setAttribute('data-rtg-action-state', 'idle');
+          open.id = r.body.id; open.revisie = r.body.revisie; knop.setAttribute('data-rtg-action-state', 'idle');
           meld('Bewaard. Uw nieuwe wijzigingen staan nog open.'); herlaad(); return;
         }
         knop.setAttribute('data-rtg-action-state', 'success');

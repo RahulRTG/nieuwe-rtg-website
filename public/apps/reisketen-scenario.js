@@ -18,7 +18,7 @@
     var vak = node('fieldset'); vak.className = 'ds-velden'; vak.disabled = true; vak.hidden = true;
     vak.setAttribute('aria-label', 'Annuleringsvoorstel, bedragen in euro');
     vak.append(node('p', (reis.betaling && reis.betaling.status === 'betaald'
-      ? 'Gaat de reiziger akkoord, dan vervallen deze onderdelen en betaalt RTG het bedrag direct terug van het tegoed waarop de reis is betaald.'
+      ? 'Na akkoord van de reiziger vervallen deze onderdelen en gaat het bedrag direct terug naar de reiziger, van het tegoed waarop u de reissom ontving.'
       : 'Deze reis is nog niet betaald. Vul bij de reiziger nul in; bij akkoord vervalt de hele reis.') +
       ' Het voorstel geldt zeven dagen. Uw leverancier beslist zelf of hij de lagere vergoeding aanvaardt; tot dan blijft u hem het hele bedrag schuldig.'));
     var regels = vraag.onderdelen.map(function (id) {

@@ -61,6 +61,7 @@ test('echte server: annuleren, terugbetalen, herstart en commissie', async t => 
   const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-reisannulering-'));
   const env = { RTG_DATA_DIR: map, SMTP_URL: '', OFFICE_CODE: 'RTG-OFFICE', RTG_COMMERCIE_RONDE_MS: '3600000' };
   const MP = '/api/reisbureau/keten', SP = '/api/supplier/reisbureau/keten', OP = '/api/office/reisbureau/keten', DP = '/api/supplier/reisbureau/opdracht/besluit';
+  const JA = '/api/reisbureau/keten/nazorg/akkoord', TERUG = '/api/supplier/reisbureau/keten/teruggave';
   let srv = await startServer({ env }), n = 0;
   try {
     const x = await maakReisketenFixture(() => srv.base, { datamap: map, betaaldeReizigers: ['81', '82'] });
@@ -88,16 +89,16 @@ test('echte server: annuleren, terugbetalen, herstart en commissie', async t => 
       assert.equal(await lidSaldo(), lid0, 'een voorstel verplaatst geen geld');
       assert.equal((await lees(ref)).nazorg[0].antwoord.uitvoerbaar.vervangen, false);
       ja = await jaBody(ref, id, 25000);
-      assert.equal((await x.api(MP + '/nazorg/akkoord', { ...ja, terugCenten: 25001 }, x.reiziger.token)).status, 409);
-      assert.equal((await x.api(MP + '/nazorg/akkoord', ja, x.anderLid.token)).status, 404);
-      assert.equal((await x.api(MP + '/nazorg/akkoord', ja)).status, 401);
-      const na = goed(await x.api(MP + '/nazorg/akkoord', ja, x.reiziger.token), 'akkoord').reis;
+      assert.equal((await x.api(JA, { ...ja, terugCenten: 25001 }, x.reiziger.token)).status, 409);
+      assert.equal((await x.api(JA, ja, x.anderLid.token)).status, 404);
+      assert.equal((await x.api(JA, ja)).status, 401);
+      const na = goed(await x.api(JA, ja, x.reiziger.token), 'akkoord').reis;
       assert.deepEqual([na.nazorg[0].teruggave.status, na.nazorg[0].teruggave.centen, na.status], ['terugbetaald', 25000, 'bevestigd']);
       assert.equal(/vermindering|sleutel|boekingRef|"van"/.test(JSON.stringify(na.nazorg)), false, 'het lid ziet de afspraken met de leverancier niet');
       assert.deepEqual([await lidSaldo(), await zaakSaldo()], [lid0 + 25000, zaak0 - 25000]);
-      assert.equal(goed(await x.api(MP + '/nazorg/akkoord', ja, x.reiziger.token), 'herhaling').herhaald, true);
-      assert.equal((await x.api(MP + '/nazorg/akkoord', { ...ja, versie: na.versie, idem: 'annulering-nogeens' }, x.reiziger.token)).status, 409);
-      goed(await x.api(SP + '/teruggave', { ref, nazorgId: id }, x.bureau.token), 'opnieuw proberen');
+      assert.equal(goed(await x.api(JA, ja, x.reiziger.token), 'herhaling').herhaald, true);
+      assert.equal((await x.api(JA, { ...ja, versie: na.versie, idem: 'annulering-nogeens' }, x.reiziger.token)).status, 409);
+      goed(await x.api(TERUG, { ref, nazorgId: id }, x.bureau.token), 'opnieuw proberen');
       assert.equal(await lidSaldo(), lid0 + 25000, 'herhalen betaalt niet nog eens');
     });
 
@@ -117,7 +118,7 @@ test('echte server: annuleren, terugbetalen, herstart en commissie', async t => 
     await t.test('na een herstart staat alles er nog; commissie alleen over het geleverde deel', async () => {
       const saldo = await lidSaldo();
       await stop(srv.child); srv = await startServer({ env });
-      assert.equal(goed(await x.api(MP + '/nazorg/akkoord', ja, x.reiziger.token), 'na herstart').herhaald, true);
+      assert.equal(goed(await x.api(JA, ja, x.reiziger.token), 'na herstart').herhaald, true);
       assert.equal(await lidSaldo(), saldo);
       assert.equal((await ronde(x)).centen, 0);
       goed(await besluit(ref, 'hotel', x.hotel, 'lever'), 'levering');
@@ -136,12 +137,12 @@ test('echte server: annuleren, terugbetalen, herstart en commissie', async t => 
       const lid0 = await lidSaldo(), zaak = await zaakSaldo();
       /* Het bureau heeft zijn tegoed intussen uitgegeven. */
       goed(await x.api('/api/supplier/pay/budget', { aan: x.anderLid.codenaam, centen: zaak - 1000, vervaltOp: Date.now() + 30 * 86400000, oms: 'Proefbudget', idem: 'annulering-leeg' }, x.bureau.token), 'tegoed uitgeven');
-      const na = goed(await x.api(MP + '/nazorg/akkoord', await jaBody(ref, id, 80000), x.reiziger.token), 'akkoord').reis;
+      const na = goed(await x.api(JA, await jaBody(ref, id, 80000), x.reiziger.token), 'akkoord').reis;
       assert.deepEqual([na.status, na.nazorg[0].teruggave.status, await lidSaldo()], ['geannuleerd', 'open', lid0]);
       assert.equal('wacht' in na.nazorg[0].teruggave, false, 'het tegoed van het bureau gaat het lid niets aan');
       assert.equal((await bureau(ref)).nazorg[0].teruggave.wacht, 'tegoed');
-      assert.equal((await x.api(SP + '/teruggave', { ref, nazorgId: id }, x.bureau.token)).status, 402);
-      assert.equal((await x.api(SP + '/teruggave', { ref, nazorgId: id }, x.anderBureau.token)).status, 404);
+      assert.equal((await x.api(TERUG, { ref, nazorgId: id }, x.bureau.token)).status, 402);
+      assert.equal((await x.api(TERUG, { ref, nazorgId: id }, x.anderBureau.token)).status, 404);
       await betaalde();
       const uit = goed(await x.api('/api/office/commercie/ronde', {}, goed(await x.api('/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' }), 'boardroom').token), 'ronde').uitslag;
       assert.deepEqual(uit.reisteruggaven, { open: 1, gelukt: 1 });
@@ -151,10 +152,10 @@ test('echte server: annuleren, terugbetalen, herstart en commissie', async t => 
     await t.test('een vrijblijvend antwoord of een vervangen voorstel is niet uit te voeren', async () => {
       ref = await betaalde(); id = await vraag(ref, ['fiets']);
       goed(await voorstel(ref, id, [['fiets', 100, 0]], { extra: {} }), 'zonder uitvoering');
-      assert.equal((await x.api(MP + '/nazorg/akkoord', await jaBody(ref, id, 100), x.reiziger.token)).status, 409);
+      assert.equal((await x.api(JA, await jaBody(ref, id, 100), x.reiziger.token)).status, 409);
       const twee = await vraag(ref, ['fiets']); goed(await voorstel(ref, twee, [['fiets', 200, 0]]), 'tweede');
       await vraag(ref, ['fiets']);
-      assert.equal((await x.api(MP + '/nazorg/akkoord', await jaBody(ref, twee, 200), x.reiziger.token)).status, 409);
+      assert.equal((await x.api(JA, await jaBody(ref, twee, 200), x.reiziger.token)).status, 409);
       assert.equal((await lees(ref)).nazorg[1].antwoord.uitvoerbaar.vervangen, true);
     });
 
@@ -164,7 +165,7 @@ test('echte server: annuleren, terugbetalen, herstart en commissie', async t => 
       await verkoopReis(x, s, { levering: false, pad: OP, token: office });
       const lid0 = await lidSaldo(); id = await vraag(ref, ['fiets']);
       goed(await voorstel(ref, id, [['fiets', 20000, 0]], { pad: OP, token: office }), 'voorstel');
-      const na = goed(await x.api(MP + '/nazorg/akkoord', await jaBody(ref, id, 20000), x.reiziger.token), 'akkoord').reis;
+      const na = goed(await x.api(JA, await jaBody(ref, id, 20000), x.reiziger.token), 'akkoord').reis;
       assert.deepEqual([na.nazorg[0].teruggave.status, await lidSaldo()], ['kantoor', lid0]);
       const open = goed(await x.api('/api/office/reisbureau/teruggaven', {}, office), 'rechten').open.filter(r => r.ref === ref);
       assert.deepEqual(open.map(r => [r.centen, r.codenaam, r.bron]), [[20000, x.reiziger.codenaam, id]]);

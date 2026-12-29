@@ -1,27 +1,27 @@
 {
  "stempel": {
-  "op": "2026-12-29T16:03:36.248Z",
-  "commit": "657a4bbd",
+  "op": "2026-12-29T19:48:20.013Z",
+  "commit": "b57410e3",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 4,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v22.24.0"
  },
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5674,
-  "geclassificeerd": 5674,
+  "totaal": 5678,
+  "geclassificeerd": 5678,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3129,
-   "NOT_APPLICABLE": 1407,
+   "NOT_APPLICABLE": 1409,
    "PROTECTED": 860,
-   "INTENTIONALLY_NON_IDEMPOTENT": 278
+   "INTENTIONALLY_NON_IDEMPOTENT": 280
   },
-  "vastgesteldDoorMens": 2618,
+  "vastgesteldDoorMens": 2622,
   "afgeleidDoorScript": 3056,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4691,
+   "AUTHENTICATED": 4695,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 838,
    "(niet af te leiden -- vraagt een verklaring)": 42,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 166,
    "kale ronde: onbeschermd": 122,
    "kale ronde: geen uitspraak": 5299,
-   "niet gemeten": 87
+   "niet gemeten": 91
   },
   "voorstellen": {},
   "metingVan": "2026-12-28T12:12:30.918Z"
@@ -65454,7 +65454,7 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "officeAuth"
+     "kluisAuth"
     ]
    },
    "bewijs": {
@@ -65465,6 +65465,27 @@
     "hindernis": null
    },
    "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "zwaar.opties.assetfees",
+   "route": "POST /api/office/asset/fees/opties",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -74613,7 +74634,7 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "officeAuth"
+     "kluisAuth"
     ]
    },
    "bewijs": {
@@ -74624,6 +74645,48 @@
     "hindernis": "Deze handeling vraagt een medewerker met een eigen account; een gedeelde kantoorcode volstaat niet."
    },
    "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "zwaar.opties.factuurcorrectie",
+   "route": "POST /api/office/pay/factuurcorrectie/opties",
+   "semantiek": {
+    "klasse": "nietHerhaalbaar"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "INTENTIONALLY_NON_IDEMPOTENT",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "pay.factuurcorrectie.zoek",
+   "route": "POST /api/office/pay/factuurcorrectie/zoek",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "kluisAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -75671,6 +75734,27 @@
     "hindernis": "Deze melding bestaat niet."
    },
    "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "office.rahul",
+   "route": "POST /api/office/rahul",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "naamAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
    "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
@@ -76767,7 +76851,7 @@
     "uitHandler": null,
     "bedoeld": "AUTHENTICATED",
     "bewakers": [
-     "officeAuth"
+     "kluisAuth"
     ]
    },
    "bewijs": {

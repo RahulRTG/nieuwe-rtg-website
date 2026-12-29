@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3766,
-    "domeinenTotaal": 897,
-    "koopbareVormen": 696,
-    "koopbareDomeinen": 143,
+    "bestanden": 3770,
+    "domeinenTotaal": 898,
+    "koopbareVormen": 697,
+    "koopbareDomeinen": 144,
     "envelopDrempel": 9,
     "envelop": 43,
-    "veldenDomeineigen": 862,
-    "veldenNietEnvelop": 1168,
+    "veldenDomeineigen": 863,
+    "veldenNietEnvelop": 1169,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
@@ -17,12 +17,12 @@
     "wagenVormen": 38,
     "wagenVormenUniek": 35,
     "wagenDomeinen": 22,
-    "optellingen": 149,
+    "optellingen": 150,
     "optelDomeinen": 69,
     "optelCenten": 75,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 69
+    "optelOnbekend": 70
   },
   "envelop": [
     "aantal",
@@ -2478,6 +2478,21 @@
       "telt": 0
     },
     {
+      "domein": "kern/factuurcorrectie",
+      "heeft": {
+        "toon": false,
+        "prijs": false,
+        "beschikbaarheid": false,
+        "reserveer": false,
+        "bevestig": false,
+        "lever": false,
+        "annuleer": false,
+        "retour": false
+      },
+      "bewijs": {},
+      "telt": 0
+    },
+    {
       "domein": "kern/geldwereld",
       "heeft": {
         "toon": false,
@@ -3097,7 +3112,7 @@
   "optelling": [
     {
       "domein": "kern/onderneming",
-      "plekken": 9,
+      "plekken": 10,
       "waar": [
         "server/kern/onderneming/crediteuren.js",
         "server/kern/onderneming/dagbeeld.js",

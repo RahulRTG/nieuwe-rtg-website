@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T15:59:51.903Z",
-  "commit": "e559d863",
+  "op": "2026-12-29T19:48:05.177Z",
+  "commit": "b57410e3",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -1478,6 +1478,7 @@
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
     "server/kern/factuurcorrectie/afdracht.js",
+    "server/kern/factuurcorrectie/keur.js",
     "server/kern/factuursaldo.js",
     "server/kern/festival/artiest.js",
     "server/kern/festival/bezetting.js",
@@ -1898,6 +1899,7 @@
     "server/kern/kantoor/tweedehandtekening.js",
     "server/kern/kantoor/uitnodiging.js",
     "server/kern/kantoorgesprek.js",
+    "server/kern/kantoorrahul.js",
     "server/kern/kantoorwereld.js",
     "server/kern/kantoorwissen.js",
     "server/kern/kappen.js",
@@ -2745,6 +2747,7 @@
     "server/kern/onderneming/mallprofiel.js",
     "server/kern/onderneming/meter.js",
     "server/kern/onderneming/offertebouw.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/kern/onderneming/ontwerper.js",
     "server/kern/onderneming/oprichting.js",
     "server/kern/onderneming/oprichtingsvoorwaarden.js",
@@ -2752,6 +2755,7 @@
     "server/kern/onderneming/pijplijn-opvolging.js",
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
+    "server/kern/onderneming/ploeg.js",
     "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
     "server/kern/onderneming/rechtsvorm-be.js",
     "server/kern/onderneming/rechtsvorm-de.js",
@@ -4313,6 +4317,7 @@
     "server/lib/mutatiecontracten-geld-tegenboeking.js",
     "server/lib/mutatiecontracten-geld.js",
     "server/lib/mutatiecontracten-geldgrens.js",
+    "server/lib/mutatiecontracten-geldherstel.js",
     "server/lib/mutatiecontracten-gelduit.js",
     "server/lib/mutatiecontracten-gezinsdeur.js",
     "server/lib/mutatiecontracten-gezinstoken.js",
@@ -4958,6 +4963,7 @@
     "server/routes/kantoren/bureaus.js",
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/doossleutels.js",
+    "server/routes/kantoren/factuurcorrectie.js",
     "server/routes/kantoren/geld.js",
     "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
@@ -4967,6 +4973,7 @@
     "server/routes/kantoren/integraties-proef.js",
     "server/routes/kantoren/integraties.js",
     "server/routes/kantoren/magnaat-leren.js",
+    "server/routes/kantoren/rahul.js",
     "server/routes/kantoren/redactie.js",
     "server/routes/kantoren/regie-schakel.js",
     "server/routes/kantoren/regie-toegang.js",
@@ -5164,7 +5171,6 @@
     "server/routes/overheid-bieb.js",
     "server/routes/overheid.js",
     "server/routes/papieren-deur.js",
-    "server/routes/pay-correctie.js",
     "server/routes/pay-tegoed.js",
     "server/routes/pay-terug.js",
     "server/routes/pay-waarde.js",
@@ -7062,19 +7068,19 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5807,
+  "routerRoutes": 5811,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5803,
+  "routerRoutesMetBestand": 5807,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
-  "gelijk": 5019,
-  "verschillend": 6,
-  "waarvanVerouderd": 6,
+  "gelijk": 5018,
+  "verschillend": 7,
+  "waarvanVerouderd": 7,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 778,
+  "alleenRouter": 782,
   "alleenBron": 335,
-  "toetsbaarPct": 86.6
+  "toetsbaarPct": 86.5
  },
  "verschillen": [
   {
@@ -7107,7 +7113,7 @@
    "route": "POST /api/office/asset/fees",
    "volgensRouter": "server/routes/kantoren/assets.js",
    "volgensBron": "server/routes/office/veiligheid.js",
-   "routerRegel": 31,
+   "routerRegel": 39,
    "samengesteldPad": false,
    "gewijzigdNaStempel": {
     "server/routes/kantoren/assets.js": true,
@@ -7151,6 +7157,19 @@
    "gewijzigdNaStempel": {
     "server/routes/kantoren/assets.js": true,
     "server/routes/office/veiligheid.js": true
+   },
+   "soort": "verouderd",
+   "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
+  },
+  {
+   "route": "POST /api/office/pay/factuurcorrectie",
+   "volgensRouter": "server/routes/kantoren/factuurcorrectie.js",
+   "volgensBron": "server/routes/pay-correctie.js",
+   "routerRegel": 69,
+   "samengesteldPad": false,
+   "gewijzigdNaStempel": {
+    "server/routes/kantoren/factuurcorrectie.js": true,
+    "server/routes/pay-correctie.js": true
    },
    "soort": "verouderd",
    "reden": "een van de bestanden is gewijzigd na het stempel van SCHRIJFANALYSE.json (a1a4de982); dit vergelijkt twee momenten"
@@ -9743,6 +9762,7 @@
   "POST /api/office/asset/aanvraag/beslis",
   "POST /api/office/asset/aanvragen",
   "POST /api/office/asset/fees",
+  "POST /api/office/asset/fees/opties",
   "POST /api/office/asset/overzicht",
   "POST /api/office/asset/terugkoop",
   "POST /api/office/asset/terugkoop/opties",
@@ -10097,6 +10117,8 @@
   "POST /api/office/pas/gast/ronde",
   "POST /api/office/pay/bewijs",
   "POST /api/office/pay/factuurcorrectie",
+  "POST /api/office/pay/factuurcorrectie/opties",
+  "POST /api/office/pay/factuurcorrectie/zoek",
   "POST /api/office/payroll/aangifte",
   "POST /api/office/payroll/aangifte/aansluiting",
   "POST /api/office/payroll/aangifte/indienen",
@@ -10136,6 +10158,7 @@
   "POST /api/office/prijsgarantie/afwijzen",
   "POST /api/office/prijsgarantie/erken",
   "POST /api/office/prijsgarantie/rechtzetten",
+  "POST /api/office/rahul",
   "POST /api/office/rampbeeld",
   "POST /api/office/rampbeeld/ai",
   "POST /api/office/rampbeeld/evaluatie",
@@ -27875,7 +27898,13 @@
   {
    "route": "POST /api/office/asset/fees",
    "bestand": "server/routes/kantoren/assets.js",
-   "regel": 31,
+   "regel": 39,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/asset/fees/opties",
+   "bestand": "server/routes/kantoren/assets.js",
+   "regel": 34,
    "samengesteld": false
   },
   {
@@ -30011,19 +30040,31 @@
   {
    "route": "POST /api/office/pay/bewijs",
    "bestand": "server/routes/pay.js",
-   "regel": 151,
+   "regel": 145,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/pay/factuurcorrectie",
-   "bestand": "server/routes/pay-correctie.js",
-   "regel": 32,
+   "bestand": "server/routes/kantoren/factuurcorrectie.js",
+   "regel": 69,
    "samengesteld": false
   },
   {
    "route": "GET /api/office/pay/factuurcorrectie/gronden",
-   "bestand": "server/routes/pay-correctie.js",
-   "regel": 52,
+   "bestand": "server/routes/kantoren/factuurcorrectie.js",
+   "regel": 105,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/pay/factuurcorrectie/opties",
+   "bestand": "server/routes/kantoren/factuurcorrectie.js",
+   "regel": 61,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/pay/factuurcorrectie/zoek",
+   "bestand": "server/routes/kantoren/factuurcorrectie.js",
+   "regel": 50,
    "samengesteld": false
   },
   {
@@ -30258,6 +30299,12 @@
    "route": "POST /api/office/prijsgarantie/rechtzetten",
    "bestand": "server/routes/member/prijsgarantie.js",
    "regel": 112,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/rahul",
+   "bestand": "server/routes/kantoren/rahul.js",
+   "regel": 39,
    "samengesteld": false
   },
   {
@@ -33233,7 +33280,7 @@
   {
    "route": "GET /api/pay/gezond",
    "bestand": "server/routes/pay.js",
-   "regel": 158,
+   "regel": 152,
    "samengesteld": false
   },
   {

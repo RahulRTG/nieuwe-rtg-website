@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T15:59:52.335Z",
-  "commit": "e559d863",
+  "op": "2026-12-29T19:48:05.596Z",
+  "commit": "b57410e3",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/refundmigratie.js",
@@ -37,7 +37,7 @@
   },
   "boekingen": {
    "verklaard": 22,
-   "onbekend": 0,
+   "onbekend": 1,
    "om": 1,
    "geenWerk": 11,
    "wacht": 10,
@@ -337,7 +337,7 @@
   },
   {
    "bestand": "server/kern/onderneming/dagbeeld.js",
-   "treffers": 2,
+   "treffers": 1,
    "laag": "server",
    "leesbreedte": "venster",
    "collectie": "boekingen",
@@ -754,16 +754,26 @@
    "gedaan": "las `refunded` al -- dit is het scherm waar de terugstorting vandaan komt"
   }
  ],
- "onbekend": [],
+ "onbekend": [
+  {
+   "bestand": "server/kern/onderneming/omzetmaand.js",
+   "treffers": 1,
+   "laag": "server",
+   "leesbreedte": "venster",
+   "collecties": [
+    "boekingen"
+   ]
+  }
+ ],
  "verdwenen": [],
  "telling": {
-  "bestanden": 70,
+  "bestanden": 71,
   "verklaard": 62,
-  "onbekend": 0,
+  "onbekend": 1,
   "verdwenen": 0,
-  "server": 54,
+  "server": 55,
   "scherm": 8,
-  "scherp": 59,
+  "scherp": 60,
   "ruim": 3
  }
 }

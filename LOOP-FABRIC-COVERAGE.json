@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5803,
+    "routes": 5807,
     "mutationContracts": 5674,
     "screens": 330
   },
@@ -42,11 +42,11 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3578,
+    "kernelFiles": 3582,
     "kernelGroups": [
       {
         "group": "_root",
-        "files": 767
+        "files": 768
       },
       {
         "group": "aanmeldingen",
@@ -262,7 +262,7 @@
       },
       {
         "group": "factuurcorrectie",
-        "files": 1
+        "files": 2
       },
       {
         "group": "festival",
@@ -574,7 +574,7 @@
       },
       {
         "group": "onderneming",
-        "files": 63
+        "files": 65
       },
       {
         "group": "ontmoeting",
@@ -1670,6 +1670,7 @@
       "server/kern/factuur.js",
       "server/kern/factuurcorrectie-gronden.js",
       "server/kern/factuurcorrectie.js",
+      "server/kern/factuurcorrectie/keur.js",
       "server/kern/factuursaldo.js",
       "server/kern/festival/artiest.js",
       "server/kern/festival/bezetting.js",
@@ -1907,6 +1908,7 @@
       "server/kern/kantoor/tweedehandtekening.js",
       "server/kern/kantoor/uitnodiging.js",
       "server/kern/kantoorgesprek.js",
+      "server/kern/kantoorrahul.js",
       "server/kern/kantoorwereld.js",
       "server/kern/ketenchat.js",
       "server/kern/keuken/voorraad.js",
@@ -3478,6 +3480,7 @@
       "server/routes/kantoren/betaalproviders.js",
       "server/routes/kantoren/connect.js",
       "server/routes/kantoren/doossleutels.js",
+      "server/routes/kantoren/factuurcorrectie.js",
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/geld/capgezondheid.js",
       "server/routes/kantoren/geld/commercie.js",
@@ -3486,6 +3489,7 @@
       "server/routes/kantoren/index.js",
       "server/routes/kantoren/integraties-proef.js",
       "server/routes/kantoren/integraties.js",
+      "server/routes/kantoren/rahul.js",
       "server/routes/kantoren/redactie.js",
       "server/routes/kantoren/regie-schakel.js",
       "server/routes/kantoren/regie-toegang.js",
@@ -3638,7 +3642,6 @@
       "server/routes/ov.js",
       "server/routes/overheid.js",
       "server/routes/papieren-deur.js",
-      "server/routes/pay-correctie.js",
       "server/routes/pay-terug.js",
       "server/routes/pay-zaak.js",
       "server/routes/pay.js",
@@ -4459,6 +4462,7 @@
       "server/kern/kantoor/productiedeur.js",
       "server/kern/kantoor/tweedehandtekening.js",
       "server/kern/kantoor/uitnodiging.js",
+      "server/kern/kantoorrahul.js",
       "server/kern/kleinaantal.js",
       "server/kern/knelpunt/aanvoer-bronnen.js",
       "server/kern/knelpunt/aanvoer.js",
@@ -5112,12 +5116,14 @@
       "server/routes/kantoren/bank.js",
       "server/routes/kantoren/beleidsafdwingen.js",
       "server/routes/kantoren/doossleutels.js",
+      "server/routes/kantoren/factuurcorrectie.js",
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/geld/capgezondheid.js",
       "server/routes/kantoren/geld/commercie.js",
       "server/routes/kantoren/index.js",
       "server/routes/kantoren/integraties.js",
       "server/routes/kantoren/magnaat-leren.js",
+      "server/routes/kantoren/rahul.js",
       "server/routes/kantoren/regie.js",
       "server/routes/kantoren/reisbureau.js",
       "server/routes/kantoren/reisteruggave-keten.js",
@@ -5314,6 +5320,7 @@
       "server/kern/factuurcorrectie-gronden.js",
       "server/kern/factuurcorrectie.js",
       "server/kern/factuurcorrectie/afdracht.js",
+      "server/kern/factuurcorrectie/keur.js",
       "server/kern/fiscaal/btwaangifte.js",
       "server/kern/fiscaal/index.js",
       "server/kern/fiscaal/landen.js",
@@ -5452,6 +5459,7 @@
       "server/routes/carriereledger.js",
       "server/routes/gast/verzoek.js",
       "server/routes/kantoren/bank-afstemming.js",
+      "server/routes/kantoren/factuurcorrectie.js",
       "server/routes/kantoren/reisbureau.js",
       "server/routes/ledenbalie.js",
       "server/routes/leren-huis.js",
@@ -5465,8 +5473,6 @@
       "server/routes/member/prijsgarantie.js",
       "server/routes/member/reisketen.js",
       "server/routes/member/tweefactor.js",
-      "server/routes/pay-correctie.js",
-      "server/routes/pay.js",
       "server/routes/service-kantoor.js",
       "server/routes/service.js",
       "server/routes/staff/collega.js",
@@ -6350,6 +6356,7 @@
       "server/kern/kantoor/boardroom.js",
       "server/kern/kantoor/geldketen/klaarzet.js",
       "server/kern/kantoorgesprek.js",
+      "server/kern/kantoorrahul.js",
       "server/kern/keuken/advies.js",
       "server/kern/kijken.js",
       "server/kern/kletspraat/dagbeeld.js",
@@ -6742,6 +6749,7 @@
       "server/lib/idemsleutels-objectronde.js",
       "server/lib/idemsleutels-proefronde.js",
       "server/lib/idemsleutels-rechterhand.js",
+      "server/lib/idemsleutels-terugboeken.js",
       "server/lib/lokale-taal.js",
       "server/lib/losvanverzoek.js",
       "server/lib/meldingsprojectie.js",
@@ -6751,6 +6759,7 @@
       "server/lib/mutatiecontracten-document.js",
       "server/lib/mutatiecontracten-effect.js",
       "server/lib/mutatiecontracten-effectmeter.js",
+      "server/lib/mutatiecontracten-geldherstel.js",
       "server/lib/mutatiecontracten-kaleronde-b.js",
       "server/lib/mutatiecontracten-kaleronde-c.js",
       "server/lib/mutatiecontracten-kaleronde.js",
@@ -6853,6 +6862,7 @@
       "server/routes/kantoren/bureaus.js",
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/index.js",
+      "server/routes/kantoren/rahul.js",
       "server/routes/kantoren/redactie.js",
       "server/routes/kantoren/regie-schakel.js",
       "server/routes/kantoren/regie.js",
@@ -7633,6 +7643,7 @@
       "server/kern/kantoor/tweedehandtekening.js",
       "server/kern/kantoor/uitnodiging.js",
       "server/kern/kantoorgesprek.js",
+      "server/kern/kantoorrahul.js",
       "server/kern/kantoorwereld.js",
       "server/kern/kappen.js",
       "server/kern/kassa/herhaling.js",
@@ -8420,7 +8431,9 @@
       "server/lib/mutatiecontracten-drager.js",
       "server/lib/mutatiecontracten-effect.js",
       "server/lib/mutatiecontracten-eigengezin.js",
+      "server/lib/mutatiecontracten-geld-tegenboeking.js",
       "server/lib/mutatiecontracten-geldgrens.js",
+      "server/lib/mutatiecontracten-geldherstel.js",
       "server/lib/mutatiecontracten-gelduit.js",
       "server/lib/mutatiecontracten-hardening-checkpoint.js",
       "server/lib/mutatiecontracten-herstel.js",
@@ -8454,6 +8467,7 @@
       "server/lib/mutatiecontracten-proefronde-lijst.js",
       "server/lib/mutatiecontracten-proefronde-rijk.js",
       "server/lib/mutatiecontracten-project-room.js",
+      "server/lib/mutatiecontracten-reisherkomst.js",
       "server/lib/mutatiecontracten-reisketen.js",
       "server/lib/mutatiecontracten-reisopgave.js",
       "server/lib/mutatiecontracten-reisteruggave.js",
@@ -8688,6 +8702,7 @@
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/geld/commercie.js",
       "server/routes/kantoren/index.js",
+      "server/routes/kantoren/rahul.js",
       "server/routes/kantoren/regie-schakel.js",
       "server/routes/kantoren/regie-toegang.js",
       "server/routes/kantoren/regie.js",
@@ -18475,11 +18490,11 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 710,
+        "routeCount": 714,
         "mutationRoutes": 690,
         "declaredMutationSemantics": 426,
-        "sourceFileCount": 119,
-        "kernelDependencyCount": 207,
+        "sourceFileCount": 120,
+        "kernelDependencyCount": 213,
         "screenCount": 21,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18499,7 +18514,7 @@
           "server/routes/kantoren/bank-afstemming.js",
           "server/routes/kantoren/bank-bevoegd.js"
         ],
-        "sourceFilesOmitted": 103,
+        "sourceFilesOmitted": 104,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -18526,7 +18541,7 @@
           "server/kern/appgids-data/deel3.js",
           "server/kern/appgids-data/deel4.js"
         ],
-        "kernelDependenciesOmitted": 183,
+        "kernelDependenciesOmitted": 189,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -19272,7 +19287,7 @@
         "mutationRoutes": 32,
         "declaredMutationSemantics": 24,
         "sourceFileCount": 8,
-        "kernelDependencyCount": 53,
+        "kernelDependencyCount": 52,
         "screenCount": 4,
         "sourceFiles": [
           "server/opzet/connectwebhook.js",
@@ -19307,11 +19322,11 @@
           "server/kern/eigencollectie.js",
           "server/kern/envelop-identiteit.js",
           "server/kern/envelop.js",
-          "server/kern/factuurcorrectie-gronden.js",
           "server/kern/journaalverhuizing.js",
-          "server/kern/journaalvorm.js"
+          "server/kern/journaalvorm.js",
+          "server/kern/kosten/haak.js"
         ],
-        "kernelDependenciesOmitted": 29,
+        "kernelDependenciesOmitted": 28,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",
@@ -27713,16 +27728,14 @@
         "mutationRoutes": 12,
         "declaredMutationSemantics": 12,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 1,
+        "kernelDependencyCount": 0,
         "screenCount": 2,
         "sourceFiles": [
           "server/routes/pay-tegoed.js",
           "server/routes/pay.js"
         ],
         "sourceFilesOmitted": 0,
-        "kernelDependencies": [
-          "server/kern/factuurcorrectie-gronden.js"
-        ],
+        "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
         "screens": [
           "public/apps/isolatie.html",
@@ -27731,7 +27744,6 @@
         "screensOmitted": 0,
         "signals": [
           "decision",
-          "feedback",
           "booking",
           "transaction",
           "failure",
@@ -27749,9 +27761,7 @@
         "decisions": [
           "SOURCE_EVENT_CANDIDATE"
         ],
-        "claimsContests": [
-          "SOURCE_EVENT_CANDIDATE"
-        ],
+        "claimsContests": [],
         "changes": [],
         "verification": [],
         "recallOpportunities": []

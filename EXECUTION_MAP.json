@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T15:59:51.903Z",
-   "commit": "e559d863",
+   "op": "2026-12-29T19:48:05.177Z",
+   "commit": "b57410e3",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1480,6 +1480,7 @@
      "server/kern/factuurcorrectie-gronden.js",
      "server/kern/factuurcorrectie.js",
      "server/kern/factuurcorrectie/afdracht.js",
+     "server/kern/factuurcorrectie/keur.js",
      "server/kern/factuursaldo.js",
      "server/kern/festival/artiest.js",
      "server/kern/festival/bezetting.js",
@@ -1900,6 +1901,7 @@
      "server/kern/kantoor/tweedehandtekening.js",
      "server/kern/kantoor/uitnodiging.js",
      "server/kern/kantoorgesprek.js",
+     "server/kern/kantoorrahul.js",
      "server/kern/kantoorwereld.js",
      "server/kern/kantoorwissen.js",
      "server/kern/kappen.js",
@@ -2747,6 +2749,7 @@
      "server/kern/onderneming/mallprofiel.js",
      "server/kern/onderneming/meter.js",
      "server/kern/onderneming/offertebouw.js",
+     "server/kern/onderneming/omzetmaand.js",
      "server/kern/onderneming/ontwerper.js",
      "server/kern/onderneming/oprichting.js",
      "server/kern/onderneming/oprichtingsvoorwaarden.js",
@@ -2754,6 +2757,7 @@
      "server/kern/onderneming/pijplijn-opvolging.js",
      "server/kern/onderneming/pijplijn.js",
      "server/kern/onderneming/plan.js",
+     "server/kern/onderneming/ploeg.js",
      "server/kern/onderneming/rechtsvorm-angelsaksisch.js",
      "server/kern/onderneming/rechtsvorm-be.js",
      "server/kern/onderneming/rechtsvorm-de.js",
@@ -4315,6 +4319,7 @@
      "server/lib/mutatiecontracten-geld-tegenboeking.js",
      "server/lib/mutatiecontracten-geld.js",
      "server/lib/mutatiecontracten-geldgrens.js",
+     "server/lib/mutatiecontracten-geldherstel.js",
      "server/lib/mutatiecontracten-gelduit.js",
      "server/lib/mutatiecontracten-gezinsdeur.js",
      "server/lib/mutatiecontracten-gezinstoken.js",
@@ -4960,6 +4965,7 @@
      "server/routes/kantoren/bureaus.js",
      "server/routes/kantoren/connect.js",
      "server/routes/kantoren/doossleutels.js",
+     "server/routes/kantoren/factuurcorrectie.js",
      "server/routes/kantoren/geld.js",
      "server/routes/kantoren/geld/capgezondheid.js",
      "server/routes/kantoren/geld/commercie.js",
@@ -4969,6 +4975,7 @@
      "server/routes/kantoren/integraties-proef.js",
      "server/routes/kantoren/integraties.js",
      "server/routes/kantoren/magnaat-leren.js",
+     "server/routes/kantoren/rahul.js",
      "server/routes/kantoren/redactie.js",
      "server/routes/kantoren/regie-schakel.js",
      "server/routes/kantoren/regie-toegang.js",
@@ -5166,7 +5173,6 @@
      "server/routes/overheid-bieb.js",
      "server/routes/overheid.js",
      "server/routes/papieren-deur.js",
-     "server/routes/pay-correctie.js",
      "server/routes/pay-tegoed.js",
      "server/routes/pay-terug.js",
      "server/routes/pay-waarde.js",
@@ -7054,7 +7060,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "35ae223b71972a5e",
+  "ROUTEBRON.json": "907539b2912330f7",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7136,10 +7142,10 @@
   }
  },
  "telling": {
-  "capabilities": 5696,
+  "capabilities": 5700,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 109,
+  "zonderHerhaalproef": 113,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -39307,12 +39313,25 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/assets.js",
-    "regel": 31,
+    "regel": 39,
     "samengesteld": false
    },
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 4 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, FAILURE, ROLLBACK)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/asset/fees/opties",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/assets.js",
+    "regel": 34,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -43930,7 +43949,7 @@
    "rol": "office",
    "bronregistratie": {
     "bestand": "server/routes/pay.js",
-    "regel": 151,
+    "regel": 145,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -43942,13 +43961,39 @@
    "pad": "/api/office/pay/factuurcorrectie",
    "rol": "office",
    "bronregistratie": {
-    "bestand": "server/routes/pay-correctie.js",
-    "regel": 32,
+    "bestand": "server/routes/kantoren/factuurcorrectie.js",
+    "regel": 69,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 7 schakel(s) nooit gemeten (INPUT, OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/pay/factuurcorrectie/opties",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/factuurcorrectie.js",
+    "regel": 61,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/pay/factuurcorrectie/zoek",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/factuurcorrectie.js",
+    "regel": 50,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -44458,6 +44503,19 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 6 schakel(s) nooit gemeten (OUTPUT, STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/rahul",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/rahul.js",
+    "regel": 39,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {

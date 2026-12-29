@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 551 delen, 0 zonder onderwerp.**
+**76 bundels, 554 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10965 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10966 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -728,7 +728,7 @@ omlaag.
 
 ## `shared/deelmenu.js`
 
-`public/shared/deelmenu/` -- 3 delen, 388 regels in de delen
+`public/shared/deelmenu/` -- 3 delen, 392 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -825,7 +825,7 @@ omlaag.
 
 ## `shared/interface/world-desktop-frame.js`
 
-`public/shared/interface/world-desktop-frame/` -- 2 delen, 168 regels in de delen
+`public/shared/interface/world-desktop-frame/` -- 2 delen, 171 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -885,7 +885,7 @@ omlaag.
 
 ## `shared/metgezel.js`
 
-`public/shared/metgezel/` -- 5 delen, 265 regels in de delen
+`public/shared/metgezel/` -- 5 delen, 270 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -916,12 +916,22 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 127 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 142 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | Initialiseert de gedeelde Rahul-tab voor contextuele ondersteuning |
 | `01.js` | Opent Rahul met de actuele appcontext en herstelt de vorige focus |
+
+## `shared/rahul-tab/brengen.js`
+
+`public/shared/rahul-tab/brengen/` -- 3 delen, 305 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `01-zoek.js` | RAHUL BRENGT U NAAR DE ACTIE, en daar houdt hij op |
+| `02-aankomst.js` | AANKOMEN: de knop vinden, een dicht deel openen, de focus zetten en zeggen waar u staat |
+| `03-reis.js` | Ernaartoe. Staat u er al, dan alleen in beeld; anders reist het doel mee in |
 
 ## `shared/rahul-tab/style-base.js`
 
@@ -1006,7 +1016,7 @@ omlaag.
 
 ## `shared/sprong.js`
 
-`public/shared/sprong/` -- 3 delen, 307 regels in de delen
+`public/shared/sprong/` -- 3 delen, 309 regels in de delen
 
 | deel | onderwerp |
 |---|---|

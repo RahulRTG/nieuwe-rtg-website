@@ -83,7 +83,8 @@ test('elke ingang gaat dezelfde weg, en een rij draagt geen uitvoering', () => {
   (function loop(map) {
     for (const x of fs.readdirSync(map, { withFileTypes: true })) {
       const p = path.join(map, x.name);
-      if (x.isDirectory()) loop(p);
+      /* public/dist is bouwresultaat van dezelfde bronnen. */
+      if (x.isDirectory()) { if (x.name !== 'dist') loop(p); }
       else if (/\.(js|html)$/.test(x.name) && /fetch\(\s*(?:'\/shared\/handelingindex\.json'|HANDELINGEN)/.test(fs.readFileSync(p, 'utf8'))) ingangen.push(p);
     }
   }(path.join(WORTEL, 'public')));

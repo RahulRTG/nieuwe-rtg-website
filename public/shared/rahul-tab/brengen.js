@@ -84,6 +84,8 @@
   }
   function plekVan(h) { return { label: h.label, waar: h.app, href: h.url, doel: h.label, id: h.id }; }
 
+  /* AANKOMEN: de knop vinden, een dicht deel openen, de focus zetten en zeggen waar u staat. */
+
   function zichtbaar(el) { return !!(el && el.getClientRects().length && !el.closest('[hidden],[aria-hidden="true"],.rtg-rahul-page,.ds-edge')); }
   function etiket(el) { return kaal(el.getAttribute('aria-label') || el.textContent || el.value); }
   /* De knop met zijn vaste id ("pay.gZet"), anders op zijn etiket. */

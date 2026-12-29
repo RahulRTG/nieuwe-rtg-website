@@ -1208,6 +1208,22 @@ woorden, een aantal weken en lessen.
 - **Een cursus is een klas.** Wie over klassen heen een groep wil, maakt daar een
   klas voor; er is geen aparte inschrijving op een cursus.
 
+### Hervatten na lange tijd
+
+Wie lang weg was, begint niet opnieuw (`kern/leerstof-hervat.js`, in het dagplan
+van `kern/leerstof-dag.js`). Er is geen nieuwe route en er wordt niets bewaard.
+
+- **Eerst wat je nu nodig hebt.** Vooraan staat de voorkennis van het volgende
+  leerdoel die langer dan 180 dagen niet is gezien, met de reden erbij. Het nieuwe
+  doel wacht daarop.
+- **Bewijs vervalt niet door tijd.** Het plan zegt ook niet hoe lang iemand weg was.
+- **Een vernieuwde officiële eis staat erbij** als het bewijs van school tegen een
+  eerdere uitgave is gegeven. Zonder die gegevens zeggen we niets.
+- **Een nieuwe fase zonder bewijs eronder** geeft de onderste open steen in plaats
+  van een leeg plan.
+- **Grens:** RTG kijkt alleen naar de directe voorkennis en alleen naar bewijs in het
+  eigen leerpaspoort. Of een vakdiploma of bevoegdheid nog geldt, bepaalt RTG niet.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1218,7 +1234,7 @@ en het meten van klikgedrag.
 klas. Dat raakt de kinderbescherming.
 
 *Nog niet gebouwd:* aantekeningen in een document,
-LTI en SCORM, videolessen via een externe dienst, een koppeling met de schoolbibliotheek en lesstof die AI
+LTI en SCORM, videolessen via een externe dienst, een koppeling met de schoolbibliotheek (die bevat nog geen lesstof) of LibraryOS (dat laat nog geen leerlingen toe) en lesstof die AI
 voorbereidt. Het voorbeeld voor een rubric is vaste tekst en geen AI.
 
 ---
@@ -1241,7 +1257,7 @@ er komt geen tweede naast.
 | 3. Digital Learning Twin | Student Twin, geheugen, denkfouten, dagplan (§3 t/m §5b) | een route die uitlegt waarom hij van die van een ander verschilt |
 | 4. Simulation Engine | scenario's in het Leerhuis (`acties-simulatie.js`), bedrijfstraining in Magnaat | een ingang vanuit School; een afgeschermde oefen-WorkOS |
 | 5. Real World Learning | praktijkvoorstellen binnen een eigen organisatie (Leerhuis) | opdrachtgevers van buiten, met toezicht van de school |
-| 6. Continuity Engine | leerpaspoort en overstap tussen twee RTG-scholen (§13) | hervatten na jaren: wat is nog actueel |
+| 6. Continuity Engine | leerpaspoort en overstap tussen twee RTG-scholen (§13) | **uitgebreid**: hervatten na jaren zit in het dagplan (§17). Kwalificaties van buiten RTG lezen wij niet |
 | 7. Qualification Translator | niets | alles; vraagt officiële bronnen per land |
 | 8. Opportunity Engine | de niveauladder (`kern/onderwijs-ladder.js`) en Carrière | routes met kosten, eisen en beurzen uit een echte bron |
 | 9. Global Exchange | overstappakket en adapters (§13) | een activiteit tussen twee zelfstandige instellingen |
@@ -1270,7 +1286,7 @@ vragen welke activiteiten in deze klas een mens moet nakijken als het verandert.
 ### De volgorde die hieruit volgt
 
 Drie motoren leunen op wat er al is en vragen geen bron van buiten: een
-kwalificatie die buiten RTG om te controleren is (16), hervatten na jaren (6) en
+kwalificatie die buiten RTG om te controleren is (16), kwalificaties van buiten lezen (6) en
 de ingang voor herstelonderwijs (13). Motoren 5, 7, 8 en 9 vragen echte partners
 of officiële gegevens; zonder die bron zou het verzonnen inhoud zijn.
 

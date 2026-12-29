@@ -48,9 +48,9 @@ test('wellnessadministratie houdt bestaande leveranciersrechten',()=>{
 });
 test('alle leveranciersroutes gebruiken de sessieactor, nooit een actor uit de body',async()=>{
  const handlers=new Map(),calls=[];const actor={lid:7};
- const kern={app:{post:(path,...f)=>handlers.set(path,f.at(-1))},supplierAuth(){},sseToSupplier(){},logActivity(){},managerOnly:()=>true};
- for(const naam of ['careAgenda','careAfronden','careVastleg','careNietVerschenen','careGemist','careZaakTerug'])
-  kern[naam]=(...args)=>{calls.push({naam,args});return {ok:true};};
+ const kern={app:{post:(path,...f)=>handlers.set(path,f.at(-1))},supplierAuth(){},sseToSupplier(){},logActivity(){},managerOnly:()=>true,careUitval:{}};
+ for(const naam of ['careAgenda','careAfronden','careVastleg','nietVerschenen','gemist','terug'])
+  (naam.startsWith('care')?kern:kern.careUitval)[naam]=(...args)=>{calls.push({naam,args});return {ok:true};};
  require('../server/routes/supplier/care')(kern);
  /* de termijn is een instelling van de zaak en leest geen afspraak: geen casus, dus geen actor */
  handlers.delete('/api/supplier/care/termijn');

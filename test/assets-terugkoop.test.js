@@ -63,8 +63,9 @@ test('drie mensen, een betaling, op de rekening van het lid', async () => {
   const verzoekId = uit.verzoek.id, vraag = { verzoekId, besluit: 'uitbetalen' };
 
   const gedeeld = ok(await api('office/login', { code: ENV.OFFICE_CODE }), 'gedeelde code').token;
-  for (const pad of ['terugkoop', 'terugkoop/opties', 'terugkoop/risico', 'terugkoop/risico/opties', 'terugkoop/risico/open', 'waarde'])
-    assert.equal((await api('office/asset/' + pad, vraag, gedeeld)).status, 403, 'de gedeelde code: ' + pad);
+  for (const pad of ['/api/office/asset/terugkoop', '/api/office/asset/terugkoop/opties', '/api/office/asset/terugkoop/risico',
+    '/api/office/asset/terugkoop/risico/opties', '/api/office/asset/terugkoop/risico/open', '/api/office/asset/waarde'])
+    assert.equal((await api(pad.slice(5), vraag, gedeeld)).status, 403, 'de gedeelde code: ' + pad);
 
   const [a, b, c] = [await medewerker('a'), await medewerker('b'), await medewerker('c')];
   const zonder = await api('office/asset/terugkoop', vraag, a.kantoor);

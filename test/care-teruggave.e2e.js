@@ -40,7 +40,13 @@ test('het lid ziet vooraf wat er met zijn geld gebeurt en krijgt het terug; de z
   const fouten = [];
   const leiding = (await api('supplier/roster', { code: 'CLARA' })).body.staff.find(x => x.role === 'manager');
   const pda = (await api('supplier/login', { code: 'CLARA', staffId: leiding.id, pin: '1234' })).body.token;
-  assert.equal((await api('supplier/care/termijn', { uren: 12 }, lid)).status, 401);
+  const gewoon = (await api('supplier/roster', { code: 'CLARA' })).body.staff.find(x => x.role !== 'manager');
+  const balie = (await api('supplier/login', { code: 'CLARA', staffId: gewoon.id, pin: '5678' })).body.token;
+  assert.ok(balie, 'een medewerker zonder managersrol');
+  for (const pad of ['/api/supplier/care/terugbetaal', '/api/supplier/care/termijn']) {
+    assert.equal((await api(pad.slice(5), { uren: 12 }, lid)).status, 401, pad);
+    assert.equal((await api(pad.slice(5), { uren: 12 }, balie)).status, 403, pad + ': geld van de zaak is voor de manager');
+  }
   assert.equal((await api('supplier/care/termijn', { uren: 200 }, pda)).status, 400);
   assert.equal((await api('supplier/care/termijn', { uren: 12 }, pda)).body.annuleerUren, 12);
   const boek = async i => {

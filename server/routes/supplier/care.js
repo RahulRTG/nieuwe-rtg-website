@@ -5,7 +5,7 @@
    Draait op de gedeelde kern; de logica woont in kern/care.js. */
 module.exports = (kern) => {
   const { app, supplierAuth, careAgenda, careAfronden, careVastleg,
-    careNietVerschenen, careGemist, sseToSupplier, managerOnly, careZaakTerug, careTermijnZet, logActivity } = kern;
+    careUitval, sseToSupplier, managerOnly, logActivity } = kern;
 
   app.post('/api/supplier/care/agenda', supplierAuth, (req, res) => {
     const r = careAgenda(req.supplier.code, req.body.datum, req.actor);
@@ -24,7 +24,7 @@ module.exports = (kern) => {
      saldo van de zaak. Dat is geld van de zaak, dus alleen de manager. */
   app.post('/api/supplier/care/terugbetaal', supplierAuth, async (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = await careZaakTerug(req.supplier.code, req.body.ref, req.actor);
+    const r = await careUitval.terug(req.supplier.code, req.body.ref, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     logActivity(req.supplier.code, req.actor, (r.geannuleerd ? 'annuleerde afspraak ' : 'betaalde afspraak ') + r.ref + (r.geannuleerd ? '' : ' terug'));
     sseToSupplier(req.supplier.code, 'sync', { scope: 'care' });
@@ -33,7 +33,7 @@ module.exports = (kern) => {
   // tot hoeveel uur voor de afspraak een lid zijn geld terugkrijgt; geldt voor nieuwe boekingen
   app.post('/api/supplier/care/termijn', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;
-    const r = careTermijnZet(req.supplier.code, req.body.uren);
+    const r = careUitval.termijnZet(req.supplier.code, req.body.uren);
     if (r.error) return res.status(r.status).json({ error: r.error });
     logActivity(req.supplier.code, req.actor, 'zette de annuleringstermijn op ' + r.annuleerUren + ' uur');
     res.json(r);
@@ -47,13 +47,13 @@ module.exports = (kern) => {
      dat een lid meeneemt naar een andere zaak. Het lid krijgt geen berisping
      maar het aanbod om zijn herinnering eerder te zetten. */
   app.post('/api/supplier/care/nietverschenen', supplierAuth, (req, res) => {
-    const r = careNietVerschenen(req.supplier.code, req.body || {}, req.actor);
+    const r = careUitval.nietVerschenen(req.supplier.code, req.body || {}, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     sseToSupplier(req.supplier.code, 'sync', { scope: 'care' });
     res.json(r);
   });
   app.post('/api/supplier/care/gemist', supplierAuth, (req, res) => {
-    const r = careGemist(req.supplier.code, req.actor);
+    const r = careUitval.gemist(req.supplier.code, req.actor);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });

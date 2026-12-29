@@ -391,7 +391,7 @@ test('assetbedrading houdt leden- en kantoorhandelingen gescheiden', () => {
   assert.deepEqual([...Object.keys(nieuw.assetsLid), ...Object.keys(nieuw.assetsKantoor)].sort(), Object.keys(oud).sort(), 'alle bestaande handelingen blijven beschikbaar');
   assert.equal(nieuw.assetsLid.assetAanvraagBeslis, undefined, 'ledeninterface heeft geen goedkeuring');
   assert.equal(nieuw.assetsKantoor.assetAanvraagBetaal, undefined, 'kantoorinterface heeft geen ledenbetaling');
-  for (const [rol, naam] of [['member', 'assetsLid'], ['office', 'assetsKantoor']]) {
+  for (const [rol, naam] of [['member', 'assetsLid'], ['kantoren', 'assetsKantoor']]) {
     assert.ok(Object.isFrozen(nieuw[naam]));
     const toegestaan = require('../GRENZEN.json').domeinen[rol];
     assert.ok(toegestaan.includes(naam));

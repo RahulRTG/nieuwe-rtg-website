@@ -1,7 +1,6 @@
 /* Care (deelmodule): de aanbiederkant (dagagenda, afronden met verdiensten)
    en de herstel-/verblijfpakketten met Rahul-boekactie. careBoek en
-   careBetaal komen via de context binnen nadat kern/care.js de ledenlaag
-   heeft gemount. */
+   careBetaal komen via de context binnen, uit de ledenlaag. */
 module.exports = (ctx) => {
   const { db, save, crypto, schoon, notify, zorgVoor,
     nu, vandaag, eur, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief } = ctx;
@@ -56,7 +55,7 @@ module.exports = (ctx) => {
       return { status: 403, error: 'Uw persoonlijke bevoegdheid voor deze afspraak is niet vastgesteld.' };
     if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd.' };
     if (!bk.paid) return { status: 409, error: 'Deze afspraak is nog niet betaald.' };
-    // afronden sluit het annuleren af: dat kan dus niet vooraf
+    // afronden sluit annuleren af: niet vooraf
     if (bk.datum > vandaag()) return { status: 409, error: 'Die afspraak moet nog komen.' };
     bk.status = 'afgerond';
     bk.afgerondOp = nu();

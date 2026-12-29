@@ -118,6 +118,8 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
     careIntakeDeel, careIntakeStop: bevestigd('careIntake', careIntakeStop), boekBehandelingActie,
     careAgenda, careAfronden, aanbiedersVanSupplier,
     carePakketOverzicht, carePakketBoek, carePakketBetaal, carePakketMijn,
+    // een afspraak die niet doorging: gemist, geannuleerd of terugbetaald
+    careUitval: { nietVerschenen: deelWacht.careNietVerschenen, gemist: deelWacht.careGemist, terug: careZaakTerug, termijnZet: careTermijnZet },
     aanbiederVan, ...deelVast, vastleggingStop: bevestigd('careVastlegging', deelVast.vastleggingStop), ...deelWacht
   };
 };

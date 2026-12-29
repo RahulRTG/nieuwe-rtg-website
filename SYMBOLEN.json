@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "53e709d1",
-  "seconden": 10.9,
+  "commit": "d1b721e9",
+  "seconden": 8.9,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6502,6 +6502,7 @@
     "server/routes/kantoorpakket-huis.js",
     "server/routes/kantoorpakket-samen.js",
     "server/routes/kantoorpakket.js",
+    "server/routes/kantoren/assets.js",
     "server/routes/kantoren/bank-afstemming-uitvoer.js",
     "server/routes/kantoren/bank-afstemming.js",
     "server/routes/kantoren/bank-bevoegd.js",
@@ -8883,18 +8884,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7249,
-  "gelezen": 6907,
+  "bestandenGezien": 7250,
+  "gelezen": 6908,
   "nietGelezen": 342,
   "waarvanBundeldeel": 342,
   "waarvanParsefout": 0,
   "symbolen": 33775,
-  "bestandenMetUitvoer": 5761,
+  "bestandenMetUitvoer": 5762,
   "uitvoerMetNamen": 2584,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3164,
+  "uitvoerZonderNamen": 3165,
   "zonderUitvoer": 1146,
-  "requireKanten": 11090
+  "requireKanten": 11091
  },
  "nietGelezen": [
   {
@@ -58765,61 +58766,61 @@
     {
      "naam": "careAgenda",
      "soort": "functie",
-     "lijn": 17,
+     "lijn": 16,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "careAfronden",
      "soort": "functie",
-     "lijn": 50,
+     "lijn": 49,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pakketten",
      "soort": "pijl",
-     "lijn": 73,
+     "lijn": 72,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "pakketVan",
      "soort": "pijl",
-     "lijn": 87,
+     "lijn": 86,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "nachtprijsVan",
      "soort": "pijl",
-     "lijn": 91,
+     "lijn": 90,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketOverzicht",
      "soort": "functie",
-     "lijn": 97,
+     "lijn": 96,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketBoek",
      "soort": "functie",
-     "lijn": 115,
+     "lijn": 114,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketBetaal",
      "soort": "pijl",
-     "lijn": 141,
+     "lijn": 140,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "carePakketMijn",
      "soort": "functie",
-     "lijn": 143,
+     "lijn": 142,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "boekBehandelingActie",
      "soort": "functie",
-     "lijn": 155,
+     "lijn": 154,
      "geexporteerd": "onbekend"
     }
    ],
@@ -239410,6 +239411,21 @@
    ]
   },
   {
+   "bestand": "server/routes/kantoren/assets.js",
+   "symbolen": [],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [
+    "server/routes/kantoren/terugkoop.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/routes/kantoren/index.js"
+   ]
+  },
+  {
    "bestand": "server/routes/kantoren/bank-afstemming-uitvoer.js",
    "symbolen": [
     {
@@ -239919,6 +239935,7 @@
    "requires": [
     "server/db/index.js",
     "server/kern/kantoor/tweedehandtekening.js",
+    "server/routes/kantoren/assets.js",
     "server/routes/kantoren/bank.js",
     "server/routes/kantoren/betaalproviders.js",
     "server/routes/kantoren/bureaus.js",
@@ -239932,7 +239949,6 @@
     "server/routes/kantoren/salon.js",
     "server/routes/kantoren/stad.js",
     "server/routes/kantoren/techniek.js",
-    "server/routes/kantoren/terugkoop.js",
     "server/routes/kantoren/vrijgave.js",
     "server/routes/kantoren/weefsel.js",
     "server/routes/kantoren/weefsel2.js",
@@ -240416,7 +240432,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/routes/kantoren/index.js"
+    "server/routes/kantoren/assets.js"
    ]
   },
   {

@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "53e709d1",
+  "commit": "d1b721e9",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4940,6 +4940,7 @@
     "server/routes/kantoorpakket-huis.js",
     "server/routes/kantoorpakket-samen.js",
     "server/routes/kantoorpakket.js",
+    "server/routes/kantoren/assets.js",
     "server/routes/kantoren/bank-afstemming-uitvoer.js",
     "server/routes/kantoren/bank-afstemming.js",
     "server/routes/kantoren/bank-bevoegd.js",
@@ -6761,9 +6762,9 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 5688,
+  "bestanden": 5689,
   "nietGelezen": 0,
-  "aanroepen": 217362,
+  "aanroepen": 217364,
   "kanten": 39047,
   "kantenLokaal": 23733,
   "kantenIngevoerd": 4648,
@@ -6774,16 +6775,16 @@
   "kantenUitFabriek": 569,
   "kantenViaKernZonderSymbool": 4748,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 158763,
+  "onopgelosteAanroepen": 158765,
   "onopgelosteNamen": 16710,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44237,
+   "ingebouwd": 44238,
    "externeModule": 1266,
    "kader": 13260,
    "contextobject": 22355,
    "uitgepaktObject": 1800,
    "lokaleWaarde": 29715,
-   "methodeOpWaarde": 44783,
+   "methodeOpWaarde": 44784,
    "overig": 1347
   },
   "opgelostPct": 27,
@@ -35267,7 +35268,7 @@
   },
   {
    "naam": "require",
-   "aantal": 11912
+   "aantal": 11913
   },
   {
    "naam": "String",
@@ -35283,7 +35284,7 @@
   },
   {
    "naam": "CallExpression",
-   "aantal": 3726
+   "aantal": 3727
   },
   {
    "naam": "Number",
@@ -35428,7 +35429,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 11912
+     "aantal": 11913
     },
     {
      "naam": "String",
@@ -35497,7 +35498,7 @@
     },
     {
      "naam": "CallExpression",
-     "aantal": 3726
+     "aantal": 3727
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -36347,7 +36348,7 @@
      "naam": "salonProfielCompleet",
      "aantal": 4,
      "waar": [
-      "server/routes/office/veiligheid.js:59",
+      "server/routes/office/veiligheid.js:33",
       "server/routes/supplier/salon/profiel.js:22",
       "server/routes/supplier/salon/profiel.js:38"
      ]
@@ -92015,7 +92016,7 @@
    "naarBestand": "server/kern/gastzorg.js",
    "naar": "zorgVoor",
    "hoe": "viaKern",
-   "lijn": 40
+   "lijn": 39
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92023,7 +92024,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 63
+   "lijn": 62
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92031,7 +92032,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 84
+   "lijn": 83
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92039,7 +92040,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketten",
    "hoe": "lokaal",
-   "lijn": 98
+   "lijn": 97
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92047,7 +92048,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "nachtprijsVan",
    "hoe": "lokaal",
-   "lijn": 104
+   "lijn": 103
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92055,7 +92056,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketten",
    "hoe": "lokaal",
-   "lijn": 116
+   "lijn": 115
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92063,7 +92064,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketVan",
    "hoe": "lokaal",
-   "lijn": 118
+   "lijn": 117
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92071,7 +92072,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 126
+   "lijn": 125
   },
   {
    "vanBestand": "server/kern/care/zaak.js",
@@ -92079,7 +92080,7 @@
    "naarBestand": "server/kern/care/zaak.js",
    "naar": "pakketten",
    "hoe": "lokaal",
-   "lijn": 144
+   "lijn": 143
   },
   {
    "vanBestand": "server/kern/care.js",

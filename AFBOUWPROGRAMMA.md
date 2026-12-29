@@ -35,11 +35,13 @@ bij een misleidende leesclaim. Deze reeksen overlappen en worden niet opgeteld.
 De echte HTTP-proef gebruikt de daadwerkelijke stuurtransportlaag en een
 gecontroleerde ontvanger die eerst het effect telt en daarna zijn antwoord
 verliest of corrupt maakt; dit kwalificeert geen productieprovider of database.
-Deltapoort tegen main groen. Logs: `.release/rahul-universal/onzeker-*`.
+Deltapoort tegen main groen. De voorpoort vond daarna een losse gezagsterm
+en verouderde testdocumentatie; de stop gebruikt daarom de bestaande
+NIVEAUS.lezen-constante en BEWIJS.md wordt door zijn generator bijgewerkt. Logs: `.release/rahul-universal/onzeker-*`.
 
 CURE: één aangetoonde oorzaak van herhaalde effectpogingen weggenomen; bestaande
 beleidseigenaar en foutopvang hergebruikt; codeverwijdering niet van toepassing.
-De lusstap groeit van 8012 naar 8484 bytes en blijft onder de bestaande grens
+De lusstap groeit van 8012 naar 8501 bytes en blijft onder de bestaande grens
 van 10240; geen normwijziging. Volledige CI, duurzame effectdeduplicatie en
 onafhankelijke releasekwalificatie blijven open.
 

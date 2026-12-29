@@ -24,7 +24,7 @@ const { magDoen } = require('../rahul/twijfel');
 const { resolveer } = require('./resolver');
 const { woordenUit } = require('./resolver-woorden');
 const planStap = require('./lusstap-plan');
-const { beleidVoor } = require('./beleid');
+const { beleidVoor, NIVEAUS } = require('./beleid');
 const { routeUitkomst } = require('./bon');
 
 /* De herkomstpoort en zijn schaduwtelling staan in ./lusstap-herkomst.js: een
@@ -145,7 +145,7 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     // Stop de hele opdracht (ook batch en deeltaken) na het vastleggen ervan.
     // De bestaande lusvangst bewaart de uitkomsten; het model mag niet
     // zelfstandig herhalen of verdergaan alsof de voorafgaande stap slaagde.
-    if (uit && uit.onzeker && niveau !== 'lezen')
+    if (uit && uit.onzeker && niveau !== NIVEAUS.lezen)
       throw Object.assign(new Error('Uitkomst van handeling onzeker; controleer de bron.'), { code: 'ONZEKER_EFFECT' });
     return uit;
   }

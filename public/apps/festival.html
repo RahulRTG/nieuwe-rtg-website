@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -7,134 +7,38 @@
 <title>RTG Festival</title>
 <link rel="icon" href="/icon.svg">
 <meta name="theme-color" content="#0C0C0B">
-<link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/reizen-veilig.css" rel="stylesheet">
-<style>
-/* DE SCHIL IS NIET VAN DIT SCHERM. Bank, werkvlak en tabbalk komen uit
-   shared/reizen-veilig.css -- dezelfde schil als RTG Geld en RTG Leven. Op een
-   breed scherm staat de bank links (154px), onder de 760px klapt hij naar een
-   onderbalk van 68px. Dat is EEN element in twee standen, en daarom hoort er
-   hier niets van overgeschreven te worden.
 
-   Wat hieronder staat is alleen het instrument in het werkvlak. */
-.fp-poort{display:flex;flex-direction:column;height:100%;padding:var(--rtg-ruim);gap:var(--rtg-ruim);}
-.fp-poort *,.fp-poort *::before,.fp-poort *::after{box-sizing:border-box;}
-.fp-kop{display:flex;gap:var(--rtg-ruim-klein);align-items:center;flex-wrap:wrap;}
-.fp-kop select{min-height:44px;max-width:100%;padding:0 .6rem;font:inherit;}
-
-/* HET UITSLAGVLAK. Kleur is de DERDE laag: er staat altijd een woord en een
-   teken (ONTWERP.md par. 5), zodat het leesbaar blijft voor wie kleur niet ziet
-   en op een zwart-witte print. */
-#uitslag{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
-  text-align:center;border:1px solid var(--rtg-line);padding:var(--rtg-ruim);
-  min-height:32dvh;width:100%;min-width:0;}
-#uitslagWoord{font-size:clamp(1.9rem,9vw,4rem);line-height:1;letter-spacing:.04em;font-weight:600;
-  max-width:100%;overflow-wrap:anywhere;}
-#uitslagZin{margin-top:1rem;font-size:clamp(1rem,3.2vw,1.3rem);max-width:32ch;color:var(--rtg-txt);}
-#uitslagBij{margin-top:.6rem;font-size:.85rem;color:var(--rtg-soft);font-variant-numeric:var(--rtg-cijfers);}
-#uitslag[data-sig="gezond"]  {border-color:var(--rtg-sig-gezond);}
-#uitslag[data-sig="aandacht"]{border-color:var(--rtg-sig-aandacht);}
-#uitslag[data-sig="incident"]{border-color:var(--rtg-sig-incident);}
-#uitslag[data-sig="gezond"]   #uitslagWoord{color:var(--rtg-sig-gezond);}
-#uitslag[data-sig="aandacht"] #uitslagWoord{color:var(--rtg-sig-aandacht);}
-#uitslag[data-sig="incident"] #uitslagWoord{color:var(--rtg-sig-incident);}
-#uitslagWoord::after{content:attr(data-teken);margin-left:.4em;font-size:.8em;}
-
-.fp-invoer{display:flex;gap:var(--rtg-ruim-klein);width:100%;min-width:0;}
-/* min-width:0 op het veld: een flexkind mag standaard niet kleiner worden dan
-   zijn inhoud, en dan duwt een grote letter het hele scherm scheef. */
-#code{flex:1 1 auto;min-width:0;min-height:64px;padding:0 1rem;
-  font-size:clamp(1.1rem,4.5vw,1.7rem);letter-spacing:.16em;text-transform:uppercase;
-  font-variant-numeric:var(--rtg-cijfers);}
-/* De VORM van veld en knop komt uit de gedeelde stijl en wordt niet
-   overschreven; alleen de MAAT wordt gezet, want aan een hek moet een duim
-   raak zijn. Een eigen vorm zou dit het enige afwijkende scherm van 291 maken. */
-body.rtg-stijl .fp-poort .knop{flex:0 0 auto;min-height:64px;min-width:44px;
-  padding:0 1.4rem;white-space:nowrap;cursor:pointer;}
-.fp-voet{display:flex;gap:var(--rtg-ruim);align-items:center;flex-wrap:wrap;width:100%;
-  border-top:1px solid var(--rtg-line);padding-top:var(--rtg-ruim-klein);font-size:.85rem;}
-.teller{font-variant-numeric:var(--rtg-cijfers);color:var(--rtg-soft);}
-/* De standzin deelt de tabbalk met de tabs en met Rahul. Hij krijgt daarom een
-   eigen maat en kapt netjes af in plaats van de balk uit elkaar te duwen; de
-   volle zin staat op het blad Beeld. */
-#fpStand{align-self:center;max-width:min(46ch,42vw);padding:0 12px;text-align:right;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-@media(max-width:760px){#fpStand{display:none;}}
-.teller b{color:var(--rtg-txt);font-weight:600;}
-
-/* De stand van de gereedheid: een woord en een teken, nooit kleur alleen. */
-.fp-stand{display:inline-flex;align-items:baseline;gap:.5em;margin:6px 0 0;
-  font-size:clamp(1rem,2.4vw,1.25rem);letter-spacing:.06em;font-weight:600;}
-.fp-stand::after{content:attr(data-teken);font-size:.9em;}
-.fp-stand[data-sig="gezond"]  {color:var(--rtg-sig-gezond);}
-.fp-stand[data-sig="incident"]{color:var(--rtg-sig-incident);}
-.fp-cijfer{display:block;margin-top:6px;color:var(--rtg-soft);font-size:.9rem;
-  letter-spacing:0;font-variant-numeric:var(--rtg-cijfers);}
-
-/* De werkvelden. Een rij die afbreekt in plaats van uit het scherm te lopen --
-   dezelfde les als bij de poort: een flexkind zonder min-width duwt alles scheef. */
-.fp-form{display:flex;flex-wrap:wrap;gap:var(--rtg-ruim-klein);align-items:center;margin:12px 0 4px;}
-.fp-form .veld{flex:1 1 10rem;min-width:0;}
-.fp-form .knop{flex:0 0 auto;min-height:44px;cursor:pointer;}
-.fp-label{flex:0 0 auto;color:var(--rtg-soft);font-size:.85rem;}
-.fp-vink{display:flex;align-items:center;gap:.4rem;font-size:.85rem;color:var(--rtg-soft);
-  min-height:44px;}
-/* HET VAKJE ZELF MOET OOK RAAK TE KRIJGEN ZIJN. Een label van 44px hoog met een
-   vinkje van 13x13 erin haalt de eis van TOEGANKELIJK.md niet -- daar gaat het
-   om het RAAKVLAK en niet om de regel eromheen. Dit viel pas op toen Inrichten
-   op een telefoon bereikbaar werd; daarvoor kwam de scan er nooit langs. */
-.fp-vink input{width:24px;height:24px;flex:0 0 auto;}
-.fp-vak{margin-top:26px;}
-.fp-h2{font:500 1.05rem/1.2 Inter,system-ui,sans-serif;letter-spacing:.02em;
-  margin:26px 0 0;color:var(--rtg-txt);}
-.fp-groot{font-size:clamp(1.6rem,7vw,2.6rem);letter-spacing:.2em;margin:8px 0;
-  font-variant-numeric:var(--rtg-cijfers);color:var(--rtg-goud);overflow-wrap:anywhere;}
-
-/* Beeld en terrein: registers, geen kaartendashboards (ONTWERP.md par. 7). */
-.fp-blad{padding:clamp(18px,3vw,34px);max-width:900px;}
-.fp-blad h1{font:500 clamp(26px,3.4vw,40px)/1.05 'Bodoni Moda',serif;margin:14px 0 6px;}
-.fp-lijst{margin-top:22px;display:flex;flex-direction:column;}
-.fp-regel{display:flex;gap:14px;align-items:baseline;padding:12px 14px;
-  border-bottom:1px solid var(--rtg-line);border-left:2px solid transparent;
-  font:inherit;text-align:left;width:100%;background:transparent;color:inherit;}
-.fp-regel[data-sig="kritiek"] {border-left-color:var(--rtg-sig-incident);}
-.fp-regel[data-sig="hoog"]    {border-left-color:var(--rtg-sig-aandacht);}
-.fp-regel[data-sig="aandacht"]{border-left-color:var(--rtg-sig-actief);}
-.fp-regel .rek{margin-left:auto;font-variant-numeric:var(--rtg-cijfers);color:var(--rtg-soft);
-  white-space:nowrap;}
-.fp-stil{color:var(--rtg-soft);font-size:.85rem;margin-top:10px;}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
+
 <script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
 </head>
-<body class="rtg-stijl" data-rtg-modus="command" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-festival" data-ds-schermtype="taak" data-rtg-modus="command" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-basis__spring" href="#main">Naar de inhoud</a>
+<header class="festival-kop"><a href="/apps/app.html" aria-label="RTG start">RTG</a><span>Festival</span><a href="/apps/leverancier.html">Mijn zaak</a></header>
 <div class="rv-app">
 
   <aside class="rv-bank">
     <nav aria-label="RTG Festival">
-      <button class="actief" data-blad="dienst"><span class="rv-icoon">◐</span><span>Dienst</span></button>
-      <button data-blad="poort"><span class="rv-icoon">⌾</span><span>Poort</span></button>
-      <button data-blad="beeld"><span class="rv-icoon">◉</span><span>Beeld</span></button>
-      <button data-blad="terrein"><span class="rv-icoon">◫</span><span>Terrein</span></button>
-      <button data-blad="podium"><span class="rv-icoon">◍</span><span>Podium</span></button>
-      <button data-blad="vooruit"><span class="rv-icoon">◇</span><span>Vooruit</span></button>
-      <button data-blad="gereed"><span class="rv-icoon">⌸</span><span>Gereed</span></button>
-      <button data-blad="kassa"><span class="rv-icoon">◈</span><span>Kassa</span></button>
+      <button class="actief" data-blad="dienst" data-ds-actie="Mijn dienst" aria-pressed="true" type="button"><span class="rv-icoon" aria-hidden="true">◐</span><span>Dienst</span></button>
+      <button data-blad="poort" data-ds-actie="Toegang controleren" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">⌾</span><span>Poort</span></button>
+      <button data-blad="beeld" data-ds-actie="Festivalbeeld bekijken" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">◉</span><span>Beeld</span></button>
+      <button data-blad="terrein" data-ds-actie="Terrein bekijken" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">◫</span><span>Terrein</span></button>
+      <button data-blad="podium" data-ds-actie="Podium bekijken" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">◍</span><span>Podium</span></button>
+      <button data-blad="vooruit" data-ds-actie="Vooruitkijken" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">◇</span><span>Vooruit</span></button>
+      <button data-blad="gereed" data-ds-actie="Gereedheid bekijken" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">⌸</span><span>Gereed</span></button>
+      <button data-blad="kassa" data-ds-actie="Kassa openen" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">◈</span><span>Kassa</span></button>
     </nav>
     <div class="rv-bankvoet">
-      <button data-blad="inrichten"><span class="rv-icoon">≡</span><span>Inrichten</span></button>
+      <button data-blad="inrichten" data-ds-actie="Inrichting bekijken" aria-pressed="false" type="button"><span class="rv-icoon" aria-hidden="true">≡</span><span>Inrichten</span></button>
     </div>
   </aside>
 
-  <main class="rv-werk" id="main">
+  <main class="rv-werk" id="main" tabindex="-1">
     <header class="rv-tabs">
-      <div id="fpTabs"><span class="rv-tab actief" id="fpWie"></span></div>
+      <div id="fpTabs"><span class="rv-tab actief" id="fpWie" role="status"></span></div>
       <span class="teller" id="fpStand"></span>
     </header>
 
@@ -151,6 +55,7 @@ body.rtg-stijl .fp-poort .knop{flex:0 0 auto;min-height:64px;min-width:44px;
       </div>
 
       <div class="rv-pane" id="bladPoort" hidden>
+        <nav class="festival-acties" aria-label="Voorbereiden"><button type="button" data-festival-doel="code" data-ds-actie="Pascontrole voorbereiden">Pascontrole voorbereiden</button></nav>
         <div class="fp-poort">
           <div class="fp-kop">
             <select id="kiesPlek" aria-label="Bij welke poort staat u"></select>
@@ -213,6 +118,7 @@ body.rtg-stijl .fp-poort .knop{flex:0 0 auto;min-height:64px;min-width:44px;
       </div>
 
       <div class="rv-pane" id="bladVooruit" hidden>
+        <nav class="festival-acties" aria-label="Voorbereiden"><button type="button" data-festival-doel="vuPlek" data-ds-actie="Norm voorbereiden">Norm voorbereiden</button></nav>
         <div class="fp-blad">
           <div class="rv-ey">VOORUIT</div>
           <h1 id="vuKop">Nog geen norm.</h1>
@@ -280,6 +186,7 @@ body.rtg-stijl .fp-poort .knop{flex:0 0 auto;min-height:64px;min-width:44px;
       </div>
 
       <div class="rv-pane" id="bladKassa" hidden>
+        <nav class="festival-acties" aria-label="Voorbereiden"><button type="button" data-festival-doel="kassaKoper" data-ds-actie="Verkoop voorbereiden">Verkoop voorbereiden</button></nav>
         <div class="fp-blad">
           <div class="rv-ey">KASSA</div>
           <h1 id="kassaZin">Kies wat u verkoopt.</h1>
@@ -315,7 +222,7 @@ body.rtg-stijl .fp-poort .knop{flex:0 0 auto;min-height:64px;min-width:44px;
         <div class="fp-blad">
           <div class="rv-ey">INRICHTEN</div>
           <h1 id="inrKop">Een festival opzetten</h1>
-          <p class="fp-stil" id="inrStil">Alles hieronder is van deze zaak. Wat er staat, staat er echt.</p>
+          <p class="fp-stil" id="inrStil" role="status">Alles hieronder is van deze zaak. Wat er staat, staat er echt.</p>
 
           <section class="fp-vak" id="inrStart" hidden>
             <h2 class="fp-h2">Beginnen</h2>
@@ -327,6 +234,7 @@ body.rtg-stijl .fp-poort .knop{flex:0 0 auto;min-height:64px;min-width:44px;
           </section>
 
           <section class="fp-vak" id="inrRest" hidden>
+            <nav class="festival-acties" aria-label="Voorbereiden"><button type="button" data-festival-doel="plekNaam" data-ds-actie="Plek voorbereiden">Plek voorbereiden</button></nav>
             <h2 class="fp-h2">Dagen</h2>
             <div class="fp-form">
               <input class="veld" id="dagDatum" maxlength="10" placeholder="jjjj-mm-dd" aria-label="Datum">
@@ -433,6 +341,7 @@ body.rtg-stijl .fp-poort .knop{flex:0 0 auto;min-height:64px;min-width:44px;
 <script src="/apps/festival/inrichten.js" defer></script>
 <script src="/apps/festival/vooruit.js" defer></script>
 <script src="/apps/festival/programma.js" defer></script>
+<script src="/apps/festival/edge.js" defer></script>
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
 </body>

@@ -3018,3 +3018,39 @@ Build (`.review/thuis-build-release.log`), de DS-controle met 249 schermen
 (`.review/thuis-check-final.log`) slagen. De bestaande melding over 912
 vervallen APPWERKT-bewijzen blijft zichtbaar en wordt niet als releasebewijs
 gepresenteerd.
+
+## Festival — negen werkbladen, 29 december 2026
+
+Festival gebruikt nu de centrale DS-root voor Dienst, Poort, Beeld, Terrein,
+Podium, Vooruit, Gereed, Kassa en Inrichten. De losse schil en stijlblokken
+zijn verwijderd. Dit zijn negen standen binnen **één HTML-scherm**: de teller
+wordt **250 gemigreerde schermen, 82 van de oorspronkelijke 332 resterend**.
+De navigatie gebruikt rustige kleuraccenten en een dunne actieve markering;
+op mobiel scrolt alleen de navigatierij horizontaal. Edge blijft de centrale
+systeemlaag met zijn eigen vormgeving.
+
+Alle negen werkbladen zijn via Edge bereikbaar. De actuele werkbladen bieden
+ook pascontrole, verkoop, norm en plek voorbereiden. Die ingangen verplaatsen
+uitsluitend de focus naar de bestaande bediening; ze scannen, reserveren,
+betalen of wijzigen niets. De bestaande serverrechten blijven bepalend.
+Een werkelijk opgeslagen waterpunt wordt na heropenen uit de bron teruggelezen.
+
+De eerste dienst wordt nu geladen zodra de festivalcontext beschikbaar is.
+Een mislukt festivaloverzicht wordt niet als een leeg festival gepresenteerd;
+een ongeldig dienstantwoord wordt niet als afwezigheid van een rooster gezien.
+De actieve navigatiekeuze heeft ook een programmatisch leesbare status.
+
+De gerichte reeks slaagt met **32 unieke tests**: de nieuwe browserproef en
+31 bestaande HTTP-domeintests (`.review/festival-tests.log`). De browserproef
+is na de laatste navigatieverfijning en controle op een ongeldig dienstantwoord
+opnieuw geslaagd (`.review/festival-browser-final.log`; geen extra unieke test).
+Ze controleert alle negen standen op telefoon, tablet en desktop, drie modi,
+RTL, 200% tekstgrootte, één Edge en uitsluitend centrale vormgeving. Ook
+voorbereiding zonder mutatie, bronopslag, heropenen, een ontbrekende sessie en
+uitval zijn gecontroleerd. Beelden: `.review/festival-beelden/`.
+
+Dit is lokale scherm- en domeinvalidatie, geen onafhankelijke productie- of
+releasekwalificatie. EAP, Trust Anchor en de verlopen APPWERKT-bewijzen blijven
+onder hun afzonderlijke kwalificatiegrenzen vallen. Geen merge of livepublicatie.
+
+De uiteindelijke browserproef na build slaagt (`.review/festival-browser-release.log`). Build (`.review/festival-build-release.log`), DS-controle met 250 schermen (`.review/festival-ds-final.log`) en alle 78 repositoryregels (`.review/festival-check-final.log`) slagen. Een eerdere herhaling is door ENOSPC onderbroken en telt niet als bewijs. Voor het vastleggen zijn 509 oude, niet geopende routekaart-testmappen opgeruimd (380 MiB). De melding over 912 verlopen APPWERKT-bewijzen blijft open.

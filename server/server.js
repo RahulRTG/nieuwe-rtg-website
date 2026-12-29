@@ -1272,7 +1272,7 @@ const cadeaukaart = require('./kern/cadeaukaart')({ db, bewerkCollectie, crypto 
    altijd op de lopende tabel blijven rekenen. Vandaar een functie: hij wordt pas
    uitgevoerd als er echt een rapport wordt gemaakt, en dan staat de laag er.
    Hetzelfde idioom als de bevoegdheidslaag hierboven ("lui doorgegeven"). */
-const { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting } = maakFiscaal({ db, rondEuro, btwSplit,
+const { financeVoor, personeelskosten, cannedBoekhouder, dagrapport, shiftSamenvatting } = maakFiscaal({ db, rondEuro, btwSplit,
   jaargangen: () => kern.regelwacht && kern.regelwacht.jaargangen });
 
 
@@ -1507,7 +1507,7 @@ const kern = {
   bufferEvent, bus, canEngage, cannedAnswer, cannedBoekhouder, rondEuro, 
   chatKeyOf,  checkCred, conciergeInbox, connectedSupplierCodes, convOf,
   crypto, cvReady, db, bijeen, inBundel, deptsFor, dirTouch, eisAccount, engageError,  foutmelder,
-  ensureSupplierDefaults, etaMinutes, express, financeVoor, dagrapport, shiftSamenvatting, findPartner,
+  ensureSupplierDefaults, etaMinutes, express, financeVoor, personeelskosten, dagrapport, shiftSamenvatting, findPartner,
   findSupplier, forgetSession, forgetSessionDuurzaam, fs, cadeaukaart, geborenVan, geenGast, idGeverifieerd, generateAiReply,
   guestsFor, hasContact, hasCred, haversine, i18n, initRealtime, klokVan, ledenPrijs,
   eersteBijdrageFactuur, ledenInhoudVan, leeftijdVan, leeftijdsgroepVan, leverSse, liveCodename, liveStateFor, load, logActivity, loginFails,

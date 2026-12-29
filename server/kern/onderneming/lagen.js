@@ -22,7 +22,8 @@ module.exports = (ctx) => {
   const stress = require('./stress')();
   const plan = require('./plan')({ intakeOntbreekt: intake.intakeOntbreekt, save });
   const dag = require('./dagbeeld')({ boekingenVanZaak, ordersVanZaak,
-    intakeOntbreekt: intake.intakeOntbreekt });
+    intakeOntbreekt: intake.intakeOntbreekt,
+    omzetVan: require('./omzetmaand').maakOmzetVan({ db, ordersVanZaak, boekingenVanZaak }) });
   const opr = require('./oprichting')({ save });
   const ek = require('./eersteklant')({ db, zaakVan, ondernemerpoort, boekingenVanZaak, ordersVanZaak });
   const mp = require('./mallprofiel')({ db, zaakVan });
@@ -56,6 +57,7 @@ module.exports = (ctx) => {
   const tgn = require('./toegang')({ db, band, staffLijst, entiteitVind });
   /* De ploeg van vandaag LEEST het vastgestelde rooster en het verzuim. */
   const plg = require('./ploeg')({ zaakVan, staffLijst, afwezigOp });
+  const bdg = require('./personeelsbudget')({ save, zaakVan, personeelskosten: ctx.personeelskosten });
   /* De AI-laag: de bedrijfsontwerper en de Mall-bouwer. Hij krijgt de bestaande
      poort (kern/aipoort.js) mee en bouwt die niet na; zonder sleutel valt hij
      terug op een antwoord uit de eigen data. */
@@ -63,5 +65,5 @@ module.exports = (ctx) => {
   const regie = require('./regie')({ db, save });
   const gb = require('./grootboek')({ db, band, bankAfschrift: ctx.bankAfschrift });
 
-  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, plg, ontw, regie, gb };
+  return { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, plg, bdg, ontw, regie, gb };
 };

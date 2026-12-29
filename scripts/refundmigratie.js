@@ -7,7 +7,7 @@
    TEGENBOEKING is en geen wisser: een eenmaal geboekte verkoop is historische
    waarheid, en de terugbetaling is een nieuwe economische gebeurtenis die ernaar
    verwijst, met een eigen datum. Voor BESTELLINGEN is dat op 13 september 2026
-   uitgevoerd (kern/fiscaal/maandomzet.js telt twee gebeurtenissen per bon).
+   uitgevoerd (kern/fiscaal/omzetposten.js telt twee gebeurtenissen per bon).
 
    Rides, tickets en boekingen zijn NIET mee, en dat is geen vergeetpost. `paid`
    betekent daar nog "het geld staat bij de zaak", en hun annuleerweg zet die
@@ -67,8 +67,8 @@ const COLLECTIES = ['orders', 'rides', 'tickets', 'boekingen'];
    niet dat het oordeel klopt (dezelfde grens als scripts/ritmigratie.js). */
 const LEZERS = {
   /* --- orders: OM, op 13 september 2026 --- */
-  'server/kern/fiscaal/maandomzet.js': { collectie: 'orders', soort: 'telt', stand: 'om',
-    wat: 'de omzet van de maand, en sinds deze ronde de tegenboeking ernaast',
+  'server/kern/fiscaal/omzetposten.js': { collectie: 'orders', soort: 'telt', stand: 'om',
+    wat: 'welke bestelling en boeking omzet dragen, met de tegenboeking ernaast; de maandboekhouding en de onderneming lezen hier',
     gedaan: 'telt twee gebeurtenissen per bon: de verkoop op paidAt, de terugstorting negatief op refundedAt' },
   'server/kern/afhaalcode-toegang.js': { collectie: 'orders', soort: 'grendel', stand: 'om',
     wat: 'of een bestelling een afhaalcode mag krijgen (open en betaald of aan de balie)',
@@ -225,9 +225,6 @@ const LEZERS = {
   'server/kern/pay/zaakbetaling.js': { collectie: 'orders', soort: 'grendel', stand: 'geen-werk',
     wat: 'detecteert een onzekere historische rekeningontvangst zonder afhandelplan',
     gedaan: 'paid voorkomt reconstructie van al betaalde historische orders; refunded orders blijven historisch betaald en worden niet opnieuw geind. De nabijgelegen payBoekingen zijn het Pay-grootboek, niet de collectie boekingen' },
-  'server/kern/onderneming/omzetmaand.js': { collectie: 'boekingen', soort: 'telt', stand: 'om',
-    wat: 'de maandomzet van een onderneming en dezelfde dagen van vorige maand, uit haar boekingen',
-    gedaan: 'een optelling voor cijfer en gezondheid, die `refunded` uitsluit voordat zij optelt' },
   'server/routes/supplier/charter/reis.js': { collectie: 'boekingen', soort: 'grendel', stand: 'wacht',
     wat: 'een charterreis starten kan pas na betaling',
     tedoen: 'sluit `refunded` niet uit; na de omzetting kan een teruggestorte reis alsnog starten' },

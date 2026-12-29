@@ -24,11 +24,41 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
   const regelbron = require('./regelbron')(jaargangen);
   const maandomzet = require('./maandomzet')({ regelbron });
 
+  /* DE PEILDAG voor de regels die niet aan een transactie hangen
+     (werkgeverslasten, vakantiegeld, minimumloon, de aangiftetekst): de
+     laatste dag van de gerapporteerde maand, maar nooit later dan vandaag.
+     Die tweede helft doet het werk -- op de tiende van de maand zou anders
+     een tariefwijziging die pas op de dertigste ingaat, nu al meetellen. */
+  function regelsNu(landCode) {
+    const nuDag = datumIn();
+    const laatsteDag = new Date(Date.UTC(Number(nuDag.slice(0, 4)), Number(nuDag.slice(5, 7)), 0)).toISOString().slice(0, 10);
+    const peildag = nuDag < laatsteDag ? nuDag : laatsteDag;
+    return { peildag, R: regelbron.regelsOp(landCode, peildag).regels || LANDEN[landCode] };
+  }
+
+  /* DE PERSONEELSKOSTEN VAN DEZE MAAND: klokuren maal het uurloon van de zaak, plus
+     lasten. Een berekening en geen loonrun (./zekerheid.js). `uurloonGezet` zegt of de
+     zaak het uurloon zelf koos; zo niet, dan rekent het huis met 16 euro. */
+  function personeelskosten(s) {
+    const { R } = regelsNu(tarief.landVan(s)), inMaand = inMaandVan(datumIn().slice(0, 7));
+    const gezet = Number(s.settings && s.settings.uurloon) || 0, uurloon = gezet || 16;
+    const duurUur = e => ((e.out ? new Date(e.out) : new Date()) - new Date(e.in)) / 3600000;
+    const uren = (db.data.klok[s.code] || []).filter(e => inMaand(e.in)).reduce((x, e) => x + duurUur(e), 0);
+    const bruto = centen(uren * uurloon);
+    return {
+      uren: Math.round(uren * 10) / 10, uurloon, uurloonGezet: gezet > 0, bruto,
+      lasten: centen(bruto * R.lasten), lastenPct: Math.round(R.lasten * 100),
+      vakantiegeld: centen(bruto * R.vakantiegeld), vakantiegeldPct: Math.round(R.vakantiegeld * 1000) / 10,
+      totaal: centen(bruto * (1 + R.lasten + R.vakantiegeld)),
+      uurloonMin: R.uurloonMin
+    };
+  }
+
   function financeVoor(s) {
     const landCode = tarief.landVan(s);
     const L = LANDEN[landCode];
     // de maand van het huis, zoals op de factuur; zie ./maandomzet.js
-    const nuDag = datumIn(), maand = nuDag.slice(0, 7), inMaand = inMaandVan(maand);
+    const maand = datumIn().slice(0, 7), inMaand = inMaandVan(maand);
     const btw = maandomzet(s, landCode, maand, {
       caps: db.capsVan(s), orders: db.data.orders,
       kassabonnen: db.data.posSales[s.code] || [],
@@ -58,20 +88,7 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
       if (w.bron === 'handmatig' || (!w.bron && !w.viaBon)) gcHandmatig += w.bedrag;
     }
     const gcOpen = centen(kaarten.reduce((x, g) => x + g.saldo, 0));
-    // personeelskosten uit de klokuren van deze maand
-    const uurloon = (s.settings && Number(s.settings.uurloon)) || 16;
-    const duurUur = e => ((e.out ? new Date(e.out) : new Date()) - new Date(e.in)) / 3600000;
-    const uren = (db.data.klok[s.code] || []).filter(e => inMaand(e.in)).reduce((x, e) => x + duurUur(e), 0);
-    const bruto = centen(uren * uurloon);
-
-    /* DE PEILDAG voor de regels die niet aan een transactie hangen
-       (werkgeverslasten, vakantiegeld, minimumloon, de aangiftetekst): de
-       laatste dag van de gerapporteerde maand, maar nooit later dan vandaag.
-       Die tweede helft doet het werk -- op de tiende van de maand zou anders
-       een tariefwijziging die pas op de dertigste ingaat, nu al meetellen. */
-    const laatsteDag = new Date(Date.UTC(Number(maand.slice(0, 4)), Number(maand.slice(5, 7)), 0)).toISOString().slice(0, 10);
-    const peildag = nuDag < laatsteDag ? nuDag : laatsteDag;
-    const R = regelbron.regelsOp(landCode, peildag).regels || L;
+    const { peildag, R } = regelsNu(landCode);
 
     return {
       land: landCode, landNaam: L.naam,
@@ -79,13 +96,7 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
       peiljaar: FISCAAL_PEILJAAR,
       maand,
       btw, btwTotaal: rondEuro(btw.reduce((x, r2) => x + r2.btw, 0)),
-      personeel: {
-        uren: Math.round(uren * 10) / 10, uurloon, bruto,
-        lasten: centen(bruto * R.lasten), lastenPct: Math.round(R.lasten * 100),
-        vakantiegeld: centen(bruto * R.vakantiegeld), vakantiegeldPct: Math.round(R.vakantiegeld * 1000) / 10,
-        totaal: centen(bruto * (1 + R.lasten + R.vakantiegeld)),
-        uurloonMin: R.uurloonMin
-      },
+      personeel: personeelskosten(s),
       giftcards: { verkocht: centen(gcVerkocht), ingewisseld: centen(gcIngewisseld), handmatig: centen(gcHandmatig), open: gcOpen, aantal: kaarten.length },
       /* WELKE REGELS HIER ONDER LIGGEN: op welke dag is teruggerekend, uit
          welke bron, en welke wijzigingen golden er toen. Zonder die stempel is
@@ -112,7 +123,7 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
      submodule op de gedeelde context (een keer bij het opstarten opgebouwd). */
   const { dagrapport, shiftSamenvatting } = require('./rapporten')({ db, centen, btwSplit, financeVoor, regelbron });
 
-  return { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting };
+  return { financeVoor, personeelskosten, cannedBoekhouder, dagrapport, shiftSamenvatting };
 }
 
 module.exports = { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP, maakFiscaal, zzpBerekening };

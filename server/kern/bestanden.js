@@ -43,8 +43,14 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
 
   const { schrijfBytes, leesBytes, wisBytes } = require('./bestanden-bytes')({ dir, crypto });
   // Alle verwijzingen van een item (huidige + versies) opruimen.
-  // de bytes gaan pas weg als de rij ook echt weg is
-  function wisItem(it) { const refs = [it.ref, ...(it.versies || []).map(v => v.ref)]; pasAlsVast(() => refs.forEach(wisBytes)); }
+  /* De bytes gaan pas weg als de rij ook echt weg is. De opdracht daarvoor ligt in dezelfde vastlegging: valt de server
+     of de lijn precies ertussen weg, dan haalt de bewaarveger ze alsnog weg (./vergeten/rest.js). */
+  let rest = null;
+  function wisItem(...items) {
+    const refs = items.flatMap(it => [it.ref, ...(it.versies || []).map(v => v.ref)]).filter(Boolean);
+    if (rest) rest.maakAf(rest.leg(refs.map(wat => ({ soort: 'kluis', wat }))));
+    else pasAlsVast(() => refs.forEach(wisBytes));
+  }
 
   function gebruik(key, gelezenBord) {
     let n = 0;
@@ -148,7 +154,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
     const grens = Date.now() - PRULLENBAK_DAGEN * 864e5;
     const oud = b.items.filter(it => it.weg && it.wegOp && Date.parse(it.wegOp) < grens);
     if (!oud.length) return;
-    for (const it of oud) wisItem(it);
+    wisItem(...oud);
     b.items = b.items.filter(it => !oud.includes(it)); save();
   }
 
@@ -166,7 +172,7 @@ function maakBestanden({ db, save, bijeen, inBundel, bewerkCollectie, store, cry
   const vergeten = require('./bestanden-vergeten')({ borden, bestandenMap: require('node:path').join(dir, 'bestanden'), codenaamVan });
   const drop = require('./bestanden-drop')({ bewerkCollectie, toelatingTransactie: typeof bewerkCollectie === 'function' ? require('./bestanden-drop-opslag')(bewerkCollectie) : null, store, leesBytes, schrijfBytes, QUOTUM, MAX_ITEMS, keyVanCodenaam, codenaamVan });
   return Object.assign({ drop, bestandenLijst: lijst, bestandenMapNieuw: mapNieuw, bestandenMapWijzig: mapWijzig,
-    bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);
+    koppelRest: r => { rest = r; }, bestandenUpload: upload, bestandenWijzig: wijzig, documentActie }, delen, stukken, vergeten);
 }
 
 module.exports = { maakBestanden };

@@ -24,9 +24,11 @@
       de bank van de gast; dat kan alleen een betaaldienst. Wat hier staat is
       wat er is AFGESPROKEN, met `geblokkeerdBijBank: false` erbij -- doen alsof
       er geld vaststaat, is precies het soort belofte dat later niet waar is. */
+const { eenOpen } = require('../../../kern/horeca/tegelijk');
+
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, horeca } = kern;
-  const { H, nu, id, heleCenten, uitEuro, eenOpen } = horeca;
+  const { H, nu, id, heleCenten, uitEuro } = horeca;
 
   /* De leeskant EN het boeken staan in kern/horeca/foliolaag.js. Niet uit
      netheid: de gastkant heeft dezelfde vraag en dezelfde boeking nodig voor

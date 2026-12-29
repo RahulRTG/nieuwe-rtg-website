@@ -13,6 +13,7 @@ const assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 const tx = require('../server/db');
 const herkans = require('../server/db/herkans');
+const context = require('../server/db/verzoekcontext');
 const { opzet, save, state } = require('./lib/verzoekdeur');
 const { proefVrijgave } = require('../scripts/lib/proefvrijgave');
 const { haversine } = require('../server/lib/geo');
@@ -21,7 +22,8 @@ const niets = () => {}, schoon = (v, n) => String(v == null ? '' : v).slice(0, n
 let nummer = 0;   // het bewijsvlak is van het hele proces en kent een betaling een keer
 
 /* RTG Pay met alles eronder, in een verzoek dat aan het eind nog kan botsen. `doe(kern, req)` is de route. */
-async function wereld(t, doe, { saldo = {}, basis = {} } = {}) {
+async function wereld(t, doe, { saldo = {}, basis = {}, kosten = () => 0 } = {}) {
+  const proef = { botst: null, raak: 0 };
   const rail = { stand: 'betaald', sleutels: [], gemaakt: {} };
   const antwoord = (id, bedrag) => ({ id, status: rail.stand, aanbieder: 'simulatie', bedrag, valuta: 'eur' });
   const betaal = { AANBIEDER: 'simulatie', mogelijkheden: () => ({ rails: [] }),
@@ -37,10 +39,18 @@ async function wereld(t, doe, { saldo = {}, basis = {} } = {}) {
   const w = await opzet(t, { paySaldi, payBoekingen: [], payIdem: {}, payIdemAfdruk: {}, betaalWaarheid: {}, betaalWaarheidMeldingen: {},
     administratie: [], ...basis }, (app, bewerkCollectie, o) => {
     const { betaalWaarheid } = require('../server/opzet/betaalketen')({ db: state.db, save, crypto, env: {}, bewerkCollectie, log: { uitzondering: niets, warn: niets }, betaal });
-    kern = { db: state.db, save, crypto, schoon, betaal, betaalWaarheid, bewerkCollectie, boekEenmaal: o.boek };
-    Object.assign(kern, require('../server/kern/pay')({ ...kern, bijeen: async f => f(), economischeBoekingEenmaal: o.boek, vrijgave: proefVrijgave(),
+    /* Een boeking die meteen vastligt en botst, zoals de database dat meldt: het verzoek draagt die fout (../server/db/postgres-poorten.js). */
+    const boek = (invoer, werk) => {
+      if (!proef.botst || !proef.botst(invoer)) return o.boek(invoer, werk);
+      proef.botst = null; proef.raak++;
+      const e = Object.assign(new Error('proef: deze boeking botst'), { code: 'PG_REQUEST_CONFLICT' }), ctx = context.huidige();
+      if (ctx && !ctx.hardeFout) ctx.hardeFout = e;
+      throw e;
+    };
+    kern = { db: state.db, save, crypto, schoon, betaal, betaalWaarheid, bewerkCollectie, boekEenmaal: boek };
+    Object.assign(kern, require('../server/kern/pay')({ ...kern, bijeen: async f => f(), economischeBoekingEenmaal: boek, vrijgave: proefVrijgave(),
       payBoekingenVoegToe: require('../server/kern/pay/loshistorie')(state.db), keyVanCodenaam: async c => ({ key: 'user-' + c, codename: c }),
-      sseToCustomer: niets, betaaldienstKosten: () => 0, waarde: null, betaalOpdrachten: { registreerTeruggang: niets } }));
+      sseToCustomer: niets, betaaldienstKosten: kosten, waarde: null, betaalOpdrachten: { registreerTeruggang: niets } }));
     app.use(herkans.terugpunt);
     app.post('/api/doe', async (req, res) => {
       const r = await doe(kern, req);
@@ -49,7 +59,7 @@ async function wereld(t, doe, { saldo = {}, basis = {} } = {}) {
     });
   });
   const boekingen = () => w.bewaard('payBoekingen').map(b => [b.soort, b.van, b.naar, b.centen]).reverse();
-  return { ...w, rail, doe: body => w.post('/api/doe', body), boekingen, kern: () => kern,
+  return { ...w, rail, doe: body => w.post('/api/doe', body), boekingen, kern: () => kern, boekBotst: welke => { proef.botst = welke; }, botsingen: () => proef.raak,
     // hoeveel verschillende betalingen de bank zag
     bank: () => new Set(rail.sleutels).size,
     saldo: c => w.bewaard('paySaldi')['lid:' + c] || 0,
@@ -156,6 +166,27 @@ for (const idem of ['order:B3', undefined]) {
 }
 
 /* EEN PAKKET NAAR TWEE ZAKEN (server/kern/care/pakketbetaal.js). */
+/* TUSSEN DE STAPPEN. Hierboven botst het verzoek aan het eind, als alles al gedaan is. Onder druk botst ook een stap
+   halverwege: de bijschrijving, of de betaling waarvoor werd bijgeladen. De nieuwe ronde maakt dan af wat er nog niet stond. */
+test('botst de bijschrijving van de oplading, dan schrijft de nieuwe ronde dezelfde betaling bij en betaalt het lid een keer', async t => {
+  const w = await wereld(t, ({ pay }, req) => pay.betaalZaak({ codenaam: 'Ibis', supplierCode: 'WINKEL', centen: 1700, idem: req.body.idem, ref: 'B1' }), { saldo: { Ibis: 200 } });
+  w.boekBotst(i => i.sleutel.startsWith('pay-oplaad:'));
+  const r = await w.doe({ idem: 'order:B1' });
+  eenKeer(w, r, [oplaad('Ibis', 2000), aan('WINKEL', 'Ibis', 1700)]);
+  assert.deepEqual([r.body.bijgeladen, w.saldo('Ibis'), w.bank(), w.botsingen()], [2000, 500, 1, 1]);
+});
+
+test('botst aan de kassa alleen de vergoeding, dan is de verkoop een keer betaald en blijft de vergoeding verschuldigd', async t => {
+  const w = await wereld(t, ({ pay }, req) => (req.body.maak ? pay.kasCode({ codenaam: 'Ibis', maxCenten: 5000 })
+    : pay.kasInt({ supplierCode: 'WINKEL', code: req.body.code, centen: 1700, idem: 'bon-1' })),
+  { saldo: { Ibis: 5000 }, basis: { payKasToegang: {}, betaaldienstFees: [] }, kosten: () => 25 });
+  const { code } = (await w.doe({ maak: true })).body;
+  w.boekBotst(i => i.identiteit.soort === 'betaaldienstkosten');
+  const r = await w.doe({ code });
+  assert.deepEqual([r.status, w.saldo('Ibis'), w.boekingen()], [200, 3300, [aan('WINKEL', 'Ibis', 1700, 'kassa')]], JSON.stringify(r.body));
+  assert.deepEqual([w.bewaard('betaaldienstFees').map(f => [f.status, f.centen]), w.botsingen()], [[['HERKANSING', 25]], 1]);
+});
+
 const pakketRoute = (eerste, tweede) => async ({ pay }) => {
   const deel = (zaak, centen, bundelCenten) => pay.betaalZaak({ codenaam: 'Ibis', supplierCode: zaak, centen, bundelCenten, idem: 'pakket:P1:' + zaak, ref: 'P1' });
   const een = await deel('ZORG', eerste, eerste + tweede);
@@ -295,6 +326,14 @@ for (const [naam, hier, herstart] of [['verderop', VERDEROP, false], ['op dezelf
     assert.deepEqual([r.body.prijs, r.body.km, w.rit(), w.bank()], [RIT, KM, ['uit', RIT, KM], 0]);
   });
 }
+
+test('botst de rit zelf nadat er is bijgeladen, dan betaalt de nieuwe ronde haar van het saldo dat er al bij kwam', async t => {
+  const w = await ovWereld(t, { Ibis: 100 });
+  let geladen = false;   // de rit wordt eerst geprobeerd, dan bijgeladen, dan nog eens: die laatste botst
+  w.boekBotst(i => { geladen = geladen || i.sleutel.startsWith('pay-oplaad:'); return geladen && i.sleutel.startsWith('pay-handeling:'); });
+  eenKeer(w, await w.doe(), [oplaad('Ibis', 1000), ritVan(RIT)]);
+  assert.deepEqual([w.bank(), w.rit(), w.saldo('Ibis'), w.botsingen()], [1, ['uit', RIT, KM], 1100 - RIT, 1]);
+});
 
 test('weigerde de bank, dan staat de prijs niet vast: wie doorrijdt, betaalt de hele rit', async t => {
   const w = await ovWereld(t, {});

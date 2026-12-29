@@ -147,7 +147,7 @@ function haakVoorCommit(fn) {
 }
 function haakNaCommit(fn) {
   const ctx = huidige();
-  if (ctx && (ctx.open || ctx.eigenOpslag) && ctx.naCommit && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
+  if (ctx && (ctx.open || ctx.eigenOpslag) && !ctx.stroom && ctx.naCommit && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
   if (achtergrondEffecten && typeof fn === 'function') { achtergrondEffecten.push(fn); return true; }
   return false;
 }

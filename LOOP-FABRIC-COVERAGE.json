@@ -3076,7 +3076,6 @@
       "server/opzet/begroting.js",
       "server/opzet/begrotingsgrenzen.js",
       "server/opzet/beschikbaarheidsroutes.js",
-      "server/opzet/betaalketen.js",
       "server/opzet/bewaarveger.js",
       "server/opzet/clusterbesturing.js",
       "server/opzet/connectwebhook.js",
@@ -3106,6 +3105,7 @@
       "server/pg/collectietransactie.js",
       "server/pg/inlezen.js",
       "server/pg/schrijflanen.js",
+      "server/pg/verzoekmerge.js",
       "server/pg/verzoekrtgai.js",
       "server/pg/verzoekspoor-api.js",
       "server/pg/verzoektransactie.js",
@@ -4835,7 +4835,6 @@
       "server/routes/supplier/horeca/spatial-command.js",
       "server/routes/supplier/horeca/wijk-nemen.js",
       "server/routes/supplier/horeca/wijk.js",
-      "server/routes/supplier/kassa/afrekenen.js",
       "server/routes/supplier/kassa/innen.js",
       "server/routes/supplier/onderneming.js",
       "server/routes/supplier/orders/keukenlijn.js",
@@ -23528,7 +23527,8 @@
         ],
         "screensOmitted": 0,
         "signals": [
-          "decision"
+          "decision",
+          "ai"
         ]
       },
       "classification": "HUMAN_REVIEW_REQUIRED",

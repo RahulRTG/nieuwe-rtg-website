@@ -4,7 +4,11 @@ module.exports = function maakBetaalwaarheidAanmaker(deps) {
   const { doos, hash, idVan, nuIso, gebeurtenis, save, STATUS } = deps;
   /* Het nummer van de poging die onder deze sleutel nu telt: een geweigerde of geannuleerde betaling is af, en een
      volgende poging op dezelfde knop is een nieuwe. */
-  const af = r => r && [STATUS.GEWEIGERD, STATUS.GEANNULEERD].includes(r.status);
+  /* EEN GEWEIGERDE KAART BIJ STRIPE IS NIET AF: de bank houdt diezelfde betaling open voor een andere kaart, en zij
+     kan dus later alsnog slagen. Een nieuwe ernaast werd twee keer afschrijven voor een factuur. Die houdt haar
+     nummer, en begin() vraagt de bank hoe zij er nu voor staat. */
+  const nogOpen = r => r.status === STATUS.GEWEIGERD && /^pi_/.test(r.providerId || '');
+  const af = r => r && [STATUS.GEWEIGERD, STATUS.GEANNULEERD].includes(r.status) && !nogOpen(r);
   function pogingVan(actor, idem) {
     let id = idVan(actor, idem);
     for (let n = 2; af(doos()[id]); n++) id = idVan(actor, idem + '|' + n);

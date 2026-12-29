@@ -82,7 +82,7 @@ app.post('/api/supplier/minibar/count', supplierAuth, (req, res) => {
     };
     const sales = db.data.posSales[req.supplier.code] = (db.data.posSales[req.supplier.code] || []);
     sales.unshift(sale);
-    db.data.posSales[req.supplier.code] = sales.slice(0, 300);
+    db.data.posSales[req.supplier.code] = require('../../../kern/kassa/bonlijst').kort(sales);
   }
   save();
   logActivity(req.supplier.code, req.actor, 'telde de minibar van ' + room + (total > 0 ? ': € ' + total + ' verbruik, aanvullen: ' + items.map(i => i.qty + 'x ' + i.name).join(', ') : ': niets gebruikt'));

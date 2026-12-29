@@ -46,21 +46,25 @@ module.exports = (ctx) => {
   }
   /* Overdracht: bij dure stukken eerst ID (dat kost geen poging), dan de
      bezorgcode -- geclaimd in de collectietransactie van ./bezorgcode.js, die
-     ook de foute pogingen telt. De bezorging krijgt daarna de projectie. */
+     ook de foute pogingen telt. De bezorging krijgt daarna de projectie.
+     DE CODE IS DE WAARHEID. Is hij al goed ingetikt en staat de bezorging nog
+     open, dan bleef alleen die projectie liggen (het verzoek botste erna):
+     wie het dan opnieuw doet, maakt haar af, met het moment van toen. */
   async function overhandig(code, ref, opts, actor) {
     const b = bezorging(code, ref);
     if (!b) return { status: 404, error: 'Bezorging niet gevonden.' };
     if (KLAAR[b.status]) return { status: 409, error: 'Deze bezorging is al afgerond.' };
     if (b.idVereist && !(opts && opts.idOk === true)) return { status: 403, error: 'Dit is een dure levering: bevestig eerst de identiteit aan de deur.' };
     const c = await bezorgcode.claim({ ref, supplierCode: code, code: opts && opts.bezorgcode, actor });
-    if (c.error) return c;
+    const al = c.afgerond || null;
+    if (c.error && !al) return c;
     const foto = opts && opts.foto;
     if (foto && typeof foto === 'string' && /^data:image\//.test(foto) && foto.length < 900 * 1024) b.foto = foto;
     b.idOk = !!(opts && opts.idOk);
     b.status = 'afgeleverd';
-    b.afgeleverdAt = nu();
+    b.afgeleverdAt = (al && al.at) || nu();
     wisPunt(b);
-    b.stappen.push({ status: 'afgeleverd', at: b.afgeleverdAt, door: (actor && actor.name) || null });
+    b.stappen.push({ status: 'afgeleverd', at: b.afgeleverdAt, door: (al && al.door) || (actor && actor.name) || null });
     save();
     notify(b.key, { icon: 'pas', title: b.supplierName, body: 'Veilig afgeleverd. Bedankt voor uw aankoop.', scope: 'orders' });
     sseToSupplier(code, 'sync', { scope: 'modebezorg' });

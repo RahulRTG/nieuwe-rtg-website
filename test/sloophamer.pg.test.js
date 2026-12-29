@@ -263,6 +263,9 @@ test('SLOOPHAMER: stormloop, PostgreSQL-sabotage en betaalrace op gedeelde PG + 
     };
     const staatOpBetaald = async (lid, ref) => { const r = await alsHijOpenIs(() => api(A.base, '/api/orders/mine', {}, lid)); return (r.body.orders || []).some(o => o.ref === ref && o.paid); };
     const tel = { meteen: 0, opnieuw: 0 }, fout = [];
+    // hoe vaak de server een verzoek dat botste zelf nog eens liep (server/db/herkans.js); de klant ziet dat niet
+    const gebotst = async () => (await (await fetch(A.base + '/api/ready')).json()).tweedeKans.gegeven;
+    const vooraf = await gebotst();
     for (let ronde = 0; ronde < 4; ronde++) {
       const refs = [];
       for (const lid of betalers) { const r = await alsHijOpenIs(() => bestel(lid)); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200)); refs.push(r.body.order.ref); }
@@ -275,8 +278,9 @@ test('SLOOPHAMER: stormloop, PostgreSQL-sabotage en betaalrace op gedeelde PG + 
         if (r.status !== 200 || !await staatOpBetaald(betalers[i], refs[i])) fout.push(refs[i] + ': ' + eerst.status + ', ' + r.status + ' ' + (r.body.error || 'gelukt, maar de bestelling staat open'));
       }
     }
-    console.log('    betalen in de drukte:', tel.meteen, 'meteen,', tel.opnieuw, 'bij een volgende poging');
+    const rondes = await gebotst() - vooraf;
+    console.log('    betalen in de drukte:', tel.meteen, 'meteen,', tel.opnieuw, 'bij een volgende poging,', rondes, 'nieuwe rondes op de server');
     assert.deepEqual(fout, [], 'elke betaling staat op haar bestelling');
-    assert.ok(tel.opnieuw > 0, 'en de verzoeken liepen echt door elkaar, anders bewijst dit niets');
+    assert.ok(tel.opnieuw + rondes > 0, 'en de verzoeken liepen echt door elkaar, anders bewijst dit niets');
   });
 });

@@ -17,10 +17,11 @@
      keuken alle hoofdgerechten van tafel 24 tegelijk uitgeven terwijl het
      voorgerecht al weg is. */
 const { eigenVeld } = require('../../../kern/util');
+const { eenOpen } = require('../../../kern/horeca/tegelijk');
 
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, sseToSupplier, horeca } = kern;
-  const { KANALEN, H, Hlees, nu, id, totaal, openstaand, eenOpen } = horeca;
+  const { KANALEN, H, Hlees, nu, id, totaal, openstaand } = horeca;
   const { bouwRegel } = require('../../../kern/horeca/regel')({ schoon, horeca });
   const correctie = require('../../../kern/horeca/correctie')({ horeca, schoon });
   kern.horecaCorrectie = correctie;

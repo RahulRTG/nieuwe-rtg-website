@@ -19,7 +19,8 @@
    Behalve als zo'n stap een sleutel heeft, zoals een betaling (./vroegestap.js). Dan mag het wel, en telt
    de nieuwe ronde alleen als zij slaagt.
    Een klant die weg is krijgt er ook geen, en na vijf seconden is het te laat: dan is een eerlijk
-   "probeer opnieuw" beter dan wachten.
+   "probeer opnieuw" beter dan wachten. Wie is ingehaald ook niet: een later verzoek van dezelfde afzender
+   legde al iets vast, en het oudere hoort daar niet overheen (./volgorde.js).
 
    EEN VOOR EEN. Nieuwe rondes lopen achter elkaar, en zolang er een loopt wachten de andere
    verzoeken van deze server heel even met vastleggen (`voorrang`). Anders botst hij gewoon weer. */
@@ -27,7 +28,8 @@
 
 const context = require('./verzoekcontext');
 const maakFoto = require('./verzoekfoto');
-const { houBij, stil } = require('../lib/verzoekwerk');
+const { houBij, stil, binnen } = require('../lib/verzoekwerk');
+const { wijkt } = require('./volgorde');
 const { nieuweRonde, vanafHier, volgtAl, kanTerug } = require('./terugdraaien');
 
 const RONDE = Symbol.for('rtg.ronde');   // ../web/routing.js: een next() uit een verlaten ronde doet niets
@@ -73,19 +75,19 @@ terugpunt.terugpunt = true;
 
 const klantWeg = r => !!(r.res.destroyed || (r.req.socket && r.req.socket.destroyed));
 const heeftLijf = req => Number(req.headers && req.headers['content-length']) > 0 || !!(req.headers && req.headers['transfer-encoding']);
+const voorbij = (r, p) => (klantWeg(r) ? 'klant-weg' : performance.now() - p.begin > TE_LAAT_MS ? 'te-laat' : null);
 
 function waaromNiet(r, p, e) {
   if (!p) return 'geen-punt';
   if (r.ctx.verzoekGecommit) return 'staat-al';
+  if (wijkt(r, e)) return 'ingehaald';
   if (p.op) return 'opgebruikt';
   if (e.antwoord) return 'eigen-nee';   // de route weigerde zelf, en leende deze fout om alles terug te draaien
   if (e.andereStap) return 'andere-stap';
   if (r.ctx.achter) return r.ctx.achter;
   if (!r.req._body && heeftLijf(r.req)) return 'zelf-gelezen';   // de route las de stroom, en die is op
-  if (klantWeg(r)) return 'klant-weg';
   if (p.keer >= KANSEN) return 'kansen-op';
-  if (performance.now() - p.begin > TE_LAAT_MS) return 'te-laat';
-  return wachtend >= RIJ_MAX ? 'rij-vol' : null;
+  return voorbij(r, p) || (wachtend >= RIJ_MAX ? 'rij-vol' : null);
 }
 
 /* Een verzoek ging mis. `antwoord()` is het antwoord dat de klant krijgt als er geen nieuwe ronde komt. */
@@ -108,11 +110,6 @@ async function mislukt(r, e, antwoord) {
   return undefined;
 }
 
-async function binnen(belofte, ms) {
-  let klok;
-  try { await Promise.race([belofte, new Promise(k => { klok = setTimeout(k, ms); })]); } finally { clearTimeout(klok); }
-}
-
 /* Een nieuwe ronde, in de baan. Zij houdt de baan vast tot haar antwoord er is, of tot het te lang duurt:
    dan loopt zij verder als elk ander verzoek. */
 async function ronde(r, p, e, antwoord) {
@@ -124,8 +121,8 @@ async function ronde(r, p, e, antwoord) {
   try {
     if (e.vrij) await binnen(e.vrij(), HOUD_MS);
     await thuis.commits.leesBij(e);
-    const nee = klantWeg(r) ? 'klant-weg' : performance.now() - p.begin > TE_LAAT_MS ? 'te-laat' : !thuis.gezond() ? 'opslag-dicht' :
-      kanTerug(r.ctx) ? null : 'geheugen';   // een ander kwam intussen aan dezelfde stap of code
+    const nee = wijkt(r, e) ? 'ingehaald' : voorbij(r, p) || (!thuis.gezond() ? 'opslag-dicht' :
+      kanTerug(r.ctx) ? null : 'geheugen');   // een ander kwam intussen aan dezelfde stap of code
     if (nee) { nietGegeven(nee); return void antwoord(); }
     nieuweRonde(r.ctx);   // wat zij uit het geheugen van de server opmaakte
     p.foto.zetTerug();

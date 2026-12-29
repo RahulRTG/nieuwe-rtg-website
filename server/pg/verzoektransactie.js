@@ -13,6 +13,7 @@ const { telling, dubbelBeslist } = require('./verzoektelling');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const { bekendeBasis } = require('./verzoekbasis');
 const { teVeel } = require('../db/hoogstens');
+const { commitFout } = require('../db/terugdraaien');
 const deelnemerProtocol = require('../db/deelnemers');
 
 module.exports = (ctx) => {
@@ -96,6 +97,7 @@ module.exports = (ctx) => {
       gecommit = true;
     } catch (e) {
       if (!gecommit) try { await client.query('ROLLBACK'); } catch (x) {}
+      commitFout(e, commitVerstuurd);
       deelnemerProtocol.annuleer(mee, commitVerstuurd);
       throw e;
     } finally { client.release(); }

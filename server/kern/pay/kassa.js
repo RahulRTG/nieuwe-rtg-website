@@ -60,17 +60,21 @@ module.exports = (ctx) => {
      een hervatting opnieuw lopen; de vergoedingenrij, het oormerk en het
      seintje alleen bij wie de claim afrondt. De vergoeding wordt nooit stil
      nul: mislukt de boeking, dan staat hij op HERKANSING (../commercie/fee.js). */
+  /* Een nieuwe ronde van hetzelfde verzoek krijgt hetzelfde blaadje: ligt het na-werk al vast, dan blijft het bij een keer. */
+  const blaadjes = new WeakMap();
+  const blaadjeVan = r => { if (!blaadjes.has(r)) blaadjes.set(r, eenTel(naAfronden, r.claim.id, () => ({}))); return blaadjes.get(r); };
   async function kosten(r, u) {
     let k = 0;
     try { k = Math.max(0, Math.round(betaaldienstKosten(u.centen) || 0)); } catch (e) { k = 0; }
     if (!(k > 0)) return { uitkomst: { kosten: 0 } };
+    // rondde een eerdere ronde van dit verzoek al af, dan staat de vergoeding geboekt of op herkansing: niet nog eens
+    if (blaadjeVan(r).vast) return { uitkomst: { kosten: k } };
     const kb = await kasBoek.boekEenmaal({ van: rekPartner(r.claim.supplierCode), naar: 'rtg:betaaldienst',
       centen: k, soort: 'betaaldienstkosten', oms: 'Betaaldienstkosten, direct verrekend', ref: 'KC/' + r.claim.id + '/kosten' });
     return { uitkomst: { kosten: k }, kb };
   }
   async function naAfronden(r, u, voor) {
-    // een nieuwe ronde van hetzelfde verzoek krijgt hier hetzelfde blaadje: ligt het al vast, dan blijft het bij een keer
-    const blaadje = eenTel(naAfronden, r.claim.id, () => ({}));
+    const blaadje = blaadjeVan(r);
     if (blaadje.vast) return blaadje.vast;
     const supplierCode = r.claim.supplierCode;
     let kostenStatus = null;

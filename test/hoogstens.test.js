@@ -192,6 +192,79 @@ test('een vrije tafel voor wie binnenloopt: twee medewerkers geven hem tegelijk 
   assert.deepEqual([standen(uit), nee(uit), w.bewaard('reserveringen').length], [[200, 409], ['Tafel Raam is niet vrij (bezet).'], 1]);
 });
 
+/* Wie afrekent aan de kassa, laat een vrije tafel achter en een rij die nog op "aangekomen" staat. Die oude gasten tellen
+   niet mee: de tafel is vrij, en gaat ook nu naar een gezelschap. */
+test('een vrije tafel waar eerder al gasten zaten: ook die gaat naar een van beide', async t => {
+  const g = GEVALLEN['een tafel'], basis = g.basis(1);
+  basis.reserveringen = [{ id: 'oud', supplierCode: 'KLEIN', customerKey: null, walkIn: true, status: 'aangekomen', tafel: 'Raam', datum: dag(0), tijd: '12:00', personen: 2 },
+    { id: 'gast', supplierCode: 'KLEIN', customerKey: 'A', status: 'aangekomen', tafel: 'Raam', datum: dag(0), tijd: '13:00', personen: 2 }];
+  const w = await wereld(t, basis, v => tafels().walkIn(zaakVan('KLEIN'), 'Raam', 2, v.wie));
+  const uit = await w.samen({ wie: 'Kim' }, { wie: 'Sam' });
+  assert.deepEqual([standen(uit), nee(uit), w.bewaard('reserveringen').length], [[200, 409], ['Tafel Raam is niet vrij (bezet).'], 3]);
+});
+
+test('een vrije tafel: wie binnenloopt en wie gereserveerd had komen tegelijk, en de tafel gaat naar wie gereserveerd had', async t => {
+  const g = GEVALLEN['een tafel'], basis = g.basis(1);
+  basis.reserveringen = [{ id: 'r1', supplierCode: 'KLEIN', customerKey: 'A', status: 'bevestigd', tafel: 'Raam', datum: dag(0), tijd: '19:00', personen: 2 }];
+  const w = await wereld(t, basis, v => (v.komt ? tafels().reserveringKomst(zaakVan('KLEIN'), 'r1', 'aangekomen') : tafels().walkIn(zaakVan('KLEIN'), 'Raam', 2, v.wie)));
+  // de aankomst legt het eerst vast; wie binnenloopt telt dan na, en hoort dat de tafel bezet is
+  const uit = await w.samen({ komt: true }, { wie: 'Sam' });
+  assert.deepEqual([standen(uit), nee(uit), w.bewaard('reserveringen').map(r => r.status)], [[200, 409], ['Tafel Raam is niet vrij (bezet).'], ['aangekomen']]);
+});
+
+/* "Tel de rijen, en geef de volgende het volgende nummer." Twee facturen op hetzelfde moment telden dezelfde lijst, en de
+   opslag voegde hun twee rijen daarna samen: twee facturen met een nummer. Hier met de echte domeinfuncties. */
+const NUMMERS = {
+  'de factuur van een Marktplaats-deal': {
+    // de verkoper deelde zijn plek al; de koper doet dat nu, en dan staat de factuur klaar
+    basis: () => ({ markt: { ads: [], geblokkeerd: {}, teller: 0, chats: Object.fromEntries(['c1', 'c2'].map(c => [c, { adId: 'ad-' + c, adTitel: 'Fiets',
+      koper: { key: 'koper-' + c, naam: 'Koper' }, verkoper: { key: 'verkoper-' + c, naam: 'Verkoper' }, berichten: [],
+      deal: { bedrag: 50, status: 'afgesproken', wacht: { rol: 'verkoper', lat: 52.1, lng: 5.1, at: Date.now() }, gedeeld: { verkoper: Date.now() },
+        samen: false, factuur: null, betaald: false } }])) } }),
+    doe: v => {
+      const deal = require('../server/kern/markt/handel/deal')({ ...deps, store: () => db.data.markt, kijk: () => db.data.markt, pk: p => p.key,
+        vind: () => null, haversine: () => 0, chatId: (ad, koper) => ad + '|' + koper, sein: stil, betaalWaarheid: null });
+      const uit = deal.dealHier(v.chat, { key: 'koper-' + v.chat }, 52.1, 5.1);
+      return uit.error ? uit : { nummer: uit.chat.deal.factuur.nummer };
+    },
+    vragen: [{ wie: 'k1', chat: 'c1' }, { wie: 'k2', chat: 'c2' }], nummers: w => Object.values(w.bewaard('markt').chats).map(c => c.deal.factuur.nummer)
+  },
+  'een zaak in het stadsweefsel': {
+    basis: () => ({ weefselZaken: [] }),
+    doe: v => {
+      const geo = { plaats: () => ({ binnenStad: true, gebiedId: 'g1', zone: { id: 'z1' } }), afstand: () => 5000, label: () => 'Centrum' };
+      const obj = { zorgObjecten: stil, object: () => null, dichtstbij: () => null };
+      const uit = require('../server/kern/stadsweefsel/zaken')({ ...deps, d: () => db.data, nu: () => Date.now(), geo, obj, stil })
+        .waarneming({ kanaal: 'gemeente', categorie: v.categorie, lat: 52.1, lng: 5.1, tekst: 'Er ligt iets los op straat', melder: v.wie });
+      return uit.error ? uit : { nummer: uit.zaak.ref };
+    },
+    vragen: [{ wie: 'A', categorie: 'wegdek' }, { wie: 'B', categorie: 'overlast' }], nummers: w => w.bewaard('weefselZaken').map(z => z.ref)
+  }
+};
+for (const [naam, g] of Object.entries(NUMMERS)) test('een volgnummer komt een keer voor, ook als twee het tegelijk nemen: ' + naam, async t => {
+  const w = await wereld(t, g.basis(), g.doe);
+  const uit = await w.samen(...g.vragen);
+  assert.deepEqual(standen(uit), [200, 200], JSON.stringify(uit.map(r => r.body)));
+  const gegeven = uit.map(r => r.body.nummer), staat = g.nummers(w);
+  assert.equal(new Set(gegeven).size, 2, 'elk een eigen nummer: ' + gegeven);
+  assert.deepEqual([...staat].sort(), [...gegeven].sort(), 'en wat er staat is wat zij te horen kregen');
+});
+
+test('een volgnummer telt per school: hetzelfde nummer bij een andere school staat niemand in de weg', async t => {
+  const volgnummer = require('../server/school/volgnummer');
+  const w = await wereld(t, { foundation: { scholen: { S1: { code: 'S1', facturen: [] }, S2: { code: 'S2', facturen: [{ id: 'oud', nummer: 'F00001' }] } } } }, v => {
+    const sch = db.data.foundation.scholen[v.school], nummer = 'F' + String(sch.facturen.length + 1).padStart(5, '0');
+    sch.facturen.unshift({ id: v.wie, nummer });
+    volgnummer(sch, 'facturen', 'nummer', nummer);
+    save();
+    return { nummer };
+  });
+  const uit = await w.samen({ wie: 'Kim', school: 'S1' }, { wie: 'Sam', school: 'S1' }, { wie: 'Bo', school: 'S2' });
+  assert.deepEqual(uit.map(r => r.body.nummer).sort(), ['F00001', 'F00002', 'F00002'], JSON.stringify(uit.map(r => r.body)));
+  const staat = code => w.bewaard('foundation').scholen[code].facturen.map(f => f.nummer).sort();
+  assert.deepEqual([staat('S1'), staat('S2')], [['F00001', 'F00002'], ['F00001', 'F00002']]);
+});
+
 test('een zitplaats in de pendel: vol is wachtlijst, ook voor wie op hetzelfde moment boekt', async t => {
   const pendel = { id: 'pd1', werkgever: 'BEDRIJF', naam: 'Pendel', capaciteit: 1, dagen: [0, 1, 2, 3, 4, 5, 6], vensters: [{ van: '08:00', tot: '08:30', elkeMin: 30 }], reserveringen: [] };
   const boek = v => {

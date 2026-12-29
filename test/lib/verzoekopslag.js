@@ -36,7 +36,10 @@ function opslag(begin) {
       if (sql === 'COMMIT') {
         if (stand.voorCommit) { const doe = stand.voorCommit; stand.voorCommit = null; await doe(); }
         for (const doe of klaar) doe();
-        klaar = []; return { rows: [] };
+        klaar = [];
+        // de database legde vast, maar haar antwoord kwam niet aan
+        if (stand.antwoordWeg) { const code = stand.antwoordWeg; stand.antwoordWeg = null; throw Object.assign(new Error('proef: de lijn viel weg'), { code }); }
+        return { rows: [] };
       }
       if (sql.startsWith('SELECT val')) {
         const eigen = klaar.filter(d => d.k === args[0]).pop();

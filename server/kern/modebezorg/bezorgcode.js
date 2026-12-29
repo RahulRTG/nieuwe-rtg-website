@@ -37,10 +37,12 @@ module.exports = ({ crypto, bewerkCollectie, dataDir, geheim, nu = () => new Dat
   const zelfde = (a, b) => /^[a-f0-9]{64}$/.test(String(a || '')) && /^[a-f0-9]{64}$/.test(String(b || '')) &&
     crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex'));
 
-  const transactie = werk => bewerkCollectie('modeBezorgCode', bron => {
+  /* `stap`: afronden en sluiten liggen vast VOOR de bezorging zelf haar stand krijgt. Botst het verzoek daarna, dan
+     begint de server het opnieuw en zet hij dezelfde stap nog eens (../../db/vroegestap.js): die verandert dan niets. */
+  const transactie = (werk, stap) => bewerkCollectie('modeBezorgCode', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('modeBezorgCode hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, stap ? { stap } : undefined);
   const trekIn = (t, door, reden) => {
     if (t && !t.ingetrokken_at) Object.assign(t, { ingetrokken_at: nu(), ingetrokken_door: String(door).slice(0, 80), intrekreden: reden });
   };
@@ -72,12 +74,14 @@ module.exports = ({ crypto, bewerkCollectie, dataDir, geheim, nu = () => new Dat
     });
   }
 
-  // De koerier tikt de code in. Elke fout telt BINNEN de transactie.
+  /* De koerier tikt de code in. Elke fout telt BINNEN de transactie. `afgerond` in een weigering zegt dat de juiste
+     code al is ingetikt: wie de bezorging dan nog open ziet staan, maakt alleen af wat is blijven liggen. */
   function claim({ ref, supplierCode, code, actor }) {
     return transactie(bron => {
       const r = bron[ref];
       if (!r || r.supplierCode !== supplierCode) return { status: 404, error: 'Bezorging niet gevonden.' };
-      if (r.afgerond || r.gesloten) return { status: 409, error: 'Deze bezorging is al afgerond.' };
+      if (r.afgerond) return { status: 409, error: 'Deze bezorging is al afgerond.', afgerond: { ...r.afgerond } };
+      if (r.gesloten) return { status: 409, error: 'Deze bezorging is al afgerond.' };
       const t = r.toegang, waarom = reden(t);
       if (waarom) return { status: 403, error: 'Deze bezorgcode is niet meer geldig (' + waarom + '). Vraag de klant om een nieuwe code uit de app.' };
       if (!zelfde(t.code_hash, hash(ref, code))) {
@@ -90,7 +94,7 @@ module.exports = ({ crypto, bewerkCollectie, dataDir, geheim, nu = () => new Dat
       t.gebruik += 1;
       r.afgerond = { at: nu(), door: String((actor && actor.name) || 'koerier').slice(0, 80) };
       return { status: 200, ok: true };
-    });
+    }, 'mode-overdracht:' + ref);
   }
 
   // Retour of annuleren: de code gaat dicht, en een afgeronde bezorging gaat niet meer retour.
@@ -103,7 +107,7 @@ module.exports = ({ crypto, bewerkCollectie, dataDir, geheim, nu = () => new Dat
       trekIn(r.toegang, door, waarom || 'bezorging gesloten');
       r.gesloten = r.gesloten || { at: nu(), reden: String(waarom || '').slice(0, 160) };
       return { status: 200, ok: true };
-    });
+    }, 'mode-sluiten:' + ref);
   }
 
   return { uitgeven, claim, sluit, hash, DOEL, SCOPE, MAX_FOUT, MAX_ROTATIE };

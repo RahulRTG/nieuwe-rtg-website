@@ -156,6 +156,8 @@ module.exports = [
     reden: 'de klok die elke vier minuten de echte TURN-relayproef draait, zodat de relaystand een vers bewijs heeft. Het is een gezondheidsmeting en geen functie: uitzetten opent niets maar laat het bewijs na tien minuten verlopen, en dan staat bellen fail-closed DICHT (dezelfde redenering als de gezondheidscontrole in kern/platformregister/bediening.js). Hij start alleen met een TURN_URL, de timer is unref, en de echte uitknop voor bellen is RTG_RTC_UIT=1, die ELKE laag dichtzet' },
   { bestand: 'server/kern/auditboek/ankersink.js',
     reden: 'geen terugkerend werk: de klok leeft alleen zolang een lijst met ankers binnenkomt, breekt een stilgevallen verbinding af en stopt in de finally van diezelfde aanroep' },
+  { bestand: 'server/db/buitenshuis.js',
+    reden: 'geen abonnee op onze berichtenbus maar op de meldingen van Node zelf (diagnostics_channel): gaat er tijdens een verzoek een lijn naar buiten open, dan krijgt dat verzoek geen tweede kans. Er begint geen werk en er komt niets binnen; uitzetten zou betekenen dat een opdracht aan een bank twee keer de deur uit kan' },
   { bestand: 'server/kern/rtc/turnclient.js',
     reden: 'geen luisteraar maar een CLIENT: dgram.createSocket en net/tls.connect openen alleen een UITGAANDE verbinding naar de eigen coturn tijdens een relayproef, en sluiten die in de finally van relayproef.js. Er wordt op geen enkele poort geluisterd en niemand van buiten kan hier iets in gang zetten' },
   { bestand: 'server/kern/auditboek/ankersink.js',

@@ -51,6 +51,7 @@ const context = require('./verzoekcontext');
 const vak = require('./verzoekvak');
 const { eigenWerk, eigenWerkElders } = require('./verzoekwijziging');
 const keten = require('../lib/keten');
+const volgorde = require('./volgorde');
 
 /* De auditcollecties van de werkkopie. Een collectie hoort hier als een
    handeling zonder haar regel niet achteraf te herleiden is. */
@@ -108,6 +109,7 @@ function voorVroegeCommit(collecties, ruw, mee = []) {
    met dezelfde inhoud over, zodat er niets dubbel en niets verloren gaat. Een
    harde fout hier zou het eerste verzoek van de dag van een lid laten zakken. */
 function naVroegeCommit(spoor) {
+  if (spoor) volgorde.legdeVast(spoor.ctx);   // wat nu vastligt, telt voor wie van dezelfde afzender eerder kwam
   if (!spoor || !spoor.geschreven) return;
   for (const [sleutel, json] of spoor.verwacht) vak.laatVakLos(spoor.ctx, sleutel, json);
 }

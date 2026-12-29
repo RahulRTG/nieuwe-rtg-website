@@ -27,6 +27,7 @@ const MAX = 20000; // ring: zoveel sleutels houden we vast
 const { handeling, volgendeStap } = require('./idem-handeling');
 const { zonderSleutelPad, nietVastgelegd, vergeetSleutel } = require('./idem-zondersleutel');
 const idemBehouden = require('./idem-behouden');
+const meelifter = require('./idem-meelifter');
 
 /* `naam` is de sleutel in de database, bijv. 'payIdem' of 'bankIdem'; de
    afdrukken staan naast in '<naam>Afdruk'. `d` geeft het datablok, `save`
@@ -83,8 +84,8 @@ function maakIdem({ d, save, naam, bijeen, duurzaam, sleutelPlicht, poort, behou
      Een tweede verzoek met dezelfde sleutel wacht daarom op het eerste en krijgt
      diens antwoord, net als een herhaling na afloop. Mislukt het werk, dan wordt
      er niets bewaard en mag een volgende poging het gewoon opnieuw doen -- dat
-     blijft zoals het was. */
-  const inVlucht = new Map();
+     blijft zoals het was. Het wacht tot het eerste VASTLIGT: ./idem-meelifter.js. */
+  const vluchten = meelifter.maak();
 
   return async function metIdem(sleutel, afdruk, werk, opties) {
     /* Alles zonder sleutel woont in ./idem-zondersleutel.js: de weigering op
@@ -100,12 +101,12 @@ function maakIdem({ d, save, naam, bijeen, duurzaam, sleutelPlicht, poort, behou
     // De bundel zet het antwoord al in de werkkopie voordat de opslag het
     // bevestigt. Een lopende vlucht gaat daarom VOOR het bewaarde antwoord:
     // bij rollback moeten beide aanroepers de mislukking ontvangen.
-    const bezig = inVlucht.get(sleutel);
-    if (bezig) {
+    for (let bezig; (bezig = vluchten.loopt(sleutel));) {
       if (afdruk && bezig.afdruk && bezig.afdruk !== afdruk) {
         return { status: 409, error: 'Deze idem-sleutel is al gebruikt voor een ander verzoek.' };
       }
       const eerder = await bezig.belofte;
+      if (eerder === meelifter.VERVALLEN) continue;   // het eerste verzoek haalde het niet: dit is een nieuwe poging
       return (eerder && typeof eerder === 'object') ? Object.assign({}, eerder, { herhaald: true }) : eerder;
     }
     const s = store();
@@ -115,15 +116,14 @@ function maakIdem({ d, save, naam, bijeen, duurzaam, sleutelPlicht, poort, behou
         return { status: 409, error: 'Deze idem-sleutel is al gebruikt voor een ander verzoek.' };
       }
       if (behouden(sleutel)) return idemBehouden.herhaal({ s, a, sleutel, afdruk, geldigeOntvangst,
-        behouden, save, bijeen, duurzaam, naam, inVlucht });
+        behouden, save, bijeen, duurzaam, naam, inVlucht: vluchten.kaart });
       return Object.assign({}, s[sleutel], { herhaald: true });
     }
     /* Geen herhaling en geen lopende vlucht: dit is NIEUW werk. Pas hier de
        vrijgavepoort (zie de kop van maakIdem). */
     const dicht = poortVoorNieuwWerk(opties);
     if (dicht) return dicht;
-    let klaar;
-    inVlucht.set(sleutel, { afdruk: afdruk || '', belofte: new Promise(res => { klaar = res; }) });
+    const vlucht = vluchten.open(sleutel, afdruk);
     let r = null, fout = null;
     /* Het werk en de vastlegging van de sleutel horen als EEN geheel op schijf
        te landen (zie de kop): met bijeen flusht de save() hieronder ook de
@@ -150,15 +150,14 @@ function maakIdem({ d, save, naam, bijeen, duurzaam, sleutelPlicht, poort, behou
        daarna keert de aanroeper terug. Zonder dat is de bundel wel ATOMAIR maar
        niet DUURZAAM -- en dan blijft de fout bestaan die de ketenronde vond:
        bevestigd aan de klant, na een herstart weg. Zie GELDLAT.md. */
-    // bevestigt de opslag niet: 503 en geen hangende vlucht (de worp liep langs inVlucht.delete en klaar() heen)
+    // bevestigt de opslag niet: 503 en geen hangende vlucht
     let opslagFout = null;
     try {
       if (bijeen) await bijeen(doeWerkEnLegVast, duurzaam ? { duurzaam: true } : undefined);
       else await doeWerkEnLegVast();
     } catch (e) { opslagFout = e; }
-    inVlucht.delete(sleutel);
-    if (opslagFout && !fout) { vergeetSleutel(s, a, sleutel); const nee = nietVastgelegd(naam, opslagFout); klaar(nee); return nee; }
-    klaar(fout ? { status: 500, error: 'De vorige poging met deze sleutel mislukte.' } : r);
+    if (opslagFout && !fout) { vergeetSleutel(s, a, sleutel); const nee = nietVastgelegd(naam, opslagFout); vluchten.sluit(sleutel, vlucht, nee, false); return nee; }
+    vluchten.sluit(sleutel, vlucht, fout ? { status: 500, error: 'De vorige poging met deze sleutel mislukte.' } : r, !fout && !!(r && r.ok));
     if (fout) throw fout;
     return r;
   };

@@ -7,6 +7,7 @@
    - het dagrapport (X): omzet per betaalwijze en per kassa, bonnen,
      retouren, kortingen en de derving van vandaag;
    - de kasopmaak: de lade tellen tegen het verwachte contant. */
+const { kort } = require('../../../kern/kassa/bonlijst');
 module.exports = (kern) => {
   const { app, crypto, db, logActivity, pickupCode, save, schoon, sseToSupplier, supplierAuth } = kern;
 
@@ -52,10 +53,9 @@ module.exports = (kern) => {
      De bon wordt vrij samengesteld -- naam, aantal en prijs komen alle drie uit
      het verzoek -- en er hoeft geen oorspronkelijke verkoop tegenover te staan.
      Elke medewerker met een pincode kon dus een retour van een willekeurig
-     bedrag boeken en dat contant uit de kassa nemen; de kasopmaak klopte
-     daarna keurig, want de minbon stond er netjes bij. Dit is de klassieke
-     kassafraude, en elk kassasysteem lost hem hetzelfde op: onder een grens
-     doet de medewerker het zelf, daarboven komt de manager erbij.
+     bedrag boeken en dat contant uit de kassa nemen, met een kloppende
+     kasopmaak. Daarom: onder een grens doet de medewerker het zelf,
+     daarboven komt de manager erbij.
 
      RETOUR_ZELF is de standaard; de zaak kan hem verlagen of verhogen met
      kassa.retourGrens (manager-instelling, zie ./modus.js). Nul betekent:
@@ -75,7 +75,7 @@ module.exports = (kern) => {
       desc: 'Retour' + (req.body.reden ? ': ' + schoon(req.body.reden, 120) : ''),
       room: null, items, total: -bedrag, method: 'contant', retour: true, at: nuIso() };
     const l = (db.data.posSales[req.supplier.code] = db.data.posSales[req.supplier.code] || []);
-    l.unshift(sale); db.data.posSales[req.supplier.code] = l.slice(0, 300);
+    l.unshift(sale); db.data.posSales[req.supplier.code] = kort(l);
     save();
     logActivity(req.supplier.code, req.actor, 'boekte een retour van € ' + bedrag + (req.body.reden ? ' (' + schoon(req.body.reden, 60) + ')' : ''));
     sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });

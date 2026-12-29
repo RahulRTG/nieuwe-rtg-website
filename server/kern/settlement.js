@@ -93,7 +93,13 @@ function maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRe
   if (!md) return { status: 404, error: 'Ledenstaat ontbreekt.' };
   const inv = (md.invoices || []).find(i => i.id === ctx.invoiceId);
   if (inv && inv.abonnement) return settleAbonnement(ctx, betaling);
-  if (!inv || inv.status === 'paid') return { ok: true };
+  if (!inv || inv.status === 'paid') {
+    // geld voor een factuur die al met een ANDERE betaling voldaan is: niet stil laten liggen
+    const met = inv ? [inv.betaalId, ...(inv.betaalBewijzen || []).map(b => b && b.id)].filter(Boolean) : [];
+    if (met.length && betaling && betaling.id && !met.includes(betaling.id) && log && log.error)
+      log.error('settlement: tweede betaling op een betaalde factuur; terugbetalen', { factuur: inv.id, betaalId: betaling.id, centen: betaling.centen });
+    return { ok: true };
+  }
   /* DEZELFDE PROVIDERBETALING IS EEN BEWIJS, GEEN TWEEDE DEELBETALING.
 
      `kaartWachtend` wordt pas na deze functie verwijderd. Dat is nodig: faalt

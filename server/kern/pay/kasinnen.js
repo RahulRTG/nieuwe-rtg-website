@@ -32,7 +32,8 @@ const { STUK } = require('./kassacode');
 const IS_TOKEN = (tekst) => String(tekst || '').slice(0, 5) === 'RTG1.';
 
 /* EEN CODE BETAALT EEN VERKOOP. Komt dezelfde sleutel terug met een ander bedrag, dan geldt de uitkomst van toen
-   (./kas-claim.js), en is wat er nu op de kassa ligt niet betaald. Een ondertekende code weigert dat zelf al (./kassacode.js). */
+   (./kas-claim.js), en is wat er nu op de kassa ligt niet betaald. Bij allebei de dragers: een ondertekende code weigert
+   een ANDERE kassa zelf al (./kassacode.js), maar haar eigen verzoek dat opnieuw begint krijgt de uitkomst van toen. */
 const klopt = (p, centen) => p.error || p.centen === Math.round(Number(centen)) ? p : { status: 409, code: 'KASCODE_ANDERE_VERKOOP',
   error: 'Met deze code is al € ' + (p.centen / 100).toFixed(2).replace('.', ',') +
     ' betaald, voor een eerdere verkoop. Deze verkoop is niet betaald; vraag de klant om een nieuwe code.' };
@@ -51,7 +52,7 @@ module.exports = (kern) => {
          kassa een bon aan die als betaald geldt zonder dat er iemand bij hoort --
          en dat valt pas op in de boekhouding. Een laag die ja zegt zonder
          uitkomst is stuk, en dat hoort te klinken (LAT.md regel 5). */
-      return r.uitkomst || { status: 500, error: 'De betaling gaf geen uitkomst terug.' };
+      return klopt(r.uitkomst || { status: 500, error: 'De betaling gaf geen uitkomst terug.' }, centen);
     }
     return klopt(await kern.pay.kasInt({ supplierCode, code: tekst, centen, oms: oms || supplierNaam, idem, bon, stuk }), centen);
   }

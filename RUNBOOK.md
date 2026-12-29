@@ -120,6 +120,7 @@ Gemeten RTO, RPO, en de twee dingen die die cijfers níet zeggen: `PRODUCTION.md
 | Symptoom | Eerste stap |
 |---|---|
 | de site is traag of geeft 503 | `curl /api/health` en `/api/ready`; De Wacht doet aan load shedding, dus 503 kan een bewuste weigering zijn |
+| leden of zaken krijgen "laad opnieuw" (409) | twee mensen wijzigden op hetzelfde moment hetzelfde. Op PostgreSQL begint de server zo'n verzoek zelf opnieuw, tot vijf keer. `/api/ready` toont onder `tweedeKans` hoe vaak dat gebeurde (`gegeven`), hoe vaak het lukte (`gelukt`) en per reden hoe vaak het niet kon (`niet`). Loopt `niet` op, zoek dan in het serverlog op `[opslagpoort] PG_REQUEST_CONFLICT`: daar staat welk adres het is |
 | camera/microfoon doet niks op een toestel | is het adres https? Zo niet, dat is het (zie §1). De app zegt het zelf in beeld |
 | een lid kan inloggen maar heeft geen naam | de kluissleutel (`RTG_VAULT_KEY`) klopt niet of ontbreekt |
 | de server start niet en noemt `RTG_ENC_RING` | er ontbreekt een oude opslagsleutel. Zet hem terug in `RTG_ENC_RING`; de volgorde staat in `DATALEK.md`, stap 1 |

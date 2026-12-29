@@ -40,18 +40,19 @@ function huis(haltes, { tweedeKans = false } = {}) {
   const routes = app => {
     if (tweedeKans) app.use(herkans.terugpunt);
     const poort = maakIdem({ d: () => state.db.data, save, naam: 'boekIdem' });
-    const boek = (req, tel) => poort(req.body.sleutel, 'afdruk', async () => {
+    const boek = (req, tel) => poort(req.body.sleutel, req.body.afdruk || 'afdruk', async () => {
       const { wie, bedrag, werkNee } = req.body;
       liep[wie] = (liep[wie] || 0) + 1;
-      if (werkNee) return { ok: false, status: 402, error: 'te weinig saldo' };
-      state.db.data.boek[req.body.sleutel] = { wie, bedrag, tel };
-      save();
       const h = haltes[wie + ' werk'];
       if (h && liep[wie] === 1) { h.meld(); await h.door; }
+      if (werkNee) return { ok: false, status: 402, error: 'te weinig saldo', van: wie };
+      state.db.data.boek[req.body.sleutel] = { wie, bedrag, tel };
+      save();
       return { ok: true, van: wie, ronde: liep[wie] };
     });
     app.post('/api/boek', async (req, res) => {
-      const { wie, weiger, dubbel, samen } = req.body, voor = haltes[wie + ' voor'];
+      const { wie, weiger, dubbel, samen, kijktEerst } = req.body, voor = haltes[wie + ' voor'];
+      if (kijktEerst) void state.db.data.boekIdem._keys.length;   // dit verzoek heeft de sleutels al gelezen: zijn beeld is van NU
       if (voor) voor.meld();
       let r;
       if (samen) { const [a, b] = await Promise.all([boek(req, 1), boek(req, 2)]); r = { ...a, tweede: b }; }
@@ -64,10 +65,13 @@ function huis(haltes, { tweedeKans = false } = {}) {
   };
   return { liep, zag, routes, zet: m => { motor = m; }, basis: { boek: {}, boekIdem: { _keys: [] }, boekIdemAfdruk: {} } };
 }
+/* Geen proef hier wacht op de klok. Bleef er een meelifter hangen tot de grens van acht seconden, dan kwam hij daarna
+   vaak alsnog goed uit; daarom telt ook hoe lang het duurde. */
 async function proef(t, haltes, opties, doe) {
-  const h = huis(haltes, opties), w = await opzet(t, h.basis, h.routes);
+  const h = huis(haltes, opties), w = await opzet(t, h.basis, h.routes), begin = performance.now();
   h.zet(w.motor);
   try { await doe(h, w); } finally { for (const x of Object.values(haltes)) x.laatDoor(); }
+  assert.ok(performance.now() - begin < meelifter.WACHT_MS / 2, 'niemand wachtte tot de grens');
 }
 /* "een" begint en staat in zijn werk; "twee" komt met dezelfde sleutel en staat bij de poort te wachten. */
 async function beideOnderweg(w, haltes, een = {}, twee = {}) {
@@ -82,7 +86,7 @@ const haltes2 = () => ({ 'een werk': halte(), 'twee voor': halte() });
 test('het eerste legt vast: de meelifter krijgt hetzelfde antwoord, en pas NA de vastlegging', t => {
   const haltes = haltes2();
   return proef(t, haltes, {}, async (h, w) => {
-    const [a, b] = await beideOnderweg(w, haltes);
+    const [a, b] = await beideOnderweg(w, haltes, {}, { kijktEerst: true });
     haltes['een werk'].laatDoor();
     const [een, twee] = await Promise.all([a, b]);
     assert.deepEqual([een.status, een.body.herhaald, twee.status, twee.body.herhaald, twee.body.van], [200, undefined, 200, true, 'een']);
@@ -124,12 +128,25 @@ test('het eerste botst en krijgt een nieuwe ronde: die wacht niet op zichzelf, e
   });
 });
 
-test('werk dat zelf nee zegt, is meteen het antwoord: daar valt niets vast te leggen', t => {
-  const haltes = { 'twee voor': halte() };
+test('werk dat zelf nee zegt, is meteen het antwoord voor wie meelift: daar valt niets vast te leggen', t => {
+  const haltes = haltes2();
   return proef(t, haltes, {}, async (h, w) => {
-    const een = await stuur(w, { sleutel: 'k2', wie: 'een', werkNee: true });
-    const twee = await stuur(w, { sleutel: 'k2', wie: 'twee', bedrag: 3 });
-    assert.deepEqual([een.status, twee.status, twee.body.herhaald, w.bewaard('boek').k2.wie], [402, 200, undefined, 'twee']);
+    const [a, b] = await beideOnderweg(w, haltes, { werkNee: true });
+    haltes['een werk'].laatDoor();
+    const [een, twee] = await Promise.all([a, b]);
+    assert.deepEqual([een.status, twee.status, twee.body.herhaald, twee.body.van, h.liep], [402, 402, true, 'een', { een: 1 }]);
+    const later = await stuur(w, { sleutel: 'k1', wie: 'drie', bedrag: 3 });
+    assert.deepEqual([later.status, later.body.herhaald, w.bewaard('boek').k1.wie], [200, undefined, 'drie'], 'een nee wordt niet bewaard: een volgende poging mag');
+  });
+});
+
+test('dezelfde sleutel voor een ander verzoek: geweigerd, ook terwijl het eerste nog loopt', t => {
+  const haltes = haltes2();
+  return proef(t, haltes, {}, async (h, w) => {
+    const [a, b] = await beideOnderweg(w, haltes, {}, { afdruk: 'iets anders' });
+    const twee = await b;
+    haltes['een werk'].laatDoor();
+    assert.deepEqual([twee.status, (await a).status, h.liep], [409, 200, { een: 1 }]);
   });
 });
 
@@ -159,18 +176,19 @@ test('buiten een verzoek dat later vastlegt, sluit een vlucht zodra het werk kla
   assert.deepEqual([await vlucht.belofte, v.kaart.size, v.loopt('a')], [{ ok: true }, 0, undefined]);
   assert.equal(uitkomst.nu(), null);
   assert.equal(uitkomst.wacht(null), null);
-  assert.equal(context.voer({ open: false, eigenOpslag: true, req: {} }, () => uitkomst.nu()), null, 'eigen opslag staat al vast');
-  assert.equal(context.voer({ open: false, req: {} }, () => uitkomst.nu()), null, 'een gesloten verzoek legt niets meer vast');
+  assert.equal(context.voer({ open: false, req: {} }, () => uitkomst.nu()), null, 'een gesloten verzoek, of eigen opslag, legt niets meer vast');
+  assert.equal(context.voer({ open: true, req: null }, () => uitkomst.nu()), null);
 });
 
 test('de uitkomst valt een keer, en alleen "vastgelegd" telt als ja', async () => {
-  const a = {}, b = {}, c = {};
-  uitkomst.meld(a, true);   // niemand wachtte: er is niets te melden
+  const a = {}, b = {}, c = {}, d = {};
   const wa = uitkomst.wacht(a), wb = uitkomst.wacht(b), wc = uitkomst.wacht(c);
   assert.equal(uitkomst.wacht(a), wa, 'een belofte per verzoek');
   uitkomst.meld(a, true); uitkomst.meld(a, false);
   uitkomst.meld(b, 'ja'); uitkomst.meld(c, undefined);
   assert.deepEqual([await wa, await wb, await wc], [true, false, false]);
+  uitkomst.meld(d, true);
+  assert.equal(await uitkomst.wacht(d), true, 'wie pas vraagt als zij al gevallen is, krijgt haar meteen');
   uitkomst.meld(null, true);
 });
 
@@ -201,6 +219,14 @@ test('vervalt het verzoek, dan krijgt de wachter VERVALLEN; zegt een latere rond
   assert.equal(v.kaart.size, 1, 'de eerste ronde wacht al op de uitkomst en geeft dit door');
   uitkomst.meld(twee, false);
   assert.deepEqual(await b.belofte, { ok: false, status: 402 });
+  /* ja, nee, en dan toch weer ja: dat laatste ja telt alleen als het vastligt */
+  const drie = {}, c = inVerzoek(drie, () => v.open('c', ''));
+  for (const [eind, staat] of [[{ ok: true }, true], [{ ok: false }, false], [{ ok: true, ronde: 3 }, true]]) {
+    inVerzoek(drie, () => v.open('c', ''));
+    inVerzoek(drie, () => v.sluit('c', c, eind, staat));
+  }
+  uitkomst.meld(drie, false);
+  assert.equal(await c.belofte, meelifter.VERVALLEN);
 });
 
 test('de vlucht van een ander verzoek wordt niet overgenomen, en een oude vlucht ruimt de nieuwe niet op', async () => {

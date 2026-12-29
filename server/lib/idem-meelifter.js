@@ -24,15 +24,15 @@ function maak() {
 
   /* Waar een verzoek met deze sleutel op wacht: `{ afdruk, belofte }`, of niets.
      - De vlucht van een ANDER verzoek: op zijn uitkomst.
-     - De eigen vlucht, in dezelfde ronde, terwijl het werk nog loopt: op dat werk.
-     - De eigen vlucht waarvan het werk klaar is, of uit een eerdere ronde: nergens op. In dezelfde ronde staat het
-       antwoord al in de eigen werkkopie; in een nieuwe ronde doet het verzoek zijn werk opnieuw. Op de eigen
-       uitkomst wachten zou wachten op zichzelf zijn. */
+     - De eigen vlucht terwijl het werk nog loopt: op dat werk.
+     - De eigen vlucht waarvan het werk klaar is: nergens op. In dezelfde ronde staat het antwoord al in de eigen
+       werkkopie; in een nieuwe ronde doet het verzoek zijn werk opnieuw. Op de eigen uitkomst wachten zou wachten
+       op zichzelf zijn. */
   function loopt(sleutel) {
     const v = inVlucht.get(sleutel);
     if (!v) return undefined;
     if (!v.req || v.req !== uitkomst.nu()) return v;
-    return v.werk && v.ronde === uitkomst.ronde() ? { afdruk: v.afdruk, belofte: v.werk } : undefined;
+    return v.werk ? { afdruk: v.afdruk, belofte: v.werk } : undefined;
   }
   function open(sleutel, afdruk) {
     let v = inVlucht.get(sleutel);
@@ -43,7 +43,6 @@ function maak() {
       v.klaar = klaar;
       inVlucht.set(sleutel, v);
     }
-    v.ronde = uitkomst.ronde();
     v.werk = new Promise(k => { v.werkKlaar = k; });
     return v;
   }

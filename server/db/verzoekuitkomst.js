@@ -6,7 +6,8 @@
    (../lib/idem-meelifter.js) -- hoort op die uitkomst te wachten en niet op het einde van het werk.
 
    De uitkomst hangt aan het verzoek en niet aan een ronde: zij valt een keer, na de laatste. `true` is: wat het
-   verzoek deed ligt vast. `false` is al het andere: geweigerd, gebotst zonder nieuwe ronde, mislukt. */
+   verzoek deed ligt vast. `false` is al het andere: geweigerd, gebotst zonder nieuwe ronde, mislukt. Wie pas komt
+   vragen als zij al gevallen is, krijgt haar meteen. */
 'use strict';
 
 const context = require('./verzoekcontext');
@@ -20,12 +21,9 @@ function van(req) {
    eigen opslag) is er niets om op te wachten: daar staat het werk al vast als het klaar is. */
 function nu() {
   const ctx = context.huidige();
-  return ctx && ctx.open && ctx.req && !ctx.eigenOpslag ? ctx.req : null;
+  return ctx && ctx.open && ctx.req ? ctx.req : null;
 }
 const wacht = req => (req ? van(req).belofte : null);
-function meld(req, vast) { if (req && req[UIT]) req[UIT].klaar(vast === true); }
+function meld(req, vast) { if (req) van(req).klaar(vast === true); }
 
-/* De ronde waarin we nu lopen: een verzoek dat een tweede kans krijgt, loopt in een nieuwe. */
-const ronde = () => context.huidige() || null;
-
-module.exports = { nu, ronde, wacht, meld };
+module.exports = { nu, wacht, meld };

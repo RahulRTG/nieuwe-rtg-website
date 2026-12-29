@@ -217,3 +217,39 @@ test('aanvaarde lezingen blijven onbevestigd zonder andere lezingen te stoppen',
   assert.deepEqual(beeld.geweigerd, [pad]);
   assert.equal(beeld.onbevestigd.length, 0);
 });
+
+test('echte HTTP: een actie vraagt een JSON-object voordat een voorstel of aanroep ontstaat', async t => {
+  const ontvangen = [];
+  const server = http.createServer((req, res) => {
+    let tekst = '';
+    req.on('data', chunk => { tekst += chunk; });
+    req.on('end', () => {
+      ontvangen.push(JSON.parse(tekst));
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      res.end('{"ok":true}');
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const stuur = maakStuur({ crypto, app: {} });
+  const req = { session: { key: 'invoervorm-testlid' }, socket: { localPort: server.address().port }, get: () => '' };
+  const kring = {}; kring.zelf = kring;
+  const ongeldigeBodies = [[], [{}], '', 'tekst', 0, 1, false, true, () => {}, Symbol('geen-json'),
+    1n, kring, { toJSON: () => [] }, { toJSON: () => null }, { toJSON: () => undefined }];
+  for (const pad of ['/api/kantoorpakket/mijn', '/api/mediaos/volg', '/api/kantoorpakket/maak']) {
+    for (const body of ongeldigeBodies) {
+      const uit = await stuur.stuurRoep(req, pad, body, { wereld: 'member' });
+      assert.equal(uit.status, 400, 'Een actie-body buiten het objectcontract moet worden geweigerd.');
+      assert.equal(uit.goedkeuring, undefined);
+      assert.equal(uit.onzeker, undefined, 'geweigerde invoer heeft geen onzeker extern effect');
+    }
+  }
+  assert.equal(ontvangen.length, 0, 'ongeldige invoer mag de domeinontvanger niet bereiken');
+  for (const body of [undefined, null, {}, { zoek: 'test', filters: ['eigen'], extra: { actief: true } }]) {
+    const uit = await stuur.stuurRoep(req, '/api/kantoorpakket/mijn', body, { wereld: 'member' });
+    assert.equal(uit.status, 200);
+    assert.deepEqual(ontvangen.at(-1), body == null ? {} : body);
+  }
+  assert.equal((await stuur.stuurRoep(req, '/api/kantoorpakket/maak', { titel: 'Geldig' },
+    { wereld: 'member' })).status, 428, 'geldige objecten blijven menselijke goedkeuring vragen');
+});

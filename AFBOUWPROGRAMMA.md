@@ -10,6 +10,31 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Getypeerde actie-invoer — vervolg op a7ed41db2
+
+De vorige geïntegreerde kandidaat `a7ed41db2` is volledig lokaal VOORBEREID:
+achttien broncontroles en alle geselecteerde registercontroles groen. Remote
+CI en onafhankelijke releasekwalificatie blijven afzonderlijke vereisten.
+
+Het bestaande doe-contract schrijft een object voor, maar de centrale
+stuurtoets liet lijsten en losse JSON-waarden door. De nieuwe echte HTTP-proef
+faalde vóór herstel (200 in plaats van 400). De bestaande vormpoort controleert
+nu zowel het aangeleverde object als de geserialiseerde JSON-vorm, vóór
+voorstelopslag en transport. Niet-serialiseerbare waarden geven gecontroleerd
+400, geen exception of onzeker effect. Null en ontbrekende body blijven voor
+compatibiliteit het bestaande lege object; geneste lijsten blijven toegestaan.
+Veldschema's en zakelijke validatie blijven bij de domeineigenaar.
+
+Na herstel: 194 gerichte tests groen, nul skips. De nieuwe proef controleert
+lezing, kleine mutatie en voorstel; ongeldige invoer bereikt de HTTP-ontvanger
+nul keer en levert geen goedkeuring op. Het is transportbewijs met een lokale
+ontvanger, geen bewijs van alle domeincontracten. Logs: invoervorm-voor.log en
+invoervorm-na.log onder `.release/rahul-universal`.
+CURE: bewezen contractgat gesloten. Consolidatie: de bestaande gedeelde poort
+bedient alle aanroepers; geen tweede validator of registratie toegevoegd.
+Retirement: geen afzonderlijk oud pad aanwezig om verantwoord te verwijderen.
+Gerichte mutatieproef en voorbereiding van deze kandidaat volgen.
+
 ### Aanvaarding is geen voltooiing — vervolg op efa674493
 
 Voorbereiding op `70a2ee47e` volledig VOORBEREID: achttien broncontroles en

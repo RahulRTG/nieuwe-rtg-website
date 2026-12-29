@@ -9,7 +9,7 @@
    VIER POORTEN OP EEN RIJ, en de volgorde is gedrag:
 
      1 stuurUit / rol    staat het stuur aan, en heeft deze wereld een rol?
-     2 vorm en omvang    is dit JSON, en niet te groot?
+     2 vorm en omvang    is dit een JSON-object, en niet te groot?
      3 beleid            verboden -> 403; voorstel zonder mens -> 428
      4 mandaat           een ZELFSTANDIGE mutatie zonder gezag -> dicht
                          (./mandaatpoort.js; standaard meelopend)
@@ -43,8 +43,13 @@ module.exports = function maakStuurToets({ stuurUit, VERBODEN, MAX_BODY, INTERNE
       return { status: 400, error: 'Geef een geldig API-pad (begint met /api/, zonder query).' };
     if (VERBODEN.some(re => re.test(pad)))
       return { status: 403, error: 'Dit pad bedient het stuur bewust niet (accounts, techniek of het stuur zelf).' };
+    if (body != null && (typeof body !== 'object' || Array.isArray(body)))
+      return { status: 400, error: 'De actie-body moet een JSON-object zijn.' };
     let tekst;
     try { tekst = JSON.stringify(body == null ? {} : body); } catch (e) { return { status: 400, error: 'De body moet JSON zijn.' }; }
+    // Ook de JSON-weergave moet het toolcontract volgen (bijvoorbeeld bij toJSON).
+    if (typeof tekst !== 'string' || !tekst.startsWith('{'))
+      return { status: 400, error: 'De actie-body moet een JSON-object zijn.' };
     if (tekst.length > MAX_BODY) return { status: 413, error: 'De actie-body is te groot.' };
     const beleid = beleidVoor(pad, o.wereld);
     if (beleid.niveau === NIVEAUS.verboden)

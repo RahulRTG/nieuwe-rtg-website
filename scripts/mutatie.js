@@ -595,6 +595,7 @@ const EIGEN_MODULE = new Map([
   ['terugdraaien.test.js', ['server/db/terugdraaien.js']],
   ['onbesliste-commit.test.js', ['server/db/terugdraaien.js', 'server/kern/bestanden-bytes.js']],
   ['codes-alles-of-niets.test.js', ['server/kern/eten/kortingscode.js', 'server/db/metverzoek.js']],
+  ['metverzoek.test.js', ['server/db/metverzoek.js']],
   ['kassabon-betaalcode.test.js', ['server/kern/kassa/herhaling.js', 'server/kern/kassa/betaalbon.js']],
   ['kluis-ring.test.js', ['server/kluis.js']],
   ['kluisring-dicht.test.js', ['server/accounts/ringbestand.js']],

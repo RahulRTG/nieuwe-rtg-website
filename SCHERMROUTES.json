@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "ad795b69",
+  "commit": "7f1cc494",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2298,8 +2298,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T21:39:30.786Z",
-   "commit": "ad795b69",
+   "op": "2026-12-29T21:46:24.956Z",
+   "commit": "7f1cc494",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6785,7 +6785,6 @@
      "server/lib/workspace-continuity-link-context.js",
      "server/lib/x509-pakket.js",
      "server/lib/x509.js",
-     "server/lib/xml.js",
      "server/lib/zegel.js",
      "server/lib/zegelketen.js",
      "server/local-ai-poort.js",
@@ -7947,6 +7946,7 @@
      "server/sso/saml/c14n.js",
      "server/sso/saml/handtekening.js",
      "server/sso/saml/index.js",
+     "server/sso/saml/xml.js",
      "server/sso/staat.js",
      "server/staatlog.js",
      "server/storingen/bezorg.js",

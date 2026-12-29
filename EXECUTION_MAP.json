@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T20:22:29.624Z",
-   "commit": "73710c4b",
+   "op": "2026-12-29T21:39:30.786Z",
+   "commit": "ad795b69",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -259,6 +259,7 @@
      "server/config.js",
      "server/config/adressoort.js",
      "server/config/connection-realtime-evidence.js",
+     "server/config/eigen-instelling.js",
      "server/config/evidence-runner-trust.js",
      "server/config/external-machine-evidence.js",
      "server/config/external-release-schema.js",
@@ -751,6 +752,7 @@
      "server/kern/bank/entiteit.js",
      "server/kern/bank/grootboek.js",
      "server/kern/bank/hart.js",
+     "server/kern/bank/hoofdboek.js",
      "server/kern/bank/incasso.js",
      "server/kern/bank/index.js",
      "server/kern/bank/krediet.js",
@@ -767,11 +769,15 @@
      "server/kern/bank/walletbrug.js",
      "server/kern/bank/zakelijk.js",
      "server/kern/bankingos/afrekening.js",
+     "server/kern/bankingos/bankbestand-vorm.js",
+     "server/kern/bankingos/bankbestand.js",
      "server/kern/bankingos/besluiten.js",
+     "server/kern/bankingos/camt053.js",
      "server/kern/bankingos/invoer.js",
      "server/kern/bankingos/lijstafstemming.js",
      "server/kern/bankingos/maandafstemming.js",
      "server/kern/bankingos/metingen.js",
+     "server/kern/bankingos/mt940.js",
      "server/kern/bankingos/rekenen.js",
      "server/kern/bankingos/uitvoer.js",
      "server/kern/bankingos/voorwaarden.js",
@@ -4485,6 +4491,7 @@
      "server/lib/workspace-continuity-link-context.js",
      "server/lib/x509-pakket.js",
      "server/lib/x509.js",
+     "server/lib/xml.js",
      "server/lib/zegel.js",
      "server/lib/zegelketen.js",
      "server/local-ai-poort.js",
@@ -4530,6 +4537,7 @@
      "server/middleware/compressie-json.js",
      "server/middleware/compressie.js",
      "server/middleware/csp.js",
+     "server/middleware/eigen-instelling.js",
      "server/middleware/foundation-nog-gesloten.js",
      "server/middleware/foundation-productiepoort.js",
      "server/middleware/foundation-veilige-uitgangen.js",
@@ -5645,7 +5653,6 @@
      "server/sso/saml/c14n.js",
      "server/sso/saml/handtekening.js",
      "server/sso/saml/index.js",
-     "server/sso/saml/xml.js",
      "server/sso/staat.js",
      "server/staatlog.js",
      "server/storingen/bezorg.js",
@@ -7058,7 +7065,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "b450a970e84ea232",
+  "ROUTEBRON.json": "6895daa3a6830d51",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -9979,7 +9986,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/bankingos.js",
-    "regel": 37,
+    "regel": 38,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -9992,7 +9999,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/bankingos.js",
-    "regel": 46,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -10005,7 +10012,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/bedrijf/bankingos.js",
-    "regel": 62,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -61858,7 +61865,7 @@
    "rol": "openbaar",
    "bronregistratie": {
     "bestand": "server/routes/sso.js",
-    "regel": 63,
+    "regel": 64,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -61871,7 +61878,7 @@
    "rol": "eigen-poort",
    "bronregistratie": {
     "bestand": "server/routes/sso.js",
-    "regel": 143,
+    "regel": 151,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

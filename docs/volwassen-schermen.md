@@ -3242,3 +3242,52 @@ volledig aangesloten HTML-schermen; 74 van de oorspronkelijke 332 resteren.
 Build, DS-controle en alle 78 repositoryregels slagen. De bestaande melding
 over 912 verlopen APPWERKT-bewijzen blijft open. Geen merge of uitrol;
 productiekwalificatie blijft afzonderlijk vereist.
+
+## Magnaat Partnerstudio en Controleregister — 29 december 2026
+
+`magnaat-partnerstudio.html` en `magnaat-kantoor.html` gebruiken één DS-root en
+één Edge. De lokale stijlblokken en Heritage-injectoren zijn verwijderd. De
+nieuwe gedeelde component `magnaatwerk.css` gebruikt semantische tokens,
+logische richtingen, dunne scheidingen en afzonderlijke kleuraccenten voor de
+vier Partnerstudio-standen. Overzicht, Bedrijfsmodel, Partnernetwerk en
+Beoordeling blijven dezelfde broncontrollers gebruiken. De actieve stand is
+ook via `aria-current` herkenbaar. Mobiel schuift de navigatie horizontaal;
+formulieren worden één kolom, het controleregister en de speelrondetabel
+houden hun eigen overloop. De zelfgemaakte letterzegels zijn verwijderd.
+
+Edge opent de vier werkstanden en brengt de focus naar het profiel, de
+partnerverbinding of de reviewnotitie. In het Controleregister opent Edge de
+codecontrole, partnerbeoordelingen, speelronde en productkansen en bereidt het
+een zoekopdracht voor. Geen van deze Edge-acties importeert, verstuurt,
+publiceert of wijzigt een bevoegdheid. De partnerbron bewaakt versies en
+instemming; de kantoorbron bewaakt de onafhankelijke voorcontrole en
+publicatie. Een vertraagd oud zoekantwoord kan de actuele resultaten niet
+meer overschrijven.
+
+Lokale validatie: 50 unieke tests geslaagd. Twee nieuwe browserproeven in
+`magnaatwerk-ds.e2e.js` toetsen de schermstanden op 390/820/1440 px, de drie
+kleurmodi, RTL, 200% tekst, uitsluitend DS-stijlen, één Edge, voorbereiding
+zonder mutatie, veilige import zonder prijzen, de partner/kantoorgrens, een
+concept zonder publicatieknop en vertraagde zoekantwoorden. Twee bestaande
+browserproeven in `magnaat-partnerstudio.e2e.js` en `magnaatspeelronde.e2e.js`
+blijven groen; die laatste vult het echte serverantwoord aan om ook de
+speelrondetabel en tekstescaping te controleren. Daarnaast slagen 46 tests in
+`magnaat-partnerstudio.test.js`, `magnaat-partnerstudio-routes.test.js`,
+`magnaatwereld.test.js`, `magnaatwereld-routes.test.js` en
+`magnaatspeelronde.test.js`.
+
+Bewijs: `.review/magnaat-browser-final.log`, `.review/magnaat-regressie.log`
+en de mobiele en desktopbeelden in `.review/magnaat-beelden/`. Deze
+presentatiemigratie is geen volledige toets van alle kantoorhandelingen,
+geen productiepublicatie van partnertrainingen en geen nieuwe EAP- of
+Trust Anchor-kwalificatie. Er blijven 72 van de oorspronkelijke 332
+HTML-schermen over; de DS-controle meet 260 aangesloten schermen.
+
+Build, DS-controle en alle 78 repositoryregels slagen. De twee nieuwe
+browserproeven slagen ook na de definitieve build. Tijdens een eerdere
+herhaling verschenen lokale SQLite-I/O-waarschuwingen bij zeer weinig vrije
+schijfruimte. Na het opruimen van afgesloten tijdelijke routekaartproeven
+slaagde de hercontrole zonder deze waarschuwingen
+(`.review/magnaat-na-opruimen.log`); dit is geen diagnose van alle mogelijke
+opslagstoringen. De bestaande melding over 912 verlopen APPWERKT-bewijzen
+blijft open. Geen merge of uitrol; productiekwalificatie blijft vereist.

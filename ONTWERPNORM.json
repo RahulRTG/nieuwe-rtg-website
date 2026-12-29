@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 59,
+    "schermenMetStijlblok": 57,
     "important": 7386
   },
   "uitzonderingen": [],
@@ -1001,18 +1001,6 @@
       "bytes": 7681,
       "important": 0,
       "hex": 4
-    },
-    "public/apps/magnaat-kantoor.html": {
-      "blokken": 1,
-      "bytes": 13447,
-      "important": 0,
-      "hex": 53
-    },
-    "public/apps/magnaat-partnerstudio.html": {
-      "blokken": 1,
-      "bytes": 14313,
-      "important": 0,
-      "hex": 29
     },
     "public/apps/magnaat.html": {
       "blokken": 2,

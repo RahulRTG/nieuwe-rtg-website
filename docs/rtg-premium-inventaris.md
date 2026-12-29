@@ -1,6 +1,6 @@
 # RTG - volledige broninventaris voor premium migratie
 
-Gemeten: 2026-12-29T20:20:53.540Z. Branch: ``. Commit: `bec71532511cd4c0657824188dabdfa502371bec`, inclusief lokale wijzigingen.
+Gemeten: 2026-12-29T20:44:46.230Z. Branch: ``. Commit: `218938f3a3a69afcea2943108286145cbb5371ce`, inclusief lokale wijzigingen.
 
 Dit is een reproduceerbare inventaris van de lokale checkout, niet van de live productieomgeving. Geen nieuwe waarheid naast SCHERMEIGENAAR, APPWERKT of het DS-contract. De JSON-bijlage bevat iedere bestandsvingerafdruk, schermrij, laadgraaf, catalogusregel, eigenaarsbesluit en geregistreerde serverroute.
 
@@ -38,7 +38,7 @@ Publieke fysieke schermbronnen: 333, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | Map | Bestanden | Bytes |
 |---|---|---|
 | .claude | 3 | 1820 |
-| (root) | 428 | 113944229 |
+| (root) | 428 | 113944440 |
 | .evidence | 1 | 1176851 |
 | .githooks | 1 | 966 |
 | .github | 19 | 222405 |
@@ -55,12 +55,12 @@ Publieke fysieke schermbronnen: 333, uit `scripts/lib/schermbronnen.js`. Daarnaa
 | infra | 2 | 14729 |
 | motor | 26 | 458023 |
 | ontwerp | 36 | 330374 |
-| public | 2449 | 59564867 |
+| public | 2449 | 59564905 |
 | screenshots | 3 | 114378 |
 | scripts | 945 | 13189334 |
-| server | 5710 | 31856153 |
+| server | 5710 | 31856294 |
 | storeapps | 16 | 57175 |
-| test | 4238 | 42766795 |
+| test | 4238 | 42767341 |
 
 ## Wat de migratie moet oplossen
 
@@ -638,4 +638,4 @@ Voor uitvoering: eerst open eigenaarschap en consolidatiegevallen beoordelen; da
 
 `node scripts/premium-inventaris.js --schrijf`
 
-De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `3a07430a63507a1ca79b533274ed6aa1aa1363f277f1c52e54f63b1d4fef9980`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.
+De generator leest de huidige checkout en start uitsluitend de bestaande geïsoleerde routekaart. Uitvoer: dit rapport en `rtg-premium-inventaris.json`. SHA-256 van het bronmanifest: `d6f5d3ec231591685a5d26e3859bccc4f8cb8f7e5b5ae99e582800af4eb76c8b`. Genegeerde build-, runtime- en geheime bestanden zijn geen broninventaris; de inventaris meldt daarover geen volledigheid.

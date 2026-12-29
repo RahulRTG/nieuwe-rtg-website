@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T06:32:05.337Z",
-    "commit": "f62f1258f",
+    "op": "2026-12-29T06:49:20.292Z",
+    "commit": "f3d5da530",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/bewijsladder.js",

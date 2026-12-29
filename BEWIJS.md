@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3980 bestanden en 27368 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3980 bestanden en 27371 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 3980 |
-| losse beweringen (`test(...)`) | 27368 |
+| losse beweringen (`test(...)`) | 27371 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 928 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3435 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3433 bestanden, 26262 beweringen.
+3433 bestanden, 26265 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -1187,7 +1187,7 @@ toets omvalt.
 | `herbevestiging-weerbaar.test.js` | 9 | gezakt op `voorwaarde-omkeren#0` | DE HERBEVESTIGING TEGEN EEN DIEF MET ALLEEN HET TOKEN (server/kern/identiteit/herbevestiging.js). Wat deze module beschermt: twee handelingen maken van een sessietoken iets blijvends -- een toestelsleutel aan de... |
 | `herbouw-mobiliteitswerk-beleid-atomair.test.js` | 10 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `herbouwproef.test.js` | 10 | gezakt op `===->!==#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `herhaalhistorie.test.js` | 13 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `herhaalhistorie.test.js` | 16 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `herhaalpakket.test.js` | 9 | gezakt op `===->!==#0` | HET HERHAALPAKKET EN DE HERHAALMATRIX (scripts/lib/herhaalpakket.js, BEWIJSLUS.md par. 5). |
 | `herhaalretirement.test.js` | 4 | gezakt op `expliciete bronmutatie` | De retirementpoort vereist vijf afzonderlijke behoudsgebieden op basis en kandidaat. Synthetische meteruitslagen kwalificeren uitsluitend de poort, geen productverwijdering. |
 | `herhaaltransformatie.test.js` | 11 | gezakt op `expliciete bronmutatie` | Exacte reparatierecepten blijven binnen bronvoorwaarden en tijdelijke worktrees. Ongeldige bronnen, ontbrekend verwijderbewijs en Git-omleidingen worden geweigerd. |

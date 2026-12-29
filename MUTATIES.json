@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T10:33:12.929Z",
-    "commit": "13a13838d",
+    "op": "2026-12-29T10:59:19.720Z",
+    "commit": "7cb7f461b",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9959,29 +9959,29 @@
       "staat": "gezakt",
       "module": "scripts/lib/herhaaltransformatie.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
+      "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-input-snapshot-proof/herhaaltransformatie.test.js.evidence.json",
-        "sha256": "1158489f576b1876fbc45aa97fad826e65bd8341b6ca897299606407986a795c",
-        "commit": "1c0fc9c97e7350d95e03bd39c989154c3d2f9341",
-        "sourceSha256": "be81c0a13a99222e6eaa84e1000dadf500816dbaa442e4b6989512bb68b37fca",
-        "testSha256": "c06643060d1667865e7396f20923b16d45a187368a7c9719074ab377eb778d89"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-reader-binding-proof/herhaaltransformatie.test.js.evidence.json",
+        "sha256": "a8d76968655d42160bf4aae494da4b821c9aacb5d5fca8fc36181aeaf0f9affd",
+        "commit": "7cb7f461bfbdeac58a51575c22fd66ffef3f7b9b",
+        "sourceSha256": "231c9480a89b61c86c6df6400a4d3afbee57f95fe762d7712a0497d1b4b3e110",
+        "testSha256": "470fd43c9f1a820f2318955c774edfbdb67615e8d8034d9334aa508559477af6"
       }
     },
     "herhaalvergelijking.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/herhaalvergelijking.js",
+      "module": "scripts/lib/ci-beleidsgrens.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 2,
+      "gezakt": 4,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-causal-contrast-final-proof/herhaalvergelijking.test.js.evidence.json",
-        "sha256": "3ef68b684caba9de5ab646804c95ab8ca6b5ff871dcf4cd621a042accc7b8987",
-        "commit": "13a13838dc179f5fc9153bbd90b0c0305493710c",
-        "sourceSha256": "0ce150f4680f8930aa4dc6a566998fcc71534b9d0e61ccdfc1ef8b53fd239c25",
-        "testSha256": "b89c3c7d852522f43124bc96cf0311845c7e279cf94267e9bc327a0e62733d3a"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-reader-binding-proof/herhaalvergelijking.test.js.evidence.json",
+        "sha256": "87a87f06efc93679bb110da471fec49f2ea3e5aa8d4866e4a1cae23be85ed3c7",
+        "commit": "7cb7f461bfbdeac58a51575c22fd66ffef3f7b9b",
+        "sourceSha256": "b5bef36ad71603df717539384ef58a337ac2ebadc4f7978e33e3b795b36a01a7",
+        "testSha256": "0ae3b9d41cdb1f674957330ed766787f13e7a8d493762daa7a2f60d17ee19a98"
       }
     },
     "heritage-context.e2e.js": {

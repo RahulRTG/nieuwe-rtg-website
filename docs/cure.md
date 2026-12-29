@@ -1240,3 +1240,11 @@ productcode gewijzigd. Schuldreductie: de onzichtbare lezerwijziging wordt
 geweigerd. Consolidatie: dezelfde lezer en dezelfde vergelijking blijven de
 bron voor alle drie uitvoerders. Retirement: geen relevante productverwijdering
 binnen deze bronbindingsreparatie; geen geforceerde refactor.
+
+
+Gerichte mutaties op broncommit `7cb7f461b`: de gedeelde lezercontrole uitschakelen
+geeft 82 groen / vier rood / 82 groen; de vroege receptcontrole verwijderen geeft
+32 groen / twee rood / 32 groen, steeds zonder skips. De bestaande mutatiemotor
+registreert beide bron- en testhashes in `MUTATIES.json`; artefacten staan in
+`../cure-reader-binding-proof/`. Oudere uitvoerdermutaties blijven historische
+metingen en gelden niet automatisch voor deze gewijzigde bronbeelden.

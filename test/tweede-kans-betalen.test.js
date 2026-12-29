@@ -82,6 +82,23 @@ test('opladen: de nieuwe ronde vindt haar eigen oplading terug, ook als de walle
   assert.deepEqual([vol.status, vol.body.code], [409, 'wallet-plafond'], 'een tweede oplading past er echt niet meer bij');
 });
 
+test('gaat het afvinken van een oplading verloren, dan doet de herstelronde dat alsnog, zonder tweede oplading', async t => {
+  const kosten = [];
+  const w = await wereld(t, ({ pay }, req) => pay.laadOp({ codenaam: 'Ibis', centen: 4000, idem: req.body.idem }), { saldo: { Ibis: 3000 } });
+  w.kern().pay.koppelKosten(k => { kosten.push(k.centen); });
+  const klopt = (afgevinkt, uitleg) => assert.deepEqual([w.bank(), kosten, w.saldo('Ibis'), w.boekingen(), w.betalingen().map(b => [b.status, !!b.afgehandeldAt])],
+    [1, [4000], 7000, [oplaad('Ibis', 4000)], [['BEVESTIGD', afgevinkt]]], uitleg);
+  botst(w, Infinity);   // ook elke nieuwe ronde verliest
+  assert.equal((await w.doe({ idem: 'knop' })).status, 409);
+  klopt(false, 'het geld staat er al, het afvinken niet');
+  w.motor.faal = null;
+  assert.equal((await w.kern().betaalWaarheid.ronde()).gelukt, 1);
+  klopt(true, 'de ronde vinkt af en boekt niets');
+  assert.equal((await w.kern().betaalWaarheid.ronde()).bekeken, 0);
+  assert.equal((await w.doe({ idem: 'knop' })).status, 200);
+  klopt(true, 'en dezelfde knop zegt alsnog dat het gelukt is');
+});
+
 test('een betaling die zelf bijlaadt: na de botsing een oplading, een betaling, en het lid hoort wat er is bijgeladen', async t => {
   const w = await wereld(t, ({ pay }, req) => pay.betaalZaak({ codenaam: 'Ibis', supplierCode: 'WINKEL', centen: 1700, idem: req.body.idem, ref: 'B1' }), { saldo: { Ibis: 200 } });
   botst(w, 2);

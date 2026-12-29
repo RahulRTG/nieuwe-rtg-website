@@ -2,9 +2,8 @@
    in één opdracht) en een salarisrun (hetzelfde, met loonstroken-semantiek). Vooraf
    controleren we de hele batch: past het totaal binnen het saldo + de rood-staan-
    ruimte, en bestaan alle tegenrekeningen? Pas dan boeken we, zodat een run nooit
-   half blijft steken. Het SALARISVOORSTEL koppelt de run aan de personeelskosten
-   van een zaak: dezelfde geklokte maanduren x hetzelfde uurloon als op het
-   fiscale bord (kern/fiscaal), gematcht op de lid-koppeling van het personeel
+   half blijft steken. Het SALARISVOORSTEL telt de geklokte maanduren x het uurloon
+   van het fiscale bord (kern/fiscaal), gematcht op de lid-koppeling van het personeel
    (staff.member_id -> codenaam -> eerste betaalrekening). Krijgt de gedeelde
    ctx van kern/bank/index.js. */
 const { LANDEN } = require('../fiscaal');

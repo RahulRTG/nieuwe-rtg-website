@@ -5,7 +5,7 @@
    activiteitenzaken), de eigen rittenhistorie van de zaak en het weerbeeld,
    en meldt uren van tevoren waar het vast dreigt te lopen: met een concreet
    advies welke voertuigen uit de eigen vloot eerder of anders moeten rijden,
-   en een simulatie (zonder/met advies) die laat zien wat het scheelt.
+   en een simulatie die laat zien wat het scheelt.
 
    Eerlijkheid voorop: weer, kansen en vertragingen zijn een bedacht model en
    bestaan alleen in Magnaat Test. Een echte zaak krijgt ./ghost-feiten.js.
@@ -14,8 +14,7 @@
    ELKE BRON EEN KEER PER BEELD. De simulatie vroeg de rittenhistorie en de
    uitloop per knooppunt per uur opnieuw op, en dat twee keer (een gang voor
    het uurbeeld, een voor de waarschuwingen). Elke vraag liep over alle ritten
-   van het huis: 24 x 50 knooppunten is 1.200 gangen per vervoerszaak en 7.224
-   voor het kantoorbeeld over zeven zaken. In De Beproeving stond dat 45 tot
+   van het huis: 7.224 gangen voor het kantoorbeeld over zeven zaken. In De Beproeving stond dat 45 tot
    92 ms op de lus, en het groeide met elke rit die werd aangevraagd; op de
    demowereld met 200 ritten kostte het kantoorbeeld ruim een seconde. Nu
    lezen we de ritten, de tickets en de knooppunten een keer per beeld en

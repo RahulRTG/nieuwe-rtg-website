@@ -47,7 +47,11 @@ Canoniek hersteld: functielijst en bewijsschuld. De achterstand groeit 761→762
 gevolg-onbekend 78→79: de algemene IDEMPROEF van `/api/service/zaak` bevat alleen
 een 404 zonder dossier. Reden bij de registergroei vastgelegd; deze meetlacune
 blijft open en wordt niet door de gerichte HTTP-proef groen verklaard.
-Volledige CI en herhaalde kandidaatvoorbereiding nog te kwalificeren.
+Herhaling op `721a44885`: alle achttien broncontroles groen; registerbatch
+824/825 met uitsluitend achterlopende HANDELINGSKLASSE-telling. Aparte reeksen
+9/9 en 8/8 groen. Canonieke regeneratie verwerkt de twee extra leesroutes;
+13 gerichte handelingsklassetests groen, nul skips. Laatste volledige
+kandidaatvoorbereiding en onafhankelijke CI nog te kwalificeren.
 De gehele masteropdracht blijft in uitvoering volgens de open fasematrix.
 
 ### Planning binnen het actuele werkveld — vervolg op 0b122be82

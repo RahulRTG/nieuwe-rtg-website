@@ -47,6 +47,35 @@ function overgangen(kolommen) {
   return uit;
 }
 
+// Alleen volledig opnieuw gemeten kolommen: geen kalenderduur, oorzaak of
+// voorspelde betrouwbaarheid. Een herhaalde basis uit een batch telt niet mee.
+function herstelverloop(kolommen) {
+  return Object.keys(kolommen[0].uitslag.garanties).map(garantie => {
+    const stand = k => k.uitslag.garanties[garantie];
+    const herstellingen = [];
+    let actief = null;
+    for (let i = 1; i < kolommen.length; i++) {
+      const k = kolommen[i];
+      if (stand(kolommen[i - 1]) === 'FAIL' && stand(k) === 'PASS') {
+        actief = { hersteldOp: k.commit, laatstBehoudenOp: k.commit,
+          behoudWaarnemingen: 0, teruggekeerdOp: null };
+        herstellingen.push(actief);
+      }
+      if (!actief) continue;
+      if (stand(k) === 'PASS') {
+        actief.laatstBehoudenOp = k.commit;
+        actief.behoudWaarnemingen++;
+      } else {
+        actief.teruggekeerdOp = k.commit;
+        actief = null;
+      }
+    }
+    return { garantie, basisStand: stand(kolommen[0]), eindStand: stand(kolommen.at(-1)),
+      eersteFoutOp: kolommen.find(k => stand(k) === 'FAIL')?.commit ?? null,
+      herstellingen, terugkeerAantal: herstellingen.filter(h => h.teruggekeerdOp !== null).length };
+  });
+}
+
 async function onderzoek({ root, plan, basis, einde, instrument }) {
   const start = performance.now(), uitvoerderHash = hash(fs.readFileSync(__filename));
   const commits = reeks(root, plan, basis, einde), metingen = [], kolommen = [];
@@ -82,6 +111,7 @@ async function onderzoek({ root, plan, basis, einde, instrument }) {
     instrument: plan.instrument, omgeving: plan.omgeving, commits, metingen, duurMs,
     stand: volledig ? 'GEMETEN' : 'ONVOLDOENDE_BEWIJS', reden,
     overgangen: volledig ? overgangen(kolommen) : [],
+    herstelverloop: volledig ? herstelverloop(kolommen) : [],
     causaleConclusie: false, onafhankelijkeGoedkeuring: false,
     grens: 'Alleen waargenomen overgangen binnen deze lineaire reeks en scope; geen bewezen oorzaak.' };
 }

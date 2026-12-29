@@ -39,6 +39,11 @@ test('meet breuk, herstel en herhaling zonder monotone bisect-aanname', async t 
   assert.deepEqual(r.commits, f.commits);
   assert.deepEqual(r.overgangen.map(o => [o.voor, o.na]), f.commits.slice(1).map((c, i) => [f.commits[i], c]));
   assert.deepEqual(r.overgangen.map(o => o.garanties[0].naar), ['FAIL', 'PASS', 'FAIL']);
+  assert.deepEqual(r.herstelverloop[0], {
+    garantie: 'contract', basisStand: 'PASS', eindStand: 'FAIL', eersteFoutOp: f.commits[1],
+    herstellingen: [{ hersteldOp: f.commits[2], laatstBehoudenOp: f.commits[2],
+      behoudWaarnemingen: 1, teruggekeerdOp: f.commits[3] }], terugkeerAantal: 1
+  });
   assert.ok(r.overgangen.every(o => o.garanties.length === 1 && o.maten.length === 0));
   assert.equal(r.causaleConclusie, false);
   assert.equal(r.onafhankelijkeGoedkeuring, false);
@@ -55,6 +60,8 @@ test('verbindt ook overgangen over een batchgrens en hermeet dezelfde basis', as
   assert.equal(r.metingen.length, 2);
   assert.ok(r.metingen.every(m => m.kolommen[0].commit === f.basis));
   assert.deepEqual(r.overgangen.map(o => o.na), f.commits.slice(4));
+  assert.equal(r.herstelverloop[0].herstellingen[0].hersteldOp, f.commits[5]);
+  assert.equal(r.herstelverloop[0].herstellingen[0].behoudWaarnemingen, 1);
 });
 
 test('bestaande fout mag herstellen; geen nulschuldclaim bij gelijk gedrag', async t => {
@@ -63,6 +70,8 @@ test('bestaande fout mag herstellen; geen nulschuldclaim bij gelijk gedrag', asy
   assert.equal(r.stand, 'GEMETEN');
   assert.equal(r.overgangen.length, 1);
   assert.equal(r.overgangen[0].voor, f.commits[1]);
+  assert.equal(r.herstelverloop[0].eersteFoutOp, f.basis);
+  assert.equal(r.herstelverloop[0].terugkeerAantal, 0);
 });
 
 test('maten blijven afzonderlijk; lagere complexiteit verbergt geen hogere onderhoudslast', async t => {
@@ -77,6 +86,7 @@ for (const state of ['UNKNOWN', 'crash']) test('geen overgang over ongemeten tus
   const r = await H.onderzoek(fixture(t, ['PASS', state, 'FAIL']));
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.deepEqual(r.overgangen, []);
+  assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
   assert.equal(r.causaleConclusie, false);
 });
 
@@ -85,6 +95,7 @@ test('instabiele basis over batches verhindert historische conclusie', async t =
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.reden, 'basis of vergelijker niet stabiel');
   assert.deepEqual(r.overgangen, []);
+  assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
 });
 
 for (const [label, change, error] of [
@@ -123,6 +134,7 @@ test('uitgeput budget levert geen gedeeltelijke historische conclusie', async t 
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.reden, 'totaalbudget uitgeput');
   assert.deepEqual(r.overgangen, []);
+  assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
   assert.deepEqual(r.metingen, []);
 });
 
@@ -147,6 +159,7 @@ test('gewijzigde historische beoordelaar mag geen volledig verslag afgeven', asy
   assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
   assert.equal(r.reden, 'historie-instrument gewijzigd');
   assert.deepEqual(r.overgangen, []);
+  assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
 });
 
 test('CLI-historie weigert onbegrensde invoer vóór uitvoering', t => {
@@ -163,4 +176,36 @@ test('gelijke inhoud met andere sleutelvolgorde is geen instabiele basis', async
   const r = await H.onderzoek(fixture(t, ['PASS', 'PASS', 'PASS', 'PASS', 'PASS'], 'volgorde'));
   assert.equal(r.stand, 'GEMETEN', 'sleutelvolgorde verandert geen meetwaarde');
   assert.deepEqual(r.overgangen, []);
+  assert.ok(r.herstelverloop.every(g => g.eersteFoutOp === null && g.herstellingen.length === 0));
+});
+
+test('herstelverloop bewaart meerdere terugkeren en telt elke commit eenmaal', async t => {
+  const f = fixture(t, ['FAIL', 'PASS', 'PASS', 'FAIL', 'FAIL', 'PASS', 'FAIL', 'PASS', 'PASS']);
+  const r = await H.onderzoek(f), c = f.commits;
+  assert.equal(r.stand, 'GEMETEN');
+  assert.equal(r.herstelverloop[0].herstellingen[0].behoudWaarnemingen, 2,
+    'Elke gemeten commit telt eenmaal voor herstelbehoud');
+  assert.deepEqual(r.herstelverloop[0], {
+    garantie: 'contract', basisStand: 'FAIL', eindStand: 'PASS', eersteFoutOp: c[0], terugkeerAantal: 2,
+    herstellingen: [
+      { hersteldOp: c[1], laatstBehoudenOp: c[2], behoudWaarnemingen: 2, teruggekeerdOp: c[3] },
+      { hersteldOp: c[5], laatstBehoudenOp: c[5], behoudWaarnemingen: 1, teruggekeerdOp: c[6] },
+      { hersteldOp: c[7], laatstBehoudenOp: c[8], behoudWaarnemingen: 2, teruggekeerdOp: null }
+    ]
+  });
+  assert.deepEqual(r.herstelverloop[1], { garantie: 'isolation', basisStand: 'PASS', eindStand: 'PASS',
+    eersteFoutOp: null, herstellingen: [], terugkeerAantal: 0 });
+});
+
+test('een blijvende fout is geen herstel of herhaalde terugkeer', async t => {
+  const f = fixture(t, ['FAIL', 'FAIL', 'FAIL']), r = await H.onderzoek(f);
+  assert.deepEqual(r.herstelverloop[0], { garantie: 'contract', basisStand: 'FAIL', eindStand: 'FAIL',
+    eersteFoutOp: f.basis, herstellingen: [], terugkeerAantal: 0 });
+});
+
+test('latere onbekende meting trekt eerder herstelverloop van deze reeks in', async t => {
+  const r = await H.onderzoek(fixture(t, ['FAIL', 'PASS', 'PASS', 'PASS', 'UNKNOWN']));
+  assert.equal(r.stand, 'ONVOLDOENDE_BEWIJS');
+  assert.equal(r.metingen.length, 2);
+  assert.deepEqual(r.herstelverloop, [], 'Onvolledig bewijs levert geen herstelkennis');
 });

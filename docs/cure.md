@@ -53,7 +53,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven; geen bewezen langetermijneffectiviteit van CURE |
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
 | 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen plus verplichte vijfvoudige behoudsproef bij bestandsverwijdering via reparatierecepten; inhoudelijke dekking en algemene veilige verwijdering blijven open |
-| 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten zijn modelonafhankelijk herhaalbaar met bron- en omgevingsvoorwaarden; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
+| 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten en brongebonden herstelverloop per garantie zijn modelonafhankelijk herbruikbaar; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
 | 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: persoonsproef weigert twee kortere maar semantisch onjuiste samenvoegingen; geen algemene semantische gelijkwaardigheid |
 | 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning en monotoon gemeten proefverbruik met budgetweigering na opruiming; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
@@ -901,3 +901,25 @@ Alle 153 replay- en CI-modelproeven slagen op Node 26.15.1. De bestaande
 registercontrolemarkering neemt deze toets voortaan mee in de lokale
 voorbereiding. Dit herstelt de gevonden integratiefout; een nieuwe volledige
 voorbereiding en remote CI blijven nodig voor de gewijzigde kandidaat.
+
+## Herstelverloop uit herbeproefde geschiedenis
+
+Het bestaande `herhaalpakket historie` geeft bij een volledig gemeten reeks
+ook `herstelverloop` per garantie terug. Elke FAIL-naar-PASS-overgang begint een
+herstelperiode: exacte herstelcommit, laatst behouden commit, aantal gemeten
+PASS-commits en eventueel de eerste terugkeer naar FAIL. Opeenvolgende fouten
+zijn geen nieuwe terugkeren; een fout op de basis blijft als bestaande fout
+zichtbaar. Herhaalde basismetingen tussen batches verhogen het behoud niet.
+
+Dit gebruikt dezelfde kolommen, bronbinding, instrumenten en budgetten als de
+bestaande historiecontrole, zonder nieuw kennisregister. Bij onbekende,
+onvolledige of instabiele metingen, gewijzigd instrument of uitgeput budget
+blijft het gehele herstelverloop leeg. Een latere onbekende meting mag eerder
+gemeten herstel uit diezelfde reeks niet alsnog als volledige kennis aanbieden.
+De ruwe metingen blijven beschikbaar voor onderzoek.
+
+Een terugkerende garantiebreuk is een onderzoekssignaal: dezelfde oorzaak of
+foutvariant is daarmee niet bewezen. Gemeten commits zijn geen kalenderduur,
+onafhankelijke waarnemingen of voorspelling van toekomstige betrouwbaarheid.
+Dit is een begrensde bouwsteen voor evolutionair leren, geen autonome
+regelkwalificatie, onafhankelijke goedkeuring of bewezen langetermijneffect.

@@ -1,0 +1,32 @@
+/* Het leesraam volgt RTG; gepubliceerde siteblokken blijven van de uitgever. */
+@layer rtg.component {
+ .ds-krant { background:var(--ds-grond);color:var(--ds-inkt);padding-block-end:calc(var(--ds-edge-hoogte) + 4rem);overflow-wrap:anywhere; }
+ .ds-krant #hoofd { padding-block-end:calc(var(--ds-edge-hoogte) + 4rem + env(safe-area-inset-bottom,0px)); }
+ .ds-krant .krantkop { display:flex;flex-wrap:wrap;align-items:center;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-krant .krantnaam { flex:1;min-inline-size:0; }
+ .ds-krant :is(.titel,.nm) { font-family:var(--ds-letter-display);font-weight:400;font-size:var(--ds-maat-kop); }
+ .ds-krant :is(.ey,.meta,.mt,.rub) { font-size:var(--ds-maat-klein);color:var(--ds-inkt-zacht);line-height:1.7; }
+ .ds-krant :is(.gids,.feed) { max-inline-size:68rem;margin-inline:auto;padding:var(--ds-ruimte-6); }
+ .ds-krant :is(.gids,.feed,.lezen) :is(h1,h2,h3) { font-family:var(--ds-letter-display);font-weight:400;line-height:1.2; }
+ .ds-krant :is(.gids,.lezen) h1 { font-size:clamp(2rem,4vw,3.2rem);margin-block:var(--ds-ruimte-4); }
+ .ds-krant :is(.lead2,.chapo,.po) { color:var(--ds-inkt-zacht);line-height:1.75; }
+ .ds-krant .grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:var(--ds-ruimte-6);margin-block:var(--ds-ruimte-6); }
+ .ds-krant :is(.krantkop,.gids,.feed) button { min-block-size:44px;max-inline-size:100%;padding:var(--ds-ruimte-3) var(--ds-ruimte-4);font:inherit;background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);cursor:pointer; }
+ .ds-krant .gids .krantkaart { text-align:start;padding:var(--ds-ruimte-6);border:0;border-block-start:1px solid var(--ds-krant-accent,var(--ds-detail-goud)); }
+ .ds-krant .rubriek-lint { display:flex;flex-wrap:wrap;gap:var(--ds-ruimte-3);padding-block:var(--ds-ruimte-4);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-krant .feed .chip { border:0;border-block-end:1px solid transparent; }
+ .ds-krant .feed .chip.aan { border-block-end-color:var(--ds-accent);background:var(--ds-oppervlak-zacht); }
+ .ds-krant :is(.krantkop,.gids,.feed) button:hover { background:var(--ds-oppervlak-zacht);border-block-end-color:var(--ds-detail-goud); }
+ .ds-krant :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-krant .lead { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--ds-ruimte-6);padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-krant-accent,var(--ds-lijnkleur));cursor:pointer; }
+ .ds-krant .lead > div:empty { display:none; }
+ .ds-krant .lead h2 { font-size:clamp(1.7rem,3vw,2.5rem);margin-block:var(--ds-ruimte-3); }
+ .ds-krant .kaart { padding-block:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur);cursor:pointer; }
+ .ds-krant .kaart h3 { font-size:1.5rem;margin-block:var(--ds-ruimte-3); }
+ .ds-krant :is(.lead,.kaart):hover { border-block-end-color:var(--ds-detail-goud); }
+ .ds-krant .beeld img { display:block;inline-size:100%;block-size:auto; }
+ .ds-krant .lezen { max-inline-size:46rem;margin-inline:auto;padding:var(--ds-ruimte-6); }
+ .ds-krant .lezen .beeld { margin-block:var(--ds-ruimte-6); }
+ .ds-krant .inhoud { line-height:1.85; }
+ .ds-krant .leeg { padding:var(--ds-ruimte-6);color:var(--ds-inkt-zacht);line-height:1.75; }
+}

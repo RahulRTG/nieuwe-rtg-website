@@ -194,7 +194,9 @@
     "naamkantoor",
     "spelscherm",
     "training",
-    "zaal"
+    "zaal",
+    "avond",
+    "krant"
   ],
   "themabaar": [
     "--ds-grond",
@@ -520,6 +522,8 @@
     "public/apps/klankwerk-kantoor.html": "test/naamkantoor-ds.e2e.js",
     "public/apps/spelscherm.html": "test/spelscherm-ds.e2e.js",
     "public/apps/training.html": "test/leefritme-ds.e2e.js",
-    "public/apps/zaal.html": "test/leefritme-ds.e2e.js"
+    "public/apps/zaal.html": "test/leefritme-ds.e2e.js",
+    "public/apps/avond.html": "test/avond-krant-ds.e2e.js",
+    "public/apps/krant.html": "test/avond-krant-ds.e2e.js"
   }
 }

@@ -2601,3 +2601,44 @@ EAP of Trust Anchor niet voor productie. Niet samengevoegd of live gepubliceerd.
 Build, DS-controle (230 schermen, geen schendingen) en alle 78 repositoryregels
 slagen ook na de laatste wijziging. Logs: `.review/leefritme-build-final.log`,
 `.review/leefritme-ds-final.log`, `.review/leefritme-check-final.log`.
+
+## 29 december 2026 — Een avond en de Krant
+
+`avond.html` en `krant.html` laden één DS-root, zonder oude stijlblokken of
+losse stijlbladen. Hun semantische componenten volgen de drie thema's. De
+Krant hergebruikt bovendien `webblok` voor de eigen gepubliceerde site van de
+uitgever. Stand: **232/332 HTML-schermen**, 100 resterend.
+
+Edge opent in Een avond de planner, de eigen avonden en de deelvoorkeuren.
+Het aanvragen blijft een expliciete bronhandeling. Een nieuw voorstel wist de
+oude uitvoerbare selectie voordat de server antwoordt; een geweigerd voorstel
+laat dus geen oude aanvraagknop achter. Aanvragen, voorstellen en bevestigingen
+houden hun eigen domeinstatus. Onzekere netwerkuitkomsten beloven geen afwezig
+zakelijk effect. De vaste aanvraagbalk is vervangen door een regel bij het
+voorstel. Vrije ruimte onder de inhoud houdt ook de onderste opslagknop buiten
+Edge, ongeacht de handenvrije schil.
+
+In de Krant opent Edge de krantengids. Artikelen zijn met Enter en spatie
+bereikbaar en hun bronadres blijft bij herladen behouden. Een ingetrokken
+artikel toont de serverweigering zonder oude artikeltekst. De accountdeur bouwt
+na het inloggen de gids opnieuw op. Publicatie, auteurs, correcties en de
+vormgeving van uitgevers blijven bij hun oorspronkelijke eigenaren. Het
+uitgeversaccent kleurt de scheidingslijn, niet de leestekst van de RTG-schil.
+
+**38 afzonderlijke lokale tests geslaagd**: twee DS-browserketens, de bestaande
+avondschermketen en 35 domeincontroles voor avondplanning en journalistiek.
+De browserketens meten 390/820/1440 pixels in licht/donker/bordeaux, RTL, 200%
+tekst, DS-only stijlen, één Edge, bronuitval, heropenen, gastinlog en het
+behouden van niet-bevestigde deelinvoer. Na de laatste tabverfijning zijn beide
+nieuwe browserketens opnieuw geslaagd. Mobiele en desktopbeelden zijn visueel
+gecontroleerd.
+
+Bewijs: `.review/avond-krant-final-tests.log`,
+`.review/avond-krant-layout-final.log`; beelden: `.review/avond-krant-beelden/`.
+Deze lokale schermproeven vormen geen productiekwalificatie van EAP of Trust
+Anchor. De 912 verlopen APPWERKT-bewijzen blijven een releasebeperking.
+Niet samengevoegd of live gepubliceerd.
+
+Build, DS-controle (232 schermen, geen schendingen) en alle 78 repositoryregels
+slagen. Logs: `.review/avond-krant-build-final.log`,
+`.review/avond-krant-ds-final.log`, `.review/avond-krant-check-final.log`.

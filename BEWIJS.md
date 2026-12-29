@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4111 bestanden en 28159 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4111 bestanden en 28160 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4111 |
-| losse beweringen (`test(...)`) | 28159 |
+| losse beweringen (`test(...)`) | 28160 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 942 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3748 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3520 bestanden, 27003 beweringen.
+3520 bestanden, 27004 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2966,7 +2966,7 @@ toets omvalt.
 | `taak-uren.test.js` | 4 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `taakbeeld-lezen.test.js` | 3 | gezakt op `voorwaarde-omkeren#0` | Leesdiagnostiek is geen voltooide handeling. De echte stuur- en luscode roept hier een lokale HTTP-fixture aan; volledige lid-/browserketen staat daarnaast in taakbeeld-model.test.js en taakbeeld.e2e.js. |
 | `taakbeeld-model.test.js` | 7 | gezakt op `liegpoort /api/` | RAHUL AAN HET STUUR BIJ EEN AANGEWEZEN OBJECT -- en wat de Edge daarvan ziet, op een echte server (EDGE.md par. 14.4, stap 2). |
-| `taakbeeld.test.js` | 14 | gezakt op `expliciete bronmutatie` | HET TAAKBEELD -- wat de Edge van een beurt van Rahul laat zien, en dat een model daar geen stand in kan zetten (EDGE.md par. 14.4, stap 2). |
+| `taakbeeld.test.js` | 15 | gezakt op `expliciete bronmutatie` | HET TAAKBEELD -- wat de Edge van een beurt van Rahul laat zien, en dat een model daar geen stand in kan zetten (EDGE.md par. 14.4, stap 2). |
 | `taalcheck.test.js` | 5 | gezakt op `liegpoort /api/` | De Language Independence Test: dezelfde vraag opnieuw gesteld in de thuistaal. De beloftes die hier hard worden gemaakt: - de vraag wordt OPNIEUW GESTELD uit dezelfde bouwstenen en niet vertaald, dus het antwoord... |
 | `taaldekking.test.js` | 6 | gezakt op `===->!==#0` | De vertaaldekking: wat "114 talen" waard is. De beloftes die hier hard worden gemaakt: - elke taal in het register draagt een eigen naam en een Engelse, en geen code staat er twee keer in; - elke DOELtaal draagt de... |
 | `taalkeuring.test.js` | 12 | gezakt op `===->!==#0` | De taalkeuring: mag dit modelantwoord een vertaling heten? Het gat dat deze laag dicht is GEMETEN en niet vermoed: met een nagebootst model kwamen zes faalvormen ongehinderd langs de oude weg, waaronder een antwoord... |

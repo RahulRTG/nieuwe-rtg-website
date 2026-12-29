@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:19:57.018Z",
-    "commit": "86fa88c55",
+    "op": "2026-12-29T19:26:51.013Z",
+    "commit": "4baaeb7d0",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 3,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,14 +11,9 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
-        "CAPABILITEIT.json",
-        "COMMERCE.json",
         "HANDLERWACHT.json",
-        "MAGNAATLAB.json",
         "MUTATIECONTRACT.json",
-        "OBJECTMODEL.json",
-        "ROUTEBRON.json",
-        "SEMANTIEK.json"
+        "ROUTEBRON.json"
       ],
       "bestanden": [
         ".claude/launch.json",
@@ -15855,7 +15850,7 @@
       },
       {
         "naam": "verval",
-        "plekken": 1497,
+        "plekken": 1499,
         "domeinen": 380,
         "alsVeld": 252,
         "vrij": false,

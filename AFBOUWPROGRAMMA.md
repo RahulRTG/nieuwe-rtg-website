@@ -40,7 +40,19 @@ canonieke meetronde mag dat register vervangen. Geen gedeeltelijke overschrijvin
 of onterechte schuldaflossing. Gerichte bronmutatie op `bea940903` gevangen:
 foutstatus en domeinfout accepteren laat de expliciete regressie falen. Baseline
 en herstelrun 2/2 groen, nul skips; bronbinding in MUTATIES.json en
-`../rahul-mutation-evidence-servicefixture`. Kandidaatcontroles volgen.
+`../rahul-mutation-evidence-servicefixture`. Normcontrole en volledige lokale
+voorbereiding op `3d2b00e02` groen: achttien broncontroles en alle geselecteerde
+registertests geslaagd. Geen normwijziging. De totale PR vereist volledige CI
+(443 unit- en 14 browserbestanden); onafhankelijke releasekwalificatie blijft open.
+
+Vervolgonderzoek voor fase 5: `server/db/blijvend.js:werkStaat` markeert bestaand
+verzoekwerk voor vastlegging ondanks een foutantwoord; het is geen duurzame
+opdrachtopslag. `server/kern/stuur/goedkeuring.js` gebruikt nog een proceslokale
+Map. De transactie- en operatiepatronen in `server/kern/loop-fabric/index.js`
+hebben een eigen recallcontract en mogen niet als algemene voorstelopslag
+worden hernoemd. Hervatten vereist een passende bestaande eigenaar, duurzame
+consumptie vóór effect, hercontrole van mandaat en herstart-/concurrentieproeven.
+Er is in deze doorsnede geen algemene taakcontinuïteit geïmplementeerd.
 
 ### Eigen serviceopvolging via Rahul — vervolg op cd049758f
 

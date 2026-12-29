@@ -25,7 +25,7 @@ const vak = (datum, ritme) => ritme === 'jaar' ? datum.slice(0, 4)
 function beeld(o, lijst) {
   const facturen = facturenVan(lijst, o);
   return { ...stand(o, gefactureerd(facturen)), percentageBps: o.voorwaarden.bps,
-    facturen: facturen.map(f => ({ id: f.id, nummer: f.nummer, datum: f.datum, soort: f.documentSoort || 'factuur',
+    facturen: facturen.map(f => ({ id: f.id, herkomst: 'rtg', nummer: f.nummer, datum: f.datum, soort: f.documentSoort || 'factuur',
       creditVan: f.creditVan ? f.creditVan.nummer : null, exclCenten: cent(f.subtotaal), btwCenten: cent(f.btwBedrag), totaalCenten: cent(f.totaal) })) };
 }
 

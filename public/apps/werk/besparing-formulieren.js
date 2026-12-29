@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const e = window.RTGWerk.esc;
-  const centen = v => v === '' || v == null ? null : Math.round(Number(v) * 100);
+  const naarCenten = v => v === '' || v == null ? null : Math.round(Number(v) * 100);
   const veld = (n, l, x = '') => '<label>' + e(l) + '<input class="veld" name="' + n + '" ' + x + '></label>';
   const kies = (n, l, opties) => '<label>' + e(l) + '<select class="veld" name="' + n + '">' + opties.map(o => '<option value="' + o[0] + '">' + e(o[1]) + '</option>').join('') + '</select></label>';
   const GETAL = 'type="number" step="0.01" min="0"', MAAND = 'type="month" required';
@@ -60,12 +60,12 @@
     if (f.dataset.bo === 'project') return los;
     if (f.dataset.bo === 'afstemming') return { ...los, intern: lijst(await f.elements.intern.files[0].text()), extern: lijst(await f.elements.extern.files[0].text()) };
     if (f.dataset.bo === 'nulmeting') return { nulmeting: { ...los, volume: Number(los.volume),
-      posten: groepen(f, 'post').map((p, i) => ({ id: kenmerk(p.naam, i), naam: p.naam, centen: centen(p.bedrag), variabelBps: Math.round(Number(p.variabel) * 100), kostenbron: p.kostenbron, bron: p.bron, index: p.index || null })),
+      posten: groepen(f, 'post').map((p, i) => ({ id: kenmerk(p.naam, i), naam: p.naam, centen: naarCenten(p.bedrag), variabelBps: Math.round(Number(p.variabel) * 100), kostenbron: p.kostenbron, bron: p.bron, index: p.index || null })),
       kwaliteit: groepen(f, 'grens').map((k, i) => ({ id: kenmerk(k.naam, i), naam: k.naam, richting: k.richting, grens: Number(k.waarde) })) } };
     const { reden, ...m } = los;
     return { ...(f.dataset.periode ? { periodeId: f.dataset.periode, reden } : {}), meting: { ...m, ...(m.volume != null ? { volume: Number(m.volume) } : {}),
-      werkelijk: groepen(f, 'werkelijk').map(w => ({ post: w.post, centen: centen(w.bedrag), bron: w.bron })),
-      aftrek: groepen(f, 'aftrek').map(a => ({ soort: a.soort, omschrijving: a.omschrijving, centen: centen(a.bedrag), bron: a.bron })),
+      werkelijk: groepen(f, 'werkelijk').map(w => ({ post: w.post, centen: naarCenten(w.bedrag), bron: w.bron })),
+      aftrek: groepen(f, 'aftrek').map(a => ({ soort: a.soort, omschrijving: a.omschrijving, centen: naarCenten(a.bedrag), bron: a.bron })),
       indexen: Object.fromEntries(groepen(f, 'index').map(i => [i.id, { bps: Math.round(Number(i.pct) * 100), bron: i.bron }])),
       kwaliteit: Object.fromEntries(groepen(f, 'kwaliteit').map(k => [k.id, Number(k.waarde)])) } };
   }

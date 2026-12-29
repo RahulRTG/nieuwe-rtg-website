@@ -6,14 +6,12 @@
       herhaling een saldo waar de betaling al af is, en laadt zij de wallet nog eens bij.
    2. Staat de boeking er al voor een ANDER bedrag, dan geldt wat er betaald is: het lid checkt de tweede keer verderop
       uit, het instappunt is na een herstart weg, of het tarief veranderde. Zonder dit is zo'n dienst nooit meer af te
-      ronden, want een sleutel hoort bij een bedrag.
-
-   `boekingen` geeft de grootboekregels. Die worden pas gelezen als de sleutel al bezet blijkt. */
+      ronden, want een sleutel hoort bij een bedrag. */
 'use strict';
 
 const ZELFDE = ['van', 'naar', 'soort', 'ref'];
 
-module.exports = async function dienstBoeking({ pay, boekingen, boeking, laad }) {
+module.exports = async function dienstBoeking({ pay, boeking, laad }) {
   let b = await pay.boekAsync(boeking);
   const tekort = b.status === 402 ? boeking.centen - pay.saldoVan(boeking.van) : 0;
   if (tekort > 0) {
@@ -22,6 +20,6 @@ module.exports = async function dienstBoeking({ pay, boekingen, boeking, laad })
     b = await pay.boekAsync(boeking);
   }
   if (b.status !== 409) return b;
-  const al = (boekingen() || []).find(r => r && ZELFDE.every(k => r[k] === boeking[k]));
+  const al = pay.boekingenVan(boeking.van, 1000).find(r => ZELFDE.every(k => r[k] === boeking[k]));
   return al ? { ok: true, boeking: al, herhaald: true } : b;
 };

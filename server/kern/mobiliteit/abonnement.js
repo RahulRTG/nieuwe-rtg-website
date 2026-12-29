@@ -84,7 +84,7 @@ module.exports = (ctx) => {
        zonder is elke aankoop er een (zoals altijd). De wallet laadt zelf bij als
        het saldo tekortschiet (../pay/dienstboeking.js). */
     const codenaam = codenaamVan(session.key);
-    const b = await dienstBoeking({ pay, boekingen: () => db.data.payBoekingen,
+    const b = await dienstBoeking({ pay,
       boeking: { van: 'lid:' + codenaam, naar: 'partner:' + zaak.code, centen: Math.round(o.abonnementPrijs), soort: 'ovabo',
         oms: 'Abonnement ' + zaak.name + ' · ' + dagen + ' dagen', ref: aankoopId,
         economischeSleutel: maakSleutel('pay-handeling', body.idem

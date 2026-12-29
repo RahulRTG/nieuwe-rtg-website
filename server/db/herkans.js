@@ -38,8 +38,8 @@ const ZONDER = /^\/api\/(?:techniek|cluster|sso|saml|scim)(?:\/|$)/;
    eenmalig gebruik). Dat is niet de schuld van de klant: hij krijgt het antwoord van de botsing. */
 const OPGEBRUIKT = new Set([401, 403, 429]);
 /* Een botsing in de opslag, of een accountwijziging van een ander die nog wordt bevestigd (daarvan loopt er een
-   tegelijk, ../accounts/transactie.js). Allebei: er is niets vastgelegd, en even later kan het wel. */
-const ACCOUNTS_BEZET = 'PG_ACCOUNTS_BEZET', BOTST = new Set(['PG_REQUEST_CONFLICT', ACCOUNTS_BEZET]);
+   tegelijk, ../accounts/transactie.js; `vrij` wacht op haar). Allebei: er is niets vastgelegd, en even later kan het wel. */
+const BOTST = new Set(['PG_REQUEST_CONFLICT', 'PG_ACCOUNTS_BEZET']);
 const KANSEN = 5, RIJ_MAX = 200, TE_LAAT_MS = 5000, STIL_MS = 1500, HOUD_MS = 2000, VOORRANG_MS = 250;
 
 let thuis = null;                          // { commits, gezond }, van ./postgres-verzoeken.js
@@ -122,7 +122,7 @@ async function ronde(r, p, e, antwoord) {
   beurt.klaar = new Promise(k => { p.los = k; });
   bezet = beurt;
   try {
-    if (e.code === ACCOUNTS_BEZET) await binnen(require('../accounts/transactie').wachtVrij(), HOUD_MS);
+    if (e.vrij) await binnen(e.vrij(), HOUD_MS);
     await thuis.commits.leesBij(e);
     const nee = klantWeg(r) ? 'klant-weg' : performance.now() - p.begin > TE_LAAT_MS ? 'te-laat' : !thuis.gezond() ? 'opslag-dicht' :
       kanTerug(r.ctx) ? null : 'geheugen';   // een ander kwam intussen aan dezelfde stap of code

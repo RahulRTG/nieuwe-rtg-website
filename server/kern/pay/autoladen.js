@@ -2,8 +2,9 @@
    Behoudt plafond, idempotentiesleutel en de late koppeling met de bank. */
 'use strict';
 const { naStap } = require('../../db/vroegestap');
+const nietBekend = () => null;
 
-module.exports = ({ saldoVan, rekLid, plafondFout, OPLAAD_MIN, MAX_CENTEN = Infinity, AUTOLAAD_STAP, laadOp, gestart = () => null, geldModus }) => {
+module.exports = ({ saldoVan, rekLid, plafondFout, OPLAAD_MIN, MAX_CENTEN = Infinity, AUTOLAAD_STAP, laadOp, gestart = nietBekend, geldModus }) => {
   let bankDekking = null;
   function koppelBank(dekking) { bankDekking = typeof dekking === 'function' ? dekking : null; }
 

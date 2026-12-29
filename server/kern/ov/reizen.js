@@ -82,7 +82,7 @@ module.exports = (ctx) => {
        De wallet laadt zelf bij als het saldo tekortschiet (../pay/dienstboeking.js). */
     const codenaam = codenaamVan(key);
     const rek = 'lid:' + codenaam;
-    const b = await dienstBoeking({ pay, boekingen: () => db.data.payBoekingen,
+    const b = await dienstBoeking({ pay,
       boeking: { van: rek, naar: 'partner:' + rit.code, centen: prijs, soort: 'ov',
         oms: 'OV · ' + (lijn ? lijn.naam : rit.lijnId) + ' · ' + (Math.round(km * 10) / 10) + ' km',
         ref: rit.id, economischeSleutel: maakSleutel('pay-handeling', ['ov-uit', rit.id]) },

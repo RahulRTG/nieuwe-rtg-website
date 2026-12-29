@@ -22,7 +22,9 @@
    dan wordt het totaal vooraf gedekt (./autoladen.js, dekVooraf). */
 'use strict';
 
-module.exports = ({ boekAsync, zorgSaldo, dekVooraf = zorgSaldo, alBijgeladen = async () => 0, reserveerSleutel }) =>
+const niets = async () => 0;
+
+module.exports = ({ boekAsync, zorgSaldo, dekVooraf = zorgSaldo, alBijgeladen = niets, reserveerSleutel }) =>
   async function betaalMetDekking({ codenaam, centen, bundelCenten, idem, boeking, alleenSaldo }) {
     if (bundelCenten > centen) {
       const vooraf = await dekVooraf({ codenaam, centen: bundelCenten, idem });

@@ -65,9 +65,9 @@ function houdRij(kaart, sleutel, { volgt = false } = {}) {
   if (b.gehouden.get(kaart).has(sleutel)) return true;   // de oudste stand telt
   b.gehouden.get(kaart).add(sleutel);
   const er = kaart.has(sleutel), was = er ? kopie(kaart.get(sleutel)) : undefined;
-  let na, stand;
-  const ongemoeid = () => kaart.get(sleutel) === na && isDeepStrictEqual(na, stand);
-  b.einde.push(() => { na = kaart.get(sleutel); stand = kopie(na); });
+  let na, zoals;
+  const ongemoeid = () => kaart.get(sleutel) === na && isDeepStrictEqual(na, zoals);
+  b.einde.push(() => { na = kaart.get(sleutel); zoals = kopie(na); });
   if (!volgt) b.eisen.push(ongemoeid);
   b[volgt ? 'volgt' : 'poging'].push(() => { if (ongemoeid()) zetTerug(kaart, sleutel, er, was); });
   return true;

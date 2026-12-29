@@ -13,6 +13,12 @@ const VELDEN = ['soort', 'ref', 'klant', 'zaak', 'paid', 'status', 'totaal', 'at
 module.exports = function maakPgAchter(pool) {
   return {
     naam: 'postgres',
+    async collectieMeta(naam) {
+      const { rows } = await pool.query('SELECT ver, weg FROM kv WHERE key=$1', [naam]);
+      const rij = rows[0];
+      return rij ? { aanwezig: true, gewist: rij.weg, versie: String(rij.ver) }
+        : { aanwezig: false, gewist: false, versie: null };
+    },
     async schema() {
       await pool.query(`CREATE TABLE IF NOT EXISTS tx_ledger(
         soort text NOT NULL, ref text NOT NULL, klant text, zaak text,
@@ -52,15 +58,6 @@ module.exports = function maakPgAchter(pool) {
         ? await pool.query('SELECT count(*)::bigint AS c FROM tx_ledger WHERE soort=$1 AND klant=$2', [soort, String(klant)])
         : await pool.query('SELECT count(*)::bigint AS c FROM tx_ledger WHERE soort=$1', [soort]);
       return Number(r.rows[0].c);
-    },
-    /* Met een OFFSET, want het hele venster teruglezen gaat verder dan een
-       bladzijde. De start doet dat op Postgres niet (zie ./topup.js): dit is wat
-       het grootboek kan teruggeven als iemand erom vraagt, en de toets bewijst
-       dat het alles is en niet de eerste bladzijde. */
-    async recent(soort, limit, offset) {
-      const r = await pool.query('SELECT data FROM tx_ledger WHERE soort=$1 ORDER BY at DESC LIMIT $2 OFFSET $3',
-        [soort, limit, Math.max(0, Number(offset) || 0)]);
-      return r.rows.map(x => x.data);
     }
   };
 };

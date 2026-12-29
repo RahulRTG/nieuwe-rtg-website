@@ -176,6 +176,10 @@
       }).join('') || 'Nog geen cijfers.';
     });
     window.SPart.toetslijst();
+    if (window.SPart.opdrachten) window.SPart.opdrachten();
+    if (window.SPart.lesmodules) window.SPart.lesmodules();
+    if (window.SPart.invoer) window.SPart.invoer();
+    if (window.SPart.leerplan) window.SPart.leerplan();
     if (window.SPart.presentie) window.SPart.presentie();
     if (window.SPart.rapport) window.SPart.rapport();
     if (window.SPart.mijnhr) window.SPart.mijnhr();
@@ -223,8 +227,14 @@
       ? (BIEB.groepen || []).find(function (x) { return String(x.groep) === v; })
       : (BIEB.fasen || []).find(function (x) { return x.fase === v; });
     $('#tDoelen').innerHTML = ((bak && bak.doelen) || []).map(function (d) {
+      // wat een leerling maakt of zegt, is niet te toetsen: daar hoort een opdracht bij
+      if (d.oefenbaar === false) return '<div class="item"><span>' + esc(d.naam) + ' <span class="stil">' + esc(d.vak) + '</span></span>' +
+        '<button class="knop" type="button" data-opdracht="' + esc(d.id) + '">Maak een opdracht</button></div>';
       return '<label><input type="checkbox" value="' + esc(d.id) + '"> ' + esc(d.naam) + ' <span class="stil">' + esc(d.vak) + '</span></label>';
     }).join('');
+    Array.prototype.forEach.call(document.querySelectorAll('#tDoelen [data-opdracht]'), function (b) {
+      b.addEventListener('click', function () { window.SPart.opdrachtVoor(b.dataset.opdracht); });
+    });
   }
   $('#tGroep').addEventListener('change', doelkies);
   function gekozen() {
@@ -233,7 +243,8 @@
   $('#tMaak').addEventListener('click', function () {
     var doelen = gekozen();
     if (!doelen.length) return meld('Vink minstens een leerdoel aan.');
-    kl('/school/toets/maak', { soort: $('#tSoort').value, naam: $('#tNaam').value, doelen: doelen })
+    kl('/school/toets/maak', { soort: $('#tSoort').value, naam: $('#tNaam').value, doelen: doelen,
+      minuten: Number($('#tMinuten').value) || 0, pogingen: Number($('#tPogingen').value) || 1 })
       .then(function (r) { meld(r.body.error || 'Toets staat klaar: ' + r.body.toets.vragen + ' vragen.'); werkbank(); });
   });
   $('#hwMaak').addEventListener('click', function () {
@@ -294,6 +305,7 @@
   });
 
   window.SPart = window.SPart || {};
+  window.SPart.klasCode = function () { return KLAS; };
   window.SPart.kl = kl; window.SPart.sk = sk; window.SPart.esc = esc; window.SPart.meld = meld; window.SPart.werkbank = werkbank;
   $('#rapMaak').addEventListener('click', function () { if (window.SPart.rapportMaken) window.SPart.rapportMaken(); });
 

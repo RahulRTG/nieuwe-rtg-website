@@ -37,6 +37,13 @@
 
      node scripts/attributie.js --lees .routejournaal
      node scripts/attributie.js --lees a.log --lees b.log --schrijf
+     node scripts/attributie.js --lees a.log --lees b.log --schrijf --naar <pad>
+
+   --naar schrijft hetzelfde register naar een ander pad, ook naast --schrijf.
+   De Slotsuite gebruikt dat: zij draait deze meter zoals de keten (ci.yml, job
+   `dekking`), en zet ATTRIBUTIE.json buiten de repository, zoals de keten hem
+   als artefact klaarzet in plaats van hem te committen (net als
+   scripts/toetsroutes.js).
    ========================================================================== */
 'use strict';
 const fs = require('fs');
@@ -133,8 +140,10 @@ function meet(paden) {
 
 function main() {
   const paden = [];
+  let naar = null;
   for (let i = 2; i < process.argv.length; i++) {
     if (process.argv[i] === '--lees') paden.push(path.resolve(WORTEL, process.argv[++i]));
+    else if (process.argv[i] === '--naar') naar = path.resolve(WORTEL, process.argv[++i]);
   }
   if (!paden.length) paden.push(path.join(WORTEL, '.routejournaal'));
 
@@ -164,7 +173,13 @@ function main() {
   }
   console.log('\n  ' + uit.nietGemeten.bronbestanden + '\n');
 
-  if (process.argv.includes('--schrijf')) {
+  /* Twee schrijfregels en niet een met een berekend pad: scripts/bewijsladder.js
+     leest aan `writeFileSync(REGISTER, ...)` af welk register deze meter
+     schrijft (zie scripts/toetsroutes.js). */
+  if (naar) {
+    fs.writeFileSync(naar, JSON.stringify(uit, null, 1) + '\n');
+    console.log('  geschreven: ' + naar + ' (buiten de repository)\n');
+  } else if (process.argv.includes('--schrijf')) {
     fs.writeFileSync(REGISTER, JSON.stringify(uit, null, 1) + '\n');
     console.log('  geschreven: ATTRIBUTIE.json\n');
   }

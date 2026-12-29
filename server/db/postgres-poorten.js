@@ -15,6 +15,14 @@ function verzoekFout(e) {
   return true;
 }
 
+/* Alleen de fysieke vergelijking vóór de bewerker met bevestigde ROLLBACK
+   is een normale weigering. De transactielaag zet deze fase zelf. Corruptie en
+   onzekere COMMIT/publicatie houden de bestaande storingsroute. */
+function vergelijkingAfgewezen(e) {
+  return e?.code === 'COLLECTIE_VERGELIJK_CONFLICT' && e.collectieCommit === 'afgewezen' &&
+    e.herlezen === false && e.voorBewerker === true;
+}
+
 module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
   const collectie = require('./collectie-postgres')({ store, db, motor, klaar });
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
@@ -25,7 +33,7 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
   const poging = async (bron, doe) => {
     const stap = {};
     try { return await slot(() => doe(stap)); }
-    catch (e) { if (!verzoekFout(e) && !(e && e === stap.eigen) && onFout) onFout(e, bron); throw e; }
+    catch (e) { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && !(e && e === stap.eigen) && onFout) onFout(e, bron); throw e; }
   };
   return {
     bewerkCollectiePostgres: (sleutel, werk, opties) => poging('collectietransactie', stap => collectie(sleutel, werk, opties, stap)),

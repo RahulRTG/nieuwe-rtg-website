@@ -2,6 +2,7 @@
    Krijgt de gedeelde schoolcontext een keer bij het opstarten vanuit
    server/school.js. */
 const { DOELEN } = require('../kern/leerstof'), { waarnemerVan } = require('./waarneming');
+const { oefenbaar } = require('../kern/leerstof-fabric');
 module.exports = (sctx) => {
   const { router, F, G, save, rid, nu, schoon, gezinVan, profielVan, crypto,
     eigenVeld, K, S, schoolVan, personeelVan, klasVan, gezinSessie, leerlingVan, klasCode, schoolCode, leerlingSleutel, isActief } = sctx;
@@ -107,9 +108,9 @@ module.exports = (sctx) => {
     const k = klasVan(req, res); if (!k) return;
     const titel = schoon(req.body.titel, 80);
     if (!titel) return res.status(400).json({ error: 'Geef het huiswerk een titel.' });
-    // optioneel: een leerdoel uit de leerlijn; dan kan het kind het rechtstreeks oefenen
+    // mag: een leerdoel om te oefenen
     const doel = String(req.body.doel == null ? '' : req.body.doel).trim();
-    if (doel && !eigenVeld(DOELEN, doel)) return res.status(400).json({ error: 'Dit leerdoel staat niet in de leerlijn.' });
+    if (doel && !oefenbaar(eigenVeld(DOELEN, doel))) return res.status(400).json({ error: 'Bij dit leerdoel zijn geen oefenvragen.' });
     const h = { id: rid(4), titel, vak: schoon(req.body.vak, 40), omschrijving: schoon(req.body.omschrijving, 500),
       deadline: schoon(req.body.deadline, 10), doel: doel || null, at: nu(), afDoor: [] };
     k.huiswerk.unshift(h); k.huiswerk = k.huiswerk.slice(0, 200);

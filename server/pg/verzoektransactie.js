@@ -8,7 +8,8 @@
 'use strict';
 
 const { voegVeilig } = require('./verzoekmerge');
-const { voegWissingSamen, telling } = require('./verzoekmerge-wissing');
+const { voegWissingSamen } = require('./verzoekmerge-wissing');
+const { telling } = require('./verzoektelling');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const { bekendeBasis } = require('./verzoekbasis');
 const deelnemerProtocol = require('../db/deelnemers');

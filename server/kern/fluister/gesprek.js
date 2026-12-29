@@ -3,10 +3,12 @@
    geld of een poolclaim wordt eerst een voorstel dat u met "ja" bevestigt.
    Verbatim afgesplitst uit acties.js; voerUit komt via de context binnen. */
 const { isAiVrij } = require('../../lib/ai-vrij');
+const wisopdracht = require('./wisopdracht');
+const { voorModel, bewaak } = require('./gesprekscontext');
 
 module.exports = (ctx) => {
   const { db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
-    assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van,
+    assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van, kijk,
     fluisterOnthoud, fluisterVergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, voerUit, sparHouding, sparParkeer } = ctx;
   // sparren: waaraan Rahul herkent dat je wil meedenken over een idee
@@ -16,57 +18,30 @@ module.exports = (ctx) => {
   const handmatigeSpar = require('./gesprek-handmatig');
   /* Het gesprek. Eerst de eigen commando's (onthouden, opvragen, vergeten);
      daarna Claude met het volledige persoonlijke beeld, of de eigen regels. */
-  async function fluisterZeg(key, codenaam, qIn, sess, scherm) {
+  async function fluisterZeg(key, codenaam, qIn, sess, scherm, gezag) {
     const q = String(qIn || '').trim().slice(0, 600);
     if (!q) return { status: 400, error: 'Zeg iets.' };
     if (teSnel(key)) return { status: 429, error: 'Even op adem komen: te veel berichten achter elkaar. Probeer het over een minuutje weer.' };
     const p = van(key);
-    // het antwoord gaat ook het gespreksgeheugen in (laatste 5 beurten);
-    // voorstel=true betekent: er staat iets klaar dat op "ja" wacht
-    const klaar = (antwoord, gedaan, voorstel) => {
-      p.gesprek.push({ u: q, a: String(antwoord).slice(0, 400), at: nu() });
-      p.gesprek = p.gesprek.slice(-5);
-      save();
-      return { ok: true, antwoord, gedaan: !!gedaan, voorstel: !!voorstel, pakte: true };
-    };
-    /* Sommige antwoorden mogen NIET in dit geheugen. Wat een lid intypt als
-       antwoord op een vraag van Rahul is precies het soort gegeven dat in de
-       kluis hoort -- een telefoonnummer, een adres -- en dit geheugen gaat bij
-       de volgende beurt mee als context naar het model. Dan zou de omweg om de
-       codenamen heen in het gesprek zelf zitten.
-
-       klaarStil bewaart daarom Rahuls vraag wel en het antwoord van het lid
-       niet: er komt een merkteken voor in de plaats. Het gesprek blijft
-       leesbaar, de waarde blijft waar hij hoort. */
-    const klaarStil = (antwoord, gedaan) => {
-      p.gesprek.push({ u: '[antwoord op een vraag van Rahul, niet bewaard]', a: String(antwoord).slice(0, 400), at: nu() });
-      p.gesprek = p.gesprek.slice(-5);
-      save();
-      return { ok: true, antwoord, gedaan: !!gedaan, pakte: true };
-    };
+    const geheugen = bewaak(p, key, kijk);
+    const { klaar, klaarStil } = require('./gesprek-bewaren')({ p, q, geheugen, save, nu });
     if (/^onthoud\b/i.test(q)) {
       const r = fluisterOnthoud(key, q);
       if (r.error) return r;
       return { ok: true, antwoord: 'Onthouden: "' + r.weetjes[r.weetjes.length - 1].tekst + '". U kunt dit altijd terugzien of wissen met "wat weet je over mij".', geleerd: true, pakte: true };
     }
-    if (/vergeet alles/i.test(q)) {
-      fluisterVergeet(key, 'alles');
-      p.gesprek = [];
-      p.focus = {};
-      p.wacht = null;
-      p.wachtGeg = null;
-      p.concepten = [];
-      save();
-      return { ok: true, antwoord: 'Alles gewist: uw weetjes, ons gesprek en de gebruikstellers. We beginnen met een schone lei.', geleerd: true, pakte: true };
-    }
+    const wis = await wisopdracht(qIn, key, fluisterVergeet);
+    if (wis) return wis;
     if (/wat (weet|onthoud) je (over|van) mij/i.test(q)) {
       const regels = [];
       if (p.weetjes.length) regels.push('U vertelde me: ' + p.weetjes.map(w => '"' + w.tekst + '"').join(', ') + '.');
       const top = topFocus(p, 3);
       if (top.length) regels.push('En ik zie dat u het meest werkt met: ' + top.join(', ') + '.');
       if (!regels.length) regels.push('Nog niets. Vertel me iets met "onthoud dat..." of gebruik de app; ik leer vanzelf wat u belangrijk vindt.');
-      if (p.gesprek.length) regels.push('Verder onthoud ik alleen de laatste ' + p.gesprek.length + ' beurt(en) van ons gesprek.');
-      regels.push('Wissen kan per weetje of in een keer ("vergeet alles").');
+      if (p.gesprek.length) regels.push('Verder onthoud ik alleen de laatste ' + p.gesprek.length + ' beurt(en) van ons gesprek om op door te gaan.');
+      if (p.gesprek.length) regels.push('Van deze beurten gaan er ' + voorModel(p.gesprek).length / 2 + ' mee naar het model; oudere of onvolledige beurten blijven daarbuiten.');
+      if (sess && sess.account && sess.account.tier === 'rtg') regels.push('Onze beurten staan ook in uw chat in de app; wist u iets, dan verdwijnen ze ook daar.');
+      regels.push('Wissen kan per weetje of alles; daarbij vervalt ook ons korte gesprek.');
       return { ok: true, antwoord: regels.join(' '), pakte: true };
     }
     // "wat kun je": een eerlijk overzicht van alles wat hij kan
@@ -105,7 +80,7 @@ module.exports = (ctx) => {
       // en voert uit (met de bevestigingsdrempel voor geld/poolclaims); geeft
       // null terug als geen handler pakt, dan valt dit door naar de AI hieronder.
       // In sparmodus slaan we dit over: dan wil je meedenken, niet iets doen.
-      const gedaan = await intent.doeActie({ q, p, klaar, klaarStil, key, codenaam, sess });
+      const gedaan = await intent.doeActie({ q, p, klaar, klaarStil, key, codenaam, sess, gezag });
       if (gedaan) return gedaan;
     }
 
@@ -120,7 +95,9 @@ module.exports = (ctx) => {
     // wijst de vraag naar het object en noemt hij iets anders: vragen, niet raden
     if (sch && sch.verduidelijk && !sparModus) return Object.assign(klaar(sch.verduidelijk), { verduidelijking: true });
     if (sch && sch.stuurEerst && !sparModus) return { ok: true, pakte: false, stuurEerst: true };
+    if (geheugen()) return geheugen();
     const tekst = await modelAntwoord({ key, codenaam, q, p, stand, seintjes, sch });
+    if (geheugen()) return geheugen();
     /* VIA HET MODEL, EN DAT MOET HIER GEZEGD WORDEN. Van buitenaf is
        `pakte: true` niet te lezen als goedkoop of duur: deze functie
        antwoordt met een model AAN met een modelantwoord en met een model UIT

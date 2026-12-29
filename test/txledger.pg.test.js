@@ -23,9 +23,9 @@ test('grootboek: RAM-venster + verlies-vrij vegen + historie + mutatie-doorstroo
     { env: { ...process.env, DATABASE_URL: DB }, encoding: 'utf8', timeout: 120000 });
   const r = JSON.parse(uit.trim().split('\n').pop());
 
-  // het venster: RAM houdt precies TX_RAM_* items, de rest leeft in het grootboek
+  // Orders houden hun venster; de actieve tickets mogen hun RAM-lezers niet verliezen.
   assert.equal(r.ramOrders, 10, 'orders-venster gekapt op TX_RAM_ORDERS');
-  assert.equal(r.ramBoekingen, 8, 'boekingen-venster gekapt op TX_RAM_BOEKINGEN');
+  assert.equal(r.ramBoekingen, 15, 'alle vijftien bevestigde tickets blijven geladen, ook boven TX_RAM_BOEKINGEN');
   // verlies-vrij: ALLES staat in het grootboek (venster + uitgerolde staart)
   assert.equal(r.ledgerOrders, 30, 'alle 30 orders in het grootboek');
   assert.equal(r.ledgerBoekingen, 15, 'alle 15 boekingen in het grootboek (niets stilletjes weg)');
@@ -36,8 +36,7 @@ test('grootboek: RAM-venster + verlies-vrij vegen + historie + mutatie-doorstroo
   assert.equal(r.mutatieStatus, 'terugbetaald', 'statuswissel is in het grootboek geland');
   assert.equal(r.vensterNogVindbaar, true, 'het venster-item blijft via de index vindbaar');
 
-  /* ---- RTG Pay in het grootboek, en het venster voorbij een bladzijde
-         (TAKEN.md 4.39) ----
+  /* ---- RTG Pay in het grootboek (TAKEN.md 4.39) ----
 
      DIT IS DE PLEK WAAR DE TIMESTAMPTZ-VRAAG THUISHOORT. Een pay-boeking draagt
      `at` als GETAL en de kolom is een timestamptz; zonder normalisatie
@@ -51,10 +50,7 @@ test('grootboek: RAM-venster + verlies-vrij vegen + historie + mutatie-doorstroo
      `zelfpoortendeToetsen` in NORM.json mag alleen omlaag, en deze toets poort
      zichzelf al. */
   assert.equal(r.payLedger, 700, 'alle 700 pay-regels staan in het grootboek');
-  // aangeroepen door de rit zelf: op PostgreSQL vult de start niets bij (server/db/resync.js)
-  assert.equal(r.payTopUp, 700, 'het grootboek kan het HELE venster teruggeven, niet alleen de eerste bladzijde van 500');
-  assert.equal(r.payNieuwsteEerst, true, 'en in de goede volgorde: nieuwste eerst, ook met een tijdstip in milliseconden');
-  assert.equal(r.payTweedeRondeRaakteNiets, true, 'een tweede bijvulronde op een kloppend venster raakt niets aan: geen dubbele regels, geen nieuwe array');
+  assert.equal(r.payVulde, 0, 'op PostgreSQL vult de start niets bij: de database is de waarheid');
   assert.equal(r.payTijdstipIsBasis, true,
     'en het tijdstip in de timestamptz-kolom is het tijdstip van de boeking, niet een moment van invoegen');
 

@@ -11,6 +11,7 @@ module.exports = function schrijfIntrekking(soort, waarde, hash, exp) {
       S.zin('INSERT INTO intrekking_outbox (sleutel, soort, waarde, verloopt) VALUES (?, ?, ?, ?) ON CONFLICT(sleutel) DO UPDATE SET verloopt=MAX(verloopt,excluded.verloopt)')
         .run(soort + ':' + waarde, soort, waarde, exp);
     };
+    require('./intrekblik').wis(); // geen onthouden antwoord over deze schrijf heen
     const doelDb = S.huidigeDb();
     if (!doelDb || typeof doelDb.exec !== 'function') return doe();
     /* Een accountrequest heeft al een geïsoleerde lokale transactie. Daar nog
@@ -22,4 +23,5 @@ module.exports = function schrijfIntrekking(soort, waarde, hash, exp) {
     doelDb.exec('BEGIN IMMEDIATE');
     try { doe(); doelDb.exec('COMMIT'); }
     catch (e) { try { doelDb.exec('ROLLBACK'); } catch (e2) {} throw e; }
+    finally { require('./intrekblik').wis(); }
   };

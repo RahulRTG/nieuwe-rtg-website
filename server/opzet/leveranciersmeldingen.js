@@ -8,6 +8,7 @@ const { kanSleutel } = require('../kern/util');
 // `alleenVoor` op een melding: alleen de managers en die medewerker (kern/leverancier/personeelzicht.js)
 const { bewaarMeldingen } = require('../kern/leverancier/personeelzicht');
 const { meldingBeperking } = require('../kern/leverancier/beschermdesoorten');
+const verzoekcontext = require('../db/verzoekcontext');
 module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier, bewerkCollectie }) => {
   function maak(note) {
     const n = { id: crypto.randomBytes(4).toString('hex'), read: false, at: rtgKlok.datum().toISOString(), ...note };
@@ -33,6 +34,17 @@ module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier, bewerkColle
   const notifySupplier = (code, note) => meld(code, note, save);
   notifySupplier.naOpslag = (code, note) => meld(code, note,
     () => typeof save.sleutels === 'function' ? save.sleutels(['supplierNotifications']) : save());
+  /* De handeling ligt al vast: deze berichten hebben hun eigen vastlegging, zodat
+     een botsing hier het antwoord niet laat mislukken (zelfde regel als notify.vast
+     in ./meldingen.js, ook voor wat er in dit verzoek al klaarlag). */
+  notifySupplier.vast = async lijst => {
+    const post = lijst.map(([code, note]) => [code, maak(note)]), ctx = verzoekcontext.huidige();
+    const allemaal = alle => { for (const [code, n] of post) leg(alle, code, n); }, uit = () => post.forEach(([code, n]) => toon(code, n));
+    if (!post.length) return;
+    if (ctx && ctx.open && ctx.vakken.has('supplierNotifications')) { allemaal(meldingen()); save(); uit(); return; }
+    await bewerkCollectie('supplierNotifications', allemaal);
+    verzoekcontext.zonder(uit);
+  };
   // voor een werk dat zelf aan het eind alles in een keer vastlegt (kern/vergeten.js)
   notifySupplier.mee = (code, note) => meld(code, note, () => {});
   /* EEN STAPEL [zaak, melding] IN EEN TRANSACTIE, voor een klok: save() buiten een verzoek

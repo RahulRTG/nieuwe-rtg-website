@@ -15,6 +15,11 @@ module.exports = (kern) => {
   app.post('/api/rtgone/overdracht', officeAuth, (req, res) => veilig(res, () => rtgone.overdrachtMaak(req.body || {}, actor(req), req.body.idem)));
   app.post('/api/rtgone/goedkeuring', officeAuth, (req, res) => veilig(res, () => rtgone.goedkeuringMaak(req.body || {}, context(req), req.body.idem)));
   app.post('/api/rtgone/goedkeuring/beslis', officeAuth, (req, res) => veilig(res, () => rtgone.goedkeuringBeslis(req.body.id, req.body.besluit, context(req), req.body || {})));
+  /* De terugweg: afsluiten met een reden, nooit verwijderen (kern/rtgone-afsluiten.js). */
+  app.post('/api/rtgone/intentie/herzie', officeAuth, (req, res) => veilig(res, () => rtgone.intentieHerzie(req.body || {}, actor(req))));
+  app.post('/api/rtgone/frictie/sluit', officeAuth, (req, res) => veilig(res, () => rtgone.frictieSluit(req.body || {}, actor(req))));
+  app.post('/api/rtgone/automatisering/vervalt', officeAuth, (req, res) => veilig(res, () => rtgone.automatiseringVervalt(req.body.id, actor(req))));
+  app.post('/api/rtgone/goedkeuring/intrek', officeAuth, (req, res) => veilig(res, () => rtgone.goedkeuringTrekIn(req.body || {}, context(req))));
   app.post('/api/rtgone/rol/geef', officeAuth, (req, res) => veilig(res, () => rtgone.rolGeef(req.body || {}, context(req))));
   app.post('/api/rtgone/rol/trek', officeAuth, (req, res) => veilig(res, () => rtgone.rolTrek(req.body.id, context(req))));
   app.post('/api/rtgone/project/van-mail', officeAuth, (req, res) => veilig(res, () => rtgone.projectVanMail(req.body || {}, context(req))));

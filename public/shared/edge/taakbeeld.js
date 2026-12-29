@@ -53,6 +53,8 @@
     var wat = (s.uitkomst && s.uitkomst.tekst) || 'een stap';
     var t = wat + ' -- ' + w;
     if (s.staat === 'BESCHIKBAAR' && s.bevestiging === 'mens') t += ' (vraagt uw bevestiging)';
+    if ((s.staat === 'BESCHIKBAAR' || s.staat === 'WACHT') && s.vooruitblik && s.vooruitblik.voorMens)
+      t += ' · ' + s.vooruitblik.voorMens;
     if (s.staat === 'GEBLOKKEERD') t += ': ' + (s.voorMens || 'dit kan nu niet');
     return t;
   }
@@ -91,6 +93,8 @@
       (plan.stappen || []).forEach(function (s) {
         r.push({ cls: 'stap staat-' + String(s.staat || 'onbekend').toLowerCase(), tekst: stapTekst(s) });
       });
+      if (plan.vooruitblik && plan.vooruitblik.samenvattingVoorMens)
+        r.push({ cls: 'vooruitblik', tekst: plan.vooruitblik.samenvattingVoorMens });
       if (!plan.uitvoerbaar && plan.nietUitvoerbaarVoorMens)
         r.push({ cls: 'bezwaar', tekst: plan.nietUitvoerbaarVoorMens });
     }

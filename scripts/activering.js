@@ -232,7 +232,7 @@ const isBedrading = b => b === 'server/server.js' || b.startsWith('server/opzet/
 /* Puur: krijgt de routes, de graaf en de padregel mee, en levert per functie
    haar envelop. Alles wat de app moet starten gebeurt in meet(). */
 function envelopen({ routes, graaf, functieVoorPad, onbekendeRanden = new Set(),
-  kernBron = {}, kernOnbekend = {}, ouders = new Map(), kinderen = new Map(),
+  kernBron = {}, kernAchter = {}, kernOnbekend = {}, ouders = new Map(), kinderen = new Map(),
   leesBestand = () => '', resolveerPad = (p) => p }) {
   const perFunctie = new Map();
   const zonderFunctie = [];
@@ -317,7 +317,11 @@ function envelopen({ routes, graaf, functieVoorPad, onbekendeRanden = new Set(),
            Dezelfde fout als bij een route die in server.js hangt, maar langs een
            andere weg: `app` en `auth` komen uit server.js, en dat ene sleuteltje
            blies de envelop weer op tot het hele huis. Een toets ving het. */
-        if (isBedrading(bron)) uitBedrading.add(sl); else leveranciers.add(bron);
+        if (isBedrading(bron)) {
+          uitBedrading.add(sl);
+          /* ... maar de dienst ACHTER een vernauwde toegang wel (lib/doorkijk.js). */
+          for (const dienst of kernAchter[sl] || []) leveranciers.add(dienst);
+        } else leveranciers.add(bron);
       }
     }
     const bereikt = sluiting(graaf, [...eigen, ...leveranciers]);
@@ -409,7 +413,7 @@ function meet() {
     return leesCache.get(b);
   };
   const r = envelopen({ routes: herkomst.routes, graaf, functieVoorPad, onbekendeRanden,
-    kernBron: herkomst.kernBron, kernOnbekend: herkomst.kernOnbekend || {},
+    kernBron: herkomst.kernBron, kernAchter: herkomst.kernAchter || {}, kernOnbekend: herkomst.kernOnbekend || {},
     ouders, kinderen, leesBestand, resolveerPad: resolveer });
 
   /* De routes zonder functie, gesplitst in wat het platformregister als
@@ -433,6 +437,8 @@ function meet() {
     kernSleutelsViaTekst: herkomst.kernSleutelsViaTekst,
     kernSleutelsViaMethoden: herkomst.kernSleutelsViaMethoden,
     kernOnbekend: herkomst.kernOnbekend,
+    /* Vensters waar (een deel van) de dienst erachter niet van vast te stellen is. */
+    kernVensters: Object.keys(herkomst.kernAchter || {}).length, kernVensterDicht: herkomst.kernVensterDicht || [],
     kernSleutelsHoe: 'via het merken bij require, via de waarde bij een letterlijk object, achteraf over de tas zelf, en als laatste door de brontekst van de functie letterlijk terug te zoeken (alleen bij precies EEN treffer)',
     kernTasGevonden: herkomst.kernTasGevonden,
     routes: herkomst.routes.length,
@@ -543,7 +549,7 @@ if (require.main === module) {
          "ouderdom niet vast te stellen" melden, en dat is een uitslag die je
          niet vrijwillig aan een meter geeft. */
       JSON.stringify({ stempel: stempel(), hoe: 'npm run activering:vast',
-        grens: 'Dit is een ONDERGRENS, geen inventaris: 48 functies dragen die graad met zoveel woorden, en daar is het echte bereik groter dan het getal. Wat hij NIET aantoont: dat een bereikt bestand ook werkelijk draait als die functie aanstaat (de schakelaar zit op de route, niet op wat erachter ligt), en niets over gedrag -- alleen over bereik.', ...r }, null, 2) + '\n');
+        grens: 'Dit is een ONDERGRENS, geen inventaris: ' + r.ondergrens + ' functies dragen die graad met zoveel woorden, en van ' + (r.kernVensterDicht || []).length + ' vernauwde toegangen (kernVensterDicht) is niet volledig vast te stellen welke dienst erachter zit, ook als de functie gemeten heet. Daar is het echte bereik groter dan het getal. Wat hij NIET aantoont: dat een bereikt bestand ook werkelijk draait als die functie aanstaat (de schakelaar zit op de route, niet op wat erachter ligt), en niets over gedrag -- alleen over bereik.', ...r }, null, 2) + '\n');
     process.stdout.write(rapport(r) + '\n\nVastgelegd in ACTIVERING.json\n');
   } else process.stdout.write(rapport(r) + '\n');
   process.exit(0);

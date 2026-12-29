@@ -1,23 +1,23 @@
 {
   "stempel": {
-    "op": "2026-12-29T00:37:05.268Z",
-    "commit": "3fdc44d136",
+    "op": "2026-12-29T03:55:04.501Z",
+    "commit": "24791f4004",
     "boomVuil": false,
-    "boomAnders": 10,
+    "boomAnders": 2,
     "instrument": "scripts/gastsplitsing.js",
-    "node": "v26.15.1"
+    "node": "v22.23.5"
   },
   "graad": "vermoed",
   "grens": "Lexicaal ingedeeld. Dit zegt NIET of een gratis account er werkelijk langs komt (dat meet npm run doelgroepbereik, met een echte gratis-accountsessie), en NIET of een deur voor een gratis account open hoort te staan -- dat is een productvraag (SAMENLEVING.md, de verklaring van de bodem). `leden` is geen fout: het woord is dubbelzinnig omdat een Community-lid ook lid heet. Een toets die het onderscheid via een andere poort maakt dan account of idGeverifieerd, telt hier als weigering.",
   "uitleg": "Per plek in server/ die op de gast toetst: maakt de code het onderscheid tussen bezoeker en gratis account, en wat zegt de weigering dat er nodig is. account-belofte = de tekst zegt dat een account of profiel volstaat, terwijl de code ook het gratis account weigert.",
   "gemeten": {
-    "bestanden": 129,
-    "plekken": 138,
+    "bestanden": 131,
+    "plekken": 140,
     "perSoort": {
       "vertakt": 27,
       "onderscheidt": 35,
       "pas-eis": 12,
-      "leden": 63,
+      "leden": 65,
       "anders": 1
     },
     "tegenspraak": 0
@@ -25,7 +25,7 @@
   "tegenspraak": [],
   "plekken": [
     {
-      "plek": "server/ai-budget-beleid.js:61",
+      "plek": "server/ai-budget-beleid.js:44",
       "soort": "vertakt",
       "zegt": null
     },
@@ -45,12 +45,12 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/care/leden.js:38",
+      "plek": "server/kern/care/leden.js:39",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
     },
     {
-      "plek": "server/kern/care/zaak.js:94",
+      "plek": "server/kern/care/zaak.js:111",
       "soort": "pas-eis",
       "zegt": "Boeken kan alleen met een lidmaatschap."
     },
@@ -110,7 +110,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties.js:33",
+      "plek": "server/kern/lidacties.js:32",
       "soort": "vertakt",
       "zegt": null
     },
@@ -120,7 +120,7 @@
       "zegt": null
     },
     {
-      "plek": "server/kern/lidacties/ritten.js:16",
+      "plek": "server/kern/lidacties/ritten.js:15",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -175,7 +175,7 @@
       "zegt": null
     },
     {
-      "plek": "server/opzet/lid-auth.js:29",
+      "plek": "server/opzet/lid-auth.js:82",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -215,7 +215,7 @@
       "zegt": "RTG Bank is voor leden."
     },
     {
-      "plek": "server/routes/bestanden.js:7",
+      "plek": "server/routes/bestanden.js:8",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -295,7 +295,7 @@
       "zegt": "Dit levensbeeld is voor leden."
     },
     {
-      "plek": "server/routes/luchthaven.js:81",
+      "plek": "server/routes/luchthaven.js:91",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -345,7 +345,7 @@
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/boeken.js:89",
+      "plek": "server/routes/member/boeken.js:99",
       "soort": "onderscheidt",
       "zegt": null
     },
@@ -385,22 +385,22 @@
       "zegt": null
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:84",
+      "plek": "server/routes/member/handel/uitjes.js:85",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:93",
+      "plek": "server/routes/member/handel/uitjes.js:94",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:105",
+      "plek": "server/routes/member/handel/uitjes.js:106",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
     {
-      "plek": "server/routes/member/handel/uitjes.js:119",
+      "plek": "server/routes/member/handel/uitjes.js:120",
       "soort": "leden",
       "zegt": "Alleen voor leden."
     },
@@ -590,6 +590,11 @@
       "zegt": "RTG Vervoer is voor leden."
     },
     {
+      "plek": "server/routes/mobiliteit/heelreis.js:14",
+      "soort": "leden",
+      "zegt": "Een hele reis boeken is voor leden."
+    },
+    {
       "plek": "server/routes/mobiliteit/vervoerbewijs.js:28",
       "soort": "leden",
       "zegt": "RTG Vervoer is voor leden."
@@ -638,6 +643,11 @@
       "plek": "server/routes/podium.js:20",
       "soort": "onderscheidt",
       "zegt": null
+    },
+    {
+      "plek": "server/routes/reispolis.js:9",
+      "soort": "leden",
+      "zegt": "Dit is voor leden."
     },
     {
       "plek": "server/routes/rtmail-lid.js:98",
@@ -700,17 +710,17 @@
       "zegt": null
     },
     {
-      "plek": "server/server.js:293",
+      "plek": "server/server.js:285",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:692",
+      "plek": "server/server.js:669",
       "soort": "onderscheidt",
       "zegt": null
     },
     {
-      "plek": "server/server.js:718",
+      "plek": "server/server.js:695",
       "soort": "vertakt",
       "zegt": null
     }

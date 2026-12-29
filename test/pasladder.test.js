@@ -47,7 +47,8 @@ test('2. de gratis app kan niet op een bedrag worden gezet', () => {
 /* REGELS 2, 3 EN 4, met per trede het bedrag er net onder en er net op. Een
    toets die alleen "1 cent" probeert, meet de bodem niet maar het teken. */
 test('3. elke betaalde trede heeft zijn bodem, en die houdt', () => {
-  const bodems = { 'business-lite': 15000, business: 500000, lifestyle: 2000000 };
+  // PRIJZEN.md par. 10 (21 december 2026): de site is leidend
+  const bodems = { 'business-lite': 15000, business: 350000, lifestyle: 1400000 };
   for (const [pas, bodem] of Object.entries(bodems)) {
     assert.equal(bodemCentenVoor(pas), bodem, pas + ' hoort een bodem van ' + bodem + ' centen te hebben');
     assert.ok(ladder.keurCenten(pas, bodem - 1), pas + ': een cent onder de bodem hoort geweigerd te worden');

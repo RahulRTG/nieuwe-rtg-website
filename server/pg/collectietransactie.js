@@ -8,24 +8,24 @@
    rijvergrendeling maken lezen, controleren en schrijven hier één
    database-transactie.
 
-   `werk` is bewust synchroon. Geen await binnen het slot betekent dat de
-   kritieke sectie klein en controleerbaar blijft. De lokale werkkopie wordt pas
-   NA COMMIT vervangen; bij een fout of rollback lekt dus geen half uitgevoerde
-   mutatie naar db.data of naar een volgende save().
+   `werk` is bewust synchroon: zonder await binnen het slot blijft de kritieke
+   sectie klein. De lokale werkkopie wordt pas NA COMMIT vervangen, dus bij een
+   fout of rollback lekt er niets half naar db.data of een volgende save().
 
    `stap.eigen`: wat de bewerker ZELF gooide of verkeerd achterliet, na een bevestigde ROLLBACK
    (geen storing, zie ../db/postgres-poorten.js). `opties.nuVast`: het eigen werk van het verzoek
    gaat ook vast als de bewerker niets deed (../db/blijvend.js). */
 'use strict';
 const { KANAAL } = require('./schrijflanen');
-const { volg } = require('./verzoekbasis');
 const contractVan = require('../db/collectie-contract');
+const { poging } = require('../db/collectie-afwijzing');
+const publiceerCollectie = require('../db/collectie-publicatie');
 const deelnemerProtocol = require('../db/deelnemers');
 const eigenWerk = require('./eigenwerk');
 
 module.exports = (ctx, schrijver) => {
-  const { pool, uitStore, naarStore, laatsteJson } = ctx;
-  const publiceer = require('./vroegpublicatie')(ctx);
+  const { pool, naarStore, laatsteJson, toegepast } = ctx;
+  const werkkopie = require('./collectiewerk')(ctx), vroeg = require('./vroegpublicatie')(ctx);
 
   /* HET SPOOR GAAT MEE IN DEZE TRANSACTIE (audit P0-1).
 
@@ -40,15 +40,21 @@ module.exports = (ctx, schrijver) => {
      gaat het spoor mee: een bewerker die niets wijzigde, heeft niets
      vastgelegd waar een regel bij hoort. */
   async function bewerkCollectie(sleutel, dataNu, werk, spoor, opties, deelnemers = [], stap = {}) {
+    return poging(async beurt => {
+    const contract = contractVan(sleutel, werk, opties), sleutels = contract.sleutels;
+    if (contract.vergelijk) { contract.vergelijk.poort('postgres'); opties = contract.opties; }
     const duurzaam = opties && opties.duurzaam === true;
-    const contract = contractVan(sleutel, werk), sleutels = contract.sleutels;
+    const audit = contract.vergelijk ? contract.vergelijk.audit(spoor?.wijzigingen || [], !!schrijver, deelnemers) : spoor?.wijzigingen;
     const spoorLijst = spoor && schrijver
-      ? schrijver.sorteer((spoor.wijzigingen || []).filter(w => !sleutels.includes(w.sleutel))) : [];
+      ? schrijver.sorteer((audit || []).filter(w => !sleutels.includes(w.sleutel))) : [];
     if (spoor) spoor.geschreven = false;
     const eigen = eigenWerk(spoor, schrijver);
-    const client = await pool.connect();
-    const waarden = Object.create(null), standen = [];
-    let resultaat, spoorPublicaties = [], commitVerstuurd = false, eigenFout;
+    let client;
+    try { client = await pool.connect(); } catch (e) {
+      if (contract.vergelijk) Object.assign(e, { collectieCommit: 'afgewezen', herlezen: false });
+      throw e;
+    }
+    let inhoud, standen, resultaat, eigenFout, spoorPublicaties = [], commitVerstuurd = false, bewerkt = false;
     try {
       await client.query('BEGIN');
       if (duurzaam) {
@@ -67,67 +73,34 @@ module.exports = (ctx, schrijver) => {
         const huidig = await client.query('SELECT val, ver, weg FROM kv WHERE key = $1 FOR UPDATE', [k]);
         rijen.set(k, huidig.rows[0]);
       }
-      // Pas na ALLE database-I/O de levende waarden samen kopiëren. Anders
-      // kan één lokale synchrone mutatie tussen twee SELECTs een halfoud paar
-      // in de callback opleveren, ondanks correcte databasevergrendeling.
-      for (const k of sleutels) {
-        const rij = rijen.get(k), grafsteen = !!(rij && rij.weg);
-        if (grafsteen) contract.verwijderd(k);
-        // Stringcallers houden hun herscheppad; een typed contract weigerde hierboven al.
-        const jsonVoor = rij && !grafsteen ? uitStore(rij.val)
-          : JSON.stringify(grafsteen ? (Array.isArray(dataNu[k]) ? [] : {}) : (contract.getypeerd || dataNu[k] == null ? contract.leeg(k) : dataNu[k]));
-        // Bij een typed contract is lokale beginstand nog GEEN duurzame
-        // DB-basis. Neem die via merge mee en schrijf hem samen met de andere
-        // bakken; anders kan een receipt naar een RAM-only object wijzen.
-        const dbBasis = JSON.parse(jsonVoor);
-        contract.controleer(k, dbBasis);
-        if (contract.getypeerd && Object.hasOwn(dataNu, k)) contract.controleer(k, dataNu[k]);
-        const liveVoor = dataNu[k] == null ? (Array.isArray(dbBasis) ? [] : {}) : dataNu[k];
-        const cacheBasis = laatsteJson.has(k)
-          ? JSON.parse(laatsteJson.get(k)) : (Array.isArray(liveVoor) ? [] : {});
-        contract.controleer(k, cacheBasis);
-        const publicatieBasisJson = JSON.stringify(liveVoor);
-        // Geen cache EN geen lokale waarde is geen lokale verwijdering.
-        // Neem de DB als merge-invoer, maar onthoud de echte live-basis voor
-        // publicatie; anders wist een nieuwe worker de vorige commit.
-        const liveMerge = dataNu[k] == null && !laatsteJson.has(k) ? dbBasis : liveVoor;
-        const zonder = JSON.stringify(volg(cacheBasis, liveMerge, dbBasis));
-        waarden[k] = eigen.bij(k, rij, JSON.parse(zonder), contract.leeg(k));
-        contract.controleer(k, waarden[k]);
-        standen.push({ k, rij, grafsteen, jsonVoor, publicatieBasisJson, versie: null, zonder,
-          vooraf: JSON.stringify(waarden[k]) });
-      }
+      // Pas na ALLE database-I/O de levende waarden samen kopiëren: een lokale
+      // mutatie tussen twee SELECTs geeft anders een halfoud paar.
+      ({ waarden: inhoud, standen } = werkkopie.open({ contract, dataNu, rijen, eigen }));
+      const stand = contract.vergelijk?.toets(inhoud);
+      bewerkt = true;
       try {
-        resultaat = contract.getypeerd
-          ? werk(waarden, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]))) : werk(waarden[sleutels[0]]);
+        resultaat = beurt.bewerk(() => contract.getypeerd
+          ? werk(inhoud, contract.context(standen.map(s => [s.k, !!s.rij && !s.grafsteen]), stand)) : werk(inhoud[sleutels[0]]));
         if (resultaat && typeof resultaat.then === 'function')
           throw new Error('De bewerker van een collectietransactie mag niet asynchroon zijn.');
-        contract.controleerMap(waarden);
+        contract.controleerMap(inhoud);
+        contract.vergelijk?.uit(inhoud, standen);
       } catch (e) { eigenFout = e; throw e; }
-      // Deed de bewerker niets, dan legt deze stap niets vast: geen eigen werk, en ook geen blik.
-      const deed = (opties && opties.nuVast === true) || standen.some(s => JSON.stringify(waarden[s.k]) !== s.vooraf);
-      for (const s of standen) {
-        s.jsonNa = deed ? JSON.stringify(waarden[s.k]) : s.jsonVoor;
-        // Altijd een eigen kopie: een aanroeper houdt soms een rij uit de bewerker vast en zet er
-        // later nog iets op. Dat hoort bij zijn verzoek, en niet zonder commit bij iedereen.
-        s.waarde = JSON.parse(deed ? s.jsonNa : s.zonder);
-        if (!contract.getypeerd) eigen.inHanden(s.k, waarden[s.k], deed ? s.jsonNa : s.vooraf);
-      }
+      const deed = werkkopie.sluit({ contract, waarden: inhoud, standen, eigen, nuVast: !!opties && opties.nuVast === true });
       let gewijzigd = false;
       for (const s of standen) {
-        // Een eerdere async commit kan al leesbaar zijn zonder duurzame WAL.
-        // Herbevestiging schrijft daarom ook bestaande ongewijzigde rijen:
-        // de eigen synchrone COMMIT spoelt ook het voorafgaande WAL-prefix.
+        // Een eerdere async commit kan leesbaar zijn zonder duurzame WAL. Schrijf
+        // daarom ook ongewijzigde rijen: deze COMMIT spoelt het WAL-prefix mee.
         if (s.jsonNa !== s.jsonVoor || s.grafsteen || (duurzaam && s.rij)) {
           const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");
-          s.versie = Number(nv.rows[0].v);
+          s.versieNa = Number(nv.rows[0].v);
           await client.query(
             `INSERT INTO kv(key, val, ver, bijgewerkt) VALUES($1, $2, $3, now())
              ON CONFLICT(key) DO UPDATE SET val = EXCLUDED.val, ver = EXCLUDED.ver, weg = false, bijgewerkt = now()`,
-            [s.k, naarStore(s.jsonNa), s.versie]);
+            [s.k, naarStore(s.jsonNa), s.versieNa]);
           await client.query('SELECT pg_notify($1, $2)', [KANAAL, s.k]);
           gewijzigd = true;
-        } else if (s.rij) s.versie = Number(s.rij.ver);
+        } else if (s.rij) s.versieNa = Number(s.rij.ver);
       }
       if (gewijzigd && spoorLijst.length) spoorPublicaties = await schrijver.schrijfIn(client, spoorLijst);
       // Zelfde lockvolgorde en protocol als de requestcommit: eerst collecties,
@@ -138,18 +111,26 @@ module.exports = (ctx, schrijver) => {
       if (spoor && spoorPublicaties.length) spoor.geschreven = true;
       if (deed) eigen.gecommit();
     } catch (e) {
-      try { await client.query('ROLLBACK'); if (e === eigenFout) stap.eigen = e; } catch (x) {}
+      let terug = false;
+      try { await client.query('ROLLBACK'); terug = true; } catch (x) {}
+      if (terug && !commitVerstuurd) { beurt.terug(e); if (e === eigenFout) stap.eigen = e; }
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
+      if (contract.vergelijk) Object.assign(e, { collectieCommit: commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd, voorBewerker: !bewerkt && terug });
       throw e;
     } finally { client.release(); }
-    // Pas NA de gezamenlijke commit publiceren. Gewone routes kunnen tijdens
-    // I/O lokale wijzigingen maken: behoud die via de exacte live-voorbasis;
-    // de afzonderlijke cachebasis blijft de werkelijk gecommitte JSON.
-    if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
-    for (const s of standen)
-      publiceer(dataNu, { k: s.k, basisJson: s.publicatieBasisJson, waarde: s.waarde, json: s.jsonNa, versie: s.versie });
-    deelnemerProtocol.publiceer(deelnemers);
+    // Pas NA COMMIT publiceren, met de live-voorbasis: gewone routes kunnen tijdens
+    // de I/O lokaal iets wijzigen. De cache houdt de gecommitte JSON.
+    try {
+      if (spoorPublicaties.length) schrijver.publiceer(dataNu, spoorPublicaties);
+      publiceerCollectie.reeks({ dataNu, standen, contract, toegepast, laatsteJson,
+        na: s => vroeg.bijgewerkt(dataNu, s.k, s.jsonNa, s.vastNa ? s.vastNa.delen : s.waardeNa) });
+      deelnemerProtocol.publiceer(deelnemers);
+    } catch (e) {
+      if (contract.vergelijk) Object.assign(e, { collectieCommit: 'bevestigd', herlezen: true });
+      throw e;
+    }
     return resultaat;
+    });
   }
 
   return { bewerkCollectie };

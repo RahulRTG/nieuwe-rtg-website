@@ -9,7 +9,7 @@ Deze werkregels kwamen met #752 in `AGENTS.md` en staan sinds 16 december 2026 h
 - Noteer bij inhoudelijk werk in de bestaande taak of PR het resultaat, de basiscommit, het geraakte domein en wanneer het af is. Gebruik de bestaande afbouwregistratie; maak geen tweede voltooiingslijst. Controleer de actuele checkout en wijzigingen voordat je verdergaat op een overdracht.
 - Zoek gericht naar de bestaande eigenaar, ingang en toetsen. Lees afhankelijkheden wanneer de wijziging ze raakt. Hergebruik bestaande mechanismen voordat je een nieuw framework, register of regel toevoegt.
 - Eén schrijver per overlappend domein; de integrator lost overlap op vóór integratie. Parallel werk moet onafhankelijk en begrensd zijn en mag geen bron wijzigen tijdens een meting in dezelfde checkout. Extra agents krijgen alleen een afgebakende opdracht als agentdelegatie is gevraagd; meer agents is geen doel op zichzelf.
-- Begin met de relevante gedragstoetsen. Gebruik `npm run pr:ready:plan` voor de impactselectie en `npm run pr:ready` op een schone kandidaat. Onbekende impact vereist volledige CI. Hergebruik bewijs alleen via de bestaande controle op bron, omgeving en logs. Het voorbereidingsslot voorkomt gelijktijdige voorbereiding vanuit aparte checkouts op dezelfde host en onder hetzelfde gebruikersaccount; los gestarte test- en mutatierondes vallen daar niet onder en moeten apart worden afgestemd.
+- Begin met de relevante gedragstoetsen. Gebruik `npm run pr:ready:plan` voor de impactselectie en `npm run pr:ready` op een schone kandidaat. Onbekende impact vereist volledige CI. Hergebruik bewijs alleen via de bestaande controle op bron, omgeving en logs. Het voorbereidingsslot coördineert de volledige beheerde uitvoering van pr-ready, ci-lokaal, slotsuite en kwalificatie --lokaal over checkouts op dezelfde host en onder hetzelfde gebruikersaccount. Geneste opdrachten delen alleen een gevalideerde lease; bronwijziging stopt het vervolg. Bij onbewezen proces- of Docker-afloop blijft het slot staan voor inspectie. Los gestarte test- en mutatierondes vallen daar niet onder en moeten apart worden afgestemd; dit is geen OS-sandbox of onafhankelijke mergebevoegdheid.
 - Onderzoek bij rood eerst de oorzaak: productgedrag, toetsopstelling of uitvoeromgeving. Bewaar de mislukte ronde. Herhaal na een gerichte reparatie of een expliciet beschreven experiment; versoepel geen norm en verleng geen timeout om groen te krijgen. Een meetfout is geen bewijs dat het product goed werkt.
 - Rond een werkpakket af met implementatie, passende verificatie en aansluiting op de integratietak. Draag pad, branch/commit, onverwerkte wijzigingen, bewijslinks, open punten en de eerstvolgende concrete stap over. Een incident levert een blijvende gerichte bescherming op wanneer de oorzaak dat rechtvaardigt. Lokale voorbereiding geeft nooit zelfstandig merge- of productiebevoegdheid.
 
@@ -286,7 +286,7 @@ lezer van `scripts/objectmodel.js`), want dat is exact de vorm waarin `Asset`,
 niet, 21/23), **2 van 23** domeinen maken de lus rond -- en dat zijn precies de
 twee grootste, dus ze halen het door hun OMVANG en niet door hun vorm -- en **<!--getal:connectlus.combinaties-->22<!--/getal-->
 verschillende combinaties over evenveel domeinen**. De vorm eronder is even streng: <!--getal:connectlus.inAlle-->0<!--/getal-->
-van 496 velden in alle domeinen, 0 in zelfs maar de helft, **<!--getal:connectlus.domeineigenPct-->87.9<!--/getal-->% in precies
+van 496 velden in alle domeinen, 0 in zelfs maar de helft, **<!--getal:connectlus.domeineigenPct-->84.1<!--/getal-->% in precies
 één** (platformbreed 71%), dus de ontdekkingsdomeinen zijn MÍNDER verwant dan een
 willekeurige doorsnede van dit huis. Er komt dus geen `Ontdekking`-objecttype en
 geen contenttabel; wat overleeft is een **verklaring van werkwoorden**
@@ -968,8 +968,8 @@ bewering is eerst **gemeten** en niet aangenomen (`npm run planvorm`,
 vorm waarin `Asset`, `Koopbaar`, `Career`, `Moment` en `Manier` alle vijf al
 sneuvelden. Uitslag over <!--getal:planvorm.domeinen-->7<!--/getal-->
 plandomeinen: **<!--getal:planvorm.inAlle-->0<!--/getal--> van
-<!--getal:planvorm.velden-->269<!--/getal--> velden in álle domeinen**,
-<!--getal:planvorm.domeineigenPct-->91.8<!--/getal-->% in precies één
+<!--getal:planvorm.velden-->357<!--/getal--> velden in álle domeinen**,
+<!--getal:planvorm.domeineigenPct-->91.6<!--/getal-->% in precies één
 (platformbreed 70,4%, dus de plandomeinen zijn MÍNDER verwant dan een
 willekeurige doorsnede), en op de lus-as
 <!--getal:planvorm.lusRond-->0<!--/getal--> van zeven domeinen die de keten rond
@@ -1032,8 +1032,8 @@ maar documenten, data, processen en AI als één systeem. Een richtingsdocument
 met per onderdeel **staat**, **een stap weg**, **vraagt een besluit** of **jaren
 weg**, over de 26 punten van de eigenaar. Het dragende punt, een universeel
 `RTGObject`, is eerst **gemeten** (`npm run officevorm`, `OFFICEVORM.json`):
-<!--getal:officevorm.inAlle-->0<!--/getal--> van <!--getal:officevorm.velden-->144<!--/getal--> velden in alle <!--getal:officevorm.domeinen-->11<!--/getal--> objectdomeinen,
-<!--getal:officevorm.domeineigenPct-->95.1<!--/getal-->% in precies één. Er komt dus geen objecttype maar een **blok dat
+<!--getal:officevorm.inAlle-->0<!--/getal--> van <!--getal:officevorm.velden-->215<!--/getal--> velden in alle <!--getal:officevorm.domeinen-->11<!--/getal--> objectdomeinen,
+<!--getal:officevorm.domeineigenPct-->95.3<!--/getal-->% in precies één. Er komt dus geen objecttype maar een **blok dat
 verwijst** (de view uit `CREATE.md` par. 3) met de gedeelde kop als envelop. Het
 grootste gat is geen functie: **een tekstdocument heeft hier geen model, het IS
 HTML** (`execCommand` op `inhoud.tekst`), en wijzigingen bijhouden, live samen
@@ -1529,8 +1529,8 @@ in de ontwikkelaarsroute** (de beproevingsomgeving voor software is een eigen
 ding, met `scripts/aanval.js` en `scripts/chaos.js` als eerste bouwstenen), de
 App Store-keuring keek niet naar toegankelijkheid (inmiddels wél, en als POORT:
 zie par. 9.2), en er is geen kostenvlak. En
-par. 10 draait één aanname om die vaak fout gaat: van <!--getal:idem.routesMetRol-->4666<!--/getal--> routes met een rol
-zijn er <!--getal:idem.beoordeeld-->1790<!--/getal--> beproefd op herhaalbaarheid en <!--getal:idem.ongemeten-->3733<!--/getal--> ongemeten (`IDEMPROEF.json`,
+par. 10 draait één aanname om die vaak fout gaat: van <!--getal:idem.routesMetRol-->4705<!--/getal--> routes met een rol
+zijn er <!--getal:idem.beoordeeld-->1840<!--/getal--> beproefd op herhaalbaarheid en <!--getal:idem.ongemeten-->3747<!--/getal--> ongemeten (`IDEMPROEF.json`,
 levend getal — `npm run getallen` houdt het bij),
 maar het doel is **niet alles idempotent — het is alles geclassificeerd**, met
 `UNKNOWN` verboden voor nieuwe publiek aanroepbare ontwikkelaarsopdrachten.
@@ -1558,8 +1558,8 @@ weigert wat op een contactgegeven lijkt, want met `REDIS_URL` gaat hij over een
 netwerk), **`onbekend` is geen `openbaar`** (en een gevolg erft de classificatie
 niet — dat zou raden zijn), en **de levering gaat voor** (een geweigerde actor
 houdt een melding nooit tegen, maar verdwijnt ook nooit stil). Wat er nog niet is,
-staat er met de meting erbij: van de <!--getal:idem.beoordeeld-->1790<!--/getal--> beproefde muterende routes zijn er
-<!--getal:idem.beschermd-->1782<!--/getal--> retry-veilig, en een schemaregister (`payment.authorized.v1` met een vorm
+staat er met de meting erbij: van de <!--getal:idem.beoordeeld-->1840<!--/getal--> beproefde muterende routes zijn er
+<!--getal:idem.beschermd-->1832<!--/getal--> retry-veilig, en een schemaregister (`payment.authorized.v1` met een vorm
 erachter) bestaat niet — de envelop zegt met opzet nooit WAT. Zeven punten die een besluit van de eigenaar vragen staan in par. 4.
 **Het goedkoopste daarvan is genomen (27 augustus 2026):** het woord dat in twee
 lagenmodellen niet hetzelfde betekende, is hernoemd — laag 4 van `PLATFORM.md`
@@ -1643,8 +1643,8 @@ dat RTG vandaag klopt (`MAGNAATLAB.md`) maar of hij kan voorspellen dat RTG
 mórgen nog klopt. Lees die vóór je een begrip introduceert, een register aanlegt
 of een scorecard bouwt. De opzet vraagt een semantisch register naar aanleiding
 van de twee `VERMOGENS`; de vraag ervóór is gemeten (`scripts/semantiek.js`,
-`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->141<!--/getal--> namen die in meer dan
-één domein staan, dragen er **<!--getal:semantiek.betekenissen-->122<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->462<!--/getal-->
+`SEMANTIEK.json`) en het was **geen incident**: van de <!--getal:semantiek.namen-->146<!--/getal--> namen die in meer dan
+één domein staan, dragen er **<!--getal:semantiek.betekenissen-->127<!--/getal--> meer dan één betekenis** — samen <!--getal:semantiek.betekenissenTotaal-->482<!--/getal-->
 betekenissen, met `SOORTEN` op **39**. Daarnaast **29** betekenissen die op meer
 dan één plek wonen én **106** paren die dezelfde waarheid onder een ándere naam
 dragen — die tweede ronde bestaat omdat de eerste ze miste, en de duurste
@@ -1903,7 +1903,7 @@ NORM.json en geen achteruitgang. Daarnaast vond ronde 0
 luisterde en die geen scherm verstuurde -- ronde 1 sloot ze alle 17 (zestien
 weggehaald, een aangesloten; er is geen zender bij verzonnen), en de kaart staat
 nu op <!--getal:edgekaart.dodeKanalen-->0<!--/getal--> dode tegenover
-<!--getal:edgekaart.levendeKanalen-->24<!--/getal--> levende kanalen. Het **Edge
+<!--getal:edgekaart.levendeKanalen-->25<!--/getal--> levende kanalen. Het **Edge
 Blikveld** (`shared/edge/blikveld.js`) is het ene leespad: elke waarde draagt
 herkomst, gezag en sinds, een leeg veld draagt zijn reden, en `autoritatief` is
 voorbehouden aan de server -- die er vandaag niet is, dus staat `bevoegdheid` op
@@ -2112,7 +2112,7 @@ afkapgrens van vijftien sneed midden in een GELIJKE score, dus /api/bank/pas/bet
 viel op alfabet af terwijl /api/bank/advies bleef. Een gelijke score afkappen is
 willekeur, en willekeur verbergt een vermogen zonder dat iemand het merkt.
 **En meetgetallen in de documenten verouderen niet meer**: `npm run getallen`
-schrijft ze tussen merktekens uit de registers (`<!--getal:idem.ongemeten-->3733<!--/getal--> randen,
+schrijft ze tussen merktekens uit de registers (`<!--getal:idem.ongemeten-->3747<!--/getal--> randen,
 <!--getal:verstrengeling.onverklaard-->0<!--/getal--> onverklaard — en dát getal moet naar nul, niet het
 aantal randen), de activering per functie, de deltapoort die er niets bij laat
 komen, de tredeproef over alle zeven treden van LAUNCH.md (0 lekken), en de
@@ -2569,8 +2569,8 @@ het meten: de sluiting van het stuur is klein en precies één module leest van
 schijf -- `VERTROUWEN.json`, een REGISTER. Een register lezen mag, een `.js`
 lezen niet; dát onderscheid is de invariant. De vraag of de 77 registers samen
 één Codewereld vormen is eerst GEMETEN (`npm run codewereld`, `CODEWERELD.json`)
-in plaats van aangenomen -- zelfde reden als bij `Asset`: <!--getal:codewereld.ruggengraat-->6471<!--/getal--> van
-<!--getal:codewereld.paden-->6959<!--/getal--> paden staan in meer dan één register, dus er IS een ruggengraat, maar hij
+in plaats van aangenomen -- zelfde reden als bij `Asset`: <!--getal:codewereld.ruggengraat-->6669<!--/getal--> van
+<!--getal:codewereld.paden-->7261<!--/getal--> paden staan in meer dan één register, dus er IS een ruggengraat, maar hij
 loopt over de as ROUTE. De as SYMBOOL is **nul** -- geen register kent een
 functienaam met een plaats, dus het objectvoorbeeld `pay.boeken` met een
 `symbol`-veld belooft iets wat geen enkele meter vult. Die as is
@@ -2584,14 +2584,14 @@ afhandelt. Twee dingen daar niet wegpoetsen: de brug route -> bestand rustte
 op ÉÉN register, dus de nul tegenspraken erin was `niet vast te stellen` en geen
 groen -- er ligt sinds 3 september een tweede bron naast (`ROUTEBRON.json`, uit de
 ROUTER in plaats van uit de bronboom), de dekking staat op
-<!--getal:codewereld.brugDekkingPct-->96.6<!--/getal-->% en er zijn <!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken. Let daarbij op het onderscheid
+<!--getal:codewereld.brugDekkingPct-->95.4<!--/getal-->% en er zijn <!--getal:routebron.tegenspraak-->0<!--/getal--> echte tegenspraken. Let daarbij op het onderscheid
 dat die meting afdwong: een verschil tussen twee registers van VERSCHILLENDE
 leeftijd is een leeftijdsverschil en geen tegenspraak, en die twee worden nooit
 opgeteld. Verder is het bronbereik voor gedrag
-<!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->% -- over de meerderheid van de bronbestanden zegt geen enkel
+<!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->% -- over de meerderheid van de bronbestanden zegt geen enkel
 register iets over gedrag, dus een "80-95% zonder bron te beantwoorden" haalt die
 grens vandaag niet -- en dat ene getal verbergt nog iets, want `server/` haalt
-<!--getal:codewereld.bronServerPct-->89.5<!--/getal-->% en `public/` <!--getal:codewereld.bronPublicPct-->42.3<!--/getal-->%: over de schermen wisten de registers
+<!--getal:codewereld.bronServerPct-->98.9<!--/getal-->% en `public/` <!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->%: over de schermen wisten de registers
 vrijwel niets (6,6%) tot `SCHERMROUTES.json` erbij kwam, dat per bestand in
 public/ leest welke API-paden het noemt en daarmee de keten scherm -> route legt.
 De aanroepgraaf ligt er sinds dezelfde dag naast (`AANROEPGRAAF.json`,
@@ -2607,7 +2607,7 @@ domeingrens-Proxy): van de <!--getal:context.aanHetWerk-->3214<!--/getal--> rout
 BEDRADEN worden opgehaald. Het gat is dus grotendeels statisch en niet runtime -- de meting
 keerde de voorspelling om, en dat is precies waarom hij er is. `KERNHERKOMST.json`
 (`npm run kernherkomst`) volgt die aanwijzing en beantwoordt wie welke naam in de
-zak legt: <!--getal:kern.namen-->1348<!--/getal--> namen over <!--getal:kern.vulplekken-->344<!--/getal--> vulplekken, met <!--getal:kern.onopgelost-->30<!--/getal--> plekken die
+zak legt: <!--getal:kern.namen-->1137<!--/getal--> namen over <!--getal:kern.vulplekken-->363<!--/getal--> vulplekken, met <!--getal:kern.onopgelost-->45<!--/getal--> plekken die
 niet te volgen zijn (elk met een reden, geen daarvan geraden). Dat leverde
 <!--getal:graaf.viaKern-->4899<!--/getal--> nieuwe kanten en bracht de graaf van 18,1% naar <!--getal:graaf.opgelostPct-->25.4<!--/getal-->%; de restbak
 van de graaf ging in dezelfde ronde van 3071 naar <!--getal:graaf.overig-->467<!--/getal--> aanroepen (0,27%), en
@@ -2622,12 +2622,12 @@ het register aanwijst leveren zaknamen. Ten tweede telt CODEWERELD.json sinds
 die dag DRIE dingen apart (structuur, relatie, gedrag), omdat een index die elk
 bestand noemt elke dekkingsvraag triviaal waar maakt: dat gebeurde twee keer op
 rij, en het zag er beide keren uit als vooruitgang. Alleen de gedragsteller
-(<!--getal:codewereld.bronGedragPct-->78.7<!--/getal-->%) is de bovengrens voor een vraag als "klopt het" -- en die kwam
+(<!--getal:codewereld.bronGedragPct-->98.3<!--/getal-->%) is de bovengrens voor een vraag als "klopt het" -- en die kwam
 voor de schermen pas op gang met `SCHERMGEDRAG.json`, dat per scherm SAMENSTELT
 wat de routes eronder al gemeten hadden (schrijft het, welke rol, wat is het
 bewijs waard). Twee dingen daar niet wegpoetsen: het is AFGELEID gedrag, dus
 `schrijft: nee` betekent "verandert niets aan de SERVERKANT" en niet "verandert
-niets"; en de <!--getal:schermgedrag.zonderGrond-->77<!--/getal--> schermen waarover het niets kan zeggen staan er MET reden
+niets"; en de <!--getal:schermgedrag.zonderGrond-->88<!--/getal--> schermen waarover het niets kan zeggen staan er MET reden
 in maar tellen niet als dekking (`zonderUitspraak`) -- anders stijgt een
 dekkingsgetal doordat er een meter bij komt die zwijgt. Die meter begon
 op 118 "dode paden" en eindigde op <!--getal:schermroutes.dood-->0<!--/getal-->; de aanroepgraaf begon op 587 onbekende

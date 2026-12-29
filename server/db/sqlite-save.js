@@ -65,7 +65,7 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
       return { alGelijk: !uitgesteld, collecties: [] };
     }
     const { bump, huidig, versie, lees, up, weg, barriere } = statements();
-    const vastgelegd = [], weggeschreven = [], overgenomenGrafstenen = [];
+    const vastgelegd = [], weggeschreven = [], overgenomenGrafstenen = [], samengevoegd = [];
     let auditResultaten = [], auditSnapshots;
     kvdb.exec('BEGIN IMMEDIATE'); // pak meteen de schrijflock, zodat de versie en de merge kloppen
     try {
@@ -89,12 +89,11 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
         // in plaats van hun wijzigingen te overschrijven.
         if (rij && rij.ver > (toegepast.get(k) || 0)) {
           const base = laatsteJson.has(k) ? JSON.parse(laatsteJson.get(k)) : undefined;
-          const samen = merge3(base, db.data[k], JSON.parse(uitStore(lees.get(k).val)), melder(k));
-          db.data[k] = samen;
+          const samen = merge3(base, db.data[k], JSON.parse(uitStore(lees.get(k).val)), melder(k), undefined, k);
           j = JSON.stringify(samen);
-          // na een merge is de collectie een ANDER object: de maten van de
-          // voorcheck horen bij deze nieuwe inhoud, niet bij die van voor de merge
-          voorcheck.onthoud(k, j.length, samen);
+          // Ook RAM en de voorcheck mogen de merge pas na COMMIT zien; een
+          // later conflict of schrijffout rolt alle voorbereide merges terug.
+          samengevoegd.push([k, samen, j.length]);
         }
         bump.run();
         const v = huidig.get().v;
@@ -118,6 +117,9 @@ module.exports = ({ db, verbinding, statements, auditMotor, mutaties, voorcheck,
       try { kvdb.exec('ROLLBACK'); } catch (x) {}
       for (const [k] of gewijzigd) voorcheck.vergeet(k);
       throw e;
+    }
+    for (const [k, waarde, lengte] of samengevoegd) {
+      db.data[k] = waarde; voorcheck.onthoud(k, lengte, waarde);
     }
     for (const [k, j, v] of vastgelegd) { laatsteJson.set(k, j); toegepast.set(k, v); }
     for (const [k, v] of weggeschreven) { laatsteJson.delete(k); toegepast.set(k, v); voorcheck.vergeet(k); }

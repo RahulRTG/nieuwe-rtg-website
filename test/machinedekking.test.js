@@ -38,8 +38,13 @@ test('WorkOS-praktijkbonnen zijn zichtbaar als idempotentie, niet als atomaire o
     const rij = U.perRoute.find(r => r.pad === pad && r.methode === 'POST');
     assert.ok(rij, pad);
     assert.ok(rij.boven.includes('idempotentie'), pad);
+    // Kassaldo is sinds 20 december 2026 de uitzondering: in productie loopt hij niet
+    // alleen langs een bon maar ook door de gedeelde collectiecommit.
+    if (pad.endsWith('/kassaldo')) continue;
     assert.ok(!rij.boven.includes('atomair'), 'een ontvangstbon bewijst geen atomaire transactie: ' + pad);
   }
+  const kas = fs.readFileSync(path.join(WORTEL, 'server/bedrijf/ondernemen-financien.js'), 'utf8');
+  assert.match(kas.slice(kas.indexOf("/kassaldo'")), /experience-commit[\s\S]*bewerkCollectie/, 'kassaldo draagt atomair door zijn commit, niet door zijn bon');
 });
 
 test('1. elke as heeft een bron die bestaat', () => {

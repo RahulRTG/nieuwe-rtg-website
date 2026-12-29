@@ -104,6 +104,7 @@
     catch (fout) { melding(fout.message); } finally { knop.disabled = false; }
   });
   root.addEventListener('submit', async function (e) {
+    if (e.target.id === 'drIntrekForm') { e.preventDefault(); return w.DecisionRoomBesluit.trekIn(e.target, gekozenId, api, melding, async function () { await laad(); open('besluit'); }); }
     if (e.target.id !== 'drBesluitForm') return; e.preventDefault();
     var fd = new FormData(e.target), reden = String(fd.get('reden') || '').trim();
     if (!reden) { melding('Leg kort vast waarom u deze keuze maakt.'); e.target.elements.reden.focus(); return; }

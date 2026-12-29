@@ -118,7 +118,7 @@ module.exports = (kern) => {
       kaartVan: id => buitenshuis.bestelProduct(kaart.find(x => x.id === id))
     });
     if (uit.error) { await claim.geefTerug(); return stuur(res, uit); }
-    if (uit.herhaald && !orderlaag.idemHalf(s.code, b.idem)) return res.json(uit);
+    if (uit.herhaald && !(orderlaag.herhaling.vind(s.code, b.idem) || {}).half) return res.json(uit);
 
     /* Nu pas het tijdslot. Lukt dat niet, dan staat de bestelling er wel maar
        zonder tijd -- en het antwoord zegt welk slot wel kan. Terugdraaien van
@@ -129,7 +129,7 @@ module.exports = (kern) => {
       const minuten = Math.max(5, Math.min(120, (rek.regels || []).length * 5));
       slot = bezorglaag.reserveerSlot(s.code, { datum: b.datum, tijd: b.tijd, minuten });
       if (slot.error) {
-        orderlaag.zetIdemHalf(s.code, b.idem, true); // met een andere tijd maakt dezelfde knop haar af
+        orderlaag.herhaling.zetHalf(s.code, b.idem, true); // met een andere tijd maakt dezelfde knop haar af
         werkStaat();
         return res.status(slot.status || 409).json(Object.assign({}, slot,
           { bestellingStaat: true, rekeningId: rek.id,
@@ -155,7 +155,7 @@ module.exports = (kern) => {
     zetKorting(rek, voorbeeld);
     rek.prijsversie = voorbeeld.prijsversie;
     zetBetaalwijze(rek, b.betalingWijze); // en daarmee of de keuken al mag beginnen
-    orderlaag.zetIdemHalf(s.code, b.idem, false);
+    orderlaag.herhaling.zetHalf(s.code, b.idem, false);
     orderlaag.audit(rek, { actor: handle, bron: 'gast', apparaat: schoon(b.apparaat, 40) || null,
       wat: kanaal, naar: (b.tijd || 'zonder tijd') });
     kern.save();

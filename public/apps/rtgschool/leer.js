@@ -94,7 +94,8 @@
             '<span class="rij">' +
             (doel.behaald ? '<button class="knop stil h-chip" data-waarom="' + esc(doel.id) + '">Waarom?</button>' : '') +
             '<button class="knop stil h-chip" data-les="' + esc(doel.id) + '">Les</button>' +
-            '<button class="knop h-chip" data-oefen="' + esc(doel.id) + '">Oefenen</button></span></div>' +
+            (doel.oefenbaar === false ? '<span class="h-meta">met een opdracht van je leraar</span>'
+              : '<button class="knop h-chip" data-oefen="' + esc(doel.id) + '">Oefenen</button>') + '</span></div>' +
             '<div class="leeg" id="waarom-' + esc(doel.id).replace(/[^A-Za-z0-9-]/g, '_') + '" hidden></div>';
         }).join('');
       }).join('') || '<div class="leeg">Voor deze keuze staat er nog geen leerlijn klaar.</div>';
@@ -111,7 +112,7 @@
      geeft het antwoord: het bewijs zelf, op volgorde, met wie het zag. Er komt
      geen cijfer uit en er wordt niets vergeleken met een ander. */
   var BEWIJSNAAM = { oefening: 'Zelf geoefend', huiswerk: 'Oefen-huiswerk', praktijk: 'Praktijkopdracht',
-    toets: 'Toets op school', observatie: 'Gezien door een leraar' };
+    toets: 'Toets op school', opdracht: 'Opdracht op school', observatie: 'Gezien door een leraar' };
 
   async function toonBewijs(doelId) {
     var vak = document.getElementById('waarom-' + doelId.replace(/[^A-Za-z0-9-]/g, '_'));
@@ -157,6 +158,8 @@
       document.getElementById('lesInhoud').innerHTML = '<b>' + esc(d.doel.naam) + '</b> (' + esc(d.doel.vak) + ')' +
         '<p id="lesTekst" class="leer-les-tekst" >' + esc(d.doel.les) + '</p>' +
         (uitleg ? '<div class="rij h-mt50"><span class="sec leer-uitleg-kop" >Leg anders uit</span>' + uitleg + '</div>' : '') +
+        (d.doel.maken ? '<div class="sec h-mt80">Zo laat je het zien</div><p>' + esc(d.doel.maken.opdracht) + '</p>' +
+          '<p class="leeg">Hier let je leraar op: ' + esc(d.doel.maken.punten.join('; ')) + '. Lever het in als je leraar de opdracht klaarzet.</p>' : '') +
         (onder ? '<div class="sec h-mt80">Wat hier onder ligt</div>' + onder +
           ((d.ontbreekt || []).length
             ? '<p class="leeg">Hiervan staat nog open: ' + esc(d.ontbreekt.map(function (x) { return x.naam; }).join(', ')) +

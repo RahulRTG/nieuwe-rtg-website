@@ -3,12 +3,12 @@
  "uitleg": "Lezers van bewijs- en gezagsstate die een ONLEESBAAR bestand als een AFWEZIG bestand behandelen. Bewijs kent drie toestanden (bestaat+geldig, bestaat+ongeldig, bestaat niet) en een catch die op null valt, maakt van de tweede de derde -- en leeg betekent in dit huis bijna overal \"geen beperking\". De spiegel van STILSPOOR.json: die meet schrijvers wier falen wordt opgegeten, deze meet lezers die het onderscheid verliezen. Nooit optellen.",
  "grens": "Lexicaal, dus een ONDERGRENS: de werkelijke schuld is minstens dit. server/ en scripts/ worden nooit opgeteld -- daar staat een handeling tegenover een meting. `smeltSamen` mag alleen dalen, `bewijslezingen` alleen stijgen: een schuld die daalt doordat de meter blind wordt, is de gevaarlijkste vorm van vooruitgang.",
  "stempel": {
-  "op": "2026-12-29T00:36:56.543Z",
-  "commit": "3fdc44d136",
+  "op": "2026-12-29T03:54:50.684Z",
+  "commit": "24791f4004",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 0,
   "instrument": "scripts/stillezing.js",
-  "node": "v26.15.1"
+  "node": "v22.23.5"
  },
  "gemeten": {
   "server": {
@@ -21,12 +21,12 @@
    "anders": 1
   },
   "scripts": {
-   "bewijslezingen": 190,
-   "metVanger": 111,
+   "bewijslezingen": 194,
+   "metVanger": 114,
    "smeltSamen": 1,
-   "zegtHet": 18,
+   "zegtHet": 20,
    "onderscheidt": 8,
-   "gooit": 61,
+   "gooit": 62,
    "anders": 23
   }
  },
@@ -90,7 +90,7 @@
    },
    {
     "bestand": "server/routes/office/register.js",
-    "regel": 99,
+    "regel": 94,
     "leest": [
      "WAAROM.json"
     ],
@@ -160,15 +160,6 @@
     "soort": "onderscheidt"
    },
    {
-    "bestand": "scripts/bewijsladder.js",
-    "regel": 429,
-    "leest": [
-     "BEWIJSLADDER.json",
-     "LADDER.json"
-    ],
-    "soort": "gooit"
-   },
-   {
     "bestand": "scripts/bewijsmatrix.js",
     "regel": 362,
     "leest": [
@@ -202,7 +193,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3160,
+    "regel": 3174,
     "leest": [
      "BELOFTE.json"
     ],
@@ -210,7 +201,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3374,
+    "regel": 3388,
     "leest": [
      "APPWERKT.json"
     ],
@@ -218,7 +209,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 3487,
+    "regel": 3501,
     "leest": [
      "SLO.json"
     ],
@@ -226,7 +217,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 4920,
+    "regel": 4975,
     "leest": [
      "MUTATIECONTRACT.json"
     ],
@@ -234,7 +225,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5424,
+    "regel": 5479,
     "leest": [
      "APPWERKT.json",
      "MUTATIECONTRACT.json"
@@ -243,7 +234,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5695,
+    "regel": 5750,
     "leest": [
      "TEKSTOPPERVLAK.json"
     ],
@@ -251,7 +242,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5871,
+    "regel": 5926,
     "leest": [
      "EERSTEMINUUT.json"
     ],
@@ -259,7 +250,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 5884,
+    "regel": 5939,
     "leest": [
      "NORM.json"
     ],
@@ -267,7 +258,7 @@
    },
    {
     "bestand": "scripts/check.js",
-    "regel": 6099,
+    "regel": 6154,
     "leest": [
      "APPWERKT.json"
     ],
@@ -283,7 +274,7 @@
    },
    {
     "bestand": "scripts/controls.js",
-    "regel": 275,
+    "regel": 261,
     "leest": [
      "CONTROLS.json"
     ],
@@ -307,7 +298,7 @@
    },
    {
     "bestand": "scripts/deltapoort.js",
-    "regel": 181,
+    "regel": 157,
     "leest": [
      "NORM.json"
     ],
@@ -532,7 +523,7 @@
    },
    {
     "bestand": "scripts/herstelproef.js",
-    "regel": 559,
+    "regel": 563,
     "leest": [
      "IDEMPROEF.json"
     ],
@@ -644,10 +635,34 @@
     "soort": "anders"
    },
    {
+    "bestand": "scripts/lib/machinepaar-meten.js",
+    "regel": 42,
+    "leest": [
+     "LAATSTE_METING.json"
+    ],
+    "soort": "zegtHet"
+   },
+   {
     "bestand": "scripts/lib/staatproef.js",
     "regel": 103,
     "leest": [
      "IDEMBESLUIT.json"
+    ],
+    "soort": "gooit"
+   },
+   {
+    "bestand": "scripts/lib/voorbereidingsslot.js",
+    "regel": 50,
+    "leest": [
+     "eigenaar.json"
+    ],
+    "soort": "gooit"
+   },
+   {
+    "bestand": "scripts/lib/voorbereidingsslot.js",
+    "regel": 93,
+    "leest": [
+     "eigenaar.json"
     ],
     "soort": "gooit"
    },
@@ -919,6 +934,14 @@
     "soort": "gooit"
    },
    {
+    "bestand": "scripts/slotsuite.js",
+    "regel": 1872,
+    "leest": [
+     "toetsduur"
+    ],
+    "soort": "zegtHet"
+   },
+   {
     "bestand": "scripts/staatproef-route.js",
     "regel": 159,
     "leest": [
@@ -936,7 +959,7 @@
    },
    {
     "bestand": "scripts/test-runner.js",
-    "regel": 454,
+    "regel": 461,
     "leest": [
      "SUITE.json"
     ],
@@ -952,7 +975,7 @@
    },
    {
     "bestand": "scripts/veranderbereik.js",
-    "regel": 755,
+    "regel": 759,
     "leest": [
      "VERANDERBEREIK-RONDE.json"
     ],
@@ -992,7 +1015,7 @@
    },
    {
     "bestand": "scripts/wekkers.js",
-    "regel": 122,
+    "regel": 121,
     "leest": [
      "ACTIVERING.json"
     ],

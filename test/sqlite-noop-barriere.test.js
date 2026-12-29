@@ -12,7 +12,7 @@ function setup(t) {
     if (this !== p.conn && /wal_checkpoint/i.test(sql)) checkpoints.push(sql);
     return prepare.call(this, sql);
   });
-  require('../server/db/sqlite').loadSqlite();
+  p.db.data = require('../server/db/sqlite').loadSqlite();
   assert.ok(writer); exec.call(writer, 'PRAGMA busy_timeout=0');
   return { ...p, writer, checkpoints };
 }

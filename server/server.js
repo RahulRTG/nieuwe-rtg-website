@@ -38,17 +38,9 @@ const { db, load, save, bijeen, inBundel, persistentieStand, bewerkCollectie, le
    datamigratie nog niet gecommitte is. Verkeer blijft dan dicht; een groene
    motorstatus alleen is geen groene applicatiestatus. */
 const { opslagKlaar, migreerLokaleToegang, startPostgresMetToegang } =
-  require('./opzet/toegangsmigraties')({
-    store: STORE, motorKlaar: opslagMotorKlaar,
-    accountsKlaar: () => accounts.postgresKlaar(), startPostgres,
-    salon: () => salonClaimcode.migreerAlles(),
-    samen: () => kern.samenRtf.migreerAlles(),
-    boarding: () => kern.lucht.migreerBoardingPasses(),
-    werk: () => kern.bedrijf.migreerSleutels(bewerkCollectie),
-    woorden: () => kern.swMigreer(),
-    stemmen: () => stemgeheimOvergang(),
-    partner: () => kern.partnerOudeCodes.migreerOudeCodes()
-  });
+  require('./opzet/toegangsmigraties')({ store: STORE, motorKlaar: opslagMotorKlaar, startPostgres,
+    ...require('./opzet/toegangsmigratie-bronnen')({ kernVan: () => kern, salonVan: () => salonClaimcode,
+      accountsVan: () => accounts, db, bewerkCollectie }) });
 const i18n = require('./translate');
 const accounts = require('./accounts');
 const eigenaar = require('./eigenaar');
@@ -72,7 +64,7 @@ const { AI_TONE, maakAi } = require('./kern/ai');
 const { SHIFT_NAMES, maakPersoneel } = require('./kern/personeel');
 const { HK_STATUSES, POS_METHODS, DOOR_RELOCK_MS, TABLE_STATUSES, ZAAK_OPTIES, maakLeverancier } = require('./kern/leverancier');
 const { maakLid } = require('./kern/lid');
-const { MELDING_SCOPES, maakErvaring } = require('./kern/ervaring');
+const { maakErvaring } = require('./kern/ervaring');
 const { RETAIL_MATEN, RETAIL_SEIZOENEN, maakRetail } = require('./kern/retail');
 const { maakGroothandel } = require('./kern/groothandel');
 const { maakModebezorg } = require('./kern/modebezorg');
@@ -462,25 +454,11 @@ function demoLidInhoud() {
   };
 }
 
-
-
-
-/* Na een reactie/DM van een hoger lid op een RTG-post: leg het contact vast. */
-
-/* ---------- state per gebruiker ---------- */
-
-/* Startinhoud voor een nieuw account: een eigen kopie van de voorbeeldreis en
-   -facturen, zodat elk lid zijn eigen boekingen/betalingen heeft (wat de één
-   betaalt, verandert niets bij de ander). */
-
-
-// De sollicitaties van dit lid, over alle partners heen, nieuwste eerst.
-
 /* ---------- endpoints ---------- */
 
 require('./opzet/beschikbaarheidsroutes')({ app, testomgeving, anthropic, betaal, dataBeschikbaar: opstartOpslag.beschikbaar, clusterStand: opstartOpslag.cluster, opslagKlaar, pgPoolStatus, STORE, postgresSchrijfStand });
 
-const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, backupData: () => backupData() });
+const { CLUSTER_KEY } = require('./opzet/clusterbesturing')({ app, veiligGelijk, db, load, migreerLokaleToegang, initRealtime, startSqliteSync, backupData: () => backupData() });
 
 /* ---------- echte accounts (registreren / inloggen) ---------- */
 
@@ -588,10 +566,9 @@ const creator = require('./kern/creator').maakCreator({ db, save, bijeen, inBund
 // leveranciers, plus oproepen voor content creators.
 const samenwerking = require('./kern/samenwerking').maakSamenwerking({ db, save, bijeen, inBundel, crypto, findSupplier, notifySupplier, sseToSupplier, schoon,
   facturatie: () => facturatie });
-// De centrale facturatielaag (kern/facturatie.js): bij elke verkoop/dienst/verhuur
-// automatisch EGn tweezijdige factuur die beide partijen in de app zien, plus een
-// AI-factuurtool. Alle apps haken hierop in.
-const facturatie = require('./kern/facturatie').maakFacturatie({ db, save, bijeen, inBundel, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon, automatisering });
+// Alle apps gebruiken kern/facturatie.js: één tweezijdige factuur per
+// verkoop/dienst/verhuur, zichtbaar voor beide partijen, plus de AI-factuurtool.
+const facturatie = require('./kern/facturatie').maakFacturatie({ db, save, bewerkCollectie, bijeen, inBundel, crypto, findSupplier, keyVanCodenaam, notify, notifySupplier, sseToCustomer, sseToSupplier, factuur, anthropic, schoon, automatisering });
 // De handelsketen (kern/handelsketen.js): een weg waarlangs ELKE zaak met elke
 // andere zaak zaken doet -- aanvraag, offerte, gunning, planning, levering,
 // factuur, betaling. Vervangt op termijn de veertien losse aanvraagcollecties.
@@ -608,7 +585,7 @@ const { codenaamVan, zijnVrienden } = sociaal;
 lidDeps.zijnVrienden = zijnVrienden;
 // Basisagenda en kalender delen dezelfde domeinlezers en sociale codenamen.
 const agenda = require('./kern/agenda-samenstelling')({
-  db, save, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, boekingenVanKlant,
+  db, save, bijeen, inBundel, crypto, anthropic, schoon, keyVanCodenaam, codenaamVan, sseToCustomer, boekingenVanKlant, opslagKlaar,
   reserveringenVanKlant: key => mijnReserveringen(key, Infinity) });
 /* Notities & Taken (kern/notities.js): het bord met notities en lijstjes.
    Krijgt de agenda mee, want een notitie met datum en tijd wordt een
@@ -904,7 +881,7 @@ const {
    ticketsVoorSlot, optieAan en zijnVrienden meeneemt. */
 const {
   reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
-  tafelplanning, reserveringTafel, reserveringKomst, walkIn,
+  tafelplanning, reserveringTafel, reserveringKomst, walkIn, tafelHerstel,
   annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
   betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet,
@@ -920,6 +897,7 @@ const {
      annuleerlaag heeft hem nodig om een betaalde annulering ECHT terug te
      boeken. Laat gebonden, net als de gedekte tafel hierboven. */
   payVan: () => kern.pay,
+  vakwerkVan: () => kern.vakwerk,
   /* codenaamVan hoort erbij: het geld van een verzilverde punt gaat naar de
      WALLET van dit lid, en die hangt aan de codenaam. */
   codenaamVan
@@ -1115,7 +1093,7 @@ const { maakSettlement } = require('./kern/settlement');
    (kernlaag), maar deze functie draait pas als er een webhook binnenkomt -- dan
    staat hij er. Sinds MONEY-012 alleen nog voor oude kaartWachtend-rijen. */
 const settleFactuur = maakSettlement({ db, save, accounts, fonds, log, dpRegistreerMunt, dpRegistreerBevestigd,
-  naAbonnementsbetaling: (ctx) => kern.aanmeldingen.automatisch.afgewikkeld(ctx.accountId, ctx.contractId, ctx.termijn),
+  naAbonnementsbetaling: (ctx) => kern.pasAfgewikkeld(ctx), // met de maandgift erachter (kern/maandgift-haak.js)
   payOplaadAfronden: (a) => (kern.pay && kern.pay.oplaadAfronden ? kern.pay.oplaadAfronden(a) : null),
   // bevestigt het IBAN waarvandaan is opgeladen, zodat de wachttijd op DIE rekening vervalt
   payIbanBevestigd: (a) => (kern.pay && kern.pay.ibanBevestigd ? kern.pay.ibanBevestigd(a) : null) });
@@ -1469,11 +1447,11 @@ const kern = {
   ...require('./opzet/gastentoegang')({
     ervaring: {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
-      reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
+      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
       mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,
-      zetVoorkeur, MELDING_SCOPES
+      zetVoorkeur
     },
     paspoort: {
       paspoortStatus, paspoortVraag, paspoortBeslis, paspoortTrekIn, paspoortBekijk, paspoortIncident,
@@ -1631,10 +1609,9 @@ require('./opzet/kernlaag7')(kern, hulp);
 require('./opzet/kernlaag7b')(kern, hulp);   // de routers ophangen; zie de kop daar waarom dat NA alle Object.assign moet
 
 /* JSON/SQLite/geheugen geladen: oude kale codes (Salon, Samen, boarding,
-   WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen met een mens eraan weg vóór verkeer; lokaal synchroon of niet starten. */
+   WerkOS, sleutelwoorden, B21 partnerpersoneel) en stemmen op naam weg vóór verkeer; lokaal synchroon of niet starten. */
 /* Een losse server migreert vóór listen(); een trio-standby pas in
    /api/cluster/promote, na zijn verse load() (fail-closed, geen crashlus). */
-const stemgeheimOvergang = require('./opzet/stemgeheim-overgang')({ verzamelingen: () => db.data, bewerkCollectie, merk: accounts.merkVoor, veeg: require('./db/sqlite').veegSqlite });
 if (STORE !== 'postgres' && db.writable) migreerLokaleToegang();
 
 /* DE TWEE SLOTEN OP PUBLIEK VERKOPEN, aan de commerce-laag gegeven als LEZERS.

@@ -36,7 +36,7 @@ function wire(bewerkCollectie) { ledger.wire({ txStaartNa, bewerkCollectie }); }
    allebei customerKey. Een directe betaling draagt `key`, en dan wijst de ene
    kopie een klant aan waar de andere er geen ziet: de RAM-index vindt de
    betaling wel en het grootboek niet, of andersom. */
-const { NAMEN, klantVan: txKlantVan, sleutelVan: txSleutelVan } = require('./collecties');
+const { NAMEN, klantVan: txKlantVan, sleutelVan: txSleutelVan, behoudInVenster } = require('./collecties');
 const txStaat = Object.fromEntries(NAMEN.map(n => [n, null]));
 function txBouw(naam) {
   const arr = db.data[naam] || [];
@@ -99,12 +99,11 @@ function txVoegToe(naam, t, opties) {
      de rij raakt een andere tabel en stond anders ook na een mislukte commit --
      de sloophamer telde zo een 503-bestelling mee. Zonder context: direct. */
   if (ledger.actief() && !verzoekcontext.haakNaCommit(() => ledger.zet(naam, t))) ledger.zet(naam, t);
-  // Begrensde collecties (boekingen): pas kappen als de grens echt overschreden
-  // is, in plaats van bij elke toevoeging een kopie te slicen zoals voorheen.
-  // Met een actief grootboek kapt de veegronde (die de staart eerst veilig
-  // wegschrijft) -- dan verdwijnt er niets meer stilletjes.
+  // Alleen uitzetbare collecties kappen. Een archiefkopie vervangt geen geladen
+  // boeking voor de bestaande domeinlezers; hun behoudcontract staat centraal.
+  // Met een actief grootboek archiveert de veegronde vóór het verwijderen.
   const cap = opties && opties.cap;
-  if (cap && !ledger.actief() && arr.length > cap) {
+  if (cap && !behoudInVenster(naam) && !ledger.actief() && arr.length > cap) {
     const weg = arr.slice(cap);
     if (bewaarStaart(naam, weg)) { arr.length = cap; if (!lui) txBouw(naam); }
   }
@@ -131,9 +130,12 @@ const namen = require('./namen')({ txMetRef, txVanKlant, txVanZaak, txVoegToe })
 module.exports = {
   wire, initLedger: ledger.initLedger, initLedgerSqlite: ledger.initLedgerSqlite,
   afrondLedger: ledger.afrondLedger, vensterTopUp: ledger.vensterTopUp,
+  resetLedgerStart: ledger.resetLedgerStart, ledgerStartKlaar: ledger.ledgerStartKlaar,
+  ledgerStartGeneratie: ledger.ledgerStartGeneratie, controleerLedgerStart: ledger.controleerLedgerStart,
   ...namen,
   txStaartNa, txVerwijder,
   txLedgerActief: ledger.txLedgerActief, txLedgerVanKlant: ledger.txLedgerVanKlant,
+  txLedgerAlles: ledger.txLedgerAlles, txLedgerSchrijf: ledger.txLedgerSchrijf, txZonderVeeg: ledger.txZonderVeeg,
   txLedgerVanZaak: ledger.txLedgerVanZaak, txLedgerTel: ledger.txLedgerTel,
   txLedgerAantal: ledger.txLedgerAantal, txVeegNu: ledger.txVeegNu,
   checkpointGrootboek: ledger.checkpointGrootboek

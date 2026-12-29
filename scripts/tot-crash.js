@@ -38,26 +38,24 @@
    Draai: node scripts/tot-crash.js   (env: TOTCRASH_RONDES, TOTCRASH_RONDE_MS,
    TOTCRASH_WERKERS, TOTCRASH_MAX_WERKERS, TOTCRASH_SEED, TOTCRASH_PORT). */
 'use strict';
-const { start: wegwerp } = require('./lib/wegwerpserver');
-const fs = require('fs'), os = require('os'), path = require('path');
+const { start: wegwerp, proefmap } = require('./lib/wegwerpserver');
+const fs = require('fs'), path = require('path');
 const http = require('http');
 const { beoordeelRonde } = require('./lib/verzadiging');
 
 const ROOT = path.join(__dirname, '..');
 const PORT = Number(process.env.TOTCRASH_PORT || 4091);
-const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-totcrash-'));
+const { wortel: PROEFMAP, datamap: TMP, log: SRVLOG, gc: GC_OUT } = proefmap('totcrash');
 const RONDES = Number(process.env.TOTCRASH_RONDES || 14);
 const RONDE_MS = Number(process.env.TOTCRASH_RONDE_MS || 9000);
 const BASIS = Number(process.env.TOTCRASH_WERKERS || 8);
 const MAX_WERKERS = Number(process.env.TOTCRASH_MAX_WERKERS || 1500);
-const SRVLOG = path.join(TMP, 'server.log');
 /* De ondergrond wordt NIET geraden maar afgeleid uit dezelfde schakelaar die
    de server gebruikt, precies zoals scripts/beproeving.js dat doet. */
 const DB = process.env.DATABASE_URL || process.env.PG_URL || '';
 const MODUS = DB ? 'postgres' : 'sqlite';
 /* Zonder wachtwoord: dit gaat naar een log dat mensen delen. */
 const DBNAAM = DB ? (String(DB).split('/').pop() || '').split('?')[0] : null;
-const GC_OUT = path.join(TMP, 'gc.json');
 
 let RNG = (Number(process.env.TOTCRASH_SEED) || 987654321) >>> 0;
 function rng() { RNG |= 0; RNG = (RNG + 0x6D2B79F5) | 0; let t = Math.imul(RNG ^ (RNG >>> 15), 1 | RNG); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
@@ -70,6 +68,10 @@ function rij(k, v) { console.log('  ' + String(k).padEnd(40) + ' \x1b[36m' + v +
 /* ---------- http ---------- */
 const agent = new http.Agent({ keepAlive: true, maxSockets: 4096 });
 function verzoek(method, pad, token, body, timeoutMs) {
+  /* http.request maakt van een ontbrekende methode stilzwijgend GET. Dit harnas
+     las een veld dat niet bestond en bestookte zo wekenlang elk POST-adres met
+     GET: overal 404, en dus "geen crash". Liever hard stoppen dan zo groen. */
+  if (!method) throw new Error('verzoek zonder methode: ' + pad);
   return new Promise(resolve => {
     let data = null;
     try { data = method === 'GET' ? null : JSON.stringify(body === undefined ? {} : body); }
@@ -115,10 +117,10 @@ function alleRoutes() {
   for (const f of files) {
     const txt = fs.readFileSync(f, 'utf8'); let m;
     while ((m = re.exec(txt))) {
-      const method = m[1].toUpperCase(); let pad = m[2];
+      const methode = m[1].toUpperCase(); let pad = m[2];
       if (/\/stream|\/sse|events$/.test(pad) || pad.startsWith('/api/test/') || pad === '/api/health' || pad === '/api/ready') continue;
       pad = pad.replace(/:([a-zA-Z0-9_]+)/g, 'x1');
-      set.set(method + ' ' + pad, { method, pad, rol: rol[m[3]] || 'open', schakel: isSchakel(pad) });
+      set.set(methode + ' ' + pad, { methode, pad, rol: rol[m[3]] || 'open', schakel: isSchakel(pad) });
     }
   }
   return [...set.values()];
@@ -128,13 +130,23 @@ function alleRoutes() {
 const EMO = '😀🎉💥🔥🤡🍕🚀💩👻🥶🦄🌈';
 const emoji = n => { let s = ''; for (let i = 0; i < n; i++) s += EMO[rint(EMO.length)]; return s; };
 const diep = n => { let o = {}, c = o; for (let i = 0; i < n; i++) { c.x = {}; c = c.x; } c.eind = 1; return o; };
+/* De lijsten en objecten hieronder nesten, en hun lengte groeit per ronde. Zonder
+   grens groeit het product mee: vanaf ronde 7 bouwde een enkel lijf gigabytes en
+   viel het HARNAS om op zijn heap, terwijl de server 140 MB gebruikte. Elk lijf
+   krijgt daarom een vast budget aan tekens; is het op, dan blijven de resterende
+   velden klein. Diepte, vorm en gigastrings blijven gewoon bestaan. */
+const LIJF_BUDGET = 1000000;
+let budget = LIJF_BUDGET;
+function lijf(sch) { budget = LIJF_BUDGET; return body(0, sch); }
 function waarde(d, sch) {
+  budget -= 16;
+  if (budget <= 0) return 1;
   if (d > 4) return rkeuze([1, 'x', true, null]);
   switch (rint(15)) {
     case 0: return emoji(rint(30) + 1);
     case 1: return '𝕏' + emoji(3) + ' <script>alert(1)</script>';
     case 2: return "'; DROP TABLE member_dir;-- " + emoji(2);
-    case 3: return 'A'.repeat(Math.min(2000000, 2000 * (sch + 1) * (1 + rint(4)))); // gigastring groeit per ronde
+    case 3: { const n = Math.min(budget, 2000 * (sch + 1) * (1 + rint(4))); budget -= n; return 'A'.repeat(n); } // gigastring groeit per ronde
     case 4: return -rint(1e9) - 1;
     case 5: return Number.MAX_SAFE_INTEGER * (rng() > 0.5 ? 1 : -1);
     case 6: return rkeuze([null, true, false, '', NaN, Infinity]);
@@ -156,6 +168,7 @@ function body(d, sch) {
 }
 
 /* ---------- de server ---------- */
+const EIGENAAR = 'eigenaar@voorbeeld.test', EIGENAAR_PW = 'tot-crash-proef';
 let child = null, gestopt = null, logOffset = 0;
 /* De gedeelde wegwerpserver (scripts/lib/wegwerpserver.js), met de eigen
    vlaggen van deze beproeving: --expose-gc + gc-hook om de heap te lezen, de
@@ -169,6 +182,9 @@ async function boot() {
     naam: 'totcrash', poort: PORT, datamap: TMP, gereed: 'ready', logFd: logfd,
     nodeArgs: ['--expose-gc', '-r', path.join(__dirname, 'gc-hook.js')],
     env: { NODE_ENV: 'test', ANTHROPIC_API_KEY: '', RTG_ENC_KEY: '', DEMO_SUPPLIER: 'KIKUNOI',
+      /* Zonder de demostand weigert de server elke inlog hieronder, en dan meet dit
+         harnas alleen de voordeur. Zelfde stand als scripts/beproeving.js. */
+      RTG_DEMO: '1', OFFICE_CODE: 'RTG-OFFICE', RTG_OWNER_EMAIL: EIGENAAR, DEMO_PASS: EIGENAAR_PW,
       LOG_LEVEL: 'error', RTG_GC_OUT: GC_OUT, NODE_OPTIONS: '--max-old-space-size=2048' },
     wachtMs: 75000
   });
@@ -215,14 +231,19 @@ function nieuweFouten() {
 }
 
 async function tokens() {
-  const T = { member: [null], supplier: [null], office: [null], open: [null] };
-  try { const a = (await post('/api/login', { tier: 'rtg' })).data.token, b = (await post('/api/login', { tier: 'business' })).data.token; T.member = [a, b].filter(Boolean); } catch (e) {}
-  try { T.supplier = [(await post('/api/supplier/login', { username: 'rahul', password: 'Imran' })).data.token].filter(Boolean); } catch (e) {}
-  try { T.office = [(await post('/api/office/login', { code: 'RTG-OFFICE' })).data.token].filter(Boolean); } catch (e) {}
-  if (!T.member.length) T.member = [null];
-  if (!T.supplier.length) T.supplier = [null];
-  if (!T.office.length) T.office = [null];
-  return T;
+  const haalToken = async (pad, lijf, token) => (await post(pad, lijf, token)).data.token;
+  return {
+    member: [await haalToken('/api/login', { tier: 'rtg' }), await haalToken('/api/login', { tier: 'business' })].filter(Boolean),
+    supplier: [await haalToken('/api/supplier/login', { username: 'rahul', password: EIGENAAR_PW })].filter(Boolean),
+    office: [await haalToken('/api/office/login', { code: 'RTG-OFFICE' })].filter(Boolean),
+    open: [null]
+  };
+}
+/* De schakelkast gaat alleen open voor de eigenaar op naam, in zijn kantoorrol. */
+async function allesAan() {
+  const lid = (await post('/api/auth/login', { login: EIGENAAR, password: EIGENAAR_PW, pasApp: 'business' })).data.token;
+  const baas = lid && (await post('/api/account/start', { rol: 'kantoor' }, lid)).data.token;
+  return (await post('/api/office/boardroom/alles', { aan: true }, baas)).status;
 }
 
 /* ---------- de gezondheids-poort tussen de rondes ---------- */
@@ -244,7 +265,7 @@ async function leeft() { for (let i = 0; i < 6; i++) { const r = await verzoek('
    crash-jacht (een server opzetten en bestoken) zodra iets dit bestand
    require't -- een laadcontrole deed precies dat en liet een server achter.
    Zelfde wacht als de andere instrumenten. */
-if (require.main !== module) { module.exports = {}; return; }
+if (require.main !== module) { module.exports = { alleRoutes, lijf, verzoek, LIJF_BUDGET }; return; }
 
 (async () => {
   kop('TOT CRASH -- escalerende bug-jager (' + MODUS + ', seeded)');
@@ -253,13 +274,29 @@ if (require.main !== module) { module.exports = {}; return; }
   await boot();
   const routes = alleRoutes();
   const T = await tokens();
-  await post('/api/office/boardroom/alles', { aan: true }, T.office[0]); // alles aan: raak de echte logica, niet de feature-poort
-  const office = T.office[0];
+  /* Een rol zonder sessie stil overslaan maakte van deze proef een test van de
+     voordeur. Geen sessie of geen schakelkast is nu een kapotte proef (code 2). */
+  const leeg = ['member', 'supplier', 'office'].filter(rol => !T[rol].length);
+  if (leeg.length) throw new Error('geen sessie voor: ' + leeg.join(', ') + ' -- deze proef zou alleen de voordeur meten');
+  const kast = await allesAan(); // raak de echte logica, niet de feature-poort
+  if (kast !== 200) throw new Error('de schakelkast ging niet open (status ' + kast + ')');
+  /* De storm komt ook langs /api/logout en trekt zo zijn eigen token in. Zonder
+     verversen klopte hij daarna alleen nog op de deur: 69% van de antwoorden was
+     een 401. Zelfde weg als de Beproeving: ververs zodra de EIGEN rol 401 geeft,
+     hoogstens een keer per halve seconde. */
+  let ververst = 0, versBezig = null, versAt = 0;
+  function versNu() {
+    if (versBezig || Date.now() - versAt < 500) return versBezig;
+    versBezig = tokens().then(n => { for (const rol of ['member', 'supplier', 'office']) if (n[rol][0]) T[rol] = n[rol]; ververst++; })
+      .finally(() => { versBezig = null; versAt = Date.now(); });
+    return versBezig;
+  }
   rij('endpoints uit de bron', nl(routes.length));
   rij('rollen', 'member ' + T.member.length + ' / supplier ' + T.supplier.length + ' / office ' + T.office.length + ' / open');
-  const g0 = await geldKlopt(office); rij('geld bij start', g0.ok ? 'klopt' : g0.wat);
+  const g0 = await geldKlopt(T.office[0]); rij('geld bij start', g0.ok ? 'klopt' : g0.wat);
   logOffset = (() => { try { return fs.statSync(SRVLOG).size; } catch (e) { return 0; } })();
 
+  const antwoorden = new Map(); // status -> aantal: laat zien of de druk de routes ook RAAKT
   const ooit5xx = new Map(); // pad -> { n, sample }  (ECHTE serverfouten: 500/502/504)
   let heapBasis = null, totaalReq = 0, breuk = null, piekWerkers = 0, totaalShed = 0;
   /* De verzadigingspoort. piekReq is de hoogste doorvoer die dit harnas ooit
@@ -278,14 +315,16 @@ if (require.main !== module) { module.exports = {}; return; }
       while (Date.now() < eind && !gestopt) {
         const rt = routes[rint(routes.length)];
         // juiste rol + soms bewust de verkeerde rol (rol-scheiding onder druk)
-        const rolPool = rng() < 0.75 ? T[rt.rol] : rkeuze([T.member, T.supplier, T.office, T.open]);
+        const eigen = rng() < 0.75;
+        const rolPool = eigen ? T[rt.rol] : rkeuze([T.member, T.supplier, T.office, T.open]);
         const tk = rkeuze(rolPool.length ? rolPool : T.open);
-        const b = rt.schakel ? { aan: true } : (rt.methode === 'GET' ? null : body(0, r));
+        const b = rt.schakel ? { aan: true } : (rt.methode === 'GET' ? null : lijf(r));
         const st = await verzoek(rt.methode, rt.pad, tk, b);
-        req++;
+        req++; antwoorden.set(st.status, (antwoorden.get(st.status) || 0) + 1);
         // 503 = De Wacht die onder de flood bewust load afwerpt ("kom zo terug") --
         // dat is JUIST gedrag (zelfbescherming), geen bug. Alleen 500/502/504 zijn
         // echte serverfouten die we als kandidaat-bug rapporteren.
+        if (st.status === 401 && eigen && rt.rol !== 'open') versNu();
         if (st.status === 503) shed++;
         else if (st.status >= 500) { fault++; const e = ooit5xx.get(rt.pad) || { n: 0, sample: null }; e.n++; if (!e.sample) { try { e.sample = JSON.stringify(b).slice(0, 200); } catch (x) { e.sample = '<onserialiseerbaar>'; } } ooit5xx.set(rt.pad, e); }
         else if (st.status === 0) geen++;
@@ -299,7 +338,8 @@ if (require.main !== module) { module.exports = {}; return; }
     if (!(await leeft())) { breuk = { wat: 'DE SERVER HANGT (/api/ready antwoordt niet meer)', ronde: r }; break; }
     const fout = nieuweFouten();
     if (fout.length) { breuk = { wat: 'ONAFGEVANGEN FOUT in het serverlog', ronde: r, log: fout }; break; }
-    const geld = await geldKlopt(office);
+    await versNu(); // de geldpoort hieronder vraagt een geldige kantoorsessie
+    const geld = await geldKlopt(T.office[0]);
     if (!geld.ok) { breuk = { wat: 'GELD KLOPT NIET MEER: ' + geld.wat, ronde: r }; break; }
     const { heap, lusMs } = await meetServer(); if (heapBasis == null) heapBasis = heap;
     // lek: heap-na-GC ruim boven de startvloer terwijl de druk terugviel naar rust
@@ -336,6 +376,9 @@ if (require.main !== module) { module.exports = {}; return; }
   rij('piek-werkers gevraagd', nl(piekWerkers));
   rij('piek-werkers die AANKWAMEN', nl(piekDrukWerkers) + (piekDrukWerkers < piekWerkers ? '  <- dit is de druk die de server werkelijk heeft gezien' : ''));
   rij('verzoeken totaal', nl(totaalReq) + (drukReq < totaalReq ? ', waarvan ' + nl(drukReq) + ' onder echte druk' : ''));
+  rij('antwoorden per status', [...antwoorden].sort((a, b) => b[1] - a[1]).slice(0, 8)
+    .map(([c, n]) => (c || 'geen') + ': ' + Math.round(1000 * n / totaalReq) / 10 + '%').join(' | '));
+  rij('tokens ververst tijdens de storm', ververst + 'x');
   // 503-afworp is geen bug maar de immuunreactie (De Wacht) die onder de flood
   // bewust load afwerpt -- apart gerapporteerd als een GEZOND signaal.
   if (totaalShed) rij('503-lastafworp (De Wacht)', nl(totaalShed) + ' verzoeken afgeworpen onder de storm -- correct, geen bug');
@@ -349,7 +392,7 @@ if (require.main !== module) { module.exports = {}; return; }
   // TOTCRASH_KEEPLOG=1 bewaart het serverlog (met de stacktraces van elke 5xx)
   // zodat je de kandidaat-bugs kunt naspeuren; anders ruimen we netjes op.
   if (process.env.TOTCRASH_KEEPLOG === '1') rij('serverlog bewaard', SRVLOG);
-  else { try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} }
+  else { try { fs.rmSync(PROEFMAP, { recursive: true, force: true }); } catch (e) {} }
 
   if (breuk) {
     console.log('\n\x1b[1;31m[tot-crash] GEBROKEN in ronde ' + (breuk.ronde + 1) + ': ' + breuk.wat + '\x1b[0m');

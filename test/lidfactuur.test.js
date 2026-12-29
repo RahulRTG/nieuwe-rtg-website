@@ -595,21 +595,27 @@ test('8. een factuur die NIET lukt komt op het techniekbord, en trekt de betalin
   /* 3. en in geen van beide gevallen komt de fout naar buiten: de klant heeft
         betaald, en die betaling mag niet omvallen omdat de factuur hapert. */
   log.foutenReset();
-  assert.doesNotThrow(() => maakFactuurVoorLid({ boekMetCodenaam: () => { throw new Error('meteen stuk'); } })
+  await assert.doesNotReject(() => maakFactuurVoorLid({ boekMetCodenaam: () => { throw new Error('meteen stuk'); } })
     (Object.assign({ ref: 'REF-SYNC' }, bon)), 'een synchrone knal blijft binnen');
   assert.equal(log.foutenSamenvatting().totaal, 1, 'en wordt geteld');
 
-  // zonder facturatiemotor gebeurt er niets, en dat is geen fout
+  // Zonder factuureigenaar ontbreekt bevestiging. De betaling blijft verwerkt;
+  // de open factuur en de concrete herstelreden moeten zichtbaar blijven.
   log.foutenReset();
-  maakFactuurVoorLid(null)(Object.assign({ ref: 'REF-GEEN' }, bon));
-  assert.equal(log.foutenSamenvatting().totaal, 0, 'geen motor is geen storing');
+  const zonderEigenaar = await maakFactuurVoorLid(null)(Object.assign({ ref: 'REF-GEEN' }, bon));
+  assert.equal(zonderEigenaar.factuurOpen, true);
+  assert.equal(zonderEigenaar.factuur, null);
+  assert.match(zonderEigenaar.waarschuwing, /transactie blijft verwerkt.*factuur is nog niet bevestigd/);
+  const ontbreekt = log.foutenSamenvatting();
+  assert.equal(ontbreekt.totaal, 1, 'ontbrekende factuureigenaar vraagt herstel');
+  assert.match(ontbreekt.recent[0].bericht, /factuureigenaar ontbreekt/);
   log.foutenReset();
 });
 
 test('8b. de balie geeft zijn eigen koper mee, en geen route slikt een factuurfout stil in', async () => {
   // de kasklant zonder codenaam houdt zijn naam op de bon
   let gezien = null;
-  maakFactuurVoorLid({ boekMetCodenaam: async (data) => { gezien = data; return { ok: true }; } })
+  await maakFactuurVoorLid({ boekMetCodenaam: async (data) => { gezien = data; return { ok: true }; } })
     ({ supplierCode: 'X', supplierNaam: 'Zaak', codenaam: null, koper: { naam: 'Kasklant' },
       regels: [{ omschrijving: 'Koffie', aantal: 1, stuk: 3 }], methode: 'contant', ref: 'REF-BALIE' });
   assert.deepEqual(gezien.koper, { naam: 'Kasklant' }, 'de koper van de aanroeper gaat mee');
@@ -738,6 +744,57 @@ test('9. een bon die met een cadeaukaart wordt betaald: aangifte en boekhouding 
   }
 });
 
+test('9b. korting aan de kassa: de factuur is het betaalde bedrag, elk artikel houdt zijn tarief', async () => {
+  const { bonregels } = require('../server/kern/kassa/bonregels');
+  const som = (regels) => regels.reduce((n, r) => n + Math.round(r.stuk * 100) * r.aantal, 0);
+  for (const [items, totaal] of [
+    [[{ name: 'Diner', qty: 2, price: 50 }], 90], [[{ name: 'Diner', qty: 2, price: 50 }], 1],
+    [[{ name: 'A', qty: 3, price: 33.35 }, { name: 'B', qty: 7, price: 0.05 }], 77.77], [[{ name: 'A', qty: 3, price: 0 }], 10],
+    [[{ name: 'A', qty: 200, price: 9 }], 0.01], [[{ name: 'A', qty: 3, price: 1.15 }, { name: 'Gratis', qty: 1, price: 0 }], 3.47]]) {
+    const regels = bonregels(items, totaal);
+    assert.equal(som(regels), Math.round(totaal * 100), JSON.stringify(regels));
+    assert.ok(regels.every((r) => r.stuk > 0 && r.aantal > 0) && regels.length <= items.length + 1, JSON.stringify(regels));
+  }
+  const gewoon = [{ name: 'Diner', qty: 2, price: 50 }, { name: 'Wijn', qty: 1, price: 7.35 }];
+  assert.deepEqual(bonregels(gewoon, 107.35), [{ omschrijving: 'Diner', aantal: 2, stuk: 50 }, { omschrijving: 'Wijn', aantal: 1, stuk: 7.35 }],
+    'zonder korting verandert er niets');
+
+  const TMP = verseDataDir();
+  const { child, base } = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  try {
+    const mgr = await managerVan(base, 'KIKUNOI');
+    await tweeTarieven(base, mgr);
+    const lid = await bestaandLid(base);
+    const kaart = (await api(base, '/api/supplier/menu/get', { code: 'KIKUNOI' }, lid)).body.menu || [];
+    const eten = kaart.find(x => x.station !== 'bar'), bar = kaart.find(x => x.station === 'bar');
+    const vol = Math.round((eten.price * 2 + bar.price) * 100) / 100, totaal = Math.round((vol - 7.77) * 100) / 100;
+    const bon = await api(base, '/api/supplier/pos/sale', { total: totaal, method: 'contant',
+      items: [{ name: eten.name, qty: 2, price: eten.price }, { name: bar.name, qty: 1, price: bar.price }],
+      korting: { bedrag: 7.77, reden: 'vaste gast' } }, mgr);
+    assert.equal(bon.status, 200, JSON.stringify(bon.body).slice(0, 200));
+    const fac = (await wachtOpFacturen(base, mgr, bon.body.sale.id))[bon.body.sale.id];
+    assert.equal(fac.length, 1);
+    assert.equal(fac[0].totaal, totaal, 'niet meer factureren dan er is betaald');
+    assert.equal(new Set(fac[0].regels.map(r => r.btw)).size, 2, 'eten en drank houden hun eigen tarief');
+    assert.ok(fac[0].regels.every(r => r.incl > 0), 'geen regel van nul of lager: die kan niemand crediteren');
+
+    const fin = (await api(base, '/api/supplier/finance', {}, mgr)).body;
+    const op = await api(base, '/api/supplier/btw/opmaken', { periode: fin.maand }, mgr);
+    assert.equal(op.status, 200, JSON.stringify(op.body).slice(0, 200));
+    const omzet = (op.body.aangifte.tarieven || []).reduce((n, r) => n + r.omzetCenten, 0);
+    assert.equal(omzet + op.body.aangifte.verschuldigdCenten, Math.round(totaal * 100), 'de aangifte telt het betaalde bedrag');
+    const boeken = Math.round((fin.btw || []).reduce((n, r) => n + r.grondslag, 0) * 100);
+    assert.equal(omzet, boeken, 'aangifte en maandboekhouding tellen dezelfde omzet');
+    assert.equal(op.body.aangifte.verschuldigdCenten, Math.round((fin.btwTotaal || 0) * 100), 'en dezelfde btw');
+    const dag = (await api(base, '/api/supplier/dagrapport', {}, mgr)).body;
+    assert.equal(dag.omzet, totaal);
+    assert.equal(Math.round(dag.btw.reduce((n, r) => n + r.omzet, 0) * 100), Math.round(totaal * 100), 'het dagrapport rekent de btw over het betaalde bedrag');
+  } finally {
+    stop(child);
+    try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
+  }
+});
+
 /* -------------------------------------------------------------------------
    10. EEN CADEAUKAART VERKOPEN WAS NIET IDEMPOTENT (TAKEN.md 4.60)
 
@@ -785,4 +842,52 @@ test('10. een cadeaukaart verkopen met dezelfde sleutel geeft EEN kaart, geen tw
     stop(child);
     try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {}
   }
+});
+
+/* De bestelbron levert de levende order vóór save/JSON. Een serialisatie mag
+   ontbrekende inhoud niet stil wegpoetsen voordat de betaaltransactie haar
+   strenge collectiecontract leest. De geldrail zelf wordt hier niet nagebouwd. */
+for (const geval of ['gewone bestelling', 'bevestigde volwassen baliebestelling', 'ongeverifieerde baliewens']) {
+  test('Bestelbron: opslagcontract bij ' + geval, () => {
+    const bevestigd = geval === 'bevestigde volwassen baliebestelling';
+    const ongeverifieerd = geval === 'ongeverifieerde baliewens';
+    const zaak = { code: 'BRON', name: 'Bronzaak', type: 'restaurant', settings: { ordersOpen: true },
+      menu: [{ id: 'm1', name: bevestigd ? 'Drank' : 'Maaltijd', price: 12, publiekePrijs: 12,
+        station: bevestigd ? 'bar' : 'keuken', alcohol: bevestigd, allergens: bevestigd ? ['noten'] : [] }] };
+    const orders = [];
+    const ctx = { db: { data: { orders } }, save() {}, crypto: require('node:crypto'),
+      schoon: (v, n) => String(v || '').slice(0, n), findSupplier: code => code === zaak.code ? zaak : null,
+      ledenPrijs: (publiek, lid) => Math.min(publiek, lid), optieAan: () => false,
+      leeftijdVan: () => 36, geborenVan: () => '1990-01-01', idGeverifieerd: () => !ongeverifieerd,
+      alcoholGrensVan: () => ({ grens: 18, land: 'NL' }), pickupCode: () => 'BRON01',
+      zorgVoor: () => bevestigd ? { allergenen: ['noten'] } : null,
+      ordersVoegToe: order => orders.push(order), openLijnVoor() {}, notifySupplier() {},
+      sseToSupplier() {}, sseToOffice() {} };
+    const { plaatsOrderVoor } = require('../server/kern/lidacties/bestellen')(ctx);
+    const uit = plaatsOrderVoor({ key: 'lid:bron', tier: 'rtg', account: { codename: 'BRONLID' } },
+      { supplierCode: zaak.code, items: [{ id: 'm1', qty: 1 }],
+        naarKassa: bevestigd || ongeverifieerd, allergieAkkoord: bevestigd });
+    assert.equal(uit.ok, true);
+    assert.equal(orders.length, 1);
+    assert.strictEqual(orders[0], uit.order, 'controleer de echte levende produceruitkomst');
+    const contract = require('../server/db/collectie-contract')({ orders: 'lijst' }, () => {});
+    assert.doesNotThrow(() => contract.controleer('orders', orders), 'de nieuwe order is direct opslagbaar');
+    assert.equal(uit.order.total, 12);
+    assert.equal(uit.order.customerKey, 'lid:bron');
+    assert.equal(uit.order.paid, false);
+    assert.equal(uit.order.status, ongeverifieerd ? 'wacht-op-betaling' : 'nieuw');
+    for (const vlag of ['allergieAkkoord', 'aanBalie', 'leeftijdOk']) {
+      if (bevestigd) assert.equal(uit.order[vlag], true, vlag + ': positieve bevestiging blijft behouden');
+      else assert.equal(Object.hasOwn(uit.order, vlag), false, vlag + ': geen onbewezen of ongedefinieerde vlag');
+    }
+  });
+}
+
+test('9. tussen de betaling en haar factuur komen wachtende verzoeken eerst aan de beurt', async () => {
+  const volgorde = [];
+  const maak = maakFactuurVoorLid({ boekMetCodenaam: async () => { volgorde.push('factuur'); return { ok: true, factuur: { id: 'f1', nummer: 'RTG-2026-000001' } }; } });
+  setImmediate(() => volgorde.push('ander verzoek'));
+  const uit = await maak({ supplierCode: 'Z1', codenaam: 'Reiziger Vos', ref: 'O1', regels: [{ omschrijving: 'Soep', aantal: 1, stuk: 5 }] });
+  assert.equal(uit.factuurOpen, false, 'de beller wacht de factuur nog altijd af');
+  assert.deepEqual(volgorde, ['ander verzoek', 'factuur']);
 });

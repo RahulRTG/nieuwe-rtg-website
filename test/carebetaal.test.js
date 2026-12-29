@@ -25,7 +25,7 @@ function wereld(antwoord) {
     return r;
   };
   const punten = [];
-  const care = maakCare({ db, save: () => {}, crypto, schoon: (v, n) => String(v == null ? '' : v).slice(0, n || 200),
+  const care = maakCare({ db, demoAanbod: true, save: () => {}, crypto, schoon: (v, n) => String(v == null ? '' : v).slice(0, n || 200),
     notify: () => {}, zorgVoor: () => null, zorgMee: () => null, metingVanBehandelaar: () => null, betaalZaak });
   const sess = { key: 'user-1', tier: 'rtg' };
   const datum = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
@@ -69,7 +69,7 @@ test('met een bevestigde betaling is de boeking precies een keer betaald, aan de
   assert.equal(a.centen, 9500, 'de prijs in centen');
   assert.equal(a.codenaam, 'Codenaam', 'van het lid, op codenaam');
   assert.equal(a.ref, bk.ref);
-  assert.equal(w.punten.length, 1);
+  assert.equal(w.punten.length, 0, 'zorgbetalingen voeden geen commercieel puntenprofiel');
 });
 
 test('een herhaling betaalt niet dubbel: nog eens betalen zegt "al betaald", ook tegelijk', async () => {
@@ -81,7 +81,7 @@ test('een herhaling betaalt niet dubbel: nog eens betalen zegt "al betaald", ook
   assert.equal(nog.status, 409);
   assert.equal(new Set(w.naad.aanroepen.map((a) => a.idem)).size, 1, 'een sleutel per boeking');
   assert.equal(w.naad.betaald.size, 1, 'een betaling');
-  assert.equal(w.punten.length, 1, 'een keer punten');
+  assert.equal(w.punten.length, 0, 'ook een herhaling geeft geen zorggegevens aan het puntenprofiel');
 });
 
 test('na een crash tussen betaling en vastlegging betaalt dezelfde boeking niet opnieuw', async () => {

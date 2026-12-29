@@ -60,7 +60,9 @@ function maakSchrijflanen(ctx, laatsteSchrijf) {
             else {
               const basis = r.voor === undefined ? undefined : JSON.parse(r.voor);
               const bijzonder = voegBijzonderSamen(k, basis, dataNu[k], hun);
-              dataNu[k] = bijzonder === null ? merge3(basis, dataNu[k], hun) : bijzonder;
+              // Een boekingsconflict na COMMIT houdt tePubliceren vast:
+              // eerst gezaghebbend herladen, nooit dezelfde delta herschrijven.
+              dataNu[k] = bijzonder === null ? merge3(basis, dataNu[k], hun, undefined, undefined, k) : bijzonder;
             }
           }
           laatsteJson.set(k, r.j);
@@ -112,7 +114,8 @@ function maakSchrijflanen(ctx, laatsteSchrijf) {
         const base = laatsteJson.has(k) ? JSON.parse(laatsteJson.get(k)) : undefined;
         const hun = JSON.parse(uitStore(huidig.rows[0].val));
         const bijzonder = voegBijzonderSamen(k, base, dataNu[k], hun);
-        const samen = bijzonder === null ? merge3(base, dataNu[k], hun) : bijzonder;
+        // De top-level identiteit bewaart hele boekingen vóór de SQL-write.
+        const samen = bijzonder === null ? merge3(base, dataNu[k], hun, undefined, undefined, k) : bijzonder;
         j = JSON.stringify(samen);
       }
       const nv = await client.query("SELECT nextval('kv_ver_seq') AS v");

@@ -113,9 +113,9 @@ app.post('/api/supplier/retail/verkoop', supplierAuth, async (req, res) => {
   logActivity(req.supplier.code, req.actor, 'verkocht ' + r.sale.items.reduce((n, i) => n + i.qty, 0) + ' stuk(s) · € ' + r.sale.total);
 
   // automatische factuur voor beide partijen (koper gekoppeld via codenaam); een
-  // factuur die niet lukt gaat naar het techniekbord (kern/lidacties/factuur.js)
-  await factuurVoorLid(factuurVan(req.supplier, r.sale, req.body.codenaam));
-  res.json(r);
+  // factuur die niet lukt blijft zichtbaar als open en draait de verkoop niet terug.
+  const factuur = await factuurVoorLid(factuurVan(req.supplier, r.sale, req.body.codenaam));
+  res.json({ ...r, ...factuur });
 });
 
 /* EEN KASSABON TERUGDRAAIEN. Geen wisknop: er komt een TEGENBOEKING bij en de

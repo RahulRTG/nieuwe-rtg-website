@@ -8,6 +8,7 @@ const { FIN_CAT } = require('./landen');
 const { datumVan, inMaandVan } = require('../tijdzone');
 /* Dezelfde afrondregel als de aangifte, altijd per regel. */
 const { btwCenten } = require('../afgeleid');
+const { bonomzet } = require('../kassa/bonregels');
 
 module.exports = ({ regelbron }) => (s, landCode, maand, bronnen) => {
   /* DEZELFDE KALENDER ALS DE FACTUUR. Een betaalmoment staat in UTC, de factuur draagt
@@ -97,7 +98,7 @@ module.exports = ({ regelbron }) => (s, landCode, maand, bronnen) => {
        bestelling zijn geteld. Zonder deze regel stond de maand van een zaak
        die tafels contant laat afrekenen twee keer zo hoog (TAKEN.md 4.28). */
     if (v.omzetElders || v.method === 'rtg' || v.method === 'kamer' || v.method === 'tafel' || !inMaand(v.at)) continue;
-    if (v.items && v.items.length) for (const it of v.items) tel(catVan(it.name, it), (it.price || 0) * (it.qty || 1), v.at);
+    if (v.items && v.items.length) for (const r of bonomzet(v)) tel(catVan(r.item.name, r.item), r.bedrag, v.at);
     else tel(basisCat, v.total || 0, v.at);
   }
   for (const r of bronnen.ritten) {

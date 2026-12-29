@@ -5,10 +5,17 @@
    de dan aangesloten kern landen en niet bij een oude null-verwijzing. */
 'use strict';
 module.exports = () => {
-  let onderwijsKern = null, leerstofKern = null;
+  let onderwijsKern = null, leerstofKern = null, nakijkKern = null;
   const schoolMailBrug = { dienst: null };
+  /* Bijlagen bij een opdracht: de opslag en de scanner komen van het huis
+     (opzet/kernlaag3b.js), de veeg komt van school (school/opdracht-bijlage.js),
+     en `vast` legt een verwijzing meteen vast (../foundation.js). */
+  const bijlageBrug = { opslag: null, veeg: null, vast: null };
   function setOnderwijs(o, l) { onderwijsKern = o; if (l) leerstofKern = l; }
   function setSchoolMail(dienst) { schoolMailBrug.dienst = dienst || null; }
-  return { schoolMailBrug, setOnderwijs, setSchoolMail,
-    onderwijs: () => onderwijsKern, leerstof: () => leerstofKern };
+  function setNakijk(n) { nakijkKern = n || null; }
+  return { schoolMailBrug, bijlageBrug, setOnderwijs, setSchoolMail, setNakijk,
+    onderwijs: () => onderwijsKern, leerstof: () => leerstofKern,
+    // het oordeel van vakspecialisten; zonder die kern is alles nog 'open'
+    nakijkStand: (over) => nakijkKern ? nakijkKern.stand(over) : { stand: 'open', op: null, redenen: [] } };
 };

@@ -20,6 +20,7 @@ function preflight(args, { json = false, buildEnvelope = P.buildEnvelope, log = 
   const allowedFiles = String(o.allow || o.subject || '').split(',').map(x => x.trim()).filter(Boolean);
   const envelope = buildEnvelope({
     taskId: o.task,
+    cureReviewFile: o['cure-review'],
     agent: o.agent,
     taskClass: o.class || 'code-wijzigen',
     subject: o.subject,

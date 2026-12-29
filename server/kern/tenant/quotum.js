@@ -81,7 +81,8 @@ module.exports = ({ pot, lees, grenzenVan, haal, save }) => {
   /* Eén verzoek meetellen. Geeft terug of het nog mag. */
   function tel(org) {
     const t = haal(org);
-    if (!t || !eigenCommit) return telTenant(t, save);
+    // Zonder eigen commit hoort de telling bij het verzoek, en dan moet elke wijziging gemeld zijn.
+    if (!t || !eigenCommit) return telTenant(t, save, require('../../db/verzoekcontext').huidige()?.open === true);
     const c = lees(t), g = grenzenVan(c), n = verbruikt(t), over = n >= g.apiPerUur;
     telErbij(t.org, nuUur(), over ? 'geweigerd' : 'n', 1);
     return over ? vol(c, g, n) : { ok: true, gebruikt: n + 1, grens: g.apiPerUur };
@@ -95,7 +96,7 @@ module.exports = ({ pot, lees, grenzenVan, haal, save }) => {
     return telTenant(t, () => {});
   }
 
-  function telTenant(t, bewaar) {
+  function telTenant(t, bewaar, perVerzoek = false) {
     if (!t) return { ok: true, buitenContract: true };
     const c = pot(t);
     const g = grenzenVan(c);
@@ -106,7 +107,7 @@ module.exports = ({ pot, lees, grenzenVan, haal, save }) => {
       return vol(c, g, teller.n);
     }
     teller.n++;
-    if (teller.n === 1 || teller.n % VLOEDLIJN === 0) bewaar();
+    if (perVerzoek || teller.n === 1 || teller.n % VLOEDLIJN === 0) bewaar();
     return { ok: true, gebruikt: teller.n, grens: g.apiPerUur };
   }
 

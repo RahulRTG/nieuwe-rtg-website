@@ -156,10 +156,13 @@ test('het Command-beginscherm gebruikt Rahul en de vier bestaande Heritage-werel
   }
   assert.match(BEGIN, /beeld\.loading=index===0\?'eager':'lazy'/,
     'beelden onder de primaire wereld horen pas op aanvraag te laden');
-  assert.match(SIMPLE, /\.cmd-startwereld:first-child\{min-height:300px\}/,
+  const VORM = lees('public/ds/componenten/begin.css');
+  assert.match(VORM, /\.ds-begin__wereld:first-child \.ds-begin__beeld \{ aspect-ratio: 4 \/ 3; \}/,
     'de primaire mobiele wereld mist zijn redactionele diepte');
-  assert.match(SIMPLE, /@media\(forced-colors:active\)/,
-    'het filmische beginscherm mist een hoog-contrast terugval');
+  /* Hoog contrast vraagt hier geen eigen regel meer: de naam staat onder de
+     foto op de gewone grond, en niet meer als lichte tekst erop. */
+  assert.doesNotMatch(SIMPLE + lees('public/shared/command.css'), /\.cmd-(?:leeg|groet|intentie|startwereld|wereldbeeld)\b/,
+    'de oude stijlbladen geven het beginscherm weer een tweede vorm');
 });
 
 test('de vaste volgorde is Home, Werelden, AI, Acties, Menu', () => {

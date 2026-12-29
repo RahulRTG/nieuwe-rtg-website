@@ -31,7 +31,7 @@
 (function (w, d) {
   'use strict';
   var VERBERG = '#rahulFab,.rahulfab,.rahulsheet,.mgz-blok,.mgz-ruimte,.amn-knop,#rtg-cookie' +
-    '{display:none!important}body{padding-bottom:0!important}' +
+    '{display:none!important}body{padding-bottom:0!important}html.rtg-command-lippen body{padding-bottom:64px!important}' +
     /* EEN WERELD IN DE MOBIELE WERKTAFEL DRAAGT DE SCHIL NIET NOG EENS MEE.
        De wereldbank en de onderbalk bestaan al in het bovendocument. TravelOS
        biedt zijn vier lokale tabs via de adaptieve brug aan die ene onderbalk

@@ -32,44 +32,7 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
   const { H, nu } = horeca;
   const { bouwRegel } = regelbouw;
   const { tijdlijn, gastBeeld } = require('./order-beeld')({ horeca });
-
-  /* ---------- idempotentie ----------
-     Per zaak een kleine kaart van sleutel naar antwoord. Bewust begrensd (300)
-     en op tijd (12 uur): een sleutel die een dag later terugkomt is geen
-     dubbele tik meer maar een nieuwe handeling. */
-  const IDEM_MS = 12 * 3600 * 1000;
-  function idemZoek(zaakcode, sleutel) {
-    const h = H(zaakcode);
-    if (!h.idem) h.idem = {};
-    const s = schoon(sleutel, 80);
-    if (!s) return { sleutel: null, eerder: null };
-    const grens = Date.now() - IDEM_MS;
-    for (const [k, v] of Object.entries(h.idem)) if (Date.parse(v.at) < grens) delete h.idem[k];
-    return { sleutel: s, eerder: h.idem[s] ? h.idem[s].uit : null };
-  }
-  /* Alleen kijken: opent geen doos en ruimt niets op, want wie een herhaling beantwoordt bewaart niets.
-     VAN WIE het antwoord is staat hier niet bij; dat gaat de aanroeper na. */
-  const idemRij = (zaakcode, sleutel) => eigenVeld(horeca.Hlees(zaakcode).idem, schoon(sleutel, 80));
-  function idemKijk(zaakcode, sleutel) {
-    const v = idemRij(zaakcode, sleutel);
-    return v && !v.half && Date.parse(v.at) >= Date.now() - IDEM_MS ? v.uit : null;
-  }
-  /* HALF: de gerechten staan er, maar de bestelling kreeg nog geen tijd. Dezelfde sleutel is dan geen
-     herhaling van iets dat klaar is: zij maakt de bestelling af, zonder de gerechten nog eens op te schrijven. */
-  const idemHalf = (zaakcode, sleutel) => !!(idemRij(zaakcode, sleutel) || {}).half;
-  function zetIdemHalf(zaakcode, sleutel, half) {
-    const v = idemRij(zaakcode, sleutel);
-    if (v && half) v.half = true; else if (v && v.half) delete v.half;
-  }
-  function idemLeg(zaakcode, sleutel, uit) {
-    if (!sleutel) return uit;
-    const h = H(zaakcode);
-    if (!h.idem) h.idem = {};
-    const namen = Object.keys(h.idem);
-    if (namen.length > 300) delete h.idem[namen[0]];
-    h.idem[sleutel] = { at: nu(), uit };
-    return uit;
-  }
+  const herhaling = require('../horeca/gastherhaling')({ H, Hlees: horeca.Hlees, nu, schoon });
 
   /* ---------- audit ----------
      Elke mutatie krijgt dezelfde velden. `bron` zegt waar hij vandaan kwam
@@ -97,8 +60,9 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
     if (!magHet.mag) return { status: 403, error: magHet.uitleg, code: magHet.code };
     if (rek.status !== 'open') return { status: 409, error: 'Deze rekening is al ' + rek.status + '.', code: 'gesloten' };
 
-    const { sleutel, eerder } = idemZoek(zaakcode, idem);
-    if (eerder) return Object.assign({}, eerder, { herhaald: true });
+    const intentie = herhaling.zoek(zaakcode, rek, deelnemer, 'bestel', idem,
+      { items, allergie: allergie || null, apparaat: apparaat || null });
+    if (intentie.fout || intentie.eerder) return intentie.fout || intentie.eerder;
 
     const mandje = Array.isArray(items) ? items.slice(0, 40) : [];
     if (!mandje.length) return { status: 400, error: 'Er staat niets in je bestelling.', code: 'leeg' };
@@ -140,13 +104,13 @@ module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
         wat: 'regel-erop', naar: r.naam + ' × ' + r.aantal, reden: bevestig ? bevestig.code : null });
     }
     zetReis(rek, 'besteld');
-    save();
-
     const uit = { ok: true, toegevoegd: klaar.length, centen: som,
       bevestiging: bevestig ? { code: bevestig.code, uitleg: bevestig.uitleg } : null,
       rekening: gastBeeld(rek, deelnemer) };
-    return idemLeg(zaakcode, sleutel, uit);
+    herhaling.leg(intentie, uit);
+    save();
+    return uit;
   }
 
-  return { REIS, idemZoek, idemKijk, idemHalf, zetIdemHalf, idemLeg, audit, zetReis, tijdlijn, gastBeeld, bestel };
+  return { REIS, herhaling, audit, zetReis, tijdlijn, gastBeeld, bestel };
 };

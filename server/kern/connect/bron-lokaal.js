@@ -11,7 +11,7 @@
    VIER DINGEN WAARIN HIJ VERSCHILT VAN DE LEERSTOFBRON, en geen ervan is
    cosmetisch:
 
-     1. Er IS een lijst. Leerstof rekent 166 doelen uit een tabel; dit zijn
+     1. Er IS een lijst. Leerstof rekent 195 doelen uit een tabel; dit zijn
         BEWAARDE rijen die een mens heeft ingevoerd en morgen kan weghalen.
      2. Er IS een aanbieder. Een activiteit heeft een stad, een organisator en
         een plek waar je fysiek naartoe gaat. Leerstof is van niemand.

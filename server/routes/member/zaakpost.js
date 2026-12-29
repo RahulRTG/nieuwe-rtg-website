@@ -22,7 +22,7 @@ const huislink = require('../../../public/shared/huislink');
 const { stilgezet } = require('../../kern/partnerstand');
 
 module.exports = (kern) => {
-  const { app, auth, db, save, findSupplier, liveCodename } = kern; // en kern.rtmail voor de klikmelding
+  const { app, auth, db, save, findSupplier, liveCodename } = kern;
   const aanmelding = require('../../kern/marketing/aanmelding')({ db, save });
 
   const zonderAccount = (req) => req.session.tier === 'guest' && !req.session.account;

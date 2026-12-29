@@ -14,6 +14,7 @@
 'use strict';
 
 const { datumIn } = require('../tijdzone');
+
 const DAG = 86400000;
 
 /* De grenzen, in dagen over de vervaldatum. Bewust hier en niet als losse
@@ -38,8 +39,7 @@ function dagenOver(post, nuMs) {
   if (!v) return null;
   const t = Date.parse(v + 'T00:00:00Z');
   if (!Number.isFinite(t) || new Date(t).toISOString().slice(0, 10) !== v || !Number.isFinite(nuMs)) return null;
-  // Een factuurdag is de Nederlandse kalenderdag (kern/facturatie/motor.js), dus vandaag
-  // ook: in het uur na middernacht telt een verse factuur anders nog als morgen.
+  // Een vervaldatum telt vanaf `f.datum`, de Nederlandse kalenderdag; vandaag dus ook.
   const vandaag = Date.parse(datumIn(new Date(nuMs)) + 'T00:00:00Z');
   return Math.round((vandaag - t) / DAG);
 }

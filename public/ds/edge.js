@@ -34,7 +34,7 @@
      hier uitsluitend dat de ene DS-Edge bedienbaar is; er wordt geen oude
      World Desktop-shell of tweede controller opgebouwd. */
   function gereed() {
-    if (!d.body) return;
+    if (!d.body || R.gast) return;
     d.body.dataset.dsReady = 'true';
     /* Het scriptlabel voor de oude World Desktop-runtime kan tijdens de
        migratie nog in een DS-document staan. Die runtime slaat DS-schermen
@@ -58,7 +58,6 @@
     var b = el('button', 'ds-edge__knop ds-edge__knop--rahul', { type: 'button', 'data-ds-edge': 'rahul', 'aria-label': 'Persoonlijk commandocentrum' });
     b.innerHTML = h.lippen();
     b.addEventListener('click', function () {
-      if (w.RTGPersonalCommand) return w.RTGPersonalCommand.open();
       openBlad('Uw commandocentrum', b, lijst([
         { label: 'Zoek alle functies', doe: function () { if (w.RTGSprong) w.RTGSprong.open(); } },
         { label: 'Vraag Rahul', doe: function () { api.modus('rahul'); } },
@@ -144,8 +143,8 @@
     balk = el('nav', 'ds-edge__balk', { 'aria-label': 'RTG Edge' });
     edge.appendChild(blad);
     edge.appendChild(balk);
-    d.body.appendChild(edge);
-    d.documentElement.classList.add('ds-edge-aan');
+    if (R.gast) { edge.classList.add('ds-edge--gast'); R.gast.host().appendChild(edge); R.weergave(); }
+    else { d.body.appendChild(edge); d.documentElement.classList.add('ds-edge-aan'); }
     d.addEventListener('keydown', function (ev) {
       if (ev.key !== 'Escape') return;
       if (!blad.hidden) sluitBlad();
@@ -198,7 +197,7 @@
     modi: function () { return Object.keys(MODI); },
     /* Voor /ds/edge-modi.js: een modus registreren en de bouwstenen lenen. */
     registreer: function (naam, vul) {
-      MODI[naam] = vul;
+      MODI[naam] = (R.gast && R.gast.modi[naam]) || vul;
       if (balk && !modusNaam && naam === 'navigatie') zet('navigatie');
     },
     delen: {

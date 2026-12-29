@@ -61,8 +61,9 @@ test.before(async () => {
      door als dat besluit is VASTGELEGD -- hier als feit in de stand van deze
      datamap, zoals de eigenaar het in de boardroom zou doen. Zonder dit besluit
      is de handeling dicht; dat bewaakt test/vrijgave-hooks.test.js. */
-  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  // Na de start: een datamap met inhoud maar zonder store.db weigert de server.
+  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
   base = srv.base;
   /* EEN ECHT, GEVERIFIEERD ACCOUNT en geen demo-sessie, en dat is geen
      ongemak van de toets maar precies het ontwerp. Twee poorten staan ervoor:

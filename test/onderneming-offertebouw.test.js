@@ -216,7 +216,8 @@ test('de bouwer schrijft niets: hij leest de zaak en rekent', () => {
 test('de offertestroom bouwt de prijs op en laat de opbouw meereizen', () => {
   const bron = require('fs').readFileSync('server/kern/vakwerk/pro.js', 'utf8');
   assert.ok(bron.includes('OFFERTEBOUW.offerteBouw'), 'antwoorden loopt langs de bouwer');
-  assert.ok(bron.includes('regels: o.regels'), 'en de klant ziet de regels, niet alleen het bedrag');
+  const beeld = require('fs').readFileSync('server/kern/vakwerk/offertebeeld.js', 'utf8');
+  assert.ok(bron.includes("require('./offertebeeld')") && beeld.includes('regels: o.regels'), 'en de klant ziet de regels, niet alleen het bedrag');
   assert.ok(bron.includes("if (!opbouw.ok) return opbouw;"),
     'een fout uit de bouwer stopt het antwoord in plaats van een half bedrag neer te zetten');
 });

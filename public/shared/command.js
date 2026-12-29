@@ -13,7 +13,6 @@
       catalog=w.RTGCommandCatalog,appUit=catalog.appUit;
 
   function aangemeld(){var app=d.getElementById('app');return !!(app&&app.classList.contains('active'))}
-  /* De intake is op elke breedte de enige grendel voor de werktafel. */
   function poortDicht(){var g=d.getElementById('onbGate');return !g||g.hidden}
   /* DE WERKTAFEL DRAAIT OVERAL; `mq` ZEGT ALLEEN NOG HOE HIJ ERUITZIET: op een
      telefoon komt de bank van onderen als lade en staat er een blad tegelijk in
@@ -137,8 +136,7 @@
     if(app&&w.MutationObserver)new MutationObserver(probeer).observe(app,{attributes:true,attributeFilter:['class']});
     if(poort&&w.MutationObserver)new MutationObserver(probeer).observe(poort,{attributes:true,attributeFilter:['hidden']});
   }
-  /* Breedte verandert de VORM en niet meer het bestaan, dus is dit geen
-     afbreekmoment meer maar een hertekening: de scheiding verschijnt of
+  /* Breedte verandert de VORM en niet het bestaan, dus hertekenen: de scheiding verschijnt of
      verdwijnt. probeer() blijft eerst, want sessie en poort kunnen intussen ook
      zijn veranderd. */
   mq.addEventListener&&mq.addEventListener('change',function(){probeer();if(tafel)tafel.sync()});
@@ -161,6 +159,7 @@
     openInEdge:function(url,title){return surfaceCall('openInEdge',[url,title])},
     getSurfaceState:function(){return mag()&&tafel?tafel.surfaces.getSurfaceState():{edge:null,main:null,expanded:false,activeSurface:'main'}},
     uitKind:function(bron,url){return !!(tafel&&tafel.thuisUitKind(bron,url))},
+    bladen:function(){return tafel?tafel.surfaces.mainPanes().map(function(p){return{url:p.url,titel:p.titel}}):[]},
     sluitAlles:function(){if(tafel)tafel.sluitAlles()}};
   /* HOME EN HET BEELDMERK IN DE SCHIL. De Edge van app.html is die van
      LivingOS, dus Home en het RTG-merk wezen naar /apps/wereld.html: wie in

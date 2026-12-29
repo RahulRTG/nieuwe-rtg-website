@@ -32,6 +32,8 @@ module.exports = function maakMotorklant(opties) {
     boekGuard: v.boek,
     /* Alleen lezen: bestaat deze boeking al bij de motor (./boeking.js)? */
     boekBekend: v.bekend,
+    /* Pure opt-in lezing; caller levert de oorspronkelijke bronbinding. */
+    boekPaarBekend: v.bekendPaar,
     saldiSnapshot: v.saldi,
     stand: v.stand
   };

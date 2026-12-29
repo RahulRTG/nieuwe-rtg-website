@@ -58,7 +58,7 @@ module.exports = (ctx) => {
     const oms = beh.naam + ' bij ' + aanb.naam;
     p.wacht = { soort: 'behandeling', aanbiederId: aanb.id, behandelingId: beh.id, datum, tijd, oms, medisch: beh.soort === 'medisch', at: nu() };
     save();
-    return klaar('Even checken: ' + oms + ' op ' + datum + ' om ' + tijd + ' (' + beh.duurMin + ' min), ' + eur(Math.round((beh.prijs || 0) * 100)) + '. Ik boek en reken direct af via RTG Pay; uw zorgprofiel reist mee.' +
+    return klaar('Even checken: ' + oms + ' op ' + datum + ' om ' + tijd + ' (' + beh.duurMin + ' min), ' + eur(Math.round((beh.prijs || 0) * 100)) + '. Ik boek en reken direct af via RTG Pay.' +
       (beh.soort === 'medisch' ? ' Voor een medisch consult kunt u vooraf apart een intake delen in de Care-tab.' : '') +
       ' Zeg "ja" en het staat vast; "nee" en het gaat niet door.', false, true);
   }

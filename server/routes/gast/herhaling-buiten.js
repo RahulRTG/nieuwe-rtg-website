@@ -6,9 +6,9 @@
    die intussen dicht is, een gerecht dat op is en die lopende betaling zelf houden haar niet tegen. Er komt
    geen lege rekening bij en een promotiecode telt niet nog eens mee.
 
-   De kaart met sleutels (kern/gast/order.js) is van de hele zaak. Een bewaard antwoord gaat alleen naar het
-   lid van wie die bestelling is, en op hetzelfde kanaal; hoort de sleutel ergens anders bij, dan gebeurt er
-   niets.
+   De opdracht staat op de rekening van toen (kern/horeca/gastherhaling.js) en wordt over de rekeningen van de
+   zaak heen gezocht. Een bewaard antwoord gaat alleen naar het lid van wie die bestelling is, en op hetzelfde
+   kanaal; hoort de sleutel ergens anders bij, dan gebeurt er niets.
 
    EEN DING KAN DEZELFDE KNOP WEL VERANDEREN: HOE DE GAST BETAALT. Werd zijn kaart geweigerd en kiest hij nu
    voor betalen bij de zaak, dan is er geen betaling meer om op te wachten en mag de keuken beginnen. Zonder
@@ -26,9 +26,9 @@ module.exports = ({ horeca, orderlaag, naad, betaalBuiten, save }) => {
 
   function herhaling(req, res, s, kanaal, handle) {
     const b = req.body || {}, online = b.betalingWijze === 'online';
-    const eerder = orderlaag.idemKijk(s.code, b.idem);
-    if (!eerder) return false;
-    const rek = eigenVeld(horeca.Hlees(s.code).rekeningen, (eerder.rekening || {}).rekeningId);
+    const opdracht = orderlaag.herhaling.vind(s.code, b.idem);
+    if (!opdracht || opdracht.half) return false;
+    const eerder = opdracht.uit, rek = eigenVeld(horeca.Hlees(s.code).rekeningen, opdracht.context.rekening);
     if (!rek || rek.kanaal !== kanaal || !naad.isVan(rek, handle)) {
       res.status(409).json({ error: 'Deze herhaalsleutel hoort bij een andere bestelling. Er is niets geplaatst.', code: 'sleutel-ander' });
       return true;

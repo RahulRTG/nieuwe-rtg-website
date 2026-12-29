@@ -1,6 +1,7 @@
 /* Geldigheid van vervoerbewijzen, zonder koop- of betaalbevoegdheid.
    Losse kaarten houden hun ritlimiet; abonnementen hun eigen periodebeleid.
    De abonnementfunctie blijft laat gebonden omdat de modules na elkaar mounten. */
+const { boekingstijdGeldig } = require('./betaalbewijs');
 
 // hoe een product zich tot de enkele-reisprijs verhoudt, en hoe lang het geldt
 const PRODUCTEN = { __proto__: null,
@@ -52,9 +53,12 @@ module.exports = (ctx) => {
        gewoon mee -- hier stond eerst dat elke teruggave het kaartje afsloot, en
        dan pakt de compensatie voor een late bus zijn rit af. Bij uitval is het
        omgekeerd juist: die rit is niet gereden en het geld is helemaal terug. */
-    if (k.terugbetaald && k.terugbetaald.volledig)
-      return { stand: 'terugbetaald', reden: 'de rit is uitgevallen; het bedrag is terugbetaald op ' +
-        k.terugbetaald.at.slice(0, 16).replace('T', ' ') };
+    if (k.terugbetaald && k.terugbetaald.volledig) {
+      const tijd = boekingstijdGeldig(k.terugbetaald.at)
+        ? ' op ' + new Date(k.terugbetaald.at).toISOString().slice(0, 16).replace('T', ' ')
+        : '; tijdstip onbekend';
+      return { stand: 'terugbetaald', reden: (k.terugbetaald.soort === 'heelreis' ? 'de hele reis ging niet door' : 'de rit is uitgevallen') + '; het bedrag is terugbetaald' + tijd };
+    }
     const p = PRODUCTEN[k.product] || PRODUCTEN.enkel;
     const gebruikt = (k.validaties || []).length;
     if (gebruikt >= p.ritten) return { stand: 'gebruikt', reden: 'volledig gebruikt (' + gebruikt + ' van ' + p.ritten + ')' };

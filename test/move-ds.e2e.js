@@ -14,6 +14,7 @@
         dir="rtl" zonder overloop.
    Zet RTG_DS_BEELDEN=<map> om de schermafbeeldingen te bewaren. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -47,7 +48,7 @@ async function open(token, breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/move.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   /* Een enkele komende vlucht heeft wel een Continue Key, maar nog geen
      overgang en dus terecht geen naadkaart. Wacht op een van de drie echte
      schermuitkomsten in plaats van alleen op de twee uitersten. */
@@ -72,14 +73,14 @@ test.before(async () => {
   srv = await startServer({ env: { RTG_DATA_DIR: TMP, SMTP_URL: '', RTG_AI_UIT: '1', NODE_ENV: 'test', RTG_DEMO: '1' } });
   browser = await pw.chromium.launch(browserOpties(pw));
   reiziger = await lid('Move Lid'); leeg = await lid('Move Leeg'); vlieger = await lid('Move Vlieger');
-  /* Een afspraak om 08:00 en een charter om 09:30: twee plekken, en de tweede
+  /* Een afspraak om 09:00 en een charter om 10:30: twee plekken, en de tweede
      is een vlucht. De afspraak komt eerst; een losse charter start bij de luchthaven. */
   const d = morgen();
-  const bk = await post('/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '08:00' }, reiziger);
+  const bk = await post('/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '09:00' }, reiziger);
   afspraak = bk.boeking.ref;
   await post('/api/booking/pay', { ref: bk.boeking.ref }, reiziger);
-  await post('/api/member/vluchten/charter', { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '09:30' }, reiziger);
-  await post('/api/member/vluchten/charter', { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '09:30' }, vlieger);
+  await post('/api/member/vluchten/charter', { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '10:30' }, reiziger);
+  await post('/api/member/vluchten/charter', { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '10:30' }, vlieger);
 });
 test.after(async () => { if (browser) await browser.close(); if (srv) await stopHard(srv.child); if (TMP) fs.rmSync(TMP, { recursive: true, force: true }); });
 
@@ -106,12 +107,12 @@ test('de echte weging wordt een oordeel, en de Edge brengt het lid naar de volge
   await page.waitForFunction(() => !document.querySelector('#verderVak').hidden);
   const label = (await page.locator('#verder').innerText()).trim();
   const eerste = (await post('/api/move/volgende', {}, reiziger)).volgende;
-  assert.equal(eerste.kenmerk, afspraak, 'de afspraak van 08:00 komt eerst');
+  assert.equal(eerste.kenmerk, afspraak, 'de afspraak van 09:00 komt eerst');
   assert.equal(label, 'Naar ' + eerste.plek.label);
   await beeld(page, '390');
   await page.locator('[data-naad]').first().evaluate(e => e.scrollIntoView());
   await beeld(page, '390-overgang');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   await page.locator('#dsEdgeBlad button', { hasText: label }).click();
   await page.waitForURL(/navigatie\.html/);
   const naar = String(new URL(page.url()).searchParams.get('naar') || '').split(',').map(Number);
@@ -127,7 +128,7 @@ test('een charter begint bij de luchthaven en de Edge draagt precies die plek ov
   assert.match(label, /airport|luchthaven/i, 'de verderknop noemt de luchthaven');
   assert.doesNotMatch(label, /parijs|bourget/i, 'niet de bestemming');
   const plek = (await post('/api/move/volgende', {}, vlieger)).volgende.plek;
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   await page.locator('#dsEdgeBlad button', { hasText: label }).click();
   await page.waitForURL(/navigatie\.html/);
   assert.equal(new URL(page.url()).searchParams.get('naar'), plek.lat + ',' + plek.lng);

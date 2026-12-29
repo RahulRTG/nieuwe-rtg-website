@@ -41,7 +41,18 @@
     // vraag niet, dan neemt de gewone gesprekslaag het over
     if (API.live){
       let r = null;
-      try { r = await API.call('/fluister', { q }); } catch(e){}
+      if (!fluisterWisHerstel) fluisterWisHerstel = maakFluisterWisHerstel(API);
+      const eigenaar = fluisterWisHerstel.binding();
+      try { r = await API.call('/fluister', { q }); } catch(e){
+        /* Zei de server zelf nee of "niet bevestigd", dan is dat het antwoord. De vraag
+           alsnog naar een ander gesprek sturen verborg dat een wissing niet lukte. */
+        if ([409, 429, 503].includes(e.status)){
+          if (!fluisterWisHerstel.actueel(eigenaar)) return;
+          bubble(q, 'user'); bubble(e.message, 'ai');
+          if (fluisterWisHerstel.vang(e, eigenaar)) verversFluisterHerstel(fluisterWisHerstel, eigenaar);
+          return;
+        }
+      }
       if (r && r.pakte){
         bubble(q, 'user');
         bubble(r.antwoord, 'ai');

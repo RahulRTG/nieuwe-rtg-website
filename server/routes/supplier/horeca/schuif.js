@@ -99,9 +99,11 @@ module.exports = (kern) => {
        somcontrole: die zegt met zoveel woorden dat er niets is gewijzigd, en
        dan hoort er ook niets te zijn ontstaan. */
     const h = H(req.supplier.code);
+    const herhaling = require('../../../kern/horeca/gastherhaling');
     const gemaakt = nieuw.map((deel, i) => {
       const n = { id: id(5), kanaal: r.kanaal, tafel: r.tafel, naam: (r.naam || 'Rekening') + ' · deel ' + (i + 1),
         gasten: 1, status: 'open', regels: deel.regels, kortingen: deel.kortingen, betalingen: [], fooiCenten: 0,
+        ...(herhaling.bewezen(r, h.rekeningen) ? { gastherhaling: herhaling.nieuw() } : {}),
         gastId: null, kamer: r.kamer || null, gesplitstUit: r.id, geopendAt: nu(), door: req.actor.name, at: nu() };
       h.rekeningen[n.id] = n;
       return n;

@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-10-18T09:36:41.170Z",
-    "commit": "b7696160",
+    "op": "2026-12-26T21:17:17.448Z",
+    "commit": "4a5a5dca2",
     "boomVuil": false,
-    "boomAnders": 0,
+    "boomAnders": 12,
     "instrument": "scripts/positiestroom.js",
-    "node": "v22.22.0"
+    "node": "v26.15.0"
   },
   "graad": "vermoed",
   "hoe": "lexicaal: de noemer is elk bestand in server/ dat een object met lat en lng/lon bouwt (geen vaste getallen) en iets opslaat; de indeling is per stroom verklaard met een citaat dat letterlijk in de bron moet staan; de termijn komt uit het bewaarbeleid, de bewaarveger en de vergeetroute.",
@@ -16,7 +16,7 @@
     "wat": "Elk citaat moet letterlijk in zijn bestand staan. Staat er een niet, dan is een stroom verhuisd of verdwenen, en telt deze meter iets wat hij niet meer ziet."
   },
   "gemeten": {
-    "kandidaten": 53,
+    "kandidaten": 54,
     "onverklaard": 0,
     "stromen": 35,
     "nietGedetecteerd": 9,
@@ -816,7 +816,7 @@
       },
       "tegenspraak": null,
       "reden": null,
-      "waarom": "een bewust gedane melding met een levensduur van 45 minuten tot een dag; de codenaam en de sleutels van wie bevestigt reizen mee. Sinds 18 oktober haalt de vergeetroute de eigen meldingen weg en de stem uit die van anderen (flitsVergeet in kern/flits.js)"
+      "waarom": "een bewust gedane melding met een levensduur van 45 minuten tot een dag; de codenaam, de meldersleutel en de sleutels van wie bevestigt reizen mee. Sinds 18 oktober haalt de vergeetroute de eigen meldingen weg en de stem uit die van anderen (flitsVergeet in kern/flits.js)"
     },
     {
       "naam": "plaats-passages",
@@ -831,7 +831,7 @@
         "soort": "beleid",
         "dagen": 90,
         "tekst": "90",
-        "bestand": "server/bewaarbeleid-operationeel.js"
+        "bestand": "server/bewaarbeleid-plaats.js"
       },
       "vergeten": true,
       "gedetecteerd": false,
@@ -861,7 +861,7 @@
         "soort": "beleid",
         "dagen": 2,
         "tekst": "2",
-        "bestand": "server/bewaarbeleid-operationeel.js"
+        "bestand": "server/bewaarbeleid-plaats.js"
       },
       "vergeten": true,
       "gedetecteerd": false,

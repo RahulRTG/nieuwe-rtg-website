@@ -21,7 +21,7 @@ module.exports = function eigenWerk(spoor, schrijver) {
   const eigen = (schrijver && spoor && spoor.eigen) || new Map();
   if (spoor) Object.assign(spoor, { eigenMee: false, bewerkt: [] });
   return {
-    is: eigen.size > 0,
+    is: eigen.size > 0, heeft: k => eigen.has(k),
     /* `leeg` is wat de bewerker krijgt als het verzoek de collectie zelf had weggehaald. */
     bij(k, rij, waarde, leeg) {
       const w = eigen.get(k);

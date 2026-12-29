@@ -273,6 +273,7 @@ function tabel() {
         if (!bron || !new RegExp('function\\s+' + p.naam + '\\s*\\(').test(bron)) return false;
         return (p.zet || []).every(z => {
           const via = String(z).split(' <- ')[1] || '';
+          if (via === 'envelop.zet') return /envelop\.zet\(req, \{ soort:/.test(bron);
           return !via.startsWith('req.') || new RegExp(via.replace('.', '\\.') + '\\s*=').test(bron);
         });
       },
@@ -371,7 +372,7 @@ function tabel() {
       bewaakt: () => {
         const laag = lees('server/opzet/begroting.js');
         const leest = lees('server/opzet/begrotingsgrenzen.js');
-        return bestaat('BEGROTING.json') && /grenzen\.handhaaft\(collectie\)/.test(laag) &&
+        return bestaat('BEGROTING.json') && /modus === 'weigeren' && grenzen\.handhaaft\(naam\)/.test(laag) &&
           /grenzen\.grensVoor\(collectie\)/.test(laag) && /handhaaf === false/.test(leest) &&
           bestaat('test/begrotingsgrenzen.test.js');
       },

@@ -99,41 +99,64 @@ function isLeesbaar(tekst) {
   try { return kluis.ontsleutel(tekst) === tekst; } catch (e) { return false; }
 }
 
-/* Een bestand omzetten. De verzegelde versie wordt van schijf teruggelezen en
-   regel voor regel vergeleken voordat ze de naam overneemt. Schreef een ander
-   proces er intussen in, dan blijft het bestand staan en komt het de volgende
-   keer; en wat er in het laatste ogenblik voor de wissel nog bij kwam, halen we
-   uit het oude bestand, dat hier nog open staat. */
-function verzegelBestand(bestand) {
+/* Een bestand omzetten. `zet` krijgt de tekst van een regel en geeft de leesbare
+   tekst die er moet komen te staan, of null als de regel blijft zoals hij is. De
+   nieuwe versie wordt van schijf teruggelezen en regel voor regel vergeleken
+   voordat ze de naam overneemt. Schreef een ander proces er intussen in, dan
+   blijft het bestand staan (code `RTG_BEZET`) en is het aan de aanroeper; en wat
+   er in het laatste ogenblik voor de wissel nog bij kwam, halen we uit het oude
+   bestand, dat hier nog open staat. */
+function vervang(bestand, zet) {
   const tijdelijk = bestand + '.' + crypto.randomBytes(6).toString('hex') + '.om';
   const fd = fs.openSync(bestand, 'r');
   try {
     const { ino } = fs.fstatSync(fd);
     const oud = fs.readFileSync(fd);
-    if (!heeftLeesbaar(oud)) return 0;
     let omgezet = 0;
-    const zegel = ({ tekst, half }) => {
-      if (!isLeesbaar(tekst)) return tekst + (half ? AFGEBROKEN : '');
+    const maak = ({ tekst, half }) => {
+      const wordt = zet(tekst);
+      if (wordt === null) return { regel: tekst + (half && kluis.AAN ? AFGEBROKEN : ''), wordt: tekst };
       omgezet++;
-      return kluis.versleutel(tekst);
+      return { regel: kluis.versleutel(wordt), wordt };
     };
-    const nieuw = Buffer.concat([...splits(oud)].map(regel => Buffer.from(zegel(regel) + '\n')));
-    schrijfDuurzaam(bestand, nieuw, 0o600, { tijdelijk, voorWissel: () => {
+    const nieuw = [...splits(oud)].map(maak);
+    if (!omgezet) return 0;
+    schrijfDuurzaam(bestand, Buffer.concat(nieuw.map(n => Buffer.from(n.regel + '\n'))), 0o600, { tijdelijk, voorWissel: () => {
       const opSchijf = splits(fs.readFileSync(tijdelijk));
-      for (const { tekst } of splits(oud)) {
+      for (const { wordt } of nieuw) {
         const n = opSchijf.next().value;
-        if (!n || (n.tekst !== tekst && kluis.ontsleutel(n.tekst) !== tekst))
-          throw new Error('de verzegelde versie is niet gelijk aan het bestand');
+        if (!n || (n.tekst !== wordt && kluis.ontsleutel(n.tekst) !== wordt))
+          throw new Error('de nieuwe versie is niet gelijk aan het bestand');
       }
       const nu = fs.statSync(bestand);
-      if (nu.ino !== ino || nu.size !== oud.length) throw new Error('een ander proces schreef er intussen in');
+      if (nu.ino !== ino || nu.size !== oud.length)
+        throw Object.assign(new Error('een ander proces schreef er intussen in'), { code: 'RTG_BEZET' });
     } });
     const rest = [...splits(fs.readFileSync(fd))];   // leest verder waar `oud` ophield
-    if (rest.length) schrijfRegels(bestand, rest.map(zegel));
+    if (rest.length) schrijfRegels(bestand, rest.map(r => maak(r).regel));
     return omgezet;
   } finally {
     fs.closeSync(fd);
     fs.rmSync(tijdelijk, { force: true });
+  }
+}
+const verzegelBestand = bestand => heeftLeesbaar(fs.readFileSync(bestand)) ? vervang(bestand, tekst => isLeesbaar(tekst) ? tekst : null) : 0;
+
+/* Een record wijzigen dat al in het archief staat (het vergeten van een lid).
+   `pas` wijzigt het record en geeft terug of dat gebeurd is. Een ander proces
+   ertussen: nog een keer, en daarna een fout, zodat niemand denkt dat het klaar is. */
+function herschrijf(bestand, pas) {
+  for (let keer = 1; ; keer++) {
+    let dicht = 0;
+    try {
+      const n = vervang(bestand, tekst => {
+        let record;
+        try { record = JSON.parse(kluis.ontsleutel(tekst)); } catch (e) { if (!tekst.startsWith('{')) dicht++; return null; }
+        return record && pas(record) ? JSON.stringify(record) : null;
+      });
+      if (dicht) console.warn('[archief] ' + path.basename(bestand) + ': ' + dicht + ' regel(s) gaan niet open en zijn niet nagekeken.');
+      return n;
+    } catch (e) { if (e.code !== 'RTG_BEZET' || keer >= 5) throw e; }
   }
 }
 
@@ -168,4 +191,4 @@ function dagenVan(data) {
    (db/tx/topup.js) leest de grens hier, want wat gearchiveerd is hoort niet terug te komen. */
 const grensVan = (data) => Date.now() - dagenVan(data) * 86400000;
 
-module.exports = { voegToe, lees, verzegel, dagenVan, grensVan, AFGEBROKEN };
+module.exports = { voegToe, lees, herschrijf, verzegel, dagenVan, grensVan, AFGEBROKEN };

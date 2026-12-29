@@ -81,8 +81,9 @@ test('een meekijksessie is zaakgebonden en ook voor een RTG-account beschikbaar'
 test('de schermdeelknop gebruikt browsertoestemming en biedt geen opnamepad', () => {
   const fs = require('node:fs');
   const path = require('node:path');
-  const motor = fs.readFileSync(path.join(__dirname, '..', 'public/shared/servicebel.js'), 'utf8');
-  const lid = fs.readFileSync(path.join(__dirname, '..', 'public/apps/service-bel.js'), 'utf8');
+  const lees = (...namen) => namen.map(n => fs.readFileSync(path.join(__dirname, '..', 'public', n), 'utf8')).join('\n');
+  const motor = lees('shared/servicebel.js', 'shared/servicebel-scherm.js');
+  const lid = lees('apps/service-bel.js', 'apps/service-bel-tekst.js');
   assert.match(motor, /getDisplayMedia/);
   assert.match(motor, /deelScherm/);
   assert.doesNotMatch(motor + lid, /MediaRecorder|startRecording|opnameStart/);

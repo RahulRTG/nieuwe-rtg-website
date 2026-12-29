@@ -22,7 +22,7 @@ Dezelfde volgorde als bij `OBJECTMODEL.json` (waar `Asset` sneuvelde) en
 
 `npm run verstrengeling` → `VERSTRENGELING.json`
 
-<!--getal:verstrengeling.randen-->3178<!--/getal--> randen tussen de knopen van dit huis, waarvan er
+<!--getal:verstrengeling.randen-->3366<!--/getal--> randen tussen de knopen van dit huis, waarvan er
 <!--getal:verstrengeling.onverklaard-->0<!--/getal--> **onverklaard** zijn. Dat getal moet naar nul, en het
 aantal randen niet: een huis waarin domeinen elkaar nooit nodig hebben, is geen
 huis maar een map met losse programma's.
@@ -47,7 +47,7 @@ kern** — `SEMANTIEK.json` laat zien dat hetzelfde woord op drie plekken nog ge
 gedeelde betekenis is.
 
 Omgekeerd staat er wat er breekt als iets er niet is:
-<!--getal:verstrengeling.uitneembaar-->50<!--/getal--> van de <!--getal:verstrengeling.domeinen-->854<!--/getal--> domeinen sleept géén ander
+<!--getal:verstrengeling.uitneembaar-->51<!--/getal--> van de <!--getal:verstrengeling.domeinen-->904<!--/getal--> domeinen sleept géén ander
 domein mee. Bovenaan de andere kant staat `eigencollectie` met 246: dat is geen
 domein meer maar een verborgen kern, en dat is een besluit (noem het kern) of
 werk (breng de koppelingen terug).
@@ -57,12 +57,12 @@ werk (breng de koppelingen terug).
 `npm run activering` → `ACTIVERING.json`
 
 Per functie uit de catalogus: welke routes, welke bestanden, welke domeinen.
-<!--getal:activering.functies-->228<!--/getal--> functies dragen routes; een doorsnee functie raakt
-<!--getal:activering.mediaan-->46<!--/getal--> knopen.
+<!--getal:activering.functies-->229<!--/getal--> functies dragen routes; een doorsnee functie raakt
+<!--getal:activering.mediaan-->106<!--/getal--> knopen.
 
-**Vier graden, en ze zijn niet uitwisselbaar.** <!--getal:activering.gemeten-->179<!--/getal--> functies
-zijn `gemeten`; <!--getal:activering.ondergrens-->39<!--/getal--> zijn `ondergrens` (er hangt méér aan dan
-hier staat, en nieuwe broninformatie zou helpen); <!--getal:activering.onbepaald-->3<!--/getal--> zijn
+**Vier graden, en ze zijn niet uitwisselbaar.** <!--getal:activering.gemeten-->192<!--/getal--> functies
+zijn `gemeten`; <!--getal:activering.ondergrens-->30<!--/getal--> zijn `ondergrens` (er hangt méér aan dan
+hier staat, en nieuwe broninformatie zou helpen); <!--getal:activering.onbepaald-->0<!--/getal--> zijn
 `onbepaald` (de bronnen spreken elkaar tegen — dat vraagt een besluit en geen
 betere meter); en zeven zijn `deels-niet-toe-te-rekenen` (hun route hangt in de
 bedrading, en de sluiting vanaf `server.js` is het hele huis).
@@ -178,7 +178,7 @@ een lek.
 `npm run wekkers` → `WEKKERS.json`
 
 De tredeproef bewijst de HTTP-kant. Daarnaast staat de gevaarlijkste vorm van
-"uit": het ziet er dicht uit en het draait. <!--getal:wekkers.totaal-->65<!--/getal--> ingangen in
+"uit": het ziet er dicht uit en het draait. <!--getal:wekkers.totaal-->66<!--/getal--> ingangen in
 vijf soorten — klok, bus, webhook, **luisteraar** en **werker** — waarvan er
 <!--getal:wekkers.onverklaard-->0<!--/getal--> geen enkele functie raken en niet verklaard zijn.
 

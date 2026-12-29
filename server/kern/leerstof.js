@@ -13,7 +13,7 @@ const { DOELEN, PER_GROEP, PER_FASE, BEHAALD_BIJ } = require('./leerstof-bibliot
 /* De graaflaag (voorkennis, uitlegvormen, meting, de keuring en het pad naar
    een doel) staat in ./leerstof-fabric.js; hij bezit de doelen niet, dus die
    komen er hier bij. */
-const { UITLEG_SOORTEN, STANDAARD_METING, keurLeerstof, pad: fabricPad } = require('./leerstof-fabric');
+const { oefenbaar, NIET_OEFENBAAR, UITLEG_SOORTEN, STANDAARD_METING, keurLeerstof, pad: fabricPad } = require('./leerstof-fabric');
 /* De Memory Engine: wat een leerling dreigt te vergeten komt terug als drie
    korte vragen. De planning staat in kern/onderwijs-geheugen.js, de vragen in
    ./leerstof-herhalen.js -- en die lopen met opzet door dezelfde antwoordweg
@@ -59,9 +59,10 @@ function maakLeerstof({ db, save, onderwijs }) {
   function oefenStart(key, d) {
     const doel = DOELEN[String(d && d.doel || '')];
     if (!doel) return { status: 404, error: 'Dat leerdoel staat niet in de leerlijn.' };
+    if (!oefenbaar(doel)) return { status: 409, error: NIET_OEFENBAAR };
     const meting = doel.meting || STANDAARD_METING;
     const vragen = [];
-    for (let i = 0; i < meting.opgaven; i++) vragen.push(opgave(doel.gen));
+    for (let i = 0; i < meting.opgaven; i++) vragen.push(opgave(doel.gen, i));
     sessies()['lid:' + key] = { doel: doel.id, vragen, ix: 0, goed: 0, drempel: meting.drempel, at: nu() };
     save();
     const v = vragen[0];

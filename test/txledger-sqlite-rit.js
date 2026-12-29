@@ -19,10 +19,18 @@ process.env.TX_RAM_BETAALVERZOEKEN = '4';
 process.env.TX_KOP = '3';
 process.env.TX_KAP = '1000';
 
-const slaap = ms => new Promise(r => setTimeout(r, ms));
 // De WAL hoort erbij: een verse rij kan daar nog in staan in plaats van in het
 // hoofdbestand, en dan zou "staat het leesbaar op schijf" onterecht nee zeggen.
 const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'latin1') : '';
+const slaap = ms => new Promise(r => setTimeout(r, ms));
+// Wat er gebeurt terwijl de start het grootboek leest: op een vast moment, bij de eerstvolgende bladzijde.
+const achterPad = require.resolve('../server/db/tx/sqliteachter'), maakAchter = require(achterPad);
+let bijLezen = null;
+require.cache[achterPad].exports = opslag => {
+  const achter = maakAchter(opslag), recent = achter.recent;
+  achter.recent = (...wat) => { const uit = recent.apply(achter, wat), f = bijLezen; bijLezen = null; if (f) f(); return uit; };
+  return achter;
+};
 
 (async () => {
   const dbmod = require('../server/db');
@@ -31,8 +39,7 @@ const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'l
     txLedgerTel, txLedgerVanKlant, txLedgerVanZaak, txVeegNu, txLedgerActief } = dbmod;
   const { vensterTopUp } = require('../server/db/tx');
   load();
-  startSqliteSync();          // zet de kruisproces-sync EN het grootboek aan
-  for (let i = 0; i < 40 && !txLedgerActief() && process.env.TX_LEDGER_SQLITE !== '0'; i++) await slaap(25);
+  await startSqliteSync();    // eerst de volledige herstelstart, daarna testmutaties
 
   db.data.orders = []; db.data.boekingen = [];
   db.data.directBetalingen = []; db.data.betaalVerzoeken = []; db.data.payBoekingen = [];
@@ -138,17 +145,16 @@ const walTekst = p => fs.existsSync(p + '-wal') ? fs.readFileSync(p + '-wal', 'l
      De kv-blob wordt in zijn geheel weggeschreven, dus een blob die achterloopt
      mist de NIEUWSTE rijen. Ontbreekt er iets ouders, dan is het met opzet weg:
      voorbij het venster gerold, of gearchiveerd. Dat hoort niet terug te komen.
-     Tussen de bladzijden door komt er hier ook een nieuwe rij bij, want de start
-     draait naast het luisteren. */
+     Tussen de bladzijden door komt er hier ook een nieuwe rij bij, zoals een
+     huisklok dat kan doen. */
   const alle700 = db.data.payBoekingen.slice();
   db.data.payBoekingen = alle700.slice(0, 200);
   await vensterTopUp();
   const payGatAchteraanN = db.data.payBoekingen.length;
   db.data.payBoekingen = alle700.slice(600);
-  const bezig = vensterTopUp();
-  payBoekingenVoegToe({ id: 'PB-TUSSENDOOR', van: 'lid:a', naar: 'lid:b', centen: 1, soort: 'boeking', oms: 'rit',
-    ref: null, at: BASIS + PAY_N * 1000 });
-  await bezig;
+  bijLezen = () => payBoekingenVoegToe({ id: 'PB-TUSSENDOOR', van: 'lid:a', naar: 'lid:b', centen: 1, soort: 'boeking',
+    oms: 'rit', ref: null, at: BASIS + PAY_N * 1000 });
+  await vensterTopUp();
   const payGatVooraan = db.data.payBoekingen.map(b => b.id);
   const payGatVooraanGoed = payGatVooraan.length === PAY_N + 1 && new Set(payGatVooraan).size === PAY_N + 1 &&
     payGatVooraan[0] === 'PB-TUSSENDOOR' && db.data.payBoekingen.every((b, i, a) => i === 0 || a[i - 1].at >= b.at);

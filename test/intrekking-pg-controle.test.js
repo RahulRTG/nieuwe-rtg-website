@@ -33,6 +33,26 @@ test('ontbrekende of falende PG-intrekkingsbron is geen geslaagde controle', asy
   } finally { signaal._wis(); }
 });
 
+test('een interne vinger leest dezelfde gedeelde intrekking zonder het token', async () => {
+  signaal._wis();
+  try {
+    const fingerprint = signaal.vingerVanToken('synthetisch-brontoken'), sid = 'abcdefghijkl';
+    let queries = 0;
+    signaal.koppelOutbox({ lijst: () => [], voltooi() {}, gedeeld: async keys => {
+      queries++;
+      assert.deepEqual(keys, ['token:' + fingerprint, 'sessie:' + sid]);
+      return [{ soort: 'token', waarde: fingerprint, verloopt: Date.now() + 60000 }];
+    } });
+    await signaal.controleerVingerGedeeld(fingerprint, sid);
+    assert.equal(signaal.vingerIngetrokken(fingerprint), true);
+    assert.equal(signaal.tokenIngetrokken('synthetisch-brontoken'), true);
+    await signaal.controleerVingerGedeeld(fingerprint, sid);
+    assert.equal(queries, 2, 'iedere controle leest de bron opnieuw');
+    await assert.rejects(signaal.controleerVingerGedeeld('geen-vinger', sid), { code: 'INTREKOPSLAG_ONZEKER' });
+    assert.equal(queries, 2);
+  } finally { signaal._wis(); }
+});
+
 test('gerichte opslaglezing is geparametriseerd en verwijdert geen outboxregels', async () => {
   const queries = [];
   const opslag = require('../server/pgaccounts-intrekking')({ query: async (sql, waarden) => {

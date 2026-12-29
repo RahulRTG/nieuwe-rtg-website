@@ -1,7 +1,6 @@
-/* Opslag, deel "postgres": de write-behind koppeling met PostgreSQL. Deze module beheert de flush-pacing, de
-   koppeling bij het opstarten (gidsen + tx-grootboek klaarzetten, gedeelde data
-   ophalen, live meeluisteren via LISTEN/NOTIFY met een poll als vangnet) en de
-   gezondheidschecks. */
+/* Opslag, deel "postgres": de write-behind koppeling met PostgreSQL: flush-pacing,
+   het opstarten (gidsen, tx-grootboek, gedeelde data, LISTEN/NOTIFY met een poll
+   als vangnet) en de gezondheidschecks. */
 const kluis = require('../kluis');
 const state = require('./state');
 const { merge3 } = require('./merge');
@@ -12,6 +11,7 @@ const db = state.db;
 const { STORE, DATABASE_URL, schrijfLokaleSnapshotStil } = opslag;
 
 let pg = null, pgKlaar = false, pgBasisKlaar = false, pgOpstart = false;
+let pgStart = null, pgGeneratie = -1;
 let pgVuil = false, pgFlushBezig = false, pgFlushTimer = null, pgPoll = null, pgVeilig = null;
 const metOpslagSlot = require('./opslag-slot')();
 const pgLog = { warn: (m, v) => console.warn('[pg]', m, v || '') };
@@ -64,9 +64,7 @@ function planSave() { if (!verzoeken.achtergrondSave()) planFlush(); }
 // De lokale snapshot is met Postgres alleen een warme-start-cache: Postgres is
 // de duurzame waarheid en wint bij het opstarten. Hem bij elke flush (elke
 // ~150 ms) volledig serialiseren (bij een grote kast honderden MB's) blokkeert
-// de event-loop seconden lang. Daarom ten hoogste eens per PG_SNAP_MS (5 min):
-// een verse-genoeg cache, en de stringify-stall van het hele db.data raakt de
-// p99 dan hooguit een paar keer per uur in plaats van elke halve minuut.
+// de event-loop seconden lang. Daarom ten hoogste eens per PG_SNAP_MS (5 min).
 // (Bij het afsluiten schrijft flushBijAfsluiten sowieso nog een verse snapshot.)
 let laatsteLokaleSnap = 0;
 const PG_SNAP_MS = Number(process.env.PG_SNAP_MS || 300000);
@@ -94,21 +92,34 @@ async function flushNu() {
   finally { pgFlushBezig = false; if (pgVuil && pgKlaar) planFlush(); }
 }
 
-/* Start de Postgres-koppeling: schema klaarzetten, de gidsen en het tx-grootboek
-   installeren, de gedeelde data ophalen (Postgres wint bij het opstarten; waarom er
-   niets uit het grootboek bij komt staat in ./resync.js), en daarna live meeluisteren op
-   wijzigingen van andere instances (LISTEN/NOTIFY) met een poll als vangnet. */
-async function startPostgres(voorGereed) {
-  if (STORE !== 'postgres') return false;
+/* Eén start per laadgeneratie: schema, gidsen, tx-grootboek, gedeelde data (Postgres wint;
+   uit het grootboek komt niets bij, ./tx/topup.js), migraties, LISTEN/poll. Oud startwerk
+   kan geen nieuwe bron vrijgeven. */
+function startPostgres(voorGereed) {
+  if (STORE !== 'postgres') return Promise.resolve(false);
+  if (pgStart && pgGeneratie === tx.ledgerStartGeneratie() && (pgOpstart || tx.ledgerStartKlaar())) return pgStart;
+  tx.resetLedgerStart(); pgGeneratie = tx.ledgerStartGeneratie();
+  const taak = voerStartPostgres(voorGereed, pgGeneratie)
+    .catch(e => { if (pgStart === taak) pgStart = null; throw e; });
+  pgStart = taak;
+  return taak;
+}
+async function voerStartPostgres(voorGereed, generatie) {
   pgKlaar = false; pgBasisKlaar = false; pgOpstart = true;
+  for (const t of [pgPoll, pgVeilig, pgFlushTimer, snelTimer]) if (t) clearTimeout(t);
+  pgPoll = pgVeilig = pgFlushTimer = snelTimer = null;
+  const vorigePg = pg;
   const opstartPg = require('../pg').maakPg({ merge3, kluis, log: pgLog, url: DATABASE_URL,
-    onFout: (e, bron) => verzoeken.ongezond(e, bron), wacht: () => verzoeken.achtergrondOpen() });
+    onFout: (e, bron) => { if (pg === opstartPg) verzoeken.ongezond(e, bron); }, wacht: () => verzoeken.achtergrondOpen() });
+  const controleer = () => tx.controleerLedgerStart(generatie);
+  const haalNieuw = () => { controleer(); return opstartPg.haalNieuwer(state.getRuweData(), state.getExternCb()); };
   pg = opstartPg;
   try {
-    await pg.schema();
-    await gidsen.init(pg.pool, pgLog);
-    await tx.initLedger(pg.pool, pgLog);
-    const pgData = await pg.laadAlles();
+    if (vorigePg) await vorigePg.sluit();
+    controleer(); await opstartPg.schema(); controleer();
+    await gidsen.init(opstartPg.pool, pgLog); controleer();
+    await tx.initLedger(opstartPg.pool, pgLog); controleer();
+    const pgData = await opstartPg.laadAlles(); controleer();
     if (pgData) {
       /* Postgres wint; seeded defaults vullen alleen nog ontbrekende collecties
          op een verse database aan terwijl een tweede schrijver aan het vullen is. */
@@ -117,23 +128,26 @@ async function startPostgres(voorGereed) {
       schrijfLokaleSnapshotStil();
       const ext = state.getExternCb(); if (ext) ext();
     } else if (db.writable) {
-      opslag.leesLokaleSnapshot({ streng: true }); // mist db.json alleen zijn sleutel, dan niet zaaien
-      await pg.flush(state.getRuweData(), true);
+      opslag.leesLokaleSnapshot({ streng: true }); // sleutel mist: niet zaaien
+      await opstartPg.flush(state.getRuweData(), true);
     }
+    controleer(); await tx.vensterTopUp(pgLog); controleer();
     pgBasisKlaar = true;
-    /* Migraties schrijven transactioneel; verkeer en timers blijven nog dicht. */
+    // Migraties schrijven transactioneel; verkeer blijft nog dicht.
     if (typeof voorGereed === 'function') await voorGereed();
+    controleer();
     // Synchrone opstarthelpers kunnen collectiecommits hebben ingepland.
     // Laat die bestaande commitrij uitlopen zolang de migratiepoort open is.
-    await metOpslagSlot(() => undefined);
-    await pg.luister(() => {
-      metOpslagSlot(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()))
-        .then(aantal => { if (aantal) snapshotAlsHetMag(); })
-        .catch(e => verzoeken.ongezond(e, 'listen-sync'));
+    await metOpslagSlot(() => undefined); controleer();
+    await opstartPg.luister(() => {
+      metOpslagSlot(haalNieuw)
+        .then(aantal => { controleer(); if (aantal) snapshotAlsHetMag(); })
+        .catch(e => { if (pg === opstartPg) verzoeken.ongezond(e, 'listen-sync'); });
     });
+    controleer();
     pgKlaar = true; pgOpstart = false; verzoeken.gestart();
-    pgPoll = setInterval(() => metOpslagSlot(() => pg.haalNieuwer(state.getRuweData(), state.getExternCb()))
-      .catch(e => verzoeken.ongezond(e, 'poll')), Number(process.env.RTG_POLL_MS || 2000));
+    pgPoll = setInterval(() => metOpslagSlot(haalNieuw)
+      .catch(e => { if (pg === opstartPg) verzoeken.ongezond(e, 'poll'); }), Number(process.env.RTG_POLL_MS || 2000));
     if (pgPoll.unref) pgPoll.unref();
     pgVeilig = setInterval(() => { if (pgVuil) flushNu(); }, 1000);
     if (pgVeilig.unref) pgVeilig.unref();
@@ -141,8 +155,10 @@ async function startPostgres(voorGereed) {
     console.log('[db] PostgreSQL-opslag actief, rol:', db.writable ? 'schrijver' : 'lezer');
     return true;
   } catch (e) {
-    pgKlaar = false; pgBasisKlaar = false; pgOpstart = false;
-    if (pg === opstartPg) pg = null;
+    if (pg === opstartPg) {
+      pgKlaar = false; pgBasisKlaar = false; pgOpstart = false; pg = null;
+      if (generatie === tx.ledgerStartGeneratie()) tx.resetLedgerStart();
+    }
     try { await opstartPg.sluit(); } catch (x) {}
     throw e;
   }
@@ -168,10 +184,10 @@ async function pgPing() {
 }
 // Pool-verzadiging (alleen in Postgres-modus) voor de health/ready-checks.
 function pgPoolStatus() { return (pg && pg.poolStatus) ? pg.poolStatus() : null; }
-function klaar() { return pgKlaar && verzoeken.klaar(); }
+function klaar() { return pgKlaar && tx.ledgerStartKlaar() && verzoeken.klaar(); }
 const { bewerkCollectiePostgres, economischeBoekingPostgres, verversPostgres } = require('./postgres-poorten')({
   store: STORE, db, motor: () => pg,
-  klaar: () => pgBasisKlaar && (pgOpstart || (pgKlaar && verzoeken.klaar())), slot: metOpslagSlot,
+  klaar: () => pgBasisKlaar && tx.ledgerStartKlaar() && (pgOpstart || (pgKlaar && verzoeken.klaar())), slot: metOpslagSlot,
   onFout: verzoeken.ongezond
 });
 

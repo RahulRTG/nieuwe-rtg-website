@@ -44,6 +44,7 @@ function opslag(begin) {
         return { rows: rij ? [{ ...rij }] : [] };
       }
       if (sql.includes('nextval')) return { rows: [{ v: ++versie }] };
+      if (sql.includes("current_setting('synchronous_commit')")) return { rows: [{ commit: 'on', fsync: 'on', pages: 'on' }] };
       if (sql.startsWith('INSERT INTO kv')) {
         const rij = { val: args[1], ver: args[2], weg: false };
         klaar.push(Object.assign(() => kv.set(args[0], rij), { k: args[0], rij }));

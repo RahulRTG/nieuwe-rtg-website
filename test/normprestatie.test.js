@@ -132,11 +132,15 @@ test('8. de beproeving schrijft exact de sleutels die de ratel leest', () => {
 });
 
 test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kandidaatbewijs', () => {
-  const { assess } = require('../scripts/performance-debt');
+  const { assess: beoordeel } = require('../scripts/performance-debt');
+  const start = { schema: require('../scripts/beproeving-ci-bewijs').SCHEMA,
+    gestart: '2026-12-20T08:00:00Z', commit: '558f4e60386f862a5c3a755c97faba821651768a', proces: { exitcode: 0, logExitcode: 0 } };
+  const assess = (candidate, lat, meting, profiel = false) => beoordeel(candidate, lat, meting, profiel, start);
   const commit = '558f4e60386f862a5c3a755c97faba821651768a';
   const lat = { prestatieBron: '4k/17g/linux/sqlite', prestatieKalibratie: 13.3, prestatie: { p99Ms: 233, eventLoopP99Ms: 97.9, doorvoerPerSec: 336, herstelSeconden: 1, verhalenSlaagPctStorm: 100, geheugenHellingMBPerMin: 0 } };
-  const geldig = () => ({ stempel: { commit: commit.slice(0, 9), boomVuil: false },
-    modus: 'sqlite', machine: { kernen: 4, geheugenGB: 17, platform: 'linux', kalibratieBasisMs: 13.3 },
+  const geldig = () => ({ gedraaid: '2026-12-20T08:04:00Z',
+    stempel: { commit, boomVuil: false, instrument: 'scripts/beproeving.js', node: 'v26.15.0' },
+    modus: 'sqlite', machine: { kernen: 4, geheugenGB: 17, platform: 'linux', node: 'v26.15.0', kalibratieBasisMs: 13.3 },
     oordeel: 'PASS', gezakteDrempels: 0, meters: { ...lat.prestatie, stormDuurSec: 180, endpointsOnbereikt: 0, p99Ms: 144, eventLoopP99Ms: 64.8 } });
   const goed = assess(commit, lat, geldig());
   assert.equal(goed.status, 'PASS');
@@ -146,6 +150,9 @@ test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kand
   assert.deepEqual(goed.targets, { p99Ms: 144, eventLoopP99Ms: 64.8 });
   assert.deepEqual(goed.blockers, []);
   const gevallen = [
+    ['verkorte juiste commit', m => { m.stempel.commit = commit.slice(0, 9); }],
+    ['oude meting', m => { m.gedraaid = '2026-12-19T08:00:00Z'; }],
+    ['verkeerd instrument', m => { m.stempel.instrument = 'scripts/prestaties.js'; }],
     ['verkeerde commit', m => { m.stempel.commit = 'fffffffff'; }],
     ['vuile boom', m => { m.stempel.boomVuil = true; }],
     ['andere hardware', m => { m.machine.kernen = 8; }],
@@ -174,4 +181,140 @@ test('9. prestatieschuld sluit alleen met schoon, vergelijkbaar en volledig kand
   assert.equal(assess(commit, lat, null).status, 'BLOCKED', 'historisch bewijs vervangt geen verse meting');
   assert.equal(assess('558f4e603', lat, geldig()).status, 'BLOCKED', 'volledige kandidaatidentiteit is verplicht');
   assert.equal(assess(commit, lat, geldig(), true).status, 'BLOCKED', 'een profielrun is diagnose en kan geen schuld sluiten');
+  for (const context of [null, { ...start, commit: 'b'.repeat(40) }, { ...start, proces: null },
+    { ...start, proces: { exitcode: 1, logExitcode: 0 } }, { ...start, proces: { exitcode: 0, logExitcode: 1 } }])
+    assert.equal(beoordeel(commit, lat, geldig(), false, context).status, 'BLOCKED');
+});
+
+
+test('de vaste producentwerklast weigert onbekende of gewijzigde meetknoppen', () => {
+  const { workload, WORKLOAD } = require('../scripts/performance-debt');
+  assert.deepEqual(workload({ ...WORKLOAD }), WORKLOAD);
+  const { ROLPROEF_MAX, ...zonderRolgrens } = WORKLOAD;
+  assert.equal(ROLPROEF_MAX, '0', 'nul bindt de volledige rolproefinventaris');
+  assert.deepEqual(workload(zonderRolgrens), WORKLOAD, 'de instrumentstandaard is ook onbeperkt');
+  for (const anders of [{ MEGA_NIEUW: '1' }, { STORM_WERKERS: '1' }, { SOAK_MIN: '0.1' },
+    { ROLPROEF_MAX: '900' }, { ROLPROEF_MAX: '' }, { ROLPROEF_MAX: '-1' }, { ROLPROEF_NIEUW: '0' },
+    { SLO_P99_MS: '99999' }, { STRENG: '1' }, { DATABASE_URL: 'postgres://fixture' },
+    { NODE_OPTIONS: '--require=./ander.js' }, { RTG_EXTERNE_AI_UIT: '0' }])
+    assert.throws(() => workload({ ...WORKLOAD, ...anders }));
+});
+
+test('evaluate leest het startmanifest, de eigen meetbytes en de echte procesafloop opnieuw', t => {
+  const D = require('../scripts/performance-debt'), R = require('../scripts/lib/voorbereidingsrapport');
+  const C = require('../scripts/beproeving-ci-bewijs'), cp = require('node:child_process');
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-producentbewijs-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const git = args => cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  fs.writeFileSync(path.join(root, '.gitignore'), 'node_modules/\n.release/\n');
+  fs.mkdirSync(path.join(root, 'node_modules'));
+  fs.writeFileSync(path.join(root, 'node_modules/.package-lock.json'), '{}');
+  const lat = { prestatieBron: '4k/17g/linux/sqlite', prestatieKalibratie: 13.3,
+    prestatie: { p99Ms: 233, eventLoopP99Ms: 97.9, doorvoerPerSec: 336,
+      herstelSeconden: 1, verhalenSlaagPctStorm: 100, geheugenHellingMBPerMin: 0 } };
+  fs.writeFileSync(path.join(root, 'NORM.json'), JSON.stringify(lat));
+  git(['init', '-q']); git(['add', '.']);
+  git(['-c', 'user.name=proef', '-c', 'user.email=proef@example.invalid', '-c', 'commit.gpgsign=false',
+    '-c', 'core.hooksPath=/dev/null', 'commit', '-qm', 'fixture']);
+  const commit = git(['rev-parse', 'HEAD']);
+  const env = { ...D.WORKLOAD, CI: 'true', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_JOB: 'performance-debt',
+    GITHUB_REPOSITORY: 'rtg/fixture', GITHUB_RUN_ID: '19', GITHUB_RUN_ATTEMPT: '1',
+    GITHUB_WORKFLOW_REF: 'rtg/fixture/.github/workflows/ronde.yml@refs/heads/proef', GITHUB_WORKFLOW_SHA: 'a'.repeat(40),
+    RTG_PERFORMANCE_COMMIT: commit, RTG_PERFORMANCE_WORKFLOW_COMMIT: 'a'.repeat(40), RTG_PREPARATION_HASH: 'b'.repeat(64) };
+  const gestart = new Date(Date.now() - 1000).toISOString();
+  const manifest = { schema: C.SCHEMA, gestart, commit, poging: require('node:crypto').randomUUID(),
+    bron: D.bron(root, env), voorbereiding: env.RTG_PREPARATION_HASH, herkomst: R.herkomst(env), profiling: false };
+  const out = path.join(root, 'artifacts/performance-debt'); fs.mkdirSync(out, { recursive: true });
+  const schrijf = (naam, waarde) => fs.writeFileSync(path.join(out, naam), JSON.stringify(waarde));
+  schrijf('RUN-IDENTITY.json', manifest);
+  schrijf('WORKFLOW-IDENTITY.json', { candidateCommit: commit, workflowCommit: env.GITHUB_WORKFLOW_SHA });
+  schrijf('PROCESS-RESULT.json', { exitcode: 0, logExitcode: 0 });
+  fs.writeFileSync(path.join(out, 'beproeving.log'), 'fixture: volledige meting\n');
+  const meting = { gedraaid: new Date().toISOString(), stempel: { commit, boomVuil: false,
+    instrument: 'scripts/beproeving.js', node: 'v26.15.0' }, modus: 'sqlite',
+    machine: { kernen: 4, geheugenGB: 17, platform: 'linux', node: 'v26.15.0', kalibratieBasisMs: 13.3 },
+    oordeel: 'PASS', gezakteDrempels: 0,
+    meters: { ...lat.prestatie, p99Ms: 144, eventLoopP99Ms: 64.8, stormDuurSec: 180, endpointsOnbereikt: 0 } };
+  fs.writeFileSync(path.join(root, 'LAATSTE_METING.json'), JSON.stringify(meting));
+  const goed = D.evaluate(root, env); assert.equal(goed.status, 'PASS', goed.blockers.join('\n'));
+  assert.ok(goed.startSha256 && goed.processSha256 && goed.logSha256 && goed.measurementSha256);
+  assert.equal(goed.beproevingSha256, null, 'een niet geschreven basislijn is expliciet afwezig');
+  schrijf('PROCESS-RESULT.json', { exitcode: 1, logExitcode: 0 });
+  assert.equal(D.evaluate(root, env).status, 'BLOCKED', 'PASS-bestand gevolgd door crash is geen bewijs');
+  schrijf('PROCESS-RESULT.json', { exitcode: 0, logExitcode: 0 });
+  assert.equal(D.evaluate(root, { ...env, GITHUB_RUN_ATTEMPT: '2' }).status, 'BLOCKED');
+  schrijf('RUN-IDENTITY.json', { ...manifest, bron: { ...manifest.bron, normHash: 'f'.repeat(64) } });
+  assert.equal(D.evaluate(root, env).status, 'BLOCKED');
+  schrijf('RUN-IDENTITY.json', manifest);
+  fs.writeFileSync(path.join(root, 'onbekend.json'), '{}');
+  assert.equal(D.evaluate(root, env).status, 'BLOCKED', 'geen algemene registeruitzondering');
+});
+
+/* DE ISOLATIE IS AFGELEID, NIET BEWEERD (stap 16). RUN-IDENTITY.json zei
+   altijd "Fresh GitHub-hosted runner", ook op een laptop en in de replay van
+   scripts/lib/jobreplay.js. Nu noemt hij alleen wat het script zelf ziet: de
+   geschiedenis van de checkout, of de boom schoon is, de opslag en welke
+   sleutels leeg zijn. Een GitHub-runner claimt hij nooit, ook niet met
+   GITHUB_ACTIONS in de omgeving: die naam leest hij niet, en dat houdt de job
+   herspeelbaar (een script dat een waarde van de runner leest, draait in de
+   lokale keten niet). En hij beschrijft de checkout zoals die binnenkwam:
+   prepare haalt daarna zelf twee gevolgde registers weg en schrijft onder
+   artifacts/, en dat is geen vuil van de checkout. De fixture is daarom als
+   deze repo: BEPROEVING.json en LAATSTE_METING.json gevolgd, artifacts/ niet
+   genegeerd. */
+test('10. de isolatie in RUN-IDENTITY.json is afgeleid en claimt geen runner', t => {
+  const { prepare } = require('../scripts/performance-debt');
+  const { execFileSync } = require('node:child_process');
+  const W = require('../scripts/lib/werkstroom');
+  const schoonEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
+  const git = (cwd, ...a) => execFileSync('git', a, { cwd, encoding: 'utf8', env: schoonEnv }).trim();
+  const repo = fs.mkdtempSync(path.join(TMP, 'repo-'));
+  git(repo, 'init', '-q'); git(repo, 'config', 'user.email', 'proef@rtg.invalid'); git(repo, 'config', 'user.name', 'proef');
+  for (const naam of ['NORM.json', 'BEPROEVING.json', 'LAATSTE_METING.json']) fs.writeFileSync(path.join(repo, naam), '{}\n');
+  fs.mkdirSync(path.join(repo, 'node_modules')); fs.writeFileSync(path.join(repo, 'node_modules/.package-lock.json'), '{}\n');
+  git(repo, 'add', '-f', '.'); git(repo, 'commit', '-q', '-m', 'basis');
+  /* Na elke prepare terug naar de commit, alleen in deze wegwerprepo's. */
+  const terug = root => { git(root, 'reset', '-q', '--hard'); git(root, 'clean', '-qfdx'); };
+  const kopie = path.join(TMP, 'ondiep');
+  git(TMP, 'clone', '-q', '--depth=1', 'file://' + repo, kopie);
+  const env = extra => Object.assign({ RTG_PERFORMANCE_COMMIT: git(repo, 'rev-parse', 'HEAD'), RTG_STORE: 'sqlite',
+    RTG_AI_UIT: '1', RTG_EXTERNE_AI_UIT: '1', DATABASE_URL: '', PG_URL: '', SMTP_URL: '', ANTHROPIC_API_KEY: '' }, extra);
+  /* Het bewijs van de voorbereiding heeft een eigen toets (voorbereidingsbewijs);
+     hier gaat het alleen om wat prepare over de checkout opschrijft. */
+  const V = require('../scripts/voorbereidingsbewijs'), echt = V.producentbewijs, werkstroom = 'b'.repeat(40);
+  V.producentbewijs = () => ({ rapportHash: 'c'.repeat(64), herkomst: { workflowCommit: werkstroom } });
+  t.after(() => { V.producentbewijs = echt; });
+  const isolatie = (root, extra) => {
+    const m = prepare(root, env({ RTG_PERFORMANCE_WORKFLOW_COMMIT: werkstroom, ...extra }));
+    const opgeslagen = JSON.parse(fs.readFileSync(path.join(root, 'artifacts', 'performance-debt', 'RUN-IDENTITY.json'), 'utf8'));
+    assert.equal(opgeslagen.isolation, m.isolation);
+    assert.equal(fs.existsSync(path.join(root, 'BEPROEVING.json')), false, 'prepare haalde de vorige meting weg');
+    terug(root);
+    return m.isolation;
+  };
+  for (const extra of [{}, { GITHUB_ACTIONS: 'true', CI: 'true', RUNNER_ENVIRONMENT: 'github-hosted' }]) {
+    const vol = isolatie(repo, extra);
+    assert.doesNotMatch(vol, /github|fresh/i, 'geen runner en geen verse machine: ' + vol);
+    assert.match(vol, /full history, clean/);
+    assert.match(vol, /store sqlite/);
+    assert.match(vol, /DATABASE_URL empty, PG_URL empty, SMTP_URL empty, ANTHROPIC_API_KEY empty/);
+    assert.match(isolatie(kopie, extra), /shallow history, clean/, 'een ondiepe checkout zoals de keten hem maakt');
+  }
+  /* Een andere opslag, een gevulde sleutel of een vuile boom wordt geen notitie
+     meer maar een weigering, zonder uitvoermap en zonder de sleutel te noemen. */
+  const weigert = (extra, patroon) => assert.throws(() => isolatie(repo, extra), e => {
+    assert.match(e.message, patroon);
+    assert.doesNotMatch(e.message, /sk-geheim/, 'een sleutel staat er nooit met zijn waarde');
+    assert.equal(fs.existsSync(path.join(repo, 'artifacts')), false);
+    return true;
+  });
+  weigert({ RTG_STORE: 'postgres' }, /werklast: RTG_STORE/);
+  weigert({ ANTHROPIC_API_KEY: 'sk-geheim' }, /werklast: ANTHROPIC_API_KEY/);
+  fs.writeFileSync(path.join(repo, 'los.txt'), 'niet vastgelegd\n');
+  weigert({}, /wijzigingen buiten de benoemde meetuitvoer/);
+  /* De afleiding leest geen waarde over de MACHINE van de runner. De enige
+     runnerwaarde is de jobnaam: het producentbewijs hoort bij precies die job. */
+  const rijen = W.poorten().filter(g => g.doel === 'scripts/performance-debt.js' && g.soort === 'toets');
+  assert.equal(rijen.length, 2);
+  for (const g of rijen) assert.deepEqual(g.runnerwaarde.filter(w => w !== 'GITHUB_JOB'), [], g.werkstroom + ':' + g.regel);
 });

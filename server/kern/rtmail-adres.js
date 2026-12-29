@@ -69,7 +69,9 @@ const domeinVoor = (soort) => DOMEINEN[String(soort || '').toLowerCase()] || DOM
    krijgt de eerste medewerker die zo heet hem als persoonlijk postvak -- of erger,
    hij slokt de meldingen op die voor de wachtrij bedoeld waren. Dat is precies
    waar deze lijst voor bestaat. */
-const GERESERVEERD = ['rtg', 'rtmail', 'postmaster', 'systeem', 'admin', 'noreply', 'hulp'];
+// `verwijderd` staat in post aan een lid dat er niet meer is (./rtmail-vergeten.js); daar hoort niemand te zitten
+const GEWIST = 'verwijderd';
+const GERESERVEERD = ['rtg', 'rtmail', 'postmaster', 'systeem', 'admin', 'noreply', 'hulp', GEWIST];
 
 /* Een adres opbouwen. `soort` komt uit de pas of de rol, `naam` is de codenaam
    (lid) of de werknaam/zaakcode (personeel, zaak, overheid). */
@@ -136,4 +138,4 @@ function soortVoor({ tier, rollen, handle } = {}) {
   return DOMEINEN[t] ? t : 'rtg';
 }
 
-module.exports = { DOMEINEN, OUD, ALLE, GERESERVEERD, lokaalVan, domeinVoor, adresVoor, ontleed, zelfdeBus, busVan, soortVoor };
+module.exports = { DOMEINEN, OUD, ALLE, GERESERVEERD, GEWIST, lokaalVan, domeinVoor, adresVoor, ontleed, zelfdeBus, busVan, soortVoor };

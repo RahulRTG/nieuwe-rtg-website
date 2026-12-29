@@ -73,3 +73,10 @@ test('de logregel van het verzoek draagt correlatie en extern', () => {
   assert.ok(r, 'geen verzoekregel met de servercorrelatie: ' + regels.join(''));
   assert.ok(r.includes('proxy-log-7'), 'de verzoekregel mist extern: ' + r);
 });
+
+test('correlatie: ook over de voorraadgrens heen is elk nummer nieuw en heel', () => {
+  const { nieuw } = require('../server/lib/correlatie');
+  const reeks = Array.from({ length: 5000 }, nieuw);
+  assert.equal(new Set(reeks).size, reeks.length);
+  assert.ok(reeks.every(x => /^[a-f0-9]{16}$/.test(x)));
+});

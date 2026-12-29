@@ -14,6 +14,7 @@ const { startServer, stop } = require('./helper');
 const historischAccount = require('./lib/historisch-account');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-factuursaldo-'));
+const ENC_KEY = 'test-encryptiesleutel-1234567890';
 let srv, base, lid, factuur, bedragCenten;
 
 function api(pad, body, token) {
@@ -33,8 +34,8 @@ test.before(async () => {
       id: 'RTG-2026-09-SALDOPROEF', desc: 'Historische maandbijdrage lidmaatschap',
       maand: '2026-09', netto: 0, bijdrage: 78.65, btw: 13.65,
       status: 'open', date: 'Vervalt 1 oktober 2026'
-    }] } });
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: 'test-encryptiesleutel-1234567890' } });
+    }] } }, { encKey: ENC_KEY });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_ENC_KEY: ENC_KEY } });
   base = srv.base;
   const login = await api('/api/auth/login', { login: 'saldo@x.nl', password: 'geheim123', pasApp: 'rtg' });
   assert.equal(login.status, 200, JSON.stringify(login.body));

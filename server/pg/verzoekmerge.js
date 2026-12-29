@@ -8,10 +8,17 @@
    beide kanten hetzelfde blad verschillend, dan moet de aanroeper opnieuw
    lezen en faalt de transactie gesloten.
 
-   `wissing` geeft alleen ./verzoekmerge-wissing.js mee; daar staat wat die meer mag, en wat niet. */
+   GELIJK IS NIET ALTIJD DEZELFDE WIJZIGING. Schrijven twee servers tegelijk hetzelfde bedrag bij,
+   dan komen ze op dezelfde stand uit, en telde er een. In een geldcollectie botst een getal dat
+   beide kanten evenveel veranderden daarom ook. Een collectie die er nog helemaal niet was telt
+   niet mee: beide servers zetten dan dezelfde beginstand klaar.
+
+   `wissing` geven ./verzoekmerge-wissing.js (wat een wissing meer mag, en wat niet) en ./verzoektelling.js
+   (welk gelijk getal bij een gewoon verzoek toch botst) mee. */
 'use strict';
 
 const { itemSleutel, soort, volgorde } = require('../db/merge');
+const { exactNodig } = require('../db/voorcheck');
 const json = v => JSON.stringify(v);
 
 function conflict(pad) {
@@ -20,8 +27,19 @@ function conflict(pad) {
   e.code = 'PG_REQUEST_CONFLICT'; throw e;
 }
 
+const isGeld = pad => exactNodig(String(pad || '').split(/[.[]/)[0]);
+function getalVeranderd(base, nu) {
+  if (typeof nu === 'number') return nu !== base;
+  return !!nu && typeof nu === 'object' && Object.keys(nu).some(k => getalVeranderd(base == null ? undefined : base[k], nu[k]));
+}
+
+/* Zonder `wissing`; een verzoek geeft de regel van ./verzoektelling.js mee, die per rij kijkt. */
+const isGeheel = pad => !/[.[]/.test(String(pad || ''));
+const geldTelde = (base, ons, pad) => !(base === undefined && isGeheel(pad)) && json(ons) !== json(base) &&
+  isGeld(pad) && getalVeranderd(base, ons);
+
 function voegVeilig(base, ons, hun, pad, wissing) {
-  if (json(ons) === json(hun)) return wissing && wissing.telde(base, ons, pad) ? conflict(pad) : ons;
+  if (json(ons) === json(hun)) return (wissing ? wissing.telde : geldTelde)(base, ons, pad) ? conflict(pad) : ons;
   if (json(ons) === json(base)) return hun;
   if (json(hun) === json(base)) return ons;
 

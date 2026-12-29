@@ -23,7 +23,15 @@
 
 module.exports = function maakIdemlaag({ d, save, bijeen, geldModus, vrijgave, betaal }) {
   const vrijgavePoort = require('./vrijgavepoort').maakPayVrijgave({ vrijgave, betaal });
+  function geldigeOntvangst(sleutel, r) {
+    if (sleutel.startsWith('zaakbetaling:'))
+      return Number.isSafeInteger(r.betaaldCenten) && r.betaaldCenten >= 0 &&
+        Number.isSafeInteger(r.bijgelegdCenten) && r.bijgelegdCenten >= 0;
+    return require('./zaakbetaling-terug').geldigeOntvangst(sleutel, r, d().payIdemAfdruk?.[sleutel]);
+  }
   const metIdem = require('../../lib/idem')({ d, save, naam: 'payIdem', bijeen, duurzaam: true,
-    sleutelPlicht: () => geldModus === 'motor', poort: vrijgavePoort.intern });
+    sleutelPlicht: () => geldModus === 'motor', poort: vrijgavePoort.intern,
+    behoudSleutel: sleutel => sleutel.startsWith('zaakbetaling:') || sleutel.startsWith('zaakterug:'),
+    geldigeOntvangst });
   return { metIdem, vrijgavePoort };
 };

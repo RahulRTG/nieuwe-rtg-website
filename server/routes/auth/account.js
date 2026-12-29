@@ -71,9 +71,8 @@ app.post('/api/auth/register', async (req, res) => {
       'Welkom bij RTG. Bevestig uw e-mailadres via deze link:\n' + verifyUrl); } catch (e) {}
     /* Kwam dit account via een WERVINGSLINK binnen, dan zijn aanmelden en in
        dienst treden een handeling. Zie werving/uitnodiging.js. */
-    const werk = kern.wisselCodeIn
-      ? await kern.wisselCodeIn(user, String(req.body.wervingscode || '').trim().toUpperCase())
-      : null;
+    const werk = await kern.personeelsUitnodiging.wisselCodeIn(user,
+      String(req.body.wervingscode || '').trim().toUpperCase());
     const token = accounts.issueToken(user.id);
     const sess = { tier: user.tier, key: 'user-' + user.id, account: user };
     /* MIJN RTG blok 1: ook een verse registratie is een sessie met een herkomst.

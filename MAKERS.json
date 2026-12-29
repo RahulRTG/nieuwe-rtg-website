@@ -3,8 +3,8 @@
   "vastgelegd": "2026-12-29",
   "gemeten": {
     "makers": 8,
-    "bestanden": 113,
-    "vormen": 23,
+    "bestanden": 115,
+    "vormen": 37,
     "paren": 28,
     "metGedeeldeKern": 1,
     "drempel": 0.6
@@ -13,9 +13,9 @@
     {
       "id": "websitemaker",
       "naam": "Website-maker",
-      "bestanden": 22,
-      "vormen": 5,
-      "talen": 9,
+      "bestanden": 24,
+      "vormen": 7,
+      "talen": 10,
       "opslag": [
         "ledenSites",
         "reviewStats",
@@ -62,7 +62,7 @@
       "id": "appstore",
       "naam": "App Store",
       "bestanden": 69,
-      "vormen": 11,
+      "vormen": 17,
       "talen": 9,
       "opslag": [
         "appstore:aankopen",
@@ -136,7 +136,7 @@
       "id": "partnerstudio",
       "naam": "Magnaat Partnerstudio",
       "bestanden": 7,
-      "vormen": 2,
+      "vormen": 7,
       "talen": 3,
       "opslag": [
         "magnaatPartnerstudio",
@@ -155,7 +155,7 @@
       "id": "creator",
       "naam": "Creator-laag",
       "bestanden": 5,
-      "vormen": 2,
+      "vormen": 3,
       "talen": 5,
       "opslag": [],
       "levensloop": [
@@ -207,6 +207,55 @@
       "waarom": "zelfde gesloten woordenschat (0.71): beeld citaat galerij hero knop kolommen kop ruimte"
     },
     {
+      "a": "appstore",
+      "b": "creator",
+      "gedeeldeKern": false,
+      "via": null,
+      "vorm": 0.17,
+      "vormA": "server/kern/appstore/samen-publicatie.js",
+      "vormB": "server/kern/creator.js",
+      "vormGedeeld": [
+        "publicatie"
+      ],
+      "taal": 0,
+      "taalA": null,
+      "taalB": null,
+      "taalGedeeld": [],
+      "opslagGedeeld": [],
+      "levensloopGedeeld": [
+        "concept"
+      ],
+      "poortGedeeld": [
+        "auth",
+        "officeAuth",
+        "supplierAuth"
+      ],
+      "waarom": "taal 0 en vorm 0.17 halen de drempel 0.6 niet"
+    },
+    {
+      "a": "partnerstudio",
+      "b": "creator",
+      "gedeeldeKern": false,
+      "via": null,
+      "vorm": 0.13,
+      "vormA": "server/kern/magnaat-partnerstudio-publicatie.js",
+      "vormB": "server/kern/creator.js",
+      "vormGedeeld": [
+        "publicatie"
+      ],
+      "taal": 0,
+      "taalA": null,
+      "taalB": null,
+      "taalGedeeld": [],
+      "opslagGedeeld": [],
+      "levensloopGedeeld": [],
+      "poortGedeeld": [
+        "auth",
+        "supplierAuth"
+      ],
+      "waarom": "taal 0 en vorm 0.13 halen de drempel 0.6 niet"
+    },
+    {
       "a": "websitemaker",
       "b": "clips",
       "gedeeldeKern": false,
@@ -230,6 +279,32 @@
         "officeAuth"
       ],
       "waarom": "taal 0.09 en vorm 0.11 halen de drempel 0.6 niet"
+    },
+    {
+      "a": "appstore",
+      "b": "partnerstudio",
+      "gedeeldeKern": false,
+      "via": null,
+      "vorm": 0.11,
+      "vormA": "server/kern/appstore/samen-publicatie.js",
+      "vormB": "server/kern/magnaat-partnerstudio-publicatie.js",
+      "vormGedeeld": [
+        "publicatie"
+      ],
+      "taal": 0,
+      "taalA": null,
+      "taalB": null,
+      "taalGedeeld": [],
+      "opslagGedeeld": [],
+      "levensloopGedeeld": [
+        "live",
+        "offline"
+      ],
+      "poortGedeeld": [
+        "auth",
+        "supplierAuth"
+      ],
+      "waarom": "taal 0 en vorm 0.11 halen de drempel 0.6 niet"
     },
     {
       "a": "websitemaker",
@@ -539,54 +614,6 @@
       "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"
     },
     {
-      "a": "appstore",
-      "b": "partnerstudio",
-      "gedeeldeKern": false,
-      "via": null,
-      "vorm": 0,
-      "vormA": null,
-      "vormB": null,
-      "vormGedeeld": [],
-      "taal": 0,
-      "taalA": null,
-      "taalB": null,
-      "taalGedeeld": [],
-      "opslagGedeeld": [],
-      "levensloopGedeeld": [
-        "live",
-        "offline"
-      ],
-      "poortGedeeld": [
-        "auth",
-        "supplierAuth"
-      ],
-      "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"
-    },
-    {
-      "a": "appstore",
-      "b": "creator",
-      "gedeeldeKern": false,
-      "via": null,
-      "vorm": 0,
-      "vormA": null,
-      "vormB": null,
-      "vormGedeeld": [],
-      "taal": 0,
-      "taalA": null,
-      "taalB": null,
-      "taalGedeeld": [],
-      "opslagGedeeld": [],
-      "levensloopGedeeld": [
-        "concept"
-      ],
-      "poortGedeeld": [
-        "auth",
-        "officeAuth",
-        "supplierAuth"
-      ],
-      "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"
-    },
-    {
       "a": "lesmaker",
       "b": "clips",
       "gedeeldeKern": false,
@@ -759,27 +786,6 @@
       "poortGedeeld": [
         "auth",
         "officeAuth",
-        "supplierAuth"
-      ],
-      "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"
-    },
-    {
-      "a": "partnerstudio",
-      "b": "creator",
-      "gedeeldeKern": false,
-      "via": null,
-      "vorm": 0,
-      "vormA": null,
-      "vormB": null,
-      "vormGedeeld": [],
-      "taal": 0,
-      "taalA": null,
-      "taalB": null,
-      "taalGedeeld": [],
-      "opslagGedeeld": [],
-      "levensloopGedeeld": [],
-      "poortGedeeld": [
-        "auth",
         "supplierAuth"
       ],
       "waarom": "taal 0 en vorm 0 halen de drempel 0.6 niet"

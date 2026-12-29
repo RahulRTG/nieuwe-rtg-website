@@ -39,6 +39,7 @@
    Draai:  node scripts/meetronde.js
            node scripts/meetronde.js --snel   (alleen 1 en 4)
            node scripts/meetronde.js --alleen=poortwacht
+           node scripts/meetronde.js --journaal=routejournaal.log
    ========================================================================== */
 'use strict';
 const fs = require('fs');
@@ -51,6 +52,19 @@ const WORTEL = path.join(__dirname, '..');
 const argv = process.argv.slice(2);
 const SNEL = argv.includes('--snel');
 const ALLEEN = (argv.find(a => a.startsWith('--alleen=')) || '').slice(9);
+/* HET ROUTEJOURNAAL VAN DE SUITE IN DEZE JOB (proefdraai van de Slotsuite).
+   ronde.yml draait de suite met RTG_ROUTELOG=routejournaal.log en daarna deze
+   ronde. De outputproef en de matrix lazen .routejournaal, en dat schrijft de
+   suite alleen zonder RTG_ROUTELOG: in de keten bestond het niet en zakte de
+   outputproef met "geen journaal", en hier las hij het journaal van een
+   eerdere suite. --journaal=PAD geeft ze allebei het journaal van de job
+   (metJournaal); STAPPEN zelf blijft de vaste vorm. */
+const JOURNAAL = (argv.find(a => a.startsWith('--journaal=')) || '').slice(11);
+const JOURNAALVLAG = Object.freeze({ outputproef: '--lees=', bewijsmatrix: '--journaal=' });
+function metJournaal(stappen, journaal) {
+  if (!journaal) return stappen;
+  return stappen.map(s => (JOURNAALVLAG[s.id] ? Object.assign({}, s, { cmd: s.cmd.concat(JOURNAALVLAG[s.id] + path.resolve(journaal)) }) : s));
+}
 
 /* Elke stap: wat hij vult, hoe hij draait, en hoe lang hij ongeveer duurt.
    `snel` markeert de stappen die ook in de korte ronde meedoen. */
@@ -72,7 +86,7 @@ const STAPPEN = [
   { id: 'invoerproef', register: 'INVOERPROEF.json', duur: '~6 min',
     wat: 'of rommel netjes wordt geweigerd',
     cmd: ['scripts/invoerproef-route.js', '--max=' + BEGRENZING] },
-  { id: 'idemproef', register: 'IDEMPROEF.json', duur: '~8 min',
+  { id: 'idemproef', register: 'IDEMPROEF.json', duur: '~50 min op CI', minuten: 75,
     wat: 'of een herhaalde oproep niets dubbel doet',
     cmd: ['scripts/idemproef-route.js', '--max=' + BEGRENZING] },
   { id: 'staatproef', register: 'STAATPROEF.json', duur: '~8 min',
@@ -164,10 +178,15 @@ const vingerafdruk = (naam) => {
 
 const { valOm } = require('./lib/valom');
 
-function draai(cmd, extraEnv) {
+/* DE TIJDSGRENS PER STAP. 45 minuten vangt een hangend instrument. De idemproef
+   doet drie oproepen op ruim 5500 routes en werd op 28 december 2026 op CI na
+   precies 45 minuten afgekapt; zijn stap draagt daarom een eigen `minuten`. De
+   job liep toen 260 van zijn 340 minuten, dus een halfuur extra past. */
+const MINUTEN = 45;
+function draai(cmd, extraEnv, minuten = MINUTEN) {
   const r = spawnSync(process.execPath, cmd, {
     cwd: WORTEL, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
-    maxBuffer: 256 * 1024 * 1024, timeout: 45 * 60 * 1000,
+    maxBuffer: 256 * 1024 * 1024, timeout: minuten * 60 * 1000,
     env: Object.assign({}, process.env, extraEnv || {})
   });
   /* STDOUT EN STDERR APART, en dat is geen netheid maar noodzaak. De server
@@ -176,7 +195,8 @@ function draai(cmd, extraEnv) {
      hieronder een accolade IN een waarschuwing en leest hij de uitslag als kapot;
      en de laatste regel van een geslaagde stap is dan een node-melding in plaats
      van het antwoord. Allebei is hier gebeurd. */
-  return { code: r.status, uit: r.stdout || '', fout: r.stderr || '' };
+  const afgekapt = r.error && r.error.code === 'ETIMEDOUT' ? minuten : 0;
+  return { code: r.status, afgekapt, uit: r.stdout || '', fout: r.stderr || '' };
 }
 
 /* DE POORTWACHT HEEFT GEEN EIGEN SERVER, en dat is jarenlang met de hand
@@ -218,13 +238,13 @@ async function poortwachtRonde() {
    Die wacht ontbrak hier omdat dit bestand zelf geen register schrijft en dus
    buiten het bereik van scripts/meetkeuring.js viel. Hij schrijft ze alleen
    allemaal via zijn kinderen -- wat erger is en niet minder erg. */
-module.exports = { STAPPEN, valOm };
+module.exports = { STAPPEN, valOm, metJournaal, draai };
 if (require.main !== module) return;
 
 (async () => {
   const start = Date.now();
   const commit = nuCommit();
-  const kiezen = STAPPEN.filter(s => (ALLEEN ? s.id === ALLEEN : (SNEL ? s.snel : true)));
+  const kiezen = metJournaal(STAPPEN, JOURNAAL).filter(s => (ALLEEN ? s.id === ALLEEN : (SNEL ? s.snel : true)));
 
   console.log('\n=== DE MEETRONDE ===\n');
   console.log('  commit ' + (commit || 'onbekend') +
@@ -239,7 +259,7 @@ if (require.main !== module) return;
     try {
       r = s.id === 'poortwacht' ? await poortwachtRonde()
         : (() => {
-          const d = draai(s.cmd);
+          const d = draai(s.cmd, null, s.minuten);
           /* UITGANG 1 IS EEN BEVINDING -- MAAR OOK EEN CRASH. Node eindigt een
              ongevangen fout met dezelfde 1, en dan las een instrument dat niet
              eens laadde als "klaar (register onveranderd)". Dat is gebeurd: de
@@ -248,7 +268,7 @@ if (require.main !== module) return;
              een stapelspoor op stderr is geen bevinding. */
           const crash = valOm(d.fout);
           return { ok: !crash && (d.code === 0 || d.code === 1),
-            melding: crash ? 'het instrument viel om: ' + String(d.fout).split('\n').find((l) => /Error: /.test(l)) : laatsteRegel(d.uit) };
+            melding: d.afgekapt ? 'afgekapt na ' + d.afgekapt + ' minuten' : crash ? 'het instrument viel om: ' + String(d.fout).split('\n').find((l) => /Error: /.test(l)) : laatsteRegel(d.uit) };
         })();
     } catch (e) { r = { ok: false, melding: String(e.message) }; }
     const na = vingerafdruk(s.register);

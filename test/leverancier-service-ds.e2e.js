@@ -1,5 +1,6 @@
 /* Twee echte leveranciersflows op dezelfde DS-schil; geen API-stubs. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs'), path = require('node:path');
@@ -19,7 +20,7 @@ async function open(route, auth = token, width = 390) {
   await ctx.addInitScript(t => { if (t) localStorage.setItem('rtg_sup_token', t); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, auth);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
   await page.goto(srv.base + route, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk');
+  await page.waitForSelector('.ds-edge__balk', { state: 'attached' });
   return { ctx, page, fouten };
 }
 async function ontwerp(page) {
@@ -133,7 +134,7 @@ test('gedeelde Rahul-bediening houdt inhoud en bediening bereikbaar op drie form
   try {
     await page.waitForFunction(() => !!window.RTGRahulTabHelpers && !!window.RTGRahulSession && !!window.RTGRahulApproval);
     async function openRahul() {
-      await page.locator('[data-ds-edge="acties"]').click();
+      await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
       await page.locator('#dsEdgeBlad').getByRole('button', { name: 'Rahul openen', exact: true }).click();
     }
     await openRahul();

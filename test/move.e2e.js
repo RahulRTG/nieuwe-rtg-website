@@ -18,6 +18,7 @@
 
    Draai los: node --test test/move.e2e.js */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -67,15 +68,15 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
     const base = srv.base;
     const tok = await proeflid(base, TMP);
 
-    /* Een afspraak van 08:00 en een charter van 09:30: twee onderdelen op twee
+    /* Een afspraak van 09:00 en een charter van 10:30: twee onderdelen op twee
        plekken, en de tweede is een vlucht. Eerst moet de reiziger naar de afspraak,
        daarna naar de luchthaven en niet rechtstreeks naar de bestemming. */
     const d = morgen();
-    const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '08:00' }, tok);
+    const bk = await post(base, '/api/booking/request', { supplierCode: 'KAITO', serviceId: 's1', date: d, time: '09:00' }, tok);
     assert.equal(bk.status, 200, 'boeking: ' + JSON.stringify(bk.data));
     assert.equal((await post(base, '/api/booking/pay', { ref: bk.data.boeking.ref }, tok)).status, 200, 'boeking betaald');
     const ch = await post(base, '/api/member/vluchten/charter',
-      { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '09:30' }, tok);
+      { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '10:30' }, tok);
     assert.equal(ch.status, 200, 'charter: ' + JSON.stringify(ch.data));
 
     browser = await pw.chromium.launch(browserOpties(pw));
@@ -92,13 +93,13 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
 
     const eerste = await post(base, '/api/move/volgende', {}, tok);
     assert.equal(eerste.status, 200);
-    assert.equal(eerste.data.volgende.kenmerk, bk.data.boeking.ref, 'de afspraak van 08:00 komt eerst');
+    assert.equal(eerste.data.volgende.kenmerk, bk.data.boeking.ref, 'de afspraak van 09:00 komt eerst');
     const label = (await page.locator('#verder').textContent()).trim();
     assert.equal(label, 'Naar ' + eerste.data.volgende.plek.label);
 
     /* De verderknop is een handeling van het scherm (data-ds-actie): de Edge
        biedt hem onder Acties aan, zoals een lid hem daar ook vindt. */
-    await page.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
     await page.locator('#dsEdgeBlad button', { hasText: label }).click();
     await page.waitForURL(/navigatie\.html/, { timeout: 15000 });
     const naar = String(new URL(page.url()).searchParams.get('naar') || '').split(',').map(Number);
@@ -111,14 +112,14 @@ test('RTG Move weegt twee echte boekingen tot een oordeel en brengt de reiziger 
     // de eerstvolgende plek. De afspraak hierboven mag niet worden overgeslagen.
     const vliegTok = await proeflid(base, TMP);
     assert.equal((await post(base, '/api/member/vluchten/charter',
-      { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '09:30' }, vliegTok)).status, 200);
+      { soort: 'privejet', bestemming: 'Parijs Le Bourget', datum: d, tijd: '10:30' }, vliegTok)).status, 200);
     const vlucht = await blad(browser, vliegTok);
     await vlucht.page.goto(base + SCHERM, { waitUntil: 'domcontentloaded' });
     await vlucht.page.waitForFunction(() => !document.querySelector('#verderVak').hidden);
     const vliegLabel = (await vlucht.page.locator('#verder').textContent()).trim();
     assert.match(vliegLabel, /airport|luchthaven/i, 'de charterknop noemt de luchthaven');
     assert.doesNotMatch(vliegLabel, /parijs|bourget/i, 'niet de bestemming');
-    await vlucht.page.locator('[data-ds-edge="acties"]').click();
+    await edgeUit(vlucht.page); await vlucht.page.locator('[data-ds-edge="acties"]').click();
     await vlucht.page.locator('#dsEdgeBlad button', { hasText: vliegLabel }).click();
     await vlucht.page.waitForURL(/navigatie\.html/);
     const vliegPlek = (await post(base, '/api/move/volgende', {}, vliegTok)).data.volgende.plek;

@@ -211,7 +211,7 @@ test('8b. een stap die GOOIT laat de ronde niet omvallen', async () => {
 
 test('9. een tegoed dat tegen het plafond loopt wordt een keer gemeld, niet elke ronde', async () => {
   const w = wereld();
-  w.tegoed.verbruik('Anemoon', 'rtg', 1900);      // 95%
+  w.tegoed.verbruik('Anemoon', 'rtg', 475);       // 95% van 500 (PRIJZEN.md par. 10)
   await w.ronde.draai();
   assert.equal(w.meldingen.filter(m => m.soort === 'ai-tegoed').length, 1);
   await w.ronde.draai();

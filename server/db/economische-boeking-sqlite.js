@@ -45,7 +45,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
     if (!laatsteJson.has(k) || lokaalJson === basisJson)
       return hunJson === lokaalJson && !/Saldi$/.test(k) ? lokaal : JSON.parse(hunJson);
     const hun = JSON.parse(hunJson); tekst.delete(k);
-    return merge3(JSON.parse(basisJson), lokaal, hun, melder(k));
+    return merge3(JSON.parse(basisJson), lokaal, hun, melder(k), undefined, k);
   }
 
   return function boekEenmaal(invoer, werk) {

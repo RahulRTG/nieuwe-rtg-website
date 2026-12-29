@@ -6,13 +6,13 @@ const post = (totaal, dagenOver) => ({ totaal, dagenOver });
 const bron = alle => ({ alle, posten: alle.slice(0, 50) });
 test('een factuurvervaldag valt voor en na de middag in dezelfde week', () => {
   const { dagenOver } = require('../server/kern/onderneming/ouderdom');
-  // Een minuut na middernacht, 's ochtends en een minuut voor middernacht op 12 december in Nederland (UTC+1):
-  // een factuurdag is sinds PR #817 de Nederlandse kalenderdag en geen UTC-dag meer.
-  for (const nu of ['2026-12-11T23:01:00Z', '2026-12-12T09:00:00Z', '2026-12-12T22:59:00Z'].map(Date.parse)) {
+  for (const uur of ['00:01', '10:00', '23:59']) {
+    const nu = Date.parse('2026-12-12T' + uur + ':00+01:00'); // de factuur rekent in Nederlandse dagen
     assert.equal(dagenOver({ vervaldatum: '2026-12-26' }, nu), -14);
     assert.equal(dagenOver({ vervaldatum: '2026-12-12' }, nu), 0);
     assert.equal(dagenOver({ vervaldatum: '2026-02-31' }, nu), null);
   }
+  assert.equal(dagenOver({ vervaldatum: '2026-12-12' }, Date.parse('2026-12-12T23:30:00Z')), 1, 'na middernacht hier is hij een dag te laat, ook al is het in UTC nog de twaalfde');
 });
 test('dertien weken tellen elke vervaldatum eenmaal, onzeker geld apart en btw slechts eenmaal', () => {
   const deb = bron([post(7, -7), post(8, -8), post(91, -91), post(92, -92), post(1000, 1), post(2000, null)]);

@@ -23,7 +23,9 @@ function maakMarechaussee({ db, save, crypto, anthropic }) {
   const nu = () => new Date().toISOString();
   const id = p => (p || 'km') + crypto.randomBytes(4).toString('hex');
   const schoon = (v, n) => String(v == null ? '' : v).replace(/[<>]/g, '').trim().slice(0, n || 120);
-  const vandaag = () => new Date().toISOString().slice(0, 10);
+  // de dag van het huis: het vluchtbord rekent ook zo, en in UTC is het na middernacht nog gisteren
+  const { datumIn, datumVan } = require('./tijdzone');
+  const vandaag = () => datumIn();
 
   function K() {
     if (!db.data.kmar || typeof db.data.kmar !== 'object') db.data.kmar = { controles: [], patrouilles: [], incidenten: [] };
@@ -143,10 +145,10 @@ function maakMarechaussee({ db, save, crypto, anthropic }) {
     for (const z of ZONES) { const p = K().patrouilles.find(x => x.zone === z); laatste[z] = p ? p.at : null; }
     return { ok: true, datum: d,
       vluchtenVandaag: vluchtenVandaag.length,
-      controlesVandaag: K().controles.filter(c => c.at.slice(0, 10) === d).length,
+      controlesVandaag: K().controles.filter(c => datumVan(c.at) === d).length,
       inOnderzoek: K().controles.filter(c => c.besluit === 'nader-onderzoek').length,
       incidentenOpen: K().incidenten.filter(i => !i.gesloten).length,
-      patrouillesVandaag: K().patrouilles.filter(p => p.at.slice(0, 10) === d).length,
+      patrouillesVandaag: K().patrouilles.filter(p => datumVan(p.at) === d).length,
       zones: ZONES, laatstePatrouille: laatste, signalen: signalen.slice(0, 40),
       vluchten: vluchtenVandaag.map(v => ({ id: v.id, nummer: v.nummer, tijd: v.tijd, status: v.status })) };
   }

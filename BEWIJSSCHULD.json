@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T00:56:34.560Z",
-  "commit": "2dae7af911",
+  "op": "2026-12-29T04:02:42.519Z",
+  "commit": "d653d9e13a",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/bewijsschuld.js",
@@ -11,14 +11,14 @@
  "grens": "Dit is een lijst van wat we WETEN dat we niet hebben gemeten. Wat niemand heeft bedacht staat er per definitie niet in, en dat is de gevaarlijkste categorie -- een schuldenlijst is geen dekkingsbewijs. De aantallen komen uit de registers en zijn dus zo vers als de laatste ronde; zie scripts/versheid.js.",
  "telling": {
   "posten": 18,
-  "meetwerk": 296,
+  "meetwerk": 293,
   "instrument": 466,
   "grens": 723
  },
  "aflossing": {
   "doel": 0,
   "wat": "de achterstand (meetwerk + instrument) gaat naar nul. `grens` telt niet mee en sluit nooit -- dat is de rand van de methode en geen werk.",
-  "staat": 762,
+  "staat": 759,
   "regels": [
    "de achterstand mag nooit groeien zonder een reden IN dit register (--groei=...)",
    "een post mag niet van soort veranderen om onder de poort uit te komen: naar `grens` verplaatsen laat de achterstand dalen zonder dat er iets gemeten is",
@@ -28,7 +28,7 @@
  },
  "gemeten": {
   "postenTotaal": 18,
-  "achterstand": 762,
+  "achterstand": 759,
   "randVanDeMethode": 723,
   "auth-onbeslist": 1,
   "capability-in-handler": 588,
@@ -45,7 +45,7 @@
   "proefruis": 1,
   "gevolg-onbekend": 76,
   "droogloop-onbeoordeeld": 2,
-  "herstel-onbevestigd": 49,
+  "herstel-onbevestigd": 46,
   "idem-ongeclassificeerd": 112,
   "wegwerpserver-kopieen": 0
  },
@@ -174,7 +174,7 @@
    "id": "herstel-onbevestigd",
    "soort": "meetwerk",
    "wat": "vermoede tegenhangers (annuleren, terugdraaien) die nog niet zijn uitgevoerd",
-   "aantal": 49,
+   "aantal": 46,
    "waarom": "HERSTEL.json leidt tegenhangers af uit NAMEN, en de hoogste graad die dat kan opleveren is `vermoed`. Dat /api/x/annuleer bestaat naast /api/x/boek zegt niet dat de eerste de tweede werkelijk ongedaan maakt.",
    "sluit": "wat hier nog staat, vraagt een WERELD die de proef niet opzet: een zaak met de werkvorm journalistiek, een ingericht landpakket, een salon, een geplande reisoptie. Elk draagt in HERSTELPROEF.json wat er zou moeten bestaan (`wereldOntbreekt`). Sluiten betekent hier dus die wereld opzetten in scripts/lib/herstelwereld.js -- per stuk, en alleen langs de gewone routes. Wat de afleiding uberhaupt niet ziet blijft daarbuiten: een terugweg die anders heet, en een schakelaar met een vlag in het lichaam."
   },
@@ -198,11 +198,11 @@
  "historie": {
   "auth-onbeslist": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 1
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 1
    },
    {
@@ -212,11 +212,11 @@
   ],
   "capability-in-handler": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 588
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 588
    },
    {
@@ -226,11 +226,11 @@
   ],
   "objectpoort": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 55
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 55
    },
    {
@@ -240,11 +240,11 @@
   ],
   "output-deuren": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 21
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 21
    },
    {
@@ -254,11 +254,11 @@
   ],
   "lichaamssleutel": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 110
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 110
    },
    {
@@ -268,11 +268,11 @@
   ],
   "output-niet-toerekenbaar": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 0
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 0
    },
    {
@@ -282,11 +282,11 @@
   ],
   "output-blind": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 0
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 0
    },
    {
@@ -296,11 +296,11 @@
   ],
   "output-onwaarneembaar": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 4
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 4
    },
    {
@@ -310,11 +310,11 @@
   ],
   "audit-wisselend": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": null
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": null
    },
    {
@@ -324,11 +324,11 @@
   ],
   "audit-verklaard": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": null
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": null
    },
    {
@@ -338,11 +338,11 @@
   ],
   "rollback-gezakt": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 1
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 1
    },
    {
@@ -352,11 +352,11 @@
   ],
   "object-vooraf": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 466
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 466
    },
    {
@@ -366,11 +366,11 @@
   ],
   "proefruis": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 1
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 1
    },
    {
@@ -380,11 +380,11 @@
   ],
   "gevolg-onbekend": [
    {
-    "op": "2026-12-10",
-    "aantal": 97
+    "op": "2026-12-17",
+    "aantal": 76
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 76
    },
    {
@@ -394,11 +394,11 @@
   ],
   "droogloop-onbeoordeeld": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 2
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 2
    },
    {
@@ -408,25 +408,25 @@
   ],
   "herstel-onbevestigd": [
    {
-    "op": "2026-12-10",
-    "aantal": 49
-   },
-   {
     "op": "2026-12-17",
     "aantal": 49
    },
    {
+    "op": "2026-12-28",
+    "aantal": 46
+   },
+   {
     "op": "2026-12-29",
-    "aantal": 49
+    "aantal": 46
    }
   ],
   "idem-ongeclassificeerd": [
    {
-    "op": "2026-12-10",
-    "aantal": 132
+    "op": "2026-12-17",
+    "aantal": 112
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 112
    },
    {
@@ -436,11 +436,11 @@
   ],
   "wegwerpserver-kopieen": [
    {
-    "op": "2026-12-10",
+    "op": "2026-12-17",
     "aantal": 0
    },
    {
-    "op": "2026-12-17",
+    "op": "2026-12-28",
     "aantal": 0
    },
    {
@@ -475,16 +475,22 @@
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de ruis meten: tien rondes op dezelfde commit, en per as de spreiding vastleggen. Dan weet de ratel wat een echte verslechtering is en wat niet."
   },
   {
+   "id": "gevolg-onbekend",
+   "aantal": 76,
+   "meetdagen": 3,
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: de idempotentieproef over deze paden halen, of ze in de droogloop opnemen. Het gereedschap staat er (scripts/droogloop.js meet per stap welke collectie werkelijk bewoog); wat rest is meten."
+  },
+  {
    "id": "droogloop-onbeoordeeld",
    "aantal": 2,
    "meetdagen": 3,
    "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: dezelfde weg als gevolg-onbekend: het pad in een proefronde krijgen. Deze post is daarvan de kleine, zichtbare kant -- hij staat er apart omdat een droogloop met vijf onbeoordeelde stappen er groen uitziet en niets bewijst."
   },
   {
-   "id": "herstel-onbevestigd",
-   "aantal": 49,
+   "id": "idem-ongeclassificeerd",
+   "aantal": 112,
    "meetdagen": 3,
-   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: wat hier nog staat, vraagt een WERELD die de proef niet opzet: een zaak met de werkvorm journalistiek, een ingericht landpakket, een salon, een geplande reisoptie. Elk draagt in HERSTELPROEF.json wat er zou moeten bestaan (`wereldOntbreekt`). Sluiten betekent hier dus die wereld opzetten in scripts/lib/herstelwereld.js -- per stuk, en alleen langs de gewone routes. Wat de afleiding uberhaupt niet ziet blijft daarbuiten: een terugweg die anders heet, en een schakelaar met een vlag in het lichaam."
+   "reden": "staat 3 meetdagen op hetzelfde getal; de aflossing stokt hier. Sluitweg: per route beslissen en vastleggen in de canonieke server/lib/mutatiecontracten (gevalideerd met dezelfde contractkeuring), of het oudere IDEMBESLUIT.json. Een fixtureblokkade, tebeslissen of onbekende semantiek blijft open. Dit telt uitsluitend het bestaan van een geldig besluit; runtimebewijs blijft afzonderlijk in IDEMPROEF.json en de bewijsmatrix staan."
   }
  ],
  "groei": [

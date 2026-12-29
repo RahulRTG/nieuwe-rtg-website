@@ -11,7 +11,8 @@
    Drie regels die dit eerlijk houden:
 
    1. WAT JE ZELF MELDT, TELT MINDER. Een oefensessie en een praktijkopdracht
-      meld je zelf; een toets en een observatie komen van school. Alleen met
+      meld je zelf; een toets, een beoordeelde opdracht en een observatie komen
+      van school. Alleen met
       bewijs van buiten je eigen sessies kan een beheersing 'sterk' worden.
    2. ER KOMT GEEN GETAL UIT. De beheersing is een woord met de reden erbij
       (enkel, stevig, sterk) en nooit een percentage of een score -- anders
@@ -26,6 +27,7 @@ const BEWIJSSOORTEN = {
   praktijk: { naam: 'praktijkopdracht', zelf: true },
   herhaling: { naam: 'herhaling na een tijd', zelf: true },
   toets: { naam: 'toets', zelf: false },
+  opdracht: { naam: 'beoordeelde opdracht', zelf: false },
   observatie: { naam: 'gezien door een leraar', zelf: false }
 };
 const MAX_BEWIJS = 20;
@@ -71,7 +73,7 @@ function maakBewijs({ paspoort, kijk, save, nu, scho }) {
        die zelf mogen melden, dan is "bevestigd door school" een vinkje dat
        iedereen zelf zet -- en daarmee waardeloos. */
     if (soort && !BEWIJSSOORTEN[soort].zelf && !opties.vanSchool)
-      return { status: 403, error: 'Een toets of observatie legt de school vast, niet de leerling zelf.' };
+      return { status: 403, error: 'Een toets, opdracht of observatie legt de school vast, niet de leerling zelf.' };
     const p = paspoort(key);
     /* Zelf een doel afvinken kan pas als je op de ladder staat. Bewijs VAN
        SCHOOL mag ook binnenkomen bij een kind dat zich hier nooit heeft
@@ -86,7 +88,9 @@ function maakBewijs({ paspoort, kijk, save, nu, scho }) {
     begin(rij, nu());
     if (soort) {
       rij.bewijs.push({ soort, at: nu(), detail: scho(d.bewijs && d.bewijs.detail, 120) || null,
-        door: opties.vanSchool ? (scho(d.bewijs && d.bewijs.door, 60) || 'school') : null });
+        door: opties.vanSchool ? (scho(d.bewijs && d.bewijs.door, 60) || 'school') : null,
+        // tegen welke officiele uitgave het is getoetst; alleen de school kan dat weten
+        ...(opties.vanSchool && d.bewijs && d.bewijs.grondslag ? { grondslag: d.bewijs.grondslag } : {}) });
       if (rij.bewijs.length > MAX_BEWIJS) rij.bewijs.splice(0, rij.bewijs.length - MAX_BEWIJS);
       if (!BEWIJSSOORTEN[soort].zelf) uitstel(rij, nu());
       rij.laatste = nu();

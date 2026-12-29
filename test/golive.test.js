@@ -17,7 +17,9 @@ const PORT = 4300 + Math.floor(Math.random() * 60);
 const BASE = 'http://127.0.0.1:' + PORT;
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-golive-'));
 const SERVER = path.join(__dirname, '..', 'server', 'server.js');
-const SENTINEL_TOKEN = path.join(TMP, 'sentinel.token');
+// Naast de datamap en niet erin: een gebruikte map zonder store.db weigert de server.
+const SLEUTELS = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-golive-sleutels-'));
+const SENTINEL_TOKEN = path.join(SLEUTELS, 'sentinel.token');
 fs.writeFileSync(SENTINEL_TOKEN, 'a'.repeat(64) + '\n', { mode: 0o600 });
 
 // een complete, veilige productieomgeving (zoals npm run sleutels die maakt)

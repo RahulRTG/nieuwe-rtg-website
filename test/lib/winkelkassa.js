@@ -21,6 +21,7 @@ module.exports = async function winkelkassa(t, { bonnen = [], ogen = {} } = {}) 
   const db = { get data() { return state.db.data; }, capsVan: s => s.caps || [] };
   const vind = code => state.db.data.suppliers.find(s => s.code === code);
   let kas, retail, facturatie, kern, ander;
+  const facturering = [];
   const basis = { suppliers: [zaak()], posSales: { MODE: bonnen }, retailApart: [{ id: 'r1', key: 'user-9', vsku: VSKU, status: 'apart' }],
     paySaldi: { 'lid:Kobalt': 20000, 'lid:Amber': 20000 }, payBoekingen: [], payKasToegang: {}, linkCapToegang: {},
     betaaldienstFees: [], facturen: [], factuurTeller: 0 };
@@ -40,8 +41,9 @@ module.exports = async function winkelkassa(t, { bonnen = [], ogen = {} } = {}) 
       codenaamVan: key => key, bonSchrijf() {}, handelingen, rate: () => true, nu: () => kas.klok.t });
     retail = require('../../server/kern/retail').maakRetail({ db, save, crypto, findSupplier: vind, sseToSupplier() {}, sseToOffice() {},
       accounts: { getUserById: id => ({ id }) }, bewerkCollectie });
-    facturatie = require('../../server/kern/facturatie').maakFacturatie({ db, save, crypto, findSupplier: vind, bewerkCollectie,
+    const motor = require('../../server/kern/facturatie').maakFacturatie({ db, save, crypto, findSupplier: vind, bewerkCollectie,
       keyVanCodenaam: async c => { await new Promise(r => setImmediate(r)); return { key: 'user-' + c, codename: c }; } });
+    facturatie = { ...motor, boekMetCodenaam: (...a) => { const p = motor.boekMetCodenaam(...a); facturering.push(p); return p; } };
     const oog = (naam, echt) => (...a) => (ogen[naam] ? ogen[naam](a[0], () => echt(...a)) : echt(...a));
     kern = { linkCapAanvaard: cap.capAanvaard, linkCapKijk: cap.capKijk,
       pay: { ...pay, kasInt: oog('int', pay.kasInt), kasVanBon: oog('vanBon', pay.kasVanBon), kasNaloop: oog('naloop', pay.kasNaloop) } };
@@ -55,15 +57,17 @@ module.exports = async function winkelkassa(t, { bonnen = [], ogen = {} } = {}) 
     app.post('/gewone-kassa', async (q, r) => { const u = await kern.kasInnen({ supplierCode: 'MODE', ...q.body }); r.status(u.error ? u.status : 200).json(u); });
   });
   const bewaard = k.bewaard;
+  // De factuur komt net na de vastlegging van de verkoop (kern/lidacties/factuur.js), dus ook net na het antwoord.
+  const af = async uit => { const r = await uit; await new Promise(r => setTimeout(r, 2)); await Promise.allSettled(facturering); return r; };
   return { ...k, kas, kern, retail, facturatie, VSKU, stuk: kas.stuk, ander, ogen,
     code: async (wie = 'Kobalt', maxCenten = 15000) => (await kas.kassa.kasCode({ codenaam: wie, maxCenten })).code,
     qr: async (wie = 'Kobalt') => { const r = await kern.qr(wie); if (!r.token) throw new Error(JSON.stringify(r)); return r.token; },
     // een code in haar twee vormen: de QR, en wat het lid voorleest als de kassa geen camera heeft
     beide: async (wie = 'Kobalt') => { const r = await kern.qr(wie); return { qr: r.token, code: r.eigen.code }; },
-    koop: (payCode, extra) => k.post('/api/supplier/retail/verkoop', { method: 'rtgpay', payCode, regels: [{ vsku: VSKU, aantal: 1 }], ...extra }),
+    koop: (payCode, extra) => af(k.post('/api/supplier/retail/verkoop', { method: 'rtgpay', payCode, regels: [{ vsku: VSKU, aantal: 1 }], ...extra })),
     gewoneKassa: (code, centen, idem) => k.post('/gewone-kassa', { code, centen, idem }),
     annuleer: saleId => k.post('/api/supplier/retail/annuleer', { saleId, grond: 'vergissing' }),
-    ronde: () => retail.openBonnen({ naloop: kern.pay.kasNaloop, facturatie }),
+    ronde: () => af(retail.openBonnen({ naloop: kern.pay.kasNaloop, facturatie })),
     // zoveel later: voor de betaalcode, voor de bonnen en voor de klok zelf
     later: ms => { const eerder = at => new Date(Date.parse(at) - ms).toISOString(); kas.klok.t += ms;
       return k.zet(d => { for (const b of d.posSales.MODE) { b.at = eerder(b.at); if (b.kwijting) b.kwijting.at = eerder(b.kwijting.at); } }); },

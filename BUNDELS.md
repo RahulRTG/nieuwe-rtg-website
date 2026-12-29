@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 541 delen, 0 zonder onderwerp.**
+**75 bundels, 543 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 111 delen, 10673 regels in de delen
+`public/apps/app-main/` -- 112 delen, 10819 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -92,6 +92,7 @@ omlaag.
 | `app-main-32.js` | het live-paneel: van modus wisselen |
 | `app-main-32a.js` | RTG Shared Assets: een koop is een aanvraag (kern/assets/aanvraag.js) |
 | `app-main-33.js` | een asset herroepen binnen de bedenktijd |
+| `app-main-33a.js` | Wisontvangst alleen in dit tabgeheugen |
 | `app-main-34.js` | mijn zorgprofiel |
 | `app-main-34b.js` | het Onderweg-paneel: kaart, partners, handelingen en de bevestigde aankomst |
 | `app-main-35.js` | betalen met Face ID vanuit een rekeningregel |
@@ -131,7 +132,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 10 delen, 1177 regels in de delen
+`public/apps/backoffice/` -- 10 delen, 1189 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -148,7 +149,7 @@ omlaag.
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 2 delen, 184 regels in de delen
+`public/apps/bestanden/app/` -- 2 delen, 206 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -248,7 +249,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 119 delen, 10167 regels in de delen
+`public/apps/leverancier/` -- 120 delen, 10243 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -334,6 +335,7 @@ omlaag.
 | `leverancier-55b.js` | Werkbeleid: wat staat er dicht op de passen van uw mensen? |
 | `leverancier-55c.js` | "Vooruit": wat er op de zaak afkomt |
 | `leverancier-55d.js` | De post-voorstellen van de zaak: datums die zichzelf aandienen |
+| `leverancier-55d1.js` | DE REISVERZEKERAAR TIJDENS EEN VERSTORING (kern/reispolis.js) |
 | `leverancier-55e.js` | TIJD VAN HET TEAM (VRIJHEID.md): de kaart in het Kantoor waarin een leidinggevende beoordeelt wat op een MENS wacht e... |
 | `leverancier-56.js` | een cel op het zaakbord, en de samenvatting van schakelaars |
 | `leverancier-56a.js` | Vervolg van leverancier-56 (op de 10 kB-leesgrens geknipt toen het Meer-scherm er een knop bij kreeg -- RTG Commerce) |
@@ -449,7 +451,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 33 delen, 3355 regels in de delen
+`public/apps/personeel/` -- 33 delen, 3373 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -530,7 +532,7 @@ omlaag.
 
 ## `apps/rtgschool/leer.js`
 
-`public/apps/rtgschool/leer/` -- 4 delen, 383 regels in de delen
+`public/apps/rtgschool/leer/` -- 4 delen, 386 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -541,7 +543,7 @@ omlaag.
 
 ## `apps/schoolpartner/app.js`
 
-`public/apps/schoolpartner/app/` -- 3 delen, 303 regels in de delen
+`public/apps/schoolpartner/app/` -- 3 delen, 315 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -640,7 +642,7 @@ omlaag.
 
 ## `shared/appmenu.js`
 
-`public/shared/appmenu/` -- 6 delen, 628 regels in de delen
+`public/shared/appmenu/` -- 6 delen, 629 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -906,7 +908,7 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 116 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 127 regels in de delen
 
 | deel | onderwerp |
 |---|---|

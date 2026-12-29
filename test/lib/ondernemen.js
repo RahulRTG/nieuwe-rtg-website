@@ -6,9 +6,9 @@ module.exports = async (extraEnv = {}) => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-ondernemen-'));
   const env = { RTG_DATA_DIR: tmp, SMTP_URL: '', PAYMENT_ENABLED: 'false', ...extraEnv };
   let server = await startServer({ env });
-  async function api(pad, b = {}, token) {
+  async function api(pad, b = {}, token, headers = {}) {
     const r = await fetch(server.base + pad, { method: 'POST', headers: { 'Content-Type': 'application/json',
-      ...(token ? { Authorization: 'Bearer ' + token } : {}) }, body: JSON.stringify(b) });
+      ...(token ? { Authorization: 'Bearer ' + token } : {}), ...headers }, body: JSON.stringify(b) });
     return { status: r.status, body: await r.json() };
   }
   const maakRuimte = async naam => (await api('/api/bedrijf/werkruimte/maak', { naam, idem: crypto.randomUUID() })).body;

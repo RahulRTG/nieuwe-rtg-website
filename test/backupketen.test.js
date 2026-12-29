@@ -129,10 +129,12 @@ test('een kapot of verdwenen bestand wordt met naam genoemd', () => {
   fs.mkdirSync(path.join(dir, 'postgres'));
   delen.forEach(d => zet(d, d));
   zet('lijst', delen.map(d => createHash('sha256').update(d).digest('hex') + '  ' + d + '\n').join(''));
-  const klopt = () => regels(sh('ENVELOP_WERK="$2"; if envelop_som_klopt "$1" lijst; then echo goed; else echo "$ENVELOP_REDEN"; fi', dir, TMP));
+  const klopt = (voor = '') => regels(sh(voor + 'ENVELOP_WERK="$2"; if envelop_som_klopt "$1" lijst; then echo goed; else echo "$ENVELOP_REDEN"; fi', dir, TMP));
   assert.deepEqual(klopt(), ['goed']);
   zet(delen[1], 'iets anders');
-  assert.deepEqual(klopt(), [delen[1] + ' is beschadigd of veranderd; de controlesom klopt niet']);
+  // sommige versies van sha256sum zetten een naam met een spatie tussen aanhalingstekens
+  const citeert = "sha256sum() { command sha256sum \"$@\" > \"$ENVELOP_WERK/ruw\"; s=$?; sed \"s/^\\(.* .*\\): /'\\1': /\" \"$ENVELOP_WERK/ruw\"; return $s; }; ";
+  for (const voor of ['', citeert]) assert.deepEqual(klopt(voor), [delen[1] + ' is beschadigd of veranderd; de controlesom klopt niet']);
   fs.rmSync(path.join(dir, delen[1]));
   assert.deepEqual(klopt(), [delen[1] + ' ontbreekt']);
 });

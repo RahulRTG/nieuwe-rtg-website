@@ -106,6 +106,45 @@ test('writeHead en flushHeaders blijven dicht tot COMMIT en publiceren pas daarn
   } finally { grens.stop(); await s.stop(); }
 });
 
+test('haakt de client af, dan loopt het verzoek door en ligt zijn werk gewoon vast; alleen een open stroom eindigt', async () => {
+  state.setRuweData({ bewijs: [] });
+  let commits = 0, effect = 0;
+  const motor = {
+    async commitVerzoek(data, wijzigingen) {
+      commits++; for (const w of wijzigingen) data[w.sleutel] = JSON.parse(w.waardeJson); return { geschreven: wijzigingen.length };
+    },
+    pool: { query: async () => ({ rows: [] }) }, laadAlles: async () => state.getRuweData(), openstaandeWijzigingen: () => []
+  };
+  const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor, slot: fn => fn(), basisKlaar: () => true });
+  grens.gestart();
+  const app = web(); app.use(grens.middleware()); app.use(web.json());
+  const belofte = () => { let ja; const p = new Promise(r => { ja = r; }); return { p, ja }; };
+  let binnen, weg, uit;
+  /* De client hangt op zodra hij binnen is; pas als dat hier aankwam, gaat de route verder. */
+  const opgehangen = res => new Promise(r => res.on('close', () => setImmediate(r)));
+  app.post('/api/werk', async (req, res) => {
+    const dicht = opgehangen(res); binnen.ja(); await dicht;
+    const ctx = context.huidige(), eigen = context.noteerSave();
+    state.db.data.bewijs.push({ id: 'na-het-ophangen' }); const hoort = context.haakNaCommit(() => { effect++; weg.ja(); });
+    uit = { open: ctx.open, eigen }; res.status(req.body.nee ? 409 : 200).json({ ok: !req.body.nee }); if (req.body.nee || !hoort) setImmediate(weg.ja);
+  });
+  app.get('/api/stroom', async (_req, res) => {
+    const ctx = context.huidige(), dicht = opgehangen(res); res.write('data: 1\n\n'); await dicht; uit = { open: ctx.open }; weg.ja();
+  });
+  const s = await luister(app);
+  const hangOp = async (method, pad, body) => {
+    binnen = belofte(); weg = belofte(); const req = http.request(s.basis + pad, { method, headers: { 'content-type': 'application/json' } }, () => binnen.ja());
+    req.on('error', () => {}); req.end(body); await binnen.p; req.destroy(); await weg.p;
+  };
+  try {
+    await hangOp('POST', '/api/werk', '{}');
+    assert.deepEqual([uit, commits, effect, state.getRuweData().bewijs], [{ open: true, eigen: true }, 1, 1, [{ id: 'na-het-ophangen' }]], 'het verzoek legde zijn werk zelf vast');
+    assert.equal(grens.klaar(), true, 'en de schrijfpoort bleef open voor iedereen');
+    await hangOp('POST', '/api/werk', '{"nee":true}'); assert.deepEqual([commits, effect, state.getRuweData().bewijs.length], [1, 1, 1], 'een weigering legt ook dan niets vast');
+    await hangOp('GET', '/api/stroom'); assert.deepEqual(uit, { open: false }, 'een stroom heeft geen eind meer voor zich');
+  } finally { grens.stop(); await s.stop(); }
+});
+
 test('een muterende 302 commit duurzaam; een redirect vertrekt pas daarna', async () => {
   state.setRuweData({ bewijs: [] });
   let commits = 0, effect = 0;
@@ -213,6 +252,33 @@ test('same-path conflict faalt gesloten; onafhankelijke velden blijven samenvoeg
     { rol: 'beheer', taal: 'nl' }, 'rechten'), { rol: 'beheer', taal: 'en' });
   assert.throws(() => voegVeilig({ rol: 'lid' }, { rol: 'beheer' }, { rol: 'ingetrokken' }, 'rechten'),
     e => e && e.code === 'PG_REQUEST_CONFLICT');
+});
+
+test('na een botsing leest de server bij voordat hij antwoordt, zodat de herhaling op de verse stand landt', async () => {
+  state.setRuweData({ bewijs: { n: 1 } });
+  let gemist = { n: 2 }, bijgelezen = 0, stuk = false;
+  const motor = { pool: { query: async () => ({ rows: [] }) }, laadAlles: async () => ({}), openstaandeWijzigingen: () => [],
+    async haalNieuwer(data) { bijgelezen++; if (stuk) throw new Error('lezen lukt niet'); data.bewijs = gemist; gemist = null; },
+    async commitVerzoek(data, w) {
+      if (gemist) throw Object.assign(new Error('botsing'), { code: 'PG_REQUEST_CONFLICT' });
+      for (const x of w) data[x.sleutel] = JSON.parse(x.waardeJson);
+      return { geschreven: w.length };
+    } };
+  const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor,
+    slot: fn => fn(), basisKlaar: () => true });
+  grens.gestart();
+  const app = web(); app.use(grens.middleware());
+  app.post('/api/proef', (_req, res) => { state.db.data.bewijs.n += 10; context.noteerSave(); res.json({ ok: true }); });
+  const s = await luister(app), stel = async () => (await fetch(s.basis + '/api/proef', { method: 'POST' })).status;
+  try {
+    stuk = true;
+    assert.equal(await stel(), 409, 'mislukt bijlezen verandert de botsing niet in iets anders');
+    assert.equal(grens.klaar(), true, 'en sluit de schrijfpoort niet');
+    stuk = false;
+    assert.equal(await stel(), 409); assert.deepEqual(state.getRuweData().bewijs, { n: 2 });
+    assert.equal(await stel(), 200); assert.deepEqual(state.getRuweData().bewijs, { n: 12 });
+    assert.equal(bijgelezen, 2, 'zonder botsing wordt er niet bijgelezen');
+  } finally { grens.stop(); await s.stop(); }
 });
 
 test('gelijktijdige kostenmeters tellen delta, tijd en opslaggemiddelde exact samen', () => {
@@ -435,12 +501,35 @@ test('commitfout geeft 503 en laat geen dirty RAM of succes-naCommit achter', as
   try {
     const r = await fetch(s.basis + '/api/proef', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     assert.equal(r.status, 503);
-    assert.match((await r.json()).error, /niet duurzaam bevestigen/);
+    const antwoord = await r.json();
+    assert.match(antwoord.error, /niet duurzaam bevestigen/);
+    assert.equal(antwoord.reden, 'opslag-weg');
     assert.deepEqual(state.getRuweData().bewijs, []);
     assert.equal(succesGeheugen, false, 'een idemcache werd vóór de mislukte commit gevuld');
     assert.equal(mailsVerzonden, 0, 'mail/provider-effect ontsnapte vóór de mislukte commit');
     assert.equal(grens.stand().writeHealthy, false);
   } finally { grens.stop(); await s.stop(); }
+});
+
+/* Een app mag een mislukt verzoek alleen zelf herhalen als hij weet dat de opslag het
+   weigerde. Een 409 van de zaak zelf ("de prijs is veranderd") ziet er anders precies
+   zo uit, en die moet het lid lezen. */
+test('het antwoord zegt of de opslag botste of weg was; bij onze eigen fout en bij een nee van de zaak niets', async () => {
+  const stel = async (code, zetSave) => {
+    state.setRuweData({ bewijs: [] });
+    const motor = { commitVerzoek: async () => { throw Object.assign(new Error('proef ' + code), { code }); },
+      pool: { query: async () => ({ rows: [] }) }, laadAlles: async () => ({ bewijs: [] }), openstaandeWijzigingen: () => [] };
+    const grens = maakGrens({ store: 'postgres', db: state.db, state, motor: () => motor, slot: fn => fn(), basisKlaar: () => true });
+    grens.gestart();
+    const app = web(); app.use(grens.middleware());
+    app.post('/api/zet', (_req, res) => { state.db.data.bewijs.push({ id: 'x' }); if (zetSave) context.noteerSave(); res.json({ ok: true }); });
+    app.post('/api/nee', (_req, res) => { res.statusCode = 409; res.json({ error: 'De prijs is intussen veranderd.' }); });
+    const s = await luister(app), oud = console.error; console.error = () => {};
+    try { const uit = []; for (const pad of ['/api/zet', '/api/nee']) { const r = await fetch(s.basis + pad, { method: 'POST' }); uit.push([r.status, (await r.json()).reden]); } return uit; }
+    finally { console.error = oud; grens.stop(); await s.stop(); }
+  };
+  assert.deepEqual(await stel('PG_REQUEST_CONFLICT', true), [[409, 'opslag-botsing'], [409, undefined]]);
+  assert.deepEqual(await stel('PG_REQUEST_CONFLICT', false), [[500, undefined], [409, undefined]], 'een vergeten save() helpt u niet met nog eens proberen');
 });
 
 /* EEN CLIENT DIE OPHANGT BESLIST NIET MEER MEE. Wie op "verwijder mijn gegevens" tikte en de app

@@ -35,6 +35,7 @@ module.exports = (kern) => {
      genereren maakt in een keer een complete site uit het zaakprofiel en zet
      hem online; "customizable forever": daarna bewerkt de ondernemer hem met
      dezelfde maker als ieder lid. */
+  const recepten = require('../kern/webplatform-recepten');
   const zaakKey = req => 'zaak:' + req.supplier.code;
   /* Wie het deed. Bij een zaak delen meerdere mensen dezelfde site, dus het
      spoor hoort een naam te noemen -- dezelfde naam die ook in de
@@ -42,6 +43,8 @@ module.exports = (kern) => {
   const wie = req => (req.actor && req.actor.name) || null;
   app.post('/api/supplier/site/genereer', supplierAuth, (req, res) => {
     if (!managerOnly(req, res)) return;   // genereren zet de site meteen online
+    const recept = req.body?.recept;
+    if (recept && !recepten.voorZaak(req.supplier).some(r => r.id === recept)) return res.status(400).json({ error: 'Het vakmanrecept hoort bij bouw en installatie.' });
     const key = zaakKey(req);
     const bestaande = webmaker.mijn(key);
     const opnieuw = !!(req.body || {}).opnieuw;
@@ -50,16 +53,18 @@ module.exports = (kern) => {
       return res.json({ ok: true, bestond: true, design: metWacht(webmaker.haal(key, bestaande[0].id)) });
     }
     const ontwerp = webplatform.genereer(req.supplier);
+    if (recept) recepten.pasToe(req.supplier, recept, ontwerp);
     if (bestaande.length) ontwerp.id = bestaande[0].id;
     const r = webmaker.bewaar(key, ontwerp, { zaakCode: req.supplier.code, reden: 'opnieuw uit profiel' });
     if (r.error) return stuur(res, r);
+    if (recept) return res.json({ ok: true, concept: true, design: metWacht(webmaker.haal(key, r.design.id)) });
     // meteen online op de bedrijfsnaam; is dat adres van een ander, dan naam-code
     let p = webmaker.publiceer(key, r.design.id, webmaker.slug(req.supplier.name));
     if (p.error && p.status === 409) p = webmaker.publiceer(key, r.design.id, webmaker.slug(req.supplier.name + '-' + req.supplier.code));
     if (p.error) return stuur(res, p);
     res.json({ ok: true, design: metWacht(webmaker.haal(key, r.design.id)), adres: p.adres });
   });
-  app.post('/api/supplier/site/mijn', supplierAuth, (req, res) => res.json({ lijst: webmaker.mijn(zaakKey(req)) }));
+  app.post('/api/supplier/site/mijn', supplierAuth, (req, res) => res.json({ lijst: webmaker.mijn(zaakKey(req)), recepten: recepten.voorZaak(req.supplier) }));
   app.post('/api/supplier/site/haal', supplierAuth, (req, res) => {
     const d = webmaker.haal(zaakKey(req), (req.body || {}).id);
     if (!d) return res.status(404).json({ error: 'Website niet gevonden.' });

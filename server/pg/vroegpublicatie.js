@@ -6,18 +6,23 @@
 'use strict';
 
 const publiceerCollectie = require('../db/collectie-publicatie');
+const klok = require('../lib/klok');
 const { onthoud } = require('./verzoekbasis');
 
 const lengte = v => Array.isArray(v) ? v.length :
   (v && typeof v === 'object' ? Object.keys(v).length : 0);
 
-module.exports = ({ toegepast, laatsteJson, laatsteGrootte, laatsteLengte, laatsteCheck }) =>
-  function publiceer(dataNu, { k, basisJson, waarde, json, versie, combineer }) {
-    const uit = publiceerCollectie({ dataNu, sleutel: k, basisJson, commitWaarde: waarde,
-      commitJson: json, versie, toegepast, laatsteJson, combineer });
-    if (!uit.cacheBijgewerkt) return;
+module.exports = ({ toegepast, laatsteJson, laatsteGrootte, laatsteLengte, laatsteCheck }) => {
+  function bijgewerkt(dataNu, k, json, waarde) {
     onthoud(dataNu[k], json);
     laatsteGrootte.set(k, json.length);
     laatsteLengte.set(k, lengte(waarde));
-    laatsteCheck.set(k, Date.now());
-  };
+    laatsteCheck.set(k, klok.nu());
+  }
+  function publiceer(dataNu, { k, basisJson, waarde, json, versie, combineer }) {
+    const uit = publiceerCollectie({ dataNu, sleutel: k, basisJson, commitWaarde: waarde,
+      commitJson: json, versie, toegepast, laatsteJson, combineer });
+    if (uit.cacheBijgewerkt) bijgewerkt(dataNu, k, json, waarde);
+  }
+  return { publiceer, bijgewerkt };
+};

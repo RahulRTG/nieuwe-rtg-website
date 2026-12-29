@@ -14,7 +14,7 @@
    geweest is. De timer is unref'd, zodat hij een test nooit wakker houdt. */
 const { nooitStil } = require('../lib/klokbeurt');
 
-module.exports = ({ store }, h) => {
+module.exports = ({ db, store }, h) => {
   const RR = { dag: 'DAILY', week: 'WEEKLY', maand: 'MONTHLY', jaar: 'YEARLY' };
   const escI = t => String(t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
@@ -83,6 +83,8 @@ module.exports = ({ store }, h) => {
   /* De herinneringen die nu aan de beurt zijn: alleen kijken. De klok vraagt dit elke halve minuut
      over alle leden, en pas als er iets is komt er een beurt die iets vastlegt. */
   function* aanDeBeurt() {
+    // een koude start of een replica heeft niets te melden
+    if (!db?.writable || typeof h.opslagKlaar !== 'function' || !h.opslagKlaar()) return;
     const nuMs = Date.now();
     const vandaag = new Date(nuMs).toISOString().slice(0, 10);
     for (const [owner, arr] of Object.entries(store())) {

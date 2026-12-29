@@ -34,7 +34,7 @@
    object (het 24-uursblok) wordt eerst een voorstel dat u bevestigt met
    "ja" (of afblaast met "nee"). Een tafelreservering blijft direct:
    gratis en altijd annuleerbaar. */
-module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, pay, acties, verblijfBoek, retailLegApart, retailKlantProfiel, gegevensStart, gegevensZeg }) => {
+module.exports = ({ db, save, wisDraad, wisVastleggen, wisBevestigen, schoon, anthropic, notify, reserveerTafel, annuleerReservering, assetGebruik, zorgVoor, zorgMee, pay, acties, verblijfBoek, retailLegApart, retailKlantProfiel, gegevensStart, gegevensZeg }) => {
   /* De acties-registry: vermogens die pas na deze module op de kern komen
      (bestellen, tickets, ritten worden in routes/member.js geregistreerd,
      want daar wonen die regels). Het contract: elke actie is een functie
@@ -52,10 +52,13 @@ module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annulee
   };
   const van = key => {
     const alles = eigen.bak('fluister');
-    const p = alles[key] || (alles[key] = { weetjes: [], focus: {}, at: nu() });
+    if (!alles[key]) alles[key] = { weetjes: [], focus: {}, at: nu() };
+    const p = alles[key]; // lees via de opslagproxy, ook bij een nieuw profiel
     if (!Array.isArray(p.gesprek)) p.gesprek = [];
     return p;
   };
+
+  const { fluisterFocus, wisFocus, topFocus } = require('./fluister/focus')({ van, save, schoon });
 
   function fluisterOnthoud(key, tekstIn) {
     // alleen een echte tekst kan een weetje worden; een array/object laat
@@ -71,35 +74,43 @@ module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annulee
     }
     return { ok: true, weetjes: p.weetjes };
   }
-  function fluisterVergeet(key, wat) {
+  function fluisterVergeet(key, wat, wisVersie) {
     // lezen zonder scheppen: van() schept, dus de nummercontrole gaat ervoor
     const i = parseInt(wat, 10);
     if (wat !== 'alles') {
       const bestaand = eigen.kijk('fluister')[key];
       const n = bestaand && Array.isArray(bestaand.weetjes) ? bestaand.weetjes.length : 0;
       if (!(i >= 0) || i >= n) return { status: 404, error: 'Dat weetje ken ik niet.' };
+      if (typeof wisVersie !== 'string' || wisVersie !== require('./fluister/wisversie')(key, bestaand.weetjes))
+        return { status: 409, error: 'Deze lijst is gewijzigd of verouderd. Open het geheugen opnieuw en kies het weetje dat u wilt wissen.' };
+    }
+    // Een gekoppelde melder moet zijn eigen afgeleide records kunnen wissen.
+    // Eerst controleren: een ontbrekende of onleesbare deur wist geen geheugen.
+    if (notify) {
+      if (typeof notify.wisFluister !== 'function')
+        return { status: 503, error: 'Geheugen en meldingen kunnen nu niet samen worden gewist.' };
+      const uit = notify.wisFluister(key);
+      if (!uit || uit.ok !== true) return uit?.error ? uit : { status: 503, error: 'De meldingen zijn niet bevestigd gewist.' };
     }
     const p = van(key);
-    if (wat === 'alles') p.weetjes = [];
-    else p.weetjes.splice(i, 1);
-    save();
-    return { ok: true, weetjes: p.weetjes };
-  }
-  // de inklap-laag stuurt door wat je het meest gebruikt; alleen tellers, nooit inhoud
-  function fluisterFocus(key, scoresIn) {
-    const p = van(key);
-    const scores = scoresIn && typeof scoresIn === 'object' ? scoresIn : {};
-    for (const [naam, n] of Object.entries(scores).slice(0, 40)) {
-      const k = schoon(naam, 40);
-      // alleen een echt getal telt; een array/object als waarde negeren we
-      // (Number() op een diep geneste array laat anders de stack overlopen)
-      if (k && (typeof n === 'number' || typeof n === 'string') && Number.isFinite(Number(n)))
-        p.focus[k] = Math.min(100000, Math.max(0, Math.round(Number(n))));
+    if (wat === 'alles') {
+      p.weetjes = [];
+      wisFocus(p);
+      p.wacht = null;
+      p.wachtGeg = null;
+      p.concepten = [];
+      p.spar = [];
     }
+    else p.weetjes = p.weetjes.filter((_, n) => n !== i);
+    // Antwoorden kunnen het gewiste weetje herhalen; geen trefwoordfilter.
+    p.gesprek = [];
+    // De dedupesleutels bevatten volledige afgeleide herinneringsteksten.
+    // Zonder bronverwijzing kan ook een los weetje daarin achterblijven.
+    p.geseind = {};
+    p.wisOntvangst = require('node:crypto').randomUUID();
     save();
-    return { ok: true };
+    return { ok: true, weetjes: p.weetjes, wisOntvangst: p.wisOntvangst };
   }
-  const topFocus = (p, n) => Object.entries(p.focus).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
 
   const { MAANDEN, vandaag, datumUit, dagenTot, plusDagen, wanneer, datumInZin } = require('./fluister/datumtaal');
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -125,14 +136,27 @@ module.exports = ({ db, save, schoon, anthropic, notify, reserveerTafel, annulee
     db, save, acties, reserveerTafel, zorgVoor, eur, datumInZin, plusDagen, nu, van,
     alleFluister: () => eigen.kijk('fluister'), verblijfBoek, retailLegApart, retailKlantProfiel });
 
+  const vergeet = (key, wat, versie, ontvangst) => {
+    if (wat === 'bevestig') return wisBevestigen
+      ? wisBevestigen(key, ontvangst)
+      : { status: 503, error: 'Herbevestiging is nu niet beschikbaar.' };
+    let uitgevoerd;
+    const werk = () => (uitgevoerd = fluisterVergeet(key, wat, versie));
+    if (!wisVastleggen) return werk();
+    return Promise.resolve(wisVastleggen(werk)).then(r => {
+      if (r?.opslagUitkomst === 'onzeker' && uitgevoerd?.ok && uitgevoerd.wisOntvangst)
+        return { ...r, wisOntvangst: uitgevoerd.wisOntvangst };
+      return r;
+    });
+  };
   const { voerUit, fluisterZeg } = require('./fluister/acties')({
     db, save, schoon, anthropic, notify, reserveerTafel, annuleerReservering,
-    assetGebruik, zorgVoor, pay, acties, nu, wieBen, lijsten, van,
-    fluisterOnthoud, fluisterVergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
+    assetGebruik, zorgVoor, zorgMee, pay, acties, nu, wieBen, lijsten, van, kijk,
+    fluisterOnthoud, fluisterVergeet: vergeet, teSnel, fluisterSeintjes, standVan, topFocus, eur, datumInZin,
     rahulExtra, voerReisUit, voerKledingUit, sparHouding: sparren.sparHouding, sparParkeer: sparren.parkeer,
     gegevensStart, gegevensZeg });
 
-  return { fluisterZeg, conceptWijzig: concepten.conceptAanpassen, conceptDomein: concepten.contextDomein, fluisterOnthoud, fluisterVergeet, fluisterFocus, fluisterProfiel, fluisterSeintjes, fluisterPush, fluisterPushAlle,
+  return { wisDraad, fluisterZeg, conceptWijzig: concepten.conceptAanpassen, conceptDomein: concepten.contextDomein, fluisterOnthoud, fluisterVergeet: vergeet, fluisterFocus, fluisterProfiel, fluisterSeintjes, fluisterPush, fluisterPushAlle,
     sparParkeer: sparren.parkeer, sparLijst: sparren.lijst, sparStatus: sparren.status,
     sparHouding: sparren.sparHouding, sparRustMoment: sparren.rustMoment, sparSweepVoor: sparren.sweepVoor, sparSweepAlle: sparren.sweepAlle };
 };

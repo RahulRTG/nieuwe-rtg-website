@@ -21,6 +21,8 @@ const { startServer, stop, kantoorAlsPersoon } = require('./helper');
 const assetkoop = require('./lib/assetkoop');
 
 const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-assets-controle-'));
+// Het proefscript staat naast de datamap en niet erin: een map met inhoud maar zonder store is voor de server verlies.
+fs.mkdirSync(path.join(TMP, 'data'));
 const CODE = 'KANTOOR-ASSETS-CONTROLE';
 let srv, base, zakelijk, opNaam, gedeeld;
 const api = (pad, body, t) => fetch(base + '/api/' + pad, {
@@ -48,7 +50,7 @@ test.before(async () => {
     }, origineel);
     require(${JSON.stringify(require.resolve('../server/server'))});
   `);
-  srv = await startServer({ script, env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_SIMULATIEBANK: '1', OFFICE_CODE: CODE } });
+  srv = await startServer({ script, env: { SMTP_URL: '', RTG_DATA_DIR: path.join(TMP, 'data'), RTG_SIMULATIEBANK: '1', OFFICE_CODE: CODE } });
   base = srv.base;
   zakelijk = (await api('login', { tier: 'business' })).body.token;
   opNaam = await kantoorAlsPersoon(base, CODE);

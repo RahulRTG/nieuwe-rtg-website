@@ -47,7 +47,7 @@ app.post('/api/supplier/pos/redeem', supplierAuth, async (req, res) => {
      claim dat besliste EN de order nog niet op betaald staat: een herhaling na
      een geslaagde projectie rekent dus nooit een tweede keer af. */
   const wasPaid = !uit.afgerekend;
-  let sale = null;
+  let sale = null, factuurOpdracht = null;
   if (uit.afgerekend && !o.paid) {
     // afrekenen via RTG-lidmaatschap; komt als omzet in het dagoverzicht
     o.paid = true;
@@ -81,14 +81,15 @@ app.post('/api/supplier/pos/redeem', supplierAuth, async (req, res) => {
        de factuur hieronder viel de omzet daarmee helemaal buiten de btw.
        Via dezelfde routine als de app-kant (kern/lidacties/factuur.js), want
        twee wegen naar dezelfde bon horen dezelfde factuur op te leveren. */
-    factuurVoorLid({ supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
-      codenaam: o.customerCodename, ref: o.ref, methode: 'rtg', regels: regelsVanItems(o.items) });
+    factuurOpdracht = { supplierCode: req.supplier.code, supplierNaam: req.supplier.name,
+      codenaam: o.customerCodename, ref: o.ref, methode: 'rtg', regels: regelsVanItems(o.items) };
   }
   if (uit.herhaald && o.status === 'geserveerd' && !sale)
     return res.json({ ok: true, herhaald: true, order: { ref: o.ref, codename: o.customerCodename,
       bon: o.pickup || null, items: o.items, total: o.total, wasPaid }, sale: null });
   o.status = 'geserveerd';
   save();
+  const factuur = factuurOpdracht ? await factuurVoorLid(factuurOpdracht) : {};
   logActivity(req.supplier.code, req.actor, 'gaf bestelling ' + o.ref + ' uit'
     + (wasPaid ? '' : ' en rekende € ' + o.total + ' af (RTG)'));
   broadcastSync([o.customerTier], 'orders');
@@ -97,7 +98,7 @@ app.post('/api/supplier/pos/redeem', supplierAuth, async (req, res) => {
   sseToSupplier(req.supplier.code, 'sync', { scope: 'pos' });
   notify(o.customerKey, { icon: 'ster', title: req.supplier.name, body: 'Uw bestelling is uitgegeven. Veel plezier.', scope: 'orders' });
   res.json({ ok: true, herhaald: !!uit.herhaald, order: { ref: o.ref, codename: o.customerCodename, bon: o.pickup || null,
-    items: o.items, total: o.total, wasPaid }, sale });
+    items: o.items, total: o.total, wasPaid }, sale, ...factuur });
 });
 
 };

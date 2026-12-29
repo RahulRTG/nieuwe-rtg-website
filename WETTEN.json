@@ -216,7 +216,7 @@
       "sabotage": {
         "wat": "haal een erkende uitzondering van de lijst weg, zodat een AI-ingang zonder de regel ongezien kan bestaan",
         "bestand": "scripts/check.js",
-        "zoek": "    ['translate.js', 'vertaalmachine, geen gesprek'],",
+        "zoek": "    ['translate/bericht-model.js', 'vertaalmachine, geen gesprek'],",
         "zet": "",
         "wachters": [
           "check:34"
@@ -509,8 +509,8 @@
       "sabotage": {
         "wat": "laat de leeslaag zelf een rol wegschrijven -- dan is het een derde model en geen leeslaag",
         "bestand": "server/kern/onderneming/toegang.js",
-        "zoek": "module.exports.toegangOpvolging = toegangOpvolging;",
-        "zet": "module.exports.zetRol = (wie, rol) => { save({ wie, rol }); return { ok: true }; };\nmodule.exports.toegangOpvolging = toegangOpvolging;",
+        "zoek": "module.exports.REDEN_NODIG = REDEN_NODIG;",
+        "zet": "module.exports.zetRol = (wie, rol) => { save({ wie, rol }); return { ok: true }; };\nmodule.exports.REDEN_NODIG = REDEN_NODIG;",
         "wachters": [
           "test:test/onderneming-toegang.test.js"
         ]
@@ -653,8 +653,8 @@
       "sabotage": {
         "wat": "laat het springboard weer onder de werktafel doorkomen als tweede beginscherm",
         "bestand": "public/shared/command.css",
-        "zoek": "body.rtg-command > #shell #app:not(.os-open) > .topbar,\nbody.rtg-command > #shell #app:not(.os-open) > #content{display:none!important;}",
-        "zet": "body.rtg-command > #shell #app:not(.os-open) > .topbar{display:none!important;}",
+        "zoek": "body.rtg-command #shell #app:not(.os-open) > .topbar,\nbody.rtg-command #shell #app:not(.os-open) > #content{display:none!important;}",
+        "zet": "body.rtg-command #shell #app:not(.os-open) > .topbar{display:none!important;}",
         "wachters": [
           "e2e:test/appmenu.e2e.js"
         ]
@@ -796,7 +796,7 @@
       },
       "sabotage": {
         "wat": "haal een zelfpoortende toets uit de lijst van de draaier, zodat hij nergens meer draait",
-        "bestand": "scripts/pgtoetsen.js",
+        "bestand": "scripts/lib/pg-toetslijst.js",
         "zoek": "  'test/sloophamer.pg.test.js'",
         "zet": "  ''",
         "wachters": [
@@ -806,6 +806,9 @@
       "bewaaktDoor": [
         "scripts/check.js",
         "scripts/pgtoetsen.js"
+      ],
+      "draagt": [
+        "scripts/lib/pg-toetslijst.js"
       ]
     },
     {
@@ -958,7 +961,7 @@
       "sabotage": {
         "wat": "haalt de productiegrendel van de simulatiebank weg",
         "bestand": "server/betaal/synthetisch.js",
-        "zoek": "  if (e.NODE_ENV === 'production')",
+        "zoek": "  if (env.NODE_ENV === 'production')",
         "zet": "  if (false)",
         "wachters": [
           "test:test/simulatiebank.test.js"
@@ -981,7 +984,7 @@
       },
       "sabotage": {
         "wat": "zet de zeef uit die een e-mailadres als actor tegenhoudt",
-        "bestand": "server/kern/envelop.js",
+        "bestand": "server/kern/envelop-identiteit.js",
         "zoek": "  if (CONTACTGEGEVEN.test(a)) throw new Error(",
         "zet": "  if (false) throw new Error(",
         "wachters": [
@@ -992,7 +995,8 @@
         "test/envelop.test.js"
       ],
       "draagt": [
-        "server/kern/envelop.js"
+        "server/kern/envelop.js",
+        "server/kern/envelop-identiteit.js"
       ]
     },
     {
@@ -1075,7 +1079,7 @@
       },
       "sabotage": {
         "wat": "zet de isolatielaag van een lid op de AI-allowlist, zodat het stuur de bescherming van dat lid kan opheffen",
-        "bestand": "server/kern/stuur/beleid-lijsten.js",
+        "bestand": "server/kern/stuur/beleid-lezen.js",
         "zoek": "/^\\/api\\/bookings\\/mine$/",
         "zet": "/^\\/api\\/bookings\\/mine$/,\n    /^\\/api\\/isolatie\\//",
         "wachters": [
@@ -1086,7 +1090,8 @@
         "test/seclock.test.js"
       ],
       "draagt": [
-        "server/kern/stuur/beleid-lijsten.js"
+        "server/kern/stuur/beleid-lijsten.js",
+        "server/kern/stuur/beleid-lezen.js"
       ]
     },
     {
@@ -1271,8 +1276,8 @@
       "sabotage": {
         "wat": "verklaar een register voor een gesplitst veld dat dat veld helemaal niet draagt -- de stille kant van de fout, want een te ruime verklaring ziet er net zo verzorgd uit als een juiste",
         "bestand": "scripts/lib/bewijsvelden.js",
-        "zoek": "  bereik: ['MAGNAATLAB.json', 'TAALOORDEEL.json', 'EXECUTION_MAP.json'],",
-        "zet": "  bereik: ['MAGNAATLAB.json', 'TAALOORDEEL.json', 'EXECUTION_MAP.json', 'CODEWERELD.json'],",
+        "zoek": "  bereik: ['MAGNAATLAB.json', 'TAALOORDEEL.json', 'EXECUTION_MAP.json', 'SOEVEREIN.json', 'SECURITYOS.json'],",
+        "zet": "  bereik: ['MAGNAATLAB.json', 'TAALOORDEEL.json', 'EXECUTION_MAP.json', 'SOEVEREIN.json', 'CODEWERELD.json'],",
         "wachters": [
           "test:test/bewijsveld.test.js"
         ]

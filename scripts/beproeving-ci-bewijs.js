@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');
 const { vuileBoom } = require('./lib/stempel');
+const PAAR = require('./lib/machinepaar');
 
 const WORTEL = path.join(__dirname, '..');
 const METING = path.join(WORTEL, 'LAATSTE_METING.json');
@@ -13,6 +14,12 @@ const START = path.join(MAP, 'beproeving-ci-start.json');
 const OORDEEL = path.join(MAP, 'beproeving-ci-oordeel.json');
 const CI_METING = path.join(MAP, 'beproeving-ci-meting.json');
 const SCHEMA = 'rtg-beproeving-ci-bewijs-v1';
+/* De naam van de verwachte commit, voor de Slotsuite (beproevingVanKeten):
+   zij staat hem toe op de stap die --voorbereiden draait, zonder hem zelf te
+   noemen. test/beproeving-ci-bewijs.test.js houdt vast dat alleen dit script
+   hem noemt. De lezingen hieronder noemen hem letterlijk, zodat
+   scripts/lib/werkstroom.js (omgevingsNamen) ze ziet. */
+const VERWACHTE_COMMIT = 'RTG_BEPROEVING_EXPECTED_COMMIT';
 const PRESTATIES = Object.freeze({ p99Ms: 'omlaag', eventLoopP99Ms: 'omlaag' });
 
 function schrijf(pad, waarde) {
@@ -78,8 +85,12 @@ function isVers(meting, start, commit) {
     Date.parse(meting.gedraaid || '') >= Date.parse(start.gestart || ''));
 }
 
-function beoordeel({ meting, norm, start, verwachteCommit, verwachteNodeMajor = 26, vandaag }) {
-  const fouten = [];
+/* Met een geldig machinepaar beslist main op dezelfde machine over de snelheid, en is de vaste
+   lat een streefdoel: wel in beeld, niet rood. Zonder paar (scripts/performance-debt.js) of met
+   een paar dat niet bij deze meting hoort blijft de lat hard. */
+function beoordeel({ meting, norm, start, verwachteCommit, verwachteNodeMajor = 26, vandaag, paar }) {
+  const fouten = [], streefdoelen = [], gepaard = PAAR.geldtVoor(paar, meting);
+  const snelheid = gepaard ? streefdoelen : fouten;
   const exact = String(verwachteCommit || '');
   if (!/^[0-9a-f]{40}$/i.test(exact)) fouten.push('commitverwachting is niet volledig');
   if (!meting || typeof meting !== 'object') fouten.push('meting mist bewijsobject');
@@ -104,12 +115,12 @@ function beoordeel({ meting, norm, start, verwachteCommit, verwachteNodeMajor = 
   const gemetenBron = bron(meting);
   const normBron = norm && norm.prestatieBron;
   if (!normBron || gemetenBron !== normBron) {
-    fouten.push('bron onvergelijkbaar: ' + (gemetenBron || '?') + ', norm ' + (normBron || '?'));
+    snelheid.push('bron onvergelijkbaar: ' + (gemetenBron || '?') + ', norm ' + (normBron || '?'));
   }
   const basisKalibratie = norm && norm.prestatieKalibratie;
   const gemetenKalibratie = meting && meting.machine && meting.machine.kalibratieBasisMs;
   if (!vergelijkbaarKalibratie(gemetenKalibratie, basisKalibratie)) {
-    fouten.push('kalibratie is niet vergelijkbaar: gemeten ' + (gemetenKalibratie ?? 'onbekend') +
+    snelheid.push('kalibratie is niet vergelijkbaar: gemeten ' + (gemetenKalibratie ?? 'onbekend') +
       ' ms, norm ' + (basisKalibratie ?? '?') + ' ms (max factor 1,4)');
   }
 
@@ -124,9 +135,11 @@ function beoordeel({ meting, norm, start, verwachteCommit, verwachteNodeMajor = 
     resultaten[sleutel] = { werkelijk: numeriek ? werkelijk : null, doel: doel ? doel.waarde : null,
       doelbron: doel ? doel.bron : null, gehaald };
     if (!numeriek) fouten.push('meting mist een numerieke ' + sleutel);
-    else if (doel && !gehaald) fouten.push(sleutel + ' is ' + werkelijk + ' en betaalt de lat van ' + doel.waarde + ' niet af');
+    else if (doel && !gehaald) snelheid.push(sleutel + ' is ' + werkelijk + ' en betaalt de lat van ' + doel.waarde + ' niet af');
   }
-  return { ok: fouten.length === 0, fouten, bron: gemetenBron, kalibratie: {
+  if (gepaard) for (const [sleutel, r] of Object.entries(paar.resultaten))
+    if (r.trager) fouten.push('trager dan main op dezelfde machine: ' + PAAR.zin(sleutel, r));
+  return { ok: fouten.length === 0, fouten, streefdoelen, bron: gemetenBron, kalibratie: {
     gemeten: gemetenKalibratie ?? null, norm: basisKalibratie ?? null, maximaalFactor: 1.4
   }, doelen: doelUitkomst.doelen, resultaten };
 }
@@ -167,35 +180,42 @@ function controleren(env = process.env) {
   if (metingLees.fout) leesfouten.push('LAATSTE_METING.json ' + metingLees.fout);
   if (normLees.fout) leesfouten.push('NORM.json ' + normLees.fout);
   if (startLees.fout) leesfouten.push('startbinding ' + startLees.fout);
+  const paar = PAAR.lees();
+  if (!metingLees.fout && !PAAR.geldtVoor(paar, metingLees.waarde))
+    leesfouten.push('de vergelijking met main op dezelfde machine ontbreekt of is mislukt: ' +
+      (paar && paar.fouten && paar.fouten.join('; ') || 'geen geldig paar bij deze meting'));
   const uitkomst = leesfouten.length ? { ok: false, fouten: leesfouten, resultaten: {} } : beoordeel({
     meting: metingLees.waarde, norm: normLees.waarde, start: startLees.waarde,
     verwachteCommit: env.RTG_BEPROEVING_EXPECTED_COMMIT,
     verwachteNodeMajor: Number(env.RTG_BEPROEVING_NODE_MAJOR || 26),
-    vandaag: env.RTG_BEPROEVING_VANDAAG || new Date().toISOString().slice(0, 10)
+    vandaag: env.RTG_BEPROEVING_VANDAAG || new Date().toISOString().slice(0, 10), paar
   });
   const bewijs = Object.assign({ schema: SCHEMA, gecontroleerd: new Date().toISOString(),
-    commit: env.RTG_BEPROEVING_EXPECTED_COMMIT || null }, uitkomst);
+    commit: env.RTG_BEPROEVING_EXPECTED_COMMIT || null, paar }, uitkomst);
   /* Alleen bewijs uit DEZE run mag het publieke CI-artefact vervangen. */
   if (!metingLees.fout && !startLees.fout && isVers(metingLees.waarde, startLees.waarde,
     env.RTG_BEPROEVING_EXPECTED_COMMIT)) schrijf(CI_METING, metingLees.waarde);
   schrijf(OORDEEL, bewijs);
   for (const [naam, r] of Object.entries(bewijs.resultaten || {})) {
-    console.log((r.gehaald ? 'PASS ' : 'FAIL ') + naam + ': ' + r.werkelijk + ' (lat ' + r.doel + ', ' + r.doelbron + ')');
+    console.log((r.gehaald ? 'STREEFDOEL GEHAALD ' : 'STREEFDOEL OPEN ') + naam + ': ' + r.werkelijk + ' (lat ' + r.doel + ', ' + r.doelbron + ')');
   }
+  for (const s of bewijs.streefdoelen || []) console.log('STREEFDOEL: ' + s);
   if (!bewijs.ok) {
     for (const fout of bewijs.fouten) console.error('FOUT: ' + fout);
     return 1;
   }
-  console.log('PASS: vergelijkbare prestatielatten bewezen.');
+  for (const [naam, r] of Object.entries(paar.resultaten)) console.log('GOED ' + PAAR.zin(naam, r));
+  console.log('PASS: niet trager dan main op dezelfde machine.');
   return 0;
 }
 function hoofd() {
   if (process.argv.includes('--voorbereiden')) return voorbereiden();
+  if (process.argv.includes('--paar')) return require('./lib/machinepaar-meten').meetPaar();
   if (process.argv.includes('--controleer')) return controleren();
   console.error('Kies modus.');
   return 2;
 }
 
 if (require.main === module) process.exitCode = hoofd();
-module.exports = { SCHEMA, PRESTATIES, bron, nodeHoofdversie, doelenUitNorm,
+module.exports = { SCHEMA, PRESTATIES, VERWACHTE_COMMIT, bron, nodeHoofdversie, doelenUitNorm,
   vergelijkbaarKalibratie, isVers, beoordeel, voorbereiden, controleren };

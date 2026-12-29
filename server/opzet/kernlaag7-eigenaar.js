@@ -32,7 +32,8 @@ module.exports = (kern, hulp) => {
   /* INTREKKEN SLUIT WAT OPENSTAAT (AUTHORITY.md fase 3): de kantoorsessies en
      -stromen van een mens van wie een kantoorrecht wordt ingetrokken. */
   kern.kantoorIntrekking = require('../kern/kantoor/intrekking')({
-    sessions: kern.sessions, sessionFor: kern.sessionFor, accounts, sessieregister: kern.sessieregister, sseClients: kern.sseClients });
+    sessions: kern.sessions, sessionFor: kern.sessionFor, accounts, sessieregister: kern.sessieregister, sseClients: kern.sseClients,
+    gesprekken: () => kern.serviceGesprek }); // laat gebonden: Service wordt later gebouwd
 
   kern.eigenaarherstel = require('../kern/eigenaarherstel')({
     db, save, bewerkCollectie, log,

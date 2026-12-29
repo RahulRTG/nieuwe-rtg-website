@@ -4,10 +4,10 @@
 const crypto = require('node:crypto');
 const kluis = require('../kluis');
 function maakPriveLeven({ backend, cache, put }) {
-  const geldig = ref => typeof ref === 'string' && /^prive-[a-f0-9]{32}\.(png|jpg)$/.test(ref);
+  const geldig = ref => typeof ref === 'string' && /^prive-[a-f0-9]{32}\.(png|jpg|pdf)$/.test(ref);
   return {
     reserveerPrive(mime) {
-      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg' }[mime];
+      const ext = { 'image/png': 'png', 'image/jpeg': 'jpg', 'application/pdf': 'pdf' }[mime];
       if (!ext) throw new Error('Dit privéformaat is niet aangesloten.');
       return 'prive-' + crypto.randomBytes(16).toString('hex') + '.' + ext;
     },

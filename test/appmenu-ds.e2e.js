@@ -1,6 +1,7 @@
 /* Gerichte ontwikkelproef van de bestaande menu-owner op de drie echte PDA's.
    Geen APPWERKT- of EXPERIENCEWERKT-kwalificatie en geen API-stubs. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startServer, stop, laadPlaywright, browserOpties, geenBrowser, letOpFouten } = require('./helper');
 const pw = laadPlaywright();
@@ -35,6 +36,7 @@ test('appmenu: bestaande PDA-acties zijn via de ene DS Edge bereikbaar op drie f
             });
             assert.ok(kop.breed <= kop.viewport + 1, bureau + ' scherm op ' + width + '/' + percentage + ': ' + JSON.stringify(kop));
             for (const n of kop.nodes) assert.ok(n.rect.x >= -1 && n.rect.right <= width + 1, bureau + ': kop blijft binnen viewport op ' + width + '/' + percentage + ': ' + JSON.stringify(kop));
+            await edgeUit(page);
             const rect = await actiesKnop.boundingBox(); assert.ok(rect && rect.width >= 44 && rect.height >= 44, bureau + ': Edge-acties behouden aanraakruimte');
             await actiesKnop.click(); await blad.waitFor({ state: 'visible' });
             assert.equal(await blad.getAttribute('role'), 'dialog'); assert.equal(await blad.getAttribute('aria-modal'), 'false');

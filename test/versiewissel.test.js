@@ -63,8 +63,8 @@ test('een oude rij in een nieuwere lijst: erbij mag altijd, eroverheen alleen al
     ['vast', ['r1:1', 'r2:1']], 'een weggehaalde rij bewust terugzetten');
 });
 
-test('andersom, iets nieuws in een rij van eerder, legt de samenvoeging aan het eind op elkaar', async () => {
-  assert.deepEqual((await verloop({ voor: () => order(), ander: erbij, na: (oud, nu) => { oud.regels = nu.regels; } })).slice(0, 2), ['vast', ['r1:1', 'r2:1', 'r3:1']]);
+test('andersom, iets nieuws in een rij van eerder: in een geldcollectie een botsing, en de regel staat er een keer', async () => {
+  assert.deepEqual((await verloop({ voor: () => order(), ander: erbij, na: (oud, nu) => { oud.regels = nu.regels; } })).slice(0, 2), ['PG_REQUEST_CONFLICT', ['r1:1', 'r2:1', 'r3:1']]);
 });
 
 test('wat een eigen tussenstap vastlegde is geen werk van een ander; wat er daarna bij kwam wel', async () => {

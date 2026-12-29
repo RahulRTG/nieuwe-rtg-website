@@ -114,6 +114,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
 <link href="/ds/componenten/cookie.css" rel="stylesheet">
 <link href="/ds/componenten/samen.css" rel="stylesheet">
 <link href="/ds/componenten/schoolbel.css" rel="stylesheet">
+<link href="/ds/componenten/schoolwerk.css" rel="stylesheet">
 <link href="/ds/componenten/handenvrij.css" rel="stylesheet">
 <link href="/ds/componenten/meelezen.css" rel="stylesheet">
 <script src="/shared/rtg-world-desktop.js" defer></script>
@@ -276,6 +277,10 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
           <select class="veld h-kolom9" id="tGroep" aria-label="Groep"></select>
           <input class="veld" id="tNaam" placeholder="Naam (mag leeg)" aria-label="Naam van de toets">
         </div>
+        <div class="rij h-my50">
+          <label class="stil">Minuten <input class="veld h-kolom9" id="tMinuten" type="number" min="0" max="240" placeholder="geen limiet"></label>
+          <label class="stil">Pogingen <input class="veld h-kolom9" id="tPogingen" type="number" min="1" max="5" value="1"></label>
+        </div>
         <div class="doelkies" id="tDoelen" role="group" aria-label="Leerdoelen"></div>
         <div class="rij">
           <button class="knop p" id="tMaak" type="button">Zet de toets klaar</button>
@@ -285,6 +290,39 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
       <div class="kaart">
         <div class="kop">Toetsen en uitslagen</div>
         <div id="tLijst"></div>
+      </div>
+      <div class="deel">Lessen en opdrachten</div>
+      <div class="kaart">
+        <div class="kop">Lesmodule maken</div>
+        <p class="stil">Zet uitleg, links, leerdoelen, opdrachten en toetsen in de volgorde waarin de klas ze doorloopt. Een module is een concept tot u hem zichtbaar maakt.</p>
+        <div id="modVorm"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Modules van deze klas</div>
+        <div id="modLijst"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Bestaand lesmateriaal invoeren</div>
+        <p class="stil">Een Word-bestand, of een cursus uit Canvas, Blackboard of Moodle als Common Cartridge. U ziet eerst een voorstel. Beeld en geluid blijven op uw computer, en het bestand zelf bewaren wij niet.</p>
+        <div id="invVak"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Leerplan nakijken</div>
+        <p class="stil">Welke leerdoelen van dit jaar komen nog niet aan bod, en wat moet u nakijken als een leerdoel verandert?</p>
+        <button class="knop" id="lpKeur" type="button">Kijk het leerplan na</button>
+        <div id="lpUit"></div>
+        <p class="stil h-mt50">Of leg de lessen naast de officiële kerndoelen (nu: Nederlands en rekenen en wiskunde in het basisonderwijs).</p>
+        <button class="knop" id="lpOfficieel" type="button">Vergelijk met de kerndoelen</button>
+        <div id="lpOfficieelUit"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Inleveropdracht</div>
+        <p class="stil">De leerling ziet de rubric voordat hij begint. Te laat werk komt gewoon binnen, met dat erbij; wat het betekent bepaalt u.</p>
+        <div id="opdVorm"></div>
+      </div>
+      <div class="kaart">
+        <div class="kop">Ingeleverd werk</div>
+        <div id="opdLijst"></div>
       </div>
       <div class="kaart">
         <div class="kop">Thuistaal per vak</div>
@@ -471,6 +509,16 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
 <script src="/shared/rtg-school-session.js"></script>
 <script src="/apps/schoolpartner/toegang.js"></script>
 <script src="/apps/schoolpartner/toetsen.js"></script>
+<script src="/shared/schoolbijlage-toon.js"></script>
+<script src="/apps/schoolpartner/opdrachtwerk.js"></script>
+<script src="/apps/schoolpartner/opdrachtrubric.js"></script>
+<script src="/apps/schoolpartner/opdrachten.js"></script>
+<script src="/apps/schoolpartner/lesmodule-herkomst.js"></script>
+<script src="/apps/schoolpartner/lesmodules.js"></script>
+<script src="/apps/schoolpartner/invoer-pakket.js"></script>
+<script src="/apps/schoolpartner/invoer.js"></script>
+<script src="/apps/schoolpartner/leerplan-officieel.js"></script>
+<script src="/apps/schoolpartner/leerplan.js"></script>
 <script src="/apps/schoolpartner/presentie.js"></script>
 <script src="/apps/schoolpartner/rapport.js"></script>
 <script src="/apps/schoolpartner/mijnhr.js"></script>
@@ -488,6 +536,7 @@ body.rtg-stijl .kpi b.schoolgeld-samenvatting{font-size:1.05rem;}
 <script src="/apps/schoolpartner/overstap.js"></script>
 <script src="/apps/schoolpartner/hulplijn.js"></script>
 <script src="/apps/schoolpartner/excursie.js"></script>
+<script src="/apps/schoolpartner/bijlagetermijn.js"></script>
 <script src="/apps/schoolpartner/directie.js"></script>
 <script src="/apps/schoolpartner/directie-personeel.js"></script>
 <script src="/apps/schoolpartner/enterprise.js"></script>

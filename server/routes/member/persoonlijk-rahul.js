@@ -15,14 +15,13 @@
 const { maakLiveTwin } = require('../../ai-live-twin');
 const plafond = require('../../kern/stuur/plafond');
 const { taakBeeld } = require('../../kern/stuur/taakbeeld');
+const { zonderPlan } = require('../../kern/stuur/taakbeeld-vooruitblik');
 const { vrijeLidopdracht } = require('./persoonlijk-rahul-handmatig');
 const { isAiVrij } = require('../../lib/ai-vrij');
-// het volle plan zit al in `taak`; in `stuur` reist hij niet nog eens mee
-const zonderPlan = (a) => Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'plan'));
 
 module.exports = (kern) => {
   const { app, auth, liveCodename, pestgrens, bus, noteerBeurt, stuurLus } = kern;
-  const { fluisterZeg } = kern.fluister;
+  const { fluisterZeg, wisDraad } = kern.fluister;
   const lusVoorLid = require('./persoonlijk-rahul-stuur')({ stuurLus, bus, liveCodename });
   const aiStatus = () => require('../../ai-stand').beschikbaarheid(kern.anthropic);
   const meting = require('../../kern/ai/routermeting');
@@ -57,10 +56,12 @@ module.exports = (kern) => {
     const sch = kern.contextDomeinen.scherm(req.session, req.body.context, req.body.q);
     // sessie mee voor doen (reserveren, 24 uur plannen)
     const zeg = (eerst) => fluisterZeg(req.session.key, liveCodename(req.session), req.body.q, req.session,
-      sch.scherm && Object.assign({ stuurEerst: eerst, verduidelijk: sch.verduidelijk }, sch.scherm));
+      sch.scherm && Object.assign({ stuurEerst: eerst, verduidelijk: sch.verduidelijk }, sch.scherm),
+      { actueel: () => typeof req.lidAuthority === 'function' && req.lidAuthority('/api/booking/pay') });
     // een aangewezen object gaat eerst naar de stuurlus, als die er is
     let r = await zeg(!!(stuurLus && sch.aangewezen));
-    if (r.error) return res.status(r.status).json({ error: r.error });
+    if (r.gewist) r = wisDraad(req.session.account, r);
+    if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
     /* Rahul aan het stuur: pakten de eigen regels het gesprek NIET op
        (pakte=false), dan mag hij het met het AI-stuur alsnog echt DOEN;
        alles wat het lid zelf kan, met de eigen inlog en de geld-drempel.
@@ -117,8 +118,8 @@ module.exports = (kern) => {
       return res.json(vrijeLidopdracht({ req, aiStatus, onthoudGesprek, meting }));
     }
     if (r.stuurEerst) r = await zeg(false);   // de stuurlus zei niets: dan het gesprek
-    if (r.error) return res.status(r.status).json({ error: r.error });
-    onthoudGesprek(req, r && r.antwoord);
+    if (r.error) return res.status(r.status).json(require('../../lib/opslagfout').publiek(r));
+    if (!r.geleerd) onthoudGesprek(req, r.antwoord); // anders staat het gewiste er weer
     const stand = aiStatus();
     const antwoord = Object.assign(r, { aiBeschikbaar: stand.beschikbaar, modus: stand.modus,
       verwerking: stand.verwerking, kompas: stand.kompas, uitgevoerd: require('../../ai-stand').uitgevoerd() });

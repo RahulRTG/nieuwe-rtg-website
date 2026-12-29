@@ -154,7 +154,7 @@ function werkbank(vraag, rollen, kiezer) {
    dekking. */
 const proefserver = require('./lib/proefserver');
 const bootEigen = () => proefserver.start({ poort: PORT, merk: 'ladder' });
-const wachtGezond = (vraag, pogingen) => proefserver.wachtGezond(vraag, pogingen);
+const wachtGezond = (vraag, pogingen, srv) => proefserver.wachtGezond(vraag, pogingen, srv);
 
 /* Bevestig het toestel van een ladderlid zoals de app dat doet: een P-256-
    sleutel die niet te exporteren is, een uitdaging, en de binding. Lukt het
@@ -248,7 +248,7 @@ async function main() {
 
   if (!BASIS_EXTERN) {
     srv = await bootEigen(); base = srv.base;
-    const gezond = await wachtGezond(maakVraag('127.0.0.1', PORT));
+    const gezond = await wachtGezond(maakVraag('127.0.0.1', PORT), undefined, srv);
     if (!gezond) { console.log('\n  ' + K.rood + 'de server werd niet gezond op ' + base + K.reset + '\n'); try { srv.child.kill('SIGKILL'); } catch (e) {} return 1; }
   }
   const vraag = maakVraag(host(), poort());

@@ -108,3 +108,54 @@ test('een geconfigureerde maar onzekere Redis-leiding laat geen token door', () 
     if (oud === undefined) delete process.env.REDIS_URL; else process.env.REDIS_URL = oud;
   }
 });
+
+/* server/accounts/intrekblik.js: binnen een beurt van de lus volstaat een vraag aan
+   de database, maar nooit over een intrekking heen en nooit over een beurt heen. */
+test('de blik per beurt mist geen intrekking: niet de eigen, niet die van een ander proces', async () => {
+  const os = require('node:os'), fs = require('node:fs'), path = require('node:path');
+  const map = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-blik-')), pad = path.join(map, 'a.db');
+  const db = new DatabaseSync(pad); db.exec('PRAGMA journal_mode=WAL'); migraties.draai(db); S.db = db;
+  const ander = new DatabaseSync(pad);
+  let vragen = 0;
+  S.zin = sql => { if (/^SELECT MAX/.test(sql)) vragen++; return oudeZin(sql); };
+  try {
+    const lijst = require('../server/accounts/intreklijst')(x => x);
+    const blik = require('../server/accounts/intrekblik');
+    const A = 'aaaaaaaaaaaa', B = 'bbbbbbbbbbbb', tot = Date.now() + 60000;
+    const beurt = () => new Promise(r => setImmediate(r));
+    for (let i = 0; i < 5; i++) assert.equal(lijst.sessieIngetrokken(A), false);
+    assert.equal(vragen, 1, 'vijf poorten in een beurt, een vraag');
+
+    // De schrijver zelf, zonder het snelle signaal in het geheugen: alleen de tabel telt.
+    const rij = sid => [signaal.vingerVanToken('sessie:' + sid), tot];
+    require('../server/accounts/intrekking-opslag')('sessie', A, ...rij(A));
+    assert.equal(lijst.sessieIngetrokken(A), true, 'eigen intrekking telt nog in dezelfde beurt');
+
+    await beurt();
+    assert.equal(lijst.sessieIngetrokken(B), false);
+    ander.prepare('INSERT INTO ingetrokken_tokens (hash, verloopt) VALUES (?, ?)').run(...rij(B));
+    await beurt();
+    assert.equal(lijst.sessieIngetrokken(B), true, 'na de beurt telt ook wat een ander proces schreef');
+
+    // Een mislukte intrekking laat geen verzonnen antwoord achter.
+    await beurt();
+    db.exec("CREATE TRIGGER breek BEFORE INSERT ON intrekking_outbox BEGIN SELECT RAISE(ABORT, 'nee'); END");
+    const C = 'cccccccccccc';
+    assert.equal(lijst.sessieIngetrokken(C), false);
+    assert.throws(() => require('../server/accounts/intrekking-opslag')('sessie', C, ...rij(C)), /nee/);
+    assert.equal(lijst.sessieIngetrokken(C), false);
+
+    // Een leesfout wordt niet onthouden, en een andere sleutel geeft andere namen.
+    await beurt();
+    const heel = S.zin; S.zin = () => { throw new Error('stuk'); };
+    assert.throws(() => blik.ingetrokkenTot(B), /stuk/);
+    S.zin = heel;
+    assert.equal(blik.ingetrokkenTot(B), tot, 'de fout blijft niet hangen');
+    const kluis = require('../server/accounts/kluis'), D = 'dddddddddddd';
+    ander.prepare('INSERT INTO ingetrokken_tokens (hash, verloopt) VALUES (?, ?)').run(kluis.sign('sessie:' + D), tot);
+    assert.equal(blik.ingetrokkenTot(D), tot, 'ook de oude vorm telt');
+    await beurt();
+    S.SECRET = Buffer.alloc(32, 9);
+    assert.equal(blik.ingetrokkenTot(D), 0, 'na een nieuwe sleutel wordt de oude handtekening niet hergebruikt');
+  } finally { S.zin = oudeZin; ander.close(); db.close(); S.db = oudeDb; fs.rmSync(map, { recursive: true, force: true }); }
+});

@@ -30,6 +30,7 @@
 'use strict';
 /* De trede komt uit de schaal van het beleid en wordt niet overgetypt. */
 const { NIVEAUS } = require('./beleid');
+const { vooruitblikVanPlan, vooruitblikVanStap } = require('./taakbeeld-vooruitblik');
 
 const MAX_TEKST = 200;
 
@@ -72,29 +73,31 @@ function uitkomsten(acties) {
    toont de Edge "beschikbaar" waar de server bij `doe` zou weigeren. */
 function planBeeld(plan, per, plafond) {
   if (!plan) return null;
+  const vooruitblik = vooruitblikVanPlan(plan);
   const stappen = (plan.stappen || []).map((s) => {
     const boven = !s.bezwaar && s.niveau !== NIVEAUS.verboden && plafond && typeof plafond.mag === 'function' && !plafond.mag(s.capability);
     if (boven) s = Object.assign({}, s, { bezwaar: 'deze vraag mag alleen ' + (plafond.trede || 'tonen') + '; dit klaarzetten vraagt een ruimer plafond' });
     const geblokkeerd = s.niveau === NIVEAUS.verboden || !!s.bezwaar;
     const soort = boven ? 'plafond' : s.niveau === NIVEAUS.verboden ? 'beleid' : 'anders';
     const na = per.get(s.capability) || null;
-    return {
+    const stapVooruit = vooruitblik ? vooruitblikVanStap(s, plan) : null;
+    return Object.assign({
       id: tekst(s.id), capability: tekst(s.capability),
       uitkomst: { tekst: tekst(s.uitkomst), herkomst: 'model' },
       staat: na ? na.uitkomst : geblokkeerd ? 'GEBLOKKEERD' : 'BESCHIKBAAR',
       waarom: geblokkeerd ? tekst(s.bezwaar || s.waarom || 'deze capability bestaat niet voor deze rol') : null,
       voorMens: geblokkeerd ? VOOR_MENS[soort] : null,
       bevestiging: !geblokkeerd && s.bevestigingNodig ? 'mens' : null
-    };
+    }, stapVooruit ? { vooruitblik: stapVooruit } : {});
   });
-  return {
+  return Object.assign({
     doel: { tekst: tekst(plan.doel), herkomst: 'model' },
     uitvoerbaar: !!plan.uitvoerbaar,
     samenvatting: tekst(plan.samenvatting),
     bezwaren: (plan.bezwaren || []).map((b) => tekst(b.reden)).filter(Boolean),
     nietUitvoerbaarVoorMens: plan.uitvoerbaar ? null : 'Zo kan dit plan niet in zijn geheel; de geblokkeerde stappen hieronder zeggen waarom.',
     stappen
-  };
+  }, vooruitblik ? { vooruitblik } : {});
 }
 
 /* `acties` is wat de stuurlus teruggaf; het laatste gewogen plan erin wordt
@@ -143,4 +146,4 @@ function eindtekst(tekst, acties) {
   return uit.some(u => u.uitkomst === 'GELEZEN') ? 'De informatie is opgehaald.' : '';
 }
 
-module.exports = { taakBeeld, uitkomsten, eindtekst, VOOR_MENS };
+module.exports = { taakBeeld, uitkomsten, eindtekst, VOOR_MENS, zonderPlan: require('./taakbeeld-vooruitblik').zonderPlan };

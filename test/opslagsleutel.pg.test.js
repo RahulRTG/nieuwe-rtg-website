@@ -109,7 +109,7 @@ test('het commando zet alles in PostgreSQL en ernaast over, en daarna mag A weg'
   assert.equal(vol.status, 0, vol.fout);
   const stand = await opdracht(onder(map, B, A));
   assert.equal(stand.status, 1); assert.match(stand.uit, /RTG_ENC_RING MOET BLIJVEN STAAN/);
-  for (const plek of ['postgres kv', 'postgres kv: contact in hulpvragen', 'postgres economische_boekingen', 'postgres tx_ledger', 'db.json', 'media/'])
+  for (const plek of ['postgres kv', 'postgres kv: contact in hulpvragen', 'postgres kv: Steun-historie', 'postgres economische_boekingen', 'postgres tx_ledger', 'db.json', 'media/'])
     assert.ok(stand.plek[plek] && stand.plek[plek][1] > 0, plek + ' is niet geteld: ' + stand.tekst);
   assert.deepEqual([som(stand, 0), som(stand, 3)], [0, 0], stand.tekst);
 

@@ -36,6 +36,9 @@
 const GEEN_METING = new Set([
   'package.json', 'package-lock.json',
   'NORM.json',              // de ratel zelf; die wordt door normverval.js bewaakt
+  /* SECURITYOS.json is een inventaris van apps en open scopevragen, geen getal dat
+     beter of slechter wordt; scripts/securityos.js --controle eist dat hij klopt. */
+  'SECURITYOS.json',
   /* 9PLUS-BASELINE.json is een bestuurlijk programma- en risicodossier. De
      domeinscores zijn expliciet IN UITVOERING en worden niet als lineaire
      kwaliteitsmeter gebruikt; de afzonderlijke CI- en bewijsratels houden de
@@ -372,7 +375,7 @@ const REGISTER = {
   'ROLRONDE.json': { meter: ['rolscheidingGaten', 'rolscheidingGemeten'] },
   'GLUURRONDE.json': { meter: ['gluurGaten', 'gluurGecontroleerd'] },
   'VERSTRENGELING.json': { meter: ['verstrengelingOnverklaard'] },
-  'BEWIJSLADDER.json': { meter: ['bewijsAlleenKeten'] },
+  'BEWIJSLADDER.json': { meter: ['bewijsAlleenKeten', 'bewijsKetenEigen', 'bewijsDeelsLokaalRijen'] },
   /* TWEE BESTANDEN, TWEE SOORTEN WAARHEID. De schuld is een WAARNEMING en hangt
      dus aan de ronde; de kennis volgt uit de code alleen en heeft zijn eigen
      tand, zodat een krimpende statische as niet ongemerkt kan wegzakken. */

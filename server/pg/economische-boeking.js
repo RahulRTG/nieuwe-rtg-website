@@ -13,7 +13,7 @@ const { volg } = require('./verzoekbasis');
 
 module.exports = (ctx, schrijver) => {
   const { pool, uitStore, naarStore, laatsteJson } = ctx;
-  const publiceer = require('./vroegpublicatie')(ctx);
+  const { publiceer } = require('./vroegpublicatie')(ctx);
   const kopie = v => JSON.parse(JSON.stringify(v));
 
   function geldig(invoer, werk) {

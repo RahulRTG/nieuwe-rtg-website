@@ -82,10 +82,12 @@ module.exports = (ctx) => {
       // een abonnement hangt niet aan een lijn maar aan een lijstje lijnen
       (k.product === 'abonnement' ? (k.lijnen || []).includes(s.lijnId) : k.lijnId === s.lijnId) &&
       !(k.terugbetaald && k.terugbetaald.volledig) &&
+      k.heelTerug == null &&   // de hele reis ging niet door: dat geld is al onderweg (./kaartherstel)
       new Date(k.geldigVan).getTime() <= totMs && new Date(k.geldigTot).getTime() >= vanMs);
 
     const gedaan = [], mislukt = [];
     for (const k of geraakt) {
+      if (k.heelTerug != null) continue;           // intussen, tijdens een eerdere boeking
       /* NOOIT meer terug dan de kaartprijs. Een reiziger die eerder 50% kreeg
          voor een vertraging en daarna nog eens 100% voor uitval, kreeg anders
          anderhalf keer zijn geld -- en dat gaat van de vervoerder af, die het
@@ -115,7 +117,8 @@ module.exports = (ctx) => {
       /* `volledig` bepaalt of het kaartje ook vervalt. Bij uitval is de rit niet
          gereden en is het geld helemaal terug; bij vertraging is het een
          vergoeding en blijft de reiziger gewoon meerijden. */
-      k.terugbetaald = { at: nu(), centen: doel, laatste: centen, storing: s.id, soort: s.soort,
+      // ging de hele reis intussen niet door, dan blijft staan dat alles terug is
+      if (!(k.terugbetaald && k.terugbetaald.volledig)) k.terugbetaald = { at: nu(), centen: doel, laatste: centen, storing: s.id, soort: s.soort,
         // een abonnement vervalt NOOIT door een storingsteruggave: er zijn nog dagen over
         volledig: k.product !== 'abonnement' && doel >= k.prijs };
       gedaan.push({ codenaam: k.codenaam, centen });

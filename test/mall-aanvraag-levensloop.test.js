@@ -2,10 +2,22 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const crypto = require('node:crypto');
 function wereld() {
-  const db = { data: {} }; let stuk = false, opgeslagen;
+  const db = { data: { suppliers: [zaak, { ...zaak, code: 'TWEE' }] } }; let stuk = false, opgeslagen;
   const ctx = { db, crypto, bijeen: async werk => werk(), save() { if (stuk) throw Error('schrijfproef'); opgeslagen = structuredClone(db.data); },
     plek: { plekVan: x => ({ stad: x.stad }), bereikVan: () => ({}), bedient: (s, p) => s.plek.stad === p.stad } };
-  const open = () => require('../server/kern/mall/aanvragen')(ctx).mallAanvragen;
+  ctx.bewerkCollectie = (typen, werk) => {
+    const w = Object.fromEntries(Object.entries(typen).map(([k, t]) => [k, structuredClone(db.data[k] || (t === 'lijst' ? [] : {}))]));
+    const r = werk(w); if (r.error) return r;
+    if (stuk) return { status: 503, error: 'schrijfproef' };
+    Object.assign(db.data, w); opgeslagen = structuredClone(db.data); return r;
+  };
+  const open = () => {
+    const api = require('../server/kern/mall/aanvragen')(ctx).mallAanvragen;
+    for (const [naam, index] of Object.entries({ plaats: 3, reageer: 4, kies: 5, sluit: 4, lidActie: 5, zaakActie: 5 })) {
+      const fn = api[naam]; api[naam] = (...args) => { args[index] = { actueel: () => true }; return fn(...args); };
+    }
+    return api;
+  };
   return { db, api: open(), herstart() { db.data = structuredClone(opgeslagen); return open(); }, fout: v => { stuk = v; } };
 }
 const zaak = { code: 'ZAAK', name: 'Proefzaak', type: 'beauty', city: 'Ibiza' };

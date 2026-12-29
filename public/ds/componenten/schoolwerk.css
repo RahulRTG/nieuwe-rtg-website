@@ -1,0 +1,8 @@
+/* Werk van een leerling en lestekst: precies zoals getypt, met regeleinden. */
+@layer rtg.component {
+  .ds-schooltekst { margin-block: .5rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Beeld in een kaart krijgt ronde hoeken (Heritage). De rand houdt die van het
+     werk zelf af, zodat er geen letter in een hoek verdwijnt. */
+  .ds-schoolfoto { box-sizing: border-box; display: block; max-inline-size: 100%; block-size: auto; margin-block: .5rem; padding: .5rem; }
+  .ds-schoolschrijf { box-sizing: border-box; inline-size: 100%; }
+}

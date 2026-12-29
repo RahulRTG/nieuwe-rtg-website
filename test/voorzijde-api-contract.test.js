@@ -12,7 +12,7 @@ const definities = [
     prefix: '/api/member/sport', routes: ['/bord', '/stand', '/plattegrond', '/ticket/koop', '/tickets', '/momenten', '/sponsors', '/sponsor'] },
   { naam: 'Media', bestand: 'public/apps/media/wereld.js', begin: '  function api(', eind: '  var meldT',
     prefix: '/api/mediaos', routes: ['/wereld', '/bewaar', '/bieb'] },
-  { naam: 'Vlucht', bestand: 'public/apps/vluchten-voorzijde.js', begin: 'const api =', eind: 'const START_VIEW',
+  { naam: 'Vlucht', bestand: 'public/apps/vluchten-net.js', begin: 'const MET_SLEUTEL =', eind: 'return api;',
     prefix: '/api/member/vluchten', routes: ['/bord', '/boek', '/mijn', '/incheck', '/pass/roteer', '/pass/intrek', '/charter'] }
 ];
 function bron(d) {

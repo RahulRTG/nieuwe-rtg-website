@@ -189,18 +189,27 @@ test('een leerduel: na zes uur wachten of een dag na afloop telt het niet meer m
   assert.deepEqual([await start()], Object.keys(rijen()), 'wie een duel begint ruimt het oude op');
 });
 
-test('een vaste afspraak: bestaat de dienst niet meer, dan stopt hij een keer en wordt dat bewaard', t => {
-  const later = klok(t), o = vers(), zaak = { code: 'VAK', name: 'Vakzaak', services: [{ id: 'd1', name: 'Knippen', price: 30 }] }, boekingen = [];
-  const p = require('../server/kern/vakwerk/pro3')({ db: o.db, save: o.save, crypto, findSupplier: () => zaak, isVak: () => true, notify() {}, notifySupplier() {},
-    sseToCustomer() {}, sseToSupplier() {}, boekingenVoegToe: b => boekingen.push(b), boekingenVanZaak: () => boekingen,
-    vandaagStr: () => new Date().toISOString().slice(0, 10), geldigeTijd: () => true });
-  schrijft(o, 'een vaste afspraak', () => assert.equal(p.ritmeStart({ key: 'a', tier: 'rtg', codename: 'CN-a' },
-    { supplierCode: 'VAK', serviceId: 'd1', intervalWeken: 1, tijd: '10:00', start: '2026-12-29' }).status, 200));
-  leestAlleen(o, { 'het overzicht zolang de afspraak nog komt': () => assert.equal(p.ritmeTick('VAK'), 0) });
+/* Een vaste afspraak wordt gepland in een eigen vastlegging (kern/vakwerk/ritmes.js). Valt er niets te plannen, dan legt
+   die niets vast; is de dienst weg, dan blijft de afspraak staan voor de zaak. */
+test('een vaste afspraak: het overzicht plant alleen de volgende, en blijft staan als de dienst weg is', async t => {
+  const later = klok(t), { opslag, db } = require('./lib/verzoekopslag'), opties = { actueel: () => true };
+  const o = opslag({ suppliers: [{ code: 'VAK', name: 'Vakzaak', type: 'wellness', settings: { ordersOpen: true },
+    services: [{ id: 'd1', name: 'Knippen', price: 30, duurMin: 60 }] }], boekingen: [], vakRitmes: [] });
+  const vak = require('../server/kern/vakwerk').maakVakwerk({ db, save() {}, crypto, bewerkCollectie: o.stap, findSupplier: c => db.data.suppliers.find(s => s.code === c),
+    boekingenVanZaak: c => db.data.boekingen.filter(b => b.supplierCode === c), ordersVanZaak: () => [], notify() {}, notifySupplier() {}, sseToCustomer() {}, sseToSupplier() {} }).vakwerk;
+  const stand = () => JSON.stringify([o.bewaard('vakRitmes'), o.bewaard('boekingen')]), kijk = () => o.verzoek(async () => {
+    assert.equal(vak.ritmesVanZaak('VAK').length, 1); assert.equal(vak.ritmesVanLid('lid:a').ritmes.length, 1);
+    return vak.ritmeTick('VAK', opties);
+  });
+  const begin = await o.verzoek(() => vak.ritmeStart({ key: 'lid:a', tier: 'rtg', codename: 'CN-a' },
+    { supplierCode: 'VAK', serviceId: 'd1', intervalWeken: 1, tijd: '10:00', start: '2026-12-29' }, opties));
+  assert.equal(begin.status, 200, begin.error);
+  let voor = stand();
+  assert.equal(await kijk(), 0); assert.equal(stand(), voor, 'de volgende staat al: niets te doen, niets bewaard');
   later(3 * DAG);
-  schrijft(o, 'het overzicht erna plant de volgende', () => assert.equal(p.ritmeTick('VAK'), 1));
-  zaak.services = []; later(9 * DAG);
-  schrijft(o, 'het overzicht zonder die dienst', () => assert.equal(p.ritmeTick('VAK'), 0));
-  assert.deepEqual([o.db.data.vakRitmes[0].actief, boekingen.length], [false, 2]);
-  leestAlleen(o, { 'en daarna is er niets meer te doen': () => p.ritmeTick('VAK') });
+  assert.equal(await kijk(), 1); assert.equal(o.bewaard('boekingen').length, 2, 'de vorige is geweest, de volgende staat erin');
+  await o.verzoek(() => { db.data.suppliers[0].services = []; require('../server/db/verzoekcontext').noteerSave(); });
+  later(9 * DAG); voor = stand();
+  assert.equal(await kijk(), 0); assert.equal(stand(), voor, 'zonder die dienst: niets gepland en niets gestopt');
+  assert.equal(o.bewaard('vakRitmes')[0].actief, true);
 });

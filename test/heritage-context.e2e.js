@@ -49,7 +49,8 @@ test('Heritage context returns through real navigation without writes', async t 
       await page.evaluate(() => RTGRouteMemory.save());
       await visit('/apps/agenda.html');
       const writes = [];
-      page.on('request',request=> { if (/\/api\/bestanden\/(?!mijn(?:\?|$))/.test(request.url())) writes.push(request.url()); });
+      /* mijn en drop/list lezen alleen (server/lib/idemsleutels-document.js: leest). */
+      page.on('request',request=> { if (/\/api\/bestanden\/(?!(?:mijn|drop\/list)(?:\?|$))/.test(request.url())) writes.push(request.url()); });
       await page.goBack();
       await page.waitForFunction(() => document.querySelector('#zoek').value === 'rapport');
       assert.equal(await page.inputValue('#sorteer'),'naam');

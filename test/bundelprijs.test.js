@@ -20,7 +20,9 @@ const assert = require('node:assert/strict');
 const bp = require('../server/kern/commercie/bundelprijs');
 const tegoed = require('../server/kern/commercie/tegoed');
 
-const INSTEL = { inkoopCentenPer1000: 40 };
+/* De boardroomwaarde die PRIJZEN.md par. 10 (21 december 2026) vaststelde:
+   1 credit = 1 eurocent inkoop, dus 1000 cent per 1000 credits. */
+const INSTEL = { inkoopCentenPer1000: 1000 };
 
 /* DE BEWERING. Zelfde regel als bij een contractuele pas: null betekent "hier is
    nog niets afgesproken", nul zou "gratis" betekenen, en een geraden bedrag is
@@ -37,14 +39,17 @@ test('1. zonder ingestelde inkoopkosten is er geen prijs, en dat is een antwoord
 });
 
 test('2. de som staat in het antwoord, zodat de prijs na te rekenen is', () => {
-  const p = bp.prijsVan('ai-m', INSTEL);          // 20.000 credits
-  assert.equal(p.som.inkoopCenten, 800, '20 x 40 cent per 1000');
+  const p = bp.prijsVan('ai-m', INSTEL);          // 5.000 credits
+  assert.equal(p.som.inkoopCenten, 5000, '5 x 1000 cent per 1000');
   assert.equal(p.som.veiligheidsmarge, bp.VEILIGHEIDSMARGE);
-  assert.equal(p.som.naVeiligheidCenten, 1000);
+  assert.equal(p.som.naVeiligheidCenten, 6250);
   assert.equal(p.som.platformmarge, bp.PLATFORMMARGE);
-  assert.equal(p.som.naPlatformCenten, 1400);
-  assert.equal(p.centen, 1400, 'en dat is precies een heel bedrag, dus geen afronding');
-  assert.equal(p.margeCenten, 600);
+  assert.equal(p.som.naPlatformCenten, 8750);
+  assert.equal(p.centen, 9000, 'boven 50 euro naar boven op vijf euro: 90 euro, zoals PRIJZEN.md par. 10');
+  assert.equal(p.margeCenten, 4000);
+  // en de andere twee bundels uit par. 10
+  assert.equal(bp.prijsVan('ai-s', INSTEL).centen, 1800);
+  assert.equal(bp.prijsVan('ai-l', INSTEL).centen, 44000);
 });
 
 test('3. een contractuele bundel heeft geen losse prijs', () => {
@@ -111,11 +116,11 @@ test('8. een bundel zonder vastgestelde prijs is niet te koop', () => {
 
   const met = t.koopBundel('Zaak', 'business-lite', 'ai-m', bp.prijsVan('ai-m', INSTEL), 'bewijs-1');
   assert.equal(met.status, 200);
-  assert.equal(met.centen, 1400, 'de gerekende prijs, en die staat op de aankoop');
-  assert.equal(t.stand('Zaak', 'business-lite').bijgekocht, 20000);
+  assert.equal(met.centen, 9000, 'de gerekende prijs, en die staat op de aankoop');
+  assert.equal(t.stand('Zaak', 'business-lite').bijgekocht, 5000);
   const opnieuw = t.koopBundel('Zaak', 'business-lite', 'ai-m', bp.prijsVan('ai-m', INSTEL), 'bewijs-1');
   assert.equal(opnieuw.replay, true);
-  assert.equal(t.stand('Zaak', 'business-lite').bijgekocht, 20000,
+  assert.equal(t.stand('Zaak', 'business-lite').bijgekocht, 5000,
     'een herhaald betaalbewijs mag niet nogmaals credits toekennen');
 });
 
@@ -141,9 +146,9 @@ test('8c. een betaalbewijs voor een andere prijs of betaler wordt geweigerd', ()
 test('9. de bundelprijs telt mee in het maandmaximum van automatisch aanvullen', () => {
   const t = tegoed.maakTegoed({ db: { data: {} }, save: () => {}, nu: () => 1 });
   t.zetBeleid('Zaak', 'business-lite', { beleid: 'AUTO_AANVULLEN', bundel: 'ai-m', maandMaxCenten: 1000 });
-  t.verbruik('Zaak', 'business-lite', 20000);
+  t.verbruik('Zaak', 'business-lite', 1500);       // het inbegrepen tegoed op
 
-  const prijs = bp.prijsVan('ai-m', INSTEL);      // 1400 centen, boven het maximum van 1000
+  const prijs = bp.prijsVan('ai-m', INSTEL);      // 9000 centen, boven het maximum van 1000
   const r = t.mag('Zaak', 'business-lite', 100, { bundelPrijs: prijs });
   assert.equal(r.mag, false);
   assert.equal(r.reden, 'maandmaximum',

@@ -4,9 +4,11 @@
    vriendenchat en de andere leespaden voor dit account vertalen, en de taal
    die aan elk verstuurd bericht wordt meegegeven als brontaal.
    Gemount vanuit routes/member.js. */
+const opslag = (db) => require('../../kern/eigencollectie')({ db, domein: 'routes/member/taal', bezit: { memberTaal: 'kaart' } });
+
 module.exports = (kern) => {
   const { app, auth, db, save, talen } = kern;
-  const eigen = require('../../kern/eigencollectie')({ db, domein: 'routes/member/taal', bezit: { memberTaal: 'kaart' } });
+  const eigen = opslag(db);
 
   app.post('/api/member/taal', auth, (req, res) =>
     res.json({ ok: true, taal: eigen.kijk('memberTaal')[req.session.key] || null, talen: talen.actieve() }));
@@ -19,3 +21,6 @@ module.exports = (kern) => {
     res.json({ ok: true, taal: code });
   });
 };
+
+/* De leesdeur voor andere leespaden: welke taal koos dit account? */
+module.exports.taalVan = (db) => { const eigen = opslag(db); return (key) => eigen.kijk('memberTaal')[key] || null; };

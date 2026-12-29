@@ -101,6 +101,16 @@ test('2. uitverkocht staat op de kaart van de bediening en is voor de gast dicht
   await H('/api/supplier/horeca/gast/uitverkocht', { itemId: eerste.id, uit: false });
 });
 
+test('2b. de 86-knop van de keuken bereikt dezelfde kaart', async () => {
+  const eerste = (await zaakKaart())[0];
+  assert.equal(eerste.uitverkocht, false, 'het gerecht begint leverbaar');
+  assert.equal((await H('/api/supplier/menu/86', { itemId: eerste.id, op: true })).status, 200);
+  assert.equal((await zaakKaart()).find(x => x.id === eerste.id).uitverkocht, true, 'de bediening ziet het');
+  assert.equal((await gastKaart('K3')).find(x => x.id === eerste.id).uitverkocht, true, 'en de gast ook');
+  assert.equal((await H('/api/supplier/menu/86', { itemId: eerste.id, op: false })).status, 200);
+  assert.equal((await zaakKaart()).find(x => x.id === eerste.id).uitverkocht, false, 'weer leverbaar');
+});
+
 test('3. de prijs komt van de kaart, ook als de client er een meestuurt', async () => {
   const item = (await zaakKaart())[0];
   const rek = (await H('/api/supplier/horeca/rekening/open', { kanaal: 'tafel', tafel: 'K-PRIJS', gasten: 1 })).body.rekening;

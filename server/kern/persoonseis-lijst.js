@@ -44,7 +44,17 @@ const SOORTEN = {
   cosmetisch: {
     naam: 'een bevoegdheid voor cosmetische behandelingen',
     bron: 'vakbewijs',
-    uitleg: 'Het stuk waaruit blijkt dat u de behandelingen mag uitvoeren die u aanbiedt.' }
+    uitleg: 'Het stuk waaruit blijkt dat u de behandelingen mag uitvoeren die u aanbiedt.' },
+  /* Deze twee horen bij geen genre: ze openen het nakijken van de leerstof van RTG
+     School (kern/leerstof-nakijk.js), dat ze zelf opvraagt. */
+  vakspecialistRekenen: {
+    naam: 'een bewijs als rekenspecialist',
+    bron: 'vakbewijs',
+    uitleg: 'Een diploma of registratie waaruit blijkt dat u rekenspecialist bent voor het basisonderwijs.' },
+  vakspecialistTaal: {
+    naam: 'een bewijs als taalspecialist',
+    bron: 'vakbewijs',
+    uitleg: 'Een diploma of registratie waaruit blijkt dat u taalspecialist bent voor het basisonderwijs.' }
 };
 
 /* DE HANDELINGEN die aan een persoon hangen. Elke id hieronder wordt ergens

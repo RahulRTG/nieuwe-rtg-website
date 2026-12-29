@@ -11,7 +11,7 @@ const { onthoud, volg } = require('./verzoekbasis');
 const { ruw } = require('../db/mutatietracker');
 
 module.exports = (ctx) => {
-  const { pool, uitStore, toegepast, laatsteJson, wacht = () => false } = ctx;
+  const { pool, merge3, uitStore, toegepast, laatsteJson, wacht = () => false } = ctx;
 
   /* Haal collecties op die een ander proces sinds onze laagst-toegepaste versie
      schreef en werk db.data bij (met merge als wij lokaal iets openstaan hebben).
@@ -54,7 +54,9 @@ module.exports = (ctx) => {
       let stand = JSON.parse(hunJson);
       if (baseJson !== undefined && lokaal !== undefined && JSON.stringify(lokaal) !== baseJson) {
         const basis = JSON.parse(baseJson), bijzonder = voegBijzonderSamen(r.key, basis, lokaal, stand);
-        stand = bijzonder === null ? volg(basis, ruw(lokaal), stand) : bijzonder;
+        // een boeking is een geheel (../db/merge.js); anders wint wat de ander vastlegde (./verzoekbasis.js)
+        stand = bijzonder !== null ? bijzonder : r.key === 'boekingen'
+          ? merge3(basis, ruw(lokaal), stand, undefined, undefined, r.key) : volg(basis, ruw(lokaal), stand);
       }
       /* Wat hier openstaat staat nu boven op DEZE stand, en die is dus de basis (./verzoekbasis.js). Met de vorige
          basis telde een delta-merge dezelfde wijziging nog eens mee, en leek een veld dat de ander twee keer

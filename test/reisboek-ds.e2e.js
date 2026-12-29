@@ -40,7 +40,7 @@ async function open(breedte, hoogte, taal = 'nl', lid = token) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/reisboek.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('#main .ds-kaart, #main .ds-status__titel');
   await page.evaluate(() => document.fonts.ready);
   return { ctx, page, fouten };

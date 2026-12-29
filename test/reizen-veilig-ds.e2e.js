@@ -16,6 +16,7 @@
         dir="rtl" zonder overloop.
    Zet RTG_DS_BEELDEN=<map> om de schermafbeeldingen te bewaren. */
 'use strict';
+const { edgeUit } = require('./lib/edge-uit');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -39,7 +40,7 @@ async function open(breedte, hoogte, taal = 'nl') {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/reizen-veilig.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForSelector('[data-id="overzicht"] [data-momenten] > *');
   return { ctx, page, fouten };
 }
@@ -76,7 +77,7 @@ test('alleen het Design System, en de bank staat eenmaal onder Acties', { skip }
   const edge = await page.locator('.ds-edge__balk > *').evaluateAll(x => x.map(e => e.textContent.trim() || e.getAttribute('aria-label')));
   assert.deepEqual(edge, ['Home', 'Werelden', 'Persoonlijk commandocentrum', 'Acties', 'Menu']);
   await beeld(page, '390');
-  await page.locator('[data-ds-edge="acties"]').click();
+  await edgeUit(page); await page.locator('[data-ds-edge="acties"]').click();
   const blad = page.locator('#dsEdgeBlad');
   for (const naam of ['Vandaag', 'Gaan', 'Reizen', 'RTG Veilig', 'Navigatie', 'Instellingen']) {
     assert.equal(await blad.getByRole('button', { name: naam, exact: true }).count(), 1, naam + ' staat eenmaal onder Acties');

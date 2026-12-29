@@ -23,12 +23,13 @@ const path = require('node:path');
 
 const S = path.join(__dirname, '..', 'server');
 const { WEG } = require('../server/lib/heelnaam');
-const { datumIn } = require('../server/kern/tijdzone');
 const { leesBronnen, ledenladen, zonderCommentaar } = require('./lib/ledenladen');
 const W = 'user-7', B = 'user-70', C = 'user-9';           // Wilma verwijdert; Bram en Cor niet
 const NW = 'Amberen Vos', NB = 'Amberen Vos 1A2B';          // haar naam staat letterlijk in die van Bram
 const kopie = (x) => JSON.parse(JSON.stringify(x));
-const dag = (n) => datumIn(new Date(Date.now() + n * 86400000));   // de dag hier, zoals RTG Thuis hem leest
+// 'vandaag' is de dag van het huis, niet die van UTC: na middernacht in Amsterdam is het in UTC nog gisteren
+const { datumIn, plusDagen } = require('../server/kern/tijdzone');
+const dag = (n) => plusDagen(datumIn(), n);
 
 /* De laag zelf, zoals server/kern/vergeten.js haar maakt. `seinen` vangt wat er live naar een
    ander scherm gaat. */
@@ -548,8 +549,8 @@ const MET_REDEN = {
   'het domein wist het, onder een andere naam (ledengids, sessieregister, ontmoetVergeetLid)': ['memberDir', 'sessiecontext', 'ontmoetVoorstellen'],
   'de sleutel is hier van een film, een medewerker of het kantoor': ['drmSleutels', 'balieZetels', 'boardroomToegang', 'kantoorHuis', 'kantoorKoppelwegen',
     'kantoorUitnodigingen', 'theaterKijkplicht', 'werkbeleid', 'werkplekMensen', 'werkplekTaken', 'werkplekToegang'],
-  'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['retailApart', 'stylingVoorstellen', 'vakRitmes', 'vakWachtlijst'],
-  'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['boekingen', 'reisAanvragen', 'reserveringen', 'rides', 'verblijven'],
+  'hoort bij wat een zaak van hem heeft (vergeten/zaakboeken.js)': ['retailApart', 'stylingVoorstellen', 'vakRitmes'],
+  'een boeking bij een zaak houdt haar klantsleutel; dat punt staat open in vergeten/positie.js': ['reisAanvragen'],
   'geld, belasting en overheid: administratie, en hoe lang die blijft is hier niet vastgelegd': ['assetGebruik', 'assetTerugkoop', 'assetTickets', 'betaalVerzoeken', 'directBetalingen', 'directOntvangsten', 'labFonds', 'reisGeldrijen', 'reisTeruggaven',
     'reisUitkeringen', 'rijkAanslagen', 'rijkBerichten', 'rijkBezwaren', 'rijkKvk', 'rijkRijbewijzen', 'rijkSubsidies', 'rijkToeslagen', 'rijkUitkeringen', 'rijkVoertuigen', 'waterAanslagen', 'waterMeldingen'],
   'een keten van bewijs, waar een regel niet uit kan': ['experiencePlatform', 'livingWorld'],

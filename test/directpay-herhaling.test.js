@@ -46,15 +46,31 @@ function winkel(begin) {
   };
   return { o, gebeld, server, klopt };
 }
-/* Ada betaalt, en voordat haar verzoek klaar is betaalt Bram dezelfde zaak: zij moet het overdoen. */
+/* Ada en Bram betalen dezelfde zaak tegelijk. Dat kan naast elkaar (server/pg/verzoekdirectpay.js); hier raken hun
+   verzoeken ook allebei het briefje van de zaak, en dan moet Ada het overdoen. */
+const briefje = (tekst) => { db.data.suppliers[0].briefje = tekst; save(); };
 async function overdoen(w, s) {
   await assert.rejects(w.o.verzoek(async () => {
-    const uit = await s.betaalt('ada', 'a1');
-    assert.equal((await w.o.verzoek(() => s.betaalt('bram', 'b1'), goed)).status, 200);
+    const uit = await s.betaalt('ada', 'a1'); briefje('ada');
+    assert.equal((await w.o.verzoek(() => { briefje('bram'); return s.betaalt('bram', 'b1'); }, goed)).status, 200);
     return uit;
   }, goed), (e) => e.code === 'PG_REQUEST_CONFLICT');
   w.klopt(1, 'alleen Bram staat geboekt');
 }
+
+test('twee leden betalen dezelfde zaak op hetzelfde moment: allebei geboekt, niemand hoeft iets over te doen', async () => {
+  const w = winkel(), s = w.server();
+  const ada = await w.o.verzoek(async () => {
+    const uit = await s.betaalt('ada', 'a1');
+    assert.equal((await w.o.verzoek(() => s.betaalt('bram', 'b1'), goed)).status, 200);
+    return uit;
+  }, goed);
+  assert.equal(ada.status, 200);
+  w.klopt(2, 'beide betalingen, en de teller telt ze allebei');
+  const nog = await w.o.verzoek(() => s.betaalt('ada', 'a1'), goed);
+  assert.deepEqual([nog.herhaald, nog.betaling.ref], [true, ada.betaling.ref]);
+  w.klopt(2);
+});
 
 test('moet iemand zijn betaling overdoen, dan staat zij daarna echt in de boeken', async () => {
   const w = winkel(), s = w.server();

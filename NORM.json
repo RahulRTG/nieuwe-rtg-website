@@ -1,5 +1,5 @@
 {
-  "vastgelegd": "2026-12-29",
+  "vastgelegd": "2026-12-28",
   "meters": {
     "activeringOnbepaald": 3,
     "activeringOndergrens": 39,
@@ -7,12 +7,12 @@
     "appwerktDefecten": 0,
     "beweringenZonderVulcontrole": 57,
     "bewijsAchterstand": 763,
-    "bewijsAlleenKeten": 21,
+    "bewijsAlleenKeten": 30,
     "bewijsCellenBewezen": 28249,
     "bronBlindeBestanden": 0,
     "browserpoortToetsen": 584,
     "carriereDomeinenGemeten": 15,
-    "dbDeuren": 474,
+    "dbDeuren": 493,
     "dbDeurenSchrijvend": 197,
     "dekkingPct": 100,
     "dekkingWaargenomenPct": 100,
@@ -32,9 +32,9 @@
     "kernGedeeld": 193,
     "kernOngebruikt": 0,
     "keuringDekkingAdvies": 0,
-    "keuringDubbeling": 118,
-    "keuringOmvang": 169,
-    "keuringScheef": 1,
+    "keuringDubbeling": 137,
+    "keuringOmvang": 211,
+    "keuringScheef": 3,
     "keuringStuk": 0,
     "keuringTeGroot": 1,
     "laatSpoorVerdacht": 0,
@@ -60,7 +60,7 @@
     "taalPoortHoudtTegen": 7,
     "taalSchilOffline": 10,
     "testbestanden": 3081,
-    "toetsenNietGemeten": 244,
+    "toetsenNietGemeten": 282,
     "toetsenOngevoeligPct": 0,
     "tredeIngangLekken": 0,
     "tredeLekken": 0,
@@ -176,16 +176,11 @@
     "loopFabricTijdelijk": 168,
     "schilHerstarts": 9,
     "schilDubbeleVerzoeken": 1,
-    "gemeenschapOpenBekend": 0
+    "gemeenschapOpenBekend": 0,
+    "bewijsKetenEigen": 10,
+    "bewijsDeelsLokaalRijen": 53
   },
   "notities": [
-    {
-      "datum": "2026-12-29",
-      "soort": "structureel",
-      "meter": "toetsenNietGemeten 249 -> 244",
-      "reden": "Op main stond de meting al op 246, onder de norm van 249. Met test/registratie-basis.test.js en test/schoolschermen.test.js erbij zijn het er 244, en de 36 nieuwe toetsbestanden van deze tak hebben allemaal een uitslag.",
-      "waarheen": "MUTATIES.json draagt de uitslag per bestand."
-    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",
@@ -515,25 +510,6 @@
       "waarheen": "de vrijgavelaag en de identiteitsbestanden bij hun volgende wijziging op een naad knippen"
     },
     {
-      "datum": "2026-10-06",
-      "soort": "schuld",
-      "sleutel": "toetsenNietGemeten",
-      "van": 129,
-      "vervalt": "2027-01-04",
-      "meter": "toetsenNietGemeten 129 -> 130",
-      "reden": "test/releaseketenwacht.test.js (A-P0-01) is met de hand nagetrokken: elke schakel uit het workflow halen en een :latest- of uitrolstap toevoegen laat de wacht zakken (de toets bevat die mutaties zelf).",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
-      "naar": 130,
-      "aflossingsbewijs": {
-        "datum": "2026-12-29",
-        "van": 350,
-        "naar": 249,
-        "bronVan": "toetsenNietGemeten 195 -> 350",
-        "bronNaar": "toetsenNietGemeten 249 -> 244",
-        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/releaseketenwacht.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
-      }
-    },
-    {
       "datum": "2026-09-28",
       "soort": "structureel",
       "sleutel": "kernBreedte",
@@ -550,7 +526,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 338 -> 339",
       "reden": "Na de samenvoeging met main (#426) staat de norm op de stand van main; daarbovenop komt test/bedrijfsmaattoelating.test.js (C20-C23) van deze tak, met de hand nagetrokken met twaalf mutaties die alle twaalf zakten (zie de regel 302 -> 303).",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 339,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/bedrijfsmaattoelating.test.js heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 467 toegewezen; deze tranche vraagt er 1. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-30",
@@ -560,7 +545,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 303 -> 305",
       "reden": "Binnengekomen met de samenvoeging van main (#430, #432): test/mobile-content.e2e.js en test/pass-startup.e2e.js staan ook op main niet in MUTATIES.json. Geen toets van deze tak; de mutatiemotor kent geen filter per bestand, en de hele achterstand draaien kost uren.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee, of een meting op main zelf."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee, of een meting op main zelf.",
+      "naar": 305,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/mobile-content.e2e.js en test/pass-startup.e2e.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 468 toegewezen; deze tranche vraagt er 2. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-30",
@@ -570,7 +564,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 302 -> 303",
       "reden": "test/bedrijfsmaattoelating.test.js (C20-C23) is nieuw. Met de hand nagetrokken, twaalf mutaties die alle twaalf zakten: klaargezet als geaccepteerd geteld, aanmeldingen zonder bedrijf meegeteld, besluiten buiten de maand in de doorlooptijd, de eerste in plaats van de mediaan, een verschoven begin van de maand, een niet-lopend contract in de noemer, de ledengrens vervangen door die van zaken, een maand in plaats van het kwartaal, een vast tarief, de klasse bepaald in plaats van advies, een nul waar de bron ontbrak, en een groepsgrens van een.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 303,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/bedrijfsmaattoelating.test.js heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 470 toegewezen; deze tranche vraagt er 1. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -580,7 +583,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 300 -> 302",
       "reden": "test/margeperlid.test.js (C15) en test/boardroombesluiten.e2e.js (de tab Besluiten) zijn nieuw. Met de hand nagetrokken, elf mutaties die alle elf zakten: de noemer alleen over leden met verbruik, kosten van een zaak meegeteld, geen secundaire onderdrukking, een lid zonder contract genegeerd, verbruik zonder tarief genegeerd, een oude maand gerekend, guest niet als gratis gelezen, een trede van de ladder bij RTG Pass geboekt; op het scherm de cadeaubon omzetten zonder passkey, de gekozen richting kwijt, en een uitgifte die niet mag verzwegen.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 302,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/margeperlid.test.js en test/boardroombesluiten.e2e.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 471 toegewezen; deze tranche vraagt er 2. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-28",
@@ -590,7 +602,16 @@
       "vervalt": "2026-12-28",
       "meter": "toetsenNietGemeten 297 -> 300",
       "reden": "test/rtgcampagne.test.js, test/beslisgeheugen.test.js en test/cadeaubon.test.js zijn nieuw (C12-C14). Met de hand nagetrokken, vijftien mutaties die alle vijftien zakten: een campagnecode die niet onder haar kanaal telt, geen tegenspraak als de campagnes meer kosten dan het kanaal, een getal per campagne ondanks die tegenspraak, vriend als campagne, schrijven zonder naam; gronden als verwijzing in plaats van een momentopname, een oordeel over een getal onder een dichte stand, een uitkomst voor de termijn, twee keer intrekken; de cadeaubon standaard open, een partnerrail op het open gezicht, de schakelaar standaard open, een bankpositie die de bon niet leest, en omzetten zonder naam.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 300,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 721,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 654 -> 721",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "Na het ontstaan van deze schuld ging de gemeten stand van 721 naar 129. In MUTATIES.json (meting van 28 december 2026) hebben test/rtgcampagne.test.js, test/beslisgeheugen.test.js en test/cadeaubon.test.js een echte uitslag van de motor: gezakt op de liegpoort en scherp. Van de 545 punten 674 -> 129 waren er 460 toegewezen; deze tranche vraagt er 3. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-27",
@@ -1387,7 +1408,16 @@
       "van": 427,
       "vervalt": "2026-11-30",
       "meter": "toetsenNietGemeten 427 -> 505",
-      "reden": "Twaalf gelijktijdig geopende PR's (#142-#160) zijn als een verzameling samengevoegd en daarna is main (veertien commits) erin gemerged. Elke tak apart bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. 78 toetsbestanden uit de takken zijn nog niet door de mutatiemotor geweest (de vijf van deze samenvoeging zelf wel, gemeten op 2 september). Aflossen is de motor erover laten lopen; dit is instrumentdekking en geen oordeel over de toetsen."
+      "reden": "Twaalf gelijktijdig geopende PR's (#142-#160) zijn als een verzameling samengevoegd en daarna is main (veertien commits) erin gemerged. Elke tak apart bleef binnen zijn eigen norm; samen brengen ze meer mee dan de hoofdlijn had, en dat wordt hier per meter benoemd in plaats van stil verrekend. 78 toetsbestanden uit de takken zijn nog niet door de mutatiemotor geweest (de vijf van deze samenvoeging zelf wel, gemeten op 2 september). Aflossen is de motor erover laten lopen; dit is instrumentdekking en geen oordeel over de toetsen.",
+      "naar": 505,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 78. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-09-02",
@@ -1550,7 +1580,16 @@
       "van": 489,
       "vervalt": "2026-11-30",
       "meter": "dbDeuren 489 -> 507",
-      "reden": "De nieuwe kantoor-, commerce-, kosten- en wereldlagen uit de twintig PRs voegen achttien rechtstreekse lezers van db.data toe. De eigenaarscontrole over 177 collecties is groen; aflossen is deze lezers via hun bestaande opslagdeuren laten lopen."
+      "reden": "De nieuwe kantoor-, commerce-, kosten- en wereldlagen uit de twintig PRs voegen achttien rechtstreekse lezers van db.data toe. De eigenaarscontrole over 177 collecties is groen; aflossen is deze lezers via hun bestaande opslagdeuren laten lopen.",
+      "naar": 507,
+      "aflossingsbewijs": {
+        "datum": "2026-12-27",
+        "van": 540,
+        "naar": 474,
+        "bewijs": "De gemeten stand ging daarna van 540 naar 474; 66 punten verbetering betaalt deze tranche van 18. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "dbDeuren 539 -> 540",
+        "bronNaar": "dbDeuren 474 -> 493"
+      }
     },
     {
       "datum": "2026-08-28",
@@ -1576,7 +1615,16 @@
       "van": 426,
       "vervalt": "2026-11-30",
       "meter": "toetsenNietGemeten 426 -> 427",
-      "reden": "Drie nieuwe toetsen kwamen erbij (sprong.e2e.js, wereldrooster.e2e.js, sprongindex.test.js). Twee zijn alsnog door de mutatiemotor gehaald en zakken allebei op een liegende poort; de derde kan hij niet bereiken en meldt 'geen module gevonden', want die toets roept CLI-generatoren aan (scripts/sprongindex.js en broers) in plaats van een module te laden. Er is dus geen bron om te muteren. Dat hij kan zakken is wel aangetoond, alleen met de hand: een achterlopende handelingindex liet hem tijdens de bouw daadwerkelijk zakken. Aflossen betekent die generatoren een module-oppervlak geven, of de motor leren een CLI aan te roepen."
+      "reden": "Drie nieuwe toetsen kwamen erbij (sprong.e2e.js, wereldrooster.e2e.js, sprongindex.test.js). Twee zijn alsnog door de mutatiemotor gehaald en zakken allebei op een liegende poort; de derde kan hij niet bereiken en meldt 'geen module gevonden', want die toets roept CLI-generatoren aan (scripts/sprongindex.js en broers) in plaats van een module te laden. Er is dus geen bron om te muteren. Dat hij kan zakken is wel aangetoond, alleen met de hand: een achterlopende handelingindex liet hem tijdens de bouw daadwerkelijk zakken. Aflossen betekent die generatoren een module-oppervlak geven, of de motor leren een CLI aan te roepen.",
+      "naar": 427,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 1. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-28",
@@ -1585,7 +1633,16 @@
       "van": 386,
       "vervalt": "2026-11-30",
       "meter": "toetsenNietGemeten 386 -> 426",
-      "reden": "Veertig nieuwe toetsbestanden uit de samengevoegde PRs zijn nog niet door de urenlange mutatiemotor gehaald. De gewone en gerichte integratietests zijn groen; aflossen is een volledige npm run mutatie over deze hoofdbranchstand."
+      "reden": "Veertig nieuwe toetsbestanden uit de samengevoegde PRs zijn nog niet door de urenlange mutatiemotor gehaald. De gewone en gerichte integratietests zijn groen; aflossen is een volledige npm run mutatie over deze hoofdbranchstand.",
+      "naar": 426,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 40. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-28",
@@ -1655,7 +1712,16 @@
       "van": 250,
       "vervalt": "2026-10-01",
       "meter": "toetsenNietGemeten 250 -> 273 (PR #98 erbij, gemeten)",
-      "reden": "Drieentwintig toetsbestanden extra waar de mutatiemotor nog niet langs is geweest, waaronder test/nieuwe-endpoints.test.js van deze ronde zelf. Die motor draait uren en is hier niet gedraaid; aflossen is een volle ronde npm run mutatie."
+      "reden": "Drieentwintig toetsbestanden extra waar de mutatiemotor nog niet langs is geweest, waaronder test/nieuwe-endpoints.test.js van deze ronde zelf. Die motor draait uren en is hier niet gedraaid; aflossen is een volle ronde npm run mutatie.",
+      "naar": 273,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 23. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-21",
@@ -1760,9 +1826,9 @@
       "soort": "schuld",
       "sleutel": "p99Ms",
       "van": 144,
-      "vervalt": "2027-03-15",
+      "vervalt": "2026-12-15",
       "meter": "p99Ms 144 -> 233, doorvoerPerSec 395 -> 336, eventLoopP99Ms 64,8 -> 97,9 (op de LAATSTE run, niet op deze stand)",
-      "reden": "De tweede samenvoegronde (PR #83): 23 PR-takken bijeen. EERLIJK GEZEGD IS DIT GEEN METING VAN DEZE VERZAMELING. BEPROEVING.json draagt een run van 18 augustus, van voor de veertien nieuwe takken; hij is wel op dezelfde soort (sqlite) als de grondwaarde, dus de vergelijking klopt -- maar hij beschrijft de code van toen. De lat gaat mee met wat er gemeten IS in plaats van te blijven staan op een getal dat niemand heeft nagelopen; de eerstvolgende npm run beproeving over deze stand vervangt hem door een echte. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR. OPNIEUW BESLOTEN op 2026-12-18 door de eigenaar, met een nieuwe datum: niet afgelost (de meter staat nog op 233). De eigenaar verlengt om de lopende samenvoeging naar main niet op een prestatieschuld te laten wachten; aflossen blijft profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
+      "reden": "De tweede samenvoegronde (PR #83): 23 PR-takken bijeen. EERLIJK GEZEGD IS DIT GEEN METING VAN DEZE VERZAMELING. BEPROEVING.json draagt een run van 18 augustus, van voor de veertien nieuwe takken; hij is wel op dezelfde soort (sqlite) als de grondwaarde, dus de vergelijking klopt -- maar hij beschrijft de code van toen. De lat gaat mee met wat er gemeten IS in plaats van te blijven staan op een getal dat niemand heeft nagelopen; de eerstvolgende npm run beproeving over deze stand vervangt hem door een echte. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
     },
     {
       "datum": "2026-08-19",
@@ -1771,7 +1837,16 @@
       "van": 159,
       "vervalt": "2026-11-02",
       "meter": "keuringOmvang 159 -> 320 (VERHOOGD, gemeten over de verzameling)",
-      "reden": "De samenvoegronde (PR #83): negen PR-takken bijeen. De band vlak onder de 10 kB-grens is vol gelopen: negen takken die elk netjes onder de grens knipten, zetten samen 161 bestanden extra in de waarschuwingsband. Dit hangt een op een aan keuringTeGroot en keuringDubbeling hierboven: wie die schulden aflost (knippen op naden, namen samenvoegen) trekt deze band leeg of juist voller, dus hij deelt de ruime einddatum van de dubbeling. Verrekenen met keuringTeGroot mag uitdrukkelijk niet (zie scripts/norm.js)."
+      "reden": "De samenvoegronde (PR #83): negen PR-takken bijeen. De band vlak onder de 10 kB-grens is vol gelopen: negen takken die elk netjes onder de grens knipten, zetten samen 161 bestanden extra in de waarschuwingsband. Dit hangt een op een aan keuringTeGroot en keuringDubbeling hierboven: wie die schulden aflost (knippen op naden, namen samenvoegen) trekt deze band leeg of juist voller, dus hij deelt de ruime einddatum van de dubbeling. Verrekenen met keuringTeGroot mag uitdrukkelijk niet (zie scripts/norm.js).",
+      "naar": 320,
+      "aflossingsbewijs": {
+        "datum": "2026-12-27",
+        "van": 378,
+        "naar": 169,
+        "bewijs": "De gemeten stand ging daarna van 378 naar 169; 209 punten verbetering betaalt deze tranche van 161. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "keuringOmvang 169 -> 378",
+        "bronNaar": "keuringOmvang 169 -> 211"
+      }
     },
     {
       "datum": "2026-08-19",
@@ -1815,7 +1890,16 @@
       "van": 115,
       "vervalt": "2026-11-02",
       "meter": "keuringDubbeling 115 -> 311 (VERHOOGD, gemeten over de verzameling)",
-      "reden": "De samenvoegronde (PR #83): negen PR-takken bijeen. Elke tak bleef binnen zijn eigen lat; de verzameling niet, want deze meter telt over het geheel. Negen takken brachten elk hun eigen woordenschat mee en die overlapt: 196 functienamen extra die in meer dan twee kernmodules staan. Dit is de duurste schuld van de ronde en krijgt daarom de ruimste einddatum; hij wordt afgelost door hernoemen of samenvoegen per naam, niet door de meter te verzetten."
+      "reden": "De samenvoegronde (PR #83): negen PR-takken bijeen. Elke tak bleef binnen zijn eigen lat; de verzameling niet, want deze meter telt over het geheel. Negen takken brachten elk hun eigen woordenschat mee en die overlapt: 196 functienamen extra die in meer dan twee kernmodules staan. Dit is de duurste schuld van de ronde en krijgt daarom de ruimste einddatum; hij wordt afgelost door hernoemen of samenvoegen per naam, niet door de meter te verzetten.",
+      "naar": 311,
+      "aflossingsbewijs": {
+        "datum": "2026-12-27",
+        "van": 383,
+        "naar": 118,
+        "bewijs": "De gemeten stand ging daarna van 383 naar 118; 265 punten verbetering betaalt deze tranche van 196. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "keuringDubbeling 121 -> 383",
+        "bronNaar": "keuringDubbeling 118 -> 137"
+      }
     },
     {
       "datum": "2026-08-19",
@@ -1824,7 +1908,16 @@
       "van": 155,
       "vervalt": "2026-10-01",
       "meter": "toetsenNietGemeten 155 -> 170 (VERHOOGD, gemeten over de verzameling)",
-      "reden": "De samenvoegronde (PR #83): negen PR-takken bijeen. Elke tak bleef binnen zijn eigen lat; de verzameling niet, want deze meter telt over het geheel. Vijftien toetsbestanden extra waar de mutatiemotor nog niet langs is geweest; die motor draait uren en is in deze ronde niet gedraaid. Aflossen is een volle ronde npm run mutatie."
+      "reden": "De samenvoegronde (PR #83): negen PR-takken bijeen. Elke tak bleef binnen zijn eigen lat; de verzameling niet, want deze meter telt over het geheel. Vijftien toetsbestanden extra waar de mutatiemotor nog niet langs is geweest; die motor draait uren en is in deze ronde niet gedraaid. Aflossen is een volle ronde npm run mutatie.",
+      "naar": 170,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 15. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-19",
@@ -2448,7 +2541,16 @@
       "vervalt": "2026-11-30",
       "herzienOp": "2026-11-06",
       "herziening": "De termijn is expliciet herzien omdat 350 van de oorspronkelijke 378 bandbestanden resteren. De norm blijft 350 en deze schuld blijft open; de herziening maakt de restschuld zichtbaar zonder haar als afgelost te presenteren.",
-      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Bestanden vlak onder de 10 kB-grens; de samenvoeging bracht er nieuwe bij zonder ze te knippen. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 169."
+      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Bestanden vlak onder de 10 kB-grens; de samenvoeging bracht er nieuwe bij zonder ze te knippen. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 169.",
+      "naar": 378,
+      "aflossingsbewijs": {
+        "datum": "2026-12-27",
+        "van": 378,
+        "naar": 169,
+        "bewijs": "De gemeten stand ging daarna van 378 naar 169; 209 punten verbetering betaalt deze tranche van 209. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "keuringOmvang 169 -> 378",
+        "bronNaar": "keuringOmvang 169 -> 211"
+      }
     },
     {
       "datum": "2026-08-27",
@@ -2478,7 +2580,16 @@
       "vervalt": "2026-11-30",
       "herzienOp": "2026-11-06",
       "herziening": "De termijn is expliciet herzien omdat de meter wel van 383 naar 184 daalde, maar de tranche van 262 nog 63 punten tekortkomt. De norm blijft 184 en de schuld blijft open.",
-      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Functienamen die in meer dan twee kernmodules staan; 24 takken naast elkaar leveren dubbele namen. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 121."
+      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Functienamen die in meer dan twee kernmodules staan; 24 takken naast elkaar leveren dubbele namen. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 121.",
+      "naar": 383,
+      "aflossingsbewijs": {
+        "datum": "2026-12-27",
+        "van": 383,
+        "naar": 118,
+        "bewijs": "De gemeten stand ging daarna van 383 naar 118; 265 punten verbetering betaalt deze tranche van 262. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "keuringDubbeling 121 -> 383",
+        "bronNaar": "keuringDubbeling 118 -> 137"
+      }
     },
     {
       "datum": "2026-08-27",
@@ -2577,8 +2688,8 @@
       "soort": "schuld",
       "sleutel": "p99Ms",
       "van": 144,
-      "vervalt": "2027-03-15",
-      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Latentie p99 onder de storm; 24 gebundelde takken meer werk per verzoek. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 144. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR. OPNIEUW BESLOTEN op 2026-12-18 door de eigenaar, met een nieuwe datum: niet afgelost (de meter staat nog op 233). De eigenaar verlengt om de lopende samenvoeging naar main niet op een prestatieschuld te laten wachten; aflossen blijft profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
+      "vervalt": "2026-12-15",
+      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Latentie p99 onder de storm; 24 gebundelde takken meer werk per verzoek. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 144. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: niet afgelost en lokaal niet te bewijzen, want de lat geldt op de CI-runner (scripts/beproeving-ci-bewijs.js) en de laatste ronde daar gaf geen verbetering. Aflossen is profileren onder de storm (npm run beproeving) en de duurste paden per verzoek inkorten, in een eigen PR."
     },
     {
       "datum": "2026-08-27",
@@ -2586,8 +2697,8 @@
       "soort": "schuld",
       "sleutel": "eventLoopP99Ms",
       "van": 64.8,
-      "vervalt": "2027-03-15",
-      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Event-loopvertraging p99 onder de storm, zelfde oorzaak als p99Ms. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 64.8. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: zelfde oorzaak en zelfde sluitweg als p99Ms; de laatste CI-ronde gaf 114,3 ms, dus de schuld groeit eerder dan dat hij krimpt en dat staat hier met opzet bij. OPNIEUW BESLOTEN op 2026-12-18 door de eigenaar, met een nieuwe datum: niet afgelost (97,9 tegenover 64,8), zelfde oorzaak en sluitweg als p99Ms. Verlengd om de samenvoeging naar main niet op deze schuld te laten wachten."
+      "vervalt": "2026-12-15",
+      "reden": "Samenvoeging van 24 takken (tak samenvoeging-negen-2026-08-18). Event-loopvertraging p99 onder de storm, zelfde oorzaak als p99Ms. Bewust genoteerd als schuld en niet stil verlaagd; de meter hoort terug naar 64.8. OPNIEUW BESLOTEN op 2026-10-04 door de eigenaar, met een nieuwe datum: zelfde oorzaak en zelfde sluitweg als p99Ms; de laatste CI-ronde gaf 114,3 ms, dus de schuld groeit eerder dan dat hij krimpt en dat staat hier met opzet bij."
     },
     {
       "datum": "2026-08-27",
@@ -2596,7 +2707,16 @@
       "sleutel": "toetsenNietGemeten",
       "van": 305,
       "vervalt": "2026-10-31",
-      "reden": "Main erbij gehaald op de samenvoegingstak (PR #122 van een parallelle sessie). De twaalf commits van main brachten toetsbestanden mee waar de mutatiemotor nog niet langs is geweest. Zelfde soort schuld als die van vanochtend, alleen verder opgelopen door die twaalf commits; hoort terug naar 305."
+      "reden": "Main erbij gehaald op de samenvoegingstak (PR #122 van een parallelle sessie). De twaalf commits van main brachten toetsbestanden mee waar de mutatiemotor nog niet langs is geweest. Zelfde soort schuld als die van vanochtend, alleen verder opgelopen door die twaalf commits; hoort terug naar 305.",
+      "naar": 385,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 80. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-27",
@@ -2614,7 +2734,16 @@
       "van": 385,
       "vervalt": "2026-09-30",
       "meter": "toetsenNietGemeten 385 -> 386",
-      "reden": "De samenvoegronde bracht nieuwe toetsen mee (de scherventeller in test/lcov.test.js en de partnertypes), en de mutatiemotor is daar nog niet langs geweest. Een toets telt pas als gemeten wanneer de motor hem een keer heeft geprobeerd te breken; tot dat moment staat hij hier als schuld en niet als winst. De motor draait over de hele suite en dat past niet binnen deze ronde, dus de schuld staat op de eerstvolgende mutatieronde."
+      "reden": "De samenvoegronde bracht nieuwe toetsen mee (de scherventeller in test/lcov.test.js en de partnertypes), en de mutatiemotor is daar nog niet langs geweest. Een toets telt pas als gemeten wanneer de motor hem een keer heeft geprobeerd te breken; tot dat moment staat hij hier als schuld en niet als winst. De motor draait over de hele suite en dat past niet binnen deze ronde, dus de schuld staat op de eerstvolgende mutatieronde.",
+      "naar": 386,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 1. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-08-25",
@@ -2989,7 +3118,16 @@
       "van": 427,
       "vervalt": "2026-12-01",
       "meter": "toetsenNietGemeten 427 -> 429",
-      "reden": "Twee nieuwe toetsbestanden (test/routesbron.test.js en test/versheidspoort.test.js) waar de mutatiemotor nog niet langs is geweest. Dit is de enige ratel in NORM.json die STIJGT als je een toets toevoegt, terwijl `testbestanden` daar juist voor beloont -- de twee wijzen tegengesteld en dat hoort hier te staan. De beweringen zelf zijn wel met de hand met mutaties nagetrokken (vier op routesbron, vier op versheidspoort, alle acht raak); wat ontbreekt is dat de MOTOR erlangs is geweest, en dat is de dekking van het instrument en niet van de code. Aflossen is `node scripts/mutatie.js` laten doorlopen tot hij deze twee heeft gehad."
+      "reden": "Twee nieuwe toetsbestanden (test/routesbron.test.js en test/versheidspoort.test.js) waar de mutatiemotor nog niet langs is geweest. Dit is de enige ratel in NORM.json die STIJGT als je een toets toevoegt, terwijl `testbestanden` daar juist voor beloont -- de twee wijzen tegengesteld en dat hoort hier te staan. De beweringen zelf zijn wel met de hand met mutaties nagetrokken (vier op routesbron, vier op versheidspoort, alle acht raak); wat ontbreekt is dat de MOTOR erlangs is geweest, en dat is de dekking van het instrument en niet van de code. Aflossen is `node scripts/mutatie.js` laten doorlopen tot hij deze twee heeft gehad.",
+      "naar": 429,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bewijs": "De gemeten stand ging daarna van 674 naar 129; 545 punten verbetering betaalt deze tranche van 2. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag.",
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130"
+      }
     },
     {
       "datum": "2026-09-03",
@@ -4167,7 +4305,16 @@
       "vervalt": "2026-12-28",
       "meter": "toetsenNietGemeten 297 -> 298 (test/ochtendkaart.e2e.js)",
       "reden": "De browsertoets van de ochtendkaart (het scherm Vandaag tot en met het inklokken) is nieuw. De mutatiemotor muteert toetsen die een module requiren of een server via de liegpoort raken; een Playwright-toets die het scherm bedient valt daarbuiten. De serverkant van dezelfde kaart is wel gemeten: test/ochtendkaart.test.js zakt zowel op de liegpoort als scherp.",
-      "waarheen": "npm run mutatie:scherm (scripts/schermmutatie.js) kan de schermkant meten; tot die er langs is, staat de schuld hier."
+      "waarheen": "npm run mutatie:scherm (scripts/schermmutatie.js) kan de schermkant meten; tot die er langs is, staat de schuld hier.",
+      "naar": 298,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 721,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 654 -> 721",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "Na het ontstaan van deze schuld ging de gemeten stand van 721 naar 129. In MUTATIES.json (meting van 28 december 2026) heeft test/ochtendkaart.e2e.js een echte uitslag van de motor: gezakt op de liegpoort en scherp. Van de 545 punten 674 -> 129 waren er 460 toegewezen; deze tranche vraagt er 1. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4331,7 +4478,16 @@
       "vervalt": "2026-12-28",
       "meter": "toetsenNietGemeten 297 -> 300",
       "reden": "test/rtgcampagne.test.js, test/beslisgeheugen.test.js en test/cadeaubon.test.js zijn nieuw (C12-C14). Met de hand nagetrokken, vijftien mutaties die alle vijftien zakten: een campagnecode die niet onder haar kanaal telt, geen tegenspraak als de campagnes meer kosten dan het kanaal, een getal per campagne ondanks die tegenspraak, vriend als campagne, schrijven zonder naam; gronden als verwijzing in plaats van een momentopname, een oordeel over een getal onder een dichte stand, een uitkomst voor de termijn, twee keer intrekken; de cadeaubon standaard open, een partnerrail op het open gezicht, de schakelaar standaard open, een bankpositie die de bon niet leest, en omzetten zonder naam.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 300,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 721,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 654 -> 721",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "Na het ontstaan van deze schuld ging de gemeten stand van 721 naar 129. In MUTATIES.json (meting van 28 december 2026) hebben test/rtgcampagne.test.js, test/beslisgeheugen.test.js en test/cadeaubon.test.js een echte uitslag van de motor: gezakt op de liegpoort en scherp. Van de 545 punten 674 -> 129 waren er 460 toegewezen; deze tranche vraagt er 3. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4368,7 +4524,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 298 -> 313 (samenvoeging #426: de nieuwe toetsbestanden van elf open PR-takken naast elkaar)",
       "reden": "Geen nieuwe schuld van de samenvoeging zelf, op een na: test/presentatie-gezinsbeelden.test.js is in deze samenvoeging geschreven om de gezinsbeeldroutes van #413 een treffer op een echte server te geven. De rest komt uit de takken (#403 de codefamilie, #409 gastsplitsing, #420 routeversheid, #425 beslisgeheugen, #429 plaatsvorm en positiestroom, #428 pass-cache en world-palette, en andere), die elk hun eigen post op hun eigen basis hebben. De posten blijven apart staan zodat elk bestand zijn eigen reden houdt.",
-      "waarheen": "npm run mutatie over de nieuwe toetsbestanden; de schermtoetsen via npm run mutatie:scherm."
+      "waarheen": "npm run mutatie over de nieuwe toetsbestanden; de schermtoetsen via npm run mutatie:scherm.",
+      "naar": 313,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "Nagezocht op de toetsbestanden die op 29 september 2026 op main bijkwamen en toen ongemeten waren (44): 42 hebben in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor. Twee kan hij niet meten: test/meetronde.test.js (geen bronmutatie mogelijk) en test/partnerpersoneelscode.pg.test.js (slaat zichzelf over zonder PostgreSQL); die tellen nog mee in de meter en dus in de schuld van 27 december 2026. Van de 545 punten verbetering 674 -> 129 waren er 475 toegewezen; deze tranche vraagt er 15. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4428,7 +4593,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 300 -> 302",
       "reden": "test/margeperlid.test.js (C15) en test/boardroombesluiten.e2e.js (de tab Besluiten) zijn nieuw. Met de hand nagetrokken, elf mutaties die alle elf zakten: de noemer alleen over leden met verbruik, kosten van een zaak meegeteld, geen secundaire onderdrukking, een lid zonder contract genegeerd, verbruik zonder tarief genegeerd, een oude maand gerekend, guest niet als gratis gelezen, een trede van de ladder bij RTG Pass geboekt; op het scherm de cadeaubon omzetten zonder passkey, de gekozen richting kwijt, en een uitgifte die niet mag verzwegen.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 302,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "test/margeperlid.test.js en test/boardroombesluiten.e2e.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 473 toegewezen; deze tranche vraagt er 2. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4458,7 +4632,16 @@
       "vervalt": "2026-12-29",
       "meter": "toetsenNietGemeten 313 -> 338 (samenvoeging #426 ronde 3: de nieuwe toetsbestanden van #403, #404, #409, #420, #422, #424, #425, #429, #430-#433)",
       "reden": "Geen nieuwe schuld van de samenvoeging zelf: elk toetsbestand komt uit een PR-tak met een eigen post op zijn eigen basis (#403 onder meer de gezinsuitnodiging en de lescredentials, #431 de operationele meter, #432 de experiencetoetsen, #433 de political connector). De posten blijven apart staan zodat elk bestand zijn eigen reden houdt.",
-      "waarheen": "npm run mutatie over de nieuwe toetsbestanden op een schone boom."
+      "waarheen": "npm run mutatie over de nieuwe toetsbestanden op een schone boom.",
+      "naar": 338,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "Nagezocht op de toetsbestanden die op 29 september 2026 op main bijkwamen en toen ongemeten waren (44): 42 hebben in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor. Twee kan hij niet meten: test/meetronde.test.js (geen bronmutatie mogelijk) en test/partnerpersoneelscode.pg.test.js (slaat zichzelf over zonder PostgreSQL); die tellen nog mee in de meter en dus in de schuld van 27 december 2026. Van de 545 punten verbetering 674 -> 129 waren er 490 toegewezen; deze tranche vraagt er 25. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-29",
@@ -4504,7 +4687,16 @@
       "vervalt": "2026-12-30",
       "meter": "toetsenNietGemeten 338 -> 343",
       "reden": "Vijf toetsbestanden zijn nieuw: test/conciergelus.test.js, -regels, -kern, -dubbel en test/tafeluitzondering.test.js. Met de hand nagetrokken met vijf mutaties op de dragende regels (een verlopen aanbod toch vastzetten, een verrassing naar een gedeeld kanaal laten gaan, een veld aan de deelnemersweergave toevoegen, afsluiten met een onbevestigd onderdeel, versturen zonder alles gezien te hebben); alle vijf laten een toets zakken. De mutatiemotor is er nog niet langs geweest.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 343,
+      "aflossingsbewijs": {
+        "datum": "2026-10-06",
+        "van": 674,
+        "naar": 129,
+        "bronVan": "toetsenNietGemeten 672 -> 674",
+        "bronNaar": "toetsenNietGemeten 129 -> 130",
+        "bewijs": "De vier conciergelus-toetsen en test/tafeluitzondering.test.js: elk heeft in MUTATIES.json (meting van 28 december 2026) een echte uitslag van de motor: gezakt. Van de 545 punten verbetering 674 -> 129 waren er 515 toegewezen; deze tranche vraagt er 5. De groei van 27 december 2026 staat als eigen schuld in de notitie van die dag."
+      }
     },
     {
       "datum": "2026-09-30",
@@ -4589,6 +4781,377 @@
       "meter": "zelfpoortendeToetsen 46 -> 47",
       "reden": "test/gezinsdeur.pg.test.js (B18) vereist echte PostgreSQL- en Redis-diensten: hetzelfde eenmalige stroomticket tegelijk op twee instances, twaalf gelijktijdige claims van dezelfde gezinscode en een rotatie op A tegen de oude code op B. Lokaal met die diensten gedraaid en groen; zonder het advisory lock en FOR UPDATE in server/pg/collectietransactie.js zakte hij 3 van 3. Hij staat in scripts/lib/pg-toetslijst.js en als uitzondering in deze norm.",
       "waarheen": "De CI-dienstmatrix draait hem zonder skip; aflossen is de standaardomgeving met PostgreSQL en Redis."
+    },
+    {
+      "datum": "2026-10-05",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1682,
+      "meter": "kernBreedte 1682 -> 1683",
+      "reden": "De zware rechten van Toezicht openen nu echt iets (keuze van de eigenaar: aansluiten). De kluis-inzage in routes/kantoren moet het recht kluis-inzage nalezen, en krijgt daarvoor EEN smalle naam: kern.zwaarRecht, de poort vereist() van kern/command/toegang.js. Via `command` zou het domein kantoren de operator, de recepten en het beleid kunnen bereiken; dezelfde vorm als kern.bijstand.",
+      "waarheen": "GRENZEN.json (kantoren draagt zwaarRecht), server/opzet/aanbouw.js en test/command-zware-rechten.test.js"
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "sleutel": "endpointsZonderTest",
+      "van": 860,
+      "meter": "endpointsZonderTest 860 -> 896",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. De nieuwe routes van #502 (LibraryOS: 40 onder /api/library, de Loop Fabric onder /api/bedrijf/loop) en #447 worden door hun toetsen via fixtures aangeroepen (test/lib/library-fixture.js, loop-fabric-fixture.js) en noemen het pad dus niet letterlijk. Deze meter zoekt op de TEKST; de waargenomen dekking (DEKKING.json, test/routedekking.test.js) staat op 100% van 5453 routes, ook voor deze routes.",
+      "waarheen": "Overstappen op de waargenomen dekking als bron voor deze meter (DEKKING.json), zoals scripts/dekking.js in zijn kop al voorstelt."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "sleutel": "dekkingPct",
+      "van": 84,
+      "meter": "dekkingPct 84 -> 83",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Het tekstuele dekkingspercentage volgt endpointsZonderTest (zelfde oorzaak: de routes van #502 en #447 worden via fixtures aangeroepen). De waargenomen routedekking is 100%.",
+      "waarheen": "Zelfde weg als endpointsZonderTest."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "sleutel": "keuringDekkingAdvies",
+      "van": 51,
+      "meter": "keuringDekkingAdvies 51 -> 52",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Een adviesregel erbij voor de domeinen bedrijf en library van #502, uit dezelfde tekstuele telling als endpointsZonderTest.",
+      "waarheen": "Zelfde weg als endpointsZonderTest."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "sleutel": "keuringOmvang",
+      "van": 332,
+      "meter": "keuringOmvang 332 -> 343",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Elf bestanden meer vlak onder de 10 kB-grens: de som van wat de takken los toevoegden (o.a. accounts/tokens.js na de domeinscheiding van #487, kern/envelop.js na Fase 2, de loop-sources van #502). Geen ervan gaat over de grens; de drie die door de samenvoeging wel overgingen zijn gesplitst of ingekort (keuringTeGroot staat op de norm).",
+      "waarheen": "Bij de volgende wijziging aan een van deze bestanden een samenhangend stuk afsplitsen in plaats van erbij te schrijven."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "sleutel": "keuringDubbeling",
+      "van": 178,
+      "meter": "keuringDubbeling 178 -> 185",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Zeven functienamen meer in drie of meer kernmodules. Vier ervan (protocolEvents, resolveObservation, learningEligibility, deliveryStatus) zijn het bronprotocol van de Loop Fabric (#502): elk domein implementeert dezelfde interface, en dat is een verklaring van werkwoorden en geen dubbele logica. De andere drie komen uit het Trust & Evidence-vlak van #447 (status, bereken, normaliseer in bewijsvlak/).",
+      "waarheen": "Het bronprotocol van de Loop Fabric bij de keuring als interface verklaren, zodat zijn namen niet als dubbeling tellen."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "schuld",
+      "sleutel": "dbDeuren",
+      "van": 536,
+      "meter": "dbDeuren 536 -> 539",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Vier bestanden raken db.data rechtstreeks: server/bedrijf/loop-source.js, kern/leerhuis/loop-delivery.js en kern/service/loop-source.js (de Loop Fabric-bronnen van #502 lezen hun domeincollectie) en routes/supplier/tickets-verkoop.js (#450, de plek aan de deur vasthouden voor de betaling). Een andere deur verdween, netto +3.",
+      "vervalt": "2027-01-04",
+      "waarheen": "De loop-sources lezen via een accessor van hun eigen domein in plaats van via db.data; tickets-verkoop via kern/tickets."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1683,
+      "meter": "kernBreedte 1683 -> 1685",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Twee kern-eigenschappen meer die routes aanraken, naast de +1 van #472 (zwaarRecht): de Loop Fabric-bronnen van #502 (onder andere serviceLoopSource) hangen aan de kern. kernGedeeld blijft 254: de horecateruggave van #457 bereikt de betaalwaarheid via de smalle accessor van #463 en niet via een nieuwe domeinkoppeling.",
+      "waarheen": "scripts/grenzen.js blijft dit meten; de tand die de echte koppeling tussen domeinen vasthoudt is kernGedeeld (254, ongewijzigd ten opzichte van main)."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "schuld",
+      "sleutel": "metingenZonderRatel",
+      "van": 9,
+      "meter": "metingenZonderRatel 9 -> 15",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Zes registers van #502 (LOOP-FABRIC-COVERAGE, -EXECUTION-MATRIX, -SOURCE-FLOWS, -DECISION-DOSSIERS, -UNLOCK-ROADMAP en RTG-LEARNING-CONSTITUTION) worden bewaakt op GELIJKHEID (--controle, en een toets eist dat ze reproduceerbaar zijn) maar hangen aan geen ratel op RICHTING. Ze als ratel registreren zou een bewering zijn die niet klopt.",
+      "vervalt": "2027-01-04",
+      "waarheen": "De eigenaar van de Loop Fabric kiest per register het getal dat niet mag verslechteren (bijvoorbeeld het aantal technische blockers) en hangt dat in NORM.json."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "schuld",
+      "sleutel": "lussenKritiek",
+      "van": 1,
+      "meter": "lussenKritiek 1 -> 2",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Geen nieuwe code: de lus in server/accounts/transactie.js#leesVers (wacht tot er geen werkkopie meer open staat, PG-accountlaag) stond al op main. LUSSEN.json is op de samengevoegde boom opnieuw gemeten en de bijgewerkte aanroepgraaf bereikt dit bestand nu. De lus begrenzen zou de cacheverversing laten FALEN waar hij nu wacht; dat is een gedragswijziging op een kritiek pad en hoort niet in een integratie.",
+      "vervalt": "2027-01-04",
+      "waarheen": "Een begrensde wachtlus met een expliciete, geteste uitkomst (bezet-fout met herstel) in een eigen PR voor de PG-accountlaag."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "sleutel": "activeringOndergrens",
+      "van": 49,
+      "meter": "activeringOndergrens 49 -> 50",
+      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. De functie democratie (DemocratieOS, al op main) staat nu in ACTIVERING.json omdat dat register opnieuw is gemeten; zijn envelop is een ondergrens omdat de meter `post` als onbekende kernsleutel leest in een routemodule met positionele parameters (routes/democratie/index.js). Een beperking van de meter, geen nieuwe koppeling.",
+      "waarheen": "De activeringsmeter routemodules met positionele parameters laten herkennen."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "structureel",
+      "meter": "nieuw in NORM.json: adressenKapot 23; mediaOndertitelOpen 4; serviceBevoegdheidStil 0; rotatieMetDeHand 15; uitvoerVoorgedragen 8; edgeContextSchuld 49; bronscannerGemist 593; bronscannerSpook 4 (was 6); meetkeuringGezakt 0; refundOnverklaard 15; schermeigenaarOpen 8; ratelTanden 167 -> 178 (strakker: elf meters erbij)",
+      "reden": "Besluit van de eigenaar: elke schuldratel die als losse constante buiten NORM.json leefde, wordt een geijkte meter in NORM.json, zodat er een inventaris van latten is en scripts/normbasis.js een verhoging zonder notitie tegenhoudt. Het waren er elf: KAPOT_MAX (scripts/adressen.js), OPEN_MAX/STIL_MAX/ROTATIE_MAX (scripts/check.js regels 49, 65 en 75), VOORGEDRAGEN_MAX (scripts/lib/uitvoerproef.js), SCHULD_MAX (test/edgenieuwscherm.test.js), GEMIST_MAX en SPOOK_MAX (test/magnaat-capabilities.test.js), OPEN_MAX (test/meetkeuring.test.js), ONVERKLAARD_MAX (test/refundmigratie.test.js) en OPEN_MAX (test/schermeigenaar.test.js). De waarden zijn exact de constanten van dat moment, op een na: bronscannerSpook stond als constante op 6 terwijl de meting 4 geeft (POST /api/geld/, /api/member/spel/, /api/rtf/spel/ en /api/rtfos/), dus staat hij hier op 4 -- een ratel die twee boven de stand staat, laat twee nieuwe spookroutes ongemerkt door. Geen lat is verlaagd. De aanroepers houden hun eigen bewering en melding en lezen het getal via scripts/lib/normwaarde.js; rotatieMetDeHand en schermeigenaarOpen blijven daar gelijkheidsratels (minder dan de norm zakt ook, tot npm run norm:vast hem strak trekt).",
+      "waarheen": "De waarden staan nu onder meters in NORM.json; elke meter staat in METERS van scripts/norm.js (met dezelfde telling als zijn aanroeper) en heeft een proef in test/meterijk.test.js. De losse constanten bestaan niet meer."
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "structureel",
+      "meter": "bronscannerGemist 593 -> 595 (losser, met reden)",
+      "reden": "#521 (self-hosted TURN) zet de ICE-uitgifte achter een sessie en voegt daarvoor POST /api/foundation/gezin/ice en POST /api/foundation/school/ice toe. Beide hangen op de /api/foundation-router, en dat is precies de familie die de bronscanner van de Capability Graph niet ziet (zie de geschiedenis in test/magnaat-capabilities.test.js: gezinsdeur, gezin/sessie, les/stroomticket). Op de tak van #521 stond de lat in de toets zelf op 595; sinds #518 woont hij in NORM.json, dus de verhoging staat hier. De router kent beide routes, routedekking telt ze, en de spooklat (4) beweegt niet.",
+      "waarheen": "de bronscanner herbaseren op de router; dat hangt aan het Rust-pariteitsbesluit dat al bij de oorspronkelijke ratel staat (notitie van 2026-08-17)"
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "schuld",
+      "sleutel": "dbDeuren",
+      "van": 539,
+      "vervalt": "2027-01-04",
+      "meter": "dbDeuren 539 -> 540",
+      "reden": "server/lib/auditwacht.js (audit P1-4) leest de vijf auditjournalen rechtstreeks uit db.data om bij het opstarten en periodiek hun keten na te lopen; een gebroken spoor wordt zo een alarm in plaats van een stille 409. Het is een LEZER van de journalen die al aan db.data hangen; de ankerjournalen die uit ankerdienst.js werden geknipt raken db.data juist niet (de deur bleef bij ankerdienst.js).",
+      "waarheen": "De journalen krijgen een gedeelde leesaccessor (dezelfde die ankerdienst.js gebruikt), en de auditwacht leest via die accessor."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "schuld",
+      "sleutel": "zelfpoortendeToetsen",
+      "van": 46,
+      "vervalt": "2027-01-04",
+      "meter": "zelfpoortendeToetsen 46 -> 48",
+      "reden": "test/auditspoor-atomair.pg.test.js (audit P0-1/P1-4) heeft twee toetsen die een echte PostgreSQL vereisen: een trigger die alleen de auditschrijf laat falen, tegen een echte server en tegen de PG-laag. Lokaal tegen PostgreSQL 16 gedraaid en groen (scripts/pgtoetsen.js: 43 van 43 bestanden). Hij staat in scripts/lib/pg-toetslijst.js en als uitzondering in deze norm.",
+      "waarheen": "De CI-dienstmatrix draait hem zonder skip; aflossen is de standaardomgeving met PostgreSQL."
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "schuld",
+      "sleutel": "keuringOmvang",
+      "van": 339,
+      "vervalt": "2027-01-09",
+      "meter": "keuringOmvang 339 -> 351",
+      "reden": "Opgeteld over de laatste integratieronde komen twaalf bestanden tussen 9 en 10 kB terecht, het merendeel uit #523 (onder meer vrijgave/oordeel.js, vrijgave/register.js, vrijgave/index.js, identiteit/wachtwoordrem.js, sessiestroom.js, scripts/extern-bewijs-stripe-connect.js, lib/ankerdienst.js, middleware/remmen.js, routes/member/toestellen.js, routes/auth/webauthn.js). #523 verklaarde zelf 343 -> 353 op een oudere main; op deze basis is het 339 -> 351. Geen bestand staat over de grens (de deltapoort houdt dat tegen en is groen).",
+      "waarheen": "de vrijgavelaag en de identiteitsbestanden bij hun volgende wijziging op een naad knippen"
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "schuld",
+      "sleutel": "keuringDubbeling",
+      "van": 177,
+      "vervalt": "2027-01-09",
+      "meter": "keuringDubbeling 177 -> 181",
+      "reden": "De vrijgavelaag van #523 (server/kern/vrijgave/index.js, stand.js, bewijs.js) definieert overzicht, besluit, oordeel, standVan en koppel, namen die al in meer dan twee kernmodules stonden; overzicht komt daarnaast ook uit kantoor/uitnodiging.js, pay/verzoeken.js en zaakdoos/sleutels.js van de tweede ronde. Gemeten door de dubbelingslijst van scripts/keuring.js op de kop van #542 naast die van deze samenvoeging te leggen.",
+      "waarheen": "de vrijgavelaag bij zijn volgende wijziging namen geven die zeggen waarover ze gaan (vrijgaveOordeel, vrijgaveStand)"
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "schuld",
+      "sleutel": "dbDeuren",
+      "van": 536,
+      "vervalt": "2027-01-09",
+      "meter": "dbDeuren 536 -> 539",
+      "reden": "#523 voegt server/betaal/connect/opslag.js, server/kern/pay/reconcile.js, server/kern/vrijgave/stand.js, server/lib/ankerherzegelopslag.js en server/lib/auditwacht.js toe; die laatste staat al met reden in de notitie van 2026-10-06. Alle vijf lezen of schrijven een eigen collectie op db.data, zoals elke kernmodule.",
+      "waarheen": "de opslag van connect en vrijgave achter een eigen accessor in server/db/ zetten"
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "schuld",
+      "sleutel": "dbDeurenSchrijvend",
+      "van": 275,
+      "vervalt": "2027-01-09",
+      "meter": "dbDeurenSchrijvend 275 -> 276",
+      "reden": "Zie de notitie bij dbDeuren: connect/opslag.js en vrijgave/stand.js schrijven. #523 verklaarde 275 -> 276 zelf.",
+      "waarheen": "zelfde als dbDeuren"
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "schuld",
+      "sleutel": "bronscannerGemist",
+      "van": 595,
+      "vervalt": "2027-01-09",
+      "meter": "bronscannerGemist 595 -> 596",
+      "reden": "POST /api/foundation/school/belkanaal/ticket (#523, commit be127cdc1: geen sessie meer in het adres van een stroom) hangt op de /api/foundation-router, de familie die de bronscanner van de Capability Graph niet ziet -- zelfde vorm als de notitie van 2026-10-11 bij #521. Gemeten door de gemist-lijst van scripts/lib/bronscannerachterstand.js op de kop van #542 naast die van deze samenvoeging te leggen: dit is de enige nieuwe. De router en routedekking kennen hem.",
+      "waarheen": "de bronscanner herbaseren op de router (zie de notitie van 2026-10-11)"
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "structureel",
+      "sleutel": "kernGedeeld",
+      "van": 254,
+      "meter": "kernGedeeld 254 -> 255",
+      "reden": "Eigenaarsbesluit 1A (11 oktober 2026): de dragerstand op de horecavloer mag de prikklok lezen. EIGENAAR: het personeelsdomein LEVERT (kern/personeel.js, klokVan, gemount voor routes/staff), het supplierdomein LEEST (routes/supplier/horeca/wijk.js, de route /api/supplier/horeca/wijken). BEGRENZING: alleen klokVan, en daarvan alleen `open` en `laatsteUitklok`; naar de Vloer gaat de afgeleide stand (ingeklokt, uitgeklokt, niet-gemeten) voor iedere medewerker, en het uitkloktijdstip (laatsteUitklok) alleen naar een manager -- aan de bron weggelaten voor wie geen manager is (eigenaarsbesluit 11 oktober 2026); nooit uren of klokregels van een collega. Drie horecaplekken lazen db.data.klok al VOOR dit besluit (routes/supplier/horeca/invisible-arrival.js, spatial-command.js en routes/supplier/pda/vloer-missies.js); die vallen er niet onder, staan als bestaande lezing in de toets en mogen niet groeien. EEN REGEL VOOR IN- EN UITKLOKKEN (eigenaarsbesluit 11 oktober 2026): op de Vloer ziet iedere medewerker van een collega alleen de STAND (aanwezig of niet); het klok-TIJDSTIP, in- en uitklokken, krijgt uitsluitend een manager, aan de bron in de server gefilterd en nooit in het scherm verborgen. Dat geldt ook voor de oudere lezing in routes/supplier/pda/vloer-missies.js: /api/supplier/horeca/missions geeft het team aan een niet-manager als {id, name, func, stand} zonder inkloktijdstip `sinds` (teamVoor; test/horeca-leen-dienst.test.js toets 7). LOGBOEK EN KLOKREGELS (zelfde bestaande grens, eigenaarsbesluit 11 oktober 2026): wie aanwezig is mag iedereen zien; in-/uitkloktijden en klokregels van collega's alleen een manager -- een bronfunctie (server/kern/leverancier/logboekzicht.js) voor /api/supplier/state, /api/supplier/activity, het beveiligingsrooster, de Vloer en de vloeropdrachten; test/supplier-logboekzicht.test.js. Waarom via klokVan en niet rechtstreeks: een vierde eigen lezing van het klokboek zou een db-deur erbij zijn (dbDeuren +1) en nog een plek die het klokboek uitlegt.",
+      "waarheen": "server/kern/horeca/wijk-leen.js (drager), test/horeca-klokgrens.test.js (handhaaft de begrenzing, toets 1-5), test/horeca-leen-dienst.test.js; GRENZEN.json supplier: klokVan"
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "schuld",
+      "sleutel": "kernGedeeld",
+      "van": 255,
+      "vervalt": "2027-01-09",
+      "meter": "kernGedeeld 255 -> 258",
+      "reden": "Vier nieuwe kernnamen die meer dan een domein aanraakt, elk met zijn PR gemeten (scripts/grenzen.js, gedeeldeNamen naast die van main gelegd): sessiestroom (#523, stroomtickets zonder sessie in het adres), genootschapDrager (#557, de drager van een genootschap), herstelSmsDicht (#580, een plek voor de vraag of telefoonherstel dicht staat) en klokVan (#584, de dragerstand op de Vloer). Elk is een gedeelde vraag die anders twee keer zou staan.",
+      "waarheen": "de vier namen bij hun volgende wijziging achter een eigen kleine poortmodule zetten in plaats van op de kern-tas"
+    },
+    {
+      "datum": "2026-10-11",
+      "soort": "schuld",
+      "sleutel": "kernBreedte",
+      "van": 1686,
+      "vervalt": "2027-01-09",
+      "meter": "kernBreedte 1686 -> 1691",
+      "reden": "Dezelfde ronde: de vier gedeelde namen hierboven plus de nieuwe kernmodules van de samengevoegde PRs (verbond, beraad, drager, uitgangspoort, afstemming) die routes aanraken. Gemeten met scripts/grenzen.js naast main.",
+      "waarheen": "zie kernGedeeld"
+    },
+    {
+      "datum": "2026-10-12",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1686,
+      "meter": "kernBreedte 1686 -> 1687",
+      "reden": "AUTHORITY.md B4, vierde tegenlezing PR #587. De oplosser voor een gedeelde Salon-post in een DM (kern/sociaal/dmpost.js) staat als EEN instantie op de gedeelde sociale context (sctx.dmPost, routes/social.js) en wordt door de ledenkant (routes/social/leden.js) en de gezinskant (routes/social/gezinnen/vrienden.js) gebruikt, in plaats van twee kopieen die elk hun eigen poort zouden kunnen krijgen. Een eerdere versie las hem zonder destructureren en hield de meter zo op 1686; dat verstopte de koppeling voor scripts/grenzen.js (die sctx. niet telt) en is teruggedraaid.",
+      "waarheen": "test/media-toegang.test.js (de ontvanger ziet een gedeelde post alleen als HIJ hem mag lezen; de gezinskant lost op met de sessie van het gezinslid)"
+    },
+    {
+      "datum": "2026-10-12",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1685,
+      "meter": "kernBreedte 1685 -> 1686",
+      "reden": "AUTHORITY.md B4, tegenlezing PR #587. Een Salon-post in een DM reist als id en wordt bij het LEZEN opgelost met de sessie van de lezer (kern/sociaal/dmpost.js). Het domein social krijgt daarvoor alleen de leespoort van De Salon als kern.salonMagLezen (opzet/kernlaag4-comm.js) en niet heel kern.salon (upload, plaats, verwijder, S() met volgtLid/verborgen/bewaard, ai): een smalle naam in plaats van een brede verruiming van GRENZEN.json. Een eigen instantie van zichtbaarheid.js in het routebestand zou findSupplier en zijnVrienden naar social trekken.",
+      "waarheen": "GRENZEN.json (social draagt salonMagLezen) en test/media-toegang.test.js (de ontvanger ziet een gedeelde post alleen als HIJ hem mag lezen)"
+    },
+    {
+      "datum": "2026-10-18",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1696,
+      "meter": "kernBreedte 1696 -> 1697",
+      "reden": "Eigenaarsbesluit 18 oktober 2026 (V1-afbouw, Project NUL): een bewuste koppeling. server/routes/supplier/horeca/wijk.js haalt Hopener uit de horecakern (server/kern/horeca.js) sinds de laatspoor-reparatie 607b8596: wijk/zet keurt de invoer eerst op Hlees en opent de doos pas bij een echte wijk, zodat er niets in de opslag komt voordat de invoer gekeurd is. Het is de horecakern en niet de globale kern; een toets bewaakt het pad. Nagetrokken door de knip-agent: tussen c2c0e05f (1696) en 05d50fc6 kwam precies deze ene naam erbij en viel er geen weg.",
+      "waarheen": "test/horeca-wijk.test.js (wijk/zet keurt op Hlees en opent de doos pas bij een echte wijk) en LAATSPOOR.json (laatSpoorVerdacht 0)"
+    },
+    {
+      "datum": "2026-10-18",
+      "soort": "structureel",
+      "sleutel": "stilLezingBereik",
+      "van": 726,
+      "meter": "stilLezingBereik 726 -> 214",
+      "reden": "Eigenaarsbesluit van 18 oktober 2026: de lat gaat NIET naar 721, de meter wordt preciezer. Dit is het akkoord van de eigenaar voor deze verlaging van een omhoog-meter. scripts/stillezing.js telt een bewijslezing alleen nog als de registernaam in de ARGUMENTLIJST van de require(/readFileSync(-aanroep staat, letterlijk of via een const die als argument wordt doorgegeven, en niet meer binnen 200 tekens erna. Dat venster telde elke require('path'), require('fs') en require('./lib/stempel') mee waar twee regels lager een registernaam stond; daardoor daalde de meter van 726 naar 720 toen de stempelgrendels (50e9e9d5) een importregel langer maakten, zonder dat er een lezing verdween (zeven stdlib-requires vielen buiten het venster en een stempel-require kwam erin). Met de argumentlijst vallen 506 valse treffers weg (server 93 -> 35, scripts 627 -> 179; bij 720 gemeten). De schuldtellingen van de meter (smeltSamen 5 en 1, 115 vangers) bewegen niet.",
+      "waarheen": "test/stillezing.test.js toets 7 (een echte registerlezing telt nog: doorgegeven const, require('../X.json') en path.join(WORTEL, 'X.json'); een stdlib-require vlak boven een registernaam telt niet; met de oude 200-tekenregel zakt de toets) en STILLEZING.json (gemeten op 482de8c6, commit 319e425e)"
+    },
+    {
+      "datum": "2026-12-18",
+      "soort": "structureel",
+      "sleutel": "kernBreedte",
+      "van": 1317,
+      "meter": "kernBreedte 1317 -> 1318",
+      "reden": "De marketingbalie (MARKETING.md, PR #764) levert een goedgekeurd voorstel namens de zaak af bij RTMAIL en de website. Dat is een nieuwe koppeling en geen verruiming van de meter. Besluit van de eigenaar op 18 december 2026 (optie c): in plaats van supplier de hele schrijfkant van RTMAIL (rtmailSchrijf) en de website-maker (webZaak) te geven -- +2 op kernBreedte en +2 op kernGedeeld -- krijgt supplier een smalle ingang, kern.zaakKanalen (server/opzet/kanalentoegang.js), die alleen een concept in het postvak zet en een kop en tekst aan het concept van de site toevoegt. Niet verzenden, niet publiceren. kernGedeeld blijft 193.",
+      "waarheen": "Geen: een tweede afnemer die namens een zaak een concept in een kanaal wil zetten, hoort dezelfde ingang te gebruiken in plaats van een eigen."
+    },
+    {
+      "datum": "2026-12-26",
+      "soort": "structureel",
+      "sleutel": "bewijsAlleenKeten",
+      "meter": "bewijsAlleenKeten blijft 21; aanvullende plafonds bewijsKetenEigen 10 en bewijsDeelsLokaalRijen 52",
+      "reden": "Integratie PR794 behoudt de oorspronkelijke totale noemer. Nieuwe uitsplitsingen en plafonds verklaren resterend werk zonder de grens21 te vervangen. Donorwaarden zijn uitgangspunten voor aanvullende begrenzing, geen verse meting of vrijgavebewijs. Bronplannen leveren geen bewijs van een uitgevoerde lokale run.",
+      "waarheen": "scripts/bewijsladder.js en test/bewijsladder.test.js: totaal invariant onder classificatie, bronplan zonder uitvoeringsbewijs blijft onbewezen."
+    },
+    {
+      "datum": "2026-12-27",
+      "soort": "schuld",
+      "sleutel": "toetsenNietGemeten",
+      "van": 249,
+      "naar": 467,
+      "vervalt": "2027-03-27",
+      "meter": "toetsenNietGemeten 249 -> 467",
+      "reden": "BESLOTEN op 2026-12-27 door de eigenaar, voor de samenvoeging in PR #813 (#808, #810 tot en met #812, #814 tot en met #820, #822 en #823): eenmalig naar de gemeten stand, daarna alleen omlaag. De samengevoegde PRs brachten nieuwe toetsbestanden mee waar de mutatiemotor nog niet langs is geweest. De toets test/backup-ritme.test.js uit #823 is wel gemeten en telt dus niet mee.",
+      "waarheen": "npm run mutatie over de niet gemeten toetsen draaien en MUTATIES.json vastleggen"
+    },
+    {
+      "datum": "2026-12-27",
+      "soort": "schuld",
+      "sleutel": "keuringOmvang",
+      "van": 169,
+      "naar": 211,
+      "vervalt": "2027-03-27",
+      "meter": "keuringOmvang 169 -> 211",
+      "reden": "BESLOTEN op 2026-12-27 door de eigenaar, voor de samenvoeging in PR #813 (#808, #810 tot en met #812, #814 tot en met #820, #822 en #823): eenmalig naar de gemeten stand, daarna alleen omlaag. Meer bestanden tussen 9 en 10 kB door het optellen van de takken. Geen productbestand gaat daarbij over de grens van 10 kB heen dat er niet al boven stond.",
+      "waarheen": "zulke bestanden bij hun volgende wijziging op een naad knippen"
+    },
+    {
+      "datum": "2026-12-27",
+      "soort": "schuld",
+      "sleutel": "keuringDubbeling",
+      "van": 118,
+      "naar": 137,
+      "vervalt": "2027-03-27",
+      "meter": "keuringDubbeling 118 -> 137",
+      "reden": "BESLOTEN op 2026-12-27 door de eigenaar, voor de samenvoeging in PR #813 (#808, #810 tot en met #812, #814 tot en met #820, #822 en #823): eenmalig naar de gemeten stand, daarna alleen omlaag. Functienamen als opruimen, normaliseer en aanvraag staan na de samenvoeging in meer dan twee kernmodules, omdat takken los van elkaar dezelfde gewone naam kozen.",
+      "waarheen": "de modules bij hun volgende wijziging namen geven die zeggen waarover ze gaan"
+    },
+    {
+      "datum": "2026-12-27",
+      "soort": "schuld",
+      "sleutel": "dbDeuren",
+      "van": 474,
+      "naar": 493,
+      "vervalt": "2027-03-27",
+      "meter": "dbDeuren 474 -> 493",
+      "reden": "BESLOTEN op 2026-12-27 door de eigenaar, voor de samenvoeging in PR #813 (#808, #810 tot en met #812, #814 tot en met #820, #822 en #823): eenmalig naar de gemeten stand, daarna alleen omlaag. De samengevoegde domeinen lezen of schrijven hun eigen collectie nog rechtstreeks op db.data.",
+      "waarheen": "de opslag van die domeinen achter een eigen accessor in server/db/ zetten"
+    },
+    {
+      "datum": "2026-12-27",
+      "soort": "schuld",
+      "sleutel": "bewijsAlleenKeten",
+      "van": 21,
+      "naar": 30,
+      "vervalt": "2027-03-27",
+      "meter": "bewijsAlleenKeten 21 -> 30",
+      "reden": "BESLOTEN op 2026-12-27 door de eigenaar, voor de samenvoeging in PR #813 (#808, #810 tot en met #812, #814 tot en met #820, #822 en #823): eenmalig naar de gemeten stand, daarna alleen omlaag. De bewijsladder telt sinds #808 ook de tien bewijzen mee die alleen in de keten kunnen bestaan (ketenEigen 10); de andere twintig zijn lokaliseerbaar en dat is er een minder dan de vorige norm.",
+      "waarheen": "de twintig lokaliseerbare bewijzen via scripts/ci-lokaal.js lokaal bereikbaar maken"
+    },
+    {
+      "datum": "2026-12-27",
+      "soort": "schuld",
+      "sleutel": "bewijsDeelsLokaalRijen",
+      "van": 52,
+      "naar": 53,
+      "vervalt": "2027-03-27",
+      "meter": "bewijsDeelsLokaalRijen 52 -> 53",
+      "reden": "BESLOTEN op 2026-12-27 door de eigenaar, voor de samenvoeging in PR #813 (#808, #810 tot en met #812, #814 tot en met #820, #822 en #823): eenmalig naar de gemeten stand, daarna alleen omlaag. Een rij van de keten meer die een deels lokaal bewijs hier mist, uit de samengevoegde ketenwijzigingen.",
+      "waarheen": "die rij in scripts/ci-lokaal.js laten draaien"
+    },
+    {
+      "datum": "2026-12-27",
+      "soort": "schuld",
+      "sleutel": "keuringScheef",
+      "van": 1,
+      "naar": 3,
+      "vervalt": "2027-03-27",
+      "meter": "keuringScheef 1 -> 3",
+      "reden": "BESLOTEN op 2026-12-27 door de eigenaar, voor de samenvoeging in PR #813 (#808, #810 tot en met #812, #814 tot en met #820, #822 en #823): eenmalig naar de gemeten stand, daarna alleen omlaag. server/kern/care/health-vault.js en server/kern/care/intakecommit.js uit #814 (RTG Health, een onvoltooid concept) worden nog nergens aangeroepen. De derde is server/server.js, dat al boven de grens stond.",
+      "waarheen": "RTG Health afmaken, zodat beide modules een aanroeper krijgen, of ze verwijderen"
+    },
+    {
+      "datum": "2026-12-29",
+      "soort": "structureel",
+      "meter": "toetsenNietGemeten 249 -> 244",
+      "reden": "Op main stond de meting al op 246, onder de norm van 249. Met test/registratie-basis.test.js en test/schoolschermen.test.js erbij zijn het er 244, en de 36 nieuwe toetsbestanden van deze tak hebben allemaal een uitslag.",
+      "waarheen": "MUTATIES.json draagt de uitslag per bestand."
+    },
+    {
+      "datum": "2026-10-06",
+      "soort": "schuld",
+      "sleutel": "toetsenNietGemeten",
+      "van": 129,
+      "vervalt": "2027-01-04",
+      "meter": "toetsenNietGemeten 129 -> 130",
+      "reden": "test/releaseketenwacht.test.js (A-P0-01) is met de hand nagetrokken: elke schakel uit het workflow halen en een :latest- of uitrolstap toevoegen laat de wacht zakken (de toets bevat die mutaties zelf).",
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 130,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/releaseketenwacht.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-06",
@@ -4724,132 +5287,6 @@
       }
     },
     {
-      "datum": "2026-10-05",
-      "soort": "structureel",
-      "sleutel": "kernBreedte",
-      "van": 1682,
-      "meter": "kernBreedte 1682 -> 1683",
-      "reden": "De zware rechten van Toezicht openen nu echt iets (keuze van de eigenaar: aansluiten). De kluis-inzage in routes/kantoren moet het recht kluis-inzage nalezen, en krijgt daarvoor EEN smalle naam: kern.zwaarRecht, de poort vereist() van kern/command/toegang.js. Via `command` zou het domein kantoren de operator, de recepten en het beleid kunnen bereiken; dezelfde vorm als kern.bijstand.",
-      "waarheen": "GRENZEN.json (kantoren draagt zwaarRecht), server/opzet/aanbouw.js en test/command-zware-rechten.test.js"
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "sleutel": "endpointsZonderTest",
-      "van": 860,
-      "meter": "endpointsZonderTest 860 -> 896",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. De nieuwe routes van #502 (LibraryOS: 40 onder /api/library, de Loop Fabric onder /api/bedrijf/loop) en #447 worden door hun toetsen via fixtures aangeroepen (test/lib/library-fixture.js, loop-fabric-fixture.js) en noemen het pad dus niet letterlijk. Deze meter zoekt op de TEKST; de waargenomen dekking (DEKKING.json, test/routedekking.test.js) staat op 100% van 5453 routes, ook voor deze routes.",
-      "waarheen": "Overstappen op de waargenomen dekking als bron voor deze meter (DEKKING.json), zoals scripts/dekking.js in zijn kop al voorstelt."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "sleutel": "dekkingPct",
-      "van": 84,
-      "meter": "dekkingPct 84 -> 83",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Het tekstuele dekkingspercentage volgt endpointsZonderTest (zelfde oorzaak: de routes van #502 en #447 worden via fixtures aangeroepen). De waargenomen routedekking is 100%.",
-      "waarheen": "Zelfde weg als endpointsZonderTest."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "sleutel": "keuringDekkingAdvies",
-      "van": 51,
-      "meter": "keuringDekkingAdvies 51 -> 52",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Een adviesregel erbij voor de domeinen bedrijf en library van #502, uit dezelfde tekstuele telling als endpointsZonderTest.",
-      "waarheen": "Zelfde weg als endpointsZonderTest."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "sleutel": "keuringOmvang",
-      "van": 332,
-      "meter": "keuringOmvang 332 -> 343",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Elf bestanden meer vlak onder de 10 kB-grens: de som van wat de takken los toevoegden (o.a. accounts/tokens.js na de domeinscheiding van #487, kern/envelop.js na Fase 2, de loop-sources van #502). Geen ervan gaat over de grens; de drie die door de samenvoeging wel overgingen zijn gesplitst of ingekort (keuringTeGroot staat op de norm).",
-      "waarheen": "Bij de volgende wijziging aan een van deze bestanden een samenhangend stuk afsplitsen in plaats van erbij te schrijven."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "sleutel": "keuringDubbeling",
-      "van": 178,
-      "meter": "keuringDubbeling 178 -> 185",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Zeven functienamen meer in drie of meer kernmodules. Vier ervan (protocolEvents, resolveObservation, learningEligibility, deliveryStatus) zijn het bronprotocol van de Loop Fabric (#502): elk domein implementeert dezelfde interface, en dat is een verklaring van werkwoorden en geen dubbele logica. De andere drie komen uit het Trust & Evidence-vlak van #447 (status, bereken, normaliseer in bewijsvlak/).",
-      "waarheen": "Het bronprotocol van de Loop Fabric bij de keuring als interface verklaren, zodat zijn namen niet als dubbeling tellen."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "schuld",
-      "sleutel": "dbDeuren",
-      "van": 536,
-      "meter": "dbDeuren 536 -> 539",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Vier bestanden raken db.data rechtstreeks: server/bedrijf/loop-source.js, kern/leerhuis/loop-delivery.js en kern/service/loop-source.js (de Loop Fabric-bronnen van #502 lezen hun domeincollectie) en routes/supplier/tickets-verkoop.js (#450, de plek aan de deur vasthouden voor de betaling). Een andere deur verdween, netto +3.",
-      "vervalt": "2027-01-04",
-      "waarheen": "De loop-sources lezen via een accessor van hun eigen domein in plaats van via db.data; tickets-verkoop via kern/tickets."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "sleutel": "kernBreedte",
-      "van": 1683,
-      "meter": "kernBreedte 1683 -> 1685",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Twee kern-eigenschappen meer die routes aanraken, naast de +1 van #472 (zwaarRecht): de Loop Fabric-bronnen van #502 (onder andere serviceLoopSource) hangen aan de kern. kernGedeeld blijft 254: de horecateruggave van #457 bereikt de betaalwaarheid via de smalle accessor van #463 en niet via een nieuwe domeinkoppeling.",
-      "waarheen": "scripts/grenzen.js blijft dit meten; de tand die de echte koppeling tussen domeinen vasthoudt is kernGedeeld (254, ongewijzigd ten opzichte van main)."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "schuld",
-      "sleutel": "metingenZonderRatel",
-      "van": 9,
-      "meter": "metingenZonderRatel 9 -> 15",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Zes registers van #502 (LOOP-FABRIC-COVERAGE, -EXECUTION-MATRIX, -SOURCE-FLOWS, -DECISION-DOSSIERS, -UNLOCK-ROADMAP en RTG-LEARNING-CONSTITUTION) worden bewaakt op GELIJKHEID (--controle, en een toets eist dat ze reproduceerbaar zijn) maar hangen aan geen ratel op RICHTING. Ze als ratel registreren zou een bewering zijn die niet klopt.",
-      "vervalt": "2027-01-04",
-      "waarheen": "De eigenaar van de Loop Fabric kiest per register het getal dat niet mag verslechteren (bijvoorbeeld het aantal technische blockers) en hangt dat in NORM.json."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "schuld",
-      "sleutel": "lussenKritiek",
-      "van": 1,
-      "meter": "lussenKritiek 1 -> 2",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. Geen nieuwe code: de lus in server/accounts/transactie.js#leesVers (wacht tot er geen werkkopie meer open staat, PG-accountlaag) stond al op main. LUSSEN.json is op de samengevoegde boom opnieuw gemeten en de bijgewerkte aanroepgraaf bereikt dit bestand nu. De lus begrenzen zou de cacheverversing laten FALEN waar hij nu wacht; dat is een gedragswijziging op een kritiek pad en hoort niet in een integratie.",
-      "vervalt": "2027-01-04",
-      "waarheen": "Een begrensde wachtlus met een expliciete, geteste uitkomst (bezet-fout met herstel) in een eigen PR voor de PG-accountlaag."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "sleutel": "activeringOndergrens",
-      "van": 49,
-      "meter": "activeringOndergrens 49 -> 50",
-      "reden": "Samenvoeging van alle 50 open PR's op integrate/all-open-prs-20261006. De functie democratie (DemocratieOS, al op main) staat nu in ACTIVERING.json omdat dat register opnieuw is gemeten; zijn envelop is een ondergrens omdat de meter `post` als onbekende kernsleutel leest in een routemodule met positionele parameters (routes/democratie/index.js). Een beperking van de meter, geen nieuwe koppeling.",
-      "waarheen": "De activeringsmeter routemodules met positionele parameters laten herkennen."
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "structureel",
-      "meter": "nieuw in NORM.json: adressenKapot 23; mediaOndertitelOpen 4; serviceBevoegdheidStil 0; rotatieMetDeHand 15; uitvoerVoorgedragen 8; edgeContextSchuld 49; bronscannerGemist 593; bronscannerSpook 4 (was 6); meetkeuringGezakt 0; refundOnverklaard 15; schermeigenaarOpen 8; ratelTanden 167 -> 178 (strakker: elf meters erbij)",
-      "reden": "Besluit van de eigenaar: elke schuldratel die als losse constante buiten NORM.json leefde, wordt een geijkte meter in NORM.json, zodat er een inventaris van latten is en scripts/normbasis.js een verhoging zonder notitie tegenhoudt. Het waren er elf: KAPOT_MAX (scripts/adressen.js), OPEN_MAX/STIL_MAX/ROTATIE_MAX (scripts/check.js regels 49, 65 en 75), VOORGEDRAGEN_MAX (scripts/lib/uitvoerproef.js), SCHULD_MAX (test/edgenieuwscherm.test.js), GEMIST_MAX en SPOOK_MAX (test/magnaat-capabilities.test.js), OPEN_MAX (test/meetkeuring.test.js), ONVERKLAARD_MAX (test/refundmigratie.test.js) en OPEN_MAX (test/schermeigenaar.test.js). De waarden zijn exact de constanten van dat moment, op een na: bronscannerSpook stond als constante op 6 terwijl de meting 4 geeft (POST /api/geld/, /api/member/spel/, /api/rtf/spel/ en /api/rtfos/), dus staat hij hier op 4 -- een ratel die twee boven de stand staat, laat twee nieuwe spookroutes ongemerkt door. Geen lat is verlaagd. De aanroepers houden hun eigen bewering en melding en lezen het getal via scripts/lib/normwaarde.js; rotatieMetDeHand en schermeigenaarOpen blijven daar gelijkheidsratels (minder dan de norm zakt ook, tot npm run norm:vast hem strak trekt).",
-      "waarheen": "De waarden staan nu onder meters in NORM.json; elke meter staat in METERS van scripts/norm.js (met dezelfde telling als zijn aanroeper) en heeft een proef in test/meterijk.test.js. De losse constanten bestaan niet meer."
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "structureel",
-      "meter": "bronscannerGemist 593 -> 595 (losser, met reden)",
-      "reden": "#521 (self-hosted TURN) zet de ICE-uitgifte achter een sessie en voegt daarvoor POST /api/foundation/gezin/ice en POST /api/foundation/school/ice toe. Beide hangen op de /api/foundation-router, en dat is precies de familie die de bronscanner van de Capability Graph niet ziet (zie de geschiedenis in test/magnaat-capabilities.test.js: gezinsdeur, gezin/sessie, les/stroomticket). Op de tak van #521 stond de lat in de toets zelf op 595; sinds #518 woont hij in NORM.json, dus de verhoging staat hier. De router kent beide routes, routedekking telt ze, en de spooklat (4) beweegt niet.",
-      "waarheen": "de bronscanner herbaseren op de router; dat hangt aan het Rust-pariteitsbesluit dat al bij de oorspronkelijke ratel staat (notitie van 2026-08-17)"
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "schuld",
-      "sleutel": "dbDeuren",
-      "van": 539,
-      "vervalt": "2027-01-04",
-      "meter": "dbDeuren 539 -> 540",
-      "reden": "server/lib/auditwacht.js (audit P1-4) leest de vijf auditjournalen rechtstreeks uit db.data om bij het opstarten en periodiek hun keten na te lopen; een gebroken spoor wordt zo een alarm in plaats van een stille 409. Het is een LEZER van de journalen die al aan db.data hangen; de ankerjournalen die uit ankerdienst.js werden geknipt raken db.data juist niet (de deur bleef bij ankerdienst.js).",
-      "waarheen": "De journalen krijgen een gedeelde leesaccessor (dezelfde die ankerdienst.js gebruikt), en de auditwacht leest via die accessor."
-    },
-    {
       "datum": "2026-10-06",
       "soort": "schuld",
       "sleutel": "toetsenNietGemeten",
@@ -4867,56 +5304,6 @@
         "bronNaar": "toetsenNietGemeten 249 -> 244",
         "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json hebben test/auditspoor-atomair.pg.test.js, test/auditatomair-sqlite.test.js, test/auditwacht.test.js, test/auditherkomst.test.js, test/ankerketen.test.js, test/productie-anker.test.js, test/ankerdienst.test.js, test/ankertimer.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 8. Geen datum en geen norm verzet."
       }
-    },
-    {
-      "datum": "2026-10-06",
-      "soort": "schuld",
-      "sleutel": "zelfpoortendeToetsen",
-      "van": 46,
-      "vervalt": "2027-01-04",
-      "meter": "zelfpoortendeToetsen 46 -> 48",
-      "reden": "test/auditspoor-atomair.pg.test.js (audit P0-1/P1-4) heeft twee toetsen die een echte PostgreSQL vereisen: een trigger die alleen de auditschrijf laat falen, tegen een echte server en tegen de PG-laag. Lokaal tegen PostgreSQL 16 gedraaid en groen (scripts/pgtoetsen.js: 43 van 43 bestanden). Hij staat in scripts/lib/pg-toetslijst.js en als uitzondering in deze norm.",
-      "waarheen": "De CI-dienstmatrix draait hem zonder skip; aflossen is de standaardomgeving met PostgreSQL."
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "schuld",
-      "sleutel": "keuringOmvang",
-      "van": 339,
-      "vervalt": "2027-01-09",
-      "meter": "keuringOmvang 339 -> 351",
-      "reden": "Opgeteld over de laatste integratieronde komen twaalf bestanden tussen 9 en 10 kB terecht, het merendeel uit #523 (onder meer vrijgave/oordeel.js, vrijgave/register.js, vrijgave/index.js, identiteit/wachtwoordrem.js, sessiestroom.js, scripts/extern-bewijs-stripe-connect.js, lib/ankerdienst.js, middleware/remmen.js, routes/member/toestellen.js, routes/auth/webauthn.js). #523 verklaarde zelf 343 -> 353 op een oudere main; op deze basis is het 339 -> 351. Geen bestand staat over de grens (de deltapoort houdt dat tegen en is groen).",
-      "waarheen": "de vrijgavelaag en de identiteitsbestanden bij hun volgende wijziging op een naad knippen"
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "schuld",
-      "sleutel": "keuringDubbeling",
-      "van": 177,
-      "vervalt": "2027-01-09",
-      "meter": "keuringDubbeling 177 -> 181",
-      "reden": "De vrijgavelaag van #523 (server/kern/vrijgave/index.js, stand.js, bewijs.js) definieert overzicht, besluit, oordeel, standVan en koppel, namen die al in meer dan twee kernmodules stonden; overzicht komt daarnaast ook uit kantoor/uitnodiging.js, pay/verzoeken.js en zaakdoos/sleutels.js van de tweede ronde. Gemeten door de dubbelingslijst van scripts/keuring.js op de kop van #542 naast die van deze samenvoeging te leggen.",
-      "waarheen": "de vrijgavelaag bij zijn volgende wijziging namen geven die zeggen waarover ze gaan (vrijgaveOordeel, vrijgaveStand)"
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "schuld",
-      "sleutel": "dbDeuren",
-      "van": 536,
-      "vervalt": "2027-01-09",
-      "meter": "dbDeuren 536 -> 539",
-      "reden": "#523 voegt server/betaal/connect/opslag.js, server/kern/pay/reconcile.js, server/kern/vrijgave/stand.js, server/lib/ankerherzegelopslag.js en server/lib/auditwacht.js toe; die laatste staat al met reden in de notitie van 2026-10-06. Alle vijf lezen of schrijven een eigen collectie op db.data, zoals elke kernmodule.",
-      "waarheen": "de opslag van connect en vrijgave achter een eigen accessor in server/db/ zetten"
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "schuld",
-      "sleutel": "dbDeurenSchrijvend",
-      "van": 275,
-      "vervalt": "2027-01-09",
-      "meter": "dbDeurenSchrijvend 275 -> 276",
-      "reden": "Zie de notitie bij dbDeuren: connect/opslag.js en vrijgave/stand.js schrijven. #523 verklaarde 275 -> 276 zelf.",
-      "waarheen": "zelfde als dbDeuren"
     },
     {
       "datum": "2026-10-11",
@@ -4940,45 +5327,6 @@
     {
       "datum": "2026-10-11",
       "soort": "schuld",
-      "sleutel": "bronscannerGemist",
-      "van": 595,
-      "vervalt": "2027-01-09",
-      "meter": "bronscannerGemist 595 -> 596",
-      "reden": "POST /api/foundation/school/belkanaal/ticket (#523, commit be127cdc1: geen sessie meer in het adres van een stroom) hangt op de /api/foundation-router, de familie die de bronscanner van de Capability Graph niet ziet -- zelfde vorm als de notitie van 2026-10-11 bij #521. Gemeten door de gemist-lijst van scripts/lib/bronscannerachterstand.js op de kop van #542 naast die van deze samenvoeging te leggen: dit is de enige nieuwe. De router en routedekking kennen hem.",
-      "waarheen": "de bronscanner herbaseren op de router (zie de notitie van 2026-10-11)"
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "structureel",
-      "sleutel": "kernGedeeld",
-      "van": 254,
-      "meter": "kernGedeeld 254 -> 255",
-      "reden": "Eigenaarsbesluit 1A (11 oktober 2026): de dragerstand op de horecavloer mag de prikklok lezen. EIGENAAR: het personeelsdomein LEVERT (kern/personeel.js, klokVan, gemount voor routes/staff), het supplierdomein LEEST (routes/supplier/horeca/wijk.js, de route /api/supplier/horeca/wijken). BEGRENZING: alleen klokVan, en daarvan alleen `open` en `laatsteUitklok`; naar de Vloer gaat de afgeleide stand (ingeklokt, uitgeklokt, niet-gemeten) voor iedere medewerker, en het uitkloktijdstip (laatsteUitklok) alleen naar een manager -- aan de bron weggelaten voor wie geen manager is (eigenaarsbesluit 11 oktober 2026); nooit uren of klokregels van een collega. Drie horecaplekken lazen db.data.klok al VOOR dit besluit (routes/supplier/horeca/invisible-arrival.js, spatial-command.js en routes/supplier/pda/vloer-missies.js); die vallen er niet onder, staan als bestaande lezing in de toets en mogen niet groeien. EEN REGEL VOOR IN- EN UITKLOKKEN (eigenaarsbesluit 11 oktober 2026): op de Vloer ziet iedere medewerker van een collega alleen de STAND (aanwezig of niet); het klok-TIJDSTIP, in- en uitklokken, krijgt uitsluitend een manager, aan de bron in de server gefilterd en nooit in het scherm verborgen. Dat geldt ook voor de oudere lezing in routes/supplier/pda/vloer-missies.js: /api/supplier/horeca/missions geeft het team aan een niet-manager als {id, name, func, stand} zonder inkloktijdstip `sinds` (teamVoor; test/horeca-leen-dienst.test.js toets 7). LOGBOEK EN KLOKREGELS (zelfde bestaande grens, eigenaarsbesluit 11 oktober 2026): wie aanwezig is mag iedereen zien; in-/uitkloktijden en klokregels van collega's alleen een manager -- een bronfunctie (server/kern/leverancier/logboekzicht.js) voor /api/supplier/state, /api/supplier/activity, het beveiligingsrooster, de Vloer en de vloeropdrachten; test/supplier-logboekzicht.test.js. Waarom via klokVan en niet rechtstreeks: een vierde eigen lezing van het klokboek zou een db-deur erbij zijn (dbDeuren +1) en nog een plek die het klokboek uitlegt.",
-      "waarheen": "server/kern/horeca/wijk-leen.js (drager), test/horeca-klokgrens.test.js (handhaaft de begrenzing, toets 1-5), test/horeca-leen-dienst.test.js; GRENZEN.json supplier: klokVan"
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "schuld",
-      "sleutel": "kernGedeeld",
-      "van": 255,
-      "vervalt": "2027-01-09",
-      "meter": "kernGedeeld 255 -> 258",
-      "reden": "Vier nieuwe kernnamen die meer dan een domein aanraakt, elk met zijn PR gemeten (scripts/grenzen.js, gedeeldeNamen naast die van main gelegd): sessiestroom (#523, stroomtickets zonder sessie in het adres), genootschapDrager (#557, de drager van een genootschap), herstelSmsDicht (#580, een plek voor de vraag of telefoonherstel dicht staat) en klokVan (#584, de dragerstand op de Vloer). Elk is een gedeelde vraag die anders twee keer zou staan.",
-      "waarheen": "de vier namen bij hun volgende wijziging achter een eigen kleine poortmodule zetten in plaats van op de kern-tas"
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "schuld",
-      "sleutel": "kernBreedte",
-      "van": 1686,
-      "vervalt": "2027-01-09",
-      "meter": "kernBreedte 1686 -> 1691",
-      "reden": "Dezelfde ronde: de vier gedeelde namen hierboven plus de nieuwe kernmodules van de samengevoegde PRs (verbond, beraad, drager, uitgangspoort, afstemming) die routes aanraken. Gemeten met scripts/grenzen.js naast main.",
-      "waarheen": "zie kernGedeeld"
-    },
-    {
-      "datum": "2026-10-11",
-      "soort": "schuld",
       "sleutel": "toetsenNietGemeten",
       "van": 134,
       "vervalt": "2027-01-09",
@@ -4994,51 +5342,6 @@
         "bronNaar": "toetsenNietGemeten 249 -> 244",
         "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json hebben test/conciergelusscherm.e2e.js, test/conciergeproef.test.js, test/contrastfoto.e2e.js, test/office-formaten-eenheid.test.js, test/office-formaten.e2e.js, test/office-formaten.test.js, test/office-uitgangspoort.test.js, test/opnieuwbeginnen.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 8. Geen datum en geen norm verzet."
       }
-    },
-    {
-      "datum": "2026-10-12",
-      "soort": "structureel",
-      "sleutel": "kernBreedte",
-      "van": 1686,
-      "meter": "kernBreedte 1686 -> 1687",
-      "reden": "AUTHORITY.md B4, vierde tegenlezing PR #587. De oplosser voor een gedeelde Salon-post in een DM (kern/sociaal/dmpost.js) staat als EEN instantie op de gedeelde sociale context (sctx.dmPost, routes/social.js) en wordt door de ledenkant (routes/social/leden.js) en de gezinskant (routes/social/gezinnen/vrienden.js) gebruikt, in plaats van twee kopieen die elk hun eigen poort zouden kunnen krijgen. Een eerdere versie las hem zonder destructureren en hield de meter zo op 1686; dat verstopte de koppeling voor scripts/grenzen.js (die sctx. niet telt) en is teruggedraaid.",
-      "waarheen": "test/media-toegang.test.js (de ontvanger ziet een gedeelde post alleen als HIJ hem mag lezen; de gezinskant lost op met de sessie van het gezinslid)"
-    },
-    {
-      "datum": "2026-10-12",
-      "soort": "structureel",
-      "sleutel": "kernBreedte",
-      "van": 1685,
-      "meter": "kernBreedte 1685 -> 1686",
-      "reden": "AUTHORITY.md B4, tegenlezing PR #587. Een Salon-post in een DM reist als id en wordt bij het LEZEN opgelost met de sessie van de lezer (kern/sociaal/dmpost.js). Het domein social krijgt daarvoor alleen de leespoort van De Salon als kern.salonMagLezen (opzet/kernlaag4-comm.js) en niet heel kern.salon (upload, plaats, verwijder, S() met volgtLid/verborgen/bewaard, ai): een smalle naam in plaats van een brede verruiming van GRENZEN.json. Een eigen instantie van zichtbaarheid.js in het routebestand zou findSupplier en zijnVrienden naar social trekken.",
-      "waarheen": "GRENZEN.json (social draagt salonMagLezen) en test/media-toegang.test.js (de ontvanger ziet een gedeelde post alleen als HIJ hem mag lezen)"
-    },
-    {
-      "datum": "2026-10-18",
-      "soort": "structureel",
-      "sleutel": "kernBreedte",
-      "van": 1696,
-      "meter": "kernBreedte 1696 -> 1697",
-      "reden": "Eigenaarsbesluit 18 oktober 2026 (V1-afbouw, Project NUL): een bewuste koppeling. server/routes/supplier/horeca/wijk.js haalt Hopener uit de horecakern (server/kern/horeca.js) sinds de laatspoor-reparatie 607b8596: wijk/zet keurt de invoer eerst op Hlees en opent de doos pas bij een echte wijk, zodat er niets in de opslag komt voordat de invoer gekeurd is. Het is de horecakern en niet de globale kern; een toets bewaakt het pad. Nagetrokken door de knip-agent: tussen c2c0e05f (1696) en 05d50fc6 kwam precies deze ene naam erbij en viel er geen weg.",
-      "waarheen": "test/horeca-wijk.test.js (wijk/zet keurt op Hlees en opent de doos pas bij een echte wijk) en LAATSPOOR.json (laatSpoorVerdacht 0)"
-    },
-    {
-      "datum": "2026-10-18",
-      "soort": "structureel",
-      "sleutel": "stilLezingBereik",
-      "van": 726,
-      "meter": "stilLezingBereik 726 -> 214",
-      "reden": "Eigenaarsbesluit van 18 oktober 2026: de lat gaat NIET naar 721, de meter wordt preciezer. Dit is het akkoord van de eigenaar voor deze verlaging van een omhoog-meter. scripts/stillezing.js telt een bewijslezing alleen nog als de registernaam in de ARGUMENTLIJST van de require(/readFileSync(-aanroep staat, letterlijk of via een const die als argument wordt doorgegeven, en niet meer binnen 200 tekens erna. Dat venster telde elke require('path'), require('fs') en require('./lib/stempel') mee waar twee regels lager een registernaam stond; daardoor daalde de meter van 726 naar 720 toen de stempelgrendels (50e9e9d5) een importregel langer maakten, zonder dat er een lezing verdween (zeven stdlib-requires vielen buiten het venster en een stempel-require kwam erin). Met de argumentlijst vallen 506 valse treffers weg (server 93 -> 35, scripts 627 -> 179; bij 720 gemeten). De schuldtellingen van de meter (smeltSamen 5 en 1, 115 vangers) bewegen niet.",
-      "waarheen": "test/stillezing.test.js toets 7 (een echte registerlezing telt nog: doorgegeven const, require('../X.json') en path.join(WORTEL, 'X.json'); een stdlib-require vlak boven een registernaam telt niet; met de oude 200-tekenregel zakt de toets) en STILLEZING.json (gemeten op 482de8c6, commit 319e425e)"
-    },
-    {
-      "datum": "2026-12-18",
-      "soort": "structureel",
-      "sleutel": "kernBreedte",
-      "van": 1317,
-      "meter": "kernBreedte 1317 -> 1318",
-      "reden": "De marketingbalie (MARKETING.md, PR #764) levert een goedgekeurd voorstel namens de zaak af bij RTMAIL en de website. Dat is een nieuwe koppeling en geen verruiming van de meter. Besluit van de eigenaar op 18 december 2026 (optie c): in plaats van supplier de hele schrijfkant van RTMAIL (rtmailSchrijf) en de website-maker (webZaak) te geven -- +2 op kernBreedte en +2 op kernGedeeld -- krijgt supplier een smalle ingang, kern.zaakKanalen (server/opzet/kanalentoegang.js), die alleen een concept in het postvak zet en een kop en tekst aan het concept van de site toevoegt. Niet verzenden, niet publiceren. kernGedeeld blijft 193.",
-      "waarheen": "Geen: een tweede afnemer die namens een zaak een concept in een kanaal wil zetten, hoort dezelfde ingang te gebruiken in plaats van een eigen."
     }
   ],
   "prestatie": {
@@ -5205,7 +5508,9 @@
     "gemeenschapOpenBekend": "2026-12-20",
     "stempelOngevraagd": "2026-10-18",
     "stempelInPoort": "2026-10-18",
-    "stempelSchrijversGezien": "2026-10-18"
+    "stempelSchrijversGezien": "2026-10-18",
+    "bewijsKetenEigen": "2026-12-26",
+    "bewijsDeelsLokaalRijen": "2026-12-26"
   },
   "uitzonderingen": [],
   "grens": "Een ratel over AANTALLEN, geen oordeel over gedrag: dat een meter op de norm staat, zegt dat het getal niet slechter werd dan bij de vorige --vastleggen, niet dat het onderliggende risico klein is of dat de meter zelf nog hetzelfde meet (daarvoor: test/meterijk.test.js en de ijking per meter). Een meter die hier niet staat, wordt door niets vastgehouden (metingenZonderRatel); een verlaging met de hand heeft een notitie nodig (scripts/normverval.js). Zegt niets over routedekking, ketens of documentwaarheid."

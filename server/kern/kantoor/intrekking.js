@@ -27,7 +27,7 @@
 
 const { TOKEN_TTL_MS } = require('../sessies');
 
-module.exports = function maakKantoorIntrekking({ sessions, sessionFor, accounts, sessieregister, sseClients, nu }) {
+module.exports = function maakKantoorIntrekking({ sessions, sessionFor, accounts, sessieregister, sseClients, nu, gesprekken }) {
   const tijd = nu || Date.now;
 
   /* De sessie van wie nu intrekt: die blijft staan. Uit het token van dit
@@ -51,6 +51,14 @@ module.exports = function maakKantoorIntrekking({ sessions, sessionFor, accounts
   }
 
   async function sluitKantoorVan(lidKey, req) {
+    /* Eerst de lijn, dan de deur: een lopend gesprek met een lid stopt voordat de
+       stromen dichtgaan, anders blijft beeld en geluid openstaan. Lukt dat niet,
+       dan gaat het intrekken door; dat mag hier nooit op wachten. */
+    const dienst = typeof gesprekken === 'function' ? gesprekken() : null;
+    if (dienst && typeof dienst.eindVanMens === 'function') {
+      try { await dienst.eindVanMens(lidKey); }
+      catch (e) { console.error('[intrekking] gesprek niet beëindigd:', e.message); }
+    }
     const behalve = eigenSid(req);
     const sids = kantoorSidsVan(lidKey).filter(sid => sid !== behalve);
     for (const sid of sids) {

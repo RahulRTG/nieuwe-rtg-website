@@ -37,7 +37,7 @@ async function open(breedte, hoogte, { taal = 'nl', token = pda } = {}) {
   const page = await ctx.newPage();
   const fouten = letOpFouten(page, []);
   await page.goto(srv.base + '/apps/ovdienst.html', { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]');
+  await page.waitForSelector('.ds-edge__balk [data-ds-edge="rahul"]', { state: 'attached' });
   await page.waitForFunction(() => !document.querySelector('#vDienst').hidden || !document.querySelector('#vPoort').hidden);
   /* De locatievraag van plek.js komt na het laden; "Nu niet" is een echte
      keuze. Dat hij er is, bewijst test/gpsschakelaar.e2e.js. */

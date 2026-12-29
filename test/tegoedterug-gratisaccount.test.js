@@ -60,8 +60,9 @@ function uitbetaaldeIdem(codenaam, merk) {
 const saldo = async (lid) => (await api('/api/pay/overzicht', {}, lid.token)).body.saldo;
 
 test.before(async () => {
-  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
   srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_SIMULATIEBANK: '1' } });
+  // Na de start: een datamap met inhoud maar zonder store.db weigert de server.
+  require('../scripts/lib/proefvrijgave').standMetBesluiten(TMP, ['emoney.b3']);
 });
 test.after(async () => { await stop(srv); });
 

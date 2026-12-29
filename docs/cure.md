@@ -1206,3 +1206,9 @@ De oorzaakopzet inspecteert nu ook die posities en weigert de invoer. De fout is
 apart gereproduceerd (`causal-contrast-sparse-before.tap`); de volledige set telt
 nu 173 geslaagde tests zonder skips (`causal-contrast-complete.tap`). Deze
 bronwijziging vereist nieuwe gerichte mutatiebinding en een verse padreproductie.
+
+
+Op de aangescherpte bron `13a13838d` zijn beide historische padcontrasten opnieuw
+uitgevoerd met dezelfde uitkomsten. De verse gerichte combinatie-mutatie meet
+78 groen / twee rood / 78 groen, zonder skips; dit is de huidige binding in
+`MUTATIES.json`. De eerdere 77/2/77-ronde blijft historisch bewaard.

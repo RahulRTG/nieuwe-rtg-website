@@ -16,7 +16,7 @@
       met ledenbewijs en een besluit van de boardroom. Twee deuren naar dezelfde
       catalogus zou betekenen dat de ene de eis van de andere overslaat;
    4. en die eis is een PAS, niet DE Business Pass. Elk lid met een pas mag een
-      bedrijf aanmelden, de gratis laag niet -- één lijst voor beide deuren
+      bedrijf aanmelden, ook met een gratis account -- één antwoord voor beide deuren
       (server/kern/paseis.js).
    Draai: npm test -- --bestanden=catalogus-wensen */
 'use strict';
@@ -169,7 +169,7 @@ test('zonder vinkje komt het bedrijf niet op de kantoorlijst', async () => {
 
 /* De pas erbij: wie het is, niet of het mag. Aparte toets omdat hij twee extra
    leden aanmaakt en de tellingen van de eerste toets dan niet meer kloppen. */
-test('de pas van de aanvrager staat erbij, en de gratis laag meldt niets aan', async () => {
+test('de pas van de aanvrager staat erbij, en een gratis account mag ook aanmelden (PRIJZEN.md par. 9)', async () => {
   const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-cw4-'));
   const srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, OFFICE_CODE: CODE } });
   try {
@@ -199,17 +199,16 @@ test('de pas van de aanvrager staat erbij, en de gratis laag meldt niets aan', a
     assert.ok(bw, 'de wens van Berber staat er ook');
     assert.equal(bw.pas, 'business', 'en zijn pas wordt echt opgezocht: ' + bw.pas);
 
-    /* DE GRATIS LAAG MELDT GEEN BEDRIJF AAN. Dat is de enige grens die overblijft
-       nu de Business Pass-eis weg is: er hoort een LID achter een aanvraag. Zijn
-       eigen bedrijf op eigen naam zetten mag wel -- dat verlaat het huis niet. */
+    /* EEN GRATIS ACCOUNT MELDT OOK EEN BEDRIJF AAN (PRIJZEN.md par. 9): er staat een
+       lid achter, en een mens van RTG beslist. */
     const gast = await versLid(P, TMP, 'Gratisje', 'guest');
     const gastR = await P('/api/onboarding/bedrijf', { naam: 'Klus Gratisje', catalogus: true }, gast);
     assert.equal(gastR.status, 200, 'zijn eigen bedrijf mag hij wel aanmaken');
-    assert.equal(gastR.body.catalogusWens, false, 'maar de wens wordt niet vastgelegd');
+    assert.equal(gastR.body.catalogusWens, true, 'en de wens wordt vastgelegd');
     assert.ok(((await P('/api/onderneming/mijn', {}, gast)).body.ondernemingen || [])
       .some(o => o.naam === 'Klus Gratisje'), 'en zijn bedrijf staat gewoon op zijn naam');
-    assert.ok(!((await P('/api/office/catalogus-wensen', {}, kantoor)).body.wensen || [])
-      .some(x => x.naam === 'Klus Gratisje'), 'hij komt niet op de kantoorlijst');
+    assert.ok(((await P('/api/office/catalogus-wensen', {}, kantoor)).body.wensen || [])
+      .some(x => x.naam === 'Klus Gratisje'), 'hij staat op de kantoorlijst');
 
   } finally { stop(srv && srv.child); try { fs.rmSync(TMP, { recursive: true, force: true }); } catch (e) {} }
 });

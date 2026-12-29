@@ -25,7 +25,7 @@ function maakFacturatie(opties) {
     Object.assign(ctx, motor);
     const loket = require('./facturatie/loket')(ctx);
     Object.assign(ctx, loket);
-    const afwikkeling = require('./facturatie/afwikkeling')({ ...ctx, inBundel });
+    const afwikkeling = require('./facturatie/afwikkeling')({ ...ctx, inBundel: gebonden || inBundel });
     const creditnota = require('./facturatie/creditnota')({ ...ctx });
     const regeling = require('./facturatie/betaalregeling')({ ...ctx, inBundel });
     const koperopgave = require('./facturatie/koperopgave')(ctx);

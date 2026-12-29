@@ -14,7 +14,7 @@
     "public/apps/leverancier.html",
     "public/apps/app.html"
   ],
-  "sourceHash": "5c312bf050828ba341cf80e0a78f997cda34d12500b244f3f927531843724c11",
+  "sourceHash": "196f1013e691db4eac1c7fb7279f37a193d380fe390baed81ad10007a1081387",
   "platform": [
     {
       "id": "organisatie",
@@ -45,7 +45,7 @@
         "Stuur uw team aan met rooster en taken"
       ],
       "note": "Kijk elke ochtend één minuut naar het actiecentrum; dan begint de dag zonder verrassingen.",
-      "sourceHash": "3c8b6f9f8bf2bd2d3ac0c5492bbea5986ad9f2f457c3f3d70369d22a9cbcd1ae"
+      "sourceHash": "1e2dfc475999bd238789350f03842641c1bc84a7675cdbe1eba4c054cdfe29ee"
     },
     {
       "id": "gebruiker",

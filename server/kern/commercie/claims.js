@@ -33,7 +33,6 @@ const ladder = require('../pasladder');
 const vergoeding = require('./vergoeding');
 const allocatie = require('./allocatie');
 const tegoed = require('./tegoed');
-const caps = require('./capaciteiten');
 /* Twee onderwerpen staan apart. ./claims/poort.js keurt de VORM van een claim en
    kent geen enkel bedrag; ./claims/open.js draagt wat er is besloten en nog niet
    gebouwd. Zo blijft dit bestand de lijst van wat wel gedekt is. */
@@ -113,12 +112,11 @@ function claims() {
   uit.push({
     id: 'claim.partner.access',
     onderwerp: 'Wie partner kan worden',
-    waarde: caps.tredenMet('can_be_partner').join('|'),
-    tekst: 'een partnerplek vraagt ' + caps.tredenMet('can_be_partner')
-      .map(t => (ladder.trede(t) || {}).naam || t).join(' of '),
-    bron: 'kern/commercie/capaciteiten.js',
+    waarde: 'ELK_LID_MET_ACCOUNT',
+    tekst: 'ieder lid met een eigen account kan een zaak aanmelden; een mens van RTG beoordeelt de aanvraag',
+    bron: 'kern/paseis.js',
     dekking: DEKKING.AFGEDWONGEN,
-    toets: 'test/commercie.test.js'
+    toets: 'test/partnerpas.test.js'
   });
 
   // --- AI: geen ongemerkte kosten ---

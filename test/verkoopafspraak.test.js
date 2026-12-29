@@ -104,3 +104,13 @@ test('het kantoor ziet de afspraak en legt de btw vast, met de boardroom als poo
   assert.equal((await api('/api/office/commissie/besluit', { zaak: 'KIKUNOI', ref: 'BESTAAT-NIET', besluit: 'gratis' }, office)).status, 404);
   assert.equal((await api('/api/office/commissie/besluit', { zaak: 'KIKUNOI', ref: 'X', besluit: 'gratis' }, sup)).status, 401);
 });
+
+test('factuurgegevens: alleen de manager, ongeldig wordt geweigerd, twee keer hetzelfde is een keer', async () => {
+  const g = { naam: 'Kikunoi BV', adres: 'Kade 1', plaats: '1011 AB Amsterdam', btwNummer: '' };
+  assert.equal((await api('/api/supplier/verkoopafspraak/factuurgegevens', g, medewerker)).status, 403);
+  assert.equal((await api('/api/supplier/verkoopafspraak/factuurgegevens', { ...g, naam: '' }, sup)).status, 400);
+  const een = await goed('/api/supplier/verkoopafspraak/factuurgegevens', g, sup);
+  const twee = await goed('/api/supplier/verkoopafspraak/factuurgegevens', g, sup);
+  assert.equal(een.factuur.gegevens.naam, 'Kikunoi BV');
+  assert.deepEqual(twee.factuur.gegevens, een.factuur.gegevens);
+});

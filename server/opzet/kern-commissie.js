@@ -23,6 +23,14 @@ module.exports = (kern, { db, save, zaakAbonnement, verkopen, findSupplier }) =>
     afspraken: verkoopafspraak, btwTarief,
     zaakMet: findSupplier,
     boekAsync: b => kern.pay.boekAsync(b), boekBekend: b => kern.pay.boekBekend(b), rekPartner: kern.pay.rekPartner });
+  /* De facturatie en de meldingen ontstaan later in de opstart; ze worden bij het draaien gelezen. */
+  const facturen = require('../kern/commercie/commissiefactuur').maakCommissiefactuur({ verkopen,
+    facturatie: () => kern.facturatie, afspraken: verkoopafspraak,
+    seinZaak: (code, maand) => { try { kern.notifySupplier(code, { icon: 'rekening', title: 'Factuur van RTG',
+      body: 'De factuur voor de commissie van ' + maand + ' staat bij uw facturen. Het bedrag is al verrekend.', scope: 'facturen' }); } catch (e) { /* de factuur staat er al */ } } });
+  Object.assign(rekening, facturen);
   Object.assign(zaakAbonnement, { verkoopafspraak, verkoopcommissie: rekening });
+  if (kern.poortStappen) kern.poortStappen.abonnement = s => ({ kassa: zaakAbonnement.mag(s.code, 'can_use_pos'),
+    afspraak: !!verkoopafspraak.afspraakVan(s.code) });
   return rekening;
 };

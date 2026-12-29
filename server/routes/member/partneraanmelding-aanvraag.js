@@ -8,26 +8,18 @@
    per land, dubbelcontrole op dezelfde registratie, een honeypot, een eigen rem
    en het toelatingsdossier waar het kantoor daarna langs moet.
 
-   DE POORT IS DE CAPABILITY EN NIET DE TREDE, en die staat in de moedermodule
-   (partnerSessie) zodat de drie routes er dezelfde lezing van hebben. Zie de kop
-   daar voor waarom `sess.tier === 'business'` hier niet meer staat.
+   WIE HET MAG staat in de moedermodule (partnerSessie), zodat de drie routes er
+   dezelfde lezing van hebben.
    ========================================================================== */
 module.exports = ({ kern, partnerSessie, register, controle, internationaal, kvk,
-  geldigeUrl, teVeel, klokNu, klokDatum, caps, ladder }) => {
+  geldigeUrl, teVeel, klokNu, klokDatum, caps, PAS_FOUT }) => {
   const { app, db, save, crypto, schoon, mail, sseToOffice } = kern;
 
 
     app.post('/api/partner/apply', async (req, res) => {
       const b = req.body || {};
-      /* DE POORT IS DE CAPABILITY EN NIET DE TREDE. Hier stond
-         `sess.tier === 'business'`, en dat is de gelijkstelling die dit huis op
-         21 augustus 2026 heeft teruggedraaid: de Business Pass is een
-         lidmaatschapsniveau en geen vergunning om een bedrijf te hebben
-         (CONCERN.md). Welke treden partner mogen zijn staat op EEN plek. */
       const sess = partnerSessie(req);
-      if (!sess) return res.status(403).json({ error: 'Een partnerplek vraagt u aan met een zakelijke pas (' +
-        caps.tredenMet('can_be_partner').map(t => (ladder.trede(t) || {}).naam || t).join(' of ') +
-        '). Log in en probeer het opnieuw.' });
+      if (!sess) return res.status(403).json({ error: PAS_FOUT });
       // Bots krijgen geen bruikbare terugkoppeling en schrijven niets.
       if (String(b.websiteExtra || '').trim()) return res.json({ ok: true });
 
@@ -95,7 +87,7 @@ module.exports = ({ kern, partnerSessie, register, controle, internationaal, kvk
         'Een bedrijfscode wordt pas uitgegeven nadat het officiële handelsregister, bevoegdheid, toepasselijke vergunningen en fraudesignalen zijn gecontroleerd. ' +
         'U hoeft geen kopie van een identiteitsbewijs te mailen. De voortgang staat in de WORK-aanvraag.\n\nRahul Travel Group');
       sseToOffice('sync', { scope: 'team' });
-      res.json({ ok: true, id: entry.id, toelating: { status: entry.toelating.status,
+      res.json({ ok: true, id: entry.id, abonnement: caps.zaaktrede(sess.tier), toelating: { status: entry.toelating.status,
         controles: entry.toelating.eisen.length } });
     });
 };

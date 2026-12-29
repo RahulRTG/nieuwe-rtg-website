@@ -1,15 +1,16 @@
 /* de sectorwissel en de tabbladen per sector */
-    location.replace(location.pathname + '?sector=' + doel + (location.hash === PR_KAMER ? PR_KAMER : ''));
+    location.replace(location.pathname + '?sector=' + doel + (KAMERS[location.hash] ? location.hash : ''));
     return true;
   }
 
-  /* HET ADRES VAN DE PR-KAMER, voor de knop bij de planning op de marketingbalie. Verder opent
+  /* DE ADRESSEN VAN TWEE KANTOORKAMERS: de PR-kamer (knop bij de planning op de marketingbalie)
+     en de boekhouding (knop op Overzicht en in de ondernemer-poort). Verder opent
      het Kantoor alleen uit de personeelskiezer, en die is er buiten Magnaat Test niet. Het blijft
      voor managers: ieder ander krijgt met dit adres de gewone app. */
-  const PR_KAMER = '#pr-kamer';
-  function prKamer(){
-    if (location.hash !== PR_KAMER || !actor().manager) return false;
-    kantoorSec = 'marketing';
+  const KAMERS = { '#pr-kamer': 'marketing', '#boekhouding': 'fin' };
+  function kantoorKamer(){
+    if (!KAMERS[location.hash] || !actor().manager) return false;
+    kantoorSec = KAMERS[location.hash];
     enterStation('kantoor');
     return true;
   }

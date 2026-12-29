@@ -1,7 +1,7 @@
 /* Contracten van de verkoopafspraak en de commissie (29 december 2026;
    server/routes/supplier/verkoopafspraak.js en server/routes/kantoren/geld/commissie.js).
-   De twee leesroutes tonen; de drie andere zetten een stand die bij herhaling gelijk blijft.
-   Geld verplaatsen doet geen van vijf: dat doet de ronde (kern/commercie/commissierekening.js). */
+   De twee leesroutes tonen; de vier andere zetten een stand die bij herhaling gelijk blijft.
+   Geld verplaatsen doet geen van zes: dat doet de ronde (kern/commercie/commissierekening.js). */
 'use strict';
 const OP = '2026-12-29';
 const AF = { door: 'Claude, de handlers geschreven en beproefd; niet door een mens nagelezen', op: OP };
@@ -18,6 +18,7 @@ const leest = (pad, toegang, gemeten) => { const r = zet(pad, toegang, gemeten);
 const CONTRACTEN = Object.fromEntries([
   leest('supplier/verkoopafspraak', ZAAK, 'test/verkoopafspraak.test.js: herhaald lezen verandert afspraak en maandstand niet'),
   zet('supplier/verkoopafspraak/aanvaard', ZAAK, 'test/verkoopafspraak.test.js: twee keer aanvaarden laat precies dezelfde afspraak staan'),
+  zet('supplier/verkoopafspraak/factuurgegevens', ZAAK, 'test/verkoopafspraak.test.js: dezelfde gegevens twee keer laten dezelfde stand staan'),
   leest('office/commissie', KANTOOR, 'test/verkoopafspraak.test.js: het overzicht toont de afspraak; een lid krijgt 401'),
   zet('office/commissie/btw', BOARD, 'test/verkoopafspraak.test.js: dezelfde keuze twee keer geeft dezelfde stand'),
   zet('office/commissie/besluit', BOARD, 'test/verkoopcommissie.test.js: een besluit legt een stand vast; de inhouding daarna boekt een keer')

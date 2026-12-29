@@ -60,7 +60,8 @@ function naarClaude(data) {
   const um = data.usageMetadata || {};
   return {
     content: content.length ? content : [{ type: 'text', text: '' }],
-    stop_reason: kandidaat.finishReason === 'MAX_TOKENS' ? 'max_tokens' : (heeftTool ? 'tool_use' : 'end_turn'),
+    stop_reason: kandidaat.finishReason === 'MAX_TOKENS' ? 'max_tokens'
+      : kandidaat.finishReason === 'STOP' ? (heeftTool ? 'tool_use' : 'end_turn') : 'incomplete',
     usage: { input_tokens: um.promptTokenCount || 0, output_tokens: um.candidatesTokenCount || 0 },
     model: data.modelVersion, _via: 'gemini'
   };

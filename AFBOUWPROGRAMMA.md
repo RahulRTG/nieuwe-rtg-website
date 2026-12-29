@@ -11,6 +11,32 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Providerstop blijft een stop — vervolg op ab73291e6
+
+De vorige doorsnede bewaakte tokenlimieten. De twee adapters classificeerden
+andere stopredenen echter nog als normaal einde of toolaanroep. OpenAI accepteert
+nu alleen de bestaande normale eindredenen `stop` en `tool_calls`; Gemini alleen
+`STOP`. De lengtecodes blijven apart behouden. Iedere andere of ontbrekende
+eindstatus wordt `incomplete`, zonder een providerreden als succes te vertalen.
+De bestaande modelantwoordcontrole weigert expliciete afwijkende railstatussen
+vóór planner, stuurlus en synthese. Geen extra retry of providerwisseling.
+
+Nulmeting: twee nieuwe regressies rood; de zeven eerdere tests groen. Na herstel
+49/49 gerichte tests groen, nul skips. De nieuwe HTTP-proef controleert elf
+providerstatusvarianten en vijf expliciete railstatussen: nul domeinaanroepen
+en één modelbeurt per geval. Modelantwoorden en sessie blijven fixtures, geen
+live provider- of volledige loginproef. Contractbronnen zijn dezelfde officiële
+providerdocumenten als in de vorige doorsnede. Logs `modelstop-voor.log` en
+`modelstop-na.log` onder `.release/rahul-universal/`.
+
+CURE: het stil promoveren van onvolledige provideruitvoer verwijderd.
+Consolidatie: bestaande adapters en één modelantwoordcontrole hergebruikt.
+Retirement: geen module verwijderd. Compatibiliteitsgrens: interne rails zonder
+`stop_reason` behouden hun bestaande gedrag; de twee adapters maken een ontbrekende
+providerstatus wel expliciet onvolledig. Ongeldige toolargumenten en overige
+modelclients vragen verdere contractaudit. Dit is geen volledige modelcontract-
+of veiligheidskwalificatie. Mutatiebewijs en kandidaatcontrole volgen apart.
+
 ### Afgebroken modelantwoorden niet uitvoeren — vervolg op f9499c89c
 
 Een modelantwoord met `max_tokens` werd als afgerond antwoord behandeld.

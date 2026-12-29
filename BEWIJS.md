@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 4021 bestanden en 27818 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 4021 bestanden en 27820 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -13,7 +13,7 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | | Aantal |
 |---|---|
 | toetsbestanden | 4021 |
-| losse beweringen (`test(...)`) | 27818 |
+| losse beweringen (`test(...)`) | 27820 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 930 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3661 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
@@ -33,7 +33,7 @@ toets omvalt.
 
 ## Servertoetsen (`npm test`)
 
-3471 bestanden, 26709 beweringen.
+3471 bestanden, 26711 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -2915,7 +2915,7 @@ toets omvalt.
 | `stuur.test.js` | 12 | gezakt op `expliciete bronmutatie` | Het AI-stuur: Rahul voert acties uit op elk toegestaan API-pad via een interne aanroep met de eigen inlog van de gebruiker. Dezelfde rechten en dezelfde schakelkast als de app-knoppen; infrastructuur is verboden... |
 | `stuurlus-antwoordgrens.test.js` | 5 | gezakt op `expliciete bronmutatie` | Nieuwe toolantwoorden gaan volledig naar het model of stoppen de taak. Echte HTTP toetst geen vervolgaanroep; bronuitkomsten en menselijke voorstellen blijven intact. |
 | `stuurlus-grenzen.test.js` | 9 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
-| `stuurlus-modelgrens.test.js` | 7 | gezakt op `expliciete bronmutatie` | Afgebroken modeluitvoer mag geen tool of voltooiingsclaim worden. Echte stuurlus en HTTP; providerantwoorden, sessie en domeinantwoord zijn fixtures. |
+| `stuurlus-modelgrens.test.js` | 9 | gezakt op `expliciete bronmutatie` | Afgebroken modeluitvoer mag geen tool of voltooiingsclaim worden. Echte stuurlus en HTTP; providerantwoorden, sessie en domeinantwoord zijn fixtures. |
 | `stuurlus-voltooiing.test.js` | 7 | gezakt op `voorwaarde-omkeren#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuurplafond.test.js` | 9 | gezakt op `===->!==#0` | HET UITVOERINGSPLAFOND (server/kern/stuur/plafond.js). Dit bestand bewaakt de regel waarop de hele omlegging van de vraagbalk rust: geen enkele bestaande vraag mag door een routewissel automatisch een side effect... |
 | `stuurrail.test.js` | 14 | gezakt op `===->!==#0` | DE INTERPRETATIERAIL -- is hij werkelijk vervangbaar, en grendelt hij dicht? Dit bestand bewaakt één belofte: de RTG-keten (resolver -> plan -> gevolg -> plafond -> capability) moet te beproeven zijn ZONDER extern... |

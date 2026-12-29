@@ -98,3 +98,31 @@ test('normale tooluitvoer en afsluiting blijven bruikbaar', async t => {
   assert.equal(uit.tekst, 'De bron bevat geen afspraken.');
   assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
 });
+
+test('providerstops en ontbrekende eindstatus mogen geen bruikbare toolbatch worden', async t => {
+  const gevallen = [];
+  for (const finish_reason of ['content_filter', 'onbekend', null, undefined]) {
+    gevallen.push(() => openai({ choices: [{ finish_reason, message: { content: 'Alles geregeld.',
+      tool_calls: [{ id: 'lees', function: { name: tool.name, arguments: JSON.stringify(tool.input) } }] } }] }));
+  }
+  for (const finishReason of ['SAFETY', 'RECITATION', 'MALFORMED_FUNCTION_CALL', 'OTHER', 'onbekend', null, undefined]) {
+    gevallen.push(() => gemini({ candidates: [{ finishReason, content: { parts: [
+      { functionCall: { name: tool.name, args: tool.input } }] } }] }));
+  }
+  for (const maak of gevallen) {
+    const o = await omgeving(t, maak), uit = await o.run();
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 },
+      'Een providerstop mag geen domeinaanroep of automatische herhaling veroorzaken.');
+    assert.equal(uit?.onderbroken, true);
+    assert.deepEqual(uit.acties, []); assert.doesNotMatch(uit.tekst, /Alles geregeld/);
+  }
+});
+
+test('expliciete afwijkende railstatus stopt zonder lege fallback', async t => {
+  for (const stop of ['refusal', 'pause_turn', 'onbekend', '', null]) {
+    const o = await omgeving(t, () => ({ ...tools, stop_reason: stop }));
+    const uit = await o.run();
+    assert.equal(uit?.onderbroken, true, 'Een afwijkende railstatus moet expliciet onderbreken.');
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
+  }
+});

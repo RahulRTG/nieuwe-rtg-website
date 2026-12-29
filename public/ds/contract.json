@@ -236,7 +236,8 @@
     "opname",
     "rencontre",
     "kassa",
-    "schoolpartner"
+    "schoolpartner",
+    "liedjes"
   ],
   "themabaar": [
     "--ds-grond",
@@ -626,6 +627,7 @@
     "public/apps/vonk.html": "test/rencontre-ds.e2e.js",
     "public/apps/rendezvous.html": "test/rencontre-ds.e2e.js",
     "public/apps/kassa.html": "test/kassa-ds.e2e.js",
-    "public/apps/schoolpartner.html": "test/schoolpartner-ds.e2e.js"
+    "public/apps/schoolpartner.html": "test/schoolpartner-ds.e2e.js",
+    "public/apps/foundation/liedjes.html": "test/liedjes-ds.e2e.js"
   }
 }

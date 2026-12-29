@@ -3938,3 +3938,30 @@ De migratie telt **293/332 HTML-schermen**; 39 resteren. De vier werkruimtes
 vallen onder één HTML-route en zijn niet als vier gemigreerde routes geteld.
 De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+
+## Liedjes en versjes — kiezen en lezen (29 december 2026)
+
+De bestaande Foundation-route gebruikt nu uitsluitend het centrale designsysteem,
+met een rustige categorierij, leeslijst en detailweergave. Twee lokale stijlblokken
+en legacybladen zijn verwijderd. De Foundation-sessie, serverpoort en bestaande
+tekstinhoud blijven behouden. Er is geen audio toegevoegd.
+
+Edge biedt categorieën in het keuzescherm en terugkeer in het leesscherm.
+Verborgen categorieknoppen verschijnen daar niet als acties. Terugkeer behoudt
+het filter en herstelt de toetsenbordfocus op het gekozen item; de actieve
+categorie is ook met `aria-pressed` herkenbaar. Verminderde beweging wordt
+bij het scrollen gerespecteerd.
+
+Validatie: **14 controles geslaagd zonder skips**, inclusief twee browserproeven.
+Keuze en lezen zijn gecontroleerd op 390/820/1440 px, drie thema's, RTL, één Edge,
+alleen DS en zonder horizontale overloop; lezen ook met verdubbelde tekstgrootte.
+Mobiele screenshots zijn bekeken. Bij een onbereikbare toegangsbron blijft de
+inhoud verborgen en inert. De bestaande gezins- en leerlingtoegangsproeven
+controleren sessierotatie, intrekking, profielgrenzen en toegang tot leerroutes.
+
+Build en DS-controle slagen. De migratie telt **294/332 HTML-schermen**, met
+38 resterende routes. Kiezen en lezen zijn toestanden van één HTML-route.
+Logs: `.review/liedjes-build.log`, `.review/liedjes-tests-final.log`,
+`.review/liedjes-ds.log`, `.review/liedjes-norm.log`, `.review/liedjes-check.log`.
+Beelden: `.review/liedjes-beelden/`. De volledige EAP-/Trust Anchor-kwalificatie,
+onafhankelijke beoordeling en releasepoorten blijven open.

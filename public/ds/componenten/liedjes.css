@@ -1,0 +1,21 @@
+/* Een rustig leesboek; categorie en gekozen tekst behouden hun eigen context. */
+@layer rtg.component {
+.ds-liedjes .wrap { max-inline-size:48rem; margin-inline:auto; padding:var(--ds-ruimte-6) var(--ds-ruimte-4) calc(var(--ds-edge-hoogte) + var(--ds-ruimte-16)); }
+.ds-liedjes h1 { font-family:var(--ds-letter-display); font-weight:400; font-size:clamp(2rem,5vw,3rem); line-height:1.15; margin-block:var(--ds-ruimte-6) var(--ds-ruimte-4); }
+.ds-liedjes :is(.intro,.ouder,.liedmeta) { color:var(--ds-inkt-zacht); line-height:1.7; }
+.ds-liedjes .blok { margin-block:var(--ds-ruimte-8); }
+.ds-liedjes .toon { display:flex; flex-wrap:wrap; gap:var(--ds-ruimte-2); border-block-end:1px solid var(--ds-lijnkleur); margin-block-end:var(--ds-ruimte-4); }
+.ds-liedjes .toon button { min-block-size:var(--ds-doel); background:transparent; color:var(--ds-inkt-zacht); padding:var(--ds-ruimte-3); border:0; border-block-end:1px solid transparent; cursor:pointer; }
+.ds-liedjes .toon button[aria-pressed=true] { border-color:var(--ds-detail-rood); color:var(--ds-inkt); }
+.ds-liedjes .toon button:hover { border-color:var(--ds-detail-goud); }
+.ds-liedjes .lijst { display:grid; }
+.ds-liedjes .titelknop { text-align:start; background:transparent; color:var(--ds-inkt); border:0; border-block-end:1px solid var(--ds-lijnkleur); padding:var(--ds-ruimte-4) var(--ds-ruimte-2); cursor:pointer; }
+.ds-liedjes .titelknop:hover { background:var(--ds-oppervlak); border-color:var(--ds-detail-groen); }
+.ds-liedjes .titelknop b { display:block; font-family:var(--ds-letter-display); font-size:1.3rem; font-weight:400; }
+.ds-liedjes .titelknop span { display:block; margin-block-start:var(--ds-ruimte-2); font-size:var(--ds-maat-klein); color:var(--ds-inkt-zacht); }
+.ds-liedjes .liedtitel { font-family:var(--ds-letter-display); font-weight:400; font-size:2rem; }
+.ds-liedjes .regels { white-space:pre-line; font-family:var(--ds-letter-display); font-size:clamp(1.3rem,3vw,1.7rem); line-height:1.9; margin-block:var(--ds-ruimte-8); }
+.ds-liedjes .doen { border-inline-start:1px solid var(--ds-detail-blauw); padding-inline-start:var(--ds-ruimte-4); line-height:1.7; }
+.ds-liedjes .onderrij { margin-block:var(--ds-ruimte-6); }
+.ds-liedjes .meezinger { font-family:var(--ds-letter-display); font-weight:400; font-size:1.3rem; border-block-start:1px solid var(--ds-lijnkleur); padding-block-start:var(--ds-ruimte-6); }
+}

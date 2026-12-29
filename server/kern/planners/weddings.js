@@ -8,7 +8,7 @@ const KETEN = ['Chef Fuego (catering)', 'Festa Ibiza Events (productie)', 'Ibiza
   'Velvet & Blade (styling)', 'Serena Spa (bruidsarrangement)', 'Galeria Lienzo (locatiekunst)'];
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, id, cap, bak } = maakHulp({ db, save, crypto });
+  const { nu, id, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
 
   function demoWeddings() {
     const over30 = new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10);
@@ -26,7 +26,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       ]
     };
   }
-  const wedVan = bak('weddings', demoWeddings);
+  const { zaakVan: wedVan, inrichting } = zaakbak('weddings', 'weddings', demoWeddings);
 
   function wedOverzicht(code) {
     const w = wedVan(code);
@@ -93,5 +93,5 @@ module.exports = ({ db, save, crypto, schoon }) => {
     save(); return { ok: true, event: e };
   }
 
-  return { weddings: { overzicht: wedOverzicht, eventMaak, taakMaak, taakKlaar, eventStatus } };
+  return { weddings: { inrichting, overzicht: wedOverzicht, eventMaak, taakMaak, taakKlaar, eventStatus } };
 };

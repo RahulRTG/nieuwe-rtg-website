@@ -1,4 +1,5 @@
 'use strict';
+process.env.RTG_MAGNAAT_TEST = '1';   // de voorbeeldobjecten bestaan alleen in Magnaat Test
 const test=require('node:test'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 for(const retryVia of ['provider','klant']) for(const saveVorm of ['owner-only','legacy']) for(const onzeker of [false,true])
 test('Assets: saveherstel '+retryVia+'/'+saveVorm+'/onzeker='+onzeker+' bewaart tickets en poolkas eenmaal',async t=>{

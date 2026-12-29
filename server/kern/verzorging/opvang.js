@@ -6,7 +6,7 @@
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
 
 module.exports = ({ db, save, crypto, schoon }) => {
-  const { nu, vandaag, id, cap, bak } = maakHulp({ db, save, crypto });
+  const { nu, vandaag, id, cap, zaakbak } = maakHulp({ db, save, crypto, schoon });
 
   function demoOpvang() {
     return {
@@ -22,7 +22,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
       nannyBoekingen: [], verslagen: []
     };
   }
-  const opvangVan = bak('opvang', demoOpvang);
+  const { zaakVan: opvangVan, inrichting } = zaakbak('opvang', 'opvang', demoOpvang);
 
   function opvangOverzicht(code) {
     const o = opvangVan(code);
@@ -128,6 +128,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
      en zelfde vorm als salonVan in ./beauty.js. De ledenkant PROJECTEERT die
      bak scherp: `aanwezig` draagt voornamen van kinderen en de naam van hun
      ouder, en dat is precies wat daar nooit uit mag komen. */
-  return { opvang: { overzicht: opvangOverzicht, kindMeld, kindOphaal, nannyVraag, nannyZet,
+  return { opvang: { inrichting, overzicht: opvangOverzicht, kindMeld, kindOphaal, nannyVraag, nannyZet,
     nannyWeg, verslagMaak, opvangVan } };
 };

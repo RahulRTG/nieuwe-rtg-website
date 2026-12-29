@@ -2,6 +2,7 @@
    Krijgt de gedeelde context een keer bij het opstarten vanuit
    routes/member/voertuigen.js. */
 const { coord } = require('../../../kern/util');
+const { demoAan } = require('../../../kern/demostand');
 const { huurHerhaling } = require('../../../kern/huurherhaal');
 module.exports = (vctx) => {
   const { app, auth, crypto, db, overheid, express, findSupplier, geborenVan, leeftijdVan, liveCodename, notifySupplier, save, schoon, sseToOffice, sseToSupplier, salonZichtbaar, zorgMee, media, openLijn, gegevensStop } = vctx;
@@ -21,20 +22,24 @@ function mijnHuur(req, res) {
 }
 function huurFotos(ref) { return db.data.huurFotos[ref] = db.data.huurFotos[ref] || { voor: [], na: [] }; }
 
-// APK-status uit het RDW-register (gevuld door kern/overheid.registreerVloot)
-function apkVan(plate) {
+/* APK-status. Wat de verhuurder zelf invulde gaat voor en heet ook zo; het
+   register in Magnaat Test vult alleen aan wat niemand opgaf. */
+function apkVan({ plate, apkTot }) {
+  const geldig = tot => tot >= require('../../../kern/tijdzone').datumIn();
+  if (apkTot) return { bekend: true, apkTot, geldig: geldig(apkTot), opgave: true };
+  if (!demoAan()) return null;
   const kt = String(plate || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
   if (kt.length < 4) return null;
   const v = (db.data.rijkVoertuigen || []).find(x => x.kenteken === kt);
   if (!v) return null;
-  return { bekend: true, apkTot: v.apkTot, geldig: !v.geschorst && v.apkTot >= require('../../../kern/tijdzone').datumIn() };
+  return { bekend: true, apkTot: v.apkTot, geldig: !v.geschorst && geldig(v.apkTot) };
 }
 app.post('/api/verhuur/aanbod', auth, (req, res) => {
   if (overheid && overheid.registreerVloot) overheid.registreerVloot(); // idempotent: vloot in het RDW-register
   const partners = db.data.suppliers
     .filter(s => (s.type === 'verhuur' || s.type === 'tweewielers') && (s.autos || []).some(a => a.actief !== false) && salonZichtbaar(s))
     .map(s => ({ code: s.code, name: s.name, city: s.city, loc: s.loc || null,
-      autos: (s.autos || []).filter(a => a.actief !== false).slice(0, 40).map(a => ({ ...a, apk: apkVan(a.plate) })) }));
+      autos: (s.autos || []).filter(a => a.actief !== false).slice(0, 40).map(a => ({ ...a, apk: apkVan(a) })) }));
   res.json({ partners });
 });
 

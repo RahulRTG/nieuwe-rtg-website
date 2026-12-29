@@ -20,12 +20,8 @@ module.exports = ({ db, save, crypto, schoon }) => {
   const plusDagen = (datum, dagen) => new Date(new Date(datum + 'T12:00:00Z').getTime() + dagen * 86400000).toISOString().slice(0, 10);
 
   const demoResort = require('./alpine-demo'); // het voorbeeldresort (pure data)
-  const R = () => eigen.bak('alpine');
-  function resortVan(code) {
-    const r = R();
-    if (!r[code]) { r[code] = demoResort(); save(); }
-    return r[code];
-  }
+  const { zaakVan: resortVan, inrichting } = require('./inrichting').maakInrichting({
+    db, save, crypto, schoon, cap: 'alpine', kaart: () => eigen.bak('alpine'), voorbeeld: demoResort });
 
   function overzicht(code) {
     const r = resortVan(code);
@@ -56,6 +52,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const p = r.pistes.find(x => x.id === String(pId || ''));
     if (!p) return { status: 404, error: 'Deze piste bestaat niet.' };
     if (!['open', 'dicht'].includes(statusWens)) return { status: 400, error: 'Kies open of dicht.' };
+    if (statusWens === 'open' && p.kleur === 'zwart' && r.lawine == null) return { status: 409, error: 'Zet eerst het lawineniveau; daarna kan een zwarte piste open.' };
     if (statusWens === 'open' && p.kleur === 'zwart' && r.lawine >= 4) {
       return { status: 409, error: 'Bij lawineniveau ' + r.lawine + ' blijven de zwarte pistes dicht.' };
     }
@@ -89,6 +86,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
     const naam = schoon(b.naam, 60);
     const dagen = Math.round(Number(b.dagen));
     if (!naam) return { status: 400, error: 'Op welke naam staat de pas?' };
+    if (r.dagpas == null) return { status: 409, error: 'Vul eerst de prijs van een dagpas in bij Inrichting.' };
     if (!(dagen >= 1 && dagen <= 14)) return { status: 400, error: 'Een pas geldt 1 tot 14 dagen.' };
     const pas = { id: 'SKI-' + crypto.randomBytes(2).toString('hex').toUpperCase(), naam, dagen,
       van: vandaag(), tot: plusDagen(vandaag(), dagen - 1), prijs: dagen * r.dagpas, gemaakt: nu() };
@@ -174,6 +172,6 @@ module.exports = ({ db, save, crypto, schoon }) => {
     return { ok: true, boeking };
   }
 
-  return { alpine: { overzicht, pisteZet, liftZet, lawineZet, pasMaak, huurMaak, huurIn,
+  return { alpine: { inrichting, overzicht, pisteZet, liftZet, lawineZet, pasMaak, huurMaak, huurIn,
     groepIn, priveBoek, priveKlaar, chaletBoek } };
 };

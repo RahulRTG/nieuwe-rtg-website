@@ -7,9 +7,8 @@
    advies welke voertuigen uit de eigen vloot eerder of anders moeten rijden,
    en een simulatie (zonder/met advies) die laat zien wat het scheelt.
 
-   Eerlijkheid voorop: het weerbeeld is in deze demo een eigen, deterministisch
-   model (zelfde dag = zelfde weer) en heet daarom overal 'weerbeeld (demo)';
-   in productie schuift hier een echte weerfeed in via dezelfde functie.
+   Eerlijkheid voorop: weer, kansen en vertragingen zijn een bedacht model en
+   bestaan alleen in Magnaat Test. Een echte zaak krijgt ./ghost-feiten.js.
    maakGhost(state) volgt het vaste kern-patroon.
 
    ELKE BRON EEN KEER PER BEELD. De simulatie vroeg de rittenhistorie en de
@@ -41,6 +40,8 @@
 const tijdzone = require('./tijdzone');
 const { weerVoor, dagritme, ritDruk, maakUurVan } = require('./ghost-ritme');
 const { maakUitloop } = require('./ghost-uitloop');
+const { ghostFeiten } = require('./ghost-feiten');
+const { demoAan } = require('./demostand');
 
 const UREN_VOORUIT = 12;
 const DREMPEL = 60;          // vanaf deze kans (%) komt er een advies
@@ -105,6 +106,7 @@ function maakGhost({ db, findSupplier, boekingenVanZaak, haversine }) {
     const m = moment || momentVan();
     const stad = s.city || null;
     const punten = m.stad(stad);
+    if (!demoAan()) return ghostFeiten({ s, uren: m.stappen.map(x => x.uur), punten, ritten: db.data.rides || [], horizon: UREN_VOORUIT });
     const vloot = (s.fleet || []).filter(v => v.active !== false);
     // zonder knooppunten valt er niets te wegen: dan worden de ritten ook niet gelezen
     const eigen = punten.length ? (ritten ? ritten() : ritUren([s.code])).get(s.code) : null;

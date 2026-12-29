@@ -22,6 +22,7 @@
 
    Draai los: node --test test/ghost-druk.test.js */
 'use strict';
+process.env.RTG_MAGNAAT_TEST = '1';   // het rekenmodel bestaat alleen in Magnaat Test
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { maakGhost } = require('../server/kern/ghost');

@@ -474,6 +474,10 @@
       "toegankelijkZet"
     ],
     "ik-workspace-rechten": [],
+    "inrichting": [
+      "inrichtingen",
+      "managerOnly"
+    ],
     "instant-reality": [
       "instantGet",
       "instantMutate"
@@ -1520,6 +1524,10 @@
     "reis-opgave": [
       "reisgezelschap"
     ],
+    "reispolis": [
+      "reisoverzicht",
+      "reispolis"
+    ],
     "rtfbieb": [
       "leerGezinsbieb",
       "status"
@@ -2279,6 +2287,11 @@
     "vakschema": [
       "vakschemaLid"
     ],
+    "vakschema-zaak": [
+      "app",
+      "supplierAuth",
+      "vakschemaVakman"
+    ],
     "veiligheid": [
       "veiligheidRoutes"
     ],
@@ -2453,20 +2466,11 @@
       "sociaalNetwerk",
       "werkNetwerk"
     ],
-    "reispolis": [
-      "reisoverzicht",
-      "reispolis"
-    ],
     "zorgwallet": [
       "onboarding",
       "status",
       "wallet",
       "zorgpolis"
-    ],
-    "vakschema-zaak": [
-      "app",
-      "supplierAuth",
-      "vakschemaVakman"
     ]
   }
 }

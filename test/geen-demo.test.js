@@ -123,6 +123,21 @@ test('zonder RTG_DEMO staat er geen verzonnen inhoud op het platform', async () 
     assert.equal(verlengd.status, 409); assert.match(verlengd.body.error, /niet aangesloten/);
     assert.deepEqual((await P('/api/overheid/berichten', {}, token)).body.berichten, [], 'en geen bericht dat het verlengd is');
 
+    /* Een loket zonder instantie erachter neemt niets aan. Hier kreeg een lid een
+       aanslag, een KVK-nummer en "betaling ontvangen" van diensten die nooit iets hoorden. */
+    for (const [pad, lijf] of [['/api/overheid/aangifte', { inkomen: 40000 }], ['/api/overheid/toeslag', { soort: 'zorgtoeslag', inkomen: 20000 }],
+      ['/api/overheid/aanslag/betaal', { ref: 'X' }], ['/api/overheid/kvk/inschrijven', { naam: 'Mijn zaak' }], ['/api/overheid/uitkering', { soort: 'ww' }],
+      ['/api/overheid/voertuig/meld', { kenteken: '12ABC3' }], ['/api/overheid/subsidies', {}], ['/api/overheid/belasting/bereken', { inkomen: 40000 }]]) {
+      const r = await P(pad, lijf, token);
+      assert.equal(r.status, 409, pad); assert.match(r.body.error, /niet aangesloten/);
+      assert.ok(r.body.instanties.every(i => /^https:\/\//.test(i.url)), 'met de weg naar de instantie zelf');
+    }
+    assert.equal((await P('/api/overheid/berichten', {}, token)).body.aangesloten, false);
+    for (const pad of ['/api/gemeente/meld', '/api/gemeente/verhuizing', '/api/gemeente/vergunning', '/api/gemeente/belasting/betaal']) {
+      const r = await P(pad, { tekst: 'Lantaarn kapot', categorie: 'verlichting' }, token);
+      assert.equal(r.status, 409, pad); assert.match(r.body.error, /geen gemeente/);
+    }
+
     /* 10. Geen enkele wereld valt om zonder zijn demo-instelling: een leeg
        antwoord is goed, een 500 is dat niet. */
     for (const pad of ['/api/ov/kaart', '/api/ov/mijn', '/api/mob/plekken', '/api/mob/aanbod',

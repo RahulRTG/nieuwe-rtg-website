@@ -2,6 +2,7 @@
 const P=require('../kern/loop-fabric/protocol');
 const envelope=require('../kern/envelop');
 const {werkMutatie}=require('./gebeurtenis');
+const {eigenVeld}=require('../kern/util');
 module.exports=({tx,time,workspaceFrom,protocolState,member,refEqual,appendEvent,serviceProof})=>async function apply(input){
   try {
     P.fields(input,['actorRef','memberId','workspaceCode','operationId','decisionId','procedureRef','changeTargetRef','data']);
@@ -14,7 +15,7 @@ module.exports=({tx,time,workspaceFrom,protocolState,member,refEqual,appendEvent
         state=protocolState(workspace),previous=state.operations[operationKey];
       if(previous){if(previous.fingerprint!==fingerprint)P.fail('REPLAY_CONFLICT','Deze operatie-ID hoort bij andere invoer.',409);
         return {...P.clone(previous.result),replay:true};}
-      const decision=workspace.besluiten&&workspace.besluiten[String(input.decisionId||'')];
+      const decision=eigenVeld(workspace.besluiten,input.decisionId);
       if(!decision||decision.status!=='aangenomen'||!decision.loopContext)P.fail('DECISION_REQUIRED','Een aangenomen, versiegebonden WorkOS-besluit is vereist.',409);
       if(!decision.loopContext.validation||decision.loopContext.validation.policyId!=='loop-decision-source-context')
         P.fail('DECISION_CONTEXT_UNVERIFIED','De beslisgrond is niet door de actuele brondomeinen bevestigd.',409);

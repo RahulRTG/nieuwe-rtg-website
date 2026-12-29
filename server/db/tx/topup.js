@@ -1,52 +1,57 @@
 /* ============================================================================
-   HET VENSTER BIJVULLEN UIT HET GROOTBOEK, BIJ HET OPSTARTEN.
+   HET VENSTER BIJVULLEN UIT HET GROOTBOEK, BIJ HET OPSTARTEN OP SQLITE.
 
    Het grootboek heeft alles; de kv-blob is maar een VENSTER van de recentste
-   items. Loopt die blob achter -- een crash binnen het trage-flush-venster, een
-   herstart middenin een schrijfronde -- dan hoort de start dat gat te dichten.
+   items. Loopt die blob achter (een crash middenin een schrijfronde), dan hoort
+   de start dat gat te dichten.
 
-   HIER STOND `recent(soort, 500)`, EEN KEER, EN DAAR BLEEF HET BIJ. Waren er
-   meer dan vijfhonderd regels uit de blob weg, dan bleven de oudere in het
-   grootboek staan en kwamen ze nooit terug in het venster. Het getal stond
-   bovendien los van de vraag die ertoe doet: hoe groot HOORT het venster van
-   deze collectie te zijn (TX_RAM_*)?
+   ALLEEN WAT DE BLOB GEMIST KAN HEBBEN, en dat is de kern van dit bestand. De
+   kv-blob wordt in ZIJN GEHEEL weggeschreven, atomisch vervangen: je hebt de
+   nieuwe of de oude. Een oude blob is een momentopname van eerder, dus hij mist
+   de NIEUWSTE regels en nooit een stuk uit het midden of van achteren. Is een
+   rij ouder dan de nieuwste die er staat en ontbreekt zij toch, dan is zij met
+   opzet weg: voorbij het venster gerold, of gearchiveerd (server/archief.js).
+   Die rijen kwamen hier bij elke start terug. Een gearchiveerde bestelling ging
+   daarna nog een keer het archief in, en de omzet telde daar dubbel.
+   Staat er helemaal niets meer, dan komt alles terug, behalve een bestelling van
+   voor de archiefgrens.
 
-   NU PAGINEERT HIJ DOOR, en hij stopt op de plek waar dat mag: zodra een
-   bladzijde niets nieuws meer oplevert, of zodra het venster vol is (ramMax).
+   BEHALVE BIJ BOEKINGEN (behoudInVenster, ./collecties.js). Die verlaten het
+   venster nooit, dus wat daar ontbreekt is altijd achterstand, hoe oud ook. Wat
+   er al staat wordt niet vervangen, en veranderde het tijdens het lezen, dan
+   gaat de hele ronde niet door.
 
-   WAAROM DIE STOPREGEL KLOPT, en dat is de kern van dit bestand. De kv-blob
-   wordt in ZIJN GEHEEL weggeschreven -- een JSON van de hele collectie, atomisch
-   vervangen. Er bestaat dus geen half geschreven blob: je hebt de nieuwe of de
-   oude. Een oude blob is een momentopname van eerder, en die mist per definitie
-   de NIEUWSTE regels, nooit een stuk uit het midden. Rijen komen hier
-   nieuwste-eerst terug, dus een gat zit altijd aan de voorkant, en een bladzijde
-   die niets nieuws meer geeft betekent dat de rest er al is.
+   NIET OP POSTGRESQL. Daar legt elk verzoek zijn lijst vast voor het antwoord en
+   volgt de rij in het grootboek daarna: de lijst kan niet achterlopen. Hier werd
+   dan een rij in het GEHEUGEN gezet die de database niet had, en elke volgende
+   schrijver op die lijst botste daarop (../resync.js). Het verslag zegt daar
+   voor elke collectie dat er niets te doen was.
 
    WAAROM ER NIET EERST GETELD WORDT. De verleiding is `count(*)` per collectie
-   en dan precies `min(ramMax, totaal) - venster` rijen halen: exact, en op een
-   kloppend venster nul leeswerk. Maar op de maten waar dit huis op mikt is die
-   telling zelf het dure deel -- een count over miljoenen rijen kost seconden, en
-   dat zou bij ELKE start gebeuren, ook (juist) als er niets aan de hand is. De
-   bladzijderegel hierboven kost in het normale geval precies wat de oude versie
-   kostte (een bladzijde), en leest alleen door wanneer er echt iets ontbreekt.
-   Dat is de goede kant om op te betalen.
+   en dan precies zoveel rijen halen: exact, en op een kloppend venster nul
+   leeswerk. Maar op de maten waar dit huis op mikt is die telling zelf het dure
+   deel -- een count over miljoenen rijen kost seconden, en dat zou bij ELKE
+   start gebeuren, ook (juist) als er niets aan de hand is. Rijen komen
+   nieuwste-eerst terug: op een venster dat klopt is het EEN bladzijde.
 
    EEN EIGEN BESTAND en geen blok in ./ledger.js: die staat vol met de VEEGronde
    (het venster leegdruppelen naar het grootboek), en dit is de omgekeerde
-   beweging op een heel ander moment. Met deze uitleg erbij ging ledger.js
-   bovendien over de 10 kB-grens uit keuringsregel 13.
+   beweging op een heel ander moment.
    ========================================================================== */
 'use strict';
+const { grensVan } = require('../../archiefregels');
 const { behoudInVenster } = require('./collecties');
 
 const TOPUP_BROK = Math.max(1, Number(process.env.TX_TOPUP_BROK || 500));
 const adem = () => new Promise(r => setImmediate(r));
 
-/* Nieuwste eerst, zoals unshift. `at` is een ISO-tekst bij vier collecties en
-   een getal in milliseconden bij payBoekingen. Binnen EEN collectie is die vorm
-   consistent, en in allebei sorteert de tekstvergelijking gelijk aan de tijd --
-   een epoch in milliseconden is tot het jaar 2286 dertien cijfers lang. */
-const nieuwsteEerst = (a, b) => String((b && b.at) || '').localeCompare(String((a && a.at) || ''));
+/* `at` is een ISO-tekst bij vier collecties en een getal in milliseconden bij
+   payBoekingen. Binnen EEN collectie is die vorm consistent, en in allebei
+   sorteert de tekstvergelijking gelijk aan de tijd -- een epoch in milliseconden
+   is tot het jaar 2286 dertien cijfers lang. */
+const tijd = t => String((t && t.at) || '');
+// Nieuwste eerst, zoals unshift.
+const nieuwsteEerst = (a, b) => tijd(b).localeCompare(tijd(a));
 
 /* Alleen de bestaande KV-bron beslist of een collectie gewist is. Versies
    vergelijken voorkomt publicatie na een waargenomen wijziging; dit vormt
@@ -70,10 +75,9 @@ async function leesMeta(kant, naam) {
    uitgelezen zou hier voor altijd null blijven. */
 /* WAT DE RONDE TERUGGEEFT, en waarom dat er is. Per collectie: hoeveel rijen er
    uit het grootboek zijn GELEZEN en hoeveel er zijn TERUGGEZET. Het tweede is
-   het resultaat, het eerste de prijs -- en die prijs is de helft van deze
-   reparatie: op een venster dat al klopt hoort hij een bladzijde te lezen en
-   niet door te pagineren tot ramMax. Zonder dit getal is dat een bewering
-   zonder meter, en test/txledger-sqlite-rit.js rekent hem na. */
+   het resultaat, het eerste de prijs: op een venster dat al klopt hoort hij een
+   bladzijde te lezen en niet door te pagineren. Zonder dit getal is dat een
+   bewering zonder meter, en test/txledger-sqlite-rit.js rekent hem na. */
 module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees }) =>
   async function vensterTopUp(log) {
     const warn = m => { if (log && typeof log.warn === 'function') log.warn(m); else console.warn(m); };
@@ -84,36 +88,38 @@ module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees })
     };
     const kant = achter();
     if (!kant || !db.data) return verslag;
-    for (const naam of NAMEN) {
+    if (kant.naam === 'postgres') return Object.fromEntries(NAMEN.map(naam => [naam, { gelezen: 0, teruggezet: 0 }]));
+    const archiefgrens = grensVan(db.data);
+    const sleutels = (naam, lijst) => new Set(lijst.map(t => t && sleutelVan(naam, t)).filter(x => x != null));
+    /* EERST KIJKEN, bij alle vijf en voor de eerste adempauze: een rij die er intussen
+       bij komt, zou het gat ervoor verbergen. Een ontbrekende lijst wordt pas aangemaakt
+       als er iets in terugkomt. */
+    const stand = NAMEN.map(naam => {
+      const geladen = db.data[naam], arr = Array.isArray(geladen) ? geladen : [];
+      return { naam, geladen, arr, bekend: sleutels(naam, arr), nieuwste: arr.reduce((m, t) => (tijd(t) > m ? tijd(t) : m), '') };
+    });
+    for (const { naam, geladen, arr, bekend, nieuwste } of stand) {
       let gelezen = 0;
       try {
         const voor = await leesMeta(kant, naam);
         if (voor.gewist) { breekAf(naam, gelezen, 'collectie-gewist'); continue; }
-        const geladen = db.data[naam];
-        const arr = Array.isArray(geladen) ? geladen : []; // pas bij geslaagde publicatie aanmaken
-        const beschermd = behoudInVenster(naam);
-        const ramMax = COLLECTIES[naam].ramMax;
-        if (beschermd && arr.length >= ramMax) {
-          verslag[naam] = { gelezen: 0, teruggezet: 0 };
-          continue; // geladen rijen behouden; herstel van oude ledger-rijen blijft apart nodig
-        }
-        // Alleen beschermde collecties: een vervanging of in-place wijziging
-        // tijdens het lezen mag niet door deze oudere momentopname verdwijnen.
-        const basis = beschermd ? arr.map(t => JSON.stringify(t)) : null;
-        const bekend = new Set(arr.map(t => t && sleutelVan(naam, t)).filter(x => x != null));
+        const beschermd = behoudInVenster(naam), basis = beschermd ? arr.map(t => JSON.stringify(t)) : null;
+        const ramMax = COLLECTIES[naam].ramMax, ruimte = ramMax - (beschermd ? arr.length : 0);
+        const weg = t => !beschermd && (tijd(t) < nieuwste || (naam === 'orders' && Date.parse(t.at) < archiefgrens));
         const missend = [];
-        for (let off = 0; arr.length + missend.length < ramMax && off < ramMax; off += TOPUP_BROK) {
+        lezen: for (let off = 0; missend.length < ruimte && off < ramMax; off += TOPUP_BROK) {
+          const had = missend.length;
           const rijen = await kant.recent(TX_SOORT[naam], Math.min(TOPUP_BROK, ramMax - off), off);
           if (!rijen.length) break;             // het grootboek is op
           gelezen += rijen.length;
-          const voor = missend.length;
           for (const t of lees(rijen)) {
+            if (weg(t)) break lezen;            // hierna komt alleen ouder
             const k = sleutelVan(naam, t);
             if (k == null || bekend.has(k)) continue;
             bekend.add(k); missend.push(t);
-            if (arr.length + missend.length >= ramMax) break;
+            if (missend.length >= ruimte) break;
           }
-          if (missend.length === voor) break;   // deze bladzijde gaf niets nieuws: de rest staat er al
+          if (missend.length === had) break;    // deze bladzijde gaf niets nieuws: de rest staat er al
           await adem();                         // de event-loop even teruggeven
         }
         const na = await leesMeta(kant, naam);
@@ -121,21 +127,18 @@ module.exports = ({ db, achter, COLLECTIES, NAMEN, TX_SOORT, sleutelVan, lees })
         if (na.aanwezig !== voor.aanwezig || na.versie !== voor.versie) {
           breekAf(naam, gelezen, 'collectieversie-gewijzigd'); continue;
         }
-        if (db.data[naam] !== geladen || (beschermd && (arr.length !== basis.length ||
-            arr.some((t, i) => JSON.stringify(t) !== basis[i])))) {
+        if (beschermd && (db.data[naam] !== geladen || arr.length !== basis.length ||
+            arr.some((t, i) => JSON.stringify(t) !== basis[i]))) {
           breekAf(naam, gelezen, 'venster-gewijzigd'); continue;
         }
-        verslag[naam] = { gelezen, teruggezet: missend.length };
-        if (!missend.length) continue;
-
-        /* Samenvoegen EN sorteren, niet alleen vooraan plakken. Vooraan plakken
-           nam aan dat wat ontbreekt ook het nieuwste is; dat is bij EEN bladzijde
-           nog waar en over meerdere bladzijden niet meer. Alleen in dit
-           herstelpad, dus een normale start herschikt niets. */
-        const samen = missend.concat(arr);
-        samen.sort(nieuwsteEerst);
-        db.data[naam] = beschermd ? samen : samen.slice(0, ramMax);
-        console.log('[tx] ' + missend.length + ' ' + naam + ' uit het grootboek teruggezet in het venster (kv liep achter); ' +
+        // De lijst zoals zij NU is: er kan een rij bij gekomen zijn, of een andere lijst gezet.
+        const nu = Array.isArray(db.data[naam]) ? db.data[naam] : [], staat = sleutels(naam, nu);
+        const terug = missend.filter(t => !staat.has(sleutelVan(naam, t)));
+        verslag[naam] = { gelezen, teruggezet: terug.length };
+        if (!terug.length) continue;
+        // Is het venster nu te vol, dan kapt de veegronde het: die schrijft eerst weg en haalt dan pas af.
+        db.data[naam] = terug.concat(nu).sort(nieuwsteEerst);
+        console.log('[tx] ' + terug.length + ' ' + naam + ' uit het grootboek teruggezet in het venster (kv liep achter); ' +
           gelezen + ' rijen gelezen, venster nu ' + db.data[naam].length + '.');
       } catch (e) { breekAf(naam, gelezen, e.code || 'lezen-mislukt', e.message); }
     }

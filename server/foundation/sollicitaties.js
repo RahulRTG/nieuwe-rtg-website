@@ -4,7 +4,7 @@
    sollicitant in de app zijn eigen sollicitaties met live status terugziet.
    Gemount vanuit foundation.js op de gedeelde context. */
 module.exports = (ctx) => {
-  const { router, db, save, nu, G, profielVan, familieVan, isGast, ensureCodenaam, rtfHandle, isBeschermd, gezinstoken } = ctx;
+  const { router, db, save, nu, G, profielVan, familieVan, isGast, ensureCodenaam, rtfHandle, isBeschermd, groepVan, gezinstoken } = ctx;
 
   function verifieerProfiel(code, token, foundation) {
     const gezinnen = foundation === undefined ? undefined : foundation.gezinnen;
@@ -16,7 +16,7 @@ module.exports = (ctx) => {
     if (!isGast(p)) ensureCodenaam(p);
     const h = gezinstoken?.zoek(g, token);
     const authenticatie = h?.p === p ? h.authenticatie : null;
-    return { g, p, authenticatie, gast: isGast(p), handle: rtfHandle(g.code, p.id), codenaam: p.codenaam, kind: p.rol === 'kind', beschermd: isBeschermd(p), beheerder: p.rol === 'beheerder' };
+    return { g, p, authenticatie, gast: isGast(p), handle: rtfHandle(g.code, p.id), codenaam: p.codenaam, kind: p.rol === 'kind', beschermd: isBeschermd(p), groep: groepVan(p), beheerder: p.rol === 'beheerder' };
   }
   function bewaarSollicitatie(code, profielId, ref) {
     const g = G()[String(code || '').toUpperCase()];

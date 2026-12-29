@@ -70,7 +70,7 @@ const STANDEN = [
       'Je komt altijd netjes terug bij de vraag.' }
 ];
 
-const OP_ID = {};
+const OP_ID = { __proto__: null };
 for (const s of STANDEN) OP_ID[s.id] = s;
 
 module.exports = ({ db, save, crypto }) => {

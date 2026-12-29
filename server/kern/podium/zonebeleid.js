@@ -1,7 +1,7 @@
 /* De zonedefinities, standaardkeuze en veilige erfenis van het Podium.
    Toegangsbesluiten lezen dit beleid; het register verleent zelf niets. */
 'use strict';
-const ZONES = {
+const ZONES = { __proto__: null,
   open: {
     naam: 'Live', omschrijving: 'Open voor alle leden: gaming, muziek, praten, sport, les.',
     kijken: { lid: true }, zenden: { goedkeuring: true },

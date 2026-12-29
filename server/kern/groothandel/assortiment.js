@@ -4,9 +4,9 @@
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, anthropic, bijGeleverd,
     GH_FUNCTIES, GH_KETEN, GH_KLAAR, CATEGORIEEN,
-    id, nu, schoon, getal, isGroothandel, defaults, functieAan, klantSoortVan, functieVoorKlant, prijsVoor } = ctx;
+    id, nu, schoon, getal, isGroothandel, defaults, kijk, functieAan, klantSoortVan, functieVoorKlant, prijsVoor } = ctx;
   function functieLijst(s) {
-    const g = defaults(s);
+    const g = kijk(s);
     return GH_FUNCTIES.map(f => ({ id: f.id, naam: f.naam, aan: g.functies[f.id] !== false }));
   }
   function zetFunctie(s, fid, aan) {
@@ -57,7 +57,7 @@ module.exports = (ctx) => {
     return actieveGroothandels()
       .filter(s => functieAan(s, fnodig))
       .map(s => {
-        const g = defaults(s);
+        const g = kijk(s);
         let prod = g.producten.filter(p => p.actief);
         if (opts.categorie) prod = prod.filter(p => p.categorie === opts.categorie);
         if (zoek) prod = prod.filter(p => (p.naam + ' ' + p.categorie).toLowerCase().includes(zoek));

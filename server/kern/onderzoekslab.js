@@ -13,7 +13,7 @@
    - afgeronde kennis verdwijnt nooit: bevindingen stromen naar de kennisbank
    Opslag: collectie labProjecten. De AI-onderzoekscoach staat in ./onderzoekslab-ai.js. */
 
-const VELDEN = {
+const VELDEN = { __proto__: null,
   hardware: { naam: 'Hardware', emoji: 'gear' }, software: { naam: 'Software', emoji: 'paneel' },
   dorp: { naam: 'Dorpshulp (een heel dorp helpen)', emoji: 'stad' }, meta: { naam: 'Onderzoek naar onderzoek', emoji: 'agenda' },
   landbouw: { naam: 'Boeren & landbouw', emoji: 'oogst' }, energie: { naam: 'Energie', emoji: 'flits' },

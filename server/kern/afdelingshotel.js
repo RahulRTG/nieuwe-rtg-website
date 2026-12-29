@@ -9,6 +9,8 @@
    kamertypen, en de afdeling stelt de rest zelf in. Boekingen gaan op
    codenaam (privacy by design) en zijn nooit "betaald" -- een interne
    overnachting wordt intern verrekend, en dat zeggen we ook zo. */
+const { eigenVeld, kanSleutel } = require('./util');
+
 module.exports = ({ db, save, crypto }) => {
   const nu = () => new Date().toISOString();
   const d = () => db.data;
@@ -31,9 +33,9 @@ module.exports = ({ db, save, crypto }) => {
   /* Het hotel van een afdeling; komt er bij het eerste bezoek vanzelf. */
   function hotelVan(kamerId, kamerNaam) {
     const id = String(kamerId || '').trim();
-    if (!id) return null;
+    if (!id || !kanSleutel(id)) return null;
     const h = hotels();
-    if (!h[id]) {
+    if (!eigenVeld(h, id)) {
       h[id] = { kamer: id, naam: (kamerNaam || id) + ' Huis',
         motto: 'Het huis van de afdeling: dichtbij het werk, ver van de drukte.',
         kamers: STANDAARD.map((k, i) => Object.assign({ id: 'K' + (i + 1) }, k)),
@@ -46,7 +48,7 @@ module.exports = ({ db, save, crypto }) => {
   const eenheden = (hotel) => hotel.kamers.reduce((s, k) => s + k.aantal, 0);
 
   function vrijeKamers(kamerId, van, tot) {
-    const hotel = hotels()[kamerId];
+    const hotel = eigenVeld(hotels(), kamerId);
     if (!hotel) return [];
     const bezet = {};
     for (const b of boekingen()) {
@@ -72,7 +74,7 @@ module.exports = ({ db, save, crypto }) => {
   }
 
   function hotelZet(kamerId, data) {
-    const hotel = hotels()[kamerId];
+    const hotel = eigenVeld(hotels(), kamerId);
     if (!hotel) return { status: 404, error: 'Deze afdeling heeft nog geen hotel.' };
     data = data || {};
     if (data.naam) hotel.naam = schoonTekst(data.naam, 60);

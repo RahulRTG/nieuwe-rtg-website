@@ -33,7 +33,7 @@
 const { CAPS } = require('./caps');
 
 module.exports = ({ kern }) => {
-  const types = {
+  const types = { __proto__: null,
     persoon: require('./persoon')({ kern }),
     groep: require('./groep')({ kern }),
     event: require('./event')({ kern })

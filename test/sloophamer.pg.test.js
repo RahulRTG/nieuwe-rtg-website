@@ -1,7 +1,7 @@
 /* De "sloophamer": de chaos-intentie van een aangeleverde test, maar dan tegen
    de ECHTE architectuur van dit platform (twee kind-processen op een gedeelde
    Postgres + Redis, echte HTTP-endpoints), niet tegen een verzonnen in-proces
-   API. Drie beproevingen:
+   API. Vier beproevingen:
 
    1. Spitsuur-stormloop: honderden gelijktijdige acties (registraties, geo-
       updates onderweg, bestellingen + betalingen, leesverzoeken) verdeeld over
@@ -14,6 +14,11 @@
       resync. De geweigerde mutatie mag daarbij geen fantoomstaat achterlaten.
    3. Betaalrace: twee gelijktijdige betalingen op exact dezelfde bestelling
       geven precies een keer succes en een keer 409 (geen dubbele afschrijving).
+   4. Betalen terwijl anderen bestellen: tijdens de geldstap legt een ander verzoek
+      een nieuwere lijst bestellingen neer. Een antwoord "gelukt" betekent dan nog
+      steeds dat de bestelling op betaald staat, en wie nee kreeg kan het opnieuw doen.
+      Tot 28 december 2026 schreef zo'n verzoek zijn "betaald" in de oude lijst: het
+      geld was weg, de bestelling bleef open, en een tweede poging zei "Al betaald."
 
    Draait alleen met DATABASE_URL EN REDIS_URL gezet (anders overgeslagen):
      DATABASE_URL=postgresql://postgres@127.0.0.1:5433/rtggrand \
@@ -90,18 +95,18 @@ test('SLOOPHAMER: stormloop, PostgreSQL-sabotage en betaalrace op gedeelde PG + 
   const opslagGrenzen = { DATABASE_URL: pgProxy.url, PG_URL: '', PG_QUERY_MS: '2000', PG_STATEMENT_MS: '2000', PG_CONNECT_MS: '2000' };
   const A = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dirA, ...opslagGrenzen } });
   const B = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: dirB, ...opslagGrenzen } });
-
-  // leverancier (KIKUNOI) op A: menu klaarzetten zodat bestellingen slagen
-  const supLogin = await api(A.base, '/api/supplier/login', { username: 'rahul', password: 'Imran' });
-  const supCode = (await api(A.base, '/api/supplier/state', {}, supLogin.body.token)).body.state.supplier.code;
-  await api(A.base, '/api/supplier/menu', { menu: [{ id: 'ramen', name: 'Ramen', price: 18, publiekePrijs: 18, cat: 'Warm', station: 'keuken', sectie: 'warm' }] }, supLogin.body.token);
-
+  // meteen: zakt de opbouw hieronder, dan gaan de servers toch uit
   t.after(() => {
     pgProxy.herstel();
     stop(A.child); stop(B.child);
     try { fs.rmSync(dirA, { recursive: true, force: true }); } catch (e) {}
     try { fs.rmSync(dirB, { recursive: true, force: true }); } catch (e) {}
   });
+
+  // leverancier (KIKUNOI) op A: menu klaarzetten zodat bestellingen slagen
+  const supLogin = await api(A.base, '/api/supplier/login', { username: 'rahul', password: 'Imran' });
+  const supCode = (await api(A.base, '/api/supplier/state', {}, supLogin.body.token)).body.state.supplier.code;
+  await api(A.base, '/api/supplier/menu', { menu: [{ id: 'ramen', name: 'Ramen', price: 18, publiekePrijs: 18, cat: 'Warm', station: 'keuken', sectie: 'warm' }] }, supLogin.body.token);
 
   // een pool ingelogde leden die tijdens de storm hergebruikt wordt (registreren
   // kost scrypt-tijd; dat doen we niet 300x, wel realistisch vaak)
@@ -239,5 +244,39 @@ test('SLOOPHAMER: stormloop, PostgreSQL-sabotage en betaalrace op gedeelde PG + 
     const statussen = [a.status, b.status].sort();
     console.log('    betaalrace:', statussen.join(' + '));
     assert.deepEqual(statussen, [200, 409], 'precies een betaling slaagt, de andere krijgt 409 (geen dubbele afschrijving)');
+  });
+
+  await t.test('4. betalen terwijl anderen bestellen: "gelukt" is een betaalde bestelling, en niemand blijft hangen', async () => {
+    // alles op een server: het gaat om verzoeken die in hetzelfde proces door elkaar lopen
+    const leden = pool.filter(p => p.base === A.base).map(p => p.token);
+    while (leden.length < 12) { const nieuw = await nieuwLid(A.base); assert.ok(nieuw, 'er komt een lid bij'); leden.push(nieuw); }
+    const betalers = leden.slice(0, 6), bestellers = leden.slice(6, 12);
+    const bestel = lid => api(A.base, '/api/order', { supplierCode: supCode, items: [{ id: 'ramen', qty: 1 }] }, lid);
+    const betaal = (lid, ref) => api(A.base, '/api/order/pay', { ref }, lid);
+    // de opslag mag onder druk even nee zeggen (503, "probeer opnieuw"); dat doet het scherm, en wij dus ook
+    const alsHijOpenIs = async vraag => {
+      for (let keer = 0; ; keer++) {
+        const r = await vraag();
+        if (r.status !== 503 || keer > 15) return r;
+        await sleep(250);
+      }
+    };
+    const staatOpBetaald = async (lid, ref) => { const r = await alsHijOpenIs(() => api(A.base, '/api/orders/mine', {}, lid)); return (r.body.orders || []).some(o => o.ref === ref && o.paid); };
+    const tel = { meteen: 0, opnieuw: 0 }, fout = [];
+    for (let ronde = 0; ronde < 4; ronde++) {
+      const refs = [];
+      for (const lid of betalers) { const r = await alsHijOpenIs(() => bestel(lid)); assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 200)); refs.push(r.body.order.ref); }
+      // om en om: een bestelling die landt terwijl de betaling ervoor nog in haar geldstap zit
+      const uitslag = await Promise.all(betalers.flatMap((lid, i) => [betaal(lid, refs[i]), bestel(bestellers[i])]));
+      for (const i of betalers.keys()) {
+        const eerst = uitslag[2 * i]; let r = eerst;
+        if (r.status === 200) tel.meteen++;
+        else { r = await alsHijOpenIs(() => betaal(betalers[i], refs[i])); tel.opnieuw++; }
+        if (r.status !== 200 || !await staatOpBetaald(betalers[i], refs[i])) fout.push(refs[i] + ': ' + eerst.status + ', ' + r.status + ' ' + (r.body.error || 'gelukt, maar de bestelling staat open'));
+      }
+    }
+    console.log('    betalen in de drukte:', tel.meteen, 'meteen,', tel.opnieuw, 'bij een volgende poging');
+    assert.deepEqual(fout, [], 'elke betaling staat op haar bestelling');
+    assert.ok(tel.opnieuw > 0, 'en de verzoeken liepen echt door elkaar, anders bewijst dit niets');
   });
 });

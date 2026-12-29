@@ -23,6 +23,7 @@
    Zuiver en testbaar: alle afhankelijkheden komen via ctx binnen. */
 const crypto = require('crypto');
 const { standaardZekeringen } = require('./techniek');
+const { aanHetEind } = require('./db/blijvend');
 
 const ERNST = { info: 0, waarschuwing: 1, kritiek: 2 };
 const MAX = 200;                 // audit-staart: hoeveel regels we bewaren
@@ -43,6 +44,8 @@ module.exports = (ctx) => {
     if (!Array.isArray(db.data.techniek.beveiliging)) db.data.techniek.beveiliging = [];
     return db.data.techniek.beveiliging;
   }
+  // Kijken legt niets klaar in het gedeelde geheugen (pg/verzoekbasis.js); alleen wie iets meldt, maakt de lijst.
+  const kijk = () => { const l = (db.data.techniek || {}).beveiliging; return Array.isArray(l) ? l : []; };
   /* Eigen sleutels alleen: 'constructor' of 'toString' komen anders via het
      prototype binnen als ernst, en dan geeft score() een functie terug. */
   const geldig = e => Object.prototype.hasOwnProperty.call(ERNST, e);
@@ -58,12 +61,17 @@ module.exports = (ctx) => {
     if (!db.data.techniek.autoReactie) db.data.techniek.autoReactie = { aan: true };
     return db.data.techniek.autoReactie;
   }
-  require('./kern/command/sensorstilte').koppelNoodrem(() => autoStaat().aan);
+  // lezen of hij aanstaat legt de schakelaar niet vast: zonder rij geldt de standaard
+  const autoAan = () => { const a = (db.data.techniek || {}).autoReactie; return a ? a.aan : true; };
+  require('./kern/command/sensorstilte').koppelNoodrem(autoAan);
   function zetAuto(aan) { autoStaat().aan = !!aan; save(); return autoStaat().aan; }
 
   /* Meld een gebeurtenis. ernst: 'info' | 'waarschuwing' | 'kritiek'.
-     meta.bron identificeert de bron (bijv. IP of bucket) voor het samenvoegen. */
-  function meld(type, ernst, tekst, meta) {
+     meta.bron identificeert de bron (bijv. IP of bucket) voor het samenvoegen.
+     De meeste meldingen horen bij een weigering (een foute code, een geweigerde deur), en
+     blijven ook dan staan, met wat de noodrem erop doet: ./db/blijvend.js. */
+  function meld(...melding) { return aanHetEind(() => legVast(...melding)); }
+  function legVast(type, ernst, tekst, meta) {
     ernst = geldig(ernst) ? ernst : 'waarschuwing';
     const arr = lijst();
     const nu = Date.now();
@@ -118,30 +126,30 @@ module.exports = (ctx) => {
 
   // Overzicht voor het bord: open (onafgehandelde) meldingen, tellers per ernst.
   function samenvatting(limiet = 40) {
-    const arr = lijst();
+    const arr = kijk();
     const open = arr.filter(m => !m.afgehandeld);
     return {
       open: open.length,
       kritiek: open.filter(m => m.ernst === 'kritiek').length,
       waarschuwing: open.filter(m => m.ernst === 'waarschuwing').length,
-      autoReactie: autoStaat().aan,
+      autoReactie: autoAan(),
       recent: arr.slice(0, limiet).map(m => ({ id: m.id, type: m.type, ernst: m.ernst,
         tekst: m.tekst, aantal: m.aantal, at: m.at, afgehandeld: m.afgehandeld }))
     };
   }
 
   // Aantal open kritieke meldingen (voor het actiecentrum van de Backoffice).
-  function openKritiek() { return lijst().filter(m => !m.afgehandeld && m.ernst === 'kritiek').length; }
-  function openTotaal() { return lijst().filter(m => !m.afgehandeld).length; }
+  function openKritiek() { return kijk().filter(m => !m.afgehandeld && m.ernst === 'kritiek').length; }
+  function openTotaal() { return kijk().filter(m => !m.afgehandeld).length; }
 
   // De eigenaar handelt een melding af (of alles ineens).
   function handelAf(id) {
-    const arr = lijst();
+    const arr = kijk();
     let n = 0;
     for (const m of arr) if ((!id || m.id === id) && !m.afgehandeld) { m.afgehandeld = true; m.afgehandeldAt = new Date().toISOString(); n++; }
     if (n) save();
     return n;
   }
 
-  return { meld, samenvatting, handelAf, openKritiek, openTotaal, zetAuto, autoAan: () => autoStaat().aan, zetIsoleer: (fn) => { isoleerBron = fn; } };
+  return { meld, samenvatting, handelAf, openKritiek, openTotaal, zetAuto, autoAan, zetIsoleer: (fn) => { isoleerBron = fn; } };
 };

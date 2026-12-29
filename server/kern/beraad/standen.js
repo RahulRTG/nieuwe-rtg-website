@@ -22,7 +22,7 @@ const KEUZES = Object.freeze(['voor', 'tegen', 'onthouding']);
 /* Wat een lid kan inbrengen. Drie lijsten, en geen ervan krimpt ooit: een
    bezwaar verdwijnt niet als het voorstel wordt aangenomen (bedrijf/besluit.js
    regel 3), en intrekken is een markering en geen verwijdering. */
-const SOORTEN = Object.freeze({ inbreng: 'inbreng', bezwaar: 'bezwaren', 'open-punt': 'openPunten' });
+const SOORTEN = Object.freeze({ __proto__: null, inbreng: 'inbreng', bezwaar: 'bezwaren', 'open-punt': 'openPunten' });
 
 /* De eindstanden. Gesloten: er is geen "anders". `geen-besluit` is een
    volwaardige uitkomst en geen fout -- het quorum is niet gehaald, en dat hoort

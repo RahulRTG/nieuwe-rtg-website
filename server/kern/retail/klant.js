@@ -1,5 +1,6 @@
 /* Retail (deelmodule): het klantprofiel (maten, notities, wishlist), apart leggen, de paskamer en styling.
    Krijgt de gedeelde context een keer bij het opstarten vanuit kern/retail.js. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { db, save, crypto, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
     ledenPrijs, gidsHaal, meldWachtlijst, MATEN, SEIZOENEN,
@@ -13,7 +14,7 @@ module.exports = (ctx) => {
   }
   function klantProfiel(s, key) {
     const codenaam = (gidsHaal(key) || {}).codename || null;
-    const rec = (s.klanten && s.klanten[key]) || { maten: {}, voorkeuren: '', wishlist: [], notities: [], historie: [] };
+    const rec = eigenVeld(s.klanten, key) || { maten: {}, voorkeuren: '', wishlist: [], notities: [], historie: [] };
     const besteed = (rec.historie || []).reduce((n, h) => n + (h.bedrag || 0), 0);
     return {
       key, codenaam,

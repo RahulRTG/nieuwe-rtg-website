@@ -96,7 +96,7 @@ module.exports = (ctxIn) => {
   const ctx = {
     db, save: paySave, economischeBoekingEenmaal, bewerkCollectie, crypto, betaal, schoon, nu, d,
     saldi, grootboek, klompjes, saldiKijk, grootboekKijk, klompjesKijk,
-    rekLid, rekPartner, saldoVan, id, metIdem, boek, boekAsync, geldModus, zorgSaldo, betaalMetDekking, seintje, bestaatLid, vrijgavePoort,
+    rekLid, rekPartner, saldoVan, id, metIdem, boek, boekAsync, boekBekend, geldModus, zorgSaldo, betaalMetDekking, seintje, bestaatLid, vrijgavePoort,
     betaaldienstKosten: betaaldienstKosten || (() => 0), waarde, accounts,
     opdrachten: betaalOpdrachten,
     MIN_CENTEN, MAX_CENTEN, KASCODE_MS, KASCODE_MAX,

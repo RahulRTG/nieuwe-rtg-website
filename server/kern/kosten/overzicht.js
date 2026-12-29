@@ -29,6 +29,7 @@
 
 const { SOORTEN, soort, gemeten, plafond, GRAAD } = require('./soorten');
 const { ontleed } = require('./haak');
+const { eigenVeld } = require('../util');
 
 /* Het einde van een maand als ISO-achtige string. De 31e bestaat niet in elke
    maand, en dat mag hier: deze waarde wordt alleen VERGELEKEN met een echte
@@ -114,7 +115,7 @@ module.exports = (ctx) => {
   function voorDrager(periode, drager, alVerdeeld) {
     const p = meter.periodeVan(periode);
     const directe = directeRegels(p, drager);
-    const verdeeld = alVerdeeld ? (alVerdeeld[drager] || [])
+    const verdeeld = alVerdeeld ? (eigenVeld(alVerdeeld, drager) || [])
       : (ctx.toerekening ? ctx.toerekening.verdeeldVoor(p, drager) : []);
     const millicenten = directe.reduce((a, r) => a + (r.millicenten || 0), 0);
     const verdeeldeCenten = verdeeld.reduce((a, r) => a + (r.centen || 0), 0);

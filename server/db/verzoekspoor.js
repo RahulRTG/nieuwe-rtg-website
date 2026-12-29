@@ -47,6 +47,7 @@
 
 const context = require('./verzoekcontext');
 const vak = require('./verzoekvak');
+const { eigenWerk, eigenWerkElders } = require('./verzoekwijziging');
 const keten = require('../lib/keten');
 
 /* De auditcollecties van de werkkopie. Een collectie hoort hier als een
@@ -88,7 +89,9 @@ function voorVroegeCommit(collecties, ruw) {
     wijzigingen.push({ sleutel, basisBestaat: s.basisBestaat, basisJson: s.basisJson,
       waardeBestaat: bestaat, waardeJson });
   }
-  return { wijzigingen, verwacht, geschreven: false, ctx };
+  // `eigen`: wat het verzoek al in de geraakte collecties zelf had gezet (./verzoekwijziging.js)
+  return { wijzigingen, verwacht, geschreven: false, ctx, eigen: eigenWerk(ctx, geraakt), eigenMee: false,
+    elders: () => eigenWerkElders(ctx, [...geraakt, ...SPOREN]) };
 }
 
 /* Na de vroege commit: wat er mee is gecommit, laat de werkkopie los, zodat

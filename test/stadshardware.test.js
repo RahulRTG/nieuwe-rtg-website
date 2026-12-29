@@ -187,7 +187,8 @@ test('updates dragen een handtekening die de doos zelf kan narekenen, en sabotag
   const tech = await (await fetch(base + '/api/techniek/inloggen', { method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ login: 'roellie.i@gmail.com', wachtwoord: 'Imran' }) })).json();
   const status = await (await fetch(base + '/api/techniek/status', { headers: { Authorization: 'Bearer ' + tech.token } })).json();
-  assert.ok(JSON.stringify(status.beveiliging).includes('stadsdoos-sabotage'), 'en het staat als beveiligingsmelding op het technische bord');
+  const alarm = status.beveiliging.recent.find(m => m.type === 'stadsdoos-sabotage');
+  assert.equal(alarm && alarm.ernst, 'kritiek', 'en het staat als alarm op het technische bord');
 });
 
 /* ---------------- 5. De noodkaart ----------------

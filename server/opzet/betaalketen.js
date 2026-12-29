@@ -22,7 +22,10 @@ const betaalWaarheid = require('../kern/betaalwaarheid')({
   ververs: bewerkCollectie ? () => {
     if (require('../db/verzoekcontext').huidige()?.open) return;
     return bewerkCollectie({ betaalWaarheid: 'kaart' }, bewerkCollectie.alleenVerversen || (() => {}));
-  } : undefined
+  } : undefined,
+  // Vast voordat de bank wordt gebeld, en zodra zij antwoordt (../kern/betaalwaarheid/start.js).
+  // `keur` mag daarbij nog nee zeggen, op de stand die op dat moment vaststaat (../kern/betaalwaarheid/bron.js).
+  vast: keur => require('../db/blijvend').nuVast(bewerkCollectie, { betaalWaarheid: 'kaart', betaalWaarheidMeldingen: 'kaart' }, keur)
 });
 const betaalRegie = require('../kern/betaalregie')({
   d: () => db.data, save, betaal, env, nu,

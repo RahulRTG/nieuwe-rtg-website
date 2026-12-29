@@ -34,6 +34,13 @@ test('getypeerde lijst en kaart delen één save; de stringinterface blijft geli
   assert.deepEqual(f.db.data.legacy, { x: 1 }); assert.equal(saves, 2);
 });
 
+test('alleen verversen kost op een los proces niets: niemand anders schrijft, dus er wordt niets gekopieerd', () => {
+  const kast = { toJSON: () => assert.fail('hier hoort geen kopie van gemaakt te worden') };
+  const f = fixture({ ontvangsten: kast }, () => assert.fail('en er valt niets te bewaren'));
+  assert.equal(f.bewerk({ ontvangsten: 'kaart' }, f.bewerk.alleenVerversen), undefined);
+  assert.equal(f.db.data.ontvangsten, kast);
+});
+
 test('JSON bevestigt een expliciete commit en herhaling via de duurzame schrijver', () => {
   const db = { data: {}, writable: true }; let gewone = 0, duurzame = 0;
   const bewerk = maak({ store: 'json', db, save: () => { gewone++; }, saveDuurzaam: () => {
@@ -413,7 +420,9 @@ test('fysieke vergelijking: publieke PG-montage houdt alleen de bewezen vergelij
         f.los(); assert.equal(await bewerk(paarType, () => 'verder', paarOpties()), 'verder');
         assert.deepEqual(fouten, []);
       } else {
-        assert.deepEqual(fouten, [{ e, pad: 'collectietransactie' }]); assert.equal(gezond, false);
+        // Een worp van de bewerker zelf, na een bevestigde ROLLBACK, is geen storing: de aanroeper krijgt hem, meer niet.
+        const eigen = grens === 'callbackcode';
+        assert.deepEqual(fouten, eigen ? [] : [{ e, pad: 'collectietransactie' }]); assert.equal(gezond, eigen);
         if (grens === 'bron') assert.equal(e.code, 'COLLECTIE_VERGELIJK_BRON');
         if (grens === 'rollback' || grens === 'callbackcode') assert.equal(e.voorBewerker, false);
         if (grens === 'commit' || grens === 'publicatie') {
@@ -424,7 +433,7 @@ test('fysieke vergelijking: publieke PG-montage houdt alleen de bewezen vergelij
   } finally { state.setRuweData(vorige); }
 });
 
-test('expliciete PG-afwijzing: alleen deze bevestigde rollback houdt de schrijfpoort open', async () => {
+test('expliciete PG-afwijzing: alleen een bevestigde rollback houdt de schrijfpoort open', async () => {
   const state = require('../server/db/state'), vorige = state.getRuweData();
   const afwijzing = require('../server/db/collectie-afwijzing');
   let eerder;
@@ -454,7 +463,9 @@ test('expliciete PG-afwijzing: alleen deze bevestigde rollback houdt de schrijfp
         assert.equal(gezond, true); assert.deepEqual(fouten, []);
         f.los(); assert.equal(await bewerk(paarType, () => 'verder'), 'verder');
       } else {
-        assert.equal(afwijzing.uitkomst(e), null); assert.equal(gezond, false); assert.deepEqual(fouten, [e]);
+        // 'nagebootst' gooide zelf, en dat is bevestigd teruggedraaid: een fout voor de aanroeper, geen storing.
+        const eigen = grens === 'nagebootst';
+        assert.equal(afwijzing.uitkomst(e), null); assert.equal(gezond, eigen); assert.deepEqual(fouten, eigen ? [] : [e]);
       }
     }
   } finally { state.setRuweData(vorige); }
@@ -521,7 +532,7 @@ test('PG-afwijzing: gelijktijdig hergebruik deelt geen bevestigingsstatus', asyn
   assert.equal(b.status, 'rejected'); assert.equal(b.reason, e); assert.equal(afwijzing.uitkomst(e), null);
 });
 
-test('PG-afwijzing: oud resultaat uit callback wordt geen commit en sluit de foutpoort', async () => {
+test('PG-afwijzing: oud resultaat uit callback wordt geen commit, en is geen storing', async () => {
   const state = require('../server/db/state'), vorige = state.getRuweData();
   try {
   const afwijzing = require('../server/db/collectie-afwijzing');
@@ -533,7 +544,7 @@ test('PG-afwijzing: oud resultaat uit callback wordt geen commit en sluit de fou
   });
   state.setRuweData(f.data);
   await assert.rejects(pg.bewerkCollectiePostgres(paarType, s => { s.ontvangst.k.stand = 99; return oud; }), /geen eerdere afwijzingsuitkomst/);
-  assert.equal(fouten.length, 1); assert.equal(f.calls.includes('COMMIT'), false);
+  assert.equal(fouten.length, 0); assert.equal(f.calls.includes('COMMIT'), false);
   assert.equal(f.calls.filter(s => s.startsWith('INSERT')).length, 0); assert.ok(f.calls.includes('ROLLBACK'));
   } finally { state.setRuweData(vorige); }
 });

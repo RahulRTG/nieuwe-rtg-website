@@ -25,6 +25,7 @@
    precies de kanalen die verhuisd waren niet meer -- en dat is de stilste fout
    van allemaal: een zoekopdracht die niets vindt ziet er hetzelfde uit als een
    zoekopdracht zonder treffers. */
+const { kanSleutel } = require('../util');
 module.exports = ({ db, save, bijeen, inBundel, socialConnecties, dmSleutel, codenaamVan, rtmail, overheid, anthropic, commDm, commWerk }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/berichten', bezit: { berichtVlaggen: 'kaart' } });
   const DM = () => (typeof commDm === 'function' ? commDm() : null);
@@ -50,7 +51,7 @@ module.exports = ({ db, save, bijeen, inBundel, socialConnecties, dmSleutel, cod
     const v = V();
     const rij = v[mij] = v[mij] || {};
     const k = String(id || '').slice(0, 120);
-    if (!k) throw new Error('Welk gesprek?');
+    if (!k || !kanSleutel(k)) throw new Error('Welk gesprek?');
     rij[k] = rij[k] || {};
     if (aan) rij[k][vlag] = true; else delete rij[k][vlag];
     if (!Object.keys(rij[k]).length) delete rij[k];

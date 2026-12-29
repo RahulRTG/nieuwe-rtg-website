@@ -10,7 +10,7 @@
 module.exports = (kern) => {
   const { app, crypto, db, logActivity, pickupCode, save, schoon, sseToSupplier, supplierAuth } = kern;
 
-  const DERVING = { verspil: 'verspilling', breuk: 'breuk', eigen: 'eigen gebruik', repro: 'repro/herdruk' };
+  const DERVING = { __proto__: null, verspil: 'verspilling', breuk: 'breuk', eigen: 'eigen gebruik', repro: 'repro/herdruk' };
   const { omzetdag: od, omzetdagVan: odv } = require('../../../kern/tijdzone'), nuIso = () => require('../../../lib/klok').datum().toISOString();
   const lijst = (bak, code) => (db.data[bak] = db.data[bak] || {}, db.data[bak][code] = db.data[bak][code] || []);
   const leesItems = (body) => (Array.isArray(body.items) ? body.items : []).slice(0, 40)
@@ -59,7 +59,7 @@ module.exports = (kern) => {
 
      RETOUR_ZELF is de standaard; de zaak kan hem verlagen of verhogen met
      kassa.retourGrens (manager-instelling, zie ./modus.js). Nul betekent:
-     altijd de manager. De manager zelf heeft geen grens -- die IS de grens. */
+     altijd de manager. De manager zelf heeft geen grens. */
   app.post('/api/supplier/kassa/retour', supplierAuth, (req, res) => {
     const items = leesItems(req.body);
     if (!items.length) return res.status(400).json({ error: 'Zet eerst op de bon wat er terugkomt.' });
@@ -106,11 +106,11 @@ module.exports = (kern) => {
     res.json({ ok: true, bon });
   });
 
-  /* Het dagrapport (X): vandaag in een oogopslag, ook per kassa. */
+  /* Het dagrapport (X): vandaag, ook per kassa. */
   app.post('/api/supplier/kassa/dagrapport', supplierAuth, (req, res) => {
     const dag = od(req.supplier);
     const sales = (db.data.posSales[req.supplier.code] || []).filter(x => odv(req.supplier, x.at) === dag);
-    const perMethode = {}, perKassa = {}, openstaandGezet = {};
+    const perMethode = {}, perKassa = { __proto__: null }, openstaandGezet = {};
     let omzet = 0, retouren = 0, retourBedrag = 0, kortingen = 0;
     for (const s of sales) {
       /* `kamer` en `tafel` zijn geen betaling maar UITSTEL: die post komt bij de

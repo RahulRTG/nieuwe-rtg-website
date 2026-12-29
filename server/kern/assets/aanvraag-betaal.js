@@ -1,15 +1,15 @@
-/* RTG Shared Assets, deelbestand "aanvraag-betaal": stap 3 en 4 van de
-   aanvraag (./aanvraag.js) -- na goedkeuring betalen via de betaalwaarheid,
-   de tickets pas na een definitieve betaling en precies een keer, en herroepen
-   dat alleen zegt wat waar is. Apart van ./aanvraag.js om de 10 kB. */
+/* RTG Shared Assets, stap 3 en 4 van de aanvraag (./aanvraag.js): na goedkeuring
+   betalen via de betaalwaarheid, de tickets pas na een definitieve betaling en
+   precies een keer, en herroepen dat alleen zegt wat waar is. */
 'use strict';
 const tijdzone = require('../tijdzone');
+const { werkStaat } = require('../../db/blijvend');
 
 module.exports = (ctx, { lijst, publiek, SOORT }) => {
   const { ticketsVoor, geefTicketsUit, save, crypto, notify, betaalWaarheid, nu, objectVan, ticketWaarde, kasAdd, binnenBedenktijd,
     bezetVan, UREN_PER_TICKET, JAREN_GELDIG, BEDENKTIJD_DAGEN, TICKETS_PER_OBJECT } = ctx;
 
-  /* Stap 4: de tickets, precies een keer, alleen na een definitieve betaling. */
+  /* Stap 4: de tickets, precies een keer. */
   function maakTickets(x) {
     if (x.status === 'betaald') return;
     const vervalt = new Date(); vervalt.setUTCFullYear(vervalt.getUTCFullYear() + JAREN_GELDIG);
@@ -30,24 +30,22 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
   if (betaalWaarheid) betaalWaarheid.registreerAfhandeling(SOORT, async (w) => {
     const x = lijst().find(y => y.id === (w.context && w.context.aanvraagId));
     if (!x) throw new Error('De aanvraag bij deze betaling bestaat niet.');
-    // Ticketuitgifte kan in RAM staan na een mislukte eigenaarsave.
-    // Bevestig dezelfde opslag opnieuw zonder tickets of kas te verdubbelen.
-    if (x.status === 'betaald') { save(); return; }
-    if (x.status === 'goedgekeurd' || x.status === 'betaling-loopt') maakTickets(x);
+    // Na een mislukte save kan de uitgifte in RAM staan: bewaar, verdubbel niets.
+    if (x.status === 'betaald') {
+      if (x.betalingId !== w.id) throw new Error('Deze aanvraag is al met een andere betaling voldaan.'); // open voor een mens
+      save(); return;
+    }
+    if (x.status === 'goedgekeurd' || x.status === 'betaling-loopt') { x.betalingId = w.id; maakTickets(x); }
   });
 
-  /* `idem`: een sleutel per betaalpoging van het scherm. Een lopende of geslaagde
-     betaling start nooit opnieuw; alleen na een weigering mag een nieuwe poging. */
+  /* `idem`: een sleutel per betaalpoging van het scherm; alleen na een weigering een nieuwe. */
   async function betaal(sess, id, idem) {
     const x = lijst().find(y => y.id === String(id || '') && y.key === sess.key);
     if (!x) return { status: 404, error: 'Aanvraag niet gevonden.' };
-    if (x.status === 'betaald') {
-      save();
-      return { ok: true, aanvraag: publiek(x), herhaald: true };
-    }
+    if (x.status === 'betaald') { save(); return { ok: true, aanvraag: publiek(x), herhaald: true }; }
     if (!['goedgekeurd', 'betaling-loopt'].includes(x.status)) return { status: 409, error: x.status === 'aangevraagd' ? 'Een mens van RTG beoordeelt deze aanvraag nog; betalen kan daarna.' : 'Deze aanvraag kan niet (meer) betaald worden.' };
     if (!betaalWaarheid) return { status: 503, error: 'De betaalwaarheid is niet aangesloten; er is niets afgeschreven.' };
-    // de pool is 300: tickets en lopende betalingen van anderen tellen mee, en vol is vol VOOR er geld gaat
+    // lopende betalingen van anderen tellen mee, en vol is vol VOOR er geld gaat
     const loopt = lijst().filter(y => y !== x && y.assetId === x.assetId && y.status === 'betaling-loopt').reduce((n, y) => n + y.aantal, 0);
     if (x.aantal > TICKETS_PER_OBJECT - bezetVan(x.assetId).length - loopt) return { status: 409, error: 'Uitverkocht sinds uw aanvraag. Er is niets afgeschreven; zet u op de wachtlijst.' };
     const vorige = x.betalingId && betaalWaarheid.van(x.betalingId);
@@ -58,9 +56,18 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
         idem: SOORT + ':' + x.id + ':' + (typeof idem === 'string' && idem ? idem.slice(0, 80) : 'eerste'),
         centen: x.totaalCenten, valuta: 'eur', context: { aanvraagId: x.id } });
     } catch (e) { return { status: 409, error: e.message }; }
+    const eerst = { betalingId: x.betalingId, status: x.status };
     x.betalingId = w.id; x.status = x.status === 'goedgekeurd' ? 'betaling-loopt' : x.status; save();
-    try { await betaalWaarheid.begin(w.id, { omschrijving: 'RTG Shared Assets · ' + x.assetNaam }); }
-    catch (e) { return { status: 502, betalingId: w.id, error: 'De betaling gaf geen uitsluitsel. Betaal niet opnieuw: RTG zoekt het na met dezelfde sleutel.' }; }
+    let fout = null;
+    try { await betaalWaarheid.begin(w.id, { omschrijving: 'RTG Shared Assets · ' + x.assetNaam, enkel: [] }); }
+    catch (e) { fout = e; }
+    if (fout && fout.code === 'BETAALBRON_BEZET') { // een ander scherm was eerder
+      Object.assign(x, eerst); save();
+      return { status: 409, error: 'Voor deze aanvraag loopt al een betaling. Betaal niet opnieuw.' };
+    }
+    // er loopt geld: de aanvraag onthoudt haar betaling, ook bij een nee; halve uitgifte gaat terug
+    if (!fout || fout.code !== 'BETAAL_AFHANDELING_MISLUKT') werkStaat();
+    if (fout) return { status: 502, betalingId: w.id, error: 'De betaling gaf geen uitsluitsel. Betaal niet opnieuw: RTG zoekt het na met dezelfde sleutel.' };
     const r = betaalWaarheid.van(w.id) || {};
     if (x.status === 'betaald') return { ok: true, aanvraag: publiek(x) };
     if (r.status === 'GEWEIGERD' || r.status === 'GEANNULEERD') {
@@ -70,14 +77,13 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
     return { status: 402, pending: true, betalingId: w.id, error: r.status === 'CONTROLE_NODIG' ? 'De betaling ligt bij RTG ter controle. Betaal niet opnieuw.' : 'De betaling wacht op bevestiging; uw tickets komen pas daarna.' };
   }
 
-  /* De stand van DEZE terugbetaling, niet van de hele betaling: bij meer tickets
-     onder een betaling zegt "gedeeltelijk terugbetaald" niets over dit ticket.
-     De reden draagt het ticket-id en wijst zo de eigen opdracht aan. */
+  /* De stand van DEZE terugbetaling; de reden draagt het ticket-id. Zag een mens dat het geld niet terug is, en
+     is dat afgerond, dan telt die opdracht niet meer. */
   const redenVan = (t) => 'Herroeping ticket ' + t.id + ' ' + t.assetNaam;
   function terugStand(t) {
     const r = t.betalingId && betaalWaarheid && betaalWaarheid.van(t.betalingId);
-    const op = r && (r.terugbetaalOpdrachten || []).find(o => o.reden === redenVan(t).slice(0, 120));
-    return op ? op.status : null;
+    const op = r && (r.terugbetaalOpdrachten || []).filter(o => o.reden === redenVan(t).slice(0, 120)).pop();
+    return op && !betaalWaarheid.terugVrij(t.betalingId, op) ? op.status : null;
   }
   function rondAf(t) {
     const a = objectVan(t.assetId);
@@ -86,14 +92,12 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
     save();
     return { ok: true, terug: t.prijs, ticket: t, let: 'De koopsom van € ' + t.prijs + ' is terugbetaald.' };
   }
-  /* Een terugbetaling die later bevestigd wordt (webhook, veegronde) rondt de
-     herroeping af zodra het lid kijkt. */
+  /* Een terugbetaling die later bevestigd wordt, rondt de herroeping af zodra het lid kijkt. */
   function bijwerken(key) {
     for (const t of ticketsVoor(key)) if (t.status === 'herroep-loopt' && terugStand(t) === 'BEVESTIGD') rondAf(t);
   }
 
-  /* Herroepen: een open aanvraag sluiten, of een betaald ticket binnen de
-     bedenktijd terugbetalen via de betaalwaarheid. Alleen wat waar is. */
+  /* Herroepen: een open aanvraag sluiten, of een betaald ticket binnen de bedenktijd terugbetalen. */
   async function assetHerroep(sess, codenaam, idIn) {
     const id = String(idIn || '');
     const x = lijst().find(y => y.id === id && y.key === sess.key);
@@ -110,16 +114,19 @@ module.exports = (ctx, { lijst, publiek, SOORT }) => {
       if (s === 'CONTROLE_NODIG') return { status: 409, error: 'De terugbetaling ligt bij RTG ter controle; er is nog niets teruggekomen. Uw ticket blijft staan tot dat besloten is.' };
     } else if (!binnenBedenktijd(t)) return { status: 409, error: 'De bedenktijd van ' + BEDENKTIJD_DAGEN + ' dagen is voorbij. Uitstappen kan (voor de Asset-smaak) via de wachtlijst of de terugkoop.' };
     if (!t.betalingId || !betaalWaarheid) return { status: 409, error: 'Bij dit ticket hoort geen bevestigde betaling; er valt niets terug te betalen. Het kantoor kijkt ernaar.' };
+    let gestart = true;
     try { await betaalWaarheid.terugbetalen(t.betalingId, { centen: t.prijs * 100, reden: redenVan(t), idem: 'herroep-' + t.id }); }
     catch (e) {
       // staat de opdracht vast maar antwoordde de bank niet, dan loopt hij; anders is hij niet gestart
       if (!terugStand(t)) return { status: 409, error: 'De terugbetaling is niet gestart: ' + String(e && e.message || e) + ' Uw ticket blijft staan.' };
+      gestart = !(e && e.nietVerstuurd); // de herroeping staat hoe dan ook vast
     }
     const s = terugStand(t);
     if (s === 'BEVESTIGD') return rondAf(t);
-    if (s === 'CONTROLE_NODIG') { t.status = 'herroep-loopt'; save(); return { status: 409, error: 'De terugbetaling ligt bij RTG ter controle; er is nog niets teruggekomen.' }; }
+    if (s === 'CONTROLE_NODIG') { t.status = 'herroep-loopt'; save(); werkStaat(); return { status: 409, error: 'De terugbetaling ligt bij RTG ter controle; er is nog niets teruggekomen.' }; }
     t.status = 'herroep-loopt'; save();
-    return { ok: true, pending: true, ticket: t, let: 'De terugbetaling van € ' + t.prijs + ' loopt; u hoort het zodra de bank haar bevestigt.' };
+    return { ok: true, pending: true, ticket: t, let: 'De terugbetaling van € ' + t.prijs + (gestart ? ' loopt; u hoort het zodra de bank haar bevestigt.'
+      : ' is nog niet verstuurd. Uw herroeping staat vast; vraag het later nog eens.') };
   }
 
   return { betaal, assetHerroep, bijwerken };

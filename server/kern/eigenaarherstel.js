@@ -36,7 +36,8 @@ const WACHTTIJD_MS = 7 * 24 * 60 * 60 * 1000;   // zeven dagen; zie EIGENAAR.md 
 const POGING_MAX = 5;                            // foute quorumpogingen voor het slot dichtvalt
 const SLOT_MS = 60 * 60 * 1000;
 
-module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) => {
+module.exports = ({ db, save, bewerkCollectie, log, beveiligVan, mailVan, eigenaarEmail, nu }) => {
+  if (typeof bewerkCollectie !== 'function') throw new Error('eigenaarherstel vereist bewerkCollectie');
   const klok = () => (typeof nu === 'function' ? nu() : Date.now());
 
   /* De opslag loopt via ./eigencollectie.js en niet rechtstreeks over db.data:
@@ -57,8 +58,8 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
   const lees = () => eigen.kijk('eigenaarHerstel');
   const ingericht = () => !!lees().verifier;
 
-  const { meld, mailStart } = require('./eigenaarherstel-meldingen')({
-    log, beveiligVan, mailVan, eigenaarEmail, herstelstand, klok
+  const { meld, waarschuw, noteer, mailStart } = require('./eigenaarherstel-meldingen')({
+    log, beveiligVan, mailVan, eigenaarEmail, klok
   });
 
   /* INRICHTEN. Munt drie delen en bewaart alleen de verifier. De delen komen
@@ -71,38 +72,46 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
     const m = quorum.munt();
     s.verifier = m.verifier;
     s.ingerichtOp = new Date(klok()).toISOString();
-    if (s.lopend) { s.lopend = null; meld('eigenaarherstel-afgebroken-door-inrichting', 'kritiek',
+    if (s.lopend) { s.lopend = null; meld(s, 'eigenaarherstel-afgebroken-door-inrichting', 'kritiek',
       'Een lopend eigenaarsherstel is afgebroken doordat het quorum opnieuw is ingericht.'); }
     s.pogingen = 0; s.slotTot = 0;
-    meld('eigenaarherstel-ingericht', 'kritiek',
+    meld(s, 'eigenaarherstel-ingericht', 'kritiek',
       'Er is een nieuw herstelquorum voor het eigenaarsaccount ingericht. De drie delen zijn eenmalig ' +
       'getoond; het oude quorum werkt niet meer.');
     save();
     return { ok: true, delen: m.delen, wachttijdDagen: Math.round(WACHTTIJD_MS / 86400000) };
   }
 
+  /* EEN PAAR NAKIJKEN: het slot, het paar en de tel in EEN eigen stap. Anders leest ieder van
+     veertig pogingen tegelijk "nog niet dicht". De stap blijft staan bij een weigering. */
+  async function keurPaar(deelA, deelB, zin, telt) {
+    const uit = await bewerkCollectie('eigenaarHerstel', s => {
+      if (telt && s.slotTot && klok() < s.slotTot) return 'dicht';
+      if (quorum.quorumKlopt(deelA, deelB, s.verifier)) { if (telt && s.pogingen) s.pogingen = 0; return 'goed'; }
+      noteer(s, 'eigenaarherstel-mislukt');
+      if (telt) {
+        s.pogingen = (s.pogingen || 0) + 1;
+        if (s.pogingen >= POGING_MAX) { s.slotTot = klok() + SLOT_MS; s.pogingen = 0; }
+      }
+      return 'fout';
+    });
+    if (uit === 'goed') return null;
+    if (uit === 'dicht') return { status: 429, error: 'Te veel pogingen. Probeer het later opnieuw.' };
+    waarschuw('eigenaarherstel-mislukt', 'kritiek', zin);
+    return { status: 401, error: 'Dit paar delen klopt niet.' };
+  }
+
   /* STARTEN. Twee delen. Bij een geldig paar begint de wachttijd; bij een fout
      paar telt de poging en valt het slot na POGING_MAX dicht. Het antwoord is
      in beide gevallen even karig -- of een quorum bestond, is zelf informatie. */
-  function start(deelA, deelB) {
+  async function start(deelA, deelB) {
     if (!ingericht()) return { status: 404, error: 'Er is geen herstelweg ingericht voor dit platform.' };
+    const nee = await keurPaar(deelA, deelB, 'Mislukte poging om het eigenaarsaccount te herstellen met een onjuist quorum.', true);
+    if (nee) return nee;
     const s = herstelstand();
-    if (s.slotTot && klok() < s.slotTot)
-      return { status: 429, error: 'Te veel pogingen. Probeer het later opnieuw.' };
-
-    if (!quorum.quorumKlopt(deelA, deelB, s.verifier)) {
-      s.pogingen = (s.pogingen || 0) + 1;
-      if (s.pogingen >= POGING_MAX) { s.slotTot = klok() + SLOT_MS; s.pogingen = 0; }
-      meld('eigenaarherstel-mislukt', 'kritiek',
-        'Mislukte poging om het eigenaarsaccount te herstellen met een onjuist quorum.');
-      save();
-      return { status: 401, error: 'Dit paar delen klopt niet.' };
-    }
-
-    s.pogingen = 0;
     if (s.lopend) return { status: 200, ok: true, klaarOp: s.lopend.klaarOp, alLopend: true };
     s.lopend = { gestartOp: new Date(klok()).toISOString(), klaarOp: new Date(klok() + WACHTTIJD_MS).toISOString() };
-    meld('eigenaarherstel-gestart', 'kritiek',
+    meld(s, 'eigenaarherstel-gestart', 'kritiek',
       'Er is een herstel van het eigenaarsaccount gestart met een geldig quorum. Het wordt pas op ' +
       s.lopend.klaarOp + ' bruikbaar. Bent u dit niet zelf: breek het af met een van uw passkeys.');
     mailStart(s.lopend.klaarOp);
@@ -116,7 +125,7 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
     if (!lees().lopend) return { status: 404, error: 'Er loopt geen herstel.' };
     const s = herstelstand();
     s.lopend = null;
-    meld('eigenaarherstel-afgebroken', 'kritiek',
+    meld(s, 'eigenaarherstel-afgebroken', 'kritiek',
       'Een lopend herstel van het eigenaarsaccount is afgebroken met een passkey van de eigenaar.');
     save();
     return { status: 200, ok: true };
@@ -126,27 +135,23 @@ module.exports = ({ db, save, log, beveiligVan, mailVan, eigenaarEmail, nu }) =>
      aanvrager ze een week later nog heeft -- en de wachttijd moet om zijn.
      Geeft een eenmalig venster terug waarin een nieuwe passkey mag worden
      geregistreerd; de route doet dat registreren, niet dit bestand. */
-  function voltooi(deelA, deelB) {
+  async function voltooi(deelA, deelB) {
     if (!ingericht()) return { status: 404, error: 'Er is geen herstelweg ingericht voor dit platform.' };
-    const s = herstelstand();
     /* EERST HET QUORUM EN PAS DAARNA DE STAND, en die volgorde is geen smaak.
        Andersom antwoordt een FOUT paar met "er loopt geen herstel" en met "de
        wachttijd loopt nog" -- en dan is deze route een orakel waarmee iemand
        zonder enig deel kan aflezen of er een herstel loopt en hoe ver het is.
        Nu krijgt een fout paar altijd hetzelfde antwoord. */
-    if (!quorum.quorumKlopt(deelA, deelB, s.verifier)) {
-      meld('eigenaarherstel-mislukt', 'kritiek',
-        'Mislukte poging om een lopend eigenaarsherstel te voltooien met een onjuist quorum.');
-      save();
-      return { status: 401, error: 'Dit paar delen klopt niet.' };
-    }
+    const nee = await keurPaar(deelA, deelB, 'Mislukte poging om een lopend eigenaarsherstel te voltooien met een onjuist quorum.', false);
+    if (nee) return nee;
+    const s = herstelstand();
     if (!s.lopend) return { status: 409, error: 'Er loopt geen herstel. Start er eerst een.' };
     if (klok() < Date.parse(s.lopend.klaarOp))
       return { status: 425, error: 'De wachttijd loopt nog.', klaarOp: s.lopend.klaarOp };
 
     s.lopend = null;
     s.venster = { tot: klok() + 15 * 60 * 1000 };
-    meld('eigenaarherstel-voltooid', 'kritiek',
+    meld(s, 'eigenaarherstel-voltooid', 'kritiek',
       'Een herstel van het eigenaarsaccount is voltooid. Er kan vijftien minuten lang een nieuwe ' +
       'passkey worden gezet; alle bestaande sessies zijn ongeldig gemaakt.');
     save();

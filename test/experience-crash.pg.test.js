@@ -22,7 +22,8 @@ for (const fase of ['voor-commit', 'na-commit']) {
       contextId: boot.currentContext.id,
       parameters: { world: 'work', attentionId: boot.projection.attention[0].id } }, null, () => null);
     assert.equal(preview.ok, true);
-    await h.bewerkCollectie({ experiencePlatform: 'kaart' }, () => null, { duurzaam: true });
+    // buiten een verzoek legt niemand de preview vast, en een stap die niets doet ook niet: hier uitdrukkelijk
+    await h.bewerkCollectie({ experiencePlatform: 'kaart' }, () => null, { duurzaam: true, nuVast: true });
     const voor = JSON.parse(JSON.stringify(h.db.data.experiencePlatform));
     const body = { previewId: preview.preview.id, confirmed: true, idempotencyKey: 'crash-pg-001' };
     child = fork(path.join(__dirname, 'lib/experience-pg-worker.js'), [], {

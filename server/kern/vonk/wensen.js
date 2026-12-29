@@ -58,7 +58,7 @@
 
 const { GEWICHTEN, ZICHT, ASSEN } = require('./assen');
 
-const AS = Object.fromEntries(ASSEN.map(a => [a.id, a]));
+const AS = { __proto__: null, ...Object.fromEntries(ASSEN.map(a => [a.id, a])) };
 const magWaarde = (asId, v) => !!(AS[asId] && AS[asId].opties.some(o => o[0] === v));
 const labelVan = (asId, v) => { const o = AS[asId] && AS[asId].opties.find(x => x[0] === v); return o ? o[1] : v; };
 

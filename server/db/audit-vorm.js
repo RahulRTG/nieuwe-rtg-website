@@ -42,8 +42,9 @@ Waarde.prototype = GEEN;
    Reflect.ownKeys en [[Prototype]] naast die uit een verse vm-realm (iedere
    globale constructor die zij kent, %TypedArray%, iterators, generators;
    INGEBOUWD, diep bevroren): een sleutel erbij of weg, of een schakel erbij,
-   is niet ongemoeid, ook als het al zo was bij het laden. Niet gezien: een
-   vervangen waarde onder een bestaande sleutel, en de prototypen van Node
+   is niet ongemoeid, ook als het al zo was bij het laden, op wat
+   lib/voorouderslot.js weghaalt na. Niet gezien: een vervangen waarde
+   onder een bestaande sleutel, en de prototypen van Node
    (Buffer, zlib, crypto, EventEmitter, TextDecoder). Wat decoder en zlib
    geven (./audit-projectie.js), telt alleen als goed gevormde string met de
    som: een getoetste haak daarop laat een lezing hooguit weigeren.
@@ -63,9 +64,9 @@ Waarde.prototype = GEEN;
    relResolveCache); en een haak van voor het laden die een object vangt via
    een [[Set]] in een servermodule buiten de laag (module.exports.X =,
    save.audit/sleutels/bestaande in db/index.js, de exports van
-   db/sqlite-poll.js; bij het laden van db/index.js o.a. audit, sleutels,
-   bestaande, snapshot, externeCollecties, stopVangrail, planVangrail,
-   alleenVerversen, VORMEN, vormenVan, capsVan, heeft, haakAan, profielVan).
+   db/sqlite-poll.js; bij het laden van db/index.js o.a. snapshot,
+   externeCollecties, stopVangrail, planVangrail, alleenVerversen, VORMEN,
+   vormenVan, capsVan, heeft, haakAan, profielVan).
    Die krijgt de objecten van die module en kan elke lezer andere rijen
    geven (probes poll-export, save-audit), ook op de basis. */
 function ingebouwd(namen) {
@@ -87,17 +88,17 @@ let VERS = apply(vm.Script.prototype.runInContext, new vm.Script(`const namen = 
   const l = (${BRON})(namen), p = Object.getPrototypeOf;
   ({ namen, stand: l.map(([n, o]) => [n, Reflect.ownKeys(o), l.findIndex(e => e[1] === p(o))]) })`, Z()),
 [vm.createContext(Z(), Z()), Z()]);
-const HIER = ingebouwd(Array.from(VERS.namen)), STAND = freeze(Array.from(VERS.stand, e => freeze(Array.from(e[1]))));
+const HIER = ingebouwd(Array.from(VERS.namen)), STAND = freeze(Array.from(VERS.stand, e => freeze(Array.from(e[1].filter(k => k !== '__proto__' || k in {})))));
 const INGEBOUWD = freeze(HIER.map((e, j) => freeze({ naam: e[0], proto: e[1], stand: STAND[j],
   ouder: VERS.stand[j][2] < 0 ? null : HIER[VERS.stand[j][2]][1] })));
 const ZELFDE = HIER.length === STAND.length && HIER.every((e, j) => e[0] === VERS.stand[j][0]);
-VERS = null; // de verse realm hoeft niet te blijven
+VERS = null;
 function ongemoeid() {
   if (!ZELFDE) return false;
   for (let j = 0; j < INGEBOUWD.length; j++) {
-    const nu = ownKeys(INGEBOUWD[j].proto), was = INGEBOUWD[j].stand;
-    if (nu.length !== was.length || getPrototypeOf(INGEBOUWD[j].proto) !== INGEBOUWD[j].ouder) return false;
-    for (let i = 0; i < nu.length; i++) if (nu[i] !== was[i]) return false;
+    const { proto, stand, ouder } = INGEBOUWD[j], nu = ownKeys(proto);
+    if (nu.length !== stand.length || getPrototypeOf(proto) !== ouder) return false;
+    for (let i = 0; i < nu.length; i++) if (nu[i] !== stand[i]) return false;
   }
   return true;
 }

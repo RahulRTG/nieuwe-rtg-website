@@ -4,6 +4,7 @@
    een concept). Puur data + functies; de runtime woont in index.js en aiwerk.js. */
 
 const DISCIPLINES = {
+  __proto__: null,
   automotive: { label: 'Automotive', icon: 'ontwerp' },
   jacht:      { label: 'Jachten & boten', icon: 'boot' },
   vliegtuig:  { label: 'Luchtvaart', icon: 'vluchten' },

@@ -113,8 +113,8 @@ module.exports = function maakSqliteAchter(opslag) {
       const r = klant != null ? st.telKlant.get(soort, String(klant)) : st.telAlles.get(soort);
       return Number((r && r.c) || 0);
     },
-    // Met een OFFSET, om dezelfde reden als aan de Postgres-kant: het venster
-    // bijvullen leest verder dan een bladzijde (zie ./topup.js).
+    // Met een OFFSET: het venster bijvullen leest zo nodig verder dan een bladzijde
+    // (zie ./topup.js). Anders bleef de rest van een groot gat in het grootboek staan.
     async recent(soort, limit, offset) {
       verbind();
       return st.recent.all(soort, limit, Math.max(0, Number(offset) || 0)).map(x => x.data);

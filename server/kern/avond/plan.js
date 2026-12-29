@@ -35,6 +35,7 @@
 const SOORTEN = ['eten', 'vervoer', 'uitgaan', 'verblijf', 'thuis'];
 const STATEN = ['voorstel', 'aangevraagd', 'bevestigd', 'mislukt'];
 
+const { eigenVeld } = require('../util');
 module.exports = ({ db, save, crypto, schoon }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/avond/plan', bezit: { avonden: 'kaart' } });
   const nu = () => new Date().toISOString();
@@ -102,7 +103,7 @@ module.exports = ({ db, save, crypto, schoon }) => {
   }
 
   const vanId = (key, id) => {
-    const a = lijst()[String(id || '')];
+    const a = eigenVeld(lijst(), id);
     return a && a.key === key ? a : null;
   };
 

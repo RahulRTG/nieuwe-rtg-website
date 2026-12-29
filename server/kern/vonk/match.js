@@ -6,7 +6,7 @@
    eigen matches, en blokkeren/melden. Krijgt de gedeelde ctx van kern/vonk/index.js. */
 const { plekVan } = require('./vak');
 module.exports = (ctx) => {
-  const { db, save, schoon, id, nu, d, mag, likeVan, codenaamVan, keyVanCodenaam, haversine, niveauVan,
+  const { db, save, bewerkCollectie, schoon, id, nu, d, mag, likeVan, codenaamVan, keyVanCodenaam, haversine, niveauVan,
     reserveerTafel, pay, notify, sseToCustomer, sseToOffice, PRIJS_CENTEN, RTG_CENTEN,
     kenmerkenVan, wanneerMet, optiesVoor, partnerEligible, geblokkeerd, connectionBlocking, Projection, profileMedia, communication } = ctx;
 
@@ -67,8 +67,8 @@ module.exports = (ctx) => {
       datum: planning.date, tijd: planning.time, prijsPP: PRIJS_CENTEN / 100, rtgDeel: RTG_CENTEN / 100 };
   }
 
-  const betaal = require('./payment')({ d, save, nu, geblokkeerd, codenaamVan, pay, reserveerTafel, partnerEligible,
-    notify, PRIJS_CENTEN, RTG_CENTEN });
+  const betaal = require('./payment')({ d, save, bewerkCollectie, nu, geblokkeerd, codenaamVan, pay, reserveerTafel, partnerEligible,
+    notify, sseToOffice, volgendeDatum, PRIJS_CENTEN, RTG_CENTEN });
 
   /* ---- de chatlijn (pas na een match) + blokkeren en melden ---- */
   function bericht(key, mid, tekst, idem) {
@@ -133,6 +133,7 @@ module.exports = (ctx) => {
   }
 
   return { vonkLike: like, vonkBetaal: betaal, vonkBericht: bericht, vonkMijn: mijn, vonkBlokkeer: blokkeer,
+    vonkTeruggaven: () => require('./terugbetaling').vastgelopen(db.data.vonk),
     vonkMeldingen: () => ({ status: 200,
       meldingen: Projection.projectList(Projection.NAMES.BACKOFFICE_SAFETY, d().meldingen.slice(0, 50)) }) };
 };

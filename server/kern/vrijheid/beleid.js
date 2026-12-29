@@ -29,7 +29,7 @@ const LAGEN = Object.freeze(['LEGAL_BASELINE', 'COLLECTIVE_AGREEMENT', 'CONTRACT
 
 /* richting: 'recht' (hoogste wint) | 'grens' (laagste wint) | 'keuze' (de
    laatst gezette laag wint, want een keuze kent geen "meer"). */
-const VARIABELEN = Object.freeze({
+const VARIABELEN = Object.freeze({ __proto__: null,
   'rust.minUurTussenDiensten':    { richting: 'recht', soort: 'getal', over: 'Minimale rust tussen twee diensten, in uren.' },
   'rtgDag.perJaar':               { richting: 'recht', soort: 'getal', over: 'Aantal RTG Days per kalenderjaar.' },
   /* Hoort in LEGAL_BASELINE en wordt door niemand gezet: hoe de wettelijke

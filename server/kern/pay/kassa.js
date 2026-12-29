@@ -12,6 +12,7 @@
    is een andere beweging dan deze: hier geeft een lid een KASSA toestemming, en
    daar betaalt hij zelf. Krijgt de gedeelde ctx van kern/pay/index.js. */
 'use strict';
+const { nuVast } = require('../../db/blijvend');
 
 module.exports = (ctx) => {
   const { crypto, save, nu, d, bewerkCollectie, rekPartner, boekAsync, seintje, betaaldienstKosten, db,
@@ -27,7 +28,8 @@ module.exports = (ctx) => {
     scope: ['kassa.afrekenen'], geldigMs: KASCODE_MS, maxGebruik: 1 });
   const kasBoek = require('./kas-boek')(ctx);
   const claim = require('./kas-claim')({ bak, crypto, nu, stelSamen, zorgSaldo, rekPartner,
-    betaalDelen: kasBoek.betaalDelen, weigering: kasBoek.weigering, waarde, schoon, vrijgavePoort: ctx.vrijgavePoort });
+    betaalDelen: kasBoek.betaalDelen, eersteGeboekt: kasBoek.eersteGeboekt, weigering: kasBoek.weigering, waarde, schoon,
+    vrijgavePoort: ctx.vrijgavePoort });
   /* ./vooraf.js claimt dezelfde codes en boekt langs dezelfde sleutels: een
      bak, een saga, en niet een tweede exemplaar met een eigen wisvlag. */
   Object.assign(ctx, { kasClaim: claim, kasBoek, kasKosten: null });
@@ -64,7 +66,7 @@ module.exports = (ctx) => {
       centen: k, soort: 'betaaldienstkosten', oms: 'Betaaldienstkosten, direct verrekend', ref: 'KC/' + r.claim.id + '/kosten' });
     return { uitkomst: { kosten: k }, kb };
   }
-  function naAfronden(r, u, voor) {
+  async function naAfronden(r, u, voor) {
     const supplierCode = r.claim.supplierCode;
     let kostenStatus = null;
     if (u.kosten > 0) {
@@ -78,19 +80,27 @@ module.exports = (ctx) => {
     let apart = 0;
     try { apart = (ctx.bijOntvangst(supplierCode, u.centen - u.kosten) || {}).apart || 0; } catch (e) { apart = 0; }
     save();
+    /* Dit gebeurt een keer, en de betaling staat al vast. Botst het verzoek hierna nog, dan zou het weg zijn; daarom nu.
+       Lukt dat niet, dan gaat het met het verzoek mee, zoals eerst. */
+    try { await nuVast(bewerkCollectie, { betaaldienstFees: 'lijst', waardeOormerken: 'kaart' }); }
+    catch (e) { console.error('[kassa] de vergoeding van ' + r.claim.id + ' ligt nog niet vast:', (e && e.message) || e); }
     seintje(r.codenaam);
     return { kostenStatus, apartGezet: apart };
   }
 
   ctx.kasKosten = { kosten, naAfronden };
 
-  async function kasInt({ supplierCode, code, centen, oms, idem, genre }) {
+  /* `bon` is het nummer dat de kassa zelf aan deze verkoop gaf. Daarmee weet de claim bij welke bon het geld hoort
+     (./kas-bezit.js), en kan de kassa dat later nog vragen: `kasVanBon`, en `kasNaloop` als er niemand terugkwam.
+     Zonder code maakt kasInt de claim af die deze bon al heeft. `kasKijk` zegt vooraf wat het van een code vindt. */
+  const kasKijk = ({ supplierCode, code, centen }) => claim.kijk({ supplierCode, code, centen: Math.round(Number(centen)) });
+  async function kasInt({ supplierCode, code, centen, oms, idem, genre, bon }) {
     const c = Math.round(Number(centen));
     if (!Number.isFinite(c) || c < ctx.MIN_CENTEN || c > ctx.MAX_CENTEN) return { status: 400, error: 'Vul het bedrag in.' };
     /* Geld verplaatsen vraagt een idem-sleutel (lib/idem.js, `geld`); de claim
        weigert zonder, maar pas NA de codetoets -- een onbekende code blijft 404. */
     return claim.neem({ code, soort: 'kas', supplierCode, centen: c, idem: idem ? String(idem) : null,
-      idemVerplicht: 'rekent een tik af tegen een kascode', genre, oms: oms || 'Kassa' },
+      idemVerplicht: 'rekent een tik af tegen een kascode', genre, oms: oms || 'Kassa', bon: bon ? String(bon) : null },
       { voor: kosten, na: naAfronden });
   }
 
@@ -99,5 +109,6 @@ module.exports = (ctx) => {
      opgebouwd -- een vergoedingenrij hoort er een te zijn. */
   const partner = require('./partner')(Object.assign({}, ctx, { fees }));
 
-  return Object.assign({ kasCode, kasIntrek, kasStand, kasInt }, partner);
+  const kasNaloop = args => claim.naloop(args, { voor: kosten, na: naAfronden });
+  return Object.assign({ kasCode, kasIntrek, kasStand, kasInt, kasKijk, kasVanBon: claim.vanBon, kasNaloop }, partner);
 };

@@ -27,6 +27,7 @@
    is dit bestand niet te beproeven op schrikkeldag, zomertijd of een verlopen
    termijn. Zie server/lib/klok.js. */
 const { datum } = require('../lib/klok');
+const { geeftKlas } = require('./waarneming');
 const { week } = require('../kern/belasting');
 const { teBecijferen } = require('../kern/toetsvoorwaarden');
 const { teBeoordelen } = require('../kern/opdracht');
@@ -71,8 +72,7 @@ module.exports = (sctx) => {
   router.post('/school/belasting/mij', (req, res) => {
     const auth = personeelVan(req, res); if (!auth) return;
     const { sch, p } = auth;
-    const mijn = Object.values(K()).filter(x => x.schoolCode === sch.code &&
-      (x.leraarId === p.id || (x.leraren || []).some(y => y.id === p.id) || (x.waarnemer && x.waarnemer.id === p.id)));
+    const mijn = Object.values(K()).filter(x => x.schoolCode === sch.code && geeftKlas(x, p));
     const stukken = [];
     for (const k of mijn) {
       stukken.push(...stukkenVan(k, true));

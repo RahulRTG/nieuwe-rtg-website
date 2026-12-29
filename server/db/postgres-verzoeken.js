@@ -4,18 +4,19 @@
 
 const context = require('./verzoekcontext');
 const { naAntwoord } = require('../lib/antwoord-einde');
+const { naWeigering } = require('./blijvend');
 /* Fout -> antwoord + serverlog: ./opslagfout.js (raakt geen toestand hier). */
 const { namenVan } = require('./opslagfout');
 
 module.exports = function maakPostgresVerzoeken(o) {
-  const { store, db, state, motor, slot, topUp, extern, basisKlaar } = o;
+  const { store, db, state, motor, slot, extern, basisKlaar } = o;
   let gezond = false, reden = 'PostgreSQL wordt geladen', herstel = null;
-  let timer = null, poging = 0, achtergrondOpen = false;
+  let timer = null, poging = 0;
   /* Onderdrukte gevolgen van de al gesloten poort (zie ongezond). */
   let gevolgen = 0;
   /* Hoeveel er heringelezen moet worden voor de poort open mag (./resync.js):
      onze eigen achtergrondmutatie hoeft niet de hele kast opnieuw te lezen. */
-  const resync = require('./resync')({ state, topUp, extern });
+  const resync = require('./resync')({ state, extern });
   const stromen = new Set();
   const actief = () => store === 'postgres';
   const vrij = p => p === '/api/health' || p === '/api/ready' ||
@@ -57,20 +58,13 @@ module.exports = function maakPostgresVerzoeken(o) {
     sluitStromen(); planHerstel();
   }
 
-
   async function herstelNu() {
     if (!actief()) return true;
     if (herstel) return herstel;
     herstel = slot(async () => {
       const p = motor();
       if (!p) throw new Error('PostgreSQL-motor ontbreekt.');
-      /* Geen HTTP-bevestiging, maar wel als één collectiebundel gecommit. */
-      if (achtergrondOpen) {
-        const w = p.openstaandeWijzigingen(state.getRuweData());
-        if (w.length) await p.commitVerzoek(state.getRuweData(), w);
-        achtergrondOpen = false;
-      }
-      await resync.voer(p);
+      do await resync.herstel(p); while (resync.achtergrondOpen());   // en hierna in een adem open
       gezond = true; reden = null; poging = 0; gevolgen = 0;
       context.voltooiAchtergrond();
       return true;
@@ -83,13 +77,11 @@ module.exports = function maakPostgresVerzoeken(o) {
     } finally { herstel = null; if (!gezond) planHerstel(); }
   }
 
-  function gestart() { if (actief()) { gezond = true; reden = null; poging = 0; gevolgen = 0; if (achtergrondOpen) ongezond(null, 'opstartmutatie'); } }
+  function gestart() { if (actief()) { gezond = true; reden = null; poging = 0; gevolgen = 0; if (resync.achtergrondOpen()) ongezond(null, 'opstartmutatie'); } }
   function achtergrondSave() {
-    /* Pre-ready is de motor al verbonden voor de startupmigraties; een timer/save
-       is dan startdata en geen runtime-incident. */
+    /* Voor ready is een save() startdata en geen runtime-incident. */
     if (!actief() || !motor() || (basisKlaar && !basisKlaar())) return false;
-    achtergrondOpen = true;
-    context.beginAchtergrond();
+    resync.meldAchtergrond();
     ongezond(new Error('mutatie buiten requestcontext'), 'achtergrond');
     return true;
   }
@@ -168,11 +160,10 @@ module.exports = function maakPostgresVerzoeken(o) {
           if (ctx.hardeFout) throw ctx.hardeFout;
           if (!vrij(req.path) && !gezond)
             throw Object.assign(new Error(reden || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' });
-          /* Een redirect kan de succesvolle uitkomst van een mutatie zijn
-             (onder meer de SSO-callbacks). De opslagbeslissing volgt daarom
-             het verzoekresultaat, niet alleen de 2xx-familie. 4xx/5xx blijven
-             een rollback/discard en voeren ook geen na-commithaak uit. */
-          const succes = status >= 200 && status < 400;
+          /* Een redirect kan de succesvolle uitkomst van een mutatie zijn (onder
+             meer de SSO-callbacks), dus niet alleen 2xx telt. 4xx/5xx is een rollback
+             zonder na-commithaak; alleen wat BIJ die weigering hoort blijft staan. */
+          const succes = ctx.werkStaat || (status >= 200 && status < 400);
           if (succes) {
             /* WELKE collecties muteerden hoort in de fout te staan. */
             const stil = context.onbevestigdeWijzigingen(ctx);
@@ -189,7 +180,7 @@ module.exports = function maakPostgresVerzoeken(o) {
                na-commiteffect hoeft het niet meer mee te nemen (db/verzoekspoor.js). */
             ctx.verzoekGecommit = true;
             context.draaiNaCommit(ctx);
-          }
+          } else await naWeigering(ctx);
           context.sluit(ctx);
           herstel();
           for (const a of gebufferd) echtWrite(...a);
@@ -206,6 +197,6 @@ module.exports = function maakPostgresVerzoeken(o) {
     timer = null; sluitStromen(); context.annuleerAchtergrond();
   }
 
-  return { middleware, gestart, ongezond, achtergrondSave, herstelNu,
+  return { middleware, gestart, ongezond, achtergrondSave, achtergrondOpen: resync.achtergrondOpen, herstelNu,
     klaar: () => !actief() || gezond, stand, stop };
 };

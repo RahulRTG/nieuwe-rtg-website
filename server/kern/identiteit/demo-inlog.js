@@ -12,9 +12,10 @@
    is wel te volgen, en de vraag "wat is de demo-inlog" heeft nu een adres. */
 'use strict';
 const { veiligGelijk } = require('../util');
+const { DEMO_WACHTWOORD } = require('../../testomgeving');
 
 const DEMO_USER = (process.env.DEMO_USER || 'rahul').trim().toLowerCase();
-const DEMO_PASS = process.env.DEMO_PASS || 'Imran';
+const DEMO_PASS = process.env.DEMO_PASS || DEMO_WACHTWOORD;
 const DEMO_SUPPLIER = process.env.DEMO_SUPPLIER || 'KIKUNOI';
 
 // draagt dit verzoek een demo-inlog (gebruikersnaam of wachtwoord)?

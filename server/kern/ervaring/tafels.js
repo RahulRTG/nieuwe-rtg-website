@@ -1,6 +1,7 @@
 /* Ervaring-deel "tafels" (kern/ervaring): tafelreserveringen en de
    tafelplanning - van losse aanvragen naar een gedekte avond, met walk-ins
    en komst-meldingen. Verbatim afgesplitst uit kern/ervaring.js. */
+const { createHash } = require('crypto');
 const beleid = require('../reservering/beleid');
 const capaciteit = require('../reservering/capaciteit');
 const { zaakbeeld } = require('../reservering/zaakbeeld');
@@ -37,6 +38,13 @@ module.exports = (ctx) => {
   function reserveerTafel(sess, codename, body) {
     const s = findSupplier(body.supplierCode);
     if (!s) return { status: 404, error: 'Partner niet gevonden.' };
+    /* Dezelfde vraag nog eens is geen tweede tafel: wie geen antwoord kreeg, mag op dezelfde sleutel opnieuw vragen en
+       krijgt dan de reservering die er al staat, wat er bij de zaak intussen ook veranderde. De zaak ziet deze rij, dus
+       staat er een vingerafdruk van de sleutel en niet de sleutel zelf. */
+    const idem = body.idempotencyKey ? createHash('sha256').update(String(body.idempotencyKey)).digest('hex').slice(0, 32) : null;
+    const eerder = idem && (db.data.reserveringen || []).find(r => r.idem === idem && r.customerKey === sess.key &&
+      r.supplierCode === s.code && r.datum === body.datum && r.tijd === body.tijd);
+    if (eerder) return { ok: true, reservering: eerder };
     if (!(s.tables || []).length) return { status: 409, error: s.name + ' werkt niet met tafelreserveringen.' };
     if (s.settings && s.settings.reservationsOpen === false) return { status: 409, error: s.name + ' neemt op dit moment geen reserveringen aan.' };
     const datum = String(body.datum || '');
@@ -73,7 +81,7 @@ module.exports = (ctx) => {
       id: id(), supplierCode: s.code, supplierName: s.name,
       customerKey: sess.key, customerCodename: codename, tier: sess.tier,
       datum, tijd, personen, notitie: String(body.notitie || '').slice(0, 140),
-      status: 'aangevraagd', at: nu()
+      status: 'aangevraagd', at: nu(), ...(idem ? { idem } : {})
     };
     // het gedeelde reserverings-beleid: 24u bedenktijd (of last-minute/per-direct),
     // en een eventuele aanbetaling die de zaak vraagt.

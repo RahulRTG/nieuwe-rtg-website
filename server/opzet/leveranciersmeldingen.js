@@ -1,4 +1,5 @@
 'use strict';
+const { kanSleutel } = require('../kern/util');
 
 // De gewone ingang bewaart ook bestaande impliciete callerwrites. Alleen een
 // caller die zijn domein al heeft bewaard gebruikt de eigen meldingsingang.
@@ -15,7 +16,8 @@ module.exports = ({ meldingen, save, crypto, rtgKlok, sseToSupplier, bewerkColle
     if (meldingBeperking(n) && !n.alleenVoor) n.alleenVoor = { staffId: null };
     return n;
   }
-  const leg = (alle, code, n) => { alle[code] = bewaarMeldingen([n, ...(alle[code] || [])]); };
+  // een code die geen sleutel kan zijn, hoort bij geen zaak: dan valt er niets te bewaren
+  const leg = (alle, code, n) => { if (kanSleutel(code)) alle[code] = bewaarMeldingen([n, ...(alle[code] || [])]); };
   function toon(code, n) {
     if (n.alleenVoor) {
       const zicht = Object.assign({}, n); delete zicht.alleenVoor;

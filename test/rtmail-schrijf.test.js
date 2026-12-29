@@ -229,3 +229,19 @@ test('een alias kan niet het postvak van een ander kapen', async () => {
   const inst = await post('/api/member/rtmail/instellingen', {}, aTok);
   assert.deepEqual(inst.instellingen.aliassen, ['inkoop-een']);
 });
+
+/* "Constructor" is een gewone bedrijfsnaam, en het postvak staat in kleine letters. Op die naam gaf een gewone
+   kaart de voorouder van elk object terug in plaats van "nog niets ingesteld". */
+test('een zaak die Constructor heet, heeft gewoon een eigen handtekening en afwezigheid', () => {
+  const db = { data: {} }, adres = 'constructor@partner.rtg', verstuurd = [];
+  const rtmail = { normAdres: a => String(a).toLowerCase(), SYSTEEM: 'rtg@rtmail', stuur: m => { verstuurd.push(m); return { id: 'm1' }; } };
+  const s = require('../server/kern/rtmail-schrijf')({ db, save() {}, crypto: require('crypto'), rtmail, vrij: null, teamOpAdres: () => null });
+  assert.deepEqual(s.instellingen(adres), { handtekening: '', afwezig: null, aliassen: [] });
+  assert.equal(s.zetHandtekening(adres, 'Groet, de bouwplaats').ok, true);
+  assert.equal(s.zetAfwezig(adres, { tekst: 'Wij bouwen.' }).ok, true);
+  assert.equal(s.instellingen(adres).handtekening, 'Groet, de bouwplaats');
+  assert.deepEqual(Object.keys(db.data.rtmailSchrijf.vakken), ['constructor']);
+  const post = { van: 'kik@partner.rtg', onderwerp: 'Vraag', soort: 'post' };
+  assert.ok(s.afwezigAntwoord(adres, post)); assert.equal(s.afwezigAntwoord(adres, post), null, 'een keer per afzender');
+  assert.equal(verstuurd.length, 1);
+});

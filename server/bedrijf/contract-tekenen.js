@@ -34,7 +34,7 @@ function monteer(sctx, klok) {
     c.handtekeningen.push({ partij, naam, op: schoon(req.body.op, 10) || dag(),
       genoteerdDoor: g.l.naam, at: nu(), voorwaardenVersie: gezien.voorwaardenVersie });
     // De bestaande regelpoort beslist of beide verklaringen en goedkeuringen volstaan.
-    const s = sctx.regelHerzie(g.w, c);
+    const s = sctx.regelHerzie(g.w, c, g.l.naam);
     log(g.w, g.l, 'contract-getekend', c.id, partij + ': ' + naam);
     save();
     res.json({ ok: true, contract: Object.assign({}, c, klok(c)), ontbreekt: s.ontbreekt,

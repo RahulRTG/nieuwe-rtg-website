@@ -99,7 +99,7 @@ test('PG-boekingen: verse fysieke rijen begrenzen de collectiecallback', { timeo
       const auditB = spoor(dataB, 'A andere tijd'); let callbacks = 0;
       assert.equal(await b.bewerkCollectie(type, dataB, w => {
         callbacks++; assert.deepEqual(w.boekingen, verwacht); return 'behouden';
-      }, auditB), 'behouden');
+      }, auditB, { nuVast: true }), 'behouden');   // zonder nuVast legt een stap die niets doet niets vast
       assert.equal(callbacks, 1); assert.equal(auditB.geschreven, true);
       assert.deepEqual(await lees('boekingen'), verwacht); await cacheIsBron(b, dataB);
       assert.equal((await lees('handelingLog')).length, 2);
@@ -129,12 +129,12 @@ test('PG-boekingen: verse fysieke rijen begrenzen de collectiecallback', { timeo
       await a.pool.query(`CREATE TRIGGER boeking_audit_fout BEFORE INSERT OR UPDATE ON kv
         FOR EACH ROW WHEN (NEW.key='handelingLog') EXECUTE FUNCTION boeking_audit_weiger()`);
       try {
-        await assert.rejects(b.bewerkCollectie(type, dataB, werk, audit), /boeking audit bewust geweigerd/);
+        await assert.rejects(b.bewerkCollectie(type, dataB, werk, audit, { nuVast: true }), /boeking audit bewust geweigerd/);
         assert.equal(callbacks, 1); assert.equal(audit.geschreven, false);
         assert.deepEqual(await ruw(), bronVoor); assert.deepEqual(lokaal(b, dataB), lokaalVoor);
         assert.equal((await lees('handelingLog')).length, 1);
       } finally { await a.pool.query('DROP TRIGGER boeking_audit_fout ON kv'); }
-      assert.equal(await b.bewerkCollectie(type, dataB, werk, audit), 'vast');
+      assert.equal(await b.bewerkCollectie(type, dataB, werk, audit, { nuVast: true }), 'vast');
       assert.equal(callbacks, 2); assert.equal(audit.geschreven, true);
       assert.deepEqual(await lees('boekingen'), verwacht); await cacheIsBron(b, dataB);
       assert.equal((await lees('handelingLog')).length, 2);

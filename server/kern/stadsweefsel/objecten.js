@@ -17,7 +17,7 @@
    De soortentabel staat in ./objectsoorten.js en de startinrichting van de
    stad in ./objectseed.js; hier woont het register zelf.
    Krijgt de gedeelde ctx van kern/stadsweefsel/index.js. */
-const { schoon, coordPaar } = require('../util');
+const { schoon, coordPaar, eigenVeld } = require('../util');
 const { SOORTEN, STATUS, RISICO, CONDITIE } = require('./objectsoorten');
 const tijdzone = require('../tijdzone');
 
@@ -25,7 +25,7 @@ module.exports = (ctx) => {
   const { bak, save, crypto, nu, geo } = ctx;
 
   const objecten = () => bak().objecten;
-  const object = (id) => objecten()[String(id || '')] || null;
+  const object = (id) => eigenVeld(objecten(), String(id || '')) || null;
   const jaarNu = () => tijdzone.jaarIn(nu());
 
   /* Een object schrijven. De plaats gaat door coordPaar() (een ontbrekende

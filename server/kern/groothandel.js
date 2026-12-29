@@ -49,7 +49,9 @@ function maakGroothandel({ db, save, crypto, findSupplier, notify, notifySupplie
     if (!Array.isArray(g.producten)) g.producten = [];
     return g;
   }
-  function functieAan(s, fid) { return defaults(s).functies[fid] !== false; }
+  // Wie de markt bekijkt, legt bij de groothandel niets aan: dezelfde vorm op een los exemplaar.
+  const kijk = (s) => defaults({ groothandel: s.groothandel && { ...s.groothandel, functies: { ...s.groothandel.functies } } });
+  function functieAan(s, fid) { return kijk(s).functies[fid] !== false; }
   // welk klanttype hoort bij een kopende partij, en welke functie moet daarvoor aanstaan
   function klantSoortVan(koper) {
     if (koper && koper.soort) return koper.soort;
@@ -68,7 +70,7 @@ function maakGroothandel({ db, save, crypto, findSupplier, notify, notifySupplie
      eerst de context in omdat de orderketen orders/markt gebruikt. */
   const ctx = { db, save, crypto, findSupplier, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, anthropic, bijGeleverd,
     GH_FUNCTIES, GH_KETEN, GH_KLAAR, CATEGORIEEN,
-    id, nu, schoon, getal, isGroothandel, defaults, functieAan, klantSoortVan, functieVoorKlant, prijsVoor };
+    id, nu, schoon, getal, isGroothandel, defaults, kijk, functieAan, klantSoortVan, functieVoorKlant, prijsVoor };
   const deelAssortiment = require('./groothandel/assortiment')(ctx);
   Object.assign(ctx, deelAssortiment);
   const deelOrders = require('./groothandel/orderlaag')(ctx);
@@ -77,7 +79,7 @@ function maakGroothandel({ db, save, crypto, findSupplier, notify, notifySupplie
 
   return {
     GROOTHANDEL_FUNCTIES: GH_FUNCTIES, GROOTHANDEL_CATEGORIEEN: CATEGORIEEN,
-    ghIsGroothandel: isGroothandel, ghDefaults: defaults, ghFunctieAan: functieAan,
+    ghIsGroothandel: isGroothandel, ghDefaults: defaults, ghKijk: kijk, ghFunctieAan: functieAan,
     // de prijs per klantsoort; de Mall toont hem en mag er geen tweede van maken
     ghPrijsVoor: prijsVoor,
     ghFunctieLijst: functieLijst, ghZetFunctie: zetFunctie, ghZetProduct: zetProduct, ghZetVoorraad: zetVoorraad,

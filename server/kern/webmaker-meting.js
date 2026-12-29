@@ -49,7 +49,7 @@ module.exports = ({ store, kijk, save }) => {
     if (bezoeker && bezoeker === d.eigenaar) return;   // je eigen site nakijken telt niet
     const r = rij(d.id);
     const p = String(pad || '') || 'home';
-    r.paginas[p] = (r.paginas[p] || 0) + 1;
+    r.paginas[p] = (Object.hasOwn(r.paginas, p) ? r.paginas[p] : 0) + 1;
     const dag = vandaag();
     r.dagen[dag] = (r.dagen[dag] || 0) + 1;
     snoei(r);

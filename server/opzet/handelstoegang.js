@@ -12,8 +12,7 @@ module.exports = ({ retail, autoverkoop, beveiliging }) => {
     retailZaak: handelsdeur(retail, [
       'ANNULEERGRONDEN', 'RETAIL_MATEN', 'RETAIL_SEIZOENEN', 'klantProfiel', 'legApart', 'pasVoorraad',
       'paskamerBreng', 'releaseDrop', 'retailAnnuleer', 'retailBon', 'retailState', 'retailVerkoop',
-      'retailVerkoopTerug', 'stuurStyling', 'voegKlantnotitie', 'voorraadZoek', 'zetArtikel',
-      'zetCollectie', 'zetKlantMaten'
+      'stuurStyling', 'voegKlantnotitie', 'voorraadZoek', 'zetArtikel', 'zetCollectie', 'zetKlantMaten'
     ]),
     autoverkoopLid: handelsdeur(autoverkoop, [
       'avAanbevolen', 'avInruil', 'avKoop', 'avMijnDeals', 'avProefrit', 'avShowroom', 'avTeken'

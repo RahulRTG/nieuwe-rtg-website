@@ -4,7 +4,7 @@
 const { boekingstijdGeldig } = require('./betaalbewijs');
 
 // hoe een product zich tot de enkele-reisprijs verhoudt, en hoe lang het geldt
-const PRODUCTEN = {
+const PRODUCTEN = { __proto__: null,
   enkel: { naam: 'Enkele reis', factor: 1, urenGeldig: 2, ritten: 1 },
   // de terugweg met korting: een retour is geen twee losse kaartjes
   retour: { naam: 'Retour', factor: 1.8, urenGeldig: 24, ritten: 2 },

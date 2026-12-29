@@ -20,6 +20,11 @@
    verdwijnen. De volle suite is hier de bewaker: raakt er een geldpad los van
    deze lijst, dan verandert zijn antwoord en vallen de geldtoetsen om.
 
+   OOK DE ONLINE BETALING VAN EEN AFHAAL- OF BEZORGBESTELLING STAAT ERIN
+   (routes/gast/betalen-buiten.js): die route pakt met haar eigen vaste sleutel de
+   lopende betaling weer op, en maakt na een geweigerde of verlopen betaling een
+   nieuwe. Een herhaald eerste antwoord gaf de gast dan weer de oude betaalpagina.
+
    TWEE WEGEN ONDER /api/pay VERPLAATSEN GEEN GELD: `kascode` en `tikcode`
    maken een code. Ze stonden hier tot 27 september 2026 met naam, zodat de
    dubbeltik een retry dezelfde code teruggaf. Dat was precies het probleem: een
@@ -34,7 +39,7 @@
    ========================================================================== */
 'use strict';
 
-const GELDWEGEN = /^\/api\/(pay|bank|pakket|podium|directpay|betaal|munt|supplier\/(kassa|betaalverzoek|giftcard))\b/;
+const GELDWEGEN = /^\/api\/(pay|bank|pakket|podium|directpay|betaal|munt|gast\/bezorg\/betaling|supplier\/(kassa|betaalverzoek|giftcard))\b/;
 const GEEN_GELD = new Set();
 const { ROUTES: EENMALIGE_ROUTES } = require('../lib/eenmalig-geheim-routes');
 const EENMALIGE_PADEN = new Set([...EENMALIGE_ROUTES].map(x => x.split(' ')[1]));

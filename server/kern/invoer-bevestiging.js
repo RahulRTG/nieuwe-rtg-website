@@ -20,7 +20,7 @@ module.exports = ({ bak, save, crypto, nu, schoon, SOORTEN, DREMPEL }) => {
     const velden = {};
     for (const [naam, f] of Object.entries(v.velden || {})) velden[naam] = Object.assign({}, f);
     for (const naam of MENSVELDEN) {
-      if (!(correcties || {}).hasOwnProperty(naam)) continue;
+      if (!Object.hasOwn(correcties || {}, naam)) continue;
       const w = schoon(correcties[naam], 120);
       if (!w) { delete velden[naam]; continue; }
       velden[naam] = { waarde: w, zekerheid: 1, hoe: 'mens', uitleg: 'door u ingevuld',

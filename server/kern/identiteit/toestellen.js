@@ -47,7 +47,7 @@ const UITDAGING_MS = 2 * 60 * 1000;
 const grens = require('./toestelgrens');
 const MAX_PER_LID = grens.MAX_ACTIEF;
 
-function maakToestellen({ db, save }) {
+function maakToestellen({ db, save, bewerkCollectie }) {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/identiteit',
     bezit: { toestelregister: 'kaart', toesteluitdaging: 'kaart' } });
   const bak = () => eigen.bak('toestelregister');
@@ -64,7 +64,7 @@ function maakToestellen({ db, save }) {
     return s || null;
   };
 
-  const { uitdaging, pakUitdaging } = require("./toesteluitdaging")({ uitdagingen, save, UITDAGING_MS });
+  const { uitdaging, pakUitdaging } = require("./toesteluitdaging")({ uitdagingen, save, bewerkCollectie, UITDAGING_MS });
 
   /* ---- binden: de handtekening controleren ---- */
   /* `voor({ toestelId, bindingId })` -- optioneel -- draait NA de controle van
@@ -78,7 +78,7 @@ function maakToestellen({ db, save }) {
     if (!lidKey) return { error: 'Geen sessie.' };
     const jwk = schoneJwk(jwkRuw);
     if (!jwk) return { error: 'Die sleutel herkennen wij niet als een P-256 publieke sleutel.' };
-    const nonce = pakUitdaging(lidKey);
+    const nonce = await pakUitdaging(lidKey);
     if (!nonce) return { error: 'De uitdaging is verlopen. Probeer het opnieuw.' };
     let handtekening;
     try { handtekening = Buffer.from(String(handtekeningB64 || ''), 'base64url'); }

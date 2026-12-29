@@ -5,7 +5,8 @@
    alles op db.data.memberDir zoals voorheen. De lezers merken het verschil
    niet: gidsHaal/gidsZoekCodenaam/keyVanCodenaam blijven hetzelfde. */
 
-module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsZet, ledenGidsWeg, ledenGidsExact, ledenGidsZoek, ledenGidsAantal }) => {
+const { eigenVeld } = require('./util');
+module.exports = ({ db, save, accounts, liveCodename, ledenGidsActief, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsZet, ledenGidsWeg, ledenGidsExact, ledenGidsZoek, ledenGidsAantal }) => {
   // de demo-persona's die bij het opstarten in de gids komen; geen echte leden
   const GIDS_SEED_TIERS = ['rtg', 'lifestyle', 'business'];
 
@@ -62,11 +63,21 @@ module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, lede
     return ledenAantalCache;
   }
 
+  /* KOUD IS GEEN ONBEKEND. Na een herstart staat nog geen enkel lid in de cache van
+     de gids; de eerste synchrone lezing geeft dan null en laadt de rij pas op de
+     achtergrond. De lezers zetten daar de interne sleutel neer, op het scherm van
+     een ander. Het account zelf weet de codenaam meteen. */
+  function uitAccount(key) {
+    const m = /^user-(\d+)$/.exec(String(key || ''));
+    const u = m && accounts && accounts.getUserById(Number(m[1]));
+    return u ? { codename: u.codename, tier: u.tier } : null;
+  }
+
   // Eenpuntstoegang tot de gids: met Postgres uit de geindexeerde tabel
   // (cache + backfill), zonder Postgres uit db.data.memberDir.
   function gidsHaal(key) {
-    if (ledenGidsActief()) return ledenGidsHaal(key) || null;
-    return db.data.memberDir[key] || null;
+    if (ledenGidsActief()) return ledenGidsHaal(key) || uitAccount(key);
+    return eigenVeld(db.data.memberDir, key) || null;
   }
   /* Wachtend opzoeken: voor plekken waar "niet gevonden" een besluit draagt
      (weigering, 404). De synchrone gidsHaal geeft in Postgres-stand bij een
@@ -74,7 +85,7 @@ module.exports = ({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, lede
      dan echt na. Zonder Postgres identiek aan gidsHaal. */
   async function gidsHaalWacht(key) {
     if (ledenGidsActief()) return (await ledenGidsHaalWacht(key)) || null;
-    return db.data.memberDir[key] || null;
+    return eigenVeld(db.data.memberDir, key) || null;
   }
   // Zoeken op (deel van) een codenaam. Met Postgres geindexeerd; anders een
   // scan over het geheugen. exact=true eist een exacte codenaam.

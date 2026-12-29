@@ -18,6 +18,7 @@
    IBAN-uitgifte in ./rekeningen, het overboeken/storten in ./overboeken, sparen +
    rente in ./sparen. */
 
+const { eigenVeld } = require('../util');
 module.exports = (deps) => {
   const { db, save, bijeen, inBundel, economischeBoekingEenmaal, crypto, schoon, betaal, pay, bankregie, keyVanCodenaam, findSupplier, accounts, sseToCustomer, sseToOffice, anthropic, betaalOpdrachten, betaalWaarheid } = deps;
   const nu = () => Date.now();
@@ -34,7 +35,7 @@ module.exports = (deps) => {
 
   const MIN_CENTEN = 1;
   const MAX_CENTEN = 100000000;      // tot 1 miljoen euro per boeking (bank, geen wallet)
-  const SOORTEN = { betaal: 'Betaalrekening', spaar: 'Spaarrekening', zakelijk: 'Zakelijke rekening' };
+  const SOORTEN = { __proto__: null, betaal: 'Betaalrekening', spaar: 'Spaarrekening', zakelijk: 'Zakelijke rekening' };
 
   function saldi() { if (!d().bankSaldi || typeof d().bankSaldi !== 'object') d().bankSaldi = {}; return d().bankSaldi; }
   function grootboek() { if (!Array.isArray(d().bankBoekingen)) d().bankBoekingen = []; return d().bankBoekingen; }
@@ -43,7 +44,7 @@ module.exports = (deps) => {
 
   const isExtern = rek => rek.startsWith('extern:') || rek.startsWith('rtg:');
   const saldoVan = rek => Math.round(lezen.saldi()[rek] || 0);
-  const rekMeta = iban => lezen.rekeningen()[iban] || null;
+  const rekMeta = iban => eigenVeld(lezen.rekeningen(), iban) || null;
   const id = p => (p || 'BB') + crypto.randomBytes(5).toString('hex').toUpperCase();
 
   // de bodem van een rekening: extern/rtg mag onbeperkt negatief (dat IS de bank);
@@ -143,8 +144,8 @@ module.exports = (deps) => {
   Object.assign(api, rek, over, brug, spaar, pas, krediet, incasso, zakelijk, advies, hart, entiteit, boekhoudAfschrift, afstemming);
 
   // Periodieke uitvoering heeft eigen overlapbewaking; boekhouding blijft in haar bestaande eigenaars.
-  require('./rondes')({ rente: () => api.bankRenteRonde({}),
-    incasso: () => api.bankIncassoRonde({}), opdrachten: () => opdrachten.ronde({}) });
+  require('./rondes')({ rente: () => api.bankRenteRonde({}), motor: geldModus === 'motor',
+    incasso: stap => api.bankIncassoRonde({ stap }), opdrachten: stap => opdrachten.ronde({ stap }) });
 
   return { bank: api };
 };

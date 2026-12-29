@@ -1,5 +1,6 @@
 /* Arrange It: Rahul stelt voor, beide leden kiezen en pas daarna voert De
    Rechterhand uit. Een akkoord blijft intrekbaar zolang de ander niet koos. */
+const { eigenVeld } = require('./util');
 const Consent = require('./connection-consent');
 const RendezvousState = require('./connection-state-rendezvous');
 
@@ -155,7 +156,7 @@ module.exports = (ctx) => {
     })) };
   }
   function fulfil(id, state, confirmation, supplierCode) {
-    const v=V()[String(id||'')];if(!v||!v.bijRechterhand)return {status:404,error:'Dit arrangement bestaat niet.'};
+    const v=eigenVeld(V(), id);if(!v||!v.bijRechterhand)return {status:404,error:'Dit arrangement bestaat niet.'};
     const current=(v.fulfilment&&v.fulfilment.state)||'REQUESTED';
     const next={REQUESTED:['ACKNOWLEDGED','CANNOT_FULFIL'],ACKNOWLEDGED:['IN_PROGRESS','CANNOT_FULFIL'],
       IN_PROGRESS:['CONFIRMED','CANNOT_FULFIL']}[current]||[];

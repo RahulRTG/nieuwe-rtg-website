@@ -27,7 +27,7 @@
 const tijdzone = require('./tijdzone');
 
 // De boerderijtypes. kind bepaalt welke modules meetellen (gewas/dier/allebei).
-const BTYPES = {
+const BTYPES = { __proto__: null,
   akkerbouw:  { label: 'Akkerbouw',   labelEn: 'Arable',      icon: '\u{1F33E}', kind: 'gewas', gewassen: ['tarwe', 'mais', 'aardappel', 'suikerbiet', 'gerst'] },
   tuinbouw:   { label: 'Tuinbouw / kas', labelEn: 'Horticulture', icon: '\u{1F345}', kind: 'gewas', gewassen: ['tomaat', 'komkommer', 'paprika', 'sla', 'aardbei'] },
   fruitteelt: { label: 'Fruitteelt',  labelEn: 'Orchard',     icon: '\u{1F34E}', kind: 'gewas', gewassen: ['appel', 'peer', 'sinaasappel', 'citroen', 'amandel'] },
@@ -42,7 +42,7 @@ const BTYPES = {
 
 // Gewaskennis: groeidagen (zaai -> oogst), eenheid en opbrengst per hectare.
 // mnd = de maanden waarin je normaal zaait/plant (1-12), voor het seizoensadvies.
-const GEWASSEN = {
+const GEWASSEN = { __proto__: null,
   tarwe:      { label: 'Tarwe',      groeidagen: 240, eenheid: 'kg', perHa: 8000,  zaaiMnd: [10, 11] },
   gerst:      { label: 'Gerst',      groeidagen: 210, eenheid: 'kg', perHa: 7000,  zaaiMnd: [10, 3] },
   mais:       { label: 'Mais',       groeidagen: 150, eenheid: 'kg', perHa: 11000, zaaiMnd: [4, 5] },
@@ -64,7 +64,7 @@ const GEWASSEN = {
 };
 
 // Dierkennis: wat het dagelijks oplevert (eenheid) en hoeveel voer per dier per dag.
-const DIEREN = {
+const DIEREN = { __proto__: null,
   melkkoe: { label: 'Melkkoe', opbrengst: 'melk', eenheid: 'L', perDier: 28, voerKg: 22 },
   legkip:  { label: 'Legkip',  opbrengst: 'eieren', eenheid: 'st', perDier: 0.9, voerKg: 0.13 },
   varken:  { label: 'Varken',  opbrengst: 'vlees', eenheid: 'kg', perDier: 0, voerKg: 2.5 },
@@ -92,6 +92,8 @@ function maakBoerderij({ db, save, crypto, findSupplier, anthropic, schoon }) {
     if (!b.instel) b.instel = {};
     return b;
   }
+  // Het erf bekijken legt het niet aan: dezelfde vorm op een los exemplaar.
+  const kijk = (s) => verzekerBoerderijstaat({ boerderij: s.boerderij && { ...s.boerderij } });
 
   // Oogst en dieropbrengst vullen de winkelvoorraad: zoek een bestaand product op
   // naam of maak er een aan (prijs 0 tot de boer die zet).
@@ -118,7 +120,7 @@ function maakBoerderij({ db, save, crypto, findSupplier, anthropic, schoon }) {
      na het mounten de context in zodat de volgende hem kan gebruiken. */
   const ctx = { db, save, crypto, findSupplier, anthropic, schoon,
     BTYPES, GEWASSEN, DIEREN,
-    isBoer, ensure: verzekerBoerderijstaat, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal };
+    isBoer, ensure: verzekerBoerderijstaat, kijk, voegAanVoorraad, seizoen, SEIZOEN_LABEL, id, nu, vandaag, scho, getal };
   const deelErf = require('./boerderij/erf')(ctx);
   Object.assign(ctx, deelErf);
   const deelBeheer = require('./boerderij/beheer')(ctx);

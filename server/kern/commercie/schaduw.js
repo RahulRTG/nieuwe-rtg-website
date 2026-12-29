@@ -38,8 +38,10 @@
 'use strict';
 
 const klok = require('../../lib/klok');
+const { blijvend } = require('../../db/blijvend');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
-const MODUS = { UIT: 'UIT', SCHADUW: 'SCHADUW', AFDWINGEN: 'AFDWINGEN' };
+const MODUS = { __proto__: null, UIT: 'UIT', SCHADUW: 'SCHADUW', AFDWINGEN: 'AFDWINGEN' };
 
 const { RIJP, DAG, beoordeelRijpheid } = require('./schaduw/rijpheid');
 
@@ -57,7 +59,7 @@ function maakSchaduw({ db, save, nu }) {
   function rij(id) {
     const k = String(id || '');
     const R = alles();
-    if (!R[k]) R[k] = { id: k, modus: MODUS.SCHADUW, sinds: tijd(), door: null,
+    if (!eigenVeld(R, k)) R[k] = { id: k, modus: MODUS.SCHADUW, sinds: tijd(), door: null,
       waarnemingen: 0, zouTegenhouden: 0, voorbeelden: [], vrijstelling: null, verloop: [] };
     return R[k];
   }
@@ -73,18 +75,24 @@ function maakSchaduw({ db, save, nu }) {
     const r = rij(id);
     if (r.modus === MODUS.UIT) return { door: true, modus: r.modus, gemeten: false };
 
-    r.waarnemingen += 1;
-    if (bezwaar) {
-      r.zouTegenhouden += 1;
-      const w = waarneming || {};
-      r.voorbeelden.unshift({ at: tijd(), reden: String(bezwaar).slice(0, 200),
-        wie: w.wie == null ? null : String(w.wie).slice(0, 60),
-        wat: w.wat == null ? null : String(w.wat).slice(0, 120) });
-      if (r.voorbeelden.length > VOORBEELDEN) r.voorbeelden.length = VOORBEELDEN;
-    }
-    // Een toegangswaarneming commit geen werk uit andere domeinen. Binnen een
-    // open bundel bewaart deze bestaande poort nog steeds alles samen.
-    if (save.sleutels) save.sleutels(['schaduwregels']); else save();
+    const at = tijd(), w = waarneming || {};
+    const tel = () => {
+      const r = rij(id);
+      r.waarnemingen += 1;
+      if (bezwaar) {
+        r.zouTegenhouden += 1;
+        r.voorbeelden.unshift({ at, reden: String(bezwaar).slice(0, 200),
+          wie: w.wie == null ? null : String(w.wie).slice(0, 60),
+          wat: w.wat == null ? null : String(w.wat).slice(0, 120) });
+        if (r.voorbeelden.length > VOORBEELDEN) r.voorbeelden.length = VOORBEELDEN;
+      }
+      // Een toegangswaarneming commit geen werk uit andere domeinen. Binnen een
+      // open bundel bewaart deze bestaande poort nog steeds alles samen.
+      if (save.sleutels) save.sleutels(['schaduwregels']); else save();
+    };
+    /* Houdt de regel echt tegen, dan IS deze telling de weigering en blijft zij staan. In de
+       schaduw niet: een verzoek dat om iets anders strandt, wordt de volgende keer gewogen. */
+    if (bezwaar && r.modus === MODUS.AFDWINGEN) blijvend(tel); else tel();
 
     if (r.modus === MODUS.SCHADUW) return { door: true, modus: r.modus, gemeten: true, zouTegenhouden: !!bezwaar };
     return { door: !bezwaar, modus: r.modus, gemeten: true, bezwaar: bezwaar || null };
@@ -102,6 +110,7 @@ function maakSchaduw({ db, save, nu }) {
   function zetModus(id, modus, door, opties) {
     const m = String(modus || '').toUpperCase();
     if (!MODUS[m]) return { status: 400, error: 'Onbekende stand: ' + modus + '.' };
+    if (!kanSleutel(id)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(id);
     if (m === MODUS.AFDWINGEN && r.modus !== MODUS.AFDWINGEN) {
       const k = rijp(id);
@@ -127,6 +136,7 @@ function maakSchaduw({ db, save, nu }) {
     const t = String(reden || '').trim();
     if (t.length < 15)
       return { status: 400, error: 'Een vrijstelling vraagt een reden: waarom pakt deze regel niemand iets af?' };
+    if (!kanSleutel(id)) return { status: 400, error: NAAM_KAN_NIET };
     const r = rij(id);
     r.vrijstelling = { reden: t.slice(0, 300), door: String(door || '').slice(0, 60) || null, at: tijd() };
     save();

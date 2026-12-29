@@ -168,17 +168,27 @@ for (const vorm of ['vervangen', 'toegevoegd', 'inhoud-gewijzigd']) {
   });
 }
 
-test('topup van een andere collectie blijft begrensd en neemt geen bekende ref dubbel op', async t => {
+/* Een lijst die achterloopt mist haar nieuwste rijen. Is een rij ouder dan wat er staat en ontbreekt zij, dan is zij
+   met opzet weg: voorbij het venster gerold of gearchiveerd. */
+test('topup van een andere collectie haalt alleen nieuwere rijen, begrensd, en neemt geen bekende ref dubbel op', async t => {
   t.mock.method(console, 'log', () => {});
-  const huidig = { ref: 'O-huidig', at: '2026-12-20', status: 'geserveerd' };
-  const f = topupFixture('orders', [huidig], async (soort, limit) => [
-    { ...huidig, status: 'oud' }, { ref: 'O-2', at: '2026-12-19' },
-    { ref: 'O-3', at: '2026-12-18' }, { ref: 'O-buiten', at: '2026-12-17' }
-  ].slice(0, limit));
+  const dag = n => new Date(Date.now() - n * 86400000).toISOString();
+  const huidig = { ref: 'O-huidig', at: dag(4), status: 'geserveerd' }, gevraagd = [];
+  const ledger = [{ ref: 'O-3', at: dag(1) }, { ref: 'O-2', at: dag(2) }, { ...huidig, status: 'oud' }, { ref: 'O-weg', at: dag(5) }];
+  const f = topupFixture('orders', [huidig], async (soort, limit, off) => { gevraagd.push([limit, off]); return ledger.slice(off, off + limit); });
   const verslag = await f.vul();
-  assert.deepEqual(f.db.data.orders.map(o => o.ref), ['O-huidig', 'O-2', 'O-3']);
-  assert.strictEqual(f.db.data.orders[0], huidig);
-  assert.equal(verslag.orders.teruggezet, 2);
+  assert.deepEqual(f.db.data.orders.map(o => o.ref), ['O-3', 'O-2', 'O-huidig']);
+  assert.strictEqual(f.db.data.orders[2], huidig);
+  assert.deepEqual(verslag.orders, { gelezen: 3, teruggezet: 2 });
+  assert.deepEqual(gevraagd, [[3, 0]], 'nooit meer dan het venster groot is');
+});
+
+test('topup leest niets op PostgreSQL, en zegt dat voor elke collectie', async () => {
+  let gelezen = 0;
+  const f = topupFixture('orders', [], async () => { gelezen++; return [{ ref: 'O-1', at: new Date().toISOString() }]; });
+  f.kant.naam = 'postgres';
+  assert.deepEqual(await f.vul(), { orders: { gelezen: 0, teruggezet: 0 } });
+  assert.equal(gelezen, 0); assert.deepEqual(f.db.data.orders, []);
 });
 
 for (const aanwezig of [true, false]) {

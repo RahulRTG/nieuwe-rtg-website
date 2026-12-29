@@ -12,6 +12,7 @@
 
    Krijgt de gedeelde ctx van kern/theater/index.js. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
   const { save, schoon, id, nu, lijsten, kanaalVan, kanaalMet, videoMet, videoBeeld,
@@ -61,7 +62,7 @@ module.exports = (ctx) => {
     save();
     return { status: 200, ok: true, reactie: { codenaam: r.codenaam, tekst: r.tekst, at: r.at } };
   }
-  const reacties = vid => ({ status: 200, reacties: (T.kijk('theaterReacties')[String(vid || '')] || []).slice(-40)
+  const reacties = vid => ({ status: 200, reacties: (eigenVeld(T.kijk('theaterReacties'), vid) || []).slice(-40)
     .map(x => ({ codenaam: x.codenaam, tekst: x.tekst, at: x.at })) });
   function meld(key, vid, reden) {
     const v = videoMet(vid); if (!v) return { status: 404, error: 'Video niet gevonden.' };

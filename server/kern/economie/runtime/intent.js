@@ -6,26 +6,14 @@
    verplaatst geen extern geld; dat mag uitsluitend settlement.js. */
 'use strict';
 
-const { SCHEMA_VERSIE, CLAIM_STATUS, fout, derive } = require('./regels');
+const { SCHEMA_VERSIE, CLAIM_STATUS, fout } = require('./regels');
 const { valideer } = require('./intent-validatie');
 const { veiligGelijk } = require('../../util');
 
 module.exports = function intentEngine(opslag) {
   const { wortel, tijd, sha, id, kopie, idem, fact, ledger, bewijs, zet, pak, waarden } = opslag;
 
-  function herbereken(intentId) {
-    const intent = pak('intents', intentId);
-    if (!intent) return null;
-    const claims = waarden('claims').filter(c => c.intentId === intentId);
-    const settlements = waarden('settlements').filter(s => s.intentId === intentId);
-    const capture = waarden('evidence').some(e => e.intentId === intentId && e.kind === 'PAYMENT_CAPTURE' && e.authenticity !== 'UNVERIFIED');
-    const dynamisch = derive({ claims, settlements, heeftCaptureEvidence: capture,
-      recovery: intent.state.recovery || 'NONE' });
-    intent.state = Object.assign({}, intent.state, dynamisch);
-    intent.updatedAt = tijd();
-    opslag.wortel().intents[intentId] = intent;
-    return intent;
-  }
+  const { bekijk, herbereken } = require('./stand')(opslag);
 
   function registreerVerdeling(input) {
     const bezwaar = valideer(input);
@@ -39,7 +27,7 @@ module.exports = function intentEngine(opslag) {
       if (!veiligGelijk(bekend.fingerprint, fingerprint))
         return fout('IDEMPOTENCY_CONFLICT', 'Deze idempotency key hoort al bij een andere economische handeling.', 409,
           { intentId: bekend.intentId });
-      return { ok: true, replay: true, intent: publiek(herbereken(bekend.intentId)) };
+      return { ok: true, replay: true, intent: publiek(bekijk(bekend.intentId)) };
     }
 
     const now = tijd();
@@ -155,5 +143,5 @@ module.exports = function intentEngine(opslag) {
 
   const publiek = intent => kopie(intent);
 
-  return { registreerVerdeling, herbereken, publiek };
+  return { registreerVerdeling, bekijk, herbereken, publiek };
 };

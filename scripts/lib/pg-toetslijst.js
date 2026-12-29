@@ -1,5 +1,6 @@
 'use strict';
 const crypto = require('crypto');
+const path = require('path');
 
 const TOETSEN = Object.freeze([
   'test/pg.test.js',
@@ -102,8 +103,62 @@ const TOETSEN = Object.freeze([
   'test/prplus-klok.pg.test.js',
   'test/vergeten-samenloop.pg.test.js',
   'test/marketing-model.pg.test.js',
-  'test/rtmail-concept.pg.test.js'
+  'test/rtmail-concept.pg.test.js',
+  'test/verse-database.pg.test.js',
+  'test/weigering-blijft.pg.test.js',
+  'test/demo-naar-productie.pg.test.js',
+  'test/servertoetsen-op-postgres.pg.test.js',
+  'test/opslag-buiten-verzoek.pg.test.js'
 ]);
 
+/* WIE NAAST EEN ANDER MAG DRAAIEN. Elk bestand heeft een eigen database, maar de servers delen
+   een Redis, en daar hoort een server ook wat er op een andere gebeurt. De bestanden hieronder
+   hebben Redis niet nodig. scripts/pgtoetsen.js geeft ze er dan ook geen, en draait ze naast de
+   rest. Een bestand dat hier ten onrechte staat, zakt dus op zijn ontbrekende Redis en loopt
+   nooit stil door een ander heen. */
+const ZONDER_REDIS = Object.freeze([
+  'test/servertoetsen-op-postgres.pg.test.js',
+  'test/vergeten-samenloop.pg.test.js',
+  'test/sollicitatie-aanname-http.pg.test.js',
+  'test/werkplek-taak-workers.pg.test.js',
+  'test/bureau-case-workers.pg.test.js',
+  'test/aanmelding-workers.pg.test.js',
+  'test/verse-database.pg.test.js',
+  'test/office-bank-open-workers.pg.test.js',
+  'test/kyc-berichten.pg.test.js',
+  'test/reis-antwoord.pg.test.js',
+  'test/reis-opslag.pg.test.js',
+  'test/entiteitbetaling.pg.test.js',
+  'test/onboarding-workers.pg.test.js',
+  'test/personeelsnaam.pg.test.js',
+  'test/aanmelding-crash.pg.test.js',
+  'test/prplus-klok.pg.test.js',
+  'test/directpay-workers.pg.test.js',
+  'test/assets-fee-workers.pg.test.js',
+  'test/geldbeleid-opslag.pg.test.js',
+  'test/werkcontract-concern-http.pg.test.js',
+  'test/experience-collectie.pg.test.js',
+  'test/magnaat-besluit-workers.pg.test.js',
+  'test/reis-tegelijk.pg.test.js',
+  'test/rtmail-concept.pg.test.js',
+  'test/demo-naar-productie.pg.test.js',
+  'test/marketing-model.pg.test.js',
+  'test/weigering-blijft.pg.test.js',
+  'test/werk-overdracht-bevestiging.pg.test.js',
+  'test/lidbetaling-crash.pg.test.js',
+  'test/opslagsleutel.pg.test.js',
+  'test/bestanden-drop-audit.pg.test.js',
+  'test/appstore-media-opslag.test.js',
+  'test/aanname-accountcommit.pg.test.js',
+  'test/abonnementen-keten.pg.test.js',
+  'test/maandgift.pg.test.js',
+  'test/marketing-verse-opslag.pg.test.js',
+  'test/opslag-buiten-verzoek.pg.test.js'
+]);
+
+/* De eigen database van een bestand. Twee bestanden met dezelfde naam zouden elkaars database
+   weggooien nu ze naast elkaar draaien; test/suite-pg.test.js houdt ze uit elkaar. */
+const databaseNaam = bestand => path.basename(bestand).replace(/[^a-z0-9]/gi, '').toLowerCase().slice(0, 24);
+
 const toetslijstSha256 = crypto.createHash('sha256').update(TOETSEN.join('\n') + '\n').digest('hex');
-module.exports = { TOETSEN, toetslijstSha256 };
+module.exports = { TOETSEN, ZONDER_REDIS, databaseNaam, toetslijstSha256 };

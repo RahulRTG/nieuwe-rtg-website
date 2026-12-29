@@ -65,7 +65,7 @@ module.exports = ({ save, nu, keur, P, kijkP, publiek, zichtbaar, tags }) => {
   function pulseBewaard(key, map) {
     const p = P();
     const mijn = p.bewaard[key] || {};
-    const mappen = {};
+    const mappen = { __proto__: null };
     for (const id of Object.keys(mijn)) mappen[mijn[id].map] = (mappen[mijn[id].map] || 0) + 1;
     const kies = map ? String(map).slice(0, 40) : null;
     const lijst = p.posts.filter(x => zichtbaar(x) && mijn[x.id] && (!kies || mijn[x.id].map === kies))

@@ -35,6 +35,16 @@ module.exports = (getUserById) => {
     mirror.markUser(userId);
     return getUserById(userId);
   }
+  /* DE DEMO IS VOORBIJ, en iedereen kon op dit account (kern/initdata/demo-accounts.js). Elke sessie van
+     toen vervalt en geen wachtwoord opent het nog, ook geen dat er later is gezet: dat kan een bezoeker
+     hebben gedaan. Wat er komt te staan is geen hash, en dan faalt de controle dicht (./wachtwoord.js
+     leesHash). Ook het telefoonnummer gaat weg: de herstelcode ging anders naar een vreemde, of zonder
+     sms nergens heen. Een nieuw wachtwoord gaat via "wachtwoord vergeten", dus langs de mailbox. */
+  function sluitDemo(userId) {
+    zetWachtwoordHash(userId, 'gesloten');
+    S.zin('UPDATE users SET enc_phone = NULL, phone_hash = NULL WHERE id = ?').run(userId);
+    mirror.markUser(userId);
+  }
   /* Wachtwoord zetten zonder await, voor het opstart-seed; verder gelijk aan
      setPassword. Blokkeren kan daar geen kwaad: dit draait voor 'listen'. */
   function setPasswordSync(userId, password) {
@@ -72,5 +82,5 @@ module.exports = (getUserById) => {
     return true;
   }
 
-  return { zetSessiegrens, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash };
+  return { zetSessiegrens, sluitDemo, setPasswordSync, setPasswordZaai, vernieuwWachtwoordHash };
 };

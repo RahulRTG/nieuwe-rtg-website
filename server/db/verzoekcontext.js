@@ -3,13 +3,11 @@
 'use strict';
 
 const { AsyncLocalStorage } = require('async_hooks');
-/* De leeswikkel staat in ./verzoekwikkel.js: dit bestand gaat over de
-   LEVENSLOOP van een verzoek, dat over hoe een object er tijdens dat verzoek
-   uitziet. De twee haken gaan als functie mee zodat er geen kring ontstaat. */
-const { losWaarde, objectProxy } = require('./verzoekwikkel')({
-  vakVoor: (ctx, sleutel) => vakVoor(ctx, sleutel),
-  eisMutatieOpen: (ctx) => eisMutatieOpen(ctx)
-});
+/* Dit bestand is de LEVENSLOOP van een verzoek; hoe een object er tijdens dat
+   verzoek uitziet staat in ./verzoekwikkel.js. De twee haken gaan als functie
+   mee zodat er geen kring ontstaat. */
+const wijziging = require('./verzoekwijziging');
+const { losWaarde, objectProxy, stamVan } = require('./verzoekwikkel')({ vakVoor, bijStam: wijziging.bijStam, eisMutatieOpen });
 const deelnemers = require('./deelnemers');
 const lezingen = require('./verzoeklezingen');
 const winkel = new AsyncLocalStorage();
@@ -22,24 +20,11 @@ function eisMutatieOpen(ctx) {
   e.code = 'PG_STREAM_MUTATIE'; throw e;
 }
 
-function kloonMetKaart(bron) {
-  const heen = new WeakMap(), terug = new WeakMap();
-  function loop(v) {
-    if (!v || typeof v !== 'object') return v;
-    if (heen.has(v)) return heen.get(v);
-    const uit = Array.isArray(v) ? [] : {};
-    heen.set(v, uit); terug.set(uit, v);
-    for (const k of Object.keys(v)) uit[k] = loop(v[k]);
-    return uit;
-  }
-  return { waarde: loop(bron), heen, terug };
-}
-
 function nieuw(req) {
   return {
     req: req || null, open: true, opslaan: false, stroom: false,
     bron: null, wortel: null, vakken: new Map(), proxies: new Map(), handlers: new Map(),
-    voorCommit: [], naCommit: [], deelnemers: new Map()
+    voorCommit: [], naCommit: [], deelnemers: new Map(), eerder: null
   };
 }
 
@@ -48,8 +33,9 @@ function voer(ctx, fn) { return winkel.run(ctx, fn); }
 function zonder(fn) { return winkel.exit(fn); }
 /* Een bestaande autoritatieve DB-primitive toont bewust de ruwe projecties en
    slikt de save() van zijn synchrone domeinbewerker: diezelfde primitive commit
-   ze al. Zo ontstaat geen tweede requestcommit en geen achtergrondalarm. */
-function eigenWerk(fn) { return winkel.run({ open: false, eigenOpslag: true }, fn); }
+   ze al. Zo ontstaat geen tweede requestcommit en geen achtergrondalarm.
+   `naCommit`: wat op die commit wacht. */
+function eigenWerk(fn, naCommit) { return winkel.run({ open: false, eigenOpslag: true, naCommit }, fn); }
 
 function bewaarLezing(sleutel) {
   const ctx = huidige();
@@ -61,14 +47,7 @@ function bewaarLezing(sleutel) {
 function vakVoor(ctx, sleutel) {
   if (ctx.vakken.has(sleutel)) return ctx.vakken.get(sleutel);
   const bestaat = heeft(ctx.bron, sleutel);
-  const origineel = bestaat ? ctx.bron[sleutel] : undefined;
-  const gekloond = kloonMetKaart(origineel);
-  const vak = {
-    sleutel, basisBestaat: bestaat,
-    basisJson: bestaat ? JSON.stringify(origineel) : null,
-    origineel, waarde: gekloond.waarde, bestaat,
-    heen: gekloond.heen, terug: gekloond.terug
-  };
+  const vak = wijziging.maakVak(sleutel, bestaat, bestaat ? ctx.bron[sleutel] : undefined);
   ctx.vakken.set(sleutel, vak);
   return vak;
 }
@@ -84,22 +63,24 @@ function wortelVoor(ctx, bron) {
         if (!vak.bestaat) return undefined;
         if (vak.waarde && typeof vak.waarde === 'object') {
           const oud = vak.terug.get(vak.waarde);
-          return oud ? objectProxy(ctx, p, oud) : vak.waarde;
+          return oud ? objectProxy(ctx, p, oud, vak.origineel) : vak.waarde;
         }
         return vak.waarde;
       }
       const v = bron[p];
-      /* Het gelegenheidsvak met getters dat hier stond is weg: handlerVoor()
-         zoekt het vak per aanroep op zijn sleutel op, en levert vóór de eerste
-         schrijfactie dezelfde lege heen/terug op. */
-      return v && typeof v === 'object' ? objectProxy(ctx, p, v) : v;
+      return v && typeof v === 'object' ? objectProxy(ctx, p, v, v) : v;
     },
     set(_t, p, v) {
       if (typeof p !== 'string') return Reflect.set(bron, p, v);
       eisMutatieOpen(ctx);
-      const vak = vakVoor(ctx, p); vak.waarde = losWaarde(v); vak.bestaat = true;
+      /* Een lijst die de handler al had, in haar geheel teruggezet (`lijst.filter(...)`): komt zij uit een
+         oudere versie, dan is die de basis. Anders haalde dit stil weg wat een ander intussen toevoegde. */
+      const stam = stamVan(v, p), vak = stam ? wijziging.bijStam(ctx, p, stam) : vakVoor(ctx, p);
+      vak.waarde = losWaarde(v); vak.bestaat = true;
       return true;
     },
+    // Object.freeze zou door de wikkel heen de GEDEELDE stand bevriezen; zo gooit het bij wie het doet.
+    preventExtensions() { return false; },
     // Een descriptor met eigen value op een tekstsleutel landt in het vak (als set), niet op de gedeelde bron.
     // Al het andere gaat naar de bron, met een descriptor zonder prototype.
     defineProperty(_t, p, d) {
@@ -166,13 +147,13 @@ function haakVoorCommit(fn) {
 }
 function haakNaCommit(fn) {
   const ctx = huidige();
-  if (ctx && ctx.open && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
+  if (ctx && (ctx.open || ctx.eigenOpslag) && typeof fn === 'function') { ctx.naCommit.push(fn); return true; }
   if (achtergrondEffecten && typeof fn === 'function') { achtergrondEffecten.push(fn); return true; }
   return false;
 }
 
 async function draaiVoorCommit(ctx) {
-  for (const fn of ctx.voorCommit.splice(0)) await voer(ctx, fn);
+  while (ctx.voorCommit.length) await voer(ctx, ctx.voorCommit.shift()); // een haak mag er een bij hangen
 }
 function meldEffectFout(e) {
   console.error('[requestcommit] best-effort na-commiteffect mislukt:', String(e && e.message || e));
@@ -188,28 +169,14 @@ function draaiNaCommit(ctx) {
   }
 }
 
-function verzamelWijzigingen(ctx) {
-  if (!ctx) return [];
-  const uit = [];
-  for (const vak of ctx.vakken.values()) {
-    const na = vak.bestaat ? JSON.stringify(vak.waarde) : null;
-    if (vak.basisBestaat === vak.bestaat && vak.basisJson === na) continue;
-    uit.push({ sleutel: vak.sleutel, basisBestaat: vak.basisBestaat,
-      basisJson: vak.basisJson, waardeBestaat: vak.bestaat, waardeJson: na });
-  }
-  return uit.sort((a, b) => a.sleutel.localeCompare(b.sleutel));
-}
-function wijzigingen(ctx) { return ctx && ctx.opslaan ? verzamelWijzigingen(ctx) : []; }
-function onbevestigdeWijzigingen(ctx) { return verzamelWijzigingen(ctx); }
-
-function eigenCommit(sleutels) {
-  const ctx = huidige(); if (!ctx || !ctx.open) return;
-  /* De vroege collectiepoort heeft de actuele waarde al gepubliceerd. Laat de
-     oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
-     De sleutel mag niet blijvend van de responsecommit worden uitgesloten:
-     betaalwaarheid muteert dezelfde collectie na een vroege startcontrole en
-     die latere providerstatus moet juist nog vóór het antwoord vaststaan. */
-  for (const k of [].concat(sleutels || [])) ctx.vakken.delete(String(k));
+/* De vroege collectiepoort heeft de actuele waarde al gepubliceerd. Laat de
+   oude werkkopie daarom los en bouw een volgende mutatie vanaf die commit.
+   Sluit de sleutel niet blijvend uit: betaalwaarheid muteert dezelfde collectie
+   na een vroege startcontrole, en die status moet vóór het antwoord vaststaan.
+   `spoor`: wat het verzoek er zelf al had staan, en wat het nu in handen heeft (./verzoekwijziging.js). */
+function eigenCommit(sleutels, spoor) {
+  const ctx = huidige();
+  if (ctx && ctx.open) wijziging.laatLos(ctx, [].concat(sleutels || []).map(String), spoor);
 }
 
 function beginAchtergrond() {
@@ -248,6 +215,6 @@ function sluit(ctx) {
 }
 
 module.exports = { nieuw, huidige, voer, zonder, eigenWerk, dataVoor, zetWortel, noteerSave, bewaarLezing,
-  haakVoorCommit, haakNaCommit, draaiVoorCommit, draaiNaCommit, wijzigingen,
-  onbevestigdeWijzigingen, eigenCommit, beginAchtergrond, voltooiAchtergrond,
+  haakVoorCommit, haakNaCommit, draaiVoorCommit, draaiNaCommit, wijzigingen: wijziging.wijzigingen,
+  onbevestigdeWijzigingen: wijziging.onbevestigdeWijzigingen, eigenCommit, beginAchtergrond, voltooiAchtergrond,
   annuleerAchtergrond, sluit, registreerDeelnemer, deelnemersMetWerk, heeftDeelnemers };

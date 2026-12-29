@@ -59,7 +59,7 @@ const DAG = 24 * 60 * 60 * 1000;
 
 module.exports = function maakBewaren({ db, save, crypto, nu }) {
   const tijd = () => (nu ? nu() : klok.datum().toISOString());
-  const { bak, actor, schoon, lijstVan, leesLijst } = require('./opslag')({ db, crypto });
+  const { bak, actor, schoon, lijstVan, leesLijst, leesGesteld } = require('./opslag')({ db, crypto });
 
   /* De vorm die naar buiten gaat. De GRAAD wordt hier berekend, elke keer
      opnieuw -- zie de kop: een bewaarde graad veroudert stil. */
@@ -154,7 +154,7 @@ module.exports = function maakBewaren({ db, save, crypto, nu }) {
 
   /* De beheerkant (vergeten, niet-hiervoor, de termijn, en welke vragen al zijn
      gesteld) woont in ./beheer.js en krijgt de binnenkant MEE. */
-  const beheer = require('./beheer')({ bak, actor, lijstVan, toon, tijd, save });
+  const beheer = require('./beheer')({ bak, actor, leesLijst, leesGesteld, toon, tijd, save });
 
   return Object.assign({ bewaarNeiging, neigingen, alles, DOELEN, KRING, BEWAARDAGEN }, beheer);
 };

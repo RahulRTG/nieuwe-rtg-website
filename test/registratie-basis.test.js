@@ -88,3 +88,15 @@ test('gratis ondertekening: expliciet akkoord, sessieactor, versie en identieke 
   assert.equal(staat.user.tier, 'guest', 'platformcontract koopt geen abonnement');
   assert.deepEqual(staat.invoices, []);
 });
+
+test('een gebruikersnaam is geen e-mailadres: zo leest niemand als een ander', async () => {
+  const meld = username => api('/api/auth/register', { name: 'Nieuw lid', email: 'naam-' + (++teller) + '@example.test',
+    password: 'geheim123', geboortedatum: '1990-01-01', tier: 'guest', username });
+  for (const naam of ['baas@voorbeeld.test', ' Baas@Voorbeeld.test ', '@baas']) {
+    const nee = await meld(naam);
+    assert.equal(nee.status, 400, naam); assert.match(nee.body.error, /geen @/);
+  }
+  const ja = await meld('gewone.naam');
+  assert.equal(ja.status, 200, JSON.stringify(ja.body));
+  assert.equal((await api('/api/auth/login', { login: 'gewone.naam', password: 'geheim123', pasApp: 'rtg' })).status, 200);
+});

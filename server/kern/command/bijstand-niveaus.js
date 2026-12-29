@@ -27,7 +27,7 @@
    reden, voor een venster met een einde. */
 'use strict';
 
-const NIVEAUS = {
+const NIVEAUS = { __proto__: null,
   kijken: {
     naam: 'Kijken',
     wat: 'Meekijken in de diagnose. Er kan niets worden voorgesteld en niets worden uitgevoerd.',

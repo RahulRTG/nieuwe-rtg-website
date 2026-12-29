@@ -49,7 +49,7 @@
     return '<article class="ds-on-opdracht" data-overdracht-taak="' + e(t.id) + '"><h4>' + e(t.titel) + '</h4><p>' + e(t.wie || 'Geen uitvoerder') +
       ' · ' + e(t.deadline || 'Datum onbekend') + ' · ' + e(t.kolom) + '</p>' + overdracht(t) + (voorstellen ? voorstel(t, d) : '') +
       '<small>Taak ' + e(t.id) + (t.wieId ? ' · persoon ' + e(t.wieId) : ' · persoonskoppeling ontbreekt') + '</small>' +
-      (t.historie.length ? '<details><summary>Overdrachtshistorie</summary>' + lijst(t.historie.map(h => h.stand + ' · ' + h.at + ' · door ' + h.door)) + '</details>' : '') + '</article>';
+      (t.historie.length ? '<details><summary>Overdrachtshistorie</summary>' + lijst(t.historie.map(h => h.stand + ' · ' + h.at + ' · door ' + (h.doorNaam || h.door) + (h.toelichting ? ' · ' + h.toelichting : ''))) + '</details>' : '') + '</article>';
   }
   function paginas(p, veld) {
     return '<nav class="ds-on-acties" aria-label="' + (veld === 'offset' ? 'Open werk' : 'Overdrachten') + '">' +

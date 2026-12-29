@@ -7,6 +7,7 @@
 'use strict';
 
 const { beeld } = require('./aanwezigheid-beeld');
+const { eigenVeld } = require('../util');
 
 /* De soorten die een aanwezigheid kan uitzenden. Dit is de woordenschat van de
    MELDINGSVOORKEUR en niet van de domeinen: een lid kiest hier wat hij wil
@@ -62,7 +63,7 @@ module.exports = ({ opslag: gegevenOpslag, db, save, schoon, codenaamVan }) => {
   }
 
   const van = (soort, code) => A().mediaAanwezig[sleutel(soort, code)] || null;
-  const met = (id) => A().mediaAanwezig[String(id || '')] || null;
+  const met = (id) => eigenVeld(A().mediaAanwezig, id) || null;
 
   /* ALLE aanwezigheden, voor ./zoeken.js. Die module doorzoekt ze en raakt
      `db.data` daardoor zelf niet aan: de collectie houdt EEN lezer en EEN

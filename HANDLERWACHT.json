@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T01:37:22.650Z",
-  "commit": "4f4e8d1ec",
+  "op": "2026-12-29T01:43:48.781Z",
+  "commit": "c470b900c",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -2612,25 +2612,25 @@
   },
   {
    "sleutel": "POST /api/foundation/school/leerlijn/les",
-   "bestand": "server/school/leerlijn.js:82",
+   "bestand": "server/school/leerlijn.js:75",
    "staat": "bewaakt",
    "wacht": "klasVan"
   },
   {
    "sleutel": "POST /api/foundation/school/leerlijn/lijst",
-   "bestand": "server/school/leerlijn.js:49",
+   "bestand": "server/school/leerlijn.js:42",
    "staat": "bewaakt",
    "wacht": "maker -> poort"
   },
   {
    "sleutel": "POST /api/foundation/school/leerlijn/open",
-   "bestand": "server/school/leerlijn.js:54",
+   "bestand": "server/school/leerlijn.js:47",
    "staat": "bewaakt",
    "wacht": "maker -> poort"
   },
   {
    "sleutel": "POST /api/foundation/school/leerlijn/stand",
-   "bestand": "server/school/leerlijn.js:115",
+   "bestand": "server/school/leerlijn.js:108",
    "staat": "bewaakt",
    "wacht": "maker -> poort"
   },
@@ -2642,7 +2642,7 @@
   },
   {
    "sleutel": "POST /api/foundation/school/leerlijn/zet",
-   "bestand": "server/school/leerlijn.js:60",
+   "bestand": "server/school/leerlijn.js:53",
    "staat": "bewaakt",
    "wacht": "maker -> poort"
   },

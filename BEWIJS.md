@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 3977 |
 | losse beweringen (`test(...)`) | 27307 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 924 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3430 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3432 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 198 |
 | alleen in de kop *genoemd*, nog niet gemeten | 27 |
-| niets van beide | 322 |
+| niets van beide | 320 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -2618,7 +2618,7 @@ toets omvalt.
 | `schoolgeld.test.js` | 9 | gezakt op `liegpoort /api/` | De enterprise-laag van RTG School, deel 3: geld en personeelszaken. De belofte die deze toets bewaakt, is de belangrijkste van de hele financiele laag: GELD RAAKT NOOIT HET ONDERWIJS. |
 | `schoolhulplijn.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School golf 4: de hulplijn en de leercurve-sync -- veiligheid als een keten, zonder surveillance. De ene knop is van het kind; toestemming bepaalt wie meeleest (vertrouwelijk = alleen de mentor); en aankomende... |
 | `schoolinvoer.test.js` | 7 | gezakt op `liegpoort /api/` | Bestaand lesmateriaal invoeren (SCHOOL.md par. 17). |
-| `schoolinvoerpdf.test.js` | 10 | -- | Pdf en PowerPoint als lesmateriaal (SCHOOL.md par. 17). |
+| `schoolinvoerpdf.test.js` | 10 | gezakt op `voorwaarde-omkeren#0` | Pdf en PowerPoint als lesmateriaal (SCHOOL.md par. 17). |
 | `schoolkoppel.test.js` | 9 | gezakt op `liegpoort /api/` | De drie punten die na de enterprise-ronde openstonden, nu gebouwd en nagetrokken: de webhookbezorging, het machtigingenregister en de anonieme tevredenheidspeiling. Wat hier bewezen wordt: - een gebeurtenis wordt... |
 | `schoolleerlijn.test.js` | 5 | gezakt op `liegpoort /api/` | RTG School: eigen leerlijnen en cursussen van een school. - een docent maakt, alleen de directie stelt vast, en op precies wat zij zag; - een klas werkt met een vastgestelde versie; een later concept verandert niets;... |
 | `schoolleerplan.test.js` | 7 | gezakt op `liegpoort /api/` | RTG School: het leerplan nagekeken (kern/leerplan.js). De eis van de opdracht was: ontbrekende leerdoelen AANTOONBAAR herkennen, en een kenniswijziging herleiden naar elke geraakte activiteit. |
@@ -2634,7 +2634,7 @@ toets omvalt.
 | `schooltaal.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School, de tweetalige klasgenoot: een kind uit het buitenland ziet de klas in de eigen taal EN in het Nederlands (de taal die het erbij leert). |
 | `schooltoets.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School x leerstof-motor: de leraar vinkt leerdoelen aan en heeft een SO/proefwerk/examen klaar (verse opgaven per leerling, server kijkt na, geen goed/fout-verklikker halverwege), een MO geeft de leraar de vragen... |
 | `schoolverbonden.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School, de verbonden klas: het lerarenteam (max drie vast), de waarnemer die een klas van een collega overneemt, de online les voor thuiswerken, en huiswerk dat aan een leerdoel hangt en zichzelf afvinkt als het... |
-| `schoolvragenbank.test.js` | 9 | -- | De eigen vragenbank en het invoeren van toetsvragen (SCHOOL.md par. 17). |
+| `schoolvragenbank.test.js` | 9 | gezakt op `liegpoort /api/` | De eigen vragenbank en het invoeren van toetsvragen (SCHOOL.md par. 17). |
 | `schorspoort-spelling.test.js` | 5 | gezakt op `liegpoort /api/` | DE SCHORSPOORT KENT ELKE SPELLING DIE DE ROUTER KENT (N26 van de V1-audit). De schorspoort (server/middleware/schorspoort.js) weigert een SCHRIJVENDE aanroep op een route die in VERTROUWEN.json `geschorst` heet. |
 | `schorspoort.test.js` | 7 | gezakt op `&&->||#0` | DE SCHORSPOORT, NAGETROKKEN. Een route waarvan het register zegt "geschorst" trekt zich terug voor schrijven, en voor niets anders: lezen blijft open, andere routes blijven open, en de poort kan alleen dichthouden --... |
 | `schrijfanalyse.test.js` | 10 | gezakt op `===->!==#0` | DE SCHRIJFANALYSE -- en vooral: waar hij NIET 'nee' mag zeggen. Deze analyse is een VETO en geen certificaat (zie de kop van scripts/schrijfanalyse.js). |

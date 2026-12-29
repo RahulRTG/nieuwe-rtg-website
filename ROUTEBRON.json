@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T01:37:30.666Z",
-  "commit": "4f4e8d1ec",
+  "op": "2026-12-29T01:43:57.765Z",
+  "commit": "c470b900c",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -4187,6 +4187,7 @@
     "server/lib/idemsleutels-rtgid.js",
     "server/lib/idemsleutels-salon.js",
     "server/lib/idemsleutels-samenvoeging.js",
+    "server/lib/idemsleutels-schoollesruimte.js",
     "server/lib/idemsleutels-stage.js",
     "server/lib/idemsleutels-toestemming.js",
     "server/lib/idemsleutels-travelos.js",
@@ -5507,6 +5508,7 @@
     "server/school/klas.js",
     "server/school/koppelbeleid.js",
     "server/school/koppelingen.js",
+    "server/school/leerlijn-beeld.js",
     "server/school/leerlijn-klas.js",
     "server/school/leerlijn-regels.js",
     "server/school/leerlijn.js",
@@ -19536,25 +19538,25 @@
   {
    "route": "POST /api/foundation/school/leerlijn/les",
    "bestand": "server/school/leerlijn.js",
-   "regel": 82,
+   "regel": 75,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/leerlijn/lijst",
    "bestand": "server/school/leerlijn.js",
-   "regel": 49,
+   "regel": 42,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/leerlijn/open",
    "bestand": "server/school/leerlijn.js",
-   "regel": 54,
+   "regel": 47,
    "samengesteld": false
   },
   {
    "route": "POST /api/foundation/school/leerlijn/stand",
    "bestand": "server/school/leerlijn.js",
-   "regel": 115,
+   "regel": 108,
    "samengesteld": false
   },
   {
@@ -19566,7 +19568,7 @@
   {
    "route": "POST /api/foundation/school/leerlijn/zet",
    "bestand": "server/school/leerlijn.js",
-   "regel": 60,
+   "regel": 53,
    "samengesteld": false
   },
   {

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T01:37:30.666Z",
-   "commit": "4f4e8d1ec",
+   "op": "2026-12-29T01:43:57.765Z",
+   "commit": "c470b900c",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -4189,6 +4189,7 @@
      "server/lib/idemsleutels-rtgid.js",
      "server/lib/idemsleutels-salon.js",
      "server/lib/idemsleutels-samenvoeging.js",
+     "server/lib/idemsleutels-schoollesruimte.js",
      "server/lib/idemsleutels-stage.js",
      "server/lib/idemsleutels-toestemming.js",
      "server/lib/idemsleutels-travelos.js",
@@ -5509,6 +5510,7 @@
      "server/school/klas.js",
      "server/school/koppelbeleid.js",
      "server/school/koppelingen.js",
+     "server/school/leerlijn-beeld.js",
      "server/school/leerlijn-klas.js",
      "server/school/leerlijn-regels.js",
      "server/school/leerlijn.js",
@@ -7024,7 +7026,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "5526beae64b61904",
+  "ROUTEBRON.json": "83a80c916f184661",
   "IDEMPROEF.json": "cdea38e559d809d0",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -21351,7 +21353,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/leerlijn.js",
-    "regel": 82,
+    "regel": 75,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21364,7 +21366,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/leerlijn.js",
-    "regel": 49,
+    "regel": 42,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21377,7 +21379,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/leerlijn.js",
-    "regel": 54,
+    "regel": 47,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21390,7 +21392,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/leerlijn.js",
-    "regel": 115,
+    "regel": 108,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21416,7 +21418,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/leerlijn.js",
-    "regel": 60,
+    "regel": 53,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

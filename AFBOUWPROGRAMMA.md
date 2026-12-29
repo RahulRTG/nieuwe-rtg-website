@@ -34,6 +34,18 @@ CURE-beoordelingen voor deze integratie:
 - Codeverwijdering: niet van toepassing; geen veilig bewezen redundante
   runtimecode gevonden die voor deze integratie verwijderd moet worden.
 
+**Kwalificatie na integratie:** de lokale voorpoort op `9f2453027` kon niet
+starten doordat een aantoonbaar actieve andere RTG-voorbereiding het gedeelde
+hostslot bezet hield. Oude groene voorpoorten blijven historisch. De PR heeft
+geen mergeconflict en de GitHub-controles zijn gestart/in de wachtrij, nog niet
+groen. Bij de diffcontrole bleek dat rechtstreeks gestarte generators bestaande
+invoersporen weglieten. ROUTEBRON, MUTATIECONTRACT, MUTATIEINVENTARIS en
+STILLEZING zijn daarom opnieuw met de bestaande invoerspoor-preload gegenereerd;
+EXECUTION_MAP volgt die bron opnieuw. Daarna 69 gerichte registertests groen,
+nul skips (`pr831-registertoets.log`). Geen bewijsmetadata opzettelijk verwijderd.
+Eerstvolgende kwalificatiestap: officiële voorpoort op de nieuwe schone kandidaat
+zodra het hostslot vrij is, plus volledige PR-CI. Geen merge of deployment.
+
 ### Vervolg na PR: intrekking boven oude bevestigingen
 
 Op geïntegreerde basis `bbae69aaf` bleven gastberichten na intrekking soms

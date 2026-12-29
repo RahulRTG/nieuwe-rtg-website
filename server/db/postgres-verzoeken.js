@@ -5,6 +5,7 @@
 const context = require('./verzoekcontext');
 const houdVast = require('./antwoordbuffer');
 const herkans = require('./herkans');
+const volgorde = require('./volgorde');
 const { naAntwoord } = require('../lib/antwoord-einde');
 const { naWeigering } = require('./blijvend');
 const { antwoordGegeven } = require('./terugdraaien');
@@ -101,6 +102,7 @@ module.exports = function maakPostgresVerzoeken(o) {
     return function postgresWaarheid(req, res, next) {
       const eisGezond = () => { if (!gezond && !vrij(req.path))
         throw Object.assign(new Error(reden || 'PostgreSQL is niet schrijfgezond.'), { code: 'PG_ONGEZOND' }); };
+      volgorde.komtAan(req);   // wie van dezelfde afzender later kwam, gaat voor (./volgorde.js)
       const r = { req, res, ctx: context.nieuw(req), eindigt: false };
       const buffer = r.buffer = houdVast(r, { eisGezond, stromen });
       /* Client weg: alleen een open stroom stopt; de rest loopt door. */

@@ -28,6 +28,7 @@
 const { AsyncLocalStorage } = require('node:async_hooks');
 const context = require('./verzoekcontext');
 const { maakSleutel } = require('./economische-identiteit');
+const volgorde = require('./volgorde');
 
 const buitenshuis = new AsyncLocalStorage();   // de stap waar een aanroep naar buiten bij hoort
 
@@ -49,6 +50,7 @@ const betaling = stap => (stap.startsWith('boeking:pay-oplaad:') ? stap.slice(8)
    `weer` is wat deze ronde daarvan al opnieuw zette. */
 function belet(stap) {
   const ctx = context.huidige(), eerder = ctx && ctx.open && ctx.eerdereStappen;
+  if (ctx && ctx.open && volgorde.rondeIngehaald(ctx)) return volgorde.botsing();   // het latere verzoek gaat voor
   if (!eerder) return null;
   if (!stap) return andereStap();
   if (eerder.has(stap)) { (ctx.weer || (ctx.weer = new Set())).add(stap); return null; }

@@ -32,4 +32,10 @@ function stil(req, ms) {
   });
 }
 
-module.exports = { houBij, volg, stil };
+/* Wacht op `belofte`, maar hoogstens `ms`. */
+async function binnen(belofte, ms) {
+  let klok;
+  try { await Promise.race([belofte, new Promise(k => { klok = setTimeout(k, ms); })]); } finally { clearTimeout(klok); }
+}
+
+module.exports = { houBij, volg, stil, binnen };

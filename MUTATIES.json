@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T16:49:38.751Z",
-    "commit": "df7d1f757",
+    "op": "2026-12-29T17:02:11.744Z",
+    "commit": "3a0645388",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -9530,6 +9530,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1
+    },
+    "gratis-ondernemer.e2e.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 2,
+      "scherp": "gezakt"
     },
     "gratis-ondernemer.test.js": {
       "soort": "server",

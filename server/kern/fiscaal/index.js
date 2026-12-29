@@ -123,7 +123,7 @@ function maakFiscaal({ db, rondEuro, btwSplit, jaargangen }) {
      submodule op de gedeelde context (een keer bij het opstarten opgebouwd). */
   const { dagrapport, shiftSamenvatting } = require('./rapporten')({ db, centen, btwSplit, financeVoor, regelbron });
 
-  return { financeVoor, personeelskosten, cannedBoekhouder, dagrapport, shiftSamenvatting };
+  return { financeVoor, cannedBoekhouder, dagrapport, shiftSamenvatting };
 }
 
 module.exports = { FISCAAL_PEILJAAR, LANDEN, FIN_CAT, ZZP, maakFiscaal, zzpBerekening };

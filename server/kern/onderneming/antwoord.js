@@ -101,4 +101,11 @@ function ondernemingAntwoord(vraag, haalBeeld) {
   return zinnen.length ? b.naam + '. ' + zinnen.join(' ') : null;
 }
 
-module.exports = { ondernemingAntwoord, onderwerpVan };
+/* Voor een lid: alleen de eigen onderneming, en de eerste als er meer zijn, net als in de
+   widget. */
+const vanLid = ({ ondernemingVanEigenaar, ondernemingDagbeeld }) => (key, vraag) => ondernemingAntwoord(vraag, () => {
+  const o = ondernemingVanEigenaar(key)[0];
+  return o ? ondernemingDagbeeld(o) : null;
+});
+
+module.exports = { ondernemingAntwoord, onderwerpVan, vanLid };

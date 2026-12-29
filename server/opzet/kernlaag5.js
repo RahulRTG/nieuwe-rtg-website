@@ -81,7 +81,6 @@ kern.rahulActies = {
    aanroepplekken mechanisch zijn aangeraakt, brak /api/supplier/menu/get
    (eerlijkheidspunt 6.9). Omdopen naar kern.fluister.zeg kan later, per plek, met
    de toetsen ernaast. */
-const { ondernemingAntwoord } = require('../kern/onderneming/antwoord');
 kern.fluister = require('../kern/fluister')({
   db, save, schoon, anthropic, notify,
   ...require('./fluister-opslag')({ db, save, accounts, broadcastSync: kern.broadcastSync }),
@@ -91,12 +90,7 @@ kern.fluister = require('../kern/fluister')({
   // leggen en voorspellen -- via exact dezelfde functies als de app-knoppen
   verblijfBoek: (session, body) => kern.verblijfBoek(session, liveCodename(session), body),
   retailLegApart: legApart, retailKlantProfiel: klantProfiel,
-  /* De stand van de eigen onderneming, uit hetzelfde dagbeeld als de widget. Alleen die
-     van DIT lid, en de eerste als er meer zijn, net als in de widget. */
-  zaakAntwoord: (key, vraag) => ondernemingAntwoord(vraag, () => {
-    const o = kern.ondernemingVanEigenaar(key)[0];
-    return o ? kern.ondernemingDagbeeld(o) : null;
-  }),
+  zaakAntwoord: require('../kern/onderneming/antwoord').vanLid(kern),
   /* Het gegevensgesprek komt verderop pas op de kern, dus we pakken het hier
      laat op. Rahul doet zijn acties buiten de routes om -- en zou zonder dit de
      enige zijn die ongemerkt langs de gegevenspoort kan. Hij voert hetzelfde

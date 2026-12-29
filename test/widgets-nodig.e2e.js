@@ -80,7 +80,14 @@ test('een ondernemer vraagt hoe zijn zaak ervoor staat en ziet zijn echte cijfer
   assert.ok((await post('/api/supplier/pos/sale', { total: 41, desc: 'Proef', method: 'contant' }, zaak)).ok);
   assert.equal((await post('/api/onderneming/dagbeeld', { id: o.id }, token)).cijfers.find(c => c.id === 'omzet').waarde, omzet.waarde + 41);
   assert.ok((await post('/api/onderneming/personeelsbudget', { id: o.id, bedrag: 25000 }, token)).ok);
-  assert.equal((await post('/api/onderneming/dagbeeld', { id: o.id }, token)).personeelsbudget.budget, 25000);
+  const pb = async () => (await post('/api/onderneming/dagbeeld', { id: o.id }, token)).personeelsbudget, eerst = await pb();
+  assert.equal(eerst.budget, 25000);
+  /* Acht geklokte uren erbij: het budget beweegt mee, met hetzelfde bedrag als de boekhouding van de zaak. */
+  const wie = (await post('/api/supplier/roster', { code: 'KIKUNOI' })).staff[0].id, nu = Date.now();
+  assert.ok((await post('/api/staff/klok/correctie', { staffId: wie, in: new Date(nu - 1000).toISOString(), uit: new Date(nu + 8 * 3600000).toISOString() }, zaak)).ok);
+  const daarna = await pb();
+  assert.ok(daarna.gemeten && daarna.gebruikt > (eerst.gebruikt || 0) && daarna.uren >= 8, JSON.stringify(daarna));
+  assert.match((await post('/api/fluister', { q: 'Hoeveel van mijn personeelsbudget is op?' }, token)).antwoord, /Van uw personeelsbudget van € 25\.000 is € [\d.,]+ gebruikt/);
   /* De eigenaar stelt een rooster vast: daarna, en niet eerder, staat er een bezetting. */
   for (const [pad, body] of [['voorstel', {}], ['beslis', { actie: 'akkoord' }]]) assert.ok((await post('/api/supplier/rooster/' + pad, body, zaak)).ok);
   const ploeg = (await post('/api/onderneming/dagbeeld', { id: o.id }, token)).ploeg;

@@ -40,7 +40,7 @@ Object.assign(kern, require('../kern/onderneming')({ db, save, crypto, schoon, f
   staffLijst: (code) => accounts.listStaff(code),
   afwezigOp: require('../kern/payroll/afwezig-laat')(() => kern),
   /* De personeelskosten van deze maand, dezelfde som als in de boekhouding van de zaak. */
-  personeelskosten: kern.personeelskosten,
+  personeelskosten: (zaak) => kern.financeVoor(zaak).personeel,
   /* Is dit account NU beheerder van die zaak? Dezelfde vraag als bij de
      werkruimtes (bedrijf/zaakketen.js). Zonder deze functie leest geen enkele
      onderneming een zaak; zie kern/onderneming/zaakband.js. */

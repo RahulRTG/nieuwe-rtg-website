@@ -58,7 +58,7 @@ function plaatsOrderVoor(session, body) {
      De regel zelf staat in ./bestelveiligheid.js, samen met de allergiecontrole:
      de bezorgdienst past precies dezelfde twee toe. */
   const metAlcohol = items.some(it => { const m = (s.menu || []).find(x => x.id === it.id); return !!(m && m.alcohol); });
-  const leeftijd = veiligheid.alcoholWeigering({ session, zaak: s, metAlcohol, idGeverifieerd, leeftijdVan, geborenVan, alcoholGrensVan });
+  const leeftijd = veiligheid.alcoholWeigering({ session, zaak: s, metAlcohol, idGeverifieerd, leeftijdVan, geborenVan });
   if (leeftijd.weigering) return leeftijd.weigering;
   const lft = leeftijd.lft;
   // zorg-/allergieveiligheid: keur gerechten af die botsen met het allergieprofiel

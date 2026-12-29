@@ -20,12 +20,12 @@
 'use strict';
 const crypto = require('crypto');
 
-module.exports = function moderatie({ db, save, notify, codenaamVan }) {
+module.exports = function moderatie({ db, save, notify, codenaamVan, salonPosts }) {
   const nu = () => new Date().toISOString();
-  const d = () => db.data;
-  const salonPosts = () => (Array.isArray(d().posts) ? d().posts : []);
-  const pulsePosts = () => ((d().pulse && Array.isArray(d().pulse.posts)) ? d().pulse.posts : []);
-  const reports = () => (Array.isArray(d().reports) ? d().reports : []);
+  /* Elke bron via haar eigen opslag; lezen legt niets aan. De Salon-posts geeft de aanroeper mee. */
+  const sociaal = require('./sociaal/opslag')({ db });
+  const pulsePosts = require('./pulse/opslag')({ db }).berichten;
+  const reports = () => (sociaal.aanwezig(['reports']).length ? sociaal.lijst('reports') : []);
   /* Een gemelde persoon heeft geen eigen nummer in de lijst. Het wordt afgeleid en niet opgeslagen:
      de wachtrij bekijken verandert niets. */
   const idVan = m => m.id || 'mm_' + crypto.createHash('sha256')

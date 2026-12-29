@@ -110,8 +110,8 @@ module.exports = (kern) => {
   const ctx = { app, officeAuth, kluisAuth: kern.kluisAuth, boardroomAuth: kern.boardroomAuth, boardroomLijst: kern.boardroomLijst, keyVanCodenaam: kern.keyVanCodenaam, veilig, stuur, afdelingen, sseToOffice, db, save, kern, zwaar, boardroomUser, tweedeHand, geldOverzicht, geldPasprijzen, geldInstellingen };
   require('./bureaus')(ctx);
   require('./regie')(ctx);
-  require('./salon')(ctx);
-  require('./moderatie')(ctx);
+  const { posts: salonPosts } = require('./salon')(ctx);
+  require('./moderatie')(ctx, { salonPosts });
   require('./bank')(ctx);
   require('./stad')(ctx);
   require('./weefsel')(ctx);

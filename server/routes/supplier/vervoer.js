@@ -4,7 +4,7 @@ const { coord } = require('../../kern/util');
 module.exports = (kern) => {
   const { RIT_KETEN, RIT_LEGACY, accounts, app, broadcastSync, db, logActivity, notify,
           ritBezetting, ritVerder, save, schoon, sseToCustomer, sseToOffice, sseToSupplier, supplierAuth } = kern;
-  require('./rithistorie')(kern); // de historie en de CSV
+  require('./rithistorie')(kern, () => db.data.rides); // de historie en de CSV
 
 app.post('/api/supplier/location', supplierAuth, (req, res) => {
   // coord() en niet Number(): zie de uitleg bij coord() in kern/util.js

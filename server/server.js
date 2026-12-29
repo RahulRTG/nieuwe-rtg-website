@@ -285,11 +285,7 @@ function geborenVan(sess) {
   if (sess.tier === 'guest') return null; // anonieme demo-gast heeft geen paspoort
   return (PERSONAS[sess.tier] || {}).geboren || null;
 }
-// de alcoholgrens volgt het land van de zaak (LANDEN staat verderop)
-function alcoholGrensVan(s) {
-  const land = LANDEN[(s.settings && s.settings.land) || 'NL'] || LANDEN.NL;
-  return { grens: land.alcoholLeeftijd || 18, land: land.naam };
-}
+const { alcoholGrensVan } = require('./kern/lidacties/bestelveiligheid');
 
 // sha256(token) -> { tier, key }. In-memory voor snelheid, gespiegeld in
 // db.json zodat ingelogde gebruikers een serverherstart overleven.

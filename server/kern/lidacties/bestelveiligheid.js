@@ -10,10 +10,17 @@
    De teksten zijn letterlijk die van ./bestellen.js: er is niets aan de regel
    veranderd, alleen aan wie hem toepast. */
 'use strict';
+const { LANDEN } = require('../fiscaal/landen');
+
+// de alcoholgrens volgt het land van de zaak
+function alcoholGrensVan(zaak) {
+  const land = LANDEN[(zaak.settings && zaak.settings.land) || 'NL'] || LANDEN.NL;
+  return { grens: land.alcoholLeeftijd || 18, land: land.naam };
+}
 
 /* Leeftijd uit het paspoort; zonder RTG-geverifieerd ID geldt de STANDAARD
    "onder de 18": een onbekende leeftijd telt als te jong, nooit als volwassen. */
-function alcoholWeigering({ session, zaak, metAlcohol, idGeverifieerd, leeftijdVan, geborenVan, alcoholGrensVan }) {
+function alcoholWeigering({ session, zaak, metAlcohol, idGeverifieerd, leeftijdVan, geborenVan }) {
   const lft = idGeverifieerd(session) ? leeftijdVan(geborenVan(session)) : null;
   if (!metAlcohol) return { lft, weigering: null };
   const a = alcoholGrensVan(zaak);
@@ -53,4 +60,14 @@ function bezorgAlcohol(p) {
   return ALCOHOLWOORD.test(t) && !ZONDER.test(t);
 }
 
-module.exports = { alcoholWeigering, allergieWeigering, bezorgAlcohol };
+/* Wat de zaak over een bezorgproduct zegt, en waar de bestelling op toetst: bevat het
+   alcohol, en welke allergenen zitten erin. Wat zij niet noemt, blijft oningedeeld. */
+function productKenmerken(body, schoon) {
+  const extra = {};
+  if (body.alcohol != null) extra.alcohol = !!body.alcohol;
+  if (body.allergens != null) extra.allergens = (Array.isArray(body.allergens) ? body.allergens : String(body.allergens).split(','))
+    .map(a => schoon(a, 20).toLowerCase()).filter(Boolean).slice(0, 12);
+  return extra;
+}
+
+module.exports = { productKenmerken, alcoholGrensVan, alcoholWeigering, allergieWeigering, bezorgAlcohol };

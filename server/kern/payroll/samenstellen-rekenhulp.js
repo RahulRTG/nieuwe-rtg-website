@@ -50,4 +50,18 @@ function periodeloonVan(contract) {
       (Math.round(WEKEN_PER_MAAND * 100) / 100) + ' weken' };
 }
 
-module.exports = { WEKEN_PER_MAAND, VASTE_OMVANG, heeftVasteOmvang, werkdagenVan, periodeloonVan };
+/* ALLEEN DE DAGEN DAT IEMAND IN DIENST WAS. Wie op de 15e begint of op de 10e
+   weggaat, krijgt loon over zijn eigen werkdagen en niet over de hele maand --
+   en ook niet niets, zoals het was. Opvolgende contractversies sluiten op
+   elkaar aan: een loonsverhoging halverwege is geen gat. */
+const dienstdagenVan = (contracten, code, staffId, werkdagen) => (typeof contracten.inDienstOp === 'function'
+  ? werkdagen.filter(d => contracten.inDienstOp(code, staffId, d)) : werkdagen);
+
+/* De bevinding die daarbij hoort: naar rato gerekend, en een mens kijkt de eindafrekening na. */
+const deelVanPeriode = (naam, staffId, dienstdagen, totaal) => ({ soort: 'deel_van_periode', ernst: 'laag',
+  staffId, eigenaar: 'administrateur', status: 'open',
+  uitleg: naam + ' was ' + dienstdagen.length + ' van de ' + totaal + ' werkdagen in dienst (' +
+    (dienstdagen[0] || '-') + ' t/m ' + (dienstdagen[dienstdagen.length - 1] || '-') + '). Het loon is naar rato; controleer de eindafrekening (vakantiegeld, openstaand verlof) met de hand.' });
+
+module.exports = { WEKEN_PER_MAAND, VASTE_OMVANG, heeftVasteOmvang, werkdagenVan, periodeloonVan,
+  dienstdagenVan, deelVanPeriode };

@@ -26,6 +26,7 @@
 'use strict';
 const heelnaam = require('../../lib/heelnaam');
 const { datumIn } = require('../tijdzone');
+const doorgang = require('./doorgang');
 const { WEG, OP_VERZOEK } = heelnaam;
 
 const lijst = (x) => (Array.isArray(x) ? x : []);
@@ -36,10 +37,10 @@ const KLAAR = new Set(['geleverd', 'afgeleverd', 'geannuleerd', 'geweigerd', 'af
 
 /* Per collectie: wat er van hem is. Elk geeft terug hoeveel rijen hij raakte. */
 const REGELS = {
-  winkelBestellingen(d, { email }, lopend) {
+  winkelBestellingen(tak, { email }, lopend) {
     if (!email) return 0;
     let n = 0;
-    for (const o of lijst(d.winkelBestellingen)) {
+    for (const o of lijst(tak('winkelBestellingen'))) {
       if (!o || klein(o.email) !== email) continue;
       if (o.status === 'nieuw') lopend.push({ code: o.leverancier || null, wat: 'bestelling ' + (o.productNaam || o.id) });
       o.contactName = OP_VERZOEK; o.email = ''; if ('note' in o) o.note = '';
@@ -47,9 +48,9 @@ const REGELS = {
     }
     return n;
   },
-  groothandelOrders(d, { key }, lopend) {
+  groothandelOrders(tak, { key }, lopend) {
     let n = 0;
-    for (const o of lijst(d.groothandelOrders)) {
+    for (const o of lijst(tak('groothandelOrders'))) {
       if (!o || !o.klant || o.klant.soort !== 'lid' || o.klant.id !== key) continue;
       if (!KLAAR.has(o.status)) lopend.push({ code: o.groothandelCode, wat: 'bestelling ' + o.ref });
       o.klant = { soort: 'lid', id: WEG, naam: WEG };
@@ -58,9 +59,9 @@ const REGELS = {
     }
     return n;
   },
-  verkoopDeals(d, { key }, lopend) {
+  verkoopDeals(tak, { key }, lopend) {
     let n = 0;
-    for (const x of lijst(d.verkoopDeals)) {
+    for (const x of lijst(tak('verkoopDeals'))) {
       if (!x || x.key !== key) continue;
       if (!KLAAR.has(x.status)) lopend.push({ code: x.supplierCode, wat: (x.soort === 'proefrit' ? 'proefrit ' : 'koop ') + x.ref });
       x.key = WEG; x.codenaam = WEG;
@@ -74,9 +75,9 @@ const REGELS = {
     }
     return n;
   },
-  zorgpolis(d, { key, codenaam }) {
+  zorgpolis(tak, { key, codenaam }) {
     let n = 0;
-    for (const z of Object.values(kaart(d.zorgpolis))) {
+    for (const z of Object.values(kaart(tak('zorgpolis')))) {
       const passen = new Set();
       for (const v of lijst(z && z.verzekerden)) {
         if (!v || v.memberKey !== key) continue;
@@ -93,30 +94,30 @@ const REGELS = {
     }
     return n;
   },
-  synergieKopen(d, { codenaam }) {
+  synergieKopen(tak, { codenaam }) {
     let n = 0;
-    for (const k of lijst(d.synergieKopen)) if (k && codenaam && k.codenaam === codenaam) { k.codenaam = WEG; n++; }
+    for (const k of lijst(tak('synergieKopen'))) if (k && codenaam && k.codenaam === codenaam) { k.codenaam = WEG; n++; }
     return n;
   },
-  codekoppelingen(d, { key }) {
+  codekoppelingen(tak, { key }) {
     let n = 0;
-    const alle = kaart(d.codekoppelingen);
+    const alle = kaart(tak('codekoppelingen'));
     for (const [k, rij] of Object.entries(alle)) if (rij && rij.key === key) { delete alle[k]; n++; }
     return n;
   },
-  balieKlachten(d, { accountId, codenaam }) {
+  balieKlachten(tak, { accountId, codenaam }) {
     let n = 0;
-    for (const k of lijst(d.balieKlachten)) {
+    for (const k of lijst(tak('balieKlachten'))) {
       if (!k || !((accountId != null && k.lidId === accountId) || (codenaam && k.codenaam === codenaam))) continue;
       k.lidId = null; k.codenaam = null; k.tekst = OP_VERZOEK;
       n++;
     }
     return n;
   },
-  serviceZaken(d, { key, codenaam }) {
+  serviceZaken(tak, { key, codenaam }) {
     let n = 0;
     const naam = heelnaam(codenaam);
-    for (const z of lijst(d.serviceZaken)) {
+    for (const z of lijst(tak('serviceZaken'))) {
       if (!z || !(z.melder === key || (codenaam && z.melder === codenaam))) continue;
       z.melder = WEG; z.titel = OP_VERZOEK;
       for (const t of lijst(z.tijdlijn)) {
@@ -140,8 +141,8 @@ module.exports = (kern) => {
     let email = '';
     try { email = klein(sessie && sessie.account && accounts && accounts.emailOf(sessie.account)); } catch (e) { email = ''; }
     const wie = { key, codenaam: codenaam || null, email, accountId: sessie && sessie.account ? sessie.account.id : null };
-    const mijn = [], uit = {};
-    for (const [tak, regel] of Object.entries(REGELS)) uit[tak] = regel(db.data, wie, mijn);
+    const mijn = [], uit = {}, tak = doorgang(db);
+    for (const [naam, regel] of Object.entries(REGELS)) uit[naam] = regel(tak, wie, mijn);
     for (const x of mijn) {
       if (!x.code || typeof notifySupplier !== 'function') continue;
       try { notifySupplier(x.code, { icon: 'info', title: 'Een klant liet zijn gegevens wissen',

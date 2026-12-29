@@ -25,8 +25,8 @@ function kortKaslijst(lijst, max) {
 }
 
 // een nieuwe bon vooraan op de lijst van de zaak
-function zetBon(db, code, bon) {
-  db.data.posSales[code] = kortKaslijst([bon].concat(db.data.posSales[code] || []));
+function zetBon(kassa, code, bon) {
+  kassa[code] = kortKaslijst([bon].concat(kassa[code] || []));
 }
 
 module.exports = { kortKaslijst, zetBon, openKamerlast, MAX_BONNEN };

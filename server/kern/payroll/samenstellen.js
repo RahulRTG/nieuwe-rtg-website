@@ -39,7 +39,7 @@
 
 /* De rekenhulp (werkdagen, periodeloon, vaste omvang) staat in
    ./samenstellen-rekenhulp.js -- pure functies, apart te toetsen. */
-const { WEKEN_PER_MAAND, VASTE_OMVANG, heeftVasteOmvang, werkdagenVan,
+const { WEKEN_PER_MAAND, VASTE_OMVANG, heeftVasteOmvang, werkdagenVan, dienstdagenVan, deelVanPeriode,
   periodeloonVan } = require('./samenstellen-rekenhulp');
 
 function maakSamenstellen({ contracten, uren, verzuim }) {
@@ -64,12 +64,7 @@ function maakSamenstellen({ contracten, uren, verzuim }) {
     const loon = periodeloonVan(contract);
     const werkdagen = werkdagenVan(periode);
     const totaal = werkdagen.length || 1;
-    /* ALLEEN DE DAGEN DAT IEMAND IN DIENST WAS. Wie op de 15e begint of op de
-       10e weggaat, krijgt loon over zijn eigen werkdagen en niet over de hele
-       maand -- en ook niet niets, zoals het was. Opvolgende contractversies
-       sluiten op elkaar aan: een loonsverhoging halverwege is geen gat. */
-    const dienstdagen = typeof contracten.inDienstOp === 'function'
-      ? werkdagen.filter(d => contracten.inDienstOp(code, staffId, d)) : werkdagen;
+    const dienstdagen = dienstdagenVan(contracten, code, staffId, werkdagen); // wie halverwege begint, krijgt loon naar rato
     const inDienst = new Set(dienstdagen);
 
     /* Afwezige werkdagen per verlofsoort. Alleen WERKdagen tellen: ziek zijn op
@@ -98,10 +93,7 @@ function maakSamenstellen({ contracten, uren, verzuim }) {
 
     const afwezig = gezien.size;
     const aanwezig = inDienst.size - afwezig;
-    if (inDienst.size < totaal) bevindingen.push({ soort: 'deel_van_periode', ernst: 'laag',
-      staffId, eigenaar: 'administrateur', status: 'open',
-      uitleg: naam + ' was ' + inDienst.size + ' van de ' + totaal + ' werkdagen in dienst (' +
-        (dienstdagen[0] || '-') + ' t/m ' + (dienstdagen[dienstdagen.length - 1] || '-') + '). Het loon is naar rato; controleer de eindafrekening (vakantiegeld, openstaand verlof) met de hand.' });
+    if (inDienst.size < totaal) bevindingen.push(deelVanPeriode(naam, staffId, dienstdagen, totaal));
 
     if (aanwezig > 0) invoer.push({ component: 'basissalaris',
       centen: Math.round(loon.centen * (aanwezig / totaal)),

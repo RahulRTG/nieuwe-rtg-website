@@ -27785,12 +27785,13 @@
         "routeCount": 23,
         "mutationRoutes": 11,
         "declaredMutationSemantics": 9,
-        "sourceFileCount": 4,
+        "sourceFileCount": 5,
         "kernelDependencyCount": 6,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/scim-groepen.js",
           "server/routes/scim.js",
+          "server/routes/sso-instelling.js",
           "server/routes/sso-saml.js",
           "server/routes/sso.js"
         ],

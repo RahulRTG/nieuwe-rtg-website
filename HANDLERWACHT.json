@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T21:46:45.095Z",
-  "commit": "04be50a7",
+  "op": "2026-12-29T21:59:09.041Z",
+  "commit": "1b302ce5",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -5258,6 +5258,7 @@
     "server/routes/spellen/projectie.js",
     "server/routes/sportclub.js",
     "server/routes/spraaktekst.js",
+    "server/routes/sso-instelling.js",
     "server/routes/sso-saml.js",
     "server/routes/sso.js",
     "server/routes/stad.js",

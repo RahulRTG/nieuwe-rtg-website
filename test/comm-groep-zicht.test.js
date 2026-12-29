@@ -42,7 +42,7 @@ async function registreer() {
 
 
 test.before(async () => {
-  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP } });
+  srv = await startServer({ env: { SMTP_URL: '', RTG_DATA_DIR: TMP, RTG_EXTERNE_AI_UIT: '1' } });
   B = srv.base;
   a = await registreer(); b = await registreer(); c = await registreer();
   for (const x of [b, c]) {
@@ -109,3 +109,28 @@ test('de vertaalstap: alleen met een gekozen taal, alleen van de ander, alleen t
     assert.equal((await inTaal('K1', g)).berichten[1].tekst, 'van jou', 'een mislukte vertaling laat de brontekst staan');
   } finally { vertaler.translate = echt; }
 });
+
+test('zoeken telt verborgen groepsberichten niet mee en bewaart de overige lezers', async () => {
+  const tekst = 'Groepsgeheim afspraak op 2030-01-02 om 14:00.';
+  assert.equal((await api('/api/comm/stuur', { id: gid, tekst }, c.token)).status, 200);
+  const verborgen = await api('/api/comm/zoek', { vraag: 'Groepsgeheim' }, b.token);
+  assert.equal(verborgen.status, 200);
+  assert.equal(verborgen.body.totaal, 0);
+  assert.deepEqual(verborgen.body.treffers, []);
+  const zichtbaar = await api('/api/comm/zoek', { vraag: 'Groepsgeheim' }, a.token);
+  assert.equal(zichtbaar.body.totaal, 1);
+});
+
+for (const taak of ['samenvat', 'concept', 'afspraken']) {
+  test('Rahul leest dezelfde groepsgrens bij ' + taak, async () => {
+    // Elke proef heeft een eigen bericht en hangt niet af van een eerdere uitslag.
+    assert.equal((await api('/api/comm/stuur', { id: gid,
+      tekst: 'Groepsgeheim afspraak op 2030-01-02 om 14:00.' }, c.token)).status, 200);
+    const r = await api('/api/comm/ai', { id: gid, taak }, b.token);
+    assert.equal(r.status, 200, JSON.stringify(r.body));
+    assert.ok(!JSON.stringify(r.body).includes('Groepsgeheim'), JSON.stringify(r.body));
+    const eigen = await api('/api/comm/ai', { id: gid, taak }, c.token);
+    assert.equal(eigen.status, 200);
+    assert.ok(JSON.stringify(eigen.body).includes('Groepsgeheim'), 'de afzender houdt zijn eigen tekst');
+  });
+}

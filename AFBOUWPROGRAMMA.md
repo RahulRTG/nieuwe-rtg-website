@@ -1,5 +1,39 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
+## RTG Social: uitvoeringscontract en gedeelde groepsleesgrens - 29 december 2026
+
+Basis `152d98cbaf051a372a3237a26946bea315f765fb`, branch
+`codex/rtg-social-context`. Beide eigenaarsopdrachten staan als bindend contract
+in `docs/rtg-social.md`. Het volledige programma en de capability-behoudsmatrix
+zijn nog niet gekwalificeerd. Eerlijke distributie, Attention Policy,
+contextinstellingen en integratie van de sociale ervaring blijven open.
+
+De communicatiekern gebruikt nu de bestaande actuele blokkaderegel voor
+inbox, directe groepslezing, zoeken, AI-draad, online/typen en realtime seinen.
+Een extra leesfilter kan de bronpoort alleen beperken. De sorteertijd van een
+groep volgt het zichtbare bericht. Persoonlijke historie en organisatieactoren
+blijven behouden. Er is geen nieuwe collectie, gegevensmigratie of route.
+
+Op de oorspronkelijke code falen de vier nieuwe HTTP-proeven voor zoeken,
+samenvatten, concept en afspraken. Na herstel slagen 91 gerichte tests zonder
+skips op Node 24.18.0. Drie afzonderlijke verwijderingen van het zoekfilter,
+AI-filter en realtimefilter worden door de regressies gevangen. Bewijs staat
+lokaal in `.release/rtg-social/`: `http-reproductie.log`,
+`regressie-definitief.log` en `mutatie-{zoek,ai,realtime}.log`.
+De brede broncontrole meldt drie achterlopende afgeleide documenten
+(ARCHITECTUUR, BEWIJS, FUNCTIES); dit is geen groene repositorykwalificatie.
+De voorgeschreven Node 26.15.1, volledige CI, PostgreSQL, browsers en
+releasepoorten zijn met deze deelreeks niet gekwalificeerd.
+
+CURE: schuldreductie sluit de gereproduceerde groepslekken; consolidatie
+verbindt bestaande lees- en seinpaden aan hetzelfde bronbeleid; retirement
+verwijdert twee rechtstreekse berichtlezingen, geen API of historische data.
+Bredere retentie, privacy-instellingen en alle overige productcriteria blijven
+open. PR #839 en verzameltak #836 bevatten verwante bronblokkades, maar de
+gecontroleerde open PR's bevatten deze gewijzigde comm-bestanden niet.
+Geen push, merge of deployment uitgevoerd. Volgende stap: levenscontext
+los van gesprekstype en bevoegdheid door de bestaande communicatiekern voeren.
+
 
 ## Oude architectuurafspraken inhoudelijk afgebouwd — 11 december 2026
 

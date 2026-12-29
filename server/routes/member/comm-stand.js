@@ -64,7 +64,7 @@ module.exports = ({ app, auth, geenGast, comm, commAi, fout, mij, poort }) => {
 
   app.post('/api/comm/zoek', auth, (req, res) => {
     if (geenGast(req, res)) return;
-    try { res.json({ ok: true, ...comm.zoek(mij(req), req.body.vraag) }); }
+    try { res.json({ ok: true, ...comm.zoek(mij(req), req.body.vraag, { zicht: poort.zicht(mij(req)) }) }); }
     catch (e) { fout(res, e); }
   });
 

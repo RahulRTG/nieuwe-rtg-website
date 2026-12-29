@@ -68,8 +68,11 @@ const commActorNaam = require('../kern/comm/wie').maakNaam({
    Alleen de weergave gaat hierlangs -- wie ergens IN mag hangt aan de
    deelnemerslijst en verandert hier niet. */
 const commNaam = (sleutel) => commActorNaam(sleutel) || (kern.codenaamVan ? kern.codenaamVan(sleutel) : null) || null;
+const commLeespoort = require('../kern/comm/ledenpoort').maakLedenpoort({
+  isGeblokkeerd: (mij, van) => kern.sociaalRelaties.isGeblokkeerd(mij, van)
+});
 kern.comm = require('../kern/comm').maakComm({ db, save: commSave, crypto,
-  codenaamVan: kern.codenaamVan, naamVan: commNaam,
+  codenaamVan: kern.codenaamVan, naamVan: commNaam, zichtVoor: commLeespoort.zicht,
   sein: require('../kern/comm/wie').maakSein({ sseToCustomer: hulp.sseToCustomer,
     sseToSupplier: hulp.sseToSupplier, sseToOffice: hulp.sseToOffice }) });
 kern.commBronnen = require('../kern/comm/bronnen').maakBronnen({ db,

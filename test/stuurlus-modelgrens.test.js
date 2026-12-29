@@ -126,3 +126,49 @@ test('expliciete afwijkende railstatus stopt zonder lege fallback', async t => {
     assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 });
   }
 });
+
+function argumentBatch(soort, invoer) {
+  const kaart = { type: 'tool_use', id: 'kaart', name: 'kaart', input: invoer };
+  if (soort === 'openai') return openai({ choices: [{ finish_reason: 'tool_calls', message: { tool_calls: [
+    { id: tool.id, function: { name: tool.name, arguments: JSON.stringify(tool.input) } },
+    { id: kaart.id, function: { name: kaart.name, arguments: invoer } }
+  ] } }] });
+  if (soort === 'gemini') return gemini({ candidates: [{ finishReason: 'STOP', content: { parts: [
+    { functionCall: { name: tool.name, args: tool.input } }, { functionCall: { name: kaart.name, args: invoer } }
+  ] } }] });
+  return { stop_reason: 'tool_use', content: [tool, kaart] };
+}
+
+test('ongeldige toolargumenten blokkeren de hele batch voor de eerste domeinaanroep', async t => {
+  const varianten = {
+    openai: ['{', '', 'null', '[]', 'false', '42', '"tekst"', null, undefined, {}, 42],
+    gemini: [null, [], false, 0, '', 'tekst', 42],
+    rail: [null, undefined, [], false, 0, '', 'tekst', 42]
+  };
+  for (const [soort, waarden] of Object.entries(varianten)) for (const waarde of waarden) {
+    const o = await omgeving(t, () => argumentBatch(soort, waarde));
+    const uit = await o.run();
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 1 },
+      'Een ongeldige toolbatch mag ook de voorafgaande geldige stap niet uitvoeren.');
+    assert.equal(uit?.onderbroken, true); assert.deepEqual(uit.acties, []);
+  }
+});
+
+test('eerder uitgevoerde stap blijft bewaard maar een volgende ongeldige batch doet niets', async t => {
+  const o = await omgeving(t, n => n === 1 ? tools : argumentBatch('openai', '{'));
+  const uit = await o.run();
+  assert.deepEqual(o.telling(), { httpCalls: 1, modelCalls: 2 });
+  assert.equal(uit.onderbroken, true); assert.equal(uit.acties.length, 1);
+  assert.equal(uit.acties[0].status, 200);
+});
+
+test('lege argumentobjecten en weggelaten optionele Gemini-args blijven geldig', async t => {
+  for (const soort of ['openai', 'gemini', 'rail']) {
+    const batch = argumentBatch(soort, soort === 'openai' ? '{}' : soort === 'gemini' ? undefined : {});
+    batch.content = batch.content.slice(1);
+    const o = await omgeving(t, n => n === 1 ? batch : tekst('De kaart is opgehaald.'));
+    const uit = await o.run();
+    assert.equal(uit.onderbroken, undefined);
+    assert.deepEqual(o.telling(), { httpCalls: 0, modelCalls: 2 });
+  }
+});

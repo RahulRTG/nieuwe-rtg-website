@@ -11,6 +11,34 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
+
+Ongeldige JSON werd in de OpenAI-adapter stil een leeg object; Gemini deed
+hetzelfde bij expliciete null- en false-invoer. De adapters behouden zulke
+ongeldige invoer nu herkenbaar. Alleen ontbrekende Gemini-args blijven een
+leeg object: dit veld is optioneel volgens de officiële FunctionCall-specificatie
+(https://aistudio.google.com/api-reference/caching). De bestaande
+modelantwoordcontrole controleert alle toolinputs op objectvorm vóór dispatch.
+Een ongeldige latere opdracht blokkeert dus ook de eerste opdracht van die batch.
+Veldinhoud en bevoegdheid blijven verantwoordelijkheid van bestaande domeinpoorten.
+
+Nulmeting op cc5b0861c: twee nieuwe regressies rood, tien tests groen.
+Na herstel 52/52 gerichte tests en 22/22 aanvullende streaming-, spraak- en
+registertests groen, nul skips. De nieuwe HTTP-proef controleert 26 ongeldige
+invoervormen over twee adapters en de genormaliseerde rail. Eerdere echte
+HTTP-uitkomsten blijven behouden bij een latere ongeldige batch. Expliciete
+lege objecten en ontbrekende optionele Gemini-args blijven bruikbaar.
+Logs toolinvoer-voor.log, toolinvoer-na.log en toolinvoer-stroom.log onder
+.release/rahul-universal/. Modeluitvoer en sessies zijn fixtures; geen live
+provider-, productie-login- of algemene domeinmutatieproef.
+
+CURE: stille reparatie naar een andere opdracht verwijderd. Consolidatie:
+bestaande adapters en gedeelde modelantwoordcontrole hergebruikt. Retirement:
+geen module verwijderd. Dit controleert inputvorm, niet het volledige model-
+contract; andere modelclients, namen/IDs en inhoudsschema's vragen verdere audit.
+Mutatiebewijs, volledige voorbereiding en remote CI blijven voor deze wijziging
+nog te voltooien. De gehele masteropdracht blijft in uitvoering.
+
 ### Providerstop blijft een stop — vervolg op ab73291e6
 
 De vorige doorsnede bewaakte tokenlimieten. De twee adapters classificeerden

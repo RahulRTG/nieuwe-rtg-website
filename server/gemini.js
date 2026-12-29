@@ -54,7 +54,7 @@ function naarClaude(data) {
   const content = [];
   for (const p of parts) {
     if (p.text) content.push({ type: 'text', text: String(p.text) });
-    else if (p.functionCall) content.push({ type: 'tool_use', id: 'call_' + crypto.randomBytes(6).toString('hex'), name: p.functionCall.name, input: p.functionCall.args || {} });
+    else if (p.functionCall) content.push({ type: 'tool_use', id: 'call_' + crypto.randomBytes(6).toString('hex'), name: p.functionCall.name, input: p.functionCall.args === undefined ? {} : p.functionCall.args });
   }
   const heeftTool = content.some(c => c.type === 'tool_use');
   const um = data.usageMetadata || {};

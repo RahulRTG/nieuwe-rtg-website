@@ -66,7 +66,7 @@ function maakWachtwoordBevestiging({ accounts, tooManyTries, noteFailedTry, logi
   return { toets, eis };
 }
 
-/* Het ene exemplaar van dit huis hangt sinds de montage (server.js) aan de
+/* Het ene exemplaar van dit huis hangt sinds de montage (opzet/kernlaag6b.js) aan de
    accounts, zodat een domein de ruwe teller niet hoeft te zien
    (../../opzet/domeingrens.js). Zonder montage bouwt een aanroeper er zelf een. */
 const wachtwoordBevestigingVan = (kern) => kern.accounts.wachtwoordBevestiging || maakWachtwoordBevestiging(kern);

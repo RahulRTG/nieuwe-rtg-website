@@ -90,8 +90,8 @@ het voorstel voorlopig een oplossing voor een probleem dat niemand heeft.
 
 `scripts/symbolen.js` → `SYMBOLEN.json` (`npm run symbolen`):
 
-**<!--getal:symbolen.gelezen-->6922<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->33885<!--/getal--> benoemde symbolen met een regelnummer,
-<!--getal:symbolen.kanten-->11110<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
+**<!--getal:symbolen.gelezen-->6926<!--/getal--> bestanden gelezen, <!--getal:symbolen.totaal-->33908<!--/getal--> benoemde symbolen met een regelnummer,
+<!--getal:symbolen.kanten-->11125<!--/getal--> require-kanten** — heen (waar hang ik van af) én terug (wie hangt van
 mij af). Die tweede richting is de dure kant om met de hand te zoeken, en precies
 wat een impactvraag nodig heeft.
 
@@ -116,7 +116,7 @@ Eén detail dat er bijna stil verkeerd in ging, en dat overal elders net zo geld
 `module.exports` kent **drie** standen, niet twee. Een bestand dat
 `module.exports = (kern) => {...}` doet, exporteert wel degelijk iets maar zonder
 namen — dat als een lege lijst noteren leest als "exporteert niets", en dat is
-onwaar voor <!--getal:symbolen.uitvoerZonderNamen-->3168<!--/getal--> bestanden hier. Het register draagt daarom de vórm
+onwaar voor <!--getal:symbolen.uitvoerZonderNamen-->3169<!--/getal--> bestanden hier. Het register draagt daarom de vórm
 (`object`, `functie`, `anders`), en `geexporteerd` staat per symbool op
 `onbekend` in plaats van op een vals `nee`.
 
@@ -159,7 +159,7 @@ twee betekenissen is precies wat `SEMANTIEK.json` hier 99 keer heeft geteld.
 **Gat 2 — over de schermen wisten de registers niets** (gedragsdekking 6,6%).
 `scripts/schermroutes.js` → `SCHERMROUTES.json` (`npm run schermroutes`) leest
 per bestand in `public/` welke API-paden het noemt: <!--getal:schermroutes.schermen-->552<!--/getal--> schermen,
-<!--getal:schermroutes.paden-->1995<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2349<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->98<!--/getal--> voorvoegsels.
+<!--getal:schermroutes.paden-->1997<!--/getal--> exacte paden over <!--getal:schermroutes.verwijzingen-->2351<!--/getal--> verwijzingen, plus <!--getal:schermroutes.voorvoegsels-->98<!--/getal--> voorvoegsels.
 Daarmee bestaat de keten **scherm → route** die een impactvraag nodig heeft.
 
 **Correctie op een eerdere versie van deze paragraaf.** Hier stond dat `public/`
@@ -179,7 +179,7 @@ het register (nul gevonden — de werkos-bundel noemt geen enkel API-pad).
 #### Wat dat gat kostte om eerlijk te krijgen
 
 De eerste versie meldde **118 dode paden**. Vrijwel allemaal onzin, in drie
-rondes teruggebracht tot <!--getal:schermroutes.dood-->0<!--/getal--> — en elke ronde is een regel die elders net zo
+rondes teruggebracht tot <!--getal:schermroutes.dood-->1<!--/getal--> — en elke ronde is een regel die elders net zo
 geldt:
 
 1. **Een pad kan verdergaan.** `'/api/agenda/' + id` is geen route maar een
@@ -200,14 +200,14 @@ geldt:
    `alleRoutes` (<!--getal:routebron.routerRoutes-->5811<!--/getal-->, bestaan) en `perRoute` (met bestand), en
    <!--getal:routebron.zonderBestand-->4<!--/getal--> routes zitten wél in de eerste en niet in de tweede.
 
-Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->1995<!--/getal--> exacte paden zijn tegen
+Nul dode paden is hier geen lege controle: <!--getal:schermroutes.paden-->1997<!--/getal--> exacte paden zijn tegen
 <!--getal:routebron.routerRoutes-->5811<!--/getal--> echte routes gehouden.
 
 ### 0.4 De aanroepgraaf en de brug route → symbool (3 september 2026)
 
 `scripts/aanroepgraaf.js` → `AANROEPGRAAF.json` (`npm run aanroepgraaf`) legt de
 laatste twee schakels: **wie roept wie aan**, en **welk symbool handelt deze
-route af**. <!--getal:graaf.kanten-->39087<!--/getal--> kanten, <!--getal:graaf.aanroepers-->15788<!--/getal--> symbolen waarvan bekend is wie ze
+route af**. <!--getal:graaf.kanten-->39113<!--/getal--> kanten, <!--getal:graaf.aanroepers-->15800<!--/getal--> symbolen waarvan bekend is wie ze
 aanroept, en <!--getal:graaf.routesMetSymbool-->3499<!--/getal--> routes met minstens één afgehandeld symbool.
 
 Daarmee loopt de keten van scherm tot functie, uit registers alleen:
@@ -227,7 +227,7 @@ uit een `require` komt, **én** het doelbestand dat symbool ook echt kent.
 
 #### Een kwart opgelost is hier geen tekort
 
-Van de <!--getal:graaf.aanroepen-->217554<!--/getal--> aanroepen is <!--getal:graaf.opgelostPct-->27<!--/getal-->% naar een symbool te herleiden (18,1%
+Van de <!--getal:graaf.aanroepen-->217657<!--/getal--> aanroepen is <!--getal:graaf.opgelostPct-->27<!--/getal-->% naar een symbool te herleiden (18,1%
 toen deze meter werd gebouwd; §0.7 bracht de rest). Dat getal zonder indeling
 nodigt uit tot de verkeerde reparatie — iemand gaat de resolver "verbeteren" tot
 hij `res.json` aan een bestand knoopt. Daarom staat de rest ingedeeld:
@@ -236,10 +236,10 @@ hij `res.json` aan een bestand knoopt. Daarom staat de rest ingedeeld:
 |---|---|---|
 | ingebouwd | 25.345 | `String()`, `Object.freeze()`, `JSON.parse()` |
 | kader | 10.735 | `res.json()`, `app.post()`, `req.body` |
-| contextobject | <!--getal:graaf.contextobject-->22377<!--/getal--> | `k.instantMutate()` — zie hieronder (was 20.961 vóór §0.7) |
+| contextobject | <!--getal:graaf.contextobject-->22382<!--/getal--> | `k.instantMutate()` — zie hieronder (was 20.961 vóór §0.7) |
 | lokale waarde | 20.218 | `uit.push()` op iets dat hier is verklaard |
 | methode op waarde | 30.250 | `iets().nogwat()` — geen naam om op te lossen |
-| **overig** | **<!--getal:graaf.overig-->1348<!--/getal-->** | de echte restbak: 2,3% van alle aanroepen |
+| **overig** | **<!--getal:graaf.overig-->1350<!--/getal-->** | de echte restbak: 2,3% van alle aanroepen |
 
 De post `contextobject` is een **architectuurfeit en geen meetfout**. Dit huis
 geeft zijn modules vaak niet via `require` door maar via een contextobject dat in
@@ -272,7 +272,7 @@ lessen die elders net zo gelden:
    of lokale verklaring zijn, vallen daarom uit de bindingen. Grof, en met
    opzet.
 
-Wat na die vier overblijft is <!--getal:graaf.doelOnbekend-->0<!--/getal-->. Dat is hier geen lege controle: <!--getal:graaf.kanten-->39087<!--/getal-->
+Wat na die vier overblijft is <!--getal:graaf.doelOnbekend-->0<!--/getal-->. Dat is hier geen lege controle: <!--getal:graaf.kanten-->39113<!--/getal-->
 kanten zijn tegen de symbooltabel van hun doelbestand gehouden.
 
 Sinds 20 september 2026 staat er een **vijfde** soort naast die vier, en die
@@ -468,13 +468,13 @@ geen uitvoer van de fabriek.
 
 | | vóór §0.7 | na |
 |---|---|---|
-| aanroepkanten | 17.596 | <!--getal:graaf.kanten-->39087<!--/getal--> |
+| aanroepkanten | 17.596 | <!--getal:graaf.kanten-->39113<!--/getal--> |
 | aanroepen herleid | 18,1% | <!--getal:graaf.opgelostPct-->27<!--/getal-->% |
 | routes met een symbool | 2346 | <!--getal:graaf.routesMetSymbool-->3499<!--/getal--> |
-| post `contextobject` | 20.961 | <!--getal:graaf.contextobject-->22377<!--/getal--> |
+| post `contextobject` | 20.961 | <!--getal:graaf.contextobject-->22382<!--/getal--> |
 
-<!--getal:graaf.viaKern-->5295<!--/getal--> kanten bestaan puur dankzij deze herkomst. Van die kanten wijzen er
-<!--getal:graaf.viaKernZonderSymbool-->4749<!--/getal--> alleen het **bestand** aan en niet de functie, en dat is geen slordigheid
+<!--getal:graaf.viaKern-->5297<!--/getal--> kanten bestaan puur dankzij deze herkomst. Van die kanten wijzen er
+<!--getal:graaf.viaKernZonderSymbool-->4751<!--/getal--> alleen het **bestand** aan en niet de functie, en dat is geen slordigheid
 maar wat er te weten valt: een fabriek mag `{ walletVoeg: voeg }` teruggeven, en
 dan is de zaknaam `walletVoeg` terwijl het symbool `voeg` heet. Een gok naar een
 symbool dat er niet is, zou de graaf onbetrouwbaar maken op precies de plek waar
@@ -521,9 +521,9 @@ herkomst ging van 16 naar **0** — alle dubbelingen waren doorgeefposten.
 
 ### 0.8 De restbak doorgelopen (3 september 2026)
 
-Na §0.7 stond er dat de restbak van de aanroepgraaf — <!--getal:graaf.overig-->1348<!--/getal--> aanroepen — "klein
+Na §0.7 stond er dat de restbak van de aanroepgraaf — <!--getal:graaf.overig-->1350<!--/getal--> aanroepen — "klein
 genoeg is om met de hand door te lopen, en groot genoeg om er iets in te vinden".
-Dat is gedaan. Hij begon op **3071** en staat nu op <!--getal:graaf.overig-->1348<!--/getal--> (0,27% van alle
+Dat is gedaan. Hij begon op **3071** en staat nu op <!--getal:graaf.overig-->1350<!--/getal--> (0,27% van alle
 aanroepen).
 
 Er zat geen enkel raadsel in. Wat erin zat waren **vijf bekende vormen die de
@@ -534,7 +534,7 @@ weet.
 | vorm | voorbeeld | wat het nu is |
 |---|---|---|
 | module van buiten | `path.join()`, `fs.readFileSync()` | soort `externeModule` (<!--getal:graaf.externeModule-->1266<!--/getal-->) |
-| eigen zak van een domein | `const { H, heleCenten } = horeca` | soort `uitgepaktObject` (<!--getal:graaf.uitgepaktObject-->1800<!--/getal-->) |
+| eigen zak van een domein | `const { H, heleCenten } = horeca` | soort `uitgepaktObject` (<!--getal:graaf.uitgepaktObject-->1801<!--/getal-->) |
 | module die zelf een functie is | `const rem = require('../rem'); rem({…})` | **kant** naar dat bestand (<!--getal:graaf.moduleAlsFunctie-->347<!--/getal-->) |
 | methode op iets ingevoerds | `const { log } = require('../log'); log.warn()` | **kant** naar dat bestand (<!--getal:graaf.lidOpInvoer-->389<!--/getal-->) |
 | uitgepakt uit een fabriek | `const { publiek } = require('./beeld')({…})` | **kant** naar dat bestand (<!--getal:graaf.uitFabriek-->569<!--/getal-->) |
@@ -559,7 +559,7 @@ eerst door de bestaanscontrole en produceerden **303 "bevindingen"** — de mete
 beschuldigde de code van een ontbrekend symbool dat hij zelf niet had ingevuld.
 `doelOnbekend` staat weer op <!--getal:graaf.doelOnbekend-->0<!--/getal-->.
 
-Eindstand van de graaf na §0.7 en §0.8: <!--getal:graaf.kanten-->39087<!--/getal--> kanten,
+Eindstand van de graaf na §0.7 en §0.8: <!--getal:graaf.kanten-->39113<!--/getal--> kanten,
 <!--getal:graaf.opgelostPct-->27<!--/getal-->% herleid, <!--getal:graaf.routesMetSymbool-->3499<!--/getal--> routes met een symbool.
 
 **Een huisregel die twee keer moest worden geleerd:** zet geen voorbeeld met een
@@ -832,14 +832,14 @@ Drie stappen, in deze volgorde:
 1. ~~**Gedragsdekking van `public/`**~~ — gedaan in §0.5: 6,6% → <!--getal:codewereld.bronPublicPct-->96.5<!--/getal-->%.
    Wat er nu nog onder zit zijn de <!--getal:schermgedrag.zonderGrond-->88<!--/getal--> schermen die hun paden opbouwen; die
    zijn statisch niet te volgen en vallen onder punt 2.
-2. ~~**De <!--getal:graaf.contextobject-->22377<!--/getal--> contextobject-aanroepen via een runtime-meting**~~ — gemeten in
+2. ~~**De <!--getal:graaf.contextobject-->22382<!--/getal--> contextobject-aanroepen via een runtime-meting**~~ — gemeten in
    §0.6, en de uitkomst keert de stap om: maar <!--getal:context.metSpoor-->213<!--/getal--> routes reiken tijdens een
    verzoek naar de kern. De rest haalt zijn namen bij het BEDRADEN op, en dat is
    statisch zichtbaar. Wat overblijft voor runtime is de late binding, en dat is
    klein.
 3. ~~**`kern.save` terugvoeren naar de module die hem erin zette**~~ — gedaan in
    §0.7. Het wás goedkoper dan de runtime-weg: <!--getal:kern.namen-->1137<!--/getal--> namen met een herkomst,
-   <!--getal:graaf.viaKern-->5295<!--/getal--> nieuwe kanten, en de graaf van 18,1% naar <!--getal:graaf.opgelostPct-->27<!--/getal-->%.
+   <!--getal:graaf.viaKern-->5297<!--/getal--> nieuwe kanten, en de graaf van 18,1% naar <!--getal:graaf.opgelostPct-->27<!--/getal-->%.
 4. **Pas dan de Architect**, met een eerlijke opgave van wat hij niet weet.
 
 Wat er ná deze ronde nog ligt, in volgorde van wat het waard is:
@@ -856,7 +856,7 @@ Wat er ná deze ronde nog ligt, in volgorde van wat het waard is:
   niet worden bijgewerkt en staat op 20 augustus. Dat is de eerstvolgende
   concrete klus: de acht proeven op deze boom draaien, dán vastleggen. Pas
   daarna zegt het register wat de code van vandaag waard is.
-- **De restbak van de aanroepgraaf** is nu <!--getal:graaf.overig-->1348<!--/getal--> aanroepen (2,3%). Dat is klein
+- **De restbak van de aanroepgraaf** is nu <!--getal:graaf.overig-->1350<!--/getal--> aanroepen (2,3%). Dat is klein
   genoeg om met de hand door te lopen, en groot genoeg om er iets in te vinden.
 - **De 32 onopgeloste vulplekken** van `KERNHERKOMST.json`: drie spreads en een
   handvol fabrieken zonder letterlijk return-object.
@@ -864,7 +864,7 @@ Wat er ná deze ronde nog ligt, in volgorde van wat het waard is:
 En twee dingen die hier horen te blijven staan, allebei omdat ze iets zeggen over
 wat een register waard is:
 
-- De meetronde van §0.3 vond <!--getal:schermroutes.dood-->0<!--/getal--> dode paden, maar begon op 118. Die van §0.4
+- De meetronde van §0.3 vond <!--getal:schermroutes.dood-->1<!--/getal--> dode paden, maar begon op 118. Die van §0.4
   vond <!--getal:graaf.doelOnbekend-->0<!--/getal--> onbekende doelen, maar begon op 587. Beide keren zat de fout in
   de meter en niet in de code. Wie een Architect bouwt op een register dat zijn
   eigen zekerheid niet kent, bouwt een machine die 705 fouten met overtuiging

@@ -1,15 +1,15 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T20:49:04.184Z",
-    "commit": "bd5de7be67cb241260276dc9f161421a06746adf",
+    "op": "2026-12-29T22:16:38.536Z",
+    "commit": "dd3ece4fe946abed6d546b9c77ff7026cc94c714",
     "broncommit": null,
-    "routesToen": 5811
+    "routesToen": 5812
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
     "broncommitStatus": "onbekend",
-    "aantalBestanden": 2,
+    "aantalBestanden": 3,
     "bestanden": [
       {
         "pad": "dekking-bestaand.lijst",
@@ -20,6 +20,11 @@
         "pad": "dekking-geldherstel.lijst",
         "bytes": 22772,
         "sha256": "1f6634b2f9d42e898ba0a3b15d5fd70fd78807b8f7e48ba001c8ddf5b9de751b"
+      },
+      {
+        "pad": "dekking-budget.lijst",
+        "bytes": 28761,
+        "sha256": "df120f950b8c8b8c52f08a7acd3e63e61e9dab03dd42fb69ff769f6fbcd2d9f3"
       }
     ],
     "suiteStatus": null
@@ -3237,6 +3242,7 @@
     "POST /api/onderneming/ontwerp/opdrachten",
     "POST /api/onderneming/oprichting",
     "POST /api/onderneming/oprichting/zet",
+    "POST /api/onderneming/personeelsbudget",
     "POST /api/onderneming/pijplijn",
     "POST /api/onderneming/plan/vastleggen",
     "POST /api/onderneming/rechtsvorm",

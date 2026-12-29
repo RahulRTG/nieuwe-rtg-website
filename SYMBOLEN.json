@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "bd5de7be",
-  "seconden": 8.5,
+  "commit": "dd3ece4f",
+  "seconden": 8,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -3101,6 +3101,7 @@
     "server/kern/fiscaal/landen.js",
     "server/kern/fiscaal/maandomzet.js",
     "server/kern/fiscaal/meegeleverd/index.js",
+    "server/kern/fiscaal/omzetposten.js",
     "server/kern/fiscaal/preflight.js",
     "server/kern/fiscaal/rapporten.js",
     "server/kern/fiscaal/regel-btw.js",
@@ -3473,6 +3474,7 @@
     "server/kern/kantoorwereld.js",
     "server/kern/kantoorwissen.js",
     "server/kern/kappen.js",
+    "server/kern/kassa/bonlade.js",
     "server/kern/kassa/bonregels.js",
     "server/kern/kassa/herhaling.js",
     "server/kern/ketenchat.js",
@@ -4286,6 +4288,7 @@
     "server/kern/onboarding/vergeten.js",
     "server/kern/ondernemerpoort.js",
     "server/kern/onderneming/aanvraag.js",
+    "server/kern/onderneming/antwoord.js",
     "server/kern/onderneming/beeld.js",
     "server/kern/onderneming/belasting.js",
     "server/kern/onderneming/bestuur-handelingen.js",
@@ -4322,6 +4325,7 @@
     "server/kern/onderneming/oprichting.js",
     "server/kern/onderneming/oprichtingsvoorwaarden.js",
     "server/kern/onderneming/ouderdom.js",
+    "server/kern/onderneming/personeelsbudget.js",
     "server/kern/onderneming/pijplijn-opvolging.js",
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
@@ -8906,18 +8910,18 @@
  },
  "grens": "Dit register kent GEEN symbool-naar-symboolaanroepen: een naam in aanroeppositie is geen verwijzing. De kanten hier zijn require-kanten, en die wijzen naar een bestand dat bestaat.",
  "gemeten": {
-  "bestandenGezien": 7266,
-  "gelezen": 6922,
+  "bestandenGezien": 7270,
+  "gelezen": 6926,
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 33885,
-  "bestandenMetUitvoer": 5769,
-  "uitvoerMetNamen": 2588,
+  "symbolen": 33908,
+  "bestandenMetUitvoer": 5773,
+  "uitvoerMetNamen": 2591,
   "uitvoerOnvolledig": 13,
-  "uitvoerZonderNamen": 3168,
+  "uitvoerZonderNamen": 3169,
   "zonderUitvoer": 1153,
-  "requireKanten": 11110
+  "requireKanten": 11125
  },
  "nietGelezen": [
   {
@@ -14066,6 +14070,7 @@
     "server/archief.js",
     "server/db/tx/staart.js",
     "server/db/tx/topup.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/opzet/backup.js"
    ]
   },
@@ -84169,15 +84174,27 @@
      "geexporteerd": true
     },
     {
-     "naam": "financeVoor",
+     "naam": "regelsNu",
      "soort": "functie",
-     "lijn": 27,
+     "lijn": 32,
+     "geexporteerd": false
+    },
+    {
+     "naam": "personeelskosten",
+     "soort": "functie",
+     "lijn": 42,
      "geexporteerd": false
     },
     {
      "naam": "duurUur",
      "soort": "pijl",
-     "lijn": 63,
+     "lijn": 45,
+     "geexporteerd": false
+    },
+    {
+     "naam": "financeVoor",
+     "soort": "functie",
+     "lijn": 57,
      "geexporteerd": false
     }
    ],
@@ -84438,8 +84455,8 @@
    "requires": [
     "server/kern/afgeleid.js",
     "server/kern/fiscaal/landen.js",
+    "server/kern/fiscaal/omzetposten.js",
     "server/kern/fiscaal/tarief.js",
-    "server/kern/kassa/bonregels.js",
     "server/kern/tijdzone.js"
    ],
    "extern": [],
@@ -84468,6 +84485,37 @@
    "extern": [],
    "gebruiktDoor": [
     "server/kern/fiscaal/regelwacht.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/fiscaal/omzetposten.js",
+   "symbolen": [
+    {
+     "naam": "omzetposten",
+     "soort": "functie",
+     "lijn": 28,
+     "geexporteerd": true
+    },
+    {
+     "naam": "regel",
+     "soort": "pijl",
+     "lijn": 31,
+     "geexporteerd": false
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "omzetposten"
+    ]
+   },
+   "requires": [
+    "server/kern/kassa/bonregels.js"
+   ],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/fiscaal/maandomzet.js",
+    "server/kern/onderneming/omzetmaand.js"
    ]
   },
   {
@@ -101919,6 +101967,51 @@
    ]
   },
   {
+   "bestand": "server/kern/kassa/bonlade.js",
+   "symbolen": [
+    {
+     "naam": "open",
+     "soort": "pijl",
+     "lijn": 15,
+     "geexporteerd": false
+    },
+    {
+     "naam": "bonErbij",
+     "soort": "functie",
+     "lijn": 18,
+     "geexporteerd": true
+    },
+    {
+     "naam": "volledigSinds",
+     "soort": "functie",
+     "lijn": 23,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "HOUDT",
+     "bonErbij",
+     "volledigSinds"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/onderneming/omzetmaand.js",
+    "server/kern/retail/annulering.js",
+    "server/kern/verblijf/receptie.js",
+    "server/routes/supplier/kamers/voorzieningen.js",
+    "server/routes/supplier/kassa/afrekenen.js",
+    "server/routes/supplier/kassa/innen.js",
+    "server/routes/supplier/kassa/premium.js",
+    "server/routes/supplier/kassa/tafelticket-afrekenen.js",
+    "server/routes/supplier/kassa/verkoop.js",
+    "server/routes/supplier/tickets-verkoop.js"
+   ]
+  },
+  {
    "bestand": "server/kern/kassa/bonregels.js",
    "symbolen": [
     {
@@ -101952,7 +102045,7 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/fiscaal/maandomzet.js",
+    "server/kern/fiscaal/omzetposten.js",
     "server/kern/fiscaal/rapporten.js",
     "server/routes/supplier/kassa/verkoop.js"
    ]
@@ -143107,6 +143200,96 @@
    ]
   },
   {
+   "bestand": "server/kern/onderneming/antwoord.js",
+   "symbolen": [
+    {
+     "naam": "euro",
+     "soort": "pijl",
+     "lijn": 18,
+     "geexporteerd": false
+    },
+    {
+     "naam": "pct",
+     "soort": "pijl",
+     "lijn": 22,
+     "geexporteerd": false
+    },
+    {
+     "naam": "tel",
+     "soort": "pijl",
+     "lijn": 23,
+     "geexporteerd": false
+    },
+    {
+     "naam": "cijfer",
+     "soort": "pijl",
+     "lijn": 24,
+     "geexporteerd": false
+    },
+    {
+     "naam": "omzet",
+     "soort": "functie",
+     "lijn": 26,
+     "geexporteerd": false
+    },
+    {
+     "naam": "facturen",
+     "soort": "functie",
+     "lijn": 37,
+     "geexporteerd": false
+    },
+    {
+     "naam": "ploeg",
+     "soort": "functie",
+     "lijn": 47,
+     "geexporteerd": false
+    },
+    {
+     "naam": "budget",
+     "soort": "functie",
+     "lijn": 55,
+     "geexporteerd": false
+    },
+    {
+     "naam": "voorraad",
+     "soort": "functie",
+     "lijn": 64,
+     "geexporteerd": false
+    },
+    {
+     "naam": "onderwerpVan",
+     "soort": "functie",
+     "lijn": 82,
+     "geexporteerd": true
+    },
+    {
+     "naam": "ondernemingAntwoord",
+     "soort": "functie",
+     "lijn": 93,
+     "geexporteerd": true
+    },
+    {
+     "naam": "vanLid",
+     "soort": "pijl",
+     "lijn": 106,
+     "geexporteerd": true
+    }
+   ],
+   "uitvoer": {
+    "vorm": "object",
+    "namen": [
+     "ondernemingAntwoord",
+     "onderwerpVan",
+     "vanLid"
+    ]
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/opzet/kernlaag5.js"
+   ]
+  },
+  {
    "bestand": "server/kern/onderneming/beeld.js",
    "symbolen": [
     {
@@ -143631,31 +143814,31 @@
     {
      "naam": "cijfers",
      "soort": "functie",
-     "lijn": 51,
+     "lijn": 50,
      "geexporteerd": false
     },
     {
      "naam": "planBron",
      "soort": "functie",
-     "lijn": 85,
+     "lijn": 84,
      "geexporteerd": false
     },
     {
      "naam": "gezondheid",
      "soort": "functie",
-     "lijn": 92,
+     "lijn": 91,
      "geexporteerd": false
     },
     {
      "naam": "geen",
      "soort": "pijl",
-     "lijn": 94,
+     "lijn": 93,
      "geexporteerd": false
     },
     {
      "naam": "dagbeeld",
      "soort": "functie",
-     "lijn": 135,
+     "lijn": 134,
      "geexporteerd": false
     }
    ],
@@ -143668,8 +143851,7 @@
    },
    "requires": [
     "server/kern/onderneming/dagbeeld-acties.js",
-    "server/kern/onderneming/meter.js",
-    "server/kern/onderneming/omzetmaand.js"
+    "server/kern/onderneming/meter.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -144447,8 +144629,10 @@
     "server/kern/onderneming/kas.js",
     "server/kern/onderneming/klussen.js",
     "server/kern/onderneming/mallprofiel.js",
+    "server/kern/onderneming/omzetmaand.js",
     "server/kern/onderneming/ontwerper.js",
     "server/kern/onderneming/oprichting.js",
+    "server/kern/onderneming/personeelsbudget.js",
     "server/kern/onderneming/pijplijn.js",
     "server/kern/onderneming/plan.js",
     "server/kern/onderneming/ploeg.js",
@@ -144619,30 +144803,40 @@
    "bestand": "server/kern/onderneming/omzetmaand.js",
    "symbolen": [
     {
-     "naam": "som",
+     "naam": "altijd",
      "soort": "pijl",
-     "lijn": 19,
+     "lijn": 22,
      "geexporteerd": false
     },
     {
      "naam": "omzetmaand",
      "soort": "functie",
-     "lijn": 21,
+     "lijn": 24,
+     "geexporteerd": true
+    },
+    {
+     "naam": "maakOmzetVan",
+     "soort": "functie",
+     "lijn": 52,
      "geexporteerd": true
     }
    ],
    "uitvoer": {
     "vorm": "object",
     "namen": [
+     "maakOmzetVan",
      "omzetmaand"
     ]
    },
    "requires": [
+    "server/archiefregels.js",
+    "server/kern/fiscaal/omzetposten.js",
+    "server/kern/kassa/bonlade.js",
     "server/kern/tijdzone.js"
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/onderneming/dagbeeld.js"
+    "server/kern/onderneming/lagen.js"
    ]
   },
   {
@@ -144806,6 +145000,38 @@
    "gebruiktDoor": [
     "server/kern/onderneming/crediteuren.js",
     "server/kern/onderneming/debiteuren.js"
+   ]
+  },
+  {
+   "bestand": "server/kern/onderneming/personeelsbudget.js",
+   "symbolen": [
+    {
+     "naam": "rond",
+     "soort": "pijl",
+     "lijn": 14,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "personeelsbudgetZet",
+     "soort": "functie",
+     "lijn": 17,
+     "geexporteerd": "onbekend"
+    },
+    {
+     "naam": "personeelsbudget",
+     "soort": "functie",
+     "lijn": 26,
+     "geexporteerd": "onbekend"
+    }
+   ],
+   "uitvoer": {
+    "vorm": "functie",
+    "namen": null
+   },
+   "requires": [],
+   "extern": [],
+   "gebruiktDoor": [
+    "server/kern/onderneming/lagen.js"
    ]
   },
   {
@@ -163668,7 +163894,9 @@
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/kern/kassa/bonlade.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/kern/retail.js"
@@ -197510,31 +197738,31 @@
     {
      "naam": "checkOut",
      "soort": "functie",
-     "lijn": 76,
+     "lijn": 74,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "noShow",
      "soort": "functie",
-     "lijn": 97,
+     "lijn": 95,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "gastDeur",
      "soort": "functie",
-     "lijn": 111,
+     "lijn": 109,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "kamerplanning",
      "soort": "functie",
-     "lijn": 122,
+     "lijn": 120,
      "geexporteerd": "onbekend"
     },
     {
      "naam": "receptie",
      "soort": "functie",
-     "lijn": 138,
+     "lijn": 136,
      "geexporteerd": "onbekend"
     }
    ],
@@ -197543,6 +197771,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/kassa/bonlade.js",
     "server/kern/tijdzone.js"
    ],
    "extern": [],
@@ -229970,6 +230199,7 @@
     "server/kern/ghost.js",
     "server/kern/lidacties.js",
     "server/kern/live.js",
+    "server/kern/onderneming/antwoord.js",
     "server/kern/oog.js",
     "server/kern/podium/index.js",
     "server/kern/stad/index.js",
@@ -251162,7 +251392,9 @@
     "vorm": "functie",
     "namen": null
    },
-   "requires": [],
+   "requires": [
+    "server/kern/kassa/bonlade.js"
+   ],
    "extern": [],
    "gebruiktDoor": [
     "server/routes/supplier/kamers.js"
@@ -251192,6 +251424,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/kassa/bonlade.js",
     "server/kern/lidacties/factuur.js",
     "server/lib/klok.js",
     "server/routes/supplier/kassa/tafelticket-afrekenen.js"
@@ -251235,6 +251468,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/kassa/bonlade.js",
     "server/kern/lidacties/factuur.js",
     "server/lib/klok.js"
    ],
@@ -251302,6 +251536,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/kassa/bonlade.js",
     "server/kern/tijdzone.js",
     "server/lib/klok.js"
    ],
@@ -251325,6 +251560,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/kassa/bonlade.js",
     "server/lib/klok.js"
    ],
    "extern": [],
@@ -251341,6 +251577,7 @@
    },
    "requires": [
     "server/kern/aanmeldingen/abonnementsdiensten.js",
+    "server/kern/kassa/bonlade.js",
     "server/kern/kassa/bonregels.js",
     "server/kern/lidacties/factuur.js",
     "server/lib/klok.js"
@@ -252711,6 +252948,7 @@
     "namen": null
    },
    "requires": [
+    "server/kern/kassa/bonlade.js",
     "server/kern/tijdzone.js"
    ],
    "extern": [],

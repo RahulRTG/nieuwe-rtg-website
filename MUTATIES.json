@@ -1,8 +1,8 @@
 {
   "stempel": {
-    "op": "2026-12-29T21:39:31.897Z",
-    "commit": "f59ca74b23",
-    "boomVuil": true,
+    "op": "2026-12-29T22:07:41.091Z",
+    "commit": "bd99caa333",
+    "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
     "node": "v26.15.1"
@@ -15259,11 +15259,10 @@
     },
     "metverzoek.test.js": {
       "soort": "puur",
-      "staat": "te langzaam",
-      "lekt": true,
-      "reden": "ook met --test-force-exit niet af binnen 360s; de toetsen zelf komen niet klaar, dus dit is traagheid en niet alleen een handle",
-      "module": "server/db/herkans.js",
+      "staat": "gezakt",
+      "module": "server/db/metverzoek.js",
       "operator": "voorwaarde-omkeren#0",
+      "gezakt": 1,
       "geprobeerd": 1
     },
     "middleware.test.js": {

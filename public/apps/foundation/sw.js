@@ -1,5 +1,5 @@
 /* Foundation-shell: network-first met een offline vangnet. */
-const CACHE = 'rtf-premium-foundation-samen-ds-7548580b';
+const CACHE = 'rtf-premium-foundation-samen-ds-8a0d1636';
 const SHELL = [
   '/shared/interface/module-sdk.js',
   '/shared/interface/workspace-world-catalog.js',
@@ -125,8 +125,8 @@ self.addEventListener('activate', e => {
     .then(() => caches.open(CACHE)).then(c => c.keys().then(k => Promise.all(k.filter(r => r.url.includes('/media/')).map(r => c.delete(r))))));
   self.clients.claim();
 });
-// Wie de claim miste, vraagt hem (shared/basis.js).
-addEventListener('message', e => { if (e.data?.type === 'rtg-neem-over') e.waitUntil(clients.claim()); });
+// Wie de claim miste, vraagt hem (basis.js).
+self.addEventListener('message', e => { if (e.data?.type === 'rtg-neem-over') e.waitUntil(self.clients.claim()); });
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/')) return; // API, SSE en /media altijd live
@@ -138,7 +138,7 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(e.request).then(r => {
       if (r) return r;
-      // alleen een navigatie valt terug op de beginpagina
+      // alleen een navigatie krijgt de beginpagina
       if (e.request.mode === 'navigate') return caches.match('/apps/foundation/');
       return Response.error();
     }))

@@ -47,8 +47,14 @@ test('alleen een met name genoemde host mag terugvallen, en dat staat in het log
 });
 
 test('de motor en een buurdoos mogen op het eigen netwerk zonder TLS, en nooit naar een openbaar adres', async () => {
+  /* Elke lijn uit deze toets draagt een naam (motor, buurdoos.local, ...). Komt er iets binnen op het kale
+     127.0.0.1, dan is dat een andere toets: die prikt tijdens het opstarten op een poort die hij net had
+     losgelaten (vrijePoort in ./helper.js) en die deze server intussen kreeg (CI, 29 december 2026). */
   const gezien = [];
-  const plat = http.createServer((q, a) => { gezien.push(q.headers.host + q.url); q.resume(); a.end('{"ok":true,"som":0}'); });
+  const plat = http.createServer((q, a) => {
+    if (!/^127\.0\.0\.1(:|$)/.test(q.headers.host)) gezien.push(q.headers.host + q.url);
+    q.resume(); a.end('{"ok":true,"som":0}');
+  });
   const poort = await luister(plat);
   try {
     const { uit, regels } = await inKind(async poort => {

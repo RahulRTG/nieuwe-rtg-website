@@ -18,7 +18,7 @@
 
   function toon() {
     keuze.replaceChildren.apply(keuze, lid.facturen.map(function (f) {
-      return optie(f.id, f.id + ' · ' + f.wat + ' · ' + K.euro(f.centen) + (f.gecorrigeerd ? ' · al terugbetaald' : ''), f.gecorrigeerd);
+      return optie(f.id, f.id + ' · ' + f.wat + (f.bron ? ' (' + f.bron + ')' : '') + ' · ' + K.euro(f.centen) + (f.gecorrigeerd ? ' · al terugbetaald' : ''), f.gecorrigeerd);
     }));
     var kan = lid.facturen.find(function (f) { return !f.gecorrigeerd; });
     if (kan) keuze.value = kan.id;

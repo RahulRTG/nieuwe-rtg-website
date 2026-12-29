@@ -32,9 +32,11 @@ function keurFactuur(inv) {
 }
 
 /* Wat het kantoor te zien krijgt van de facturen van een lid: alleen wat betaald
-   is, en alleen wat nodig is om de juiste te kiezen. */
+   is, en alleen wat nodig is om de juiste te kiezen. `bron` staat op de factuur zelf
+   of is null; hij wordt niet geraden. */
 const kiesbaar = facturen => (facturen || []).filter(i => i && i.status === 'paid').slice(0, 60).map(i => ({
   id: i.id, wat: String(i.desc || '').slice(0, 80), datum: i.date || null, centen: ontvangenCenten(i),
+  bron: i.abonnement ? 'abonnement' : i.verbruik ? 'verbruik' : null,
   gecorrigeerd: !!(Array.isArray(i.correcties) && i.correcties.length)
 }));
 

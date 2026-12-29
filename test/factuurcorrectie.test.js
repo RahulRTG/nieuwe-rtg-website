@@ -314,3 +314,10 @@ test('13. vanaf 1.000 euro tekent een tweede mens, en nooit het lid zelf', async
   const inv = (await invoicesVan()).find(i => i.id === groot);
   assert.equal(inv.status, 'paid'); assert.equal(inv.correcties.length, 1);
 });
+
+test('de keuzelijst noemt waar een factuur vandaan komt, en raadt het niet', () => {
+  const { kiesbaar } = require('../server/kern/factuurcorrectie/keur');
+  const rij = (id, extra) => Object.assign({ id, desc: id, status: 'paid', deelbetaald: 500 }, extra);
+  const uit = kiesbaar([rij('A', { abonnement: { id: 1 } }), rij('B', { verbruik: { periode: '2026-12' } }), rij('C'), rij('D', { status: 'open' })]);
+  assert.deepEqual(uit.map(f => [f.id, f.bron, f.centen]), [['A', 'abonnement', 500], ['B', 'verbruik', 500], ['C', null, 500]]);
+});

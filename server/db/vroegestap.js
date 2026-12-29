@@ -16,11 +16,18 @@
    EN DE OPSLAG HOUDT DE REST TEGEN (`zetVast`, vlak voor de COMMIT). Een volgende ronde zet de stappen van
    de vorige onder dezelfde sleutels, en mag verder komen dan zij: botste die tussen de code en het geld,
    dan begint de betaling nu pas. Maar dezelfde SOORT stap onder een andere sleutel is er een te veel. Die
-   draait terug, en de klant krijgt het antwoord van de botsing. Al het geld is een soort, langs de bank of
-   in het grootboek: zo begint de server nooit uit zichzelf aan een tweede betaling. */
+   draait terug, en de klant krijgt het antwoord van de botsing.
+
+   WAT EEN SOORT IS. De bank is er een, samen met de bijschrijving van diezelfde betaling: daar komt nooit
+   een tweede van, dus de server begint niet uit zichzelf aan een tweede afschrijving. Elke soort boeking in
+   het grootboek is er ook een (een rit, een deel aan de kassa). Na het bijladen betaalt de nieuwe ronde de
+   rit dus gewoon, van het saldo dat er al bij kwam. En zette zij alles van zo'n soort eerst opnieuw onder
+   dezelfde sleutels, dan is een stap erbij geen vervanger maar het vervolg (het tweede deel van een
+   betaling in delen), en mag hij. Bij de bank geldt dat laatste niet. */
 'use strict';
 const { AsyncLocalStorage } = require('node:async_hooks');
 const context = require('./verzoekcontext');
+const { maakSleutel } = require('./economische-identiteit');
 
 const buitenshuis = new AsyncLocalStorage();   // de stap waar een aanroep naar buiten bij hoort
 
@@ -33,13 +40,22 @@ function laatAchter(wat, stap) {
 
 const andereStap = () => Object.assign(new Error('Een nieuwe ronde zet deze stap niet nog eens onder een andere sleutel.'),
   { code: 'PG_REQUEST_CONFLICT', andereStap: true });
-/* Een stap heet `soort:nummer`. */
-const soort = stap => { const s = stap.split(':', 1)[0]; return s === 'betaling' ? 'boeking' : s; };
-/* Mag dit verzoek deze stap zetten? null, of de fout waarmee hij weigert. `eerdereStappen` komt van ./herkans.js. */
+/* Een stap heet `soort:nummer`; een boeking draagt de soort van haar economische sleutel mee (`boeking:pay-kas:...`). */
+const soort = stap => stap.split(':', stap.startsWith('boeking:') ? 2 : 1).join(':');
+/* Om welke bankbetaling gaat deze stap? De betaling zelf en haar bijschrijving (../kern/pay/oplaadwaarheid.js) zijn dezelfde. */
+const betaling = stap => (stap.startsWith('boeking:pay-oplaad:') ? stap.slice(8)
+  : stap.startsWith('betaling:') && stap.length > 9 ? maakSleutel('pay-oplaad', [stap.slice(9)]) : null);
+/* Mag dit verzoek deze stap zetten? null, of de fout waarmee hij weigert. `eerdereStappen` komt van ./herkans.js;
+   `weer` is wat deze ronde daarvan al opnieuw zette. */
 function belet(stap) {
   const ctx = context.huidige(), eerder = ctx && ctx.open && ctx.eerdereStappen;
-  if (!eerder || (stap && eerder.has(stap))) return null;
-  return stap && ![...eerder].some(s => soort(s) === soort(stap)) ? null : andereStap();
+  if (!eerder) return null;
+  if (!stap) return andereStap();
+  if (eerder.has(stap)) { (ctx.weer || (ctx.weer = new Set())).add(stap); return null; }
+  const mijn = betaling(stap), zelfde = [...eerder].filter(s => (mijn ? betaling(s) : soort(s) === soort(stap)));
+  if (!zelfde.length) return null;
+  if (mijn) return zelfde.some(s => betaling(s) === mijn) ? null : andereStap();
+  return zelfde.every(s => ctx.weer && ctx.weer.has(s)) ? null : andereStap();
 }
 
 /* Is dit een nieuwe ronde na een die al iets had vastgelegd? */

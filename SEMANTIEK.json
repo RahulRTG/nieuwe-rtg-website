@@ -1,13 +1,13 @@
 {
   "grens": "Telt alleen benoemde catalogi (een hoofdletterconstante met een gesloten verzameling ids) onder server/; een begrip dat anders wordt vastgelegd ziet hij niet. Een naam in twee domeinen met weinig gedeelde leden is een KANDIDAAT-botsing, geen bewezen misverstand: of het hetzelfde ding hoort te zijn, beslist een mens.",
-  "catalogi": 1342,
-  "verschillendeNamen": 811,
+  "catalogi": 1343,
+  "verschillendeNamen": 812,
   "namenInMeerDomeinen": 147,
   "woordenMetMeerBetekenissen": 128,
   "betekenissenTotaal": 485,
   "ergsteWoord": "SOORTEN",
   "ergsteAantal": 50,
-  "dubbelingen": 39,
+  "dubbelingen": 40,
   "dubbelingLijst": [
     {
       "naam": "PALET",
@@ -253,6 +253,21 @@
       ]
     },
     {
+      "naam": "KLAAR",
+      "betekenissenVanDitWoord": 2,
+      "waar": [
+        "server/archief.js",
+        "server/routes/supplier/bezorg.js"
+      ],
+      "leden": 5,
+      "voorbeeld": [
+        "geserveerd",
+        "geweigerd",
+        "terugbetaald",
+        "bezorgd"
+      ]
+    },
+    {
       "naam": "NIET_GEBOUWD",
       "betekenissenVanDitWoord": 7,
       "waar": [
@@ -428,7 +443,6 @@
       "betekenissenVanDitWoord": 1,
       "waar": [
         "server/kern/aanmeldingen/catalogus.js",
-        "server/kern/paseis.js",
         "server/kern/pasgeschiedenis.js",
         "server/kern/passen.js"
       ],
@@ -616,7 +630,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 246,
+  "dubbelingenZonderNaam": 249,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -3966,5 +3980,5 @@
       ]
     }
   ],
-  "bestanden": 5750
+  "bestanden": 5755
 }

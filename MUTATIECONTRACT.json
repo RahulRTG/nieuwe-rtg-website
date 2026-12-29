@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T17:51:25.670Z",
-  "commit": "48cb179ab",
+  "op": "2026-12-29T17:59:50.255Z",
+  "commit": "201fb191a",
   "boomVuil": false,
-  "boomAnders": 2,
+  "boomAnders": 7,
   "instrument": "scripts/mutatiecontract.js",
   "node": "v24.24.0",
   "invoer": {
@@ -1209,6 +1209,7 @@
     "server/kern/commercie/claims.js",
     "server/kern/commercie/claims/open.js",
     "server/kern/commercie/claims/poort.js",
+    "server/kern/commercie/commissiefactuur.js",
     "server/kern/commercie/commissiematrix.js",
     "server/kern/commercie/commissieoverzicht.js",
     "server/kern/commercie/commissierekening.js",
@@ -1498,6 +1499,7 @@
     "server/kern/facturatie/twijfel.js",
     "server/kern/facturatie/zonderbtw.js",
     "server/kern/factuur.js",
+    "server/kern/factuur/commissiekop.js",
     "server/kern/factuur/pdf.js",
     "server/kern/factuurcorrectie-gronden.js",
     "server/kern/factuurcorrectie.js",
@@ -2522,6 +2524,7 @@
     "server/kern/markt/handel.js",
     "server/kern/markt/handel/chat.js",
     "server/kern/markt/handel/deal.js",
+    "server/kern/markt/handel/dealbeeld.js",
     "server/kern/markt/handel/dealbetaal.js",
     "server/kern/markt/handel/samenkomst.js",
     "server/kern/markt/ingang.js",
@@ -3031,6 +3034,7 @@
     "server/kern/postdatum.js",
     "server/kern/presentatie-beelden.js",
     "server/kern/pulse/index.js",
+    "server/kern/pulse/opslag.js",
     "server/kern/pulse/vergeten.js",
     "server/kern/pulse/vrij.js",
     "server/kern/rahul-fases.js",
@@ -4285,6 +4289,7 @@
     "server/lib/idemsleutels-tweedelid.js",
     "server/lib/idemsleutels-veilig.js",
     "server/lib/idemsleutels-verbond.js",
+    "server/lib/idemsleutels-verkoopcommissie.js",
     "server/lib/idemsleutels-vracht.js",
     "server/lib/idemsleutels-vrijgave.js",
     "server/lib/idemsleutels-weerbaarheid.js",
@@ -7147,18 +7152,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5718,
-  "geclassificeerd": 5718,
+  "totaal": 5719,
+  "geclassificeerd": 5719,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3129,
    "NOT_APPLICABLE": 1420,
-   "PROTECTED": 891,
+   "PROTECTED": 892,
    "INTENTIONALLY_NON_IDEMPOTENT": 278
   },
-  "vastgesteldDoorMens": 2662,
+  "vastgesteldDoorMens": 2663,
   "afgeleidDoorScript": 3056,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4709,
+   "AUTHENTICATED": 4710,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 850,
    "(niet af te leiden -- vraagt een verklaring)": 56,
@@ -7169,7 +7174,7 @@
    "kale ronde: beschermd": 172,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 34
+   "niet gemeten": 35
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T07:54:46.019Z"
@@ -8191,6 +8196,12 @@
   },
   {
    "route": "POST /api/supplier/verkoopafspraak/aanvaard",
+   "bedoeld": "CAPABILITY_GATED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/verkoopafspraak/factuurgegevens",
    "bedoeld": "CAPABILITY_GATED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -77196,7 +77207,7 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "zelfdeVerzoek",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": null,
@@ -148928,7 +148939,28 @@
    "semantiek": {
     "klasse": "idempotent"
    },
-   "duplicaatregel": null,
+   "duplicaatregel": "zelfdeVerzoek",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": "manager",
+    "bedoeld": "CAPABILITY_GATED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "supplier.verkoopafspraak.factuurgegevens",
+   "route": "POST /api/supplier/verkoopafspraak/factuurgegevens",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "zelfdeVerzoek",
    "toegang": {
     "waargenomen": "AUTHENTICATED",
     "uitHandler": "manager",

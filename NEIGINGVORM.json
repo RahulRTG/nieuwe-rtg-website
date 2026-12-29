@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T17:51:27.724Z",
-    "commit": "48cb179ab",
+    "op": "2026-12-29T17:59:52.301Z",
+    "commit": "201fb191a",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 8,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,9 +11,14 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
+        "CAPABILITEIT.json",
+        "COMMERCE.json",
         "HANDLERWACHT.json",
+        "MAGNAATLAB.json",
         "MUTATIECONTRACT.json",
-        "ROUTEBRON.json"
+        "OBJECTMODEL.json",
+        "ROUTEBRON.json",
+        "SEMANTIEK.json"
       ],
       "bestanden": [
         ".claude/launch.json",
@@ -4938,6 +4943,7 @@
         "server/kern/commercie/claims.js",
         "server/kern/commercie/claims/open.js",
         "server/kern/commercie/claims/poort.js",
+        "server/kern/commercie/commissiefactuur.js",
         "server/kern/commercie/commissiematrix.js",
         "server/kern/commercie/commissieoverzicht.js",
         "server/kern/commercie/commissierekening.js",
@@ -5229,6 +5235,7 @@
         "server/kern/facturatie/twijfel.js",
         "server/kern/facturatie/zonderbtw.js",
         "server/kern/factuur.js",
+        "server/kern/factuur/commissiekop.js",
         "server/kern/factuur/pdf.js",
         "server/kern/factuurcorrectie-gronden.js",
         "server/kern/factuurcorrectie.js",
@@ -6257,6 +6264,7 @@
         "server/kern/markt/handel.js",
         "server/kern/markt/handel/chat.js",
         "server/kern/markt/handel/deal.js",
+        "server/kern/markt/handel/dealbeeld.js",
         "server/kern/markt/handel/dealbetaal.js",
         "server/kern/markt/handel/samenkomst.js",
         "server/kern/markt/ingang.js",
@@ -6767,6 +6775,7 @@
         "server/kern/postdatum.js",
         "server/kern/presentatie-beelden.js",
         "server/kern/pulse/index.js",
+        "server/kern/pulse/opslag.js",
         "server/kern/pulse/vergeten.js",
         "server/kern/pulse/vrij.js",
         "server/kern/rahul-fases.js",
@@ -8024,6 +8033,7 @@
         "server/lib/idemsleutels-tweedelid.js",
         "server/lib/idemsleutels-veilig.js",
         "server/lib/idemsleutels-verbond.js",
+        "server/lib/idemsleutels-verkoopcommissie.js",
         "server/lib/idemsleutels-vracht.js",
         "server/lib/idemsleutels-vrijgave.js",
         "server/lib/idemsleutels-weerbaarheid.js",
@@ -10249,6 +10259,7 @@
         "test/commercie.test.js",
         "test/commercieel-weerbaar.test.js",
         "test/commercieel.test.js",
+        "test/commissiefactuur.test.js",
         "test/communication-call-intent.test.js",
         "test/communication-call-owner.test.js",
         "test/communication-controls.e2e.js",
@@ -10867,6 +10878,8 @@
         "test/grammatica.e2e.js",
         "test/grammatica.test.js",
         "test/grand-integratie.pg.test.js",
+        "test/gratis-ondernemer.e2e.js",
+        "test/gratis-ondernemer.test.js",
         "test/grens-sweep.test.js",
         "test/groepvorm.test.js",
         "test/grondwacht.test.js",
@@ -11341,6 +11354,7 @@
         "test/lib/bestanden-drop-request-http.js",
         "test/lib/call-owner.js",
         "test/lib/collectie-snelpad-killkind.js",
+        "test/lib/commissiehuis.js",
         "test/lib/contract-beheer.js",
         "test/lib/coturn.js",
         "test/lib/dekking.js",
@@ -15776,7 +15790,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2858,
+        "plekken": 2859,
         "domeinen": 451,
         "alsVeld": 342,
         "vrij": false,
@@ -15791,7 +15805,7 @@
       },
       {
         "naam": "moment",
-        "plekken": 2351,
+        "plekken": 2352,
         "domeinen": 550,
         "alsVeld": 165,
         "vrij": false,
@@ -15821,9 +15835,9 @@
       },
       {
         "naam": "profiel",
-        "plekken": 1748,
+        "plekken": 1751,
         "domeinen": 395,
-        "alsVeld": 337,
+        "alsVeld": 338,
         "vrij": false,
         "voorbeeldDomeinen": [
           ".evidence",

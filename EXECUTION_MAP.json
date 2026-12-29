@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T17:51:13.911Z",
-   "commit": "48cb179ab",
+   "op": "2026-12-29T17:59:37.797Z",
+   "commit": "201fb191a",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -1203,6 +1203,7 @@
      "server/kern/commercie/claims.js",
      "server/kern/commercie/claims/open.js",
      "server/kern/commercie/claims/poort.js",
+     "server/kern/commercie/commissiefactuur.js",
      "server/kern/commercie/commissiematrix.js",
      "server/kern/commercie/commissieoverzicht.js",
      "server/kern/commercie/commissierekening.js",
@@ -1492,6 +1493,7 @@
      "server/kern/facturatie/twijfel.js",
      "server/kern/facturatie/zonderbtw.js",
      "server/kern/factuur.js",
+     "server/kern/factuur/commissiekop.js",
      "server/kern/factuur/pdf.js",
      "server/kern/factuurcorrectie-gronden.js",
      "server/kern/factuurcorrectie.js",
@@ -2516,6 +2518,7 @@
      "server/kern/markt/handel.js",
      "server/kern/markt/handel/chat.js",
      "server/kern/markt/handel/deal.js",
+     "server/kern/markt/handel/dealbeeld.js",
      "server/kern/markt/handel/dealbetaal.js",
      "server/kern/markt/handel/samenkomst.js",
      "server/kern/markt/ingang.js",
@@ -3025,6 +3028,7 @@
      "server/kern/postdatum.js",
      "server/kern/presentatie-beelden.js",
      "server/kern/pulse/index.js",
+     "server/kern/pulse/opslag.js",
      "server/kern/pulse/vergeten.js",
      "server/kern/pulse/vrij.js",
      "server/kern/rahul-fases.js",
@@ -4278,6 +4282,7 @@
      "server/lib/idemsleutels-tweedelid.js",
      "server/lib/idemsleutels-veilig.js",
      "server/lib/idemsleutels-verbond.js",
+     "server/lib/idemsleutels-verkoopcommissie.js",
      "server/lib/idemsleutels-vracht.js",
      "server/lib/idemsleutels-vrijgave.js",
      "server/lib/idemsleutels-weerbaarheid.js",
@@ -7143,7 +7148,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "cc02f908811450f5",
+  "ROUTEBRON.json": "9f9adf76a2419c98",
   "IDEMPROEF.json": "efc157569f27aec1",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7227,10 +7232,10 @@
   }
  },
  "telling": {
-  "capabilities": 5740,
+  "capabilities": 5741,
   "bereikbaarPerRol": 191,
   "conflicten": 0,
-  "zonderHerhaalproef": 56,
+  "zonderHerhaalproef": 57,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -44420,7 +44425,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/office/partners.js",
-    "regel": 12,
+    "regel": 13,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -44485,7 +44490,7 @@
    "rol": "boardroom",
    "bronregistratie": {
     "bestand": "server/routes/office/partners.js",
-    "regel": 112,
+    "regel": 108,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -51479,7 +51484,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/partneraanmelding.js",
-    "regel": 77,
+    "regel": 70,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -51492,7 +51497,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/partneraanmelding-aanvraag.js",
-    "regel": 20,
+    "regel": 19,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -51531,7 +51536,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/member/partneraanmelding.js",
-    "regel": 60,
+    "regel": 54,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64602,7 +64607,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/bezorg.js",
-    "regel": 151,
+    "regel": 148,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64628,7 +64633,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/bezorg.js",
-    "regel": 17,
+    "regel": 22,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64641,7 +64646,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/bezorg.js",
-    "regel": 86,
+    "regel": 83,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64654,7 +64659,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/bezorg.js",
-    "regel": 74,
+    "regel": 71,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -64680,7 +64685,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/bezorg.js",
-    "regel": 36,
+    "regel": 41,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -64706,7 +64711,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/bezorg.js",
-    "regel": 107,
+    "regel": 104,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -74267,7 +74272,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/rithistorie.js",
-    "regel": 5,
+    "regel": 6,
     "samengesteld": false
    },
    "herhaling": "beschermd",
@@ -74306,7 +74311,7 @@
    "rol": "supplier",
    "bronregistratie": {
     "bestand": "server/routes/supplier/rithistorie.js",
-    "regel": 24,
+    "regel": 25,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -76993,7 +76998,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verkoopafspraak.js",
-    "regel": 20,
+    "regel": 24,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -77006,7 +77011,20 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/supplier/verkoopafspraak.js",
-    "regel": 26,
+    "regel": 30,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/supplier/verkoopafspraak/factuurgegevens",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/supplier/verkoopafspraak.js",
+    "regel": 40,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

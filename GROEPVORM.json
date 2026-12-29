@@ -1,16 +1,18 @@
 {
   "stempel": {
-    "op": "2026-12-29T17:51:45.505Z",
-    "commit": "48cb179ab",
+    "op": "2026-12-29T18:00:10.544Z",
+    "commit": "201fb191a",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 20,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json"
+      ],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",
@@ -874,6 +876,7 @@
         "server/kern/commercie/claims.js",
         "server/kern/commercie/claims/open.js",
         "server/kern/commercie/claims/poort.js",
+        "server/kern/commercie/commissiefactuur.js",
         "server/kern/commercie/commissiematrix.js",
         "server/kern/commercie/commissieoverzicht.js",
         "server/kern/commercie/commissierekening.js",
@@ -1163,6 +1166,7 @@
         "server/kern/facturatie/twijfel.js",
         "server/kern/facturatie/zonderbtw.js",
         "server/kern/factuur.js",
+        "server/kern/factuur/commissiekop.js",
         "server/kern/factuur/pdf.js",
         "server/kern/factuurcorrectie-gronden.js",
         "server/kern/factuurcorrectie.js",
@@ -2167,6 +2171,7 @@
         "server/kern/markt/handel.js",
         "server/kern/markt/handel/chat.js",
         "server/kern/markt/handel/deal.js",
+        "server/kern/markt/handel/dealbeeld.js",
         "server/kern/markt/handel/dealbetaal.js",
         "server/kern/markt/handel/samenkomst.js",
         "server/kern/markt/ingang.js",
@@ -2676,6 +2681,7 @@
         "server/kern/postdatum.js",
         "server/kern/presentatie-beelden.js",
         "server/kern/pulse/index.js",
+        "server/kern/pulse/opslag.js",
         "server/kern/pulse/vergeten.js",
         "server/kern/pulse/vrij.js",
         "server/kern/rahul-fases.js",

@@ -87,7 +87,7 @@
       "technicalPrerequisites": [],
       "blastRadius": {
         "sourceOwners": 15,
-        "kernelModules": 390,
+        "kernelModules": 391,
         "mutationContracts": 78,
         "routes": 81,
         "screens": 23,
@@ -203,7 +203,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 13,
-        "kernelModules": 233,
+        "kernelModules": 236,
         "mutationContracts": 1108,
         "routes": 1129,
         "screens": 30,
@@ -540,7 +540,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 11,
-        "kernelModules": 115,
+        "kernelModules": 116,
         "mutationContracts": 159,
         "routes": 159,
         "screens": 13,
@@ -640,7 +640,7 @@
       ],
       "blastRadius": {
         "sourceOwners": 38,
-        "kernelModules": 254,
+        "kernelModules": 255,
         "mutationContracts": 1233,
         "routes": 1263,
         "screens": 93,
@@ -795,9 +795,9 @@
       ],
       "blastRadius": {
         "sourceOwners": 86,
-        "kernelModules": 561,
-        "mutationContracts": 2162,
-        "routes": 2184,
+        "kernelModules": 565,
+        "mutationContracts": 2163,
+        "routes": 2185,
         "screens": 106,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",

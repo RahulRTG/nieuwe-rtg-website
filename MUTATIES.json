@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T11:48:04.033Z",
-    "commit": "eece8faa",
+    "op": "2026-12-29T12:24:47.569Z",
+    "commit": "a354449e",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
@@ -1807,6 +1807,14 @@
       "operator": "liegpoort /api/",
       "gezakt": 1,
       "scherp": "gezakt"
+    },
+    "assets-uitbetalen.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/assets.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 3,
+      "geprobeerd": 1
     },
     "assets-waarheid-saveherstel.test.js": {
       "soort": "gericht",

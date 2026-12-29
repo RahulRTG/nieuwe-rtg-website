@@ -216,7 +216,8 @@
     "service",
     "kosten",
     "boardroom",
-    "magnaatwerk"
+    "magnaatwerk",
+    "foundation-organisatie"
   ],
   "themabaar": [
     "--ds-grond",
@@ -573,6 +574,9 @@
     "public/apps/kosten.html": "test/bestuurswerk-ds.e2e.js",
     "public/apps/boardroom.html": "test/bestuurswerk-ds.e2e.js",
     "public/apps/magnaat-partnerstudio.html": "test/magnaatwerk-ds.e2e.js",
-    "public/apps/magnaat-kantoor.html": "test/magnaatwerk-ds.e2e.js"
+    "public/apps/magnaat-kantoor.html": "test/magnaatwerk-ds.e2e.js",
+    "public/apps/foundation/beheer.html": "test/foundation-organisatie-ds.e2e.js",
+    "public/apps/foundation/kantoor.html": "test/foundation-organisatie-ds.e2e.js",
+    "public/apps/foundation/campus.html": "test/foundation-organisatie-ds.e2e.js"
   }
 }

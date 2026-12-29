@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3731 bestanden en 24221 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3732 bestanden en 24224 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,13 +12,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3731 |
-| losse beweringen (`test(...)`) | 24221 |
-| bestanden zonder kop (dus zonder opgeschreven bewering) | 853 |
+| toetsbestanden | 3732 |
+| losse beweringen (`test(...)`) | 24224 |
+| bestanden zonder kop (dus zonder opgeschreven bewering) | 854 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 16 |
+| alleen in de kop *genoemd*, nog niet gemeten | 17 |
 | niets van beide | 198 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-602 bestanden, 1166 beweringen.
+603 bestanden, 1169 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3321,6 +3321,7 @@ toets omvalt.
 | `foundation-lezen-ds.e2e.js` | 3 | -- | Catalogi blijven van hun domein; zoeken, bewaren en lezen door de echte browser. |
 | `foundation-loopbaan-ds.e2e.js` | 3 | -- | Loopbaan: echte profielgebonden selectie, lokale cv en vluchtige begroting. |
 | `foundation-ontspanning-ds.e2e.js` | 3 | -- | Echte Foundation-toegang; rust en verhalen schrijven geen oefenresultaten weg. |
+| `foundation-organisatie-ds.e2e.js` | 3 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-persoonsportalen-ds.e2e.js` | 5 | -- | Eigen account plus persoonscode; echte domeinopslag, geen fictieve successen. |
 | `foundation-publiek-ds.e2e.js` | 1 | -- | Buurtingang: serverstad, contextuele Edge en openbare gegevens blijven dezelfde keten. |
 | `foundation-registreren-ds.e2e.js` | 2 | -- | Registratie: echte intake, status na heropenen, Edge zonder indiening en zichtbare storingen. |

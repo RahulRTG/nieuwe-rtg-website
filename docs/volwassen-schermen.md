@@ -3291,3 +3291,51 @@ slaagde de hercontrole zonder deze waarschuwingen
 (`.review/magnaat-na-opruimen.log`); dit is geen diagnose van alle mogelijke
 opslagstoringen. De bestaande melding over 912 verlopen APPWERKT-bewijzen
 blijft open. Geen merge of uitrol; productiekwalificatie blijft vereist.
+
+## Foundation Campus, gezinsbeheer en kantoor — 29 december 2026
+
+`foundation/campus.html`, `foundation/beheer.html` en
+`foundation/kantoor.html` gebruiken het centrale Design System en één Edge.
+De component `foundation-organisatie.css` vervangt hun lokale presentatie,
+Heritage-injectoren en losse hulpklassen. De bestaande sectiekeuze blijft
+bij de deelmenu-owner. Mobiel worden de secties rustige, horizontale tabs;
+de Campusnavigatie wordt een compacte strook. Formulieren, kamerkaarten en
+profielvensters gebruiken dezelfde typografie, semantische kleuren en
+focusmarkering in licht, donker en bordeaux.
+
+Edge bereidt een kindprofiel, uitnodiging, bericht, zoekopdracht of kamertaak
+voor. Opslaan en versturen blijven afzonderlijke bronhandelingen. De
+server blijft eigenaar van gezinsrechten, kantoorbevoegdheden en de
+leeftijdsgebonden Campuscatalogus. Kantoorruimten zijn nu echte knoppen,
+ook via het toetsenbord bereikbaar. Een Campusruimte maakt de achterliggende
+Campus inert, benoemt het kader en herstelt de focus bij terugkeer. De
+niet-onderbouwde voortgang van twee uit vier stappen is verwijderd.
+Profielkleuren zijn subtiele DS-accenten; de opgeslagen kleurwaarden blijven
+ongewijzigd. De kleurkeuze heeft een toegankelijke selectiestatus. Lege
+avataropties worden niet als lege knoppen getoond.
+
+De nieuwe browserproeven in `foundation-organisatie-ds.e2e.js` controleren
+390/820/1440 px, drie kleurmodi, RTL, 200% tekst, uitsluitend DS-stijlen,
+één Edge, voorbereiding zonder mutatie, profiel- en taakopslag met teruglezing,
+zichtbare profielkleuren en terugkeer vanuit een Campusruimte. Bestaande
+Campus-, kosten- en kantoordeurproeven blijven onderdeel van de controle.
+De domeinregressies omvatten `rtfkantoor.test.js`,
+`rtfleerlingtoegang.test.js`, `gezinsgezag.test.js` en `gezinspin.test.js`.
+
+Deze presentatiebatch kwalificeert niet alle financiële kantoorhandelingen,
+alle gezinsmutaties of de inhoud van iedere ingebedde leerapp. Er verandert
+niets aan de productiekwalificatie van EAP of Trust Anchor. De resterende
+platformmigratie omvat 69 van de oorspronkelijke 332 HTML-schermen; de
+DS-controle telt 263 aangesloten schermen. Geen merge of uitrol.
+
+Lokale uitkomst: 27 unieke tests geslaagd (18 domeinproeven en 9
+browserproeven). De laatste build is opnieuw met de acht Campus-,
+gezinsbeheer- en kantoorschermproeven gecontroleerd. De afzonderlijke
+kantoordeurproef slaagt ook. Bewijs staat in
+`.review/foundation-organisatie-browser-final.log`,
+`.review/foundation-organisatie-regressie.log`,
+`.review/foundation-organisatie-deur.log` en de beelden in
+`.review/foundation-organisatie-beelden/`. De DS-controle is groen.
+Alle 78 repositoryregels slagen na het verwijderen van achtergebleven
+legacy-hulpklassen (`.review/foundation-organisatie-check-final.log`). De
+bestaande melding over 912 verlopen APPWERKT-bewijzen blijft open.

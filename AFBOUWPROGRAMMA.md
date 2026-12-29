@@ -34,7 +34,11 @@ Consolidatie: transportgrens in de bestaande eigenaar, status en stop gebruiken
 de bestaande uitvoeringsketen. Retirement: automatisch redirectgedrag vervallen;
 geen module verwijderd. De open fase-5-opdracht blijft staan: proceslokale
 voorstellen zijn nog geen duurzame opdrachten. Mutatiebewijs en volledige
-kandidaatvoorbereiding volgen hieronder; brede CI en releasekwalificatie open.
+kandidaatvoorbereiding blijven afzonderlijk nodig; brede CI en releasekwalificatie open.
+Gerichte bronmutatie op `7fb8a77f4` gevangen: automatisch volgen opnieuw
+inschakelen bereikt de tweede ontvanger en laat de expliciete regressie falen.
+Baseline en herstelrun 2/2 groen, nul skips. Bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-omleiding`.
 
 ### Servicelezing werkelijk voorbereiden voor de herhaalproef — vervolg op ce4d4e24b
 

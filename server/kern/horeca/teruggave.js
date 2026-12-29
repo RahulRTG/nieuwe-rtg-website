@@ -68,7 +68,7 @@ module.exports = ({ betaalWaarheid, bonlaag, nu }) => {
     if (uit >= c.teruggave.centen) { c.teruggave.uitgevoerd = true; c.teruggave.uitgevoerdAt = nu(); }
   }
 
-  const { opdrachtVan, standVan, hangt, loopt, werkBij, herkomst } = require('./teruggave-spoor')({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar });
+  const { opdrachtVan, standVan, hangt, loopt, leesTeruggavenBij, herkomst } = require('./teruggave-spoor')({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar });
 
   async function uitvoeren(rek, { correctieId, betalingId, centen, reden, door, zaak, idem }) {
     const c = (rek.correcties || []).find(x => x.id === String(correctieId || ''));
@@ -76,7 +76,7 @@ module.exports = ({ betaalWaarheid, bonlaag, nu }) => {
     const sleutel = tekst(idem, 80);
     if (!sleutel) return { status: 400, error: 'Geef een idem-sleutel mee, zodat een dubbele klik niet twee keer terugbetaalt.' };
     const eigenId = 'HT-' + crypto.createHash('sha256').update(JSON.stringify([zaak, rek.id, c.id, sleutel])).digest('hex').slice(0, 16);
-    await werkBij(rek, zaak); // een herhaling is ook de manier om een providerterugbetaling na te vragen
+    await leesTeruggavenBij(rek, zaak); // een herhaling is ook de manier om een providerterugbetaling na te vragen
     const al = lijst(rek).find(t => t.correctieId === c.id && (t.idem === sleutel || t.id === eigenId));
     // een tweede tik terwijl de bank nog antwoordt: niets bewaren, anders verliest de eerste haar uitslag
     if (al && loopt(al)) return { status: 409, code: 'TERUGGAVE_LOOPT',

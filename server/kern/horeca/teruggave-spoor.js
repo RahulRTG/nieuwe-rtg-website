@@ -34,7 +34,7 @@ module.exports = ({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar }) =>
     return soort === 'bon' && bonlaag && bonlaag.teruggeboekt ? bonlaag.teruggeboekt({ zaak, id: b.bonId, ref: b.bonRef }) : [];
   }
 
-  async function werkBij(rek, zaak) {
+  async function leesTeruggavenBij(rek, zaak) {
     for (const b of rek.betalingen || []) for (const op of await elders(b, zaak)) {
       const [, id, correctieId] = REDEN.exec(op.reden || '') || [];
       if (!id) continue;
@@ -48,5 +48,5 @@ module.exports = ({ betaalWaarheid, bonlaag, nu, lijst, wegVan, rechtKlaar }) =>
     for (const c of rek.correcties || []) if (c.teruggave && !c.teruggave.uitgevoerd) rechtKlaar(rek, c);
   }
 
-  return { opdrachtVan, standVan, hangt, loopt: t => inGesprek(opdrachtVan(t)), werkBij, herkomst };
+  return { opdrachtVan, standVan, hangt, loopt: t => inGesprek(opdrachtVan(t)), leesTeruggavenBij, herkomst };
 };

@@ -17,13 +17,13 @@ module.exports = ({ vast, doos, save, gebeurtenis }) => {
   const perVerzoek = new WeakMap();   // verzoek -> { merken: betaling -> haar merk, bezig: lopende vastleggingen }
   const lopend = () => { const ctx = huidige(); return ctx && ctx.open ? ctx : null; };
 
-  function onthoud(id, at) {
+  function onthoudAfgehandeld(id, at) {
     const ctx = vast && lopend(); if (!ctx) return;
     if (!perVerzoek.has(ctx)) perVerzoek.set(ctx, { merken: new Map(), bezig: 0 });
     perVerzoek.get(ctx).merken.set(id, { at, regel: null });
   }
   /* Is deze betaling in dit verzoek al afgehandeld? Ook terwijl het merk er even af is. */
-  function heeft(id) { const s = lopend() && perVerzoek.get(lopend()); return !!s && s.merken.has(id); }
+  function isGemerkt(id) { const s = lopend() && perVerzoek.get(lopend()); return !!s && s.merken.has(id); }
 
   function merkEraf(merken) {
     for (const [id, m] of merken) {
@@ -53,5 +53,5 @@ module.exports = ({ vast, doos, save, gebeurtenis }) => {
     try { return await vast(keur); } finally { if (!--s.bezig) zetTerug(s.merken); }
   }
 
-  return { vast: vast && zonderMerk, onthoud, heeft };
+  return { vast: vast && zonderMerk, onthoudAfgehandeld, isGemerkt };
 };

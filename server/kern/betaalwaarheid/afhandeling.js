@@ -37,7 +37,7 @@ module.exports = function maakAfhandeling(ctx) {
     if (!r) return false;
     const actueel = anker(r);
     r = actueel();
-    if (!r || r.status !== STATUS.BEVESTIGD || r.afgehandeldAt || (merken && merken.heeft(r.id))) return false;
+    if (!r || r.status !== STATUS.BEVESTIGD || r.afgehandeldAt || (merken && merken.isGemerkt(r.id))) return false;
     const eerder = bezig.get(r.id);
     if (eerder) return eerder;
     const werk = (async () => {
@@ -63,7 +63,7 @@ module.exports = function maakAfhandeling(ctx) {
         r.bijgewerktAt = bijgewerktAt;
         return fout(r, e);
       }
-      if (merken) merken.onthoud(r.id, r.afgehandeldAt); // ligt vast met het werk, niet ervoor (./merken.js)
+      if (merken) merken.onthoudAfgehandeld(r.id, r.afgehandeldAt); // ligt vast met het werk, niet ervoor (./merken.js)
       return true;
     })();
     bezig.set(r.id, werk);

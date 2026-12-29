@@ -191,6 +191,7 @@
     "bestanden": [
       "bestanden"
     ],
+    "bestanden-drop-routes": [],
     "bestanden-pdf": [
       "bestanden"
     ],
@@ -279,6 +280,7 @@
       "relatiesVan",
       "status"
     ],
+    "creator": [],
     "dagcoach": [
       "dagVoor"
     ],
@@ -321,8 +323,8 @@
       "zwaar"
     ],
     "experience": [
-      "experience",
-      "bedrijf"
+      "bedrijf",
+      "experience"
     ],
     "facturatie": [
       "facturatie"
@@ -473,6 +475,7 @@
       "toegankelijkVan",
       "toegankelijkZet"
     ],
+    "ik-workspace-continuity": [],
     "ik-workspace-rechten": [],
     "inrichting": [
       "managerOnly"
@@ -587,6 +590,7 @@
       "bankClearingMislukt",
       "bankDraai",
       "bankDraaiTerug",
+      "bankGeldmodelZet",
       "bankInstellingenZet",
       "bankLedenZet",
       "bankModusZet",
@@ -596,7 +600,6 @@
       "bankPartnerRailZet",
       "bankSalarisRekeningen",
       "bankTerugstorting",
-      "bankTerugstortingZet",
       "bankVergunningZet",
       "beleidsmotor",
       "betaal",
@@ -615,6 +618,7 @@
       "doosSleutels",
       "entiteitRekeningStand",
       "entiteitRekeningZet",
+      "facturatie",
       "findSupplier",
       "fonds",
       "geldAiInkoopZet",
@@ -714,9 +718,11 @@
       "library",
       "rtfos"
     ],
+    "leerhuis-lezen": [],
     "leerstof": [
       "leerMateriaal"
     ],
+    "leerstof-nakijk": [],
     "leren": [
       "leren"
     ],
@@ -1530,7 +1536,8 @@
     ],
     "reispolis": [
       "reisoverzicht",
-      "reispolis"
+      "reispolis",
+      "status"
     ],
     "rtfbieb": [
       "leerGezinsbieb",
@@ -1561,6 +1568,7 @@
       "samenRtf",
       "tooManyTries"
     ],
+    "rtfschool-handmatig": [],
     "rtgid": [
       "appUrl",
       "rtgid",
@@ -2090,6 +2098,7 @@
       "supplierState",
       "supplierVanCode",
       "tafelticket",
+      "teLang",
       "temperatuurC",
       "thuisZaak",
       "ticketsVoorSlot",
@@ -2106,6 +2115,7 @@
       "vakbewijsZet",
       "vakbewijzenVan",
       "vakbewijzenVerlopend",
+      "vakschemaVakman",
       "vakwerk",
       "verbindCode",
       "verbindLid",

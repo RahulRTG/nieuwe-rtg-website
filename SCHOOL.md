@@ -40,9 +40,9 @@ Gemeten op 19 augustus 2026, na de schermenronde van deze dag.
 
 | Wat er staat | Hoeveel | Waar |
 |---|---|---|
-| schooladministratie (server) | 95 modules, **254 endpoints** | `server/school/` |
+| schooladministratie (server) | 96 modules, **258 endpoints** | `server/school/` |
 | schermen | leraar, directie, gezin, campus, bibliotheek | `public/apps/schoolpartner*`, `public/apps/foundation/school*` |
-| dekking | **254 van 254** endpoints verantwoord (251 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
+| dekking | **258 van 258** endpoints verantwoord (255 met een scherm, 3 in OPEN) | `test/schoolschermen.test.js` |
 | rollen en rechten | 15 rollen, recht per handeling, inzagejournaal met verplichte reden | `school/rollen.js` |
 | leerstofmotor | **195 leerdoelen** (181 met eigen opgaven, 14 met een opdracht), 71 opgavengeneratoren, referentieniveaus 1F-4F | `kern/leerstof*.js` |
 | de Fabric | voorkennisgraaf, meerdere uitlegvormen en een eigen meting per doel, gekeurd bij het opstarten | `kern/leerstof-fabric.js` |
@@ -1168,6 +1168,22 @@ het maken van een toets kiest de leraar tussen verse opgaven en de eigen bank.
   de directie. Een andere school ziet niets. Hooguit 5000 vragen per school.
 - De bestanden in de proef zijn zelf gemaakt; een echte export is nog niet geprobeerd.
 
+### Een collega leest mee
+
+Een leraar kan een collega van dezelfde school vragen een lesmodule te lezen
+voordat de klas hem ziet (`school/lesmateriaal-meelezen.js`).
+
+- **Twee mensen.** Wie het vroeg of de klas zelf geeft, kan niet oordelen.
+- **Het oordeel hoort bij de tekst.** Verandert er iets in de module, dan vervalt
+  het. Een andere datum of volgorde telt niet als wijziging van de les.
+- **De school kiest of het moet.** Standaard is het vrij. Zet de directie het aan,
+  dan opent een nieuwe of gewijzigde module pas na een akkoord. Wat al zichtbaar
+  was, blijft staan.
+- **Over de les, niet over de leraar.** Geen telling per leraar en geen score.
+- **Geen keurmerk.** Een akkoord zegt dat een collega de les las. Het is geen
+  vakinhoudelijke goedkeuring door RTG; die loopt via het nakijkscherm voor
+  vakspecialisten.
+
 ### Wat er niet is
 
 *Met opzet niet (§11, §14):* een plagiaat- of AI-score, meekijken tijdens een
@@ -1248,7 +1264,7 @@ broncode, daarna één afgebakende proef door de hele keten.
 |---|---|---|
 | 1. Official Curriculum Registry | de Fabric: `kern/leerstof-officieel.js` | **nieuw**, met twee vakken (po): Nederlands uit 2026 (19 doelzinnen), en rekenen en wiskunde uit 2026 (15) met de reeks van 2006 (11) ernaast. Er stonden alleen losse labels als `1F`, zonder bron |
 | 2. Universal Knowledge | de Fabric | 195 leerdoelen met voorkennis; geen versie per leerdoel |
-| 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen; geen redactie of review vóór publicatie |
+| 3. Lesson Studio | lesmodules (§17) | een docent maakt lessen, en een collega van dezelfde school kan meelezen vóór publicatie; geen vakinhoudelijke redactie |
 | 4. Textbook Studio | LibraryOS: edities, credits, rechten, vrijgave (`LIBRARYOS.md`) | staat als besloten proef voor volwassen makers; School leest er nog niet uit |
 | 5. Course Studio | Leerhuis: curricula met standen, voor organisaties | School kan geen eigen opleiding of leerlijn samenstellen |
 | 6. Exam Studio | toetsen op de motor, toetskeuring | **uitgebreid**: een vragenbank per klas en een voor de hele school (§17). Met een toetsmatrijs: per leerdoel een eigen aantal vragen. |

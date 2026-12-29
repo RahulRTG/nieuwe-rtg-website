@@ -19,6 +19,7 @@ const { datum } = require('../lib/klok');
 const { SOORTEN, MAX_STUKKEN, moduleAf, kring } = require('../kern/lesroute');
 
 const { leesEigen } = require('./lesmateriaal-herkomst');
+const maakMeelezen = require('./lesmateriaal-meelezen');
 
 const DAG = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_MODULES = 100;
@@ -27,6 +28,7 @@ module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, eigenVeld, klasVan } = sctx;
   const vandaag = () => datumIn(datum());
   const zoek = (k, id) => (k.modules || []).find(m => m.id === String(id || '')) || null;
+  const meelezen = maakMeelezen(sctx, { zoek }); // een collega kijkt eerst, als de school dat wil
 
   /* Geeft { stukken } of { error }. Een bestaand stuk houdt zijn id, anders is
      alles wat een leerling had afgevinkt na een tikfoutcorrectie weer open. */
@@ -71,7 +73,9 @@ module.exports = (sctx) => {
     if (st.error) return st;
     const zichtbaar = d.zichtbaar === true;
     if (zichtbaar && !st.stukken.length) return { error: 'Zet er eerst iets in; een lege module hoeft niemand te zien.' };
-    return { velden: { titel, intro: schoon(d.intro, 600), vanaf: vanaf || null, na, zichtbaar, stukken: st.stukken } };
+    const velden = { titel, intro: schoon(d.intro, 600), vanaf: vanaf || null, na, zichtbaar, stukken: st.stukken };
+    const dicht = meelezen.magOpen(k, oud, velden);
+    return dicht ? { error: dicht } : { velden };
   }
   const vol = (k) => (k.modules || []).length >= MAX_MODULES;
 
@@ -94,15 +98,15 @@ module.exports = (sctx) => {
     if (r.error) return res.status(400).json({ error: r.error });
     Object.assign(m, r.velden);
     save();
-    res.json({ ok: true, module: Object.assign({}, m, { gedaan: undefined }) });
+    res.json({ ok: true, module: Object.assign({}, m, { gedaan: undefined, meelees: undefined }) });
   });
 
   router.post('/school/module/lijst', (req, res) => {
     const k = klasVan(req, res); if (!k) return;
     const t = nu();
-    res.json({ ok: true, leerlingen: (k.leerlingen || []).length,
+    res.json({ ok: true, leerlingen: (k.leerlingen || []).length, school: !!k.schoolCode, meelezenMoet: meelezen.moet(k),
       modules: (k.modules || []).map(m => ({ id: m.id, titel: m.titel, intro: m.intro, vanaf: m.vanaf, na: m.na,
-        zichtbaar: m.zichtbaar, stukken: m.stukken,
+        zichtbaar: m.zichtbaar, stukken: m.stukken, meelees: maakMeelezen.standVan(m),
         af: m.stukken.length ? (k.leerlingen || []).filter(l => moduleAf(k, m, l.sleutel, t)).length : 0 })),
       uitleg: 'U ziet hoeveel leerlingen een module af hebben, niet wie of hoe lang ze keken.' });
   });

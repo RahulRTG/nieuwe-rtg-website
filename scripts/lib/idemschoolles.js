@@ -53,6 +53,8 @@ function maakVoorzieningen() {
   const opdracht = async ({ roep: r, leraar }) => (await r('/school/opdracht/maak', Object.assign({ titel: vers('opdracht'), uitleg: 'Schrijf iets.' }, leraar))).opdracht.id;
   const module = async ({ roep: r, leraar }) => (await r('/school/module/maak', Object.assign({ titel: vers('les'), zichtbaar: true,
     stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }, leraar))).module;
+  const concept = async ({ roep: r, leraar }) => (await r('/school/module/maak', Object.assign({ titel: vers('les'),
+    stukken: [{ soort: 'uitleg', titel: 'Lees dit', tekst: 'Een korte uitleg.' }] }, leraar))).module;
   const ingeleverd = async (x) => {
     const opdrachtId = await opdracht(x), kinderen = await x.kinderen();
     for (const k of kinderen) await x.roep('/school/opdracht/inleveren', Object.assign({ opdrachtId, tekst: 'Werk van ' + k.sleutel }, k));
@@ -121,6 +123,15 @@ function maakVoorzieningen() {
       const l = (await x.roep('/school/vraag/lijst', x.leraar)).vragen; return { vraagId: l[l.length - 1].id };
     }),
     [p('module/zet')]: vak(async (x) => { const m = await module(x); return { moduleId: m.id, titel: vers('les'), zichtbaar: true, stukken: m.stukken }; }),
+    [p('module/meelees-vraag')]: vak(async (x) => ({ moduleId: (await concept(x)).id })),
+    [p('module/meelees-oordeel')]: vak(async (x) => {
+      if (!x.w.collegaToken) throw new Error('geen tweede leraar in de wereld');
+      const m = await concept(x), wie = { schoolCode: x.w.schoolCode, personeelToken: x.w.collegaToken };
+      await x.roep('/school/module/meelees-vraag', Object.assign({ moduleId: m.id }, x.leraar));
+      const l = (await x.roep('/school/module/meelees-lijst', wie)).modules.find(q => q.moduleId === m.id);
+      return Object.assign({ klasCode: l.klasCode, moduleId: l.moduleId, merk: l.merk, akkoord: true }, wie);
+    }),
+    [p('directie/meelezen')]: vak(async (x) => ({ schoolCode: x.w.schoolCode, beheerToken: x.w.schoolBeheerToken, verplicht: false })),
     [p('module/weg')]: vak(async (x) => ({ moduleId: (await module(x)).id })),
     [p('module/kopieer')]: vak(async (x) => ({ moduleId: (await module(x)).id, vanKlas: x.w.klasCode })),
     [p('module/stuk-af')]: vak(async (x) => { const m = await module(x); return Object.assign({ moduleId: m.id, stukId: m.stukken[0].id, af: true }, (await x.kinderen())[0]); }),

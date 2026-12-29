@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T23:06:41.555Z",
-    "commit": "db75f97e651f060386c2e349f0916e2471f5fe34",
+    "op": "2026-12-29T00:05:01.992Z",
+    "commit": "d6a8d385dc66124f1734f57bfa8e84bce93bbe6d",
     "broncommit": null,
-    "routesToen": 5747
+    "routesToen": 5751
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -13,13 +13,13 @@
     "bestanden": [
       {
         "pad": "unie5.log",
-        "bytes": 186132,
-        "sha256": "737914aba22de1624815edf0d86dd6ef98f7d38deb0074cd1628a3c9302b1a1a"
+        "bytes": 186171,
+        "sha256": "0994e1fe219b75d16ec89a2d506b14cf49ca97fcf45bf095de60281c94c30fec"
       },
       {
-        "pad": "j5.log",
-        "bytes": 6623,
-        "sha256": "c574eafd554cb2da9442d0142c996ef4ef2d55ab1b213cdf79d6e3c1d6317f51"
+        "pad": "j6.log",
+        "bytes": 2698,
+        "sha256": "05f32275fc60e386cdfef28e262405216ec87761898d27cd5d300742e9e32cec"
       }
     ],
     "suiteStatus": null
@@ -1063,6 +1063,7 @@
     "POST /api/foundation/school/directie/bijlagetermijn",
     "POST /api/foundation/school/directie/cockpit",
     "POST /api/foundation/school/directie/mededeling",
+    "POST /api/foundation/school/directie/meelezen",
     "POST /api/foundation/school/document/voeg",
     "POST /api/foundation/school/dossier",
     "POST /api/foundation/school/dossier/contact",
@@ -1149,6 +1150,9 @@
     "POST /api/foundation/school/module/kopieer",
     "POST /api/foundation/school/module/lijst",
     "POST /api/foundation/school/module/maak",
+    "POST /api/foundation/school/module/meelees-lijst",
+    "POST /api/foundation/school/module/meelees-oordeel",
+    "POST /api/foundation/school/module/meelees-vraag",
     "POST /api/foundation/school/module/mijn",
     "POST /api/foundation/school/module/stuk-af",
     "POST /api/foundation/school/module/weg",

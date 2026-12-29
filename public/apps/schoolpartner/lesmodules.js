@@ -96,10 +96,11 @@ window.SPart.lesmodules = function () {
     });
   }
 
-  function lijst(aantal, uitleg) {
+  function lijst(aantal, uitleg, school) {
+    var M = P.meeleesModule;
     q('modLijst').innerHTML = (MODULES.map(function (m) {
       return '<div class="item"><span><b>' + esc(m.titel) + '</b> <span class="stil">' + m.stukken.length + (m.stukken.length === 1 ? ' stuk · ' : ' stukken · ') +
-        (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + '</span></span><span>' +
+        (m.zichtbaar ? m.af + ' van ' + aantal + ' klaar' : 'concept') + (m.vanaf ? ' · vanaf ' + esc(m.vanaf) : '') + '</span>' + M.regel(m) + '</span><span>' + M.knop(m, school) +
         '<button class="knop" data-mod="' + esc(m.id) + '">Pas aan</button> <button class="knop" data-modweg="' + esc(m.id) + '">Verwijder</button></span></div>';
     }).join('') || '<p class="stil">Nog geen modules.</p>') +
       '<p class="stil">' + esc(uitleg) + '</p>' +
@@ -121,6 +122,7 @@ window.SPart.lesmodules = function () {
         });
       });
     });
+    M.bind(q('modLijst'), haal);
     q('modHaal').addEventListener('click', function () {
       var van = q('modVan').value.trim().toUpperCase();
       kl('/school/module/lijst', { klasCode: van }).then(function (r) {
@@ -143,7 +145,7 @@ window.SPart.lesmodules = function () {
     kl('/school/module/lijst').then(function (r) {
       if (r.body.error) return;
       MODULES = r.body.modules;
-      lijst(r.body.leerlingen, r.body.uitleg);
+      lijst(r.body.leerlingen, r.body.uitleg, r.body.school);
       if (opnieuw || !q('modTitel')) vorm();
     });
   }

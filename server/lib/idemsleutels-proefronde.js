@@ -39,6 +39,9 @@ const SLEUTELS = {
   'POST /api/foundation/school/vraag/bewaar': { zelfdeVerzoek: true, nietMet: 'vraagId' }, // nieuwe vragen; met vraagId werkt hij een vraag bij
   'POST /api/foundation/school/vraag/deel': { nietIdempotent: true,
     waarom: 'zet een vraag bij de klas of bij de school; delen, terughalen en weer delen moet elke keer doorgaan, en de tweede keer hetzelfde verplaatst niets' },
+  'POST /api/foundation/school/module/meelees-vraag': { nietIdempotent: true, waarom: 'na een wijziging vraagt dezelfde leraar met dezelfde oproep opnieuw; staat de vraag nog open, dan verandert er niets' },
+  'POST /api/foundation/school/module/meelees-oordeel': { zelfdeVerzoek: true }, // draagt het merk van de gelezen tekst
+  'POST /api/foundation/school/directie/meelezen': { nietIdempotent: true, waarom: 'een stand aan of uit; heen en terug moet elke keer doorgaan, en dezelfde stand geeft ongewijzigd' },
   'POST /api/foundation/school/vraag/weg': { zelfdeVerzoek: true },        // op id, en een id komt nooit terug
   'POST /api/foundation/school/vraag/lees': { nietIdempotent: true,
     waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },

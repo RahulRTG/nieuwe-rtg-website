@@ -19,6 +19,8 @@ const SCHOOL = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
   uitleg: 'de schoolcode plus het beheertoken of een personeeltoken met het recht analyse (school/rollen.js poort); anders 403' };
 const DIRECTIE = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
   uitleg: 'de schoolcode plus het beheertoken van DIE school (school/poorten.js schoolVan); een personeeltoken krijgt 403' };
+const COLLEGA = { klasse: 'OBJECT_SCOPED', objectVeld: 'schoolCode',
+  uitleg: 'de schoolcode plus het token van een actief personeelslid van DIE school (school/poorten.js personeelVan); een ander token krijgt 403' };
 const LEERLING = { klasse: 'OBJECT_SCOPED', objectVeld: 'klasCode',
   uitleg: 'de gezinssessie plus een plek in DIE klas (school/poorten.js klasLeerling); een ander gezin of een andere klas krijgt 403' };
 
@@ -29,6 +31,8 @@ const zetBij = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolbijlage.test.js: ' + gemeten; return r; };
 const zetIn = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolinvoer.test.js: ' + gemeten; return r; };
+const zetMee = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
+  r[1].bewijs.gemeten = 'test/schoolmeelezen.test.js: ' + gemeten; return r; };
 const zetVraag = (pad, toegang, gemeten) => { const r = zet(pad, toegang, '');
   r[1].bewijs.gemeten = 'test/schoolvragenbank.test.js: ' + gemeten; return r; };
 /* Een leesroute krijgt NOT_APPLICABLE met twee bewijslijnen: de meting, en wie
@@ -70,6 +74,10 @@ const CONTRACTEN = Object.fromEntries([
   zetVraag('vraag/deel', KLAS, 'de tweede keer staat hij er al: verplaatst 0 en geen tweede exemplaar'),
   zetVraag('vraag/lees', KLAS, 'na het lezen staat er geen vraag in de bank; alleen de virusscanner noteert elke keuring'),
   leest('vraag/lijst', KLAS),
+  zetMee('module/meelees-vraag', KLAS, 'een tweede vraag geeft ongewijzigd en verandert niets'),
+  zetMee('module/meelees-oordeel', COLLEGA, 'hetzelfde oordeel een tweede keer verandert niets, ook de tijd niet'),
+  leest('module/meelees-lijst', COLLEGA),
+  zetMee('directie/meelezen', DIRECTIE, 'dezelfde keuze een tweede keer geeft ongewijzigd en geen tweede regel in het journaal'),
   zet('module/zet', KLAS, TWEEMAAL),
   zet('module/weg', KLAS, TWEEMAAL),
   zet('module/stuk-af', LEERLING, 'een verzameling stuk-ids: twee keer af is een keer af'),

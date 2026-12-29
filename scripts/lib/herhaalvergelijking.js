@@ -50,12 +50,14 @@ function planControle(root, plan, basis, instrument) {
     throw new Error('Vereist 1 tot 3 verschillende kandidaatcommits.');
   budgetControle(plan.budget);
   const bron = boom(root, basis), meter = boom(root, instrument);
+  const bomen = new Map([['basis', bron]]);
   const p = plan.instrument.pad;
   if (!bestand(p) || !/\.c?js$/.test(p) || !regulier(meter.get(p)) || meter.get(p).sha !== plan.instrument.blob)
     throw new Error('Het vastgelegde meetinstrument ontbreekt of is gewijzigd.');
   for (const k of plan.kandidaten) {
     git(root, ['merge-base', '--is-ancestor', basis, k.commit]);
     const doel = boom(root, k.commit);
+    bomen.set(k.id, doel);
     for (const n of new Set([...bron.keys(), ...doel.keys()])) {
       if (zelfde(bron.get(n), doel.get(n))) continue;
       if (!plan.scope.includes(n) || [bron.get(n), doel.get(n)].some(x => x && !regulier(x)))
@@ -63,7 +65,46 @@ function planControle(root, plan, basis, instrument) {
     }
   }
   const inhoud = git(root, ['show', instrument + ':' + p], null);
-  return { inhoud, hash: hash(inhoud) };
+  return { inhoud, hash: hash(inhoud), oorzaakproef: oorzaakOpzet(plan, bomen) };
+}
+
+// Vier bronbeelden: dezelfde ingreep, met en zonder een disjuncte contextwijziging.
+function oorzaakOpzet(plan, bomen) {
+  const p = plan.oorzaakproef;
+  if (p === undefined) return null;
+  const rollen = { basis: 'basis', ingreep: p?.ingreep, context: p?.context, combinatie: p?.combinatie };
+  if (!p || typeof p.hypothese !== 'string' || !p.hypothese.trim() || p.hypothese.length > 500 ||
+      new Set(Object.values(rollen)).size !== 4 || Object.values(rollen).some(id => !bomen.has(id)) ||
+      !Array.isArray(p.garanties) || !p.garanties.length || new Set(p.garanties).size !== p.garanties.length ||
+      p.garanties.some(g => !plan.garanties.includes(g)))
+    throw new Error('Oorzaakproef vereist een hypothese, drie afzonderlijke rollen en geplande garanties.');
+  const [basis, ingreep, context, combinatie] = Object.values(rollen).map(id => bomen.get(id));
+  const paden = [...new Set([basis, ingreep, context, combinatie].flatMap(b => [...b.keys()]))].sort();
+  const ingreepPaden = paden.filter(pad => !zelfde(basis.get(pad), ingreep.get(pad)));
+  const contextPaden = paden.filter(pad => !zelfde(basis.get(pad), context.get(pad)));
+  if (!ingreepPaden.length || !contextPaden.length || ingreepPaden.some(pad => contextPaden.includes(pad)))
+    throw new Error('Oorzaakproef vereist twee niet-lege, disjuncte bronwijzigingen.');
+  for (const pad of paden) {
+    const verwacht = ingreepPaden.includes(pad) ? ingreep.get(pad) : context.get(pad);
+    if (!zelfde(combinatie.get(pad), verwacht))
+      throw new Error('Oorzaakproef bevat geen exacte combinatie: ' + pad);
+  }
+  return { hypothese: p.hypothese, garanties: p.garanties, rollen, ingreepPaden, contextPaden };
+}
+
+function oorzaakUitslag(opzet, kolommen, geldig) {
+  if (!opzet) return null;
+  const waarnemingen = Object.entries(opzet.rollen).map(([rol, id]) => {
+    const k = kolommen.find(k => k.id === id);
+    return { rol, commit: k?.commit ?? null, garanties: k?.uitslag?.garanties ?? null };
+  });
+  const volledig = geldig && kolommen.length === 4 && kolommen.every(bekend);
+  const ondersteund = volledig && waarnemingen.every(w => opzet.garanties.every(g =>
+    w.garanties[g] === (['ingreep', 'combinatie'].includes(w.rol) ? 'PASS' : 'FAIL')));
+  return { ...opzet, waarnemingen,
+    stand: !volledig ? 'ONVOLDOENDE_BEWIJS' : ondersteund ? 'ONDERSTEUND_BINNEN_PROEF' : 'WEERLEGD',
+    causaleConclusie: false,
+    grens: 'Alleen dit gecontroleerde broncontrast en deze garanties; geen algemene oorzaak of onafhankelijke goedkeuring.' };
 }
 
 // Onbekend is geen nul; garanties en maten worden nooit gesaldeerd.
@@ -203,6 +244,7 @@ async function vergelijk({ root, plan, basis, instrument }) {
   return { formaat: plan.formaat, uitvoerderHash, basis, instrument: plan.instrument, planHash: hash(JSON.stringify(plan)),
     omgeving: plan.omgeving, node: process.version, duurMs, budget, waarnemingen, kolommen, oordeel,
     oorzaakSignalen: geldig ? oorzaakSignalen(kolommen) : [],
+    oorzaakproef: oorzaakUitslag(meter.oorzaakproef, kolommen, geldig),
     behoud: geldig ? behoud(kolommen) : 'ONVOLDOENDE_BEWIJS', onafhankelijkeGoedkeuring: false };
 }
 

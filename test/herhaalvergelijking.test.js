@@ -366,3 +366,99 @@ for (const tijdens of [true, false]) test('invoer blijft eigendom van aanroeper,
   assert.equal(f.git('status', '--porcelain'), '');
   assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
 });
+
+function oorzaakFixture(t, mode = 'ingreep') {
+  const f = fixture(t), git = f.git;
+  fs.writeFileSync(path.join(f.root, 'instrument.cjs'), `const fs=require('node:fs'),path=require('node:path');
+const root=process.argv[2],a=JSON.parse(fs.readFileSync(path.join(root,'ingreep.json'))),b=JSON.parse(fs.readFileSync(path.join(root,'context.json')));
+const pass=${mode === 'context' ? 'b.aan' : mode === 'interactie' ? 'a.aan&&!b.aan' : 'a.aan'};
+console.log(JSON.stringify({versie:1,garanties:{correct:${mode === 'unknown' ? "b.aan?'UNKNOWN':" : ''}pass?'PASS':'FAIL',isolation:'PASS'},maten:{complexiteit:2-Number(a.aan)+Number(b.aan),onderhoud:2}}));`);
+  let volgnummer = 0;
+  const maak = (basis, a, b) => {
+    if (basis) git('checkout', '--detach', basis);
+    fs.writeFileSync(path.join(f.root, 'ingreep.json'), JSON.stringify({ aan: a }));
+    fs.writeFileSync(path.join(f.root, 'context.json'), JSON.stringify({ aan: b }));
+    git('add', '.'); git('commit', '--allow-empty', '-m', 'contrastfixture-' + volgnummer++); return git('rev-parse', 'HEAD');
+  };
+  f.basis = f.instrument = maak(null, false, false);
+  f.plan.basis = f.basis;
+  f.plan.instrument = { commit: f.basis, pad: 'instrument.cjs', blob: git('rev-parse', f.basis + ':instrument.cjs') };
+  f.plan.scope = ['ingreep.json', 'context.json', 'extra.json'];
+  f.plan.kandidaten = [{ id: 'ingreep', commit: maak(f.basis, true, false) },
+    { id: 'context', commit: maak(f.basis, false, true) },
+    { id: 'combinatie', commit: maak(f.basis, true, true) }];
+  f.plan.oorzaakproef = { hypothese: 'De ingreep herstelt correctheid in beide gemeten contexten.',
+    ingreep: 'ingreep', context: 'context', combinatie: 'combinatie', garanties: ['correct'] };
+  f.maak = maak;
+  return f;
+}
+
+for (const [mode, stand] of [['ingreep', 'ONDERSTEUND_BINNEN_PROEF'], ['context', 'WEERLEGD'],
+  ['interactie', 'WEERLEGD'], ['unknown', 'ONVOLDOENDE_BEWIJS']]) test('gecontroleerde oorzaakproef: ' + mode, async t => {
+  const f = oorzaakFixture(t, mode), r = await H.vergelijk(f);
+  assert.equal(r.oorzaakproef?.stand, stand, 'Vier gecontroleerde varianten dragen uitsluitend hun gemeten contrast');
+  assert.equal(r.oorzaakproef.causaleConclusie, false);
+  assert.deepEqual(r.oorzaakproef.ingreepPaden, ['ingreep.json']);
+  assert.deepEqual(r.oorzaakproef.contextPaden, ['context.json']);
+  assert.deepEqual(r.oorzaakproef.waarnemingen.map(x => x.commit), [f.basis, ...f.plan.kandidaten.map(k => k.commit)]);
+  assert.equal(r.waarnemingen.length, 8, 'Iedere variant wordt tweemaal gemeten');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+  assert.equal(f.git('status', '--porcelain'), '');
+});
+
+for (const [naam, wijzig] of [
+  ['onbekende rol', f => { f.plan.oorzaakproef.ingreep = 'ontbreekt'; }],
+  ['dubbele rol', f => { f.plan.oorzaakproef.context = 'ingreep'; }],
+  ['onbekende garantie', f => { f.plan.oorzaakproef.garanties = ['onbekend']; }],
+  ['lege garanties', f => { f.plan.oorzaakproef.garanties = []; }],
+  ['ontbrekende hypothese', f => { delete f.plan.oorzaakproef.hypothese; }],
+  ['lege ingreep', f => { f.plan.kandidaten[0].commit = f.maak(f.basis, false, false); }],
+  ['lege context', f => { f.plan.kandidaten[1].commit = f.maak(f.basis, false, false); }],
+  ['overlappende ingrepen', f => { f.plan.kandidaten[1].commit = f.maak(f.basis, true, true); }],
+  ['combinatie mist ingreep', f => { f.plan.kandidaten[2].commit = f.maak(f.basis, false, true); }],
+  ['verborgen derde wijziging', f => {
+    f.git('checkout', '--detach', f.plan.kandidaten[2].commit);
+    fs.writeFileSync(path.join(f.root, 'extra.json'), '{}');
+    f.git('add', '.'); f.git('commit', '-m', 'ongemeten derde ingreep');
+    f.plan.kandidaten[2].commit = f.git('rev-parse', 'HEAD');
+  }]
+]) test('oorzaakopzet weigert ' + naam, async t => {
+  const f = oorzaakFixture(t); wijzig(f);
+  await assert.rejects(H.vergelijk(f), /Oorzaakproef/,
+    'Oorzaakproef weigert ongecontroleerde varianten voor proefuitvoering');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+
+test('oorzaakproef gebruikt expliciete rollen, niet de kandidaatvolgorde', async t => {
+  const f = oorzaakFixture(t), commits = [f.basis, ...f.plan.kandidaten.map(k => k.commit)];
+  f.plan.kandidaten.reverse();
+  const r = await H.vergelijk(f);
+  assert.equal(r.oorzaakproef.stand, 'ONDERSTEUND_BINNEN_PROEF');
+  assert.deepEqual(r.oorzaakproef.waarnemingen.map(x => x.commit), commits);
+});
+test('oorzaakproef controleert ook afwezige objecten in de combinatie', async t => {
+  const f = oorzaakFixture(t);
+  f.plan.scope.push('case.json');
+  for (const index of [0, 2]) {
+    f.git('checkout', '--detach', f.plan.kandidaten[index].commit);
+    f.git('rm', 'case.json'); f.git('commit', '-m', 'verwijder ongebruikte fixture');
+    f.plan.kandidaten[index].commit = f.git('rev-parse', 'HEAD');
+  }
+  const r = await H.vergelijk(f);
+  assert.equal(r.oorzaakproef.stand, 'ONDERSTEUND_BINNEN_PROEF');
+  assert.deepEqual(r.oorzaakproef.ingreepPaden, ['case.json', 'ingreep.json']);
+});
+test('oorzaakproef trekt ondersteuning in bij budgetoverschrijding na meting', async t => {
+  const f = oorzaakFixture(t), { performance } = require('node:perf_hooks');
+  let tijd = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  const remove = fs.rmSync;
+  t.mock.method(fs, 'rmSync', function (target, options) {
+    const result = remove.call(this, target, options);
+    if (path.basename(target).startsWith('rtg-herhaalvergelijking-')) tijd = f.plan.budget.totaalMs;
+    return result;
+  });
+  const r = await H.vergelijk(f);
+  assert.equal(r.oorzaakproef.stand, 'ONVOLDOENDE_BEWIJS', 'Ongeldige meting levert geen ondersteunde hypothese');
+  assert.equal(r.budget.uitgeput, true);
+});

@@ -40,7 +40,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | # | Vermogen | Aangetroffen bron | Stand en ontbrekend werk |
 |---|---|---|---|
 | 1 | Architectural Intelligence | `scripts/lib/codearchitect.js`, `symbolen.js`, `aanroepgraaf.js`, `impactbereik.js` | Deels: statische relaties en kennisgaten; geen volledig semantisch architectuurbegrip |
-| 2 | Causal Debt Analysis | `scripts/lib/tegenvoorbeeld.js`, `divergentie.js`, `herhaalpakket.js` | Deels: zoeken, krimpen en divergentie voor begrensde proefwerelden; gedeelde veranderpatronen leveren begrensde onderzoeksgroepen; algemene oorzaakbevestiging ontbreekt |
+| 2 | Causal Debt Analysis | `scripts/lib/tegenvoorbeeld.js`, `divergentie.js`, `herhaalpakket.js` | Deels: zoeken, krimpen en divergentie voor begrensde proefwerelden; gedeelde veranderpatronen en gecontroleerde vier-variantenproeven ondersteunen begrensd hypotheseonderzoek; algemene oorzaakbevestiging ontbreekt |
 | 3 | Counterfactual Architecture Laboratory | `scripts/herhaalpakket.js`, Git-worktrees | Deels: algemene vergelijking met gepind instrument, tweevoudige stabiliteitsmeting en terughoudendheid toegevoegd; ecosysteembrede en onafhankelijke kwalificatie blijven open |
 | 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden en herbeproeving in isolatie; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
@@ -1137,3 +1137,49 @@ bij de volgende batch. Die ronde blijft als onvolledig bewijs bewaard. Met de
 specifieke rapport-aliasfout als verwacht tegenvoorbeeld kwalificeert dezelfde
 historiebron op `59a45b629` met 30/2/30, zonder skips of normwijziging.
 `MUTATIES.json` volgt de nieuwe bronbinding; oudere bronmutaties blijven historisch.
+
+
+### Gecontroleerde oorzaakproef binnen de bestaande vergelijking
+
+Een gezamenlijk foutpatroon is nog geen gecontroleerd experiment. De bestaande
+vergelijker accepteert nu optioneel `oorzaakproef` in hetzelfde plan:
+
+```json
+{
+  "hypothese": "De ingreep herstelt de genoemde garanties in beide gemeten contexten.",
+  "ingreep": "kandidaat-a",
+  "context": "kandidaat-b",
+  "combinatie": "kandidaat-ab",
+  "garanties": ["correctheid"]
+}
+```
+
+De drie rollen verwijzen naar de drie bestaande kandidaat-ID's. De basis is de
+vierde variant. De hypothese staat vóór uitvoering vast en gebruikt uitsluitend
+geplande garanties. De ingreep en context moeten niet-lege, disjuncte wijzigingen
+van Git-objecten zijn. De combinatie moet over de volledige boom exact dezelfde
+ingreep plus context zijn, inclusief toevoegingen, verwijderingen en modes.
+Overlapping, een ontbrekende rol of verborgen derde wijziging stopt de opzet
+vóór proefprocessen. Geen extra werkboomsoort, motor, opslag of nieuw budget.
+
+Alle vier varianten worden tweemaal gemeten met hetzelfde gepinde instrument.
+`ONDERSTEUND_BINNEN_PROEF` vereist voor iedere opgegeven garantie FAIL op basis
+en context, en PASS op ingreep en combinatie. Een volledig bekend ander patroon
+heet `WEERLEGD`; ontbrekend, onbekend, instabiel, verouderd of overbudget bewijs
+heet `ONVOLDOENDE_BEWIJS`. Zonder deze optionele opzet is `oorzaakproef` null.
+De bestaande kandidaatkeuze en niet-saldeerbare garanties blijven apart gelden.
+
+Dit is een gecontroleerd broncontrast, geen bewijs dat een bestand de enige
+werkelijke oorzaak bevat. De twee contexten zijn geen algemene of statistische
+dekking. Semantische afhankelijkheid tussen bestanden kan blijven bestaan;
+het instrument, de hypothese en de toepassingsgrenzen vragen onafhankelijke
+beoordeling. `causaleConclusie: false` blijft daarom expliciet. Het resultaat
+geeft geen automatische transformatie-, consolidatie- of mergebevoegdheid.
+
+De eerste veertien tegenproeven waren rood op de oude vergelijker. Twee fixtures
+bleken daarna binnen dezelfde seconde identieke commitobjecten te kunnen maken;
+unieke fixtureberichten herstellen die opstelling zonder normen te versoepelen.
+Daarna slagen 172 gecombineerde instrumenttests op Node 26.15.1 zonder skips,
+inclusief rolvolgorde, verwijderde objecten en budgetuitputting na meting.
+Bewijs: `.release/cure/causal-contrast-before.tap`, `causal-contrast-after.tap`
+(de bewaarde fixturefout) en `causal-contrast-final.tap`.

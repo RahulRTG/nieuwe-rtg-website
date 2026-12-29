@@ -9,30 +9,29 @@
    hetzelfde bedrag. Bij een rekening telt alleen om welke posten het ging; wie er nu betaalt, en waarmee, maakt niet uit.
 
    KOMT ER NIEMAND TERUG, dan maakt de ronde van elke vijf minuten de bon (../../opzet/herstelrondes.js). Pas na tien
-   minuten, want een betaalcode leeft er vijf: zo doet de winkelvloer het ook (../retail/openbonnen.js). Blijkt er dan toch
-   niet betaald te zijn, dan gaat de code terug naar het lid. Was de rekening intussen op een andere manier voldaan, dan
-   staat er op de bon dat er dubbel betaald is: dat geld moet terug.
+   minuten, want een betaalcode leeft er vijf (../retail/openbonnen.js). Blijkt er dan toch niet betaald te zijn, dan gaat
+   de code terug naar het lid. Was de rekening intussen anders voldaan, dan zegt de bon dat er dubbel betaald is.
 
-   DE ENE PLEK WAAR EEN BON VAN DE GEWONE KASSA ONTSTAAT is `zet`, hoe er ook betaald is. */
+   EEN BON IS NOOIT HOGER DAN WAT ER BETAALD IS. Kwam er iets bij terwijl de betaling liep, dan krijgt zij de bon van toen
+   en blijft de rest open staan. De ENE plek waar een bon van de gewone kassa ontstaat is `zet`, hoe er ook betaald is. */
 'use strict';
 const { klokbeurt } = require('../../lib/klokbeurt');
 const klok = require('../../lib/klok');
 const { kan: samen } = require('../../db/metverzoek');
 const { maakFactuurVoorLid } = require('../lidacties/factuur');
-const { bonregels } = require('./bonregels');
+const { factuurVan } = require('./bonregels');
+const zin = require('./bonzinnen');
 
 const WACHT_MS = 10 * 60000;
-const inEuro = bedrag => '€ ' + Number(bedrag || 0).toFixed(2).replace('.', ',');
-const NIET_ZEKER = 'Het is nog niet zeker of de betaling gelukt is. Probeer het over een minuut opnieuw; de klant betaalt niet twee keer.';
-const BEZIG = { status: 409, code: 'KASCODE_BEZIG',
-  error: 'Hiervoor loopt nog een betaling met RTG Pay. Probeer het over een minuut opnieuw; er wordt niet twee keer betaald.' };
-const STOND_ER_AL = { status: 409, error: 'De bon van deze betaling staat al op de kassa. Ververs het scherm.' };
-const wasBinnen = sale => 'De betaling van ' + sale.betaler + ' was al binnen, en dit is de bon daarvan. Er is nu niet opnieuw betaald.';
+const { inEuro, BEZIG, STOND_ER_AL } = zin;
 
 module.exports = (kern) => {
   const { db, save, crypto, findSupplier, logActivity, sseToSupplier, facturatie } = kern;
   const bonnen = code => (db.data.posSales || {})[code] || [];
   const metNummer = (code, id) => bonnen(code).find(b => b.id === id);
+  // wat er op een kamer of tafel nog niet is afgerekend, en de zin bij een bon die er al was
+  const open = (code, room) => bonnen(code).filter(b => (b.method === 'kamer' || b.method === 'tafel') && !b.settled && b.room === room);
+  const wasBinnen = (code, sale, waarom) => zin.wasBinnen(sale, sale.room ? open(code, sale.room).reduce((som, b) => som + b.total, 0) : 0, waarom);
 
   /* Het nummer volgt uit de sleutel van het verzoek. Komt hetzelfde verzoek nog eens, dan is het dezelfde bon. */
   const nummer = (soort, code, idem) => (idem
@@ -44,45 +43,41 @@ module.exports = (kern) => {
     const lijst = db.data.posSales[zaak.code] = db.data.posSales[zaak.code] || [];
     const mijn = posten ? lijst.filter(b => posten.includes(b.id)) : [];
     const dubbel = mijn.length > 0 && mijn.every(b => b.settled);
-    if (dubbel) sale.desc = ('DUBBEL BETAALD, geef dit terug: ' + sale.desc).slice(0, 140);
-    for (const b of mijn) b.settled = true;
+    if (dubbel) sale.desc = (zin.DUBBEL + sale.desc).slice(0, 140);
+    // de post weet welke bon haar sloot: sluiten twee kassa's haar tegelijk, dan botst dat
+    for (const b of mijn) if (!b.settled) { b.settled = true; b.afgerekendMet = sale.id; }
     lijst.unshift(sale);
     db.data.posSales[zaak.code] = lijst.slice(0, 300);
-    if (posten && !dubbel) {
-      // na het uitchecken staat de kamer automatisch op "vuil" voor housekeeping
+    // staat er niets meer open, dan gaat de kamer op "vuil" voor housekeeping en is de tafel vrij voor de volgende gasten
+    if (posten && !dubbel && !open(zaak.code, sale.room).length) {
       const kamer = (zaak.rooms || []).find(r => r.name === sale.room);
       if (kamer) kamer.hk = { status: 'vuil', by: 'Systeem (check-out)', at: klok.datum().toISOString() };
-      // en een afgerekende tafel staat weer vrij voor de volgende gasten
       const tafel = (zaak.tables || []).find(t => t.name === sale.room);
       if (tafel) tafel.status = 'vrij';
     }
     save();
     // het keukenbrein boekt de ingredienten van de bon af via de recepten
     if (!posten) try { kern.keuken.boekVerkoopAf(zaak, sale.items || [], 'kassa (' + sale.actor + ')'); } catch (e) {}
-    logActivity(zaak.code, door, dubbel ? 'LET OP: ' + sale.room + ' is dubbel betaald. Geef € ' + sale.total + ' terug aan ' + sale.betaler
-      : posten ? 'checkte ' + sale.room + ' uit: € ' + sale.total + ' (' + sale.method + ')'
-      : 'rekende € ' + sale.total + ' af (' + sale.method + (sale.room ? ', ' + sale.room : '') + ')');
+    logActivity(zaak.code, door, zin.logregel(sale, posten, dubbel));
     sseToSupplier(zaak.code, 'sync', { scope: 'pos' });
+    return dubbel ? { melding: zin.dubbel(sale) } : {};
   }
 
-  /* De factuur voor beide partijen. De koper wordt gekoppeld als er een codenaam bij de betaling zat, anders krijgt alleen
-     de zaak de bon. */
-  const factuurVan = (zaak, sale, codenaam = sale.betaler) => ({ supplierCode: zaak.code, supplierNaam: zaak.name, codenaam,
-    koper: { naam: codenaam || sale.room || 'Kasklant' }, regels: bonregels(sale.items, sale.total, sale.desc),
-    methode: sale.method, ref: sale.id });
-
-  /* Het geld voor deze bon. Null: betaald, en de bon weet nu door wie; zet hem op de kassa. Anders het antwoord: een
-     weigering, of de bon die er al stond. `bonStaat` hoort wat de kassa moet zeggen als de opslag het hierna laat afweten
-     (../../db/opslagfout.js). */
+  /* Het geld voor deze bon. Null: betaald, en de bon weet nu door wie. Anders het antwoord: een weigering, of de bon die
+     er al stond. `bonStaat` hoort wat de kassa zegt als de opslag het hierna laat afweten (../../db/opslagfout.js). */
   async function innen(zaak, { sale, posten = null }, { code, idem, oms, bonStaat }) {
     const supplierCode = zaak.code;
-    bonStaat(NIET_ZEKER);
-    /* TWEE DRAGERS, EEN INNING: de code die het lid voorleest, of de ondertekende code uit zijn QR. Welke het is, hoeft de
-       kassa niet te weten (../pay/kasinnen.js). */
+    bonStaat(zin.NIET_ZEKER);
+    // twee dragers, een inning: de voorgelezen code of de ondertekende uit de QR (../pay/kasinnen.js)
     const p = await kern.kasInnen({ supplierCode, supplierNaam: zaak.name, code, centen: Math.round(sale.total * 100), oms, idem,
       bon: sale.id, stuk: { sale, posten } });
-    if (p.error) return { status: p.status || 400, code: p.code, error: p.error, bon: p.bon };
-    bonStaat('De betaling van ' + inEuro(sale.total) + ' is binnen. Reken niet opnieuw af: de bon komt vanzelf, binnen een kwartier.');
+    // al betaald, voor een ander bedrag (er kwam iets bij) of met een QR die daardoor op is: zij krijgt haar eigen bon
+    if (p.code === 'KASCODE_ANDERE_VERKOOP' || p.status === 404) {
+      const eigen = eigenBetaling(supplierCode, sale.id), eerder = !eigen && p.bon ? eigenBetaling(supplierCode, p.bon) : null;
+      if (eigen || eerder) return eigen || { ...eerder, waarom: 'andere-bon' };
+    }
+    if (p.error) return { status: p.status || 400, code: p.code, error: p.error, bon: p.bon, waarom: p.waarom };
+    bonStaat(zin.binnen(sale));
     const al = metNummer(supplierCode, sale.id);
     if (al) return { ok: true, sale: al, betaler: al.betaler, herhaald: true };
     sale.betaler = p.van;
@@ -109,14 +104,15 @@ module.exports = (kern) => {
     const sale = { ...stuk.sale, betaler: u.van, betaaldienstKosten: u.kosten || null };
     zet(zaak, sale, stuk.posten);
     if (!stuk.posten) await maakFactuurVoorLid(facturatie)(factuurVan(zaak, sale));
-    return { sale };
+    return { sale, los: !stuk.posten };
   });
 
-  /* Is er voor een van deze posten al betaald, en kwam de bon er niet? `mijn`: de bon van dit verzoek zelf telt niet mee. */
-  function alBetaald(supplierCode, posten, mijn) {
-    const al = kern.pay.kasZonderBon({ supplierCode }).find(b => b.bon !== mijn && b.posten.some(p => posten.includes(p)));
-    return al ? { status: 409, code: 'KASCODE_ZONDER_BON', bon: al.bon } : null;
-  }
+  /* Is er voor een van deze posten al betaald, en kwam de bon er niet? `mijn`: de bon van dit verzoek zelf telt niet mee.
+     `eigenBetaling`: juist die, als wat er nu op de kassa ligt niet meer is waar zij voor was. */
+  const wacht = (supplierCode, welke) => { const al = kern.pay.kasZonderBon({ supplierCode }).find(welke);
+    return al ? { status: 409, code: 'KASCODE_ZONDER_BON', bon: al.bon } : null; };
+  const alBetaald = (supplierCode, posten, mijn) => wacht(supplierCode, b => b.bon !== mijn && b.posten.some(p => posten.includes(p)));
+  const eigenBetaling = (supplierCode, bon) => wacht(supplierCode, b => b.bon === bon);
 
   /* `doe` is de verkoop of het uitchecken zelf. Stuit die op een betaling zonder bon, dan gaat die voor. Dat gebeurt buiten
      `doe`, want die houdt zijn eigen vastlegging open (./herhaling.js). Wie contant wilde betalen, hoort dat het al is
@@ -124,13 +120,13 @@ module.exports = (kern) => {
   async function metBon(zaak, { contant }, doe) {
     for (let keer = 0; ; keer++) {
       const r = await doe();
-      if (r && r.ok && r.sale.betaler) return r.herhaald ? { ...r, melding: wasBinnen(r.sale) } : (await los(zaak.code, r.sale.id)) || r;
+      if (r && r.ok && r.sale.betaler) return r.herhaald ? { ...r, melding: wasBinnen(zaak.code, r.sale) } : (await los(zaak.code, r.sale.id)) || r;
       if (!r || r.code !== 'KASCODE_ZONDER_BON') return r;
       const u = keer ? null : await maakAf({ supplierCode: zaak.code, bon: r.bon });
       if (!u || u.bezig) return BEZIG;
       if (u.sale) return contant ? { status: 409, code: 'AL_BETAALD', error: 'Hiervoor is al ' + inEuro(u.sale.total) + ' betaald met RTG Pay, door ' +
         u.sale.betaler + '. De bon staat er nu; neem hier geen geld voor aan.' }
-        : { ok: true, sale: u.sale, betaler: u.sale.betaler, herhaald: true, melding: wasBinnen(u.sale) };
+        : { ok: true, sale: u.sale, betaler: u.sale.betaler, herhaald: true, melding: wasBinnen(zaak.code, u.sale, u.los && r.waarom) };
     }
   }
 
@@ -138,5 +134,5 @@ module.exports = (kern) => {
     for (const b of kern.pay.kasZonderBon({ ouder: WACHT_MS })) await maakAf(b);
   }
 
-  return { nummer, metNummer, bonnen, zet, factuurVan, innen, alBetaald, metBon, ronde };
+  return { nummer, metNummer, bonnen, open, zet, factuurVan, innen, alBetaald, eigenBetaling, metBon, ronde };
 };

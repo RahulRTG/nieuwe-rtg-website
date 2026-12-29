@@ -14,7 +14,13 @@
    ../kassa/betaalbon.js.
 
    BEGINT DE SERVER HET VERZOEK OPNIEUW (../../db/herkans.js), dan gaat het verder met zijn eigen claim: die kent het aan
-   het id. Elke stap draagt daarvoor een sleutel. */
+   het id. Elke stap draagt daarvoor een sleutel.
+
+   NOOIT OP NAAM VAN EEN ANDER, EN NOOIT ALSNOG VOOR IETS ANDERS (alleen aan de gewone kassa, die een `stuk` meegeeft).
+   Het bonnummer van de gewone kassa volgt uit wat er op de bon staat, dus de volgende klant met dezelfde bestelling
+   heeft hetzelfde nummer. Toont die een code die niet van hetzelfde lid is, of hing deze code nog aan een andere bon,
+   dan gaat die eerdere betaling eerst haar eigen weg (`ZONDER_BON`; ../kassa/betaalbon.js loopt haar na): was er
+   geboekt, dan krijgt zij haar eigen bon, en anders gaat de code terug. Daarna betaalt deze klant zelf. */
 'use strict';
 const { eenTel } = require('../../db/terugdraaien');
 
@@ -41,8 +47,9 @@ module.exports = ({ bak, crypto, nu, schoon, vrijgavePoort }) => {
     const wat = afdruk(['kas-claim', soort, supplierCode, bon || idem || kaal(code)].join('|'));
     const mijn = eenTel(bak, wat, () => 'KC' + crypto.randomBytes(8).toString('hex'));
     return transactie(bron => {
-      const r = metBon(bron, supplierCode, bon) || zoek(bron, code);
+      const vanBon = metBon(bron, supplierCode, bon), vanCode = code ? zoek(bron, code) : null, r = vanBon || vanCode;
       if (!r) return { fout: NIET };
+      if (stuk && vanBon && code && (vanCode || {}).codenaam !== vanBon.codenaam) return { fout: { ...ZONDER_BON, bon, ...(vanCode ? { waarom: 'ander-lid' } : {}) } };
       const al = stuk && !(r.claim && r.claim.bon === bon) && metStuk(bron).find(voorHetzelfde({ stuk, supplierCode, centen }, r.codenaam));
       if (al) return { fout: !stuk.posten && Date.parse(al.claim.lease_tot) > nu() ? NET_BETAALD : { ...ZONDER_BON, bon: al.claim.bon } };
       if (r.claim) {
@@ -53,6 +60,7 @@ module.exports = ({ bak, crypto, nu, schoon, vrijgavePoort }) => {
         if (!eigen && Date.parse(r.claim.lease_tot) > nu())
           return { fout: zelfde ? { status: 409, code: 'KASCODE_BEZIG',
             error: 'Deze betaling wordt nog verwerkt. Probeer het zo met dezelfde sleutel opnieuw.' } : NIET };
+        if (stuk && !zelfde && r.claim.stuk && r.claim.supplierCode === supplierCode) return { fout: { ...ZONDER_BON, bon: r.claim.bon, waarom: 'andere-bon' } };
         r.claim.lease_tot = iso(nu() + LEASE_MS);
         return { r: kopie(r), vreemd: !zelfde };
       }

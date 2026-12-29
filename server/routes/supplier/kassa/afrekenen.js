@@ -13,6 +13,7 @@ module.exports = (kern, herhaling) => {
   const kassabon = require('../../../kern/kassa/betaalbon')(kern);
   // dezelfde factuurroutine als de app-kant; zie kern/lidacties/factuur.js
   const { maakFactuurVoorLid, regelsVanItems } = require('../../../kern/lidacties/factuur');
+  const { isDubbel } = require('../../../kern/kassa/bonzinnen');
   const factuurVoorLid = maakFactuurVoorLid(facturatie);
 /* Dezelfde herhalingslaag als de verkoop hiernaast: uitchecken sluit lasten
    EN maakt een bon, dus een tweede aankomst van hetzelfde verzoek zou een
@@ -20,13 +21,15 @@ module.exports = (kern, herhaling) => {
 app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
  const room = String(req.body.room || '').slice(0, 60);
  const method = ['rtgpay', 'contant'].includes(req.body.method) ? req.body.method : 'contant';
+ const id = kassabon.nummer('checkout', req.supplier.code, method === 'rtgpay' ? herhaling.sleutelVan(req.body) : null);
  const antwoord = await kassabon.metBon(req.supplier, { contant: method === 'contant' }, () => herhaling.eenmaligVast('checkout', req.supplier.code, req.body, async () => {
-  const id = kassabon.nummer('checkout', req.supplier.code, method === 'rtgpay' ? herhaling.sleutelVan(req.body) : null);
   // deze betaling kreeg haar bon intussen van een collega die dezelfde rekening opende
   const al = kassabon.metNummer(req.supplier.code, id);
   if (al) return { ok: true, sale: al, betaler: al.betaler, herhaald: true };
-  const open = kassabon.bonnen(req.supplier.code).filter(s => (s.method === 'kamer' || s.method === 'tafel') && !s.settled && s.room === room);
-  if (!open.length) return { status: 404, error: 'Geen open rekening voor deze kamer of tafel.' };
+  const open = kassabon.open(req.supplier.code, room);
+  /* Sloot een collega de rekening terwijl deze betaling liep, dan is zij er wel: zij krijgt haar bon, en die zegt dat er
+     dubbel betaald is. */
+  if (!open.length) return kassabon.eigenBetaling(req.supplier.code, id) || { status: 404, error: 'Geen open rekening voor deze kamer of tafel.' };
   const posten = open.map(s => s.id), betaald = kassabon.alBetaald(req.supplier.code, posten, id);
   if (betaald) return betaald;
   let total = 0;
@@ -45,11 +48,12 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
       oms: 'Check-out ' + room + ', ' + req.supplier.name, bonStaat: tekst => { req.bijOpslagfout = tekst; } });
     if (p) return p;
   }
-  kassabon.zet(req.supplier, sale, posten, req.actor);
-  return { ok: true, sale, betaler: sale.betaler, ...await splits(req, sale) };
+  const dubbel = kassabon.zet(req.supplier, sale, posten, req.actor);
+  return { ok: true, sale, betaler: sale.betaler, ...dubbel, ...await splits(req, sale) };
  }));
  if (antwoord && antwoord.error) return res.status(antwoord.status || 400).json({ error: antwoord.error });
- res.json('splitsFout' in antwoord ? antwoord : { ...antwoord, ...await splits(req, antwoord.sale) });
+ // de bon van een EERDERE betaling (een andere klant, een andere sleutel) splitst dit verzoek niet
+ res.json('splitsFout' in antwoord ? antwoord : { ...antwoord, ...await splits(req, antwoord.sale, antwoord.sale.id === id) });
 });
 
 /* Splitsen vanaf de rekening: de betaler rekent het geheel af met RTG Pay
@@ -57,9 +61,12 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
    van de betaler. Ketst het splitsen af (onbekende codenaam), dan blijft
    de betaling gewoon staan en komt de reden mee terug. Een rekening wordt
    een keer gesplitst: de sleutel is het nummer van haar bon. */
-async function splits(req, sale) {
+async function splits(req, sale, eigen = true) {
   const met = Array.isArray(req.body.splitsMet) ? req.body.splitsMet.filter(x => typeof x === 'string' && x.trim()).slice(0, 10) : [];
   if (!sale.betaler || !met.length) return { gesplitst: null, splitsFout: null };
+  // wat terug moet, of wat van een eerdere klant was, vraagt niemand aan zijn tafelgenoten
+  const niet = isDubbel(sale) ? 'deze rekening was al betaald, dus dit geld gaat terug.' : eigen ? null : 'dit is de bon van een betaling die er al was.';
+  if (niet) return { gesplitst: null, splitsFout: 'Niet gesplitst: ' + niet };
   const v = await pay.verzoekMaak({ van: sale.betaler, aan: met, totaalCenten: Math.round(sale.total * 100),
     oms: 'Rekening ' + sale.room + ', ' + req.supplier.name, splitsMetMij: true, idem: 'kassabon:' + sale.id });
   return v.error ? { gesplitst: null, splitsFout: v.error } : { gesplitst: { vrienden: met.length, perPersoon: v.perPersoon }, splitsFout: null };

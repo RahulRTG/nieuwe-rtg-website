@@ -3148,3 +3148,49 @@ productie. De bestaande releasepoorten blijven gelden; geen merge of
 livepublicatie.
 
 Build, DS-controle (254 gemigreerde schermen) en alle 78 repositoryregels slagen. De controle meldt nog 912 verlopen APPWERKT-bewijzen; deze lokale validatie vervangt geen releasekwalificatie.
+
+
+### MijnOverheid en RTG Service — 29 december 2026
+
+`overheid.html` en `service.html` laden uitsluitend de centrale DS-root. Hun
+vier lokale stijlblokken en losse erfenisbladen zijn verwijderd. De eigen
+componenten `overheid.css` en `service.css` delen het rustige werkritme van
+`burgerrecht.css`: dunne scheidingen, terughoudende knoppen, subtiele
+rolaccenten en leesbare formulieren in licht, donker en bordeaux. Lange
+zaaknummers blijven in het dossier; de paginatitel is nu Zaakdossier.
+
+De acht rijksloketten (Berichtenbox, Belasting, RDW, Onderneming, Sociaal,
+Provincie, Waterschap en Stemmen) hebben contextuele Edge-navigatie en een
+voorbereidingsactie. RTG Service voegt zes werkbladen toe (Wachtrij, Patronen,
+Foutsignalen, Kwaliteit, Ingangen en Bellen) plus het zaakdossier. Edge zet bij
+Antwoord voorbereiden alleen de focus op het bestaande antwoordveld.
+Verzenden, besluiten, betalen en stemmen blijven bij hun oorspronkelijke
+handlers en serverbevoegdheden. Tabellen scrollen binnen hun eigen gebied;
+een zaak openen kan ook via een echte toetsenbordbedienbare knop.
+
+De browserproef vond een ontbrekende idempotentiesleutel bij het aanvragen
+van een RTG iD-koppelcode. Deze aanvraag gebruikt nu het bestaande servercontract,
+blokkeert gelijktijdige starts en herhaalt geen uitgifte automatisch. Oude
+statusantwoorden kunnen een nieuw koppelproces niet overschrijven. Een
+onleesbare bevestiging wordt niet als geslaagde inlog getoond. Ontbrekend
+stemrecht geeft geen stemknoppen. Lijstlezingen zijn per bron geordend en
+onleesbare lijsten worden niet als leeg voorgesteld. Een watermelding zonder
+controleerbaar ontvangstbewijs behoudt de invoer en meldt de onzekerheid.
+
+Lokale validatie: 50 unieke tests geslaagd in `overheid-ds.e2e.js`,
+`service-ds.e2e.js`, `overheid.test.js`, `rtgid-credential.test.js`,
+`service.test.js`, `servicecockpit.e2e.js` en `overheidschermen.e2e.js`.
+De twee nieuwe browserproeven bestrijken vijftien werkstanden, beide
+inlogingangen en de koppelcode, 390/820/1440 px, drie modi, RTL en 200%
+tekstgrootte voor de werkstanden. Ze controleren precies één Edge, de actieve
+stijlen, voorbereiding zonder mutatie, echte watermelding en teruglezen,
+onzekere ontvangst, onbekende lijsten en ontbrekend stemrecht. De bestaande
+serviceproeven bewaken onder meer de zetel op naam, dossierisolatie en
+bevestiging vóór toegang. Bewijslog: `.review/loketten-tests.log`; beelden:
+`.review/loketten-beelden/`.
+
+Dit kwalificeert de aangesloten presentatielaag en genoemde lokale ketens,
+niet alle fiscale handelingen, daadwerkelijke telefoongesprekken, EAP,
+Trust Anchor of het volledige platform voor productie. Geen merge of uitrol.
+
+De twee nieuwe browserproeven slagen opnieuw na build. Build, DS-controle (256 gemigreerde schermen) en alle 78 repositoryregels slagen. De bestaande melding over 912 verlopen APPWERKT-bewijzen blijft open. Deze lokale validatie is geen releasekwalificatie.

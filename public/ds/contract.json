@@ -211,7 +211,9 @@
     "burgerrecht",
     "overheidspda",
     "belastingkantoor",
-    "overheidswerk"
+    "overheidswerk",
+    "overheid",
+    "service"
   ],
   "themabaar": [
     "--ds-grond",
@@ -562,6 +564,8 @@
     "public/apps/gemeente.html": "test/burgerrecht-ds.e2e.js",
     "public/apps/rechtbank.html": "test/burgerrecht-ds.e2e.js",
     "public/apps/overheidspda.html": "test/overheidswerk-ds.e2e.js",
-    "public/apps/belastingkantoor.html": "test/overheidswerk-ds.e2e.js"
+    "public/apps/belastingkantoor.html": "test/overheidswerk-ds.e2e.js",
+    "public/apps/overheid.html": "test/overheid-ds.e2e.js",
+    "public/apps/service.html": "test/service-ds.e2e.js"
   }
 }

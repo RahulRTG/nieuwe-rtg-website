@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T01:20:50.577Z",
-    "commit": "231806020",
+    "op": "2026-12-29T01:33:51.313Z",
+    "commit": "928a07997",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -18216,6 +18216,21 @@
         "commit": "176879cede3ace624055edcd5e06a7c8a27ec534",
         "sourceSha256": "cf639dd5eea9b8b729dcbb02e076934fb450f34d2ab4cfee44b30e1852356390",
         "testSha256": "6cd36243327919f4608ed3525f7464dfbb7fd21a8d468617be7e7c66e58572cc"
+      }
+    },
+    "proof-envelope-discovery.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "scripts/lib/proof-envelope.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-discovery-proof/proof-envelope-discovery.test.js.evidence.json",
+        "sha256": "fd2df92a472336b378b46de02f10491b3c543bfef884c9b93688a25cd074da38",
+        "commit": "928a07997463fcb5477c63ccb9efa1b21fbfb6ae",
+        "sourceSha256": "fdb5f0100c342ffc5db22830798bc46152c31d921d2757ebe9f5d85e3d29ef67",
+        "testSha256": "30d9259786cb9183c3801e77eb466fcddd1cb1e744f21ca2db6b700ef547567d"
       }
     },
     "proof-envelope-worktrees.test.js": {

@@ -827,3 +827,10 @@ nieuwe regels, quotes, spaties, letterlijke patroonhaken, gedeelde historie en
 een afwijkende Git-omgeving. Afzonderlijke foutinjecties toetsen onleesbare en
 onvolledige uitvoer. De gedeelde leesroute vervangt de twee regelgebaseerde
 padlezingen; er is geen extra register of productcomponent toegevoegd.
+
+Kwalificatie: 148 gerichte tests zonder skips, waaronder 26 nieuwe ontdekkings-
+proeven. De twee gewijzigde JavaScript-bestanden geven geen AST-fouten of
+waarschuwingen. Gerichte bronmutatie: 26 groen, vier assertiefouten bij opnieuw
+splitsen van paden op nieuwe regels, opnieuw 26 groen na herstel. De bestaande
+mutatiemotor bewaart de bronbinding en uitslagen. Dit is instrumentkwalificatie
+met eigen testgevallen, geen onafhankelijk examen of volledige CURE-oplevering.

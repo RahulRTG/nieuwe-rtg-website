@@ -201,8 +201,10 @@ test('11. de partnerpoort staat open voor Business Lite, en hangt niet aan een p
   const bron = bestanden.map((b) => require('fs').readFileSync(require.resolve(b), 'utf8')).join('\n');
   assert.doesNotMatch(bron, /tier\s*!==\s*'business'/,
     'de poort hoort een capability te vragen en geen pas-id: anders sluit elke nieuwe trede zichzelf buiten');
-  assert.match(bron, /can_be_partner/,
-    'de capability-poort staat in een van de twee helften van het partnerkanaal');
+  assert.match(bron, /magZaakAanmelden\(/, 'de poort vraagt een persoon (kern/paseis.js)');
+  const { magZaakAanmelden } = require('../server/kern/paseis');
+  assert.deepEqual([{ account: { id: 1 }, tier: 'guest' }, { tier: 'business-lite' }, { tier: 'rtg' }, null].map(magZaakAanmelden),
+    [true, true, false, false], 'een account of een zakelijke trede, en anders niet');
 });
 
 test('12. de gratis trede mag niets zakelijks, en dat is geen vergetelheid', () => {

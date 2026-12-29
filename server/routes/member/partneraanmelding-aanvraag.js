@@ -32,7 +32,7 @@ module.exports = ({ kern, partnerSessie, register, controle, internationaal, kvk
       const note = schoon(b.note, 500);
       const website = geldigeUrl(b.website);
       const poort = register.genreToegang(type);
-      if (!poort || !poort.ok) return res.status(400).json({ error: poort && poort.uitleg || 'Kies een geldig type bedrijf.' });
+      if (!poort || !poort.ok) return res.status(poort && poort.reden !== 'onbekend' ? 403 : 400).json({ error: poort && poort.uitleg || 'Kies een geldig type bedrijf.' });
       if (!company || !city || !contactName) return res.status(400).json({ error: 'Vul de bedrijfsnaam, plaats en contactpersoon in.' });
       const regResultaat = internationaal.registratieUit(b);
       if (regResultaat.error) return res.status(400).json({ error: regResultaat.error });

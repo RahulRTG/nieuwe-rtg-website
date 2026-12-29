@@ -2,7 +2,7 @@
    De resolver blijft dezelfde bron voor leden, AI en isolatie; de contractstand
    leest de later gebouwde kern. De HTTP-poort woont in lid-auth.js. */
 'use strict';
-module.exports = ({ DEMO, PERSONAS, accounts, db, save, kernGeef, sessionFor }) => {
+module.exports = ({ DEMO, PERSONAS, accounts, db, save, bewerkCollectie, kernGeef, sessionFor }) => {
 /* Het sessieregister van MIJN RTG (blok 1). Het houdt de CONTEXT van een sessie
    bij -- waarmee zij ontstond, aan welk toestel zij gebonden is, namens wie er
    gehandeld wordt -- en verleent zelf geen enkele toegang. Zie de kop van
@@ -11,7 +11,7 @@ const sessieregister = require('../kern/identiteit/sessieregister').maakSessiere
 /* Het toestelregister hoort naast het sessieregister en niet erin: een toestel
    overleeft zijn sessies, en een sessie kan aan een toestel gebonden zijn zonder
    dat het toestel bij die sessie hoort. Twee levensduren, twee registers. */
-const toestellen = require('../kern/identiteit/toestellen').maakToestellen({ db, save });
+const toestellen = require('../kern/identiteit/toestellen').maakToestellen({ db, save, bewerkCollectie });
 /* Het bezitsbewijs leunt op het toestelregister (daar ligt de publieke sleutel)
    en wordt door auth gebruikt; daarom hier, naast de andere twee. */
 /* ZIJN ENIGE SCHRIJFACTIE IS BOEKHOUDING VAN DE DEUR: de jti van elk bewijs gaat
@@ -21,7 +21,7 @@ const toestellen = require('../kern/identiteit/toestellen').maakToestellen({ db,
    elke getekende leesroute als schrijver. Aan het bewijs zelf verandert niets. */
 const effectmeter = require('../effectmeter');
 const bezitsbewijs = require('../kern/identiteit/bezitsbewijs').maakBezitsbewijs({ db, toestellen,
-  save: (sleutels) => effectmeter.alsHuisspoor(() => save(sleutels)) });
+  bewerkCollectie: (naam, werk) => effectmeter.alsHuisspoor(() => bewerkCollectie(naam, werk)) });
 /* De tweede factor woont bij accounts en niet bij db.data: het geheim gaat het
    versleutelde ledendossier in (zie de kop van kern/identiteit/tweefactor.js). */
 const tweefactor = require('../kern/identiteit/tweefactor').maakTweefactor({ accounts });

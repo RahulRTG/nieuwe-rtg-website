@@ -19,7 +19,7 @@ test('echte overdracht: persoonlijk aannemen, canonieke uitvoerder, dubbele ontv
     assert.equal((await f.schrijf({ ...neem, ...c })).status, 403);
     assert.equal((await f.schrijf(neem)).status, 200);
     let t = (await f.api('/api/bedrijf/taken', { ...vc, projectId: f.projectId })).body.taken[0];
-    assert.equal(t.wieId, f.vervanger.id); assert.equal(t.wie, 'Vervanger'); assert.equal(t.overdrachtHistorie.length, 2);
+    assert.equal(t.wieId, f.vervanger.id); assert.equal(t.wie, 'Vervanger'); assert.equal((await f.rij()).historie.length, 2);
     assert.equal((await f.api('/api/bedrijf/overdracht/beeld', c)).body.telling.afgedekt, 1);
     const rollen = (await f.api('/api/bedrijf/mijn-rechten', vc)).body.rollen;
     assert.deepEqual(rollen.sort(), ['projectleider', 'verkoop']);
@@ -27,7 +27,7 @@ test('echte overdracht: persoonlijk aannemen, canonieke uitvoerder, dubbele ontv
     assert.equal((await f.rij()).wieId, f.vervanger.id); assert.equal((await f.rij()).historie.length, 2);
     const terug = await f.invoer('teruggeven', vc); assert.equal((await f.schrijf(terug)).status, 200);
     t = (await f.api('/api/bedrijf/taken', { ...c, projectId: f.projectId })).body.taken[0];
-    assert.equal(t.wieId, f.eigenaar.id); assert.equal(t.overdrachtHistorie.length, 3);
+    assert.equal(t.wieId, f.eigenaar.id);
     await f.herstart(); assert.equal((await f.rij()).historie.length, 3);
     assert.equal((await f.schrijf(terug)).status, 200);
     assert.equal((await f.api('/api/bedrijf/project/wijzig', { ...c, projectId: f.projectId, eigenaar: 'Vervanger', reden: 'Projectleiding overgedragen' })).status, 200);

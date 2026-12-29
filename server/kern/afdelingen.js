@@ -29,7 +29,7 @@ module.exports = ({ db, save, crypto, anthropic, ledenAantal, accounts, keyVanCo
      twaalf kamers) en register2.js (de jongere specialistische kamers,
      waaronder Integratiekamer en RTG Controleregister) ---- */
   const regCtx = { d, lijst, tel, recent, ledenGeteld, functies, accounts };
-  const AFDELINGEN = Object.assign(require('./afdelingen/register')(regCtx), require('./afdelingen/register2')(regCtx));
+  const AFDELINGEN = Object.assign({ __proto__: null }, require('./afdelingen/register')(regCtx), require('./afdelingen/register2')(regCtx));
   const KAMER_IDS = Object.keys(AFDELINGEN);
 
 

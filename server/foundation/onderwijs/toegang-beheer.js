@@ -4,13 +4,14 @@
    intrekking die net op een andere instance landde niet overschreven wordt.
    Hoort bij ./toegang.js (CODECREDENTIALS.json, foundation.onderwijs_les_tokens). */
 'use strict';
+const { eigenVeld } = require('../../kern/util');
 
 module.exports = ({ bearer, transactie, dicht, kaal, nu, DOEL, SCOPE }) => {
   /* Beheer door de leraar, telkens opnieuw gecontroleerd BINNEN de transactie. */
   function alsLeraar(lesId, sleutel, werk) {
     const gezocht = bearer.hash(kaal(sleutel));
     return transactie(lessen => {
-      const les = lessen[String(lesId || '')];
+      const les = eigenVeld(lessen, lesId);
       if (!les || !les.leraar) return { status: 404, error: 'Deze les kennen we niet.' };
       if (!kaal(sleutel) || !bearer.zelfdeHash(les.leraar.code_hash, gezocht))
         return { status: 403, error: 'Alleen de begeleider kan dit doen.' };
@@ -38,7 +39,7 @@ module.exports = ({ bearer, transactie, dicht, kaal, nu, DOEL, SCOPE }) => {
     return { ok: true, toegang: bearer.publiek(les.lescode) };
   });
   const intrekLeerling = (lesId, sleutel, studentId) => alsLeraar(lesId, sleutel, les => {
-    const t = les.leerlingen[String(studentId || '')];
+    const t = eigenVeld(les.leerlingen, studentId);
     if (!t) return { status: 404, error: 'Leerling niet gevonden.' };
     bearer.intrekken(t, 'leraar', 'toegang ingetrokken');
     return { ok: true, studentId: String(studentId) };

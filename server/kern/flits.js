@@ -21,7 +21,7 @@
    maakFlits(state) volgt het vaste kern-patroon. */
 const { coord } = require('./util');
 
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   flitser: { naam: 'Flitser', icoon: '\u{1F4F8}', ttlMin: 480 },
   file:    { naam: 'File', icoon: '\u{1F697}', ttlMin: 45 },
   ongeval: { naam: 'Ongeval', icoon: '\u{26A0}\u{FE0F}', ttlMin: 120 },
@@ -33,24 +33,23 @@ const DEDUPE_M = 300;         // zelfde soort binnen deze straal = bevestiging
 const RADIUS_KM = 15;         // het rondom-beeld
 const WEG_STEMMEN = 3;        // zoveel keer "weg" haalt een melding eraf
 const MELD_PAUZE_MS = 20000;  // een tik per derde minuut per melder is genoeg
-const MAX_MELDINGEN = 4000;   // wereldwijd plafond (oudste eerst weg)
+const MAX_MELDINGEN = 4000;   // wereldwijd plafond (oudste eerst)
 
 function maakFlits({ db, save, crypto, haversine, ghostSimuleer }) {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/flits', bezit: { flitsMeldingen: 'lijst' } });
   const id = () => 'fl' + crypto.randomBytes(4).toString('hex');
   const nu = () => new Date().toISOString();
-  const laatsteMelder = new Map();   // key -> ts (rate-limit, alleen in RAM)
+  const laatsteMelder = new Map();   // key -> ts (rem, alleen in RAM)
 
-  function lijst() {
-    return eigen.bak('flitsMeldingen');
-  }
+  const lijst = () => eigen.bak('flitsMeldingen');
   function vers(m) {
     const s = SOORTEN[m.soort]; if (!s) return false;
     const basis = new Date(m.laatstBevestigd || m.at).getTime();
     return Date.now() - basis < s.ttlMin * 60 * 1000 && (m.weg || 0) < WEG_STEMMEN;
   }
+  const staand = () => eigen.kijk('flitsMeldingen').filter(vers);   // alleen lezen
   function schoonFlitsmeldingen() {
-    const rij = lijst().filter(vers);
+    const rij = staand();
     if (rij.length > MAX_MELDINGEN) rij.splice(0, rij.length - MAX_MELDINGEN);
     eigen.zetBak('flitsMeldingen', rij);
     return rij;
@@ -133,7 +132,7 @@ function maakFlits({ db, save, crypto, haversine, ghostSimuleer }) {
   function rond(hier, land) {
     const lat = Number(hier.lat), lng = Number(hier.lng);
     const geldig = Number.isFinite(lat) && Number.isFinite(lng);
-    const rij = schoonFlitsmeldingen()
+    const rij = staand()
       .filter(m => !(m.soort === 'flitser' && flitsVerbodenIn(land)))
       .map(m => beeld(m, geldig ? { lat, lng } : null))
       .filter(m => !geldig || m.afstandKm <= RADIUS_KM)

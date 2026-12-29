@@ -83,7 +83,7 @@
    economieen. Wat de soorten betekenen en wat een handelseenheid kost staat in
    ./handel.js, bij de laag die ermee rekent. */
 
-const SECTOREN = {
+const SECTOREN = { __proto__: null,
   horeca: {
     naam: 'Restaurant', eenheid: 'stoelen', perMaand: 36, perMedewerker: 14, markt: 669, bouw: 5903,
     prijs: [22, 35, 62], inkoop: 0.32, loon: 2400, vast: 34,

@@ -70,7 +70,7 @@ app.post('/api/supplier/bezorg/overzicht', supplierAuth, (req, res) => {
   const vandaag = require('../../kern/tijdzone').datumIn();
   const klaarVandaag = ordersVanZaak(s.code).filter(o => o.levering &&
     ['bezorgd', 'opgehaald'].includes(o.status) && require('../../kern/tijdzone').datumVan(o.finishedAt || o.at) === vandaag);
-  res.json({ bezorg: bezorgVan(s), lopend, zaakLoc: s.loc || null,
+  res.json({ bezorg: bezorgVan({ bezorg: s.bezorg && { ...s.bezorg } }), lopend, zaakLoc: s.loc || null,
     vandaag: { aantal: klaarVandaag.length, omzet: klaarVandaag.reduce((x, o) => x + (o.total || 0), 0) } });
 });
 
@@ -156,6 +156,7 @@ app.post('/api/supplier/bezorg/gps', supplierAuth, (req, res) => {
     eta.push({ ref: o.ref, etaMin: e, meters: m });
     sseToCustomer(o.customerKey || o.customerTier, 'bezorg', { ref: o.ref, kind: 'gps', lat, lng, etaMin: e });
   }
+  save();
   res.json({ ok: true, eta });
 });
 

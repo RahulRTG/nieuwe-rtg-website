@@ -16,7 +16,7 @@
    waar het om klanten gaat; elke handtekening staat op naam van de
    medewerker. Vast patroon: maakUitgifte(state) -> { uitgifte: api }. */
 
-const BRONNEN = {
+const BRONNEN = { __proto__: null,
   zaak: {
     facturen: 'Alle facturen van de zaak',
     kassabonnen: 'Alle kassabonnen van de zaak'
@@ -63,7 +63,7 @@ function maakUitgifte({ db, save, crypto }) {
     data = data || {};
     if (!BRONNEN[domein]) return { status: 400, error: 'Onbekend domein.' };
     const bron = String(data.bron || '');
-    if (!BRONNEN[domein][bron]) return { status: 400, error: 'Kies een bron: ' + Object.keys(BRONNEN[domein]).join(', ') + '.' };
+    if (!Object.hasOwn(BRONNEN[domein], bron)) return { status: 400, error: 'Kies een bron: ' + Object.keys(BRONNEN[domein]).join(', ') + '.' };
     const ogen = Number(data.ogen) === 6 ? 6 : Number(data.ogen) === 4 ? 4 : null;
     if (!ogen) return { status: 400, error: 'Kies het vier- of zes-ogenprincipe (4 of 6).' };
     const wie = schoon(actor, 60);

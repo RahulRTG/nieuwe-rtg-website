@@ -24,6 +24,7 @@
    is een publiek kanaal, en dat is het Podium -- daar staat het beleid voor
    publiek al, inclusief de goedkeuring door een mens. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const KAMER_TTL_MS = 20 * 60 * 1000;   // een kamer zonder leven is na 20 minuten weg
 const AANWEZIG_MS = 2 * 60 * 1000;     // wie zich twee minuten niet meldt, is weg
@@ -38,34 +39,35 @@ module.exports = ({ db, save, crypto, catalogus, codenaamVan, keyVanCodenaam, zi
   function tabel() {
     return eigen.bak('mediaKamers');
   }
-  /* Oude kamers opruimen bij elke aanraking. Een kamer die blijft staan nadat
-     iedereen weg is, is een uitnodiging die eeuwig geldig blijft. */
-  function schoonmaak() {
-    const t = tabel();
-    for (const k of Object.keys(t)) {
-      if (nuMs() - new Date(t[k].leven || t[k].at).getTime() > KAMER_TTL_MS) delete t[k];
-    }
-    return t;
-  }
-  const kamerMet = (kid) => schoonmaak()[String(kid || '')] || null;
+  /* KIJKEN RUIMT NIETS OP. Een kamer waar twintig minuten niets gebeurde en iemand die twee minuten niets
+     liet horen, tellen niet meer mee; anders bleef een uitnodiging eeuwig geldig. Weggooien doet alleen wie
+     toch al bewaart: op PostgreSQL gaf anders juist het overzicht een fout, twee minuten na de laatste tik. */
+  const leeft = (k) => nuMs() - new Date(k.leven || k.at).getTime() <= KAMER_TTL_MS;
+  const kamerMet = (kid) => { const k = eigenVeld(eigen.kijk('mediaKamers'), String(kid || '')); return k && leeft(k) ? k : null; };
   const aanwezig = (k) => {
     const grens = nuMs() - AANWEZIG_MS;
-    for (const key of Object.keys(k.mensen || {})) if (new Date(k.mensen[key]).getTime() < grens) delete k.mensen[key];
-    return Object.keys(k.mensen || {});
+    return Object.keys(k.mensen || {}).filter(key => new Date(k.mensen[key]).getTime() >= grens);
   };
+  function ruim(k) {
+    const t = tabel(), er = k ? aanwezig(k) : [];
+    for (const kid of Object.keys(t)) if (!leeft(t[kid])) delete t[kid];
+    for (const key of Object.keys((k && k.mensen) || {})) if (!er.includes(key)) delete k.mensen[key];
+    return t;
+  }
   const magErin = (k, key) => k.gastheer === key || (k.genodigd || []).includes(key);
 
   const { beeld } = require("./kamerbeeld")({ catalogus, codenaamVan, aanwezig });
 
   function rond(k, data) {
-    for (const key of aanwezig(k)) sseToCustomer(key, 'mediasamen', data);
-    if (!(k.mensen || {})[k.gastheer]) sseToCustomer(k.gastheer, 'mediasamen', data);
+    const er = aanwezig(k);
+    for (const key of er) sseToCustomer(key, 'mediasamen', data);
+    if (!er.includes(k.gastheer)) sseToCustomer(k.gastheer, 'mediasamen', data);
   }
 
   /* ---- een kamer beginnen, uitnodigen, erin en eruit ---- */
   function start(sess, opdracht) {
     const o = opdracht || {};
-    const t = schoonmaak();
+    const t = ruim();
     if (Object.keys(t).length >= MAX_KAMERS) return { status: 429, error: 'Er lopen nu te veel luisterkamers. Probeer het zo nog eens.' };
     for (const kid of Object.keys(t)) if (t[kid].gastheer === sess.key) delete t[kid];   // een gastheer, een kamer
     const k = { id: id(), gastheer: sess.key, lijstId: o.lijstId ? String(o.lijstId) : null,
@@ -91,7 +93,7 @@ module.exports = ({ db, save, crypto, catalogus, codenaamVan, keyVanCodenaam, zi
       return { status: 403, error: 'U kunt alleen mensen uitnodigen met wie u verbonden bent.' };
     k.genodigd = (k.genodigd || []).filter(x => x !== doel);
     if (o.aan !== false) k.genodigd.push(doel);
-    k.leven = nu(); save();
+    k.leven = nu(); ruim(k); save();
     if (o.aan !== false) sseToCustomer(doel, 'mediasamen', { kind: 'uitnodiging', kamerId: k.id, van: codenaamVan(sess.key) });
     return { status: 200, ok: true, kamer: beeld(k, sess) };
   }
@@ -100,8 +102,8 @@ module.exports = ({ db, save, crypto, catalogus, codenaamVan, keyVanCodenaam, zi
     if (!k) return { status: 404, error: 'Deze luisterkamer bestaat niet (meer).' };
     if (!magErin(k, sess.key)) return { status: 403, error: 'De gastheer nodigt uit voor deze kamer.' };
     k.mensen = k.mensen || {};
-    const nieuw = !k.mensen[sess.key];
-    k.mensen[sess.key] = nu(); k.leven = nu(); save();
+    const nieuw = !aanwezig(k).includes(sess.key);
+    k.mensen[sess.key] = nu(); k.leven = nu(); ruim(k); save();
     if (nieuw) rond(k, { kind: 'erbij', kamerId: k.id, codenaam: codenaamVan(sess.key) });
     return { status: 200, ok: true, kamer: beeld(k, sess) };
   }
@@ -118,7 +120,7 @@ module.exports = ({ db, save, crypto, catalogus, codenaamVan, keyVanCodenaam, zi
     } else {
       rond(k, { kind: 'weg', kamerId: k.id, codenaam: codenaamVan(sess.key) });
     }
-    save();
+    ruim(k); save();
     return { status: 200, ok: true };
   }
 
@@ -137,7 +139,7 @@ module.exports = ({ db, save, crypto, catalogus, codenaamVan, keyVanCodenaam, zi
     if (!eigen) return { status: 404, error: 'Dit stuk staat niet in uw wereld.' };
     const positieS = Math.max(0, Math.round(Number(o.positieS) || 0));
     k.stand = { stukId: sid, positieS, spelend: o.spelend !== false, at: nu() };
-    k.mensen = k.mensen || {}; k.mensen[sess.key] = nu(); k.leven = nu(); save();
+    k.mensen = k.mensen || {}; k.mensen[sess.key] = nu(); k.leven = nu(); ruim(k); save();
     rond(k, { kind: 'stand', kamerId: k.id, stand: k.stand });
     return { status: 200, ok: true, kamer: beeld(k, sess) };
   }
@@ -146,8 +148,7 @@ module.exports = ({ db, save, crypto, catalogus, codenaamVan, keyVanCodenaam, zi
      uitgenodigd. Een lijst van alle kamers zou een lijst van andermans avond
      zijn. */
   function mijn(sess) {
-    const t = schoonmaak();
-    const rijen = Object.values(t).filter(k => magErin(k, sess.key)).map(k => ({
+    const rijen = Object.values(eigen.kijk('mediaKamers')).filter(k => leeft(k) && magErin(k, sess.key)).map(k => ({
       id: k.id, gastheer: codenaamVan(k.gastheer), ikGastheer: k.gastheer === sess.key,
       mensen: aanwezig(k).length, at: k.at
     }));

@@ -1,15 +1,11 @@
 /* RTG School Partner: "mijn zaken" -- de kant van het personeelsdossier die
-   van de medewerker zelf is. Vier dingen die de server bewust NIET aan HR
-   heeft gegeven staan hier, bij de persoon om wie het gaat:
+   van de medewerker zelf is, en die de server bewust NIET aan HR gaf:
 
    - het eigen dossier opvragen (geen gunst maar het inzagerecht);
-   - ziek of beter melden, en verlof aanvragen. Er is geen redenveld bij een
-     ziekmelding en dat is opzet: een werkgever hoeft niet te weten wat iemand
-     heeft, en mag het niet vastleggen;
-   - de eigen uren boeken -- uren die iemand anders voor je invult zijn geen
-     urenregistratie maar een aanname;
-   - een reactie zetten bij een gespreksverslag. Die blijft staan en niemand
-     kan hem weghalen.
+   - ziek of beter melden, en verlof aanvragen. Een ziekmelding heeft met opzet
+     geen redenveld: een werkgever mag niet vastleggen wat iemand heeft;
+   - de eigen uren boeken: wat een ander voor je invult is een aanname;
+   - een reactie zetten bij een gespreksverslag, die niemand kan weghalen.
 
    Zelfde SPart-patroon als presentie.js; app.js roept SPart.mijnhr() aan in de
    werkbank. Loopt via sk(), want personeelVan() wil de schoolcode erbij. */
@@ -22,6 +18,8 @@ window.SPart.mijnhr = function () {
     if (r.body.error) { $('#mijnHR').innerHTML = '<p class="stil">' + esc(r.body.error) + '</p>'; return; }
     var d = r.body.dossier, c = d.contract;
     var ziek = (d.verlof || []).find(function (v) { return v.soort === 'ziek' && !v.tot; });
+    // verlof zonder einddatum loopt door tot je zegt dat je er weer bent
+    var opVerlof = (d.verlof || []).find(function (v) { return v.status === 'toegekend' && !v.tot && v.van <= new Date().toISOString().slice(0, 10); });
     var verlof = (d.verlof || []).slice(0, 8).map(function (v) {
       return '<div class="item"><span>' + esc(v.soort) + ' <span class="stil">van ' + esc(v.van) +
         (v.tot ? ' tot ' + esc(v.tot) : ' (loopt)') + '</span></span><span class="tag">' + esc(v.status) +
@@ -45,7 +43,8 @@ window.SPart.mijnhr = function () {
       '<div class="kop h-mt80">Ziek en verlof</div>' + verlof +
       '<div class="rij h-mt50">' +
       (ziek ? '<button class="knop p" id="mhBeter" type="button">Ik ben weer beter</button>'
-            : '<button class="knop" id="mhZiek" type="button">Ziek melden</button>') +
+            : '<button class="knop" id="mhZiek" type="button">Ziek melden</button>' +
+              (opVerlof ? '<button class="knop p" id="mhBeter" type="button">Ik ben er weer</button>' : '')) +
       '<input class="veld h-kolom10" id="mhVan" type="date" aria-label="Verlof van">' +
       '<input class="veld h-kolom10" id="mhTot" type="date" aria-label="Verlof tot">' +
       '<input class="veld" id="mhToe" maxlength="200" placeholder="Toelichting bij het verlof" aria-label="Toelichting">' +
@@ -124,13 +123,13 @@ window.SPart.mijnhr = function () {
 
   function knoppen() {
     var q = function (x) { return document.getElementById(x); };
-    var ziek = q('mhZiek'), beter = q('mhBeter');
-    if (ziek) ziek.addEventListener('click', function () {
-      sk('/school/hr/afwezig', { soort: 'ziek' }).then(function (r) { meld(r.body.error || 'Ziekmelding genoteerd.'); P.mijnhr(); });
-    });
-    if (beter) beter.addEventListener('click', function () {
-      sk('/school/hr/afwezig', { soort: 'beter' }).then(function (r) { meld(r.body.error || 'Fijn dat je er weer bent.'); P.mijnhr(); });
-    });
+    var stand = function (knop, melding, klaar) {
+      if (knop) knop.addEventListener('click', function () {
+        sk('/school/hr/afwezig', melding).then(function (r) { meld(r.body.error || klaar); P.mijnhr(); });
+      });
+    };
+    stand(q('mhZiek'), { soort: 'ziek' }, 'Ziekmelding genoteerd.');
+    stand(q('mhBeter'), { soort: 'beter' }, 'Fijn dat je er weer bent.');
     q('mhVerlof').addEventListener('click', function () {
       if (!q('mhVan').value) return meld('Vanaf welke dag vraag je verlof aan?');
       sk('/school/hr/afwezig', { soort: 'verlof', van: q('mhVan').value, tot: q('mhTot').value, toelichting: q('mhToe').value })

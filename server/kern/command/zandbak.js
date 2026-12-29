@@ -24,6 +24,7 @@
    en geen schermen. Dat staat ook in de uitslag, want een zandbak waarvan
    iemand denkt dat het de hele app is, geeft vals vertrouwen. */
 'use strict';
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const MAX_ZANDBAKKEN = 10;
 const STANDAARD_DAGEN = 7;
@@ -41,13 +42,14 @@ function maakZandbak({ db, opslag, save, crypto, zaai, register, catalogus }) {
     const o = opties || {};
     const id = schoon(naam);
     if (!id) return { error: 'Een zandbak heeft een naam nodig.', status: 400 };
+    if (!kanSleutel(id)) return { error: NAAM_KAN_NIET, status: 400 };
     const lijst = alle();
     if (lijst[id]) return { error: 'Er is al een zandbak met die naam.', status: 409 };
     if (Object.keys(lijst).length >= MAX_ZANDBAKKEN) {
       return { error: 'Er staan al ' + MAX_ZANDBAKKEN + ' zandbakken. Ruim er een op; ze zijn niet gratis ' +
         'in opslag en een rij oude zandbakken is een rij die niemand meer vertrouwt.', status: 409 };
     }
-    const dagen = Math.max(1, Math.min(Number(o.dagen || STANDAARD_DAGEN), 90));
+    const dagen = Math.max(1, Math.min(Number(o.dagen) || STANDAARD_DAGEN, 90));
     /* Hier komt de inhoud vandaan, en nergens anders. */
     const data = zaai();
     lijst[id] = {
@@ -62,7 +64,7 @@ function maakZandbak({ db, opslag, save, crypto, zaai, register, catalogus }) {
 
   function weg(naam, door) {
     const lijst = alle();
-    const z = lijst[schoon(naam)];
+    const z = eigenVeld(lijst, schoon(naam));
     if (!z) return { error: 'Die zandbak bestaat niet.', status: 404 };
     delete lijst[schoon(naam)];
     save();
@@ -123,7 +125,7 @@ function maakZandbak({ db, opslag, save, crypto, zaai, register, catalogus }) {
      vak is waar hun eigen sporen in komen (journaal, beleid, recepten). Twee
      verschillende dingen, allebei binnen dezelfde zandbak. */
   function laag(naam) {
-    const z = alle()[schoon(naam)];
+    const z = eigenVeld(alle(), schoon(naam));
     if (!z) return null;
     const venster = { data: z.data };
     const vak = () => { z.eigen = z.eigen || {}; return z.eigen; };

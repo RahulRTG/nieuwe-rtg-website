@@ -6,6 +6,7 @@
    schakeling uit. Afschalen (terug naar partner, operationeel uit) loopt niet hier
    langs maar direct: een terugval mag je nooit blokkeren. Krijgt de gedeelde ctx
    van kern/bankregie/index.js. */
+const { blijvend } = require('../../db/blijvend');
 module.exports = (ctx) => {
   const { d, kijk, save, MODI, RANG, AUTORISATIE_MS, _modusZet, _operationeelZet, kenmerk } = ctx;
 
@@ -73,6 +74,7 @@ module.exports = (ctx) => {
        De autorisatie wordt WEL opgebruikt: een toestemming geldt voor die ene
        poging, en na een weigering hoort er een nieuwe aanvraag te komen in
        plaats van een tweede kans op dezelfde handtekening. */
+    if (res && res.error) blijvend(() => { const o = d(); if (o.autorisatie && o.autorisatie.id === a.id) o.autorisatie = null; save(); });
     if (res && res.error) return { status: res.status || 409, error: res.error, uitgevoerd: null, aangevraagdDoor: a.door, bevestigdDoor: wie };
     return { ok: true, uitgevoerd: a.actie, modus: d().modus, operationeel: d().operationeel, aangevraagdDoor: a.door, bevestigdDoor: wie };
   }

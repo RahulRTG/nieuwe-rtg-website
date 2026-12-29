@@ -44,15 +44,19 @@ const ANNULEERGRONDEN = [
   { id: 'retour', label: 'Retour van de klant', wat: 'De klant bracht het terug; het geld gaat langs RTG Pay.' }
 ];
 const OP_ID = new Map(ANNULEERGRONDEN.map(g => [g.id, g]));
+const WACHT_MS = 24 * 3600000;
 
 module.exports = (ctx) => {
   const { db, save, id, nu, rond, schoon, isRetail, variantVan, sseToSupplier, sseToOffice } = ctx;
 
-  const bonnen = (code) => (db.data.posSales[code] = db.data.posSales[code] || []);
+  const bonnen = (code) => (db.data.posSales || {})[code] || [];
+  const kassasMetBon = () => Object.keys(db.data.posSales || {});
+  // nieuwste vooraan, ook bij een winkel die nog geen bon had
+  const bonErbij = (code, bon) => { db.data.posSales[code] = [bon, ...bonnen(code)].slice(0, 20000); };
 
-  /* De tegenboeking. `sale` mag een id zijn of de bon zelf -- de kassaroute
-     heeft hem al in de hand na een mislukte betaling, en dan is hem opnieuw
-     opzoeken een tweede manier om hetzelfde te vinden. */
+  /* De tegenboeking. `sale` mag een id zijn of de bon zelf; opgezocht wordt hij
+     altijd, want na een vastlegging hoort wat je van ervoor vasthield bij de
+     stand van toen (./afrekenen.js). */
   function annuleerVerkoop(s, saleOfId, opt) {
     if (!isRetail(s)) return { status: 400, error: 'Deze zaak is geen retail.' };
     const o = opt || {};
@@ -70,6 +74,12 @@ module.exports = (ctx) => {
        TEGENBOEKING terugdraaien zou een tegen-tegenboeking zijn. */
     if (bon.geannuleerd) return { status: 409, error: 'Deze bon is al teruggedraaid op ' + bon.geannuleerd.at + '.' };
     if (bon.soort === 'annulering') return { status: 409, error: 'Dit is zelf een tegenboeking; die draait u niet terug.' };
+    /* En een bon waar nog op geld gewacht wordt (./afrekenen.js): dan zou de klant betalen voor een bon die er niet meer
+       is. Wie zeker weet dat er niets geboekt is, draait hem wel terug (verkoopTerug hieronder); en blijft hij een dag
+       open, dan zoekt niemand het meer uit (./openbonnen.js) en beslist een mens. */
+    if (bon.betaling && !o.nietBetaald && Date.now() - Date.parse(bon.at) < WACHT_MS) return { status: 409,
+      error: 'Op deze bon loopt nog een betaling, dus terugdraaien kan nog niet. Reken hem opnieuw af met dezelfde code, ' +
+        'of wacht een kwartier: dan weet de kassa of het geld binnen is.' };
 
     // de voorraad terug, per variant die we nog kennen
     const terug = [];
@@ -81,6 +91,8 @@ module.exports = (ctx) => {
     const at = nu();
     bon.geannuleerd = { at, door: schoon(o.door, 60) || 'Team', grond: grond.id,
       toelichting: schoon(o.toelichting, 300) || '' };
+    // er wordt niet meer op deze bon gewacht; het merk botst met wie hem op dit moment afsluit (./afrekenen.js)
+    if (bon.betaling) { bon.kwijting = { at, merk: id() }; delete bon.betaling; }
 
     /* DE SPIEGEL. Zelfde vorm als de bon (kern/retail/vloer.js maakt hem), met
        een min voor het bedrag en voor elk aantal. `soort` en `vanBon` maken hem
@@ -92,21 +104,29 @@ module.exports = (ctx) => {
         qty: -(it.qty || 1), price: it.price })),
       actor: schoon(o.door, 60) || 'Team', at, room: bon.room || null, retail: true
     };
-    lijst.unshift(tegen);
-    db.data.posSales[s.code] = lijst.slice(0, 20000);
+    bonErbij(s.code, tegen);
     save();
     if (sseToSupplier) sseToSupplier(s.code, 'sync', { scope: 'retail' });
     if (sseToOffice) sseToOffice('sync', { scope: 'orders' });
     return { ok: true, bon, tegenboeking: tegen, voorraadTerug: terug };
   }
 
-  /* De oude naam blijft bestaan en doet nu hetzelfde als de rest: de route
+  /* De oude naam blijft bestaan en doet nu hetzelfde als de rest: ./afrekenen.js
      roept hem aan als RTG Pay na de verkoop alsnog afketst. Een tweede
      mechanisme voor dat ene geval zou een tweede waarheid zijn over de vraag of
-     die omzet echt is. */
-  const verkoopTerug = (s, sale, door) =>
-    annuleerVerkoop(s, sale, { grond: 'betaling-mislukt', door: door || 'Kassa',
+     die omzet echt is.
+
+     Een retour was een aankoop en blijft in het dossier van de klant staan. Dit
+     niet: hij heeft niets gekocht, en wat voor hem apart lag ligt weer apart. */
+  function verkoopTerug(s, sale, door) {
+    const uit = annuleerVerkoop(s, sale, { nietBetaald: true, grond: 'betaling-mislukt', door: door || 'Kassa',
       toelichting: 'De betaling kwam niet rond; de bon is direct teruggedraaid.' });
+    if (uit.error) return uit;
+    const vanBon = r => r.bon === uit.bon.id;
+    for (const rec of Object.values(s.klanten || {})) if ((rec.historie || []).some(vanBon)) rec.historie = rec.historie.filter(r => !vanBon(r));
+    for (const r of (db.data.retailApart || []).filter(vanBon)) { r.status = 'apart'; delete r.bon; }
+    return uit;
+  }
 
   /* Wat er van een bon te zien is: de bon zelf, of hij is teruggedraaid, en
      door welke tegenboeking. Zodat een scherm het kan tonen in plaats van twee
@@ -118,10 +138,10 @@ module.exports = (ctx) => {
     return {
       id: bon.id, at: bon.at, total: bon.total, items: bon.items || [], method: bon.method,
       soort: bon.soort || 'verkoop', vanBon: bon.vanBon || null,
-      geannuleerd: bon.geannuleerd || null,
+      geannuleerd: bon.geannuleerd || null, betalingOpen: !!bon.betaling,
       tegenboeking: (lijst.find(x => x.vanBon === bon.id) || {}).id || null
     };
   }
 
-  return { annuleerVerkoop, verkoopTerug, bonBeeld, GRONDEN: ANNULEERGRONDEN };
+  return { annuleerVerkoop, verkoopTerug, bonBeeld, bonnen, bonErbij, kassasMetBon, GRONDEN: ANNULEERGRONDEN };
 };

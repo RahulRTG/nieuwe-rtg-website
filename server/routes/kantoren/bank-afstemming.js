@@ -73,9 +73,9 @@ module.exports = (ctx) => {
     const invoer = require('crypto').createHash('sha256')
       .update([b.uitspraak, lijf.providerRef, lijf.centen, lijf.valuta].map(x => String(x == null ? '' : x)).join('|'))
       .digest('hex').slice(0, 16);
-    const sleutel = 'afstemming:' + id + ':' + ronde + ':' + invoer;
+    const basis = 'afstemming:' + id + ':' + ronde + ':' + invoer;
 
-    const klaar = ketenlaag.klaarzet({
+    const zetKlaar = sleutel => ketenlaag.klaarzet({
       klasse: 'geld-eenmalig', handeling: 'GELD_AFSTEMMEN', pad: '/api/office/bank/opdrachten/afstemming',
       doel: 'afstemming ' + id + ' (' + b.uitspraak + ')',
       mens: { naam: naam(req), sleutel: req.officeKey },
@@ -96,6 +96,14 @@ module.exports = (ctx) => {
           'op MISLUKT staan en vraagt het herstel een mens of een melding van de rail; dit pad pakt het niet ' +
           'zelf weer op. Niet atomair.' },
     });
+    /* OPNIEUW NA EEN GESTAAKTE UITVOERING, zoals bij ./reisteruggave.js. Kwam het bij het tekenen niet
+       rond, dan staat het voornemen op GESTAAKT en de opdracht nog op ONBEKEND. Met dezelfde sleutel
+       kwam steeds dat gestaakte voornemen terug en bleef het geld vaststaan. Een nieuwe poging noemt
+       daarom het gestaakte voornemen: twee keer drukken na dezelfde mislukking is dezelfde poging. Een
+       AFGEWEZEN voornemen krijgt er geen: een nee wordt geen ja door het nog eens te vragen. */
+    let klaar = zetKlaar(basis);
+    for (let poging = 1; poging < 20 && klaar.eindstand && klaar.voornemen.stand === 'GESTAAKT'; poging++)
+      klaar = zetKlaar(basis + ':na:' + klaar.voornemen.id);
     if (!klaar.ok) return veilig(res, () => klaar);
     /* Een voornemen dat al een eindstand heeft, krijgt geen nieuw ticket: dan zou een
        tweede mens tekenen voor iets dat niet meer uitgevoerd kan worden. */

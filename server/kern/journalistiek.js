@@ -15,23 +15,26 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, claude }) => {
   const id = (p) => (p || 'x') + crypto.randomBytes(4).toString('hex');
 
   const eigen = require('./eigencollectie')({ db, domein: 'kern/journalistiek', bezit: { redacties: 'kaart' } });
+  function verseRuimte(code) {
+    const s = findSupplier ? findSupplier(code) : null;
+    return {
+      huisstijl: { naam: (s && s.name) || 'Mijn krant', payoff: 'Onafhankelijk nieuws', accent: '#7F1634', thema: 'donker' },
+      rubrieken: ['Voorpagina', 'Stad', 'Cultuur', 'Sport', 'Opinie'],
+      artikelen: [],
+      site: { blokken: [], volgorde: null }
+    };
+  }
   function ruimte(code) {
     const alles = eigen.bak('redacties');
-    if (!alles[code]) {
-      const s = findSupplier ? findSupplier(code) : null;
-      alles[code] = {
-        huisstijl: { naam: (s && s.name) || 'Mijn krant', payoff: 'Onafhankelijk nieuws', accent: '#7F1634', thema: 'donker' },
-        rubrieken: ['Voorpagina', 'Stad', 'Cultuur', 'Sport', 'Opinie'],
-        artikelen: [],
-        site: { blokken: [], volgorde: null }
-      };
-    }
+    if (!alles[code]) alles[code] = verseRuimte(code);
     return alles[code];
   }
   // lezen zonder scheppen (kern/eigencollectie.js): /api/krant/* is publiek,
   // dus een onbekende code mag geen redactie laten ontstaan. Bij afwezigheid
   // NULL en geen verse schil -- wie daarin duwt, schrijft in het niets.
   const lees = code => eigen.kijk('redacties')[code] || null;
+  // het eigen scherm van de redactie: wat er staat, of hoe het begint. Alleen om te tonen.
+  const toon = code => lees(code) || verseRuimte(code);
 
   /* ---- blok-schoonmaak (gedeelde bloktaal met de Website-studio); de
      schoonmakers zelf staan in ./journalistiek-blokken.js ---- */
@@ -77,7 +80,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, claude }) => {
 
   /* ---- office-overzicht ---- */
   function staat(code) {
-    const r = ruimte(code);
+    const r = toon(code);
     const live = r.artikelen.filter(a => a.status === 'live');
     return {
       huisstijl: r.huisstijl, rubrieken: r.rubrieken,
@@ -87,7 +90,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, claude }) => {
     };
   }
   function artikelen(code, filter) {
-    const r = ruimte(code); filter = filter || {};
+    const r = toon(code); filter = filter || {};
     let lijst = r.artikelen;
     if (filter.status) lijst = lijst.filter(a => filter.status === 'eindredactie' ? a.redactiestand === 'eindredactie' : a.status === filter.status);
     if (filter.rubriek) lijst = lijst.filter(a => a.rubriek === filter.rubriek);

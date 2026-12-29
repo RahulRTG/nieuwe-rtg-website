@@ -11,7 +11,7 @@ module.exports = (kern) => {
   const { orderMetRef, ordersVanZaak } = kern.transactiesZaak;
 
   // stadstempo per voertuig in km/u; lopen is de ondergrens
-  const VOERTUIGEN = { auto: 28, motor: 32, scooter: 25, fatbike: 20, lopen: 5 };
+  const VOERTUIGEN = { __proto__: null, auto: 28, motor: 32, scooter: 25, fatbike: 20, lopen: 5 };
 
   const vanZaak = (req, ref) => {
     const o = orderMetRef(String(ref || ''));

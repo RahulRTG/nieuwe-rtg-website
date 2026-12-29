@@ -19,9 +19,9 @@
    3. ENTROPIE: Shannon-entropie om verpakte/versleutelde payloads te betrappen
       die zich als iets onschuldigs voordoen.
 
-   De definities zijn DATA (updatebaar): nieuwe handtekeningen toevoegen kan
-   De definities staan in ./definities.js, de analyse in ./analyse.js. Deze
-   fabriek houdt de tellingen bij, meldt op het bord en bewaakt de uploads. */
+   De definities zijn DATA (updatebaar) en staan in ./definities.js, de analyse
+   in ./analyse.js; tellen en melden op het bord staat in ./melden.js. Deze fabriek
+   scant en bewaakt de uploads. */
 
 const crypto = require('crypto');
 const { standaardDefinities, GEVAARLIJKE_EXT } = require('./definities');
@@ -35,10 +35,9 @@ module.exports = (ctx) => {
   const wacht = ctx.wacht || null; // optioneel: bron in quarantaine voorstellen
   let definities = standaardDefinities();
 
-  function S() {
-    if (!db.data.av) db.data.av = { totaal: 0, besmet: 0, verdacht: 0, schoon: 0, laatste: [], versie: 1 };
-    return db.data.av;
-  }
+  // wie telt legt de bak aan, wie kijkt niet
+  const leeg = () => ({ totaal: 0, besmet: 0, verdacht: 0, schoon: 0, laatste: [], versie: 1 });
+  const S = () => (db.data.av = db.data.av || leeg());
 
   /* De pure scan: geef een verdict terug zonder iets te wijzigen.
      verdict: 'schoon' | 'verdacht' | 'besmet'. */
@@ -112,33 +111,7 @@ module.exports = (ctx) => {
   /* Scan + verwerk: telt mee, meldt op het bord bij verdacht/besmet, en stelt
      (als De Wacht meedraait) voor om de bron af te snijden bij een echte
      besmetting. Geeft het verdict terug zodat de route kan weigeren. */
-  function legVast(r, meta) {
-    meta = meta || {};
-    const s = S();
-    s.totaal += 1;
-    s[r.verdict] = (s[r.verdict] || 0) + 1;
-    if (r.verdict !== 'schoon') {
-      s.laatste.unshift({ at: new Date().toISOString(), naam: meta.naam || '(upload)', verdict: r.verdict,
-        redenen: r.redenen.slice(0, 4), sha256: r.sha256.slice(0, 16), bron: meta.bron || '' });
-      if (s.laatste.length > 50) s.laatste.length = 50;
-    }
-    save();
-    if (r.verdict !== 'schoon' && beveilig) {
-      beveilig.meld('malware', r.verdict === 'besmet' ? 'kritiek' : 'waarschuwing',
-        'De Ontsmetter ' + (r.verdict === 'besmet' ? 'BLOKKEERDE besmette' : 'markeerde verdachte') + ' upload' +
-        (meta.bron ? ' van ' + meta.bron : '') + ': ' + r.redenen.join('; ') + '.',
-        { bron: 'malware:' + (meta.bron || r.sha256.slice(0, 12)) });
-    }
-    // bij een harde besmetting: stel voor de bron af te snijden (mens beslist)
-    if (r.verdict === 'besmet' && wacht && meta.bron) {
-      try {
-        wacht.voorstel({ soort: 'afweer', titel: 'Uploader afsnijden: ' + meta.bron,
-          uitleg: 'Deze bron uploadde besmette inhoud (' + r.redenen.join('; ') + '). Voorstel: in quarantaine zetten.',
-          actie: { soort: 'quarantaine', bron: meta.bron, reden: 'besmette upload' } });
-      } catch (e) {}
-    }
-    return r;
-  }
+  const legVast = require('./melden')({ stand: S, save, beveilig, wacht });
 
   function scanEnRegistreer(buf, meta) {
     meta = meta || {};
@@ -199,7 +172,7 @@ module.exports = (ctx) => {
   }
 
   function stand() {
-    const s = S();
+    const s = db.data.av || leeg();
     return { totaal: s.totaal, besmet: s.besmet, verdacht: s.verdacht, schoon: s.schoon,
       definities: definities.length, versie: s.versie, laatste: s.laatste.slice(0, 20) };
   }

@@ -1,5 +1,6 @@
 
 const { magBij } = require('./eigendom');
+const { eigenVeld } = require('../util');
 const idemContract = require('../../lib/idem-contract');/* RTG Bank, deel "passen": betaalpassen en creditcards op een rekening. Een pas is
    een instrument OP een rekening: uitgeven, bevriezen, een daglimiet, en betalen
    (dat boekt van de gekoppelde rekening naar extern:kaartbetaling en respecteert de
@@ -10,7 +11,7 @@ module.exports = (ctx) => {
   const { db, save, crypto, nu, d, boekAsync, rekMeta, saldoVan, seintje, metIdem } = ctx;
 
   const DAG_MS = 86400000;
-  const SOORTEN = { debit: 'Betaalpas', credit: 'Creditcard' };
+  const SOORTEN = { __proto__: null, debit: 'Betaalpas', credit: 'Creditcard' };
   function passen() { if (!d().bankPassen || typeof d().bankPassen !== 'object') d().bankPassen = {}; return d().bankPassen; }
 
   // Luhn-geldig 16-cijferig nummer met RTG-prefix; we tonen alleen gemaskeerd.
@@ -60,8 +61,9 @@ module.exports = (ctx) => {
     const c = String(codenaam || '').trim();
     return { ok: true, passen: Object.values(passen()).filter(p => p.codenaam === c).sort((a, b) => a.geopend - b.geopend).map(publiek) };
   }
+  const pasVan = id => eigenVeld(passen(), id);
   function bevries(id, aan, codenaam) {
-    const p = passen()[id];
+    const p = pasVan(id);
     if (!magBij(p, codenaam)) return { status: 404, error: 'De pas bestaat niet.' };
     p.bevroren = aan === true;
     save();
@@ -69,7 +71,7 @@ module.exports = (ctx) => {
     return { ok: true, id, bevroren: p.bevroren };
   }
   function limiet(id, euro, codenaam) {
-    const p = passen()[id];
+    const p = pasVan(id);
     if (!magBij(p, codenaam)) return { status: 404, error: 'De pas bestaat niet.' };
     const centen = Math.round(Number(euro) * 100);
     if (!Number.isFinite(centen) || centen < 0 || centen > 5000000) return { status: 400, error: 'Kies een daglimiet tot 50.000 euro.' };
@@ -78,7 +80,7 @@ module.exports = (ctx) => {
     return { ok: true, id, dagLimietCenten: centen };
   }
   function sluit(id, codenaam) {
-    const p = passen()[id];
+    const p = pasVan(id);
     if (!magBij(p, codenaam)) return { status: 404, error: 'De pas bestaat niet.' };
     delete passen()[id];
     save();
@@ -89,7 +91,7 @@ module.exports = (ctx) => {
      boeking gaat van de gekoppelde rekening naar extern:kaartbetaling (de bodem
      van de rekening -- inclusief rood staan -- geldt gewoon). */
   async function betaal({ id, centen, oms, codenaam, idem }) {
-    const p = passen()[id];
+    const p = pasVan(id);
     if (!magBij(p, codenaam)) return { status: 404, error: 'De pas bestaat niet.' };
     if (p.bevroren) return { status: 423, error: 'Deze pas is bevroren.' };
     const c = Math.round(Number(centen));

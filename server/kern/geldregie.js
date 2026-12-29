@@ -19,6 +19,7 @@
    maakGeldregie(state) volgt het vaste kern-patroon. */
 
 const vergoeding = require('./commercie/vergoeding');
+const { eigenVeld } = require('./util');
 
 const PCT_KORTING_MAX = 50;     // ledenvoordeel, in procenten
 const PAS_MAX_CENTEN = 10000000; // 100.000 euro per maand als bovengrens
@@ -60,7 +61,7 @@ function maakGeldregie({ db, save }) {
   /* ---- kortingen: het RTG-ledenvoordeel per genre (RTG legt bij) ---- */
   function kortingZet(data) {
     const genre = String(data.genre || '');
-    if (!db.data.supplierTypes[genre]) return { status: 404, error: 'Dit genre bestaat niet.' };
+    if (!eigenVeld(db.data.supplierTypes, genre)) return { status: 404, error: 'Dit genre bestaat niet.' };
     const pct = Number(data.pct);
     if (!Number.isFinite(pct) || pct < 0 || pct > PCT_KORTING_MAX)
       return { status: 400, error: 'Geef een percentage tussen 0 en ' + PCT_KORTING_MAX + '.' };

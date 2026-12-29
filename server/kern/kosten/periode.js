@@ -30,6 +30,7 @@
    EN JE SLUIT EEN MAAND DIE NOG LOOPT NIET. Er komt nog verbruik bij; een
    gesloten maand die daarna nog groeit, is geen gesloten maand. */
 'use strict';
+const { eigenVeld } = require('../util');
 
 const STANDEN = ['open', 'in-onderzoek', 'gesloten'];
 /* Onder deze grens heet een verschil geen verschil. Vijftig cent op een
@@ -41,7 +42,7 @@ module.exports = (ctx) => {
   const { save, nu, meter, overzicht, huisrekening, toerekening } = ctx;
 
   const { kijk, bak } = require('../eigenvak')(ctx, 'perioden');
-  const rij = (p) => kijk()[p] || null;
+  const rij = (p) => eigenVeld(kijk(), p) || null;
   const pak = (p) => bak()[p] || (bak()[p] = { stand: 'open', verklaringen: {}, journaal: [] });
 
   /* Is deze maand voorbij? Vergelijkt op de periodesleutel zelf, zodat een

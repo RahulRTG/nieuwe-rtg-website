@@ -77,14 +77,27 @@ function veiligGelijk(a, b) {
    check zou een sleutel als "__proto__", "constructor" of "prototype" het
    prototype teruggeven; muteer je dat object daarna, dan vervuil je
    Object.prototype voor de hele server (prototype-pollution). We geven daarom
-   alleen echte eigen velden terug, en nooit die drie magische sleutels. */
+   alleen echte eigen velden terug, en nooit onder een naam die elk object al draagt. */
 function eigenVeld(obj, sleutel) {
   if (obj == null) return undefined;
   const k = String(sleutel == null ? '' : sleutel);
-  if (k === '__proto__' || k === 'constructor' || k === 'prototype') return undefined;
+  if (!kanSleutel(k)) return undefined;
   return Object.prototype.hasOwnProperty.call(obj, k) ? obj[k] : undefined;
 }
 
+/* De andere helft: mag er onder deze naam iets ONTSTAAN? eigenVeld vindt onder
+   ERFNAMEN nooit iets terug, dus wie er toch een vak onder aanmaakt schrijft weg
+   wat niemand meer leest. Een route die een vak aanmaakt onder een naam uit het
+   verzoek vraagt dit eerst, en weigert met NAAM_KAN_NIET.
+
+   ERFNAMEN zijn de namen die elk object al draagt (toString, valueOf, ...): bij de
+   taal opgehaald en niet overgetypt. Twee staan erbij: `__proto__` is er in de server
+   al af (lib/voorouderslot.js), en `prototype` hangt aan functies. */
+const ERFNAMEN = Object.freeze([...new Set([...Object.getOwnPropertyNames(Object.prototype), '__proto__', 'prototype'])]);
+function kanSleutel(sleutel) {
+  return !ERFNAMEN.includes(String(sleutel == null ? '' : sleutel));
+}
+const NAAM_KAN_NIET = 'Deze naam kunnen we niet gebruiken; kies een andere.';
 
 /* De foutmelding die NAAR BUITEN gaat, zonder ons bestandssysteem erin.
 
@@ -114,4 +127,4 @@ function mediaan(reeks) {
   return r.length % 2 ? r[m] : (r[m - 1] + r[m]) / 2;
 }
 
-module.exports = { mediaan, schoon, veiligeFout, coord, coordPaar, ledenPrijs, rondEuro, entreeCode, pickupCode, codeUit, LEESBAAR, veiligGelijk, eigenVeld };
+module.exports = { mediaan, schoon, veiligeFout, coord, coordPaar, ledenPrijs, rondEuro, entreeCode, pickupCode, codeUit, LEESBAAR, veiligGelijk, eigenVeld, kanSleutel, ERFNAMEN, NAAM_KAN_NIET };

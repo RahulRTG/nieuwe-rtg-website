@@ -33,7 +33,7 @@
 
 module.exports = function opslagStart(deps) {
   const { log, accounts, initRealtime, startGedeeld, startSqliteSync, startPostgres,
-    DEMO, STORE, zetEigenaarsAccount, demoPapieren } = deps;
+    DEMO, STORE, zetEigenaarsAccount, demoPapieren, ruimDemo } = deps;
 
   initRealtime();
   /* De papieren van het demopersoneel, en NA initRealtime() met opzet: de
@@ -52,7 +52,17 @@ module.exports = function opslagStart(deps) {
   const accountsGereed = new Promise(resolve => { meldAccountsGereed = resolve; });
   let opslagGestart = false, accountsGestart = false, demoAfgerond = false;
   function naBeide() {
-    if (STORE === 'postgres' || !DEMO || demoAfgerond || !opslagGestart || !accountsGestart) return;
+    if (demoAfgerond || !opslagGestart || !accountsGestart) return;
+    if (STORE === 'postgres') {
+      /* Een database die ooit als demo draaide en nu echt wordt. De opruiming in initRealtime()
+         zag alleen de lokale stand van voor het laden; nu staat de gedeelde stand er wel. Lukt het
+         niet, dan opnieuw: tot dan staan de accounts van toen nog open. */
+      if (DEMO) return;
+      demoAfgerond = true;
+      blijfProberen('demo-opruiming', () => ruimDemo());
+      return;
+    }
+    if (!DEMO) return;
     demoAfgerond = true;
     try { zetEigenaarsAccount(); }
     catch (e) { log.warn && log.warn('[demo] eigenaars-bootstrap na de pull mislukt: ' + e.message); }

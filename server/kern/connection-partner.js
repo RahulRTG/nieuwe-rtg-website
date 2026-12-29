@@ -10,7 +10,7 @@
    opgeslagen reserveringen worden hier nooit aangepast. */
 'use strict';
 
-const PROGRAMS = Object.freeze({
+const PROGRAMS = Object.freeze({ __proto__: null,
   vonk: Object.freeze({ id: 'vonk', label: 'Vonk-dates', services: ['koffie', 'borrel', 'diner'], reservation: true }),
   rendezvous: Object.freeze({ id: 'rendezvous', label: 'Rendez-vous-arrangementen', services: ['diner', 'borrel', 'cultuur'], reservation: false }),
   table: Object.freeze({ id: 'table', label: 'The Table', services: ['diner', 'borrel'], reservation: true }),

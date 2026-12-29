@@ -8,9 +8,10 @@ function uitgesteld() {
   const promise = new Promise(r => { resolve = r; });
   return { promise, resolve };
 }
-function fixture(STORE = 'postgres', DEMO = true) {
+function fixture(STORE = 'postgres', DEMO = true, ruimDemo = null) {
   const opslag = uitgesteld(), accounts = uitgesteld(), spoor = [];
-  opslagStart({ STORE, DEMO, log: { warn() {}, uitzondering() {} },
+  opslagStart({ STORE, DEMO, log: { warn() {}, uitzondering: (e, bij) => spoor.push(bij.bron + ': ' + e.message) },
+    ...(ruimDemo ? { ruimDemo: async () => { spoor.push('opruiming'); await ruimDemo(); } } : {}),
     initRealtime: () => spoor.push('basis'), startGedeeld: async () => {}, startSqliteSync() {},
     startPostgres: async voorGereed => { await opslag.promise; await voorGereed(); },
     accounts: { startPostgres: () => accounts.promise },
@@ -37,9 +38,35 @@ test('lokale demo behoudt directe papieren na basisinitialisatie', async () => {
   assert.deepEqual(f.spoor, ['basis', 'papieren', 'eigenaar']);
 });
 test('productie zaait geen demoaccounts of papieren', async () => {
+  const f = fixture('postgres', false, () => {});
+  f.opslag.resolve(); f.accounts.resolve(); await draai(); await draai();
+  assert.deepEqual(f.spoor, ['basis', 'opruiming']);
+});
+test('is er geen opruimer aangesloten, dan zegt het log dat', async () => {
   const f = fixture('postgres', false);
-  f.opslag.resolve(); f.accounts.resolve(); await draai();
-  assert.deepEqual(f.spoor, ['basis']);
+  f.opslag.resolve(); f.accounts.resolve(); await draai(); await draai();
+  assert.equal(f.spoor.length, 2); assert.match(f.spoor[1], /^demo-opruiming: .*is not a function/);
+});
+for (const eerste of ['opslag', 'accounts']) {
+  test('productie op PostgreSQL ruimt demoresten een keer op, zodra beide bronnen er zijn: ' + eerste + ' eerst', async () => {
+    const f = fixture('postgres', false, () => {});
+    f[eerste].resolve(); await draai();
+    assert.deepEqual(f.spoor, ['basis'], 'nog niet: de andere bron ontbreekt');
+    f[eerste === 'opslag' ? 'accounts' : 'opslag'].resolve(); await draai(); await draai();
+    assert.deepEqual(f.spoor, ['basis', 'opruiming']);
+  });
+}
+test('een mislukte opruiming komt in het log en houdt de start niet tegen', async () => {
+  const f = fixture('postgres', false, () => { throw new Error('nu even niet'); });
+  f.opslag.resolve(); f.accounts.resolve(); await draai(); await draai();
+  assert.deepEqual(f.spoor, ['basis', 'opruiming', 'demo-opruiming: nu even niet']);
+});
+test('in de demo zelf, en op de lokale opslag, draait die opruiming niet', async () => {
+  for (const [store, demo] of [['postgres', true], ['sqlite', false], ['sqlite', true]]) {
+    const f = fixture(store, demo, () => {});
+    f.opslag.resolve(); f.accounts.resolve(); await draai(); await draai();
+    assert.equal(f.spoor.includes('opruiming'), false, store + ' demo=' + demo);
+  }
 });
 test('een mislukte accountstart houdt de seed tegen tot de herkansing slaagt', async t => {
   t.mock.timers.enable({ apis: ['setTimeout'] });

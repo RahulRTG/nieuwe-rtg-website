@@ -34,9 +34,8 @@ function toestel() {
 }
 
 function huis() {
-  const db = { data: {} };
-  const save = () => {};
-  const toestellen = maakToestellen({ db, save });
+  const { db, save, bewerkCollectie } = require('./lib/los-geheugen')();
+  const toestellen = maakToestellen({ db, save, bewerkCollectie });
   const sessieregister = maakSessieregister({ db, save });
   const routesVan = {};
   const app = { post: (pad, ...h) => { routesVan[pad] = h[h.length - 1]; }, get() {} };

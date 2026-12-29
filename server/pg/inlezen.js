@@ -7,9 +7,11 @@
    proces heeft geschreven. Ze delen alleen de staat-maps uit de context. */
 
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
+const { onthoud, volg } = require('./verzoekbasis');
+const { ruw } = require('../db/mutatietracker');
 
 module.exports = (ctx) => {
-  const { pool, merge3, uitStore, toegepast, laatsteJson } = ctx;
+  const { pool, merge3, uitStore, toegepast, laatsteJson, wacht = () => false } = ctx;
 
   /* Haal collecties op die een ander proces sinds onze laagst-toegepaste versie
      schreef en werk db.data bij (met merge als wij lokaal iets openstaan hebben).
@@ -34,6 +36,8 @@ module.exports = (ctx) => {
       if (!vr.rows.length) continue;
       const ver = Number(vr.rows[0].ver);
       if (ver <= (toegepast.get(r.key) || 0)) continue;
+      // hier staat iets open van buiten een verzoek: dat gaat voor, en het herstel leest dit daarna (../db/resync.js)
+      if (wacht()) break;
       /* Een GRAFSTEEN: een ander proces heeft deze collectie bewust gewist. Hier
          toepassen en niet mergen -- anders zet deze node hem bij de volgende
          flush gewoon weer terug, en is het wissen alleen gelukt op de machine
@@ -46,21 +50,19 @@ module.exports = (ctx) => {
       }
       const baseJson = laatsteJson.get(r.key);
       const hunJson = uitStore(vr.rows[0].val);
-      const lokaalOpen = baseJson !== undefined && JSON.stringify(dataNu[r.key]) !== baseJson;
-      if (lokaalOpen) {
-        const basis = JSON.parse(baseJson), hun = JSON.parse(hunJson);
-        const bijzonder = voegBijzonderSamen(r.key, basis, dataNu[r.key], hun);
-        dataNu[r.key] = bijzonder === null ? merge3(basis, dataNu[r.key], hun, undefined, undefined, r.key) : bijzonder;
-        /* Een speciale delta-merge heeft de lokale wijziging op de actuele
-           databasebasis herbaseerd. Bewaar die basis, anders telt de latere
-           achtergrondcommit dezelfde remote delta nogmaals mee. */
-        // Ook de boekingenmerge laat alleen de eigen delta openstaan. Zonder
-        // deze basis wordt de volgende remote wijziging een schijnconflict.
-        if (bijzonder !== null || r.key === 'boekingen') laatsteJson.set(r.key, hunJson);
-      } else {
-        dataNu[r.key] = JSON.parse(hunJson);
-        laatsteJson.set(r.key, hunJson);
+      const lokaal = dataNu[r.key];
+      let stand = JSON.parse(hunJson);
+      if (baseJson !== undefined && lokaal !== undefined && JSON.stringify(lokaal) !== baseJson) {
+        const basis = JSON.parse(baseJson), bijzonder = voegBijzonderSamen(r.key, basis, lokaal, stand);
+        // een boeking is een geheel (../db/merge.js); anders wint wat de ander vastlegde (./verzoekbasis.js)
+        stand = bijzonder !== null ? bijzonder : r.key === 'boekingen'
+          ? merge3(basis, ruw(lokaal), stand, undefined, undefined, r.key) : volg(basis, ruw(lokaal), stand);
       }
+      /* Wat hier openstaat staat nu boven op DEZE stand, en die is dus de basis (./verzoekbasis.js). Met de vorige
+         basis telde een delta-merge dezelfde wijziging nog eens mee, en leek een veld dat de ander twee keer
+         veranderde bij de tweede keer van ons: dan bleef hier de oude waarde staan. */
+      dataNu[r.key] = onthoud(stand, hunJson);
+      laatsteJson.set(r.key, hunJson);
       toegepast.set(r.key, ver);
       if (r.key === 'sessions') sessie = true;
     }

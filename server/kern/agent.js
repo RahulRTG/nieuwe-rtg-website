@@ -19,7 +19,7 @@ function maakAgent({ db, crypto, findSupplier, notifySupplier, ghBijbestelVoorst
   };
 
   function agentPubliek(s) {
-    const a = agentVan(s);
+    const a = agentVan({ agent: s.agent && { ...s.agent } }); // een los exemplaar: kijken legt niets aan
     const partners = a.partners
       .map(code => { const g = findSupplier(code); return g ? { code, naam: g.name } : null; })
       .filter(Boolean);

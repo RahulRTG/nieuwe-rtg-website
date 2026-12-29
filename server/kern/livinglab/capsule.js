@@ -47,7 +47,7 @@ module.exports = (ctx) => {
        meten was BEVROREN (./instrument.js). Niet de huidige stand opzoeken: die
        is inmiddels veranderd, en dan lijkt een meting gedaan met een ijking die
        er toen niet was. */
-    const apparaten = {};
+    const apparaten = { __proto__: null };
     for (const m of (d.metingen || [])) {
       if (!m.apparaat) continue;
       const k = m.apparaat.id;

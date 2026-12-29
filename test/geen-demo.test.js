@@ -107,7 +107,23 @@ test('zonder RTG_DEMO staat er geen verzonnen inhoud op het platform', async () 
     assert.deepEqual(bekend, [], 'geen verzonnen bekendmakingen: ' +
       JSON.stringify(bekend.map(b => b.titel)));
 
-    /* 8. Geen enkele wereld valt om zonder zijn demo-instelling: een leeg
+    /* 8. De Mall zaaide zijn winkels ook bij het eerste bezoek, en DAARNA stonden ze
+       in de catalogus. Een echte Mall heeft zonder winkels alleen het eigen merk van RTG. */
+    const mall = (await P('/api/mall', {}, token)).body;
+    assert.equal(mall.ok, true);
+    assert.deepEqual(mall.etages.filter(e => e.id !== 'eigen').flatMap(e => e.boutieks.map(b => b.naam)), [], 'geen verzonnen winkels');
+    assert.deepEqual((await P('/api/suppliers', {}, token)).body.suppliers, [], 'en de catalogus blijft leeg');
+
+    /* 9. Net als bij de gemeente: geen rekening van een waterschap dat hier niet is
+       aangesloten, en geen rijbewijs dat niemand kent en dat je hier zou "verlengen". */
+    assert.deepEqual((await P('/api/overheid/waterschap/mijn', {}, token)).body.aanslagen, [], 'geen verzonnen waterschapsbelasting');
+    const rijbewijs = (await P('/api/overheid/rijbewijs', {}, token)).body;
+    assert.equal(rijbewijs.rijbewijs, null); assert.match(rijbewijs.reden, /niet aangesloten/);
+    const verlengd = await P('/api/overheid/rijbewijs/verleng', {}, token);
+    assert.equal(verlengd.status, 409); assert.match(verlengd.body.error, /niet aangesloten/);
+    assert.deepEqual((await P('/api/overheid/berichten', {}, token)).body.berichten, [], 'en geen bericht dat het verlengd is');
+
+    /* 10. Geen enkele wereld valt om zonder zijn demo-instelling: een leeg
        antwoord is goed, een 500 is dat niet. */
     for (const pad of ['/api/ov/kaart', '/api/ov/mijn', '/api/mob/plekken', '/api/mob/aanbod',
       '/api/gemeente/bekendmakingen', '/api/gemeente/meldingen/mijn']) {

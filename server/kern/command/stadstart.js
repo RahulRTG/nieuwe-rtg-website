@@ -25,6 +25,7 @@
 'use strict';
 
 const { NIVEAUS } = require('../frictie');
+const { eigenVeld, kanSleutel, NAAM_KAN_NIET } = require('../util');
 
 const MAX_STEDEN = 100;
 
@@ -46,6 +47,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
     const o = opties || {};
     const sleutel = norm(naam);
     if (!sleutel) return { error: 'Een stad heeft een naam nodig.', status: 400 };
+    if (!kanSleutel(sleutel)) return { error: NAAM_KAN_NIET, status: 400 };
     const lijst = alle();
     if (lijst[sleutel]) return { error: 'Die stad staat er al.', status: 409 };
     if (Object.keys(lijst).length >= MAX_STEDEN) return { error: 'Er staan al ' + MAX_STEDEN + ' steden.', status: 409 };
@@ -84,7 +86,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
 
     const st = staat();
     for (const id of (Array.isArray(o.sluit) ? o.sluit : [])) {
-      if (functies && functies.OP_ID && !functies.OP_ID[id]) continue;
+      if (functies && functies.OP_ID && !eigenVeld(functies.OP_ID, id)) continue;
       const cur = (st[id] = st[id] || {});
       cur.perPlaats = cur.perPlaats || {};
       cur.perPlaats[sleutel] = false;
@@ -101,7 +103,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
 
   function stop(naam, door) {
     const sleutel = norm(naam);
-    const s = alle()[sleutel];
+    const s = eigenVeld(alle(), sleutel);
     if (!s) return { error: 'Die stad staat er niet.', status: 404 };
     const st = staat();
     for (const id of (s.sluit || [])) {
@@ -117,7 +119,7 @@ function maakStadstart({ opslag, save, journaal, landpakket, functies, plaatsNor
   function stand(naam) {
     const lijst = alle();
     if (naam) {
-      const s = lijst[norm(naam)];
+      const s = eigenVeld(lijst, norm(naam));
       return s ? kaart(s) : { error: 'Die stad staat er niet.', status: 404 };
     }
     return {

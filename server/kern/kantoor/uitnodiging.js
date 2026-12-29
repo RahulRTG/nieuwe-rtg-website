@@ -19,6 +19,7 @@
    Wat hier NIET gebeurt: een recht verlenen. Een verzilverde uitnodiging levert
    precies de kantoorrol, niet meer. */
 'use strict';
+const { blijvend } = require('../../db/blijvend');
 
 const GELDIG_DAGEN = 7;
 const DAG = 86400000;
@@ -113,12 +114,13 @@ function maakUitnodiging({ db, save, crypto, nu, bewerkCollectie }) {
     });
   }
 
-  /* De schaduw van fase 2: langs welke weg de kantoorrol werd gekoppeld. */
-  function telWeg(weg) {
+  /* De schaduw van fase 2: langs welke weg de kantoorrol werd gekoppeld, en hoe vaak de
+     gedeelde code is geweigerd. Die telling hoort bij een weigering en blijft dan staan. */
+  const telWeg = (weg) => blijvend(() => {
     const k = eigen.bak('kantoorKoppelwegen');
     k[weg] = (k[weg] || 0) + 1;
     save();
-  }
+  });
 
   function overzicht() {
     return {

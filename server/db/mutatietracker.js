@@ -184,4 +184,4 @@ const laatste = naam => vuil.get(naam);
 function isBewaakt(data) { try { return !!(data && data[BEWAAKT]); } catch (e) { return false; } }
 
 module.exports = { bewaak, snapshot, bevestig, vergeet, laatste, isBewaakt, voegWaarnemerToe,
-  serialiseerVoorOpslag, BEWAAKT, NIET_VOLGEN, lengte };
+  serialiseerVoorOpslag, BEWAAKT, NIET_VOLGEN, lengte, ruw };

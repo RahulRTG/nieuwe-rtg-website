@@ -104,6 +104,8 @@ module.exports = (sctx, { opdrachtVan }) => {
     if (!o.bijlagen) o.bijlagen = {};
     o.bijlagen[b.id] = b;
     save();
+    // op PostgreSQL bewaart een verzoek pas aan het eind: hier moet de verwijzing er al staan (zie de kop)
+    if (bijlageBrug.vast) await bijlageBrug.vast();
     try { await s.media.schrijfPrive(b.ref, f.bytes); }
     catch (e) { await wis(plek, 'leerling'); return dicht(res); }
     const nog = vind(plek);

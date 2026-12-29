@@ -66,6 +66,7 @@ test('een definitie die niet deugt komt er niet in, en zegt waarom', async () =>
     [{ id: 'a.b', uitgever: ['tovenaar'] }, /onbekende rol/],
     [{ id: 'a.b', ttlMs: 60 * 60 * 1000 }, /ttlMs/],
     [{ id: 'a.b', eenmalig: undefined }, /eenmalig/],
+    [{ id: 'a.b', gebruikt: 'ja' }, /`gebruikt` moet een functie zijn/],
     [{ id: 'a.b', doe: undefined }, /doe/]
   ];
   for (const [kapot, wat] of gevallen)
@@ -202,6 +203,22 @@ test('verlopen, ingetrokken, opgebruikt en vervalst geven allemaal hetzelfde nie
 });
 
 /* ---------- 4. wie mag wat ---------- */
+
+test('is op waar de code aan hing, dan hoort alleen wie haar mag aannemen het antwoord van het domein', async () => {
+  const gevraagd = [];
+  let leeft = false;
+  const { cap } = maak({ nog: () => leeft, gebruikt: async (o, wie) => { gevraagd.push([o.hoeveel, wie.key]); return wie.key === 'B' ? { bon: 'b1' } : {}; } });
+  const { token } = await cap.capMaak(A, { handeling: 'proef.doen' });
+  const kijk = wie => cap.capKijk(wie, token), niets = await cap.capKijk(B, 'RTG1.verzonnen.token');
+  assert.equal(niets.status, 404);
+  assert.deepEqual(await kijk(B), { ...niets, bon: 'b1' });
+  assert.deepEqual(await kijk({ soort: 'lid', key: 'C' }), niets, 'wie het niet zelf deed, hoort wat iedereen hoort');
+  assert.deepEqual(await kijk({ soort: 'office', key: 'B' }), niets, 'en deze rol neemt de code nooit aan');
+  assert.deepEqual(gevraagd, [[3, 'B'], [3, 'C']]);
+  leeft = true;
+  assert.equal((await kijk(B)).status, 200);
+  assert.equal(gevraagd.length, 2, 'leeft zij nog, dan valt er niets te vragen');
+});
 
 test('de rollen uit het register worden aan beide kanten afgedwongen', async () => {
   const { cap } = maak();

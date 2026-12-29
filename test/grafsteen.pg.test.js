@@ -239,8 +239,9 @@ if (!URL) {
         NAMEN: ['boekingen'], TX_SOORT, sleutelVan, lees });
       const verslag = await vul({ warn: tekst => meldingen.push(tekst) });
       assert.equal(Object.hasOwn(db.data, 'boekingen'), false, 'de topup zelf schept geen lege of gevulde lijst');
-      assert.deepEqual(verslag.boekingen, { gelezen: 0, teruggezet: 0, afgebroken: 'collectie-gewist' });
-      assert.match(meldingen.join('\n'), /boekingen.*collectie-gewist/);
+      // op PostgreSQL vult de start niets bij uit het grootboek (server/db/tx/topup.js); de afbraak op SQLite staat in txboekingen-behoud
+      assert.deepEqual(verslag.boekingen, { gelezen: 0, teruggezet: 0 });
+      assert.deepEqual(meldingen, []);
       assert.deepEqual(await achter.collectieMeta('boekingen'), grafsteen);
       await a.flush(db.data, true);
       assert.deepEqual(await achter.collectieMeta('boekingen'), grafsteen,

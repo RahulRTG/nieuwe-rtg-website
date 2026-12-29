@@ -342,3 +342,28 @@ test('14. een stap die vastloopt laat een spoor in de kern en staakt het voornem
   assert.match(log[1].fout, /volgeboekt/,
     'een handeling die halverwege afbreekt is de interessantste rij in het journaal');
 });
+
+/* Het bewijs bij een handtekening onder een plan dat al goedgekeurd was (voornemen/versbewijs.js). */
+test('versbewijs: een nieuw bewijs krijgt alleen een goedgekeurd plan dat nog niet begon, van een ander mens', async () => {
+  const { V } = opstelling();
+  const goed = V.stelOp({ actor: 'ai-agent', handeling: 'reis.boek', stappen: hotels(2, 4000) }).voornemen.id;
+  V.keur(goed, {});
+  const oud = V.vind(goed).bewijstoken;
+  assert.equal(V.versBewijs('VNBESTAATNIET', { door: 'manager' }).status, 404);
+  assert.equal(V.versBewijs(goed, {}).status, 400, 'zonder naam');
+  assert.match(V.versBewijs(goed, { door: 'ai-agent' }).error, /dezelfde persoon/);
+  assert.equal(V.vind(goed).bewijstoken, oud, 'een geweigerde vraag raakt het bewijs niet aan');
+  const r = V.versBewijs(goed, { door: 'manager' });
+  assert.equal(r.ok, true, JSON.stringify(r));
+  assert.equal(r.nieuw, true);
+  assert.notEqual(V.vind(goed).bewijstoken, oud);
+  assert.equal(r.voornemen.bewijstoken, undefined, 'het token zelf komt er niet uit');
+
+  // begonnen, of nog in afwachting van zijn eigen handtekening: dan niet
+  assert.equal((await V.voerUit(goed, { doe: uitvoerder().doe })).voornemen.stand, STAND.UITGEVOERD);
+  assert.equal(V.versBewijs(goed, { door: 'manager' }).status, 409);
+  const wacht = V.stelOp({ actor: 'ai-agent', handeling: 'reis.boek', stappen: hotels(5, 18440) }).voornemen.id;
+  assert.equal(V.keur(wacht, {}).voornemen.stand, STAND.WACHT);
+  assert.equal(V.versBewijs(wacht, { door: 'manager' }).status, 409, 'dat gaat langs tekenAf en de keuring');
+  assert.equal(V.vind(wacht).bewijstoken, null);
+});

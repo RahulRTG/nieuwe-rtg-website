@@ -8,6 +8,7 @@
    in. Quarantaine verloopt vanzelf na een uur, of de eigenaar geeft eerder vrij
    - een afsluiting zonder einddatum is een val waar je later zelf in loopt. */
 const { QUARANTAINE_MS } = require('./staat');
+const { eigenVeld } = require('../util');
 
 module.exports = (kamer) => {
   const { save, beveilig, W } = kamer;
@@ -28,22 +29,22 @@ module.exports = (kamer) => {
   }
 
   function vrij(bron) {
-    const w = W(); const had = !!w.quarantaine[String(bron || '')];
-    delete w.quarantaine[String(bron || '')];
-    if (had) save();
-    return had;
+    const b = String(bron || '');
+    if (!eigenVeld(W.kijk().quarantaine, b)) return false;
+    delete W().quarantaine[b]; save();
+    return true;
   }
 
   // Het schild raadpleegt dit per verzoek; verlopen quarantaine dooft vanzelf.
   function inQuarantaine(bron) {
-    const w = W(); const q = w.quarantaine[String(bron || '')];
+    const q = eigenVeld(W.kijk().quarantaine, bron);
     if (!q) return false;
-    if (q.tot && q.tot <= Date.now()) { delete w.quarantaine[String(bron)]; save(); return false; }
+    if (q.tot && q.tot <= Date.now()) { delete W().quarantaine[String(bron)]; save(); return false; }
     return true;
   }
 
   function quarantaineLijst() {
-    const w = W(); const nu = Date.now();
+    const w = W.kijk(); const nu = Date.now();
     return Object.entries(w.quarantaine).map(([bron, q]) => ({
       bron, reden: q.reden, sinds: q.sinds, tot: q.tot,
       resterend: Math.max(0, Math.round(((q.tot || nu) - nu) / 1000))

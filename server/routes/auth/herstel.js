@@ -16,6 +16,7 @@ function herstel2fa() {
   return db.data.herstel2fa;
 }
 const codeHash = (c) => crypto.createHash('sha256').update(String(c)).digest('hex');
+const weigerCode = require('./herstelcode')({ bewerkCollectie: require('../../db').bewerkCollectie, codeHash });
 
 /* HETZELFDE ANTWOORD, MAAR NIET IN DEZELFDE TIJD.
 
@@ -137,24 +138,10 @@ app.post('/api/auth/reset', async (req, res) => {
      gebeurde bij accounts zonder telefoon al voor deze controle, waardoor een
      gewone typefout de geldige herstel-link onbruikbaar maakte. */
   if (pw.length < 6) return res.status(400).json({ error: 'Wachtwoord moet minstens 6 tekens zijn.' });
-  // tweede stap: de code van de telefoon moet kloppen
-  const entry = herstel2fa()[u.id];
-  if (!entry || entry.tot < rtgKlok.nu())
-    return res.status(400).json({ error: 'De code is verlopen. Vraag een nieuwe herstel-link aan.' });
-  /* Was er geen tweede kanaal, dan is de link het bewijs. De vlag komt uit
-     dezelfde aanvraag die de link maakte, dus een aanvaller kan hem niet zelf
-     zetten: hij zou eerst het telefoonnummer van het account moeten weghalen,
-     en daarvoor moet hij al binnen zijn. */
-  if (!entry.zonderCode && entry.hash !== codeHash(String(req.body.code || '').trim())) {
-    entry.pogingen = (entry.pogingen || 0) + 1;
-    if (entry.pogingen >= 5) {
-      delete herstel2fa()[u.id];
-      save();
-      return res.status(403).json({ error: 'Te veel foute codes. Vraag een nieuwe herstel-link aan.' });
-    }
-    save();
-    return res.status(403).json({ error: 'Onjuiste code. Kijk in het bericht op uw telefoon.' });
-  }
+  // tweede stap: de code van de telefoon moet kloppen, en een foute telt (./herstelcode.js)
+  const nee = await weigerCode(u.id, req.body.code);
+  if (nee && nee.status === 400) return res.status(400).json({ error: nee.error });
+  if (nee) return res.status(403).json({ error: nee.error });
   /* De accountslaag vergelijkt en wist de reset-hash in dezelfde SQL-update
      als het nieuwe wachtwoord. Twee gelijktijdige geldige verzoeken kunnen dus
      niet allebei winnen. Pas na die commit ruimen we de tweede stap op. */

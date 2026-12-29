@@ -11,7 +11,7 @@ const { coord } = require('../../util');
 const sosPositie = require('../../sospositie');
 module.exports = (ctx) => {
   const { save, findSupplier, notifySupplier, sseToSupplier, sseToOffice, logActivity,
-    BEV_ERNST, id, nu, vandaag, schoon, isBeveiliging, defaults, functieAan,
+    BEV_ERNST, id, nu, vandaag, schoon, isBeveiliging, kijk, functieAan,
     diensten, incidenten, rondes, guards, guardNaam, postVan, functieLijst, dienstPubliek,
     budget, rooster, aanvraagLijst } = ctx;
   // de deur van dit domein (../opslag.js); los gebouwd (een toets) uit dezelfde bron
@@ -98,7 +98,7 @@ module.exports = (ctx) => {
 
   /* ---- het commandocentrum: alles in een oogopslag ---- */
   function command(s) {
-    const b = defaults(s);
+    const b = kijk(s);
     const dag = vandaag(s);
     const rst = rooster(s, dag, 1).dagen[0];
     const opDienst = diensten().filter(d => d.supplierCode === s.code && d.status === 'ingeklokt')

@@ -10,6 +10,7 @@
    blijft fataal. De aanroeper bepaalt of de demostand actief is; deze module
    opent zelf nooit een productiedeur. */
 'use strict';
+const { DEMO_WACHTWOORD, DEMO_TELEFOON, DEMO_EIGENAAR } = require('../testomgeving');
 
 module.exports = function maakDemoEigenaar({
   accounts, eigenaar, rollenVoor, zaakVoor, save, demoLidInhoud, env
@@ -17,23 +18,21 @@ module.exports = function maakDemoEigenaar({
   const omgeving = env || process.env;
 
   function zetEens() {
-    const wachtwoord = omgeving.DEMO_PASS || 'Imran';
+    const wachtwoord = omgeving.DEMO_PASS || DEMO_WACHTWOORD;
     let u = accounts.findByLogin(eigenaar.OWNER_EMAIL);
     if (!u) {
       /* De seed-persona kan de inlognaam Rahul al dragen. Verhuis die dan naar
          het eigenaarsadres; een tweede Rahul aanmaken zou terecht botsen. */
-      const bestaand = accounts.findByLogin('Rahul');
+      const bestaand = accounts.findByLogin(DEMO_EIGENAAR.username);
       if (bestaand) {
-        u = accounts.renameUser(bestaand.id, {
-          username: 'Rahul', realName: 'Rahul Imran Ismail', email: eigenaar.OWNER_EMAIL
-        });
+        u = accounts.renameUser(bestaand.id, { ...DEMO_EIGENAAR, email: eigenaar.OWNER_EMAIL });
       } else {
-        u = accounts.createUserZaai({ username: 'Rahul', email: eigenaar.OWNER_EMAIL,
-          password: wachtwoord, tier: 'business', realName: 'Rahul Imran Ismail', phone: '+31612345678' });
+        u = accounts.createUserZaai({ ...DEMO_EIGENAAR, email: eigenaar.OWNER_EMAIL,
+          password: wachtwoord, tier: 'business', phone: DEMO_TELEFOON });
         accounts.saveMemberState(u.id, demoLidInhoud());
       }
-    } else if (accounts.realNameOf(u) !== 'Rahul Imran Ismail') {
-      u = accounts.renameUser(u.id, { username: 'Rahul', realName: 'Rahul Imran Ismail' });
+    } else if (accounts.realNameOf(u) !== DEMO_EIGENAAR.realName) {
+      u = accounts.renameUser(u.id, { ...DEMO_EIGENAAR });
     }
 
     /* Ook een bestaand account krijgt de bekende demo-toestand terug. Dit

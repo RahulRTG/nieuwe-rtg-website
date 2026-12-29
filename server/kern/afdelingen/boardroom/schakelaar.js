@@ -3,6 +3,8 @@
    PDA-matrix, de uitrolfases als voorinstelling en de grote hendel; plus de
    tegenhangers die na een schakeling automatisch meebewegen. Verbatim
    afgesplitst uit boardroom.js; audit komt via late binding uit de context. */
+const { eigenVeld } = require('../../util');
+
 module.exports = (ctx) => {
   const { save, functies, d } = ctx;
   const audit = (wie, wat) => ctx.audit(wie, wat);
@@ -22,7 +24,7 @@ module.exports = (ctx) => {
   }
 
   function schakel(id, aan, doelgroep, wie) {
-    if (!functies.OP_ID[id]) return { status: 404, error: 'Onbekende functie.' };
+    if (!eigenVeld(functies.OP_ID, id)) return { status: 404, error: 'Onbekende functie.' };
     const st = functiesStand();
     if (!st[id]) st[id] = {};
     // de hand wint van de automaat: een bewuste schakeling wist het
@@ -47,10 +49,10 @@ module.exports = (ctx) => {
      dat werkt ook voor genres die volgens de standaard-matrix (alleenGenres in
      de catalogus) normaal dicht staan. */
   function schakelGenre(id, genre, aan, wie) {
-    const f = functies.OP_ID[id];
+    const f = eigenVeld(functies.OP_ID, id);
     if (!f) return { status: 404, error: 'Onbekende functie.' };
     if (f.alleenGlobaal) return { status: 409, error: 'Deze functie gaat alleen voor iedereen tegelijk aan of uit, niet per ' + 'genre' + '.' };
-    if (!d().supplierTypes || !d().supplierTypes[genre]) return { status: 404, error: 'Dit genre bestaat niet.' };
+    if (!eigenVeld(d().supplierTypes, genre)) return { status: 404, error: 'Dit genre bestaat niet.' };
     const st = functiesStand();
     if (!st[id]) st[id] = {};
     st[id].perGenre = st[id].perGenre || {};
@@ -125,9 +127,8 @@ module.exports = (ctx) => {
      hier al herleid binnen (user-sleutel); het herleiden op codenaam of
      e-mail hoort bij de route, want daar wonen de opzoekhulpen. */
   function schakelFijn(id, as, sleutel, aan, wie) {
-    if (!functies.OP_ID[id]) return { status: 404, error: 'Onbekende functie.' };
-    const VELD = { plaats: 'perPlaats', land: 'perLand', persoon: 'perPersoon' };
-    const veld = VELD[as];
+    if (!eigenVeld(functies.OP_ID, id)) return { status: 404, error: 'Onbekende functie.' };
+    const veld = eigenVeld({ plaats: 'perPlaats', land: 'perLand', persoon: 'perPersoon' }, as);
     if (!veld) return { status: 400, error: 'Onbekende as (plaats, land of persoon).' };
     if (functies.OP_ID[id].alleenGlobaal) return { status: 409, error: 'Deze functie gaat alleen voor iedereen tegelijk aan of uit, niet per ' + as + '.' };
     const s = as === 'plaats' ? functies.plaatsNorm(sleutel)

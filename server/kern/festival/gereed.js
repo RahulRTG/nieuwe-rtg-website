@@ -52,6 +52,7 @@ const START = [
   ['leveranciers', 'Verzekering', 'de polis voor dit evenement', false]
 ];
 
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { save, crypto, schoon, editieVind } = ctx;
 
@@ -100,7 +101,7 @@ module.exports = (ctx) => {
     const b = bak(e);
 
     if (d.id) {
-      const c = b[String(d.id)];
+      const c = eigenVeld(b, d.id);
       if (!c) return { status: 404, error: 'Deze control bestaat niet.' };
       /* AFZWAKKEN MAG, EN LAAT EEN SPOOR NA. Verbieden zou betekenen dat RTG
          beslist wat er voor dit festival kritiek is, en dat is precies de
@@ -127,7 +128,7 @@ module.exports = (ctx) => {
   function controlWeg(fid, eid, id) {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
-    const c = bak(e)[String(id || '')];
+    const c = eigenVeld(bak(e), id);
     if (!c) return { status: 404, error: 'Deze control bestaat niet.' };
     delete e.controls[c.id];
     save();
@@ -140,7 +141,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const c = bak(e)[String(d.control || '')];
+    const c = eigenVeld(bak(e), d.control);
     if (!c) return { status: 404, error: 'Deze control bestaat niet.' };
     const soort = schoon(d.soort, 80), nummer = schoon(d.nummer, 60);
     if (!soort) return { status: 400, error: 'Welk stuk dient u in? Noem het soort.', vraag: c.eis };
@@ -161,7 +162,7 @@ module.exports = (ctx) => {
     const e = editieVind(fid, eid);
     if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
     const d = data || {};
-    const c = bak(e)[String(d.control || '')];
+    const c = eigenVeld(bak(e), d.control);
     if (!c) return { status: 404, error: 'Deze control bestaat niet.' };
     if (!c.bewijs) return { status: 409, error: 'Er is nog niets ingediend om af te tekenen.' };
     const door = schoon(d.door, 60);

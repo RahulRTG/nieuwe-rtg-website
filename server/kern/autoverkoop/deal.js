@@ -6,7 +6,7 @@ const { herhaling } = require('./herhaal');
 const { koopContract } = require('./contract');
 module.exports = (ctx) => {
   const { db, save, findSupplier, notify, notifySupplier, sseToCustomer, sseToSupplier, sseToOffice,
-    KLAAR, deals, ver, magVerkopen, autoNaam, id, nu, schoon, getal } = ctx;
+    KLAAR, deals, verKijk, magVerkopen, autoNaam, id, nu, schoon, getal } = ctx;
   const { publiekeAuto, showroom, vindAuto } = ctx;
   // de herhaalsleutel van het scherm staat bij de deal (./herhaal.js)
   function herhaal(key, idem, soort, code, autoId) {
@@ -86,7 +86,7 @@ module.exports = (ctx) => {
     if (KLAAR[d.status]) return { status: 409, error: 'Deze aanvraag is al afgerond.' };
     opts = opts || {};
     const s = findSupplier(code);
-    const a = s ? ver(s).showroom.find(x => x.id === d.autoId) : null;
+    const a = s ? verKijk(s).showroom.find(x => x.id === d.autoId) : null;
     if (actie === 'afwijs') { d.status = 'afgewezen'; if (a && a.status === 'gereserveerd') a.status = 'te koop'; }
     else if (d.soort === 'proefrit') {
       if (actie === 'plan') { if (d.status !== 'aangevraagd') return { status: 409, error: 'Al ingepland.' }; d.status = 'ingepland'; d.moment = schoon(opts.moment, 40); }
@@ -136,7 +136,7 @@ module.exports = (ctx) => {
     return { status: 200, ok: true, status2: d.status };
   }
 
-  const { klantDeal, dealerDeal, mijnDeals, dealerInbox } = require("./dealbeeld")({ deals, findSupplier, magVerkopen, ver, publiekeAuto, KLAAR });
+  const { klantDeal, dealerDeal, mijnDeals, dealerInbox } = require("./dealbeeld")({ deals, findSupplier, magVerkopen, verKijk, publiekeAuto, KLAAR });
 
   return { proefritAanvraag, koopAanvraag, inruilAanvraag, beslis, teken, mijnDeals, dealerInbox };
 };

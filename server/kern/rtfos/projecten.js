@@ -35,7 +35,7 @@ const KETEN = {
 /* De soorten werk die RTF doet, met de module waar ze onder vallen. Staat die
    module uit in een stad, dan kan het project daar niet worden aangemaakt --
    dat is wat "modules per stad" moet betekenen om iets waard te zijn. */
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   jongeren: 'youth_programs', huiswerk: 'youth_programs', sport: 'youth_programs',
   maaltijden: 'food_distribution', voedsel: 'food_distribution',
   kleding: 'clothing_distribution', schoolspullen: 'clothing_distribution',

@@ -364,10 +364,18 @@ test('labfonds: stemmen op een voorstel dat er niet is, schept geen fonds', () =
   assert.equal(labfonds.stem('lid-1', 'bestaat-niet', 'voor').status, 404);
   geenMeubilair(db, 'labFonds', 'een 404 op stem');
 
-  /* TEGENPROEF: loc() houdt bak() -- de startset locaties MOET ontstaan zodra
-     iemand het fonds echt opent, anders is er niets om op te stemmen. */
-  assert.ok(labfonds.fonds('lid-1').locaties.length >= 3, 'het fondsoverzicht legt de locaties aan');
-  assert.ok(db.data.labFonds.locaties.ibiza, 'en die staan in db.data');
+  /* Het overzicht openen toont de drie startlocaties, maar legt ze niet aan (28
+     december 2026): dat deed het zonder save(), en op een verse PostgreSQL-database
+     gaf het fonds daardoor een 500 aan elk lid dat alleen keek. */
+  assert.ok(labfonds.fonds('lid-1').locaties.length >= 3, 'het fondsoverzicht toont de locaties');
+  geenMeubilair(db, 'labFonds', 'het fonds openslaan');
+
+  /* TEGENPROEF: de eerste die iets doet, legt de startset aan -- anders is er
+     niets om in te zamelen en niets om op te stemmen. */
+  assert.equal(labfonds.doneer('lid-1', 'Rode Vos', 'ibiza', 10).ok, true);
+  assert.ok(db.data.labFonds.locaties.amsterdam, 'de startset staat in db.data');
+  assert.equal(db.data.labFonds.locaties.ibiza.pot, 1000, 'met de bijdrage erin');
+  assert.equal(labfonds.fonds('lid-1').mijnBijdrage, 10, 'en het overzicht leest de echte pot');
 });
 
 /* ------------------------------------------------------------ journalistiek */
@@ -1216,10 +1224,10 @@ test('stemming: een onbekende stemming vastzetten legt geen pot aan', () => {
 });
 
 /* --------------------------------------------------------- eigenaarherstel */
-test('eigenaarherstel: zonder ingerichte herstelweg blijft de la dicht', () => {
-  const db = { data: {} };
+test('eigenaarherstel: zonder ingerichte herstelweg blijft de la dicht', async () => {
+  const { db, save, bewerkCollectie } = require('./lib/los-geheugen')();
   const h = require('../server/kern/eigenaarherstel')({
-    db, save: () => {}, log: null,
+    db, save, bewerkCollectie, log: null,
     beveiligVan: () => ({ meld: () => {} }),
     mailVan: () => ({ send: () => {} }),
     eigenaarEmail: () => 'eigenaar@x.nl',
@@ -1230,8 +1238,8 @@ test('eigenaarherstel: zonder ingerichte herstelweg blijft de la dicht', () => {
      404. Die 404 hoorde geen la achter te laten -- en dit is de herstelweg van
      het eigenaarsaccount zelf, dus dat weegt hier zwaarder dan elders. */
   assert.equal(h.ingericht(), false);
-  assert.equal(h.start('RTGH1-1-x', 'RTGH1-2-y').status, 404);
-  assert.equal(h.voltooi('RTGH1-1-x', 'RTGH1-2-y').status, 404);
+  assert.equal((await h.start('RTGH1-1-x', 'RTGH1-2-y')).status, 404);
+  assert.equal((await h.voltooi('RTGH1-1-x', 'RTGH1-2-y')).status, 404);
   assert.equal(h.breekAf().status, 404);
   assert.equal(h.herstelvensterOpen(), false);
   assert.equal(h.stand().ingericht, false);

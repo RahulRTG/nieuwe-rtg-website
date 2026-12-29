@@ -16,7 +16,7 @@ module.exports = ({ db, save, crypto, LANDEN, regelwacht, bank, opvang, afdeling
   const d = () => db.data;
   const besluiten = () => { if (!Array.isArray(d().regeringBesluiten)) d().regeringBesluiten = []; return d().regeringBesluiten; };
 
-  const PORTEFEUILLES = {
+  const PORTEFEUILLES = { __proto__: null,
     economie: 'Economische Zaken & Financiën', veiligheid: 'Justitie & Veiligheid',
     defensie: 'Defensie', opvang: 'Asiel & Migratie', wonen: 'Volkshuisvesting',
     zorg: 'Volksgezondheid', onderwijs: 'Onderwijs', infra: 'Infrastructuur & Mobiliteit',

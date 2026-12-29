@@ -6,6 +6,7 @@
 const { SLEUTEL, vind: heeftRegel, vindBeweging, bewegingGelijk, saldoSamen,
   boekingenSamen } = require('./economische-identiteit');
 const publiceerCollectie = require('./collectie-publicatie');
+const context = require('./verzoekcontext');
 const { melder } = require('./botsing'); // C6: een botsing op het geldpad is hoorbaar
 /* De levende collectie is de trackerproxy van db.data, en JSON.stringify valt
    op een Proxy in het trage generieke pad. Deze serializer leest dezelfde
@@ -35,7 +36,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
      hier opnieuw maken kost alleen tijd. Zonder merge3 is hij, uit `tekst`, de
      publicatiebasis, en geeft een rij met die tekst `lokaal` zelf: begin is
      dan het concept en de bewerker schrijft erin. Niet bij Saldi (saldoSamen
-     leest begin); merge3(B,X,X) ordent keybare rijen anders. Na merge3 is de
+     leest begin), en niet na merge3. Na merge3 is de
      basis JSON.stringify(begin); zie de open grens in de kop van
      test/economische-boeking-tekst.test.js. */
   function verenig(k, lokaal, lokaalJson, rij, tekst) {
@@ -60,6 +61,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
 
     const kv = verbinding(), s = statements(), es = economischeStatements(kv);
     let antwoord, bestaand = false, standen = [];
+    const gevolgen = []; // pas na COMMIT, zie ./economische-boeking-postgres.js
     const concept = {}, begin = new Map(), rijen = new Map(), tekst = new Map();
     kv.exec('BEGIN IMMEDIATE');
     try {
@@ -100,7 +102,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
         const hadLive = new Set(collecties.filter(k => Object.hasOwn(db.data, k)));
         try {
           for (const k of collecties) db.data[k] = concept[k];
-          antwoord = werk();
+          antwoord = context.eigenWerk(werk, gevolgen);
           /* Wat de bewerker achterlaat IS de projectie, ook als hij de bak
              verving: een collectie die nog niet bestond, staat hierboven als
              `{}` klaar, en kern/pay maakt van een grootboek dat geen lijst is
@@ -151,6 +153,7 @@ module.exports = ({ db, verbinding, statements, merge3, uitStore, naarStore,
         versie: x.ver, toegepast, laatsteJson, combineer, basisOngebruikt: true });
       voorcheck.vergeet(x.k);
     }
+    context.draaiNaCommit({ naCommit: gevolgen });
     return bestaand ? Object.assign({}, antwoord, { herhaald: true }) : antwoord;
   };
 };

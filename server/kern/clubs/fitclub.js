@@ -3,7 +3,7 @@
    boekingen en personal-trainingverzoeken. Opslag in db.data.fitclub[code]. */
 
 const { MAX_LIJST, TIJD, DATUM, maakHulp } = require('../genrehulp');
-const LIDSOORTEN = { maand: 89, jaar: 890, dag: 25 };
+const LIDSOORTEN = { __proto__: null, maand: 89, jaar: 890, dag: 25 };
 
 module.exports = ({ db, save, crypto, schoon }) => {
   const { nu, vandaag, id, pas, cap, bak } = maakHulp({ db, save, crypto });

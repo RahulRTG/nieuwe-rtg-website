@@ -30,6 +30,7 @@ const FASEN = [
 const PRODUCTEN = ['horeca-os', 'school-os', 'werk-os', 'betalingen', 'communicatie', 'bezorging', 'consument'];
 
 const EENHEID = require('../kern/geld/eenheid');
+const { magWerktafel } = require('./praktijk-vorm');
 
 module.exports = (sctx) => {
   const { app, save, schoon, nu, rid, dag, werkPoort, log, eigenVeld } = sctx;
@@ -90,9 +91,13 @@ module.exports = (sctx) => {
     if (id) {
       const k = eigenVeld(K(g.w), id);
       if (!k) return res.status(404).json({ error: 'Die klant kennen we niet.' });
-      const kansen = Object.values(KA(g.w)).filter(x => x.klantId === k.id);
+      /* Wat er bij een vraag is afgesproken (`praktijk`) hoort bij Dagelijks werk. Wie daar niet
+         binnen mag (magWerktafel in ./praktijk-vorm.js), ziet hier alleen de kans zelf. */
+      const alle = Object.values(KA(g.w)).filter(x => x.klantId === k.id), mag = magWerktafel(g);
+      const kansen = mag ? alle : alle.map(x => (x.praktijk ? { ...x, praktijk: undefined } : x));
       return res.json({ ok: true, klant: k, kansen,
-        let: 'Wat deze klant afneemt staat hier als verwijzing. Er staat geen waarde-per-klant-score in; die maakt van klanten een rangorde.' });
+        let: 'Wat deze klant afneemt staat hier als verwijzing. Er staat geen waarde-per-klant-score in; die maakt van klanten een rangorde.'
+          + (!mag && alle.some(x => x.praktijk) ? ' Wat er bij een vraag is afgesproken, staat in Dagelijks werk.' : '') });
     }
     const rijen = Object.values(K(g.w)).map(k => ({ id: k.id, naam: k.naam, land: k.land,
       branche: k.branche, eigenaar: k.eigenaar, producten: k.producten.map(p => p.product) }));

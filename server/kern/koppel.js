@@ -28,7 +28,7 @@ module.exports = ({ db, save, crypto, schoon, dyncode, sseToSupplier }) => {
   const nu = () => new Date().toISOString();
   const lijst = () => eigen.bak('koppelVerzoeken');
 
-  const SOORTEN = {
+  const SOORTEN = { __proto__: null,
     betaal: { label: 'Betalen op afstand', werkt: 'De telefoon toont de RTG-code; de klant scant en betaalt in zijn eigen app.' },
     verzenden: { label: 'Aftekenen voor verzending', werkt: 'De factuur gaat pas weg als er is getekend.' },
     ontvangst: { label: 'Tekenen voor ontvangst', werkt: 'De ontvanger tekent op de telefoon; het bureau ziet het meteen.' }

@@ -6,6 +6,8 @@
    maakt niets stuk. Gedeeld per gezin (s.g), dicht voor gasten. Een kind
    beheert zijn eigen ritme; een ouder mag het ritme van een kind mee
    klaarzetten. Gemount vanuit foundation/gasten.js op de gedeelde context. */
+const { eigenVeld } = require('../../kern/util');
+
 module.exports = (ctx) => {
   const { router, nu, save, rid, schoon, familieVan } = ctx;
 
@@ -21,7 +23,18 @@ module.exports = (ctx) => {
     if (!g.ochtend || typeof g.ochtend !== 'object') g.ochtend = {};
     return g.ochtend;
   }
-  // haal (of maak) het ritme-object voor een profiel, met de dag-reset ingebouwd
+  /* KIJKEN LEGT NIETS VAST. Elke ochtend begint schoon, en voor wie alleen kijkt
+     is dat een som en geen handeling: hetzelfde ritme, met een leeg afvinklijstje
+     als het van een andere dag is. Hier stond persoon() ook voor het bord, en die
+     bewaart de nieuwe dag -- op PostgreSQL weigert de opslag een lezing die
+     ongemerkt schrijft, en was het bord elke ochtend een foutmelding. */
+  function kijk(g, pid) {
+    const p = eigenVeld(g.ochtend, pid) || {};
+    return { stappen: Array.isArray(p.stappen) ? p.stappen : [],
+      rond: Array.isArray(p.rond) ? p.rond : p.laatste ? [p.laatste] : [],
+      done: p.dag === vandaagStr() && Array.isArray(p.done) ? p.done : [] };
+  }
+  // haal (of maak) het ritme-object om het te WIJZIGEN, met de dag-reset ingebouwd
   function persoon(g, pid) {
     const o = bak(g);
     if (!o[pid] || typeof o[pid] !== 'object') o[pid] = { stappen: [], dag: '', done: [], rond: [] };
@@ -37,6 +50,8 @@ module.exports = (ctx) => {
     return p.rond.filter(d => d >= grens).length;
   }
   const naamVan = (g, pid) => (pid && g.profielen[pid] ? g.profielen[pid].naam : '');
+  // voor wie: een echt profiel uit dit gezin, en anders jezelf
+  const doelVan = (s, voor) => (eigenVeld(s.g.profielen, voor) ? String(voor) : s.p.id);
   const isGastPid = (g, pid) => !!(g.profielen[pid] && g.profielen[pid].rol === 'gast');
   // wie mag het ritme van 'doel' beheren: jezelf, of een ouder/beheerder voor een ander
   function magBeheer(s, doelPid) {
@@ -47,20 +62,20 @@ module.exports = (ctx) => {
   /* ---------- de stappen van een ritme klaarzetten ---------- */
   router.post('/gezin/ochtend/stap', (req, res) => {
     const s = familieVan(req, res); if (!s) return;
-    const doelPid = req.body.voor && s.g.profielen[req.body.voor] ? req.body.voor : s.p.id;
+    const doelPid = doelVan(s, req.body.voor);
     if (isGastPid(s.g, doelPid)) return res.status(400).json({ error: 'Een gast heeft geen ochtendritme.' });
     if (!magBeheer(s, doelPid)) return res.status(403).json({ error: 'Je kunt alleen je eigen ritme klaarzetten.' });
     const tekst = schoon(req.body.tekst, 60);
     if (!tekst) return res.status(400).json({ error: 'Wat is de stap?' });
-    const p = persoon(s.g, doelPid);
-    if (p.stappen.length >= 20) return res.status(400).json({ error: 'Twintig stappen is genoeg voor een ochtend.' });
-    if (p.stappen.some(x => x.tekst.toLowerCase() === tekst.toLowerCase())) return res.json({ ok: true });
-    p.stappen.push({ id: rid(3), tekst }); save();
+    const staat = kijk(s.g, doelPid).stappen;                 // eerst kijken: wie niets toevoegt, wijzigt niets
+    if (staat.length >= 20) return res.status(400).json({ error: 'Twintig stappen is genoeg voor een ochtend.' });
+    if (staat.some(x => x.tekst.toLowerCase() === tekst.toLowerCase())) return res.json({ ok: true });
+    persoon(s.g, doelPid).stappen.push({ id: rid(3), tekst }); save();
     res.json({ ok: true });
   });
   router.post('/gezin/ochtend/stap/verwijder', (req, res) => {
     const s = familieVan(req, res); if (!s) return;
-    const doelPid = req.body.voor && s.g.profielen[req.body.voor] ? req.body.voor : s.p.id;
+    const doelPid = doelVan(s, req.body.voor);
     if (!magBeheer(s, doelPid)) return res.status(403).json({ error: 'Je kunt alleen je eigen ritme aanpassen.' });
     const p = persoon(s.g, doelPid);
     p.stappen = p.stappen.filter(x => x.id !== req.body.stapId);
@@ -93,14 +108,14 @@ module.exports = (ctx) => {
   /* ---------- het overzicht: mijn ritme van vandaag + het gezinsbord ---------- */
   router.get('/gezin/:code/ochtend', (req, res) => {
     const s = familieVan(req, res); if (!s) return;
-    const mij = persoon(s.g, s.p.id);
+    const mij = kijk(s.g, s.p.id);
     const klaarVandaag = p => p.stappen.length > 0 && p.stappen.every(x => p.done.includes(x.id));
     // het gezinsbord: elk niet-gast-lid en of het vandaag al rond is. Op naam
     // gesorteerd -- het is een bord om elkaar te zien, geen ranglijst.
     const bord = Object.entries(s.g.profielen)
       .filter(([, pr]) => pr.rol !== 'gast')
       .map(([id, pr]) => {
-        const p = persoon(s.g, id);
+        const p = kijk(s.g, id);
         return { pid: id, naam: pr.naam, avatar: pr.avatar, kleur: pr.kleur,
           heeftRitme: p.stappen.length > 0, klaar: klaarVandaag(p),
           gedaan: p.done.filter(d => p.stappen.some(x => x.id === d)).length,
@@ -119,7 +134,7 @@ module.exports = (ctx) => {
         ? Object.entries(s.g.profielen)
           .filter(([id, pr]) => pr.rol !== 'gast' && id !== s.p.id)
           .map(([id, pr]) => ({ pid: id, naam: pr.naam,
-            stappen: persoon(s.g, id).stappen.map(x => ({ id: x.id, tekst: x.tekst })) }))
+            stappen: kijk(s.g, id).stappen.map(x => ({ id: x.id, tekst: x.tekst })) }))
         : [],
       mijnId: s.p.id, magKinderen: ['beheerder', 'ouder'].includes(s.p.rol)
     });

@@ -6,6 +6,7 @@
    wordt geweigerd. Zolang er geen echte hardware hangt, leeft een demovloot mee
    met een begrensde random walk, zodat het bord nooit leeg oogt.
    Krijgt de gedeelde ctx van kern/stad/index.js. */
+const { eigenVeld } = require('../util');
 module.exports = (ctx) => {
   const { d, save, crypto, schoon, nu, zones, nodes, metingen, MAX_METINGEN, DOMEINEN, seintje, sleutels } = ctx;
 
@@ -20,9 +21,9 @@ module.exports = (ctx) => {
      dezelfde sleutel. Zonder deze regel zou een doos met een regenmeter zijn
      metingen geweigerd zien en bleef de klimaatlaag leeg. */
   const KLIMAAT = ctx.weefsel.weefselKlimaatMeters();
-  const SENSOREN = Object.fromEntries([...DOMEINEN.map(x => [x.sens, x]),
-    ...Object.keys(KLIMAAT).map(s => [s, { sens: s, klimaat: true }])]);
-  const BEREIK = { verkeer: [0, 20000], licht: [0, 100], lucht: [0, 500], geluid: [20, 130],
+  const SENSOREN = { __proto__: null, ...Object.fromEntries([...DOMEINEN.map(x => [x.sens, x]),
+    ...Object.keys(KLIMAAT).map(s => [s, { sens: s, klimaat: true }])]) };
+  const BEREIK = { __proto__: null, verkeer: [0, 20000], licht: [0, 100], lucht: [0, 500], geluid: [20, 130],
     energie: [0, 5000], water: [0, 1000], afval: [0, 100], parkeer: [0, 5000], ...KLIMAAT };
 
   /* Elke doos krijgt een plaats in het objectregister van het weefsel: een
@@ -81,7 +82,7 @@ module.exports = (ctx) => {
   }
 
   function stop({ serial, wie }) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     if (!n) return { status: 404, error: 'Onbekende Stadsdoos.' };
     n.actief = false; save(); seintje();
     return { ok: true, serial: n.serial, wie: wie || 'boardroom' };
@@ -92,7 +93,7 @@ module.exports = (ctx) => {
      een doos die bij de rotatie offline was niet buitengesloten wordt. Zie
      ./doossleutel.js; die zegt ook bij welke sleutelgeneratie hij hoort. */
   function poort(serial, sleutel) {
-    const n = nodes()[String(serial || '')];
+    const n = eigenVeld(nodes(), serial);
     const p = sleutels.past(n, sleutel);
     return p ? { n, epoch: p.epoch } : null;
   }

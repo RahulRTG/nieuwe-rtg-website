@@ -38,7 +38,7 @@ module.exports = function start(deps) {
     log, db, accounts, save, eigenaar, webpush, kern,
     checkpointSqlite, checkpointGrootboek,
     initRealtime, startGedeeld, startSqliteSync, startPostgres, flushBijAfsluiten,
-    DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, media
+    DEMO, PRODUCTION, STORE, zetEigenaarsAccount, loginFails, pinSlot, ruimBuffer, openBonnen, media
   } = deps;
 
   require('./afsluiters')({ app, path, PUBLIC_DIR, log });
@@ -58,6 +58,7 @@ module.exports = function start(deps) {
   };
   require('./opslagstart')({ log, accounts, initRealtime, startGedeeld, startSqliteSync,
     startPostgres: metRest, DEMO, STORE, zetEigenaarsAccount,
+    ruimDemo: () => require('../kern/initdata/na-laden')({ db, save, accounts, sessions: kern.sessions, DEMO }),
     // Lokaal na initRealtime(); bij PG binnen de pre-ready fase na de accountspiegel.
     demoPapieren: () => require('../kern/staffseed-papieren').zaaiPapieren({
       db, save, accounts, findSupplier: kern.findSupplier, log }) });
@@ -72,13 +73,18 @@ module.exports = function start(deps) {
      in een verzoek duizenden rijen wil weghalen, botst op de begroting -- en
      die weigering houdt zichzelf in stand. Zie kern/kappen.js. */
   const kappen = require('../kern/kappen').maakKappen({ db, save, media, log });
+  const onderhoud = () => onderhoudsronde({ loginFails, pinSlot, ruimBuffer, kappen, vooruitblik: kern.vooruitblikVastleggen });
   setInterval(() => {
-    const ronde = onderhoudsronde({ loginFails, pinSlot, ruimBuffer, kappen, vooruitblik: kern.vooruitblikVastleggen });
-    if (ronde.vooruitblik && ronde.vooruitblik.ok === false) log.warn('kostenvooruitblik niet vastgelegd: ' + ronde.vooruitblik.fout);
+    require('../lib/klokbeurt').klokbeurt('onderhoud', onderhoud, { klaar: ronde => {
+      if (ronde.vooruitblik && ronde.vooruitblik.ok === false) log.warn('kostenvooruitblik niet vastgelegd: ' + ronde.vooruitblik.fout);
+    } });
     /* Bevestigd geld waarvan de domeinafhandeling tijdens een opslag- of
        processtoring strandde, blijft niet op een nieuwe providerretry wachten. */
     if (kern.betaalWaarheid && typeof kern.betaalWaarheid.ronde === 'function')
       kern.betaalWaarheid.ronde().catch(e => log.uitzondering(e, { bron: 'betaalwaarheid-herstel' }));
+    // een verkoop op de winkelvloer waarvan het antwoord van de betaling wegviel (../kern/retail/openbonnen.js)
+    openBonnen({ naloop: kern.pay.kasNaloop, facturatie: kern.facturatie })
+      .catch(e => log.uitzondering(e, { bron: 'open-bonnen' }));
     if (kern.aanmeldingen?.automatisch) kern.aanmeldingen.automatisch.ronde()
       .then(r => { if (r.fouten?.length) log.warn('Abonnementen vragen herstel', { aantal: r.fouten.length }); })
       .catch(e => log.uitzondering(e, { bron: 'abonnementen-herstel' }));

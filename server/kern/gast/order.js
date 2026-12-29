@@ -26,12 +26,13 @@
    gebeurt en wordt niet door een scherm gezet. */
 const REIS = ['plaatsgenomen', 'besteld', 'geserveerd', 'afrekenen', 'vertrokken'];
 const product = require('../eten/product');
+const { eigenVeld } = require('../util');
 
 module.exports = ({ save, schoon, horeca, regelbouw, beleid }) => {
   const { H, nu } = horeca;
   const { bouwRegel } = regelbouw;
   const { tijdlijn, gastBeeld } = require('./order-beeld')({ horeca });
-  const herhaling = require('../horeca/gastherhaling')({ H, nu, schoon });
+  const herhaling = require('../horeca/gastherhaling')({ H, Hlees: horeca.Hlees, nu, schoon });
 
   /* ---------- audit ----------
      Elke mutatie krijgt dezelfde velden. `bron` zegt waar hij vandaan kwam

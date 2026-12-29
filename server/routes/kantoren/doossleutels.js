@@ -16,8 +16,12 @@ module.exports = (ctx) => {
   // de mens op naam die uitgeeft of intrekt: nooit de gedeelde kantoorcode (die komt niet langs eigenaarZwaar)
   const wie = req => { const u = boardroomUser(req); return (kern.boardroomWie && kern.boardroomWie(req)) || (u ? 'account:' + u.id : ''); };
 
-  async function eigenaarZwaar(req, res, doel, wat) {
+  function eigenaar(req, res) {
     if (!req.boardroomBaas) { res.status(403).json({ error: 'Alleen de eigenaar geeft of neemt een doossleutel.' }); return false; }
+    return true;
+  }
+  async function eigenaarZwaar(req, res, doel, wat) {
+    if (!eigenaar(req, res)) return false;
     const bewijs = await zwaar.eis(boardroomUser(req), doel, zwaar.sessieSleutel(req), req, wat);
     if (bewijs.error) { zwaar.stuur(res, bewijs); return false; }
     return true;
@@ -26,11 +30,18 @@ module.exports = (ctx) => {
   app.post('/api/office/doos/sleutel', boardroomAuth, async (req, res) => {
     try {
       res.set('Cache-Control', 'no-store');
-      if (!(await eigenaarZwaar(req, res, 'eigenaar-doossleutel', 'Een sleutel voor een zaakdoos uitgeven'))) return;
+      if (!eigenaar(req, res)) return;
+      /* EERST WAT ER IS INGEVULD, DAN DE ZWARE POORT. Die poort schrijft een kritieke melding als iemand zonder
+         passkey doorgaat, en die hoort bij een uitgifte die echt gaat gebeuren. Een vergeten zaak of een verkeerde
+         doosnaam vraagt dus geen vinger en laat niets achter. */
       const b = req.body || {};
       const zaak = kern.findSupplier(b.zaak);
       if (!zaak) return res.status(400).json({ error: 'Noem de zaak waar deze doos staat (haar code).' });
-      const r = await register().geef({ doos: b.doos, zaak: zaak.code, scope: b.scope, dagen: b.dagen, door: wie(req) });
+      const vraag = { doos: b.doos, zaak: zaak.code, scope: b.scope, dagen: b.dagen };
+      const fout = register().keur(vraag).error;
+      if (fout) return res.status(400).json({ error: fout });
+      if (!(await eigenaarZwaar(req, res, 'eigenaar-doossleutel', 'Een sleutel voor een zaakdoos uitgeven'))) return;
+      const r = await register().geef({ ...vraag, door: wie(req) });
       if (r.error) return res.status(r.status || 400).json({ error: r.error });
       afdelingen.audit('eigenaar', 'Eigen sleutel ' + (r.rotatie > 1 ? 'geroteerd' : 'uitgegeven') + ' voor doos ' + r.doos + ' van zaak ' + r.zaak);
       res.json(r);

@@ -20,6 +20,7 @@
    Wat hier NIET staat: een oordeel over wie te duur is. Het percentage is een
    feit met zijn twee getallen erbij; wat het betekent, hangt af van de zaak,
    het weer en de dag, en dat weet de manager beter dan een dashboard. */
+const { eigenVeld, kanSleutel } = require('../../../kern/util');
 module.exports = (kern) => {
   const { app, save, schoon, supplierAuth, logActivity, horeca } = kern;
   const { H, Hlees, nu, id, centen: heleCenten, uitEuro, totaal } = horeca;
@@ -91,7 +92,7 @@ module.exports = (kern) => {
        hoort geen lege personeelsdoos achter te laten (zelfde les als de
        fooienpot hierboven). */
     const datum = schoon(req.body.datum, 10) || vandaag();
-    if (Array.isArray(req.body.diensten)) {
+    if (Array.isArray(req.body.diensten) && kanSleutel(datum)) {
       const p = P(req.supplier.code);
       p.loon[datum] = { datum, diensten: req.body.diensten.slice(0, 200).map(d => ({
         naam: schoon(d && d.naam, 60) || 'medewerker',
@@ -100,7 +101,7 @@ module.exports = (kern) => {
         afdeling: schoon(d && d.afdeling, 30) || 'zaal' })), at: nu() };
       save();
     }
-    const dag = Plees(req.supplier.code).loon[datum];
+    const dag = eigenVeld(Plees(req.supplier.code).loon, datum);
     if (!dag) return res.status(404).json({ error: 'Voor ' + datum + ' staan er geen diensten. Zet ze eerst neer (diensten: [{naam, uren, uurloon}]).' });
 
     const h = Hlees(req.supplier.code);
@@ -110,7 +111,7 @@ module.exports = (kern) => {
     const loon = dag.diensten.reduce((t, d) => t + Math.round(d.uren * d.uurloonCenten), 0);
     const uren = dag.diensten.reduce((t, d) => t + d.uren, 0);
     const perAfdeling = dag.diensten.reduce((o, d) => Object.assign(o, {
-      [d.afdeling]: (o[d.afdeling] || 0) + Math.round(d.uren * d.uurloonCenten) }), {});
+      [d.afdeling]: (o[d.afdeling] || 0) + Math.round(d.uren * d.uurloonCenten) }), { __proto__: null });
 
     res.json({ ok: true, datum, omzetCenten: omzet, fooiCenten: fooi, loonCenten: loon, uren, perAfdeling,
       loonpercentage: omzet ? Math.round(loon / omzet * 1000) / 10 : null,

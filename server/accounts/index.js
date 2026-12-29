@@ -126,6 +126,8 @@ const api = {
   registratieUitleg: registratie.UITLEG,
   registratieWeigering: (zekeringEruit) => registratie.weigering(zekeringEruit),
   registratieStand: () => registratie.stand(),
+  /* Wachten tot een lopende accountwijziging is vastgelegd (./transactie.js); een huisklok mag dat, een verzoek niet. */
+  wachtVrij: () => require('./transactie').wachtVrij(),
   ...users,
   ...staff,
   /* De grendel op nieuwe accounts staat in de GEVEL en niet in ./users.js: alle

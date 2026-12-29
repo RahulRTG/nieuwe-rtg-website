@@ -102,7 +102,7 @@ module.exports = function maakDiensten(deps) {
   /* De ledengids (sleutel -> codenaam + pas) staat in server/kern/gids.js:
      dirTouch, ledental, opzoeken en zoeken op codenaam, met of zonder Postgres. */
   const { GIDS_SEED_TIERS, dirTouch, ledenAantal, ledenAantalVerversen, gidsHaal, gidsHaalWacht, gidsZoekCodenaam, keyVanCodenaam, gidsWeg } =
-    require('../kern/gids')({ db, save, liveCodename, ledenGidsActief, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsZet, ledenGidsWeg, ledenGidsExact, ledenGidsZoek, ledenGidsAantal });
+    require('../kern/gids')({ db, save, accounts, liveCodename, ledenGidsActief, ledenGidsHaal, ledenGidsHaalWacht, ledenGidsZet, ledenGidsWeg, ledenGidsExact, ledenGidsZoek, ledenGidsAantal });
   // Bij gedeelde data (Redis): na een externe wijziging de sessie-index opnieuw
   // vullen, zodat een lezersproces tokens kent die de schrijver net aanmaakte.
   onExternalChange(() => {

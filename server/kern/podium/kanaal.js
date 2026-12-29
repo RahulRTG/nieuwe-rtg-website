@@ -79,7 +79,8 @@ module.exports = (ctx) => {
     if ((k.geblokkeerd || []).includes(key)) return { status: 403, error: 'Dit kanaal is niet beschikbaar.' };
     if (!k.live) return { status: 409, error: 'Dit kanaal is nu niet live.' };
     if (k.live.alleenAbonnees && !isAbonnee(k, key)) return { status: 403, error: 'Deze uitzending is alleen voor abonnees.' };
-    const nieuw = !(k.kijkers || {})[key];
+    const vers = verseKijkers(k), nieuw = !vers.includes(key);
+    for (const x of Object.keys(k.kijkers)) if (!vers.includes(x)) delete k.kijkers[x];
     k.kijkers[key] = nu();
     k.boom = k.boom || {};
     herstelBoom(k);                                  // wezen van vertrokken kijkers eerst herstellen

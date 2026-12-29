@@ -18,6 +18,7 @@
    Dit bestand bezit `nieuwsbrieven`: per zaak de laatste brief, met een aantal en nooit wie
    (../kleinaantal.js). Lezen schept niets. */
 'use strict';
+const { eigenVeld } = require('../util');
 const klein = require('../kleinaantal');
 const klok = require('../../lib/klok');
 
@@ -26,7 +27,7 @@ const UUR = 3600000, DAG = 24 * UUR, REM = 7 * DAG;
 
 module.exports = ({ db, save }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/marketing/nieuwsbrief', bezit: { nieuwsbrieven: 'kaart' } });
-  const vorige = (code) => eigen.kijk('nieuwsbrieven')[String(code || '')] || null;
+  const vorige = (code) => eigenVeld(eigen.kijk('nieuwsbrieven'), code) || null;
 
   /* Waarom er nu geen brief weg mag, of null als het mag. */
   function rem(code) {

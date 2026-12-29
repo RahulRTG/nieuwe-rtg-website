@@ -65,6 +65,18 @@ npm run papierwerk    # de juridische vragen (AVG art. 30, datalek-draaiboek)
 regel waarom het blokkeert. De vijf productiegeheimen en de achttien juridische
 vragen kan code niet voor je oplossen; die staan daar met naam.
 
+**Begin productie op een lege database met nieuwe sleutels.** Draaide dezelfde
+database eerst als demo (Magnaat Test), dan ruimt de eerste productiestart de
+demozaken, het demopersoneel en de meegeleverde demoleden op. In een demo kan iedereen
+als eigenaar binnen. Het eigenaarsaccount gaat daarom helemaal dicht, ook als er later
+een ander wachtwoord op is gezet: zet een nieuw via "wachtwoord vergeten" (daar is
+werkende e-mail voor nodig) en richt passkeys, telefoonnummer en herstelpaar opnieuw
+in. Alle rechten op het kantoor, de boardroom, de ledenbalie en de technische pagina
+vervallen, net als de zaak van RTG zelf; deel ze opnieuw uit. Bedrijfslogins (SSO)
+staan uit en hun SCIM-sleutels zijn weg. Zaken en leden die zich zelf hebben aangemeld
+blijven staan, met de pas en de goedkeuring die zij in de demo kregen, en ook
+schakelaars en instellingen blijven: kijk die na, of begin leeg.
+
 Voor de volledige checklist: `PRODUCTION.md` §6.
 
 Een echte Compose-uitrol loopt via `npm run deploy:productie`. De uitrol raakt

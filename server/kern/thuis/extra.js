@@ -3,6 +3,7 @@
    host en gast, mijn reizen en het host-dashboard (inkomsten, bezetting,
    superhost). Krijgt de gedeelde ctx. */
 const { datumIn } = require('../tijdzone');
+const { eigenVeld } = require('../util');
 
 module.exports = (ctx) => {
   const { save, schoon, huizen, boekingen, reviews, wensen, nu, nachten, raakt,
@@ -38,7 +39,7 @@ module.exports = (ctx) => {
 
   // de wenslijst (premium bij anderen, hier gewoon aan)
   function wensToggle(codenaam, huisId) {
-    if (!huizen()[huisId]) return { status: 404, error: 'Dit huis bestaat niet.' };
+    if (!eigenVeld(huizen(), huisId)) return { status: 404, error: 'Dit huis bestaat niet.' };
     const w = wensen();
     w[codenaam] = (w[codenaam] || []).filter(x => x !== huisId).concat(
       (w[codenaam] || []).includes(huisId) ? [] : [huisId]).slice(-100);

@@ -53,7 +53,7 @@
    precies de fout die deze laag over `tegenfeit` al een keer heeft gemaakt (de graad van
    de as tegenover de graad van het getal). Wie hem eruit haalt, haalt de enige as weg
    die op een TEGENSPRAAK kan weigeren. */
-const KLASSEN = Object.freeze({
+const KLASSEN = Object.freeze({ __proto__: null,
   'geld-eenmalig': Object.freeze({
     wat: 'een handeling die EEN geldbeweging doet',
     verplicht: Object.freeze(['mensbewijs', 'assurance', 'mandaat', 'streefstand', 'voornemen',

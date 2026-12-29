@@ -60,15 +60,15 @@ module.exports = (wctx) => {
     /* De leeftijd komt uit het PROFIEL, niet uit het verzoek. Hier stond
        `parseInt(b.leeftijd, 10)` -- een getal dat de client zelf meestuurde, en
        waar zowel de ondergrens van 16 als de vacature-eis aan hing. De server
-       had het antwoord gewoon bij de hand: sess.p.groep, met rtf.magSolliciteren
+       had het antwoord gewoon bij de hand: sess.groep, met rtf.magSolliciteren
        en rtf.groepLeeftijd ernaast, functies die precies hiervoor bestaan. Die
        gingen alleen naar de CLIENT (pubProfiel) om daar een tegel te verbergen.
        De broer-route voor RTG-leden leest de leeftijd wel van de server.
        Onbekende groep = niet solliciteren: fail-closed, zoals overal waar
        leeftijd een grens is. */
-    if (!rtf.magSolliciteren(sess.p.groep))
+    if (!rtf.magSolliciteren(sess.groep))
       return res.status(403).json({ error: 'Solliciteren kan vanaf 16 jaar. Jongere gezinsleden vinden in de app juist leer- en groeitips.' });
-    const lft = rtf.groepLeeftijd(sess.p.groep);
+    const lft = rtf.groepLeeftijd(sess.groep);
     const s = findSupplier(b.supplierCode);
     if (!s) return res.status(404).json({ error: 'Bedrijf niet gevonden.' });
     const vac = werving.vacaturesVan(s.code).find(v => v.id === b.vacatureId && v.open);

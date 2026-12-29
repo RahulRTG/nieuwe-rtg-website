@@ -48,7 +48,9 @@ module.exports = (kern) => {
      deurkassa en de barkassa van dezelfde club zijn verschillende kassa's. */
   app.post('/api/supplier/kassa/instel', supplierAuth, (req, res) => {
     const s = req.supplier;
-    const k = kassaVan(s);
+    // alleen een instelling die verandert, hoort in de zaak; kijken doet deze route ook
+    const zet = req.body.modus !== undefined || req.body.retourGrens !== undefined;
+    const k = kassaVan(zet ? s : { kassa: s.kassa && { ...s.kassa } });
     const scherm = req.body.scherm ? k.schermen.find(x => x.id === req.body.scherm) : null;
     if (req.body.modus !== undefined) {
       if (!managerOnly(req, res)) return;

@@ -26,6 +26,7 @@
    valt het onder dezelfde keuring als al het andere. */
 'use strict';
 const { haalBron } = require('./bronophalen');
+const { nooitStil } = require('../../lib/klokbeurt');
 
 /* Hoe vaak er gekeken wordt. Tarieven veranderen niet per uur; dagelijks is
    ruim genoeg en houdt de bron met rust. De ronde is bovendien stil als er
@@ -124,7 +125,7 @@ function maakBijwerken({ regelpakket, opslag, save, nu, log, dekking, fetchImpl 
   function start(interval) {
     if (klok) return klok;
     const ms = Number(interval) > 0 ? Number(interval) : RONDE_MS;
-    klok = setInterval(() => { require('../dienstidentiteit').alsDienst('payroll-bijwerken', ronde).catch(() => {}); }, ms);
+    klok = setInterval(() => nooitStil('payroll', () => require('../dienstidentiteit').alsDienst('payroll-bijwerken', ronde)), ms);
     if (klok.unref) klok.unref();
     return klok;
   }

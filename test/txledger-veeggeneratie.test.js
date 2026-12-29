@@ -182,7 +182,7 @@ test('veeggeneratie: topup van dezelfde bron wacht eveneens op een lopende rijwr
     assert.equal(kant.gelezen, gelezen, 'nog geen topup-lezing vóór fysieke voltooiing');
     assert.equal(ledger.ledgerStartKlaar(), false);
   } finally { hervat.open(); await Promise.all([zet, topup]); }
-  assert.ok(kant.gelezen > gelezen);
+  assert.equal(kant.gelezen, gelezen, 'op PostgreSQL komt er niets uit het grootboek terug (server/db/tx/topup.js)');
   assert.equal(ledger.ledgerStartKlaar(), true);
 });
 

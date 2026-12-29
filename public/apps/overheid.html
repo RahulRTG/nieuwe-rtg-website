@@ -462,6 +462,8 @@ async function laadToeslagen(){
 async function laadRijbewijs(){
   let d; try { d = await api('/api/overheid/rijbewijs'); } catch(e){ return; }
   const r = d.rijbewijs || {};
+  $('#rbVerleng').hidden = !d.rijbewijs;
+  if (!d.rijbewijs) { $('#rbInfo').textContent = d.reden || 'Hier staat geen rijbewijs.'; return; }
   $('#rbInfo').textContent = 'Categorieën: ' + (r.categorieen||[]).join(', ') + ' · geldig tot ' + (r.geldigTot||'·');
 }
 bind('#rbVerleng', 'click', async () => {

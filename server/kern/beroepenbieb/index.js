@@ -13,7 +13,7 @@ const EDITIES = ['Start', 'Basis', 'Plus', 'Compleet', 'Praktijk', 'Compact', 'O
   'Pro', 'Expert', 'Master', 'Atelier', 'Werkplaats', 'Veld', 'Seizoen', 'Editie X', 'Nova', 'Goud'];
 const NIVEAUS = ['Verkenner', 'Starter', 'Leerling', 'Gevorderd', 'Gezel', 'Specialist', 'Vakman', 'Expert', 'Meester', 'Grootmeester'];
 
-const WERELDEN = {
+const WERELDEN = { __proto__: null,
   techniek: { label: 'Technisch & agrarisch', icon: 'gear', beroepen: TECHNIEK_BEROEPEN, soorten: TECHNIEK_SOORTEN },
   zaken: { label: 'Bedrijfsleven', icon: 'werk', beroepen: ZAKEN_BEROEPEN, soorten: ZAKEN_SOORTEN }
 };

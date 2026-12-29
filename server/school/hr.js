@@ -19,12 +19,15 @@ module.exports = (sctx) => {
   const { router, save, rid, nu, schoon, K, eigenVeld, poort, log, personeelVan } = sctx;
 
   const D = (sch) => { if (!sch.hr) sch.hr = {}; return sch.hr; };
+  const leeg = (p) => ({ personeelId: p.id, naam: p.naam, contract: null, bevoegdheden: [], trainingen: [],
+    beschikbaarheid: null, verlof: [], uren: [], gesprekken: [] });
   const dos = (sch, p) => {
     const d = D(sch);
-    if (!d[p.id]) d[p.id] = { personeelId: p.id, naam: p.naam, contract: null, bevoegdheden: [], trainingen: [],
-      beschikbaarheid: null, verlof: [], uren: [], gesprekken: [] };
+    if (!d[p.id]) d[p.id] = leeg(p);
     return d[p.id];
   };
+  // bekijken legt geen dossier aan: van wie nog niets is vastgelegd, is het vel leeg
+  const kijk = (sch, p) => (sch.hr || {})[p.id] || leeg(p);
 
   /* ---------- dossier en contract ---------- */
   router.post('/school/hr/zet', (req, res) => {
@@ -61,7 +64,7 @@ module.exports = (sctx) => {
     const reden = schoon(req.body.reden, 120);
     if (!reden) return res.status(400).json({ error: 'Noteer waarom u dit personeelsdossier opent; dat komt in het journaal.', redenNodig: true });
     log(g.sch, g.p, 'hr-dossier-geopend', p.id, reden);
-    res.json({ ok: true, dossier: dos(g.sch, p) });
+    res.json({ ok: true, dossier: kijk(g.sch, p) });
   });
 
   // het inzagerecht van de medewerker zelf: geen recht 'hr' nodig, wel het
@@ -73,5 +76,5 @@ module.exports = (sctx) => {
     res.json({ ok: true, dossier: d, uitleg: 'Dit is uw eigen dossier. Wat hier staat, staat er ook voor HR.' });
   });
 
-  return { dossierVan: dos };
+  return { dossierVan: dos, dossierKijk: kijk };
 };

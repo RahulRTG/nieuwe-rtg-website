@@ -30,8 +30,8 @@ const { maakToestellen } = require('../server/kern/identiteit/toestellen');
 const grens = require('../server/kern/identiteit/toestelgrens');
 
 function reg() {
-  const db = { data: {} };
-  return { t: maakToestellen({ db, save() {} }), db };
+  const los = require('./lib/los-geheugen')();
+  return { t: maakToestellen(los), db: los.db };
 }
 async function paar() {
   const kp = await webcrypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);

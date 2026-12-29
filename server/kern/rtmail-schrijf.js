@@ -53,7 +53,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto, rtmail, vrij, teamOpAdres
     const k = busVan(adres);
     if (!k) return null;
     const s = maken ? S() : kijk();
-    if (!s.vakken[k]) {
+    if (!Object.hasOwn(s.vakken, k)) { // een zaak kan Constructor heten
       if (!maken) return { handtekening: '', afwezig: null, aliassen: [] };
       s.vakken[k] = { handtekening: '', afwezig: null, aliassen: [], beantwoord: {} };
     }

@@ -23,7 +23,7 @@
   var kop = $('#kassaZin'), aanbod = $('#kassaAanbod'), koper = $('#kassaKoper');
   var open = $('#kassaOpen'), openZin = $('#kassaOpenZin');
   var pasVak = $('#kassaPas'), pasCode = $('#kassaPasCode'), pasBij = $('#kassaPasBij');
-  var gekozen = null, lopend = null;
+  var gekozen = null, lopend = null, bezig = false;
 
   function meld(t) { kop.textContent = t; }
 
@@ -63,13 +63,14 @@
     });
   }
 
-  function laad() {
+  /* `zin` is een uitslag die moet blijven staan; het verse aanbod komt er dan stil onder. */
+  function laad(zin) {
     F.api('/api/festival/producten', { festival: F.staat.fid, editie: F.staat.eid })
       .then(function (r) {
         var lijst = (r.body || {}).producten || [];
         toonAanbod(lijst);
         var p = lijst.filter(function (x) { return x.id === gekozen; })[0];
-        meld(p ? p.naam : 'Kies wat u verkoopt.');
+        meld(typeof zin === 'string' ? zin : p ? p.naam : 'Kies wat u verkoopt.');
       })
       .catch(function () { meld('Geen verbinding.'); });
   }
@@ -83,16 +84,20 @@
   }
 
   function rond(methode, payCode) {
-    if (!lopend) return;
+    if (!lopend || bezig) return;
+    bezig = true;
     F.api('/api/festival/verkoop/rond', { festival: F.staat.fid, editie: F.staat.eid,
       id: lopend.id, methode: methode, payCode: payCode })
       .then(function (r) {
         var b = r.body || {};
+        bezig = false;
         if (!b.ok) {
-          /* De plek is dan al losgelaten door de server; het scherm hoort dat te
-             zeggen en niet stil terug te vallen op "er ging iets mis". */
-          meld(b.error || 'De betaling ging niet door.');
-          if (b.losgelaten) { toonLopend(null); laad(); }
+          /* Is er zeker niets betaald, dan heeft de server de plek al losgelaten;
+             het scherm hoort dat te zeggen. Anders blijft de verkoop hier staan:
+             dezelfde betaalcode maakt haar af. */
+          var zin = b.error || 'De betaling ging niet door.';
+          meld(zin);
+          if (b.losgelaten) { toonLopend(null); laad(zin); }
           return;
         }
         toonLopend(null);
@@ -103,7 +108,10 @@
         koper.value = '';
         laad();
       })
-      .catch(function () { meld('Geen verbinding; er is niets afgerekend.'); });
+      .catch(function () {
+        bezig = false;
+        meld('Geen verbinding. Probeer het opnieuw met dezelfde betaalcode; er wordt niet dubbel afgerekend.');
+      });
   }
 
   $('#kassaForm').addEventListener('submit', function (ev) {
@@ -116,7 +124,7 @@
       product: gekozen, koper: wie })
       .then(function (r) {
         var b = r.body || {};
-        if (!b.ok) { meld(b.error || 'Kon niet vastzetten.'); laad(); return; }
+        if (!b.ok) { laad(b.error || 'Kon niet vastzetten.'); return; }
         toonLopend(b.verkoop);
         laad();
       })
@@ -128,9 +136,13 @@
     rond('rtgpay', $('#kassaPayCode').value.trim().toUpperCase());
   });
   $('#kassaLos').addEventListener('click', function () {
-    if (!lopend) return;
+    if (!lopend || bezig) return;
     F.api('/api/festival/verkoop/los', { festival: F.staat.fid, editie: F.staat.eid, id: lopend.id })
-      .then(function () { toonLopend(null); meld('Losgelaten; de plek is weer vrij.'); laad(); })
+      .then(function (r) {
+        var b = r.body || {};
+        if (!b.ok) { meld(b.error || 'Loslaten ging niet door.'); return; }
+        toonLopend(null); laad('Losgelaten; de plek is weer vrij.');
+      })
       .catch(function () { meld('Geen verbinding.'); });
   });
 

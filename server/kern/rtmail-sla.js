@@ -22,7 +22,7 @@ const adresLaag = require('./rtmail-adres');
 // wat NIET als antwoord telt voor de klok: door de machine geschreven post
 const AUTOMATISCH = ['bevestiging', 'afwezig'];
 // de afspraak per prioriteit, in minuten tot het EERSTE menselijke antwoord
-const NORM_MINUTEN = { urgent: 30, hoog: 120, normaal: 480, laag: 1440 };
+const NORM_MINUTEN = { __proto__: null, urgent: 30, hoog: 120, normaal: 480, laag: 1440 };
 
 module.exports = ({ db, save, rtmail, team }) => {
   const kap = (s, n) => String(s == null ? '' : s).replace(/[<>]/g, '').trim().slice(0, n);

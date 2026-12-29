@@ -1,6 +1,7 @@
 /* Lidgebonden festivalgroepinzage en intern zoeken op groepscode.
    Lezing behoudt de bestaande collectietransactie en codegeldigheid. */
 'use strict';
+const { eigenVeld } = require('../util');
 module.exports = ({ schoon, transactie, editieIn, bak, isLid, toegang, publiek, festivalCollectieLezen }) => {
   /* Alleen een lid ziet de stand; zonderPas blijft een getal, geen aansporing. */
   function groepStand(fid, eid, id, codenaam) {
@@ -8,7 +9,7 @@ module.exports = ({ schoon, transactie, editieIn, bak, isLid, toegang, publiek, 
     return transactie(bron => {
       const e = editieIn(bron, fid, eid);
       if (!e) return { status: 404, error: 'Deze editie bestaat niet.' };
-      const g = bak(e)[String(id || '')];
+      const g = eigenVeld(bak(e), String(id || ''));
       if (!g || g.beeindigd || !isLid(g, wie)) return { status: 404, error: 'Deze groep bestaat niet.' };
       const passen = Object.values(e.passen || {});
       const leden = g.leden.map(l => ({ codenaam: l.codenaam, sinds: l.sinds,

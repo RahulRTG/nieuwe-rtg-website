@@ -12,6 +12,7 @@
    Dit is de orkestrator: de data en het sjabloon wonen in ./bank, de AI-acties
    in ./aiwerk. */
 const { DISCIPLINES, STATUS, PALET, maakConcept } = require('./bank');
+const { demoAan } = require('../demostand');
 
 function maakArchitect({ db, save, crypto, anthropic, schoon }) {
   const scho = schoon || ((v, n) => String(v == null ? '' : v).trim().slice(0, n || 200));
@@ -23,7 +24,7 @@ function maakArchitect({ db, save, crypto, anthropic, schoon }) {
     if (!d().architect || typeof d().architect !== 'object') d().architect = { ontwerpen: [], collecties: [] };
     if (!Array.isArray(d().architect.ontwerpen)) d().architect.ontwerpen = [];
     if (!Array.isArray(d().architect.collecties)) d().architect.collecties = [];
-    if (!d().architect._seed) {
+    if (!d().architect._seed && demoAan()) {
       d().architect._seed = true;
       const demo = [
         { discipline: 'villa', naam: 'Villa Meridiaan', brief: 'Moderne villa aan zee, veel licht, zwevend dakvlak, wellness en zwembad' },

@@ -33,6 +33,7 @@
    pronken maar om mee te KIEZEN: komt hetzelfde feit uit twee bronnen, dan wint
    de hardste, en dat moet ergens staan. */
 const SOORTEN = {
+  __proto__: null,
   register: { hardheid: 4, label: 'Handelsregister',
     uitleg: 'Overgenomen uit een geverifieerde registratie.' },
   document: { hardheid: 3, label: 'Document',

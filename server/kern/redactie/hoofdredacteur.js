@@ -20,7 +20,7 @@ module.exports = (ctx) => {
     const tips = [];
     // wat leeft er bij de leden (Pulse: de trending hashtags van de week)
     const grens = new Date(Date.now() - 7 * 86400000).toISOString();
-    const tel = {};
+    const tel = { __proto__: null };
     for (const p of ((db.data.pulse || {}).posts || [])) {
       if (p.weg || p.verborgen || p.at <= grens) continue;
       for (const t of (p.tags || [])) tel[t] = (tel[t] || 0) + 1;

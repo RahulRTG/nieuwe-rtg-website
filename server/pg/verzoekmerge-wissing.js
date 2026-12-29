@@ -13,7 +13,8 @@
    en de twee verschillende velden raakten.
 
    EEN GETAL DAT BEIDE KANTEN EVENVEEL VERANDERDEN, BOTST OOK. Twee stukken terug in de verkoop is
-   twee erbij, en gelijk aan elkaar zien ze eruit als een.
+   twee erbij, en gelijk aan elkaar zien ze eruit als een. Onderaan staat waar dat voor een gewoon
+   verzoek ook geldt.
 
    EEN LOGBOEK DAT AAN ELKAAR HANGT (lib/keten.js: elke regel draagt het zegel van de vorige) is
    geen lijst om rijen in te passen. Wat de wissing erin schreef, wordt opnieuw geschreven boven
@@ -26,23 +27,12 @@
    een verzoek dat hem nog zag en pas na haar landt. Daar staat hij dan weer. */
 'use strict';
 
-const { itemSleutel } = require('../db/merge');
 const { voegVeilig, conflict } = require('./verzoekmerge');
+const { NUMMERS, uniek, naarInhoud, getalAnders } = require('./verzoektelling');
 const heelnaam = require('../lib/heelnaam');
 const keten = require('../lib/keten');
 
 const json = (v) => JSON.stringify(v);
-const veld = (naam) => (rij) => rij && typeof rij === 'object' && typeof rij[naam] === 'string' && rij[naam] ? rij[naam] : null;
-const NUMMERS = [itemSleutel, veld('ref'), veld('code')];
-const uniek = (lijst, nummer) => {
-  const gezien = new Set(lijst.map(nummer));
-  return gezien.size === lijst.length && !gezien.has(null);
-};
-/* Zonder eigen nummer heet een rij naar zijn inhoud; de tweede die precies gelijk is, is "de tweede". */
-function naarInhoud(lijst) {
-  const keer = new Map();
-  return lijst.map((rij) => { const j = json(rij), n = keer.get(j) || 0; keer.set(j, n + 1); return j + '#' + n; });
-}
 
 /* Alleen bijschrijven: onder haar nieuwe regels staat nog precies wat zij las. Een vol logboek liet
    daarbij zijn oudste regels vallen, en dat doet het nu weer. */
@@ -53,11 +43,6 @@ function ketenNaWissing(b, ons, hun) {
   const uit = hun.slice();
   for (const { hash, vorige, nr, ...regel } of ons.slice(0, n).reverse()) keten.noteerIn(uit, regel, oud < b.length ? ons.length : 0);
   return uit;
-}
-
-function getalAnders(a, b) {
-  if (typeof b === 'number') return typeof a === 'number' && a !== b;
-  return !!a && !!b && typeof a === 'object' && typeof b === 'object' && Object.keys(b).some((k) => getalAnders(a[k], b[k]));
 }
 
 /* `b` is wat de wissing las, `ons` wat zij ervan maakte, `hun` wat er nu staat. Geeft de lijst, of

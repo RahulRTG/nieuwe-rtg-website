@@ -67,18 +67,18 @@ module.exports = (ctx) => {
      gegevens er lagen. */
   function werkKaart() {
     const rij = vacatures();
-    const perWijk = {};
+    const perWijk = { __proto__: null };
     for (const v of rij) {
       const wijk = geo.pad(v.gebied).find(g => g.niveau === 'wijk');
       const naam = wijk ? wijk.naam : 'onbekend';
-      const r = perWijk[naam] || (perWijk[naam] = { wijk: naam, gebied: wijk ? wijk.id : null, vacatures: 0, bedrijven: 0, functies: {} });
+      const r = perWijk[naam] || (perWijk[naam] = { wijk: naam, gebied: wijk ? wijk.id : null, vacatures: 0, bedrijven: 0, functies: { __proto__: null } });
       r.vacatures++;
       r.functies[v.func] = (r.functies[v.func] || 0) + 1;
     }
     for (const b of bedrijven()) {
       const wijk = geo.pad(b.gebied).find(g => g.niveau === 'wijk');
       const naam = wijk ? wijk.naam : 'onbekend';
-      const r = perWijk[naam] || (perWijk[naam] = { wijk: naam, gebied: wijk ? wijk.id : null, vacatures: 0, bedrijven: 0, functies: {} });
+      const r = perWijk[naam] || (perWijk[naam] = { wijk: naam, gebied: wijk ? wijk.id : null, vacatures: 0, bedrijven: 0, functies: { __proto__: null } });
       r.bedrijven++;
     }
     return Object.values(perWijk).sort((a, b) => b.vacatures - a.vacatures);
@@ -96,7 +96,7 @@ module.exports = (ctx) => {
   function tekorten() {
     const rij = vacatures();
     const lijst = beroepBron ? beroepBron() : [];
-    const per = {};
+    const per = { __proto__: null };
     const zonder = [];
     for (const v of rij) {
       const tekst = String(v.func || '').toLowerCase();

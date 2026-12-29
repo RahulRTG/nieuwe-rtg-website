@@ -27,11 +27,11 @@
    bestaat al (RTG Veilig) en hoort hier niet nagebouwd te worden. */
 'use strict';
 
-const BEVESTIG_NA = {
+const BEVESTIG_NA = { __proto__: null,
   aankomst: ['aangekomen', 'ingestapt', 'rijdt', 'voltooid', 'afgerekend', 'incident'],
   aflevering: ['voltooid', 'afgerekend']
 };
-const PROBLEMEN = Object.freeze({
+const PROBLEMEN = Object.freeze({ __proto__: null,
   'niet-aangekomen': 'De chauffeur meldde aankomst, maar is er niet.',
   'ander-voertuig': 'Er staat een ander voertuig dan aangekondigd.',
   'andere-chauffeur': 'Er komt een andere chauffeur dan aangekondigd.',

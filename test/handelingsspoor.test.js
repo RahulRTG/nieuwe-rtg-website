@@ -225,6 +225,18 @@ test('een lid ziet zijn EIGEN handelingen en niet die van een ander', () => {
   assert.ok(!JSON.stringify(eigen.regels).includes('/api/b'), 'niets van een ander');
 });
 
+test('leg: een geweigerde poging krijgt een eigen regel in dezelfde keten, en het lid ziet hem', () => {
+  const o = maak();
+  const req = nepReq({ sessie: { key: 'user-1' }, pad: '/api/mijn/herstelkanaal/telefoon' });
+  doe(o.spoor, req, (q, r) => { o.spoor.leg(q, 'herstelkanaal-geweigerd', { reden: 'wachtwoord' }); r.status(403).json({ error: 'nee' }); });
+  doe(o.spoor, nepReq({ sessie: { key: 'user-1' }, pad: '/api/a' }), (q, r) => r.status(200).json({ ok: true }));
+  const { regels, totaal } = o.spoor.beeld({ over: 'user-1' });
+  assert.equal(totaal, 2);
+  assert.deepEqual(regels.map(r => r.wat || r.pad), ['/api/a', 'herstelkanaal-geweigerd']);
+  assert.equal(regels[1].reden, 'wachtwoord'); assert.equal(regels[1].status, 0);
+  assert.equal(keten.verifieer(o.rij()).ok, true, 'de regel hangt in de keten');
+});
+
 test('de ketenstand gaat over het HELE spoor, niet over de selectie', () => {
   const o = maak();
   doe(o.spoor, nepReq({ sessie: { key: 'user-1' } }), (q, r) => r.status(200).json({ ok: true }));

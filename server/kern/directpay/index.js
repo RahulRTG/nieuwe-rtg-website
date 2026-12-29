@@ -45,7 +45,7 @@ function maakDirectpay(ctxIn) {
     throw new Error('directpay: de transactie-index ontbreekt (' + ontbreekt.join(', ') +
       '). Zonder die hulpjes worden betalingen niet geindexeerd en valt de staart stil weg.');
 
-  const { db, save, crypto, findSupplier, betaal, betaalWaarheid, notify, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, logActivity,
+  const { db, save, crypto, findSupplier, betaal, betaalWaarheid, bewerkCollectie, notifySupplier, sseToSupplier, sseToCustomer, sseToOffice, logActivity,
     directBetalingMetRef, directBetalingenVanKlant, directBetalingenVanZaak, directBetalingenVoegToe,
     betaalVerzoekMetRef, betaalVerzoekenVoorCodenaam, betaalVerzoekenVanZaak, betaalVerzoekenVoegToe } = ctxIn;
   const nuMs = rtgKlok.nu;
@@ -61,49 +61,27 @@ function maakDirectpay(ctxIn) {
   const centenVan = (v) => { const n = Math.round(Number(v)); return Number.isFinite(n) ? n : NaN; };
 
   /* Idempotentie voor het MAKEN van een betaalverzoek (TAKEN.md 4.60). Het
-     AFREKENEN had het al, via idemZoek/idemBewaar hieronder; het aanmaken niet,
+     AFREKENEN had het al, via idemZoek hieronder; het aanmaken niet,
      en daar kost een dubbeltik echt geld: twee verzoeken van hetzelfde bedrag
      kan de gast allebei betalen. Dezelfde module als RTG Pay en RTG Bank, met
      een eigen store zodat de sleutelruimtes gescheiden blijven. */
   const metIdem = require('../../lib/idem')({ d: () => db.data, save, naam: 'dpIdem', bijeen: db.bijeen });
 
-  /* O(1)-index op de idempotentiesleutel: het dubbeltik-antwoord hoeft niet
-     door tweehonderdduizend betalingen te scannen. Lui opgebouwd uit de
-     opgeslagen data, daarna bij elke insert bijgehouden. */
-  let idemIndex = null; // idemSleutel -> betaling
-  function idemZoek(sleutel) {
-    if (!idemIndex) {
-      idemIndex = new Map();
-      for (const b of eigen.bak('directBetalingen')) if (b.idem) idemIndex.set(b.idem, b);
-    }
-    return sleutel ? (idemIndex.get(sleutel) || null) : null;
-  }
+  /* DE HERHAALSLEUTEL STAAT OP DE BETALING ZELF, en wordt in de lijst van DIT verzoek opgezocht: per lid al
+     geindexeerd (de transactie-index), dus geen scan. Zo is "al betaald" altijd iets wat werkelijk geboekt is,
+     op welke server en in welk verzoek ook. Een eigen kaart in het geheugen van het proces weet dat niet. */
+  const idemZoek = (sleutel, key) => (sleutel && directBetalingenVanKlant(key).find((b) => b.idem === sleutel)) || null;
+  /* Dezelfde vraag aan wat NU vaststaat: een andere server kan hem zojuist hebben geboekt. Verandert niets. */
+  const idemVast = async (sleutel) => (!bewerkCollectie ? null : bewerkCollectie({ directBetalingen: 'lijst' }, (kast) => {
+    const b = kast.directBetalingen.find((x) => x.idem === sleutel);
+    return b ? { ...b } : null;
+  }));
   /* DEZELFDE VOORZIENING VOOR BETAALVERZOEKEN, en die ontbrak. Een betaling
      was al dubbeltik-vast; een VERZOEK om te betalen niet, dus twee keer op
      "stuur" drukken zette er twee bij de klant -- gemeten met npm run idemproef
-     (TAKEN 3.8). Aparte index, want het zijn aparte lijsten; zelfde vorm, zodat
-     er niet twee manieren ontstaan om hetzelfde te doen. */
-  let verzoekIdemIndex = null;
-  function verzoekIdemZoek(sleutel) {
-    if (!verzoekIdemIndex) {
-      verzoekIdemIndex = new Map();
-      for (const v of eigen.bak('betaalVerzoeken')) if (v.idem) verzoekIdemIndex.set(v.idem, v);
-    }
-    return sleutel ? (verzoekIdemIndex.get(sleutel) || null) : null;
-  }
-  function verzoekIdemBewaar(v) {
-    if (!v.idem) return;
-    verzoekIdemZoek(null);
-    verzoekIdemIndex.set(v.idem, v);
-    if (verzoekIdemIndex.size > 250000) { verzoekIdemIndex = null; verzoekIdemZoek(null); }
-  }
-
-  function idemBewaar(b) {
-    if (!b.idem) return;
-    idemZoek(null); // index bestaat zeker
-    idemIndex.set(b.idem, b);
-    if (idemIndex.size > 250000) { idemIndex = null; idemZoek(null); } // hersynchroniseer met de gecapte lijst
-  }
+     (TAKEN 3.8). Dezelfde vorm als hierboven, per zaak: de sleutel van een
+     verzoek hangt aan de zaak en niet aan de medewerker. */
+  const verzoekIdemZoek = (sleutel, code) => (sleutel && betaalVerzoekenVanZaak(code).find((v) => v.idem === sleutel)) || null;
 
   /* Tempolimiet per lid: hooguit 12 betaalpogingen per minuut. Een herhaalde
      idempotente tik telt niet mee (die geeft gewoon het bestaande resultaat
@@ -127,6 +105,8 @@ function maakDirectpay(ctxIn) {
     if (!o[code]) o[code] = { som: 0, aantal: 0, uitbetaald: 0 };
     return o[code];
   }
+  // dezelfde teller om te bekijken; pas een echte ontvangst (./bevestigd.js) legt hem aan
+  const ledgerStand = (code) => eigen.kijk('directOntvangsten')[code] || { som: 0, aantal: 0, uitbetaald: 0 };
 
   function publiek(b) {
     return { ref: b.ref, supplierCode: b.supplierCode, supplierName: b.supplierName, bedrag: b.bedrag,
@@ -146,8 +126,8 @@ function maakDirectpay(ctxIn) {
   }
 
   // de gedeelde ctx voor de deelbestanden
-  const ctx = { db, save, crypto, betaal, betaalWaarheid, ensure, centenVan, id, schoon, nu, nuMs, ledger, publiek,
-    idemZoek, idemBewaar, verzoekIdemZoek, verzoekIdemBewaar, tempoOk, findSupplier, notify, notifySupplier, logActivity,
+  const ctx = { db, save, crypto, betaal, betaalWaarheid, ensure, centenVan, id, schoon, nu, nuMs, ledger, ledgerStand, publiek,
+    idemZoek, idemVast, verzoekIdemZoek, tempoOk, findSupplier, notifySupplier, logActivity,
     sseToSupplier, sseToCustomer, sseToOffice, MIN_CENTEN, MAX_CENTEN,
     directBetalingMetRef, directBetalingenVanKlant, directBetalingenVanZaak, directBetalingenVoegToe,
     betaalVerzoekMetRef, betaalVerzoekenVoorCodenaam, betaalVerzoekenVanZaak, betaalVerzoekenVoegToe };

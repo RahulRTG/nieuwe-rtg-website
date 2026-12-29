@@ -9,6 +9,7 @@
 'use strict';
 
 const { heeftBestuur, relatieActief } = require('./oordeel');
+const { kanSleutel } = require('../util');
 
 /* Een persoon is een sleutel met een wereld ervoor (de regel van
    kern/vakbewijs.js: een kale naam hoort bij twee mensen). `systeem:` is
@@ -26,7 +27,7 @@ function eisPersoon(k, wat) {
   return k;
 }
 function eisId(x, wat) {
-  if (typeof x !== 'string' || !ID.test(x)) weiger((wat || 'id') + ' ontbreekt of is ongeldig', 400);
+  if (typeof x !== 'string' || !ID.test(x) || !kanSleutel(x)) weiger((wat || 'id') + ' ontbreekt of is ongeldig', 400);
   return x;
 }
 function eisOrg(st) {

@@ -13,10 +13,11 @@
    beide kanten evenveel veranderden daarom ook. Een collectie die er nog helemaal niet was telt
    niet mee: beide servers zetten dan dezelfde beginstand klaar.
 
-   `wissing` geeft alleen ./verzoekmerge-wissing.js mee; daar staat wat die meer mag, en wat niet. */
+   `wissing` geven ./verzoekmerge-wissing.js (wat een wissing meer mag, en wat niet) en ./verzoektelling.js
+   (welk gelijk getal bij een gewoon verzoek toch botst) mee. */
 'use strict';
 
-const { itemSleutel, soort } = require('../db/merge');
+const { itemSleutel, soort, volgorde } = require('../db/merge');
 const { exactNodig } = require('../db/voorcheck');
 const json = v => JSON.stringify(v);
 
@@ -32,13 +33,13 @@ function getalVeranderd(base, nu) {
   return !!nu && typeof nu === 'object' && Object.keys(nu).some(k => getalVeranderd(base == null ? undefined : base[k], nu[k]));
 }
 
+/* Zonder `wissing`; een verzoek geeft de regel van ./verzoektelling.js mee, die per rij kijkt. */
+const isGeheel = pad => !/[.[]/.test(String(pad || ''));
+const geldTelde = (base, ons, pad) => !(base === undefined && isGeheel(pad)) && json(ons) !== json(base) &&
+  isGeld(pad) && getalVeranderd(base, ons);
+
 function voegVeilig(base, ons, hun, pad, wissing) {
-  if (json(ons) === json(hun)) {
-    const heleCollectieNieuw = base === undefined && !/[.[]/.test(String(pad || ''));
-    const telde = wissing ? wissing.telde(base, ons)
-      : !heleCollectieNieuw && json(ons) !== json(base) && isGeld(pad) && getalVeranderd(base, ons);
-    return telde ? conflict(pad) : ons;
-  }
+  if (json(ons) === json(hun)) return (wissing ? wissing.telde : geldTelde)(base, ons, pad) ? conflict(pad) : ons;
   if (json(ons) === json(base)) return hun;
   if (json(hun) === json(base)) return ons;
 
@@ -59,16 +60,15 @@ function voegVeilig(base, ons, hun, pad, wissing) {
   const b = base || [];
   const lijst = wissing && wissing.lijst(b, ons, hun, pad, (x, y, z, p) => voegVeilig(x, y, z, p, wissing));
   if (lijst) return lijst;
-  const keybaar = [b, ons, hun].every(a => Array.isArray(a) && a.every(x => itemSleutel(x) != null));
-  if (!keybaar) return conflict(pad);
   const kaart = a => new Map(a.map(x => [itemSleutel(x), x]));
-  const mb = kaart(b), mo = kaart(ons), mt = kaart(hun), uit = [];
-  const sleutels = new Set([...mb.keys(), ...mo.keys(), ...mt.keys()]);
-  for (const k of sleutels) {
+  const mb = kaart(b), mo = kaart(ons), mt = kaart(hun), rijen = new Map();
+  // Een rij zonder nummer, of twee met hetzelfde: dan is niet te zeggen welke bij welke hoort.
+  if ([[b, mb], [ons, mo], [hun, mt]].some(([a, m]) => m.size !== a.length || m.has(null))) return conflict(pad);
+  for (const k of new Set([...mb.keys(), ...mo.keys(), ...mt.keys()])) {
     const waarde = voegVeilig(mb.get(k), mo.get(k), mt.get(k), (pad || 'lijst') + '[' + k + ']', wissing);
-    if (waarde !== undefined) uit.push(waarde);
+    if (waarde !== undefined) rijen.set(k, waarde);
   }
-  return uit;
+  return volgorde(mb, mo, mt, rijen);
 }
 
 module.exports = { voegVeilig, conflict };

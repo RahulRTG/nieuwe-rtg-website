@@ -30,7 +30,7 @@ const isDatum = (d) => /^\d{4}-\d{2}-\d{2}$/.test(String(d || ''));
 
 /* De soorten waarvoor een mandaat kan bestaan. Bewust een gesloten lijst: een
    mandaat voor "alles" is geen mandaat. */
-const SOORTEN = Object.freeze({
+const SOORTEN = Object.freeze({ __proto__: null,
   btw: 'Aangifte omzetbelasting',
   loonheffing: 'Aangifte loonheffingen'
 });

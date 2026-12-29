@@ -23,7 +23,7 @@ const { bron: maakBron, sterkste } = require('./bron');
    Wie een soort toevoegt doet dat HIER: ./entiteit.js en ./graaf.js lezen deze
    tabel, en een soort die daar wel wordt gezet maar hier niet staat, zou een
    tweede lijst zijn (LAT-regel 4). */
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   naam:           { meervoud: false, label: 'Statutaire naam' },
   handelsnaam:    { meervoud: true,  label: 'Handelsnaam' },
   rechtsvorm:     { meervoud: false, label: 'Rechtsvorm' },

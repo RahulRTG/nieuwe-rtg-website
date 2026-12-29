@@ -32,7 +32,7 @@ module.exports = (kern) => {
     return true;
   };
   const spoor = (req, wat, extra) => {
-    try { if (handelingsspoor) handelingsspoor.leg(req.session.key, wat, extra || {}); } catch (e) {}
+    try { if (handelingsspoor) handelingsspoor.leg(req, wat, extra); } catch (e) {}
   };
 
   /* ------------------------------------------------------------------------
@@ -67,7 +67,7 @@ module.exports = (kern) => {
     const bestaand = req.session.sessieContext && req.session.sessieContext.sleutelbinding;
     const jwkNieuw = schoneJwk(req.body.jwk);
     if (bestaand && bestaand.keyRef && (!jwkNieuw || idVan(jwkNieuw) !== bestaand.keyRef)) {
-      spoor(req, 'toestel-herbinding-geweigerd', {});
+      spoor(req, 'toestel-herbinding-geweigerd');
       return res.status(409).json(HERBINDING);
     }
 

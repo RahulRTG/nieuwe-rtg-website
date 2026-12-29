@@ -1,13 +1,14 @@
 /* Commit-na-regie van een Magnaat-teamkamer: publiceer pas na een geslaagde
    opslagtransactie en houd alle publieke methoden op hetzelfde slotcontract. */
 'use strict';
+const { eigenVeld } = require('./util');
 
 module.exports = H => {
   const { sseToCustomer, staat, tekst, publiek, metActueleStaat,
     maakBinnen, deelnemenBinnen, mijnBinnen, codeBinnen, acties } = H;
   function seinNaCommit(kamerId) {
     if (typeof sseToCustomer !== 'function') return;
-    const kamer = staat().kamers[tekst(kamerId, 100)];
+    const kamer = eigenVeld(staat().kamers, tekst(kamerId, 100));
     if (!kamer) return;
     const data = { scope: 'magnaat-teamkamer', id: kamer.id, revisie: kamer.revisie,
       status: kamer.status, kamer: publiek(kamer, kamer.hostKey, true) };

@@ -4,7 +4,7 @@
    track:<uitgave-id>. Geen populariteitsrangorde en geen oneindige lijst. */
 'use strict';
 
-const VORMEN = { track: 'Muziek', video: 'Video', clip: 'Korte video', live: 'Live' };
+const VORMEN = { __proto__: null, track: 'Muziek', video: 'Video', clip: 'Korte video', live: 'Live' };
 const vanAudiobestand = require('./audiobestand');
 
 /* Het id is één string zodat hij door een URL, een bibliotheekrij en een

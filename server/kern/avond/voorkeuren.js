@@ -33,7 +33,7 @@
    standaard is overal 'nooit' behalve toegankelijkheid: dat is de enige waar
    niet-delen de gast schaadt in plaats van beschermt (een zaak die niet weet
    dat er een rolstoel komt, zet je aan een tafel waar je niet bij kunt). */
-const SOORTEN = {
+const SOORTEN = { __proto__: null,
   tafel: { label: 'Tafelvoorkeur', uitleg: 'Rond, terras, rustige hoek, bij het raam.', standaard: 'gevraagd' },
   drank: { label: 'Drankvoorkeur', uitleg: 'Bruiswater zonder ijs, rode wijn, geen alcohol.', standaard: 'gevraagd' },
   sfeer: { label: 'Sfeer', uitleg: 'Rustig, levendig, geschikt om te werken.', standaard: 'gevraagd' },
@@ -41,6 +41,8 @@ const SOORTEN = {
   gelegenheid: { label: 'Gelegenheden', uitleg: 'Verjaardag, jubileum. Alleen als je dat wilt.', standaard: 'nooit' }
 };
 const STANDEN = ['nooit', 'gevraagd', 'altijd'];
+
+const { eigenVeld, kanSleutel } = require('../util');
 
 module.exports = ({ db, save, schoon, zorgVoor }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/avond/voorkeuren', bezit: { gastVoorkeuren: 'kaart' } });
@@ -75,7 +77,7 @@ module.exports = ({ db, save, schoon, zorgVoor }) => {
   function zetVoorZaak(key, zaakcode, standen) {
     const v = van(key);
     const code = schoon(zaakcode, 30);
-    if (!code) return { status: 400, error: 'Voor welke zaak?' };
+    if (!code || !kanSleutel(code)) return { status: 400, error: 'Voor welke zaak?' };
     const uit = {};
     const geweigerd = [];
     for (const [id, stand] of Object.entries(standen || {})) {
@@ -99,7 +101,7 @@ module.exports = ({ db, save, schoon, zorgVoor }) => {
   }
 
   const standVoor = (v, id, zaakcode) => {
-    const uitz = (v.perZaak || {})[zaakcode] || {};
+    const uitz = eigenVeld(v.perZaak, zaakcode) || {};
     return uitz[id] || v.delen[id] || 'nooit';
   };
 

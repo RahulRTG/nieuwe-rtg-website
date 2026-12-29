@@ -62,7 +62,7 @@ module.exports = ({ basis: B, crypto }) => {
     return { ok: true, actor: a, bevoegdheden: {
       voorcontroleren: a.rol === 'controleur', publiceren: a.rol === 'publicist',
       aanpassingVragen: true, intrekken: a.rol === 'publicist'
-    }, releaseModel: 'vier-ogen-v2', bedrijven: Object.values(B.staat().bedrijven).map(t => ({ code: t.code, naam: t.naam, type: t.type, stad: t.stad,
+    }, releaseModel: 'vier-ogen-v2', bedrijven: Object.values(B.kijk().bedrijven).map(t => ({ code: t.code, naam: t.naam, type: t.type, stad: t.stad,
       fase: t.fase, versie: t.versie, gereedheid: B.gereedheid(t), beoordeling: t.beoordeling, gepubliceerd: t.gepubliceerd && t.gepubliceerd.meta || null,
       audit: t.audit.slice(0, 8) })).sort((a, b) => (a.fase === 'wacht-op-rtg' ? -1 : 1) - (b.fase === 'wacht-op-rtg' ? -1 : 1)) };
   }
@@ -115,7 +115,7 @@ module.exports = ({ basis: B, crypto }) => {
     return { ok: true, bedrijf: boardroomLijst(a).bedrijven.find(x => x.code === code) };
   }
   function publiekeWereld() {
-    const bedrijven = Object.values(B.staat().bedrijven).filter(t => t.gepubliceerd).map(t => {
+    const bedrijven = Object.values(B.kijk().bedrijven).filter(t => t.gepubliceerd).map(t => {
       const x = B.kopie(t.gepubliceerd.snapshot), actief = B.relatiesVoor(t.code).filter(r => r.status === 'actief');
       /* De wereldkaart krijgt een snelle cataloguskaart en nooit het complete
          bedrijfsmodel. De server bewaart de volledige bevroren momentopname en

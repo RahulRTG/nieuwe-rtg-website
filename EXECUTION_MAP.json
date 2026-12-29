@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T00:42:31.187Z",
-   "commit": "419cc684a",
+   "op": "2026-12-29T00:58:59.915Z",
+   "commit": "61c8ed07b",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -6822,7 +6822,7 @@
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "0003f2a1f02cd9ef",
+  "ROUTEBRON.json": "e0cecb112e8d9730",
   "IDEMPROEF.json": "cdea38e559d809d0",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -20235,7 +20235,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal-meelezen.js",
-    "regel": 95,
+    "regel": 94,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21380,7 +21380,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal-meelezen.js",
-    "regel": 64,
+    "regel": 63,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -21393,7 +21393,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/school/lesmateriaal-meelezen.js",
-    "regel": 75,
+    "regel": 74,
     "samengesteld": false
    },
    "herhaling": "ongemeten",

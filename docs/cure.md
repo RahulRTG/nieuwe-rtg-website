@@ -923,3 +923,17 @@ foutvariant is daarmee niet bewezen. Gemeten commits zijn geen kalenderduur,
 onafhankelijke waarnemingen of voorspelling van toekomstige betrouwbaarheid.
 Dit is een begrensde bouwsteen voor evolutionair leren, geen autonome
 regelkwalificatie, onafhankelijke goedkeuring of bewezen langetermijneffect.
+
+De eerste 23 historieproeven gaven acht fouten op de oude implementatie.
+Na uitbreiding slagen 113 gecombineerde historie-, vergelijkings-,
+transformatie-, retirement- en semantiekproeven op Node 26.15.1. Gerichte
+mutatie: 24 historieproeven groen, drie assertiefouten wanneer gedeeltelijke
+kolommen toch herstelkennis opleveren, opnieuw 24 groen na herstel. De
+bronbinding en logs staan bij de bestaande mutatieregistratie.
+
+De extern gemergede registeractualisatie #829 is vervolgens overgenomen van
+`cf8fc2ef9cd863528ce81ee273fb938e01c22a0f`. Alleen de gegenereerde lezersstempel
+botste met deze ontwikkeltak; de lezersmeting wordt opnieuw afgeleid. De
+normadministratie van main blijft ongewijzigd. Deze integratie vereist opnieuw
+kandidaatbinding en voorbereiding; eerdere groene rondes gelden niet als
+bewijs voor de nieuwe kandidaat.

@@ -41,6 +41,18 @@ verwijderd en blijft één keer bestaan, met behoud van de publieke interface.
 Logs: `.release/rahul-universal/formulierpoort-*` en `ci-d50-*`.
 Volledige kandidaat-CI, performance en onafhankelijke releasekwalificatie open.
 
+Mutatievervolg op `9a567ed97`: vier gerichte mutanten gevangen, vier baselines
+en vier herstelruns groen, nul skips. Getroffen grenzen: conciërgebereik,
+strikte formulieruitslag, domeinfout als succes en onbekende tooluitvoering.
+De bestaande mutatiemotor heeft de vier nieuwe testbestanden vastgelegd in
+MUTATIES.json, met kandidaat-, bron-, test- en bewijsbinding. Geen handmatig
+succesvinkje. De eerste ronde werd terecht niet aanvaard omdat expectedFailure
+naar de testnaam verwees in plaats van naar de assertiediagnose; de herhaling
+gebruikt concrete assertieberichten. Beide rondes blijven lokaal beschikbaar.
+Bewijsmap van de geaccepteerde ronde: `../rahul-mutation-evidence-formulier-asserties`.
+Dit toont gevoeligheid voor deze vier fouten, geen volledige mutatiedekking
+of onafhankelijk beheerd security-examen.
+
 ### Office-documentinhoud passeert de bestaande modeluitgang
 
 Basis `1a9807299`. Onderzoek naar aanvullende zakelijke documentkoppelingen

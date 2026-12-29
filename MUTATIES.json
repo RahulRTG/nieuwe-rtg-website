@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-28T21:03:59.119Z",
-    "commit": "06021b518",
+    "op": "2026-12-29T08:54:15.810Z",
+    "commit": "9a567ed97",
     "boomVuil": false,
-    "boomAnders": 1,
+    "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.24.0"
+    "node": "v24.18.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -23501,6 +23501,36 @@
       "gezakt": 1,
       "geprobeerd": 6
     },
+    "stuur-concierge.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/beleid-lezen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 6,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuur-concierge.test.js.evidence.json",
+        "sha256": "083fe13e2602d198bd8294edc1aaaa91c17bf1805e48faacde1d7f2edbb61cc8",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "dafc1fc53629efb23caafb24f998fe52607d7b28e1a1819fe78be5a4346df7ff",
+        "testSha256": "404450c75676b10932463c6bb6f7281956b6356fc457e98c504ca7e8c0193374"
+      }
+    },
+    "stuur-documentclassificatie.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuur-documentclassificatie.test.js.evidence.json",
+        "sha256": "1df8c65f347f51989f29e795c039657d5673a7e921cc1c49f5265f9602573d09",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "d5a5ffd93b27062c1eb4247fad1d2fb5e6a7ea2e582ee487143f82ebbbc7026b",
+        "testSha256": "fc3610f84a05413b97081e7e373e835e8bf69cf2a711389e013e5ed9801e2435"
+      }
+    },
     "stuur-gevolg.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -23540,6 +23570,21 @@
       "gezakt": 4,
       "geprobeerd": 1
     },
+    "stuur-ontvangst.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/bon.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 2,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuur-ontvangst.test.js.evidence.json",
+        "sha256": "7d92364266839d309c64843ceaeb94452374a2f34340b16b56656e29c93b2cb1",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "78d062f82e2b47733df9ef14ff2a5957a1e36150321cdb17274677ed863c0d4d",
+        "testSha256": "f97649ca5cdf69ba12d7209f830e7336e6a34594a89ef72f2ea28a115e6b7367"
+      }
+    },
     "stuur-plan.test.js": {
       "soort": "puur",
       "staat": "gezakt",
@@ -23570,6 +23615,21 @@
       "operator": "liegpoort /api/",
       "gezakt": 9,
       "scherp": "gezakt"
+    },
+    "stuurlus-grenzen.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/lusstap.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 1,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-formulier-asserties/stuurlus-grenzen.test.js.evidence.json",
+        "sha256": "cb390e8d7614863a68bec1f68645862fdbc668b8488908e7a2ee8a743da90285",
+        "commit": "9a567ed97f149255dfb97b00be02d81b7455993e",
+        "sourceSha256": "3fd563109293204008504cf5a848a3239fab34a1c16aadace715e8f6e6f6a7e2",
+        "testSha256": "f740e18478dd9cbde7db3862f8b08e57a4e84f43cbfca55aaef413d219617dc2"
+      }
     },
     "stuurlus-voltooiing.test.js": {
       "soort": "puur",

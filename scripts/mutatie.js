@@ -642,6 +642,14 @@ const EIGEN_MODULE = new Map([
   ['leeszonderopruimen.test.js', ['server/kern/mediaos/samen.js', 'server/kern/commerce/mand.js', 'server/kern/commercie/capgezondheid.js', 'server/kern/leren.js']],
   ['leeszonderscheppen-verse-database.test.js', ['server/kern/groothandel.js', 'server/kern/werkvenster.js', 'server/kern/magnaat-partnerstudio-basis.js', 'server/school/verbonden.js']],
   ['voorouderslot.test.js', ['server/lib/voorouderslot.js', 'server/kern/afdelingshotel.js']],
+  // Een echte crash halverwege een upload of een wisopdracht. Wat de volgende start goedmaakt is het wiswerk, niet /api/.
+  ['kyc-upload-crash-herstart.test.js', ['server/verificatie-wiswerk.js']],
+  ['kyc-wiswerk-herstart.test.js', ['server/verificatie-wiswerk.js']],
+  // Haalt een pagina op en het scriptblok waar zij naar verwijst.
+  ['scriptblok-http.test.js', ['server/middleware/scriptafsplitsing.js']],
+  // Vragen in een kindproces of een datamap een verse installatie is.
+  ['sqlite-brontoelating.test.js', ['server/db/sqlite-bron.js']],
+  ['proefmap.test.js', ['server/db/sqlite-bron.js']],
   // De dag op een factuur, in de boeken en in de aangifte: een kalender.
   ['factuurdag-nacht.test.js', ['server/kern/tijdzone.js', 'server/kern/fiscaal/maandomzet.js', 'server/kern/fiscaal/btwaangifte.js']],
   // Laadt zijn onderwerp in een kindproces via een codestring, dus de

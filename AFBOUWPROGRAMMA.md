@@ -53,7 +53,10 @@ op `800b3e31b`: alle achttien broncontroles groen; registerbatch 843/844 met é�
 achterlopende Experience-bronhash door het vernieuwde appbeeld. De twee aparte
 registerreeksen 9/9 en 8/8 groen. Na canonieke regeneratie verandert uitsluitend
 de bronhash; 17 gerichte Experience-tests groen, nul skips. Volledige voorbereiding
-wordt op de gecorrigeerde kandidaat herhaald; remote CI blijft open.
+kon op `00939945e` niet starten: het gedeelde hostslot is opnieuw bezet door
+een andere actieve werkboom. Slot niet omzeild. De bekende registerafwijking is
+gericht hersteld, maar de laatste kandidaat is nog niet volledig VOORBEREID.
+Remote CI en onafhankelijke releasekwalificatie blijven open.
 
 ### Planstappen en aanroepen eerlijk onderscheiden — vervolg op d4ae09976
 

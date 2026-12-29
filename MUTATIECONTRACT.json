@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T05:32:50.082Z",
-  "commit": "7fd212140",
+  "op": "2026-12-29T06:49:30.956Z",
+  "commit": "4e8941109",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
@@ -10,21 +10,21 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5686,
-  "geclassificeerd": 5686,
+  "totaal": 5694,
+  "geclassificeerd": 5694,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3135,
-   "NOT_APPLICABLE": 1410,
-   "PROTECTED": 868,
+   "NOT_APPLICABLE": 1412,
+   "PROTECTED": 874,
    "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2624,
+  "vastgesteldDoorMens": 2632,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4687,
+   "AUTHENTICATED": 4688,
    "PUBLIC": 87,
-   "OBJECT_SCOPED": 847,
-   "(niet af te leiden -- vraagt een verklaring)": 49,
+   "OBJECT_SCOPED": 850,
+   "(niet af te leiden -- vraagt een verklaring)": 53,
    "SERVICE_TO_SERVICE": 15,
    "SYSTEM_INTERNAL": 1
   },
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 169,
    "kale ronde: onbeschermd": 125,
    "kale ronde: geen uitspraak": 5378,
-   "niet gemeten": 14
+   "niet gemeten": 22
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T02:41:39.613Z"
@@ -26896,6 +26896,25 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "foundation.school.ai-concept",
+   "route": "POST /api/foundation/school/ai-concept",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "foundation.school.bel",
    "route": "POST /api/foundation/school/bel",
    "semantiek": {
@@ -30621,6 +30640,101 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "foundation.school.opdracht.reactie",
+   "route": "POST /api/foundation/school/opdracht/reactie",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.opdracht.reactie-besluit",
+   "route": "POST /api/foundation/school/opdracht/reactie-besluit",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.opdracht.reactie-terug",
+   "route": "POST /api/foundation/school/opdracht/reactie-terug",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.opdracht.reacties",
+   "route": "POST /api/foundation/school/opdracht/reacties",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.opdracht.reacties-zet",
+   "route": "POST /api/foundation/school/opdracht/reacties-zet",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": null,
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "foundation.school.opdracht.rubric-concept",
    "route": "POST /api/foundation/school/opdracht/rubric-concept",
    "semantiek": {
@@ -32167,6 +32281,25 @@
    },
    "stand": "BLOCKED_BY_TEST_FIXTURE",
    "herkomst": "afgeleid",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "foundation.school.tekst.lijst",
+   "route": "POST /api/foundation/school/tekst/lijst",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "leest",
+   "toegang": {
+    "waargenomen": "OBJECT_SCOPED",
+    "uitHandler": "object: klasCode",
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": []
+   },
+   "bewijs": null,
+   "stand": "NOT_APPLICABLE",
+   "herkomst": "mens",
    "voorstel": null,
    "voorstelGrond": null
   },
@@ -44085,6 +44218,27 @@
     "grond": null,
     "hindernis": "Onbekende invoervelden."
    },
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "library.education.release-school",
+   "route": "POST /api/library/education/release-school",
+   "semantiek": {
+    "klasse": "sleutelVereist"
+   },
+   "duplicaatregel": null,
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "AUTHENTICATED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
    "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,

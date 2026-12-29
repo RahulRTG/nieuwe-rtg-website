@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3764,
-    "domeinenTotaal": 899,
-    "koopbareVormen": 694,
-    "koopbareDomeinen": 144,
+    "bestanden": 3769,
+    "domeinenTotaal": 900,
+    "koopbareVormen": 693,
+    "koopbareDomeinen": 143,
     "envelopDrempel": 9,
-    "envelop": 43,
+    "envelop": 42,
     "veldenDomeineigen": 856,
-    "veldenNietEnvelop": 1161,
+    "veldenNietEnvelop": 1162,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 3,
     "werkwoordenOveral": 0,
@@ -39,7 +39,6 @@
     "economischeSleutel",
     "id",
     "idem",
-    "items",
     "kosten",
     "label",
     "naam",
@@ -70,7 +69,7 @@
     "zaak"
   ],
   "perWerkwoord": {
-    "toon": 103,
+    "toon": 102,
     "prijs": 49,
     "beschikbaarheid": 61,
     "reserveer": 41,
@@ -2299,23 +2298,6 @@
       },
       "bewijs": {
         "lever": "laatsteOplevering"
-      },
-      "telt": 1
-    },
-    {
-      "domein": "kern/schoolbieb",
-      "heeft": {
-        "toon": true,
-        "prijs": false,
-        "beschikbaarheid": false,
-        "reserveer": false,
-        "bevestig": false,
-        "lever": false,
-        "annuleer": false,
-        "retour": false
-      },
-      "bewijs": {
-        "toon": "overzicht"
       },
       "telt": 1
     },

@@ -602,7 +602,7 @@
       ]
     }
   ],
-  "dubbelingenZonderNaam": 244,
+  "dubbelingenZonderNaam": 246,
   "dubbelingZonderNaamLijst": [
     {
       "overlap": 1,
@@ -1203,7 +1203,7 @@
           "bestanden": [
             "server/kern/lesroute.js"
           ],
-          "leden": 5,
+          "leden": 6,
           "voorbeeld": [
             "uitleg",
             "link",
@@ -3956,5 +3956,5 @@
       ]
     }
   ],
-  "bestanden": 5639
+  "bestanden": 5644
 }

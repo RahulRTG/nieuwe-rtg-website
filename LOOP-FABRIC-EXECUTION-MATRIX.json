@@ -142,8 +142,8 @@
       "blastRadius": {
         "sourceOwners": 5,
         "kernelModules": 200,
-        "mutationContracts": 322,
-        "routes": 322,
+        "mutationContracts": 323,
+        "routes": 323,
         "screens": 8,
         "dataSchema": "eerst flowmanifest; geen runtime-opslag",
         "newSharedPrimitive": "geen nieuwe runtimeprimitive; build-time flowdecompositie",
@@ -641,8 +641,8 @@
       "blastRadius": {
         "sourceOwners": 38,
         "kernelModules": 198,
-        "mutationContracts": 1223,
-        "routes": 1253,
+        "mutationContracts": 1230,
+        "routes": 1260,
         "screens": 93,
         "dataSchema": "pas na product/juridisch besluit",
         "newSharedPrimitive": "geen",

@@ -10,11 +10,12 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { startServer, stop } = require('./helper');
 let srv, juf, mila, daan, ouder, opdrachtId;
+const PAD = { lijst: '/api/foundation/school/opdracht/reacties', zet: '/api/foundation/school/opdracht/reacties-zet',
+  besluit: '/api/foundation/school/opdracht/reactie-besluit', stuur: '/api/foundation/school/opdracht/reactie', terug: '/api/foundation/school/opdracht/reactie-terug' };
 const post = (pad, body, tok) => fetch(srv.base + pad, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, tok ? { Authorization: 'Bearer ' + tok } : {}), body: JSON.stringify(body || {}) })
   .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 const G = (pad, wie, body) => post('/api/foundation/' + pad, Object.assign({}, wie, body));
-const R = (naam, wie, body) => G({ lijst: 'school/opdracht/reacties', zet: 'school/opdracht/reacties-zet', besluit: 'school/opdracht/reactie-besluit',
-  stuur: 'school/opdracht/reactie', terug: 'school/opdracht/reactie-terug' }[naam], wie, Object.assign({ opdrachtId }, body));
+const R = (naam, wie, body) => post(PAD[naam], Object.assign({ opdrachtId }, wie, body));
 const ziet = async (wie, extra) => (await G('school/opdracht/mijn', wie, extra)).body.opdrachten.find(o => o.id === opdrachtId).reacties;
 const teller = async () => (await R('lijst', juf)).body.opdrachten.find(o => o.id === opdrachtId).reacties;
 

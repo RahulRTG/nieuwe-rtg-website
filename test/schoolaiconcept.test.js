@@ -19,10 +19,10 @@ const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-aiconcept-'));
 const DOEL = 'rekenen.g3.optellen-tot-20';
 const LANG = 'Neem eerst het getal dat je kent en tel van daaruit verder tot je er bent.';
 let srv, base, model, klas, juf, kind, antwoord = '', gezien = [];
-const post = (pad, body) => fetch(base + '/api/foundation' + pad, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
+const post = (pad, body) => fetch(base + (pad.startsWith('/api/') ? pad : '/api/foundation' + pad), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) })
   .then(async r => ({ status: r.status, body: await r.json().catch(() => ({})) }));
 const kl = (pad, body) => post('/school' + pad, Object.assign({ klasCode: klas.code, personeelToken: juf.personeelToken }, body));
-const vraag = (body) => kl('/ai-concept', Object.assign({ wat: 'les', doel: DOEL }, body));
+const vraag = (body) => post('/api/foundation/school/ai-concept', Object.assign({ klasCode: klas.code, personeelToken: juf.personeelToken, wat: 'les', doel: DOEL }, body));
 
 test.before(async () => {
   model = http.createServer((req, res) => {

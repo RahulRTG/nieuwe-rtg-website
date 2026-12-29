@@ -26,7 +26,7 @@ function opdracht(doel, wat, wens) {
       (wens ? '\nWens van de leraar: ' + wens : '') }] };
 }
 
-function leesJson(antwoord) {
+function lesstofUitAntwoord(antwoord) {
   const t = ((antwoord && antwoord.content) || []).map(b => b.text || '').join('');
   try { return JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1)); } catch (e) { return null; }
 }
@@ -49,7 +49,7 @@ function vragenUit(j, net) {
 async function bereidLesVoor({ anthropic, net, doel, wat, wens }) {
   if (!anthropic || isAiVrij()) return null;
   let j;
-  try { j = leesJson(await anthropic.messages.create(opdracht(doel, wat, wens))); } catch (e) { return null; }
+  try { j = lesstofUitAntwoord(await anthropic.messages.create(opdracht(doel, wat, wens))); } catch (e) { return null; }
   if (!j || typeof j !== 'object') return null;
   return wat === 'vragen' ? vragenUit(j, net) : lesUit(j, doel, net);
 }

@@ -454,6 +454,8 @@ module.exports = [
     reden: 'de rubric keurt criteria en rekent een voorstel uit; server/school/ bewaart hem bij de opdracht en de leraar stelt het cijfer vast' },
   { van: 'domein:school', naar: 'domein:lesroute', soort: 'DOMEINRELATIE',
     reden: 'de lesroute bepaalt wanneer een module open en een stuk af is; server/school/lesmateriaal*.js bewaart de modules en bewaakt wie erbij mag' },
+  { van: 'domein:school', naar: 'domein:lesconcept', soort: 'DOMEINRELATIE',
+    reden: 'lesconcept maakt van een leerdoel een voorstel en zegt welk stuk nog niemand las; school vraagt het aan en houdt een les dicht tot de leraar alles nakeek' },
   { van: 'domein:school', naar: 'domein:leerplan', soort: 'DOMEINRELATIE',
     reden: 'de leerplanroute controleert de leraar en geeft de klas door; het leerplan vergelijkt haar met de leerlijn en schrijft niets' },
   { van: 'domein:school', naar: 'domein:leerplan-officieel', soort: 'DOMEINRELATIE',

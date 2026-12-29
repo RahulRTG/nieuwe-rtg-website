@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ead37207657185fa87c2e14c5aa5444c324eb4a2"
+        "sha": "8be9012b28bcbd0a363ba0e1132a5abbefad9e24"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "df326c4467e5a34daad417d16aee8604a1395a9f"
+        "sha": "072ed2b8b1338f7ba02cfab3918232e3a18979dc"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "295785ec071956f77a099137d59999c835c6c4fd"
+        "sha": "cd0395c534449d5be8173720969eb1322282f471"
       }
     },
     {
@@ -77,7 +77,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "54613d7ba5964f0f960fc780477ee7332345e12c"
+        "sha": "de039cbcd46de29ff34755d1c73fe9538070526e"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+        "sha": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "198cc4bdc76c4f5bbe2361492093c8e566a92af5"
+        "sha": "296970a539df2f6f1655004cd1184c1adb5b5428"
       }
     },
     {
@@ -125,7 +125,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+        "sha": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
       }
     },
     {
@@ -177,7 +177,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
+        "sha": "e45732a72c5d63a6ac1eb2639a3e5cb2a7e1a5f3"
       }
     },
     {
@@ -287,7 +287,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "489d35074c7dad93f731a5562b782fe5e832fb4a"
+        "sha": "06f6e14859566fcc9cc4bf8e9ce25f635a9b0173"
       }
     },
     {
@@ -479,6 +479,15 @@
         "type": "blob",
         "sha": "aaa57e9a5dbf1479cc389e8266328b8c3e7bfe86"
       }
+    },
+    {
+      "path": "test/proof-envelope-worktrees.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
+      }
     }
   ],
   "tasks": [
@@ -528,7 +537,8 @@
         "test/invoerspoor.test.js",
         "test/lidfactuur.test.js",
         "test/proof-envelope-candidate.test.js",
-        "test/proof-envelope-cure.test.js"
+        "test/proof-envelope-cure.test.js",
+        "test/proof-envelope-worktrees.test.js"
       ],
       "sources": [
         {
@@ -707,7 +717,7 @@
           "sources": [
             {
               "path": "scripts/lib/basis.js",
-              "blob": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
+              "blob": "e45732a72c5d63a6ac1eb2639a3e5cb2a7e1a5f3"
             },
             {
               "path": "test/invoerspoor.test.js",
@@ -1026,7 +1036,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }
@@ -1123,7 +1133,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
             }
           ]
         },
@@ -1159,7 +1169,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }
@@ -1308,7 +1318,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
             }
           ]
         },
@@ -1340,7 +1350,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }
@@ -1459,7 +1469,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
             }
           ]
         },
@@ -1499,7 +1509,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }
@@ -1650,7 +1660,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
             }
           ]
         },
@@ -1686,7 +1696,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }
@@ -1822,7 +1832,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
             }
           ]
         },
@@ -1862,7 +1872,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }
@@ -1979,7 +1989,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
             }
           ]
         },
@@ -1999,7 +2009,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         },
@@ -2015,7 +2025,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }
@@ -2146,7 +2156,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
             }
           ]
         },
@@ -2182,7 +2192,162 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
+            }
+          ]
+        }
+      },
+      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
+    },
+    {
+      "version": 1,
+      "taskId": "cure-worktree-path-immunity",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "scripts/lib/proof-envelope.js",
+        "scripts/lib/basis.js",
+        "test/codearchitect-preflight.test.js",
+        "docs/cure.md",
+        "MUTATIES.json",
+        "test/proof-envelope-worktrees.test.js"
+      ],
+      "sources": [
+        {
+          "path": "scripts/lib/proof-envelope.js",
+          "blob": "cebe97a76cb7b38695549f42c7765d60884afaf7"
+        },
+        {
+          "path": "scripts/lib/basis.js",
+          "blob": "0d901c294bb1265aa77ad0ae24b01549eaa201f8"
+        },
+        {
+          "path": "test/codearchitect-preflight.test.js",
+          "blob": "33d2b19cbe46661a54212deba739c79962214e8b"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "Regelgebaseerde Git-paden kunnen gelijktijdige wijzigingen in andere worktrees onzichtbaar maken.",
+          "rationale": "Onderzoek dezelfde probleemklasse in de bestaande Proof Envelope, zonder nieuw register of massale refactor. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
+          "validationPlan": "Echte worktrees met speciale bestands- en mapnamen, commits, lokale wijzigingen, hernoeming, onafhankelijke scope, leesfalen en afwijkende Git-omgeving. Bestaande Envelope- en padproeven behouden.",
+          "sources": [
+            "scripts/lib/proof-envelope.js",
+            "scripts/lib/basis.js",
+            "test/codearchitect-preflight.test.js",
+            "MUTATIES.json"
+          ]
+        },
+        "consolidation": {
+          "decision": "planned",
+          "finding": "De gekwalificeerde gewijzigdePaden-lezer bestaat al en kan de twee worktree-difflezers vervangen.",
+          "rationale": "Onderzoek dezelfde probleemklasse in de bestaande Proof Envelope, zonder nieuw register of massale refactor. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
+          "validationPlan": "Echte worktrees met speciale bestands- en mapnamen, commits, lokale wijzigingen, hernoeming, onafhankelijke scope, leesfalen en afwijkende Git-omgeving. Bestaande Envelope- en padproeven behouden.",
+          "sources": [
+            "scripts/lib/proof-envelope.js",
+            "scripts/lib/basis.js",
+            "test/codearchitect-preflight.test.js",
+            "MUTATIES.json"
+          ]
+        },
+        "retirement": {
+          "decision": "planned",
+          "finding": "De oude statusparser en dubbele tekstprocesaanroep kunnen binnen deze scope verdwijnen.",
+          "rationale": "Onderzoek dezelfde probleemklasse in de bestaande Proof Envelope, zonder nieuw register of massale refactor. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; oorspronkelijke eigenaren blijven op de PR-basis zichtbaar.",
+          "validationPlan": "Echte worktrees met speciale bestands- en mapnamen, commits, lokale wijzigingen, hernoeming, onafhankelijke scope, leesfalen en afwijkende Git-omgeving. Bestaande Envelope- en padproeven behouden.",
+          "sources": [
+            "scripts/lib/proof-envelope.js",
+            "scripts/lib/basis.js",
+            "test/codearchitect-preflight.test.js",
+            "MUTATIES.json"
+          ]
+        }
+      },
+      "inspectionCommit": "d3f0809660f60f622ce2ea3a20a35416637364c6",
+      "inspectionSources": [
+        {
+          "path": "scripts/lib/proof-envelope.js",
+          "blob": "489d35074c7dad93f731a5562b782fe5e832fb4a"
+        },
+        {
+          "path": "scripts/lib/basis.js",
+          "blob": "e19f4e337c135bf42b7c38f9449ad07af0a941c1"
+        },
+        {
+          "path": "test/codearchitect-preflight.test.js",
+          "blob": "ee638a3e9972a5e42180c11670bf975f9a926e3b"
+        },
+        {
+          "path": "docs/cure.md",
+          "blob": "ece22f88398aaa0ec25df26532c514f863b1dcf4"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "a6a14eb2ef3accc9bb958b67f29332b0afca1dec"
+        }
+      ],
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Worktree-overlap behoudt speciale Git-paden en beide hernoemingskanten; detached werk en hoofdbranchnamen zijn geen vrijstelling. Leesfalen geeft geen conflictvrije uitslag.",
+          "remaining": "Geen algemene semantische overlapanalyse; historische testselectie en tekstuele referentiezoeker zijn nog niet volledig op padidentiteit gekwalificeerd.",
+          "verification": "122 gerichte tests zonder skips. Eerste tegenproef: 14 assertiefouten in 18 gevallen op de oude code. Een gerichte bronmutatie beproeft hernieuwde regelgebaseerde padfragmentatie.",
+          "sources": [
+            {
+              "path": "scripts/lib/proof-envelope.js",
+              "blob": "06f6e14859566fcc9cc4bf8e9ce25f635a9b0173"
+            },
+            {
+              "path": "test/proof-envelope-worktrees.test.js",
+              "blob": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "72ddcaa784f30333b6c449ce916a9ccbc34e663a"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "improved",
+          "summary": "Worktree-inspectie hergebruikt de bestaande gewijzigdePaden-lezer; tekst-Git-aanroepen delen de lokale raw-lezer.",
+          "remaining": "Geen tweede graaf, padparser of werkboomregister. Andere Git-afnemers worden niet als volledig gekwalificeerd gepresenteerd.",
+          "verification": "Bestaande deltapoort-, invoerspoor-, taakpreflight-, CLI- en kandidaatproeven blijven groen. Expliciete repositorybinding wordt ook onder vreemde Git-omgeving beproefd.",
+          "sources": [
+            {
+              "path": "scripts/lib/basis.js",
+              "blob": "e45732a72c5d63a6ac1eb2639a3e5cb2a7e1a5f3"
+            },
+            {
+              "path": "scripts/lib/proof-envelope.js",
+              "blob": "06f6e14859566fcc9cc4bf8e9ce25f635a9b0173"
+            },
+            {
+              "path": "test/proof-envelope-worktrees.test.js",
+              "blob": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "improved",
+          "summary": "De oude statusparser en dubbele tekstprocesaanroep zijn verwijderd; hun benodigde gedrag wordt met bestaande instrumenten behouden.",
+          "remaining": "Geen productcode of domeinverantwoordelijkheid verwijderd; algemene code retirement blijft open.",
+          "verification": "Speciale namen, hernoeming, verwijdering, ongevolgde en genegeerde bron, onafhankelijke scope en onleesbare bronnen worden met echte tijdelijke worktrees getoetst.",
+          "sources": [
+            {
+              "path": "scripts/lib/proof-envelope.js",
+              "blob": "06f6e14859566fcc9cc4bf8e9ce25f635a9b0173"
+            },
+            {
+              "path": "test/proof-envelope-worktrees.test.js",
+              "blob": "7f892ac3677f00260c8cefa56f385a1d23ae9800"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "a1931e6591b97ac9cccff4830aa291888d30a1d6"
             }
           ]
         }

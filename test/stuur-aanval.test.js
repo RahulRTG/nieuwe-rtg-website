@@ -101,7 +101,12 @@ test('een goedkeuring is exact, sessiegebonden en eenmalig', () => {
   const a = req('sessie-a'), b = req('sessie-b');
   const voorstel = g.maak(a, '/api/kantoorpakket/maak', { titel: 'Exact', soort: 'tekst' }, 'member');
   assert.equal(typeof voorstel.id, 'string');
-  assert.equal(g.neem(b, voorstel.id, 'member').status, 403, 'een andere sessie kan hem niet kapen');
+  const onbekend = g.neem(b, 'onbekend', 'member');
+  assert.equal(onbekend.status, 404);
+  assert.deepEqual(g.neem(b, voorstel.id, 'member'), onbekend,
+    'Een vreemd voorstel mag zijn bestaan niet prijsgeven.');
+  assert.deepEqual(g.neem(a, voorstel.id, 'supplier'), onbekend);
+  assert.deepEqual(g.neem({}, voorstel.id, 'member'), onbekend);
   const vast = g.neem(a, voorstel.id, 'member');
   assert.deepEqual(vast.voorstel, {
     pad: '/api/kantoorpakket/maak', body: { titel: 'Exact', soort: 'tekst' }, wereld: 'member'

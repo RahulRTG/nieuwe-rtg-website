@@ -73,10 +73,11 @@ module.exports = function maakGoedkeuring({ crypto, ttlMs, log }) {
     ruim();
     const sleutel = String(id || '');
     const rij = open.get(sleutel);
-    if (!rij) return { status: 404, error: 'Dit voorstel bestaat niet meer of is verlopen.' };
     const eigenaar = identiteit(req);
-    if (!eigenaar || eigenaar !== rij.eigenaar || wereld !== rij.wereld)
-      return { status: 403, error: 'Dit voorstel hoort niet bij deze sessie en rol.' };
+    // Onbekend, verlopen en buiten de eigen context geven hetzelfde antwoord:
+    // een geweigerde bevestiging onthult niet dat andermans voorstel bestaat.
+    if (!rij || !eigenaar || eigenaar !== rij.eigenaar || wereld !== rij.wereld)
+      return { status: 404, error: 'Dit voorstel is niet beschikbaar voor deze sessie en rol, of is verlopen.' };
     // Eerst verbruiken, daarna pas uitvoeren: ook een mislukte downstream-call
     // kan niet met hetzelfde akkoord opnieuw worden afgevuurd.
     open.delete(sleutel);

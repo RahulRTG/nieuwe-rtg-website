@@ -182,3 +182,27 @@ test('11. I11: de interne aanroep draagt het verzoek waarin Rahul werd gevraagd 
   assert.equal(vals.status, 200);
   assert.equal(vals.headers.get('x-rtg-oorzaak'), null, 'een kale kop zet geen oorzaak');
 });
+
+test('vreemde en onbekende voorstellen geven dezelfde HTTP-uitkomst zonder het eigen akkoord te verbruiken', async () => {
+  const email = 'stuur-vreemd-' + Date.now() + '@x.nl';
+  const registratie = await api('/api/auth/register', { name: 'Ander stuurlid', email,
+    phone: '0612345678', password: 'geheim123', geboortedatum: '1990-05-05',
+    geslacht: 'v', tier: 'rtg', pasApp: 'rtg' });
+  const ander = registratie.body.token;
+  assert.ok(ander);
+  maakBetaaldRtgTestaccount(TMP, email);
+  const voorstel = await doe('/api/kantoorpakket/maak', { soort: 'tekst', titel: 'Alleen van de eigenaar' }, lid);
+  assert.equal(voorstel.status, 428);
+  const onbekend = await api('/api/member/doe/bevestig', { goedkeuringId: 'onbekend', akkoord: true }, ander);
+  const vreemd = await bevestig(voorstel, ander);
+  assert.equal(onbekend.status, 404);
+  assert.deepEqual(vreemd, onbekend, 'Een vreemd voorstel mag via HTTP zijn bestaan niet prijsgeven.');
+  assert.equal(vreemd.body.bon, undefined, 'zonder toegestane handeling is er geen effectbon');
+  const uitgevoerd = await bevestig(voorstel, lid);
+  assert.equal(uitgevoerd.status, 200, 'de poging van een ander verbruikt het eigen akkoord niet');
+  const id = uitgevoerd.body.antwoord.id;
+  assert.ok(id);
+  const document = await doe('/api/kantoorpakket/open', { id }, lid);
+  assert.equal(document.body.antwoord.titel, 'Alleen van de eigenaar');
+  assert.deepEqual(await bevestig(voorstel, lid), onbekend, 'een verbruikt akkoord blijft onbruikbaar');
+});

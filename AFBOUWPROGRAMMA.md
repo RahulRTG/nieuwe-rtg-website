@@ -10,6 +10,31 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Geen bestaansinformatie over andermans voorstel — vervolg op f61690195
+
+De vorige kandidaat `f61690195` is volledig lokaal VOORBEREID, met achttien
+broncontroles en de geselecteerde registertests groen. De nieuwe doorsnede
+herstelt een afzonderlijke informatiegrens: bevestigen van een vreemd bestaand
+voorstel gaf 403, terwijl een onbekend voorstel 404 gaf. Zowel de unitproef als
+de echte HTTP-proef met twee ingelogde accounts faalden vóór herstel op dit
+verschil. De bestaande goedkeuringsowner geeft nu dezelfde status en uitleg
+voor onbekende, verlopen en niet-toegankelijke voorstellen. De HTTP-authenticatie
+en personeelsrolpoort blijven ongewijzigd; zij hoeven geen voorstel te lezen.
+
+Na herstel 195 gerichte tests groen, nul skips. De vreemde poging levert geen
+bon en verbruikt het voorstel niet. De eigenaar bevestigt vervolgens met succes;
+het echte Office-document wordt teruggelezen en replay blijft geweigerd. De
+unitproef omvat ook de verkeerde wereld en ontbrekende sessie. Dit bewijst
+gelijke applicatieantwoorden, geen constante responstijd of volledige audit
+van alle identificatielekken. Logs: voorstelbestaan-voor.log en
+voorstelbestaan-na.log onder `.release/rahul-universal`.
+
+CURE: aantoonbare informatieonthulling gesloten. Consolidatie: één bestaande
+afwijzingspoort voor de verschillende niet-toegankelijke toestanden. Retirement:
+de afzonderlijke fouttak die het bestaan onthulde is verwijderd. Geen nieuwe
+infrastructuur, normwijziging of uitbreiding van bevoegdheden. Mutatieproef en
+voorbereiding van deze kandidaat volgen.
+
 ### Getypeerde actie-invoer — vervolg op a7ed41db2
 
 De vorige geïntegreerde kandidaat `a7ed41db2` is volledig lokaal VOORBEREID:

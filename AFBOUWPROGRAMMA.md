@@ -37,6 +37,9 @@ SQLite/JSON-opslag en HTTP-fixture hergebruikt. Retirement: geen module verwijde
 De zakelijke leespoort behoudt de bestaande quotumboekhouding; de toets claimt
 uitsluitend dat taak, actiebon en bewijsbron niet wijzigen. Brede autonome
 uitvoering, duurzame algemene Rahul-opdrachten en releasekwalificatie blijven open.
+Gerichte bronmutatie op `475b4cdea` gevangen: verwijderen van de aansluiting
+laat de expliciete regressie falen. Baseline en herstelrun 4/4 groen, nul skips;
+bronbinding in MUTATIES.json en `../rahul-mutation-evidence-werkbewijs`.
 
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 

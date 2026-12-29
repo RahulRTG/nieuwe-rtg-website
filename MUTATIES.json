@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T12:24:04.201Z",
-    "commit": "7fb8a77f4",
+    "op": "2026-12-29T12:59:32.560Z",
+    "commit": "475b4cdea",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -25135,6 +25135,21 @@
         "commit": "800e4fea726a8864281428415b043507aa2cbedc",
         "sourceSha256": "d78303a4278afe94a66782500e8e90f142f4b570445cce6f6265ef9c0ec08cdb",
         "testSha256": "8ffad78c662d0cc2d3dd4a4a2b260466b0613257e74bc71a72eae5d0e27ecfe3"
+      }
+    },
+    "stuur-workos-bewijs.test.js": {
+      "soort": "gericht",
+      "staat": "gezakt",
+      "module": "server/kern/stuur/beleid-lezen.js",
+      "operator": "expliciete bronmutatie",
+      "gezakt": 4,
+      "geprobeerd": 1,
+      "bewijs": {
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-29/github-nieuwe-rtg-website-2/rahul-mutation-evidence-werkbewijs/stuur-workos-bewijs.test.js.evidence.json",
+        "sha256": "6548b566dea16531d9c44c48ab3836ae057d4637792d1f61ce28d838b2d3d835",
+        "commit": "475b4cdeac9e34155d76d57b3f1777f741fb5b84",
+        "sourceSha256": "a79dc5db9e90374aeacc27c6fc9e4e877699ed9bbf9107737378c0822151c0a8",
+        "testSha256": "41688f392725d10939bc4a2d4a071a7b5b95db89638528225a7b8349284e2e14"
       }
     },
     "stuur.test.js": {

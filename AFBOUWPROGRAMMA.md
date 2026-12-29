@@ -65,6 +65,18 @@ van toepassing. Logs: `.release/rahul-universal/pr831-d08-*`,
 `pr831-delta-herstel.log`. Volledige kwalificatie blijft open tot de
 voorbereiding en vervolgchecks op de herstelkandidaat werkelijk slagen.
 
+### Aansluiting op main na PR #829
+
+Na push van `84378ca83` startte GitHub geen nieuwe PR-run wegens een
+mergeconflict met main `cf8fc2ef9`. De update bevat negen register-/normbestanden,
+geen runtime- of testcode. De aflossingsdocumentatie uit main is overgenomen.
+De vijf conflicten betroffen uitsluitend vernieuwde meetstempels en de daarvan
+afgeleide routebronhash. Daar zijn de bestaande Rahul-registers behouden:
+zij bevatten de extra leesroute en hun invoersporen horen bij de ongewijzigde
+broncode. Geen historische meting als nieuwe run aangeduid. De lokale
+herstelvoorbereiding kon niet starten door het opnieuw bezette hostslot;
+regressie- en registercontroles op deze integratie blijven vereist.
+
 ### Vervolg na PR: intrekking boven oude bevestigingen
 
 Op geïntegreerde basis `bbae69aaf` bleven gastberichten na intrekking soms

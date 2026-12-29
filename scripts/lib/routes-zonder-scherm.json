@@ -32,6 +32,14 @@
   {
    "begin": "/api/metrics",
    "reden": "de bewaking leest hem uit"
+  },
+  {
+   "begin": "/api/member/bureau/lus/zaken",
+   "reden": "Rahul leest hiermee de eigen conciergezaken van het lid (server/kern/stuur/beleid-lezen.js)"
+  },
+  {
+   "begin": "/api/foundation/school/school/maak",
+   "reden": "alleen de toetsen maken hiermee een school; buiten NODE_ENV=test antwoordt hij 410"
   }
  ],
  "open": [
@@ -229,7 +237,6 @@
   "POST /api/library/edition/withdraw",
   "POST /api/library/education/get",
   "POST /api/library/education/release",
-  "POST /api/library/education/withdraw",
   "POST /api/library/proof",
   "POST /api/library/publication/revoke-consent",
   "POST /api/library/reader/bookmark/remove",

@@ -111,7 +111,7 @@ module.exports = (kern) => {
   app.post('/api/office/prijsgarantie/rechtzetten', officeAuth, (req, res) => veilig(res, () => {
     const b = req.body || {}, m = meldingen.vind(b.id);
     // een teruggestorte bestelling is al helemaal terug; het verschil komt daar niet nog eens bij
-    const o = m && m.ref && (db.data.orders || []).find(x => x.ref === m.ref);
+    const o = m && m.ref && kern.transactiesLid.orderMetRef(m.ref);
     if (o && o.refunded) return { status: 409, error: 'Deze bestelling is al helemaal terugbetaald. Wijs de melding af met die reden.' };
     return besluit(meldingen.zetRecht(b.id, b.ref), b.id, x => geld(x.verschilCenten) + ' voor ' + x.omschrijving + ' komt op uw RTG-tegoed.');
   }));

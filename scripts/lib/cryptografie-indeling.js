@@ -151,7 +151,7 @@ const INDELING = [
   /* ------------------------------------------------ protocollen van buiten */
   { id: 'webrtc', fase: 'gebonden', dreiging: ['HNDL', 'GEBONDEN'],
     doel: 'Bellen, meekijken, noodbeeld en bestanden van toestel naar toestel. De browsers spreken de sleutel onderling af (DTLS-SRTP).',
-    paden: ['public/apps/app-main.js', 'public/apps/backoffice', 'public/apps/foundation/gezin-rt', 'public/apps/foundation/vrienden',
+    paden: ['public/apps/app-main.js', 'public/apps/backoffice.js', 'public/apps/foundation/gezin-rt', 'public/apps/foundation/vrienden',
       'public/apps/meet/kamer', 'public/apps/podium', 'public/apps/theater', 'public/shared/clipdeler', 'public/shared/connection-communication',
       'public/shared/schoolbel', 'public/shared/servicebel', 'public/shared/teamcall', 'scripts/lib/relaygesprek'],
     dekt: ['WebRTC'], gebondenAan: 'WebRTC (DTLS-SRTP, RFC 8827) en de browser van beide deelnemers',

@@ -142,4 +142,13 @@ test('wat niet mag: een andermans bon, geen lagere prijs, dubbel, een gast, en d
   await goed('/api/supplier/prijsgarantie/erken', { id: een.melding.id }, manager);
   assert.equal((await post('/api/office/prijsgarantie/afwijzen', { id: een.melding.id }, office)).status, 400, 'afwijzen vraagt een reden');
   await goed('/api/office/prijsgarantie/afwijzen', { id: een.melding.id, reden: 'Bestelling is al terugbetaald' }, office);
+
+  // een besluit telt een keer: de herhaling krijgt 409 en laat de melding zoals zij was
+  const twee = (await goed('/api/member/prijsgarantie/meld', { ref: o.ref, regel, gezien: 1 }, lid)).melding;
+  const nu = async () => (await goed('/api/office/prijsgarantie', {}, office)).meldingen.find(x => x.id === twee.id);
+  await goed('/api/supplier/prijsgarantie/betwist', { id: twee.id, reden: 'Klopt niet' }, manager);
+  await goed('/api/office/prijsgarantie/erken', { id: twee.id }, office);
+  const eerst = await nu();
+  assert.equal((await post('/api/office/prijsgarantie/erken', { id: twee.id }, office)).status, 409);
+  assert.deepEqual(await nu(), eerst);
 });

@@ -4,7 +4,7 @@
   "totaal": {
     "bladen": 160,
     "schermenMetStijlblok": 217,
-    "important": 7480
+    "important": 7422
   },
   "uitzonderingen": [],
   "bladen": {
@@ -139,7 +139,7 @@
       "hex": 32
     },
     "public/shared/command.css": {
-      "bytes": 38932,
+      "bytes": 36722,
       "important": 40,
       "hex": 20
     },
@@ -204,9 +204,9 @@
       "hex": 44
     },
     "public/shared/interface/second-screen-personal.css": {
-      "bytes": 10127,
+      "bytes": 7979,
       "important": 9,
-      "hex": 18
+      "hex": 12
     },
     "public/shared/interface/second-screen.css": {
       "bytes": 9587,
@@ -294,8 +294,8 @@
       "hex": 10
     },
     "public/shared/rtg-anchor-experiences-2026.css": {
-      "bytes": 24983,
-      "important": 237,
+      "bytes": 24971,
+      "important": 236,
       "hex": 127
     },
     "public/shared/rtg-cinematic-system.css": {
@@ -304,7 +304,7 @@
       "hex": 142
     },
     "public/shared/rtg-communication-surface.css": {
-      "bytes": 10606,
+      "bytes": 10573,
       "important": 96,
       "hex": 33
     },
@@ -319,8 +319,8 @@
       "hex": 83
     },
     "public/shared/rtg-desktop-components.css": {
-      "bytes": 9806,
-      "important": 73,
+      "bytes": 9782,
+      "important": 72,
       "hex": 1
     },
     "public/shared/rtg-docs-2026.css": {
@@ -344,8 +344,8 @@
       "hex": 18
     },
     "public/shared/rtg-editorial-v4.css": {
-      "bytes": 116772,
-      "important": 1061,
+      "bytes": 116551,
+      "important": 1060,
       "hex": 213
     },
     "public/shared/rtg-eten-uitgaan-2026.css": {
@@ -424,7 +424,7 @@
       "hex": 0
     },
     "public/shared/rtg-heritage-materials.css": {
-      "bytes": 6719,
+      "bytes": 6600,
       "important": 5,
       "hex": 3
     },
@@ -454,7 +454,7 @@
       "hex": 0
     },
     "public/shared/rtg-magnaat-2026.css": {
-      "bytes": 13435,
+      "bytes": 13392,
       "important": 5,
       "hex": 32
     },
@@ -509,9 +509,9 @@
       "hex": 14
     },
     "public/shared/rtg-simple.css": {
-      "bytes": 33451,
-      "important": 261,
-      "hex": 10
+      "bytes": 24781,
+      "important": 208,
+      "hex": 5
     },
     "public/shared/rtg-sport-2026.css": {
       "bytes": 9749,
@@ -554,8 +554,8 @@
       "hex": 44
     },
     "public/shared/rtg-warm-details.css": {
-      "bytes": 9202,
-      "important": 78,
+      "bytes": 9026,
+      "important": 76,
       "hex": 0
     },
     "public/shared/rtg-wereld.css": {
@@ -569,7 +569,7 @@
       "hex": 27
     },
     "public/shared/rtg-world-desktop.css": {
-      "bytes": 12668,
+      "bytes": 12656,
       "important": 56,
       "hex": 0
     },
@@ -579,7 +579,7 @@
       "hex": 33
     },
     "public/shared/rtg-world-palette.css": {
-      "bytes": 24527,
+      "bytes": 24504,
       "important": 258,
       "hex": 81
     },
@@ -689,7 +689,7 @@
       "hex": 9
     },
     "public/shared/werk-command.css": {
-      "bytes": 27832,
+      "bytes": 27828,
       "important": 139,
       "hex": 82
     },
@@ -704,7 +704,7 @@
       "hex": 19
     },
     "public/shared/zaakscherm.css": {
-      "bytes": 7071,
+      "bytes": 6563,
       "important": 2,
       "hex": 8
     },
@@ -812,15 +812,15 @@
   "blokken": {
     "public/apps/app.html": {
       "blokken": 2,
-      "bytes": 128925,
+      "bytes": 128758,
       "important": 5,
-      "hex": 199
+      "hex": 181
     },
     "public/apps/appcel.html": {
       "blokken": 1,
-      "bytes": 8635,
+      "bytes": 8149,
       "important": 0,
-      "hex": 5
+      "hex": 4
     },
     "public/apps/appstore-dossier.html": {
       "blokken": 1,
@@ -1010,9 +1010,9 @@
     },
     "public/apps/foundation/beroepen.html": {
       "blokken": 1,
-      "bytes": 2335,
+      "bytes": 1169,
       "important": 0,
-      "hex": 1
+      "hex": 0
     },
     "public/apps/foundation/bieb.html": {
       "blokken": 2,
@@ -1040,7 +1040,7 @@
     },
     "public/apps/foundation/campus.html": {
       "blokken": 2,
-      "bytes": 10872,
+      "bytes": 10647,
       "important": 2,
       "hex": 7
     },
@@ -1088,9 +1088,9 @@
     },
     "public/apps/foundation/geven.html": {
       "blokken": 1,
-      "bytes": 3954,
+      "bytes": 3943,
       "important": 4,
-      "hex": 15
+      "hex": 13
     },
     "public/apps/foundation/gezondheid.html": {
       "blokken": 2,
@@ -1328,7 +1328,7 @@
     },
     "public/apps/foundation/schoolbieb.html": {
       "blokken": 1,
-      "bytes": 1261,
+      "bytes": 1169,
       "important": 0,
       "hex": 0
     },

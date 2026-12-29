@@ -121,14 +121,14 @@ test('3. de prijs afspreken: geen bedrag betekent de vraagprijs', async () => {
 test('4. samen zijn: pas als beide locaties vers en dichtbij zijn komt de factuur vrij', async () => {
   assert.equal((await zk('/api/supplier/markt/deal/hier', { chatId, lat: 'ergens', lng: null }, zaak)).status, 400, 'zonder leesbare locatie gebeurt er niets');
 
-  const alleen = await zk('/api/supplier/markt/deal/hier', { chatId, lat: 38.9090, lng: 1.4330 }, zaak);
+  const alleen = await zk('/api/supplier/markt/deal/hier', { chatId, lat: 38.9090, lng: 1.4330, bedrag: 110 }, zaak);
   assert.equal(alleen.status, 200);
   assert.equal(alleen.body.samen, false, 'met alleen de verkoper ter plekke zijn ze niet samen');
 
-  const ver = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 39.5000, lng: 2.6500 });
+  const ver = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 39.5000, lng: 2.6500, bedrag: 110 });
   assert.equal(ver.body.samen, false, 'ruim honderd kilometer uit elkaar is niet samen');
 
-  const dichtbij = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 38.9091, lng: 1.4331 });
+  const dichtbij = await rtf('/api/foundation/markt/deal/hier', { chatId, lat: 38.9091, lng: 1.4331, bedrag: 110 });
   assert.equal(dichtbij.body.samen, true, 'een paar meter uit elkaar is samen');
   assert.ok(/^SAL-\d{4}-\d{6}$/.test(dichtbij.body.chat.deal.factuur.nummer), 'de factuur heeft een nummer');
   assert.equal(dichtbij.body.chat.deal.factuur.bedrag, 110);

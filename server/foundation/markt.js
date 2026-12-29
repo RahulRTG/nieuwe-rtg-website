@@ -96,7 +96,7 @@ module.exports = (ctx) => {
     if (!marktKlaar(res)) return;
     const s = familieVan(req, res); if (!s) return;
     if (!marktVolwassen(s, res)) return;
-    const r = markt.dealHier(String(req.body.chatId || ''), marktPartij(s), req.body.lat, req.body.lng);
+    const r = markt.dealHier(String(req.body.chatId || ''), marktPartij(s), req.body.lat, req.body.lng, req.body.bedrag);
     if (r.error) return res.status(r.status || 400).json(r);
     res.json(r);
   });

@@ -503,7 +503,7 @@
     if (!d.samen) {
       h += '<div class="zacht s-1eilbb2">Zijn jullie samen bij de overhandiging? Deel je locatie. Zodra beide locaties dichtbij zijn, komt de factuur vrij.' +
         (d.ikGedeeld && d.anderGedeeld && d.afstand != null ? ' (nu ~' + d.afstand + ' m uit elkaar)' : '') + '</div>' +
-        '<button type="button" class="knop s-186m9vs" id="dHier">Ik ben hier (deel locatie)</button>';
+        '<button type="button" class="knop s-186m9vs" id="dHier">Ik ben hier, akkoord met € ' + d.bedrag + '</button>';
       if (verkoper) h += '<div class="zacht s-18e8s1e">De koper betaalt zodra jullie samen zijn.</div>';
     } else {
       // samen: factuur + betalen
@@ -553,12 +553,12 @@
       });
       const hier = $('#dHier'); if (hier) hier.addEventListener('click', () => {
         hier.textContent = 'Locatie ophalen...';
-        if (!navigator.geolocation) { $('#cTip').textContent = 'Je toestel deelt geen locatie.'; hier.textContent = 'Ik ben hier (deel locatie)'; return; }
+        if (!navigator.geolocation) { $('#cTip').textContent = 'Je toestel deelt geen locatie.'; hier.textContent = 'Ik ben hier, akkoord met € ' + (c.deal ? c.deal.bedrag : ''); return; }
         navigator.geolocation.getCurrentPosition(pos => {
-          rapi('/deal/hier', { chatId, lat: pos.coords.latitude, lng: pos.coords.longitude })
+          rapi('/deal/hier', { chatId, lat: pos.coords.latitude, lng: pos.coords.longitude, bedrag: c.deal ? c.deal.bedrag : 0 })
             .then(r => { if (!r.samen && r.afstand != null) $('#cTip').textContent = 'Nog ~' + r.afstand + ' m uit elkaar; kom dichterbij.'; render(r.chat); })
             .catch(e => { $('#cTip').textContent = e.message; render(c); });
-        }, () => { $('#cTip').textContent = 'Kon je locatie niet ophalen. Sta locatie toe.'; hier.textContent = 'Ik ben hier (deel locatie)'; }, { enableHighAccuracy: true, timeout: 8000 });
+        }, () => { $('#cTip').textContent = 'Kon je locatie niet ophalen. Sta locatie toe.'; hier.textContent = 'Ik ben hier, akkoord met € ' + (c.deal ? c.deal.bedrag : ''); }, { enableHighAccuracy: true, timeout: 8000 });
       });
       const pay = $('#dPay'); if (pay) pay.addEventListener('click', () => {
         pay.textContent = 'Bezig...';

@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "5aaed1e6",
+  "commit": "5ab609a6",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -6770,34 +6770,34 @@
  "gemeten": {
   "bestanden": 5695,
   "nietGelezen": 0,
-  "aanroepen": 217572,
-  "kanten": 39089,
-  "kantenLokaal": 23755,
-  "kantenIngevoerd": 4658,
-  "kantenLid": 4076,
+  "aanroepen": 217554,
+  "kanten": 39087,
+  "kantenLokaal": 23754,
+  "kantenIngevoerd": 4659,
+  "kantenLid": 4074,
   "kantenViaKern": 5295,
   "kantenModuleAlsFunctie": 347,
   "kantenLidOpInvoer": 389,
   "kantenUitFabriek": 569,
   "kantenViaKernZonderSymbool": 4749,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 158918,
+  "onopgelosteAanroepen": 158902,
   "onopgelosteNamen": 16723,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44281,
+   "ingebouwd": 44273,
    "externeModule": 1266,
    "kader": 13268,
    "contextobject": 22377,
    "uitgepaktObject": 1800,
-   "lokaleWaarde": 29738,
-   "methodeOpWaarde": 44840,
+   "lokaleWaarde": 29736,
+   "methodeOpWaarde": 44834,
    "overig": 1348
   },
   "opgelostPct": 27,
   "doelOnbekend": 0,
   "bewaakteVooruitwijzing": 0,
   "doelNietVastTeStellen": 125,
-  "symbolenMetAanroeper": 15789,
+  "symbolenMetAanroeper": 15788,
   "routesMetSymbool": 3499,
   "routeSymboolKanten": 7510
  },
@@ -35310,15 +35310,15 @@
  "onopgelostTop": [
   {
    "naam": "MemberExpression",
-   "aantal": 41014
+   "aantal": 41009
   },
   {
    "naam": "require",
-   "aantal": 11934
+   "aantal": 11932
   },
   {
    "naam": "String",
-   "aantal": 9870
+   "aantal": 9867
   },
   {
    "naam": "app.post",
@@ -35330,11 +35330,11 @@
   },
   {
    "naam": "CallExpression",
-   "aantal": 3731
+   "aantal": 3730
   },
   {
    "naam": "Number",
-   "aantal": 2702
+   "aantal": 2701
   },
   {
    "naam": "res.json",
@@ -35354,7 +35354,7 @@
   },
   {
    "naam": "Math.round",
-   "aantal": 1687
+   "aantal": 1686
   },
   {
    "naam": "Math.max",
@@ -35382,7 +35382,7 @@
   },
   {
    "naam": "Date.parse",
-   "aantal": 832
+   "aantal": 831
   },
   {
    "naam": "Math.min",
@@ -35475,15 +35475,15 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 11934
+     "aantal": 11932
     },
     {
      "naam": "String",
-     "aantal": 9870
+     "aantal": 9867
     },
     {
      "naam": "Number",
-     "aantal": 2702
+     "aantal": 2701
     },
     {
      "naam": "Object.assign",
@@ -35495,7 +35495,7 @@
     },
     {
      "naam": "Math.round",
-     "aantal": 1687
+     "aantal": 1686
     },
     {
      "naam": "Math.max",
@@ -35519,7 +35519,7 @@
     },
     {
      "naam": "Date.parse",
-     "aantal": 832
+     "aantal": 831
     },
     {
      "naam": "Math.min",
@@ -35540,11 +35540,11 @@
    "namen": [
     {
      "naam": "MemberExpression",
-     "aantal": 40990
+     "aantal": 40985
     },
     {
      "naam": "CallExpression",
-     "aantal": 3731
+     "aantal": 3730
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -187930,27 +187930,11 @@
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
-   "van": "maandStart",
-   "naarBestand": "server/kern/tijdzone.js",
-   "naar": "huis",
-   "hoe": "lid",
-   "lijn": 49
-  },
-  {
-   "vanBestand": "server/kern/onderneming/dagbeeld.js",
-   "van": "maandStart",
-   "naarBestand": "server/kern/tijdzone.js",
-   "naar": "middernacht",
-   "hoe": "lid",
-   "lijn": 49
-  },
-  {
-   "vanBestand": "server/kern/onderneming/dagbeeld.js",
    "van": "cijfers",
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 60
+   "lijn": 57
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -187958,7 +187942,7 @@
    "naarBestand": "server/kern/onderneming/omzetmaand.js",
    "naar": "omzetmaand",
    "hoe": "ingevoerd",
-   "lijn": 62
+   "lijn": 59
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -187966,7 +187950,7 @@
    "naarBestand": "server/kern/onderneming/meter.js",
    "naar": "scoreUit",
    "hoe": "lid",
-   "lijn": 99
+   "lijn": 96
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -187974,7 +187958,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "geen",
    "hoe": "lokaal",
-   "lijn": 99
+   "lijn": 96
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -187982,7 +187966,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "planBron",
    "hoe": "lokaal",
-   "lijn": 100
+   "lijn": 97
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -187990,15 +187974,15 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 103
+   "lijn": 100
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
    "van": "gezondheid",
-   "naarBestand": "server/kern/onderneming/dagbeeld.js",
-   "naar": "maandStart",
-   "hoe": "lokaal",
-   "lijn": 104
+   "naarBestand": "server/kern/onderneming/omzetmaand.js",
+   "naar": "omzetmaand",
+   "hoe": "ingevoerd",
+   "lijn": 101
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -188006,7 +187990,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "cijfers",
    "hoe": "lokaal",
-   "lijn": 148
+   "lijn": 143
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -188014,7 +187998,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld.js",
    "naar": "gezondheid",
    "hoe": "lokaal",
-   "lijn": 149
+   "lijn": 144
   },
   {
    "vanBestand": "server/kern/onderneming/dagbeeld.js",
@@ -188022,7 +188006,7 @@
    "naarBestand": "server/kern/onderneming/dagbeeld-acties.js",
    "naar": "acties",
    "hoe": "uitFabriek",
-   "lijn": 150
+   "lijn": 145
   },
   {
    "vanBestand": "server/kern/onderneming/debiteuren.js",
@@ -189302,7 +189286,7 @@
    "naarBestand": "server/kern/payroll/inplanbaar.js",
    "naar": "maakInplanbaar",
    "hoe": "ingevoerd",
-   "lijn": 26
+   "lijn": 23
   },
   {
    "vanBestand": "server/kern/onderneming/ploeg.js",
@@ -189310,7 +189294,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "datumIn",
    "hoe": "lid",
-   "lijn": 33
+   "lijn": 29
   },
   {
    "vanBestand": "server/kern/onderneming/ploeg.js",
@@ -189318,7 +189302,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "zaakZoneOfHuis",
    "hoe": "lid",
-   "lijn": 33
+   "lijn": 29
   },
   {
    "vanBestand": "server/kern/onderneming/rechtsvorm.js",

@@ -3,8 +3,8 @@
  "uitleg": "De symboolas van de Codewereld: welke benoemde functie, klasse of methode op welke regel woont, wat een bestand uitvoert, en de require-graaf heen en terug. Deterministisch gelezen met scripts/ast/ -- geen model.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "5aaed1e6",
-  "seconden": 13,
+  "commit": "5ab609a6",
+  "seconden": 10.3,
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -8911,13 +8911,13 @@
   "nietGelezen": 344,
   "waarvanBundeldeel": 344,
   "waarvanParsefout": 0,
-  "symbolen": 33886,
+  "symbolen": 33885,
   "bestandenMetUitvoer": 5769,
   "uitvoerMetNamen": 2588,
   "uitvoerOnvolledig": 13,
   "uitvoerZonderNamen": 3168,
   "zonderUitvoer": 1153,
-  "requireKanten": 11112
+  "requireKanten": 11110
  },
  "nietGelezen": [
   {
@@ -74946,7 +74946,6 @@
    ],
    "extern": [],
    "gebruiktDoor": [
-    "server/kern/onderneming/ploeg.js",
     "server/routes/staff/collega.js",
     "server/routes/staff/dienst-klok.js",
     "server/routes/staff/dienst.js"
@@ -143630,39 +143629,33 @@
    "bestand": "server/kern/onderneming/dagbeeld.js",
    "symbolen": [
     {
-     "naam": "maandStart",
-     "soort": "pijl",
-     "lijn": 49,
-     "geexporteerd": false
-    },
-    {
      "naam": "cijfers",
      "soort": "functie",
-     "lijn": 54,
+     "lijn": 51,
      "geexporteerd": false
     },
     {
      "naam": "planBron",
      "soort": "functie",
-     "lijn": 88,
+     "lijn": 85,
      "geexporteerd": false
     },
     {
      "naam": "gezondheid",
      "soort": "functie",
-     "lijn": 95,
+     "lijn": 92,
      "geexporteerd": false
     },
     {
      "naam": "geen",
      "soort": "pijl",
-     "lijn": 97,
+     "lijn": 94,
      "geexporteerd": false
     },
     {
      "naam": "dagbeeld",
      "soort": "functie",
-     "lijn": 140,
+     "lijn": 135,
      "geexporteerd": false
     }
    ],
@@ -143676,8 +143669,7 @@
    "requires": [
     "server/kern/onderneming/dagbeeld-acties.js",
     "server/kern/onderneming/meter.js",
-    "server/kern/onderneming/omzetmaand.js",
-    "server/kern/tijdzone.js"
+    "server/kern/onderneming/omzetmaand.js"
    ],
    "extern": [],
    "gebruiktDoor": [
@@ -144941,7 +144933,7 @@
     {
      "naam": "ploeg",
      "soort": "functie",
-     "lijn": 29,
+     "lijn": 25,
      "geexporteerd": "onbekend"
     }
    ],
@@ -144950,7 +144942,6 @@
     "namen": null
    },
    "requires": [
-    "server/kern/dienst-opslag.js",
     "server/kern/payroll/inplanbaar.js",
     "server/kern/personeel.js",
     "server/kern/tijdzone.js"
@@ -194369,7 +194360,6 @@
     "server/kern/objectlaag/samen.js",
     "server/kern/ochtendkaart.js",
     "server/kern/onderneming/belasting.js",
-    "server/kern/onderneming/dagbeeld.js",
     "server/kern/onderneming/grootboek.js",
     "server/kern/onderneming/omzetmaand.js",
     "server/kern/onderneming/ouderdom.js",

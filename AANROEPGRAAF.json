@@ -3,7 +3,7 @@
  "uitleg": "De symbool-naar-symboolgraaf van server/: welke functie roept welke functie aan. Elke kant draagt HOE hij is afgeleid (lokaal, ingevoerd, lid). Wat niet af te leiden viel staat als onopgelost in de uitslag, met aantallen -- niet weggelaten.",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "61276392",
+  "commit": "bee2295f",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -702,7 +702,6 @@
     "server/kern/assets/aanvraag.js",
     "server/kern/assets/gebruik.js",
     "server/kern/assets/kantoor.js",
-    "server/kern/assets/uitbetalen.js",
     "server/kern/assets/vergeten.js",
     "server/kern/assets/winkel.js",
     "server/kern/atelier/aiwerk.js",
@@ -6752,9 +6751,9 @@
  },
  "grens": "Liever geen kant dan een verzonnen kant. Er wordt geen kant gelegd op naamgelijkenis alleen: een aanroep telt pas als de naam lokaal bestaat of aantoonbaar uit een require komt, EN het doelbestand dat symbool ook echt kent.",
  "gemeten": {
-  "bestanden": 5679,
+  "bestanden": 5678,
   "nietGelezen": 0,
-  "aanroepen": 217028,
+  "aanroepen": 217026,
   "kanten": 38980,
   "kantenLokaal": 23681,
   "kantenIngevoerd": 4646,
@@ -6765,16 +6764,16 @@
   "kantenUitFabriek": 569,
   "kantenViaKernZonderSymbool": 4737,
   "kernherkomstGelezen": 1137,
-  "onopgelosteAanroepen": 158518,
+  "onopgelosteAanroepen": 158516,
   "onopgelosteNamen": 16689,
   "onopgelostNaarSoort": {
-   "ingebouwd": 44189,
+   "ingebouwd": 44188,
    "externeModule": 1266,
    "kader": 13246,
    "contextobject": 22273,
    "uitgepaktObject": 1800,
    "lokaleWaarde": 29679,
-   "methodeOpWaarde": 44718,
+   "methodeOpWaarde": 44717,
    "overig": 1347
   },
   "opgelostPct": 27,
@@ -35221,7 +35220,7 @@
   },
   {
    "naam": "require",
-   "aantal": 11892
+   "aantal": 11891
   },
   {
    "naam": "String",
@@ -35237,7 +35236,7 @@
   },
   {
    "naam": "CallExpression",
-   "aantal": 3712
+   "aantal": 3711
   },
   {
    "naam": "Number",
@@ -35382,7 +35381,7 @@
    "namen": [
     {
      "naam": "require",
-     "aantal": 11892
+     "aantal": 11891
     },
     {
      "naam": "String",
@@ -35451,7 +35450,7 @@
     },
     {
      "naam": "CallExpression",
-     "aantal": 3712
+     "aantal": 3711
     },
     {
      "naam": "ArrowFunctionExpression",
@@ -72753,7 +72752,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "jaarIn",
    "hoe": "lid",
-   "lijn": 13
+   "lijn": 11
   },
   {
    "vanBestand": "server/kern/assets/gebruik.js",
@@ -72761,7 +72760,23 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 69
+   "lijn": 67
+  },
+  {
+   "vanBestand": "server/kern/assets/gebruik.js",
+   "van": "assetUitstap",
+   "naarBestand": "server/kern/assets/gebruik.js",
+   "naar": "betaal",
+   "hoe": "lokaal",
+   "lijn": 96
+  },
+  {
+   "vanBestand": "server/kern/assets/gebruik.js",
+   "van": "assetUitstap",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 106
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72769,7 +72784,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 19
+   "lijn": 16
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72777,7 +72792,31 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "jaarIn",
    "hoe": "lid",
-   "lijn": 34
+   "lijn": 31
+  },
+  {
+   "vanBestand": "server/kern/assets/kantoor.js",
+   "van": "boek",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 71
+  },
+  {
+   "vanBestand": "server/kern/assets/kantoor.js",
+   "van": "assetTerugkoopUit",
+   "naarBestand": "server/kern/assets/kantoor.js",
+   "naar": "boek",
+   "hoe": "lokaal",
+   "lijn": 75
+  },
+  {
+   "vanBestand": "server/kern/assets/kantoor.js",
+   "van": "assetTerugkoopUit",
+   "naarBestand": "server/server.js",
+   "naar": null,
+   "hoe": "viaKern",
+   "lijn": 75
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72785,7 +72824,7 @@
    "naarBestand": "server/kern/tijdzone.js",
    "naar": "jaarIn",
    "hoe": "lid",
-   "lijn": 55
+   "lijn": 83
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72793,7 +72832,7 @@
    "naarBestand": "server/kern/assets/kantoor.js",
    "naar": "boekFee",
    "hoe": "lokaal",
-   "lijn": 117
+   "lijn": 145
   },
   {
    "vanBestand": "server/kern/assets/kantoor.js",
@@ -72801,47 +72840,7 @@
    "naarBestand": "server/server.js",
    "naar": null,
    "hoe": "viaKern",
-   "lijn": 118
-  },
-  {
-   "vanBestand": "server/kern/assets/uitbetalen.js",
-   "van": "assetUitstap",
-   "naarBestand": "server/kern/assets/uitbetalen.js",
-   "naar": "betaal",
-   "hoe": "lokaal",
-   "lijn": 36
-  },
-  {
-   "vanBestand": "server/kern/assets/uitbetalen.js",
-   "van": "assetUitstap",
-   "naarBestand": "server/server.js",
-   "naar": null,
-   "hoe": "viaKern",
-   "lijn": 46
-  },
-  {
-   "vanBestand": "server/kern/assets/uitbetalen.js",
-   "van": "boek",
-   "naarBestand": "server/server.js",
-   "naar": null,
-   "hoe": "viaKern",
-   "lijn": 86
-  },
-  {
-   "vanBestand": "server/kern/assets/uitbetalen.js",
-   "van": "assetTerugkoopUit",
-   "naarBestand": "server/kern/assets/uitbetalen.js",
-   "naar": "boek",
-   "hoe": "lokaal",
-   "lijn": 90
-  },
-  {
-   "vanBestand": "server/kern/assets/uitbetalen.js",
-   "van": "assetTerugkoopUit",
-   "naarBestand": "server/server.js",
-   "naar": null,
-   "hoe": "viaKern",
-   "lijn": 90
+   "lijn": 146
   },
   {
    "vanBestand": "server/kern/assets/vergeten.js",

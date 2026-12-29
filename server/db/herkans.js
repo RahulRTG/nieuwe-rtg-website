@@ -29,7 +29,7 @@
 const context = require('./verzoekcontext');
 const maakFoto = require('./verzoekfoto');
 const { houBij, stil, binnen } = require('../lib/verzoekwerk');
-const { ingehaald } = require('./volgorde');
+const { wijkt } = require('./volgorde');
 const { nieuweRonde, vanafHier, volgtAl, kanTerug } = require('./terugdraaien');
 
 const RONDE = Symbol.for('rtg.ronde');   // ../web/routing.js: een next() uit een verlaten ronde doet niets
@@ -80,7 +80,7 @@ const voorbij = (r, p) => (klantWeg(r) ? 'klant-weg' : performance.now() - p.beg
 function waaromNiet(r, p, e) {
   if (!p) return 'geen-punt';
   if (r.ctx.verzoekGecommit) return 'staat-al';
-  if (ingehaald(r)) return 'ingehaald';
+  if (wijkt(r, e)) return 'ingehaald';
   if (p.op) return 'opgebruikt';
   if (e.antwoord) return 'eigen-nee';   // de route weigerde zelf, en leende deze fout om alles terug te draaien
   if (e.andereStap) return 'andere-stap';
@@ -121,7 +121,7 @@ async function ronde(r, p, e, antwoord) {
   try {
     if (e.vrij) await binnen(e.vrij(), HOUD_MS);
     await thuis.commits.leesBij(e);
-    const nee = ingehaald(r) ? 'ingehaald' : voorbij(r, p) || (!thuis.gezond() ? 'opslag-dicht' :
+    const nee = wijkt(r, e) ? 'ingehaald' : voorbij(r, p) || (!thuis.gezond() ? 'opslag-dicht' :
       kanTerug(r.ctx) ? null : 'geheugen');   // een ander kwam intussen aan dezelfde stap of code
     if (nee) { nietGegeven(nee); return void antwoord(); }
     nieuweRonde(r.ctx);   // wat zij uit het geheugen van de server opmaakte

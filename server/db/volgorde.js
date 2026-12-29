@@ -5,12 +5,17 @@
    elkaar bewaart, wil dat het laatste blijft staan. Liep het eerste na het tweede nog een keer, dan stond het
    oude er weer, terwijl het scherm twee keer "opgeslagen" zei (nalezing van 29 december 2026).
 
-   DE REGEL. Een verzoek krijgt geen nieuwe ronde, en een nieuwe ronde die al loopt legt niets meer vast, zodra
-   een LATER aangekomen verzoek van dezelfde afzender iets heeft vastgelegd in een collectie waar dit verzoek
-   ook in schrijft. Het krijgt dan het antwoord van de botsing, zoals het dat altijd al kreeg. Raken de twee
-   iets anders (een bestelling en een profielkeuze), dan hinderen ze elkaar niet. De logboeken tellen niet mee:
-   daar schrijft elk verzoek in, en een regel erbij verdringt niets. De eerste ronde van een verzoek raakt dit
-   nooit: daar waakt de opslag zelf (../pg/verzoekmerge.js).
+   DE REGEL. Legde een LATER aangekomen verzoek van dezelfde afzender iets vast in een collectie waar dit verzoek
+   ook in schrijft, dan legt een nieuwe ronde niets vast die een oude keuze over een nieuwere heen zet
+   (./overschrijft.js). Het krijgt dan het antwoord van de botsing, zoals het dat altijd al kreeg. Raken de twee
+   iets anders, dan hinderen ze elkaar niet: twee bonnen kort na elkaar op een kassa, twee gerechten op een
+   keukenscherm. De logboeken tellen niet mee: daar schrijft elk verzoek in, en een regel erbij verdringt niets.
+   De eerste ronde van een verzoek raakt dit nooit: daar waakt de opslag zelf (../pg/verzoekmerge.js).
+
+   ZONDER VERGELIJKING IS HET NEE. Om te zien wat een oude keuze is, moet er bewaard zijn wat het verzoek de vorige
+   keer las en schreef. Dat kunnen grote lijsten zijn. Ze blijven dus alleen staan als er op dat moment een later
+   verzoek van dezelfde afzender loopt of al vastlag. Kwam dat pas daarna, of ging het om een account (dat loopt
+   naast de collecties), dan geldt de collectie als geheel en is er geen nieuwe ronde.
 
    WIE DE AFZENDER IS. Deze laag draait voor de inlogcontrole, dus er is nog geen account. Wel de legitimatie die
    het verzoek aanbiedt. Die gaat er gehasht in, zoals bij ../lib/dubbeltik.js: er staat geen token in het
@@ -25,6 +30,7 @@
 
 const crypto = require('crypto');
 const context = require('./verzoekcontext');
+const overschrijft = require('./overschrijft');
 
 /* Zo lang kan een ouder verzoek van dezelfde afzender nog onderweg zijn: ruim boven de vijf seconden van
    ./herkans.js en boven wat een verzoek mag duren. */
@@ -32,7 +38,8 @@ const HOUD_MS = 120000, MAX = 50000;
 const ACCOUNTS = ' accounts';              // een accountwijziging loopt naast de collecties (../accounts/transactie.js)
 const LOGBOEK = new Set(['apiSpoor', 'handelingLog', 'inzageLog', 'securityLog']);   // SPOREN uit ./verzoekspoor.js
 let teller = 0;
-const kwam = new WeakMap();                // req -> { nr, wie, raakt }
+const kwam = new WeakMap();                // req -> { nr, wie, raakt, vorige }
+const bezig = new Map();                   // wat nu loopt: nr -> req, op volgorde van aankomst
 const laatst = new Map();                  // afzender -> { waar: collectie -> hoogste nr dat er vastlegde, tot }
 
 function afzender(req) {
@@ -43,13 +50,21 @@ function afzender(req) {
 }
 
 /* Bij binnenkomst: het volgnummer. Wie de afzender is volgt pas als het telt; dan is de invoer gelezen. */
-function komtAan(req) { if (!kwam.has(req)) kwam.set(req, { nr: ++teller, wie: null, raakt: null }); }
+function komtAan(req, res) {
+  if (kwam.has(req)) return;
+  const nr = ++teller;
+  kwam.set(req, { nr, wie: null, raakt: null, vorige: null });
+  if (!res || req.method === 'GET' || req.method === 'HEAD') return;
+  bezig.set(nr, req);
+  res.on('close', () => bezig.delete(nr));
+}
 
 function van(req) {
   const k = req && kwam.get(req);
-  if (k && k.wie === null) k.wie = afzender(req) || '';
+  if (k && k.wie === null) k.wie = afzender(req);   // staat de legitimatie in de invoer en is die nog niet gelezen: straks weer
   return k && k.wie ? k : null;   // zonder legitimatie doet het verzoek niet mee
 }
+const looptLater = k => { for (const [nr, req] of bezig) if (nr > k.nr) { const l = van(req); if (l && l.wie === k.wie) return true; } return false; };
 
 /* De collecties waar dit verzoek in schrijft: wat al vroeg vastlag (./verzoekwijziging.js) en wat klaarstaat. */
 function collecties(ctx, wijzigingen, accounts) {
@@ -71,20 +86,38 @@ function legdeVast(ctx, wijzigingen = [], accounts = false, nu = performance.now
   for (const [wie, l] of laatst) { if (l.tot > nu && laatst.size <= MAX) break; laatst.delete(wie); }
 }
 
-/* Heeft een later aangekomen verzoek van dezelfde afzender iets vastgelegd waar `r` ook in schrijft? `r` is het
-   verzoek met de ronde die nu loopt of net botste; wat een eerdere ronde wilde schrijven telt mee. */
-function ingehaald(r, wijzigingen) {
+/* In welke collecties waar `r` ook in schrijft, legde een later aangekomen verzoek van dezelfde afzender iets vast?
+   `r` is het verzoek met de ronde die nu loopt of net botste; wat een eerdere ronde wilde schrijven telt mee. */
+function geraakt(r, wijzigingen) {
   const k = r && van(r.req);
-  if (!k) return false;
+  if (!k) return [];
   const mijn = k.raakt || (k.raakt = new Set()), l = laatst.get(k.wie);
   if (r.ctx) for (const c of collecties(r.ctx, wijzigingen)) mijn.add(c);
-  if (l) for (const c of mijn) if (l.waar.get(c) > k.nr) return true;
-  return false;
+  return l ? [...mijn].filter(c => l.waar.get(c) > k.nr) : [];
+}
+const ingehaald = (r, wijzigingen) => geraakt(r, wijzigingen).length > 0;
+
+/* Een ronde botste met fout `e`: is een nieuwe zinloos? Zo niet, dan blijft staan waarmee de volgende te vergelijken is. */
+function wijkt(r, e) {
+  if (e && e.ingehaald) return true;
+  const k = r && van(r.req), nu = k ? context.onbevestigdeWijzigingen(r.ctx).filter(w => !LOGBOEK.has(w.sleutel)) : [];
+  const raakt = geraakt(r, nu);
+  if (nu.length) k.vorige = raakt.length || looptLater(k) ? new Map(nu.map(w => [w.sleutel, { basisJson: w.basisJson, waardeJson: w.waardeJson }])) : null;
+  return raakt.some(c => c === ACCOUNTS || !k.vorige);
 }
 
-/* Voor de plekken die alleen de context hebben: loopt hier een nieuwe ronde, en is die ingehaald? */
+/* Voor de plekken die alleen de context hebben: loopt hier een nieuwe ronde, en zet die iets ouds over iets nieuws? */
 const RONDE = Symbol.for('rtg.ronde');     // ./herkans.js zet hem op het verzoek
-const rondeIngehaald = (ctx, wijzigingen) => !!(ctx && ctx.req && ctx.req[RONDE] === ctx && ingehaald({ req: ctx.req, ctx }, wijzigingen));
+function rondeIngehaald(ctx, wijzigingen) {
+  if (!ctx || !ctx.req || ctx.req[RONDE] !== ctx) return false;
+  const k = van(ctx.req), nu = wijzigingen || context.onbevestigdeWijzigingen(ctx);
+  return geraakt({ req: ctx.req, ctx }, nu).some(c => {
+    if (c === ACCOUNTS || !k.vorige) return true;
+    // een collectie die er de vorige keer niet bij was, of die al vroeg vastligt, las wat er nu staat
+    const was = k.vorige.get(c);
+    return !!was && nu.some(w => w.sleutel === c && overschrijft(was, w));
+  });
+}
 const botsing = () => Object.assign(new Error('Een later verzoek van dezelfde afzender ligt al vast.'), { code: 'PG_REQUEST_CONFLICT', ingehaald: true });
 
-module.exports = { komtAan, legdeVast, ingehaald, rondeIngehaald, botsing, afzender, HOUD_MS, MAX, LOGBOEK };
+module.exports = { komtAan, legdeVast, ingehaald, wijkt, rondeIngehaald, botsing, afzender, HOUD_MS, MAX, LOGBOEK };

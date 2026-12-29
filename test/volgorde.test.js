@@ -8,11 +8,14 @@
    De volgorde ligt vast met haltes: een route meldt dat zij er is en wacht tot de toets haar doorlaat. */
 'use strict';
 const test = require('node:test');
+const { EventEmitter } = require('node:events');
 const assert = require('node:assert/strict');
 const { opzet, save, state } = require('./lib/verzoekdeur');
 const herkans = require('../server/db/herkans');
 const volgorde = require('../server/db/volgorde');
+const overschrijft = require('../server/db/overschrijft');
 const { SPOREN } = require('../server/db/verzoekspoor');
+const { maakVak } = require('../server/db/verzoekwijziging');
 const { wachtOpWaarde } = require('./helper');
 
 function halte(voor) {
@@ -41,18 +44,20 @@ function huis(haltes = {}) {
   const routes = (app, stap) => {
     app.use(herkans.terugpunt);
     app.post('/api/schrift', async (req, res) => {
-      const { plek, tekst, vak = 'schrift', vroeg, claimIn2, weiger } = req.body, nr = liep[tekst] = (liep[tekst] || 0) + 1;
+      const { plek, tekst, vak = 'schrift', vroeg, claimIn2, weiger, bon } = req.body, nr = liep[tekst] = (liep[tekst] || 0) + 1;
       const h = haltes[tekst + ' ' + nr], wacht = async () => { h.meld(); await h.door; };
       if (h && h.voor) await wacht();
       if (claimIn2 && nr > 1) await stap('claims', kaart => { kaart[plek] = tekst; });
       if (vroeg) await stap(vak, kaart => { kaart[plek] = tekst; });
-      else { state.db.data[vak][plek] = tekst; save(); }
+      else if (bon) {   // een kassa: een bon erbij, een nummer verder, en de tekst van de knop
+        const la = state.db.data.la; la.nummer++; la.bonnen.push({ id: tekst, nummer: la.nummer }); la.laatste = plek; save();
+      } else { state.db.data[vak][plek] = tekst; save(); }
       if (h && !h.voor) await wacht();
       if (weiger) return res.status(400).json({ error: 'nee' });
       return res.json({ ok: true, ronde: nr });
     });
   };
-  return { liep, routes, basis: { schrift: {}, kaft: {}, claims: {} } };
+  return { liep, routes, basis: { schrift: {}, kaft: {}, claims: {}, la: { nummer: 0, bonnen: [], laatste: '' } } };
 }
 /* Het huis met zijn server. Zakt een toets halverwege, dan gaan alle haltes open: anders bleef er een verzoek op zijn
    halte staan en sloot de server nooit. */
@@ -71,7 +76,7 @@ test('twee keer bewaren en het tweede is eerder klaar: het laatste blijft staan'
     const twee = await stuur(w, 'anna', { plek: 'a', tekst: 'twee' });
     haltes['een 1'].laatDoor();
     assert.deepEqual([(await een).status, twee.status, w.bewaard('schrift')], [409, 200, { a: 'twee' }]);
-    assert.deepEqual([h.liep, sinds(voor)], [{ een: 1, twee: 1 }, [0, 1]], 'het eerste liep een keer en kreeg geen nieuwe ronde');
+    assert.deepEqual([h.liep, sinds(voor)], [{ een: 2, twee: 1 }, [1, 1]], 'de nieuwe ronde wilde hetzelfde schrijven als toen, over iets nieuws heen');
   });
 });
 
@@ -177,6 +182,65 @@ test('een verzoek dat EERDER kwam en later vastlegt, houdt de nieuwe ronde niet 
   });
 });
 
+/* Twee bonnen kort na elkaar op dezelfde kassa: de eerste botst en slaat daarna gewoon aan. */
+test('twee bonnen van een kassa staan er allebei, ook als de eerste moet overlopen', t => {
+  const haltes = { 'een 1': halte() };
+  return proef(t, haltes, async (h, w, voor) => {
+    botstOp(w.motor, 'een');
+    const een = stuur(w, 'kassa', { plek: 'knop', tekst: 'een', bon: true });
+    await haltes['een 1'].er;
+    const twee = await stuur(w, 'kassa', { plek: 'knop', tekst: 'twee', bon: true });
+    haltes['een 1'].laatDoor();
+    assert.deepEqual([(await een).status, twee.status, sinds(voor)], [200, 200, [1, 0]]);
+    assert.deepEqual(w.bewaard('la'), { nummer: 2, bonnen: [{ id: 'twee', nummer: 1 }, { id: 'een', nummer: 2 }], laatste: 'knop' });
+  });
+});
+/* Komt het latere verzoek pas binnen als het eerste al op zijn beurt wacht, dan is er niets bewaard om te vergelijken. */
+test('zonder vergelijking blijft het nee, ook als er niets verdrongen zou worden', t => {
+  const haltes = { 'een 2': halte(true) };
+  return proef(t, haltes, async (h, w, voor) => {
+    botstOp(w.motor, 'een');
+    const een = stuur(w, 'kassa', { plek: 'knop', tekst: 'een', bon: true });
+    await haltes['een 2'].er;
+    const twee = await stuur(w, 'kassa', { plek: 'knop', tekst: 'twee', bon: true });
+    haltes['een 2'].laatDoor();
+    assert.deepEqual([(await een).status, twee.status, w.bewaard('la').bonnen.length, sinds(voor)], [409, 200, 1, [1, 1]]);
+  });
+});
+
+/* WAT IS OVERSCHRIJVEN? Vier standen: wat hij las, wat hij schreef, wat hij nu leest, wat hij nu schrijft. */
+test('alleen een oude keuze over een nieuwere telt als overschrijven', () => {
+  const o = overschrijft.overschrijft;
+  const ja = [
+    ['dezelfde tekst over een nieuwere', { a: '' }, { a: 'oud' }, { a: 'nieuw' }, { a: 'oud' }],
+    ['ook een getal dat iemand koos', { prijs: 9 }, { prijs: 10 }, { prijs: 12 }, { prijs: 10 }],
+    ['een veld dat er net kwam, weer weg', { a: 1 }, { a: 1 }, { a: 1, b: 2 }, { a: 1 }],
+    ['een veld van een rij die er net kwam', {}, { r: { x: 'oud' } }, { r: { x: 'nieuw', y: 1 } }, { r: { x: 'oud', y: 1 } }],
+    ['een hele lijst zonder wat er net bij kwam', ['a'], ['a', 'oud'], ['a', 'nieuw'], ['a', 'oud']],
+    ['een lijst waarin terugkomt wat er net af ging', ['a', 'b'], ['a', 'b', 'c'], ['a'], ['a', 'b', 'c']],
+    ['een lijst met rijen zonder de rij die er net bij kwam', [{ id: 1 }], [{ id: 1 }, { id: 2 }], [{ id: 1 }, { id: 3 }], [{ id: 1 }, { id: 2 }]],
+    ['een rij in een lijst, terug naar de oude keuze', [{ id: 1, s: 'open' }], [{ id: 1, s: 'bezig' }], [{ id: 1, s: 'klaar' }], [{ id: 1, s: 'bezig' }]],
+    ['een lijst die er de vorige keer nog niet was', { l: null }, { l: ['oud'] }, { l: ['nieuw'] }, { l: ['oud'] }],
+    ['een veld dat er net af ging, weer terug', { a: 1, b: 2 }, { a: 5, b: 2 }, { a: 1 }, { a: 5, b: 2 }],
+    ['een rij die er net af ging, weer terug', [{ id: 1 }, { id: 2 }], [{ id: 1 }, { id: 2 }, { id: 3 }], [{ id: 1 }], [{ id: 1 }, { id: 2 }, { id: 3 }]]
+  ], nee = [
+    ['niemand kwam ertussen', { a: '' }, { a: 'oud' }, { a: '' }, { a: 'oud' }],
+    ['hij schrijft niets', { a: '' }, { a: 'oud' }, { a: 'nieuw' }, { a: 'nieuw' }],
+    ['een teller telt verder', { n: 1 }, { n: 2 }, { n: 2 }, { n: 3 }],
+    ['ieder een eigen veld', { a: 1, b: 1 }, { a: 2, b: 1 }, { a: 1, b: 2 }, { a: 2, b: 2 }],
+    ['een regel erbij in een lijst', ['a'], ['a', 'oud'], ['a', 'nieuw'], ['a', 'nieuw', 'oud']],
+    ['een rij erbij in een lijst met rijen', [{ id: 1 }], [{ id: 1 }, { id: 2 }], [{ id: 1 }, { id: 3 }], [{ id: 1 }, { id: 3 }, { id: 2 }]],
+    ['ieder een eigen veld van dezelfde rij in een lijst', [{ id: 1, a: 1, b: 1 }], [{ id: 1, a: 2, b: 1 }], [{ id: 1, a: 1, b: 2 }], [{ id: 1, a: 2, b: 2 }]],
+    ['wat hij zelf weghaalt, terwijl er iets bij kwam', ['a', 'b'], ['a'], ['a', 'b', 'c'], ['a', 'c']],
+    ['wat er al af was, blijft eraf', ['a', 'b'], ['a', 'b', 'c'], ['a'], ['a', 'c']]
+  ];
+  for (const [naam, ...v] of ja) assert.equal(o(...v), true, naam);
+  for (const [naam, ...v] of nee) assert.equal(o(...v), false, naam);
+  const w = (basis, waarde) => ({ basisJson: basis && JSON.stringify(basis), waardeJson: waarde && JSON.stringify(waarde) });
+  assert.equal(overschrijft(w({ a: '' }, { a: 'oud' }), w({ a: 'nieuw' }, { a: 'oud' })), true);
+  assert.equal(overschrijft(w(null, { a: 'oud' }), w({ a: 'nieuw' }, { a: 'oud' })), true, 'de collectie was er nog niet');
+});
+
 /* DE REGEL ZELF, zonder server. Een verzoek is hier een object dat is aangekomen; `nu` is de tijd die de toets opgeeft. */
 
 const kwam = (wie, extra) => { const req = { headers: wie ? { authorization: 'Bearer ' + wie } : {}, ip: '10.0.0.1', path: '/api/x', ...extra }; volgorde.komtAan(req); return req; };
@@ -250,6 +314,54 @@ test('een verzoek dat niet langs de grens kwam of geen verzoek heeft, doet niet 
   assert.equal(volgorde.rondeIngehaald(ronde, in_('schrift')), true);
   assert.equal(volgorde.rondeIngehaald({ req: oud }, in_('schrift')), false, 'een ronde die al is verlaten ook niet');
   assert.deepEqual([volgorde.botsing().code, volgorde.botsing().ingehaald], ['PG_REQUEST_CONFLICT', true]);
+});
+
+/* Een context die in het schrift `a` op "oud" zette. Met `leeg` staat er niets klaar. */
+function nepCtx(leeg) {
+  const vak = maakVak('schrift', true, { a: '' });
+  if (!leeg) vak.waarde.a = 'oud';
+  return { opslaan: true, vakken: new Map([['schrift', vak]]) };
+}
+/* Bij een botsing: `wijkt` zegt of een nieuwe ronde zinloos is, en bewaart anders waarmee die te vergelijken is. */
+test('wat een verzoek las en schreef blijft alleen staan als er een later verzoek van dezelfde afzender is', () => {
+  let n = 0;
+  /* `ander` komt binnen na `oud`; daarna botst `oud`, en pas dan legt een derde verzoek van dezelfde afzender iets vast. */
+  const naBotsing = (ander, eerst = () => {}) => {
+    const wie = 'lid-w' + ++n, oud = kwam(wie);
+    const res = new EventEmitter(), req = { headers: { authorization: 'Bearer ' + (ander.wie || wie) }, method: ander.method || 'POST' };
+    volgorde.komtAan(req, res); eerst(req, res);
+    const eerste = volgorde.wijkt({ req: oud, ctx: nepCtx() }, {});
+    volgorde.legdeVast({ req: kwam(wie) }, in_('schrift'));
+    res.emit('close');
+    return [eerste, volgorde.wijkt({ req: oud, ctx: nepCtx(true) }, {})];
+  };
+  assert.deepEqual(naBotsing({}), [false, false], 'er liep een later verzoek: bewaard, dus de nieuwe ronde mag het proberen');
+  assert.deepEqual(naBotsing({}, (_req, res) => res.emit('close')), [false, true], 'dat was al klaar zonder iets vast te leggen');
+  assert.deepEqual(naBotsing({ wie: 'iemand-anders' }), [false, true], 'het was van een ander');
+  assert.deepEqual(naBotsing({ method: 'GET' }), [false, true], 'het las alleen');
+  /* een later verzoek dat al klaar is en wel iets vastlegde: ook bewaard */
+  assert.deepEqual(naBotsing({}, (req, res) => { volgorde.legdeVast({ req }, in_('schrift')); res.emit('close'); }), [false, false]);
+  assert.equal(volgorde.wijkt({ req: kwam('lid-w'), ctx: nepCtx() }, volgorde.botsing()), true, 'een ronde die ervoor geweigerd is, komt niet terug');
+});
+
+test('elke collectie wordt met zichzelf vergeleken; een die er de vorige keer niet bij was, las wat er nu staat', () => {
+  const oud = kwam('lid-c');
+  volgorde.legdeVast({ req: kwam('lid-c') }, in_('schrift', 'kaft'));
+  assert.equal(volgorde.wijkt({ req: oud, ctx: nepCtx() }, {}), false);
+  const ronde = { req: oud }; oud[Symbol.for('rtg.ronde')] = ronde;
+  const w = (sleutel, was, wordt) => ({ sleutel, basisJson: JSON.stringify({ a: was }), waardeJson: JSON.stringify({ a: wordt }) });
+  assert.equal(volgorde.rondeIngehaald(ronde, [w('kaft', 'nieuw', 'oud')]), false);
+  assert.equal(volgorde.rondeIngehaald(ronde, [w('schrift', 'nieuw', 'oud')]), true);
+});
+
+test('een accountwijziging is niet te vergelijken, en blijft dus een nee', () => {
+  const metWerk = new Map([['accounts', { fase: 'open', heeftWerk: () => true }]]);
+  const oud = kwam('lid-acc');
+  volgorde.legdeVast({ req: kwam('lid-acc') }, in_('schrift'), true);
+  assert.equal(volgorde.wijkt({ req: oud, ctx: nepCtx() }, {}), false, 'alleen het schrift: te vergelijken');
+  assert.equal(volgorde.wijkt({ req: oud, ctx: { ...nepCtx(), deelnemers: metWerk } }, {}), true);
+  const ronde = { ...nepCtx(true), req: oud, deelnemers: metWerk }; oud[Symbol.for('rtg.ronde')] = ronde;
+  assert.equal(volgorde.rondeIngehaald(ronde, []), true);
 });
 
 /* Als laatste: deze toetsen geven zelf een tijd op, ver na die van de toetsen hierboven. */

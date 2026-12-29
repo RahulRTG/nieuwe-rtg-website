@@ -7,16 +7,16 @@ const { bundel } = require('../scripts/bundel');
 const ontwerp = require('../scripts/ontwerpsysteem');
 const root = path.join(__dirname, '..');
 const bron = fs.readFileSync(path.join(root, 'public/shared/metgezel.js'), 'utf8');
-function start(token, ds = true) {
+function start(token, ds = true, opslag = {}, wereld = null) {
   const geladen = [], events = [];
   const window = { addEventListener: type => events.push(type) };
   window.self = window; window.top = window;
   const document = {
-    body: { dataset: {} }, documentElement: { hasAttribute: key => ds && key === 'data-ds', classList: { add() {} } }, head: { appendChild: el => geladen.push(el) },
+    body: { dataset: {}, getAttribute: key => key === 'data-rahul-wereld' ? wereld : null }, documentElement: { hasAttribute: key => ds && key === 'data-ds', classList: { add() {} } }, head: { appendChild: el => geladen.push(el) },
     querySelector: () => null, getElementById: () => null,
     createElement: tag => ({ tag }), addEventListener: type => events.push(type)
   };
-  const localStorage = { getItem: key => key === 'rtg_sup_token' ? token : null };
+  const localStorage = { getItem: key => key === 'rtg_sup_token' ? token : opslag[key] || null };
   vm.runInNewContext(bron, { window, document, localStorage });
   return { geladen, events, window };
 }
@@ -38,6 +38,11 @@ test('metgezel: leverancierssessie behoudt actieve Rahul-tab en handenvrij, zond
   assert.equal(r.window.__metgezel, true);
   assert.equal(r.window.RTGMetgezel, undefined, 'geen leden-Samen voor een leverancier zonder lidtoken');
 });
+test('metgezel: een kantoorsessie krijgt Rahul alleen op een kantoorscherm, en niets van de ledenlaag', () => {
+  const srcs = (token, wereld) => start(token, true, { rtg_office_token: 'kantoor' }, wereld).geladen.filter(x => x.tag === 'script').map(x => x.src);
+  assert.deepEqual(srcs(null, 'kantoor'), ['/shared/wauw.js', '/shared/rahul-tab.js?v=command7']);
+  assert.deepEqual(srcs(null, null), ['/shared/wauw.js'], 'elders telt een kantoorsessie niet');
+});
 test('metgezel: zonder sessie start geen Rahul of handenvrij', () => {
   assert.deepEqual(start(null).geladen.map(x => x.src), ['/shared/wauw.js']);
 });
@@ -48,7 +53,11 @@ test('metgezel: actieve publieke Samen-hook en gedeelde stroom blijven aangeslot
   assert.match(bron, /maakSleepbaar\(sSheet/);
   const tab = fs.readFileSync(path.join(root, 'public/shared/rahul-tab.js'), 'utf8');
   assert.match(tab, /window\.RTGMetgezel\.rahul=(?:async )?function/);
-  assert.match(tab, /\/api\/supplier\/ai/);
+  /* Naar welke Rahul een sessie praat, woont sinds 29 december 2026 op een plek:
+     de tab vraagt het aan rahul-tab/session.js (ook voor het kantoor). */
+  assert.match(tab, /RTGRahulSession\.ingang\(window\)/);
+  const sessie = fs.readFileSync(path.join(root, 'public/shared/rahul-tab/session.js'), 'utf8');
+  assert.match(sessie, /\/api\/supplier\/ai/);
   assert.match(tab, /beslissingen\(\)\.show/);
 });
 

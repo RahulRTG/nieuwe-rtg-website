@@ -995,3 +995,10 @@ realtime- of CPU-isolatie: een lopende synchrone Git-aanroep heeft nog zijn eige
 begrensde timeout en noodzakelijke opruiming blijft altijd doorgaan. Een
 waargenomen overschrijding levert geen reparatievoorstel op. Gezamenlijke
 organisatiebrede review- en CI-budgetten blijven open.
+
+Gerichte bronmutatie op `cf77f5b34ba1847de518948479516f62265d63ce`: 26 tests
+groen, twee assertiefouten wanneer de vergelijkingsfase een nieuw volledig
+budget krijgt, en opnieuw 26 groen na herstel. De bestaande mutatieregistratie
+bindt bron, toets, runtime en logs. De eerdere stabiliteitsmutatie 48/8/48 blijft
+gebonden aan haar historische vergelijkerbron; de gedeelde budgetvalidatie
+wijzigt die bronhash en vormt geen nieuwe uitvoering van die mutatie.

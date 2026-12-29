@@ -1,7 +1,7 @@
 {
   "stempel": {
-    "op": "2026-12-29T07:15:47.126Z",
-    "commit": "ea01bd230",
+    "op": "2026-12-29T07:36:54.817Z",
+    "commit": "cf77f5b34",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/mutatie.js",
@@ -9189,16 +9189,16 @@
     "herhaaltransformatie.test.js": {
       "soort": "gericht",
       "staat": "gezakt",
-      "module": "scripts/lib/herhaalvergelijking.js",
+      "module": "scripts/lib/herhaaltransformatie.js",
       "operator": "expliciete bronmutatie",
-      "gezakt": 1,
+      "gezakt": 2,
       "geprobeerd": 1,
       "bewijs": {
-        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-retirement-proof/herhaaltransformatie.test.js.evidence.json",
-        "sha256": "9889543263f092441bc129bc9d403d06232412f5b850ca531b91e6dbe9ae4c11",
-        "commit": "edfed76a1038e73f0d4ddc9c50e7cb8205f567b5",
-        "sourceSha256": "4fe8f891d5b04375d635dc937279145d332b3bc487f3a60ff0016fe4b7ca2e9b",
-        "testSha256": "c99666b31d70a2ca9d56ec54c31a437da0e4ac2eecb7729018d1f472f38d81f1"
+        "bestand": "/Users/rahultravelgroup/Documents/Codex/2026-12-28/kan-je-de-repo-van-nieuwe/cure-recipe-budget-proof/herhaaltransformatie.test.js.evidence.json",
+        "sha256": "bfa4a7791b5403b803e28f06701a1bf74aff7ea4e5340ec625996b4b9f1ad0b2",
+        "commit": "cf77f5b34ba1847de518948479516f62265d63ce",
+        "sourceSha256": "b87b1f28259bffb81184be466161473f43fde4e1a8b27a0adb6c4c22483df27e",
+        "testSha256": "054ec5d791ccc563d549e9446abf893ca3f22830763cc44290b5498f7e938dd2"
       }
     },
     "herhaalvergelijking.test.js": {

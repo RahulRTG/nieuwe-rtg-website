@@ -18971,6 +18971,14 @@
       "gezakt": 1,
       "scherp": "gezakt"
     },
+    "prijsbon.test.js": {
+      "soort": "puur",
+      "staat": "gezakt",
+      "module": "server/kern/commercie/prijsbon.js",
+      "operator": "voorwaarde-omkeren#0",
+      "gezakt": 2,
+      "geprobeerd": 1
+    },
     "prijsgarantie.e2e.js": {
       "soort": "server",
       "staat": "gezakt",

@@ -50,8 +50,10 @@ const NIET_GEMETEN = Object.freeze([
 function routeUitkomst(uit = {}) {
   const status = typeof uit.status === 'number' ? uit.status : 0;
   const fout = !!(uit.error || (uit.antwoord && (uit.antwoord.error || uit.antwoord.ok === false)));
-  return { status, gelukt: status >= 200 && status < 300 && !fout && !uit.onzeker && !uit.bevestigNodig,
-    onzeker: !!uit.onzeker, geverifieerd: false,
+  // HTTP 202 bevestigt ontvangst voor verwerking, niet het resultaat ervan.
+  const inBehandeling = status === 202 && !fout;
+  return { status, gelukt: status >= 200 && status < 300 && !inBehandeling && !fout && !uit.onzeker && !uit.bevestigNodig,
+    inBehandeling, onzeker: !!uit.onzeker, geverifieerd: false,
     grens: 'Dit beschrijft het routeantwoord; de domeinpostconditie en essentiële invarianten zijn hier niet onafhankelijk gecontroleerd.' };
 }
 
@@ -89,8 +91,8 @@ function uitkomsten(acties) {
   for (const a of acties || []) {
     if (!a || !a.pad || a.pad === 'plan') continue;
     const st = typeof a.status === 'number' ? a.status : null;
-    const succes = st !== null && st >= 200 && st < 300 && !a.mislukt;
-    const uitkomst = a.goedkeuring ? 'WACHT' : a.onzeker ? 'ONBEVESTIGD' : !succes ? 'GEWEIGERD'
+    const resultaat = routeUitkomst({ status: st, error: a.mislukt, onzeker: a.onzeker });
+    const uitkomst = a.goedkeuring ? 'WACHT' : a.onzeker || resultaat.inBehandeling ? 'ONBEVESTIGD' : !resultaat.gelukt ? 'GEWEIGERD'
       : a.niveau === NIVEAUS.lezen ? 'GELEZEN'
       : [NIVEAUS.klein, NIVEAUS.voorstel].includes(a.niveau) ? 'UITGEVOERD'
       : 'ONBEVESTIGD';

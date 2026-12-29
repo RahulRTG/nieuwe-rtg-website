@@ -133,18 +133,23 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     const gelukt = resultaat.gelukt;
     spoor && spoor.mark('EXECUTED', gelukt ? 'PASS' : 'NOT_RUN',
       { status: st === null ? undefined : st, voorstel: voorstel || undefined,
-        geweigerd: (!gelukt && !voorstel) || undefined,
+        geweigerd: (!gelukt && !voorstel && !resultaat.inBehandeling) || undefined,
+        inBehandeling: resultaat.inBehandeling || undefined,
         statusOnbekend: st === null || undefined });
-    acties.push({ pad, status: st, niveau, mislukt: !gelukt && !voorstel || undefined,
+    acties.push({ pad, status: st, niveau, mislukt: !gelukt && !voorstel && !resultaat.inBehandeling || undefined,
+      inBehandeling: resultaat.inBehandeling || undefined,
       onzeker: uit && uit.onzeker || undefined,
       goedkeuring: uit && uit.goedkeuring ? uit.goedkeuring : undefined });
     /* MELDEN VOOR HET ANTWOORD HET GESPREK IN GAAT. Zie de kop: erna is de
        eerste besmette beurt gratis. */
     vuil.meldToolantwoord(pad);
     // Een ontbrekende bevestiging kan een uitgevoerd effect verbergen.
+    // Ook expliciet aanvaarde verwerking is nog geen basis voor vervolgmutaties.
     // Stop de hele opdracht (ook batch en deeltaken) na het vastleggen ervan.
     // De bestaande lusvangst bewaart de uitkomsten; het model mag niet
     // zelfstandig herhalen of verdergaan alsof de voorafgaande stap slaagde.
+    if (niveau !== NIVEAUS.lezen && resultaat.inBehandeling)
+      throw Object.assign(new Error('Handeling wordt nog verwerkt; controleer de bron.'), { code: 'EFFECT_IN_BEHANDELING' });
     if (uit && uit.onzeker && niveau !== NIVEAUS.lezen)
       throw Object.assign(new Error('Uitkomst van handeling onzeker; controleer de bron.'), { code: 'ONZEKER_EFFECT' });
     return uit;

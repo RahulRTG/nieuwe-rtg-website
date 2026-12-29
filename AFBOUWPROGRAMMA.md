@@ -10,6 +10,26 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
 Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
 
+### Aanvaarding is geen voltooiing — vervolg op efa674493
+
+HTTP 202 werd als verwerkte handeling geteld. De echte HTTP-regressie faalt
+vóór herstel op de bon (gelukt=true). RouteUitkomst onderscheidt nu aanvaarde
+verwerking van voltooiing. Lusstap bewaart dit en stopt de opdracht bij een
+nog lopende mutatie, zonder retry, vervolgmutatie of hergebruik van akkoord.
+Bon, staving en taakbeeld gebruiken dezelfde betekenis; de bestaande stand
+ONBEVESTIGD blijft leidend. Lezingen mogen andere lezingen laten doorgaan.
+Een expliciete domeinfout blijft een fout, ook bij status 202.
+
+CURE: onterechte succesclaim en onveilig vervolg na ontvangstbevestiging
+hersteld. Consolidatie: taakbeeldclassificatie hergebruikt routeUitkomst in
+plaats van een tweede 2xx-succesregel. Retirement: die dubbele regel verwijderd;
+geen routes of domeinfuncties verwijderd. Geen nieuwe worker of statusmachine.
+Duurzame opvolging van externe taken en onafhankelijke voltooiingscontrole
+blijven open; een taak-ID of modelclaim promoveert niets tot effectbewijs.
+Logs: `.release/rahul-universal/aanvaard-*`. Eindproef: 193 tests groen,
+nul skips, inclusief de echte HTTP-keten en aanvullende grensgevallen.
+Volledige voorbereiding en mutatiebewijs volgen.
+
 ### Formulieruitslagen en de CI-blokkade
 
 Voorbereiding op `feb2697b8`: alle achttien broncontroles geslaagd. De

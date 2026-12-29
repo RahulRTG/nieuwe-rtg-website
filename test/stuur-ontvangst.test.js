@@ -141,3 +141,79 @@ test('echte HTTP: bevestiging verstuurt het oorspronkelijke voorstel ondanks gew
   assert.equal((await stuur.stuurBevestig(req, uit.goedkeuring.id, 'member')).status, 404);
   assert.equal(ontvangen.length, 1);
 });
+
+
+test('echte HTTP: aanvaard voor verwerking is geen voltooiing en stopt volgende schrijfacties', async t => {
+  const maakLus = require('../server/kern/stuur/lus');
+  const { classificeer, parseSubs } = require('../server/kern/stuur/classificatie');
+  const { eindtekst } = require('../server/kern/stuur/taakbeeld');
+  let effecten = 0;
+  const server = http.createServer((req, res) => {
+    req.resume();
+    req.on('end', () => {
+      effecten++;
+      res.writeHead(202, { 'Content-Type': 'application/json' });
+      res.end('{"ok":true,"taak":"nog-in-verwerking"}');
+    });
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => { server.closeAllConnections(); return new Promise(resolve => server.close(resolve)); });
+  const stuur = maakStuur({ crypto, app: {} });
+  const req = { session: { key: 'verwerking-testlid' }, socket: { localPort: server.address().port }, get: () => '' };
+  const voorstel = await stuur.stuurRoep(req, '/api/kantoorpakket/maak', { titel: 'Test' }, { wereld: 'member' });
+  const bevestigd = await stuur.stuurBevestig(req, voorstel.goedkeuring.id, 'member');
+  assert.equal(bevestigd.status, 202);
+  assert.equal(bevestigd.bon.uitkomst.gelukt, false, 'Aanvaard voor verwerking mag geen voltooiing opleveren.');
+  assert.equal(bevestigd.bon.uitkomst.inBehandeling, true);
+  assert.equal(bevestigd.bon.uitkomst.onzeker, false, 'ontvangst is bekend, voltooiing niet');
+  assert.equal((await stuur.stuurBevestig(req, voorstel.goedkeuring.id, 'member')).status, 404);
+  assert.equal(effecten, 1, 'aanvaarding maakt het gebruikte akkoord niet opnieuw bruikbaar');
+  const pad = '/api/mediaos/volg';
+  let modelcalls = 0;
+  const lus = maakLus({ app: {}, classificeer, parseSubs, stuurRoep: stuur.stuurRoep,
+    stuurPaden: () => [pad], anthropic: { messages: { create: async () => {
+      modelcalls++;
+      return { stop_reason: 'tool_use', content: ['eerste', 'vervolg'].map(id => ({
+        type: 'tool_use', id, name: 'doe',
+        input: { pad, body: {}, zeker: true, begrepen: 'Volg mijn onderwerp' }
+      })) };
+    } } } });
+  const uit = await lus(req, { vraag: 'Volg mijn onderwerp', wereld: 'member' });
+  assert.equal(effecten, 2, 'geen vervolgmutatie zolang de eerste nog wordt verwerkt');
+  assert.equal(modelcalls, 1);
+  assert.equal(uit.onderbroken, true);
+  assert.equal(uit.acties[0].inBehandeling, true);
+  const beeld = taakBeeld({ acties: uit.acties });
+  assert.equal(beeld.uitgevoerd.length, 0);
+  assert.equal(beeld.onbevestigd.length, 1);
+  assert.equal(beeld.geweigerd.length, 0, 'in behandeling is geen weigering');
+  assert.match(eindtekst('Alles geregeld.', uit.acties), /niet.*bevestigd/i);
+  assert.equal(uitStuur({ name: 'doe' }, bevestigd).graad, 'vermoed');
+});
+
+
+test('aanvaarde lezingen blijven onbevestigd zonder andere lezingen te stoppen', async () => {
+  const maakLus = require('../server/kern/stuur/lus');
+  const { classificeer, parseSubs } = require('../server/kern/stuur/classificatie');
+  const pad = '/api/kantoorpakket/mijn';
+  let calls = 0, rondes = 0;
+  const lus = maakLus({ app: {}, classificeer, parseSubs, stuurPaden: () => [pad],
+    stuurRoep: async () => { calls++; return { status: 202, antwoord: { ok: true } }; },
+    anthropic: { messages: { create: async () => ++rondes === 1
+      ? { stop_reason: 'tool_use', content: ['a', 'b'].map(id => ({ type: 'tool_use', id, name: 'doe',
+        input: { pad, body: {}, zeker: true, begrepen: 'Lees mijn documenten' } })) }
+      : { stop_reason: 'end_turn', content: [{ type: 'text', text: 'Alles geregeld.' }] } } } });
+  const uit = await lus({}, { wereld: 'member', vraag: 'Lees mijn documenten' });
+  assert.equal(calls, 2);
+  assert.equal(uit.onderbroken, undefined);
+  assert.equal(uit.acties.length, 2);
+  assert.ok(uit.acties.every(a => a.inBehandeling && !a.mislukt));
+  assert.match(uit.tekst, /niet.*bevestigd/i);
+  assert.equal(taakBeeld({ acties: uit.acties }).gelezen.length, 0);
+  const fout = { status: 202, antwoord: { error: 'Geweigerd', ok: false } };
+  assert.equal(routeUitkomst(fout).gelukt, false);
+  assert.equal(routeUitkomst(fout).inBehandeling, false, 'een expliciete domeinfout is geen wachtende verwerking');
+  const beeld = taakBeeld({ acties: [{ pad, status: 202, mislukt: true }] });
+  assert.deepEqual(beeld.geweigerd, [pad]);
+  assert.equal(beeld.onbevestigd.length, 0);
+});

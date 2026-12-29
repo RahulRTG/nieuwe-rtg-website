@@ -12,7 +12,8 @@
                         en draagt nooit een stand.
      de aanroepen       wat stuurRoep werkelijk teruggaf (./lusstap.js), met
                         het servergekozen beleidsniveau. Lezen is GELEZEN;
-                        een bekende mutatie met 2xx is UITGEVOERD. Zonder
+                        een bekende, verwerkte mutatie is UITGEVOERD. HTTP 202 blijft
+                        ONBEVESTIGD: aanvaarding is nog geen voltooiing. Zonder
                         bekende betekenis is de uitkomst ONBEVESTIGD. Een
                         goedkeuring wacht op een mens; fouten zijn geweigerd.
                         Het plan zelf is NOOIT een uitvoering.

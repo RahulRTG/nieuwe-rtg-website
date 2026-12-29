@@ -13,7 +13,7 @@
    zodat een blijvend verschil (een proxy die niets doorlaat) geen herlaadlus
    wordt maar gewoon doorgaat. Doorgaan met een mismatch is nog altijd beter
    dan een zwart scherm, en de melding in de console zegt dan wat er speelt. */
-var RTG_BOUW = 'b3d80e3f';
+var RTG_BOUW = '7ad6b3c1';
 (function bouwWacht(){
   try {
     var m = document.querySelector('meta[name="rtg-bouw"]');
@@ -4057,7 +4057,7 @@ var RTG_BOUW = 'b3d80e3f';
               : '<button class="mo-pay js-opay">' + FID_MINI + T('app.paywithfid','Betaal met Face ID') + '</button>') +
               (o.pickup && (o.paid || o.aanBalie) && o.levering !== 'bezorgen' && !o.refunded && !['geserveerd','opgehaald','bezorgd','geweigerd','terugbetaald','geannuleerd'].includes(o.status) ? '<button class="mo-code js-ocode">' + T('app.showcode','Toon afhaal-QR') + '</button>' : '') +
               (['nieuw','wacht-op-betaling'].includes(o.status) ? '<button class="mo-code js-oann">✕ ' + T('erv.annuleer','Annuleer') + '</button>' : '') +
-              (o.paid && !o.splitst ? '<button class="mo-code js-osplit">' + T('erv.splits','Splits') + '</button>' : '') + prijsKnop(o) +
+              (o.paid && !o.splitst ? '<button class="mo-code js-osplit">' + T('erv.splits','Splits') + '</button>' : '') +
               (['geserveerd','bezorgd','opgehaald'].includes(o.status) ? '<button class="mo-code js-orev">' + T('erv.review','Beoordeel') + '</button>' : '') +
               prijsKnop(o) +
               (o.tagSalon ? '<span class="s-1d8d9fj">✦ '+T('app.taggedsalon','getagd voor Salon')+'</span>' : '') +

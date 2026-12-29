@@ -53,6 +53,7 @@ test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbeta
   const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block', reducedMotion: 'reduce' });
   await ctx.addInitScript((t) => { localStorage.setItem('rtg_member_token', t); localStorage.setItem('rtg_lang', 'nl'); localStorage.setItem('rtg_cookieinfo_v1', '1'); }, host.token);
   const page = await ctx.newPage(), fouten = letOpFouten(page, []);
+  const geladen = []; page.on('framenavigated', (f) => { if (f === page.mainFrame()) geladen.push(f.url().replace(srv.base, '')); });
   await page.goto(srv.base + '/apps/thuis.html', { waitUntil: 'domcontentloaded' });
   await page.locator('#tabHost').click();
   const bord = page.locator('#hBord'), rij = (b) => bord.locator('.boeking', { hasText: b.van + ' tot ' + b.tot });
@@ -61,6 +62,7 @@ test('de verhuurder checkt een verwijderde gast uit, en RTG belooft geen uitbeta
   await rij(nu).waitFor().catch(async (e) => {
     const api = await post('/api/thuis/bord', {}, host.token).catch((f) => ({ komend: f.message }));
     throw new Error('het lopende verblijf staat niet op het bord. Scherm: ' + JSON.stringify(await bord.innerText()) +
+      '; tabblad: ' + (await page.locator('.tabs .aan').innerText()) + '; geladen: ' + geladen.join(' ') +
       '; server: ' + JSON.stringify(api.komend) + '; fouten: ' + JSON.stringify(fouten), { cause: e });
   });
   assert.match(await rij(nu).innerText(), /ingecheckt/i);

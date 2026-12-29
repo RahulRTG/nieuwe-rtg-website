@@ -69,6 +69,8 @@ const ZWARE_ACTIES = Object.freeze([
   'reisbureau.teruggave',       // POST /api/office/reisbureau/teruggave  (een betaalde reis terugbetalen)
   'asset.terugkoop',            // POST /api/office/asset/terugkoop  (een Asset-ticket terugkopen)
   'asset.terugkoop.risico',     // POST /api/office/asset/terugkoop/risico
+  'asset.fees',                 // POST /api/office/asset/fees  (de jaarlijkse servicekosten bij leden innen)
+  'pay.factuurcorrectie',       // POST /api/office/pay/factuurcorrectie  (een betaalde factuur terugbetalen)
   'connection.table.manage',    // POST /api/office/rendezvous/tafel/*
   'connection.safety.report.read', // GET /api/vonk/meldingen en /api/member/rendezvous/meldingen
   'kantoor-binnen',             // POST /api/account/start  (rol kantoor, in productie; kern/kantoor/productiedeur.js)

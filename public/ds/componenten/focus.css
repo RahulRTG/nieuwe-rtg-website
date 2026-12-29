@@ -4,6 +4,8 @@
    doorbreken. Daardoor is hier geen prioriteitsescalatie of tweede
    toestandslaag nodig. */
 @layer rtg.component {
+  /* Hier bracht Rahul of de Edge u (rahul-tab/brengen.js). */
+  .ds-aangewezen { outline: 2px solid var(--ds-focus); outline-offset: 3px; }
   .ds-focus-kaart.ds-focus-dicht { padding-block-end: var(--ds-ruimte-3); }
   .ds-focus-kop {
     min-block-size: var(--ds-doel);

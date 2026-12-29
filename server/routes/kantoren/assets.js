@@ -3,7 +3,7 @@
    29 december 2026 bij ./terugkoop.js, dat dezelfde pool uitbetaalt. */
 'use strict';
 module.exports = (ctx) => {
-  const { app, officeAuth, kluisAuth, kern } = ctx;
+  const { app, officeAuth, kluisAuth, afdelingen, kern, zwaar, boardroomUser } = ctx;
 
   /* Toren 3, RTG Shared Assets: het kantoor hertaxeert een object. De
      ticketwaarde, de uitstapwaarde en de prijzen van beide smaken (Access
@@ -27,7 +27,21 @@ module.exports = (ctx) => {
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
-  // de jaarlijkse servicefee innen (per actief ticket een keer per jaar)
-  app.post('/api/office/asset/fees', officeAuth, async (req, res) => res.json(await kern.assetsKantoor.assetFeesInnen('RTG-kantoor')));
+  /* De jaarlijkse servicekosten innen, per actief ticket een keer per jaar. Dit
+     schrijft af bij leden, dus een mens op naam met een passkey, gebonden aan dit
+     jaar; tot 29 december 2026 kon de gedeelde code het. */
+  const ronde = () => 'servicekosten:' + require('../../kern/tijdzone').jaarIn();
+  app.post('/api/office/asset/fees/opties', kluisAuth, async (req, res) => {
+    const r = await zwaar.opties(boardroomUser(req), 'asset.fees', ronde(), req);
+    if (r.error) return res.status(r.status || 400).json({ error: r.error });
+    res.json(r);
+  });
+  app.post('/api/office/asset/fees', kluisAuth, async (req, res) => {
+    const zw = await zwaar.eis(boardroomUser(req), 'asset.fees', ronde(), req, 'De servicekosten innen', { zonderTerugval: true });
+    if (!zw.ok) return zwaar.stuur(res, zw);
+    const r = await kern.assetsKantoor.assetFeesInnen(req.officeKey);
+    afdelingen.audit(req.officeKey, 'Shared Assets: servicekosten geind bij ' + r.geind + ' ticket(s), ' + r.mislukt + ' mislukt');
+    res.json(r);
+  });
   require('./terugkoop')(ctx); // een terugkoop uitbetalen of afwijzen
 };

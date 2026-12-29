@@ -90,6 +90,8 @@
           if (runtime.navigation.open(app.url + (chosen ? '?' + target[1] + '=' + value : ''), app.name, 'desktop-catalog') !== false &&
               (typeof action === 'string' || chosen && ['notities', 'bestanden', 'agenda'].includes(app.id))) frame.prepare(action);
         } });
+      w.RTGWidgetNodig({ apps: all, runtime: runtime, world: world,
+        open: function (app, action) { runtime.navigation.open(app.url, app.name, 'desktop-catalog'); if (action) frame.prepare(action); } });
       d.body.dataset.rtgDesktopState = 'ready';
       function edge() {
         if (!w.RTGAdaptiveEdge) return;

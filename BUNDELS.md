@@ -9,11 +9,11 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**75 bundels, 549 delen, 0 zonder onderwerp.**
+**76 bundels, 554 delen, 0 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
-`public/apps/app-main/` -- 113 delen, 10851 regels in de delen
+`public/apps/app-main/` -- 113 delen, 10966 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -64,7 +64,7 @@ omlaag.
 | `app-main-21.js` | mijn bestellingen: betalen en volgen |
 | `app-main-22.js` | het boekingsblad: de diensten van een partner kiezen |
 | `app-main-23.js` | de lopende rekening bij een partner opvragen |
-| `app-main-230.js` | de ledenprijsgarantie: het lid meldt vanaf zijn eigen bon |
+| `app-main-230.js` | ledenprijsgarantie: melden dat de zaak het zelf goedkoper aanbiedt |
 | `app-main-23a.js` | RTG OS-schil |
 | `app-main-23b.js` | Afgesplitst van app-main-23.js, dat met dit blok over de 10 KB ging (keuringsregel 13) |
 | `app-main-24.js` | Veiligheid en verbinding |
@@ -133,7 +133,7 @@ omlaag.
 
 ## `apps/backoffice.js`
 
-`public/apps/backoffice/` -- 11 delen, 1215 regels in de delen
+`public/apps/backoffice/` -- 13 delen, 1319 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -145,7 +145,9 @@ omlaag.
 | `backoffice-02.js` | paspoort-incidenten: RTG beoordeelt of een opgeeiste identiteit vrijkomt |
 | `backoffice-03.js` | Live meekijken bij een SOS: het lid stuurt een WebRTC-aanbod via de office- stream ('ontmoeting-signaal'); wij openen... |
 | `backoffice-03c.js` | DE REISBALIE EN DE INSTELLINGEN -- twee kantoorschermen voor twee deuren die er wel waren maar nergens op uitkwamen |
-| `backoffice-03d.js` | DE LEDENPRIJSGARANTIE |
+| `backoffice-03d.js` | LEDENPRIJSGARANTIE: hier ligt een melding als de zaak haar betwist, als de zaak niet antwoordt, en als zij erkend is... |
+| `backoffice-03e.js` | SHARED ASSETS: een lid vraagt een ticket aan of wil zijn geld terug, en daar beslist een mens over |
+| `backoffice-03f.js` | TWEE STAPELS WAAR EEN MENS OP HET KANTOOR WACHT: de voogdij van een jongere (alleen op naam) en de trainingskampen di... |
 | `backoffice-04.js` | De tijdlijn is schaalvast: de server bladert en zoekt door de volledige historie; het scherm toont altijd 25 regels p... |
 | `backoffice-05.js` | de backoffice: RENDEZ-VOUS -- THE TABLE |
 
@@ -251,7 +253,7 @@ omlaag.
 
 ## `apps/leverancier.js`
 
-`public/apps/leverancier/` -- 123 delen, 10455 regels in de delen
+`public/apps/leverancier/` -- 122 delen, 10313 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -276,7 +278,6 @@ omlaag.
 | `leverancier-12a1.js` | de btw-aangifte, deel 2: HET DETAIL van een aangifte |
 | `leverancier-12a2.js` | "Waarom?" -- de bewijsketen op het scherm (server: kern/fiscaal/herkomst.js) |
 | `leverancier-12a3.js` | de afsluiting van de periode en de pre-flight |
-| `leverancier-12a4.js` | de verkoopafspraak en de commissie (server: kern/commercie/verkoopafspraak.js) |
 | `leverancier-12b.js` | het vakwerk-dashboard (dienstverlenende genres): vandaag-bord, aanvragen, KPI's en AI |
 | `leverancier-13.js` | de secties van een taxi- of jetzaak |
 | `leverancier-14.js` | de eigen backoffice van de zaak |
@@ -312,7 +313,6 @@ omlaag.
 | `leverancier-32a.js` | portfolio en trajecten van een creator |
 | `leverancier-33.js` | Makersproeven bedienen en het eigen proefdossier downloaden |
 | `leverancier-34.js` | creator: leveranciers vinden en open oproepen |
-| `leverancier-34a.js` | de ledenprijsgarantie: wat leden bij ons lager zagen |
 | `leverancier-34b.js` | facturen: automatisch bij elke verkoop, plus de AI-factuurtool |
 | `leverancier-35.js` | de AI-factuurtool |
 | `leverancier-36.js` | iets op de marktplaats plaatsen |
@@ -341,7 +341,6 @@ omlaag.
 | `leverancier-55d.js` | De post-voorstellen van de zaak: datums die zichzelf aandienen |
 | `leverancier-55d1.js` | DE REISVERZEKERAAR TIJDENS EEN VERSTORING (kern/reispolis.js) |
 | `leverancier-55e.js` | TIJD VAN HET TEAM (VRIJHEID.md): de kaart in het Kantoor waarin een leidinggevende beoordeelt wat op een MENS wacht e... |
-| `leverancier-55z.js` | Inrichting: wat de zaak zelf invult |
 | `leverancier-56.js` | een cel op het zaakbord, en de samenvatting van schakelaars |
 | `leverancier-56a.js` | Vervolg van leverancier-56 (op de 10 kB-leesgrens geknipt toen het Meer-scherm er een knop bij kreeg -- RTG Commerce) |
 | `leverancier-57.js` | Vervolg van leverancier-56a |
@@ -376,18 +375,19 @@ omlaag.
 | `leverancier-83.js` | de recepten en hun marges |
 | `leverancier-84.js` | de meldingenlijst van de zaak |
 | `leverancier-84a.js` | HET ETEN-WERKBLAD AAN ZIJN KNOPPEN, en de rest van het werkblad zelf |
+| `leverancier-84a1.js` | ledenprijsgarantie: een lid zag uw prijs elders lager |
+| `leverancier-84a2.js` | HET LEDENVOORDEEL van deze zaak (server/kern/ledenvoordeel.js) |
 | `leverancier-84ab.js` | Alleen een voorstel: dezelfde werkvormenbron, geen lokale bedrijfsopslag |
 | `leverancier-84b.js` | Een algemene reserveringsschakelaar geeft RTG geen toestemming voor een Connection-programma |
 
 ## `apps/library/app.js`
 
-`public/apps/library/app/` -- 4 delen, 53 regels in de delen
+`public/apps/library/app/` -- 3 delen, 35 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `app-01.js` | LibraryOS, het scherm: Studio (werken, knooppunten, publiceren, vrijgeven en feedback) |
 | `app-01b.js` | Dezelfde Library-owner: expliciete rechten, publicatie en inhoudelijke feedback |
-| `app-01c.js` | LibraryOS: een editie vrijgeven om te lezen in de lessen van een school |
 | `app-02.js` | LibraryOS, de private Reader: een editie openen en lezen, feedback sturen, en de mobiele weergave |
 
 ## `apps/magnaat-leven.js`
@@ -457,7 +457,7 @@ omlaag.
 
 ## `apps/personeel.js`
 
-`public/apps/personeel/` -- 33 delen, 3373 regels in de delen
+`public/apps/personeel/` -- 35 delen, 3451 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -493,6 +493,8 @@ omlaag.
 | `personeel-22.js` | de deals: koop of huur |
 | `personeel-23.js` | het team van vandaag |
 | `personeel-24.js` | het alarm: trillen en tonen |
+| `personeel-24a.js` | annuleren en terugbetalen op de zorgbalie |
+| `personeel-24b.js` | de meldkamer: korps, medische receptie en eerste hulp |
 | `personeel-25.js` | de ketenchat tussen zaken |
 
 ## `apps/reizen-veilig.js`
@@ -538,7 +540,7 @@ omlaag.
 
 ## `apps/rtgschool/leer.js`
 
-`public/apps/rtgschool/leer/` -- 4 delen, 394 regels in de delen
+`public/apps/rtgschool/leer/` -- 4 delen, 386 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -549,7 +551,7 @@ omlaag.
 
 ## `apps/schoolpartner/app.js`
 
-`public/apps/schoolpartner/app/` -- 3 delen, 319 regels in de delen
+`public/apps/schoolpartner/app/` -- 3 delen, 315 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -726,7 +728,7 @@ omlaag.
 
 ## `shared/deelmenu.js`
 
-`public/shared/deelmenu/` -- 3 delen, 388 regels in de delen
+`public/shared/deelmenu/` -- 3 delen, 392 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -823,7 +825,7 @@ omlaag.
 
 ## `shared/interface/world-desktop-frame.js`
 
-`public/shared/interface/world-desktop-frame/` -- 2 delen, 168 regels in de delen
+`public/shared/interface/world-desktop-frame/` -- 2 delen, 171 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -883,7 +885,7 @@ omlaag.
 
 ## `shared/metgezel.js`
 
-`public/shared/metgezel/` -- 5 delen, 265 regels in de delen
+`public/shared/metgezel/` -- 5 delen, 270 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -914,12 +916,22 @@ omlaag.
 
 ## `shared/rahul-tab.js`
 
-`public/shared/rahul-tab-entry/` -- 2 delen, 127 regels in de delen
+`public/shared/rahul-tab-entry/` -- 2 delen, 142 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `00.js` | Initialiseert de gedeelde Rahul-tab voor contextuele ondersteuning |
 | `01.js` | Opent Rahul met de actuele appcontext en herstelt de vorige focus |
+
+## `shared/rahul-tab/brengen.js`
+
+`public/shared/rahul-tab/brengen/` -- 3 delen, 309 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `01-zoek.js` | RAHUL BRENGT U NAAR DE ACTIE, en daar houdt hij op |
+| `02-aankomst.js` | AANKOMEN: de knop vinden, een dicht deel openen, de focus zetten en zeggen waar u staat |
+| `03-reis.js` | Ernaartoe. Staat u er al, dan alleen in beeld; anders reist het doel mee in |
 
 ## `shared/rahul-tab/style-base.js`
 
@@ -1004,7 +1016,7 @@ omlaag.
 
 ## `shared/sprong.js`
 
-`public/shared/sprong/` -- 3 delen, 307 regels in de delen
+`public/shared/sprong/` -- 3 delen, 309 regels in de delen
 
 | deel | onderwerp |
 |---|---|

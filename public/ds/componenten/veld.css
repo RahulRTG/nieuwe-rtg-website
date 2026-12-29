@@ -44,6 +44,9 @@
   .ds-invoer--tekst { min-block-size: 6rem; padding-block: var(--ds-ruimte-3); border-radius: var(--ds-radius-inhoud); resize: vertical; }
   /* Een label met zijn invoer eronder; de groep legt ze in een raster. */
   .ds-veldlabel { display: grid; gap: var(--ds-ruimte-1); font-size: var(--ds-maat-meta); font-weight: 500; color: var(--ds-inkt-zacht); }
+  /* Een vinkje met zijn zin: de hele regel is het doel. */
+  .ds-vink { display: flex; align-items: center; gap: var(--ds-ruimte-3); min-block-size: var(--ds-doel); font-size: var(--ds-maat-klein); cursor: pointer; }
+  .ds-vink > input { flex: none; inline-size: 24px; block-size: 24px; margin: 0; accent-color: var(--ds-accent); }
   /* Het gekozen beeld onder zijn keuze: genoeg om te zien welk het is. */
   .ds-veldbeeld { display: block; inline-size: min(100%, 12rem); block-size: auto; border: 1px solid var(--ds-lijnkleur); border-radius: var(--ds-radius-inhoud); }
   .ds-veldgroep { display: grid; gap: var(--ds-ruimte-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }

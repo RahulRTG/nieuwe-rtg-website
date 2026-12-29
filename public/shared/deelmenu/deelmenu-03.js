@@ -8,7 +8,7 @@
      niets te openen. Op een plek, zodat er nooit twee "geen menu"-standen naast
      elkaar rondgaan. open() geeft hier null terug en niet stilzwijgend niets:
      wie een deel opvraagt hoort te merken dat er geen menu staat. */
-  var geenMenu = { herscan: herscan, open: function () { return null; },
+  var geenMenu = { herscan: herscan, open: function () { return null; }, toon: function () {},
     delen: function () { return []; } };
 
   /* Opnieuw indelen. Veel apps bouwen hun scherm pas na een fetch, en

@@ -1,19 +1,19 @@
 {
   "stempel": {
-    "op": "2026-10-18T21:08:41.544Z",
-    "commit": "5efcbac27",
+    "op": "2026-12-29T20:44:07.915Z",
+    "commit": "218938f3",
     "boomVuil": false,
     "boomAnders": 0,
     "instrument": "scripts/vindbaar.js",
-    "node": "v22.22.0"
+    "node": "v22.24.0"
   },
   "uitleg": "Per bestemming in de sprong: welk aandeel van de ONDERSCHEIDENDE woorden van dat scherm (woorden uit zijn koppen die op hooguit 3 bestemmingen voorkomen) er ook naartoe leidt in de zoekfilter van shared/sprong.js. Meet woorden, geen mensen: of iemand op het idee komt dat woord te typen, weet deze meter niet.",
   "vloer": 0.6,
   "drempel": 3,
   "bestemmingen": 101,
-  "woorden": 1277,
-  "gevonden": 795,
-  "dekking": 0.6226,
+  "woorden": 1293,
+  "gevonden": 819,
+  "dekking": 0.6334,
   "perBestemming": [
     {
       "naam": "Magnaat",
@@ -74,8 +74,8 @@
     {
       "naam": "Mall",
       "url": "/apps/mall.html",
-      "woorden": 56,
-      "gevonden": 25,
+      "woorden": 57,
+      "gevonden": 26,
       "mist": [
         "komt",
         "samengesteld",
@@ -88,6 +88,7 @@
         "complete",
         "bibliotheek",
         "aantal",
+        "afhandelen",
         "window",
         "rtgglyf",
         "svghtml",
@@ -98,23 +99,22 @@
         "dienstenplein",
         "tussen",
         "leveranciers",
+        "feedback",
+        "verbeteringen",
+        "bewaarde",
+        "ander",
+        "land",
+        "reisgidsen",
         "lezen",
         "kast",
-        "akkoord",
-        "vaste",
-        "afspraak",
-        "boeken",
-        "offerte",
-        "aanvragen",
-        "bestellen",
-        "plaatsen"
+        "akkoord"
       ]
     },
     {
       "naam": "Daten",
       "url": "/apps/vonk.html",
-      "woorden": 43,
-      "gevonden": 15,
+      "woorden": 45,
+      "gevonden": 18,
       "mist": [
         "bevestig",
         "aandeel",
@@ -140,7 +140,6 @@
         "hoeft",
         "today",
         "klein",
-        "kijken",
         "niemand",
         "wachten",
         "ontmoeting"
@@ -183,7 +182,7 @@
     {
       "naam": "Rendez-vous",
       "url": "/apps/rendezvous.html",
-      "woorden": 43,
+      "woorden": 44,
       "gevonden": 24,
       "mist": [
         "portret",
@@ -204,13 +203,14 @@
         "concierge",
         "verzoeken",
         "verzoek",
-        "indienen"
+        "indienen",
+        "proberen"
       ]
     },
     {
       "naam": "RTG Media",
       "url": "/apps/media.html",
-      "woorden": 53,
+      "woorden": 54,
       "gevonden": 34,
       "mist": [
         "professionele",
@@ -231,16 +231,42 @@
         "master",
         "controle",
         "starten",
+        "stop",
         "kijken"
+      ]
+    },
+    {
+      "naam": "Wie ben ik",
+      "url": "/apps/ik.html",
+      "woorden": 27,
+      "gevonden": 11,
+      "mist": [
+        "regie",
+        "werelden",
+        "privacy",
+        "weergave",
+        "bediening",
+        "informatie",
+        "makerswerk",
+        "aanspreekvorm",
+        "makerswerkruimte",
+        "doet",
+        "welke",
+        "geloof",
+        "levensbeschouwing",
+        "gebedstijden",
+        "richting",
+        "mekka"
       ]
     },
     {
       "naam": "Privekantoor",
       "url": "/apps/lifestyle.html",
-      "woorden": 35,
-      "gevonden": 21,
+      "woorden": 37,
+      "gevonden": 22,
       "mist": [
         "briefing",
+        "werkhulp",
         "zaak",
         "zaken",
         "woningen",
@@ -259,8 +285,8 @@
     {
       "naam": "Spelen",
       "url": "/apps/spelen.html?pas=",
-      "woorden": 43,
-      "gevonden": 29,
+      "woorden": 44,
+      "gevonden": 30,
       "mist": [
         "mens",
         "erger",
@@ -279,25 +305,25 @@
       ]
     },
     {
-      "naam": "Wie ben ik",
-      "url": "/apps/ik.html",
-      "woorden": 24,
-      "gevonden": 10,
+      "naam": "RTG Werk OS",
+      "url": "/apps/werk.html",
+      "woorden": 31,
+      "gevonden": 17,
       "mist": [
-        "regie",
-        "werelden",
-        "privacy",
-        "weergave",
-        "bediening",
-        "informatie",
-        "aanspreekvorm",
-        "doet",
-        "welke",
-        "geloof",
-        "levensbeschouwing",
-        "gebedstijden",
-        "richting",
-        "mekka"
+        "bevestiging",
+        "uitvoeren",
+        "vraagt",
+        "besluiten",
+        "menselijke",
+        "autoriteit",
+        "welkom",
+        "meesterschap",
+        "organisatie",
+        "bedrijfsstructuur",
+        "goedkeuringsregels",
+        "bron",
+        "waarmee",
+        "helpen"
       ]
     },
     {
@@ -342,21 +368,22 @@
       ]
     },
     {
-      "naam": "Overzicht",
-      "url": "/apps/rtg.html",
-      "woorden": 55,
-      "gevonden": 45,
+      "naam": "Mijn team",
+      "url": "/apps/vertegenwoordiging.html",
+      "woorden": 18,
+      "gevonden": 7,
       "mist": [
-        "documenten",
-        "acties",
-        "dagelijkse",
-        "basis",
-        "stille",
-        "luxe",
-        "regie",
-        "rechtstreeks",
-        "tussen",
-        "hangt"
+        "voogd",
+        "namens",
+        "gebeurd",
+        "verandert",
+        "aanvaardt",
+        "stand",
+        "voogdstand",
+        "client",
+        "vraagt",
+        "persoon",
+        "zekerheid"
       ]
     },
     {
@@ -378,24 +405,6 @@
       ]
     },
     {
-      "naam": "Partner Network",
-      "url": "/apps/partner-network.html",
-      "woorden": 22,
-      "gevonden": 12,
-      "mist": [
-        "rustige",
-        "week",
-        "vier",
-        "viering",
-        "drukte",
-        "beloften",
-        "loopt",
-        "volgens",
-        "kyoto",
-        "consortium"
-      ]
-    },
-    {
       "naam": "LibraryOS",
       "url": "/apps/library.html",
       "woorden": 24,
@@ -411,6 +420,23 @@
         "persoonlijke",
         "geef",
         "edities"
+      ]
+    },
+    {
+      "naam": "Overzicht",
+      "url": "/apps/rtg.html",
+      "woorden": 54,
+      "gevonden": 45,
+      "mist": [
+        "acties",
+        "dagelijkse",
+        "basis",
+        "stille",
+        "luxe",
+        "regie",
+        "rechtstreeks",
+        "tussen",
+        "hangt"
       ]
     },
     {
@@ -431,20 +457,20 @@
       ]
     },
     {
-      "naam": "RTG Werk OS",
-      "url": "/apps/werk.html",
-      "woorden": 24,
-      "gevonden": 15,
+      "naam": "RTMail",
+      "url": "/apps/rtmail.html",
+      "woorden": 30,
+      "gevonden": 21,
       "mist": [
-        "vraagt",
-        "besluiten",
-        "menselijke",
-        "autoriteit",
-        "meesterschap",
-        "organisatie",
-        "bron",
-        "waarmee",
-        "helpen"
+        "daarna",
+        "externe",
+        "link",
+        "namens",
+        "onderwerp",
+        "samenvatting",
+        "sluimeren",
+        "morgen",
+        "verstuur"
       ]
     },
     {
@@ -480,26 +506,10 @@
       ]
     },
     {
-      "naam": "Mijn team",
-      "url": "/apps/vertegenwoordiging.html",
-      "woorden": 11,
-      "gevonden": 3,
-      "mist": [
-        "namens",
-        "gebeurd",
-        "verandert",
-        "aanvaardt",
-        "stand",
-        "persoon",
-        "zekerheid",
-        "gewogen"
-      ]
-    },
-    {
       "naam": "RTDocs",
       "url": "/apps/office.html",
-      "woorden": 28,
-      "gevonden": 20,
+      "woorden": 27,
+      "gevonden": 19,
       "mist": [
         "daarna",
         "gedeeld",
@@ -541,24 +551,10 @@
       ]
     },
     {
-      "naam": "Entourage",
-      "url": "/apps/entourage.html",
-      "woorden": 9,
-      "gevonden": 3,
-      "mist": [
-        "reissecretaris",
-        "documenten",
-        "vragen",
-        "gezelschap",
-        "aantal",
-        "samenstellen"
-      ]
-    },
-    {
       "naam": "RTG Pay",
       "url": "/apps/pay.html",
-      "woorden": 17,
-      "gevonden": 11,
+      "woorden": 18,
+      "gevonden": 12,
       "mist": [
         "tikken",
         "sturen",
@@ -571,8 +567,8 @@
     {
       "naam": "RTG One",
       "url": "/apps/rtgone.html",
-      "woorden": 28,
-      "gevonden": 22,
+      "woorden": 34,
+      "gevonden": 28,
       "mist": [
         "geladen",
         "persoonlijke",
@@ -583,24 +579,10 @@
       ]
     },
     {
-      "naam": "RTMail",
-      "url": "/apps/rtmail.html",
-      "woorden": 26,
-      "gevonden": 20,
-      "mist": [
-        "daarna",
-        "externe",
-        "link",
-        "namens",
-        "onderwerp",
-        "samenvatting"
-      ]
-    },
-    {
       "naam": "Website",
       "url": "/apps/sitemaker.html",
-      "woorden": 20,
-      "gevonden": 14,
+      "woorden": 24,
+      "gevonden": 18,
       "mist": [
         "blok",
         "websites",
@@ -608,34 +590,6 @@
         "versies",
         "begin",
         "sjabloon"
-      ]
-    },
-    {
-      "naam": "Hangar",
-      "url": "/apps/hangar.html",
-      "woorden": 8,
-      "gevonden": 2,
-      "mist": [
-        "vluchtco",
-        "rdinator",
-        "eerstvolgende",
-        "toestel",
-        "loggen",
-        "vluchtlogboek"
-      ]
-    },
-    {
-      "naam": "Vluchten",
-      "url": "/apps/vluchten.html",
-      "woorden": 13,
-      "gevonden": 7,
-      "mist": [
-        "beschikbare",
-        "stappen",
-        "tijd",
-        "bepaalt",
-        "vertrek",
-        "aanvragen"
       ]
     },
     {
@@ -663,6 +617,32 @@
         "vragen",
         "elke",
         "geldt"
+      ]
+    },
+    {
+      "naam": "Berichten",
+      "url": "/apps/comm.html",
+      "woorden": 7,
+      "gevonden": 2,
+      "mist": [
+        "handmatige",
+        "antwoordkaart",
+        "samenvatting",
+        "afspraken",
+        "gesprek"
+      ]
+    },
+    {
+      "naam": "Entourage",
+      "url": "/apps/entourage.html",
+      "woorden": 8,
+      "gevonden": 3,
+      "mist": [
+        "reissecretaris",
+        "vragen",
+        "gezelschap",
+        "aantal",
+        "samenstellen"
       ]
     },
     {
@@ -749,17 +729,6 @@
         "identiteitsbewijs",
         "hiermee",
         "doet"
-      ]
-    },
-    {
-      "naam": "Berichten",
-      "url": "/apps/comm.html",
-      "woorden": 5,
-      "gevonden": 2,
-      "mist": [
-        "samenvatting",
-        "afspraken",
-        "gesprek"
       ]
     },
     {
@@ -911,23 +880,23 @@
       ]
     },
     {
-      "naam": "Stad",
-      "url": "/apps/stad.html",
-      "woorden": 4,
-      "gevonden": 2,
-      "mist": [
-        "scenario",
-        "label"
-      ]
-    },
-    {
       "naam": "Verblijven",
       "url": "/apps/residentie.html",
-      "woorden": 12,
-      "gevonden": 10,
+      "woorden": 14,
+      "gevonden": 12,
       "mist": [
         "atelier",
         "huistelefoon"
+      ]
+    },
+    {
+      "naam": "Verkeer",
+      "url": "/apps/flits.html",
+      "woorden": 5,
+      "gevonden": 3,
+      "mist": [
+        "vooruitblik",
+        "ibiza"
       ]
     },
     {
@@ -996,26 +965,17 @@
     {
       "naam": "Haal ik het?",
       "url": "/apps/move.html",
-      "woorden": 3,
-      "gevonden": 2,
+      "woorden": 5,
+      "gevonden": 4,
       "mist": [
         "overgangen"
       ]
     },
     {
-      "naam": "Navigatie",
-      "url": "/apps/navigatie.html",
-      "woorden": 16,
-      "gevonden": 15,
-      "mist": [
-        "denkt"
-      ]
-    },
-    {
       "naam": "OV-routes",
       "url": "/apps/ovroutes.html",
-      "woorden": 4,
-      "gevonden": 3,
+      "woorden": 5,
+      "gevonden": 4,
       "mist": [
         "lijnen"
       ]
@@ -1023,10 +983,19 @@
     {
       "naam": "Reisboek",
       "url": "/apps/reisboek.html",
-      "woorden": 4,
-      "gevonden": 3,
+      "woorden": 5,
+      "gevonden": 4,
       "mist": [
         "beheren"
+      ]
+    },
+    {
+      "naam": "Reizen & Veilig",
+      "url": "/apps/reizen-veilig.html",
+      "woorden": 10,
+      "gevonden": 9,
+      "mist": [
+        "welkom"
       ]
     },
     {
@@ -1036,15 +1005,6 @@
       "gevonden": 3,
       "mist": [
         "schakels"
-      ]
-    },
-    {
-      "naam": "Verkeer",
-      "url": "/apps/flits.html",
-      "woorden": 4,
-      "gevonden": 3,
-      "mist": [
-        "vooruitblik"
       ]
     },
     {
@@ -1180,8 +1140,8 @@
     {
       "naam": "Wonen",
       "url": "/apps/wonen.html",
-      "woorden": 4,
-      "gevonden": 4,
+      "woorden": 8,
+      "gevonden": 8,
       "mist": []
     },
     {
@@ -1213,24 +1173,52 @@
       "mist": []
     },
     {
+      "naam": "Partner Network",
+      "url": "/apps/partner-network.html",
+      "woorden": 3,
+      "gevonden": 3,
+      "mist": []
+    },
+    {
       "naam": "School",
       "url": "/apps/rtgschool.html",
-      "woorden": 6,
-      "gevonden": 6,
+      "woorden": 7,
+      "gevonden": 7,
       "mist": []
     },
     {
       "naam": "Aankomst",
       "url": "/apps/arrival.html",
-      "woorden": 9,
-      "gevonden": 9,
+      "woorden": 10,
+      "gevonden": 10,
       "mist": []
     },
     {
-      "naam": "Reizen & Veilig",
-      "url": "/apps/reizen-veilig.html",
-      "woorden": 6,
-      "gevonden": 6,
+      "naam": "Hangar",
+      "url": "/apps/hangar.html",
+      "woorden": 1,
+      "gevonden": 1,
+      "mist": []
+    },
+    {
+      "naam": "Navigatie",
+      "url": "/apps/navigatie.html",
+      "woorden": 14,
+      "gevonden": 14,
+      "mist": []
+    },
+    {
+      "naam": "Stad",
+      "url": "/apps/stad.html",
+      "woorden": 1,
+      "gevonden": 1,
+      "mist": []
+    },
+    {
+      "naam": "Vluchten",
+      "url": "/apps/vluchten.html",
+      "woorden": 4,
+      "gevonden": 4,
       "mist": []
     },
     {

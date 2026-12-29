@@ -68,20 +68,27 @@ function vanSchermBreed(wortel, url) {
    script, attributen, en alles wat geen zin is die een mens leest. Liever een
    etiket te weinig dan een lijst met `fromCharCode` erin. */
 function etikettenVan(wortel, url) {
+  return handelingenVan(wortel, url).map((h) => h.label);
+}
+/* Dezelfde etiketten met het eigen id van de knop erbij, als hij dat heeft. Het
+   id blijft als de tekst verandert of vertaald wordt; het etiket niet. */
+function handelingenVan(wortel, url) {
   const pad = path.join(wortel, 'public', String(url || '').split('?')[0].split('#')[0]);
   if (!url || !fs.existsSync(pad)) return [];
-  const html = fs.readFileSync(pad, 'utf8');
+  const html = require('./schermbron')(wortel, pad);
   const uit = [];
+  let dicht = [];
   const zie = new Set();
-  const neem = (t) => {
-    t = String(t || '').replace(/\s+/g, ' ').trim();
+  const neem = (x) => {
+    let t = String(x.tekst || '').replace(/\s+/g, ' ').trim();
     if (!t || t.length < 3 || t.length > 28) return;
     if (t.split(' ').length > 3) return;
     if (!/^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ' -]*$/.test(t)) return;   // geen code, geen cijfers
     const sleutel = t.toLowerCase();
     if (zie.has(sleutel) || STOP.has(sleutel)) return;
     zie.add(sleutel);
-    uit.push(t);
+    const id = /\sid\s*=\s*["']([A-Za-z][\w-]*)["']/.exec(x.tag);
+    uit.push({ label: t, knop: id ? id[1] : '', later: dicht.some((d) => x.van > d.van && x.tot < d.tot) });
   };
   /* HET GEGENEREERDE WERELDROOSTER TELT NIET MEE. Dat blok bevat de NAMEN van
      andere apps (scripts/wereldrooster.js schrijft ze in het huis van hun
@@ -99,14 +106,23 @@ function etikettenVan(wortel, url) {
     if (b < 0) break;
     schoon = schoon.slice(0, a) + ' ' + schoon.slice(b + '<!-- /WERELDROOSTER -->'.length);
   }
-  ontleed.elementen(schoon, ['button'], 200).forEach(neem);
+  /* LATER: de knop staat in een dialoog of een verborgen deel, dus hij is er pas als de
+     mens eerst iets anders kiest ("Ik kom" bij een uitnodiging). Vindbaar, maar geen
+     handeling om iemand uit zichzelf voor te stellen. */
+  dicht = ontleed.elementenMetTag(schoon, ['dialog', 'div', 'section', 'aside', 'form', 'article', 'main'], 400,
+    (tag) => /^<dialog/i.test(tag) || /\shidden(?=[\s=>])|role\s*=\s*"(?:alert)?dialog"|aria-hidden\s*=\s*"true"|class\s*=\s*"[^"]*\b(?:scrim|hide|verborgen)\b/i.test(tag));
+  const knoppen = ontleed.elementenMetTag(schoon, ['button'], 200);
+  /* Het hele scherm achter een inlogpoort is geen keuze: een deel met minstens de helft
+     van de knoppen telt niet als dicht. */
+  dicht = dicht.filter((d) => knoppen.filter((k) => k.van > d.van && k.tot < d.tot).length * 2 < knoppen.length);
+  knoppen.forEach(neem);
   /* De links die als tab, navigatie, kaart of knop bedoeld zijn -- dezelfde
      keuze als hiervoor, alleen leest de lezer nu de tag in plaats van een
      patroon over de hele pagina. Alle andere links zijn navigatie naar een
      ander scherm en geen handeling van dit scherm. */
   const bedienend = (tag) => /class\s*=\s*"[^"]*(?:tab|nav|kaart|knop)[^"]*"/i.test(tag);
-  ontleed.elementen(schoon, ['a'], 200, bedienend).forEach(neem);
+  ontleed.elementenMetTag(schoon, ['a'], 200, bedienend).forEach(neem);
   return uit.slice(0, 40);
 }
 
-module.exports = { STOP, woordenUit, vanScherm, vanSchermBreed, etikettenVan };
+module.exports = { STOP, woordenUit, vanScherm, vanSchermBreed, etikettenVan, handelingenVan };

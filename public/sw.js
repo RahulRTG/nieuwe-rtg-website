@@ -39,7 +39,9 @@ const SHELL = [
   '/shared/interface/world-widget-copy.js',
   '/shared/interface/world-widget-data.js',
   '/shared/interface/world-widget-surfaces.js',
+  '/shared/interface/world-widget-geld.js',
   '/shared/interface/world-widget-live.js',
+  '/shared/interface/world-widget-nodig.js',
   '/shared/interface/world-desktop-cards.js',
   '/shared/interface/world-desktop-surface.js',
   '/shared/interface/world-desktop-projection.js',
@@ -149,8 +151,7 @@ self.addEventListener('push', e => {
   const title = data.title || 'Rahul Travel Group';
   e.waitUntil(self.registration.showNotification(title, {
     body: data.body || '',
-    // het icon-veld draagt tegenwoordig een glyf-naam voor de app zelf; een
-    // OS-melding wil een URL, dus alleen echte paden gaan door
+    // icon is soms een glyf-naam; een OS-melding wil een URL
     icon: /^\//.test(data.icon || '') ? data.icon : '/icon.svg',
     badge: '/icon.svg',
     tag: data.tag,

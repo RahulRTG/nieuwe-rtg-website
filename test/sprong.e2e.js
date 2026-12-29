@@ -144,11 +144,14 @@ test('de sprong: via Edge naar elke functie, vanaf elk scherm', { skip: geenBrow
       await wachtTot(page, () => [...document.querySelectorAll('.rtgsprong-rij')]
         .every(b => /fooi/i.test(b.textContent)), null, { wat: 'de lijst gefilterd op fooi' });
       const rijen = await page.$$eval('.rtgsprong-rij:visible', e => e.map(x => x.textContent.trim()));
-      assert.ok(rijen.some(t => /fooi/i.test(t) && /horeca/i.test(t)),
-        'zoeken op "fooi" hoort de handeling in Horeca te vinden, kreeg: ' + JSON.stringify(rijen));
-      await Promise.all([page.waitForURL('**/apps/horeca.html', { timeout: 20000 }),
+      assert.ok(rijen.some(t => /fooi/i.test(t) && /aan tafel/i.test(t)),
+        'zoeken op "fooi" hoort de handeling in Aan tafel te vinden, kreeg: ' + JSON.stringify(rijen));
+      /* Horeca is het scherm van de zaak; een lid zonder zaaksessie krijgt het niet aangeboden (EDGE.md par. 16). */
+      assert.equal(rijen.some(t => /horeca/i.test(t)), false, 'geen handeling van een zaak voor een lid: ' + JSON.stringify(rijen));
+      const tafel = await page.evaluate(async () => (await (await fetch('/shared/handelingindex.json')).json()).items.find(h => h.label === 'Fooi vastleggen').url.split(/[?#]/)[0]);
+      await Promise.all([page.waitForURL('**' + tafel + '*', { timeout: 20000 }),
         page.locator('.rtgsprong-rij:visible').first().click()]);
-      assert.equal(new URL(page.url()).pathname, '/apps/horeca.html',
+      assert.equal(new URL(page.url()).pathname, tafel,
         'een handeling brengt je naar het scherm waar hij woont');
       await page.goto(srv.base + '/apps/leven.html', { waitUntil: 'domcontentloaded' });
       await wachtOpGreep(page);

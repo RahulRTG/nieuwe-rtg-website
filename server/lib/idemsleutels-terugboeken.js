@@ -11,6 +11,11 @@ const SLEUTELS = {
   'POST /api/office/asset/terugkoop/risico': { nietIdempotent: true, waarom: toestand },
   'POST /api/office/asset/terugkoop/risico/opties': { nietIdempotent: true, waarom: vers },
   'POST /api/office/asset/terugkoop/risico/open': { leest: true },
+  // Geldherstel (routes/kantoren/factuurcorrectie.js, rahul.js en assets.js)
+  'POST /api/office/pay/factuurcorrectie/opties': { nietIdempotent: true, waarom: vers },
+  'POST /api/office/asset/fees/opties': { nietIdempotent: true, waarom: vers },
+  'POST /api/office/pay/factuurcorrectie/zoek': { leest: true },
+  'POST /api/office/rahul': { leest: true },
   'POST /api/supplier/care/terugbetaal': { nietIdempotent: true, waarom: toestand }
 };
 module.exports = { SLEUTELS };

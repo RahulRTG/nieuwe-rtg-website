@@ -537,17 +537,17 @@ function schrijfAntwoord(m){
     '<div class="kaart"><h2>Antwoord op: '+esc(m.onderwerp||'(zonder onderwerp)')+'</h2>'+
     '<div class="meta">Aan '+esc(m.van)+'</div>'+
     '<textarea class="vld" id="sTekst" rows="8" placeholder="Je antwoord" aria-label="Je antwoord" maxlength="8000"></textarea>'+
-    '<div class="knprij"><button class="knp prim" id="sStuur">Verstuur antwoord</button></div>'+
+    '<div class="knprij"><button class="knp prim" id="sAntwoord">Verstuur antwoord</button></div>'+
     '<div class="fout" id="aFout" role="alert" hidden></div></div>';
   $('#terug').addEventListener('click',()=>openBericht(m));
   $('#sTekst').focus();
-  $('#sStuur').addEventListener('click',async()=>{
+  $('#sAntwoord').addEventListener('click',async()=>{
     const tekst=$('#sTekst').value.trim(), f=$('#aFout');
     if(!tekst){ f.textContent='Schrijf eerst je antwoord.'; f.hidden=false; return; }
     if(!confirm('Wil je dit antwoord versturen aan '+m.van+'?')) return;
-    $('#sStuur').disabled=true;
+    $('#sAntwoord').disabled=true;
     try{ await api('antwoord',{id:m.id,tekst}); laadInbox(); }
-    catch(e){ $('#sStuur').disabled=false; f.textContent=e.message; f.hidden=false; }
+    catch(e){ $('#sAntwoord').disabled=false; f.textContent=e.message; f.hidden=false; }
   });
 }
 

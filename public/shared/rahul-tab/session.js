@@ -9,8 +9,27 @@
   'use strict';
   var KEY = 'rtg.rahul.session.v2', LEGACY = 'rtg_rahul_command', MAX = 12, LIMIT = 16000;
   var TOKENS = [['member','rtg_member_token'],['supplier','rtg_sup_token'],['staff','rtg_pda_token'],['office','rtg_office_token']];
+  /* Een kantoorscherm zegt zelf dat het er een is (body data-rahul-wereld="kantoor").
+     Daar is de kantoorsessie de vrager, ook als dezelfde browser een lid ingelogd
+     houdt: anders antwoordt Rahul over het lid terwijl de mens aan kantoorwerk zit. */
+  function kantoor(win) {
+    var b = win.document && win.document.body;
+    return !!(b && b.getAttribute && b.getAttribute('data-rahul-wereld') === 'kantoor');
+  }
+  /* Bij wie een vraag op dit scherm hoort: het pad en de sessie, op een plek. */
+  function ingang(win) {
+    function lees(k) { try { return win.localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+    if (kantoor(win)) return { wereld: 'office', pad: '/api/office/rahul', auth: lees('rtg_office_token') };
+    var lid = lees('rtg_member_token');
+    return lid ? { wereld: 'member', pad: '/api/fluister', auth: lid } : { wereld: 'supplier', pad: '/api/supplier/ai', auth: lees('rtg_sup_token') };
+  }
+  /* Op kantoor alleen vragen waar Rahul daar een antwoord op heeft (server/kern/kantoorrahul.js). */
+  function vragen(win) {
+    return kantoor(win) ? ['Wat vraagt nu aandacht?', 'Hoe betaal ik een factuur terug?', 'Hoe boek ik een reis terug?'] : null;
+  }
   function principal(win) {
     try {
+      if (kantoor(win)) { var o = win.localStorage.getItem('rtg_office_token'); return o ? 'office:' + o : ''; }
       for (var i = 0; i < TOKENS.length; i++) {
         var token = win.localStorage.getItem(TOKENS[i][1]);
         if (token) return TOKENS[i][0] + ':' + token;
@@ -59,5 +78,5 @@
     }
     return { read: read, write: write, clear: clear };
   }
-  return Object.freeze({ create: create, key: KEY, legacyKey: LEGACY });
+  return Object.freeze({ create: create, ingang: ingang, vragen: vragen, key: KEY, legacyKey: LEGACY });
 });

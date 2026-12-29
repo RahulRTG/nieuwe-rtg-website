@@ -208,9 +208,14 @@ test('het informatiedocument: eigen entiteit, kosten, risico en de uitstaptrap',
   assert.ok(/dalen/i.test(d.risico), 'het risico staat er eerlijk in');
   assert.ok(/2%/.test(d.kosten.serviceFee));
   // de servicefee-inning: het eerste jaar zit in de koopsom, dus nu valt er niets te innen
-  const kantoor = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
-  const fees = await api('office/asset/fees', {}, kantoor);
-  assert.equal(fees.status, 200);
+  // sinds 29 december 2026 int een mens op naam, met een passkey
+  const gedeeld = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
+  for (const pad of ['/api/office/asset/fees', '/api/office/asset/fees/opties'])
+    assert.equal((await api(pad.slice(5), {}, gedeeld)).status, 403, 'de gedeelde code: ' + pad);
+  const mens = await require('./kantoorpasskey').kantoorPasskey(base).eigenaar();
+  assert.equal((await api('office/asset/fees', {}, mens.kantoor)).status, 401, 'zonder passkey');
+  const fees = await api('office/asset/fees', await mens.vinger('asset/fees/opties', {}), mens.kantoor);
+  assert.equal(fees.status, 200, JSON.stringify(fees.body));
   assert.equal(fees.body.geind, 0, 'alle tickets zijn dit jaar gekocht; de fee loopt vanaf volgend jaar');
 });
 

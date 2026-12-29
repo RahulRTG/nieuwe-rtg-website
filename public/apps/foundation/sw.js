@@ -23,7 +23,9 @@ const SHELL = [
   '/shared/interface/world-widget-copy.js',
   '/shared/interface/world-widget-data.js',
   '/shared/interface/world-widget-surfaces.js',
+  '/shared/interface/world-widget-geld.js',
   '/shared/interface/world-widget-live.js',
+  '/shared/interface/world-widget-nodig.js',
   '/shared/interface/world-desktop-cards.js',
   '/shared/interface/world-desktop-surface.js',
   '/shared/interface/world-desktop-projection.js',
@@ -116,8 +118,7 @@ const SHELL = [
 importScripts('/shared/sw-response-cache.js');
 
 self.addEventListener('install', e => {
-  // addAll is atomic and rejects repeated URLs: a failed required download keeps
-  // the previous worker active, never an empty shell.
+  // addAll is atomic: failure keeps the old one.
   e.waitUntil(caches.open(CACHE).then(c => c.addAll([...new Set(SHELL)])));
   self.skipWaiting();
 });

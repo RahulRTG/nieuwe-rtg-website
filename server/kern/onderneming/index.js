@@ -32,7 +32,7 @@
 const RV = require('./rechtsvorm');
 const FASE = require('./fase');
 
-module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boekingenVanZaak, aanmeldingen, ondernemerpoort, staffLijst, anthropic, magAi, codenaamVan, tierVan, keyVanCodenaam, lidstandVan, bankAfschrift, entiteitVind, beheertZaak }) => {
+module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boekingenVanZaak, aanmeldingen, ondernemerpoort, staffLijst, anthropic, magAi, codenaamVan, tierVan, keyVanCodenaam, lidstandVan, bankAfschrift, entiteitVind, beheertZaak, afwezigOp }) => {
   const eigen = require('../eigencollectie')({ db, domein: 'kern/onderneming', bezit: { ondernemingen: 'lijst' } });
 
   /* Of de zaak NU nog bij de eigenaar hoort, vraagt iedereen aan ./zaakband.js. */
@@ -44,8 +44,8 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
   /* Alle deellagen worden in ./lagen.js opgebouwd -- dit bestand ging over de
      10 kB van het modulebeleid, en dat is de goede naad: daar de
      gereedschapskist, hier het object zelf. */
-  const { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, ontw, regie, gb } =
-    require('./lagen')({ db, save, schoon, band, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, bankAfschrift, entiteitVind });
+  const { intake, kans, sim, stress, plan, dag, opr, ek, mp, boek, rel, deb, cred, con, bel, kas, cap, wrv, pij, vrd, klu, tgn, plg, ontw, regie, gb } =
+    require('./lagen')({ db, save, schoon, band, ordersVanZaak, boekingenVanZaak, ondernemerpoort, staffLijst, anthropic, magAi, bankAfschrift, entiteitVind, afwezigOp });
 
   // twee toegangen (../eigencollectie.js): bak() legt de lijst aan en is om te schrijven
   const bak = () => eigen.bak('ondernemingen');
@@ -148,7 +148,7 @@ module.exports = ({ db, save, crypto, schoon, findSupplier, ordersVanZaak, boeki
       return dag.dagbeeld(o, ondernemingBeeld(o), ondernemingVerkenning(o),
         opr.oprichtingsproject(o), ek.eersteKlant(o), mp.ondernemingMallProfiel(o),
         rel.relaties(o, t), d, c, con.contracten(o, vandaag), b, kas.kas(o, d, c, b, t), cp, wrv.werving(o, cp, t),
-        pij.pijplijn(o, t), bst.bestuur(o), vrd.voorraad(o), klu.klussen(o, t), tgn.toegang(o, t));
+        pij.pijplijn(o, t), bst.bestuur(o), vrd.voorraad(o), klu.klussen(o, t), tgn.toegang(o, t), plg.ploeg(o, t), t);
     }),
     ondernemingEersteKlant: ek.eersteKlant,
     ondernemingMallProfiel: mp.ondernemingMallProfiel,

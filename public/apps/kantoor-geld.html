@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="nl" data-ds="1">
+<head>
+<script src="/shared/id.js"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0C0C0B">
+<meta name="robots" content="noindex,nofollow">
+<title>RTG Geldherstel</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
+<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+</head>
+<body class="ds-scherm" data-rtg-world="work" data-rtg-skin="heritage" data-ds-schermtype="taak" data-ds-nadruk="gereedschap" data-rahul-wereld="kantoor">
+<header class="ds-kop"><a class="ds-kop__actie" href="/apps/kantoren.html" aria-label="Terug naar Kantoren"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M15 5l-7 7 7 7"/></svg></a><a class="ds-kop__merk" href="/apps/kantoor.html" aria-label="Terug naar RTG Kantoor">RTG</a></header>
+<main class="ds-taak" id="main">
+  <div class="ds-taak__kop">
+    <p class="ds-label">RTG Kantoor</p>
+    <h1 class="ds-titel ds-titel--scherm">Geldherstel</h1>
+    <p class="ds-meta">Ging er iets mis met geld, dan zet u het hier recht. Elke handeling staat op uw naam in het auditlog.</p>
+  </div>
+
+  <section class="ds-sectie ds-sectie--open" id="poort" aria-labelledby="poortKop" hidden>
+    <h2 class="ds-titel" id="poortKop">Log in op naam</h2>
+    <p class="ds-meta" id="poortTekst"></p>
+    <a class="ds-knop ds-knop--primair" href="/apps/app.html" data-hoofdactie data-ds-actie="Inloggen">Inloggen met uw RTG-account</a>
+  </section>
+
+  <div id="werk" hidden>
+    <section class="ds-sectie ds-sectie--open" id="factuur" aria-labelledby="factuurKop" data-ds-edge-context="Factuur terugbetalen" data-ds-edge-sub="Het hele betaalde bedrag gaat terug">
+      <h2 class="ds-titel" id="factuurKop">Factuur terugbetalen</h2>
+      <p class="ds-meta">Het hele betaalde bedrag gaat naar het RTG Pay-saldo van het lid. De factuur blijft als betaald in de historie staan, met de correctie ernaast.</p>
+      <form class="ds-velden" id="zoekForm">
+        <label class="ds-veldlabel">Codenaam van het lid
+          <input class="ds-invoer" name="codenaam" maxlength="80" autocomplete="off" required data-ds-edge-nodig="Codenaam"></label>
+        <button class="ds-knop" type="submit" data-ds-actie="Facturen zoeken">Zoek betaalde facturen</button>
+      </form>
+      <form class="ds-velden" id="factuurForm" hidden>
+        <label class="ds-veldlabel">Welke factuur
+          <select class="ds-invoer" name="invoiceId" required data-ds-edge-nodig="Factuur"></select></label>
+        <label class="ds-veldlabel">Waarom
+          <select class="ds-invoer" name="grond" required data-ds-edge-nodig="Grond"></select></label>
+        <label class="ds-veldlabel">Toelichting
+          <textarea class="ds-invoer ds-invoer--tekst" name="reden" minlength="3" maxlength="300" required data-ds-edge-nodig="Toelichting"></textarea></label>
+        <p class="ds-meta" id="factuurGevolg"></p>
+        <button class="ds-knop ds-knop--primair" type="submit" data-hoofdactie data-ds-actie="Factuur terugbetalen">Terugbetalen met passkey</button>
+      </form>
+      <p class="ds-meta" id="factuurUit" role="status" data-ds-edge-status></p>
+    </section>
+
+    <section class="ds-sectie" id="reis" aria-labelledby="reisKop" data-ds-edge-context="Reis terugboeken" data-ds-edge-sub="Zet een teruggave klaar">
+      <h2 class="ds-titel" id="reisKop">Reis terugboeken</h2>
+      <p class="ds-meta">Er gaat nog geen geld weg: er komt een teruggave klaar te staan. Die voert u of een collega uit in de <a href="/apps/kantoren.html">kamer Reisbureau</a>, met een passkey.</p>
+      <form class="ds-velden" id="reisForm">
+        <label class="ds-veldlabel">Kenmerk van de reis
+          <input class="ds-invoer" name="ref" maxlength="60" autocomplete="off" required data-ds-edge-nodig="Kenmerk"></label>
+        <label class="ds-veldlabel">Reden
+          <textarea class="ds-invoer ds-invoer--tekst" name="reden" maxlength="200" required data-ds-edge-nodig="Reden"></textarea></label>
+        <button class="ds-knop ds-knop--primair" type="submit" data-hoofdactie data-ds-actie="Teruggave klaarzetten">Zet de teruggave klaar</button>
+      </form>
+      <p class="ds-meta" id="reisUit" role="status" data-ds-edge-status></p>
+    </section>
+
+    <section class="ds-sectie" id="servicekosten" aria-labelledby="kostenKop" data-ds-edge-context="Servicekosten innen" data-ds-edge-sub="Shared Assets, een keer per jaar">
+      <h2 class="ds-titel" id="kostenKop">Servicekosten innen</h2>
+      <p class="ds-meta">Schrijft de jaarlijkse servicekosten van Shared Assets af van het RTG Pay-saldo van elk lid met een ticket. Elk ticket betaalt hooguit een keer per jaar, ook als u dit vaker start.</p>
+      <form class="ds-velden" id="kostenForm">
+        <label class="ds-vink"><input type="checkbox" name="akkoord" required> <span>Ik wil nu bij alle leden met een ticket innen</span></label>
+        <button class="ds-knop ds-knop--primair" type="submit" data-hoofdactie data-ds-actie="Servicekosten innen">Innen met passkey</button>
+      </form>
+      <p class="ds-meta" id="kostenUit" role="status" data-ds-edge-status></p>
+    </section>
+
+    <section class="ds-sectie" id="mislukking" aria-labelledby="misKop" data-ds-edge-context="Mislukte bankbetaling" data-ds-edge-sub="Na drie meldingen gaat de bank in de noodstand">
+      <h2 class="ds-titel" id="misKop">Mislukte bankbetaling melden</h2>
+      <p class="ds-meta">Na drie verschillende meldingen gaat de bank vanzelf in de noodstand en lopen betalingen via de kaart. Dezelfde betaling telt maar een keer.</p>
+      <form class="ds-velden" id="misForm">
+        <label class="ds-veldlabel">Kenmerk van de betaling
+          <input class="ds-invoer" name="sleutel" maxlength="80" autocomplete="off" required data-ds-edge-nodig="Kenmerk"></label>
+        <label class="ds-veldlabel">Wat ging er mis
+          <input class="ds-invoer" name="reden" maxlength="80" autocomplete="off" required data-ds-edge-nodig="Wat ging er mis"></label>
+        <button class="ds-knop ds-knop--primair" type="submit" data-hoofdactie data-ds-actie="Mislukking melden">Meld de mislukte betaling</button>
+      </form>
+      <p class="ds-meta" id="misUit" role="status" data-ds-edge-status></p>
+    </section>
+
+    <section class="ds-sectie" id="terugstorting" aria-labelledby="stortKop" data-ds-edge-context="Terugstorting aan leden" data-ds-edge-sub="Alleen voor de boardroom">
+      <h2 class="ds-titel" id="stortKop">Terugstorting aan leden</h2>
+      <p class="ds-meta">Bepaalt of leden hun RTG Pay-saldo naar hun eigen bank kunnen terugstorten. Dit is een juridische keuze: mag het, dan is het saldo elektronisch geld en is daar een vergunning of een partner met vergunning voor nodig.</p>
+      <p id="stortStand" data-ds-edge-status>De stand wordt geladen.</p>
+      <form class="ds-velden" id="stortForm" hidden>
+        <label class="ds-vink"><input type="checkbox" name="akkoord" required> <span id="stortVraag"></span></label>
+        <button class="ds-knop" type="submit" data-hoofdactie id="stortKnop"></button>
+      </form>
+      <p class="ds-meta" id="stortUit" role="status"></p>
+    </section>
+  </div>
+</main>
+<script src="/shared/passkey.js"></script>
+<script src="/shared/zwaarstap.js"></script>
+<script src="/apps/kantoor-geld/kern.js"></script>
+<script src="/apps/kantoor-geld/factuur.js"></script>
+<script src="/apps/kantoor-geld/overig.js"></script>
+<script src="/shared/metgezel.js" defer></script>
+<script src="/shared/basis.js" defer></script>
+<script src="/shared/cookie.js" defer></script>
+<script src="/shared/adaptief.js" defer></script>
+<script src="/shared/objectverwijzing.js" defer></script>
+<script src="/shared/adaptief/vorm.js" defer></script>
+<script src="/shared/adaptief/register.js" defer></script>
+<script src="/shared/adaptief/brug.js" defer></script>
+<script src="/apps/kantoor-geld/context.js" defer></script>
+</body>
+</html>

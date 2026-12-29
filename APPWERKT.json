@@ -4244,25 +4244,25 @@
    "vraagt-besluit": "vraagt-besluit"
   },
   "bron": {
-   "documenten": 184,
+   "documenten": 188,
    "besluitbestand": "TOEZEGKLASSEN.json",
-   "vingerafdruk": "ca5f408c93b16124"
+   "vingerafdruk": "2a845a617c56ea30"
   },
   "telling": {
-   "toegezegd": 898,
+   "toegezegd": 937,
    "afgewezen-met-grens": 20,
-   "vraagt-besluit": 89,
+   "vraagt-besluit": 94,
    "extern": 10
   },
   "perStand": {
-   "staat": 537,
-   "een-stap-weg": 290,
-   "jaren-weg": 70,
-   "vraagt-besluit": 83
+   "staat": 558,
+   "een-stap-weg": 307,
+   "jaren-weg": 71,
+   "vraagt-besluit": 88
   },
   "nietGeteld": {
-   "prozaMarkeringen": 221,
-   "standOnbekend": 1107,
+   "prozaMarkeringen": 238,
+   "standOnbekend": 1122,
    "uitleg": "prozaMarkeringen: een vetgedrukte stand in lopende tekst of een tabelrij zonder onderdeel; standOnbekend: een cel in een stand-kolom die geen van de vier standen is (bv. \"gedekt\", \"proven\", \"half\"). Beide worden niet geraden."
   },
   "perDocument": {
@@ -4387,7 +4387,7 @@
     "extern": 0
    },
    "EDGE.md": {
-    "toegezegd": 61,
+    "toegezegd": 68,
     "afgewezen-met-grens": 0,
     "vraagt-besluit": 4,
     "extern": 0
@@ -4464,10 +4464,22 @@
     "vraagt-besluit": 0,
     "extern": 0
    },
+   "KOPPELPOORT.md": {
+    "toegezegd": 1,
+    "afgewezen-met-grens": 0,
+    "vraagt-besluit": 0,
+    "extern": 0
+   },
    "MAATSTAF.md": {
     "toegezegd": 40,
     "afgewezen-met-grens": 1,
     "vraagt-besluit": 2,
+    "extern": 0
+   },
+   "MARKETING.md": {
+    "toegezegd": 29,
+    "afgewezen-met-grens": 0,
+    "vraagt-besluit": 5,
     "extern": 0
    },
    "MENS.md": {
@@ -4631,13 +4643,19 @@
     "afgewezen-met-grens": 0,
     "vraagt-besluit": 0,
     "extern": 0
+   },
+   "WORLDNETWORK.md": {
+    "toegezegd": 2,
+    "afgewezen-met-grens": 0,
+    "vraagt-besluit": 0,
+    "extern": 0
    }
   },
   "geblokkeerd": {
    "vraagt-besluit": [
     {
      "document": "AFBOUWPROGRAMMA.md",
-     "regel": 1257,
+     "regel": 1923,
      "onderdeel": "Zaakdoos-netwerk met nodeklassen, federatie, multi-regio en een ecosysteem voor derden",
      "citaat": "**Wat het concept voor na V1 noemt.** Het Zaakdoos-netwerk met nodeklassen en federatie (fase B), multi-regio (fase C) en het ecosysteem voor derden (fase D) zijn geen V1-werk.",
      "reden": "Het integrale V1-concept van 18 oktober 2026 zet deze onderdelen in de roadmap na V1 (fase B tot en met D); CONSOLIDATIE.md staat geen nieuwe domeinen toe tot de V1-gaten gesloten zijn.",
@@ -4799,7 +4817,7 @@
     },
     {
      "document": "AUTHORITY.md",
-     "regel": 932,
+     "regel": 1026,
      "onderdeel": "B4 /media/:naam zonder toegangscontrole, een jaar public gecachet",
      "citaat": "| B4 | `/media/:naam` zonder toegangscontrole, een jaar `public` gecachet | eerst meten wat er staat; privémateriaal achter een korte, ondertekende link | vraagt een besluit |",
      "reden": null,
@@ -4808,7 +4826,7 @@
     },
     {
      "document": "AUTHORITY.md",
-     "regel": 934,
+     "regel": 1028,
      "onderdeel": "B6 de auditketen is niet extern verankerd",
      "citaat": "| B6 | de auditketen is niet extern verankerd | `server/lib/keten-anker.js` in bedrijf nemen | vraagt een besluit (waar) |",
      "reden": null,
@@ -5104,6 +5122,51 @@
      "eigenaar": null
     },
     {
+     "document": "MARKETING.md",
+     "regel": 42,
+     "onderdeel": "Keyword Finder",
+     "citaat": "| Keyword Finder | vraagt een besluit | geen enkele SEO-functie; zie par. 3.4 |",
+     "reden": null,
+     "voorwaarde": null,
+     "eigenaar": null
+    },
+    {
+     "document": "MARKETING.md",
+     "regel": 71,
+     "onderdeel": "Segmenter",
+     "citaat": "| Segmenter | vraagt een besluit | zie par. 3.2 |",
+     "reden": null,
+     "voorwaarde": null,
+     "eigenaar": null
+    },
+    {
+     "document": "MARKETING.md",
+     "regel": 72,
+     "onderdeel": "Win-Back",
+     "citaat": "| Win-Back | vraagt een besluit | hangt aan dezelfde vraag als de Segmenter |",
+     "reden": null,
+     "voorwaarde": null,
+     "eigenaar": null
+    },
+    {
+     "document": "MARKETING.md",
+     "regel": 79,
+     "onderdeel": "Lead Scorer",
+     "citaat": "| Lead Scorer | vraagt een besluit | zie par. 3.2 |",
+     "reden": null,
+     "voorwaarde": null,
+     "eigenaar": null
+    },
+    {
+     "document": "MARKETING.md",
+     "regel": 88,
+     "onderdeel": "SEO Writer, Rank Tracker",
+     "citaat": "| SEO Writer, Rank Tracker | vraagt een besluit | sites staan op `naam.rtg`, alleen leesbaar voor ingelogde leden. Een eigen domein (`kern/webdomein.js`) staat standaard uit en is een boardroombesluit |",
+     "reden": null,
+     "voorwaarde": null,
+     "eigenaar": null
+    },
+    {
      "document": "MENS.md",
      "regel": 855,
      "onderdeel": "5 één navigatieregister, consumentenprojectie eruit",
@@ -5294,7 +5357,7 @@
     },
     {
      "document": "RTG-V1-RELEASE-READINESS-AUDIT.md",
-     "regel": 1496,
+     "regel": 1523,
      "onderdeel": "F6 image-kwetsbaarheidsscan (B6)",
      "citaat": "| **F6** | **besluit** | image-kwetsbaarheidsscan (B6) | Geen scanner in CI; dossier eist `imageVulnerabilityScan`. | `RELEASEKANDIDAAT.md` B6. |",
      "reden": null,
@@ -5476,7 +5539,7 @@
     },
     {
      "document": "PRODUCTION.md",
-     "regel": 717,
+     "regel": 829,
      "onderdeel": "Externe security-audit en pentest",
      "citaat": "1. **Externe security-audit / pentest.** De basis is verstandig, maar niet door",
      "reden": "Door een derde geverifieerd is per definitie extern.",
@@ -5485,7 +5548,7 @@
     },
     {
      "document": "PRODUCTION.md",
-     "regel": 719,
+     "regel": 831,
      "onderdeel": "Echte betaalcertificering (PCI-scope)",
      "citaat": "2. **Echte betaalcertificering.** De naad staat klaar, maar PCI-scope,",
      "reden": "Certificering en een echte betaalprovider liggen buiten de code.",
@@ -5494,7 +5557,7 @@
     },
     {
      "document": "TOESTEL.md",
-     "regel": 522,
+     "regel": 523,
      "onderdeel": "Vertrouwde sleutellijst voor modellen op het toestel",
      "citaat": "met opzet **leeg**: zolang er geen echte sleutel bij een mens ligt, laadt geen toestel iets",
      "reden": "Zonder een echte sleutel bij een mens laadt geen toestel iets; dat is met opzet.",
@@ -5503,7 +5566,7 @@
     },
     {
      "document": "TOESTEL.md",
-     "regel": 609,
+     "regel": 610,
      "onderdeel": "Ondertekende modelbytes uit de bron",
      "citaat": "Hugging Face en jsDelivr worden door het netwerkbeleid geweigerd (403). Het",
      "reden": "De gemeten bytes kwamen van een anonieme npm-kopie en zijn met opzet niet ondertekend.",
@@ -5717,7 +5780,7 @@
   "items": [
    {
     "document": "ACADEMY.md",
-    "regel": 165,
+    "regel": 173,
     "citaat": "| B1 | Welke domeinpoort leest AUTHORITY_ELIGIBLE als feit? | **één handeling, in de schaduw van de beleidsmotor** (de keuze werd aan de bouwer gelaten; dit was het voorstel): de poort leest de geschiktheid mee en telt eens/oneens, en houdt niemand tegen | de handeling is `POST /api/office/pay/factuurcorrectie` (geld terug naar een lid, `betaling.terugboeken` in het RTG-leerhuis). De meelezer (`kern/leerhuis/schaduw.js`, gehangen in `opzet/kantoordeur.js`) telt alleen afgeronde 2xx: eens, oneens (afdwingen had hem tegengehouden) of onbekend, zonder namen. Hij staat NAAST de beleidsmotor en niet erin: dat bestand zit net onder de band van keuringsregel 13, en een deur-motor die per handeling denkt is een ontwerpstap van AUTHORITY.md. Het bestuur leest de tellers met de vraag `schaduw` | **staat** in de schaduw; DOMEINPOORT blijft tot afdwingen |",
     "onderdeel": "B1 Welke domeinpoort leest AUTHORITY_ELIGIBLE als feit?",
     "stand": "staat",
@@ -5726,7 +5789,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 168,
+    "regel": 176,
     "citaat": "| B4 | Duurzaam? | **ja, drie handelingen**: `certificaatUitgeven`, `certificaatStand`, `beoordelingAfronden` | een regel op de lijst van regel 47 (`kern/leerhuis/index.js`); de route gaat via `doeVast()`, de synchrone `doe()` weigert die drie zodra er een bundel is. Een mislukte commit heet ONBEKEND en niet mislukt, want `db/bijeen.js` draait het geheugen niet terug: eerst `uitkomst` navragen, dan opnieuw met dezelfde sleutel (toets 17) | **staat** |",
     "onderdeel": "B4 Duurzaam?",
     "stand": "staat",
@@ -5735,7 +5798,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 169,
+    "regel": 177,
     "citaat": "| B5 | 18+? | **18+ voor een certificaat**: onder de 18 wel leren, oefenen, bewijs en beoordeling in de vorm van het leerdossier (niet vergelijkend, geen niveaulabel); geen certificaat en geen vakstaat als niveau | de ledendeur vraagt alleen een eigen account; `certificaatUitgeven` vraagt dat de ONTVANGER `volwassen()` haalt, en een sleutel buiten `lid:` telt als niet vast te stellen (fail closed). Wie jonger is, ziet zijn vaardigheden zonder niveaulabel (routetoets 5) | **staat** |",
     "onderdeel": "B5 18+?",
     "stand": "staat",
@@ -5744,7 +5807,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 170,
+    "regel": 178,
     "citaat": "| B6 | Wie opent een leerhuis? | **het kantoor op naam** (`kluisAuth`), voor elke soort organisatie | een Business-zaak vraagt RTG | **staat** |",
     "onderdeel": "B6 Wie opent een leerhuis?",
     "stand": "staat",
@@ -5753,7 +5816,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 194,
+    "regel": 202,
     "citaat": "| A Foundation | **staat** | gap-matrix, domeinmodel, grenzen, rol, vaardigheid, kennis, bewijs, standmachines |",
     "onderdeel": "A Foundation",
     "stand": "staat",
@@ -5762,7 +5825,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 195,
+    "regel": 203,
     "citaat": "| B First Loop (kern) | **staat** | startplan, My Academy, trainer, oefenen, beoordeling, certificaat, brug |",
     "onderdeel": "B First Loop (kern)",
     "stand": "staat",
@@ -5771,7 +5834,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 196,
+    "regel": 204,
     "citaat": "| B-API | **staat** | drie routes (`/api/leerhuis/doe`, `/api/leerhuis/lees`, `/api/office/leerhuis/open`), de actor uit de sessie, een sleutel verplicht, alleen volwassen gekeurde leden, functie `leerhuis` standaard UIT; `test/leerhuis-routes.test.js` tegen een echte server, vijf mutaties nagetrokken |",
     "onderdeel": "B-API",
     "stand": "staat",
@@ -5780,7 +5843,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 197,
+    "regel": 205,
     "citaat": "| B-UI | **een stap weg** | vier schermen (TODAY, PATH, PRACTICE, SKILLS, GROWTH, COACH voor het lid); vraagt B-API |",
     "onderdeel": "B-UI",
     "stand": "een-stap-weg",
@@ -5789,7 +5852,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 198,
+    "regel": 206,
     "citaat": "| C Trainer Loop | **staat** in de kern | trainerladder, Train-the-Trainer als eigen vaardigheid, cockpit, gescheiden assessor |",
     "onderdeel": "C Trainer Loop",
     "stand": "staat",
@@ -5798,7 +5861,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 199,
+    "regel": 207,
     "citaat": "| D Knowledge Loop | **staat** in de kern | voorstel, versies, impact, verversen, hercertificering |",
     "onderdeel": "D Knowledge Loop",
     "stand": "staat",
@@ -5807,7 +5870,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 201,
+    "regel": 209,
     "citaat": "| F Ecosystem | **staat** als isolatie | RTF, Business en Supplier gebruiken dezelfde motor met een eigen spoor; nog geen stadssjablonen |",
     "onderdeel": "F Ecosystem",
     "stand": "staat",
@@ -5816,7 +5879,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 202,
+    "regel": 210,
     "citaat": "| G AI | **een stap weg** | alleen de grond (`grond()`); de coach zelf komt pas na B-API en met een lokaal model |",
     "onderdeel": "G AI",
     "stand": "een-stap-weg",
@@ -5825,7 +5888,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 203,
+    "regel": 211,
     "citaat": "| gebeurtenissen en jobs | **een stap weg** | verloop van certificaten wordt nu bij elke vraag gerekend; een melding bij EXPIRING vraagt de bus |",
     "onderdeel": "gebeurtenissen en jobs",
     "stand": "een-stap-weg",
@@ -5834,7 +5897,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 282,
+    "regel": 290,
     "citaat": "| 7 | Knowledge Core | staat, met besluit B3 |",
     "onderdeel": "7 Knowledge Core",
     "stand": "staat",
@@ -5843,7 +5906,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 283,
+    "regel": 291,
     "citaat": "| 8 | curriculum, startplan | staat |",
     "onderdeel": "8 curriculum, startplan",
     "stand": "staat",
@@ -5852,7 +5915,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 285,
+    "regel": 293,
     "citaat": "| 10 | leerstandmachine | staat |",
     "onderdeel": "10 leerstandmachine",
     "stand": "staat",
@@ -5861,7 +5924,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 286,
+    "regel": 294,
     "citaat": "| 11 | oefenen, simulatie, bewijs | staat, simulatie klein |",
     "onderdeel": "11 oefenen, simulatie, bewijs",
     "stand": "staat",
@@ -5870,7 +5933,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 287,
+    "regel": 295,
     "citaat": "| 12 | beoordeling, certificaat, brug | staat, brug met besluit B1 |",
     "onderdeel": "12 beoordeling, certificaat, brug",
     "stand": "staat",
@@ -5879,7 +5942,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 288,
+    "regel": 296,
     "citaat": "| 13 | trainer en mentor | staat |",
     "onderdeel": "13 trainer en mentor",
     "stand": "staat",
@@ -5888,7 +5951,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 290,
+    "regel": 298,
     "citaat": "| 15 | gereedheid, reproductie | staat |",
     "onderdeel": "15 gereedheid, reproductie",
     "stand": "staat",
@@ -5897,7 +5960,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 292,
+    "regel": 300,
     "citaat": "| 17 | kennisverandering | staat |",
     "onderdeel": "17 kennisverandering",
     "stand": "staat",
@@ -5906,7 +5969,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 297,
+    "regel": 305,
     "citaat": "| 22 | governance | staat |",
     "onderdeel": "22 governance",
     "stand": "staat",
@@ -5915,7 +5978,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 299,
+    "regel": 307,
     "citaat": "| 24 | gebeurtenissen, jobs | een stap weg |",
     "onderdeel": "24 gebeurtenissen, jobs",
     "stand": "een-stap-weg",
@@ -5924,7 +5987,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 301,
+    "regel": 309,
     "citaat": "| 26, 27 | UX, leren in het werk | een stap weg |",
     "onderdeel": "26, 27",
     "stand": "een-stap-weg",
@@ -5933,7 +5996,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 302,
+    "regel": 310,
     "citaat": "| 28 | human readiness, drills | jaren weg |",
     "onderdeel": "28 human readiness, drills",
     "stand": "jaren-weg",
@@ -5942,7 +6005,7 @@
    },
    {
     "document": "ACADEMY.md",
-    "regel": 308,
+    "regel": 316,
     "citaat": "| 35 | negatieve toetsen | staat |",
     "onderdeel": "35 negatieve toetsen",
     "stand": "staat",
@@ -5951,7 +6014,7 @@
    },
    {
     "document": "AFBOUWPROGRAMMA.md",
-    "regel": 1257,
+    "regel": 1923,
     "citaat": "**Wat het concept voor na V1 noemt.** Het Zaakdoos-netwerk met nodeklassen en federatie (fase B), multi-regio (fase C) en het ecosysteem voor derden (fase D) zijn geen V1-werk.",
     "onderdeel": "Zaakdoos-netwerk met nodeklassen, federatie, multi-regio en een ecosysteem voor derden",
     "stand": null,
@@ -7256,7 +7319,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 929,
+    "regel": 1023,
     "citaat": "| B1 | `/api/office/export.csv` liet geen enkel spoor na | een journaalregel die weigert als hij niet vaststaat (`noteerVast`) | **staat** (23 september 2026; `test/ledenbaliespoor.test.js` toets 8, onder `schrijf-verloren` geen CSV) |",
     "onderdeel": "B1 /api/office/export.csv liet geen enkel spoor na",
     "stand": "staat",
@@ -7265,7 +7328,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 931,
+    "regel": 1025,
     "citaat": "| B3 | de kantoor- en leveranciersstream toetsten alleen bij het openen | bij elk bericht de sessie en de rechten opnieuw | **staat** (23 september 2026; par. 5b) |",
     "onderdeel": "B3 de kantoor- en leveranciersstream toetsten alleen bij het openen",
     "stand": "staat",
@@ -7274,7 +7337,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 932,
+    "regel": 1026,
     "citaat": "| B4 | `/media/:naam` zonder toegangscontrole, een jaar `public` gecachet | eerst meten wat er staat; privémateriaal achter een korte, ondertekende link | vraagt een besluit |",
     "onderdeel": "B4 /media/:naam zonder toegangscontrole, een jaar public gecachet",
     "stand": "vraagt-besluit",
@@ -7283,7 +7346,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 933,
+    "regel": 1027,
     "citaat": "| B5 | `employment.js` verwees naar een `offboarding.js` die niet bestaat | de verwijzing eerlijk maken | **staat** (verwijst nu naar `verandering-eigendom.js`) |",
     "onderdeel": "B5 employment.js verwees naar een offboarding.js die niet bestaat",
     "stand": "staat",
@@ -7292,7 +7355,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 934,
+    "regel": 1028,
     "citaat": "| B6 | de auditketen is niet extern verankerd | `server/lib/keten-anker.js` in bedrijf nemen | vraagt een besluit (waar) |",
     "onderdeel": "B6 de auditketen is niet extern verankerd",
     "stand": "vraagt-besluit",
@@ -7301,7 +7364,7 @@
    },
    {
     "document": "AUTHORITY.md",
-    "regel": 935,
+    "regel": 1029,
     "citaat": "| B7 | `/api/office/doc` leverde paspoortscans aan de gedeelde code | op naam, zoals de lijst | **staat** (23 september 2026; gevonden door de A3-meting, par. 5a) |",
     "onderdeel": "B7 /api/office/doc leverde paspoortscans aan de gedeelde code",
     "stand": "staat",
@@ -8229,7 +8292,7 @@
    {
     "document": "CODE.md",
     "regel": 719,
-    "citaat": "| Deterministische code-analyse | **staat** — <!--getal:codewereld.registers-->217<!--/getal--> registers, alle uit `scripts/`, geen model |",
+    "citaat": "| Deterministische code-analyse | **staat** — <!--getal:codewereld.registers-->219<!--/getal--> registers, alle uit `scripts/`, geen model |",
     "onderdeel": "Deterministische code-analyse",
     "stand": "staat",
     "klasse": "toegezegd",
@@ -8247,7 +8310,7 @@
    {
     "document": "CODE.md",
     "regel": 721,
-    "citaat": "| Ruggengraat op route | **staat** — <!--getal:codewereld.ruggengraatPct-->93<!--/getal-->%, gemeten |",
+    "citaat": "| Ruggengraat op route | **staat** — <!--getal:codewereld.ruggengraatPct-->91.8<!--/getal-->%, gemeten |",
     "onderdeel": "Ruggengraat op route",
     "stand": "staat",
     "klasse": "toegezegd",
@@ -9508,6 +9571,69 @@
     "herkomst": "tabel"
    },
    {
+    "document": "EDGE.md",
+    "regel": 1377,
+    "citaat": "| Ontdekken | **staat** | \"Wat kan ik doen in Agenda?\", Hele app, de widgets |",
+    "onderdeel": "Ontdekken",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "EDGE.md",
+    "regel": 1378,
+    "citaat": "| Uitleggen | **een stap weg** | het register heeft een naam en een plek, nog geen uitleg per handeling |",
+    "onderdeel": "Uitleggen",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "EDGE.md",
+    "regel": 1379,
+    "citaat": "| Brengen | **staat** | `public/shared/rahul-tab/brengen/` |",
+    "onderdeel": "Brengen",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "EDGE.md",
+    "regel": 1380,
+    "citaat": "| Klaarzetten | **staat voor een deel** | conceptwerk (par. 14.6); niet per handeling uit dit register |",
+    "onderdeel": "Klaarzetten",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "EDGE.md",
+    "regel": 1381,
+    "citaat": "| Uitvoeren | **staat, begrensd** | `kern/stuur/`: alleen paden op de lijst, met een voorstel dat een mens bevestigt |",
+    "onderdeel": "Uitvoeren",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "EDGE.md",
+    "regel": 1382,
+    "citaat": "| Verbinden | **een stap weg** | `kern/stuur/plan.js` weegt een keten en voert haar niet uit |",
+    "onderdeel": "Verbinden",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "EDGE.md",
+    "regel": 1383,
+    "citaat": "| Volgen | **een stap weg** | actiebewijs (`bon.js`) en spoor staan; een onderbroken keten hervatten niet |",
+    "onderdeel": "Volgen",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
     "document": "EIGENAAR.md",
     "regel": 34,
     "citaat": "| Passkeys, alleen publieke sleutels op de server | **staat** | `kern/webauthn.js` + eigen WebAuthn-laag, geen dependency |",
@@ -10550,7 +10676,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 526,
+    "regel": 543,
     "citaat": "| snelle bewijzen | een stap | draait overal, laat niets gestempelds achter |",
     "onderdeel": "snelle bewijzen",
     "stand": "een-stap-weg",
@@ -10559,7 +10685,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 527,
+    "regel": 544,
     "citaat": "| wat kan dit raken | **staat** | maar de bodem eronder niet — zie hieronder |",
     "onderdeel": "wat kan dit raken",
     "stand": "staat",
@@ -10568,7 +10694,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 528,
+    "regel": 545,
     "citaat": "| eenheid, contract, bevoegdheid | **staat** | `pgtoetsen` alleen in de keten |",
     "onderdeel": "eenheid, contract, bevoegdheid",
     "stand": "staat",
@@ -10577,7 +10703,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 529,
+    "regel": 546,
     "citaat": "| echte reizen per rol | **staat** | |",
     "onderdeel": "echte reizen per rol",
     "stand": "staat",
@@ -10586,7 +10712,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 530,
+    "regel": 547,
     "citaat": "| tenant, veiligheid, tegenspel | **staat** | |",
     "onderdeel": "tenant, veiligheid, tegenspel",
     "stand": "staat",
@@ -10595,7 +10721,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 531,
+    "regel": 548,
     "citaat": "| storing en herstel | **staat** | |",
     "onderdeel": "storing en herstel",
     "stand": "staat",
@@ -10604,7 +10730,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 532,
+    "regel": 549,
     "citaat": "| prestatiebudgetten | **staat** | 5 van de 6 alleen in de keten |",
     "onderdeel": "prestatiebudgetten",
     "stand": "staat",
@@ -10613,7 +10739,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 533,
+    "regel": 550,
     "citaat": "| scherm, a11y, browser | een stap | het OORDEEL draait alleen in de keten |",
     "onderdeel": "scherm, a11y, browser",
     "stand": "een-stap-weg",
@@ -10622,7 +10748,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 534,
+    "regel": 551,
     "citaat": "| migratie en gegevensintegriteit | een stap | de containerproef alleen in de keten |",
     "onderdeel": "migratie en gegevensintegriteit",
     "stand": "een-stap-weg",
@@ -10631,7 +10757,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 535,
+    "regel": 552,
     "citaat": "| releasebewijs | een stap | 9 mechanismen, geen enkel gestempeld register |",
     "onderdeel": "releasebewijs",
     "stand": "een-stap-weg",
@@ -10640,7 +10766,7 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 536,
+    "regel": 553,
     "citaat": "| onveranderlijke kandidaat | een stap | alleen in de keten, en dat is terecht |",
     "onderdeel": "onveranderlijke kandidaat",
     "stand": "een-stap-weg",
@@ -10649,10 +10775,19 @@
    },
    {
     "document": "KEURING.md",
-    "regel": 537,
+    "regel": 554,
     "citaat": "| staging, canary, productie | een stap | 3 van de 5 alleen in de keten |",
     "onderdeel": "staging, canary, productie",
     "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "KOPPELPOORT.md",
+    "regel": 128,
+    "citaat": "| **Staat** | De cel (`connect-src 'none'`, `form-action 'none'`, `base-uri 'none'`, `object-src 'none'`), `org`-uitgever, `manifest` + `machtigingen` + gesloten `doelen`, vergunningsdiff, proefkeuring, vier-ogen-besluit, kanaaldossier, `scripts/rtg.js`, `SSO`/`SCIM`, `bus.js`, `ssrf`, `idem.js`, `inzagelog.js`, `dienstidentiteit` |",
+    "onderdeel": "De cel (connect-src 'none', form-action 'none', base-uri 'none', object-src 'none'), org-uitgever, manifest + machtigingen + gesloten doelen, vergunningsdiff, p",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    },
@@ -10884,7 +11019,7 @@
    {
     "document": "MAATSTAF.md",
     "regel": 80,
-    "citaat": "| U31 | Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen | MUTATIECONTRACT.md: 100% geclassificeerd, niet 100% idempotent | `IDEMPROEF.json`, `lib/idemsleutels.js` | toetsen op de classificatie | <!--getal:idem.beoordeeld-->1739<!--/getal--> beoordeeld | **staat** |",
+    "citaat": "| U31 | Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen | MUTATIECONTRACT.md: 100% geclassificeerd, niet 100% idempotent | `IDEMPROEF.json`, `lib/idemsleutels.js` | toetsen op de classificatie | <!--getal:idem.beoordeeld-->1840<!--/getal--> beoordeeld | **staat** |",
     "onderdeel": "U31 Dezelfde opdracht twee keer versturen veroorzaakt niet twee bestellingen",
     "stand": "staat",
     "klasse": "toegezegd",
@@ -11045,6 +11180,312 @@
     "reden": "AANVOERVORM.json: 0 velden in alle vijf terreinen; de aanvoer is een projectie met vijf etiketten.",
     "voorwaarde": null,
     "eigenaar": null
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 40,
+    "citaat": "| Trend Spotter | een stap weg | alleen de viraliteitsdrempel van De Salon (`kern/salonviraal.js`); geen trendlezing voor een zaak |",
+    "onderdeel": "Trend Spotter",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 41,
+    "citaat": "| Audience Researcher | een stap weg | totalen in `kern/bedrijfsmaat/maten-markt.js` en `maten-klantwaarde.js`; het klantenboek (`kern/klantenboek.js`) op codenaam |",
+    "onderdeel": "Audience Researcher",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 42,
+    "citaat": "| Keyword Finder | vraagt een besluit | geen enkele SEO-functie; zie par. 3.4 |",
+    "onderdeel": "Keyword Finder",
+    "stand": "vraagt-besluit",
+    "klasse": "vraagt-besluit",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 43,
+    "citaat": "| Post Writer | staat | `kern/creator-content.js` (ideeën en scripts, lokaal sjabloon zonder model), `kern/webmaker-ai.js` |",
+    "onderdeel": "Post Writer",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 44,
+    "citaat": "| Email Writer | een stap weg | `kern/rtmail-schrijf.js` heeft concepten en uitgesteld verzenden; `kern/rtmail-ai.js` vat samen maar schrijft niet |",
+    "onderdeel": "Email Writer",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 50,
+    "citaat": "| Video Maker / Editor | staat, smal | `kern/clips-studio.js`: knippen als begin en eind, geluid, ondertitels (`kern/ondertitels.js`). Het beeld staat alleen op het toestel van de maker |",
+    "onderdeel": "Video Maker / Editor",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 51,
+    "citaat": "| Graphic Designer | een stap weg | Atelier en Ontwerpstudio zijn productontwerp (mode, jachten). Beeld komt uit `kern/salonpromo.js`: Salon-foto's met naamsvermelding en het eigen campagnebeeld |",
+    "onderdeel": "Graphic Designer",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 52,
+    "citaat": "| Voiceover | jaren weg | `kern/spraaktekst.js` doet het omgekeerde; lokale tekst-naar-spraak bestaat niet |",
+    "onderdeel": "Voiceover",
+    "stand": "jaren-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 53,
+    "citaat": "| Approval Desk | een stap weg | het patroon bestaat bij de Foundation: publieke berichten gaan pas na landelijke goedkeuring de deur uit (`kern/rtfos/berichten.js`). Voor zaken bestaat het niet |",
+    "onderdeel": "Approval Desk",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 59,
+    "citaat": "| Scheduler | een stap weg | publiceren op een gekozen moment (`kern/webmaker-plan.js`), later verzenden in RTMAIL, de contentkalender van de creator. Drie klokken, geen gezamenlijke planning |",
+    "onderdeel": "Scheduler",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 60,
+    "citaat": "| Short-/Long-form Poster | staat binnen het huis, vraagt een besluit erbuiten | binnen: De Salon. `server/opzet/salonregel.js` zegt het letterlijk: *\"elke partner doet zijn marketing, producten en folders via De Salon\"*. Erbuiten (TikTok, Instagram, LinkedIn, YouTube): geen enkele koppeling; zie par. 3.1 |",
+    "onderdeel": "Short-/Long-form Poster",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 61,
+    "citaat": "| Comment & DM Agent | een stap weg | DM's bestaan (`kern/sociaal.js`), een agent die een antwoord voorstelt niet |",
+    "onderdeel": "Comment & DM Agent",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 62,
+    "citaat": "| Escalation | een stap weg | de servicelaag (`SERVICE.md`), niet aangesloten op marketing |",
+    "onderdeel": "Escalation",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 68,
+    "citaat": "| Newsletter | een stap weg | `nieuwsbrief` is een berichtweg bij de Foundation (`kern/rtfos/berichten.js`) en School (`server/school/omroep.js`), niet voor zaken |",
+    "onderdeel": "Newsletter",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 69,
+    "citaat": "| Sequences | een stap weg | `kern/automatisering.js` heeft draaiboeken (welkom, personeel, facturen, inkoop, btw), elk \"bereidt voor en bericht\"; geen enkel marketingdraaiboek |",
+    "onderdeel": "Sequences",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 70,
+    "citaat": "| Lead Magnet | een stap weg | het websiteformulier bestaat; een download in ruil voor een adres niet |",
+    "onderdeel": "Lead Magnet",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 71,
+    "citaat": "| Segmenter | vraagt een besluit | zie par. 3.2 |",
+    "onderdeel": "Segmenter",
+    "stand": "vraagt-besluit",
+    "klasse": "vraagt-besluit",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 72,
+    "citaat": "| Win-Back | vraagt een besluit | hangt aan dezelfde vraag als de Segmenter |",
+    "onderdeel": "Win-Back",
+    "stand": "vraagt-besluit",
+    "klasse": "vraagt-besluit",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 78,
+    "citaat": "| Lead Catcher | staat | het formulier van de website-maker (`kern/webmaker-meting.js` telt de berichten), aanvragen uit de Mall (`/apps/leverancier-aanvragen.html`) |",
+    "onderdeel": "Lead Catcher",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 79,
+    "citaat": "| Lead Scorer | vraagt een besluit | zie par. 3.2 |",
+    "onderdeel": "Lead Scorer",
+    "stand": "vraagt-besluit",
+    "klasse": "vraagt-besluit",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 80,
+    "citaat": "| Call Booker | staat | `kern/agenda-pro.js` (uitnodigen op codenaam, ICS), `kern/reservering/` |",
+    "onderdeel": "Call Booker",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 81,
+    "citaat": "| Reminder | staat | herinneringen in `kern/agenda-pro.js` |",
+    "onderdeel": "Reminder",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 82,
+    "citaat": "| Payment Link | staat | betaalverzoek op codenaam in `kern/directpay/verzoek.js` |",
+    "onderdeel": "Payment Link",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 88,
+    "citaat": "| SEO Writer, Rank Tracker | vraagt een besluit | sites staan op `naam.rtg`, alleen leesbaar voor ingelogde leden. Een eigen domein (`kern/webdomein.js`) staat standaard uit en is een boardroombesluit |",
+    "onderdeel": "SEO Writer, Rank Tracker",
+    "stand": "vraagt-besluit",
+    "klasse": "vraagt-besluit",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 89,
+    "citaat": "| Page Updater | staat | live blokken in `kern/webplatform.js`, `kern/webmaker-ai.js` (\"maak het luxer\"), merken met vestigingen in `kern/webmerk.js` |",
+    "onderdeel": "Page Updater",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 90,
+    "citaat": "| Repurposer | een stap weg | nergens; de bloktaal is wel gedeeld tussen website, krant (`kern/journalistiek.js`) en Salon |",
+    "onderdeel": "Repurposer",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 91,
+    "citaat": "| Lead Forms | staat | formulierblok in de website-maker |",
+    "onderdeel": "Lead Forms",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 97,
+    "citaat": "| Post Analyst | staat, smal | `kern/webmaker-meting.js` telt bezoeken per pagina en dag, bewust zonder bezoekers; Salon-betrokkenheid in `kern/salonviraal.js` |",
+    "onderdeel": "Post Analyst",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 99,
+    "citaat": "| Revenue Tracker | staat | `kern/bedrijfsmaat/` voor een zaak; `kern/rtgcampagne.js` + `kern/rtgboek.js` + `kern/aanmeldkanaal.js` voor RTG zelf (kosten en telling per campagne, nooit per lid) |",
+    "onderdeel": "Revenue Tracker",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 101,
+    "citaat": "| Loop Feeder | staat | `kern/creator-groei.js` (doel → proef → waarneming → evaluatie, append-only) en `kern/loop-fabric/` |",
+    "onderdeel": "Loop Feeder",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 107,
+    "citaat": "| System of record | staat, op codenaam | klantenboek, orders, boekingen; geen marketing-CRM, en dat hoort zo (par. 2) |",
+    "onderdeel": "System of record",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 108,
+    "citaat": "| \"Rules once\" + kennisbank van 24 bestanden | een stap weg | per zaak bestaat alleen een huisstijl (`merkHuisstijl` in `kern/webmaker.js`). Een merkdossier dat elke agent leest bestaat niet. **Dit is de belangrijkste ontbrekende bouwsteen** |",
+    "onderdeel": "\"Rules once\" + kennisbank van 24 bestanden",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 109,
+    "citaat": "| \"What you see every morning\" | een stap weg | `kern/ochtendkaart.js` bestaat voor personeel, als *lezing* zonder eigen data; dat is precies het goede model |",
+    "onderdeel": "\"What you see every morning\"",
+    "stand": "een-stap-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "MARKETING.md",
+    "regel": 110,
+    "citaat": "| Human handoff | staat | het is het ontwerp van het huis: `kern/agent.js` (\"niets gaat vanzelf de deur uit\"), `creator-content.js` (\"er is niets gepubliceerd\") |",
+    "onderdeel": "Human handoff",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
    },
    {
     "document": "MENS.md",
@@ -12737,7 +13178,7 @@
    },
    {
     "document": "PRODUCTION.md",
-    "regel": 717,
+    "regel": 829,
     "citaat": "1. **Externe security-audit / pentest.** De basis is verstandig, maar niet door",
     "onderdeel": "Externe security-audit en pentest",
     "stand": null,
@@ -12749,7 +13190,7 @@
    },
    {
     "document": "PRODUCTION.md",
-    "regel": 719,
+    "regel": 831,
     "citaat": "2. **Echte betaalcertificering.** De naad staat klaar, maar PCI-scope,",
     "onderdeel": "Echte betaalcertificering (PCI-scope)",
     "stand": null,
@@ -13247,7 +13688,7 @@
    },
    {
     "document": "RTG-V1-RELEASE-READINESS-AUDIT.md",
-    "regel": 1496,
+    "regel": 1523,
     "citaat": "| **F6** | **besluit** | image-kwetsbaarheidsscan (B6) | Geen scanner in CI; dossier eist `imageVulnerabilityScan`. | `RELEASEKANDIDAAT.md` B6. |",
     "onderdeel": "F6 image-kwetsbaarheidsscan (B6)",
     "stand": "vraagt-besluit",
@@ -14063,7 +14504,7 @@
    },
    {
     "document": "TOESTEL.md",
-    "regel": 522,
+    "regel": 523,
     "citaat": "met opzet **leeg**: zolang er geen echte sleutel bij een mens ligt, laadt geen toestel iets",
     "onderdeel": "Vertrouwde sleutellijst voor modellen op het toestel",
     "stand": null,
@@ -14075,7 +14516,7 @@
    },
    {
     "document": "TOESTEL.md",
-    "regel": 609,
+    "regel": 610,
     "citaat": "Hugging Face en jsDelivr worden door het netwerkbeleid geweigerd (403). Het",
     "onderdeel": "Ondertekende modelbytes uit de bron",
     "stand": null,
@@ -14910,7 +15351,7 @@
    {
     "document": "WEERBAARHEID.md",
     "regel": 57,
-    "citaat": "| Supply chain (22) | `scripts/imageherkomst.js` — SBOM (CycloneDX 1.5) uit het image zelf, Ed25519-handtekening die stuklijst, image-digest en bron bindt; `scripts/release-bewijs.js` hasht de bron | **staat, geen transparantielogboek** |",
+    "citaat": "| Supply chain (22) | `scripts/imageherkomst.js` — SBOM (CycloneDX 1.5) uit het image zelf, een handtekening die stuklijst, image-digest en bron bindt (Ed25519; met een tweede anker ook ML-DSA-87, `deploy/TRUST.md`); `scripts/release-bewijs.js` hasht de bron | **staat, geen transparantielogboek** |",
     "onderdeel": "Supply chain (22)",
     "stand": "staat",
     "klasse": "toegezegd",
@@ -14918,7 +15359,7 @@
    },
    {
     "document": "WEERBAARHEID.md",
-    "regel": 111,
+    "regel": 113,
     "citaat": "| 3 · Geen AI produceert een menselijke bevestiging | `kern/stuur/goedkeuring.js` (`Symbol`), `test/stuur-aanval.test.js` met vijandig model | **staat, met toets** |",
     "onderdeel": "3 · Geen AI produceert een menselijke bevestiging",
     "stand": "staat",
@@ -14927,7 +15368,7 @@
    },
    {
     "document": "WEERBAARHEID.md",
-    "regel": 113,
+    "regel": 115,
     "citaat": "| 5 · Niemand verzwakt kritieke beveiliging alleen | `kern/isolatie/ceremonie-eisen.js` (SEC-LOCK-001) | staat voor de isolatiestand, **0 kantoorroutes** |",
     "onderdeel": "5 · Niemand verzwakt kritieke beveiliging alleen",
     "stand": "staat",
@@ -14936,7 +15377,7 @@
    },
    {
     "document": "WEERBAARHEID.md",
-    "regel": 114,
+    "regel": 116,
     "citaat": "| 6 · Onbekende herkomst valt naar minimale bevoegdheid | `herkomst.js` `klasseVan()`, SEC-LOCK-004, `handelingsklasse.js` | **staat als vorm**, dekking 1 van 13 kanalen |",
     "onderdeel": "6 · Onbekende herkomst valt naar minimale bevoegdheid",
     "stand": "staat",
@@ -14945,7 +15386,7 @@
    },
    {
     "document": "WEERBAARHEID.md",
-    "regel": 116,
+    "regel": 118,
     "citaat": "| 8 · Elke kritieke mutatie draagt cryptografisch bewijs van intentie | `goedkeuring.js` (pad + body, niet cryptografisch) | **een stap weg** |",
     "onderdeel": "8 · Elke kritieke mutatie draagt cryptografisch bewijs van intentie",
     "stand": "een-stap-weg",
@@ -14976,6 +15417,24 @@
     "citaat": "| **3. Een schil, alle werelden** | de iframe-weg wordt de terugval en niet de regel | jaren weg in de zin van PLATFORM.md: per wereld, nooit in een keer |",
     "onderdeel": "3. Een schil, alle werelden",
     "stand": "jaren-weg",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "WORLDNETWORK.md",
+    "regel": 138,
+    "citaat": "| Identity Layer | codenamen, `kern/paspoort.js`, RTG iD | **Staat** |",
+    "onderdeel": "Identity Layer",
+    "stand": "staat",
+    "klasse": "toegezegd",
+    "herkomst": "tabel"
+   },
+   {
+    "document": "WORLDNETWORK.md",
+    "regel": 145,
+    "citaat": "| Developer Platform | `kern/appstore/` | **Staat** |",
+    "onderdeel": "Developer Platform",
+    "stand": "staat",
     "klasse": "toegezegd",
     "herkomst": "tabel"
    }

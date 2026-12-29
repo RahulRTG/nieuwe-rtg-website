@@ -122,7 +122,7 @@
     uit.textContent = 'Rahul denkt mee...';
     D.openBlad('Rahul', bron, vak);
     var Z = w.RTGEdgeRahulzicht, z = Z && Z.lees(w);
-    fetch('/api/fluister', {
+    function vraag() { fetch('/api/fluister', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
       body: JSON.stringify(z ? { q: q, context: z.context } : w.RTGEdgeBlikveld ? { q: q, context: w.RTGEdgeBlikveld.voorRahul() } : { q: q })
@@ -135,7 +135,10 @@
         uit.textContent = (data && (data.antwoord || data.reply || data.error)) || 'Ik kwam er niet uit.';
         if (w.RTGEdgeConcepthost) w.RTGEdgeConcepthost.toon(data, vak, t);
       })
-      .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; });
+      .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; }); }
+    /* Naar de actie zelf: shared/rahul-tab/brengen.js. */
+    var B = w.RTGRahulBrengen;
+    if (B) B.bij(w, q, uit, D.lijst).then(function (weg) { if (!weg) vraag(); }); else vraag();
   }
   function veldMetStuur(balk, label, max, bij) {
     var veld = el('input', 'ds-edge__veld', { type: 'text', maxlength: String(max), autocomplete: 'off', 'aria-label': label, placeholder: label });

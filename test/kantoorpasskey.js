@@ -42,7 +42,20 @@ function kantoorPasskey(base) {
     return { ceremonie: o.body.ceremonie, antwoord: pk.sleutel.loginAntwoord(o.body.opties.challenge, origin, pk.teller) };
   }
 
-  return { zet, ceremonie };
+  /* De eigenaar van de demowereld als kantoormens MET passkey: wat elke toets nodig
+     heeft die een enkele zware handeling doorloopt. `vinger(loket, body)` geeft
+     { ceremonie, antwoord } voor precies die handeling. Heeft hij al een passkey (een
+     tweede server op dezelfde kluis), geef die dan mee. */
+  async function eigenaar(bestaande) {
+    const eig = await post('/api/auth/login', { login: 'roellie.i@gmail.com', password: 'Imran', pasApp: 'business' });
+    const k = await post('/api/account/start', { rol: 'kantoor' }, eig.body.token);
+    if (!k.body.token) throw new Error('eigenaar op kantoor: ' + JSON.stringify(k.body).slice(0, 160));
+    const sleutel = bestaande || await zet(eig.body.token, 'Imran');
+    return { lid: eig.body.token, kantoor: k.body.token, sleutel,
+      vinger: (loket, body) => ceremonie(sleutel, '/api/office/' + loket, body, k.body.token) };
+  }
+
+  return { zet, ceremonie, eigenaar };
 }
 
 module.exports = { kantoorPasskey };

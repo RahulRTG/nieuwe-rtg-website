@@ -46,7 +46,7 @@
     for (var i = 0; i < elders.length && uit.length < 12; i++) {
       var h = elders[i];
       if ((h.label + ' ' + h.app).toLowerCase().indexOf(zoek) < 0) continue;
-      uit.push({ naam: h.label, wereld: 'Handelingen', url: h.url, label: 'in ' + h.app });
+      uit.push({ naam: h.label, wereld: 'Handelingen', url: h.url, label: 'in ' + h.app, elders: h });
     }
     return uit;
   }
@@ -145,7 +145,7 @@
     if (elders.length) return;
     fetch(HANDELINGEN, { credentials: 'same-origin' })
       .then(function (r) { return r.ok ? r.json() : { items: [] }; })
-      .then(function (j) { elders = (j && j.items) || []; })
+      .then(function (j) { elders = ((j && j.items) || []).filter(function (h) { return !h.voor || !!(w.RTGRahulBrengen && w.RTGRahulBrengen.mag(w, h)); }); })
       .catch(function () { elders = []; });
   }
 

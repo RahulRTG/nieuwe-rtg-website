@@ -1049,3 +1049,20 @@ Bronblobs, SHA-256, fixturecommits, plannen en ruwe waarnemingen staan lokaal in
 `.release/cure/causal-signals-real.cjs`. Dit is een nieuwe meting van geëxporteerde
 functies, geen volledige herkwalificatie van de historische repository. De
 schijfruimte laat hier geen volledige extra repositoryworktrees toe.
+
+
+### Integratie na externe merge #834
+
+Tijdens deze kwalificatie verschoof main naar
+`152d98cbaf051a372a3237a26946bea315f765fb`. De eerdere voorbereidingsronde
+werd ONGELDIG door de gewijzigde basis en telt niet als geslaagd. De 1052
+gewijzigde bestanden zijn geïntegreerd; zes conflicten betroffen uitsluitend
+registers. Beide historische mutatiesets zijn behouden, zonder nieuwe meting
+te suggereren. De overige afgeleide registers volgen hun bestaande producenten.
+De CURE-patroonbronnen en bijbehorende toetsen zijn bytegelijk gebleven.
+
+Na de merge slagen 495 gecombineerde CURE-, Envelope-, voorbereidings-,
+workflow- en replaytests op Node 26.15.1 zonder skips
+(`.release/cure/causal-signals-integrated.tap`). Een nieuwe volledige
+kandidaatvoorbereiding blijft afzonderlijk vereist. Deze integratiedekking is
+geen volledige inhoudelijke heraudit van alle productwijzigingen uit #834.

@@ -4,8 +4,9 @@
   var copy = {
     atmosphere: ['Sfeerbeeld', 'Atmosphere image'],
     fileSearch: ['Zoek in uw bestanden', 'Search your files'],
+    fileUnavailable: ['Dit document is niet beschikbaar. Controleer uw toegang of open de kluis.', 'This document is unavailable. Check your access or open the vault.'],
     noteUnavailable: ['Deze notitie is niet beschikbaar voor uw account.', 'This note is not available to your account.'],
-    sessionChanged: ['Uw sessie is veranderd. Open Notities opnieuw.', 'Your session has changed. Open Notes again.'],
+    sessionChanged: ['Uw sessie is veranderd. Open de app opnieuw.', 'Your session has changed. Open the app again.'],
     noteSearch: ['Zoek in uw notities', 'Search your notes'],
     dayView: ['Dag', 'Day'],
     exportAgenda: ['Agenda exporteren', 'Export calendar'],

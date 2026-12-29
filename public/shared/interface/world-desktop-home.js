@@ -83,8 +83,9 @@
         open: function (app, trigger, action) {
           var reis = app.id === 'reisboek' && action && typeof action === 'object' && /^[a-f0-9]{8}$/.test(action.reisId || '');
           var note = app.id === 'notities' && action && typeof action === 'object' && /^nt[a-f0-9]{8}$/.test(action.noteId || '');
-          if (runtime.navigation.open(app.url + (reis ? '?reis=' + action.reisId : note ? '?notitie=' + action.noteId : ''), app.name, 'desktop-catalog') !== false &&
-              (typeof action === 'string' || note)) frame.prepare(action);
+          var file = app.id === 'bestanden' && action && typeof action === 'object' && /^b[a-f0-9]{12}$/.test(action.fileId || '');
+          if (runtime.navigation.open(app.url + (reis ? '?reis=' + action.reisId : note ? '?notitie=' + action.noteId : file ? '?bestand=' + action.fileId : ''), app.name, 'desktop-catalog') !== false &&
+              (typeof action === 'string' || note || file)) frame.prepare(action);
         } });
       d.body.dataset.rtgDesktopState = 'ready';
       function edge() {

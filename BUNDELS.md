@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**82 bundels, 558 delen, 9 zonder onderwerp.**
+**83 bundels, 561 delen, 10 zonder onderwerp.**
 
 ## `apps/app-main.js`
 
@@ -149,12 +149,22 @@ omlaag.
 
 ## `apps/bestanden/app.js`
 
-`public/apps/bestanden/app/` -- 2 delen, 206 regels in de delen
+`public/apps/bestanden/app/` -- 2 delen, 208 regels in de delen
 
 | deel | onderwerp |
 |---|---|
 | `01-overzicht.js` | Documents presentation and transport; lifecycle meaning belongs to the server |
 | `02-upload-bediening.js` | uploaden: kiezen of slepen; groot gaat in stukken |
+
+## `apps/bestanden/paneel.js`
+
+`public/apps/bestanden/paneel/` -- 3 delen, 224 regels in de delen, waarvan 1 zonder onderwerp
+
+| deel | onderwerp |
+|---|---|
+| `01-voorvertoning.js` | RTG Bestanden, het paneel: een bestand openen met voorvertoning (beeld en tekst meteen zichtbaar), hernoemen en verpl... |
+| `02-bediening.js` | -- |
+| `03-uitvoer.js` | Meenemen: de kluis geeft zijn EIGEN model mee (naam, map, grootte, soort, datum, versies) in plaats van de gedeelde l... |
 
 ## `apps/boardroom.js`
 
@@ -872,7 +882,7 @@ omlaag.
 
 ## `shared/interface/world-desktop-frame.js`
 
-`public/shared/interface/world-desktop-frame/` -- 2 delen, 225 regels in de delen
+`public/shared/interface/world-desktop-frame/` -- 2 delen, 233 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -881,7 +891,7 @@ omlaag.
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 2 delen, 128 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 2 delen, 133 regels in de delen, waarvan 2 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

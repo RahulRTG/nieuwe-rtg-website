@@ -17,6 +17,7 @@
     notesEmpty: ['Maak ruimte voor uw volgende idee of taak.', 'Make room for your next idea or task.'],
     tripEmpty: ['Uw volgende reis begint met een idee.', 'Your next journey starts with an idea.'],
     resumeTrip: ['Hervat voorbereiding', 'Resume preparation'],
+    resumeFile: ['Hervat document', 'Resume document'],
     resumeNote: ['Hervat notitie', 'Resume note'],
     tripPreparation: ['Eigen draaiboek · geen boekingsbewijs', 'Own itinerary · not booking evidence'],
     filesEmpty: ['Uw documenten krijgen hier een eigen plek.', 'Your documents have a place here.'],

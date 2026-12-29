@@ -11,7 +11,25 @@
     });
   };
   var B = function () { return window.RTGBestanden; };
-  var open = null, trigger = null;
+  var open = null, trigger = null, titel = document.title, hervatten = false;
+  function bron(file) {
+    var url = new URL(location.href);
+    if (file) url.searchParams.set('bestand', file.id);
+    history.replaceState(null, '', url.pathname + url.search + url.hash);
+    document.title = file ? file.naam : titel;
+  }
+  function hervat(id) {
+    if (!/^b[a-f0-9]{12}$/.test(id || '') || open || hervatten) return Promise.resolve(false);
+    hervatten = true;
+    return B().laad().then(function (ok) {
+      if (!ok || open) return false;
+      var file = vind(id);
+      if (!file || file.weg || file.verwijderd) {
+        B().meld(window.RTGDailyCopy.value('fileUnavailable')); return false;
+      }
+      toon(id); return true;
+    }).finally(function () { hervatten = false; });
+  }
 
   function vind(id) {
     var s = B().stand();
@@ -22,7 +40,7 @@
     var gevonden = vind(id);
     if (!gevonden) return;
     trigger = document.activeElement;
-    open = gevonden;
+    open = gevonden; bron(open);
     $('#bkNaam').value = open.naam;
     $('#bkNaam').readOnly = !open.vanMij;
     $('#bkMeta').textContent = (open.mime || '') + ' · ' + B().maat(open.bytes) +
@@ -107,14 +125,14 @@
   }
 
   $('#bkBewaar').addEventListener('click', function () {
-    B().api('wijzig', { id: open.id, naam: $('#bkNaam').value, map: $('#bkMap').value || null })
+    B().api('wijzig', { id: open.id, expectedVersion: open.documentVersion, naam: $('#bkNaam').value, map: $('#bkMap').value || null })
       .then(function (r) {
         if (r.body.error) return B().meld(r.body.error);
         B().meld('Bewaard.'); dicht(); B().laad();
       });
   });
   $('#bkSter').addEventListener('click', function () {
-    B().api('wijzig', { id: open.id, ster: !open.ster }).then(function (r) { if (r.body.error) return B().meld(r.body.error); dicht(); B().laad(); });
+    B().api('wijzig', { id: open.id, expectedVersion: open.documentVersion, ster: !open.ster }).then(function (r) { if (r.body.error) return B().meld(r.body.error); dicht(); B().laad(); });
   });
   $('#bkHaal').addEventListener('click', function () { haal(null); });
   $('#bkNieuwVersie').addEventListener('click', function () { $('#versiekiezer').click(); });
@@ -156,7 +174,7 @@
     });
   });
   function dicht() {
-    $('#bkScrim').classList.remove('open'); document.querySelector('main').inert = false; open = null;
+    $('#bkScrim').classList.remove('open'); document.querySelector('main').inert = false; open = null; bron(null);
     if (trigger && trigger.isConnected) trigger.focus();
     else { var fallback = $('#pad button'); if (fallback) fallback.focus(); }
   }
@@ -197,5 +215,10 @@
     });
   }
 
-  window.RTGBestandenPaneel = { open: toon, huidig: function () { return open; }, sluit: dicht };
+  function hervatAdres() {
+    var id = new URL(location.href).searchParams.get('bestand');
+    if (id && localStorage.getItem('rtg_member_token')) hervat(id);
+  }
+  document.addEventListener('DOMContentLoaded', hervatAdres, { once: true });
+  window.RTGBestandenPaneel = { open: toon, hervat: hervat, huidig: function () { return open; }, sluit: dicht };
 })();

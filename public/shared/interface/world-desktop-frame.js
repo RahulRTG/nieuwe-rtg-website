@@ -200,6 +200,14 @@
       return out;
     }
     function prepare(action) {
+      var file = action && typeof action === 'object' && /^b[a-f0-9]{12}$/.test(action.fileId || '');
+      if (file) {
+        if (!current || new URL(current.url, w.location.origin).pathname !== '/apps/bestanden.html') return;
+        current.action = action;
+        if (!current.ready || !w.RTGIdentityRuntime().authenticated()) return;
+        var paneel = current.frame.contentWindow.RTGBestandenPaneel;
+        if (paneel && paneel.hervat) { current.action = null; paneel.hervat(action.fileId); } return;
+      }
       var note = action && typeof action === 'object' && /^nt[a-f0-9]{8}$/.test(action.noteId || '');
       if (!current || (!note && action !== 'newList') || new URL(current.url, w.location.origin).pathname !== '/apps/notities.html') return;
       current.action = action;

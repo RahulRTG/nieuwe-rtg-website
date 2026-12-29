@@ -82,7 +82,12 @@
       toggle.setAttribute('aria-pressed', 'false'); root.appendChild(toggle); root.appendChild(open());
     }
     function documents(j) { var files = array(j, 'items').filter(function (x) { return !x.weg && !x.verwijderd; });
-      files.slice(0, 3).forEach(function (x) { row(x.naam, x.gewijzigd ? date(x.gewijzigd) : '', 'doc'); });
+      files.slice(0, 3).forEach(function (x) {
+        var r = row(x.naam, x.gewijzigd ? date(x.gewijzigd) : '', 'doc');
+        if (!/^b[a-f0-9]{12}$/.test(x.id || '')) return;
+        var b = button('resumeFile', function () { o.open({ fileId: x.id }); }, 'wd-text-button');
+        b.dataset.resumeFile = x.id; b.setAttribute('aria-label', T('resumeFile') + ': ' + (x.naam || '')); r.appendChild(b);
+      });
       if (!files.length) empty('filesEmpty'); root.appendChild(open('documents')); }
     function render(j) {
       root.textContent = ''; root.dataset.contentState = 'data';

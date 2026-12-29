@@ -13,7 +13,7 @@ test('een 2xx-antwoord met domeinfout is geen geslaagde routeuitkomst of effectb
   for (const uit of [{ status: 200, antwoord: { error: 'Geweigerd' } },
     { status: 200, antwoord: { ok: false } }, { status: 200, onzeker: true },
     { status: 200, error: 'Opslag niet bevestigd' }, { status: 302 }, {}]) {
-    assert.equal(routeUitkomst(uit).gelukt, false);
+    assert.equal(routeUitkomst(uit).gelukt, false, 'Een domeinfout mag geen succes opleveren.');
     assert.equal(maakBon({ ...uit, staat: null }).uitkomst.gelukt, false);
     assert.equal(uitStuur({ name: 'doe' }, uit).graad, 'vermoed');
   }

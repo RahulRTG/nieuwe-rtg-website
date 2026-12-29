@@ -66,7 +66,7 @@ test('ook formulieruitslagen houden vragen en ingezonden antwoorden binnen de mo
     assert.equal(voor.body.vragen[0].teksten[0].van, undefined, 'anonieme antwoorden blijven anoniem');
     const r = await api('/api/member/doe', { pad, body: { id: formulier, classificatie: 'intern' } });
     if (classificatie === 'strikt') {
-      assert.equal(r.status, 403);
+      assert.equal(r.status, 403, 'Een strikte formulieruitslag mag niet naar het model.');
       assert.match(r.body.error, /strikt geclassificeerd/);
       assert.doesNotMatch(JSON.stringify(r.body), /PRIVE-(VRAAG|ANTWOORD)-629/);
     } else {

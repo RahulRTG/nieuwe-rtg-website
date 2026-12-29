@@ -29,7 +29,7 @@ function omgeving(model, opties = {}) {
 test('een onbekende toolnaam wordt nooit als doe uitgevoerd', async () => {
   const o = omgeving(n => n === 1 ? tools([tool('onbekend', 'zelfbedachte_tool')]) : einde);
   const uit = await o.run();
-  assert.deepEqual(o.calls, []);
+  assert.deepEqual(o.calls, [], 'Een onbekende tool mag geen route aanroepen.');
   assert.ok(uit);
   assert.match(JSON.stringify(o.berichten), /ONBEKEND_GEREEDSCHAP/);
 });

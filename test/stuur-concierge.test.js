@@ -58,7 +58,8 @@ test.after(() => { stop(srv && srv.child); fs.rmSync(TMP, { recursive: true, for
 
 test('conciërgelezen is rolgebonden; menselijke beslissingen blijven buiten Rahul', () => {
   for (const [pad, rol] of [[LID, 'member'], [LIJST, 'member'], [ZAAK, 'supplier']]) {
-    assert.equal(beleidVoor(pad, rol).niveau, NIVEAUS.lezen);
+    assert.equal(beleidVoor(pad, rol).niveau, NIVEAUS.lezen,
+      'De aangesloten conciërgeroute moet bereikbaar blijven voor de juiste rol.');
     for (const andereRol of ['member', 'supplier', 'staff', 'office'].filter(r => r !== rol))
       assert.equal(beleidVoor(pad, andereRol).niveau, NIVEAUS.verboden);
   }

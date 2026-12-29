@@ -759,3 +759,41 @@ assertiefouten zonder behoudsveto, opnieuw 31 groen; daarnaast 16 groen, een
 assertiefout zonder Git-omgevingsfilter, opnieuw 16 groen. Vier gewijzigde
 JavaScript-bestanden hebben geen AST-fouten of waarschuwingen. Deze metingen
 kwalificeren de genoemde poorten, niet onafhankelijke productverwijdering.
+
+## De Git-padbescherming uitgebreid naar worktree-overlap (29 december 2026)
+
+De bestaande Proof Envelope las lokale en gecommitteerde wijzigingen in andere
+worktrees als tekstregels. Dezelfde probleemklasse als de eerste CURE-reparatie
+kon daardoor opnieuw optreden: Unicode, tabs, nieuwe regels en quotes konden
+bestandsidentiteiten veranderen en overlap tussen ontwikkeltaken verbergen.
+Een eerste tegenproef op echte tijdelijke Git-worktrees gaf 14 assertiefouten
+in 18 gevallen op de oude implementatie.
+
+De overlapcontrole gebruikt nu de bestaande `gewijzigdePaden` uit `basis.js`.
+Er is geen tweede padparser of werkboomregister toegevoegd. De worktree-inventaris
+wordt met NUL-scheiding gelezen, zodat ook een mapnaam met een nieuwe regel
+intact blijft. Beide kanten van een hernoeming tellen mee. Gecommitteerd werk
+op een detached HEAD of op een branch met de naam main/master krijgt geen
+vrijstelling. Onleesbare actieve worktrees, onleesbare inventaris en ontbrekende
+gemeenschappelijke basis laten de inspectie falen; ze leveren geen lege veilige
+uitslag op. Genegeerde bestanden worden niet als ongevolgde bron meegenomen.
+
+De oude statusparser en dubbele tekstprocesaanroep zijn verwijderd. Git-lezing
+in deze Envelope en in de gedeelde padlezer gebruikt de expliciete repository,
+gefilterde Git-omgevingsvariabelen en fatale UTF-8-decodering. Een mislukte lokale
+statuslezing wordt ook niet langer als schone werkboom weergegeven.
+
+Kwalificatie: 122 gerichte tests zonder skips, waaronder 25 nieuwe worktreeproeven,
+bestaande taakpreflight/CLI, kandidaatbinding, CURE-inspectie, deltapoort en
+invoerspoor. De worktreeproeven omvatten gewijzigde en gecommitteerde paden,
+hernoeming, verwijdering, ongevolgde en genegeerde bestanden, onafhankelijke
+scope, een losgekoppelde commit, hoofdbranchnamen, leesfalen en een afwijkende
+Git-omgeving. Tijdelijke repositories worden na de proef verwijderd; bestaande
+productbestanden en lopend werk worden niet aangepast.
+
+Dit is een gekwalificeerde uitbreiding van een bekende probleemklasse, geen
+algemene semantische overlapanalyse of volledige repositorybrede Git-audit.
+De historische testselectie en tekstuele referentiezoeker van de Envelope
+gebruiken nog andere padprotocollen; daarvoor wordt hier geen volledige
+paddekking geclaimd. Een geslaagde overlapcontrole geeft geen onafhankelijke
+reparatiegoedkeuring en maakt beperkte testselectie niet toegestaan.

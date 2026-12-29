@@ -12,6 +12,7 @@ const cp = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const Architect = require('./codearchitect');
 const Cure = require('./proof-envelope-cure');
+const { gewijzigdePaden } = require('./basis');
 
 const FORMAT = 'rtg-proof-envelope-v2';
 const CONTRACT_VERSION = 2;
@@ -23,14 +24,16 @@ const FULL_GATES = [
 ];
 
 function git(root, args, fallback = null) {
-  try {
-    return cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).trim();
-  } catch (_) { return fallback; }
+  const uit = gitRaw(root, args);
+  return uit === null ? fallback : uit.trim();
 }
 
 function gitRaw(root, args, fallback = null) {
   try {
-    return cp.execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 });
+    return new TextDecoder('utf-8', { fatal: true }).decode(cp.execFileSync('git',
+      ['--no-replace-objects', ...args], { cwd: root, maxBuffer: 1 << 26, timeout: 30000,
+        env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
+        stdio: ['ignore', 'pipe', 'pipe'] }));
   } catch (_) { return fallback; }
 }
 
@@ -50,23 +53,17 @@ function unique(values) {
   return [...new Set((values || []).filter(Boolean))].sort();
 }
 
-function parsePorcelain(text) {
-  return String(text || '').split('\n').filter(Boolean).map(line => line.length > 3 ? line.slice(3) : line).map(line => {
-    const arrow = line.indexOf(' -> ');
-    return arrow >= 0 ? line.slice(arrow + 4) : line;
-  });
-}
-
-function parseWorktrees(text) {
+function parseWorktrees(text, nul = false) {
   const records = [];
   let current = null;
-  for (const line of String(text || '').split('\n')) {
+  for (const line of String(text || '').split(nul ? '\0' : '\n')) {
     if (line.startsWith('worktree ')) {
       if (current) records.push(current);
       current = { path: line.slice(9), prunable: false };
     } else if (current && line.startsWith('HEAD ')) current.head = line.slice(5);
     else if (current && line.startsWith('branch ')) current.branch = line.slice(7).replace(/^refs\/heads\//, '');
     else if (current && line === 'detached') current.detached = true;
+    else if (current && line === 'bare') current.bare = true;
     else if (current && line.startsWith('prunable')) current.prunable = true;
   }
   if (current) records.push(current);
@@ -155,22 +152,24 @@ function testsFor(root, files, seeds) {
   };
 }
 
-function worktreeConflicts(root, allowed, base, currentBranch) {
+function worktreeConflicts(root, allowed, base) {
   const current = fs.realpathSync(root);
-  const trees = parseWorktrees(git(root, ['worktree', 'list', '--porcelain'], ''));
+  const lijst = gitRaw(root, ['worktree', 'list', '--porcelain', '-z']);
+  if (!lijst || !lijst.endsWith('\0\0')) throw new Error('Git-worktreeinventaris is onleesbaar.');
+  const trees = parseWorktrees(lijst, true);
   const checked = [];
   const conflicts = [];
+  const paden = rows => unique(rows.flatMap(r => [r.oudPad, r.pad]));
   for (const tree of trees) {
-    if (tree.prunable || !tree.path || !fs.existsSync(tree.path)) continue;
-    let real;
-    try { real = fs.realpathSync(tree.path); } catch (_) { continue; }
+    if (tree.prunable || tree.bare) continue;
+    if (!tree.path || !tree.head || !fs.existsSync(tree.path)) throw new Error('Geregistreerde worktree is onleesbaar.');
+    const real = fs.realpathSync(tree.path);
     if (real === current) continue;
-    const changed = parsePorcelain(gitRaw(tree.path, ['status', '--porcelain=v1'], ''));
-    let committed = [];
-    if (tree.branch && tree.branch !== currentBranch && !/^(?:main|master)$/.test(tree.branch) && tree.head && base) {
-      const mergeBase = git(root, ['merge-base', base, tree.head], null);
-      if (mergeBase) committed = String(git(root, ['diff', '--name-only', mergeBase + '..' + tree.head], '') || '').split('\n').filter(Boolean);
-    }
+    const changed = paden(gewijzigdePaden(tree.path, tree.head, 'werkboom', { ongevolgd: true }));
+    if (!base) throw new Error('Geen Git-basis voor worktreevergelijking.');
+    const mergeBase = git(root, ['merge-base', base, tree.head]);
+    if (!mergeBase) throw new Error('Geen gemeenschappelijke Git-basis voor worktreevergelijking.');
+    const committed = paden(gewijzigdePaden(root, mergeBase, tree.head));
     checked.push({ path: tree.path, branch: tree.branch || null, head: tree.head || null,
       changedFiles: changed, committedFilesSinceCommonBase: committed });
     const overlap = unique(changed.concat(committed).filter(file => allowed.includes(file)));
@@ -315,7 +314,7 @@ function buildEnvelope(options) {
   mark('runtimeAndOwnership');
   const testMap = testsFor(root, runtime.files, allowed);
   mark('testDiscovery');
-  const worktrees = worktreeConflicts(root, allowed, base, branch);
+  const worktrees = worktreeConflicts(root, allowed, base);
   mark('worktreeConflicts');
   const prs = pullRequestConflicts(root, options.prSnapshotData || options.prSnapshot, allowed, options.now || Date.now());
   mark('pullRequestConflicts');
@@ -332,7 +331,8 @@ function buildEnvelope(options) {
     testMap.directlyReferenced.length + testMap.regressionHistory.length > 0;
   const contextStatus = testSupplement ? 'voldoende'
     : context.voldoendheid && context.voldoendheid.uitslag || 'onvoldoende';
-  const clean = parsePorcelain(gitRaw(root, ['status', '--porcelain=v1'], '')).length === 0;
+  const statusText = gitRaw(root, ['status', '--porcelain=v1', '-z']);
+  const clean = statusText !== null && statusText.length === 0;
   const ownershipRequired = allowed.some(file => /^public\//.test(file));
   const integrationInsufficient = integration.status === 'UNKNOWN' || (Number.isFinite(integration.behind) && integration.behind > 0);
   const cure = options.cureReview || (options.cureReviewFile ? Cure.readReview(root, options.cureReviewFile) : null);
@@ -442,5 +442,5 @@ function buildEnvelope(options) {
 
 module.exports = {
   FORMAT, CONTRACT_VERSION, FULL_GATES, buildEnvelope, validateEnvelope,
-  parseWorktrees, runtimeReferences, ownersFor, testsFor, pullRequestConflicts, riskFor
+  parseWorktrees, worktreeConflicts, runtimeReferences, ownersFor, testsFor, pullRequestConflicts, riskFor
 };

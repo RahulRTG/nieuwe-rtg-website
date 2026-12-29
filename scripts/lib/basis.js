@@ -59,7 +59,8 @@ function gewijzigdePaden(wortel, van, tegen = 'werkboom', opties = {}) {
   // andere bestandsidentiteit kan opleveren. De gewone Git-tekstlezer blijft
   // ongewijzigd voor zijn bestaande afnemers.
   const git = args => new TextDecoder('utf-8', { fatal: true }).decode(
-    cp.execFileSync('git', args, { cwd: wortel, maxBuffer: 64 * 1024 * 1024 }));
+    cp.execFileSync('git', ['--no-replace-objects', ...args], { cwd: wortel, maxBuffer: 64 * 1024 * 1024,
+      timeout: 30000, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))) }));
   const args = ['diff', '--no-ext-diff', '--no-textconv', '--name-status', '-z',
     opties.hernoemingen === false ? '--no-renames' : '-M', van];
   if (tegen !== 'werkboom') args.push(tegen);

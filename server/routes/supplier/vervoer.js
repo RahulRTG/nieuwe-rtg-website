@@ -19,7 +19,7 @@ app.post('/api/supplier/location', supplierAuth, (req, res) => {
   res.json({ ok: true, loc: req.supplier.loc });
 });
 
-app.post('/api/supplier/ride/status', supplierAuth, (req, res) => {
+app.post('/api/supplier/ride/status', supplierAuth, async (req, res) => {
   const r = db.data.rides.find(x => x.ref === req.body.ref && x.supplierCode === req.supplier.code);
   if (!r) return res.status(404).json({ error: 'Rit niet gevonden.' });
   if (r.status === 'wacht-op-betaling') return res.status(409).json({ error: 'Deze rit is nog niet betaald.' });
@@ -41,6 +41,18 @@ app.post('/api/supplier/ride/status', supplierAuth, (req, res) => {
 
      De vertaling staat in kern/mobiliteit/appbrug.js en niet hier: `aan-boord`
      heet daar `ingestapt`, en `rijdt` betekent in de twee ketens iets anders. */
+  /* EEN BETAALDE RIT WEIGEREN IS EEN TERUGBETALING. Hier bleef `paid` staan en
+     hield de vervoerder het geld, terwijl het lid niet meer kon annuleren
+     (de rit stond al op geweigerd). Eerst het geld langs dezelfde terugweg als
+     de annulering door het lid; lukt dat niet, dan verandert de rit niet. */
+  if (status === 'geweigerd' && r.paid && !r.refunded) {
+    let ritTerug;
+    try { ritTerug = await kern.ervaringZaak.stortTerugNaarLid(r, 'Rit geweigerd'); }
+    catch (e) { ritTerug = { status: 503, error: 'De terugbetaling kon niet worden geboekt; de rit is niet geweigerd.' }; }
+    if (ritTerug.error) return res.status(ritTerug.status || 409).json({ error: ritTerug.error, code: ritTerug.code });
+    r.paid = false; r.refunded = true; r.refundedAt = new Date().toISOString();
+    r.terugViaPay = !ritTerug.overgeslagen;
+  }
   if (kern.appbrug) {
     const b = kern.appbrug.standDoor(r, status);
     if (!b.ok) r.opdrachtStandReden = b.reden; else r.opdrachtStand = b.stand;

@@ -63,7 +63,8 @@ require('./kernlaag4-comm')(kern, hulp);
 Object.assign(kern, require('./care')({ db, save, crypto, schoon, notify, demoAanbod: kern.DEMO === true, persoonseis: kern.persoonseis,
   zorgVoor: kern.zorgVoor, zorgMee: kern.zorgMee,
   metingVanBehandelaar: (...a) => kern.metingVanBehandelaar(...a),
-  betaalZaak: (...a) => kern.pay.betaalZaak(...a) }));
+  betaalZaak: (...a) => kern.pay.betaalZaak(...a),
+  terugZaak: (...a) => kern.pay.terugZaak(...a) }));
 // Fluister: de persoonlijke assistent met geheugen (weetjes + focus)
 /* Geldregie (kern/geldregie.js): RTG bepaalt de geldkant vanuit de boardroom:
    pasprijzen (publiek zichtbaar), de interne partnervergoeding per genre of

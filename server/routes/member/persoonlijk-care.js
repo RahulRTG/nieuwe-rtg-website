@@ -29,8 +29,8 @@ module.exports = (kern) => {
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });
-  app.post('/api/care/annuleer', auth, (req, res) => {
-    const r = careAnnuleer(req.session.key, req.body.ref);
+  app.post('/api/care/annuleer', auth, async (req, res) => {
+    const r = await careAnnuleer(req.session.key, req.body.ref);
     if (r.error) return res.status(r.status).json({ error: r.error });
     res.json(r);
   });

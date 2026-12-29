@@ -26,7 +26,8 @@ function maakVervoer({ db, etaMinutes, haversine, save, broadcastSync, sseToCust
     broadcastSync([r.customerTier], 'orders');
     sseToCustomer(r.customerKey || r.customerTier, 'sync', { scope: 'live' });
     sseToOffice('sync', { scope: 'orders' });
-    notify(r.customerKey, { icon: r.type === 'jet' ? 'vluchten' : 'auto', title: req.supplier.name, body: RIT_MELDING[status] || ('Uw rit is nu: ' + status + '.'), scope: 'orders' });
+    notify(r.customerKey, { icon: r.type === 'jet' ? 'vluchten' : 'auto', title: req.supplier.name, body: (RIT_MELDING[status] || ('Uw rit is nu: ' + status + '.')) +
+      (status === 'geweigerd' && r.refunded ? (r.terugViaPay ? ' Het betaalde bedrag staat terug op uw RTG Pay-saldo.' : ' De vervoerder betaalt u het bedrag zelf terug.') : ''), scope: 'orders' });
     logActivity(req.supplier.code, req.actor, 'zette rit ' + r.ref + ' op "' + status + '"');
     res.json({ ok: true, ride: r });
   }

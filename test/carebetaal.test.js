@@ -96,3 +96,60 @@ test('na een crash tussen betaling en vastlegging betaalt dezelfde boeking niet 
   assert.equal(r.boeking.paid, true);
   assert.equal(w.naad.betaald.size, 1, 'RTG Pay herkende de herhaling: geen tweede betaling');
 });
+
+/* ---- DE TERUGWEG (29 december 2026). Annuleren zette alleen de stand: het
+   geld bleef bij de aanbieder en het lid las "Afspraak geannuleerd". ---- */
+function wereldMetTerug(terugAntwoord) {
+  const db = { data: {} };
+  const terug = [], meldingen = [];
+  const care = maakCare({ db, demoAanbod: true, save: () => {}, crypto, schoon: (v, n) => String(v == null ? '' : v).slice(0, n || 200),
+    notify: (k, m) => meldingen.push(m), zorgVoor: () => null, zorgMee: () => null, metingVanBehandelaar: () => null,
+    betaalZaak: ok,
+    terugZaak: async (o) => { terug.push(o); return terugAntwoord ? terugAntwoord(o) : { ok: true, terugCenten: o.centen + o.bijlageCenten }; } });
+  const sess = { key: 'user-1', tier: 'rtg' };
+  const datum = new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+  const boek = () => care.careBoek(sess, 'Codenaam', { aanbiederId: 'zenith', behandelingId: 'zt1', datum, tijd: '10:00' });
+  return { care, sess, boek, terug, meldingen, db };
+}
+
+test('een betaalde afspraak annuleren geeft het geld terug, precies een keer', async () => {
+  const w = wereldMetTerug();
+  const bk = w.boek().boeking;
+  await w.care.careBetaal(w.sess, bk.ref, () => {});
+  const r = await w.care.careAnnuleer('user-1', bk.ref);
+  // ZAKT OP: zonder de aanroep van geldTerug in careAnnuleer
+  assert.equal(r.ok, true);
+  assert.equal(r.terugbetaaldCenten, 9500);
+  assert.equal(w.terug.length, 1);
+  assert.deepEqual([w.terug[0].supplierCode, w.terug[0].centen, w.terug[0].codenaam, w.terug[0].idem],
+    ['ZENITH', 9500, 'Codenaam', 'care-terug:' + bk.ref]);
+  assert.match(w.meldingen.at(-1).body, /95,00 staat terug/);
+  assert.equal((await w.care.careAnnuleer('user-1', bk.ref)).status, 409, 'een tweede annulering betaalt niet nogmaals');
+  assert.equal(w.terug.length, 1);
+});
+
+test('lukt terugbetalen niet, dan blijft de afspraak staan en hoort het lid waarom', async () => {
+  const w = wereldMetTerug(async () => ({ status: 402, error: 'De zaak heeft op dit moment te weinig saldo om terug te betalen.' }));
+  const bk = w.boek().boeking;
+  await w.care.careBetaal(w.sess, bk.ref, () => {});
+  const r = await w.care.careAnnuleer('user-1', bk.ref);
+  assert.equal(r.status, 402);
+  // ZAKT OP: als de stand voor het geld wordt gezet
+  assert.equal(w.care.careMijn('user-1').boekingen.find(x => x.ref === bk.ref).status, 'geboekt');
+});
+
+test('een onbetaalde afspraak annuleren boekt niets', async () => {
+  const w = wereldMetTerug();
+  const bk = w.boek().boeking;
+  const r = await w.care.careAnnuleer('user-1', bk.ref);
+  assert.equal(r.ok, true); assert.equal(r.terugbetaaldCenten, 0); assert.equal(w.terug.length, 0);
+});
+
+test('een onbetaalde boeking houdt het tijdslot na dertig minuten niet meer vast', async () => {
+  const w = wereldMetTerug();
+  const eerste = w.boek().boeking;
+  assert.equal(w.boek().status, 409, 'binnen de betaaltijd is het slot bezet');
+  w.db.data.careBoekingen.find(x => x.ref === eerste.ref).at = new Date(Date.now() - 31 * 60000).toISOString();
+  // ZAKT OP: zonder `verlopenOnbetaald` in de bezet-controle van careBoek
+  assert.equal(w.boek().ok, true, 'na de betaaltijd is het slot weer vrij');
+});

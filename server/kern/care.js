@@ -18,7 +18,7 @@
       niets zonder een "ja", en niet langer dan nodig.
 
    Alleen voor leden (geen gasten). */
-module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak, demoAanbod = false, persoonseis, healthVault, stopVastleggen }) => {
+module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingVanBehandelaar, betaalZaak, terugZaak, demoAanbod = false, persoonseis, healthVault, stopVastleggen }) => {
   const nu = () => new Date().toISOString();
   const vandaag = () => new Date().toISOString().slice(0, 10);
   const eur = c => '€ ' + (c / 100).toFixed(2).replace('.', ',');
@@ -79,7 +79,7 @@ module.exports = ({ db, save, crypto, schoon, notify, zorgVoor, zorgMee, metingV
      gedeelde context, een keer opgebouwd bij het opstarten; de ledenlaag
      gaat eerst de context in omdat de pakketlaag careBoek/careBetaal
      hergebruikt. */
-  const ctx = { db, opslag: C, save, crypto, schoon, notify, zorgVoor, zorgMee, betaalZaak, demoAanbod, persoonseis, healthVault,
+  const ctx = { db, opslag: C, save, crypto, schoon, notify, zorgVoor, zorgMee, betaalZaak, terugZaak, demoAanbod, persoonseis, healthVault,
     nu, vandaag, eur, INTAKE_DAGEN, lijsten, aanbiederVan, behandelingVan, intakeActief,
     // de medische context van een intake, per veld versleuteld (./care/intakesleutel.js)
     intakesleutel: require('./care/intakesleutel')() };

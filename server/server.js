@@ -882,7 +882,7 @@ const {
 const {
   reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering,
   tafelplanning, reserveringTafel, reserveringKomst, walkIn, tafelHerstel,
-  annuleerItem, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
+  annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan, reviewReageer, toggleFavoriet,
   favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits, mijnSplitsen,
   betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet,
   puntenVan, verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan, zetVoorkeur
@@ -1447,7 +1447,7 @@ const kern = {
   ...require('./opzet/gastentoegang')({
     ervaring: {
       reserveerTafel, mijnReserveringen, annuleerReservering, beslisReservering, tafelplanning,
-      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, plaatsReview, reviewsVoor, ratingVan,
+      tafelHerstel, reserveringTafel, reserveringKomst, walkIn, annuleerItem, stortTerugNaarLid, plaatsReview, reviewsVoor, ratingVan,
       reviewReageer, toggleFavoriet, favorietenVan, isFavoriet, fooiUit, agendaVoor, maakSplits,
       mijnSplitsen, betaalSplits, zetOpWachtlijst, mijnWachtlijst, meldWachtlijst, rsvpAnnuleer, uitjesVergeet, puntenVan,
       verdienPunten, verzilverPunten, pasTegoedToe, herstelTegoed, puntenKoppelPlafond, voorkeurVan,

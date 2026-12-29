@@ -32,6 +32,14 @@ module.exports = (ctx) => {
     };
   }
 
+  /* Een boeking die na dertig minuten niet betaald is, kan niet meer betaald
+     worden (careBetaal: 410). Dan houdt hij ook het tijdslot niet meer vast:
+     anders blokkeert een afgebroken boeking de agenda van de behandelaar voor
+     altijd, zonder dat iemand hem nog kan gebruiken of opruimen. */
+  const BETAALTIJD_MS = 30 * 60000;
+  const verlopenOnbetaald = x => !x.paid && x.status === 'wacht-op-betaling' &&
+    Date.now() - Date.parse(x.at) > BETAALTIJD_MS;
+
   /* ---- een behandeling boeken. De behandelaar-agenda is de schaarste: een
      behandeling per behandelaar per tijdslot. Betalen volgt via careBetaal. */
   function careBoek(sess, codenaam, body) {
@@ -47,7 +55,7 @@ module.exports = (ctx) => {
     if (!(b.tijden || []).includes(tijd)) return { status: 400, error: 'Kies een tijdslot van deze behandeling.' };
     // de behandelaar kan maar een gezelschap per slot hebben
     const bezet = C.bak('careBoekingen').find(x => x.aanbiederId === a.id && x.behandelaarId === b.behandelaarId &&
-      x.datum === datum && x.tijd === tijd && !['geannuleerd'].includes(x.status));
+      x.datum === datum && x.tijd === tijd && !['geannuleerd'].includes(x.status) && !verlopenOnbetaald(x));
     if (bezet) return { status: 409, error: 'Dat tijdslot is al bezet. Kies een ander moment.' };
     const zorg = zorgMee(sess.key, { zaak: 'care:' + a.id, reden: 'zorgprofiel gedeeld bij een zorgboeking' });
     const boeking = {
@@ -91,7 +99,7 @@ module.exports = (ctx) => {
     if (!bk) return { status: 404, error: 'Boeking niet gevonden.' };
     if (bk.status === 'geannuleerd') return { status: 409, error: 'Deze afspraak is geannuleerd. Er is niets afgeschreven.' };
     if (bk.paid) return { status: 409, error: 'Al betaald.' };
-    if (Date.now() - Date.parse(bk.at) > 30 * 60000) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
+    if (Date.now() - Date.parse(bk.at) > BETAALTIJD_MS) return { status: 410, error: 'Deze boeking is verlopen. Boek opnieuw.' };
     const a = aanbiederVan(bk.aanbiederId);
     if (!a || !a.supplierCode) return { status: 409, error: 'Deze aanbieder kan nog geen betaling ontvangen. Er is niets afgeschreven.' };
     if (typeof ctx.betaalZaak !== 'function') return { status: 503, error: 'RTG Pay is niet aangesloten; er is niets afgeschreven.' };
@@ -104,21 +112,56 @@ module.exports = (ctx) => {
     bk.paidAt = nu();
     // geannuleerd terwijl de betaling liep: het slot kan al van een ander zijn
     if (bk.status !== 'geannuleerd') bk.status = 'geboekt';
-    bk.betaling = { boeking: r.boeking || null, centen: r.betaaldCenten };
+    bk.betaling = { boeking: r.boeking || null, centen: r.betaaldCenten, bijgelegd: r.bijgelegdCenten || 0,
+      supplierCode: a.supplierCode };
     save();
+    /* Geannuleerd terwijl de betaling liep: de afspraak bestaat niet meer, dus
+       het geld hoort niet bij de aanbieder te blijven. Lukt teruggeven niet,
+       dan hoort het lid dat hier en niet nooit. */
+    if (bk.status === 'geannuleerd') {
+      const t = await geldTerug(bk);
+      return t.error ? t : { status: 409, error: 'Deze afspraak was al geannuleerd; het bedrag is teruggezet op uw RTG Pay-saldo.' };
+    }
     // Zorgbetalingen blijven in de financiële administratie; geen doorgifte aan het commerciële puntenprofiel.
     if (bk.status === 'geboekt') notify(sess.key, { icon: 'agenda', title: bk.aanbiederNaam + ': ' + bk.behandelingNaam, body: bk.datum + ' om ' + bk.tijd + ' bij ' + (bk.behandelaarNaam || 'de behandelaar') + '. Tot dan.', scope: 'care' });
     return { ok: true, boeking: betaalProjectie(bk) };
   }
 
-  function careAnnuleer(key, refIn) {
+  /* GELD TERUG BIJ EEN BETAALDE AFSPRAAK. Annuleren zette alleen de stand; het
+     geld bleef bij de aanbieder en het lid las "Afspraak geannuleerd". De
+     terugweg is die van RTG Pay zelf (pay.terugZaak), met een sleutel per
+     boeking: twee keer annuleren is een keer terugbetalen. */
+  async function geldTerug(bk) {
+    const b = bk.betaling;
+    if (!bk.paid || bk.terugbetaald || !b || !(b.centen + (b.bijgelegd || 0) > 0)) return { ok: true, overgeslagen: true };
+    const code = b.supplierCode || (aanbiederVan(bk.aanbiederId) || {}).supplierCode;
+    if (typeof ctx.terugZaak !== 'function' || !code)
+      return { status: 503, error: 'RTG Pay is niet bereikbaar; de afspraak is niet geannuleerd en er is niets veranderd.' };
+    let r;
+    try { r = await ctx.terugZaak({ codenaam: bk.codenaam, supplierCode: code, centen: b.centen,
+      bijlageCenten: b.bijgelegd || 0, oms: 'Afspraak geannuleerd ' + bk.ref, ref: bk.ref, idem: 'care-terug:' + bk.ref }); }
+    catch (e) { r = { status: 503, error: 'De terugbetaling kon niet worden geboekt; de afspraak is niet geannuleerd.' }; }
+    if (r.error) return r;
+    bk.terugbetaald = { centen: r.terugCenten, op: nu() };
+    save();
+    return r;
+  }
+
+  async function careAnnuleer(key, refIn) {
     lijsten();
     const bk = C.bak('careBoekingen').find(x => x.ref === String(refIn || '') && x.key === key);
     if (!bk) return { status: 404, error: 'Boeking niet gevonden.' };
     if (bk.status === 'geannuleerd') return { status: 409, error: 'Al geannuleerd.' };
+    if (['afgerond', 'nietVerschenen'].includes(bk.status)) return { status: 409, error: 'Deze afspraak is al geweest.' };
+    // eerst het geld, dan de stand: een annulering zonder teruggave bestaat niet
+    const terug = await geldTerug(bk);
+    if (terug.error) return terug;
     bk.status = 'geannuleerd';
     bk.geannuleerdOp = nu();
     save();
+    const terugCenten = terug.overgeslagen ? 0 : terug.terugCenten;
+    if (terugCenten > 0) notify(key, { icon: 'betalen', title: bk.aanbiederNaam, scope: 'orders',
+      body: 'Afspraak geannuleerd. ' + eur(terugCenten) + ' staat terug op uw RTG Pay-saldo.' });
     /* Er komt een slot vrij. De wachtlijst hangt LATER in de opbouw dan deze
        laag, dus hij wordt op aanroepmoment uit de context gepakt; ontbreekt hij,
        dan annuleert het gewoon door -- een wachtlijst die niet kan seinen mag
@@ -127,7 +170,7 @@ module.exports = (ctx) => {
     if (typeof ctx.slotVrij === 'function') {
       gewekt = ctx.slotVrij(bk.aanbiederId, bk.datum, bk.tijd, bk.behandelingNaam) || 0;
     }
-    return { ok: true, ref: bk.ref, wachtlijstGewekt: gewekt };
+    return { ok: true, ref: bk.ref, wachtlijstGewekt: gewekt, terugbetaaldCenten: terugCenten };
   }
 
   function careMijn(key) {

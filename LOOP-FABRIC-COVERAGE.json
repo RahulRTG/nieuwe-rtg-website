@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5848,
-    "mutationContracts": 5719,
+    "routes": 5854,
+    "mutationContracts": 5725,
     "screens": 330
   },
   "classifications": [
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3628,
+    "kernelFiles": 3638,
     "kernelGroups": [
       {
         "group": "_root",
@@ -109,8 +109,12 @@
         "files": 25
       },
       {
+        "group": "bankingos",
+        "files": 9
+      },
+      {
         "group": "bankregie",
-        "files": 6
+        "files": 7
       },
       {
         "group": "bedrijfsmaat",
@@ -896,6 +900,7 @@
       "server/archief.js",
       "server/backupketenstand.js",
       "server/bedrijf/aansluiting.js",
+      "server/bedrijf/bankingos.js",
       "server/bedrijf/bedrijfsprofiel.js",
       "server/bedrijf/beeld-consolidatie.js",
       "server/bedrijf/beeld.js",
@@ -1270,8 +1275,17 @@
       "server/kern/bank/stortwaarheid.js",
       "server/kern/bank/walletbrug.js",
       "server/kern/bank/zakelijk.js",
+      "server/kern/bankingos/afrekening.js",
+      "server/kern/bankingos/besluiten.js",
+      "server/kern/bankingos/lijstafstemming.js",
+      "server/kern/bankingos/maandafstemming.js",
+      "server/kern/bankingos/metingen.js",
+      "server/kern/bankingos/rekenen.js",
+      "server/kern/bankingos/uitvoer.js",
+      "server/kern/bankingos/voorwaarden.js",
       "server/kern/bankpositie.js",
       "server/kern/bankregie/autorisatie.js",
+      "server/kern/bankregie/geldmodel.js",
       "server/kern/bankregie/index.js",
       "server/kern/bankregie/instellingen.js",
       "server/kern/bankregie/vergunning.js",
@@ -3237,6 +3251,7 @@
       "server/lib/mutatiecontracten-appstore-lus.js",
       "server/lib/mutatiecontracten-appstore-samen.js",
       "server/lib/mutatiecontracten-arrival.js",
+      "server/lib/mutatiecontracten-bankingos.js",
       "server/lib/mutatiecontracten-beleidsmotor.js",
       "server/lib/mutatiecontracten-beschermd.js",
       "server/lib/mutatiecontracten-beschermzaak-deur.js",
@@ -3510,6 +3525,7 @@
       "server/routes/kantoren/connect.js",
       "server/routes/kantoren/doossleutels.js",
       "server/routes/kantoren/geld.js",
+      "server/routes/kantoren/geld/bankingos.js",
       "server/routes/kantoren/geld/capgezondheid.js",
       "server/routes/kantoren/geld/commercie.js",
       "server/routes/kantoren/geld/commissie.js",
@@ -4095,6 +4111,7 @@
       "server/ai-live-twin.js",
       "server/backupketenstand.js",
       "server/backupstand.js",
+      "server/bedrijf/bankingos.js",
       "server/bedrijf/besluit-loop.js",
       "server/bedrijf/besluit.js",
       "server/bedrijf/besluitlijst.js",
@@ -4234,6 +4251,11 @@
       "server/kern/bank/huis.js",
       "server/kern/bank/krediet.js",
       "server/kern/bank/walletbrug.js",
+      "server/kern/bankingos/besluiten.js",
+      "server/kern/bankingos/maandafstemming.js",
+      "server/kern/bankingos/metingen.js",
+      "server/kern/bankingos/rekenen.js",
+      "server/kern/bankingos/uitvoer.js",
       "server/kern/bankpositie.js",
       "server/kern/bankregie/index.js",
       "server/kern/bankregie/instellingen.js",
@@ -5358,6 +5380,10 @@
       "server/kern/appstore/nazorg.js",
       "server/kern/auditboek/gebeurtenissen.js",
       "server/kern/bank/zakelijk.js",
+      "server/kern/bankingos/afrekening.js",
+      "server/kern/bankingos/metingen.js",
+      "server/kern/bankingos/rekenen.js",
+      "server/kern/bankingos/voorwaarden.js",
       "server/kern/bankpositie.js",
       "server/kern/beroepenbieb/lessen-ondernemen.js",
       "server/kern/betaalopdracht/afstemming.js",
@@ -6242,6 +6268,10 @@
       "server/kern/baby.js",
       "server/kern/balans.js",
       "server/kern/bank/advies.js",
+      "server/kern/bankingos/afrekening.js",
+      "server/kern/bankingos/rekenen.js",
+      "server/kern/bankregie/geldmodel.js",
+      "server/kern/bankregie/index.js",
       "server/kern/bedrijfsmaat/besluiten.js",
       "server/kern/bedrijfsmaat/index.js",
       "server/kern/bedrijfsmaat/maten-product.js",
@@ -6603,6 +6633,7 @@
       "server/kern/pakketten.js",
       "server/kern/pakketten/catalogus.js",
       "server/kern/pasladder.js",
+      "server/kern/pay/vrijgavepoort.js",
       "server/kern/payroll/inplanbaar.js",
       "server/kern/personalos/engine.js",
       "server/kern/personas.js",
@@ -6939,6 +6970,7 @@
       "server/routes/isolatie.js",
       "server/routes/kantoorgesprek.js",
       "server/routes/kantoorpakket-huis.js",
+      "server/routes/kantoren/bank-bevoegd.js",
       "server/routes/kantoren/bureaus.js",
       "server/routes/kantoren/geld.js",
       "server/routes/kantoren/index.js",
@@ -7127,6 +7159,7 @@
       "server/ai-meter.js",
       "server/archiefregels.js",
       "server/bedrijf/aansluiting.js",
+      "server/bedrijf/bankingos.js",
       "server/bedrijf/besluit.js",
       "server/bedrijf/bouw.js",
       "server/bedrijf/context-beschrijving.js",
@@ -18601,11 +18634,11 @@
         "/api/office"
       ],
       "behaviourEvidence": {
-        "routeCount": 715,
-        "mutationRoutes": 695,
-        "declaredMutationSemantics": 431,
-        "sourceFileCount": 121,
-        "kernelDependencyCount": 220,
+        "routeCount": 718,
+        "mutationRoutes": 698,
+        "declaredMutationSemantics": 434,
+        "sourceFileCount": 122,
+        "kernelDependencyCount": 223,
         "screenCount": 21,
         "sourceFiles": [
           "server/routes/atelierweb.js",
@@ -18625,7 +18658,7 @@
           "server/routes/kantoren/bank-afstemming.js",
           "server/routes/kantoren/bank-bevoegd.js"
         ],
-        "sourceFilesOmitted": 105,
+        "sourceFilesOmitted": 106,
         "kernelDependencies": [
           "server/kern/aanmeldingen/abonnementsaanbod-intrekken.js",
           "server/kern/aanmeldingen/abonnementsaanbod-ontvangst.js",
@@ -18652,7 +18685,7 @@
           "server/kern/appgids-data/deel2b.js",
           "server/kern/appgids-data/deel3.js"
         ],
-        "kernelDependenciesOmitted": 196,
+        "kernelDependenciesOmitted": 199,
         "screens": [
           "public/apps/backoffice.html",
           "public/apps/boardroom.html",
@@ -19245,14 +19278,15 @@
         "/api/werk-leverancier"
       ],
       "behaviourEvidence": {
-        "routeCount": 163,
-        "mutationRoutes": 163,
-        "declaredMutationSemantics": 96,
-        "sourceFileCount": 62,
-        "kernelDependencyCount": 194,
+        "routeCount": 166,
+        "mutationRoutes": 166,
+        "declaredMutationSemantics": 99,
+        "sourceFileCount": 63,
+        "kernelDependencyCount": 211,
         "screenCount": 1,
         "sourceFiles": [
           "server/bedrijf/aansluiting.js",
+          "server/bedrijf/bankingos.js",
           "server/bedrijf/bedrijfsprofiel.js",
           "server/bedrijf/beeld-consolidatie.js",
           "server/bedrijf/beeld.js",
@@ -19266,12 +19300,12 @@
           "server/bedrijf/geheugen.js",
           "server/bedrijf/geheugenlezen.js",
           "server/bedrijf/gevolg.js",
-          "server/bedrijf/gezondheid.js",
-          "server/bedrijf/handeling.js"
+          "server/bedrijf/gezondheid.js"
         ],
-        "sourceFilesOmitted": 46,
+        "sourceFilesOmitted": 47,
         "kernelDependencies": [
           "server/bedrijf/aansluiting.js",
+          "server/bedrijf/bankingos.js",
           "server/bedrijf/bedrijfsprofiel.js",
           "server/bedrijf/beeld-consolidatie.js",
           "server/bedrijf/beeld.js",
@@ -19293,10 +19327,9 @@
           "server/bedrijf/entiteitbetaling.js",
           "server/bedrijf/experience-commit.js",
           "server/bedrijf/gebeurtenis-lezen.js",
-          "server/bedrijf/gebeurtenis-veld.js",
-          "server/bedrijf/gebeurtenis-zicht.js"
+          "server/bedrijf/gebeurtenis-veld.js"
         ],
-        "kernelDependenciesOmitted": 170,
+        "kernelDependenciesOmitted": 187,
         "screens": [
           "public/apps/werk.html"
         ],
@@ -20960,14 +20993,16 @@
         "declaredMutationSemantics": 0,
         "sourceFileCount": 1,
         "kernelDependencyCount": 0,
-        "screenCount": 0,
+        "screenCount": 1,
         "sourceFiles": [
           "server/routes/vakbewijs.js"
         ],
         "sourceFilesOmitted": 0,
         "kernelDependencies": [],
         "kernelDependenciesOmitted": 0,
-        "screens": [],
+        "screens": [
+          "public/apps/rtgschool.html"
+        ],
         "screensOmitted": 0,
         "signals": [
           "decision",
@@ -32126,7 +32161,7 @@
         "mutationRoutes": 2,
         "declaredMutationSemantics": 2,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 73,
+        "kernelDependencyCount": 76,
         "screenCount": 3,
         "sourceFiles": [
           "server/routes/balans.js",
@@ -32146,6 +32181,9 @@
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",
+          "server/kern/bankingos/afrekening.js",
+          "server/kern/bankingos/rekenen.js",
+          "server/kern/bankingos/voorwaarden.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
           "server/kern/bewijsvlak/retry.js",
@@ -32154,12 +32192,9 @@
           "server/kern/commercie/allocatie.js",
           "server/kern/commercie/allocatie/regels.js",
           "server/kern/commercie/besluit.js",
-          "server/kern/commercie/bevoegdheid-grenzen.js",
-          "server/kern/commercie/bevoegdheid.js",
-          "server/kern/commercie/btw.js",
-          "server/kern/commercie/capaciteiten.js"
+          "server/kern/commercie/bevoegdheid-grenzen.js"
         ],
-        "kernelDependenciesOmitted": 49,
+        "kernelDependenciesOmitted": 52,
         "screens": [
           "public/apps/geld.html",
           "public/apps/juridisch/partnervoorwaarden.html",
@@ -32263,7 +32298,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 3,
         "sourceFileCount": 1,
-        "kernelDependencyCount": 73,
+        "kernelDependencyCount": 76,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/kantoren/geld.js"
@@ -32282,6 +32317,9 @@
           "server/kern/agentteken.js",
           "server/kern/ai/contextpakket.js",
           "server/kern/auditboek/sleutels.js",
+          "server/kern/bankingos/afrekening.js",
+          "server/kern/bankingos/rekenen.js",
+          "server/kern/bankingos/voorwaarden.js",
           "server/kern/bewijsvlak/canon.js",
           "server/kern/bewijsvlak/context.js",
           "server/kern/bewijsvlak/retry.js",
@@ -32290,12 +32328,9 @@
           "server/kern/commercie/allocatie.js",
           "server/kern/commercie/allocatie/regels.js",
           "server/kern/commercie/besluit.js",
-          "server/kern/commercie/bevoegdheid-grenzen.js",
-          "server/kern/commercie/bevoegdheid.js",
-          "server/kern/commercie/btw.js",
-          "server/kern/commercie/capaciteiten.js"
+          "server/kern/commercie/bevoegdheid-grenzen.js"
         ],
-        "kernelDependenciesOmitted": 49,
+        "kernelDependenciesOmitted": 52,
         "screens": [
           "public/apps/juridisch/partnervoorwaarden.html"
         ],

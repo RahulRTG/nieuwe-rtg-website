@@ -1,16 +1,18 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:43:36.175Z",
-    "commit": "ff09bf05c",
+    "op": "2026-12-29T20:59:04.620Z",
+    "commit": "71db70558",
     "boomVuil": false,
-    "boomAnders": 8,
+    "boomAnders": 20,
     "instrument": "scripts/groepvorm.js",
     "node": "v24.24.0",
     "invoer": {
       "meting": "invoerspoor",
       "versie": 1,
       "boomVuil": false,
-      "ongecommitteInvoer": [],
+      "ongecommitteInvoer": [
+        "OBJECTMODEL.json"
+      ],
       "bestanden": [
         "OBJECTMODEL.json",
         "scripts/ast/lexer.js",
@@ -21,6 +23,7 @@
         "scripts/lib/stempel.js",
         "scripts/objectmodel.js",
         "server/bedrijf/aansluiting.js",
+        "server/bedrijf/bankingos.js",
         "server/bedrijf/bedrijfsprofiel.js",
         "server/bedrijf/beeld-consolidatie.js",
         "server/bedrijf/beeld.js",
@@ -443,8 +446,18 @@
         "server/kern/bank/uitgang.js",
         "server/kern/bank/walletbrug.js",
         "server/kern/bank/zakelijk.js",
+        "server/kern/bankingos/afrekening.js",
+        "server/kern/bankingos/besluiten.js",
+        "server/kern/bankingos/invoer.js",
+        "server/kern/bankingos/lijstafstemming.js",
+        "server/kern/bankingos/maandafstemming.js",
+        "server/kern/bankingos/metingen.js",
+        "server/kern/bankingos/rekenen.js",
+        "server/kern/bankingos/uitvoer.js",
+        "server/kern/bankingos/voorwaarden.js",
         "server/kern/bankpositie.js",
         "server/kern/bankregie/autorisatie.js",
+        "server/kern/bankregie/geldmodel.js",
         "server/kern/bankregie/index.js",
         "server/kern/bankregie/instellingen.js",
         "server/kern/bankregie/nood.js",
@@ -3956,6 +3969,7 @@
         "server/kern/autoverkoop",
         "server/kern/avond",
         "server/kern/bank",
+        "server/kern/bankingos",
         "server/kern/bankregie",
         "server/kern/bedrijfsmaat",
         "server/kern/beleidsmotor",
@@ -4291,6 +4305,9 @@
         },
         {
           "pad": "server/kern/bank"
+        },
+        {
+          "pad": "server/kern/bankingos"
         },
         {
           "pad": "server/kern/bankregie"

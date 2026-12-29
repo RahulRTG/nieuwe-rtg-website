@@ -1,9 +1,9 @@
 {
   "stempel": {
-    "op": "2026-12-29T19:43:14.618Z",
-    "commit": "ff09bf05c",
+    "op": "2026-12-29T20:58:44.762Z",
+    "commit": "71db70558",
     "boomVuil": false,
-    "boomAnders": 3,
+    "boomAnders": 8,
     "instrument": "scripts/neigingvorm.js",
     "node": "v24.24.0",
     "invoer": {
@@ -11,9 +11,14 @@
       "versie": 1,
       "boomVuil": false,
       "ongecommitteInvoer": [
+        "CAPABILITEIT.json",
+        "COMMERCE.json",
         "HANDLERWACHT.json",
+        "MAGNAATLAB.json",
         "MUTATIECONTRACT.json",
-        "ROUTEBRON.json"
+        "OBJECTMODEL.json",
+        "ROUTEBRON.json",
+        "SEMANTIEK.json"
       ],
       "bestanden": [
         ".claude/launch.json",
@@ -51,6 +56,7 @@
         "AUDITPROEF.json",
         "AUTHORITY.md",
         "AUTONOMIE.md",
+        "BANKINGOS.md",
         "BEDRADING.json",
         "BEDRIJFSMAAT.json",
         "BEGROTING.json",
@@ -1114,6 +1120,7 @@
         "public/apps/kantoor.html",
         "public/apps/kantoorpda.html",
         "public/apps/kantoren-atelier3d.js",
+        "public/apps/kantoren-bankingos.js",
         "public/apps/kantoren-collectieboek.js",
         "public/apps/kantoren-commissie.js",
         "public/apps/kantoren-moderatie.js",
@@ -1876,6 +1883,9 @@
         "public/apps/werk/ai-toggle.js",
         "public/apps/werk/app.js",
         "public/apps/werk/bedrijfsprofiel.js",
+        "public/apps/werk/besparing-beeld.js",
+        "public/apps/werk/besparing-formulieren.js",
+        "public/apps/werk/besparing.js",
         "public/apps/werk/bijstand.js",
         "public/apps/werk/command-broker.js",
         "public/apps/werk/command-catalogus.js",
@@ -3813,6 +3823,7 @@
         "server/backupketenstand.js",
         "server/backupstand.js",
         "server/bedrijf/aansluiting.js",
+        "server/bedrijf/bankingos.js",
         "server/bedrijf/bedrijfsprofiel.js",
         "server/bedrijf/beeld-consolidatie.js",
         "server/bedrijf/beeld.js",
@@ -4506,8 +4517,18 @@
         "server/kern/bank/uitgang.js",
         "server/kern/bank/walletbrug.js",
         "server/kern/bank/zakelijk.js",
+        "server/kern/bankingos/afrekening.js",
+        "server/kern/bankingos/besluiten.js",
+        "server/kern/bankingos/invoer.js",
+        "server/kern/bankingos/lijstafstemming.js",
+        "server/kern/bankingos/maandafstemming.js",
+        "server/kern/bankingos/metingen.js",
+        "server/kern/bankingos/rekenen.js",
+        "server/kern/bankingos/uitvoer.js",
+        "server/kern/bankingos/voorwaarden.js",
         "server/kern/bankpositie.js",
         "server/kern/bankregie/autorisatie.js",
+        "server/kern/bankregie/geldmodel.js",
         "server/kern/bankregie/index.js",
         "server/kern/bankregie/instellingen.js",
         "server/kern/bankregie/nood.js",
@@ -7939,6 +7960,7 @@
         "server/lib/idemring.js",
         "server/lib/idemsleutels-aankomst.js",
         "server/lib/idemsleutels-afleidrest.js",
+        "server/lib/idemsleutels-bankingos.js",
         "server/lib/idemsleutels-basis.js",
         "server/lib/idemsleutels-beelden.js",
         "server/lib/idemsleutels-beraad.js",
@@ -8069,6 +8091,7 @@
         "server/lib/mutatiecontracten-appstore-samen.js",
         "server/lib/mutatiecontracten-arrival.js",
         "server/lib/mutatiecontracten-assetaanvraag.js",
+        "server/lib/mutatiecontracten-bankingos.js",
         "server/lib/mutatiecontracten-bedrijfsvoorstellen.js",
         "server/lib/mutatiecontracten-beelden.js",
         "server/lib/mutatiecontracten-beleidsmotor.js",
@@ -8766,6 +8789,7 @@
         "server/routes/kantoren/connect.js",
         "server/routes/kantoren/doossleutels.js",
         "server/routes/kantoren/geld.js",
+        "server/routes/kantoren/geld/bankingos.js",
         "server/routes/kantoren/geld/capgezondheid.js",
         "server/routes/kantoren/geld/commercie.js",
         "server/routes/kantoren/geld/commissie.js",
@@ -9852,6 +9876,9 @@
         "test/bankdeuren.test.js",
         "test/bankduurzaam.test.js",
         "test/bankhart.test.js",
+        "test/bankingos-http.test.js",
+        "test/bankingos.test.js",
+        "test/bankingosscherm.e2e.js",
         "test/bankkamer.e2e.js",
         "test/banknood-idem.test.js",
         "test/bankoverboek-dubbelklik.e2e.js",
@@ -10787,6 +10814,8 @@
         "test/gelding.test.js",
         "test/geldkaart.test.js",
         "test/geldketen.test.js",
+        "test/geldmodel.test.js",
+        "test/geldmodelscherm.e2e.js",
         "test/geldpot-idem.test.js",
         "test/geldregie.test.js",
         "test/geldroutes.test.js",
@@ -11346,6 +11375,7 @@
         "test/lib/audit-rijen-fixture.js",
         "test/lib/auditanker-sleutels.js",
         "test/lib/backupsleutels-fixture.js",
+        "test/lib/bankingos.js",
         "test/lib/beheerders.js",
         "test/lib/bestanden-drop-copy-http.js",
         "test/lib/bestanden-drop-request-http.js",
@@ -13879,6 +13909,7 @@
         "server/kern/autoverkoop",
         "server/kern/avond",
         "server/kern/bank",
+        "server/kern/bankingos",
         "server/kern/bankregie",
         "server/kern/bedrijfsmaat",
         "server/kern/beleidsmotor",
@@ -14862,6 +14893,9 @@
           "pad": "server/kern/bank"
         },
         {
+          "pad": "server/kern/bankingos"
+        },
+        {
           "pad": "server/kern/bankregie"
         },
         {
@@ -15790,7 +15824,7 @@
     "naam": [
       {
         "naam": "context",
-        "plekken": 2860,
+        "plekken": 2863,
         "domeinen": 451,
         "alsVeld": 342,
         "vrij": false,
@@ -15820,7 +15854,7 @@
       },
       {
         "naam": "groep",
-        "plekken": 1769,
+        "plekken": 1771,
         "domeinen": 384,
         "alsVeld": 370,
         "vrij": false,
@@ -15850,8 +15884,8 @@
       },
       {
         "naam": "verval",
-        "plekken": 1499,
-        "domeinen": 380,
+        "plekken": 1502,
+        "domeinen": 381,
         "alsVeld": 252,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -15895,8 +15929,8 @@
       },
       {
         "naam": "signaal",
-        "plekken": 696,
-        "domeinen": 261,
+        "plekken": 697,
+        "domeinen": 262,
         "alsVeld": 55,
         "vrij": false,
         "voorbeeldDomeinen": [
@@ -16030,7 +16064,7 @@
       }
     ],
     "voorkeur": {
-      "vormenTotaal": 2406,
+      "vormenTotaal": 2412,
       "metAffiniteit": 13,
       "domeinen": [
         "kern/gebouw-demo",

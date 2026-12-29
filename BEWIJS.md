@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 3775 |
 | losse beweringen (`test(...)`) | 25197 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 855 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3447 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3449 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 196 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 127 |
+| niets van beide | 125 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -2478,10 +2478,10 @@ toets omvalt.
 | `schoolkoppel.test.js` | 9 | gezakt op `liegpoort /api/` | De drie punten die na de enterprise-ronde openstonden, nu gebouwd en nagetrokken: de webhookbezorging, het machtigingenregister en de anonieme tevredenheidspeiling. Wat hier bewezen wordt: - een gebeurtenis wordt... |
 | `schoolleerplan.test.js` | 7 | gezakt op `liegpoort /api/` | RTG School: het leerplan nagekeken (kern/leerplan.js). De eis van de opdracht was: ontbrekende leerdoelen AANTOONBAAR herkennen, en een kenniswijziging herleiden naar elke geraakte activiteit. |
 | `schoollesruimte.test.js` | 17 | gezakt op `liegpoort /api/` | RTG School: lesmodules, inleveropdrachten en de voorwaarden bij een toets. Wat hier hard wordt gemaakt: - het cijfer is van de leraar, en bijstellen vervangt in plaats van erbij; - anoniem is anoniem: geen naam en... |
-| `schoolmeelezen.test.js` | 3 | -- | RTG School: een collega leest een lesmodule mee. - niemand keurt zijn eigen les goed, ook niet met een andere klas ernaast; - een oordeel hoort bij de tekst die gelezen is, en vervalt bij een wijziging; - verplicht... |
+| `schoolmeelezen.test.js` | 3 | gezakt op `liegpoort /api/` | RTG School: een collega leest een lesmodule mee. - niemand keurt zijn eigen les goed, ook niet met een andere klas ernaast; - een oordeel hoort bij de tekst die gelezen is, en vervalt bij een wijziging; - verplicht... |
 | `schoolniveau.test.js` | 3 | gezakt op `liegpoort /api/` | RTF School: het niveau van een klas komt van de officiele ladder. Een klas had alleen een vrije naam ("3B", "Meester Jan"), en die naam ging als "niveau" de AI-bijles in en liet de toets-bibliotheek aan elke leraar... |
 | `schoolofficieel.test.js` | 7 | gezakt op `liegpoort /api/` | RTG School: officiele eisen, de kwalificatieproef (SCHOOL.md par. 19). |
-| `schoolopname.test.js` | 4 | -- | RTG School: geluid en video bij een inleveropdracht. De bestanden hieronder zijn kleine echte opnames (een toon, een testbeeld), gemaakt met ffmpeg, met een titel, een opmerking en een plaats erin verstopt. |
+| `schoolopname.test.js` | 4 | gezakt op `liegpoort /api/` | RTG School: geluid en video bij een inleveropdracht. De bestanden hieronder zijn kleine echte opnames (een toon, een testbeeld), gemaakt met ffmpeg, met een titel, een opmerking en een plaats erin verstopt. |
 | `schoolpeiling.test.js` | 7 | gezakt op `liegpoort /api/` | DE SCHOOLPEILING IS ANONIEM, OOK VOOR WIE DE OPSLAG LEEST (audit by-pattern-c4). De antwoorden en de merken van wie meedeed groeiden gelijk op: het derde merk hoorde bij het derde antwoord. |
 | `schoolpersoneelregistratie.test.js` | 6 | gezakt op `liegpoort /api/` | De personeelsdeur van RTF School: alleen de directie nodigt uit, de link bewijst toegang tot het persoonlijke schoolmailadres en ieder geheim werkt precies een keer. De test kijkt ook naar de levensloop: rollen staan... |
 | `schoolrest.test.js` | 10 | gezakt op `liegpoort /api/` | De achttien schoolroutes die na de enterprise-ronde nooit door een toets werden aangeraakt. WAAROM DIT BESTAND ER IS. |

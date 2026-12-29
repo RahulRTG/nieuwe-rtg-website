@@ -8,7 +8,8 @@
 **Nulbron:** `64d5f345cf5815278ad502669db0e8c2b6a7d77b` (origin/main), geïsoleerde
 branch `codex/rahul-universal-intelligence`. Naburige werkboom
 `codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
-Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
+Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
+geen merge of productieactie.
 
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 
@@ -33,12 +34,27 @@ CURE: impliciete vervolgverzoeken buiten het getoetste pad verwijderd.
 Consolidatie: transportgrens in de bestaande eigenaar, status en stop gebruiken
 de bestaande uitvoeringsketen. Retirement: automatisch redirectgedrag vervallen;
 geen module verwijderd. De open fase-5-opdracht blijft staan: proceslokale
-voorstellen zijn nog geen duurzame opdrachten. Mutatiebewijs en volledige
-kandidaatvoorbereiding blijven afzonderlijk nodig; brede CI en releasekwalificatie open.
+voorstellen zijn nog geen duurzame opdrachten. Brede CI en releasekwalificatie
+blijven open.
 Gerichte bronmutatie op `7fb8a77f4` gevangen: automatisch volgen opnieuw
 inschakelen bereikt de tweede ontvanger en laat de expliciete regressie falen.
 Baseline en herstelrun 2/2 groen, nul skips. Bronbinding in MUTATIES.json en
 `../rahul-mutation-evidence-omleiding`.
+Normcontrole op `b849bdc8a` groen zonder normwijziging. Volledige voorbereiding:
+achttien broncontroles groen; registerbatch 843/844 met uitsluitend achterlopende
+LOOP-FABRIC-COVERAGE, aparte reeksen 9/9 en 8/8 groen. De canonieke generator
+voegt uitsluitend de gewijzigde stuurbron aan de bestaande bronlijst toe.
+Na regeneratie 8/8 gerichte coverage-, execution- en redirecttests groen,
+nul skips. Volledige herhaling blijft nodig op de herstelde kandidaat.
+
+Vervolgbron voor duurzame uitvoering: `server/bedrijf/handeling-voorstel.js`
+bewaart een plan bij zijn werkruimte, `handeling-bevestiging.js` toetst actuele
+rechten en `handeling-commit.js` bundelt synchroon plan, mutatie en bon vóór
+antwoord met `{ duurzaam: true }`. Dit is een bestaand werkruimtecontract,
+geen algemene opslag voor willekeurige Rahul-tools. Hergebruik vereist behoud
+van die eigenaar, actorbinding en synchroniteit; een HTTP-effect buiten die
+bundel vraagt afzonderlijk bewijs. Deze verkenning is geen nieuwe herstartproef.
+
 
 ### Servicelezing werkelijk voorbereiden voor de herhaalproef — vervolg op ce4d4e24b
 

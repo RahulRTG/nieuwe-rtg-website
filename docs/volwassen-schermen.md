@@ -4219,3 +4219,43 @@ blijven afzonderlijke open punten. Er is niets gedeployd.
 
 De afsluitende repositorycontrole slaagt: **78/78 regels**. De 912 verlopen
 APPWERKT-bewijzen blijven gemeld; deze batch kwalificeert geen productie.
+
+## RTG Thuis: zoeken, woningdetail, reizen en hostbeheer — 29 december 2026
+
+`public/apps/thuis.html` gebruikt de centrale DS-root. Twee lokale stijlblokken,
+losse erfenisbladen, de dubbele wereldnavigatie en inline vormgeving zijn
+verwijderd. Het woningaanbod heeft rustige lijnen met subtiele merkaccenten;
+lege kleurvlakken doen niet langer dienst als woningfoto. Zoeken, woningdetail,
+eigen reizen, wenslijst, hostdashboard en het woningformulier delen dezelfde
+componenten. Zichtbare veldlabels zijn aan hun invoerveld gekoppeld.
+
+Edge opent aanbod, eigen reizen en hostbeheer en bereidt de bestemming of een
+nieuwe woning voor. Voorbereiden schrijft niets naar de woningbron. Wenslijst
+bijwerken en publiceren blijven afzonderlijke expliciete handelingen van de
+bestaande controller. Een native dialoog houdt het woningdetail toegankelijk:
+focus gaat naar Terug, Escape sluit en de focus keert terug naar de gekozen
+woning. Meldingen over ontbrekende datums verschijnen binnen die dialoog.
+
+Bij een mislukte zoekopdracht verdwijnen oude resultaten. Geweigerde reis- en
+hostregisters verliezen ook hun exportmodel; de gebruiker krijgt de fout van
+de bron in plaats van oude gegevens als actuele uitkomst. Bestaande prijs-,
+aanvraag-, boekings- en hostbevoegdheden blijven bij de domeinserver.
+
+Lokaal geslaagd: **30/30 domeintests**, **30/30 DS-brontests** en **1/1
+browserketen**, zonder skips, plus build. De browser gebruikt een geïsoleerde
+woningbron en een expliciet betaald testaccount. Hij bewijst zoeken, een
+bronfout en herstel, detailfocus en Escape, ontbreken van een boekingsmutatie
+bij ontbrekende datums, wenslijst, hostvoorbereiding zonder schrijven, expliciet
+opslaan, teruglezen na herladen en een geweigerde hostbron. De zoek- en
+hostweergaven zijn getest in drie thema’s op 390/820/1440 pixels, RTL en grote
+tekst. De mobiele en desktopbeelden zijn bekeken in `.review/thuis-beelden/`.
+
+Stand: **311/330 productroutes aangesloten; 19 resteren**. Logs:
+`.review/thuis-bron.log`, `.review/thuis-ds-bron.log`,
+`.review/thuis-browser-final.log`, `.review/thuis-build.log`,
+`.review/thuis-check-final.log`. Inventaris: `.review/thuis-ds-final.json`.
+Dit is geen externe boekings-, betaal- of productiekwalificatie. EAP/Trust Anchor
+en de overige open afsluitcriteria blijven afzonderlijk staan.
+
+De afsluitende repositorycontrole slaagt met **78/78 regels**. De 912 verlopen
+APPWERKT-bewijzen blijven gemeld; deze wijziging is niet gedeployd.

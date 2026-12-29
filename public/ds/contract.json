@@ -241,7 +241,8 @@
     "werktafel",
     "one",
     "backoffice",
-    "pay"
+    "pay",
+    "thuis"
   ],
   "themabaar": [
     "--ds-grond",
@@ -636,6 +637,7 @@
     "public/apps/werk.html": "test/werktafel-ds.e2e.js",
     "public/apps/rtgone.html": "test/rtgone-ds.e2e.js",
     "public/apps/backoffice.html": "test/backoffice-ds.e2e.js",
-    "public/apps/pay.html": "test/pay-ds.e2e.js"
+    "public/apps/pay.html": "test/pay-ds.e2e.js",
+    "public/apps/thuis.html": "test/thuis-ds.e2e.js"
   }
 }

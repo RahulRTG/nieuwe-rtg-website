@@ -1,9 +1,9 @@
 {
  "stempel": {
-  "op": "2026-12-29T20:08:57.473Z",
-  "commit": "72666cd0",
+  "op": "2026-12-29T20:26:37.060Z",
+  "commit": "2252bde1",
   "boomVuil": false,
-  "boomAnders": 0,
+  "boomAnders": 3,
   "instrument": "scripts/handlerwacht.js",
   "node": "v22.24.0",
   "invoer": {
@@ -6097,6 +6097,12 @@
      "pad": "server/data/backups/.weg-1798573249187-2026-12-29/journaal"
     },
     {
+     "pad": "server/data/backups/.weg-1798575949104-2026-12-29"
+    },
+    {
+     "pad": "server/data/backups/.weg-1798575949104-2026-12-29/journaal"
+    },
+    {
      "pad": "server/data/backups/2026-12-29"
     },
     {
@@ -7498,19 +7504,19 @@
   },
   {
    "sleutel": "POST /api/bedrijf/bankingos/beeld",
-   "bestand": "server/bedrijf/bankingos.js:37",
+   "bestand": "server/bedrijf/bankingos.js:38",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/bankingos/doe",
-   "bestand": "server/bedrijf/bankingos.js:46",
+   "bestand": "server/bedrijf/bankingos.js:47",
    "staat": "bewaakt",
    "wacht": "poort"
   },
   {
    "sleutel": "POST /api/bedrijf/bankingos/uitvoer",
-   "bestand": "server/bedrijf/bankingos.js:62",
+   "bestand": "server/bedrijf/bankingos.js:63",
    "staat": "bewaakt",
    "wacht": "poort"
   },

@@ -357,3 +357,24 @@ test('de afdruk kijkt naar het verzoek en niet naar de sleutel zelf', () => {
   assert.notStrictEqual(canoniek({ a: 1 }), canoniek({ a: 2 }));
   assert.strictEqual(canoniek({ a: 1, b: 2 }), canoniek({ b: 2, a: 1 }), 'sleutelvolgorde is geen betekenis');
 });
+
+test('mislukt het eerste verzoek, dan blijft het tweede de enige: ook een derde wacht op hem', async () => {
+  let keer = 0, eersteBezig, eersteDicht, tweedeBezig, laatEersteVallen, laatTweedeKlaar;
+  const p = zet => new Promise(r => zet(r));
+  const bezig1 = p(r => { eersteBezig = r; }), dicht1 = p(r => { eersteDicht = r; }), bezig2 = p(r => { tweedeBezig = r; });
+  const val1 = p(r => { laatEersteVallen = r; }), klaar2 = p(r => { laatTweedeKlaar = r; });
+  const { srv, poort } = await maakServer(async (req, res) => {
+    const ik = ++keer;
+    if (ik === 1) { res.on('close', eersteDicht); eersteBezig(); await val1; return res.status(409).json({ error: 'botsing' }); }
+    tweedeBezig(); await klaar2; res.status(200).json({ id: 'nr-' + ik });
+  }, maakDubbeltik());
+  try {
+    const doe = () => post(poort, '/api/x', { idem: 'zelfde' });
+    const een = doe(); await bezig1;
+    const twee = doe(); laatEersteVallen();
+    assert.strictEqual((await een).status, 409);
+    await Promise.all([bezig2, dicht1]);
+    const drie = doe(); laatTweedeKlaar();
+    assert.deepStrictEqual([(await twee).data.id, (await drie).data.id, keer], ['nr-2', 'nr-2', 2]);
+  } finally { laatEersteVallen(); laatTweedeKlaar(); srv.close(); }
+});

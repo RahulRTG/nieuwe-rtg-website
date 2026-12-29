@@ -20,7 +20,7 @@ const klok = require('../../lib/klok');
 const { kan: samen } = require('../../db/metverzoek');
 const { maakFactuurVoorLid } = require('../lidacties/factuur');
 const { factuurVan } = require('./bonregels');
-const zin = require('./bonzinnen');
+const zin = require('./bonzinnen'), { kort } = require('./bonlijst');
 
 const WACHT_MS = 10 * 60000;
 const { inEuro, BEZIG, STOND_ER_AL } = zin;
@@ -47,7 +47,7 @@ module.exports = (kern) => {
     // de post weet welke bon haar sloot: sluiten twee kassa's haar tegelijk, dan botst dat
     for (const b of mijn) if (!b.settled) { b.settled = true; b.afgerekendMet = sale.id; }
     lijst.unshift(sale);
-    db.data.posSales[zaak.code] = lijst.slice(0, 300);
+    db.data.posSales[zaak.code] = kort(lijst);
     // staat er niets meer open, dan gaat de kamer op "vuil" voor housekeeping en is de tafel vrij voor de volgende gasten
     if (posten && !dubbel && !open(zaak.code, sale.room).length) {
       const kamer = (zaak.rooms || []).find(r => r.name === sale.room);

@@ -14,6 +14,9 @@
    - `eenTel(kaart, sleutel, tel)`: een rem telt verzoeken, en een nieuwe ronde is hetzelfde verzoek.
    - `pasAlsVast(fn)`: wat niet terug te draaien is (een bestand van de schijf) gebeurt pas als het vaststaat.
 
+   WEET NIEMAND OF HET VASTLIGT (de lijn viel weg na de COMMIT), dan blijft staan wat niet over te doen is:
+   `alsZekerNiet` en `houdRij` met `volgt`. Een bestand te veel is rommel, een bestand te weinig is een foto weg.
+
    Buiten een verzoek, en op een opslag zonder verzoekcommit, doen ze niets: daar vervalt geen ronde. */
 'use strict';
 
@@ -32,12 +35,22 @@ function bak() {
   if (!ctx || !ctx.open) return null;
   if (ctx.geheugen) return ctx.geheugen;
   const b = ctx.geheugen = { vast: false, volgt: [], poging: [], einde: [], eisen: [], gehouden: new Map(),
-    sluit() { draai(b.einde); if (!b.vast) draai(b.volgt); } };
+    sluit() { draai(b.einde); if (!b.vast) draai(ctx.onbeslist ? b.volgt.filter(f => !f.zeker) : b.volgt); } };
   context.haakNaCommit(() => { b.vast = true; });
   return b;
 }
 const meld = soort => fn => { const b = bak(); if (b) b[soort].push(fn); return !!b; };
 const alsNietVast = meld('volgt'), bijNieuweRonde = meld('poging');
+
+const alsZekerNiet = fn => alsNietVast(Object.assign(() => fn(), { zeker: true }));
+
+/* Voor de vastleggingen (../pg/): de COMMIT was onderweg en er kwam een fout terug. Zegt de database zelf nee, dan
+   is het nee. Viel de lijn weg of ging de database uit, dan weet niemand het. */
+const ZELF_NEE = /^(?!08|57|E)[0-9A-Z]{5}$/;   // EPIPE is geen antwoord van de database
+function commitFout(e, verstuurd) {
+  const ctx = verstuurd && !ZELF_NEE.test(String((e && e.code) || '')) && context.huidige();
+  if (ctx) ctx.onbeslist = true;
+}
 
 /* Buiten een verzoek valt er niets af te wachten: dan meteen. Gaat het verzoek niet door, dan komt fn niet. */
 function pasAlsVast(fn) { if (!context.haakNaCommit(() => context.zonder(fn))) fn(); }
@@ -69,7 +82,8 @@ function houdRij(kaart, sleutel, { volgt = false } = {}) {
   const ongemoeid = () => kaart.get(sleutel) === na && isDeepStrictEqual(na, zoals);
   b.einde.push(() => { na = kaart.get(sleutel); zoals = kopie(na); });
   if (!volgt) b.eisen.push(ongemoeid);
-  b[volgt ? 'volgt' : 'poging'].push(() => { if (ongemoeid()) zetTerug(kaart, sleutel, er, was); });
+  const terug = () => { if (ongemoeid()) zetTerug(kaart, sleutel, er, was); };
+  b[volgt ? 'volgt' : 'poging'].push(Object.assign(terug, { zeker: volgt }));
   return true;
 }
 
@@ -109,5 +123,5 @@ const volgtAl = ctx => !!(ctx.geheugen && ctx.geheugen.volgt.length);
 const kanTerug = ctx => !ctx.geheugen || ctx.geheugen.eisen.every(f => f());
 function nieuweRonde(ctx) { if (ctx.geheugen) draai(ctx.geheugen.poging); }
 
-module.exports = { alsNietVast, bijNieuweRonde, houdRij, zetVolgend, eenTel, pasAlsVast, kopie,
+module.exports = { alsNietVast, alsZekerNiet, commitFout, bijNieuweRonde, houdRij, zetVolgend, eenTel, pasAlsVast, kopie,
   antwoordGegeven, vanafHier, volgtAl, kanTerug, nieuweRonde };

@@ -32,7 +32,7 @@
 const fs = require('fs');
 const path = require('path');
 const kluis = require('../kluis');
-const { alsNietVast } = require('../db/terugdraaien');
+const { alsZekerNiet } = require('../db/terugdraaien');
 
 const MAX_PER_BERICHT = 20;
 const MAX_SAMEN = 25 * 1024 * 1024;
@@ -59,7 +59,7 @@ module.exports = ({ db, save, crypto, antivirus, dir }) => {
     const naam = crypto.randomBytes(12).toString('hex');
     const pad = path.join(OPSLAG, naam);
     fs.writeFileSync(pad, kluis.versleutelBestand(buf, naam), { mode: 0o600 });
-    alsNietVast(() => { try { fs.unlinkSync(pad); } catch (e) {} });   // het bericht kwam er niet: de bytes ook niet
+    alsZekerNiet(() => { try { fs.unlinkSync(pad); } catch (e) {} });   // het bericht kwam er niet: de bytes ook niet
     return naam;
   }
   function leesBlob(ref) {

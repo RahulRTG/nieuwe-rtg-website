@@ -21,6 +21,7 @@
    staat er als hash en nooit als sleutel. */
 'use strict';
 
+const hoogstens = require('../../db/hoogstens');
 const COL = 'etenKortingGebruik';
 const DAG = 86400000;
 const STANDAARD = Object.freeze({ dagen: 30, maxGebruik: 100, perLid: 1 });
@@ -74,7 +75,10 @@ module.exports = ({ db, bewerkCollectie, crypto, nu = () => new Date() }) => {
 
   /* Het gebruik tellen, atomair. Dezelfde rekening telt een keer. */
   function claim({ zaak, korting, lidKey, rekeningId }) {
-    const code = String(korting.code).toUpperCase(), h = lidHash(lidKey);
+    const code = String(korting.code).toUpperCase(), h = lidHash(lidKey), mijn = sleutel(zaak, code);
+    // tellen er meer tegelijk mee, dan telt de opslag na wat er samen komt te staan: alleen wie erover gaat, kijkt opnieuw
+    hoogstens(COL, (r, k) => (k === mijn ? r.gebruik : 0), korting.maxGebruik);
+    hoogstens(COL, (r, k) => (k === mijn ? r.perLid[h] : 0), korting.perLid);
     return bewerkCollectie(COL, bron => {
       const s = bron[sleutel(zaak, code)] || (bron[sleutel(zaak, code)] = { gebruik: 0, perLid: {}, rekeningen: {} });
       if (s.rekeningen[rekeningId]) return { ok: true, herhaald: true };

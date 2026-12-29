@@ -171,13 +171,14 @@ function maakDubbeltik(opties) {
         }   // geen 2xx: de rij valt vrij als dit antwoord echt vertrekt (hieronder)
         return echteJson(data);
       };
+      // na een eerste keer kan er al een nieuw verzoek op deze plek staan: alleen de eigen rij gaat weg
+      const laatVrij = () => { if (kast.haal(id) === rij) kast.verwijder(id); wek(rij, null); };
       /* Geen 2xx, geen JSON-antwoord (download, redirect, stream) of een verbinding
          die afbreekt: dan is er niets om te herhalen, en een rij die voor eeuwig
          "in vlucht" staat zou elke volgende poging laten hangen. */
       naAntwoord(res, () => {
         if (rij.klaar) { kast.meet(id, res.getHeader && res.getHeader('content-length')); return; }
-        kast.verwijder(id);
-        wek(rij, null);
+        laatVrij();
         /* EN ALS ER WEL EEN GESLAAGD ANTWOORD WAS, ZEG HET DAN. Dit is de fout
            die deze laag bijna stil om zeep hielp: jsonGzip() verving res.json NA
            de dubbeltik en stuurde grote antwoorden via res.send, zodat er niets
@@ -193,7 +194,7 @@ function maakDubbeltik(opties) {
           if (log && typeof log.warn === 'function') log.warn(zin); else console.warn(zin);
         }
       });
-      res.on('close', () => { if (!rij.klaar) { kast.verwijder(id); wek(rij, null); } });
+      res.on('close', () => { if (!rij.klaar) laatVrij(); });
       next();
     };
   }

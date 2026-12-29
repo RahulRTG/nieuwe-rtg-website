@@ -71,7 +71,7 @@ module.exports = (kern, { heeftTickets }) => {
       items: [{ name: act.name + (vip ? ' VIP' : ''), qty: personen, price: act.prijs || 0 }],
       total, method, betaler, at: new Date().toISOString()
     });
-    db.data.posSales[s.code] = bonnen.slice(0, 300);
+    db.data.posSales[s.code] = require('../../kern/kassa/bonlijst').kort(bonnen);
     save();
     logActivity(s.code, req.actor, 'verkocht ' + personen + 'x ' + act.name + (vip ? ' (VIP)' : '') + ' aan de deur (' + method + ', € ' + total + ')');
     sseToSupplier(s.code, 'sync', { scope: 'tickets' });

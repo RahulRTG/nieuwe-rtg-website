@@ -21,6 +21,7 @@ const { KANAAL } = require('./schrijflanen');
 const contractVan = require('../db/collectie-contract');
 const { poging } = require('../db/collectie-afwijzing');
 const publiceerCollectie = require('../db/collectie-publicatie');
+const { commitFout } = require('../db/terugdraaien');
 const deelnemerProtocol = require('../db/deelnemers');
 const { zetVast } = require('../db/vroegestap');
 const eigenWerk = require('./eigenwerk');
@@ -117,6 +118,7 @@ module.exports = (ctx, schrijver) => {
       let terug = false;
       try { await client.query('ROLLBACK'); terug = true; } catch (x) {}
       if (terug && !commitVerstuurd) { beurt.terug(e); if (e === eigenFout) stap.eigen = e; }
+      commitFout(e, commitVerstuurd);
       deelnemerProtocol.annuleer(deelnemers, commitVerstuurd);
       if (contract.vergelijk) Object.assign(e, { collectieCommit: commitVerstuurd ? 'onbekend' : 'afgewezen', herlezen: commitVerstuurd, voorBewerker: !bewerkt && terug });
       throw e;

@@ -41,7 +41,13 @@ bevoegdhedentoets; herhaling daarvan en de serviceketen 14/14 groen, nul skips.
 Gerichte bronmutatie op `800e4fea7` gevangen: verwijderen van de aansluiting
 laat de expliciete regressie falen. Baseline en herstelrun groen, nul skips;
 bronbinding in MUTATIES.json en `../rahul-mutation-evidence-service`.
-Volledige CI en kandidaatvoorbereiding nog te kwalificeren.
+Normcontrole op `64d0fd0b1` groen zonder normwijziging. Eerste voorbereiding:
+zeventien broncontroles groen; huisregels melden twee achterlopende registers.
+Canoniek hersteld: functielijst en bewijsschuld. De achterstand groeit 761→762,
+gevolg-onbekend 78→79: de algemene IDEMPROEF van `/api/service/zaak` bevat alleen
+een 404 zonder dossier. Reden bij de registergroei vastgelegd; deze meetlacune
+blijft open en wordt niet door de gerichte HTTP-proef groen verklaard.
+Volledige CI en herhaalde kandidaatvoorbereiding nog te kwalificeren.
 De gehele masteropdracht blijft in uitvoering volgens de open fasematrix.
 
 ### Planning binnen het actuele werkveld — vervolg op 0b122be82

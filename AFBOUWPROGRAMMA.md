@@ -40,6 +40,19 @@ voor de drie modelaanroepen; geen nieuw model-, agent- of uitvoeringssysteem.
 Retirement: geen module verwijderd. Algemene taakcontinuïteit en de overige
 masteropdracht blijven open. Mutatiebewijs, norm en volledige voorbereiding
 worden apart geregistreerd.
+Gerichte bronmutatie op `f93125991` gevangen: verwijderen van de gedeelde
+modelantwoordcontrole laat de onderbrekingsregressie falen. Baseline en herstel
+7/7 groen, nul skips; bronbinding in MUTATIES.json en
+`../rahul-mutation-evidence-modelgrens`. Normcontrole groen zonder normwijziging
+(`modelgrens-norm.log`); historische prestatiecijfers niet vergelijkbaar.
+
+CI van vorige kandidaat `f9499c89c` (run 52538050835, samengestelde kandidaat
+`bfa3e17fc5f3b44920e1848817961a7b18985afa`) vond één huisstijlfout: het brede
+streepje in de nieuwe zoekmelding. De tekst is veranderd naar `1 tot 200`,
+zonder wijziging van de invoergrens. Alle andere 17 broncontroles waren groen;
+deze bronronde blijft historisch GEZAKT. Rapport en log lokaal bewaard onder
+`modelgrens-vorige-ci/`. Nieuwe kandidaat moet de bronronde opnieuw doorlopen.
+
 
 ### Gericht capabilities ontdekken — vervolg op 1dc7b645f
 

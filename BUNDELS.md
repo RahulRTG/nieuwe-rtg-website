@@ -9,7 +9,17 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**83 bundels, 561 delen, 10 zonder onderwerp.**
+**84 bundels, 564 delen, 10 zonder onderwerp.**
+
+## `apps/agenda/app.js`
+
+`public/apps/agenda/app/` -- 3 delen, 236 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `01-overzicht.js` | RTG Agenda, de bediening: welk venster u ziet (maand, week of lijst), het laden van afspraken plus de RTG-laag, Rahul... |
+| `02-hervatten.js` | De lijst vindt de huidige basisdatum; bereik levert het actuele pro-record |
+| `03-bediening.js` | Meenemen: de agenda kent zijn eigen model, dus geeft hij dat door in plaats van de gedeelde laag naar het scherm te l... |
 
 ## `apps/app-main.js`
 
@@ -882,7 +892,7 @@ omlaag.
 
 ## `shared/interface/world-desktop-frame.js`
 
-`public/shared/interface/world-desktop-frame/` -- 2 delen, 233 regels in de delen
+`public/shared/interface/world-desktop-frame/` -- 2 delen, 241 regels in de delen
 
 | deel | onderwerp |
 |---|---|
@@ -891,7 +901,7 @@ omlaag.
 
 ## `shared/interface/world-widget-surfaces.js`
 
-`public/shared/interface/world-widget-surfaces/` -- 2 delen, 133 regels in de delen, waarvan 2 zonder onderwerp
+`public/shared/interface/world-widget-surfaces/` -- 2 delen, 139 regels in de delen, waarvan 2 zonder onderwerp
 
 | deel | onderwerp |
 |---|---|

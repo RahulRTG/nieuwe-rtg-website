@@ -34,6 +34,7 @@
       $('#afBewaar').disabled = false;
       $('#afBewaar').removeAttribute('aria-busy');
       var eco = open.bron === 'boeking';
+      window.RTGAgendaContext.zet(eco ? null : open);
       var uitnodiging = !!open.van && !eco;
       $('#afBewaar').setAttribute('data-rtg-action-state', 'idle');
       window.RTGDailyFields.set($('#afKop'), eco ? 'readOnlyAppointment' : open.id ? 'appointment' : 'newAppointmentHeading');
@@ -60,7 +61,7 @@
       $('#afScrim').classList.add('open');
       if (!eco && !uitnodiging) $('#afTitel').focus();
     }
-    function dicht() { beurt += 1; $('#afScrim').classList.remove('open'); open = null; }
+    function dicht() { beurt += 1; $('#afScrim').classList.remove('open'); open = null; window.RTGAgendaContext.zet(null); }
     window.RTGSideSheet.attach($('#afScrim'), dicht);
     function tekenDeelnemers() {
       var d = (open && open.deelnemers) || [];
@@ -156,7 +157,7 @@
         }).catch(function () { if (actueel(g)) meld('De vergaderruimte is nu even niet te openen.'); });
     });
 
-    return { toon: toon, dicht: dicht };
+    return { toon: toon, dicht: dicht, huidig: function () { return open; }, beurt: function () { return beurt; } };
   }
 
   window.RTGAgendaPaneel = { maak: maak };

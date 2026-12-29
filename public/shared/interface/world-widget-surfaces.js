@@ -14,6 +14,12 @@
       f.appendChild(im); f.appendChild(copy('figcaption', '', 'atmosphere')); root.appendChild(f); }
     function empty(key) { root.dataset.contentState = 'empty'; root.appendChild(copy('p', 'wd-widget-empty', key || 'empty')); }
     function array(j, key) { if (!Array.isArray(j[key])) throw new Error('invalid-widget-data'); return j[key]; }
+    function resumeAppointment(x, target) {
+      if (app.id !== 'agenda' || x.bron === 'boeking' || !/^ag[a-f0-9]{8}$/.test(x.id || '')) return;
+      var b = button('resumeAppointment', function () { o.open({ appointmentId: x.id }); }, 'wd-text-button');
+      b.dataset.resumeAppointment = x.id; b.setAttribute('aria-label', T('resumeAppointment') + ': ' + (x.titel || ''));
+      target.appendChild(b);
+    }
     function calendar(j) {
       var items = array(j, 'items').concat(j.ecosysteem || []).slice().sort(function (a, b) {
         return String(a.datum + (a.tijd || '')).localeCompare(String(b.datum + (b.tijd || ''))); });
@@ -21,8 +27,8 @@
       if (first) { var hero = U.el('div', 'wd-date-hero'), tile = U.el('time', 'wd-date-tile'); tile.dateTime = first.datum;
         tile.appendChild(text('span', '', date(first.datum, { weekday: 'long', day: 'numeric', month: 'short' }))); tile.appendChild(text('b', '', first.tijd || date(first.datum, { day: 'numeric' })));
         hero.appendChild(tile); var info = U.el('div');
-        info.appendChild(text('p', '', first.titel)); if (first.locatie) info.appendChild(text('small', '', first.locatie)); hero.appendChild(info); root.appendChild(hero);
-        if (!o.compact) items.slice(1, 3).forEach(function (x) { row(x.titel, [date(x.datum), x.tijd].filter(Boolean).join(' · '), 'calendar'); });
+        info.appendChild(text('p', '', first.titel)); if (first.locatie) info.appendChild(text('small', '', first.locatie)); hero.appendChild(info); root.appendChild(hero); resumeAppointment(first, info);
+        if (!o.compact || app.id === 'agenda') items.slice(1, 3).forEach(function (x) { resumeAppointment(x, row(x.titel, [date(x.datum), x.tijd].filter(Boolean).join(' · '), 'calendar')); });
       } else empty('calendarEmpty');
       var nav = U.el('div', 'wd-date-nav'); var prev = button('previous', function () { o.offset(-7); }, 'wd-text-button'); prev.disabled = o.days() === 0;
       nav.appendChild(prev); var next = button('next', function () { o.offset(7); }, 'wd-text-button'); next.disabled = o.days() >= 28; nav.appendChild(next);

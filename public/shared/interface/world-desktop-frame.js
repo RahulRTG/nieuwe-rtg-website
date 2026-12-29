@@ -200,6 +200,14 @@
       return out;
     }
     function prepare(action) {
+      var afspraak = action && typeof action === 'object' && /^ag[a-f0-9]{8}$/.test(action.appointmentId || '');
+      if (afspraak) {
+        if (!current || new URL(current.url, w.location.origin).pathname !== '/apps/agenda.html') return;
+        current.action = action;
+        if (!current.ready || !w.RTGIdentityRuntime().authenticated()) return;
+        var agenda = current.frame.contentWindow.RTGAgenda;
+        if (agenda && agenda.hervat) { current.action = null; agenda.hervat(action.appointmentId); } return;
+      }
       var file = action && typeof action === 'object' && /^b[a-f0-9]{12}$/.test(action.fileId || '');
       if (file) {
         if (!current || new URL(current.url, w.location.origin).pathname !== '/apps/bestanden.html') return;

@@ -127,6 +127,7 @@ const bundels = {
   // daarmee over de 10 KB-lat; opgeknipt precies langs die grens
   'shared/uitvoer.js': 'shared/uitvoer',
   'apps/notities/app.js': 'apps/notities/app',
+  'apps/agenda/app.js': 'apps/agenda/app',
   'apps/bestanden/paneel.js': 'apps/bestanden/paneel',
   'apps/bestanden/app.js': 'apps/bestanden/app',
   // LibraryOS Studio + Reader delen één gesloten UI-staat; de browser krijgt

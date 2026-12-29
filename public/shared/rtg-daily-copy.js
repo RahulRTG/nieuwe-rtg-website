@@ -4,6 +4,7 @@
   var copy = {
     atmosphere: ['Sfeerbeeld', 'Atmosphere image'],
     fileSearch: ['Zoek in uw bestanden', 'Search your files'],
+    appointmentUnavailable: ['Deze afspraak is niet beschikbaar. Controleer uw toegang of open de agenda.', 'This appointment is unavailable. Check your access or open the calendar.'],
     fileUnavailable: ['Dit document is niet beschikbaar. Controleer uw toegang of open de kluis.', 'This document is unavailable. Check your access or open the vault.'],
     noteUnavailable: ['Deze notitie is niet beschikbaar voor uw account.', 'This note is not available to your account.'],
     sessionChanged: ['Uw sessie is veranderd. Open de app opnieuw.', 'Your session has changed. Open the app again.'],

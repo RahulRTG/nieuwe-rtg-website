@@ -96,6 +96,8 @@ test('Agenda bewaart de paneelkeuze bij late uitnodiging, verwijdering, opslag e
     const uitnodiging = await api('/api/agenda/bewaar', { titel: 'Overleg met gast', datum }, b.token);
     await api('/api/agenda/uitnodig', { id: uitnodiging.id, codenaam: codeA }, b.token);
     await page.reload();
+    await page.locator('#afScrim.open').waitFor(); await page.locator('#afDicht').click();
+    await h.edgeBediening(page, 'Maand');
     await open('Overleg met gast'); await hold('antwoord');
     await page.locator('#afJa').click(); await page.waitForFunction(() => window.__ready);
     await open('Afspraak Rotterdam'); await page.locator('#afTitel').fill('Volgend overleg');

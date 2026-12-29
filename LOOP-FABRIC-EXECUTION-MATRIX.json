@@ -641,8 +641,8 @@
       "blastRadius": {
         "sourceOwners": 38,
         "kernelModules": 253,
-        "mutationContracts": 1233,
-        "routes": 1263,
+        "mutationContracts": 1234,
+        "routes": 1264,
         "screens": 93,
         "dataSchema": "pas na product/juridisch besluit",
         "newSharedPrimitive": "geen",
@@ -796,8 +796,8 @@
       "blastRadius": {
         "sourceOwners": 86,
         "kernelModules": 557,
-        "mutationContracts": 2160,
-        "routes": 2182,
+        "mutationContracts": 2161,
+        "routes": 2183,
         "screens": 106,
         "dataSchema": "geen learning-opslag vóór menselijke/juridische beslissing",
         "newSharedPrimitive": "geen",

@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T20:43:56.351Z",
-  "commit": "fc37aad1c",
+  "op": "2026-12-29T21:21:19.257Z",
+  "commit": "47edfc3da",
   "boomVuil": false,
   "boomAnders": 1,
   "instrument": "scripts/mutatiecontract.js",
@@ -10,18 +10,18 @@
  "uitleg": "Per schrijfroute vijf assen: semantiek (kern/mutatie.js), duplicaatgedrag (lib/idemsleutels.js), bewijs (IDEMPROEF.json), toegang en stand (kern/mutatiecontract.js). Afgeleid uit die bronnen; alleen de BEDOELING komt uit server/lib/mutatiecontracten.js, want die is geen waarneming.",
  "grens": "Een stand wordt nooit afgeleid uit bewijs. Het bewijs draagt hooguit een VOORSTEL; de stand komt uit een verklaring van een mens. Zonder die regel staat dit register binnen een uur op 100% en weet niemand meer wat dat betekent.",
  "gemeten": {
-  "totaal": 5708,
-  "geclassificeerd": 5708,
+  "totaal": 5710,
+  "geclassificeerd": 5710,
   "perStand": {
    "BLOCKED_BY_TEST_FIXTURE": 3135,
    "NOT_APPLICABLE": 1416,
-   "PROTECTED": 884,
+   "PROTECTED": 886,
    "INTENTIONALLY_NON_IDEMPOTENT": 273
   },
-  "vastgesteldDoorMens": 2646,
+  "vastgesteldDoorMens": 2648,
   "afgeleidDoorScript": 3062,
   "toegangWaargenomen": {
-   "AUTHENTICATED": 4699,
+   "AUTHENTICATED": 4701,
    "PUBLIC": 87,
    "OBJECT_SCOPED": 850,
    "(niet af te leiden -- vraagt een verklaring)": 56,
@@ -32,7 +32,7 @@
    "kale ronde: beschermd": 172,
    "kale ronde: onbeschermd": 128,
    "kale ronde: geen uitspraak": 5384,
-   "niet gemeten": 24
+   "niet gemeten": 26
   },
   "voorstellen": {},
   "metingVan": "2026-12-29T07:54:46.019Z"
@@ -777,6 +777,12 @@
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
   },
   {
+   "route": "POST /api/reisbureau/keten/nazorg/akkoord",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
    "route": "POST /api/reisbureau/keten/programma/feedback",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
@@ -952,6 +958,12 @@
   },
   {
    "route": "POST /api/supplier/reisbureau/keten/programma/evaluatie",
+   "bedoeld": "OBJECT_SCOPED",
+   "waargenomen": "AUTHENTICATED",
+   "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
+  },
+  {
+   "route": "POST /api/supplier/reisbureau/keten/teruggave",
    "bedoeld": "OBJECT_SCOPED",
    "waargenomen": "AUTHENTICATED",
    "wat": "de verklaarde toegang en de deur in de router zeggen niet hetzelfde"
@@ -93188,6 +93200,27 @@
    "voorstelGrond": null
   },
   {
+   "mutatieId": "reisketen.annulering.akkoord",
+   "route": "POST /api/reisbureau/keten/nazorg/akkoord",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "auth"
+    ]
+   },
+   "bewijs": null,
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
    "mutatieId": "reisketen.programma.feedback",
    "route": "POST /api/reisbureau/keten/programma/feedback",
    "semantiek": {
@@ -135304,6 +135337,27 @@
     "grond": null,
     "hindernis": "Een reiscontract vraagt een actieve, persoonlijke personeelsplek."
    },
+   "stand": "PROTECTED",
+   "herkomst": "mens",
+   "voorstel": null,
+   "voorstelGrond": null
+  },
+  {
+   "mutatieId": "reisketen.partner.teruggave",
+   "route": "POST /api/supplier/reisbureau/keten/teruggave",
+   "semantiek": {
+    "klasse": "idempotent"
+   },
+   "duplicaatregel": "nietIdempotent",
+   "toegang": {
+    "waargenomen": "AUTHENTICATED",
+    "uitHandler": null,
+    "bedoeld": "OBJECT_SCOPED",
+    "bewakers": [
+     "supplierAuth"
+    ]
+   },
+   "bewijs": null,
    "stand": "PROTECTED",
    "herkomst": "mens",
    "voorstel": null,

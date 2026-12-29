@@ -12,7 +12,7 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5807,
+    "routes": 5808,
     "mutationContracts": 5678,
     "screens": 331
   },
@@ -42,7 +42,7 @@
   },
   "semanticSurfaces": {
     "evidenceLevel": "STATIC_SOURCE_CANDIDATE_NOT_LEARNING_PROOF",
-    "kernelFiles": 3582,
+    "kernelFiles": 3586,
     "kernelGroups": [
       {
         "group": "_root",
@@ -270,7 +270,7 @@
       },
       {
         "group": "fiscaal",
-        "files": 40
+        "files": 41
       },
       {
         "group": "fluister",
@@ -378,7 +378,7 @@
       },
       {
         "group": "kassa",
-        "files": 2
+        "files": 3
       },
       {
         "group": "keuken",
@@ -574,7 +574,7 @@
       },
       {
         "group": "onderneming",
-        "files": 65
+        "files": 67
       },
       {
         "group": "ontmoeting",
@@ -1707,7 +1707,7 @@
       "server/kern/fiscaal/gateway/zegel.js",
       "server/kern/fiscaal/herkomst.js",
       "server/kern/fiscaal/jaargangen.js",
-      "server/kern/fiscaal/maandomzet.js",
+      "server/kern/fiscaal/omzetposten.js",
       "server/kern/fiscaal/preflight.js",
       "server/kern/fiscaal/regelwacht.js",
       "server/kern/fiscaal/scenario.js",
@@ -2342,6 +2342,7 @@
       "server/kern/onboarding/tekenvast.js",
       "server/kern/ondernemerpoort.js",
       "server/kern/onderneming/aanvraag.js",
+      "server/kern/onderneming/antwoord.js",
       "server/kern/onderneming/beeld.js",
       "server/kern/onderneming/bestuur-handelingen.js",
       "server/kern/onderneming/bestuur-persoon.js",
@@ -2362,6 +2363,7 @@
       "server/kern/onderneming/offertebouw.js",
       "server/kern/onderneming/ontwerper.js",
       "server/kern/onderneming/oprichting.js",
+      "server/kern/onderneming/personeelsbudget.js",
       "server/kern/onderneming/pijplijn.js",
       "server/kern/onderneming/plan.js",
       "server/kern/onderneming/rechtsvorm.js",
@@ -5324,7 +5326,6 @@
       "server/kern/fiscaal/btwaangifte.js",
       "server/kern/fiscaal/index.js",
       "server/kern/fiscaal/landen.js",
-      "server/kern/fiscaal/maandomzet.js",
       "server/kern/fiscaal/meegeleverd/index.js",
       "server/kern/fiscaal/regel-btw.js",
       "server/kern/fiscaal/regelwacht.js",
@@ -6504,6 +6505,7 @@
       "server/kern/onboarding/meebouwen.js",
       "server/kern/onboarding/paypoort.js",
       "server/kern/ondernemerpoort.js",
+      "server/kern/onderneming/antwoord.js",
       "server/kern/onderneming/draaiend.js",
       "server/kern/onderneming/lagen.js",
       "server/kern/onderneming/ontwerper.js",
@@ -7501,6 +7503,7 @@
       "server/kern/festival/verkoop.js",
       "server/kern/festival/voorspelling.js",
       "server/kern/fiscaal/btwaangifte.js",
+      "server/kern/fiscaal/omzetposten.js",
       "server/kern/fiscaal/preflight.js",
       "server/kern/fluister.js",
       "server/kern/fluister/acties.js",
@@ -9379,7 +9382,7 @@
         "mutationRoutes": 484,
         "declaredMutationSemantics": 207,
         "sourceFileCount": 45,
-        "kernelDependencyCount": 370,
+        "kernelDependencyCount": 371,
         "screenCount": 28,
         "sourceFiles": [
           "server/routes/borden.js",
@@ -9426,7 +9429,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 346,
+        "kernelDependenciesOmitted": 347,
         "screens": [
           "public/apps/app.html",
           "public/apps/attenties.html",
@@ -13956,7 +13959,7 @@
         "/api/concern"
       ],
       "behaviourEvidence": {
-        "routeCount": 100,
+        "routeCount": 101,
         "mutationRoutes": 99,
         "declaredMutationSemantics": 45,
         "sourceFileCount": 14,
@@ -17444,7 +17447,7 @@
         "mutationRoutes": 1084,
         "declaredMutationSemantics": 397,
         "sourceFileCount": 211,
-        "kernelDependencyCount": 275,
+        "kernelDependencyCount": 277,
         "screenCount": 41,
         "sourceFiles": [
           "server/opzet/aanwezigheidsroutes.js",
@@ -17491,7 +17494,7 @@
           "server/kern/bedrijfscontrole-catalogus.js",
           "server/kern/bedrijfscontrole.js"
         ],
-        "kernelDependenciesOmitted": 251,
+        "kernelDependenciesOmitted": 253,
         "screens": [
           "public/apps/belastingkantoor.html",
           "public/apps/chauffeur.html",
@@ -17701,7 +17704,7 @@
         "mutationRoutes": 3,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 3,
-        "kernelDependencyCount": 31,
+        "kernelDependencyCount": 32,
         "screenCount": 1,
         "sourceFiles": [
           "server/routes/supplier/kassa/afrekenen.js",
@@ -17730,12 +17733,12 @@
           "server/kern/geld/eenheid.js",
           "server/kern/journaalverhuizing.js",
           "server/kern/journaalvorm.js",
+          "server/kern/kassa/bonlade.js",
           "server/kern/kassa/bonregels.js",
           "server/kern/lidacties/factuur.js",
-          "server/kern/lidacties/kosteloze-boeking.js",
-          "server/kern/lidweg.js"
+          "server/kern/lidacties/kosteloze-boeking.js"
         ],
-        "kernelDependenciesOmitted": 7,
+        "kernelDependenciesOmitted": 8,
         "screens": [
           "public/apps/kassa.html"
         ],
@@ -18174,14 +18177,16 @@
         "mutationRoutes": 7,
         "declaredMutationSemantics": 1,
         "sourceFileCount": 2,
-        "kernelDependencyCount": 0,
+        "kernelDependencyCount": 1,
         "screenCount": 0,
         "sourceFiles": [
           "server/routes/supplier/kamers/huishouding.js",
           "server/routes/supplier/kamers/voorzieningen.js"
         ],
         "sourceFilesOmitted": 0,
-        "kernelDependencies": [],
+        "kernelDependencies": [
+          "server/kern/kassa/bonlade.js"
+        ],
         "kernelDependenciesOmitted": 0,
         "screens": [],
         "screensOmitted": 0,
@@ -29239,7 +29244,7 @@
         "mutationRoutes": 23,
         "declaredMutationSemantics": 13,
         "sourceFileCount": 5,
-        "kernelDependencyCount": 373,
+        "kernelDependencyCount": 374,
         "screenCount": 4,
         "sourceFiles": [
           "server/routes/ik-workspace-continuity.js",
@@ -29275,7 +29280,7 @@
           "server/kern/ai/contextpakket.js",
           "server/kern/ai/demoantwoorden.js"
         ],
-        "kernelDependenciesOmitted": 349,
+        "kernelDependenciesOmitted": 350,
         "screens": [
           "public/apps/app.html",
           "public/apps/geld.html",

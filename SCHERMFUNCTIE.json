@@ -3,12 +3,12 @@
   "uitleg": "Feiten per scherm (paden, domeinen, rol, wereld, inkomende links, alias) en de paren schermen die dezelfde API-paden raken. Het oordeel over die paren staat in SCHERMEIGENAAR.json; dit register stelt niets vast behalve wat er gemeten is.",
   "stempel": {
     "op": "2026-12-29",
-    "commit": "a9c84a3e"
+    "commit": "3443e1a6"
   },
   "bronnen": {
     "schermroutes": {
       "op": "2026-12-29",
-      "commit": "218938f3",
+      "commit": "42ae045f",
       "invoer": {
         "meting": "invoerspoor",
         "versie": 1,
@@ -9345,7 +9345,8 @@
         "public/ds/shell.js"
       ],
       "paden": [
-        "/api/office/"
+        "/api/office/",
+        "/api/office/doe/kaart"
       ],
       "schilPaden": [],
       "domeinen": [
@@ -11874,6 +11875,7 @@
         "/api/onderneming/mijn",
         "/api/onderneming/nieuw",
         "/api/onderneming/oprichting/zet",
+        "/api/onderneming/personeelsbudget",
         "/api/onderneming/plan/vastleggen",
         "/api/onderneming/rechtsvorm",
         "/api/onderneming/rechtsvormen",

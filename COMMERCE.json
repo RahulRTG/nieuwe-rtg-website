@@ -2,14 +2,14 @@
   "uitleg": "Gemeten met scripts/commerce.js; de vraag en de methode staan in de kop van dat bestand en in COMMERCE.md par. 1. De meting is met opzet royaal: zij maakt Koopbaar rijker dan hij is, zodat een negatieve uitslag zwaar weegt. Een gedeelde NAAM is geen gedeelde BETEKENIS.",
   "vastgelegd": "2026-12-29",
   "gemeten": {
-    "bestanden": 3770,
+    "bestanden": 3774,
     "domeinenTotaal": 898,
     "koopbareVormen": 697,
     "koopbareDomeinen": 144,
     "envelopDrempel": 9,
     "envelop": 43,
-    "veldenDomeineigen": 863,
-    "veldenNietEnvelop": 1169,
+    "veldenDomeineigen": 864,
+    "veldenNietEnvelop": 1170,
     "gelijkendeVormparen": 20,
     "werkwoordenVolledig": 4,
     "werkwoordenOveral": 0,
@@ -17,12 +17,12 @@
     "wagenVormen": 38,
     "wagenVormenUniek": 35,
     "wagenDomeinen": 22,
-    "optellingen": 149,
+    "optellingen": 148,
     "optelDomeinen": 69,
     "optelCenten": 75,
     "optelEuro": 5,
     "optelGemengd": 0,
-    "optelOnbekend": 69
+    "optelOnbekend": 68
   },
   "envelop": [
     "aantal",
@@ -3111,16 +3111,6 @@
   ],
   "optelling": [
     {
-      "domein": "kern/onderneming",
-      "plekken": 9,
-      "waar": [
-        "server/kern/onderneming/crediteuren.js",
-        "server/kern/onderneming/debiteuren.js",
-        "server/kern/onderneming/kas.js",
-        "server/kern/onderneming/klussen.js"
-      ]
-    },
-    {
       "domein": "kern/mobiliteit",
       "plekken": 8,
       "waar": [
@@ -3128,6 +3118,16 @@
         "server/kern/mobiliteit/heelreis.js",
         "server/kern/mobiliteit/reis.js",
         "server/kern/mobiliteit/reisbeleid-toets.js"
+      ]
+    },
+    {
+      "domein": "kern/onderneming",
+      "plekken": 8,
+      "waar": [
+        "server/kern/onderneming/crediteuren.js",
+        "server/kern/onderneming/debiteuren.js",
+        "server/kern/onderneming/kas.js",
+        "server/kern/onderneming/klussen.js"
       ]
     },
     {

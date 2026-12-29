@@ -60,7 +60,7 @@
     "taalPoortHoudtTegen": 7,
     "taalSchilOffline": 10,
     "testbestanden": 3081,
-    "toetsenNietGemeten": 249,
+    "toetsenNietGemeten": 244,
     "toetsenOngevoeligPct": 0,
     "tredeIngangLekken": 0,
     "tredeLekken": 0,
@@ -179,6 +179,13 @@
     "gemeenschapOpenBekend": 0
   },
   "notities": [
+    {
+      "datum": "2026-12-29",
+      "soort": "structureel",
+      "meter": "toetsenNietGemeten 249 -> 244",
+      "reden": "Op main stond de meting al op 246, onder de norm van 249. Met test/registratie-basis.test.js en test/schoolschermen.test.js erbij zijn het er 244, en de 36 nieuwe toetsbestanden van deze tak hebben allemaal een uitslag.",
+      "waarheen": "MUTATIES.json draagt de uitslag per bestand."
+    },
     {
       "datum": "2026-12-11",
       "soort": "structureel",
@@ -515,7 +522,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 129 -> 130",
       "reden": "test/releaseketenwacht.test.js (A-P0-01) is met de hand nagetrokken: elke schakel uit het workflow halen en een :latest- of uitrolstap toevoegen laat de wacht zakken (de toets bevat die mutaties zelf).",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 130,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/releaseketenwacht.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-09-28",
@@ -4582,7 +4598,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 129 -> 130",
       "reden": "test/uitbetaalgrendel.test.js is nieuw (audit A-P0-02, harde release-gate voor echt geld uit het huis) en de mutatiemotor is er nog niet langs geweest. Met de hand nagetrokken: de grendel uit de terugbetalingstak halen en de bewijs-eis uit stand() halen lieten elk toetsen zakken.",
-      "waarheen": "De eerstvolgende volledige mutatieronde meet hem en haalt hem uit deze telling."
+      "waarheen": "De eerstvolgende volledige mutatieronde meet hem en haalt hem uit deze telling.",
+      "naar": 130,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/uitbetaalgrendel.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-05",
@@ -4592,7 +4617,16 @@
       "vervalt": "2027-01-03",
       "meter": "toetsenNietGemeten 129 -> 131",
       "reden": "Twee nieuwe toetsbestanden voor de auditreparaties (PR #488): test/actietoken-geen-sessie.test.js (audit B-1, een actietoken geldt niet als sessie) en test/redis-url-niet-gelogd.test.js (audit A-P1-01, de Redis-URL gaat zonder gebruiker en wachtwoord het log in). Beide zijn met de hand nagetrokken: zonder de fix in server/accounts/tokens.js zakt de eerste, zonder urlZonderGeheim in server/bus.js de tweede. De mutatiemotor is er niet langs geweest.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 131,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json hebben test/actietoken-geen-sessie.test.js, test/redis-url-niet-gelogd.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 2. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-06",
@@ -4602,7 +4636,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 131 -> 132",
       "reden": "test/actietoken-families.test.js is nieuw: de tweede aanvalsronde op audit B-1. Drie lagen (de vorm van elke actietokenfamilie tegen sessieDelen, de uitgifte van elk doel in de bron tegen doelGeldig, en een echt actietoken op meerdere beschermde deuren), met een controle dat echte sessievormen wel doorkomen. Met de hand nagetrokken met drie mutaties die alle drie zakten, elk op de bedoelde laag: sessieDelen laat alles door (laag 1 en 3), doelGeldig accepteert getallen (laag 2), de uitgifte weigert niets meer (laag 2b). De mutatiemotor is er niet langs geweest.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 132,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/actietoken-families.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-06",
@@ -4612,7 +4655,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 132 -> 133",
       "reden": "test/actietoken-omgekeerd.test.js (B-1, derde ronde) is met de hand nagetrokken met een mutatie: de lengtecontrole van sessieVan losgelaten zakte vóór de reparatie (een actietoken-nonce kon voor een sessie-id doorgaan) en zakt er nu niet meer op, omdat sessieVan via sessieDelen leest.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 133,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/actietoken-omgekeerd.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-06",
@@ -4622,7 +4674,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 129 -> 130",
       "reden": "test/bezitsbewijs-afgedwongen.test.js is nieuw (audit A-P1-04, zware paden standaard afgedwongen) en de mutatiemotor is er nog niet langs geweest. Met de hand nagetrokken: de standaard terug naar schaduw liet 2 toetsen zakken, de fail-closed tak op nvt zetten liet toets 5e zakken.",
-      "waarheen": "De eerstvolgende volledige mutatieronde meet hem en haalt hem uit deze telling."
+      "waarheen": "De eerstvolgende volledige mutatieronde meet hem en haalt hem uit deze telling.",
+      "naar": 130,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/bezitsbewijs-afgedwongen.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-06",
@@ -4632,7 +4693,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 129 -> 131",
       "reden": "test/kritiekspoor.test.js en test/ankertimer.test.js zijn nieuw (audit A-P1-05) en de mutatiemotor is er nog niet langs geweest. Met de hand nagetrokken: de uitkomst van de vastlegger negeren liet toets 2 van kritiekspoor zakken, de actor vervangen door anoniem liet toets 1 zakken, en een mislukte ankerronde als geslaagd noteren liet ankertimer zakken.",
-      "waarheen": "De eerstvolgende volledige mutatieronde meet ze en haalt ze uit deze telling."
+      "waarheen": "De eerstvolgende volledige mutatieronde meet ze en haalt ze uit deze telling.",
+      "naar": 131,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json hebben test/ankertimer.test.js, test/kritiekspoor.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 2. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-06",
@@ -4642,7 +4712,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 129 -> 130",
       "reden": "test/auditopslag-pg.test.js legt de PG-stand van de auditopslag vast (A-P1-05, AUDITOPSLAG.md); met de hand nagetrokken: de poort voor postgres iets laten teruggeven laat twee van de vier toetsen zakken.",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt hem mee.",
+      "naar": 130,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json heeft test/auditopslag-pg.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 1. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-05",
@@ -4778,7 +4857,16 @@
       "vervalt": "2027-01-04",
       "meter": "toetsenNietGemeten 129 -> 137",
       "reden": "Acht nieuwe toetsbestanden voor de auditspoorreparatie (P0-1, P1-2, P1-3, P1-4, P2-5, P2-7): auditspoor-atomair.pg, auditatomair-sqlite, auditwacht, auditherkomst, ankerketen, productie-anker, en de gegroeide ankerdienst- en ankertimertoetsen. Met de hand nagetrokken: zonder het meenemen van het spoor in pg/collectietransactie.js of pg/economische-boeking.js, met de oude conflictcode voor een gebroken keten, zonder de alarmcontrole, met de oude verifieer() of de oude verifieerTegenAnker() zakken ze; en tegen de servercode van de basis zakken ze allemaal behalve de SQLite-proef (die stand was al veilig; met de voorregel van het kritiekspoor genegeerd zakt hij wel).",
-      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee."
+      "waarheen": "Een volledige npm run mutatie op een schone boom neemt ze mee.",
+      "naar": 137,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json hebben test/auditspoor-atomair.pg.test.js, test/auditatomair-sqlite.test.js, test/auditwacht.test.js, test/auditherkomst.test.js, test/ankerketen.test.js, test/productie-anker.test.js, test/ankerdienst.test.js, test/ankertimer.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 8. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-06",
@@ -4838,7 +4926,16 @@
       "vervalt": "2027-01-09",
       "meter": "toetsenNietGemeten 129 -> 134",
       "reden": "Nieuwe toetsbestanden uit #523 en de tweede ronde die de mutatiemotor nog niet heeft gemeten. #523 verklaarde zelf 129 -> 137 (notitie van 2026-10-06); na de samenvoeging is het gemeten 134.",
-      "waarheen": "npm run mutatie over de nieuwe toetsen draaien en MUTATIES.json vastleggen"
+      "waarheen": "npm run mutatie over de nieuwe toetsen draaien en MUTATIES.json vastleggen",
+      "naar": 134,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. Deze post telt na de samenvoeging de toetsbestanden van #523 opnieuw; die staan met naam in de notitie van 6 oktober (129 -> 137) en hebben alle acht een uitslag. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 5. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-11",
@@ -4887,7 +4984,16 @@
       "vervalt": "2027-01-09",
       "meter": "toetsenNietGemeten 134 -> 142",
       "reden": "Acht nieuwe toetsbestanden uit de laatste samenvoeging waar de mutatiemotor nog niet langs is geweest, met naam: conciergelusscherm.e2e.js en conciergeproef.test.js (#562), contrastfoto.e2e.js (#549), office-formaten-eenheid.test.js, office-formaten.e2e.js, office-formaten.test.js en office-uitgangspoort.test.js (#582) en opnieuwbeginnen.test.js (#580). Geen van de PRs had ze in MUTATIES.json staan.",
-      "waarheen": "npm run mutatie over deze acht draaien en MUTATIES.json vastleggen"
+      "waarheen": "npm run mutatie over deze acht draaien en MUTATIES.json vastleggen",
+      "naar": 142,
+      "aflossingsbewijs": {
+        "datum": "2026-12-29",
+        "van": 350,
+        "naar": 249,
+        "bronVan": "toetsenNietGemeten 195 -> 350",
+        "bronNaar": "toetsenNietGemeten 249 -> 244",
+        "bewijs": "De volledige mutatieronde van 11 december 2026 bracht de meter van 350 naar 249, na het ontstaan van deze schuld. In MUTATIES.json hebben test/conciergelusscherm.e2e.js, test/conciergeproef.test.js, test/contrastfoto.e2e.js, test/office-formaten-eenheid.test.js, test/office-formaten.e2e.js, test/office-formaten.test.js, test/office-uitgangspoort.test.js, test/opnieuwbeginnen.test.js een echte uitslag van de motor: gezakt. Van die 101 punten zijn er 31 toegewezen, aan de elf schulden van 5, 6 en 11 oktober 2026; deze tranche vraagt er 8. Geen datum en geen norm verzet."
+      }
     },
     {
       "datum": "2026-10-12",
@@ -4953,7 +5059,7 @@
   "sinds": {
     "keuringOmvang": "2026-11-14",
     "testbestanden": "2026-12-20",
-    "toetsenNietGemeten": "2026-11-14",
+    "toetsenNietGemeten": "2026-12-29",
     "inlineStijlAttributen": "2026-12-20",
     "ratelTanden": "2026-10-18",
     "metingenZonderRatel": "2026-10-11",

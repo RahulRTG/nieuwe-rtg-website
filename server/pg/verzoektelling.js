@@ -64,4 +64,26 @@ const OP_NAAM = /(?:^|\.)(?:voorraad|saldo|tegoed(?:Centen)?|restCenten|punten|p
 const OPRAAK = { lijst: () => null, telde: anders((pad) => OP_NAAM.test(pad)) };
 const telling = ({ sleutel, dubbel }) => (SALDI.has(sleutel) ? SALDO : exactNodig(sleutel) ? GELD : dubbel ? TELT : OPRAAK);
 
-module.exports = { NUMMERS, uniek, naarInhoud, getalAnders, telling };
+/* EEN RIJ WAAR EEN STAP OVER BESLISTE, IS VAN EEN VERZOEK (../db/metverzoek.js). Die stap las de rij, vond hem nog vrij en
+   nam hem in gebruik, zonder slot. Kwam een ander er intussen aan, dan klopt dat besluit niet meer, ook niet als ze er
+   allebei hetzelfde van maakten: een code die twee balies tegelijk scannen, is een keer gebruikt. Geeft de naam van
+   zo'n rij, of null. Ruimen ze allebei dezelfde oude rij op, of zetten ze dezelfde lege bak klaar, dan is er niets aan
+   de hand. `plekken`: welke plek een rij inneemt. Zetten ze er allebei een rij bij op dezelfde plek, dan zagen ze elkaar
+   niet, en geldt hetzelfde. */
+const rijen = (v) => (Array.isArray(v) ? new Map(v.map((rij, i) => [itemSleutel(rij) || i, rij])) : new Map(Object.entries(v && typeof v === 'object' ? v : {})));
+const leegOfWeg = (v) => v === undefined || json(v) === '{}' || json(v) === '[]';
+function dubbelBeslist(basis, ons, hun, plekken = []) {
+  const b = rijen(basis), o = rijen(ons), h = rijen(hun);
+  for (const k of new Set([...b.keys(), ...o.keys()])) {
+    const was = json(b.get(k)), wij = json(o.get(k)), zij = json(h.get(k));
+    if (wij !== was && zij !== was && !(wij === zij && leegOfWeg(o.get(k)))) return String(k);
+  }
+  for (const plek of plekken) {
+    const bezet = (kant) => new Set([...kant].filter(([k, rij]) => json(rij) !== json(b.get(k))).map(([, rij]) => plek(rij)).filter(Boolean));
+    const wij = bezet(o);
+    if ([...bezet(h)].some((p) => wij.has(p))) return 'plek';
+  }
+  return null;
+}
+
+module.exports = { NUMMERS, uniek, naarInhoud, getalAnders, telling, dubbelBeslist };

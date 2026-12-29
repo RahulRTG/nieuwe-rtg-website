@@ -3,11 +3,11 @@
    afrekent, in dezelfde claim ook het afrekenbesluit vastlegt.
 
    WAAROM DIT ER IS. De oude `pickup` was vier tekens uit een alfabet van 32
-   (ongeveer 20 bits), stond kaal op de order in het grootboek, reisde mee in
-   kassalijsten, keukenbonnen, meldingen en AI-context, en de kassa gaf er een
-   bestelling mee uit en zette een onbetaalde op betaald. Dat veld blijft, maar
-   als BONNUMMER: een label voor keuken en pas dat niets autoriseert. De kassa
-   zoekt er niet meer op (server/routes/supplier/kassa/innen.js).
+   (ongeveer 20 bits), stond kaal op de order, reisde mee in kassalijsten,
+   keukenbonnen, meldingen en AI-context, en de kassa gaf er een bestelling mee
+   uit en zette een onbetaalde op betaald. Dat veld blijft, maar als BONNUMMER:
+   een label dat niets autoriseert. De kassa zoekt er niet meer op
+   (server/routes/supplier/kassa/innen.js).
 
    HET GEHEIM:
    - ontstaat alleen in uitgeven() (POST /api/order/afhaalcode: uitgeven IS
@@ -20,17 +20,16 @@
    - wordt constant-time gezocht: elke hash, ook na een treffer, en een treffer
      bij een ANDERE zaak telt niet -- de scope is de zaak;
    - wordt geclaimd in DEZELFDE collectietransactie waarin uitgifte en
-     afrekenbesluit worden vastgelegd. In PostgreSQL is dat advisory lock plus
-     FOR UPDATE, dus twee instances kunnen niet allebei uitgeven.
+     afrekenbesluit worden vastgelegd. In PostgreSQL ligt die vast met de
+     bestelling erbij, en twee instances kunnen niet allebei uitgeven.
 
-   WAAROM HET BESLUIT HIER WOONT EN NIET OP DE ORDER. `orders` is een
-   rij-voor-rij grootboekcollectie zonder collectieslot. "Uitgegeven, en wel of
-   niet afgerekend" is daarom hier autoritatief; de order krijgt daarna de
-   projectie. Een kassa die de projectie mist (crash tussen commit en save)
-   herhaalt met dezelfde idem-sleutel en krijgt het vastgelegde besluit terug,
-   zonder tweede afrekening. Een app-betaling op een balie-bon zet hier eerst
-   `betaling.weg = 'app'` (betaalBegin), zodat kassa en app niet allebei
-   afrekenen. */
+   WAAROM HET BESLUIT HIER WOONT EN NIET OP DE ORDER. `orders` heeft geen
+   collectieslot. "Uitgegeven, en wel of niet afgerekend" is daarom hier
+   autoritatief; de order krijgt daarna de projectie. Mist een kassa die (een
+   crash ertussen, op SQLite of JSON), dan herhaalt ze met dezelfde idem-sleutel
+   en krijgt ze het besluit terug, zonder tweede afrekening. Een app-betaling op
+   een balie-bon zet hier eerst `betaling.weg = 'app'` (betaalBegin), zodat kassa
+   en app niet allebei afrekenen. */
 'use strict';
 
 module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
@@ -41,12 +40,13 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
   nu = t.nu;
   const eigen = require('./eigencollectie')({ db, domein: 'kern/afhaalcode', bezit: { afhaalToegang: 'kaart' } });
 
-  const transactie = (werk, stap) => bewerkCollectie('afhaalToegang', bron => {
+  // Komt de bestelling niet op uitgegeven, dan is de code ook niet gebruikt (../db/metverzoek.js).
+  const transactie = (werk, opties = { metVerzoek: true }) => bewerkCollectie('afhaalToegang', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('afhaalToegang hoort een kaart te zijn');
     return werk(bron);
-  }, stap ? { stap } : undefined);
-  // de betaalweg van een bestelling openen of sluiten mag nog eens: het blijft dezelfde weg (../db/vroegestap.js)
-  const betaalweg = o => 'afhaalcode-betaalweg:' + o.ref;
+  }, opties);
+  // De betaalweg ligt wel meteen vast: daarna beweegt er geld. Nog eens openen of sluiten mag (../db/vroegestap.js).
+  const betaalweg = o => ({ stap: 'afhaalcode-betaalweg:' + o.ref });
 
   function uitgeven({ order: o, key }) {
     if (!ikBen(o, key)) return { status: 404, error: 'Bestelling niet gevonden.' };
@@ -145,14 +145,15 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
       return { ok: true };
     }, betaalweg(o));
   }
-  function betaalEinde(o, gelukt) {
+  // `geldStaat`: het geld bewoog al (de losse geldmotor). Anders ligt "betaald" vast met de betaling zelf.
+  function betaalEinde(o, gelukt, geldStaat) {
     return transactie(bron => {
       const r = bron[o.ref];
       if (!r || !r.betaling || r.betaling.weg !== 'app') return { ok: true };
       if (gelukt) r.betaling.klaar = true; else r.betaling = null;
       r.bijgewerkt_at = nu();
       return { ok: true };
-    }, betaalweg(o));
+    }, gelukt && !geldStaat ? undefined : betaalweg(o));
   }
 
   const standVan = ref => { const r = eigen.kijk('afhaalToegang')[ref]; return r ? publiek(r) : null; };

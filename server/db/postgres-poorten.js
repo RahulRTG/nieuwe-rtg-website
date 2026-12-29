@@ -24,7 +24,7 @@ function vergelijkingAfgewezen(e) {
 }
 
 module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
-  const stappen = require('./vroegestap');
+  const stappen = require('./vroegestap'), metVerzoek = require('./metverzoek');
   const collectie = require('./collectie-postgres')({ store, db, motor, klaar });
   const economisch = require('./economische-boeking-postgres')({ store, db, motor, klaar });
   /* EEN NEE VAN DE BEWERKER IS GEEN STORING. Hij gooit soms zijn weigering ("deze handeling is nu niet
@@ -37,8 +37,11 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
     catch (e) { if (!vergelijkingAfgewezen(e) && !verzoekFout(e) && !(e && e === stap.eigen) && onFout) onFout(e, bron); throw e; }
     finally { stappen.klaar(stap); }
   };
-  return {
-    bewerkCollectiePostgres: (sleutel, werk, opties) => poging('collectietransactie', opties && opties.stap, stap => collectie(sleutel, werk, opties, stap)),
+  const vroeg = (sleutel, werk, opties) => poging('collectietransactie', opties && opties.stap, stap => collectie(sleutel, werk, opties, stap));
+  const poorten = {
+    // een stap die met het verzoek meegaat, legt zelf niets vast (./metverzoek.js)
+    bewerkCollectiePostgres: (sleutel, werk, opties) => (opties && opties.metVerzoek && metVerzoek.kan()
+      ? metVerzoek({ ververs: poorten.verversPostgres, db, vroeg })(sleutel, werk, opties) : vroeg(sleutel, werk, opties)),
     economischeBoekingPostgres: (invoer, werk) => poging('economische-transactie', invoer && 'boeking:' + invoer.sleutel, stap => economisch(invoer, werk, stap)),
     /* Een VERSE basis voor een verzoek dat een gezagsbesluit neemt
        (bedrijf/productie-identiteit.js): dezelfde inlees als LISTEN en de poll,
@@ -59,4 +62,5 @@ module.exports = ({ store, db, motor, klaar, slot, onFout }) => {
       return aantal;
     })
   };
+  return poorten;
 };

@@ -12,12 +12,11 @@
      huiszone (dezelfde kalenderdag die de deur vergelijkt), max_gebruik 1.
    - constant-time zoeken over elke hash, ook historische; een treffer bij een
      ANDERE zaak telt niet.
-   - de claim legt de check-in vast in DEZELFDE collectietransactie
-     (PostgreSQL: advisory lock + FOR UPDATE), dus twee poorten die tegelijk
-     scannen laten het ticket een keer binnen. "Binnen" is hier autoritatief
-     (`boekingen` is een rij-voor-rij grootboek zonder collectieslot); de
-     boeking krijgt de projectie, en een gemiste projectie herstelt de volgende
-     scan.
+   - de claim legt de check-in vast in DEZELFDE collectietransactie, dus twee
+     poorten die tegelijk scannen laten het ticket een keer binnen. "Binnen" is
+     hier autoritatief; de boeking krijgt de projectie. Op PostgreSQL liggen die
+     twee samen vast (db/metverzoek.js); elders herstelt de volgende scan een
+     gemiste projectie.
    - ruimLegacy() haalt oude kale codes weg en honoreert ze niet; het ticket
      houdt zijn waarde (het lid of de deur toont een nieuwe). */
 'use strict';
@@ -39,7 +38,7 @@ module.exports = ({ db, save, bewerkCollectie, crypto, oudeRijen, nu = () => klo
   const transactie = werk => bewerkCollectie('ticketToegang', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('ticketToegang hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, { metVerzoek: true });
 
   let legacyKlaar = false;
   function ruimLegacy() {

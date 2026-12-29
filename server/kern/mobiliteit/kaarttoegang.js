@@ -15,9 +15,10 @@
      speelt een retourhouder zijn gebruikte rit vrij door opnieuw te tonen.
    - constant-time zoeken over elke hash, ook historische; een treffer bij een
      andere vervoerder telt niet (404, de scope is de vervoerder).
-   - claim() telt de rit in DEZELFDE collectietransactie (PostgreSQL: advisory
-     lock + FOR UPDATE): twee conducteurs die tegelijk scannen tellen een
-     enkeltje een keer. `validaties` op het kaartje is daarna de projectie.
+   - claim() telt de rit in DEZELFDE collectietransactie: twee conducteurs die
+     tegelijk scannen tellen een enkeltje een keer. `validaties` op het kaartje
+     is daarna de projectie; op PostgreSQL liggen die twee samen vast
+     (../../db/metverzoek.js).
    - ruimLegacy() haalt oude kale codes van kaartjes en reizen en honoreert ze
      niet. Het kaartje houdt zijn waarde: de reiziger tikt Toon. */
 'use strict';
@@ -38,7 +39,7 @@ module.exports = (ctx) => {
   const transactie = werk => bewerkCollectie('mobKaartToegang', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('mobKaartToegang hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, { metVerzoek: true });
 
   let legacyKlaar = false;
   function ruimLegacy() {

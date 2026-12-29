@@ -11,11 +11,11 @@
      issuer, doel en scope, vijf minuten geldig, max_gebruik 1;
    - opnieuw vragen roteert (de vorige gaat ingetrokken de historie in), en het
      lid trekt hem in als het scherm sluit (POST /api/ov/code/intrek);
-   - de dienst claimt in EEN collectietransactie (PostgreSQL: advisory lock +
-     FOR UPDATE): constant-time zoeken over elke hash, een treffer bij een
-     andere vervoerder telt niet, en "al ingecheckt" wordt BINNEN het slot
-     gekeurd voordat het gebruik telt. Pas daarna start de rit; zonder claim
-     start er geen. */
+   - de dienst claimt in EEN collectietransactie: constant-time zoeken over elke
+     hash, een treffer bij een andere vervoerder telt niet, en "al ingecheckt"
+     wordt daarbinnen gekeurd voordat het gebruik telt. Pas daarna start de rit;
+     zonder claim start er geen. Op PostgreSQL liggen code en rit samen vast
+     (../../db/metverzoek.js): start de rit niet, dan is de code nog goed. */
 'use strict';
 
 const DOEL = 'ov-incheck';
@@ -31,7 +31,7 @@ module.exports = (ctx) => {
   const transactie = werk => bewerkCollectie('ovIncheckToegang', bron => {
     if (!bron || typeof bron !== 'object' || Array.isArray(bron)) throw new Error('ovIncheckToegang hoort een kaart te zijn');
     return werk(bron);
-  });
+  }, { metVerzoek: true });
   const opzij = (r, door, waarom) => {
     if (!r.toegang) return;
     bearer.intrekken(r.toegang, door, waarom);
@@ -65,7 +65,7 @@ module.exports = (ctx) => {
     });
   }
 
-  /* `controleer(key)` draait BINNEN het slot en geeft een weigering of null. */
+  /* `controleer(key)` draait BINNEN de transactie en geeft een weigering of null. */
   function claim({ code, zaak, controleer }) {
     const kale = String(code || '').trim().slice(0, 80);
     if (!kale) return { status: 400, error: 'Geen code.' };

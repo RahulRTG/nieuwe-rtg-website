@@ -29,6 +29,7 @@ module.exports = function maakVerzoekCommit({ motor, slot, state, gezond, reden,
       if (ctx.wissing) for (const x of w) x.wissing = ctx.wissing;
       return w;
     };
+    ctx.legtVast = true;   // een stap die nu nog komt, gaat niet meer mee (./metverzoek.js)
     let w = lees();
     const d = context.deelnemersMetWerk(ctx), vroeg = ctx.vroeg;
     if (!w.length && !d.length) return { geschreven: 0 };

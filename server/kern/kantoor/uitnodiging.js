@@ -6,7 +6,8 @@
 
      - OP NAAM: aan een sleutel gebonden, en alleen die sleutel verzilvert hem;
      - EENMALIG: max_gebruik 1, en de claim staat in een collectietransactie,
-       dus twee instances kunnen hem niet allebei verzilveren;
+       dus twee instances kunnen hem niet allebei verzilveren. Op PostgreSQL ligt
+       hij vast met de rol erbij (../../db/metverzoek.js);
      - ZEVEN DAGEN geldig, met issuer/doel/scope;
      - 128 BIT (KU.<32 hex, ../bearercode.js), alleen als hash bewaard en
        constant-time gezocht; kaal alleen in het antwoord op de uitgifte;
@@ -34,13 +35,13 @@ function maakUitnodiging({ db, save, crypto, nu, bewerkCollectie }) {
   const bearer = require('../bearercode')({ crypto, namespace: 'office.kantooruitnodiging', nu: iso });
   const eigen = require('../eigencollectie')({ db, domein: 'kern/kantoor/uitnodiging',
     bezit: { kantoorUitnodigingen: 'lijst', kantoorKoppelwegen: 'kaart' } });
-  const transactie = werk => {
+  const transactie = (werk, plek) => {
     if (typeof bewerkCollectie !== 'function') return { status: 503, error: 'De kantooruitnodiging is niet bedraad in deze server.' };
     eigen.bak('kantoorUitnodigingen'); // een lege collectie is een lijst en geen kaart
     return bewerkCollectie('kantoorUitnodigingen', l => {
       if (!Array.isArray(l)) throw new Error('kantoorUitnodigingen hoort een lijst te zijn');
       return werk(l);
-    });
+    }, { metVerzoek: { plek } });
   };
   // constant-time over de hele lijst; een verkeerd gevormde code wordt niet eens gehasht
   const zoek = (l, code) => VORM.test(String(code || '').trim()) ? bearer.vind(l, code, u => u.toegang && u.toegang.code_hash) : null;
@@ -84,7 +85,7 @@ function maakUitnodiging({ db, save, crypto, nu, bewerkCollectie }) {
       if (l.length > 2000) l.splice(0, l.length - 2000);
       return { ok: true, id, code: g.code, verloopt: g.toegang.expires_at,
         let: 'Deze code wordt maar een keer getoond. Geef hem op een veilige manier aan de medewerker.' };
-    });
+    }, u => u.voorKey);   // een sleutel heeft hooguit een open uitnodiging
   }
 
   /* Verzilveren: alleen door de sleutel waarvoor hij is gemaakt, een keer, en

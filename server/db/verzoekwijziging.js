@@ -74,8 +74,19 @@ function bijStam(ctx, sleutel, stam) {
 function verschil(vak) {
   const na = nu(vak);
   if (vak.basisBestaat === vak.bestaat && vak.basisJson === na) return null;
-  return { sleutel: vak.sleutel, basisBestaat: vak.basisBestaat, basisJson: vak.basisJson,
+  return { sleutel: vak.sleutel, basisBestaat: vak.basisBestaat, basisJson: vak.basisJson, ...(vak.strikt ? { strikt: vak.strikt } : {}),
     ...(vak.kende === undefined ? {} : { kende: vak.kende }), waardeBestaat: vak.bestaat, waardeJson: na };
+}
+
+/* Een vak op de stand van NU, voor een stap die met het verzoek meegaat (./metverzoek.js). Schreef het verzoek nog niets
+   in een oudere kopie, dan mag die los. Wie er een rij uit vasthoudt, schrijft daar gewoon in verder. */
+function versVak(ctx, sleutel) {
+  const al = ctx.vakken.get(sleutel), bestaat = Object.hasOwn(ctx.bron, sleutel);
+  if (al && (verschil(al) || (al.bestaat === bestaat && al.origineel === ctx.bron[sleutel]))) return al;
+  if (al) hou(ctx, al);
+  const vak = maakVak(sleutel, bestaat, bestaat ? ctx.bron[sleutel] : undefined);
+  ctx.vakken.set(sleutel, vak);
+  return vak;
 }
 
 function verzamel(ctx) {
@@ -131,4 +142,4 @@ function laatLos(ctx, sleutels, spoor) {
     waarde: b.waarde, bestaat: true, heen: new WeakMap(), terug: new WeakMap() });
 }
 
-module.exports = { maakVak, bijStam, wijzigingen, onbevestigdeWijzigingen, eigenWerk, eigenWerkElders, laatLos };
+module.exports = { maakVak, bijStam, versVak, wijzigingen, onbevestigdeWijzigingen, eigenWerk, eigenWerkElders, laatLos };

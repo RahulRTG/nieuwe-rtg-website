@@ -3,7 +3,9 @@
    In PostgreSQL en SQLite loopt iedere beslissing door EEN collectietransactie,
    dus max-use tegen max-use en intrekken tegen gebruiken zijn geserialiseerd. `transactie()` laat de portalen bovendien
    de code, de koppeling aan de persoon en hun auditregel in diezelfde commit
-   zetten. De kale code verlaat alleen de uitgifte; op schijf staat zijn hash. */
+   zetten. Op PostgreSQL is dat de commit van het verzoek (../db/metverzoek.js):
+   ook wat het verzoek daarna nog koppelt, hoort erbij. De kale code verlaat
+   alleen de uitgifte; op schijf staat zijn hash. */
 'use strict';
 
 const { vindOpHash } = require('./bearercode');
@@ -137,7 +139,7 @@ module.exports = ({ opslag, staat, nu, rid, crypto, save, bewerkCollectie }) => 
           throw new Error('De rtfos-collectie is geen object.');
         if (!Array.isArray(bron.codelevenscycli)) bron.codelevenscycli = [];
         return werk(deur(bron, bron.codelevenscycli));
-      });
+      }, { metVerzoek: true });
     }
     const bron = typeof staat === 'function' ? staat() : null;
     const rijen = bron ? (Array.isArray(bron.codelevenscycli) ? bron.codelevenscycli : (bron.codelevenscycli = [])) : lijst();

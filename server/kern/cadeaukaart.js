@@ -2,9 +2,9 @@
    in de app gekocht of aan de balie verkocht, en aan de kassa van diezelfde zaak
    in delen in te wisselen.
 
-   WAAROM DIT ER IS. De oude code was 'RTG-GC-' plus zes hextekens (24 bits),
-   stond kaal op de kaart, op de kassabon en in het bewaarde idem-antwoord, en
-   werd lineair met === gezocht. Wie hem raadde of las, gaf het saldo uit.
+   WAAROM DIT ER IS. De oude code was zes hextekens (24 bits) en stond kaal op
+   de kaart, op de bon en in het bewaarde idem-antwoord. Wie hem raadde of las,
+   gaf het saldo uit.
 
    HET GEHEIM:
    - ontstaat alleen in uitgeef() en roteer() en staat alleen in dat antwoord
@@ -17,10 +17,10 @@
      oude hash gaat de historie in en opent niets meer;
    - wordt constant-time gezocht: elke hash, ook na een treffer, en een treffer
      bij een ANDERE zaak telt niet;
-   - wordt verzilverd in EEN collectietransactie op `giftcards` (PostgreSQL:
-     advisory lock + FOR UPDATE), dus twee kassa's op twee instances kunnen
-     hetzelfde saldo niet allebei uitgeven. Een verzilvering met een
-     idempotentiesleutel wordt bij herhaling teruggegeven, niet opnieuw geboekt.
+   - wordt verzilverd in EEN collectietransactie op `giftcards`, dus twee
+     kassa's op twee instances geven hetzelfde saldo niet allebei uit. Een
+     verzilvering met een idempotentiesleutel wordt bij herhaling teruggegeven,
+     niet opnieuw geboekt.
 
    Oude kaarten staan in ./cadeaukaart-migratie.js: hun code wordt gehasht en
    blijft voor de houder werken (`legacy24`). */
@@ -33,15 +33,16 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
   const t = require('./cadeaukaart-toegang')(nu ? { crypto, nu } : { crypto });
   const { bearer, kaal, codeHash, afdruk, sleutel, nieuweToegang, roteerToegang, naarBuiten, DOEL, SCOPE, GELDIG_MS, MAX_GEBRUIK } = t;
   nu = t.nu;
-  const transactie = werk => bewerkCollectie(COL, bron => {
+  const opLijst = (werk, opties) => bewerkCollectie(COL, bron => {
     if (!Array.isArray(bron)) throw new Error('giftcards hoort een lijst te zijn');
     return werk(bron);
-  });
+  }, opties);
+  // Geen bon of betaling, dan ook geen saldo af en geen kaart bij (../db/metverzoek.js). De migratie legt zelf vast.
+  const transactie = (werk, plek) => opLijst(werk, { metVerzoek: { plek } });
   const kijk = () => (Array.isArray(db.data[COL]) ? db.data[COL] : []);
 
-  /* Een nieuwe kaart. `idem` maakt een herhaling (dubbeltik, retry na een
-     crash) tot DEZELFDE kaart -- maar zonder code: die is een keer getoond, en
-     wie hem kwijt is, roteert. */
+  /* Een nieuwe kaart. `idem` maakt een herhaling tot DEZELFDE kaart, zonder
+     code: die is een keer getoond, en wie hem kwijt is, roteert. */
   function uitgeef({ supplierCode, supplierName, bedrag, kocht, customerKey, issuer, idem, magNieuweUitgifte }) {
     const s = sleutel(idem);
     const idemHash = s ? afdruk('gc-uitgifte-v1|' + supplierCode + '|' + (customerKey || '') + '|' + s) : null;
@@ -59,7 +60,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
       kaart.toegang = g.toegang;
       bron.unshift(kaart);
       return { ok: true, eenmalig: true, code: g.code, kaart: naarBuiten(kaart) };
-    });
+    }, g => g.uitgifte_idem);
   }
 
   /* Saldo afhalen. `viaBon` zegt of er een kassabon bij hoort (de boekhouding
@@ -145,11 +146,10 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
 
   const mijn = key => kijk().filter(g => g && key && g.customerKey === key).slice(0, 20).map(naarBuiten);
 
-  const migratie = require('./cadeaukaart-migratie')({ db, bewerkCollectie, transactie, bearer, codeHash,
+  const migratie = require('./cadeaukaart-migratie')({ db, bewerkCollectie, transactie: opLijst, bearer, codeHash,
     crypto, nu, DOEL, SCOPE, GELDIG_MS, MAX_GEBRUIK });
 
-  /* Elke ingang zet eerst oude kaarten om: een kaart met een kale code mag
-     nooit langs een zoeklus komen die alleen hashes kent. */
+  // Elke ingang zet eerst oude kaarten om: de zoeklus kent alleen hashes.
   const na = fn => async (...a) => { await migratie.zorg(); return fn(...a); };
 
   return { uitgeef: na(uitgeef), verzilver: na(kaartVerzilver), roteer: na(roteer), intrek: na(kaartIntrek),

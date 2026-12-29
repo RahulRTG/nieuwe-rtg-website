@@ -14,9 +14,9 @@
    Een oude code zonder vervaldatum of maximum is ONVOLLEDIG en geeft niets:
    fail-closed, de zaak slaat hem opnieuw op en krijgt dan de grenzen erbij.
 
-   HET INWISSELEN is een collectietransactie op `etenKortingGebruik`
-   (PostgreSQL: advisory lock + FOR UPDATE): twee leden die tegelijk het laatste
-   gebruik claimen, krijgen er samen precies een. Een rekening telt een keer --
+   HET INWISSELEN is een collectietransactie op `etenKortingGebruik`, op
+   PostgreSQL samen met de bestelling (../../db/metverzoek.js): twee leden die
+   tegelijk het laatste gebruik claimen, krijgen er samen precies een. Een rekening telt een keer --
    een tweede bestelling op dezelfde rekening is geen tweede gebruik. Het lid
    staat er als hash en nooit als sleutel. */
 'use strict';
@@ -83,7 +83,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu = () => new Date() }) => {
       if ((s.perLid[h] || 0) >= korting.perLid) return { status: 409, reden: 'per-lid' };
       s.gebruik += 1; s.perLid[h] = (s.perLid[h] || 0) + 1; s.rekeningen[rekeningId] = { lid: h, at: nu().toISOString() };
       return { ok: true, gebruik: s.gebruik };
-    });
+    }, { metVerzoek: true });
   }
 
   /* Een claim teruggeven als de bestelling daarna toch niet doorging. */
@@ -96,7 +96,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu = () => new Date() }) => {
       s.gebruik = Math.max(0, s.gebruik - 1);
       s.perLid[r.lid] = Math.max(0, (s.perLid[r.lid] || 0) - 1);
       return { ok: true };
-    });
+    }, { metVerzoek: true });
   }
 
   const UITLEG = { onbekend: 'Deze kortingscode is niet geldig.', uit: 'Deze kortingscode is niet geldig.',

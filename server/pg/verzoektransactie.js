@@ -7,9 +7,9 @@
    de bestaande flush/economische banen en voorkomt een kruisdeadlock. */
 'use strict';
 
-const { voegVeilig } = require('./verzoekmerge');
+const { voegVeilig, conflict } = require('./verzoekmerge');
 const { voegWissingSamen } = require('./verzoekmerge-wissing');
-const { telling } = require('./verzoektelling');
+const { telling, dubbelBeslist } = require('./verzoektelling');
 const { voegBijzonderSamen } = require('./verzoekbijzonder');
 const { bekendeBasis } = require('./verzoekbasis');
 const deelnemerProtocol = require('../db/deelnemers');
@@ -58,8 +58,12 @@ module.exports = (ctx) => {
       throw fout('PG_REQUEST_DRIFT', 'De lokale collectie ontbreekt in PostgreSQL; herstel is vereist.');
     const bijzonder = !dbBestaat ? null
       : voegBijzonderSamen(w.sleutel, las, ons, hun, basis);
-    const gewoon = () => (w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
-      : voegVeilig(basis(), ons, hun, w.sleutel, telling(w)));
+    const gewoon = () => {
+      const rij = w.strikt ? dubbelBeslist(basis(), ons, hun, w.strikt) : null;
+      if (rij !== null) return conflict(w.sleutel + '.' + rij);
+      return w.wissing ? voegWissingSamen(basis(), ons, hun, w.sleutel, w.wissing)
+        : voegVeilig(basis(), ons, hun, w.sleutel, telling(w));
+    };
     const waarde = bijzonder === null ? (dbBestaat ? gewoon() : ons) : bijzonder;
     return { bestaat: true, waarde, dbJson: JSON.stringify(waarde) };
   }

@@ -11,10 +11,11 @@
    en roteren aan de serverkant; zoeken vergelijkt elke hash (ook historische)
    met timingSafeEqual zonder vroege uitgang.
 
-   AFBOEKEN is EEN collectietransactie op `horecaBonnen` (PostgreSQL: advisory
-   lock + FOR UPDATE), dus twee kassa's of twee gasten op twee instances geven
-   hetzelfde saldo nooit twee keer uit. Met een idempotentiesleutel krijgt een
-   herhaling de eerste afboeking terug in plaats van een tweede.
+   AFBOEKEN is EEN collectietransactie op `horecaBonnen`, die op PostgreSQL
+   meegaat in de vastlegging van het verzoek. Twee kassa's of twee gasten op
+   twee instances geven hetzelfde saldo nooit twee keer uit: wie als tweede
+   vastlegt, begint opnieuw op wat er nog op staat. Met een idempotentiesleutel
+   krijgt een herhaling de eerste afboeking terug in plaats van een tweede.
 
    DE GAST boekt alleen af wat aan ZIJN sessie hangt: koppelen (met de code in
    de hand) bindt de bon aan de deelnemer van een open rekening, en zolang die
@@ -34,12 +35,16 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
   nu = t.nu;
   const heel = v => Math.round(Math.max(0, Math.min(10000000, Number(v) || 0)));
   // een kaart op bon-ID; `werk` krijgt de rijen als lijst en zet met bron.zet(bon)
-  const transactie = werk => bewerkCollectie(COL, kaart => {
+  const opKaart = (werk, opties) => bewerkCollectie(COL, kaart => {
     if (!kaart || typeof kaart !== 'object' || Array.isArray(kaart)) throw new Error('horecaBonnen hoort een kaart te zijn');
     const rijen = Object.values(kaart);
     rijen.zet = b => { kaart[b.id] = b; rijen.push(b); };
     return werk(rijen);
-  });
+  }, opties);
+  /* DE BON EN DE REKENING ZIJN EEN HANDELING. De afboeking gaat mee in de vastlegging van het verzoek (db/metverzoek.js):
+     gaat de betaling niet door, dan is er ook niets van de bon af. De omzetting van oude bonnen legt wel zelf vast: daar
+     hoort de nieuwe bon er te staan voordat de oude code verdwijnt. */
+  const transactie = werk => opKaart(werk, { metVerzoek: true });
   const kijk = () => { const k = db.data[COL]; return k && typeof k === 'object' && !Array.isArray(k) ? Object.values(k) : []; };
 
   /* Constant-time: elke rij, ook na een treffer; een treffer bij een ANDERE
@@ -98,7 +103,7 @@ module.exports = ({ db, bewerkCollectie, crypto, nu }) => {
   const intern = { transactie, zoekIn, vanId, geldig, mutatie, t, heel, crypto };
   const beheer = require('./bon-beheer')(intern);
   const { maak, band } = require('./bon-maak')(intern);
-  const migratie = require('./bon-migratie')({ lees: k => db.data[k], bewerkCollectie, transactie, t, crypto });
+  const migratie = require('./bon-migratie')({ lees: k => db.data[k], bewerkCollectie, transactie: opKaart, t, crypto });
   /* Elke ingang zet eerst oude bonnen om: een bon met een kale code mag nooit
      langs een zoeklus komen die alleen hashes kent. */
   const na = fn => async (...a) => { await migratie.zorg(); return fn(...a); };

@@ -9,6 +9,8 @@ const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
 const { boom } = require('./ci-beleidsgrens');
 const hash = x => createHash('sha256').update(x).digest('hex');
+// CommonJS bewaart geladen code; een latere schijfversie is niet die uitvoerder.
+const uitvoerderHash = hash(fs.readFileSync(__filename));
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const naam = x => typeof x === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(x);
 const bestand = x => typeof x === 'string' && x.length > 0 && !/[\0\\\r\n]/.test(x) &&
@@ -145,7 +147,9 @@ function proef(script, worktree, tijdelijk, timeout) {
 }
 
 async function vergelijk({ root, plan, basis, instrument }) {
-  const start = performance.now(), uitvoerderHash = hash(fs.readFileSync(__filename));
+  const start = performance.now();
+  if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
+    throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const meter = planControle(root, plan, basis, instrument);
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaalvergelijking-'));
   const script = path.join(temp, 'instrument.cjs');

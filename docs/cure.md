@@ -50,7 +50,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 9 | Intelligent Architecture Evolution | Impactgraaf, keuring, normhistorie | Deels: signalen; longitudinaal gekwalificeerde voorstellen ontbreken |
 | 10 | Debt Portfolio Optimizer | ZERO-prioriteiten, NORM, BEWIJSSCHULD en producent | Deels: voorraad/prioriteit; causale afhankelijkheidsplanning en opbrengstonderzoek ontbreken |
 | 11 | Adversarial Engineering | Tegenvoorbeeld, sabotage, mutatie, verraad, faal- en herstelproeven | Deels: vele bestaande proeven; dekking per reparatie vast te stellen |
-| 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven; geen bewezen langetermijneffectiviteit van CURE |
+| 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven en weigering van gewijzigde geladen meetbronnen; geen bewezen langetermijneffectiviteit van CURE |
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
 | 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen plus verplichte vijfvoudige behoudsproef bij bestandsverwijdering via reparatierecepten; inhoudelijke dekking en algemene veilige verwijdering blijven open |
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten en brongebonden herstelverloop per garantie zijn modelonafhankelijk herbruikbaar; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
@@ -1066,3 +1066,32 @@ workflow- en replaytests op Node 26.15.1 zonder skips
 (`.release/cure/causal-signals-integrated.tap`). Een nieuwe volledige
 kandidaatvoorbereiding blijft afzonderlijk vereist. Deze integratiedekking is
 geen volledige inhoudelijke heraudit van alle productwijzigingen uit #834.
+
+
+### Geladen meetbron blijft de bron van de uitvoerder
+
+Vergelijking, historie en reparatierecepten legden hun `uitvoerderHash` bij iedere
+aanroep opnieuw vast vanaf schijf. CommonJS kan echter de eerder geladen code
+blijven uitvoeren. Daardoor kon een gewijzigde bron een nieuwe identiteit in het
+rapport krijgen terwijl nog de oude uitvoerder draaide.
+
+De bestaande drie uitvoerders leggen hun identiteit nu bij module-initialisatie
+vast en controleren vóór Git-werk of proefuitvoering of de bron nog overeenkomt.
+Bij verschil stoppen ze met de opdracht een nieuw proces te starten. De bestaande
+eindcontrole tegen wijzigingen tijdens een meting blijft behouden. Een vers
+proces kan de nieuwe bron normaal laden en opnieuw kwalificeren. Geen nieuwe
+loader, runtime, register of bronveld is toegevoegd; geen productcode verwijderd.
+
+Zes tegenproeven reproduceerden de fout op de vorige bron: 108 groen en zes rood.
+Na reparatie slagen 149 gecombineerde vergelijking-, historie-, transformatie-,
+retirement- en semantiektests op Node 26.15.1 zonder skips. Ze toetsen wijzigingen
+vóór de eerste aanroep en tussen twee aanroepen, weigering vóór Git en een nieuw
+proces dat wel de nieuwe bronidentiteit rapporteert. De tests wijzigen uitsluitend
+geïsoleerde kopieën van de uitvoerders; de repositorybron blijft tijdens metingen
+vast. Bewijs: `.release/cure/loaded-source-before.tap` en `loaded-source-after.tap`.
+
+Dit is een controle op de levensduur van deze drie geladen modules. Het is geen
+attestatie tegen een vijandige host, gemanipuleerde moduleloader of wijziging die
+tussen controles wordt aangebracht en teruggedraaid. De volledige transitieve
+afhankelijkheidssluiting is hiermee niet opnieuw gekwalificeerd. Onafhankelijke
+beoordeling en de resterende CURE-vermogens blijven afzonderlijk nodig.

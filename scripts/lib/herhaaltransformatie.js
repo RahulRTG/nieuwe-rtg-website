@@ -11,6 +11,8 @@ const { createHash } = require('node:crypto');
 const { boom } = require('./ci-beleidsgrens');
 const { vergelijk, budgetControle } = require('./herhaalvergelijking');
 const hash = x => createHash('sha256').update(x).digest('hex');
+// CommonJS bewaart geladen code; een latere schijfversie is niet die uitvoerder.
+const uitvoerderHash = hash(fs.readFileSync(__filename));
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const tekst = x => typeof x === 'string' && x.trim().length > 0;
 const regulier = x => !x || (x.type === 'blob' && ['100644', '100755'].includes(x.mode));
@@ -79,7 +81,8 @@ function controleer(root, regel, basis) {
 
 async function voerUit({ root, regel, basis, instrument }) {
   const start = performance.now(), budget = budgetControle(regel?.proef?.budget);
-  const uitvoerderHash = hash(fs.readFileSync(__filename));
+  if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
+    throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const rest = () => {
     const ms = Math.floor(budget.totaalMs - (performance.now() - start));
     if (ms < 10) throw new Error('receptbudget uitgeput');

@@ -7,6 +7,8 @@ const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
 const { vergelijk, budgetControle, oorzaakSignalen } = require('./herhaalvergelijking');
 const hash = x => createHash('sha256').update(x).digest('hex');
+// CommonJS bewaart geladen code; een latere schijfversie is niet die uitvoerder.
+const uitvoerderHash = hash(fs.readFileSync(__filename));
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const zelfdeUitslag = (a, b) => ['garanties', 'maten'].every(soort =>
   Object.keys(a[soort]).every(k => a[soort][k] === b[soort][k]));
@@ -77,7 +79,9 @@ function herstelverloop(kolommen) {
 }
 
 async function onderzoek({ root, plan, basis, einde, instrument }) {
-  const start = performance.now(), uitvoerderHash = hash(fs.readFileSync(__filename));
+  const start = performance.now();
+  if (hash(fs.readFileSync(__filename)) !== uitvoerderHash)
+    throw new Error('Geladen meetbron gewijzigd; start een nieuw proces.');
   const commits = reeks(root, plan, basis, einde), metingen = [], kolommen = [];
   const b = budgetControle(plan.budget);
   let reden = null;

@@ -316,3 +316,31 @@ for (const onderscheid of [false, true]) test('oorzaaksignaal uit echte geïsole
   }
   assert.equal(r.onafhankelijkeGoedkeuring, false);
 });
+
+for (const eerderGemeten of [false, true]) test('geladen meetbron verandert voor volgende aanroep: ' + eerderGemeten, async t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-geladen-bron-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  for (const naam of ["herhaalvergelijking", "ci-beleidsgrens"])
+    fs.copyFileSync(path.join(__dirname, '../scripts/lib', naam + '.js'), path.join(dir, naam + '.js'));
+  const bron = path.join(dir, 'herhaalvergelijking.js'), geladen = require(bron), f = fixture(t);
+  if (eerderGemeten) await geladen.vergelijk(f);
+  fs.appendFileSync(bron, '\n// nieuw bronbeeld na module-initialisatie\n');
+  const exec = cp.execFileSync;
+  let gitStappen = 0;
+  t.mock.method(cp, 'execFileSync', (...args) => { gitStappen++; return exec(...args); });
+  await assert.rejects(geladen.vergelijk(f), /Geladen meetbron gewijzigd/,
+    'Verouderde geladen meetbron mag geen proef starten');
+  assert.equal(gitStappen, 0, 'Bronweigering gaat vooraf aan Git en kandidaatopbouw');
+  t.mock.restoreAll();
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+  assert.equal(f.git('status', '--porcelain'), '');
+  if (eerderGemeten) {
+    const child = cp.spawnSync(process.execPath, ['-e',
+      "require(process.argv[1]).vergelijk(JSON.parse(process.argv[2])).then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e);process.exitCode=1;})",
+      bron, JSON.stringify(f)], { encoding: 'utf8', timeout: 30000 });
+    assert.equal(child.status, 0, child.stderr);
+    const r = JSON.parse(child.stdout);
+    assert.equal(r.oordeel.stand, 'VOORSTEL');
+    assert.equal(r.uitvoerderHash, require('node:crypto').createHash('sha256').update(fs.readFileSync(bron)).digest('hex'));
+  }
+});

@@ -1426,3 +1426,36 @@ acht rood en opnieuw 28 groen op, zonder skips of timeouts. De bron, toets,
 runtime en meting zijn gebonden in `MUTATIES.json` en
 `../cure-secret-read-proof/`. Deze meting is een instrumentproef, geen
 onafhankelijke goedkeuring van CURE.
+
+
+## Actuele architectuurinvoer en gecontroleerd niet-verwijderen
+
+De heraudit op `83c0b241c` vond 2124 gewijzigde invoeren voor SYMBOLEN en
+3178 voor AANROEPGRAAF. Beide bestaande registers zijn in een geïsoleerde
+worktree opnieuw opgebouwd via hun bestaande producenten, met invoersporen;
+KERNHERKOMST is vóór de aanroepgraaf opnieuw gemeten. Geen nieuwe graaf,
+parser, norm of runtime is toegevoegd. Dezelfde resultaten zijn geïntegreerd
+op `e2ab8272e` en daar opnieuw op versheid gecontroleerd: beide actueel.
+
+De symboolmeting leest 6883 van 7224 bestanden: 33612 symbolen en 11038
+require-kanten. De 341 niet-gelezen bestanden zijn bundelfragmenten, geen
+weggeschreven parsefouten. De aanroepgraaf meet 216810 aanroepen en 38891
+kanten in 5673 serverbestanden; 158404 aanroepen blijven niet herleid en
+125 doelen zijn niet vast te stellen. Die onbekenden blijven zichtbaar.
+Dit is een actuele statische inventaris, geen volledig semantisch begrip.
+ROUTEBRON, ontbrekende TOETSROUTES en overige registers met onbekende
+versheid zijn hiermee niet gekwalificeerd.
+
+De bestaande keuring meldt nul `stuk`, drie `scheef` en 347 `beter`-signalen.
+Twee `scheef`-signalen betreffen de expliciete Care-adapters `health-vault.js`
+en `intakecommit.js`. Hun bron, testgebruik en `docs/care.md` tonen een
+expliciete aansluiting zonder productiebedrading: geen bewijs dat verwijdering
+veilig is. Het derde betreft de omvang van `server/server.js`, door README
+bewust ongedeeld gehouden wegens volgordegevoelige bedrading. Geen van deze
+signalen leidt daarom automatisch tot codeverwijdering of consolidatie.
+
+53 gecombineerde architectuur-, preflight- en instrumenttoetsen slagen zonder
+skips na integratie. Bronnen, aantallen en het niet-wijzigen-oordeel staan in
+`.release/cure/intelligence-assessment.json`; de proefuitvoer staat in
+`intelligence-integrated-tests.tap`. Dit kwalificeert de gebruikte invoer en
+begrensde controles, niet alle 22 CURE-vermogens of onafhankelijke goedkeuring.

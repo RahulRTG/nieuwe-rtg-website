@@ -609,7 +609,7 @@ const notities = require('./kern/notities').maakNotities({
    de kern in opzet/kernlaag1.js, en dit staat daarboven. Dezelfde vorm als
    `comm: () => kern.comm` daar. */
 const vertegenwoordiging = require('./kern/vertegenwoordiging').maakVertegenwoordiging({
-  db, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan,
+  db, notify, save, bijeen, inBundel, crypto, schoon, keyVanCodenaam, codenaamVan,
   volwassen: (handle) => kern.volwassen(handle),
   /* En de STAND erbij, niet alleen de poort. Het jeugdbestuur moet onderscheid
      maken tussen "niet volwassen" en "bewezen minderjarig", en dat verschil zit

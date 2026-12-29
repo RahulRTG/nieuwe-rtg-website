@@ -167,6 +167,11 @@ test('een object, een gezelschap per dag; en de piekregel houdt augustus eerlijk
 });
 
 test('uitstappen zonder wachtlijst: terugkoop, kantoor betaalt binnen het venster', async () => {
+  // binnen wat RTG Pay per keer boekt; daarboven: test/assets-uitbetalen.test.js
+  const bureau = (await api('office/login', { code: 'RTG-OFFICE' })).body.token;
+  assert.equal((await api('office/asset/waarde', { assetId: villa.id, waarde: 900000 }, bureau)).status, 200);
+  const saldo = async () => (await api('pay/overzicht', {}, lid)).body.saldo;
+  const voor = await saldo();
   const mijn = (await api('asset/mijn', {}, lid)).body.posities.find(p => p.assetId === villa.id);
   assert.equal(mijn.uitstapWaarde, mijn.ticketWaarde, 'een Asset-ticket = waarde / 300');
   // trap 2: er staat niemand op de wachtlijst, dus het wordt een terugkoopverzoek
@@ -188,6 +193,8 @@ test('uitstappen zonder wachtlijst: terugkoop, kantoor betaalt binnen het venste
   const betaald = await api('office/asset/terugkoop', { verzoekId: bord.terugkoopOpen[0].id }, kantoor);
   assert.equal(betaald.status, 200);
   assert.equal(betaald.body.waarde, mijn.ticketWaarde);
+  assert.equal(await saldo() - voor, mijn.ticketWaarde * 100, 'uitbetaald betekent dat het op de rekening staat');
+  assert.equal((await api('office/asset/waarde', { assetId: villa.id, waarde: villa.waarde }, bureau)).status, 200);
   assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).beschikbaar, 1);
   const na = (await api('asset/mijn', {}, lid)).body.posities.find(p => p.assetId === villa.id);
   assert.equal(na.tickets, 2);
@@ -197,7 +204,7 @@ test('uitstappen zonder wachtlijst: terugkoop, kantoor betaalt binnen het venste
   assert.equal((await api('asset/uitstap', { ticketId: 'bestaat-niet' }, lid)).status, 404);
 });
 
-test('uitstappen met wachtlijst: directe overdracht, koper betaalt de 5% naar de poolkas', async () => {
+test('uitstappen met wachtlijst: kan de wachtende niet betalen, dan verhuist er niets en koopt RTG terug', async () => {
   // het lid koopt het vrijgevallen ticket weer in (pool weer vol)
   const vers = (await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id);
   const k = await koop(lid, 'rtg', { assetId: villa.id, smaak: 'asset', aantal: 1, akkoord: true });
@@ -206,15 +213,14 @@ test('uitstappen met wachtlijst: directe overdracht, koper betaalt de 5% naar de
   assert.equal((await api('asset/wachtlijst', { assetId: villa.id }, zakelijk)).status, 200);
   assert.equal((await api('asset/wachtlijst', { assetId: villa.id }, zakelijk)).status, 409);
   assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).wachtenden, 1);
-  // trap 1: de uitstapper matcht direct met de wachtende koper
+  // de wachtende heeft geen saldo: het ticket gaat dus niet gratis naar hem toe
+  const voor = (await api('asset/mijn', {}, zakelijk)).body.posities.find(p => p.assetId === villa.id).asset;
   const uit = await api('asset/uitstap', { ticketId: k.body.ticketIds[0] }, lid);
   assert.equal(uit.status, 200);
-  assert.equal(uit.body.soort, 'overdracht');
+  assert.equal(uit.body.soort, 'terugkoop-aangevraagd');
   assert.equal(uit.body.waarde, vers.ticketWaarde);
-  // het ticket is nu van de koper, de wachtlijst is leeg
-  const koperPos = (await api('asset/mijn', {}, zakelijk)).body.posities.find(p => p.assetId === villa.id);
-  assert.ok(koperPos && koperPos.asset >= 1, 'de koper heeft het Asset-ticket');
-  assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).wachtenden, 0);
+  assert.equal((await api('asset/mijn', {}, zakelijk)).body.posities.find(p => p.assetId === villa.id).asset, voor);
+  assert.equal((await api('assets', {}, lid)).body.assets.find(a => a.id === villa.id).wachtenden, 1, 'hij blijft op de lijst staan');
 });
 
 test('bedenktijd: herroepen na betaling heet pas terugbetaald als de bank het bevestigt', async () => {

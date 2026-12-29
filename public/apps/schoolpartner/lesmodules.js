@@ -56,7 +56,7 @@ window.SPart.lesmodules = function () {
   function inhoud(vers) {
     var s = q('stSoort').value;
     // een opdracht die u zojuist klaarzette, moet hier meteen te kiezen zijn
-    if (KEUZE[s] && !vers) return kl('/school/' + s + '/lijst').then(function (r) { neem(s, r.body); if (q('stSoort').value === s) inhoud(true); });
+    if (KEUZE[s] && !vers) return kl(s === 'tekst' ? '/school/tekst/lijst' : '/school/' + s + '/lijst').then(function (r) { neem(s, r.body); if (q('stSoort').value === s) inhoud(true); });
     q('stInhoud').innerHTML = s === 'uitleg' ? '<textarea class="ds-schoolschrijf veld" id="stIn" rows="4" maxlength="8000" placeholder="De uitleg zelf" aria-label="De uitleg zelf"></textarea>'
       : s === 'link' ? '<input class="veld" id="stIn" type="url" maxlength="500" placeholder="https://" aria-label="Adres">'
       : s === 'doel' ? '<input class="veld" id="stIn" maxlength="80" placeholder="Leerdoel uit de leerlijn, zoals rekenen.g3.optellen-tot-20" aria-label="Leerdoel">'

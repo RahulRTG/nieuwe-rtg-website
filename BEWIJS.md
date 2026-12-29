@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4017 |
 | losse beweringen (`test(...)`) | 27755 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 925 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3655 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3657 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 129 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -1504,7 +1504,7 @@ toets omvalt.
 | `ledenladder.test.js` | 3 | gezakt op `liegpoort /api/` | DE LEDENLADDER -- van RTG Pass naar Lifestyle, en wat daar dan achter zit. WAAROM DIT DE BELANGRIJKSTE OPENSTAANDE WAS Dit huis is een membership-platform. |
 | `ledenprofiel-leeszuiver.test.js` | 6 | gezakt op `optie-uit#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `ledenregister.test.js` | 7 | gezakt op `===->!==#0` | Ledenregister (kern/ledenregister.js): leden op codenaam, gesplitst per stad/land/alfabet/geslacht en pas, met de omzet per pas en de 30%- foundationsplit (20% lokaal, 10% RTF). Draai: npm test |
-| `ledenvoordeel.test.js` | 5 | -- | HET LEDENVOORDEEL IS VAN DE ZAAK (server/kern/ledenvoordeel.js). De beweringen die ertoe doen: - zonder keuze van de zaak is er geen korting, en alleen haar manager kiest; - de getoonde prijs is de berekende prijs is... |
+| `ledenvoordeel.test.js` | 5 | gezakt op `liegpoort /api/` | HET LEDENVOORDEEL IS VAN DE ZAAK (server/kern/ledenvoordeel.js). De beweringen die ertoe doen: - zonder keuze van de zaak is er geen korting, en alleen haar manager kiest; - de getoonde prijs is de berekende prijs is... |
 | `leeg-ds.test.js` | 4 | gezakt op `browser-export-weg#0` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `leerfabric.test.js` | 15 | gezakt op `&&->||#0` | De Learning Fabric: de structuur waar elk vak op draait. Een leerdoel is hier niet langer een naam met een zin uitleg, maar een knoop in een graaf: hij weet wat eronder ligt (vereist), hij kan zichzelf op meer dan... |
 | `leerhuis-bouwtraject.test.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
@@ -3709,7 +3709,7 @@ toets omvalt.
 | `laatstedrie.e2e.js` | 1 | geen bronmutatie mogelijk | De laatste drie schermen zonder eigen toets: RTG Camera, RTG Eye en het tweede scherm. WAAROM DEZE DRIE OVERBLEVEN, en waarom dat geen toeval is: twee ervan vragen de CAMERA (`getUserMedia`) en de derde is een tweede... |
 | `lab-pro-ds.e2e.js` | 1 | gezakt op `liegpoort /api/` | De professionele laag van het Onderzoekslab gebruikt de centrale Design System-owner. Deze schermproef bewaakt de grens die een broncontrole niet kan bewijzen: de echte pagina laadt het component, tekent de KPI's en... |
 | `ledenschermen.e2e.js` | 3 | gezakt op `liegpoort /api/` | DE LEDENSCHERMEN: WAT HET HUIS OVER ZICHZELF ZEGT. Achttien schermen uit de lijst van TAKEN 4.9, en ze hebben iets gemeen dat de andere groepen niet hebben: ze staan het dichtst bij het lid, en juist daar doet dit... |
-| `ledenvoordeel.e2e.js` | 1 | -- | HET LEDENVOORDEEL OP HET SCHERM: de manager kiest het in de zaak-app, het lid ziet de lagere prijs op de kaart, en het kantoor leest wie meedoet. De som zelf staat in test/ledenvoordeel.test.js. |
+| `ledenvoordeel.e2e.js` | 1 | gezakt op `liegpoort /api/` | HET LEDENVOORDEEL OP HET SCHERM: de manager kiest het in de zaak-app, het lid ziet de lagere prijs op de kaart, en het kantoor leest wie meedoet. De som zelf staat in test/ledenvoordeel.test.js. |
 | `leegtemeting.e2e.js` | 1 | gezakt op `&&->||#0` | DE LEEGTE-METING, IN EEN ECHTE DOM. scripts/mobielkeuring.js beweert iets simpels: "dit scherm past, rendert, en toont een mens toch niets". |
 | `leerhuis-scherm.e2e.js` | 1 | gezakt op `liegpoort /api/` | MIJN LEERHUIS IN EEN ECHTE BROWSER (ACADEMY.md, fase B-UI). test/leerhuis-routes.test.js bewijst de deur, niet het scherm. |
 | `leerhuis-trainer.e2e.js` | 1 | gezakt op `liegpoort /api/` | LEERHUIS: DE TRAINER AAN HET WERK, IN EEN ECHTE BROWSER (ACADEMY.md, fase B-UI). test/leerhuis-grenzen.test.js toets 23 bewijst dat de trainercockpit de vaardigheden van het leerpad noemt en alleen OF er een... |

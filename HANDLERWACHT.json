@@ -1,7 +1,7 @@
 {
  "stempel": {
-  "op": "2026-12-29T11:02:05.476Z",
-  "commit": "ff81a67a",
+  "op": "2026-12-29T11:09:13.941Z",
+  "commit": "e8d654c3",
   "boomVuil": false,
   "boomAnders": 0,
   "instrument": "scripts/handlerwacht.js",
@@ -5706,6 +5706,7 @@
     "server/betaal/connect",
     "server/betaal/uitbetaalgate.json",
     "server/config",
+    "server/data",
     "server/db",
     "server/db/tx",
     "server/foundation",
@@ -6061,6 +6062,9 @@
     },
     {
      "pad": "server/config"
+    },
+    {
+     "pad": "server/data"
     },
     {
      "pad": "server/db"

@@ -163,7 +163,7 @@ test('een heel trage betaling die is ingehaald: de bon blijft betaald, en er is 
   const k = await winkel(t), code = await k.code();
   let door, eersteHangt = new Promise(ja => { k.stuk.tussen = () => { k.stuk.tussen = null; ja(); return new Promise(r => { door = r; }); }; });
   const traag = k.koop(code);
-  await eersteHangt;
+  await Promise.race([eersteHangt, traag]); assert.ok(door, 'de eerste betaling loopt nog');
   k.kas.klok.t += LEASE_MS + 1000;
   const tweede = await k.koop(code);
   assert.equal(tweede.status, 200);

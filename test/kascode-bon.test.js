@@ -53,7 +53,8 @@ test('wie ingehaald wordt, hoort de uitkomst en niet "ongeldig"', async () => {
   const o = await opzet();
   let door; const staat = new Promise(ja => { o.w.stuk.tussen = () => { o.w.stuk.tussen = null; ja(); return new Promise(r => { door = r; }); }; });
   const traag = o.int();
-  await staat; o.later();
+  await Promise.race([staat, traag]); assert.ok(door, 'de eerste betaling loopt nog');
+  o.later();
   const tweede = await o.int();
   door();
   const eerste = await traag;

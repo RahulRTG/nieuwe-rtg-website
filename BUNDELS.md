@@ -532,7 +532,7 @@ omlaag.
 
 ## `apps/rtgschool/leer.js`
 
-`public/apps/rtgschool/leer/` -- 4 delen, 386 regels in de delen
+`public/apps/rtgschool/leer/` -- 4 delen, 387 regels in de delen
 
 | deel | onderwerp |
 |---|---|

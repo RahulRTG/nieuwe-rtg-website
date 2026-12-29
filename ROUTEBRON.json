@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T04:22:46.506Z",
-  "commit": "51f631af2",
+  "op": "2026-12-29T05:32:53.864Z",
+  "commit": "7fd212140",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -2034,6 +2034,8 @@
     "server/kern/leerstof-lijn.js",
     "server/kern/leerstof-nakijk.js",
     "server/kern/leerstof-officieel.js",
+    "server/kern/leerstof-peiling.js",
+    "server/kern/leerstof-startpunt.js",
     "server/kern/leerstof-taalvorm.js",
     "server/kern/leerstof-vervolg.js",
     "server/kern/leerstof-vinger.js",
@@ -7035,9 +7037,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5815,
+  "routerRoutes": 5819,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5811,
+  "routerRoutesMetBestand": 5815,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7045,9 +7047,9 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 786,
+  "alleenRouter": 790,
   "alleenBron": 335,
-  "toetsbaarPct": 86.5
+  "toetsbaarPct": 86.4
  },
  "verschillen": [],
  "alleenRouterVoorbeeld": [
@@ -8802,6 +8804,8 @@
   "POST /api/leerstof/nakijken/stuk",
   "POST /api/leerstof/oefen",
   "POST /api/leerstof/pad",
+  "POST /api/leerstof/peiling",
+  "POST /api/leerstof/peiling-antwoord",
   "POST /api/leerstof/vakken",
   "POST /api/les/antwoord",
   "POST /api/les/apps",
@@ -10793,6 +10797,8 @@
   "POST /api/rtf/leerling/oefen",
   "POST /api/rtf/leerling/pad",
   "POST /api/rtf/leerling/paspoort",
+  "POST /api/rtf/leerling/peiling",
+  "POST /api/rtf/leerling/peiling-antwoord",
   "POST /api/rtf/leerling/vakken",
   "POST /api/rtf/leren/herhaal",
   "POST /api/rtf/leren/herhaal-antwoord",
@@ -22677,13 +22683,13 @@
   {
    "route": "POST /api/leerstof/examen",
    "bestand": "server/routes/leerstof.js",
-   "regel": 26,
+   "regel": 30,
    "samengesteld": false
   },
   {
    "route": "POST /api/leerstof/examen-antwoord",
    "bestand": "server/routes/leerstof.js",
-   "regel": 27,
+   "regel": 31,
    "samengesteld": false
   },
   {
@@ -22732,6 +22738,18 @@
    "route": "POST /api/leerstof/pad",
    "bestand": "server/routes/leerstof.js",
    "regel": 14,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/leerstof/peiling",
+   "bestand": "server/routes/leerstof.js",
+   "regel": 27,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/leerstof/peiling-antwoord",
+   "bestand": "server/routes/leerstof.js",
+   "regel": 28,
    "samengesteld": false
   },
   {
@@ -34689,7 +34707,7 @@
   {
    "route": "POST /api/rtf/leerling/advies",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 68,
+   "regel": 70,
    "samengesteld": false
   },
   {
@@ -34707,13 +34725,13 @@
   {
    "route": "POST /api/rtf/leerling/bijles/gesprek",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 69,
+   "regel": 71,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/bijles/vraag",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 70,
+   "regel": 72,
    "samengesteld": false
   },
   {
@@ -34725,13 +34743,13 @@
   {
    "route": "POST /api/rtf/leerling/examen",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 66,
+   "regel": 68,
    "samengesteld": false
   },
   {
    "route": "POST /api/rtf/leerling/examen-antwoord",
    "bestand": "server/routes/rtfleerling.js",
-   "regel": 67,
+   "regel": 69,
    "samengesteld": false
   },
   {
@@ -34786,6 +34804,18 @@
    "route": "POST /api/rtf/leerling/paspoort",
    "bestand": "server/routes/rtfleerling.js",
    "regel": 52,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtf/leerling/peiling",
+   "bestand": "server/routes/rtfleerling.js",
+   "regel": 66,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/rtf/leerling/peiling-antwoord",
+   "bestand": "server/routes/rtfleerling.js",
+   "regel": 67,
    "samengesteld": false
   },
   {

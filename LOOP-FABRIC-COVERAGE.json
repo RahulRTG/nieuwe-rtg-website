@@ -12,8 +12,8 @@
   },
   "measured": {
     "capabilities": 229,
-    "routes": 5811,
-    "mutationContracts": 5682,
+    "routes": 5815,
+    "mutationContracts": 5686,
     "screens": 330
   },
   "classifications": [
@@ -10542,9 +10542,9 @@
         "/api/rtf"
       ],
       "behaviourEvidence": {
-        "routeCount": 270,
-        "mutationRoutes": 269,
-        "declaredMutationSemantics": 115,
+        "routeCount": 272,
+        "mutationRoutes": 271,
+        "declaredMutationSemantics": 117,
         "sourceFileCount": 26,
         "kernelDependencyCount": 99,
         "screenCount": 29,
@@ -24023,9 +24023,9 @@
         "/api/leerstof"
       ],
       "behaviourEvidence": {
-        "routeCount": 13,
-        "mutationRoutes": 13,
-        "declaredMutationSemantics": 5,
+        "routeCount": 15,
+        "mutationRoutes": 15,
+        "declaredMutationSemantics": 7,
         "sourceFileCount": 2,
         "kernelDependencyCount": 0,
         "screenCount": 2,
@@ -32695,9 +32695,9 @@
         "/api/rtf/leerling"
       ],
       "behaviourEvidence": {
-        "routeCount": 18,
-        "mutationRoutes": 18,
-        "declaredMutationSemantics": 0,
+        "routeCount": 20,
+        "mutationRoutes": 20,
+        "declaredMutationSemantics": 2,
         "sourceFileCount": 1,
         "kernelDependencyCount": 46,
         "screenCount": 3,

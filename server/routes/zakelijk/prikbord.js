@@ -102,7 +102,8 @@ module.exports = (zctx) => {
     const past = (k) => (!soort || k.soort === soort) &&
       (!q || [k.titel, k.omschrijving, k.plaats, (k.skills || []).join(' '), k.naam].join(' ').toLowerCase().includes(q));
     const leden = Z().kansen
-      .filter(k => (k.open || k.key === mij) && past(k))
+      .filter(k => (k.open || k.key === mij) && past(k) && !blokkade.tussen(mij, k.key))
+      .map(k => ({ ...k, reacties: k.reacties.filter(r => !blokkade.tussen(mij, r.key)) }))
       .map(k => ({ id: k.id, bron: 'lid', soort: k.soort, titel: k.titel, omschrijving: k.omschrijving,
         plaats: k.plaats, skills: k.skills || [], naam: k.naam, kop: k.kop, key: k.key, at: k.at,
         open: k.open, vanMij: k.key === mij,
@@ -124,7 +125,7 @@ module.exports = (zctx) => {
     const p = mijnProfiel(req);
     if (!p) return res.status(409).json({ error: 'Maak eerst je zakelijke profiel aan.', needProfiel: true });
     const k = Z().kansen.find(x => x.id === String(req.body.id || ''));
-    if (!k) return res.status(404).json({ error: 'Kans niet gevonden.' });
+    if (!k || blokkade.tussen(p.key, k.key)) return res.status(404).json({ error: 'Kans niet gevonden.' });
     if (!k.open) return res.status(409).json({ error: 'Deze kans is al gesloten.' });
     if (k.key === p.key) return res.status(400).json({ error: 'Dit is je eigen kans.' });
     const tekst = schoon(req.body.tekst, 300);

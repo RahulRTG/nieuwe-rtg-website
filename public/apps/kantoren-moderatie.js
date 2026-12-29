@@ -24,9 +24,10 @@ window.RTGModeratie = function (o) {
       (m.eerderBesluit ? ' · eerder beoordeeld: ' + esc(m.eerderBesluit) : '') +
       (m.tekst ? '<p class="stil">' + esc(m.tekst) + '</p>' : '') +
       (m.redenen && m.redenen.length ? '<p class="stil">Opgegeven reden: ' + m.redenen.map(esc).join(' · ') + '</p>' : '') +
-      '<div class="taakrij">' +
-        '<input class="veld h-flex1" maxlength="300" data-modreden="' + k + '" ' +
-          'placeholder="Wat zag u en waarom beslist u zo? (verplicht, ten minste tien tekens)">' + knoppen +
+      // de reden op een eigen regel: naast twee knoppen past er op een telefoon geen zin in
+      '<input class="veld" maxlength="300" data-modreden="' + k + '" aria-label="Reden van uw besluit" ' +
+        'placeholder="Uw reden, minstens tien tekens">' +
+      '<div class="taakrij">' + knoppen +
       '</div></div>';
   }
 

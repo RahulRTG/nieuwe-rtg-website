@@ -121,7 +121,8 @@ test('het Genootschap: je blijft allebei lid, maar ziet elkaars berichten niet; 
 
 test('het zakelijke prikbord: niet in de feed, geen like, geen reactie', async () => {
   const db = { data: {} };
-  const z = { profielen: { [A]: { key: A, naam: 'Anna' }, [B]: { key: B, naam: 'Bram' } }, kansen: [],
+  const z = { profielen: { [A]: { key: A, naam: 'Anna' }, [B]: { key: B, naam: 'Bram' } }, kansen: [{ id: 'k1', key: A, naam: 'Anna', soort: 'opdracht', titel: 'Fotograaf gezocht', open: true, at: '2026-12-29T09:00:00.000Z',
+      reacties: [{ naam: 'Bram', key: B, tekst: 'Ik kan', at: '2026-12-29T09:05:00.000Z' }] }],
     posts: [{ id: 'p1', key: A, naam: 'Anna', kop: '', tekst: 'Wij zoeken een partner.', at: '2026-12-29T09:00:00.000Z', likes: [],
       reacties: [{ naam: 'Bram', key: B, tekst: 'Interessant', at: '2026-12-29T09:05:00.000Z' }] }] };
   const routes = new Map();
@@ -138,6 +139,12 @@ test('het zakelijke prikbord: niet in de feed, geen like, geen reactie', async (
   assert.equal((await roep('/api/zakelijk/feed', C)).body.posts[0].reacties.length, 1);
   assert.equal((await roep('/api/zakelijk/like', B, { id: 'p1' })).status, 404);
   assert.equal((await roep('/api/zakelijk/reactie', B, { id: 'p1', tekst: 'Hallo?' })).status, 404);
+  // en het kansenbord ernaast
+  assert.deepEqual((await roep('/api/zakelijk/kansen', B)).body.kansen, [], 'ook haar kans ziet hij niet meer');
+  const haar = (await roep('/api/zakelijk/kansen', A)).body.kansen[0];
+  assert.deepEqual([haar.reacties, haar.reactiesTotaal], [[], 0]);
+  assert.equal((await roep('/api/zakelijk/kans/reageer', B, { id: 'k1', tekst: 'Nog steeds' })).status, 404);
   blok(db, false);
+  assert.equal((await roep('/api/zakelijk/kansen', B)).body.kansen[0].reacties.length, 1);
   assert.equal((await roep('/api/zakelijk/like', B, { id: 'p1' })).status, 200);
 });

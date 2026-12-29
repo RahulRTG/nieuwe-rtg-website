@@ -38,7 +38,11 @@ stapreferenties, late budgetcheck en ongebruikte optiesvariabele verwijderd.
 Geen nieuwe laag, register of bevoegdheid. Gerichte bronmutatie op `47766a5a8`
 gevangen: een verdwenen afhankelijkheid laat compiler én plantool falen.
 Baseline en herstelrun groen, nul skips; bewijs via MUTATIES.json in
-`../rahul-mutation-evidence-planinvoer`. Voorbereiding volgt.
+`../rahul-mutation-evidence-planinvoer`. Normcontrole op `2687d0ce3` groen,
+zonder normwijziging. Volledige lokale voorbereiding kon niet starten: het
+gedeelde hostslot is in gebruik door een andere actieve RTG-werkboom. Het slot
+is niet omzeild. Deze kandidaat is dus nog niet volledig lokaal VOORBEREID;
+remote CI en releasekwalificatie blijven open. Log: planinvoer-ready.log.
 
 ### Geen bestaansinformatie over andermans voorstel — vervolg op f61690195
 

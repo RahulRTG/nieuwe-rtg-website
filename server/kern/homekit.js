@@ -8,19 +8,27 @@
      als het lid hem bewaart, en doet pas iets als het lid hem start
    - SLOTEN gaan nooit mee in een scene en nooit via de AI: een deur van
      het slot halen is altijd een eigen, losse tik van het lid zelf
-   Elke woning start met een nette demo-inrichting; alles per lid bewaard. */
+   In Magnaat Test staat er een voorbeeldhuis. Een echt lid begint met een leeg
+   huis: er komt pas een apparaat bij als hij een aangesloten merk verbindt. */
 
 const { KAMERS, BASIS, DEMO_SCENES } = require('./homekit-data');
+const { demoAan } = require('./demostand');
 const { isAiVrij, werkkaart } = require('../lib/ai-vrij');
 module.exports = ({ db, save, crypto, schoon, anthropic }) => {
   const eigen = require('./eigencollectie')({ db, domein: 'kern/homekit', bezit: { homekit: 'kaart' } });
   const H = () => eigen.bak('homekit');
   // lezen zonder scheppen -- zie kijk() in kern/eigencollectie.js
-  const woningLees = (key) => eigen.kijk('homekit')[key] || null;
+  const VOORBEELD = new Set(BASIS.map(a => a.id));
+  const echt = (w) => {
+    if (w && !demoAan() && w.apparaten.some(a => VOORBEELD.has(a.id))) w.apparaten = w.apparaten.filter(a => !VOORBEELD.has(a.id));
+    return w;
+  };
+  const begin = () => ({ apparaten: demoAan() ? JSON.parse(JSON.stringify(BASIS)) : [], scenes: [] });
+  const woningLees = (key) => echt(eigen.kijk('homekit')[key] || null);
   const woningVan = (key) => {
     const h = H();
-    if (!h[key]) { h[key] = { apparaten: JSON.parse(JSON.stringify(BASIS)), scenes: [] }; save(); }
-    return h[key];
+    if (!h[key]) { h[key] = begin(); save(); }
+    return echt(h[key]);
   };
 
   function overzicht(key) {
@@ -85,14 +93,14 @@ module.exports = ({ db, save, crypto, schoon, anthropic }) => {
           Object.keys(wens).some(k => !['opdracht', 'sceneId'].includes(k))) {
         return { status: 422, error: 'Kies uitsluitend een van de zes vaste scènes; vrije invoer hoort niet bij deze opdracht.' };
       }
-      const w = woningLees(key) || { apparaten: BASIS };
+      const w = woningLees(key) || begin();
       const standen = schoonStanden(w, d.standen);
       if (!Object.keys(standen).length) return { status: 422, error: 'Geen passende geregistreerde apparaten voor deze scène.' };
       return {
         status: 200, ai: false, handmatig: false, modus: 'afgebakend-automatisch',
         bron: 'homekit-vaste-scenes-v1', sceneId: d.id, werkkaart: null,
-        simulatie: true, grens: 'Alleen geregistreerde demoapparaatstanden. Geen bevestiging van fysieke aansturing. Bewaren en starten blijven apart; sloten zijn uitgesloten.',
-        voorstel: { naam: d.naam, uitleg: 'Vaste demoapparaatstanden voor ' + d.naam + '. Geen fysieke uitvoering bevestigd.', standen }
+        simulatie: true, grens: 'Alleen de standen die RTG onthoudt. Geen bevestiging van fysieke aansturing. Bewaren en starten blijven apart; sloten zijn uitgesloten.',
+        voorstel: { naam: d.naam, uitleg: 'Vaste apparaatstanden voor ' + d.naam + '. Geen fysieke uitvoering bevestigd.', standen }
       };
     }
     const q = schoon(String(wens || ''), 200);

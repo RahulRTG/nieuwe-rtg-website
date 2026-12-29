@@ -6,11 +6,11 @@
    - het merk: ELK RTG-partnermerk kan zich aanmelden via de leverancier-API
      (naam + apparaten) en staat dan meteen tussen de merken; RTG kan een
      merk altijd pauzeren via de regie.
-   De demo-merken zijn eigen, fictieve namen (merkregel: nooit echte merken
-   als bevestigde partners opvoeren). Sloten van welk merk dan ook volgen
+   De tien voorbeeldmerken zijn bedacht en bestaan alleen in Magnaat Test. Sloten van welk merk dan ook volgen
    dezelfde vaste regel: nooit in een scene, nooit via de AI. */
 
-// de aangesloten demo-merken: samen dekken ze alle elektronica in huis
+const { demoAan } = require('./demostand');
+// de voorbeeldmerken van Magnaat Test
 const MERKEN_SEED = [
   { id: 'lumo', naam: 'LUMO', soort: 'Verlichting', icon: 'thema', uitleg: 'Slimme lampen en strips voor elke kamer.',
     apparaten: [{ naam: 'Lichtstrip', kamer: 'Woonkamer', soort: 'lamp', icon: 'balans', stand: { aan: false, dim: 50 } },
@@ -49,7 +49,16 @@ const SOORTEN_OK = ['lamp', 'klimaat', 'audio', 'gordijn', 'stekker', 'tv', 'slo
 
 module.exports = ({ db, save, schoon }) => {
   const M = () => {
-    if (!db.data.homeMerken) { db.data.homeMerken = JSON.parse(JSON.stringify(MERKEN_SEED)); save(); }
+    if (!db.data.homeMerken) { db.data.homeMerken = demoAan() ? JSON.parse(JSON.stringify(MERKEN_SEED)) : []; save(); }
+    if (!demoAan() && db.data.homeMerken.some(m => !m.partner)) {   // een oude testdatabase: de bedachte merken en hun apparaten gaan weg
+      const weg = new Set(db.data.homeMerken.filter(m => !m.partner).map(m => m.id));
+      db.data.homeMerken = db.data.homeMerken.filter(m => m.partner);
+      for (const w of Object.values(db.data.homekit || {})) {
+        w.apparaten = w.apparaten.filter(a => !weg.has(a.merk));
+        w.merken = (w.merken || []).filter(id => !weg.has(id));
+      }
+      save();
+    }
     return db.data.homeMerken;
   };
   const woning = (key) => (db.data.homekit || {})[key] || null;

@@ -19,7 +19,7 @@ const ARTERIE = 3;                                               // elke 3e lijn
 const V_HOOFD = 22, V_STAD = 11;                                 // m/s (~80 / ~40 km/h)
 const MODI = { __proto__: null, auto: 13.9, ev: 13.9, fiets: 4.4, lopen: 1.4 };  // terugval-ETA per m/s
 const LANGS_M = 450;                                             // "langs de route" straal
-// de eigen POI-lagen: tankstations, laadpalen en civiele loketten rond Ibiza
+// bedachte tankstations, laadpalen en loketten rond Ibiza: alleen voor Magnaat Test
 const POI = {
   tank: [
     { naam: 'Repostar Vila', lat: 38.909, lng: 1.421 },

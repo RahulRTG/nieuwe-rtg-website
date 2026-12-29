@@ -1,5 +1,6 @@
 /* De Overheid (kern/overheid.js): de landelijke laag naast de gemeente. Zes
    pijlers voor inwoners, ondernemers en rijksambtenaren. Draai: npm test */
+process.env.RTG_MAGNAAT_TEST = '1';   // deze toets rekent op de voorbeeldwereld
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

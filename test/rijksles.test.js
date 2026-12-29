@@ -70,11 +70,16 @@ test('3. de Lesmaker: een leraar maakt een les en vindt apps uit de bibliotheken
   assert.ok(les.body.code && les.body.leraarToken);
   assert.ok(les.body.les.vragen.length >= 3, 'de les heeft een quiz');
   assert.ok(les.body.les.uitleg.length > 50, 'de les heeft echte uitleg');
+  assert.match(les.body.les.titel, /tafel/i, 'de les gaat over het onderwerp');
+  for (const v of les.body.les.vragen) assert.equal(new Set(v.opties).size, v.opties.length, 'geen dubbele keuzes: ' + v.v);
+  const geen = await api(base, '/api/les/maak', { onderwerp: 'kwantumchromodynamica', niveau: 'kind' });
+  assert.equal(geen.status, 404, 'zonder les over dit onderwerp verzinnen we er geen');
+  assert.match(geen.body.error, /nog geen eigen les/);
   assert.equal((await api(base, '/api/les/leraar', { code: les.body.code, leraarToken: 'fout' })).status, 403);
 });
 
 test('4. de klas-PDA: kinderen doen mee en zien alleen hun eigen leerstappen', async () => {
-  const les = (await api(base, '/api/les/maak', { onderwerp: 'veilig internet', niveau: 'kind' })).body;
+  const les = (await api(base, '/api/les/maak', { onderwerp: 'tafels', niveau: 'kind' })).body;
   const kim = (await api(base, '/api/les/mee', { code: les.code, naam: 'Kim' })).body;
   const bo = (await api(base, '/api/les/mee', { code: les.code, naam: 'Bo' })).body;
   assert.ok(kim.deelnemerToken && bo.deelnemerToken);
@@ -88,11 +93,12 @@ test('4. de klas-PDA: kinderen doen mee en zien alleen hun eigen leerstappen', a
   const kijk = await api(base, '/api/les/kijk', { code: les.code, naam: 'Kim', deelnemerToken: kim.deelnemerToken });
   assert.ok(kijk.body.les.vraag.opties.length === 4);
   assert.equal(kijk.body.les.vraag.juist, undefined, 'het juiste antwoord lekt nooit naar het kind');
-  // Kim antwoordt goed (demo-les: optie 0), Bo fout; dubbel antwoorden mag niet
-  const ak = await api(base, '/api/les/antwoord', { code: les.code, naam: 'Kim', deelnemerToken: kim.deelnemerToken, keuze: 0 });
+  // Kim antwoordt goed, Bo fout; dubbel antwoorden mag niet
+  const juist = v1.body.les.vragen[0].juist;
+  const ak = await api(base, '/api/les/antwoord', { code: les.code, naam: 'Kim', deelnemerToken: kim.deelnemerToken, keuze: juist });
   assert.equal(ak.body.goed, true);
   assert.equal(ak.body.score, 1, 'één goed antwoord is één leerstap, zonder snelheidsbonus');
-  const ab = await api(base, '/api/les/antwoord', { code: les.code, naam: 'Bo', deelnemerToken: bo.deelnemerToken, keuze: 2 });
+  const ab = await api(base, '/api/les/antwoord', { code: les.code, naam: 'Bo', deelnemerToken: bo.deelnemerToken, keuze: (juist + 1) % 4 });
   assert.equal(ab.body.goed, false);
   assert.equal((await api(base, '/api/les/antwoord', { code: les.code, naam: 'Kim', deelnemerToken: kim.deelnemerToken, keuze: 1 })).status, 400);
   // de leraar ziet keuzes en alfabetische voortgang; daarna sluit hij de les

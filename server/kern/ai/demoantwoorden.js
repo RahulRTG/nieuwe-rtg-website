@@ -117,8 +117,8 @@ function cannedAnswer(q, tier, reis) {
       'Een tafel regel ik via ons netwerk, tegen de normale prijs. Vertel me waar u bent of heen gaat en voor hoeveel personen, dan leg ik het voor.',
       'Een tafel regel ik via ons netwerk, tegen de normale prijs. Vertel me waar je bent of heen gaat en voor hoeveel personen, dan leg ik het voor.');
     if (inAanvraag) return kies(
-      inAanvraag.title + ' staat nog in aanvraag; een partner reageert doorgaans binnen 48 uur en ik bewaak dat. Wilt u dat ik er alvast een alternatief naast leg?',
-      inAanvraag.title + ' staat nog in aanvraag; een partner reageert doorgaans binnen 48 uur en ik bewaak dat. Wil je dat ik er alvast een alternatief naast leg?');
+      inAanvraag.title + ' staat nog in aanvraag; zodra de partner reageert, ziet u dat in uw reisoverzicht. Wilt u dat ik er alvast een alternatief naast leg?',
+      inAanvraag.title + ' staat nog in aanvraag; zodra de partner reageert, zie je dat in je reisoverzicht. Wil je dat ik er alvast een alternatief naast leg?');
     return kies(
       'Voor ' + r.dest + ' leg ik u twee of drie adressen uit ons netwerk voor, tegen normale prijs, en vraag ik de tafel aan zodra u kiest. Voor welke avond en met hoeveel personen?',
       'Voor ' + r.dest + ' leg ik je twee of drie adressen uit ons netwerk voor, tegen normale prijs, en vraag ik de tafel aan zodra je kiest. Voor welke avond en met hoeveel personen?');

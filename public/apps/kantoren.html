@@ -694,6 +694,8 @@
         <span><label for="kHotVan" class="ds-presentatie-veldlabel">Van</label><input id="kHotVan" type="date"></span>
         <span><label for="kHotTot" class="ds-presentatie-veldlabel">Tot</label><input id="kHotTot" type="date"></span>
         <button class="knop stil" id="kHotBoek" type="button">Reserveer</button>
+        <span><label for="kHotAantal" class="ds-presentatie-veldlabel">Kamers van dit type</label><input id="kHotAantal" type="number" min="0" max="200" inputmode="numeric"></span>
+        <button class="knop stil" id="kHotZet" type="button">Aantal opslaan</button>
       </div>
     </div>
     </div>
@@ -1854,6 +1856,12 @@ async function laadAfdHotel(kamerId, kamerNaam){
         '<div class="s-1pv2lmv">' + esc(b.van) + ' → ' + esc(b.tot) + ' · ' + esc(b.soortNaam) + ' · ' + esc(b.voor) + '</div>').join('') + '</div>' : '') +
       '<div class="s-1e3l51k">' + esc(d.verrekening) + '</div>';
   } catch (e) { if (vak.isConnected) vak.innerHTML = '<div class="leeg">' + esc(e.message) + '</div>'; }
+  const zet = $('#kHotZet');
+  if (zet && !zet._b) { zet._b = 1; zet.addEventListener('click', async () => {
+    if ($('#kHotAantal').value === '') return meld('Vul in hoeveel kamers er zijn.');
+    try { await api('afdelingshotel/zet', { kamer: KAMER, kamerSoort: $('#kHotSoort').value, aantal: $('#kHotAantal').value });
+      $('#kHotAantal').value = ''; meld('Aantal kamers opgeslagen.'); laadAfdHotel(KAMER, ''); } catch (e) { meld(e.message); }
+  }); }
   const boek = $('#kHotBoek');
   if (boek && !boek._b) { boek._b = 1; boek.addEventListener('click', async () => {
     try { await api('afdelingshotel/boek', { kamer: KAMER, soort: $('#kHotSoort').value, voor: $('#kHotVoor').value, van: $('#kHotVan').value, tot: $('#kHotTot').value });

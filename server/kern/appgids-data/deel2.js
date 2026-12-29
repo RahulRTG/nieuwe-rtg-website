@@ -12,7 +12,7 @@ module.exports = Object.assign({
   '/apps/woningdossier.html': G('Het woningdossier bewaart contracten, garanties en handleidingen bij elkaar in uw beveiligde RTG-kluis.',
     ['Zoek in uw woningdocumenten', 'Voeg een document rechtstreeks aan de map Woningdossier toe', 'Open Home Kit voor geregistreerde demoapparaten'],
     'Gebruik voor grote bestanden de volledige kluis; documenten worden nooit als openbaar woningprofiel opgeslagen.'),
-  '/apps/home.html': G('RTG Home Kit beheert geregistreerde demoapparaatstanden per kamer, niet bewezen fysieke aansturing.',
+  '/apps/home.html': G('RTG Home Kit beheert de standen van uw gekoppelde apparaten per kamer. Of het apparaat zelf reageert, kan RTG niet bevestigen.',
     ['Bekijk en wijzig geregistreerde standen per kamer', 'Kies een van zes vaste scènes zonder AI; bekijk, bewaar en start afzonderlijk', 'Voeg merkregistraties toe aan de demo-inrichting', 'Alles uit wijzigt demoapparaatstanden; sloten blijven apart'],
     'Een voorstel schrijft niets. Bewaren start niets. Scènes bevatten nooit sloten en bevestigen geen uitvoering door echte apparatuur.'),
   '/apps/juridisch.html': G('Juridisch: de voorwaarden, privacyregels en jouw AVG-rechten, in gewone taal.',

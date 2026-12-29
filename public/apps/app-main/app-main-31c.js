@@ -4,7 +4,6 @@
   /* ---------- Onderweg (live reis) ---------- */
   let liveData = null;
   let liveMode = 'driving';
-  let simTimer = null;
   const RIDE_ST = { 'wacht-op-betaling':'awaiting payment', 'aangevraagd':'requested', 'geaccepteerd':'confirmed', 'onderweg':'on the way', 'aangekomen':'arrived', 'rijdt':'driving', 'aan-boord':'on board', 'gearriveerd':'completed', 'afgerond':'completed', 'geweigerd':'declined' };
   const tRide = s => (lang() === 'en' ? (RIDE_ST[s] || s) : s);
 
@@ -12,7 +11,7 @@
     if (!API.live){ $('#livePanel').innerHTML = ''; return; }
     try { liveData = (await API.call('/live/state')).live; }
     catch (e){ $('#livePanel').innerHTML = ''; return; }
-    if (!liveData || !liveData.active){ stopSim(); renderLiveStart(); }
+    if (!liveData || !liveData.active){ renderLiveStart(); }
     else renderLivePanel();
   }
 

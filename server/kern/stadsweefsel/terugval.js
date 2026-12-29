@@ -102,7 +102,7 @@ module.exports = (ctx) => {
     const nooit = rij.filter(r => !r.geoefendAt).map(r => r.soort);
     return {
       status: 200,
-      kop: 'NOODKAART RTG STAD -- wat doet de stad als dit platform er niet is',
+      kop: 'NOODKAART -- wat doet de stad als dit platform er niet is',
       let_op: 'Dit blad rekent niets uit en heeft geen enkel ander deel van het systeem nodig. Druk hem af: op de dag dat je hem nodig hebt, kun je hem misschien niet opvragen.',
       nooitGeoefend: nooit,
       waarschuwing: nooit.length

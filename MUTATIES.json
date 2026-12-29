@@ -1,11 +1,11 @@
 {
   "stempel": {
-    "op": "2026-12-28T21:03:59.119Z",
-    "commit": "06021b518",
+    "op": "2026-12-29T01:36:40.910Z",
+    "commit": "eca3a8218",
     "boomVuil": false,
     "boomAnders": 1,
     "instrument": "scripts/mutatie.js",
-    "node": "v24.24.0"
+    "node": "v22.24.0"
   },
   "uitleg": "Per toetsbestand: kan hij zakken? Pure toetsen krijgen een bronmutatie in de module die ze laden; servertoetsen krijgen de liegpoort (RTG_LIEG). scherp = de deuren bleven open, dus hij zakte op de INHOUD en niet op de inlog.",
   "grens": "een toets die zakt is bewezen GEVOELIG, niet bewezen GOED -- hij kan op de verkeerde reden zakken. Een toets die groen blijft is niet bewezen waardeloos: de operatoren zijn mechanisch en er zijn fouten die ze niet maken.",
@@ -21377,6 +21377,13 @@
       "gezakt": 9,
       "scherp": "gezakt"
     },
+    "schoolleerlijn.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 5,
+      "scherp": "gezakt"
+    },
     "schoolleerplan.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21391,6 +21398,13 @@
       "gezakt": 17,
       "scherp": "gezakt"
     },
+    "schoolmeelezen.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 3,
+      "scherp": "gezakt"
+    },
     "schoolniveau.test.js": {
       "soort": "server",
       "staat": "gezakt",
@@ -21403,6 +21417,13 @@
       "staat": "gezakt",
       "operator": "liegpoort /api/",
       "gezakt": 1,
+      "scherp": "gezakt"
+    },
+    "schoolopname.test.js": {
+      "soort": "server",
+      "staat": "gezakt",
+      "operator": "liegpoort /api/",
+      "gezakt": 4,
       "scherp": "gezakt"
     },
     "schoolpeiling.test.js": {
@@ -28293,20 +28314,6 @@
       "operator": "===->!==#0",
       "gezakt": 1,
       "geprobeerd": 1
-    },
-    "schoolmeelezen.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 3,
-      "scherp": "gezakt"
-    },
-    "schoolopname.test.js": {
-      "soort": "server",
-      "staat": "gezakt",
-      "operator": "liegpoort /api/",
-      "gezakt": 4,
-      "scherp": "gezakt"
     }
   }
 }

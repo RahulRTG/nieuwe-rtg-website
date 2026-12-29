@@ -79,6 +79,22 @@ function controleer(root, regel, basis) {
   return { patch, na, huidig, behoud };
 }
 
+// Geen aangeleverd rapport vertrouwen: hetzelfde contrast opnieuw uitvoeren.
+async function beproefOorzaak(root, regel, instrument, budget) {
+  const p = regel.oorzaakproef;
+  const lijstGelijk = (a, b) => Array.isArray(a) && Array.isArray(b) && gelijk([...a].sort(), [...b].sort());
+  if (!p || p.basis !== regel.voor || !p.oorzaakproef ||
+      p.oorzaakproef.hypothese !== regel.oorzaak || !Array.isArray(p.kandidaten) ||
+      p.kandidaten.find(k => k?.id === p.oorzaakproef.ingreep)?.commit !== regel.na ||
+      ['commit', 'pad', 'blob'].some(k => p.instrument?.[k] !== regel.proef.instrument?.[k]) ||
+      !lijstGelijk(p.garanties, regel.proef.garanties) || !lijstGelijk(p.maten, regel.proef.maten))
+    throw new Error('Oorzaakproef moet dezelfde voor/na-bron, hypothese, meter, garanties en maten gebruiken.');
+  const bewijs = await vergelijk({ root, plan: { ...p, budget }, basis: regel.voor, instrument });
+  if (!lijstGelijk(bewijs.oorzaakproef.ingreepPaden, regel.paden))
+    throw new Error('Oorzaakproef moet de volledige reparatie-ingreep afdekken.');
+  return bewijs;
+}
+
 async function voerUit({ root, regel, basis, instrument }) {
   const start = performance.now();
   // Recept en geneste proef blijven dezelfde opdracht gedurende alle fasen.
@@ -94,6 +110,17 @@ async function voerUit({ root, regel, basis, instrument }) {
   const { patch, na, huidig, behoud } = controleer(root, regel, basis);
   if (!sha(instrument) || regel.proef?.instrument?.commit !== instrument)
     throw new Error('Meetinstrument moet afzonderlijk zijn vastgezet.');
+  const oorzaakbudget = rest();
+  const oorzaakbewijs = regel.oorzaakproef === undefined ? null : await beproefOorzaak(root, regel, instrument,
+    { ...budget, perProefMs: Math.min(budget.perProefMs, oorzaakbudget), totaalMs: oorzaakbudget });
+  if (oorzaakbewijs && oorzaakbewijs.oorzaakproef.stand !== 'ONDERSTEUND_BINNEN_PROEF') {
+    const duurMs = performance.now() - start;
+    return { formaat: regel.formaat, uitvoerderHash, bronLezer: bronBinding(), regelHash: hash(JSON.stringify(regel)),
+      basis, kandidaat: null, bewijs: null, oorzaakbewijs, duurMs,
+      budget: { ...budget, uitgeput: duurMs >= budget.totaalMs }, stand: 'NIET_TOEPASSEN',
+      reden: 'De opnieuw uitgevoerde oorzaakproef ondersteunt dit recept niet.', onafhankelijkeGoedkeuring: false,
+      herstel: 'Geen reparatiekandidaat gebouwd; oorzaakproeven gebruiken opgeruimde tijdelijke worktrees.' };
+  }
   rest();
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaaltransformatie-'));
   let gemaakt = false, kandidaat;
@@ -130,7 +157,7 @@ async function voerUit({ root, regel, basis, instrument }) {
   const behouden = !uitgeput && (!behoud.paden.length || (bewijs.oordeel.stand !== 'ONVOLDOENDE_BEWIJS' && bewijs.kolommen.length === 2 &&
     bewijs.kolommen.every(k => k.stand === 'GEMETEN' && behoud.garanties.every(g => k.uitslag?.garanties?.[g] === 'PASS'))));
   return { formaat: regel.formaat, uitvoerderHash, bronLezer, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
-    basis, kandidaat, bewijs, duurMs, budget: { ...budget, uitgeput }, retirement: { ...behoud, stand: !behoud.paden.length
+    basis, kandidaat, bewijs, oorzaakbewijs, duurMs, budget: { ...budget, uitgeput }, retirement: { ...behoud, stand: !behoud.paden.length
       ? 'NIET_VAN_TOEPASSING' : behouden ? 'BEHOUDEN' : 'ONVOLDOENDE_BEWIJS' },
     stand: behouden && bronGeldig && bewijs.oordeel.stand === 'VOORSTEL'
       ? 'VOORSTEL' : 'NIET_TOEPASSEN',

@@ -42,7 +42,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 1 | Architectural Intelligence | `scripts/lib/codearchitect.js`, `symbolen.js`, `aanroepgraaf.js`, `impactbereik.js` | Deels: statische relaties en kennisgaten; geen volledig semantisch architectuurbegrip |
 | 2 | Causal Debt Analysis | `scripts/lib/tegenvoorbeeld.js`, `divergentie.js`, `herhaalpakket.js` | Deels: zoeken, krimpen en divergentie voor begrensde proefwerelden; gedeelde veranderpatronen en gecontroleerde vier-variantenproeven ondersteunen begrensd hypotheseonderzoek; algemene oorzaakbevestiging ontbreekt |
 | 3 | Counterfactual Architecture Laboratory | `scripts/herhaalpakket.js`, Git-worktrees | Deels: algemene vergelijking met gepind instrument, tweevoudige stabiliteitsmeting en terughoudendheid toegevoegd; ecosysteembrede en onafhankelijke kwalificatie blijven open |
-| 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden en herbeproeving in isolatie; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
+| 4 | Debt Compiler | Eigen AST-parser, regressietests, patches | Deels: exacte Git-transformaties met bronvoorwaarden, herbeproeving en optioneel opnieuw uitgevoerd, brongebonden oorzaakonderzoek; AST-generalisatie en onafhankelijke regelkwalificatie ontbreken |
 | 5 | Software Immune System | BEWIJSLUS, regressie-, sabotage- en mutatietests | Deels: bekende gevallen; algemene deterministische immuniteitsstap ontbreekt |
 | 6 | Architectural Entropy Control | `keuring.js`, `verstrengeling.js`, `deltapoort.js`, NORM | Deels: meetbare aspecten; geen volledige meting van onnodige complexiteit |
 | 7 | Architectural Time Machine | Git, Proof Envelope-regressiehistorie, herhaalmatrix | Deels: begrensde lineaire historie met opnieuw gemeten garantie- en maatovergangen; mergehistorie en algemeen causaal besluitonderzoek blijven open |
@@ -1248,3 +1248,47 @@ geeft 82 groen / vier rood / 82 groen; de vroege receptcontrole verwijderen geef
 registreert beide bron- en testhashes in `MUTATIES.json`; artefacten staan in
 `../cure-reader-binding-proof/`. Oudere uitvoerdermutaties blijven historische
 metingen en gelden niet automatisch voor deze gewijzigde bronbeelden.
+
+
+### Van oorzaakproef naar herbruikbaar reparatierecept
+
+Een `rtg-herhaaltransformatie-v1`-recept kan nu in `oorzaakproef` een volledig
+bestaand `rtg-herhaalvergelijking-v1`-plan met vier-variantenopzet opnemen.
+De uitvoerder vertrouwt geen aangeleverd oud bewijsrapport: hij voert deze proef
+opnieuw uit vóór kandidaatopbouw. De basis moet `voor` zijn, de ingreep moet
+`na` zijn, de hypothese moet de oorzaakbeschrijving van het recept zijn, en het
+gepinde instrument, de garanties en maten moeten overeenkomen. De volledige
+bronwijziging van de onderzochte ingreep moet exact de receptpaden omvatten;
+een deelpatch erft niet het bewijs voor een grotere reparatie.
+
+Alleen `ONDERSTEUND_BINNEN_PROEF` laat deze extra poort passeren. `WEERLEGD`,
+`UNKNOWN`, instabiliteit of uitgeput budget geeft `NIET_TOEPASSEN`, zonder
+reparatiekandidaat en met de negatieve meting in `oorzaakbewijs`. Daarna blijft
+voor een toegelaten recept de gewone reparatievergelijking verplicht, inclusief
+bronvoorwaarden, gedrag, vijfvoudig retirementbehoud waar vereist en veilige
+opruiming. De oorzaakproef krijgt het resterende oorspronkelijke receptbudget;
+haar eigen planbudget wordt niet als extra budget gebruikt. Ook de latere
+reparatievergelijking krijgt uitsluitend de resterende tijd.
+
+Bestaande recepten zonder deze extra proef blijven begrensde voorstellen en
+rapporteren expliciet `oorzaakbewijs: null`. Een oorzaakbeschrijving alleen is
+geen oorzaakbewijs. De nieuwe koppeling is geen algemene causale kwalificatie,
+AST-generalisatie, optimale kandidaatkeuze, onafhankelijke goedkeuring of
+bevoegdheid tot toepassing in de aanroepende checkout. Het bewijs geldt voor
+het onderzochte broncontrast; gedrag op de actuele receptbasis wordt apart
+opnieuw gemeten.
+
+Twaalf nieuwe tegenproeven falen op de oude code. Met aanvullende grensgevallen
+slagen 196 vergelijkings-, historie-, transformatie-, retirement- en
+semantiektests op Node 26.15.1 zonder skips. De bestaande kleine Git-reproductie
+is opnieuw gebruikt met bytegelijke historische RTG-padmodules, geverifieerd
+tegen hun oorspronkelijke commits. De ondersteunde NUL-hypothese geeft na
+acht oorzaakmetingen en vier reparatiemetingen een voorstel. De strengere,
+weerlegde Unicode-hypothese geeft geen reparatiekandidaat. Bronnen, recepten en
+uitvoer staan in `.release/cure/causal-recipe-real.json`; geen volledige
+historische repositorykwalificatie of productiegegevens.
+
+Schuldreductie: een opgegeven oorzaakproef kan niet meer worden genegeerd.
+Consolidatie: bestaande vergelijking en receptuitvoerder vormen één begrensde
+cyclus zonder nieuwe motor of registratie. Retirement: geen productverwijdering
+binnen deze koppeling; de bestaande verwijdergaranties blijven gelden.

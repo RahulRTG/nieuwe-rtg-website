@@ -293,3 +293,137 @@ for (const vooraf of [false, true]) test('Git-boomlezer gewijzigd voor recept, v
   assert.equal(f.git('status', '--porcelain'), '');
   assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
 });
+
+
+function oorzaakRecept(t, mode = 'ingreep') {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.root, 'context.json'), 'false');
+  fs.writeFileSync(path.join(f.root, 'instrument.cjs'), `const fs=require('node:fs'),path=require('node:path');
+const root=process.argv[2],f=require(path.join(root,'bron.js')),context=JSON.parse(fs.readFileSync(path.join(root,'context.json')));
+const pass=f(2)===4${mode === 'interactie' ? '&&!context' : ''};
+console.log(JSON.stringify({versie:1,garanties:{gedrag:${mode === 'unknown' ? "context?'UNKNOWN':" : ''}pass?'PASS':'FAIL'},maten:{lagen:1}}));`);
+  f.basis = f.instrument = f.regel.voor = f.commit();
+  fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => x * 2;\n');
+  f.regel.na = f.commit();
+  f.git('checkout', '--detach', f.basis);
+  fs.writeFileSync(path.join(f.root, 'context.json'), 'true');
+  const context = f.commit();
+  fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => x * 2;\n');
+  const combinatie = f.commit();
+  const voor = boom(f.root, f.basis);
+  f.regel.voorwaarden = ['bron.js', 'contract.json'].map(pad => ({ pad, object: voor.get(pad) }));
+  f.regel.proef.instrument = { commit: f.basis, pad: 'instrument.cjs', blob: voor.get('instrument.cjs').sha };
+  f.regel.oorzaakproef = { ...structuredClone(f.regel.proef), formaat: 'rtg-herhaalvergelijking-v1',
+    basis: f.basis, scope: ['bron.js', 'context.json'],
+    kandidaten: [{ id: 'ingreep', commit: f.regel.na }, { id: 'context', commit: context }, { id: 'combinatie', commit: combinatie }],
+    oorzaakproef: { hypothese: f.regel.oorzaak, ingreep: 'ingreep', context: 'context', combinatie: 'combinatie', garanties: ['gedrag'] } };
+  f.git('checkout', '--detach', f.basis);
+  return f;
+}
+
+test('oorzaakrecept verbindt herbeproefde hypothese met exact reparatievoorstel', async t => {
+  const f = oorzaakRecept(t), r = await T.voerUit(f);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(r.oorzaakbewijs.oorzaakproef.stand, 'ONDERSTEUND_BINNEN_PROEF');
+  assert.equal(r.oorzaakbewijs.waarnemingen.length, 8);
+  assert.equal(r.bewijs.waarnemingen.length, 4);
+  assert.equal(r.onafhankelijkeGoedkeuring, false);
+  assert.equal(f.git('status', '--porcelain'), '');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+for (const [mode, stand] of [['interactie', 'WEERLEGD'], ['unknown', 'ONVOLDOENDE_BEWIJS']]) {
+  test('oorzaakrecept bouwt geen kandidaat bij ' + stand, async t => {
+    const f = oorzaakRecept(t, mode), exec = cp.execFileSync;
+    let gebouwd = 0;
+    t.mock.method(cp, 'execFileSync', (...args) => { if (args[1].includes('commit-tree')) gebouwd++; return exec(...args); });
+    const r = await T.voerUit(f);
+    assert.equal(r.stand, 'NIET_TOEPASSEN', 'Niet-ondersteunde oorzaak mag geen reparatie voorstellen');
+    assert.equal(r.oorzaakbewijs.oorzaakproef.stand, stand);
+    assert.equal(r.kandidaat, null);
+    assert.equal(r.bewijs, null);
+    assert.equal(gebouwd, 0, 'Oorzaakweigering gaat vooraf aan kandidaatopbouw');
+    assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+  });
+}
+for (const [naam, wijzig] of [
+  ['lege oorzaakproef', f => { f.regel.oorzaakproef = null; }],
+  ['andere maten', f => { f.regel.oorzaakproef.maten = ['onverwant']; }],
+  ['andere basis', f => { f.regel.oorzaakproef.basis = f.regel.na; }],
+  ['andere ingreep', f => { f.regel.oorzaakproef.kandidaten[0].commit = f.regel.oorzaakproef.kandidaten[1].commit; }],
+  ['andere hypothese', f => { f.regel.oorzaak = 'Een andere verklaring'; }],
+  ['ander instrument', f => { f.regel.oorzaakproef.instrument.blob = 'a'.repeat(40); }],
+  ['andere garanties', f => { f.regel.oorzaakproef.garanties = ['onverwant']; }],
+  ['geen contrast', f => { delete f.regel.oorzaakproef.oorzaakproef; }]
+]) test('oorzaakrecept weigert ' + naam, async t => {
+  const f = oorzaakRecept(t); wijzig(f);
+  await assert.rejects(T.voerUit(f), /Oorzaakproef/,
+    'Oorzaakproef moet aan hetzelfde recept zijn gebonden');
+  assert.equal(f.git('status', '--porcelain'), '');
+});
+
+test('oorzaakrecept gebruikt uitsluitend het resterende oorspronkelijke budget', async t => {
+  const f = oorzaakRecept(t), exec = cp.execFileSync, { performance } = require('node:perf_hooks');
+  let tijd = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  t.mock.method(cp, 'execFileSync', (...args) => {
+    const r = exec(...args);
+    if (args[1].includes('worktree') && args[1].includes('remove')) tijd += 100;
+    return r;
+  });
+  const r = await T.voerUit(f);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(r.oorzaakbewijs.budget.totaalMs, 15000);
+  assert.equal(r.bewijs.budget.totaalMs, 14100, 'Oorzaakproef krijgt geen afzonderlijk nieuw budget');
+  assert.equal(r.duurMs, 1300);
+});
+
+test('oorzaakrecept weigert wanneer oorzaakonderzoek het receptbudget verbruikt', async t => {
+  const f = oorzaakRecept(t), exec = cp.execFileSync, { performance } = require('node:perf_hooks');
+  let tijd = 0, opgeruimd = 0, gebouwd = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  t.mock.method(cp, 'execFileSync', (...args) => {
+    if (args[1].includes('commit-tree')) gebouwd++;
+    const r = exec(...args);
+    if (args[1].includes('worktree') && args[1].includes('remove') && ++opgeruimd === 8) tijd = 15000;
+    return r;
+  });
+  const r = await T.voerUit(f);
+  assert.equal(r.stand, 'NIET_TOEPASSEN', 'Uitgeput oorzaakbudget blokkeert kandidaatopbouw');
+  assert.equal(r.kandidaat, null);
+  assert.equal(r.budget.uitgeput, true);
+  assert.equal(gebouwd, 0);
+});
+
+test('oorzaakrecept noemt afwezig oorzaakbewijs expliciet bij bestaand recept', async t => {
+  const r = await T.voerUit(fixture(t));
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(r.oorzaakbewijs, null, 'Een oorzaakbeschrijving is geen uitgevoerde oorzaakproef');
+});
+
+
+test('oorzaakrecept weigert een deelpatch van de onderzochte ingreep', async t => {
+  const f = oorzaakRecept(t), p = f.regel.oorzaakproef;
+  f.git('checkout', '--detach', f.regel.na);
+  fs.writeFileSync(path.join(f.root, 'contract.json'), '{"verwacht":4,"variant":1}');
+  f.regel.na = p.kandidaten[0].commit = f.commit();
+  f.git('checkout', '--detach', p.kandidaten[2].commit);
+  fs.writeFileSync(path.join(f.root, 'contract.json'), '{"verwacht":4,"variant":1}');
+  p.kandidaten[2].commit = f.commit(); p.scope.push('contract.json');
+  f.git('checkout', '--detach', f.basis);
+  await assert.rejects(T.voerUit(f), /Oorzaakproef moet de volledige reparatie-ingreep afdekken/,
+    'Een deelpatch mag niet het oorzaakbewijs van een grotere ingreep erven');
+  assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+});
+
+test('oorzaakrecept behoudt zijn invoerbeeld tijdens de oorzaakproef', async t => {
+  const f = oorzaakRecept(t), oorzaak = f.regel.oorzaak;
+  const lopend = T.voerUit(f);
+  f.regel.oorzaak = 'gewijzigd';
+  f.regel.oorzaakproef.oorzaakproef.hypothese = 'gewijzigd';
+  f.regel.oorzaakproef.kandidaten[0].commit = 'a'.repeat(40);
+  f.regel.proef.budget.totaalMs = 1;
+  const r = await lopend;
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(r.oorzaakbewijs.oorzaakproef.hypothese, oorzaak);
+  assert.equal(r.budget.totaalMs, 15000);
+});

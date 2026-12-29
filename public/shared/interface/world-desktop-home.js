@@ -62,6 +62,9 @@
       var greeting = U.el('header', 'wd-greeting'), welcome = U.el('h1'), calendar = U.el('time'), name = '';
       greeting.appendChild(welcome); greeting.appendChild(calendar); greeting.appendChild(U.copy(U.el('p'), world === 'foundation' ? 'free' : 'tagline'));
       loadingHeader.replaceWith(greeting);
+      /* Een wereldbeginscherm kent geen eigen rij voor de open werkstukken; daar staan zij bij de kop. */
+      var werkstukken = root.querySelector('.wd-workpieces');
+      if (werkstukken && !d.body.classList.contains('ds-wereldwerkruimte')) greeting.appendChild(werkstukken);
       library.removeAttribute('aria-busy');
       function greet() {
         welcome.textContent = ''; welcome.appendChild(U.copy(U.el('span'), 'greeting'));

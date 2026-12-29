@@ -8,7 +8,7 @@
 module.exports = (kern) => {
   const { app, officeAuth, afdelingen, sseToOffice, db, save, geldOverzicht, geldPasprijzen, geldInstellingen } = kern;
   const MIS = 'Er ging iets mis. Probeer het opnieuw.';
-  const stuur = (res, r) => r.error ? res.status(r.status).json({ error: r.error }) : res.json(r);
+  const stuur = (res, r) => r.error ? res.status(r.status).json({ error: r.error, code: r.code, tegoed: r.tegoed }) : res.json(r);
   const veilig = async (res, werk) => { try { stuur(res, await werk()); } catch (e) { console.error('[kantoren]', e); res.status(500).json({ error: MIS }); } };
 
   app.post('/api/office/kamers', officeAuth, (req, res) => veilig(res, () => afdelingen.kamers()));

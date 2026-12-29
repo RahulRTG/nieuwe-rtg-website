@@ -3824,3 +3824,43 @@ beelden in `.review/opname-beelden/`.
 De DS-controle telt **289/332 HTML-schermen**; 43 resteren.
 De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
 onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.
+
+
+## 29 december 2026 — Vonk en Rendez-vous
+
+Vonk en Rendez-vous delen de centrale component `rencontre`, drie thema's en
+één DS Edge. Profielen, zichtbaarheid, voorkeuren, introducties, gesprekken,
+veiligheidsvensters, Society en concierge volgen dezelfde typografie, dunne
+lijnen en rustige bediening. Legacybladen, sociale decoratielagen en de
+dubbele wereldrail zijn verwijderd. Vonk behoudt zijn eigen profielinhoudsopgave;
+het automatische deelmenu verborg daar ten onrechte delen van hetzelfde formulier.
+
+Connection Edge blijft de serverprojectie lezen en de bestaande bronactie
+uitvoeren. De DS Edge projecteert diezelfde knoppen. De identiteit-, leeftijd-,
+pas-, privacy- en toestemmingsgrenzen blijven bij de bestaande eigenaren.
+Rendez-vous biedt ook profiel en aanwezigheid als expliciete voorbereidingsactie.
+De Node-ingangen van Connection Edge gebruiken de reguliere extensieloze
+CommonJS-import; browsers blijven de expliciet geladen modules gebruiken.
+Er is geen uitzondering aan de laadgraaf of ontwerpnorm toegevoegd.
+
+Validatie: **112 gerichte controles geslaagd, geen skips**, waaronder vijf
+browserproeven. Echte tijdelijke accounts doorlopen pasgoedkeuring en de
+identiteitspoort. Profielwijzigingen blijven na herladen behouden. Twee
+geverifieerde leden openen wederzijds contact, versturen tekst via de bestaande
+server en lezen het gesprek terug. Het veiligheidsvenster kan zonder blokkade
+worden gesloten. Concierge openen verstuurt geen verzoek. Gesloten toegang
+blijft zonder uitvoerbare Connection-acties.
+
+Vormcontrole: 390/820/1440 px, drie thema's, RTL, één Edge, alleen DS en geen
+horizontale overloop. Profiel-, gespreks- en veiligheidslagen zijn gemeten;
+het mobiele Rendez-vous-profiel, Vonk-gesprek en profielvenster zijn visueel
+bekeken. Domeinproeven dekken onder meer stale revisions, herhaalsleutels,
+productgrenzen en profielmedia. Live audio/video, locatiehardware, externe
+reserveringsuitvoering en productiebetaalrails zijn hiermee niet gekwalificeerd.
+
+Bewijs: `.review/rencontre-tests-final.log`, `.review/rencontre-build.log`,
+`.review/rencontre-ds.log`, `.review/rencontre-norm.log` en
+`.review/rencontre-check.log`; beelden in `.review/rencontre-beelden/`.
+De migratie telt **291/332 HTML-schermen**; 41 resteren.
+De volledige schermmigratie, EAP-/Trust Anchor-kwalificatie, APPWERKT,
+onafhankelijke beoordeling en releasepoorten blijven open. Geen merge of deployment.

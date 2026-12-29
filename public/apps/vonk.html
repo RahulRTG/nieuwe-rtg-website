@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-rtg-thema="champagne">
+<html data-ds="1" lang="nl" data-rtg-thema="champagne">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,84 +9,24 @@
 <title>RTG Vonk · geverifieerde introducties</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link href="/fonts/fonts.css" rel="stylesheet">
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/rtg-ontwerp.css" rel="stylesheet">
-<link href="/shared/rtg-materiaal.css" rel="stylesheet">
-<link href="/shared/dagkleur.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="/shared/social-suite.css" rel="stylesheet">
-<link href="/shared/social-intelligence.css" rel="stylesheet">
-<link href="/shared/dating-premium.css" rel="stylesheet">
-<link href="/shared/connection-edge.css" rel="stylesheet">
-<link href="/shared/connection-communication.css" rel="stylesheet">
-<link href="/shared/connection-communication-final.css" rel="stylesheet">
-<link href="/shared/media.css" rel="stylesheet">
-<link href="/shared/vonk-2.css" rel="stylesheet">
-<style>
-  /* Samenvoeging 26-8-2026: de premium-opzet (dating-premium.css) is de basis;
-     dit blok bevat ALLEEN de componenten uit de ONTMOETEN.md-ronde die daar
-     geen klasse hebben (voorkeurstaal-assen, dagdelenrooster, Meet-Halfway-
-     opties, de waaromregels). Uitsluitend tokens en tinten uit die laag;
-     geen nieuwe kleuren, en border-radius blijft 0. */
-  .vonk-blok{margin-top:2.2rem;}
-  .vonk-weg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);}
-  .vonk-as{border-top:1px solid var(--dating-line);}
-  .vonk-as summary{display:flex;gap:.6rem;align-items:baseline;min-height:48px;padding:.85rem 0;cursor:pointer;list-style:none;color:#211f1a;font:600 .8rem/1.3 Inter,system-ui,sans-serif;}
-  .vonk-as summary::-webkit-details-marker{display:none;}
-  .vonk-as summary::after{content:'+';margin-left:auto;color:var(--dating-muted);}
-  .vonk-as[open] summary::after{content:'\2212';}
-  .vonk-as .stand{color:var(--dating-muted);font-size:.72rem;font-weight:400;}
-  .vonk-as .body{display:grid;gap:.9rem;padding:0 0 1.1rem;}
-  .vonk-rooster{width:100%;border-collapse:collapse;font-size:.75rem;}
-  .vonk-rooster th{padding:.35rem .25rem;color:var(--dating-muted);font-size:.66rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-align:left;}
-  .vonk-rooster td{padding:0;}
-  .vonk-rooster label{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;border:1px solid var(--dating-line);background:rgba(255,255,255,.28);cursor:pointer;}
-  .vonk-rooster label:has(input:checked){border-color:var(--dating-gold);background:rgba(192,165,68,.09);}
-  .vonk-waarom{margin-top:.75rem;padding-top:.6rem;border-top:1px solid var(--dating-line);font-size:.76rem;line-height:1.7;color:#4f4a41;}
-  .vonk-waarom .ja::before{content:'\2713\00a0';color:#6fa889;}
-  .vonk-waarom .op{color:var(--dating-muted);}
-  .vonk-waarom .op::before{content:'\25B3\00a0';}
-  .vonk-optie{margin-top:.55rem;padding:.8rem .9rem;border:1px solid var(--dating-line);background:rgba(255,255,255,.28);}
-  .vonk-optie.mijn{border-color:var(--dating-gold);}
-  .vonk-optie .waar{margin-top:.2rem;color:var(--dating-muted);font-size:.72rem;}
-  .vonk-optie .dating-button{margin-top:.6rem;}
-</style>
+
 <script src="/shared/schermrust.js" defer></script>
 <script src="/shared/seizoen.js" defer></script>
-<script src="/shared/social-suite.js" defer></script>
+
 <script src="/shared/adaptief.js" defer></script>
 <script src="/shared/adaptief/grammatica.js" defer></script>
 <script src="/shared/objectverwijzing.js" defer></script>
 <script src="/shared/adaptief/vorm.js" defer></script>
 <script src="/shared/adaptief/register.js" defer></script>
-<script src="/shared/social-intelligence.js" defer></script>
-<script src="/shared/social-intelligence-deck.js" defer></script>
-<script src="/shared/social-intelligence-runtime.js" defer></script>
-<script src="/shared/social-intelligence-data.js" defer></script>
-<link href="/shared/rtg-worlds-2026.css" rel="stylesheet">
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<link href="/ds/componenten/schermrust.css" rel="stylesheet">
-<link href="/ds/componenten/meelezen.css" rel="stylesheet">
+
 <script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js"></script>
 </head>
-<body class="rtg-stijl" data-rtg-modus="world" data-rtg-dating="vonk" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
+<body class="ds-scherm ds-rencontre" data-ds-schermtype="collectie" data-rtg-modus="world" data-rtg-dating="vonk" data-rtg-world="living" data-rtg-skin="heritage" data-rtg-layout="standard">
 <a class="skip" href="#inhoud">Naar de inhoud</a>
-<div class="os-switcher" role="navigation" aria-label="De vier RTG-werelden">
-  <a class="os-switcher__brand" href="/apps/app.html"><b>RTG</b><span>Vier werelden &middot; één kern</span></a>
-  <div class="os-switcher__links">
-    <a href="/apps/rtg.html" aria-current="page"><span>01</span>LivingOS</a>
-    <a href="/apps/kantoor.html"><span>02</span>WorkOS</a>
-    <a href="/apps/reizen.html"><span>03</span>TravelOS</a>
-    <a href="/apps/foundation/os-publiek.html"><span>04</span>FoundationOS</a>
-  </div>
-  <span class="os-switcher__state">Kern verbonden</span>
-</div>
+
 <header><div><span>Verified introductions</span><h1>Vonk</h1></div></header>
 <nav class="dating-tabs" id="tabs" aria-label="Vonk" hidden></nav>
 <main id="inhoud" tabindex="-1"><div class="dating-empty"><strong>Vonk wordt geopend</strong><p>Uw identiteit en besloten selectie worden gecontroleerd.</p></div></main>
@@ -495,7 +435,7 @@ document.addEventListener('DOMContentLoaded', function () {
   if (window.RTGAdaptief) RTGAdaptief.context({ bron: 'sociaal.vonk', titel: 'Vonk', acties: ['sociaal.context'] });
 }, { once: true });
 </script>
-<script src="/shared/deelmenu.js" defer></script>
+<!-- Het profiel heeft een eigen inhoudsopgave; geen tweede indeling door deelmenu. -->
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/basis.js" defer></script>
 <script src="/shared/bediening.js" defer></script>

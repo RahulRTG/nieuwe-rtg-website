@@ -233,7 +233,8 @@
     "mediazaal",
     "mediabescherming",
     "eetgast",
-    "opname"
+    "opname",
+    "rencontre"
   ],
   "themabaar": [
     "--ds-grond",
@@ -619,6 +620,8 @@
     "public/apps/gast.html": "test/eetgast-ds.e2e.js",
     "public/apps/bestellen.html": "test/eetgast-ds.e2e.js",
     "public/apps/camera.html": "test/camerascherm.e2e.js",
-    "public/apps/clips.html": "test/clips-studio.e2e.js"
+    "public/apps/clips.html": "test/clips-studio.e2e.js",
+    "public/apps/vonk.html": "test/rencontre-ds.e2e.js",
+    "public/apps/rendezvous.html": "test/rencontre-ds.e2e.js"
   }
 }

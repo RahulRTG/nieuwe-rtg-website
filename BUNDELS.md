@@ -9,7 +9,7 @@ uiteenlopen; deze index zegt waar je moet zijn. Een deel zonder onderwerp staat
 er als een liggend streepje; de meter `delenZonderOnderwerp` in `NORM.json` telt ze en mag alleen
 omlaag.
 
-**84 bundels, 566 delen, 11 zonder onderwerp.**
+**85 bundels, 568 delen, 11 zonder onderwerp.**
 
 ## `apps/agenda/app.js`
 
@@ -404,6 +404,15 @@ omlaag.
 | `app-01.js` | LibraryOS, het scherm: Studio (werken, knooppunten, publiceren, vrijgeven en feedback) |
 | `app-01b.js` | Dezelfde Library-owner: expliciete rechten, publicatie en inhoudelijke feedback |
 | `app-02.js` | LibraryOS, de private Reader: een editie openen en lezen, feedback sturen, en de mobiele weergave |
+
+## `apps/lifestyle-lus.js`
+
+`public/apps/lifestyle-lus/` -- 2 delen, 195 regels in de delen
+
+| deel | onderwerp |
+|---|---|
+| `00-weergave.js` | Het Privékantoor, de kant van het LID in de concierge-lus (CONCIERGE.md) |
+| `01-bediening.js` | Bediening en herlezing van dezelfde Conciergezaak, met behoud van vervolgtekst |
 
 ## `apps/magnaat-leven.js`
 

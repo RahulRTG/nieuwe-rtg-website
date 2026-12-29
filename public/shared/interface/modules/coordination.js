@@ -94,7 +94,7 @@
     function openSource(p) {
       var item = items.find(function (x) { return x.source && x.source.id === p.id && x.kind === p.kind; });
       if (!item) return false;
-      if (item.kind === 'bureau' || item.kind === 'concierge') return ctx.open('/apps/lifestyle.html#zaken', 'Uw zaken');
+      if (item.kind === 'bureau' || item.kind === 'concierge') return ctx.open('/apps/lifestyle.html?zaak=' + encodeURIComponent(item.source.id) + '#zaken', item.title || 'Uw zaak');
       if (w.RTGGids && typeof w.RTGGids.open === 'function') { w.RTGGids.open({ zaak: item.source.id }); return true; }
       return ctx.open('/apps/app.html', 'RTG');
     }

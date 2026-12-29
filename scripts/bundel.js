@@ -24,6 +24,7 @@ const PUB = path.join(__dirname, '..', 'public');
 // gesorteerd samengevoegd (vandaar de NN- prefix), en rauw aaneengeplakt zodat
 // het resultaat exact de oorspronkelijke bron is.
 const bundels = {
+  'apps/lifestyle-lus.js': 'apps/lifestyle-lus',
   'shared/interface/modules/travel.js': 'shared/interface/modules/travel',
   'shared/edge/rahulzicht.js': 'shared/edge/rahulzicht',
   'shared/interface/world-widget-surfaces.js': 'shared/interface/world-widget-surfaces',

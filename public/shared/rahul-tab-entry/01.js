@@ -16,8 +16,9 @@
      terugvalcontext weg en wees actueel() het antwoord af zodra het Blikveld er
      was, terwijl er op het scherm niets veranderd was. Zonder Edge meteen. */
   function contextKlaar(){var t0=Date.now();return new Promise(function(ok){(function kijk(){if(window.RTGEdgeBlikveld||window.RTGEdgeRahulzicht||!document.getElementById('rtg-edge-2-loader-js')||Date.now()-t0>4000)return ok();setTimeout(kijk,50)})()})}
-  /* Waar het werk gebeurt, als knop: alleen een adres op dit huis. */
-  function plek(p){var oud=page.querySelector('.rtg-rahul-plek');if(oud)oud.remove();if(!p||!/^\/apps\/[a-z-]+\.html(#[a-z]+)?$/.test(p.href||''))return;var a=document.createElement('a');a.className='ds-knop rtg-rahul-plek';a.href=p.href;a.textContent=p.label;a.onclick=function(){open(false)};log.after(a)}
+  /* Naar de actie zelf (rahul-tab/brengen.js): knoppen onder het antwoord, en bij
+     "breng me naar ..." met een plek gaat hij meteen. */
+  function plek(lijst,q){var B=window.RTGRahulBrengen;if(!B)return false;var p=(lijst||[]).filter(Boolean);B.knoppen(window,log,p,function(){return open(false)});if(q&&p.length===1&&p[0].zeker&&B.opdracht(q)){open(false).then(function(){B.naar(window,p[0])});return true}return false}
   async function vraag(voorstel){
     if(bezig)return false;
     bezig=true;
@@ -37,8 +38,13 @@
       if(window.RTGKompas)RTGKompas.denkt(true);
       voeg('rahul','Context en grenzen controleren…');
       var in_=RTGRahulSession.ingang(window),pad=in_.pad,auth=in_.auth,token=in_.wereld==='member'?auth:'',kantoor=in_.wereld==='office',nee='';
+      plek([]);
       try{
         if(!auth)throw new Error('geen sessie');
+        /* Op kantoor wijst de server de plek aan, elders de indexen van het huis. */
+        var plekken=!kantoor&&window.RTGRahulBrengen?await RTGRahulBrengen.plekken(window,q):[];
+        if(sessieOwner!==eigenaar)return true;
+        if(plekken.length===1&&plekken[0].zeker&&RTGRahulBrengen.opdracht(q)){historie.pop();voeg('rahul','Ik breng u naar '+plekken[0].label+'. De handeling zelf doet u.');plek(plekken,q);return true}
         if(window.RTGLiveTwin){RTGLiveTwin.context(c);RTGLiveTwin.denkt(true)}
         var r=await fetch(pad,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+auth},body:JSON.stringify(kantoor?{q:q,context:c,pad:location.pathname}:{q:q,context:c})});
         var d=await r.json();
@@ -54,7 +60,7 @@
         var st=page.querySelector('[data-ai-state]'),g=window.RTGKompas&&RTGKompas.regel&&RTGKompas.regel(d);
         if(st&&d){var t=g||(d.aiBeschikbaar===false?'Handmatige werkmodus · alles blijft bruikbaar':d.modus==='lokaal'?(d.verwerking==='eigen-netwerk'?'RTG Kompas · lokaal in eigen omgeving':'RTG Kompas · eigen modelserver van RTG'):d.modus==='hybride'?'RTG Kompas · externe uitwijk zichtbaar':d.aiBeschikbaar===true?'AI ondersteund · menselijke autoriteit':'');if(t)st.innerHTML='<i></i>'+t}
         voeg('rahul',(d&&(d.antwoord||d.reply||d.error))||'Ik kon dit nog niet afronden.',window.RTGRahulTabHelpers.noot(d)||(kantoor&&d.let)||void 0);
-        plek(d&&d.plek);
+        plek(kantoor?d.plekken:plekken,q);
         if(token)RTGRahulTabHelpers.werk(d,page,token);
         beslissingen().show(d,auth,!!token,sessieOwner,c);
         if(d&&d.gedaan)page.querySelector('[data-done]').textContent='Laatste opdracht uitgevoerd en vastgelegd';

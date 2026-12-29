@@ -1,0 +1,90 @@
+  function zichtbaar(el) { return !!(el && el.getClientRects().length && !el.closest('[hidden],[aria-hidden="true"],.rtg-rahul-page,.ds-edge')); }
+  function etiket(el) { return kaal(el.getAttribute('aria-label') || el.textContent || el.value); }
+  /* De knop met zijn vaste id ("pay.gZet"), anders op zijn etiket. */
+  function knopVan(d, doel) {
+    var punt = String(doel.id || '').indexOf('.'), vast = punt > 0 ? d.getElementById(doel.id.slice(punt + 1)) : null;
+    if (vast) return vast;
+    var wil = kaal(doel.doel), raak = Array.prototype.filter.call(d.querySelectorAll('button,a[href],[role="tab"],[role="button"],summary,input[type="submit"]'),
+      function (el) { return !el.closest('.rtg-rahul-page,.ds-edge') && etiket(el) === wil; });
+    return raak.filter(zichtbaar)[0] || raak[0] || null;
+  }
+  /* Een dicht deel openen, van buiten naar binnen en alleen langs zijn eigenaar:
+     het deelmenu, een inklapkaart, <details> of de tab die er volgens het scherm bij hoort. Een slot, een
+     dialoog of een inlogvak blijft dicht; daar gaat het scherm zelf over. */
+  function ontsluit(w, el) {
+    var d = w.document, keten = [], x = el.parentElement, tab;
+    while (x && x !== d.body) { keten.unshift(x); x = x.parentElement; }
+    keten.forEach(function (n) {
+      if (n.tagName === 'DETAILS') n.open = true;
+      else if (n.classList.contains('rtgdeel-weg')) { if (w.RTGDeel && w.RTGDeel.toon) w.RTGDeel.toon(el); }
+      else if (n.classList.contains('fx-dicht')) { tab = n.querySelector('.fx-kop'); if (tab && !tab.contains(el)) tab.click(); }
+      else if (n.id && !n.getClientRects().length) {
+        tab = d.querySelector('[aria-controls="' + n.id + '"]');
+        if (zichtbaar(tab)) tab.click();
+      } else if (n.hasAttribute('data-inhoud') && !n.getClientRects().length) {
+        tab = d.querySelector('button[data-paneel="' + n.getAttribute('data-inhoud') + '"]');
+        if (zichtbaar(tab)) tab.click();
+      }
+    });
+  }
+  /* Het element waar het werk begint; null zolang het er niet staat. */
+  function vind(d, doel) {
+    if (doel.doel || doel.id) { var knop = knopVan(d, doel); return zichtbaar(knop) ? knop : null; }
+    var id = (doel.href.split('#')[1] || ''), deel = /^[a-z][a-z0-9-]*$/i.test(id) ? d.getElementById(id) : null;
+    if (!zichtbaar(deel)) return null;
+    var velden = Array.prototype.filter.call(deel.querySelectorAll('input:not([type="hidden"]),select,textarea'),
+      function (el) { return zichtbaar(el) && !el.disabled; });
+    return velden.find(function (el) { return el.type !== 'checkbox' && !el.value; }) || velden[0] ||
+      Array.prototype.find.call(deel.querySelectorAll('[data-hoofdactie]'), zichtbaar) || deel;
+  }
+  /* Aangekomen, of eerlijk dat het deel nog dicht is. In beeld en voorgelezen boven
+     de Edge, op elk scherm; een DS-Edge toont dezelfde zin bij "Dit scherm". */
+  function meldAankomst(w, doel, el) {
+    var d = w.document, naam = doel.label || doel.doel, C = w.RTGDs && w.RTGDs.edgeContext, p, zin;
+    if (!naam) return;
+    zin = el ? 'U staat bij: ' + naam + '. De handeling zelf doet u.'
+      : naam + ' is hier nu niet te openen. Kijk of u ingelogd bent of eerst iets moet kiezen.';
+    if (C && C.gebracht) C.gebracht({ el: el, zin: zin });
+    p = d.getElementById('rtgAankomst');
+    if (!p) { p = d.createElement('p'); p.id = 'rtgAankomst'; p.className = 'ds-melding'; p.setAttribute('role', 'status'); d.body.appendChild(p); }
+    p.textContent = zin; p.classList.add('toon');
+    w.setTimeout(function () { p.classList.remove('toon'); p.textContent = ''; }, WACHT);
+  }
+  /* `boven` is het venster dat de mens ziet, als het scherm in een kader staat. */
+  function kom(w, doel, boven) {
+    var d = w.document, klaar = false, oog = null, open = 0;
+    function probeer() {
+      if (klaar) return true;
+      var el = vind(d, doel);
+      if (!el && (doel.doel || doel.id) && open < 3) { var dicht = knopVan(d, doel); if (dicht) { open++; ontsluit(w, dicht); el = vind(d, doel); } }
+      if (!el) return false;
+      klaar = true; if (oog) oog.disconnect();
+      if (el.tabIndex < 0) el.tabIndex = -1;
+      el.scrollIntoView({ block: 'center' }); el.focus({ preventScroll: true });
+      el.setAttribute('data-ds-aangewezen', '1');
+      el.addEventListener('blur', function () { el.removeAttribute('data-ds-aangewezen'); }, { once: true });
+      meldAankomst(boven || w, doel, el);
+      return true;
+    }
+    if (probeer() || !w.MutationObserver) return;
+    oog = new w.MutationObserver(probeer);
+    oog.observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    w.setTimeout(function () { if (klaar) return; klaar = true; oog.disconnect(); meldAankomst(boven || w, doel, null); }, WACHT);
+  }
+  /* Een app in een kader (een widgetvlak, een blad van de leden-app) laadt deze module
+     niet altijd zelf. Dan wijst het scherm eromheen aan; haalt het kader het doel zelf
+     op, dan is de sleutel weg en gebeurt er hier niets. */
+  function komInKader(w, doel, pad) {
+    var tot = Date.now() + WACHT;
+    (function kijk() {
+      var staat = null, raak = null;
+      try { staat = w.sessionStorage.getItem(KEY); } catch (e) { return; }
+      if (!staat || JSON.parse(staat).op !== doel.op) return;
+      Array.prototype.some.call(w.document.querySelectorAll('iframe'), function (f) {
+        try { if (f.getClientRects().length && f.contentWindow.location.pathname === pad && f.contentDocument.readyState === 'complete') raak = f; } catch (e) { /* vreemd kader */ }
+        return raak;
+      });
+      if (raak) { w.sessionStorage.removeItem(KEY); kom(raak.contentWindow, doel, w); }
+      else if (Date.now() < tot) w.setTimeout(kijk, 200);
+    }());
+  }

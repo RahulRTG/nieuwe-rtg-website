@@ -9,6 +9,7 @@
   laadStijl('/shared/edge/taakbeeld.js');
   laadStijl('/shared/edge/conceptwerk.js');
   laadStijl('/shared/rahul-tab/session.js');
+  laadStijl('/shared/rahul-tab/brengen.js');
   laadStijl('/shared/rahul-tab/approval.js');
   laadStijl('/shared/rahul-tab/helpers.js');
 

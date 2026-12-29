@@ -33,8 +33,29 @@ const PLEKKEN = Object.freeze([
 
 const AANDACHT = /aandacht|openstaan|staat er open|wacht|vandaag|te doen|prioriteit|overzicht/i;
 const HOEVEEL = /hoeveel|aantal/i;
-const LET = 'Ik lees en wijs de weg. Geld verplaatsen, tekenen en besluiten doet u zelf.';
+const LET = 'Ik lees en breng u erheen. Geld verplaatsen, tekenen en besluiten doet u zelf.';
 const meer = (n, een, veel) => n + ' ' + (n === 1 ? een : veel);
+
+/* Waar het werk achter elke telling ligt. */
+const BIJ = Object.freeze({
+  teruggaven: { label: 'Reisteruggaven', href: '/apps/kantoren.html?kamer=reisbureau' },
+  terugkopen: { label: 'Terugkopen', href: '/apps/backoffice.html#sharedAssets' },
+  handtekeningen: { label: 'Handtekeningen', href: '/apps/kantoren.html?kamer=bank' }
+});
+/* Kamers die geen afdeling zijn, maar wel een deur hebben (apps/kantoren.html). */
+const DEUREN = Object.freeze([['boardroom', 'Boardroom'], ['bank', 'RTG Rekening'], ['stad', 'RTG Stad'], ['balie', 'Ledenbalie'], ['paniekkamer', 'Paniekkamer'], ['integraties', 'Integratiekamer']]);
+const BRENG = /^(rahul,? )?(open|ga|breng|toon|wijs|spring)\b|\bkamer\b/i;
+const kaal = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[^a-z0-9 ]/g, ' ').replace(/\b(de|het|rtg|kamer)\b/g, ' ').replace(/\s+/g, ' ').trim();
+/* De langste kamernaam die woordelijk in de vraag staat; alleen als de vraag om een
+   plek vraagt, want "hr" of "stad" is ook gewoon een woord. */
+function kamerPlek(q, kamers) {
+  if (!BRENG.test(q)) return null;
+  const zin = ' ' + kaal(q) + ' ';
+  const raak = DEUREN.map(([id, naam]) => ({ id, naam })).concat(kamers || [])
+    .filter(k => k && k.id && kaal(k.naam) && zin.includes(' ' + kaal(k.naam) + ' '))
+    .sort((a, b) => kaal(b.naam).length - kaal(a.naam).length)[0];
+  return raak ? { label: raak.naam, href: '/apps/kantoren.html?kamer=' + encodeURIComponent(raak.id) } : null;
+}
 
 /* `tellingen`: { teruggaven, handtekeningen, terugkopen }; null betekent "niet te
    lezen", en dat zegt Rahul dan ook -- een nul zou een stand beweren. */
@@ -51,16 +72,19 @@ function aandachtTekst(t) {
   return open.join(' ') + slot;
 }
 
-function antwoord({ vraag, pad, tellingen }) {
+function antwoord({ vraag, pad, tellingen, kamers }) {
   const q = String(vraag || '').trim();
+  const kamer = kamerPlek(q, kamers);
+  if (kamer) return { tekst: 'Dat staat bij RTG Kantoren, ' + kamer.label + '.', onderwerp: 'kamer', plekken: [Object.assign({ zeker: true }, kamer)] };
   const plek = PLEKKEN.find(p => p.past.test(q));
-  if (AANDACHT.test(q) && (!plek || HOEVEEL.test(q))) return { tekst: aandachtTekst(tellingen), onderwerp: 'aandacht', plek: null };
-  if (plek) return { tekst: plek.tekst, onderwerp: plek.id, plek: { label: plek.label, href: plek.href } };
+  if (AANDACHT.test(q) && (!plek || HOEVEEL.test(q))) return { tekst: aandachtTekst(tellingen), onderwerp: 'aandacht',
+    plekken: Object.keys(BIJ).filter(k => tellingen && tellingen[k] > 0).map(k => BIJ[k]) };
+  if (plek) return { tekst: plek.tekst, onderwerp: plek.id, plekken: [{ label: plek.label, href: plek.href, zeker: true }] };
   const gids = gidsVan(pad);
-  if (gids && !gids.algemeen) return { onderwerp: 'scherm', plek: null,
+  if (gids && !gids.algemeen) return { onderwerp: 'scherm', plekken: [],
     tekst: gids.wat + ' U kunt hier: ' + gids.doe.map(x => x.charAt(0).toLowerCase() + x.slice(1)).join('; ') + '.' };
-  return { onderwerp: null, plek: null,
-    tekst: 'Dat weet ik niet. Vraag bijvoorbeeld "Wat vraagt nu aandacht?" of "Hoe betaal ik een factuur terug?".' };
+  return { onderwerp: null, plekken: [],
+    tekst: 'Dat weet ik niet. Vraag bijvoorbeeld "Wat vraagt nu aandacht?" of "Breng me naar factuur terugbetalen".' };
 }
 
 module.exports = { antwoord, aandachtTekst, PLEKKEN, LET, SCHERM };

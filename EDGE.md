@@ -1329,3 +1329,66 @@ hun functies zitten in de balk en de drie pagina's.
 
 Nog niet over: de poort (inloggen) houdt de oude Edge, en de overige vlakken van
 de app hebben nog hun oude vorm.
+
+---
+
+## 16. Eén register van handelingen voor Rahul, de Edge en de widgets (29 december 2026)
+
+De eigenaar vroeg om een Universal Action Layer: één plek waaruit Rahul, de Edge en
+de widgets weten wat er kan. De inventaris vooraf vond geen ontbrekende motor maar
+ontbrekende verbindingen. Er is dus niets naast het bestaande gebouwd.
+
+> **Rahul begrijpt. De Edge en de widgets bedienen. Het scherm toont. De server beslist.**
+
+### 16.1 Wat het register is
+
+`public/shared/handelingindex.json`, gegenereerd door `scripts/handelingindex.js` uit
+de knoppen van de schermen zelf. Een rij zegt welke handeling het is (`id`), hoe zij
+heet, in welke app en op welk adres zij woont. Een rij draagt **geen** route, recht of
+risicocijfer: dat is al van `EXECUTION_MAP.json`, `MUTATIECONTRACT.json` en
+`kern/stuur/beleid.js`, en een kopie zou op een dag iets anders zeggen.
+
+Sprong, Spotlight, de Edge ("Hele app"), Rahul en de widgets lezen alle vijf dit
+register, en brengen de mens langs een functie: `RTGRahulBrengen.handeling`. Die opent
+het scherm (ook in een widgetvlak of een blad van de leden-app), opent zo nodig het
+dichte deel langs zijn eigenaar, zet de focus op de knop en zegt waar u staat. Zij
+drukt nooit op de knop.
+
+### 16.2 De garanties, en wat ze afdwingt
+
+| garantie | afgedwongen door |
+|---|---|
+| Unieke naam | `keur()`: een dubbele `id` en het script schrijft niet |
+| Blijvende naam | het eigen `id` van de knop (`pay.gZet`), dus tekst en vertaling mogen veranderen |
+| Vanzelf geregistreerd | gegenereerd uit de schermen; CI zakt als hij achterloopt |
+| Contract gekeurd | scherm bestaat, knop staat erop, adres is intern, scherm heeft een eigenaar in `SCHERMEIGENAAR.json` |
+| Oude koppelingen blijven werken | `verzoen()`: een naam die verdwijnt krijgt een verwijzing, of een mens zegt dat hij vervallen is; `versie` staat in het register |
+| Dezelfde beveiliging voor elke ingang | geen enkele ingang voert uit; een test houdt een ingang tegen die niet langs `handeling` gaat. `voor` (kantoor, zaak) bepaalt alleen wat we tonen |
+| Overlap zichtbaar | `--rapport` noemt elk etiket dat binnen een wereld op meer schermen staat; samenvoegen beslist een mens |
+| CURE | de meters `handelingZonderVasteNaam` en `handelingOverlap` in `NORM.json` mogen alleen dalen |
+
+`later` merkt een knop die pas bestaat na een keuze ("Ik kom" bij een uitnodiging). Die
+is vindbaar, maar een widget stelt hem niet voor.
+
+### 16.3 De zeven niveaus, per stand
+
+| niveau | stand | waar |
+|---|---|---|
+| Ontdekken | **staat** | "Wat kan ik doen in Agenda?", Hele app, de widgets |
+| Uitleggen | **een stap weg** | het register heeft een naam en een plek, nog geen uitleg per handeling |
+| Brengen | **staat** | `public/shared/rahul-tab/brengen/` |
+| Klaarzetten | **staat voor een deel** | conceptwerk (par. 14.6); niet per handeling uit dit register |
+| Uitvoeren | **staat, begrensd** | `kern/stuur/`: alleen paden op de lijst, met een voorstel dat een mens bevestigt |
+| Verbinden | **een stap weg** | `kern/stuur/plan.js` weegt een keten en voert haar niet uit |
+| Volgen | **een stap weg** | actiebewijs (`bon.js`) en spoor staan; een onderbroken keten hervatten niet |
+
+Wat nog ontbreekt voor klaarzetten en uitvoeren vanuit het register is de koppeling van
+een knop aan zijn serverhandeling. Die is er vandaag niet, en hij wordt gemeten en niet
+met de hand bijgehouden.
+
+### 16.4 Grenzen
+
+- Op kantoor leest en brengt Rahul alleen (besluit C2). Een widget verandert dat niet.
+- Geld verlaat het huis nooit vanuit een voorstel, een widget of een keten.
+- Een link met een vaste naam (`#doe=pay.gZet`) wijst alleen aan; hij kan van iedereen komen.
+- Geen tweede actielijst, geen eigen widgetlogica en geen eigen uitvoerder.

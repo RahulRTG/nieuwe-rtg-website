@@ -9,6 +9,25 @@
     var supported = w.RTGWidgetData.supports(app.id);
     root.dataset.widgetLive = supported ? 'true' : 'false';
     root.dataset.compact = o.compact ? 'true' : 'false';
+    /* Wat u in deze app kunt DOEN, uit dezelfde index als Rahul en de Edge
+       (EDGE.md par. 16). Een tik opent de app bij die knop; drukken doet u. Niet voor
+       een gast of een dichte bron: daar gaat eerst de app zelf over. */
+    function doen() {
+      var B = w.RTGRahulBrengen, versie = revision;
+      if (!B || !w.RTGIdentityRuntime || !w.RTGIdentityRuntime().authenticated()) return;
+      B.vanScherm(w, app.url).then(function (lijst) {
+        if (!lijst.length || versie !== revision || !root.isConnected) return;
+        var meer = U.el('details', 'wd-date-controls'); meer.appendChild(ui.copy('summary', '', 'doen'));
+        lijst.forEach(function (h) {
+          var b = U.el('button', 'wd-text-button', h.label); b.type = 'button'; b.dataset.rtgHandeling = h.id;
+          b.onclick = function () { B.handeling(w, h, function () { o.open(); }); }; meer.appendChild(b);
+        });
+        /* En terug: Rahul krijgt de vraag over DEZE app, langs zijn ene ingang. */
+        var R = w.RTGMetgezel && w.RTGMetgezel.rahul ? w.RTGMetgezel.rahul : w.RTGVraag;
+        if (R) { var v = ui.button('rahul', function () { R(T('rahulVraag').replace('{app}', app.name)); }, 'wd-text-button'); meer.appendChild(v); }
+        root.appendChild(meer);
+      });
+    }
     function load(fresh) {
       var version = ++revision; root.textContent = ''; root.dataset.state = 'loading'; delete root.dataset.contentState;
       root.appendChild(ui.copy('p', 'wd-widget-empty', 'loading'));
@@ -17,7 +36,7 @@
         ui.render(j); root.dataset.state = 'ready';
         var time = U.el('time', 'wd-widget-updated'), at = new Date(j.widgetReadAt); time.dateTime = at.toISOString();
         time.textContent = T('current') + ' ' + new Intl.DateTimeFormat(d.documentElement.lang || 'nl', { hour: '2-digit', minute: '2-digit' }).format(at);
-        root.appendChild(time);
+        root.appendChild(time); doen();
       }).catch(function (e) {
         if (version !== revision || !root.isConnected) return;
         var state = e.message === 'signed-out' || e.status === 401 ? 'guest' : e.status === 403 ? 'locked' : 'error';
@@ -46,7 +65,7 @@
       if (!o.compact) root.appendChild(ui.open('browse'));
     }
     function refresh(e) { if (!root.isConnected) return; if (e.detail && e.detail.id === app.id) load(true); }
-    if (supported) { load(false); d.addEventListener('rtg-widget-changed', refresh); } else fallback();
+    if (supported) { load(false); d.addEventListener('rtg-widget-changed', refresh); } else { fallback(); doen(); }
     return { destroy: function () { revision++; d.removeEventListener('rtg-widget-changed', refresh); } };
   };
 })(window, document);

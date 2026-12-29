@@ -21,6 +21,9 @@ module.exports = (ctx) => {
     handtekeningen: telling(() => tweedeHand.open().aanvragen.length)
   });
 
+  /* Alleen id en naam: waar een deur zit, geen inhoud van de kamer. */
+  const kamers = () => { try { return kern.afdelingen.kamers().kamers.map(k => ({ id: k.id, naam: k.naam })); } catch (e) { return []; } };
+
   async function viaModel(req, vraag) {
     if (!kern.stuurLus || isAiVrij()) return null;
     try {
@@ -36,10 +39,10 @@ module.exports = (ctx) => {
   app.post('/api/office/rahul', kern.naamAuth, async (req, res) => {
     const b = req.body || {}, q = String(b.q || '').trim().slice(0, 300);
     if (!q) return res.status(400).json({ error: 'Stel een vraag.' });
-    const vast = kantoorRahul.antwoord({ vraag: q, pad: b.pad, tellingen: tellingen() });
+    const vast = kantoorRahul.antwoord({ vraag: q, pad: b.pad, tellingen: tellingen(), kamers: kamers() });
     const model = vast.onderwerp ? null : await viaModel(req, q);
     const stand = aiStand.beschikbaarheid(kern.anthropic);
-    res.json({ reply: model || vast.tekst, onderwerp: vast.onderwerp, plek: vast.plek, let: kantoorRahul.LET,
+    res.json({ reply: model || vast.tekst, onderwerp: vast.onderwerp, plekken: vast.plekken, let: kantoorRahul.LET,
       did: false, aiBeschikbaar: stand.beschikbaar, modus: stand.beschikbaar ? stand.modus : 'workflow',
       verwerking: stand.verwerking, kompas: stand.kompas, uitgevoerd: aiStand.uitgevoerd(), goedkeuringen: [],
       liveTwin: maakLiveTwin({ vraag: q, context: b.context, wereld: 'office', actor: 'kantoor op naam', stand, gedaan: false }) });

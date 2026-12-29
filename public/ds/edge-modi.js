@@ -15,10 +15,8 @@
         !x.closest('dialog:not([open])') && (x.getClientRects().length > 0 || x.hasAttribute('data-rtg-edge-bar'));
     }).map(function (x) {
       return { id: x.getAttribute('data-ds-actie-id') || x.id || '',
-        /* Een pictogramknop heeft soms bewust geen zichtbare tekst. Dezelfde
-           toegankelijke naam die de knop zelf bezit is dan ook de naam in de
-           Edge. Zonder deze stap verschenen Vorige en Volgende als losse
-           tekens en waren ze vanuit de universele bediening niet vindbaar. */
+        /* Een pictogramknop heeft soms geen zichtbare tekst; dan geldt zijn eigen
+           toegankelijke naam, anders stonden Vorige en Volgende er als teken. */
         label: x.getAttribute('data-ds-actie') || x.getAttribute('aria-label') || x.textContent.trim(),
         doe: function () { x.click(); } };
     });
@@ -126,15 +124,17 @@
     }
     uit.textContent = 'Rahul denkt mee...';
     D.openBlad('Rahul', bron, uit);
-    fetch('/api/fluister', {
+    function vraag() { fetch('/api/fluister', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t },
-      /* Wat het scherm aanwijst (EDGE.md par. 14.4): alleen als het scherm het
-         blikveld laadt, en dan alleen soort en id; de server zoekt zelf op. */
+      /* EDGE.md par. 14.4: alleen soort en id; de server zoekt zelf op. */
       body: JSON.stringify(w.RTGEdgeBlikveld ? { q: q, context: w.RTGEdgeBlikveld.voorRahul() } : { q: q })
     }).then(function (r) { return r.json().catch(function () { return {}; }); })
       .then(function (data) { uit.textContent = (data && (data.antwoord || data.reply || data.error)) || 'Ik kwam er niet uit.'; })
-      .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; });
+      .catch(function () { uit.textContent = 'Even geen verbinding; probeer het zo weer.'; }); }
+    /* Naar de actie zelf: shared/rahul-tab/brengen.js. */
+    var B = w.RTGRahulBrengen;
+    if (B) B.bij(w, q, uit, D.lijst).then(function (weg) { if (!weg) vraag(); }); else vraag();
   }
   function veldMetStuur(balk, label, max, bij) {
     var veld = el('input', 'ds-edge__veld', { type: 'text', maxlength: String(max), autocomplete: 'off', 'aria-label': label, placeholder: label });

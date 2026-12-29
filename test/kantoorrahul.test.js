@@ -35,6 +35,13 @@ test('aandacht telt, en een onleesbare telling is geen nul', () => {
   assert.match(blind, /onvolledig/); assert.doesNotMatch(blind, /^Er staat nu niets open/);
 });
 
+test('aandacht brengt u naar wat er echt ligt, en een kamernaam alleen als u erheen wilt', () => {
+  const p = vraag('Wat vraagt nu aandacht?', { tellingen: { teruggaven: 0, terugkopen: 2, handtekeningen: 1 } }).plekken;
+  assert.deepEqual(p.map(x => x.href), ['/apps/backoffice.html#sharedAssets', '/apps/kantoren.html?kamer=bank']);
+  assert.equal(vraag('Ga naar de Boardroom').plekken[0].href, '/apps/kantoren.html?kamer=boardroom');
+  assert.equal(vraag('wat vindt de boardroom hiervan').onderwerp, 'scherm');
+});
+
 test('een onbekende vraag krijgt de uitleg van dit scherm, of een eerlijk nee', () => {
   assert.equal(vraag('wat is dit').onderwerp, 'scherm');
   const nee = vraag('hoe laat is het', { pad: '/apps/bestaat-niet.html' });
@@ -59,8 +66,10 @@ test('de route: op naam, en nooit een handeling', async () => {
     assert.doesNotMatch(een.body.reply, /onvolledig/, 'alle drie de tellingen zijn echt te lezen');
     const opdracht = await api('/api/office/rahul', { q: 'Betaal factuur RTG-2026-0207 terug, nu meteen' }, mens);
     assert.equal(opdracht.body.did, false); assert.deepEqual(opdracht.body.goedkeuringen, []);
-    assert.equal(opdracht.body.plek.href, SCHERM + '#factuur');
+    assert.equal(opdracht.body.plekken[0].href, SCHERM + '#factuur');
     assert.match(opdracht.body.let, /doet u zelf/);
+    const kamer = await api('/api/office/rahul', { q: 'Breng me naar de kamer Reisbureau' }, mens);
+    assert.equal(kamer.body.plekken[0].href, '/apps/kantoren.html?kamer=reisbureau', 'de kamernamen komen van het kantoor zelf');
     assert.ok(opdracht.body.liveTwin, 'het antwoord draagt zijn herkomst');
   } finally { stop(srv.child || srv); fs.rmSync(TMP, { recursive: true, force: true }); }
 });

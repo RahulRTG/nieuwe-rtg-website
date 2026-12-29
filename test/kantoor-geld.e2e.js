@@ -134,9 +134,22 @@ test('Rahul antwoordt vanuit de Edge, met alleen een kantoorsessie', { skip }, a
   assert.equal(await plekknop.getAttribute('href'), PAD + '#reis');
   await beeld(page, 'kantoor-geld-rahul');
   assert.equal(await page.locator('.rtg-rahul-page [data-approve]').isVisible(), false, 'er is niets goed te keuren');
+  assert.match(await plekknop.textContent(), /^Breng me naar Reis terugboeken/);
   await plekknop.click();
   assert.equal(await page.locator('.rtg-rahul-page').isVisible(), false);
-  await page.waitForFunction(() => location.hash === '#reis');
+  const waar = () => page.evaluate(() => location.hash + ' ' + (document.activeElement.name || document.activeElement.textContent));
+  await page.waitForFunction(() => document.activeElement && document.activeElement.name === 'ref');
+  assert.equal(await waar(), '#reis ref', 'het eerste lege veld van de actie staat klaar');
+});
+
+test('"Breng me naar" gaat meteen, ook vanaf een ander scherm, en drukt nergens op', { skip }, async () => {
+  const geschreven = []; page.on('request', r => { if (r.method() === 'POST') geschreven.push(new URL(r.url()).pathname); });
+  await page.goto(srv.base + '/apps/kantoren.html', { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => window.RTGRahulBrengen && window.RTGMetgezel && window.RTGMetgezel.rahul && window.RTGRahulSession && window.RTGRahulApproval && window.RTGRahulTabHelpers);
+  await page.evaluate(() => { window.RTGMetgezel.rahul('Breng me naar mislukte bankbetaling melden'); });
+  await page.waitForURL('**' + PAD + '#mislukking');
+  await page.waitForFunction(() => document.activeElement && document.activeElement.name === 'sleutel');
+  assert.deepEqual(geschreven.filter(p => /mislukking$/.test(p)), [], 'Rahul meldt niets; dat doet de mens');
 });
 
 test('de weg erheen staat op Kantoren en in de Backoffice, en Rahul antwoordt daar ook', { skip }, async () => {

@@ -1,6 +1,76 @@
 # Het afbouwprogramma — wat RTG heeft toegezegd, afbouwen en bewijzen
 
 
+## Rahul Universal Intelligence — in uitvoering, 29 december 2026
+
+**Opdracht:** volledige masterdirective plus twaalf aanvullende vermogens uit
+`INTELLIGENTIE.md`. Geen nieuwe agentcatalogus als surrogaat voor werking.
+**Nulbron:** `64d5f345cf5815278ad502669db0e8c2b6a7d77b` (origin/main), geïsoleerde
+branch `codex/rahul-universal-intelligence`. Naburige werkboom
+`codex/widgets-werkplekken` is niet gewijzigd of geïntegreerd. Meetomgeving:
+Node v24.18.0, macOS arm64. Geen push, merge of productieactie.
+
+### Eerste verticale doorsnede: grenzen en eerlijke uitvoeringsstatus
+
+- Onbekende modeltools voeren niets uit. Iedere `doe` hercontroleert het actuele
+  werkveld van de opdracht; een eerdere kaart blijft geen bevoegdheid.
+- Het stappenbudget telt iedere toolpoging, ook in een batch en bij weigering.
+  Provideruitval na eerdere stappen bewaart die uitkomsten en voorstellen;
+  de aanroeper krijgt geen `null` om ongemerkt een tweede uitvoeringspad te starten.
+- De bestaande bon, spoor, staving en routes delen één beoordeling van het
+  routeantwoord. Een domeinfout binnen HTTP 200 is geen succes. Bij verloren,
+  onleesbare of ongeldige ontvangst is het effect onzeker, niet afwezig.
+  De bon bereikt nu ook de client van de bevestigingsroute.
+- Resolverbereik leest de huidige router in plaats van de historische
+  idempotentieproef. Resolver en executionmap leiden rollen af uit het bestaande
+  beleid, inclusief office; lege/mislukte inventaris is geen groene dekking.
+
+**Lokaal bewijs:** vóór wijziging 48 bestaande gerichte tests en 11 echte
+serverproeven groen; alle vijf nieuwe grensproeven faalden op de nulbron. Na
+herstel: 201 tests in de stuur-/bon-/taakbeeld-/staving-/menscontext-/codegrens-/
+resolverreeks groen, nul skips. Daarin echte lokale HTTP met effect vóór een
+verloren/corrupt antwoord en eenmalige bevestiging; modelgedrag wordt gestubd en
+bewijst geen productiemodelkwaliteit. Executionmap: 18 contracttests groen.
+Overlappende reeksen worden niet tot een platformtotaal opgeteld.
+
+**Bereikmeting:** actuele router 5706 method-routeparen, waarvan 5595 POST;
+185 volgens beleid toegestane rol-routeparen (member 125, supplier 40, staff 16,
+office 4). Het huidige intentregister bevat 31 definities. Dit zijn verschillende
+projecties, geen optelbare unieke capabilities of bewezen eindgebruikertaken.
+`WERELDLIJST.md` komt overeen met zijn generator. Historische coverage-, herstel-
+en idempotentieregisters blijven historische bewijsbronnen totdat opnieuw gemeten.
+Lokale logs staan onder `.release/rahul-universal/`; zij zijn niet gepubliceerd
+of remote release-evidence. Herhaalbare toetscommando's:
+
+```sh
+node --test --test-concurrency=2 test/stuur*.test.js test/bon.test.js test/taakbeeld.test.js test/staving.test.js test/menscontext.test.js test/codegrens.test.js test/resolverbereik.test.js
+node scripts/executionmap.js
+node --test test/executionmap.test.js
+node scripts/wereldlijst.js --controle
+```
+
+### Resterende scope en noodzakelijke bewijsstappen
+
+| Fase | Stand en eerstvolgende concrete stap |
+|---|---|
+| 0 Discovery | Gedeeltelijk: kerninstructies, world-registers, stuur, Experience en bronprojecties onderzocht. Volledige app-/branche-/rolinventaris met afzonderlijke ontdek/lezen/voorbereiden/uitvoeren/verifiëren/herstellen-assen ontbreekt nog. |
+| 1–2 Integratie en cognitie | Eerste P0-doorsnede hierboven getest. Bestaande specialisten nog niet allemaal via Rahul geïntegreerd; typed contractdekking, selectie-evaluatie en onafhankelijke postcondities per capability staan open. |
+| 3–4 Vier werelden en branches | Alle scenario's uit de directive blijven vereist. Geen nieuwe naam of bestaande route wordt daarmee automatisch als operationele expertise geteld. |
+| 5 Durable, memory, observer | Open: stuurgoedkeuring gebruikt nu een proceslokale Map. Geen bewezen herstart-/apparaatcontinuïteit, duurzaam checkpoint of volledige intrekkings-/verwijderingsketen voor Rahul. Eerst aansluiting op bestaande opslageigenaars onderzoeken. |
+| 6 Cross-world en human handoff | Open: doelgebonden projecties, toestemming per gegevensoverdracht, bevoegde menselijke acceptatie, gedeeltelijke voltooiing en geverifieerde recovery end-to-end bewijzen. |
+| 7 Evaluatie, consolidatie, prestaties | Bestaande meetinstrumenten hergebruiken. Geen volledig actueel latency-/kosten-/taakvoltooiingsbaseline of onafhankelijke vergelijking. Gaps en consolidatiekandidaten in bestaande kwaliteitsketen opnemen. |
+| 8 Hardening en release | Open: volledige CI, PostgreSQL/Redis, passkey-/auth-keten, browser/PWA, adversarial matrix en hardwarevergelijkbare performancegate nog niet voor deze kandidaat bewezen. Geen productiegereedheid. |
+
+De twaalf aanvullingen blijven onderdeel van deze scope. Prioriteit na de
+veiligheidsdoorsnede: Universal Reach, bestaande menselijke conciërgeoverdracht,
+metacognitieve selectie/controle, multimodale continuïteit en taakbenchmarks.
+`routes/webbrowser.js` is een RTG-sitebrowser, geen universele externe browser.
+Spraakondertiteling en providerroutering zijn bouwstenen, geen bewijs dat al deze
+vermogens aangesloten zijn. Geen live externe boekingen, berichten of
+providerwijzigingen om een demonstratie groen te maken.
+
+
+
 ## Oude architectuurafspraken inhoudelijk afgebouwd — 11 december 2026
 
 De officiële keuring op `b11bba585` meet **169** omvangwaarschuwingen,

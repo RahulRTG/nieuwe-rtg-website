@@ -38,7 +38,10 @@ beheer. Retirement: geen module verwijderd; geen duplicatie geïntroduceerd.
 De bredere stuursuite: 212/214 groen, uitsluitend twee ontbrekende verklaringen
 voor de bewuste bereikuitbreiding. Beide toegevoegd aan de bestaande historische
 bevoegdhedentoets; herhaling daarvan en de serviceketen 14/14 groen, nul skips.
-Volledige CI, mutatiecontrole en kandidaatvoorbereiding nog te kwalificeren.
+Gerichte bronmutatie op `800e4fea7` gevangen: verwijderen van de aansluiting
+laat de expliciete regressie falen. Baseline en herstelrun groen, nul skips;
+bronbinding in MUTATIES.json en `../rahul-mutation-evidence-service`.
+Volledige CI en kandidaatvoorbereiding nog te kwalificeren.
 De gehele masteropdracht blijft in uitvoering volgens de open fasematrix.
 
 ### Planning binnen het actuele werkveld — vervolg op 0b122be82

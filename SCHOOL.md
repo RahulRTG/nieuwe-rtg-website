@@ -1354,10 +1354,10 @@ vestiging gekoppeld.
 
 ### De Beroepen-Bibliotheek
 
-Hier stonden twee miljoen leer-apps uit een formule. Nu staan er zestig beroepen met elk
-een eigen les, een vraag met uitleg en iets om te proberen (`kern/beroepenbieb/lessen-*.js`),
-en links naar de schoollessen die het profiel al mag zien. De overige namen in `data.js`
-hebben nog geen les; het stadsweefsel en de knelpunthulp beloven die ook niet meer. De
+Hier stonden twee miljoen leer-apps uit een formule. Nu hebben alle tweehonderd
+beroepen een eigen les, een vraag met uitleg en iets om te proberen (`kern/beroepenbieb/lessen-*.js`),
+en links naar de schoollessen die het profiel al mag zien. Een naam in `data.js`
+zonder les verschijnt niet, en het stadsweefsel en de knelpunthulp beloven hem dan ook niet. De
 lessen zijn door RTG geschreven en nog niet door vakmensen nagekeken.
 
 ### Wat er niet is

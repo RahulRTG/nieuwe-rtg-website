@@ -6,8 +6,8 @@
    namen, sterren, versies en winkelprijzen uit een formule. "Installeren" gaf
    niets. Besluit van de eigenaar: alleen wat er echt is.
 
-   1. ELK BEROEP HEEFT EEN LES (./lessen-*.js). Van de 200 beroepen in ./data.js
-      staan hier alleen die met een les. De andere beloven we niet.
+   1. ELK BEROEP HEEFT EEN LES (./lessen-*.js). Alle 200 beroepen uit ./data.js
+      hebben er een. Komt er een naam bij zonder les, dan staat die hier niet.
    2. GEEN VERZONNEN CIJFERS. Geen sterren, prijzen of niveaus.
    3. LEERSTOF, GEEN OPLEIDING. Er komt geen diploma uit, en dat staat erbij.
 
@@ -16,8 +16,14 @@
 'use strict';
 const { TECHNIEK_BEROEPEN, ZAKEN_BEROEPEN } = require('./data');
 
-const LESSEN = Object.assign({}, require('./lessen-bouw'), require('./lessen-installatie'), require('./lessen-metaal'), require('./lessen-groen'),
-  require('./lessen-ondernemen'), require('./lessen-geld-mensen'), require('./lessen-handel-advies'));
+/* Een sector kan over meer bestanden lopen; hier komen de rijen bij elkaar. */
+const LESSEN = {};
+for (const lessen of [require('./lessen-bouw'), require('./lessen-afbouw'), require('./lessen-hout-energie'), require('./lessen-installatie'),
+  require('./lessen-techniek'), require('./lessen-metaal'), require('./lessen-voertuigen'), require('./lessen-infra'), require('./lessen-groen'),
+  require('./lessen-dieren'), require('./lessen-land'), require('./lessen-ondernemen'), require('./lessen-leiden'), require('./lessen-media'),
+  require('./lessen-online'), require('./lessen-geld-mensen'), require('./lessen-geldzaken'), require('./lessen-grens'), require('./lessen-handel-advies'),
+  require('./lessen-gasten'), require('./lessen-zaak'), require('./lessen-raad')])
+  for (const [sector, rijen] of Object.entries(lessen)) LESSEN[sector] = (LESSEN[sector] || []).concat(rijen);
 const WERELDEN = { __proto__: null,
   techniek: { label: 'Technisch en agrarisch', icon: 'gear', namen: TECHNIEK_BEROEPEN },
   zaken: { label: 'Bedrijfsleven', icon: 'werk', namen: ZAKEN_BEROEPEN }

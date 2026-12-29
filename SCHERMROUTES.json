@@ -3,7 +3,7 @@
  "uitleg": "Welk bestand in public/ noemt welk API-pad. Gelezen met de lexer (dus zonder commentaar) zodat ook de bundeldelen meetellen, die niet parsen. De bewering per vondst is \"dit bestand noemt dit pad\" -- niet \"roept het aan\".",
  "stempel": {
   "op": "2026-12-29",
-  "commit": "73710c4b",
+  "commit": "ad795b69",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -535,6 +535,7 @@
     "public/apps/kantoren-atelier3d.js",
     "public/apps/kantoren-bankingos.js",
     "public/apps/kantoren-collectieboek.js",
+    "public/apps/kantoren-hoofdboek.js",
     "public/apps/kantoren-reisteruggave.js",
     "public/apps/kantoren-reisuitnodiging.js",
     "public/apps/kantoren-rtgboek.js",
@@ -1236,6 +1237,7 @@
     "public/apps/werk/command-herstel.js",
     "public/apps/werk/command.js",
     "public/apps/werk/contract-beheer.js",
+    "public/apps/werk/instelling.js",
     "public/apps/werk/kern.js",
     "public/apps/werk/klant-contacten.js",
     "public/apps/werk/merk.js",
@@ -2296,8 +2298,8 @@
  "gemetenTegen": {
   "register": "ROUTEBRON.json",
   "stempel": {
-   "op": "2026-12-29T20:22:29.624Z",
-   "commit": "73710c4b",
+   "op": "2026-12-29T21:39:30.786Z",
+   "commit": "ad795b69",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -2551,6 +2553,7 @@
      "server/config.js",
      "server/config/adressoort.js",
      "server/config/connection-realtime-evidence.js",
+     "server/config/eigen-instelling.js",
      "server/config/evidence-runner-trust.js",
      "server/config/external-machine-evidence.js",
      "server/config/external-release-schema.js",
@@ -3043,6 +3046,7 @@
      "server/kern/bank/entiteit.js",
      "server/kern/bank/grootboek.js",
      "server/kern/bank/hart.js",
+     "server/kern/bank/hoofdboek.js",
      "server/kern/bank/incasso.js",
      "server/kern/bank/index.js",
      "server/kern/bank/krediet.js",
@@ -3059,11 +3063,15 @@
      "server/kern/bank/walletbrug.js",
      "server/kern/bank/zakelijk.js",
      "server/kern/bankingos/afrekening.js",
+     "server/kern/bankingos/bankbestand-vorm.js",
+     "server/kern/bankingos/bankbestand.js",
      "server/kern/bankingos/besluiten.js",
+     "server/kern/bankingos/camt053.js",
      "server/kern/bankingos/invoer.js",
      "server/kern/bankingos/lijstafstemming.js",
      "server/kern/bankingos/maandafstemming.js",
      "server/kern/bankingos/metingen.js",
+     "server/kern/bankingos/mt940.js",
      "server/kern/bankingos/rekenen.js",
      "server/kern/bankingos/uitvoer.js",
      "server/kern/bankingos/voorwaarden.js",
@@ -6777,6 +6785,7 @@
      "server/lib/workspace-continuity-link-context.js",
      "server/lib/x509-pakket.js",
      "server/lib/x509.js",
+     "server/lib/xml.js",
      "server/lib/zegel.js",
      "server/lib/zegelketen.js",
      "server/local-ai-poort.js",
@@ -6822,6 +6831,7 @@
      "server/middleware/compressie-json.js",
      "server/middleware/compressie.js",
      "server/middleware/csp.js",
+     "server/middleware/eigen-instelling.js",
      "server/middleware/foundation-nog-gesloten.js",
      "server/middleware/foundation-productiepoort.js",
      "server/middleware/foundation-veilige-uitgangen.js",
@@ -7937,7 +7947,6 @@
      "server/sso/saml/c14n.js",
      "server/sso/saml/handtekening.js",
      "server/sso/saml/index.js",
-     "server/sso/saml/xml.js",
      "server/sso/staat.js",
      "server/staatlog.js",
      "server/storingen/bezorg.js",
@@ -9347,13 +9356,13 @@
     "nodeHoofdversie": 22
    }
   },
-  "bekendePaden": 5783
+  "bekendePaden": 5784
  },
  "gemeten": {
-  "schermenMetPad": 551,
+  "schermenMetPad": 552,
   "nietGelezen": 0,
-  "exactePaden": 1976,
-  "verwijzingen": 2334,
+  "exactePaden": 1979,
+  "verwijzingen": 2337,
   "voorvoegsels": 97,
   "basisPaden": 3,
   "doodPad": 0,
@@ -22690,6 +22699,27 @@
    "aantal": 1
   },
   {
+   "pad": "/api/logout",
+   "schermen": [
+    "public/apps/werk/instelling.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/sso/instelling",
+   "schermen": [
+    "public/apps/werk/instelling.js"
+   ],
+   "aantal": 1
+  },
+  {
+   "pad": "/api/sso/wissel",
+   "schermen": [
+    "public/apps/werk/instelling.js"
+   ],
+   "aantal": 1
+  },
+  {
    "pad": "/api/bedrijf/klant",
    "schermen": [
     "public/apps/werk/klant-contacten.js"
@@ -29187,6 +29217,15 @@
    "exact": [
     "/api/experience/intent/execute",
     "/api/experience/intent/preview"
+   ],
+   "voorvoegsels": []
+  },
+  {
+   "bestand": "public/apps/werk/instelling.js",
+   "exact": [
+    "/api/logout",
+    "/api/sso/instelling",
+    "/api/sso/wissel"
    ],
    "voorvoegsels": []
   },

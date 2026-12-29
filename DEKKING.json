@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T20:22:48.782Z",
-    "commit": "73710c4b3ad4cb2abac3909c4c8801792a2c9567",
+    "op": "2026-12-29T21:39:47.279Z",
+    "commit": "ad795b69065e1b61035a1832c85ff0214b0d5bbe",
     "broncommit": null,
-    "routesToen": 5805
+    "routesToen": 5806
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "dekking-eerder.lijst",
-        "bytes": 187944,
-        "sha256": "4b1446c3e476173f65293ece7c7c3dd9a4a701c05c0294f67503997b7641ffd7"
+        "pad": "eerder.lijst",
+        "bytes": 188146,
+        "sha256": "48fd76af4011769c07c0d60cedccfcde3252e82658f1f3abe262b2bce97d0bc2"
       },
       {
-        "pad": "dekking-bankingos.lijst",
-        "bytes": 3648,
-        "sha256": "8c5fac93474ba0d1838af7664b7f00b32f125b3fbb15cb230bf462e2defa878a"
+        "pad": "routes.log",
+        "bytes": 7056,
+        "sha256": "e14a162f66fbb7ea2f7086c6e7446a03fefe016d51b8aaf110b1253ad9ccacee"
       }
     ],
     "suiteStatus": null
@@ -4244,6 +4244,7 @@
     "POST /api/sport/veld/zet",
     "POST /api/sport/velden",
     "POST /api/sport/wedstrijd/maak",
+    "GET /api/sso/instelling",
     "POST /api/sso/saml/acs",
     "GET /api/sso/saml/metadata",
     "GET /api/sso/saml/start",

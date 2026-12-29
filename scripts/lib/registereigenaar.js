@@ -268,6 +268,8 @@ const EIGENAAR = {
   'RELEASEKETEN.md': { handmatig: true, lezer: 'test/releaseketenwacht.test.js',
     waarom: 'voorstel voor de releaseketen (A-P0-01); het document is een besluit en geen meting, en de toets leest ' +
       'het workflow waar het over gaat' },
+  'BANKINGOS.md': { handmatig: true, lezer: null,
+    waarom: 'de regels, de stand en de grenzen van BankingOS; een mens stelt ze vast' },
   'AUDITOPSLAG.md': { handmatig: true, lezer: 'test/auditopslag-pg.test.js',
     waarom: 'legt de PG-stand van de auditopslag vast (A-P1-05); een besluit en geen meting, en de toets leest het document' },
   'AUDITBOEK.md': { handmatig: true, lezer: 'test/auditboek.pg.test.js',

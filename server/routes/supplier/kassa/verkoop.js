@@ -112,7 +112,7 @@ app.post('/api/supplier/pos/sale', supplierAuth, async (req, res) => {
   };
   const list = db.data.posSales[req.supplier.code] = (db.data.posSales[req.supplier.code] || []);
   list.unshift(sale);
-  db.data.posSales[req.supplier.code] = list.slice(0, 300);
+  db.data.posSales[req.supplier.code] = require('../../../kern/kasbonnen').kortKaslijst(list);
   save();
   // het keukenbrein boekt de ingredienten van de bon af via de recepten
   try { kern.keuken.boekVerkoopAf(req.supplier, items || [], 'kassa (' + req.actor.name + ')'); } catch (e) {}

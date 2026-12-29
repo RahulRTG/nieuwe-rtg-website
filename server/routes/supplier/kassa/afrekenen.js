@@ -55,7 +55,7 @@ app.post('/api/supplier/pos/checkout', supplierAuth, async (req, res) => {
     at: require('../../../lib/klok').datum().toISOString()
   };
   list.unshift(sale);
-  db.data.posSales[req.supplier.code] = list.slice(0, 300);
+  db.data.posSales[req.supplier.code] = require('../../../kern/kasbonnen').kortKaslijst(list);
   // na het uitchecken staat de kamer automatisch op "vuil" voor housekeeping
   const rm = (req.supplier.rooms || []).find(r => r.name === room);
   if (rm) rm.hk = { status: 'vuil', by: 'Systeem (check-out)', at: require('../../../lib/klok').datum().toISOString() };

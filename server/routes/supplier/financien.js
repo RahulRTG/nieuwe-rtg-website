@@ -6,7 +6,7 @@ module.exports = (kern) => {
      Zonder aanvaarde verkoopafspraak is er geen regel en staat er ook geen nul. */
   const euroVan = c => (c == null ? '' : c / 100);
   const cijfers = zaak => ({ ...financeVoor(zaak),
-    commissie: kern.verkoopafspraak.afspraakVan(zaak.code) ? kern.verkoopcommissie.commissieMaand(zaak.code) : null });
+    commissie: kern.zaakAbonnement.verkoopafspraak.afspraakVan(zaak.code) ? kern.zaakAbonnement.verkoopcommissie.commissieMaand(zaak.code) : null });
   const { isAiVrij } = require('../../lib/ai-vrij');
 
 app.post('/api/supplier/finance', supplierAuth, (req, res) => {

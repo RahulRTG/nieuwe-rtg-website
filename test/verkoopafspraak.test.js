@@ -99,8 +99,8 @@ test('het kantoor ziet de afspraak en legt de btw vast, met de boardroom als poo
   const k = await goed('/api/office/commissie', {}, office);
   assert.equal(k.afspraken.find(a => a.code === 'KIKUNOI').btwProfiel, 'nl-21');
   assert.equal((await api('/api/office/commissie', {}, lid)).status, 401);
-  assert.equal((await api('/api/office/commissie/btw', { code: 'KIKUNOI', profiel: 'verzonnen' }, office)).status, 400);
-  for (let i = 0; i < 2; i++) assert.equal((await goed('/api/office/commissie/btw', { code: 'KIKUNOI', profiel: 'nl-21' }, office)).btwProfiel, 'nl-21');
-  assert.equal((await api('/api/office/commissie/besluit', { code: 'KIKUNOI', ref: 'BESTAAT-NIET', besluit: 'gratis' }, office)).status, 404);
-  assert.equal((await api('/api/office/commissie/besluit', { code: 'KIKUNOI', ref: 'X', besluit: 'gratis' }, sup)).status, 401);
+  assert.equal((await api('/api/office/commissie/btw', { zaak: 'KIKUNOI', profiel: 'verzonnen' }, office)).status, 400);
+  for (let i = 0; i < 2; i++) assert.equal((await goed('/api/office/commissie/btw', { zaak: 'KIKUNOI', profiel: 'nl-21' }, office)).btwProfiel, 'nl-21');
+  assert.equal((await api('/api/office/commissie/besluit', { zaak: 'KIKUNOI', ref: 'BESTAAT-NIET', besluit: 'gratis' }, office)).status, 404);
+  assert.equal((await api('/api/office/commissie/besluit', { zaak: 'KIKUNOI', ref: 'X', besluit: 'gratis' }, sup)).status, 401);
 });

@@ -5,6 +5,7 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const m = require('../server/kern/commercie/commissiematrix');
 const { maakVerkoopafspraak } = require('../server/kern/commercie/verkoopafspraak');
+const { maakVerrekening } = require('../server/kern/commercie/verrekening');
 const { maakCommissierekening } = require('../server/kern/commercie/commissierekening');
 
 const T0 = Date.parse('2026-11-20T10:00:00Z');
@@ -22,7 +23,7 @@ function huis({ pas = 'business', herkomst = 'vastgelegd', land = 'NL', akkoord 
     if (w.stuk) throw new Error('antwoord kwijt');
     return { ok: true, boeking: rij };
   };
-  w.rek = maakCommissierekening({ db, save() {}, afspraken: w.afspraak, nu, rekPartner: c => 'partner:' + c,
+  w.rek = maakCommissierekening({ verkopen: maakVerrekening({ db, save() {} }).verkopenVia, save() {}, afspraken: w.afspraak, nu, rekPartner: c => 'partner:' + c,
     zaakMet: () => db.data.suppliers[0], btwTarief: (z, s, r) => (r && r.tarief) ?? 21, boekAsync: doe,
     boekBekend: async b => { const al = w.boek.find(x => x.economischeSleutel === b.economischeSleutel);
       return al ? { ok: true, boeking: al } : { status: 404, onbekend: true }; } });

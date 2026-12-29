@@ -19,7 +19,7 @@
 'use strict';
 
 module.exports = (kern, hulp) => {
-  const { db, save, notify, capGezondheid } = hulp;
+  const { db, save, notify, capGezondheid, findSupplier } = hulp;
   const eigen = require('../kern/eigencollectie')({ db, domein: 'opzet/kernlaag3c',
     bezit: { kernjournaal: 'lijst', geldketenJournaal: 'lijst', geldketenDossiers: 'lijst' } });
 
@@ -41,9 +41,17 @@ Object.assign(kern, (() => {
   const verrekening = maakVerrekening({ db, save,
     boekAsync: (b) => kern.pay.boekAsync(b), prijsmeldingen, allocatie,
     rekLid: kern.pay.rekLid, rekPartner: kern.pay.rekPartner });
+  /* Het abonnement van een ZAAK. Zonder dit gegeven kan het capability-profiel
+     niets afdwingen: een zaak droeg helemaal geen trede, en dan is
+     `mag(zaak, 'can_use_pos')` een vraag zonder onderwerp. Zie
+     kern/commercie/zaakabonnement.js, met name waarom een zaak zonder
+     vastgelegd abonnement op `business` terugvalt en waarom die terugval
+     telbaar moet blijven. */
+  const zaakAbonnement = require('../kern/commercie/zaakabonnement').maakZaakabonnement({ db, save });
   const ronde = maakRonde({
     fees: kern.pay.fees, contracten: kern.aanmeldingen && kern.aanmeldingen.contracten,
-    tegoed, verrekening, allocatie, commissies: require('./kern-commissie')(kern, { db, save }),
+    tegoed, verrekening, allocatie, commissies: require('./kern-commissie')(kern, { db, save, zaakAbonnement,
+      verkopen: verrekening.verkopenVia, findSupplier }),
     boekAsync: (b) => kern.pay.boekAsync(b),
     /* Meldingen gaan door het bestaande kanaal; faalt dat, dan mag de ronde niet
        omvallen -- een melding is geen geld. */
@@ -65,14 +73,6 @@ Object.assign(kern, (() => {
     require('../lib/klokbeurt').nooitStil('commercie', ronde.draai).finally(() => { bezig = false; });
   }, RONDE_MS);
   if (timer.unref) timer.unref();
-
-  /* Het abonnement van een ZAAK. Zonder dit gegeven kan het capability-profiel
-     niets afdwingen: een zaak droeg helemaal geen trede, en dan is
-     `mag(zaak, 'can_use_pos')` een vraag zonder onderwerp. Zie
-     kern/commercie/zaakabonnement.js, met name waarom een zaak zonder
-     vastgelegd abonnement op `business` terugvalt en waarom die terugval
-     telbaar moet blijven. */
-  const zaakAbonnement = require('../kern/commercie/zaakabonnement').maakZaakabonnement({ db, save });
 
   /* DE SCHADUWSTAND VAN DE HANDHAVINGSREGELS. Een nieuwe regel loopt eerst mee
      zonder te blokkeren, en pas als er bewijs is mag hij bijten. Zie

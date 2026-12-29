@@ -33,22 +33,13 @@ const GELEVERD = {
   rit: ['afgerond', 'gearriveerd'],
   boeking: ['afgerond']
 };
-const COLLECTIE = { bestelling: 'orders', rit: 'rides', boeking: 'boekingen' };
 const TOTAAL = { bestelling: 'total', rit: 'quote', boeking: 'price' };
 const WACHT = ['open', 'uit-te-zoeken'];
 
-function maakCommissierekening({ db, save, afspraken, zaakMet, btwTarief, boekAsync, boekBekend, rekPartner, nu }) {
+function maakCommissierekening({ verkopen, save, afspraken, zaakMet, btwTarief, boekAsync, boekBekend, rekPartner, nu }) {
   const tijd = nu || klok.nu;
 
-  function verkopen(code) {
-    const uit = [];
-    for (const [soort, naam] of Object.entries(COLLECTIE))
-      for (const v of (db.data[naam] || []))
-        if (v && v.supplierCode === code && v.customerKey && !v.deur) uit.push({ soort, v });
-    return uit;
-  }
-
-  function regelsVan(soort, v) {
+  function verkoopregels(soort, v) {
     const zaak = zaakMet(v.supplierCode), op = v.paidAt || v.at;
     if (!zaak) return [];
     if (soort !== 'bestelling')
@@ -62,7 +53,7 @@ function maakCommissierekening({ db, save, afspraken, zaakMet, btwTarief, boekAs
     const regime = afspraken.opMoment(v.supplierCode, v.at);
     if (!regime) return null;
     const koper = v.koperOnbekend ? (v.koperBesluit || null) : matrix.koperVan(v.customerTier);
-    const regels = regelsVan(soort, v), pct = matrix.pctVoor(regime.verkoper, koper);
+    const regels = verkoopregels(soort, v), pct = matrix.pctVoor(regime.verkoper, koper);
     const basis = { versie: regime.versie, verkoper: regime.verkoper, koper, pct,
       verkoopCenten: regels.reduce((s, r) => s + (naarCenten(r.euro) || 0), 0) };
     if (pct == null) return { ...basis, status: 'uit-te-zoeken',

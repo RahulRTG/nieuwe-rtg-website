@@ -10,12 +10,10 @@
                                     -> GERESERVEERD, en verder niets
 
    Dat was met opzet: die lagen horen geen grootboek te kennen (zie hun koppen).
-   Maar een verplichting die nooit door iets wordt opgepakt, is een boekhouding
-   met een wachtkamer waar niemand de deur van opent -- en dan is de belofte
-   alsnog een zin op een scherm.
+   Maar een verplichting die niemand oppakt, blijft een zin op een scherm.
 
-   DIT BESTAND IS DIE DEUR. Het kent de verplichtingen en krijgt een boekfunctie
-   mee; het rekent zelf niets uit. Dat onderscheid is het punt: gaat het bedrag
+   DIT BESTAND PAKT ZE OP. Het krijgt een boekfunctie mee en rekent zelf niets uit:
+   gaat het bedrag
    hier opnieuw door een formule, dan bestaan er twee antwoorden op "hoeveel" en
    is de invariant van subsidie.js niets meer waard.
 
@@ -34,9 +32,7 @@
 
    EN HET BOEKT NOOIT TWEE KEER. Elke bron draagt zijn eigen stempel zodra hij is
    verrekend (`voordeelOpbouw.status`, `verrekenRef`, de allocatie-status); een
-   ronde die twee keer draait, vindt de tweede keer niets. Dat is geen
-   optimalisatie maar de enige bescherming: een ronde die per ongeluk twee keer
-   loopt, zou anders twee keer betalen. */
+   ronde die twee keer draait, vindt de tweede keer niets. */
 'use strict';
 
 /* Tijd komt uit de tijdmachine en niet van het besturingssysteem: alleen zo is
@@ -61,6 +57,10 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
   const boek = typeof boekAsync === 'function' ? boekAsync : null;
 
   function orders() { return (db.data && db.data.orders) || []; }
+  /* Wat een zaak via RTG verkocht: met een lid erbij, dus zonder kassa en deur. */
+  const verkopenVia = code => Object.entries({ bestelling: 'orders', rit: 'rides', boeking: 'boekingen' })
+    .flatMap(([soort, naam]) => ((db.data || {})[naam] || [])
+      .filter(v => v && v.supplierCode === code && v.customerKey && !v.deur).map(v => ({ soort, v })));
 
   /* ---- 1. HET LEDENVOORDEEL: RTG betaalt de zaak wat het lid niet betaalde ----
      De vier bedragen staan al op de bestelling. Hier wordt alleen bewogen wat
@@ -179,7 +179,7 @@ function maakVerrekening({ db, save, boekAsync, prijsmeldingen, allocatie, rekLi
     };
   }
 
-  return { REK, verrekenLedenvoordeel, verrekenPrijsgarantie, maakSociaalBetaalbaar, openstaand };
+  return { REK, verrekenLedenvoordeel, verrekenPrijsgarantie, maakSociaalBetaalbaar, openstaand, verkopenVia };
 }
 
 module.exports = { maakVerrekening, REK };

@@ -45,7 +45,7 @@ function pctVoor(verkoper, koper) {
 
 /* `regels` zijn { euro, tarief }: het bedrag inclusief btw en het btw-tarief van
    die regel. Per regel afgerond, met dezelfde afrondregel als de aangifte. */
-function grondslag(regels) {
+function commissiegrondslag(regels) {
   return (regels || []).reduce((som, r) =>
     som + (naarCenten(r.euro) || 0) - btwCenten(r.euro, r.tarief), 0);
 }
@@ -64,7 +64,7 @@ function bereken(grondslagCenten, pct, profiel) {
 /* Het rekenvoorbeeld dat een ondernemer ziet voordat hij akkoord gaat: product
    van 121 euro, waarvan 21 btw. Uitgerekend en niet overgetypt. */
 function voorbeeld(profiel) {
-  const p = dienstprofiel(profiel) || 'nl-21', bruto = 12100, basis = grondslag([{ euro: 121, tarief: 21 }]);
+  const p = dienstprofiel(profiel) || 'nl-21', bruto = 12100, basis = commissiegrondslag([{ euro: 121, tarief: 21 }]);
   return { verkoopCenten: bruto, grondslagCenten: basis,
     regels: [15, 5, 0].map(pct => {
       const b = bereken(basis, pct, p);
@@ -72,4 +72,4 @@ function voorbeeld(profiel) {
     }) };
 }
 
-module.exports = { VERSIE, MATRIX, DIENSTPROFIELEN, dienstprofiel, koperVan, pctVoor, grondslag, bereken, voorbeeld };
+module.exports = { VERSIE, MATRIX, DIENSTPROFIELEN, dienstprofiel, koperVan, pctVoor, grondslag: commissiegrondslag, bereken, voorbeeld };

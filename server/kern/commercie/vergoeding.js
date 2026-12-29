@@ -10,14 +10,8 @@
    heeft aanvaard (./verkoopafspraak.js) en wordt per verkoop geboekt
    (./commissierekening.js). Wat hieronder staat, is de stand zonder die afspraak.
 
-   Dat is geen instelling, geen beginstand en geen knop op nul. Het is een
-   eigenschap van het product. `partnervoorwaarden.html` art. 1 zegt het met
-   zoveel woorden -- "RTG rekent geen commissie, geen transactiekosten en geen
-   licentiekosten over uw omzet" -- en het is tegelijk het scherpste
-   verkoopargument dat RTG heeft: Thuisbezorgd rekent 12 tot 15 procent als de
-   zaak zelf bezorgt en 25 tot 35 procent met bezorging (MARKT.md, met bronnen).
-   Een zaak die 100.000 euro omzet via RTG betaalt haar abonnement, en verder
-   wat zij werkelijk verbruikt.
+   Dat is geen knop: wie niets heeft aanvaard, kan niets in rekening krijgen.
+   `partnervoorwaarden.html` art. 1 zegt hetzelfde.
 
    WAT HIER STOND EN WAAROM HET WEG MOEST. Tot 20 augustus 2026 had de boardroom
    een generieke commissieknop: standaard 12 procent, per genre te zetten, tot 30
@@ -49,9 +43,7 @@
    Het onderscheid dat dit mogelijk maakt: een PAYMENT SERVICE FEE is een prijs
    voor een verleende dienst (het afhandelen van een betaling), een COMMISSIE is
    een aandeel in andermans omzet. Ze kunnen rekenkundig hetzelfde bedrag
-   opleveren en zijn commercieel het tegenovergestelde. Wie ze allebei
-   "commissie" noemt, kan het verschil nooit meer uitleggen -- niet aan een
-   partner, niet aan een toezichthouder, en niet aan zichzelf. */
+   opleveren en zijn commercieel het tegenovergestelde. */
 'use strict';
 
 /* De invariant. Geen functie die hem kan verzetten, geen sleutel in de database

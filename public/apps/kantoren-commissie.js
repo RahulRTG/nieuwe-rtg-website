@@ -39,14 +39,14 @@ window.rtgCommissie = async function (vak, o) {
     keus.value = a.btwProfiel || '';
     rij.querySelector('button').addEventListener('click', async () => {
       if (!keus.value) return meld('Kies eerst een btw-behandeling.');
-      try { await api('commissie/btw', { code: a.code, profiel: keus.value }); meld('De btw op de commissie van ' + a.code + ' ligt vast.'); opnieuw(); }
+      try { await api('commissie/btw', { zaak: a.code, profiel: keus.value }); meld('De btw op de commissie van ' + a.code + ' ligt vast.'); opnieuw(); }
       catch (e) { meld(e.message); }
     });
   }
   vak.querySelectorAll('[data-besluit]').forEach(k => k.addEventListener('click', async () => {
     const rij = k.closest('[data-comref]');
     k.disabled = true;
-    try { await api('commissie/besluit', { code: rij.dataset.comcode, ref: rij.dataset.comref, besluit: k.dataset.besluit }); meld('Besluit vastgelegd.'); opnieuw(); }
+    try { await api('commissie/besluit', { zaak: rij.dataset.comcode, ref: rij.dataset.comref, besluit: k.dataset.besluit }); meld('Besluit vastgelegd.'); opnieuw(); }
     catch (e) { k.disabled = false; meld(e.message); }
   }));
 };

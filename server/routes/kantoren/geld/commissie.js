@@ -12,18 +12,18 @@ module.exports = (ctx) => {
   app.post('/api/office/commissie', officeAuth, (req, res) => veilig(res, () => ({ status: 200, ok: true,
     matrix: matrix.MATRIX, versie: matrix.VERSIE,
     behandelingen: matrix.DIENSTPROFIELEN.map(id => ({ id, naam: btw.profiel(id).naam })),
-    afspraken: kern.verkoopafspraak.alleAfspraken().map(a => ({ code: a.code, at: a.at, door: a.door, land: a.land,
+    afspraken: kern.zaakAbonnement.verkoopafspraak.alleAfspraken().map(a => ({ code: a.code, at: a.at, door: a.door, land: a.land,
       btwProfiel: a.btwProfiel, verkoper: a.regimes[a.regimes.length - 1].verkoper })),
-    ...kern.verkoopcommissie.commissieOpen() })));
+    ...kern.zaakAbonnement.verkoopcommissie.commissieOpen() })));
 
   app.post('/api/office/commissie/btw', boardroomAuth, (req, res) => veilig(res, () => {
-    const r = kern.verkoopafspraak.zetAfspraakBtw(req.body.code, req.body.profiel, wie(req));
+    const r = kern.zaakAbonnement.verkoopafspraak.zetAfspraakBtw(req.body.zaak, req.body.profiel, wie(req));
     if (r.ok && !r.herhaald) afdelingen.audit(wie(req), 'Btw op commissie voor ' + r.code + ' gezet op ' + r.btwProfiel);
     return r;
   }));
 
   app.post('/api/office/commissie/besluit', boardroomAuth, (req, res) => veilig(res, () => {
-    const b = req.body || {}, r = kern.verkoopcommissie.beslisCommissie({ code: b.code, ref: b.ref, besluit: b.besluit, door: wie(req) });
+    const b = req.body || {}, r = kern.zaakAbonnement.verkoopcommissie.beslisCommissie({ code: b.zaak, ref: b.ref, besluit: b.besluit, door: wie(req) });
     if (r.ok) afdelingen.audit(wie(req), 'Commissie op ' + r.ref + ': besluit ' + b.besluit);
     return r;
   }));

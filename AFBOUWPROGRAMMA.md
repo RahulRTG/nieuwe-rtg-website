@@ -40,6 +40,10 @@ uitvoering, duurzame algemene Rahul-opdrachten en releasekwalificatie blijven op
 Gerichte bronmutatie op `475b4cdea` gevangen: verwijderen van de aansluiting
 laat de expliciete regressie falen. Baseline en herstelrun 4/4 groen, nul skips;
 bronbinding in MUTATIES.json en `../rahul-mutation-evidence-werkbewijs`.
+Normcontrole groen zonder normwijziging. Canonieke bewijsschuld opnieuw gemeten
+op `7ebadbe58`: 762, gevolg-onbekend 79, beide ongewijzigd. Geen open
+bewijsstand met de gerichte proeven afgelost. De volledige kandidaatvoorbereiding
+en onafhankelijke CI blijven afzonderlijke poorten.
 
 ### Bevestigd pad blijft de enige ontvanger — vervolg op ce33f3106
 

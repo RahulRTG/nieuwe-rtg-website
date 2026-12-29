@@ -52,7 +52,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 11 | Adversarial Engineering | Tegenvoorbeeld, sabotage, mutatie, verraad, faal- en herstelproeven | Deels: vele bestaande proeven; dekking per reparatie vast te stellen |
 | 12 | Recursive Self-Improvement | Meterijking, meetkeuring, CI-contract, brongebonden rapporten | Deels: instrumentproeven; geen bewezen langetermijneffectiviteit van CURE |
 | 13 | Autonomous Architectural Consolidation | Keuring-dubbelingen, aanroepgraaf, domeingrenzen | Deels: gelijknamigheid is een signaal, geen semantische gelijkheid of consolidatierecht |
-| 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen; behoud van dynamiek, historie, compatibiliteit en herstel niet automatisch bewezen |
+| 14 | Continuous Code Retirement | Keuring-ongebruikte modules, dynamische laaduitzonderingen, Git-diff | Deels: signalen plus verplichte vijfvoudige behoudsproef bij bestandsverwijdering via reparatierecepten; inhoudelijke dekking en algemene veilige verwijdering blijven open |
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten zijn modelonafhankelijk herhaalbaar met bron- en omgevingsvoorwaarden; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
 | 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: persoonsproef weigert twee kortere maar semantisch onjuiste samenvoegingen; geen algemene semantische gelijkwaardigheid |
@@ -696,3 +696,58 @@ De bestaande mutatiemotor mat vier semantiektoetsen groen, een assertiefout
 wanneer het garantieveto uit de vergelijker wordt verwijderd, en opnieuw vier
 groen na herstel. Daarmee is gecontroleerd dat de domeinproef werkelijk faalt
 als CURE een kortere maar onveilige variant zou voorstellen.
+
+
+## Bestandsverwijdering vereist behoudsbewijs (29 december 2026)
+
+De bestaande `herhaaltransformatie` kon een bestandsverwijdering voorstellen
+met alleen een ongerelateerde groene gedragsproef. Het tegenvoorbeeld is op de
+oude code gereproduceerd: de verwachte weigering ontbrak. Bronvoorwaarden en een
+correcte Git-patch bewijzen immers niet dat een oude implementatie overbodig is.
+
+Een recept met verwijderingen vereist nu `retirement`, een lijst met exact een
+koppeling per verwijderd pad. Het veld `garanties` koppelt vijf gebieden aan vijf
+verschillende garantie-ID's in de bestaande `proef.garanties`:
+
+```json
+{"pad":"oud.js","garanties":{
+  "dynamischeAanroepen":"dynamisch",
+  "historischeGegevens":"historisch",
+  "beveiliging":"beveiliging",
+  "compatibiliteit":"contract",
+  "herstel":"herstel"
+}}
+```
+
+De bestaande gepinde meter moet die garanties op zowel de basis als de
+kandidaat als PASS meten. Een ontbrekende, mislukte of onbekende behoudsproef
+blokkeert toepassing, ook wanneer de algemene vergelijker een gerepareerde
+basisfout of minder bestanden als verbetering ziet. De uitslag rapporteert de
+verwijderpaden, de garantie-ID's en BEHOUDEN, ONVOLDOENDE_BEWIJS of
+NIET_VAN_TOEPASSING. Een voorstel blijft zonder onafhankelijke goedkeuring;
+de callerbranch en bronbestanden blijven intact. Er is geen nieuwe bewijslaag.
+
+`test/herhaalretirement.test.js` kwalificeert uitsluitend deze poort met
+synthetische meteruitslagen: iedere as faalt afzonderlijk op basis en kandidaat,
+ook UNKNOWN weigert, onvolledige koppelingen weigeren en gewijzigde bron maakt
+het recept ongeldig. Een geldig geval meet de Git-verwijdering en het behoud
+van de caller. De bestaande transformatietoets bewaakt daarnaast toevoegingen,
+binaire wijzigingen en Git-omgevingsisolatie.
+
+Dit is geen bewijs dat een instrument inhoudelijk volledig of onafhankelijk is.
+De reviewer moet de betekenis en dekking van iedere genoemde proef beoordelen;
+een zelfgekozen PASS-label bewijst geen veiligheid. De poort detecteert volledige
+bestandsverwijderingen, inclusief de oude zijde van een hernoeming. Verwijderde
+functies binnen behouden bestanden, dynamische onbereikbaarheid, daadwerkelijke
+productmigraties en productierollback zijn hiermee niet gekwalificeerd. Geen
+productcode is in deze stap verwijderd.
+
+
+De gecombineerde regressieronde vond tevens een bestaande Git-omgevingsfout
+bij het lezen van het gepinde instrument. Die afzonderlijke procesaanroep is
+vervangen door de reeds gefilterde Git-wrapper van de vergelijker, met behoud
+van de binaire bytes, 1 MiB-limiet en 10 seconden leestijd. De omgevingsproef
+maakt nu een gegarandeerd unieke instrumentcommit: identieke fixtures binnen
+eenzelfde seconde kunnen de fout niet meer verbergen. Het deterministische
+tegenvoorbeeld faalde op de oude instrumentlezer. Dit kwalificeert de bronkeuze
+van deze instrumentlezer, niet alle Git-aanroepers van RTG.

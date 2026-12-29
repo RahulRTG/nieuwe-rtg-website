@@ -14,11 +14,14 @@ const naam = x => typeof x === 'string' && /^[a-z][a-z0-9-]{0,63}$/.test(x);
 const bestand = x => typeof x === 'string' && x.length > 0 && !/[\0\\\r\n]/.test(x) &&
   !path.posix.isAbsolute(x) && x.split('/').every(p => p && p !== '.' && p !== '..');
 const regulier = x => x && x.type === 'blob' && ['100644', '100755'].includes(x.mode);
-const git = (root, args) => cp.execFileSync('git', ['-c', 'core.hooksPath=' + os.devNull, '--no-replace-objects', ...args], {
-  cwd: root, encoding: 'utf8', timeout: 30000, maxBuffer: 8 * 1024 * 1024,
+const git = (root, args, encoding = 'utf8') => {
+  const uit = cp.execFileSync('git', ['-c', 'core.hooksPath=' + os.devNull, '--no-replace-objects', ...args], {
+  cwd: root, encoding, timeout: encoding === null ? 10000 : 30000, maxBuffer: (encoding === null ? 1 : 8) * 1024 * 1024,
   env: Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('GIT_'))),
   stdio: ['ignore', 'pipe', 'pipe']
-}).trim();
+});
+  return encoding === null ? uit : uit.trim();
+};
 const zelfde = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function planControle(root, plan, basis, instrument) {
@@ -53,8 +56,7 @@ function planControle(root, plan, basis, instrument) {
         throw new Error('Wijziging buiten gekwalificeerde scope: ' + n);
     }
   }
-  const inhoud = cp.execFileSync('git', ['--no-replace-objects', 'show', instrument + ':' + p],
-    { cwd: root, maxBuffer: 1024 * 1024, timeout: 10000 });
+  const inhoud = git(root, ['show', instrument + ':' + p], null);
   return { inhoud, hash: hash(inhoud) };
 }
 

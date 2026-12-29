@@ -82,7 +82,7 @@ test('lokale checkout-hooks worden niet uitgevoerd', async t => {
   assert.equal(fs.existsSync(marker), false);
 });
 
-test('toevoeging en retirement blijven binnen expliciete voor- en nabeelden', async t => {
+test('verwijdering zonder behoudsbewijs wordt geweigerd ondanks correcte nabeelden', async t => {
   const f = fixture(t);
   fs.writeFileSync(path.join(f.root, 'oud.txt'), 'vervangen testfixture');
   f.basis = f.commit(); f.regel.voor = f.basis;
@@ -93,10 +93,8 @@ test('toevoeging en retirement blijven binnen expliciete voor- en nabeelden', as
   f.regel.paden.push('oud.txt', 'nieuw.txt');
   f.regel.voorwaarden.push({ pad: 'oud.txt', object: boom(f.root, f.basis).get('oud.txt') },
     { pad: 'nieuw.txt', object: null });
-  const r = await T.voerUit(f), tree = boom(f.root, r.kandidaat);
-  assert.equal(r.stand, 'VOORSTEL');
-  assert.equal(tree.has('oud.txt'), false);
-  assert.equal(tree.has('nieuw.txt'), true);
+  await assert.rejects(T.voerUit(f), /Retirement/);
+  assert.equal(f.git('status', '--porcelain'), '');
 });
 test('afwezige bronvoorwaarde moet expliciet null zijn', async t => {
   const f = fixture(t);
@@ -106,7 +104,10 @@ test('afwezige bronvoorwaarde moet expliciet null zijn', async t => {
 
 test('geerfde Git-omgeving verandert de repository van de patch niet', t => {
   const f = fixture(t), vreemd = fixture(t);
-  // Een echte tweede repository zonder de reparatiecommit van de eerste.
+  // Unieke instrumentcommit: nooit toevallig dezelfde Git-identiteit door
+  // identieke fixtures die binnen dezelfde seconde worden aangemaakt.
+  fs.writeFileSync(path.join(f.root, 'instrument-identiteit.txt'), 'alleen in de bedoelde repository');
+  f.instrument = f.commit(); f.basis = f.instrument; f.regel.proef.instrument.commit = f.instrument;
   fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => 2 * x;\n');
   f.regel.na = f.commit();
   const index = path.join(vreemd.root, 'vreemde-index');
@@ -118,7 +119,7 @@ T.voerUit(JSON.parse(process.argv[1])).then(r=>console.log(JSON.stringify(r)));`
       GIT_INDEX_FILE: index, GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'diff.noprefix', GIT_CONFIG_VALUE_0: 'true' },
     stdio: ['ignore', 'pipe', 'pipe']
   });
-  assert.equal(child.status, 0, 'Transformatie moet de expliciete repository gebruiken');
+  assert.equal(child.status, 0, 'Transformatie moet de expliciete repository gebruiken: ' + child.stderr);
   const r = JSON.parse(child.stdout);
   assert.equal(r.stand, 'VOORSTEL');
   assert.equal(f.git('status', '--porcelain'), '');
@@ -139,4 +140,17 @@ test('binaire patch behoudt alle bytes bij hergebruik van de Git-wrapper', async
   const r = await T.voerUit(f);
   assert.equal(r.stand, 'VOORSTEL');
   assert.deepEqual(cp.execFileSync('git', ['show', r.kandidaat + ':gegevens.bin'], { cwd: f.root }), na);
+});
+
+test('toevoeging zonder verwijdering behoudt expliciete afwezigheidsvoorwaarde', async t => {
+  const f = fixture(t);
+  fs.writeFileSync(path.join(f.root, 'nieuw.txt'), 'nieuwe testfixture');
+  fs.writeFileSync(path.join(f.root, 'bron.js'), 'module.exports = x => x * 2;\n');
+  f.regel.na = f.commit();
+  f.regel.paden.push('nieuw.txt');
+  f.regel.voorwaarden.push({ pad: 'nieuw.txt', object: null });
+  const r = await T.voerUit(f);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(r.retirement.stand, 'NIET_VAN_TOEPASSING');
+  assert.equal(f.git('show', r.kandidaat + ':nieuw.txt'), 'nieuwe testfixture');
 });

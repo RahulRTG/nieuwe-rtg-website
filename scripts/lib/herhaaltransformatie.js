@@ -23,6 +23,28 @@ const git = (root, args, input, encoding = 'utf8') => {
   return encoding === null ? uit : uit.trim();
 };
 
+// Deze koppeling vraagt bewijs op vijf gebieden; de inhoudelijke dekking van
+// het gepinde instrument blijft een afzonderlijke reviewverantwoordelijkheid.
+function retirement(regel, voor, na) {
+  const paden = regel.paden.filter(p => voor.has(p) && !na.has(p));
+  const eisen = ['dynamischeAanroepen', 'historischeGegevens', 'beveiliging', 'compatibiliteit', 'herstel'];
+  const regels = regel.retirement ?? [];
+  if (!Array.isArray(regels) || regels.length !== paden.length ||
+      new Set(regels.map(r => r?.pad)).size !== paden.length)
+    throw new Error('Retirement vereist behoudsbewijs per verwijderd bestand.');
+  const garanties = [];
+  for (const r of regels) {
+    if (!paden.includes(r?.pad) || !r.garanties ||
+        Object.keys(r.garanties).length !== eisen.length || eisen.some(e =>
+          !Object.hasOwn(r.garanties, e) || !tekst(r.garanties[e]) ||
+          !regel.proef?.garanties?.includes(r.garanties[e])) ||
+        new Set(Object.values(r.garanties)).size !== eisen.length)
+      throw new Error('Retirement vereist vijf afzonderlijke, geplande behoudsgaranties.');
+    garanties.push(...Object.values(r.garanties));
+  }
+  return { paden, garanties: [...new Set(garanties)] };
+}
+
 function controleer(root, regel, basis) {
   if (!regel || regel.formaat !== 'rtg-herhaaltransformatie-v1' || !sha(basis) ||
       !sha(regel.voor) || !sha(regel.na) || regel.voor === regel.na ||
@@ -46,16 +68,17 @@ function controleer(root, regel, basis) {
     if (!regel.voorwaarden.some(v => v.pad === p) || !regulier(na.get(p)) ||
         gelijk(voor.get(p), na.get(p))) throw new Error('Geen begrensde transformatie voor ' + p);
   }
+  const behoud = retirement(regel, voor, na);
   // Letterlijke Git-paden, geen pathspecs of vrij aangeleverde shell/patchcode.
   const patch = git(root, ['diff', '--no-ext-diff', '--no-textconv',
     '--binary', '--full-index', regel.voor, regel.na, '--', ...regel.paden.map(p => ':(literal)' + p)],
   undefined, null);
-  return { patch, na, huidig };
+  return { patch, na, huidig, behoud };
 }
 
 async function voerUit({ root, regel, basis, instrument }) {
   const uitvoerderHash = hash(fs.readFileSync(__filename));
-  const { patch, na, huidig } = controleer(root, regel, basis);
+  const { patch, na, huidig, behoud } = controleer(root, regel, basis);
   if (!sha(instrument) || regel.proef?.instrument?.commit !== instrument)
     throw new Error('Meetinstrument moet afzonderlijk zijn vastgezet.');
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaaltransformatie-'));
@@ -79,8 +102,12 @@ async function voerUit({ root, regel, basis, instrument }) {
   const plan = { ...regel.proef, formaat: 'rtg-herhaalvergelijking-v1', basis, scope: regel.paden,
     kandidaten: [{ id: 'reparatie', commit: kandidaat }] };
   const bewijs = await vergelijk({ root, plan, basis, instrument });
+  const behouden = !behoud.paden.length || (bewijs.oordeel.stand !== 'ONVOLDOENDE_BEWIJS' && bewijs.kolommen.length === 2 &&
+    bewijs.kolommen.every(k => k.stand === 'GEMETEN' && behoud.garanties.every(g => k.uitslag?.garanties?.[g] === 'PASS')));
   return { formaat: regel.formaat, uitvoerderHash, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
-    basis, kandidaat, bewijs, stand: hash(fs.readFileSync(__filename)) === uitvoerderHash && bewijs.oordeel.stand === 'VOORSTEL'
+    basis, kandidaat, bewijs, retirement: { ...behoud, stand: !behoud.paden.length
+      ? 'NIET_VAN_TOEPASSING' : behouden ? 'BEHOUDEN' : 'ONVOLDOENDE_BEWIJS' },
+    stand: behouden && hash(fs.readFileSync(__filename)) === uitvoerderHash && bewijs.oordeel.stand === 'VOORSTEL'
       ? 'VOORSTEL' : 'NIET_TOEPASSEN',
     onafhankelijkeGoedkeuring: false,
     herstel: 'De werkboom en branch van de aanroeper zijn niet gewijzigd; tijdelijke worktrees zijn verwijderd.' };

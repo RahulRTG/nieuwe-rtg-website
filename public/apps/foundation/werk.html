@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl">
+<html lang="nl" data-ds="1">
 <head>
 <script src="/shared/id.js"></script>
 <meta charset="utf-8">
@@ -9,80 +9,16 @@
 <link rel="manifest" href="/manifests/foundation.webmanifest">
 <link rel="apple-touch-icon" href="/icons/foundation.svg">
 <link rel="icon" href="/icons/foundation.svg" type="image/svg+xml">
-<link rel="stylesheet" href="stijl.css">
-<script src="palet.js"></script>
-<link href="/shared/rtg-ui.css" rel="stylesheet">
-<style>
-  .wrap{max-width:44rem;margin:0 auto;padding:1.1rem 1.1rem 3rem;}
-  h1{font-family:var(--serif);font-weight:500;font-size:1.7rem;margin:.4rem 0 .2rem;}
-  .intro{color:var(--zacht);line-height:1.5;margin-bottom:1.1rem;}
-  .balkje{display:flex;gap:.7rem;flex-wrap:wrap;align-items:center;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.7rem .9rem;margin-bottom:1.1rem;}
-  .balkje label{font-size:.85rem;color:var(--zacht);}
-  .balkje .veld{max-width:6rem;padding:.45rem .6rem;}
-  .cvstatus{font-size:.85rem;line-height:1.45;}
-  .cvstatus.ok{color:var(--groen,#7ecb8f);}
-  .cvstatus.mis{color:var(--rood-tekst);}
-  .lijst{display:flex;flex-direction:column;gap:.8rem;}
-  .vac{padding:1rem 1.1rem;}
-  .vac .kop{display:flex;align-items:flex-start;gap:.7rem;}
-  .vac .ic{font-size:1.6rem;line-height:1;}
-  .vac h2{font-family:var(--serif);font-weight:500;font-size:1.12rem;margin:0;}
-  .vac .bedrijf{color:var(--rtg-leesgoud,var(--goud));font-size:.9rem;font-weight:600;}
-  .vac .meta{color:var(--zacht);font-size:.82rem;margin-top:.25rem;display:flex;gap:.5rem;flex-wrap:wrap;}
-  .vac .meta span{background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.1rem .55rem;}
-  .vac .oms{color:var(--zacht);font-size:.9rem;line-height:1.45;margin:.6rem 0 .8rem;}
-  .vac .acties{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;}
-  .vac .verstuurd{color:var(--groen,#7ecb8f);font-size:.88rem;font-weight:600;}
-  .leeg{color:var(--zacht);text-align:center;padding:2rem 1rem;line-height:1.5;}
-  .mijn{display:flex;flex-direction:column;gap:.5rem;}
-  .msoll{display:flex;align-items:center;gap:.6rem;padding:.7rem .9rem;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;}
-  .msoll .mt{flex:1;min-width:0;}
-  .msoll .mt b{display:block;font-size:.92rem;}
-  .msoll .mt span{font-size:.78rem;color:var(--zacht);}
-  .pil{font-size:.72rem;font-weight:700;border-radius:0;padding:.2rem .6rem;white-space:nowrap;}
-  .pil.nieuw{background:#2a2a1a;color:#d8c86a;border:1px solid #6a5f2a;}
-  .pil.aangenomen{background:#12241a;color:#7ecb8f;border:1px solid #2f6a45;}
-  .pil.afgewezen{background:#2a1512;color:#e88;border:1px solid #6a2f2a;}
-  .pil.onbekend{background:var(--paneel);color:var(--zacht);border:1px solid var(--lijn);}
-  .jong{background:#181712;border:1px solid var(--lijn);border-radius:0;padding:1.1rem;color:var(--zacht);line-height:1.5;}
-  .jong b{color:var(--txt);}
-</style>
-<link href="/shared/rtg-uniform.css" rel="stylesheet">
-<link href="/shared/ios.css" rel="stylesheet">
-<link href="werk-premium.css" rel="stylesheet">
-<link rel="stylesheet" href="premium.css">
-<style data-rtg-stijlattr>
-/* Wat hier staat, stond als style="..." op de elementen zelf (in de markup
-   of in de sjablonen van de scripts die deze pagina laadt). Een stijlattribuut
-   houdt style-src-attr 'unsafe-inline' open in de CSP; een klasse niet
-   (NORM.json inlineStijlAttributen). De declaraties zijn letterlijk wat er
-   stond. :not(#_#_#_) geeft de klasse de voorrang die het attribuut had: hij
-   wint van elke gewone regel in de bladen, verliest net als het attribuut van
-   !important, en een el.style-schrijfactie wint er nog steeds van. */
-.s-10pwjnz:not(#_#_#_){background:var(--achtergrond,#0C0C0B);border:1px solid var(--lijn);border-radius:0;width:min(100%,40rem);height:78vh;display:flex;flex-direction:column}
-.s-187ie3n:not(#_#_#_){width:auto}
-.s-19ycvvt:not(#_#_#_){flex:1;background:var(--paneel2);border:1px solid var(--lijn);border-radius:0;padding:.6rem .85rem;color:var(--txt)}
-.s-1axxmr9:not(#_#_#_){background:none;border:none;color:var(--zacht);font-size:1.3rem}
-.s-1bn3jy2:not(#_#_#_){flex:1;overflow:auto;padding:1rem;display:flex;flex-direction:column;gap:.4rem}
-.s-1ehk20b:not(#_#_#_){color:inherit;text-decoration:underline}
-.s-1pe4ve0:not(#_#_#_){display:flex;gap:.5rem;padding:.8rem 1rem;border-top:1px solid var(--lijn)}
-.s-1yo4ual:not(#_#_#_){color:var(--zacht);text-align:center;margin:auto;font-size:.85rem}
-.s-89ia83:not(#_#_#_){color:inherit;text-decoration:underline;font-weight:700}
-.s-9uf5ke:not(#_#_#_){align-self:flex-end;max-width:82%;padding:.45rem .75rem;border-radius:0;background:var(--goud);color:#1a1710;white-space:pre-wrap}
-.s-fvtyng:not(#_#_#_){display:flex;align-items:center;gap:.6rem;padding:.9rem 1rem;border-bottom:1px solid var(--lijn)}
-.s-ge1vrv:not(#_#_#_){align-self:flex-start;max-width:82%;padding:.45rem .75rem;border-radius:0;background:var(--paneel2);border:1px solid var(--lijn);white-space:pre-wrap}
-</style>
-<link href="/ds/tokens.css" rel="stylesheet">
-<link href="/ds/componenten/samen.css" rel="stylesheet">
-<link href="/ds/componenten/cookie.css" rel="stylesheet">
-<link href="/ds/componenten/handenvrij.css" rel="stylesheet">
-<script src="/shared/rtg-world-desktop.js" defer></script>
-<link id="rtgHeritageCss" href="/shared/rtg-heritage.css" rel="stylesheet">
-<script src="/shared/rtg-heritage-transition.js" blocking="render"></script>
+
+<link href="/fonts/fonts.css" rel="stylesheet">
+<link href="/ds/rtg-ds.css" rel="stylesheet">
+<script src="/ds/shell.js" defer></script>
+<script src="/apps/burgerrecht-edge.js" defer></script>
 </head>
-<body class="rtg-stijl rtg-werk-os" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
-<div id="balk"></div>
-<main class="werk-shell" role="main">
+<body class="ds-scherm ds-foundation ds-foundation-afwerking ds-foundation-kansen ds-foundation-werk" data-ds-schermtype="collectie" data-rtg-world="foundation" data-rtg-skin="heritage" data-rtg-layout="standard">
+<a class="ds-skip" href="#main">Naar de inhoud</a>
+<div id="balk" class="ds-foundation-balk" role="banner"></div>
+<main class="werk-shell" id="main" tabindex="-1">
   <div id="teJong" class="jong" hidden></div>
 
   <div id="werkkant" hidden>
@@ -93,11 +29,12 @@
         <p>Ontdek, vergelijk en bespreek kansen in één veilige werkruimte. Geen eindeloze feed en geen verborgen matchscore.</p>
       </div>
       <div class="werk-mode" role="tablist" aria-label="Manier van werk zoeken">
-        <button type="button" role="tab" id="modeDesk" aria-selected="true" aria-controls="deskPane">Desk<span>gericht kiezen</span></button>
-        <button type="button" role="tab" id="modeDeck" aria-selected="false" aria-controls="deckPane">Deck<span>kansen ontdekken</span></button>
+        <button type="button" role="tab" id="modeDesk" data-ds-actie="Vacatures bekijken" aria-selected="true" aria-controls="deskPane">Desk<span>gericht kiezen</span></button>
+        <button type="button" role="tab" id="modeDeck" data-ds-actie="Kansen ontdekken" aria-selected="false" aria-controls="deckPane">Deck<span>kansen ontdekken</span></button>
       </div>
     </header>
 
+    <button type="button" data-ds-actie="" data-burgerrecht-doel="werkZoek">Vacatures zoeken</button>
     <section class="werk-command" aria-label="Vacatures zoeken en filteren">
       <label><span>Zoek</span><input id="werkZoek" type="search" autocomplete="off" placeholder="Functie, bedrijf, vaardigheid of plaats"></label>
       <label><span>Land</span><select id="land"><option value="">Overal</option></select></label>
@@ -116,7 +53,7 @@
           <h2>Jouw desk</h2>
           <nav class="werk-rail-nav">
             <button class="actief" type="button" data-weergave="kansen">Beste kansen <b id="railKansen">0</b></button>
-            <button type="button" data-weergave="bewaard">Bewaard <b id="railBewaard">0</b></button>
+            <button type="button" data-weergave="bewaard" data-ds-actie="Bewaarde kansen">Bewaard <b id="railBewaard">0</b></button>
             <button type="button" data-weergave="trajecten">Trajecten <b id="railTrajecten">0</b></button>
           </nav>
           <h2>Beslis met feiten</h2>
@@ -126,7 +63,7 @@
           <header class="werk-results-head"><h2 id="lijstTitel">Open kansen</h2><span id="lijstSub">Nieuwste eerst, of dichtstbij met je locatie</span></header>
           <div class="werk-list" id="lijst"><div class="werk-empty"><div><b>Vacatures laden…</b><p>We bouwen je persoonlijke Opportunity Desk.</p></div></div></div>
         </section>
-        <article class="werk-detail" id="werkDetail" aria-live="polite"></article>
+        <article class="werk-detail" id="werkDetail" tabindex="-1" aria-live="polite"></article>
       </div>
     </section>
 
@@ -165,13 +102,14 @@
   </div>
 </main>
 
-<div class="werk-compare" id="werkCompare" aria-live="polite"><span><b id="vergelijkAantal">0</b> kansen geselecteerd</span><button type="button" id="vergelijkOpen">Vergelijk</button></div>
-<div class="werk-compare-panel" id="vergelijkPanel" hidden>
-  <section class="werk-compare-sheet" role="dialog" aria-modal="true" aria-labelledby="vergelijkTitel">
+<div class="werk-compare" id="werkCompare" aria-live="polite"><span><b id="vergelijkAantal">0</b> kansen geselecteerd</span><button type="button" id="vergelijkOpen" data-ds-actie="Geselecteerde kansen vergelijken">Vergelijk</button></div>
+<dialog class="werk-compare-panel ds-dialoog" id="vergelijkPanel" aria-labelledby="vergelijkTitel">
+  <section class="werk-compare-sheet">
     <header class="werk-compare-head"><h2 id="vergelijkTitel">Kansen naast elkaar</h2><button class="werk-secondary" id="vergelijkSluit" type="button">Sluiten</button></header>
-    <div class="werk-compare-grid" id="vergelijkGrid"></div>
+    <p>Schuif horizontaal om alle geselecteerde kansen te vergelijken.</p>
+    <div class="werk-compare-grid" id="vergelijkGrid" tabindex="0" role="region" aria-label="Vergelijking van geselecteerde kansen"></div>
   </section>
-</div>
+</dialog>
 
 <script src="sessie.js"></script>
 <script src="/apps/geo.js"></script>
@@ -231,8 +169,8 @@ function cvKlaar(cv){ return !!(cv && cv.name && cv.contact && (cv.experience.le
 function toonCvStatus(){
   const cv = bouwCv();
   const el = $('#cvStatus');
-  if (cvKlaar(cv)){ el.className = 'cvstatus ok'; el.innerHTML = 'Je cv is klaar (' + esc(cv.name) + '). <a href="cv.html" class="s-1ehk20b">Aanpassen</a>'; }
-  else { el.className = 'cvstatus mis'; el.innerHTML = 'Maak eerst je cv af om te kunnen solliciteren. <a href="cv.html" class="s-89ia83">Naar de cv-maker →</a>'; }
+  if (cvKlaar(cv)){ el.className = 'cvstatus ok'; el.innerHTML = 'Je cv is klaar (' + esc(cv.name) + '). <a href="cv.html">Aanpassen</a>'; }
+  else { el.className = 'cvstatus mis'; el.innerHTML = 'Maak eerst je cv af om te kunnen solliciteren. <a href="cv.html">Naar de cv-maker →</a>'; }
 }
 
 let vacatures = [];
@@ -364,20 +302,19 @@ let chatId = null, chatTimer = null;
 function chatMsgHtml(m){
   const mij = m.van === 'sollicitant';
   const inner = mij ? esc(m.tekst) : '<span class="xlate">'+esc(m.tekst)+'</span>';
-  return '<div class="' + (mij ? 's-9uf5ke' : 's-ge1vrv') + '">'+inner+'</div>';
+  return '<div class="' + (mij ? 'werk-bel ik' : 'werk-bel') + '">'+inner+'</div>';
 }
 function vertaalChat(root){ if(!root||!window.Vertaal) return; root.querySelectorAll('.xlate:not([data-vt])').forEach(el=>{ el.setAttribute('data-vt','1'); Vertaal.vul(el, el.textContent, 'nl'); }); }
 function ensureChatEl(){
   let ov = document.getElementById('rtfchat'); if (ov) return ov;
-  ov = document.createElement('div'); ov.id='rtfchat';
-  ov.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center;';
-  ov.innerHTML='<div class="s-10pwjnz">'+
-    '<div class="s-fvtyng"><b class="h-flex1" id="rcWie"></b><button id="rcX" class="s-1axxmr9">✕</button></div>'+
-    '<div id="rcMsgs" class="s-1bn3jy2"></div>'+
-    '<div class="s-1pe4ve0"><input id="rcIn" placeholder="Bericht (bijv. Kan ik donderdag om 15u langskomen?)" class="s-19ycvvt"><button class="knop s-187ie3n" id="rcSend">Stuur</button></div>'+
+  ov = document.createElement('dialog'); ov.id='rtfchat';ov.className='ds-dialoog werk-chat';ov.setAttribute('aria-labelledby','rcWie');
+  ov.innerHTML='<div class="werk-chat-inhoud">'+
+    '<div class="werk-chat-kop"><b class="werk-chat-naam" id="rcWie"></b><button id="rcX" aria-label="Gesprek sluiten" class="werk-chat-sluit">✕</button></div>'+
+    '<div id="rcMsgs" class="werk-chat-berichten"></div>'+
+    '<div class="werk-chat-invoer"><input id="rcIn" aria-label="Bericht aan de werkgever" placeholder="Bericht (bijv. Kan ik donderdag om 15u langskomen?)" class="werk-chat-veld"><button class="knop" id="rcSend">Stuur</button></div>'+
     '</div>';
   document.body.appendChild(ov);
-  ov.querySelector('#rcX').addEventListener('click', sluitChat);
+  ov.querySelector('#rcX').addEventListener('click', sluitChat);ov.addEventListener('cancel',sluitChat);
   ov.addEventListener('click', e=>{ if(e.target===ov) sluitChat(); });
   ov.querySelector('#rcSend').addEventListener('click', stuurChat);
   ov.querySelector('#rcIn').addEventListener('keydown', e=>{ if(e.key==='Enter') stuurChat(); });
@@ -387,12 +324,12 @@ async function laadChat(){
   if (!chatId) return;
   try { const d = await rtfApi2('/apply/chat', { id: chatId });
     const box = document.getElementById('rcMsgs'); if(!box) return;
-    box.innerHTML = (d.chat.berichten||[]).map(chatMsgHtml).join('') || '<div class="s-1yo4ual">Nog geen berichten. Stel een moment voor om langs te komen.</div>';
+    box.innerHTML = (d.chat.berichten||[]).map(chatMsgHtml).join('') || '<div class="werk-chat-leeg">Nog geen berichten. Stel een moment voor om langs te komen.</div>';
     vertaalChat(box); box.scrollTop = box.scrollHeight;
   } catch(e){}
 }
-function openChat(id, bedrijf){ chatId=id; const ov=ensureChatEl(); ov.querySelector('#rcWie').textContent = bedrijf||'Chat met de werkgever'; ov.style.display='flex'; laadChat(); clearInterval(chatTimer); chatTimer=setInterval(laadChat, 4000); }
-function sluitChat(){ chatId=null; clearInterval(chatTimer); const ov=document.getElementById('rtfchat'); if(ov) ov.style.display='none'; }
+function openChat(id, bedrijf){ chatId=id; const ov=ensureChatEl(); ov.querySelector('#rcWie').textContent = bedrijf||'Chat met de werkgever'; if(!ov.open)ov.showModal(); laadChat(); clearInterval(chatTimer); chatTimer=setInterval(laadChat, 4000); }
+function sluitChat(){ chatId=null; clearInterval(chatTimer); const ov=document.getElementById('rtfchat'); if(ov) ov.close(); }
 async function stuurChat(){ const inp=document.getElementById('rcIn'); const t=(inp.value||'').trim(); if(!t||!chatId) return; inp.value=''; try{ await rtfApi2('/apply/chat/send', { id: chatId, text: t }); laadChat(); }catch(e){ alert(e.message); } }
 // de chat-endpoints hebben het gezin-token nodig
 function rtfApi2(pad, body){ return rtfApi(pad, Object.assign({ code: s.code, token: s.token }, body||{})); }
@@ -414,13 +351,13 @@ function detailTeken(v){
   const m=matchVan(v), km=kmVan(v), al=verzonden().includes(v.id), bewaard=werkState.bewaard.includes(v.id);
   const facts=[['Salaris',salaris(v)],['Werkvorm',v.werkvorm?v.werkvorm.replace('-',' '):'Nog niet bevestigd'],['Locatie',plaatsVan(v)],['Tijd',v.uren||'In overleg'],['Dienstverband',SOORT[v.soort]||v.soort],['Afstand',km!=null?Geo.tekst(km):'Toon je afstand']];
   el.innerHTML='<div class="werk-detail-inner"><button class="werk-icon-btn" id="detailTerug" type="button">← Terug naar kansen</button><div class="werk-detail-kicker">'+esc(m.label)+' · uitlegbaar</div><h2>'+esc(v.func)+'</h2><div class="werk-detail-bedrijf">'+esc(v.bedrijf)+(v.typeLabel?' · '+esc(v.typeLabel):'')+'</div>'+
-    '<div class="werk-detail-actions">'+(al?'<span class="verstuurd">Sollicitatie verstuurd</span>':'<button class="werk-primary" type="button" data-sol="'+esc(v.id)+'" data-code="'+esc(v.supplierCode)+'">Start een kennismaking</button>')+'<button class="werk-secondary" type="button" data-bewaar="'+esc(v.id)+'">'+(bewaard?'Verwijder uit bewaard':'Bewaar kans')+'</button><button class="werk-secondary" type="button" data-vergelijk="'+esc(v.id)+'">Vergelijk</button></div>'+
+    '<div class="werk-detail-actions">'+(al?'<span class="verstuurd">Sollicitatie verstuurd</span>':'<button class="werk-primary" type="button" data-sol="'+esc(v.id)+'" data-code="'+esc(v.supplierCode)+'">Solliciteer met mijn cv</button>')+'<button class="werk-secondary" type="button" data-bewaar="'+esc(v.id)+'">'+(bewaard?'Verwijder uit bewaard':'Bewaar kans')+'</button><button class="werk-secondary" type="button" data-vergelijk="'+esc(v.id)+'">Vergelijk</button></div>'+
     '<div class="werk-facts">'+facts.map(f=>'<div class="werk-fact"><small>'+esc(f[0])+'</small><b>'+esc(f[1])+'</b></div>').join('')+'</div>'+
     '<section class="werk-section"><h3>Waarom dit bij je kan passen</h3><div class="werk-reasons">'+m.sterk.map(t=>'<div class="werk-reason"><i>✓</i><span>'+esc(t)+'</span></div>').join('')+m.aandacht.map(t=>'<div class="werk-reason aandacht"><i>!</i><span>'+esc(t)+'</span></div>').join('')+'</div></section>'+
     '<section class="werk-section"><h3>Het werk</h3><p>'+esc(v.omschrijving||'De werkgever heeft nog geen uitgebreide functieomschrijving gepubliceerd. Je kunt wel interesse tonen en dit direct in de kennismaking vragen.')+'</p></section>'+
     ((v.vaardigheden||[]).length?'<section class="werk-section"><h3>Vaardigheden</h3><div class="werk-card-meta">'+v.vaardigheden.map(t=>'<span>'+esc(t)+'</span>').join('')+'</div></section>':'')+
-    '<aside class="werk-transparency"><strong>Transparantie vóór je solliciteert</strong><p>RTG laat zien wat de werkgever wel en niet heeft gepubliceerd. Je profiel blijft van jou; pas bij een kennismaking bepaal je welke gegevens meegaan.</p></aside></div>';
-  const terug=$('#detailTerug'); if(terug) terug.addEventListener('click',()=>el.classList.remove('open'));
+    '<aside class="werk-transparency"><strong>Transparantie vóór je solliciteert</strong><p>RTG laat zien wat de werkgever wel en niet heeft gepubliceerd. Je profiel blijft van jou; met ‘Solliciteer met mijn cv’ verstuur je jouw cv en contactgegevens naar deze werkgever.</p></aside></div>';
+  const terug=$('#detailTerug'); if(terug) terug.addEventListener('click',()=>{el.classList.remove('open');const kaart=[...$('#lijst').querySelectorAll('[data-open]')].find(x=>x.dataset.open===geselecteerdId);if(kaart)kaart.focus();});
 }
 function teken(){
   const rij=gefilterdeVacatures();
@@ -437,7 +374,7 @@ function teken(){
 
 function selecteerVacature(id){
   geselecteerdId=id; teken();
-  const d=$('#werkDetail'); if(innerWidth<=820) d.classList.add('open');
+  const d=$('#werkDetail'); if(innerWidth<=820){d.classList.add('open');d.focus({preventScroll:true});d.scrollIntoView({block:'start'});}
 }
 function deckVoorbereiden(){
   deckRij=gefilterdeVacatures().filter(x=>!werkState.overgeslagen.includes(x.v.id)).slice(0,10);
@@ -479,7 +416,7 @@ async function laadMatches(){
     const d=await rtfApi('/talent/mijn',{code:s.code,token:s.token});
     const wederzijds=(d.matches||[]).filter(x=>x.status==='wederzijds');
     $('#matchBlok').hidden=!wederzijds.length;
-    $('#mutualMatches').innerHTML=wederzijds.map(x=>'<article class="werk-mutual-card"><span class="pil aangenomen">Wederzijds</span><h3>'+esc(x.func)+'</h3><p>'+esc(x.bedrijf)+' wil ook kennismaken. Je naam en cv zijn nog niet gedeeld.</p><button class="werk-primary" type="button" data-sol="'+esc(x.vacatureId)+'" data-code="'+esc(x.supplierCode)+'">Open veilig een Deal Room</button></article>').join('');
+    $('#mutualMatches').innerHTML=wederzijds.map(x=>'<article class="werk-mutual-card"><span class="pil aangenomen">Wederzijds</span><h3>'+esc(x.func)+'</h3><p>'+esc(x.bedrijf)+' wil ook kennismaken. Je naam en cv zijn nog niet gedeeld.</p><button class="werk-primary" type="button" data-sol="'+esc(x.vacatureId)+'" data-code="'+esc(x.supplierCode)+'">Solliciteer met mijn cv</button></article>').join('');
     $('#mutualMatches').querySelectorAll('[data-sol]').forEach(b=>b.addEventListener('click',()=>solliciteer(b)));
   }catch(e){ $('#matchBlok').hidden=true; }
 }
@@ -488,7 +425,7 @@ function vergelijkTeken(){
   const grid=$('#vergelijkGrid'); grid.style.setProperty('--vergelijk-aantal',jobs.length);
   const rijen=[['Kans',v=>'<strong>'+esc(v.func)+'</strong><br><span>'+esc(v.bedrijf)+'</span>'],['Raakvlak',v=>esc(matchVan(v).label)],['Salaris',v=>esc(salaris(v))],['Locatie',v=>esc(plaatsVan(v))],['Werkvorm',v=>esc(v.werkvorm?v.werkvorm.replace('-',' '):'Onbekend')],['Uren',v=>esc(v.uren||'In overleg')],['Aandacht',v=>esc(matchVan(v).aandacht[0]||'Geen harde blokkade gevonden')]];
   grid.innerHTML=rijen.map(r=>'<b>'+r[0]+'</b>'+jobs.map(r[1]).map(x=>'<div>'+x+'</div>').join('')).join('');
-  $('#vergelijkPanel').hidden=false;
+  $('#vergelijkPanel').showModal();
 }
 
 function zetModus(modus){
@@ -509,7 +446,7 @@ $('#lijst').addEventListener('click',e=>{
   if(vergelijk){ e.stopPropagation(); wisselIn(werkState.vergelijk,vergelijk.dataset.vergelijk,3); werkStateBewaar(); teken(); return; }
   if(open) selecteerVacature(open.dataset.open);
 });
-$('#lijst').addEventListener('keydown',e=>{ const open=e.target.closest('[data-open]'); if(open&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selecteerVacature(open.dataset.open)} });
+$('#lijst').addEventListener('keydown',e=>{ const open=e.target.closest('[data-open]'); if(open&&e.target===open&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selecteerVacature(open.dataset.open)} });
 $('#werkDetail').addEventListener('click',e=>{
   const sol=e.target.closest('[data-sol]'),bewaar=e.target.closest('[data-bewaar]'),vergelijk=e.target.closest('[data-vergelijk]');
   if(sol) solliciteer(sol);
@@ -528,13 +465,13 @@ $('#deckSave').addEventListener('click',()=>deckActie('bewaar'));
 $('#deckUndo').addEventListener('click',deckHerstel);
 $('#deckQuestion').addEventListener('click',()=>{const x=deckRij[deckPos];if(x){zetModus('desk');selecteerVacature(x.v.id)}});
 document.addEventListener('keydown',e=>{
-  if($('#deckPane').hidden || e.target.matches('input,select,textarea'))return;
+  if($('#deckPane').hidden || document.querySelector('dialog:modal') || !e.target.closest('#deckStage'))return;
   if(e.key==='ArrowLeft')deckActie('niet'); if(e.key==='ArrowRight')deckActie('interesse'); if(e.key==='ArrowUp'){e.preventDefault();deckActie('bewaar')}
   if(e.key==='Enter')$('#deckQuestion').click();
 });
 $('#vergelijkOpen').addEventListener('click',vergelijkTeken);
-$('#vergelijkSluit').addEventListener('click',()=>$('#vergelijkPanel').hidden=true);
-$('#vergelijkPanel').addEventListener('click',e=>{if(e.target===$('#vergelijkPanel'))$('#vergelijkPanel').hidden=true});
+$('#vergelijkSluit').addEventListener('click',()=>$('#vergelijkPanel').close());
+$('#vergelijkPanel').addEventListener('click',e=>{if(e.target===$('#vergelijkPanel'))$('#vergelijkPanel').close()});
 
 async function solliciteer(btn){
   const cv = bouwCv();
@@ -567,7 +504,7 @@ Sessie.ophalen().then(d=>{
       (vanaf!=null && vanaf < 16
         ? 'Jij hoort bij de groep ' + esc(p.groepNaam||'') + '. Op de startpagina vind je juist leuke dingen die bij jou passen: leren, dromen en samen groeien. Later, vanaf 16, staan hier echte vacatures voor je klaar.'
         : 'Vraag de beheerder om je leeftijdsgroep in te stellen (Gezin beheren), dan verschijnen hier de vacatures.') +
-      '<div class="h-mt80"><a class="knop grijs klein" href="index.html">← Terug naar start</a></div>';
+      '<div><a class="knop grijs klein" href="index.html">← Terug naar start</a></div>';
     return;
   }
   $('#werkkant').hidden = false;
@@ -615,6 +552,6 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 <script src="/shared/metgezel.js" defer></script>
 <script src="/shared/sneltoets.js" defer></script>
 <script src="/shared/ios.js" defer></script>
-<script src="premium.js" defer></script>
+
 </body>
 </html>

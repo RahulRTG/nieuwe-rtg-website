@@ -3339,3 +3339,50 @@ kantoordeurproef slaagt ook. Bewijs staat in
 Alle 78 repositoryregels slagen na het verwijderen van achtergebleven
 legacy-hulpklassen (`.review/foundation-organisatie-check-final.log`). De
 bestaande melding over 912 verlopen APPWERKT-bewijzen blijft open.
+
+### Koopje en Foundation Werk — 29 december 2026
+
+`markt.html` en `werk.html` gebruiken het centrale DS, met gedeelde
+`foundation-kansen`-presentatie. De batch omvat aanbod, advertentieconcept,
+eigen spullen, detail en gesprekken, plus vacaturelijst, bewaarde kansen,
+Deck, detail, vergelijking en sollicitatietrajecten. Alle standen houden hun
+bestaande domeinowner. De Edge zoekt, navigeert en bereidt voor; plaatsen,
+berichten sturen, interesse tonen en solliciteren blijven expliciete bronacties.
+De sollicitatieknop benoemt nu dat cv en contactgegevens worden verstuurd.
+Secundaire knoppen gebruiken dunne lijnen en subtiele kleuraccenten. Een
+advertentie zonder foto krijgt geen leeg fotovlak of verzonnen beeld.
+
+Vergelijking en werkgeversgesprek gebruiken native dialogen met modale
+focus, Escape en focusherstel. Deck-sneltoetsen werken alleen op de actieve
+kaart en nooit achter een dialoog. De mobiele vacaturedetailstand brengt de
+focus naar de inhoud en bij terugkeer naar de geselecteerde vacature.
+
+Een bestaande profielafwijking kwam in de browserproef aan het licht:
+Koopje las `beschermd`, terwijl de openbare profielvorm die eigenschap niet
+meeleverde. `pubProfiel` levert nu de bestaande centrale `isBeschermd`-
+uitkomst mee. Koopje leest het actuele profiel voordat het zijn schermen
+activeert; bij een onbereikbaar profiel verschijnt geen handelsformulier.
+De server blijft alle handels- en leeftijdsrechten zelfstandig afdwingen.
+Een werkgeversgesprek verschijnt pas na een echte uitnodiging door de
+werkgever, niet automatisch na het indienen van een sollicitatie.
+
+De zes nieuwe browserproeven controleren echte opslag en teruglezing,
+expliciet akkoord, voorbereiding zonder mutaties, kinderprofielen,
+onbereikbare profielcontrole, 390/820/1440 px, drie kleurmodi, RTL,
+200% tekst, uitsluitend DS-stijlen en één Edge. De drie bestaande
+loopbaanproeven blijven groen. Twintig domeinregressies dekken de
+Foundation-markt, opslagherstel, werkgevergegevens en gezinseigenaarschap.
+Bewijs: `.review/foundation-kansen-browser-final.log`,
+`.review/foundation-kansen-domein.log` en
+`.review/foundation-kansen-beelden/`.
+
+Deze batch kwalificeert geen echte betaling, externe werving, productieschaal,
+EAP of Trust Anchor. De DS-controle telt 265 van 332 HTML-schermen;
+67 schermen blijven over. Geen merge of uitrol.
+
+Definitieve lokale controle: 29 unieke tests geslaagd (20 domeinproeven en
+9 browserproeven). Alle 78 repositoryregels slagen in
+`.review/foundation-kansen-check-final.log`; de bestaande melding over 912
+verlopen APPWERKT-bewijzen blijft open. De DS-controle is groen in
+`.review/foundation-kansen-ds-final.log`. Dit is lokaal bewijs, geen
+onafhankelijke productiekwalificatie.

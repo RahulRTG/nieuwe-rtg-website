@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3732 bestanden en 24224 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3733 bestanden en 24230 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,13 +12,13 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3732 |
-| losse beweringen (`test(...)`) | 24224 |
+| toetsbestanden | 3733 |
+| losse beweringen (`test(...)`) | 24230 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 854 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 17 |
+| alleen in de kop *genoemd*, nog niet gemeten | 18 |
 | niets van beide | 198 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-603 bestanden, 1169 beweringen.
+604 bestanden, 1175 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3316,6 +3316,7 @@ toets omvalt.
 | `foundation-gezinboek-ds.e2e.js` | 4 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-huishouden-ds.e2e.js` | 4 | -- | Gezinsbediening via echte domeinroutes; uitval alleen gericht onderschept. |
 | `foundation-informatie-ds.e2e.js` | 2 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `foundation-kansen-ds.e2e.js` | 6 | genoemd | Echte handels- en werkketens. Edge bereidt voor; de bronknoppen verzenden. |
 | `foundation-leren-ds.e2e.js` | 4 | -- | Echte leerlingketens: schrijven, toetsen plannen en eigen school-apps. Serveropslag en teruglezing; geen positieve API-stubs of AI-resultaatclaims. |
 | `foundation-leswerk-ds.e2e.js` | 1 | genoemd | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `foundation-lezen-ds.e2e.js` | 3 | -- | Catalogi blijven van hun domein; zoeken, bewaren en lezen door de echte browser. |

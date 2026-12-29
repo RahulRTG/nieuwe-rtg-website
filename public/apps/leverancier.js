@@ -823,6 +823,7 @@
     $('#station').classList.remove('on');
     // Verbergen alleen houdt oude dossiers en pending reishosts verbonden.
     $('#stBody').replaceChildren();
+    RTGApp.meldAf([API.token]); // ook op de server uit, alleen dit toestel
     API.token = null; state = null; S = null; notifs = [];
     try { localStorage.removeItem('rtg_sup_token'); localStorage.removeItem('rtg_sup_station'); } catch(e){}
     $('#app').classList.remove('active');
@@ -5472,7 +5473,7 @@
       try { await API.call('/supplier/mode/bezorg/setup', { aan: $('#mbAan').checked, kosten:$('#mbKosten').value, gratisVanaf:$('#mbGratis').value, waardegrensId:$('#mbId').value }); toast(T('mb.opgeslagen','Bezorgdienst bijgewerkt.')); renderModeBezorg(); } catch(e){ toast(e.message); }
     });
     el.querySelectorAll('[data-mbneem]').forEach(b => b.addEventListener('click', async () => { try { await API.call('/supplier/mode/bezorg/neem', { ref:b.dataset.mbneem }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
-    el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); renderModeBezorg(); } catch(e){ toast(e.message); } }));
+    el.querySelectorAll('[data-mbretour]').forEach(b => b.addEventListener('click', async () => { const r = prompt(T('mb.retourreden','Reden van retour?'),'Past niet'); if (r===null) return; try { const t = await API.call('/supplier/mode/bezorg/retour', { ref:b.dataset.mbretour, reden:r }); if (t.terugCenten) toast(T('mb.terug','Terugbetaald aan het lid:')+' '+eur(t.terugCenten/100)); renderModeBezorg(); } catch(e){ toast(e.message); } }));
     el.querySelectorAll('[data-mbaf]').forEach(b => b.addEventListener('click', async () => {
       const code = prompt(T('mb.vraagcode','Bezorgcode van de klant (uit de app):')); if (!code) return;
       try { await API.call('/supplier/mode/bezorg/overhandig', { ref:b.dataset.mbaf, bezorgcode:code.trim(), idOk:true }); toast(''+T('mb.afgeleverd','Veilig afgeleverd.')); renderModeBezorg(); } catch(e){ toast(e.message); }
@@ -5482,7 +5483,7 @@
     const done = ['afgeleverd','retour','geannuleerd'].includes(b.status);
     return '<div class="' + (b.status==='onderweg' ? 's-18tbc4' : 's-1aizwhk') + '">'+
       '<div class="s-1x93s7l"><b class="s-1q6kbkp">'+esc(b.codenaam)+' · '+eur(b.waarde)+(b.kosten?' + '+eur(b.kosten):'')+'</b>'+
-      '<span class="sub">'+esc(b.status)+(b.idVereist?' · ':'')+'</span></div>'+
+      '<span class="sub">'+esc(b.status)+(b.betaald?' · '+T('mb.betaald','betaald'):'')+'</span></div>'+
       '<div class="sub">'+b.items.map(i=>i.aantal+'× '+esc(i.naam)+(i.maat?' ('+esc(i.maat)+')':'')).join(', ')+' · '+esc(b.adres)+'</div>'+
       (b.koerier?'<div class="sub">'+T('mb.koerier','koerier')+': '+esc(b.koerier)+'</div>':'')+
       (!done ? '<div class="s-1e47xc3">'+

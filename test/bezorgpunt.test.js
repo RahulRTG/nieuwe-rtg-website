@@ -188,7 +188,7 @@ test('bezorgdienst: geannuleerd door het lid laat geen punt achter', async () =>
 const modeStuk = async (lid, naam, prijs) => ({ apartId: (await require('./lib/modeapart')({ post, winkelToken: MAISON, lidToken: lid })(naam, prijs)).apartId });
 test('mode: zonder coordinaat bestaat er geen verzonnen bestemming (gebrek 5)', async () => {
   const lid = await maakLid('Mode zonder punt', false);
-  const r = await post('/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: 'Carrer de la Mar 10, Ibiza',
+  const r = await require('./lib/modebetaal')(post, { supplierCode: 'MAISON', adres: 'Carrer de la Mar 10, Ibiza',
     items: [await modeStuk(lid, 'Linnen jurk', 80)] }, lid);
   assert.equal(r.status, 200, JSON.stringify(r.body).slice(0, 160));
   const ref = r.body.bezorging.ref;
@@ -202,7 +202,7 @@ test('mode: zonder coordinaat bestaat er geen verzonnen bestemming (gebrek 5)', 
 
 test('mode: koerierpositie bestaat onderweg, verdwijnt bij afgeleverd en komt niet terug', async () => {
   const lid = await maakLid('Mode koerier', false);
-  const r = await post('/api/mode/bezorg/aanvraag', { supplierCode: 'MAISON', adres: 'Carrer de la Mar 10, Ibiza',
+  const r = await require('./lib/modebetaal')(post, { supplierCode: 'MAISON', adres: 'Carrer de la Mar 10, Ibiza',
     lat: 38.91, lng: 1.43, items: [await modeStuk(lid, 'Zijden blouse', 90)] }, lid);
   const ref = r.body.bezorging.ref;
   // de aanvraag draagt geen code meer; het lid vraagt hem op (kern/modebezorg/bezorgcode.js)
@@ -236,7 +236,7 @@ function modeInProces() {
     findSupplier: c => (c === 'MODE1' ? zaak : null), accounts: { getUserById: () => null },
     notify: niets, notifySupplier: niets, sseToCustomer: niets, sseToSupplier: niets, sseToOffice: niets,
     haversine: (a, b) => Math.hypot(a.lat - b.lat, a.lng - b.lng) * 111000, etaMinutes: m => Math.ceil(m / 500),
-    leesUploadDataUrl: niets });
+    leesUploadDataUrl: niets, payVan: () => ({ betaalZaak: async () => ({ ok: true }), terugZaak: async o => ({ ok: true, terugCenten: o.centen }) }) });
   return { db, mb };
 }
 
@@ -246,15 +246,15 @@ test('mode in het proces: loc en gps weg bij afgeleverd en bij retour; adres bli
   let n = 0;
   const stuk = () => { const id = 'ap' + (++n); (db.data.retailApart || (db.data.retailApart = [])).push(
     { id, key: 'k1', supplierCode: 'MODE1', status: 'apart', vsku: 'v' + n, artikelNaam: 'Jas', price: 90 }); return [{ apartId: id }]; };
-  const leeg = mb.mbAanvraag('k1', 'Lid', 'MODE1', stuk(), { adres: 'Straat 1' });
+  const leeg = await mb.mbAanvraag('k1', 'Lid', 'MODE1', stuk(), { adres: 'Straat 1', totaal: 96.5 });
   // ZAKT OP: het verzonnen punt (winkel + 0,01; 0,008) in kern/modebezorg/winkel.js
   assert.equal(db.data.modeBezorg.find(b => b.ref === leeg.bezorging.ref).loc, null, 'geen punt is null');
-  const nul = mb.mbAanvraag('k1', 'Lid', 'MODE1', stuk(), { adres: 'Straat 1', lat: null, lng: '' });
+  const nul = await mb.mbAanvraag('k1', 'Lid', 'MODE1', stuk(), { adres: 'Straat 1', totaal: 96.5, lat: null, lng: '' });
   // ZAKT OP: `Number(null)` is 0 -- zonder de null/''-controle wordt dit het punt (0, 0)
   assert.equal(db.data.modeBezorg.find(b => b.ref === nul.bezorging.ref).loc, null, 'null en leeg zijn ook geen punt');
 
   for (const einde of ['afgeleverd', 'retour']) {
-    const a = mb.mbAanvraag('k1', 'Lid', 'MODE1', stuk(), { adres: 'Straat 2', lat: 52.01, lng: 4.91 });
+    const a = await mb.mbAanvraag('k1', 'Lid', 'MODE1', stuk(), { adres: 'Straat 2', totaal: 96.5, lat: 52.01, lng: 4.91 });
     const b = db.data.modeBezorg.find(x => x.ref === a.bezorging.ref);
     mb.mbNeem('MODE1', b.ref, { name: 'Koerier' });
     mb.mbGps('MODE1', b.ref, 52.005, 4.905);

@@ -12,6 +12,10 @@ module.exports = ({ DEMO, PERSONAS, resolveSession, lidBoardUit, lidPadFunctie,
   const token = header.startsWith('Bearer ') ? header.slice(7) : null;
   const sess = resolveSession(token);
   if (!sess) return res.status(401).json({ error: 'Niet ingelogd.' });
+  /* UITLOGGEN MAG ELKE SESSIE, ook een werksessie (kassa, leverancier, kantoor): de
+     drager trekt met zijn eigen sleutel alleen die ene sessie in (besluit eigenaar,
+     29 december 2026). Verder komt een werksessie deze poort niet door. */
+  if (req.path === '/api/logout' && !sess.account && !sess.tier) { req.session = sess; return next(); }
   // Alleen leden-sessies horen hier: een echt account, of een demo-pas met een
   // bekende persona-tier. Leverancier- en kantoor-sessies (met een eigen auth
   // en zonder tier) worden geweigerd i.p.v. verderop de ledengids te laten

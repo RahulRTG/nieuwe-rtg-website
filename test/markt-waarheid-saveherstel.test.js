@@ -23,11 +23,11 @@ for(const aantalFouten of [1,2]) test('Markt: providerretry na '+aantalFouten+' 
       assert.equal(p.db.data.markt.ads[0].status,'verkocht');throw schijffout;}
     return p.save.bestaande(['markt']);
   };
-  const markt=require('../server/kern/markt/handel/deal')({db:p.db,save:marktSave,crypto,betaal,betaalWaarheid,
+  require('../server/kern/markt/handel/deal')({db:p.db,save:marktSave,crypto,betaal,betaalWaarheid,
     schoon:v=>String(v||''),notify(){},store:()=>p.db.data.markt,nu:()=>new Date().toISOString(),pk,
     vind:id=>p.db.data.markt.ads.find(a=>a.id===id)||null,chatId:(ad,key)=>ad+':'+key,sein(){}});
-  const gestart=await markt.dealBetaal(cid,koper,'apple-pay');
-  assert.equal(gestart.status,402);assert.ok(gestart.betalingId);assert.equal(providerCalls,1);
+  const gestart=await require('./lib/marktoudebetaling')({betaalWaarheid,cid,chat:p.db.data.markt.chats[cid]});
+  assert.ok(gestart.betalingId);assert.equal(providerCalls,1);
   assert.equal(eigenSaves,0);assert.equal(p.lees('markt').chats[cid].deal.betaald,false);
   assert.equal(p.lees('markt').ads[0].status,'actief');
   const melding={eventId:'markt-saveherstel-1',aanbieder:'simulatie',providerId:'p-'+gestart.betalingId,

@@ -3304,7 +3304,8 @@
     }
   }
   document.querySelectorAll('.tabbar button').forEach(b => b.addEventListener('click', () => openTab(b.dataset.tab, true)));
-  $('#switchBtn').addEventListener('click', () => {
+  $('#switchBtn').addEventListener('click', async () => {
+    await RTGApp.meldAf([API.token]); // wie wisselt, laat geen werkende sleutel achter
     try { localStorage.removeItem('rtg_pda_token'); localStorage.removeItem('rtg_pda_code'); } catch(e){}
     location.reload();
   });

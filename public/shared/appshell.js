@@ -95,5 +95,15 @@
       }
     };
   }
-  w.RTGApp = { maakAPI: maakAPI };
+  /* Deze sleutels ook op de server ongeldig maken. Elke sleutel meldt zichzelf af en
+     raakt dus nooit een ander toestel. Een storing houdt het uitloggen niet op;
+     keepalive laat het verzoek leven als de pagina meteen herlaadt. */
+  function meldAf(sleutels) {
+    var uniek = (sleutels || []).filter(function (t, i, a) { return typeof t === 'string' && t && a.indexOf(t) === i; });
+    return Promise.all(uniek.map(function (t) {
+      return fetch('/api/logout', { method: 'POST', keepalive: true, body: '{}',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + t } }).catch(function () {});
+    }));
+  }
+  w.RTGApp = { maakAPI: maakAPI, meldAf: meldAf };
 })(window);

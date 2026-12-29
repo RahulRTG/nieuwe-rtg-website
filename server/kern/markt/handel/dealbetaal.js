@@ -1,23 +1,19 @@
-/* Markt-handel: de koper betaalt de verkoper -- via de betaalwaarheid.
+/* Markt-handel: koper en verkoper rekenen ONDERLING af.
 
-   WAAROM. dealBetaal riep betaal.maakBetaling rechtstreeks aan en zette ELKE
-   uitkomst die geen "betaald" was en geen clientSecret droeg op betaald: een
-   geweigerde, hangende of teruggeboekte betaling werd "Betaald via Apple Pay",
-   de advertentie "verkocht", en de verkoper kreeg het seintje dat hij kon
-   overhandigen (test/marktdeal-betaal.test.js). Geen rail anders dan Stripe
-   geeft een clientSecret, dus bij elke andere provider kwam iedere weigering
-   als betaling door.
+   Besluit van de eigenaar, 29 december 2026: bij tweedehands betaalt de koper de
+   verkoper rechtstreeks bij de overhandiging. RTG houdt geen geld van een ander
+   vast en biedt dus ook geen koperbescherming. Tot die dag startte de koper hier een
+   betaling via RTG, terwijl de verkoper dat geld nooit kreeg.
 
-   NU zoals opladen en bank-storten (MONEY-012): betaalWaarheid.maak + begin met
-   een eigen soort (markt-deal) en een sleutel per factuur, zodat een tweede tik
-   dezelfde betaling is. DE AFHANDELAAR is de enige plek die de deal op betaald
-   zet -- of de bevestiging nu meteen, via een webhook of via de veegronde komt
-   -- en hij doet het precies een keer. Het lid hoort de zin van de stand
-   (../../pay/oplaadstand.js): geweigerd is af, lopend wacht. */
+   DE VERKOPER BEVESTIGT, want alleen hij weet of het geld er is. Zijn "Geld ontvangen"
+   zet de deal op betaald en de advertentie op verkocht, precies een keer.
+
+   WAT NOG LIEP, LOOPT AF. Een betaling die voor het besluit is gestart kan nog
+   bevestigd worden; daarvoor blijft de afhandelaar van de betaalwaarheid (soort
+   markt-deal) staan. Nieuwe betalingen start dit bestand niet meer. */
 'use strict';
-const stand = require('../../pay/oplaadstand');
 
-module.exports = (ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders }) => {
+module.exports = (ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders, betalingLoopt }) => {
   const { save, nu, pk, vind, sein, betaalWaarheid } = ctx;
 
   /* De mutatie precies een keer. Een herhaling bevestigt de eigen opslag:
@@ -28,12 +24,17 @@ module.exports = (ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders }) => {
       save();
       return false;
     }
-    const m = methode || 'apple-pay';
+    const m = methode || 'apple-pay', onderling = m === 'onderling';
     chat.deal.betaald = true; chat.deal.status = 'betaald'; chat.deal.methode = m; chat.deal.betaaldAt = nu();
     const ad = vind(chat.adId); if (ad) ad.status = 'verkocht';
-    chat.berichten.push({ van: pk(chat.koper), naam: chat.koper.naam, tekst: 'Betaald via ' + (m === 'apple-pay' ? 'Apple Pay' : m) + ': € ' + chat.deal.bedrag + '. Bedankt!', at: nu(), systeem: true });
+    const van = onderling ? chat.verkoper : chat.koper;
+    chat.berichten.push({ van: pk(van), naam: van.naam, at: nu(), systeem: true,
+      tekst: onderling ? 'Geld ontvangen: € ' + chat.deal.bedrag + ', onderling afgerekend. Verkocht.'
+        : 'Betaald via ' + (m === 'apple-pay' ? 'Apple Pay' : m) + ': € ' + chat.deal.bedrag + '. Bedankt!' });
     save();
-    sein(chat.verkoper, { icon: 'pas', title: 'Betaald', body: chat.koper.naam + ' heeft € ' + chat.deal.bedrag + ' betaald voor "' + (chat.adTitel || '').slice(0, 30) + '".' });
+    const stuk = '"' + (chat.adTitel || '').slice(0, 30) + '"';
+    if (onderling) sein(chat.koper, { icon: 'pas', title: 'Ontvangst bevestigd', body: chat.verkoper.naam + ' heeft € ' + chat.deal.bedrag + ' ontvangen voor ' + stuk + '.' });
+    else sein(chat.verkoper, { icon: 'pas', title: 'Betaald', body: chat.koper.naam + ' heeft € ' + chat.deal.bedrag + ' betaald voor ' + stuk + '.' });
     return true;
   }
 
@@ -46,6 +47,7 @@ module.exports = (ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders }) => {
   function pastBij(chat, w) {
     const d = chat && chat.deal;
     if (!d || !d.factuur) return 'de deal bestaat niet meer';
+    if (d.betaald && d.methode === 'onderling') return 'er is al onderling afgerekend';
     if (Math.round(d.bedrag * 100) !== Math.round(Number(w.centen))) return 'het bedrag van de deal is veranderd';
     if ((w.context || {}).factuur && w.context.factuur !== d.factuur.nummer) return 'de factuur is vervangen';
     const ad = vind(chat.adId);
@@ -55,7 +57,7 @@ module.exports = (ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders }) => {
   if (betaalWaarheid) betaalWaarheid.registreerAfhandeling('markt-deal', async (w) => {
     const c = w.context || {};
     const chat = chatMet(c.cid);
-    const mis = chat && chat.deal && chat.deal.betaald ? null : pastBij(chat, w);
+    const mis = chat && chat.deal && chat.deal.betaald && chat.deal.methode !== 'onderling' ? null : pastBij(chat, w);
     if (mis) {
       if (chat && chat.deal) { chat.deal.geschil = { betalingId: w.id, centen: w.centen, reden: mis, at: nu() }; save(); }
       require('../../../log').log.error('markt-deal: betaling ontvangen die niet bij de deal past; NIET op betaald gezet, terugstorten nodig',
@@ -67,42 +69,18 @@ module.exports = (ctx, { chatMet, isDeelnemer, rolIn, chatPub, elders }) => {
     if (ad && ad.betaalSlot && ad.betaalSlot.cid === c.cid) delete ad.betaalSlot;
   });
 
-  async function dealBetaal(cid, partij, methode) {
+  function dealBetaal(cid, partij) {
     const chat = chatMet(cid);
     if (!chat) return { error: 'Gesprek niet gevonden.', status: 404 };
     if (!isDeelnemer(chat, partij)) return { error: 'Dit gesprek is niet van jou.', status: 403 };
-    if (rolIn(chat, partij) !== 'koper') return { error: 'Alleen de koper betaalt.', status: 403 };
-    if (!chat.deal || !chat.deal.samen) return { error: 'Betalen kan pas als jullie samen zijn (locaties bij elkaar).', status: 409 };
-    if (chat.deal.betaald) return { error: 'Deze aankoop is al betaald.', status: 409 };
-    if (!betaalWaarheid) return { error: 'De betaalrail is niet beschikbaar. Er is niets afgeschreven.', status: 503 };
+    if (rolIn(chat, partij) !== 'verkoper')
+      return { error: 'Betaal de verkoper zelf; RTG houdt geen geld voor jullie vast. De verkoper bevestigt hier dat het geld er is.', status: 403 };
+    if (!chat.deal || !chat.deal.samen) return { error: 'Bevestigen kan pas als jullie samen zijn (locaties bij elkaar).', status: 409 };
+    if (chat.deal.betaald) return { error: 'Deze verkoop is al afgerond.', status: 409 };
     const weg = elders(chat, cid); if (weg) return weg;
-    const ad = vind(chat.adId);
-    const slotVrij = () => { if (ad && ad.betaalSlot && ad.betaalSlot.cid === cid) { delete ad.betaalSlot; save(); } };
-    if (ad) ad.betaalSlot = { cid, at: Date.now() }; // houdt het stuk vast zolang deze betaling loopt
-    const m = ['apple-pay', 'ideal', 'kaart'].includes(methode) ? methode : 'apple-pay';
-    let w;
-    try {
-      w = betaalWaarheid.maak({ actor: 'markt:' + pk(partij), soort: 'markt-deal', bronRef: cid,
-        idem: 'markt-deal:' + cid + ':' + chat.deal.factuur.nummer, centen: Math.round(chat.deal.bedrag * 100),
-        valuta: 'eur', context: { cid, methode: m, factuur: chat.deal.factuur.nummer } });
-    } catch (e) { slotVrij(); return { status: 409, error: e.message }; }
-    const alGestart = !!w.providerId;
-    let uit;
-    try { uit = await betaalWaarheid.begin(w.id, { omschrijving: 'De Salon: ' + (chat.adTitel || 'aankoop') }); }
-    catch (e) { return stand.naFout(betaalWaarheid.van(w.id), e, alGestart, w.id); } // het slot blijft: de rail kan nog bezig zijn
-    const r = betaalWaarheid.van(w.id);
-    if (r && r.afgehandeldAt && chat.deal.betaald)
-      return { ok: true, betaald: true, factuur: chat.deal.factuur, betalingId: w.id, chat: chatPub(chat, partij) };
-    const actie = uit && uit.actie;
-    if (actie && actie.soort === 'client-bevestigen') {
-      chat.deal.methode = m; chat.deal.clientSecret = actie.clientSecret; chat.deal.status = 'in-behandeling';
-      save();
-      return { ok: true, inBehandeling: true, clientSecret: actie.clientSecret, betalingId: w.id, chat: chatPub(chat, partij) };
-    }
-    /* Definitief mislukt geeft het stuk meteen vrij; een betaling die nog loopt
-       houdt het vast tot de bevestiging of tot het slot verloopt. */
-    if (r && ['GEWEIGERD', 'GEANNULEERD'].includes(r.status)) slotVrij();
-    return { status: 402, error: stand.zinNa(r && r.status), betalingId: w.id, betaalStatus: (r && r.providerStatus) || null };
+    if (betalingLoopt(chat, cid)) return { error: 'Er loopt nog een betaling voor deze verkoop. Wacht tot die klaar is.', status: 409 };
+    zetBetaald(chat, 'onderling');
+    return { ok: true, betaald: true, factuur: chat.deal.factuur, chat: chatPub(chat, partij) };
   }
 
   return { dealBetaal };

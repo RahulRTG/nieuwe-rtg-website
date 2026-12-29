@@ -45,6 +45,15 @@
     personalOSLaadnummer++; personalOSComposition=null; personalOSPreferences=null;
     try { delete window.RTGPersonalOS; } catch(e) { window.RTGPersonalOS=null; }
     try { if (API.live) await API.call('/logout'); } catch(e){}
+    /* Het werk op DIT toestel wordt ook op de server beeindigd: een gekopieerde
+       sleutel werkt daarna niet meer. De kassa op een ander toestel heeft een eigen
+       sleutel en blijft open. */
+    try {
+      const lees = k => localStorage.getItem(k);
+      let werk = null; try { werk = JSON.parse(lees('rtg_werk_sessie') || 'null'); } catch(e){}
+      await RTGApp.meldAf([lees('rtg_pda_token'), lees('rtg_sup_token'), lees('rtg_office_token'), werk && werk.lidToken]
+        .filter(t => t && t !== lees('rtg_member_token')));
+    } catch(e){}
     try { localStorage.removeItem('rtg_member_token'); } catch(e){}
     try { localStorage.removeItem('rtg_actieve_tab'); } catch(e){} // de volgende gast begint op het beginscherm
     try { localStorage.removeItem('rtg_werktafel_pas'); } catch(e){} // en zijn pas reist niet mee naar de volgende

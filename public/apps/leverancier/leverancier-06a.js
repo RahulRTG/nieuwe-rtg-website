@@ -195,6 +195,7 @@
     $('#station').classList.remove('on');
     // Verbergen alleen houdt oude dossiers en pending reishosts verbonden.
     $('#stBody').replaceChildren();
+    RTGApp.meldAf([API.token]); // ook op de server uit, alleen dit toestel
     API.token = null; state = null; S = null; notifs = [];
     try { localStorage.removeItem('rtg_sup_token'); localStorage.removeItem('rtg_sup_station'); } catch(e){}
     $('#app').classList.remove('active');

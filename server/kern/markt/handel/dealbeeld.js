@@ -16,7 +16,7 @@ module.exports = (ctx, { rolIn }) => {
       anderGedeeld: S.gedeeldVers(d, ander, nuMs, SAMEN_VERS_MS), samen: !!d.samen,
       afstand: d.afstand != null ? d.afstand : null,
       factuur: d.factuur || null, betaald: !!d.betaald, methode: d.methode || null,
-      magBetalen: rol === 'koper' && !!d.samen && !d.betaald
+      magBevestigen: rol === 'verkoper' && !!d.samen && !d.betaald
     };
   }
   function chatPub(chat, kijker) {

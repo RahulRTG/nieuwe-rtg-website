@@ -34,11 +34,20 @@
       if (!items.length) return toast(T('mb.geenitems','Geen apart-gelegde stukken om te bezorgen.'));
       const adres = prompt(T('mb.vraagadres','Op welk adres bezorgen we?'));
       if (!adres || !adres.trim()) return;
+      const vraag = totaal => API.call('/mode/bezorg/aanvraag', { supplierCode: code, adres: adres.trim(), items, totaal });
       try {
-        const r = await API.call('/mode/bezorg/aanvraag', { supplierCode: code, adres: adres.trim(), items });
+        let r;
+        // de server noemt het bedrag met bezorgkosten; pas na het akkoord wordt er betaald
+        try { r = await vraag(); }
+        catch(e){
+          if (!e.data || e.data.code !== 'BEVESTIG_BEDRAG') throw e;
+          if (!confirm(T('mb.betaal','Nu betalen met RTG Pay, inclusief bezorging:') + ' € ' + e.data.totaal.toFixed(2).replace('.', ',') + '. ' +
+            T('mb.betaaluitleg','Neemt de koerier het stuk mee terug, dan staat het hele bedrag weer op uw RTG Pay-saldo.'))) return;
+          r = await vraag(e.data.totaal);
+        }
         // de bezorgcode komt uit een eigen uitgifte (eenmalig getoond), niet uit de aanvraag
         const c = await API.call('/mode/bezorg/code', { ref: r.bezorging.ref });
-        toast('' + T('mb.aangevraagd','Bezorging aangevraagd. Bezorgcode:') + ' ' + c.bezorgcode);
+        toast('' + T('mb.aangevraagd','Betaald en aangevraagd. Bezorgcode:') + ' ' + c.bezorgcode);
         try { menuState.modeBezorg = (await API.call('/mode/bezorg/mijn', {})).bezorgingen || []; } catch(e){}
         renderMenuSheet();
       } catch(e){ toast(e.message); }

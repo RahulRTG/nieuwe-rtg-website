@@ -54,7 +54,7 @@ module.exports = (kern) => {
     res.json(r);
   });
   app.post('/api/supplier/markt/deal/betaal', supplierAuth, async (req, res) => {
-    const r = await markt.dealBetaal(String(req.body.chatId || ''), partij(req), String(req.body.methode || 'apple-pay'));
+    const r = await markt.dealBetaal(String(req.body.chatId || ''), partij(req));
     if (r.error) return res.status(r.status || 400).json(r);
     res.json(r);
   });

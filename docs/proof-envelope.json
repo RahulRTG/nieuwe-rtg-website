@@ -38,7 +38,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "52ea7387b92be296378ad03d6769ffb01e31bce6"
+        "sha": "6d45f815c6a697f4af5cd89ca394eed9b6c1bfff"
       }
     },
     {
@@ -51,7 +51,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a228d4105b6912081cb73789ac3e4d3a363204c9"
+        "sha": "9aa7e9215a001099924a4b11ac379e824df39284"
       }
     },
     {
@@ -64,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "a1c4261a8df79210f411ae74ffc39a9794596899"
+        "sha": "f0fdb03c1ae55d030e43683be9de1710f985463f"
       }
     },
     {
@@ -77,7 +77,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "334c6df852f56b353c1e02628b769734f94bbb69"
+        "sha": "11663961b79c1e082b757cd2546c49c5f3891ac4"
       }
     },
     {
@@ -90,7 +90,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f1250e444231277c92c6a97e2ed97d546083bcec"
+        "sha": "25d875548fe1f9135bfb6189ed793823b7ba4561"
       }
     },
     {
@@ -103,7 +103,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "e89a3ac4658439d4681d8e61182b147a294cfb35"
+        "sha": "74902a314f959fb26ebcd6e56cbc474d746a800f"
       }
     },
     {
@@ -125,7 +125,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+        "sha": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
       }
     },
     {
@@ -317,6 +317,15 @@
       }
     },
     {
+      "path": "test/cure-semantiek.test.js",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
+      }
+    },
+    {
       "path": "test/deltapoort.test.js",
       "before": {
         "mode": "100644",
@@ -354,6 +363,15 @@
         "mode": "100644",
         "type": "blob",
         "sha": "33a199b2e9caa648d57ee33b06748ba7b825bbb8"
+      }
+    },
+    {
+      "path": "test/fixtures/cure-persoonseis.cjs",
+      "before": null,
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "92a19d12dbe53969d04debb585664672ebb15e5f"
       }
     },
     {
@@ -486,10 +504,12 @@
         "scripts/lib/proof-envelope.js",
         "test/codearchitect-preflight-cli.test.js",
         "test/codearchitect-preflight.test.js",
+        "test/cure-semantiek.test.js",
         "test/deltapoort.test.js",
         "test/fixtures/cure-git-historie.json",
         "test/fixtures/cure-git-paden-recept.json",
         "test/fixtures/cure-git-paden.cjs",
+        "test/fixtures/cure-persoonseis.cjs",
         "test/herhaalhistorie.test.js",
         "test/herhaalpakket.test.js",
         "test/herhaaltransformatie.test.js",
@@ -996,7 +1016,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
             }
           ]
         }
@@ -1093,7 +1113,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
+              "blob": "25d875548fe1f9135bfb6189ed793823b7ba4561"
             }
           ]
         },
@@ -1129,7 +1149,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
             }
           ]
         }
@@ -1278,7 +1298,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
+              "blob": "25d875548fe1f9135bfb6189ed793823b7ba4561"
             }
           ]
         },
@@ -1310,7 +1330,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
             }
           ]
         }
@@ -1429,7 +1449,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
+              "blob": "25d875548fe1f9135bfb6189ed793823b7ba4561"
             }
           ]
         },
@@ -1469,7 +1489,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
             }
           ]
         }
@@ -1620,7 +1640,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
+              "blob": "25d875548fe1f9135bfb6189ed793823b7ba4561"
             }
           ]
         },
@@ -1656,7 +1676,7 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
             }
           ]
         }
@@ -1792,7 +1812,7 @@
             },
             {
               "path": "MUTATIES.json",
-              "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
+              "blob": "25d875548fe1f9135bfb6189ed793823b7ba4561"
             }
           ]
         },
@@ -1832,7 +1852,160 @@
             },
             {
               "path": "docs/cure.md",
-              "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
+            }
+          ]
+        }
+      },
+      "inspectionBindingNote": "Retrospectief aangevulde bronbinding aan de vermelde inspectiecommit; oorspronkelijke bronobjecten gecontroleerd. Geen bewijs van uitvoeringstijdstip of onafhankelijke inhoudelijke review."
+    },
+    {
+      "version": 1,
+      "taskId": "cure-semantic-person-scope",
+      "baseCommit": "64d5f345cf5815278ad502669db0e8c2b6a7d77b",
+      "scope": [
+        "test/fixtures/cure-persoonseis.cjs",
+        "test/cure-semantiek.test.js",
+        "docs/cure.md",
+        "MUTATIES.json"
+      ],
+      "sources": [
+        {
+          "path": "server/kern/persoonseis.js",
+          "blob": "ed4aca140f74ee032621432908b8bf7a5acfcd9f"
+        },
+        {
+          "path": "server/kern/persoonseis-lijst.js",
+          "blob": "84d97163d13dfa9631409cf28e8a567d1993ac89"
+        },
+        {
+          "path": "test/persoonseis.test.js",
+          "blob": "845199adbdbf01907e73a9ddb7fc4ee99bebb96b"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "aabee7ff79123aa015300981dca495df255d5217"
+        }
+      ],
+      "assessments": {
+        "debtReduction": {
+          "decision": "planned",
+          "finding": "CURE-kandidaatvergelijking heeft nog geen domeinproef voor misleidende samenvoeging van werk- en handelingsrechten.",
+          "rationale": "Meet dit met bestaande persoonsregels en synthetische bronantwoorden; geen productiegegevens of nieuw contractregister. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; de oorspronkelijke persoonsregels staan ook op de PR-basis.",
+          "validationPlan": "Bestaande persoonsproeven plus brongebonden semantisch instrument; echte Git-fixtures met twee kortere foutieve kandidaten, geldige ongewijzigde basis en onleesbare kandidaat. Mutatie moet de weigering doorbreken en daardoor falen.",
+          "sources": [
+            "server/kern/persoonseis.js",
+            "server/kern/persoonseis-lijst.js",
+            "test/persoonseis.test.js",
+            "MUTATIES.json"
+          ]
+        },
+        "consolidation": {
+          "decision": "none",
+          "finding": "De twee persoonsfuncties delen codevorm maar beschermen verschillende handelingen en werksituaties.",
+          "rationale": "De bestaande domeinregels zijn niet semantisch gelijk; beproef twee foutieve alternatieven in de bestaande worktreevergelijker. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; de oorspronkelijke persoonsregels staan ook op de PR-basis.",
+          "validationPlan": "Bestaande persoonsproeven plus brongebonden semantisch instrument; echte Git-fixtures met twee kortere foutieve kandidaten, geldige ongewijzigde basis en onleesbare kandidaat. Mutatie moet de weigering doorbreken en daardoor falen.",
+          "sources": [
+            "server/kern/persoonseis.js",
+            "server/kern/persoonseis-lijst.js",
+            "test/persoonseis.test.js",
+            "MUTATIES.json"
+          ]
+        },
+        "retirement": {
+          "decision": "none",
+          "finding": "Geen veilig verwijderbare productimplementatie aangetoond.",
+          "rationale": "Een kortere implementatie mag geen rechtvaardiging zijn voor verlies van bevoegdheidsgrenzen. De bestaande CURE-bron is afzonderlijk gebonden aan inspectionCommit; de oorspronkelijke persoonsregels staan ook op de PR-basis.",
+          "validationPlan": "Bestaande persoonsproeven plus brongebonden semantisch instrument; echte Git-fixtures met twee kortere foutieve kandidaten, geldige ongewijzigde basis en onleesbare kandidaat. Mutatie moet de weigering doorbreken en daardoor falen.",
+          "sources": [
+            "server/kern/persoonseis.js",
+            "server/kern/persoonseis-lijst.js",
+            "test/persoonseis.test.js",
+            "MUTATIES.json"
+          ]
+        }
+      },
+      "inspectionCommit": "11a1fffef552ab79bf5505b97671514b848f774f",
+      "inspectionSources": [
+        {
+          "path": "docs/cure.md",
+          "blob": "5f6e3743b61710bbd6e2ccf4d91642ee4a50e57f"
+        },
+        {
+          "path": "MUTATIES.json",
+          "blob": "f1250e444231277c92c6a97e2ed97d546083bcec"
+        },
+        {
+          "path": "server/kern/persoonseis.js",
+          "blob": "ed4aca140f74ee032621432908b8bf7a5acfcd9f"
+        },
+        {
+          "path": "server/kern/persoonseis-lijst.js",
+          "blob": "84d97163d13dfa9631409cf28e8a567d1993ac89"
+        },
+        {
+          "path": "test/persoonseis.test.js",
+          "blob": "845199adbdbf01907e73a9ddb7fc4ee99bebb96b"
+        },
+        {
+          "path": "scripts/lib/herhaalvergelijking.js",
+          "blob": "64209e8005eaf9fda2e9aa19fbb7e932d3f29459"
+        }
+      ],
+      "results": {
+        "debtReduction": {
+          "outcome": "improved",
+          "summary": "Een ontbrekende domeinproef voor semantisch verlies is toegevoegd aan de bestaande CURE-vergelijker en gewone testsuite.",
+          "remaining": "Geen algemene semantische gelijkwaardigheid, echte bronverificatie of onafhankelijk examen bewezen.",
+          "verification": "52 gerichte tests zonder skips. Veertien garanties op de basis; twee kortere varianten verliezen zes en drie garanties en worden afgewezen. Gerichte mutatie toetst het garantieveto.",
+          "sources": [
+            {
+              "path": "test/cure-semantiek.test.js",
+              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
+            },
+            {
+              "path": "test/fixtures/cure-persoonseis.cjs",
+              "blob": "92a19d12dbe53969d04debb585664672ebb15e5f"
+            },
+            {
+              "path": "MUTATIES.json",
+              "blob": "25d875548fe1f9135bfb6189ed793823b7ba4561"
+            }
+          ]
+        },
+        "consolidation": {
+          "outcome": "unchanged",
+          "summary": "Werk- en handelingspoorten behouden hun afzonderlijke betekenis; beide beproefde samenvoegingen zijn ongeschikt.",
+          "remaining": "Geen veilige productconsolidatie aangetoond. Bytes zijn geen zelfstandig onderhoudsbewijs.",
+          "verification": "Bestaande persoonsregels met synthetische bronantwoorden in echte tijdelijke Git-worktrees; bestaand vergelijkingsinstrument hergebruikt.",
+          "sources": [
+            {
+              "path": "test/cure-semantiek.test.js",
+              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
+            },
+            {
+              "path": "test/fixtures/cure-persoonseis.cjs",
+              "blob": "92a19d12dbe53969d04debb585664672ebb15e5f"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
+            }
+          ]
+        },
+        "retirement": {
+          "outcome": "unchanged",
+          "summary": "Geen productimplementatie verwijderd omdat de kortere varianten bevoegdheidsgrenzen verliezen.",
+          "remaining": "Algemene veilige code retirement blijft open.",
+          "verification": "Onleesbare en onvolledige kandidaten blijven onbekend; tijdelijke worktrees worden opgeruimd en de callerbranch blijft intact.",
+          "sources": [
+            {
+              "path": "test/cure-semantiek.test.js",
+              "blob": "160c7ed1be602cc938913a51e47b0d1cedf7bece"
+            },
+            {
+              "path": "docs/cure.md",
+              "blob": "bcbab59248fbcddd32dd514eb3cb6dc554f26b55"
             }
           ]
         }

@@ -4,8 +4,8 @@
   "bron": "ROUTEBRON.json",
   "definitie": "alle aangeboden POST-routes",
   "stempel": {
-   "op": "2026-12-29T05:27:42.987Z",
-   "commit": "fe8b59ce3d",
+   "op": "2026-12-29T20:22:29.624Z",
+   "commit": "73710c4b",
    "invoer": {
     "meting": "invoerspoor",
     "versie": 1,
@@ -79,6 +79,7 @@
      "server/backupketenstand.js",
      "server/backupstand.js",
      "server/bedrijf/aansluiting.js",
+     "server/bedrijf/bankingos.js",
      "server/bedrijf/bedrijfsprofiel.js",
      "server/bedrijf/beeld-consolidatie.js",
      "server/bedrijf/beeld.js",
@@ -765,8 +766,18 @@
      "server/kern/bank/uitgang.js",
      "server/kern/bank/walletbrug.js",
      "server/kern/bank/zakelijk.js",
+     "server/kern/bankingos/afrekening.js",
+     "server/kern/bankingos/besluiten.js",
+     "server/kern/bankingos/invoer.js",
+     "server/kern/bankingos/lijstafstemming.js",
+     "server/kern/bankingos/maandafstemming.js",
+     "server/kern/bankingos/metingen.js",
+     "server/kern/bankingos/rekenen.js",
+     "server/kern/bankingos/uitvoer.js",
+     "server/kern/bankingos/voorwaarden.js",
      "server/kern/bankpositie.js",
      "server/kern/bankregie/autorisatie.js",
+     "server/kern/bankregie/geldmodel.js",
      "server/kern/bankregie/index.js",
      "server/kern/bankregie/instellingen.js",
      "server/kern/bankregie/nood.js",
@@ -4135,6 +4146,7 @@
      "server/lib/idemring.js",
      "server/lib/idemsleutels-aankomst.js",
      "server/lib/idemsleutels-afleidrest.js",
+     "server/lib/idemsleutels-bankingos.js",
      "server/lib/idemsleutels-basis.js",
      "server/lib/idemsleutels-beelden.js",
      "server/lib/idemsleutels-beraad.js",
@@ -4261,6 +4273,7 @@
      "server/lib/mutatiecontracten-appstore-samen.js",
      "server/lib/mutatiecontracten-arrival.js",
      "server/lib/mutatiecontracten-assetaanvraag.js",
+     "server/lib/mutatiecontracten-bankingos.js",
      "server/lib/mutatiecontracten-bedrijfsvoorstellen.js",
      "server/lib/mutatiecontracten-beelden.js",
      "server/lib/mutatiecontracten-beleidsmotor.js",
@@ -4949,6 +4962,7 @@
      "server/routes/kantoren/connect.js",
      "server/routes/kantoren/doossleutels.js",
      "server/routes/kantoren/geld.js",
+     "server/routes/kantoren/geld/bankingos.js",
      "server/routes/kantoren/geld/capgezondheid.js",
      "server/routes/kantoren/geld/commercie.js",
      "server/routes/kantoren/geld/terugval.js",
@@ -5732,6 +5746,7 @@
      "server/kern/autoverkoop",
      "server/kern/avond",
      "server/kern/bank",
+     "server/kern/bankingos",
      "server/kern/bankregie",
      "server/kern/bedrijfsmaat",
      "server/kern/beleidsmotor",
@@ -5970,6 +5985,7 @@
      "server/middleware",
      "server/migraties",
      "server/opzet",
+     "server/opzet/data",
      "server/papieren",
      "server/pg",
      "server/pgwire",
@@ -6145,6 +6161,9 @@
      },
      {
       "pad": "server/kern/bank"
+     },
+     {
+      "pad": "server/kern/bankingos"
      },
      {
       "pad": "server/kern/bankregie"
@@ -7027,17 +7046,19 @@
      }
     ],
     "omgevingGekopieerd": true,
-    "omgeving": [],
+    "omgeving": [
+     "SANDBOX_NODE_STARTUP"
+    ],
     "onwaarneembaar": [
      "node scripts/routekaart.js --json"
     ],
-    "nodeHoofdversie": 26
+    "nodeHoofdversie": 22
    }
   },
   "grens": "Inventaris van de lokale bronversie op het routerstempel, geen productie- of leveringsbewijs. Andere HTTP-methoden, modelvrije bediening en domeinuitkomstverificatie zijn hiermee niet gekwalificeerd."
  },
  "bronnen": {
-  "ROUTEBRON.json": "2d8d95ec41e775b2",
+  "ROUTEBRON.json": "b450a970e84ea232",
   "IDEMPROEF.json": "bce7d7dd2a2ffd9b",
   "IDEMBESLUIT.json": "ac4efe3812546b85",
   "HERSTEL.json": "9fc436fd198d7b81",
@@ -7119,10 +7140,10 @@
   }
  },
  "telling": {
-  "capabilities": 5688,
+  "capabilities": 5694,
   "bereikbaarPerRol": 181,
   "conflicten": 0,
-  "zonderHerhaalproef": 101,
+  "zonderHerhaalproef": 107,
   "zonderBronregistratie": 0,
   "historischNietAangeboden": 0,
   "metBesluit": 171,
@@ -9951,6 +9972,45 @@
    "herhaling": "beschermd",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 8 schakel(s) nooit gemeten (ACL, INPUT, STATE, SIDE_EFFECT, AUDIT, FAILURE, ROLLBACK, PRIVACY)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/bankingos/beeld",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/bankingos.js",
+    "regel": 37,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/bankingos/doe",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/bankingos.js",
+    "regel": 46,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/bedrijf/bankingos/uitvoer",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/bedrijf/bankingos.js",
+    "regel": 62,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {
@@ -40278,7 +40338,7 @@
    "rol": "",
    "bronregistratie": {
     "bestand": "server/routes/kantoren/bank-bevoegd.js",
-    "regel": 80,
+    "regel": 82,
     "samengesteld": false
    },
    "herhaling": "ongemeten",
@@ -40297,6 +40357,45 @@
    "herhaling": "ongemeten",
    "bewijs": "verzwakt",
    "bewijsReden": "het bewijs draagt minder dan het lijkt: 5 schakel(s) nooit gemeten (STATE, SIDE_EFFECT, AUDIT, IDEMPOTENCY, FAILURE)",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/bankingos",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/geld/bankingos.js",
+    "regel": 28,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/bankingos/afrekenen",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/geld/bankingos.js",
+    "regel": 60,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
+   "bereik": "verboden"
+  },
+  {
+   "pad": "/api/office/bankingos/voorstel",
+   "rol": "",
+   "bronregistratie": {
+    "bestand": "server/routes/kantoren/geld/bankingos.js",
+    "regel": 40,
+    "samengesteld": false
+   },
+   "herhaling": "ongemeten",
+   "bewijs": "ONBEPAALD",
+   "bewijsReden": "deze route staat niet in het vervalregister",
    "bereik": "verboden"
   },
   {

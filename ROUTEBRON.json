@@ -2,8 +2,8 @@
  "soort": "meting",
  "uitleg": "De tweede, onafhankelijke bron onder de brug route -> bestand: gevraagd aan de ROUTER (wat de server werkelijk aanbiedt) in plaats van gelezen uit de bronboom. Bestaat om SCHRIJFANALYSE.json toetsbaar te maken; zonder tweede bron betekent \"geen tegenspraak\" niets.",
  "stempel": {
-  "op": "2026-12-29T05:27:42.987Z",
-  "commit": "fe8b59ce3d",
+  "op": "2026-12-29T20:22:29.624Z",
+  "commit": "73710c4b",
   "invoer": {
    "meting": "invoerspoor",
    "versie": 1,
@@ -77,6 +77,7 @@
     "server/backupketenstand.js",
     "server/backupstand.js",
     "server/bedrijf/aansluiting.js",
+    "server/bedrijf/bankingos.js",
     "server/bedrijf/bedrijfsprofiel.js",
     "server/bedrijf/beeld-consolidatie.js",
     "server/bedrijf/beeld.js",
@@ -763,8 +764,18 @@
     "server/kern/bank/uitgang.js",
     "server/kern/bank/walletbrug.js",
     "server/kern/bank/zakelijk.js",
+    "server/kern/bankingos/afrekening.js",
+    "server/kern/bankingos/besluiten.js",
+    "server/kern/bankingos/invoer.js",
+    "server/kern/bankingos/lijstafstemming.js",
+    "server/kern/bankingos/maandafstemming.js",
+    "server/kern/bankingos/metingen.js",
+    "server/kern/bankingos/rekenen.js",
+    "server/kern/bankingos/uitvoer.js",
+    "server/kern/bankingos/voorwaarden.js",
     "server/kern/bankpositie.js",
     "server/kern/bankregie/autorisatie.js",
+    "server/kern/bankregie/geldmodel.js",
     "server/kern/bankregie/index.js",
     "server/kern/bankregie/instellingen.js",
     "server/kern/bankregie/nood.js",
@@ -4133,6 +4144,7 @@
     "server/lib/idemring.js",
     "server/lib/idemsleutels-aankomst.js",
     "server/lib/idemsleutels-afleidrest.js",
+    "server/lib/idemsleutels-bankingos.js",
     "server/lib/idemsleutels-basis.js",
     "server/lib/idemsleutels-beelden.js",
     "server/lib/idemsleutels-beraad.js",
@@ -4259,6 +4271,7 @@
     "server/lib/mutatiecontracten-appstore-samen.js",
     "server/lib/mutatiecontracten-arrival.js",
     "server/lib/mutatiecontracten-assetaanvraag.js",
+    "server/lib/mutatiecontracten-bankingos.js",
     "server/lib/mutatiecontracten-bedrijfsvoorstellen.js",
     "server/lib/mutatiecontracten-beelden.js",
     "server/lib/mutatiecontracten-beleidsmotor.js",
@@ -4947,6 +4960,7 @@
     "server/routes/kantoren/connect.js",
     "server/routes/kantoren/doossleutels.js",
     "server/routes/kantoren/geld.js",
+    "server/routes/kantoren/geld/bankingos.js",
     "server/routes/kantoren/geld/capgezondheid.js",
     "server/routes/kantoren/geld/commercie.js",
     "server/routes/kantoren/geld/terugval.js",
@@ -5730,6 +5744,7 @@
     "server/kern/autoverkoop",
     "server/kern/avond",
     "server/kern/bank",
+    "server/kern/bankingos",
     "server/kern/bankregie",
     "server/kern/bedrijfsmaat",
     "server/kern/beleidsmotor",
@@ -5968,6 +5983,7 @@
     "server/middleware",
     "server/migraties",
     "server/opzet",
+    "server/opzet/data",
     "server/papieren",
     "server/pg",
     "server/pgwire",
@@ -6143,6 +6159,9 @@
     },
     {
      "pad": "server/kern/bank"
+    },
+    {
+     "pad": "server/kern/bankingos"
     },
     {
      "pad": "server/kern/bankregie"
@@ -7025,11 +7044,13 @@
     }
    ],
    "omgevingGekopieerd": true,
-   "omgeving": [],
+   "omgeving": [
+    "SANDBOX_NODE_STARTUP"
+   ],
    "onwaarneembaar": [
     "node scripts/routekaart.js --json"
    ],
-   "nodeHoofdversie": 26
+   "nodeHoofdversie": 22
   }
  },
  "vergelekenMet": {
@@ -7045,9 +7066,9 @@
  },
  "grens": "Een verschil is pas een TEGENSPRAAK als beide betrokken bestanden stilstaan sinds het stempel van het andere register. Verschilt de leeftijd, dan vergelijk je twee momenten -- dat wordt hier apart geteld en nooit als tegenspraak gepresenteerd.",
  "gemeten": {
-  "routerRoutes": 5799,
+  "routerRoutes": 5805,
   "routerRoutesZonderBestand": 4,
-  "routerRoutesMetBestand": 5795,
+  "routerRoutesMetBestand": 5801,
   "bronRoutesMetBestand": 5360,
   "beideKennen": 5025,
   "gelijk": 5025,
@@ -7055,13 +7076,16 @@
   "waarvanVerouderd": 0,
   "waarvanTegenspraak": 0,
   "waarvanNietVastTeStellen": 0,
-  "alleenRouter": 770,
+  "alleenRouter": 776,
   "alleenBron": 335,
-  "toetsbaarPct": 86.7
+  "toetsbaarPct": 86.6
  },
  "verschillen": [],
  "alleenRouterVoorbeeld": [
   "GET /",
+  "POST /api/bedrijf/bankingos/beeld",
+  "POST /api/bedrijf/bankingos/doe",
+  "POST /api/bedrijf/bankingos/uitvoer",
   "POST /api/bedrijf/werkruimte/zaakafdelingen",
   "POST /api/bestanden/drop/accept",
   "POST /api/bestanden/drop/inspect",
@@ -7077,10 +7101,7 @@
   "GET /api/connection/rendezvous/message-media/delivery/:ticket",
   "GET /api/connection/vonk/message-media/delivery/:ticket",
   "GET /api/doos/kloon",
-  "GET /api/doos/rapport",
-  "GET /api/doos/status",
-  "GET /api/doos/update",
-  "POST /api/foundation/agenda"
+  "GET /api/doos/rapport"
  ],
  "alleenBronVoorbeeld": [
   "POST /gezin/chat",
@@ -7413,6 +7434,9 @@
   "POST /api/bedrijf/apparaat/uitgeven",
   "POST /api/bedrijf/apparaat/zet",
   "POST /api/bedrijf/apparaten",
+  "POST /api/bedrijf/bankingos/beeld",
+  "POST /api/bedrijf/bankingos/doe",
+  "POST /api/bedrijf/bankingos/uitvoer",
   "POST /api/bedrijf/bedrijfsprofiel",
   "POST /api/bedrijf/beeld",
   "POST /api/bedrijf/besluit/advies",
@@ -9723,6 +9747,9 @@
   "POST /api/office/bank/salaris/voorstel",
   "POST /api/office/bank/terugstorting",
   "POST /api/office/bank/vergunning",
+  "POST /api/office/bankingos",
+  "POST /api/office/bankingos/afrekenen",
+  "POST /api/office/bankingos/voorstel",
   "POST /api/office/bankpositie",
   "POST /api/office/bankpositie/zet",
   "POST /api/office/bedrijfsmaat",
@@ -14104,6 +14131,24 @@
    "route": "POST /api/bedrijf/apparaten",
    "bestand": "server/bedrijf/it.js",
    "regel": 77,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/bankingos/beeld",
+   "bestand": "server/bedrijf/bankingos.js",
+   "regel": 37,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/bankingos/doe",
+   "bestand": "server/bedrijf/bankingos.js",
+   "regel": 46,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/bedrijf/bankingos/uitvoer",
+   "bestand": "server/bedrijf/bankingos.js",
+   "regel": 62,
    "samengesteld": false
   },
   {
@@ -28221,13 +28266,31 @@
   {
    "route": "POST /api/office/bank/terugstorting",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
-   "regel": 80,
+   "regel": 82,
    "samengesteld": false
   },
   {
    "route": "POST /api/office/bank/vergunning",
    "bestand": "server/routes/kantoren/bank-bevoegd.js",
    "regel": 47,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/bankingos",
+   "bestand": "server/routes/kantoren/geld/bankingos.js",
+   "regel": 28,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/bankingos/afrekenen",
+   "bestand": "server/routes/kantoren/geld/bankingos.js",
+   "regel": 60,
+   "samengesteld": false
+  },
+  {
+   "route": "POST /api/office/bankingos/voorstel",
+   "bestand": "server/routes/kantoren/geld/bankingos.js",
+   "regel": 40,
    "samengesteld": false
   },
   {

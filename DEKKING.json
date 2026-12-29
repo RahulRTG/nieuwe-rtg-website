@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-28T21:21:08.303Z",
-    "commit": "f05ac0eca1769b460f0c37709ec765e9b8f2661b",
+    "op": "2026-12-29T20:22:48.782Z",
+    "commit": "73710c4b3ad4cb2abac3909c4c8801792a2c9567",
     "broncommit": null,
-    "routesToen": 5799
+    "routesToen": 5805
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -12,14 +12,14 @@
     "aantalBestanden": 2,
     "bestanden": [
       {
-        "pad": "dekking-813.lijst",
-        "bytes": 186368,
-        "sha256": "38329711976d16aa121ba9bc2532676667a4acc806a21425acd1e0520d3ab369"
+        "pad": "dekking-eerder.lijst",
+        "bytes": 187944,
+        "sha256": "4b1446c3e476173f65293ece7c7c3dd9a4a701c05c0294f67503997b7641ffd7"
       },
       {
-        "pad": "dekking-826.lijst",
-        "bytes": 185974,
-        "sha256": "608728c943f2a1fe0ffb1c6cd6564e600855bb4bd6de1599adca3cdb468da17e"
+        "pad": "dekking-bankingos.lijst",
+        "bytes": 3648,
+        "sha256": "8c5fac93474ba0d1838af7664b7f00b32f125b3fbb15cb230bf462e2defa878a"
       }
     ],
     "suiteStatus": null
@@ -229,6 +229,9 @@
     "POST /api/bedrijf/apparaat/uitgeven",
     "POST /api/bedrijf/apparaat/zet",
     "POST /api/bedrijf/apparaten",
+    "POST /api/bedrijf/bankingos/beeld",
+    "POST /api/bedrijf/bankingos/doe",
+    "POST /api/bedrijf/bankingos/uitvoer",
     "POST /api/bedrijf/bedrijfsprofiel",
     "POST /api/bedrijf/beeld",
     "POST /api/bedrijf/besluit/advies",
@@ -2583,6 +2586,9 @@
     "POST /api/office/bank/salaris/voorstel",
     "POST /api/office/bank/terugstorting",
     "POST /api/office/bank/vergunning",
+    "POST /api/office/bankingos",
+    "POST /api/office/bankingos/afrekenen",
+    "POST /api/office/bankingos/voorstel",
     "POST /api/office/bankpositie",
     "POST /api/office/bankpositie/zet",
     "POST /api/office/bedrijfsmaat",

@@ -4,7 +4,7 @@
 toetsbestanden. Wijzig het niet met de hand: regel 41 van `npm run keuring` genereert
 opnieuw en vergelijkt. Er staat geen datum in -- zie `ARCHITECTUUR.md` voor waarom.
 
-Waarom dit bestaat: "de toetsen staan groen" zegt bij 3709 bestanden en 24191 beweringen
+Waarom dit bestaat: "de toetsen staan groen" zegt bij 3711 bestanden en 24193 beweringen
 bijna niets. Je wil weten **wat** er groen staat, en of iemand die bewering ooit heeft
 zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen toets.
 
@@ -12,14 +12,14 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 
 | | Aantal |
 |---|---|
-| toetsbestanden | 3709 |
-| losse beweringen (`test(...)`) | 24191 |
+| toetsbestanden | 3711 |
+| losse beweringen (`test(...)`) | 24193 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 853 |
 | **gezakt** op een mutatie (bewezen gevoelig) | 3322 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 195 |
-| alleen in de kop *genoemd*, nog niet gemeten | 10 |
-| niets van beide | 182 |
+| alleen in de kop *genoemd*, nog niet gemeten | 11 |
+| niets van beide | 183 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -3169,7 +3169,7 @@ toets omvalt.
 
 ## Schermtoetsen (`npm run e2e`, met een browser)
 
-580 bestanden, 1136 beweringen.
+582 bestanden, 1138 beweringen.
 
 | Toets | # | Mutatie | Bewering |
 |---|---|---|---|
@@ -3747,8 +3747,10 @@ toets omvalt.
 | `world-homes.e2e.js` | 5 | gezakt op `liegpoort /api/` | Approved homes must retain real data, language state and the shared Edge. AI is off: built-in copy must still work and photos must never invent trips. |
 | `world-palette.e2e.js` | 1 | gezakt op `===->!==#0` | Wereldkleuren op het werkelijk geschilderde scherm: een body-token alleen mist oude vlakken binnen een iframe en de kleur van zijn buitenste schil. Sinds de www-pariteit (#534) is de grond in elke wereld dezelfde... |
 | `zaakcommand-presentatie.e2e.js` | 1 | -- | **geen kop** -- deze toets zegt nergens wat hij bewijst |
+| `zaakpay-ds.e2e.js` | 1 | genoemd | Edge bereidt invoer voor; de bestaande zaakketen bewijst de geldmutaties. |
 | `zaakpay.e2e.js` | 2 | gezakt op `liegpoort /api/` | Schermtoets voor RTG Pay aan de ZAAKKANT (public/apps/zaakpay.html). Dit scherm bestond niet. |
 | `zaakregie.e2e.js` | 2 | gezakt op `liegpoort /api/` | Schermtoets voor de Regie van de zaak: hetzelfde scherm hangt in de zaak-app (leverancier.html, breed) en in de personeels-PDA (personeel.html, duimstand), en beide moeten opkomen zonder onopgevangen JS-fouten.... |
+| `zaakwebsite-ds.e2e.js` | 1 | -- | Een echte lokale zaakwebsite, geen publicatie naar een externe dienst. |
 | `zaal.e2e.js` | 1 | gezakt op `liegpoort /api/` | Scherm-test voor de hele keten van deze ronde: een LIED laten neerzetten met een eigen zin erin, het samen produceren, uitgeven, en het in DE ZAAL horen. De zwaarste bewering die hier op het scherm getoetst wordt: de... |
 | `zakelijk-ds.e2e.js` | 4 | gezakt op `voorwaarde-omkeren#0` | Zakelijk vervoer op het RTG Design System: het bewijs uit TRAVELOS-MIGRATIE.md par. 3, in een echte browser tegen een echte server (stroom D). |
 | `zakelijk-schermen-ds.e2e.js` | 1 | -- | Echte partneraanvraag en merkbeheer; Edge neemt geen zakelijk besluit. |

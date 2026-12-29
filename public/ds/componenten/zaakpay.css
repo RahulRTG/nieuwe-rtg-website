@@ -1,0 +1,36 @@
+/* Zakelijke betaalwerkplek; bedragen en bevoegdheden blijven bij de betaalbron. */
+@layer rtg.component {
+ .ds-zaakpay { overflow-wrap:anywhere; background:var(--ds-grond);color:var(--ds-inkt);padding-block-end:calc(7rem + env(safe-area-inset-bottom)); }
+ .ds-zaakpay .betaalkop { display:flex;align-items:center;flex-wrap:wrap;gap:var(--ds-ruimte-4);padding:var(--ds-ruimte-6);border-block-end:1px solid var(--ds-lijnkleur); }
+ .ds-zaakpay h1 { font-family:var(--ds-letter-display);font-size:var(--ds-maat-kop);font-weight:400;margin:0; }
+ .ds-zaakpay .ey,.ds-zaakpay .sec { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);letter-spacing:.08em; }
+ .ds-zaakpay .sec { margin-block-end:var(--ds-ruimte-4); }
+ .ds-zaakpay .pil { border-inline-start:1px solid var(--ds-detail-goud);padding-inline-start:var(--ds-ruimte-3);overflow-wrap:anywhere; }
+ .ds-zaakpay #main { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--ds-ruimte-6);padding:var(--ds-ruimte-6);max-inline-size:72rem;margin-inline:auto; }
+ .ds-zaakpay .kaart { min-inline-size:0;padding-block:var(--ds-ruimte-4);border-block-start:1px solid var(--ds-lijnkleur); }
+ .ds-zaakpay .breed { grid-column:1/-1; }
+ .ds-zaakpay .kpi { font-family:var(--ds-letter-display);font-size:clamp(2rem,7cqi,3.5rem);line-height:1.2;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+ .ds-zaakpay .kpi small { font-family:var(--ds-letter-tekst);font-size:1rem;color:var(--ds-inkt-zacht); }
+ .ds-zaakpay .rij,.ds-zaakpay .regel { display:flex;align-items:center;flex-wrap:wrap;gap:var(--ds-ruimte-3); }
+ .ds-zaakpay .regel { border-block-end:1px solid var(--ds-lijnkleur);padding-block:var(--ds-ruimte-4); }
+ .ds-zaakpay .wie { flex:1 1 10rem;min-inline-size:0;overflow-wrap:anywhere; }
+ .ds-zaakpay .wie small { display:block;color:var(--ds-inkt-zacht); }
+ .ds-zaakpay .knop { min-block-size:44px;max-inline-size:100%;padding:var(--ds-ruimte-3) var(--ds-ruimte-4);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);background:var(--ds-oppervlak-zacht);color:var(--ds-inkt);font:inherit;cursor:pointer; }
+ .ds-zaakpay .knop.stil { background:transparent;border-color:transparent;text-decoration:underline;text-decoration-color:var(--ds-detail-goud);text-underline-offset:.35em; }
+ .ds-zaakpay .knop:hover { border-color:var(--ds-accent); }
+ .ds-zaakpay .knop:disabled { opacity:.5;cursor:default; }
+ .ds-zaakpay .veld { min-block-size:44px;min-inline-size:0;max-inline-size:100%;padding:var(--ds-ruimte-3);background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-inhoud);font:inherit; }
+ .ds-zaakpay .betaalbreed { flex:2 1 12rem; }
+ .ds-zaakpay .betaalbedrag { flex:1 1 6rem;inline-size:6rem; }
+ .ds-zaakpay .betaalruimte { margin-block-start:var(--ds-ruimte-4); }
+ .ds-zaakpay .betaalcentreer { justify-content:center; }
+ .ds-zaakpay .hint,.ds-zaakpay .leeg { color:var(--ds-inkt-zacht);font-size:var(--ds-maat-klein);line-height:1.6; }
+ .ds-zaakpay .plus,.ds-zaakpay .min { color:var(--ds-inkt);font-variant-numeric:tabular-nums;border-inline-start:2px solid var(--ds-detail-groen);padding-inline-start:var(--ds-ruimte-3); }
+ .ds-zaakpay .min { border-color:var(--ds-accent); }
+ .ds-zaakpay .zaakpay-wacht-ophalen { color:var(--ds-inkt-zacht); }
+ .ds-zaakpay .boncode { overflow-wrap:anywhere;letter-spacing:.06em;text-align:center;padding:var(--ds-ruimte-4);font-variant-numeric:tabular-nums; }
+ .ds-zaakpay .melding { position:fixed;inset-inline:var(--ds-ruimte-4);inset-block-end:calc(7rem + env(safe-area-inset-bottom));margin-inline:auto;max-inline-size:36rem;padding:var(--ds-ruimte-4);background:var(--ds-grond);color:var(--ds-inkt);border:1px solid var(--ds-lijnkleur);border-radius:var(--ds-radius-systeem);z-index:60;opacity:0;pointer-events:none; }
+ .ds-zaakpay :focus-visible { outline:2px solid var(--ds-focus);outline-offset:3px; }
+ .ds-zaakpay .ds-uitvoer-host { position:static; }
+ @container ds (max-width:48rem) { .ds-zaakpay #main { grid-template-columns:minmax(0,1fr); } }
+}

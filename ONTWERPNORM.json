@@ -3,7 +3,7 @@
   "grens": "Telt bytes, !important en hexkleuren per stijlbron en stijlinjecties per script. Zegt niets over hoe een scherm eruitziet en niets over stijl die een script tijdens het draaien via element.style zet.",
   "totaal": {
     "bladen": 160,
-    "schermenMetStijlblok": 93,
+    "schermenMetStijlblok": 91,
     "important": 7396
   },
   "uitzonderingen": [],
@@ -1349,18 +1349,6 @@
       "bytes": 474,
       "important": 0,
       "hex": 0
-    },
-    "public/apps/zaakpay.html": {
-      "blokken": 1,
-      "bytes": 4133,
-      "important": 0,
-      "hex": 11
-    },
-    "public/apps/zaakweb.html": {
-      "blokken": 2,
-      "bytes": 2678,
-      "important": 0,
-      "hex": 7
     },
     "public/apps/zaal.html": {
       "blokken": 2,

@@ -188,7 +188,9 @@
     "horeca-service",
     "bedrijfspakketten",
     "buitendienst",
-    "commandkantoor"
+    "commandkantoor",
+    "zaakpay",
+    "zaakwebsite"
   ],
   "themabaar": [
     "--ds-grond",
@@ -508,6 +510,8 @@
     "public/apps/pakketten.html": "test/bedrijfspakketten-ds.e2e.js",
     "public/apps/stadsdoos.html": "test/buitendienst-ds.e2e.js",
     "public/apps/gemeentepda.html": "test/buitendienst-ds.e2e.js",
-    "public/apps/command.html": "test/commandkantoor-ds.e2e.js"
+    "public/apps/command.html": "test/commandkantoor-ds.e2e.js",
+    "public/apps/zaakpay.html": "test/zaakpay-ds.e2e.js",
+    "public/apps/zaakweb.html": "test/zaakwebsite-ds.e2e.js"
   }
 }

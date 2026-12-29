@@ -2476,3 +2476,44 @@ repositorycontrole die als verouderd aanwees. De 912 verlopen APPWERKT-bewijzen
 blijven open voor release. Logs: `.review/commandkantoor-build.log`,
 `.review/commandkantoor-ds-final.log`, `.review/commandkantoor-check-final.log`.
 Niet samengevoegd of live gepubliceerd.
+
+## 29 december 2026 — zakelijke betalingen en websitebeheer
+
+`zaakpay.html` en `zaakweb.html` gebruiken één DS-root en de bestaande
+WorkOS-werkruimte, met eigen scoped componenten `zaakpay` en `zaakwebsite`.
+De oude stijlblokken en losse erfenisbladen zijn verwijderd. Saldo, transacties,
+tegoeden, sitegegevens, personeel en publicatie blijven bij hun oorspronkelijke
+domeincontrollers en serverrechten. De mobiele betaalwerkplek gebruikt één
+leesbare kolom; kleuren, dunne lijnen en focus volgen de gedeelde thema's.
+
+Edge kan saldo/tegoeden opnieuw lezen en de betaalcode- of tegoedinvoer
+focussen. Dit int niets en zet geen geld klaar. Bij websitebeheer opent Edge
+de bestaande cijfers, versies, teamlijst en het publicatiespoor, of vernieuwt
+de bron. Publiceren, offline zetten en wijzigen blijven aparte bronhandelingen.
+
+Een nog niet gelezen saldo wordt niet als nul getoond. Bij een mislukte
+saldo-opvraag worden oude bewegingen en hun exportbron gewist; niet beschikbare
+tegoeden krijgen een uitleg. Een verlopen sessie toont de bestaande deur.
+Een ongeldig publicatiemoment geeft nu een begrijpelijke melding zonder
+verzoek, in plaats van een onbehandelde datumfout.
+
+**39 afzonderlijke lokale tests geslaagd**: twee bestaande Zaakpay-browserketens,
+zeven betaal-/tegoedtests, 28 webplatformtests en twee nieuwe DS-browserketens.
+Dit omvat echte lokale geldboekingen, managerweigering, tegoedverzilvering,
+lokale websitegeneratie, offline/online, bronuitval en herstel, heropenen,
+uitgelogde toegang en Edge zonder mutatie. Beide schermen zijn getoetst op
+390/820/1440 pixels in drie thema's, RTL, 200% tekst, één Edge en uitsluitend
+DS-stijlen. Mobiele en desktopbeelden zijn visueel gecontroleerd.
+
+Bewijs: `.review/zaakpay-final-tests.log`, `.review/zaakpay-auth-final.log`,
+`.review/zaakwebsite-tests.log`, `.review/zaakwerk-browser-final.log`;
+beelden: `.review/zaakwerk-beelden/`.
+Stand: **226/332 HTML-schermen**, 106 resterend. Deze lokale proef bewijst geen
+externe betaalprovider, productiepublicatie of EAP/Trust Anchor-kwalificatie.
+
+Build, DS-controle (226 schermen, geen schendingen) en alle 78 repositoryregels
+zijn geslaagd. De eerste repositorycontrole wees een breed streepje in de
+laadtekst af; dat is vervangen door de tekst "Laden". De 912 verlopen
+APPWERKT-bewijzen blijven open voor release. Logs:
+`.review/zaakwerk-build-final.log`, `.review/zaakwerk-ds-final.log`,
+`.review/zaakwerk-check-final2.log`. Niet samengevoegd of live gepubliceerd.

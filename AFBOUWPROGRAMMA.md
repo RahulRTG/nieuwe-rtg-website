@@ -41,7 +41,7 @@ NIVEAUS.lezen-constante en BEWIJS.md wordt door zijn generator bijgewerkt. Logs:
 
 CURE: één aangetoonde oorzaak van herhaalde effectpogingen weggenomen; bestaande
 beleidseigenaar en foutopvang hergebruikt; codeverwijdering niet van toepassing.
-De lusstap groeit van 8012 naar 8501 bytes en blijft onder de bestaande grens
+De lusstap groeit van 8012 naar 8499 bytes en blijft onder de bestaande grens
 van 10240; geen normwijziging. Volledige CI, duurzame effectdeduplicatie en
 onafhankelijke releasekwalificatie blijven open.
 

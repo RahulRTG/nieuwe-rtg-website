@@ -47,7 +47,11 @@ Retirement: geen capability verwijderd. Niet alle 17 pagina's passen in één
 normale Rahul-beurt; het bestaande stappenbudget is bewust niet verhoogd.
 Uitzonderlijk lange paden/metadata kunnen nog de contextgrens raken. Algemene
 bronpaginering, duurzame taken, volledige coverage en de overige masteropdracht
-blijven open. Mutatiebewijs en volledige voorbereiding volgen op deze kandidaat.
+blijven open. Gerichte bronmutatie op b3a578718 gevangen: weglaten van de
+paginabegrenzing laat de nieuwe regressie falen. Baseline en herstel 6/6 groen.
+Bewijs: MUTATIES.json en ../rahul-mutation-evidence-kaartpagina. Normcontrole
+groen zonder normwijziging (kaartpagina-norm.log). Historische prestatiecijfers
+zijn niet vergelijkbaar. Volledige voorbereiding volgt op deze kandidaat.
 
 ### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
 

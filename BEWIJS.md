@@ -15,11 +15,11 @@ zien zakken. `LAT.md` regel 9: een toets die niet kan zakken is erger dan geen t
 | toetsbestanden | 4022 |
 | losse beweringen (`test(...)`) | 27829 |
 | bestanden zonder kop (dus zonder opgeschreven bewering) | 930 |
-| **gezakt** op een mutatie (bewezen gevoelig) | 3661 |
+| **gezakt** op een mutatie (bewezen gevoelig) | 3662 |
 | **overleefd**: geen mutatie kreeg hem rood | 0 |
 | niet te meten (al rood, geen module gevonden, ...) | 228 |
 | alleen in de kop *genoemd*, nog niet gemeten | 5 |
-| niets van beide | 128 |
+| niets van beide | 127 |
 
 De regel **overleefd** is de werkvoorraad, en het is een feit en geen verwijt: zo'n
 toets kan prima iets nuttigs doen, maar het gedrag dat de motor kan raken legt hij
@@ -2900,7 +2900,7 @@ toets omvalt.
 | `stuur-concierge.test.js` | 8 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuur-documentclassificatie.test.js` | 2 | gezakt op `expliciete bronmutatie` | **geen kop** -- deze toets zegt nergens wat hij bewijst |
 | `stuur-gevolg.test.js` | 14 | gezakt op `!==->===#0` | DE GEVOLGVOORSPELLING (server/kern/stuur/gevolg.js, EXECUTIE.md blok 4). Een gebruiker vraagt voor het bevestigen niet "welke routes roep je aan" maar "wat verandert er dan". |
-| `stuur-kaartpagina.test.js` | 6 | -- | Paginering van actuele capabilities: geen eigen register of bevoegdheid. |
+| `stuur-kaartpagina.test.js` | 6 | gezakt op `expliciete bronmutatie` | Paginering van actuele capabilities: geen eigen register of bevoegdheid. |
 | `stuur-kaartzoeken.test.js` | 4 | gezakt op `expliciete bronmutatie` | Gericht ontdekken via de bestaande resolver en actuele kaart. Echte HTTP bewijst de verbinding met de stuurlus; model en domeinantwoord zijn fixtures. |
 | `stuur-kantoor.test.js` | 6 | gezakt op `liegpoort /api/` | HET KANTOOR AAN HET STUUR, UITSLUITEND OP TONEN (besluit C2 van de eigenaar, 25 september 2026). Het besluit: `office` wordt een AI-rol, alleen op de bestaande trede `lezen`. |
 | `stuur-knelpunt.test.js` | 6 | gezakt op `voorwaarde-omkeren#0` | RAHUL EN DE KNELPUNTMOTOR -- een doel uitspreken, en wat dat NIET opent. Besluit van de eigenaar (11 oktober 2026): Rahul is de ingang waarmee een lid zegt wat hij wil bereiken, en /api/knelpunt maakt de wegen zichtbaar. |

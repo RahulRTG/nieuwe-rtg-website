@@ -76,6 +76,18 @@ module.exports = function hangKaartWebhooks({ app, express, db, save, log, betaa
             providerRefundId: p.id, referentie: p.metadata && p.metadata.referentie,
             centen: Math.round(Number(p.amount) || 0), valuta: p.currency,
             gelukt: String(p.status).toLowerCase() === 'succeeded' });
+        } else if (p && p.id && String(soort || '').startsWith('charge.dispute.')) {
+          /* De kaarthouder haalt geld terug via zijn bank. Dit bericht werd
+             gelogd en weggegooid; de betaling bleef BEVESTIGD. */
+          const stand = String(p.status || '').toLowerCase();
+          await betaalWaarheid.providerTerugboeking({ eventId: evt.id, aanbieder: 'stripe',
+            providerGeschilId: p.id,
+            providerPaymentId: typeof p.payment_intent === 'string' ? p.payment_intent
+              : p.payment_intent && p.payment_intent.id,
+            referentie: p.metadata && p.metadata.referentie,
+            centen: Math.round(Number(p.amount) || 0), valuta: p.currency, reden: p.reason,
+            fase: soort === 'charge.dispute.closed' ? (stand === 'won' ? 'gewonnen' : stand === 'lost' ? 'verloren' : 'gesloten')
+              : soort.slice('charge.dispute.'.length) });
         }
         await payout(evt, p);
         log.info('betaal-webhook', { type: soort || 'onbekend', id: evt && evt.id });
@@ -157,6 +169,12 @@ module.exports = function hangKaartWebhooks({ app, express, db, save, log, betaa
               providerPaymentId: item.originalReference, providerRefundId: item.pspReference,
               referentie: item.merchantReference, centen: bedrag, valuta,
               gelukt: soort === 'REFUND' && gelukt });
+          } else if (['NOTIFICATION_OF_CHARGEBACK', 'CHARGEBACK', 'SECOND_CHARGEBACK', 'CHARGEBACK_REVERSED'].includes(soort)) {
+            await betaalWaarheid.providerTerugboeking({ eventId, aanbieder: 'adyen',
+              providerGeschilId: item.originalReference || item.pspReference,
+              providerPaymentId: item.originalReference, referentie: item.merchantReference,
+              centen: bedrag, valuta, reden: item.reason,
+              fase: soort === 'CHARGEBACK_REVERSED' ? 'gewonnen' : soort.toLowerCase() });
           }
           log.info('adyen-webhook verwerkt', { pspReference: item.pspReference,
             eventCode: soort, success: gelukt });

@@ -42,6 +42,19 @@
       }
     },
     {
+      "path": "BEWIJSLADDER.json",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "392e315f30a024cd2d1fce8199d148187281da19"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "5257849f20433176d28b50081f3e78bccd2e19e3"
+      }
+    },
+    {
       "path": "EXPERIENCEWERKT.json",
       "before": {
         "mode": "100644",
@@ -51,7 +64,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "f3f1b743d240275c0a13d72c521339b539f52542"
+        "sha": "0e88f173ba8528f82165478e1437e225d1af334b"
       }
     },
     {
@@ -103,7 +116,7 @@
       "after": {
         "mode": "100644",
         "type": "blob",
-        "sha": "6bf51f8add590aa72ae060b9fbe048a2d0b3b18a"
+        "sha": "859a51e4052bc06465feea9d764bac6b225e9b74"
       }
     },
     {
@@ -341,6 +354,19 @@
       }
     },
     {
+      "path": "test/ketenlokaal.test.js",
+      "before": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "0f8649289137dc4095330ae620870475fde15042"
+      },
+      "after": {
+        "mode": "100644",
+        "type": "blob",
+        "sha": "1e68b698513acf5228478f5e9be749626de94352"
+      }
+    },
+    {
       "path": "test/proof-envelope-candidate.test.js",
       "before": null,
       "after": {
@@ -390,6 +416,7 @@
         ".github/workflows/ci.yml",
         "ARCHITECTUUR.md",
         "BEWIJS.md",
+        "BEWIJSLADDER.json",
         "EXPERIENCEWERKT.json",
         "FUNCTIES.md",
         "MUTATIES.json",
@@ -417,6 +444,7 @@
         "test/herhaalretirement.test.js",
         "test/herhaaltransformatie.test.js",
         "test/herhaalvergelijking.test.js",
+        "test/ketenlokaal.test.js",
         "test/proof-envelope-candidate.test.js",
         "test/proof-envelope-cure.test.js",
         "test/proof-envelope-discovery.test.js",
@@ -434,6 +462,10 @@
         {
           "path": "BEWIJS.md",
           "blob": "a54551070e0a8c78a583fc90cea1ec4ac9b73d26"
+        },
+        {
+          "path": "BEWIJSLADDER.json",
+          "blob": "392e315f30a024cd2d1fce8199d148187281da19"
         },
         {
           "path": "EXPERIENCEWERKT.json",
@@ -492,6 +524,10 @@
           "blob": "b543247e31bd8b3fee6d2e414a89c47eefea3763"
         },
         {
+          "path": "test/ketenlokaal.test.js",
+          "blob": "0f8649289137dc4095330ae620870475fde15042"
+        },
+        {
           "path": "test/proof-envelope-cure.test.js",
           "blob": "114dbfc70f200a22dbb53d4a6683f63703aecdda"
         },
@@ -522,6 +558,7 @@
             ".github/workflows/ci.yml",
             "ARCHITECTUUR.md",
             "BEWIJS.md",
+            "BEWIJSLADDER.json",
             "EXPERIENCEWERKT.json",
             "FUNCTIES.md",
             "MUTATIES.json",
@@ -536,6 +573,7 @@
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
             "test/herhaalpakket.test.js",
+            "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
             "CONSOLIDATIE.md",
             "NORM.json",
@@ -552,6 +590,7 @@
             ".github/workflows/ci.yml",
             "ARCHITECTUUR.md",
             "BEWIJS.md",
+            "BEWIJSLADDER.json",
             "EXPERIENCEWERKT.json",
             "FUNCTIES.md",
             "MUTATIES.json",
@@ -566,6 +605,7 @@
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
             "test/herhaalpakket.test.js",
+            "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
             "CONSOLIDATIE.md",
             "NORM.json",
@@ -582,6 +622,7 @@
             ".github/workflows/ci.yml",
             "ARCHITECTUUR.md",
             "BEWIJS.md",
+            "BEWIJSLADDER.json",
             "EXPERIENCEWERKT.json",
             "FUNCTIES.md",
             "MUTATIES.json",
@@ -596,6 +637,7 @@
             "scripts/lib/proof-envelope-cure.js",
             "scripts/lib/proof-envelope.js",
             "test/herhaalpakket.test.js",
+            "test/ketenlokaal.test.js",
             "test/proof-envelope-cure.test.js",
             "CONSOLIDATIE.md",
             "NORM.json",

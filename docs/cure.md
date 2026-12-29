@@ -1183,3 +1183,18 @@ Daarna slagen 172 gecombineerde instrumenttests op Node 26.15.1 zonder skips,
 inclusief rolvolgorde, verwijderde objecten en budgetuitputting na meting.
 Bewijs: `.release/cure/causal-contrast-before.tap`, `causal-contrast-after.tap`
 (de bewaarde fixturefout) en `causal-contrast-final.tap`.
+
+
+De echte padreproductie gebruikt bytegelijke `basis.js` en `invoerspoor.js` uit
+`64d5f345c` en `7b2149459`, met een gepind afgeleid padinstrument. Alleen de
+NUL-reparatie en een afzonderlijk `core.quotePath`-contextbestand verschillen.
+Tab/newline/quote/retirement ondersteunen het verwachte contrast in beide
+contexten. De Unicode-hypothese wordt weerlegd doordat de contextwijziging alleen
+al die garantie kan herstellen. Bronherkomst, plan en alle metingen staan in
+`.release/cure/causal-contrast-real.json`; geen volledige productkwalificatie.
+
+De bestaande mutatiemotor kwalificeert op `2f1005e56` de exacte combinatiecontrole:
+77 groen, twee fouten wanneer die controle ontbreekt, 77 groen na herstel,
+zonder skips. `MUTATIES.json` bindt dit aan de gemeten bron en toets. De
+instrument-, budget- en invoercontroles blijven actief; oudere mutatieuitslagen
+blijven aan hun historische bron gebonden.

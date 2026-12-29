@@ -1,10 +1,10 @@
 {
   "uitleg": "Elke route (METHODE + patroon) in deze waarnemingsunie is volgens de meegetelde routejournalen aangeroepen, niet afgeleid uit de tekst van de toetsen. Dit bewijst geen volledige geslaagde testsuite, actuele kandidaatkwalificatie of veilige werking. De eis is 100%: scripts/dekking.js zakt op elk gat en kent geen norm om die eis te verlagen. Het RTG Kantoor leest dit bestand (routes/office/dekking.js) en houdt het naast wat de server op dit moment registreert, zodat een route die er na de meting bij komt meteen als ongemeten opvalt. Bijwerken met: npm run dekking:vast",
   "gemeten": {
-    "op": "2026-12-29T01:36:18.795Z",
-    "commit": "0257367ffa6ce3261cb2fb664261b1b3ac468b4e",
+    "op": "2026-12-29T05:32:17.663Z",
+    "commit": "32e15294fc5e5abc6ddddf1d3905e3d2a7defeec",
     "broncommit": null,
-    "routesToen": 5815
+    "routesToen": 5819
   },
   "herkomst": {
     "soort": "geimporteerde-waarnemingsunie",
@@ -17,9 +17,9 @@
         "sha256": "50a5b092b5d45efc05db144fd84816e8f26a3404dbb90d79d24fafad2b3df49a"
       },
       {
-        "pad": "j1.log",
-        "bytes": 120037,
-        "sha256": "4cef6b4df360a9e785a4dcbf058f6106e7c4af604ff3f0945df33310b5f3b3d0"
+        "pad": "j5.log",
+        "bytes": 6961,
+        "sha256": "9510e7c1185378edcf57432b0ea8e31b43adb9b3079dff2bf6d18e279b43bf30"
       }
     ],
     "suiteStatus": null
@@ -1666,6 +1666,8 @@
     "POST /api/leerstof/nakijken/stuk",
     "POST /api/leerstof/oefen",
     "POST /api/leerstof/pad",
+    "POST /api/leerstof/peiling",
+    "POST /api/leerstof/peiling-antwoord",
     "POST /api/leerstof/vakken",
     "POST /api/les/antwoord",
     "POST /api/les/apps",
@@ -3675,6 +3677,8 @@
     "POST /api/rtf/leerling/oefen",
     "POST /api/rtf/leerling/pad",
     "POST /api/rtf/leerling/paspoort",
+    "POST /api/rtf/leerling/peiling",
+    "POST /api/rtf/leerling/peiling-antwoord",
     "POST /api/rtf/leerling/vakken",
     "POST /api/rtf/leren/herhaal",
     "POST /api/rtf/leren/herhaal-antwoord",

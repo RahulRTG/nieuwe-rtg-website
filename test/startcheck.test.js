@@ -12,7 +12,7 @@ const fs = require('fs'), os = require('os'), path = require('path');
 const { maakOnderwijs } = require('../server/kern/onderwijs');
 const { maakLeerstof, DOELEN } = require('../server/kern/leerstof');
 const { pad } = require('../server/kern/leerstof-fabric');
-const { gekend, vakLijn, begin, MAX_STAPPEN } = require('../server/kern/leerstof-startpunt');
+const { gekend, vakLijn, beginDoel, MAX_STAPPEN } = require('../server/kern/leerstof-startpunt');
 const { startServer, stop } = require('./helper');
 
 function wereld(fase) {
@@ -63,12 +63,24 @@ test('opnieuw doen vervangt het oude startpunt, en oefenen geeft gewoon bewijs',
   doorloop(w, 'rekenen', totGroep(5));
   const r = doorloop(w, 'rekenen', new Set());
   assert.deepEqual(w.onderwijs.mijn('k').startpunt.rekenen.kent, []);
-  assert.equal(r.begin.doel, begin('rekenen', 'po-g8', {}, DOELEN));
+  assert.equal(r.begin.doel, beginDoel('rekenen', 'po-g8', {}, DOELEN));
   let o = w.leerstof.leerstofOefenStart('k', { doel: r.begin.doel });
   assert.ok(o.ok);
   do { const s = w.db.data.leerstofSessies['lid:k']; o = w.leerstof.leerstofOefenAntwoord('k', { antwoord: s.vragen[s.ix].a }); } while (!o.klaar);
   assert.ok(w.onderwijs.mijn('k').doelen[r.begin.doel], 'na oefenen hoort het in het paspoort');
   assert.ok(!w.leerstof.leerstofDag('k').stukken.some(x => x.doel === r.begin.doel && x.soort === 'verder'));
+});
+
+test('dubbel beginnen of dubbel antwoorden verandert niets extra', () => {
+  const w = wereld('po-g8');
+  w.leerstof.leerstofPeilStart('k', { vak: 'rekenen' });
+  const r = w.leerstof.leerstofPeilStart('k', { vak: 'taal' });
+  assert.deepEqual(Object.keys(w.db.data.leerstofSessies), ['lid:k'], 'er loopt meer dan een check');
+  assert.equal(w.leerstof.leerstofOefenAntwoord('k', { antwoord: 'x' }).status, 400, 'een check is geen oefensessie');
+  assert.equal(w.leerstof.leerstofPeilAntwoord('k', { nr: r.nr, antwoord: '' }).ok, true);
+  const voor = JSON.stringify(w.db.data);
+  assert.equal(w.leerstof.leerstofPeilAntwoord('k', { nr: r.nr, antwoord: '' }).status, 409);
+  assert.equal(JSON.stringify(w.db.data), voor);
 });
 
 test('zonder fase of met een vak dat niets te checken heeft, staat er waarom niet', () => {

@@ -30,7 +30,7 @@
       een uitnodiging is en geen bevel van een machine. */
 const { oefenbaar, pad } = require('./leerstof-fabric');
 const { wasWeg, oudeVoorkennis, nieuweUitgave } = require('./leerstof-hervat');
-const { gekend, begin, peilbaar } = require('./leerstof-startpunt');
+const { gekend, beginDoel, peilbaar } = require('./leerstof-startpunt');
 const { datum } = require('../lib/klok');
 const MAX_HERHALEN = 3;
 const MAX_VERDER = 3;
@@ -102,7 +102,7 @@ function maakDag({ onderwijs, DOELEN, PER_GROEP, PER_FASE, nu = () => datum().to
     // na een startcheck: per vak waar je begint
     const start = pas.startpunt || {};
     for (const vak of Object.keys(start)) {
-      const id = begin(vak, fase.id, kennis, DOELEN, start[vak].niet);
+      const id = beginDoel(vak, fase.id, kennis, DOELEN, start[vak].niet);
       if (id && stukken.length < MAX_STUKKEN) zet('verder', id, 'Vanaf je startcheck is dit aan de beurt bij ' + vak + '.');
     }
 

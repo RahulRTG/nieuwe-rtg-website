@@ -26,6 +26,12 @@ const SLEUTELS = {
   'POST /api/foundation/school/leerlijn/lijst': { leest: true },
   'POST /api/foundation/school/leerlijn/open': { leest: true },
   'POST /api/foundation/school/leerlijn/klas': { leest: true },
+  /* De startcheck. Een bewaard antwoord zou de eerste vraag van een vorige check
+     teruggeven; het vraagnummer houdt een dubbele tik al tegen. */
+  'POST /api/leerstof/peiling': { nietIdempotent: true, waarom: 'opnieuw beginnen mag altijd en vervangt de lopende check; er loopt er nooit meer dan een' },
+  'POST /api/rtf/leerling/peiling': { nietIdempotent: true, waarom: 'opnieuw beginnen mag altijd en vervangt de lopende check; er loopt er nooit meer dan een' },
+  'POST /api/leerstof/peiling-antwoord': { nietIdempotent: true, waarom: 'het vraagnummer weigert een tweede antwoord met 409; in een volgende check is dezelfde oproep een nieuw antwoord' },
+  'POST /api/rtf/leerling/peiling-antwoord': { nietIdempotent: true, waarom: 'het vraagnummer weigert een tweede antwoord met 409; in een volgende check is dezelfde oproep een nieuw antwoord' },
   'POST /api/foundation/school/vraag/weg': { zelfdeVerzoek: true },        // op id, en een id komt nooit terug
   'POST /api/foundation/school/vraag/lees': { nietIdempotent: true,
     waarom: 'geeft een voorstel en bewaart niets in de klas; alleen de virusscanner noteert elke keuring, en die hoort elke keer te kijken' },

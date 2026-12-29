@@ -114,6 +114,8 @@ module.exports = (actx) => {
     loginFails.delete(bronBucket); loginFails.delete(doelBucket);
     const user = r.user;
     if (!accounts.isActief(user)) return res.status(403).json({ error: 'Dit account is door uw organisatie op non-actief gezet. Neem contact op met uw beheerder.' });
+    const eigen = accounts.lokaalGeweigerd && accounts.lokaalGeweigerd(user);
+    if (eigen) return res.status(403).json(eigen);
     if (!isBaas(user) && !pasAppOk(String(req.body.pasApp || ''), user.tier)) return res.status(403).json({ error: PAS_FOUT });
     /* DE APPARAATSLEUTEL, en dit is de enige plek in het huis waar hij bestaat.
        Een passkey-inlog bewijst met echte cryptografie dat dit dezelfde

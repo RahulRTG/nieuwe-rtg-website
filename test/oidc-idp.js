@@ -7,7 +7,8 @@
 
    HOE HIJ TE BEREIKEN IS. De server weigert een provider op een intern adres
    (sso/haal.js), en dat blijft hier gewoon aanstaan. De kindserver krijgt alleen
-   wat een beheerder met een hosts-bestand doet: de naam wijst naar deze machine.
+   wat een beheerder doet: de naam wijst in een hosts-bestand naar deze machine en
+   staat in RTG_SSO_INTERN_HOSTS.
    Het certificaat wordt niet uitgezet maar vertrouwd, met NODE_EXTRA_CA_CERTS.
 
    Gebruik:
@@ -54,7 +55,7 @@ dns.lookup = (naam, opties, klaar) => naam === ${JSON.stringify(NAAM)} ? echt('1
       codes.delete(p.get('code'));
       const sec = Math.floor(Date.now() / 1000);
       const stuk = b64({ alg: k.alg, typ: 'JWT', kid: org }) + '.' + b64({ iss: issuer(org), aud: vraag.clientId, sub: 'sub-' + org,
-        nonce: vraag.nonce, email: 'medewerker@' + org + '.test', email_verified: true, name: 'Medewerker ' + org, iat: sec, exp: sec + 300 });
+        nonce: vraag.nonce, email: 'medewerker@' + org + '.test', email_verified: true, name: 'Medewerker ' + org, ...(k.groepen ? { groups: k.groepen } : {}), iat: sec, exp: sec + 300 });
       const sleutel = k.alg === 'ES256' ? { key: k.paar.privateKey, dsaEncoding: 'ieee-p1363' } : k.paar.privateKey;
       json(200, { access_token: 'x', token_type: 'Bearer', id_token: stuk + '.' + crypto.sign('sha256', Buffer.from(stuk), sleutel).toString('base64url') });
     });
@@ -71,7 +72,7 @@ dns.lookup = (naam, opties, klaar) => naam === ${JSON.stringify(NAAM)} ? echt('1
     return { code, state: p.get('state') };
   }
   return { issuer, gebruikerZegtJa,
-    env: { NODE_EXTRA_CA_CERTS: path.join(map, 'idp-ca.pem'), NODE_OPTIONS: '-r ' + path.join(map, 'hosts.js') },
+    env: { RTG_SSO_INTERN_HOSTS: NAAM, NODE_EXTRA_CA_CERTS: path.join(map, 'idp-ca.pem'), NODE_OPTIONS: '-r ' + path.join(map, 'hosts.js') },
     stop: () => { server.closeAllConnections(); server.close(); } };
 }
 

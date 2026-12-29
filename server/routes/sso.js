@@ -26,6 +26,7 @@ const oidc = require('../sso/oidc');
 const staat = require('../sso/staat');
 const binnenkomst = require('../sso/binnenkomst');
 const { log } = require('../log');
+const instelling = require('../config/eigen-instelling');
 
 /* Geen destructurering, en dat is geen stijl. scripts/grenzen.js telt elk
    `{ naam } = iets;` in een routebestand als een naam die uit de KERN wordt
@@ -64,6 +65,13 @@ module.exports = (kern) => {
     const k = koppelingen.vindVoorEmail(req.body && req.body.email);
     if (!k) return res.json({ sso: false });
     res.json({ sso: true, org: k.org, naam: k.naam, start: '/api/sso/start?org=' + encodeURIComponent(k.org) });
+  });
+
+  /* Hoort deze installatie bij een instelling, dan toont Werk OS haar knop. */
+  app.get('/api/sso/instelling', rem({ windowMs: 60000, limit: 60 }), (req, res) => {
+    const org = instelling.org(), k = org && koppelingen.vind(org);
+    res.set('Cache-Control', 'no-store').json(!org ? { eigen: false } : { eigen: true, naam: k ? k.naam : null,
+      start: k && k.actief ? '/api/sso/' + (require('../sso/saml').samlVan(org) ? 'saml/' : '') + 'start?org=' + encodeURIComponent(org) : null });
   });
 
   /* ---------- 2. de heenreis ---------- */
@@ -148,7 +156,7 @@ module.exports = (kern) => {
     // meteen intrekken: een bewijs is voor een keer, niet voor zestig seconden
     await accounts.trekInActie(bewijs, OVERDRACHT);
     if (accounts.wachtIntrekkingen) await accounts.wachtIntrekkingen();
-    const token = accounts.issueToken(user.id);
+    const token = accounts.issueToken(user.id, undefined, undefined, 'instelling');
     const sess = { tier: user.tier, key: 'user-' + user.id, account: user };
     /* MIJN RTG blok 1, en hier ligt de eerlijkheid het gevoeligst: wij hebben
        de OORSPRONKELIJKE inlog niet gezien. Wat wij controleerden is een

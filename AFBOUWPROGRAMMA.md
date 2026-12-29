@@ -11,6 +11,44 @@ branch `codex/rahul-universal-intelligence`. Naburige werkboom
 Node v24.18.0, macOS arm64. Op verzoek voortgezet in draft-PR #831;
 geen merge of productieactie.
 
+### Grote capabilitykaarten in pagina's lezen — vervolg op fa8421b76
+
+De eerdere gerichte zoekvraag hielp bij herkenbare intenties, maar een grote
+volledige kaart of onbekende zoekterm kon nog op de contextgrens stoppen.
+De bestaande kaarttool heeft nu optionele limiet (1 tot 25), vanaf en versie.
+Elke pagina leest opnieuw het actuele werkveld. Een versie verwijst uitsluitend
+naar dezelfde selectie en beveiligingsstand; na wijziging moet de lezer opnieuw
+beginnen. Geen cursordatabase, nieuw capabilityregister of autorisatie. De
+bestaande resolver, routepoorten, vierstappenlimiet en contextgrens blijven gelden.
+Zonder paginering blijft het bestaande gedrag behouden. Volgende=null betekent
+uitsluitend dat deze selectie volledig is gelezen, niet dat alle RTG-capabilities
+beschikbaar zijn of dat een gebruiker iets mag uitvoeren.
+
+De kaartselectie heeft een eigen helper binnen dezelfde stuurlus gekregen:
+`server/kern/stuur/lusstap-kaart.js`. Deze bezit selectie, zoekvalidatie,
+beveiligingsstandprojectie en paginering; de stap behoudt trace, herkomst en
+uitvoering. De bestaande logica is verplaatst, niet gekopieerd. Zo hoeft de
+uitvoeringsmodule geen lijstversies en pagina-invoer te beheren.
+
+Nulmeting fa8421b76: vier nieuwe contractproeven rood. Na implementatie en
+herstel van een bij de extractie gemiste isolatieverwijzing: 51/51 gerichte
+stuur-, resolver-, isolatie- en modelgrenstests groen, nul skips. Zes nieuwe
+proeven: 401 paden over 17 afzonderlijke aanvragen zonder verlies/dubbelen;
+intrekking, gewijzigde volgorde/selectie, ongeldige invoer, zoekselectie en lege
+catalogus. Echte stuurlus en HTTP bereiken de agendaleesroute via pagina twee
+in drie toolstappen en vier modelbeurten. Model, sessie en domeinantwoord zijn
+fixtures; dit bewijst geen productieauthenticatie of modelkwaliteit. Logs
+kaartpagina-voor.log, kaartpagina-na.log (mislukte extractie),
+kaartpagina-finaal.log onder .release/rahul-universal/.
+
+CURE: grote kaarten kunnen gericht in begrensde delen worden opgevraagd.
+Consolidatie: één bestaande kaartselectie, verplaatst naar de passende helper.
+Retirement: geen capability verwijderd. Niet alle 17 pagina's passen in één
+normale Rahul-beurt; het bestaande stappenbudget is bewust niet verhoogd.
+Uitzonderlijk lange paden/metadata kunnen nog de contextgrens raken. Algemene
+bronpaginering, duurzame taken, volledige coverage en de overige masteropdracht
+blijven open. Mutatiebewijs en volledige voorbereiding volgen op deze kandidaat.
+
 ### Toolinvoer controleren vóór de batch — vervolg op cc5b0861c
 
 Ongeldige JSON werd in de OpenAI-adapter stil een leeg object; Gemini deed

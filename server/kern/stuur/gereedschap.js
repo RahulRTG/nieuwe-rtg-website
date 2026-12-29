@@ -17,8 +17,12 @@ const TOOLS = [
   { name: 'kaart', description: 'De API-paden (POST) die je met "doe" kunt aanroepen. Standaard alleen de paden die deze ' +
       'opdracht raken. Gebruik zoek voor een gerichte zoekvraag, bijvoorbeeld "agenda"; dit zoekt uitsluitend binnen het actuele werkveld. ' +
       'Staat er niet bij wat je zoekt, vraag alles=true voor de volledige lijst. Combineer zoek niet met alles=true. ' +
-      'Een zoekresultaat is geen toestemming om uit te voeren.',
+      'Gebruik bij een grote lijst limiet=25. Neem voor de volgende pagina limiet, vanaf en versie over uit volgende, met dezelfde zoek of alles. ' +
+      'volgende=null betekent dat deze selectie volledig is gelezen; bij KAART_GEWIJZIGD begin je opnieuw. Een zoekresultaat is geen toestemming om uit te voeren.',
     input_schema: { type: 'object', properties: {
+      limiet: { type: 'integer', minimum: 1, maximum: 25, description: 'Optionele paginagrootte' },
+      vanaf: { type: 'integer', minimum: 0, description: 'Startpositie uit volgende; standaard 0' },
+      versie: { type: 'string', pattern: '^[a-f0-9]{64}$', description: 'Selectieversie uit volgende; vereist bij vanaf groter dan 0' },
       zoek: { type: 'string', minLength: 1, maxLength: 200, description: 'Gerichte zoekvraag binnen de huidige toegestane paden' },
       alles: { type: 'boolean', description: 'true = de volledige lijst voor deze rol, zonder versmalling' } } } },
   /* `zeker` en `begrepen` zijn geen formaliteit maar de poort tegen twijfel

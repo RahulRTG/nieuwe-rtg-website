@@ -21,7 +21,7 @@
 'use strict';
 
 const { magDoen } = require('../rahul/twijfel');
-const { resolveer } = require('./resolver');
+const kaartSelectie = require('./lusstap-kaart');
 const { woordenUit } = require('./resolver-woorden');
 const planStap = require('./lusstap-plan');
 const { beleidVoor, NIVEAUS } = require('./beleid');
@@ -46,13 +46,8 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
     }
 
     if (t.name === 'kaart') {
-      const zoek = t.input ? t.input.zoek : undefined;
-      if (zoek !== undefined && (typeof zoek !== 'string' || !zoek.trim() || zoek.length > 200 || t.input.alles))
-        return { ok: false, reden: 'ONGELDIGE_ZOEKVRAAG', uitleg: 'Gebruik een zoekvraag van 1 tot 200 tekens, zonder alles=true.' };
-      const toegestaan = paden();
-      const uit = (t.input && t.input.alles)
-        ? { paden: toegestaan, versmald: false, reden: 'De volledige lijst voor deze rol, op verzoek.' }
-        : resolveer(zoek === undefined ? kaartVraag : zoek, toegestaan);
+      const uit = kaartSelectie(t.input, kaartVraag, paden);
+      if (uit.ok === false) return uit;
       /* HEEFT DE CONTEXT ECHT MEEGEWOGEN? CONTEXT_SANITIZED zegt alleen dat er
          iets gesaneerd is; dit zegt of een van die woorden ook werkelijk een
          pad heeft geraakt. `ctxWoorden` draagt al alleen wat de context BOVEN
@@ -64,19 +59,6 @@ module.exports = function maakLusstap({ stuurRoep, filter, vuil, spoor }) {
       spoor && spoor.mark('INTENT_RESOLVED', 'PASS',
         { versmald: !!uit.versmald, paden: (uit.paden || []).length,
           contextWoorden: ctxw.size, contextGebruikt: ctxRaak.length > 0, contextRaak: ctxRaak });
-      /* WAT ER DOOR EEN BEVEILIGINGSSTAND WEGVIEL, ZEGT DE KAART ERBIJ. Zonder
-         deze regel denkt het model dat die vermogens niet BESTAAN, en zegt het
-         "dat kan ik niet" in plaats van "dat kan nu niet, omdat". EXECUTIE.md
-         blok 0. */
-      const iso = toegestaan.isolatie;
-      if (iso && iso.actief && iso.weggevallen.length) {
-        uit.beveiligingsstand = {
-          weggevallen: iso.weggevallen.length,
-          uitleg: iso.uitleg,
-          zegTegenDeGebruiker: 'Er staat een beveiligingsstand aan. Zeg WAT er nu niet kan en ' +
-            'WAARDOOR; doe niet alsof die mogelijkheid niet bestaat.'
-        };
-      }
       /* DE PRIJS VAN DE HERKOMSTPOORT, in de schaduw gemeten. Hij staat op de
          kaart en niet in een logregel: wie besluit of de vlag omgaat, hoort het
          getal te zien op het scherm waar hij kijkt. */

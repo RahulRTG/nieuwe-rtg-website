@@ -3535,6 +3535,8 @@ console.log('\n47) saveDuurzaam() staat alleen waar duurzaamheid vóór bevestig
     ['server/kern/reisbureau-aanvraag.js', 'aanbod en eigen voorbereiding opnieuw controleren en de aanvraag met bronverwijzing duurzaam onder dezelfde collectiegrendel ontvangen'],
     ['server/kern/rechterhand/reisconcept.js', 'een expliciet bewaard reisconcept en zijn ontvangst moeten samen vaststaan voor de bevestiging; dezelfde collectiepoort bewaakt herhaling en herstel'],
     ['server/kern/rechterhand/reisboek-schrijf.js', 'vervolgwerk en verwijderen in hetzelfde Reisboek bevestigen eveneens pas na de bestaande duurzame collectiecommit'],
+    ['test/reisbetaling-integriteit.test.js', 'de reisaanvraag eist een duurzame commit; de fixture bevestigt die zonder te schrijven. Geen productaanroeper; de echte commit toetst widget-reisaanvraag'],
+    ['test/reisketen-financiele-herstel.test.js', 'zelfde fixture als reisbetaling-integriteit, voor de herstelweg na een onzekere inning; geen productaanroeper of bewijs van fysieke duurzaamheid'],
     ['test/widget-reisaanvraag.test.js', 'toetst de echte duurzame aanvraagcommit op schrijfverlies en SIGKILL zonder tweede ontvangst'],
     ['test/widget-reisconcept.test.js', 'toetst de echte collectiecommit op JSON met verloren writes en SIGKILL voor voorbereiding, vervolgwerk en verwijderen'],
     ['test/collectie-afwijzing.test.js', 'toetst gecontroleerde JSON-terugrol en weigering van hergebruikte opslaguitkomsten; schrijvers moeten bij afwijzing ongebruikt blijven, geen productaanroeper'],

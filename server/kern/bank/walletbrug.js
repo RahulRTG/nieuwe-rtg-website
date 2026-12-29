@@ -32,8 +32,12 @@
    staat nergens anders in de bank en verdient een eigen bestand.
 
    Krijgt de gedeelde ctx van kern/bank/index.js. */
+const crypto = require('node:crypto');
 module.exports = (ctx) => {
   const { boekAsync, rekMeta, saldoVan, pay, seintje, metIdem } = ctx;
+  /* Beide helften dragen hetzelfde kenmerk; ./hoofdboek.js legt ze naast elkaar. Met een
+     idem-sleutel volgt het daaruit, zodat een herhaling na een storing dezelfde boeking is. */
+  const kenmerk = (iban, idem) => 'brug:' + (idem ? crypto.createHash('sha256').update(iban + '|' + idem).digest('hex') : crypto.randomBytes(16).toString('hex')).slice(0, 32);
 
   /* De dichte kant. Hij blijft BESTAAN in plaats van te verdwijnen, en de route
      erboven blijft hangen: een oude app hoort te lezen waarom het niet meer kan,
@@ -53,10 +57,11 @@ module.exports = (ctx) => {
     const bedrag = Math.round(Number(centen));
     if (!Number.isFinite(bedrag) || bedrag < 1 || bedrag > pay.MAX_CENTEN) return { status: 400, error: 'Kies een bedrag tot ' + (pay.MAX_CENTEN / 100) + ' euro per keer.' };
     return metIdem(idem ? 'naarwallet:' + iban + ':' + idem : null, 'naarwallet|' + iban + '|' + bedrag, async () => {
-      const uit = await boekAsync({ van: iban, naar: 'extern:pay', centen: bedrag, soort: 'naar-wallet', oms: 'Naar RTG Pay' });
+      const ref = kenmerk(iban, idem);
+      const uit = await boekAsync({ van: iban, naar: 'extern:pay', centen: bedrag, soort: 'naar-wallet', oms: 'Naar RTG Pay', ref });
       if (uit.error) return uit;
-      const in_ = await pay.boekAsync({ van: 'extern:bank', naar: 'lid:' + c, centen: bedrag, soort: 'van-bank', oms: 'Van RTG Bank' });
-      if (in_.error) { await boekAsync({ van: 'extern:pay', naar: iban, centen: bedrag, soort: 'terug', oms: 'Terugboeking' }); return in_; }
+      const in_ = await pay.boekAsync({ van: 'extern:bank', naar: 'lid:' + c, centen: bedrag, soort: 'van-bank', oms: 'Van RTG Bank', ref });
+      if (in_.error) { await boekAsync({ van: 'extern:pay', naar: iban, centen: bedrag, soort: 'terug', oms: 'Terugboeking', ref }); return in_; }
       seintje(c);
       return { ok: true, saldoCenten: saldoVan(iban) };
     /* In geldmodel B komt ook langs deze weg geen nieuw saldo bij; verder is geld

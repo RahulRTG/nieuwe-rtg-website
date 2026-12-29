@@ -10,7 +10,8 @@
 
    Krijgt de gedeelde ctx van kern/bank/index.js, plus sluitcontrole en
    opdrachten (die woont bij de orkestrator, niet in de ctx van de deelbestanden). */
-module.exports = ({ grootboek, rekeningen, rekMeta, saldoVan, isExtern, saldi, nu, bankregie, sluitcontrole, opdrachten }) => {
+const { stand, deelbeeld } = require('./hoofdboek');
+module.exports = ({ pay, grootboek, rekeningen, rekMeta, saldoVan, isExtern, saldi, nu, bankregie, sluitcontrole, opdrachten }) => {
 
   /* Het afschrift: de boekingen die een rekening raken, nieuwste eerst. */
   function afschrift({ iban, limit = 50, offset = 0 }) {
@@ -24,6 +25,9 @@ module.exports = ({ grootboek, rekeningen, rekMeta, saldoVan, isExtern, saldi, n
     return { ok: true, iban, saldoCenten: saldoVan(iban), aantal: raakt.length, regels };
   }
 
+  const hoofdboek = () => pay && pay.voorHoofdboek ? stand({ pay: pay.voorHoofdboek(), bank: deelbeeld('bank', saldi(), grootboek(), 100000),
+    isRekening: r => !!rekMeta(r), nu: nu() }) : null;
+
   function gezondheid() {
     const s = saldi();
     let deposito = 0, krediet = 0;
@@ -31,7 +35,7 @@ module.exports = ({ grootboek, rekeningen, rekMeta, saldoVan, isExtern, saldi, n
     const emissie = -saldoVan('extern:emissie');  // wat de eigen bank heeft uitgegeven (positief = in omloop)
     const rekN = Object.keys(rekeningen()).length;
     const rail = opdrachten.openstaand();   // de reconciliatie; zie de kop
-    return { status: 200, sluit: sluitcontrole(), depositoCenten: deposito, kredietCenten: krediet,
+    return { status: 200, hoofdboek: hoofdboek(), sluit: sluitcontrole(), depositoCenten: deposito, kredietCenten: krediet,
       inOmloopCenten: emissie, reserveCenten: saldoVan('rtg:reserve'), renteBetaaldCenten: -saldoVan('rtg:rente'),
       foundationCenten: saldoVan('extern:foundation'),
       railOpenCenten: rail.centen, railOpen: rail.aantal, railMislukt: rail.mislukt,

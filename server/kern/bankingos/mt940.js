@@ -3,7 +3,7 @@
    De referentie van de opdrachtgever staat bij SEPA in het vrije veld :86:, in de Nederlandse
    schrijfwijze (/EREF/...) of de Duitse (EREF+...). Pas daarna telt die in regel :61:. */
 'use strict';
-const { centen, datumUit, bruikbaar, stop } = require('./bankbestand-vorm');
+const { naarCenten, datumUit, bruikbaar, stop } = require('./bankbestand-vorm');
 
 const dag = s => datumUit('20' + s.slice(0, 2) + '-' + s.slice(2, 4) + '-' + s.slice(4, 6));
 /* :61: draagt een valutadatum met jaar en een boekdatum zonder. Rond de jaarwisseling kan de
@@ -17,7 +17,7 @@ function boekdag(valuta, mmdd) {
 }
 function saldo(s) {
   const m = /^([CD])(\d{6})([A-Z]{3})([\d,]+)$/.exec(s.trim()); if (!m) throw stop('Een saldo is niet leesbaar: ' + s.slice(0, 40));
-  return { centen: (m[1] === 'C' ? 1 : -1) * centen(m[4]), valuta: m[3], datum: dag(m[2]) };
+  return { centen: (m[1] === 'C' ? 1 : -1) * naarCenten(m[4]), valuta: m[3], datum: dag(m[2]) };
 }
 function eref(vrij) {
   const plat = vrij.replace(/\n(?:\?\d{2})?/g, '').replace(/\?\d{2}/g, '');
@@ -48,7 +48,7 @@ function lees(tekst) {
       if (!m || !a.begin) throw stop('Een boekingsregel is niet leesbaar: ' + waarde.slice(0, 40));
       const [klant, bank] = m[6].split('//').map(x => (x || '').trim());
       /* RC draait een bijschrijving terug, dus geld eraf; RD het omgekeerde. */
-      laatste = { ref: [klant, bank].find(bruikbaar) || '', centen: (m[3] === 'C' || m[3] === 'RD' ? 1 : -1) * centen(m[5]),
+      laatste = { ref: [klant, bank].find(bruikbaar) || '', centen: (m[3] === 'C' || m[3] === 'RD' ? 1 : -1) * naarCenten(m[5]),
         valuta: a.begin.valuta, datum: boekdag(m[1], m[2]), ...(m[3].length === 2 ? { soort: 'terugbetaling' } : {}) };
       a.rijen.push(laatste);
     } else if (tag === '86' && laatste) { const r = eref(waarde); if (bruikbaar(r)) laatste.ref = r; if (/\/RTRN\//.test(waarde)) laatste.soort = 'terugbetaling'; laatste = null; }

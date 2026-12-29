@@ -7,7 +7,7 @@
 const instelling = require('../config/eigen-instelling');
 const { normaliseerPad, binnenRoutefamilie } = require('./foundation-productiepoort');
 
-const API = Object.freeze(['/api/bedrijf', '/api/werk-gast', '/api/werk-leverancier', '/api/tenant', '/api/sso', '/api/scim',
+const API = Object.freeze(['/api/bedrijf', '/api/tenant', '/api/sso', '/api/scim',
   '/api/techniek', '/api/office', '/api/webauthn', '/api/health', '/api/ready', '/api/talen', '/api/webhooks/storingen', '/api/logout', '/api/auth/login', '/api/auth/tweede', '/api/auth/me']);
 const PAGINAS = Object.freeze(['/apps/werk.html', '/apps/techniek.html', '/apps/kantoren.html', '/apps/rtgkantoor.html']);
 

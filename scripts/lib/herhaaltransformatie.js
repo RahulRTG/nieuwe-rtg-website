@@ -6,9 +6,10 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const cp = require('node:child_process');
+const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
 const { boom } = require('./ci-beleidsgrens');
-const { vergelijk } = require('./herhaalvergelijking');
+const { vergelijk, budgetControle } = require('./herhaalvergelijking');
 const hash = x => createHash('sha256').update(x).digest('hex');
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const tekst = x => typeof x === 'string' && x.trim().length > 0;
@@ -77,19 +78,31 @@ function controleer(root, regel, basis) {
 }
 
 async function voerUit({ root, regel, basis, instrument }) {
+  const start = performance.now(), budget = budgetControle(regel?.proef?.budget);
   const uitvoerderHash = hash(fs.readFileSync(__filename));
+  const rest = () => {
+    const ms = Math.floor(budget.totaalMs - (performance.now() - start));
+    if (ms < 10) throw new Error('receptbudget uitgeput');
+    return ms;
+  };
   const { patch, na, huidig, behoud } = controleer(root, regel, basis);
   if (!sha(instrument) || regel.proef?.instrument?.commit !== instrument)
     throw new Error('Meetinstrument moet afzonderlijk zijn vastgezet.');
+  rest();
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'rtg-herhaaltransformatie-'));
   let gemaakt = false, kandidaat;
   try {
     git(root, ['worktree', 'add', '--detach', temp, basis]); gemaakt = true;
+    rest();
     git(temp, ['apply', '--check', '--index', '-'], patch);
+    rest();
     git(temp, ['apply', '--index', '-'], patch);
+    rest();
     const tree = git(temp, ['write-tree']);
+    rest();
     kandidaat = git(temp, ['-c', 'user.name=RTG reparatieproef', '-c', 'user.email=proef@invalid',
       'commit-tree', tree, '-p', basis, '-m', 'Geisoleerde herhaaltransformatie; geen goedkeuring']);
+    rest();
     const uit = boom(root, kandidaat);
     for (const p of new Set([...huidig.keys(), ...uit.keys(), ...regel.paden])) {
       const verwacht = regel.paden.includes(p) ? na.get(p) : huidig.get(p);
@@ -99,15 +112,20 @@ async function voerUit({ root, regel, basis, instrument }) {
     try { if (gemaakt) git(root, ['worktree', 'remove', '--force', temp]); }
     finally { fs.rmSync(temp, { recursive: true, force: true }); }
   }
-  const plan = { ...regel.proef, formaat: 'rtg-herhaalvergelijking-v1', basis, scope: regel.paden,
+  const resterend = rest();
+  const plan = { ...regel.proef, budget: { ...budget,
+    perProefMs: Math.min(budget.perProefMs, resterend), totaalMs: resterend },
+    formaat: 'rtg-herhaalvergelijking-v1', basis, scope: regel.paden,
     kandidaten: [{ id: 'reparatie', commit: kandidaat }] };
   const bewijs = await vergelijk({ root, plan, basis, instrument });
-  const behouden = !behoud.paden.length || (bewijs.oordeel.stand !== 'ONVOLDOENDE_BEWIJS' && bewijs.kolommen.length === 2 &&
-    bewijs.kolommen.every(k => k.stand === 'GEMETEN' && behoud.garanties.every(g => k.uitslag?.garanties?.[g] === 'PASS')));
+  const bronGeldig = hash(fs.readFileSync(__filename)) === uitvoerderHash;
+  const duurMs = performance.now() - start, uitgeput = duurMs >= budget.totaalMs;
+  const behouden = !uitgeput && (!behoud.paden.length || (bewijs.oordeel.stand !== 'ONVOLDOENDE_BEWIJS' && bewijs.kolommen.length === 2 &&
+    bewijs.kolommen.every(k => k.stand === 'GEMETEN' && behoud.garanties.every(g => k.uitslag?.garanties?.[g] === 'PASS'))));
   return { formaat: regel.formaat, uitvoerderHash, regelHash: hash(JSON.stringify(regel)), patchHash: hash(patch),
-    basis, kandidaat, bewijs, retirement: { ...behoud, stand: !behoud.paden.length
+    basis, kandidaat, bewijs, duurMs, budget: { ...budget, uitgeput }, retirement: { ...behoud, stand: !behoud.paden.length
       ? 'NIET_VAN_TOEPASSING' : behouden ? 'BEHOUDEN' : 'ONVOLDOENDE_BEWIJS' },
-    stand: behouden && hash(fs.readFileSync(__filename)) === uitvoerderHash && bewijs.oordeel.stand === 'VOORSTEL'
+    stand: behouden && bronGeldig && bewijs.oordeel.stand === 'VOORSTEL'
       ? 'VOORSTEL' : 'NIET_TOEPASSEN',
     onafhankelijkeGoedkeuring: false,
     herstel: 'De werkboom en branch van de aanroeper zijn niet gewijzigd; tijdelijke worktrees zijn verwijderd.' };

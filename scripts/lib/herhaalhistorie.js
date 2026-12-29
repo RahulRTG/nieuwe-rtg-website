@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const cp = require('node:child_process');
 const { performance } = require('node:perf_hooks');
 const { createHash } = require('node:crypto');
-const { vergelijk } = require('./herhaalvergelijking');
+const { vergelijk, budgetControle } = require('./herhaalvergelijking');
 const hash = x => createHash('sha256').update(x).digest('hex');
 const sha = x => typeof x === 'string' && /^[a-f0-9]{40}$/.test(x);
 const zelfdeUitslag = (a, b) => ['garanties', 'maten'].every(soort =>
@@ -79,10 +79,7 @@ function herstelverloop(kolommen) {
 async function onderzoek({ root, plan, basis, einde, instrument }) {
   const start = performance.now(), uitvoerderHash = hash(fs.readFileSync(__filename));
   const commits = reeks(root, plan, basis, einde), metingen = [], kolommen = [];
-  const b = plan.budget;
-  if (!b || !Number.isInteger(b.totaalMs) || b.totaalMs < 10 || b.totaalMs > 300000 ||
-      !Number.isInteger(b.perProefMs) || b.perProefMs < 10 || b.perProefMs > Math.min(60000, b.totaalMs))
-    throw new Error('Ongeldig historiebudget.');
+  const b = budgetControle(plan.budget);
   let reden = null;
   for (let i = 1; i < commits.length; i += 3) {
     const rest = Math.floor(b.totaalMs - (performance.now() - start));

@@ -56,7 +56,7 @@ niet is gekwalificeerd. Historische documentclaims zijn geen nieuwe metingen.
 | 15 | Evolutionary Learning | Git, bron-eigen lessen in ZERO/BEWIJSLUS, regressietests | Deels: exacte recepten en brongebonden herstelverloop per garantie zijn modelonafhankelijk herbruikbaar; algemene effectiviteitslessen en onafhankelijke regelkwalificatie ontbreken |
 | 16 | Longitudinal Verification | `invoerspoor.js`, `versheid.js`, Evidence DAG | Deels: bronverval en uitvoerbare herkwalificatie tegenover een eerder goede commit; langdurige effectiviteitsmetingen blijven open |
 | 17 | Semantic Integrity | Domeingrenzen, mutatiecontracten, WETTEN, eigenaarschap | Deels: persoonsproef weigert twee kortere maar semantisch onjuiste samenvoegingen; geen algemene semantische gelijkwaardigheid |
-| 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning en monotoon gemeten proefverbruik met budgetweigering na opruiming; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
+| 18 | Development Efficiency Optimizer | Envelope-budgetvelden, plan/testbatches, toetsduur, CI-tijdgrenzen | Deels: planning en monotoon gemeten recept- en proefverbruik met budgetweigering na opruiming; geen complete gezamenlijke reken-, review- en CI-budgethandhaving |
 | 19 | Behavioral Evolution Control | `semdiff.js`, `risico.js`, impactbereik, functionele contracten | Deels: classificatie is geen volledig onderscheid tussen bedoeld en onbedoeld gedrag |
 | 20 | Engineering Immune Memory | Bron-eigen regressies en sabotagerecepten | Deels: acht padgevallen bewaakt en bronvoorwaarden laten exacte recepten vervallen; algemene variantgeneralisatie ontbreekt |
 | 21 | Independent Intelligence Verification | `ci-beleidsgrens.js`, onafhankelijke bronbinding, ijkingen | Deels: kandidaat kan vertrouwd beleid niet zelf vervangen; onafhankelijk beheerde onbekende CURE-examens ontbreken |
@@ -969,3 +969,29 @@ Gerichte bronmutatie op `ea01bd230350884e95003e0264de0c64799dd643`: 48 tests
 groen, acht concrete assertiefouten wanneer de eerste meting de tweede mag
 negeren, en opnieuw 48 groen na herstel. Bron, toets, runtime en logs zijn
 gebonden in de bestaande mutatieregistratie. Geen onafhankelijke goedkeuring.
+
+
+### Eén budget voor het volledige reparatierecept
+
+`herhaaltransformatie` meet vanaf de budgetvalidatie ook broninspectie,
+patchaanmaak, worktree-aanmaak, patchcontrole en -toepassing, kandidaatopbouw en
+opruiming. Voor iedere volgende muterende stap wordt het resterende budget
+gecontroleerd; na opruiming krijgt de bestaande vergelijker uitsluitend de
+resterende tijd, met zo nodig een kleinere per-proeflimiet. Een ontbrekend of
+ongeldig budget start geen Git-stap. De limieten blijven ongewijzigd.
+
+De bestaande vergelijker levert nu één gedeelde budgetvalidatie voor
+vergelijking, historie en transformatie; de dubbele historische validatie is
+verwijderd. Het reparatierapport toont `duurMs` en het oorspronkelijke `budget`
+met `uitgeput`. De geneste vergelijking toont haar resterende budget. Een
+overschrijding bij de laatste broncontrole maakt ook een verder groen voorstel
+`NIET_TOEPASSEN`. Uitputting vóór de vergelijking geeft een foutmelding en
+verwijdert aangemaakte worktrees; de aanroepende branch blijft behouden.
+
+De negen nieuwe tegenproeven waren rood op de oude code. Met de aanvullende
+laatste-broncontroleproef slagen 133 gecombineerde instrumenttests op Node
+26.15.1. Dit bewijst budgethandhaving op de onderzochte stappen, geen harde
+realtime- of CPU-isolatie: een lopende synchrone Git-aanroep heeft nog zijn eigen
+begrensde timeout en noodzakelijke opruiming blijft altijd doorgaan. Een
+waargenomen overschrijding levert geen reparatievoorstel op. Gezamenlijke
+organisatiebrede review- en CI-budgetten blijven open.

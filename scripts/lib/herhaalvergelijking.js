@@ -24,6 +24,13 @@ const git = (root, args, encoding = 'utf8') => {
 };
 const zelfde = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
+function budgetControle(b) {
+  if (!b || !Number.isInteger(b.perProefMs) || b.perProefMs < 10 || b.perProefMs > 60000 ||
+      !Number.isInteger(b.totaalMs) || b.totaalMs < b.perProefMs || b.totaalMs > 300000)
+    throw new Error('Ongeldig uitvoeringsbudget.');
+  return { ...b };
+}
+
 function planControle(root, plan, basis, instrument) {
   if (!plan || plan.formaat !== 'rtg-herhaalvergelijking-v1' || !sha(basis) ||
       !sha(instrument) || plan.basis !== basis || plan.instrument?.commit !== instrument)
@@ -39,10 +46,7 @@ function planControle(root, plan, basis, instrument) {
       new Set(plan.kandidaten.map(k => k.id)).size !== plan.kandidaten.length ||
       new Set(plan.kandidaten.map(k => k.commit)).size !== plan.kandidaten.length)
     throw new Error('Vereist 1 tot 3 verschillende kandidaatcommits.');
-  const b = plan.budget;
-  if (!b || !Number.isInteger(b.perProefMs) || b.perProefMs < 10 || b.perProefMs > 60000 ||
-      !Number.isInteger(b.totaalMs) || b.totaalMs < b.perProefMs || b.totaalMs > 300000)
-    throw new Error('Ongeldig uitvoeringsbudget.');
+  budgetControle(plan.budget);
   const bron = boom(root, basis), meter = boom(root, instrument);
   const p = plan.instrument.pad;
   if (!bestand(p) || !/\.c?js$/.test(p) || !regulier(meter.get(p)) || meter.get(p).sha !== plan.instrument.blob)
@@ -179,4 +183,4 @@ async function vergelijk({ root, plan, basis, instrument }) {
     behoud: geldig ? behoud(kolommen) : 'ONVOLDOENDE_BEWIJS', onafhankelijkeGoedkeuring: false };
 }
 
-module.exports = { planControle, leesUitslag, keuze, vergelijk };
+module.exports = { budgetControle, planControle, leesUitslag, keuze, vergelijk };

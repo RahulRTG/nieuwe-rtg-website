@@ -156,3 +156,67 @@ test('toevoeging zonder verwijdering behoudt expliciete afwezigheidsvoorwaarde',
   assert.equal(r.retirement.stand, 'NIET_VAN_TOEPASSING');
   assert.equal(f.git('show', r.kandidaat + ':nieuw.txt'), 'nieuwe testfixture');
 });
+
+for (const fase of ['diff', 'add', '--check', '--index', 'write-tree', 'commit-tree', 'remove']) {
+  test('receptbudget stopt na ' + fase + ' en herstelt de worktree', async t => {
+    const f = fixture(t), { performance } = require('node:perf_hooks');
+    let tijd = 0, geraakt = false;
+    t.mock.method(performance, 'now', () => tijd);
+    const exec = cp.execFileSync;
+    t.mock.method(cp, 'execFileSync', function (cmd, args, options) {
+      const uit = exec.call(this, cmd, args, options);
+      if (!geraakt && args.includes(fase) && (fase !== '--index' || !args.includes('--check'))) {
+        geraakt = true; tijd = f.regel.proef.budget.totaalMs;
+      }
+      return uit;
+    });
+    await assert.rejects(T.voerUit(f), /receptbudget uitgeput/, 'Receptvoorbereiding telt mee in het totaalbudget');
+    assert.equal(geraakt, true);
+    assert.equal(f.git('worktree', 'list', '--porcelain').match(/^worktree /gm).length, 1);
+    assert.equal(f.git('rev-parse', 'HEAD'), f.basis);
+    assert.equal(f.git('status', '--porcelain'), '');
+  });
+}
+test('vergelijking krijgt uitsluitend resterend receptbudget', async t => {
+  const f = fixture(t), { performance } = require('node:perf_hooks');
+  let tijd = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  const exec = cp.execFileSync;
+  t.mock.method(cp, 'execFileSync', function (cmd, args, options) {
+    const uit = exec.call(this, cmd, args, options);
+    if (args.includes('diff')) tijd = 14000;
+    return uit;
+  });
+  const r = await T.voerUit(f);
+  assert.equal(r.stand, 'VOORSTEL');
+  assert.equal(r.bewijs.budget.totaalMs, 1000, 'Vergelijking mag geen nieuw volledig budget krijgen');
+  assert.equal(r.bewijs.budget.perProefMs, 1000);
+  assert.equal(r.budget.totaalMs, 15000);
+  assert.equal(r.budget.uitgeput, false);
+  assert.equal(r.duurMs, 14000);
+});
+test('ongeldig receptbudget voert geen Git-stap uit', async t => {
+  const f = fixture(t);
+  f.regel.proef.budget.totaalMs = Infinity;
+  let stappen = 0;
+  t.mock.method(cp, 'execFileSync', () => { stappen++; throw Error('Onverwachte Git-stap'); });
+  await assert.rejects(T.voerUit(f), /budget/);
+  assert.equal(stappen, 0);
+});
+
+test('overschrijding bij laatste broncontrole blokkeert ook een groen vergelijkingsvoorstel', async t => {
+  const f = fixture(t), { performance } = require('node:perf_hooks');
+  let tijd = 0, gelezen = 0;
+  t.mock.method(performance, 'now', () => tijd);
+  const read = fs.readFileSync, bron = require.resolve('../scripts/lib/herhaaltransformatie');
+  t.mock.method(fs, 'readFileSync', function (file, options) {
+    const uit = read.call(this, file, options);
+    if (file === bron && ++gelezen === 2) tijd = f.regel.proef.budget.totaalMs;
+    return uit;
+  });
+  const r = await T.voerUit(f);
+  assert.equal(r.bewijs.oordeel.stand, 'VOORSTEL');
+  assert.equal(r.stand, 'NIET_TOEPASSEN', 'Het volledige receptbudget beslist na alle broncontroles');
+  assert.equal(r.budget.uitgeput, true);
+  assert.equal(r.duurMs, f.regel.proef.budget.totaalMs);
+});

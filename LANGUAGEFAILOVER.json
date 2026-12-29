@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "startedAt": "2026-12-29T21:41:05.810Z",
-  "completedAt": "2026-12-29T21:41:47.739Z",
+  "startedAt": "2026-12-29T22:09:35.551Z",
+  "completedAt": "2026-12-29T22:10:21.059Z",
   "node": "v26.15.1",
   "command": "npm run language:proof",
   "testExitCode": 0,
-  "testOutputSha256": "0d7464b66cea2358afab1718267ee237b9ab13de75eed64090b9dda6033c0996",
+  "testOutputSha256": "2c52c3ecd6de19d874efc97844867cf879bf6831298eed10918713a6c5bf1cef",
   "sources": {
     "public/apps/access/meaning.js": "268dc805c892ee0e351c14fd2f8d955aa292b556a20af8109bece178559c8bf4",
     "public/apps/access/portal.css": "179b7fd31a231fea52fd7fc30999b115e93cf13001f2f7621275e0abcb40b181",
